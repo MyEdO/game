@@ -19,7 +19,7 @@ const mort = (id: string, x: number, plus: Partial<Combatant> = {}): Combatant =
 const leves = (b: Banc): Combatant[] => b.getState().battle!.combatants.filter((c) => c.summon);
 const places = (b: Banc): number[] => leves(b).map((c) => c.pos!.x).sort((a, z) => a - z);
 /** Le mage, Bonus de Force Mentale 4, réanime à `dr` DR autour de x = 9, sur deux mètres. */
-const reanimer = (b: Banc, dr: number): void => lancer(b, SORT, { centre: { x: 9, y: 5 }, rayon: 2, dr });
+const reanimer = (b: Banc, dr: number, choix?: string): void => lancer(b, SORT, { centre: { x: 9, y: 5 }, rayon: 2, dr, ...(choix ? { choix } : {}) });
 
 describe.each(COEURS)('Réanimation, cœur %s', (coeur) => {
   it('deux corps dans l’aire et un hors d’elle, pour huit appelés : deux zombies, à leurs places ; relancé, aucun de plus', () => {
@@ -56,6 +56,14 @@ describe.each(COEURS)('Réanimation, cœur %s', (coeur) => {
     reanimer(b, 4);
     expect(leves(b).map((c) => [c.pos!.x, c.pos!.y])).toEqual([[9, 5]]);
   });
+  it('des squelettes ne se lèvent que d’ossements, ni d’un mort ni d’un cadavre ; des zombies, jamais d’ossements', () => {
+    const debout = (choix: string) => {
+      const b = ouvrir(coeur, [mage(), mort('a', 8), loin()], true, { entities: [decor('os', 'ossements', 9), decor('etude', 'squelette-d-etude', 10)] });
+      reanimer(b, 4, choix);
+      return leves(b).map((c) => c.creatureId);
+    };
+    expect([debout('squelettes'), debout('zombies')]).toEqual([['squelette', 'squelette'], ['zombie']]);
+  });
   it('un cadavre qui se fouille se lève à côté de lui, sa case étant tenue, et garde sa fouille', () => {
     const usable = { actions: [{ id: 'fouiller', unique: true, flow: { kind: 'sequence', etapes: [] } }] } as unknown as SceneEntity['usable'];
     const b = ouvrir(coeur, [mage(), loin()], true, { entities: [decor('gisant', 'cadavre', 9, { usable })] });
@@ -70,7 +78,7 @@ describe('l’IA compte les corps', () => {
   it('l’invocation vaut par corps, et rien sans corps', () => {
     const b = ouvrir('4e', [mage(), mort('a', 5), mort('hors', 14), loin()]);
     const qui = lu(b, 'mage');
-    const vaut = (corps?: number) => opValue(op, qui, qui, { refEnemy: lu(b, 'loin'), horizon: 3, catalogue: cat(b), ...(corps === undefined ? {} : { corps }) });
+    const vaut = (corps?: number) => opValue(op, qui, qui, { refEnemy: lu(b, 'loin'), horizon: 3, catalogue: cat(b), ...(corps === undefined ? {} : { corps: new Map([['cadavre', corps]]) }) });
     expect([vaut(0), vaut(2) * 2]).toEqual([0, vaut()]);
     expect(corpsALever(b.getState, qui, op, { spellId: SORT }).map((c) => c.id)).toEqual(['a']);
   });

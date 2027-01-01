@@ -240,8 +240,11 @@ function appele(get: Get, caster: Combatant, summon: Invocation, opts: SummonOpt
 const traitsAjoutes = (get: Get, caster: Combatant, summon: Invocation, opts: SummonOpts) =>
   (summon.addTraits ?? []).flatMap(({ indiceParDR, ...trait }) => posesOctroyees({ trait, indiceParDR }, caster, [], opts, get().catalogue));
 
+/** Le décor que vaut, pour `summon.corps`, un mort de la rencontre. LDB 50 l.94 */
+const DEPOUILLE = 'cadavre';
+
 /** Les corps que `summon` de `caster` peut encore relever, du plus proche du centre au plus lointain : dans l'aire que nomme `opts`, sinon celle de
- *  son Sort autour du centre, les morts de la rencontre, hors de ceux nés d'une invocation, et les décors que l'op nomme. LDB 50 l.94 ; LDB 42 l.110 */
+ *  son Sort autour du centre, les décors que l'op nomme et, quand elle nomme le `cadavre`, les morts de la rencontre, hors de ceux nés d'une invocation. LDB 50 l.94 ; LDB 42 l.110 */
 export function corpsALever(get: Get<JeuAvecCatalogue>, caster: Combatant, { corps }: Pick<Invocation, 'corps'>, opts: Pick<SummonOpts, 'centre' | 'cases' | 'spellId'>): Combatant[] {
   const s = get(), { battle, scene, partyPos, gameTime, flags } = s, cat = catalogueDu(s);
   const centre = opts.centre ?? (battle ? caster.pos : partyPos);
@@ -249,16 +252,17 @@ export function corpsALever(get: Get<JeuAvecCatalogue>, caster: Combatant, { cor
   const echelle = echelleDe(scene), sort = entreeDe('spells', opts.spellId, cat);
   const forme = sort && formeDeLaZdE(sort, caster, { zone: 0, range: 0 }, echelle, cat);
   const tiles = [...opts.cases ?? (forme ? casesDeLaZdE(forme, centre, centre, centre.z, scene) : [centre])];
-  const morts = (battle?.combatants ?? []).filter((c) => c.dead && !c.summon && !isInanimate(c) && !corpsInterditAuSort(c, sort?.domain?.id, gameTime));
+  const morts = (corps.includes(DEPOUILLE) ? battle?.combatants ?? [] : []).filter((c) => c.dead && !c.summon && !isInanimate(c) && !corpsInterditAuSort(c, sort?.domain?.id, gameTime));
   const decors = scene.entities.flatMap((e) => (e.kind === 'prop' && corps.some((id) => id === e.decor?.id) && !flags[cleDuCorpsReleve(e.id)] ? decorVise(scene, e.id, cat) ?? [] : []));
   const loin = (c: Combatant): number => distanceEntre(echelle, centre, c.pos!);
   return [...morts, ...decors].filter((c) => c.pos && zoneCovers({ tiles }, c, scene, cat)).sort((a, b) => loin(a) - loin(b));
 }
 
-/** Combien de corps le Sort `spell` de `caster` trouverait à relever (`corpsALever`), pour l'IA qui l'évalue ; vide quand il n'en relève aucun. LDB 50 l.94 */
-export function corpsDuSort(get: Get<JeuAvecCatalogue>, caster: Combatant, spell: Pick<SpellData, 'id' | 'effects'>): { corps?: number } {
-  const releve = spellOps(spell.effects, 'caster').flatMap((o) => (o.op === 'summon' && o.corps ? [o] : []))[0];
-  return releve ? { corps: corpsALever(get, caster, releve, { spellId: spell.id }).length } : {};
+/** Combien de corps chaque appel du Sort `spell` de `caster`, ses options comprises, trouverait à relever (`corpsALever`), sous la liste de ceux qu'il nomme
+ *  (`OpEvalCtx.corps`), pour l'IA qui l'évalue ; vide quand il n'en relève aucun. LDB 50 l.94 */
+export function corpsDuSort(get: Get<JeuAvecCatalogue>, caster: Combatant, spell: Pick<SpellData, 'id' | 'effects'>): { corps?: ReadonlyMap<string, number> } {
+  const appels = spellOps(spell.effects, 'caster').flatMap((o) => (o.op === 'summon' && o.corps ? [[o.corps.join(), corpsALever(get, caster, o, { spellId: spell.id }).length] as const] : []));
+  return appels.length ? { corps: new Map(appels) } : {};
 }
 
 /** Les corps `releves` ne se relèvent plus, ni ne se visent ; ce qu'ils portaient reste sur eux. LDB 50 l.94 */

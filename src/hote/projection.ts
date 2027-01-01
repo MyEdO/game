@@ -24,14 +24,12 @@ import { aretesConnues } from './aretesConnues';
 import { texteDeLaRevelation } from './journalDesRevelations';
 import { banniereDe, banniereDuCombattant, campDuPersonnage, campEnVue, type Banniere, type CampEnVue } from './campDuCombattant';
 import { versionDeLaBibliotheque } from '../data/versionDataset';
-import { avecSigne } from '../lib/avecSigne';
 import { memoParIdentiteEtDeps } from '../lib/memoParIdentite';
 import {
   butsAuSol,
   casesDuDeploiement,
   combattantsAPlacer,
   activeCombatant,
-  hoverTargeting,
   actorIn,
   critiquesEnVigueur,
   idDeLaStructure,
@@ -74,8 +72,6 @@ import {
   gestesDuMobileDuTour,
   rayonDuCorps,
   apercuDuPreview,
-  apercuSurLaCible,
-  chancesDeLaLigne,
   couvertDeLApercu,
   jetsEnVue,
   consequencesDeLEtape,
@@ -115,7 +111,6 @@ import {
   marcheEnVue,
   siteEnVue,
   catalogueDu,
-  ligneDeLApercu,
   conversationEnVue,
   toDate,
   formatImperial,
@@ -1394,22 +1389,6 @@ export function motsDeLaCase(etat: EtatPourLaProjection, { zone, case: ou, cout 
   }
   const distance = distanceEnMots(cout);
   return zone === 'marche' || zone === 'course' ? t(MOTS_DE_L_ALLURE[zone], { distance }) : distance;
-}
-
-/** Ce que dit un combattant `id` au survol : son nom, ses Blessures en vue, et ce que l'attaque armée fait de lui s'il est
- *  `vise` : ses chances, celles de sa fenêtre (`chancesDeLaLigne`), et ses Dégâts avant le dé ; sous une bordée, son bord et
- *  sa portée. */
-export function motsDuCombattant(etat: EtatPourLaProjection, id: string, vise: boolean): string | null {
-  const c = porteurEnVue(etat, id) ? porteurParId(etat, id) : null, nom = nomEnVue(etat, id);
-  if (!c || !nom) return nom;
-  const attaque = vise ? apercuSurLaCible(() => etat, id) : undefined;
-  const actif = vise && etat.battle?.action === 'bordee' ? activeCombatant(etat.battle) : undefined, bordee = actif && hoverTargeting(() => etat, actif, c);
-  return [
-    nom,
-    ...(c.wounds.max > 0 ? [`${t('ecran.jauge.blessures')} ${t('ecran.jauge', { courant: Math.max(0, c.wounds.current), max: c.wounds.max })}`] : []),
-    ...(attaque?.inRange && !attaque.blocked ? [t('ecran.combat.toucher', { chances: chancesDeLaLigne(ligneDeLApercu(attaque, catalogueDu(etat)), catalogueDu(etat))! }), `${t('ecran.degats')} ${avecSigne(attaque.dmg)}`] : []),
-    ...(bordee?.kind === 'ok' ? [bordee.title] : []),
-  ].join(t('ecran.separateur'));
 }
 
 /** Les cases que couvrirait la zone en pose déposée sur `c`, en clés (`cleDeLaCase`), et si elle s'y pose ; `null` sans zone

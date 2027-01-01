@@ -149,3 +149,4 @@
 {"type":"jetValider","args":["cascade"]}
 {"type":"jetLancer","args":["cascadeTirage","cons-deviation-sorciere-jambeD-2"]}
 {"type":"jetLancer","args":["cascade",null]}
+{"type":"fenetreFermer","args":["cascade"]}

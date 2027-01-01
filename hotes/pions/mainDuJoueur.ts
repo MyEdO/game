@@ -22,12 +22,13 @@ import {
   clicDuCombattant,
   consigneDeLaCarte,
   consigneDuGesteArme,
-  motsDeLaCase, motsDuCombattant,
+  motsDeLaCase,
   occupantsEnVue,
   projeter,
   PROJECTION_SANS_BORNE,
   zoneSurLaCase,
 } from '../../src/hote/projection';
+import { motsDuCombattant } from '../../src/hote/motsDuCombattant';
 import { tourDeScene } from '../kit/combatDeScene';
 import { avisDeLaScene } from '../kit/ecran';
 import type { DessinsDeLHote } from '../kit/elements';

@@ -3,7 +3,7 @@
  * pour diriger ; réussi, ses DR s'ajoutent, et l'échec Stupéfiant ou la Maladresse jette le barreur par-dessus bord.
  * MSRC 39 l.57 ; MDG 72 l.9-15
  */
-import { entreeDe } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { voieEnVigueur } from '../engine/coque';
 import { crewTestSuccess } from '../engine/crewMorale';
@@ -39,10 +39,11 @@ export const TEST_DE_BARRE = 'testDeBarre';
 /** Les genres d'étape que ce module déclare (table `appliers`). */
 export const GENRES_D_ETAPE = [TEST_DE_BARRE] as const;
 
-/** Le rôle qui tient la barre dans un Test d'équipage. MDG 72 l.20-28 */
-const TIMONIER = 'timonier';
-
-const estLaBarre = (r: BatchParticipant): boolean => r.roleId === TIMONIER;
+/** La rangée de qui tient la barre : le rôle essentiel du Test d'équipage qui dirige (`crewTestTypes.steering`). MDG 72 l.20-28 */
+function rangeeDuBarreur(rangees: readonly BatchParticipant[] | undefined, cat: Catalogue): BatchParticipant | undefined {
+  const barre = collectionDuCatalogue('crewTestTypes', cat).find((type) => type.steering)?.essential.id;
+  return rangees?.find((r) => r.roleId === barre);
+}
 
 /** Le Test de barre que demande la Navigation jetée `etape` ; `undefined` sans Amélioration qui l'exige, sans jet à la barre, ou s'il est déjà
  *  passé. MSRC 39 l.57 ; MDG 72 l.34-36 */
@@ -52,7 +53,7 @@ function etapeDeBarre(get: Get, etape: CascadeStep): BuiltCascadeStep | undefine
   const coque = hullId === undefined || barre || gardes === 'manquees' ? undefined : coqueParId(get(), hullId);
   const exige = coque && testDeBarreDe(coque, cat);
   if (!coque || !exige || (typeof crewTestType === 'string' && !entreeDe('crewTestTypes', crewTestType, cat)?.steering)) return undefined;
-  const rangee = etape.participants?.find(estLaBarre);
+  const rangee = rangeeDuBarreur(etape.participants, cat);
   const id = etape.participants ? rangee?.id : etape.actorId;
   if (id === undefined || !estJete((rangee ?? etape).result)) return undefined;
   const { difficulty = DIFFICULTE_PAR_DEFAUT, stake: _enjeu, ...test } = exige.test;
@@ -78,7 +79,8 @@ function avecLaBarre(get: Get, etape: CascadeStep, step: CascadeStep): CascadeSt
   const ajouter = (jet: Pick<BatchParticipant | CascadeTestStep, 'modsDR' | 'result'>) =>
     ({ modsDR: [...(jet.modsDR ?? []), ligne], result: bumpSL(garanti(estJete(jet.result) ? jet.result : undefined, etape.id, 'jet de Navigation'), dr, getTestPolicy(cat)) });
   if (jugee.participants) {
-    const bande = { ...jugee, participants: jugee.participants.map((r) => (r === jugee.participants?.find(estLaBarre) ? { ...r, ...ajouter(r) } : r)) };
+    const barreur = rangeeDuBarreur(jugee.participants, cat);
+    const bande = { ...jugee, participants: jugee.participants.map((r) => (r === barreur ? { ...r, ...ajouter(r) } : r)) };
     return { ...bande, result: aggregateBatchStep(bande, cat) };
   }
   const seul = jugee as CascadeTestStep;

@@ -698,7 +698,7 @@ describe('le récit du voyage à l’écran (`Projection.recit`, #4574)', () => 
     };
     const lignes = recit({ ...base, mode: 'mer', status: 'interrupted', km: 30, kmDone: 12, days: [{ ...jour, sea, lines: [] }] });
     expect(lignes).toContainEqual(['recit/jour/0', expect.stringContaining('12 milles'), [
-      [expect.stringContaining('ouest (cap est)'), 'neutre'],
+      [expect.stringContaining('ouest (cap est, vent arrière)'), 'neutre'],
       [t('recap.mer.cause.affale.face', { derive: 7 }), 'neutre'], [t('recap.mer.panne', { minutes: 40, perdus: 3 }), 'alerte'],
       [t('ecran.voyage.bord', { variation: '−3', moral: 52, humeur: 4 }), 'neutre'],
       [t('ecran.voyage.restant', { jours: 2 }), 'neutre'], [t('ecran.voyage.eau', { litres: 0 }), 'neutre'],

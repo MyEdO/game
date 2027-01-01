@@ -29139,6 +29139,10 @@
                   "creature": {
                     "id": "squelette"
                   },
+                  "corps": [
+                    "ossements",
+                    "squelette-d-etude"
+                  ],
                   "count": {
                     "bonusOf": "force-mentale"
                   },
@@ -29227,6 +29231,10 @@
                           "creature": {
                             "id": "squelette"
                           },
+                          "corps": [
+                            "ossements",
+                            "squelette-d-etude"
+                          ],
                           "count": {
                             "bonusOf": "force-mentale"
                           },

@@ -15,7 +15,7 @@ import { resolveVolley } from '../engine/volley';
 import { jouerLesTirsDeBordee } from './combat/suiteDuCoup';
 import { draineCascade, poseSurDeNonTombe, tomberLesDes } from './cascade.testkit';
 import { redigerLEntree } from '../hote/journal';
-import { motsDuCombattant } from '../hote/projection';
+import { motsDuCombattant } from '../hote/motsDuCombattant';
 import { findVehicleById } from '../data';
 import { vehicleCombatant } from '../engine/vehicle';
 import { combattantDeTest, blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';

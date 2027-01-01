@@ -34,7 +34,7 @@ import { entreeDe } from '../../src/data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../../src/data/catalogueDuProcessus';
 import { t } from '../../src/i18n';
 import { apercuSurLaCible, chancesDeLaLigne } from '../../src/noyau';
-import { motsDuCombattant } from '../../src/hote/projection';
+import { motsDuCombattant } from '../../src/hote/motsDuCombattant';
 import { retirerLaMain } from './mainDuJoueur';
 import { installerLaPage } from './page';
 import { TETE } from './plateau';

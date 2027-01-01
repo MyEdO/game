@@ -18,7 +18,7 @@ import { effectiveMovement, mouvementDeVol } from '../engine/encumbrance';
 import { hullNavalTraits } from '../engine/navalTraits';
 import { RANGEES_DE_REGLE, estRegleAUneRangee, type RegleChiffree } from '../engine/ruleRefs';
 import { stationOuverte, tireLaCoque } from '../engine/shipCritical';
-import { sizeGap, type SizeCategory, tailleCourante } from '../engine/size';
+import { sizeFromTraits, sizeGap, type SizeCategory, tailleCourante } from '../engine/size';
 import { isVehicle, seDeplace } from '../engine/coque';
 import { dirigeSansAction, fearSizeAsMount, fleeMovementBonus, reglesIgnorees, runMovementBonus, verseUnMoveDeFuite } from '../engine/combatFeatures/dispatch';
 import type { AttackOptions } from '../engine/combat';
@@ -430,7 +430,7 @@ export function dismount(battle: BattleState, scene: Scene, rider: Combatant, a:
  *  (`ConditionInstance.tenuEnSelle`). AA 69 l.29 */
 export function corpsQuiForce(battle: BattleState | null | undefined, c: Combatant): Combatant {
   const monture = battle && c.conditions.some((e) => e.tenuEnSelle) ? mountOf(battle, c) : undefined;
-  return monture ? { ...c, size: tailleCourante(monture), activeEffects: c.activeEffects?.filter((e) => e.grantedTrait?.id !== 'taille') } : c;
+  return monture ? { ...c, size: tailleCourante(monture), activeEffects: c.activeEffects?.filter((e) => !e.grantedTrait || sizeFromTraits([e.grantedTrait]) === null) } : c;
 }
 
 // ── Combat monté : Mouvement & modificateurs de combat (LDB 14 l.177-182) ──────────────────────────

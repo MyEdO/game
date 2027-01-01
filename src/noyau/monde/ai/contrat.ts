@@ -52,7 +52,7 @@ export interface CastableSpell {
   /** Ce que vaut la meilleure case où une téléportation porte le lanceur (`OpEvalCtx.arrivee`). */
   arrivee?: number;
   /** Les corps que son invocation trouve à relever (`OpEvalCtx.corps`). */
-  corps?: number;
+  corps?: ReadonlyMap<string, number>;
   /** Le sort admet-il cette cible, ou la case où elle se tient (`refusDeLaCibleNommee`, `refusSelonLaCible`) ? Absent : toute cible.
    *  VDM 11 l.73 ; LDB 43 l.115 */
   vise?: (cible: Combatant) => boolean;

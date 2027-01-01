@@ -214,6 +214,7 @@ import {
 } from './chanceDeToucher';
 import { aisance, chanceAuContact, chanceDuTest, drsMedians, MED_DR, testAttendu, type DrsDesOps } from './chanceDuTest';
 import { tailleCourante } from '../../engine/size';
+import { corpsRestants, deMoyen, invoquesAttendus } from './invoquesAttendus';
 
 type SpellData = EntreeDuDataset<'spells'>;
 type FlowDeSort = Flow<unknown>;
@@ -306,8 +307,8 @@ export interface OpEvalCtx { refEnemy: Combatant | null; horizon: number; catalo
   scene?: Scene | null;
   /** Un frappeur a-t-il encore l'Action que sa frappe lui prend (`sansAction`) ? Tous, sans elle. SWC 05 l.141 */
   aSonAction?: (c: Combatant) => boolean;
-  /** L'arme de choc du véhicule de l'auteur contre sa cible (`armeDeChoc`), et les corps à relever là où l'effet invoque (`summon.corps`), sans borne sans lui. SWC 05 l.73 ; LDB 50 l.94 */
-  choc?: Weapon; corps?: number;
+  /** L'arme de choc du véhicule de l'auteur contre sa cible (`armeDeChoc`), et les corps à relever là où l'effet invoque, sous la liste qu'en nomme son op (`summon.corps`), sans borne sans lui. SWC 05 l.73 ; LDB 50 l.94 */
+  choc?: Weapon; corps?: ReadonlyMap<string, number>;
   /** Les effets que joue la venue de ce qu'invoque l'effet mesuré ; `unSeulOrdre` : l'effet ne lui laisse qu'un ordre. */
   auxInvoques?: readonly TriggeredEffect[];
   unSeulOrdre?: true;
@@ -337,8 +338,6 @@ export interface OpEvalCtx { refEnemy: Combatant | null; horizon: number; catalo
 type Lieu = ReturnType<typeof faitsDuLieu>;
 /** Les DR que lisent les échelles sous `ctx`. */
 export const drsAttendus = ({ drDOption = MED_DR, catalogue }: Pick<OpEvalCtx, 'drDOption' | 'catalogue'>): DrsDesOps => ({ ...drsMedians(catalogueDu({ catalogue })), drDOption });
-/** Un dé à sa moyenne. */
-const deMoyen = (d: DiceSpec): number => totalDuDe(d, d.n * (d.sides + 1) / 2);
 
 /** Ce que vaut `f` pour `auteur`, la réserve lue sur `vehicule`, un dé à sa moyenne. EW 18 l.7-9 */
 const valeurAuVehicule = (f: Formula, auteur: Combatant, vehicule: Combatant, drs: DrsDuCtx, cat: Catalogue): number =>
@@ -995,7 +994,7 @@ function bienfaitDesOps(auteur: Combatant, sujet: Combatant, ops: readonly GameO
     if (typeof mesure === 'object') prises.push({ op, rounds });
     const mesuree = reste?.(op, mesurage(auteur, sujet, rounds, { ...ctx, miracleCompte, corps, ...(auxInvoques.length ? { auxInvoques } : {}), ...(unSeulOrdre ? { unSeulOrdre } : {}), ...(table ? { enCours: [...ctx.enCours ?? [], table] } : {}) }));
     if (op.op === 'wounds' && mesuree) miracleCompte = true;
-    if (op.op === 'summon' && op.corps && corps !== undefined) corps -= invoquesAttendus(op, auteur, { ...ctx, corps }, cat);
+    if (op.op === 'summon' && op.corps && corps) corps = new Map(corps).set(op.corps.join(), corpsRestants(op, corps) - invoquesAttendus(op, auteur, corps, drsAttendus(ctx), cat));
     if (typeof mesuree === 'object') surFiche.push({ op: mesuree, rounds });
     else total += finite(mesuree ?? 0, 0);
   }
@@ -1128,17 +1127,10 @@ function valeurDeLInvoque(op: Extract<GameOp, { op: 'summon' }>, invoque: Combat
     .reduce((n, { poids, ops }) => n + poids * (!ops.some((o) => o.op.op === 'allegeance' && !o.duLanceur) ? venue : ops.some((o) => ordreUnique(o.op)) ? coup : fiche), 0);
 }
 
-/** Les créatures qu'appelle l'op `summon`, à l'espérance de ses dés, dans la limite des corps à relever (`OpEvalCtx.corps`). LDB 50 l.94 */
-function invoquesAttendus(op: Extract<GameOp, { op: 'summon' }>, caster: Combatant, ctx: OpEvalCtx, cat: Catalogue): number {
-  const drs = drsAttendus(ctx);
-  const parDR = op.countParDR && { ...op.countParDR, amount: valeurAuDR(op.countParDR.amount, caster, drs, cat) };
-  return Math.min((op.corps && ctx.corps) ?? Infinity, Math.max(1, Math.round(finite(valeurAuxDes(op.count, caster, deMoyen, cat, undefined, undefined, undefined, undefined, drs), 1)) + slBonus(drs, parDR)));
-}
-
 /** Valeur d'une INVOCATION ≈ `count ×` celle de la créature invoquée (`valeurDeLInvoque`). Sa fiche sort de `spawnEnemy` (déterministe sans extras) ; une réf qui ne
  *  se résout pas vaut un proxy borné. */
 function summonValue(op: Extract<GameOp, { op: 'summon' }>, caster: Combatant, ctx: OpEvalCtx, cat: Catalogue): number {
-  const count = invoquesAttendus(op, caster, ctx, cat);
+  const count = invoquesAttendus(op, caster, ctx.corps, drsAttendus(ctx), cat);
   const caracteristiquesFixees = Object.fromEntries(Object.entries(op.characteristics ?? {}).map(([k, f]) => [k, valeurSansTirage(f, caster, cat)]));
   try {
     const c = spawnEnemy({ ref: op.creature.id }, '__ai-eval__', { x: 0, y: 0 }, sourceSansDe, { caracteristiquesFixees }, cat);

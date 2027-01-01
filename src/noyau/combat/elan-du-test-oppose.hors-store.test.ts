@@ -127,10 +127,12 @@ describe('le Test déclenché opposé', () => {
     expect(faits()).toEqual([[H.id, 1], [E.id, -1]]);
   });
 
-  it('la victime jetée sur place : le même élan', () => {
-    const { banc, H, E, vif } = table('4e');
-    imposerLesD100(1, 99); // la Force de H figée, puis la Résistance de E
+  it('le déclencheur du joueur jette dans sa fenêtre : le même élan', () => {
+    const { banc, H, E, vif, faits } = table('4e');
+    imposerLesD100(1, 99); // la Force de H, puis la Résistance de E
     fireTriggers(banc.getState, H, 'onHit', { victim: E, weapon: marteau, location: 'tete', set: banc.setState });
+    expect(faits(), 'rien avant le dé').toEqual([]);
+    avanceEtapeCascade(banc.getState);
     expect([elanDe(vif(H)), elanDe(vif(E)), !!vif(H).gainedAdvThisRound]).toEqual([2, 0, true]);
   });
 });
