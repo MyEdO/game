@@ -263,7 +263,9 @@ export const startCombatSchema = nommerChamps(z.strictObject({ type: z.literal('
  *  Scènes de combat, modificateur permanent). Appliqué par le store `amorcerLaBataille` (noyau/massBattleFlow). ADE II 26-29 */
 export const startMassBattleSchema = nommerChamps(z.strictObject({ type: z.literal('startMassBattle'), battle: massBattleSpecSchema }), { type: { label: "type"  }, battle: { label: "bataille" } });
 
-export const transitionSchema = nommerChamps(z.strictObject({ type: z.literal('transition'), scene: ref(SCENES_DU_PROJET), entry: z.string().optional() }), { type: { label: "type"  }, scene: { label: "scène" , texte: { regime: "technique"} }, entry: { label: "entrée" , texte: { regime: "technique"} } });
+/** Passe à la scène `scene`, à son entrée `entry` ; `arrivee` : les déclencheurs de la case où le groupe arrive se jouent aussitôt,
+ *  sans attendre son premier pas (`jouerLArrivee`). MyEdO/game#5922 */
+export const transitionSchema = nommerChamps(z.strictObject({ type: z.literal('transition'), scene: ref(SCENES_DU_PROJET), entry: z.string().optional(), arrivee: z.literal(true).optional() }), { type: { label: "type"  }, scene: { label: "scène" , texte: { regime: "technique"} }, entry: { label: "entrée" , texte: { regime: "technique"} }, arrivee: { label: "jouer les déclencheurs de l’arrivée" } });
 
 /** Retour à la scène précédente (sortie d'intérieur), à la case d'entrée. */
 export const transitionBackSchema = nommerChamps(z.strictObject({ type: z.literal('transitionBack') }), { type: { label: "type"  } });
@@ -295,8 +297,10 @@ export const forceDoorSchema = nommerChamps(z.strictObject({
   label: z.string(),
   doorBE: z.number(),
   doorB: z.number(),
+  /** Les Rounds au-delà desquels l'objet qui tient encore n'est plus frappé. NDS 06 l.133 */
+  rounds: z.number().int().min(1).optional(),
   flag: z.string().optional(),
-}), { type: { label: "type"  }, label: { label: "libellé" , texte: { regime: "designation"} }, doorBE: { label: "Bonus d’Endurance de la porte" }, doorB: { label: "Blessures de la porte" }, flag: { label: "drapeau" , texte: { regime: "technique"} } });
+}), { type: { label: "type"  }, label: { label: "libellé" , texte: { regime: "designation"} }, doorBE: { label: "Bonus d’Endurance de la porte" }, doorB: { label: "Blessures de la porte" }, rounds: { label: "Rounds accordés", hint: "Absent : jusqu’à ce qu’elle cède" }, flag: { label: "drapeau" , texte: { regime: "technique"} } });
 
 /** Ouvre la boutique d'un marchand de la scène (`MARCHANDS_DE_LA_SCENE`) — permet d'inclure le Marchand dans un
  *  dialogue (ex. choix « Montrez-moi vos marchandises »). #2 */

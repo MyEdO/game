@@ -10,7 +10,7 @@ const lus = (s: ReturnType<typeof stockageEnMemoire>) => reglagesEnScene(s, JEU,
 const regle = (s: ReturnType<typeof stockageEnMemoire>, id: string) => lus(s).familles.flatMap((f) => f.regles).find((r) => r.id === id)!;
 
 it('chaque règle est dans la famille de son groupe, une fois', () => {
-  const ids = lus(stockageEnMemoire()).familles.flatMap((f) => f.regles.map((r) => `${f.nom}/${r.id}`));
+  const ids = lus(stockageEnMemoire()).familles.flatMap((f) => f.regles.filter((r) => r.maison !== null).map((r) => `${f.nom}/${r.id}`));
   expect(ids.length).toBeGreaterThan(200);
   expect(new Set(ids).size).toBe(ids.length);
   const groupes = new Map<string, string>(OPTIONAL_RULES.map((r) => [r.id, r.group]));

@@ -41,15 +41,7 @@ import { sequenceRelue } from '../tavernFlow';
 import { champsDeLEtatDEtape, etatDEtapeIncoherent } from './etatDEtape';
 import { FORMAT_SAVE } from './formats.generated';
 import { paquetPartage } from './paquetPartage';
-import {
-  exigerUnRefus,
-  lieuDuGroupe,
-  modeDesservi,
-  parseSceneDeProjet,
-  type EtatDuLieuDuGroupe,
-  type Region,
-  type PlaceService,
-} from '../worldMap';
+import { exigerUnRefus, lieuDuGroupe, modeDesservi, parseSceneDeProjet, type EtatDuLieuDuGroupe, type Region, type PlaceService } from '../worldMap';
 import { seNavigue } from '../bateauDuVoyage';
 import { APPROCHES } from '../approches';
 import { allureRefusee } from '../tourDeCampagne/ordres';
@@ -122,6 +114,8 @@ export interface SaveGame {
   rules: Record<string, RuleValue>;
   /** Le cœur de règles de la partie à la sauvegarde (`coeurDeLaPartie`), sous lequel elle se rouvre. #6167 */
   coeur: Coeur;
+  /** Les livres que la partie ne propose pas à la sauvegarde (`livreEcarte`). #4919 */
+  livresEcartes: string[];
   /** L'état du tirage de la partie à la sauvegarde : la graine qui, posée à son chargement, reprend la suite de ses
    *  tirages (`RNGAGraine.graine`). */
   tirage: number;
@@ -178,6 +172,7 @@ export function snapshotSave(etat: EtatDeJeu & CatalogueDeLaPartie, savedAt: str
     data: { ...copie, ...sansAuras },
     rules: { ...etat.catalogue.composition.regles },
     coeur: coeurDeLaPartie(etat.catalogue),
+    livresEcartes: [...(etat.catalogue.composition.livresEcartes ?? [])],
     tirage: graineDuTirage(),
   };
 }

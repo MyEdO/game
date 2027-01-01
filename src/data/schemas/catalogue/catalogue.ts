@@ -28,14 +28,15 @@ import type { Livre, LivreJuge, ModificationsJugees } from './composition';
 export type { Catalogue };
 
 /** Ce que retient une partie : les règles optionnelles qu'elle a choisies, sur tous les livres de la bibliothèque, les
- *  modifications de ses entrées et le livre de son jeu, jugés par `composerLaComposition` (`./composition`), et le cœur
- *  de règles de son jeu (`coeurDeLaPartie`). */
+ *  modifications de ses entrées et le livre de son jeu, jugés par `composerLaComposition` (`./composition`), le cœur
+ *  de règles de son jeu (`coeurDeLaPartie`), et les livres qu'elle ne propose pas (`livreEcarte`). */
 export interface Composition {
   readonly regles: Readonly<Record<string, RuleValue>>;
   readonly modifications?: ModificationsJugees;
   readonly livre?: LivreJuge;
   readonly coeur?: Coeur;
   readonly proseVO?: ProseVO;
+  readonly livresEcartes?: readonly string[];
 }
 
 /** Ce qui se lit d'une entrée dont le livre n'est qu'en VO : sa prose (absent), ou son effet en clair (`DireLaVO`), pour un jeu dont le
@@ -182,12 +183,29 @@ function regleOfferte(id: RegleOptionnelleId, cat: Catalogue): EntreeDuDataset<'
   return def;
 }
 
-/** Valeur EFFECTIVE de la règle optionnelle `id` sous `cat` : le choix de sa composition, sinon le défaut du registre
- *  des règles de `cat`. Un id hors du registre, ou une règle non offerte sous le cœur de `cat`, LÈVE. */
+/** Le livre `book` est-il écarté de la partie de `cat` : elle ne propose plus au joueur ce qu'il apporte (`estPropose`), que
+ *  la campagne et les personnages gardent. #4919 ; #5372 */
+export const livreEcarte = (book: string | undefined, cat: Catalogue): boolean =>
+  book !== undefined && (cat.composition.livresEcartes?.includes(book) ?? false);
+
+/** L'entrée se propose-t-elle au joueur sous `cat` : un des livres qui la publient (`source`, `alsoIn`) n'est pas écarté
+ *  (`livreEcarte`). Ce que la partie tient déjà ne s'y juge pas. #4919 */
+export const estPropose = (
+  entree: { readonly source?: { readonly book: string }; readonly alsoIn?: readonly { readonly book: string }[] },
+  cat: Catalogue,
+): boolean => !livreEcarte(entree.source?.book, cat) || !!entree.alsoIn?.some((s) => !livreEcarte(s.book, cat));
+
+/** La valeur de la règle `def` que la composition de `cat` ne règle pas : son défaut, et « non » pour l'option d'un livre
+ *  écarté (`livreEcarte`). #4919 */
+export const defautDeLaRegle = (def: OptionalRule, cat: Catalogue): RuleValue =>
+  def.kind === 'flag' && livreEcarte(def.source?.book, cat) ? false : def.default;
+
+/** Valeur EFFECTIVE de la règle optionnelle `id` sous `cat` : le choix de sa composition, sinon son défaut
+ *  (`defautDeLaRegle`). Un id hors du registre, ou une règle non offerte sous le cœur de `cat`, LÈVE. */
 export function regle<I extends RegleOptionnelleId>(id: I, cat: Catalogue): ValeurDeRegle[I];
 export function regle(id: RegleOptionnelleId, cat: Catalogue): RuleValue {
   const def = regleOfferte(id, cat);
-  return cat.composition.regles[id] ?? def.default;
+  return cat.composition.regles[id] ?? defautDeLaRegle(def, cat);
 }
 
 /** `regle` pour un lecteur piloté par la donnée, qui nomme une règle sans connaître son cœur : `undefined` pour une

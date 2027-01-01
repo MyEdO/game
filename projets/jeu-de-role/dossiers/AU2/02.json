@@ -1,0 +1,3007 @@
+{
+  "lecture": {
+    "date": "2026-12-31",
+    "commit": "9eec1d3f0e0652f0752b8fcc14f6e76dded2d055"
+  },
+  "imperatifs": [
+    {
+      "id": "imp1",
+      "texte": "Cadre de l'aventure : les PJ doivent découvrir la vérité sans s'aliéner une importante famille noble locale, ou bien devenir les complices d'une série de crimes et risquer la corde.",
+      "ref": [
+        "AU2 07 l.15"
+      ]
+    },
+    {
+      "id": "imp2",
+      "texte": "Calibrage : quatre à six Personnages dans leur deuxième Carrière, entre quatre et cinq heures.",
+      "ref": [
+        "AU2 07 l.9"
+      ]
+    },
+    {
+      "id": "imp3",
+      "texte": "Le « véritable » Freux-pêcheur (Gutele) n'est l'auteur que des quatre vols listés ; toute enquête sur les rumeurs vagues conclut à des paroles rapportées.",
+      "ref": [
+        "AU2 11 l.5",
+        "AU2 11 l.7"
+      ]
+    },
+    {
+      "id": "imp4",
+      "texte": "Après la prétendue rencontre de Gutele, le Freux-pêcheur commet environ un vol attesté par semaine.",
+      "ref": [
+        "AU2 11 l.11"
+      ]
+    },
+    {
+      "id": "imp5",
+      "texte": "Gutele insiste pour que le Freux-pêcheur lui soit livré vivant ; contrat à une couronne par jour, bonus de dix couronnes, poursuite jusqu'à la capture ou jusqu'à ce qu'elle libère les PJ.",
+      "ref": [
+        "AU2 10 l.15"
+      ]
+    },
+    {
+      "id": "imp6",
+      "texte": "Gutele a interdit aux Corbillats d'approcher trop près de l'auberge ; ils ignorent sa véritable identité et ont ordre d'éloigner les curieux.",
+      "ref": [
+        "AU2 12 l.42",
+        "AU2 12 l.120"
+      ]
+    },
+    {
+      "id": "imp7",
+      "texte": "Gutele emporte toujours pistolets, épée et poudre noire : ils ne sont jamais dans la cachette de la cave.",
+      "ref": [
+        "AU2 12 l.108"
+      ]
+    },
+    {
+      "id": "imp8",
+      "texte": "Les stratégies originales et créatives de traque doivent être encouragées et récompensées.",
+      "ref": [
+        "AU2 12 l.114"
+      ]
+    },
+    {
+      "id": "imp9",
+      "texte": "Si les PJ attrapent Gutele et qu'elle ne peut fuir de manière raisonnablement sûre, elle se rend.",
+      "ref": [
+        "AU2 12 l.140"
+      ]
+    },
+    {
+      "id": "imp10",
+      "texte": "Si les PJ capturent le Freux-pêcheur vivant, les Corbillats font tout leur possible pour le libérer.",
+      "ref": [
+        "AU2 12 l.25"
+      ]
+    },
+    {
+      "id": "imp11",
+      "texte": "Éviter la conclusion où les PJ tuent Gutele et s'en lavent les mains ; s'ils la tuent, décrire avec détail et théâtralité la révélation de son identité.",
+      "ref": [
+        "AU2 12 l.152"
+      ]
+    },
+    {
+      "id": "imp12",
+      "texte": "Le Guet et la patrouille routière refusent de s'occuper de Gutele ; seul le conseil municipal peut y prêter attention, avec une autorité douteuse.",
+      "ref": [
+        "AU2 12 l.160",
+        "AU2 12 l.162"
+      ]
+    },
+    {
+      "id": "imp13",
+      "texte": "Un avocat, s'il aide les PJ, ne doit pas faire le travail à leur place.",
+      "ref": [
+        "AU2 12 l.186"
+      ]
+    },
+    {
+      "id": "imp14",
+      "texte": "Les répercussions (corruption du conseil municipal, vacance du trône d'Ubersreik, noblesse contre conseil) peuvent peser sur d'autres aventures.",
+      "ref": [
+        "AU2 13 l.17",
+        "AU2 13 l.19"
+      ]
+    },
+    {
+      "id": "imp15",
+      "texte": "L'enquête doit mener à Sigmartempel et à l'auberge Le Griffon et le Marteau, point de départ idéal ; si les Personnages n'établissent pas ce lien, un cocher peut le leur fournir.",
+      "ref": [
+        "AU2 12 l.5",
+        "AU2 12 l.7"
+      ]
+    },
+    {
+      "id": "imp16",
+      "texte": "Pour obtenir un procès, les Personnages doivent s'adresser eux-mêmes au conseil et présenter des preuves des méfaits de Gutele.",
+      "ref": [
+        "AU2 12 l.162",
+        "AU2 12 l.164"
+      ]
+    }
+  ],
+  "beats": [
+    {
+      "id": "b1",
+      "titre": "Ouverture : extrait du roman Les Aventures du Freux-pêcheur (chapitre 4)",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne qualifie l'extrait ; il est posé après le résumé, et le chapitre de Sigmartempel note seulement que les lieux y apparaissent.",
+      "mediasCandidats": [
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "AU2 07 l.17",
+        "AU2 07 l.19",
+        "AU2 12 l.5"
+      ]
+    },
+    {
+      "id": "b2",
+      "titre": "Se procurer une copie du roman",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Les Personnages devraient pouvoir en trouver une copie ; cependant, s'ils décident de se le procurer dans une librairie » : la démarche relève de leur décision.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "AU2 08 l.25"
+      ]
+    },
+    {
+      "id": "b3",
+      "titre": "Moritz aborde les PJ et les invite à la demeure von Bruner",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "« Gutele enverra Moritz à la rencontre des Personnages » : l'accroche est affirmée sans qualification d'obligation.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "interlude",
+        "resume"
+      ],
+      "ref": [
+        "AU2 09 l.41",
+        "AU2 09 l.58"
+      ]
+    },
+    {
+      "id": "b4",
+      "titre": "Gutele raconte sa rencontre avec le Freux-pêcheur",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "« Gutele raconte en détail sa rencontre » : aucune qualification.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "interlude",
+        "resume"
+      ],
+      "ref": [
+        "AU2 10 l.5",
+        "AU2 10 l.9",
+        "AU2 09 l.11"
+      ]
+    },
+    {
+      "id": "b5",
+      "titre": "L'offre d'emploi, la négociation et les questions à Gutele",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "« Gutele propose aux Personnages de traquer le Freux-pêcheur » ; aucun passage ne qualifie la scène.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume"
+      ],
+      "ref": [
+        "AU2 10 l.15",
+        "AU2 10 l.17"
+      ]
+    },
+    {
+      "id": "b6",
+      "titre": "L'arrivée de Boniel et le « jeu »",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "« À un moment donné [...] Boniel, son frère jumeau, arrive » : aucune qualification.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "AU2 10 l.21",
+        "AU2 10 l.23"
+      ]
+    },
+    {
+      "id": "b7",
+      "titre": "Rencontrer les Duchamp à l'auberge Le Repos du Voyageur",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "« Les Personnages voudront sans doute rencontrer les autres victimes » : attente, sans obligation ni option déclarée.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "AU2 11 l.5",
+        "AU2 11 l.19",
+        "AU2 11 l.21"
+      ]
+    },
+    {
+      "id": "b8",
+      "titre": "Le vol de Tostig Halstrom et l'erreur du compartiment secret",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "« Les Personnages voudront sans doute rencontrer les autres victimes » ; rien ne qualifie ce témoignage.",
+      "mediasCandidats": [
+        "dialogue",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "AU2 11 l.25",
+        "AU2 11 l.27"
+      ]
+    },
+    {
+      "id": "b9",
+      "titre": "Willie et Max, le faux témoignage à démasquer",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Témoignage ajouté à la liste parce que les victimes supposées sont faciles à retrouver ; aucune qualification.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "AU2 11 l.7",
+        "AU2 11 l.31",
+        "AU2 11 l.37"
+      ]
+    },
+    {
+      "id": "b10",
+      "titre": "Gretchen Sollander, convaincue d'avoir vu un fantôme",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "« Si les Personnages lui demandent plus de détails » : aucune qualification de la rencontre.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "AU2 11 l.41",
+        "AU2 11 l.43"
+      ]
+    },
+    {
+      "id": "b11",
+      "titre": "Frère Erasmus : la bande, le parfum, le lieu de l'attaque",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "« Les Personnages voudront sans doute rencontrer les autres victimes » ; rien ne qualifie ce témoignage.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume"
+      ],
+      "ref": [
+        "AU2 11 l.47",
+        "AU2 11 l.51",
+        "AU2 11 l.53",
+        "AU2 11 l.55"
+      ]
+    },
+    {
+      "id": "b12",
+      "titre": "Interroger les cochers aux relais",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Les Personnages peuvent rencontrer les cochers » ; « Si les Personnages souhaitent interroger ceux qui ont été témoins ».",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "AU2 11 l.59",
+        "AU2 11 l.61",
+        "AU2 11 l.63"
+      ]
+    },
+    {
+      "id": "b13",
+      "titre": "Se tourner vers Sigmartempel (avec relance d'un cocher au besoin)",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "« les Personnages devraient rapidement se tourner vers Sigmartempel » : attente, sans qualification d'obligation.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "interlude",
+        "resume"
+      ],
+      "ref": [
+        "AU2 12 l.5",
+        "AU2 12 l.7"
+      ]
+    },
+    {
+      "id": "b14",
+      "titre": "Arrivée au village et villageois réticents",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Description du village et réaction des villageois « que les Personnages interrogent » ; aucune qualification.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume"
+      ],
+      "ref": [
+        "AU2 12 l.13",
+        "AU2 12 l.19"
+      ]
+    },
+    {
+      "id": "b15",
+      "titre": "Les Corbillats cherchent à effrayer ou attaquent les PJ",
+      "statut": "optionnel",
+      "preuveDuStatut": "« vous pouvez aussi les utiliser à d'autres fins » ; « Ils pourraient également débarquer ».",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "AU2 12 l.25"
+      ]
+    },
+    {
+      "id": "b16",
+      "titre": "Approche des ruines : potence, guérite et chute d'ardoises",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "« Tôt ou tard, les Personnages finiront sûrement par se rendre à l'auberge » : attente, sans qualification d'obligation.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "resume"
+      ],
+      "ref": [
+        "AU2 12 l.60",
+        "AU2 12 l.66",
+        "AU2 12 l.72"
+      ]
+    },
+    {
+      "id": "b17",
+      "titre": "L'écurie et la famille de sangliers",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "« Quiconque pénètre dans l'écurie » : aucune qualification.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "AU2 12 l.76",
+        "AU2 12 l.78"
+      ]
+    },
+    {
+      "id": "b18",
+      "titre": "Les plants de mystracine",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "« Les Personnages ne les remarqueront probablement pas » : aucune qualification.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "AU2 12 l.82"
+      ]
+    },
+    {
+      "id": "b19",
+      "titre": "Explorer l'auberge : salle, trappe, étage périlleux, hirondelles",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Description des lieux et des Tests ; aucun passage ne qualifie l'exploration.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "resume"
+      ],
+      "ref": [
+        "AU2 12 l.86",
+        "AU2 12 l.88",
+        "AU2 12 l.92",
+        "AU2 12 l.94"
+      ]
+    },
+    {
+      "id": "b20",
+      "titre": "La cave : rats, tonneau déplacé, cachette du costume ou des vêtements",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Description de la cachette et des Tests pour la trouver ; aucune qualification.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "resume"
+      ],
+      "ref": [
+        "AU2 12 l.98",
+        "AU2 12 l.100",
+        "AU2 12 l.102",
+        "AU2 12 l.104"
+      ]
+    },
+    {
+      "id": "b21",
+      "titre": "Les empreintes derrière l'auberge et l'encerclement par les Corbillats",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "« Si les Personnages vont derrière le bâtiment » ; l'encerclement est une « occasion rêvé[e] » offerte au MJ, sans qualification.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "AU2 12 l.108",
+        "AU2 12 l.110"
+      ]
+    },
+    {
+      "id": "b22",
+      "titre": "La traque : tendre une embuscade à l'auberge",
+      "statut": "optionnel",
+      "preuveDuStatut": "« C'est aux Personnages qu'il revient de décider [...] Quelques plans potentiels » ; « ils pourraient simplement décider de guetter ».",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "AU2 12 l.114",
+        "AU2 12 l.118",
+        "AU2 12 l.122"
+      ]
+    },
+    {
+      "id": "b23",
+      "titre": "La traque : patrouiller la route",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Il est possible que les Personnages décident tout simplement de patrouiller la route. »",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "AU2 12 l.128",
+        "AU2 12 l.130"
+      ]
+    },
+    {
+      "id": "b24",
+      "titre": "La traque : faire l'appât avec une diligence",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Les Personnages peuvent décider de se faire passer pour d'innocents voyageurs ».",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "AU2 12 l.134",
+        "AU2 12 l.136"
+      ]
+    },
+    {
+      "id": "b25",
+      "titre": "La capture du Freux-pêcheur, le démasquage et le combat des Corbillats",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "« Si les Personnages parviennent à attraper Gutele » : conditionnel à la réussite, sans qualification.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume"
+      ],
+      "ref": [
+        "AU2 12 l.140",
+        "AU2 12 l.142",
+        "AU2 12 l.146",
+        "AU2 12 l.154"
+      ]
+    },
+    {
+      "id": "b26",
+      "titre": "Défaite des PJ : prisonniers, puis Gutele supplie leur aide",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "« S'ils perdent, en revanche » : branche conditionnelle, sans qualification.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "interlude",
+        "resume"
+      ],
+      "ref": [
+        "AU2 12 l.148"
+      ]
+    },
+    {
+      "id": "b27",
+      "titre": "Le dilemme et le procès devant le conseil municipal",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "« les Personnages sont face à un dilemme » ; « Si les Personnages vont jusqu'au bout de leur démarche » : aucune qualification.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume"
+      ],
+      "ref": [
+        "AU2 12 l.158",
+        "AU2 12 l.162",
+        "AU2 12 l.164",
+        "AU2 12 l.166"
+      ]
+    },
+    {
+      "id": "b28",
+      "titre": "Laisser partir Gutele et mettre en scène la fin du Freux-pêcheur",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "« Si les Personnages décident tout simplement de laisser partir Gutele » : branche conditionnelle.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "interlude",
+        "resume"
+      ],
+      "ref": [
+        "AU2 12 l.172"
+      ]
+    },
+    {
+      "id": "b29",
+      "titre": "Ramener Gutele à sa famille",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "« Un moyen évident [...] serait tout simplement de ramener Gutele à sa famille » : possibilité présentée sans qualification.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "AU2 12 l.176",
+        "AU2 12 l.178"
+      ]
+    },
+    {
+      "id": "b30",
+      "titre": "Consulter Péri Maurer, avocate halfling",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Si les Personnages ont besoin de conseils de nature juridique, ou même s'ils souhaitent engager un avocat ».",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "AU2 12 l.182",
+        "AU2 12 l.186"
+      ]
+    },
+    {
+      "id": "b31",
+      "titre": "L'intervention de Boniel costumé en Freux-pêcheur",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "« Cet évènement est susceptible de se produire si » : éventualité conditionnelle, ni obligatoire ni déclarée optionnelle.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "AU2 12 l.194",
+        "AU2 12 l.196",
+        "AU2 12 l.200",
+        "AU2 12 l.204"
+      ]
+    },
+    {
+      "id": "b32",
+      "titre": "Une dernière victime : Moritz demande de pendre un « véritable » Freux-pêcheur",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "« Si les Personnages sont responsables de l'humiliation publique » : conséquence conditionnelle.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "AU2 13 l.9",
+        "AU2 13 l.11",
+        "AU2 13 l.13"
+      ]
+    },
+    {
+      "id": "b33",
+      "titre": "Le dernier mot : luttes de pouvoir et foule dans les rues",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "« peuvent avoir des répercussions » ; aucune scène n'est qualifiée.",
+      "mediasCandidats": [
+        "interlude",
+        "resume",
+        "scene-jouee",
+        "coupe"
+      ],
+      "ref": [
+        "AU2 13 l.17",
+        "AU2 13 l.23",
+        "AU2 13 l.25"
+      ]
+    },
+    {
+      "id": "b34",
+      "titre": "Récompenses en Points d'Expérience",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Les Points d'Expérience suivants peuvent être octroyés à la fin de l'aventure ».",
+      "mediasCandidats": [
+        "resume",
+        "interlude"
+      ],
+      "ref": [
+        "AU2 13 l.31"
+      ]
+    },
+    {
+      "id": "b35",
+      "titre": "Gutele tuée : révélation théâtrale de l'identité du Freux-pêcheur et suites à taire",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "« les Personnages pourraient très bien se retrouver avec le sang de Gutele sur les mains » : branche accidentelle que le livre conseille d'éviter, sans la dire obligatoire ni optionnelle.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "AU2 12 l.150",
+        "AU2 12 l.152"
+      ]
+    },
+    {
+      "id": "b36",
+      "titre": "Livrer Gutele au Guet ou à la patrouille routière, qui refusent de s'en occuper",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "« Si les Personnages pensent qu'ils peuvent se contenter de livrer Gutele aux autorités [...] ils risquent d'être surpris » : branche conditionnelle, sans qualification.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "AU2 12 l.158",
+        "AU2 12 l.160"
+      ]
+    }
+  ],
+  "pointsAuMJ": [
+    {
+      "id": "mj1",
+      "texte": "L'aventure peut être déplacée dans toute ville de taille moyenne à grande pouvant abriter une jeune noble rêvant d'aventure.",
+      "type": "encart-optionnel",
+      "ref": [
+        "AU2 07 l.9"
+      ]
+    },
+    {
+      "id": "mj2",
+      "texte": "Les rumeurs sur le brigand (disparition, saut de la rivière à cheval, tête d'oiseau) et la question du mortel ou du fantôme.",
+      "type": "veracite-rumeur",
+      "ref": [
+        "AU2 08 l.15"
+      ]
+    },
+    {
+      "id": "mj3",
+      "texte": "La raison pour laquelle Gutele choisit les PJ selon leur réputation (bonne ou mauvaise, nouveaux venus, incompétents).",
+      "type": "variante-pnj",
+      "ref": [
+        "AU2 09 l.39"
+      ]
+    },
+    {
+      "id": "mj4",
+      "texte": "Dater le premier « vol » de Gutele ou rester vague.",
+      "type": "rythme-deblocage",
+      "ref": [
+        "AU2 11 l.11"
+      ]
+    },
+    {
+      "id": "mj5",
+      "texte": "Willie adapte son récit (brigand de chair ou spectre) à ce que ses auditeurs semblent préférer.",
+      "type": "variante-pnj",
+      "ref": [
+        "AU2 11 l.33"
+      ]
+    },
+    {
+      "id": "mj6",
+      "texte": "Les PJ peuvent devoir attendre quelques jours les cochers témoins.",
+      "type": "rythme-deblocage",
+      "ref": [
+        "AU2 11 l.59"
+      ]
+    },
+    {
+      "id": "mj7",
+      "texte": "Si les PJ ne font pas le lien avec Sigmartempel, un cocher interrogé peut les approcher directement.",
+      "type": "rythme-deblocage",
+      "ref": [
+        "AU2 12 l.7"
+      ]
+    },
+    {
+      "id": "mj8",
+      "texte": "Usage des Corbillats : intimidation au village, intrusion à l'auberge à un moment crucial, attaque en patrouille.",
+      "type": "encart-optionnel",
+      "ref": [
+        "AU2 12 l.25"
+      ]
+    },
+    {
+      "id": "mj9",
+      "texte": "Entretenir l'incertitude et faire arriver les PJ de nuit ; en journée, faire tomber une brume sur les ruines.",
+      "type": "rythme-deblocage",
+      "ref": [
+        "AU2 12 l.60"
+      ]
+    },
+    {
+      "id": "mj10",
+      "texte": "À l'étage, choisir au hasard et à plusieurs reprises un PJ de Taille Moyenne qui teste contre la chute.",
+      "type": "rythme-deblocage",
+      "ref": [
+        "AU2 12 l.92"
+      ]
+    },
+    {
+      "id": "mj11",
+      "texte": "Les hirondelles dérangées, occasion d'effrayer l'explorateur timoré.",
+      "type": "encart-optionnel",
+      "ref": [
+        "AU2 12 l.94"
+      ]
+    },
+    {
+      "id": "mj12",
+      "texte": "Faire encercler par les Corbillats les PJ qui suivent les traces.",
+      "type": "encart-optionnel",
+      "ref": [
+        "AU2 12 l.110"
+      ]
+    },
+    {
+      "id": "mj13",
+      "texte": "Repérée, Gutele change de stratégie et envisage de déplacer sa base dans la forêt ou à Sigmartempel.",
+      "type": "variante-pnj",
+      "ref": [
+        "AU2 12 l.124"
+      ]
+    },
+    {
+      "id": "mj14",
+      "texte": "Gutele peut se montrer au loin en silhouette aux PJ qui patrouillent, puis s'enfuir.",
+      "type": "encart-optionnel",
+      "ref": [
+        "AU2 12 l.130"
+      ]
+    },
+    {
+      "id": "mj15",
+      "texte": "Avec une diligence bien mise en scène : le Freux-pêcheur tente de les dévaliser, ou les PJ déboulent dans le campement des Corbillats.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "AU2 12 l.136"
+      ]
+    },
+    {
+      "id": "mj16",
+      "texte": "Si le brigand est démasqué devant eux, les Corbillats se rendent probablement, voire se retournent contre Gutele ; sinon combat létal possible.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "AU2 12 l.142",
+        "AU2 12 l.146"
+      ]
+    },
+    {
+      "id": "mj17",
+      "texte": "Mort de Gutele : ce que les PJ font ensuite, et les ennuis s'ils s'en vantent.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "AU2 12 l.150",
+        "AU2 12 l.152"
+      ]
+    },
+    {
+      "id": "mj18",
+      "texte": "Issue du procès : relaxe immédiate si la culpabilité n'est pas prouvée, sinon amende et quelques semaines hors d'Ubersreik ; Tests épargnés aux PJ qui font appel à un avocat.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "AU2 12 l.164",
+        "AU2 12 l.166"
+      ]
+    },
+    {
+      "id": "mj19",
+      "texte": "Gutele relâchée devient une alliée et peut insister pour une dernière mise en scène (duel sur un pont, saut dans la rivière).",
+      "type": "consequence-ouverte",
+      "ref": [
+        "AU2 12 l.172"
+      ]
+    },
+    {
+      "id": "mj20",
+      "texte": "Attitude des von Bruner selon que les PJ se montrent déférents ou cherchent à faire pression.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "AU2 12 l.178"
+      ]
+    },
+    {
+      "id": "mj21",
+      "texte": "Boniel intervient après une comparution au conseil ou toute humiliation publique de sa sœur ; capturer aussi Boniel double les enjeux.",
+      "type": "encart-optionnel",
+      "ref": [
+        "AU2 12 l.196",
+        "AU2 12 l.204"
+      ]
+    },
+    {
+      "id": "mj22",
+      "texte": "Refus ou hésitation des PJ face à l'exécution d'un faux coupable : fureur de Moritz, « quelqu'un » finira pendu.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "AU2 13 l.13"
+      ]
+    },
+    {
+      "id": "mj23",
+      "texte": "Suites politiques : von Bruner pour le statu quo, conseil municipal contre noblesse, culte de Sigmar et Héraut impérial, soutien populaire au « Freux-pêcheur ».",
+      "type": "consequence-ouverte",
+      "ref": [
+        "AU2 13 l.17",
+        "AU2 13 l.19",
+        "AU2 13 l.21",
+        "AU2 13 l.23"
+      ]
+    },
+    {
+      "id": "mj24",
+      "texte": "Le moment où Boniel interrompt l'entretien avec Gutele est laissé ouvert (« À un moment donné »).",
+      "type": "rythme-deblocage",
+      "ref": [
+        "AU2 10 l.21"
+      ]
+    },
+    {
+      "id": "mj25",
+      "texte": "Négociation du salaire ou des termes du contrat avec Gutele : le livre la permet sans en donner l'issue, et signale que les statuts Bronze ou Argent savent ne pas trop marchander avec la noblesse.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "AU2 10 l.15"
+      ]
+    },
+    {
+      "id": "mj26",
+      "texte": "Gutele capturée peut encourager les Personnages à la livrer immédiatement au Guet, sûre que les autorités n'oseront rien contre elle.",
+      "type": "variante-pnj",
+      "ref": [
+        "AU2 12 l.158"
+      ]
+    },
+    {
+      "id": "mj27",
+      "texte": "Les Personnages peuvent finir champions du peuple, héros pour certains mais en danger ; les aventures qui en découlent restent ouvertes.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "AU2 13 l.27"
+      ]
+    }
+  ],
+  "indices": [
+    {
+      "id": "ind1",
+      "texte": "Les réactions de Gutele pendant son récit sont exagérées (Intuition Accessible +20).",
+      "ref": [
+        "AU2 10 l.9"
+      ]
+    },
+    {
+      "id": "ind2",
+      "texte": "Entendu plusieurs fois, le témoignage de Gutele change et devient de plus en plus romancé.",
+      "ref": [
+        "AU2 10 l.11",
+        "AU2 10 l.13"
+      ]
+    },
+    {
+      "id": "ind3",
+      "texte": "Boniel rappelle à Gutele sa promesse de participer au « jeu » ; elle prétend qu'il s'agit d'un concours de tir au pistolet.",
+      "ref": [
+        "AU2 10 l.21",
+        "AU2 10 l.23"
+      ]
+    },
+    {
+      "id": "ind4",
+      "texte": "Les Duchamp signalent que le bandit a fait tomber son pistolet.",
+      "ref": [
+        "AU2 11 l.21"
+      ]
+    },
+    {
+      "id": "ind5",
+      "texte": "Le bandit a manqué le compartiment secret d'Halstrom, erreur d'amateur que tout lecteur du roman reconnaît comme contraire à la légende.",
+      "ref": [
+        "AU2 11 l.27"
+      ]
+    },
+    {
+      "id": "ind6",
+      "texte": "Erasmus : le bandit avait l'air très frêle et sentait légèrement le parfum pour femme.",
+      "ref": [
+        "AU2 11 l.47",
+        "AU2 11 l.53"
+      ]
+    },
+    {
+      "id": "ind7",
+      "texte": "Erasmus situe l'attaque à quelques centaines de mètres des ruines de l'auberge Le Griffon et le Marteau.",
+      "ref": [
+        "AU2 11 l.55"
+      ]
+    },
+    {
+      "id": "ind8",
+      "texte": "Les cochers savent qu'il s'agit d'un bandit en chair et en os et donnent les localisations exactes des attaques.",
+      "ref": [
+        "AU2 11 l.61",
+        "AU2 11 l.63"
+      ]
+    },
+    {
+      "id": "ind9",
+      "texte": "Un cocher a vu d'étranges lumières venir des ruines de l'auberge.",
+      "ref": [
+        "AU2 12 l.7"
+      ]
+    },
+    {
+      "id": "ind10",
+      "texte": "Traces laissées par un grand tonneau déplacé dans la cave, devant un renfoncement du mur.",
+      "ref": [
+        "AU2 12 l.100",
+        "AU2 12 l.102"
+      ]
+    },
+    {
+      "id": "ind11",
+      "texte": "Dans la cachette (arrivée rapide) : manteau de femme et chapeau élégant, simples mais d'une qualité exceptionnelle, encore parfumés.",
+      "ref": [
+        "AU2 12 l.104"
+      ]
+    },
+    {
+      "id": "ind12",
+      "texte": "Dans la cachette (arrivée tardive) : masque d'excellente manufacture, pantalon, cape, gants, et bottes d'homme trop grandes calées par des pièces de bois.",
+      "ref": [
+        "AU2 12 l.106"
+      ]
+    },
+    {
+      "id": "ind13",
+      "texte": "Empreintes de sabots et de pas derrière l'auberge, menant par la forêt vers la route Ubersreik-Bögenhafen (Perception Intermédiaire).",
+      "ref": [
+        "AU2 12 l.108"
+      ]
+    },
+    {
+      "id": "ind14",
+      "texte": "Boniel a remarqué les absences, les retours tardifs et boueux, la lecture du roman et les bijoux que Gutele lui a offerts.",
+      "ref": [
+        "AU2 12 l.190",
+        "AU2 12 l.192"
+      ]
+    },
+    {
+      "id": "ind15",
+      "texte": "Gutele situe sa rencontre avec le bandit peu après Sigmartempel, sans être sûre de l'endroit exact.",
+      "ref": [
+        "AU2 10 l.17",
+        "AU2 12 l.5"
+      ]
+    },
+    {
+      "id": "ind16",
+      "texte": "Erasmus a vu, avec le bandit, une bande de vauriens débraillés et masqués, menaçants mais presque inactifs pendant l'attaque.",
+      "ref": [
+        "AU2 11 l.51"
+      ]
+    },
+    {
+      "id": "ind17",
+      "texte": "La fascination évidente de Gutele pour le Freux-pêcheur fait se demander pourquoi elle chercherait à le traquer.",
+      "ref": [
+        "AU2 10 l.11"
+      ]
+    }
+  ],
+  "secrets": [
+    {
+      "id": "sec1",
+      "texte": "Gutele von Bruner est le Freux-pêcheur : elle a inventé sa propre agression, puis dévalisé quatre diligences sous le masque.",
+      "ref": [
+        "AU2 08 l.11",
+        "AU2 08 l.13"
+      ]
+    },
+    {
+      "id": "sec2",
+      "texte": "Gutele embauche les PJ pour pimenter son histoire et dissimuler son implication, certaine de les duper.",
+      "ref": [
+        "AU2 09 l.37",
+        "AU2 08 l.17"
+      ]
+    },
+    {
+      "id": "sec3",
+      "texte": "Gutele a déjà fait appel au serviteur Moritz pour la couvrir auprès de dame Kisaiya et du graf Heinrich.",
+      "ref": [
+        "AU2 09 l.9"
+      ]
+    },
+    {
+      "id": "sec4",
+      "texte": "Moritz méprise Gutele tout en restant loyal à la famille.",
+      "ref": [
+        "AU2 09 l.60"
+      ]
+    },
+    {
+      "id": "sec5",
+      "texte": "Willie et Max ont inventé leur agression de toutes pièces.",
+      "ref": [
+        "AU2 11 l.31"
+      ]
+    },
+    {
+      "id": "sec6",
+      "texte": "La « bande » du Freux-pêcheur : huit jeunes gens de Sigmartempel enrôlés par Gutele, payés quelques sous de cuivre, ignorant qui elle est.",
+      "ref": [
+        "AU2 11 l.51",
+        "AU2 12 l.23",
+        "AU2 12 l.42",
+        "AU2 12 l.44"
+      ]
+    },
+    {
+      "id": "sec7",
+      "texte": "Les Corbillats, contrairement à Gutele, sont prêts à blesser et croient servir un grand projet.",
+      "ref": [
+        "AU2 12 l.40"
+      ]
+    },
+    {
+      "id": "sec8",
+      "texte": "Le masque a été fabriqué par un mercier d'Ubersreik à la demande de Moritz, sous prétexte d'un bal masqué, sans poinçon contre une couronne.",
+      "ref": [
+        "AU2 12 l.106"
+      ]
+    },
+    {
+      "id": "sec9",
+      "texte": "Gutele cache son costume, ou ses beaux vêtements, dans la cave de l'auberge où elle se change.",
+      "ref": [
+        "AU2 12 l.102",
+        "AU2 12 l.104"
+      ]
+    },
+    {
+      "id": "sec10",
+      "texte": "Boniel ignore tout des agissements de sa sœur.",
+      "ref": [
+        "AU2 12 l.190"
+      ]
+    },
+    {
+      "id": "sec11",
+      "texte": "Le Freux-pêcheur qui surgit pour disculper Gutele est son frère Boniel, dans un costume bricolé à la hâte.",
+      "ref": [
+        "AU2 12 l.194",
+        "AU2 12 l.196"
+      ]
+    },
+    {
+      "id": "sec12",
+      "texte": "Le Freux-pêcheur historique travaillait seul : les Corbillats sont une invention du romancier Ludlheim, que Gutele a reprise du livre.",
+      "ref": [
+        "AU2 12 l.23"
+      ]
+    },
+    {
+      "id": "sec13",
+      "texte": "Gutele a choisi le lieu de son premier vol pour sa proximité avec l'auberge Le Griffon et le Marteau, au cœur des légendes du Freux-pêcheur.",
+      "ref": [
+        "AU2 11 l.15"
+      ]
+    }
+  ],
+  "declencheurs": [
+    {
+      "id": "d1",
+      "evenement": "Gutele envoie Moritz inviter les PJ à la demeure von Bruner.",
+      "condition": "« Où qu'ils se trouvent à Ubersreik »",
+      "ref": [
+        "AU2 09 l.41"
+      ]
+    },
+    {
+      "id": "d2",
+      "evenement": "Boniel interrompt l'entretien et rappelle à Gutele le « jeu ».",
+      "condition": "« À un moment donné, pendant que les Personnages discutent avec Gutele »",
+      "ref": [
+        "AU2 10 l.21"
+      ]
+    },
+    {
+      "id": "d3",
+      "evenement": "Le Freux-pêcheur commet un nouveau vol attesté.",
+      "condition": "« environ un vol attesté par semaine »",
+      "ref": [
+        "AU2 11 l.11"
+      ]
+    },
+    {
+      "id": "d4",
+      "evenement": "Un cocher approche les PJ et parle d'étranges lumières aux ruines.",
+      "condition": "« Si les Personnages ne parviennent pas à établir ce lien »",
+      "ref": [
+        "AU2 12 l.7"
+      ]
+    },
+    {
+      "id": "d5",
+      "evenement": "Les Corbillats se rassemblent pour effrayer les PJ et les faire fuir.",
+      "condition": "« Si les Personnages fouinent un peu trop longtemps dans Sigmartempel et qu'il est évident qu'ils sont sur la piste du Freux-pêcheur »",
+      "ref": [
+        "AU2 12 l.25"
+      ]
+    },
+    {
+      "id": "d6",
+      "evenement": "Les Corbillats tentent de libérer le Freux-pêcheur.",
+      "condition": "« si les Personnages parviennent à capturer le Freux-pêcheur vivant »",
+      "ref": [
+        "AU2 12 l.25"
+      ]
+    },
+    {
+      "id": "d7",
+      "evenement": "Une brume lugubre tombe sur les ruines.",
+      "condition": "« s'ils y arrivent en journée »",
+      "ref": [
+        "AU2 12 l.60"
+      ]
+    },
+    {
+      "id": "d8",
+      "evenement": "Gutele termine ses aventures du jour et rentre chez elle, laissant le costume dans la cachette.",
+      "condition": "« Si les Personnages ont trop tardé à se rendre à l'auberge, et s'il leur a fallu beaucoup de temps pour trouver les ruines »",
+      "ref": [
+        "AU2 12 l.102"
+      ]
+    },
+    {
+      "id": "d9",
+      "evenement": "Gutele s'enfuit au galop de l'auberge.",
+      "condition": "« Si elle repère quelqu'un »",
+      "ref": [
+        "AU2 12 l.124"
+      ]
+    },
+    {
+      "id": "d10",
+      "evenement": "Gutele se montre au loin, fait cabrer son cheval, puis fuit.",
+      "condition": "Lorsque les PJ patrouillent : « Gutele pourrait faire en sorte que les Personnages l'aperçoivent au loin »",
+      "ref": [
+        "AU2 12 l.128",
+        "AU2 12 l.130"
+      ]
+    },
+    {
+      "id": "d11",
+      "evenement": "Gutele ordonne de capturer les PJ, puis vient les supplier de l'aider à se sortir de la situation.",
+      "condition": "« S'ils perdent » ; « Plus tard dans la nuit »",
+      "ref": [
+        "AU2 12 l.148"
+      ]
+    },
+    {
+      "id": "d12",
+      "evenement": "Gutele recommence à se vanter d'avoir rencontré le Freux-pêcheur et dame Kisaiya entend lui compliquer la vie.",
+      "condition": "Si les PJ la ramènent à sa famille : « dès la nuit suivante »",
+      "ref": [
+        "AU2 12 l.176"
+      ]
+    },
+    {
+      "id": "d13",
+      "evenement": "La rumeur que Gutele est accusée d'être le Freux-pêcheur se répand très rapidement.",
+      "condition": "« Si les Personnages amènent Gutele en ville pour la faire juger »",
+      "ref": [
+        "AU2 12 l.190"
+      ]
+    },
+    {
+      "id": "d14",
+      "evenement": "Boniel apparaît en costume de Freux-pêcheur pour disculper sa sœur.",
+      "condition": "« si les Personnages ont traîné Gutele devant le conseil municipal, mais toute humiliation publique de sa sœur pourrait aussi pousser Boniel à intervenir »",
+      "ref": [
+        "AU2 12 l.196"
+      ]
+    },
+    {
+      "id": "d15",
+      "evenement": "Moritz rend visite aux PJ et leur propose de réparer l'affront en pendant un « véritable » Freux-pêcheur.",
+      "condition": "« Si les Personnages sont responsables de l'humiliation publique d'un ou des deux jumeaux »",
+      "ref": [
+        "AU2 13 l.9",
+        "AU2 13 l.11"
+      ]
+    },
+    {
+      "id": "d16",
+      "evenement": "La noblesse s'unit, le culte de Sigmar la rejoint et Dame Emmanuelle Nacht bloque la mise en justice de Gutele.",
+      "condition": "Dès que les familles nobles sentent leur pouvoir menacé ; le Héraut impérial « pourrait être amené à intervenir »",
+      "ref": [
+        "AU2 13 l.21"
+      ]
+    },
+    {
+      "id": "d17",
+      "evenement": "La foule descend dans les rues pour exiger justice, puis le conseil municipal rétablit l'ordre, par la force s'il le faut.",
+      "condition": "« Toutes ces tensions atteindront leur paroxysme » ; les manifestations sont tolérées « tant qu'il le pourra »",
+      "ref": [
+        "AU2 13 l.25"
+      ]
+    },
+    {
+      "id": "d18",
+      "evenement": "Les Duchamp retournent à Bögenhafen, à moins qu'ils ne reportent leur voyage par crainte d'une nouvelle attaque.",
+      "condition": "« dans les prochains jours »",
+      "ref": [
+        "AU2 11 l.19"
+      ]
+    },
+    {
+      "id": "d19",
+      "evenement": "Les Corbillats débarquent à l'auberge pour mettre des bâtons dans les roues des Personnages.",
+      "condition": "« à un moment crucial »",
+      "ref": [
+        "AU2 12 l.25"
+      ]
+    },
+    {
+      "id": "d20",
+      "evenement": "Les Corbillats croisent les Personnages sur la route et les attaquent.",
+      "condition": "« alors qu'ils sont en train de patrouiller la route »",
+      "ref": [
+        "AU2 12 l.25"
+      ]
+    },
+    {
+      "id": "d21",
+      "evenement": "Les Corbillats encerclent les Personnages pour régler leur compte aux fouineurs.",
+      "condition": "« La poursuite des traces par les Personnages, ne se doutant de rien »",
+      "ref": [
+        "AU2 12 l.110"
+      ]
+    },
+    {
+      "id": "d22",
+      "evenement": "Gutele revient à sa planque de l'auberge, déguisée ou non, en vérifiant qu'elle n'est pas suivie.",
+      "condition": "« son inévitable retour » ; le livre ne donne pas de délai",
+      "ref": [
+        "AU2 12 l.118",
+        "AU2 12 l.120",
+        "AU2 12 l.122"
+      ]
+    },
+    {
+      "id": "d23",
+      "evenement": "Le Freux-pêcheur tente de dévaliser la diligence des Personnages.",
+      "condition": "« Si les Personnages se donnent la peine de se procurer une diligence et des chevaux, et parviennent à la conduire à travers la forêt à une vitesse convaincante » ; « Peut-être »",
+      "ref": [
+        "AU2 12 l.134",
+        "AU2 12 l.136"
+      ]
+    },
+    {
+      "id": "d24",
+      "evenement": "Gutele insiste pour enfiler son costume une dernière fois et mettre en scène la fin du Freux-pêcheur.",
+      "condition": "« Si les Personnages décident tout simplement de laisser partir Gutele » ; « Il se peut que »",
+      "ref": [
+        "AU2 12 l.172"
+      ]
+    },
+    {
+      "id": "d25",
+      "evenement": "Les von Bruner cherchent à se débarrasser des Personnages aussi rapidement que possible.",
+      "condition": "« s'ils font pression sur cette dernière, ou s'ils se montrent beaucoup trop confiants »",
+      "ref": [
+        "AU2 12 l.178"
+      ]
+    },
+    {
+      "id": "d26",
+      "evenement": "Moritz devient furieux et fait comprendre que quelqu'un finira pendu.",
+      "condition": "« si les Personnages semblent ne serait-ce qu'hésiter à y prendre part »",
+      "ref": [
+        "AU2 13 l.13"
+      ]
+    }
+  ],
+  "pnj": [
+    {
+      "id": "pnj1",
+      "nom": "Gutele von Bruner",
+      "role": "Jeune noble (une vingtaine d'années), employeur des Personnages et véritable « Freux-pêcheur » ; jumelle de Boniel.",
+      "motivation": "Assouvir sa soif d'aventure et donner vie à la légende du roman ; rester au centre de la mascarade, dissimuler son implication et devenir célèbre. N'a pas vraiment l'intention de blesser qui que ce soit.",
+      "ref": [
+        "AU2 07 l.15",
+        "AU2 08 l.11",
+        "AU2 08 l.17",
+        "AU2 09 l.37",
+        "AU2 09 l.39",
+        "AU2 10 l.7",
+        "AU2 10 l.21",
+        "AU2 12 l.40"
+      ]
+    },
+    {
+      "id": "pnj2",
+      "nom": "Boniel von Bruner",
+      "role": "Frère jumeau de Gutele ; interrompt l'entrevue, puis peut intervenir déguisé en Freux-pêcheur pour disculper sa sœur.",
+      "motivation": "D'abord réclamer Gutele pour le « jeu » (un concours de tir au pistolet, selon elle) ; il ignore ses agissements. Ensuite, par crainte qu'elle soit pendue, prouver son « innocence ».",
+      "ref": [
+        "AU2 10 l.21",
+        "AU2 10 l.23",
+        "AU2 10 l.25",
+        "AU2 12 l.190",
+        "AU2 12 l.194",
+        "AU2 12 l.198"
+      ]
+    },
+    {
+      "id": "pnj3",
+      "nom": "Moritz",
+      "role": "Vieux serviteur des von Bruner au service de Gutele ; invite les Personnages, les introduit, puis vient leur proposer de pendre un « véritable » Freux-pêcheur si les jumeaux ont été humiliés.",
+      "motivation": "Loyauté et politesse envers la famille von Bruner, mépris tu pour Gutele, air blasé ; couvre Gutele ; dans les répercussions, veut réparer la réputation de la famille, et tient à ce que quelqu'un soit pendu.",
+      "ref": [
+        "AU2 09 l.9",
+        "AU2 09 l.41",
+        "AU2 09 l.58",
+        "AU2 09 l.60",
+        "AU2 10 l.5",
+        "AU2 13 l.9",
+        "AU2 13 l.11",
+        "AU2 13 l.13"
+      ]
+    },
+    {
+      "id": "pnj4",
+      "nom": "Dame Kisaiya von Bruner",
+      "role": "Grand-mère et tutrice des jumeaux, matriarche de la famille ; hors scène.",
+      "motivation": "Volonté de fer ; livide en apprenant les « exploits » de Gutele, elle compte lui compliquer la vie.",
+      "ref": [
+        "AU2 09 l.7",
+        "AU2 12 l.176"
+      ]
+    },
+    {
+      "id": "pnj5",
+      "nom": "Graf Heinrich von Bruner",
+      "role": "Deuxième fils de Kisaiya, dirigeant officiel de la famille en ville ; hors scène.",
+      "motivation": "Le livre n'en donne pas ; Gutele veille à ce que rien ne lui arrive aux oreilles.",
+      "ref": [
+        "AU2 09 l.7",
+        "AU2 09 l.9"
+      ]
+    },
+    {
+      "id": "pnj6",
+      "nom": "Sigislieb von Bruner",
+      "role": "Plus jeune fils de Kisaiya, père de Gutele et Boniel ; seulement mentionné.",
+      "motivation": "Le livre n'en donne pas.",
+      "ref": [
+        "AU2 09 l.7"
+      ]
+    },
+    {
+      "id": "pnj7",
+      "nom": "Les von Bruner (la famille)",
+      "role": "Puissante maison noble d'Ubersreik ; paient le silence des Personnages, ou se retournent contre eux.",
+      "motivation": "Préserver la réputation de la famille ; se débarrasser au plus vite de qui fait pression sur elle.",
+      "ref": [
+        "AU2 09 l.5",
+        "AU2 12 l.176",
+        "AU2 12 l.178",
+        "AU2 12 l.204"
+      ]
+    },
+    {
+      "id": "pnj8",
+      "nom": "Charles et Eugénie Duchamp et leurs trois enfants",
+      "role": "Première victime réelle (semaine 1), témoins à l'auberge Le Repos du Voyageur ; signalent le pistolet tombé.",
+      "motivation": "Rester en vie ; craignent une nouvelle attaque avant de rentrer à Bögenhafen ; reconnaissants envers qui résoudra l'affaire ; n'acceptent pas d'être pris pour des lâches.",
+      "ref": [
+        "AU2 11 l.19",
+        "AU2 11 l.21",
+        "AU2 11 l.23"
+      ]
+    },
+    {
+      "id": "pnj9",
+      "nom": "Tostig Halstrom et son entourage",
+      "role": "Riche marchand volé près de Geissbach (semaine 2) ; son compartiment secret a échappé au bandit, indice contre la légende.",
+      "motivation": "Le livre n'en donne pas.",
+      "ref": [
+        "AU2 11 l.27"
+      ]
+    },
+    {
+      "id": "pnj10",
+      "nom": "Willie Humbert",
+      "role": "Jeune fils de propriétaire terrien, faux témoin (auteur de la ruse).",
+      "motivation": "Se faire des amis « en ville » avec une bonne histoire ; adapte son récit à son auditoire ; démasqué, paie pour préserver sa réputation.",
+      "ref": [
+        "AU2 11 l.31",
+        "AU2 11 l.33",
+        "AU2 11 l.35",
+        "AU2 11 l.37"
+      ]
+    },
+    {
+      "id": "pnj11",
+      "nom": "Maximilian « Max » Kreutzer",
+      "role": "Complice de Willie, faux témoin, très mauvais menteur.",
+      "motivation": "Même dessein que Willie (amis, fortune), mais moins sûr de lui et hésitant à le suivre ; ne pas entacher sa réputation.",
+      "ref": [
+        "AU2 11 l.31",
+        "AU2 11 l.35",
+        "AU2 11 l.37"
+      ]
+    },
+    {
+      "id": "pnj12",
+      "nom": "Gretchen Sollander",
+      "role": "Victime réelle (semaine 3), passagère d'une diligence des Lignes Rochet, convaincue d'avoir affaire à un fantôme.",
+      "motivation": "Crédule et terrifiée ; croit sincèrement à tout ce qu'elle raconte.",
+      "ref": [
+        "AU2 11 l.41",
+        "AU2 11 l.43"
+      ]
+    },
+    {
+      "id": "pnj13",
+      "nom": "Frère Erasmus Finster",
+      "role": "Membre mineur du culte de Sigmar, victime (semaine 4) ; témoin des Corbillats, du parfum de femme et de l'emplacement près de l'auberge.",
+      "motivation": "Était en mission pour Sigmar ; applique la clémence quand c'est possible mais veut voir « ce maigrichon » pendu ; catégorique sur la nature humaine du bandit.",
+      "ref": [
+        "AU2 11 l.47",
+        "AU2 11 l.49",
+        "AU2 11 l.51",
+        "AU2 11 l.53",
+        "AU2 11 l.55",
+        "AU2 11 l.75"
+      ]
+    },
+    {
+      "id": "pnj14",
+      "nom": "Les cochers des Quatre Saisons et des Lignes Rochet",
+      "role": "Témoins interrogeables aux relais ; donnent les localisations des attaques ; l'un d'eux peut aiguiller vers les ruines.",
+      "motivation": "Orgueil professionnel : grossissent la menace du bandit ; celui qui a vu des lumières se taisait pour sa réputation.",
+      "ref": [
+        "AU2 11 l.59",
+        "AU2 11 l.61",
+        "AU2 11 l.63",
+        "AU2 12 l.7"
+      ]
+    },
+    {
+      "id": "pnj15",
+      "nom": "Les Corbillats (huit jeunes gens de Sigmartempel)",
+      "role": "Petite armée masquée de sacs de jute payée par Gutele ; intimident, patrouillent, attaquent, libèrent le bandit capturé.",
+      "motivation": "Croient servir le vrai Freux-pêcheur (ou un usurpateur convaincant) et un grand projet ; préjugé contre les nobles ; idéal de mort honorable auprès de leur idole ; payés quelques sous par jour.",
+      "ref": [
+        "AU2 12 l.23",
+        "AU2 12 l.25",
+        "AU2 12 l.36",
+        "AU2 12 l.40",
+        "AU2 12 l.42",
+        "AU2 12 l.44",
+        "AU2 12 l.142",
+        "AU2 12 l.144"
+      ]
+    },
+    {
+      "id": "pnj16",
+      "nom": "Les villageois de Sigmartempel",
+      "role": "Habitants interrogeables, qui se ferment au sujet du bandit.",
+      "motivation": "Ne pas être mêlés aux affaires des riches gens de la ville ; trop occupés par leurs travaux.",
+      "ref": [
+        "AU2 12 l.17",
+        "AU2 12 l.19"
+      ]
+    },
+    {
+      "id": "pnj17",
+      "nom": "Perpugilliam « Péri » Maurer",
+      "role": "Avocate halfling, seule juriste acceptant d'aider les Personnages contre les von Bruner.",
+      "motivation": "« Défendre les petites gens » ; ne se laisse pas intimider et adore les causes perdues.",
+      "ref": [
+        "AU2 12 l.180",
+        "AU2 12 l.182",
+        "AU2 12 l.184",
+        "AU2 12 l.186"
+      ]
+    },
+    {
+      "id": "pnj18",
+      "nom": "Le conseil municipal d'Ubersreik",
+      "role": "Seule instance pouvant juger Gutele, à l'autorité douteuse.",
+      "motivation": "Paraître impartial sans heurter la noblesse ; peut aussi voir dans l'affaire le moyen d'affaiblir la noblesse et de rester au pouvoir ; rétablir l'ordre face aux manifestations.",
+      "ref": [
+        "AU2 12 l.162",
+        "AU2 12 l.166",
+        "AU2 13 l.19",
+        "AU2 13 l.25"
+      ]
+    },
+    {
+      "id": "pnj19",
+      "nom": "Le Guet et la patrouille routière",
+      "role": "Autorités subalternes qui refusent le cas de Gutele.",
+      "motivation": "Savent quand il vaut mieux fermer les yeux face à la noblesse.",
+      "ref": [
+        "AU2 12 l.160"
+      ]
+    },
+    {
+      "id": "pnj20",
+      "nom": "Ernst Maler",
+      "role": "Figure de la démarche du conseil municipal contre la noblesse, soutenue par le père Gutenberg (répercussions).",
+      "motivation": "Affaiblir la noblesse et rester au pouvoir avec le conseil.",
+      "ref": [
+        "AU2 13 l.19"
+      ]
+    },
+    {
+      "id": "pnj21",
+      "nom": "Père Gutenberg",
+      "role": "Prêtre de Verena, appui d'Ernst Maler.",
+      "motivation": "Justice naturelle : la noblesse doit se soumettre à la loi.",
+      "ref": [
+        "AU2 13 l.19"
+      ]
+    },
+    {
+      "id": "pnj22",
+      "nom": "Dame Emmanuelle Nacht",
+      "role": "Héraut impérial d'Ubersreik ; bloquera toute tentative de juger Gutele.",
+      "motivation": "Ce procès prouverait que le conseil détient un pouvoir supérieur à celui que l'Empereur accorde à travers Sa noblesse.",
+      "ref": [
+        "AU2 13 l.21"
+      ]
+    },
+    {
+      "id": "pnj23",
+      "nom": "Les familles nobles, le culte de Sigmar et les Karstadt-Stampf",
+      "role": "Camps politiques des répercussions : nobles et culte unis contre la procédure, marchands pour l'extension du conseil.",
+      "motivation": "Défendre pouvoir et privilèges (nobles) ; soutenir l'autonomie de la noblesse et la Loi impériale (culte) ; soutenir l'influence du conseil (Karstadt-Stampf).",
+      "ref": [
+        "AU2 13 l.19",
+        "AU2 13 l.21"
+      ]
+    },
+    {
+      "id": "pnj24",
+      "nom": "Le peuple d'Ubersreik (la foule)",
+      "role": "Public du procès et de l'intervention de Boniel ; peut descendre dans la rue.",
+      "motivation": "Réclamer justice contre l'arrogance des dirigeants, ou soutenir le « Freux-pêcheur » divertissant.",
+      "ref": [
+        "AU2 13 l.23",
+        "AU2 13 l.25"
+      ]
+    },
+    {
+      "id": "pnj25",
+      "nom": "Le Freux-pêcheur historique",
+      "role": "Bandit de grand chemin d'il y a plus d'un siècle, pendu à l'auberge ; source de la légende et de l'hypothèse du fantôme.",
+      "motivation": "Le livre n'en donne pas ; il raconte qu'il volait des cœurs autant que des bijoux.",
+      "ref": [
+        "AU2 08 l.7",
+        "AU2 12 l.9",
+        "AU2 12 l.66"
+      ]
+    },
+    {
+      "id": "pnj26",
+      "nom": "Robart Ludlheim",
+      "role": "Auteur du roman Les Aventures du Freux-pêcheur ; hors scène.",
+      "motivation": "Le livre n'en donne pas.",
+      "ref": [
+        "AU2 08 l.25",
+        "AU2 12 l.23"
+      ]
+    },
+    {
+      "id": "pnj27",
+      "nom": "Walter Ulric Montfort, le vieux Abe et sa fille Gretchen (personnages du roman)",
+      "role": "Figures de fiction de l'extrait du roman (la Gretchen du roman n'est pas donnée comme Gretchen Sollander).",
+      "motivation": "Dans l'extrait : Montfort cherche refuge à l'auberge, à l'abri des hommes du baron ; Abe l'héberge sans poser de questions.",
+      "ref": [
+        "AU2 07 l.21",
+        "AU2 07 l.23"
+      ]
+    },
+    {
+      "id": "pnj28",
+      "nom": "Le marchand, son fils et le cocher du récit de Gutele",
+      "role": "Figurants de l'affabulation de Gutele, présentés comme repartis à Bögenhafen ou ailleurs.",
+      "motivation": "Dans le récit : le marchand espère qu'elle s'éprenne de son fils ; le cocher est un couard.",
+      "ref": [
+        "AU2 09 l.13",
+        "AU2 09 l.17",
+        "AU2 10 l.17"
+      ]
+    },
+    {
+      "id": "pnj29",
+      "nom": "Un mercier d'Ubersreik",
+      "role": "Fabricant du masque d'oiseau, commandé par Moritz ; trace possible vers Gutele.",
+      "motivation": "Payé une couronne pour ne pas apposer son poinçon ; croit à un bal masqué.",
+      "ref": [
+        "AU2 12 l.106"
+      ]
+    }
+  ],
+  "lieux": [
+    {
+      "id": "lieu1",
+      "texte": "Ubersreik : ville où se déroule l'aventure ; Moritz aborde les Personnages où qu'ils s'y trouvent.",
+      "ref": [
+        "AU2 07 l.9",
+        "AU2 09 l.41"
+      ]
+    },
+    {
+      "id": "lieu2",
+      "texte": "Un somptueux salon de la demeure des von Bruner à Morgenseite (méridienne) : entrevue avec Gutele et arrivée de Boniel.",
+      "ref": [
+        "AU2 10 l.5",
+        "AU2 10 l.7",
+        "AU2 10 l.21"
+      ]
+    },
+    {
+      "id": "lieu3",
+      "texte": "Librairie d'Ubersreik : où se procurer le roman, à prix exorbitant sauf Test.",
+      "ref": [
+        "AU2 08 l.25"
+      ]
+    },
+    {
+      "id": "lieu4",
+      "texte": "Auberge Le Repos du Voyageur : les Duchamp y résident.",
+      "ref": [
+        "AU2 11 l.19"
+      ]
+    },
+    {
+      "id": "lieu5",
+      "texte": "Relais des diligences des Quatre Saisons et des Lignes Rochet à Ubersreik : interrogatoire des cochers.",
+      "ref": [
+        "AU2 11 l.59"
+      ]
+    },
+    {
+      "id": "lieu6",
+      "texte": "Route de Bögenhafen à Ubersreik : voie impériale des attaques, patrouilles et appât.",
+      "ref": [
+        "AU2 08 l.13",
+        "AU2 12 l.13",
+        "AU2 12 l.128",
+        "AU2 12 l.134"
+      ]
+    },
+    {
+      "id": "lieu7",
+      "texte": "Abords de Geissbach : lieu du vol de Tostig Halstrom.",
+      "ref": [
+        "AU2 11 l.27"
+      ]
+    },
+    {
+      "id": "lieu8",
+      "texte": "À mi-chemin entre Karstadt et Ubersreik : lieu prétendu du faux vol de Willie et Max.",
+      "ref": [
+        "AU2 11 l.31"
+      ]
+    },
+    {
+      "id": "lieu9",
+      "texte": "Village de Sigmartempel (une cinquantaine d'habitations) : point de départ de l'enquête, vivier des Corbillats, base de repli possible de Gutele.",
+      "ref": [
+        "AU2 12 l.5",
+        "AU2 12 l.13",
+        "AU2 12 l.25",
+        "AU2 12 l.124"
+      ]
+    },
+    {
+      "id": "lieu10",
+      "texte": "Autel de Sigmar au bord de la route à Sigmartempel : statue sous un toit d'ardoises.",
+      "ref": [
+        "AU2 12 l.15"
+      ]
+    },
+    {
+      "id": "lieu11",
+      "texte": "Ruines de l'auberge Le Griffon et le Marteau, sur une colline à une centaine de mètres de la route, murs effondrés couverts de lierre ; de préférence de nuit ou sous la brume.",
+      "ref": [
+        "AU2 12 l.60",
+        "AU2 12 l.62",
+        "AU2 12 l.46"
+      ]
+    },
+    {
+      "id": "lieu12",
+      "texte": "Potence devant l'auberge, corde élimée.",
+      "ref": [
+        "AU2 12 l.66"
+      ]
+    },
+    {
+      "id": "lieu13",
+      "texte": "Guérite aux lourdes portes vertes ; ouvrir le portail fait chuter des ardoises ; brèches dans les murs.",
+      "ref": [
+        "AU2 12 l.70",
+        "AU2 12 l.72"
+      ]
+    },
+    {
+      "id": "lieu14",
+      "texte": "Écurie : diligence pourrissante, couple de sangliers et leur portée.",
+      "ref": [
+        "AU2 12 l.76",
+        "AU2 12 l.78"
+      ]
+    },
+    {
+      "id": "lieu15",
+      "texte": "Plants de mystracine près d'un mur de l'auberge.",
+      "ref": [
+        "AU2 12 l.82"
+      ]
+    },
+    {
+      "id": "lieu16",
+      "texte": "Salle de l'auberge en ruines : bar, décombres, trappe pourrie vers la cave.",
+      "ref": [
+        "AU2 12 l.86",
+        "AU2 12 l.88"
+      ]
+    },
+    {
+      "id": "lieu17",
+      "texte": "Étage : escalier praticable, planches pourries, chambre à hirondelles.",
+      "ref": [
+        "AU2 12 l.92",
+        "AU2 12 l.94"
+      ]
+    },
+    {
+      "id": "lieu18",
+      "texte": "Cave : tonneaux, rats, grand tonneau masquant la cachette du costume ou des vêtements ; poste de guet.",
+      "ref": [
+        "AU2 12 l.98",
+        "AU2 12 l.100",
+        "AU2 12 l.102",
+        "AU2 12 l.118"
+      ]
+    },
+    {
+      "id": "lieu19",
+      "texte": "Arrière de l'auberge et forêt : empreintes de sabots et de pas filant au sud vers la route ; possible encerclement par les Corbillats.",
+      "ref": [
+        "AU2 12 l.108",
+        "AU2 12 l.110"
+      ]
+    },
+    {
+      "id": "lieu20",
+      "texte": "Campement des Corbillats dans la forêt, où la fausse diligence peut débouler.",
+      "ref": [
+        "AU2 12 l.136"
+      ]
+    },
+    {
+      "id": "lieu21",
+      "texte": "Conseil municipal d'Ubersreik : procès éventuel de Gutele.",
+      "ref": [
+        "AU2 12 l.162",
+        "AU2 12 l.164"
+      ]
+    },
+    {
+      "id": "lieu22",
+      "texte": "Bureau exigu de Péri Maurer, loin du quartier des juristes.",
+      "ref": [
+        "AU2 12 l.184"
+      ]
+    },
+    {
+      "id": "lieu23",
+      "texte": "Là où se trouvent les Personnages, devant la foule présente : Boniel y surgit déguisé en Freux-pêcheur (le livre ne fixe pas le lieu).",
+      "ref": [
+        "AU2 12 l.196"
+      ]
+    },
+    {
+      "id": "lieu24",
+      "texte": "Un pont au-dessus d'une rivière : duel mis en scène et saut du Freux-pêcheur (épilogue).",
+      "ref": [
+        "AU2 12 l.172"
+      ]
+    },
+    {
+      "id": "lieu25",
+      "texte": "Rues d'Ubersreik : manifestations de la foule.",
+      "ref": [
+        "AU2 13 l.25"
+      ]
+    },
+    {
+      "id": "lieu26",
+      "texte": "Route à quelques centaines de mètres des ruines de l'auberge : lieu de l'attaque de la diligence d'Erasmus.",
+      "ref": [
+        "AU2 11 l.55"
+      ]
+    }
+  ],
+  "textes": [
+    {
+      "id": "txt1",
+      "texte": "Extrait du roman Les Aventures du Freux-pêcheur, chapitre 4 « Poudre noire et jarretelles » (début et fin en cours de phrase ; l'ordre des paragraphes de l'extraction est à vérifier au PDF).",
+      "nature": "document-verbatim",
+      "ref": [
+        "AU2 07 l.17",
+        "AU2 07 l.19",
+        "AU2 07 l.21",
+        "AU2 07 l.23",
+        "AU2 07 l.25"
+      ]
+    },
+    {
+      "id": "txt2",
+      "texte": "Témoignage de Gutele, rédigé par un scribe en son nom (récit complet de la « rencontre » ; des guillemets ouvrants manquent dans l'extraction).",
+      "nature": "document-verbatim",
+      "ref": [
+        "AU2 09 l.11",
+        "AU2 09 l.13",
+        "AU2 09 l.15",
+        "AU2 09 l.17",
+        "AU2 09 l.19",
+        "AU2 09 l.21",
+        "AU2 09 l.23",
+        "AU2 09 l.25",
+        "AU2 09 l.27",
+        "AU2 09 l.29",
+        "AU2 09 l.31",
+        "AU2 09 l.33"
+      ]
+    },
+    {
+      "id": "txt3",
+      "texte": "Cri du bandit : « La bourse ou la vie ! ».",
+      "nature": "document-verbatim",
+      "ref": [
+        "AU2 07 l.7",
+        "AU2 09 l.17"
+      ]
+    },
+    {
+      "id": "txt4",
+      "texte": "Liste « Attaques du Freux-pêcheur » (cinq vols numérotés, repères de carte).",
+      "nature": "document-verbatim",
+      "ref": [
+        "AU2 11 l.65",
+        "AU2 11 l.67",
+        "AU2 11 l.69",
+        "AU2 11 l.71",
+        "AU2 11 l.73",
+        "AU2 11 l.75"
+      ]
+    },
+    {
+      "id": "txt5",
+      "texte": "Légende du plan des ruines de l'auberge Le Griffon et le Marteau (potence, guérite, écurie, mystracine, auberge).",
+      "nature": "document-verbatim",
+      "ref": [
+        "AU2 12 l.46",
+        "AU2 12 l.48",
+        "AU2 12 l.50",
+        "AU2 12 l.52",
+        "AU2 12 l.54",
+        "AU2 12 l.56"
+      ]
+    },
+    {
+      "id": "txt6",
+      "texte": "Discours de Boniel déguisé, se proclamant le véritable Freux-pêcheur.",
+      "nature": "document-verbatim",
+      "ref": [
+        "AU2 12 l.200",
+        "AU2 12 l.202"
+      ]
+    },
+    {
+      "id": "txt7",
+      "texte": "Supplique de Gretchen au bandit contre ses « sortilèges de pêcheur maléfique ».",
+      "nature": "document-verbatim",
+      "ref": [
+        "AU2 11 l.41"
+      ]
+    },
+    {
+      "id": "txt8",
+      "texte": "Jugement d'Erasmus : le « maigrichon » devrait être pendu.",
+      "nature": "document-verbatim",
+      "ref": [
+        "AU2 11 l.49"
+      ]
+    },
+    {
+      "id": "txt9",
+      "texte": "Réplique du cocher réticent : « J'ai une réputation à défendre ! ».",
+      "nature": "document-verbatim",
+      "ref": [
+        "AU2 12 l.7"
+      ]
+    },
+    {
+      "id": "txt10",
+      "texte": "Réponse de Gutele sur les autres témoins, repartis à Bögenhafen ou dans quelque autre bourgade.",
+      "nature": "document-verbatim",
+      "ref": [
+        "AU2 10 l.17"
+      ]
+    },
+    {
+      "id": "txt11",
+      "texte": "Texte lu : ouverture, la diligence arrêtée et le retour du légendaire bandit (résumé d'aventure, à expurger du secret destiné au MJ).",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "AU2 07 l.7"
+      ]
+    },
+    {
+      "id": "txt12",
+      "texte": "Légende du Freux-pêcheur : bandit d'il y a plus d'un siècle, masque d'oiseau, pendu à l'auberge ; roman paru il y a cinquante ans.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "AU2 08 l.7",
+        "AU2 08 l.9",
+        "AU2 08 l.25"
+      ]
+    },
+    {
+      "id": "txt13",
+      "texte": "Description de l'oiseau freux-pêcheur (plumage noir, bec jaune, crête rouge).",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "AU2 08 l.21"
+      ]
+    },
+    {
+      "id": "txt14",
+      "texte": "Rumeurs d'Ubersreik : fantôme, disparition sous les yeux, saut par-dessus la rivière, visage d'oiseau.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "AU2 08 l.15",
+        "AU2 11 l.5"
+      ]
+    },
+    {
+      "id": "txt15",
+      "texte": "Invitation portée par Moritz à la demeure des von Bruner ; la réplique s'authore d'après son air blasé et sa politesse sans respect.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "AU2 09 l.41",
+        "AU2 09 l.58",
+        "AU2 09 l.60"
+      ]
+    },
+    {
+      "id": "txt16",
+      "texte": "Accueil au salon et portrait de Gutele ; Moritz se délecte de la gêne des visiteurs.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "AU2 10 l.5",
+        "AU2 10 l.7"
+      ]
+    },
+    {
+      "id": "txt17",
+      "texte": "Gutele raconte, interrompt, embellit son récit et semble près de s'évanouir ; la réaction est exagérée.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "AU2 10 l.9",
+        "AU2 10 l.13"
+      ]
+    },
+    {
+      "id": "txt18",
+      "texte": "Offre d'emploi de Gutele : une couronne par jour, dix de bonus si le bandit est pris vivant.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "AU2 10 l.15"
+      ]
+    },
+    {
+      "id": "txt19",
+      "texte": "Arrivée de Boniel réclamant le « jeu », et réponse acerbe de Gutele (concours de tir) ; ressemblance des jumeaux.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "AU2 10 l.21",
+        "AU2 10 l.23",
+        "AU2 10 l.25"
+      ]
+    },
+    {
+      "id": "txt20",
+      "texte": "Témoignage des Duchamp : pistolet tombé, peur du revenant.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "AU2 11 l.21",
+        "AU2 11 l.23"
+      ]
+    },
+    {
+      "id": "txt21",
+      "texte": "Compte rendu du vol de Halstrom : le compartiment secret manqué, contraire à la légende du roman.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "AU2 11 l.27"
+      ]
+    },
+    {
+      "id": "txt22",
+      "texte": "Faux témoignage de Willie et Max, variable selon l'auditoire, puis aveux et demande de discrétion.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "AU2 11 l.31",
+        "AU2 11 l.33",
+        "AU2 11 l.35",
+        "AU2 11 l.37"
+      ]
+    },
+    {
+      "id": "txt23",
+      "texte": "Témoignage de Gretchen, convaincue du fantôme, aux souvenirs flous.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "AU2 11 l.41",
+        "AU2 11 l.43"
+      ]
+    },
+    {
+      "id": "txt24",
+      "texte": "Témoignage d'Erasmus : silhouette frêle, bande masquée, parfum de femme, emplacement près de l'auberge.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "AU2 11 l.47",
+        "AU2 11 l.49",
+        "AU2 11 l.51",
+        "AU2 11 l.53",
+        "AU2 11 l.55"
+      ]
+    },
+    {
+      "id": "txt25",
+      "texte": "Propos des cochers : bandit grossi, admiration à contrecœur, jamais un fantôme, localisations ; lumières dans les ruines.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "AU2 11 l.61",
+        "AU2 11 l.63",
+        "AU2 12 l.7"
+      ]
+    },
+    {
+      "id": "txt26",
+      "texte": "Arrivée à Sigmartempel : village paisible, petit autel de Sigmar.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "AU2 12 l.13",
+        "AU2 12 l.15",
+        "AU2 12 l.17"
+      ]
+    },
+    {
+      "id": "txt27",
+      "texte": "Refus des villageois de se mêler des affaires des gens de la ville.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "AU2 12 l.19"
+      ]
+    },
+    {
+      "id": "txt28",
+      "texte": "Menaces des Corbillats pour chasser les fouineurs.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "AU2 12 l.25",
+        "AU2 12 l.42"
+      ]
+    },
+    {
+      "id": "txt29",
+      "texte": "Approche des ruines : végétation, brume, potence à la corde élimée, guérite et ardoises qui éclatent.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "AU2 12 l.60",
+        "AU2 12 l.62",
+        "AU2 12 l.66",
+        "AU2 12 l.70",
+        "AU2 12 l.72"
+      ]
+    },
+    {
+      "id": "txt30",
+      "texte": "Exploration : écurie et sangliers (souffle, haleine, yeux), mystracine.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "AU2 12 l.76",
+        "AU2 12 l.78",
+        "AU2 12 l.82"
+      ]
+    },
+    {
+      "id": "txt31",
+      "texte": "Exploration : auberge effondrée, trappe, étage périlleux, hirondelles, cave et rats.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "AU2 12 l.86",
+        "AU2 12 l.88",
+        "AU2 12 l.92",
+        "AU2 12 l.94",
+        "AU2 12 l.98"
+      ]
+    },
+    {
+      "id": "txt32",
+      "texte": "Trouvailles de la cachette : vêtements de femme parfumés (arrivée rapide) ou costume du Freux-pêcheur avec bottes trop grandes calées (arrivée tardive) ; empreintes à l'arrière.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "AU2 12 l.102",
+        "AU2 12 l.104",
+        "AU2 12 l.106",
+        "AU2 12 l.108"
+      ]
+    },
+    {
+      "id": "txt33",
+      "texte": "Apparition au loin : cheval cabré, silhouette sous la lune, fuite au galop.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "AU2 12 l.130"
+      ]
+    },
+    {
+      "id": "txt34",
+      "texte": "Reddition de Gutele et démasquage : « ce n'était qu'un jeu », elle s'en serait tirée sans les Personnages.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "AU2 12 l.140",
+        "AU2 12 l.154"
+      ]
+    },
+    {
+      "id": "txt35",
+      "texte": "Réaction des Corbillats au bandit démasqué : reddition, retournement ou combat jusqu'au bout.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "AU2 12 l.142",
+        "AU2 12 l.144"
+      ]
+    },
+    {
+      "id": "txt36",
+      "texte": "Gutele supplie ses « prisonniers » de l'aider à se sortir de la situation, contre récompense.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "AU2 12 l.148"
+      ]
+    },
+    {
+      "id": "txt37",
+      "texte": "Révélation théâtrale de l'identité du bandit s'il est tué.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "AU2 12 l.152"
+      ]
+    },
+    {
+      "id": "txt38",
+      "texte": "Gutele assure que jamais les autorités n'oseront la toucher ; refus du Guet.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "AU2 12 l.158",
+        "AU2 12 l.160"
+      ]
+    },
+    {
+      "id": "txt39",
+      "texte": "Verdict : « usurpation de l'identité d'une personne décédée ou fictive », amende et éloignement ; ou relaxe immédiate.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "AU2 12 l.164",
+        "AU2 12 l.166"
+      ]
+    },
+    {
+      "id": "txt40",
+      "texte": "Épilogue : mise en scène de la fin du Freux-pêcheur et reconnaissance de Gutele.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "AU2 12 l.172"
+      ]
+    },
+    {
+      "id": "txt41",
+      "texte": "Remerciements et marché du silence des von Bruner.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "AU2 12 l.176",
+        "AU2 12 l.178"
+      ]
+    },
+    {
+      "id": "txt42",
+      "texte": "Conseils de Péri Maurer : chances minces, elle aide quand même.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "AU2 12 l.184",
+        "AU2 12 l.186"
+      ]
+    },
+    {
+      "id": "txt43",
+      "texte": "Entrée de Boniel en costume plutôt ridicule, puis issue : sœur sauvée et Personnages raillés, ou double capture.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "AU2 12 l.190",
+        "AU2 12 l.194",
+        "AU2 12 l.196",
+        "AU2 12 l.204"
+      ]
+    },
+    {
+      "id": "txt44",
+      "texte": "Visite de Moritz après le scandale : trouver et pendre un « véritable » Freux-pêcheur, double paie, menace voilée.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "AU2 13 l.9",
+        "AU2 13 l.11",
+        "AU2 13 l.13"
+      ]
+    },
+    {
+      "id": "txt45",
+      "texte": "Répercussions politiques et manifestations à Ubersreik (texte de fin).",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "AU2 13 l.17",
+        "AU2 13 l.19",
+        "AU2 13 l.21",
+        "AU2 13 l.23",
+        "AU2 13 l.25",
+        "AU2 13 l.27"
+      ]
+    },
+    {
+      "id": "txt46",
+      "texte": "Retour de Gutele à l'auberge, avec ou sans costume, et sa fuite au galop si elle repère quelqu'un.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "AU2 12 l.118",
+        "AU2 12 l.120",
+        "AU2 12 l.122",
+        "AU2 12 l.124"
+      ]
+    },
+    {
+      "id": "txt47",
+      "texte": "Diligence-appât traversant la forêt sous la pleine lune, puis tentative de vol ou irruption chaotique dans le campement des Corbillats.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "AU2 12 l.134",
+        "AU2 12 l.136"
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "id": "test1",
+      "texte": "Acheter un exemplaire des Aventures du Freux-pêcheur en librairie sans payer un prix exorbitant.",
+      "competence": "Charme",
+      "difficulte": "Complexe (–10)",
+      "ref": [
+        "AU2 08 l.25"
+      ]
+    },
+    {
+      "id": "test2",
+      "texte": "Se rendre compte que les réactions de Gutele pendant son récit sont exagérées.",
+      "competence": "Intuition",
+      "difficulte": "Accessible (+20)",
+      "ref": [
+        "AU2 10 l.9"
+      ]
+    },
+    {
+      "id": "test3",
+      "texte": "Démasquer le faux témoignage de Willie et Max : Test opposé entre les deux partis. Si les menteurs sont pressés, ils avouent.",
+      "competence": "Calme/Perception (Test opposé)",
+      "difficulte": "Intermédiaire (+0) pour tous sauf pour Max ; pour Max : Difficile (–20)",
+      "ref": [
+        "AU2 11 l.35",
+        "AU2 11 l.37"
+      ]
+    },
+    {
+      "id": "test4",
+      "texte": "Esquiver une ardoise qui tombe de la guérite à l'ouverture du portail. En cas d'échec sans casque : 1 Blessure.",
+      "competence": "Esquive",
+      "difficulte": "Complexe (–10)",
+      "ref": [
+        "AU2 12 l.72"
+      ]
+    },
+    {
+      "id": "test5",
+      "texte": "Un consommateur régulier de mystracine peut avoir à résister à la tentation de s'arrêter en cueillir.",
+      "competence": "Force Mentale",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "AU2 12 l.82"
+      ]
+    },
+    {
+      "id": "test6",
+      "texte": "Remarquer la trappe pourrie derrière le bar. Qui se tient dessus passe à travers et chute de 3 mètres dans la cave.",
+      "competence": "Perception",
+      "difficulte": "Accessible (+20)",
+      "ref": [
+        "AU2 12 l.88"
+      ]
+    },
+    {
+      "id": "test7",
+      "texte": "À l'étage, à plusieurs reprises, un Personnage de Taille Moyenne tiré au hasard teste pour ne pas marcher sur une planche qui casse.",
+      "competence": "Perception",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "AU2 12 l.92"
+      ]
+    },
+    {
+      "id": "test8",
+      "texte": "Après une planche cassée, se rattraper in extremis (un allié peut alors tirer le Personnage de là). En cas d'échec : chute de 3 mètres et dégâts.",
+      "competence": "Initiative",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "AU2 12 l.92"
+      ]
+    },
+    {
+      "id": "test9",
+      "texte": "Dans la cave obscure, sans bonne source lumineuse, remarquer le tonneau déplacé qui masque la cachette. Le Talent Vision nocturne permet d'y voir clairement.",
+      "competence": "Perception",
+      "difficulte": "Difficile (–20)",
+      "ref": [
+        "AU2 12 l.100"
+      ]
+    },
+    {
+      "id": "test10",
+      "texte": "Avec une bonne source lumineuse, distinguer les traces laissées par le tonneau sur les dalles.",
+      "competence": "Perception",
+      "difficulte": "Accessible (+20)",
+      "ref": [
+        "AU2 12 l.100"
+      ]
+    },
+    {
+      "id": "test11",
+      "texte": "Derrière l'auberge, trouver les empreintes de sabots et les pas de Gutele.",
+      "competence": "Perception",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "AU2 12 l.108"
+      ]
+    },
+    {
+      "id": "test12",
+      "texte": "Gutele, non déguisée, approche de l'auberge : Test opposé entre elle et tout Personnage qui n'est pas caché dans la cave. Si elle repère quelqu'un, elle s'en va au galop.",
+      "competence": "Perception/Discrétion (Test opposé)",
+      "difficulte": "Intermédiaire (+0) pour les deux partis",
+      "ref": [
+        "AU2 12 l.122",
+        "AU2 12 l.124"
+      ]
+    },
+    {
+      "id": "test13",
+      "texte": "Même Test opposé quand Gutele porte son costume de Freux-pêcheur et fait moins attention à son environnement.",
+      "competence": "Perception/Discrétion (Test opposé)",
+      "difficulte": "Complexe (–10) pour Gutele",
+      "ref": [
+        "AU2 12 l.122",
+        "AU2 12 l.124"
+      ]
+    },
+    {
+      "id": "test14",
+      "texte": "Prouver la culpabilité de Gutele devant le conseil municipal. Faire appel à un avocat épargne les Tests ; en cas d'échec, Gutele est relaxée.",
+      "competence": "Charme ou Divertissement (Discours)",
+      "difficulte": "Complexe (–10)",
+      "ref": [
+        "AU2 12 l.164"
+      ]
+    }
+  ],
+  "rencontres": [
+    {
+      "id": "renc1",
+      "texte": "Écurie des ruines : un couple de sangliers avec une portée, qui restent dans leur coin si on les laisse et combattent jusqu'à la mort si on les provoque. Profil : sanglier de WFJDR.",
+      "ref": [
+        "AU2 12 l.76",
+        "AU2 12 l.78"
+      ]
+    },
+    {
+      "id": "renc2",
+      "texte": "Les Corbillats : huit jeunes gens de Sigmartempel masqués, armés de couteaux, fourches, gourdins, lances et d'un vieux tromblon.",
+      "ref": [
+        "AU2 12 l.23",
+        "AU2 12 l.32",
+        "AU2 12 l.34",
+        "AU2 12 l.36",
+        "AU2 12 l.38"
+      ]
+    },
+    {
+      "id": "renc3",
+      "texte": "Usages possibles des Corbillats : intimider les fouineurs à Sigmartempel, gêner les Personnages à l'auberge, les attaquer en patrouillant la route, tenter de libérer le Freux-pêcheur capturé.",
+      "ref": [
+        "AU2 12 l.25"
+      ]
+    },
+    {
+      "id": "renc4",
+      "texte": "Encerclement par les Corbillats des Personnages qui suivent les traces derrière l'auberge.",
+      "ref": [
+        "AU2 12 l.110"
+      ]
+    },
+    {
+      "id": "renc5",
+      "texte": "Gutele embusquée ou poursuivie : elle fuit au galop ou sème ses poursuivants, et se rend si elle ne peut fuir sans risque. Profil fourni (pistolet et rapière).",
+      "ref": [
+        "AU2 12 l.124",
+        "AU2 12 l.128",
+        "AU2 12 l.140",
+        "AU2 10 l.30",
+        "AU2 10 l.36"
+      ]
+    },
+    {
+      "id": "renc6",
+      "texte": "Combat potentiellement létal entre les Corbillats et les Personnages à la capture ; les Corbillats sont susceptibles de se rendre, voire de se retourner contre Gutele, si elle est démasquée.",
+      "ref": [
+        "AU2 12 l.142",
+        "AU2 12 l.146"
+      ]
+    },
+    {
+      "id": "renc7",
+      "texte": "Intervention de Boniel, seul, en costume de Freux-pêcheur : il n'est expert ni en équitation ni en maniement des armes à feu, veut s'enfuir sitôt sa prestation finie, et se révèle bien plus facile à attraper que sa sœur. Profil fourni (pistolet et rapière).",
+      "ref": [
+        "AU2 12 l.198",
+        "AU2 12 l.204",
+        "AU2 10 l.45",
+        "AU2 10 l.51"
+      ]
+    },
+    {
+      "id": "renc8",
+      "texte": "Diligence-appât : le Freux-pêcheur tente de dévaliser les Personnages, ou ceux-ci déboulent au milieu du campement des Corbillats.",
+      "ref": [
+        "AU2 12 l.136"
+      ]
+    }
+  ],
+  "recompenses": [
+    {
+      "id": "rec1",
+      "texte": "Contrat de Gutele : une couronne par jour et un bonus de dix couronnes pour le Freux-pêcheur capturé vivant ; salaire et termes négociables.",
+      "ref": [
+        "AU2 10 l.15"
+      ]
+    },
+    {
+      "id": "rec2",
+      "texte": "Les Duchamp seront très reconnaissants envers quiconque résoudra l'affaire.",
+      "ref": [
+        "AU2 11 l.19"
+      ]
+    },
+    {
+      "id": "rec3",
+      "texte": "Willie et Max, démasqués, offrent une somme d'argent contre la promesse de ne pas entacher leur réputation.",
+      "ref": [
+        "AU2 11 l.35",
+        "AU2 11 l.37"
+      ]
+    },
+    {
+      "id": "rec4",
+      "texte": "Si les Personnages, vaincus et capturés, aident Gutele : récompense pour la « capture » du « Freux-pêcheur », et davantage promis s'ils la ramènent en sécurité à Ubersreik.",
+      "ref": [
+        "AU2 12 l.148"
+      ]
+    },
+    {
+      "id": "rec5",
+      "texte": "Relation : laisser partir Gutele fait d'elle une alliée de taille ; l'aider à mettre en scène la fin du Freux-pêcheur vaut aux Personnages son extrême reconnaissance.",
+      "ref": [
+        "AU2 12 l.172"
+      ]
+    },
+    {
+      "id": "rec6",
+      "texte": "Ramener Gutele à sa famille : les von Bruner paient grassement le silence (au moins plusieurs couronnes chacun).",
+      "ref": [
+        "AU2 12 l.176"
+      ]
+    },
+    {
+      "id": "rec7",
+      "texte": "Offre de Moritz après humiliation d'un jumeau : empocher le double de ce que Gutele a déjà payé, contre la pendaison d'un « véritable » Freux-pêcheur.",
+      "ref": [
+        "AU2 13 l.9",
+        "AU2 13 l.11"
+      ]
+    },
+    {
+      "id": "rec8",
+      "texte": "Butin possible sur Gutele en Freux-pêcheur : pistoles d'argent (1d10), bijoux volés d'une valeur de 1d10 CO, pistolet avec 12 munitions, rapière, cheval rapide.",
+      "ref": [
+        "AU2 10 l.40"
+      ]
+    },
+    {
+      "id": "rec9",
+      "texte": "PX : 50 points pour avoir capturé Gutele et l'avoir livrée aux autorités (en plus des PX de session).",
+      "ref": [
+        "AU2 13 l.31",
+        "AU2 13 l.33"
+      ]
+    },
+    {
+      "id": "rec10",
+      "texte": "PX : 25 points si Gutele, Moritz et Boniel survivent.",
+      "ref": [
+        "AU2 13 l.34"
+      ]
+    },
+    {
+      "id": "rec11",
+      "texte": "PX : 25 points pour avoir blanchi Gutele et rejeté la faute sur un fantôme.",
+      "ref": [
+        "AU2 13 l.35"
+      ]
+    },
+    {
+      "id": "rec12",
+      "texte": "PX : 25 points pour avoir aidé Gutele à mettre en scène la « mort » du Freux-pêcheur.",
+      "ref": [
+        "AU2 13 l.36"
+      ]
+    },
+    {
+      "id": "rec13",
+      "texte": "PX : 10 points si seule Gutele est sauvée.",
+      "ref": [
+        "AU2 13 l.37"
+      ]
+    },
+    {
+      "id": "rec14",
+      "texte": "PX : 10 points si Gutele est tuée.",
+      "ref": [
+        "AU2 13 l.38"
+      ]
+    },
+    {
+      "id": "rec15",
+      "texte": "PX : 10 points pour la capture du « vrai » Freux-pêcheur pour Moritz.",
+      "ref": [
+        "AU2 13 l.39"
+      ]
+    },
+    {
+      "id": "rec16",
+      "texte": "PX : 10 points si le « vrai » Freux-pêcheur est tué.",
+      "ref": [
+        "AU2 13 l.40"
+      ]
+    },
+    {
+      "id": "rec17",
+      "texte": "Faire appel à un avocat devant le conseil : les Personnages sont dispensés des Tests normalement demandés.",
+      "ref": [
+        "AU2 12 l.164"
+      ]
+    },
+    {
+      "id": "rec18",
+      "texte": "Les stratégies de traque originales et l'effort de se procurer une diligence-appât sont à récompenser ; le livre ne chiffre rien.",
+      "ref": [
+        "AU2 12 l.114",
+        "AU2 12 l.136"
+      ]
+    },
+    {
+      "id": "rec19",
+      "texte": "Mystracine à cueillir près d'un mur de l'auberge, pour qui sait la reconnaître.",
+      "ref": [
+        "AU2 12 l.82"
+      ]
+    },
+    {
+      "id": "rec20",
+      "texte": "Réputation : les Personnages peuvent être élevés au rang de défenseurs de la justice naturelle et de champions du peuple.",
+      "ref": [
+        "AU2 13 l.27"
+      ]
+    }
+  ],
+  "etats": [
+    {
+      "id": "etat1",
+      "texte": "Réputation des Personnages héritée des aventures précédentes à Ubersreik (bonne ou mauvaise, nouveaux venus, ou connus pour leurs échecs) : elle motive le choix de Gutele.",
+      "sens": "lu",
+      "portee": "campagne",
+      "ref": [
+        "AU2 09 l.39"
+      ]
+    },
+    {
+      "id": "etat2",
+      "texte": "Vacance du pouvoir à Ubersreik : le conseil municipal est la seule entité capable de prêter attention à l'affaire.",
+      "sens": "lu",
+      "portee": "campagne",
+      "ref": [
+        "AU2 12 l.160",
+        "AU2 12 l.162"
+      ]
+    },
+    {
+      "id": "etat3",
+      "texte": "Contrat de Gutele accepté : poursuite jusqu'à la capture ou jusqu'à libération du contrat.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "AU2 10 l.15"
+      ]
+    },
+    {
+      "id": "etat4",
+      "texte": "Les Personnages sont manifestement sur la piste à Sigmartempel : les Corbillats se rassemblent pour les faire fuir.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "AU2 12 l.25"
+      ]
+    },
+    {
+      "id": "etat5",
+      "texte": "Rapidité à trouver l'auberge : la cachette contient les vêtements de Gutele (arrivée tôt) ou le costume du Freux-pêcheur (arrivée tardive).",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "AU2 12 l.102",
+        "AU2 12 l.104",
+        "AU2 12 l.106"
+      ]
+    },
+    {
+      "id": "etat6",
+      "texte": "Personnages repérés par Gutele : elle fuit, change de stratégie et peut déplacer sa base dans la forêt ou à Sigmartempel.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "AU2 12 l.124"
+      ]
+    },
+    {
+      "id": "etat7",
+      "texte": "Freux-pêcheur démasqué comme étant Gutele, leur employeuse.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "AU2 12 l.154"
+      ]
+    },
+    {
+      "id": "etat8",
+      "texte": "Personnages vaincus par les Corbillats : capturés, puis Gutele vient leur demander de l'aider.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "AU2 12 l.148"
+      ]
+    },
+    {
+      "id": "etat9",
+      "texte": "Gutele tuée : les Personnages risquent gros s'ils s'en vantent.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "AU2 12 l.150",
+        "AU2 12 l.152",
+        "AU2 13 l.38"
+      ]
+    },
+    {
+      "id": "etat10",
+      "texte": "Fin « Gutele relâchée » : alliée acquise, avec éventuellement une « mort » du Freux-pêcheur mise en scène.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "AU2 12 l.172"
+      ]
+    },
+    {
+      "id": "etat11",
+      "texte": "Fin « Gutele rendue à sa famille » : silence payé, pas de justice, Gutele recommence à se vanter, dame Kisaiya entend lui compliquer la vie.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "AU2 12 l.176"
+      ]
+    },
+    {
+      "id": "etat12",
+      "texte": "Attitude des Personnages envers les von Bruner : déférence (ils s'en sortent assez bien) ou pression et arrogance (la famille cherche à se débarrasser d'eux).",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "AU2 12 l.178"
+      ]
+    },
+    {
+      "id": "etat13",
+      "texte": "Verdict du procès : relaxe faute de preuve, ou Gutele inculpée d'usurpation d'identité, amende et quelques semaines hors d'Ubersreik.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "AU2 12 l.164",
+        "AU2 12 l.166"
+      ]
+    },
+    {
+      "id": "etat14",
+      "texte": "Intervention de Boniel : réussie (Gutele sauvée, Personnages risée d'Ubersreik) ou les deux jumeaux capturés (von Bruner fous de rage, affaire étouffée).",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "AU2 12 l.196",
+        "AU2 12 l.204"
+      ]
+    },
+    {
+      "id": "etat15",
+      "texte": "Humiliation publique d'un ou des deux jumeaux : visite de Moritz, qui exige qu'un « véritable » Freux-pêcheur soit pendu.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "AU2 13 l.9",
+        "AU2 13 l.11",
+        "AU2 13 l.13"
+      ]
+    },
+    {
+      "id": "etat16",
+      "texte": "Corbillats déjà rencontrés : l'un d'eux peut servir de « véritable » Freux-pêcheur à pendre.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "AU2 13 l.11",
+        "AU2 13 l.13"
+      ]
+    },
+    {
+      "id": "etat17",
+      "texte": "Corruption évidente du conseil municipal : preuve pour certains qu'Ubersreik a besoin d'un nouveau seigneur ; les von Bruner peuvent vouloir maintenir le statu quo.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "AU2 13 l.17"
+      ]
+    },
+    {
+      "id": "etat18",
+      "texte": "Conflit possible entre conseil municipal (avec marchands) et noblesse (avec culte de Sigmar et Héraut impérial).",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "AU2 13 l.19",
+        "AU2 13 l.21"
+      ]
+    },
+    {
+      "id": "etat19",
+      "texte": "Manifestations possibles de la foule, réclamant un procès ou soutenant le « Freux-pêcheur », jusqu'au rétablissement de l'ordre.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "AU2 13 l.23",
+        "AU2 13 l.25"
+      ]
+    },
+    {
+      "id": "etat20",
+      "texte": "Personnages élevés au rang de champions du peuple, héros pour certains mais sérieusement exposés.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "AU2 13 l.27"
+      ]
+    },
+    {
+      "id": "etat21",
+      "texte": "Relations avec les familles influentes d'Ubersreik, dont les précédentes aventures de la série signalent l'utilité.",
+      "sens": "lu",
+      "portee": "campagne",
+      "ref": [
+        "AU2 12 l.172"
+      ]
+    },
+    {
+      "id": "etat22",
+      "texte": "Willie et Max démasqués : aveux, et argent offert contre la promesse de préserver leur réputation.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "AU2 11 l.35",
+        "AU2 11 l.37"
+      ]
+    },
+    {
+      "id": "etat23",
+      "texte": "Avocat engagé (Péri Maurer) : les Tests devant le conseil sont épargnés aux Personnages.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "AU2 12 l.164",
+        "AU2 12 l.182"
+      ]
+    },
+    {
+      "id": "etat24",
+      "texte": "Soutien des habitants acquis aux Personnages : joint à la culpabilité démontrée, il met le conseil dans une position délicate et l'amène à condamner Gutele.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "AU2 12 l.166"
+      ]
+    },
+    {
+      "id": "etat25",
+      "texte": "Gutele blanchie et la faute rejetée sur un fantôme.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "AU2 13 l.35"
+      ]
+    },
+    {
+      "id": "etat26",
+      "texte": "Réponse à Moritz : un « vrai » Freux-pêcheur capturé ou tué pour lui, ou refus des Personnages qui le rend furieux.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "AU2 13 l.13",
+        "AU2 13 l.39",
+        "AU2 13 l.40"
+      ]
+    }
+  ],
+  "dureeEtDifficulte": [
+    {
+      "id": "dur1",
+      "texte": "Quatre à six Personnages dans leur deuxième Carrière ; l'aventure devrait durer entre quatre et cinq heures.",
+      "ref": [
+        "AU2 07 l.9"
+      ]
+    },
+    {
+      "id": "dur2",
+      "texte": "Chronologie antérieure au jeu : le faux vol de Gutele a lieu quelques semaines avant l'embauche, puis environ un vol attesté par semaine.",
+      "ref": [
+        "AU2 11 l.11"
+      ]
+    },
+    {
+      "id": "dur3",
+      "texte": "Jours de jeu : interroger les cochers témoins peut demander d'attendre quelques jours.",
+      "ref": [
+        "AU2 11 l.59"
+      ]
+    },
+    {
+      "id": "dur4",
+      "texte": "Dangerosité des lieux : les ruines sont potentiellement dangereuses à explorer et l'étage est extrêmement périlleux.",
+      "ref": [
+        "AU2 12 l.60",
+        "AU2 12 l.92"
+      ]
+    },
+    {
+      "id": "dur5",
+      "texte": "Dangerosité du dénouement : l'affrontement avec les Corbillats peut être un combat létal.",
+      "ref": [
+        "AU2 12 l.146"
+      ]
+    },
+    {
+      "id": "dur6",
+      "texte": "Fenêtre de jeu des Duchamp : ils doivent repartir à Bögenhafen dans les prochains jours, mais envisagent de reporter leur voyage.",
+      "ref": [
+        "AU2 11 l.19"
+      ]
+    }
+  ],
+  "matiereCompagnons": []
+}

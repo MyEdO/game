@@ -4051,6 +4051,16 @@
           "note": "EDO 71 l.70"
         },
         "pool": false
+      },
+      {
+        "id": "dhar",
+        "label": "Dhar",
+        "source": {
+          "book": "l-enfer-deferle-sur-hallt",
+          "page": 13,
+          "note": "EDSH 06 l.83"
+        },
+        "pool": false
       }
     ],
     "descRef": {

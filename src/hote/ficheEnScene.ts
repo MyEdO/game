@@ -10,6 +10,7 @@ import {
   humanizeRefus,
   LOCALISATIONS_DE_COUP,
   membreParId,
+  paDeLaFiche,
   porteurEnVue,
   rangeSpecLabel,
   type Catalogue,
@@ -158,7 +159,7 @@ function ceQueMontre(f: FicheDuPorteur, cat: Catalogue): CommunDesMembres {
         }, ...(a.munitionManquante ? [{ icone: 'interface/attention', nom: enTete(t('ecran.arme.sansMunition', { munition: enPhrase(a.munitionManquante) })), mal: true }] : [])];
       }),
       ...f.possessions.filter((p) => p.etat?.sorte === 'portee').map((p): Pastille => ({ ...lu(p), icone: p.icone, nom: p.libelle })),
-      ...(plus > 0 ? [{ icone: 'objet/bouclier', nom: t('ecran.bande.armure'), valeur: moins === plus ? String(plus) : t('ecran.bande.armureDe', { moins, plus }), apercu: { nom: t('ecran.bande.armure'), lignes: f.armure.map((l) => ({ nom: l.localisation.nom, valeur: String(l.pa) })) } }] : []),
+      ...(plus > 0 ? [{ icone: 'objet/bouclier', nom: t('ecran.bande.armure'), valeur: moins === plus ? String(plus) : t('ecran.bande.armureDe', { moins, plus }), apercu: { nom: t('ecran.bande.armure'), lignes: f.armure.map((l) => ({ nom: l.localisation.nom, valeur: paDeLaFiche(l) })) } }] : []),
     ],
     sac: f.possessions.filter((p) => p.etat === null || !['enMain', 'portee', 'autrePanoplie'].includes(p.etat.sorte)).map(nombre),
     distingue: [...f.talents.map((x) => ({ ...lu(x), nom: x.fois > 1 ? `${x.libelle} ${x.fois}` : x.libelle })), ...f.traits.filter((x) => !D_EQUIPEMENT.includes(x.renvoi?.id ?? '')).map((x) => ({ ...lu(x), nom: x.libelle }))],

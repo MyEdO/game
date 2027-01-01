@@ -30,6 +30,7 @@ export {
   reserveDuHeros,
   type AdversaireDuCombat,
 } from './compagnies';
+export { livresAuChoix, livresEcartesAvec } from './livresAuChoix';
 export type { CatalogueDeLaPartie, JeuDuNoyau } from './machinerieDuNoyau';
 export type { Get } from './flowTypes';
 export type { Jeton } from './plateforme';
@@ -759,7 +760,9 @@ export {
   categoriesOffertes,
   compendium,
   deDeLAtelier,
+  entreeEpinglee,
   entreeMontree,
+  montreeEpinglee,
   entreeOfferte,
   entreesListees,
   facettesOffertes,
@@ -889,10 +892,7 @@ export { chancesDeLaLigne, designeGaranti, ligneDeLApercu } from './ligneDeJet';
 export { tonDuFait } from './recapLine';
 export { defenseAttendueDe, fenetreDAttaque, type FenetreDAttaque } from './fenetreDAttaque';
 export { fenetreDIncantation, niDuSortPour, type FenetreDIncantation, type IssueDuLancer } from './fenetreDIncantation';
-export {
-  fenetreDuSoin,
-  infirmerieEnVue,
-} from './soin';
+export { fenetreDuSoin, infirmerieEnVue } from './soin';
 export { maladieDeclaree } from '../engine/passifsDeMaladie';
 export { difficultyText } from './difficultyText';
 export { expositionEnJeu } from './corruptionFlow';

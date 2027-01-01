@@ -44,11 +44,11 @@ function verrousDeLInspecteur(s: SessionDEdition, verrous: readonly Verrou[]): (
     ...verrous.flatMap((v, rang) => {
       const id = `arete/verrou/${rang}`;
       const avec = (suite: Verrou) => ecrire(verrous.map((x, i) => (i === rang ? suite : x)));
-      const { qualite = 'classique', cle, genre: _genre, ...reste } = v;
+      const { qualite = 'classique', crochetage, cle, genre: _genre, ...reste } = v;
       return [
         choix(`${id}/genre`, t('ecran.editeur.inspecteur.verrou', { n: rang + 1 }), [
           ...genres.options.map((g) => boutonDEdition(`${id}/genre/${g}`, libelleDeValeur(genres, g),
-            avec({ ...reste, genre: g, ...(g === 'corde' ? {} : { qualite }), ...(g === 'serrure' && cle ? { cle } : {}) }), v.genre === g)),
+            avec({ ...reste, genre: g, ...(g === 'corde' ? {} : { qualite, ...(crochetage ? { crochetage } : {}) }), ...(g === 'serrure' && cle ? { cle } : {}) }), v.genre === g)),
           boutonDEdition(`${id}/magique`, t('ecran.editeur.inspecteur.verrou.magique'), avec(v.magique ? sansMagie(v) : { ...v, magique: true }), !!v.magique),
           boutonDEdition(`${id}/retirer`, t('ecran.editeur.inspecteur.verrou.retirer'), ecrire(verrous.filter((_, i) => i !== rang))),
         ]),

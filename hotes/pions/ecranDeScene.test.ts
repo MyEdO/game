@@ -145,7 +145,7 @@ it.each([860, 519])('les sorties se tiennent au-dessus de la frise du groupe et 
   });
   const { racine, montrer } = aLEcran();
   racine.style.fontSize = '21px';
-  const porte = (x: number, y: number): Porteur => ({ id: `porte-${x}-${y}`, nom: 'Porte', role: 'Entrer', personne: false, cle: false, pos: { x, y, z: 0 }, jeu: { type: 'fenetreFermer', args: ['carte'] } });
+  const porte = (x: number, y: number): Porteur => ({ id: `porte-${x}-${y}`, nom: 'Porte', role: 'Entrer', personne: false, cle: false, pos: { x, y, z: 0 }, cases: [{ x, y }], jeu: { type: 'fenetreFermer', args: ['carte'] } });
   montrer(2, { porteurs: [[0, 11], [1, 11], [2, 11], [11, 11], [11, 10]].map(([x, y]) => porte(x, y)) });
   const places = [...racine.querySelectorAll<HTMLElement>('.gs-sortie')].map((e) => /translate\((.+)px, (.+)px\) translate/.exec(e.style.transform)!.slice(1).map(Number));
   const sur = ({ left, right }: typeof FRISE) => places.filter(([x]) => x + 120 > left && x - 120 < right);
@@ -189,7 +189,7 @@ it('une sortie neuve naît à sa place ; la même, redessinée, part d’où ell
 
 it('une porte se presse à son nom, sans marcher jusqu’à elle ; une fenêtre ouverte la retire avec les sorties', () => {
   const { racine, montrer, clics } = aLEcran();
-  const porte: Porteur = { id: 'porte', nom: 'L’Atelier', role: 'Entrer', personne: false, cle: true, pos: { x: 5, y: 2, z: 0 }, jeu: { type: 'fenetreFermer', args: ['carte'] } };
+  const porte: Porteur = { id: 'porte', nom: 'L’Atelier', role: 'Entrer', personne: false, cle: true, pos: { x: 5, y: 2, z: 0 }, cases: [{ x: 5, y: 2 }], jeu: { type: 'fenetreFermer', args: ['carte'] } };
   montrer(2, { porteurs: [porte] });
   const bouton = racine.querySelector<HTMLElement>('.gs-sortie.porte')!;
   expect([bouton.querySelector('b')!.textContent, bouton.querySelector('small')!.textContent, bouton.classList.contains('cle')]).toEqual(['L’Atelier', 'Entrer', true]);
@@ -221,7 +221,7 @@ it('la porte fermée toute proche s’offre au clic, sans déplacer le groupe ; 
 it('un doigt lit d’abord le nom de ce qu’il touche, puis agit ; ce qui est tout près, l’objectif et l’outil « Noms » le disent d’emblée', () => {
   const { racine, montrer, clics } = aLEcran();
   expect(racine.classList.contains('noms'), 'à l’ouverture, la scène seule').toBe(false);
-  const porte = (id: string, x: number, cle = false): Porteur => ({ id, nom: id, role: 'Entrer', personne: false, cle, pos: { x, y: 5, z: 0 }, jeu: { type: 'fenetreFermer', args: ['carte'] } });
+  const porte = (id: string, x: number, cle = false): Porteur => ({ id, nom: id, role: 'Entrer', personne: false, cle, pos: { x, y: 5, z: 0 }, cases: [{ x, y: 5 }], jeu: { type: 'fenetreFermer', args: ['carte'] } });
   montrer(2, { porteurs: [porte('loin', 11), porte('pres', 3), porte('but', 12, true)] });
   const bouton = (id: string) => racine.querySelector<HTMLElement>(`.gs-sortie[data-id="${id}"]`)!;
   const toucher = (id: string) => {

@@ -33,8 +33,9 @@ export function remplacerLaBibliotheque(b: Readonly<Record<string, unknown>>): v
 /** Un mémo par cœur (`coeurDeLaComposition`) : alterner les cœurs ne rebâtit pas le catalogue de l'autre. MyEdO/game#7000 */
 const retenus = new Map<ReturnType<typeof coeurDeLaComposition>, ReturnType<typeof memoByDeps<Catalogue>>>();
 
-/** L'empreinte d'un jeu de règles, indépendante de l'ordre de ses ids. */
-const empreinte = (regles: Composition['regles']): string => JSON.stringify(Object.entries(regles).sort(([a], [b]) => (a < b ? -1 : 1)));
+/** L'empreinte d'un jeu de règles et des livres écartés, indépendante de leur ordre. */
+const empreinte = ({ regles, livresEcartes = [] }: Pick<Composition, 'regles' | 'livresEcartes'>): string =>
+  JSON.stringify([Object.entries(regles).sort(([a], [b]) => (a < b ? -1 : 1)), [...livresEcartes].sort()]);
 
 const AUCUNE_MODIFICATION: Modifications = Object.freeze({});
 const AUCUN_LIVRE: Livre = Object.freeze({});
@@ -44,13 +45,13 @@ const AUCUN_LIVRE: Livre = Object.freeze({});
 const aJuger = (): boolean => import.meta.env?.DEV !== false || bibliotheque !== BIBLIOTHEQUE || versionDeLaBibliotheque() > 0;
 
 /** Les compositions jugées sans refus sur la bibliothèque courante à sa version : par leurs modifications, puis leur livre,
- *  l'empreinte de leurs règles et leur cœur. Une composition reprise après une autre se rebâtit sans se rejuger. Sur la
+ *  l'empreinte de leurs règles et de leurs livres écartés, et leur cœur. Une composition reprise après une autre se rebâtit sans se rejuger. Sur la
  *  bibliothèque commitée, celle qu'un autre processus a jugée ne se rejuge pas non plus (`jugementsPartages`). */
 const jugeesSurLaBibliotheque = memoByDeps<(m: Modifications) => (l: Livre) => Set<string>>();
 
 /** Le catalogue de la bibliothèque de l'hôte (`bibliothequeDeLHote`) sous `composition` (`composerLaComposition`), mémoïsé
  *  par la bibliothèque, la version de la base vivante (#5068), l'identité de ses modifications, celle de son livre,
- *  l'empreinte de ses règles, précédée de ce qui se lit de la VO, un mémo par cœur (`coeurDeLaComposition` : le défaut et le cœur qui le nomme partagent leur
+ *  l'empreinte de ses règles et de ses livres écartés, précédée de ce qui se lit de la VO, un mémo par cœur (`coeurDeLaComposition` : le défaut et le cœur qui le nomme partagent leur
  *  catalogue). Une composition jugée (`aJuger`) et refusée LÈVE en nommant ses refus. */
 export function composerLeJeu(composition: CompositionAJuger): Catalogue {
   const coeur = coeurDeLaComposition(composition);
@@ -58,7 +59,7 @@ export function composerLeJeu(composition: CompositionAJuger): Catalogue {
   if (!retenu) retenus.set(coeur, (retenu = memoByDeps<Catalogue>()));
   const { modifications = AUCUNE_MODIFICATION, livre = AUCUN_LIVRE } = composition;
   const base = [bibliotheque, versionDeLaBibliotheque()];
-  const regles = `${composition.proseVO ?? ''}${empreinte(composition.regles)}`;
+  const regles = `${composition.proseVO ?? ''}${empreinte(composition)}`;
   return retenu([...base, modifications, livre, regles], () => {
     const jugees = jugeesSurLaBibliotheque(base, () => memoParIdentite(() => memoParIdentite(() => new Set<string>())))(modifications)(livre);
     const cle = `${coeur}${regles}`;

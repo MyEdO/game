@@ -1,0 +1,2511 @@
+{
+  "lecture": {
+    "date": "2026-12-31",
+    "commit": "7e9367230cfd64ee954ffd25c02b33b97d7abcc1"
+  },
+  "imperatifs": [
+    {
+      "id": "imp1",
+      "texte": "Les Personnages n'ont que deux options pour entrer à l'auberge : escalader le mur ou trouver un autre moyen. Les portes principales sont verrouillées et y frapper est inutile ; le sentier du bac mène à une seconde porte.",
+      "ref": [
+        "NDS 06 l.5"
+      ]
+    },
+    {
+      "id": "imp2",
+      "texte": "La porte principale de l'enceinte est verrouillée et barrée de l'intérieur ; la petite porte menant au bac est ouverte.",
+      "ref": [
+        "NDS 06 l.59"
+      ]
+    },
+    {
+      "id": "imp3",
+      "texte": "Le radeau est sur l'autre rive et ne peut être rapatrié, les cordes ayant été coupées.",
+      "ref": [
+        "NDS 06 l.9"
+      ]
+    },
+    {
+      "id": "imp4",
+      "texte": "Après les indices de l'auberge, « le groupe doit alors avoir quelques soupçons et tenter de comprendre ce qui se passe ».",
+      "ref": [
+        "NDS 06 l.95"
+      ]
+    },
+    {
+      "id": "imp5",
+      "texte": "La statue doit être détruite en un seul Round, faute de quoi le démon gardien du sanctuaire apparaît pour la défendre.",
+      "ref": [
+        "NDS 06 l.133"
+      ]
+    },
+    {
+      "id": "imp6",
+      "texte": "Sans intervention des Personnages durant la cérémonie, la statue se transforme en démon.",
+      "ref": [
+        "NDS 07 l.13"
+      ]
+    },
+    {
+      "id": "imp7",
+      "texte": "Tant qu'il est dans le sanctuaire, le démon ignore son Trait Instable.",
+      "ref": [
+        "NDS 07 l.24"
+      ]
+    },
+    {
+      "id": "imp8",
+      "texte": "Sans cadavre de mutant ou autre preuve de ce qui s'est produit, la patrouille croit le groupe impliqué et l'accuse.",
+      "ref": [
+        "NDS 08 l.5"
+      ]
+    },
+    {
+      "id": "imp9",
+      "texte": "Convaincus de l'innocence des Personnages, les patrouilleurs insistent pour que le groupe les accompagne à la ville la plus proche, et ce qui s'est produit dans l'auberge devra être mis en lumière.",
+      "ref": [
+        "NDS 08 l.7"
+      ]
+    },
+    {
+      "id": "imp10",
+      "texte": "La dalle du sanctuaire est fermée quand les Personnages arrivent à l'auberge et ouverte durant la cérémonie d'invocation.",
+      "ref": [
+        "NDS 06 l.127"
+      ]
+    },
+    {
+      "id": "imp11",
+      "texte": "L'invocation réclame le sacrifice de deux humains, que Hans accomplit durant la trentaine de minutes de la cérémonie.",
+      "ref": [
+        "NDS 07 l.7"
+      ]
+    },
+    {
+      "id": "imp12",
+      "texte": "Une fois le démon gardien abattu, la statue peut être facilement détruite et les symboles au sol s'effacent.",
+      "ref": [
+        "NDS 06 l.133"
+      ]
+    }
+  ],
+  "beats": [
+    {
+      "id": "b1",
+      "titre": "La tempête surprend les Personnages en voyage",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage de l'ouverture ne qualifie la scène d'obligatoire ou d'optionnelle.",
+      "mediasCandidats": [
+        "interlude",
+        "resume",
+        "scene-jouee"
+      ],
+      "ref": [
+        "NDS 03 l.7",
+        "NDS 03 l.9"
+      ]
+    },
+    {
+      "id": "b2",
+      "titre": "La chasse : les aboiements se rapprochent et le cerf est abattu",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne la qualifie ; le déroulement est seulement conditionné à la décision de s'arrêter.",
+      "mediasCandidats": [
+        "interlude",
+        "scene-jouee",
+        "resume"
+      ],
+      "ref": [
+        "NDS 04 l.5",
+        "NDS 04 l.7"
+      ]
+    },
+    {
+      "id": "b3",
+      "titre": "L'encerclement par la horde du Chaos : combat, fuite ou départ",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne la qualifie ; « Si le groupe est malin, il passera son chemin ».",
+      "mediasCandidats": [
+        "scene-jouee",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "NDS 04 l.9",
+        "NDS 04 l.11"
+      ]
+    },
+    {
+      "id": "b4",
+      "titre": "Le voyage devient impraticable",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage de « Passer à autre chose » ne la qualifie.",
+      "mediasCandidats": [
+        "interlude",
+        "resume",
+        "scene-jouee"
+      ],
+      "ref": [
+        "NDS 05 l.5"
+      ]
+    },
+    {
+      "id": "b5",
+      "titre": "Arrivée devant l'Homme à la Capuche, portes closes",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne la qualifie.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume"
+      ],
+      "ref": [
+        "NDS 06 l.5",
+        "NDS 06 l.59"
+      ]
+    },
+    {
+      "id": "b6",
+      "titre": "Le bac et la maison du passeur",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne la qualifie ; « Si le groupe explore les lieux ».",
+      "mediasCandidats": [
+        "scene-jouee",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "NDS 06 l.9",
+        "NDS 06 l.11"
+      ]
+    },
+    {
+      "id": "b7",
+      "titre": "Les écuries : chevaux affolés, Grat et le cadavre du palefrenier",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne la qualifie.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "coupe"
+      ],
+      "ref": [
+        "NDS 06 l.63",
+        "NDS 06 l.65",
+        "NDS 06 l.67",
+        "NDS 06 l.69"
+      ]
+    },
+    {
+      "id": "b8",
+      "titre": "Le relais et la diligence des lignes Cartak",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne la qualifie.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "NDS 06 l.73"
+      ]
+    },
+    {
+      "id": "b9",
+      "titre": "L'accueil à la salle de bar par Otto, le faux tenancier",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne la qualifie.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue"
+      ],
+      "ref": [
+        "NDS 06 l.77",
+        "NDS 06 l.79",
+        "NDS 06 l.81",
+        "NDS 06 l.83"
+      ]
+    },
+    {
+      "id": "b10",
+      "titre": "Fagor éponge le sol au fond de la salle",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne la qualifie.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "interlude",
+        "resume"
+      ],
+      "ref": [
+        "NDS 06 l.81"
+      ]
+    },
+    {
+      "id": "b11",
+      "titre": "L'interrogatoire « officiel » mené par Hans",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne la qualifie.",
+      "mediasCandidats": [
+        "dialogue",
+        "scene-jouee",
+        "resume"
+      ],
+      "ref": [
+        "NDS 06 l.85",
+        "NDS 06 l.87",
+        "NDS 06 l.89",
+        "NDS 06 l.91",
+        "NDS 06 l.93"
+      ]
+    },
+    {
+      "id": "b12",
+      "titre": "La conversation de Hans et Otto dans la cuisine",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne la qualifie ; « Un Personnage au bar pourrait entendre la conversation ».",
+      "mediasCandidats": [
+        "dialogue",
+        "scene-jouee",
+        "interlude"
+      ],
+      "ref": [
+        "NDS 06 l.95",
+        "NDS 06 l.97"
+      ]
+    },
+    {
+      "id": "b13",
+      "titre": "La soupe droguée au kurts",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne la qualifie.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume"
+      ],
+      "ref": [
+        "NDS 06 l.99",
+        "NDS 06 l.103",
+        "NDS 06 l.105"
+      ]
+    },
+    {
+      "id": "b14",
+      "titre": "Montée à la chambre commune et porte verrouillée",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne la qualifie.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "interlude",
+        "resume"
+      ],
+      "ref": [
+        "NDS 06 l.109",
+        "NDS 06 l.111",
+        "NDS 06 l.113",
+        "NDS 06 l.115"
+      ]
+    },
+    {
+      "id": "b15",
+      "titre": "Les chambres à coucher et les lits ensanglantés",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne la qualifie.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "NDS 06 l.119"
+      ]
+    },
+    {
+      "id": "b16",
+      "titre": "La cuisine et le seau d'eau souillée",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne la qualifie.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "coupe"
+      ],
+      "ref": [
+        "NDS 06 l.123"
+      ]
+    },
+    {
+      "id": "b17",
+      "titre": "La cave et la dalle menant au sanctuaire",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne la qualifie.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "resume"
+      ],
+      "ref": [
+        "NDS 06 l.127"
+      ]
+    },
+    {
+      "id": "b18",
+      "titre": "Le sanctuaire : les captifs, les corps et l'idole de Tzeentch",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne la qualifie.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue"
+      ],
+      "ref": [
+        "NDS 06 l.131",
+        "NDS 06 l.133",
+        "NDS 06 l.135"
+      ]
+    },
+    {
+      "id": "b19",
+      "titre": "Otto va chercher Grat à l'écurie",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne la qualifie.",
+      "mediasCandidats": [
+        "interlude",
+        "scene-jouee",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "NDS 07 l.5"
+      ]
+    },
+    {
+      "id": "b20",
+      "titre": "La cérémonie d'invocation et les sacrifices",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne la qualifie ; « À moins d'une intervention des Personnages durant la cérémonie ».",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume"
+      ],
+      "ref": [
+        "NDS 07 l.7",
+        "NDS 07 l.13"
+      ]
+    },
+    {
+      "id": "b21",
+      "titre": "Fagor écoute à la porte de la chambre commune",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne la qualifie.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "coupe"
+      ],
+      "ref": [
+        "NDS 07 l.9",
+        "NDS 07 l.11"
+      ]
+    },
+    {
+      "id": "b22",
+      "titre": "Le démon apparaît et attaque tout le monde",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne la qualifie ; l'apparition dépend de l'absence d'intervention ou de l'échec à détruire la statue en un Round.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "resume"
+      ],
+      "ref": [
+        "NDS 07 l.13",
+        "NDS 07 l.15",
+        "NDS 07 l.24",
+        "NDS 07 l.28"
+      ]
+    },
+    {
+      "id": "b23",
+      "titre": "L'arrivée des patrouilleurs routiers à l'aube",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "Aucun passage ne la qualifie.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume",
+        "interlude"
+      ],
+      "ref": [
+        "NDS 08 l.5",
+        "NDS 08 l.7"
+      ]
+    }
+  ],
+  "pointsAuMJ": [
+    {
+      "id": "mj1",
+      "texte": "L'aventure peut se dérouler sur n'importe quel bord de route ou de rivière éloigné des villes, en agrément d'un voyage.",
+      "type": "rythme-deblocage",
+      "ref": [
+        "NDS 03 l.7"
+      ]
+    },
+    {
+      "id": "mj2",
+      "texte": "Si les Personnages s'arrêtent, les cris se dirigent « vraisemblablement » vers eux au bout d'environ trente minutes.",
+      "type": "rythme-deblocage",
+      "ref": [
+        "NDS 04 l.7"
+      ]
+    },
+    {
+      "id": "mj3",
+      "texte": "Les hommes-bêtes encerclent le groupe « s'ils pensent que c'est possible ».",
+      "type": "variante-pnj",
+      "ref": [
+        "NDS 04 l.9"
+      ]
+    },
+    {
+      "id": "mj4",
+      "texte": "Fagor est dans la cave ou dans la salle de bar à l'arrivée du groupe.",
+      "type": "variante-pnj",
+      "ref": [
+        "NDS 06 l.53"
+      ]
+    },
+    {
+      "id": "mj5",
+      "texte": "Hans ne pousse pas trop loin son accusation et semble satisfait par toute explication plausible.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "NDS 06 l.87"
+      ]
+    },
+    {
+      "id": "mj6",
+      "texte": "La traînée de sang menant à la dalle peut avoir été essuyée par Fagor, selon l'aide dont les joueurs ont besoin pour comprendre.",
+      "type": "rythme-deblocage",
+      "ref": [
+        "NDS 06 l.127"
+      ]
+    },
+    {
+      "id": "mj7",
+      "texte": "La dalle est relevée ou abaissée « selon les circonstances », mais le livre fixe deux moments : fermée à l'arrivée des Personnages, ouverte durant la cérémonie. Seul l'entre-deux est laissé au MJ.",
+      "type": "rythme-deblocage",
+      "ref": [
+        "NDS 06 l.127"
+      ]
+    },
+    {
+      "id": "mj8",
+      "texte": "Wilhem est tapi au pied de l'escalier ou participe à la cérémonie.",
+      "type": "variante-pnj",
+      "ref": [
+        "NDS 06 l.135"
+      ]
+    },
+    {
+      "id": "mj9",
+      "texte": "Si Fagor en a l'opportunité, il se cache dans l'auberge et tente d'attaquer dans le dos un Personnage isolé.",
+      "type": "variante-pnj",
+      "ref": [
+        "NDS 07 l.9"
+      ]
+    },
+    {
+      "id": "mj10",
+      "texte": "La réaction des patrouilleurs dépend de la pire interprétation possible des événements ; un cadavre de mutant ou « n'importe quelle autre preuve » la renverse.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "NDS 08 l.5"
+      ]
+    },
+    {
+      "id": "mj11",
+      "texte": "La récompense d'interprétation est une fourchette de 50 à 75 points par Personnage.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "NDS 09 l.7"
+      ]
+    },
+    {
+      "id": "mj12",
+      "texte": "Le livre annonce « plusieurs attaques similaires toute la nuit » si le groupe ne se déplace pas, sans en fixer le nombre ni le moment.",
+      "type": "rythme-deblocage",
+      "ref": [
+        "NDS 04 l.9"
+      ]
+    },
+    {
+      "id": "mj13",
+      "texte": "Le groupe « doit multiplier les Tests » sur la route ou la rivière pour éviter un accident ; ni leur nombre ni leur fréquence ne sont donnés.",
+      "type": "rythme-deblocage",
+      "ref": [
+        "NDS 05 l.5"
+      ]
+    },
+    {
+      "id": "mj14",
+      "texte": "Un Personnage au bar « pourrait » entendre la conversation de Hans et Otto dans la cuisine ; le livre ne donne ni Test ni condition précise.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "NDS 06 l.95"
+      ]
+    },
+    {
+      "id": "mj15",
+      "texte": "Après l'intervention de Hans, il devient « difficile de gagner la cuisine sans une bonne raison » : ce qui vaut une bonne raison est laissé ouvert.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "NDS 06 l.97"
+      ]
+    }
+  ],
+  "indices": [
+    {
+      "id": "ind1",
+      "texte": "Traces de lutte et meubles renversés dans la maison du passeur, sans passeur.",
+      "ref": [
+        "NDS 06 l.9"
+      ]
+    },
+    {
+      "id": "ind2",
+      "texte": "Coulée de sang frais partant de la porte ; un Test de Perception Intermédiaire (+0) montre qu'un corps a été traîné dehors.",
+      "ref": [
+        "NDS 06 l.11"
+      ]
+    },
+    {
+      "id": "ind3",
+      "texte": "Tache de sang au bas du dos de la chemise de Hans (Perception Accessible +20) ; il prétend avoir été attaqué et refuse tout examen.",
+      "ref": [
+        "NDS 06 l.25",
+        "NDS 06 l.27",
+        "NDS 06 l.93"
+      ]
+    },
+    {
+      "id": "ind4",
+      "texte": "Chevaux agités dans l'écurie.",
+      "ref": [
+        "NDS 06 l.63"
+      ]
+    },
+    {
+      "id": "ind5",
+      "texte": "Corps du palefrenier dans le grenier à foin, tué d'un coup d'épée, avec des morsures de mutant au bras droit.",
+      "ref": [
+        "NDS 06 l.67"
+      ]
+    },
+    {
+      "id": "ind6",
+      "texte": "Eau gouttant de la trappe et échelle mouillée et maculée de sang.",
+      "ref": [
+        "NDS 06 l.69"
+      ]
+    },
+    {
+      "id": "ind7",
+      "texte": "Fagor éponge le sol en revenant de la cave et emporte une serpillière ensanglantée.",
+      "ref": [
+        "NDS 06 l.81"
+      ]
+    },
+    {
+      "id": "ind8",
+      "texte": "Comportement crispé d'Otto, qui veut faire partir le groupe.",
+      "ref": [
+        "NDS 06 l.81"
+      ]
+    },
+    {
+      "id": "ind9",
+      "texte": "Surprise et choc feints ou sincères à la mention du mutant et du cadavre, et regard d'appel à l'aide à Hans.",
+      "ref": [
+        "NDS 06 l.89",
+        "NDS 06 l.91"
+      ]
+    },
+    {
+      "id": "ind10",
+      "texte": "Conversation entendue depuis le bar : Hans ordonne de verser le kurts et annonce les âmes destinées à Tzeentch ; la fiole passe à Otto.",
+      "ref": [
+        "NDS 06 l.95"
+      ]
+    },
+    {
+      "id": "ind11",
+      "texte": "Goût du somnifère dans la soupe (Perception Très Difficile -30, automatique avec Sens Aiguisé (Goût)), identifiable par Savoir (Herbes) ou Savoir (Poison).",
+      "ref": [
+        "NDS 06 l.99"
+      ]
+    },
+    {
+      "id": "ind12",
+      "texte": "Tapis du couloir retiré, lambeaux restés aux clous.",
+      "ref": [
+        "NDS 06 l.111"
+      ]
+    },
+    {
+      "id": "ind13",
+      "texte": "Lits tachés de sang dans une chambre, traces menant au seuil.",
+      "ref": [
+        "NDS 06 l.119"
+      ]
+    },
+    {
+      "id": "ind14",
+      "texte": "Seau contenant l'eau mêlée de sang dans la cuisine.",
+      "ref": [
+        "NDS 06 l.123"
+      ]
+    },
+    {
+      "id": "ind15",
+      "texte": "Traînée de sang menant à la dalle flottante, détectable aussi par Perception Intermédiaire (+0).",
+      "ref": [
+        "NDS 06 l.127"
+      ]
+    },
+    {
+      "id": "ind16",
+      "texte": "Depuis la fenêtre de la chambre, on voit Otto partir et revenir avec Grat s'il est en vie.",
+      "ref": [
+        "NDS 07 l.5"
+      ]
+    },
+    {
+      "id": "ind17",
+      "texte": "Chants ténus et discordants résonnant dans l'auberge.",
+      "ref": [
+        "NDS 07 l.7"
+      ]
+    },
+    {
+      "id": "ind18",
+      "texte": "Fagor approchant de la porte de la chambre (Perception Intermédiaire +0, sans effet du kurts).",
+      "ref": [
+        "NDS 07 l.9"
+      ]
+    },
+    {
+      "id": "ind19",
+      "texte": "Les cordes du bac ont été coupées et le radeau est sur l'autre rive.",
+      "ref": [
+        "NDS 06 l.9"
+      ]
+    },
+    {
+      "id": "ind20",
+      "texte": "Dès qu'on frappe à la porte de l'auberge, les rires se taisent, des chaises grincent, des bouteilles cliquettent, et la porte ne s'ouvre qu'après une minute.",
+      "ref": [
+        "NDS 06 l.77"
+      ]
+    },
+    {
+      "id": "ind21",
+      "texte": "Une diligence des lignes Cartak d'Altdorf est enfermée dans le relais, alors que ses passagers n'apparaissent nulle part.",
+      "ref": [
+        "NDS 06 l.73"
+      ]
+    },
+    {
+      "id": "ind22",
+      "texte": "Otto affirme que les autres chambres sont occupées par les passagers de la diligence ; or deux chambres sont banales et la dernière n'a plus que des lits tachés de sang.",
+      "ref": [
+        "NDS 06 l.109",
+        "NDS 06 l.119"
+      ]
+    },
+    {
+      "id": "ind23",
+      "texte": "La clé tourne distinctement dans le verrou de la chambre commune après le départ d'Otto.",
+      "ref": [
+        "NDS 06 l.113"
+      ]
+    },
+    {
+      "id": "ind24",
+      "texte": "Depuis la chambre commune, on entend les chevaux dans l'écurie si Grat est toujours vivant.",
+      "ref": [
+        "NDS 06 l.115"
+      ]
+    },
+    {
+      "id": "ind25",
+      "texte": "Les plans de travail très bas de la cuisine sont adaptés à un cuisinier halfling, qui est absent.",
+      "ref": [
+        "NDS 06 l.123"
+      ]
+    },
+    {
+      "id": "ind26",
+      "texte": "Les motifs mouvants au sol du sanctuaire oscillent entre un symbole sinueux de Tzeentch et un octogone, autour de la statue.",
+      "ref": [
+        "NDS 06 l.133"
+      ]
+    }
+  ],
+  "secrets": [
+    {
+      "id": "sec1",
+      "texte": "Un sanctuaire dédié à Tzeentch est caché sous la cave ; l'auberge fut un lieu de rassemblement de cultistes chassés il y a près d'un siècle, et seuls les Tortionnaires de l'Obscur s'en souviennent. Le propriétaire actuel l'ignore.",
+      "ref": [
+        "NDS 06 l.15"
+      ]
+    },
+    {
+      "id": "sec2",
+      "texte": "Hans Jinkerst, cultiste allié à des mutants, a été envoyé par les Tortionnaires de l'Obscur pour consacrer à nouveau le sanctuaire.",
+      "ref": [
+        "NDS 06 l.17"
+      ]
+    },
+    {
+      "id": "sec3",
+      "texte": "Déguisé en patrouilleur routier, Hans a drogué le repas au kurts puis ouvert la porte principale aux mutants.",
+      "ref": [
+        "NDS 06 l.19"
+      ]
+    },
+    {
+      "id": "sec4",
+      "texte": "L'auberge et le bac sont pris ; les survivants sont enfermés à la cave pour être sacrifiés, et le personnel apparent est celui des assaillants, qui comptent servir aux Personnages un potage drogué.",
+      "ref": [
+        "NDS 06 l.21"
+      ]
+    },
+    {
+      "id": "sec5",
+      "texte": "La tache de sang au bas du dos de la chemise de Hans marque l'endroit où l'ancien propriétaire de cette chemise a été poignardé : Hans n'est pas blessé et porte le vêtement d'une victime.",
+      "ref": [
+        "NDS 06 l.25"
+      ]
+    },
+    {
+      "id": "sec6",
+      "texte": "Otto est un mutant qui joue le tenancier ; Fagor est un mutant d'apparence presque humaine.",
+      "ref": [
+        "NDS 06 l.51",
+        "NDS 06 l.53"
+      ]
+    },
+    {
+      "id": "sec7",
+      "texte": "Les passagers de la diligence ont été drogués et sont morts ou enfermés dans la cave.",
+      "ref": [
+        "NDS 06 l.73"
+      ]
+    },
+    {
+      "id": "sec8",
+      "texte": "Le vrai tenancier, sa femme, deux serviteurs et un cocher sont vivants, ligotés au sanctuaire ; les corps des autres victimes y sont empilés.",
+      "ref": [
+        "NDS 06 l.131"
+      ]
+    },
+    {
+      "id": "sec9",
+      "texte": "Une boîte verrouillée contre le mur et une pierre amovible cachant une Potion de Force se trouvent au sanctuaire.",
+      "ref": [
+        "NDS 06 l.135"
+      ]
+    },
+    {
+      "id": "sec10",
+      "texte": "Hans ignore le rituel pour lier le démon, qui l'attaque avec ses mutants dès son apparition.",
+      "ref": [
+        "NDS 07 l.15"
+      ]
+    },
+    {
+      "id": "sec11",
+      "texte": "Les bandits invoqués par Hans sont imaginaires : l'auberge et le bac adjacent ont été pris par Hans et les mutants.",
+      "ref": [
+        "NDS 06 l.21",
+        "NDS 06 l.87"
+      ]
+    },
+    {
+      "id": "sec12",
+      "texte": "Grat, un mutant, se trouve dans les écuries et dévore le palefrenier ; Hans lui-même croyait tous les mutants dissimulés dans l'auberge.",
+      "ref": [
+        "NDS 06 l.49",
+        "NDS 06 l.65",
+        "NDS 06 l.89"
+      ]
+    },
+    {
+      "id": "sec13",
+      "texte": "Le tapis du couloir a été retiré et le sol nettoyé par Fagor pour effacer les taches de sang de l'assaut.",
+      "ref": [
+        "NDS 06 l.111"
+      ]
+    },
+    {
+      "id": "sec14",
+      "texte": "La cérémonie prévue pour la nuit doit invoquer le gardien du sanctuaire, un démon, en puisant l'énergie magique de l'idole et en sacrifiant deux humains.",
+      "ref": [
+        "NDS 06 l.21",
+        "NDS 07 l.7"
+      ]
+    }
+  ],
+  "declencheurs": [
+    {
+      "id": "d1",
+      "evenement": "Les cris de la chasse se dirigent vers les Personnages et les hommes-bêtes abattent leur proie tout près.",
+      "condition": "« Si les Personnages décident de s'arrêter », vraisemblablement « au bout d'une trentaine de minutes »",
+      "ref": [
+        "NDS 04 l.7"
+      ]
+    },
+    {
+      "id": "d2",
+      "evenement": "Les hommes-bêtes observent, encerclent puis attaquent.",
+      "condition": "Si le groupe ne passe pas son chemin, après quelques minutes d'observation",
+      "ref": [
+        "NDS 04 l.9"
+      ]
+    },
+    {
+      "id": "d3",
+      "evenement": "Le groupe subit plusieurs attaques similaires.",
+      "condition": "« toute la nuit, à moins qu'il ne décide de se déplacer »",
+      "ref": [
+        "NDS 04 l.9"
+      ]
+    },
+    {
+      "id": "d4",
+      "evenement": "La route devient boueuse et la rivière agitée, le voyage est nettement ralenti.",
+      "condition": "« Qu'il soit attaqué ou pas », après environ une demi-heure de progression",
+      "ref": [
+        "NDS 05 l.5"
+      ]
+    },
+    {
+      "id": "d5",
+      "evenement": "Les six chevaux s'enfuient.",
+      "condition": "Une fois la porte de l'écurie ouverte et Grat présent",
+      "ref": [
+        "NDS 06 l.65"
+      ]
+    },
+    {
+      "id": "d6",
+      "evenement": "Grat grimpe sur le toit et se dissimule.",
+      "condition": "« Dès qu'il est alerté de la présence du groupe »",
+      "ref": [
+        "NDS 06 l.67"
+      ]
+    },
+    {
+      "id": "d7",
+      "evenement": "Grat retourne à son festin en attendant l'appel d'Otto.",
+      "condition": "« Si le groupe quitte l'écurie sans le remarquer »",
+      "ref": [
+        "NDS 06 l.69"
+      ]
+    },
+    {
+      "id": "d8",
+      "evenement": "La porte de la salle de bar s'ouvre sur Otto.",
+      "condition": "Après une minute, dès qu'un Personnage a frappé à la porte",
+      "ref": [
+        "NDS 06 l.77"
+      ]
+    },
+    {
+      "id": "d9",
+      "evenement": "Fagor finit sa besogne et emporte seau et serpillière à la cuisine.",
+      "condition": "« Si personne ne va voir ce qu'il fait », quelques minutes plus tard",
+      "ref": [
+        "NDS 06 l.81"
+      ]
+    },
+    {
+      "id": "d10",
+      "evenement": "Otto part à la cuisine organiser les mutants pendant que Hans occupe et interroge les Personnages.",
+      "condition": "« Finalement », si les Personnages restent",
+      "ref": [
+        "NDS 06 l.85"
+      ]
+    },
+    {
+      "id": "d11",
+      "evenement": "Hans s'excuse et rejoint la cuisine.",
+      "condition": "« Une fois certain que les aventuriers ne disposent d'aucune relation officielle »",
+      "ref": [
+        "NDS 06 l.93"
+      ]
+    },
+    {
+      "id": "d12",
+      "evenement": "Hans revient dans la salle de bar et ferme la porte de la cuisine.",
+      "condition": "« Si Hans entend qu'on tente de s'introduire discrètement dans la cuisine »",
+      "ref": [
+        "NDS 06 l.97"
+      ]
+    },
+    {
+      "id": "d13",
+      "evenement": "Otto apporte des bols de soupe contenant chacun deux doses de kurts.",
+      "condition": "« Quelques instants plus tard »",
+      "ref": [
+        "NDS 06 l.99"
+      ]
+    },
+    {
+      "id": "d14",
+      "evenement": "Le kurts fait effet : Exténué pour une dose, Inconscient pour deux.",
+      "condition": "Effets au bout d'une demi-heure ; « 2d10 + Bonus d'Endurance minutes » pour se déclencher, durée 1d10 heures",
+      "ref": [
+        "NDS 06 l.103",
+        "NDS 06 l.105"
+      ]
+    },
+    {
+      "id": "d15",
+      "evenement": "Otto propose de guider le groupe à la chambre commune, puis l'enferme à clé.",
+      "condition": "« Une fois le repas terminé », avant que le kurts ne fasse effet",
+      "ref": [
+        "NDS 06 l.109",
+        "NDS 06 l.113"
+      ]
+    },
+    {
+      "id": "d16",
+      "evenement": "Le démon gardien apparaît pour défendre la statue.",
+      "condition": "Si la statue n'est pas détruite « en un seul Round »",
+      "ref": [
+        "NDS 06 l.133"
+      ]
+    },
+    {
+      "id": "d17",
+      "evenement": "Otto va chercher Grat à l'écurie.",
+      "condition": "Après la montée à la chambre, les doses font effet « et une demi-heure après »",
+      "ref": [
+        "NDS 07 l.5"
+      ]
+    },
+    {
+      "id": "d18",
+      "evenement": "Cérémonie au sanctuaire, avec le sacrifice de deux humains.",
+      "condition": "Une fois les mutants réunis ; elle dure une trentaine de minutes",
+      "ref": [
+        "NDS 07 l.7"
+      ]
+    },
+    {
+      "id": "d19",
+      "evenement": "Fagor écoute à la porte de la chambre commune.",
+      "condition": "« Alors que la cérémonie débute »",
+      "ref": [
+        "NDS 07 l.9"
+      ]
+    },
+    {
+      "id": "d20",
+      "evenement": "Fagor prévient les autres, qui referment la trappe et poursuivent la cérémonie.",
+      "condition": "S'il suspecte que le groupe n'est pas complètement inconscient ou que la porte est ouverte",
+      "ref": [
+        "NDS 07 l.9"
+      ]
+    },
+    {
+      "id": "d21",
+      "evenement": "La statue se transforme en démon qui attaque cultiste et mutants puis poursuit les fuyards.",
+      "condition": "« À moins d'une intervention des Personnages durant la cérémonie »",
+      "ref": [
+        "NDS 07 l.13",
+        "NDS 07 l.15"
+      ]
+    },
+    {
+      "id": "d22",
+      "evenement": "Le démon se divise en deux Horreurs bleues.",
+      "condition": "S'il subit une Blessure Critique ou l'intégralité de ses Blessures",
+      "ref": [
+        "NDS 07 l.28"
+      ]
+    },
+    {
+      "id": "d23",
+      "evenement": "Quatre patrouilleurs routiers s'approchent de l'auberge.",
+      "condition": "« À l'aube »",
+      "ref": [
+        "NDS 08 l.5"
+      ]
+    },
+    {
+      "id": "d24",
+      "evenement": "Une tempête éclate brusquement et rend tout déplacement hautement périlleux.",
+      "condition": "« alors que le soleil commence à décliner à l'horizon »",
+      "ref": [
+        "NDS 03 l.7"
+      ]
+    },
+    {
+      "id": "d25",
+      "evenement": "Les mutants de la horde s'enfuient.",
+      "condition": "« Si les deux hommes-bêtes sont tués ou neutralisés » et que les mutants ratent un Test de Calme Intermédiaire (+0)",
+      "ref": [
+        "NDS 04 l.11"
+      ]
+    },
+    {
+      "id": "d26",
+      "evenement": "Le premier homme-bête émet un terrible mugissement et charge sans se préoccuper de sa sécurité.",
+      "condition": "« Au début de l'attaque »",
+      "ref": [
+        "NDS 04 l.20"
+      ]
+    },
+    {
+      "id": "d27",
+      "evenement": "Otto tente de faire partir les Personnages en affirmant que l'auberge est complète, puis accepte leur présence à contrecœur.",
+      "condition": "Dès leur arrivée dans la salle de bar ; il cède « si les Personnages insistent pour rester »",
+      "ref": [
+        "NDS 06 l.81",
+        "NDS 06 l.83"
+      ]
+    },
+    {
+      "id": "d28",
+      "evenement": "Hans rassure Otto dans la cuisine, lui ordonne de verser le kurts et lui remet la fiole.",
+      "condition": "Une fois que Hans s'est excusé et a rejoint la cuisine",
+      "ref": [
+        "NDS 06 l.93",
+        "NDS 06 l.95"
+      ]
+    },
+    {
+      "id": "d29",
+      "evenement": "La dalle du sanctuaire est ouverte.",
+      "condition": "« durant la cérémonie d'invocation »",
+      "ref": [
+        "NDS 06 l.127"
+      ]
+    },
+    {
+      "id": "d30",
+      "evenement": "Grat rejoint les autres mutants dans la cave.",
+      "condition": "« Si le mutant est toujours vivant au moment de la cérémonie d'invocation »",
+      "ref": [
+        "NDS 06 l.49"
+      ]
+    },
+    {
+      "id": "d31",
+      "evenement": "Fagor se dissimule dans l'auberge et tente d'attaquer un Personnage isolé dans le dos.",
+      "condition": "« S'il en a l'opportunité », après avoir suspecté que le groupe n'est pas complètement inconscient ou que la porte est ouverte",
+      "ref": [
+        "NDS 07 l.9"
+      ]
+    },
+    {
+      "id": "d32",
+      "evenement": "Fagor retourne immédiatement à la cave et se joint au chant des mutants.",
+      "condition": "« Si tout semble en ordre »",
+      "ref": [
+        "NDS 07 l.11"
+      ]
+    },
+    {
+      "id": "d33",
+      "evenement": "Les patrouilleurs accusent le groupe de la mort du tenancier et des occupants, et de toutes leurs affaires non résolues.",
+      "condition": "« Sauf si les Personnages peuvent montrer le cadavre d'un mutant, ou n'importe quelle autre preuve »",
+      "ref": [
+        "NDS 08 l.5"
+      ]
+    },
+    {
+      "id": "d34",
+      "evenement": "Les patrouilleurs insistent pour que le groupe les accompagne à la ville la plus proche.",
+      "condition": "« S'ils sont, au contraire, convaincus de l'innocence des Personnages »",
+      "ref": [
+        "NDS 08 l.7"
+      ]
+    }
+  ],
+  "pnj": [
+    {
+      "id": "pnj1",
+      "nom": "Hans Jinkerst",
+      "role": "Cultiste du Chaos, charlatan déguisé en patrouilleur routier. Il drogue l'auberge au kurts, ouvre la porte aux mutants, interroge les Personnages puis mène la cérémonie d'invocation, où il sacrifie deux humains. Il a un profil chiffré et des possessions.",
+      "motivation": "Envoyé par les Tortionnaires de l'Obscur pour consacrer à nouveau le sanctuaire oublié de Tzeentch. Il veut offrir à Tzeentch les âmes des captifs et des voyageurs. Il ignore le rituel pour lier le démon.",
+      "ref": [
+        "NDS 06 l.17",
+        "NDS 06 l.19",
+        "NDS 06 l.25",
+        "NDS 06 l.36",
+        "NDS 06 l.95",
+        "NDS 07 l.7",
+        "NDS 07 l.15"
+      ]
+    },
+    {
+      "id": "pnj2",
+      "nom": "Otto",
+      "role": "Mutant monstrueusement gros qui se fait passer pour le tenancier. Il accueille le groupe, sert la soupe au kurts, enferme les Personnages dans la chambre commune et va chercher Grat pour la cérémonie. Profil commun des mutants.",
+      "motivation": "Il pensait l'auberge à l'abri d'une visite et s'inquiète à cause du programme de la soirée. Il cherche à faire partir les Personnages, puis organise les autres mutants et verse le kurts. Le passage sur le mutant et le cadavre dit « il » sans le nommer : il craint que la raison de la présence des mutants soit découverte et lance un regard d'appel à l'aide à Hans, ce qui désigne vraisemblablement Otto.",
+      "ref": [
+        "NDS 06 l.51",
+        "NDS 06 l.79",
+        "NDS 06 l.81",
+        "NDS 06 l.85",
+        "NDS 06 l.91",
+        "NDS 06 l.99",
+        "NDS 06 l.113",
+        "NDS 07 l.5"
+      ]
+    },
+    {
+      "id": "pnj3",
+      "nom": "Fagor",
+      "role": "Mutant aux yeux globuleux qui peut passer pour humain. Il nettoie les traces de l'assaut, se tient à la cave, à la salle de bar ou à la cuisine, puis écoute à la porte de la chambre commune pendant la cérémonie.",
+      "motivation": "Effacer les traces de l'assaut. Vérifier que le groupe est bien inconscient, sinon prévenir les autres et, s'il le peut, attaquer un Personnage isolé dans le dos.",
+      "ref": [
+        "NDS 06 l.53",
+        "NDS 06 l.81",
+        "NDS 06 l.111",
+        "NDS 06 l.123",
+        "NDS 07 l.9",
+        "NDS 07 l.11"
+      ]
+    },
+    {
+      "id": "pnj4",
+      "nom": "Grat",
+      "role": "Mutant aux pattes d'araignée à ventouses (Grimpant). Il dévore le palefrenier dans le fenil, se réfugie sur le toit de l'écurie, puis rejoint la cérémonie s'il vit encore.",
+      "motivation": "Se repaître du corps du palefrenier. S'il est découvert, il se bat jusqu'à la mort ; sinon il retourne à son festin en attendant qu'Otto l'appelle.",
+      "ref": [
+        "NDS 06 l.49",
+        "NDS 06 l.65",
+        "NDS 06 l.67",
+        "NDS 06 l.69",
+        "NDS 07 l.5"
+      ]
+    },
+    {
+      "id": "pnj5",
+      "nom": "Wilhem",
+      "role": "Le mutant le plus grotesque, sans visage, au crâne nu (Peur 1). Il est tapi au pied de l'escalier du sanctuaire ou participe à la cérémonie.",
+      "motivation": "Le livre ne lui donne pas de motivation propre ; il prend part à l'entreprise des mutants et à la cérémonie.",
+      "ref": [
+        "NDS 06 l.55",
+        "NDS 06 l.135"
+      ]
+    },
+    {
+      "id": "pnj6",
+      "nom": "Les Tortionnaires de l'Obscur",
+      "role": "Petit groupe de cultistes, commanditaire de Hans, absent de la scène. Seul à se souvenir de l'histoire de l'auberge.",
+      "motivation": "Ils vénèrent le Dieu du Changement et veulent faire consacrer à nouveau le sanctuaire oublié.",
+      "ref": [
+        "NDS 06 l.15",
+        "NDS 06 l.17"
+      ]
+    },
+    {
+      "id": "pnj7",
+      "nom": "Le vrai tenancier de l'auberge",
+      "role": "Propriétaire actuel de l'auberge, vivant : drogué au kurts et solidement ligoté dans le sanctuaire avec sa femme, deux serviteurs et l'un des cochers. Otto usurpe sa place. Sans preuve, les patrouilleurs accusent le groupe de sa mort.",
+      "motivation": "Le livre n'en donne pas ; il ignore le sanctuaire caché sous sa cave.",
+      "ref": [
+        "NDS 06 l.15",
+        "NDS 06 l.119",
+        "NDS 06 l.131"
+      ]
+    },
+    {
+      "id": "pnj8",
+      "nom": "La femme du tenancier, deux serviteurs et l'un des cochers",
+      "role": "Survivants ligotés dans le sanctuaire, encore sous l'effet du kurts, destinés au sacrifice.",
+      "motivation": "Le livre n'en donne pas.",
+      "ref": [
+        "NDS 06 l.21",
+        "NDS 06 l.131"
+      ]
+    },
+    {
+      "id": "pnj9",
+      "nom": "Les autres victimes : second cocher, trois voyageurs artisans, cuisinier halfling",
+      "role": "Morts dont les corps sont empilés dans un coin du sanctuaire. Les voyageurs et le cocher viennent de la diligence des lignes Cartak d'Altdorf.",
+      "motivation": "Le livre n'en donne pas.",
+      "ref": [
+        "NDS 06 l.73",
+        "NDS 06 l.123",
+        "NDS 06 l.131"
+      ]
+    },
+    {
+      "id": "pnj10",
+      "nom": "Le palefrenier",
+      "role": "Cadavre dans le grenier à foin, tué d'un coup d'épée à la tête et mordu au bras droit par Grat.",
+      "motivation": "Le livre n'en donne pas.",
+      "ref": [
+        "NDS 06 l.65",
+        "NDS 06 l.67"
+      ]
+    },
+    {
+      "id": "pnj11",
+      "nom": "Le passeur",
+      "role": "Absent : sa maison porte des traces de lutte et un corps en a été traîné. Hans affirme qu'il a été enlevé.",
+      "motivation": "Le livre n'en donne pas.",
+      "ref": [
+        "NDS 06 l.9",
+        "NDS 06 l.11",
+        "NDS 06 l.85"
+      ]
+    },
+    {
+      "id": "pnj12",
+      "nom": "Les quatre patrouilleurs routiers",
+      "role": "Arrivent à l'aube à l'auberge et jugent les Personnages sur les événements de la nuit. Ils ont un profil chiffré.",
+      "motivation": "Ils retiennent la pire interprétation possible : sans preuve, ils accusent le groupe de ces morts et de toutes leurs affaires non résolues. Convaincus de son innocence, ils veulent que l'affaire soit résolue convenablement à la ville la plus proche.",
+      "ref": [
+        "NDS 08 l.5",
+        "NDS 08 l.7",
+        "NDS 08 l.12",
+        "NDS 09 l.10"
+      ]
+    },
+    {
+      "id": "pnj13",
+      "nom": "Les deux hommes-bêtes de la chasse (tête bovine écailleuse ; canidé à longues pattes)",
+      "role": "Meneurs de la horde qui chasse le cerf puis attaque les Personnages. Le bovin est sujet à la Frénésie.",
+      "motivation": "Ils chassent un cerf puis veulent maîtriser les Personnages et s'en débarrasser. Le premier charge sans se soucier de sa sécurité et se bat jusqu'à être abattu ou neutralisé.",
+      "ref": [
+        "NDS 04 l.5",
+        "NDS 04 l.11",
+        "NDS 04 l.20",
+        "NDS 04 l.22"
+      ]
+    },
+    {
+      "id": "pnj14",
+      "nom": "Les quatre mutants de la horde (yeux pédonculés, tentacules, deux à fourrure)",
+      "role": "Accompagnent les hommes-bêtes à la chasse et à l'attaque en forêt.",
+      "motivation": "Maîtriser les Personnages et s'en débarrasser ; si les deux hommes-bêtes tombent, ils peuvent s'enfuir (Test de Calme).",
+      "ref": [
+        "NDS 04 l.11",
+        "NDS 04 l.31",
+        "NDS 04 l.33"
+      ]
+    },
+    {
+      "id": "pnj15",
+      "nom": "Le démon gardien du sanctuaire (Horreur rose, puis Horreurs bleues)",
+      "role": "Sort de la statue de Tzeentch, à la fin de la cérémonie ou si la statue n'est pas détruite en un Round. Il se dédouble en deux Horreurs bleues.",
+      "motivation": "Défendre la statue. Non lié, il attaque Hans et les mutants, veut tuer tous ceux qu'il voit et poursuit les fuyards.",
+      "ref": [
+        "NDS 06 l.133",
+        "NDS 07 l.13",
+        "NDS 07 l.15",
+        "NDS 07 l.28"
+      ]
+    },
+    {
+      "id": "pnj16",
+      "nom": "L'ancien propriétaire de la chemise de patrouilleur portée par Hans",
+      "role": "Victime hors scène, sans nom : poignardée au bas du dos, elle a laissé sur la chemise la tache de sang qui trahit le déguisement de Hans.",
+      "motivation": "Le livre n'en donne pas.",
+      "ref": [
+        "NDS 06 l.25"
+      ]
+    }
+  ],
+  "lieux": [
+    {
+      "id": "lieu1",
+      "texte": "Bord de route ou de rivière isolé, sous la tempête, à la tombée du jour (voyage en calèche ou en barge).",
+      "ref": [
+        "NDS 03 l.7",
+        "NDS 03 l.9"
+      ]
+    },
+    {
+      "id": "lieu2",
+      "texte": "La forêt de la chasse, où les hommes-bêtes et les mutants encerclent le groupe arrêté et d'où il peut fuir.",
+      "ref": [
+        "NDS 04 l.5",
+        "NDS 04 l.7",
+        "NDS 04 l.9"
+      ]
+    },
+    {
+      "id": "lieu3",
+      "texte": "La route boueuse transformée en marécage et la rivière agitée chargée de débris, après environ une demi-heure de progression.",
+      "ref": [
+        "NDS 05 l.5"
+      ]
+    },
+    {
+      "id": "lieu4",
+      "texte": "Les abords de l'Homme à la Capuche : auberge au bord de la route qui traverse la rivière au bac, aux portes principales verrouillées, avec un mur à escalader ou le sentier du bac.",
+      "ref": [
+        "NDS 06 l.5",
+        "NDS 06 l.15"
+      ]
+    },
+    {
+      "id": "lieu5",
+      "texte": "La petite maison du passeur, ouverte, meubles renversés, bourse cachée et coulée de sang.",
+      "ref": [
+        "NDS 06 l.9",
+        "NDS 06 l.11"
+      ]
+    },
+    {
+      "id": "lieu6",
+      "texte": "Le bac : radeau resté sur l'autre rive, cordes coupées.",
+      "ref": [
+        "NDS 06 l.9"
+      ]
+    },
+    {
+      "id": "lieu7",
+      "texte": "L'enceinte : palissade de 4 mètres, porte principale barrée, petite porte du bac ouverte.",
+      "ref": [
+        "NDS 06 l.59"
+      ]
+    },
+    {
+      "id": "lieu8",
+      "texte": "Les écuries, avec six chevaux agités.",
+      "ref": [
+        "NDS 06 l.63",
+        "NDS 06 l.65"
+      ]
+    },
+    {
+      "id": "lieu9",
+      "texte": "Le fenil ou grenier à foin, avec le corps du palefrenier et la trappe vers le toit.",
+      "ref": [
+        "NDS 06 l.65",
+        "NDS 06 l.67",
+        "NDS 06 l.69"
+      ]
+    },
+    {
+      "id": "lieu10",
+      "texte": "Le toit glissant de l'écurie, avec une chute de 5 mètres.",
+      "ref": [
+        "NDS 06 l.67",
+        "NDS 06 l.69"
+      ]
+    },
+    {
+      "id": "lieu11",
+      "texte": "Le relais, bâtiment verrouillé abritant la diligence des lignes Cartak.",
+      "ref": [
+        "NDS 06 l.73"
+      ]
+    },
+    {
+      "id": "lieu12",
+      "texte": "La salle de bar : porte principale de l'auberge, rideaux tirés, cheminée, tables, comptoir d'où l'on peut entendre la cuisine.",
+      "ref": [
+        "NDS 06 l.77",
+        "NDS 06 l.79",
+        "NDS 06 l.95"
+      ]
+    },
+    {
+      "id": "lieu13",
+      "texte": "La cuisine aux plans de travail bas, avec le seau d'eau sanglante et une porte déverrouillée vers la cour.",
+      "ref": [
+        "NDS 06 l.97",
+        "NDS 06 l.123"
+      ]
+    },
+    {
+      "id": "lieu14",
+      "texte": "Le couloir de l'étage, humide, sans tapis.",
+      "ref": [
+        "NDS 06 l.111"
+      ]
+    },
+    {
+      "id": "lieu15",
+      "texte": "La chambre commune crasseuse de l'étage, où les Personnages sont enfermés ; sa fenêtre donne vue sur les allées et venues vers l'écurie.",
+      "ref": [
+        "NDS 06 l.109",
+        "NDS 06 l.113",
+        "NDS 06 l.115",
+        "NDS 07 l.5"
+      ]
+    },
+    {
+      "id": "lieu16",
+      "texte": "Les chambres à coucher de l'étage, verrouillées, dont celle aux deux lits tachés de sang.",
+      "ref": [
+        "NDS 06 l.119"
+      ]
+    },
+    {
+      "id": "lieu17",
+      "texte": "La cave : fûts, bouteilles, traînée de sang et dalle flottante vers le sanctuaire.",
+      "ref": [
+        "NDS 06 l.127"
+      ]
+    },
+    {
+      "id": "lieu18",
+      "texte": "Le sanctuaire secret de Tzeentch sous la cave : captifs, corps empilés, statue verdâtre, motifs mouvants, boîte verrouillée et pierre amovible, escalier.",
+      "ref": [
+        "NDS 06 l.131",
+        "NDS 06 l.133",
+        "NDS 06 l.135",
+        "NDS 07 l.7"
+      ]
+    },
+    {
+      "id": "lieu19",
+      "texte": "L'auberge à l'aube, à l'arrivée des patrouilleurs.",
+      "ref": [
+        "NDS 08 l.5"
+      ]
+    },
+    {
+      "id": "lieu20",
+      "texte": "La ville la plus proche, où les patrouilleurs veulent emmener le groupe (destination seulement nommée).",
+      "ref": [
+        "NDS 08 l.7"
+      ]
+    },
+    {
+      "id": "lieu21",
+      "texte": "La cour de l'auberge, à l'intérieur de la palissade, sur laquelle donne la porte déverrouillée de la cuisine.",
+      "ref": [
+        "NDS 06 l.59",
+        "NDS 06 l.123"
+      ]
+    }
+  ],
+  "textes": [
+    {
+      "id": "txt1",
+      "texte": "Ouverture : le voyage interrompu par la tempête, la pluie torrentielle, les éclairs et le cri d'une créature inconnue dans la nuit.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "NDS 03 l.7",
+        "NDS 03 l.9"
+      ]
+    },
+    {
+      "id": "txt2",
+      "texte": "La chasse : l'aboiement qui se rapproche, les cris, puis le silence quand la proie est abattue.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "NDS 04 l.5",
+        "NDS 04 l.7"
+      ]
+    },
+    {
+      "id": "txt3",
+      "texte": "Les silhouettes tapies à la limite du champ de vision qui encerclent le groupe.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "NDS 04 l.9"
+      ]
+    },
+    {
+      "id": "txt4",
+      "texte": "Les deux hommes-bêtes (mugissement et charge du bovin, corps décharné du canidé) et les marques du Chaos des quatre mutants.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "NDS 04 l.20",
+        "NDS 04 l.22",
+        "NDS 04 l.33"
+      ]
+    },
+    {
+      "id": "txt5",
+      "texte": "Le voyage qui s'enlise : boue, vents, débris, chevaux blessés, véhicule embourbé ou embarcation jetée sur les berges.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "NDS 05 l.5"
+      ]
+    },
+    {
+      "id": "txt6",
+      "texte": "L'éclair qui révèle l'auberge aux fenêtres éclairées, puis les portes closes auxquelles on frappe en vain.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "NDS 06 l.5"
+      ]
+    },
+    {
+      "id": "txt7",
+      "texte": "La maison du passeur : cordes coupées, meubles renversés, coulée de sang et trace d'un corps traîné.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "NDS 06 l.9",
+        "NDS 06 l.11"
+      ]
+    },
+    {
+      "id": "txt8",
+      "texte": "Les écuries : hennissements, ruades, puis fuite affolée des chevaux à l'ouverture de la porte.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "NDS 06 l.63",
+        "NDS 06 l.65"
+      ]
+    },
+    {
+      "id": "txt9",
+      "texte": "La découverte du corps du palefrenier, l'échelle mouillée et sanglante, le toit battu par la pluie.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "NDS 06 l.67",
+        "NDS 06 l.69"
+      ]
+    },
+    {
+      "id": "txt10",
+      "texte": "À la porte de l'auberge : chahut joyeux, silence soudain, verrous qui coulissent et apparition d'un homme énorme.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "NDS 06 l.77"
+      ]
+    },
+    {
+      "id": "txt11",
+      "texte": "La salle de bar : le patrouilleur près du feu, Fagor qui éponge le sol, le tablier que triture le tenancier, les choppes sales.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "NDS 06 l.79",
+        "NDS 06 l.81",
+        "NDS 06 l.83"
+      ]
+    },
+    {
+      "id": "txt12",
+      "texte": "Le tenancier refuse le groupe en disant l'auberge complète à cause d'un groupe venu en calèche, puis l'accepte à contrecœur.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "NDS 06 l.81",
+        "NDS 06 l.83"
+      ]
+    },
+    {
+      "id": "txt13",
+      "texte": "Fin de la phrase de refus d'Otto, donnée entre guillemets : « ne veut pas de dames et de messieurs du genre des Personnages ce soir, merci » (formulation au discours rapporté, « Personnages » est du vocabulaire de MJ).",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "NDS 06 l.81"
+      ]
+    },
+    {
+      "id": "txt14",
+      "texte": "Marmonnement d'Otto en partant vers la cuisine : « probablement manger aussi… ».",
+      "nature": "document-verbatim",
+      "ref": [
+        "NDS 06 l.85"
+      ]
+    },
+    {
+      "id": "txt15",
+      "texte": "L'interrogatoire « officiel » de Hans, qui cherche qui sont les Personnages en prétendant les soupçonner d'être des bandits.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "NDS 06 l.85",
+        "NDS 06 l.93"
+      ]
+    },
+    {
+      "id": "txt16",
+      "texte": "Réponse de Hans au sujet du bac : il a été attaqué et le passeur enlevé, d'où l'auberge si bien fermée.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "NDS 06 l.85"
+      ]
+    },
+    {
+      "id": "txt17",
+      "texte": "Insinuation de Hans : « Je pense que votre apparition soudaine a quelque peu inquiété le tenancier. Remarquez, il pourrait avoir raison… Qui sortirait par une telle nuit ? »",
+      "nature": "document-verbatim",
+      "ref": [
+        "NDS 06 l.87"
+      ]
+    },
+    {
+      "id": "txt18",
+      "texte": "Réaction de Hans au cadavre de l'écurie : « Le tenancier m'a pourtant assuré que le palefrenier avait fui. Personne n'a pensé le chercher là-haut. Il peut bien attendre le matin pour être enterré. »",
+      "nature": "document-verbatim",
+      "ref": [
+        "NDS 06 l.89"
+      ]
+    },
+    {
+      "id": "txt19",
+      "texte": "Trouble du tenancier quand on évoque le mutant ou le cadavre : il change vite de sujet et appelle Hans du regard.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "NDS 06 l.91"
+      ]
+    },
+    {
+      "id": "txt20",
+      "texte": "La tache de sang au bas du dos de la chemise du patrouilleur.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "NDS 06 l.25",
+        "NDS 06 l.93"
+      ]
+    },
+    {
+      "id": "txt21",
+      "texte": "Explication de Hans sur la tache : deux bandits l'ont attaqué plus tôt dans la soirée ; il refuse tout examen de sa « blessure ».",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "NDS 06 l.27"
+      ]
+    },
+    {
+      "id": "txt22",
+      "texte": "Conversation entendue dans la cuisine : « Ne panique pas, Otto. Ce ne sont que des voyageurs. Tzeentch sera ravi de recevoir leurs âmes en plus des autres. Verse le kurts dans leur repas. On s'occupera d'eux plus tard. »",
+      "nature": "document-verbatim",
+      "ref": [
+        "NDS 06 l.95"
+      ]
+    },
+    {
+      "id": "txt23",
+      "texte": "La soupe chaude servie par Otto, son goût étrange et les effets du somnifère (somnolence, puis sommeil).",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "NDS 06 l.99",
+        "NDS 06 l.103"
+      ]
+    },
+    {
+      "id": "txt24",
+      "texte": "Otto propose de guider le groupe à la chambre commune, les autres chambres étant occupées par les passagers de la diligence.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "NDS 06 l.109"
+      ]
+    },
+    {
+      "id": "txt25",
+      "texte": "Réplique sèche d'Otto sur l'état de la chambre : « c'est le mieux que je puisse faire ».",
+      "nature": "document-verbatim",
+      "ref": [
+        "NDS 06 l.113"
+      ]
+    },
+    {
+      "id": "txt26",
+      "texte": "Le couloir sans tapis (lambeaux aux clous), la chambre crasseuse, la clé qui tourne dans la serrure, les chevaux qu'on entend.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "NDS 06 l.111",
+        "NDS 06 l.113",
+        "NDS 06 l.115"
+      ]
+    },
+    {
+      "id": "txt27",
+      "texte": "La chambre aux lits tachés de sang, draps éparpillés et traces qui s'arrêtent au seuil.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "NDS 06 l.119"
+      ]
+    },
+    {
+      "id": "txt28",
+      "texte": "La cuisine aux plans de travail bas et au seau d'eau sanglante.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "NDS 06 l.123"
+      ]
+    },
+    {
+      "id": "txt29",
+      "texte": "La cave : fûts et bouteilles, traînée de sang menant à la dalle flottante.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "NDS 06 l.127"
+      ]
+    },
+    {
+      "id": "txt30",
+      "texte": "Le sanctuaire : captifs ligotés, corps empilés, idole verdâtre qui semble dégouliner, motifs oscillant entre symbole de Tzeentch et octogone.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "NDS 06 l.131",
+        "NDS 06 l.133"
+      ]
+    },
+    {
+      "id": "txt31",
+      "texte": "Par la fenêtre, Otto part chercher un compagnon à l'écurie et revient avec lui.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "NDS 07 l.5"
+      ]
+    },
+    {
+      "id": "txt32",
+      "texte": "Des chants ténus et discordants résonnent dans les murs ; des pas approchent de la porte de la chambre.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "NDS 07 l.7",
+        "NDS 07 l.9"
+      ]
+    },
+    {
+      "id": "txt33",
+      "texte": "L'apparition du démon (masse rose et bleue, visages hurlants, griffes, étincelles) qui se retourne contre les cultistes.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "NDS 07 l.13",
+        "NDS 07 l.15"
+      ]
+    },
+    {
+      "id": "txt34",
+      "texte": "Le dédoublement du démon en deux Horreurs bleues, puis l'effacement des symboles au sol après la destruction de la statue.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "NDS 07 l.28",
+        "NDS 06 l.133"
+      ]
+    },
+    {
+      "id": "txt35",
+      "texte": "À l'aube, l'arrivée des patrouilleurs et leur accusation si le groupe ne montre aucune preuve.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "NDS 08 l.5"
+      ]
+    },
+    {
+      "id": "txt36",
+      "texte": "Les patrouilleurs convaincus insistent pour que le groupe les accompagne à la ville la plus proche.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "NDS 08 l.7"
+      ]
+    },
+    {
+      "id": "txt37",
+      "texte": "Accueil d'Otto : surpris par cette visite, il dissimule maladroitement son étonnement et invite le groupe à s'installer dans la salle de bar.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "NDS 06 l.79"
+      ]
+    },
+    {
+      "id": "txt38",
+      "texte": "Surprise de Hans quand on lui parle du mutant de l'écurie : il croyait tous les mutants dissimulés dans l'auberge.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "NDS 06 l.89"
+      ]
+    },
+    {
+      "id": "txt39",
+      "texte": "Hans revient dans la salle de bar et ferme la porte de la cuisine derrière lui d'un air catégorique.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "NDS 06 l.97"
+      ]
+    },
+    {
+      "id": "txt40",
+      "texte": "Le relais verrouillé et la diligence des lignes Cartak d'Altdorf qu'il abrite.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "NDS 06 l.73"
+      ]
+    },
+    {
+      "id": "txt41",
+      "texte": "L'apparence des mutants de l'auberge : les pattes d'araignée à ventouses de Grat, Otto aussi large que haut, les yeux globuleux de Fagor, Wilhem sans visage, juste un crâne nu.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "NDS 06 l.49",
+        "NDS 06 l.51",
+        "NDS 06 l.53",
+        "NDS 06 l.55"
+      ]
+    },
+    {
+      "id": "txt42",
+      "texte": "La boîte en bois contre le mur du sanctuaire, et la pierre amovible cachant une pochette avec une Potion de Force.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "NDS 06 l.135"
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "id": "test1",
+      "texte": "Fuir les engeances du Chaos si le groupe bat en retraite (selon le moyen de transport) ; un échec entraîne le combat.",
+      "competence": "Conduite d'attelage, Chevaucher ou Orientation",
+      "difficulte": "Intermédiaires (+0)",
+      "ref": [
+        "NDS 04 l.9"
+      ]
+    },
+    {
+      "id": "test2",
+      "texte": "Si les deux hommes-bêtes sont tués ou neutralisés, les mutants doivent le réussir ou s'enfuir.",
+      "competence": "Calme",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "NDS 04 l.11"
+      ]
+    },
+    {
+      "id": "test3",
+      "texte": "Tests à multiplier sur la route ou la rivière dégradée pour éviter un accident.",
+      "competence": "Conduite d'attelage, Chevaucher ou Orientation",
+      "difficulte": "Intermédiaires (+0)",
+      "ref": [
+        "NDS 05 l.5"
+      ]
+    },
+    {
+      "id": "test4",
+      "texte": "Maison du passeur : en examinant la coulée de sang, remarquer qu'un corps a été traîné dehors.",
+      "competence": "Perception",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "NDS 06 l.11"
+      ]
+    },
+    {
+      "id": "test5",
+      "texte": "Repérer la tache de sang au bas du dos de la chemise de Hans, depuis une position où elle est visible, ou en l'observant quand il part vers la cuisine.",
+      "competence": "Perception",
+      "difficulte": "Accessible (+20)",
+      "ref": [
+        "NDS 06 l.27",
+        "NDS 06 l.93"
+      ]
+    },
+    {
+      "id": "test6",
+      "texte": "Écuries : empêcher les six chevaux apeurés de s'échapper (première option).",
+      "competence": "Dressage (Cheval)",
+      "difficulte": "Accessible (+20)",
+      "ref": [
+        "NDS 06 l.65"
+      ]
+    },
+    {
+      "id": "test7",
+      "texte": "Écuries : empêcher les six chevaux apeurés de s'échapper (seconde option).",
+      "competence": "Emprise sur les animaux",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "NDS 06 l.65"
+      ]
+    },
+    {
+      "id": "test8",
+      "texte": "Écuries : tout autre Personnage s'écarte du cheval de tête ; les piétinés subissent d10+4 de Dégâts à la jambe (modifiés par le Bonus d'Endurance et les Points d'Armure).",
+      "competence": "Esquive",
+      "difficulte": "Accessible (+20)",
+      "ref": [
+        "NDS 06 l.65"
+      ]
+    },
+    {
+      "id": "test9",
+      "texte": "Calmer et guider les chevaux pour les faire retourner à l'écurie.",
+      "competence": "Emprise sur les animaux",
+      "difficulte": "Difficile (-20)",
+      "ref": [
+        "NDS 06 l.65"
+      ]
+    },
+    {
+      "id": "test10",
+      "texte": "Toit de l'écurie rendu glissant par la tempête : ne pas glisser.",
+      "competence": "Athlétisme",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "NDS 06 l.69"
+      ]
+    },
+    {
+      "id": "test11",
+      "texte": "Après avoir glissé, se rattraper au rebord de la trappe pour éviter une chute de 5 mètres.",
+      "competence": "Athlétisme",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "NDS 06 l.69"
+      ]
+    },
+    {
+      "id": "test12",
+      "texte": "Découvrir Grat caché sur le toit (il se bat alors jusqu'à la mort).",
+      "competence": "Perception",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "NDS 06 l.69"
+      ]
+    },
+    {
+      "id": "test13",
+      "texte": "Porte verrouillée du relais (la ligne ne nomme pas la compétence).",
+      "competence": "Crochetage (compétence non nommée à cette ligne)",
+      "difficulte": "D +0, DR 2",
+      "ref": [
+        "NDS 06 l.73"
+      ]
+    },
+    {
+      "id": "test14",
+      "texte": "Porte de la chambre commune, fermée à clé par Otto (la ligne ne nomme pas la compétence).",
+      "competence": "Crochetage (compétence non nommée à cette ligne)",
+      "difficulte": "D +0, DR 2",
+      "ref": [
+        "NDS 06 l.113"
+      ]
+    },
+    {
+      "id": "test15",
+      "texte": "Les quatre chambres de l'étage sont verrouillées.",
+      "competence": "Crochetage",
+      "difficulte": "+0, DR 3",
+      "ref": [
+        "NDS 06 l.119"
+      ]
+    },
+    {
+      "id": "test16",
+      "texte": "Détecter le goût du somnifère dans la soupe ; réussite automatique avec le Talent Sens Aiguisé (Goût).",
+      "competence": "Perception",
+      "difficulte": "Très Difficile (-30)",
+      "ref": [
+        "NDS 06 l.99"
+      ]
+    },
+    {
+      "id": "test17",
+      "texte": "Identifier le goût étrange une fois remarqué (première option).",
+      "competence": "Savoir (Herbes)",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "NDS 06 l.99"
+      ]
+    },
+    {
+      "id": "test18",
+      "texte": "Identifier le goût étrange une fois remarqué (seconde option).",
+      "competence": "Savoir (Poison)",
+      "difficulte": "Facile (+40)",
+      "ref": [
+        "NDS 06 l.99"
+      ]
+    },
+    {
+      "id": "test19",
+      "texte": "Kurts : une réussite réduit la durée des effets de 1 heure, plus 1 heure par DR obtenu, jusqu'à un minimum d'une heure.",
+      "competence": "Résistance",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "NDS 06 l.105"
+      ]
+    },
+    {
+      "id": "test20",
+      "texte": "Cave : découvrir la dalle close menant au sanctuaire (ou suivre les taches de sang).",
+      "competence": "Perception",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "NDS 06 l.127"
+      ]
+    },
+    {
+      "id": "test21",
+      "texte": "Regarder l'idole et le sol changeant ; un échec donne 1 point de Corruption.",
+      "competence": "Calme",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "NDS 06 l.133"
+      ]
+    },
+    {
+      "id": "test22",
+      "texte": "Sanctuaire : boîte en bois verrouillée (la ligne ne nomme pas la compétence).",
+      "competence": "Crochetage (compétence non nommée à cette ligne)",
+      "difficulte": "D -10, DR 3",
+      "ref": [
+        "NDS 06 l.135"
+      ]
+    },
+    {
+      "id": "test23",
+      "texte": "Sanctuaire : révéler une pierre amovible dans le mur, qui cache la Potion de Force.",
+      "competence": "Perception",
+      "difficulte": "Accessible (+20)",
+      "ref": [
+        "NDS 06 l.135"
+      ]
+    },
+    {
+      "id": "test24",
+      "texte": "Entendre Fagor approcher de la porte de la chambre commune (Personnages ne souffrant pas des effets du kurts).",
+      "competence": "Perception",
+      "difficulte": "Intermédiaire (+0)",
+      "ref": [
+        "NDS 07 l.9"
+      ]
+    },
+    {
+      "id": "test25",
+      "texte": "Peur 2 du démon : sans au moins +2 DR, on ne peut pas s'approcher du monstre.",
+      "competence": "Calme",
+      "difficulte": "Intermédiaire (+0), au moins +2 DR",
+      "ref": [
+        "NDS 07 l.13"
+      ]
+    }
+  ],
+  "rencontres": [
+    {
+      "id": "renc1",
+      "texte": "Horde du Chaos en forêt : deux hommes-bêtes et quatre mutants. Ils encerclent s'ils le peuvent puis attaquent. Des attaques similaires se répètent toute la nuit tant que le groupe ne se déplace pas.",
+      "ref": [
+        "NDS 04 l.9",
+        "NDS 04 l.11"
+      ]
+    },
+    {
+      "id": "renc2",
+      "texte": "Hommes-bêtes (profil commun, B 14 ; Arboricole, Corruption (Mineure), Rage, Vision nocturne). Le premier : tête bovine, Armure 2, Cornes +6, épée +7, Frénésie, charge et se bat jusqu'à être abattu ou neutralisé. Le second : Mouvement 6, griffes +6, morsure +6.",
+      "ref": [
+        "NDS 04 l.16",
+        "NDS 04 l.18",
+        "NDS 04 l.20",
+        "NDS 04 l.22"
+      ]
+    },
+    {
+      "id": "renc3",
+      "texte": "Quatre mutants de la horde (B 12, Arme +7), deux à la dague et deux à la massue. L'un a des yeux pédonculés (Initiative 40), un autre 2 Tentacules +6, les deux derniers une fourrure (Armure 1).",
+      "ref": [
+        "NDS 04 l.27",
+        "NDS 04 l.29",
+        "NDS 04 l.31",
+        "NDS 04 l.33"
+      ]
+    },
+    {
+      "id": "renc4",
+      "texte": "Hans Jinkerst, cultiste déguisé en patrouilleur routier (B 14 ; Corruption (Mineure), Arme (épée) +7, Armure 2). Il se fait passer pour un allié et attend de droguer le groupe.",
+      "ref": [
+        "NDS 06 l.21",
+        "NDS 06 l.32",
+        "NDS 06 l.34"
+      ]
+    },
+    {
+      "id": "renc5",
+      "texte": "Mutants de l'auberge (profil commun, B 12 ; Corruption (Mineure), Arme +7 ; épées et massues) : Grat, Otto, Fagor et Wilhem (Peur 1).",
+      "ref": [
+        "NDS 06 l.45",
+        "NDS 06 l.47",
+        "NDS 06 l.49",
+        "NDS 06 l.51",
+        "NDS 06 l.53",
+        "NDS 06 l.55"
+      ]
+    },
+    {
+      "id": "renc6",
+      "texte": "Grat, seul, dans le fenil puis sur le toit glissant de l'écurie (Trait Grimpant) ; découvert, il se bat jusqu'à la mort.",
+      "ref": [
+        "NDS 06 l.49",
+        "NDS 06 l.67",
+        "NDS 06 l.69"
+      ]
+    },
+    {
+      "id": "renc7",
+      "texte": "Six chevaux terrifiés qui s'enfuient à l'ouverture de l'écurie et peuvent piétiner les Personnages.",
+      "ref": [
+        "NDS 06 l.65"
+      ]
+    },
+    {
+      "id": "renc8",
+      "texte": "Wilhem est tapi au pied de l'escalier du sanctuaire ou participe à la cérémonie.",
+      "ref": [
+        "NDS 06 l.135"
+      ]
+    },
+    {
+      "id": "renc9",
+      "texte": "Fagor, s'il en a l'occasion, se cache dans l'auberge et attaque dans le dos un Personnage isolé.",
+      "ref": [
+        "NDS 07 l.9"
+      ]
+    },
+    {
+      "id": "renc10",
+      "texte": "Statue de Tzeentch (BE 5, B 5) : si elle n'est pas détruite en un seul Round, le démon gardien apparaît pour la défendre.",
+      "ref": [
+        "NDS 06 l.133"
+      ]
+    },
+    {
+      "id": "renc11",
+      "texte": "Une Horreur rose (B 15 ; Griffes +8, Corruption (Modérée), Dédoublement, Démoniaque 8+, Peur 2, Instable ; Instable ignoré dans le sanctuaire) issue de la statue si la cérémonie n'est pas interrompue. Elle attaque cultiste et mutants et poursuit tous ceux qu'elle voit.",
+      "ref": [
+        "NDS 07 l.13",
+        "NDS 07 l.15",
+        "NDS 07 l.20",
+        "NDS 07 l.22",
+        "NDS 07 l.24"
+      ]
+    },
+    {
+      "id": "renc12",
+      "texte": "Dédoublement : sur Blessure Critique ou perte de toutes ses Blessures, l'Horreur se divise en deux Horreurs bleues (B 12 chacune ; Griffes +7, Démoniaque 9+, Peur 1, Instable).",
+      "ref": [
+        "NDS 07 l.28",
+        "NDS 07 l.33",
+        "NDS 07 l.35"
+      ]
+    },
+    {
+      "id": "renc13",
+      "texte": "Quatre patrouilleurs routiers à l'aube (B 16 ; Armure 1 (Cuir), À distance (60) +9, Arme (épée) +8 ; arbalète à 10 carreaux). Opposition sociale : le livre ne demande pas de combat.",
+      "ref": [
+        "NDS 08 l.5",
+        "NDS 08 l.12",
+        "NDS 08 l.14",
+        "NDS 08 l.16"
+      ]
+    },
+    {
+      "id": "renc14",
+      "texte": "La cérémonie au sanctuaire : Hans et tous les mutants de l'auberge réunis (Otto, Fagor s'il est redescendu, Wilhem, et Grat s'il est toujours vivant), que les Personnages peuvent interrompre.",
+      "ref": [
+        "NDS 06 l.49",
+        "NDS 06 l.135",
+        "NDS 07 l.7",
+        "NDS 07 l.11",
+        "NDS 07 l.13"
+      ]
+    }
+  ],
+  "recompenses": [
+    {
+      "id": "rec1",
+      "texte": "50-75 points d'expérience chacun pour une bonne interprétation.",
+      "ref": [
+        "NDS 09 l.7"
+      ]
+    },
+    {
+      "id": "rec2",
+      "texte": "30 points d'expérience chacun pour s'être débarrassé des mutants.",
+      "ref": [
+        "NDS 09 l.8"
+      ]
+    },
+    {
+      "id": "rec3",
+      "texte": "50 points d'expérience chacun pour avoir détruit la statue / démon.",
+      "ref": [
+        "NDS 09 l.9"
+      ]
+    },
+    {
+      "id": "rec4",
+      "texte": "25 points d'expérience chacun pour avoir convaincu les patrouilleurs routiers de leur innocence.",
+      "ref": [
+        "NDS 09 l.10"
+      ]
+    },
+    {
+      "id": "rec5",
+      "texte": "Maison du passeur : bourse de 12 pistoles et 42 sous.",
+      "ref": [
+        "NDS 06 l.9"
+      ]
+    },
+    {
+      "id": "rec6",
+      "texte": "Possessions de Hans : dague, épée, chemise de mailles, 26 pistoles d'argent, fiole de 18 doses de kurts (la fiole passe ensuite à Otto).",
+      "ref": [
+        "NDS 06 l.36",
+        "NDS 06 l.95"
+      ]
+    },
+    {
+      "id": "rec7",
+      "texte": "Sanctuaire : boîte verrouillée contenant « 10 CO 29/15 ».",
+      "ref": [
+        "NDS 06 l.135"
+      ]
+    },
+    {
+      "id": "rec8",
+      "texte": "Sanctuaire : Potion de Force (+20 en Force pendant 2d10 tours, puis 1d10 – Bonus d'Endurance États Empoisonné).",
+      "ref": [
+        "NDS 06 l.135"
+      ]
+    }
+  ],
+  "etats": [
+    {
+      "id": "etat1",
+      "texte": "Fuite réussie ou combat contre la horde ; tant que le groupe ne se déplace pas, les attaques se répètent.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "NDS 04 l.9"
+      ]
+    },
+    {
+      "id": "etat2",
+      "texte": "Grat encore vivant ou non : il rejoint la cérémonie, Otto va le chercher et on entend les chevaux depuis la chambre.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "NDS 06 l.49",
+        "NDS 06 l.115",
+        "NDS 07 l.5"
+      ]
+    },
+    {
+      "id": "etat3",
+      "texte": "Hans s'est assuré ou non que les aventuriers n'ont aucune relation officielle.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "NDS 06 l.93"
+      ]
+    },
+    {
+      "id": "etat4",
+      "texte": "Personnages ayant ingéré le kurts (Exténué à une dose, Inconscient à deux) et ayant détecté ou non le somnifère.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "NDS 06 l.99",
+        "NDS 06 l.103"
+      ]
+    },
+    {
+      "id": "etat5",
+      "texte": "Trace de sang de la cave essuyée ou non par Fagor, selon l'aide dont les joueurs ont besoin.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "NDS 06 l.127"
+      ]
+    },
+    {
+      "id": "etat6",
+      "texte": "Fagor alerté (groupe pas complètement inconscient ou porte ouverte) : les mutants referment la trappe et poursuivent la cérémonie.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "NDS 07 l.9"
+      ]
+    },
+    {
+      "id": "etat7",
+      "texte": "Cérémonie interrompue ou non par les Personnages : sans intervention, la statue devient démon.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "NDS 07 l.13"
+      ]
+    },
+    {
+      "id": "etat8",
+      "texte": "Sort des prisonniers du sanctuaire (tenancier, sa femme, deux serviteurs, un cocher), alors que la cérémonie réclame deux sacrifices humains.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "NDS 06 l.131",
+        "NDS 07 l.7"
+      ]
+    },
+    {
+      "id": "etat9",
+      "texte": "Point de Corruption reçu devant l'idole.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "NDS 06 l.133"
+      ]
+    },
+    {
+      "id": "etat10",
+      "texte": "Statue / démon détruit(e) ou non (lu par les récompenses).",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "NDS 06 l.133",
+        "NDS 09 l.9"
+      ]
+    },
+    {
+      "id": "etat11",
+      "texte": "Mutants éliminés ou non (lu par les récompenses).",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "NDS 09 l.8"
+      ]
+    },
+    {
+      "id": "etat12",
+      "texte": "Preuve détenue ou non (cadavre d'un mutant ou autre) : sans elle, la patrouille croit le groupe impliqué.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "NDS 08 l.5"
+      ]
+    },
+    {
+      "id": "etat13",
+      "texte": "Fin « accusés » : mort du tenancier et des occupants, plus toutes les affaires non résolues des patrouilleurs.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "NDS 08 l.5"
+      ]
+    },
+    {
+      "id": "etat14",
+      "texte": "Fin « innocentés » : les patrouilleurs insistent pour que le groupe les accompagne à la ville la plus proche afin de résoudre l'affaire.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "NDS 08 l.7",
+        "NDS 09 l.10"
+      ]
+    },
+    {
+      "id": "etat15",
+      "texte": "Moyen de transport du groupe (calèche, barge ou montures), hérité du voyage en cours : il décide de la compétence des Tests de fuite et de route.",
+      "sens": "lu",
+      "portee": "campagne",
+      "ref": [
+        "NDS 03 l.7",
+        "NDS 04 l.9",
+        "NDS 05 l.5"
+      ]
+    },
+    {
+      "id": "etat16",
+      "texte": "Moyen de transport accidenté ou non : chevaux blessés, véhicule embourbé ou embarcation écrasée sur les berges.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "NDS 05 l.5"
+      ]
+    },
+    {
+      "id": "etat17",
+      "texte": "Les six chevaux de l'écurie retenus, enfuis ou ramenés.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "NDS 06 l.65"
+      ]
+    },
+    {
+      "id": "etat18",
+      "texte": "Tache de sang de Hans repérée ou non par les Personnages.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "NDS 06 l.27",
+        "NDS 06 l.93"
+      ]
+    },
+    {
+      "id": "etat19",
+      "texte": "Fiole de kurts en possession de Hans, puis d'Otto après leur conversation dans la cuisine.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "NDS 06 l.36",
+        "NDS 06 l.95"
+      ]
+    }
+  ],
+  "dureeEtDifficulte": [
+    {
+      "id": "dur1",
+      "texte": "Version faite pour des Personnages plus ou moins débutants, ajoutable à une campagne en cours ou jouable en partie autonome.",
+      "ref": [
+        "NDS 03 l.5"
+      ]
+    },
+    {
+      "id": "dur2",
+      "texte": "Cadre : une nuit d'orage sur un trajet par route ou par rivière, avec des attaques possibles toute la nuit et un dénouement à l'aube.",
+      "ref": [
+        "NDS 03 l.7",
+        "NDS 04 l.9",
+        "NDS 08 l.5"
+      ]
+    },
+    {
+      "id": "dur3",
+      "texte": "Repères de temps en jeu : la chasse se rapproche en une trentaine de minutes, puis le voyage progresse environ une demi-heure avant de ralentir nettement.",
+      "ref": [
+        "NDS 04 l.7",
+        "NDS 05 l.5"
+      ]
+    },
+    {
+      "id": "dur4",
+      "texte": "Repères de temps à l'auberge : kurts actif au bout d'une demi-heure (ou 2d10 + Bonus d'Endurance minutes) pour 1d10 heures ; cérémonie d'une trentaine de minutes.",
+      "ref": [
+        "NDS 06 l.103",
+        "NDS 06 l.105",
+        "NDS 07 l.7"
+      ]
+    },
+    {
+      "id": "dur5",
+      "texte": "Dangerosité : tempête et attaques de mutants rendent la situation des Personnages extrêmement précaire.",
+      "ref": [
+        "NDS 05 l.5"
+      ]
+    },
+    {
+      "id": "dur6",
+      "texte": "Repère de temps avant la cérémonie : Otto va chercher Grat une demi-heure après que les doses de kurts ont commencé à faire effet.",
+      "ref": [
+        "NDS 07 l.5"
+      ]
+    },
+    {
+      "id": "dur7",
+      "texte": "Dangerosité du démon : il est déterminé à tuer tous ceux qu'il voit, poursuit les Personnages qui s'enfuient et se divise en deux Horreurs bleues.",
+      "ref": [
+        "NDS 07 l.15",
+        "NDS 07 l.28"
+      ]
+    }
+  ],
+  "matiereCompagnons": []
+}

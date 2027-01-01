@@ -68,11 +68,14 @@ export const sous = () => toBrass(partyMoneyTotal(banc.getState));
 export const heureDuJour = () => Math.floor((get().gameTime / 60) % 24);
 
 const MASSUE: Weapon = { ...MELEE, damage: { plusBF: false, flat: 60 } };
-/** Un coup décisif sur chacun de `ids`, puis les Rounds passent jusqu'à l'écran de la victoire. */
+/** Un coup décisif sur chacun de `ids` et sur ce qui naît d'eux, puis les Rounds passent jusqu'à l'écran de la victoire. NDS 07 l.28 */
 export function vaincre(...ids: string[]): void {
   naitreDOffice(banc.getState);
   lancerLeRoundDu(banc);
-  for (const id of ids) { frapper(banc, combattant(get().party[1].id), combattant(id), [1, 99], MASSUE); draineCascade(banc.getState); vi.restoreAllMocks(); }
+  const coupDecisif = (id: string) => { frapper(banc, combattant(get().party[1].id), combattant(id), [1, 99], MASSUE); draineCascade(banc.getState); vi.restoreAllMocks(); };
+  const presents = new Set(get().battle!.combatants.map((c) => c.id));
+  ids.forEach(coupDecisif);
+  get().battle!.combatants.filter((c) => !presents.has(c.id)).forEach((c) => coupDecisif(c.id));
   for (let round = 0; round < 15 && !get().battle!.over; round++) { franchirLeRound(banc, []); lancerLeRoundDu(banc); }
   expect(get().battle!.over?.groupe).toBe('victoire');
 }

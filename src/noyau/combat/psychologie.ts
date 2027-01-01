@@ -21,6 +21,7 @@ import { garanti } from '../../lib/garanti';
 import { touchActors } from '../combatOrParty';
 import { campOf } from '../../engine/relations';
 import { isOutOfAction } from '../../engine/conditions';
+import { isInanimate } from '../../engine/structures';
 import { issueDeTest } from '../../engine/issueDeTest';
 import { entreeDe } from '../../data/schemas/catalogue/catalogue';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
@@ -108,7 +109,7 @@ export const peursDApproche = (battle: BattleState, c: Combatant, cat: Catalogue
 function lecturePsy(get: Get, c: Combatant): { battle: BattleState; sources: SourceEnVue[]; neuves: SourceNeuve[] } | null {
   const battle = get().battle;
   const scene = get().scene;
-  if (!battle || !scene || !c.pos || tempsSuspendu(c)) return null;
+  if (!battle || !scene || !c.pos || isInanimate(c) || tempsSuspendu(c)) return null;
   const { campaignNarratif, catalogue: cat } = get();
   const immunise = isPsychImmune(c, avantageDesEngages(battle, c), cat);
   const sources = sourcesPsyEnVue(battle, scene, voileDuLieu(get(), c), c, (v) => !isOutOfAction(v, cat), objetDuNarratif(campaignNarratif, cat), cat) // LDB 85 l.264-266

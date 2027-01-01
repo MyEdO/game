@@ -37,6 +37,7 @@
 .gs-chrome .gs-dormeurs { list-style: none; margin: 0; padding: 0; }
 .gs-dormeurs > li { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 6fr); align-items: center; padding: calc(6 * var(--u)) 0; border-top: 1px solid var(--gs-rond); }
 .gs-dormeurs .gs-puces { margin: calc(4 * var(--u)) calc(32 * var(--u)); }
+.gs-panneau > footer > [role="group"] { padding: calc(10 * var(--u)) calc(32 * var(--u)) 0; }
 .gs-note { padding: calc(10 * var(--u)) calc(32 * var(--u)); font: 500 max(16px, calc(26 * var(--u)))/1.2 "Grenze Gotisch", serif; color: var(--gs-or); }
 .gs-note.manque { color: var(--gs-perte); }
 /* la bataille : les deux armées en tête, et face à face quand elles se heurtent */

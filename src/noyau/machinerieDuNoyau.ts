@@ -128,7 +128,7 @@ export interface MachinerieDuNoyau {
   /** Ouvre le Test étendu `label` que jette `jet` : une étape par Round, jusqu'à `drCible`, depuis le `total` acquis ; `sansRenoncement` : son jeteur ne l'arrête pas. LDB 12 l.170-200 */
   ouvrirLeTestEtendu: (opts: { jet: JetDuGroupe; label: string; candidats?: CandidatDuTest[]; contexte?: ContexteDeTest; stake?: StakeRef } & Pick<TestEtendu, 'drCible' | 'tentativesMax' | 'flag' | 'outcome' | 'minutesParRound' | 'maladresse'> & Partial<Pick<TestEtendu, 'total'>> & { sansRenoncement?: true }) => void;
   /** Enfoncer une porte à PLUSIEURS (EDO Appendice 2) : ouvre le flux (objet BE/B) ; chacun frappe. */
-  enfoncerLaPorte: (opts: { label: string; doorBE: number; doorB: number; heroIds: IdDeHeros[] } & Pick<PorteAEnfoncer, 'flag' | 'verrou' | 'reussite'>) => void;
+  enfoncerLaPorte: (opts: { label: string; doorBE: number; doorB: number; heroIds: IdDeHeros[] } & Pick<PorteAEnfoncer, 'flag' | 'verrou' | 'reussite' | 'rounds'>) => void;
   /** Le cap à l'entrée en combat des combattants `ids`, tous sans eux. */
   orienterLesCombattants: (ids?: readonly string[]) => void;
   orienterSelonLeChemin: (id: IdDeCombattant, path?: Pt[] | null) => void;

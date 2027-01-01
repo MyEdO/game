@@ -112,11 +112,11 @@ function sourcesPosees(s: Pick<VisionInput, 'scene' | 'battle' | 'party' | 'mene
 
 type EntreesDeLaVue = { ambient: number; sources: LightSource[]; voile: VoileDeVue; tenebres: readonly PartDeZone[] };
 
-/** Les champs de lumière d'une scène, un par extension des rayons, retenus sur leurs entrées écrites en JSON et le
+/** Les champs de lumière d'un lieu (`cleDuRegard`), un par extension des rayons, retenus sur leurs entrées écrites en JSON et le
  *  catalogue : le survol de chaque cible, chaque perception de l'IA et la vue du groupe lisent le même calcul. */
 const champsDeLaScene = memoByRefDeps<CleDuRegard, Map<number, LightField>>();
 
-/** Le champ de lumière de `scene` sous ses `entrees`, chaque rayon majoré de `extensionTiles` (`Viewer.extensionTiles`). */
+/** Le champ de lumière du lieu `scene` sous ses `entrees`, chaque rayon majoré de `extensionTiles` (`Viewer.extensionTiles`). */
 function champDeLumiere(scene: Scene, entrees: EntreesDeLaVue, cat: Catalogue, extensionTiles: number): LightField {
   const { ambient, sources, voile: { fumee }, tenebres } = entrees;
   const champs = champsDeLaScene(cleDuRegard(scene, cat), [JSON.stringify([ambient, sources, fumee, tenebres]), cat], () => new Map());
@@ -332,7 +332,7 @@ type VueEtLumiere = { visible: Set<string>; light: LightField };
  *  jeu et le rendu lisent le MÊME calcul. */
 const vuesDeLaScene = memoByRefDeps<Scene, Map<number, VueEtLumiere>>();
 
-/** Les vues d'une scène, une par altitude, mémoïsées sur ses entrées écrites en JSON (celles de `computeLightField` et de `computeVisible`,
+/** Les vues d'un lieu (`cleDuRegard`), une par altitude, mémoïsées sur leurs entrées écrites en JSON (celles de `computeLightField` et de `computeVisible`,
  *  et les cases du camp du groupe, `casesDuCampDuGroupe`) et le catalogue : un pas qui ne change ni lumière, ni fumée,
  *  ni regard ni case du groupe la retrouve. */
 const vuesDesEntrees = memoByRefDeps<CleDuRegard, Map<number, VueEtLumiere>>();
@@ -364,7 +364,7 @@ export function computeStateVisibleAndLight(s: VisionInput, altitude = 0): VueEt
 }
 
 /** La perception d'un combattant, mémoïsée par son IDENTITÉ (combattant muté en place, jamais gelé : `memoByRef` ne
- *  convient pas) sur la scène, le catalogue, la version des datasets et les entrées écrites en JSON (celles de
+ *  convient pas) sur le lieu (`cleDuRegard`), le catalogue, la version des datasets et les entrées écrites en JSON (celles de
  *  `computeLightField` et son regard) : un tour d'IA qui ne change ni lumière, ni fumée, ni regard la retrouve. */
 const perceptionDuCombattant = memoParIdentiteEtDeps<Combatant, ReadonlySet<string>>();
 
@@ -379,7 +379,7 @@ export function perceivedTiles(s: VisionInput, viewer: Combatant, altitude = 0):
   const regards = regardsDe(scene, s, viewer, cat);
   const vise = regards.some((r) => r.voile?.fumee.length) ? altitude : 0;
   const siens = casesVuesParUneZone(s, [viewer]);
-  return perceptionDuCombattant(viewer, [scene, cat, versionDesDatasets(), JSON.stringify([ambient, sources, voile.fumee, tenebres, regards, siens, vise])], () =>
+  return perceptionDuCombattant(viewer, [cleDuRegard(scene, cat), cat, versionDesDatasets(), JSON.stringify([ambient, sources, voile.fumee, tenebres, regards, siens, vise])], () =>
     vueDesRegards(scene, entrees, regards, siens, cat, vise));
 }
 
