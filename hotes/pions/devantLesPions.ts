@@ -2,6 +2,7 @@
  * DEVANT LES PIONS (#5217) : ce qui se dresse devant une figurine repasse sur elle à demi, sans couvrir sa jauge.
  */
 import type { CombattantProjete } from '../../src/hote/formesDeLaProjection';
+import { TH, TW } from '../../src/geometry/iso';
 import { poserLeDessin } from '../kit/pose';
 import { CADRE, empriseDeLaFigurine, hauteurDeLaFigurine } from './figures';
 import { auxIdsPropres, type SolDuCombat } from './plateau';
@@ -87,8 +88,8 @@ export function poserCeQuiCache(calque: HTMLElement, sol: SolDuCombat, el: HTMLE
     appuis.set(pan, trouee);
     trouee.setAttribute('cx', String(px));
     trouee.setAttribute('cy', String(py));
-    trouee.setAttribute('rx', String(46 * echelle));
-    trouee.setAttribute('ry', String(25 * echelle));
+    trouee.setAttribute('rx', String(Math.max(TW, 58 * echelle)));
+    trouee.setAttribute('ry', String(Math.max(TH, 34 * echelle)));
   }
   devantures.set(el, { cadre, dessin, appuis });
   cadre.setAttribute('viewBox', `${boite.x} ${boite.y} ${boite.largeur} ${boite.hauteur}`);

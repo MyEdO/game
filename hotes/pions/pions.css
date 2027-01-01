@@ -174,13 +174,18 @@
 .pions:not(.dit) .marques-d-etat { transition-delay: .7s; }
 .pions.dit .marques-d-etat, .pion.dit:not([data-emoi]) > .calque-d-effets { opacity: 0; }
 .pion.gisant:not(:hover) > .marques-d-etat { visibility: hidden; }
-/* pendant un échange, ceux qui n'y sont pas passent dans l'ombre ; qui le cache n'est plus qu'une silhouette */
+/* pendant un échange, ceux qui n'y sont pas passent dans l'ombre */
 .pions.en-vedette > .pion:not(.en-vedette, .actif) > :is(.figurant, .figurine) { filter: brightness(.58) saturate(.6); transition: opacity .2s, filter .25s; }
 .pions.en-vedette > .pion:not(.en-vedette, .actif) > .pv-fig { opacity: .3; }
 .pions.en-vedette > .pion > .marques-d-etat { opacity: 0; }
 .pions.en-vedette > .pion:not(.emu) > .calque-d-effets { opacity: .35; }
-.pion.en-retrait:is(.actif, .cible) > :is(.figurant, .figurine) { opacity: .55; transition: opacity .2s, filter .2s; }
-.pion.en-retrait:not(.actif, .cible) > :is(.figurant, .figurine) { opacity: .4; filter: brightness(.3) !important; transition: opacity .2s, filter .2s; }
+.pion.en-retrait { z-index: var(--rang-retrait) !important; }
+.pions > .pion.en-retrait > :is(.figurant, .figurine) { filter: brightness(.84) saturate(.85); }
+.pion.en-retrait:not(.en-jeu) .corps, .pion.en-retrait > .figurant { opacity: .84; }
+@media (prefers-reduced-motion: no-preference) {
+  .pions > .pion.en-jeu:not(.couche) > .figurant { transition: opacity .2s, filter .25s, rotate .2s; }
+  .pion.en-retrait:not(.couche) > .figurant { rotate: calc(var(--cote-retrait) * 13deg); }
+}
 .pion.en-retrait:not(.actif, .cible) > :is(.calque-d-effets, .pv-fig, .marques-d-etat), .pion.emu > .calque-d-effets { opacity: 0; }
 .combat-ecran.recit-pose > .main { inset: 0; max-height: none; }
 /* la fiche d'un combattant (`ficheDeScene`) couvre le combat entier, son coin compris */

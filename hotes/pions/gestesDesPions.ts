@@ -6,9 +6,9 @@ import type { Pas } from '../../src/hote/combat';
 import type { CombattantProjete } from '../../src/hote/formesDeLaProjection';
 import { mouvementReduit } from '../kit/effets';
 import type { Point } from '../kit/animation/trace';
-import { leLongDeLArme, regardDe, seCamper, tenir } from './figurants';
+import { baisserLaGarde, leLongDeLArme, regardDe, seCamper, tenir } from './figurants';
 import { gisant, poseGisante, seCouche } from './pionCouche';
-import { aCote, echelleDe, piedDe, piedEnRoute } from './mesuresDesPions';
+import { aCote, echelleDe, milieuDe, piedDe, piedEnRoute } from './mesuresDesPions';
 import { PIED_DU_PION as PIED, type placeDuPion } from './plateau';
 import { type Dessin } from '../kit/encre';
 
@@ -67,12 +67,30 @@ export function surplomber(de: HTMLElement, vers: HTMLElement, ms: number): void
   if (Number(de.style.zIndex) < rang) de.animate([{ zIndex: rang }, { zIndex: rang }], { duration: ms });
 }
 
+/** Le témoin se penche du côté libre, derrière les acteurs ; son socle reste à son pied. */
+function laisserVoir(temoins: Iterable<HTMLElement>, acteurs: HTMLElement[]): void {
+  if (!acteurs.length) return;
+  const { milieu: [x] } = milieuDe(acteurs), rang = Math.min(...acteurs.map((q) => Number(q.style.zIndex))) - 1;
+  for (const q of temoins) {
+    q.style.setProperty('--cote-retrait', piedDe(q)[0] <= x ? '-1' : '1');
+    q.style.setProperty('--rang-retrait', String(Math.min(Number(q.style.zIndex), rang)));
+  }
+}
+
 /** Jusqu'à quand s'efface chaque pion qui en cache un autre. */
 const retraits = new WeakMap<HTMLElement, number>();
 /** Les `pions` s'effacent pendant `ms` millisecondes ; `plusTard` les rend. */
-export function seRetirer(pions: readonly HTMLElement[], ms: number, plusTard: (faire: () => void, ms: number) => void): void {
+export function seRetirer(pions: readonly HTMLElement[], ms: number, plusTard: (faire: () => void, ms: number) => void, devantQui?: HTMLElement): void {
   const fin = performance.now() + ms;
-  for (const q of pions) if (!q.matches('.en-vedette')) { q.classList.add('en-retrait'); retraits.set(q, Math.max(fin, retraits.get(q) ?? 0)); }
+  if (!pions.length) return;
+  const acteurs = [...(pions[0].parentElement?.querySelectorAll<HTMLElement>(':scope > .pion.en-vedette') ?? [])];
+  if (devantQui && !acteurs.includes(devantQui)) acteurs.push(devantQui);
+  laisserVoir(pions, acteurs);
+  for (const q of new Set(pions)) if (!q.matches('.en-vedette')) {
+    if (acteurs.length > 1 && !q.matches('.actif, .cible, .en-marche, .dit')) baisserLaGarde(q, ms);
+    q.classList.add('en-retrait');
+    retraits.set(q, Math.max(fin, retraits.get(q) ?? 0));
+  }
   plusTard(() => { for (const q of pions) if (retraits.get(q)! <= fin) q.classList.remove('en-retrait'); }, ms);
 }
 /** Jusqu'à quand chaque pion tient la scène, et chaque plateau le fait. */
@@ -90,6 +108,7 @@ export function tenirLaScene(pions: HTMLElement, acteurs: readonly (HTMLElement 
   }
   const fin = performance.now() + ms, eux = [pions, ...acteurs.filter((q) => q !== null)];
   for (const q of eux) { q.classList.remove('en-retrait'); q.classList.add('en-vedette'); scenes.set(q, Math.max(fin, scenes.get(q) ?? 0)); }
+  laisserVoir(pions.querySelectorAll<HTMLElement>(':scope > .pion.en-retrait'), eux.slice(1));
   plusTard(() => { for (const q of eux) if (scenes.get(q)! <= fin) q.classList.remove('en-vedette'); }, ms);
 }
 /** Le temps entre deux regards sur ce qui cache un pion. */
@@ -100,7 +119,7 @@ export function decouvrir(pions: HTMLElement, el: HTMLElement, ms: number, plusT
   if (el.matches('.en-vedette')) tenirLaScene(pions, [null, ...pions.querySelectorAll<HTMLElement>(':scope > .pion.en-vedette')], ms, plusTard);
   const couvre = (q: HTMLElement) => !q.matches('.actif, .cible') || Math.abs(piedEnRoute(q)[0] - piedEnRoute(el)[0]) < 22 * echelleDe(q) + 4 * echelleDe(el);
   const guetter = () => {
-    seRetirer([...devant(pions, el, null), ...devant(pions, el, null, piedEnRoute)].filter(couvre), 4 * GUETTE_MS, plusTard);
+    seRetirer([...devant(pions, el, null), ...devant(pions, el, null, piedEnRoute)].filter(couvre), 4 * GUETTE_MS, plusTard, el);
     if (performance.now() + GUETTE_MS < fin && el.isConnected) plusTard(guetter, GUETTE_MS);
   };
   guetter();

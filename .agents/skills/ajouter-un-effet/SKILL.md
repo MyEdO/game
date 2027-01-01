@@ -82,6 +82,8 @@ Pour ne changer qu’un combattant ou déroger au rang commun, préciser par exe
 `clan-eshin:sorcier-eshin@4,rat-geant`. Les créatures sans carrière gardent leur fiche.
 Comparer les sorts connus et les objets au départ avec les sorts effectivement lancés.
 Le banc filme les deux camps en vue spectateur. La campagne conserve la vision du groupe.
+Quand les deux bandes restent au niveau le plus bas, le banc coupe les étages supérieurs.
+Pour un combat sur plusieurs niveaux, il dégage les appuis et le chemin en conservant les cases empruntées.
 Pour contrôler une disparition dans le brouillard, revoir la scène dans la campagne.
 
 Changer de bandes pour éprouver les mêmes gestes sur d’autres silhouettes. Voici trois prises

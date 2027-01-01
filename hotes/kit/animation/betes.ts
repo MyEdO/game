@@ -39,7 +39,8 @@ const articulation = ([x, y]: Point, angle: number): Matrice => {
 /** La même chaîne de pivots place une pièce et ce qui s'y attache, jusqu'aux crocs. */
 export function poseDeLaBete(corps: Corps, allure: Allure) {
   const angle = anglesDeLaBete(corps, allure), nommee = new Map(corps.pieces.map((q) => [q.nom, q]));
-  const [x, y] = allure.bassin ?? [0, 0], penche = (allure.penche ?? 0) - 0.085 * Math.cos(phaseDe(corps, allure.marche)) * (allure.marche?.ampleur ?? 0);
+  const [x, y] = allure.bassin ?? [0, 0], phase = phaseDe(corps, allure.marche);
+  const penche = (allure.penche ?? 0) + (corps.jambes ? 0.14 - 0.05 * Math.cos(2 * phase) : -0.085 * Math.cos(phase)) * (allure.marche?.ampleur ?? 0);
   const axe: Point = [0, -hauteurDesPattes(corps)];
   const incliner = (angle: number) => composee([1, 0, 0, 1, x, 0], articulation(axe, angle));
   const racine = incliner(penche);

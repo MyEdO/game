@@ -142,7 +142,10 @@ function auxTraitsDe(portee: ApparenceDePion['portee'], id: string | undefined):
   const vetements = race.traits ? {
     ...nuancee(traitDe(id, 'vetements', NUANCES_D_ETOFFE), 0.32, ['vet1']),
     ...nuancee(traitDe(id, 'vetements', NUANCES), 0.14, ['vet2', 'cuir']),
-  } : nuancee(traitDe(id, 'vetements', NUANCES), 0.14, ['vet1', 'vet2', 'cuir']);
+  } : {
+    ...nuancee(traitDe(id, 'vetements', NUANCES), 0.42, ['vet1', 'vet2']),
+    ...nuancee(traitDe(id, 'cuir', NUANCES_D_ETOFFE), 0.33, ['cuir']),
+  };
   /** Une couleur propre au porteur, autre que celle de sa race, reste la sienne. */
   const deSaRace = (slot: Slot) => portee.palette?.[slot] === race.palette?.[slot];
   const { traits } = race;

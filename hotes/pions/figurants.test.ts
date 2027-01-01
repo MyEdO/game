@@ -73,6 +73,12 @@ describe('les pions d’un combat joués par le studio (#7981)', () => {
   };
   /** La demi-case, aux unités de la figurine : ses pieds y restent. */
   const DEMI_CASE = 23;
+  const appui = (el: HTMLElement, ms: number) => {
+    const [x, y] = a(el, ms);
+    expect(el.querySelector('canvas')!.style.translate).toBe('');
+    expect(y).toBeCloseTo(0);
+    return x;
+  };
 
   it('prend les figurines de trois quarts et les bêtes articulées, laisse les cavaliers en selle', () => {
     expect(corpsAJouer(ORC)?.deCote).toBeTruthy();
@@ -273,7 +279,7 @@ describe('les pions d’un combat joués par le studio (#7981)', () => {
   it('frappe, pare, esquive et encaisse sans quitter sa case, son pion immobile, et reprend sa garde au milieu', () => {
     const vers = poser(ORC, 1);
     const joues: ((el: HTMLElement) => void)[] = [
-      (el) => frapper(el, vers, [-150, 20], 40, AVANT_LE_CHOC_MS, 0, 1),
+      (el) => frapper(el, vers, [-150, 20], 40, AVANT_LE_CHOC_MS, 0, 1, { flanc: 0 }),
       ...(['touche', 'critique', 'pare', 'manque'] as const).map((issue) => (el: HTMLElement) => recevoir(el, issue, -60, AVANT_LE_CHOC_MS, 1, false)),
     ];
     for (const joue of joues) {
@@ -281,7 +287,7 @@ describe('les pions d’un combat joués par le studio (#7981)', () => {
       images.length = 0;
       joue(el);
       const { duree } = horloges[horloges.length - 1];
-      const ecarts = Array.from({ length: 40 }, (_, i) => Math.hypot(...a(el, (duree * i) / 40)));
+      const ecarts = Array.from({ length: 40 }, (_, i) => Math.abs(appui(el, (duree * i) / 40)));
       expect(Math.max(...ecarts)).toBeGreaterThan(0);
       expect(Math.max(...ecarts)).toBeLessThan(DEMI_CASE);
       expect(el.style.translate).toBe('');
@@ -290,14 +296,14 @@ describe('les pions d’un combat joués par le studio (#7981)', () => {
   });
 
   it('d’un coup au suivant, tient ses appuis où l’a mené le premier, et reprend sa garde après le dernier', () => {
-    const el = poser(ORC, -1), vers = poser(ORC, 1), coup = (encore: boolean) => frapper(el, vers, [-150, 0], 40, AVANT_LE_CHOC_MS, 0, 1, { encore });
+    const el = poser(ORC, -1), vers = poser(ORC, 1), coup = (encore: boolean) => frapper(el, vers, [-150, 0], 40, AVANT_LE_CHOC_MS, 0, 1, { encore, flanc: 0 });
     images.length = 0;
     coup(true);
-    const [ou] = a(el, AVANT_LE_CHOC_MS);
+    const ou = appui(el, AVANT_LE_CHOC_MS);
     expect(ou).not.toBe(0);
-    for (const ms of [900, 1100, 1700]) expect(a(el, ms)[0]).toBeCloseTo(ou, 1);
+    for (const ms of [900, 1100, 1700]) expect(appui(el, ms)).toBeCloseTo(ou, 1);
     coup(false);
-    for (const ms of [1800, 2000, 1700 + AVANT_LE_CHOC_MS]) expect(a(el, ms)[0]).toBeCloseTo(ou, 1);
+    for (const ms of [1800, 2000, 1700 + AVANT_LE_CHOC_MS]) expect(appui(el, ms)).toBeCloseTo(ou, 1);
     expect(horloges.length).toBe(1);
     expect(a(el, horloges[0].duree)[0]).toBeCloseTo(0, 1);
   });
@@ -334,10 +340,17 @@ describe('les pions d’un combat joués par le studio (#7981)', () => {
       expect(() => frapper(el, vers, [dx, 0], 60, 700, graine, 1, { pare }), `${dx} ${graine}`).not.toThrow();
   });
 
-  it('un coup à qui est loin touche où va son arme, jamais plus loin que lui', () => {
-    const [el, vers] = [poser(ORC, -1), poser(ORC, 1)], [x] = frapper(el, vers, [-92, 0], 40, AVANT_LE_CHOC_MS, 0, 1)!;
-    expect(x).toBeLessThan(-40);
-    expect(x).toBeGreaterThan(-110);
+  it('un coup trop long garde son éclat au fer pendant tout le contact', () => {
+    vi.spyOn(performance, 'now').mockReturnValue(0);
+    const [el, vers] = [poser(ORC, -1), poser(ORC, 1)];
+    const contact = frapper(el, vers, [-240, 0], 40, AVANT_LE_CHOC_MS, 0, 1, { flanc: 0 })!;
+    expect(contact[0]).toBeGreaterThan(-240);
+    for (const dt of [-40, 0, 80]) {
+      if (!dt) auChoc(el);
+      expect(Math.abs(appui(el, AVANT_LE_CHOC_MS + dt))).toBeLessThan(DEMI_CASE);
+      const [, , , avant, pointe] = leLongDeLArme(el);
+      for (const axe of [0, 1] as const) expect(contact[axe]).toBeCloseTo(avant[axe] + 0.4 * (pointe[axe] - avant[axe]));
+    }
   });
 
   it('le sort part de la main tendue vers la cible, même à la verticale, sans emporter le boulet ni l’échec', () => {

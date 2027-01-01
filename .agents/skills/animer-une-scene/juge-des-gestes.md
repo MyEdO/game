@@ -12,6 +12,11 @@ lisibilité de la caméra. Pour chaque famille, citer un instant et ce que voit 
 « non observé » quand le film ne permet pas de trancher. Un sort connu peut ne jamais partir.
 Conserver le défaut le plus gênant et son minutage, corriger, puis rejouer à paramètres constants.
 Comparer le même geste avant et après en vérifiant que le reste de la mêlée reste lisible.
+Retrouver l'action dans le journal, car une même graine ne garantit pas la même seconde du film.
+Vérifier que le bilan, les rangs, les sorts et l'équipement n'ont pas changé entre les prises.
+En cas d'escalade apparente, relever la couche des cases du chemin et la hauteur du sol.
+Revoir aussi le retour du corps sur ses appuis et les figurines placées entre l'arme et sa cible.
+Pour une revue légère, réutiliser les films et ne refaire que les prises touchées, une à la fois.
 Distinguer la vue spectateur et la vue du groupe. Pour chaque prise, préciser la méthode de lecture
 et les passages revus au ralenti. Si le premier examen se fait sur des planches, indiquer le pas
 entre les images et réserver le jugement du rythme à une lecture continue.

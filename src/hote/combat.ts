@@ -37,7 +37,7 @@ import { memoByDeps } from '../lib/memoParIdentite';
 import { t } from '../i18n';
 import type { PartieAuGroupe } from './partie';
 import { bilanDeLIssue } from './objectif';
-import { marquesEnVue, ordreEnVue, terrainDeLaScene, terrainEnVue, tourEnVue } from './projection';
+import { marquesEnVue, ordreEnVue, terrainDuSpectateur, terrainEnVue, tourEnVue } from './projection';
 import { plateauEnVue } from './figurinesEnVue';
 import { type CombattantProjete, type TerrainEnVue } from './formesDeLaProjection';
 import { lignesDuJournal, type ZonesDeLaSuite } from './ecran/ensemble';
@@ -176,7 +176,7 @@ export function areneDuCombat({ effectif, adversaires, lumiere, terrain, victoir
  *  suivant. Plateau, marques, terrain, actif, ordre, zones du tour (`zonesDuTour`, sans fiche ouverte) et empreintes se
  *  projettent une fois par état du jeu (`memoByDeps`), un résultat sans écriture reprenant ceux du précédent.
  *  En vue spectateur, le plateau (`toujoursEnVue`) montre les deux bandes sur le terrain entier
- *  (`terrainDeLaScene`). MyEdO/game#5982 MyEdO/game#8159 */
+ *  (`terrainDuSpectateur`). MyEdO/game#5982 MyEdO/game#8159 */
 export function releveDesPas(o: PartieAuGroupe, vue: 'groupe' | 'spectateur' = 'groupe'): { relever: (resultat: ResultatDeLAppel) => void; pas: Pas[] } {
   const pas: Pas[] = [];
   let coups: Coup[] = [];
@@ -189,7 +189,6 @@ export function releveDesPas(o: PartieAuGroupe, vue: 'groupe' | 'spectateur' = '
    *  retenu tant que le groupe n'en connaît rien de neuf (`terrainEnVue`), se compare par identité. */
   let empreintes: { plateau: string; marques: string } | null = null;
   const enVue = memoByDeps<Pick<Pas, 'plateau' | 'marques' | 'terrain' | 'actif' | 'ordre' | 'combat.tour' | 'combat.ordre' | 'journal.titre'> & { ici: { plateau: string; marques: string } }>();
-  const terrain = memoByDeps<TerrainEnVue>();
   const relever = (res: ResultatDeLAppel): void => {
     const etat = o.partie.etat();
     const e = vue === 'spectateur' ? { ...etat, vueSpectateur: true as const } : etat;
@@ -206,7 +205,6 @@ export function releveDesPas(o: PartieAuGroupe, vue: 'groupe' | 'spectateur' = '
     const b = etat.battle;
     if (!b) return;
     const { plateau, marques, terrain: vu, actif, ordre, ici, ...tour } = enVue([etat], () => surFichesFigees(b.combatants, () => {
-      const { scene, catalogue } = e;
       const plateau = plateauEnVue(e);
       const tour = b.order[b.turn];
       const actif = tour !== undefined && porteurEnVue(e, tour) ? tour : null;
@@ -215,7 +213,7 @@ export function releveDesPas(o: PartieAuGroupe, vue: 'groupe' | 'spectateur' = '
       const marques = marquesEnVue(e, plateau, e.catalogue);
       return {
         plateau, marques, actif, ordre,
-        terrain: vue === 'spectateur' && scene ? terrain([scene, catalogue], () => terrainDeLaScene(scene, catalogue)) : terrainEnVue(e),
+        terrain: vue === 'spectateur' && e.scene ? terrainDuSpectateur(e, effets.flatMap((effet) => effet.quoi === 'deplacement' ? effet.cases : [])) : terrainEnVue(e),
         ...zonesDuTour(e, decompose && { ...decompose, actif: actif === null ? null : { id: actif } }, null),
         ici: { plateau: JSON.stringify(plateau), marques: JSON.stringify(marques) },
       };

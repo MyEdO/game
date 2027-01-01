@@ -602,8 +602,8 @@ export const VISUELS_DU_SORT_ET_DE_LA_BETE = {
   dissipation: (px, pied, { couleur, echelle, graine, vers }) => {
     const [x, y] = vers ?? [px, pied - CORPS * echelle * 1.1], k = echelle * 0.65;
     const r = hasard(graine);
-    /** Huit morceaux d'un sceau : chacun son arc de cercle et sa branche. */
-    const HUITIEME = Math.PI / 4, morceaux = Array.from({ length: 8 }, (_, i) => ({ a: i * HUITIEME, va: 6 + r() * 34, tourne: (r() - 0.5) * 8, tombe: 14 + r() * 58 }));
+    /** Chaque sort dessine son étoile, chaque branche emporte son arc du sceau. */
+    const branches = 4 + graine % 5, secteur = 2 * Math.PI / branches, morceaux = Array.from({ length: branches }, (_, i) => ({ a: i * secteur, va: 6 + r() * 34, tourne: (r() - 0.5) * 8, tombe: 14 + r() * 58 }));
     const grains = gerbe(r, 16, { v: [16, 60], t: [0.9, 2], d: [0, 160] }), fumees = gerbe(r, 9, { v: [2, 11], t: [5, 9] }), CASSE = 330, R = 19;
     return {
       dureeMs: 1100, frappeMs: CASSE,
@@ -611,10 +611,10 @@ export const VISUELS_DU_SORT_ET_DE_LA_BETE = {
         const casse = fenetre(ms, CASSE, 900), vie = 1 - fenetre(ms, 560, 900), ouvre = sortie(fenetre(ms, 0, 150)), faiblit = ms > 170 && ms < CASSE ? 0.55 + 0.45 * Math.sign(Math.sin(ms / 17)) : 1, tour = ms / 700, teinte = melange(couleur, '#8a8480', 0.7 * casse);
         if (casse > 0) nuee(ctx, fumees.map((f) => ({ x: x + Math.cos(f.a) * f.v * k * sortie(casse), y: y + Math.sin(f.a) * f.v * k * 0.9 - (12 + 26 * casse) * k, rayon: f.t * k * (0.4 + casse) * (1 - 0.5 * casse), b: f.b })), '#8a8480', 1 - fenetre(casse, 0.4, 1));
         if (vie > 0) for (const [large, encre] of [[3.8 * vie, ENCRE], [1.9 * vie, melange(teinte, faiblit < 1 ? ENCRE : LUMIERE, 0.3)]] as const) for (const m of morceaux) {
-          const milieu = m.a + tour + HUITIEME / 2, [dx, dy] = [Math.cos(milieu) * m.va * sortie(casse), Math.sin(milieu) * m.va * sortie(casse) + m.tombe * casse * casse], [cx, cy] = [Math.cos(milieu) * R * 0.8, Math.sin(milieu) * R * 0.8], pivot = m.tourne * casse;
+          const milieu = m.a + tour + secteur / 2, [dx, dy] = [Math.cos(milieu) * m.va * sortie(casse), Math.sin(milieu) * m.va * sortie(casse) + m.tombe * casse * casse], [cx, cy] = [Math.cos(milieu) * R * 0.8, Math.sin(milieu) * R * 0.8], pivot = m.tourne * casse;
           const au = (a: number, rayon: number): Point => { const [px, py] = [Math.cos(a + tour) * rayon * ouvre - cx, Math.sin(a + tour) * rayon * ouvre - cy]; return [x + (cx + dx + px * Math.cos(pivot) - py * Math.sin(pivot)) * k, y + (cy + dy + px * Math.sin(pivot) + py * Math.cos(pivot)) * k]; };
-          trace(ctx, Array.from({ length: 9 }, (_, i) => au(m.a + (i / 8) * HUITIEME, R)), large * k, encre);
-          trace(ctx, [au(m.a, R * 0.86), au(m.a + HUITIEME / 2, R * 0.42), au(m.a + HUITIEME, R * 0.86)], large * 0.8 * k, encre);
+          trace(ctx, Array.from({ length: 9 }, (_, i) => au(m.a + (i / 8) * secteur, R)), large * k, encre);
+          trace(ctx, [au(m.a, R * 0.86), au(m.a + secteur / 2, R * (branches % 2 ? 0.24 : 0.54)), au(m.a + secteur, R * 0.86)], large * 0.8 * k, encre);
         }
         if (casse > 0) for (const g of grains) { const v = fenetre(ms, CASSE + g.d, CASSE + 420 + g.d); if (v > 0 && v < 1) tache(ctx, x + Math.cos(g.a) * (R * 0.6 + g.v * sortie(v)) * k, y + (Math.sin(g.a) * (R * 0.6 + g.v * sortie(v)) + 24 * v * v) * k, g.t * k * (1 - v), g.b, melange(couleur, LUMIERE, 0.3), ENCRE); }
         contact(ctx, x, y, 20 * k, 0.6, (ms >= CASSE ? 1 : 0) - fenetre(ms, CASSE, CASSE + 80));

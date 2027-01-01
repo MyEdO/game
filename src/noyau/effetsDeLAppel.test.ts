@@ -252,7 +252,7 @@ describe('effetsDeLAppel — le rendu de chaque coup, incantation et son de l’
   it('un Projectile magique raté ne vole pas : un seul effet, sur son lanceur, la dissipation teinte de son Domaine (#5929)', () => {
     const effets = effetsDeLAppel(ETAT, [emis({ kind: 'spell', projectile: true, from: 'a', to: 'b', defense: 'aucune', result: incantation({ cast: false, hit: false }), spell: 'cauteriser' })]);
     expect(effets).toEqual([{
-      quoi: 'incantation', de: 'a', vers: 'a', reussie: false, couleur: '#ff5a2a',
+      quoi: 'incantation', sort: 'cauteriser', de: 'a', vers: 'a', reussie: false, couleur: '#ff5a2a',
       depart: { visuel: 'dissipation', son: expect.objectContaining({ id: 'souffle' }) }, arrivee: null,
       flottants: [expect.objectContaining({ genre: 'rate', texte: 'Incantation ratée' })],
     }]);
@@ -348,7 +348,7 @@ describe('effetsDeLAppel — le rendu de chaque coup, incantation et son de l’
   });
 
   it('un État gagné flotte sur son porteur, à son nom ; une psychologie gagnée montre son geste ; toute autre marque gagnée ne rend rien : elle se voit (#5876)', () => {
-    expect(unSeul({ type: 'marqueGagnee', porteur: 'b', marque: { kind: 'etat', id: 'en-flammes' }, perte: null })).toEqual({ quoi: 'flottant', sur: 'b', case: null, flottant: { genre: 'etat', texte: 'En flammes', couleur: TEINTE_DU_FLOTTANT.etat, critique: false } });
+    expect(unSeul({ type: 'marqueGagnee', porteur: 'b', marque: { kind: 'etat', id: 'en-flammes' }, perte: null })).toEqual({ quoi: 'flottant', sur: 'b', etat: 'en-flammes', case: null, flottant: { genre: 'etat', texte: 'En flammes', couleur: TEINTE_DU_FLOTTANT.etat, critique: false } });
     expect(effetsDeLAppel(ETAT, [{ type: 'marqueGagnee', porteur: 'b', marque: { kind: 'psychologie', id: 'frenesie' }, perte: null }])).toMatchObject([{ quoi: 'geste', de: 'b', entite: { id: 'frenesie' } }]);
     expect(effetsDeLAppel(ETAT, [{ type: 'marqueGagnee', porteur: 'b', marque: { kind: 'maladie', id: 'galopante' }, perte: null }])).toEqual([]);
     expect(effetsDeLAppel(ETAT, [{ type: 'marqueGagnee', porteur: 'b', marque: { kind: 'etat', id: 'en-flammes' }, perte: 'tour' }])).toEqual([]);

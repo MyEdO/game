@@ -66,7 +66,7 @@ export type Effet =
    * son seul lanceur (`vers` vaut `de`, `arrivee` vaut `null`) : son `depart` est celui du rendu de l'échec
    * (`rendus.json › incantation-ratee`), teint de la couleur du sort, et son flottant dit l'échec au-dessus de lui.
    */
-  | { quoi: 'incantation'; de: string | null; vers: string; reussie: boolean; couleur: string; depart: PhaseRendue | null; arrivee: PhaseRendue | null; flottants: Flottant[] }
+  | { quoi: 'incantation'; sort: string; de: string | null; vers: string; reussie: boolean; couleur: string; depart: PhaseRendue | null; arrivee: PhaseRendue | null; flottants: Flottant[] }
   /**
    * Une `zone` (un sort de zone, un souffle, une manœuvre de zone, #3783) part de l'auteur `de` : la phase `depart` y
    * joue, le projectile du `trajet` (`null` quand la zone se centre sur l'auteur) vole jusqu'à la case `centre`, puis
@@ -86,7 +86,7 @@ export type Effet =
    * vient des messages du jeu (`src/i18n`), sa `couleur` de `TEINTE_DU_FLOTTANT` ; un flottant `critique` s'écrit plus
    * grand.
    */
-  | { quoi: 'flottant'; sur: string | null; case: CaseDEffet | null; flottant: Flottant }
+  | { quoi: 'flottant'; sur: string | null; etat?: string; case: CaseDEffet | null; flottant: Flottant }
   /**
    * Un `son` joue partout, `fois` fois à `ecartS` secondes d'écart : un son de scène (l'Effet de scène `playSfx`), les
    * pas d'un déplacement (un par deux cases, quatre au plus), le gong d'une victoire, les dés
@@ -326,7 +326,7 @@ function vignette(de: string, entite: EffectSource, rendu: { id: string } | null
 /** Un État qui prend son porteur `sur` : la vignette et le rendu que nomme sa donnée, à défaut son nom qui flotte. */
 function etatGagne(sur: string, marque: EffectSource, cat: Catalogue): EffetEmis {
   const rendu = entreeDe('etats', marque.id, cat)?.rendu;
-  return rendu ? vignette(sur, marque, rendu, cat) : { quoi: 'flottant', sur, case: null, flottant: flottant('etat', refLabel('etats', marque, undefined, cat)) };
+  return rendu ? vignette(sur, marque, rendu, cat) : { quoi: 'flottant', sur, etat: marque.id, case: null, flottant: flottant('etat', refLabel('etats', marque, undefined, cat)) };
 }
 
 /** La traînée d'un déplacement à l'allure de l'action d'id `allure` : celle de son rendu, `null` sans allure, sans rendu
@@ -352,13 +352,13 @@ function coup(rendu: RenduDef, couleur: string, issue: IssueDuCoup, de: string, 
 }
 
 /** L'incantation réussie du rendu `rendu`, teinte de `couleur`, de `de` sur `vers`. */
-const incantation = (rendu: RenduDef, couleur: string, de: string, vers: string): EffetEmis =>
-  ({ quoi: 'incantation', de, vers, reussie: true, couleur, depart: depart(rendu), arrivee: arriveeDe(rendu, false), flottants: [] });
+const incantation = (sort: string, rendu: RenduDef, couleur: string, de: string, vers: string): EffetEmis =>
+  ({ quoi: 'incantation', sort, de, vers, reussie: true, couleur, depart: depart(rendu), arrivee: arriveeDe(rendu, false), flottants: [] });
 
 /** L'incantation ratée du lanceur `de`, teinte de `couleur` : sur lui seul, la phase de départ du rendu de l'échec et
  *  son flottant ; ni cible, ni trajet, ni arrivée. */
-const incantationRatee = (couleur: string, de: string, cat: Catalogue): EffetEmis =>
-  ({ quoi: 'incantation', de, vers: de, reussie: false, couleur, depart: depart(renduParId(RENDU_DE_L_ECHEC, cat)), arrivee: null, flottants: [flottant('rate', tr('fx.incantationRatee'))] });
+const incantationRatee = (sort: string, couleur: string, de: string, cat: Catalogue): EffetEmis =>
+  ({ quoi: 'incantation', sort, de, vers: de, reussie: false, couleur, depart: depart(renduParId(RENDU_DE_L_ECHEC, cat)), arrivee: null, flottants: [flottant('rate', tr('fx.incantationRatee'))] });
 
 /** La zone `z` du rendu `rendu`, teinte de `couleur`, dont l'auteur est à `distanceM` mètres du centre : sa nappe est
  *  la phase de zone du rendu, à défaut celle de son impact. */
@@ -452,7 +452,7 @@ function effetDeLAttaque(a: ChargeDAttaque, auteur: Combatant | undefined, dista
   }
   if (a.kind === 'spell') {
     const { rendu, couleur } = renduDuSort(a.spell, auteur, cat, a.domaine);
-    if (!a.projectile) return incantation(rendu, couleur, a.from, a.to);
+    if (!a.projectile) return incantation(a.spell, rendu, couleur, a.from, a.to);
     const issue: IssueDuCoup = !a.result.hit ? 'manque' : (a.result.critiques ?? 0) > 0 ? 'critique' : 'touche';
     return coup(rendu, couleur, issue, a.from, a.to, distanceM, null, flottantsDeLaTouche(a.result, issue === 'critique', 'aucune'));
   }
@@ -508,7 +508,7 @@ export function effetsDeLAppel(etat: Jeu & Partial<CatalogueDeLaPartie>, eveneme
     if (e.type !== 'emis') return [];
     if (e.evt === 'anim_attack') {
       const auteur = porteurParId(etat, e.payload.from);
-      if (e.payload.kind === 'spell' && !e.payload.result.cast) return caseDuPorteur(etat, e.payload.from) ? [incantationRatee(renduDuSort(e.payload.spell, auteur, cat, e.payload.domaine).couleur, e.payload.from, cat)] : [];
+      if (e.payload.kind === 'spell' && !e.payload.result.cast) return caseDuPorteur(etat, e.payload.from) ? [incantationRatee(e.payload.spell, renduDuSort(e.payload.spell, auteur, cat, e.payload.domaine).couleur, e.payload.from, cat)] : [];
       const distanceM = distanceDesCombattants(etat, e.payload.from, e.payload.to);
       return distanceM === null ? [] : [effetDeLAttaque(e.payload, auteur, distanceM, cat)];
     }

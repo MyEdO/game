@@ -195,7 +195,7 @@ export const pasDe = (corps: Corps, r: number): number => -corps.hanche * (corps
 export const hauteurDesPattes = (corps: Corps) => Math.max(...corps.pieces.filter((q) => /^(patte-(avant|arriere)|jambe-)/.test(q.nom)).map((q) => -q.pivot[1]), 8);
 
 /** Distance entre deux appuis diagonaux, dans les unités du dessin. */
-export const pasDeLaBete = (corps: Corps) => 1.8 * hauteurDesPattes(corps);
+export const pasDeLaBete = (corps: Corps) => (corps.jambes ? 1.02 : 1.8) * hauteurDesPattes(corps);
 
 /** La phase de la marche `chemin` de `corps`, un demi-tour par pas : le pied du premier plan se pose à un quart de tour. */
 export function phaseDe(corps: Corps, marche: Allure['marche']): number {
@@ -375,11 +375,11 @@ export function anglesDeLaBete(corps: Corps, { marche, griffe = 0, detente = 0, 
     const loin = /-(loin|droite)(-|$)/.test(nom), f = p + (loin === /arriere|^bras/.test(nom) ? 0 : Math.PI) + (/arriere/.test(nom) ? 0.35 : 0);
     if (/^(patte-(avant|arriere)(-loin)?|jambe-)/.test(nom) && !/-bas/.test(nom)) {
       const pas = -0.62 * Math.sin(f) * m + (nom === 'patte-avant' ? griffe : 0);
-      if (/^jambe-/.test(nom)) return pas + entre((loin ? -0.19 : 0.26) * plie - elan * 0.54, loin ? 0.02 : -1.24, couche);
+      if (/^jambe-/.test(nom)) return 0.56 * pas + entre((loin ? -0.19 : 0.26) * plie - elan * 0.54, loin ? 0.02 : -1.24, couche);
       if (sansCou) return pas + (/arriere/.test(nom) ? -0.55 : -0.88) * couche;
       return pas + (/arriere/.test(nom) ? 1.17 * plie + 0.96 * elan + detente * (loin ? 0.62 : 1) : -1.36 * plie - 0.54 * elan - detente * (loin ? 0.6 : 0.24));
     }
-    if (/^pied-/.test(nom)) return 0.7 * Math.max(0, Math.cos(f + 0.35)) * m + entre(0.44 * plie, loin ? -0.95 : 0.03, couche);
+    if (/^pied-/.test(nom)) return (0.32 * Math.sin(f) + 0.38 * Math.max(0, Math.cos(f + 0.35))) * m + entre(0.44 * plie, loin ? -0.95 : 0.03, couche);
     if (/^(patte-.*-bas|tibia-)/.test(nom)) return 0.7 * Math.max(0, Math.cos(f + 0.35)) * m + 0.44 * plie + (/arriere/.test(nom) ? -0.65 : 0.42) * detente;
     if (nom === 'buste') return 0.98 * Math.max(0, elan);
     if (/^bras-/.test(nom)) return -0.24 * Math.sin(f) * m + entre(-elan * (loin ? 0.42 : 1.5) + 0.56 * plie, loin ? 0.15 : -1.23, couche);

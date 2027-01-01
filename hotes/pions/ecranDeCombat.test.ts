@@ -285,7 +285,7 @@ describe('l’écran de combat joue les effets d’un pas tels que le noyau les 
 
   it.each([true, false])('une invocation entre au contact du sort, y compris si on passe (passer : %s)', (saut) => {
     const avant = { ...pasAvec([]), plateau: [a] };
-    const appel = pasAvec([{ quoi: 'incantation', de: a.id, vers: a.id, reussie: true, couleur: '#6fae6f', depart: null, arrivee: null, flottants: [] }]);
+    const appel = pasAvec([{ quoi: 'incantation', sort: 'cauteriser', de: a.id, vers: a.id, reussie: true, couleur: '#6fae6f', depart: null, arrivee: null, flottants: [] }]);
     appel.plateau = [a, { ...b, invoquePar: a.id }];
     ecran = document.createElement('section');
     document.body.append(ecran);
@@ -565,7 +565,7 @@ describe('l’écran de combat joue les effets d’un pas tels que le noyau les 
     ouvrir([]);
     const main = vi.spyOn(figurants, 'tirer').mockReturnValue([18, -67]), lumiere = vi.spyOn(VISUELS, 'eclat-magique');
     const de = pion(a.id), [x, y] = piedDe(de);
-    for (const vers of [a.id, b.id]) jouerLesEffets([{ quoi: 'incantation', de: a.id, vers, reussie: true, couleur: '#a77bd6', depart: null, arrivee: { visuel: 'eclat-magique', son: null }, flottants: [] }]);
+    for (const vers of [a.id, b.id]) jouerLesEffets([{ quoi: 'incantation', sort: 'cauteriser', de: a.id, vers, reussie: true, couleur: '#a77bd6', depart: null, arrivee: { visuel: 'eclat-magique', son: null }, flottants: [] }]);
     expect(lumiere.mock.calls.map(([, , options]) => options.vers)).toEqual([[x + 18 * echelleDe(de), y - 67 * echelleDe(de)], undefined]);
     main.mockRestore(); lumiere.mockRestore();
   });
@@ -574,7 +574,7 @@ describe('l’écran de combat joue les effets d’un pas tels que le noyau les 
     ouvrir([]);
     const de = pion(a.id), rate = vi.spyOn(VISUELS, 'dissipation'), geste = vi.spyOn(figurants, 'tirer');
     de.style.setProperty('--s', '1.3');
-    jouerLesEffets([{ quoi: 'incantation', de: a.id, vers: a.id, reussie: false, couleur: '#a77bd6', depart: { visuel: 'dissipation', son: null }, arrivee: null, flottants: [] }]);
+    jouerLesEffets([{ quoi: 'incantation', sort: 'cauteriser', de: a.id, vers: a.id, reussie: false, couleur: '#a77bd6', depart: { visuel: 'dissipation', son: null }, arrivee: null, flottants: [] }]);
     expect(rate.mock.calls[0][2].echelle).toBe(aLaMesure(echelleDe(de)));
     expect(geste.mock.calls[0][5]).toBe(false);
     geste.mockRestore(); rate.mockRestore();
@@ -742,7 +742,7 @@ describe('l’écran de combat joue les sons de ses effets et de ses marques, au
   });
 
   it.each<[string, () => Effet, string[]]>([
-    ['une incantation', () => ({ quoi: 'incantation', de: a.id, vers: b.id, reussie: true, couleur: '#fff', depart: phase('depart'), arrivee: phase('arrivee'), flottants: [] }), ['depart', 'arrivee']],
+    ['une incantation', () => ({ quoi: 'incantation', sort: 'cauteriser', de: a.id, vers: b.id, reussie: true, couleur: '#fff', depart: phase('depart'), arrivee: phase('arrivee'), flottants: [] }), ['depart', 'arrivee']],
     ['une zone', () => ({ quoi: 'zone', de: a.id, centre: { x: b.pos![0], y: b.pos![1], z: 0 }, cases: [], couleur: '#fff', depart: phase('depart'), trajet: null, nappe: phase('arrivee') }), ['depart', 'arrivee']],
     ['un geste', () => ({ quoi: 'geste', de: a.id, entite: { kind: 'action', id: 'saut' }, couleur: '#fff', rendu: phase('depart'), cause: null, vers: null }), ['depart']],
     ['un déplacement', () => ({ quoi: 'deplacement', qui: a.id, cases: [], allure: null, trainee: { visuel: null, son: son('depart'), couleur: '#fff' }, emportePar: null }), ['depart']],
