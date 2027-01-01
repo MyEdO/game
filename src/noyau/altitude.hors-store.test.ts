@@ -279,7 +279,7 @@ describe('le bord d’un appareil', () => {
 
   it('y monter donne son altitude ; en être jeté rend au sol', () => {
     lancer(90, 'groupe');
-    lu('s').altitude = 90;
+    Object.assign(lu('s'), { altitude: 90, traits: [{ id: 'vol', value: 10 }] });
     aLui('s');
     g().prendreLaStation('ballon', 'pont');
     poserLAltitude(tous(), lu('ballon'), 60);

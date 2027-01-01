@@ -315,6 +315,7 @@ import {
   herosPlaces,
   nommesPlaces,
   alliesDuHeros,
+  couchageDeLaRecrue,
 } from './compagnies';
 import { nommerALaFondation, refusDEquiperLHomme, refusDePrendreALHomme, porteursDuPot, tientSaBourse, type EtatDesRangs } from './lieutenants';
 import { refusDeLaCompagnie } from './besoinsDeCompagnie';
@@ -1279,7 +1280,7 @@ export function designerLObjet(get: Get, set: Set, uid: string, designe: string)
 
 /** Les doses de poison que porte `hero` et que son objet `solvant` peut recevoir. ZI 47 l.113 */
 export const dosesAVerser = (hero: Combatant, solvant: ItemInstance, resolveTrapping: TrappingResolver): ItemInstance[] =>
-  (hero.items ?? []).filter((i) => i.uid !== solvant.uid && !i.destroyed && estUnPoison(ficheDObjetPorte(i, resolveTrapping)));
+  (hero.items ?? []).filter((i) => i.uid !== solvant.uid && !i.destroyed && estUnPoison(ficheDObjetPorte(i, resolveTrapping), resolveTrapping));
 
 /** Pourquoi `hero` ne peut pas verser une dose dans son objet `solvant`, ou, `doseUid` nommée, pourquoi pas celle-là.
  *  ZI 47 l.113-115 */
@@ -1859,7 +1860,7 @@ export function recruterLeHeros(get: Get, set: Set, heros: HerosEngage, compagni
   poserLEntrepriseDeDepart(get, set, recrute);
   const dotation = richesseDeLEngagement(heros, s.catalogue);
   if (!('monnaie' in dotation)) get().ecrireAuJournal(verserLaRichesse(get, set, recrute, dotation));
-  ouvrirLesDesDeLEngage(get, set, recrute, [...possessionsDeLEngagement(heros, s.catalogue), ...('monnaie' in dotation ? [dotation] : [])]);
+  ouvrirLesDesDeLEngage(get, set, recrute, [...possessionsDeLEngagement(heros, s.catalogue), ...couchageDeLaRecrue(s, compagnieDeLEntree(s, entree), recrute, s.catalogue), ...('monnaie' in dotation ? [dotation] : [])]);
   if ('pretire' in heros) offrirUnSecret(get, set, recrute, heros.pretire);
   const richesse = richesseDeLaCompagnie(s, compagnieDeLEntree(s, entree));
   seedStartingPossessions(get, set, [recrute]);
@@ -2037,15 +2038,15 @@ function avanceDesGages(
   return { montant, recu: francTireur(heros, catalogueDu(s)) ? montant : semaine, ...(promis !== undefined && { promis }), compagnie, refus: refusDesGages(s, compagnie, heros.id, montant) };
 }
 
-/** Paie l'avance `avance` à `heros` par la compagnie qui le paie (`payerLesGagesDuHeros`), qui en reçoit sa part, et marque
- *  sa semaine payée ; à son premier emploi, sa Conscience professionnelle se tire (`tirerLaConscienceDuMembre`) et son caractère se noue à la compagnie (`nouerLeCompagnon`).
+/** Met `heros` à gages, sa semaine payée, puis lui paie l'avance `avance` par la compagnie qui le paie (`payerLesGagesDuHeros`), où il tient
+ *  sa bourse (`tientSaBourse`) ; à son premier emploi, sa Conscience professionnelle se tire (`tirerLaConscienceDuMembre`) et son caractère se noue à la compagnie (`nouerLeCompagnon`).
  *  LDB 75 l.5 ; AA 74 l.190 ; MyEdO/game#5222 ; MyEdO/game#7018 */
 function payerLAvanceDesGages(get: Get, set: Set, heros: Combatant, avance: AvanceDesGages): void {
-  const debits = garanti(payerLesGagesDuHeros(get, set, avance.compagnie, heros.id, avance.montant, avance.recu), heros.id, 'avance payable (`avanceDesGages`)');
   set((etat) => ecrireActeur(etat, heros.id, (h) => {
     const { dangereuse: _payee, promis: _avant, ...contrat } = h.gages ?? {};
     return { ...h, gages: { ...contrat, payeeJusqua: semaineCourante(etat), ...(avance.promis !== undefined && { promis: avance.promis }) } };
   }));
+  const debits = garanti(payerLesGagesDuHeros(get, set, avance.compagnie, heros.id, avance.montant, avance.recu), heros.id, 'avance payable (`avanceDesGages`)');
   get().ecrireAuJournal(faitsDesGagesPayes(get(), debits, heros, avance.montant, avance.recu));
   tirerLaConscienceDuMembre(get, set, heros);
   nouerLeCompagnon(get, set, heros.id, avance.compagnie);

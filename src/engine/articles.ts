@@ -6,7 +6,7 @@ import type { TrappingData } from '../data/schemas/trappings.types';
 import type { QualityRef } from '../data/schemas/grammaire/reference';
 import type { UniteAchetable } from '../data/schemas/merchants.types';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe, estPropose, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { sourceDeLieux } from '../data/schemas/grammaire/sourcesDeSpecs';
 import { poolDeSpecs } from '../data/schemas/catalogue/ids';
 import { refLabel } from '../data/schemas/catalogue/libelles';
@@ -47,7 +47,7 @@ export const cleDeLUnite = (u: UniteVendue): string => refKey(u.id, u.jeune ? JE
 export function clesDeLObjet(t: Pick<TrappingData, 'id' | 'specsSource'>, cat: Catalogue, regions: readonly string[] = []): string[] {
   if (regions.length && sourceDeLieux(t.specsSource)) return regions.map((region) => refKey(t.id, region));
   const lie = estLieAUnDomaine({ trappingId: t.id }, cat);
-  const specs = poolDeSpecs(t, cat).filter((spec) => lie || t.specsSource === 'potions' || sujetDeLObjet(t, spec, cat));
+  const specs = poolDeSpecs(t, cat).filter((spec) => lie || t.specsSource === 'potions' || sujetDeLObjet(t, spec, cat)?.price);
   return specs.length ? specs.map((spec) => refKey(t.id, spec)) : [t.id];
 }
 
@@ -85,9 +85,9 @@ const uniteDuVehicule = (v: Vehicule): 'navire' | 'vehicule-terrestre' => (v.shi
 
 /** Les clés d'article vendues pour UNE catégorie d'unité (#619 Lot A) — DÉRIVÉS du dataset (`purchase`
  *  chiffré), jamais une liste en dur : une monture/un véhicule neuf à facette `purchase` apparaît
- *  AUTOMATIQUEMENT chez tout archétype portant sa catégorie. SOURCE UNIQUE de cette dérivation. */
+ *  AUTOMATIQUEMENT chez tout archétype portant sa catégorie, si son livre se propose (`estPropose`). SOURCE UNIQUE de cette dérivation. */
 export function unitIdsOfKind(kind: UniteAchetable, cat: Catalogue): string[] {
-  if (kind === 'bete') return collectionDuCatalogue('creatures', cat).filter((c) => c.purchase).flatMap((c) => [c.id, ...(c.purchase?.jeune ? [refKey(c.id, JEUNE)] : [])]);
-  if (kind === 'engin') return collectionDuCatalogue('siegeEngines', cat).filter((e) => !e.surSonVehicule).map((e) => e.id);
-  return collectionDuCatalogue('vehicles', cat).filter((v) => enCommerce(v) && uniteDuVehicule(v) === kind).map((v) => v.id);
+  if (kind === 'bete') return collectionDuCatalogue('creatures', cat).filter((c) => c.purchase && estPropose(c, cat)).flatMap((c) => [c.id, ...(c.purchase?.jeune ? [refKey(c.id, JEUNE)] : [])]);
+  if (kind === 'engin') return collectionDuCatalogue('siegeEngines', cat).filter((e) => !e.surSonVehicule && estPropose(e, cat)).map((e) => e.id);
+  return collectionDuCatalogue('vehicles', cat).filter((v) => enCommerce(v) && uniteDuVehicule(v) === kind && estPropose(v, cat)).map((v) => v.id);
 }

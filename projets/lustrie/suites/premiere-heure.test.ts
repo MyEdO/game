@@ -54,7 +54,7 @@ function devantLesHeros() {
 /** La page de Skeggi où commence la première origine, avec le héros prêt `id`. */
 function pageDuHeros(id: string) {
   const { page, touche, presser } = devantLesHeros();
-  presser(`[data-pret="${id}"]:not([aria-disabled])`);
+  presser(`[data-heros-pret="${id}"]:not([aria-disabled])`);
   touche('Enter');
   return { page, touche };
 }

@@ -6,15 +6,15 @@
  */
 import type { ZonesDeLaFiche } from '../../src/hote/fiche';
 import type { FicheEnScene } from '../../src/hote/ficheEnScene';
-import type { Bouton, Choix, Element, Entite, Formulaire, Icone, Jauge, Portrait, Puce, Saisie } from '../../src/hote/elements';
+import type { Bouton, Choix, Element, Entite, Icone, Jauge, Portrait, Puce } from '../../src/hote/elements';
 import { COMMANDES } from './commandes';
-import { designe, elementDe, gesteDeLaPuce, joue, presse, saisie, saisieALaPlace, type DessinsDeLHote } from './elements';
-import { issuesDeLaCourse, type Course } from './epreuve';
+import { designe, elementDe, gesteDeLaPuce, joue, presse, type DessinsDeLHote } from './elements';
+import { aLaSuite, gesteDe, ligneDuBouton, mesure, puceDe } from './elementsDeScene';
 import { esc } from './kit';
-import { prose, type LecteurDeTable } from './pages';
+import { prose } from './pages';
 import {
-  appelDeScene, bourseDeScene, chargeDeScene, familleDeScene, insigneDeScene, jaugeDeScene, ligneDeScene, mesureDeScene, modesDeScene, ongletsDeScene, outilsDeScene, pageDeScene, panneauDeScene, peinture, piedDeScene, pucesDeScene,
-  rondDeScene, scoresDeScene, tuileDeScene, vieDeScene, type GesteDeScene, type PuceDeScene, type ScoreDeScene,
+  appelDeScene, bourseDeScene, chargeDeScene, faitsDeScene, insigneDeScene, ligneDeScene, mesureDeScene, ongletsDeScene, outilsDeScene, pageDeScene, panneauDeScene, peinture, piedDeScene, pucesDeScene,
+  rondDeScene, scoresDeScene, tuileDeScene, vieDeScene, type ScoreDeScene,
 } from './piecesDeScene';
 
 /** Les onglets de la fiche, dans leur ordre. */
@@ -53,51 +53,6 @@ const puces = (els: readonly Element[]): Puce[] => els.filter((e): e is Puce => 
 const boutons = (els: readonly Element[]): Bouton[] => els.filter((e): e is Bouton => e.type === 'bouton');
 const entites = (els: readonly Element[]): Entite[] => els.filter((e): e is Entite => e.type === 'entite');
 const h3 = (titre: string): string => `<h3>${esc(titre)}</h3>`;
-
-const gesteDe = (b: Bouton, touche?: string): GesteDeScene =>
-  ({ nom: b.libelle, touche, designe: `${designe('bouton', b.id, null, b.refus === null ? b.detail : null)}${b.presse ? ' aria-pressed="true"' : ''}`, attrs: joue(b.jeu), fermee: b.refus });
-const puceDe = (p: Puce): PuceDeScene => ({ nom: p.libelle, valeur: p.valeur, tenue: p.ton === 'reussite', mal: p.ton === 'alerte' || p.ton === 'echec', pale: p.ton === 'ferme', ...(p.jeu ? { attrs: gesteDeLaPuce(p) } : {}) });
-const ligneDuBouton = (b: Bouton, marques?: string): string => ligneDeScene({ nom: b.libelle, marques, precision: b.detail, tenue: b.presse, designe: designe('bouton', b.id), attrs: joue(b.jeu), fermee: b.refus });
-
-/** Une mesure et sa barre : les Blessures à leurs couleurs, une charge dépassée à celle de ce qui dessert. */
-const mesure = (nom: string, courant: number, max: number, texte = `${courant} ${MOTS.sur} ${max}`, attrs?: string): string =>
-  mesureDeScene({ nom, valeur: texte, attrs, passee: attrs === undefined && courant > max, barre: attrs === undefined ? jaugeDeScene(courant, max) : vieDeScene([courant, max]) });
-
-/** L'écart d'une poursuite : qui l'on chasse ou fuit, sa mesure, et ce qui la finit à chaque bout. */
-const distanceDeLaCourse = (c: Course): string =>
-  mesureDeScene({ nom: `${c.course.role} : ${c.course.nom}`, valeur: `${c.courant} ${MOTS.sur} ${c.max}`, barre: jaugeDeScene(c.courant, c.max), cout: issuesDeLaCourse(c).join(' · ') });
-
-/** Une saisie à écrire, à sa place ; les autres sont celles du kit. */
-export function saisieDeScene(s: Saisie): string {
-  if (s.type === 'saisieObjet') return saisieALaPlace(s, s.champs.map(saisieDeScene).join(''));
-  if (s.type === 'fixe' || s.type === 'saisieChoix') return saisie(s);
-  const nombre = s.type === 'saisieNombre';
-  return saisieALaPlace(s, `<label><span>${esc(s.libelle)}</span>${s.type === 'saisieMultiligne' ? `<textarea rows="3">${esc(s.valeur)}</textarea>`
-    : `<input type="${nombre ? 'number' : 'text'}"${nombre ? ` min="${s.min}" max="${s.max}" step="${s.pas}"` : ''} value="${esc(String(s.valeur))}">`}</label>`);
-}
-const formulaire = (f: Formulaire): string => `<form class="gs-formulaire" ${designe('formulaire', f.id)} data-verbe="${esc(f.verbe)}">${f.champs.map(saisieDeScene).join('')}${
-  f.refus === null ? `<button type="button" class="gs-outil" data-a="formulaire">${esc(f.libelle)}</button>` : ligneDeScene({ nom: f.libelle, fermee: f.refus })}</form>`;
-
-/** Les éléments `els` à la suite, chacun à sa pièce : les puces de rang ensemble, un choix en segments, ou en lignes quand une valeur se refuse, une liste repliée sous son nom. */
-export function aLaSuite(els: readonly Element[], table?: LecteurDeTable): string {
-  const rendus: string[] = [];
-  let file: Puce[] = [];
-  const vider = () => { rendus.push(pucesDeScene(file.map(puceDe))); file = []; };
-  for (const e of els) {
-    if (e.type === 'puce') { file.push(e); continue; }
-    vider();
-    if (e.type === 'ligne') rendus.push(e.id.startsWith('groupe/') ? h3(e.texte) : prose([e.texte], e.id, { table }));
-    else if (e.type === 'jauge') rendus.push(e.course ? distanceDeLaCourse({ ...e, course: e.course }) : mesure(e.libelle, e.courant, e.max, e.texte));
-    else if (e.type === 'bouton') rendus.push(ligneDuBouton(e));
-    else if (e.type === 'choix' && e.valeurs.some((v) => v.refus !== null)) rendus.push(h3(e.libelle) + e.valeurs.map((v) => ligneDuBouton(v)).join(''));
-    else if (e.type === 'choix') rendus.push(h3(e.libelle) + modesDeScene(e.valeurs.map((v) => ({ nom: v.libelle, attrs: `${designe('bouton', v.id)} ${joue(v.jeu)}`, tenue: v.presse }))));
-    else if (e.type === 'liste') rendus.push(familleDeScene({ groupe: 'choix', nom: e.libelle, combien: e.valeurs.filter((v) => v.refus === null).length, precision: e.refus, lignes: e.valeurs.map((v) => ligneDuBouton(v)).join(''), ouverte: false }));
-    else if (e.type === 'entite') rendus.push(h3(e.nom) + aLaSuite(e.elements, table));
-    else if (e.type === 'formulaire') rendus.push(formulaire(e));
-  }
-  vider();
-  return rendus.join('');
-}
 
 /** Un nom, ce qui le précise et son chiffre, sur une ligne serrée ; `bon` : en vert. */
 interface EntreeDeListe { nom: string; mot?: string; valeur: string; bon: boolean; attrs: string; tenue: boolean }
@@ -148,9 +103,12 @@ function enCombat({ zones, scene, objet, porteur, section, page, ouvrir }: Lue):
   };
 }
 
-/** Une possession, une Faveur, un Contact : son nom, puis ce que sa page en dit. */
-const tuileDuBouton = (b: Bouton): string => tuileDeScene({
-  nom: b.page?.nom ?? b.libelle, precision: (b.page?.elements ?? []).flatMap((e) => (e.type === 'puce' ? [[e.libelle, e.valeur].filter(Boolean).join(' ')] : e.type === 'jauge' ? [`${e.libelle} ${e.texte}`] : [])).join(' · '),
+/** Le dessin de l'icône que portent les éléments `els`. */
+const signeDe = (els: readonly Element[], d: DessinsDeLHote): string => { const i = els.find((e) => e.type === 'icone'); return i ? peinture(i.icone, d) : ''; };
+
+/** Une possession, une Faveur, un Contact : son dessin, son nom, puis ce que sa page en dit. */
+const tuileDuBouton = (b: Bouton, d: DessinsDeLHote): string => tuileDeScene({
+  signe: signeDe(b.page?.elements ?? [], d), nom: b.page?.nom ?? b.libelle, precision: (b.page?.elements ?? []).flatMap((e) => (e.type === 'puce' ? [[e.libelle, e.valeur].filter(Boolean).join(' ')] : e.type === 'jauge' ? [`${e.libelle} ${e.texte}`] : [])).join(' · '),
   attrs: `${designe('bouton', b.id)} ${joue(b.jeu)}`, tenue: b.presse,
 });
 
@@ -178,7 +136,7 @@ function auSac({ porteur, scene, section, page, deroule }: Lue, d: DessinsDeLHot
       }).join('')}</div>`;
     }
     if (e.id === 'panoplies') return h3(e.nom) + entites(e.elements).map(rangee).join('') + outilsDeScene(boutons(e.elements).map((b) => gesteDe(b)));
-    return h3(e.nom) + (butin && e.id === 'vrac' ? poseDuButin(butin, deroule === butin.id) : '') + (tuiles(boutons(e.elements).map(tuileDuBouton)) || `<p>${MOTS.vide}</p>`);
+    return h3(e.nom) + (butin && e.id === 'vrac' ? poseDuButin(butin, deroule === butin.id) : '') + (tuiles(boutons(e.elements).map((b) => tuileDuBouton(b, d))) || `<p>${MOTS.vide}</p>`);
   };
   const rang = (e: Entite) => ['porte', 'vrac'].indexOf(e.id) >>> 0;
   const biens = entites(section('possessions')), mentions = puces(section('possessions'));
@@ -229,8 +187,8 @@ function enProgression({ zones, scene, objet, porteur, section, ouvrir }: Lue, d
     tete: carriere || etre.length ? `<div class="gs-carriere">${niveau ? `<p>${esc(niveau.texte)}</p>` : ''}${passage ? `${h3(passage.nom)}${scoresDeScene([...(px ? [{ valeur: px.valeur ?? '0', nom: MOTS.px }] : []), ...puces(passage.elements).map((c) => ({ valeur: c.valeur ?? '', nom: c.libelle }))], 1 + passage.elements.length)}` : ''}
       <div>${pucesDeScene(etre.map(puceDe))}${office ? outilsDeScene([gesteDe(office)]) : ''}</div></div>` : px ? `<p>${esc(px.valeur ?? '0')} ${MOTS.aDepenser}</p>` : '',
     corps: (desc ? prose([desc.texte], 'description', { table: d.table }) : '') + achats.map(([titre, entrees]) => (entrees.length ? h3(titre) + liste(entrees) : '')).join('')
-      + aLaSuite(partage) + aLaSuite(parcours.filter((e) => e.id !== 'carriere'))
-      + ['caractere', 'enfants', 'notes'].map((id) => { const s = elementDe(zones['fiche.sections'], 'entite', `section/${id}`); return s ? aLaSuite([s]) : ''; }).join('') + aLaSuite(zones['fiche.source']),
+      + aLaSuite(partage, d) + aLaSuite(parcours.filter((e) => e.id !== 'carriere'), d)
+      + ['caractere', 'enfants', 'notes'].map((id) => { const s = elementDe(zones['fiche.sections'], 'entite', `section/${id}`); return s ? aLaSuite([s], d) : ''; }).join('') + aLaSuite(zones['fiche.source'], d),
   };
 }
 
@@ -285,7 +243,7 @@ function gestesDeLaChose(gestes: readonly (Bouton | Choix)[], principal: Bouton 
 /** Des faits, un par rangée, ou côte à côte quand ce ne sont que des nombres. */
 const faits = (toutes: readonly Puce[]): string => (toutes.length > 1 && toutes.every((p) => /^[+−-]?\d+$/.test(p.valeur ?? ''))
   ? scoresDeScene(toutes.map((p) => ({ valeur: p.valeur!, nom: p.libelle })), Math.min(4, toutes.length))
-  : toutes.length ? `<dl class="gs-faits">${toutes.map((p) => `<div><dt>${esc(p.libelle)}</dt><dd>${esc(p.valeur ?? '')}</dd></div>`).join('')}</dl>` : '');
+  : faitsDeScene(toutes.map((p) => ({ libelle: p.libelle, valeur: p.valeur ?? '' }))));
 
 /** Le panneau de la chose `v` : ce qu'elle est, ce qu'en dit le livre, le calcul de son Test, ses gestes ; `plan` : celui de l'onglet Progression. */
 function chose(v: Entite, { scene, objet, deroule, onglet }: Omit<VueDeLaFiche, 'refus'>, plan: Bouton | undefined, cle: string, d: DessinsDeLHote): string {
@@ -299,24 +257,24 @@ function chose(v: Entite, { scene, objet, deroule, onglet }: Omit<VueDeLaFiche, 
   const combien = elementDe(v.elements, 'choix', 'combien');
   const { enTete, fermes, pied } = gestesDeLaChose(gestes, principal, principal === plan ? TOUCHE_DU_PLAN : 'Entrée', deroule, scene.bande);
   const corps = [
-    combien ? aLaSuite([combien]) : '',
+    combien ? aLaSuite([combien], d) : '',
     enTete,
     scene.test.length ? h3(MOTS.test) + scoresDeScene(scene.test, scene.test.length) : '',
     ...[...(texte ? [{ nom: null, texte }] : []), ...scene.textes].map((x) => prose([x.nom === null || x.texte.replace(/^\*+/, '').startsWith(x.nom) ? x.texte : `**${x.nom}.** ${x.texte}`], 'texte du livre', { table: d.table })),
     faits(desFaits),
-    aLaSuite(lignes.filter((l) => !['sous', 'texte', 'source'].includes(l.id))),
-    aLaSuite(page.filter((e) => e.type !== 'ligne' && e.type !== 'icone' && !desFaits.includes(e as Puce))),
-    aLaSuite(v.elements.filter((e) => e.type !== 'bouton' && e.type !== 'liste' && e !== combien)),
+    aLaSuite(lignes.filter((l) => !['sous', 'texte', 'source'].includes(l.id)), d),
+    aLaSuite(page.filter((e) => e.type !== 'ligne' && e.type !== 'icone' && !desFaits.includes(e as Puce)), d),
+    aLaSuite(v.elements.filter((e) => e.type !== 'bouton' && e.type !== 'liste' && e !== combien), d),
     fermes,
     source ? `<p class="gs-source">${esc(source)}</p>` : '',
   ].join('');
   return panneauDeScene({ titre: v.nom, sousTitre: sous, corps, pied, cle: `${cle}/${objet}/${deroule}` }, d);
 }
 
-/** Les places de la fiche : lui en pied, ses mesures, ses onglets, la page ouverte, à droite le panneau, que `replier` ferme au téléphone (`null` : ouvert d'office, il y reste replié ; vide : toujours là), et `appel` dessous. */
-interface Places { pied: string; mesures: string; onglets: string; page: Page; panneau: string; replier: string | null; appel: string; cle: string }
-const auxPlaces = ({ pied, mesures, onglets, page, panneau, replier, appel, cle }: Places): string =>
-  `${onglets}<div class="gs-lecture" data-cle="${esc(cle)}"><div class="gs-lui">${pied}<div class="gs-mesures">${mesures}</div></div><div class="gs-en-tete">${page.tete}</div><div class="gs-page" data-cle="${esc(cle)}">${page.corps}</div></div><div class="gs-a-droite${replier === null ? ' d-office' : ''}">${replier ? `<button type="button" class="gs-replier" aria-label="${MOTS.fermer}" ${replier}>×</button>` : ''}${panneau}${appel}</div>`;
+/** Les places de la fiche : lui en pied, ses mesures, ses onglets, la page ouverte, à droite le panneau, que `replier` ferme au téléphone (`null` : ouvert d'office, il y reste replié ; vide : toujours là ; `auPlan` : son seul geste), et `appel` dessous. */
+interface Places { pied: string; mesures: string; onglets: string; page: Page; panneau: string; replier: string | null; auPlan?: boolean; appel: string; cle: string }
+const auxPlaces = ({ pied, mesures, onglets, page, panneau, replier, auPlan, appel, cle }: Places): string =>
+  `${onglets}<div class="gs-lecture" data-cle="${esc(cle)}"><div class="gs-lui">${pied}<div class="gs-mesures">${mesures}</div></div><div class="gs-en-tete">${page.tete}</div><div class="gs-page" data-cle="${esc(cle)}">${page.corps}</div></div><div class="gs-a-droite${replier === null ? ' d-office' : auPlan ? ' au-plan' : ''}">${replier ? `<button type="button" class="gs-replier" aria-label="${MOTS.fermer}" ${replier}>×</button>` : ''}${panneau}${appel}</div>`;
 
 /** Le dossier du bien `bien` (`dossier/<uid>`) aux places de la fiche : ses volets en onglets, son profil et ses jauges sous son dessin. */
 function dossierDeScene(bien: Entite, deroule: string, d: DessinsDeLHote): string {
@@ -335,10 +293,10 @@ function dossierDeScene(bien: Entite, deroule: string, d: DessinsDeLHote): strin
     mesures: jauges.map((j) => (j.id === 'blessures' ? mesureDeScene({ nom: j.libelle, valeur: j.texte, barre: vieDeScene([j.courant, j.max]) }) : mesure(j.libelle, j.courant, j.max, j.texte))).join('')
       + scoresDeScene(puces(partie('profil')?.elements ?? []).map((p) => ({ valeur: p.valeur ?? '–', nom: p.libelle })), 7),
     onglets: ongletsDeScene(boutons(partie('volets')?.elements ?? []).map((b) => ({ nom: b.libelle, attrs: `${designe('bouton', b.id)} ${joue(b.jeu)}`, tenue: b.presse }))),
-    page: { tete: '', corps: aLaSuite(contenu?.elements ?? [], d.table) },
+    page: { tete: '', corps: aLaSuite(contenu?.elements ?? [], d) },
     panneau: panneauDeScene({
       titre: bien.nom, sousTitre: [modele === bien.nom ? null : modele, elementDe(infos, 'puce', 'nature')?.libelle].filter(Boolean).join(' · '), cle: `${cle}/${deroule}`, pied,
-      corps: enTete + faits(puces(infos).filter((p) => !['modele', 'nature'].includes(p.id)).map((p) => (p.valeur === null ? { ...p, libelle: '', valeur: p.libelle } : p))) + aLaSuite([...infos.filter((e) => e.type === 'ligne'), ...gestes.filter((e) => e.type === 'formulaire')]) + fermes,
+      corps: enTete + faits(puces(infos).filter((p) => !['modele', 'nature'].includes(p.id)).map((p) => (p.valeur === null ? { ...p, libelle: '', valeur: p.libelle } : p))) + aLaSuite([...infos.filter((e) => e.type === 'ligne'), ...gestes.filter((e) => e.type === 'formulaire')], d) + fermes,
     }, d),
   });
 }
@@ -366,7 +324,7 @@ export function corpsDeLaFiche(v: Omit<VueDeLaFiche, 'refus'>, d: DessinsDeLHote
   const ouvertAuVolet = scene.arme ?? objet;
   const cle = `${porteur.id}/${ouverte?.o}`;
   return auxPlaces({
-    cle, appel, replier: v.pressee ? joue({ fiche: { porteur: porteur.id } }) : plan && ouverte?.o === 'progression' ? '' : null, pied: piedDeScene(porteur.id, undefined, d),
+    cle, appel, auPlan: !v.pressee && !!plan && ouverte?.o === 'progression', replier: v.pressee ? joue({ fiche: { porteur: porteur.id } }) : plan && ouverte?.o === 'progression' ? '' : null, pied: piedDeScene(porteur.id, undefined, d),
     mesures: (blessures ? mesure(MOTS.blessures, blessures.courant, blessures.max, undefined, ouvrir('profil/b')) : '') + scoresDeScene(chiffres, 7)
       + (reserves.length ? `<dl class="gs-reserves">${reserves.map((p) => `<div><dt>${esc(p.libelle)}</dt><dd>${esc(p.valeur ?? '')}</dd></div>`).join('')}</dl>` : ''),
     onglets: ongletsDeScene(pages.map(({ o, page }) => ({ nom: o === 'progression' && !page.tete ? MOTS.notes : ONGLETS[o], marque: o === 'progression' && Number(px?.valeur) > 0 ? `${px!.valeur} ${MOTS.aDepenser}` : undefined, attrs: `data-onglet-de-fiche="${o}"`, tenue: o === ouverte?.o }))),
@@ -389,5 +347,3 @@ export function ficheDeScene(v: VueDeLaFiche, d: DessinsDeLHote): string {
   });
 }
 
-/** Le gabarit de la fiche en scène. */
-export const FICHE_DE_SCENE = { cadres: [], socle: [], classe: 'grande-scene' } as const;

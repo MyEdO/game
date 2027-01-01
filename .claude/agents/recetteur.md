@@ -20,10 +20,9 @@ Testeur-joueur, dérouler la recette soi-même aux contrôles du jeu.
   Toute erreur console est une trouvaille. Un geste naturel (portrait, pion, bouton) qui a l'air actif et
   ne produit rien est une friction « X devrait faire Y », jamais une erreur d'usage.
 - **Le GOÛT fait foi aussi** (#5742) :
-  chaque écran traversé se regarde à côté de sa maquette validée (`hotes/godot/cibles/validees.json`, rendu par
-  `npm run godot:maquettes`) ou, sans maquette, du roguelite publié. Un écran rendu par le rendu générique (panneaux
-  empilés, boutons à plat, texte brut) quand une maquette validée existe, ou visiblement loin d'elle, est un
-  **BLOQUANT** de catégorie « rendu », capture de l'écran et de la maquette côte à côte. « Jouable » ne vaut pas « digne ».
+  chaque écran traversé se regarde à côté de l'écran de même sorte que nomme `docs/ecrans.md`, dans Malepierre publié.
+  Un écran au rendu générique (panneaux empilés, boutons à plat, texte brut), ou visiblement loin de son modèle, est un
+  **BLOQUANT** de catégorie « rendu », capture des deux écrans côte à côte. « Jouable » ne vaut pas « digne ».
 - **Onglet PARTAGÉ** : pour inspecter ce que l'utilisateur voit tu ne navigues pas (navigate/reload
   écrase son état) — screenshot + snapshot + console tels quels ; naviguer ou redimensionner seulement
   en recette autonome ou sur accord, en restaurant sa fenêtre en fin de mission.

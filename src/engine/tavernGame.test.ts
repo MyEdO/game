@@ -1,7 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import { JET_DE_TEST, drFixe, verdictFixe } from './tests.testkit';
 import { makeRNG } from './dice';
-import { rollTest, extendedTestStep, type TestResult } from './tests';
+import { rollTest, type TestResult } from './tests';
+import { extendedTestStep } from './testEtendu';
 import { getTestPolicy } from './testPolicy';
 import {
   findTavernGameById, resolveTavernRound, TAVERN_FAST_RULE, TAVERN_TEST_DIFFICULTY, tavernFastRegime,

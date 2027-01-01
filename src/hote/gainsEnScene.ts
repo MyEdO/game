@@ -3,8 +3,8 @@
  * bataille (`recitEnScene`) comme d'une fouille (`trouvailleEnScene`, `fouilleEnScene`).
  */
 import {
-  catalogueDu, entreeDe, estUnBien, estUnGain, faitsDe, fouilleAuJournal, fromBrass, iconeDeLObjet, itemLabel, membresDeLaCompagnieDuGroupe, nomEnVue, rangeeDeSite, toBrass,
-  type Catalogue, type Designe, type ItemInstance, type Jeu, type LigneDuJournal,
+  catalogueDu, desEgaux, entreeDe, estUnBien, estUnGain, faitsDe, fouilleAuJournal, fromBrass, iconeDeLObjet, itemLabel, membresDeLaCompagnieDuGroupe, nomEnVue, rangeeDeSite, toBrass,
+  type Catalogue, type DeDeFouille, type Designe, type ItemInstance, type Jeu, type LigneDuJournal,
 } from '../noyau/index';
 import { t } from '../i18n';
 
@@ -61,14 +61,18 @@ export function trouvailleEnScene(s: Partie, journal: readonly LigneDuJournal[])
   return gains.length ? { par: { id: par, nom: qui }, gains } : null;
 }
 
+/** La main de dés d'une fouille : chaque dé, qui l'a jeté, s'il est l'un des égaux qui disent le lieu, et ce que vaut leur somme. */
+export interface MainEnScene { des: readonly (DeDeFouille & { egal: boolean })[]; gain: GainEnScene }
+
 /** La dernière fouille de la compagnie du groupe que disent les lignes `journal` (fait `fouille`, jusqu'au fait du tour suivant) : son lieu,
- *  ce qu'il était devenu, en un nom, dans les mots de sa table, ceux de sa fouille vaine sans trouvaille, et sur sa gravure, et sa trouvaille ; `null` : elle n'a rien fouillé. */
-export function fouilleEnScene(s: Partie, journal: readonly LigneDuJournal[]): { lieu: Designe; titre: string; dits: string[]; gravure: string | null; trouvaille: Trouvaille | null } | null {
+ *  ce qu'il était devenu, en un nom, dans les mots de sa table, ceux de sa fouille vaine quand elle ne rapporte rien, sur sa gravure, la main de dés qui l'a dit, et sa trouvaille ; `null` : elle n'a rien fouillé. */
+export function fouilleEnScene(s: Partie, journal: readonly LigneDuJournal[]): { lieu: Designe; titre: string; dits: string[]; gravure: string | null; main: MainEnScene | null; trouvaille: Trouvaille | null } | null {
   const fouille = fouilleAuJournal(journal.map(entreeDeLaLigne), s.compagnieDuGroupe);
   if (!fouille) return null;
-  const { fait: { lieu, rangee }, debut, fin } = fouille;
-  const { desc, vaine, gravure } = rangeeDeSite(rangee.id, catalogueDu(s)) ?? {}, trouvaille = trouvailleEnScene(s, journal.slice(debut, fin));
-  return { lieu, titre: rangee.nom, dits: [...(desc ? [desc] : []), ...(trouvaille ? [] : [...(vaine ? [vaine] : []), t('ecran.gain.rien')])], gravure: gravure ?? null, trouvaille };
+  const { fait: { lieu, rangee, main }, debut, fin } = fouille;
+  const cat = catalogueDu(s), { desc, vaine, gravure } = rangeeDeSite(rangee.id, cat) ?? {}, trouvaille = trouvailleEnScene(s, journal.slice(debut, fin));
+  const ramasse = main && main.des.length ? { des: main.des.map((d, i) => ({ ...d, egal: i < desEgaux(main.des) && desEgaux(main.des) > 1 })), gain: { id: `objet/${main.objet.nom}`, nom: main.objet.nom, icone: iconeDeLObjet({ trappingId: main.objet.id }, cat), precieux: true, nombre: main.n } } : null;
+  return { lieu, titre: rangee.nom, dits: [...(desc ? [desc] : []), ...(trouvaille || ramasse?.gain ? [] : [...(vaine ? [vaine] : []), t('ecran.gain.rien')])], gravure: gravure ?? null, main: ramasse, trouvaille };
 }
 
 /** Les lignes du journal de `s` qui disent la fouille de la compagnie du groupe au tour que le monde vient de jouer, aucune sans elle. PUR. */

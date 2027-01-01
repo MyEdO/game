@@ -28,6 +28,7 @@ import type { SequenceDef, SequenceFamilies } from './sequenceContract';
 import type { SequenceScore, SequenceTieBreak, SequenceTieSide, SequencePotEffectFn, SequenceThrowFn } from './sequenceCore';
 import type { PerilInterruptHandler } from './authorPerils';
 import type { CibleDEtal, EntreeDEtal } from './etalLotFlow';
+import type * as nage from './nage';
 import type * as sites from './sites';
 import type * as naissances from './naissances';
 import type * as delegationDuPlan from './delegationDuPlan';
@@ -60,6 +61,7 @@ import type * as noyade from './noyade';
 import type * as medicFlow from './medicFlow';
 import type * as etalLotFlow from './etalLotFlow';
 import type * as combatManeuvers from './combatManeuvers';
+import type * as influenceAuCombat from './influenceAuCombat';
 import type * as coupsDAvantage from './combat/coupsDAvantage';
 import type * as clotureDeLaCascade from './combat/clotureDeLaCascade';
 import type * as combatArea from './combatArea';
@@ -166,6 +168,7 @@ export interface Departage {
  *  sa part de table TOTALE sur sa liste (`PartDeTable`). Un producteur de production est typé par elle ;
  *  le lecteur du socle reste ouvert (`TablesDuJeu`), ce qu'une fixture de test nomme y entre. */
 export type GenreDEtape =
+  | (typeof nage.GENRES_D_ETAPE)[number]
   | (typeof sites.GENRES_D_ETAPE)[number]
   | (typeof naissances.GENRES_D_ETAPE)[number]
   | (typeof delegationDuPlan.GENRES_D_ETAPE)[number]
@@ -193,6 +196,7 @@ export type GenreDEtape =
   | (typeof medicFlow.GENRES_D_ETAPE)[number]
   | (typeof etalLotFlow.GENRES_D_ETAPE)[number]
   | (typeof combatManeuvers.GENRES_D_ETAPE)[number]
+  | (typeof influenceAuCombat.GENRES_D_ETAPE)[number]
   | (typeof coupsDAvantage.GENRES_D_ETAPE)[number]
   | (typeof combatArea.GENRES_D_ETAPE)[number]
   | (typeof clotureDeLaCascade.GENRES_D_ETAPE)[number]

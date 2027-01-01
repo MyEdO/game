@@ -23,8 +23,8 @@ export const esquiveInterdite = (c: Combatant): boolean => passifsRecus(c).some(
 /** L’Esquive de `c` échoue : une jambe inutilisable sans compensation, ou un passif projeté qui la ferme
  * (`esquiveInterdite`). */
 export function sansEsquive(c: Combatant): boolean {
-  return esquiveInterdite(c) || !!c.traumas?.some((t) => t.crb && (t.location === 'jambeG' || t.location === 'jambeD')
-    && (t.partieDeJambe === 'jambe' || t.kind === 'fracture' || t.membreInutilisable === 'jambe') && !prosthesisCancels(c, t, 'all'));
+  return esquiveInterdite(c) || !!c.traumas?.some((t) => (t.location === 'jambeG' || t.location === 'jambeD')
+    && (t.partieDeJambe === 'jambe' || (t.crb && (t.kind === 'fracture' || t.membreInutilisable === 'jambe'))) && !prosthesisCancels(c, t, 'all'));
 }
 
 /** Première atteinte des appuis qui affecte le Test, en priorité la perte d’un pied. */

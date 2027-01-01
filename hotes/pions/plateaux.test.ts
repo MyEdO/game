@@ -60,13 +60,13 @@ describe('la page des plateaux de combat', () => {
     expect(visibles.map((c) => c.dataset.scene)).toContain(cherche);
     expect(visibles.every((c) => c.dataset.cherche!.includes(cherche))).toBe(true);
     expect(visibles.length).toBeLessThan(racine.querySelectorAll('.plateau-de-projet').length);
-    const montres = [...racine.querySelectorAll<HTMLElement>('.projet-des-plateaux:not([hidden])')];
-    expect(montres.map((p) => Number(p.querySelector('.rub > *')!.textContent)), 'un projet sans carte se cache, le compte est celui des cartes montrées')
+    const montres = [...racine.querySelectorAll<HTMLElement>('.gs-panneau:not([hidden])')];
+    expect(montres.map((p) => Number(p.querySelector('h3 > small')!.textContent)), 'un projet sans carte se cache, le compte est celui des cartes montrées')
       .toEqual(montres.map((p) => p.querySelectorAll('.plateau-de-projet:not([hidden])').length));
     expect([montres.every((p) => p.querySelector('.plateau-de-projet:not([hidden])')), racine.querySelector<HTMLElement>('[data-aucun]')!.hidden]).toEqual([true, true]);
     champ.value = 'xyzzy';
     champ.dispatchEvent(new Event('input'));
-    expect([racine.querySelectorAll('.projet-des-plateaux:not([hidden])').length, racine.querySelector<HTMLElement>('[data-aucun]')!.hidden]).toEqual([0, false]);
+    expect([racine.querySelectorAll('.gs-panneau:not([hidden])').length, racine.querySelector<HTMLElement>('[data-aucun]')!.hidden]).toEqual([0, false]);
   });
 
   it('sans mode « désigner », aucune carte n’offre « Choisir » ; en mode « désigner », chacune passe son plateau à la page', () => {

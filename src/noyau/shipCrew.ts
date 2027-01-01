@@ -114,7 +114,10 @@ import { choisirLaMunition } from '../engine/items/munitions';
 import { bandeDe } from '../engine/relations';
 import type { CatalogueDeLaPartie, FabriqueDuNoyau, JeuDuNoyau } from './machinerieDuNoyau';
 import type { Scene } from './monde/scene';
-import { placeCombatant, spawnEnemy } from './monde/spawn';
+import {
+  placeCombatant,
+  spawnEnemy,
+} from './monde/spawn';
 import { dechargerApresUsage, posteDeLaBataille, poserLAltitude } from './monde/shipPostes';
 import { prendrePart } from './summonFlow';
 import { aFuiLeCombat } from './objectifDeBataille';
@@ -136,6 +139,7 @@ import {
 } from '../engine/faits';
 import { nomDe } from '../engine/nom';
 import { sourceDeLaGraine, sourceSansDe, type BandPorteur } from './rollSeam';
+import { refermer } from './stateFields';
 import {
   troupeDuGroupe,
   shipboardSouls,
@@ -708,6 +712,7 @@ export function monterLesVagues(s: Jeu & CatalogueDeLaPartie, battle: BattleStat
     entrants.push(...montes.map((c) => c.id));
     hull.crewIds = [...hull.crewIds, ...montes.map((c) => c.id)];
     poserLAltitude(battle.combatants, hull, hull.altitude ?? 0);
+    for (const c of montes) placeCombatant(c, scene, c.pos!, cat, battle);
     hull.reserveDAbordage = { ...r, restant: r.restant - montes.length };
     const navire = nomDe(hull);
     lines.push(
@@ -1118,7 +1123,7 @@ export function choixDeLEquipage(get: Get, set: SetFn) {
 /** Le Conseil de bord se lève au bilan (`MODAL_DEFS.conseil.sortieFermee`) : le recalcul a déjà été appliqué à la
  *  validation de la paie. #229 */
 export function sortiesDeLEquipage(_get: Get, set: SetFn) {
-  return { conseil: () => set({ pendingCouncil: null }) } satisfies Partial<SortiesDeFenetre>;
+  return { conseil: () => set(refermer('pendingCouncil')) } satisfies Partial<SortiesDeFenetre>;
 }
 
 export function creerActionsDeLEquipage(get: Get, set: SetFn) {

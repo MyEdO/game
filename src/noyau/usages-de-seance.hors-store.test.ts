@@ -55,7 +55,7 @@ const TALENT = 'talent-de-seance-de-fixture';
 const SPEC = 'maladie';
 const COEURS = ['4e', '5e'] as const;
 const catAvec = (combat: NonNullable<Talent['combat']>, coeur: Coeur = '5e', reste: Partial<Talent> = {}, objets: Objet[] = []): Catalogue => catalogueAvec({
-  'talents.json': [{ id: TALENT, type: 'talents', label: 'Talent de séance', source: sourceDuCoeur(coeur), max: 3, test: null, ...(Object.keys(combat).length ? { combat } : {}), ...reste }],
+  'talents.json': [{ id: TALENT, type: 'talents', label: 'Talent de séance', source: sourceDuCoeur(coeur), max: 3, ...(Object.keys(combat).length ? { combat } : {}), ...reste }],
   ...(objets.length ? { 'trappings.json': objets } : {}),
 }, { regles: {}, coeur });
 const REUSSITE_AVANT = { op: 'issueDeSeance', issues: ['reussite'], moment: 'avantLeJet', menaceDeLInstance: true } satisfies NonNullable<Talent['passive']>[number];
@@ -155,7 +155,7 @@ describe('le Test sans modificateur négatif (CRB 021 l.652)', () => {
   describe('à l’attaque, dont les modificateurs de DR se comptent après le dé', () => {
     const attaque = (leve: boolean) => {
       const b = ouvrirLeBanc({ catalogue: catalogueDuDuel({ regles: {}, coeur: '5e' }, { talents: [
-        { id: TALENT, type: 'talents', label: TALENT, desc: '', source: sourceDuCoeur('5e'), max: 1, test: null, combat: SANS_MALUS }] }) });
+        { id: TALENT, type: 'talents', label: TALENT, desc: '', source: sourceDuCoeur('5e'), max: 1, combat: SANS_MALUS }] }) });
       b.getState().ensemencerLeTirage(3);
       const { H: [H], E: [E] } = combatDeLElan(b, testScene(), [herosDeLElan()], 1);
       reluDans(b.getState, H).talents = [{ talentId: TALENT, times: 1 }];
@@ -277,7 +277,7 @@ describe('un porteur qu’aucun siège ne tient use de ses Talents de lui-même'
 
   it('en combat, l’attaquant du moteur la prend à sa première attaque qui pèse, et garde l’usage pris', () => {
     const b = ouvrirLeBanc({ catalogue: catalogueDuDuel({ regles: {}, coeur: '5e' }, { talents: [
-      { id: TALENT, type: 'talents', label: TALENT, desc: '', source: sourceDuCoeur('5e'), max: 1, test: null, combat: SANS_MALUS }] }) });
+      { id: TALENT, type: 'talents', label: TALENT, desc: '', source: sourceDuCoeur('5e'), max: 1, combat: SANS_MALUS }] }) });
     b.getState().ensemencerLeTirage(3);
     const { H: [H], E: [E] } = combatDeLElan(b, testScene(), [herosDeLElan()], 1);
     const e = reluDans(b.getState, E);

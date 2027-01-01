@@ -3,7 +3,7 @@
  * `domaineDeScene`. Ses services s'ouvrent un à un ; de celui qui est ouvert, la page montre ceux qu'il concerne, debout, ce que le lieu en
  * compte, et la feuille de ce que l'on y règle. Ce que le joueur prépare avant de le jouer est tenu par sa page (`TenueAuCommerce`).
  */
-import { humanizeRefus, type Catalogue, type GesteFermable } from '../noyau/index';
+import { humanizeRefus, type Catalogue, type GesteFermable, type IconId } from '../noyau/index';
 import { boutonDuNoyau, choix, type Bouton, type Choix, type Curseur, type Entite, type Ligne, type Puce } from './elements';
 
 /** Une mesure : son nom, ce qu'elle dit, où elle en est de son terme. */
@@ -41,14 +41,14 @@ export function auServiceOuvert(tete: Pick<DomaineEnScene, 'titre' | 'faits'>, s
   return { ...tete, services: services.map((s) => ({ id: s.id, nom: s.nom, tenu: s === vu })), ...vu.contenu() };
 }
 
-/** Une voie : ce que l'on fait, ce qu'elle demande, ce qu'elle rapporte ou coûte, et ce qui la ferme s'il se dit autrement que son refus ;
+/** Une voie : ce que l'on fait, son dessin, ce qu'elle demande, ce qu'elle rapporte ou coûte, et ce qui la ferme s'il se dit autrement que son refus ;
  *  `grave` : on ne la met jamais en avant. */
-export interface Voie { id: string; nom: string; geste: GesteFermable; exige?: string; prix?: string; aide?: string; ferme?: string; grave?: true }
+export interface Voie { id: string; nom: string; dessin?: IconId; geste: GesteFermable; exige?: string; prix?: string; aide?: string; ferme?: string; grave?: true }
 /** Les voies `voies`, la première que rien ne ferme mise en avant, hors des voies `grave` ; à défaut, la première s'il en est une. */
 export function voiesDuNoyau(libelle: string, voies: readonly Voie[], cat: Catalogue): Choix {
   const premiere = voies.find((v) => !v.grave && v.geste.refus === null && v.ferme === undefined) ?? (voies.some((v) => v.grave) ? voies[0] : undefined);
   return choix('voies', libelle, voies.map((v): Bouton => {
     const refus = v.ferme ?? (v.geste.refus && humanizeRefus(v.geste.refus, cat));
-    return { ...boutonDuNoyau(v.id, { ...v.geste, libelle: v.nom }, cat), refus, presse: v === premiere, exige: v.exige, prix: v.prix, detail: v.aide ?? null };
+    return { ...boutonDuNoyau(v.id, { ...v.geste, libelle: v.nom }, cat), refus, presse: v === premiere, dessin: v.dessin, exige: v.exige, prix: v.prix, detail: v.aide ?? null };
   }));
 }

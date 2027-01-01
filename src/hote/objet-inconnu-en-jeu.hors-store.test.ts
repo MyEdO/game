@@ -29,7 +29,7 @@ import { spawnEnemy } from '../noyau/monde/spawn';
 import { sourceDeLaGraine } from '../noyau/rollSeam';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from '../noyau/banc.testkit';
 import { annulationDeMaladresse } from '../noyau/combat/passive';
-import { entreeDuTestDeclenche } from '../noyau/combat/triggeredTest';
+import { entreeDuTestDeclenche } from '../noyau/combat/jetDuTestDeclenche';
 import { applyEffects } from '../noyau/effets/effets';
 import { ligneApprise } from '../noyau/effets/butin';
 import { etapesDesCiblesARenommer } from '../noyau/interlude/suites';

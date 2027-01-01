@@ -110,7 +110,7 @@ final = données brutes », UN livrable, `npm run test:perimetre` au lieu d'une 
 - **Un brief de juge ne prescrit JAMAIS de mutation** : elle est au codeur, le juge la vérifie.
 - **Code de règle : jamais de « parité de comportement »** : le codeur rouvre `Source/`, migre la version
   CORRIGÉE ; un commentaire qui avoue une interprétation ou cite le RAW se re-vérifie au `Source/`.
-- **Écran** : nommer la maquette et les primitives en jeu. Citer `docs/primitives.md` et
+- **Écran** : nommer l'écran modèle (`docs/ecrans.md`) et les pièces en jeu. Citer `docs/primitives.md` et
   `.claude/rules/maquettes.md`.
 - **Changement d'hôte** : aucune fonctionnalité de l'ancien hôte ne se perd (coop, sauvegardes, roster,
   préférences, Compendium, éditeurs) quand le jeu de rôle passe à l'hôte web 2D

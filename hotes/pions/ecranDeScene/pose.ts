@@ -1,6 +1,6 @@
 /** Pose autour de la scène ce que le kit en dessine. */
 import { poserLEcran } from '../../kit/pose';
-import { poserLesInsecables } from '../../kit/survols';
+import { mettreEnForme } from '../../kit/survols';
 import type { SceneMontee } from './scene';
 
 /** Dit au bouton des noms s'ils se lisent tous. */
@@ -15,6 +15,6 @@ export const poserDevant = (s: SceneMontee, ecran: Parameters<typeof poserLEcran
   s.racine.classList.toggle('parle', s.parle);
   s.racine.classList.toggle('en-cite', au === 'cite');
   if (au !== 'cite') s.fondDeLaCite.cacher();
-  poserLEcran(s.pose, ecran, { apres: poserLesInsecables });
+  poserLEcran(s.pose, ecran, { apres: mettreEnForme });
   marquerLesNoms(s);
 };

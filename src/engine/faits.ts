@@ -31,9 +31,8 @@ import type {
   ItemInstance,
   ObjetOuvre,
   EffectSource,
-  RaisonDeLEntree,
-  RaisonDuRetrait,
 } from './types';
+import type { RaisonDeLEntree, RaisonDuRetrait } from './raisonsDePresence';
 
 /** La durée d'un fait posé (État, effet) : Rounds, horloge (minutes), annonce d'une pose récurrente (pions par
  *  Round), la rencontre, ou un nombre de Pénitences achevées. */
@@ -205,6 +204,13 @@ export interface FaitDeReserve extends FaitSurUneCible {
   total: number;
   /** Durée d'un octroi temporaire (`gainResource.temporary`). */
   duree?: DureeDuFait;
+}
+
+/** L'apparence qui prend une couleur du nuancier (op `teinter`). EDO 21 l.28 */
+export interface FaitDeTeinte extends FaitSurUneCible {
+  genre: 'teinte';
+  valeur: 0;
+  couleur: { id: string };
 }
 
 /** Points de Péché gagnés ou retirés. LDB 40 l.25, l.46, l.50 */
@@ -658,7 +664,7 @@ export interface FaitDeMartyr extends FaitSurUneCible {
 
 /** Un fait que le journal dit par une phrase (`redigerLEntree`). */
 export type FaitAvecLigne = FaitDeBlessures | FaitDAvantage | FaitDEtat | FaitDeCorruption | FaitDArgent | FaitDeStanding | FaitDeNiveauDeCarriere
-  | FaitDeTrainDeVie | FaitDeGages | FaitDuPret | FaitDeLogement | FaitDeMort | FaitDeMortSuspendue | FaitDePresence | FaitDeReserve | FaitDePeche | FaitDePossession | FaitDePx | FaitDEffet | FaitDOuvrage | FaitDeDepot | FaitDePsychologie
+  | FaitDeTrainDeVie | FaitDeGages | FaitDuPret | FaitDeLogement | FaitDeMort | FaitDeMortSuspendue | FaitDePresence | FaitDeReserve | FaitDePeche | FaitDeTeinte | FaitDePossession | FaitDePx | FaitDEffet | FaitDOuvrage | FaitDeDepot | FaitDePsychologie
   | FaitDeSequelle | FaitDePrivation | FaitDeMaladie | FaitDeMutation | FaitDeMonture | FaitDeDureeDeMaladie | FaitDAideMedicale | FaitDIvresse | FaitDObjet
   | FaitDeJauge | FaitDEquipage | FaitDeChargement | FaitDAmelioration | FaitDeDesignation | FaitDeChute | FaitDeMartyr | FaitDAcquis | FaitDActivites;
 

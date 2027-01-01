@@ -1060,3 +1060,9 @@ Le Devin lit le passé au contact d'une personne, d'un objet ou d'un lieu (capac
 > « Changing Status and Standing in the Old World is more difficult than merely finding a new job. To reflect this, you might have achieving new Status and Standing be a gradual process, counting a Career**'**s stated Status and Standing as its upper limit, rather than its new default. » — GMB 33 l.31
 
 > « When a Character changes Careers, the Status and Standing of their new Career is their upper limit, rather than their new default, with their current Status and Standing remaining where it was. Characters must act according to the rules laid out in **Keeping Up Appearances** on page 51 of **Warhammer Fantasy Roleplay** to raise their Status to its new maximum. » — GMB 33 l.33
+
+Règle optionnelle `statut-peu-a-peu`, éteinte par défaut, sans effet si `conserver-les-apparences` est éteinte.
+
+**Preuve d’implémentation :** GMB 33 l.33
+
+**Implémente :** [État calculé](../implemente.generated.md#4ecarriereschanger-de-statut-peu-a-peu-gmb-33)

@@ -11,7 +11,7 @@ import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { FabriqueDId } from '../engine/fabriqueDId';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { francTireur } from '../engine/gages';
-import { estHommeDeMain, porteursDuPot, tientSaBourse, type EtatDesRangs } from './lieutenants';
+import { estALaSolde, estHommeDeMain, porteursDuPot, tientSaBourse, type EtatDesRangs } from './lieutenants';
 import { giveTrappingLabel } from '../engine/items/don';
 import { prisesDesObjets, retirerLesUnites } from '../engine/items/inventaire';
 import { add as moneyAdd, subtract as moneySub, canAfford, toBrass, toMoney, fromBrass, fromBrassParCle, type Money } from '../engine/money';
@@ -40,6 +40,7 @@ import {
   porteurDuFlow,
   type EtatDesCompagniesEtPlaces,
 } from './compagnies';
+import { auCoffre } from './coffre';
 import type { IdDeCompagnie } from './designations';
 import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
 import { etablissementsDesHeros } from '../engine/factions';
@@ -393,6 +394,7 @@ export function conditionCtxDe(s: EtatDesConditions, compagnie: IdDeCompagnie = 
     naturesIllicites: () => (compagnie === s.compagnieDuGroupe ? lotsIllicites(complet, cat).map(({ nature }) => nature) : []),
     cargaisonCouverte: () => compagnie === s.compagnieDuGroupe && cargaisonCouverte(complet, cat),
     membresVivants: (faction) => membresDeLaFaction(faction).filter((h) => !h.dead).length,
+    auCoffre: (objet, faction) => (faction === undefined ? auCoffre(compagnieParId(s, compagnie), objet) : s.compagnies.reduce((n, c) => (c.faction === faction ? n + auCoffre(c, objet) : n), 0)),
     valeurDeLaFaction: (faction) => valeurDeLaBande(membresDeLaFaction(faction), cat),
     ...(route === undefined ? {} : { trajet: trajetEnLecture(s.worldMap, route) }),
     savoirs: () => savoirsDuLieu(complet, compagnie),
@@ -511,10 +513,10 @@ export function payerUnHerosDeLaCompagnie(get: Get, set: Set, compagnie: IdDeCom
   return debits;
 }
 
-/** `heroId`, à gages, porte-t-il lui-même le pot de la compagnie `compagnie` (`porteursDuPot`) : ce que les autres porteurs ne lui
+/** `heroId`, à la solde de la bande (`estALaSolde`), porte-t-il lui-même le pot de la compagnie `compagnie` (`porteursDuPot`) : ce que les autres porteurs ne lui
  *  paient pas est déjà dans sa bourse. MyEdO/game#7875 */
 const porteLePotQuiLePaie = (s: EtatDesRangs, compagnie: IdDeCompagnie, heroId: string | undefined): boolean =>
-  porteursDeLaCotisation(s, cotisationDeLaCompagnie(s, compagnie)).some((h) => h.id === heroId && tientSaBourse(s, h));
+  porteursDeLaCotisation(s, cotisationDeLaCompagnie(s, compagnie)).some((h) => h.id === heroId && estALaSolde(s, h));
 
 /** Pourquoi la compagnie `compagnie` ne paie pas `montant` de gages à `heroId` (`payerLesGagesDuHeros`) ; `null` si elle les paie. */
 export const refusDesGages = (s: EtatDesRangs, compagnie: IdDeCompagnie, heroId: string | undefined, montant: Money): RaisonDuRefus | null =>
@@ -599,7 +601,7 @@ const paie = ({ objet, spec }: ObjetsDuPrix) => (i: ItemInstance): boolean => re
 
 /** Prend les objets `prix` dans les inventaires de `porteurs`, dans leur ordre, chacun jusqu'à son stock,
  *  que `refusDesObjets` a laissé passer ; rend le fait de possession de chaque payeur, sous `source`. */
-function prendreLesObjets(get: Get, set: Set, porteurs: readonly Combatant[], prix: ObjetsDuPrix, source: SourceDuFait | undefined): EntreeDuJournal[] {
+export function prendreLesObjets(get: Get, set: Set, porteurs: readonly Combatant[], prix: ObjetsDuPrix, source: SourceDuFait | undefined): EntreeDuJournal[] {
   const prises = prisesDesObjets(porteurs, paie(prix), prix.nombre);
   const cat = catalogueDu(get());
   const faits: EntreeDuJournal[] = [];

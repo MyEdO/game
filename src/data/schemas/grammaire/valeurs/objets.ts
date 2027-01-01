@@ -7,23 +7,41 @@ import { ARCADES_MARQUEES, JOUES_CREUSES, NEZ_FORT, VISAGE_INVERSE, VISAGE_LONG 
 import type { FormeDeTete } from '../../../../lib/formesDeTete';
 import { affinerAvecCatalogues, ref, refOuSpec, idDe, recordDIds } from '../ref';
 import type { PorteeLocale } from '../ref';
+import { ARG_TEMPLATE } from '../../../../engine/indiceDeLInstance';
 import { entreeDe } from '../../catalogue/catalogue';
 import type { Catalogue } from '../../catalogue/catalogue';
 import { controlerSousPortee } from '../collection-cle';
+import { marquerProduit } from '../interne/produits';
 import { INSTANCIABLE_PAR_ID } from '../sousListes';
 import { enumNomme } from './enums';
 import type { couleursSchema } from './apparence';
 
-/** Un palier d'entraînement à une prothèse (`prosthesisTraining`), son coût en XP et ce qu'il réduit ou accorde. LDB 73 l.19/23 */
-export const entrainementDeProtheseSchema = nommerChamps(z.strictObject({ px: z.number(), label: z.string(), reduces: z.number().optional(), grants: z.enum(['movement', 'all']).optional() }), {
+/** Un palier d'entraînement à une prothèse (`prosthesisTraining`), son coût en XP et ce qu'il réduit ou accorde. LDB 73 l.19/23 ; CRB 098 l.22-26 */
+export const entrainementDeProtheseSchema = nommerChamps(z.strictObject({ px: z.number(), label: z.string(), reduces: z.number().optional(), reduitDR: z.number().int().min(1).optional(), grants: z.enum(['movement', 'all']).optional() }), {
   px: { label: 'Points d’Expérience' },
   label: { label: 'Libellé' },
   reduces: { label: 'Réductions' },
+  reduitDR: { label: 'Réduction en DR' },
   grants: { label: 'Accorde' },
 });
 
-/** La contenance d'un contenant (`container`). */
-export const contenantSchema = nommerChamps(z.strictObject({ capacity: z.number() }), { capacity: { label: 'Capacité' } });
+/** Des exemplaires d'un objet : `objet` le désigne, `count` les compte. */
+export const lotDObjetSchema = <O extends z.ZodType, N extends z.ZodType>(objet: O, count: N) =>
+  marquerProduit(nommerChamps(z.strictObject({ objet, count }), { objet: { label: 'objet' }, count: { label: 'nombre' } }), 'lotDObjetSchema', 'lot', { objet, count });
+
+/** Un contenant (`container`) : ce qu'il range, où il se porte, les mains qu'il prend garni et plein.
+ *  LDB 64 ; CRB 088 l.23-41 */
+export const contenantSchema = nommerChamps(z.strictObject({
+  capacity: z.number(),
+  porte: enumNomme({ dos: 'Au dos', bandouliere: 'En bandoulière' }).optional(),
+  mains: z.literal(1).optional(),
+  mainsPlein: z.literal(2).optional(),
+}), {
+  capacity: { label: 'Capacité' },
+  porte: { label: 'Se porte', hint: 'Où il se porte ; porté, il pèse comme un vêtement' },
+  mains: { label: 'Mains prises', hint: 'Mains que prend le contenant garni' },
+  mainsPlein: { label: 'Mains prises, plein' },
+});
 
 /** La main d'un objet tenu ou d'une arme, UNE déclaration : `defs/personnages/presets-de-personnage.ts` (`prises`) et
  *  `grammaire/mecanique/` (`weaponHand`). */
@@ -41,8 +59,8 @@ export const OBJETS_DU_PROJET = {
 const idDObjetDonne = idDe('trapping', INSTANCIABLE_PAR_ID, { portee: OBJETS_DU_PROJET, nue: true });
 export const objetDonneSchema = ref(idDObjetDonne);
 /** L'objet que donne un `giveTrapping`, et la spécialisation qu'il reçoit (`ItemInstance.spec`), désignée dans le pool
- *  que son trapping déclare (`specsSource`). VDM 75 l.255 */
-export const objetDonneSpecialisableSchema = refOuSpec('trapping', undefined, 'specSeule', idDObjetDonne);
+ *  que son trapping déclare (`specsSource`), ou celle de l'objet porteur (`ARG_TEMPLATE`). VDM 75 l.255 ; CRB 031 l.50-54 */
+export const objetDonneSpecialisableSchema = refOuSpec('trapping', undefined, 'specSeule', idDObjetDonne, ARG_TEMPLATE);
 
 export const familleDuSortTireSchema = enumNomme({ mineure: 'Magie Mineure', arcane: 'Arcane', chaos: 'Chaos' });
 const tableDuSortTire = ref('table', undefined, 'tiree');
@@ -158,3 +176,7 @@ export const formeDeTeteSchema = enumNomme(LIBELLES_DES_FORMES_DE_TETE);
  *  déclaration pour `defs/personnages/presets-de-personnage.ts` et `defs/sante/mutations.ts`. */
 export const formesDeTeteSchema = z.partialRecord(formeDeTeteSchema, z.number().min(0).max(1));
 export type FormesDeTete = z.infer<typeof formesDeTeteSchema>;
+
+/** Ce que ses obturateurs font d'une lampe à `faisceau` : ouverts, elle éclaire à la ronde. LDB 74 l.56 ; CRB 100 l.60 */
+export const reglageDeLampeSchema = enumNomme({ ouverte: 'Éclairer à la ronde', dirigee: 'Diriger sa lumière', obscurcie: 'L’obscurcir' });
+export type ReglageDeLampe = z.infer<typeof reglageDeLampeSchema>;

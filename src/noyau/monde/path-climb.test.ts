@@ -1,6 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import { emptyScene, type Scene, type WallClimb } from './scene';
-import { pathTo, reachable, climbTraverseFor } from './path';
+import { pathTo, reachable, traverseeDe } from './path';
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
+import { combattantDeTest } from '../../engine/combattantDeTest.testkit';
 
 /**
  * Grimpant (LDB 85 l.160-162) : `MoveEnv.traverse` rend une arête `WallSeg.climb` traversable au pas
@@ -49,14 +51,10 @@ describe('pathing — Grimpant (traverse)', () => {
     expect(reach.get('2,0')).toBe(1);
   });
 
-  it('climbTraverseFor : undefined sans capability (byte-identique à l’ancien MoveEnv)', () => {
-    expect(climbTraverseFor(undefined)).toBeUndefined();
-    expect(climbTraverseFor([])).toBeUndefined();
-    expect(climbTraverseFor([{ id: 'vol' }])).toBeUndefined();
-  });
-
-  it('climbTraverseFor : Grimpant → { climb: true, climbFullSpeed: true }', () => {
-    expect(climbTraverseFor([{ id: 'grimpant' }])).toEqual({ climb: true, climbFullSpeed: true });
+  it('traverseeDe : rien sans capacité ; Grimpant grimpe au pas normal', () => {
+    const cat = catalogueDuProcessus();
+    expect(traverseeDe(combattantDeTest({ traits: [] }), false, cat)).toBeUndefined();
+    expect(traverseeDe(combattantDeTest({ traits: [{ id: 'grimpant' }] }), false, cat)).toEqual({ climb: true, climbFullSpeed: true });
   });
 
   it('non-régression : scène sans mur climb, reachable/pathTo inchangés avec ou sans traverse', () => {

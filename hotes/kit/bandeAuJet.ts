@@ -12,11 +12,15 @@ import { esc, majuscule } from './kit';
 import { pucesDeScene, rondDeScene, type PuceDeScene } from './piecesDeScene';
 
 type Zones = Partial<ZonesDeLEcran>;
+/** L'issue d'un Test opposé, que la fenêtre dit d'une phrase. */
+const VERDICT = 'verdict';
 
-/** Les jets que la fenêtre des zones `z` fait passer ensemble, une rangée chacun ; vide pour un jet seul, un duel ou des dés sans jeteur. */
+/** Les jets que la fenêtre des zones `z` fait passer ensemble, une rangée chacun ; vide pour un jet seul, un duel, des dés sans jeteur, ou
+ *  un seul qui tienne la main (`Jet.reserves`), que l'issue ne dit pas d'une phrase : les autres se lisent alors sous son jet (`jetDeScene`). */
 export function rangeesDeLaBande(z: Zones): Jet[] {
   const jets = de(z['fenetre.corps'] ?? [], 'jet');
-  return jets.length > 1 && jets.every((j) => j.combattant !== null && /^(jet|rangee\/\d+|jets\/\d+\/\d+)$/.test(j.id)) ? jets : [];
+  const seul = jets.filter((j) => j.reserves).length < 2 && !de(z['fenetre.corps'] ?? [], 'ligne').some((l) => l.id === VERDICT);
+  return jets.length > 1 && !seul && jets.every((j) => j.combattant !== null && /^(jet|rangee\/\d+|jets\/\d+\/\d+)$/.test(j.id)) ? jets : [];
 }
 
 const puceDuBouton = (b: Bouton, tenue?: boolean): PuceDeScene => ({ nom: b.libelle, attrs: `${designe('bouton', b.id)} ${joue(b.jeu)}`, ...(tenue === undefined ? {} : { tenue }) });
@@ -36,7 +40,7 @@ function laRangee(j: Jet, gestes: readonly Bouton[], choix: readonly Choix[], op
 export function bandeAuJet(z: Zones, jets: readonly Jet[], d: DessinsDeLHote): string {
   const corps = z['fenetre.corps'] ?? [], gestes = de(z['fenetre.gestes'] ?? [], 'bouton').filter((b) => b.refus === null);
   const choix = (z['fenetre.reglages'] ?? []).filter((e): e is Choix => (e.type === 'choix' || e.type === 'liste') && e.refus === null);
-  const oppose = de(corps, 'ligne').some((l) => l.id === 'verdict');
+  const oppose = de(corps, 'ligne').some((l) => l.id === VERDICT);
   const dits = de(corps, 'ligne').filter((l) => !TUS.test(l.id) && !/(^|\/)consequence\//.test(l.id)).map((l) => l.texte);
   return `<div class="gs-exposition">${paragraphes(dits)}</div>${jets.every((j) => j.resultat === null) ? issuesDuTest(enjeuxDe(corps)) : ''}
     <ul class="gs-rangees">${jets.map((j) => laRangee(j, gestes.filter((b) => deLaRangee(b, [j])), choix.filter((c) => deLaRangee(c, [j])), oppose, d)).join('')}</ul>`;

@@ -29,7 +29,7 @@ export const salonDe = (ligne: PartieEnLigne) => creerLeSalon({
       return null;
     },
     attendu: (siege, faction) => attendu(ligne, siege, faction),
-    dit: () => ({ coeur: ligne.coeur, moment: !ligne.monde ? 'factions' : ligne.enCite ? semaineDuMonde(ligne) : 'fondation' }),
+    dit: () => ({ coeur: ligne.coeur, niveau: ligne.niveau, moment: !ligne.monde ? 'factions' : ligne.enCite ? semaineDuMonde(ligne) : 'fondation' }),
     envoyer: (siege, sorte) => (sorte === 'bataille' ? enCours(ligne).partie(siege) : partieDeLaBande(ligne.courante, bandeDuSiege(ligne, siege), sorte)),
     vue: (siege) => enCours(ligne).vue(siege),
     rendre(siege, sorte, { save, issue }) {
@@ -109,6 +109,10 @@ export const jouerLeGeste = (ligne: PartieEnLigne, jeuPresse: Jeu) => {
   if ('table' in jeuPresse) return aLaTable(ligne, jeuPresse);
   if ('coeur' in jeuPresse) {
     ligne.coeur = jeuPresse.coeur;
+    return ligne.salon.direLaTable();
+  }
+  if ('niveau' in jeuPresse) {
+    ligne.niveau = jeuPresse.niveau;
     return ligne.salon.direLaTable();
   }
   if ('faction' in jeuPresse) {

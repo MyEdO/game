@@ -16,8 +16,8 @@ type Inapercu = Extract<OpPassive, { op: 'inapercu' }>;
 type Cache = Inapercu & { forme: keyof typeof PERCE };
 type TestDeReperage = NonNullable<Inapercu['reperage']>;
 
-/** Ce que `percer` nomme pour chaque forme d'`inapercu` qui cache un corps. */
-const PERCE = { invisible: 'invisible', leurre: 'illusion' } as const;
+/** Ce que `percer` nomme pour chaque forme d'`inapercu` qui cache un corps, `null` pour celle que rien ne perce. */
+const PERCE = { invisible: 'invisible', leurre: 'illusion', tapi: null } as const;
 
 /** L'op `o` cache-t-elle le corps de son porteur, et non un de ses objets ou sa seule apparence ? */
 const cacheLeCorps = (o: Inapercu): o is Cache => o.objet === undefined && o.forme in PERCE;
@@ -31,6 +31,9 @@ const ops = <N extends OpPassive['op']>(c: Combatant, nom: N, cat: Catalogue): E
 /** `c` est-il d'un de ces `groupes` ou porte-t-il un de ces `traits`, absents : quel qu'il soit ? */
 const desGroupes = (groupes: readonly string[] | undefined, c: Combatant, cat: Catalogue, traits?: readonly string[]): boolean =>
   (!groupes && !traits) || !!groupes?.some((g) => groupMatch(g, groupesDe(c, cat), cat)) || !!traits?.some((id) => hasTrait(c.traits, id, cat));
+
+/** L'op `percer` `p` perce-t-elle la forme de `o` ? */
+const perceLaForme = (p: Extract<OpPassive, { op: 'percer' }>, o: Cache): boolean => { const quoi = PERCE[o.forme]; return quoi !== null && p.quoi.includes(quoi); };
 
 /** L'op `inapercu` trompe-t-elle `observateur` (ses `groupes`, et ceux qu'elle excepte) ? */
 const trompe = (o: Cache, observateur: Combatant, cat: Catalogue): boolean =>
@@ -61,6 +64,9 @@ function cachesSansEffet(cible: Combatant, cat: Catalogue): Cache[] {
   const desEffets = new Set(effetsAgissants(cible).flatMap(cachesDeLEffet).map((o) => JSON.stringify(o)));
   return ops(cible, 'inapercu', cat).filter(cacheLeCorps).filter((o) => !desEffets.has(JSON.stringify(o)));
 }
+
+/** Rien d'autre que la cachette où il se tient ne cache-t-il `c` ? CRB 027 l.31 */
+export const nEstQueTapi = (c: Combatant, cat: Catalogue): boolean => ops(c, 'inapercu', cat).filter(cacheLeCorps).every((o) => o.forme === 'tapi');
 
 /** Les vapeurs qu'un regard perce : le brouillard, la brume et la fumée, ou les vapeurs magiques avec elles. */
 export type VapeursPercees = 'naturelles' | 'toutes';
@@ -95,7 +101,7 @@ export function reperagesOuverts(observateur: Combatant, cible: Combatant, cat: 
   if (visible && campOf(observateur) === campOf(cible)) return [];
   const percants = ops(observateur, 'percer', cat).filter((o) => vautPour(o, cible, cat));
   const testsDe = (caches: readonly Inapercu[]): TestDeReperage[] =>
-    caches.flatMap((o) => [...(o.reperage ? [o.reperage] : []), ...percants.flatMap((p) => (p.test && cacheLeCorps(o) && p.quoi.includes(PERCE[o.forme]) ? [p.test] : []))])
+    caches.flatMap((o) => [...(o.reperage ? [o.reperage] : []), ...percants.flatMap((p) => (p.test && cacheLeCorps(o) && perceLaForme(p, o) ? [p.test] : []))])
       .filter((r) => !r.talent || effectiveTalents(observateur, cat).some((x) => x.talentId === r.talent!.id));
   const sansEffet = visible ? [] : cachesSansEffet(cible, cat), duCorps = visible ? fardsDeLEffet : cachesDeLEffet;
   return [
@@ -145,6 +151,6 @@ export function apercoit(
   const reperes = new Set(effetsAgissants(cible).flatMap((e) => (e.repereePar?.includes(observateur.id)
     ? cachesDeLEffet(e).map((o) => JSON.stringify(o)) : [])));
   for (const o of cachesSansEffet(cible, cat)) if (observateur.activeEffects?.some((e) => e.effectId === marqueDeReperage(cible, o))) reperes.add(JSON.stringify(o));
-  return caches.every((o) => percants.some((p) => p.quoi.includes(PERCE[o.forme]))
+  return caches.every((o) => percants.some((p) => perceLaForme(p, o))
     || (reperes.has(JSON.stringify(o)) && (comme !== 'net' || o.forme !== 'invisible')));
 }

@@ -3,9 +3,10 @@
  * envoie en ville ou sur les routes commettre leurs méfaits, en compagnies de l'IA (`Compagnie.pilotage.equipe`) : qui en
  * doit une, qui en a de trop, l'aller et le retour de ses hommes, et la part de son chef. DSLF 059 ; DSLF 099 ; DSLF 100
  */
+import type { z } from 'zod';
+import type { equipeDeRepaireSchema } from '../data/schemas/defs-scenes/reglages';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { dataLabel } from '../data/schemas/dataLabel';
-import type { Id } from '../data/schemas/grammaire/ref';
 import { cleDuNoeud, type RefDeLieu } from '../data/schemas/grammaire/lieu';
 import { bourseOf } from '../engine/bourse';
 import { compteDeLaMarque, marquesActives } from '../engine/croissances';
@@ -15,7 +16,7 @@ import { garanti } from '../lib/garanti';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import { creditBourse, faitsDuMouvement, payWithAllocation } from './bourseFlow';
 import { changerLaCompagnie, effectifDeLaCompagnie, equipesDe, placeDuHeros } from './compagnies';
-import type { IdDeCompagnie, IdDeProfil } from './designations';
+import type { IdDeCompagnie } from './designations';
 import { biensTenus, niveauDe } from './developpement';
 import { tientSaBourse } from './lieutenants';
 import type { Compagnie, Jeu } from './etat';
@@ -23,9 +24,8 @@ import type { Get, Set } from './flowTypes';
 import { demarquer, marquer } from './marques';
 import { manquants } from './personnel';
 
-/** L'équipe qu'envoie une sorte de repaire : le poste où elle prend ses hommes, et le profil, le nom et la faction de sa
- *  compagnie ; `enVille` : elle ne quitte pas la ville de son repaire. */
-export interface EquipeDeRepaire { poste: string; profil: IdDeProfil; label: string; faction: Id<'faction'>; enVille?: true }
+/** L'équipe qu'envoie une sorte de repaire (`equipeDeRepaireSchema`). */
+export type EquipeDeRepaire = z.output<typeof equipeDeRepaireSchema>;
 
 /** La part de sa bourse qu'une équipe remet à son chef à chaque tour, valeur maison. */
 const PART_DU_CHEF = 1 / 2;

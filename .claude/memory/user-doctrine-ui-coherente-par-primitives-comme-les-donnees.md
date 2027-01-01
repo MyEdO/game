@@ -1,6 +1,6 @@
 ---
 name: user-doctrine-ui-coherente-par-primitives-comme-les-donnees
-description: "Arbitrage utilisateur ; porteur : .claude/agents/ecraniste.md, hotes/godot/cibles/propositions/kit.md"
+description: "Arbitrage utilisateur ; porteur : .claude/agents/ecraniste.md"
 metadata:
   type: user
 ---
@@ -13,4 +13,4 @@ metadata:
 **Verbatim (2026-09-18)**, #1800, option choisie (A2) : « Seule forme légale de `style=` : un objet dont toutes les clés sont des variables CSS consommées par une classe. Toute propriété CSS directe inline entre au stock décroissant »
 **Verbatim (2026-10-08)**, #1678/#1703 : « Oui, sans oublier les primitives. Un jeu a une cohérence sur l'ensemble de ses écrans, et parfois certains écrans sont repris d'un système a l'autre ou en partie, voir est unique. »
 
-Porteur : `.claude/agents/ecraniste.md`, `hotes/godot/cibles/propositions/kit.md`
+Porteur : `.claude/agents/ecraniste.md`

@@ -131,6 +131,18 @@ export const icons: IconFamily = [
     trace: '<path d="M4 18h16M4 18L3 8l5 4 4-7 4 7 5-4-1 10"/>',
   },
   {
+    id: 'objet/anneau',
+    label: 'Anneau',
+    // Un jonc épais, sa pierre taillée en haut.
+    svg: `<circle ${K} cx="12" cy="15.2" r="6.3"/>` + `<path ${F} d="M9 3 H15 L17.200 5.800 L12 10.400 L6.800 5.800 Z"/>`,
+  },
+  {
+    id: 'objet/amulette',
+    label: 'Amulette',
+    // Une chaîne qui tient une pierre sertie.
+    svg: `<path ${K} d="M4.500 3 C5 8.500 8 11.500 12 12.200 C16 11.500 19 8.500 19.500 3"/>` + `<path ${F} d="M12 11.600 L16 16.200 L12 21.800 L8 16.200 Z"/>`,
+  },
+  {
     id: 'objet/tonneau',
     label: 'Tonneau',
     trace: '<path d="M7 3h10c2 4 2 14 0 18H7C5 17 5 7 7 3zM5.700 8h12.600M5.700 16h12.600"/>',

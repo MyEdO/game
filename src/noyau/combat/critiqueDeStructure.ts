@@ -126,21 +126,21 @@ export const debrisDeStructure: CascadeApplier = (get, set, step) => {
 };
 
 /** `piece` tombe hors service sur la surface `to`. AA 77 l.33, l.35 */
-function laisserTomberLaPiece(scene: Scene, piece: Combatant, to: Pt, cat: Catalogue): EntreeDuJournal {
+function laisserTomberLaPiece(scene: Scene, piece: Combatant, to: Pt, cat: Catalogue, battle: Jeu['battle']): EntreeDuJournal {
   const nom = nomDe(piece);
-  placeCombatant(piece, scene, to, cat);
+  placeCombatant(piece, scene, to, cat, battle);
   for (const poste of piece.postes ?? []) poste.horsService = true;
   return { sorte: 'pieceTombee', nom };
 }
 
 /** La Limite d'Encombrement de `structure` tombe de moitié : les pièces de `dessus` qui la dépassent tombent. AA 77 l.33 */
 function reduireLaLimite(get: Get, structure: Combatant, dessus: readonly Combatant[]): EntreeDuJournal[] {
-  const { scene, catalogue: cat } = get();
+  const { scene, battle, catalogue: cat } = get();
   const limite = structure.limiteDEncombrement ?? entreeDe('structures', structure.creatureId, cat)?.encLimit;
   if (!scene || limite === undefined) return [];
   structure.limiteDEncombrement = limite / 2;
   return dessus.filter((c) => isEngin(c) && (c.postes ?? []).some(({ item }) => item.enc > limite / 2))
-    .flatMap((c) => (c.pos ? [laisserTomberLaPiece(scene, c, sousLAppui(scene, scene, c.pos, cat).to, cat)] : []));
+    .flatMap((c) => (c.pos ? [laisserTomberLaPiece(scene, c, sousLAppui(scene, scene, c.pos, cat).to, cat, battle)] : []));
 }
 
 /** Applique à `target` la rangée que son Critique de Structure a tirée au dé effectif `die`, et ce qu'elle fait à ses occupants et
@@ -185,10 +185,10 @@ export function collapseStructure(get: Get, set: SetFn, target: Combatant): void
       const prive = prives.find((x) => x.id === c.id);
       if (!prive || !apres) return c;
       const pose = { ...c, wounds: { ...c.wounds }, conditions: c.conditions.map((x) => ({ ...x })), ...(c.postes ? { postes: c.postes.map((p) => ({ ...p })) } : {}) };
-      if (isEngin(c)) chutes.push(ev('degats', laisserTomberLaPiece(apres, pose, prive.to, cat), c.id));
+      if (isEngin(c)) chutes.push(ev('degats', laisserTomberLaPiece(apres, pose, prive.to, cat, s.battle), c.id));
       else {
         chutes.push(ev('detail', { sorte: 'chuteDeLaPasserelle', nom: nomDe(c), sansSurface: prive.sansSurface, enVol: prive.enVol }, c.id));
-        placeCombatant(pose, apres, prive.to, cat);
+        placeCombatant(pose, apres, prive.to, cat, s.battle);
       }
       return pose;
     });

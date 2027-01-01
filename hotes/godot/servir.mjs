@@ -7,13 +7,13 @@
 //
 //   node hotes/godot/servir.mjs --web <dossier de la page> [--depot <racine>]
 import { createHash } from 'node:crypto'
-import { lstatSync, readdirSync, readFileSync } from 'node:fs'
+import { existsSync, lstatSync, readdirSync, readFileSync } from 'node:fs'
 import { homedir } from 'node:os'
-import { join, resolve } from 'node:path'
+import { dirname, join, resolve } from 'node:path'
 import { isDeepStrictEqual, parseArgs } from 'node:util'
-import { dossierDesProjetsLivres, estManuscrit, lireLeLivre, listerProjetsLivres } from '../../scripts/guards/lib/projetsLivres.mjs'
+import { COMPOSITIONS_DES_PROJETS, dossierDesProjetsLivres, estManuscrit, lireLeLivre, listerProjetsLivres } from '../../scripts/guards/lib/projetsLivres.mjs'
 import { lireProjetLivre } from '../../scripts/source/projetLivre.mjs'
-import { violationDuDocument } from '../../scripts/source/porteDuSource.mjs'
+import { materialiserLeDocument, violationDuDocument } from '../../scripts/source/porteDuSource.mjs'
 import { servirLaSource } from '../../scripts/source/prose-source-plugin.mjs'
 import { ecrireTexteAtomique } from '../../scripts/guards/lib/ecritureJsonAtomique.mjs'
 import { lireConteneur } from './asset/glb.ts'
@@ -112,8 +112,18 @@ const FICHIERS_DE_L_ATELIER = SORTIES_DES_ESPACES.atelier
  * 405 une autre méthode, 422 et sa raison un corps qui n'est pas du JSON ou pas en forme dépôt (`violationDuDocument`), 409 si
  * l'en-tête `If-Match` n'est pas l'empreinte (`hash32`) du fichier sur le disque : le disque a changé depuis l'export du
  * jeu, relancer la page (`npm run compendium:ouvrir`). `GET donnees/` rend ses projets livrés, `{ fichier, projet, livre }[]`, où
- * une suppression cherche qui désigne l'entrée.
+ * une suppression cherche qui désigne l'entrée. `donnees/projets/<dossier>/composition.json`, la composition d'un projet livré
+ * (`compositionServie`), s'écrit de même, et son `GET` la rend, prose matérialisée, en `no-store`. MyEdO/game#5218
  */
+
+/** Le chemin de la composition `fichier` (`projets/<dossier>/composition.json`) du dépôt `depot`, voisine d'un projet
+ *  livré ; `null` pour tout autre nom. */
+function compositionServie(depot, fichier) {
+  const { dossier, suffixe } = COMPOSITIONS_DES_PROJETS
+  if (!fichier.startsWith(`${dossier}/`)) return null
+  const voisine = listerProjetsLivres(depot).some((rel) => `${dossier}/${dirname(rel)}${suffixe}` === fichier)
+  return voisine && existsSync(join(depot, fichier)) ? join(depot, fichier) : null
+}
 
 /** Pourquoi `texte` ne s'écrit pas à la place du fichier de données `cible` : ni du JSON, ou une adresse de prose qui ne
  *  se résout pas, ou un texte déjà matérialisé (`violationDuDocument`, `corpus`) ; `null` s'il s'écrit. */
@@ -128,8 +138,8 @@ function refusDesDonnees(texte, cible, corpus) {
 }
 
 /** `GET donnees/` : les projets livrés du dépôt `depot` ; `PUT donnees/<fichier>` : le corps écrit à la place du fichier de l'atelier `fichier`
- *  (`ecrireTexteAtomique`), 200 ; 404, 405, 409 ou 422 et sa raison comme le dit le contrat ; une liste de l'atelier
- *  illisible rejette (`ecouter` répond 500). `corpus` (`servir`) lit le Source des données d'un dépôt de test hors domaine. */
+ *  ou de la composition de projet `fichier`, dont `GET` rend le document (`ecrireTexteAtomique`), 200 ; 404, 405, 409 ou 422 et
+ *  sa raison comme le dit le contrat ; une liste de l'atelier illisible rejette (`ecouter` répond 500). `corpus` (`servir`) lit le Source des données d'un dépôt de test hors domaine. */
 async function servirLesDonnees(req, res, depot, fichier, corpus) {
   if (fichier === '') {
     if (req.method !== 'GET') return void res.writeHead(405, { Allow: 'GET' }).end()
@@ -139,12 +149,17 @@ async function servirLesDonnees(req, res, depot, fichier, corpus) {
     })
     return void res.writeHead(200, { 'Content-Type': TYPES['.json'], 'Cache-Control': 'no-store' }).end(JSON.stringify(paquets))
   }
-  const chemins = JSON.parse(readFileSync(join(depot, FICHIERS_DE_L_ATELIER), 'utf8'))
-  if (!Object.hasOwn(chemins, fichier)) return void res.writeHead(404).end()
-  if (req.method !== 'PUT') return void res.writeHead(405, { Allow: 'PUT' }).end()
+  const composition = compositionServie(depot, fichier)
+  const chemins = composition ? {} : JSON.parse(readFileSync(join(depot, FICHIERS_DE_L_ATELIER), 'utf8'))
+  if (!composition && !Object.hasOwn(chemins, fichier)) return void res.writeHead(404).end()
+  if (composition && req.method === 'GET') {
+    const corps = JSON.stringify(materialiserLeDocument(composition, { corpus }).racine)
+    return void res.writeHead(200, { 'Content-Type': TYPES['.json'], 'Cache-Control': 'no-store' }).end(corps)
+  }
+  if (req.method !== 'PUT') return void res.writeHead(405, { Allow: composition ? 'GET, PUT' : 'PUT' }).end()
   const texte = await lireLeCorps(req)
   if (texte === null) return void res.writeHead(413).end()
-  const cible = join(depot, chemins[fichier])
+  const cible = composition ?? join(depot, chemins[fichier])
   const texteDit = (statut, raison) => void res.writeHead(statut, { 'Content-Type': 'text/plain; charset=utf-8' }).end(raison)
   if (req.headers['if-match'] !== String(hash32(readFileSync(cible, 'utf8')))) return texteDit(409, `${fichier} a changé sur le disque depuis l’ouverture de la page : la relancer (npm run compendium:ouvrir)`)
   const refus = refusDesDonnees(texte, cible, corpus)
@@ -327,7 +342,7 @@ function modifierHabitant(fiche, saisie) {
   if (!Array.isArray(repliques) || !repliques.length || !repliques.every(texte)) return 'répliques invalides'
   if (!Array.isArray(horaires) || horaires.length !== fiche.horaires.length) return 'horaires invalides'
   for (const [i, horaire] of fiche.horaires.entries()) {
-    for (const [j, etape] of horaire.tournee.entries()) {
+    for (const [j, etape] of (horaire.tournee ?? []).entries()) {
       if (etape.poste !== true) continue
       const poste = horaires[i]?.tournee?.[j]
       if (![poste?.x, poste?.z, poste?.lacet].every(Number.isFinite)) return `poste invalide (horaires ${i + 1}, étape ${j + 1})`

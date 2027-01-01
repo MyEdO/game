@@ -30,7 +30,7 @@ import { avecLaQualite, qualityInstance } from '../data/schemas/catalogue/objets
 import type { TrappingResolver } from '../data/schemas/trappings.types';
 import { chargeLArme } from './items/munitions';
 import { type SequelleNeuve, dechirureFractureFicheId, traumaAvecConvalescence } from './trauma';
-import { bonus, effectiveChar } from './characteristics';
+import { bonusDe } from './characteristics';
 import { degatsDeChute } from './movement';
 import { mainDuBras } from './localisations';
 import { armeDeLaMain } from './items/armesDuPorteur';
@@ -402,7 +402,7 @@ export function munitionDesQualites(
 /** La fracture que pose l'op, son dé de convalescence encore dû. RM 48 l.273 */
 export function fractureDeLOp(o: Extract<GameOp, { op: 'fracturer' }>, target: Combatant, ctx: OpsCtx): SequelleNeuve {
   const [lieu, cat] = [ctx.location ?? 'corps', catalogueDu(ctx)];
-  return traumaAvecConvalescence(dechirureFractureFicheId('fracture', o.gravite, lieu), bonus(effectiveChar(target, 'endurance', cat)), lieu, cat);
+  return traumaAvecConvalescence(dechirureFractureFicheId('fracture', o.gravite, lieu), bonusDe(target, 'endurance', undefined, cat), lieu, cat);
 }
 
 /** Les dés qu'une op déclare en propre, hors ceux de ses formules (`desDesFormules`) : `demandesDeDes` les annonce à la porte,

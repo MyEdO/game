@@ -1,4 +1,4 @@
-import { libelleDeValeur, nommerChamps, nommerNoeud, nomDeNoeud } from '../grammaire/meta';
+import { libelleDeValeur, metaDesChamps, nommerChamps, nommerNoeud, nomDeNoeud } from '../grammaire/meta';
 /**
  * EFFETS DE SCÈNE — les variantes de l'union `Effect` en zod, plus le `Flow` de scène (`Flow<Effect>`).
  * Avec la feuille `ops` (`EffectOp`, possédée par le moteur), l'union porte le compte de membres
@@ -16,6 +16,7 @@ import { libelleDeValeur, nommerChamps, nommerNoeud, nomDeNoeud } from '../gramm
  */
 import { changerDeBlocSchema } from './alliance';
 import { EFFETS_D_INTERLUDE, type EffetDInterlude } from './effetsDInterlude';
+import { setTimeSchema } from './horloge';
 import { moveEntitySchema, retirerGabaritSchema } from './entites';
 import { clearObjectiveSchema, poserAmbitionSchema, revelerLesObjectifsSchema } from './objectifs';
 import { champsDeCible, cibleDesigneeSchema, cibleUnique, CIBLE_UNIQUE, META_DE_CIBLE, type CibleDesignee } from '../grammaire/cibleDesignee';
@@ -51,13 +52,12 @@ import { conditionSchema } from '../grammaire/mecanique/conditions';
 import {
   controleDesMethodesDIntrigue,
   rangeeDeMethodeSchema,
-  controleDuVivreDeCale,
   coutChiffreSchema,
   executantSchema,
   compagnieDeLaPartieSchema,
   montantSansTirageSchema,
+  nombreDUnitesSchema,
   porteeDeCotisationSchema,
-  refuserLeVivreDuNavire,
 } from '../grammaire/mecanique/valeursDOp';
 import { effectOpDeSceneSchema, executeesDe, extendedTestSchema } from '../grammaire/mecanique/opsRecursives';
 import { testDeSceneSchema, PARTICIPANTS_HORS_DU_TEST } from '../grammaire/mecanique/tests';
@@ -101,6 +101,7 @@ import type { ScheduleSpec } from '../../../engine/clock';
 import type { ActeDuCorps } from '../../../engine/healing';
 import { dataLabel } from '../dataLabel';
 import type { PlayerText } from '../../../i18n/playerText';
+import { adjustVesselSchema, setVesselSchema } from './effets-du-navire';
 
 // ── Vocabulaire des effets ──────────────────────────────────────────────────────────────────────
 
@@ -113,8 +114,6 @@ export const livingRefSchema: z.ZodType<{ id: string } | z.infer<typeof statbloc
 /** `WaterExposureMode` (`src/data/index.ts`) — `MSRC 53-56` : boire, ou être immergé. MÊME vocabulaire
  *  que `waterExposure.modificateurs[].appliesTo` : la const NOMMÉE du def de règle est partagée (#1694). */
 export const waterExposureModeSchema = waterAppliesToSchema;
-/** `CrewHire` (`engine/crewMorale.ts`) — un rôle d'équipage salarié et son effectif. */
-export const crewHireSchema = nommerChamps(z.strictObject({ role: idDe('crewRole', undefined, { nue: true }), count: z.number() }), { role: { label: "rôle" , texte: { regime: "technique"} }, count: { label: "nombre" } });
 /** LDB 15 l.94. */
 export const pursuitPolicySchema = nommerChamps(z.strictObject({
   sacrifice: z.enum(['jamais', 'toujours', 'si-ecart']).optional(),
@@ -187,7 +186,7 @@ export const giveTrappingSchema = nommerChamps(avecApparenceDObjetDonne(affinerA
   objet: objetDonneSpecialisableSchema.optional(),
   sujet: sujetDeCarteSchema.optional(),
   /** Unités du lot donné (`ItemInstance.qty`). */
-  count: z.number().int().positive().optional(),
+  count: nombreDUnitesSchema.positive().optional(),
   custom: z.string().optional(),
   /** ADE II 21 l.418 ; VDM 74 l.11-13 */
   langue: specDe('skill', 'langue').optional(),
@@ -264,7 +263,9 @@ export const startCombatSchema = nommerChamps(z.strictObject({ type: z.literal('
  *  Scènes de combat, modificateur permanent). Appliqué par le store `amorcerLaBataille` (noyau/massBattleFlow). ADE II 26-29 */
 export const startMassBattleSchema = nommerChamps(z.strictObject({ type: z.literal('startMassBattle'), battle: massBattleSpecSchema }), { type: { label: "type"  }, battle: { label: "bataille" } });
 
-export const transitionSchema = nommerChamps(z.strictObject({ type: z.literal('transition'), scene: ref(SCENES_DU_PROJET), entry: z.string().optional() }), { type: { label: "type"  }, scene: { label: "scène" , texte: { regime: "technique"} }, entry: { label: "entrée" , texte: { regime: "technique"} } });
+/** Passe à la scène `scene`, à son entrée `entry` ; `arrivee` : les déclencheurs de la case où le groupe arrive se jouent aussitôt,
+ *  sans attendre son premier pas (`jouerLArrivee`). MyEdO/game#5922 */
+export const transitionSchema = nommerChamps(z.strictObject({ type: z.literal('transition'), scene: ref(SCENES_DU_PROJET), entry: z.string().optional(), arrivee: z.literal(true).optional() }), { type: { label: "type"  }, scene: { label: "scène" , texte: { regime: "technique"} }, entry: { label: "entrée" , texte: { regime: "technique"} }, arrivee: { label: "jouer les déclencheurs de l’arrivée" } });
 
 /** Retour à la scène précédente (sortie d'intérieur), à la case d'entrée. */
 export const transitionBackSchema = nommerChamps(z.strictObject({ type: z.literal('transitionBack') }), { type: { label: "type"  } });
@@ -296,33 +297,10 @@ export const forceDoorSchema = nommerChamps(z.strictObject({
   label: z.string(),
   doorBE: z.number(),
   doorB: z.number(),
+  /** Les Rounds au-delà desquels l'objet qui tient encore n'est plus frappé. NDS 06 l.133 */
+  rounds: z.number().int().min(1).optional(),
   flag: z.string().optional(),
-}), { type: { label: "type"  }, label: { label: "libellé" , texte: { regime: "designation"} }, doorBE: { label: "Bonus d’Endurance de la porte" }, doorB: { label: "Blessures de la porte" }, flag: { label: "drapeau" , texte: { regime: "technique"} } });
-
-/** Règle l'horloge par SAUT EN AVANT (le temps ne recule jamais) : soit sur une `phase` de la
- *  journée (« passe à l'aube/…/nuit »), soit sur une heure précise (`hour`[`:minute`]) — jamais les
- *  deux, jamais aucune des deux. Le XOR est porté ici : `minute` n'a de sens qu'avec `hour`. */
-export const setTimeSchema = nommerChamps(z
-  .strictObject({
-    type: z.literal('setTime'),
-    phase: idDe('phaseDuJour').optional(),
-    heure: z.number().optional(),
-    minute: z.number().optional(),
-  })
-  .superRefine((v, ctx) => {
-    const parPhase = v.phase !== undefined;
-    const parHeure = v.heure !== undefined;
-    if (parPhase === parHeure) {
-      ctx.addIssue({
-        code: 'custom',
-        message: "setTime : exactement l'un de `phase` ou `hour` (jamais les deux, jamais aucun)",
-        path: parPhase ? ['heure'] : ['phase'],
-      });
-    }
-    if (v.minute !== undefined && !parHeure) {
-      ctx.addIssue({ code: 'custom', message: 'setTime : `minute` ne se pose qu\'avec `hour`', path: ['minute'] });
-    }
-  }), { type: { label: "type"  }, phase: { label: "phase", texte: { regime: "technique" } }, heure: { label: "heure" }, minute: { label: "minute" } });
+}), { type: { label: "type"  }, label: { label: "libellé" , texte: { regime: "designation"} }, doorBE: { label: "Bonus d’Endurance de la porte" }, doorB: { label: "Blessures de la porte" }, rounds: { label: "Rounds accordés", hint: "Absent : jusqu’à ce qu’elle cède" }, flag: { label: "drapeau" , texte: { regime: "technique"} } });
 
 /** Ouvre la boutique d'un marchand de la scène (`MARCHANDS_DE_LA_SCENE`) — permet d'inclure le Marchand dans un
  *  dialogue (ex. choix « Montrez-moi vos marchandises »). #2 */
@@ -474,7 +452,13 @@ export const inflictPsychologySchema = nommerChamps(z.strictObject({
   label: z.string(),
   target: effectTargetSchema.optional(),
   heroId: z.string().optional(),
-}), { type: { label: "type"  }, kind: { label: "type", texte: { regime: "technique" } }, indice: { label: "indice" }, label: { label: "libellé" , texte: { regime: "designation"} }, target: { label: "cible"  }, heroId: { label: "héros" , texte: { regime: "technique"} } });
+  difficulty: difficultySchema.optional(),
+  echec: executeesDe().optional(),
+}), {
+  type: { label: "type" }, kind: { label: "type", texte: { regime: "technique" } }, indice: { label: "indice" }, label: { label: "libellé", texte: { regime: "designation" } },
+  target: { label: "cible" }, heroId: { label: "héros", texte: { regime: "technique" } },
+  difficulty: { label: "Difficulté du Test", hint: "Absente : celle de la règle" }, echec: { label: "à qui échoue, en plus" },
+});
 
 /** Inflige une Maladie à un héros (défaut : le premier) — nourriture avariée, contact infecté,
  *  morsure… L'auteur choisit la maladie (diseaseDefs()) ; incubation/durée sont tirées à la contraction. LDB 20 */
@@ -542,7 +526,8 @@ export const fallSchema = nommerChamps(z.strictObject({
  *  tout intérieur (donjon, salle, théâtre). null implicite = auto (horloge/ambiance) tant qu'aucun setLight. */
 export const setLightSchema = nommerChamps(z.strictObject({ type: z.literal('setLight'), niveau: z.number() }), { type: { label: "type"  }, niveau: { label: "niveau" } });
 
-/** Porte dynamique (brouillard de guerre) : ouvre/ferme la porte de l'arête (x,y,side), et/ou RÉVÈLE
+/** Porte dynamique (brouillard de guerre) : ouvre/ferme la porte de l'arête (x,y,side), ou les volets de sa croisée, la VERROUILLE
+ *  (`verrouille` : fermée, ses verrous remis), et/ou RÉVÈLE
  *  une porte secrète (`setDoorRevealed`, `EDO 58 l.241`) — `revealed` s'applique AVANT `open` —, et/ou
  *  pose la marque de TENTATIVE de sa découverte (`attempted`, `setDoorTentee` ; arbitrage #700,
  *  2026-09-29). Une porte fermée bloque vue ET passage. Pour un levier/piège/scripted authored. */
@@ -555,11 +540,13 @@ export const setDoorSchema = nommerChamps(z.strictObject({
   open: z.boolean().optional(),
   revealed: z.boolean().optional(),
   attempted: z.boolean().optional(),
+  verrouille: z.literal(true).optional(),
 }).superRefine((v, ctx) => {
-  if (v.open === undefined && v.revealed === undefined && v.attempted === undefined) {
-    ctx.addIssue({ code: 'custom', path: ['open'], message: "setDoor : au moins l'un de `open`, `revealed` ou `attempted`" });
+  if (v.open === undefined && v.revealed === undefined && v.attempted === undefined && !v.verrouille) {
+    ctx.addIssue({ code: 'custom', path: ['open'], message: "setDoor : au moins l'un de `open`, `revealed`, `attempted` ou `verrouille`" });
   }
-}), { type: { label: "type"  }, x: { label: "abscisse" }, y: { label: "ordonnée" }, side: { label: "côté"  }, z: { label: "étage" }, open: { label: "ouvert" }, revealed: { label: "révélé" }, attempted: { label: "tentative effectuée" } });
+  if (v.open && v.verrouille) ctx.addIssue({ code: 'custom', path: ['verrouille'], message: 'setDoor : une porte qu’on verrouille (`verrouille`) ne s’ouvre pas (`open`)' });
+}), { type: { label: "type"  }, x: { label: "abscisse" }, y: { label: "ordonnée" }, side: { label: "côté"  }, z: { label: "étage" }, open: { label: "ouvert" }, revealed: { label: "révélé" }, attempted: { label: "tentative effectuée" }, verrouille: { label: "verrouillé" } });
 
 /** Le son joué, au registre audio : FORME DE SORTIE déclarée nue (patron `sortSchema`). */
 const sonJoueSchema: z.ZodType<string, string> = idDe('son');
@@ -633,18 +620,23 @@ export const openCharacterCreatorSchema = nommerChamps(z.strictObject({ type: z.
 /** LDB 22 l.5 ; LDB 23 l.5-19 */
 export const interludeSchema = nommerChamps(z.strictObject({ type: z.literal('interlude'), semaines: z.number().optional() }), { type: { label: "type"  }, semaines: { label: "semaines" } });
 
+/** Qui s'engage sans avance ni gages. MyEdO/game#7939 */
+const sansGages = { sansGages: z.literal(true).optional() };
+const SANS_GAGES = { sansGages: { label: 'sans gages', hint: 'Il suit pour sa part du butin, ou payé par un autre : ni avance ni gages' } };
+
 /** Engage à gages la personne `personne`, l'expert que connaît le preneur (`expert`, `Combatant.expertConnu`) ou le
  *  personnage `entite` de la scène, à son nom, son sexe et son parcours de carrière, et qui la quitte (MyEdO/game#7827), à gages
  *  ou, `sansGages`, sans avance ni gages (MyEdO/game#7939), dans la
- *  compagnie `compagnie`, par défaut celle du groupe : une semaine d'avance, sa carrière sous l'édition de la partie, un nom
+ *  compagnie `compagnie`, par défaut celle du porteur du Flow (`porteurDuFlow`), sinon celle du groupe : une semaine d'avance, sa carrière sous l'édition de la partie, un nom
  *  de son espèce ou celui de l'expert ; elle quitte l'établissement que `lieu` désigne. L'offre d'un
  *  établissement l'écrit sans `lieu` ni `compagnie`, que sa prise remplit (`avecLEtablissement`). LDB 75 l.5-7 ;
  *  CRB 101 l.13 ; MyEdO/game#7489 */
 export const engagerAGagesSchema = nommerChamps(z.strictObject({
   type: z.literal('engagerAGages'),
   personne: z.union([
-    executantSchema, nommerNoeud(z.literal('expert'), { label: 'expert connu' }),
-    nommerNoeud(nommerChamps(z.strictObject({ entite: ref(PERSONNAGES_DE_LA_SCENE), nom: z.string().min(1).optional(), sansGages: z.literal(true).optional() }), { entite: { label: 'personnage', texte: { regime: 'technique' } }, nom: { label: 'nom', hint: 'Le nom sous lequel il s’engage, quand la scène le montre sans', texte: { regime: 'designation' } }, sansGages: { label: 'sans gages', hint: 'Il suit pour sa part du butin, ou payé par un autre : ni avance ni gages' } }), { label: 'personnage de la scène' }),
+    nommerNoeud(nommerChamps(z.strictObject({ ...executantSchema.shape, ...sansGages }), { ...metaDesChamps(executantSchema, { exigees: true }), ...SANS_GAGES }), { label: 'personne' }),
+    nommerNoeud(z.literal('expert'), { label: 'expert connu' }),
+    nommerNoeud(nommerChamps(z.strictObject({ entite: ref(PERSONNAGES_DE_LA_SCENE), nom: z.string().min(1).optional(), ...sansGages }), { entite: { label: 'personnage', texte: { regime: 'technique' } }, nom: { label: 'nom', hint: 'Le nom sous lequel il s’engage, quand la scène le montre sans', texte: { regime: 'designation' } }, ...SANS_GAGES }), { label: 'personnage de la scène' }),
   ]),
   lieu: refDeLieuSchema.optional(),
   compagnie: compagnieDeLaPartieSchema.optional(),
@@ -659,6 +651,10 @@ export const franchirLaGardeSchema = nommerChamps(z.strictObject({ type: z.liter
 
 /** Lève le blocus du lieu `lieu` (`EtatDeJeu.blocus`) : l'aventure qui l'a repoussé. Lustria 87 l.75 */
 export const leverLeBlocusSchema = nommerChamps(z.strictObject({ type: z.literal('leverLeBlocus'), lieu: ref(LIEUX_DU_PROJET) }), { type: { label: "type" }, lieu: { label: "lieu", texte: { regime: "technique" } } });
+
+/** Change de `count` exemplaires de `objet` le coffre (`Compagnie.coffre`) de la compagnie du porteur du Flow, sinon de celle du groupe ; négatif, il
+ *  se refuse si elle ne les a pas. MyEdO/game#5215 */
+export const changerLeCoffreSchema = nommerChamps(z.strictObject({ type: z.literal('changerLeCoffre'), objet: ref('trapping'), count: nombreDUnitesSchema.refine((n) => n !== 0, { message: 'changerLeCoffre : un nombre non nul.' }) }), { type: { label: "type" }, objet: { label: "objet" }, count: { label: "nombre", hint: "Négatif : retiré du coffre" } });
 
 /** Un Effet `engendrer` désigne ce que rend son générateur, et rien d'autre : un personnage pour un PNJ, un lieu, facultatif,
  *  pour un établissement, un compagnon pour un tirage qui lie deux héros ; ses dés imposés sont ceux d'étapes du générateur,
@@ -736,8 +732,10 @@ export const startPursuitSchema = nommerChamps(z.strictObject({
   foes: listeSansCle(z.array(livingRefSchema)),
   encounter: ref(RENCONTRES_DE_LA_SCENE).optional(),
   rattrapes: executeesDe().optional(),
+  /** Ce qui s'y dit à l'issue : les poursuivis rejoints, ou semant leurs poursuivants. EDO 44 l.69 */
+  recit: nommerChamps(z.strictObject({ rejoints: ref(DIALOGUES_DE_LA_SCENE), semes: ref(DIALOGUES_DE_LA_SCENE) }), { rejoints: { label: 'les poursuivis rejoints', texte: { regime: 'technique' } }, semes: { label: 'les poursuivants semés', texte: { regime: 'technique' } } }).optional(),
   policy: pursuitPolicySchema.optional(),
-}).refine((e) => !e.rattrapes || (e.partyRole !== 'pursuing' && !e.encounter), { path: ['rattrapes'], message: '« rattrapes » vise des héros poursuivis, sans rencontre qui s’ouvre.' }), { type: { label: "type"  }, partyRole: { label: "rôle du groupe"  }, distance: { label: "distance" }, escapeAt: { label: "distance de fuite" }, skill: { label: "Compétence" }, foes: { label: "adversaires" }, encounter: { label: "rencontre" , texte: { regime: "technique"} }, rattrapes: { label: "ce que subit un héros rejoint" }, policy: { label: "décisions de poursuite" } });
+}).refine((e) => !e.rattrapes || (e.partyRole !== 'pursuing' && !e.encounter), { path: ['rattrapes'], message: '« rattrapes » vise des héros poursuivis, sans rencontre qui s’ouvre.' }).refine((e) => !e.recit || (!e.rattrapes && !e.encounter), { path: ['recit'], message: '« recit » tient lieu de rencontre et de « rattrapes ».' }), { type: { label: "type"  }, partyRole: { label: "rôle du groupe"  }, distance: { label: "distance" }, escapeAt: { label: "distance de fuite" }, skill: { label: "Compétence" }, foes: { label: "adversaires" }, encounter: { label: "rencontre" , texte: { regime: "technique"} }, rattrapes: { label: "ce que subit un héros rejoint" }, recit: { label: "ce qui se dit à l’issue" }, policy: { label: "décisions de poursuite" } });
 
 /** Ouvre les JEUX DE TAVERNE (`NADJ 54`, option `jeux-de-taverne`) — à poser sur un choix de dialogue
  *  d'aubergiste (« Une partie ? ») ou une entité de taverne. Sans effet si l'option est éteinte. */
@@ -746,42 +744,6 @@ export const openTavernGamesSchema = nommerChamps(z.strictObject({ type: z.liter
 /** Ouvre la CARTE DU MONDE (#T2) — à poser sur la porte/route d'un lieu (« partir en voyage »).
  *  Sans effet si le projet n'a pas de carte ou en combat. */
 export const openWorldMapSchema = nommerChamps(z.strictObject({ type: z.literal('openWorldMap') }), { type: { label: "type"  } });
-
-/** Dote le groupe d'un NAVIRE DE CAMPAGNE (`state.vessel`, `MDG 59-81`) — à poser quand le groupe
- *  reçoit/achète un bateau (don d'un patron, chantier). `navire` désigne une entrée de `vehicles.json`
- *  (facette `ship`) ; Moral et Blessures de coque INITIAUX authorés (coque neuve = pas de `blessures`).
- *  Le navire survit aux jours et aux combats (le voyage maritime et le Port en repartent). */
-export const setVesselSchema = nommerChamps(z.strictObject({
-  type: z.literal('setVessel'),
-  navire: ref(idDe('navire', undefined, { nue: true })),
-  label: z.string().optional(),
-  morale: z.number().optional(),
-  hullCurrent: z.number().optional(),
-  hullMax: z.number().optional(),
-  saboteurDR: z.number().optional(),
-  waterLitres: z.number().optional(),
-  vivre: ref('trapping').optional(),
-  provisions: z.number().int().min(0).optional(),
-  crew: z.array(crewHireSchema).optional(),
-}).superRefine(refuserLeVivreDuNavire).check(controleDuVivreDeCale), { type: { label: "type"  }, navire: { label: "navire" }, label: { label: "libellé" , texte: { regime: "designation"} }, morale: { label: "moral" }, hullCurrent: { label: "coque actuelle" }, hullMax: { label: "coque maximale" }, saboteurDR: { label: "DR de sabotage" }, waterLitres: { label: "eau en litres" }, vivre: { label: "vivre de la cale", texte: { regime: "technique", usage: "référence mécanique résolue au catalogue" } }, provisions: { label: "rations (jours-homme)" }, crew: { label: "équipage" } });
-
-/** AJUSTE le navire de campagne EXISTANT (#233) — patch des SEULS champs fournis, contrairement à
- *  `setVessel` (remplacement total : effacerait Humeur de Manann/dégâts/Moral accumulés). À poser
- *  sur un événement narratif qui touche PARTIELLEMENT le navire (ex. démasquage d'un saboteur qui
- *  remet `saboteurDR` à 0 sans réinitialiser le reste). Sans navire de campagne → no-op journalisé. */
-export const adjustVesselSchema = nommerChamps(z.strictObject({
-  type: z.literal('adjustVessel'),
-  label: z.string().optional(),
-  morale: z.number().optional(),
-  hullCurrent: z.number().optional(),
-  hullMax: z.number().optional(),
-  saboteurDR: z.number().optional(),
-  waterLitres: z.number().optional(),
-  vivre: ref('trapping').optional(),
-  provisions: z.number().int().min(0).optional(),
-  crew: z.array(crewHireSchema).optional(),
-}).refine(({ type: _type, label, crew, ...valeurs }) => !!label?.trim() || !!crew?.length || Object.values(valeurs).some((v) => v !== undefined),
-  { message: 'Un ajustement du navire porte au moins un champ à ajuster.' }).superRefine(refuserLeVivreDuNavire).check(controleDuVivreDeCale), { type: { label: "type"  }, label: { label: "libellé" , texte: { regime: "designation"} }, morale: { label: "moral" }, hullCurrent: { label: "coque actuelle" }, hullMax: { label: "coque maximale" }, saboteurDR: { label: "DR de sabotage" }, waterLitres: { label: "eau en litres" }, vivre: { label: "vivre de la cale", texte: { regime: "technique", usage: "référence mécanique résolue au catalogue" } }, provisions: { label: "rations (jours-homme)" }, crew: { label: "équipage" } });
 
 export const endDialogueSchema = nommerChamps(z.strictObject({ type: z.literal('endDialogue') }), { type: { label: "type"  } });
 
@@ -957,6 +919,7 @@ export type Effect =
   | z.infer<typeof grantFavorSchema>
   | z.infer<typeof leverLaRuineSchema>
   | z.infer<typeof leverLeBlocusSchema>
+  | z.infer<typeof changerLeCoffreSchema>
   | z.infer<typeof franchirLaGardeSchema>
   | z.infer<typeof engendrerSchema>
   | z.infer<typeof intriguerSchema>
@@ -1044,6 +1007,7 @@ export const effectSchema: z.ZodType<Effect> = z.lazy(() =>
     grantFavorSchema,
     leverLaRuineSchema,
     leverLeBlocusSchema,
+    changerLeCoffreSchema,
     franchirLaGardeSchema,
     engendrerSchema,
     intriguerSchema,
@@ -1139,6 +1103,7 @@ nommerEffet(restoreFortuneSchema, "Regagner la Chance");
 nommerEffet(grantFavorSchema, "Accorder une Faveur");
 nommerEffet(leverLaRuineSchema, "Lever la ruine d’une colonie");
 nommerEffet(leverLeBlocusSchema, "Lever le blocus d’un port");
+nommerEffet(changerLeCoffreSchema, "Changer la réserve de la compagnie");
 nommerEffet(franchirLaGardeSchema, "Franchir la garde d’un site");
 nommerEffet(engendrerSchema, "Tirer un générateur");
 nommerEffet(intriguerSchema, "Intriguer");

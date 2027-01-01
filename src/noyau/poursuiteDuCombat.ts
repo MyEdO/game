@@ -39,6 +39,7 @@ import { tileFromKey, tileKey, type Pt } from './monde/path';
 import { poseEn } from './monde/poseDuCorps';
 import type { Scene } from './monde/scene';
 import { tientSonCamp } from './objectifDeBataille';
+import { placerLeCouple } from './monde/spawn';
 import { isMount, mountOf, mouvementDeMarche, movementRemaining } from './mount';
 import { tenuParUnSiege } from './coureurs';
 import { type DepartDuPlateau } from './poursuiteComplexe';
@@ -146,7 +147,7 @@ export function poserPresDe(scene: Scene, battle: BattleState, c: Combatant, cen
     return libre ? centre : freeTilesNear(scene, battle, centre, 1, corps, cat)[0];
   };
   const pos = place();
-  if (pos) for (const x of [c, corps]) x.pos = { ...pos };
+  if (pos) placerLeCouple(battle, scene, c, pos, cat);
 }
 
 /** L'occasion unique des poursuivants lancés sans les leurs contre la `proie`, sous la règle aux Obstacles. CRB 032 l.126 */

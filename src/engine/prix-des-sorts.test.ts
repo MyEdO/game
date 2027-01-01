@@ -24,7 +24,7 @@ const sort = (id: string, famille: Sort['famille'], domaine?: string): Sort => (
   id, type: 'spells', label: id, ecole: 'sort', famille, subType: null, ...(domaine ? { domain: { id: domaine } } : {}), cn: 4, range: null, target: null, duration: null, desc: 'Sort de test.', source,
 } as Sort);
 const talent = (id: string, castingKind: NonNullable<Talent['combat']>['castingKind'], apprentissage: Bareme): Talent =>
-  ({ id, type: 'talents', label: id, source, max: null, test: null, combat: { castingKind, apprentissage } });
+  ({ id, type: 'talents', label: id, source, max: null, combat: { castingKind, apprentissage } });
 
 const [ARCANES, CHAOS, INVOCATION, MINEURE, SORCIER, ARCANES_LDB, CHAOS_LDB, INVOCATION_LDB, MINEURE_LDB] =
   ['arcanes', 'chaos', 'invocation', 'mineure', 'sorcier', 'arcanes-ldb', 'chaos-ldb', 'invocation-ldb', 'mineure-ldb'].map((n) => idDeFixture('talent', `${n}-de-test`));

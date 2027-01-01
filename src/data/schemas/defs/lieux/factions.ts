@@ -9,6 +9,8 @@
 import { z } from 'zod';
 import { document } from '../../grammaire/document';
 import { listeCle } from '../../grammaire/collection-cle';
+import { finsDeCaptiviteSchema } from '../../grammaire/captivite';
+import { variante } from '../../grammaire/meta';
 import { accueilSchema, relationSchema } from '../../grammaire/faction';
 import {
   recordDIds,
@@ -43,9 +45,14 @@ const doc = document(
      *  relèvent pas de la justice. DSLF 091 */
     delits: ref('table', undefined, 'tiree').optional(),
     /** Ce que la faction fait de ses prisonniers au bout du temps qu'elle attend leur rançon (`noyau/captifs.ts`) : les enrôler, les
-     *  vendre sans demander rançon, ou les renvoyer ; absente : elle n'en fait pas, et n'en est pas faite. DSLF 086 l.11 ; Lustria 39 l.49 ;
-     *  MyEdO/game#7707 ; MyEdO/game#8019 */
-    captifs: enumNomme({ rancon: 'Les renvoyer', enrolement: 'Les enrôler', vente: 'Les vendre' }).optional(),
+     *  vendre sans demander rançon, ou les renvoyer ; ou les Activités `voies` qui finissent leur captivité, au choix de qui les garde, à la place de l'enrôlement et de la justice, la première menée
+     *  par l'IA, sauf si elle les `renvoie` ; absente : elle n'en fait pas, et n'en est pas faite. DSLF 086 l.11 ; Lustria 39 l.49 ; MyEdO/game#7707 ; MyEdO/game#8019 ; MyEdO/game#5215 */
+    captifs: z.union([
+      variante('Un seul sort', enumNomme({ rancon: 'Les renvoyer', enrolement: 'Les enrôler', vente: 'Les vendre' })),
+      variante('Des Activités au choix', finsDeCaptiviteSchema),
+    ]).optional(),
+    /** Les Activités par où une compagnie de la faction se sert de son coffre (`noyau/affairesDuCoffre.ts`) ; absentes : elle ne fait que le vendre. MyEdO/game#5215 */
+    usages: refs('activity', { min: 1 }).optional(),
     /** La faction met à sac les lieux qu'elle prend de force (`noyau/priseDuLieu.ts`). EER 068 l.51 ; MyEdO/game#7713 */
     sac: z.literal(true).optional(),
     /** Les accords que la faction passe (`noyau/accords.ts`) ; absente : elle ne traite avec personne. LDB 54 l.84-86 ; MSR 80 l.73 ; MyEdO/game#7712 */
@@ -85,6 +92,7 @@ const doc = document(
     justice: { label: 'Fait la loi', hint: 'La table jouée pour chaque criminel que ses compagnies battent' },
     delits: { label: 'Délits', hint: 'La table que tire sa compagnie quand elle sévit ; vide, la faction ne relève pas de la justice' },
     captifs: { label: 'Prisonniers', hint: 'Ce qu’elle fait de ceux que nul ne rachète ; vide, elle ne prend personne et nul ne la prend' },
+    usages: { label: 'Usages de la réserve', hint: 'Les Activités par où sa compagnie se sert de ce qu’elle a mis en réserve', texte: { regime: 'technique' } },
     sac: { label: 'Met à sac', hint: 'Un lieu qu’elle prend de force est pillé' },
     traite: { label: 'Traite', hint: 'Les accords qu’elle passe avec d’autres ; vide, elle ne traite avec personne' },
     penchants: { label: 'Ce dont elle se soucie', hint: 'Ce qu’elle bâtit d’abord aux lieux qu’elle tient' },

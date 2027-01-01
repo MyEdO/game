@@ -1,5 +1,7 @@
 /** LE GUIDE DEVANT LA PAGE (MyEdO/game#5215) : la première bulle non lue dont la cible se voit se pose à côté d'elle, une fois. Elle est lue quand le joueur touche ce qu'elle
  *  montre, la ferme, ou qu'elle l'a eu sous les yeux et que sa cible s'en va. Ce qui est lu se garde sur cette machine. */
+import { reglerUnePreference, tutorielAllume } from '../../src/hote/preferences';
+import { choixGarde } from '../../src/hote/stockageWeb';
 import { apparenceDuGuide, type Bulle, type Guide } from '../../src/hote/guide';
 import { t } from '../../src/i18n';
 import { ecrireLeTexte, lireTableau, type Stockage } from '../../src/lib/stockage';
@@ -7,12 +9,20 @@ import { monterLeGabarit } from '../kit/gabarits';
 import type { DessinsDeLHote } from '../kit/elements';
 import type { VueDuGuide } from '../kit/guide';
 import { poserLEcran } from '../kit/pose';
-import { poserLesInsecables } from '../kit/survols';
+import { mettreEnForme } from '../kit/survols';
 import { portraitDePnj } from './page';
 
 const CLE = 'wfrp4.guide';
-/** La bulle qu'on a tue pour toutes. */
-const TOUTES = '*';
+/** La semaine 0 déjà vécue ou passée sur cette machine : une autre partie commence au choix du niveau, d'où elle se rejoue. */
+export const vecue = choixGarde('wfrp4.semaineZero', ['due', 'faite'], 'due');
+/** Oublie, le tutoriel éteint, ce que le joueur en a lu et vécu : rallumé, il se redit entier. */
+export function oublierLeTutoriel(stockage: Stockage | null): void {
+  if (tutorielAllume()) return;
+  if (lireTableau(stockage, CLE)?.length) ecrireLeTexte(stockage, CLE, '[]');
+  if (vecue.lire() === 'faite') vecue.choisir('due');
+}
+/** La semaine 0 attend-elle le joueur ? */
+export const semaineZeroDue = (): boolean => tutorielAllume() && vecue.lire() === 'due';
 /** Combien de temps (ms) après qu'elle a changé la page est relue, et depuis quand une bulle posée passe pour lue si sa cible s'en va. */
 const CADENCE_MS = 200, LECTURE_MS = 2500;
 
@@ -43,11 +53,13 @@ function cibleVue({ cible }: Bulle): Boite | null {
   return null;
 }
 
-/** Suit la page pour y dire les bulles de `guide` ; `semaineZero` : la semaine 0 est en cours, que `passer` arrête ;
- *  quand elle commence, toutes se redisent. */
-export function suivreLeGuide(guide: Guide, { stockage, dessins, vie, semaineZero, passer }: { stockage: Stockage | null; dessins: DessinsDeLHote; vie: AbortSignal; semaineZero: () => boolean; passer: () => void }): void {
+/** Suit la page pour y dire les bulles de `guide` ; `semaineZero` : la semaine 0 est en cours, que `passer` arrête, une seconde fois demandé si elle est `enCombat` ;
+ *  quand elle commence, toutes se redisent ; il se tait tant que `tu` le dit. */
+export function suivreLeGuide(guide: Guide, { stockage, dessins, vie, tu = () => false, semaineZero, enCombat, passer }: { stockage: Stockage | null; dessins: DessinsDeLHote; vie: AbortSignal; tu?: () => boolean; semaineZero: () => boolean; enCombat: () => boolean; passer: () => void }): void {
   let lues = new Set(lireTableau(stockage, CLE)?.map(String));
   let enSemaineZero = false;
+  /** Passer quitterait un combat : le joueur doit encore le confirmer. */
+  let aConfirmer = false;
   let montree: { bulle: Bulle; depuis: number; boite: string } | null = null;
   const racine = document.createElement('div');
   racine.className = 'gs-devant gs-chrome gs-guide';
@@ -65,18 +77,20 @@ export function suivreLeGuide(guide: Guide, { stockage, dessins, vie, semaineZer
   const poserLeGuide = (id: string, vue: VueDuGuide, placer?: () => void) => {
     if (pose === id) return placer?.();
     pose = id;
-    poserLEcran(racine, monterLeGabarit('guideDevantLaPage', vue, dessins), { apres: (r) => { poserLesInsecables(r); placer?.(); } });
+    poserLEcran(racine, monterLeGabarit('guideDevantLaPage', vue, dessins), { apres: (r) => { mettreEnForme(r); placer?.(); } });
   };
+  const gestesPourPasser = () => (aConfirmer ? [{ nom: t('ecran.guide.quitterLeCombat'), attrs: 'data-guide="passer"' }, { nom: t('ecran.guide.rester'), attrs: 'data-guide="rester"' }]
+    : [{ nom: t(semaineZero() ? 'ecran.guide.passer' : 'ecran.guide.taire'), attrs: 'data-guide="passer"' }]);
   const poser = (bulle: Bulle, boite: Boite) => {
     const marge = 6, serie = guide.bulles.filter((b) => b.serie && b.serie === bulle.serie);
-    const cle = [bulle.id, boite.left, boite.top, boite.width, boite.height, innerWidth, innerHeight].map((v) => (typeof v === 'number' ? Math.round(v) : v)).join();
+    const cle = [bulle.id, boite.left, boite.top, boite.width, boite.height, innerWidth, innerHeight, String(aConfirmer)].map((v) => (typeof v === 'number' ? Math.round(v) : v)).join();
     if (montree?.boite === cle) return;
     montree = { bulle, depuis: montree?.bulle.id === bulle.id ? montree.depuis : performance.now(), boite: cle };
     racine.hidden = false;
-    poserLeGuide(`${bulle.id} ${semaineZero()}`, {
+    poserLeGuide(`${bulle.id} ${semaineZero()} ${aConfirmer}`, {
       parole: {
         nom: guide.qui.label, portrait, texte: bulle.texte, ...(serie.length > 1 ? { rang: { n: serie.indexOf(bulle) + 1, sur: serie.length } } : {}),
-        gestes: [{ nom: t(semaineZero() ? 'ecran.guide.passer' : 'ecran.guide.taire'), attrs: 'data-guide="passer"' }, { nom: t('ecran.guide.compris'), attrs: 'data-guide="compris"' }],
+        gestes: [...gestesPourPasser(), ...(aConfirmer ? [] : [{ nom: t('ecran.guide.compris'), attrs: 'data-guide="compris"' }])],
       },
     }, () => {
       const parole = racine.querySelector<HTMLElement>('.gs-parole')!, { x, y, pointe } = placerLaBulle(boite, { largeur: parole.offsetWidth, hauteur: parole.offsetHeight }, { largeur: innerWidth, hauteur: innerHeight });
@@ -85,18 +99,28 @@ export function suivreLeGuide(guide: Guide, { stockage, dessins, vie, semaineZer
       Object.assign(racine.querySelector<HTMLElement>('.gs-pointe')!.style, { left: `${pointe.x}px`, top: `${pointe.y}px` });
     });
   };
-  /** Sans bulle, la semaine 0 garde de quoi la passer. */
+  /** Sans bulle, la semaine 0 garde de quoi la passer, sauf devant ce que le joueur a ouvert pour lire. */
   const seule = () => {
     montree = null;
-    racine.hidden = !semaineZero();
-    if (!racine.hidden) poserLeGuide('', { gestes: [{ nom: t('ecran.guide.passer'), attrs: 'data-guide="passer"' }] });
+    racine.hidden = !semaineZero() || [...document.querySelectorAll('.gs-pause, .gs-fiche, .gs-combat > :is(.gs-liste, .gs-chronique)')].some((e) => e.getClientRects().length);
+    if (!racine.hidden) poserLeGuide(String(aConfirmer), { gestes: gestesPourPasser() });
   };
   const suivre = () => {
     if (document.hidden) return;
+    if (tu()) {
+      montree = null;
+      racine.hidden = true;
+      return;
+    }
+    if (!enCombat()) aConfirmer = false;
     if (semaineZero() && !enSemaineZero) lues = new Set();
     enSemaineZero = semaineZero();
-    const dues = lues.has(TOUTES) ? [] : guide.bulles.filter((b) => !lues.has(b.id) && (!b.quand || (b.quand === 'semaineZero') === semaineZero()));
-    if (montree) {
+    if (!tutorielAllume()) {
+      lues = new Set();
+      oublierLeTutoriel(stockage);
+    }
+    const dues = !tutorielAllume() ? [] : guide.bulles.filter((b) => !lues.has(b.id) && (!b.quand || (b.quand === 'semaineZero') === semaineZero()));
+    if (montree && dues.includes(montree.bulle)) {
       const { bulle, depuis } = montree, vue = cibleVue(bulle);
       if (vue) return poser(bulle, vue);
       if (performance.now() - depuis > LECTURE_MS) lire(bulle.id);
@@ -108,9 +132,12 @@ export function suivreLeGuide(guide: Guide, { stockage, dessins, vie, semaineZer
     seule();
   };
   document.addEventListener('click', (e) => {
-    const cible = e.target as Element, geste = cible.closest<HTMLElement>('[data-guide]')?.dataset.guide;
-    if (geste === 'passer' && semaineZero()) { montree = null; passer(); }
-    else if (geste === 'passer') lire(TOUTES);
+    const cible = e.target as Element, geste = racine.contains(cible) ? cible.closest<HTMLElement>('[data-guide]')?.dataset.guide : undefined;
+    if (tu()) return;
+    if (geste === 'passer' && semaineZero() && enCombat() && !aConfirmer) aConfirmer = true;
+    else if (geste === 'rester') aConfirmer = false;
+    else if (geste === 'passer' && semaineZero()) { montree = null; aConfirmer = false; passer(); }
+    else if (geste === 'passer') reglerUnePreference(stockage, 'tutoriel', false);
     else if (montree && (geste === 'compris' || cible.closest(montree.bulle.cible))) lire(montree.bulle.id);
     else return;
     suivre();

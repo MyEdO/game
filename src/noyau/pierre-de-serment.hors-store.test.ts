@@ -15,7 +15,7 @@ import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import { combatConditionCtx } from './combat/flowEval';
 import { surnombreSubi } from './combat/surnombre';
-import { simpleTriggeredTestStep, withDerivedStake } from './combat/triggeredTest';
+import { simpleTriggeredTestStep, withDerivedStake } from './combat/jetDuTestDeclenche';
 import { attackEnv } from './combat/environnement';
 import { refusDeConsommer } from './verdictDeConsommation';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';

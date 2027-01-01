@@ -85,6 +85,7 @@ function formuleEnMots(f: Formula, regles: string[] | null, cat: Catalogue): str
   if ('paDuBouclier' in f) return t('codex.f.paDuBouclier');
   if ('movement' in f) return t('codex.f.mouvement');
   if ('cransSousLaTaille' in f) return t('codex.f.cransSousLaTaille', { taille: SIZE_LABEL[f.cransSousLaTaille] });
+  if ('skillOf' in f) return t('codex.f.skillOf', { nom: refLabel('skills', f.skillOf, undefined, cat) });
   if ('niveauDuTalent' in f) return t('codex.f.niveauDuTalent', { talent: refLabel('talents', f.niveauDuTalent, undefined, cat) });
   if ('tailleDuLieu' in f) return t('codex.f.tailleDuLieu');
   if ('presents' in f) return t('codex.f.presents', { rayon: formuleEnMots(f.presents.radiusM, regles, cat) });

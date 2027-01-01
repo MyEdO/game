@@ -7,14 +7,30 @@
  */
 import { COEURS_DE_REGLES } from '../../src/hote/partie';
 import { portesDuVisiteur, preparerVilleDuCommun } from '../../src/hote/partieDuCommun';
+import { dessinDeVille } from '../../src/hote/dessinDeVille';
 import type { TerrainEnVue } from '../../src/hote/projection';
+import { t } from '../../src/i18n';
 import type {
-  AdresseDeVille, BaseServie, COURBES, Habitant, ImmersionMontee, ModeleServi, Panorama, PresenceAuPoste, Reglages, Servis, ServiceDeVisite, VueDeLOeil,
+  AdresseDeVille,
+  BaseServie,
+  COURBES,
+  Habitant,
+  ImmersionMontee,
+  ModeleServi,
+  Panorama,
+  PresenceAuPoste,
+  Reglages,
+  Servis,
+  VueDeLOeil,
+  Ville,
 } from '../immersion/immersion';
 import { vuesDuPlan, vuesDuTrace, type Batiment, type Emprise, type RepereTrace } from './documentEmprises';
 import type { ClimatDePartie, ClimatInitial } from './climatDeVisite';
+import { placeDuGroupe, suivreLeGroupe, type GroupeEnVisite } from './groupeEnVille';
+import { tenirLesParoles } from './parolesEnVille';
 import { densiteDeLEcran } from '../kit/effets';
-import { esc, plaque } from '../kit/kit';
+import { esc } from '../kit/kit';
+import { outilDeScene } from '../kit/piecesDeScene';
 
 /** Les scénarios dont la planche a des vues (`vues/<id>.json`). */
 const SCENARIOS = ['rue-ornee', 'fenetre-ecuries'];
@@ -83,8 +99,10 @@ export interface Visite {
   adresse?: string;
   panorama?: string;
   climat?: ClimatDePartie;
-  service?: ServiceDeVisite;
   auPoste?: PresenceAuPoste;
+  groupe?: GroupeEnVisite;
+  /** Le nom d'un lieu de la carte. */
+  nommer?: (lieu: string) => string | undefined;
 }
 
 /** Le tracé de l'Atelier que montre son aperçu : la ville lue, ses emprises et ses bâtiments en mémoire, son repère et
@@ -141,7 +159,7 @@ export async function ouvrirLaScene(racine: HTMLElement, visite: Visite, courbe:
     racine.append(rue);
   }
   const bestiaire = !donnees && id === BESTIAIRE;
-  const partie = donnees ? donnees.ouvrir() : bestiaire && visite.profil !== undefined
+  const partie = donnees ? donnees.ouvrir(visite.groupe?.carnet().portes) : bestiaire && visite.profil !== undefined
     ? scenarios!.partieDuBestiaire(visite.profil, visite.comparer, visite.coeur) : scenarios!.partieDuScenario(id);
   let immersion: ImmersionMontee | undefined;
   function fermer() {
@@ -161,7 +179,8 @@ export async function ouvrirLaScene(racine: HTMLElement, visite: Visite, courbe:
     const projection = scene ? { ...etat, scene }
       : bestiaire && visite.profil !== undefined ? { ...etat, party: [] } : etat;
     const actionner = portesDuVisiteur(partie, scene);
-    const depart = apercu ? prises[index].case : ville?.adresses.find((a) => a.id === visite.adresse)?.arrivee ?? prises[index].case;
+    const reprise = visite.groupe && ville ? placeDuGroupe(visite.groupe, ville.adresses) : null;
+    const depart = apercu ? prises[index].case : reprise ?? ville?.adresses.find((a) => a.id === visite.adresse)?.arrivee ?? prises[index].case;
     const ciel = climat?.climatDeVisite(climat.initial, etat.catalogue, visite.climat);
     const reglages: Reglages = {
       instantDuBestiaire: bestiaire && visite.profil !== undefined ? visite.instantDuBestiaire : undefined,
@@ -170,18 +189,27 @@ export async function ouvrirLaScene(racine: HTMLElement, visite: Visite, courbe:
         const joue = actionner(porte, pied);
         if ('refus' in joue) return joue.refus;
         immersion!.accorderLesPortes(joue.scene);
+        visite.groupe?.noter({ portes: joue.scene.flags });
         return null;
       },
     };
+    let ecouter: ReturnType<typeof tenirLesParoles> | undefined;
+    /** Un habitant se note une fois, à son premier mot. */
+    const aborder: Ville['aborder'] = (habitant, adresse) => {
+      const id = habitant?.id, connus = visite.groupe?.carnet().habitants;
+      if (id !== undefined && connus && !connus.includes(id)) visite.groupe!.noter({ habitants: [...connus, id] });
+      ecouter?.(habitant, adresse);
+    };
     if (apercu && visite.ville && !autonome && !ville) ressources.releve = dossierDuReleve(visite.ville);
     const montee = immersion = await monterLImmersion(rue, projection, ressources, reglages,
-      ville && { base: ville.base, adresses: ville.adresses, habitants: trace?.habitants, signal, service: visite.service, auPoste: visite.auPoste }, avancer);
+      ville && { base: ville.base, adresses: ville.adresses, habitants: trace?.habitants, signal, auPoste: visite.auPoste, aborder, sOffre: visite.groupe?.sOffre }, avancer);
     await respirer();
     signal.throwIfAborted();
     if (bestiaire && !montee.cadrerLeBestiaire) throw new Error('Aucun modèle 3D disponible pour cette rencontre du bestiaire.');
     const vues = bestiaire && visite.profil !== undefined ? montee.cadrerLeBestiaire!(visite.profil, prises, aspect, visite.comparer) : prises;
     montee.poser(vues[index]);
-    if (ville && ciel && !apercu) ville.visiterLaVille({ racine, immersion: montee, vues, visite, ciel, signal, planche, panoramas: ville.panoramas });
+    if (ville) ecouter = tenirLesParoles(racine, montee, visite.groupe, signal);
+    if (ville && ciel && !apercu) ville.visiterLaVille({ racine, immersion: montee, trace: dessinDeVille(etat.scene!, montee.adresses), ville: donnees!.ville.label, vues, visite, ciel, signal, planche, panoramas: ville.panoramas, reprise });
     signal.addEventListener('abort', fermer, { once: true });
     return { immersion: montee, ciel, vues, repere: trace?.repere, selection: trace?.cible.id };
   } catch (e) {
@@ -199,14 +227,17 @@ export async function ouvrirLaVilleDuCombat(racine: HTMLElement, etat: NonNullab
   return monterLImmersion(racine, etat, ressources, { courbe: 'aucune', controle: false, ...selonLAppareil(), depart }, undefined, avancer);
 }
 
-export async function ouvrirLaVisite(racine: HTMLElement, visite: Visite, signal: AbortSignal, avancer: (part: number) => void): Promise<void> {
-  await ouvrirLaScene(racine, visite, 'aucune', false, signal, false, undefined, avancer);
+/** Ouvre `visite` dans `racine`, ce que le groupe y découvre dit à `annoncer` ; rend ce qui note sa place. */
+export async function ouvrirLaVisite(racine: HTMLElement, visite: Visite, signal: AbortSignal, avancer: (part: number) => void, annoncer: (texte: string) => void): Promise<() => void> {
+  const { immersion } = await ouvrirLaScene(racine, visite, 'aucune', false, signal, false, undefined, avancer);
+  if (!visite.groupe) return () => {};
+  return suivreLeGroupe(immersion, visite.groupe, () => !racine.closest('[hidden]'), (vus) => annoncer(vus.map(({ quoi, nom }) => t(`ecran.visite.${quoi}`, { nom })).join('. ')), signal);
 }
 
 export function proposerLesVues(liens: HTMLElement, { vues, immersion, ciel, repere, selection }: Awaited<ReturnType<typeof ouvrirLaScene>>, signal: AbortSignal) {
-  liens.insertAdjacentHTML('beforeend', vues.map((v) => plaque(esc(v.nom), `data-vue="${esc(v.nom)}"`, { taille: 'petite' })).join(''));
+  liens.insertAdjacentHTML('beforeend', vues.map((v) => outilDeScene({ nom: v.nom, attrs: `data-vue="${esc(v.nom)}"` })).join(''));
   if (ciel) {
-    liens.insertAdjacentHTML('beforeend', plaque('Heure', 'data-horloge title="Heure et météo" aria-expanded="false"', { taille: 'petite' }));
+    liens.insertAdjacentHTML('beforeend', outilDeScene({ nom: 'Heure', attrs: 'data-horloge title="Heure et météo" aria-expanded="false"' }));
     ciel.monter(liens, signal);
   }
   liens.addEventListener('click', (e) => {
@@ -250,7 +281,7 @@ export async function monterLaPlanche(racine: HTMLElement, parametres: URLSearch
   document.body.dataset.pret = 'oui';
   if (releve) return;
   const liens = document.createElement('nav');
-  liens.className = 'vues-de-l-immersion';
+  liens.className = 'vues-de-l-immersion en-scene gs-commandes';
   proposerLesVues(liens, scene, vie.signal);
   racine.append(liens);
 }

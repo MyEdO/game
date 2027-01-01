@@ -8,6 +8,7 @@ import type { Id } from '../grammaire/ref';
 import { actorRefSchema, partyWhoSchema, startleCauseSchema, type Condition } from '../grammaire/mecanique/conditions';
 import { armeAdverseSchema, hitLocationSchema, marqueurDeGroupeSchema } from '../grammaire/valeurs/armure';
 import { ouvrageSchema } from '../grammaire/valeurs/enums';
+import { saisonSchema } from '../grammaire/valeurs/meteo';
 import { collectionDuCatalogue, type Catalogue, type EntreeDuDataset } from './catalogue';
 import {
   actionSemee,
@@ -48,6 +49,7 @@ export function recastSousCatalogue(cond: Condition, kind: Condition['kind'], ca
     case 'etat': return cond.kind === 'etat' ? cond : { kind: 'etat', etat: '' };
     case 'compare': return cond.kind === 'compare' ? cond : { kind: 'compare', subject: { who: ACTEUR, field: 'woundsCurrent' }, op: '>=', value: 1 };
     case 'slThreshold': return cond.kind === 'slThreshold' ? cond : { kind: 'slThreshold', op: '>=', value: 6 };
+    case 'testReussi': return { kind: 'testReussi' };
     case 'maladresse': case 'double': return { kind };
     case 'incantationCritique': return { kind: 'incantationCritique' };
     case 'touches': return cond.kind === 'touches' ? cond : { kind: 'touches', op: '>=', value: 1 };
@@ -87,6 +89,7 @@ export function recastSousCatalogue(cond: Condition, kind: Condition['kind'], ca
       return terrain && { kind, who: ACTEUR, est: [terrain.id] };
     }
     case 'pleinAir': case 'dansLaBrume': case 'calculDHumeur': case 'seul': return { kind };
+    case 'saison': return cond.kind === kind ? cond : { kind, parmi: [saisonSchema.options[0]] };
     case 'milieu': {
       if (cond.kind === kind) return cond;
       const [milieu] = collectionDuCatalogue('milieux', cat);
@@ -138,6 +141,7 @@ export function recastSousCatalogue(cond: Condition, kind: Condition['kind'], ca
     case 'forceDuCamp': return cond.kind === kind ? cond : { kind, camp: 'ennemis', atOrBelowPercent: 50 };
     case 'lieuTenu': return cond.kind === kind ? cond : { kind, camp: 'groupe', zone: { id: '' }, rounds: 1 };
     case 'surLesEaux': return cond.kind === kind ? cond : { kind };
+    case 'nearestAlly': return cond.kind === 'nearestAlly' ? cond : { kind: 'nearestAlly', op: '>', value: 5 };
     case 'nearestFoe': return cond.kind === 'nearestFoe' ? cond : { kind: 'nearestFoe', op: '<=', value: 3 };
     case 'capability': return cond.kind === 'capability' ? cond : { kind: 'capability', who: ACTEUR, id: 'braveheart', op: '>=', value: 1 };
     case 'relation': return cond.kind === 'relation' ? cond : { kind: 'relation', who: ACTEUR, is: 'adversaire' };
@@ -247,6 +251,10 @@ export function recastSousCatalogue(cond: Condition, kind: Condition['kind'], ca
       if (cond.kind === kind) return cond;
       const id = factionSemee(cat);
       return id === undefined ? undefined : { kind, faction: { id }, min: 1 };
+    }
+    case 'coffre': {
+      if (cond.kind === kind) return cond;
+      return { kind, objet: { id: objetSeme(cat) as Id<'trapping'> }, min: 1 };
     }
     case 'regle': {
       if (cond.kind === kind) return cond;

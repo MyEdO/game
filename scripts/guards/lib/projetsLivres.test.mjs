@@ -3,11 +3,14 @@
 // qui le parcourent.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { cheminsDesProjetsLivres, listerProjetsLivres, PROJETS_LIVRES } from './projetsLivres.mjs'
+import { serialiserLaComposition } from '../../../src/data/schemas/serialize.ts'
+import { cheminsDuCorpus } from './lister.mjs'
+import { porteDeTousLesProjets } from './porteDesProjets.mjs'
+import { cheminsDesProjetsLivres, COMPOSITIONS_DES_PROJETS, listerProjetsLivres, PROJETS_LIVRES } from './projetsLivres.mjs'
 import { CORPUS_DU_COMMUN, paquetsDuCommun } from './paquetsDuCommun.mjs'
 
 /** Un dépôt de fixture : deux paquets au suffixe du descripteur, dont un en sous-dossier, et un JSON qui n'en est pas un ;
@@ -54,4 +57,12 @@ test('une racine SANS le dossier du corpus LÈVE, jamais un corpus vide', () => 
   assert.equal(existsSync(racine), false, 'la racine du contrat doit être ABSENTE')
   assert.throws(() => listerProjetsLivres(racine))
   assert.throws(() => paquetsDuCommun(racine))
+})
+
+test('la composition d’un projet se réécrit à l’octet, telle que l’atelier du Compendium l’écrit (#5218)', () => {
+  const depot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..')
+  for (const rel of cheminsDuCorpus(COMPOSITIONS_DES_PROJETS, depot, { porte: porteDeTousLesProjets })) {
+    const texte = readFileSync(path.join(depot, rel), 'utf8')
+    assert.ok(serialiserLaComposition(JSON.parse(texte)) === texte, rel)
+  }
 })

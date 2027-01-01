@@ -9,7 +9,7 @@ import { aggregateBatchRolls } from './agregatDeBande';
 import { spyApplier, TESTE_DE_TEST } from './cascade.testkit';
 import { estVerbeDeFenetre, FLOW_VERBS } from './flowVerbs';
 import { VERBES_D_INTERACTION } from './combatAuto';
-import { frozenOpposedBatchStep, type TestAEnjeu } from './combat/triggeredTest';
+import { frozenOpposedBatchStep, type TestAEnjeu } from './combat/jetDuTestDeclenche';
 import type { CascadeStep, BatchParticipant } from './pendings/cascade';
 import type { Combatant } from '../engine/types';
 import { EMPTY_FLOW, type Flow } from '../engine/flowCore';

@@ -31,7 +31,7 @@ const cat = catalogueDeTest({
   ],
   'groups.json': [{ type: 'groups', id: groupeRedoute, label: 'Fauves du test' }],
   'talents.json': [{
-    type: 'talents', id: talentBrave, label: libelleBrave, max: 1, test: null,
+    type: 'talents', id: talentBrave, label: libelleBrave, max: 1,
     source: { book: 'livre-de-base', page: 141 }, specsSource: 'groupesDAppartenance', combat: { fearImmune: true },
   }],
 });

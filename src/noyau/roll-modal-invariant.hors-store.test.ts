@@ -133,6 +133,7 @@ const SURFACING: { file: keyof typeof SRC; fn: string; pred: RegExp }[] = [
  *  distance) dans `noyau/combat/` — INVENTAIRE EXPLICITE. Toute nouvelle fonction qui roule une défense
  *  échoue la garde : la défense d'un défenseur SURFACÉ doit passer par une FENÊTRE. */
 const DEFENDER_ROLL_SITES = new Set([
+  'defenseAuTir',         // le choix lui-même, jamais un jet : ses appelants sont inventoriés ici
   'resolveAttack',        // repli non surfacé seulement (`defenseSurfaced` → undefined / defense:'none')
   'defenseAutoDuTir',     // repli non surfacé du tir, partagé par `resolveAttack` et `resolveDualSecond` (`defenseSurfaced` → undefined)
   'maybeOpenDefense',     // OUVRE la fenêtre (chemin instantané : IA, gratuites, balayage)
@@ -151,8 +152,8 @@ function enclosingFn(src: string, at: number): string {
 }
 
 describe('Défense JAMAIS roulée en silence — inventaire des rouleurs (#989)', () => {
-  it('aucun appel à `rollMeleeDefender`/`bestRangedDefense` hors des sites enregistrés', () => {
-    const offenders = [...SRC.combat.matchAll(/\b(rollMeleeDefender|bestRangedDefense)\s*\(/g)]
+  it('aucun appel à `rollMeleeDefender`/`bestRangedDefense`/`defenseAuTir` hors des sites enregistrés', () => {
+    const offenders = [...SRC.combat.matchAll(/\b(rollMeleeDefender|bestRangedDefense|defenseAuTir)\s*\(/g)]
       .map((m) => ({ fn: enclosingFn(SRC.combat, m.index!), call: m[1] }))
       .filter((x) => !DEFENDER_ROLL_SITES.has(x.fn));
     expect(offenders.map((o) => `${o.fn} → ${o.call}`)).toEqual([]);

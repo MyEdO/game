@@ -34,12 +34,14 @@ export const demonter = (im: Immersion) => {
   im.rendre();
   im.toile.remove();
 };
-/** Les pixels de l'écran par pixel CSS qu'un appareil léger peint au plus. */
-const FINESSE_LEGERE = 2;
+/** Les pixels de l'écran par pixel CSS qu'un appareil léger peint au plus, et ceux que tout appareil peint au moins. */
+const FINESSE_LEGERE = 2, FINESSE_MOINDRE = 0.6;
+const finesseDe = ({ reglages, cadence, racine: { clientWidth: l, clientHeight: h } }: Immersion) =>
+  Math.max(FINESSE_MOINDRE, cadence.part * Math.min(reglages.finesse(l, h), reglages.leger ? FINESSE_LEGERE : Infinity));
 export function ajuster(im: Immersion) {
   if (!visible(im)) return;
   const { clientWidth: l, clientHeight: h } = im.racine;
-  im.rendu.setPixelRatio(Math.min(im.reglages.finesse(l, h), im.reglages.leger ? FINESSE_LEGERE : Infinity));
+  im.rendu.setPixelRatio(finesseDe(im));
   im.rendu.setSize(l, h);
   im.camera.aspect = l / h;
   if (im.survol) im.survol.pilote.cadrer();
@@ -96,7 +98,7 @@ export const reglerLImage = (im: Immersion) => {
 };
 export const image = (im: Immersion, maintenant: number) => {
   if (!visible(im)) { im.derniere = undefined; return; }
-  const dt = im.derniere === undefined ? 0 : Math.min(0.1, (maintenant - im.derniere) / 1000);
+  const ecart = im.derniere === undefined ? 0 : (maintenant - im.derniere) / 1000, dt = Math.min(0.1, ecart);
   im.derniere = maintenant;
   im.temps += dt;
   im.milieu.atmosphere.clock.value = im.temps;
@@ -107,6 +109,10 @@ export const image = (im: Immersion, maintenant: number) => {
   if (!im.survol && im.navettes?.avancer(dt)) refaireLesOmbres(im);
   const mouvement = im.oeil?.avancer(dt), rotation = im.battants?.avancer(dt);
   im.habitants?.avancer(dt);
+  if (!im.regardVu.equals(im.camera.matrix)) {
+    im.regardVu.copy(im.camera.matrix);
+    if (im.cadence.noter(ecart)) { im.rendu.setPixelRatio(finesseDe(im)); im.aDessiner = true; }
+  }
   if (im.bestiaire) {
     im.bestiaire.avancer(dt);
     im.aDessiner = true;

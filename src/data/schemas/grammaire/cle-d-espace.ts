@@ -9,6 +9,9 @@
  * TOUS (`qualities.json?rune.dr&rune.majeure`). Les filtres sont les paramètres `espace` de la marque de la collection
  * (`grammaire/collection-cle.ts`) ; la table `IDS_PAR_ESPACE` (`_ids.generated.ts`) est keyée ici.
  *
+ * Une suite nichée à pas `[]` désigne des ids CITÉS (`idsCites`) : ceux que portent les références à ce chemin
+ * (`regles.json#[remedes-du-commerce].groupesDeSymptomes[].symptomes`).
+ *
  * Deux formes de plus : `vocabulaire:<nom>`, l'espace d'un VOCABULAIRE du moteur
  * (`grammaire/vocabulaires.ts`), qui n'est aucun document ; et le suffixe `!libellés`, l'espace des
  * LIBELLÉS des éléments d'un espace (`!libellés=champ,…` : lus aux champs nommés, le premier non vide).
@@ -122,6 +125,17 @@ export function pasParId(suite: string): PasResolu[] {
     if ('rang' in pas) throw new Error(`suite nichée « ${suite} » : pas « [] », qui ne désigne pas UN point.`);
     return 'cle' in pas ? { cle: pas.cle, par: 'id' } : pas;
   });
+}
+
+/** La suite `suite` désigne-t-elle des ids CITÉS (`idsCites`) : porte-t-elle un pas `[]` ? */
+export const suiteCitante = (suite: string): boolean => pasDeLaSuite(suite).some((pas) => 'rang' in pas);
+
+/** Les ids que CITENT les références de `racine` au chemin de `suite`, sans doublon, dans l'ordre de la donnée : `[]` y passe par
+ *  chaque élément d'une liste, `[clé]` par celui dont l'`id` vaut la clé ; une référence s'y écrit en id ou en `{ id }`. */
+export function idsCites(racine: unknown, suite: string): string[] {
+  const elements = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
+  const atteints = pasDeLaSuite(suite).reduce<unknown[]>((points, pas) => points.flatMap((v) => ('rang' in pas ? elements(v) : [suivreLeChemin(v, ['cle' in pas ? { cle: pas.cle, par: 'id' } : pas])])), [racine]);
+  return [...new Set(atteints.flatMap((v) => (Array.isArray(v) ? v as unknown[] : [v])).map((v) => (estObjet(v) ? v.id : v)).filter((id): id is string => typeof id === 'string'))];
 }
 
 /** `prefixe` est-elle la suite d'un point sur le chemin de `suite` (`''`, `suite` elle-même, ou suivie

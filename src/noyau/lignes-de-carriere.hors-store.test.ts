@@ -47,7 +47,7 @@ const CAT = catalogueAvec({
     ...n, skills: [], talents: [{ id: talentDe(n.id) }], ...CONTENU[n.id], ...(n.id === `${suite}-3` ? { augmentationsDeCaracteristique: 5 } : {}),
   })),
   'skills.json': NOMS.map((n) => ({ id: `ligne-${n}`, type: 'skills', label: `Compétence ${n}`, characteristic: 'intelligence', acces: 'base', specs: [], source: SOURCE })),
-  'talents.json': niveaux.map((n) => ({ id: talentDe(n.id), type: 'talents', label: talentDe(n.id), max: 1, test: null, specs: [], source: SOURCE })),
+  'talents.json': niveaux.map((n) => ({ id: talentDe(n.id), type: 'talents', label: talentDe(n.id), max: 1, specs: [], source: SOURCE })),
 } as never);
 
 const HUMAIN = 'humains-reiklander';

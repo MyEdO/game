@@ -1,0 +1,50 @@
+/* Ce que l'ancien kit ajoute aux lignes du kit : la note sur une plaque, l'étiquette, la mention, le filet, la plaque et le
+   médaillon au bout d'une ligne, les options de la fenêtre du bas. */
+.parchemin .plaque .glose{color:var(--creme-2)}
+.parchemin .plaque .glose.avertissement{color:var(--or)}
+/* l'étiquette : rectangle, pastille ou compte (en chiffres) ; au repos, le voile de son fond : sur bois, l'ivoire sur l'ombre au liseré d'or,
+   sur parchemin, l'encre sur le voile au trait d'encre ; teintes or, cire, fer ; la valeur qui suit le texte, en chiffres */
+.etiquette{display:inline-flex;align-items:center;gap:5px;flex:none;box-sizing:border-box;margin:0;white-space:nowrap;font-style:normal;text-shadow:none;text-transform:none;border:1px solid var(--filet-or-vif);color:var(--ivoire);background:var(--ombre)}
+:where(.parchemin) .etiquette{border-color:var(--trait-encre);color:var(--encre);background:var(--voile)}
+:where(.parchemin .bois) .etiquette{border-color:var(--filet-or-vif);color:var(--ivoire);background:var(--ombre)}
+.etiquette.or{border-color:var(--laiton-ombre);color:var(--sur-dorure);background:linear-gradient(180deg,var(--dorure-eclat),var(--dorure))}
+.etiquette.cire{border-color:var(--encre-rouge-3);color:var(--ivoire);background:linear-gradient(180deg,var(--cire-clair),var(--sang))}
+.etiquette.fer{border-color:var(--noir);color:var(--eteint);background:linear-gradient(180deg,var(--fer-clair),var(--fer-sombre))}
+.etiquette.rectangle{height:19px;padding:0 9px;border-radius:2px;font-family:"Fell SC",serif;font-weight:400;font-size:12.5px;line-height:15px;letter-spacing:1px}
+.etiquette.pastille{height:21px;padding:0 10px;border-radius:11px;font-family:"Fell SC",serif;font-weight:400;font-size:10.5px;line-height:15px;letter-spacing:.8px}
+.etiquette.compte{height:21px;padding:0 9px;border-radius:11px;font-family:"Chiffres",sans-serif;font-weight:600;font-size:11.5px;line-height:15px;letter-spacing:.2px}
+.etiquette em{font-family:"Chiffres",sans-serif;font-style:normal;font-weight:600;font-size:10.5px;letter-spacing:0;opacity:.75}
+/* la mention d'une chose de règle (`mention`) : une étiquette ; son rang à la taille de son nom ; ce qui dessert au sang,
+   sur le voile */
+.mention em{font-size:inherit;opacity:1}
+.mention.malus{border-color:var(--encre-rouge);color:var(--encre-rouge)}
+/* la mesure des Blessures ne fait pas de boîte : sa ligne se pose dans le flux de son hôte */
+.mesure-des-blessures{display:contents}
+/* le filet : deux traits, un losange au milieu s'il en porte un ; teinte du fond ; sans marge, son écart est du placement */
+.filet{display:flex;align-items:center;color:var(--creme-2)}
+.parchemin .filet{color:var(--encre-2)}
+.filet.or{color:var(--or)}
+.filet::before,.filet::after{content:"";flex:1;height:1px;background:currentColor;opacity:.5}
+.filet.fondu::before{background:linear-gradient(90deg,transparent,currentColor)}
+.filet.fondu::after{background:linear-gradient(90deg,currentColor,transparent)}
+.filet .losange{margin:0 10px}
+/* une ligne qui porte une plaque : la plaque à 3 du filet, deux plaques voisines à 6 */
+.ligne-de-liste:has(>.plaque):not(.a-precision,.a-deux-lignes){height:34px}
+/* une ligne dont l'image distingue (un médaillon, un portrait) : 44, plaque ou non */
+.ligne-de-liste:has(>.medaillon):not(.a-precision,.a-deux-lignes){height:44px}
+.ligne-de-liste>em.chiffres.depasse{color:var(--encre-rouge)}
+.etiquette:is([data-jeu],[data-a]):hover{filter:brightness(1.25)}
+.ligne-de-liste.refusee .etiquette{opacity:.45}
+/* les options au bout d'une ligne de la fenêtre du bas (`fenetreDuBas`) : leurs plaques en rangée centrée, à 8, chacune
+   à 104 au moins */
+#jet .options{display:flex;justify-content:center;gap:8px}
+#jet .options .plaque{flex:none;min-width:104px}
+/* le journal dans un cadre (`journalAuPied`) : ses dernières lignes, le reste au défilement */
+[data-zone="journal.lignes"]>.defile.au-pied{max-height:168px}
+/* sur un écran étroit, une ligne qui se règle à ses clous sur deux rangs */
+@media (max-width:899px){
+  .ligne-de-liste:has(>.pas.clous){flex-wrap:wrap;row-gap:2px;height:auto;min-height:28px;padding-block:3px}
+  .ligne-de-liste:has(>.pas.clous)>.n{flex:1 1 calc(100% - 48px)}
+  .ligne-de-liste:has(>.pas.clous)>.n:first-child{flex-basis:100%}
+  .ligne-de-liste:has(>:is(.n,.liste-a-choisir)):has(>.pas.clous){justify-content:flex-end}
+}

@@ -73,7 +73,8 @@ import { currentPort, devisDAchatEnPort, devisDAvitaillement, ouvrirLePort, recr
 import { chargeDuNavireDeCampagne, nomDuNavire } from './carriers';
 import { rationsDuVivre, type QuantitesDeVivres } from '../engine/provisions';
 import { lotsDeCale, quantitesDeCale } from '../engine/caleDeTest.testkit';
-import { setVesselSchema, adjustVesselSchema, libelleEffet } from '../data/schemas/defs-scenes/effets';
+import { libelleEffet } from '../data/schemas/defs-scenes/effets';
+import { setVesselSchema, adjustVesselSchema } from '../data/schemas/defs-scenes/effets-du-navire';
 import { capEnCombat, provenanceDesNavires } from './planDeNavire';
 import { pontPrincipal } from './voyageEnMer/bord';
 import { auContact, footprintN, footprintTiles } from './monde/footprint';

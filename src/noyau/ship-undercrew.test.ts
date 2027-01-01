@@ -17,7 +17,7 @@ const cogue = {
 const combatants = [cogue, ...crew];
 const get = (() => ({})) as unknown as Get;
 /** Le Talent de qui vaut deux marins sur la voie `voie`, et `c` qui le porte. */
-const gabierSur = (voie: 'maritime' | 'fluvial') => catalogueAvec({ 'talents.json': [{ id: 'gabier-du-banc', type: 'talents', label: 'Gabier du banc', source: { book: 'core-rulebook-5e', page: 1 }, max: 1, test: null, combat: { compteDoubleDansLEquipage: { id: voie } } }] });
+const gabierSur = (voie: 'maritime' | 'fluvial') => catalogueAvec({ 'talents.json': [{ id: 'gabier-du-banc', type: 'talents', label: 'Gabier du banc', source: { book: 'core-rulebook-5e', page: 1 }, max: 1, combat: { compteDoubleDansLEquipage: { id: voie } } }] });
 const enGabier = (c: Combatant): Combatant => ({ ...c, talents: [{ talentId: 'gabier-du-banc', times: 1 }] });
 /** Les `n` premiers marins tombés à 0 Blessure. */
 const tues = (n: number) => combatants.map((c, i) => (i >= 1 && i <= n ? (blessuresSurLeProfil({ ...c, wounds: blessuresDeBase(5, 0) }) as Combatant) : c));

@@ -1,14 +1,14 @@
 /** Les gestes de la carte du monde : glisser, rapprocher, choisir, consulter un registre. */
-import { pointDeLaCompagnie } from '../../../src/hote/projection';
-import { ajusterLaScene } from '../../kit/ecran';
+import { pointDeLaCompagnie } from '../../../src/hote/pionsDeLaCarte';
 import { cliquerAuClavier, lieuDesigne } from '../../kit/elements';
 import { reconnaitreLesGestes } from '../../kit/gestes';
 import { viewBoxDeLaVue } from '../carte';
+import { combatOuvert } from '../combatALEcran';
+import { gesteALaTouche, nomDeLaTouche, repondAEntree } from '../touches';
 import { filtrer, panneauAGauche, poserLeHud, viserLeRegistre } from './hud';
 import type { CarteOuverte, Choix } from './modele';
-import { boite } from './panneaux';
 import {
-  boiteDeLaCarte, centrer, ecranDe, echelleDuFond, fixer, montrer, montrerALImage, poserLaCarte, sousLaMiniCarte, sousLePointeur, zoomer,
+  boite, boiteDeLaCarte, centrer, ecranDe, echelleDuFond, fixer, montrer, montrerALImage, poserLaCarte, sousLePointeur, zoomer,
 } from './vue';
 
 /** Le pas d'une flèche du clavier, en part de la fenêtre montrée. */
@@ -34,7 +34,7 @@ export const choisir = (s: CarteOuverte, c: Choix, centre = false) => {
   if (p) centrer(s, p);
 };
 
-/** Ouvre ou referme le panneau du rond `id`, celui de gauche à sa place. */
+/** Ouvre ou referme le panneau du geste `id`, celui de gauche à sa place. */
 function basculerLePanneau(s: CarteOuverte, id: string): void {
   if (id !== panneauAGauche(s)?.id) return choisir(s, s.choix && 'panneau' in s.choix && s.choix.panneau === id ? null : { panneau: id });
   s.gauche.ouvert = !s.gauche.ouvert;
@@ -77,7 +77,6 @@ function choisirSurLaCarte(s: CarteOuverte, cible: Element): void {
 }
 
 function cliquer(s: CarteOuverte, cible: Element): void {
-  if (s.surLaMiniCarte) return;
   const cran = cible.closest<HTMLElement>('[data-zoom]');
   if (cran) return zoomer(s, Number(cran.dataset.zoom));
   const panneau = cible.closest<HTMLElement>('[data-panneau]')?.dataset.panneau;
@@ -95,30 +94,27 @@ function cliquer(s: CarteOuverte, cible: Element): void {
   choisirSurLaCarte(s, cible);
 }
 
+/** Joue la touche de `e` : le geste de l'écran qui la porte, un pas du zoom, ou une flèche, qui déplace la vue hors de ses panneaux. */
 function presserUneTouche(s: CarteOuverte, e: KeyboardEvent): void {
-  if (e.key === 'Escape') return choisir(s, null);
-  const fleche = FLECHES[e.key];
-  const pas = { '+': 1, '=': 1, '-': -1, '−': -1 }[e.key];
-  if (!fleche && pas === undefined) return;
+  const cible = e.target as Element | null;
+  if (e.ctrlKey || e.metaKey || e.altKey || cible?.closest?.('input, textarea, select, dialog, .pause')) return;
+  const touche = { '=': '+', '−': '-' }[e.key] ?? nomDeLaTouche(e), fleche = FLECHES[e.key];
+  if (fleche && !s.hud.contains(cible)) {
+    e.preventDefault();
+    const { monde } = s.m, { centre } = s.vue, [, , l, h] = boite(viewBoxDeLaVue(monde, s.vue));
+    return centrer(s, { x: centre.x + (fleche[0] * PAS_DU_CLAVIER * l) / monde.cadre.w, y: centre.y + (fleche[1] * PAS_DU_CLAVIER * h) / monde.cadre.h });
+  }
+  const bouton = touche === 'Entrée' && (e.repeat || repondAEntree(s.racine)) ? undefined : gesteALaTouche(s.hud, touche);
+  if (!bouton || bouton.matches('[aria-disabled="true"]')) return;
   e.preventDefault();
-  if (pas !== undefined) return zoomer(s, pas);
-  const { monde } = s.m, { centre } = s.vue, [, , l, h] = boite(viewBoxDeLaVue(monde, s.vue));
-  centrer(s, { x: centre.x + (fleche[0] * PAS_DU_CLAVIER * l) / monde.cadre.w, y: centre.y + (fleche[1] * PAS_DU_CLAVIER * h) / monde.cadre.h });
+  bouton.click();
 }
 
 function brancherLePointeur(s: CarteOuverte): void {
   const { racine, fond } = s;
-  racine.addEventListener('pointerdown', (e) => {
-    const mini = (e.target as Element).closest<SVGSVGElement>('svg.mini-carte-du-monde');
-    if (!mini && !fond.contains(e.target as Node)) return;
+  fond.addEventListener('pointerdown', (e) => {
     e.preventDefault();
-    if (!mini) return fond.focus({ preventScroll: true });
-    mini.setPointerCapture(e.pointerId);
-    s.surLaMiniCarte = true;
-    montrer(s, { ...s.vue, centre: sousLaMiniCarte(s, e.clientX, e.clientY) });
-  });
-  racine.addEventListener('pointermove', (e) => {
-    if (s.surLaMiniCarte) montrerALImage(s, { ...s.vue, centre: sousLaMiniCarte(s, e.clientX, e.clientY) });
+    fond.focus({ preventScroll: true });
   });
   reconnaitreLesGestes(fond, {
     glisser: (dx, dy) => {
@@ -132,9 +128,8 @@ function brancherLePointeur(s: CarteOuverte): void {
   const lacher = () => {
     if (s.aMontrer) montrer(s, s.aMontrer);
     s.aMontrer = null;
-    if (s.glisse || s.surLaMiniCarte) fixer(s);
+    if (s.glisse) fixer(s);
     s.glisse = false;
-    setTimeout(() => { s.surLaMiniCarte = false; });
   };
   racine.addEventListener('pointerup', lacher);
   racine.addEventListener('pointercancel', lacher);
@@ -153,12 +148,10 @@ export function brancherLaCarte(s: CarteOuverte, vie: AbortSignal): void {
   cliquerAuClavier(racine);
   racine.addEventListener('click', (e) => cliquer(s, e.target as Element));
   fond.addEventListener('dblclick', (e) => zoomer(s, 1, sousLePointeur(s, e.clientX, e.clientY)));
-  fond.addEventListener('keydown', (e) => presserUneTouche(s, e));
+  addEventListener('keydown', (e) => {
+    if (!e.defaultPrevented && racine.isConnected && !racine.closest('[hidden]') && !combatOuvert()) presserUneTouche(s, e);
+  }, { signal: vie });
   addEventListener('resize', () => {
-    // Retirée, la carte laisse son échelle à l'écran qui la remplace.
-    if (!racine.isConnected) return;
-    filtrer(s);
-    ajusterLaScene(720);
     if (Math.abs(echelleDuFond(s) - s.echelle) > 0.02) poserLaCarte(s);
   }, { signal: vie });
 }

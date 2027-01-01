@@ -9,6 +9,7 @@
  */
 import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { refLabel } from '../data/schemas/catalogue/libelles';
 import { catalogueDu } from '../engine/catalogueDu';
 import { dayIndex, joursParSemaine, semainesCompletes } from '../engine/clock';
 import {
@@ -87,11 +88,16 @@ export function joursSurLesSacs(membres: readonly Combatant[], cat: Catalogue): 
 
 /** Ce que la bourse commune de la compagnie du groupe de `s` perd en une semaine quand le tour paie ses repas (`repasPayes`) : ceux de ses
  *  vivants (`coutDUnJour`), aux jours que leurs sacs ne tiennent pas (`joursSurLesSacs`), et les gages de qui tient la sienne (`porteursDuPot`) ; `null` ailleurs. PUR. LDB 57 l.36 ; LDB 75 l.5 ; MyEdO/game#7875 */
-export function coutDeLaSemaine(s: EtatDesRangs & Pick<Jeu, 'reglageDuTour'>): Money | null {
+export function fraisDeLaSemaine(s: EtatDesRangs & Pick<Jeu, 'reglageDuTour'>): { repas: Money; gages: Money } | null {
   if (!repasPayes(s)) return null;
   const cat = catalogueDu(s), membres = membresDeLaCompagnieDuGroupe(s), pot = porteursDuPot(s, membres);
   const repas = membres.filter((h) => !h.dead).reduce((somme, h) => somme + coutDUnJour(h, cat), 0) * Math.max(0, joursParSemaine(cat) - joursSurLesSacs(membres, cat));
-  return fromBrass(repas + sommeDesGages(membres.filter((h) => !pot.includes(h)), cat));
+  return { repas: fromBrass(repas), gages: fromBrass(sommeDesGages(membres.filter((h) => !pot.includes(h)), cat)) };
+}
+/** La somme de ces frais (`fraisDeLaSemaine`). PUR. */
+export function coutDeLaSemaine(s: Parameters<typeof fraisDeLaSemaine>[0]): Money | null {
+  const frais = fraisDeLaSemaine(s);
+  return frais && fromBrass(toBrass(frais.repas) + toBrass(frais.gages));
 }
 
 /** Le franc-tireur `h` sans renouvellement (`FrancTireur`) est-il au terme de son service : sa compagnie s'est battue
@@ -209,12 +215,11 @@ const travailEnRencontre: CombatHook = {
       const employeur = employeurEnRencontre(get(), battle, compagnieDeLaPlace(get(), place));
       if (!employeur) bacler(get, set, h.id);
       else if (bacle.ordre) {
-        const ordre = t('gages.ordre', { name: nomDe(h) });
         const etape = monoStep({
-          id: idDansLaSequence(get, ORDRE_A_L_ENGAGE, 'test'), kind: ORDRE_A_L_ENGAGE, label: composeRollLabel(employeur, ordre, COMMANDEMENT, cat), actor: employeur,
+          id: idDansLaSequence(get, ORDRE_A_L_ENGAGE, 'test'), kind: ORDRE_A_L_ENGAGE, label: composeRollLabel(undefined, t('gages.ordre', { name: nomDe(h) }), {}, cat), actor: employeur,
           difficulty: bacle.ordre, ligne: { test: COMMANDEMENT, whenHolds: conditionsTenues(get()) }, stake: combatStakeRef('travail-bacle', undefined, cat), meta: { choiceTargetId: h.id },
         }, cat);
-        if (etape) ouvrirLEtape(get, set, etape, ordre);
+        if (etape) ouvrirLEtape(get, set, etape, refLabel('skills', COMMANDEMENT.skill, undefined, cat));
       }
     }
   },

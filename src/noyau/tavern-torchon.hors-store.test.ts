@@ -172,7 +172,7 @@ describe('Le torchon trempé (NADJ 64 l.5-7)', () => {
     const entree = { ...TORCHON_DE_FIXTURE, table };
     const parse = parserSousCatalogue(schema, versDisque([entree]), catalogue);
     expect(parse.error?.issues).toContainEqual(expect.objectContaining({ path: [0, 'table'], message: `« ${TORCHON_DE_FIXTURE.id} » : la rangée 3 est la DERNIÈRE et porte un plafond (8) : sa borne haute reste OUVERTE (\`max: null\`).` }));
-    expect(parserSousCatalogue(schema, versDisque([{ ...entree, roundShape: undefined }]), catalogue).success).toBe(true);
+    expect(parserSousCatalogue(schema, versDisque([{ ...entree, roundShape: undefined }]), catalogue).success, 'tout jeu à barème, EDO 43 l.156').toBe(false);
   });
 
   it('le barème est lu par le SOCLE sur le DR net, rangée par rangée', () => {

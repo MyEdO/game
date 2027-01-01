@@ -219,6 +219,14 @@ describe('une échelle (LDB 15 l.55 ; CRB 032 l.13)', () => {
     expect([ou(), g().battle!.movementUsed]).toEqual([SOMMET, 1]);
   });
 
+  it('le Test raté à −3 DR monte encore : du Mouvement, moins ses DR', () => {
+    monter({ climb: echelle, metres: 12 });
+    grimper();
+    grimper();
+    jeter(88);
+    expect([lu().escalade?.gravis, g().battle!.acted, g().pendingCascade?.participants.some((e) => e.kind === 'chuteDe') ?? false]).toEqual([5, true, false]);
+  });
+
   it('une arme en main n’y gêne pas', () => {
     monter({ climb: echelle, metres: 4, h: arme });
     banc.setState({ battle: { ...g().battle!, loadoutSwapped: true } });

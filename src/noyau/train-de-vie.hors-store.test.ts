@@ -1,12 +1,15 @@
 /**
  * Conserver les apparences (règle optionnelle `conserver-les-apparences`) : les vraies dépenses d'un héros tiennent son
  * rang, une semaine sous le seuil s'offre à compléter, une semaine manquée coûte un Point de Standing perçu, une
- * semaine tenue le rend. LDB 08 l.93-101 ; LDB 57 l.36 ; LDB 59 l.11 ; LDB 23 l.15-17 ; EDO 84 l.13-22
+ * semaine tenue le rend. LDB 08 l.93-101 ; LDB 57 l.36 ; LDB 59 l.11 ; LDB 23 l.15-17 ; EDO 84 l.13-22 ; GMB 33 l.31-33
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { draineEtapes } from './cascade.testkit';
+import { draineCascade, draineEtapes } from './cascade.testkit';
+import { newDraft, withCareer, withSpecies } from './creation/brouillon';
+import { brouillonAuxJets } from './creation/remplir.testkit';
+import { auxDesDuPlan } from './creation/engagement';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { carriereAuStatut } from './carriereAuStatut.testkit';
@@ -14,7 +17,8 @@ import { MINUTES_PER_DAY } from '../engine/clock';
 import { formatMoney, fromBrass, toBrass, type StatusTier } from '../engine/money';
 import { bourseOf } from '../engine/bourse';
 import { actorStatus } from '../engine/social';
-import { coutDUnJour, pointsPerdus } from '../engine/trainDeVie';
+import { coutDUnJour, effetsApresLaSemaine, pointsPerdus } from '../engine/trainDeVie';
+import { poserLaCarriere } from '../engine/advancement';
 import { creditBourse, debitBourse, distributeCredit, payFromGroup, payWithAllocation, partyMoneyTotal } from './bourseFlow';
 import { runDailyUpkeep } from './upkeep';
 import { sleepParty, partsDuRepos } from './restFlow';
@@ -360,5 +364,51 @@ describe('conserver les apparences — sauvegarde', () => {
     const lue = lireSave(exporterLaSauvegarde(snapshotSave(b.getState(), 'x')), null);
     if (typeof lue === 'string') throw new Error(lue);
     expect(chargerLaSave(lue).etat.party[0].trainDeVie).toEqual(compte);
+  });
+});
+
+describe('un nouveau Statut, peu à peu (GMB 33 l.31-33)', () => {
+  const PEU_A_PEU: JeuDeRegles = { ...REGLE, 'statut-peu-a-peu': true };
+  /** Le héros au Statut `de`, entré dans une Carrière au Statut `vers` sous les règles `regles`. */
+  function entre(de: [StatusTier, number], vers: [StatusTier, number], regles: JeuDeRegles, coeur: Coeur = '4e') {
+    const cat = composerLeJeu({ regles, coeur }), h = heros('a', ...de), { career, careerLevel } = carriereAuStatut(...vers);
+    poserLaCarriere(h, career, careerLevel, cat);
+    return { h, cat, statut: () => actorStatus(h, cat) };
+  }
+
+  it('le héros garde son Statut, et monte d’un Point par semaine tenue jusqu’à celui de sa Carrière', () => {
+    const { h, cat, statut } = entre(['argent', 4], ['or', 1], PEU_A_PEU);
+    const vus = [statut()];
+    for (let i = 0; i < 3; i++) { h.activeEffects = effetsApresLaSemaine(h, true, cat) ?? h.activeEffects; vus.push(statut()); }
+    expect(vus).toEqual([{ tier: 'argent', standing: 4 }, { tier: 'argent', standing: 5 }, { tier: 'or', standing: 1 }, { tier: 'or', standing: 1 }]);
+  });
+
+  it('une Carrière de moindre Statut le borne aussitôt', () => {
+    expect(entre(['or', 1], ['argent', 2], PEU_A_PEU).statut()).toEqual({ tier: 'argent', standing: 2 });
+  });
+
+  it('la redescente faute de Revenus ne reprend que ce qui dépasse le Niveau rendu', () => {
+    const cat = composerLeJeu({ regles: PEU_A_PEU, coeur: '4e' }), h = combattantDeTest({ id: 'a', label: 'a', camp: 'groupe', career: 'noble', careerLevel: 2 });
+    poserLaCarriere(h, 'noble', 3, cat);
+    const b = ouvrirLeBanc({ catalogue: cat }), avant = actorStatus(h, cat);
+    b.setState({ party: [h] });
+    b.getState().ouvrirLInterlude(1);
+    draineCascade(b.getState);
+    b.getState().fenetreValider('interlude');
+    expect(heroDe(b, 'a').careerLevel).toBe(2);
+    expect(actorStatus(heroDe(b, 'a'), cat)).toEqual(avant);
+  });
+
+  it('un héros recruté au Niveau 3 entre au Statut de ce Niveau', () => {
+    const b = ouvrirLeBanc({ catalogue: composerLeJeu({ regles: PEU_A_PEU, coeur: '4e' }) }), cat = b.getState().catalogue;
+    const brouillon = brouillonAuxJets(withCareer(withSpecies({ ...newDraft(4242, cat), procedure: '4e' }, 'humains-reiklander'), 'noble'), 'presentation', cat);
+    b.getState().recruterLeHeros(auxDesDuPlan({ brouillon, id: 'n3', niveau: 3 }, 'n3', b.getState().leverLeTirage, cat));
+    const h = heroDe(b, 'n3');
+    expect(h.careerLevel).toBe(3);
+    expect(pointsPerdus(h)).toBe(0);
+  });
+
+  it.each([['règle éteinte', REGLE, '4e'], ['« Conserver les apparences » éteinte', { 'statut-peu-a-peu': true }, '4e'], ['règle absente du cœur 5e', REGLE, '5e']] as const)('%s : le Statut de la Carrière vaut dès le changement', (_, regles, coeur) => {
+    expect(entre(['argent', 4], ['or', 1], regles, coeur).statut()).toEqual({ tier: 'or', standing: 1 });
   });
 });

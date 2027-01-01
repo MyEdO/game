@@ -91,6 +91,8 @@ export type Cloture =
   /** La fin du trajet de la compagnie `compagnie` du tour, après la fin de sa dernière Étape (`tourDeCampagne/pistes.ts`).
    *  EDOC 052 l.43 ; EDOC 055 l.11 ; MyEdO/game#7127 */
   | { verbe: 'finirLeTrajet'; compagnie: string }
+  /** Les rencontres et les prises des lieux du tour, ses bandes rentrées défendre les leurs (`tourDeCampagne/bataille.ts`). MyEdO/game#5215 */
+  | { verbe: 'denouerLesLieux' }
   /** Les affaires suivantes du tour après la fouille du vainqueur d'une rencontre de lieu, puis ses bras de fer et sa
    *  clôture (`tourDeCampagne/bataille.ts`). MyEdO/game#5274 */
   | { verbe: 'reprendreApresLeLieu' }
@@ -191,6 +193,8 @@ export type Cloture =
   | { verbe: 'ouvrirLInvocation'; casterId: string; op: import('../summonFlow').Summon; opts: import('../../engine/types').PorteeDInvocation }
   /** Le dénouement de la poursuite d'un trajet : `flow` se joue à chaque poursuivi rejoint, son porteur. LSS 35 l.77 */
   | { verbe: 'subirLeRattrapage'; flow: Flow; label: string; verdict: VerdictDePoursuite }
+  /** Le dénouement de la poursuite d'une scène : le dialogue `rejoints`, ou `semes`, s'y ouvre. EDO 44 l.69 */
+  | { verbe: 'direLaPoursuite'; rejoints: string; semes: string; verdict: VerdictDePoursuite }
   /** Le dénouement de la poursuite d'un trajet dont la route `route` a son embuscade : elle s'ouvre aux poursuivis
    *  rejoints, et leurs poursuivants (`bande`) y tiennent la place de l'adversaire. LSS 35 l.77 */
   | { verbe: 'rejoindreLEmbuscade'; route: string; bande: Bande; verdict: VerdictDePoursuite }
@@ -254,6 +258,8 @@ export type Cloture =
   | { verbe: 'reprendreLePilote'; sequence: SequenceDuPilote }
   /** Teardown de fin de combat : reprise de la bataille de masse puis de la séquence parquée. */
   | { verbe: 'teardownDeVictoire'; kills: number; batailleDeMasse: boolean }
+  /** Teardown du combat que le groupe n'a pas gagné : reprise de la séquence parquée, puis l'anéantissement de la partie de campagne. */
+  | { verbe: 'teardownDuRepli' }
   /** Reste d'un lot d'Effets d'auteur, rejoué par le walker de SCÈNE (`runFlow`). */
   | { verbe: 'reprendreFlow'; flow: Flow; label?: string; porteur?: PorteurDuFlow; issue?: IssueDeTest }
   /** L'Activité que compose le héros `heroId`, reprise une fois lié le prix `prix` de son tuteur, ou joué ce que sa carrière place

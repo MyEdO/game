@@ -2,6 +2,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { sceneFearSources, openScriptedPsych } from './encounterPsychFlow';
+import { applyEffects } from './effets/effets';
 import { modalOwnerOf } from './modalArbiter';
 import { seatOwns } from './sieges';
 import { psychDRAdjust } from '../engine/psych/drDuCoup';
@@ -426,6 +427,28 @@ describe('Terreur réussie : la Peur qui en découle est due à PLEIN Indice (LD
   });
 });
 
+describe('Terreur d’auteur : sa Difficulté propre et ce qu’elle ajoute à l’échec (EDO, pages 108 et 109)', () => {
+  /** La jauge des Terreurs subies après une Terreur d’Indice 4 à −30, réussie ou non. */
+  const apres = (reussi: boolean) => {
+    const h = timoreux('H');
+    banc.setState({ party: [h], pendingCascade: null, battle: null });
+    applyEffects(banc.getState, banc.setState, [{ type: 'inflictPsychology', kind: 'terreur', indice: 4, label: 'Un portail', difficulty: 'difficile', echec: [{ op: 'jauge', jauge: { id: 'echecs-de-terreur' }, delta: 1 }] } as never]);
+    const pc = banc.getState().pendingCascade!;
+    const [bande] = pc.participants;
+    const rangees = bande.participants!;
+    expect(rangees.map((r) => r.difficulty)).toEqual(['difficile']);
+    banc.setState({ pendingCascade: { ...pc, participants: [{ ...bande, participants: rangees.map((r) => ({ ...r, result: { roll: reussi ? 1 : 99, target: r.target, sl: drFixe(reussi ? 1 : -1), success: verdictFixe(reussi) } })) }] } });
+    banc.getState().jetValider('cascade');
+    const [hero] = banc.getState().party;
+    return { brises: stacks(hero, 'brise', CAT), jauge: hero.jauges?.['echecs-de-terreur']?.score };
+  };
+  it('un échec se compte, en plus de la règle ; une réussite ne compte rien', () => {
+    expect(apres(false)).toMatchObject({ jauge: 1 });
+    expect(apres(false).brises).toBeGreaterThan(0);
+    expect(apres(true)).toEqual({ brises: 0, jauge: undefined });
+  });
+});
+
 /**
  * COOP (#1262 V2 lot 3) — la bande de Psychologie de RENCONTRE ne déclarait AUCUNE possession : son
  * `modalOwnerOf` valait `undefined`, c'est-à-dire fenêtre à l'HÔTE SEUL (`netOwnership.ownsLocal`),
@@ -596,7 +619,7 @@ describe('Rencontre sous le catalogue de la partie', () => {
       return p;
     }),
     'talents.json': [{
-      id: 'sans-peur', type: 'talents', label: `Courage ${lettre}`, max: 1, test: null, specs: [],
+      id: 'sans-peur', type: 'talents', label: `Courage ${lettre}`, max: 1, specs: [],
       combat: { fearImmune: true }, source,
     }],
     'trappings.json': [{

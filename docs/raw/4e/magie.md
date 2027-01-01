@@ -150,6 +150,7 @@ Les Collèges de Magie (comme les elfes) enseignent que la magie se divise en **
 
 - **Toute Compétence qui s'y prête** marche avec ces sens, surtout Intuition, Perception et Pistage : suivre la trace qu'un sorcier laisse dans l'air, reconnaître le Vent qui souffle ici. (LDB 46 l.9)
 - **Elle ne s'éteint jamais.** Le MJ peut te demander un Test, ou le faire à ta place, même quand tu ne cherches rien. (LDB 46 l.9)
+- **La *Vision des morts*** (*Ce qui frappe*) : un mort te l'accorde du doigt posé sur l'œil. Elle ne montre que Shyish et Dhar, et finit avec les esprits qui l'ont donnée. Seconde vue peut la remplacer, à deux niveaux de Difficulté de plus. (CQF 08 l.169, CQF 08 l.183, CQF 08 l.185)
 
 ### Preuves
 

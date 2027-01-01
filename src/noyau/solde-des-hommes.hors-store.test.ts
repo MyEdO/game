@@ -240,12 +240,32 @@ describe('qui porte le pot se paie dessus', () => {
     expect(reglerLesGages(lu.banc.getState, lu.banc.setState, dayIndex(lu.banc.getState().gameTime) + 9)).toEqual([]);
   });
 
+  it('le chef tombé et nul nommé, l’homme de main qui porte le pot paie l’avance d’une recrue de sa bourse', () => {
+    const lu = bande(24000);
+    const { getState: g, setState } = lu.banc;
+    for (const id of ['a1', 'a2', 'a4']) {
+      setState((s) => ecrireActeur(s, [id], (h) => ({ ...h, dead: true })));
+      g().renvoyerLeHeros(id);
+    }
+    const avant = lu.bourse('a3');
+    g().recruterLeHeros(engage('a5'), undefined, { aGages: true });
+    expect(g().party.map((h) => h.id)).toEqual(['a3', 'a5']);
+    expect(lu.bourse('a3')).toBeLessThan(avant);
+    expect(tientSaBourse(g(), lu.heros('a5'))).toBe(true);
+  });
+
   it('un second lieutenant sans le sou ne le fait pas partir avec le pot', () => {
     const lu = bande(24000);
     const { setState } = lu.banc;
     setState((s) => ({ compagnies: s.compagnies.map((c) => (c.id === s.compagnieDuGroupe ? { ...c, lieutenants: ['a2', 'a3'] } : c)) }));
     setState((s) => ecrireActeur(s, ['a3'], (h) => withBourseMoney({ ...h, patron: undefined }, fromBrass(0), idsDeTest)));
     expect(payer(lu).restent).toEqual(['a2', 'a3', 'a4']);
+  });
+
+  it('un membre stupide, dont la solde reste au pot, ne part pas du pot vide', () => {
+    const lu = bande(0);
+    lu.banc.setState((s) => ecrireActeur(s, 'a4', (h) => ({ ...h, traits: [{ id: 'stupide' }] as never })));
+    expect(payer(lu).restent).toEqual(['a2', 'a4']);
   });
 
   it('un homme de main impayé part toujours, le pot vide', () => {

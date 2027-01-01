@@ -139,7 +139,7 @@
     "type": "primitives.manifest",
     "label": "extendedTestStep/EtenduAcheveParUnFait/redigerLEntree",
     "fichier": "src/engine/journal.ts",
-    "concept": "le cumul d'un Test étendu (LDB 12 l.174 ; CRB 076 l.111-113) : le pas commun `extendedTestStep` (`src/engine/tests.ts`), le progrès de chaque flux (`src/noyau/progresEtendu.ts`), l'entrée `etendu` du journal (`test`, `porteur` et `objet` figés par `nomDe`, `cumul` après le Round, `cible`, `echoue` à la rupture ; l'atteint se lit `cumul >= cible`), rédigée par le seul `texteDeLEtendu` (`src/hote/journal.ts`) ; un test dont un fait dit l'achèvement (`EtenduAcheveParUnFait`) ne le redit pas",
+    "concept": "le cumul d'un Test étendu (LDB 12 l.174 ; CRB 076 l.111-113) : le pas commun `extendedTestStep` (`src/engine/testEtendu.ts`), le progrès de chaque flux (`src/noyau/progresEtendu.ts`), l'entrée `etendu` du journal (`test`, `porteur` et `objet` figés par `nomDe`, `cumul` après le Round, `cible`, `echoue` à la rupture ; l'atteint se lit `cumul >= cible`), rédigée par le seul `texteDeLEtendu` (`src/hote/journal.ts`) ; un test dont un fait dit l'achèvement (`EtenduAcheveParUnFait`) ne le redit pas",
     "perimetre": "recharge, Peur, passe de chirurgie et de rééducation, Focalisation, dissipation",
     "verrou": "src/noyau/etendu-au-journal.hors-store.test.ts"
   },
@@ -837,11 +837,20 @@
     "verrou": "src/noyau/monde/sceneMemo.test.ts"
   },
   {
+    "id": "cleDuRegard",
+    "type": "primitives.manifest",
+    "label": "cleDuRegard",
+    "fichier": "src/noyau/monde/cleDuRegard.ts",
+    "concept": "clé de mémo d'une scène aux yeux du regard, de la lumière et du tir : la même référence pour deux scènes que ne distinguent que leur récit, leurs places assises ou des entités qui n'arrêtent ni corps ni regard",
+    "perimetre": "tout mémo de vision, de lumière ou d'opacité tenu par une `Scene` (`buildOpaque`, `cacheeDepuis`, `champDeLumiere`, `computeStateVisibleAndLight`)",
+    "verrou": "src/noyau/monde/cleDuRegard.test.ts"
+  },
+  {
     "id": "memoParIdentite",
     "type": "primitives.manifest",
-    "label": "memoParIdentite/memoParIdentiteEtDeps/memoByDeps",
+    "label": "memoParIdentite/memoParIdentiteEtDeps/memoByDeps/parId",
     "fichier": "src/lib/memoParIdentite.ts",
-    "concept": "cœur de la mémoïsation par IDENTITÉ, sans version ni gel : `memoParIdentite` une valeur par référence de la clé, `memoByDeps` d'une variante par jeu de dépendances comparées par `===` position par position, dont le constructeur reçoit la variante précédente, `memoParIdentiteEtDeps` un `memoByDeps` par clé ; un `memoByDeps` nu qui lit un catalogue reçoit sa version en dépendance",
+    "concept": "cœur de la mémoïsation par IDENTITÉ, sans version ni gel : `memoParIdentite` une valeur par référence de la clé, `parId` l'élément d'un id dans une liste indexée une fois, `memoByDeps` d'une variante par jeu de dépendances comparées par `===` position par position, dont le constructeur reçoit la variante précédente, `memoParIdentiteEtDeps` un `memoByDeps` par clé ; un `memoByDeps` nu qui lit un catalogue reçoit sa version en dépendance",
     "perimetre": "tout calcul qui reprend sa variante précédente ; les lectures du catalogue passé en valeur (`src/data/schemas/catalogue/catalogue.ts`, `src/data/catalogueDuProcessus.ts`)",
     "verrou": "src/noyau/monde/sceneMemo.test.ts"
   },
@@ -857,9 +866,9 @@
   {
     "id": "catalogue",
     "type": "primitives.manifest",
-    "label": "composer/bibliothequeDe/entreeDe/collectionDuCatalogue/regle/ouvertParSaRegle/catalogueDeTest",
+    "label": "composer/bibliothequeDe/documentsDe/entreeDe/collectionDuCatalogue/regle/ouvertParSaRegle/catalogueDeTest",
     "fichier": "src/data/schemas/catalogue/catalogue.ts",
-    "concept": "le CATALOGUE passé en valeur (#5069) : `composer(bibliotheque, { regles })` rend une valeur neuve, entrées du livre de la composition ajoutées (`avecLeLivre`, dont `livreAugmente` rend les documents augmentés, seule fusion d'un livre de fixture dans une bibliothèque), entrées à variantes effectives sous les règles et le cœur de la composition (`entreeEffective`), sans retrait ; `bibliothequeDe(cat)` retrouve les documents auteur reçus par `composer`, sans le livre pour les lectures de publication du Codex ; `entreeDe(cle, id, cat)` lit une entrée par id sur une clé de dataset-liste, au type généré de sa collection (`CollectionDuDataset`), que rend entière `collectionDuCatalogue(cle, cat)`, seul lecteur d'une collection, vide quand `cat` ne porte pas son document ; `regle(id, cat)` le choix de la composition, sinon le défaut du registre de `cat` ; `ouvertParSaRegle(entree, cat)` le filtre d'offre ; `catalogueDeTest(livre)` (`catalogueDeTest.testkit.ts`) compose les seuls documents qu'une suite déclare, un document absent se lisant vide",
+    "concept": "le CATALOGUE passé en valeur (#5069) : `composer(bibliotheque, { regles })` rend une valeur neuve, entrées du livre de la composition ajoutées (`avecLeLivre`, dont `livreAugmente` rend les documents augmentés, seule fusion d'un livre de fixture dans une bibliothèque), entrées à variantes effectives sous les règles et le cœur de la composition (`entreeEffective`), sans retrait ; `bibliothequeDe(cat)` retrouve les documents auteur reçus par `composer`, sans le livre, pour recomposer ; `documentsDe(cat)` les rend livre compris, ceux que lisent le Codex, ses renvois et son atelier ; `entreeDe(cle, id, cat)` lit une entrée par id sur une clé de dataset-liste, au type généré de sa collection (`CollectionDuDataset`), que rend entière `collectionDuCatalogue(cle, cat)`, seul lecteur d'une collection, vide quand `cat` ne porte pas son document ; `regle(id, cat)` le choix de la composition, sinon le défaut du registre de `cat` ; `ouvertParSaRegle(entree, cat)` le filtre d'offre ; `catalogueDeTest(livre)` (`catalogueDeTest.testkit.ts`) compose les seuls documents qu'une suite déclare, un document absent se lisant vide",
     "perimetre": "toute règle qui lit la base en argument, et ses suites ; le pont vers la base vivante est `catalogueDuProcessus()` (`src/data/catalogueDuProcessus.ts`)",
     "verrou": "src/data/schemas/catalogue/catalogue.test.ts ; src/data/catalogueDuProcessus.test.ts ; src/noyau/codex/registre-en-valeur.test.ts"
   },
@@ -950,7 +959,7 @@
     "label": "avecSigne",
     "fichier": "src/lib/avecSigne.ts",
     "concept": "nombre signé tel qu'il se lit, le moins typographique, `+0` devant zéro ; la valeur absolue mise en mots par `ecrire` (une somme, un tirage) ; seule écriture du signe",
-    "perimetre": "toute couche, src/engine, scripts .mjs et paquet du kit des maquettes compris (#2940)",
+    "perimetre": "toute couche, src/engine, scripts .mjs compris (#2940)",
     "verrou": "lectures de canonUnique.mjs (ECRITURE_DU_SIGNE), avecSigne.test.ts"
   },
   {

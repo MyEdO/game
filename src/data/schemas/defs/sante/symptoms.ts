@@ -114,8 +114,6 @@ const doc = document(
     perteLocalisee: perteLocaliseeSchema.optional(),
     /** LDB 20 l.194 */
     persistance: luSansStore(flowDuSymptomeSchema).optional(),
-    /** CRB 039 l.211-215 ; CRB 097 l.15-17 */
-    groupeDeRemede: ref('groupeDeRemedes').optional(),
     /** CRB 039 l.153 */
     incision: incisionSchema.optional(),
   },
@@ -136,7 +134,6 @@ const doc = document(
     capabilities: { label: 'Capacités mécaniques (liste fermée)' },
     grantsManeuvers: { label: 'Manœuvres accordées', inverseCodex: true },
     aLaFin: { label: 'Test à la fin du symptôme', hint: 'Joué à l’entretien qui suit la guérison de la maladie qui le porte, ou le retrait de l’effet qui l’octroie ; la branche d’échec reçoit la Localisation des dés inversés' },
-    groupeDeRemede: { label: 'Groupe de remèdes', hint: 'Le groupe de symptômes de la règle des remèdes du commerce (`remedes-du-commerce`) qui fixe le prix et la Difficulté de son remède' },
     perteLocalisee: { label: 'Perte d’une Localisation', hint: 'Une Localisation tirée (ou imposée par la maladie), un Test par jour, perdue au-delà du Bonus d’Endurance en échecs' },
     persistance: { label: 'Persistance', hint: 'Un Test de Résistance clôt la Durée de la maladie : réussi, elle guérit ; raté, ces effets se jouent selon son DR, et la maladie prend fin si aucun ne la prolonge' },
     incision: { label: 'Incision', hint: 'Un soigneur au Talent Chirurgie incise le symptôme par un Test de Guérison : réussi, le symptôme cesse' },
@@ -145,8 +142,7 @@ const doc = document(
     codex: { keys: ['symptoms'] },
     edit: { dataset: 'symptoms' },
   },
-  // `groupeDeRemede` : univers de la source `remedes` (`grammaire/sourcesDeSpecs.ts`).
-  { exiges: ['desc'], variantes: 'completes', espace: { marqueurs: ['groupeDeRemede'] } },
+  { exiges: ['desc'], variantes: 'completes' },
 );
 
 export const schema = doc.schema;

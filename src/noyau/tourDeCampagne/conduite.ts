@@ -6,7 +6,8 @@ import type { IdDeLieu } from '../../lib/idDeLieu';
 import type { ButDeCampagne } from '../../engine/journal';
 import type { ConditionCondCtx } from '../../data/schemas/grammaire/campagne';
 import { ciblesDuGrief, griefsDuMonde, leseDuSite } from '../griefs';
-import { compagnieParId, effectifDeLaCompagnie, hommesDebout } from '../compagnies';
+import { compagnieParId, effectifDeLaCompagnie, hommesDebout, membresDebout, menaceDe } from '../compagnies';
+import { valeurDeLaBande } from '../valeurDuCombattant';
 import { lieuPretendu } from '../pretentions';
 import { kmDeLaRoute } from '../mesureDesRoutes';
 import { arcsDesRoutes, distancesDepuis, otherEnd, placeById, profilDeVoyageDeLaRoute, routesFrom } from '../worldMap';
@@ -75,6 +76,15 @@ export function conduiteDuQuand(s: Jeu, id: IdDeCompagnie, quand: ConditionCondC
   if (quand?.kind === 'position') return { but: 'defendre', lieux: [refDeLieuDe(quand.lieu).lieu] };
   if (quand?.kind === 'hasItem' && quand.objet) return { but: 'servir', lieux: [...lieuxDeLObjet(s, quand.objet.id)] };
   return undefined;
+}
+
+/** Les hommes que vaut la compagnie `d` devant la compagnie `c` : ses membres debout (`hommesDebout`) ; d'une menace (`menaceDe`), au moins autant
+ *  d'hommes de `c` qu'en fait sa valeur (`valeurDeLaBande`). Valeur maison du tour. PUR. MyEdO/game#5215 */
+export function hommesFaceA(s: Jeu & CatalogueDeLaPartie, c: Compagnie, d: Compagnie): number {
+  const siens = hommesDebout(s, c.id), hommes = hommesDebout(s, d.id);
+  if (menaceDe(s, d) === undefined || siens === 0) return hommes;
+  const valeur = (id: IdDeCompagnie) => valeurDeLaBande(membresDebout(s, id), s.catalogue);
+  return Math.max(hommes, siens * valeur(d.id) / valeur(c.id));
 }
 
 /** Le rapport de forces de la compagnie `c` au lieu `lieu` : ses membres debout (`membresDebout`) sur la

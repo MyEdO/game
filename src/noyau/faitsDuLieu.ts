@@ -28,6 +28,7 @@ import {
 } from './magieDuLieu';
 import { circonstancesDuGroupe, dansLaBrumeDuTemps, voileDuLieu } from './meteoDuLieu';
 import { milieuxAuSite } from './milieuxDeLaCarte';
+import { adversairesEngages } from './combat/surnombre';
 import { estLeNavireDeCampagne } from './monde/coqueDeCampagne';
 import { isFlankOrRear } from './monde/combatGeometry';
 import { cibleDegagee, distanceDeCombat, makeLosMemo, pointDeVueDe, tileSeenByFoe } from './monde/lineOfSight';
@@ -179,6 +180,18 @@ export function faitsDuLieu(get: () => EtatDuLieu): { readonly monde: ConditionC
       get engaged() {
         const s = get();
         return !!s.battle && isEngaged(c, s.battle.combatants, catalogueDu(s));
+      },
+      get allieEngage() {
+        const s = get(), { battle } = s;
+        return !!battle?.combatants.some((a) => a.id !== c.id && campOf(a) === campOf(c) && isEngaged(a, battle.combatants, catalogueDu(s)));
+      },
+      get engagePar() {
+        const s = get();
+        return s.battle ? adversairesEngages({ active: c, battle: s.battle }, catalogueDu(s)).length : 0;
+      },
+      get nearestAllyDist() {
+        const s = get(), cat = catalogueDu(s);
+        return Math.min(...(s.battle?.combatants ?? []).filter((a) => a.id !== c.id && a.pos && c.pos && campOf(a) === campOf(c) && !isOutOfAction(a, cat)).map((a) => distanceEntre(echelleDe(s.scene), c.pos!, a.pos!)));
       },
       get nearestFoeDist() {
         const s = get();

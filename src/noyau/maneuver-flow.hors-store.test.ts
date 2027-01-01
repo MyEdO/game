@@ -130,12 +130,12 @@ describe('manœuvre de créature d’un héros, étape de la cascade (LDB 85)', 
     expect(banc.getState().pendingCascade?.participants.map((p) => p.kind)).toEqual(['manoeuvre']);
   });
 
-  it('Souffle réussi contre une cible qui rate son Esquive : Dégâts posés, 2 Avantages payés, l’Action reste (LDB 85 l.318)', () => {
+  it('Souffle réussi contre une cible qui rate son Esquive : Dégâts posés, 2 Avantages payés, 1 gagné, l’Action reste (LDB 85 l.318 ; LDB 14 l.206)', () => {
     bataille(AU_SOUFFLE, 3);
     activer(SOUFFLE);
     deDeCombat(95);
     jeter(5);
-    expect([vif('e').wounds.current, elanDe(vif('h')), banc.getState().battle!.acted, banc.getState().pendingCascade]).toEqual([9, 1, false, null]);
+    expect([vif('e').wounds.current, elanDe(vif('h')), banc.getState().battle!.acted, banc.getState().pendingCascade]).toEqual([9, 2, false, null]);
     expect(vif('h').freeAttacksThisTurn?.[SOUFFLE.id]).toBe(1);
   });
 
@@ -173,7 +173,7 @@ describe('manœuvre de créature d’un héros, étape de la cascade (LDB 85)', 
     expect(banc.getState().facing['h']).toBe('N');
   });
 
-  it('Regard : l’Avantage se règle avant le dé, de 1 à tout l’Avantage, tout par défaut ; l’Action est prise (LDB 85 l.290)', () => {
+  it('Regard : l’Avantage se règle avant le dé, de 1 à tout l’Avantage, tout par défaut ; l’Action est prise, l’Avantage du vainqueur gagné (LDB 85 l.290 ; LDB 14 l.206)', () => {
     bataille(porte(REGARD), 5);
     activer(REGARD);
     const id = etape('manoeuvre')!.id;
@@ -185,7 +185,7 @@ describe('manœuvre de créature d’un héros, étape de la cascade (LDB 85)', 
     banc.getState().jetRegler('cascade', 'avantage', 2, id);
     deDeCombat(95);
     jeter(5);
-    expect([elanDe(vif('h')), banc.getState().battle!.acted, vif('e').wounds.current]).toEqual([3, true, 9]);
+    expect([elanDe(vif('h')), banc.getState().battle!.acted, vif('e').wounds.current]).toEqual([4, true, 9]);
   });
 
   it('le Test de l’attaquant compte l’Avantage que la manœuvre laisse et les États, à l’écran et au dé (LDB 14 l.213 ; LDB 16 l.90)', () => {
@@ -245,7 +245,7 @@ describe('manœuvre de créature d’un héros, étape de la cascade (LDB 85)', 
     expect([elanDe(vif('h')), banc.getState().battle!.acted, banc.getState().pendingCascade, vif('e').wounds.current]).toEqual([3, false, null, 12]);
   });
 
-  it('Auto-combat : le héros conduit par l’IA lance son Regard sans fenêtre, par la même étape, tout son Avantage dépensé', () => {
+  it('Auto-combat : le héros conduit par l’IA lance son Regard sans fenêtre, par la même étape, tout son Avantage dépensé, celui du vainqueur gagné', () => {
     banc = ouvrirLeBanc({ catalogue: CAT, cadence: 'auto' });
     bataille(porte(REGARD), 4);
     vif('h').weapons = [{ label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 0 }, qualities: [], uid: 'epee' }] as never;
@@ -254,7 +254,7 @@ describe('manœuvre de créature d’un héros, étape de la cascade (LDB 85)', 
     runEnemyAI(banc.getState, banc.setState, 'h');
     banc.jusquA((st) => elanDe(st.battle!.combatants.find((c) => c.id === 'h')!) < 4 || st.battle!.turn !== 0);
     banc.abandonner();
-    expect([banc.getState().pendingCascade, elanDe(vif('h')), vif('e').wounds.current]).toEqual([null, 0, 9]);
+    expect([banc.getState().pendingCascade, elanDe(vif('h')), vif('e').wounds.current]).toEqual([null, 1, 9]);
   });
 });
 
