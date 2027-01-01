@@ -533,7 +533,7 @@ export { refusDeDesignerLeMeneur } from './marcheDuGroupe';
 export { gestesDesPortes, gestesDExploration, gestesDuMobileDuTour, type GesteDExploration } from './gestesDExploration';
 export { apercuDuPreview, apercuSurLaCible, consigneDuCiblage, couvertDeLApercu } from './targetingModes';
 export { CLIC_DU_CHAMP, type GesteDuNoyau, type GesteFermable } from './actionsDuNoyau';
-export { deposerLeBati, espaceDeLaScene } from './monde/espaceDeLaScene';
+export { deposerLeBati, espaceDeLaScene, preparerLeSocle } from './monde/espaceDeLaScene';
 export { reperesDuReleve } from './monde/reperesDuReleve';
 export { horaireDeVilleActif, lireLesHorairesDeVille, type Assise, type HoraireDeVille } from './monde/horairesDeVille';
 export {

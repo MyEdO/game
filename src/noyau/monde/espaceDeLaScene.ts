@@ -30,14 +30,14 @@ import {
 } from './cheminsLibres';
 import { ENJAMBEE_M, EYE_H, RAYON_DE_L_OEIL_M } from './relief';
 import type { CheminsDepuis, Pt, TraverseCapability } from './path';
-import { calculProgressif } from './volume/calculProgressif';
+import { calculProgressif, type CalculProgressif } from './volume/calculProgressif';
 import { regardDans, type Silhouette, type Voile, type VueDUnPoint } from './regard';
 import { reperesDuReleve } from './reperesDuReleve';
 import { hauteurDe, heightAt, porteBatieOuverte, surfaceDAtterrissage, type Scene } from './scene';
 import { memoByRefDeps } from './sceneMemo';
 import { aUnCorpsSolide } from './sceneRules';
 import { contourAuNiveau, FROLEMENT_DE_LA_VIS_M, toucheLeBati } from './volume/partsDesCases';
-import { contoursDesDecors, decorsDuBati, type HorsDuTrajet, obstaclesDesDecors, passagesDuCorps } from './volume/passagesDuCorps';
+import { contoursDesDecors, decorsDuBati, type HorsDuTrajet, passagesDuCorps, releverLesObstacles } from './volume/passagesDuCorps';
 
 type Point = { x: number; y: number };
 export type BatiDeLaScene = Omit<BatiDUnMorceau, 'lots'>;
@@ -74,7 +74,7 @@ export const decorsDe = (scene: Scene, cat: Catalogue) => decorsRetenus(scene.en
 const appuis = (scene: Scene, cat: Catalogue): readonly unknown[] => [
   scene.batiments, scene.quais, scene.pontons, scene.fleuve, scene.courbesDeNiveau, scene.terrasses, scene.montees, scene.layers, scene.origineDuReleve?.x, scene.origineDuReleve?.z, scene.metresPerTile, cat, ...decorsDe(scene, cat),
 ];
-const batis = memoByRefDeps<object, BatiDeLaScene>(), socles = memoByRefDeps<object, Socle>();
+const batis = memoByRefDeps<object, BatiDeLaScene>(), socles = memoByRefDeps<object, CalculProgressif<Socle>>();
 const cleDe = (scene: Scene): object => scene.emprises ?? scene.layers;
 
 /** Pose le bâti de `scene` calculé ailleurs, que l'espace lira au lieu de le refaire. */
@@ -121,9 +121,9 @@ const boiteDuPlan = ({ planchers, volees }: PlanDuBatiment, marge = 0) =>
 const hauteurSurLOuvrage = (p: Point, { hauteur, rampe: r }: ReturnType<typeof batiDeLaScene>['solsFluviaux'][number]) =>
   r ? hauteur + (r.hauteur - hauteur) * abscisseSurLeSegment(p, r.de, r.a) : hauteur;
 
-type Socle = ReturnType<typeof socleDeLaScene>;
+type Socle = ReturnType<typeof socleDeLaScene> extends Generator<void, infer T> ? T : never;
 /** Ce qui ne dépend ni du corps ni des portes. */
-function socleDeLaScene(scene: Scene, cat: Catalogue) {
+function* socleDeLaScene(scene: Scene, cat: Catalogue) {
   const bati = batiDeLaScene(scene, cat), { plans, solsFluviaux } = bati, reperes = reperesDuReleve(scene), { enReleve, enScene } = reperes;
   const { w, h } = scene.dimensions, fleuve = scene.fleuve ?? [], emprises = scene.emprises ?? [], demi = 0.5;
   const plateau = [{ x: -demi, y: -demi }, { x: w - demi, y: h - demi }].map(enReleve);
@@ -217,7 +217,7 @@ function socleDeLaScene(scene: Scene, cat: Catalogue) {
   });
 
   /** Les meubles des étages ; ceux du rez arrêtent le corps par `passagesDuCorps`. */
-  const meubles = obstaclesDesDecors(scene, cat, EYE_H).filter((o) => o.bas > ENJAMBEE_M);
+  const meubles = (yield* releverLesObstacles(scene, cat, EYE_H)).filter((o) => o.bas > ENJAMBEE_M);
 
   const volees = plans.flatMap((plan) => plan.volees.map((v) => ({ plan, v })));
   const unPlan = indexDeBoites(plans.map((plan) => [boiteDuPlan(plan), plan] as const), CELLULE_M);
@@ -568,9 +568,15 @@ export interface Espace {
 const CAPS_DE_LA_PORTE = Array.from({ length: 16 }, (_, i) => ({ x: Math.cos(i * Math.PI / 8), y: Math.sin(i * Math.PI / 8) }));
 
 const espacesDesScenes = memoByRefDeps<Scene, Espace>();
+const calculDuSocle = (scene: Scene, cat: Catalogue) =>
+  socles(cleDe(scene), [...appuis(scene, cat), scene.sols], () => calculProgressif(socleDeLaScene(scene, cat)));
+
+/** Prépare l’espace commun à tous les états des portes, jusqu’aux obstacles des étages. */
+export const preparerLeSocle = (scene: Scene, cat: Catalogue) => calculDuSocle(scene, cat).preparer();
+
 /** L'espace de `scene`, ses portes dans l'état de ses drapeaux, ou les seules `portesOuvertes` ouvertes (`PorteDuBati.id`). */
 export function espaceDeLaScene(scene: Scene, cat: Catalogue = catalogueDuProcessus(), etat?: { portesOuvertes: ReadonlySet<string> }): Espace {
-  const socleDe = () => socles(cleDe(scene), [...appuis(scene, cat), scene.sols], () => socleDeLaScene(scene, cat));
+  const socleDe = () => calculDuSocle(scene, cat).lire();
   if (etat) return espaceDuSocle(socleDe(), etat.portesOuvertes);
   return espacesDesScenes(scene, [cat], () => { const socle = socleDe(); return espaceDuSocle(socle, socle.ouvertesDans(scene)); });
 }
