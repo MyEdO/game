@@ -71,7 +71,7 @@
   .gs-vitrine > .gs-offres { order: 1; align-self: stretch; }
   .gs-vitrine > .gs-appel { order: 2; align-self: stretch; }
   .gs-offres > .gs-choses.en-rang { --m: calc(104 * var(--u)); display: flex; align-items: flex-start; gap: calc(6 * var(--u)); margin-inline: calc(-24 * var(--u)); padding: calc(16 * var(--u)) calc(24 * var(--u)) 0; overflow: auto hidden; scrollbar-width: none; }
-  .gs-offres > .gs-choses.en-rang > * { flex: 0 0 calc(160 * var(--u)); }
+  .gs-offres > .gs-choses.en-rang > * { flex: 0 0 calc(148 * var(--u)); }
   .etal > .gs-bande-debout { display: none; }
   .etal > .gs-offres { order: 0; flex: 1 1 0; padding: calc(10 * var(--u)) calc(4 * var(--u)); }
   .etal > .gs-presentation { order: 1; flex: 0 1 auto; max-height: 30vh; padding-top: calc(14 * var(--u)); border-top: 1px solid var(--gs-rond); }
@@ -79,7 +79,7 @@
   .gs-decors { gap: calc(12 * var(--u)); }
   .gs-chrome .gs-decors > .gs-carte.a-gravure { aspect-ratio: 5 / 6; }
   .gs-chrome .gs-choses.a-choisir.ou:has(> :nth-child(4)) { --m: 54px; --place: 76px; column-gap: 14px; }
-  .gs-chrome .gs-choses.a-choisir.ou:has(> :nth-child(4)) > * + *::before { width: 14px; font-size: 13px; }
+  .gs-chrome .gs-choses.a-choisir.ou:has(> :nth-child(4)) > .gs-chose + .gs-chose::before { width: 14px; font-size: 13px; }
   .gs-vitrine > header .gs-outils { flex-wrap: nowrap; min-height: 52px; gap: calc(10 * var(--u)); }
   .gs-chrome.gs-vitrine > header .gs-outil { padding-inline: calc(6 * var(--u)); font-size: 14px; white-space: nowrap; }
   /* à la dernière étape, le personnage d'abord */

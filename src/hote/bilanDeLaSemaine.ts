@@ -42,7 +42,7 @@ import { libelleDeLObjetPossede, redigerLEntree, redigerSansRattache, seLitAuSie
 import { nomDeLAcquis } from './recitDuCoup';
 import { raconter } from './nouvelles';
 import type { Pastille } from './pastille';
-import { effetDe, enTeteEtSuite, jourDit } from './semaine';
+import { effetEnJeu, enTeteEtSuite, jourDit } from './semaine';
 
 type Partie = ReturnType<PartieDeLHote['partie']['etat']>;
 type Fait = Extract<EntreeDuJournal, { sorte: 'fait' }>;
@@ -133,9 +133,9 @@ function issueDeLOccupation(suite: readonly EntreeDuJournal[], nom: string): boo
 }
 
 /** Ce que la semaine a fait au membre `heros`, une ligne par effet, et les PX qu'il y a gagnés. */
-function vecuDuMembre(entrees: readonly EntreeDuJournal[], { id, items }: Pick<Combatant, 'id' | 'items'>): Pick<CarteDuBilan, 'lignes' | 'px'> {
+function vecuDuMembre(s: Partie, entrees: readonly EntreeDuJournal[], { id, items }: Pick<Combatant, 'id' | 'items'>): Pick<CarteDuBilan, 'lignes' | 'px'> {
   const siens = corruptionReunie(entrees.flatMap((e) => (e.sorte === 'fait' && e.fait.cible === id ? [e] : [])));
-  const effets = siens.flatMap(({ fait, source }) => (fait.genre === 'effet' && fait.valeur > 0 && source?.entite?.kind === 'activite' ? effetDe(source.entite.id) ?? [] : []));
+  const effets = siens.flatMap(({ fait, source }) => (fait.genre === 'effet' && fait.valeur > 0 && source?.entite?.kind === 'activite' ? effetEnJeu(s, source.entite.id) ?? [] : []));
   const occupations = entrees.flatMap((e, i) => {
     if (e.sorte !== 'geste' || e.acteur?.id !== id || e.geste.verbe !== 'accepterLOffre' || e.geste.lieu) return [];
     const issue = issueDeLOccupation(entrees.slice(i + 1), e.acteur.nom);
@@ -192,7 +192,7 @@ function cartesDe(s: Partie, membres: readonly MembreDeLaBande[], entrees: reado
   const parLignes = new Map<string, Omit<CarteDuBilan, 'noms'>>();
   for (const m of membres) {
     const { id, nom, rang, bete, vie } = m;
-    const { lignes, px } = vecuDuMembre(entrees, heros.get(id)!);
+    const { lignes, px } = vecuDuMembre(s, entrees, heros.get(id)!);
     const vecu = { lignes: arrivee ? [...etatALArrivee(m, entrees), ...lignes] : lignes, px, aDepenser: pxADepenser(s, heros.get(id)!), vie: arrivee || vie[0] < vie[1] ? vie : null };
     if (!lignes.length && !px && !vecu.vie && vecu.aDepenser === null) continue;
     const cle = JSON.stringify(vecu);

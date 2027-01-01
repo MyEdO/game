@@ -135,7 +135,7 @@ const EFFETS_DU_MONDE: Readonly<Partial<Record<string, (s: EtatDuMonde) => strin
   },
 };
 
-export const effetDe = (activite: string): string | null => {
+const effetDe = (activite: string): string | null => {
   const effet = EFFETS[activite];
   return effet ? t(effet.dit) : null;
 };
@@ -150,10 +150,10 @@ const issuesDe = (activite: string, cat: ReturnType<typeof catalogueDu>): IssueD
 /** L'Activité `activite` est-elle propre à des factions (`propreAUneFaction`) ? */
 const estDeFaction = (activite: string, cat: ReturnType<typeof catalogueDu>): boolean => propreAUneFaction(entreeDe('activities', activite, cat) ?? {});
 
-/** Ce que rapporte l'Activité `activite` dans la partie `s`, d'une phrase ; celle d'une faction, sa meilleure issue. */
-const effetEnJeu = (s: EtatDuMonde, activite: string): string | null => {
+/** Ce que rapporte l'Activité `activite` dans la partie `s`, d'une phrase sans point final ; celle d'une faction, sa meilleure issue. */
+export const effetEnJeu = (s: EtatDuMonde, activite: string): string | null => {
   const dit = EFFETS_DU_MONDE[activite]?.(s) ?? effetDe(activite), cat = catalogueDu(s);
-  return dit ?? (estDeFaction(activite, cat) ? issuesDe(activite, cat).slice(0, 1).map((i) => enTeteDePhrase(i.effet))[0] ?? null : null);
+  return dit ?? (estDeFaction(activite, cat) ? issuesDe(activite, cat).slice(0, 1).map((i) => enTeteDePhrase(i.effet).replace(/\.$/, ''))[0] ?? null : null);
 };
 
 const cle = (jeu: Jeu): string => JSON.stringify(jeu);

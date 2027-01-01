@@ -16,6 +16,7 @@ import { carriereSousLEdition } from '../../../src/data/schemas/catalogue/carrie
 import { garanti } from '../../../src/lib/garanti';
 import type { PartieDeLHote } from '../../../src/hote/jouerLeJeu';
 import { composerLeJeu } from '../../../src/hote/catalogue';
+import { bilanDeLaSemaine } from '../../../src/hote/bilanDeLaSemaine';
 import { entreeDe, horsDesRangs, peutCommander } from '../../../src/noyau';
 import { ventesDesObjets } from '../../../src/noyau/achatsEnVue';
 import { COMPOSITION, LIVRE, IDS_DES_BANDES, type Bande } from '../livre';
@@ -76,6 +77,15 @@ it('la semaine ne propose que ce qui se fait à Mordheim, et à chaque faction u
   for (const id of IDS_DES_BANDES) expect(propres.filter((a) => aFaction(a, id)).map((a) => a.id).sort(), id).toEqual(DE_CHACUNE[id]);
   expect(IDS_DES_BANDES.filter((id) => !aFaction(garanti(entreeDe('activities', 'marche-noir', catalogue), 'marche-noir', 'activité'), id)), 'Marienburg a mieux que le marché noir').toEqual(['mercenaires-de-marienburg']);
 });
+
+it('le bilan dit ce que l’occupation d’une faction a donné, dans les mots de la semaine', () => {
+  const o = ouvrirLaCampagne(1, ['soeurs-de-sigmar']);
+  ouvertes.push(o);
+  const s = o.partie.etat(), cible = s.party[0].id;
+  const veillee = { sorte: 'fait', fait: { genre: 'effet', cible, camp: 'groupe', valeur: 1 }, nom: {}, source: { entite: { kind: 'activite', id: 'veiller-en-priere' } } };
+  const { meneurs, hommes } = bilanDeLaSemaine(s, { entrees: [veillee] as never, depart: 0 });
+  expect([...meneurs, ...hommes].flatMap((c) => c.lignes)).toContain('Un point de Corruption en moins, et un jet de Calme raté à relancer à la prochaine bataille');
+}, 60_000);
 
 it('nul marchand ne vend à une faction ce qu’elle n’achète pas, et les autres le trouvent', () => {
   const interdits = (id: Bande) => (entreeDe('factions', id, catalogue)!.nAchetePas ?? []).map((x): string => (typeof x === 'string' ? x : (x as { id: string }).id));

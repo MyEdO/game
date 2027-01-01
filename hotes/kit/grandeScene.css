@@ -501,7 +501,7 @@
 @media (max-width: 899px) and (orientation: portrait) {
   .gs-fil { left: calc(28 * var(--u)); top: calc(24 * var(--u)); }
   .gs-au-pied { left: calc(24 * var(--u)); right: calc(14 * var(--u)); bottom: calc(18 * var(--u)); gap: calc(14 * var(--u)); }
-  .gs-au-pied:has(.gs-membre:nth-child(3)) { flex-direction: column-reverse; align-items: stretch; }
+  .gs-au-pied:has(.gs-membre:nth-child(3), .gs-de-la-semaine .gs-carte:nth-child(3)) { flex-direction: column-reverse; align-items: stretch; }
   .gs-equipe { column-gap: calc(6 * var(--u)); }
   .gs-lieu { flex: 0 1 auto; min-width: 0; }
   .gs-lieu :is(h1, p) { margin-right: calc(14 * var(--u)); }
