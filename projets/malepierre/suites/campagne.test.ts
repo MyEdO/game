@@ -351,7 +351,7 @@ describe('la campagne de Mordheim (MyEdO/game#5215)', () => {
     jouerLesGestesAttendus(o, [rendue], { choisir: choisirSansJoueur }, () => null);
     const apres = reserves();
     /** Les biens que les Activités de la fouille ont mis dans les sacs, à leur porteur. */
-    const trouves = [...dites].flatMap((e) => (e.sorte === 'fait' && estUnBien(e.fait) && e.fait.valeur > 0 && e.source && 'entite' in e.source && e.source.entite?.kind === 'activite' ? [e.fait.cible] : []));
+    const trouves = [...dites].flatMap((e) => (e.sorte === 'fait' && estUnBien(e.fait) && e.fait.valeur > 0 && e.source && (('entite' in e.source && e.source.entite?.kind === 'activite') || LIVRE['activities.json'].some((x) => x.label === e.source?.libelle)) ? [e.fait.cible] : []));
     // Un mort quitte la réserve à la clôture du tour (MyEdO/game#7825).
     const gains = avant.map((membres, i) => membres.map((h) => {
       const reste = apres[i].find((x) => x.id === h.id);

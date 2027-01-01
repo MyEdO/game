@@ -8,6 +8,7 @@
 import type { RaisonDuRefus } from '../../engine/journal';
 import {
   competencesAAmeliorer,
+  contexteDeCarriere,
   niveauAcheve,
   seuilsDAchevement,
 } from '../../engine/advancement';
@@ -21,7 +22,7 @@ import { isShieldItem } from '../../engine/items/arme';
 import { encombrementPorte, itemsEncumbrance, maxEncumbrance } from '../../engine/items/charge';
 import { gabaritDObjet } from '../../engine/items/gabarit';
 import { add, subtract, type Money } from '../../engine/money';
-import { refKey, skillSlots } from '../../engine/careerSlots';
+import { refKey } from '../../engine/careerSlots';
 import { modeleDe } from '../../engine/modeleDeProgression';
 import { degatsSubis, isRepairable } from '../../engine/repair';
 import { casterTalents, talentOuvre } from '../../engine/grimoire';
@@ -36,7 +37,7 @@ import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
 import { bandesDe } from '../../data/schemas/catalogue/objets';
 import { charAbr, planDesigne, refLabel } from '../../data/schemas/catalogue/libelles';
-import { levelsForCareer, ligneDuHeros, premierNiveau } from '../../data/schemas/catalogue/porteurs';
+import { levelsForCareer, premierNiveau } from '../../data/schemas/catalogue/porteurs';
 import { parserSousCatalogue } from '../../data/schemas/catalogue/references';
 import { objetDeCatalogueSchema, type ObjetDeCatalogue } from '../../data/schemas/grammaire/reference';
 import { memeSpecialisation, refCouvre, type RefDesignee } from '../../data/schemas/grammaire/ref';
@@ -72,8 +73,8 @@ export function exigenceDuNiveau(c: Combatant, cat: Catalogue = catalogueDuProce
   const passage = modeleDe(c).passage;
   switch (passage.type) {
     case 'completion': {
-      const ligne = ligneDuHeros(c, c.career ?? '', cat);
-      return { type: 'completion', points: seuilsDAchevement(ligne.find((l) => l.niveau === niveau) ?? { niveau }), competences: competencesAAmeliorer(skillSlots(ligne, niveau, cat).length) };
+      const { niveau: entree = { niveau }, skillSlots } = contexteDeCarriere(c, c.career ?? '', niveau, cat);
+      return { type: 'completion', points: seuilsDAchevement(entree), competences: competencesAAmeliorer(skillSlots.length) };
     }
     case 'cases': {
       const seuil = passage.seuils[niveau - 1];

@@ -238,7 +238,7 @@ import {
   faitDeConnaissance,
 } from '../engine/faits';
 import { ensureBourse, bourseOf, reunirLesBourses, withBourseMoney } from '../engine/bourse';
-import { fabriqueLocale, type FabriqueDId } from '../engine/fabriqueDId';
+import type { FabriqueDId } from '../engine/fabriqueDId';
 import type { PorteeDeCotisation } from '../data/schemas/grammaire/mecanique/valeursDOp';
 import { patchAvecIdsNeufs } from './idsDuMonde';
 import { nomDuPorteur, poserLObjet } from './objetsAuSol';
@@ -1751,7 +1751,7 @@ export function refusDeRecruter(s: EtatDeLEntree, heros: HerosEngage, compagnie?
 
 /** Le recrutement de `heros` pour la compagnie `compagnie` par le siège qui décide : son entrée (`entreeDuRecrute`) et
  *  le héros engagé (`verdictDEngagement`), son avance s'il entre à gages (`avanceDesGages`), à l'équipement qu'il apportera
- *  (`apercuDeLEngagement`, sur une fabrique jetable, #2907), ou le refus de l'entrée, celui
+ *  (`apercuDeLEngagement`), ou le refus de l'entrée, celui
  *  de l'engagement, puis celui de l'avance. La résolution que `refusDeRecruter` et `recruterLeHeros` consomment.
  *  MyEdO/game#5251 ; MyEdO/game#7489 */
 function recrutement(s: EtatDeLEntree, heros: HerosEngage | HerosABatir, compagnie: IdDeCompagnie | undefined, options: OptionsDeRecrutement): { entree: EntreeDuRecrute; seat: number; avance: AvanceDesGages | undefined } | { refus: RaisonDuRefus } {
@@ -1762,7 +1762,7 @@ function recrutement(s: EtatDeLEntree, heros: HerosEngage | HerosABatir, compagn
   if ('refus' in entree) return { refus: entree.refus };
   if ('refus' in verdict) return verdict;
   const cat = catalogueDu(s);
-  const { items, planDeCarriere, mutations }: Partial<Combatant> = options.aGages ? apercuDeLEngagement(heros, { catalogue: cat, prochainId: 0 }, fabriqueLocale('essai')) : {};
+  const { items, planDeCarriere, mutations }: Partial<Combatant> = options.aGages ? apercuDeLEngagement(heros, { catalogue: cat, prochainId: 0 }) : {};
   const avance = avanceDesGages(s, { creatureId: creature, items, planDeCarriere, mutations }, statutTenu(carriereDeLEngagement(heros, cat), cat), compagnieDeLEntree(s, entree), options);
   return avance?.refus ? { refus: avance.refus } : { entree, seat, avance };
 }

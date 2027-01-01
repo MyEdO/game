@@ -68,7 +68,7 @@ import { garanti } from '../../lib/garanti';
 import { memoParIdentiteEtDeps } from '../../lib/memoParIdentite';
 import type { RaisonDuRefus } from '../../engine/journal';
 import { cleDeProgression, type Coeur } from '../../engine/modeleDeProgression';
-import { sourceAuxFaces, sourceDeLaGraine, type JetDeSource } from '../rollSeam';
+import { sourceAuxFaces, sourceDeLaGraine, sourceSousIdentite, type JetDeSource } from '../rollSeam';
 import type { FacesDeNaissance, SourceDeDes } from '../../engine/dice';
 import type { TirageDuGenerateur } from '../../data/schemas/grammaire/generateur';
 import { tirerLePlan, type GesteDuBrouillon } from './vueDeLaCreation';
@@ -308,10 +308,11 @@ export function herosDeLEngagement(h: HerosABatir, idNeuf: FabriqueDId, cat: Cat
   return herosDuBrouillon(h, idNeuf, desDuPlanDe(h.brouillon).des, cat);
 }
 
-/** Le héros que bâtirait l'engagement `h` s'il entrait aussitôt dans la partie `s`, aux ids de `idNeuf` : sa fiche sous l'id et
- *  aux faces qu'elle a déjà, sinon aux dés de l'id que la partie forgera. MyEdO/game#5215 */
-export const apercuDeLEngagement = (h: HerosEngage | HerosABatir, { catalogue, prochainId }: Pick<Jeu & CatalogueDeLaPartie, 'catalogue' | 'prochainId'>, idNeuf: FabriqueDId): Combatant =>
-  herosDeLEngagement('fiche' in h ? { id: idDuGenre(GENRE_DU_HEROS, prochainId), faces: {}, ...h } : h, idNeuf, catalogue);
+/** Le héros que bâtirait l'engagement `h` s'il entrait aussitôt dans la partie `s`, aux ids de `idNeuf`, absente : celle d'un
+ *  essai (`essaiDe`) : sa fiche sous l'id et aux faces qu'elle a déjà, sinon aux dés de l'id que la partie forgera. MyEdO/game#5215 */
+export const apercuDeLEngagement = (h: HerosEngage | HerosABatir, { catalogue, prochainId }: Pick<Jeu & CatalogueDeLaPartie, 'catalogue' | 'prochainId'>, idNeuf?: FabriqueDId): Combatant =>
+  ('brouillon' in h && !idNeuf ? essaiDe(h, catalogue).heros
+    : herosDeLEngagement('fiche' in h ? { id: idDuGenre(GENRE_DU_HEROS, prochainId), faces: {}, ...h } : h, idNeuf ?? fabriqueLocale('essai'), catalogue));
 
 /** Le héros du brouillon engagé `h`, aux ids de `idNeuf` : bâti sous son plan de carrière et ce qu'il donne à l'engagement (`aLEngagement`), l'une des mutations qu'il propose (`mutationsDuPlan`) à sa graine, ses dotations
  *  d'initialisation remises et portées (`remettreEtPorter`), puis porté par son budget (`porterParLeBudget`) ou au
@@ -332,9 +333,8 @@ function herosDuBrouillon(h: EngagementDuBrouillon, idNeuf: FabriqueDId, des: So
     if ('heros' in verdict) hero = verdict.heros;
   }
   hero = remettreEtPorter(hero, h.initialisation?.dotations ?? [], idNeuf, cat);
-  const { id } = hero;
-  const aPorter = { ...hero, id: h.brouillon.desDuPlan?.porteur ?? id };
-  hero = { ...(h.budget ? porterParLeBudget(aPorter, h.budget, idNeuf, des, cat) : porterAuNiveau(aPorter, h.niveau ?? 1, idNeuf, des, cat)), id };
+  const duPorteur = sourceSousIdentite(des, hero.id, h.brouillon.desDuPlan?.porteur ?? hero.id);
+  hero = h.budget ? porterParLeBudget(hero, h.budget, idNeuf, duPorteur, cat) : porterAuNiveau(hero, h.niveau ?? 1, idNeuf, duPorteur, cat);
   hero = structuredClone(hero);
   rangerSonVrac(hero, cat);
   panoplierChaqueArme(hero, cat);
@@ -353,15 +353,15 @@ function pnjDeLEngagement(hero: Combatant, pnj: NonNullable<CreatorDraft['pnj']>
 /** La source des dés du plan de carrière du brouillon `d` (`desDuPlan`). */
 const desDuPlanDe = (d: CreatorDraft) => sourceAuxFaces(new Map(Object.entries(d.desDuPlan?.faces ?? {})));
 
-/** L'essai du héros de `h` sous `cat`, retenu par engagement : le Niveau qu'il atteint, lu sur une fabrique jetable (#2907),
+/** L'essai du héros de `h` sous `cat`, retenu par engagement : le héros, aux ids d'une fabrique jetable (#2907),
  *  et les jets de son plan de carrière. */
 function essaiDe(h: EngagementDuBrouillon, cat: Catalogue): EssaiDuHeros {
   return essaiRetenu(h, [cat], () => {
     const { des, jets } = desDuPlanDe(h.brouillon);
-    return { niveau: herosDuBrouillon(h, fabriqueLocale('essai'), des, cat).careerLevel ?? 1, jets: jets() };
+    return { heros: herosDuBrouillon(h, fabriqueLocale('essai'), des, cat), jets: jets() };
   });
 }
-interface EssaiDuHeros { niveau: number; jets: (JetDeSource & { tombe: boolean })[] }
+interface EssaiDuHeros { heros: Combatant; jets: (JetDeSource & { tombe: boolean })[] }
 const essaiRetenu = memoParIdentiteEtDeps<EngagementDuBrouillon, EssaiDuHeros>();
 
 /** Les jets que le plan de carrière demande pour porter le héros de `h` au niveau ou par le budget de son engagement, et
@@ -374,14 +374,15 @@ export function jetsDuPlan(h: EngagementDuBrouillon, cat: Catalogue = catalogueD
 /** L'engagement `h`, les dés de son plan de carrière tombés par `lever` (`jetsDuPlan`), aux flux de `porteur`, l'id du héros
  *  qu'il bâtira. #7589 */
 export function auxDesDuPlan<H extends EngagementDuBrouillon>(h: H, porteur: string, lever: (d: CreatorDraft, tirage: GesteDuBrouillon) => CreatorDraft, cat: Catalogue = catalogueDuProcessus()): H {
-  const jets = jetsDuPlan({ ...h, brouillon: { ...h.brouillon, desDuPlan: { porteur, faces: {} } } }, cat);
-  return jets.length ? { ...h, brouillon: lever(h.brouillon, tirerLePlan(porteur, jets)) } : h;
+  const aLever = { ...h, brouillon: { ...h.brouillon, desDuPlan: { porteur, faces: {} } } };
+  const jets = jetsDuPlan(aLever, cat);
+  return jets.length ? { ...h, brouillon: lever(h.brouillon, tirerLePlan(porteur, jets)) } : aLever;
 }
 
 /** Le Niveau de carrière où entre le brouillon engagé `h` : celui que son budget atteint, lu d'un essai de son héros
  *  (`essaiDe`), ou celui de son engagement (absent : le premier). MyEdO/game#5601 */
 export function niveauDeLEngagement(h: EngagementDuBrouillon, cat: Catalogue = catalogueDuProcessus()): number {
-  return h.budget ? essaiDe(h, cat).niveau : h.niveau ?? 1;
+  return h.budget ? essaiDe(h, cat).heros.careerLevel ?? 1 : h.niveau ?? 1;
 }
 
 /** La carrière et le Niveau du héros que `h` bâtira, lus avant de le bâtir : la carrière actuelle du pré-tiré ou du

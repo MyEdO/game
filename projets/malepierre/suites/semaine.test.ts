@@ -56,7 +56,7 @@ const sousDuTexte = (texte: string): number => {
 const coutDe = ({ lignes }: Apercu): number => lignes!.filter((l) => l.valeur.startsWith('−')).reduce((n, { valeur }) => n + sousDuTexte(valeur), 0);
 /** Les comptes du bilan : ce que la bourse tenait, ses mouvements, ce qu'il en reste, en sous. */
 const comptes = (p: Page) => p.tous(dans('.gs-comptes tr')).map((tr) => ({ nom: tr.querySelector('th')!.textContent!, sous: (tr.classList.contains('depense') ? -1 : 1) * sousDuTexte(tr.querySelector('td')!.textContent!) }));
-/** Joue ce qui demande le joueur jusqu'au bilan ; rend ce que ces fenêtres ont montré. */
+/** Joue ce qui demande le joueur jusqu'au bilan, toute bande croisée laissée passer ; rend ce que ces fenêtres ont montré. */
 function jusquAuBilan(p: Page): string[] {
   const vues: string[] = [];
   for (let n = 0; n < 200 && !p.$(dans('[data-bilan-lu]')); n++) {
@@ -65,7 +65,7 @@ function jusquAuBilan(p: Page): string[] {
     if (p.$(dans('[data-moment-lu]'))) { vues.push(p.$(dans('.gs-panneau h2'))!.textContent!); p.clic(dans('[data-moment-lu]')); continue; }
     if (p.$(dans(REVENIR))) { p.clic(dans(REVENIR)); continue; }
     vues.push(p.$('.joueur-de-campagne .vue')!.textContent!.trim());
-    p.clic(['.vue .plaque.armee[data-jeu*="jetValider"]', '.vue :is([data-zone], [data-place]) .plaque.armee[data-jeu]', ...['jetValider', 'jetLancer', 'fenetreValider'].map((v) => `.vue [data-jeu*="${v}"]`)]
+    p.clic(['.vue .plaque.armee[data-jeu*="jetValider"]', '.vue :is([data-zone], [data-place]) .plaque.armee[data-jeu]', '.vue [data-jeu*="laisserPasser"]', ...['jetValider', 'jetLancer', 'fenetreValider'].map((v) => `.vue [data-jeu*="${v}"]`)]
       .map((sel) => `.joueur-de-campagne ${sel}:enabled`).find((sel) => p.$(sel))!);
   }
   return vues;
@@ -107,7 +107,7 @@ describe('la semaine de la bande (MyEdO/game#7875)', () => {
   }, 120_000);
 
   it('Entrée passe la semaine d’un trait, puis le bilan dit l’occupation de chacun, et ses comptes tombent juste ; une semaine de sortie mène au même bilan', () => {
-    const p = enBande('clan-eshin', 'tout');
+    const p = enBande('culte-des-possedes', 3);
     const avant = p.gardee()!;
     presser('r');
     expect(missions(p), 'nul sans mission').not.toContain('Se reposer');
