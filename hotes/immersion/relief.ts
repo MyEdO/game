@@ -10,6 +10,8 @@ import { sommetAPlat } from './monde';
 const CELLULE_M = 8;
 /** La longueur (m) au plus d'une tranche de sol plat. */
 const TRANCHE_M = 64;
+/** Nombre de triangles ou de mailles entre deux consultations du budget de la visite. */
+const PAS_DU_RELIEF = 32;
 
 type Polygone = readonly SommetAAttributs[];
 /** L'altitude (m) et la normale du sol en un point. */
@@ -53,8 +55,9 @@ export function reliefDuSol(altitude: AltitudeDeLaScene, origine: { x: number; z
   const carte = new DataTexture(Uint16Array.from(relever(altitude.rue), DataUtils.toHalfFloat), colonnes, rangs, RedFormat, HalfFloatType);
   carte.minFilter = carte.magFilter = LinearFilter;
   carte.needsUpdate = true;
+  const dessusDe = indexerLesSols(altitude, origine);
   return {
-    epouser: (geometrie: BufferGeometry) => epouserLeRelief(geometrie, altitude, origine, hauteur),
+    epouser: (geometrie: BufferGeometry, respirer?: () => Promise<void>) => epouserLeRelief(geometrie, altitude, origine, hauteur, dessusDe, respirer),
     // Un texel se lit en son milieu : le nœud `i0` est au milieu du premier.
     carte: rendreALEnvoi(carte), cadre: new Vector4(i0 + origine.x - 0.5, j0 + origine.z - 0.5, colonnes, rangs),
   };
@@ -67,9 +70,25 @@ function planDe([a, b, c]: readonly { x: number; y: number; h: number }[]): (s: 
   return (s) => [a.h + u * (s[0] - a.x) + v * (s[1] - a.y), -u / l, 1 / l, -v / l];
 }
 
+function indexerLesSols(altitude: AltitudeDeLaScene, origine: { x: number; z: number }) {
+  /** Les sols bâtis en triangles, chacun sur son plan, une couche couvrant celles qui la suivent. */
+  const triangles = (sols: readonly Pick<SolBati, 'contour' | 'altitude' | 'marches'>[]) => sols.flatMap((s) => {
+    const contour = s.contour.map((p) => ({ x: p.x - origine.x, y: p.y - origine.z }));
+    return ShapeUtils.triangulateShape(contour.map((p) => new Vector2(p.x, p.y)), []).map((t) => {
+      const convexe = t.map((k) => contour[k]), direct = aireOrientee(convexe) < 0 ? convexe.reverse() : convexe;
+      return { convexe: direct, plan: s.marches ? undefined : planDe(direct.map(({ x, y }) => ({ x, y, h: s.altitude(x + origine.x, y + origine.z) }))) };
+    });
+  });
+  return indexDeBoites([altitude.maisons.map((m) => ({ contour: m.contour, altitude: () => m.altitude })), ...altitude.solsBatis.map((s) => [s])]
+    .flatMap((sols, couche) => triangles(sols).map((t) => [boiteDe(t.convexe), { ...t, couche }] as const)), CELLULE_M);
+}
+
+type DessusDe = ReturnType<typeof indexerLesSols>;
+type Triangle = { convexe: { x: number; y: number }[]; plan: ReturnType<typeof planDe> | undefined };
+
 /** Les triangles à plat de `geometrie` refendus en mailles d'un mètre et levés à l'altitude du sol, au niveau d'une maison
  *  sous elle, sur le plan d'une terrasse ou d'une montée ailleurs ; un triangle debout se lève par ses sommets. */
-function epouserLeRelief(geometrie: BufferGeometry, altitude: AltitudeDeLaScene, origine: { x: number; z: number }, hauteur: Hauteur): BufferGeometry {
+async function epouserLeRelief(geometrie: BufferGeometry, altitude: AltitudeDeLaScene, origine: { x: number; z: number }, hauteur: Hauteur, dessusDe: DessusDe, respirer?: () => Promise<void>): Promise<BufferGeometry> {
   const source = geometrie.index ? geometrie.toNonIndexed() : geometrie;
   const position = source.getAttribute('position'), normale = source.getAttribute('normal');
   const noms = Object.keys(source.attributes).filter((n) => n !== 'position' && n !== 'normal');
@@ -84,18 +103,6 @@ function epouserLeRelief(geometrie: BufferGeometry, altitude: AltitudeDeLaScene,
     }
     return n;
   };
-  /** Les sols bâtis en triangles, chacun sur son plan, une couche couvrant celles qui la suivent. */
-  const triangles = (sols: readonly Pick<SolBati, 'contour' | 'altitude' | 'marches'>[]) => sols.flatMap((s) => {
-    const contour = s.contour.map((p) => ({ x: p.x - origine.x, y: p.y - origine.z }));
-    return ShapeUtils.triangulateShape(contour.map((p) => new Vector2(p.x, p.y)), []).map((t) => {
-      const convexe = t.map((k) => contour[k]), direct = aireOrientee(convexe) < 0 ? convexe.reverse() : convexe;
-      return { convexe: direct, plan: s.marches ? undefined : planDe(direct.map(({ x, y }) => ({ x, y, h: s.altitude(x + origine.x, y + origine.z) }))) };
-    });
-  });
-  type Triangle = ReturnType<typeof triangles>[number];
-  const dessusDe = indexDeBoites([altitude.maisons.map((m) => ({ contour: m.contour, altitude: () => m.altitude })), ...altitude.solsBatis.map((s) => [s])]
-    .flatMap((sols, couche) => triangles(sols).map((t) => [boiteDe(t.convexe), { ...t, couche }] as const)), CELLULE_M);
-
   const positions: number[] = [], normales: number[] = [], attributs = noms.map((): number[] => []);
   const lus = noms.map((nom) => source.getAttribute(nom)), tailles = lus.map((a) => a.itemSize);
   const emettre = (p: Polygone, y: number, pose: (s: SommetAAttributs) => Pose) => {
@@ -139,11 +146,13 @@ function epouserLeRelief(geometrie: BufferGeometry, altitude: AltitudeDeLaScene,
   const auPlanZero = (i: number, j: number) => [[i, j], [i + 1, j], [i, j + 1], [i + 1, j + 1]].every(([u, v]) => { const [h, nx, , nz] = noeud(u, v); return !h && !nx && !nz; })
     && !dessusDe({ x: i, y: j }, { x: i + 1, y: j + 1 }, ({ convexe, plan }) => !plan || convexe.some((p) => plan([p.x, p.y])[0] !== 0));
 
+  let travail = 0;
   const groupes: { start: number; count: number; materialIndex?: number }[] = [];
   const sommet = (i: number) => sommetAPlat(position, lus, i);
   for (const { start, count, materialIndex } of source.groups.length ? source.groups : [{ start: 0, count: position.count, materialIndex: 0 }]) {
     const debut = positions.length / 3;
     for (let i = start; i < start + count; i += 3) {
+      if (respirer && travail++ % PAS_DU_RELIEF === 0) await respirer();
       const triangle = [0, 1, 2].map((k) => sommet(i + k)), ys = [0, 1, 2].map((k) => position.getY(i + k));
       const [x0, x1] = etendue(triangle, 0), [z0, z1] = etendue(triangle, 1);
       if (x1 <= levee.x0 || x0 >= levee.x1 || z1 <= levee.y0 || z0 >= levee.y1 || ys.some((y) => y !== ys[0])) {
@@ -162,6 +171,7 @@ function epouserLeRelief(geometrie: BufferGeometry, altitude: AltitudeDeLaScene,
       }
       if (dedans.length < 3) continue;
       for (const [u, colonne] of tranches(dedans, 0)) for (const [v, maille, unie] of tranches(colonne, 1, (rang) => auPlanZero(u, rang))) {
+        if (respirer && travail++ % PAS_DU_RELIEF === 0) await respirer();
         if (unie) { emettre(maille, ys[0], () => PLAT); continue; }
         const [sous, sur] = part(maille, (s) => s[0] - u - (s[1] - v));
         if (sous.length > 2) poser(sous, ys[0], u, v, 0);
