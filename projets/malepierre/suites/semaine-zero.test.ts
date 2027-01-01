@@ -136,16 +136,18 @@ describe('les réglages du jeu (`reglages.json`, MyEdO/game#5215)', () => {
 
 describe('les niveaux de difficulté (MyEdO/game#5215)', () => {
   sousLaCadence('auto');
+  const fondees = new Map<string, ReturnType<ReturnType<typeof fondee>['etat']>>();
+  /** L'état de la même bande fondée au `niveau`, ouverte une fois pour tous les essais qui le lisent. */
+  const fondeeAu = (niveau: string) => fondees.get(niveau) ?? fondees.set(niveau, fondee('bande-de-mordheim', { niveau }).etat()).get(niveau)!;
 
   it('ceux que Hedda offre sont ceux du jeu ; la Découverte tait l’élite des rivaux, la Cité maudite les grossit et réduit la bourse', () => {
     expect(GUIDE.niveaux.map((n) => n.id)).toEqual(Object.keys(JEU.niveaux!));
-    const etats = new Map(GUIDE.niveaux.map(({ id }) => [id, fondee('bande-de-mordheim', { niveau: id }).etat()]));
-    const effectifs = (niveau: string) => IDS_DES_BANDES.map((id) => etats.get(niveau)!.profilsDeCompagnie[id].recrues.length);
+    const effectifs = (niveau: string) => IDS_DES_BANDES.map((id) => fondeeAu(niveau).profilsDeCompagnie[id].recrues.length);
     const [facile, normal, dur] = GUIDE.niveaux.map((n) => effectifs(n.id));
     expect(normal).toEqual(IDS_DES_BANDES.map((id) => PROFILS[id].recrues.length));
     expect(IDS_DES_BANDES.filter((_, i) => !(facile[i] < normal[i] && normal[i] <= dur[i]))).toEqual([]);
     expect(dur.reduce((a, b) => a + b)).toBeGreaterThan(normal.reduce((a, b) => a + b));
-    const bourse = (niveau: string) => { const s = etats.get(niveau)!; return toBrass(bourseDeLaCompagnie(s, s.compagnieDuGroupe)) / toBrass({ gold: 1, silver: 0, brass: 0 }); };
+    const bourse = (niveau: string) => { const s = fondeeAu(niveau); return toBrass(bourseDeLaCompagnie(s, s.compagnieDuGroupe)) / toBrass({ gold: 1, silver: 0, brass: 0 }); };
     const resteDuChef = GUIDE.niveaux.map((n, i) => bourse(n.id) - [100, 100, 75][i]);
     expect(resteDuChef.filter((r) => r < 0 || r >= 2)).toEqual([]);
   });
@@ -167,11 +169,11 @@ describe('les niveaux de difficulté (MyEdO/game#5215)', () => {
   });
 
   it('à la Découverte, le lieu où se tient la bande est en répit trois semaines ; à l’Aventure, deux ; à la Cité maudite, jamais', () => {
-    const enPaix = (niveau: string, numero: number) => {
-      const { etat } = fondee('bande-de-mordheim', { niveau }), s = etat();
-      const { lieu } = s.compagnies.find((c) => c.id === s.compagnieDuGroupe)!.position!;
-      return enRepit({ ...s, tourDeCampagne: { ...s.tourDeCampagne!, numero } }, lieu);
+    /** Le lieu où se tient la bande est-il en répit à chacune des semaines `numeros` du `niveau` ? */
+    const enPaix = (niveau: string, ...numeros: number[]) => {
+      const s = fondeeAu(niveau), { lieu } = s.compagnies.find((c) => c.id === s.compagnieDuGroupe)!.position!;
+      return numeros.map((numero) => enRepit({ ...s, tourDeCampagne: { ...s.tourDeCampagne!, numero } }, lieu));
     };
-    expect([enPaix('decouverte', 1), enPaix('decouverte', 3), enPaix('decouverte', 4), enPaix('aventure', 2), enPaix('aventure', 3), enPaix('cite-maudite', 1)]).toEqual([true, true, false, true, false, false]);
+    expect([enPaix('decouverte', 1, 3, 4), enPaix('aventure', 2, 3), enPaix('cite-maudite', 1)]).toEqual([[true, true, false], [true, false], [false]]);
   });
 });
