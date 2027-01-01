@@ -436,8 +436,8 @@ export function seatAssignmentDefects(scene: Scene, cat: Catalogue = catalogueDu
       }
       const pnj = scene.entities.find((e) => e.id === occupant.entityId.id && e.kind === 'personnage');
       if (!pnj) { out.push({ at: propId, message: `Assise « ${propId}/${slotId} » : aucun personnage « ${occupantId} » dans la scène` }); continue; }
-      const { x: ax, y: ay } = place.approach;
-      if (pnj.pos.x !== ax || pnj.pos.y !== ay)
+      const { x: ax, y: ay, z: az = 0 } = place.approach;
+      if (pnj.pos.x !== ax || pnj.pos.y !== ay || (pnj.z ?? 0) !== az)
         out.push({ at: occupant.entityId.id, message: `Assise « ${propId}/${slotId} » : « ${occupantId} » est posé en (${pnj.pos.x},${pnj.pos.y}) alors que l’abord de sa place est en (${ax},${ay})` });
     }
   }

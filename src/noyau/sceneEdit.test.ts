@@ -751,6 +751,12 @@ describe('normaliseAssises / seatOccupant — le seam unique d’assise', () => 
     expect(erreurs(res.scene)).toEqual([]);
   });
 
+  it('un assis posé à un autre étage que l’abord de sa place est une erreur', () => {
+    const { scene } = seatOccupant(attablee(), 'table-1', 'place-1', { kind: 'entite', entityId: { id: 'pnj-1' } }, HORS_PARTIE, CAT);
+    const auDessus = { ...scene, layers: [...scene.layers, { z: 1, tiles: new Array(100).fill('plancher') }], entities: scene.entities.map((e) => (e.id === 'pnj-1' ? { ...e, z: 1 } : e)) };
+    expect(erreurs(auDessus)).toContainEqual(expect.stringContaining('« table-1/place-1 »'));
+  });
+
   it('refuse par une RAISON stable, sans rien écrire', () => {
     const res = seatOccupant(attablee(), 'table-1', 'plafond', { kind: 'entite', entityId: { id: 'pnj-1' } }, HORS_PARTIE, CAT);
     expect(res).toMatchObject({ ok: false, reason: 'slot-absent' });

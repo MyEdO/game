@@ -7,7 +7,7 @@ import { JEU_DE_TEST_5E, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './ban
 import { draineCascade } from './cascade.testkit';
 import { applyCast } from './combat/resolutionDuSort';
 import { toucherLesCouverts } from './combat/sortSurCible';
-import { castTargetBlock } from './combat/incantation';
+import { castTargetBlock, objetsQueViseLeSort } from './combat/incantation';
 import { ID_DE_LA_COMPAGNIE_DU_GROUPE } from './compagnies';
 import { gestesDeLObjet } from './gestesDeLObjet';
 import { devisDeTroc, optionsDeTroc, sellGain, type DemandeDeTroc, type MerchantState } from './merchantFlow';
@@ -212,6 +212,14 @@ describe('un objet ou une créature, porté ou au sol', () => {
     const [epee] = banc.getState().objetsAuSol.tas;
     if (attendu === undefined) expect(epee[champ]).toBeUndefined();
     else expect(epee[champ]).toMatchObject(attendu);
+  });
+  it('l’objet posé à un autre étage que le lanceur n’est pas à sa portée', () => {
+    const banc = ouvrir([pion('mage', 'groupe', 0)], false);
+    const vises = (z: number) => {
+      banc.setState((s) => ({ partyPos: { x: 0, y: 5 }, scene: { ...s.scene!, layers: [s.scene!.layers[0], { ...s.scene!.layers[0], z: 1 }], entities: [{ id: 'tas', kind: 'prop', decor: { id: 'chest' }, pos: { x: 1, y: 5 }, ...(z ? { z } : {}) }] as never }, objetsAuSol: { tas: [objet('epee', { destroyed: true })] } }));
+      return objetsQueViseLeSort(banc.getState(), lu(banc, 'mage'), lu(banc, 'mage'), sort(banc, { id: 'restauration' }), undefined).map((o) => o.uid);
+    };
+    expect([vises(0), vises(1)]).toEqual([['epee'], []]);
   });
   it('« Restauration » vise qui ne porte rien, « Préservation » non : ISS 09 l.49', () => {
     const banc = ouvrir([pion('mage', 'groupe', 0), pion('nu', 'groupe', 1)]);

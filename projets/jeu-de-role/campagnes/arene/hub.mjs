@@ -417,31 +417,34 @@ function perimeterWalls(foot, door) {
   }));
 }
 
-// `validateBuildingMasses` (noyau/mapSpec.ts) exige qu'à un étage donné, TOUT le plancher intérieur de
-// la SCÈNE appartienne aux masses d'UN SEUL corps — quatre corps séparés (un par bâtiment) échoueraient
-// chacun à couvrir le plancher des trois autres. Le Bourg est donc UN corps portant quatre masses
-// disjointes (une par bâtiment), storeys/facades restant listés PAR bâtiment à l'intérieur de ce corps.
 const HUB_ARCHITECTURE = [
   {
-    id: 'bourg',
-    label: 'Le Bourg de l’Arène',
-    storeys: [
-      { id: 'taverne-z0', z: 0, parts: [{ id: 'taverne-volume', foot: { x: 3, y: 3, w: 15, h: 10 } }], roomZoneIds: ['piece-taverne'] },
-      { id: 'chapelle-z0', z: 0, parts: [{ id: 'chapelle-volume', foot: { x: 34, y: 3, w: 13, h: 11 } }], roomZoneIds: ['piece-chapelle'] },
-      { id: 'forge-z0', z: 0, parts: [{ id: 'forge-volume', foot: { x: 3, y: 27, w: 11, h: 9 } }], roomZoneIds: ['piece-forge'] },
-      { id: 'echoppe-z0', z: 0, parts: [{ id: 'echoppe-volume', foot: { x: 36, y: 27, w: 11, h: 9 } }], roomZoneIds: ['piece-echoppe'] },
-    ],
-    facades: [
-      { id: 'taverne-facade-sud', z: 0, edges: [{ x: 10, y: 13, side: 'N' }], appearance: 'auberge-relais-imperiale', roomZoneIds: ['piece-taverne'], features: [{ id: 'enseigne-taverne', kind: 'sign', edge: { x: 10, y: 13, side: 'N' }, offset: 0.5 }] },
-      { id: 'chapelle-facade-sud', z: 0, edges: [{ x: 40, y: 14, side: 'N' }], appearance: 'chapelle', roomZoneIds: ['piece-chapelle'], features: [{ id: 'clocheton-chapelle', kind: 'belfry', edge: { x: 40, y: 14, side: 'N' }, offset: 0.5 }] },
-      { id: 'forge-facade-ouest', z: 0, edges: [{ x: 2, y: 31, side: 'E' }], appearance: 'forge', roomZoneIds: ['piece-forge'] },
-    ],
-    masses: [
-      { id: 'taverne', z: 0, footprint: [{ x: 3, y: 3, w: 15, h: 10 }], niveaux: 1, profilDuToit: 'gable', pitchDeg: 30, material: { id: 'tuile' } },
-      { id: 'chapelle', z: 0, footprint: [{ x: 34, y: 3, w: 13, h: 11 }], niveaux: 1, profilDuToit: 'gable', pitchDeg: 30, material: { id: 'toit-ardoise' } },
-      { id: 'forge', z: 0, footprint: [{ x: 3, y: 27, w: 11, h: 9 }], niveaux: 1, profilDuToit: 'gable', pitchDeg: 30, material: { id: 'toit-ardoise' } },
-      { id: 'echoppe', z: 0, footprint: [{ x: 36, y: 27, w: 11, h: 9 }], niveaux: 1, profilDuToit: 'gable', pitchDeg: 38, material: { id: 'chaume' } },
-    ],
+    id: 'taverne',
+    label: 'Taverne « Au Trophée »',
+    storeys: [{ id: 'taverne-z0', z: 0, parts: [{ id: 'taverne-volume', foot: { x: 3, y: 3, w: 15, h: 10 } }], roomZoneIds: ['piece-taverne'] }],
+    facades: [{ id: 'taverne-facade-sud', z: 0, edges: [{ x: 10, y: 13, side: 'N' }], appearance: 'auberge-relais-imperiale', roomZoneIds: ['piece-taverne'], features: [{ id: 'enseigne-taverne', kind: 'sign', edge: { x: 10, y: 13, side: 'N' }, offset: 0.5 }] }],
+    masses: [{ id: 'taverne', z: 0, footprint: [{ x: 3, y: 3, w: 15, h: 10 }], niveaux: 1, profilDuToit: 'gable', pitchDeg: 30, material: { id: 'tuile' } }],
+  },
+  {
+    id: 'chapelle',
+    label: 'Chapelle de Sigmar',
+    storeys: [{ id: 'chapelle-z0', z: 0, parts: [{ id: 'chapelle-volume', foot: { x: 34, y: 3, w: 13, h: 11 } }], roomZoneIds: ['piece-chapelle'] }],
+    facades: [{ id: 'chapelle-facade-sud', z: 0, edges: [{ x: 40, y: 14, side: 'N' }], appearance: 'chapelle', roomZoneIds: ['piece-chapelle'], features: [{ id: 'clocheton-chapelle', kind: 'belfry', edge: { x: 40, y: 14, side: 'N' }, offset: 0.5 }] }],
+    masses: [{ id: 'chapelle', z: 0, footprint: [{ x: 34, y: 3, w: 13, h: 11 }], niveaux: 1, profilDuToit: 'gable', pitchDeg: 30, material: { id: 'toit-ardoise' } }],
+  },
+  {
+    id: 'forge',
+    label: 'Forge du Bourg',
+    storeys: [{ id: 'forge-z0', z: 0, parts: [{ id: 'forge-volume', foot: { x: 3, y: 27, w: 11, h: 9 } }], roomZoneIds: ['piece-forge'] }],
+    facades: [{ id: 'forge-facade-ouest', z: 0, edges: [{ x: 2, y: 31, side: 'E' }], appearance: 'forge', roomZoneIds: ['piece-forge'] }],
+    masses: [{ id: 'forge', z: 0, footprint: [{ x: 3, y: 27, w: 11, h: 9 }], niveaux: 1, profilDuToit: 'gable', pitchDeg: 30, material: { id: 'toit-ardoise' } }],
+  },
+  {
+    id: 'echoppe',
+    label: 'Échoppe « Le Bric-à-Broc »',
+    storeys: [{ id: 'echoppe-z0', z: 0, parts: [{ id: 'echoppe-volume', foot: { x: 36, y: 27, w: 11, h: 9 } }], roomZoneIds: ['piece-echoppe'] }],
+    facades: [],
+    masses: [{ id: 'echoppe', z: 0, footprint: [{ x: 36, y: 27, w: 11, h: 9 }], niveaux: 1, profilDuToit: 'gable', pitchDeg: 38, material: { id: 'chaume' } }],
   },
 ];
 

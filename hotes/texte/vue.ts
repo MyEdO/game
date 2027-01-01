@@ -659,7 +659,7 @@ export function rendreLaCarte(etat: EtatPourLaProjection, p: Projection, depuis?
       ? [`groupe ${pos(p.exploration.groupe)} · ${etat.party.length} héros · ${entites.length} entité${pluriel(entites.length)}`, ...etat.party.map((h) => `  ${h.id} · ${h.camp} · ${h.label}`)]
       : ['aucune scène'];
     tete.push(...presences);
-    const scene = entites.map((e) => `  ${e.id} · ${e.kind}${e.label ? ` · ${e.label}` : ''} · ${pos([e.pos.x, e.pos.y])}`);
+    const scene = entites.map((e) => `  ${e.id} · ${e.kind}${e.label ? ` · ${e.label}` : ''} · ${pos([e.pos.x, e.pos.y, e.z])}`);
     const suiteDeLaCarte = (k: number) => appelEcrit('lire', { quoi: 'carte', depuis: k });
     const ici = lieuDuGroupe(etat);
     if (etat.worldMap && ici) {

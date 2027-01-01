@@ -2995,7 +2995,6 @@
    },
    "ambiance": "exterieur",
    "metresPerTile": 2,
-   "ambientLight": "auto",
    "reliefDefaults": {
     "cliff": {
      "id": "terre"

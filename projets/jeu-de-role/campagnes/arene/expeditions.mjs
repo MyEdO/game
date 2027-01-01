@@ -263,10 +263,6 @@ function villagePerimeterWalls(foot, door) {
   }));
 }
 
-// `validateBuildingMasses` (noyau/mapSpec.ts) exige qu'à un étage donné, TOUT le plancher intérieur de
-// la SCÈNE appartienne aux masses d'UN SEUL corps — cinq corps séparés (un par maison) échoueraient
-// chacun à couvrir le plancher des quatre autres. Felsbach est donc UN corps portant cinq masses
-// disjointes (une par maison), le détail par maison restant en donnée nommée (`VILLAGE_HOUSES`).
 const VILLAGE_HOUSES = [
   { id: 'maison-1', label: 'Maison du charron', foot: { x: 3, y: 2, w: 3, h: 3 }, material: { id: 'tuile' }, ridge: 'x', door: { x: 4, y: 4, side: 'S' } },
   { id: 'maison-2', label: 'Maison morte', foot: { x: 12, y: 2, w: 3, h: 3 }, material: { id: 'tuile' }, ridge: 'x', door: { x: 13, y: 4, side: 'S' } },
@@ -275,19 +271,13 @@ const VILLAGE_HOUSES = [
   { id: 'maison-4', label: 'Ferme aux portes battantes', foot: { x: 5, y: 14, w: 3, h: 3 }, material: { id: 'tuile' }, ridge: 'x', door: { x: 7, y: 15, side: 'E' } },
 ];
 
-const VILLAGE_ARCHITECTURE = [
-  {
-    id: 'felsbach',
-    label: 'Felsbach — village pesteux',
-    storeys: VILLAGE_HOUSES.map((h) => ({
-      id: `${h.id}-z0`, z: 0, parts: [{ id: `${h.id}-volume`, foot: h.foot }], roomZoneIds: [`piece-${h.id}`],
-    })),
-    facades: [],
-    masses: VILLAGE_HOUSES.map((h) => ({
-      id: h.id, z: 0, footprint: [h.foot], niveaux: 1, profilDuToit: 'gable', ...(h.ridge ? { ridge: h.ridge } : {}), pitchDeg: 28, material: h.material,
-    })),
-  },
-];
+const VILLAGE_ARCHITECTURE = VILLAGE_HOUSES.map((h) => ({
+  id: h.id,
+  label: h.label,
+  storeys: [{ id: `${h.id}-z0`, z: 0, parts: [{ id: `${h.id}-volume`, foot: h.foot }], roomZoneIds: [`piece-${h.id}`] }],
+  facades: [],
+  masses: [{ id: h.id, z: 0, footprint: [h.foot], niveaux: 1, profilDuToit: 'gable', ...(h.ridge ? { ridge: h.ridge } : {}), pitchDeg: 28, material: h.material }],
+}));
 
 const VILLAGE_WALLS = VILLAGE_HOUSES.flatMap((h) => villagePerimeterWalls(h.foot, h.door));
 

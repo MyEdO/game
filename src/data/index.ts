@@ -1033,7 +1033,7 @@ export const spells = datasetDe<typeof spellsDef>(spellsJson);
 export const maneuvers = datasetDe<typeof maneuversDef>(maneuversJson);
 /** Niveaux de lumière ambiante app-owned (brouillard de guerre) : `scalar` 0..1 (assombrissement du
  *  rendu) + `baseSightTiles` (rayon de vue de base en cases — réglage MAISON : le LDB ne stat pas la
- *  portée de vue). Édité au Codex. `Scene.ambientLight` réfère un `id` (ou `auto` = suit l'horloge). */
+ *  portée de vue). Édité au Codex. `Scene.ambientLight` réfère un `id` (absent = suit l'horloge). */
 export const lightLevels = datasetDe<typeof lightLevelsDef>(lightLevelsJson);
 /** TON de lumière app-owned (#1245, L4) : l'APPARENCE d'une source PONCTUELLE — couleur, part
  *  d'intensité (facteur du calage anti-saturation du rendu, jamais une intensité absolue) et
