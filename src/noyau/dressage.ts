@@ -1,14 +1,14 @@
 import { dataLabel, derivedStake } from '../data';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import type { ActivityDef } from '../engine/activities';
+import type { ActivityDef } from '../engine/equipageDEtape';
 import { isPrayerFamily } from '../engine/combatFeatures/types';
 import { catalogueDu } from '../engine/catalogueDu';
 import { casterTalents } from '../engine/grimoire';
 import { dureeEnJours } from '../engine/clock';
 import { groupMatch } from '../engine/groups';
 import { entreeDeDonnee, type EntreeDuJournal } from '../engine/journal';
-import { hasTalent } from '../engine/magic';
+import { hasTalent } from '../engine/canauxDeMagie';
 import { estNeeEnPersonnage, possessionLabel, profilDeLaBete, type Possession } from '../engine/possession';
 import { peutTenter } from '../engine/skills';
 import type { Combatant } from '../engine/types';
@@ -18,7 +18,8 @@ import type { Get, Set } from './flowTypes';
 import { laBeteHorsRencontre } from './monde/spawn';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { compagnieDeLaPlace, hoteDe, placeDuHeros, possessionLaOuEstLeGroupe } from './compagnies';
-import { pushDie, stepDetail } from './rollSeam';
+import { pushDie } from './etapesSansTest';
+import { stepDetail } from './libellesDeJet';
 import type { CibleDeDressage } from './verdictsDInterlude/confirmation';
 import { effetDeLActivite } from '../engine/effetsDActivite';
 

@@ -10,7 +10,7 @@
  */
 import { describe, it, expect } from 'vitest';
 import { schema } from './schemas/defs/magie/domains';
-import { findDomainById } from './index';
+import { entreeDe } from './schemas/catalogue/catalogue';
 import { auditFolio } from '../../scripts/guards/lib/folioIntegrity.mjs';
 import { violationsDesLivres } from '../../scripts/source/porteDuSource.mjs';
 import { parserSousCatalogue } from './schemas/catalogue/references';
@@ -60,7 +60,7 @@ const mod = (dr: number, when: string[], page: number, desc: string) => ({
 
 /** `source` d'ancrage du Domaine, LUE dans `domains.json` — jamais un folio inventé : la fabrique
  *  exige une provenance par entrée, et ces 7 fixtures rejouent des Domaines RÉELS. */
-const sourceReelle = (id: string) => findDomainById(id)?.source;
+const sourceReelle = (id: string) => entreeDe('domains', id, catalogueDuProcessus())?.source;
 
 /** Les 7 Vents restants, tels qu'ils devront être curés par leurs lots. */
 const SEPT_VENTS = [
@@ -144,7 +144,7 @@ const SEPT_VENTS = [
 describe('windModifiers — le champ accueille les HUIT Vents sans modification du schéma (#729)', () => {
   it('les 7 rubriques restantes parsent contre le schéma réel de domains.json', () => {
     const adressees = SEPT_VENTS.map((v) => ({
-      ...v, windModifiers: v.windModifiers.map(({ desc: _transcrite, ...m }, i) => ({ ...m, descRef: findDomainById(v.id)?.windModifiers?.[i]?.descRef })),
+      ...v, windModifiers: v.windModifiers.map(({ desc: _transcrite, ...m }, i) => ({ ...m, descRef: entreeDe('domains', v.id, catalogueDuProcessus())?.windModifiers?.[i]?.descRef })),
     }));
     const r = parserSousCatalogue(schema, adressees, catalogueDuProcessus());
     expect(r.success ? [] : r.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`)).toEqual([]);
@@ -155,10 +155,10 @@ describe('windModifiers — le champ accueille les HUIT Vents sans modification 
   });
 
   it('les Vents DÉJÀ curés dans domains.json portent EXACTEMENT la rubrique transcrite ici', () => {
-    const cures = SEPT_VENTS.filter((v) => findDomainById(v.id)?.windModifiers);
+    const cures = SEPT_VENTS.filter((v) => entreeDe('domains', v.id, catalogueDuProcessus())?.windModifiers);
     expect(cures.map((v) => v.id)).toEqual(['metal', 'vie', 'cieux', 'ombres', 'mort', 'feu', 'bete']);
     for (const v of cures) {
-      expect(findDomainById(v.id)?.windModifiers?.map(({ descRef: _adresse, ...m }) => m)).toEqual(v.windModifiers);
+      expect(entreeDe('domains', v.id, catalogueDuProcessus())?.windModifiers?.map(({ descRef: _adresse, ...m }) => m)).toEqual(v.windModifiers);
     }
   });
 

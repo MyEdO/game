@@ -1,4 +1,6 @@
-import { careers, levelsForCareer } from '../data';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { levelsForCareer } from '../data/schemas/catalogue/porteurs';
+import { careers } from '../data';
 import { statutTenu } from './social';
 import { statusBudgetBrass } from './money';
 
@@ -9,7 +11,7 @@ import { statusBudgetBrass } from './money';
 export function statutLePlusHaut(): { career: string; careerLevel: number; budget: number } {
   let best = { career: '', careerLevel: 1, budget: -1 };
   for (const c of careers) {
-    levelsForCareer(c.id).forEach(({ niveau: level }) => {
+    levelsForCareer(c.id, catalogueDuProcessus()).forEach(({ niveau: level }) => {
       const st = statutTenu({ career: c.id, careerLevel: level });
       const budget = statusBudgetBrass(st.tier, st.standing);
       if (budget > best.budget) best = { career: c.id, careerLevel: level, budget };

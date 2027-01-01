@@ -5,12 +5,13 @@
 import { z } from 'zod';
 import { listeCle } from './collection-cle';
 import { conditionCondCtxSchema } from './campagne';
-import { executeesDe, mecaniqueDe } from './mecanique/opsRecursives';
+import { mecaniqueDe } from './mecanique/declarationsRecursives';
 import { rangeeDeMethodeSchema, sujetDuJetSchema } from './mecanique/valeursDOp';
 import { REGIMES_DES_HEROS_VISES, REGIMES_DU_MONDE } from './mecanique/regimes';
 import { metaDesChamps, nommerChamps, nommerNoeud, type MetaChamp } from './meta';
 import { META_PROSE, proseAdressable } from './prose';
-import { raffinementDeCatalogue, ref, refs, type PorteeLocale } from './ref';
+import { type PorteeLocale, ref, refs } from './ref';
+import { raffinementDeCatalogue } from './raffinement';
 import { listeSansCle } from './liste-sans-cle';
 import { entreeDe } from '../catalogue/catalogue';
 import { diceSpecSchema } from './valeurs/des';
@@ -18,6 +19,7 @@ import { difficultySchema } from './valeurs/difficulte';
 import { enumNomme, idDIconeSchema, issueDuTestSchema } from './valeurs/enums';
 import { maisonSchema } from './valeurs/source';
 import { bandeDeDR, plageSchema } from './valeurs/plages';
+import { executeesDe } from './mecanique/opsPorteuses';
 import { sujetAuChoixSchema } from './mecanique/tests';
 
 /** Les complexités d'une méthode, dans l'ordre. HEPG 51 l.65-79 */

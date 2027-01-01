@@ -17,14 +17,14 @@ import { garderLesFichesDesPnj } from './combatPlacement';
 import { sleepParty } from './restFlow';
 import { refusDeSauvegarde, snapshotSave, exporterLaSauvegarde, lireSave, chargerLaSave } from './persistance/save';
 import { groupeDeScenario } from '../scenes/test-scenarios/_heros';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { poserLeDataset } from '../data/datasetDeTest.testkit';
 import { SOEUR, poserLaPrierePnj, sansPriere } from './pnjPriant.testkit';
 import { applyOps } from '../engine/ops';
 import { testValue } from '../engine/skills';
 import { clampTarget, cibleDuTest } from '../engine/tests';
 import { bonus, effectiveChar } from '../engine/characteristics';
-import { hasCondition, COND, projeterLesEtats } from '../engine/conditions';
+import { hasCondition, projeterLesEtats } from '../engine/conditions';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { TIME_COST } from '../engine/timeCost';
 import { modificateurDeDifficulte, type Combatant } from '../engine/types';
@@ -32,6 +32,7 @@ import { initialNet, type NetState } from './etat';
 import { fixtureText } from '../i18n/fixtureText';
 import type { Disease } from '../engine/disease';
 import type { Scene } from './monde/scene';
+import { COND } from '../engine/etatsNommes';
 
 poserLaPrierePnj();
 

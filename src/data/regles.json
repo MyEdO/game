@@ -9605,6 +9605,7 @@
     "id": "se-cacher",
     "type": "regles",
     "label": "Se cacher",
+    "icon": "drapeau/embusque",
     "descRef": {
       "book": "livre-de-base",
       "ch": "13",
@@ -9641,10 +9642,38 @@
           {
             "kind": "not",
             "of": {
-              "kind": "effetDurable",
-              "id": "tapi"
+              "kind": "has",
+              "who": "target",
+              "what": "effet",
+              "effet": "tapi"
             }
           }
+        ]
+      },
+      "refus": {
+        "cas": [
+          {
+            "when": {
+              "kind": "has",
+              "who": "target",
+              "what": "effet",
+              "effet": "tapi"
+            },
+            "texte": "Déjà caché."
+          },
+          {
+            "when": {
+              "kind": "engaged"
+            },
+            "texte": "Engagé, on ne se cache pas."
+          }
+        ],
+        "texte": "Un adversaire vous voit."
+      },
+      "rangeDAvance": {
+        "ordre": 4,
+        "skills": [
+          "discretion"
         ]
       },
       "flow": {

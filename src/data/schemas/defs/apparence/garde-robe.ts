@@ -6,7 +6,8 @@
  * - `tete` : la tête d'une race de rendu, dont l'`id` est celui de cette race (`raceAppearance.json`, #3113) ;
  *   aucune autre ligne ne porte un id de race ; son dessin `svg`, au repère de la tête, et le `sommet`, ordonnée du haut
  *   de son dessin, entre le haut du repère et le centre du visage (#6432) ; `svgFeminin`, son dessin sur une femme ; `visages` et `visagesFeminins`, d'autres dessins de l'un et de l'autre ; `visagesDeFace`, son
- *   dessin vu de face, pour une tête dessinée de profil.
+ *   dessin vu de face, pour une tête dessinée de profil ; un dessin vu de face marque son visage tracé par tracé, `data-visage` à
+ *   `oeil`, `pupille`, `sourcil` ou `bouche`, que joue le studio d'animation (`hotes/kit/animation/`, #7981).
  * - `corps` (#6433) : le corps d'une espèce sans base humanoïde, que nomme `planDeBestiaire.corps` ; son dessin `svg`,
  *   au repère `-50 -130 100 150` de la figurine qu'il ne déborde pas, le `pointDeTete` où se tient sa tête dans ce
  *   repère, et le `sommet`, ordonnée du haut de son dessin, entre le haut du repère et le point de tête.
@@ -57,7 +58,9 @@
 import { z } from 'zod';
 import { document } from '../../grammaire/document';
 import { nommerChamps } from '../../grammaire/meta';
-import { affinerAvecCatalogues, recordDIds, ref, refMorte, refs, refTypee } from '../../grammaire/ref';
+import { recordDIds, ref, refs, refTypee } from '../../grammaire/ref';
+import { affinerAvecCatalogues } from '../../grammaire/raffinement';
+import { refMorte } from '../../grammaire/lectures-d-ids';
 import { couleursSchema, porteurSchema, slotSchema } from '../../grammaire/valeurs/apparence';
 import { enumNomme } from '../../grammaire/valeurs/enums';
 import { hitLocationSchema } from '../../grammaire/valeurs/armure';
@@ -107,9 +110,6 @@ const LIBELLES_DE_CATEGORIE = {
   armure: 'Armure',
   accessoire: 'Accessoire',
 } as const;
-
-/** Catégorie d'une pièce de garde-robe. */
-export type CategorieDePiece = keyof typeof LIBELLES_DE_CATEGORIE;
 
 /**
  * Clés de CHARGE par `kind` (`espace.chargeParDiscriminant`) — la déclaration dont `refusDeCharge`
@@ -376,7 +376,6 @@ const doc = document(
   {
     codex: {
       exempt: {
-        kind: 'vocabulaire-app-interne',
         raison:
           'garde-robe des éléments 3D, clés des têtes, coiffures, tenues, pièces portées et emblèmes (art, pas règle) — aucune catégorie du Codex ne l’expose, aucun écran ne l’écrit : elle s’édite au fichier `src/data/garde-robe.json`',
       },
@@ -451,6 +450,8 @@ const doc = document(
               const refus = refusDeSvg(svg, REPERE_DE_LA_NATURE[nature]);
               if (refus) ctx.addIssue({ code: 'custom', path: [...chemin], message: `garde-robe : ${NOM_DE_LA_NATURE[nature]} « ${e.id} » ${refus}.` });
             }
+            for (const [[champ, ...suite], svg] of dessinees) if (e.kind === 'tete' && e.sommet !== 0 && typeof svg === 'string' && (champ === 'visagesDeFace' || !e.visagesDeFace) && !/data-visage="(oeil|pupille)"/.test(svg))
+              ctx.addIssue({ code: 'custom', path: [champ, ...suite], message: `garde-robe : la tête « ${e.id} » ne marque pas ses yeux (\`data-visage="oeil"\` ou \`"pupille"\`), que joue le studio d’animation.` });
             if (e.kind === 'corps-de-race' && estObjet(e.dessins) && e.dessins.tete !== undefined)
               ctx.addIssue({ code: 'custom', path: ['dessins', 'tete'], message: `garde-robe : le corps de race « ${e.id} » ne dessine pas la tête, que dessine la tête de sa race.` });
             if (e.kind === 'corps-de-race' && estObjet(e.dessins) && e.dessins.epaules !== undefined)

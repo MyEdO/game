@@ -9,16 +9,12 @@ import { libelleDeCouleur } from '../../data/schemas/catalogue/creation';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDuBanc } from '../banc.testkit';
 import { raceDetailSection } from '../codex/categories/personnage';
-import {
-  draftSpecies,
-  newDraft,
-  withAge,
-  withSpecies,
-  withTaille,
-} from './brouillon';
+import { draftSpecies, newDraft, withSpecies } from './tiragesDuBrouillon';
 import { choixDesYeux, physiquePropose, withCouleurDesCheveux, withCouleurDesYeux } from './physiqueAuChoix';
 import { avecLePhysique } from './remplir.testkit';
-import { apresLeGeste, rubriquesDeLaPage } from './vueDeLaCreation';
+import { rubriquesDeLaPage } from './vueDeLaCreation';
+import { withAge, withTaille } from './choixDuBrouillon';
+import { apresLeGeste } from './pagesDeLaCreation';
 
 const livre = livreDe(catalogueDuBanc());
 const source = { book: 'livre-de-base', page: 40 };

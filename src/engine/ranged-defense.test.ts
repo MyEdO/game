@@ -1,14 +1,14 @@
 import { elanFixe } from './elan.testkit';
 import { findTrappingById } from '../data';
 import { describe, it, expect } from 'vitest';
-import { rangedDefenseModes, resolveRanged } from './combat';
-import { bestRangedDefense } from './meilleureDefense';
+import { rangedDefenseModes, resolveRanged } from './toucheResolue';
 import { makeRNG } from './dice';
 import { qualiteDeFixture } from './bouclierDuCrb.testkit';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import type { Combatant, Weapon } from './types';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 import { desDe } from './dice.testkit';
+import { bestRangedDefense } from './meilleureDefense';
 
 // Portée 20 m → Bout Portant si dist×2 ≤ 20/10 = 2, donc à ≤ 1 tuile (combat.ts rangeBandName).
 const bow = (): Weapon => ({ name: 'Arc', type: 'distance', damage: { plusBF: false, flat: 0 }, range: 20, qualities: [] } as unknown as Weapon);

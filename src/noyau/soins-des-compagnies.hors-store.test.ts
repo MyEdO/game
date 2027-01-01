@@ -7,7 +7,9 @@ import { catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { lesDesA } from './battleRng.testkit';
 import { blesseDeTest } from '../engine/combattantDeTest.testkit';
 import { resetCadence, setCadence } from '../engine/cadence';
-import { loseWounds, poserLEtat, stacks } from '../engine/conditions';
+import { loseWounds } from '../engine/conditions';
+import { poserLEtat } from '../engine/poseDesEtats';
+import { stacks } from '../engine/pionsDEtat';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { unitesDuTrapping } from '../engine/items/inventaire';
@@ -20,6 +22,7 @@ import type { IdDeCompagnie } from './designations';
 import { avecLaCompagnie, placeDuHeros } from './compagnies';
 import { soignerDOffice, soignerLesCompagnies } from './medicFlow';
 import { tenuParUnHumain } from './sieges';
+import { poserLInventaire } from '../engine/items/pose';
 
 const cat = catalogueDuJeu5e();
 const MEDECIN: Partial<Combatant> = { skills: [{ id: 'guerison', advances: 60, characteristic: 'intelligence' }] };
@@ -38,7 +41,7 @@ afterEach(resetCadence);
 /** Un héros intact, ses `bandages` au sac, puis blessé d'une perte à ciel ouvert s'il est `blesse`. */
 function heros(id: string, { bandages = 0, blesse = false, ...over }: { bandages?: number; blesse?: boolean } & Partial<Combatant> = {}): Combatant {
   const h = blesseDeTest(12, { id, label: id, camp: 'groupe', progression: '5e', fate: 0, characteristics: { endurance: 20, intelligence: 39 }, ...over });
-  h.items = Array.from({ length: bandages }, () => itemFromTrappingById(BANDAGES, idsDeTest, undefined, undefined, cat)!);
+  poserLInventaire(h, Array.from({ length: bandages }, () => itemFromTrappingById(BANDAGES, idsDeTest, undefined, undefined, cat)!));
   if (blesse) loseWounds(h, 1, null, [], 'sans', cat);
   return h;
 }

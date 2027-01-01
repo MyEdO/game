@@ -7,7 +7,7 @@ import { fenetreADessiner } from '../../../src/hote/gestes';
 import { texteAuJournal } from '../../../src/hote/journal';
 import { projeter } from '../../../src/hote/projection';
 import { CO, mineDuMonde, type DesDeLaMine } from '../../../src/noyau/mine.testkit';
-import { parseProject } from '../../../src/noyau/worldMap';
+import { parseProject } from '../../../src/noyau/documentDeProjet';
 import projet from '../chroniques-projet.json';
 
 const catalogue = composerLeJeu({ regles: {} });

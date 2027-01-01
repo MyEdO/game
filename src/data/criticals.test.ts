@@ -1,5 +1,7 @@
+import { critiqueDoc, critTableKeyFor, type CritTableKey, type JeuDeCritique } from './schemas/catalogue/criticals';
+import { catalogueDuProcessus } from './catalogueDuProcessus';
 import { describe, it, expect } from 'vitest';
-import { CRITIQUE_DOCS, critiqueDoc, critiqueTable, critiqueEntries, critTableKeyFor, type CritTableKey, type JeuDeCritique } from './criticals';
+import { CRITIQUE_DOCS, critiqueEntries } from './criticals';
 import { deDeLaTableTiree, facesDuDe, tableOuverte } from '../engine/tables';
 import type { HitLocation } from '../engine/types';
 
@@ -73,7 +75,7 @@ describe('critTableKeyFor / critiqueDoc — projection Localisation → table (L
     for (const jeu of JEUX) {
       for (const exotic of ['tentacule', 'queue', 'aile'] as unknown as HitLocation[]) {
         expect(critTableKeyFor(exotic)).toBe('bras');
-        expect(critiqueTable(jeu, exotic)).toBe(critiqueDoc(jeu, 'bras').entries);
+        expect(critiqueDoc(jeu, critTableKeyFor(exotic), catalogueDuProcessus()).entries).toBe(critiqueDoc(jeu, 'bras', catalogueDuProcessus()).entries);
       }
     }
   });
@@ -85,7 +87,7 @@ describe('accès FAIL-FAST — une donnée amputée est nommée, jamais absorbé
     expect(() => critiqueEntries('criticals-inexistant')).toThrow(/criticals-ldb-tete/);
   });
   it('les rangées servies sont la référence LIVE du document (l’édition Codex reste visible en jeu)', () => {
-    expect(critiqueEntries('criticals-ldb-tete')).toBe(critiqueDoc('ldb', 'tete').entries);
-    expect(critiqueTable('ldb', 'brasG')).toBe(critiqueTable('ldb', 'brasD'));
+    expect(critiqueEntries('criticals-ldb-tete')).toBe(critiqueDoc('ldb', 'tete', catalogueDuProcessus()).entries);
+    expect(critiqueDoc('ldb', critTableKeyFor('brasG'), catalogueDuProcessus()).entries).toBe(critiqueDoc('ldb', critTableKeyFor('brasD'), catalogueDuProcessus()).entries);
   });
 });

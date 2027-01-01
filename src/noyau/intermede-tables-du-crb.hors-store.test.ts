@@ -20,12 +20,14 @@ import { itemFromTrappingById } from '../engine/items/gabarit';
 import { objetLePlusPrecieux, prixListeDeLObjet } from '../engine/items/inventaire';
 import { activityById } from '../engine/activities';
 import { estOpDIntermede } from '../engine/famillesDOps';
-import type { ActiveEffect, Combatant, ItemInstance } from '../engine/types';
-import { resolveStake } from '../data';
+import { sourceDeRangee, type ActiveEffect, type Combatant } from '../engine/types';
+import type { ItemInstance } from '../engine/types';
+import { resolveStake } from '../data/schemas/catalogue/enjeuDeCascade';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { nomDe } from '../engine/nom';
-import { newDraft, withSpecies, withCareer, buildHero } from './creation/brouillon';
+import { newDraft, withSpecies, withCareer } from './creation/tiragesDuBrouillon';
+import { buildHero } from './creation/choixDuBrouillon';
 import { brouillonAuxJets } from './creation/remplir.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { faitDArgent, faitsDe } from '../engine/faits';
@@ -41,6 +43,7 @@ import { pctDuTuteur } from './verdictsDInterlude/tuteur';
 import { devisDeDepot } from './verdictsDInterlude/banque';
 import { applyOps } from '../engine/ops';
 import { testOuvert } from './testDeScene.testkit';
+import { poserLInventaire } from '../engine/items/pose';
 
 const REGIONAUX = 'evenements-regionaux';
 const PERSONNAGE = 'evenements-de-personnage';
@@ -191,7 +194,7 @@ describe('tirage de l’intermède 5e — régional unique, puis la table du mod
 
   it('l’enjeu de chaque tirage suit la table tirée : son texte et sa règle (LDB 22 l.5, CRB 046 l.5, CRB 047 l.5)', () => {
     const { etapes } = intermede([heros('Q', '4e'), heros('A', '5e')], { [REG]: calme(REGIONAUX), [ev('Q')]: calme(LDB), [ev('A')]: calme(PERSONNAGE) });
-    const resolus = etapes.filter((e) => e.table).map((e) => ({ table: e.table!.tableId, ...resolveStake(e.stake!) }));
+    const resolus = etapes.filter((e) => e.table).map((e) => ({ table: e.table!.tableId, ...resolveStake(e.stake!, catalogueDuProcessus()) }));
     expect(resolus.map((r) => [r.table, r.rule?.category])).toEqual([[REGIONAUX, 'regles'], [LDB, 'regles'], [PERSONNAGE, 'regles']]);
     expect(new Set(resolus.map((r) => r.rule?.id)).size, 'chaque table renvoie à SA règle').toBe(3);
     expect(new Set(resolus.map((r) => r.text)).size, 'chaque table dit SON enjeu').toBe(3);
@@ -216,7 +219,7 @@ describe('rangée à Test et à choix — la conséquence portée par le héros 
       vu = testOuvert(banc.getState()) ?? undefined;
       avanceEtapeCascade(banc.getState, (e) => (e.table && !e.table.result ? des[e.id] : undefined));
     }
-    expect(vu).toMatchObject({ actorId: 'R', porteur: { heroId: 'R', source: r.id }, difficulty: spec.difficulty, sujet: { skill: { id: spec.skill!.id } } });
+    expect(vu).toMatchObject({ actorId: 'R', porteur: { heroId: 'R', source: sourceDeRangee(r.id) }, difficulty: spec.difficulty, sujet: { skill: { id: spec.skill!.id } } });
   });
 
   it('achat au choix : offert au seul porteur qui peut le payer, décidé par lui ; oui = bourse débitée et bonus d’Activité sous sa rangée (LDB 22 l.99)', () => {
@@ -343,7 +346,7 @@ describe('ops neuves de l’intermède, posées par la rangée tirée', () => {
     const r = rangee(REGIONAUX, (x) => x.ops.some((o) => o.op === 'modificateurDActivite' && o.dr !== undefined));
     const o = opDe(r, 'modificateurDActivite')!;
     const { banc, s } = intermede([heros('A', '5e')], { [REG]: calme(REGIONAUX), [ev('A')]: calme(PERSONNAGE) });
-    applyEffects(banc.getState, banc.setState, [{ type: 'fall', target: 'groupe', metres: 4 }, { type: 'ops', on: 'heros', heroId: 'A', ops: [o] }], undefined, 'Lot', { heroId: 'A', source: 'rangee-sonde' });
+    applyEffects(banc.getState, banc.setState, [{ type: 'fall', target: 'groupe', metres: 4 }, { type: 'ops', on: 'heros', heroId: 'A', ops: [o] }], undefined, 'Lot', { heroId: 'A', source: sourceDeRangee('rangee-sonde') });
     expect(banc.getState().pendingCascade, 'la chute rend la main').toBeTruthy();
     expect(modificateursDeLActivite(s(), 'A', o.activites![0]), 'le reste du lot attend le dé').toEqual([]);
     draineEtapes(banc.getState, 20, poseSurDeNonTombe(1));
@@ -446,7 +449,7 @@ describe('ops neuves de l’intermède, posées par la rangée tirée', () => {
     const r = rangee(LDB, (x) => x.ops.some((o) => o.op === 'planquePillee' && o.objetSousLeButin !== undefined));
     const q = heros('Q', '4e');
     const precieux = { ...customTrapping('Possession valuée de fixture', idsDeTest), valeurDeMarche: { gold: 1000, silver: 0, brass: 0 } };
-    q.items = [...(q.items ?? []), precieux];
+    poserLInventaire(q, [...(q.items ?? []), precieux]);
     expect(objetLePlusPrecieux(q)).toBe(precieux);
     const { h } = intermede([q], { [ev('Q')]: jetDe(r) });
     expect((h('Q').items ?? []).some((i) => i.uid === precieux.uid)).toBe(false);

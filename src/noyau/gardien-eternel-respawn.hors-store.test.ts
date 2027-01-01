@@ -15,7 +15,8 @@ import type { Combatant } from '../engine/types';
 import type { Scene } from './monde/scene';
 import { spawnEnemy } from './monde/spawn';
 import { mergeCreatureProfile } from './monde/resolveursDuNarratif';
-import { findCreatureById } from '../data';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { blessuresSurLeProfil, blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { sourceDeLaGraine } from './rollSeam';
 
@@ -197,7 +198,7 @@ describe("Gardien éternel — `ref:'self'` reconstitue la FICHE du défunt, que
   };
 
   it('un preset de PNJ nommé revient avec SA fiche : son libellé et sa CC surchargée, pas la base', () => {
-    const preset = mergeCreatureProfile(findCreatureById(GUARD_CREATURE)!, { label: 'Gardien nommé', char: { 'capacite-de-combat': 99 } });
+    const preset = mergeCreatureProfile(entreeDe('creatures', GUARD_CREATURE, catalogueDuProcessus())!, { label: 'Gardien nommé', char: { 'capacite-de-combat': 99 } });
     const defunt = spawnEnemy({ presetCreature: preset, presetId: 'gardien-nomme' }, 'gardien-nomme', { x: 6, y: 6 }, sourceDeLaGraine);
     expect(defunt.characteristics['capacite-de-combat']).toBe(99);
     const revenu = reconstitue(defunt);

@@ -11,7 +11,8 @@ import { loadSource, readSchemaUnionMembers, renderFields } from './lib/jsdocUni
 import { lancerDepuisCLI } from './lib/ecriture-derives.mjs'
 import { mesurerCanaux } from './lib/canauxMecaniques.mjs'
 import { estObjet } from '../../src/lib/objet.mjs'
-import { CHAMPS_A_CHOIX, CHAMPS_RESERVES, OP_DEFS } from '../../src/data/schemas/grammaire/mecanique/opsRecursives.ts'
+import { CHAMPS_A_CHOIX, CHAMPS_RESERVES } from '../../src/data/schemas/grammaire/mecanique/declarationsRecursives.ts'
+import { OP_DEFS } from '../../src/data/schemas/grammaire/mecanique/opsRecursives.ts'
 import { CONDITIONS_RESERVEES, REGIMES_DU_MONDE } from '../../src/data/schemas/grammaire/mecanique/regimes.ts'
 import { conditionSchema } from '../../src/data/schemas/grammaire/mecanique/conditions.ts'
 import { effetsDeSortSchema } from '../../src/data/schemas/grammaire/sort.ts'
@@ -71,7 +72,7 @@ function rendu() {
     ['Fret, ravitaillement et état d\'un lieu : structures, ruine, blocus, jungle', /\bfret\b|ravitaillement|vivres|structures?\b|ruine|blocus|jungle|d[ée]fricher/i],
     ['Faim, provisions, alcool, ivresse', /\bfaim\b|\bnourrir\b|manger|\bboire\b|provision|fourrage|\brations?\b|alcool|ivresse|boisson/i],
     ['Hommes d\'un lieu : garde, postes, arrivée, refus de servir', /^(?:refusDeServir|peuplerLeLieu)\b/i],
-    ['Intermède : activités, événements et marchés', /^(?:disponibiliteAuTroc|ecouler|renseignerSurLaCible|disponibilite|dette|identiteDEmprunt|rabaisDIntermede|modificateurDuMarche|revenusInterdits|depotsDIntermede|activitesDIntermede|plafondDActivites|reparerUnObjet|planquePillee|argentParEchelon|coutDActivite|activiteOfferte|depotsRestreints|activitesDuGroupe|failliteBancaire|faveurAcquise|faveurAcquittee|inversionDuJet|devoirsDuPouvoirLeves|financerUneExpedition|retarderLOuvrage|recommencerLOuvrage|avancerLOuvrage|commanderUnOuvrage|expertTrouve|expertConnu|abandonnerLAmbition|interetMajore|entrepriseSaisie|faveurAuCreancier|revenusObliges|financementInterdit|niveauProvisoire|interetOffert|interetMultiplie|niveauPerdu|detteReduite|entrepriseRachetee|bienDeLEntreprise|graceDuCulte|competenceAuChoix|creancierChange|evenementDeLaSorte|sourceInventee|modDeGain|suiteDEvenement|suiteLevee|faveurRabaissee|marquer|demarquer|mettreAuTravail|rivalite|adherer|quotaAcquitte)\b/i],
+    ['Intermède : activités, événements et marchés', /^(?:disponibiliteAuTroc|ecouler|renseignerSurLaCible|disponibilite|dette|identiteDEmprunt|rabaisDIntermede|modificateurDuMarche|coursMajore|revenusInterdits|depotsDIntermede|activitesDIntermede|plafondDActivites|reparerUnObjet|planquePillee|argentParEchelon|coutDActivite|activiteOfferte|depotsRestreints|activitesDuGroupe|failliteBancaire|faveurAcquise|faveurAcquittee|inversionDuJet|devoirsDuPouvoirLeves|financerUneExpedition|retarderLOuvrage|recommencerLOuvrage|avancerLOuvrage|commanderUnOuvrage|expertTrouve|expertConnu|abandonnerLAmbition|interetMajore|entrepriseSaisie|faveurAuCreancier|revenusObliges|financementInterdit|niveauProvisoire|interetOffert|interetMultiplie|niveauPerdu|detteReduite|entrepriseRachetee|bienDeLEntreprise|graceDuCulte|competenceAuChoix|creancierChange|evenementDeLaSorte|sourceInventee|modDeGain|suiteDEvenement|suiteLevee|faveurRabaissee|marquer|demarquer|mettreAuTravail|rivalite|adherer|quotaAcquitte)\b/i],
     ['Justice : délit, casier, mandat, piste, confiscation, geôle', /^(?:delit|delitSolde|horsLaLoi|confisquer|emprisonner|liberer|renforcerLeGuet|mandat|pister|lotsIllicites)\b/i],
     ['Jauges nommées : variation, facteur, palier', /\bjauge\b/i],
     ['Lieu fragile : Intégrité, éboulement, effondrement', /^perilDuLieu\b/i],
@@ -83,7 +84,7 @@ function rendu() {
     ['Mouvement, allonge, terrain', /mouvement|\bterrain\b|\bfuite\b|\bforbidFlee\b|^(?:esquiveInterdite|traverserLesObstacles|agrandirLeDecor|poursuiteDeRoute)\b/i],
     ['Narration de campagne', /narrati/i],
     ['Navire, aéronef, coque, équipage, poste d\'artillerie', /navire|altitude|\bbateau\b|coque|remonterEnSurface|[ée]quipage|pi[èe]ce d'artillerie|\bcommandant\b|\bposte\b|\bmer\b|\bcargaison\b|\btransport\b|\bport\b|\bescale\b|\bmanann\b/i],
-    ['Objets, possessions, inventaire', /\bobjets?\b|\bouvrage\b|possession|inventaire|cr[ée]e un objet|^(?:revelerLeDefaut|serrureDuGraveur|decalageDeSite)\b/i],
+    ['Objets, possessions, inventaire', /\bobjets?\b|\bouvrage\b|possession|inventaire|cr[ée]e un objet|^(?:revelerLeDefaut|serrureDuGraveur|decalageDeSite|trouvaillesAuMaximum)\b/i],
     ['Position, zone, flanc, poussée, téléportation, rebond', /\bzone\b|\bsurnombre\b|pouss[ée]e|t[ée]l[ée]portation|attaques en cha[îi]ne|positionnel|sur la grille|^(?:soulever|deplacerLaZone|altitude)\b/i],
     ['Psychologie : Peur, Terreur, Frénésie, Animosité, Obsession', /psycholog|fr[ée]n[ée]s|\bpeur\b|terreur|animosit|pr[ée]jug|obsession|psy\b|\bcommand[ée] par\b/i],
     ['Ressources : Chance, Destin, Résilience, Détermination', /(?:points?|regain) de chance|chance d[ée]pens[ée]e|\bdestin\b|r[ée]silience|d[ée]termination|relancer le prochain|^(?:chanceInterdite|reserveFermee|reserveDeChance)\b/i],
@@ -395,7 +396,7 @@ function rendu() {
   out += sectionDeSchema(
     'EffectTrigger — les déclencheurs d\'effet',
     'effectTriggerSchema', 'Déclencheur',
-    'Valeurs du champ `trigger` d\'un `TriggeredEffect`, dispatchées par `fireTriggers` (`src/noyau/triggeredEffects.ts`).',
+    'Valeurs du champ `trigger` d\'un `TriggeredEffect`, dispatchées par `fireTriggers` (`src/noyau/declenchement.ts`).',
   )
   out += sectionDeSchema(
     'EffectTargeting — la ou les cibles d\'un effet déclenché',

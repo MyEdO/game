@@ -3,9 +3,15 @@ import activitesDuCatalogue from '../data/activities.json';
 import { schema as activitesSchema } from '../data/schemas/defs/regles/activities';
 import { versDisque } from '../data/schemas/grammaire/prose';
 import {
-  activityById, activitiesFor, matchBattleOutcomes, battleOutcomeAmount, battleCondMet, testsDeLActivite, testCombine,
-  type ActivityDef, type BattleResolution,
+  activityById,
+  activitiesFor,
+  matchBattleOutcomes,
+  battleOutcomeAmount,
+  battleCondMet,
+  type BattleResolution,
+  testCombine,
 } from './activities';
+import { testsDeLActivite, type ActivityDef } from './equipageDEtape';
 import { issueDeTest } from './issueDeTest';
 import { issue } from './tests.testkit';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';

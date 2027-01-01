@@ -4,6 +4,8 @@
  * Feu (le rendu de son Type, son jet jusqu'au centre), le hurlement (centré sur son auteur, sans jet), le sort de zone
  * (`castCommitZone`, teint de son Domaine) et la zone persistante d'un sort (Mur de feu).
  */
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
@@ -14,12 +16,12 @@ import { caseEnVue } from './visionDuGroupe';
 import { resolveManeuver } from './combatManeuvers';
 import { castCommitZone } from './combat/lancement';
 import { seedBattleRng } from './battleRng';
-import { findDomainById, findManeuverById, findSpellById, type SpellData } from '../data';
+import { findSpellById, type SpellData } from '../data';
 import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
 import { souffleDuType } from '../engine/creatureAttacks';
 import { discTiles } from './monde/zones';
 import { createHero } from '../engine/character';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import type { CastResult } from '../engine/magic';
 import type { Combatant } from '../engine/types';
 import type { Jeu } from './etat';
@@ -78,7 +80,7 @@ describe('les zones d’effet de l’appel (#3783)', () => {
     const atk = mk('atk', 'ennemis', 3, 5);
     const cible = mk('cible', 'groupe', 7, 5);
     const { get, set } = monterLeCombat([atk, cible]);
-    resolveManeuver(get, set, PASSE, atk, souffleDuType(findManeuverById('souffle')!, 'feu'), 0, null, 0, cible);
+    resolveManeuver(get, set, PASSE, atk, souffleDuType(entreeDe('maneuvers', 'souffle', catalogueDuProcessus())!, 'feu'), 0, null, 0, cible);
     expect(zones[0]).toMatchObject({ de: 'atk', centre: { x: 7, y: 5 }, rendu: 'souffle-de-feu' });
     const z = laZone();
     expect(z).toMatchObject({ de: 'atk', centre: { x: 7, y: 5 }, couleur: '#ff6a20', depart: { son: { id: 'souffle' } }, trajet: { projectile: 'jet-de-flammes' }, nappe: { visuel: 'nappe-de-flammes', son: { id: 'sort-feu' } } });
@@ -89,7 +91,7 @@ describe('les zones d’effet de l’appel (#3783)', () => {
   it('un hurlement : centré sur son auteur, sans jet, son onde et son cri', () => {
     const atk = mk('atk', 'ennemis', 5, 5);
     const { get, set } = monterLeCombat([atk, mk('h', 'groupe', 6, 5)]);
-    resolveManeuver(get, set, PASSE, atk, findManeuverById('hurlement-fantomatique')!, 0, null, 0);
+    resolveManeuver(get, set, PASSE, atk, entreeDe('maneuvers', 'hurlement-fantomatique', catalogueDuProcessus())!, 0, null, 0);
     expect(laZone()).toMatchObject({ de: 'atk', centre: { x: 5, y: 5 }, trajet: null, depart: { son: { id: 'hurlement' } }, nappe: { visuel: 'onde' } });
   });
 
@@ -102,7 +104,7 @@ describe('les zones d’effet de l’appel (#3783)', () => {
     castCommitZone(banc.getState, banc.setState, { x: 9, y: 5 });
     expect(zones[0]).toMatchObject({ de: 'lanceur', centre: { x: 9, y: 5 }, sort: COMETE.id });
     expect(zones[0].tiles).toHaveLength(9);
-    const domaine = findDomainById(COMETE.domain?.id)!;
+    const domaine = entreeDe('domains', COMETE.domain?.id, catalogueDuProcessus())!;
     expect(laZone()).toMatchObject({ couleur: domaine.couleur, trajet: { projectile: 'eclair' } });
   });
 
@@ -143,7 +145,7 @@ describe('une fumée lancée en vue (#3950)', () => {
     const atk = mk('atk', 'groupe', 3, 5);
     const cible = mk('cible', 'ennemis', 7, 5);
     const { get, set } = monterLeCombat([atk, cible]);
-    resolveManeuver(get, set, PASSE, atk, souffleDuType(findManeuverById('souffle')!, 'fumee'), 0, null, 0, cible);
+    resolveManeuver(get, set, PASSE, atk, souffleDuType(entreeDe('maneuvers', 'souffle', catalogueDuProcessus())!, 'fumee'), 0, null, 0, cible);
     expect(zones[0].tiles, 'témoin : un souffle de 5 × 5 cases').toHaveLength(25);
     const [fumee] = get().battle!.zones!;
     const cachee = { label: 'Fumée', tiles: [{ x: 12, y: 5 }, { x: 13, y: 5 }], duration: { scale: 'rounds', left: 2 }, blocksLoS: true, rendu: { id: 'souffle-de-fumee' } };
@@ -170,7 +172,7 @@ describe('les zones qui durent telles que le groupe les voit (#3834, #3950)', ()
       { label: 'Fumée', tiles: cases, duration: { scale: 'rounds', left: 2 }, rendu: { id: 'souffle-de-fumee' } },
     ]);
     const [feu, fumee, seconde] = vues();
-    expect(feu).toMatchObject({ cases, centre: { x: 5, y: 3 }, couleur: findDomainById(sort.domain!.id)!.couleur, visuel: 'nappe-de-flammes', boucle: { id: 'crepitement' } });
+    expect(feu).toMatchObject({ cases, centre: { x: 5, y: 3 }, couleur: entreeDe('domains', sort.domain!.id, catalogueDuProcessus())!.couleur, visuel: 'nappe-de-flammes', boucle: { id: 'crepitement' } });
     expect(fumee).toMatchObject({ visuel: 'nuage', boucle: null });
     expect(seconde.cle, 'deux zones au même rendu et au même centre gardent chacune sa clé').not.toBe(fumee.cle);
     poser([{ label: 'Piège', tiles: cases, duration: { scale: 'rounds', left: 1 } }]);

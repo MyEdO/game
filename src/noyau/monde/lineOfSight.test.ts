@@ -3,22 +3,14 @@ import { tilesBetween } from './path';
 import { lineOfSightCover, makeLosMemo, couvertDArete, couvertDuTir, smokeZone } from './lineOfSight';
 import type { Pt } from './path';
 import { cranDeCouvertEnMoins } from '../../engine/cover';
-import {
-  Scene,
-  SceneEntity,
-  WallSeg,
-  wallBetween,
-  doorKey,
-  setStructureDown,
-  emptyScene,
-  tileAt,
-} from './scene';
+import { Scene, SceneEntity, WallSeg, wallBetween, doorKey, setStructureDown, tileAt } from './scene';
 import { grilleDesPlanchers } from './opacite';
 import { METRES_PER_LEVEL } from './relief';
 import { addLayer, paintTiles } from '../sceneEdit/terrain';
 import { paintHeight } from '../sceneEdit/murs';
 import { catalogueDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { LIVRE_DE_SCENE, MUR_DE_CHATEAU_DU_BANC, decorBoiteDeTest, structureDeTest, terrainDeTest } from './sceneCatalogue.testkit';
+import { emptyScene } from './sceneNeuve';
 
 const CAT = catalogueDeTest({
   ...LIVRE_DE_SCENE,

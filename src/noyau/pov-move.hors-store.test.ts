@@ -1,12 +1,13 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { emptyScene, type Scene } from './monde/scene';
+import { type Scene } from './monde/scene';
 import type { Terrain } from '../data/schemas/defs-scenes/scene';
 import { type Dir8 } from '../geometry/dir8';
 import { povStepDest } from './monde/exploreNav';
 import { capDuGroupe, poserCapDuGroupe } from './monde/combatants';
 import { createHero } from '../engine/character';
+import { emptyScene } from './monde/sceneNeuve';
 
 // POV (vue subjective) — MOVEMENT + STATE. `povStepDest` réutilise la connectivité 8-connexe UNIQUE
 // (`walkNeighbors`), et les actions du noyau (`pivoterLeGroupe`/`avancerDUnPas`) tournent le cap MONDE du

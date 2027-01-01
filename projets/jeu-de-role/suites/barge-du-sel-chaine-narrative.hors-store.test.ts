@@ -8,7 +8,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { ENTREES_DU_BANC, ouvrirLeBanc, type Banc } from '../../../src/noyau/banc.testkit';
 import { creerPartie } from '../../../src/noyau/partie';
 import { tousLesHerosDeScenario } from '../../../src/scenes/test-scenarios/_heros';
-import { routesFrom, visiblePlaces } from '../../../src/noyau/worldMap';
+import { routesFrom, visiblePlaces } from '../../../src/noyau/routesDuPlan';
 import { campagnes } from '../campagnes';
 import { poserLaCampagneLivree } from '../../../src/noyau/campagne.testkit';
 import { paquetDuJeu } from '../../../src/noyau/campagneLivree';

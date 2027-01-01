@@ -782,7 +782,8 @@ test('premier baseline : CODE généré lu, requête Git et sonde stat sont rée
   const a = generateurReel('a') + '\n' + [
     `import { lancerGit } from ${JSON.stringify(pathToFileURL(path.join(ICI, '../test/gitDeBanc.mjs')).href)}`,
     "import { statSync } from 'node:fs'",
-    `import { depotDe, listerImage, INDEX } from ${JSON.stringify(pathToFileURL(path.join(ICI, '../guards/lib/gitPorte.mjs')).href)}`,
+    ...[['depotDe', 'gitPorte.mjs'], ['listerImage', 'git/images.mjs'], ['INDEX', 'git/reperes.mjs']].map(([nom, module]) =>
+      `import { ${nom} } from ${JSON.stringify(pathToFileURL(path.join(ICI, '../guards/lib', module)).href)}`),
     "listerImage(depotDe(process.cwd()), INDEX)",
     `import { valeur } from '../${code}'`,
     "const noms = lancerGit(['ls-files', '--cached', '--', 'src/*.ts'], { env: process.env })",

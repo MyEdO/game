@@ -3,10 +3,10 @@
  *  MyEdO/game#5652 */
 import { afterAll, describe, expect, it } from 'vitest';
 import { planDeLaCarte } from '../../../src/hote/ecran/carte';
-import { marqueAuNiveau } from '../../../src/hote/pionsDeLaCarte';
 import { fautesDuPlan } from '../../../src/noyau/carteEnVue.testkit';
 import { ouvrirAuDepartRetenu } from '../../../src/hote/departsRetenus.testkit';
 import { partie, projeterLaPartie } from '../partie';
+import { marqueAuNiveau } from '../../../src/hote/pionsDeLaCarte';
 
 const o = ouvrirAuDepartRetenu(partie)(1);
 afterAll(() => o.partie.fermer());

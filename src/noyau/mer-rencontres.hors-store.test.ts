@@ -12,12 +12,13 @@ import type { SeaVoyageState } from './voyageEnMer/etat';
 import { seedBattleRng } from './battleRng';
 import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { avecRencontres, type AuthoredEnemy } from './monde/encounterAuthoring';
-import { emptyScene, type Scene } from './monde/scene';
+import { type Scene } from './monde/scene';
 import type { WorldMap } from './worldMap';
 import type { CascadeStep } from './pendings/cascade';
-import { resolveVesselWeek } from './shipCrew';
+import { resolveVesselWeek } from './conseilDeBord';
 import { navireVise } from './navireOps';
-import { applierDe, toutResoudre } from './cascade';
+import { applierDe } from './cascade';
+import { toutResoudre } from './piloteDeCascade';
 import { stepInteraction } from './interactionDEtape';
 import { minutesParSemaine, MINUTES_PER_DAY } from '../engine/clock';
 import { avanceEtapeCascade, avanceJusquAuGenre, draineCascade } from './cascade.testkit';
@@ -44,6 +45,7 @@ import {
   poserLaRegle,
   poserLeBancDeMer,
 } from '../voyageEnMer.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 poserLeBancDeMer();
 

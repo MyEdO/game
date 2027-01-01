@@ -3,7 +3,7 @@ import { describe, it, expect } from 'vitest';
 import { lineOfSightCover } from './lineOfSight';
 import { computeVisible, type LightField } from './vision';
 import { computeStateVisible } from '../visionState';
-import { emptyScene, Scene, SceneEntity, WallSeg } from './scene';
+import { Scene, SceneEntity, WallSeg } from './scene';
 import { METRES_PER_LEVEL } from './relief';
 import { etendueDeLArete } from './aretes';
 import type { Terrain } from '../../data/schemas/defs-scenes/scene';
@@ -13,6 +13,7 @@ import { scenario as siege } from '../../scenes/test-scenarios/siege-enceinte';
 import { scenario as opera } from '../../scenes/test-scenarios/opera';
 import { catalogueDuBanc } from '../banc.testkit';
 import { AUCUN_VOYAGE } from '../meteoDuLieu.testkit';
+import { emptyScene } from './sceneNeuve';
 
 const CAT = catalogueDuBanc();
 

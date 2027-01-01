@@ -9,7 +9,7 @@
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import type { BattleState } from './etat';
+import type { BattleState } from './etatDeBataille';
 import { applyAttackResult } from './combat/toucheDuCoup';
 import { applyMiscast } from './combat/contrecoupDuSort';
 import { applyCriticalToTarget } from './combat/critique';
@@ -21,15 +21,16 @@ import { blessuresDeLaLigne } from '../engine/critical.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { createHero } from '../engine/character';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { emptyScene } from './monde/scene';
 import { faitsDeLEtape, jetsEnVue } from './jetsEnVue';
 import { pushDisplay } from './rollSeam';
-import type { AttackResult } from '../engine/combat';
+import type { AttackResult } from '../engine/modeDeCombat';
 import type { Combatant, HitLocation, Weapon } from '../engine/types';
 import type { CascadeStep } from './pendings/cascade';
 import { fixtureText } from '../i18n/fixtureText';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { PASSE } from './laissezPasser.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
+import { emptyScene } from './monde/sceneNeuve';
 
 
 let banc: Banc;
@@ -226,7 +227,7 @@ describe('les séquelles d’une Blessure critique sont des faits', () => {
 describe('la révélation d’une Incantation Imparfaite porte ses faits, sans redire leurs lignes', () => {
   it('« Terrible affaiblissement » (LDB 46) d’un sorcier : Corruption, À Terre, Exténué, et la Corruption de Sorcellerie (LDB 49 l.5)', () => {
     const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'sorcier', label: 'Mage', seed: 3, id: 'mage' });
-    h.wounds = blessuresDeBase(200, 200, h);
+    poserLesBlessures(h, blessuresDeBase(200, 200, h));
     banc.setState({ battle: null, party: [h], pendingCascade: null, suspendedCascades: [], pendingLogQueue: [] });
     const g = banc.getState;
     applyMiscast(g, banc.setState, g().party[0], 'majeure', { corruptionParTirage: 1 });

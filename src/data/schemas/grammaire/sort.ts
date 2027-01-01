@@ -11,7 +11,7 @@ import { maisonSchema } from './valeurs/source';
 import { spellDurationSchema, valeurSpecialeDeSortSchema } from './valeurs/plages';
 import { conditionSchema, type Condition } from './mecanique/conditions';
 import { effetDeclencheDeManoeuvreSchema } from './mecanique/usages';
-import { executeesDe, flowSchema, mecaniqueDe } from './mecanique/opsRecursives';
+import { flowSchema, mecaniqueDe } from './mecanique/declarationsRecursives';
 import { flowTestSchema } from './mecanique/tests';
 import { REGIMES_DES_EFFETS_DECLENCHES } from './mecanique/regimes';
 import { refuserLesLecturesDuDR } from './mecanique/valeursDOp';
@@ -22,17 +22,10 @@ import { CIBLE_D_APPARTENANCE } from './sousListes';
 import { marquerProduit } from './interne/produits';
 import { choixDuLancement } from '../../../engine/spellRange';
 import { estOpABord } from '../../../engine/famillesDOps';
-import {
-  attendUnArgument,
-  carriedFlows,
-  conditionAttendUnArgument,
-  isEffectOp,
-  isFlowNode,
-  opsRetenues,
-  walkConditionLeaves,
-  walkFlow,
-  type Flow,
-} from '../../../engine/flowCore';
+import { attendUnArgument, conditionAttendUnArgument } from '../../../engine/marcheDuFlux';
+import { carriedFlows, isEffectOp, isFlowNode, opsRetenues, walkConditionLeaves, walkFlow, type Flow } from '../../../engine/flowCore';
+import { opsExecutees } from './mecanique/opsExecutees';
+import { executeesDe } from './mecanique/opsPorteuses';
 
 /** Portée d'un Sort (`SpellRange` en dérive, `engine/spellRange.ts`). */
 export const spellRangeSchema = z.discriminatedUnion('kind', [
@@ -381,7 +374,7 @@ const seLitSurLeLanceur = (f: Condition): boolean => {
  *  toute autre Surincantation du lancer. TOS 28 l.5 ; TT 11 l.124 */
 const groupeDeSurincantationSchema = nommerChamps(z.strictObject({
   when: conditionSchema.optional(),
-  price: executeesDe().optional(),
+  price: opsExecutees().optional(),
   echelle: z.literal(true).optional(),
   marge: z.number().int().min(1).optional(),
   siDegats: z.literal(true).optional(),

@@ -11,7 +11,7 @@ import { extractionDe } from '../engine/trauma';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import { cibleDeLOperation, estOperation, HEAL_STAKE, patientDe, roundSansTest, soinAEngager, soinDeLEtape, type ActeOperatoire } from './acteDeSoin';
-import { reposerLaCourante } from './cascade';
+import { reposerLaCourante } from './jetDeLEtape';
 import { entiteDAction } from './combatLog';
 import type { Get, Set } from './flowTypes';
 import { libelleDuSoin } from './jetsEnVue';
@@ -21,7 +21,8 @@ import type { CascadeStep } from './pendings/cascade';
 import type { SoinPret } from './pendings/soin';
 import { tenuParUnHumain } from './sieges';
 import { porteurDuJet } from './soldeDuJet';
-import { displayStep, idDansLaSequence, monoStep, ouvrirLEtape } from './rollSeam';
+import { displayStep } from './etapesSansTest';
+import { idDansLaSequence, monoStep, ouvrirLEtape } from './rollSeam';
 import type { BuiltCascadeStep } from './stepBrand';
 
 export const SOIN_KIND = 'soin' as const;

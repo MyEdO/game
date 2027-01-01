@@ -64,7 +64,7 @@ import {
   type Puce,
 } from './elements';
 import type { ContenuDUnJeu } from './contenu';
-import { idDeCreatureMontree } from './projection';
+import { idDeCreatureMontree } from './figurinesEnVue';
 import type { RosterMontre } from './roster';
 import { valider } from './partie';
 
@@ -141,11 +141,11 @@ export const carte = (id: string, h: { nom: string; espece: string | null; carri
 });
 
 /** Le contrat de `h` tel qu'il se dit : ce qu'il demande à son engagement (`avance`), puis chaque semaine (`parSemaine`), et
- *  les deux d'un trait (`cout`), la semaine seule quand nulle prime ne s'y ajoute. */
+ *  les deux d'un trait (`cout`), l'un ou l'autre seul quand l'autre est nul. */
 export function contratEnMots(h: Combatant, cat: Catalogue): { avance: string; parSemaine: string; cout: string } {
   const { semaine, prime, avance } = contratDeLEngage(h, cat);
   const mots = { avance: formatMoney(avance), parSemaine: t('ecran.fondation.parSemaine', { gages: formatMoney(semaine) }) };
-  return { ...mots, cout: prime ? t('ecran.fondation.avance', mots) : mots.parSemaine };
+  return { ...mots, cout: !toBrass(semaine) ? mots.avance : prime ? t('ecran.fondation.avance', mots) : mots.parSemaine };
 }
 
 const suite = (parts: readonly string[]) => parts.join(t('ecran.separateur'));

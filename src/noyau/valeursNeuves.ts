@@ -25,8 +25,8 @@ import {
 } from '../data/schemas/catalogue/semences';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { tableTotale } from '../lib/tableTotale';
-import type { Effect } from '../data/schemas/defs-scenes/effets';
-import { OP_DEFS, triggeredEffectSchema } from '../data/schemas/grammaire/mecanique/opsRecursives';
+import { OP_DEFS } from '../data/schemas/grammaire/mecanique/opsRecursives';
+import { triggeredEffectSchema } from '../data/schemas/grammaire/mecanique/declarationsRecursives';
 import { testFixeDEquipageSchema } from '../data/schemas/grammaire/mecanique/tests';
 import { classeDeProduit } from '../data/schemas/grammaire/produits';
 import { declarationDEnfants, ouverts } from '../data/schemas/grammaire/descente';
@@ -36,7 +36,6 @@ import { estObjet } from '../lib/objet.mjs';
 import type { Condition } from '../engine/flowCore';
 import { terrainsElectifs } from './monde/terrain';
 import { memoByRefDeps } from './monde/sceneMemo';
-import { EFFECT_HANDLERS } from './effets/effets';
 import {
   admetUneListe,
   ariteDuNoeud,
@@ -54,7 +53,6 @@ import {
   type UnionDuNoeud,
   type VarianteDuNoeud,
 } from './codex/editFields';
-
 
 /** Règles optionnelles NUMÉRIQUES (`kind: 'param'`) — seules éligibles au terme `{rule}` d'une Formula
  *  (une règle-interrupteur ou un mode n'a pas de valeur à résoudre). Dérivée du registre, jamais listée. */
@@ -443,6 +441,8 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'reussiteDOffice': return { op: 'reussiteDOffice', skills: [''] };
     case 'decalageDeMeteo': return { op: 'decalageDeMeteo', mod: 1 };
     case 'decalageDeSite': return { op: 'decalageDeSite', mod: 10 };
+    case 'trouvaillesAuMaximum': return { op: 'trouvaillesAuMaximum' };
+    case 'coursMajore': return { op: 'coursMajore', pct: 10 };
     case 'determinationAuTestEtendu': return { op: 'determinationAuTestEtendu' };
     case 'statutAuxTests': return { op: 'statutAuxTests', skills: [''], echelons: 1 };
     case 'issueDeSeance': return { op: 'issueDeSeance', issues: ['reussite'], moment: 'avantLeJet', contexte: 'psych' };
@@ -554,11 +554,6 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
       return brouillon;
     }
   }
-}
-
-/** Effet par défaut d'un type — délégué à la FABRIQUE du registre (`EFFECT_HANDLERS[t].make`). */
-export function newEffect(type: Effect['type'], cat: Catalogue = catalogueDuProcessus()): Effect {
-  return EFFECT_HANDLERS[type].make(cat);
 }
 
 /** La valeur NEUVE du nœud de schéma `noeud` : d'un champ à choix, sa première valeur (`choixDuNoeud`) ; d'un objet,

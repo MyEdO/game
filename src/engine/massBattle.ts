@@ -10,12 +10,14 @@ import { garanti } from '../lib/garanti';
 import { difficultyFromModifier } from './tests';
 import type { Difficulty } from './types';
 import { deDeLaTableTiree, findTableEntry, findTierEntry, type DeDeTable } from './tables';
-import { auQuantificateur, evalCondition, type ActorView } from './flowCore';
+import { auQuantificateur, evalCondition, type ActorView } from './conditionsDuFlux';
 
 /** ADE II 29 l.202-213 */
 export type HazardRow = EntreeDuDataset<'massBattleHazards'>;
 
+/** Le plancher de la Puissance d'une armée. */
 export const MIGHT_MIN = 0;
+/** Le plafond de la Puissance d'une armée. */
 export const MIGHT_MAX = 100;
 
 /** ADE II 27 l.10 */
@@ -161,7 +163,7 @@ export function deDAleaDeBataille(cat: Catalogue): DeDeTable | undefined {
 }
 
 /** Spec d'amorçage d'une bataille (scénario de test / recette `__wfrp`). */
-export type MassBattleSpec = import('zod').z.infer<typeof import('../data/schemas/defs-scenes/effets').massBattleSpecSchema>;
+export type MassBattleSpec = import('zod').z.infer<typeof import('../data/schemas/defs-scenes/variantesDEffet').massBattleSpecSchema>;
 
 /** Une Scène de bataille est-elle un COMBAT tactique, qui engage tout le groupe dans une rencontre ? ADE II 29 l.28-36, l.110-116 */
 export const estUneSceneDeCombat = (scene: Pick<EntreeDuDataset<'activities'>, 'sceneKind'>): boolean => scene.sceneKind === 'combat' || scene.sceneKind === 'threat';

@@ -4,7 +4,7 @@
  * Chaque résultat : aucune référence pendante (`fautesDeSites`), un narratif qui parse.
  */
 import { describe, it, expect, vi } from 'vitest';
-import { emptyScene, type Scene, type SceneEntity } from './monde/scene';
+import { type Scene, type SceneEntity } from './monde/scene';
 import { emptyNarratif } from './monde/campaignNarratif';
 import { libelleDeLigne, porteurDeLId, refusDeRenommage, refusDeRetrait, renommeAuProjet, retireDuProjet, type ProjetEdite } from './narratifEdit';
 import { narratifSchema, type NarratifBlock } from '../data/schemas/defs-scenes/narratif';
@@ -16,6 +16,7 @@ import * as collectionCle from '../data/schemas/grammaire/collection-cle';
 import { objetDeCampagne } from '../scenes/fixtures/objetDeCampagne.testkit';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { catalogueDuBanc } from './banc.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 const narratif = (): NarratifBlock => ({
   ...emptyNarratif(),

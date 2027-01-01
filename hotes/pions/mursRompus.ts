@@ -3,9 +3,9 @@
  * l'angle d'un mur debout, basse en son milieu, par où l'on passe ; le mur debout qu'elle touche s'écrête vers elle ; ses
  * pierres, ses briques et ses bois jonchent les cases qui la bordent, et les planchers y perdent des lames.
  */
+import type { CaseEnVue, TerrainEnVue } from '../../src/hote/formesDeLaProjection';
 import { hash32 } from '../../src/lib/hash';
 import { carreDeLaDistanceAuSegment } from '../../src/geometry/contour';
-import type { CaseEnVue, TerrainEnVue } from '../../src/hote/projection';
 import { hasard, melange } from '../kit/peinture';
 import { definition, PIERRE_DE_LA_PAROI, pt, TRAIT } from './pansDresses';
 

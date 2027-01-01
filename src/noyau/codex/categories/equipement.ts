@@ -36,7 +36,7 @@ import { matiereDArmureSchema } from '../../../data/schemas/grammaire/valeurs/ar
 import { file as fichierConstructionNavale } from '../../../data/schemas/defs/mer/ship-construction';
 import { avecSigne } from '../../../lib/avecSigne';
 import { encDeLObjet, resolveQualities } from '../../../engine/qualities/dispatch';
-import { metierDAcheteurSchema } from '../../../data/schemas/grammaire/offreDuMarchand';
+import { metierDAcheteurSchema, uniteAchetableSchema } from '../../../data/schemas/grammaire/offreDuMarchand';
 import { trappingCategorieSchema } from '../../../data/schemas/grammaire/valeurs/recolte';
 import { groupeDeLArme, groupeLuSous } from '../../../data/schemas/catalogue/objets';
 import { prixDeLaFiche } from '../../../engine/qualities/craftEconomy';
@@ -229,6 +229,48 @@ export const CATEGORIES_EQUIPEMENT = {
         ...reverseSections('siegeEngines', t.id, bibliotheque, cat),
       ),
     }, cat)),
+  },
+  merchants: {
+    label: 'codex.fiche.marchands', genre: 'codex.genre.marchands', group: 'equipement',
+    build: (_bibliotheque, cat) => collectionDuCatalogue('merchants', cat).map((m) => {
+      const objets = (cle: 'marchand.rayon' | 'marchand.garantis' | 'marchand.exclus' | 'marchand.licences', ids: readonly string[] | undefined) =>
+        chips(tr(`codex.fiche.${cle}`), (ids ?? []).map((id) => idRefRow('trappings', id, undefined, undefined, cat)));
+      const { qualities, saufCategories = [], saufSubTypes = [], saufObjets = [] } = m.qualitesMinimales ?? { qualities: [] };
+      return depuisEnveloppe(m, {
+        meta: facts(
+          fact(tr('codex.fiche.marchand.rachat'), tr('codex.fiche.marchand.partDuPrix', { n: Math.round(m.resaleRate * 100) })),
+          fact(tr('codex.fiche.marchand.majoration'), m.buyMarkup ? tr('codex.fiche.marchand.partDuPrix', { n: Math.round(m.buyMarkup * 100) }) : null),
+          fact(tr('codex.fiche.marchand.marchandage'), m.bargainSkill),
+          fact(tr('codex.fiche.marchand.reassort'), m.restockDays ? tr('codex.fiche.marchand.jours', { n: m.restockDays, s: pluriel(m.restockDays) }) : null),
+          fact(tr('codex.fiche.marchand.unites'), m.unitKinds?.map((u) => libelleDeValeur(uniteAchetableSchema, u)).join(', ')),
+          fact(tr('codex.fiche.metiers'), m.acheteur?.metiers.map((x) => libelleDeValeur(metierDAcheteurSchema, x)).join(', ')),
+          fact(tr('codex.fiche.marchand.exclusif'), m.acheteur?.exclusif ? tr('codex.fiche.oui') : null),
+        ),
+        sections: () => sections(
+          chips(tr('codex.fiche.marchand.familles'), [
+            ...(m.categorie.categories ?? []).map((c): CodexRow => ({ t: 'chip', label: libelleDeValeur(trappingCategorieSchema, c) })),
+            ...(m.categorie.subTypes ?? []).map((id) => idRefRow('weaponGroups', id, undefined, undefined, cat)),
+          ]),
+          objets('marchand.rayon', m.rayon),
+          objets('marchand.garantis', m.curated),
+          objets('marchand.exclus', m.exclus),
+          objets('marchand.licences', m.licencesDeGuilde?.map(({ id }) => id)),
+          m.tarifs?.length ? {
+            title: tr('codex.fiche.marchand.tarifs'), layout: 'list',
+            rows: m.tarifs.map((x): CodexRow => ({
+              t: 'kv', k: refLabelAuCatalogue('trappings', x.objet, undefined, cat),
+              v: garanti(join(priceLabel(x.price), libelleDeValeur(availabilitySchema, x.availability)), x.objet.id, 'tarif'),
+            })),
+          } : null,
+          chips(tr('codex.fiche.marchand.qualitesMinimales'), qualities.map((q) => idRefRow('qualities', q.id, undefined, qualityRefLabel(q, cat), cat))),
+          chips(tr('codex.fiche.marchand.saufPour'), [
+            ...saufCategories.map((c): CodexRow => ({ t: 'chip', label: libelleDeValeur(trappingCategorieSchema, c) })),
+            ...saufSubTypes.map((id) => idRefRow('weaponGroups', id, undefined, undefined, cat)),
+            ...saufObjets.map((id) => idRefRow('trappings', id, undefined, undefined, cat)),
+          ]),
+        ),
+      }, cat);
+    }),
   },
   weaponGroups: {
     label: 'codex.fiche.groupesDObjet', genre: 'codex.genre.groupesDObjet', group: 'equipement',

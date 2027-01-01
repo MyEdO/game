@@ -4,7 +4,7 @@ import type { Effect } from '../../data/schemas/defs-scenes/effets';
 import type { Jeu } from '../etat';
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
 import type { Combatant } from '../../engine/types';
-import type { RaisonDuRefus } from '../../engine/journal';
+import type { RaisonDuRefus } from '../../engine/raisonsDuRefus';
 import type { EffectEnv } from './environnement';
 
 /** Contexte de validation des réfs d'un effet (id-sets de la scène/projet + bornes de la carte). Fourni

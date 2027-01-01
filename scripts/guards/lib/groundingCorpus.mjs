@@ -11,14 +11,11 @@
 // répondre (doc renommée, ligne déplacée, chiffre périmé) — pas certifier que le grounding marche.
 //
 // Un cas porte : `id` (stable), `question` (FR, telle qu'un agent se la pose), `keywords` (mots-clefs
-// de recherche), `surface` (chemin relatif au repo où le motif doit remonter), `status`
-// (`'resolu'` | `'attente'`), `incident` (le fait vécu qui a motivé le cas). Un cas résolu porte EN
-// PLUS `resolves(text)` (prédicat pur) ET `sabotage(text)` (mutation pure qui retire EXACTEMENT ce
-// que le cas prétend vérifier) — les deux sont OBLIGATOIRES :
+// de recherche), `surface` (chemin relatif au repo où le motif doit remonter),
+// `incident` (le fait vécu qui a motivé le cas), `resolves(text)` (prédicat pur) ET `sabotage(text)`
+// (mutation pure qui retire EXACTEMENT ce que le cas prétend vérifier) — les deux sont OBLIGATOIRES :
 // sans `sabotage`, rien ne prouve que `resolves` teste la bonne chose au
-// lieu d'être vert par accident (« vert à vide », incident du 2026-07-27 — cf. cas 1 ci-dessous). Un
-// cas EN ATTENTE n'a ni `surface`/`resolves`/`sabotage` : la surface qui y répondrait n'existe pas
-// encore, et il porte à la place `surfaceManquante` (ce qui manque, nommé) — jamais un faux vert.
+// lieu d'être vert par accident (« vert à vide », incident du 2026-07-27 — cf. cas 1 ci-dessous).
 //
 // Forme du corpus — module JS (données) + test qui le relit, PAS un fichier `src/data/*.json` : les
 // cas ne sont pas de la donnée de JEU (rien de tout ça n'est chargé en jeu), et le prédicat de
@@ -132,7 +129,6 @@ export const GROUNDING_CASES = [
     question: 'Comment une Carrière rejoint-elle le tirage aléatoire ?',
     keywords: ['carrière', 'tirage', 'aléatoire'],
     surface: 'docs/index-moteur.md',
-    status: 'resolu',
     incident:
       "deux agents de grounding ont cherché ce mécanisme et conclu qu'il n'existait pas, alors que " +
       "src/engine/creation.ts (JSDoc de rollCareer, l.67-71) le documentait en français depuis le 2026-06-18.",
@@ -153,7 +149,6 @@ export const GROUNDING_CASES = [
     question: 'Combien de sorts le moteur implémente-t-il ?',
     keywords: ['sorts', 'synthèse', 'implémentation'],
     surface: 'docs/sorts-implementation.md',
-    status: 'resolu',
     incident:
       "docs/sorts-implementation.md annonçait 416 sorts (doc manuscrit, non chaîné à docs:check) quand " +
       "src/data/spells.json en portait 576 — corrigé par génération (scripts/gen-sorts-doc.mts).",
@@ -173,7 +168,6 @@ export const GROUNDING_CASES = [
     question: 'Qui lit le champ `spec` sur une référence de dotation ?',
     keywords: ['spec', 'dotation', 'TrappingRef', 'lecteur'],
     surface: 'docs/consommateurs-de-champs.md',
-    status: 'resolu',
     incident:
       "« personne ne lit `spec` sur une référence de dotation » affirmé sur la foi d'une recherche trop " +
       "étroite — sans surface de consommateurs-par-champ, l'affirmation n'était pas vérifiable, juste plausible. " +

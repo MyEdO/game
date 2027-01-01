@@ -8,16 +8,17 @@
  *  2. toute spécialisation AUTHORÉE sur une entrée FERMÉE à `specsSource` appartient à cet univers —
  *     donc passe `specRef`.
  */
+import type { SpecsSource } from './valeurs/sources';
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { listerDossier } from '../../../../scripts/guards/lib/lister.mjs';
 import { IDS_PAR_ESPACE } from '../../_ids.generated';
 import { specRef, type TypeEntite } from './ref';
-import { idsDeLEspaceSous } from '../catalogue/ids';
+import { idsDeLEspaceSous, specCatalogOf } from '../catalogue/ids';
 import { entreeOuverte } from '../catalogue/marqueurs';
 import { catalogueDuProcessus } from '../../catalogueDuProcessus';
 import { sourceAuCatalogue, SOURCES_DE_SPECS } from './sourcesDeSpecs';
-import { skills, talents, traits, creatures, specCatalogOf, type SpecsSource } from '../../index';
+import { skills, talents, traits, creatures } from '../../index';
 import { parserSousCatalogue } from '../catalogue/references';
 
 const DATASETS: { fichier: string; type: TypeEntite; entrees: { id: string; specsSource?: SpecsSource }[] }[] = [
@@ -35,7 +36,7 @@ describe('catalogue de spécialisations — le registre généré et le catalogu
         compares++;
         const genere = IDS_PAR_ESPACE[`${fichier}#[${e.id}].specs`] ?? [];
         expect(genere.length, `${fichier} « ${e.id} »`).toBeGreaterThan(0);
-        expect(specCatalogOf(e as never).filter((id) => !genere.includes(id)), `${fichier} « ${e.id} » : pool hors univers`).toEqual([]);
+        expect(specCatalogOf(e as never, catalogueDuProcessus()).filter((id) => !genere.includes(id)), `${fichier} « ${e.id} » : pool hors univers`).toEqual([]);
         const univers = idsDeLEspaceSous(SOURCES_DE_SPECS[e.specsSource].univers, catalogueDuProcessus()) ?? new Set<string>();
         expect(genere.filter((id) => !univers.has(id)), `${fichier} « ${e.id} » : hors de l’univers de la source`).toEqual([]);
       }
@@ -47,7 +48,7 @@ describe('catalogue de spécialisations — le registre généré et le catalogu
     const triton = (creatures as unknown as { id: string; skills: { id: string; spec?: string }[] }[]).find((c) => c.id === 'triton')!;
     const focalisation = triton.skills.find((s) => s.id === 'focalisation')!;
     expect(focalisation.spec).toBe('magie-des-mers-de-triton');
-    expect(specCatalogOf(skills.find((s) => s.id === 'focalisation')!)).not.toContain(focalisation.spec);
+    expect(specCatalogOf(skills.find((s) => s.id === 'focalisation')!, catalogueDuProcessus())).not.toContain(focalisation.spec);
     expect(parserSousCatalogue(specRef('skill'), { id: 'focalisation', spec: focalisation.spec }, catalogueDuProcessus()).success).toBe(true);
     expect(parserSousCatalogue(specRef('skill'), { id: 'focalisation', spec: 'plate' }, catalogueDuProcessus()).success).toBe(false);
     expect(parserSousCatalogue(specRef('skill'), { id: 'corps-a-corps', spec: 'plate' }, catalogueDuProcessus()).success).toBe(false);
@@ -57,7 +58,7 @@ describe('catalogue de spécialisations — le registre généré et le catalogu
     for (const { fichier, entrees } of DATASETS) {
       for (const e of entrees) {
         if (e.specsSource) continue;
-        const applicatif = [...specCatalogOf(e as never)].sort();
+        const applicatif = [...specCatalogOf(e as never, catalogueDuProcessus())].sort();
         if (!applicatif.length) continue;
         expect([...(IDS_PAR_ESPACE[`${fichier}#[${e.id}].specs`] ?? [])].sort(), `${fichier} « ${e.id} »`).toEqual(applicatif);
       }

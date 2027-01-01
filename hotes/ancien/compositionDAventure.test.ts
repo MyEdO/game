@@ -4,7 +4,7 @@ import { combattantDeTest } from '../../src/engine/combattantDeTest.testkit';
 import type { Trauma } from '../../src/engine/types';
 import { createHero } from '../../src/engine/character';
 import { idsDeTest } from '../../src/engine/idsDeTest.testkit';
-import { apparenceDuCombattant } from '../../src/hote/projection';
+import { apparenceDuCombattant } from '../../src/hote/figurinesEnVue';
 import { rendre } from './renduDAventure';
 import { busteDuMembre, sequellesDe } from './compositionDAventure';
 import { buste } from '../pions/figures';

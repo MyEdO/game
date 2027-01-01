@@ -10,7 +10,8 @@ import { projeterLesEtats } from '../engine/conditions';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { emptyScene, type Scene, type WallClimb } from './monde/scene';
+import { type Scene } from './monde/scene';
+import { type WallClimb } from './monde/escalade';
 import { seatPoseOf } from './monde/seating';
 import { CAP_GROUPE, capDuGroupe, meneurDuMonde, poserCapDuGroupe } from './monde/combatants';
 import { sceneLightSources } from './visionState';
@@ -22,6 +23,8 @@ import { poserLeGroupe } from './marcheDuGroupe';
 import { combattantDeTest, blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import { engage } from './creation/engagement.testkit';
 import { idDuTest, testOuvert } from './testDeScene.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
+import { emptyScene } from './monde/sceneNeuve';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -218,7 +221,7 @@ describe('un seul meneur — le Grimpeur lu est celui du meneur debout', () => {
     // Héros COMPLETS : la paroi ouverte déclenche le Test d'Escalade, qui lit des Compétences réelles.
     const a = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'A', seed: 1 });
     const b = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'B', seed: 2 });
-    a.wounds.current = 0;
+    poserLesBlessures(a, { ...a.wounds, current: 0 });
     projeterLesEtats(a, [...a.conditions, { id: 'inconscient', value: 1 }]);
     b.talents = [...(b.talents ?? []), { talentId: 'grimpeur', times: 1 }];
     poser([a, b], scèneDeFalaise({ kind: 'surface', requiresGrimpeur: true }), PIED);

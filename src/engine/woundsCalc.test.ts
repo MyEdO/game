@@ -8,7 +8,7 @@ import { applyOps } from './ops';
 import { idsDeTest } from './idsDeTest.testkit';
 import { blesseDeTest } from './combattantDeTest.testkit';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { immuniseALEtat } from './conditions';
+import { immuniseALEtat } from './poseDesEtats';
 import { LOCALISATIONS_DE_COUP } from './localisations';
 import { structureCombatant } from './structures';
 import type { Weapon, Combatant } from './types';

@@ -6,7 +6,7 @@ import { catalogueDu, changementVers, humanizeRefus, meneurDuMonde, niveauxDeLaC
 import { t } from '../i18n';
 import { minuscule } from './comptoirEnScene';
 import type { Jeu as JeuDeLHote } from './elements';
-import { achatsDuHeros, apportsDuNiveau } from './fiche';
+import { achatsDuHeros, apportsDuNiveau } from './enTeteDeLaFiche';
 
 type Partie = Jeu & { readonly catalogue?: Catalogue };
 

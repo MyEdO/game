@@ -19,7 +19,7 @@ import { setCadence } from '../engine/cadence';
 import type { TestResult } from '../engine/tests';
 import type { Combatant } from '../engine/types';
 import type { TraitInstance } from '../engine/statEntry';
-import { emptyScene } from './monde/scene';
+import { emptyScene } from './monde/sceneNeuve';
 
 const source = { book: 'livre-de-base', page: 257 };
 const rendu = { id: 'souffle' };

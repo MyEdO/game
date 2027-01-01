@@ -13,7 +13,7 @@ import { flowFromEffects } from './monde/flow';
 import { campagneDeTest } from '../scenes/fixtures/contenuDuCommun';
 import { paquetDuJeu } from './campagneLivree';
 import { type Dialogue, type Scene, type Trigger } from './monde/scene';
-import { reliefEtToitureDeTest } from '../scenes/test-fixture';
+import { reliefEtToitureDeTest } from '../scenes/scene.testkit';
 import type { FlowDeScene as Flow } from '../data/schemas/defs-scenes/effets';
 import type { Combatant } from '../engine/types';
 import { texteRedige } from '../hote/journal.testkit';

@@ -1,6 +1,7 @@
 /** Les gardes d'un plan mis en page (`PlanMisEnPage`, `planDepuis`) à chacun de ses niveaux de zoom, jouées sur une carte
  *  du commun et sur celle d'un projet. MyEdO/game#5642, MyEdO/game#5651 */
-import { boitesAuNiveau, coupe, coupeLeTrait, type Boite, type PlanMisEnPage } from './carteEnVue';
+import { boitesAuNiveau } from './carteEnVue';
+import { coupe, coupeLeTrait, type Boite, type PlanMisEnPage } from './miseEnPageDuPlan';
 
 const contient = (a: Boite, b: Boite) => a.x <= b.x && a.y <= b.y && b.x + b.l <= a.x + a.l && b.y + b.h <= a.y + a.h;
 

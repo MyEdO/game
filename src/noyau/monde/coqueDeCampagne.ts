@@ -12,6 +12,7 @@ import { projeterLesEtats } from '../../engine/conditions';
 import { synchroniserLesEtatsNavals } from '../../engine/shipCritical';
 import type { AuthoredShipPoste, Combatant, ShipPoste } from '../../engine/types';
 import { etatDeLaJauge, jaugesTenues, type JaugesPortees } from '../../engine/jauges';
+import { poserLesBlessures } from '../../engine/characteristics';
 
 export type CombattantDeRencontreOuTrajet = CombatantEnVoie & {
   /** Identité du navire de campagne représenté par la coque. */
@@ -112,7 +113,7 @@ export const reserveDeLaCoque = (hull: Combatant, portees: JaugesPortees | undef
 /** Pose sur `coque`, neuve de sa fiche, l'état que garde le véhicule ou le bateau possédé `p` : ses Blessures, ses États, ses Critiques, sa réserve, ses pièces. Mute
  *  `coque`. EDOC 044 l.85-105 ; EW 17 l.20-40 ; Lustria 83 l.133 */
 export function reprendreLaCoque(coque: Combatant, p: CoquePossedee, cat: Catalogue): void {
-  if (p.wounds) coque.wounds = { ...coque.wounds, current: Math.min(p.wounds.current, coque.wounds.max) };
+  if (p.wounds) poserLesBlessures(coque, { ...coque.wounds, current: Math.min(p.wounds.current, coque.wounds.max) });
   if (p.criticals) coque.critEntriesSuffered = [...p.criticals];
   if (p.conditions) projeterLesEtats(coque, structuredClone(p.conditions));
   if (p.jauges) coque.jauges = structuredClone(p.jauges);

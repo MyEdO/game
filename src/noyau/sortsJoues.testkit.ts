@@ -8,12 +8,13 @@ import { advanceTurn } from './combat/passageDuTour';
 import { applyCast } from './combat/resolutionDuSort';
 import { effectiveSpellOf } from './combat/surincantation';
 import { etatDeTourNeuf } from './combat/tour';
-import { emptyScene, type Scene } from './monde/scene';
+import { type Scene } from './monde/scene';
 import { discTiles } from './monde/zones';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import type { CastResult } from '../engine/magic';
 import { drFixe } from '../engine/tests.testkit';
 import type { Combatant } from '../engine/types';
+import { emptyScene } from './monde/sceneNeuve';
 
 export type Coeur = '4e' | '5e';
 export const jet = (dr: number): CastResult => ({ cast: true, roll: 42, target: 80, sl: drFixe(dr), isCritical: false, isFumble: false, niRequired: 0 });

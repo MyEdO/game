@@ -1,15 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import {
-  traumaById,
-  consolidateAmputations,
-  setTraumaCount,
-  traumaCumulOps,
-  traumaCharPenalties,
-  traumaFicheById,
-  permanentAmputations,
-  avecSequelles,
-  type SequelleNeuve,
-} from './trauma';
+import { traumaById, consolidateAmputations, setTraumaCount, traumaCumulOps, permanentAmputations } from './evolutionDesTraumas';
+import { traumaFicheById, avecSequelles, type SequelleNeuve, volatilsDeCarac, passiveMods } from './trauma';
 import type { Combatant, HitLocation } from './types';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 import { faitsDe } from './faits';
@@ -55,8 +46,8 @@ describe('AXE `portee` — le regroupement est celui que l’entrée DÉCLARE', 
     expect(orteils.map((t) => t.location).sort()).toEqual(['jambeD', 'jambeG']);
     // …et la pénalité TOTALE reste celle du RAW (« pour chaque orteil perdu, −1 Ag et −1 CC ») : les ops
     // sont GLOBALES au porteur, donc la somme par membre vaut la somme d'un cumul global.
-    expect(traumaCharPenalties(c, 'agilite', cat).reduce((s, n) => s + n, 0)).toBe(-2);
-    expect(traumaCharPenalties(c, 'capacite-de-combat', cat).reduce((s, n) => s + n, 0)).toBe(-2);
+    expect(volatilsDeCarac(passiveMods(c, cat), 'agilite', cat).map((p) => p.mod).reduce((s, n) => s + n, 0)).toBe(-2);
+    expect(volatilsDeCarac(passiveMods(c, cat), 'capacite-de-combat', cat).map((p) => p.mod).reduce((s, n) => s + n, 0)).toBe(-2);
   });
 
   it('`porteur` (dents, l.245) : une seule séquelle, quelle que soit la Localisation d’origine', () => {

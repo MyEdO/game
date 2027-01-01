@@ -1,10 +1,12 @@
-import { activityResolverSchema, epreuveSousLEtatSchema, outcomeBandSchema } from '../../grammaire/issuesDActivite';
+import { siteDActiviteSchema } from '../../grammaire/etatMagique';
+import { listeCle } from '../../grammaire/collection-cle';
+import { activityResolverSchema, outcomeBandSchema, epreuveSousLEtatSchema } from '../../grammaire/issuesDActivite';
 import { partDuConvoiSchema } from '../../grammaire/convoi';
 import { natureDeCibleSchema, porteUneCibleADesigner } from '../../grammaire/cibleDesignee';
 import { nommerChamps, nommerNoeud } from '../../grammaire/meta';
 /**
  * Schéma de `activities.json` — catalogue UNIQUE des Activités (LDB 23, EDOC 053, MDG 15,
- * ADE II 28 Bataille de masse), miroir strict de `ActivityDef` (`src/engine/activities.ts`)
+ * ADE II 28 Bataille de masse), miroir strict de `ActivityDef` (`src/engine/equipageDEtape.ts`)
  * + `OutcomeBand`/`BattleOutcome`/`BattleCond`
  * (`.../activities.ts`) : aucun champ de l'interface n'est ABSENT du JSON.
  *
@@ -16,15 +18,14 @@ import { nommerChamps, nommerNoeud } from '../../grammaire/meta';
 import { z } from 'zod';
 import { adversairesDuSiteSchema, poursuiteDuPillageSchema } from '../../grammaire/sites';
 import { CLES_ENVELOPPE, document } from '../../grammaire/document';
-import { blocageDeLivraison, coeurSchema, enumNomme, jumelageSchema, methodeDeFourrageSchema } from '../../grammaire/valeurs/enums';
+import { blocageDeLivraison, coeurSchema, enumNomme, methodeDeFourrageSchema, jumelageSchema } from '../../grammaire/valeurs/enums';
 import { difficultySchema } from '../../grammaire/valeurs/difficulte';
 import { foyerDeRegleSchema, enjeuParIssueSchema, stakeFormSchema } from '../../grammaire/valeurs/enjeu';
 import { moneyPartialSchema } from '../../grammaire/valeurs/monnaie';
-import { executeesDe } from '../../grammaire/mecanique/opsRecursives';
-import { montantDeLEntrepriseSchema, prixSchema, quantiteDuTestSchema, stageOutcomeSchema } from '../../grammaire/mecanique/valeursDOp';
+import { stageOutcomeSchema, quantiteDuTestSchema, montantDeLEntrepriseSchema, prixSchema } from '../../grammaire/mecanique/valeursDOp';
 import { testAuChoixSchema, voieAuChoixSchema, type TestAuChoix } from '../../grammaire/mecanique/tests';
 import { abimeDuBateauSchema, conditionAuxKinds } from '../../grammaire/mecanique/conditions';
-import { activiteEnGeoleSchema } from '../../grammaire/geole';
+import { activiteEnGeoleSchema} from '../../grammaire/geole';
 import { refuserLAccesMuet } from '../../grammaire/acces';
 import { champsDuPrixEtDeLAcces, tempsDActiviteSchema } from '../../grammaire/offre';
 import { sceneFlowSchema } from '../../defs-scenes/effets';
@@ -34,14 +35,14 @@ import type { GameOp } from '../../grammaire/mecanique/typesDesOps';
 import { recordDIds, ref, refOuSpec, refs } from '../../grammaire/ref';
 import { campDEtapeSchema } from '../../grammaire/campDEtape';
 import { ouvrageDActiviteSchema, soinDeLAchevementSchema } from '../../grammaire/ouvrage';
-import { listeCle } from '../../grammaire/collection-cle';
-import { siteDActiviteSchema } from '../../grammaire/etatMagique';
 import { CONDITION_KINDS_CARTE, type ConditionCondCtx } from '../../grammaire/campagne';
+import { opsExecutees } from '../../grammaire/mecanique/opsExecutees';
+
 
 /** Les champs propres à l'entrée d'offre. */
 const CHAMPS_D_OFFRE = ['flow', 'temps', 'price', 'armeAuChoix', 'enCommun', 'sites'] as const;
 /** Les champs que l'entrée d'offre partage avec l'entrée à résolveur, hors enveloppe. */
-const CHAMPS_PARTAGES = ['contexts', 'gatedByRule', 'service', 'blocked', 'consultationLibre', 'expert', 'rule', 'stake', 'stakeForm', 'when', 'refus', 'enGeole', 'pasApresLaBanque', 'where', 'designe', 'coeur', 'minInvest'] as const;
+const CHAMPS_PARTAGES = ['contexts', 'gatedByRule', 'service', 'blocked', 'consultationLibre', 'expert', 'rule', 'stake', 'stakeForm', 'when', 'refus', 'enGeole', 'pasApresLaBanque', 'once', 'where', 'designe', 'coeur', 'minInvest'] as const;
 const ADMIS_A_L_OFFRE: ReadonlySet<string> = new Set([...CLES_ENVELOPPE, 'variants', ...CHAMPS_PARTAGES, ...CHAMPS_D_OFFRE]);
 
 /** Le prix d'une Activité : sans tirage, ou lu sur l'établissement du héros qui la prend, ou sur ses revenus. DSLF 059 l.13 ;
@@ -111,7 +112,7 @@ const doc = document(
     /** LDB 12 l.170-185 */
     extended: nommerChamps(z.strictObject({ drPerStage: z.number().optional(), reussiteParEtape: z.literal(true).optional(),
       /** Un seul Test par trajet, réussi ou non, dont l'ouvrage s'achève à la dernière Étape. DSLF 119 l.25-27 */
-      parTrajet: z.literal(true).optional(), acheve: executeesDe().optional(),
+      parTrajet: z.literal(true).optional(), acheve: opsExecutees().optional(),
       /** Ce que vaut l'objet de l'achèvement, par Étape couverte, et son soin. DSLF 118 l.57 */
       valeurParEtape: moneyPartialSchema.optional(),
       soin: soinDeLAchevementSchema.optional(),
@@ -144,9 +145,9 @@ const doc = document(
     facteurAuCritique: z.number().int().min(2).optional(),
     /** DSLF 116 l.13 */
     jumelage: jumelageSchema.optional(),
-    reussite: executeesDe().optional(),
+    reussite: opsExecutees().optional(),
     issues: z.array(outcomeBandSchema).optional(),
-    where: z.array(z.string()).optional(),
+    where: refs('location').optional(),
     minInvest: moneyPartialSchema.optional(),
     /** L'expert que l'Activité d'interlude exige de connaître (`Combatant.expertConnu`) : `requis`, toujours ;
      *  `pourAvancee`, pour une Compétence avancée. CRB 048 l.80, l.216 ; CRB 046 l.21 */
@@ -211,6 +212,8 @@ const doc = document(
     enGeole: activiteEnGeoleSchema.optional(),
     /** Refusée à qui a fait une Opération bancaire pendant l'interlude. DSLF 040 l.17 */
     pasApresLaBanque: z.literal(true).optional(),
+    /** Un héros ne la prend qu'une fois par interlude. MyEdO/game#5215 */
+    once: z.literal(true).optional(),
     /** Où le lanceur accomplit son Rituel. VDM 13 l.11 */
     sites: listeCle(siteDActiviteSchema, 'id').optional(),
     /** Le héros choisit une arme de son sac, l'objet en jeu du Flow de l'entrée d'offre (`OpsCtx.objet`). ADE II 21 l.289 */
@@ -323,6 +326,7 @@ const doc = document(
       hint: 'Entité qui porte la règle derrière le jet ; absent, c’est l’Activité elle-même',
     },
     pasApresLaBanque: { label: 'Pas après la banque', hint: 'Présente : refusée à qui a fait une Opération bancaire pendant l’interlude' },
+    once: { label: 'Une fois par interlude', hint: 'Présente : un même héros ne la reprend pas pendant l’interlude' },
     enGeole: { label: 'En prison', hint: 'Présente : un détenu peut entreprendre l’Activité' },
     sites: { label: 'Sites', hint: 'Où accomplir le Rituel : s’offre celui qui remplit sa condition ou change son NI' },
     armeAuChoix: { label: 'Arme au choix', hint: 'Présent : le héros choisit une arme de son sac, que vise l’enchaînement' },
@@ -428,5 +432,3 @@ export const meta = doc.meta;
 
 export const exposition = doc.exposition;
 
-export const cles = doc.cles;
-export const VARIANT_RESOLVED_FIELDS = doc.variantes;

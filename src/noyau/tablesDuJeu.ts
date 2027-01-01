@@ -15,24 +15,25 @@ import type { HitModifier } from './combat/hitModifiers';
 import type { ClotureApplier, TablesDuJeu } from './tablesPosees';
 import { TABLES as authorPerils } from './authorPerils';
 import { laBeteHorsRencontre } from './monde/spawn';
+import { TABLES as inspectionDeLEtal } from './inspectionDeLEtal';
 import { TABLES as merchantFlow } from './merchantFlow';
 import { TABLES as massBattleFlow } from './massBattleFlow';
 import { TABLES as travelPostes } from './travelPostes';
-import { TABLES as triggeredTest } from './combat/triggeredTest';
+import { TABLES as triggeredTest } from './combat/testsSubis';
 import { TABLES as possessionsFlow } from './possessionsFlow';
 import { TABLES as riverVoyageFlow } from './riverVoyageFlow';
-import { TABLES as airVoyageFlow } from './airVoyageFlow';
+import { TABLES as airVoyageFlow } from './altitudeDuVol';
 import { TABLES as pieceCoincee } from './pieceCoincee';
 import { TABLES as plongee } from './plongee';
 import { TABLES as rumeursDeCommerce } from './rumeursDeCommerce';
-import { TABLES as travelFlow } from './travelFlow';
+import { TABLES as travelFlow } from './avanceeDuTrajet';
 import { TABLES as etapesDuJour } from './etapesDuJour';
 import { TABLES as meteoPrevue } from './meteoPrevue';
 import { TABLES as campDuTrajet } from './campDuTrajet';
 import { TABLES as journeeEnSelle } from './journeeEnSelle';
 import { TABLES as planificationDuVoyage } from './planificationDuVoyage';
 import { TABLES as rencontresDeVoyage } from './rencontresDeVoyage';
-import { TABLES as restFlow } from './restFlow';
+import { TABLES as restFlow } from './ouvertureDuRepos';
 import { TABLES as rituelFlow } from './rituelFlow';
 import { TABLES as voyageEnMer } from './voyageEnMer/tables';
 import { TABLES as combatArea } from './combatArea';
@@ -49,7 +50,7 @@ import { TABLES as poursuiteDuDesengage } from './poursuiteDuDesengage';
 import { TABLES as poursuiteParObstacles } from './poursuiteParObstacles';
 import { TABLES as effets } from './effets/etapes';
 import { TABLES as corruptionFlow } from './corruptionFlow';
-import { TABLES as rollSeam } from './rollSeam';
+import { TABLES as rollSeam } from './etapesATable';
 import { TABLES as bordee } from './combat/bordee';
 import { TABLES as manoeuvreDuNavire } from './combat/manoeuvreDuNavire';
 import { TABLES as conduiteDeCoque } from './conduiteDeCoque';
@@ -139,7 +140,7 @@ import { TABLES as engendrer } from './engendrer';
 import { TABLES as intrigueFlow } from './intrigueFlow';
 import { TABLES as creationEnCours } from './creation/creationEnCours';
 import { TABLES as gesteDArete } from './gesteDArete';
-import { TABLES as partyFlow } from './partyFlow';
+import { TABLES as partyFlow } from './compositionDuGroupe';
 import { TABLES as usureDArmure } from './usureDArmure';
 
 type Fusion<T extends readonly object[], Acquis = unknown> = T extends readonly [infer A, ...infer R extends readonly object[]] ? Fusion<R, Acquis & A> : Acquis;
@@ -224,7 +225,7 @@ function assembler() {
     massBattleFlow.appliers,
     medicFlow.appliers,
     etalLotFlow.appliers,
-    merchantFlow.appliers,
+    inspectionDeLEtal.appliers,
     naissances.appliers,
     paieDesAmbitions.appliers,
     partyFlow.appliers,
@@ -321,10 +322,10 @@ function assembler() {
     travailDesCompagnies.clotures,
     travelFlow.clotures,
   ) satisfies { readonly [K in Cloture['verbe']]: ClotureApplier<K> };
-  const generateursDEtal = disjointes('generateursDEtal', portFlow.generateursDEtal, landMarketFlow.generateursDEtal, merchantFlow.generateursDEtal, lieuFlow.generateursDEtal, possessionsFlow.generateursDEtal) satisfies TablesDuJeu['generateursDEtal'];
+  const generateursDEtal = disjointes('generateursDEtal', portFlow.generateursDEtal, landMarketFlow.generateursDEtal, inspectionDeLEtal.generateursDEtal, lieuFlow.generateursDEtal, possessionsFlow.generateursDEtal) satisfies TablesDuJeu['generateursDEtal'];
   return {
     appliers,
-    annonces: disjointes('annonces', combatFlow.annonces, interlude.annonces, merchantFlow.annonces, portFlow.annonces, landMarketFlow.annonces, lieuFlow.annonces),
+    annonces: disjointes('annonces', combatFlow.annonces, interlude.annonces, inspectionDeLEtal.annonces, portFlow.annonces, landMarketFlow.annonces, lieuFlow.annonces),
     plis: disjointes('plis', combatFlow.plis),
     critiques: disjointes('critiques', combatFlow.critiques),
     tempsForts: disjointes('tempsForts', combatFlow.tempsForts),
@@ -363,6 +364,7 @@ function assembler() {
     lancerLeSortGaranti: combatFlow.lancerLeSortGaranti,
     jouerLOccupant,
     jouerLaColereDuTest: combatFlow.jouerLaColereDuTest,
+    jouerLeDeAuLieu: combatFlow.jouerLeDeAuLieu,
     projeterLaBeteHorsRencontre: laBeteHorsRencontre,
     apresToucheDeManoeuvre: combatFlow.apresToucheDeManoeuvre,
     sequences: disjointes('sequences', tavernFlow.sequences, poursuiteComplexe.sequences, poursuiteParObstacles.sequences, pursuitFlow.sequences) satisfies TablesDuJeu['sequences'],

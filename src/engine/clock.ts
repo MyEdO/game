@@ -32,6 +32,7 @@ export function termineUneSemaine(jours: number, cat: Catalogue = catalogueDuPro
   return jours > 0 && jours % joursParSemaine(cat) === 0;
 }
 
+/** Le nombre de minutes d'un jour de l'horloge. */
 export const MINUTES_PER_DAY = 24 * 60;
 
 /** Durée en minutes d'une semaine impériale. */
@@ -39,6 +40,7 @@ export function minutesParSemaine(cat: Catalogue = catalogueDuProcessus()): numb
   return joursParSemaine(cat) * MINUTES_PER_DAY;
 }
 
+/** L'année impériale de la minute 0 de l'horloge. */
 export const EPOCH_YEAR = 2512; // minute 0 = Hexenstag 2512 00:00 (scalaire de config)
 
 /** Un « slot de jour » de l'année : soit un jour intercalaire (par id), soit un (index de mois, jour). */
@@ -172,7 +174,9 @@ export function campaignStart(cat: Catalogue = catalogueDuProcessus()): number {
 }
 
 // ─── Phases du jour (#T1c) ─── affichage riche, découplé de l'obscurité mécanique ───
+/** L'id d'une phase du jour. */
 export type DayPhaseId = Id<'phaseDuJour'>;
+/** Une phase du jour telle que l'horloge l'affiche. */
 export interface DayPhase { id: DayPhaseId; label: string; icon: IconId; isNight: boolean; }
 
 /** Heure de début d'une phase ancre, résolue par son id. */

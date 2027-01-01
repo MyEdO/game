@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { catalogueDeTest, REGLES_DES_FLUX, type LivreDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { structureCombatant, structureEnduranceMult, structureTaille } from '../../engine/structures';
 import type { Combatant } from '../../engine/types';
-import type { BattleState } from '../etat';
+import type { BattleState } from '../etatDeBataille';
 import { decorsEnCase, decorsEnCaseEtage, entitesEnCaseEtage } from './decorIndex';
 import { distanceDeContact } from './footprint';
 import { couvertDuCoup, couvertDuTir, lineOfSightCover, makeLosMemo, SANS_VOILE } from './lineOfSight';

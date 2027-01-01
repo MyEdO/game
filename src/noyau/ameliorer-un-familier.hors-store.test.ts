@@ -5,6 +5,7 @@
  * familier accomplit l'Activité offerte par les gestes d'un héros : ses PX, son Test, ses acquis, la bourse et le sac de son
  * créateur. VDM 13 l.15-26 ; VDM 83 l.169 ; LDB 12 l.187-198 ; LDB 23 l.60-70, l.130-134 ; ACE 93 l.17-42
  */
+import type { ActivityDef } from '../engine/equipageDEtape';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
@@ -17,8 +18,10 @@ import { buyTalent } from '../engine/advancement';
 import { ecrireLeCorpsDeLaBete, type Possession } from '../engine/possession';
 import { applyTalentAcquisition, maximaDesReserves, reporterLaHausseDesMaxima } from '../engine/talentEffects';
 import { bourseOf, withBourseMoney } from '../engine/bourse';
-import { activityById, cleDEntrainement, entrainementOptions, learnableTalents, type ActivityDef } from '../engine/activities';
-import type { FlowDeScene } from '../data/schemas/defs-scenes/effets';
+import {
+  activityById,
+} from '../engine/activities';
+import { cleDEntrainement, entrainementOptions, learnableTalents } from '../engine/apprentissage';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { objetInconnu } from '../engine/items/objetInconnu.testkit';
 import { toBrass } from '../engine/money';
@@ -53,6 +56,7 @@ import { refusDeLActivite } from './verdictsDInterlude/apprentissage';
 import { tableTotale } from '../lib/tableTotale';
 import { corruptionDue } from './corruptionDue.testkit';
 import { testOuvert } from './testDeScene.testkit';
+import type { FlowDeScene } from '../data/schemas/defs-scenes/effets';
 
 type Bete = Possession & { nature: 'bete' };
 const COMBAT = 'familier-de-combat';

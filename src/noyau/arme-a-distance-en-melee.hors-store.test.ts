@@ -12,19 +12,21 @@ import { loadWeapon } from '../engine/items/munitions';
 import { chambrePleine } from '../engine/weaponLoad';
 import type { Combatant, Weapon } from '../engine/types';
 import { findTrappingById } from '../data';
-import { testScene } from '../scenes/test-fixture';
 import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc } from './banc.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
 import { draineCascade } from './cascade.testkit';
 import { applyBladeTrap } from './combat/piege';
 import { applyOups } from './combat/oups';
 import { refusDeLArmeSansCible } from './combat/arme';
-import { cliquerSurLeCombattant } from './combatOrParty';
 import { actionGate } from './actionRegistry';
 import { heroFaceAUnEnnemi, reluDans } from './combatDeTest.testkit';
-import { armeADesarmer, attackHandGate, paireTenue } from '../engine/combat';
-import { stacks } from '../engine/conditions';
+import { armeADesarmer, attackHandGate} from '../engine/combat';
 import { applyOps } from '../engine/ops';
+import { testScene } from '../scenes/scene.testkit';
+import { cliquerSurLeCombattant } from './combatOrParty.testkit';
+import { paireTenue } from '../engine/modificateursDAttaque';
+import { stacks } from '../engine/pionsDEtat';
+import { poserLInventaire } from '../engine/items/pose';
 
 const objet = (id: string, cat: Catalogue) => ({ ...itemFromTrappingById(id, idsDeTest, undefined, undefined, cat)!, uid: id });
 const corps = (id: string, x: number, over: Parameters<typeof combattantDeTest>[0] = {}): Combatant =>
@@ -32,7 +34,7 @@ const corps = (id: string, x: number, over: Parameters<typeof combattantDeTest>[
 /** Qui tient l'arme `id`, ses sets d'armes à jour. */
 function porteur(id: string, cat: Catalogue): Combatant {
   const c = corps('porteur', 10, { camp: 'groupe', important: true });
-  c.items = [objet(id, cat), { ...objet('balle-et-poudre', cat), qty: 5 }];
+  poserLInventaire(c, [objet(id, cat), { ...objet('balle-et-poudre', cat), qty: 5 }]);
   c.loadouts = [{ id: 'tenu', main: id }, { id: 'range' }];
   c.activeLoadoutId = 'tenu';
   recomputeLoadout(c, cat);
@@ -106,7 +108,7 @@ describe('frapper du profil de mêlée porte sur l’arme tenue', () => {
   function duel(id: string, cat: Catalogue) {
     const banc = ouvrirLeBanc({ catalogue: cat, cadence: 'manuel', desFixes: true });
     const { H, E } = heroFaceAUnEnnemi(banc, testScene());
-    H.items = [objet(id, cat), { ...objet('balle-et-poudre', cat), qty: 5 }];
+    poserLInventaire(H, [objet(id, cat), { ...objet('balle-et-poudre', cat), qty: 5 }]);
     H.loadouts = [{ id: 'tenu', main: id }];
     H.activeLoadoutId = 'tenu';
     recomputeLoadout(H, cat);
@@ -157,7 +159,7 @@ describe('frapper du profil de mêlée porte sur l’arme tenue', () => {
   it('5e : le filet se tient en main secondaire et complète une paire, de son profil de mêlée (CRB 036 l.209)', () => {
     const paire = (cat: Catalogue) => {
       const c = porteur('epee', cat);
-      c.items!.push(objet('filet', cat));
+      poserLInventaire(c, [...(c.items ?? []), objet('filet', cat)]);
       c.loadouts![0].secondaire = 'filet';
       recomputeLoadout(c, cat);
       const p = paireTenue(c, cat);

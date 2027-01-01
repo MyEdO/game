@@ -1,20 +1,23 @@
 /**
  * PORTEUR D'UN GESTE D'ARÊTE (#700, #2190) — prédicat UNIQUE de « ce mobile peut-il, maintenant,
  * accomplir ce geste depuis cette case ? ». Lu par l'ACTION (`franchirLArete`, ci-dessous) et par l'OFFRE (`aretesOffertes`, `gestesDExploration.ts`) :
- * afficher et agir ne peuvent pas répondre différemment (`netOwnership.ts`, `humanControlled`).
+ * afficher et agir ne peuvent pas répondre différemment (`netOwnership.ts`, `pilotedByHuman`).
  *
  * Exploration : le mobile est le meneur DEBOUT (`meneurDeboutDuMonde`), sa case `partyPos`. Combat : le
  * PRÉFIXE du déplacement (`combat/deplacement.ts:mobileDuTour`, celui de `resolveMovement`), sa case `pos`.
  * Le coût propre à chaque geste (Mouvement, Action du Test) reste au geste.
  */
 import { catalogueDu } from '../engine/catalogueDu';
-import { entreeDeSansObjet, type RaisonDuRefus } from '../engine/journal';
-import type { Jeu, BattleState } from './etat';
+import { entreeDeSansObjet } from '../engine/journal';
+import { type RaisonDuRefus } from '../engine/raisonsDuRefus';
+import type { Jeu } from './etat';
+import type { BattleState } from './etatDeBataille';
 import type { Combatant } from '../engine/types';
 import type { Pt } from './monde/path';
 import { capacitesDuPas, caseOpposee, estDeplacant, type AreteUtilisable, type GesteDeplacant } from './aretes';
 import { mouvementDeLaChute, type RefusFranchissement, metresRetenus, planFranchissement, mouvementDeLEnjambee, mouvementDEscalade } from './fallMove';
-import { type Scene, escaladeDuPas, isWalkable } from './monde/scene';
+import { type Scene, isWalkable } from './monde/scene';
+import { escaladeDuPas } from './monde/escalade';
 import { echelleDe, echelleDuFait } from '../geometry/grid';
 import { actorIn, inBattleId, meneurDeboutDuMonde, estDebout, porteurParId } from './monde/combatants';
 import { garanti } from '../lib/garanti';
@@ -35,14 +38,15 @@ import { memeCase } from './monde/seating';
 import { regle } from '../data/schemas/catalogue/catalogue';
 import type { BatchParticipant, CascadeStep } from './pendings/cascade';
 import type { ChuteVolontaire } from './pendings/incantation';
-import { buildBand, choiceStep, openSequence } from './rollSeam';
-import { compteurDeSequence, purposeDeLaCascadeEnCours, pushStep } from './cascade';
+import { buildBand } from './bandes';
+import { choiceStep, openSequence } from './rollSeam';
+import { compteurDeSequence, purposeDeLaCascadeEnCours } from './sequenceOuverte';
+import { pushStep } from './cascade';
 import type { BuiltCascadeStep } from './stepBrand';
 import { tenuParUnHumain } from './sieges';
 import type { PartDeTable } from './tablesPosees';
 import { dataLabel, flowStakeRef } from '../data';
 import { climbMovementCost, fallFromTest, metresGravis } from '../engine/movement';
-import { ontDeQuoiAccrocher } from '../engine/capabilities';
 import { estJete } from '../engine/tests';
 import { ouvrirLesDegatsDeChute } from './effets/ops';
 import { effectTargets } from './effets/cibles';
@@ -64,12 +68,13 @@ import { planClimb } from './monde/climbMove';
 import { barreAuGroupe, gesteDuPortail, poserLeGroupe, type GesteDuPortail } from './marcheDuGroupe';
 import { evDuGeste, prolonger } from './combatLog';
 import { testDeRegle } from '../engine/reglesChiffrees';
-import { effectiveTalents } from '../engine/talentEffects';
+import { featureLevel } from '../engine/combatFeatures/dispatch';
 import type { Get, Set } from './flowTypes';
 import { entrepris } from './gardesDuTest';
 import type { CatalogueDeLaPartie, FabriqueDuNoyau } from './machinerieDuNoyau';
 import { nomDe } from '../engine/nom';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { ontDeQuoiAccrocher } from '../engine/capabilities';
 
 /** Le geste d'un dénivelé : `franchirLArete`, de la case du mobile (l'ancrage) à la case d'en face, par le geste
  *  déplaçant que l'arête offre. */
@@ -313,7 +318,7 @@ const CORPS_DU_FRANCHISSEMENT: Readonly<Record<GesteDeplacant, CorpsDuFranchisse
     // Grimpeur (LDB 15 l.57) : porté par le mobile du geste (`gesteDArete`). Grimpant
     // (LDB 85 l.160-162, créature, combat seulement) : `autoClimb` dispense de tout Test — et de la garde
     // `requiresGrimpeur`, réservée au Talent joueur (`planClimb` arbitre `autoSucceed`, réf ci-dessous).
-    const sesMoyens = effectiveTalents(mover, cat).some((tl) => tl.talentId === 'grimpeur' && tl.times > 0) || ontDeQuoiAccrocher(battle ? [mover] : get().party);
+    const sesMoyens = featureLevel(mover, 'grimpeLesParoisReservees', cat) > 0 || ontDeQuoiAccrocher(battle ? [mover] : get().party);
     const autoClimb = !!battle && hasAutoClimb(mover.traits, cat);
     const appuiAdmissible = battle ? (appui: Pt) => !arriveeOccupee(scene, battle, mover, appui, get().catalogue) : undefined;
     const surEchelle = escalade.seg.climb?.kind === 'ladder';
@@ -399,14 +404,14 @@ const CORPS_DU_FRANCHISSEMENT: Readonly<Record<GesteDeplacant, CorpsDuFranchisse
   },
   enjamber: (get, set, verdict, from, to) => {
     const { mobile: mover, scene, battle } = verdict;
-    const plan = planFranchissement(scene, from, to);
+    const { catalogue: cat } = get();
+    const plan = planFranchissement(scene, from, to, cat);
     if (plan.kind !== 'enjamber') throw new Error(`franchirLArete : l'arête franchissable ne planifie pas d'enjambée (${plan.kind})`);
     if (!battle) {
       bus.emit(EVT.ANIM_MOVE, { id: mover.id, path: [verdict.case, plan.to] });
       poserLeGroupe(get, set, plan.to);
       return;
     }
-    const { catalogue: cat } = get();
     const echelle = echelleDe(scene);
     const cout = mouvementDeLEnjambee(plan.allege, echelleDeMarche(battle, mover, echelle, cat));
     const fuit = fuitSonAdversaire(battle, mover, plan.to, echelle);
@@ -429,7 +434,7 @@ export function creerActionsDeFranchissement(get: Get, set: Set) {
       const { escalade } = verdict.mobile;
       if (escalade) return memeCase(vers, de) || (vers.x === escalade.arrivee.x && vers.y === escalade.arrivee.y) ? CORPS_DU_FRANCHISSEMENT.escalade(get, set, verdict, de, vers) : void refuserGeste(get, set, { motif: 'surLaParoi', qui: nomDe(verdict.mobile) });
       if (!verdict.battle && barreAuGroupe(get(), vers)) return void refuserGeste(get, set, { motif: 'horsDePas' });
-      if (capacitesDuPas(verdict.scene, de, vers, verdict.mobile).includes(geste)) return CORPS_DU_FRANCHISSEMENT[geste](get, set, verdict, de, vers);
+      if (capacitesDuPas(verdict.scene, de, vers, get().catalogue, verdict.mobile).includes(geste)) return CORPS_DU_FRANCHISSEMENT[geste](get, set, verdict, de, vers);
       const plan = planFranchissement(verdict.scene, de, vers, get().catalogue, verdict.mobile);
       refuserGeste(get, set, { motif: plan.kind === 'none' ? REFUS_FRANCHISSEMENT[plan.raison] : 'franchissementNonOffert' });
     },

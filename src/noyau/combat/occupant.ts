@@ -5,11 +5,18 @@
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { entreeDe, type Catalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
 import { effectiveChar } from '../../engine/characteristics';
-import { isOutOfAction } from '../../engine/conditions';
+import { isOutOfAction } from '../../engine/poseDesEtats';
 import { campDuJet, entreeDeDonnee, type EntreeDuJournal } from '../../engine/journal';
 import {
-  applyFullPower, castInfo, entreeDIncantation, evaluateCasting, incantationCritique, issueDuJetDIncantation, sousLeNi, spellSLFor,
-} from '../../engine/magic';
+  applyFullPower,
+  entreeDIncantation,
+  evaluateCasting,
+  incantationCritique,
+  issueDuJetDIncantation,
+  sousLeNi,
+  spellSLFor,
+} from '../../engine/testDeMagie';
+import { castInfo } from '../../engine/canauxDeMagie';
 import type { OpDeLOccupant } from '../../engine/ops/contexte';
 import { qualitesQuiServent } from '../../engine/pieceDArmure';
 import { effectivelyHostile } from '../../engine/relations';

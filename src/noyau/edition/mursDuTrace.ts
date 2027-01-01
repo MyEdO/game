@@ -8,9 +8,10 @@ import { releverLeBati } from '../monde/bati/atelierDuMonde';
 import type { RepereTrace } from '../monde/bati/tracerEmprise';
 import type { Point } from '../monde/batiment/plan';
 import { reperesDuReleve } from '../monde/reperesDuReleve';
-import { emptyScene, type Emprise } from '../monde/scene';
+import { type Emprise } from '../monde/scene';
 import { decorsDuBati } from '../monde/volume/passagesDuCorps';
 import { facadesDuTrace } from './meublesDuTrace';
+import { emptyScene } from '../monde/sceneNeuve';
 
 export type MaisonMarchande = Extract<NonNullable<Emprise['batisseur']>, { type: 'maisonMarchande' }>;
 type MurDuTrace = ReturnType<typeof facadesDuTrace>[number];

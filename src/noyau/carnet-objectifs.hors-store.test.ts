@@ -15,7 +15,6 @@ import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { idDeFixtureSousCatalogue } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { resetSceneRegistry } from './monde/registreDesScenes';
-import { emptyScene } from './monde/scene';
 import { emptyNarratif } from './monde/campaignNarratif';
 import { designeLaCompagnie, ID_DE_LA_COMPAGNIE_DU_GROUPE } from './compagnies';
 import { ecrireActeur } from './monde/combatants';
@@ -31,6 +30,7 @@ import type { IdDeCompagnie } from './designations';
 import type { WorldMap } from './worldMap';
 import type { OffreDEtablissement } from '../data/schemas/grammaire/offre';
 import type { Ambition } from '../data/schemas/defs-scenes/narratif';
+import { emptyScene } from './monde/sceneNeuve';
 
 const SORTE = 'bureau-de-test';
 const CATALOGUE = catalogueAvec({ 'lieux-services.json': [{ id: SORTE, type: 'lieux-services', label: 'Bureau de test' }], ...LIVRE_DES_FACTIONS });

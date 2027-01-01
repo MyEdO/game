@@ -1,7 +1,8 @@
 /** Les OBJECTIFS SECRETS (`Objective.secret`) : qui les voit, et la partie telle que la reçoit un siège de la table. MyEdO/game#5278 */
 import { EMPTY_FLOW } from '../engine/flowCore';
 import { tableTotale } from '../lib/tableTotale';
-import type { Jeu, Objective } from './etat';
+import type { Jeu } from './etat';
+import type { Objective } from './etatDeBataille';
 import type { OptionPortee } from './noeudDeChoix';
 import type { PendingCascade } from './pendings/cascade';
 import { placeDuHeros } from './compagnies';

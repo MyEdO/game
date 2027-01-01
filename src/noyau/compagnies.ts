@@ -5,13 +5,17 @@
  */
 import type { Combatant } from '../engine/types';
 import { sansMaterielDeCamp } from '../engine/exposure';
-import type { Designe, RaisonDuRefus } from '../engine/journal';
+import type { Designe } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import type { Possession } from '../engine/possession';
-import type { Compagnie, Detenu, Jeu, MembreDeLaReserve, Objective, PorteurDObjectif, EtatObserve } from './etat';
+import type { Compagnie, Jeu, EtatObserve } from './etat';
+import type { Detenu, MembreDeLaReserve } from './etatDesCompagnies';
+import type { Objective, PorteurDObjectif } from './etatDeBataille';
 import type { Set } from './flowTypes';
 import type { IdDeCompagnie, IdDeHerosPlace } from './designations';
 import { PARTICIPANT_LOCAL, type IdParticipantDeCampagne } from './participantsDeCampagne';
 import { cleDuNoeud, type RefDeLieu } from '../data/schemas/grammaire/lieu';
+import type { OpPassive } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { Id } from '../data/schemas/grammaire/ref';
 import type { TrappingRef } from '../data/schemas/grammaire/reference';
 import type { IdDeLieu } from '../lib/idDeLieu';
@@ -21,12 +25,13 @@ import { isNamed } from '../data/schemas/catalogue/porteurs';
 import { lieuDeLaFaction, noeudDe, relationsDe, tenantDe } from '../engine/factions';
 import { nombreDHommes } from '../engine/effectifs';
 import type { Tenant } from '../data/schemas/grammaire/faction';
-import { isOutOfAction } from '../engine/conditions';
+import { isOutOfAction } from '../engine/poseDesEtats';
 import { refusDeRecuperation } from '../engine/rest';
 import { catalogueDu } from '../engine/catalogueDu';
 import { conscienceDe } from '../engine/gages';
 import { dayIndex } from '../engine/clock';
 import { passifsPosesSur } from '../engine/suspension';
+import { passifsAvecLesTraits } from '../engine/trauma';
 import { actorIn } from './monde/combatants';
 import { marquesDuMonde } from './monde/usable';
 import { caracDuCombattant, nombreDeMisHorsDeCombat, type Referent } from '../engine/formule';
@@ -181,6 +186,15 @@ export const auLoinEnEclaireur = (s: Pick<Jeu, 'compagnies'>, id: IdDeCompagnie,
  *  menaces, prise et seuil de repli du tour de campagne, et les combattants qu'elle y engage. MyEdO/game#6081 */
 export const membresDebout = (s: EtatDesCompagnies & { readonly catalogue?: Catalogue }, id: IdDeCompagnie): Combatant[] =>
   effectifDeLaCompagnie(s, id).filter((h) => !isOutOfAction(h, catalogueDu(s)) && !auLoinEnEclaireur(s, id, h.id));
+
+/** Les ops passives `nom` que tiennent les membres debout de la compagnie `id` (`membresDebout`), une même source comptée une fois quel que soit le nombre
+ *  de ses porteurs. PUR. Salzenmund 65 l.44 ; MyEdO/game#5215 */
+export function passifsDeLaBande<N extends OpPassive['op']>(s: EtatDesCompagnies & { readonly catalogue?: Catalogue }, id: IdDeCompagnie, nom: N): Extract<OpPassive, { op: N }>[] {
+  const parSource = new Map<string, Extract<OpPassive, { op: N }>>();
+  for (const { op, src, label } of membresDebout(s, id).flatMap((h) => passifsAvecLesTraits(h, catalogueDu(s))))
+    if (op.op === nom) parSource.set(src ? `${src.category}/${src.id}` : `${label}`, op as Extract<OpPassive, { op: N }>);
+  return [...parSource.values()];
+}
 
 /** Le nombre d'hommes par qui la compagnie `id` se bat : ses membres debout (`membresDebout`) et ses hommes en nombre
  *  (`Compagnie.effectif`). MyEdO/game#7672 */

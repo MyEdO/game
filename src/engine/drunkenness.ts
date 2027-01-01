@@ -2,11 +2,12 @@
 import type { ActiveEffect, CharKey, Combatant, ModLine } from './types';
 import type { Duration } from './duration';
 import type { Flow } from './flowCore';
-import { reecrireFlow, reecrireLesOps } from './flowCore';
+import { reecrireFlow, reecrireLesOps } from './marcheDuFlux';
 import type { ParticulariteDeBoisson } from '../data/schemas/grammaire/boisson';
 import { findTableEntry, tableOuverte } from './tables';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
-import { finDEffet, poserLEtat, removeActiveEffects } from './conditions';
+import { debutDEffet, finDEffet, removeActiveEffects } from './conditions';
+import { poserLEtat } from './poseDesEtats';
 import { deDeTirageDe, rangeesDe, type RangeeDe } from '../data/schemas/rangees';
 import { datasetDe } from '../data/schemas/datasets';
 import type * as ivresse from '../data/schemas/defs/sante/drunkenness';
@@ -17,13 +18,16 @@ import { coeurDeLaPartie, collectionDuCatalogue, entreeDe, type Catalogue } from
 import { garanti } from '../lib/garanti';
 import { bonusDe } from './characteristics';
 import type { DiceSpec } from './dice';
-import { DRUNK_CARACS, malusDIvresse, porteurDIvresse } from './passifsDIvresse';
+import { DRUNK_CARACS, malusDIvresse, porteurDIvresse, SOURCE_DE_L_IVRESSE } from './passifsDIvresse';
+import { suspendSource } from './suspension';
+import { estLEffet } from './cibleDesignee';
+import { t } from '../i18n';
 
-export { DRUNK_CARACS, alcoholFailures, drunkCharPenalties, porteurDIvresse } from './passifsDIvresse';
+export { porteurDIvresse } from './passifsDIvresse';
 
 /** Id des ActiveEffect d'ivresse : l'effet `ivre` et ce que posent sa rangée et `tantQuIvre`, d'une même échéance. */
 export const EFFET_D_IVRESSE = 'ivresse';
-const estDeLIvresse = (e: ActiveEffect): boolean => e.effectId === EFFET_D_IVRESSE;
+const estDeLIvresse = (e: ActiveEffect): boolean => estLEffet(e, EFFET_D_IVRESSE);
 
 /** CRB 028 l.212 ; CRB 024 l.108 */
 const ECHEC_RETENTISSANT = -5;
@@ -210,4 +214,10 @@ export function retirerLIvresse(c: Combatant, a: Applique, cat: Catalogue): void
   if (!porteur) return;
   removeActiveEffects(c, estDeLIvresse, a, cat);
   a.push(finDEffet(c, porteur));
+}
+
+/** `c` ignore les effets de l'ivresse (`suspendSource`) après un Point de Détermination dépensé, ce que `a` dit. LDB 09 l.485 */
+export function ignorerLIvresse(c: Combatant, a: Applique): void {
+  const rounds = 2;
+  a.push(debutDEffet(c, suspendSource(c, SOURCE_DE_L_IVRESSE, { scale: 'rounds', left: rounds }, t('effet.determination.ivresse'), 'determination-ivresse'), { rounds }));
 }

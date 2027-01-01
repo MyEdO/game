@@ -7,8 +7,9 @@
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import type { Combatant } from '../../engine/types';
 import { fateSaveOptions } from '../../engine/fortune';
-import { etapesDeLaFenetre } from '../cascade';
-import type { CritiqueSuspendu, Jeu } from '../etat';
+import { etapesDeLaFenetre } from '../sequenceOuverte';
+import type { CritiqueSuspendu } from '../etatDeBataille';
+import type { Jeu } from '../etat';
 import type { Get, Set as SetFn } from '../flowTypes';
 import type { EffetDuCoup } from '../pendings/suiteDuCoup';
 

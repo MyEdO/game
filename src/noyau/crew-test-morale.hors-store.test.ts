@@ -7,11 +7,11 @@ import { shipSaboteurDR } from './shipCrew';
 import type { Combatant, SkillInstance } from '../engine/types';
 import { propulsionsDuNavire } from '../engine/shipBuild';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { offresDeLActif } from './actionRegistry';
+import { offresDeLActif } from './verbesDeLaBarre';
 import { buildVoyageCrewStep } from './voyageEnMer/equipage';
-import { emptyScene } from './monde/scene';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { manoeuvreEnCours, totalDEquipage } from './equipageEnCombat.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });

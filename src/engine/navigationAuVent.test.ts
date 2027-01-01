@@ -14,7 +14,7 @@ import { basculesDeForce } from './forceDuVent';
 import { degreDuCiel, lignesDeVisibilite, lignesDuCiel, refDuDegre } from './ciel';
 import { lignesDe } from './modLine.testkit';
 import { t } from '../i18n';
-import { baseTestModLines } from './combat';
+import { baseTestModLines } from './modificateursDAttaque';
 import type { Id, RefDesignee } from '../data/schemas/grammaire/ref';
 import type { Combatant } from './types';
 import { navigationDeTest } from '../data/schemas/catalogue/navigationDeTest.testkit';
@@ -102,7 +102,7 @@ describe('vents — rose, aspect, mise à jour (MDG 63 l.89-108)', () => {
   });
 });
 
-describe('windEffect / windAdjustedM — EFFET DU VENT (MDG 63 l.112-122 ; Clinfoc MDG 56 l.61-69)', () => {
+describe('windEffect / windAdjustedM — EFFET DU VENT (MDG 63 l.112-122 ; Clinfoc, MDG 56 l.63-71)', () => {
   it('vent modéré arrière : +25 % voiles / +0 % autres ; de face : −50 % / −10 %', () => {
     expect(windEffect('vent-modere', 'arriere', 'none', catMeteo)).toMatchObject({ pctSail: 25, pctOther: 0 });
     expect(windEffect('vent-modere', 'face', 'none', catMeteo)).toMatchObject({ pctSail: -50, pctOther: -10 });
@@ -125,7 +125,7 @@ describe('windEffect / windAdjustedM — EFFET DU VENT (MDG 63 l.112-122 ; Clinf
     expect(c.pctSail).toBe(10);
   });
 
-  it('Clinfoc (ch.12) : vent violent arrière +50 % voiles ; légère brise arrière +10 % au lieu de +0', () => {
+  it('Clinfoc (MDG 56 l.63-71) : vent violent arrière +50 % voiles ; légère brise arrière +10 % au lieu de +0', () => {
     expect(windEffect('vent-violent', 'arriere', 'clinfoc', catMeteo).pctSail).toBe(50);
     expect(windEffect('legere-brise', 'arriere', 'clinfoc', catMeteo).pctSail).toBe(10);
     expect(windEffect('legere-brise', 'arriere', 'none', catMeteo).pctSail).toBe(0);
@@ -219,7 +219,7 @@ describe('effets d’ambiance — Précipitations / Température / Visibilité (
     }
   });
 
-  it('seaExposureTestsPerDay : Tests d’Exposition d’une journée en mer par bande de Température (MDG 61 l.68, MDG 63 l.26, l.43-65 ; décision A1 #1595)', () => {
+  it('seaExposureTestsPerDay : Tests d’Exposition d’une journée en mer par bande de Température (MDG 61 l.68 ; MDG 63 l.26 ; MDG 63 l.43-65 ; décision A1 #1595)', () => {
     expect(seaExposureTestsPerDay('caniculaire', catMeteo)).toBe(4); // 8 ÷ 2
     expect(seaExposureTestsPerDay('glaciale', catMeteo)).toBe(4); // 8 ÷ 2
     expect(seaExposureTestsPerDay('chaude', catMeteo)).toBe(2); // 8 ÷ 4

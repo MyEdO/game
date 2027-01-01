@@ -6,14 +6,14 @@
  * POSITIF : un doc minimal valide restitue son narratif.
  */
 import { describe, it, expect } from 'vitest';
-import { exigerUnRefus, parseProject } from '../worldMap';
+import { exigerUnRefus, parseProject } from '../documentDeProjet';
 import { emptyNarratif } from './campaignNarratif';
 import { presetDuNarratif, resolvePresetCreature } from './resolveursDuNarratif';
 import type { NarratifBlock } from '../../data/schemas/defs-scenes/narratif';
 import { objetDeCampagne } from '../../scenes/fixtures/objetDeCampagne.testkit';
-import { emptyScene } from './scene';
 import { CATALOGUE_DES_SPECS as cat, CREEE, FERMEE, LIBELLE, OUVERTE } from '../../data/specs.testkit';
 import { catalogueDuBanc } from '../banc.testkit';
+import { emptyScene } from './sceneNeuve';
 
 const CAT = catalogueDuBanc();
 

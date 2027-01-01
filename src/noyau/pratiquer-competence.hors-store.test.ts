@@ -8,10 +8,14 @@
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { avecActiviteRecomposee, ouvrirLeBanc, type Banc } from './banc.testkit';
-import { emptyScene, type Scene } from './monde/scene';
+import { type Scene } from './monde/scene';
 import type { WorldMap } from './worldMap';
 import { reglerLaPartie } from './reglesDeLaPartie.testkit';
-import { activitiesFor, activityById, competencesAPratiquer, refusCandidatActivite } from '../engine/activities';
+import {
+  activitiesFor,
+  activityById,
+} from '../engine/activities';
+import { competencesAPratiquer, refusCandidatActivite } from '../engine/equipageDEtape';
 import { postingTenu, stageAssignmentFromRoles } from '../engine/postesDEtape';
 import { refusNePeutTenter } from '../engine/skills';
 import { entreeDeRefus } from '../engine/journal';
@@ -25,6 +29,7 @@ import type { BatchParticipant } from './pendings/cascade';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });

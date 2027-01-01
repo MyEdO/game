@@ -10,27 +10,27 @@ import { t } from '../../i18n';
 import { modDeLaPiece, sourceDuHeros } from '../entreprises';
 import type { EtatDeLAtelier } from '../entreprises';
 import type { SourceAtteinte } from '../../engine/croissances';
-import { aidantsEligibles, employesQuiAssistent, peutTenter, refusNePeutTenter, soutienDe, soutienMod } from '../../engine/skills';
-import type { RaisonDuRefus, RefusNonTentable } from '../../engine/journal';
-import { dataLabel } from '../../data/schemas/dataLabel';
+import { aidantsEligibles, employesQuiAssistent, soutienDe, soutienMod, peutTenter, refusNePeutTenter } from '../../engine/skills';
+import { competencesTenues } from '../../engine/competencesTenues';
+import { refCouvre } from '../../data/schemas/grammaire/ref';
+import type { RefusNonTentable, RaisonDuRefus } from '../../engine/raisonsDuRefus';
 import type { TestDesigne, VoieDuTest } from '../../engine/skills';
 import { laBeteHorsRencontre } from '../monde/spawn';
 import { maxBy } from '../../engine/pick';
 import { voiesDeLActivite } from '../activityIssue';
-import { groupeDUnSeul, type GroupeDuTest, type LigneDuGroupe } from '../rollSeam';
+import { groupeDUnSeul, type GroupeDuTest, type LigneDuGroupe } from '../jetDeGroupe';
 import { buildWeapon } from '../../engine/items/arme';
 import { reparationParUnHeros } from '../../engine/repair';
 import { drDesMatieres } from '../../engine/qualities/craftEconomy';
 import { concoctionsDe, voiesDeGainParTalent } from '../../engine/combatFeatures/dispatch';
 import type { ContexteDeTest, CharKey, Combatant, Difficulty, LigneDeDR } from '../../engine/types';
-import { attackTestOf } from '../../engine/combat';
-import { joue, prendLesRevenus, testAComposer } from '../../engine/effetsDActivite';
 import type { ModLine } from '../../engine/combat';
 import { RULE_REF } from '../../engine/ruleRefs';
 import { DIFFICULTE_PAR_DEFAUT } from '../../engine/types';
 import { identitesDuTalent } from '../../engine/social';
-import { specsAuTest, testsDeLActivite, travelActivitySpecs } from '../../engine/activities';
-import type { ActivityDef, VoieDActivite } from '../../engine/activities';
+import { testsDeLActivite, travelActivitySpecs } from '../../engine/equipageDEtape';
+import { specsAuTest } from '../../engine/activities';
+import type { ActivityDef, VoieDActivite } from '../../engine/equipageDEtape';
 import { coteDeLaRune, fabriqueDuCatalogue, difficulteDeLOuvrage, optionsRetenues, ouvrageFixeDe, ouvrageDeRuneDe } from '../../engine/ouvrages';
 import type { OuvrageFixe } from '../../data/schemas/grammaire/ouvrage';
 import { animauxDuHeros, ciblesDeDressage } from '../dressage';
@@ -49,6 +49,9 @@ import { brasse } from '../../engine/brassage';
 import { contexteDuTravail } from './ouverture';
 import { herosDe } from './etat';
 import { ligneDeLaPeriode } from './periode';
+import { dataLabel } from '../../data/schemas/dataLabel';
+import { joue, prendLesRevenus, testAComposer } from '../../engine/effetsDActivite';
+import { attackTestOf } from '../../engine/modeDeCombat';
 
 /** L'Activité `def` lit-elle une cible (objet, sort, Trait psychologique, Source de revenu sans Compétence de gain de carrière) absente d'`opts` ? */
 export function cibleAChoisir(s: EtatDInterlude, h: Combatant, def: ActivityDef, opts: CiblesChoisies): boolean {
@@ -255,7 +258,7 @@ export function voiesDuTest(s: EtatDInterlude, h: Combatant, def: ActivityDef, c
       return reparation ? { voies: [{ test: { skill: reparation.metier } }], ...contexteDuTravail(travail) } : undefined;
     }
     case 'savoirs': {
-      const savoirs = h.skills.filter((k) => k.id === 'savoir' && (k.advances ?? 0) > 0);
+      const savoirs = competencesTenues(h).filter((k) => refCouvre({ id: 'savoir' }, k) && k.advances > 0);
       return {
         voies: savoirs.length
           ? savoirs.map((k) => ({ test: { skill: { id: k.id, ...(k.spec ? { spec: k.spec } : {}) } } }))

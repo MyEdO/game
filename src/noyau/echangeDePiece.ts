@@ -5,8 +5,9 @@ import { dataLabel } from '../data/schemas/dataLabel';
 import { catalogueDu } from '../engine/catalogueDu';
 import type { CorpsDuNavire } from '../engine/corpsDuNavire';
 import { chargeLArme } from '../engine/items/munitions';
-import { recevoirLObjet } from '../engine/items/reception';
-import { entreeDeGeste, type RaisonDuRefus } from '../engine/journal';
+import { recevoirLesObjets } from '../engine/items/reception';
+import { entreeDeGeste, type EntreeDuJournal } from '../engine/journal';
+import { type RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { surpoidsDesPieces } from '../engine/piecesDuBord';
 import { possessionCapacity, possessionLabel, possessionLoadEnc, type NavirePossede, type PieceGardee, type Possession } from '../engine/possession';
 import type { FireArc } from '../engine/types';
@@ -85,12 +86,13 @@ export function monterLaPiece(get: Get, set: Set, uid: string, posteUid: string)
     const rendu = inscrireLaPossession(get, set, { nature: 'engin', trappingId: piece.item.trappingId, ownerId: engin.ownerId, location: engin.location, items: [] });
     set((x) => ({ possessions: x.possessions.map((p) => (p.uid === rendu && p.nature === 'engin' ? { ...p, exemplaire: { ...piece.item, uid: p.exemplaire.uid } } : p)) }));
   }
+  const recues: EntreeDuJournal[] = [];
   if (rendues.length) set((x) => ecrireActeur(x, engin.ownerId, (c) => {
     const porteur = structuredClone(c);
-    for (const m of rendues) recevoirLObjet(porteur, { ...m, uid: get().forgerUnId('it') }, cat);
+    recevoirLesObjets(porteur, rendues.map((m) => ({ ...m, uid: get().forgerUnId('it') })), recues, undefined, cat);
     return porteur;
   }));
-  get().ecrireAuJournal(entreeDeGeste(null, { verbe: 'armerLePoste', piece: dataLabel(possessionLabel(engin, cat)), navire: { id: navire.uid, nom: nomDuNavire(navire, cat) } }));
+  get().ecrireAuJournal([entreeDeGeste(null, { verbe: 'armerLePoste', piece: dataLabel(possessionLabel(engin, cat)), navire: { id: navire.uid, nom: nomDuNavire(navire, cat) } }), ...recues]);
 }
 
 export const creerActionsDeLEchangeDePiece = (get: Get, set: Set) => ({

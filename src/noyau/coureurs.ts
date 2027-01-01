@@ -23,7 +23,7 @@ import { t } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
 import { garanti } from '../lib/garanti';
 import { tractionDe, vehiculeDuGroupeEnRoute } from './attelage';
-import { rangeeJetee } from './cascade';
+import { rangeeJetee } from './jetDeLEtape';
 import { jouerLesClotures } from './effets/suites';
 import type { Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
@@ -34,7 +34,7 @@ import { laBeteHorsRencontre } from './monde/spawn';
 import { mountOf } from './mount';
 import type { BatchParticipant } from './pendings/cascade';
 import type { Cloture } from './pendings/cloture';
-import { rangeeDuPorteur } from './rollSeam';
+import { rangeeDuPorteur } from './bandes';
 import type { SequenceDef } from './sequenceContract';
 import { jetSurfaced } from './sieges';
 

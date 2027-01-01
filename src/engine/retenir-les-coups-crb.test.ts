@@ -2,7 +2,9 @@
 import { expect, it } from 'vitest';
 import { composer } from '../data/schemas/catalogue/catalogue';
 import { REGLES_DES_FLUX, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import { compteDuCoup, peutRetenirSesCoups, profilDuCoup, type AttackResult } from './combat';
+import { compteDuCoup } from './toucheResolue';
+import { peutRetenirSesCoups, profilDuCoup } from './combat';
+import { type AttackResult } from './modeDeCombat';
 import { blesseDeTest, combattantDeTest } from './combattantDeTest.testkit';
 import { TOUCHE_DE_TEST } from './journal.testkit';
 import type { Weapon } from './types';

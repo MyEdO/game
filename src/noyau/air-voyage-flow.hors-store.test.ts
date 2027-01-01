@@ -12,7 +12,8 @@ import { itemFromTrappingById } from '../engine/items/gabarit';
 import type { Combatant, ItemInstance, SkillInstance } from '../engine/types';
 import { garanti } from '../lib/garanti';
 import { critiqueLu } from '../engine/shipCritical.testkit';
-import { runAirDays, type TrancheDeVol } from './airVoyageFlow';
+import { runAirDays } from './altitudeDuVol';
+import { type TrancheDeVol } from './airVoyageFlow';
 import type { CampaignVessel } from './etat';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { battleRng } from './battleRng';
@@ -23,7 +24,8 @@ import { fixerLesCritiquesDuNavire } from './voyageEnMer/coque';
 import { subirLesCritiques } from './critiqueDeNavire.testkit';
 import { buildScene } from './mapSpec';
 import { chargerLaSave, exporterLaSauvegarde, lireSave, snapshotSave } from './persistance/save';
-import { devisDeTrajet, refusDeDepart, refusDuTrajet } from './travelFlow';
+import { devisDeTrajet, refusDuTrajet } from './devisDeTrajet';
+import { refusDeDepart } from './travelFlow';
 import type { MapRoute, MapRouteTrace, WorldMap } from './worldMap';
 
 /** LE VOL (EER 014 l.7-45 ; DPG 21 l.31-33 ; DPG 29 l.21-66), joué par les verbes de la partie, dés posés à la fenêtre. */

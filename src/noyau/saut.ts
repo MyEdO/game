@@ -5,14 +5,13 @@
  */
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { chebyshev } from '../engine/grid';
-import type { RaisonDuRefus } from '../engine/journal';
-import { isOutOfAction } from '../engine/conditions';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { mouvementDeSaut, porteesDuSaut } from '../engine/movement';
 import { nomDe } from '../engine/nom';
 import { campOf } from '../engine/relations';
 import type { Combatant } from '../engine/types';
 import { echelleDe } from '../geometry/grid';
-import type { BattleState } from './etat';
+import type { BattleState } from './etatDeBataille';
 import { arriveeOccupee, moveEnv } from './monde/combatGeometry';
 import { corpsDuCouple } from './monde/combatants';
 import {
@@ -30,6 +29,7 @@ import { poseEn } from './monde/poseDuCorps';
 import type { Scene } from './monde/scene';
 import { casesParcourues, fuitSonAdversaire, mountOf, movementRemaining, refusEnVol } from './mount';
 import { coutDeLAction, refusActionIndisponible, refusCoque, refusDeMarcher, refusEngage, refusPriereImposee, refusRampe } from './refusDuTour';
+import { isOutOfAction } from '../engine/poseDesEtats';
 
 /** Un saut de l'actif : sa case d'arrivée, les cases qu'il dépense, son plan (`planJump`), ce que son Test prend au Tour,
  *  et ce qui le refuse. */

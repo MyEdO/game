@@ -5,7 +5,8 @@
  */
 import { describe, expect, it } from 'vitest';
 import { ouvrirLeBanc } from './banc.testkit';
-import { initialNet, type ValeurJson } from './etat';
+import { initialNet } from './etat';
+import { type ValeurJson } from './etatDesCompagnies';
 import { instantaneDeLaCoop } from './coop';
 import { refusDeLIntention } from './intentionsDeSiege';
 import { exporterLaSauvegarde, lireSave, snapshotSave } from './persistance/save';

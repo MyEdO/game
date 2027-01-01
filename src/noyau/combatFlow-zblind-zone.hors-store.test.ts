@@ -15,7 +15,6 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { castCommitZone } from './combat/lancement';
 import { applyCast } from './combat/resolutionDuSort';
 import { zoneCovers } from './monde/zones';
-import { emptyScene } from './monde/scene';
 import { herosDeScenario } from '../scenes/test-scenarios/_heros';
 import { findSpellById } from '../data';
 import type { Combatant } from '../engine/types';
@@ -23,12 +22,14 @@ import type { CastResult } from '../engine/magic';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import { appliquerLIntentionDUnSiege } from './intentionsDeSiege';
 import { initialNet } from './etat';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { drFixe } from '../engine/tests.testkit';
 import { PROJECTILE_DE_ZONE, poserLesSorts } from './sortDeTest.testkit';
 import { PASSE } from './laissezPasser.testkit';
 import { incantationEnCours } from './etapeDIncantation';
 import { incantationPosee } from './incantation.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
+import { emptyScene } from './monde/sceneNeuve';
 
 poserLesSorts(PROJECTILE_DE_ZONE);
 
@@ -40,7 +41,7 @@ const okCast = (): CastResult => ({ cast: true, roll: 11, target: 80, sl: drFixe
 function caster(x: number, y: number, z: number, id = 'caster'): Combatant {
   const h = herosDeScenario(idsDeTest, 'sorcier');
   h.id = id; h.label = id; h.pos = { x, y, z };
-  h.wounds = blessuresDeBase(99, 99, h);
+  poserLesBlessures(h, blessuresDeBase(99, 99, h));
   const sk = h.skills.find((s) => s.id === 'langue');
   if (sk) sk.advances = Math.max(sk.advances, 40);
   else h.skills.push({ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 40 } as never);

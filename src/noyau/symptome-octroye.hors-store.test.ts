@@ -8,7 +8,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { findTrappingById } from '../data';
 import { catalogueAvec, sourceDuCoeur } from '../data/catalogueAvec.testkit';
 import type { LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import type { AttackResult } from '../engine/combat';
+import type { AttackResult } from '../engine/modeDeCombat';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { aucunDe } from '../engine/dice.testkit';
 import { faitsDe } from '../engine/faits';
@@ -17,13 +17,12 @@ import { MINUTES_PER_DAY, dayIndex } from '../engine/clock';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { applyOps } from '../engine/ops';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
-import { infectionsActives, issueDeLInfection } from '../engine/disease';
+import { infectionsActives, issueDeLInfection } from '../engine/cycleDesMaladies';
 import { auxDes, enJours } from '../engine/maladie.testkit';
 import { activeSymptoms } from '../engine/passifsDeMaladie';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import type { Combatant, EffectSource } from '../engine/types';
 import { fixtureText } from '../i18n/fixtureText';
-import { sheetAlarms } from './alarmesDeFiche';
 import { capterLesEntrees, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { avanceEtapeCascade, cascadeDeTest, TESTE_DE_TEST } from './cascade.testkit';
 import { hitModifiers } from './combat/hitModifiers';
@@ -65,9 +64,8 @@ describe('le symptôme octroyé dans le noyau', () => {
     expect(effectSourcesOf(heros(), findTrappingById, undefined, cat).map((s) => s.key)).toContain(`symptom:${POX.id}`);
   });
 
-  it('se voit à la fiche et à la marque, celle du symptôme', () => {
+  it('se voit à la marque du symptôme', () => {
     octroyer(10);
-    expect(sheetAlarms(heros(), undefined, cat)).toContainEqual({ key: `symptome-${POX.id}`, label: 'Pox de fixture' });
     expect(marquesDuCombattant(heros(), null, () => undefined, cat).map((m) => m.id)).toContainEqual({ kind: 'symptome', id: POX.id });
   });
 

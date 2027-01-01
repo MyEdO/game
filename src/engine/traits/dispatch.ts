@@ -9,7 +9,7 @@ import { isPrayerFamily } from '../combatFeatures/types';
 import { CHAR_KEYS, libelleDeDifficulte, type CharKey, type Combatant, type EffectSource } from '../types';
 import { TRAITS } from './registry';
 import { sizeGap, type SizeCategory } from '../size';
-import { isOptionalNote, type TraitList, type TraitsDesignes, type OptionalEntry } from '../statEntry';
+import { type TraitList, type TraitsDesignes } from '../statEntry';
 import { ARG_JOKER, type TraitPose } from '../../data/schemas/grammaire/reference';
 import { actorHasSkill } from '../skills';
 import { formaterIndiceRelatif, formaterParLocalisation } from '../classementDeTrait';
@@ -27,6 +27,7 @@ import { cibleDeLArg, libelleDeCible, type NomDIndividu } from '../psych/ciblage
 type TraitData = EntreeDuDataset<'traits'>;
 type SpecsSource = NonNullable<TraitData['specsSource']>;
 
+/** Le libellé du Trait `id` au catalogue `cat`. */
 export const traitLabelById = (id: string, cat: Catalogue = catalogueDuProcessus()): string => libelleDe('traits', id, cat);
 
 /** Résout l'ARGUMENT `arg` d'une instance de trait en LIBELLÉ d'affichage via le catalogue partagé
@@ -41,7 +42,7 @@ function resolveTraitArg(def: TraitData | undefined, arg: string, cat: Catalogue
   return listesHorsDesDomaines(def.id, cat).find((liste) => liste.id === cle)?.label ?? libelleDeSpecSource(source, cle, cat);
 }
 
-/** LDB 85 l.7, l.94, l.235 ; MCLB 39 l.18 ; ZI 15 l.19 ; MDG 88 l.56 */
+/** LDB 85 l.7, l.94, l.235 ; MCLB 39 l.18 ; ZI 15 l.19 ; MDG 88 l.56 @internal */
 export function formatTrait(t: TraitPose, cat: Catalogue = catalogueDuProcessus()): string {
   return formaterTrait(t, (_id, def, arg) => resolveTraitArg(def, arg, cat), cat);
 }
@@ -85,10 +86,6 @@ function formaterTrait(t: TraitPose, lireArg: (id: string, def: TraitData | unde
   // Attaques : « Nom +Dégâts (Type) [(portée)] (conférés) » ; autres : « Nom (Spec) Indice ».
   return isAttack ? `${head}${val}${rel}${arg}${range}${conferes}` : `${head}${arg}${rel}${val}${range}`;
 }
-
-/** LDB 76 l.45 */
-export const optionalLabels = (list: OptionalEntry[] | undefined, cat: Catalogue = catalogueDuProcessus()): string[] =>
-  (list ?? []).map((e) => isOptionalNote(e) ? e.label : traitLisible(e, undefined, cat));
 
 /** Nom du POOL d'une `specsSource` (le TYPE d'argument attendu, pas une valeur) — pour le squelette
  *  d'argument d'un trait (sous-titre du Codex). La carte porte des CLÉS de catalogue, résolues à
@@ -254,10 +251,10 @@ export function markMutationsAtSpawn(traits: TraitList | undefined, cat: Catalog
 /** CE QUI OFFRE une sauvegarde — un TRAIT du porteur (Démoniaque `LDB 85 l.98`,
  *  Protection `LDB 85 l.278`, celui qu'un Dôme octroie `LDB 47 l.408`), une QUALITÉ de l'objet
  *  (Solide `LDB 60 l.30`, contre la cassure instantanée ; Armure du farceur `ADE II 21 l.366`) ou un OBJET porté
- *  (`ADE II 21 l.477`), un TRAIT NAVAL de la coque (`SKC 23 l.33`). Id STABLE + son dataset : la LOGIQUE ne connaît que ceux-là, la graphie se rend ici.
+ *  (`ADE II 21 l.477`), un TALENT, un TRAIT NAVAL de la coque (`SKC 23 l.33`). Id STABLE + son dataset : la LOGIQUE ne connaît que ceux-là, la graphie se rend ici.
  *  JSON-sérialisable (il voyage sur l'étape). */
 export interface SourceDeSauvegarde {
-  kind: 'trait' | 'qualite' | 'objet' | 'naval';
+  kind: 'trait' | 'talent' | 'qualite' | 'objet' | 'naval';
   id: string;
   /** Le groupe ignore que c'est elle qui sauve (`CodexTarget.tue`). */
   tue?: true;
@@ -301,7 +298,7 @@ export const seuilAtteint = (seuil: Pick<SeuilDeSauvegarde, 'indice' | 'sens'>, 
 export const signeDuSeuil = (seuil: Pick<SeuilDeSauvegarde, 'indice' | 'sens'>, total: number): string =>
   (seuil.sens === 'auMoins' ? (seuilAtteint(seuil, total) ? '≥' : '<') : seuilAtteint(seuil, total) ? '≤' : '>');
 
-const NICHE_DE_LA_SOURCE = { objet: 'trappings', qualite: 'qualities', naval: 'navalTraits' } as const;
+const NICHE_DE_LA_SOURCE = { talent: 'talents', objet: 'trappings', qualite: 'qualities', naval: 'navalTraits' } as const;
 
 /** LDB 47 l.408 ; LDB 60 l.30-32 ; ADE II 21 l.393, l.477 */
 export function formatWardSave(
@@ -323,7 +320,6 @@ export function wardSaves(traits: TraitList | undefined, cat: Catalogue = catalo
 
 // Défense du champion (LDB 85) : capacité GÉNÉRIQUE `counterOnDefenseWin` (traits ET talents), lue par
 // `contreSurDefenseGagnee` (combatFeatures/dispatch), jamais un prédicat par-nom `hasChampionDefense`.
-
 
 /** AURAS de combat déclarées par les traits du porteur (Perturbant : −20 à BE m, LDB 85 l.262 ; toute
  *  future aura). GÉNÉRIQUE — lue par `aurasDuCombat` (`noyau/monde/auras.ts`), qui projette leurs `passive` sur les
@@ -386,7 +382,6 @@ export function maneuverPaidByMovement(traits: TraitList | undefined, maneuverId
 export function isPainless(traits: TraitList | undefined, cat: Catalogue = catalogueDuProcessus()): boolean {
   return traitCapability(traits, 'painless', cat);
 }
-
 
 // ── Psychologie / IA ──────────────────────────────────────────────────────────────────────────────
 /** Belliqueux : capacité `psychImmuneIfAhead`, comparée à `foesMaxAdvantage`. LDB 85 l.51 */

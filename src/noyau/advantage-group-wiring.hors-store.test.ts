@@ -6,7 +6,7 @@ import { resolveRoundBoundary } from './combat/passageDuTour';
 import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import { createHero } from '../engine/character';
 import { seedBattleRng } from './battleRng';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });

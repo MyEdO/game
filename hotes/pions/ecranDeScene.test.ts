@@ -5,16 +5,17 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc } from '../../src/noyau/banc.testkit';
 import { engage } from '../../src/noyau/creation/engagement.testkit';
 import { lieuDeTest } from '../../src/engine/lieuDeTest.testkit';
-import { emptyScene, type Scene } from '../../src/noyau/monde/scene';
 import { emptyNarratif } from '../../src/noyau/monde/campaignNarratif';
 import type { WorldMap } from '../../src/noyau/worldMap';
 import { enScene } from '../../src/hote/enScene';
-import * as projection from '../../src/hote/projection';
+import * as figurinesEnVue from '../../src/hote/figurinesEnVue';
 import type { VueDeLaCompagnie } from '../kit/compagnieDeScene';
 import type { VueDeLaGrandeScene } from '../kit/grandeScene';
 import { monterLEcranDeScene } from './ecranDeScene';
 import { dessinsDeLaPage } from './page';
 import { poserLEcranDeJsdom } from './ecranDeJsdom.testkit';
+import { emptyScene } from '../../src/noyau/monde/sceneNeuve';
+import type { Scene } from '../../src/noyau/monde/scene';
 
 type Porteur = VueDeLaGrandeScene['scene']['porteurs'][number];
 
@@ -91,8 +92,8 @@ it('le meneur gagne sa case pas après pas, son compagnon avec lui, puis ce qui 
 });
 
 it('qui se tient là d’une autre compagnie garde sa case quand le groupe marche (MyEdO/game#7875)', () => {
-  const { plateauEnVue } = projection;
-  vi.spyOn(projection, 'plateauEnVue').mockImplementation((etat) => plateauEnVue(etat).flatMap((c, i) => (i ? [c] : [c, { ...c, id: 'recrue', pos: [9, 9, 0] }])));
+  const { plateauEnVue } = figurinesEnVue;
+  vi.spyOn(figurinesEnVue, 'plateauEnVue').mockImplementation((etat) => plateauEnVue(etat).flatMap((c, i) => (i ? [c] : [c, { ...c, id: 'recrue', pos: [9, 9, 0] }])));
   const { racine, montrer } = aLEcran();
   montrer(8);
   expect([...racine.querySelectorAll<HTMLElement>('.pion.marche')].map((el) => el.dataset.id)).toEqual(['h1', 'h2']);
@@ -253,7 +254,7 @@ it('Échap referme la fenêtre ouverte sur la scène, même quand elle tient le 
 
 /** Un membre du groupe à sa page, au guet. */
 const membre = (id: string, nom: string): VueDeLaCompagnie['membres'][number] => ({
-  id, nom, qui: null, caractere: null, vie: [9, 9], etats: [], px: 0, charge: { porte: 3, limite: 9, cout: null, bulle: 'Au-delà de 9', immobile: false }, troupe: null, bete: false, renvoi: { jeu: { type: 'fenetreFermer', args: ['carte'] }, refus: null },
+  id, nom, qui: null, caractere: null, vie: [9, 9], etats: [], px: 0, charge: { porte: 3, limite: 9, cout: null, bulle: 'Au-delà de 9', immobile: false }, troupe: null, nommable: false, bete: false, renvoi: { jeu: { type: 'fenetreFermer', args: ['carte'] }, refus: null },
   roles: [
     { id: 'guetter', libelle: `Guet de ${nom}`, famille: 'marche', effet: 'Voir venir', competence: null, tenu: true, refus: null, jeu: { type: 'fenetreFermer', args: ['carte'] } },
     { id: 'pister', libelle: 'Pister', famille: 'vivres', effet: 'Du gibier', competence: null, tenu: false, refus: 'Aucun gibier ici', jeu: { type: 'fenetreFermer', args: ['carte'] } },

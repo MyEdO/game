@@ -16,10 +16,10 @@ import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { skillCharacteristicById } from '../engine/character';
 import { nomDe } from '../engine/nom';
 import { engage } from './creation/engagement.testkit';
-import { newDraft, withCareer, withSpecies } from './creation/brouillon';
+import { newDraft, withCareer, withSpecies } from './creation/tiragesDuBrouillon';
 import { brouillonAuxJets } from './creation/remplir.testkit';
 import type { Combatant } from '../engine/types';
-import type { RaisonDuRefus } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { planEnVue } from './planEnVue';
 
 const ELU = 'carriere-d-ascension-de-fixture';

@@ -2,11 +2,13 @@
  * LES SORTS DES HAUTS ELFES, DES PEAUX-VERTES, DE LUSTRIE, DE MYRMIDIA ET DE LA GUEULE, joués par la porte du jeu : chacun fait ce que son livre annonce.
  * HEPG 36-37 ; HCVM p. 120, 456-503 ; Lustria 35, 53 ; AA 26-41 ; ADE II 13 ; AU2 05 ; MSRC 17 ; CRB 072
  */
+import { relanceGratuite } from '../engine/activeFlags';
+import { toursImposes } from '../engine/tourImpose';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { JEU_DE_TEST_5E, SANS_DEROUTE, catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { imposerLesD100, lesDesA } from './battleRng.testkit';
 import { draineCascade } from './cascade.testkit';
-import { jouerLesFinsDEffet } from './combat/triggeredTest';
+import { jouerLesFinsDEffet } from './combat/testsSubis';
 import { runFlow } from './effets/effets';
 import { advanceTurn } from './combat/passageDuTour';
 import { applyCast } from './combat/resolutionDuSort';
@@ -17,25 +19,27 @@ import { SANS_SURINCANTATION } from '../engine/overcast';
 import { etatDeTourNeuf } from './combat/tour';
 import { fuitSansRiposte } from './combat/deplacement';
 import { avecLaPosition } from './compagnies';
-import { emptyScene, type Scene } from './monde/scene';
+import { type Scene } from './monde/scene';
 import { registerScene, resetSceneRegistry } from './monde/registreDesScenes';
 import { testFlow } from './monde/flow';
 import { discTiles } from './monde/zones';
-import { effectSourcesOf, fireTriggers } from './triggeredEffects';
+import { effectSourcesOf } from './triggeredEffects';
+import { fireTriggers } from './declenchement';
 import { carteEcrite } from './worldMap';
-import { effectiveChar } from '../engine/characteristics';
+import { effectiveChar, poserLesBlessures } from '../engine/characteristics';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { projeterLesEtats, removeActiveEffects, stacks } from '../engine/conditions';
-import { toursImposes } from '../engine/tourImpose';
-import { EMPTY_FLOW, evalCondition, type Condition, type Flow } from '../engine/flowCore';
+import { projeterLesEtats, removeActiveEffects } from '../engine/conditions';
+import { stacks } from '../engine/pionsDEtat';
+import { EMPTY_FLOW, type Condition, type Flow } from '../engine/flowCore';
+import { evalCondition } from '../engine/conditionsDuFlux';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 
-import { durationClockMinutes, evaluateCasting, evaluateMissile, type CastResult } from '../engine/magic';
+import { durationClockMinutes, type CastResult } from '../engine/magic';
+import { evaluateCasting, evaluateMissile } from '../engine/testDeMagie';
 import { chanceInterdite } from '../engine/skills';
-import { freeRerollOf } from '../engine/activeFlags';
 import type { CleDOption } from '../engine/optionsDuLancement';
 import { degatsReduits } from '../engine/mitigation';
 import { manqueDAir } from '../engine/suffocation';
@@ -59,6 +63,7 @@ import { campOf } from '../engine/relations';
 import { texteAuJournal } from '../hote/journal';
 import { PASSE } from './laissezPasser.testkit';
 import { idDuTest, testOuvert } from './testDeScene.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 type Coeur = '4e' | '5e';
 const FM = 40;
@@ -423,7 +428,7 @@ describe('Myrmidia (AA 26-41)', () => {
   it('Fureur Vengeresse : charge l’adversaire, et relance chaque Test de Corps à corps', () => {
     const b = ouvrir('4e', [mage(), ennemi()]);
     lancer(b, 'fureur-vengeresse');
-    expect([toursImposes(lu(b, 'mage'), cat(b)).map((t) => t.op.geste), !!freeRerollOf(lu(b, 'mage'), 'corps-a-corps', false), !!freeRerollOf(lu(b, 'mage'), 'esquive', false)]).toEqual([['attaquer'], true, false]);
+    expect([toursImposes(lu(b, 'mage'), cat(b)).map((t) => t.op.geste), !!(relanceGratuite(lu(b, 'mage'), 'corps-a-corps', false, undefined) !== undefined), !!(relanceGratuite(lu(b, 'mage'), 'esquive', false, undefined) !== undefined)]).toEqual([['attaquer'], true, false]);
   });
 });
 
@@ -438,7 +443,7 @@ describe('La Gueule (ADE II 13)', () => {
   });
   const mord = (groupes: string[], traitsDe: string[] = [], type = 'melee') => {
     const b = ouvrir('4e', [mage(), pion('h', 'groupe', 7, { groups: groupes as never }), ennemi({ traits: traitsDe.map((id) => ({ id })) as never }, 8), loin()]);
-    lu(b, 'h').wounds!.current -= 20;
+    poserLesBlessures(lu(b, 'h'), { ...lu(b, 'h').wounds, current: lu(b, 'h').wounds.current - 20 });
     lancer(b, 'festin-des-damnes', { sur: ['h'], choix: 'accepter' });
     for (let i = 0; i < 2; i++) fireTriggers(b.getState, lu(b, 'h'), 'onHit', { victim: lu(b, 'e'), set: b.setState, attackType: type as never, woundsDealt: 6 });
     draineCascade(b.getState, 20);

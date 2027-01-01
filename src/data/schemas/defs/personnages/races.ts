@@ -11,7 +11,8 @@ import {
   type AdaptationDeCarriere,
   type TableauDeCouleurDeRace,
 } from '../../grammaire/documentDeRace';
-import { raffinementDeCatalogue, ref } from '../../grammaire/ref';
+import { ref } from '../../grammaire/ref';
+import { raffinementDeCatalogue } from '../../grammaire/raffinement';
 import { ecartsDuDeDeLaTable } from '../../grammaire/valeurs/plages';
 import { file as fichierDesYeux } from './eyes';
 import { file as fichierDesCheveux } from './hairs';

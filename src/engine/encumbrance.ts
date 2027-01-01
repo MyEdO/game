@@ -1,7 +1,8 @@
 /** LDB 61 l.31-48 ; CRB 085 l.32-51 */
 import type { Combatant, ItemInstance } from './types';
 import { encombrementPorte, itemsEncumbrance, maxEncumbrance } from './items/charge';
-import { conditionGating, regleDeLaPose } from './conditions';
+import { conditionGating } from './porteeDUnTest';
+import { regleDeLaPose } from './poseDesEtats';
 import { piedsIndisponibles } from './jambes';
 import { passifsRecus } from './suspension';
 import { echelleDeMouvement, passiveMods, passiveMoveMod, prosthesisMoveRestore } from './trauma';
@@ -14,6 +15,7 @@ import { collectionDuCatalogue, type Catalogue } from '../data/schemas/catalogue
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { garanti } from '../lib/garanti';
 
+/** Un palier d'Encombrement et ses malus. */
 export type EncumbrancePenalties = EntreeDe<typeof encumbranceTiersDef>;
 
 /** Profil de pénalité du palier `tier` au catalogue `cat` (`encumbranceTiers.json`) ; le palier immobilisé porte

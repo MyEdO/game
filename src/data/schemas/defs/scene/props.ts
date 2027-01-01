@@ -9,7 +9,8 @@ import { z } from 'zod';
 import { cell2Schema } from '../../grammaire/valeurs/plan';
 import { deckCoverSchema } from '../../grammaire/valeurs/combat';
 import { dir8Schema, exposureLevelSchema } from '../../grammaire/valeurs/enums';
-import { affinerAvecCatalogues, idDe, ref } from '../../grammaire/ref';
+import { idDe, ref } from '../../grammaire/ref';
+import { affinerAvecCatalogues } from '../../grammaire/raffinement';
 import { lumiereDuModeleSchema } from '../../grammaire/entiteDeScene';
 import { listeSansCle } from '../../grammaire/liste-sans-cle';
 import { metalOuGemmeSchema } from '../../grammaire/valeurs/armure';
@@ -158,7 +159,6 @@ const doc = document(
   {
     codex: {
       exempt: {
-        kind: 'vocabulaire-app-interne',
         raison:
           'catalogue des placeables de décor (art, pas règle) — aucune catégorie du Codex ne l’expose, aucun écran ne l’écrit : il s’édite au fichier `src/data/props.json`',
       },

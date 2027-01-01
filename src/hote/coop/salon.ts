@@ -27,6 +27,7 @@
 import {
   buildDeLaCoop, fermerLeSiege, GUEST_INTENTS, initialNet, instantaneDeLaCoop, nomDuSiege, sansParticipantDuSiege, vueDuSiege, withActingSeat,
   type Get,
+  type JeuDeLHote,
 } from '../../noyau/index';
 import { t } from '../../i18n';
 import { garanti } from '../../lib/garanti';
@@ -43,7 +44,7 @@ import {
   type SorteDePartie,
   type VueEnvoyee,
 } from './protocol';
-import { MessageTropVolumineux, RoomGuest, RoomHost, type PortsDuRelais } from './relay';
+import { MessageTropVolumineux, RoomGuest, RoomHost, type MotifDeFin, type PortsDuRelais } from './relay';
 import { GuestSession, HostSession } from './session';
 import { tenirLaTable, type MondeDeLaTable, type Table } from './table';
 
@@ -101,8 +102,11 @@ export interface PortsDuSalon extends PortsDuRelais {
   bandes?: RappelsDesBandes;
 }
 
+/** L'avis d'une session que le relais finit pour `motif`. */
+const texteDeLaFin = (motif: MotifDeFin): string => t('coop.reason', { reason: t(`coop.relais.${motif}`) });
+
 /** HÔTE : siège FERMÉ (départ définitif, fin de grâce) — `fermerLeSiege` (spec §6), dit à `aviser`. */
-function siegeFerme(get: Get, seat: number, aviser: (texte: string) => void): void {
+function siegeFerme(get: Get<JeuDeLHote>, seat: number, aviser: (texte: string) => void): void {
   const { net, reglageDuTour } = get();
   get().poserLeReseau(fermerLeSiege(net, seat));
   aviser(reglageDuTour === null ? t('coop.seatClosed') : t('coop.table.siegeQuitte', { nom: nomDuSiege(net, seat) }));
@@ -123,17 +127,17 @@ export interface Salon {
   /** Devient HÔTE : crée la room sur le Worker → code court, attend les invités et lit leurs arguments par
    *  `gesteDuVerbe` avant `appliquer`, qui les lit lui-même dans une campagne à bandes. Résout null s'il héberge, sinon le message d'erreur ; une levée en chemin va aussi à `panne`.
    *  `aviser` reçoit les avis de la session : un siège fermé, le lien au relais perdu. */
-  heberger(get: Get, appliquer: AppliquerLIntention, name: string, aviser: (texte: string) => void): Promise<string | null>;
+  heberger(get: Get<JeuDeLHote>, appliquer: AppliquerLIntention, name: string, aviser: (texte: string) => void): Promise<string | null>;
   /** INVITÉ : rejoint une room par son code. Résout null si connecté, sinon le message d'erreur ; une levée en chemin
    *  va aussi à `panne`. Un token stocké (reload) reprend le MÊME siège tant que la room vit. `aviser` reçoit les avis
    *  de la session assise : sa fin par le relais, un protocole ou un format autre que celui de l'hôte. */
   rejoindre(
-    get: Get, appliquerSnapshot: (data: Record<string, unknown>) => void, codeRaw: string, name: string,
+    get: Get<JeuDeLHote>, appliquerSnapshot: (data: Record<string, unknown>) => void, codeRaw: string, name: string,
     aviser: (texte: string) => void, refuserLIntention?: (texte: string) => void,
   ): Promise<string | null>;
   /** Quitte la session (les deux rôles) — retour au mode local, actions restaurées. Une ouverture en vol se résout
    *  dans l'appel (`coop.ouvertureAbandonnee`). */
-  quitter(get: Get): void;
+  quitter(get: Get<JeuDeLHote>): void;
   /** Choisit la faction `faction` pour ce joueur. HÔTE : rend le refus de la table. INVITÉ : la demande part, son refus
    *  revient à `refuserLIntention`. */
   choisirLaFaction(faction: string): string | null;
@@ -200,12 +204,12 @@ export function creerLeSalon(ports: PortsDuSalon): Salon {
   }
 
   /** L'échec `issue` de l'ouverture `o`, puis le ménage de ce qu'elle a posé. */
-  function echouer(get: Get, o: Ouverture, issue: string): void {
+  function echouer(get: Get<JeuDeLHote>, o: Ouverture, issue: string): void {
     if (o.finir(issue)) quitter(get);
   }
 
   /** Le refus d'ouvrir : déjà en session ou en ouverture, ou nom vide. */
-  function refusDOuvrir(get: Get, name: string): string | null {
+  function refusDOuvrir(get: Get<JeuDeLHote>, name: string): string | null {
     if (get().net.mode !== 'local' || ouverture) return t('coop.alreadyInSession');
     if (!name.trim()) return t('coop.nomRequis');
     return null;
@@ -237,13 +241,13 @@ export function creerLeSalon(ports: PortsDuSalon): Salon {
     }, DIFFUSION_MS);
   }
 
-  function presente(get: Get, seat: number, gname: string, nouveau = false): void {
+  function presente(get: Get<JeuDeLHote>, seat: number, gname: string, nouveau = false): void {
     const courant = get().net;
     const net = nouveau ? sansParticipantDuSiege(courant, seat) : courant;
     get().poserLeReseau({ ...net, seatNames: { ...net.seatNames, [seat]: gname }, presence: { ...net.presence, [seat]: 'present' } });
   }
 
-  function quitter(get: Get): void {
+  function quitter(get: Get<JeuDeLHote>): void {
     ouverture?.finir(t('coop.ouvertureAbandonnee'));
     desabonner?.();
     desabonner = null;
@@ -265,7 +269,7 @@ export function creerLeSalon(ports: PortsDuSalon): Salon {
     get().poserLeReseau(initialNet());
   }
 
-  function heberger(get: Get, appliquer: AppliquerLIntention, name: string, aviser: (texte: string) => void): Promise<string | null> {
+  function heberger(get: Get<JeuDeLHote>, appliquer: AppliquerLIntention, name: string, aviser: (texte: string) => void): Promise<string | null> {
     const refus = refusDOuvrir(get, name);
     if (refus) return Promise.resolve(refus);
     return new Promise((resolve) => {
@@ -287,7 +291,7 @@ export function creerLeSalon(ports: PortsDuSalon): Salon {
   }
 
   function poserLHote(
-    get: Get, appliquer: AppliquerLIntention, name: string, room: { code: string; hostToken: string }, aviser: (texte: string) => void,
+    get: Get<JeuDeLHote>, appliquer: AppliquerLIntention, name: string, room: { code: string; hostToken: string }, aviser: (texte: string) => void,
   ): void {
     const rh = new RoomHost(ports.relais(), room.code, room.hostToken, portsDeLaSession(aviser));
     const aBandes = () => get().reglageDuTour !== null;
@@ -321,8 +325,8 @@ export function creerLeSalon(ports: PortsDuSalon): Salon {
         siegeFerme(get, seat, aviser);
       },
     });
-    rh.onFatal = () => {
-      aviser(t('coop.hote.lienPerdu'));
+    rh.onFatal = (motif) => {
+      aviser(texteDeLaFin(motif));
       quitter(get);
     };
     const finirLaGrace = (seat: number): void => {
@@ -373,7 +377,7 @@ export function creerLeSalon(ports: PortsDuSalon): Salon {
   }
 
   function rejoindre(
-    get: Get, appliquerSnapshot: (data: Record<string, unknown>) => void, codeRaw: string, name: string,
+    get: Get<JeuDeLHote>, appliquerSnapshot: (data: Record<string, unknown>) => void, codeRaw: string, name: string,
     aviser: (texte: string) => void, refuserLIntention?: (texte: string) => void,
   ): Promise<string | null> {
     const refus = refusDOuvrir(get, name);
@@ -391,12 +395,12 @@ export function creerLeSalon(ports: PortsDuSalon): Salon {
         return;
       }
       roomGuest = rg;
-      rg.onFatal = (reason) => {
+      rg.onFatal = (motif) => {
         if (o.vive()) {
-          echouer(get, o, reason);
+          echouer(get, o, t(`coop.relais.${motif}`));
           return;
         }
-        aviser(t('coop.reason', { reason }));
+        aviser(texteDeLaFin(motif));
         quitter(get);
       };
       rg.onHostAway = (away) => {

@@ -6,13 +6,14 @@ import { avanceEtapeCascade, cascadeDeTest } from './cascade.testkit';
 import { applyAttackResult } from './combat/toucheDuCoup';
 import { combatAdvanceBlocked } from './combatGate';
 import { createHero } from '../engine/character';
-import { testScene } from '../scenes/test-fixture';
-import type { AttackResult } from '../engine/combat';
+import { testScene } from '../scenes/scene.testkit';
+import type { AttackResult } from '../engine/modeDeCombat';
 import { MAIN_RENDUE } from './effets/marche';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { fixtureText } from '../i18n/fixtureText';
 import { PASSE } from './laissezPasser.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -128,7 +129,7 @@ describe('Conséquences d’attaque en révélation (store)', () => {
 
     // (3) « Dévier » ignore le Critique → aucune Blessure critique.
     const h = heroNow();
-    h.wounds = blessuresDeBase(20, 20, h);
+    poserLesBlessures(h, blessuresDeBase(20, 20, h));
     h.criticalWounds = 0;
     banc.setState({ pendingCascade: null });
     applyAttackResult(banc.getState, banc.setState, enemy, hero, enemy.weapons[0], res, { suite: { passe: PASSE } });

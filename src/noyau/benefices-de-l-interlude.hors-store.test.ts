@@ -20,7 +20,7 @@ import { imposerLesD100 } from './battleRng.testkit';
 import { FLOWS } from './rollFlowSpecs';
 import { runFlow } from './effets/effets';
 import { resetSceneRegistry } from './monde/registreDesScenes';
-import { emptyScene, type Scene } from './monde/scene';
+import { type Scene } from './monde/scene';
 import { requeteDuTesteur } from './voyageursDuTrajet';
 import { lieuEnVue } from './lieuEnVue';
 import { itemFromTrappingById } from '../engine/items/gabarit';
@@ -29,6 +29,7 @@ import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import type { WorldMap } from './worldMap';
 import type { FlowDeScene } from '../data/schemas/defs-scenes/effets';
 import { idDuTest, testOuvert } from './testDeScene.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 const COEURS = ['4e', '5e'] as const;
 type Coeur = (typeof COEURS)[number];

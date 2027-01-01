@@ -1,8 +1,8 @@
 /** L'esprit lié à un objet brisé s'en libère, quelle que soit la casse. VDM 77 l.29 */
+import { isOutOfAction } from '../engine/poseDesEtats';
 import type { Get, Set } from './flowTypes';
 import { bonus, effectiveChar } from '../engine/characteristics';
 import { MINUTES_PER_DAY } from '../engine/clock';
-import { isOutOfAction } from '../engine/conditions';
 import { itemLabel } from '../engine/items/don';
 import { occupantDeLObjet } from '../engine/magieDesObjets';
 import type { Combatant, ItemInstance } from '../engine/types';

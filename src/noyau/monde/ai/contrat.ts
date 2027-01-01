@@ -10,9 +10,10 @@ import type { IdDePorte } from '../../designations';
 import type { LosMemo, VoileDeVue } from '../lineOfSight';
 import type { AttackEnv } from '../../combat/environnement';
 import type { TrappingResolver } from '../../../data/schemas/trappings.types';
-import type { OpEvalCtx, SuitesDeLaTouche } from '../aiSpellValue';
+import type { OpEvalCtx, SuitesDeLaTouche } from '../pesees';
 import { spellIsOffensive } from '../../../engine/polariteDesOps';
 import type { Flow } from '../../../engine/flowCore';
+import type { GesteOffertPorte } from '../../../engine/gesteOffert';
 import type { GameOp } from '../../../data/schemas/grammaire/mecanique/typesDesOps';
 import type { SpellData } from '../../../data';
 import type { SautDeLaScene } from '../jumpMove';
@@ -207,9 +208,9 @@ export interface EnemyTurnInput {
   manoeuvresSurSoiOffertes: readonly string[];
   /** Ce que vaut la meilleure case où chacune d'elles le téléporte, par son id (`OpEvalCtx.arrivee`). */
   arriveesDesManoeuvres?: Readonly<Record<string, number | undefined>>;
-  /** Les gestes que ses effets offrent au porteur (`gestesDesEffets`) et que la barre du joueur OFFRE ouverts, chacun sur sa
+  /** Les gestes que l'acteur joue à son gré (`gestesAuGreDe`) et que la barre du joueur OFFRE ouverts, chacun sur sa
    *  cible (`offresDeLActif`) ; `zone` : les adversaires que couvrirait la zone qu'il déplace, et ce qu'elle joue par Round. ABSENT = aucun. */
-  gestesOfferts?: readonly { gesteId: string; cibleId?: string; zone?: { couverts: readonly string[]; flow?: Flow } }[];
+  gestesOfferts?: readonly { gesteId: string; geste: GesteOffertPorte['effet']['gesteOffert']; cibleId?: string; zone?: { couverts: readonly string[]; flow?: Flow } }[];
   /** Les attaques immédiates qui prennent l'Action et que l'offre du joueur (`availableAttacks`) lui ouvre, chacune avec ceux
    *  qu'elle atteint d'où il est, ou, `surLeTrajet`, une fois rendu en `vers`. SWC 06 l.83 */
   attaquesDeZone?: readonly { id: string; def: EntreeDuDataset<'maneuvers'>; indice: number; cibles: (vers?: Pt) => readonly Combatant[] }[];

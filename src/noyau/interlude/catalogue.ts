@@ -10,19 +10,20 @@ import { refusDeLaGeole } from '../verdictsDInterlude/accueil';
 import type { CiblesChoisies } from '../verdictsDInterlude/cibles';
 import { battlePrepEntries } from '../massBattleFlow';
 import { activitiesFor, activityAvailableAt } from '../../engine/activities';
-import type { ActivityDef } from '../../engine/activities';
+import type { ActivityDef } from '../../engine/equipageDEtape';
 import { nomDeLOuvrage, objetDeLOuvrageEnCours, seJoueDUnTest } from '../../engine/ouvrages';
 import { offertASonEdition } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../../engine/catalogueDu';
-import type { Combatant } from '../../engine/types';
+import type { Combatant} from '../../engine/types';
 import { cleDeProgression } from '../../engine/modeleDeProgression';
 import type { Get, Set } from '../flowTypes';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { derivedStake, stakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
-import { idDansLaSequence, monoStep, stepDetail } from '../rollSeam';
+import { idDansLaSequence, monoStep } from '../rollSeam';
+import { stepDetail } from '../libellesDeJet';
 import { pushStep } from '../cascade';
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
-import { ACTIVITE_KIND } from './activite';
+import { ACTIVITE_KIND} from './activite';
 import { INTERLUDE_PURPOSE } from './budget';
 
 // ── Catalogue d'Activités data-driven (`activities.json`, contexte 'interlude') ────────────────

@@ -1,8 +1,9 @@
 import { chanceDisponible } from './reserveCommune';
 import type { Combatant } from '../engine/types';
-import type { BattleState, Jeu } from './etat';
+import type { BattleState } from './etatDeBataille';
+import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
-import { isOutOfAction } from '../engine/conditions';
+import { isOutOfAction } from '../engine/poseDesEtats';
 import { canStrikeFirst } from '../engine/qualities/dispatch';
 import { chanceInterdite } from '../engine/skills';
 import { controlsCombatant } from './netOwnership';

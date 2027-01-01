@@ -30,6 +30,13 @@ export function poserBattleRng(rng: RNGAGraine): void {
   _rng = rng;
 }
 
+/** Joue `corps` aux dés de la graine `graine`, puis rend le RNG de combat où il en était. MyEdO/game#7989 */
+export function auxDesDe(graine: number, corps: () => void): void {
+  const rendu = _rng;
+  seedBattleRng(graine);
+  try { corps(); } finally { _rng = rendu; }
+}
+
 export function creerActionsDesDes(_get: Get, _set: Set) {
   return {
     ensemencerLeTirage: (seed) => {

@@ -1,10 +1,11 @@
 /** Les noms de la scène et ses sorties : ce qui s'y lit, et ce qu'un survol ou un doigt en dit. */
 import { precisionsDuDepart } from '../../../src/hote/enScene';
-import type { plateauEnVue } from '../../../src/hote/projection';
+import type { plateauEnVue } from '../../../src/hote/figurinesEnVue';
 import { garanti } from '../../../src/lib/garanti';
 import type { VueDeLaGrandeScene } from '../../kit/grandeScene';
 import { hauteurDeLaFigurine } from '../figures';
-import { ECHELLE_DES_FIGURINES, placeDuPion, type SolDuCombat } from '../plateau';
+import { ECHELLE_DES_FIGURINES } from '../piecesDuPlateau';
+import { placeDuPion, type SolDuCombat } from '../plateau';
 import { recadrer } from './cadrage';
 import { boite, type Etiquette, type Porteur, type SceneMontee, type Seuil } from './scene';
 

@@ -16,21 +16,23 @@ import { echelonDeStatutSchema, favorLevelSchema, statutSchema } from '../valeur
 import { objetDonneSchema } from '../valeurs/objets';
 import { armeAdverseSchema, marqueurDeGroupeSchema, hitLocationSchema } from '../valeurs/armure';
 import { charKeySchema } from '../valeurs/profil';
+import { sexeSchema } from '../valeurs/apparence';
 import { combatFeatureSchema } from '../valeurs/combat';
 import { moneySchema } from '../valeurs/monnaie';
 import { ouReserve, drLuSchema } from '../valeurs/plages';
 import { ruleValueSchema } from '../valeurs/variantes';
-import { saisonSchema } from '../valeurs/meteo';
-import { formulaSchema, formuleSansTirageSchema } from '../valeurs/formules';
+import { formuleSansTirageSchema, formulaSchema } from '../valeurs/formules';
 import { graviteSchema } from '../justice';
 import { refuserLePalierInconnu } from '../jauge';
 import { relationDuContactSchema, serviceDuContactSchema } from '../contacts';
 import { relationSchema } from '../faction';
-import { idDeLieuSchema, refDeLieuSchema, tailleDuLieuSchema } from '../lieu';
+import { refDeLieuSchema, tailleDuLieuSchema } from '../lieu';
 import { listeSansCle } from '../liste-sans-cle';
 import { marquerProduit } from '../interne/produits';
-import { idDe, raffinementDeCatalogue, ref, refs, refOuSpec } from '../ref';
-import type { PorteeLocale, RefDesignee, RegimeDePorteur } from '../ref';
+import { idDe, ref, type RefDesignee, refOuSpec, refs, type RegimeDePorteur } from '../ref';
+import { raffinementDeCatalogue } from '../raffinement';
+import type { PorteeLocale } from '../ref';
+import { LIEUX_DU_PROJET } from '../route';
 import { CIBLE_D_APPARTENANCE } from '../sousListes';
 import { kindsHors, sujetsNonGarantis, CONDITIONS_RESERVEES } from './regimes';
 import {
@@ -55,6 +57,7 @@ import {
 } from './valeursDOp';
 import type { ConditionReservee, RegimeDeCondition } from './regimes';
 import type { RegimeDuChamp } from './typesDesOps';
+import { saisonSchema } from '../valeurs/meteo';
 
 /** La `Condition` évaluée au contexte qui ne nourrit que les kinds `admis` : l'algèbre complète, tout autre kind REFUSÉ
  *  à l'authoring (`evalCondition` le rendrait FAUX en silence), son refus dit par `refus(kinds hors de l'ensemble)`. */
@@ -96,7 +99,7 @@ export const actorRefSchema = enumNomme(LIBELLES_D_ACTEUR);
 
 /** Cible d'une feuille `ops` nommée par une chaîne (`EffectOp.on`, `engine/flowCore.ts`) : celles d'une scène
  *  (`CIBLES_D_EFFET_DE_SCENE`, `noyau/effets/cibles.ts`), puis l'acteur du déclenché. */
-export const cibleDeFeuilleSchema = enumNomme({ groupe: 'Tout le groupe', porteurs: 'Le groupe, sa compagnie et ses bêtes', heros: 'Un héros', navire: 'Le navire', membreAuHasard: 'Un membre du bord au hasard', combattants: 'Tous ceux qui se battent', combattantAuHasard: 'Un combattant au hasard, de tout camp', participants: 'Les héros qui ont participé au Test', compagnonsTemoins: 'Les compagnons qui en sont témoins', ciblesDuSort: 'La cible du Sort', target: LIBELLES_D_ACTEUR.target, caster: LIBELLES_D_ACTEUR.caster });
+export const cibleDeFeuilleSchema = enumNomme({ groupe: 'Tout le groupe', porteurs: 'Le groupe, sa compagnie et ses bêtes', morts: 'Les morts de la compagnie', captifs: 'Les siens que l’on retient captifs', heros: 'Un héros', navire: 'Le navire', membreAuHasard: 'Un membre du bord au hasard', combattants: 'Tous ceux qui se battent', combattantAuHasard: 'Un combattant au hasard, de tout camp', participants: 'Les héros qui ont participé au Test', compagnonsTemoins: 'Les compagnons qui en sont témoins', ciblesDuSort: 'La cible du Sort', target: LIBELLES_D_ACTEUR.target, caster: LIBELLES_D_ACTEUR.caster });
 
 /** Les zones d'effet de la scène, que désignent l'objectif d'une rencontre et la Condition `lieuTenu`. MyEdO/game#5215 */
 export const ZONES_DE_LA_SCENE = { collection: 'effectZones', catalogue: 'zones d’effet de la scène' } as const satisfies PorteeLocale;
@@ -119,7 +122,7 @@ export const actorFieldSchema = enumNomme({ woundsCurrent: 'PB courants', wounds
  *  au module : sous le `lazy` de `conditionSchema`, ses cinq sites rendaient 1 475 nœuds jumeaux. */
 export const partyWhoSchema = enumNomme({ any: 'un héros au moins', majorite: 'plus de la moitié du groupe', all: 'tout le groupe' });
 
-/** SÉLECTEUR de héros (`PartySelector`, `engine/flowCore.ts`) : le quantificateur, ou le héros que désigne
+/** SÉLECTEUR de héros (`PartySelector`, `engine/conditionsDuFlux.ts`) : le quantificateur, ou le héros que désigne
  *  un état de campagne de forme `heros` (`{ etat }`). */
 export const partySelectorSchema = z.union([
   variante('Quantificateur du groupe', partyWhoSchema),
@@ -204,7 +207,7 @@ const compareSubjectSchema = z.union([
 ]);
 /** La valeur d'une Caractéristique (ou de son Bonus) d'un acteur, à son `facteur`. */
 const valeurDeCaracteristiqueSchema = nommerChamps(z.strictObject({ who: actorRefSchema, characteristic: charKeySchema, bonus: z.boolean().optional(), facteur: z.number().optional() }), { who: { label: "acteur"  }, characteristic: { label: "caractéristique" }, bonus: { label: "bonus" }, facteur: { label: "facteur" } });
-/** `CompareSubject & { facteur?: number }` (`engine/flowCore.ts`) : l'UNION des branches de `CompareSubject`, chacune
+/** `CompareSubject & { facteur?: number }` (`engine/conditionsDuFlux.ts`) : l'UNION des branches de `CompareSubject`, chacune
  *  portant son `facteur`, car un `z.intersection` d'une union de `strictObject` refuse les clés propres à chaque branche. */
 const compareValueSchema = z.union([
   nommerNoeud(z.number(), { label: 'nombre' }),
@@ -246,7 +249,7 @@ const conditionDeCarriereSchema = ref(idDe('career', undefined, { nue: true }), 
   who: nommerNoeud(partySelectorSchema.optional(), { nom: 'acteur' }),
 });
 
-/** `{ kind: 'species' }` — un héros du groupe est de l'Espèce (`flowCore.ts`, `evalCondition`). */
+/** `{ kind: 'species' }` — un héros du groupe est de l'Espèce (`conditionsDuFlux.ts`, `evalCondition`). */
 const conditionDEspeceSchema = ref(idDe('species', undefined, { nue: true }), {
   kind: nommerNoeud(z.literal('species'), { nom: 'type' }),
   who: nommerNoeud(partySelectorSchema.optional(), { nom: 'acteur' }),
@@ -257,6 +260,9 @@ const conditionDeRaceSchema = ref(idDe('race', undefined, { nue: true }), {
   kind: nommerNoeud(z.literal('race'), { nom: 'type' }),
   who: nommerNoeud(partySelectorSchema.optional(), { nom: 'acteur' }),
 });
+
+/** `{ kind: 'sexe' }` — un héros du groupe est de ce sexe (`sexeDuPorteur`). PDT 53 l.30 ; PDT 55 l.30 ; PDT 64 l.36 */
+const conditionDeSexeSchema = marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('sexe'), sex: sexeSchema, who: partySelectorSchema.optional() }), { kind: { label: 'type' }, sex: { label: 'sexe' }, who: { label: 'acteur' } }), 'conditionDe', 'condition.sexe');
 
 /** `{ kind: 'motivation' }` — un héros du groupe a cette Motivation. LDB 17 l.81 */
 const conditionDeMotivationSchema = ref(idDe('motivation', undefined, { nue: true }), {
@@ -331,6 +337,9 @@ export const conditionRespectDesExigencesSchema = marquerProduit(nommerChamps(z.
 }), { kind: { label: 'type' }, dieu: { label: 'dieu' }, jours: { label: 'jours consécutifs' } }, { typeNomme: 'ConditionRespectDesExigences' }), 'conditionDe', 'condition.respectDesExigences');
 export type ConditionRespectDesExigences = z.output<typeof conditionRespectDesExigencesSchema>;
 
+/** Les lieux que la Condition `agglomeration` écarte, une seule feuille pour toutes ses algèbres. */
+const lieuxExclusSchema = refs(LIEUX_DU_PROJET).min(1);
+
 /** Les branches de Condition composent leurs opérandes et un renvoi vers la même algèbre. */
 function branchesDeCondition<R>(renvoi: z.ZodType<R>, admises: readonly ConditionReservee[], regimeDuTalent: RegimeDePorteur) {
   const reservee = <T extends z.ZodType>(kind: ConditionReservee, branche: T) => {
@@ -369,6 +378,7 @@ function branchesDeCondition<R>(renvoi: z.ZodType<R>, admises: readonly Conditio
     variante('Carrière du groupe', conditionDeCarriereSchema),
     variante('Espèce du groupe', conditionDEspeceSchema),
     variante('Race du groupe', conditionDeRaceSchema),
+    variante('Sexe du groupe', conditionDeSexeSchema),
     variante('Motivation du groupe', conditionDeMotivationSchema),
     variante('Classe de carrière', conditionDeClasseSchema),
     variante('Expert connu', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('expertConnu'), trompeur: z.literal(true).optional() }), { kind: { label: "type"  }, trompeur: { label: 'beau parleur' } }), 'conditionDe', 'condition.expertConnu')),
@@ -577,7 +587,7 @@ function branchesDeCondition<R>(renvoi: z.ZodType<R>, admises: readonly Conditio
     // Salzenmund 69 l.35-46 ; Salzenmund 71 l.49 ; MyEdO/game#7473
     variante('Le groupe transporte une cargaison illicite', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('lotsIllicites'), nature: ref('natureDeContrebande').optional(), couverts: z.literal(true).optional() }), { kind: { label: "type" }, nature: { label: "de cette nature ou pire" }, couverts: { label: "cachée sous autant de marchandises licites" } }), 'conditionDe', 'condition.lotsIllicites')),
     // VDM 67 l.21
-    variante('Un lieu habité', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('agglomeration'), lieu: refDeLieuSchema.optional(), tailleMin: tailleDuLieuSchema.optional(), saufLieux: z.array(idDeLieuSchema).min(1).optional() }), { kind: { label: "type" }, lieu: { label: "lieu" }, tailleMin: { label: "de Taille au moins" }, saufLieux: { label: "sauf ces lieux", texte: { regime: "technique" } } }), 'conditionDe', 'condition.agglomeration')),
+    variante('Un lieu habité', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('agglomeration'), lieu: refDeLieuSchema.optional(), tailleMin: tailleDuLieuSchema.optional(), saufLieux: lieuxExclusSchema.optional() }), { kind: { label: "type" }, lieu: { label: "lieu" }, tailleMin: { label: "de Taille au moins" }, saufLieux: { label: "sauf ces lieux", texte: { regime: "technique" } } }), 'conditionDe', 'condition.agglomeration')),
     // Lustria 87 l.15
     variante('La ruine d’un lieu est annoncée', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('ruineAnnoncee'), lieu: refDeLieuSchema.optional() }), { kind: { label: "type" }, lieu: { label: "lieu" } }), 'conditionDe', 'condition.ruineAnnoncee')),
     // Lustria 87 l.91

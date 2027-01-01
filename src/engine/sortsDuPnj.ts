@@ -5,7 +5,7 @@
  * Un Talent qui n'en offre aucun et les Traits Lanceur de Sorts et Miracles (LDB 85 l.207, l.233) n'en chiffrent pas :
  * arbitrage du 2026-11-08 au ticket #3715. Une liste imprimée au profil fait foi.
  */
-import type { ActiveEffect, Combatant } from './types';
+import { effectRef, type ActiveEffect, type Combatant, type ModLine } from './types';
 import { profilDuPorteur, type PorteurDeFiche } from './statblock';
 import {
   arcaneDomainsOf,
@@ -17,7 +17,7 @@ import {
   sortDeLEdition,
   canaliseSesVents,
 } from './grimoire';
-import { castInfoIsPrayer } from './magic';
+import { castInfoIsPrayer } from './canauxDeMagie';
 import { groupesDe } from './groups';
 import type { SourceDeDes } from './dice';
 import { sameInstance } from './grantedTraits';
@@ -25,16 +25,16 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, estPropose, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { listesHorsDesDomaines } from '../data/schemas/catalogue/ids';
 import { dataLabel } from '../data/schemas/dataLabel';
-import { refLabel } from '../data/schemas/catalogue/libelles';
+import { cibleEnVue, refLabel } from '../data/schemas/catalogue/libelles';
 import type { TraitInstance } from './statEntry';
 import { traitLisible } from './traits/dispatch';
 import { t } from '../i18n';
 import type { NomDeDonnee } from '../i18n/playerText';
-import type { RaisonDuRefus } from './journal';
+import type { RaisonDuRefus } from './raisonsDuRefus';
 import { quotasDesGabarits, sortsConnusDesGabarits } from './gabaritsDeCreature';
 import type { GabaritApplique } from '../data/schemas/grammaire/gabaritDeCreature';
 import { effetsAgissants } from './suspension';
-import { opsDuPorteur } from './trauma';
+import { passifsAvecLesTraits, passivePartLine } from './trauma';
 
 type SpellData = EntreeDuDataset<'spells'>;
 
@@ -141,12 +141,20 @@ function sortsAppris(c: Combatant, cat: Catalogue): string[] {
   return [...new Set([...connus, ...offerts])];
 }
 
+/** Un sort qu'une source ouvre à son porteur, et la source qui le lui ouvre, telle qu'une ligne de jet la nomme. */
+export type SortOuvert = NonNullable<ActiveEffect['sortOuvert']> & Pick<ModLine, 'label' | 'ref'>;
+
 /** Les sorts que les effets et les passifs `sortOuvert` de `c`, les siens et ceux qu'on lui projette, lui ouvrent, avec leur modificateur s'il les connaît et la
  *  divinité sous laquelle il les prie. Lustria 86 l.82 ; Salzenmund 59 l.95 ; #6733 */
-export function sortsOuverts(c: Combatant, cat: Catalogue = catalogueDuProcessus()): NonNullable<ActiveEffect['sortOuvert']>[] {
+export function sortsOuverts(c: Combatant, cat: Catalogue = catalogueDuProcessus()): SortOuvert[] {
   return [
-    ...effetsAgissants(c).flatMap((e) => (e.sortOuvert ? [e.sortOuvert] : [])),
-    ...[...opsDuPorteur(c, 'sortOuvert', cat), ...(c.passifsProjetes ?? []).flatMap(({ op }) => (op.op === 'sortOuvert' ? [op] : []))].flatMap((o) => (o.spell ? [{ spell: o.spell.id, ...(o.mod === undefined ? {} : { mod: o.mod }), ...(o.dieu ? { dieu: o.dieu.id } : {}), ...(o.sansTest ? { sansTest: o.sansTest } : {}) }] : [])),
+    ...effetsAgissants(c).flatMap((e) => (e.sortOuvert ? [{ ...e.sortOuvert, label: e.label, ref: cibleEnVue(effectRef(e)) }] : [])),
+    ...[...passifsAvecLesTraits(c, cat), ...(c.passifsProjetes ?? [])].flatMap((m) => {
+      const o = m.op;
+      if (o.op !== 'sortOuvert' || !o.spell) return [];
+      const { label, ref } = passivePartLine(m, o.mod ?? 0, cat);
+      return [{ spell: o.spell.id, ...(o.mod === undefined ? {} : { mod: o.mod }), ...(o.dieu ? { dieu: o.dieu.id } : {}), ...(o.sansTest ? { sansTest: o.sansTest } : {}), label, ref }];
+    }),
   ];
 }
 
@@ -203,7 +211,7 @@ export function listesDeSorts(c: Combatant, cat: Catalogue = catalogueDuProcessu
     return [{ libelle, cle: cleDeLaListe({ talentId: tr.id, spec: tr.arg }), admet }];
   });
   const groupes = groupesDe(c, cat);
-  return [...parTalent, ...parTrait].map((l) => ({ ...l, admet: (sp) => sortAccessible(groupes, sp, cat) && canaliseSesVents(c, sp, cat) && l.admet(sp) }));
+  return [...parTalent, ...parTrait].map((l) => ({ ...l, admet: (sp) => l.admet(sp) && sortAccessible(groupes, sp, cat) && canaliseSesVents(c, sp, cat) }));
 }
 
 /** Les choix `choisis` répartis sur les listes `listes` : chacun sur une liste sans quota ou `libre` qui l'admet, sinon sur la

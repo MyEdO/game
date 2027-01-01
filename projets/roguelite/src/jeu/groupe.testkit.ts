@@ -3,7 +3,8 @@
  * (Soldat, Chasseur, Ratier) que les tests de combat, d'épreuve et de hameau mènent.
  */
 import { estUtile, identiteDuProfil, profil, PROFILS, type Coeur, type Heros, type PartieDuRoguelite } from './index';
-import { nouvelleRecrue, ouvrirLaPartieDuRoguelite } from '../noyau';
+import { ouvrirLaPartieDuRoguelite } from '../noyau';
+import { nouvelleRecrue } from '../noyau/heros.testkit';
 import { SCENES_DE_SEJOUR } from './sejours';
 
 /** Une recrue Reiklander de la carrière `carriere`, tirée à la graine `graine` dans une partie neuve de cette graine

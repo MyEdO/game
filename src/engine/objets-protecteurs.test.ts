@@ -8,18 +8,21 @@ import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import type { SpellData } from '../data';
 import type { LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { combattantDeTest } from './combattantDeTest.testkit';
-import { combatTestPenalty, poserLEtat, testStatePenalty } from './conditions';
+import { combatTestPenalty, testStatePenalty } from './porteeDUnTest';
+import { poserLEtat } from './poseDesEtats';
 import { idsDeTest } from './idsDeTest.testkit';
 import { damageArmour, userLArmure } from './items/usure';
 import { itemFromTrappingById } from './items/gabarit';
 import { recomputeLoadout } from './items/armesDuPorteur';
-import { evaluateMissile, type CastResult } from './magic';
+import { evaluateMissile } from './testDeMagie';
+import { type CastResult } from './magic';
 import { applyOps } from './ops';
 import { eviterLePremier } from './premierEvite';
 import { psychImmuneToFrom, sourceCombattant } from './psychology';
 import { drFixe } from './tests.testkit';
 import type { Combatant } from './types';
 import { woundsFromHit } from './woundsCalc';
+import { poserLInventaire } from './items/pose';
 
 type Objet = NonNullable<LivreDeTest['trappings.json']>[number];
 const source = { book: 'livre-du-banc', page: 1 };
@@ -46,7 +49,7 @@ const cat = catalogueAvec({
 /** Un héros d'Endurance 30 qui porte les objets `ids`, chacun d'uid son id. */
 function porteur(...ids: string[]): Combatant {
   const c = combattantDeTest({ id: 'h', label: 'Hans', camp: 'groupe' });
-  c.items = ids.map((id) => ({ ...itemFromTrappingById(id, idsDeTest, undefined, undefined, cat)!, uid: id, equipped: true }));
+  poserLInventaire(c, ids.map((id) => ({ ...itemFromTrappingById(id, idsDeTest, undefined, undefined, cat)!, uid: id, equipped: true })));
   recomputeLoadout(c, cat);
   return c;
 }

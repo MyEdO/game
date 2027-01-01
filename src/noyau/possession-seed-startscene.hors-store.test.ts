@@ -9,9 +9,9 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { seedStartingPossessions } from './possessionsFlow';
 import { createHero } from '../engine/character';
-import { emptyScene } from './monde/scene';
 import type { Possession } from '../engine/possession';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 let banc: Banc;
 

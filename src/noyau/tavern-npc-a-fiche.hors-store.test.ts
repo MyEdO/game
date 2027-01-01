@@ -21,15 +21,15 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { findTavernGameById } from '../engine/tavernGame';
-import { jouerALaTaverne, refusDAdversaire, refusDeJouer, tavernGameValue, tavernNpcOffers, taverneEnVue, type TavernPayload } from './tavernFlow';
-import { creditBourse } from './bourseFlow';
+import { jouerALaTaverne, refusDAdversaire, refusDeJouer, tavernGameValue, tavernNpcOffers, taverneEnVue } from './tavernFlow';
+import { type TavernPayload } from './taverne/partie';
+import { verserEnBourse } from './bourse.testkit';
 import { nomDe } from '../engine/nom';
 import { sceneNpc } from './monde/sceneNpc';
 import { activeSequence, sequenceDefOf } from './sequenceCore';
 import { applierDe } from './cascade';
 import type { CascadeStep } from './pendings/cascade';
 import { applyEffects } from './effets/effets';
-import { emptyScene } from './monde/scene';
 import { fixtureText } from '../i18n/fixtureText';
 import type { Combatant } from '../engine/types';
 import { presetDuNarratif } from './monde/resolveursDuNarratif';
@@ -38,6 +38,7 @@ import type { PresetPnj } from '../data/schemas/defs-scenes/narratif';
 import type { SceneEntity } from './monde/scene';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { sourceDeLaGraine } from './rollSeam';
+import { emptyScene } from './monde/sceneNeuve';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -124,7 +125,7 @@ describe('#1279 S4-b — l’adversaire de taverne à FICHE', () => {
   it.each(['al-zahr', 'imperatrice-ecarlate'] as const)('%s : le PNJ s’assied en habitué de la salle, dont la mise suit toujours', (gameId) => {
     poseScene([pnjDeScene('pnj-plantule', 'Plantule', 55)]);
     const challenger = get().party[0]!;
-    creditBourse(get, set, challenger.id, { gold: 0, silver: 0, brass: 100 });
+    verserEnBourse(get, set, challenger.id, { gold: 0, silver: 0, brass: 100 });
     jouerALaTaverne(get, set, challenger.id, { gameId, opponent: { nature: 'pnj', id: 'pnj-plantule' }, stakeBrass: 10 });
     const p = activeSequence<TavernPayload>(get)!.chargeUtile;
     expect(p.seats!.map((s) => [s.label, s.hero])).toEqual([[nomDe(challenger), true], ['Plantule', false]]);

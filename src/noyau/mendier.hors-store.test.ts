@@ -24,7 +24,7 @@ import { applyOps } from '../engine/ops';
 import { resolveFormula } from '../engine/formule';
 import { FORMULA_OBJECT_KEYS, type Formula } from '../engine/ops/formules';
 import { activityById, activityAvailableAt } from '../engine/activities';
-import { findEffectTableById } from '../data/effectTables';
+import { findEffectTableById } from '../data/schemas/catalogue/effectTables';
 import { schema as activitiesSchema } from '../data/schemas/defs/regles/activities';
 import { actorStatus, statusMeets, statutTenu } from '../engine/social';
 import { aPassifVisible } from '../engine/trauma';
@@ -34,12 +34,13 @@ import { versDisque } from '../data/schemas/grammaire/prose';
 import { interludeCatalog } from './interlude/catalogue';
 import { reglerLaPartie, retablirLaPartie } from './reglesDeLaPartie.testkit';
 import { seedBattleRng } from './battleRng';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import type { Combatant } from '../engine/types';
 import type { WorldMap } from './worldMap';
 import { confirmerLeTestDuFlow, pratiquer } from './interlude.testkit';
 import type { CascadeStep } from './pendings/cascade';
-import { evalCondition, type FlowTest } from '../engine/flowCore';
+import { evalCondition } from '../engine/conditionsDuFlux';
+import { type FlowTest } from '../engine/flowCore';
 import { testValue, testValueParts } from '../engine/skills';
 import paquetDeTest from '../scenes/fixtures/paquet-de-test.json';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
@@ -51,6 +52,7 @@ import { issueDeMarge } from '../engine/issueDeTest';
 import { opsAuxDes } from '../engine/opsAuxDes.testkit';
 import { desDuTest } from '../engine/dice.testkit';
 import { testOuvert } from './testDeScene.testkit';
+import { poserLInventaire } from '../engine/items/pose';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -101,7 +103,7 @@ describe('Formula `{dr}` — le DR du Test courant (LDB 09 l.97 « Bonus de Soci
 describe('op `money` — la bourse PERSONNELLE de la cible (bourse = trapping, LDB 61 l.29)', () => {
   it('crédite un héros qui n’a PAS de bourse : l’instance est créée', () => {
     const h = heros(45);
-    h.items = (h.items ?? []).filter((i) => i.trappingId !== 'bourse');
+    poserLInventaire(h, (h.items ?? []).filter((i) => i.trappingId !== 'bourse'));
     expect(bourseOf(h)).toEqual({ gold: 0, silver: 0, brass: 0 });
     const lignes = applyOps(h, [{ op: 'money', montant: { brass: 37 } }], { auteurId: null, idNeuf: idsDeTest, label: 'Mendier' });
     expect(bourseBrass(h)).toBe(37);
@@ -111,7 +113,7 @@ describe('op `money` — la bourse PERSONNELLE de la cible (bourse = trapping, L
 
   it('débit BORNÉ à 0 : la bourse tombe à zéro ET le fait dit ce qui a RÉELLEMENT été perdu', () => {
     const h = heros(45);
-    h.items = (h.items ?? []).filter((i) => i.trappingId !== 'bourse');
+    poserLInventaire(h, (h.items ?? []).filter((i) => i.trappingId !== 'bourse'));
     applyOps(h, [{ op: 'money', montant: { brass: 10 } }], { auteurId: null, idNeuf: idsDeTest });
     const lignes = applyOps(h, [{ op: 'money', montant: { brass: -50 } }], { auteurId: null, idNeuf: idsDeTest });
     expect(bourseBrass(h)).toBe(0);
@@ -121,7 +123,7 @@ describe('op `money` — la bourse PERSONNELLE de la cible (bourse = trapping, L
 
   it('le montant est une `Formula` : `{dr}` y entre par `ctx.issue`', () => {
     const h = heros(45);
-    h.items = (h.items ?? []).filter((i) => i.trappingId !== 'bourse');
+    poserLInventaire(h, (h.items ?? []).filter((i) => i.trappingId !== 'bourse'));
     reglerLaPartie('mendier-heures-par-jour', 4);
     applyOps(h, [{ op: 'money', montant: { brass: GAIN } }], { auteurId: null, idNeuf: idsDeTest, issue: issueDeMarge(3) });
     expect(bourseBrass(h)).toBe(48);
@@ -218,7 +220,7 @@ describe('Modificateurs de situation d’un Test de flux (LDB 09 l.97 : discours
 
 describe('Échec Stupéfiant (LDB 09 l.97 : « des ennuis ») — la bande RENVOIE à la table MAISON', () => {
   it('les trois volets NOMMÉS par le livre sont tirables, et seuls les deux premiers marquent le héros', () => {
-    const table = findEffectTableById('mendier-ennuis');
+    const table = findEffectTableById('mendier-ennuis', catalogueDuProcessus());
     expect(table.die).toEqual({ n: 1, sides: 10 });
     expect(table.entries.map((r) => `${r.min}-${r.max}`)).toEqual(['1-3', '4-7', '8-10']);
     reglerLaPartie('mendier-amende-sous', 12);
@@ -247,11 +249,11 @@ describe('Échec Stupéfiant (LDB 09 l.97 : « des ennuis ») — la bande RENVO
    * fait tomber l'`expect` d'exclusivité.
    */
   it('le volet des GARDES prend une amende ÉDITABLE, bornée à zéro, et elle SEULE', () => {
-    const gardes = findEffectTableById('mendier-ennuis').entries.find((r) => r.min === 1)!;
+    const gardes = findEffectTableById('mendier-ennuis', catalogueDuProcessus()).entries.find((r) => r.min === 1)!;
     reglerLaPartie('mendier-amende-sous', 30);
     const bourseNue = (soc: number, sous: number): Combatant => {
       const h = heros(soc);
-      h.items = (h.items ?? []).filter((i) => i.trappingId !== 'bourse');
+      poserLInventaire(h, (h.items ?? []).filter((i) => i.trappingId !== 'bourse'));
       if (sous) applyOps(h, [{ op: 'money', montant: { brass: sous } }], { auteurId: null, idNeuf: idsDeTest });
       return h;
     };

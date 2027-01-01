@@ -11,14 +11,13 @@ import { describe, it, beforeEach, expect } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { runSeaDay, continueSeaDayAfterCascade } from './voyageEnMer/journee';
-import { runCascadeImmediate } from './cascade';
+import { runCascadeImmediate } from './piloteDeCascade';
 import { checkPartyWiped } from './partyWipe';
 import { setCadence } from '../engine/cadence';
 import type { VoyageCadence } from './voyageCadence';
 import { runRiverDays } from './riverVoyageFlow';
-import { creditBourse } from './bourseFlow';
+import { verserEnBourse } from './bourse.testkit';
 import { seedBattleRng } from './battleRng';
-import { emptyScene } from './monde/scene';
 import { buildScene } from './mapSpec';
 import { createHero, skillCharacteristicById } from '../engine/character';
 import { draineCascade } from './cascade.testkit';
@@ -31,6 +30,7 @@ import { texteRedige } from '../hote/journal.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { planEnMer, planDeDescente } from './aubeDeVoyage.testkit';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -70,7 +70,7 @@ function journeeDeFleuve(cadence: VoyageCadence): void {
     routes: [{ id: 'r-reik', a: { id: 'A' }, b: { id: 'B' }, km: 45, modes: ['barge-fluviale', 'pied'], voie: { id: 'fluvial' }, inns: true, perilDie: 0 }],
   } as never, projet: null });
   set({ travelPlan: null, pendingRest: null, pendingCascade: null, travelRecap: null, journal: [], partyWiped: false } as never);
-  creditBourse(get, set, get().party[0].id, { gold: 500, silver: 0, brass: 0 });
+  verserEnBourse(get, set, get().party[0].id, { gold: 500, silver: 0, brass: 0 });
   const plan = planDeDescente(get, 'r-reik', lieuDeTest('A'), lieuDeTest('B'), get().worldMap!.routes[0], 'barge-fluviale', { cadence })!;
   set({ travelPlan: plan, party: aTerre(get().party) });
   runRiverDays(get, set);

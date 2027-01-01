@@ -11,7 +11,8 @@ import type { Effect } from '../data/schemas/defs-scenes/effets';
 import { applierDe } from './cascade';
 import { draineCascade } from './cascade.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
-import { findVehicleById } from '../data';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { effectiveChar } from '../engine/characteristics';
 import type { WorldMap } from './worldMap';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
@@ -23,6 +24,7 @@ import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { drFixe, verdictFixe, issue } from '../engine/tests.testkit';
 import { t } from '../i18n';
 import { moralDe, moralDeTest } from '../engine/moralDeTest.testkit';
+import { poserLInventaire } from '../engine/items/pose';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -114,7 +116,7 @@ describe('Effet exposureNight (LDB 18 l.324-332) — BANDE influençable par VAG
   it('chaleur → bande taguée kind "chaleur" ; SANS Possession lourde, la CONSÉQUENCE d’un échec pose Exténué + journal chaleur (l.328)', () => {
     const party = tousLesHerosDeScenario(idsDeTest).slice(0, 1);
     banc.setState({ party, pendingCascade: null, journal: [] });
-    banc.getState().party[0].items = []; // aucune Possession lourde → conséquence IMMÉDIATE
+    poserLInventaire(banc.getState().party[0], []); // aucune Possession lourde → conséquence IMMÉDIATE
     applyEffects(banc.getState, banc.setState, [{ type: 'exposureNight', kind: 'chaleur', count: 1, target: 'groupe' }]);
     const band = current();
     expect(band.kind).toBe('exposition-nocturne');
@@ -133,7 +135,7 @@ describe('Exposition CHALEUR — annulation par délestage d’une Possession lo
   it('avec une Possession lourde : AUCUNE conséquence immédiate ni ligne au journal, un CHOIX qui nomme l’objet est inséré', () => {
     const party = tousLesHerosDeScenario(idsDeTest).slice(0, 1);
     banc.setState({ party, pendingCascade: null, journal: [] });
-    banc.getState().party[0].items = [heavyItem];
+    poserLInventaire(banc.getState().party[0], [heavyItem]);
     applyEffects(banc.getState, banc.setState, [{ type: 'exposureNight', kind: 'chaleur', count: 1, target: 'groupe' }]);
     const band = current();
     const row = band.participants![0];
@@ -153,7 +155,7 @@ describe('Exposition CHALEUR — annulation par délestage d’une Possession lo
     const party = tousLesHerosDeScenario(idsDeTest).slice(0, 1);
     banc.setState({ party, pendingCascade: null, journal: [] });
     const h = banc.getState().party[0];
-    h.items = [heavyItem];
+    poserLInventaire(h, [heavyItem]);
     const choice = { id: 'e0-drop', kind: 'exposition-delestage', actorId: h.id, chosen: 'jeter' } as unknown as import('./pendings/cascade').CascadeStep;
     const out = applierDe('exposition-delestage')!(banc.getState, banc.setState, choice, h, { steps: [choice], index: 0 });
     expect(h.items).toHaveLength(0); // délestée
@@ -166,7 +168,7 @@ describe('Exposition CHALEUR — annulation par délestage d’une Possession lo
     const party = tousLesHerosDeScenario(idsDeTest).slice(0, 1);
     banc.setState({ party, pendingCascade: null, journal: [] });
     const h = banc.getState().party[0];
-    h.items = [heavyItem];
+    poserLInventaire(h, [heavyItem]);
     const choice = { id: 'e0-drop', kind: 'exposition-delestage', actorId: h.id, chosen: 'garder' } as unknown as import('./pendings/cascade').CascadeStep;
     const out = applierDe('exposition-delestage')!(banc.getState, banc.setState, choice, h, { steps: [choice], index: 0 });
     expect(h.items).toHaveLength(1); // conservé
@@ -177,7 +179,7 @@ describe('Exposition CHALEUR — annulation par délestage d’une Possession lo
   it('escalade : la vague SUIVANTE se construit APRÈS le délestage — l’échec annulé ne compte pas dans son rang', () => {
     const party = tousLesHerosDeScenario(idsDeTest).slice(0, 1);
     banc.setState({ party, pendingCascade: null, journal: [] });
-    banc.getState().party[0].items = [heavyItem];
+    poserLInventaire(banc.getState().party[0], [heavyItem]);
     applyEffects(banc.getState, banc.setState, [{ type: 'exposureNight', kind: 'chaleur', count: 2, target: 'groupe' }]);
     const wave0 = current();
     commitRows([{ roll: 99, target: wave0.participants![0].target, sl: drFixe(-5), success: verdictFixe(false) }]);
@@ -301,7 +303,7 @@ describe('Effet setVessel (navire de campagne, MDG 59-81)', () => {
     banc.setState({ journal: [] });
     applyEffects(banc.getState, banc.setState, [{ type: 'setVessel', navire: { id: 'cogue' } }]);
     expect(banc.getState().vessel?.label).toBeUndefined();
-    expect(banc.getState().journal.map((l) => redigerLEntree(l))).toEqual([expect.stringContaining(findVehicleById('cogue')!.label)]);
+    expect(banc.getState().journal.map((l) => redigerLEntree(l))).toEqual([expect.stringContaining(entreeDe('vehicles', 'cogue', catalogueDuProcessus())!.label)]);
   });
 });
 
@@ -350,6 +352,14 @@ describe('Effet adjustVessel (#233 — patch PARTIEL du navire de campagne, ≠ 
     expect(banc.getState().vessel?.wounds).toEqual({ current: 25, max: 30 });
   });
 
+  it('patch hullCurrent seul (coque encore intacte) → max du navire', () => {
+    banc.setState({ vessel: { uid: 'navire-1', vehicleId: 'barge-fluviale', jauges: moralDeTest() } });
+    applyEffects(banc.getState, banc.setState, [{ type: 'adjustVessel', hullCurrent: 1 }]);
+    const coque = banc.getState().vessel?.wounds;
+    expect(coque?.current).toBe(1);
+    expect(coque?.max).toBeGreaterThan(1);
+  });
+
   it('#241 — patch waterLitres seul → posé, clampé à ≥0, reste des champs INTACT', () => {
     banc.setState({ vessel: { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest(), saboteurDR: -2 } });
     applyEffects(banc.getState, banc.setState, [{ type: 'adjustVessel', waterLitres: -5 }]);
@@ -361,6 +371,36 @@ describe('Effet adjustVessel (#233 — patch PARTIEL du navire de campagne, ≠ 
     banc.setState({ vessel: { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest({ semaine: 3, notes: ['maladie-fait-rage'] }) } });
     applyEffects(banc.getState, banc.setState, [{ type: 'adjustVessel', morale: 20 }]);
     expect(moralDe(banc.getState().vessel)).toEqual(moralDe({ jauges: moralDeTest({ score: 20, semaine: 3, notes: ['maladie-fait-rage'] }) }));
+  });
+});
+
+describe('Effet leaveVessel (le groupe n’a plus de navire de campagne, #7704)', () => {
+  const ABORD = () => ({ uid: 'navire-1', vehicleId: 'barge-fluviale', label: 'Le Héron', jauges: moralDeTest(), wounds: { current: 7, max: 30 }, crew: [{ role: 'timonier' as const, count: 1 }] });
+  const quitter = (devenir: 'perdu' | 'a-quai', possessions: object[] = []) => {
+    banc.setState({ vessel: ABORD(), possessions: possessions as never, journal: [], party: tousLesHerosDeScenario(idsDeTest).slice(0, 1) });
+    applyEffects(banc.getState, banc.setState, [{ type: 'leaveVessel', devenir }]);
+    return banc.getState();
+  };
+
+  it('perdu : plus de navire, rien au registre', () => {
+    const { vessel, possessions, journal } = quitter('perdu');
+    expect([vessel, possessions]).toEqual([null, []]);
+    expect(journal.map((e) => redigerLEntree(e))).toEqual([expect.stringContaining('n’a plus son navire : Le Héron')]);
+  });
+
+  it('à quai : au registre, dans son état, sans équipage', () => {
+    const { vessel, possessions, journal } = quitter('a-quai');
+    expect(vessel).toBeNull();
+    expect(possessions).toEqual([expect.objectContaining({ uid: 'navire-1', nature: 'navire', label: 'Le Héron', wounds: { current: 7, max: 30 } })]);
+    expect(possessions[0]).not.toHaveProperty('crew');
+    expect(journal.map((e) => redigerLEntree(e))).toEqual([expect.stringContaining('laisse le navire à quai : Le Héron')]);
+  });
+
+  it.each(['perdu', 'a-quai'] as const)('%s : la bête qui le halait lâche ses traits', (devenir) => {
+    const mule = { uid: 'mule', ownerId: 'a', nature: 'bete', ref: { id: 'mule' }, location: { kind: 'avec-son-proprietaire' }, items: [], corps: { station: 'attelage' } };
+    const bete = quitter(devenir, [mule]).possessions.find((p) => p.uid === 'mule');
+    expect(bete).toBeDefined();
+    expect((bete as { corps?: { station?: string } }).corps?.station).toBeUndefined();
   });
 });
 

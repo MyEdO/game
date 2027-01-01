@@ -15,17 +15,20 @@ import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { bourseOf } from '../engine/bourse';
 import { formatMoney, fromBrass, toBrass } from '../engine/money';
-import { creditBourse, partyMoneyTotal } from './bourseFlow';
+import { partyMoneyTotal } from './bourseFlow';
+import { verserEnBourse } from './bourse.testkit';
 import { seedBattleRng } from './battleRng';
 import { imposerLesD100 } from './battleRng.testkit';
-import { resolveOpposed } from '../engine/tests';
+import { resolveOpposed } from '../engine/testOppose';
 import { jete, drFixe, verdictFixe } from '../engine/tests.testkit';
 import { activeSequence, sequenceAbandonOf } from './sequenceCore';
-import { HABITUE, tavernPartieEnCours, tavernParams, type ReglageDePartie } from './tavernFlow';
+import { HABITUE } from './taverne/partie';
+import { tavernPartieEnCours, tavernParams, type ReglageDePartie } from './tavernFlow';
 import { TAVERN_FAST_RULE } from '../engine/tavernGame';
 import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
 import { setRule, resetRule } from '../engine/policy';
-import { COND, hasCondition, poserLEtat } from '../engine/conditions';
+import { hasCondition } from '../engine/conditions';
+import { poserLEtat } from '../engine/poseDesEtats';
 import { findTavernGameById } from '../engine/tavernGame';
 import { bonus } from '../engine/characteristics';
 import { skillBaseValue } from '../engine/skills';
@@ -41,6 +44,7 @@ import { jetsEnVue } from './jetsEnVue';
 import { avanceEtapeCascade, draineEtapes } from './cascade.testkit';
 import { catalogueDeTaverne, TORCHON_DE_FIXTURE } from './torchonDeFixture.testkit';
 import { garanti } from '../lib/garanti';
+import { COND } from '../engine/etatsNommes';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc({ 'jeux-de-taverne': true }) }); });
@@ -71,7 +75,7 @@ describe('la salle à un seul jeu (Effet `openTavernGames`, `jeu`)', () => {
   it('le jeu nommé est seul offert, à sa mise, avant comme après la partie', async () => {
     const [a, b] = twoHeroes();
     banc.setState({ party: [a, b] });
-    for (const h of [a, b]) creditBourse(get, banc.setState, h.id, { gold: 5, silver: 0, brass: 0 });
+    for (const h of [a, b]) verserEnBourse(get, banc.setState, h.id, { gold: 5, silver: 0, brass: 0 });
     applyEffects(get, banc.setState, [{ type: 'openTavernGames', jeu: { id: 'al-zahr', stakeBrass: 24 } }]);
     const offerts = () => taverneEnVue(get(), get().catalogue)!.tables.map((table) => [table.id, table.joueurs[0].mise]);
     expect(offerts()).toEqual([['al-zahr', 24]]);
@@ -106,7 +110,7 @@ describe('jouerALaTaverne', () => {
   it('partie entre compagnons : issue stockée après la cascade, gagnant cohérent, argent du groupe inchangé', async () => {
     const [a, b] = twoHeroes();
     banc.setState({ party: [a, b] });
-    creditBourse(get, banc.setState, a.id, { gold: 5, silver: 0, brass: 0 });
+    verserEnBourse(get, banc.setState, a.id, { gold: 5, silver: 0, brass: 0 });
     const purseBefore = toBrass(partyMoneyTotal(get));
     get().ouvrirLesJeux();
     get().jouerALaTaverne(a.id, { gameId: 'dominos', opponent: { nature: 'heros', id: b.id }, stakeBrass: 20 });
@@ -655,7 +659,7 @@ describe('#1279 S4 — le formulaire est masqué pendant TOUTE partie, quel que 
     it(`${jeu} : tant que la partie court, le formulaire est masqué`, () => {
       const g = banc.getState;
       const [a, b] = g().party;
-      creditBourse(g, banc.setState, a.id, { gold: 0, silver: 5, brass: 0 });
+      verserEnBourse(g, banc.setState, a.id, { gold: 0, silver: 5, brass: 0 });
       g().jouerALaTaverne(a.id, { gameId: jeu, opponent: { nature: 'heros', id: b.id }, stakeBrass: 24, tablePlayers: 2 });
       if (!activeSequence(g)) return; // partie dénouée dans le tick : plus rien à masquer
       survivantes.push(jeu);
@@ -688,7 +692,7 @@ describe('la mise d’une partie', () => {
   function attables(bourses: [number, number]): [Combatant, Combatant] {
     const vides = twoHeroes().map((h) => ({ ...h, items: (h.items ?? []).map((it) => (it.money ? { ...it, money: { gold: 0, silver: 0, brass: 0 } } : it)) }));
     banc.setState({ party: vides });
-    bourses.forEach((brass, i) => { if (brass) creditBourse(get, banc.setState, vides[i].id, { gold: 0, silver: 0, brass }); });
+    bourses.forEach((brass, i) => { if (brass) verserEnBourse(get, banc.setState, vides[i].id, { gold: 0, silver: 0, brass }); });
     return [get().party[0], get().party[1]];
   }
 

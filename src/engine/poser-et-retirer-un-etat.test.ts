@@ -6,9 +6,9 @@ import { describe, expect, it } from 'vitest';
 import { composer } from '../data/schemas/catalogue/catalogue';
 import { REGLES_DES_FLUX } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { blessuresDeBase, combattantDeTest } from './combattantDeTest.testkit';
-import {
-  appliquerMortSubite, poserInconscientDeSaignement, poserLEtat, removeActiveEffects, retirerLEtat, stacks, syncDerivedConditions,
-} from './conditions';
+import { appliquerMortSubite, poserInconscientDeSaignement, removeActiveEffects, syncDerivedConditions } from './conditions';
+import { poserLEtat, retirerLEtat } from './poseDesEtats';
+import { stacks } from './pionsDEtat';
 import { elanDe, poserLElan } from './elan';
 import type { Applique } from './faits';
 import { applyOps } from './ops';

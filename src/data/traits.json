@@ -5404,7 +5404,9 @@
         }
       }
     ],
-    "rendu": null,
+    "rendu": {
+      "id": "regain"
+    },
     "value": {
       "base": 200
     },
@@ -6498,6 +6500,116 @@
         }
       }
     ]
+  },
+  {
+    "id": "venin-paralysant",
+    "type": "traits",
+    "label": "Venin paralysant",
+    "descRef": {
+      "book": "mort-sur-le-reik",
+      "ch": "24",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "venin-paralysant",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "c9694f36206e6455"
+        }
+      ]
+    },
+    "effects": [
+      {
+        "trigger": "onHit",
+        "on": "victime",
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "all",
+            "of": [
+              {
+                "kind": "woundsDealt",
+                "op": ">",
+                "value": 0
+              },
+              {
+                "kind": "not",
+                "of": {
+                  "kind": "has",
+                  "who": "target",
+                  "what": "immunity",
+                  "ref": {
+                    "id": "poison"
+                  }
+                }
+              }
+            ]
+          },
+          "alors": {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "resistance"
+              },
+              "difficulty": "complexe",
+              "menace": "poison"
+            },
+            "reussite": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "echec": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "condition",
+                    "id": {
+                      "id": "inconscient"
+                    },
+                    "durationHours": {
+                      "minimum": 1,
+                      "of": {
+                        "sum": [
+                          {
+                            "dice": {
+                              "n": 1,
+                              "sides": 10
+                            }
+                          },
+                          {
+                            "times": {
+                              "of": {
+                                "bonusOf": "endurance"
+                              },
+                              "facteur": -1
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    ],
+    "source": {
+      "book": "mort-sur-le-reik",
+      "page": 37
+    },
+    "rendu": null,
+    "value": {
+      "base": 100
+    },
+    "provenanceDeLaValeur": {
+      "maison": "équivalence : le Trait Venin ; valeur maison par équivalence, MyEdO/game#6609"
+    }
   },
   {
     "id": "vice",
@@ -16033,5 +16145,97 @@
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 87
     }
+  },
+  {
+    "id": "frappe-mortelle",
+    "type": "traits",
+    "label": "Frappe mortelle",
+    "descRef": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "ch": "108",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "grand-felin",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "4167552a3555888f"
+        }
+      ]
+    },
+    "capabilities": {
+      "frappeMortelle": true
+    },
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 87,
+      "note": "EDOC 108 l.53"
+    }
+  },
+  {
+    "id": "sans-tete",
+    "type": "traits",
+    "label": "Sans tête",
+    "descRef": {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "ch": "78",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "champions-squelettes-sans-tete",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "adc5d8b561602bde"
+        }
+      ]
+    },
+    "source": {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "page": 119,
+      "note": "PDTC 78 l.222"
+    },
+    "passive": [
+      {
+        "op": "localisationAbsente",
+        "localisations": [
+          "tete"
+        ],
+        "auCorpsDes": 2
+      }
+    ]
+  },
+  {
+    "id": "immunite-a-la-peur",
+    "type": "traits",
+    "label": "Immunité (Peur)",
+    "descRef": {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "ch": "78",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "wuder-lechart-fou-du-village-bronze-0",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "90be4f1a0b4968d5"
+        }
+      ]
+    },
+    "source": {
+      "book": "pouvoir-derriere-le-trone-compagnon",
+      "page": 116,
+      "note": "PDTC 78 l.133"
+    },
+    "passive": [
+      {
+        "op": "immunitePsy",
+        "psychTypes": [
+          "peur"
+        ]
+      }
+    ]
   }
 ]

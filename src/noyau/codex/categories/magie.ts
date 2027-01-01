@@ -1,5 +1,8 @@
 /** Les catégories du Codex : la magie et ses surcharges. */
 
+import type { ArcanePhenomenon, ArcaneTable, PhenomenonTestMod } from '../../../data/schemas/catalogue/arcanePhenomena';
+import { voiesDuTestAuChoix } from '../../../engine/voiesDuTest';
+import { lierLesTirages } from '../../../engine/tiragesDeFlow';
 import { type Catalogue, type EntreeDuDataset, coeurDeLaPartie, collectionDuCatalogue, entreeDe } from '../../../data/schemas/catalogue/catalogue';
 import {
   type CodexCategorySpec,
@@ -24,7 +27,6 @@ import type * as miscastDef from '../../../data/schemas/defs/magie/miscast';
 import { type DiceSpec, formatDice } from '../../../engine/dice';
 import type { GameOp } from '../../../data/schemas/grammaire/mecanique/typesDesOps';
 import { LIBELLE_DE_GRAVITE, type OpAuPeche, contrecoupALier } from '../../../engine/miscast';
-import { lierLesTirages } from '../../../engine/tiragesDeFlow';
 import { effetDeContrecoup, humanizeCastBonus, humanizeNiMod, humanizeScopeDeMagie } from '../mots/flux';
 import { humanizeCondition } from '../mots/conditions';
 import { humanizeFormula, humanizePerSL } from '../mots/nombres';
@@ -34,7 +36,6 @@ import { libelleDAuteur, refLabel as refLabelAuCatalogue, testSkillLabel as test
 import type { Formula } from '../../../engine/ops/formules';
 import { libelleDeDifficulte, locationLabel, montantAffiche } from '../../../engine/types';
 import { bandeAuDe, deDeLaTableTiree, facesDuDe, fourchette } from '../../../engine/tables';
-import type { ArcanePhenomenon, ArcaneTable, PhenomenonTestMod } from '../../../data/arcanePhenomena';
 import { findArcanePhenomenonById } from '../../../data/schemas/catalogue/arcanePhenomena';
 import { libelleDeValeur } from '../../../data/schemas/grammaire/meta';
 import { file as fichierPhenomenes, phenomenonKindSchema, phenomenonTestSchema, saturationTierSchema } from '../../../data/schemas/defs/magie/arcane-phenomena';
@@ -52,7 +53,6 @@ import { formatSpellDuration, formatSpellRange, formatSpellTarget } from '../../
 import { commandementsDe, penitencesDe } from '../../../engine/magic';
 import * as vents from '../../../data/schemas/defs/magie/vents-tourbillonnants';
 import type { CleCodex } from '../../../data/schemas/_cles-de-dataset.generated';
-import { voiesDuTestAuChoix } from '../../../engine/voiesDuTest';
 
 
 /** Rubriques d'ANATOMIE D'UN RITUEL (`VDM 12 l.19-35`) portées par `ritual` : rendues
@@ -72,7 +72,7 @@ const ritualSection = (r: EntreeDuDataset<'spells'>['ritual']): CodexSection | n
           ['sacrifices', 'codex.fiche.sacrifices'], ['consequences', 'codex.fiche.consequences'],
         ] as const).flatMap(([champ, libelle]): CodexRow[] => {
           const text = r[champ];
-          return text === undefined ? [] : [{ t: 'sub', label: tr(libelle) }, { t: 'text', text, porteur: { chemin: `ritual.${champ}` } }];
+          return text === undefined ? [] : [{ t: 'sub', label: tr(libelle) }, { t: 'text', text }];
         }),
       }
     : null;
@@ -215,6 +215,7 @@ function testModRow(m: PhenomenonTestMod, cat: Catalogue): CodexRow {
     humanizeScopeDeMagie(m.scope, cat),
     m.windRestricted ? tr('codex.fiche.ventSDuSite') : undefined,
     m.surReussite ? tr('codex.fiche.siLeTestReussit') : undefined,
+    m.siLeDe ? tr('codex.fiche.siLeDeMontre', { chiffre: m.siLeDe.contient, de: formatDice(m.siLeDe.dr) }) : undefined,
   ].filter(Boolean).join(' · ');
   return { t: 'kv', k: tests, v };
 }

@@ -10,7 +10,7 @@ import type { LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.test
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { deFixe } from '../engine/dice.testkit';
 import { EMPTY_FLOW } from '../engine/flowCore';
-import { armourCastDRPenalty, castingValue, focalisationValue, incantationArcane } from '../engine/magic';
+import { armourCastDRPenalty, castingValue, focalisationValue, incantationArcane } from '../engine/canauxDeMagie';
 import { avecSource, cibleDe, cibleDuTest, estJete, jeterLeDe } from '../engine/tests';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items/gabarit';
@@ -24,8 +24,8 @@ import { ouvrirLaDefense, idDeLaDefense } from './defenseReactive.testkit';
 import { frequenceDuDe } from './frequenceDuDe.testkit';
 import { hitProbability } from './monde/chanceDeToucher';
 import { testFlow } from './monde/flow';
-import { emptyScene } from './monde/scene';
-import { candidatsDuTest, monoStep, openSequence, rejeter } from './rollSeam';
+import { candidatsDuTest } from './jetDeGroupe';
+import { monoStep, openSequence, rejeter } from './rollSeam';
 import { flowStakeRef } from '../data';
 import { jetsEnVue } from './jetsEnVue';
 import { dataLabel } from '../data/schemas/dataLabel';
@@ -45,6 +45,7 @@ import { rangeeOpposee, validerLeSortOppose } from './oppositionAuSort.testkit';
 import { drFixe } from '../engine/tests.testkit';
 import { garanti } from '../lib/garanti';
 import type { CascadeRoll } from './pendings/cascade';
+import { emptyScene } from './monde/sceneNeuve';
 
 type Coeur = '4e' | '5e';
 const JEU: Record<Coeur, Catalogue> = { '4e': catalogueDuBanc(), '5e': catalogueDuJeu5e() };

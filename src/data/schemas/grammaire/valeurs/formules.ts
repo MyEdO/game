@@ -5,7 +5,6 @@ import { refusDuTermeDeBareme } from '../../../../engine/modeleDeProgression';
 import type { PosteDeRecompense } from '../../../../engine/modeleDeProgression';
 import { z } from 'zod';
 import { ref, idDe } from '../ref';
-import { descendre } from '../descente';
 import { marquerProduit } from '../interne/produits';
 import { charKeySchema, sizeCategorySchema } from './profil';
 import { enumNomme } from './enums';
@@ -227,23 +226,3 @@ export const formulaSinSchema = z.union([
 ]);
 export type FormuleAuPeche = z.output<typeof formulaSinSchema>;
 
-const PORTE_LE_PECHE = new WeakMap<object, boolean>();
-
-/** Le nœud porte-t-il, à une profondeur quelconque, le terme de Péché (`sinPointsSchema`) ? C'est le
- *  DIALECTE d'un champ de `Formula` lu sur son schéma — un site d'édition le dérive du nœud de son
- *  champ, jamais d'une déclaration à la main. Descente unique `descendre` (`grammaire/descente.ts`) ;
- *  `formulaSchema` n'est pas redescendu, il ne porte pas le terme. */
-export function admetLePeche(noeud: unknown): boolean {
-  if (!noeud || typeof noeud !== 'object') return false;
-  const connu = PORTE_LE_PECHE.get(noeud);
-  if (connu !== undefined) return connu;
-  let porte = false;
-  descendre([noeud], ({ noeud: n }) => {
-    if (n === formulaSchema) return 'elaguer';
-    if (n !== sinPointsSchema) return;
-    porte = true;
-    return 'arreter';
-  });
-  PORTE_LE_PECHE.set(noeud, porte);
-  return porte;
-}

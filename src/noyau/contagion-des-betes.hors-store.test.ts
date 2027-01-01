@@ -7,7 +7,9 @@ import { describe, it, expect } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { combattantDeTest, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
 import { lesDesA } from './battleRng.testkit';
-import { openCombatEndCascade, finishCombatEnd, contagionsDues, ouvrirLesContagions } from './combat/finDeCombat';
+import { openCombatEndCascade } from './combat/finDeCombat';
+import { finishCombatEnd } from './combat/victoire';
+import { contagionsDues, ouvrirLesContagions } from './combat/contagionsDeFin';
 import { sleepParty } from './restFlow';
 import { avanceEtapeCascade, draineEtapes } from './cascade.testkit';
 import { applyOps } from '../engine/ops';
@@ -23,9 +25,10 @@ import { livreAugmente } from '../data/schemas/catalogue/catalogue';
 import { projeterLaBete } from './monde/spawn';
 import { betesHorsRencontre } from './monde/combatants';
 import { emptyNarratif } from './monde/campaignNarratif';
-import { emptyScene } from './monde/scene';
-import { documentDeProjet, parseProject, type WorldMap } from './worldMap';
+import { documentDeProjet, parseProject } from './documentDeProjet';
+import { type WorldMap } from './worldMap';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 type Bete = Possession & { nature: 'bete' };
 

@@ -4,6 +4,8 @@
  * renoncer. L'Incantation aboutie joue les effets du Sort (`applyCast`) ; toute autre fin, ses conséquences
  * (`SpellData.echec`). VDM 12 l.3-35, l.137-173, VDM 13 l.13
  */
+import { dieStep } from './etapesSansTest';
+import { reecrireFlow } from '../engine/marcheDuFlux';
 import { objetsAuMonde } from '../engine/capabilities';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { refLabel } from '../data/schemas/catalogue/libelles';
@@ -25,12 +27,14 @@ import {
 } from '../engine/grimoire';
 import { itemLabel } from '../engine/items/don';
 import { retirerLesUnites, unitesDeLObjet, valeurDeLObjet } from '../engine/items/inventaire';
-import { entreeDIncantation, niSansFocalisation } from '../engine/magic';
-import { isOutOfAction } from '../engine/conditions';
+import { entreeDIncantation } from '../engine/testDeMagie';
+import { niSansFocalisation } from '../engine/magic';
+import { isOutOfAction } from '../engine/poseDesEtats';
 import { effectiveCastingNumber, type CastingNumberMod } from '../engine/castingNumber';
 import { effetsDesAttributs } from '../engine/domainAttributes';
-import { opsRetenues, reecrireFlow, spellOps, type Flow } from '../engine/flowCore';
-import { entreeDeRefus, type EntreeDuJournal, type RaisonDuRefus } from '../engine/journal';
+import { opsRetenues, spellOps, type Flow } from '../engine/flowCore';
+import { entreeDeRefus, type EntreeDuJournal } from '../engine/journal';
+import { type RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { nomDe } from '../engine/nom';
 import { isOptionalNote } from '../engine/statEntry';
 import { idDuCatalogue, possessionLabel, profilDeLaBete, type Possession } from '../engine/possession';
@@ -47,7 +51,12 @@ import { cloturer, comptePorteursDeSuite } from './effets/suites';
 import { drainPendingLog } from './effets/journal';
 import { MAIN_RENDUE } from './effets/marche';
 import { refusDeLaBranche } from './effets/branches';
-import { castSpell, conditionTenue, etapeDeFocalisation, refusDuLancer } from './combat/incantation';
+import {
+  castSpell,
+  refusDuLancer,
+  conditionTenue,
+} from './combat/incantation';
+import { etapeDeFocalisation } from './combat/etapesDuMage';
 import { rituelAuxChoix, sorteDuRituel, sortLu, sousLeRituel } from './combat/surincantation';
 import type { JeuAvecCatalogue } from './combat/arme';
 import { hebergerLePnjGarde, retirerDeSaScene } from './combatPlacement';
@@ -82,7 +91,7 @@ import type { TestEtendu } from './pendings/testEtendu';
 import type { Cloture, Suite } from './pendings/cloture';
 import type { FamilierDuRituel, RituelEnCours } from './pendings/incantation';
 import { roundsDeFocalisationAttendus } from './progresEtendu';
-import { choiceStep, dieStep, idDansLaSequence, openSequence, sourceDeLaGraine, type ChoiceSpec } from './rollSeam';
+import { choiceStep, idDansLaSequence, openSequence, sourceDeLaGraine, type ChoiceSpec } from './rollSeam';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { objetASpecialiser } from './verdictsDInterlude/specialisations';
 import { refusDeLActivite } from './verdictsDInterlude/apprentissage';

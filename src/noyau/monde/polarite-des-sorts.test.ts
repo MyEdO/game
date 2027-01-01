@@ -8,9 +8,8 @@ import { elanFixe } from '../../engine/elan.testkit';
 import { afterEach, beforeEach, describe, it, expect } from 'vitest';
 import { chooseEnemyAction } from './ai';
 import type { EnemyTurnInput, CastableSpell } from './ai/contrat';
-import { oppositionDiscount, spellActionValue } from './aiSpellValue';
+import { oppositionDiscount, spellActionValue } from './valeurDUneManoeuvre';
 import { sortDansSaZone, spellAffinity, spellIsOffensive } from '../../engine/polariteDesOps';
-import { emptyScene } from './scene';
 import { doctrines } from '../../data';
 import type { Catalogue, EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe, MAINS_NUES_DE_TEST } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -21,6 +20,7 @@ import type { Combatant, Weapon } from '../../engine/types';
 import { blessuresDeBase, blessuresSurLeProfil } from '../../engine/combattantDeTest.testkit';
 import { LIVRE_D_AMBIANCE } from './ambianceCatalogue.testkit';
 import { LIVRE_DU_PERSONNAGE } from './sceneCatalogue.testkit';
+import { emptyScene } from './sceneNeuve';
 
 type SpellData = EntreeDuDataset<'spells'>;
 const CAT = catalogueDeTest({

@@ -4,6 +4,7 @@
  * manque, leurs montures, leurs véhicules et leurs engins ; le reste demeure sur les morts. L'IA le joue par les verbes du joueur (`transmettreLObjet`, `equiperLObjet`,
  * `garnirLaPanoplie`).
  */
+import { leguerLaPossession } from './compositionDuGroupe';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { surFichesFigees } from '../engine/fichesFigees';
 import { armeDeMainPrincipale } from '../engine/combat';
@@ -11,6 +12,7 @@ import { palierAtteint } from '../engine/encumbrance';
 import { armesDuSet, recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { compatibleAmmo } from '../engine/items/munitions';
 import { isShieldItem } from '../engine/items/arme';
+import { estUneArmureDuPorteur } from '../engine/items/dotations';
 import { itemsEncumbrance, maxEncumbrance, totalEncumbrance } from '../engine/items/charge';
 import { loadoutSetSlot } from '../engine/items/lots';
 import { setADeuxMains } from '../engine/items/maniement';
@@ -29,7 +31,7 @@ import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { expectedDamage } from './monde/aiSpellValue';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import type { Jeu } from './etat';
-import { applyEquip, leguerLaPossession, refusDePorter, refusEmplacementDeMain } from './partyFlow';
+import { applyEquip, refusDePorter, refusEmplacementDeMain } from './progressionDuHeros';
 import type { LootGear } from './pendings/butin';
 import type { ObjetDuPreparatif, Preparatif } from './preparatifs';
 
@@ -40,11 +42,8 @@ export interface PriseSurUnMort { uid: string; vers: string; main?: { set: strin
 export interface Essai { apres: Combatant; gain: number; main?: PriseSurUnMort['main'] }
 
 /** Le vivant `h`, `it` ajouté à son sac. */
-const avec = (h: Combatant, it: ItemInstance): Combatant => {
-  const apres = structuredClone(h);
-  (apres.items ??= []).push({ ...structuredClone(it), equipped: false, inside: undefined });
-  return apres;
-};
+const avec = (h: Combatant, it: ItemInstance): Combatant =>
+  ({ ...structuredClone(h), items: [...structuredClone(h.items ?? []), { ...structuredClone(it), equipped: false, inside: undefined }] });
 
 /** L'essai de l'armure `it` sur `h` : ses Points d'Armure de plus, toutes localisations comprises. */
 function essaiDArmure(h: Combatant, it: ItemInstance, cat: Catalogue): Essai | null {
@@ -89,7 +88,7 @@ function essaiDArme(h: Combatant, it: ItemInstance, cat: Catalogue): Essai | nul
 
 /** L'essai de `it` pour `h` sous `cat`, une fois par référence, par sa sorte ; `null` pour ce qui ne se porte ni ne se tient au combat. */
 export const essaiDe = memoParIdentite((cat: Catalogue) => memoParIdentite((h: Combatant) => memoParIdentite((it: ItemInstance): Essai | null =>
-  (it.destroyed ? null : it.kind === 'armor' ? essaiDArmure(h, it, cat) : it.kind === 'melee' || it.kind === 'distance' ? essaiDArme(h, it, cat) : null))));
+  (it.destroyed ? null : estUneArmureDuPorteur(it) ? essaiDArmure(h, it, cat) : it.kind === 'melee' || it.kind === 'distance' ? essaiDArme(h, it, cat) : null))));
 
 /** L'objet `it` répond-il à l'objet `o` d'un préparatif : son trapping, et l'un de ses sujets s'il en demande. */
 const repond = (it: ItemInstance, o: ObjetDuPreparatif): boolean => it.trappingId === o.id && !it.destroyed && (!o.sujets || (it.spec !== undefined && o.sujets.includes(it.spec)));

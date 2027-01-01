@@ -22,15 +22,17 @@ import { qualitesDeLObjet } from '../../engine/qualities/dispatch';
 import type { Combatant, ItemInstance } from '../../engine/types';
 import { t } from '../../i18n';
 import { garanti } from '../../lib/garanti';
-import { accueilDuMonde, ouvrirAuSlotLibre } from '../cascade';
 import { subirLEnergieEtrangere } from '../combat/contrecoupDuSort';
 import { cleDuSortAApprendre } from '../depenseDePx';
 import type { Jeu } from '../etat';
 import type { Get, Set } from '../flowTypes';
 import type { SoupconDObjet } from '../pendings/cloture';
-import { pushDie, stepDetail } from '../rollSeam';
 import { objetsAEtudier } from '../verdictsDInterlude/artefact';
 import type { CiblesChoisies } from '../verdictsDInterlude/cibles';
+import { accueilDuMonde } from '../sequenceOuverte';
+import { ouvrirAuSlotLibre } from '../piloteDeCascade';
+import { pushDie } from '../etapesSansTest';
+import { stepDetail } from '../libellesDeJet';
 
 type CeQuiSApprend = Extract<Effect, { type: 'identifierLObjet' }>['apprend'];
 

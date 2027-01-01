@@ -10,7 +10,8 @@ import { BANDAGES } from '../engine/healing';
 import { encombrementPorte, maxEncumbrance, totalEncumbrance } from '../engine/items/charge';
 import { isRation } from '../engine/items/inventaire';
 import { refusDOter } from '../engine/items/mecanisme';
-import { entreeDeGeste, type RaisonDuRefus } from '../engine/journal';
+import { entreeDeGeste } from '../engine/journal';
+import { type RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { nomDe } from '../engine/nom';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { isHeld } from '../engine/weaponLoad';
@@ -22,7 +23,7 @@ import type { CatalogueDeLaPartie, FabriqueDuNoyau } from './machinerieDuNoyau';
 import { possessionsDuPlan } from './monde/planDuNiveau';
 import { refusDePoser } from './objetsAuSol';
 import type { DonDeSac } from './partageDesSacs';
-import { transmettreLObjet } from './partyFlow';
+import { transmettreLObjet } from './progressionDuHeros';
 import { refuserGeste } from './refusVisible';
 import { refusDInventaire } from './verrousDeFiche';
 
@@ -33,7 +34,7 @@ export const surchargeDe = (h: Combatant, cat: Catalogue): number => Math.max(0,
 
 /** Ce que `h` a dans son sac et qui peut le quitter : ni ce qu'il porte, tient ou garde dans une panoplie, ni son argent, ses munitions,
  *  un contenant plein et ce qu'il contient, ni ce que son plan attend (`possessionsDuPlan`), ni ce qu'on ne lui prend pas. */
-function amovibles(s: EnJeu, h: Combatant): ItemInstance[] {
+export function amovibles(s: EnJeu, h: Combatant): ItemInstance[] {
   const cat = catalogueDu(s), items = h.items ?? [];
   const duPlan = possessionsDuPlan(h, cat);
   const enPanoplie = new Set((h.loadouts ?? []).flatMap((lo) => [lo.main, lo.secondaire]));

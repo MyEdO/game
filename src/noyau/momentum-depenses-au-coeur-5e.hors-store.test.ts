@@ -8,20 +8,21 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
 import { elanDe, poserLElan } from '../engine/elan';
 import { MELEE } from './combatDeTest.testkit';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { apprendre, combatDeLElan, herosDeLElan, DUEL_5E, ASSAUT, MORSURE } from './elanDuDuel.testkit';
-import { stacks, COND } from '../engine/conditions';
-import { availableAttacks } from './combatManeuvers';
+import { stacks } from '../engine/pionsDEtat';
+import { availableAttacks } from './effetsDeManoeuvre';
 import { advanceTurn } from './combat/passageDuTour';
 import { resolveFreeAttacks } from './combat/gratuites';
 import { testValue } from '../engine/skills';
-import { offresDeLActif } from './actionRegistry';
+import { offresDeLActif } from './verbesDeLaBarre';
 import type { Combatant } from '../engine/types';
 import { redigerLEntree } from '../hote/journal';
 import { nomDe } from '../engine/nom';
 import { etapeTenue, prendreLaVoie, voiesOffertes } from './rompreLeContact.testkit';
 import { idDuTest, testOuvert } from './testDeScene.testkit';
 import { jouerLaDefense } from './defenseReactive.testkit';
+import { COND } from '../engine/etatsNommes';
 
 describe('Dépenses du Momentum au cœur 5e', () => {
   let banc: Banc;

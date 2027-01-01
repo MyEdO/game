@@ -6627,6 +6627,9 @@
       "book": "livre-de-base",
       "page": 138
     },
+    "combat": {
+      "grimpeLesParoisReservees": true
+    },
     "variants": [
       {
         "when": {
@@ -13128,6 +13131,16 @@
           "note": "TOS 17 l.369"
         },
         "pool": false
+      },
+      {
+        "id": "la-main-pourpre",
+        "label": "La Main Pourpre",
+        "source": {
+          "book": "pouvoir-derriere-le-trone",
+          "page": 45,
+          "note": "PDT 24 l.46"
+        },
+        "pool": false
       }
     ],
     "source": {
@@ -13202,6 +13215,9 @@
     "source": {
       "book": "livre-de-base",
       "page": 145
+    },
+    "combat": {
+      "voitLesVents": true
     },
     "variants": [
       {
@@ -15623,7 +15639,9 @@
         "remise": 5,
         "skill": {
           "id": "savoir",
-          "spec": "region"
+          "choix": {
+            "groupe": "region"
+          }
         }
       }
     ],

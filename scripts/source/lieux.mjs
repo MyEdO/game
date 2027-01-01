@@ -1,19 +1,30 @@
 // LIEUX d'un texte dans son livre et PREUVE d'une adresse figée, par la relation de texte (`aligner`,
-// `src/data/schemas/source/decoupe.ts`) : un foyer, lu par `judge` (`derive-decoupes.mjs`, raison d'un ECHEC) et par
+// `src/data/schemas/source/decoupe/chapitre.ts`) : un foyer, lu par `judge` (`derive-decoupes.mjs`, raison d'un ECHEC) et par
 // les migrations qui adressent une prose (`scripts/migrations/lib/adressesFigees.mjs`). Le Source se lit par un LECTEUR
 // reçu (`LecteurDeLivres`) : celui du disque (`lecteur-fs.mjs`, `lecteurDuDisque`) par défaut, celui que la porte bâtit
 // sous test (`violationsDesLivres`, `violationsDuLecteur`, `porteDuSource.mjs`), ou un corpus forgé (`corpusForge.testkit.ts`).
 import { chapitresDe, lireChapitre, textesDuLivre } from './lecteur-fs.mjs'
 import { RACINE_DEPOT } from './adresses.mjs'
 import {
-  adresseDe, aligner, estDeContenu, estErreur, filDuChapitre, fichierDuChapitre, fragmentBlocs, intervalleDe, ouDeLAdresse, resoudreAdresse,
-  tablesOf, unitesDe, unitesDeLAdresse, unitesDuBloc, unitesDuTexte,
-} from '../../src/data/schemas/source/decoupe.ts'
+  adresseDe,
+  estErreur,
+  fichierDuChapitre,
+  filDuChapitre,
+  fragmentBlocs,
+  intervalleDe,
+  ouDeLAdresse,
+  resoudreAdresse,
+  unitesDe,
+  unitesDeLAdresse,
+  unitesDuBloc,
+} from '../../src/data/schemas/source/decoupe/chapitre.ts'
+import { aligner, estDeContenu, unitesDuTexte } from '../../src/data/schemas/source/decoupe/unites.ts'
+import { tablesOf } from '../../src/data/schemas/source/decoupe/tables-de-section.ts'
 
 /**
  * L'accès au Source d'un module qui le lit : le chapitre parsé d'une adresse (`resoudre.mjs`), ou `null`, et les
  * chapitres d'un livre, dans leur graphie de fichier et dans l'ordre.
- * @typedef {{ lire: (bookId: string, ch: string) => import('../../src/data/schemas/source/decoupe.ts').ChapitreParse | null,
+ * @typedef {{ lire: (bookId: string, ch: string) => import('../../src/data/schemas/source/decoupe/bloc.ts').ChapitreParse | null,
  *   chapitres: (bookId: string) => string[] }} LecteurDeLivres
  */
 /** Le lecteur complet : les chapitres parsés, et le TEXTE brut de chaque `.md` d'un livre, sommaire compris, dans l'ordre du listage.
@@ -37,7 +48,7 @@ export const LECTEUR_DU_DISQUE = lecteurDuDisque()
  *  (`fichierDuChapitre` sur les noms de `textes`), leur texte et leur parse — la forme que la porte remet à un invariant
  *  de livre (`ChapitreDuLivre`, `porteDuSource.mjs`).
  *  @param {string} bookId @param {LecteurDesFolios} [lecteur]
- *  @returns {{ fichier: string, texte: string, parse: import('../../src/data/schemas/source/decoupe.ts').ChapitreParse }[]} */
+ *  @returns {{ fichier: string, texte: string, parse: import('../../src/data/schemas/source/decoupe/bloc.ts').ChapitreParse }[]} */
 export function chapitresDuLecteur(bookId, lecteur = LECTEUR_DU_DISQUE) {
   const textes = lecteur.textes(bookId)
   const fichiers = textes.map((t) => t.fichier)
@@ -46,7 +57,7 @@ export function chapitresDuLecteur(bookId, lecteur = LECTEUR_DU_DISQUE) {
     return {
       fichier,
       texte: /** @type {{ texte: string }} */ (textes.find((t) => t.fichier === fichier)).texte,
-      parse: /** @type {import('../../src/data/schemas/source/decoupe.ts').ChapitreParse} */ (lecteur.lire(bookId, ch)),
+      parse: /** @type {import('../../src/data/schemas/source/decoupe/bloc.ts').ChapitreParse} */ (lecteur.lire(bookId, ch)),
     }
   })
 }

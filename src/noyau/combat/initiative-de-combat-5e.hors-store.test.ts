@@ -8,24 +8,25 @@
  * Talents et qualités DÉCLARÉS par la suite ; la fidélité des variantes 5e du catalogue se sonde au rendu.
  */
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { ouvrirLeBanc, SANS_DEROUTE, type Banc } from '../banc.testkit';
+import { catalogueDuJeu5e, ouvrirLeBanc, SANS_DEROUTE, type Banc } from '../banc.testkit';
 import { draineEtapes, naitreDOffice } from '../cascade.testkit';
 import { battleRng, poserBattleRng, seedBattleRng } from '../battleRng';
 import { catalogueAvec, sourceDuCoeur } from '../../data/catalogueAvec.testkit';
 import { combattantDeTest } from '../../engine/combattantDeTest.testkit';
-import { emptyScene } from '../monde/scene';
-import { testScene } from '../../scenes/test-fixture';
+import { testScene } from '../../scenes/scene.testkit';
 import { ordreDuRoundSuivant } from './tour';
 import { applyAttackResult } from './toucheDuCoup';
-import { resolveOpposed, type TestResult } from '../../engine/tests';
+import { resolveOpposed } from '../../engine/testOppose';
+import { type TestResult } from '../../engine/tests';
 import { getTestPolicy } from '../../engine/testPolicy';
 import { MANQUE_DE_TEST } from '../../engine/journal.testkit';
-import type { BattleState } from '../etat';
+import type { BattleState } from '../etatDeBataille';
 import type { CascadeStep } from '../pendings/cascade';
-import type { AttackResult } from '../../engine/combat';
+import type { AttackResult } from '../../engine/modeDeCombat';
 import type { Combatant, Weapon } from '../../engine/types';
 import { PASSE } from '../laissezPasser.testkit';
 import { faireEntrer, ouvrirLaPhaseDe, pnj } from './initiativeDeCombat.testkit';
+import { emptyScene } from '../monde/sceneNeuve';
 
 const REFLEXES = 'talent-reflexes-de-fixture';
 const VIF = 'talent-vif-de-fixture';
@@ -157,6 +158,12 @@ describe('Égalité exacte : Test d’Initiative opposé, le vainqueur choisit q
     ouvrirLaPhase([pnj('h', 90, { camp: 'groupe' }), pnj('a', 40), pnj('b', 40)], [1, 5, 5, 90, 10]);
     const jouees = draineEtapes(g, 20, undefined, (e) => (e.kind === 'initiativeAvantApres' ? 'apres' : undefined));
     expect({ demande: genres(jouees).includes('initiativeAvantApres'), ordre: g().battle!.order }).toEqual({ demande: false, ordre: ['h', 'b', 'a'] });
+  });
+
+  it.each([['deux', ['a', 'b'], [90, 10], ['b', 'a', 'x']], ['trois', ['a', 'b', 'c'], [90, 10, 90, 10], ['c', 'b', 'a', 'x']]] as const)('« D’office » : %s combattants du joueur à égalité se départagent sans fenêtre, le vainqueur devant', (_combien, siens, faces, ordre) => {
+    banc = ouvrirLeBanc({ catalogue: catalogueDuJeu5e({ ...SANS_DEROUTE, 'combat-egalite-initiative': 'office' }), desFixes: true });
+    ouvrirLaPhase([...siens.map((id) => pnj(id, 40, { camp: 'groupe' })), pnj('x', 10)], [...siens.map(() => 5), 1, ...faces]);
+    expect({ jouees: genres(draineEtapes(g)).filter((k) => /testDInitiative|AvantApres/.test(k)), ordre: g().battle!.order }).toEqual({ jouees: [], ordre });
   });
 
   it('une égalité entre deux adversaires se départage sans ouvrir de fenêtre au joueur (MyEdO/game#7540)', () => {

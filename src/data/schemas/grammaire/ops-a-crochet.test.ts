@@ -22,9 +22,10 @@
  * (`dureeDeLaSource`, #6723) dans une source qui la donne.
  */
 import { describe, expect, it } from 'vitest';
-import { executeesDe, flowSchema, gameOpSchema, passifsDe } from './mecanique/opsRecursives';
+import { flowSchema, gameOpSchema, passifsDe } from './mecanique/declarationsRecursives';
 import { fenetreDeDeterminationSchema } from './mecanique/valeursDOp';
-import { effectSchema, sceneFlowSchema, zoneBlastSchema } from '../defs-scenes/effets';
+import { effectSchema, sceneFlowSchema } from '../defs-scenes/effets';
+import { zoneBlastSchema } from '../defs-scenes/variantesDEffet';
 import { rangee, schema as tablesSchema } from '../defs/regles/tables';
 import etatsJson from '../../etats.json';
 import stationsJson from '../../stations.json';
@@ -40,6 +41,7 @@ import { noeudDuChamp } from '../validate';
 import { parserSousCatalogue } from '../catalogue/references';
 import { catalogueAvec } from '../../catalogueAvec.testkit';
 import { idDeFixture } from '../../idDeFixture.testkit';
+import { opsExecutees } from './mecanique/opsExecutees';
 
 type Schema = Parameters<typeof parserSousCatalogue>[0];
 
@@ -116,7 +118,7 @@ const CONTENEURS = {
   'passif d’un Trait': (o: unknown) => parse(champ('traits.json', 'passive'), [o]),
   'passif de la famille fermée': (o: unknown) => parse(passifsDe(), [o]),
   'Flow de catalogue (critique, maladie)': (o: unknown) => parse(flowSchema, effet([o])),
-  'liste exécutée (`executeesDe`)': (o: unknown) => parse(executeesDe(), [o]),
+  'liste exécutée (`executeesDe`)': (o: unknown) => parse(opsExecutees(), [o]),
   'rangée `ops` de `tables.json`': (o: unknown) => parse(rangee, { min: 1, max: 10, ops: [o] }),
   'conséquence d’une rangée de `tables.json`': (o: unknown) => parse(tablesSchema, [{ ...table(TABLE_A_CONSEQUENCE, []), entries: [{ min: 1, max: 10, ops: [], consequence: effet([o], 'heros') }] }]),
   'souffle de zone d’une scène': (o: unknown) => parse(zoneBlastSchema, { type: 'zoneBlast', center: { x: 0, y: 0 }, radius: 1, ops: [o] }),

@@ -21,6 +21,7 @@ export interface Contact {
 
 /** Le Contact que désigne sa sorte et son lieu. */
 export type RefDeContact = Pick<Contact, 'sorte' | 'lieu'>;
+/** Les deux références désignent-elles le même contact, par sa sorte et son lieu ? */
 export const memeContact = (a: RefDeContact, b: RefDeContact): boolean => a.sorte === b.sorte && a.lieu === b.lieu;
 
 /** Le plus haut D10 de chaque rang de qualité. DSLF 052 l.13-18 */
@@ -28,6 +29,7 @@ const SEUILS_DU_D10 = [1, 3, 7, 9, 10] as const;
 const rangDuJet = (jet: number): number => SEUILS_DU_D10.findIndex((s) => jet <= s);
 /** La qualité que donne le D10 `jet`. DSLF 052 l.13-18 */
 export const serviceDuJet = (jet: number): ServiceDuContact => serviceDuContactSchema.options[rangDuJet(jet)];
+/** La relation avec un contact que donne le jet `jet`, au rang de `rangDuJet`. */
 export const relationDuJet = (jet: number): RelationDuContact => relationDuContactSchema.options[rangDuJet(jet)];
 
 /** La valeur à `pas` crans de `v` dans `options`, bornée à ses extrémités. */

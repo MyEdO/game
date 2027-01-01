@@ -4,9 +4,8 @@ import { t } from '../i18n';
 import { avecSigne } from '../lib/avecSigne';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { avecLaPosition } from '../noyau/compagnies';
-import { ouvrirMarchandage } from '../noyau/merchantFlow';
+import { ouvrirMarchandage } from '../noyau/inspectionDeLEtal';
 import { fromBrass } from '../engine/money';
-import { emptyScene } from '../noyau/monde/scene';
 import { expect, it } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { setRule } from '../engine/policy';
@@ -30,6 +29,7 @@ import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { zonesDeLEcran } from './ecran/ensemble';
 import { fenetreADessiner } from './gestes';
 import { projeter } from './projection';
+import { emptyScene } from '../noyau/monde/sceneNeuve';
 
 function lire(etat: Jeu) {
   const f = fenetreADessiner(etat);

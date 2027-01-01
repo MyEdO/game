@@ -22,23 +22,10 @@ import { marquerProduit } from './interne/produits';
 import { listeSansCle } from './liste-sans-cle';
 import { estObjet } from '../../../lib/objet.mjs';
 import { tableTotale } from '../../../lib/tableTotale';
-import {
-  affinerAvecCatalogues,
-  idDe,
-  messageDeFormes,
-  parmi,
-  raffinementDeCatalogue,
-  recordDIds,
-  ref,
-  refs,
-  refOuSpec,
-  refTypee,
-  specDe,
-  specDesigneeSchema,
-  type LecturesDuRaffinement,
-  type RefusDeSpec,
-  type Parmi,
-} from './ref';
+import { idDe, recordDIds, ref, refOuSpec, refs, refTypee, specDe, specDesigneeSchema } from './ref';
+import { affinerAvecCatalogues, type LecturesDuRaffinement, raffinementDeCatalogue } from './raffinement';
+import { messageDeFormes, parmi, type Parmi } from './formes';
+import { type RefusDeSpec } from './lectures-d-ids';
 import { entreeDe, libelleDe, type Catalogue } from '../catalogue/catalogue';
 import { listesHorsDesDomaines, runesDeDotation } from '../catalogue/ids';
 
@@ -148,7 +135,7 @@ const idDeTrait: z.ZodType<string, string> = idDe('trait');
 
 /** L'argument d'une Qualité ou d'un Trait posé : une chaîne que juge sa déclaration. */
 const argumentSchema = z.string();
-/** La MAGNITUDE d'une « référence indicée » (`scripts/guards/lib/structuresStock.mjs`, signature `id,value`). */
+/** La MAGNITUDE d'une « référence indicée » `{id, value}`. */
 const magnitude = () => nommerNoeud(z.number().optional(), { nom: 'valeur' });
 
 /** `QualityRef` — id + Indice éventuel (« Solide 3 », « Taillade (1A) » → `value`). Vue COMMUNE du joker de
@@ -214,24 +201,26 @@ export const francTireurSchema = nommerChamps(z.strictObject({
 });
 export type FrancTireur = z.infer<typeof francTireurSchema>;
 
-/** Une créature qui n'apporte aucun équipement : sa prime d'engagement, en semaines de ses gages, et où se tire le nom que son
+/** Une créature qui s'engage sans carrière : son prix, payé une fois, et où se tire le nom que son
  *  engagement lui donne quand son espèce n'a pas de banque : une liste, ou une race. MyEdO/game#7875 */
-const primeEnSemainesSchema = nommerChamps(z.strictObject({
-  semaines: z.number().int().positive(),
+const prixDEngagementSchema = nommerChamps(z.strictObject({
+  price: moneySchema,
   noms: listeSansCle(z.array(z.string().min(1)).min(1)).optional(),
   race: ref('race').optional(),
+  ration: moneySchema.optional(),
 }).refine((p) => !p.noms || !p.race, { message: 'le nom se tire à une liste ou à la banque d’une race, une seule des deux' }), {
-  semaines: { label: 'prime d’engagement', hint: 'En semaines de ses gages' },
+  price: { label: 'prix de l’engagement', hint: 'Payé une fois' },
   noms: { label: 'noms', hint: 'L’un d’eux est tiré à l’engagement' },
   race: { label: 'race qui la nomme', hint: 'Son nom se tire à la banque de cette race' },
+  ration: { label: 'nourriture de la semaine', hint: 'Sa compagnie la paie chaque semaine, dès la première ; impayée, il part' },
 });
 
-/** L'embauche d'un profil : le barème d'un mercenaire (MDG 77 l.11-20), un franc-tireur (MyEdO/game#5215), ou une prime
- *  seule (MyEdO/game#7875). */
+/** L'embauche d'un profil : le barème d'un mercenaire (MDG 77 l.11-20), un franc-tireur (MyEdO/game#5215), ou un prix
+ *  seul (MyEdO/game#7875). */
 export const embaucheSchema = z.union([
   nommerNoeud(baremeDEmbaucheSchema, { nom: 'bareme', label: 'au barème' }),
   nommerNoeud(francTireurSchema, { nom: 'francTireur', label: 'franc-tireur' }),
-  nommerNoeud(primeEnSemainesSchema, { nom: 'prime', label: 'à prime' }),
+  nommerNoeud(prixDEngagementSchema, { nom: 'prix', label: 'à prix fixe' }),
 ]);
 
 /** Une pénalité de port d'armure à une Compétence, d'une pièce ou de son type d'armure : en pourcentage (`valeur`) ou

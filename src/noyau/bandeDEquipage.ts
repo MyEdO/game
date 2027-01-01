@@ -16,7 +16,7 @@ import { garanti } from '../lib/garanti';
 import type { Get } from './flowTypes';
 import { estAuMonde, type BatchParticipant } from './pendings/cascade';
 import type { CascadeStepMeta } from './pendings/etape';
-import { rangeeDuPorteur } from './rollSeam';
+import { rangeeDuPorteur } from './bandes';
 import { drPlatsDEquipage, navigationDuNavire, shipUndercrew } from './shipCrew';
 import { conditionsTenues } from './soldeDuJet';
 import { CREW_TEST_SUCCESS_RULE } from './voyageEnMer/etat';

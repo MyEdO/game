@@ -1,13 +1,12 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ELAN_NUL } from '../../engine/elan';
 import { ouvrirLeBanc, type Banc } from '../banc.testkit';
-import type { BattleState } from '../etat';
+import type { BattleState } from '../etatDeBataille';
 import { applyAttackResult } from './toucheDuCoup';
 import { seedBattleRng, battleRng } from '../battleRng';
 import { draineEtLit } from '../cascade.testkit';
 import type { Combatant, Weapon } from '../../engine/types';
-import type { AttackResult } from '../../engine/combat';
-import { emptyScene } from '../monde/scene';
+import type { AttackResult } from '../../engine/modeDeCombat';
 import { MAIN_RENDUE } from '../effets/marche';
 import { blessuresDeBase, blessuresSurLeProfil } from '../../engine/combattantDeTest.testkit';
 import { TOUCHE_DE_TEST } from '../../engine/journal.testkit';
@@ -15,6 +14,7 @@ import { redigerLEntree } from '../../hote/journal';
 import { fixtureText } from '../../i18n/fixtureText';
 import { texteRedige } from '../../hote/journal.testkit';
 import { PASSE } from '../laissezPasser.testkit';
+import { emptyScene } from '../monde/sceneNeuve';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });

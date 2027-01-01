@@ -5,7 +5,8 @@ import { document } from '../../grammaire/document';
 import { listeSansCle } from '../../grammaire/liste-sans-cle';
 import { refuserLeFacteurInconnu } from '../../grammaire/jauge';
 import { circonstanceSchema, encadrementSchema, paieSchema } from '../../grammaire/moralDuBord';
-import { affinerAvecCatalogues, ref } from '../../grammaire/ref';
+import { ref } from '../../grammaire/ref';
+import { affinerAvecCatalogues } from '../../grammaire/raffinement';
 import { ecartsDeCouverture } from '../../grammaire/ecarts-de-couverture';
 
 export const file = 'crew-morale.json';

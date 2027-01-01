@@ -101,9 +101,9 @@ export function reprendreLeHeros(
 ): { heros: Combatant; succession: EtatDeSuccession } {
   const retire = etatDuHerosRetire(s, heros.id);
   if (!retire || retire.sortie) return { heros, succession: s };
-  const retires = { ...s.retires };
-  delete retires[heros.id];
-  return { heros: { ...heros, ...retire }, succession: { ...s, retires } };
+  const { retires = {}, ...sans } = s;
+  const { [heros.id]: _revenu, ...autres } = retires;
+  return { heros: { ...heros, ...retire }, succession: { ...sans, ...(Object.keys(autres).length ? { retires: autres } : {}) } };
 }
 
 type CampagneDesSuccessions = Pick<Jeu, 'net' | 'participantsDeCampagne' | 'joueurLocal' | 'succession'>;

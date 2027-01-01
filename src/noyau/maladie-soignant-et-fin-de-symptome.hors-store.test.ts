@@ -21,7 +21,7 @@ import { applyOps } from '../engine/ops';
 import { cureDiseases } from '../engine/rest';
 import { calculerLesTestsDExposition } from './expositionAMaladie';
 import { preparerLEntretienQuotidien } from './horloge';
-import { ouvrirLesContagions } from './combat/finDeCombat';
+import { ouvrirLesContagions } from './combat/contagionsDeFin';
 import { arena } from './mapSpec';
 import { registerScene } from './monde/registreDesScenes';
 import type { SceneEntity } from './monde/scene';

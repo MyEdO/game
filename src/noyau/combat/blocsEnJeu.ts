@@ -1,10 +1,11 @@
 /** LES BLOCS EN JEU : ceux que le groupe a encore à battre, et la bataille qui se poursuit sans lui. MyEdO/game#5210 */
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
-import { isOutOfAction } from '../../engine/conditions';
+import { isOutOfAction } from '../../engine/poseDesEtats';
 import { ciblesDeLAcharne } from '../../engine/psychology';
 import { adverseAuGroupe, campOf, CAMPS_ADVERSES, type Camp, type CampDeLaRencontre } from '../../engine/relations';
 import { blocDuCamp } from '../blocs';
-import type { BattleState, Jeu } from '../etat';
+import type { BattleState } from '../etatDeBataille';
+import type { Jeu } from '../etat';
 import type { Get } from '../flowTypes';
 import { blocsAdversesAuCombat } from '../objectifDeBataille';
 import { bandeTenue } from '../sieges';

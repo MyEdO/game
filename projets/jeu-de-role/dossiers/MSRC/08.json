@@ -1,0 +1,206 @@
+{
+  "lecture": {
+    "date": "2027-01-01",
+    "commit": "9c1970140b690135a7d8f015318be39eb8876ba8"
+  },
+  "imperatifs": [],
+  "beats": [
+    {
+      "id": "b1",
+      "titre": "Les rencontres du Reik, tirées au dé du jour",
+      "statut": "optionnel",
+      "preuveDuStatut": "« lancez 1d10 »",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "MSRC 37 l.5"
+      ]
+    },
+    {
+      "id": "b2",
+      "titre": "Croiser un navire marchand",
+      "statut": "optionnel",
+      "preuveDuStatut": "Table de rencontres.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "MSRC 37 l.13-21"
+      ]
+    },
+    {
+      "id": "b3",
+      "titre": "La belle prise",
+      "statut": "optionnel",
+      "preuveDuStatut": "Table de rencontres.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "MSRC 37 l.71"
+      ]
+    },
+    {
+      "id": "b4",
+      "titre": "Une fête sur l'eau",
+      "statut": "optionnel",
+      "preuveDuStatut": "Table de rencontres.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "MSRC 37 l.97-99"
+      ]
+    },
+    {
+      "id": "b5",
+      "titre": "Une personne d'importance",
+      "statut": "optionnel",
+      "preuveDuStatut": "Table de rencontres.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "MSRC 37 l.125-147"
+      ]
+    },
+    {
+      "id": "b6",
+      "titre": "Le bateau-théâtre et la fugueuse",
+      "statut": "optionnel",
+      "preuveDuStatut": "Table de rencontres.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "MSRC 37 l.151-159"
+      ]
+    },
+    {
+      "id": "b7",
+      "titre": "Le médecin ambulant",
+      "statut": "optionnel",
+      "preuveDuStatut": "Table de rencontres.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "MSRC 37 l.179-203"
+      ]
+    },
+    {
+      "id": "b8",
+      "titre": "Le prototype nain",
+      "statut": "optionnel",
+      "preuveDuStatut": "Table de rencontres.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "MSRC 37 l.207-211"
+      ]
+    },
+    {
+      "id": "b9",
+      "titre": "L'expédition et sa relique",
+      "statut": "optionnel",
+      "preuveDuStatut": "Table de rencontres.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "MSRC 37 l.235-253"
+      ]
+    },
+    {
+      "id": "b10",
+      "titre": "Les pèlerins",
+      "statut": "optionnel",
+      "preuveDuStatut": "Table de rencontres.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "MSRC 37 l.271-275"
+      ]
+    },
+    {
+      "id": "b11",
+      "titre": "Un navire à la dérive",
+      "statut": "optionnel",
+      "preuveDuStatut": "Table de rencontres.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "MSRC 37 l.297-303"
+      ]
+    }
+  ],
+  "pointsAuMJ": [],
+  "indices": [],
+  "secrets": [],
+  "declencheurs": [],
+  "pnj": [
+    {
+      "id": "pnj1",
+      "nom": "Elias et Mia Answell, Sofia Fischer, Uwe Wasserhund, Emelia Luneburg, Simone l'Escalier, Sigrund Dopplewasser, Sven Barbedrue, Bella Siffletdecorne, Agrin Losburg, Krazold Poignefer",
+      "role": "les gens de la table",
+      "motivation": "chacun la sienne",
+      "ref": [
+        "MSRC 37 l.25",
+        "MSRC 37 l.47",
+        "MSRC 37 l.65",
+        "MSRC 37 l.103",
+        "MSRC 37 l.163",
+        "MSRC 37 l.185",
+        "MSRC 37 l.215",
+        "MSRC 37 l.243",
+        "MSRC 37 l.279",
+        "MSRC 37 l.307"
+      ]
+    }
+  ],
+  "lieux": [],
+  "textes": [],
+  "tests": [],
+  "rencontres": [],
+  "recompenses": [],
+  "etats": [],
+  "dureeEtDifficulte": [],
+  "matiereCompagnons": []
+}

@@ -1,6 +1,7 @@
 import { nomDe } from '../../engine/nom';
 import { chainStep } from '../enchainerEtape';
-import type { Jeu, BattleState } from '../etat';
+import type { Jeu } from '../etat';
+import type { BattleState } from '../etatDeBataille';
 import type { Get, Set as SetFn } from '../flowTypes';
 import type { CascadeStep, CascadeRoll } from '../pendings/cascade';
 import type { RituelEnCours } from '../pendings/incantation';
@@ -9,15 +10,19 @@ import { entiteDAction, evDuGeste, journaliser, prolonger } from '../combatLog';
 import { t as tr } from '../../i18n';
 import { porteurEnVue } from '../visionDuGroupe';
 import type { Applique } from '../../engine/faits';
+import { direLElan } from '../../engine/elan';
 import type { ModLine } from '../../engine/combat';
-import { attackTestOf, tirInterdit } from '../../engine/combat';
+import { attackTestOf, tirInterdit } from '../../engine/modeDeCombat';
 import { lignesDeRechargeDeLObjet } from '../../engine/qualities/dispatch';
 import { testDeRegle } from '../../engine/reglesChiffrees';
 import { campGain } from './advantagePool';
 import { courseGratuite, coutDeLAction } from '../refusDuTour';
 import { reloadGrantsAssessAdvantage } from '../../engine/combatFeatures/dispatch';
-import type { MagieDuTest, FocusResult, SpellLike } from '../../engine/magic';
-import { sourcesDeFocalisation, auVentDuLieu, critiqueEtMaladresseDeFocalisation } from '../../engine/magic';
+import type { MagieDuTest } from '../../engine/magic';
+import type { FocusResult } from '../../engine/testDeMagie';
+import type { SpellLike } from '../../engine/canauxDeMagie';
+import { sourcesDeFocalisation, auVentDuLieu } from '../../engine/magic';
+import { critiqueEtMaladresseDeFocalisation } from '../../engine/testDeMagie';
 import { applyOps } from '../../engine/ops';
 import { retirerLesInvocations, retirerLesInvocationsEnScene } from '../summonFlow';
 import { isDoubleRoll } from '../../engine/tests';
@@ -68,9 +73,10 @@ import { adjacentAuMeneur } from '../effets/environnement';
 import { changerLesZones } from '../effets/echeances';
 import { aiDriven, withActingSeat } from '../netOwnership';
 import { siegeDe } from '../sieges';
-import { jouerLesFinsDEffet } from './triggeredTest';
-import { jouerPourLIA } from '../cascade';
-import { monoStep, idDansLaSequence, participantsDuJet, ouvrirLEtape, openChoice } from '../rollSeam';
+import { jouerLesFinsDEffet } from './testsSubis';
+import { jouerPourLIA } from '../piloteDeCascade';
+import { monoStep, idDansLaSequence, ouvrirLEtape, openChoice } from '../rollSeam';
+import { participantsDuJet } from '../jetDeGroupe';
 import type { BuiltCascadeStep } from '../stepBrand';
 import { entreeDeGeste } from '../../engine/journal';
 import type { EntreeDuJournal } from '../../engine/journal';
@@ -250,10 +256,10 @@ export function appliquerLaRecharge(get: Get, set: SetFn, step: CascadeStep & { 
   const arme = garanti([...porteur.weapons, porteur.mannedPoste && mannedPosteWeapon(porteur, porteur.mannedPoste, cat)].find((w) => w && (w.uid ?? '') === step.meta?.arme), String(step.meta?.arme), 'arme rechargée');
   const indice = garanti(step.extendedDrTarget, step.id, 'indice de la recharge');
   const { total, done } = progresDeRecharge({ ...step.result, isDouble: isDoubleRoll(step.result.roll) }, reloadProgressOf(porteur, arme), indice, jeteur, arme, cat);
-  if (step.result.success && reloadGrantsAssessAdvantage(jeteur, cat)) campGain(get, jeteur, 1, 'contenu');
+  const gain = step.result.success && reloadGrantsAssessAdvantage(jeteur, cat) ? campGain(get, jeteur, 1, 'contenu') : null;
   const participants = participantsDuJet(step);
   const payeurs = [porteur.id, ...(regleActive('recharge-aidant-depense-son-action', cat) === true ? participants : participants.slice(0, 1))];
-  return finirLaRecharge(get, set, porteur, arme, { cumul: total, indice, chargee: done }, payeurs, step.meta?.source);
+  return [...direLElan(jeteur, gain), ...finirLaRecharge(get, set, porteur, arme, { cumul: total, indice, chargee: done }, payeurs, step.meta?.source)];
 }
 
 /** Le Sort `spellId` de `casterId` prend fin sur `porteurs` : ses effets et ses États, ses zones, celles des scènes quittées comprises, ses invoqués, puis la fin de ses

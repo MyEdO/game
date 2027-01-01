@@ -10,9 +10,9 @@ import type { Catalogue, EntreeDuDataset } from '../../data/schemas/catalogue/ca
 import { catalogueDu } from '../../engine/catalogueDu';
 import type { Flow } from '../../data/schemas/defs-scenes/effets';
 import { possesses } from '../../engine/skills';
-import type { RaisonDuRefus } from '../../engine/journal';
+import type { RaisonDuRefus } from '../../engine/raisonsDuRefus';
 import type { Combatant } from '../../engine/types';
-import type { ActivityDef } from '../../engine/activities';
+import type { ActivityDef } from '../../engine/equipageDEtape';
 import { refCouvre } from '../../data/schemas/grammaire/ref';
 import { garanti } from '../../lib/garanti';
 import { dataLabel } from '../../data/schemas/dataLabel';

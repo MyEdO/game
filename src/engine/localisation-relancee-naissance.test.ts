@@ -1,7 +1,7 @@
 import { hitLocationByShape } from './localisationDuCoup';
 import { elanFixe } from './elan.testkit';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { resolveMelee } from './combat';
+import { resolveMelee } from './toucheResolue';
 import { setRule, resetRule } from './policy';
 import type { RNG } from './dice';
 import type { Combatant, Weapon } from './types';

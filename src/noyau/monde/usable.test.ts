@@ -4,12 +4,13 @@
  * Les scènes sont FABRIQUÉES ici (doctrine : jamais une scène de campagne UTILISÉE comme fixture).
  */
 import { describe, expect, it } from 'vitest';
-import { emptyScene, type ActionAuthoree, type Scene, type SceneEntity } from './scene';
+import { type ActionAuthoree, type Scene, type SceneEntity } from './scene';
 import { placesJouables, seatSlotsOf } from './seating';
 import { actionsDe, actionsAuthorees, cleActionJouee, cleFeuilleRamassee, estUtilisable, marquesDuMonde, ACTION_FOUILLER, ACTION_RAMASSER } from './usable';
 import { marqueDuDeclencheur } from './decouvertePorteSecrete';
 import type { ItemInstance } from '../../engine/types';
 import { t } from '../../i18n';
+import { emptyScene } from './sceneNeuve';
 
 /** Meuble de référence du catalogue app-owned : 4 places cardinales. */
 const TABLE = 'table-ronde-4-tabourets';

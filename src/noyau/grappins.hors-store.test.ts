@@ -25,7 +25,7 @@ import { estAmarree } from './grappins';
 import { degatsDEnfoncement } from '../engine/woundsCalc';
 import { porteurDeCritique } from '../engine/critical';
 import { estUnHeros, campOf } from '../engine/relations';
-import { isOutOfAction } from '../engine/conditions';
+import { isOutOfAction } from '../engine/poseDesEtats';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { ligneDe } from '../engine/modLine.testkit';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';

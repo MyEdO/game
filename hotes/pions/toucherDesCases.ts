@@ -3,7 +3,7 @@
  */
 import { t } from '../../src/i18n';
 import type { PartieDeLHote } from '../../src/hote/jouerLeJeu';
-import { caseDeLaCle } from '../../src/hote/projection';
+import { caseDeLaCle } from '../../src/hote/figurinesEnVue';
 import { montrerLaZone } from './mainDuJoueur';
 import type { SolDuCombat } from './plateau';
 

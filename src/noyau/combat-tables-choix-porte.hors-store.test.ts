@@ -11,28 +11,30 @@ import { instantaneAvantLeCoup } from './combat/critique';
 import { STRUCTURE_CRIT_TABLE } from './combat/critiqueDeStructure';
 import { applyBladeTrap } from './combat/piege';
 import { startDisengage } from './rompreLeContact';
-import { displayStep, tableStep } from './rollSeam';
+import { displayStep } from './etapesSansTest';
+import { tableStep } from './etapesATable';
 import { stepInteraction } from './interactionDEtape';
 import { fixtureText } from '../i18n/fixtureText';
 import { combatStakeRef } from '../data';
-import { parseQualityInstance } from '../data/refFormatLivre';
 import { setDesFixes } from '../engine/fixedDie';
 import { seedBattleRng } from './battleRng';
 import { createHero } from '../engine/character';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { ownsLocal } from './netOwnership';
 import { modalOwnerOf } from './modalArbiter';
 import { seatOwns } from './sieges';
 import type { Weapon, HitLocation, ArmourPoints } from '../engine/types';
-import type { AttackResult } from '../engine/combat';
+import type { AttackResult } from '../engine/modeDeCombat';
 import type { CascadeStep } from './pendings/cascade';
 import { MAIN_RENDUE } from './effets/marche';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
-import { cliquerSurLeCombattant } from './combatOrParty';
+import { cliquerSurLeCombattant } from './combatOrParty.testkit';
 import { MANQUE_DE_TEST, TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { fuirSousLeCoup, prendreLaVoie } from './rompreLeContact.testkit';
 import { PASSE } from './laissezPasser.testkit';
 import { attaqueEnCours } from './combat/attaqueEnCours';
+import { poserLesBlessures } from '../engine/characteristics';
+import { poserLInventaire } from '../engine/items/pose';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -96,7 +98,7 @@ describe('#1262 lot 5b — CHOIX : la charge de l’applier voyage par la décla
     const { H, E } = combat(1, 7, [0]);
     const hero = H[0];
     hero.armour = PA(3); // PA déviable partout : le choix Dévier/Subir s'offre quelle que soit la loc tirée
-    hero.wounds = blessuresDeBase(40, 40, hero);
+    poserLesBlessures(hero, blessuresDeBase(40, 40, hero));
     seedBattleRng(5);
     applyCoupCritiqueSec(banc.getState, banc.setState, hero, 33, 'double', { attackerId: E[0].id, weapon: 'Hache' }, [], E[0], instantaneAvantLeCoup(hero));
     tirerLesLocalisations(banc.getState);
@@ -125,7 +127,7 @@ describe('#1262 lot 5b — CHOIX : la charge de l’applier voyage par la décla
     const defenseur = H[0];
     const attaquant = E[0];
     const lame = { label: 'Épée', name: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [], uid: 'lame-atk', bladed: true } as unknown as Weapon;
-    const parade = { label: 'Dague-épée', name: 'Dague-épée', type: 'melee', damage: { plusBF: true, flat: 2 }, qualities: [parseQualityInstance('piege-lame')!], uid: 'parade-1' } as unknown as Weapon;
+    const parade = { label: 'Dague-épée', name: 'Dague-épée', type: 'melee', damage: { plusBF: true, flat: 2 }, qualities: [{ id: 'piege-lame' }], uid: 'parade-1' } as unknown as Weapon;
     attaquant.weapons = [lame];
     defenseur.weapons = [parade];
     // Test opposé PERDU par l'attaquant, avec un DOUBLE RÉUSSI du défenseur en PARADE (LDB 13 l.183).
@@ -161,7 +163,7 @@ describe('#1262 lot 5b — TABLES : le dé reste À POSER, la charge dit de quoi
     // est donc tenue par l'HÔTE, et le second héros par l'invité — la possession se mesure des deux côtés.
     const { H, E } = combat(2, 7, [1]);
     const hero = H[0];
-    hero.items = (hero.items ?? []).filter((i) => i.kind !== 'armor'); hero.armour = { ...SANS_PA }; // aucune PA → aucune voie de Déviation : on isole le seul tirage
+    poserLInventaire(hero, (hero.items ?? []).filter((i) => i.kind !== 'armor')); hero.armour = { ...SANS_PA }; // aucune PA → aucune voie de Déviation : on isole le seul tirage
     setDesFixes(true);
     const suspendu = applyAttackResult(banc.getState, banc.setState, E[0], hero, hache, critHit('corps'), { suite: { passe: PASSE } });
     expect(suspendu).toBe(MAIN_RENDUE);

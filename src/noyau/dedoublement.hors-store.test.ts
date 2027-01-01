@@ -1,6 +1,5 @@
 /** Le démon qui se divise en deux horreurs bleues. EDO 82 l.67 ; NDS 07 l.28 */
 import { beforeEach, describe, expect, it } from 'vitest';
-import type { AttackResult } from '../engine/combat';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import type { Combatant, Weapon } from '../engine/types';
@@ -14,6 +13,7 @@ import { applyAttackResult } from './combat/toucheDuCoup';
 import { PASSE } from './laissezPasser.testkit';
 import { spawnEnemy } from './monde/spawn';
 import { sourceDeLaGraine } from './rollSeam';
+import type { AttackResult } from '../engine/modeDeCombat';
 
 const hache: Weapon = { label: 'Hache', type: 'melee', damage: { plusBF: false, flat: 0 }, qualities: [] } as unknown as Weapon;
 let banc: Banc;

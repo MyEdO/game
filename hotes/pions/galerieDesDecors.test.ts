@@ -1,7 +1,9 @@
 // @vitest-environment jsdom
 // MyEdO/game#6457
+import { catalogueDuProcessus } from '../../src/data/catalogueDuProcessus';
+import { collectionDuCatalogue } from '../../src/data/schemas/catalogue/catalogue';
 import { afterAll, describe, expect, it, vi } from 'vitest';
-import { props, siegeEngines, structureAppearances, terrains, vehicles } from '../../src/data';
+import { props, terrains, vehicles } from '../../src/data';
 import { coqueDesPonts, grilleDesPonts } from '../../src/data/schemas/grammaire/carte-ascii';
 import { cadreDeLaCoque, cadreDeLEmpreinte } from '../../src/data/schemas/grammaire/svg';
 import { sectionsDesDecors } from '../../src/hote/galerieDesDecors';
@@ -38,6 +40,8 @@ const symetriqueAuDemiTour = (ponts: readonly string[]): boolean => {
   const cles = new Set(cases.map((c) => `${c.x},${c.y},${c.z}`));
   return cases.every((c) => cles.has(`${w - 1 - c.x},${h - 1 - c.y},${c.z}`));
 };
+
+const structureAppearances = catalogueDuProcessus()['structureAppearance.json'];
 
 describe('la galerie des décors', () => {
   it('montre chaque décor au cap S et au cap E, et marque ceux qui n’ont pas de dessin', () => {
@@ -102,7 +106,7 @@ describe('la galerie des décors', () => {
 
   const corps = [
     { section: 'vehicules', fiches: vehicles.map((v) => ({ ...v, empreinte: v.hull?.footprint ?? 1 })) },
-    { section: 'engins', fiches: siegeEngines().map((e) => ({ ...e, empreinte: e.siegeFootprint ?? 1 })) },
+    { section: 'engins', fiches: collectionDuCatalogue('siegeEngines', catalogueDuProcessus()).map((e) => ({ ...e, empreinte: e.siegeFootprint ?? 1 })) },
   ];
   it.each(corps)('montre chaque corps de la section $section entier dessiné aux caps S, E, N et O, retourné aux caps E et O, posé sur le plateau, le cadre de son empreinte à son libellé (MyEdO/game#6491, MyEdO/game#6522)', ({ section, fiches }) => {
     expect(ids(section).sort()).toEqual(fiches.map((v) => v.id).sort());

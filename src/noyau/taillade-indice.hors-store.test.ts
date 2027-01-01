@@ -17,17 +17,18 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { emitCombatEvent } from './combatEvents';
 import { createHero } from '../engine/character';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { weaponFromItem } from '../engine/items/lots';
 import type { Combatant, Weapon } from '../engine/types';
 import { applyAttackResult } from './combat/toucheDuCoup';
 import { firedWeapon } from './combat/arme';
-import type { AttackResult } from '../engine/combat';
+import type { AttackResult } from '../engine/modeDeCombat';
 import { avanceEtapeCascade } from './cascade.testkit';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { PASSE } from './laissezPasser.testkit';
+import { poserLInventaire } from '../engine/items/pose';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -136,7 +137,7 @@ describe('Taillade (XA) — l’Indice de l’arme est le COÛT en Avantages du 
 
   /** AA 53 l.11 : le sabre que le héros tient, à pied, avec la seule Spé de Corps à corps `spec`. */
   function sabreAPied(H: Combatant, spec: string): Weapon {
-    H.items = [{ ...itemFromTrappingById('sabre', idsDeTest)!, equipped: true }];
+    poserLInventaire(H, [{ ...itemFromTrappingById('sabre', idsDeTest)!, equipped: true }]);
     H.loadouts = [];
     H.skills = [...H.skills.filter((s) => s.id !== 'corps-a-corps'), { id: 'corps-a-corps', characteristic: 'capacite-de-combat', spec, advances: 10 }];
     recomputeLoadout(H);

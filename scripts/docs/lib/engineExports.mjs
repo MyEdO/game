@@ -2,7 +2,7 @@ import { ast, analyserCorpus } from '../../guards/lib/dialecte.mjs';
 // Énumération des EXPORTS PUBLICS de `src/engine`, par AST TypeScript (jamais de regex sur `export`
 // — un littéral `'export'` dans une chaîne ou un commentaire fausserait le compte). Socle PARTAGÉ de
 // `scripts/docs/build-index-moteur.mjs` (génère `docs/index-moteur.md`) et de
-// `src/data/index-moteur-ratchet.test.ts` (cliquet de la dette de JSDoc) — UNE seule mesure, jamais
+// `src/data/index-moteur-ratchet.test.ts` (garde du JSDoc des exports) — UNE seule mesure, jamais
 // deux comptages qui pourraient diverger. Même socle JSDoc que `lib/jsdocUnion.mjs` (`jsdocBody`/
 // `firstSentence`), réutilisé tel quel (générique, pas spécifique aux unions).
 import * as ts from 'typescript/ast'
@@ -39,7 +39,8 @@ function hasExportModifier(node) {
  * `kind` = 'function' | 'const' | 'class' | 'interface' | 'type' | 'enum'.
  * Périmètre MESURÉ, dit dans l'en-tête du .md généré : les ré-exports (`export { x } from …`,
  * `export * from …`) et les exports par défaut anonymes sont HORS mesure — un export public sans
- * déclaration nommée directe n'a ni ligne ni JSDoc à rapporter honnêtement.
+ * déclaration nommée directe n'a ni ligne ni JSDoc à rapporter honnêtement. Une fonction surchargée est UN export : sa
+ * première signature porte sa ligne et son rôle.
  */
 export function fileExports(path, sourceFile) {
   const text = readFileSync(path, 'utf8')
@@ -55,6 +56,7 @@ function exportsDe(path, text, sf) {
   for (const node of sf.statements) {
     if (!hasExportModifier(node)) continue
     if (EXPORT_KINDS.has(ts.SyntaxKind[node.kind]) && node.name && ts.isIdentifier(node.name)) {
+      if (ts.isFunctionDeclaration(node) && rows.at(-1)?.kind === 'function' && rows.at(-1).name === node.name.text) continue
       const kindMap = { FunctionDeclaration: 'function', ClassDeclaration: 'class', InterfaceDeclaration: 'interface', TypeAliasDeclaration: 'type', EnumDeclaration: 'enum' }
       rows.push({ name: node.name.text, file: path, line: lineOf(node), role: roleOf(node), kind: kindMap[ts.SyntaxKind[node.kind]] })
     } else if (ts.isVariableStatement(node)) {

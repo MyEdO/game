@@ -4,15 +4,15 @@ import { ouvrirLeBanc } from '../banc.testkit';
 import { hitModifiers } from './hitModifiers';
 import { reveiller, type CauseDeReveil } from './reveil';
 import { removeActiveEffects } from '../../engine/conditions';
-import { isMagicallyAsleep } from '../../engine/sommeil';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import type { Combatant } from '../../engine/types';
+import type { AttackResult } from '../../engine/modeDeCombat';
+import { faitsDe, type Applique } from '../../engine/faits';
+import { blessuresSurLeProfil, blessuresDeBase } from '../../engine/combattantDeTest.testkit';
+import { isMagicallyAsleep } from '../../engine/sommeil';
 import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
 import { applyOps } from '../../engine/ops';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
-import type { AttackResult } from '../../engine/combat';
-import { faitsDe, type Applique } from '../../engine/faits';
-import { blessuresSurLeProfil, blessuresDeBase } from '../../engine/combattantDeTest.testkit';
 
 /** Le sommeil d'un Sort dont le dormeur sursaute, ou celui d'une drogue dont le livre ne le dit pas (LDB 72 l.18). */
 const sommeil = (sursaute: boolean): GameOp[] => endormi(sursaute

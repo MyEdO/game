@@ -7,7 +7,7 @@ import type { Compagnie, Jeu } from './etat';
 import type { Get } from './flowTypes';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { Combatant } from '../engine/types';
-import { isOutOfAction } from '../engine/conditions';
+import { isOutOfAction } from '../engine/poseDesEtats';
 import { effetAgissant } from '../engine/suspension';
 import { catalogueDu } from '../engine/catalogueDu';
 import {
@@ -38,7 +38,7 @@ import {
   siegeDe,
   siegeDuCombattant,
 } from './sieges';
-import type { RaisonDuRefus } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { roundOuvertAuxSoins } from './sortieDeLEtat';
 import { premiereCompagnieTenante, sujetsDuTransfert } from './compagnies';
 import { targetingHolder } from './targetingHolder';
@@ -333,16 +333,6 @@ export function controlsCombatant(s: Jeu, c: Combatant): boolean {
   if (piloteIAAgit()) return aiDriven(s, c);
   const meneur = meneurDuTour(s, c);
   return !!meneur && pilotedByHuman(s, meneur) && !aiDriven(s, c) && ownsLocal(s, meneur.id);
-}
-
-/**
- * Le Test d'un combattant doit-il REMONTER à un humain (modale/étape de cascade influençable) plutôt
- * qu'être résolu en silence ? SOURCE UNIQUE d'escalade des jets de FIN DE ROUND / entretien : contrôle
- * HUMAIN (`pilotedByHuman`) ET cadence MANUELLE (`!cadenceAuto` : en Rapide/Auto les jets se lancent
- * seuls, sans influence, donc résolus inline comme un monstre).
- */
-export function humanControlled(s: Jeu, c: Combatant): boolean {
-  return cadenceDuSiege(s, siegeDuCombattant(s, c) ?? 0) === 'manuel' && pilotedByHuman(s, c);
 }
 
 /**
@@ -735,17 +725,18 @@ export const ROUTES: ReadonlyMap<string, Route> = buildRoutes(
     }],
     // Composition du groupe : tranchée par le geste, une fois — l'ajout par `refusDAjoutAuGroupe`, le retrait et le
     // remplacement par `refusDeComposerLeHeros`, l'engagement et la mise en réserve par `refusDEngager` et
-    // `refusDeMettreEnReserve` (`partyFlow.ts`).
+    // `refusDeMettreEnReserve` (`compositionDuGroupe.ts`).
     // La compagnie de destination d'une recrue (2ᵉ argument) en est le sujet.
     ['recruterLeHeros', { ...TOUJOURS, sujets: (_s, args) => [idArg(args[1])] }],
     ['renvoyerLeHeros', COMPOSITION_PAR_ARG0],
+    ['changerLaMutation', TOUJOURS],
     ['remplacerLeHeros', COMPOSITION_PAR_ARG0],
     ['engagerLeHeros', COMPOSITION_PAR_ARG0],
     ['mettreEnReserve', COMPOSITION_PAR_ARG0],
     // L'ouverture de la création en cours (#6048) : tout siège, le corps refusant une seconde ou l'entrée refusée (`refusDOuvrirLaCreation`).
     ['ouvrirLaCreation', TOUJOURS],
     // Le lien d'un Homme de main à son patron : le siège qui tient l'Homme de main (1ᵉʳ argument), le verdict du geste
-    // refusant un patron d'un autre siège (`refusDAffecterAuPatron`, `partyFlow.ts`).
+    // refusant un patron d'un autre siège (`refusDAffecterAuPatron`, `affectationAuPatron.ts`).
     ['affecterAuPatron', { ...PAR_ARG0, sujets: (_s, args) => [idArg(args[0]), idArg(args[1])] }],
     // L'ordre d'une compagnie au tour de campagne et l'affectation des hommes qu'elle commande, leur solde, l'indemnité qu'elle paie, ses captifs et les siens, la place qu'elle assiège ou défend, et le poste que prend un des siens : le siège qui la tient (`siegeDeLaCompagnie`), la compagnie en sujet
     // (MyEdO/game#5221).
@@ -825,7 +816,7 @@ export const ROUTES: ReadonlyMap<string, Route> = buildRoutes(
       'designerLeCreneau', 'changerDeCarriere', 'ecrireLHistorique', 'tirerLaDestinee', 'tirerSurLaFiche', 'rompreLaFaveur', 'creerLaPanoplie',
       'supprimerLaPanoplie', 'garnirLaPanoplie', 'prendreLaPanoplie', 'garnirLEmplacement', 'renommerLaPossession', 'remiserLaPossession',
       'recupererLaPossession', 'debarquer', 'monterLaBete', 'quitterLaSelle', 'detelerLaBete', 'forcerLaBete', 'menagerLaBete', 'cederLaPossession',
-      'suivreLePlanDuHeros', 'designerLeLieutenant', 'retirerLeLieutenant', 'fixerLaProgression',
+      'suivreLePlanDuHeros', 'designerLeLieutenant', 'retirerLeLieutenant', 'fixerLaProgression', 'verserUnePrime',
     ] as const).map((a) => [a, PAR_ARG0] as const),
     ...([
       'equiperLObjet', 'rangerLObjet', 'verserLaDose', 'ecrireLeParchemin', 'poserLePrisme', 'nourrirLObjet', 'libererLOccupant', 'poserLApparence', 'poserLeRangement', 'designerLObjet', 'entrainerLaProthese', 'transmettreLObjet',

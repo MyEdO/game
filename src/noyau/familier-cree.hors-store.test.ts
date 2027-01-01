@@ -6,7 +6,8 @@
 import { describe, expect, it } from 'vitest';
 import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
 import { createHero } from '../engine/character';
-import { basculerHorsDeCombat, loseWounds, poserLEtat, retirerLEtat, syncDerivedConditions } from '../engine/conditions';
+import { basculerHorsDeCombat, poserLEtat, retirerLEtat } from '../engine/poseDesEtats';
+import { loseWounds, syncDerivedConditions } from '../engine/conditions';
 import { deFixe, desDuTest } from '../engine/dice.testkit';
 import { applyContraction } from '../engine/disease';
 import { expositionSansObjet } from '../engine/expositionDeMaladie';
@@ -25,10 +26,11 @@ import { dataLabel } from '../data/schemas/dataLabel';
 import { refusDuPatient } from './acteDeSoin';
 import { humanizeSansObjet } from './codex/mots/sansObjet';
 import { humanizeRefus } from './codex/refus';
-import { contagionsDues } from './combat/finDeCombat';
-import { spellActionValue } from './monde/aiSpellValue';
+import { contagionsDues } from './combat/contagionsDeFin';
+import { spellActionValue } from './monde/valeurDUneManoeuvre';
 import { projeterLaBete } from './monde/spawn';
 import { opsAuxDes } from '../engine/opsAuxDes.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
 
 const CAT = composerLeJeu({ regles: {}, coeur: '4e' });
 const CAT_5E = composerLeJeu({ regles: {}, coeur: '5e' });
@@ -142,7 +144,7 @@ describe('les suites d’un mal magique en viennent aussi (VDM 83 l.155, l.159)'
 
 describe('seule la magie d’un Sort ou d’un objet le soigne (VDM 83 l.189-191)', () => {
   const SOIN: GameOp = { op: 'heal', amount: 2 };
-  const blesse = (c: Combatant): Combatant => { c.wounds.current = 1; return c; };
+  const blesse = (c: Combatant): Combatant => { poserLesBlessures(c, { ...c.wounds, current: 1 }); return c; };
 
   it.each([SORT, OBJET])('%s rend des Blessures', (...source) => {
     const c = blesse(bete(FICHES[1]));
@@ -207,7 +209,7 @@ describe.each(TEMOINS)('%s ne change en rien', (_nom, temoin) => {
       jouer(c, [CONTRACTER, EXPOSER], source);
       expect([source[0], malade(c), c.diseaseExposure?.length]).toEqual([source[0], [MALADIE], 1]);
       const blesse = temoin();
-      blesse.wounds.current = 1;
+      poserLesBlessures(blesse, { ...blesse.wounds, current: 1 });
       const patient = isHealable(blesse, CAT);
       jouer(blesse, [{ op: 'heal', amount: 2 }], source);
       expect([source[0], blesse.wounds.current, patient]).toEqual([source[0], 3, true]);

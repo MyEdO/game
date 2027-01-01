@@ -1,3 +1,4 @@
+import { volatilsDeCarac, passiveMods } from '../trauma';
 import { elanFixe } from '../elan.testkit';
 import { describe, it, expect } from 'vitest';
 import {
@@ -8,17 +9,17 @@ import {
   isTerritorial, flyMeters, runMultiplier, traitSeesInDark, mutationsAtSpawn,
 } from './dispatch';
 import { contreSurDefenseGagnee } from '../combatFeatures/dispatch';
-import { traitSpellDRMod } from '../magic';
+import { traitSpellDRMod } from '../testDeMagie';
 import { isPsychImmune } from '../psychology';
 import { inversionDOffice, reverseAvailable } from '../reverseToken';
-import { attackModifiers } from '../combat';
+import { attackModifiers } from '../modificateursDAttaque';
 import { ligneDe } from '../modLine.testkit';
-import { traumaCharPenalties } from '../trauma';
 import { effectiveChar } from '../characteristics';
 import { effectiveMovement } from '../encumbrance';
 import type { Combatant } from '../../engine/types';
 import { statblockToCombatant, creatureToCombatant } from '../../noyau/monde/spawn';
-import { findCreatureById } from '../../data';
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
+import { entreeDe } from '../../data/schemas/catalogue/catalogue';
 import { blessuresSurLeProfil, blessuresDeBase } from '../combattantDeTest.testkit';
 import { cibleDuTest } from '../tests';
 import { sourceDeLaGraine } from '../../noyau/rollSeam';
@@ -104,7 +105,7 @@ describe('spawn — profil dérivé des statblocks d’éditeur (LDB 77 « ajout
   it('bestiaire : trait de profil INHÉRENT non ré-appliqué (profil imprimé FINAL → zéro double-compte)', () => {
     // Le bonus de profil d'un trait INHÉRENT (Bella la Noire : Brutal +10 F) est déjà cuit dans creatures.json ;
     // un spawn normal ne met PAS les traits inhérents dans `liveTraits` → le collecteur ne les ré-applique pas.
-    const def = findCreatureById('bella-la-noire')!;
+    const def = entreeDe('creatures', 'bella-la-noire', catalogueDuProcessus())!;
     const c = creatureToCombatant(def, 'b', sourceDeLaGraine, { x: 0, y: 0 });
     expect(c.liveTraits).toBeUndefined(); // traits inhérents PAS « en direct »
     expect(effectiveChar(c, 'force')).toBe(def.char.force as number); // 41 = imprimé ; Brutal +10 NON re-compté (sinon 51)
@@ -146,11 +147,11 @@ describe('câblages moteur', () => {
     const t = { label: 'Déchirure musculaire (Majeure)', location: 'jambeG', ops: [{ op: 'charMod', characteristic: 'agilite', mod: -10 }] } as any;
     const douillet = mk({ traumas: [t] });
     const stoique = mk({ traumas: [t], traits: [{ id: 'insensible-a-la-douleur' }] });
-    expect(traumaCharPenalties(douillet, 'agilite')).toEqual([-10]);
-    expect(traumaCharPenalties(stoique, 'agilite')).toEqual([]);
+    expect(volatilsDeCarac(passiveMods(douillet, catalogueDuProcessus()), 'agilite', catalogueDuProcessus()).map((p) => p.mod)).toEqual([-10]);
+    expect(volatilsDeCarac(passiveMods(stoique, catalogueDuProcessus()), 'agilite', catalogueDuProcessus()).map((p) => p.mod)).toEqual([]);
     // … mais une AMPUTATION reste pénalisante (LDB 85 l.195) — keyée par `traumaId` (`doigt-ampute`
     // porte `amputation: true` dans `traumas.json`), jamais par le `label`.
     const ampute = mk({ traumas: [{ label: 'Doigts amputés', traumaId: 'doigt-ampute', location: 'brasD', ops: [{ op: 'charMod', characteristic: 'capacite-de-combat', mod: -5 }] } as any], traits: [{ id: 'insensible-a-la-douleur' }] });
-    expect(traumaCharPenalties(ampute, 'capacite-de-combat')).toEqual([-5]);
+    expect(volatilsDeCarac(passiveMods(ampute, catalogueDuProcessus()), 'capacite-de-combat', catalogueDuProcessus()).map((p) => p.mod)).toEqual([-5]);
   });
 });

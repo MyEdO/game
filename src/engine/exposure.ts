@@ -13,7 +13,8 @@ import {
   type ContexteDeTest,
   type ItemInstance,
 } from './types';
-import { COND, finDEffet, perteSansCritique, poserInconscientSiAbsent, poserLEtat, removeActiveEffects } from './conditions';
+import { finDEffet, perteSansCritique, poserInconscientSiAbsent, removeActiveEffects } from './conditions';
+import { poserLEtat } from './poseDesEtats';
 import { fateSaveOrDie } from './fortune';
 import { bonusDe } from './characteristics';
 import { bonusContreLesDegats } from './mitigation';
@@ -43,7 +44,9 @@ import type { ModLine } from './combat';
 import { effetsAgissants, leverLaSuspension, suspendSource } from './suspension';
 import { opsDuPorteur, passiveMods } from './trauma';
 import { renvoiDeLObjet } from './items/connaissance';
+import { COND } from './etatsNommes';
 
+/** Le degré de rigueur d'un temps, froid ou chaud. LDB 18 */
 export type ExposureSeverity = 'clement' | 'difficile' | 'extreme';
 
 /** Le personnage PORTE-t-il une protection contre les intempéries (Manteau/Cape, LDB 65 l.44) ? Capacité
@@ -84,6 +87,7 @@ export type ExposureKind = 'froid' | 'chaleur';
 /** Le volet d'Exposition que nomme le contexte d'un Test, s'il en nomme un. LDB 18 l.324-332 */
 export const voletDuContexte = (contexte: ContexteDeTest | undefined): ExposureKind | undefined =>
   (contexte === 'froid' || contexte === 'chaleur' ? contexte : undefined);
+/** Les Caractéristiques que réduit un deuxième échec d'Exposition, par volet. LDB 18 */
 export const SECOND_FAIL: Record<ExposureKind, CharKey[]> = {
   froid: ['capacite-de-combat', 'force', 'endurance', 'initiative', 'intelligence', 'force-mentale', 'sociabilite'],
   chaleur: ['capacite-de-combat', 'capacite-de-tir', 'force', 'endurance', 'initiative', 'agilite', 'dexterite', 'sociabilite'],

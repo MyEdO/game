@@ -8,14 +8,15 @@ import { z } from 'zod';
 import { nommerChamps } from './meta';
 import { sizeCategorySchema } from './valeurs/profil';
 import { conditionSurLaVue } from './mecanique/conditions';
-import { executeesDe, passifsDe } from './mecanique/opsRecursives';
+import { passifsDe } from './mecanique/declarationsRecursives';
+import { opsExecutees } from './mecanique/opsExecutees';
 
 /** Ce que subit qui se tient là, sous la Condition jugée sur lui (`when`) : dans un passage, ou sur le champ d'une bataille
  *  (`mass-battle.json › hazards`). LSS 38 l.13-27 ; ADE II 29 l.202-213 */
 export const occupantSchema = nommerChamps(z.strictObject({
   when: conditionSurLaVue('Occupant').optional(),
   passive: passifsDe().optional(),
-  maladresse: executeesDe().optional(),
+  maladresse: opsExecutees().optional(),
 }), {
   when: { label: 'Occupants visés', hint: 'Absente : tous' },
   passive: { label: 'Effets passifs', hint: 'Ce que subit l’occupant tant qu’il s’y tient' },

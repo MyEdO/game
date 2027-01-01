@@ -1,19 +1,34 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, beforeEach, expect } from 'vitest';
+import { doorAt, porteNonSecrete, setDoorOpen, setDoorRevealed } from './monde/gestesDePorte';
 import {
-  doorAt, doorKey, emptyScene, porteAuteur, porteEnJeu, porteMasquee, porteNonSecrete, porteRevelee, secretAuteur, secretKey,
-  croiseeOuverte, setDoorOpen, setDoorRevealed, verrousDeLArete, verrousMis, wallBetween, wallIsOpen, type Scene, type WallSeg,
+  doorKey,
+  porteAuteur,
+  porteEnJeu,
+  porteMasquee,
+  porteRevelee,
+  secretAuteur,
+  secretKey,
+  wallBetween,
+  wallIsOpen,
+  type Scene,
+  type WallSeg,
+  croiseeOuverte,
+  verrousDeLArete,
+  verrousMis,
 } from './monde/scene';
 import { wallSegSchema } from '../data/schemas/grammaire/arete';
-import { setDoorSchema, type Effect } from '../data/schemas/defs-scenes/effets';
+import { setDoorSchema } from '../data/schemas/defs-scenes/variantesDEffet';
+import { type Effect } from '../data/schemas/defs-scenes/effets';
 import { roomPortals } from './monde/roomPortals';
 import { buildScene } from './mapSpec';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { applyEffects } from './effets/effets';
 import { createHero } from '../engine/character';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { emptyScene } from './monde/sceneNeuve';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });

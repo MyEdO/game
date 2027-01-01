@@ -56,6 +56,16 @@ export const REGISTRIES = [
     vocabulaire: { nom: 'fonds', id: 'id', libelle: 'label' },
   },
   {
+    // Façades composées (mur, ouvertures et décors ancrés) : 1 façade = 1 fichier defs/.
+    dir: 'src/noyau/monde/facades/defs',
+    out: 'src/noyau/monde/facades/_registry.generated.ts',
+    exportName: 'facade',
+    arrayName: 'FACADE_DEFS',
+    type: 'FacadeAppearanceDef',
+    typeFrom: '.',
+    vocabulaire: { nom: 'facades', id: 'id', libelle: 'label' },
+  },
+  {
     // Couches de paysage (dessin SVG que l'hôte trace à ses couleurs, empilées en un paysage) : 1 famille = 1 fichier defs/.
     dir: 'src/data/schemas/paysages/defs',
     out: 'src/data/schemas/paysages/_registry.generated.ts',

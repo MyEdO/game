@@ -1,12 +1,13 @@
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { describe, it, expect } from 'vitest';
 import { ancreSurLaCaseLiberee, reculPerturbant, displaceSmaller } from './combatPlacement';
-import { emptyScene, type Scene } from './monde/scene';
+import { type Scene } from './monde/scene';
 import type { Terrain } from '../data/schemas/defs-scenes/scene';
 import type { JeuDuNoyau } from './machinerieDuNoyau';
 import type { Get } from './flowTypes';
 import { mk, battle } from './pionsEtages.testkit';
 import { footprintsOverlap } from './monde/footprint';
+import { emptyScene } from './monde/sceneNeuve';
 
 /**
  * Fixes z-blind #802 (reculPerturbant/displaceSmaller/nearestFreeOutside) : deux combattants superposés

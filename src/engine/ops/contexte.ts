@@ -21,10 +21,10 @@ import {
   type WeaponEnchant,
   effectRef,
 } from '../types';
-import { type Applique, type FaitDObjet, type MitigationDesBlessures, nomDeSource } from '../faits';
+import { type Applique, type FaitDAvantage, type FaitDObjet, type MitigationDesBlessures, nomDeSource } from '../faits';
 import type { EntreeDuJournal, SourceDuFait } from '../journal';
+import type { DerivationDeTouche } from '../modeDeCombat';
 import type { Cuvee } from '../brassage';
-import type { DerivationDeTouche } from '../combat';
 import type { JetPourToucher } from '../items/armure';
 import type { IssueDeTest } from '../issueDeTest';
 import type { ChaosAlign, ExposureLevel, SuiteDeCorruption } from '../corruption';
@@ -39,7 +39,9 @@ import type { NomDIndividu } from '../psych/ciblage';
 import type { ChoixDOp, OpAChoix } from '../opAChoix';
 import type { MatiereDObjet } from '../../data/schemas/grammaire/valeurs/armure';
 import type { CibleEnVue, PsychAffliction } from '../psychology';
-import { type ActorView, type Flow, type FlowTestNode, type TriggeredEffect, reecrireFlow, reecrireLesOps } from '../flowCore';
+import { type ActorView } from '../conditionsDuFlux';
+import { type Flow, type FlowTestNode, type TriggeredEffect } from '../flowCore';
+import { reecrireFlow, reecrireLesOps } from '../marcheDuFlux';
 import type { OuvreurDeTemps } from '../disease';
 import type { Formula } from './formules';
 import type { ChangementDuLieu } from '../magicEnvironment';
@@ -56,7 +58,7 @@ import { t } from '../../i18n';
 import { libelleDeValeur } from '../../data/schemas/grammaire/meta';
 import type { CodexTarget } from '../ruleRefs';
 import { dosageDe } from '../size';
-import { sourceDeLEtat } from '../conditions';
+import { sourceDeLEtat } from '../poseDesEtats';
 import { TIME_COST } from '../timeCost';
 import type { TestAuChoix } from '../../data/schemas/grammaire/mecanique/tests';
 import { voiesDuTestAuChoix } from '../voiesDuTest';
@@ -191,8 +193,10 @@ export interface OpsCtx {
   /** La forme que retient le lanceur (`formesAuChoix`), par l'id de son arme ou de sa créature ; absente : la première offerte. */
   formeChoisie?: string;
   /** EXPOSITION corruptrice (op `corruptionExposure`) de `cible` à `source`, tout abri laissé au crochet — fourni par
-   *  `noyau/corruptionFlow.crochetsDeCorruption`. Sans crochet, l'op dit le Test dû (jalon `corruption`) sans le jouer. */
+   *  `noyau/corruptionFlow.crochetsDeCorruption`. Sans crochet, l'op lève. */
   onCorruptionExposure?: (cible: Combatant, source: SourceDExposition, nature: NatureDInfluence, difficulty: Difficulty | undefined, sortie: Applique) => void;
+  /** La mutation que `cible` choisit parmi `ids` (op `rollMutation.parmi`), fourni par `noyau/corruptionFlow.crochetsDeCorruption` ; sans lui, la première. */
+  onMutationAuChoix?: (cible: Combatant, ids: readonly Id<'mutation'>[]) => void;
   /** Libellé de la source (sort/table) — ActiveEffect.label + journal ; se LIT par `nomDeSource`. */
   label?: string;
   /** ENTITÉ SOURCE des ops en cours (sort, talent, trait, objet, maladie, mutation…) — marquée sur TOUT
@@ -406,10 +410,10 @@ export interface OpsCtx {
   onPerteDAppui?: (cible: Combatant) => number;
   /** GAIN d'Avantage de l'op `gainAdvantage`, fourni par le noyau (`noyau/combat/advantagePool.ts`
    *  `campGain` : seul point de gain en combat, AA 84 l.11-13, LDB 10 l.362). Absent : `engine/elan.gagnerLElan`. */
-  onGainAdvantage?: (c: Combatant, n: number) => void;
+  onGainAdvantage?: (c: Combatant, n: number) => FaitDAvantage | null;
   /** Branché par la couche state (`campAdvantageHooks`) : DÉBITE `n` (ou tout) de l'Avantage de `c` par la porte du camp
    *  (`campSpend`), la réserve sous l'Avantage de groupe. Sans crochet (moteur pur), l'élan de la fiche. AA 84 l.36 ; CRB 116 l.15 */
-  onSpendAdvantage?: (c: Combatant, n: number | 'tout') => void;
+  onSpendAdvantage?: (c: Combatant, n: number | 'tout') => FaitDAvantage | null;
   /** Branché par la couche state en combat : reçoit l'objet de l'inventaire qu'un combattant LÂCHE (op `disarm`), déjà
    *  retiré de lui (`laisserTomber`), pour le déposer au sol à sa case. Sans crochet (moteur pur, hors combat), l'arme
    *  quitte la main et reste à son porteur (`lacherLArme`). */
@@ -485,7 +489,7 @@ export interface OpsCtx {
   /** Branché par la couche state (`noyau/porteDuDecor.crochetDeLaPorte`) : défait `nombre` verrous de la porte ou du contenant `cible`, ou
    *  referme sa porte, et rend ce qui s'écrit au journal. Sans crochet (moteur pur), l'op reste inerte. LDB 47 l.107, l.265 */
   onPorteDuDecor?: (op: Extract<GameOp, { op: 'porteDuDecor' }>, cible: Combatant, nombre: number) => EntreeDuJournal[];
-  /** Branché par la couche state (`noyau/combat/incantation.crochetDeZoneDeplacee`) : fait choisir à `cible` la case où vont les zones de son
+  /** Branché par la couche state (`noyau/combat/poseDuSort.crochetDeZoneDeplacee`) : fait choisir à `cible` la case où vont les zones de son
    *  Sort, celui de la source du contexte, ou les fait entendre à `entendueAM` sur place. Sans crochet (moteur pur), l'op reste inerte. LDB 48 l.100 ; LRCC 23 l.269 ; CRB 070 l.365 */
   onZoneDeplacee?: (cible: Combatant, ctx: OpsCtx, entendueAM?: number) => EntreeDuJournal[];
   /** Branché par la couche state (`noyau/retraitDuJeu.crochetDuRetraitDuJeu`) : sort `cible` de la rencontre, que l'effet déjà posé
@@ -504,7 +508,7 @@ export interface OpsCtx {
   /** Les cases que couvre la Zone d'Effet du Sort. LDB 47 l.28 */
   casesDeZone?: readonly { x: number; y: number; z?: number }[];
   /** Ids des combattants que le lancer laisse désigner (nœud `repartition`) : ceux que le Sort touche ou, sans zone ni
-   *  nombre de cibles, ceux à sa portée (`noyau/combat/incantation.ciblesDesignables`). VDM 39 l.186 ; Lustria 78 l.77, l.105 */
+   *  nombre de cibles, ceux à sa portée (`noyau/combat/apresLeLancer.ciblesDesignables`). VDM 39 l.186 ; Lustria 78 l.77, l.105 */
   ciblesDesignables?: readonly string[];
   /** Ids des combattants que le lancer a atteints, que garde un geste offert (`ActiveEffect.gesteOffert.cibles`) et que compte
    *  la Condition `touches`. LDB 49 l.43 ; ADE3 64 l.21 */
@@ -781,7 +785,7 @@ export const OPS_CTX_PAR_REFERENCE = ['caster', 'victime', 'hull', 'crew'] as co
  *  le nom des individus, le résolveur d'objets et les hooks de Corruption (`noyau/corruptionFlow.crochetsDeCorruption`), de perte hors coup, d'Avantage
  *  et du sol, qui reçoivent leur cible en argument, et les dés eux-mêmes (relus sur les étapes
  *  sœurs — jamais recopiés). */
-export const OPS_CTX_REBATIS = ['onMeteo', 'martyrDe', 'onTourPerdu', 'idNeuf', 'catalogue', 'resolveTrapping', 'onCorruption', 'onCorruptionExposure', 'onProjectile', 'onPerteHorsCoup', 'onBlessureCritique', 'onDissiper', 'onRevelation', 'onZoneDeplacee', 'onRetraitDuJeu', 'onSortDetourne', 'onEtatDuLieu', 'onPhenomeneADemeure', 'onConception', 'onBruit', 'onFeuDuDecor', 'onDecorAgrandi', 'onPorteDuDecor', 'onTestImpose', 'onPieceMenacee', 'onChute', 'onPerteDAppui', 'onCoqueEnFlammes', 'onRemontee', 'onTempsDeMaladie', 'onGainAdvantage', 'onSpendAdvantage', 'onLacher', 'onZone', 'onInvocation', 'onReconstitution', 'onOrdre', 'onImparfaite', 'onOups', 'onFrayeur', 'onPoussee', 'onTeleportation', 'onChoixDOp', 'onBetePossedee', 'onCavalier', 'onDon', 'nomDIndividu', 'des', 'onOccupant'] as const;
+export const OPS_CTX_REBATIS = ['onMeteo', 'martyrDe', 'onTourPerdu', 'idNeuf', 'catalogue', 'resolveTrapping', 'onCorruption', 'onCorruptionExposure', 'onMutationAuChoix', 'onProjectile', 'onPerteHorsCoup', 'onBlessureCritique', 'onDissiper', 'onRevelation', 'onZoneDeplacee', 'onRetraitDuJeu', 'onSortDetourne', 'onEtatDuLieu', 'onPhenomeneADemeure', 'onConception', 'onBruit', 'onFeuDuDecor', 'onDecorAgrandi', 'onPorteDuDecor', 'onTestImpose', 'onPieceMenacee', 'onChute', 'onPerteDAppui', 'onCoqueEnFlammes', 'onRemontee', 'onTempsDeMaladie', 'onGainAdvantage', 'onSpendAdvantage', 'onLacher', 'onZone', 'onInvocation', 'onReconstitution', 'onOrdre', 'onImparfaite', 'onOups', 'onFrayeur', 'onPoussee', 'onTeleportation', 'onChoixDOp', 'onBetePossedee', 'onCavalier', 'onDon', 'nomDIndividu', 'des', 'onOccupant'] as const;
 
 type CleClassee =
   | (typeof OPS_CTX_GELES)[number] | (typeof OPS_CTX_PAR_REFERENCE)[number]

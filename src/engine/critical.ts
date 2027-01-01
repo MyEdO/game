@@ -21,14 +21,10 @@ import { combatStakeRef, type CatalogStake } from '../data/schemas/catalogue/enj
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { garanti } from '../lib/garanti';
 import type { CodexTarget } from './ruleRefs';
-import {
-  opsDuPorteur,
-  traumaAvecConvalescence,
-  stampCriticalEscalation,
-  fireCritTriggers,
-  type SequelleNeuve,
-} from './trauma';
-import { poserEnjeu, reecrireFlow, walkFlow, type Flow, type FlowTestNode } from './flowCore';
+import { opsDuPorteur, fireCritTriggers, type SequelleNeuve } from './trauma';
+import { traumaAvecConvalescence, stampCriticalEscalation } from './evolutionDesTraumas';
+import { poserEnjeu, walkFlow, type Flow, type FlowTestNode } from './flowCore';
+import { reecrireFlow } from './marcheDuFlux';
 import type * as criticalsDef from '../data/schemas/defs/combat/criticals';
 import { suiteDesEntrees } from '../data/schemas/grammaire/cle-d-espace';
 import { auPlus } from './formule';
@@ -37,7 +33,7 @@ import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { isStructure, isEngin, isInanimate } from './structures';
 import { isVehicle, type CoqueEnVoie } from './coque';
 import { etatAZeroTenu, tableDeLaCoque } from './shipBuild';
-import { usesSuddenDeath } from './conditions';
+import { usesSuddenDeath } from './poseDesEtats';
 import { immuniseAuxCritiques } from './immunites';
 
 export type { CritTableKey, JeuDeCritique };
@@ -96,6 +92,7 @@ export function prendreAmputationsDifferees(c: Combatant): NonNullable<Combatant
  *  `critEntriesSuffered` par `applyCriticalToTarget` (escalade `onRepeat`, LDB 18 l.71). */
 export interface CritiqueDuCombattant { localisation: HitLocation; forme?: BodyShape; rangee: CodexTarget; mortelle: boolean }
 
+/** Un Coup critique tiré, avec ce que sa rangée applique au blessé. */
 export interface CriticalResolved {
   /** Les effets visent un bras du blessé, que la porte tire (`OpsCtx.membreAleatoire`), distinct de la localisation du coup.
    *  CRB 038 l.160 */
@@ -204,6 +201,7 @@ export type OrigineCritique = 'coup-critique' | 'depassement' | 'a-zero' | 'impo
 /** Cause d'un Coup Critique : double (LDB 13 l.183), Empaleuse (LDB 62 l.246), palier d'une manœuvre déclarée
  *  (AA 85 l.15), Incantation critique (LDB 46 l.28, l.30). */
 export type CauseCoupCritique = 'double' | 'empaleuse' | 'palier' | 'incantation-critique';
+/** Un Critique qu'un coup inflige : son origine et le dépassement de ses Blessures. */
 export interface CritiqueDuCoup { origine: OrigineCritique; overkill: number }
 /** Ce que `critiquesDuCoup` compte d'un coup. `current` = Blessures AVANT le coup ; `touche` : vrai pour un coup (AA 45 l.15 ;
  *  AA 77 l.22 ; MDG 70 l.5), faux pour une perte de Blessures hors d'un coup (LDB 18 l.17) ; `relance` = verdict de `relanceLaLocalisation` à la naissance du coup (LDB 18 l.53, l.55 ;
@@ -265,6 +263,7 @@ interface RegimeDePorteur {
 const toujours = (): boolean => true;
 const jamais = (): boolean => false;
 
+/** Le régime des Critiques de chaque sorte de porteur. */
 export const REGIMES_DE_PORTEUR: Record<Porteur, RegimeDePorteur> = {
   personnage: { aZeroToutCoup: false, coupCritiqueCompte: toujours, depassement: true, plafond: (jeu) => (jeu === 'aa' ? 1 : 2), coupCritiqueNu: (jeu) => jeu !== 'aa', relance: true, passageAZeroEstCoupCritique: (jeu) => jeu === 'aa', fenetre: true, clore: true },
   structure: { aZeroToutCoup: true, coupCritiqueCompte: (lost, current) => lost >= current * 0.25, depassement: false, plafond: () => 1, coupCritiqueNu: jamais, relance: false, passageAZeroEstCoupCritique: jamais, fenetre: false, clore: false },
@@ -366,6 +365,7 @@ export function critiquesDuCoup(
 const rangeesOuvertes = memoParIdentite((cat: Catalogue) =>
   new Map((cat['criticals.json'] ?? []).map((doc: CritDoc) => [doc, tableOuverte(doc.entries)])));
 
+/** Les rangées de la table de Critiques `key` du jeu `jeu`, avec leurs bornes de dé. */
 export function critTableRows(
   jeu: JeuDeCritique, key: CritTableKey, cat: Catalogue = catalogueDuProcessus(),
 ): (CritEntry & { min: number; max: number })[] {
@@ -401,7 +401,7 @@ export type TirageDuCritique = {
   /**
    * Le dé de sévérité tombé (dé de l'étape à table, dé posé, test) : c'est le dé NATUREL — le
    * modificateur de sévérité du jeu reste appliqué ICI. Un dé de sévérité tiré deux fois
-   * arrive ici déjà gardé, par la porte de garde (`rollSeam.gardeDeDeuxJets`). LDB 41 l.170 ; AA 86 l.57 ; CRB 086 l.304
+   * arrive ici déjà gardé, par la porte de garde (`etapesATable.gardeDeDeuxJets`). LDB 41 l.170 ; AA 86 l.57 ; CRB 086 l.304
    */
   forcedRoll: number; modeDeTouche?: undefined; entree?: undefined;
 } | {

@@ -3,10 +3,7 @@ import { describe, it, expect, afterEach } from 'vitest';
 import { reglerLaPartie, retablirLaPartie } from './reglesDeLaPartie.testkit';
 import type { Combatant } from '../engine/types';
 import type { AdvantagePools } from '../engine/advantagePool';
-import {
-  resolveBattement, battementEligible, battementRemoval,
-  distraireEligible, meilleurTestDuDistraire,
-} from './combatManeuvers';
+import { resolveBattement, battementEligible, battementRemoval, distraireEligible, meilleurTestDuDistraire } from './battement';
 import { fearSourceFor, sourceCombattant } from '../engine/psychology';
 import { riderFearSize } from './mount';
 import { retreatAdvantageCost, keptAdvantageOnDisengage, canDisengageWithLessAdvantage } from '../engine/combatFeatures/dispatch';

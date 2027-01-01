@@ -1,12 +1,14 @@
 /** Les gestes et les scènes communs aux essais de Rituel (`noyau/rituelFlow.ts`). VDM 12 l.3-35 */
+import { poserLInventaire } from '../engine/items/pose';
+import { emptyScene } from './monde/sceneNeuve';
+import { poserLEtat } from '../engine/poseDesEtats';
+import { COND } from '../engine/etatsNommes';
 import { expect } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { avanceEtapeCascade, draineCascade, poseSansEffet, naitreDOffice } from './cascade.testkit';
 import { createHero } from '../engine/character';
 import { itemFromTrappingById } from '../engine/items/gabarit';
-import { COND, poserLEtat } from '../engine/conditions';
-import { emptyScene } from './monde/scene';
 import { buildEncounter } from './monde/encounterAuthoring';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { garanti } from '../lib/garanti';
@@ -47,7 +49,7 @@ export function ouvrir(o: { vdm?: boolean; interlude?: boolean; domaines?: strin
   ];
   h.talents = [...h.talents, ...(o.domaines ?? ['feu']).map((spec) => ({ talentId: 'magie-des-arcanes', spec, times: 1 }))];
   h.spells = o.sorts ?? [RITUEL];
-  h.items = [...h.items ?? [], ...(o.objets ?? ['baton-de-combat']).map((x) => ({ ...garanti(itemFromTrappingById(x, idsDeTest), x, 'objet'), ...(x === 'grimoire' ? { sortsEcrits: [RITUEL] } : {}) }))];
+  poserLInventaire(h, [...h.items ?? [], ...(o.objets ?? ['baton-de-combat']).map((x) => ({ ...garanti(itemFromTrappingById(x, idsDeTest), x, 'objet'), ...(x === 'grimoire' ? { sortsEcrits: [RITUEL] } : {}) }))]);
   const banc = ouvrirLeBanc({ graine: 13, desFixes: true, etat: { party: [h] } });
   reglerLaPartie(REGLE, o.vdm === true);
   banc.actions.lancerLaScene(lePre());

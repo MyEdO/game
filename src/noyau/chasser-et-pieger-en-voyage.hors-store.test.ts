@@ -9,7 +9,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { campaignStart } from '../engine/clock';
 import { setDesFixes, resetDesFixes } from '../engine/fixedDie';
-import { stacks } from '../engine/conditions';
+import { stacks } from '../engine/pionsDEtat';
 import { faitsDe } from '../engine/faits';
 import type { Combatant } from '../engine/types';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
@@ -20,7 +20,7 @@ import { garanti } from '../lib/garanti';
 import { t } from '../i18n';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { avanceEtapeCascade, type PoseDe } from './cascade.testkit';
-import { emptyScene, type Scene } from './monde/scene';
+import { type Scene } from './monde/scene';
 import { carteEcrite } from './worldMap';
 import { lireSave, snapshotSave } from './persistance/save';
 import { marcheursEnVue } from './rolesDeMarche';
@@ -29,6 +29,7 @@ import { APPRIVOISEE, LIVRE_DE_LA_BETE, TRAITS_DE_DRESSAGE, beteDressee } from '
 import type { BatchParticipant, CascadeRoll } from './pendings/cascade';
 import { imposerLesD100 } from './battleRng.testkit';
 import { cibleDe, evaluateTest } from '../engine/tests';
+import { emptyScene } from './monde/sceneNeuve';
 
 const SOURCE = { book: 'livre-du-fourrage', page: 1 };
 const ARC = 'arc-de-fixture';

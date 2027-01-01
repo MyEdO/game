@@ -4,7 +4,7 @@ import type { CampDuJet, EntreeDuJournal, SourceDuFait } from './journal';
 import type { FaitApplique, MitigationDesBlessures, OpAppliquee } from './faits';
 import type { CodexTarget } from './ruleRefs';
 import type { CharKey, Combatant, EffectSource, HitLocation } from './types';
-import type { ToucheDuCoup } from './combat';
+import type { ToucheDuCoup } from './modeDeCombat';
 import type { CritiqueDuCombattant } from './critical';
 import type { CritiqueDuNavire } from './shipCritical';
 import type { CritiqueDeStructure } from './structureCritical';
@@ -30,7 +30,7 @@ export const PROL = (c: Pick<Combatant, 'id' | 'label' | 'camp'>, libelle: strin
   ({ sorte: 'fait', nom: nomDe(c), fait: { genre: 'effet', cible: c.id, camp: campOf(c), effetActif: { ...(entite ? { entite } : {}), libelle: dataLabel(libelle) }, valeur: 0, duree: { rounds: 1 } } });
 
 /** Vrai pour l'entrée d'une fin ou d'une prolongation d'effet actif (`FIN`, `PROL`). */
-export const estUneFinDEffet = (e: EntreeDuJournal): boolean => e.sorte === 'fait' && e.fait.genre === 'effet' && 'effetActif' in e.fait;
+export const estUneFinDEffet = (e: EntreeDuJournal): boolean => e.sorte === 'fait' && e.fait.genre === 'effet' && 'effetActif' in e.fait && e.fait.valeur !== 1;
 
 /** Les Blessures critiques que portent `entrees` (entrées `critique`), dans leur ordre. */
 export const critiquesDe = (entrees: readonly EntreeDuJournal[]): CritiqueDuCombattant[] =>

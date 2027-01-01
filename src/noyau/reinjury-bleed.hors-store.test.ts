@@ -3,15 +3,16 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { applyAttackResult } from './combat/toucheDuCoup';
 import { createHero } from '../engine/character';
-import { testScene } from '../scenes/test-fixture';
-import { stacks } from '../engine/conditions';
+import { testScene } from '../scenes/scene.testkit';
+import { stacks } from '../engine/pionsDEtat';
 import { removeSurgicalTrauma } from '../engine/trauma';
-import type { AttackResult } from '../engine/combat';
+import type { AttackResult } from '../engine/modeDeCombat';
 import type { Trauma } from '../engine/types';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { nomDe } from '../engine/nom';
 import { PASSE } from './laissezPasser.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -38,7 +39,7 @@ describe('#190 — réouverture par Dégât localisé au point d’application (
     const b = banc.getState().battle!;
     const H = b.combatants.find((c) => c.camp === 'groupe')!;
     const E = b.combatants.find((c) => c.camp === 'ennemis')!;
-    H.wounds = blessuresDeBase(20, 20, H); // grande réserve : pas de mort ni Critique d'overkill
+    poserLesBlessures(H, blessuresDeBase(20, 20, H)); // grande réserve : pas de mort ni Critique d'overkill
     H.armour = { tete: 0, corps: 0, brasG: 0, brasD: 0, jambeG: 0, jambeD: 0 } as never;
     H.traumas = [gate];
     banc.setState({ battle: { ...banc.getState().battle! } });

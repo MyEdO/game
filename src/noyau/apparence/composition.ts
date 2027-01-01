@@ -22,7 +22,8 @@ import {
 import { defDe, enfantsDe, ouverts, pasDeDonnee } from '../../data/schemas/grammaire/descente';
 import { CLES_ENVELOPPE, type CleEnveloppe } from '../../data/schemas/grammaire/document';
 import { optionsDuNoeud } from '../../data/schemas/grammaire/meta';
-import { declarationDeFeuilleDId, dansLaSousListe, espaceDe, type FeuilleDId, type Id } from '../../data/schemas/grammaire/ref';
+import { declarationDeFeuilleDId, espaceDe, type FeuilleDId, type Id } from '../../data/schemas/grammaire/ref';
+import { dansLaSousListe } from '../../data/schemas/grammaire/lectures-d-ids';
 import { INSTANCIABLE_PAR_ID } from '../../data/schemas/grammaire/sousListes';
 import type { CouleurNommee } from '../../data/schemas/materials.types';
 import type { TrappingData } from '../../data/schemas/trappings.types';
@@ -91,7 +92,7 @@ const lireAuSchema = <T>(schema: Parameters<typeof validateDocument>[0], brut: u
   return fautes ? { ok: false, fautes: fautes.map(({ chemin, message }) => ({ chemin: [...chemin], message })) } : { ok: true, valeur: brut as T };
 };
 
-/** `brut` lu au schéma de la composition (`compositionSchema`, ses règles comprises), sous `cat`. */
+/** `brut` lu au schéma de la composition (`compositionSchema`, ses règles comprises), sous `cat`. @internal */
 export const lireComposition = (brut: unknown, cat: Catalogue = catalogueDuProcessus()): LectureAuSchema<Composition> => lireAuSchema(compositionSchema, brut, cat);
 
 export const lireCoiffureEtPieces = (brut: unknown, cat: Catalogue): LectureAuSchema<CoiffureEtPieces> =>

@@ -20,7 +20,7 @@ import { cheminDe, lireDossier } from './check-source-format.mjs'
 import { ecartDeMots, motsDe } from './reparer-mobilier.mjs'
 import { exigerRacineAtlas } from './lib/entree-atlas.mjs'
 import { EN_TETES_DE_SCHEMA, lignesDeSchema } from './lib/schema-de-progression.mjs'
-import { estLigneDeTable } from '../../src/data/schemas/source/decoupe.ts'
+import { estLigneDeTable } from '../../src/data/schemas/source/decoupe/bloc.ts'
 
 const COLONNES = 12
 const ANCRES = /<span[^>]*>\s*<\/span>/g

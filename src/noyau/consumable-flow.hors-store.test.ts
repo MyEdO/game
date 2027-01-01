@@ -6,6 +6,7 @@
  *  - les effets durables expirent à l'échéance (`purgeClockEffects`), États d'horloge compris.
  * Sur la DONNÉE RÉELLE (belladone / mystracine — LDB 71/72).
  */
+import { alcoholFailures } from '../engine/passifsDIvresse';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { nomDe } from '../engine/nom';
 import { describe, it, expect, beforeEach } from 'vitest';
@@ -14,7 +15,7 @@ import { createHero } from '../engine/character';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { seedBattleRng } from './battleRng';
 import { echoirLesEffets, echuAHorloge, hasCondition } from '../engine/conditions';
-import { alcoholFailures, dessouler, porteurDIvresse } from '../engine/drunkenness';
+import { dessouler, porteurDIvresse } from '../engine/drunkenness';
 import { testValue } from '../engine/skills';
 import { hasTrait } from '../engine/traits/dispatch';
 import { applierDe } from './cascade';
@@ -26,9 +27,10 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { resetData } from '../data/overrides';
 import { findTrappingById } from '../data';
 import type { Combatant } from '../engine/types';
-import type { BattleState } from './etat';
+import type { BattleState } from './etatDeBataille';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { idDuTest, testAvec, testOuvert } from './testDeScene.testkit';
+import { poserLInventaire } from '../engine/items/pose';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -41,7 +43,7 @@ function hero(name: string, over: Partial<Combatant> = {}): Combatant {
 function giveItem(h: Combatant, trappingId: string, uid: string): void {
   const it = itemFromTrappingById(trappingId, idsDeTest)!;
   it.uid = uid;
-  h.items = [...(h.items ?? []), it];
+  poserLInventaire(h, [...(h.items ?? []), it]);
 }
 
 beforeEach(() => {

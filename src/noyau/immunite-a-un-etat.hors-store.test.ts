@@ -11,18 +11,24 @@ import { humanizeOp } from './codex/humanize';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { entreeDe, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { COND, hasCondition, poserLEtat, projeterLesEtats, removeActiveEffects, stacks, syncDerivedConditions } from '../engine/conditions';
+import { stacks } from '../engine/pionsDEtat';
+import { hasCondition, projeterLesEtats, removeActiveEffects, syncDerivedConditions } from '../engine/conditions';
+import { poserLEtat } from '../engine/poseDesEtats';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items/gabarit';
-import { evaluateMissile, type CastResult } from '../engine/magic';
+import { evaluateMissile } from '../engine/testDeMagie';
+import { type CastResult } from '../engine/magic';
 import { nomDe } from '../engine/nom';
 import { applyOps } from '../engine/ops';
 import { opSansObjet } from '../engine/ops/sansObjet';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { drFixe } from '../engine/tests.testkit';
-import type { Combatant } from '../engine/types';
-import { testScene } from '../scenes/test-fixture';
+import type { Combatant, ItemInstance } from '../engine/types';
+import { testScene } from '../scenes/scene.testkit';
 import { PASSE } from './laissezPasser.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
+import { poserLInventaire } from '../engine/items/pose';
+import { COND } from '../engine/etatsNommes';
 
 const source = { book: 'livre-de-test', page: 1 };
 const objet = { type: 'trappings', accord: 'masculin', categorie: 'trapping', subType: { id: 'possessions-diverses' }, availability: null, price: null, qualities: [], source };
@@ -61,12 +67,12 @@ const PROTEGER: GameOp = { op: 'conditionWard', etats: ['en-flammes'] };
 const REFUS = { op: 'condition', etat: 'en-flammes' };
 const ctx = () => ({ auteurId: null, idNeuf: idsDeTest, catalogue: CAT });
 const porte = (id: string) => ({ ...itemFromTrappingById(id, idsDeTest, undefined, undefined, CAT)!, uid: `${id}-1`, equipped: false });
-const porteur = (items: Combatant['items'] = []) => combattantDeTest({ id: 'p', items });
+const porteur = (items: readonly ItemInstance[] = []) => combattantDeTest({ id: 'p', items });
 const sousProtection = () => { const c = porteur(); applyOps(c, [PROTEGER], { ...ctx(), defaultDurationRounds: 3 }); return c; };
 
 describe('un objet possédé immunise son porteur à l’État qu’il nomme (EERC 008 l.41)', () => {
   /** Le Projectile de feu, par le chemin du jeu, sur un ennemi qui possède `items`. */
-  function projeterSur(items: Combatant['items']): Combatant {
+  function projeterSur(items: readonly ItemInstance[]): Combatant {
     const heros = combattantDeTest({ id: 'h', camp: 'groupe', wounds: blessuresDeBase(20) });
     const banc = ouvrirLeBanc({ catalogue: CAT, graine: 2, etat: { party: [heros] } });
     banc.getState().lancerLaScene(testScene());
@@ -76,8 +82,8 @@ describe('un objet possédé immunise son porteur à l’État qu’il nomme (EE
     const { combatants } = banc.getState().battle!;
     const lanceur = combatants.find((c) => c.camp === 'groupe')!;
     const cible = combatants.find((c) => c.camp === 'ennemis')!;
-    cible.wounds = blessuresDeBase(40, 40, cible);
-    cible.items = items;
+    poserLesBlessures(cible, blessuresDeBase(40, 40, cible));
+    poserLInventaire(cible, items);
     const lance: CastResult = { cast: true, roll: 21, target: 70, sl: drFixe(2), isCritical: false, isFumble: false };
     const sort = entreeDe('spells', TRAIT_DE_FEU.id, CAT)!;
     applyCast(banc.getState, banc.setState, PASSE, lanceur, [cible], sort, evaluateMissile(lanceur, cible, sort, lance), true);
@@ -85,7 +91,7 @@ describe('un objet possédé immunise son porteur à l’État qu’il nomme (EE
     return banc.getState().battle!.combatants.find((c) => c.id === cible.id)!;
   }
 
-  /** MUTATION : retirer les objets possédés d'`immuniseALEtat` (`engine/conditions.ts`) — la relique au sac ne protège plus. */
+  /** MUTATION : retirer les objets possédés d'`immuniseALEtat` (`engine/poseDesEtats.ts`) — la relique au sac ne protège plus. */
   it('le Projectile blesse le porteur de la relique sans l’enflammer, et enflamme qui ne l’a pas', () => {
     const avec = projeterSur([porte(RELIQUE.id)]);
     const sans = projeterSur([]);
@@ -95,7 +101,7 @@ describe('un objet possédé immunise son porteur à l’État qu’il nomme (EE
 });
 
 describe('la porte de pose refuse l’État et le dit', () => {
-  /** MUTATION : retirer la garde de `poserLEtat` (`engine/conditions.ts`) — l'État se pose. */
+  /** MUTATION : retirer la garde de `poserLEtat` (`engine/poseDesEtats.ts`) — l'État se pose. */
   it('`poserLEtat` ne pose rien et rend la raison ; un autre État se pose', () => {
     const c = porteur([porte(RELIQUE.id)]);
     expect(poserLEtat(c, 'en-flammes', 2, CAT, { auteur: null })).toEqual([{ sorte: 'sansObjet', nom: nomDe(c), raison: REFUS }]);
@@ -130,7 +136,7 @@ describe('la porte de pose refuse l’État et le dit', () => {
 });
 
 describe('tout porteur de passifs porte l’immunité, à tout État du catalogue', () => {
-  /** MUTATION : retirer les Traits d'`immuniseALEtat` (`engine/conditions.ts`) — le Trait inhérent ne protège plus. */
+  /** MUTATION : retirer les Traits d'`immuniseALEtat` (`engine/poseDesEtats.ts`) — le Trait inhérent ne protège plus. */
   it.each<[string, Partial<Combatant>]>([
     ['un Trait inhérent', { traits: [{ id: TRAIT.id }] }],
     ['un Talent', { talents: [{ talentId: TALENT.id, times: 1 }] }],

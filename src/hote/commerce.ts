@@ -46,7 +46,7 @@ import {
 } from './elements';
 import { fenetreDuCombat } from './fenetreDeCombat';
 import type { FenetreADessiner } from './gestes';
-import type { Projection } from './projection';
+import type { Projection } from './formesDeLaProjection';
 import { NOM_DE_VERBE } from './verbes.generated';
 
 type Partie = Jeu & { readonly catalogue?: Catalogue };

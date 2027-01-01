@@ -29,10 +29,12 @@ import { join, resolve } from 'node:path'
 import { CODE_DIFFERE } from '../guards/lib/codesDeSortie.mjs'
 import { dateLocale } from '../guards/lib/dateLocale.mjs'
 import { numerosFermes } from '../guards/lib/fermetures.mjs'
-import {
-  INDEX, TRAVAIL, TRONC, brancheDe, cheminGit, commitSansRef, depotDe, ecartsDuTravail, ecrireArbre, fusionnesEnCours,
-  listerImage, racineDe, rebaseEntame, refusDeGit, reussi, shaDe, stagerDuTravail,
-} from '../guards/lib/gitPorte.mjs'
+import { INDEX, TRAVAIL, TRONC } from '../guards/lib/git/reperes.mjs'
+import { brancheDe, cheminGit, depotDe, fusionnesEnCours, racineDe, rebaseEntame } from '../guards/lib/gitPorte.mjs'
+import { commitSansRef, ecrireArbre, stagerDuTravail } from '../guards/lib/git/ecriture.mjs'
+import { ecartsDuTravail, listerImage } from '../guards/lib/git/images.mjs'
+import { refusDeGit, reussi } from '../guards/lib/git/verdict.mjs'
+import { shaDe } from '../guards/lib/git/histoire.mjs'
 import { verdictDePublication } from '../guards/lib/livraison.mjs'
 import { porteDeTousLesProjets } from '../guards/lib/porteDesProjets.mjs'
 import { gatesDeCi } from '../gates/gatesDeCi.mjs'

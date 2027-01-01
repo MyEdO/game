@@ -1,9 +1,9 @@
 /** Les DR que l'échange de coups ajoute au jet de chaque camp, posés sur sa ligne et repris d'elle. LDB 12 l.119-121, l.160 ; CRB 024 l.58-63 */
-import type { RollBreakdown } from './combat';
 import type { LigneDeDR } from './types';
 import { bumpSL, cibleMesuree, hydrateTR, sansCibleMesuree, sommeDesDRComptes, type CibleMesuree, type TestResult } from './tests';
 import { getTestPolicy } from './testPolicy';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import type { RollBreakdown } from './modeDeCombat';
 
 /** Un jet et la ligne qui le décrit. */
 type JetEtLigne = [TestResult, RollBreakdown];

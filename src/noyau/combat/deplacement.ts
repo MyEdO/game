@@ -1,7 +1,8 @@
 import { nomDe } from '../../engine/nom';
 import type { FabriqueDId } from '../../engine/fabriqueDId';
 import type { IdDIntention } from '../designations';
-import type { Jeu, BattleState, AllureDeLIA } from '../etat';
+import type { Jeu } from '../etat';
+import type { BattleState, AllureDeLIA } from '../etatDeBataille';
 import type { Get, Set as SetFn } from '../flowTypes';
 import type { FreeAttackFreeze } from '../pendings/gels';
 import type { FileDeFrappes } from '../pendings/fuite';
@@ -11,14 +12,14 @@ import { journaliser } from '../combatLog';
 import { t as tr } from '../../i18n';
 import { entreeDeFait } from '../../engine/faits';
 import type { Applique, FaitDAvantage } from '../../engine/faits';
-import { issuesSelonLaTaille, GRAPPLE_TEST_CTX, baseTestModLines } from '../../engine/combat';
+import { issuesSelonLaTaille, GRAPPLE_TEST_CTX } from '../../engine/combat';
+import { baseTestModLines } from '../../engine/modificateursDAttaque';
 import { effectiveTalents } from '../../engine/talentsPossedes';
 import { testDeRegle } from '../../engine/reglesChiffrees';
 import { meleeReachTiles } from '../../engine/engagement';
 import type { IssueDEmpoignade } from '../../engine/grapple';
 import { elanDe } from '../../engine/elan';
-import { parUnBienDeLaCible } from '../../engine/magic';
-import { entreeDe, regleActive } from '../../data/schemas/catalogue/catalogue';
+import { regleActive } from '../../data/schemas/catalogue/catalogue';
 import { groupAdvantage } from '../../engine/advantagePool';
 import { campSpend } from './advantagePool';
 import { sizeGap } from '../../engine/size';
@@ -45,8 +46,9 @@ import { apercoit } from '../../engine/perception';
 import { campOf } from '../../engine/relations';
 import { unarmedWeapon } from '../../engine/items/mainsNues';
 import { mouvementDeVol } from '../../engine/encumbrance';
-import { isOutOfAction, peutPrendrePourCible, COND, isActionLocked, poserLEtat } from '../../engine/conditions';
-import type { EtatTestCtx } from '../../engine/conditions';
+import { isOutOfAction, poserLEtat } from '../../engine/poseDesEtats';
+import { peutPrendrePourCible, isActionLocked } from '../../engine/conditions';
+import type { EtatTestCtx } from '../../engine/porteeDUnTest';
 import { casesContiennent, casesCouvrent, zoneTraversee, zonesEnJeu, milieuDeLaZone } from '../monde/zones';
 import type { BattleZone } from '../monde/zones';
 import type { IssueDeTest } from '../../engine/issueDeTest';
@@ -90,6 +92,7 @@ import { reachable, enCourant, fleeReachable, nApprochePas, pathTo, tileKey, til
 import type { MoveEnv, Pt } from '../monde/path';
 import { casesDansLaPortee, distanceEntre, porteeEnCases } from '../../engine/grid';
 import { adversairesDe } from '../monde/ai/frappe';
+import { doctrineDe, pickDoctrine } from '../monde/aiDoctrine';
 import { chooseEnemyAction } from '../monde/ai';
 import { nouveauMemoDeLaDecision } from '../monde/ai/contrat';
 import type { EnemyAction, EnemyTurnInput } from '../monde/ai/contrat';
@@ -102,28 +105,20 @@ import { objetDuNarratif } from '../monde/resolveursDuNarratif';
 import { controlsCombatant } from '../netOwnership';
 import { runCombatFlow } from './triggeredTest';
 import { rollFrozenOpposedAttacker } from './jetDuTestDeclenche';
-import { refusDuPrixDeLEmpoignade, testDeCombatBrut } from '../combatManeuvers';
+import { refusDuPrixDeLEmpoignade } from '../effetsDeManoeuvre';
+import { testDeCombatBrut } from '../battement';
 import type { Flow } from '../../data/schemas/defs-scenes/effets';
 import { refuserGeste } from '../refusVisible';
 import { monoStep, idDansLaSequence, choiceStep, ouvrirLEtape } from '../rollSeam';
 import type { BuiltCascadeStep } from '../stepBrand';
-import type { RaisonDuRefus } from '../../engine/journal';
+import type { RaisonDuRefus } from '../../engine/raisonsDuRefus';
 import { effetAgissant, suspendSource } from '../../engine/suspension';
 import { conditionsTenues } from '../soldeDuJet';
 import { activeCombatant, refusDuDetourne } from './arme';
 import type { JeuAvecCatalogue } from './arme';
 import { payerLesActions, APPROCHE_KIND } from './etapes';
 import { peursDApproche, groupesDesSources } from './psychologie';
-
-/** L'actif s'il est un héros-ATTAQUANT (arme à brandir + position) — précondition PARTAGÉE des calculs
- *  d'éligibilité de cible. Un navire-coque (sans arme) renvoie null : il agit en UNITÉ (Tests d'équipage), il
- *  n'attaque pas au fusil/à l'épée → `previewAttack` n'est pas appelé sur lui (et planterait faute d'arme). */
-export function activeHeroAttacker(get: Get): Combatant | null {
-  const battle = get().battle;
-  if (!battle) return null;
-  const active = activeCombatant(battle);
-  return active && controlsCombatant(get(), active) && !!active.pos && active.weapons.length > 0 ? active : null;
-}
+import { COND } from '../../engine/etatsNommes';
 
 /** Ligne de Vue d'un SORT (LDB 46 l.124 : « sauf indication contraire, vous devez toujours être
  *  capable de voir – par exemple, avoir en Ligne de vue – votre cible ») : BINAIRE — un Sort n'est
@@ -299,22 +294,6 @@ function resoudreLaCase(get: Get, pt: Pt): MovementResolution {
   const path = cheminDuDeplacement(scene, battle, active, depart, pt, get().catalogue, { enCourse: !inWalk || undefined });
   if (!path || path.length < 2) return { status: 'bloque', reason: 'sansChemin' };
   return { status: 'possible', kind: inWalk ? 'deplacement' : 'course', path, cost: (inWalk ? reach.get(k) : runReach!.get(k)) ?? 0 };
-}
-
-/** Ennemis SANS Ligne de Vue depuis le héros actif pour un SORT (LDB 46 l.124) — même grisage
- *  que le tir, mais indépendant de l'arme portée (mode incantation). */
-export function castOutOfSightTargetIds(get: Get): Set<string> {
-  const battle = get().battle;
-  const ids = new Set<string>();
-  if (!battle) return ids;
-  const active = activeCombatant(battle);
-  if (!active || !controlsCombatant(get(), active) || !active.pos) return ids;
-  const sort = battle.selectedSpellId ? entreeDe('spells', battle.selectedSpellId, get().catalogue) : undefined;
-  for (const c of battle.combatants) {
-    if (campOf(c) === campOf(active) || isOutOfAction(c, get().catalogue) || !c.pos) continue; // camp RELATIF
-    if (!(sort && parUnBienDeLaCible(sort, active, c.id)) && (sortSansVoirSaCible(get(), active, c) || castTargetSightBlocked(get, active, c))) ids.add(c.id);
-  }
-  return ids;
 }
 
 /** Lève l'Engagement de `mover` par le sacrifice de l'Avantage, dépensé par `campSpend` : la réserve du camp en mode
@@ -673,17 +652,28 @@ export function displayedReach(get: Get<JeuAvecCatalogue>): Map<string, number> 
   return battle.reachable.size > 0 ? battle.reachable : computeMoveReach(get);
 }
 
+/** Au bout de sa course en `to`, l'acteur d'`input` est-il à portée de charge (`chargeDe`) de plus d'adversaires qu'ils ne sont des siens, lui
+ *  compris, à le soutenir ? Jamais pour qui agit encore après sa course (`courseGratuite`), un frénétique ni une doctrine sans `soutien`. Politique maison. Pure. */
+function offertAuBout(input: EnemyTurnInput, to: Pt, chargeDe: (c: Combatant) => number, cat: Catalogue): boolean {
+  const { enemy, squad = [], scene } = input, adversaires = adversairesDe(input);
+  const { soutien } = doctrineDe(pickDoctrine(enemy, squad, [...adversaires], cat), cat);
+  if (soutien === undefined || courseGratuite(enemy, cat) || isFrenzied(enemy)) return false;
+  const loin = (c: Combatant): number => (c.pos ? distanceEntre(echelleDe(scene), to, c.pos) : Infinity);
+  return adversaires.filter((h) => loin(h) <= chargeDe(h)).length > 1 + squad.filter((c) => loin(c) <= soutien).length;
+}
+
 /**
  * L'ALLURE de l'approche de l'IA (LDB 15 l.35-41), sa DÉCISION seule : la Marche si elle amène au contact ; sinon une
  * CHARGE dans la zone du joueur (`budgets.charge`) qui y amène ; sinon une COURSE dans sa zone nominale
- * (`budgets.course`), dont l'étape se joue au geste (`ouvrirLaCourse`), plus loin que la Marche. Un budget `null` :
+ * (`budgets.course`), dont l'étape se joue au geste (`ouvrirLaCourse`), plus loin que la Marche, sauf à s'y offrir (`offertAuBout`). Un budget `null` :
  * l'allure que la porte du joueur refuse (`budgetsDAllure`) ; `chargeVers`, celui de la Charge vers une cible élue. Une marche au but
  * (`versLeBut`) ne charge pas ; qui ne marche vers personne peut encore bondir (`MoveEnv.enElan`, LDB 85 l.63 ; CRB 115 l.37). `auContact` : le plan finit au contact de sa cible. Pure.
  */
 export function aiApproachPlan(
   input: EnemyTurnInput,
   action: EnemyAction,
-  budgets: { charge: number | null; course: number | null }, chargeVers: (cible: Combatant) => number, cat: Catalogue = catalogueDuProcessus(),
+  budgets: { charge: number | null; course: number | null }, chargeVers: (cible: Combatant) => number, chargeDe: (adversaire: Combatant) => number,
+  cat: Catalogue = catalogueDuProcessus(),
 ): { plan: EnemyAction; allure: AllureDeLIA; auContact: boolean } {
   const enemy = input.enemy;
   const adversaires = adversairesDe(input);
@@ -706,7 +696,8 @@ export function aiApproachPlan(
   if (elue && chargeVers(elue) < budgets.charge!) charge = chargeA(chargeVers(elue)); // DPG 34 l.325
   if (charge?.kind === 'deplacement' && !charge.versLeBut && atContact(charge)) return { plan: charge, allure: 'charge', auContact: true };
   const run = budgets.course != null && budgets.course > input.movement ? chooseEnemyAction({ ...vite, movement: budgets.course }) : action;
-  if (run.kind === 'deplacement' && (action.kind !== 'deplacement' || tileKey(run.to.x, run.to.y, run.to.z ?? 0) !== tileKey(action.to.x, action.to.y, action.to.z ?? 0)))
+  if (run.kind === 'deplacement' && (action.kind !== 'deplacement' || tileKey(run.to.x, run.to.y, run.to.z ?? 0) !== tileKey(action.to.x, action.to.y, action.to.z ?? 0)
+    && (run.versLeBut || !offertAuBout(input, run.to, chargeDe, cat))))
     return { plan: run, allure: 'course', auContact: atContact(run) };
   // La Course ne porte pas plus loin que le plan de Marche : marcher normalement (pas d'Action gâchée).
   return none;

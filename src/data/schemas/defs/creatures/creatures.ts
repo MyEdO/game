@@ -22,7 +22,8 @@ import {
   talentDeProfilSchema,
   traitInstanceSchema,
 } from '../../grammaire/reference';
-import { affinerAvecCatalogues, ref, refOuSpec, refs, type LecturesDuRaffinement } from '../../grammaire/ref';
+import { ref, refOuSpec, refs } from '../../grammaire/ref';
+import { affinerAvecCatalogues, type LecturesDuRaffinement } from '../../grammaire/raffinement';
 import { CIBLE_D_APPARTENANCE, DECLARABLE_PAR_UN_PORTEUR } from '../../grammaire/sousListes';
 import { estObjet } from '../../../../lib/objet.mjs';
 import { cleDuTrait } from '../../../../engine/statEntry';
@@ -232,7 +233,7 @@ const raffineLArmureDecrite = (lire: LecturesDuRaffinement) => {
 
 /** Les champs qu'une variante republie : le profil imprimé du CRB 104 à 112, le prix d'achat d'une monture au
  *  CRB 094 (#6981), le profil qu'un autre livre imprime. SWC 06 ; TOS 15 ; #7378 */
-export const VARIANT_RESOLVED_FIELDS = ['source', 'desc', 'descRef', 'titre', 'char', 'traits', 'optionals', 'skills', 'talents', 'trappings', 'spells', 'purchase', 'alsoIn'] as const;
+const VARIANT_RESOLVED_FIELDS = ['source', 'desc', 'descRef', 'titre', 'char', 'traits', 'optionals', 'skills', 'talents', 'trappings', 'spells', 'purchase', 'alsoIn'] as const;
 
 const doc = document(
   'creatures',
@@ -317,7 +318,6 @@ const doc = document(
 
 export const schema = doc.schema;
 export const meta = doc.meta;
-export const cles = doc.cles;
 export const exposition = doc.exposition;
 /** L'entrée en PATCH, pour l'embarquement d'un profil ad hoc (`defs-scenes/narratif.ts`). */
 export const entreePartielle = doc.entreePartielle;

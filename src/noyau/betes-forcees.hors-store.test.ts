@@ -12,14 +12,14 @@ import { imposerLesD100, lesDesA } from './battleRng.testkit';
 import { draineCascade, draineEtapes } from './cascade.testkit';
 import { poserLaSequelle } from './incidentsDeBetes';
 import { porteurParId } from './monde/combatants';
-import { emptyScene } from './monde/scene';
 import { refusGestePossession } from './possessionsFlow';
 import { dossierDuBien } from './possessionsEnVue';
 import { reglerLaPartie } from './reglesDeLaPartie.testkit';
-import { creditBourse } from './bourseFlow';
-import { devisDeTrajet } from './travelFlow';
+import { verserEnBourse } from './bourse.testkit';
+import { devisDeTrajet } from './devisDeTrajet';
 import type { WorldMap } from './worldMap';
 import { jouerLesOpsDuMonde } from './opsDuMonde';
+import { emptyScene } from './monde/sceneNeuve';
 
 type Bete = Possession & { nature: 'bete' };
 let banc: Banc;
@@ -192,7 +192,7 @@ describe('la bête boiteuse (EDOC 043 l.24)', () => {
   it('un attelage lancé au pas de course ne l’épargne pas', () => {
     installer(30, { etapes: true });
     st().chargerLeProjet({ scenes: [scene('sa'), scene('sb')], entryId: 'sa', projet: null, worldMap: carte(30, ['diligence']) });
-    creditBourse(banc.getState, banc.setState, 'h0', { gold: 20, silver: 0, brass: 0 });
+    verserEnBourse(banc.getState, banc.setState, 'h0', { gold: 20, silver: 0, brass: 0 });
     banc.setState({ possessions: [chargee(0)] });
     poser('boiteux');
     lesDesA(3, 5, () => {

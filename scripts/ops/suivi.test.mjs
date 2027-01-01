@@ -13,7 +13,7 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { z } from 'zod'
 import { envDeDepotForge, envGitFeint, instanceDeDepot } from '../guards/lib/depotGabarit.mjs'
-import { BorneAbsente, classer } from '../guards/lib/gitPorte.mjs'
+import { BorneAbsente, classer } from '../guards/lib/git/verdict.mjs'
 import { GESTES_DU_BOARD, indexerIssues, mesurer } from './board.mjs'
 import {
   ESSAIS_D_EDITION, JOURNAL, argumentsDuSuivi, digestDuSuivi,

@@ -1,11 +1,10 @@
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
-import type { BattleState } from './etat';
+import type { BattleState } from './etatDeBataille';
 import { seedBattleRng } from './battleRng';
 import { brancherLeCatalogue, catalogueBranche } from '../engine/policy';
 import type { Combatant, TerreurSubie } from '../engine/types';
-import { emptyScene } from './monde/scene';
 import type { CascadeStep } from './pendings/cascade';
 import { applyEffects } from './effets/effets';
 import { sceneFearSources } from './encounterPsychFlow';
@@ -15,11 +14,11 @@ import { finalizeHeroDeath, instantaneAvantLeCoup } from './combat/critique';
 import { applierDe } from './cascade';
 import { avanceEtapeCascade, draineEtapes, draineEtLit } from './cascade.testkit';
 import { garanti } from '../lib/garanti';
-import { bandStep } from './rollSeam';
+import { bandStep } from './bandes';
 import { bibliothequeDe, collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { refLabel } from '../data/schemas/catalogue/libelles';
-import { ciblesDeTrauma, TRAITS_DE_TRAUMA } from '../engine/psychology';
+import { ciblesDeTrauma, TRAITS_DE_TRAUMA } from '../engine/psych/ciblesAcquises';
 import { t } from '../i18n';
 import { ciblePsy, refDeCible, type CiblePsy } from '../engine/psych/ciblage';
 import { entreeDeFait } from '../engine/faits';
@@ -27,6 +26,7 @@ import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTes
 import { nomDe } from '../engine/nom';
 import { redigerLEntree } from '../hote/journal';
 import { lesDesA } from './battleRng.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });

@@ -3,7 +3,7 @@
  * à 0 DR ; la course d'un engin emballé ; l'IA, l'écran, la reprise et la table à plusieurs. EW 18 l.31-41 ; #7491
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { poserLEtat } from '../engine/conditions';
+import { poserLEtat } from '../engine/poseDesEtats';
 import { poserLElan } from '../engine/elan';
 import { chebyshev } from '../engine/grid';
 import type { SizeCategory } from '../engine/size';

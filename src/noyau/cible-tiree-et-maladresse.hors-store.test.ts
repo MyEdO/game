@@ -6,7 +6,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
-import { triggeredEffectSchema } from '../data/schemas/grammaire/mecanique/opsRecursives';
+import { triggeredEffectSchema } from '../data/schemas/grammaire/mecanique/declarationsRecursives';
 import { createHero } from '../engine/character';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import { makeRNG } from '../engine/dice';
@@ -15,7 +15,7 @@ import type { TriggeredEffect } from '../engine/flowCore';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { cibleBrute, evaluateTest, jetPose } from '../engine/tests';
 import type { Combatant } from '../engine/types';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { seedBattleRng } from './battleRng';
 import { avanceEtapeCascade, draineCascade, draineEtapes } from './cascade.testkit';
@@ -24,7 +24,8 @@ import { applyTriggeredTestBranch } from './combat/triggeredTest';
 import { issueDeMarge, issueDeTest } from '../engine/issueDeTest';
 import type { CascadeStep } from './pendings/cascade';
 import { chargerLaSave, snapshotSave } from './persistance/save';
-import { applyTriggeredEffects } from './triggeredEffects';
+import { applyTriggeredEffects } from './declenchement';
+import { poserLesBlessures } from '../engine/characteristics';
 
 type Ciblage = TriggeredEffect['on'];
 const perte = (amount: number) => ({ kind: 'effet', effet: { type: 'ops', ops: [{ op: 'wounds', amount, ignoreTB: true, ignoreAP: true }] } }) as TriggeredEffect['flow'];
@@ -245,7 +246,7 @@ describe('`maladresse` dans la branche d’un Test de combat', () => {
     const b = banc.getState().battle!;
     const [H, E] = (['groupe', 'ennemis'] as const).map((kind) => b.combatants.find((c) => c.camp === kind)!);
     for (const c of [H, E]) {
-      c.wounds = blessuresDeBase(200, 200, c);
+      poserLesBlessures(c, blessuresDeBase(200, 200, c));
       c.characteristics['force-mentale'] = 30;
     }
     banc.setState({ battle: { ...b }, pendingCascade: null, suspendedCascades: [] });

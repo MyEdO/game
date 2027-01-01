@@ -6,7 +6,7 @@
 import { describe, expect, it } from 'vitest';
 import type { SpellData } from '../data';
 import { effectiveChar } from '../engine/characteristics';
-import { attackModifiers } from '../engine/combat';
+import { attackModifiers } from '../engine/modificateursDAttaque';
 import { blessuresDeBase, combattantDeTest, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
 import { hasCondition, tickDurations } from '../engine/conditions';
 import type { Flow, FlowTest } from '../engine/flowCore';
@@ -30,7 +30,8 @@ import { frapperAuBout, menerAuBout } from './combat/approche';
 import { voileDuLieu } from './meteoDuLieu';
 import { distanceDeCombat, losClear } from './monde/lineOfSight';
 import { poserLeGroupe } from './marcheDuGroupe';
-import { emptyScene, heightAt, type Scene, type SceneDeLaPartie, type SceneEffectZone } from './monde/scene';
+import { heightAt, type Scene, type SceneEffectZone } from './monde/scene';
+import { type SceneDeLaPartie } from './monde/sceneDeLaPartie';
 import { placerLeCouple } from './monde/spawn';
 import { discTiles, sceneZonesToBattle, zonesEnJeu, type BattleZone } from './monde/zones';
 import { surLOccupant } from './monde/zones.testkit';
@@ -39,6 +40,8 @@ import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
 import { perceivedTiles } from './visionState';
 import { PASSE } from './laissezPasser.testkit';
 import { attaqueEnCours } from './combat/attaqueEnCours';
+import { poserLInventaire } from '../engine/items/pose';
+import { emptyScene } from './monde/sceneNeuve';
 
 const AGILITE = { characteristic: 'agilite', difficulty: 'intermediaire' } as const satisfies FlowTest;
 const BLESSE = surLOccupant({ op: 'wounds', amount: 3, ignoreTB: true, ignoreAP: true });
@@ -354,7 +357,7 @@ describe('les flammes que l’on porte', () => {
   it('la torche tenue s’éteint et se range, la lanterne reste en main (ISS 12 l.19 ; LDB 74 l.56)', () => {
     const tenir = (id: string): boolean => {
       const banc = promenade(6), h = structuredClone(qui(banc, 'h')), objet = { ...itemFromTrappingById(id, idsDeTest)!, uid: id, equipped: true };
-      h.items = [objet];
+      poserLInventaire(h, [objet]);
       recomputeLoadout(h, banc.getState().catalogue);
       banc.setState((s) => ({ party: s.party.map((x) => (x.id === 'h' ? h : x)) }));
       lancer(banc, SOUFFLE, 'h');

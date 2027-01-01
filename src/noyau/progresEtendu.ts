@@ -4,34 +4,23 @@
  */
 import type { TestEtendu } from './pendings/testEtendu';
 import type { BatchParticipant, CascadeStep } from './pendings/cascade';
-import {
-  cibleDuTest,
-  isDoubleRoll,
-  issueModulee,
-  type ModulationDuJet,
-  estJete,
-} from '../engine/tests';
-import { extendedTestStep, extendedTestSteps } from '../engine/testEtendu';
+import { cibleDuTest, isDoubleRoll, estJete } from '../engine/tests';
+import { issueModulee, type ModulationDuJet } from '../engine/probabilitesDeTest';
 import { garanti } from '../lib/garanti';
 import { modulationDeLaFiche } from '../engine/apportsDeLaFiche';
 import { capaciteSurLaCompetence, reloadDRBonus } from '../engine/combatFeatures/dispatch';
 import {
   auDomaineDeFocalisation,
-  critiqueEtMaladresseDeFocalisation,
   dispelOwnSpellDR,
-  focalisationPour,
   focalisationTestee,
-  focalisationValue,
   focusCriticalDR,
   consumeMalepierre,
-  drDuJetDeFocalisation,
-  modulateurDuTestDeMagie,
   niSansFocalisation,
   auVentDuLieu,
   type CastTestModsContext,
-  type FocusResult,
-  type SpellLike,
 } from '../engine/magic';
+import { critiqueEtMaladresseDeFocalisation, drDuJetDeFocalisation, modulateurDuTestDeMagie, type FocusResult } from '../engine/testDeMagie';
+import { focalisationPour, focalisationValue, type SpellLike } from '../engine/canauxDeMagie';
 import { surFichesFigees } from '../engine/fichesFigees';
 import { cibleSoutenue } from '../engine/skills';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -39,7 +28,8 @@ import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { getTestPolicy } from '../engine/testPolicy';
 import { politiqueDIncantation } from '../engine/politiqueDIncantation';
 import { sommeDesModificateursDR, type Combatant, type Weapon } from '../engine/types';
-import { drDesEffets } from '../engine/conditions';
+import { drDesEffets } from '../engine/porteeDUnTest';
+import { extendedTestStep, extendedTestSteps } from '../engine/testEtendu';
 
 /** Le progrès du Test étendu que joue l'étape `step` après son Round, `null` tant qu'une de ses rangées n'est pas jetée : les
  *  DR du meneur et de ses aidants s'ajoutent au total partagé ; une cible nulle est un Test simple, qu'une réussite clôt.
@@ -137,7 +127,7 @@ export function roundsDeFocalisationAttendus(
   const auVent = auVentDuLieu(lanceur, sort, ctx.env, cat);
   // Les cent dés, groupés par ce que le pas en lit.
   const issues = new Map<string, { jet: { success: boolean; sl: number; roll: number }; critique: boolean; poids: number }>();
-  const moduler = modulateurDuTestDeMagie(lanceur, 'focalisation', { ...ctx, spell: sort }, cat);
+  const moduler = modulateurDuTestDeMagie(lanceur, 'focalisation', { ...ctx, spell: sort }, cat, true);
   for (let roll = 1; roll <= 100; roll++) {
     const adj = moduler(issueModulee(roll, cible, recue, undefined, policy, cat));
     const { isCritical } = critiqueEtMaladresseDeFocalisation(adj, auVent, atSea, cat);

@@ -12,27 +12,27 @@ import {
   cibleDuJetDeCombat,
   cibleDuTest,
   evaluateTest,
-  opposedReasons,
   poserLeModulateurDesJets,
-  resolveOpposed,
   reverseRoll,
-  seuilDeReussite,
-  slTier,
   jetPose,
   jeterLeDe,
   type TestResult,
 } from '../engine/tests';
-import { extendedTestStep } from '../engine/testEtendu';
+import { slTier } from '../engine/paliersDeTest';
+import { opposedReasons, resolveOpposed } from '../engine/testOppose';
+import { seuilDeReussite } from '../engine/probabilitesDeTest';
 import { setDesFixes } from '../engine/fixedDie';
 import { jetsEnVue } from './jetsEnVue';
 import { rollLine } from './ligneDeJet';
-import { applierDe, opposedCascadeRoll, oppositionDeLEtape } from './cascade';
+import { applierDe } from './cascade';
+import { opposedCascadeRoll, oppositionDeLEtape } from './jetDeLEtape';
 import { sequenceCumulsDeLaManche } from './sequenceCore';
 import { getTestPolicy } from '../engine/testPolicy';
 import { resetRule, rule, setRule } from '../engine/policy';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { regle, regleActive } from '../data/schemas/catalogue/catalogue';
-import { composeDifficulty, jeterLAttaque } from '../engine/combat';
+import { composeDifficulty } from '../engine/modificateursDAttaque';
+import { jeterLAttaque } from '../engine/combat';
 import { DIFFICULTE_PAR_DEFAUT, libelleDeDifficulte, type Combatant } from '../engine/types';
 import { unarmedWeapon } from '../engine/items/mainsNues';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
@@ -44,6 +44,7 @@ import { monoStep } from './rollSeam';
 import { cleDeFixture } from './noyau.testkit';
 import { fixtureText } from '../i18n/fixtureText';
 import { jetSeul, poserAuRound, testEtendu } from './testEtendu.testkit';
+import { extendedTestStep } from '../engine/testEtendu';
 
 const CAT_5E = catalogueDuJeu5e();
 const p5 = () => getTestPolicy(CAT_5E);

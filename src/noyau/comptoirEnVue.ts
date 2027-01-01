@@ -3,15 +3,17 @@
  * qui le manie, et ce que chaque membre y gagne une fois équipé (`essaiDe`) : son score, ses Dégâts, ses Points d'Armure, sa charge.
  * Lecteur PUR.
  */
-import type { RaisonDuRefus } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import type { Combatant, ItemInstance, VehicleData, Weapon } from '../engine/types';
 import type { Money } from '../engine/money';
-import { armeDeMainPrincipale, attackTestOf, hasWeaponGroupSkill } from '../engine/combat';
+import { armeDeMainPrincipale } from '../engine/combat';
+import { attackTestOf, hasWeaponGroupSkill } from '../engine/modeDeCombat';
 import { catalogEntryOf } from '../engine/articles';
 import { effectiveArmourAt, forceDuPorteur } from '../engine/characteristics';
 import { chargementDuVehicule } from '../engine/coque';
 import { chargeLArme } from '../engine/items/munitions';
 import { isShieldItem, isUnarmed } from '../engine/items/arme';
+import { estUneArmureDuPorteur } from '../engine/items/dotations';
 import { itemLabel } from '../engine/items/don';
 import { ficheDObjetPorte } from '../engine/items/naissance';
 import { unitesDeLObjet } from '../engine/items/inventaire';
@@ -21,7 +23,8 @@ import { mountProfileForCreature } from '../engine/mountTravel';
 import { contenanceDuNavire } from '../engine/navalTraits';
 import { profilDArme } from '../engine/weaponStats';
 import { testValue } from '../engine/skills';
-import { objetsAuMonde } from '../engine/capabilities';
+import { itemCapability, objetsAuMonde } from '../engine/capabilities';
+import { heroCombatMount } from '../engine/mountTravel';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { AcheteurPrefere } from '../data/schemas/grammaire/offreDuMarchand';
 import { memoParIdentite } from '../lib/memoParIdentite';
@@ -32,19 +35,12 @@ import { armesDuCombattant } from './equipementDessine';
 import { accordDeLObjet } from './ficheDuPorteur';
 import { refusDEquiperLHomme } from './lieutenants';
 import { echoppesDuLieu } from './lieuFlow';
-import {
-  destinatairesDesAchats,
-  lignesDAchat,
-  objetDeLArticle,
-  porteursDeLaVisite,
-  RAGOT_AU_MARCHE,
-  sellRefusal,
-  type MerchantState,
-} from './merchantFlow';
+import { destinatairesDesAchats, lignesDAchat, objetDeLArticle, porteursDeLaVisite, RAGOT_AU_MARCHE, type MerchantState } from './etalDuMarchand';
+import { sellRefusal } from './merchantFlow';
 import { marchandeurPrevu } from './negoceDeCargaison';
 import { facteurDePreference } from './preneurDeLEtal';
 import { effectifDeLaCompagnie } from './compagnies';
-import { testeurPrevu } from './rollSeam';
+import { testeurPrevu } from './jetDeGroupe';
 import { lieuDuGroupe, placeServiceMerchantId } from './worldMap';
 import { variationDuMarchandage, type SensDuPrix } from '../engine/bargain';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
@@ -68,7 +64,7 @@ export interface ChosePortee { nom: string; accord: ReturnType<typeof accordDeLO
 
 /** Ce qu'un membre ferait d'un objet : ce qu'il a déjà de cette sorte ; son Test avant (`null` : il n'a rien de tel en main) et après, et s'il en a la
  *  Spécialisation ; ses Dégâts et ses Points d'Armure avant et après ; `charge` : lui, l'objet et `pris` sur lui ; ses munitions restantes ; `gain` : ce que
- *  l'équiper lui apporte (`essaiDe`). */
+ *  l'équiper lui apporte (`essaiDe`), ou à sa monture. */
 export interface EssaiDUnMembre {
   id: string;
   nom: PlayerText;
@@ -90,7 +86,7 @@ const chose = (it: ItemInstance, cat: Catalogue): ChosePortee => ({ nom: itemLab
 
 export const sorteDeLObjet = (it: ItemInstance): SorteDObjet => {
   if (isShieldItem(it)) return 'bouclier';
-  if (it.kind === 'armor') return 'armure';
+  if (estUneArmureDuPorteur(it)) return 'armure';
   if (it.kind === 'ammo') return 'munition';
   return it.kind === 'melee' || it.kind === 'distance' ? it.kind : 'autre';
 };
@@ -119,14 +115,20 @@ const chargeUneArme = (s: Jeu, h: Combatant, it: ItemInstance, cat: Catalogue) =
 function manie(s: Jeu, h: Combatant, it: ItemInstance, cat: Catalogue): boolean {
   if (it.kind === 'melee' || it.kind === 'distance') return isShieldItem(it) || hasWeaponGroupSkill(h, weaponFromItem(it, undefined, undefined, undefined, cat), it.kind, cat);
   if (it.kind === 'ammo') return chargeUneArme(s, h, it, cat) !== undefined;
-  return it.kind !== 'armor' || (essaiDe(cat)(h)(it)?.gain ?? 0) > 0;
+  return !estUneArmureDuPorteur(it) || (essaiDe(cat)(h)(it)?.gain ?? 0) > 0;
+}
+
+/** L'objet `id` du catalogue, hors de tout étal, sa sorte et son groupe ; `null` s'il n'est pas un objet. MyEdO/game#5215 */
+export function objetDuCatalogue(id: string, cat: Catalogue): Omit<ObjetAuComptoir, 'manie'> | null {
+  const objet = objetALEtal({}, id, cat);
+  return objet && { objet, sorte: sorteDeLObjet(objet), groupe: groupeDeLObjet(objet, cat) };
 }
 
 /** L'article `id` de l'étal `m` (`ObjetAuComptoir`), `null` s'il n'est pas un objet. */
 export function objetAuComptoir(s: Jeu, m: MerchantState, id: string, cat: Catalogue): ObjetAuComptoir | null {
   const objet = objetALEtal(m, id, cat);
   if (!objet) return null;
-  return { objet, sorte: sorteDeLObjet(objet), groupe: groupeDeLObjet(objet, cat), manie: destinatairesDesAchats(s, m, cat).some((h) => manie(s, h, objet, cat)) };
+  return { objet, sorte: sorteDeLObjet(objet), groupe: groupeDeLObjet(objet, cat), manie: destinatairesDesAchats(s, m, cat, id).some((h) => manie(s, h, objet, cat)) };
 }
 
 /** Ce que montre d'elle, neuve, l'unité de l'article `cle` : la fiche d'un véhicule ou d'un navire et ce qu'il charge, le Mouvement et le port
@@ -154,7 +156,7 @@ export function essaiDUnMembre(s: Jeu, h: Combatant, it: ItemInstance, pris: rea
   const objetDe = (uid: string | undefined) => h.items?.find((i) => i.uid === uid);
   const tenue = arme && armesDuCombattant(h, cat).tenues.map((x) => x.arme).find((w) => w.type === arme.type && objetDe(w.uid) && isShieldItem(objetDe(w.uid)!) === (sorte === 'bouclier'));
   const chargee = it.kind === 'ammo' ? chargeUneArme(s, h, it, cat) : undefined;
-  const surLui = it.locs && (h.items ?? []).find((i) => i.equipped && i.kind === 'armor' && i.locs?.some((l) => it.locs!.includes(l)));
+  const surLui = estUneArmureDuPorteur(it) && it.locs && (h.items ?? []).find((i) => i.equipped && i.kind === 'armor' && i.locs?.some((l) => it.locs!.includes(l)));
   const porte = tenue ? objetDe(tenue.uid) : chargee ? objetDe(chargee.uid) : surLui;
   const pa = (c: Combatant) => Math.max(...it.locs!.map((l) => effectiveArmourAt(c, l, cat)));
   const enMain = tenue ?? (sorte === 'melee' ? armeDeMainPrincipale(h, cat) : undefined);
@@ -165,17 +167,17 @@ export function essaiDUnMembre(s: Jeu, h: Combatant, it: ItemInstance, pris: rea
     test: arme ? { valeurs: [enMain ? testDe(h, enMain) : null, testDe(apres, arme)], sait: hasWeaponGroupSkill(apres, arme, arme.type, cat) } : null,
     frappe: !porte && enMain && !isUnarmed(enMain) ? enMain.label : null,
     degats: degats === null ? null : [enMain ? degatsDe(h, enMain) : null, degats],
-    armure: it.kind === 'armor' && it.locs?.length ? [pa(h), essai ? pa(apres) : pa(h)] : null,
+    armure: estUneArmureDuPorteur(it) && it.locs?.length ? [pa(h), essai ? pa(apres) : pa(h)] : null,
     charge: essai && essai.gain > 0 ? { ...essai.apres, items: [...(essai.apres.items ?? []), ...pris] } : { ...h, items: [...(h.items ?? []), ...pris, { ...it, equipped: false }] },
     reste: it.kind === 'ammo' ? (h.items ?? []).filter((i) => i.trappingId === it.trappingId).reduce((n, i) => n + unitesDeLObjet(i), 0) : null,
-    gain: essai?.gain ?? 0,
+    gain: essai?.gain ?? (itemCapability(it, 'armureDeMonture') && heroCombatMount(h, s.possessions, cat) ? 1 : 0),
   };
 }
 
 /** Ce que chaque membre que l'achat peut nommer (`destinatairesDesAchats`) ferait de l'article `id`, au prix et au refus de sa ligne. */
 export function essaisDeLArticle(s: Jeu, m: MerchantState, id: string, cat: Catalogue): EssaiDeLArticle[] {
   const objet = objetALEtal(m, id, cat);
-  return !objet ? [] : destinatairesDesAchats(s, m, cat).map((h) => {
+  return !objet ? [] : destinatairesDesAchats(s, m, cat, id).map((h) => {
     const ligne = lignesDAchat(s, { ...m, destinataire: h.id }, cat, id).find((l) => l.id === id);
     const pris = m.cart.flatMap((c) => (c.commande ? [] : (c.pour ?? []).filter((x) => x === h.id).flatMap(() => objetALEtal(m, c.id, cat) ?? [])));
     return {

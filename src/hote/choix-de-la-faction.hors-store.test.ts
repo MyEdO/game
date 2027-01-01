@@ -9,7 +9,7 @@ import { ouvrirLeBanc } from '../noyau/banc.testkit';
 import { engage } from '../noyau/creation/engagement.testkit';
 import type { Jeu } from '../noyau/index';
 import { A, carte, D } from '../noyau/tourDeCampagne.testkit';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { t } from '../i18n';
 import type { Bouton } from './elements';
 import { factionARouvrir, zonesDeLaPartie } from './groupe';

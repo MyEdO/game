@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 // MyEdO/game#5805
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import ACTIONS from '../../src/data/actions.json';
 import {
   cadreA,
@@ -52,7 +52,9 @@ describe('le gabarit d’écran du kit', () => {
   });
 
   it('tenue, la scène reprend son échelle à chaque écran posé et à chaque taille de la fenêtre', () => {
-    tenirLaScene(document.documentElement);
+    const page = document.documentElement.appendChild(document.createElement('div'));
+    onTestFinished(() => { page.remove(); });
+    tenirLaScene(page);
     vue(1600, 900);
     const scene = poser(ecran({ nom: 'Fiche', cadres: '' })).querySelector<HTMLElement>('.scene-fixe')!;
     document.documentElement.style.setProperty('--echelle', '2');

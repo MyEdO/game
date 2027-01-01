@@ -10,13 +10,12 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { chooseEnemyAction } from './monde/ai';
 import { EnemyTurnInput } from './monde/ai/contrat';
-import { emptyScene } from './monde/scene';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { aiAvailableFreeAttack } from './combat/attaque';
 import { buildAiInput } from './combat/vueIA';
 import { isFrenzied } from '../engine/psychology';
 import { createHero } from '../engine/character';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import type { Combatant, Weapon } from '../engine/types';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import { combatReduit, heroFaceAUnEnnemi, reluDans } from './combatDeTest.testkit';
@@ -29,6 +28,8 @@ import { draineEtapes } from './cascade.testkit';
 import { defenseEnCours } from './combat/oppositionDuCoup';
 import { jouerLaDefense } from './defenseReactive.testkit';
 import { incantationEnCours } from './etapeDIncantation';
+import { poserLesBlessures } from '../engine/characteristics';
+import { emptyScene } from './monde/sceneNeuve';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) }); });
@@ -111,7 +112,7 @@ function tourDuFrenetique(distance: number, fm: number, de: number, { scene = te
 it.each([0, 1])('Frénésie IA — la gratuite part sur le plus blessé des adversaires au contact, rang %i de la liste, et se compte (LDB 21 l.33)', (rang) => {
   const party = [1, 2].map((seed) => createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: `H${seed}`, seed }));
   const { H, E: [E] } = combatReduit(banc, testScene(), party, 1);
-  H.forEach((h, i) => { h.pos = { x: 10, y: 10 + 2 * i }; h.wounds = blessuresDeBase(20, i === rang ? 15 : 20); });
+  H.forEach((h, i) => { h.pos = { x: 10, y: 10 + 2 * i }; poserLesBlessures(h, blessuresDeBase(20, i === rang ? 15 : 20)); });
   E.pos = { x: 10, y: 11 };
   E.psychState = [{ type: 'frenesie' }];
   banc.setState({ battle: { ...g().battle!, turn: g().battle!.order.indexOf(E.id), acted: true } });

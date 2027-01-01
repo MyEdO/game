@@ -6,17 +6,18 @@
  * gestes d'un objet (`gestesDeLObjet`).
  */
 import { tientSaBourse } from './lieutenants';
-import type { RaisonDuRefus } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { nomDe } from '../engine/nom';
 import type { Combatant } from '../engine/types';
-import type { GesteDAchatDeProgression } from './partyFlow';
+import type { GesteDAchatDeProgression } from './progressionDuHeros';
 import { refusDuChangementDeCarriere, type EtatDeChangement } from './verdictsDInterlude/carriere';
 import type { Jeu } from './etat';
 import type { GesteFermable } from './actionsDuNoyau';
 import { budgetDeDevis, equipementManquant, planDuNiveau, type EtapeDuPlan, type ObjetDuPlan } from './monde/planDuNiveau';
-import { lignesDuLieu, selectionDuLieu, type LigneDAchat } from './merchantFlow';
+import { lignesDuLieu, selectionDuLieu } from './merchantFlow';
+import { type LigneDAchat } from './etalDuMarchand';
 import { membreParId, placeDuHeros } from './compagnies';
-import { refusDeSuivreLePlan } from './delegationDuPlan';
+import { rangDAbord, refusDeSuivreLePlan } from './delegationDuPlan';
 import { refusDeFixerLaProgression, suitDOffice } from './progressionDOffice';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { catalogueDu } from '../engine/catalogueDu';
@@ -56,7 +57,7 @@ const refusDuPassage = (s: EtatDeChangement, c: Combatant, { args: [, carriere, 
 
 /** Le plan conseillé du membre `heroId` de l'état `s` ; `null` sans ce membre placé (`placeDuHeros`), ou sans étape ni objet à lui conseiller.
  *  Le geste se ferme sur le refus du verbe (`refusDeSuivreLePlan`), sinon quand aucun objet ne s'achète au lieu et que
- *  la première étape se refuse ou que ses PX ne la paient pas (`pxDeLaPremiereEtape`) ; sans étape, sur le refus du premier objet. Qui tient sa
+ *  la première étape se refuse, son passage de niveau refusé laissant les PX en surplus à la suivante, ou que ses PX ne la paient pas (`pxDeLaPremiereEtape`) ; sans étape, sur le refus du premier objet. Qui tient sa
  *  bourse achète les siens lui-même (`tientSaBourse`). PUR. */
 export function planEnVue(s: Jeu & Partial<CatalogueDeLaPartie>, heroId: string): PlanEnVue | null {
   const c = placeDuHeros(s, heroId) && membreParId(s, heroId);
@@ -68,14 +69,14 @@ export function planEnVue(s: Jeu & Partial<CatalogueDeLaPartie>, heroId: string)
   const objets = equipementManquant(c, cat).map(({ ref }): ObjetEnVue => ({
     ref, nom: garanti(entreeDe('trappings', ref.id, cat), ref.id, 'objet du plan').label, refus: aLui ? { genre: 'etal', refus: aLui } : refusAuLieu(lignes, ref.id),
   }));
-  const etapes = planDuNiveau(c, sourceDeLaGraine, selectionDuLieu(etat, heroId), cat).map(({ geste, ...e }): EtapeEnVue => ({
+  const etapes = planDuNiveau(c, sourceDeLaGraine, selectionDuLieu(etat, heroId), cat, rangDAbord(s)).map(({ geste, ...e }): EtapeEnVue => ({
     ...e, refus: geste.verbe === 'changerDeCarriere' ? refusDuPassage(etat, c, geste) : null,
   }));
   if (!objets.length && !etapes.length) return null;
-  const premier = objets[0]?.refus;
+  const premier = objets[0]?.refus, surplus = etapes.length > 1 && etapes[0].genre === 'niveau' && (c.xp ?? 0) >= etapes[0].cout + etapes[1].cout;
   const refusDesObjets: RaisonDuRefus | null = !premier ? null : premier.genre === 'etal' ? premier.refus : { motif: 'echoppesSansObjet' };
   const refus: RaisonDuRefus | null = refusDeSuivreLePlan(s, heroId) ?? (objets.some((o) => o.refus === null) ? null
-    : etapes[0] ? etapes[0].refus ?? ((c.xp ?? 0) < etapes[0].cout ? { motif: 'pxDeLaPremiereEtape', etape: dataLabel(etapes[0].label), px: etapes[0].cout } : null)
+    : etapes[0] ? (surplus ? null : etapes[0].refus) ?? ((c.xp ?? 0) < etapes[0].cout ? { motif: 'pxDeLaPremiereEtape', etape: dataLabel(etapes[0].label), px: etapes[0].cout } : null)
     : refusDesObjets);
   const suivi = suitDOffice(c);
   const reglage = refusDeFixerLaProgression(s, heroId) ? {} : { dOffice: { geste: { verbe: 'fixerLaProgression' as const, args: [heroId, !suivi] as [string, boolean] }, refus: null, suivi } };

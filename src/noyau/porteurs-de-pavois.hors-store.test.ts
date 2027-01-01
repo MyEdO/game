@@ -4,7 +4,7 @@ import { createHero } from '../engine/character';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { accepteUnCavalier } from '../engine/traits/dispatch';
 import { testValue } from '../engine/skills';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { montureNonDressee } from './mount';
 import { inBattleId } from './monde/combatants';
 import { refusSansCourse } from './refusDuTour';

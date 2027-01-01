@@ -5,7 +5,7 @@
 import { describe, expect, it } from 'vitest';
 import type { SurchargeDeCombattant } from '../engine/combattantDeTest.testkit';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
-import { stacks } from '../engine/conditions';
+import { stacks } from '../engine/pionsDEtat';
 import { releverDesMorts } from '../engine/fortune';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { armeDeTest } from '../engine/objetsDeTest.testkit';
@@ -17,7 +17,7 @@ import { avanceEtapeCascade, draineEtapes, type PoseDe } from './cascade.testkit
 import { idDeFixture } from '../data/idDeFixture.testkit';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
-import { triggeredEffectSchema } from '../data/schemas/grammaire/mecanique/opsRecursives';
+import { triggeredEffectSchema } from '../data/schemas/grammaire/mecanique/declarationsRecursives';
 import { castTargetBlock } from './combat/incantation';
 import { checkBattleOver } from './combat/finDeCombat';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
@@ -26,6 +26,7 @@ import { feuilleDOps, incanterEnCombat, ouvrirLeCombatDeSorts, sortEnCombat } fr
 import { franchirLeRound, lancerLeRoundDu } from './ouvertureDuTour.testkit';
 import { poserLesSorts } from './sortDeTest.testkit';
 import { defenseEnCours } from './combat/oppositionDuCoup';
+import { poserLesBlessures } from '../engine/characteristics';
 
 const RIEN = { kind: 'sequence', etapes: [] };
 const EGARE = 'egare-dans-un-mirage', MENE = 'mene-dans-un-mirage';
@@ -207,7 +208,7 @@ describe('Corps perdu (HEPG 42 l.151, l.213)', () => {
     expect(refus()).toBe('corpsConsacre');
     const c = acteur('cible');
     releverDesMorts(c, []);
-    c.wounds.current = 6;
+    poserLesBlessures(c, { ...c.wounds, current: 6 });
     checkBattleOver(banc.getState, banc.setState);
     expect(acteur('cible').corpsPerdu).toBeUndefined();
   });

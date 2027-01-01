@@ -88,7 +88,7 @@ const PRETRE_PUIS_HORS_LA_LOI: FicheDeHeros = {
 function desConsommes(f: () => void): number {
   let n = 0;
   const ns = dice as unknown as Record<string, unknown>;
-  for (const nom of ['makeRNG', 'fluxDerive', 'roll', 'rollDice', 'd10', 'd100']) {
+  for (const nom of ['makeRNG', 'fluxDerive', 'roll', 'rollDice', 'd100']) {
     const vrai = ns[nom] as (...a: unknown[]) => unknown;
     vi.spyOn(ns, nom, 'get').mockReturnValue((...a: unknown[]) => (n++, vrai(...a)));
   }

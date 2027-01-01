@@ -3,12 +3,14 @@
  * l'artisan, puis repartir. Joué sur une patache attelée et un char à vapeur de fixture, abîmés en voyage. EDOC 044 l.72-105,
  * l.334-355 ; EW 17 l.24-36 ; EW 19 l.135-139 ; DPG 28 l.25 ; #7491
  */
+import { franchirLesEtapesSansSiege } from './piloteDeCascade';
+import { verserEnBourse } from './bourse.testkit';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { idDeFixture } from '../data/idDeFixture.testkit';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { entreeDe, livreAugmente, type Composition } from '../data/schemas/catalogue/catalogue';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
-import { stacks } from '../engine/conditions';
+import { stacks } from '../engine/pionsDEtat';
 import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items/gabarit';
@@ -23,22 +25,21 @@ import { projeter } from '../hote/projection';
 import { garanti } from '../lib/garanti';
 import { ditParLeGeste, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { BETE_DE_FIXTURE, livreDeLaBete } from './betesDeFixture.testkit';
-import { creditBourse, totalDesBourses } from './bourseFlow';
+import { totalDesBourses } from './bourseFlow';
 import { avanceEtapeCascade, draineCascade, type PoseDe } from './cascade.testkit';
 import { positionDuGroupe } from './compagnies';
 import { poserSurLaCoqueDuTrajet } from './coqueDuTrajet.testkit';
-import { franchirLesEtapesSansSiege } from './cascade';
 import { coqueTenue } from './coqueTenue';
 import { subirLesCritiques } from './critiqueDeNavire.testkit';
 import { programmerUnDocument } from './documentProgramme.testkit';
 import { purgeAdventureEffects } from './entretien/horloge';
-import { emptyScene } from './monde/scene';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { dossierDuBien } from './possessionsEnVue';
 import { finirAPied } from './problemeDeVehicule';
 import { recupererLaPossession } from './possessionsFlow';
 import { refusDeDepart } from './travelFlow';
 import type { WorldMap } from './worldMap';
+import { emptyScene } from './monde/sceneNeuve';
 
 const PATACHE = idDeFixture('vehicle', 'patache-de-fixture');
 const AUTOCHAR = idDeFixture('vehicle', 'autochar-de-fixture');
@@ -119,7 +120,7 @@ function arriverAbime({ ref = PATACHE, ville = false, critiques = [], etats = []
   g().chargerLeProjet({ scenes: ['pa', 'pb'].map((id) => ({ ...emptyScene('scene-test', 10, 10), id: `scene-${id}`, label: id })), entryId: 'scene-pa', worldMap, projet: null });
   const avec = { ownerId: 'h', location: { kind: 'avec-son-proprietaire' }, items: [] };
   banc.setState({ possessions: [{ ...avec, uid: 'char', nature: 'vehicule', vehicleId: ref, cargo }, ...betes.map((uid) => ({ ...avec, uid, nature: 'bete', ref: { id: BETE_DE_FIXTURE }, label: uid, sansCavalier: true }))] as unknown as Possession[] });
-  creditBourse(banc.getState, banc.setState, 'h', { gold: or, silver: 0, brass: 0 });
+  verserEnBourse(banc.getState, banc.setState, 'h', { gold: or, silver: 0, brass: 0 });
   if (betes.length && ![AUTOCHAR, TANK].includes(ref)) g().attelerLaBete('b1', 'char');
   g().partirEnVoyage('r1', ref as TravelMode);
   draineCascade(g);

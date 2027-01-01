@@ -7,11 +7,12 @@ import { fenetreADessiner } from '../hote/gestes';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { bus, EVT } from './bus';
 import { draineCascade, poseSurDeNonTombe } from './cascade.testkit';
-import type { BattleState } from './etat';
+import type { BattleState } from './etatDeBataille';
 import { parseAsciiRows } from './monde/asciiMap';
-import { emptyScene, type Scene } from './monde/scene';
+import { type Scene } from './monde/scene';
 import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';
 import { incantationEnCours } from './etapeDIncantation';
+import { emptyScene } from './monde/sceneNeuve';
 
 type Sort = NonNullable<LivreDeTest['spells.json']>[number];
 type Effet = Extract<NonNullable<Sort['effects']>, { kind: 'effet' }>['effet'];

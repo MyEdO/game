@@ -2,7 +2,8 @@
 import { expect, it } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { combattantDeTest } from './combattantDeTest.testkit';
-import { castingCharKey, diviniteDeLaPriere, knowsCastingSkill, prayerTalentMissing, type SpellLike } from './magic';
+import { castingCharKey, diviniteDeLaPriere, prayerTalentMissing, type SpellLike } from './canauxDeMagie';
+import { knowsCastingSkill } from './magic';
 import { sortsDisponibles } from './sortsDuPnj';
 import type { Combatant } from './types';
 

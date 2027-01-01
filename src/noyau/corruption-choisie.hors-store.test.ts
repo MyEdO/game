@@ -5,6 +5,8 @@
  *
  * Talent et mutations DÉCLARÉS par la suite.
  */
+import { willAutoResolve } from './combatAuto';
+import { tenuParUnHumain } from './sieges';
 import { describe, expect, it } from 'vitest';
 import { battleRng, poserBattleRng } from './battleRng';
 import { deDeLaPartie, desEnSuite } from '../engine/dice.testkit';
@@ -12,20 +14,20 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { avanceEtapeCascade, draineEtapes, draineEtLit } from './cascade.testkit';
 import { mutationTableIdFor } from '../engine/corruption';
 import { applyMutation } from './corruptionFlow';
-import { DEUX_JETS, stepDetail, type DeuxJets, type TableSpec } from './rollSeam';
+import { DEUX_JETS, type DeuxJets, type TableSpec } from './etapesATable';
+import { stepDetail } from './libellesDeJet';
 import { tablesPosees } from './tablesPosees';
 import { obsessionsDie } from '../data/schemas/catalogue/obsessions';
 import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
 import { findTableEntry } from '../engine/tables';
 import { pushStep } from './cascade';
-import { tableStep } from './rollSeam';
+import { tableStep } from './etapesATable';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import { tablesDeCiblesSchema } from '../data/schemas/grammaire/valeurs/enums';
 import { dataLabel } from '../data/schemas/dataLabel';
-import { fenetreSansTemoin } from './combatAuto';
 import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { t } from '../i18n';
-import { stepReady } from './cascade';
+import { stepReady } from './jetDeLEtape';
 import { stepInteraction } from './interactionDEtape';
 import { modalOwnerOf } from './modalArbiter';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
@@ -122,7 +124,7 @@ describe('Corruption choisie : deux jets de mutation, le porteur garde l’un (M
         const cur = curseur(banc);
         return {
           genre: cur.kind, possesseur: cur.actorId, pret: stepReady(cur, banc.getState()), fenetreDe: modalOwnerOf(banc.getState()),
-          sansTemoin: fenetreSansTemoin(banc.getState(), cur.actorId!),
+          sansTemoin: (!tenuParUnHumain(banc.getState(), cur.actorId!) || willAutoResolve(banc.getState())),
           jets: cur.deuxJets?.jets.map((j) => j.roll), options: cur.options?.map((o) => o.key), defaut: cur.defaultChoice,
         };
       });

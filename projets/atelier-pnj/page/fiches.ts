@@ -12,7 +12,6 @@ import {
   aidesDeCreation,
   bonusDEndurance,
   valeurDuPersonnage,
-  sortsDuPersonnage,
   sousTitreDOffice,
   editionDeLaRencontre,
   fauteLisible,
@@ -23,6 +22,7 @@ import {
   type FicheDuPorteur,
   type SessionDEdition,
 } from '../atelier';
+import { sortsDuPersonnage } from '../magie';
 import { faitsDuSort, termeDuCodex, type Complements, type Habillage } from '../../../src/hote/ficheDePnj';
 import { cleDAide, ficheDeLAide, ficheDuCodex, piecesDArmure, type CleDuCodex } from '../listes';
 import { ecrireLeDocument, type PnjGarde } from '../mesPnj';

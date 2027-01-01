@@ -11,9 +11,11 @@ import { spellDurationSchema } from '../data/schemas/grammaire/valeurs/plages';
 import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
 import { dawnMinute, fromDate, MINUTES_PER_DAY, toDate } from '../engine/clock';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
-import { COND, combatTestPenalty, stacks } from '../engine/conditions';
+import { stacks } from '../engine/pionsDEtat';
+import { combatTestPenalty } from '../engine/porteeDUnTest';
 import type { Flow, TriggeredEffect } from '../engine/flowCore';
-import { durationClockMinutes, lignesDuTestDeMagie } from '../engine/magic';
+import { durationClockMinutes } from '../engine/magic';
+import { lignesDuTestDeMagie } from '../engine/testDeMagie';
 import { applyOps } from '../engine/ops';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { OpsCtx } from '../engine/ops/contexte';
@@ -21,7 +23,7 @@ import { testValue } from '../engine/skills';
 import { formatSpellDuration } from '../engine/spellRangeFormat';
 import { sommeDesModificateursDR, type Combatant } from '../engine/types';
 import { garanti } from '../lib/garanti';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { seedBattleRng } from './battleRng';
 import { donnerUnTourNeuf, heroFaceAUnEnnemi } from './combatDeTest.testkit';
@@ -32,8 +34,10 @@ import { refusDuLancer } from './combat/incantation';
 import { runEnemyAI } from './combat/tourDeLIA';
 import { cloturer } from './effets/suites';
 import { magieDuLieu } from './magieDuLieu';
-import { fireTriggers } from './triggeredEffects';
+import { fireTriggers } from './declenchement';
 import { refusDuRituel } from './rituelFlow';
+import { poserLesBlessures } from '../engine/characteristics';
+import { COND } from '../engine/etatsNommes';
 
 const effet = (on: 'target' | 'caster', ...ops: GameOp[]): Flow => ({ kind: 'effet', effet: { type: 'ops', on, ops } }) as Flow;
 const perte = (amount: number): GameOp => ({ op: 'wounds', amount, ignoreTB: true, ignoreAP: true }) as GameOp;
@@ -59,7 +63,7 @@ function ouvrir(catalogue = CAT): void {
   E = lu(duel.E.id);
   for (const c of [H, E]) {
     c.engagedWith = [];
-    c.wounds = blessuresDeBase(1000, 1000, c);
+    poserLesBlessures(c, blessuresDeBase(1000, 1000, c));
     c.skills = [...c.skills, { id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 60 }];
   }
 }

@@ -4,10 +4,12 @@ import { nomDuNavire } from './carriers';
 import { garanti } from '../lib/garanti';
 import { checkPartyWiped } from './partyWipe';
 import { arriverAuLieu } from './lieuFlow';
-import { designeLeLieu, lieuDuGroupe, placeById, visiblePlaces, type WorldMap, type MapPlace } from './worldMap';
+import { designeLeLieu, lieuDuGroupe, placeById, type WorldMap, type MapPlace } from './worldMap';
+import { visiblePlaces } from './routesDuPlan';
 import { condCtx } from './bourseFlow';
 import { tireLaCoque } from '../engine/shipCritical';
-import { hasCondition, isOutOfAction, rentrerDansLaRencontre } from '../engine/conditions';
+import { hasCondition, rentrerDansLaRencontre } from '../engine/conditions';
+import { isOutOfAction } from '../engine/poseDesEtats';
 import { fateSaveOrDie } from '../engine/fortune';
 import { coeurDeLaPartie, regle } from '../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -15,10 +17,9 @@ import { libelleDeDifficulte, type Combatant, type Difficulty } from '../engine/
 import { dropSceneEntrySteps } from './cascade';
 import { jouerLaSequence, monoStep } from './rollSeam';
 import { EMBARK_CHILD_NATURES } from '../engine/possession';
-import { detruireLaPossession, perdreLeNavireDeCampagne } from './possessionsFlow';
+import { detruireLaPossession, lacherLesTraitsDuNavire, perdreLeNavireDeCampagne } from './possessionsFlow';
 import { appliquerAuNavire, navireVise } from './navireOps';
 import { coqueDuNavireDeCampagne } from './voyageEnMer/coque';
-import { ecrireLePorteur } from './monde/combatants';
 import { estUneJourneeDeMer } from './voyageEnMer/etat';
 import { quitterLeTrajet } from './finDuTrajet';
 import type { Get, Set } from './flowTypes';
@@ -190,7 +191,7 @@ function finishShipwreck(get: Get, set: Set, naufrage: NaufrageEnCours, nages: N
   });
   const rescapes = heros.filter((h) => h.issue === 'nage').map(({ id, nom }) => ({ id, nom }));
   const lines: EntreeDuJournal[] = [];
-  set((s) => ecrireLePorteur(s, s.possessions.flatMap((p) => (p.nature === 'bete' && tireLaCoque({ station: p.corps?.station }, get().catalogue) ? [p.uid] : [])), (c) => ({ ...c, station: undefined })));
+  lacherLesTraitsDuNavire(get, set);
   if (shore) lines.push(entreeDeJalon({ flux: 'naufrage', moment: 'cloture', rescapes, rivage: designeLeLieu(get().worldMap, shore.id) }));
   // #686
   if (rescapes.length && shore) arriverAuLieu(get, set, shore);

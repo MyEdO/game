@@ -3,7 +3,7 @@ import { entreeDe, ouvertParSaRegle } from '../../data/schemas/catalogue/catalog
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import type { TrappingData } from '../../data/schemas/trappings.types';
 import { passifsDeLaFiche, qualiteACapacite } from '../qualities/dispatch';
-import type { RaisonDuRefus } from '../journal';
+import type { RaisonDuRefus } from '../raisonsDuRefus';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import type { GabaritDObjet } from './gabarit';
 import { itemLabel } from './don';

@@ -32,8 +32,8 @@ import { applyOps } from '../engine/ops';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { OpsCtx } from '../engine/ops/contexte';
 import { ecrireLeCorpsDeLaBete, encDePortage, idDuCatalogue, possessionLabel, type Possession } from '../engine/possession';
-import { SIZE_LABEL, sizeFromTraits, type SizeCategory } from '../engine/size';
-import { valeurDeLaReserve } from '../engine/talentEffects';
+import { sizeFromTraits, type SizeCategory } from '../engine/size';
+import { valeurDeLaReserve, varierLIndice } from '../engine/talentEffects';
 import type { Combatant } from '../engine/types';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
@@ -55,6 +55,7 @@ import { apprendreLeTrait, desapprendreLeTrait, detruireLaPossession, inscrireLa
 import { choiceStep, idDansLaSequence, openSequence, sourceAuxFaces, type ChoiceSpec } from './rollSeam';
 import { tenuParUnHumain } from './sieges';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
+import { sizeCategorySchema } from '../data/schemas/grammaire/valeurs/profil';
 
 type Bete = Possession & { nature: 'bete' };
 
@@ -149,7 +150,7 @@ function choisirOuNaitre(get: Get, set: Set, bete: Bete, naissance: NaissanceEnC
   const suivant = emplacementDeNaissance(bete, pris, cat, creation);
   if (!suivant) return naitre(get, set, naissance, choixDesEmplacements(bete, pris, cat, creation));
   const { emplacement, options, defaut } = suivant;
-  const libelle = (cle: string): string => (emplacement === 'taille' ? SIZE_LABEL[cle as SizeCategory]
+  const libelle = (cle: string): string => (emplacement === 'taille' ? libelleDeValeur(sizeCategorySchema, cle as SizeCategory)
     : refLabel(emplacement === 'talents' ? 'talents' : 'skills', parseRefKey(cle), undefined, cat));
   poserLeChoix(get, set, bete, naissance, {
     kind: 'choixDeNaissance', label: t(`step.choixDeNaissance.${emplacement}`, { animal: dataLabel(possessionLabel(bete, cat)) }),
@@ -190,7 +191,11 @@ function cederUnPoint(get: Get, set: Set, bete: Bete, naissance: NaissanceEnCour
   const faits = applyOps(maitre, [{ op: 'gainResource', resource: don.de, amount: -1 }], {
     idNeuf: forgerUnId, auteurId: null, catalogue, source: { kind: 'creature', id: ficheDe(bete) },
   });
-  set((s) => ecrireActeur(s, maitre.id, () => maitre));
+  set((s) => ecrireActeur(s, maitre.id, (c) => {
+    const cedant = structuredClone(c);
+    varierLIndice(cedant, don.de, -1, catalogue);
+    return cedant;
+  }));
   proposerUnPoint(get, set, bete, { ...naissance, recus: { ...naissance.recus, [don.vers]: (naissance.recus?.[don.vers] ?? 0) + 1 } });
   return faits;
 }

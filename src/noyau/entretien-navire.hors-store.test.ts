@@ -2,10 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { bibliothequeDe, composer, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { schema as schemaActivites } from '../data/schemas/defs/regles/activities';
-import type { ActivityDef } from '../engine/activities';
+import type { ActivityDef } from '../engine/equipageDEtape';
 import type { CargoLot } from '../engine/cargo';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { stacks } from '../engine/conditions';
+import { stacks } from '../engine/pionsDEtat';
 import { customTrapping } from '../engine/items/don';
 import { encDeLaCapacite } from '../engine/items/usure';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
@@ -15,7 +15,6 @@ import { campOf } from '../engine/relations';
 import { imposerLesD100 } from './battleRng.testkit';
 import { avanceEtapeCascade, inexplique } from './cascade.testkit';
 import type { CampaignVessel } from './etat';
-import { emptyScene } from './monde/scene';
 import { subirLesCritiques } from './critiqueDeNavire.testkit';
 import { mDeCroisiere } from './voyageEnMer/croisiere';
 import { voyageShip } from './voyageEnMer/coque';
@@ -24,12 +23,14 @@ import { jouerLaSemaine } from './semaineEnMer.testkit';
 import type { WorldMap } from './worldMap';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
-import { etatInitialDuJeu } from './etat';
 import { avecLaPosition } from './compagnies';
 import { poser } from './combatDeTest.testkit';
 import { surfaceTientLaMain } from './modalArbiter';
 import { planEnMer } from './aubeDeVoyage.testkit';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
+import { poserLInventaire } from '../engine/items/pose';
+import { etatInitialDuJeu } from './etatInitial';
+import { emptyScene } from './monde/sceneNeuve';
 
 const ACTIVITE = 'entretien-de-test';
 const REGLE_DU_LIEU = 'lieu-de-l-entretien-du-navire';
@@ -70,7 +71,7 @@ function heros(index: number, spec?: string, pieces = 0) {
   const piecesDetachees = Array.from({ length: pieces }, () => ({
     ...customTrapping('Pièces de test', idsDeTest), enc: 1, capabilities: { shipParts: true },
   }));
-  h.items = [...(h.items ?? []), ...piecesDetachees];
+  poserLInventaire(h, [...(h.items ?? []), ...piecesDetachees]);
   return h;
 }
 
@@ -246,8 +247,9 @@ describe('Entretien du navire (MDG 80 l.39-43)', () => {
     const avant = get().journal.length;
     saisir(get, 6);
     const faits = get().journal.slice(avant).filter((e) => e.sorte === 'fait');
-    expect(faits.map((e) => e.sorte === 'fait' && e.fait.genre)).toEqual(['possession', 'possession', 'possession', 'blessures']);
-    expect(faits[3]).toEqual({
+    expect(faits.map((e) => e.sorte === 'fait' && e.fait.genre)).toEqual(['possession', 'blessures']);
+    expect(faits[0]).toMatchObject({ fait: { genre: 'possession', valeur: -3 } });
+    expect(faits[1]).toEqual({
       sorte: 'fait', nom: nomDe(coque), source: { entite: { kind: 'activite', id: ACTIVITE } },
       fait: { genre: 'blessures', cible: 'navire-essai', camp: 'groupe', valeur: 6 },
     });

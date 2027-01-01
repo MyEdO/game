@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { fileURLToPath } from 'node:url'
 import { PORTE_DE_PLAGE, croissancesDeLaPlage, lectureDeLaPlage, refusDeLaPlage } from '../../guards/lib/plageStock.mjs'
-import { TRONC } from '../../guards/lib/gitPorte.mjs'
+import { TRONC } from '../../guards/lib/git/reperes.mjs'
 import { gitDe } from '../../test/gitDeBanc.mjs'
 const RACINE = fileURLToPath(new URL('../../../', import.meta.url))
 const MODULE_PORTE = PORTE_DE_PLAGE.module

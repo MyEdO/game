@@ -7,7 +7,7 @@
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { bonusDe } from '../../engine/characteristics';
-import { isOutOfAction } from '../../engine/conditions';
+import { isOutOfAction } from '../../engine/poseDesEtats';
 import { engagesDe, isEngagedWith } from '../../engine/engagement';
 import { surFichesFigees } from '../../engine/fichesFigees';
 import { valeurSansTirage } from '../../engine/formule';

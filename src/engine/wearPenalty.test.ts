@@ -3,7 +3,7 @@ import { penalitesEnVigueur, qualityWearMods } from './wearPenalty';
 import { passiveMods } from './trauma';
 import { testValue } from './skills';
 import { candidatsDuGroupe } from './testDeGroupe';
-import { drPassifs } from './conditions';
+import { drPassifs } from './porteeDUnTest';
 import { totalEncumbrance } from './items/charge';
 import type { Combatant, ItemInstance, QualityInstance } from './types';
 import { combattantDeTest } from './combattantDeTest.testkit';

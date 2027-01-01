@@ -1,5 +1,5 @@
 // Lecteur de chapitres du `Source/` sur le DISQUE : la seule entrée/sortie de la chaîne de découpe.
-// Le parsing lui-même vient de `src/data/schemas/source/decoupe.ts` (source unique, pure) — ce module ne fait
+// Le parsing lui-même vient de `src/data/schemas/source/decoupe/chapitre.ts` (source unique, pure) — ce module ne fait
 // que résoudre `bookId → dossier → fichier de chapitre`, lire le texte (CRLF-robuste, `readText`) et
 // mémoriser le chapitre parsé. Le `dir` d'un livre est relatif à la racine du dépôt (`books.json`) :
 // listages et lectures s'y résolvent, d'où que le processus soit lancé (#3120).
@@ -13,7 +13,7 @@ import { basename, join, resolve } from 'node:path'
 import { listerDossier } from '../guards/lib/lister.mjs'
 import { exigerLaPorte } from '../guards/lib/serrureDesProjets.mjs'
 import { livreExtraitDe } from './registre-livres.mjs'
-import { fichierDuChapitre, parseChapitre, prefixesDeChapitres } from '../../src/data/schemas/source/decoupe.ts'
+import { fichierDuChapitre, parseChapitre, prefixesDeChapitres } from '../../src/data/schemas/source/decoupe/chapitre.ts'
 import { RACINE_DEPOT } from './adresses.mjs'
 
 // Lecture CRLF-robuste (#604) -- SOURCE UNIQUE de lecture texte pour tout fichier Source/**/docs/raw/** :
@@ -89,7 +89,7 @@ export function fichierChapitre(bookId, ch, porte, racine = RACINE_DEPOT) {
 /**
  * Chapitre PARSÉ (avec cache), ou `null` si le livre ou le fichier n'existe pas.
  * @param {string} bookId @param {string|number} ch @param {object} [porte] @param {string} [racine]
- * @returns {import('../../src/data/schemas/source/decoupe.ts').ChapitreParse | null}
+ * @returns {import('../../src/data/schemas/source/decoupe/bloc.ts').ChapitreParse | null}
  */
 export function lireChapitre(bookId, ch, porte, racine = RACINE_DEPOT) {
   jugerLeLivre(bookId, porte, 'lireChapitre', racine)

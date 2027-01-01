@@ -6,7 +6,8 @@
 import { campagneDuPaquet, nomDeLaRoute, paquetDuJeu, sceneEnJeu, type Scene } from '../noyau';
 import type { Livre } from '../data/schemas/catalogue/composition';
 import { composerLeJeu } from './catalogue';
-import { terrainDeLaScene, type TerrainEnVue } from './projection';
+import { terrainDeLaScene } from './projection';
+import { type TerrainEnVue } from './formesDeLaProjection';
 
 /** Un paquet de projet tel que lu sur disque : son chemin sous `projets/`, son document et le livre de son projet. */
 export interface PaquetLu {

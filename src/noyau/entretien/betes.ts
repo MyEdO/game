@@ -10,7 +10,7 @@ import { lignesDEntretien } from './lignes';
 import { nuitDuDormeur, reposeDepuisLAube } from '../../engine/rest';
 import { differe, testDeLaBeteNegligee } from './tests';
 import { betesALEntretien, inBattleId, porteurParId, possessionsDesBetesTouchees } from '../monde/combatants';
-import type { Logement } from '../etat';
+import type { Logement } from '../etatDesCompagnies';
 import type { IdDeCompagnie } from '../designations';
 import type { IdDeLieu } from '../../lib/idDeLieu';
 import { compagnieParId } from '../compagnies';

@@ -4,7 +4,7 @@
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { blessuresDeBase, combattantDeTest, type SurchargeDeCombattant } from '../engine/combattantDeTest.testkit';
-import { stacks } from '../engine/conditions';
+import { stacks } from '../engine/pionsDEtat';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { recomputeLoadout } from '../engine/items/armesDuPorteur';
@@ -13,7 +13,7 @@ import type { Combatant, Weapon } from '../engine/types';
 import { imposerLesD100, jeterLeD100 } from './battleRng.testkit';
 import { draineCascade, draineEtapes, type PoseDe } from './cascade.testkit';
 import { resolveAttack, resolveDualSecond } from './combat/resolution';
-import { cliquerSurLeCombattant } from './combatOrParty';
+import { cliquerSurLeCombattant } from './combatOrParty.testkit';
 import { enSequence, feuilleDOps, incanterEnCombat, ouvrirLeCombatDeSorts, sortEnCombat } from './incantationEnCombat.testkit';
 import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';
 import { franchirLeRound, lancerLeRoundDu, ouvrirLeTourSuivant } from './ouvertureDuTour.testkit';
@@ -301,7 +301,7 @@ describe('Un tir manqué contre un porteur (HEPG 42 l.65)', () => {
     const { banc, acteur } = lice(maudit);
     banc.setState((e) => ({ net: { ...e.net, gmSeat: undefined } }));
     imposerLesD100(5);
-    expect(resolveDualSecond(banc.getState, acteur('cible'), acteur('lanceur'), ARC, 90).res.attackerRoll).toBe(du);
+    expect(resolveDualSecond(banc.getState, banc.setState, acteur('cible'), acteur('lanceur'), ARC, 90).res.attackerRoll).toBe(du);
   });
 
   it.each([[22, false], [23, true]])('hors magie, un double manque : dé %i', (de, touche) => {

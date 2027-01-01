@@ -6,11 +6,11 @@ import { fenetreADessiner } from '../hote/gestes';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { etapeTenue, fuirSousLeCoup, prendreLaVoie, voiesOffertes } from './rompreLeContact.testkit';
 import { campGain } from './combat/advantagePool';
-import type { BattleState } from './etat';
-import { emptyScene } from './monde/scene';
+import type { BattleState } from './etatDeBataille';
 import { composerLeJeu } from '../hote/catalogue';
 import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';
 import { incantationEnCours } from './etapeDIncantation';
+import { emptyScene } from './monde/sceneNeuve';
 
 const SORT = 'embrasser-son-destin';
 const CHOIX = 'jetRegler@cascade#choixDeCibles';

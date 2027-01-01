@@ -1,11 +1,11 @@
 import { describe, it, expect } from 'vitest';
-import { fireConditionEffects } from './triggeredEffects';
+import { fireConditionEffects } from './declenchement';
 import { seedBattleRng } from './battleRng';
-import { etatInitialDuJeu } from './etat';
-import { stacks } from '../engine/conditions';
+import { stacks } from '../engine/pionsDEtat';
 import type { Combatant } from '../engine/types';
 import { combattantDeTest, blessuresDeBase, type SurchargeDeCombattant } from '../engine/combattantDeTest.testkit';
 import { texteOuNomDe } from '../engine/journal.testkit';
+import { etatInitialDuJeu } from './etatInitial';
 
 /**
  * Récupération du Brisé (LDB 16 l.54-58) — 100 % DATA-DRIVEN (etats.json `brise.effects`,

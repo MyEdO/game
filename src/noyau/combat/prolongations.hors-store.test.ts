@@ -1,14 +1,15 @@
 /** Le lanceur d'un Sort « + » le prolonge à sa fin : un Test pour tous ses porteurs et toutes ses zones. LDB 47 l.309 ; LRCC 23 l.107 */
+import { COND } from '../../engine/etatsNommes';
 import { describe, expect, it } from 'vitest';
 import { ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { avanceEtapeCascade, naitreDOffice } from '../cascade.testkit';
 import { lesDesA } from '../battleRng.testkit';
 import { combattantDeTest, blessuresDeBase } from '../../engine/combattantDeTest.testkit';
-import { COND, projeterLesEtats } from '../../engine/conditions';
+import { projeterLesEtats } from '../../engine/conditions';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { applyOps } from '../../engine/ops';
 import type { ActiveEffect, Combatant } from '../../engine/types';
-import { testScene } from '../../scenes/test-fixture';
+import { testScene } from '../../scenes/scene.testkit';
 import { garderLesFichesDesPnj } from '../combatPlacement';
 import { ficheDuPnjDeScene, fichesGardees } from '../monde/sceneNpc';
 import { sansPriere } from '../pnjPriant.testkit';

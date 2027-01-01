@@ -2,6 +2,15 @@
  * Le Bienfait et le Méfait d'un objet maudit jouent par ses seules Qualités, d'où qu'elles viennent.
  * VDM 78 l.3-139 ; VDM 12 l.52
  */
+import { poserLInventaire } from '../engine/items/pose';
+import { poserLesBlessures } from '../engine/characteristics';
+import { issuesDuTest } from '../engine/porteeDUnTest';
+import { testDuLancement } from '../engine/canauxDeMagie';
+import { jouerLIssueDuTest } from './declenchement';
+import { cibleDeLaLigne, refusDEvaluation } from './inspectionDeLEtal';
+import type { AttackResult } from '../engine/modeDeCombat';
+import { degatsAuDR } from '../engine/toucheResolue';
+import { cibleDuTesteur, combatTestPenalty } from '../engine/porteeDUnTest';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -10,7 +19,7 @@ import { evitePour } from './accueil';
 import { imposerLesD100 } from './battleRng.testkit';
 import { idDeLIncantation } from './incantation.testkit';
 import { createHero } from '../engine/character';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { weaponFromItem } from '../engine/items/lots';
 import { recomputeLoadout } from '../engine/items/armesDuPorteur';
@@ -22,7 +31,6 @@ import { qualitesQuiServent } from '../engine/pieceDArmure';
 import { testValue } from '../engine/skills';
 import { gestesDesEffets } from '../engine/gesteOffert';
 import { effetAgit, effetsAgissants } from '../engine/suspension';
-import { cibleDuTesteur, combatTestPenalty, issuesDuTest } from '../engine/conditions';
 import { attaqueImposee } from '../engine/tourImpose';
 import { applyOps } from '../engine/ops';
 import { evaluateTest } from '../engine/tests';
@@ -30,7 +38,6 @@ import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { bonusDe } from '../engine/characteristics';
 import type { Combatant, ItemInstance, QualityInstance } from '../engine/types';
-import { degatsAuDR, type AttackResult } from '../engine/combat';
 import { applyAttackResult } from './combat/toucheDuCoup';
 import { draineCascade } from './cascade.testkit';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
@@ -40,11 +47,8 @@ import { advanceTurn } from './combat/passageDuTour';
 import { voileDuLieu } from './meteoDuLieu';
 import { franchirLesAuras } from './combat/entreeDansLAura';
 import { libererLesEspritsDesObjetsBrises } from './espritsDesObjets';
-import { cibleDeLaLigne, refusDEvaluation } from './merchantFlow';
 import { refusDuLancer } from './combat/incantation';
-import { jouerLIssueDuTest } from './triggeredEffects';
 import { bonusAuChoixDuJet } from '../engine/lecture';
-import { testDuLancement } from '../engine/magic';
 import { detruireLObjetVise } from '../engine/items/usure';
 import { revelerLObjet } from '../engine/items/connaissance';
 import { campOf } from '../engine/relations';
@@ -85,8 +89,8 @@ describe('les malédictions jouent par les Qualités de l’objet (VDM 78 l.3-13
     const H = b.combatants.find((c) => c.camp === 'groupe')!;
     const E = b.combatants.find((c) => c.camp === 'ennemis')!;
     H.pos = { x: 10, y: 10 }; E.pos = { x: 11, y: 10 };
-    for (const c of [H, E]) c.wounds = blessuresDeBase(40, 40, c);
-    H.items = [porte];
+    for (const c of [H, E]) poserLesBlessures(c, blessuresDeBase(40, 40, c));
+    poserLInventaire(H, [porte]);
     if (porte.kind === 'melee') { H.loadouts = [{ id: 'set', main: porte.uid }] as Combatant['loadouts']; H.activeLoadoutId = 'set'; }
     recomputeLoadout(H);
     return { H: acteur(H.id), E: acteur(E.id) };
@@ -161,7 +165,7 @@ describe('les malédictions jouent par les Qualités de l’objet (VDM 78 l.3-13
     const { H, E } = setup(epee);
     frapper(H, E, epee, { netSL: 2 });
     expect(effetAgit(acteur(H.id), 'lame-coincee'), 'aucune armure').toBe(false);
-    acteur(E.id).items = [objet('cotte-de-mailles-de-bravoure-usurpee', [])];
+    poserLInventaire(acteur(E.id), [objet('cotte-de-mailles-de-bravoure-usurpee', [])]);
     frapper(acteur(H.id), acteur(E.id), epee, { netSL: 2 });
     expect(effetAgit(acteur(H.id), 'lame-coincee')).toBe(true);
     const [geste] = gestesDesEffets(acteur(H.id));
@@ -174,7 +178,7 @@ describe('les malédictions jouent par les Qualités de l’objet (VDM 78 l.3-13
   it.each(['corps', 'jambeG'] as const)('l’épée lit l’armure de la Localisation touchée : %s (VDM 78 l.76)', (location) => {
     const epee = objet('epee-de-retenue');
     const { H, E } = setup(epee);
-    E.items = [objet('cotte-de-mailles-de-bravoure-usurpee', [])];
+    poserLInventaire(E, [objet('cotte-de-mailles-de-bravoure-usurpee', [])]);
     frapper(H, E, epee, { netSL: 2, location });
     expect(effetAgit(acteur(H.id), 'lame-coincee')).toBe(location === 'corps');
   });
@@ -182,7 +186,7 @@ describe('les malédictions jouent par les Qualités de l’objet (VDM 78 l.3-13
   it('le vacarme n’assourdit pas qui porte un casque, mais le blesse (VDM 78 l.62)', () => {
     const marteau = objet('dechireur-de-sociabilite');
     const { H, E } = setup(marteau);
-    E.items = [objet('heaume')];
+    poserLInventaire(E, [objet('heaume')]);
     recomputeLoadout(E);
     const avant = [H, E].map((c) => c.wounds.current);
     frapper(H, E, marteau, { netSL: 3, woundsLost: 0 });
@@ -263,10 +267,10 @@ describe('les malédictions jouent par les Qualités de l’objet (VDM 78 l.3-13
   it('coincée, seule l’épée quitte la main : l’autre arme et le second membre servent, et la vulnérabilité finit avec l’Action (VDM 78 l.76)', () => {
     const [epee, dague] = [objet('epee-de-retenue'), objet('dague')];
     const { H, E } = setup(epee);
-    H.items = [epee, dague];
+    poserLInventaire(H, [epee, dague]);
     H.loadouts = [{ id: 'set', main: epee.uid, secondaire: dague.uid }];
     recomputeLoadout(H);
-    acteur(E.id).items = [objet('cotte-de-mailles-de-bravoure-usurpee', [])];
+    poserLInventaire(acteur(E.id), [objet('cotte-de-mailles-de-bravoure-usurpee', [])]);
     frapper(acteur(H.id), acteur(E.id), epee, { netSL: 2 });
     expect(acteur(H.id).weapons.map((w) => w.uid).filter((u) => u === epee.uid || u === dague.uid)).toEqual([dague.uid]);
     const vulnerable = () => effetsAgissants(acteur(H.id)).some((e) => e.passive?.some((o) => o.op === 'incomingAttackMod'));
@@ -285,7 +289,7 @@ describe('les malédictions jouent par les Qualités de l’objet (VDM 78 l.3-13
   it('sans armure, l’épée se coince au premier Critique, pas avant (VDM 78 l.78)', () => {
     const epee = objet('epee-de-retenue');
     const { H, E } = setup(objet('cape'));
-    E.items = [epee];
+    poserLInventaire(E, [epee]);
     E.loadouts = [{ id: 'set', main: epee.uid }];
     E.activeLoadoutId = 'set';
     recomputeLoadout(E);
@@ -304,7 +308,7 @@ describe('les malédictions jouent par les Qualités de l’objet (VDM 78 l.3-13
     battle().combatants.push(allie);
     const cible = () => cibleImposee(banc.getState(), () => voileDuLieu(banc.getState(), null), acteur(H.id), cat())?.id;
     expect(cible()).toBe(E.id);
-    for (const c of battle().combatants) if (c.camp === 'ennemis') { c.dead = true; c.wounds = { ...c.wounds, current: 0 }; }
+    for (const c of battle().combatants) if (c.camp === 'ennemis') { c.dead = true; poserLesBlessures(c, { ...c.wounds, current: 0 }); }
     expect(cible()).toBe('allie');
     expect(ciblesDeLAcharne(acteur(H.id), battle().combatants, cat()).map((c) => c.id)).toEqual(['allie']);
     expect(checkBattleOver(banc.getState, banc.setState), 'un être conscient reste').toBe(false);
@@ -343,7 +347,7 @@ describe('les malédictions jouent par les Qualités de l’objet (VDM 78 l.3-13
     for (const equipped of [true, false]) {
       const marteau = objet('dechireur-de-sociabilite');
       const { H, E } = setup(marteau);
-      E.items = [{ ...objet(id), equipped }];
+      poserLInventaire(E, [{ ...objet(id), equipped }]);
       const avant = E.wounds.current;
       frapper(H, E, marteau, { netSL: 3, woundsLost: 0 });
       expect([etats(E.id).includes('assourdi'), avant - acteur(E.id).wounds.current]).toEqual([!equipped, 1]);
@@ -354,7 +358,7 @@ describe('les malédictions jouent par les Qualités de l’objet (VDM 78 l.3-13
     for (const [location, attendu] of [['corps', true], ['jambeG', false]] as const) {
       const cotte = objet('cotte-de-mailles-de-bravoure-usurpee');
       const { H, E } = setup(cotte);
-      H.items = [cotte, objet('jambieres-d-acier')];
+      poserLInventaire(H, [cotte, objet('jambieres-d-acier')]);
       recomputeLoadout(H);
       frapper(E, H, objet('epee'), { location });
       expect(effetAgit(acteur(H.id), 'bravoure-usurpee')).toBe(attendu);
@@ -425,15 +429,15 @@ describe('les malédictions jouent par les Qualités de l’objet (VDM 78 l.3-13
       return !!bonusAuChoixDuJet(acteur(H.id), { porteur: H.id, ...testDuLancement(acteur(H.id), findSpellById('corps-de-feu')!, cat()) }, true, cat());
     };
     const [epee, bouclier] = [objet('epee'), objet('bouclier')];
-    H.items!.push(epee, bouclier);
+    poserLInventaire(H, [...H.items!, epee, bouclier]);
     expect(jouable(), 'mains nues').toBe(true);
     H.loadouts = [{ id: 'nu', main: epee.uid }];
     expect(jouable(), 'épée seule').toBe(true);
-    H.items!.push({ ...objet('composant-d-incantation'), sortLie: 'corps-de-feu' });
+    poserLInventaire(H, [...H.items!, { ...objet('composant-d-incantation'), sortLie: 'corps-de-feu' }]);
     expect(jouable(), 'épée et Composant : au choix').toBe(true);
     H.loadouts = [{ id: 'nu' }];
     expect(jouable(), 'Composant seul').toBe(true);
-    H.items!.pop();
+    poserLInventaire(H, H.items!.slice(0, -1));
     H.loadouts = [{ id: 'nu', main: epee.uid, secondaire: bouclier.uid }];
     expect(jouable(), 'épée et bouclier').toBe(false);
   });
@@ -453,7 +457,7 @@ describe('les malédictions jouent par les Qualités de l’objet (VDM 78 l.3-13
   it.each([['une main', true, 1], ['une main', false, 0], ['deux mains', true, 0]] as const)('%s libre(s), pierre jouée : %s — il reste %i Composant (VDM 77 l.27)', (mains, pierre, reste) => {
     const { H } = sorcier();
     const epee = objet('epee');
-    H.items!.push(epee, { ...objet('composant-d-incantation'), sortLie: 'corps-de-feu' });
+    poserLInventaire(H, [...H.items!, epee, { ...objet('composant-d-incantation'), sortLie: 'corps-de-feu' }]);
     H.skills = [...H.skills, { id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 40 }];
     H.loadouts = [{ id: 'nu', ...(mains === 'une main' ? { main: epee.uid } : {}) }];
     recomputeLoadout(H);
@@ -463,7 +467,7 @@ describe('les malédictions jouent par les Qualités de l’objet (VDM 78 l.3-13
   it.each([['une main', true, 1], ['une main', false, 0], ['deux mains', true, 0]] as const)('Langue (Magick) manquée, %s libre(s), pierre jouée : %s — il reste %i Composant (VDM 77 l.27)', (mains, pierre, reste) => {
     const { H } = sorcier();
     const epee = objet('epee');
-    H.items!.push(epee, { ...objet('composant-d-incantation'), sortLie: 'corps-de-feu' });
+    poserLInventaire(H, [...H.items!, epee, { ...objet('composant-d-incantation'), sortLie: 'corps-de-feu' }]);
     H.skills = [...H.skills, { id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 40 }];
     H.loadouts = [{ id: 'nu', ...(mains === 'une main' ? { main: epee.uid } : {}) }];
     recomputeLoadout(H);
@@ -483,7 +487,7 @@ describe('les malédictions jouent par les Qualités de l’objet (VDM 78 l.3-13
     revelerLObjet(pierreDe(H.id));
     expect(refus()).toBeUndefined();
     const [epee, bouclier] = [objet('epee'), objet('bouclier')];
-    H.items!.push(epee, bouclier);
+    poserLInventaire(H, [...H.items!, epee, bouclier]);
     H.loadouts = [{ id: 'nu', main: epee.uid, secondaire: bouclier.uid }];
     expect(refus()).toBe('mainOccupee');
     H.loadouts = [{ id: 'nu' }];

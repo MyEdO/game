@@ -1,4 +1,5 @@
 /** La traversée rapide et son interruption par une embuscade. MDG 78 l.21-37 */
+import { postesPerdus, nombreDInscrits, shipboardSouls } from './registresDuBord';
 import { enJours, auxDes, maladieAuxDes, ecouler } from '../engine/maladie.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { fixtureText } from '../i18n/fixtureText';
@@ -15,17 +16,16 @@ import { itemFromTrappingById } from '../engine/items/gabarit';
 import { lotsDeCale, quantitesDeCale } from '../engine/caleDeTest.testkit';
 import { composer } from '../data/schemas/catalogue/catalogue';
 import { avecRencontres } from './monde/encounterAuthoring';
-import { emptyScene, type Scene } from './monde/scene';
+import { type Scene } from './monde/scene';
 import type { WorldMap } from './worldMap';
 import { imposerLesD100, lesDesA } from './battleRng.testkit';
 import { applyVesselCrewLoss } from './shipCrew';
-import { nombreDInscrits, postesPerdus, shipboardSouls } from './registresDuBord';
 import { feedFromMeal, rationCount } from '../engine/provisions';
 import { dayIndex, duskMinute, MINUTES_PER_DAY } from '../engine/clock';
 import { appliquerEnChaine, avanceEtapeCascade, draineEtapes, type PoseDe } from './cascade.testkit';
 import { entreeDeJalon } from '../engine/journal';
 import { t } from '../i18n';
-import { COND, stacks } from '../engine/conditions';
+import { stacks } from '../engine/pionsDEtat';
 import { WORLD_STEP_OWNER } from './pendings/cascade';
 import { contagiousDiseases, contractDisease } from '../engine/disease';
 import { makeRNG } from '../engine/dice';
@@ -39,6 +39,9 @@ import { carteDeMer } from './carteDeMer.testkit';
 import { planEnMer } from './aubeDeVoyage.testkit';
 import { moralDe, moralDeTest } from '../engine/moralDeTest.testkit';
 import { freshState, get, set, banc, troisHeros, stepCascade, mjAuSiege1, poserLeBancDeMer } from '../voyageEnMer.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
+import { COND } from '../engine/etatsNommes';
+import { emptyScene } from './monde/sceneNeuve';
 
 poserLeBancDeMer();
 
@@ -102,7 +105,7 @@ describe('Traversée RAPIDE — un seul Test de Rude épreuve (MDG 78 l.21-37, C
   it('en 5e sous Aux Armes sans maladies ni suivi des vivres, la traversée rapide suspend le premier minuit avant de poursuivre', () => {
     banc.recomposer(composer(livreDe(get().catalogue), { coeur: '5e', regles: { 'maladie-mode': 'off', 'combat-aa-blessures': 'aa' } }));
     const h = get().party[0];
-    h.wounds.current = h.wounds.max - 1;
+    poserLesBlessures(h, { ...h.wounds, current: h.wounds.max - 1 });
     get().party.forEach(feedFromMeal);
     set({ vessel: { ...get().vessel!, ...benign, waterLitres: 1000 } });
     const debut = get().gameTime;
@@ -544,7 +547,7 @@ describe('Traversée RAPIDE — un seul Test de Rude épreuve (MDG 78 l.21-37, C
         criticalWounds: 4, roundsAvantMortParCritiques: 2, conditions: [{ id: COND.inconscient, value: 1 }],
       });
       const h = get().party[0];
-      h.wounds.current = h.wounds.max - 1;
+      poserLesBlessures(h, { ...h.wounds, current: h.wounds.max - 1 });
       get().party.forEach(feedFromMeal);
       set({
         gameTime: 22 * 60, vessel: { ...get().vessel!, ...benign, daysToEvent: 99 },
@@ -571,7 +574,7 @@ describe('Traversée RAPIDE — un seul Test de Rude épreuve (MDG 78 l.21-37, C
       const arrivee = issue === 'accostage';
       const minuit = issue !== 'halte de jour';
       const h = get().party[0];
-      h.wounds.current = h.wounds.max - 1;
+      poserLesBlessures(h, { ...h.wounds, current: h.wounds.max - 1 });
       get().party.forEach(feedFromMeal);
       set({
         gameTime: depart, vessel: { ...get().vessel!, ...benign, daysToEvent: 99 },

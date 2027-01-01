@@ -13,9 +13,9 @@ import { candidatsDuTest, ouvrirLeBanc, refusAuSiegeDuMonde, type Banc, partieDu
 import type { Combatant, ItemInstance, Weapon } from '../engine/types';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import { createHero } from '../engine/character';
-import { emptyScene } from './monde/scene';
-import { initialNet, type BattleState } from './etat';
-import { appraiseRefus } from './merchantFlow';
+import { initialNet } from './etat';
+import { type BattleState } from './etatDeBataille';
+import { appraiseRefus } from './inspectionDeLEtal';
 import { reglageDuChoixDeFenetre } from './choixDeFenetre';
 import { fenetreDuButin } from './fenetreDuButin';
 import { gestesDeLObjet } from './gestesDeLObjet';
@@ -23,11 +23,14 @@ import type { LootGear } from './pendings/butin';
 import { reglerUneRegleDeLaPartie } from '../hote/reglesMaison';
 import { intentAllowedFor } from './netOwnership';
 import { appliquerLIntentionDUnSiege } from './intentionsDeSiege';
-import { findCreatureById } from '../data';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { fixtureText } from '../i18n/fixtureText';
 import { etapeDuGenre } from './cargaison.testkit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { idDuTest, testAvec, testOuvert } from './testDeScene.testkit';
+import { poserLInventaire } from '../engine/items/pose';
+import { emptyScene } from './monde/sceneNeuve';
 
 let banc: Banc;
 const g = () => banc.getState();
@@ -207,7 +210,7 @@ describe('victory.depecer : la récolte suit le DR du jet, et chaque candidat je
     g().jetValider('cascade');
     return (g().pendingLoot?.gear ?? []).map((l) => l.label);
   }
-  const pieces = (creatureId: string, enc: number) => `Pièces de créature (${findCreatureById(creatureId)!.label}) ×${enc}`;
+  const pieces = (creatureId: string, enc: number) => `Pièces de créature (${entreeDe('creatures', creatureId, catalogueDuProcessus())!.label}) ×${enc}`;
 
   it('Énorme à −2 DR : 2 Enc', () => {
     expect(recolter('dragon-de-la-foret', 52, 30)).toEqual([pieces('dragon-de-la-foret', 2)]);
@@ -279,12 +282,12 @@ describe('approvisionnerLArme : une munition que le porteur de l’arme ne porte
   function archer() {
     const H = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'A', seed: 3 });
     H.weapons = [{ uid: 'w-arb', label: 'Arbalète', type: 'distance', damage: { plusBF: false, flat: 9 }, range: 60, qualities: [{ id: 'recharge', value: 1 }], subType: 'Arbalète', reload: 1 }];
-    H.items = [{ uid: 'am1', label: 'Carreau', kind: 'ammo', qualities: [], enc: 0, equipped: false, subType: 'Arbalète', qty: 2 } as ItemInstance];
+    poserLInventaire(H, [{ uid: 'am1', label: 'Carreau', kind: 'ammo', qualities: [], enc: 0, equipped: false, subType: 'Arbalète', qty: 2 } as ItemInstance]);
     ranged(H).ammoUid = 'am1';
     H.pos = { x: 0, y: 0 };
     const E: Combatant = JSON.parse(JSON.stringify(H));
     Object.assign(E, { id: 'enemy-0', label: 'Cible', camp: 'ennemis', pos: { x: 4, y: 0 } });
-    E.items = [{ uid: 'am-e', label: 'Carreau perçant', kind: 'ammo', qualities: [], enc: 0, equipped: false, subType: 'Arbalète', qty: 3 } as ItemInstance];
+    poserLInventaire(E, [{ uid: 'am-e', label: 'Carreau perçant', kind: 'ammo', qualities: [], enc: 0, equipped: false, subType: 'Arbalète', qty: 3 } as ItemInstance]);
     const battle: BattleState = {
       combatants: [H, E], order: [H.id, E.id], turn: 0, round: 1, action: null, selectedSpellId: null,
       reachable: new Map(), movementUsed: 99, movedPreAction: false, acted: false, log: [], over: null,

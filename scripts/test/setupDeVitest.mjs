@@ -1,7 +1,8 @@
 // Les `setupFiles` de la config Vitest, lus sans la dérivation du périmètre : `perimetreDerivation.mjs` et la sélection
 // de zone (`selectionDeZone.mjs`, que `npm test` charge) les partagent (#5037).
 import { typescript } from '../guards/lib/dialecte.mjs'
-import { evaluer, lecteurDExpressions } from '../guards/lib/racinesBalayees.mjs'
+import { evaluer } from '../guards/lib/racinesBalayees.mjs'
+import { lecteurDExpressions } from '../guards/lib/racines/expressions.mjs'
 
 /** La config Vitest, relative à la racine du dépôt. */
 export const CONFIG_VITEST = 'vitest.config.ts'

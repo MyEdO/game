@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { fixtureText } from '../i18n/fixtureText';
-import { redigerLEntree, tonDeLEntree } from './journal';
+import { redigerLEntree } from './journal';
+import { tonDeLEntree } from './recitDuCoup';
 
 describe('Chirurgie au journal (#4574)', () => {
   const soignant = fixtureText('Doc');

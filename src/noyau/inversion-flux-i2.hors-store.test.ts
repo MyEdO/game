@@ -11,7 +11,6 @@ import { cascadeDeTest } from './cascade.testkit';
 import { cleDeFixture } from './noyau.testkit';
 import { FLOWS } from './rollFlowSpecs';
 import { initialNet } from './etat';
-import { emptyScene } from './monde/scene';
 import { appliquerLIntentionDUnSiege } from './intentionsDeSiege';
 import { openSkillTest } from './effets/testDuFlux';
 import { condCtx } from './bourseFlow';
@@ -19,7 +18,7 @@ import { applyOps } from '../engine/ops';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { activityById } from '../engine/activities';
 import { unarmedWeapon } from '../engine/items/mainsNues';
-import { EMPTY_FLOW, evalCondition, walkFlow } from '../engine/flowCore';
+import { EMPTY_FLOW, walkFlow } from '../engine/flowCore';
 import { issueDeMarge } from '../engine/issueDeTest';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import type { Combatant, ContexteDeTest } from '../engine/types';
@@ -29,6 +28,8 @@ import type { PendingCascade } from './pendings/cascade';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { cascadeDuTest, idDuTest, testOuvert } from './testDeScene.testkit';
 import { jetSeul, poserAuRound, testEtendu } from './testEtendu.testkit';
+import { emptyScene } from './monde/sceneNeuve';
+import { evalCondition } from '../engine/conditionsDuFlux';
 
 const CHARS = { force: 40, dexterite: 40, agilite: 40, endurance: 40, 'force-mentale': 55, 'capacite-de-combat': 45, 'capacite-de-tir': 45, initiative: 40, intelligence: 40, sociabilite: 40 };
 const heros = (id: string, over: Partial<Combatant> = {}): Combatant => blessuresSurLeProfil({

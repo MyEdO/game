@@ -7,19 +7,16 @@
  */
 import { groupMatch, groupesDe } from './groups';
 import type { IssueDeTest } from './issueDeTest';
-import type { RaisonDuRefus } from './journal';
+import type { RaisonDuRefus } from './raisonsDuRefus';
 import { Combatant, ItemInstance, type EffectSource } from './types';
+import { avecLArgument, reecrireFlow, reecrireLesOps } from './marcheDuFlux';
 import {
   EMPTY_FLOW,
-  avecLArgument,
-  evalCondition,
   parOption,
   type Condition,
   type Flow,
   type EffectOp,
   walkFlow,
-  reecrireFlow,
-  reecrireLesOps,
 } from './flowCore';
 import type { Formula } from './ops/formules';
 import type { GameOp, OpPassive } from '../data/schemas/grammaire/mecanique/typesDesOps';
@@ -48,6 +45,7 @@ import {
 } from './passifsDObjet';
 import { qualitesQuiServent, type PorteurDObjets } from './pieceDArmure';
 import { magieDeFicheEndormie, raisonDuSommeil, resolveQualities, type QualityCarrier, type ResolvedQuality } from './qualities/dispatch';
+import { evalCondition } from './conditionsDuFlux';
 
 /** Durée d'HORLOGE des effets durables d'un consommable (LDB 71/72 « Durée : … ») — UNE durée par objet
  *  (une drogue a UNE durée, pas une par op). Liée à la prise (`dureeDeLUsage`), avec dés

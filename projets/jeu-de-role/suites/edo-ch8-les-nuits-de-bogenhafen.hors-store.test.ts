@@ -9,6 +9,7 @@ import {
   suivre, tomber, toucher, unPas, voir,
 } from '../../../src/noyau/campagneJouee.testkit';
 import { diligenceCampaign } from '../campagnes';
+import { SOURCE_DE_TEST } from '../../../src/noyau/bourse.testkit';
 
 jouerLaCampagne(diligenceCampaign);
 const PLACE = 'bogenhafen-dreieckeplatz', ADEL = 'bogenhafen-adel-ring', FORT = 'bogenhafen-les-piques', BUREAUX = 'bureaux-de-steinhager', EGOUTS = 'egouts-de-bogenhafen';
@@ -24,7 +25,7 @@ const stade = (indice: string) => get().clues[`edo-ch8-indice-${indice}`]?.stade
 function enquete(scene: string, jour: 1 | 2 | 3 | 4, heure: number, flags: Record<string, boolean> = {}): void {
   const jours = [2, 3, 4].filter((j) => j <= jour).map((j) => [`edo-ch8-jour-${j}`, true]);
   lancer(duo(), scene, { 'edo-ch5-clos': true, 'edo-ch6-clos': true, 'edo-ch6-egouts': true, 'edo-ch7-demon-vu': true, 'edo-ch7-clos': true, ...Object.fromEntries(jours), ...flags });
-  creditBourse(get, banc.setState, get().party[0].id, { gold: 10, silver: 0, brass: 0 });
+  creditBourse(get, banc.setState, get().party[0].id, { gold: 10, silver: 0, brass: 0 }, SOURCE_DE_TEST);
   sonner(heure);
 }
 

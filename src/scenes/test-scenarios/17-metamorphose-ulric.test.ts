@@ -11,13 +11,13 @@ import { describe, it, expect } from 'vitest';
 import { chooseEnemyAction } from '../../noyau/monde/ai';
 import type { EnemyTurnInput } from '../../noyau/monde/ai/contrat';
 import { creatureToCombatant } from '../../noyau/monde/spawn';
-import { emptyScene } from '../../noyau/monde/scene';
 import { entreeDe } from '../../data/schemas/catalogue/catalogue';
 import { scenario } from './17-metamorphose-ulric';
 import type { Combatant } from '../../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../../engine/combattantDeTest.testkit';
 import { catalogueDuBanc } from '../../noyau/banc.testkit';
 import { sourceDeLaGraine } from '../../noyau/rollSeam';
+import { emptyScene } from '../../noyau/monde/sceneNeuve';
 
 const CAT = catalogueDuBanc();
 const scenarioConstruit = scenario.construire(idsDeTest, CAT);

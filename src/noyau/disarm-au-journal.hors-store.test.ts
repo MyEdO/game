@@ -10,7 +10,7 @@ import { ELAN_NUL } from '../engine/elan';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import type { Combatant } from '../engine/types';
-import { emptyScene } from './monde/scene';
+import { emptyScene } from './monde/sceneNeuve';
 import { draineEtapes, poseSurDeNonTombe } from './cascade.testkit';
 import type { CascadeStep } from './pendings/cascade';
 import { deDeCombat } from './ouvertureDuTour.testkit';

@@ -3,7 +3,7 @@
  * cause la plus récente ou la plus fréquente ; par défaut, le premier Groupe de la plus récente.
  */
 import { describe, it, expect } from 'vitest';
-import { ciblesDePhobieDuNoir } from './psychology';
+import { ciblesDePhobieDuNoir } from './psych/ciblesAcquises';
 import { ciblePsy } from './psych/ciblage';
 import { bonus } from './characteristics';
 import type { Combatant, TerreurSubie } from './types';

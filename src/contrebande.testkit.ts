@@ -5,10 +5,12 @@ import { lieuDuGroupe, type Jeu } from './noyau';
 import { withBourseMoney } from './engine/bourse';
 import { resetDesFixes, setDesFixes } from './engine/fixedDie';
 import { idsDeTest } from './engine/idsDeTest.testkit';
+import { changer } from './noyau/bandesDeJoueurs.testkit';
 import { imposerLesD100 } from './noyau/battleRng.testkit';
 import { naitreDOffice } from './noyau/cascade.testkit';
 import { acheterAuMarche, etapeCourante } from './noyau/cargaison.testkit';
 import { tousLesHerosDeScenario } from './scenes/test-scenarios/_heros';
+import { ouvrirAuDepartRetenu } from './hote/departsRetenus.testkit';
 import { jouerLeJeu } from './hote/jouerLeJeu';
 import { ouvrirLaPartieJoueur } from './hote/joueurDeCampagne';
 import type { PartieDeCampagne } from './hote/partieDeCampagne';
@@ -20,10 +22,11 @@ export const ENC = 20;
 /** Présence, statut taxé courant, du métal, une quantité au plus bas. */
 const DU_METAL = [10, 10, 60, 5] as const;
 
-/** La partie joueur de `campagne` au lieu `depart`, quatre héros, une charrette et 500 CO à leur premier, et ses gestes, chacun
+/** La partie joueur de `campagne` au lieu `depart`, sans compagnie de l'IA, quatre héros, une charrette et 500 CO à leur premier, et ses gestes, chacun
  *  joué comme l'hôte le joue, les dés fixés. MyEdO/game#7473 */
 function contrebandiers(campagne: PartieDeCampagne, depart: string) {
-  const joueur = ouvrirLaPartieJoueur(campagne, { depart, graine: 1 });
+  const joueur = ouvrirLaPartieJoueur({ ...campagne, ouvrir: ouvrirAuDepartRetenu(campagne) }, { depart, graine: 1 });
+  changer(joueur.o.partie, ({ compagnies }) => ({ compagnies: compagnies.filter((c) => !c.pilotage) }));
   const etat = joueur.o.partie.etat;
   const geste = (type: string, ...args: unknown[]) => { jouerLeJeu(joueur.o, { type, args }, null); };
   const groupe = tousLesHerosDeScenario(idsDeTest).slice(0, 4);

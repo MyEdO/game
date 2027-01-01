@@ -9,7 +9,7 @@
  * compose et remet (`EntreesDeLaPartie.catalogue`, `Partie.recomposer`) ; le propriétaire du jeu branche ici le lecteur
  * de ce catalogue (`brancherLeCatalogue`) et signale ses règles (`signalerLesRegles`), fossile 4 de
  * `docs/plans/2026-11-25-composition-d-un-jeu.md` § 5.1. Hors partie, les règles sont les surcharges posées hors partie
- * (`setRule`, `resetRule`, `surchargerUneSaisie`, lues par `surchargesHorsPartie`), que posent les tests et le démarrage
+ * (`setRule`, `resetRule`, lues par `surchargesHorsPartie`), que posent les tests et le démarrage
  * d'un projet qui calcule hors partie. Module FEUILLE pur : aucune dépendance store/UI.
  *
  * Réf. : la citation de chaque règle est portée par son champ `ref` (livre + chapitre, et la ligne
@@ -23,7 +23,7 @@ import { bumperLesRegles, memoParVersion } from '../data/versionDataset';
 import type { IdsParEspace, ValeurDeRegle } from '../data/schemas/_ids.generated';
 import { composer, coeurDeLaPartie, entreeDe, regle as regleDuCatalogue, regleOffertePour, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { t } from '../i18n';
-import type { RaisonDuRefus } from './journal';
+import type { RaisonDuRefus } from './raisonsDuRefus';
 
 /** Id d'une règle optionnelle : l'espace `reglesOptionnelles.json` de `IdsParEspace` — un id retiré du dataset ne compile plus. */
 export type RegleOptionnelleId = IdsParEspace['reglesOptionnelles.json'];
@@ -91,11 +91,6 @@ export function signalerLesRegles(regles: Readonly<Record<string, unknown>>): vo
   bumperLesRegles();
 }
 
-/** Définition d'une règle (métadonnée pour l'auto-rendu du panneau). */
-export function ruleDef(id: string): OptionalRule | undefined {
-  return regleParId(id);
-}
-
 /** La règle `id` du registre ; un id hors du registre LÈVE (#1463 LD.1, #2995). */
 function regleExigee(id: string): OptionalRule {
   const regle = regleParId(id);
@@ -117,14 +112,8 @@ export function rule(id: RegleOptionnelleId): RuleValue {
   return cat ? regleDuCatalogue(id, cat) : regle.default;
 }
 
-/** Surcharge posée hors partie, au type de SA règle (`ValeurDeRegle`). */
+/** Surcharge posée hors partie, au type de SA règle (`ValeurDeRegle`). @internal */
 export function setRule<I extends RegleOptionnelleId>(id: I, value: ValeurDeRegle[I]): void {
-  surcharger(id, value);
-}
-
-/** Surcharge d'une valeur SAISIE hors du code, posée hors partie (démarrage d'un projet, test), que seul le runtime juge
- *  contre sa règle. */
-export function surchargerUneSaisie(id: RegleOptionnelleId, value: RuleValue): void {
   surcharger(id, value);
 }
 
@@ -137,7 +126,7 @@ function surcharger(id: RegleOptionnelleId, value: RuleValue): void {
   surchargesChangees();
 }
 
-/** Retire la surcharge de la règle `id`. */
+/** Retire la surcharge de la règle `id`. @internal */
 export function resetRule(id: RegleOptionnelleId): void {
   regleExigee(id);
   if (overrides.delete(id)) surchargesChangees();
@@ -148,7 +137,7 @@ export function surchargesHorsPartie(): Readonly<Record<string, RuleValue>> {
   return Object.fromEntries(overrides);
 }
 
-/** Retire toutes les surcharges. */
+/** Retire toutes les surcharges. @internal */
 export function effacerLesSurcharges(): void {
   if (!overrides.size) return;
   overrides.clear();

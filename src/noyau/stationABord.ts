@@ -4,9 +4,10 @@
  */
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { StationData } from '../data';
-import { isOutOfAction, refusVerrouDAction, removeActiveEffects } from '../engine/conditions';
+import { isOutOfAction } from '../engine/poseDesEtats';
+import { refusVerrouDAction, removeActiveEffects } from '../engine/conditions';
 import type { Applique } from '../engine/faits';
-import type { RaisonDuRefus } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { ficheDeLaCoque, hullNavalTraits } from '../engine/navalTraits';
 import { nomDe } from '../engine/nom';
@@ -22,7 +23,8 @@ import { effectiveSize, sizeGap, sizeVehicleEnc } from '../engine/size';
 import type { Combatant, ShipPoste } from '../engine/types';
 import { garanti } from '../lib/garanti';
 import { echelleDe } from '../geometry/grid';
-import type { BattleState, Jeu } from './etat';
+import type { BattleState } from './etatDeBataille';
+import type { Jeu } from './etat';
 import { rentrerDansLOrdre } from './combat/tour';
 import { inBattleId, possessionEnJeu } from './monde/combatants';
 import { distanceDeContact } from './monde/footprint';
@@ -148,11 +150,12 @@ export function placeAPrendre(s: Pick<Jeu, 'possessions'>, battle: BattleState, 
 /** La pièce de `vehicule` que sert `c`. */
 const saPiece = (c: Combatant, vehicule: Combatant): ShipPoste | undefined => vehicule.postes?.find((p) => p.item.uid === c.mannedPoste?.item.uid);
 
-/** `c` lâche la pièce `poste` qu'il sert. */
-function lacherLaPiece(combatants: Combatant[], c: Combatant, poste: ShipPoste | undefined, cat: Catalogue): void {
-  if (!poste) return;
-  leaveChef(c, poste, combatants, cat);
+/** `c` lâche la pièce `poste` qu'il sert, et l'élan de poste qu'elle lui donnait (`leaveChef`). */
+function lacherLaPiece(combatants: Combatant[], c: Combatant, poste: ShipPoste | undefined, cat: Catalogue): Applique {
+  if (!poste) return [];
+  const perdu = leaveChef(c, poste, combatants, cat);
   recomputeLoadout(c, cat);
+  return perdu;
 }
 
 /** Une pièce que l'échange de place entre `c` et l'allié `avec` change de `servant` : celle qui nomme sa station. EW 16 l.31 */
@@ -170,13 +173,13 @@ function quitterLeBord(battle: BattleState, c: Combatant, ctx: CtxDeStation): Ap
   const { combatants } = battle;
   const vehicule = shipOfCrew(combatants, c.id);
   if (!vehicule) return [];
-  lacherLaPiece(combatants, c, saPiece(c, vehicule), ctx.catalogue);
+  const perdu = lacherLaPiece(combatants, c, saPiece(c, vehicule), ctx.catalogue);
   const muette = sansTourPropre(combatants, c, ctx.catalogue);
   vehicule.crewIds = vehicule.crewIds!.filter((id) => id !== c.id);
   delete c.station;
   poserLAltitude(combatants, c, 0);
   if (muette && !sansTourPropre(combatants, c, ctx.catalogue)) rentrerDansLOrdre(battle, c.id, ctx.catalogue);
-  return accorderLaStation(combatants, c, ctx);
+  return [...perdu, ...accorderLaStation(combatants, c, ctx)];
 }
 
 /** `c` part pour une case hors de celle qu'il partage : à bord d'un véhicule sans ponts, il le quitte (`quitterLeBord`). */
@@ -196,7 +199,7 @@ function rentrerDeLaTrappe(combatants: readonly Combatant[], c: Combatant, vehic
 export function prendreStation(battle: BattleState, scene: Scene | null, c: Combatant, { vehicule, station }: StationAPrendre, ctx: CtxDeStation, avec?: Combatant): Applique {
   const { combatants } = battle;
   const a = vehicule.crewIds?.includes(c.id) ? [] : quitterLeBord(battle, c, ctx);
-  for (const x of avec ? [c, avec] : [c]) { const poste = saPiece(x, vehicule); if (poste?.station) lacherLaPiece(combatants, x, poste, ctx.catalogue); }
+  for (const x of avec ? [c, avec] : [c]) { const poste = saPiece(x, vehicule); if (poste?.station) a.push(...lacherLaPiece(combatants, x, poste, ctx.catalogue)); }
   if (avec) avec.station = c.station;
   rentrerDeLaTrappe(combatants, c, vehicule, station, ctx.catalogue);
   vehicule.crewIds = [...new Set([...(vehicule.crewIds ?? []), c.id])];

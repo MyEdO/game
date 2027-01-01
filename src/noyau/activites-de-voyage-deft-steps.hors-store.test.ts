@@ -3,12 +3,13 @@
  * le guetteur sans Test, la carte au prix de ses Étapes, le camp qui abrite et règle la récupération de qui dort dehors.
  * DSLF 118 l.7, l.17, l.57 ; DSLF 119 l.33, l.47, l.55 ; #5934
  */
+import { poserLEtat } from '../engine/poseDesEtats';
+import { travelActivitySpecs, type TravelActivityResult } from '../engine/equipageDEtape';
 import { describe, expect, it } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
-import { applyTravelActivityResult, travelActivitySpecs, type TravelActivityResult } from '../engine/activities';
+import { applyTravelActivityResult } from '../engine/activities';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { poserLEtat } from '../engine/conditions';
 import { toBrass, toMoney } from '../engine/money';
 import { testDeRecuperation } from '../engine/rest';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';

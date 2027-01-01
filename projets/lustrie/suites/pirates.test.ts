@@ -1,5 +1,6 @@
 /** La course sur la mer de Skeggi (MyEdO/game#8024) : un équipage marchand porte les lances à Port Reaver sur son knarr, un équipage de
  *  pirates y guette la route. Lustria 23 l.7-9 ; Lustria 86 l.52, l.58 */
+import { visiblePlaces } from '../../../src/noyau/routesDuPlan';
 import { expect, it } from 'vitest';
 import type { Possession } from '../../../src/engine/possession';
 import { hasSkillAdvance } from '../../../src/engine/skills';
@@ -8,7 +9,6 @@ import { garanti } from '../../../src/lib/garanti';
 import { flowFromEffects, idDeLieuSchema, marchandEnVue, toBrass } from '../../../src/noyau';
 import { effectifDeLaCompagnie } from '../../../src/noyau/compagnies';
 import { conditionCtxDe } from '../../../src/noyau/bourseFlow';
-import { visiblePlaces } from '../../../src/noyau/worldMap';
 import { drainerCeQuiArrete } from '../../../src/tourAuSiege.testkit';
 import { partie } from '../skeggi';
 import { avecLaCompagnieSauvee, deLaFaction, leGroupeALaTour, RATION, rechargerAvec, sauver, type Ouverte } from './skeggi.testkit';

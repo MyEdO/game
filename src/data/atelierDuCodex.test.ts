@@ -5,10 +5,11 @@
  * qu'avant. Ce qui désigne une entrée (`designations`) se mesure au parse, dans `src/data` et dans les paquets passés.
  * Le dataset se pose et se restaure par son seam (`setDataset`, `resetData`).
  */
+import { deDeLaTable } from './deDeLaTable.testkit';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { enregistrerEntree, supprimerEntree, type Enregistrement } from './atelierDuCodex';
 import { ancetreDeSonDe, designations, entreesDeLaCategorie, validateEntry, type EcritureDEnTete, type PaquetLu } from './schemas/catalogue/atelier';
-import { bibliothequeDe } from './schemas/catalogue/catalogue';
+import { bibliothequeDe, entreeDe } from './schemas/catalogue/catalogue';
 import { reperesDuParse } from './schemas/grammaire/ref';
 import { rangee } from './schemas/defs/sante/mutationTables';
 import { validateDataset } from './schemas/validate';
@@ -18,10 +19,11 @@ import { suivreLeChemin } from './schemas/grammaire/cle-d-espace';
 import { DATASET_DE_LA_CATEGORIE } from './schemas/_cles-de-dataset.generated';
 import { RACINES_VIVANTES } from './_racines-vivantes.generated';
 import paquetDeTest from '../scenes/fixtures/paquet-de-test.json';
-import { champDEnTete, datasetArray, datasetObject, deDeLaTable, resetData, setDataset } from './overrides';
+import { datasetArray, champDEnTete, resetData, setDataset } from './overrides';
 import { CATEGORY_DATASET_DERIVE } from './schemas/exposition-derivee';
-import { effectTableDie, findEffectTableById } from './effectTables';
-import { findCareerById, levelsForCareer, tableDesRacesAleatoires } from './index';
+import { effectTableDie, findEffectTableById } from './schemas/catalogue/effectTables';
+import { levelsForCareer } from './schemas/catalogue/porteurs';
+import { tableDesRacesAleatoires } from './schemas/catalogue/creation';
 import { rollSeasonalCargo, type CargoEntry } from '../engine/cargo';
 import { randomSpeciesTable } from '../engine/creation';
 import { findTableEntry } from '../engine/tables';
@@ -110,7 +112,7 @@ describe('enregistrerEntree — transaction d’une entrée éditée', () => {
   });
 
   it('un dataset-objet refusé garde la table de Tailles lue par le moteur (#4047)', () => {
-    const tailles = datasetObject('sizes');
+    const tailles = catalogueDuProcessus()['sizes.json'];
     const vueMoteur = sizeShipboardEnc(catalogueDuProcessus());
     const etatInitial = structuredClone(tailles);
     expect(tailles.shipboardEnc).toEqual(vueMoteur);
@@ -118,7 +120,7 @@ describe('enregistrerEntree — transaction d’une entrée éditée', () => {
     const { shipboardEnc: _modificateurs, ...incomplet } = etatInitial;
     const refus = enregistrer('sizes', incomplet, 0);
     expect(refus.ok).toBe(false);
-    expect(datasetObject('sizes')).toBe(tailles);
+    expect(catalogueDuProcessus()['sizes.json']).toBe(tailles);
     expect(tailles).toEqual(etatInitial);
     expect(sizeShipboardEnc(catalogueDuProcessus())).toBe(vueMoteur);
 
@@ -208,7 +210,7 @@ describe('enregistrerEntree — invariants de collection entre datasets (#4047)'
     const index = especes.findIndex((e) => e.id === 'gnomes');
     const gnomes = especes[index];
     const racesDuLdb = new Set(especes.filter((e) => e.gatedByRule === undefined && !e.horsDeLaCreation).map((e) => e.refChar.id));
-    const table = tableDesRacesAleatoires(racesDuLdb);
+    const table = tableDesRacesAleatoires(racesDuLdb, catalogueDuProcessus());
     expect(table.id).toBe('races-ldb');
 
     const issue = enregistrer('especes', { ...gnomes, refChar: { id: 'nain' } }, index);
@@ -221,7 +223,7 @@ describe('enregistrerEntree — invariants de collection entre datasets (#4047)'
       ]),
     });
     expect(especes[index]).toBe(gnomes);
-    expect(tableDesRacesAleatoires(racesDuLdb)).toBe(table);
+    expect(tableDesRacesAleatoires(racesDuLdb, catalogueDuProcessus())).toBe(table);
   });
 
   it.each([
@@ -266,7 +268,7 @@ describe('enregistrerEntree — invariants de collection entre datasets (#4047)'
     const carrieres = datasetArray('careers');
     const existantes = carrieres.slice();
     const id = 'carriere-sans-niveau';
-    expect(findCareerById(id)).toBeUndefined();
+    expect(entreeDe('careers', id, catalogueDuProcessus())).toBeUndefined();
 
     const issue = enregistrer('careers', { ...carrieres[0], id, label: 'Carrière sans Niveau' }, -1);
 
@@ -279,8 +281,8 @@ describe('enregistrerEntree — invariants de collection entre datasets (#4047)'
     });
     expect(carrieres).toEqual(existantes);
     expect(carrieres[0]).toBe(existantes[0]);
-    expect(findCareerById(id)).toBeUndefined();
-    expect(levelsForCareer(id)).toEqual([]);
+    expect(entreeDe('careers', id, catalogueDuProcessus())).toBeUndefined();
+    expect(levelsForCareer(id, catalogueDuProcessus())).toEqual([]);
   });
 
   const mutationsDeCargaison = [
@@ -325,12 +327,12 @@ describe('enregistrerEntree — invariants de collection entre datasets (#4047)'
     if (!issue.ok) return;
     expect(issue.fichier).toBe('careers.json');
     expect(JSON.parse(issue.texte)[0]).toMatchObject({ id: carriere.id, label });
-    expect(findCareerById(carriere.id)).toBe(carriere);
+    expect(entreeDe('careers', carriere.id, catalogueDuProcessus())).toBe(carriere);
 
     issue.poserALaBaseVivante();
 
-    expect(findCareerById(carriere.id)?.label).toBe(label);
-    expect(levelsForCareer(carriere.id).map((niveau) => niveau.niveau)).toEqual([1, 2, 3, 4]);
+    expect(entreeDe('careers', carriere.id, catalogueDuProcessus())?.label).toBe(label);
+    expect(levelsForCareer(carriere.id, catalogueDuProcessus()).map((niveau) => niveau.niveau)).toEqual([1, 2, 3, 4]);
   });
 });
 
@@ -387,11 +389,11 @@ describe('enregistrerEntree — les tables tirées s’éditent et le lecteur su
     const tables = datasetArray('effectTables');
     const index = tables.findIndex((t) => t.id === 'allure-demoniaque-nurgle');
     const table = tables[index];
-    expect(findTableEntry(findEffectTableById('allure-demoniaque-nurgle').entries, 10).label).toBe(table.entries[9].label);
+    expect(findTableEntry(findEffectTableById('allure-demoniaque-nurgle', catalogueDuProcessus()).entries, 10).label).toBe(table.entries[9].label);
     const entries = table.entries.map((r, i) => (i === table.entries.length - 1 ? { ...r, max: 20, label: 'Rangée éditée' } : r));
     expect(confirmee(enregistrer('effectTables', { ...table, die: { n: 1, sides: 20 }, entries }, index)).ok).toBe(true);
-    expect(effectTableDie('allure-demoniaque-nurgle').sides).toBe(20);
-    expect(findTableEntry(findEffectTableById('allure-demoniaque-nurgle').entries, 15).label).toBe('Rangée éditée');
+    expect(effectTableDie('allure-demoniaque-nurgle', catalogueDuProcessus()).sides).toBe(20);
+    expect(findTableEntry(findEffectTableById('allure-demoniaque-nurgle', catalogueDuProcessus()).entries, 15).label).toBe('Rangée éditée');
   });
 
   it('Imparfaites : une rangée, puis le dé d’une table, édités changent ce que tire le lecteur', () => {

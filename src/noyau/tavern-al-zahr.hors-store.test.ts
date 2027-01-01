@@ -7,22 +7,25 @@
  * Les dés du héros sont POSÉS (`jetImposerLeResultat('cascadeTirage')`, le mode « dés fixés » du dépôt) : c'est
  * le seul moyen d'exercer une PLAGE précise (2 = éliminé, 20 = rafle) sans dépendre d'une graine.
  */
+import type { TavernPayload } from './taverne/partie';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { toBrass } from '../engine/money';
-import { creditBourse } from './bourseFlow';
+import { verserEnBourse } from './bourse.testkit';
 import { bourseOf } from '../engine/bourse';
 import { seedBattleRng } from './battleRng';
 import { findTavernGameById } from '../engine/tavernGame';
 import { deDeLaTableTiree } from '../engine/tables';
 import { formatDice } from '../engine/dice';
 import { activeSequence, resolveSequencePotTurn, sequenceAbandonEtatOf, sequenceAbandonOf } from './sequenceCore';
-import { tavernParams, potProchain, type TavernPayload } from './tavernFlow';
+import { tavernParams } from './tavernFlow';
+import { potProchain } from './taverne/pot';
 import type { Combatant } from '../engine/types';
 import { avanceEtapeCascade } from './cascade.testkit';
-import { tableSpec, tableStepNaturalRange } from './cascade';
+import { tableSpec } from './tableDEtape';
+import { tableStepNaturalRange } from './naturelsDeTable';
 import { fixtureText } from '../i18n/fixtureText';
 import { nomDe } from '../engine/nom';
 import { texteOuNomDe } from '../engine/journal.testkit';
@@ -101,7 +104,7 @@ function heros(): Combatant {
 function tableDeJeu(brass = 2000): Combatant {
   const a = heros();
   banc.setState({ party: [a] });
-  creditBourse(get, banc.setState, a.id, { gold: 0, silver: 0, brass });
+  verserEnBourse(get, banc.setState, a.id, { gold: 0, silver: 0, brass });
   return get().party[0];
 }
 
@@ -205,7 +208,7 @@ describe('Al-zahr — la partie au store', () => {
     seedBattleRng(1);
     const [a, b] = tousLesHerosDeScenario(idsDeTest).slice(0, 2) as [Combatant, Combatant];
     banc.setState({ party: [a, b] });
-    for (const h of [a, b]) creditBourse(get, banc.setState, h.id, { gold: 0, silver: 0, brass: 3000 });
+    for (const h of [a, b]) verserEnBourse(get, banc.setState, h.id, { gold: 0, silver: 0, brass: 3000 });
     get().jouerALaTaverne(a.id, { gameId: 'al-zahr', opponent: { nature: 'heros', id: b.id }, stakeBrass: 10, tablePlayers: 3 });
     const cur = () => get().pendingCascade!.participants[get().pendingCascade!.cursor];
     const fermeEntreDeuxManches = (quoi: string) => {
@@ -375,8 +378,8 @@ describe('Al-zahr — la partie au store', () => {
   async function compagnonRuineEnUneManche() {
     const [a, b] = tousLesHerosDeScenario(idsDeTest) as Combatant[];
     banc.setState({ party: [a, b] });
-    creditBourse(get, banc.setState, a.id, { gold: 0, silver: 0, brass: 5000 });
-    creditBourse(get, banc.setState, b.id, { gold: 0, silver: 0, brass: 100 - toBrass(bourseOf(get().party[1])) });
+    verserEnBourse(get, banc.setState, a.id, { gold: 0, silver: 0, brass: 5000 });
+    verserEnBourse(get, banc.setState, b.id, { gold: 0, silver: 0, brass: 100 - toBrass(bourseOf(get().party[1])) });
     const avant = toBrass(bourseOf(get().party[0]));
     get().jouerALaTaverne(a.id, { gameId: 'al-zahr', opponent: { nature: 'heros', id: b.id }, stakeBrass: 100, tablePlayers: 2 });
     return { a, b, avant, entrees: (await drain({ des: [20] })).entrees };

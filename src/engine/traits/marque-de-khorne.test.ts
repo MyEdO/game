@@ -1,8 +1,9 @@
+import { talentsOctroyes } from '../talentsPossedes';
 import { describe, it, expect } from 'vitest';
 import { isFrenzyCapable, targetedTrigger, sourceCombattant } from '../psychology';
 import { parsePsychTraits } from '../psych/registry';
-import { castBlockedBy, hasTalent } from '../magic';
-import { careerTalentAdditions, talentsOctroyes, effectiveTalents } from '../talentEffects';
+import { castBlockedBy, hasTalent } from '../canauxDeMagie';
+import { careerTalentAdditions, effectiveTalents } from '../talentEffects';
 import { groupesDe, hiddenGroupsOf } from '../groups';
 import type { Combatant } from '../types';
 import { ciblePsy } from '../psych/ciblage';
@@ -59,7 +60,7 @@ describe('Marque de Khorne — câblage (#516)', () => {
   });
 
   // Exemption dissipation (MDG 34 l.56) : STRUCTURELLE — `dissiperLeSort` ne
-  // consulte jamais `castBlockedBy` (`src/engine/magic.ts`) ; rien à poser en donnée, rien à tester ici.
+  // consulte jamais `castBlockedBy` (`src/engine/canauxDeMagie.ts`) ; rien à poser en donnée, rien à tester ici.
 
   it('Groupe « khorne » : `capabilities.grantGroups` expose le porteur au ciblage (#516, réfutation 2a)', () => {
     expect(groupesDe({ traits: [{ id: 'marque-de-khorne' }] })).toContain('khorne');

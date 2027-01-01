@@ -21,7 +21,7 @@ import type { SourceDExposition } from '../engine/ops/contexte';
 import { ecrireLeCorpsDeLaBete, type Possession, type PossessionVivante } from '../engine/possession';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import type { Combatant, EffectSource } from '../engine/types';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { applyLeafOps } from './effets/ops';
 import { expositionEnJeu } from './corruptionFlow';

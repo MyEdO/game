@@ -3,12 +3,13 @@
  */
 import type { PartieDeLHote } from '../../src/hote/jouerLeJeu';
 import { gestesDAreteOfferts, portesOffertes, type GesteDArete } from '../../src/hote/gestesDuChamp';
-import type { CombattantProjete } from '../../src/hote/projection';
+import type { CombattantProjete } from '../../src/hote/formesDeLaProjection';
 import { joue, type DessinsDeLHote } from '../kit/elements';
 import { esc, rond } from '../kit/kit';
 import { poserLeDessin } from '../kit/pose';
 import { hauteurDeLaFigurine } from './figures';
-import { ECHELLE_DES_FIGURINES, placeDuPion, type SolDuCombat } from './plateau';
+import { ECHELLE_DES_FIGURINES } from './piecesDuPlateau';
+import { placeDuPion, type SolDuCombat } from './plateau';
 
 /** Ce qu'une porte offerte couvre de part et d'autre de son mur (m). */
 const EPAISSEUR_DE_PORTE_M = 0.9;

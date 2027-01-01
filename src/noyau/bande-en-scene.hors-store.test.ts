@@ -5,7 +5,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { Effect, FlowDeScene } from '../data/schemas/defs-scenes/effets';
 import { chebyshev } from '../engine/grid';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineEtapes } from './cascade.testkit';
 import { jouerLaFinDuRound } from './combat/passageDuTour';

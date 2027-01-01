@@ -21,7 +21,8 @@ import { modulesDeDefs } from '../gen-registry.mjs'
 import { estModule } from '../guards/lib/importGraph.mjs'
 import { lancerDepuisCLI } from './lib/ecriture-derives.mjs'
 import { PLAFOND_PAQUET_NODE_MS, maxWorkersMono } from '../test/partition.mjs'
-import { ECRIT_LU, lanesDeCi } from '../gates/toutes.mjs'
+import { ECRIT_LU } from '../gates/ecrit-lu.mjs'
+import { lanesDeCi } from '../gates/toutes.mjs'
 import { JOB_DE_BRANCHE, JOB_DE_LA_SUITE, gatesDeCi } from '../gates/gatesDeCi.mjs'
 import { DEPOT } from '../guards/lib/ticketsGh.mjs'
 import { ETATS as ETATS_PORTE, PORTE, WORKFLOWS as REGISTRE_WORKFLOWS, corpsRun, declencheursDe } from '../gates/workflowsDuDepot.mjs'
@@ -357,7 +358,7 @@ function rendu() {
     {
       quoi: `Sorties de QC (\`${motif('public/qc/*')}\`)`,
       pourquoi: 'planches de revue régénérables — pas du source',
-      acces: `régénérables par les scripts \`scripts/qc/\` ; deux exceptions restent VERSIONNÉES : \`${motif('!public/qc/baseline-affine/')}\` (baseline affine, #1176 C3) et \`${motif('!public/qc/soldes/')}\` (les captures que cite le champ \`capture:\` d'un solde — la porte \`verifierCapture\` de \`scripts/git-hooks/porte-du-commit.mjs\` refuse une capture ignorée par git)`,
+      acces: `régénérables par les scripts \`scripts/qc/\` ; deux exceptions restent VERSIONNÉES : \`${motif('!public/qc/baseline-affine/')}\` (baseline affine, #1176 C3) et \`${motif('!public/qc/soldes/')}\` (les captures que cite le champ \`capture:\` d'un solde — la porte \`verifierCapture\` de \`scripts/git-hooks/solde-du-ticket.mjs\` refuse une capture ignorée par git)`,
     },
     {
       quoi: `Réglages Claude Code personnels (\`${motif('.claude/*')}\`)`,
@@ -659,7 +660,7 @@ ${lignesLanes}
 
 Une lane est un job de \`ci.yml\` (\`lanesDeCi\`), ou plusieurs quand \`LANE_LOCALE_DE_JOB\`
 (\`scripts/gates/gatesDeCi.mjs\`) rattache un job à la lane d'un autre ; le job matrice \`suite\` joue la
-gate \`test\` en parties (\`WFRP_TEST_PARTIE\`), la lane locale la joue entière. \`ECRIT_LU\` (\`scripts/gates/toutes.mjs\`) dit ce
+gate \`test\` en parties (\`WFRP_TEST_PARTIE\`), la lane locale la joue entière. \`ECRIT_LU\` (\`scripts/gates/ecrit-lu.mjs\`) dit ce
 que CHAQUE gate écrit et lit (${NB_GATES_MESUREES} gates mesurées, dont
 ${NB_ECRIVAINS} écrivain(s) — écriture de chaque run ou écriture POSSIBLE à porte nommée) ; c'est elle
 qui rend le classement vérifiable plutôt que déclaratif. La suite est BORNÉE par \`${BORNE_SUITE}\`

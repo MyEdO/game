@@ -1,7 +1,7 @@
 import { fragmentDeRecuperation, formatMoney, LIBELLES_DE_CHAMBRE, TITRE_DE_LA_NUIT, humanizeRefus } from '../../noyau/index';
 import type { Catalogue, IconId } from '../../noyau/index';
 import { t } from '../../i18n';
-import type { Projection } from '../projection';
+import type { Projection } from '../formesDeLaProjection';
 import { ligne, puce } from '../elements';
 import type { Bouton, Choix, Element } from '../elements';
 import { scene, paysageDeLaHalte } from './voyage';

@@ -29,7 +29,7 @@ import { charAbr, libelleOuAbsence, refLabel as refLabelAuCatalogue, specLabel }
 import type { SpecsSource } from '../../../data/schemas/grammaire/valeurs/sources';
 import { specCatalogOf } from '../../../data/schemas/catalogue/ids';
 import { type NiveauDeCarriere, entreesDeNiveau, levelsForCareer } from '../../../data/schemas/catalogue/porteurs';
-import { libelleDuStatut, memeStatut } from '../../../engine/money';
+import { formatMoney, libelleDuStatut, memeStatut } from '../../../engine/money';
 import { CHAR_KEYS, CHAR_LABELS, type CharKey } from '../../../engine/types';
 import { BASE_HUMAINE, baseDEspece } from '../../../engine/character';
 import { avecSigne } from '../../../lib/avecSigne';
@@ -150,8 +150,7 @@ export function raceDetailSection(s: EntreeDuDataset<'species'>, cat: Catalogue)
   const aide = (cle: 'age' | 'taille' | 'nom'): CodexRow[] => {
     const surcharge = details?.texts[cle].bySpecies[ref];
     const text = surcharge ?? details?.texts[cle].all;
-    const chemin = surcharge ? `texts.${cle}.bySpecies.${ref}` : `texts.${cle}.all`;
-    return text ? [{ t: 'text', text, porteur: { type: 'details', id: 'details', chemin } }] : [];
+    return text ? [{ t: 'text', text }] : [];
   };
   const rows = rangeesDuPhysique({ age: race.age.dice, taille: race.taille.dice, yeux: race.yeux.entries, cheveux: race.cheveux.entries }, aide);
   const nom = aide('nom');
@@ -250,7 +249,7 @@ export const CATEGORIES_PERSONNAGE = {
             title: tr('codex.fiche.depenses'), layout: 'list' as const,
             // Les dépenses qui adressent le même passage (`descRef`) le rendent une fois, sous le dernier de leurs libellés.
             rows: c.options.flatMap((o, i, toutes) => [{ t: 'sub', label: o.label } as CodexRow,
-              ...(toutes[i + 1]?.desc === o.desc ? [] : [{ t: 'text', text: optionBody(o), porteur: { chemin: `options[${i}].desc` } } as CodexRow])]),
+              ...(toutes[i + 1]?.desc === o.desc ? [] : [{ t: 'text', text: optionBody(o) } as CodexRow])]),
           }
           : null,
         ...reverseSections('characteristics', c.id, bibliotheque, cat),
@@ -391,16 +390,6 @@ export const CATEGORIES_PERSONNAGE = {
       ),
     }, cat)),
   },
-  axes: {
-    label: 'codex.fiche.axesDeForces', genre: 'codex.genre.axesDeForces', group: 'competences',
-    build: (_bibliotheque, cat) => collectionDuCatalogue('axes', cat).map((a) => depuisEnveloppe(a, {
-      meta: facts(fact(tr('codex.fiche.portee'), a.core ? tr('codex.fiche.socleDeBase') : tr('codex.fiche.axeDeScenario'))),
-      sections: () => sections(
-        a.skills?.length ? { title: tr('codex.fiche.competences'), layout: 'chips', rows: a.skills.map((r) => idRefRow('skills', r.id, r.spec, undefined, cat)) } : null,
-        a.talents?.length ? { title: tr('codex.fiche.talents'), layout: 'chips', rows: a.talents.map((r) => idRefRow('talents', r.id, r.spec, undefined, cat)) } : null,
-      ),
-    }, cat)),
-  },
   plansDeCarriere: {
     label: 'codex.fiche.plansDeCarriere', genre: 'codex.genre.plansDeCarriere', group: 'competences',
     // Une section par niveau, les pas dans l'ordre du plan (`pasDuPlan`), chacun à sa fiche, le badge disant sa cible ;
@@ -428,7 +417,7 @@ export const CATEGORIES_PERSONNAGE = {
       }
       return depuisEnveloppe(p, {
         meta: facts(fact(tr('codex.fiche.carriere'), entreeDe('careers', p.carriere.id, cat)?.label), fact(tr('codex.plan.titre'), p.titre)),
-        sections: () => sections(p.aLEngagement ? { title: tr('codex.plan.aLEngagement'), rows: opRows(p.aLEngagement, undefined, cat) } : null, ...[...rangees].sort(([a], [b]) => a - b).map(([niveau, rows]) => ({ title: tr('codex.plan.niveau', { niveau: String(niveau) }), rows }))),
+        sections: () => sections(p.aLEngagement ? { title: tr('codex.plan.aLEngagement'), rows: opRows(p.aLEngagement, undefined, cat) } : null, p.mutations ? { title: tr('codex.plan.mutations'), rows: p.mutations.map((m) => idRefRow('mutations', m.mutation.id, undefined, formatMoney(m.price), cat)) } : null, ...[...rangees].sort(([a], [b]) => a - b).map(([niveau, rows]) => ({ title: tr('codex.plan.niveau', { niveau: String(niveau) }), rows }))),
       }, cat);
     }),
   },

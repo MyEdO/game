@@ -1,5 +1,7 @@
 /** MDG 80 l.3-9 */
-import { activityById, activitiesFor, specsAuTest, travelActivitySpec, travelActivitySpecs, type ActivityDef } from '../engine/activities';
+import { nombreDInscrits } from './registresDuBord';
+import { activityById, activitiesFor, specsAuTest } from '../engine/activities';
+import { travelActivitySpec, travelActivitySpecs, type ActivityDef } from '../engine/equipageDEtape';
 import { appliquerIssueActivite, applyOpsDeLActivite, voiesDeLActivite } from './activityIssue';
 import { issueDeTest } from '../engine/issueDeTest';
 import { pushStep } from './cascade';
@@ -9,9 +11,8 @@ import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { entreeDeFait, type Applique } from '../engine/faits';
 import { campOf } from '../engine/relations';
 import { toBrass, fromBrass, PA_PER_CO } from '../engine/money';
-import { faitsDuMouvement, payFromGroup, payWithAllocation, soloPayer, distributeCredit, bourseDeLaCotisation } from './bourseFlow';
+import { payFromGroup, debitBourse, distributeCredit, bourseDeLaCotisation } from './bourseFlow';
 import { ouvrirLaFormation, refusDeLaFormation } from './entrainementDEquipage';
-import { nombreDInscrits } from './registresDuBord';
 import { currentPort, refusAQuai } from './portFlow';
 import { refuserGeste } from './refusVisible';
 import { cargoTotalEnc, removeCargo } from '../engine/cargo';
@@ -30,12 +31,16 @@ import { catalogueDu } from '../engine/catalogueDu';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { t } from '../i18n';
 import { DIFFICULTE_PAR_DEFAUT, sommeDesModificateursDR, verser, type Combatant, type Difficulty, type ModificateursDuTest } from '../engine/types';
-import type { TravelRecapDay } from './travelFlow';
+import type { TravelRecapDay } from './devisDeTrajet';
 import type { Get, Set } from './flowTypes';
 import type { CampaignVessel, Jeu } from './etat';
 import type { CascadeStep } from './pendings/cascade';
 import type { BuiltCascadeStep } from './stepBrand';
-import { choiceStep, composeRollLabel, groupeDUnSeul, idDansLaSequence, monoStep, openSequence, pousseSi, quantityStep, type RollRequest } from './rollSeam';
+import { choiceStep, idDansLaSequence, monoStep, openSequence, quantityStep } from './rollSeam';
+import { composeRollLabel } from './libellesDeJet';
+import { groupeDUnSeul } from './jetDeGroupe';
+import { pousseSi } from './bandes';
+import { type RollRequest } from './jetMonte';
 import { jetDuPorteurSeul } from './effets/testEtendu';
 import { blessuresDeCoqueARestaurer } from './voyageEnMer/croisiere';
 import { coqueDuNavireDeCampagne, fixerLesCritiquesDuNavire } from './voyageEnMer/coque';
@@ -51,12 +56,8 @@ import type { ValidationsDeFenetre } from './validationDeFenetre';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { nomDe } from '../engine/nom';
 import { entreeDuCritiqueDeNavire } from '../engine/critiquesAuRegistre';
-import {
-  type SourceDuFait,
-  entreeDeGeste,
-  entreeDeRefus,
-  type RaisonDuRefus,
-} from '../engine/journal';
+import { type SourceDuFait, entreeDeGeste, entreeDeRefus } from '../engine/journal';
+import { type RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { recapDe } from './recapLine';
 import { encLibreNominale, type CarrierStateSlice } from './carriers';
 import { entrepris } from './gardesDuTest';
@@ -217,8 +218,7 @@ function openNextOpportunityTrade(get: Get, set: Set, hero: Combatant, pick: Sea
     continueSeaActivitiesAfterCascade(get, set);
     return;
   }
-  const debits = garanti(payFromGroup(get, set, fromBrass(invest * PA_PER_CO), { motif: 'commerce' }), hero.id, 'mise que les bourses couvrent (`plafondDeMiseDOpportunite`)');
-  const mise = faitsDuMouvement(get(), debits, -1, { entite: { kind: 'activite', id: def.id } });
+  const { sommes, faits: mise } = garanti(payFromGroup(get, set, fromBrass(invest * PA_PER_CO), { motif: 'commerce', source: { entite: { kind: 'activite', id: def.id } } }), hero.id, 'mise que les bourses couvrent (`plafondDeMiseDOpportunite`)');
   get().ecrireAuJournal(mise);
   noteSeaLine(get, set, mise);
   const { catalogue, ouvrirLeTestEtendu } = get();
@@ -226,7 +226,7 @@ function openNextOpportunityTrade(get: Get, set: Set, hero: Combatant, pick: Sea
   ouvrirLeTestEtendu({
     jet: jetDuPorteurSeul(hero, garanti(seaActivityTest(def), def.id, 'Test du commerce d’opportunité'), catalogue), label: def.label, drCible: opportunite.drCible,
     tentativesMax: opportunite.tentativesMax,
-    outcome: { kind: 'merActiviteOpportunite', meta: { activityId: def.id, mises: Object.fromEntries(Object.entries(debits).map(([id, part]) => [id, toBrass(part)])) } },
+    outcome: { kind: 'merActiviteOpportunite', meta: { activityId: def.id, mises: Object.fromEntries(Object.entries(sommes).map(([id, part]) => [id, toBrass(part)])) } },
     stake: stakeRef('activite', def.id, undefined, catalogue),
   });
 }
@@ -651,11 +651,10 @@ export const TABLES = {
         if (stashGold > 0) {
           const stashBrass = stashGold * PA_PER_CO;
           const carte = garanti(membreParId(get(), hero.id)?.items?.find((i) => !avant.has(i.uid)), hero.id, 'carte née de la confection').uid;
-          const debits = soloPayer(hero.id, fromBrass(stashBrass));
-          payWithAllocation(get, set, { debits, motif: 'planque' });
-          set({ bank: [...get().bank, { uid: get().forgerUnId('it'), heroId: hero.id, kind: 'planque', brass: stashBrass, rate: 50, carte }] });
           const source: SourceDuFait = { entite: { kind: 'activite', id: def.id } };
-          applique.push(...faitsDuMouvement(get(), debits, -1, source), entreeDeFait(hero, { genre: 'depot', cible: hero.id, camp: campOf(hero), depot: 'planque', montant: stashBrass, valeur: 1, decouverte: 50 }, source));
+          applique.push(...debitBourse(get, set, hero.id, fromBrass(stashBrass), { motif: 'planque', source }) ?? []);
+          set({ bank: [...get().bank, { uid: get().forgerUnId('it'), heroId: hero.id, kind: 'planque', brass: stashBrass, rate: 50, carte }] });
+          applique.push(entreeDeFait(hero, { genre: 'depot', cible: hero.id, camp: campOf(hero), depot: 'planque', montant: stashBrass, valeur: 1, decouverte: 50 }, source));
         }
       }
       set({ party: [...get().party] });
@@ -682,8 +681,7 @@ export const TABLES = {
       const pct = opportunityTradePct(total, get().catalogue);
       const rendus = Object.entries(mises).map(([id, mise]) => [id, Math.floor((mise * pct) / 100)] as const).filter(([, rendu]) => rendu > 0);
       const credits = Object.fromEntries(rendus.map(([id, rendu]) => [id, fromBrass(rendu)]));
-      distributeCredit(get, set, fromBrass(rendus.reduce((n, [, rendu]) => n + rendu, 0)), credits);
-      const retour = faitsDuMouvement(get(), credits, 1, { entite: { kind: 'activite', id: String(activityId) } });
+      const retour = distributeCredit(get, set, fromBrass(rendus.reduce((n, [, rendu]) => n + rendu, 0)), { entite: { kind: 'activite', id: String(activityId) } }, credits);
       noteSeaLine(get, set, retour);
       continueSeaActivitiesAfterCascade(get, set);
       return { applique: retour };

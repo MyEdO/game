@@ -38,7 +38,7 @@ import { attackEnv } from './combat/environnement';
 import { runEnemyAI } from './combat/tourDeLIA';
 import type { Get } from './flowTypes';
 import { montantDe, type Combatant, type Weapon } from '../engine/types';
-import { COND, poserLEtat } from '../engine/conditions';
+import { poserLEtat } from '../engine/poseDesEtats';
 import { decorBoiteDeTest } from './monde/sceneCatalogue.testkit';
 import { idDeFixture } from '../data/idDeFixture.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
@@ -48,6 +48,7 @@ import { resetSceneRegistry } from './monde/registreDesScenes';
 import { createHero } from '../engine/character';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { sauverLeBanc, chargerSurLeBanc } from './persistance/save.testkit';
+import { COND } from '../engine/etatsNommes';
 
 /** Une barge du livre de test au pont principal à 1,95 m, plus d'un pas au-dessus de celui de `BARGE` (0,8 m). */
 const HAUTE = 'barge-haute-du-livre-de-test';

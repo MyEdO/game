@@ -1,7 +1,8 @@
 /** Le sommeil d'un combattant : les effets qui tiennent son Inconscient et qu'un réveil peut ôter. */
-import { COND, porteursDeLEtat } from './conditions';
+import { porteursDeLEtat } from './conditions';
 import { effetsAgissants } from './suspension';
 import type { ActiveEffect, Combatant } from './types';
+import { COND } from './etatsNommes';
 
 /** Les effets qui tiennent `c` endormi : ceux qui portent son Inconscient et dont la source dit ce qui l'éveille (`onStartled`) ou
  *  ce que coûte son réveil (`onReveilDuDormeur`) ; aucun sans Blessures, ni sous un Inconscient qu'il subit d'ailleurs.

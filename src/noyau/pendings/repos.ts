@@ -1,4 +1,4 @@
-import type { PendingRest } from '../restFlow';
+import type { PendingRest } from '../chambresDuRepos';
 import type { CouvertDuJour } from '../entretien/journee';
 import type { ContagionSpec } from '../contagion';
 import type { BuiltCascadeStep } from '../stepBrand';

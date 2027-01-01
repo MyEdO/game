@@ -5,11 +5,12 @@ import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { ouvrirLeBanc } from '../noyau/banc.testkit';
 import { draineCascade } from '../noyau/cascade.testkit';
 import { resetSceneRegistry } from '../noyau/monde/registreDesScenes';
-import { emptyScene, type Scene } from '../noyau/monde/scene';
+import { type Scene } from '../noyau/monde/scene';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { zonesDeLArrivee } from './arrivee';
 import type { Entite } from './elements';
 import { projeter } from './projection';
+import { emptyScene } from '../noyau/monde/sceneNeuve';
 
 beforeEach(() => resetSceneRegistry());
 

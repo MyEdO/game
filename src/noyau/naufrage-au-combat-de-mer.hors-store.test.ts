@@ -1,5 +1,6 @@
 /** La coque du groupe coulée dans un combat qu'ouvre le voyage en mer. MDG 70 l.5, l.23 ; #4119 */
 import { personnagesDeScene } from './monde/acteurDeScene';
+import { poserLesBlessures } from '../engine/characteristics';
 import { describe, it, expect } from 'vitest';
 import { runSeaDay } from './voyageEnMer/journee';
 import { planEnMer } from './aubeDeVoyage.testkit';
@@ -13,10 +14,9 @@ import type { Combatant } from '../engine/types';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import { estLeNavireDeCampagne } from './monde/coqueDeCampagne';
 import { avecRencontres, type AuthoredEnemy } from './monde/encounterAuthoring';
-import { emptyScene } from './monde/scene';
 import type { SeaVoyageState } from './voyageEnMer/etat';
 import type { WorldMap } from './worldMap';
-import { stacks } from '../engine/conditions';
+import { stacks } from '../engine/pionsDEtat';
 import { resolveAttack } from './combat/resolution';
 import { applyAttackResult } from './combat/toucheDuCoup';
 import { PASSE } from './laissezPasser.testkit';
@@ -24,6 +24,7 @@ import { lesDesA } from './battleRng.testkit';
 import { franchirLeRound, lancerLeRoundDu } from './ouvertureDuTour.testkit';
 import { garanti } from '../lib/garanti';
 import { banc, freshState, get, set, poserLeBancDeMer, poserLesEvenementsDeBord } from '../voyageEnMer.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 poserLeBancDeMer();
 
@@ -101,7 +102,8 @@ describe('la coque du groupe coule dans un combat ouvert par la traversée : nau
     const { pos } = coqueDuGroupe();
     adverse.pos = { ...pos!, x: pos!.x + 2 };
     const [blesse] = get().party;
-    garanti(get().battle!.combatants.find((c) => c.id === blesse.id), blesse.id, 'héros au combat').wounds.current = 150;
+    const auCombat = garanti(get().battle!.combatants.find((c) => c.id === blesse.id), blesse.id, 'héros au combat');
+    poserLesBlessures(auCombat, { ...auCombat.wounds, current: 150 });
     coulerLaCoque(adverse, adverse.weapons[0]);
     expect(get().party[0].wounds.current, 'ses Blessures du combat lui restent').toBeLessThanOrEqual(150);
     leNaufrageClotLaTraversee();

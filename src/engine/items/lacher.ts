@@ -12,6 +12,7 @@ import { objetTenu, itemFromTrappingById } from './gabarit';
 import { estUneVraieArme, recomputeLoadout, mainsNuesSiDesarme } from './armesDuPorteur';
 import type { TraitInstance } from '../statEntry';
 import { activeLoadout, deuxMainsUtilisables } from './lots';
+import { poserLInventaire } from './pose';
 import { mannedPosteWeapon } from './postes';
 import { contexteDeNaissanceDObjet, trappingDuCatalogue } from './naissance';
 import { apparencesObjetsDe, choisirApparenceDObjet } from './apparence';
@@ -136,7 +137,7 @@ export function laisserTomber(c: Combatant, weapon: Weapon, idNeuf: FabriqueDId,
   }
   if (it && (c.items ?? []).includes(it)) {
     lacherLArme(c, weapon, cat);
-    c.items = c.items!.filter((i) => i !== it);
+    poserLInventaire(c, c.items!.filter((i) => i !== it));
     recomputeLoadout(c, cat);
     return { provenance: c.id, ...it, lachePar: c.id };
   }

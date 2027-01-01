@@ -1,36 +1,36 @@
-import { jouerFlowEntier } from '../effets/marche';
-import type { Effect } from '../../data/schemas/defs-scenes/effets';
 import { entreeDeFait } from '../../engine/faits';
-import { activityById } from '../../engine/activities';
-import { issueDeMarge } from '../../engine/issueDeTest';
-import type { IssueDeTest } from '../../engine/issueDeTest';
-import { garanti } from '../../lib/garanti';
-import { accueilDuMonde, ouvrirAuSlotLibre, pushStep } from '../cascade';
-import { touchActors } from '../combatOrParty';
-import { runFlow } from '../effets/effets';
-import { sourceDuHeros } from '../entreprises';
+import { pushStep} from '../cascade';
 import { prendreLeGain } from '../gainDesRevenus';
-import { jouerLesSuitesDuGain } from '../gainsDEntreprise';
 import { fromBrass } from '../../engine/money';
-import { soloPayer, creditBourse, faitsDuMouvement } from '../bourseFlow';
-import type { IdDActivite, IdDeDepot } from '../designations';
-import { noterALInterlude } from '../opsDIntermede';
-import { lieuDuGroupe } from '../worldMap';
-import { opsDeReussite } from '../verdictsDInterlude/cibles';
-import type { CiblesChoisies } from '../verdictsDInterlude/cibles';
-import { interditsIci } from '../verdictsDInterlude/periode';
-import { dansLaCarriere, revenusAPrendre, revenusDeLaPeriode, sansLeTirageDesRevenus } from '../verdictsDInterlude/revenus';
+import { creditBourse } from '../bourseFlow';
+import type { IdDeDepot, IdDActivite } from '../designations';
+import { revenusAPrendre, dansLaCarriere, revenusDeLaPeriode, sansLeTirageDesRevenus } from '../verdictsDInterlude/revenus';
 import { entreeDuModificateur } from '../verdictsDInterlude/tirage';
 import type { PriseDesRevenus } from '../verdictsDInterlude/revenus';
-import { carriereDesRevenus } from '../verdictsDInterlude/voiesDuTest';
 import { actorStatus, regagnerUnStanding } from '../../engine/social';
 import { campOf } from '../../engine/relations';
-import { entreeDe } from '../../data/schemas/catalogue/catalogue';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import type { Combatant } from '../../engine/types';
 import type { Get, Set } from '../flowTypes';
 import type { EntreeDuJournal, SourceDuFait } from '../../engine/journal';
+import { jouerFlowEntier } from '../effets/marche';
+import type { Effect } from '../../data/schemas/defs-scenes/effets';
+import { activityById } from '../../engine/activities';
+import { issueDeMarge, type IssueDeTest } from '../../engine/issueDeTest';
+import { garanti } from '../../lib/garanti';
+import { touchActors } from '../combatOrParty';
+import { runFlow } from '../effets/effets';
+import { sourceDuHeros } from '../entreprises';
+import { noterALInterlude } from '../opsDIntermede';
+import { lieuDuGroupe } from '../worldMap';
+import { opsDeReussite, type CiblesChoisies } from '../verdictsDInterlude/cibles';
+import { interditsIci } from '../verdictsDInterlude/periode';
+import { carriereDesRevenus } from '../verdictsDInterlude/voiesDuTest';
+import { entreeDe } from '../../data/schemas/catalogue/catalogue';
+import { accueilDuMonde } from '../sequenceOuverte';
+import { ouvrirAuSlotLibre } from '../piloteDeCascade';
 import { jouerLesOpsDIssue } from './resolution';
+import { jouerLesSuitesDuGain } from '../gainsDEntreprise';
 
 /** Retrait d'un dépôt de Mécénat (ACE 93 l.57-65) : le dépôt est SOLDÉ, le rendu suit la bande du Test
  *  d'Évaluation (« profit de 20 % » / investissement / moitié / perte). */
@@ -41,15 +41,13 @@ export function mecenatPayout(get: Get, set: Set, h: Combatant, depotId: IdDeDep
   const payout = Math.floor((dep.brass * payoutPct) / 100);
   const depot = { genre: 'depot', cible: h.id, camp: campOf(h), depot: 'mecenat', montant: dep.brass } as const;
   if (payout <= 0) return [entreeDeFait(h, { ...depot, valeur: -1 }, source)];
-  const credit = soloPayer(dep.heroId, fromBrass(payout));
-  creditBourse(get, set, dep.heroId, credit[dep.heroId]);
-  return [entreeDeFait(h, { ...depot, valeur: 0 }, source), ...faitsDuMouvement(get(), credit, 1, source)];
+  return [entreeDeFait(h, { ...depot, valeur: 0 }, source), ...creditBourse(get, set, dep.heroId, fromBrass(payout), source)];
 }
 
 /** Prend le gain des Revenus de `h`, comme le dit `prise` (`revenusAPrendre`), crédité après le gaspillage (`prendreLeGain`), et
  *  dit les modificateurs de la période qui y pèsent. LDB 08 l.110-118 ; LDB 22 ; LDB 23 l.189 ; CRB 048 l.143-155 ;
  *  Lustria 88 l.52 ; ADE3 09 l.31 */
-function gagnerLesRevenus(get: Get, set: Set, h: Combatant, pct: number, prise: PriseDesRevenus): EntreeDuJournal[] {
+export function gagnerLesRevenus(get: Get, set: Set, h: Combatant, pct: number, prise: PriseDesRevenus): EntreeDuJournal[] {
   const revenus = revenusAPrendre(get(), h, pct, prise);
   return [
     ...revenus.effets.flatMap(({ pct: part, meilleurDeDeux, ...m }) => [

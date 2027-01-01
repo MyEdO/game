@@ -2,6 +2,7 @@
  * Les porteurs d'une mutation au spawn et la garde de PROPRIÉTÉ de #1853 (`fautesDuPorteur`), jouées par le commun
  * (`spawn-mutations.hors-store.test.ts`) et par chaque projet sur ses paquets. LDB 85 l.245 ; ZI 18 l.33 ; #1853.
  */
+import { tirerLaFourchette } from '../engine/statEntry.testkit';
 import { presetDuNarratif, resolvePresetCreature } from './monde/resolveursDuNarratif';
 import { creatureToCombatant, porteurDuProfil, statblockToCombatant } from './monde/spawn';
 import type { NarratifBlock } from '../data/schemas/defs-scenes/narratif';
@@ -14,7 +15,7 @@ import { catalogueDuBanc } from './banc.testkit';
 import { mutationsAtSpawn, markMutationsAtSpawn } from '../engine/traits/dispatch';
 import { effectiveMaxWounds } from '../engine/characteristics';
 import { weaponFromTrait } from '../engine/creatureEquip';
-import { tirerLaFourchette, traitsDuPorteur, type TraitList, type TraitsDesignes } from '../engine/statEntry';
+import { traitsDuPorteur, type TraitList, type TraitsDesignes } from '../engine/statEntry';
 import type { Combatant } from '../engine/types';
 import { traitOctroye } from '../engine/psych/opsPsy';
 import { sourceDeLaGraine } from './rollSeam';

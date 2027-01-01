@@ -6,12 +6,12 @@ import { fermeturesDuFlux } from './verbesOuverts';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { emptyScene } from './monde/scene';
 import { fixtureText } from '../i18n/fixtureText';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { faitsDe } from '../engine/faits';
 import type { ActiveEffect, Combatant } from '../engine/types';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 const hero = (p: Partial<Combatant>): Combatant => blessuresSurLeProfil({
   id: 'h1', label: 'Hilda', camp: 'groupe',

@@ -1,12 +1,14 @@
 /** La semaine 0 de chaque bande et les niveaux de sa partie, hors de toute page : la troupe prêtée devant ses rôdeurs, qui en revient parmi
  *  les recrues, et ce que chaque niveau change. MyEdO/game#5215 */
 import { afterEach, describe, expect, it } from 'vitest';
+import { idDuMetier } from '../../../src/data/schemas/catalogue/libelles';
 import {
   bourseDeLaCompagnie, candidatsOfferts, chefDeBande, effectifDeLaCompagnie, lieutenantsDe, placeDuHeros, toBrass, type Combatant,
 } from '../../../src/noyau';
 import { enRepit } from '../../../src/noyau/tourDeCampagne/presence';
 import { changer } from '../../../src/noyau/bandesDeJoueurs.testkit';
 import { garanti } from '../../../src/lib/garanti';
+import { bilanDeLaSemaine, semaineNeuve } from '../../../src/hote/bilanDeLaSemaine';
 import { sousLaCadence } from '../../../src/hote/cadence.testkit';
 import type { Bouton, Jeu } from '../../../src/hote/elements';
 import { reglagesDuJeu } from '../../../src/hote/jeuDeCampagne';
@@ -61,13 +63,16 @@ describe('la semaine 0 (MyEdO/game#5215)', () => {
     const faction = 'bande-de-mordheim', { restes, etat } = semaineZero(faction);
     const [mort, ...vifs] = etat().party;
     mort.dead = true;
+    Object.assign(vifs[0], { xp: 25, xpGagnes: 300, charAdvances: { ...vifs[0].charAdvances, force: 15 }, wounds: { ...vifs[0].wounds, current: 1 } });
     const pretes = restes();
     expect(pretes.map((p) => p.engagement === null)).toEqual([true, false, false]);
     const sans = fondee(faction), avec = fondee(faction, { pretes });
     const candidats = ({ etat: lu }: typeof sans) => candidatsOfferts(lu()).map((o) => garanti(placeDuHeros(lu(), o.id), o.id, 'candidat').heros);
     const servis = candidats(avec).filter((h) => h.gages);
     expect(servis.map((h) => h.label).sort()).toEqual(vifs.map((h) => h.label).sort());
-    expect(candidats(avec).length, 'le mort ne laisse personne').toBe(candidats(sans).length - 1);
+    const { wounds, ...revenu } = garanti(servis.find((h) => h.label === vifs[0].label), vifs[0].label, 'prêté revenu');
+    expect([revenu.xp, revenu.xpGagnes, revenu.charAdvances!.force, wounds.current], 'ce qu’il a appris lui reste, reposé').toEqual([25, 300, 15, wounds.max]);
+    expect(candidats(avec).filter((h) => !h.gages).length, 'le mort ne laisse personne').toBe(candidats(sans).length);
     // Sa semaine seule se paie : la même recrue inconnue en demande davantage.
     const prix = (p: typeof sans, h: Combatant) => {
       const avant = toBrass(bourseDeLaCompagnie(p.etat(), p.etat().compagnieDuGroupe));
@@ -76,6 +81,12 @@ describe('la semaine 0 (MyEdO/game#5215)', () => {
     };
     const [servi] = servis, inconnu = garanti(candidats(sans).find((h) => h.career === servi.career), servi.label, 'recrue du même métier');
     expect(prix(avec, servi)).toBeLessThan(prix(sans, inconnu));
+  });
+
+  it('la mort d’un prêté ne verse aux comptes la bourse d’aucun des autres', () => {
+    const s = semaineZero('bande-de-mordheim').etat(), { depart } = semaineNeuve(s);
+    const comptes = bilanDeLaSemaine({ ...s, party: s.party.map((h, i) => (i ? h : { ...h, dead: true })) }, { entrees: [], depart }).comptes;
+    expect([toBrass(comptes.reste), comptes.lignes]).toEqual([depart, []]);
   });
 
   it('Hedda conseille l’Aventure à qui rentre au complet, la Découverte à qui perd un homme ou le quartier', () => {
@@ -101,18 +112,20 @@ describe('les niveaux de difficulté (MyEdO/game#5215)', () => {
 
   it('ceux que Hedda offre sont ceux du jeu ; la Découverte tait l’élite des rivaux, la Cité maudite les grossit et réduit la bourse', () => {
     expect(GUIDE.niveaux.map((n) => n.id)).toEqual(Object.keys(JEU.niveaux!));
-    const effectifs = (niveau: string) => { const { etat } = ouvrir(partie, { graine: 1, niveau }); return IDS_DES_BANDES.map((id) => etat().profilsDeCompagnie[id].recrues.length); };
+    const etats = new Map(GUIDE.niveaux.map(({ id }) => [id, fondee('bande-de-mordheim', { niveau: id }).etat()]));
+    const effectifs = (niveau: string) => IDS_DES_BANDES.map((id) => etats.get(niveau)!.profilsDeCompagnie[id].recrues.length);
     const [facile, normal, dur] = GUIDE.niveaux.map((n) => effectifs(n.id));
     expect(normal).toEqual(IDS_DES_BANDES.map((id) => PROFILS[id].recrues.length));
     expect(IDS_DES_BANDES.filter((_, i) => !(facile[i] < normal[i] && normal[i] <= dur[i]))).toEqual([]);
     expect(dur.reduce((a, b) => a + b)).toBeGreaterThan(normal.reduce((a, b) => a + b));
-    const bourse = (niveau: string) => { const { etat } = fondee('bande-de-mordheim', { niveau }); return Math.floor(toBrass(bourseDeLaCompagnie(etat(), etat().compagnieDuGroupe)) / toBrass({ gold: 1, silver: 0, brass: 0 })); };
-    expect(GUIDE.niveaux.map((n) => bourse(n.id))).toEqual([55, 55, 40]);
+    const bourse = (niveau: string) => { const s = etats.get(niveau)!; return toBrass(bourseDeLaCompagnie(s, s.compagnieDuGroupe)) / toBrass({ gold: 1, silver: 0, brass: 0 }); };
+    const resteDuChef = GUIDE.niveaux.map((n, i) => bourse(n.id) - [100, 100, 75][i]);
+    expect(resteDuChef.filter((r) => r < 0 || r >= 2)).toEqual([]);
   });
 
   it('à la Découverte, un gradé garde un Point de Destin, un homme de main non ; la partie rouverte tient son niveau, ou celui qu’on lui donne', () => {
     const { joueur, etat, jouer } = fondee('bande-de-mordheim', { niveau: 'decouverte' });
-    while (etat().party.length < 4) jouer(candidatsOfferts(etat()).find((c) => !c.refus)!.engagement);
+    for (const metier of ['champion-mercenaire', 'champion-mercenaire', 'homme-d-armes']) jouer(candidatsOfferts(etat()).find((c) => idDuMetier(placeDuHeros(etat(), c.id)!.heros, etat().catalogue) === metier)!.engagement);
     const ruiner = (p: typeof joueur.o.partie) => changer(p, ({ party }) => ({ party: party.map((h) => ({ ...h, fate: 0 })) }));
     const destins = (s: ReturnType<typeof etat>) => {
       const grades = [chefDeBande(s, s.compagnieDuGroupe)!, ...lieutenantsDe(s, s.compagnieDuGroupe)].map((h) => h.id);

@@ -74,7 +74,7 @@ function ordres(v: VueDeLaSemaine, d: DessinsDeLHote): string {
   const outils: OutilDeScene[] = [
     ...(plusieurs ? [{ touche: 'D', nom: 'Donner un ordre à un seul', attrs: 'data-semaine-volet="seul"' }] : [{ ...COMMANDES.fiche, nom: 'Sa fiche', attrs: joue({ fiche: { porteur: premier.id } }) }]),
     ...(choix.plan ? [{ touche: 'S', nom: `${choix.plan.suivi ? 'Ne plus suivre' : 'Suivre'} ${plusieurs ? 'leur' : 'son'} plan`, attrs: `data-semaine-plan="${esc(v.choisis.join(','))}"` }] : []),
-    ...(v.nominations?.libres && !premier.rang && !choisis.every((m) => m.bete) ? [{ touche: 'L', nom: MOTS.nommer, attrs: 'data-semaine-volet="nommer"' }] : []),
+    ...(v.nominations && v.nominations.places.tenues < v.nominations.places.max && !premier.rang && !choisis.every((m) => m.bete) ? [{ touche: 'L', nom: MOTS.nommer, attrs: 'data-semaine-volet="nommer"' }] : []),
   ];
   if (v.volet === 'nommer' && v.nominations) return panneauDeLaPlace(v.nominations, d);
   if (v.volet === 'seul' && plusieurs) return panneauDeScene({

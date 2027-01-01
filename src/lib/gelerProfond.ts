@@ -38,7 +38,7 @@ export function gelerLaConstante<T extends object>(racine: T): T {
   return racine;
 }
 
-/** Cet objet a-t-il été gelé COMME DONNÉE par `gelerProfond` (clé de scène, entrée du catalogue) ? */
+/** Cet objet a-t-il été gelé COMME DONNÉE par `gelerProfond` (clé de scène, entrée du catalogue) ? @internal */
 export function estUneDonneeGelee(o: object): boolean {
   return gelesEnProfondeur.has(o);
 }

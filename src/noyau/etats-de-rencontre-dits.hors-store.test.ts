@@ -4,17 +4,19 @@
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { capterLesEntrees, ouvrirLeBanc, type Banc } from './banc.testkit';
-import { finalizeBattle } from './combat/finDeCombat';
+import { finalizeBattle } from './combat/victoire';
 import { seedBattleRng } from './battleRng';
 import { createHero } from '../engine/character';
-import { COND, poserLEtat, projeterLesEtats } from '../engine/conditions';
+import { poserLEtat } from '../engine/poseDesEtats';
+import { projeterLesEtats } from '../engine/conditions';
 import { poserLElan } from '../engine/elan';
 import { faitsDe, type FaitApplique } from '../engine/faits';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { declarerLesSorties } from '../engine/sortiesDeTest.testkit';
 import { inBattleId } from './monde/combatants';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import type { Combatant } from '../engine/types';
+import { COND } from '../engine/etatsNommes';
 
 declarerLesSorties({ [COND.sonne]: [{ op: 'condition', id: { id: COND.extenue } }] });
 

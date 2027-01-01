@@ -1,3 +1,4 @@
+import { estUnMarqueurNarratif } from './marqueursNarratifs';
 import { fortuneMax, valeurDeLaReserve, varierLaReserve, varierLIndice } from './talentEffects';
 import { chanceInterdite } from './skills';
 import { effetsAgissants } from './suspension';
@@ -12,20 +13,12 @@ import { passifsDesObjetsPortes } from './passifsDObjet';
 import { valeurSansTirage } from './formule';
 import { entreeDeFait, type Applique, type FaitDeReserve } from './faits';
 import { campOf, estUnHeros } from './relations';
-import {
-  applyZeroWounds,
-  basculerHorsDeCombat,
-  COND,
-  viderLesBlessures,
-  poserInconscientSiAbsent,
-  purgerLesEtats,
-  sortirDeLaRencontre,
-  rentrerDansLaRencontre,
-} from './conditions';
-import { estUnMarqueurNarratif } from './marqueursNarratifs';
+import { applyZeroWounds, viderLesBlessures, poserInconscientSiAbsent, purgerLesEtats, sortirDeLaRencontre, rentrerDansLaRencontre } from './conditions';
+import { basculerHorsDeCombat } from './poseDesEtats';
 import { applyHealWounds } from './healing';
 import { caracDeProfil, solderLesPertes } from './characteristics';
 import { garanti } from '../lib/garanti';
+import { COND } from './etatsNommes';
 
 /** Les Points de Chance que chaque objet porté donne à `c` (`attrMod` de Chance passif), par uid. DPG 34 l.207 ; EERC 075 l.15 */
 function chanceDesObjets(c: Combatant, cat: Catalogue): Map<string, number> {
@@ -86,6 +79,7 @@ export type FateSaveSource = z.output<typeof momentDuDestinSchema>;
 
 /** Options du sacrifice, dont le geste est codé : `survivre` LDB 17 l.31, `eviter` LDB 17 l.32. */
 const OPTIONS_DU_DESTIN = ['survivre', 'eviter'] as const;
+/** Une façon de dépenser un point de Destin, parmi `OPTIONS_DU_DESTIN`. */
 export type FateSaveOption = (typeof OPTIONS_DU_DESTIN)[number];
 
 /** L'option de la donnée qui déclare un moment est l'une de celles dont le geste est codé : sinon la donnée est fausse. */

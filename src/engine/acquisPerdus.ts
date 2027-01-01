@@ -15,12 +15,14 @@ import type { Combatant } from './types';
 import { estUnHeros } from './relations';
 
 type Perte = Extract<GameOp, { op: 'perdreUnAcquis' }>;
+/** Un Talent ou une Compétence d'un personnage, désigné par sa sorte, son id et sa spécialisation. */
 export interface Acquis { sorte: Perte['parmi'][number]; id: string; spec?: string }
 
 const refDe = ({ id, spec }: Acquis) => ({ id, ...(spec ? { spec } : {}) });
 
 /** `a` tel que l'op le désigne, et l'acquis que `o` désigne. */
 export const designation = (a: Acquis): Pick<Perte, 'talent' | 'skill'> => ({ [a.sorte]: refDe(a) });
+/** L'acquis que désigne l'op `o`, `undefined` quand elle n'en désigne aucun. */
 export function acquisDesigne(o: Perte): Acquis | undefined {
   if (o.talent) return { sorte: 'talent', id: o.talent.id, ...(o.talent.spec ? { spec: o.talent.spec } : {}) };
   return o.skill && { sorte: 'skill', id: o.skill.id, ...(o.skill.spec ? { spec: o.skill.spec } : {}) };
@@ -62,7 +64,9 @@ export function acquisTires(c: Combatant, o: Perte, ctx: OpsCtx, lire: (rang: nu
 /** Les options du choix de `o`, clées par leur rang. */
 export const choixDesAcquis = (acquis: readonly Acquis[], cat: Catalogue): ChoixDOp[] => acquis.map((a) => ({ key: cleDAcquis(a), label: libelleDAcquis(a, cat) }));
 
+/** La clé stable d'un acquis : sa sorte, son id, puis sa spécialisation. */
 export const cleDAcquis = (a: Acquis): string => [a.sorte, a.id, ...(a.spec ? [a.spec] : [])].join('/');
+/** Le libellé affiché d'un acquis, lu au catalogue `cat`. */
 export const libelleDAcquis = (a: Acquis, cat: Catalogue) => libelleDeRef(a.sorte === 'talent' ? 'talents' : 'skills', refDe(a), undefined, cat);
 
 /** L'acquis que désigne `cle` (`cleDAcquis`). */

@@ -7,7 +7,8 @@
 import { describe, expect, it } from 'vitest';
 import { bibliothequeDe, composer, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import { attackModifiers, rangedDefenseModes } from '../engine/combat';
+import { attackModifiers } from '../engine/modificateursDAttaque';
+import { rangedDefenseModes } from '../engine/toucheResolue';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { ARME_IMPROVISEE, CORPS_A_CORPS, QUALITES_D_ARME, REGLES_DU_COMBAT } from '../engine/armesDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';

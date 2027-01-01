@@ -10,10 +10,10 @@ import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import type { Combatant, ItemInstance, Weapon } from '../engine/types';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
-import { COND } from '../engine/conditions';
 import { initialNet } from './etat';
 import { nomEnVue } from './visionDuGroupe';
 import { incantationPosee } from './incantation.testkit';
+import { COND } from '../engine/etatsNommes';
 
 let banc: Banc;
 const g = () => banc.getState();

@@ -5,7 +5,6 @@ import { purgeAdventureEffects, purgeClockEffects } from './entretien/horloge';
 import { reserveDuGroupe } from './compagnies';
 import { runFlow } from './effets/effets';
 import { jouerFlowEntier } from './effets/marche';
-import { emptyScene } from './monde/scene';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { mettreALAbri } from '../engine/exposure';
 import { entreeDeFait } from '../engine/faits';
@@ -14,6 +13,7 @@ import { MINUTES_PER_DAY } from '../engine/clock';
 import { ALL_MAGIC, type ActiveEffect, type EffectSource } from '../engine/types';
 import type { Flow } from '../engine/flowCore';
 import { fixtureText } from '../i18n/fixtureText';
+import { emptyScene } from './monde/sceneNeuve';
 
 const T0 = 8 * 60;
 const heros = () => combattantDeTest({ id: 'h', label: 'H', camp: 'groupe' });

@@ -1,0 +1,354 @@
+{
+  "lecture": {
+    "date": "2026-12-31",
+    "commit": "8e26ecb497be0895814b704411bb06ada9d49ddf"
+  },
+  "imperatifs": [
+    {
+      "id": "imp1",
+      "texte": "Middenheim aime sa vie privée ; pendant le Carnaval, elle s'ouvre aux visiteurs.",
+      "ref": [
+        "PDT 20 l.73"
+      ]
+    },
+    {
+      "id": "imp2",
+      "texte": "Le Graf est accablé, et doit rester sympathique aux joueurs.",
+      "ref": [
+        "PDT 20 l.63",
+        "PDT 20 l.133",
+        "PDT 20 l.135"
+      ]
+    },
+    {
+      "id": "imp3",
+      "texte": "Les tensions entre Ulric et Sigmar affleurent sans prendre le dessus.",
+      "ref": [
+        "PDT 20 l.203"
+      ]
+    },
+    {
+      "id": "imp4",
+      "texte": "Le baron Heinrich est absent de la ville.",
+      "ref": [
+        "PDT 20 l.105",
+        "PDT 20 l.155"
+      ]
+    }
+  ],
+  "beats": [
+    {
+      "id": "b1",
+      "titre": "Demander son chemin à la mode de Middenheim",
+      "statut": "optionnel",
+      "preuveDuStatut": "Le livre le donne en exemple.",
+      "mediasCandidats": [
+        "dialogue"
+      ],
+      "ref": [
+        "PDT 20 l.61",
+        "PDT 20 l.63",
+        "PDT 20 l.67"
+      ]
+    },
+    {
+      "id": "b2",
+      "titre": "Un démagogue au coin de la rue",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "« on trouve des démagogues et des agitateurs à tous les coins de rue ».",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue"
+      ],
+      "ref": [
+        "PDT 20 l.189",
+        "PDT 20 l.193",
+        "PDT 20 l.203"
+      ]
+    },
+    {
+      "id": "b3",
+      "titre": "Le Graf se trompe de nom ou offre une bouteille",
+      "statut": "optionnel",
+      "preuveDuStatut": "« il peut lui accorder un traitement de faveur ».",
+      "mediasCandidats": [
+        "dialogue"
+      ],
+      "ref": [
+        "PDT 20 l.133",
+        "PDT 20 l.135"
+      ]
+    },
+    {
+      "id": "b4",
+      "titre": "La Garde avertit, enferme ou expulse",
+      "statut": "optionnel",
+      "preuveDuStatut": "« la meilleure chose à faire pour se débarrasser des fauteurs de trouble ».",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue"
+      ],
+      "ref": [
+        "PDT 20 l.207",
+        "PDT 20 l.209"
+      ]
+    },
+    {
+      "id": "b5",
+      "titre": "Une patrouille du Palais demande ce qu'on fait là",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "« attireront immédiatement leur attention ».",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue"
+      ],
+      "ref": [
+        "PDT 20 l.223"
+      ]
+    }
+  ],
+  "pointsAuMJ": [
+    {
+      "id": "mj1",
+      "texte": "Ce qu'un Capitaine de la Garde fait d'un délit mineur.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "PDT 20 l.209"
+      ]
+    },
+    {
+      "id": "mj2",
+      "texte": "Le peuple de la rue lance ses comptines, ses graffiti et ses sermons.",
+      "type": "encart-optionnel",
+      "ref": [
+        "PDT 20 l.203"
+      ]
+    },
+    {
+      "id": "mj3",
+      "texte": "La taille d'une patrouille : 1d10 gardes, ou 1d10+8 dans les bas quartiers.",
+      "type": "veracite-rumeur",
+      "ref": [
+        "PDT 20 l.211",
+        "PDT 20 l.237"
+      ]
+    }
+  ],
+  "indices": [
+    {
+      "id": "ind1",
+      "texte": "L'état du Graf délègue le pouvoir à ses conseillers.",
+      "ref": [
+        "PDT 20 l.111"
+      ]
+    },
+    {
+      "id": "ind2",
+      "texte": "Le baron Stefan va mieux depuis l'arrivée de Luigi Pavarotti.",
+      "ref": [
+        "PDT 20 l.139"
+      ]
+    },
+    {
+      "id": "ind3",
+      "texte": "Heinrich garde des agents en ville.",
+      "ref": [
+        "PDT 20 l.159"
+      ]
+    },
+    {
+      "id": "ind4",
+      "texte": "Les Fils d'Ulric gagneraient des Chevaliers du Loup Blanc.",
+      "ref": [
+        "PDT 20 l.199"
+      ]
+    }
+  ],
+  "secrets": [
+    {
+      "id": "sec1",
+      "texte": "Le repaire de Klaglich est à Ostwald.",
+      "ref": [
+        "PDT 20 l.247"
+      ]
+    },
+    {
+      "id": "sec2",
+      "texte": "Des individus et des groupes attisent la guerre à venir.",
+      "ref": [
+        "PDT 20 l.203"
+      ]
+    }
+  ],
+  "declencheurs": [
+    {
+      "id": "d1",
+      "evenement": "La trêve des Fils d'Ulric.",
+      "condition": "« une « trêve » a été annoncée pour la semaine du Carnaval ».",
+      "ref": [
+        "PDT 20 l.197"
+      ]
+    },
+    {
+      "id": "d2",
+      "evenement": "La Garde n'intervient à l'Altquartier et à Ostwald qu'en force.",
+      "condition": "« qu'en cas d'extrême urgence ».",
+      "ref": [
+        "PDT 20 l.237",
+        "PDT 20 l.245"
+      ]
+    }
+  ],
+  "pnj": [
+    {
+      "id": "pnj1",
+      "nom": "Le graf Boris Todbringer",
+      "role": "Souverain de Middenheim.",
+      "motivation": "Son deuil ; servir sa ville.",
+      "ref": [
+        "PDT 20 l.119",
+        "PDT 20 l.121"
+      ]
+    },
+    {
+      "id": "pnj2",
+      "nom": "Le baron Stefan Todbringer",
+      "role": "Héritier, malade.",
+      "motivation": "Vivre à l'abri des étrangers.",
+      "ref": [
+        "PDT 20 l.139",
+        "PDT 20 l.141"
+      ]
+    },
+    {
+      "id": "pnj3",
+      "nom": "Le baron Heinrich Todbringer",
+      "role": "Fils reconnu, en mission.",
+      "motivation": "Protéger son père de loin.",
+      "ref": [
+        "PDT 20 l.159",
+        "PDT 20 l.161"
+      ]
+    }
+  ],
+  "lieux": [
+    {
+      "id": "lieu1",
+      "texte": "Le secteur du Palais et la Place des parades.",
+      "ref": [
+        "PDT 20 l.221"
+      ]
+    },
+    {
+      "id": "lieu2",
+      "texte": "Grafsmund et Nordgarten.",
+      "ref": [
+        "PDT 20 l.227"
+      ]
+    },
+    {
+      "id": "lieu3",
+      "texte": "Ulricsmund.",
+      "ref": [
+        "PDT 20 l.233"
+      ]
+    },
+    {
+      "id": "lieu4",
+      "texte": "L'Altmarkt, le Kleinmoot et l'Altquartier.",
+      "ref": [
+        "PDT 20 l.237",
+        "PDT 20 l.239"
+      ]
+    },
+    {
+      "id": "lieu5",
+      "texte": "La Porte Sud et Ostwald.",
+      "ref": [
+        "PDT 20 l.245"
+      ]
+    },
+    {
+      "id": "lieu6",
+      "texte": "Le Neumarkt, Osttor et Nordtor.",
+      "ref": [
+        "PDT 20 l.251",
+        "PDT 20 l.253"
+      ]
+    },
+    {
+      "id": "lieu7",
+      "texte": "Freiburg.",
+      "ref": [
+        "PDT 20 l.257"
+      ]
+    },
+    {
+      "id": "lieu8",
+      "texte": "Wynd.",
+      "ref": [
+        "PDT 20 l.261"
+      ]
+    },
+    {
+      "id": "lieu9",
+      "texte": "Westor et Sudgarten.",
+      "ref": [
+        "PDT 20 l.265"
+      ]
+    },
+    {
+      "id": "lieu10",
+      "texte": "Geldmund, Kaufseit et Brotkopfs.",
+      "ref": [
+        "PDT 20 l.269"
+      ]
+    }
+  ],
+  "textes": [
+    {
+      "id": "txt1",
+      "texte": "La blague d'Altdorf et la riposte.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "PDT 20 l.26",
+        "PDT 20 l.28",
+        "PDT 20 l.30",
+        "PDT 20 l.32",
+        "PDT 20 l.34"
+      ]
+    },
+    {
+      "id": "txt2",
+      "texte": "« Le Middenland aux Middenlanders ! »",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "PDT 20 l.193"
+      ]
+    }
+  ],
+  "tests": [],
+  "rencontres": [],
+  "recompenses": [],
+  "etats": [
+    {
+      "id": "etat1",
+      "texte": "La tension entre ulricains et sigmarites monte.",
+      "sens": "produit",
+      "portee": "campagne",
+      "ref": [
+        "PDT 20 l.203"
+      ]
+    }
+  ],
+  "dureeEtDifficulte": [
+    {
+      "id": "dur1",
+      "texte": "Une petite bagarre ne vaut qu'un avertissement.",
+      "ref": [
+        "PDT 20 l.209"
+      ]
+    }
+  ],
+  "matiereCompagnons": []
+}

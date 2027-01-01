@@ -19,7 +19,7 @@ import { recomputeLoadout } from './items/armesDuPorteur';
 import type { ItemInstance } from './types';
 import { fixtureText } from '../i18n/fixtureText';
 import { createHero } from './character';
-import { poserLEtat } from './conditions';
+import { poserLEtat } from './poseDesEtats';
 import { LIVRE_DE_CREATION } from './creationDeTest.testkit';
 import { MINUTES_PER_DAY } from './clock';
 import { ciblePsy } from './psych/ciblage';
@@ -27,6 +27,7 @@ import { opPsy } from './psych/opsPsy';
 import { LIVRE_DE_LA_PSYCHOLOGIE } from './psychologieDeTest.testkit';
 import type { Combatant, EffectSource } from './types';
 import { issueDeMarge } from './issueDeTest';
+import { poserLesBlessures } from './characteristics';
 
 const SOURCE: EffectSource = { kind: 'activite', id: 'convalescence' };
 const source = { book: 'livre-de-base', page: 167 };
@@ -84,7 +85,7 @@ const FICHES: Record<string, () => Combatant> = {
   enFrenesie: () => { const c = FICHES.vierge(); applyOps(c, [opPsy.pose('frenesie')], ctx()); return c; },
   enForme: () => { const c = FICHES.vierge(); applyOps(c, [PRENDRE_LA_FORME], ctx()); return c; },
   extenue: () => { const c = FICHES.vierge(); poserLEtat(c, 'extenue', 2, catalogueDeLaMatrice); return c; },
-  aTerreVerrouille: () => { const c = FICHES.vierge(); c.wounds = { ...c.wounds, current: 0 }; poserLEtat(c, 'a-terre', 1, catalogueDeLaMatrice); return c; },
+  aTerreVerrouille: () => { const c = FICHES.vierge(); poserLesBlessures(c, { ...c.wounds, current: 0 }); poserLEtat(c, 'a-terre', 1, catalogueDeLaMatrice); return c; },
   aTerre: () => { const c = FICHES.vierge(); poserLEtat(c, 'a-terre', 1, catalogueDeLaMatrice); return c; },
   traitAccorde: () => { const c = FICHES.vierge(); applyOps(c, [{ op: 'grantTrait', trait: { id: 'amphibie' } } as GameOp], ctx()); return c; },
   enPenitence: () => ({ ...FICHES.vierge(), activeEffects: [{ label: 'Excommunié', bonus: 0, duration: { scale: 'penitences' as const, left: 1 } }] }),
@@ -92,7 +93,7 @@ const FICHES: Record<string, () => Combatant> = {
   maladeAuDernierJour: () => ({ ...FICHES.vierge(), diseases: [maladie(MINUTES_PER_DAY)] }),
   maladeDepuisDesHeures: () => ({ ...FICHES.vierge(), diseases: [maladie(6 * 60)] }),
   fracture: () => ({ ...FICHES.vierge(), traumas: [{ uid: 't1', label: 'Fracture', traumaId: 'fracture-bras-mineure', location: 'brasG' as const, kind: 'fracture' as const }] }),
-  blesse: () => { const c = FICHES.vierge(); c.wounds = { ...c.wounds, current: c.wounds.max - 3 }; return c; },
+  blesse: () => { const c = FICHES.vierge(); poserLesBlessures(c, { ...c.wounds, current: c.wounds.max - 3 }); return c; },
   plaieOuverte: () => ({ ...FICHES.vierge(), traumas: [{ uid: 't1', label: 'Fracture', traumaId: 'fracture-bras-mineure', location: 'brasG' as const, kind: 'fracture' as const, awaitingMedicalAid: true }] }),
   critiqueDeRencontre: () => ({ ...FICHES.vierge(), tookCriticalThisFight: true }),
   critiquePansee: () => ({ ...FICHES.vierge(), tookCriticalThisFight: true, woundDressed: true }),

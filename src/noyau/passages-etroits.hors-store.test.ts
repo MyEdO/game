@@ -12,7 +12,7 @@ import { resolveAttack } from './combat/resolution';
 import { defenseDeMelee } from './combatManeuvers';
 import { poserBattleRng, seedBattleRng } from './battleRng';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import type { BattleState } from './etat';
+import type { BattleState } from './etatDeBataille';
 import type { Scene } from './monde/scene';
 import { moveEnv } from './monde/combatGeometry';
 import { reachable } from './monde/path';
@@ -20,20 +20,16 @@ import { terrainDeTest } from './monde/sceneCatalogue.testkit';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { desEnSuite } from '../engine/dice.testkit';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
-import {
-  applyZeroWounds,
-  hasCondition,
-  poserLEtat,
-  raisonVerrouEtat,
-  retirerLEtat,
-  testStatePenalty,
-} from '../engine/conditions';
+import { applyZeroWounds, hasCondition } from '../engine/conditions';
+import { poserLEtat, raisonVerrouEtat, retirerLEtat } from '../engine/poseDesEtats';
+import { testStatePenalty } from '../engine/porteeDUnTest';
 import { effectiveMovement } from '../engine/encumbrance';
-import { attackModifiers } from '../engine/combat';
+import { attackModifiers } from '../engine/modificateursDAttaque';
 import type { Combatant, Weapon } from '../engine/types';
 import type { EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { jeterLeD100 } from './battleRng.testkit';
 import { PASSE } from './laissezPasser.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
 
 const source = { book: 'livre-de-base', page: 1 };
 const A_TERRE = 'a-terre';
@@ -158,7 +154,7 @@ describe('entrer dans un passage trop bas (LSS 38 l.15, l.25)', () => {
     }
     retirerLEtat(de('f'), A_TERRE, 'tous', CAT);
     poserLEtat(de('f'), A_TERRE, 1, CAT, { source: { entite: { kind: 'regle', id: 'boyau-du-banc' } } });
-    de('f').wounds.current = 0;
+    poserLesBlessures(de('f'), { ...de('f').wounds, current: 0 });
     applyZeroWounds(de('f'), null, [], CAT);
     banc.setState({ battle: { ...battle() } });
     expect(allure('f'), 'à 0 Blessure, il est À Terre d’une autre cause').toBe(pleine / 2);

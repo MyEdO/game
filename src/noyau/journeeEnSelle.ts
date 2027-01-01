@@ -1,12 +1,14 @@
 /** LA JOURNÉE DES BÊTES, en selle ou attelées à un véhicule possédé : celles qu'on pousse au-delà de leur endurance, leurs
  *  Incidents de monte, et le prix de celles qu'on force malgré leurs séquelles. EDOC 043 l.7-39 ; #6408 ; MyEdO/game#7478 */
+import { enjeuDuTirage } from './rangeesDeTable';
 import { meteoDuLieu } from './meteoDuLieu';
 import type { Id } from '../data/schemas/grammaire/ref';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { dayIndex } from '../engine/clock';
-import { COND, poserLEtat, stacks } from '../engine/conditions';
+import { stacks } from '../engine/pionsDEtat';
+import { poserLEtat } from '../engine/poseDesEtats';
 import type { Applique } from '../engine/faits';
 import {
   heuresDeSurEndurance,
@@ -21,14 +23,14 @@ import {
 } from '../engine/mountTravel';
 import { possessionLabel, type Possession } from '../engine/possession';
 import { peutTenter, refusNePeutTenter, skillBaseValue } from '../engine/skills';
-import { rangeeDeVoyage, sequellesDeLaBete, TABLES_DE_VOYAGE } from '../engine/travelTables';
+import { sequellesDeLaBete, TABLES_DE_VOYAGE, rangeeDeVoyage } from '../engine/travelTables';
 import { DIFFICULTE_PAR_DEFAUT, verser, type Combatant, type ModificateursDuTest } from '../engine/types';
 import { RESISTANCE_DE_LA_BETE } from '../engine/vehicle';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import { pushStep } from './cascade';
 import { risquerLEtrier } from './combat/etrier';
-import { routeTriggeredTest } from './combat/triggeredTest';
+import { routeTriggeredTest } from './combat/testsSubis';
 import { drainPendingLog, revealPurpose } from './effets/journal';
 import { ouvrirChute } from './effets/ops';
 import { journaliser } from './combatLog';
@@ -40,17 +42,23 @@ import { designeGaranti } from './ligneDeJet';
 import { porteurParId } from './monde/combatants';
 import { jouerLesOpsDuMonde } from './opsDuMonde';
 import { detruireLaPossession } from './possessionsFlow';
-import { enjeuDuTirage } from './rangeesDeTable';
-import { coutureStep, monoStep, pousseSi, stepDetail, tableStep } from './rollSeam';
+import { coutureStep } from './etapesSansTest';
+import { monoStep } from './rollSeam';
+import { pousseSi } from './bandes';
+import { stepDetail } from './libellesDeJet';
+import { tableStep } from './etapesATable';
 import type { BuiltCascadeStep } from './stepBrand';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { ecrireLEtatDEtape, trajetDEtape } from './voyageursDuTrajet';
+import { COND } from '../engine/etatsNommes';
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
 export const GENRES_D_ETAPE = ['rythmeEnSelle', 'rythmeEnSelleIncident', 'rythmeEnSelleChute', 'rythmeEnSelleEpuisement', 'rythmeEnSelleBete'] as const;
 
+
 /** Ce qu'une étape ou une heure applique, et les étapes qui la suivent. */
 interface Suite { applique: Applique; insert: BuiltCascadeStep[] }
+
 
 type Bete = Possession & { nature: 'bete' };
 

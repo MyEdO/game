@@ -55,10 +55,9 @@ import {
   estFeuilleDId,
   estUneFaute,
   jugerRefLocale,
-  porteeDuJugementLocal,
-  refusDeLaRefLocale,
   type PorteeLocale,
 } from './ref';
+import { porteeDuJugementLocal, refusDeLaRefLocale } from './lectures-d-ids';
 import { LIBELLE_AU_LABEL, SOURCES_DE_SPECS, type SourceDeCatalogue, type SourceDeSpecs } from './sourcesDeSpecs';
 
 /** Clé d'un élément : un CHAMP de l'élément, une clé COMPOSÉE nommée (`walls` : `x,y,side,z`), ou
@@ -608,7 +607,9 @@ export function espacesDuSchema(schema: unknown, fichier: string): EspaceDuDocum
 }
 
 /** Collections à clé PERDUES dans un schéma : les nœuds qui portent le contrôle d'une marque sans la
- *  marque — le clone d'une collection marquée, par un `.min`/`.refine` posé APRÈS `marquerCollection`. */
+ *  marque — le clone d'une collection marquée, par un `.min`/`.refine` posé APRÈS `marquerCollection`.
+ * @internal
+ */
 export function collectionsPerdues(schema: unknown): MarqueDeCollection[] {
   const perdues: MarqueDeCollection[] = [];
   descendre([schema], ({ noeud, def }) => {
@@ -782,7 +783,9 @@ export function atteindre(schema: unknown, racine: unknown, suite: string): Coll
 }
 
 /** `atteindre` des GARDES : LÈVE aussi quand plusieurs points de la donnée ont la suite, ou quand elle
- *  ne mène à aucune collection à clé du schéma. */
+ *  ne mène à aucune collection à clé du schéma.
+ * @internal
+ */
 export function collectionALaCle(schema: unknown, racine: unknown, suite: string): CollectionALaCle {
   const { atteinte, points } = parcourirLaSuite(schema, racine, suite);
   if (points > 1) throw new Error(`collectionALaCle : ${suiteDite(suite)} désigne ${points} points de la donnée.`);

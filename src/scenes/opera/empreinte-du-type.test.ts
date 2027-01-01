@@ -5,13 +5,14 @@
  */
 import { describe, it, expect } from 'vitest';
 import { empreinteDuProp } from '../../data/schemas/props.types';
-import { normalizeScene, emptyScene, type Scene, type SceneEntity } from '../../noyau/monde/scene';
+import { type Scene, type SceneEntity } from '../../noyau/monde/scene';
 import { sceneMetresPerTile } from '../../geometry/grid';
 import { entityBlockedAt } from '../../noyau/monde/sceneRules';
 import { buildOperaFloorplan } from './floorplan';
 import { scenarioEntities } from './furnished';
 import { catalogueDuBanc } from '../../noyau/banc.testkit';
 import { entreeDe } from '../../data/schemas/catalogue/catalogue';
+import { normalizeScene, emptyScene } from '../../noyau/monde/sceneNeuve';
 
 const CAT = catalogueDuBanc();
 

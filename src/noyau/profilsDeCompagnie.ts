@@ -3,7 +3,7 @@
  * budget et plan, période et récompense, que le jeu déclare par id (`EtatDeJeu.profilsDeCompagnie`) et qu'une compagnie
  * désigne par son pilotage (`Compagnie.pilotage`) ; et le verdict qui le juge à l'ouverture de la partie.
  */
-import type { ActivityDef } from '../engine/activities';
+import type { ActivityDef } from '../engine/equipageDEtape';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { levelsForCareer } from '../data/schemas/catalogue/porteurs';
 import { etatDePolitique } from '../data/schemas/defs-scenes/formes-d-etat';
@@ -15,12 +15,13 @@ import { memoParIdentiteEtDeps } from '../lib/memoParIdentite';
 import { admetLEspece, refusDuFrancTireur } from '../engine/factions';
 import { refusDuTermeDeBareme, type TermeDeBareme } from '../engine/modeleDeProgression';
 import { refusDeLaFiche, refusDuBudget, type BudgetDEngagement, type FicheDeCreature } from './creation/engagement';
-import { especesQuiOffrent, newDraft } from './creation/brouillon';
+import { especesQuiOffrent, newDraft } from './creation/tiragesDuBrouillon';
 import { carriereSousLEdition } from '../data/schemas/catalogue/carrieresAleatoires';
 import type { IdDeProfil } from './designations';
 import type { WorldMap } from './worldMap';
 import type { Compagnie, Jeu } from './etat';
-import type { ButDeCampagne, RaisonDuRefus } from '../engine/journal';
+import type { ButDeCampagne } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { allureRefusee } from './tourDeCampagne/ordres';
 import type { SorteDePreparatif } from './preparatifs';
 
@@ -31,6 +32,8 @@ export interface RecrueACarriere<out L extends Livre = LivreVide> {
   carriere: IdDuJeu<'career', L>;
   espece?: IdDuJeu<'species', L>;
   plan?: IdDuJeu<'planDeCarriere', L>;
+  /** L'archétype de ce plan que la recrue fixe (`archetypesDe`) ; absent : tiré à sa naissance. MyEdO/game#5215 */
+  archetype?: IdDuJeu<'planDeCarriere', L>;
   /** Le sexe, la tenue de la garde-robe et la forme de ses objets que la recrue fixe ; absents, ceux de sa faction
    *  (`withFaction`) ou de sa carrière, et la forme commune de l'objet.
    *  MyEdO/game#5215 */
@@ -65,6 +68,10 @@ export interface PosteDuProfil { poste: ActivityDef['id']; valeur?: number }
 /** La taille d'une menace (`ProfilDeCompagnie.menace`). */
 export type TailleDeMenace = 1 | 2 | 3;
 
+/** Combien d'hommes d'une bande peuvent être de `de`, un métier (`idDuMetier`) ou un archétype (`archetypesDe`) : `max`, et `parHomme` pour chaque homme
+ *  `pour` qu'elle a. MyEdO/game#5215 */
+export interface PlacesDuProfil { de: readonly string[]; max?: number; parHomme?: { nombre: number; pour: readonly string[] } }
+
 /** Un profil de compagnie : la taille visée (`effectif`), les recrues dans l'ordre, la durée d'une période en minutes de
  *  jeu et la récompense d'une période, un terme du barème de l'édition. LDB 51 l.232-249 ; CRB 076 l.127-138 */
 export interface ProfilDeCompagnie<out L extends Livre = LivreVide> {
@@ -74,9 +81,15 @@ export interface ProfilDeCompagnie<out L extends Livre = LivreVide> {
   recompense: TermeDeBareme;
   /** Les recrues que la compagnie engage au plus à une période (`jouerLesToursDesCompagnies`) ; absent : une. MyEdO/game#5215 */
   renforts?: number;
+  /** Les premières de ses recrues, dans leur ordre, que la compagnie engage à sa pose, payées de sa bourse (`engagerLEffectifDeDepart`), et dès
+   *  lesquelles un franc-tireur la rejoint ; absent : toutes, sans rien débourser, un franc-tireur à son effectif. MyEdO/game#5215 */
+  depart?: number;
   /** Une menace, de cette taille, la plus petite d'abord : elle se bat jusqu'au dernier, ni fuite ni sortie du combat, son lieu ne se prend qu'à l'abattre tout entière
    *  (`SituationDeBataille` `gardee`), et vaincue elle n'a plus un vivant (`acheverLesVaincus`) ; absent : une bande comme une autre. MyEdO/game#5215 */
   menace?: TailleDeMenace;
+  /** La bande que ses recrues composent est libre, sous ces places : chaque métier de `recrues` s'offre tant qu'il lui en reste, sous chacun de ses
+   *  archétypes, un métier sans place comptée toujours (`recruesOuvertes`, `noyau/offreDeRecrues.ts`) ; absent : ses recrues s'offrent une fois chacune. MyEdO/game#5215 */
+  places?: readonly PlacesDuProfil[];
   /** Les engins de siège avec lesquels la compagnie est posée ou levée (`poserUneCompagnie`, `noyau/tourDeCampagne/levees.ts`) ;
    *  absent : aucun. MyEdO/game#7632 */
   engins?: readonly IdDuJeu<'engin', L>[];
@@ -90,7 +103,7 @@ export interface ProfilDeCompagnie<out L extends Livre = LivreVide> {
   accueille?: readonly IdDuJeu<'career', L>[];
   /** Absent : la compagnie tient à chaque tour de campagne. Les ordres que l'IA lui donne (`ordreDeLIA`,
    *  `noyau/tourDeCampagne/forces.ts`) : le poids de chacun de ses buts hors `replier`, sa portée en km, l'allure de ses marches,
-   *  en heures de route par jour (absente : la base de la carte), et la fraction de son effectif sous laquelle ses vivants
+   *  en heures de route par jour (absente : la base de la carte), et la fraction de son effectif de départ (`depart`), à défaut de son effectif, sous laquelle ses vivants
    *  la font se replier (`seuilDeRepli`, absente : jamais), ce qu'elle se procure avant de marcher, le plus pressant
    *  d'abord (`preparation`, absente : rien), les postes de sa route
    *  pour lesquels elle engage qui les tient (`postes`, absents : aucun), ce qu'elle garde en bourse au départ en plus de ses frais de route, en sous
@@ -123,7 +136,7 @@ export type ProfilsDeCompagnie<L extends Livre = LivreVide> = Readonly<Record<Id
 
 /** Ce qui refuse la recrue `r` sous `cat` : sa fiche refusée (`refusDeLaFiche`) ou sa faction (`refusDuFrancTireur`) ; carrière, espèce ou plan inconnus,
  *  carrière qu'aucune espèce n'offre ou que son espèce n'offre pas sous la procédure de création du catalogue branché
- *  (`especesQuiOffrent`), sa carrière et celle de son plan lues sous l'édition de la partie (`carriereSousLEdition`), plan
+ *  (`especesQuiOffrent`), jugée sans faction pour la première des siennes (`CareerData.factions`), sa carrière et celle de son plan lues sous l'édition de la partie (`carriereSousLEdition`), plan
  *  d'une autre carrière, niveau absent de sa carrière, budget refusé (`refusDuBudget`) ; pour la faction `faction` qui l'engage, son espèce ou toute
  *  espèce de sa carrière qu'elle n'admet pas (`especesQuiOffrent`) ; `null` si elle est admise. #1816 ; MyEdO/game#5215 */
 function jugerLaRecrue(r: RecrueDuProfil<Livre>, cat: Catalogue, faction: Id<'faction'> | undefined): RaisonDuRefus | null {
@@ -131,7 +144,7 @@ function jugerLaRecrue(r: RecrueDuProfil<Livre>, cat: Catalogue, faction: Id<'fa
   if (!entreeDe('careers', r.carriere, cat)) return { motif: 'carriereInconnue', id: r.carriere };
   if (r.espece !== undefined && !entreeDe('species', r.espece, cat)) return { motif: 'especeInconnue', id: r.espece };
   const carriere = carriereSousLEdition(r.carriere, cat) ?? r.carriere;
-  const offrent = especesQuiOffrent({ ...newDraft(0, cat), faction, deLaCampagne: true }, carriere, cat);
+  const offrent = especesQuiOffrent({ ...newDraft(0, cat), faction: faction ?? entreeDe('careers', carriere, cat)?.factions?.[0], deLaCampagne: true }, carriere, cat);
   if (faction !== undefined && r.espece !== undefined && !admetLEspece(faction, r.espece, cat)) return { motif: 'especeRefusee', faction: { id: faction }, espece: { id: r.espece } };
   if (faction !== undefined && offrent.length === 0) return { motif: 'aucuneEspeceAdmise', faction: { id: faction }, carriere: { id: r.carriere } };
   if (r.espece === undefined && offrent.length === 0) return { motif: 'aucuneEspece', carriere: { id: r.carriere } };
@@ -141,7 +154,9 @@ function jugerLaRecrue(r: RecrueDuProfil<Livre>, cat: Catalogue, faction: Id<'fa
     if (!plan) return { motif: 'planInconnu' };
     if (carriereSousLEdition(plan.carriere.id, cat) !== carriere) return { motif: 'planHorsCarriere', plan: { id: r.plan }, carriere: { id: r.carriere } };
   }
-  if ('niveau' in r) return levelsForCareer(carriere, cat).some((l) => l.niveau === r.niveau) ? null : { motif: 'niveauHorsCarriere', carriere: { id: r.carriere }, niveau: r.niveau };
+  const niveau = 'niveau' in r ? r.niveau : r.budget.naissance;
+  if (niveau !== undefined && !levelsForCareer(carriere, cat).some((l) => l.niveau === niveau)) return { motif: 'niveauHorsCarriere', carriere: { id: r.carriere }, niveau };
+  if ('niveau' in r) return null;
   const refus = refusDuBudget(r.budget);
   return refus && { motif: 'budgetDeLaRecrue', carriere: { id: r.carriere }, raison: refus };
 }
@@ -183,7 +198,7 @@ export function refusDesButs(buts: ButsDuProfil): RaisonDuRefus | null {
 }
 
 /** Ce qui refuse le profil `p` sous `cat` sur la carte `carte` : une recrue refusée (`refusDeLaRecrue`), engagée pour la faction `faction`, un effectif non
- *  entier, nul ou au-delà de ses recrues, chacune une place, une troupe non entière ou nulle, des renforts non entiers ou nuls, une période non entière ou non positive, un terme de récompense
+ *  entier, nul ou au-delà de ses recrues, chacune une place, une troupe non entière ou nulle, des renforts ou un départ non entiers ou nuls, une période non entière ou non positive, un terme de récompense
  *  refusé (`refusDuTermeDeBareme`), un engin, un véhicule ou un métier accueilli inconnus, des ordres refusés (`refusDesOrdres`), ou, la carte connue, une allure qu'elle refuse
  *  (`allureRefusee`) ; `null` s'il est admis. */
 export function refusDuProfil(p: ProfilDeCompagnie<Livre>, cat: Catalogue, carte: WorldMap | null, faction?: Id<'faction'>): RaisonDuRefus | null {
@@ -195,6 +210,7 @@ export function refusDuProfil(p: ProfilDeCompagnie<Livre>, cat: Catalogue, carte
     ?? (Number.isInteger(p.effectif) && p.effectif >= 1 && p.effectif <= p.recrues.length ? null : { motif: 'profilEffectif', recrues: p.recrues.length, effectif: p.effectif })
     ?? (p.troupe === undefined || (Number.isInteger(p.troupe) && p.troupe >= 1) ? null : { motif: 'profilTroupe', troupe: p.troupe })
     ?? (p.renforts === undefined || (Number.isInteger(p.renforts) && p.renforts >= 1) ? null : { motif: 'profilRenforts', renforts: p.renforts })
+    ?? (p.depart === undefined || (Number.isInteger(p.depart) && p.depart >= 1 && p.depart <= p.effectif) ? null : { motif: 'profilDepart', depart: p.depart })
     ?? (Number.isInteger(p.periode) && p.periode > 0 ? null : { motif: 'profilPeriode', periode: p.periode })
     ?? (enginInconnu === undefined ? null : { motif: 'enginInconnu' as const, id: enginInconnu })
     ?? (vehiculeInconnu === undefined ? null : { motif: 'vehiculeInconnu' as const, id: vehiculeInconnu })

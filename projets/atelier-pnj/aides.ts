@@ -3,11 +3,12 @@
  *  Aucune n'est lue par le noyau. Les ids sont ceux du catalogue commun ; une Caractéristique se dit par sa clé.
  *  MyEdO/game#5705 */
 import { tableTotale } from '../../src/lib/tableTotale';
+import type { RefASpecialisation } from '../../src/noyau';
 
 /** La référence d'une aide : le passage du livre qui la donne. */
 interface ReferenceDAide { book: 'bestiaire-non-officiel'; page: number; pageFin: number }
-/** Une Compétence d'une aide, et sa spécialisation. */
-export interface CompetenceDAide { id: string; spec?: string }
+/** Une Compétence d'une aide, sa spécialisation ou son choix. */
+export type CompetenceDAide = RefASpecialisation;
 /** Une Caractéristique du profil. */
 type CleDeCaracteristique =
   | 'capacite-de-combat' | 'capacite-de-tir' | 'force' | 'endurance' | 'initiative' | 'agilite' | 'dexterite' | 'intelligence' | 'force-mentale' | 'sociabilite';
@@ -45,10 +46,10 @@ const modele = (
 export const MODELES_DE_CARRIERE: readonly ModeleDeCarriere[] = [
   modele('assassin', 'Assassin', ['capacite-de-combat', 'initiative', 'agilite', 'dexterite'], [{ id: 'escalade' }, { id: 'corps-a-corps', spec: 'base' }, { id: 'projectiles', spec: 'lancer' }, { id: 'discretion' }], ['ambidextre', 'discret', 'frappe-blessante', 'frappe-assommante'], ['vision-nocturne', 'furtif', 'venin', 'grimpant'], ['dague', 'flechette', 'veste-de-cuir'], ['Fiole de poison'], { des: 5, piece: 'silver' }),
   modele('chef', 'Chef', ['capacite-de-combat', 'endurance', 'force-mentale', 'sociabilite'], [{ id: 'esquive' }, { id: 'intimidation' }, { id: 'commandement' }, { id: 'perception' }], ['maitrise-du-combat', 'desarmer', 'sixieme-sens', 'coup-puissant'], ['champion', 'elite', 'endurant', 'meneur'], ['plastron', 'heaume', 'bouclier', 'arme-simple', 'uniforme'], ['Troupes'], { des: 1, piece: 'gold' }),
-  modele('diplomate', 'Diplomate', ['endurance', 'initiative', 'agilite', 'sociabilite'], [{ id: 'charme' }, { id: 'resistance' }, { id: 'savoir', spec: 'region' }, { id: 'chevaucher', spec: 'cheval' }], ['fuite', 'sociable', 'lire-ecrire', 'pas-de-cote'], ['intelligent', 'ruse', 'rapide', 'endurant'], ['dague', 'parchemin', 'etui-a-parchemin', 'necessaire-d-ecriture'], ['Livret'], { des: 1, piece: 'silver' }),
+  modele('diplomate', 'Diplomate', ['endurance', 'initiative', 'agilite', 'sociabilite'], [{ id: 'charme' }, { id: 'resistance' }, { id: 'savoir', choix: { groupe: 'region' } }, { id: 'chevaucher', spec: 'cheval' }], ['fuite', 'sociable', 'lire-ecrire', 'pas-de-cote'], ['intelligent', 'ruse', 'rapide', 'endurant'], ['dague', 'parchemin', 'etui-a-parchemin', 'necessaire-d-ecriture'], ['Livret'], { des: 1, piece: 'silver' }),
   modele('fanatique', 'Fanatique', ['capacite-de-combat', 'force', 'endurance', 'force-mentale'], [{ id: 'esquive' }, { id: 'resistance' }, { id: 'intimidation' }, { id: 'corps-a-corps', spec: 'base' }], ['sans-peur', 'frenesie', 'assaut-feroce', 'dur-a-cuire'], ['champion', 'peur', 'haine', 'insensible-a-la-douleur'], ['symbole-religieux'], ['Hache ou fléau', 'Vêtements en lambeaux'], { des: 1, piece: 'brass' }),
   modele('chasseur', 'Chasseur', ['capacite-de-tir', 'force', 'endurance', 'initiative'], [{ id: 'survie-en-exterieur' }, { id: 'projectiles', spec: 'arc' }, { id: 'piegeage' }, { id: 'pistage' }], ['tir-precis', 'dur-a-cuire', 'oeil-du-chasseur', 'nomade'], ['arboricole', 'elite', 'vision-nocturne', 'pisteur'], ['piege-a-animaux', 'arc', 'dague'], ['Peaux'], { des: 4, piece: 'brass' }),
-  modele('marchand', 'Marchand', ['initiative', 'agilite', 'intelligence', 'sociabilite'], [{ id: 'conduite-d-attelage' }, { id: 'marchandage' }, { id: 'intuition' }, { id: 'savoir', spec: 'region' }], ['baratiner', 'negociateur', 'savoir-vivre', 'lire-ecrire'], ['rapide', 'intelligent', 'nerveux'], ['boulier', 'licence-de-guilde'], ['Mule et charrette', 'Biens de commerce'], { des: 5, piece: 'silver' }),
+  modele('marchand', 'Marchand', ['initiative', 'agilite', 'intelligence', 'sociabilite'], [{ id: 'conduite-d-attelage' }, { id: 'marchandage' }, { id: 'intuition' }, { id: 'savoir', choix: { groupe: 'region' } }], ['baratiner', 'negociateur', 'savoir-vivre', 'lire-ecrire'], ['rapide', 'intelligent', 'nerveux'], ['boulier', 'licence-de-guilde'], ['Mule et charrette', 'Biens de commerce'], { des: 5, piece: 'silver' }),
   modele('noble', 'Noble', ['initiative', 'intelligence', 'force-mentale', 'sociabilite'], [{ id: 'ragot' }, { id: 'commandement' }, { id: 'savoir', spec: 'politique' }, { id: 'corps-a-corps', spec: 'base' }], ['savoir-vivre', 'noblesse', 'orateur', 'lire-ecrire'], ['meneur', 'prejuge'], ['dague', 'fleau', 'necessaire-d-ecriture'], ['Vêtements de qualité', 'Serviteur'], { des: 3, piece: 'gold' }),
   modele('medecin', 'Médecin', ['dexterite', 'intelligence', 'force-mentale', 'sociabilite'], [{ id: 'guerison' }, { id: 'savoir', spec: 'anatomie' }, { id: 'savoir', spec: 'medecine' }, { id: 'metier', spec: 'barbier' }], ['pansement-de-fortune', 'lire-ecrire', 'frappe-assommante', 'chirurgie'], ['maladie', 'prejuge'], ['bandages', 'licence-de-guilde', 'outils-professionnels-medecin'], [], { des: 3, piece: 'silver' }),
   modele('pretre', 'Prêtre', ['dexterite', 'intelligence', 'force-mentale', 'sociabilite'], [{ id: 'charme' }, { id: 'resistance' }, { id: 'savoir', spec: 'theologie' }, { id: 'priere' }], ['beni', 'invocation', 'ame-pure', 'lire-ecrire'], ['beni', 'miracles'], ['symbole-religieux', 'robes'], ['Livres', 'Dague de cérémonie'], { des: 1, piece: 'silver' }),

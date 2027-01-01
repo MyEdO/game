@@ -1,0 +1,164 @@
+{
+  "lecture": {
+    "date": "2027-01-01",
+    "commit": "9c1970140b690135a7d8f015318be39eb8876ba8"
+  },
+  "imperatifs": [
+    {
+      "id": "imp1",
+      "texte": "La Patrouille fluviale ne doit pas finir en combat : elle surpasse les Personnages en nombre et en puissance de feu.",
+      "ref": [
+        "MSRC 35 l.113"
+      ]
+    }
+  ],
+  "beats": [
+    {
+      "id": "b1",
+      "titre": "Un contrôle de la Patrouille fluviale",
+      "statut": "optionnel",
+      "preuveDuStatut": "« il est possible que les Personnages et leur bateau soient parfois stoppés et fouillés »",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "MSRC 35 l.109-113"
+      ]
+    },
+    {
+      "id": "b2",
+      "titre": "Suivez ce bateau !",
+      "statut": "optionnel",
+      "preuveDuStatut": "Accroche : aucune suite de la campagne n'en dépend.",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "MSRC 35 l.117-119"
+      ]
+    }
+  ],
+  "pointsAuMJ": [
+    {
+      "id": "mj1",
+      "texte": "Gertrud ou Hauser ferment les yeux contre un pot-de-vin.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "MSRC 35 l.53"
+      ]
+    },
+    {
+      "id": "mj2",
+      "texte": "Arrêter ensuite les complices des pirates.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "MSRC 35 l.119"
+      ]
+    },
+    {
+      "id": "mj3",
+      "texte": "Adalia Eisen et Wilgryn « le Trempé », autres patrouilleurs.",
+      "type": "variante-pnj",
+      "ref": [
+        "MSRC 35 l.73-105"
+      ]
+    }
+  ],
+  "indices": [],
+  "secrets": [
+    {
+      "id": "sec1",
+      "texte": "Hauser est le père de Gertrud : l'amulette de Bögenhauer était son dernier cadeau à sa femme.",
+      "ref": [
+        "MSRC 35 l.35",
+        "MSRC 35 l.55"
+      ]
+    },
+    {
+      "id": "sec2",
+      "texte": "La bombe sert à retenir la Patrouille pendant que des complices attaquent ailleurs.",
+      "ref": [
+        "MSRC 35 l.119"
+      ]
+    }
+  ],
+  "declencheurs": [
+    {
+      "id": "d1",
+      "evenement": "Un esquif jette une bombe incendiaire sur la barge de la Patrouille.",
+      "condition": "pendant la fouille",
+      "ref": [
+        "MSRC 35 l.117"
+      ]
+    }
+  ],
+  "pnj": [
+    {
+      "id": "pnj1",
+      "nom": "Gertrud Schützenberger",
+      "role": "recrue de la Patrouille",
+      "motivation": "un salaire, et de vieilles habitudes",
+      "ref": [
+        "MSRC 35 l.35-49"
+      ]
+    },
+    {
+      "id": "pnj2",
+      "nom": "August Hauser",
+      "role": "patrouilleur et mentor",
+      "motivation": "réparer ce qu'il a quitté",
+      "ref": [
+        "MSRC 35 l.55-69"
+      ]
+    }
+  ],
+  "lieux": [],
+  "textes": [
+    {
+      "id": "txt1",
+      "texte": "L'ordre de suivre l'esquif.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "MSRC 35 l.117"
+      ]
+    }
+  ],
+  "tests": [],
+  "rencontres": [
+    {
+      "id": "renc1",
+      "texte": "Deux pirates bien armés dans l'esquif.",
+      "ref": [
+        "MSRC 35 l.119"
+      ]
+    }
+  ],
+  "recompenses": [
+    {
+      "id": "rec1",
+      "texte": "La reconnaissance de la Patrouille.",
+      "ref": [
+        "MSRC 35 l.119"
+      ]
+    }
+  ],
+  "etats": [
+    {
+      "id": "etat1",
+      "texte": "Marchandise de contrebande confisquée, amende de la moitié de son prix.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "MSRC 35 l.113"
+      ]
+    }
+  ],
+  "dureeEtDifficulte": [],
+  "matiereCompagnons": []
+}

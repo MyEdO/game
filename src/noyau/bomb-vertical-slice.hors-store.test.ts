@@ -6,6 +6,7 @@ import { flowFromEffects } from './monde/flow';
 import { createHero } from '../engine/character';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -22,7 +23,7 @@ describe('Tranche verticale — la bombe compose en données (Lot 0 + Lot 3)', (
 
   function lonePartyAt(wounds: number) {
     const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'A', seed: 1 });
-    h.wounds = blessuresDeBase(wounds, wounds, h);
+    poserLesBlessures(h, blessuresDeBase(wounds, wounds, h));
     banc.setState({ party: [h] });
     return h;
   }

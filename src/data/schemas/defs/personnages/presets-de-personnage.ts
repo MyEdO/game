@@ -30,7 +30,8 @@
 import { z } from 'zod';
 import { document } from '../../grammaire/document';
 import { nommerChamps } from '../../grammaire/meta';
-import { affinerAvecCatalogues, recordDIds, ref, refs, type LecturesDuRaffinement } from '../../grammaire/ref';
+import { recordDIds, ref, refs } from '../../grammaire/ref';
+import { affinerAvecCatalogues, type LecturesDuRaffinement } from '../../grammaire/raffinement';
 import { INSTANCIABLE_PAR_ID } from '../../grammaire/sousListes';
 import { apparencesDObjetsSchema, emblemeSchema, formesDeTeteSchema, mainSchema } from '../../grammaire/valeurs/objets';
 import { corpulenceSchema, couleursSchema, sexeSchema } from '../../grammaire/valeurs/apparence';
@@ -156,7 +157,6 @@ const doc = document(
   {
     codex: {
       exempt: {
-        kind: 'vocabulaire-app-interne',
         raison:
           'presets de personnage entier des éléments 3D (art, pas règle) — aucune catégorie du Codex ne l’expose, aucun écran ne l’écrit : ils s’éditent au fichier `src/data/presets-de-personnage.json`',
       },

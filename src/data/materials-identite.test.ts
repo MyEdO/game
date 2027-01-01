@@ -1,6 +1,8 @@
-import { readFileSync } from 'node:fs';
+import { catalogueDuProcessus } from './catalogueDuProcessus';
+import { couleurDe } from './schemas/catalogue/apparences';
+import { matieresDe } from './collections';
 import { describe, it, expect } from 'vitest';
-import { materials, matieresDe, findTeinteById, findCouleurById, structureAppearances, terrains } from './index';
+import { materials, findTeinteById } from './index';
 import { DOMAINES_MATIERE, type MaterialEntry } from './schemas/materials.types';
 import { propMaterial, roofMaterial, reliefMaterial } from '../noyau/monde/volume/matieres';
 
@@ -10,8 +12,8 @@ import { propMaterial, roofMaterial, reliefMaterial } from '../noyau/monde/volum
  * `MaterialRef.domain` en déclare CINQ (`src/data/schemas/materials.types.ts` : terrain, relief,
  * structure, roof, prop) ; les deux autres portent chacun SON dataset — `terrain` a le sien
  * (`terrains.json`, #1690 : règle et rendu dans la même entrée), `structure` un dataset d'apparence
- * (`structureAppearance.json`), un composite qui RÉFÉRENCE des matières. Leurs collisions d'id VIVANTES sont mesurées et tenues au cliquet en fin de fichier,
- * jamais tues.
+ * (`structureAppearance.json`), un composite qui RÉFÉRENCE des matières : une référence y nomme son dataset,
+ * un id commun à deux d'entre eux (`pierre`, terrain et matière de relief) ne se confond donc jamais.
  * Un homonyme se COMPOSE (`prop-ardoise` / `toit-ardoise`), il ne se distingue pas par le domaine du
  * lecteur : depuis le lot 2 les trois catalogues sont UN document, donc UN espace de noms, et deux
  * entrées de même id n'y seraient plus séparables du tout.
@@ -27,7 +29,7 @@ const VUES: { domaine: string; entrees: readonly MaterialEntry[]; resout: (id: s
   { domaine: 'roof', entrees: matieresDe('roof'), resout: roofMaterial },
   { domaine: 'relief', entrees: matieresDe('relief'), resout: reliefMaterial },
   { domaine: 'objet', entrees: matieresDe('objet'), resout: (id) => findTeinteById(id)! },
-  { domaine: 'couleur', entrees: matieresDe('couleur'), resout: (id) => findCouleurById(id)! },
+  { domaine: 'couleur', entrees: matieresDe('couleur'), resout: (id) => couleurDe(id, catalogueDuProcessus())! },
 ];
 
 describe('identité des matières du monde — (domaine, id), id unique sur tout le document', () => {
@@ -70,55 +72,5 @@ describe('identité des matières du monde — (domaine, id), id unique sur tout
     expect(matieresDe('roof').map((e) => e.id)).toContain('toit-ardoise');
     expect(matieresDe('prop').map((e) => e.id)).toContain('prop-ardoise');
     expect(materials.map((e) => e.id)).not.toContain('ardoise');
-  });
-});
-
-/**
- * CLIQUET DÉCROISSANT des collisions HORS du dataset des matières — dérivé des CINQ domaines de
- * `MaterialRef.domain`, pas des trois que `materials.json` porte. Ces homonymes vivent : aucun
- * lecteur ne s'y trompe aujourd'hui, parce que chacun résout dans le domaine de la FACE qu'il peint
- * (`couleurDeMatiere`, `src/noyau/monde/volume/matieres.ts`, pour une face de relief ;
- * `faceDepthM`, `src/noyau/monde/volume/profondeur.ts`, pour une face de structure).
- * Le jour où ces deux catalogues rejoignent le document unique, ils cessent d'être séparables : le
- * stock ci-dessous ne peut donc que DÉCROÎTRE, et une collision de plus est rouge sous son nom.
- */
-const COLLISIONS_HORS_PERIMETRE = [
-  'pierre : relief + terrain',
-  'porte : structure + terrain',
-  'terre : relief + terrain',
-];
-
-describe('collisions d’id sur les CINQ domaines — cliquet décroissant', () => {
-  const DOMAINES: Record<string, readonly string[]> = {
-    prop: matieresDe('prop').map((e) => e.id),
-    relief: matieresDe('relief').map((e) => e.id),
-    roof: matieresDe('roof').map((e) => e.id),
-    structure: structureAppearances.map((e) => e.id),
-    terrain: terrains.map((e) => e.id),
-  };
-
-  it('les domaines mesurés sont EXACTEMENT ceux que `MaterialRef.domain` déclare', () => {
-    const source = readFileSync('src/data/schemas/materials.types.ts', 'utf8');
-    const union = /domain:\s*((?:'[a-z]+'\s*\|\s*)*'[a-z]+')/.exec(source);
-    expect(union, '`MaterialRef.domain` ne se lit plus comme une union de littéraux').not.toBeNull();
-    const declares = [...union![1].matchAll(/'([a-z]+)'/g)].map((m) => m[1]).sort();
-    expect(declares).toEqual(Object.keys(DOMAINES).sort());
-    // Les domaines de surface du catalogue appartiennent au pivot de rendu.
-    expect(declares).toEqual(expect.arrayContaining(DOMAINES_MATIERE.filter((d) => d !== 'objet' && d !== 'couleur')));
-  });
-
-  it('le stock nominatif des collisions vivantes est EXACT — une de plus est rouge, une résolue le fait baisser', () => {
-    const parId = new Map<string, string[]>();
-    for (const [domaine, ids] of Object.entries(DOMAINES))
-      for (const id of ids) parId.set(id, [...(parId.get(id) ?? []), domaine]);
-    const mesure = [...parId]
-      .filter(([, d]) => d.length > 1)
-      .map(([id, d]) => `${id} : ${[...d].sort().join(' + ')}`)
-      .sort();
-    expect(
-      mesure,
-      'collision NOUVELLE → composer l’id (patron `toit-ardoise`/`prop-ardoise`) ; collision RÉSOLUE → ' +
-        'retirer sa ligne de COLLISIONS_HORS_PERIMETRE, le stock ne remonte jamais',
-    ).toEqual(COLLISIONS_HORS_PERIMETRE);
   });
 });

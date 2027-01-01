@@ -3,12 +3,13 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { issuesSelonLaTaille } from '../engine/combat';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { hasCondition, raisonVerrouEtat } from '../engine/conditions';
+import { hasCondition } from '../engine/conditions';
+import { raisonVerrouEtat } from '../engine/poseDesEtats';
 import { deDeLaPartie, deFixe, desEnSuite } from '../engine/dice.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { recomputeLoadout } from '../engine/items/armesDuPorteur';
-import { castBlockedBy } from '../engine/magic';
+import { castBlockedBy } from '../engine/canauxDeMagie';
 import { applyOps } from '../engine/ops';
 import { fearSourceFor, psychImmuneToFrom } from '../engine/psychology';
 import { gestesDesEffets } from '../engine/gesteOffert';
@@ -19,10 +20,11 @@ import type { Combatant } from '../engine/types';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { battleRng, poserBattleRng } from './battleRng';
 import { draineEtapes } from './cascade.testkit';
-import type { BattleState } from './etat';
+import type { BattleState } from './etatDeBataille';
 import { alliesAPorteeDeVoix } from './monde/commandTeam';
-import { emptyScene } from './monde/scene';
-import { fireTriggers } from './triggeredEffects';
+import { fireTriggers } from './declenchement';
+import { poserLInventaire } from '../engine/items/pose';
+import { emptyScene } from './monde/sceneNeuve';
 
 const cat = catalogueDuProcessus();
 const rngAvant = battleRng();
@@ -74,7 +76,7 @@ describe('Silence (ZI 49 l.34-46)', () => {
     const manie = porteur('h', 'groupe', 0, 'silence');
     const ami = porteur('ami', 'groupe', 1);
     const range = { ...porteur('r', 'groupe', 0, 'silence'), loadouts: [{ id: 'main' }] as Combatant['loadouts'] };
-    range.items = range.items!.map((i) => ({ ...i, equipped: false }));
+    poserLInventaire(range, range.items!.map((i) => ({ ...i, equipped: false })));
     recomputeLoadout(range);
     expect([muet(manie), alliesAPorteeDeVoix(null, manie, [manie, ami]).length]).toEqual([[true, true], 0]);
     expect(muet(range)).toEqual([false, false]);
@@ -92,7 +94,7 @@ describe('Silence (ZI 49 l.34-46)', () => {
     const talents = [{ talentId: 'chanceux', times: 1 }] as Combatant['talents'];
     const lame = (qualites: string[]) => {
       const c = porteur('h', 'groupe', 0, 'silence', { talents });
-      c.items = [{ ...c.items![0], qualities: [...c.items![0].qualities, ...qualites.map((id) => ({ id }))], equipped: false }];
+      poserLInventaire(c, [{ ...c.items![0], qualities: [...c.items![0].qualities, ...qualites.map((id) => ({ id }))], equipped: false }]);
       c.loadouts = [{ id: 'main' }, { id: 'autre', main: 'silence' }] as Combatant['loadouts'];
       recomputeLoadout(c);
       return effectiveTalents(c, cat).some((x) => x.talentId === 'chanceux');

@@ -1,9 +1,9 @@
 /** La journée en mer : le plan de traversée, sa cascade, sa clôture et sa chronique. */
+import { TABLES_DE_VOYAGE } from '../engine/travelTables';
 import { garanti } from '../lib/garanti';
 import type { CielEcrit } from '../data/schemas/grammaire/valeurs/meteo';
 import type { CielDeMer } from '../engine/ciel';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { rangeeDeVoyage, TABLES_DE_VOYAGE } from '../engine/travelTables';
 import { CALENDRIER_DE_FIXTURE } from '../engine/profilsDeVoyageDeTest.testkit';
 import { windForces } from '../engine/navigationAuVent';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -14,7 +14,8 @@ import type { SeaVoyageState } from './voyageEnMer/etat';
 import type { MapRoute } from './worldMap';
 import { battleRng, seedBattleRng } from './battleRng';
 import { lotsDeCale } from '../engine/caleDeTest.testkit';
-import { reprendreLeVoyage, type TravelRecapDay } from './travelFlow';
+import { reprendreLeVoyage } from './travelFlow';
+import { type TravelRecapDay } from './devisDeTrajet';
 import { noteEvent } from './evenementDuJour';
 import { voyageEnVue } from './voyageEnVue';
 import { applyEffects } from './effets/effets';
@@ -131,7 +132,7 @@ describe('#296 — state.vessel SOURCE UNIQUE de la coque de trajet (non-diverge
     const plan = planEnMer(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), carteDeMer.routes[0])!;
     set({ travelPlan: { ...plan, interrupted: true } }); // voyage interrompu, coque de trajet = état D'AVANT combat
     const intactMax = plan.vehicle!.wounds.max;
-    // `finalizeBattle` (combat/finDeCombat.ts) a déjà écrit la fin du combat naval sur `vessel.wounds` — la copie
+    // `finalizeBattle` (combat/victoire.ts) a déjà écrit la fin du combat naval sur `vessel.wounds` — la copie
     // de travail embarquée dans `travelPlan.vehicle` n'a pas bougé (objet distinct de la coque de bataille).
     set({ vessel: { ...get().vessel!, wounds: { current: intactMax - 15, max: intactMax } } });
     expect(get().travelPlan!.vehicle!.wounds.current).not.toBe(intactMax - 15); // toujours périmée avant la reprise
@@ -285,8 +286,7 @@ describe('Clôture du jour de mer — le récap porte les events, `travelPlan.ev
 
   it('`continueSeaDayAfterCascade` : le `TravelRecapDay` (`travelPlan.log`) porte les events du jour ; le trajet n’en sert plus (pas de fuite au lendemain)', () => {
     const plan = planEnMer(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), carteDeMer.routes[0])!;
-    const def = rangeeDeVoyage('bord', 'calme-plat', get().catalogue)!;
-    const carried: RecapEvent = { source: { table: TABLES_DE_VOYAGE.bord, id: 'calme-plat' }, title: def.label, text: def.desc, jet: { naturel: 21, effectif: 21 } };
+    const carried: RecapEvent = { source: { table: TABLES_DE_VOYAGE.bord, id: 'calme-plat' }, jet: { naturel: 21, effectif: 21 } };
     set({ travelPlan: { ...plan, sea: { ...plan.sea!, milesToday: 5 } } });
     const meteoDuJour = get().travelPlan!.sea!.weather;
     noteEvent(get, set, carried);

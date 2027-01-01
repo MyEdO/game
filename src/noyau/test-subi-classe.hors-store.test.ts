@@ -11,13 +11,15 @@
  * Anti-vacuité SANS cardinal : chaque fichier porteur doit avoir au moins un nœud RÉELLEMENT ouvert
  * (une gate fermée est un no-op légitime, compté à part), et la liste des levées est attendue VIDE.
  */
+import { critTableKeyFor } from '../data/schemas/catalogue/criticals';
 import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
 import type { Possession } from '../engine/possession';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { surUnBancHorsTest, type Banc } from './banc.testkit';
 import { seedBattleRng } from './battleRng';
-import { routeTriggeredTest, bandeTriggeredTest, runCombatFlow, jouerLesFinsDEffet } from './combat/triggeredTest';
+import { routeTriggeredTest, bandeTriggeredTest, jouerLesFinsDEffet } from './combat/testsSubis';
+import { runCombatFlow } from './combat/triggeredTest';
 import { journaliser } from './combatLog';
 import { avecLaCible } from './cibleDesignee';
 import type { PorteurDuFlow } from './pendings/dialogue';
@@ -36,7 +38,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { decorHorsCombat, noeudsDeTest, porteDeMaladie, rendreMalade, nuitDuMalade, type Noeud } from './noeudsDeTest.testkit';
 import { miscastRowSource } from '../engine/miscast';
 import { LOCALISATIONS_DE_COUP, type ActiveEffect, type Combatant } from '../engine/types';
-import { CRITIQUE_DOCS, critTableKeyFor } from '../data/criticals';
+import { CRITIQUE_DOCS } from '../data/criticals';
 import { gestesDesEffets } from '../engine/gesteOffert';
 import { lancerLeGesteOffert } from './consumableFlow';
 import { resolveCritique } from '../engine/critical';
@@ -48,14 +50,8 @@ import { avecLaTestee } from '../engine/brancheDuTest';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { OpsCtx } from '../engine/ops/contexte';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
-import {
-  EMPTY_FLOW,
-  isFlowNode,
-  reecrireFlow,
-  walkFlow,
-  type Condition,
-  opsRetenues,
-} from '../engine/flowCore';
+import { EMPTY_FLOW, isFlowNode, walkFlow, type Condition, opsRetenues } from '../engine/flowCore';
+import { reecrireFlow } from '../engine/marcheDuFlux';
 import { testDeSoinDe } from '../engine/healing';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { issueDeMarge } from '../engine/issueDeTest';
@@ -79,7 +75,7 @@ function familierDeH3(): Possession {
 
 function decor(): Combatant {
   seedBattleRng(1874);
-  banc.setState(decorHorsCombat() as never);
+  banc.setState((s) => decorHorsCombat(s) as never);
   return get().party[2];
 }
 

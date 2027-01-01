@@ -1,6 +1,6 @@
 /**
  * Câblage du noyau — un Talent AJOUTÉ à la carrière (`talentEnCarriere`, `src/engine/talentEffects.ts`) s'achète
- * par le chemin RÉEL d'achat (`banc.getState().acheterLeTalent`, `partyFlow.ts`), la même définition que
+ * par le chemin RÉEL d'achat (`banc.getState().acheterLeTalent`, `progressionDuHeros.ts`), la même définition que
  * les rangées de l'écran d'avancement (`buildAdvancementView`, `talentsAjoutesALaCarriere`).
  * EDOC 104 l.133 (Marque de Tzeentch) ; LDB 07 l.103.
  */

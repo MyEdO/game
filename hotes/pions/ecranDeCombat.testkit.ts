@@ -102,15 +102,15 @@ export function prochainClic(racine: HTMLElement, m: Memoire): Element | null {
 }
 
 /** Joue au clic l'écran de combat en source vivante ouvert dans `ecran` jusqu'à ce que `fini` le dise, au plus `PLAFOND` clics, chaque file
- *  posée jusqu'à la main avant le clic suivant (`vi.runAllTimers`), aucun geste refusé ; rend les clics par genre. */
-export function jouerAuClic(ecran: HTMLElement, fini: () => boolean): ClicsParGenre {
+ *  posée jusqu'à la main avant le clic suivant (`poser`), aucun geste refusé ; rend les clics par genre. */
+export function jouerAuClic(ecran: HTMLElement, fini: () => boolean, poser: () => void = () => { vi.runAllTimers(); }): ClicsParGenre {
   const m = memoireNeuve();
-  vi.runAllTimers();
+  poser();
   for (let n = 0; n < PLAFOND && !fini(); n++) {
     const el = prochainClic(ecran.firstElementChild as HTMLElement, m);
     expect(el, `rien à presser après ${n} clics`).toBeTruthy();
     cliquer(el!);
-    vi.runAllTimers();
+    poser();
     expect(zonesDuJeu(ecran.firstElementChild as HTMLElement).main.querySelector(':scope > .refus')?.textContent ?? null, 'un geste refusé').toBeNull();
   }
   return m.compte;

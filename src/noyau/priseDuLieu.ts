@@ -15,7 +15,7 @@ import { factionDuTenant, tenantEnPersonne, viderLePoste } from './garde';
 import { noterLEntente, partiesDe } from './ententes';
 import { constaterAuLieu } from './humeurDesLieux';
 import { logerLaCompagnieASonLieu } from './lieuDeLaReserve';
-import { poserLOffrande } from './partyFlow';
+import { poserLOffrande } from './compositionDuGroupe';
 import { recompenserLaCompagnie } from './piloteDesCompagnies';
 import type { PreneurDuLieu } from './pretentions';
 import { apresLeChangement } from './tenueFlow';

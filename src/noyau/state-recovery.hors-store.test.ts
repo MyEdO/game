@@ -7,17 +7,19 @@ import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeT
 import type { Combatant } from '../engine/types';
 import { applyOps } from '../engine/ops';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
-import { emptyScene } from './monde/scene';
 import { seedBattleRng } from './battleRng';
 import { runEnemyAI } from './combat/tourDeLIA';
-import { stacks, projeterLesEtats } from '../engine/conditions';
+import { stacks } from '../engine/pionsDEtat';
+import { projeterLesEtats } from '../engine/conditions';
 import type { CombatEvent } from './combatLog';
 import { heroFaceAUnEnnemi } from './combatDeTest.testkit';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { initialNet } from './etat';
 import { jetsEnVue } from './jetsEnVue';
 import { withActingSeat } from './netOwnership';
 import { etapeDuGenre } from './cargaison.testkit';
+import { poserLInventaire } from '../engine/items/pose';
+import { emptyScene } from './monde/sceneNeuve';
 
 /** Les fixtures du catalogue : un État retiré par un Test d'Athlétisme, un État retiré par un Test opposé de Force contre
  *  sa source, l'action qui retire chacun, et un trait qui permet d'entrer en Frénésie. */
@@ -332,7 +334,7 @@ describe('Coop Rapide : la fenêtre de l’invité reste montrée, son jet n’a
     banc = ouvrirLeBanc({ catalogue: CAT, cadence: 'rapide' });
     const { H } = heroFaceAUnEnnemi(banc, testScene());
     H.weapons = [{ uid: 'w-arb', label: 'Arbalète', type: 'distance', damage: { plusBF: false, flat: 9 }, range: 60, qualities: [{ id: 'recharge', value: 1 }], subType: 'arbalete', reload: 1, loaded: false }];
-    H.items = [{ uid: 'carreaux', kind: 'ammo', label: 'Carreaux', subType: 'arbalete', qty: 5, qualities: [], enc: 0, equipped: false }];
+    poserLInventaire(H, [{ uid: 'carreaux', kind: 'ammo', label: 'Carreaux', subType: 'arbalete', qty: 5, qualities: [], enc: 0, equipped: false }]);
     banc.setState({ battle: { ...banc.getState().battle! }, net: { ...initialNet(), mode: 'hote', mySeat: 0, ownership: { [H.id]: 1 }, slots: [0, 1, 0, 0] } });
     seedBattleRng(1);
     const l0 = banc.getState().battle!.log.length;

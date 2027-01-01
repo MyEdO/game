@@ -3,10 +3,15 @@
  * (`regles.json`) de l'édition de la partie. Le bonus qu'elle donne est au moteur (`viseLaCible`).
  */
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { ESQUIVE } from '../engine/combat';
+import { ESQUIVE } from '../engine/modeDeCombat';
 import { peutPrendrePourCible } from '../engine/conditions';
 import { buildActorView } from '../engine/actorView';
-import { evalCondition, walkFlow, type Flow } from '../engine/flowCore';
+import { evalCondition } from '../engine/conditionsDuFlux';
+import {
+  walkFlow,
+  type Flow,
+  refusDAcces,
+} from '../engine/flowCore';
 import { valeurSansTirage } from '../engine/formule';
 import {
   gestesDesEffets,
@@ -17,7 +22,7 @@ import { shipOfCrew } from './monde/shipPostes';
 import type { JetDeTest } from '../engine/tests';
 import type { Combatant } from '../engine/types';
 import { echelleDe, sceneMetresPerTile } from '../geometry/grid';
-import type { BattleState } from './etat';
+import type { BattleState } from './etatDeBataille';
 import { inBattleId } from './monde/combatants';
 import { cibleDegagee, distanceDeCombat, makeLosMemo, pointDeVueDe, type VoileDeVue } from './monde/lineOfSight';
 import { flammesNuesDe } from './monde/vision';
@@ -77,14 +82,17 @@ function porteeDuGeste(flow: Flow, porteur: Combatant, contact: number, cat: Cat
   return portee;
 }
 
-/** Les gestes que les règles offrent à tout combattant (`regles.geste`), dont la Condition tient là où se tient `c`. CRB 027 l.31 */
+/** La tête de l'id du geste qu'une règle offre, suivie du sien (`GesteOffertPorte.id`). */
+export const GESTE_D_UNE_REGLE = 'regles/';
+
+/** Les gestes que les règles offrent à tout combattant (`regles.geste`), fermé celui dont la Condition ne tient pas là où se tient `c` (`refusDAcces`). CRB 027 l.31 */
 function gestesDesRegles(s: EtatDuLieu, c: Combatant, cat: Catalogue): GesteOffertPorte[] {
   const vue = buildActorView(c, cat);
-  return collectionDuCatalogue('regles', cat).flatMap(({ id, label, geste }): GesteOffertPorte[] => {
+  return collectionDuCatalogue('regles', cat).flatMap(({ id, label, icon, geste }): GesteOffertPorte[] => {
     if (!geste) return [];
-    const { when, ...gesteOffert } = geste;
-    if (!evalCondition(when, { flags: {}, gameTime: s.gameTime, target: vue, caster: vue, faitsDuLieu: () => faitsDuLieu(() => s).duCorps(c) }, cat)) return [];
-    return [{ id: `regles/${id}`, ref: { category: 'regles', id }, effet: { label, source: { kind: 'regle', id }, bonus: 0, duration: { scale: 'permanent' }, gesteOffert } }];
+    const { when, refus, rangeDAvance: _rangeDAvance, ...gesteOffert } = geste;
+    const ferme = refusDAcces({ when, refus }, { flags: {}, gameTime: s.gameTime, target: vue, caster: vue, faitsDuLieu: () => faitsDuLieu(() => s).duCorps(c) }, cat);
+    return [{ id: `${GESTE_D_UNE_REGLE}${id}`, ref: { category: 'regles', id }, effet: { label, source: { kind: 'regle', id }, bonus: 0, duration: { scale: 'permanent' }, gesteOffert }, ...(icon ? { icon } : {}), ...(ferme ? { ferme } : {}) }];
   });
 }
 

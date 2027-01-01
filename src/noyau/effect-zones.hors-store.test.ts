@@ -10,7 +10,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import type { Combatant } from '../engine/types';
 import type { RNG } from '../engine/dice';
 import { createHero } from '../engine/character';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { Scene } from './monde/scene';
 import {
@@ -21,7 +21,7 @@ import {
   type BattleZone,
 } from './monde/zones';
 import { occupied } from './monde/combatGeometry';
-import type { BattleState } from './etat';
+import type { BattleState } from './etatDeBataille';
 import { deFixe } from '../engine/dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { spellEffectOps } from '../engine/flowCore';

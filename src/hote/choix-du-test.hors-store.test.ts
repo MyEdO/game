@@ -13,7 +13,6 @@ import { catalogueDuBanc, ouvrirLeBanc, type Banc } from '../noyau/banc.testkit'
 import { startCascade } from '../noyau/cascade';
 import { avanceEtapeCascade, avanceJusquAuGenre } from '../noyau/cascade.testkit';
 import { avecLaPosition } from '../noyau/compagnies';
-import { etatInitialDuJeu } from '../noyau/etat';
 import { pratiquer, tirerSansEffet } from '../noyau/interlude.testkit';
 import type { BatchParticipant, CascadeStep } from '../noyau/pendings/cascade';
 import type { WorldMap } from '../noyau/worldMap';
@@ -22,6 +21,7 @@ import { adversaireDeCourse } from '../noyau/pursuit.testkit';
 import { buildStageSteps } from '../noyau/travelPostes';
 import { freshState, get as enMer, banc as bancDeMer, poserLeBancDeMer, set as poserEnMer } from '../voyageEnMer.testkit';
 import { fenetreADessiner } from './gestes';
+import { etatInitialDuJeu } from '../noyau/etatInitial';
 
 const JOUEUR = 'joueur';
 /** Le héros de l'épreuve, à `savoirs` : chaque Compétence et ses Augmentations. */

@@ -5,27 +5,27 @@
  * dépensée sur son budget. Un héros qui ne peut pas tenter la Compétence du Test est refusé, sans Activité dépensée.
  * `docs/plans/2026-12-01-lieu-unique.md` § 7.4-7.5 ; LDB 09 l.30 ; LDB 23 l.5, l.195 ; CRB 048 l.180-194, l.208-212
  */
+import { relanceGratuite } from '../engine/activeFlags';
 import { describe, it, expect } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { createHero, skillCharacteristicById } from '../engine/character';
-import { drDesEffets } from '../engine/conditions';
+import { drDesEffets } from '../engine/porteeDUnTest';
 import { cibleDuTest, jeterLeTest } from '../engine/tests';
 import { sommeDesModificateursDR, type Combatant } from '../engine/types';
 import { battleRng } from './battleRng';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import { texteRedige } from '../hote/journal.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
-import { emptyScene } from './monde/scene';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineEtapes, poseSansEffet, poseSurDeNonTombe } from './cascade.testkit';
 import { confirmerLeTestDuFlow, faireConnaitreUnLieu, pratiquer, expertDeTest, chercherUnExpert } from './interlude.testkit';
-import { etatInitialDuJeu } from './etat';
 import { avecLaPosition } from './compagnies';
 import { runFlow } from './effets/effets';
 import { activityById } from '../engine/activities';
-import { freeRerollOf } from '../engine/activeFlags';
 import { walkFlow } from '../engine/flowCore';
 import { testOuvert } from './testDeScene.testkit';
+import { etatInitialDuJeu } from './etatInitial';
+import { emptyScene } from './monde/sceneNeuve';
 
 const SCENE = { ...emptyScene('altdorf-centre', 2, 2), label: 'Altdorf', layers: [{ z: 0, tiles: ['sol', 'sol', 'sol', 'sol'] }] };
 
@@ -224,8 +224,8 @@ describe('Consulter un expert (LDB 23 l.108-124) : l’expert trouvé par le pre
     const banc = intermede([a, b]);
     const avant = restantes(banc, b.id);
     expect(chercherUnExpert(banc, b.id, consulter, reussi)).not.toContain('test');
-    expect([lui(banc, b.id).expertConnu?.carriere.id, freeRerollOf(lui(banc, b.id), 'savoir', true), restantes(banc, b.id)]).toEqual(['herboriste', true, avant - 1]);
-    expect([lui(banc, a.id).expertConnu, freeRerollOf(lui(banc, a.id), 'savoir', true)]).toEqual([undefined, false]);
+    expect([lui(banc, b.id).expertConnu?.carriere.id, (relanceGratuite(lui(banc, b.id), 'savoir', true, undefined) !== undefined), restantes(banc, b.id)]).toEqual(['herboriste', true, avant - 1]);
+    expect([lui(banc, a.id).expertConnu, (relanceGratuite(lui(banc, a.id), 'savoir', true, undefined) !== undefined)]).toEqual([undefined, false]);
   });
 
   it('expert déjà connu : sans Test ni Activité, la relance (LDB 23 l.124)', () => {
@@ -233,7 +233,7 @@ describe('Consulter un expert (LDB 23 l.108-124) : l’expert trouvé par le pre
     const banc = intermede([a]);
     const avant = restantes(banc, a.id);
     pratiquer(banc.getState, a.id, consulter);
-    expect([testOuvert(banc.getState()), restantes(banc, a.id), freeRerollOf(lui(banc, a.id), 'savoir', true)]).toEqual([null, avant, true]);
+    expect([testOuvert(banc.getState()), restantes(banc, a.id), (relanceGratuite(lui(banc, a.id), 'savoir', true, undefined) !== undefined)]).toEqual([null, avant, true]);
   });
 });
 

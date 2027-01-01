@@ -77,7 +77,7 @@ hors de combat ou non (garde `zeroNotifie`, réarmée quand les Blessures remont
 (`Combatant.misHorsDeCombat`, lu par le terme de `Formula` `{ misHorsDeCombat }`), et porte le type d'attaque du coup
 d'arme de cet auteur (`Combatant.dernierCoup`, `marquerLeCoup`), qu'un effet filtre par `attackType` ; un sort n'en a pas ; `onDeath` part une fois au passage
 à `dead` (garde `mortNotifiee`), sans `onKill`. L'auteur s'écrit par la primitive de bascule
-(`basculerHorsDeCombat`, `src/engine/conditions.ts`), que composent `loseWounds`, `applyZeroWounds`,
+(`basculerHorsDeCombat`, `src/engine/poseDesEtats.ts`), que composent `loseWounds`, `applyZeroWounds`,
 `constaterDeces`, `poserLEtat`, `sortirDeLaRencontre` et les ops `kill`/`banish`/`reduceToZero`
 (`OpsCtx.caster`, ou la source de l'État qui joue les ops) : chaque appelant passe son auteur, ou `null`.
 Le balayage lit les combattants de la rencontre, le groupe et sa réserve, les acteurs de la scène et les bêtes du
@@ -102,7 +102,7 @@ source du gain y voyage par `SuiteDeCorruption`, du Test de seuil (étape
 `seuilDeCorruption`), puis de `renierLaMutation`, à l'étape de table (`PendingMutationStep`). Pour ces deux événements et `onDeath`, `TriggerCtx.cause`
 porte le sort lancé (`EffectSource.lancer`) qui les cause.
 Les `declenches` d'un Sort (`src/data/schemas/defs/magie/spells.ts`) n'ont pas de porteur : `fireTriggers` les réunit par
-`declenchesDesSorts` (`src/noyau/triggeredEffects.ts`), pour le sort qui cause l'événement et pour ceux à qui un pion d'État
+`declenchesDesSorts` (`src/noyau/declenchement.ts`), pour le sort qui cause l'événement et pour ceux à qui un pion d'État
 du combattant est dû (`sortsDesEtatsDe`, `src/engine/actorView.ts`), chacun une fois par lanceur, au DR de son lancer, le
 lanceur pour référent et auteur. La Condition `parCeSort` dit lequel des deux liens joue : sans `etat`, la cause de
 l'événement ; avec, l'État dû à ce sort.
@@ -203,7 +203,7 @@ supprimer + garde de double-exécution).
 > mortelle du Tableau des Critiques (`LDB 18 l.38`). L'oubli « dans le tumulte du combat » vise ceux qui
 > sont « au sol, apparemment morts » (`LDB 18 l.36`), donc l'Inconscient ; sa mise à mort par un adversaire Engagé (`LDB 18 l.36`) : #2660.
 
-Modèle de mort (RAW LDB 18, `engine/conditions.ts`) :
+Modèle de mort (RAW LDB 18, `engine/conditions.ts`, `engine/poseDesEtats.ts`) :
 - 0 PB → À Terre, **conscient**, `isOutOfAction` FAUX.
 - Passage Inconscient seulement quand `roundsAtZero > BE`, compteur avancé **1×/round** dans `tickDeath`,
   dans les deux modes de `combat-aa-blessures` (#1595 c.6219559935) ; jamais pour un objet inanimé (`isInanimate`).

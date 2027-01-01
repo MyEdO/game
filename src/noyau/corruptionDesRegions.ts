@@ -11,16 +11,20 @@ import { palierCorrompu, peutSeCorrompre, rollArcaneTable } from '../engine/magi
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import type { IdDeRegion } from '../lib/idDeLieu';
-import { accueilDuMonde, ouvrirAuSlotLibre, pushStep } from './cascade';
+import { pushStep } from './cascade';
 import type { Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { saturationDeRegion } from './magieDuLieu';
 import type { CascadeStep } from './pendings/cascade';
-import { stepPrecision, tableStep, worldStep } from './rollSeam';
 import type { BuiltCascadeStep } from './stepBrand';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import type { Region } from './worldMap';
+import { accueilDuMonde } from './sequenceOuverte';
+import { ouvrirAuSlotLibre } from './piloteDeCascade';
+import { stepPrecision } from './libellesDeJet';
+import { tableStep } from './etapesATable';
+import { worldStep } from './etapesSansTest';
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
 export const GENRES_D_ETAPE = ['corruptionDeRegion', 'effetDeLaCorruption'] as const;

@@ -1,5 +1,5 @@
 /**
- * L'Effet de scène `openCharacterCreator` (`EFFECT_HANDLERS`, `effets/effets.ts`) : contrat déclaré, le noyau émet
+ * L'Effet de scène `openCharacterCreator` (`EFFECT_HANDLERS`, `effets/effetsDuRecit.ts`) : contrat déclaré, le noyau émet
  * `EVT.HEROS_A_CREER` et l'hôte ouvre son assistant de création. Aucun état du jeu ne change.
  */
 import { describe, it, expect, beforeEach } from 'vitest';

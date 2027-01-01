@@ -14,7 +14,8 @@ import { cleDuNoeud } from '../data/schemas/grammaire/lieu';
 import { regle } from '../data/schemas/catalogue/catalogue';
 import { amenagementsActifs } from '../engine/croissances';
 import { refKey } from '../engine/careerSlots';
-import { evalCondition, type Condition } from '../engine/flowCore';
+import { evalCondition } from '../engine/conditionsDuFlux';
+import { type Condition } from '../engine/flowCore';
 import { testValueParts } from '../engine/skills';
 import { passifsPosesSur } from '../engine/suspension';
 import { issuesOffertes } from '../engine/issueDeSeance';
@@ -31,6 +32,7 @@ import { dechoir, developper, refusDeBatir } from './developpement';
 import { entrepriseDe, piecesQuiServent, seuilDeLaPlanque, sourcesDeLEntreprise } from './entreprises';
 import { jouerLesSuitesDuGain } from './gainsDEntreprise';
 import { ASSOCIE, PATRON, REF, VILLE, AILLEURS, gens, monter, service } from './personnel.testkit';
+import { sourceDeRangee } from '../engine/types';
 
 const source = { book: 'archives-de-l-empire-3', page: 6 };
 const SORTE = 'manege-de-fixture';
@@ -69,7 +71,7 @@ function jouer(banc: Banc, geste: () => void, choisir?: ChoisitCle, de = 1): Ban
 const tourATour = (...cles: string[]): ChoisitCle => (e) => (e.options ? cles.shift() : undefined);
 const amenage = (banc: Banc, ...cles: string[]) => jouer(banc, () => { amenager(banc.getState, banc.setState, REF); }, tourATour(...cles));
 const opSur = (banc: Banc, op: object, { de = 1, choisir }: { de?: number; choisir?: ChoisitCle } = {}) =>
-  jouer(banc, () => applyEffects(banc.getState, banc.setState, [{ type: 'ops', on: 'heros', heroId: PATRON, ops: [op] } as never], undefined, 'Événement de fixture', { heroId: PATRON, source: 'rangee-de-fixture' } as never), choisir, de);
+  jouer(banc, () => applyEffects(banc.getState, banc.setState, [{ type: 'ops', on: 'heros', heroId: PATRON, ops: [op] } as never], undefined, 'Événement de fixture', { heroId: PATRON, source: sourceDeRangee('rangee-de-fixture') } as never), choisir, de);
 const poses = (banc: Banc) => (service(banc)?.marques ?? []).filter((m) => m.origine).map((m) => m.id);
 const heros = (banc: Banc, id = PATRON) => membreParId(banc.getState(), id)!;
 /** Les biens de l'Entreprise en état, par propriétaire. */

@@ -13,10 +13,9 @@ import { heroDeFiche } from '../../engine/heroDeFiche';
 import { tableTotale } from '../../lib/tableTotale';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import type { RegleOptionnelleId } from '../../engine/policy';
-import {
-  buildHero, careerCharKeys, carrieresOffertes, draftChars, draftLevel, newDraft, pointsARepartir, validateStep,
-  withAssignment, withCareer, withCharMode, withCompteur, withSpecies, withStar, type CreatorDraft,
-} from './brouillon';
+import { buildHero, validateStep, withCompteur } from './choixDuBrouillon';
+import { careerCharKeys, carrieresOffertes, draftLevel, newDraft, withCareer, withSpecies, type CreatorDraft } from './tiragesDuBrouillon';
+import { draftChars, pointsARepartir, withAssignment, withCharMode, withStar } from './brouillon';
 import { avecLesFaces, avecLesJets, brouillonAuxJets } from './remplir.testkit';
 import { collectionDuCatalogue } from '../../data/schemas/catalogue/catalogue';
 

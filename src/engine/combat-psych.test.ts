@@ -1,12 +1,13 @@
 import { elanFixe } from './elan.testkit';
 import { describe, it, expect } from 'vitest';
-import { psychDRAdjust } from './psych/drDuCoup';
 import { refreshDefendedPsych } from './psychology';
-import { sommeDesModificateursDR, type Combatant } from './types';
+import type { Combatant } from './types';
 import { ciblePsy } from './psych/ciblage';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { catalogueDuBanc } from '../noyau/banc.testkit';
+import { sommeDesModificateursDR } from './types';
+import { psychDRAdjust } from './psych/drDuCoup';
 
 const cat = catalogueDeTest(livreDe(catalogueDuBanc()));
 

@@ -5,14 +5,15 @@ import { fixtureText } from '../i18n/fixtureText';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { COND, stacks } from '../engine/conditions';
 import { sansMaterielDeCamp } from '../engine/exposure';
 import { rationCount } from '../engine/provisions';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, rationsRecues, type Banc } from './banc.testkit';
 import { effectifDeLaCompagnie } from './compagnies';
 import { draineEtapes, jeteursDe } from './cascade.testkit';
-import { emptyScene } from './monde/scene';
+import { COND } from '../engine/etatsNommes';
+import { stacks } from '../engine/pionsDEtat';
+import { emptyScene } from './monde/sceneNeuve';
 
 const campeur = (id: string, items: ItemInstance[] = []): Combatant =>
   combattantDeTest({ camp: 'groupe', id, label: id, progression: '5e', characteristics: { intelligence: 50, endurance: 40 }, items });

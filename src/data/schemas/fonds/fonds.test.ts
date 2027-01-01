@@ -3,7 +3,7 @@
  * (`src/data/schemas/grammaire/vocabulaires.ts`, #2968 P-art), sa projection : mêmes ids, mêmes libellés, même ordre.
  */
 import { describe, expect, it } from 'vitest';
-import { FOND_DEFS } from '.';
+import { FOND_DEFS } from './_registry.generated';
 import { VOCABULAIRES } from '../grammaire/vocabulaires';
 import { IDS_PAR_ESPACE } from '../../_ids.generated';
 

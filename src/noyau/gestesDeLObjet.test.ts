@@ -7,7 +7,7 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { gestesDeLObjet } from './gestesDeLObjet';
-import { appraiseRefus, refusDeDetection } from './merchantFlow';
+import { appraiseRefus, refusDeDetection } from './inspectionDeLEtal';
 import { groupeDeScenario } from '../scenes/test-scenarios/_heros';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { dataLabel } from '../data/schemas/dataLabel';

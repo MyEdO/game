@@ -1,8 +1,6 @@
 /** Marche du groupe en exploration : pas, pivot, pas relatif au regard, saut et porte. */
+import { basculerLaPorteBatie, toggleDoorIn, setDoorOpen } from './monde/gestesDePorte';
 import {
-  basculerLaPorteBatie,
-  setDoorOpen,
-  toggleDoorIn,
   type Scene,
 } from './monde/scene';
 import { basculerLesVolets } from './monde/fermetures';
@@ -51,7 +49,7 @@ import { aUneActionADonner, payerLesActions } from './combat/etapes';
 import { refusActionIndisponible, refusPriereImposee } from './refusDuTour';
 import { refusVerrouDAction } from '../engine/conditions';
 import { actifDuTour, refusDuTour } from './combat/deplacement';
-import type { RaisonDuRefus } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import type { IdDePorte } from './designations';
 import { ouvrirParMoyen } from './verrous';
 import { moyensDOuverture, type MoyenDOuverture } from './monde/moyensDOuverture';

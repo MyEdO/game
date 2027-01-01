@@ -2,6 +2,8 @@
  * La cadence d'horloge (`onHorloge`, période `tousLes`) : chaque avance de l'horloge joue les échéances qu'elle franchit,
  * dans l'ordre de leur date, l'une après l'autre. Chaque effet de fixture se reconnaît aux Blessures qu'il ôte.
  */
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { describe, expect, it } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { capterLesEntrees, catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -17,22 +19,23 @@ import type { TriggeredEffect } from '../engine/flowCore';
 import type { EntreeDuJournal } from '../engine/journal';
 import { faitsDe } from '../engine/faits';
 import { opPoseeDe } from '../engine/journal.testkit';
-import { findMutationById } from '../data';
+
 import { seedBattleRng } from './battleRng';
 import { draineCascade, tomberLesDes } from './cascade.testkit';
 import { clore, tirerSansEffet } from './interlude.testkit';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
-import { emptyScene } from './monde/scene';
 import { emptyNarratif } from './monde/campaignNarratif';
 import { applyEffects } from './effets/effets';
-import { finalizeBattle } from './combat/finDeCombat';
-import { testScene } from '../scenes/test-fixture';
+import { finalizeBattle } from './combat/victoire';
+import { testScene } from '../scenes/scene.testkit';
 import { objetDeCampagne } from '../scenes/fixtures/objetDeCampagne.testkit';
 import { fixtureText } from '../i18n/fixtureText';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import type { WorldMap } from './worldMap';
 import { enteteDEffetDeclenche } from './codex/triggerLabels';
 import { ciblesAuxDes } from '../engine/mutationsDeTest.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
+import { emptyScene } from './monde/sceneNeuve';
 
 type Periode = Parameters<typeof echeancesFranchies>[2];
 
@@ -53,7 +56,7 @@ const CAT = catalogueAvec({ 'traits.json': [
 const heros = (id: string, ...traits: string[]): Combatant => {
   const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: id, seed: 1, id });
   h.traits = [...(h.traits ?? []), ...traits.map((t) => ({ id: t }))];
-  h.wounds = blessuresDeBase(100_000, 100_000, h);
+  poserLesBlessures(h, blessuresDeBase(100_000, 100_000, h));
   return h;
 };
 const ouvrir = (party: Combatant[], gameTime = campaignStart()): Banc =>
@@ -96,7 +99,7 @@ describe('`echeancesFranchies`', () => {
 describe('laisser passer le temps', () => {
   it('Haine sporadique : le re-ciblage du jour se lit au journal et au bilan', () => {
     const h = heros('h');
-    attacherLaMutation(h, { ...findMutationById('haine-sporadique')!, roll: 1 }, ciblesAuxDes({ ...findMutationById('haine-sporadique')!, roll: 1 }, makeRNG(7)), []);
+    attacherLaMutation(h, { ...entreeDe('mutations', 'haine-sporadique', catalogueDuProcessus())!, roll: 1 }, ciblesAuxDes({ ...entreeDe('mutations', 'haine-sporadique', catalogueDuProcessus())!, roll: 1 }, makeRNG(7)), []);
     const banc = ouvrir([h]);
     const entrees = capterLesEntrees(banc);
     banc.getState().laisserPasserLeTemps(MINUTES_PER_DAY);
@@ -171,7 +174,7 @@ describe('le nombre d’échéances sur les chemins du jeu', () => {
 describe('un saut en une fois ou en dix', () => {
   const jouer = (sauts: number): { ordre: string[]; cibles: unknown[] } => {
     const a = heros('a', 'quotidien', 'hebdomadaire');
-    attacherLaMutation(a, { ...findMutationById('haine-sporadique')!, roll: 1 }, ciblesAuxDes({ ...findMutationById('haine-sporadique')!, roll: 1 }, makeRNG(7)), []);
+    attacherLaMutation(a, { ...entreeDe('mutations', 'haine-sporadique', catalogueDuProcessus())!, roll: 1 }, ciblesAuxDes({ ...entreeDe('mutations', 'haine-sporadique', catalogueDuProcessus())!, roll: 1 }, makeRNG(7)), []);
     const banc = ouvrir([a, heros('b', 'dix-minutes', 'quotidien')]);
     const entrees = capterLesEntrees(banc);
     seedBattleRng(11);

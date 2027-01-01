@@ -9,7 +9,7 @@ import { chargeDmgProxy, mountedAttackMods, mountedDodgeMods, mountMovement, mou
 import { optionsDeLaFrappe } from './monde/ai/frappe';
 import { expectedDamage } from './monde/aiSpellValue';
 import { combatOrder } from './combatSetup';
-import type { BattleState } from './etat';
+import type { BattleState } from './etatDeBataille';
 import { ouvrirLeBanc, JEU_DE_TEST_5E } from './banc.testkit';
 import type { Combatant, LigneDeModificateur, LigneDeSource, Weapon } from '../engine/types';
 import type { SizeCategory } from '../engine/size';

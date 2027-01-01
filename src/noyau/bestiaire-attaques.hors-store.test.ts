@@ -7,22 +7,24 @@ import { catalogueDeTest, livreDe, type LivreDeTest } from '../data/schemas/cata
 import { blessuresDeBase, combattantDeTest, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
 import { cibleDuTest } from '../engine/tests';
 import { elanFixe } from '../engine/elan.testkit';
-import { drPassifs } from '../engine/conditions';
+import { drPassifs } from '../engine/porteeDUnTest';
 import { areGrappling } from '../engine/grapple';
 import { garanti } from '../lib/garanti';
-import { availableAttacks, etapeDeManoeuvre } from './combatManeuvers';
-import { applyTriggeredEffects } from './triggeredEffects';
-import { jetDeLEtape } from './cascade';
+import { availableAttacks } from './effetsDeManoeuvre';
+import { etapeDeManoeuvre } from './combatManeuvers';
+import { applyTriggeredEffects } from './declenchement';
+import { jetDeLEtape } from './jetDeLEtape';
 import { soldeAttendu } from './soldeDuJet';
 import type { CascadeTestStep } from './pendings/etape';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import { checkBattleOver } from './combat/finDeCombat';
 import { runEnemyAI } from './combat/tourDeLIA';
 import { deDeCombat } from './ouvertureDuTour.testkit';
-import { emptyScene } from './monde/scene';
 import type { Combatant } from '../engine/types';
 import type { TestDesigne } from '../engine/skills';
 import { PASSE } from './laissezPasser.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
+import { emptyScene } from './monde/sceneNeuve';
 
 type Manoeuvre = NonNullable<LivreDeTest['maneuvers.json']>[number];
 type Trait = NonNullable<LivreDeTest['traits.json']>[number];
@@ -197,7 +199,7 @@ describe('la Condition sur la victime de l’événement (CRB 115 l.134)', () =>
   const abattre = (traits: Combatant['traits']) => {
     poser(combattant({ id: 'e', camp: 'ennemis', pos: { x: 5, y: 5 }, traits: [{ id: GOULU.id }] }), combattant({ id: 'h', pos: { x: 6, y: 5 }, traits }), combattant({ id: 'h2', pos: { x: 12, y: 12 } }));
     Object.assign(vif('h'), { misHorsDeCombatPar: 'e', dead: true });
-    vif('h').wounds.current = 0;
+    poserLesBlessures(vif('h'), { ...vif('h').wounds, current: 0 });
     checkBattleOver(banc.getState, banc.setState);
     return !!vif('e').loseNextAction;
   };

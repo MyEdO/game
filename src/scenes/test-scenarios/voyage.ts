@@ -17,6 +17,8 @@ import { buildScene } from '../../noyau/mapSpec';
 import { renforcerCompetence, type TestScenario } from './_shared';
 import type { Scene } from '../../noyau/monde/scene';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { poserLesBlessures } from '../../engine/characteristics';
+import { poserLInventaire } from '../../engine/items/pose';
 
 const FICHES = {
   bjorn: {
@@ -40,7 +42,7 @@ const FICHES = {
     label: 'Mira (test)',
     initiales: { 'capacite-de-combat': 44, 'capacite-de-tir': 31, force: 34, endurance: 32, initiative: 27, agilite: 32, dexterite: 32, intelligence: 30, 'force-mentale': 27, sociabilite: 33 },
     charAdvances: { endurance: 2, initiative: 2, agilite: 1 },
-    skills: [{ id: 'corps-a-corps', spec: 'base', advances: 8 }, { id: 'emprise-sur-les-animaux', advances: 5 }, { id: 'escalade', advances: 5 }, { id: 'perception', advances: 5 }, { id: 'ragot', advances: 5 }, { id: 'resistance', advances: 5 }, { id: 'savoir', spec: 'region', advances: 5 }, { id: 'survie-en-exterieur', advances: 5 }, { id: 'commandement', advances: 5 }, { id: 'langue', spec: 'wastelander', advances: 5 }, { id: 'projectiles', spec: 'arc', advances: 5 }, { id: 'savoir', spec: 'reikland', advances: 3 }, { id: 'langue', spec: 'bretonnien', advances: 3 }],
+    skills: [{ id: 'corps-a-corps', spec: 'base', advances: 8 }, { id: 'emprise-sur-les-animaux', advances: 5 }, { id: 'escalade', advances: 5 }, { id: 'perception', advances: 5 }, { id: 'ragot', advances: 5 }, { id: 'resistance', advances: 5 }, { id: 'savoir', spec: 'reikland', advances: 8 }, { id: 'survie-en-exterieur', advances: 5 }, { id: 'commandement', advances: 5 }, { id: 'langue', spec: 'wastelander', advances: 5 }, { id: 'projectiles', spec: 'arc', advances: 5 }, { id: 'langue', spec: 'bretonnien', advances: 3 }],
     talents: [{ id: 'affable', times: 1 }, { id: 'destinee', times: 1 }, { id: 'fuite', times: 1 }, { id: 'guerrier-ne', times: 1 }, { id: 'affinite-avec-les-animaux', times: 1 }, { id: 'bon-marcheur', spec: 'regions-boisees', times: 1 }],
     trappings: [{ id: 'cape', qte: 1 }, { id: 'vetements', qte: 1 }, { id: 'dague', qte: 1 }, { id: 'bourse', qte: 1 }, { id: 'besace', qte: 1 }, { id: 'ration', qte: 1 }, { id: 'arme-simple', qte: 1 }, { id: 'veste-de-cuir', qte: 1 }, { id: 'bottes', spec: 'robustes', qte: 1 }, { id: 'cape', qte: 1 }, { id: 'corde', qte: 1 }],
     spells: [],
@@ -85,7 +87,7 @@ function groupe(idNeuf: FabriqueDId, cat: Catalogue): Combatant[] {
   const bjorn = heroDeFiche(FICHES.bjorn, idNeuf);
   bjorn.travelRole = { activityId: 'plein-air' };
   renforcerCompetence(bjorn, 'survie-en-exterieur', 60, undefined, cat);
-  bjorn.items = [...(bjorn.items ?? []), itemFromTrappingById('ration', idNeuf, undefined, contexteDeNaissanceDObjet(bjorn))!, itemFromTrappingById('ration', idNeuf, undefined, contexteDeNaissanceDObjet(bjorn))!, itemFromTrappingById('ration', idNeuf, undefined, contexteDeNaissanceDObjet(bjorn))!];
+  poserLInventaire(bjorn, [...(bjorn.items ?? []), itemFromTrappingById('ration', idNeuf, undefined, contexteDeNaissanceDObjet(bjorn))!, itemFromTrappingById('ration', idNeuf, undefined, contexteDeNaissanceDObjet(bjorn))!, itemFromTrappingById('ration', idNeuf, undefined, contexteDeNaissanceDObjet(bjorn))!]);
   bjorn.appearance = { species: especeDApparence('humains-reiklander'), sex: 'M' };
 
   // Éclaireuse — Rester aux aguets (Perception) : le groupe ne peut être surpris cette Étape.
@@ -106,11 +108,11 @@ function groupe(idNeuf: FabriqueDId, cat: Catalogue): Combatant[] {
   const greta = heroDeFiche(FICHES.greta, idNeuf);
   greta.travelRole = { activityId: 'approvisionnement' };
   renforcerCompetence(greta, 'survie-en-exterieur', 0, undefined, cat);
-  greta.wounds.current = Math.max(1, greta.wounds.max - 6);
+  poserLesBlessures(greta, { ...greta.wounds, current: Math.max(1, greta.wounds.max - 6) });
   greta.nightmares = true;
   greta.diseases = [contractDisease('verole-urticante', { incubation: 'instant', duration: { dice: { n: 0, sides: 0, plus: 5 }, unite: 'days' } })!];
   greta.appearance = { species: especeDApparence('humains-reiklander'), sex: 'F' };
-  bjorn.wounds.current = Math.max(1, bjorn.wounds.max - 8); // un blessé de plus → jet de Récupération de nuit
+  poserLesBlessures(bjorn, { ...bjorn.wounds, current: Math.max(1, bjorn.wounds.max - 8) }); // un blessé de plus → jet de Récupération de nuit
 
   return [bjorn, mira, aldric, greta];
 }

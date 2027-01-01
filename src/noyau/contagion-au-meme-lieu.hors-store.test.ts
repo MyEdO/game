@@ -24,7 +24,8 @@ import { calculerLePasDExposition, calculerLesTestsDExposition, exposer, groupeA
 import { arena } from './mapSpec';
 import { registerScene } from './monde/registreDesScenes';
 import type { Scene } from './monde/scene';
-import { openRestNight, type PendingRest } from './restFlow';
+import { openRestNight } from './ouvertureDuRepos';
+import { type PendingRest } from './chambresDuRepos';
 import { WORLD_STEP_OWNER } from './pendings/cascade';
 import type { WorldMap } from './worldMap';
 

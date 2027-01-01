@@ -17,6 +17,7 @@ import { emplacementsDuGroupe, personnagesDeScene } from '../../noyau/monde/acte
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { groupeDeScenario } from './_heros';
 import { renforcerCompetence, type TestScenario } from './_shared';
+import { poserLInventaire } from '../../engine/items/pose';
 
 const ENC = 'bombardier';
 const BOMBARDIER = { x: 8, y: 4 };
@@ -32,7 +33,7 @@ function groupe(idNeuf: FabriqueDId, cat: Catalogue): Combatant[] {
   for (const [h, arme, munition, spec] of [[soldat, 'arbalete', 'carreau', 'arbalete'], [chasseur, 'arc-long', 'fleche', 'arc'], [repurgateur, 'arquebuse', 'balle-et-poudre', 'poudre-noire']] as const) {
     renforcerCompetence(h, 'projectiles', 30, spec, cat);
     const [tir, coups] = [arme, munition].map((id) => itemFromTrappingById(id, idNeuf, undefined, contexteDeNaissanceDObjet(h))!);
-    h.items = [...(h.items ?? []), tir, { ...coups, qty: 12 }];
+    poserLInventaire(h, [...(h.items ?? []), tir, { ...coups, qty: 12 }]);
     recomputeLoadout(h);
     loadoutSetSlot(h, loadoutCreate(h), 'main', tir.uid);
     for (const w of h.weapons.filter((x) => x.type === 'distance')) loadWeapon((id) => entreeDe('trappings', id, cat), h, w);

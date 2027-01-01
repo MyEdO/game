@@ -1,16 +1,7 @@
 import { describe, it, expect, afterEach } from 'vitest';
-import {
-  appliquerMortSubite,
-  isOutOfAction,
-  usesSuddenDeath,
-  applyZeroWounds,
-  tickDeath,
-  hasCondition,
-  inDeathCondition,
-  setConditionGainedHook,
-  stacks,
-  poserLEtat,
-} from './conditions';
+import { appliquerMortSubite, applyZeroWounds, tickDeath, hasCondition, inDeathCondition } from './conditions';
+import { isOutOfAction, usesSuddenDeath, poserLEtat } from './poseDesEtats';
+import { setConditionGainedHook, stacks } from './pionsDEtat';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { composer } from '../data/schemas/catalogue/catalogue';
 import { REGLES_DES_FLUX } from '../data/schemas/catalogue/catalogueDeTest.testkit';

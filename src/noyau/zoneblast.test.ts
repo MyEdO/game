@@ -7,7 +7,7 @@ import type { Combatant } from '../engine/types';
 import type { EntreeDuJournal } from '../engine/journal';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { donneeDe } from '../engine/journal.testkit';
-import { etatInitialDuJeu } from './etat';
+import { etatInitialDuJeu } from './etatInitial';
 
 const initial = etatInitialDuJeu();
 

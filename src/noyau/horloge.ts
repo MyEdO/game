@@ -1,5 +1,5 @@
 /** Horloge de jeu : l'avance du temps et ce qui la suit hors combat (#668, #T2, #T3). */
-import type { RaisonDuRefus } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { comptePorteursDeSuite, confierLaSuite } from './effets/suites';
 import { drainPendingLog, pushReveal } from './effets/journal';
 import { fireScheduledEffects } from './effets/effets';
@@ -38,11 +38,14 @@ import { groupeEnJeu } from './monde/combatants';
 import type { Cloture } from './pendings/cloture';
 import { dayIndex, MINUTES_PER_DAY } from '../engine/clock';
 import type { Combatant } from '../engine/types';
-import { compteurDeSequence, libererLesPnjsHeberges, ouvertureAuSlotLibre } from './cascade';
+import { compteurDeSequence } from './sequenceOuverte';
+import { ouvertureAuSlotLibre } from './piloteDeCascade';
+import { libererLesPnjsHeberges } from './cascade';
 import { TIME_COST } from '../engine/timeCost';
 import { tempsSuspendu } from '../engine/suspension';
 import { jouerLEntretienDesRoundsEcoules, reprendreEntretienDesRounds } from './outOfCombatUpkeep';
-import { ouvrirLesContagions, releaseSeatsOfDowned } from './combat/finDeCombat';
+import { ouvrirLesContagions } from './combat/contagionsDeFin';
+import { releaseSeatsOfDowned } from './combat/finDeCombat';
 import { nightBands } from './nightBands';
 import { etapesDeContagion, type ContagionSpec } from './contagion';
 import { attendLaFinDuJour, calculerLesTestsDExposition, groupeAuMemeLieu, incubationPendantLeVoyage } from './expositionAMaladie';
@@ -62,7 +65,6 @@ import { t } from '../i18n';
 import { purgerLesZonesPosees } from './combatPlacement';
 import { doublerLaVieDesInvoques, purgerLesInvocationsEnScene } from './summonFlow';
 import { arreterLesDefautsEchus } from './defautsDeRune';
-import { eprouverLesRegions } from './corruptionDesRegions';
 import type { EntreeDuJournal } from '../engine/journal';
 import type { FaitDeJauge } from '../engine/faits';
 import type { Jeu } from './etat';
@@ -70,6 +72,7 @@ import type { GesteFermable } from './actionsDuNoyau';
 import type { Get, Set, SetDesClesReservees } from './flowTypes';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { FragmentDeTables } from './tablesPosees';
+import { eprouverLesRegions } from './corruptionDesRegions';
 
 /** L'UNIQUE écrivain de l'avance d'horloge (#668, #1599, #2817 D7) : tout chemin qui fait passer le temps
  *  (avancerLeTemps, repos, voyages terrestre, fluvial et en mer, chantier naval) l'appelle. */

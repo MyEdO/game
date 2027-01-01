@@ -15,14 +15,12 @@ import assert from 'node:assert/strict';
 import { GROUNDING_CASES } from '../../guards/lib/groundingCorpus.mjs';
 import { rendreCible } from '../../docs/build-all.mjs';
 
-const resolved = GROUNDING_CASES.filter((c) => c.status === 'resolu');
 /** Le texte de chaque surface, tel que son générateur le rend (`rendreCible`), jamais le fichier du disque. */
 const TEXTES = new Map();
-for (const c of resolved) if (!TEXTES.has(c.surface)) TEXTES.set(c.surface, await rendreCible(c.surface));
-const pending = GROUNDING_CASES.filter((c) => c.status === 'attente');
+for (const c of GROUNDING_CASES) if (!TEXTES.has(c.surface)) TEXTES.set(c.surface, await rendreCible(c.surface));
 
-describe('corpus de grounding — cas RÉSOLUS (#903)', () => {
-  for (const c of resolved) {
+describe('corpus de grounding — chaque question trouve sa réponse (#903)', () => {
+  for (const c of GROUNDING_CASES) {
     it(`« ${c.question} » (mots-clefs : ${c.keywords.join(', ')}) reste trouvable dans ${c.surface}`, () => {
       assert.equal(
         c.resolves(TEXTES.get(c.surface)),
@@ -41,8 +39,8 @@ describe('corpus de grounding — cas RÉSOLUS (#903)', () => {
  * `sabotage(text)` retire EXACTEMENT ce que le cas prétend vérifier ; ce bloc tourne à CHAQUE
  * exécution de la suite — pas une démonstration ponctuelle, ni une consigne de revue en plus.
  */
-describe('corpus de grounding — chaque cas RÉSOLU vire au ROUGE quand sa propriété disparaît', () => {
-  for (const c of resolved) {
+describe('corpus de grounding — chaque cas vire au ROUGE quand sa propriété disparaît', () => {
+  for (const c of GROUNDING_CASES) {
     it(`« ${c.question} » — sabotage(text) fait basculer resolves() à false`, () => {
       const text = TEXTES.get(c.surface);
       const sabotaged = c.sabotage(text);
@@ -54,24 +52,4 @@ describe('corpus de grounding — chaque cas RÉSOLU vire au ROUGE quand sa prop
       );
     });
   }
-});
-
-/**
- * Plafond du cliquet des cas en attente. Il vit ICI, dans le test — pas dans `groundingCorpus.mjs` —
- * même patron que `MANUAL_DOCS_MAX`/`UNDOCUMENTED_ENGINE_EXPORTS_MAX` : sans ce plafond, un cas en
- * attente pourrait s'accumuler en silence. Une hausse est un geste visible en revue (ce fichier), une
- * baisse suit la construction de la surface manquante (jamais un cas qu'on retire pour « alléger »).
- */
-const PENDING_MAX = 1;
-
-describe('corpus de grounding — cas EN ATTENTE (surface manquante, jamais silencieux)', () => {
-  for (const c of pending) {
-    it(`EN ATTENTE — « ${c.question} » : surface manquante nommée`, () => {
-      assert.ok(c.surfaceManquante, `cas "${c.id}" en attente sans surface manquante documentée`);
-    });
-  }
-
-  it('le nombre de cas en attente est plafonné — toute hausse est un geste visible dans ce fichier', () => {
-    assert.ok(pending.length <= PENDING_MAX, `${pending.length} cas en attente, plafond ${PENDING_MAX}`);
-  });
 });

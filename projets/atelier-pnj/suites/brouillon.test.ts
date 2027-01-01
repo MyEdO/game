@@ -2,22 +2,31 @@
 /** Le brouillon entier d'un personnage créé façon PJ : sa naissance, l'importance que sa fiche écrit, la fiche qui suit
  *  l'écart de deux brouillons, l'identité qu'il range à l'atelier, et la page qui le garde ou en tire un neuf.
  *  MyEdO/game#7427 */
+import { careersForSpecies } from '../../../src/data/schemas/catalogue/carrieresAleatoires';
 import { describe, expect, it } from 'vitest';
+import { apresLeGeste, entreeDe, especesOffertes, etatCivilDuBrouillon, newDraft, refusDuBrouillon, rubriquesDeLaPage, toBrass } from '../../../src/noyau';
+import { aLaBourse, bourseDuPersonnage } from '../possessions';
 import {
-  apresLeGeste,
-  careersForSpecies,
-  entreeDe,
-  especesOffertes,
-  etatCivilDuBrouillon,
-  newDraft,
-  refusDuBrouillon,
-  rubriquesDeLaPage,
-  toBrass,
-} from '../../../src/noyau';
-import {
-  aLaBourse, aLAugmentationDeCaracteristique, auNomFixe, auRangDuTalent, avecLesSorts, bourseDuPersonnage, brouillonDuPJ, carrieresOuvertes, divinitesOffertes, entreesDuCodex,
-  faconPJ, fautesDuPersonnage, ficheALaDivinite, libelleDe, physiqueEnUneLigne, sansLaCompetence, selonLeBrouillon, specialisationsDe, suiviALaDivinite, type CharKey, type CreatorDraft, type SceneEntity,
+  aLAugmentationDeCaracteristique,
+  auNomFixe,
+  auRangDuTalent,
+  brouillonDuPJ,
+  carrieresOuvertes,
+  divinitesOffertes,
+  entreesDuCodex,
+  faconPJ,
+  fautesDuPersonnage,
+  ficheALaDivinite,
+  libelleDe,
+  physiqueEnUneLigne,
+  sansLaCompetence,
+  selonLeBrouillon,
+  specialisationsDe,
+  type CharKey,
+  type CreatorDraft,
+  type SceneEntity,
 } from '../atelier';
+import { avecLesSorts, suiviALaDivinite } from '../magie';
 import { chargerLePnjEnCours, CLE_DU_STOCKAGE, ecrireLeDocument, identiteDuBrouillon, lireLeDocument, type PnjGarde } from '../mesPnj';
 import { projetDeLAtelier } from '../page';
 import { cat, choisir, garder, garderEnTroupe, gardes, ouvrir, page, POS, presser, recharger } from './page.testkit';

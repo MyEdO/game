@@ -17,6 +17,7 @@ import { ouvrirLeLancement } from './partie';
 import { JEU_DE_TEST } from '../noyau/banc.testkit';
 import { jouerLaRencontre } from './rencontre';
 import { sourceDeLaGraine } from '../noyau/rollSeam';
+import { poserLInventaire } from '../engine/items/pose';
 
 const LIVRE = 'bestiaire-non-officiel';
 const DU_LIVRE = creatures.filter((c) => c.source.book === LIVRE);
@@ -28,7 +29,7 @@ const rencontre = (id: string, ennemis: readonly string[]): EncounterSpec => ({ 
 /** Un héros au profil `cc` en Capacité de Combat et de Tir, armé d'une épée bâtarde. */
 function heros(id: string, cc: number): Combatant {
   const h = combattantDeTest({ id, label: id, camp: 'groupe', characteristics: { 'capacite-de-combat': cc, 'capacite-de-tir': cc, endurance: 40, force: 40 }, fate: 2 });
-  h.items = [itemFromTrappingById('epee-batarde', idsDeTest)!];
+  poserLInventaire(h, [itemFromTrappingById('epee-batarde', idsDeTest)!]);
   recomputeLoadout(h);
   return h;
 }

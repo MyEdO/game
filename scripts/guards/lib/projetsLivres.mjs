@@ -4,7 +4,7 @@
 // la main : une liste manque le projet suivant en silence. Le DESCRIPTEUR (dossier + suffixe + récursivité) est composé tel quel par les racines de
 // documents de prose (`RACINES_PROSE`, `proseInline.mjs`) ; `cheminsDesProjetsLivres` en rend les chemins relatifs au
 // dépôt, dans l'ordre total de `lister.mjs`, le corpus qu'une suite du jeu passe aux mesures à paquets en paramètre
-// (`listerDocuments`, `scripts/docs/lib/structures-scan.mts`), et `listerProjetsLivres` les mêmes relatifs au dossier du
+// (`listerDocuments`, `scripts/docs/lib/documents-de-donnee.mts`), et `listerProjetsLivres` les mêmes relatifs au dossier du
 // corpus. Il passe la porte des projets (`porteDesProjets.mjs`, #5037) sous la passe de tous les projets.
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';

@@ -21,7 +21,9 @@ import {
   type Scene,
   porteAuteur,
 } from '../noyau';
-import { terrainDeLaScene, vueAuCap, type TerrainEnVue } from './projection';
+import { terrainDeLaScene } from './projection';
+import { vueAuCap } from './figurinesEnVue';
+import { type TerrainEnVue } from './formesDeLaProjection';
 
 /** Une vignette de la galerie : l'id et le libellé de ce qu'elle montre, ses plateaux, et ce qui y manque de dessin. */
 export interface VignetteDeLaGalerie {

@@ -1,8 +1,10 @@
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { mutationById } from '../data/schemas/catalogue/mutations';
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { degatsSubis } from '../engine/repair';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import type { BattleState } from './etat';
+import type { BattleState } from './etatDeBataille';
 import { tenuParUnHumain } from './sieges';
 import { applyAttackResult } from './combat/toucheDuCoup';
 import { resolveDeviation } from './combat/suiteDuCoup';
@@ -10,16 +12,15 @@ import { seedBattleRng, battleRng } from './battleRng';
 import { attacherLaMutation, deviatableArmourAt, damageArmour } from '../engine/items/usure';
 import { capacitesDeLArmureA } from '../engine/pieceDArmure';
 import { nonDeviatableMutationAP } from '../engine/corruption';
-import { mutationById } from '../data/mutations';
 import type { Combatant, Weapon, ItemInstance } from '../engine/types';
-import type { AttackResult } from '../engine/combat';
-import { emptyScene } from './monde/scene';
+import type { AttackResult } from '../engine/modeDeCombat';
 import { draineCascade, tirerLaSeverite } from './cascade.testkit';
 import { stepInteraction } from './interactionDEtape';
 import { MAIN_RENDUE } from './effets/marche';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { PASSE } from './laissezPasser.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -28,7 +29,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 // — la DONNÉE réelle de mutations.json, pour que ce test casse si le drapeau `noDeviation` disparaît.
 // Posée par `attacherLaMutation`, la couture du jeu (#2097), qui ajoute son PA à l'armure plate.
 const avecEcailles = (c: Combatant): Combatant => {
-  attacherLaMutation(c, mutationById('ecailles-epineuses')!, [], []);
+  attacherLaMutation(c, mutationById('ecailles-epineuses', catalogueDuProcessus())!, [], []);
   return c;
 };
 

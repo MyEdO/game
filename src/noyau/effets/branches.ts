@@ -5,13 +5,13 @@ import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
 import type { Get, Set as SetFn } from '../flowTypes';
 import type { PorteurDuFlow } from '../pendings/dialogue';
 import { haisDeLInterlocuteur } from '../accueil';
-import type { Combatant, Difficulty, ModificateursDuTest, ModLine } from '../../engine/types';
+import { CATEGORY_BY_SOURCE_KIND, type Combatant, type Difficulty, type ModificateursDuTest, type ModLine } from '../../engine/types';
 import type { FacesDeNaissance, DiceSpec } from '../../engine/dice';
 import { incomingTestLines } from '../../engine/ops/passifs';
 import { voiesDuTestDeFlux } from '../../engine/voiesDuTest';
 import { valeurSansTirage } from '../../engine/formule';
 import { catalogueDu } from '../../engine/catalogueDu';
-import { contexteDuSujet, isSocialTest, modificateursSociauxPsy } from '../../engine/skills';
+import { contexteDuSujet, hasSkillAdvance, isSocialTest, modificateursSociauxPsy } from '../../engine/skills';
 import type { TestDesigne } from '../../engine/skills';
 import { cibleDe, cibleMesuree } from '../../engine/tests';
 import type { IssueDeTest } from '../../engine/issueDeTest';
@@ -32,10 +32,19 @@ import {
 import { entrepriseDe, entrepriseDuHeros } from '../entreprises';
 import { ccDuTesteur, conditionCtxDe } from '../bourseFlow';
 import { spawnEnemy } from '../monde/spawn';
-import type { FlowTest, ConditionCtx, Condition } from '../../engine/flowCore';
-import { flowEffects, evalCondition, EMPTY_FLOW, optionDOffice, reecrireFlow } from '../../engine/flowCore';
-import { blessuresAttendues } from '../monde/aiSpellValue';
-import { rollStep, idDansLaSequence, monoStep, openBand, openChoice, openSequence, sourceAuxFaces, dieStep, jouerLaSequence, composerLeJet } from '../rollSeam';
+import type { FlowTest, Condition } from '../../engine/flowCore';
+import type { ConditionCtx } from '../../engine/conditionsDuFlux';
+import {
+  flowEffects,
+  EMPTY_FLOW,
+  optionDOffice,
+} from '../../engine/flowCore';
+import { evalCondition } from '../../engine/conditionsDuFlux';
+import { blessuresAttendues } from '../monde/pesees';
+import { rollStep } from '../jetMonte';
+import { idDansLaSequence, monoStep, openBand, openChoice, openSequence, sourceAuxFaces, jouerLaSequence } from '../rollSeam';
+import { dieStep } from '../etapesSansTest';
+import { composerLeJet } from '../jetDeGroupe';
 import type { BuiltCascadeStep } from '../stepBrand';
 import type { CascadeStepMeta } from '../pendings/etape';
 import { testSkillLabel } from '../../data/schemas/catalogue/libelles';
@@ -50,11 +59,11 @@ import { valeurDeLaReserve } from '../../engine/talentEffects';
 import { t } from '../../i18n';
 import { choixDeploye, choixDu, offreDesOptions, optionPrise, optionsOuvertes } from '../noeudDeChoix';
 import type { NoeudDeChoix, OptionOuverte } from '../noeudDeChoix';
-import type { LigneMontee } from '../rollSeam';
+import type { LigneMontee } from '../jetMonte';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { nomDe } from '../../engine/nom';
 import { herosPlaces, membreParId, alliesDuHeros } from '../compagnies';
-import type { RaisonDuRefus } from '../../engine/journal';
+import type { RaisonDuRefus } from '../../engine/raisonsDuRefus';
 import { chancesDuJet, conditionsTenues, seuilDuJet } from '../soldeDuJet';
 import { reactionAuStatutActive } from './feuille';
 import {
@@ -69,6 +78,7 @@ import {
 import type { DesDuTestSocial } from './testDuFlux';
 import { demanderLesVolontaires } from './flux';
 import { makeEffectEnv } from './environnement';
+import { reecrireFlow } from '../../engine/marcheDuFlux';
 
 /** La ligne du jet que composent les `participants` (`composerLeJet`), le seuil qu'il annoncera (`seuilDuJet`) et la
  *  probabilité (0 à 1) de réussite de son d100 naturel. `undefined` si aucune ligne certaine ne peut être préparée pour ces participants. LDB 12 l.187-200 */
@@ -183,7 +193,7 @@ export function offreAuDecideur(ouvertes: readonly OptionOuverte[], decideur: Co
 }
 
 /** L'index du premier de `heros` qui sait Prier, que vise un Péché sans coupable nommé. LDB 40 l.25 */
-export const premierPriant = (heros: readonly Combatant[]): number => Math.max(0, heros.findIndex((h) => h.skills.some((sk) => sk.id === 'priere' && sk.advances >= 1)));
+export const premierPriant = (heros: readonly Combatant[], cat: Catalogue): number => Math.max(0, heros.findIndex((h) => hasSkillAdvance(h, { id: 'priere' }, cat)));
 
 /** Ce que joue une étape de choix de Flow : l'effet de l'option prise (`optionPrise`), `undefined` sans clé connue. Un choix
  *  dû (`choixDu`) dont cette option ne se paie plus (`refusDeLaBranche`, jugé sur `decideur` au moment de jouer) se repose
@@ -269,7 +279,7 @@ export function ouvrirLeTestDeChacun(get: Get, set: SetFn, node: Extract<Flow, {
     const decision = resoudreFlowTest(node.test, { cc: ccDuTesteur(cc, actor, cat), sujet: actor, adversaire: enFace, catalogue: cat });
     if (!decision.joue) return [];
     const apports = lignesDuJeteur(node.test, actor, cc, cat, s.battle);
-    const { skill, characteristic, value, ...situation } = testEnSituation(node.test, decision.sujet, cc, enFace);
+    const { skill, characteristic, value, ...situation } = testEnSituation(voies.length === 1 ? { ...node.test, ...voies[0] } : node.test, decision.sujet, cc, enFace);
     const ciel = cielSubiPar(s, actor.id);
     const surLeDR = [...subis.modsDR, ...apports.surLeDR];
     const commun = { whenHolds, surLaCible: [...subis.mods, ...apports.surLaCible] };
@@ -359,7 +369,7 @@ export function jouerLeTestOppose(get: Get, set: SetFn, node: Extract<Flow, { ki
   const siennes = ccDuTesteur(cc, hero, cat);
   const decision = resoudreFlowTest(node.test, { cc: siennes, sujet: hero, adversaire: rival, catalogue: cat });
   const vaut = ({ when }: { when?: Condition }) => !when || evalCondition(when, siennes, cat);
-  const ref = porteur?.source === undefined ? undefined : { category: 'effectTableRows', id: porteur.source } as const;
+  const ref = porteur?.source === undefined ? undefined : { category: CATEGORY_BY_SOURCE_KIND[porteur.source.kind], id: porteur.source.id };
   const contreLeHeros = subiDe(hero);
   const surLaCible: ModLine[] = [...(opp.modificateurs ?? []).filter(vaut).map((m) => ({ label: m.label, value: Math.round(valeurSansTirage(m.mod, rival, cat)), famille: 'circonstance' as const, ref })),
     ...contreLeHeros.surLaCible];

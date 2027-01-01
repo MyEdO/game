@@ -1,12 +1,14 @@
 import { elanFixe } from './elan.testkit';
 import { describe, it, expect } from 'vitest';
-import { incomingAdvantage, COND, poserLEtat } from './conditions';
+import { incomingAdvantage } from './porteeDUnTest';
+import { poserLEtat } from './poseDesEtats';
 import { incomingAttackLines } from './ops/passifs';
 import { montantDe } from './types';
 import type { Combatant } from './types';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { catalogueDuBanc } from '../noyau/banc.testkit';
+import { COND } from './etatsNommes';
 
 const cat = catalogueDeTest(livreDe(catalogueDuBanc()));
 const meleeAttackerBonus = (c: Combatant, opts: { flankRear?: boolean } | undefined, catalogue = cat): number =>

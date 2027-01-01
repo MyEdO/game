@@ -6,14 +6,27 @@
  * Valeurs d'adaptation : la Couronne Rouge au premier jour et la Maria Borger au premier jour du
  * Stir ; 120 km de Kemperbad à Grissenwald, 10 jusqu'à l'écluse ; le bateau laissé sans garde perd la moitié de ses Blessures.
  */
-import { augmenterLaCompetence, carteEcrite, entreeDe, flowFromEffects, testFlow, type Catalogue, type Scene } from '../../../src/noyau';
+import {
+  augmenterLaCompetence,
+  carteEcrite,
+  entreeDe,
+  flowFromEffects,
+  sceneDuJeu,
+  testFlow,
+  type Catalogue,
+  type Scene,
+} from '../../../src/noyau';
 import { scenarioDuJeu } from '../../../src/hote/contenu';
 import { bergeDuReik } from './_berge-du-reik';
-import { construireMariaBorger, CROISEE, SCENE as MARIA_BORGER } from './_maria-borger';
+import { diligenceCampaign } from '../campagnes';
 
 const QUAI = 'reik-quai-de-kemperbad', EMBUSCADE = 'reik-embuscade', CAVALIERS = 'reik-cavaliers';
 /** Les deux cavaliers de la Couronne Rouge ont été croisés. */
 export const COURONNE_ROUGE = 'couronne-rouge-croisee';
+/** La scène de la campagne, et ce qu'elle pose : la barge croisée, le sort du comte tranché. MSRC 15 */
+export const MARIA_BORGER = 'maria-borger', CROISEE = 'maria-borger-croisee';
+/** @internal */
+export const REGLEE = 'maria-borger-reglee';
 const NUIT_PASSEE = 'nuit-de-kemperbad-passee';
 const VEHICULE = 'barge-fluviale' as const;
 
@@ -155,7 +168,7 @@ export const scenario = scenarioDuJeu({
     const max = entreeDe('vehicles', VEHICULE, cat)!.hull!.char.B;
     return {
       scene: construireQuai(cat, Math.ceil(max / 2)),
-      extraScenes: [construireHalte('reik-grissenwald', 'Grissenwald, les quais', cat), construireHalte('reik-ecluse-du-stir', 'L’écluse du Stir', cat), construireHalte('reik-haut-stir', 'Le ravin du Stir', cat), construireEmbuscade(cat), construireCavaliers(cat), construireMariaBorger(cat)],
+      extraScenes: [construireHalte('reik-grissenwald', 'Grissenwald, les quais', cat), construireHalte('reik-ecluse-du-stir', 'L’écluse du Stir', cat), construireHalte('reik-haut-stir', 'Le ravin du Stir', cat), construireEmbuscade(cat), construireCavaliers(cat), sceneDuJeu(diligenceCampaign, MARIA_BORGER)],
       worldMap: construireCarte(),
       vessel: { vehicleId: VEHICULE, wounds: { current: max, max } },
     };

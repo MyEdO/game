@@ -23,8 +23,7 @@
  * légère (ne pas s'isoler de l'escouade). Aucun nouveau MODIFICATEUR de combat n'est inventé.
  */
 import { surFichesFigees } from '../../engine/fichesFigees';
-import { gestesDesEffets } from '../../engine/gesteOffert';
-import { canTakeAction } from '../../engine/conditions';
+import { canTakeAction } from '../../engine/porteeDUnTest';
 import { effectiveMovement } from '../../engine/encumbrance';
 import { hasAutoClimb } from '../../engine/traits/dispatch';
 import { isFrenzied } from '../../engine/psychology';
@@ -101,7 +100,7 @@ function choisir(ia: Choix): DecisionDeLIA {
   // Un geste offert gratuit, ou d'un Mouvement que l'action retenue ne prend pas, ne remplace rien : il se joue avant elle.
   const enPlus = argmax(permis.filter(({ action }) => {
     if (action.kind !== 'gesteOffert') return false;
-    const cout = gestesDesEffets(enemy).find((g) => g.id === action.gesteId)?.effet.gesteOffert.cout;
+    const cout = input.gestesOfferts?.find((g) => g.gesteId === action.gesteId)?.geste.cout;
     return cout === 'gratuit' || (cout === 'mouvement' && !!meilleur && !DU_MOUVEMENT.has(meilleur.kind));
   }));
   const chosen = enPlus ?? meilleur;

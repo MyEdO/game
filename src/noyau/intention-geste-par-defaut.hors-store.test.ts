@@ -21,8 +21,8 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { computeRunReach, displayedReach } from './combat/deplacement';
 import { createHero } from '../engine/character';
-import { testScene } from '../scenes/test-fixture';
-import { cliquerSurLeCombattant } from './combatOrParty';
+import { testScene } from '../scenes/scene.testkit';
+import { cliquerSurLeCombattant } from './combatOrParty.testkit';
 import { porteesDuTour } from './localIntent';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 

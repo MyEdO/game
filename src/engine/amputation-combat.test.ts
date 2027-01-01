@@ -2,8 +2,9 @@
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { elanFixe } from './elan.testkit';
 import { describe, it, expect } from 'vitest';
-import { amputationCombatPenalty, avecSequelles, weaponUsesHand, fingersLost, maxFingersLostForWeapon, permanentAmputations } from './trauma';
-import { attackModifiers, defenseModifiers } from './combat';
+import { amputationCombatPenalty, weaponUsesHand, fingersLost, maxFingersLostForWeapon, permanentAmputations } from './evolutionDesTraumas';
+import { avecSequelles } from './trauma';
+import { attackModifiers, defenseModifiers } from './modificateursDAttaque';
 import { combattantDeTest } from './combattantDeTest.testkit';
 import { idsDeTest } from './idsDeTest.testkit';
 import { itemFromTrappingById } from './items/gabarit';

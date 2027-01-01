@@ -27,7 +27,7 @@ import { ECHELONS_DE_STATUT } from './money';
 import { immunityTypes } from './traits/dispatch';
 import { afflictionsDe, isPsychImmune, PSY, sousPeur } from './psychology';
 import { isProfane } from './corruption';
-import type { ActorView, ConditionCtx } from './flowCore';
+import type { ActorView, ConditionCtx } from './conditionsDuFlux';
 import { effectiveTalents } from './talentEffects';
 import { refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
 import { estNavire, excesDeProfondeur, matsDuNavire, METRES_PAR_PIED } from './coque';

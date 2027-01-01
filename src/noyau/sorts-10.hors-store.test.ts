@@ -2,11 +2,13 @@
  * LES SORTS DE LA MAGIE NATURELLE, DE LA SORCELLERIE, DU CHAOS ET DES SKAVENS, joués par la porte du jeu : chacun fait ce que son livre annonce.
  * RM 48 ; EDOC 085-106 ; LRCC 23 ; HEPG 37
  */
+import { relanceGratuite } from '../engine/activeFlags';
+import { toursImposes } from '../engine/tourImpose';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { JEU_DE_TEST_5E, SANS_DEROUTE, catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { imposerLesD100, lesDesA } from './battleRng.testkit';
 import { draineCascade } from './cascade.testkit';
-import { jouerLesFinsDEffet } from './combat/triggeredTest';
+import { jouerLesFinsDEffet } from './combat/testsSubis';
 import { runFlow } from './effets/effets';
 import { donnerUnTourNeuf } from './combatDeTest.testkit';
 import { checkBattleOver } from './combat/finDeCombat';
@@ -18,26 +20,27 @@ import { applyMiscast } from './combat/contrecoupDuSort';
 import { castTargetBlock, refusDIncanter } from './combat/incantation';
 import { effectiveSpellOf } from './combat/surincantation';
 import { etatDeTourNeuf } from './combat/tour';
-import { cliquerSurLeCombattant } from './combatOrParty';
+import { cliquerSurLeCombattant } from './combatOrParty.testkit';
 import { avecLaPosition } from './compagnies';
-import { emptyScene, type Scene } from './monde/scene';
+import { type Scene } from './monde/scene';
 import { testFlow } from './monde/flow';
 import { discTiles } from './monde/zones';
-import { fireTriggers } from './triggeredEffects';
+import { fireTriggers } from './declenchement';
 import { carteEcrite } from './worldMap';
-import { effectiveChar } from '../engine/characteristics';
+import { effectiveChar, poserLesBlessures } from '../engine/characteristics';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { absentDuMonde, canTakeAction, projeterLesEtats, removeActiveEffects, stacks } from '../engine/conditions';
-import { toursImposes } from '../engine/tourImpose';
+import { absentDuMonde, projeterLesEtats, removeActiveEffects } from '../engine/conditions';
+import { canTakeAction } from '../engine/porteeDUnTest';
+import { stacks } from '../engine/pionsDEtat';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 
-import { durationClockMinutes, evaluateMissile, niSansFocalisation, type CastResult } from '../engine/magic';
+import { durationClockMinutes, niSansFocalisation, type CastResult } from '../engine/magic';
+import { evaluateMissile } from '../engine/testDeMagie';
 import { bourseBrass, setBourseBrass } from '../engine/bourse';
-import { freeRerollOf } from '../engine/activeFlags';
 import { gestesDesEffets } from '../engine/gesteOffert';
 import { passifsSubis } from '../engine/trauma';
 import { sortsAOublier } from '../engine/sortsDuPnj';
@@ -52,6 +55,7 @@ import { idDuTest, testOuvert } from './testDeScene.testkit';
 import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';
 import { incantationEnCours } from './etapeDIncantation';
 import { fermeturesDuFlux } from './verbesOuverts';
+import { emptyScene } from './monde/sceneNeuve';
 
 type Coeur = '4e' | '5e';
 const FM = 40;
@@ -211,7 +215,7 @@ describe('Sorcellerie (RM 48)', () => {
   it('Aimant de sang exige le sang d’une cible blessée, et dit sa direction au lancement puis à volonté', () => {
     const b = ouvrir('4e', [mage(), ennemi({}, 9)]);
     expect(refus(b, 'aimant-de-sang', 'e')).toBeDefined();
-    lu(b, 'e').wounds!.current -= 1;
+    poserLesBlessures(lu(b, 'e'), { ...lu(b, 'e').wounds, current: lu(b, 'e').wounds.current - 1 });
     expect(refus(b, 'aimant-de-sang', 'e')).not.toBe('conditionNonRemplie');
     lancer(b, 'aimant-de-sang', { sur: ['e'] });
     const vues = () => dites(b).split('\n').filter((l) => l.startsWith('Direction d’e : Est')).length;
@@ -308,7 +312,7 @@ describe('Magie du Chaos (EDOC 085-106)', () => {
     const marque = { traits: [{ id: 'marque-de-tzeentch' }] } as never as Partial<Combatant>;
     const b = ouvrir('4e', [mage(), pion('h', 'groupe', 7), pion('m', 'groupe', 8, marque), pion('hors', 'groupe', 28)]);
     lancer(b, 'flammes-vacillantes-du-capricieux-destin', { sur: ['h', 'm'], centre: { x: 6, y: 5 }, rayon: 5 });
-    expect(['h', 'm', 'hors'].map((id) => !!freeRerollOf(lu(b, id), undefined, true))).toEqual([true, true, false]);
+    expect(['h', 'm', 'hors'].map((id) => !!(relanceGratuite(lu(b, id), undefined, true, undefined) !== undefined))).toEqual([true, true, false]);
   });
   it.each([[[], 95, [1, true, false]], [[], 5, [0, true, false]], [['marque-de-tzeentch'], 95, [0, false, false]]] as const)('Flammes vacillantes : relancer coûte à qui porte %j un Test de Résistance au dé %i, qui ne se relance pas (EDOC 104 l.90)', (traits, de, attendu) => {
     const b = ouvrir('4e', [mage({ fortune: 0, traits: traits.map((id) => ({ id })) } as never)], {}, false);

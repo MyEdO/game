@@ -17,7 +17,7 @@ import { ouvrirLeBanc } from '../../src/noyau/banc.testkit';
 import { buildScene } from '../../src/noyau/mapSpec';
 import type { SceneEntity } from '../../src/noyau/monde/scene';
 import { BARGE, bargeDuLivreDeTest } from '../../src/noyau/navireDuLivreDeTest.testkit';
-import { poserLePas } from './ecranDeCombat';
+import { poserLePas } from './animationDuCoup';
 import { pasDe } from './plateau.testkit';
 
 const DECOR = 'decor-du-livre-de-test';

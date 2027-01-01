@@ -3,9 +3,10 @@ import { describe, it, expect } from 'vitest';
 import type { Combatant } from './types';
 import { bestSkilledOption, peutTenter } from './skills';
 import { candidatsDuGroupe } from './testDeGroupe';
-import { incantationArcane, knowsCastingSkill } from './magic';
+import { incantationArcane } from './canauxDeMagie';
+import { knowsCastingSkill } from './magic';
 import { crewRoleValue } from './crewMorale';
-import { findCrewRoleById } from '../data';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { propulsionsDuNavire } from './shipBuild';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
@@ -71,7 +72,7 @@ describe('option `tenter` du Test de groupe : qui mène ou jette seul, sans touc
 
 describe('peutTenter — consommateurs sur un groupe d\'UN seul acteur', () => {
   it('crewRoleValue (crewMorale) : un marin Inconscient à son poste ne fournit aucune valeur, il porte son refus nommé', () => {
-    const mousse = findCrewRoleById('mousse')!;
+    const mousse = entreeDe('crewRoles', 'mousse', catalogueDuProcessus())!;
     const debout = crewRoleValue(hero('m', 30, { voile: 20 }), mousse, NAVIGATION);
     expect(debout.value).toBeGreaterThan(0);
     expect(debout.refus).toBeUndefined();

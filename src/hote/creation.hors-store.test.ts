@@ -2,6 +2,7 @@
  * LA CRÉATION COMPOSÉE PAR L'HÔTE (#4574) : le noyau publie chaque rubrique en données (`rubriquesDeLaPage`), l'hôte
  * en compose les libellés, les résultats et les valeurs (`zonesDeLaCreation`).
  */
+import { tableDeCarrieres, varianteDe } from '../data/schemas/catalogue/carrieresAleatoires';
 import { describe, expect, it } from 'vitest';
 import { avecLePhysique, avecLesFaces, avecLesTalents, brouillonAuxJets } from '../noyau/creation/remplir.testkit';
 import { catalogueAVariantes, ESPECE, ORDINAIRE } from './varianteDEspece.testkit';
@@ -10,7 +11,8 @@ import { cleDuTrait } from '../engine/statEntry';
 import { zonesDeLaCreation } from './creation';
 import { zonesDeLEcran } from './ecran/ensemble';
 import { ouvrirLeBanc } from '../noyau/banc.testkit';
-import { PROJECTION_SANS_BORNE, projeter } from './projection';
+import { PROJECTION_SANS_BORNE } from './formesDeLaProjection';
+import { projeter } from './projection';
 import {
   acquisDuBrouillon,
   apresLeGeste,
@@ -21,34 +23,36 @@ import {
   type PageDeCreation,
 } from '../noyau/index';
 import { compteEnLettres, enTete, t } from '../i18n';
+import { apercuDuHeros } from '../noyau/creation/choixDuBrouillon';
 import {
-  apercuDuHeros,
   draftLevel,
   draftSpecies,
-  desDesDotations,
-  draftWealth,
   especesOffertes,
   languesDEspece,
   newDraft,
-  choixDeSortsDuBrouillon,
   avecLeJetDeCarriere,
   avecLeJetDEspece,
+  quotasDEspece,
+  avecLeSecondLancer,
+  withCareer,
+  withSpecies,
+  withVariante,
+  type CreatorDraft,
+} from '../noyau/creation/tiragesDuBrouillon';
+import {
+  desDesDotations,
+  draftWealth,
+  choixDeSortsDuBrouillon,
   avecLeJetDuSigne,
   speciesSkillRefs,
-  quotasDEspece,
   withSpeciesSkillTier,
   withEvenCareerSkillAdvances,
   tiragesDeTalentAFaire,
   speciesTalentRandomDrawn,
   withSortChoisi,
-  avecLeSecondLancer,
-  withCareer,
   withCareerTalent,
   withCharMode,
-  withSpecies,
-  withVariante,
   xpTotal,
-  type CreatorDraft,
   caracteristiquesARelancer,
 } from '../noyau/creation/brouillon';
 import type { Bouton, Choix, Element, Entite, Jauge, Jet, Ligne, Puce } from './elements';
@@ -63,7 +67,7 @@ import {
   XP_STAR_ROLLED,
   variantesDuSigneAuJet,
 } from '../engine/creation';
-import { deDAge, deDuSousTirageDesSignes, deDuTableauDeCouleur, documentDeRace } from '../data/schemas/catalogue/creation';
+import { deDAge, deDuSousTirageDesSignes, deDuTableauDeCouleur, documentDeRace, starDie } from '../data/schemas/catalogue/creation';
 import { formatDice } from '../engine/dice';
 import { facesDuDe, fourchette } from '../engine/tables';
 import { formatMoney, formuleDeRevenus, libelleDuStatut } from '../engine/money';
@@ -72,26 +76,14 @@ import { effectiveChar, effectiveMaxWounds } from '../engine/characteristics';
 import { skillBaseValue, skillCharKeyById } from '../engine/skills';
 import { talentMaxLabel } from '../engine/careerSlots';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { qualitesALaNaissance } from '../data/schemas/catalogue/objets';
+import { qualitesALaNaissance, fabricationAtouts } from '../data/schemas/catalogue/objets';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { avecSigne } from '../lib/avecSigne';
 import { dataLabel } from '../data/schemas/dataLabel';
-import { displayLabelForSex } from '../data/schemas/catalogue/libelles';
+import { displayLabelForSex, charAbr, qualityRefLabel, trappingRefLabel } from '../data/schemas/catalogue/libelles';
 import { ficheDuCombattant } from '../noyau/ficheDuPorteur';
-import {
-  advancementLabel,
-  careerLabelFor,
-  charAbr,
-  fabricationAtouts,
-  qualityRefLabel,
-  refLabel,
-  starDie,
-  tableDeCarrieres,
-  tableDeTalents,
-  trappingRefLabel,
-  varianteDe,
-} from '../data';
+import { advancementLabel, careerLabelFor, refLabel, tableDeTalents } from '../data';
 import { avecDotations, CARRIERE_FIXTURE, DOTATIONS_FIXTURE } from '../data/dotations.fixture';
 import { adresseDeCreation } from '../engine/adresseDeCreation';
 
@@ -111,7 +103,7 @@ const soldat = (graine = 7) => withCareer(humain(graine), 'soldat');
 /** Le dé de la Table des races du brouillon `d`, écrit. */
 const deDEspece = (d: CreatorDraft) => formatDice(randomSpeciesTable(especesOffertes(d)).die);
 /** Le dé de la Table de carrières aléatoires du brouillon `d`, écrit. */
-const deDeCarriere = (d: CreatorDraft) => formatDice(tableDeCarrieres(draftSpecies(d)!.refCareer?.id, d.coastalSwap).die);
+const deDeCarriere = (d: CreatorDraft) => formatDice(tableDeCarrieres(draftSpecies(d)!.refCareer?.id, d.coastalSwap, catalogueDuProcessus()).die);
 
 describe('l’hôte compose la création depuis ses données', () => {
   it('un tirage dit son dé et ses PX, son jet tombé le résultat, et la page son gain signé', () => {
@@ -126,7 +118,7 @@ describe('l’hôte compose la création depuis ses données', () => {
   });
 
   it('le tirage du signe dit son dé et ses PX', () => {
-    expect(de<Bouton>(soldat(), 'star', 'tirage').libelle).toBe(`Signe au ${formatDice(starDie())} (+${XP_STAR_ROLLED} PX)`);
+    expect(de<Bouton>(soldat(), 'star', 'tirage').libelle).toBe(`Signe au ${formatDice(starDie(catalogueDuProcessus()))} (+${XP_STAR_ROLLED} PX)`);
   });
 
   it('la page du signe : la table du d10 du signe qui en porte une, refusée hors de lui ; l’option gardée et ses PX ; le signe ouvert', () => {
@@ -150,7 +142,7 @@ describe('l’hôte compose la création depuis ses données', () => {
     const parId = (id: string) => page.elements.find((e) => e.id === id);
     expect([page.nom, (parId('constellation') as Ligne).texte, parId('ciel')]).toEqual([dataLabel(simple.label), simple.signe, { type: 'fond', id: 'ciel', fond: simple.id }]);
     expect((parId('attributs') as Entite).elements.map((a) => [(a as Puce).libelle, (a as Puce).valeur]))
-      .toEqual(simple.ops!.flatMap((op) => (op.op === 'charMod' ? [[charAbr(op.characteristic), avecSigne(op.mod as number)]] : [])));
+      .toEqual(simple.ops!.flatMap((op) => (op.op === 'charMod' ? [[charAbr(op.characteristic, catalogueDuProcessus()), avecSigne(op.mod as number)]] : [])));
   });
 
   it('la relance de carrière : deux jets de plus pour leurs PX, puis « Relancer » sans gain', () => {
@@ -165,7 +157,7 @@ describe('l’hôte compose la création depuis ses données', () => {
   it('le résultat d’un jet de carrière dit son second lancer', () => {
     const d = avecLeJetDeCarriere(humain(), 31);
     const [{ id }] = d.careerRolls;
-    expect(varianteDe(id, draftSpecies(d)!), 'Soldat a sa variante (AA 10 l.13)').toBeDefined();
+    expect(varianteDe(id, draftSpecies(d)!, catalogueDuProcessus()), 'Soldat a sa variante (AA 10 l.13)').toBeDefined();
     expect(de<Bouton>(d, 'career', 'variante/0').libelle).toBe(`Second lancer : ${careerLabelFor({ career: id, appearance: { sex: d.apparence.sex } })}`);
     const second = avecLeSecondLancer(d, 0, 47);
     expect(de<Jet>(second, 'career', 'tirage').resultat).toBe('31 → 47');
@@ -223,7 +215,7 @@ describe('l’hôte compose la création depuis ses données', () => {
       ['dotations/1', `Dotation : ${displayLabelForSex(d.apparence.sex, niveau.label, niveau.labelF)}`],
     ]);
     const objets = (p: Puce) => p.page!.elements.map((e) => [e.id, (e as Puce).libelle, (e as Puce).valeur, (e as Puce & { page: Entite }).page.nom]);
-    expect(objets(dotations[0])).toEqual(classe.trappings.map((r, k) => [`objet/${k}`, trappingRefLabel(r), null, trappingRefLabel(r)]));
+    expect(objets(dotations[0])).toEqual(classe.trappings.map((r, k) => [`objet/${k}`, trappingRefLabel(r, catalogueDuProcessus()), null, trappingRefLabel(r, catalogueDuProcessus())]));
     const { possessions } = ficheDuCombattant(apercuDuHeros(d), () => undefined);
     const bagage = de<Puce>(d, 'trappings', 'bagage');
     expect([bagage.libelle, bagage.page!.nom]).toEqual(['Le bagage', 'Le bagage']);
@@ -256,7 +248,7 @@ describe('l’hôte compose la création depuis ses données', () => {
     const parId = <T extends Element>(id: string) => page.elements.find((e) => e.id === id) as T;
     const h = apercuDuHeros(d);
     const carac = skillCharKeyById(ref.id)!;
-    expect([parId<Puce>('carac').libelle, parId<Puce>('carac').valeur, parId<Puce>('test').valeur]).toEqual([charAbr(carac), String(effectiveChar(h, carac)), String(skillBaseValue(h, { skill: ref }))]);
+    expect([parId<Puce>('carac').libelle, parId<Puce>('carac').valeur, parId<Puce>('test').valeur]).toEqual([charAbr(carac, catalogueDuProcessus()), String(effectiveChar(h, carac)), String(skillBaseValue(h, { skill: ref }))]);
     expect(parId<Ligne>('note').texte).toBe(dataLabel(draftSpecies(d)!.label));
     const { plus5, plus3 } = quotasDEspece(d);
     expect(page.elements.filter((e): e is Jauge => e.type === 'jauge').map((j) => [j.id, j.libelle, j.courant, j.max])).toEqual([['palier/5', '+5', 1, plus5], ['palier/3', '+3', 0, plus3]]);
@@ -317,7 +309,7 @@ describe('l’hôte compose la création depuis ses données', () => {
   it('un emplacement à Atouts dit chaque combinaison par ses Atouts', () => {
     avecDotations(CARRIERE_FIXTURE, DOTATIONS_FIXTURE, () => {
       const d = withCareer(humain(7), CARRIERE_FIXTURE);
-      expect(de<Choix>(d, 'trappings', adresseDeCreation.dotation([7, 0])).valeurs.map((b) => b.libelle)).toEqual(fabricationAtouts().map((id) => qualityRefLabel(qualitesALaNaissance([id], catalogueDuProcessus())[0])));
+      expect(de<Choix>(d, 'trappings', adresseDeCreation.dotation([7, 0])).valeurs.map((b) => b.libelle)).toEqual(fabricationAtouts(catalogueDuProcessus()).map((id) => qualityRefLabel(qualitesALaNaissance([id], catalogueDuProcessus())[0], catalogueDuProcessus())));
     });
   });
 
@@ -326,7 +318,7 @@ describe('l’hôte compose la création depuis ses données', () => {
     const d = avecLesFaces(soldat());
     const force = de<Puce>(d, 'chars', 'carac/force');
     expect(force.page).toMatchObject({ id: 'carac/force', nom: CHAR_LABELS.force });
-    expect(parId<Puce>(force.page, 'valeur')).toMatchObject({ libelle: charAbr('force'), valeur: force.valeur });
+    expect(parId<Puce>(force.page, 'valeur')).toMatchObject({ libelle: charAbr('force', catalogueDuProcessus()), valeur: force.valeur });
     expect(parId<Puce>(force.page, 'de').valeur).toMatch(/^\d+$/);
     expect(parId<Ligne>(force.page, 'sous').texte).toContain(parId<Puce>(force.page, 'de').libelle);
     const methodes = de<Choix>(d, 'chars', 'methode').valeurs;
@@ -335,7 +327,7 @@ describe('l’hôte compose la création depuis ses données', () => {
     const reassigne = de<Choix>(withCharMode(d, 'reassigne'), 'chars', 'carac/force');
     expect(reassigne.page!.nom).toBe(CHAR_LABELS.force);
     expect(reassigne.valeurs.map((b) => [b.page!.nom, parId<Puce>(b.page, 'carac').libelle])).toEqual(reassigne.valeurs.map((b) => [b.libelle, expect.any(String)]));
-    expect(parId<Puce>(reassigne.valeurs.find((b) => b.presse)!.page, 'carac').libelle).toBe(charAbr('force'));
+    expect(parId<Puce>(reassigne.valeurs.find((b) => b.presse)!.page, 'carac').libelle).toBe(charAbr('force', catalogueDuProcessus()));
 
     const points = de<Choix>(withCharMode(d, 'repartition'), 'chars', 'carac/force');
     expect(parId<Jauge>(points.page, 'reste')).toMatchObject({ courant: expect.any(Number), max: 100 });
@@ -446,7 +438,7 @@ describe('l’hôte compose la création depuis ses données', () => {
     const d = avecLesFaces(soldat());
     expect(de<Puce>(d, 'chars', 'px').valeur).toMatch(/^\+\d+ PX$/);
     expect(de<Puce>(d, 'presentation', 'px')).toMatchObject({ libelle: 'PX de création', valeur: String(xpTotal(d)) });
-    expect(de<Puce>(d, 'presentation', 'carac/force')).toMatchObject({ libelle: charAbr('force'), detail: CHAR_LABELS.force });
+    expect(de<Puce>(d, 'presentation', 'carac/force')).toMatchObject({ libelle: charAbr('force', catalogueDuProcessus()), detail: CHAR_LABELS.force });
   });
 
   it('un PNJ (LDB 17 l.9) : ses tirages et la relance se nomment sans gain, sa race sans réserves, aucun total de PX, son importance en bascule', () => {
@@ -548,7 +540,7 @@ describe('l’hôte compose la création depuis ses données', () => {
     expect((page.elements[0] as Ligne).texte).toBe(`${classe} · ${displayLabelForSex(d.apparence.sex, niveau.label, niveau.labelF)}`);
     expect(page.elements[1]).toMatchObject({ libelle: 'Statut', valeur: libelleDuStatut(niveau.statut) });
     expect((page.elements[4] as Entite).elements.map((e) => (e as Puce).libelle)).toEqual(niveau.skills.map((a) => advancementLabel('skills', a)));
-    expect((page.elements[2] as Entite).elements.map((e) => [e.id, (e as Puce).libelle, (e as Puce).apercu?.nom])).toEqual(niveau.trappings.map((r, k) => [`objet/${k}`, trappingRefLabel(r), 'id' in r ? trappingRefLabel(r) : undefined]));
+    expect((page.elements[2] as Entite).elements.map((e) => [e.id, (e as Puce).libelle, (e as Puce).apercu?.nom])).toEqual(niveau.trappings.map((r, k) => [`objet/${k}`, trappingRefLabel(r, catalogueDuProcessus()), 'id' in r ? trappingRefLabel(r, catalogueDuProcessus()) : undefined]));
   });
 
   it('la variante : son tirage dit son verbe ; la choisie ouvre sa page, le Trait facultatif de l’espèce et sa description (LDB 76 l.45)', () => {

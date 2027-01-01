@@ -20,9 +20,10 @@ import { computeLeapReach, computeMoveReach } from './combat/deplacement';
 import { runEnemyAI } from './combat/tourDeLIA';
 import { cheminsDuGroupe } from './monde/exploreNav';
 import type { Pt } from './monde/path';
-import { emptyScene, type Scene } from './monde/scene';
+import { type Scene } from './monde/scene';
 import { mountUp } from './mount';
 import { idDuTest, testOuvert } from './testDeScene.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 const QUAND_5E = { when: { coeur: '5e' }, source: sourceDuCoeur('5e') } as const;
 const BOND = 'bond-de-fixture';

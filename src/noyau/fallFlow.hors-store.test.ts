@@ -3,12 +3,13 @@ import { applyOps } from '../engine/ops';
 import { flowFromEffects } from './monde/flow';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { emptyScene, type Scene, type WallClimb } from './monde/scene';
+import { type Scene } from './monde/scene';
+import { type WallClimb } from './monde/escalade';
 import type { Terrain } from '../data/schemas/defs-scenes/scene';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { createHero } from '../engine/character';
 import { placeCombatant } from './monde/spawn';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { avanceEtapeCascade } from './cascade.testkit';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import type { CascadeStep } from './pendings/cascade';
@@ -18,6 +19,7 @@ import { t } from '../i18n';
 import { blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import { nomDe } from '../engine/nom';
 import { testOuvert } from './testDeScene.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 /**
  * Chute VOLONTAIRE (LDB 15 l.80-84 ; LDB 13 l.86 ; EDO 09 l.153), jouée dans la cascade : `franchirLArete` ouvre au but

@@ -12,7 +12,8 @@ import { nommerChamps } from '../grammaire/meta';
 import { z } from 'zod';
 import { proseNommee } from '../grammaire/prose';
 import { champsDAcces, META_DE_L_ACCES, refuserLAccesMuet } from '../grammaire/acces';
-import { effectSchema, refuserLesParticipantsHorsDuTest, sceneFlowSchema, waterExposureModeSchema } from './effets';
+import { effectSchema, refuserLesParticipantsHorsDuTest, sceneFlowSchema } from './effets';
+import { waterExposureModeSchema } from './variantesDEffet';
 import { conditionCondCtxSchema } from '../grammaire/campagne';
 import { echelonDeStatutSchema } from '../grammaire/valeurs/recolte';
 import { emblemeSchema } from '../grammaire/valeurs/objets';
@@ -37,7 +38,8 @@ import {
   provenancesDeRouteSchema,
   travelModeSchema,
 } from '../grammaire/route';
-import { affinerAvecCatalogues, idDe, recordDIds, ref, refs, specDe, type PorteeLocale } from '../grammaire/ref';
+import { idDe, type PorteeLocale, recordDIds, ref, refs, specDe } from '../grammaire/ref';
+import { affinerAvecCatalogues } from '../grammaire/raffinement';
 import { TALENT_D_ETIQUETTE } from '../../../engine/ruleRefs';
 import { refuserLesIndividus } from '../grammaire/reference';
 import { listeCle, marquerCollection, marqueDeRecord, ouvrirPortees } from '../grammaire/collection-cle';

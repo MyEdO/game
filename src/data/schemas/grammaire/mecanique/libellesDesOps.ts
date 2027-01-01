@@ -1,5 +1,5 @@
 import type { Regimes } from './regimes';
-import type { DeclarationsDOps } from './opsRecursives';
+import type { DeclarationsDOps } from './declarationsRecursives';
 
 // ============================================================================
 // FAMILLE MÉCANIQUE — tout nœud qui compose un `GameOp`, construit par `mecaniqueDe(regimes)`.
@@ -69,6 +69,8 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   reussiteDOffice: 'Réussite d’office à des Tests',
   decalageDeMeteo: 'Décaler les dés de météo',
   decalageDeSite: 'Décaler le dé d’un site',
+  trouvaillesAuMaximum: 'Porter les trouvailles d’une fouille à leur maximum',
+  coursMajore: 'Vendre plus cher les biens à cours',
   determinationAuTestEtendu: 'Détermination contre les Critiques à un Test étendu',
   disponibilite: 'Modif. des Tests de Disponibilité',
   statutAuxTests: 'Échelons de Statut en plus à des Tests sociaux',

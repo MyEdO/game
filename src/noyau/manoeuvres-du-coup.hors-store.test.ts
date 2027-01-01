@@ -22,12 +22,12 @@ import { draineCascade } from './cascade.testkit';
 import { openAttackCascade } from './combat/attaque';
 import { victimeEnVue } from './combat/resolution';
 import { defenseAttendueDe, fenetreDAttaque } from './fenetreDAttaque';
-import { emptyScene } from './monde/scene';
 import { elementsDesGestes, type Choix } from '../hote/elements';
 import { fenetreADessiner } from '../hote/gestes';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 import { idDeLAttaque, lancerLAttaque } from './attaque.testkit';
 import { fixtureText } from '../i18n/fixtureText';
+import { emptyScene } from './monde/sceneNeuve';
 
 const COEURS = ['4e', '5e'] as const;
 type Coeur = (typeof COEURS)[number];

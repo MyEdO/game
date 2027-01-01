@@ -4,7 +4,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { dossierDuPartage } from '../../scripts/test/partage.mjs';
-import type { JugementsPartages } from './jugementsPartages';
+import type { JugementsPartages } from '../lib/jugementsPartages';
 
 /** Les textes partagés d'une sorte, chacun sous sa clé. */
 export interface PartageSurDisque {
@@ -32,5 +32,5 @@ export function partageSurDisque(sorte: string): PartageSurDisque | null {
   return dossier ? partageDuDossier(join(dossier, sorte)) : null;
 }
 
-/** Les jugements de composition (`partagerLesJugements`) que tient le partage `p`, un texte vide par composition jugée. */
+/** Les jugements (`partagerLesJugements`) que tient le partage `p`, un texte vide par jugement. */
 export const jugementsDuPartage = (p: PartageSurDisque): JugementsPartages => ({ deja: (cle) => p.lire(cle) !== undefined, retenir: (cle) => p.poser(cle, '') });

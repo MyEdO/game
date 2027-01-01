@@ -1,7 +1,7 @@
 /** Transition du jeu (#2817 D7) : ce que le propriétaire de l'état applique après CHAQUE écriture,
  *  par sa seule observation de l'état avant/après. */
 import { memeJsonCanonique } from '../lib/jsonCanonique.mjs';
-import { blessuresReconciliees } from '../engine/characteristics';
+import { blessuresReconciliees, poserLesBlessures } from '../engine/characteristics';
 import { synchroniserLesPiecesRecoltees } from '../engine/harvest';
 import { synchroniserLaChanceDesObjets } from '../engine/fortune';
 import { runesReveilleesDe } from '../engine/defautDeRune';
@@ -14,17 +14,23 @@ import {
 } from './combattantsDeLEtat';
 import { faitsDuLieu } from './faitsDuLieu';
 import { combatConditionCtx } from './combat/flowEval';
-import { evalCondition } from '../engine/flowCore';
-import { relireLaFiche, surFichesFigees } from '../engine/fichesFigees';
+import { evalCondition } from '../engine/conditionsDuFlux';
+import { surFichesFigees, relireLaFiche } from '../engine/fichesFigees';
 import { syncDerivedConditions } from '../engine/conditions';
 import { altitudeDe, passifsAvecLesTraits } from '../engine/trauma';
 import { synchroniserLesTraitsConferes } from '../engine/traitsConferes';
 import { circonstancesDuGroupe } from './meteoDuLieu';
-import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { releaseRecomposedRanks } from './monde/seating';
 import { computeStateVisible, exploreAvec } from './visionState';
 import { memoriserLesPersonnesVues } from './visionDuGroupe';
-import type { EtatDeJeu, EtatObserve, PorteurDObjectif } from './etat';
+import type { RefDesignee } from '../data/schemas/grammaire/ref';
+import type {
+  EtatDeJeu,
+  EtatObserve,
+  Compagnie,
+} from './etat';
+import type { PorteurDObjectif } from './etatDeBataille';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { catalogueDu } from '../engine/catalogueDu';
 import {
@@ -51,7 +57,8 @@ import {
   placeDuHeros,
   possessionLaOuEstLeGroupe,
 } from './compagnies';
-import { chefDeBande, lieutenantsDe, sansCommandement } from './lieutenants';
+import { chefDeBande, horsDesRangs, lieutenantsDe, sansCommandement } from './lieutenants';
+import { idDuMetier } from '../data/schemas/catalogue/libelles';
 import { maxBy } from '../engine/pick';
 import { acquerirTalent } from '../engine/acquisitionTalents';
 import { sansSesGages } from '../engine/gages';
@@ -99,7 +106,7 @@ import type { Pt } from './monde/path';
  * (`blessuresSuivies`),
  * l'occupation des sièges (`chaisesLevees`), les zones d'un combat fini (`zonesDuCombatRendues`) et les sols qu'elles tiennent (`solsRendus`), le meneur désigné qui a quitté le groupe (`meneurParti`), le payeur désigné
  * du panier qui l'a quitté (`payeurParti`), le patron qui a quitté sa place ou qui est mort (`patronsTombes`, sur les
- * Blessures réconciliées), le Destin des gradés (`destinDesGrades`), le Talent du chef (`talentDuChef`), les Ambitions prises par un héros sorti (`prisesSansPorteur`), les passifs projetés (`passifsProjetesSuivis`) sur le combat et les héros que ces écritures rendent, puis les objets que ces passifs endorment (`objetsSuivis`, ADE3 47 l.67),
+ * Blessures réconciliées), le Destin et la Chance des gradés (`destinDesGrades`, `chanceDesGrades`), les Talents de chaque place (`talentsDeLaBande`), les Ambitions prises par un héros sorti (`prisesSansPorteur`), les passifs projetés (`passifsProjetesSuivis`) sur le combat et les héros que ces écritures rendent, puis les objets que ces passifs endorment (`objetsSuivis`, ADE3 47 l.67),
  * puis la mémoire de la vue (`memoireDeLaVue`), lue sur l'état que les neuf premières rendent : la vision qu'elles changent est celle que le
  * propriétaire va poser. Hors combat, les fiches que l'écriture remplace ne se collectent qu'une fois d'ici aux passifs projetés, sauf celle qu'une observation écrit (`relireLaFiche`).
  */
@@ -113,7 +120,8 @@ export function transitionDuJeu(prev: EtatDeJeu, s: EtatDeJeu & Partial<Catalogu
     const ecriture = { ...objets, ...blessuresSuivies(prev, { ...s, ...objets }), ...(scene !== s.scene ? { scene } : {}), ...meneurParti(prev, s), ...payeurParti(prev, s), ...prisesSansPorteur(prev, s) };
     Object.assign(ecriture, patronsTombes(prev, { ...s, ...ecriture }));
     Object.assign(ecriture, destinDesGrades(prev, { ...s, ...ecriture }));
-    Object.assign(ecriture, talentDuChef(prev, { ...s, ...ecriture }));
+    Object.assign(ecriture, chanceDesGrades(prev, { ...s, ...ecriture }));
+    Object.assign(ecriture, talentsDeLaBande(prev, { ...s, ...ecriture }));
     return { ecriture, projetes: passifsProjetesSuivis(prev, { ...s, ...ecriture }) };
   });
   Object.assign(ecriture, projetes);
@@ -317,6 +325,9 @@ function passifsProjetesSuivis(prev: EtatObserve & Partial<CatalogueDeLaPartie>,
     relireLaFiche(c);
     return ecrite;
   };
+  // Qui n'est pas de la bataille ne reçoit rien d'elle, tant que le groupe entier y est.
+  const memeFile = !battle || (enCombat && !!prev.battle && !apresLeReport(prev) && !s.massBattle && s.party.every((h) => enFile.has(h.id)) && prev.battle.combatants.every((c) => enFile.has(c.id)));
+  const suivisDuMonde = ENTREES_DES_PASSIFS.filter((k) => k !== 'party' && k !== 'compagnies' && !(battle && k === 'battle'));
   // Sans navire et à même aide des Entreprises, l'écriture d'un héros ou d'une compagnie ne touche que les passifs du groupe ou de ceux qu'elle remplace.
   const { battle: _file, ...ecriture } = combattantsReecrits({ ...s, battle: null }, (c, champ) => {
     if (CHAMPS_DES_PNJ.some((x) => x === champ) && !enFile.has(c.id)) return poser(c, voulusPour(c)) ? ECRIT_EN_PLACE : c;
@@ -332,7 +343,7 @@ function passifsProjetesSuivis(prev: EtatObserve & Partial<CatalogueDeLaPartie>,
       return voulusPour(c, auras, duPersonnel);
     });
     return poser(c, voulus) ? ECRIT_EN_PLACE : c;
-  }, !battle && !s.vessel && memeCatalogue && memeAide && memesEntrees(prev, s, ENTREES_DES_PASSIFS.filter((k) => k !== 'party' && k !== 'compagnies')) ? prev : undefined);
+  }, memeFile && !s.vessel && memeCatalogue && memeAide && memesEntrees(prev, s, suivisDuMonde) ? prev : undefined);
   return { ...ecriture, ...suivies, ...(change ? { battle: { ...battle!, ...suivies.battle } } : {}), ...(etats.length ? { pendingLogQueue: [...s.pendingLogQueue, ...etats] } : {}) };
 }
 
@@ -351,7 +362,7 @@ function blessuresSuivies(prev: EtatDeJeu, s: EtatDeJeu & Partial<CatalogueDeLaP
   return combattantsReecrits(s, (c) => {
     const wounds = surFichesFigees([c], () => blessuresReconciliees(c, catalogueDu(s)));
     if (wounds === c.wounds) return c;
-    c.wounds = wounds;
+    poserLesBlessures(c, wounds);
     relireLaFiche(c);
     return ECRIT_EN_PLACE;
   }, prev);
@@ -425,16 +436,53 @@ function destinDesGrades(prev: EtatDeJeu, s: EtatDeJeu): Partial<EtatDeJeu> | nu
   return ids.length ? ecrireActeur(s, ids, (h) => (manque(h) ? { ...h, fate: garde } : h)) : null;
 }
 
-/** Le Talent que le jeu donne à qui mène une bande (`ReglageDesLieutenants.talentDuChef`), acquis par chaque chef vivant qui ne l'a pas.
- *  MyEdO/game#5215 */
-function talentDuChef(prev: EtatDeJeu, s: EtatDeJeu & Partial<CatalogueDeLaPartie>): Partial<EtatDeJeu> | null {
-  const id = s.reglageDuTour?.lieutenants?.talentDuChef;
-  if (!id || (s.party === prev.party && s.compagnies === prev.compagnies)) return null;
-  const promus = new Map(s.compagnies.flatMap((c) => chefDeBande(s, c.id) ?? []).filter((h) => !h.talents?.some((x) => x.talentId === id)).flatMap((h) => {
-    const promu = { ...h };
-    return acquerirTalent(promu, { id }, catalogueDu(s)) ? [[h.id, promu.talents ?? []] as const] : [];
+/** Les Talents que vaut à `h` sa place dans la bande `c` : celui que le jeu donne à qui la mène (`ReglageDesLieutenants.talentDuChef`), et ceux de sa faction
+ *  (`FactionData.atouts`), à qui a une carrière. MyEdO/game#5215 */
+function atoutsDuMembre(s: EtatDeJeu, c: Compagnie, h: Combatant, meneur: boolean, cat: Catalogue): readonly RefDesignee[] {
+  const duJeu = s.reglageDuTour?.lieutenants?.talentDuChef;
+  const metier = idDuMetier(h, cat);
+  const deLaFaction = h.career ? entreeDe('factions', c.faction, cat)?.atouts ?? [] : [];
+  return [
+    ...(meneur && duJeu ? [{ id: duJeu }] : []),
+    ...deLaFaction.flatMap((a) => ((!a.chef || meneur) && (!a.plans || a.plans.some((p) => p === metier)) ? a.talents : [])),
+  ];
+}
+
+/** Les bandes que l'écriture change : leur compagnie réécrite, ou celle du groupe quand ses membres le sont. */
+const bandesReecrites = (prev: EtatDeJeu, s: EtatDeJeu): readonly Compagnie[] =>
+  s.compagnies.filter((c) => !prev.compagnies.includes(c) || (s.party !== prev.party && c.id === s.compagnieDuGroupe));
+
+/** Les Talents que vaut à chacun sa place dans sa bande (`atoutsDuMembre`), acquis par chaque membre vivant qui ne les a pas. MyEdO/game#5215 */
+function talentsDeLaBande(prev: EtatDeJeu, s: EtatDeJeu & Partial<CatalogueDeLaPartie>): Partial<EtatDeJeu> | null {
+  if (!s.reglageDuTour?.lieutenants || (s.party === prev.party && s.compagnies === prev.compagnies)) return null;
+  const cat = catalogueDu(s);
+  const promus = new Map(bandesReecrites(prev, s).flatMap((c) => {
+    const meneur = chefDeBande(s, c.id)?.id;
+    return effectifDeLaCompagnie(s, c.id).flatMap((h) => {
+      const manquent = h.dead ? [] : atoutsDuMembre(s, c, h, h.id === meneur, cat).filter((ref) => !h.talents?.some((x) => x.talentId === ref.id && x.spec === ref.spec));
+      const promu = { ...h };
+      return manquent.filter((ref) => acquerirTalent(promu, ref, cat)).length ? [[h.id, promu.talents ?? []] as const] : [];
+    });
   }));
   return promus.size ? ecrireActeur(s, [...promus.keys()], (h) => ({ ...h, talents: promus.get(h.id) ?? [] })) : null;
+}
+
+/** La Chance que le jeu donne au chef et aux lieutenants vivants de chaque bande (`ReglageDesLieutenants.chance`), pleine à qui en a moins de
+ *  base, et qu'un homme de main n'a pas. MyEdO/game#5215 */
+function chanceDesGrades(prev: EtatDeJeu, s: EtatDeJeu): Partial<EtatDeJeu> | null {
+  const chance = s.reglageDuTour?.lieutenants?.chance;
+  if (!chance || (s.party === prev.party && s.compagnies === prev.compagnies)) return null;
+  const bases = new Map(bandesReecrites(prev, s).flatMap(({ id }) => {
+    const grades = new Set([chefDeBande(s, id), ...lieutenantsDe(s, id)].flatMap((h) => h?.id ?? []));
+    return effectifDeLaCompagnie(s, id).flatMap((h) => {
+      const base = grades.has(h.id) ? Math.max(h.fortuneDeBase ?? 0, chance) : h.patron === undefined ? h.fortuneDeBase ?? 0 : 0;
+      return h.dead || base === (h.fortuneDeBase ?? 0) ? [] : [[h.id, base] as const];
+    });
+  }));
+  return bases.size ? ecrireActeur(s, [...bases.keys()], (h) => {
+    const base = bases.get(h.id) ?? 0;
+    return { ...h, fortuneDeBase: base, fortune: Math.max(0, (h.fortune ?? 0) + base - (h.fortuneDeBase ?? 0)) };
+  }) : null;
 }
 
 /** LES HOMMES DE MAIN D'UN PATRON TOMBÉ, par la même observation que `meneurParti`, sur les héros placés
@@ -442,7 +490,7 @@ function talentDuChef(prev: EtatDeJeu, s: EtatDeJeu & Partial<CatalogueDeLaParti
  *  - le patron qui a quitté sa place (renvoyé, remplacé sous un autre id) n'a plus d'Hommes de main : chacun reprend le
  *    siège que son patron tenait (`net.ownership` de `prev`) ;
  *  - sous la succession que le jeu déclare (`successionDuPatron`), le patron mort n'en a plus : son meilleur Homme de
- *    main vivant et capable de commander (`sansCommandement`) pour ce critère (`testValue`, l'ordre des héros placés départageant) lui succède à son siège, son contrat
+ *    main vivant et capable de commander (`sansCommandement`), qui peut avoir un rang d'abord (`horsDesRangs`), le meilleur pour ce critère (`testValue`, l'ordre des héros placés départageant) lui succède à son siège, son contrat
  *    fini (`sansSesGages`), et les autres le prennent pour patron. Sans déclaration, le patron mort garde ses Hommes de main.
  *  - la compagnie qui a des lieutenants (`Compagnie.lieutenants`) et plus de chef vivant, ni captif, passe d'abord au premier d'eux nommé, vivant et
  *    capable de commander, au siège de l'ancien (MyEdO/game#7875).
@@ -463,7 +511,7 @@ function patronsTombes(prev: EtatDeJeu, s: EtatDeJeu & Partial<CatalogueDeLaPart
     const membres = lieutenants?.length ? effectifDeLaCompagnie(s, id) : [];
     const mene = (h: Combatant) => !h.dead && h.patron === undefined && !patrons.has(h.id) && !lieutenants!.includes(h.id);
     if (!membres.length || membres.some(mene) || s.detenus.some((d) => d.compagnie === id && !d.heros.dead && !lieutenants!.includes(d.heros.id) && d.heros.patron === undefined)) continue;
-    const successeur = lieutenantsDe(s, id).find((h) => !sansCommandement(h, catalogueDu(s)));
+    const successeur = lieutenantsDe(s, id).find((h) => !horsDesRangs(h, catalogueDu(s)));
     if (!successeur) continue;
     const chef = membres.flatMap((h) => h.patron ?? [])[0];
     const mort = chef === undefined ? undefined : placeDuHeros(s, chef)?.heros;
@@ -476,7 +524,8 @@ function patronsTombes(prev: EtatDeJeu, s: EtatDeJeu & Partial<CatalogueDeLaPart
   const critere = s.successionDuPatron;
   for (const mort of critere === null ? [] : places.filter((p) => p.dead)) {
     const hommes = hommesDeMainDe(s, mort.id).filter((h) => !patrons.has(h.id));
-    const successeur = maxBy(hommes.filter((h) => !h.dead && !sansCommandement(h, catalogueDu(s))), (h) => testValue(h, critere!, undefined, catalogueDu(s)))?.item;
+    const commandent = hommes.filter((h) => !h.dead && !sansCommandement(h, catalogueDu(s))), gradables = commandent.filter((h) => !horsDesRangs(h, catalogueDu(s)));
+    const successeur = maxBy(gradables.length ? gradables : commandent, (h) => testValue(h, critere!, undefined, catalogueDu(s)))?.item;
     if (!successeur) continue;
     ownership[successeur.id] = siegeDuHeros(s.net, mort);
     for (const h of hommes) patrons.set(h.id, h === successeur ? undefined : successeur.id);

@@ -4,15 +4,15 @@ import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
-import type { BattleState } from './etat';
+import type { BattleState } from './etatDeBataille';
 import { applyAttackResult } from './combat/toucheDuCoup';
 import { constaterLesMisesHorsDeCombat } from './combat/finDeCombat';
 import { seedBattleRng } from './battleRng';
-import { emptyScene } from './monde/scene';
 import { voileDuLieu } from './meteoDuLieu';
 import { losClear } from './monde/lineOfSight';
 import { bus, EVT, type ChargeDeZone } from './bus';
-import { resolveRanged, type AttackResult } from '../engine/combat';
+import { resolveRanged } from '../engine/toucheResolue';
+import { type AttackResult } from '../engine/modeDeCombat';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { weaponFromItem } from '../engine/items/lots';
 import { weaponWithAmmo } from '../engine/items/munitions';
@@ -25,6 +25,8 @@ import { draineCascade, type PoseDe } from './cascade.testkit';
 import { qualiteDeFixture } from '../engine/bouclierDuCrb.testkit';
 import { MANQUE_DE_TEST } from '../engine/journal.testkit';
 import { PASSE } from './laissezPasser.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
+import { emptyScene } from './monde/sceneNeuve';
 
 /**
  * Fumigène (LRCC 21 l.157, #4202) : lancée par le chemin d'attaque à distance ordinaire, Dégâts « – » ;
@@ -219,7 +221,7 @@ describe('zone posée par un effet « à la mort » (onSlain)', () => {
     banc.recomposer(catalogueDeTest({ ...livre, 'traits.json': [...(livre['traits.json'] ?? []), trait] }));
     poserLaBataille([lanceur(arme(LIEN)), { ...cible(), traits: [{ id: trait.id }] }]);
     const [, e] = acteurs();
-    e.wounds.current = 0;
+    poserLesBlessures(e, { ...e.wounds, current: 0 });
     e.dead = true;
     constaterLesMisesHorsDeCombat(banc.getState, banc.setState);
     draineCascade(banc.getState, 20);

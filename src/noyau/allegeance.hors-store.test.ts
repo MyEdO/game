@@ -5,8 +5,8 @@ import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { buildActorView } from '../engine/actorView';
 import { reserveOuVerse } from '../engine/advantagePool';
 import type { Flow } from '../engine/flowCore';
-import { evalCondition } from '../engine/flowCore';
-import { poserLEtat } from '../engine/conditions';
+import { evalCondition } from '../engine/conditionsDuFlux';
+import { poserLEtat } from '../engine/poseDesEtats';
 import { dissipateSpell } from '../engine/dispel';
 import { engage } from '../engine/engagement';
 import type { CastResult } from '../engine/magic';
@@ -16,7 +16,7 @@ import { drFixe } from '../engine/tests.testkit';
 import type { Combatant } from '../engine/types';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { garanti } from '../lib/garanti';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { seedBattleRng } from './battleRng';
 import { humanizeOp } from './codex/humanize';
@@ -24,7 +24,7 @@ import { applyCast } from './combat/resolutionDuSort';
 import { advanceTurn, maybeRunEnemyTurn } from './combat/passageDuTour';
 import { checkBattleOver } from './combat/finDeCombat';
 import { alliesAuContactParmi } from './combat/surnombre';
-import { jouerLesFinsDEffet } from './combat/triggeredTest';
+import { jouerLesFinsDEffet } from './combat/testsSubis';
 import { butinDesVaincus, avantLesPertes, pertesDuCombat, vaincusADepouiller } from './effets/butin';
 import { draineCascade } from './cascade.testkit';
 import { combatReduit, donnerUnTourNeuf, heroDuDuel } from './combatDeTest.testkit';
@@ -37,6 +37,8 @@ import { defenseEnCours } from './combat/oppositionDuCoup';
 import { jouerLaDefense } from './defenseReactive.testkit';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 import { lancerLAttaque } from './attaque.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
+import { poserLInventaire } from '../engine/items/pose';
 
 const effet = (...ops: GameOp[]): Flow => ({ kind: 'effet', effet: { type: 'ops', on: 'target', ops } }) as Flow;
 const sort = (id: string, rounds: number, ...ops: GameOp[]): SpellData =>
@@ -61,7 +63,7 @@ beforeEach(() => {
   seedBattleRng(2);
   const party = ['h1', 'h2'].map((id) => ({ ...heroDuDuel(), id, label: id }));
   [e1, e2] = combatReduit(banc, testScene(), party, 2).E.map((c) => c.id);
-  for (const c of s().battle!.combatants) c.wounds = blessuresDeBase(200, 200, c);
+  for (const c of s().battle!.combatants) poserLesBlessures(c, blessuresDeBase(200, 200, c));
 });
 const adversaires = (a: string, b: string) =>
   evalCondition({ kind: 'relation', who: 'target', is: 'adversaire' } as never, { caster: buildActorView(lu(a), CAT), target: buildActorView(lu(b), CAT) } as never, CAT);
@@ -223,7 +225,7 @@ describe('la fin du combat', () => {
   });
 
   it('le butin et les pertes lisent le camp de nature', () => {
-    lu(e1).items = [{ uid: 'it-butin', trappingId: 'dague', qualities: [] }] as never;
+    poserLInventaire(lu(e1), [{ uid: 'it-butin', trappingId: 'dague', qualities: [] }] as never);
     const butin = () => { let n = 0; return butinDesVaincus(vaincusADepouiller(s().battle!.combatants, ['ennemis'], new Set(), CAT), ((p: string) => `${p}-${n++}`) as never, CAT); };
     const pertes = () => pertesDuCombat(avantLesPertes([]), [{ ...lu('h2'), dead: true }], s().battle!.combatants, 'groupe', CAT);
     lu(e1).dead = true;

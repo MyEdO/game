@@ -18,7 +18,8 @@
       "dangerAvoid": 0.5,
       "cohesion": 1.5,
       "objectif": 3
-    }
+    },
+    "soutien": 3
   },
   {
     "id": "meute",
@@ -39,7 +40,8 @@
       "dangerAvoid": 0.5,
       "cohesion": 1.5,
       "objectif": 2
-    }
+    },
+    "soutien": 3
   },
   {
     "id": "racaille",
@@ -61,6 +63,7 @@
       "cohesion": 1.5,
       "objectif": 3
     },
+    "soutien": 3,
     "retreatBelow": 0.3333333333333333
   },
   {
@@ -82,7 +85,8 @@
       "dangerAvoid": 0.5,
       "cohesion": 3,
       "objectif": 4
-    }
+    },
+    "soutien": 3
   },
   {
     "id": "tirailleurs",
@@ -103,7 +107,8 @@
       "dangerAvoid": 1.2,
       "cohesion": 1.5,
       "objectif": 3
-    }
+    },
+    "soutien": 3
   },
   {
     "id": "artillerie",
@@ -124,7 +129,8 @@
       "dangerAvoid": 1.2,
       "cohesion": 1.5,
       "objectif": 2
-    }
+    },
+    "soutien": 3
   },
   {
     "id": "horde",
@@ -166,6 +172,7 @@
       "dangerAvoid": 0.5,
       "cohesion": 1.5,
       "objectif": 3
-    }
+    },
+    "soutien": 3
   }
 ]

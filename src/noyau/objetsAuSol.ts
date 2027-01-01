@@ -7,7 +7,8 @@
  */
 import { gacherLaVisee } from './visee';
 import { estIncessible } from '../engine/gages';
-import type { EntreeDuJournal, RaisonDuRefus, SourceDuFait } from '../engine/journal';
+import type { EntreeDuJournal, SourceDuFait } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { applyOps } from '../engine/ops';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
@@ -21,6 +22,7 @@ import { allongeDeLaPrise } from '../engine/items/reception';
 import { itemLabel } from '../engine/items/don';
 import { lacherLaTenue } from '../engine/items/lacher';
 import { refusDOter } from '../engine/items/mecanisme';
+import { poserLInventaire } from '../engine/items/pose';
 import { entreeDeFait, type Applique } from '../engine/faits';
 import { receveurDuLot, refusDEquiperLHomme, refusDePrendreALHomme, type EtatDesRangs } from './lieutenants';
 import type { Get, Set } from './flowTypes';
@@ -188,13 +190,13 @@ export function appliquerJusquAuSol(get: Get, set: Set, c: Combatant, ops: GameO
   const [decor, lot] = Object.entries(get().objetsAuSol).find(([, l]) => l.some((i) => uids.includes(i.uid))) ?? [];
   if (decor === undefined || !lot) return applyOps(c, ops, ctx);
   if (ops.some((o) => o.op === 'horsDuMonde')) {
-    c.items = [...(c.items ?? []), ...structuredClone(lot)];
+    poserLInventaire(c, [...(c.items ?? []), ...structuredClone(lot)]);
     removeEntity(get, set, decor);
     return applyOps(c, ops, ctx);
   }
   const auSol = porteurDuLot(c, lot);
   const lignes = [...applyOps(auSol, ops.filter(joueLObjetVise), ctx), ...applyOps(c, ops.filter((o) => !joueLObjetVise(o)), ctx)];
-  set((e) => ({ objetsAuSol: { ...e.objetsAuSol, [decor]: auSol.items ?? [] } }));
+  set((e) => ({ objetsAuSol: { ...e.objetsAuSol, [decor]: [...auSol.items ?? []] } }));
   return lignes;
 }
 

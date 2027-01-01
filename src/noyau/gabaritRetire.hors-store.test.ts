@@ -1,16 +1,17 @@
 /** Un gabarit de créature qui cesse, et la faim qu'il fait vivre au personnage de la scène qui le porte. TT 10 l.195 ; LDB 18 l.335-341 */
+import { COND } from '../engine/etatsNommes';
 import { describe, expect, it } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { avanceEtapeCascade, naitreDOffice } from './cascade.testkit';
 import { lesDesA } from './battleRng.testkit';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { COND, projeterLesEtats } from '../engine/conditions';
-import { effectiveChar } from '../engine/characteristics';
+import { projeterLesEtats } from '../engine/conditions';
+import { effectiveChar, poserLesBlessures } from '../engine/characteristics';
 import { effectiveMovement } from '../engine/encumbrance';
 import type { Combatant } from '../engine/types';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import type { SceneEntity } from './monde/scene';
 import { ficheDuPnjDeScene, fichesGardees } from './monde/sceneNpc';
 import { profilDeStatbloc } from './pnjPriant.testkit';
@@ -69,7 +70,7 @@ describe('retirerGabarit', () => {
   it('ce que le personnage a vécu demeure : Blessures perdues, États, Trait et Caractéristique gagnés', () => {
     const banc = enScene('gabarit-affame');
     const c = lire(banc);
-    c.wounds = { ...c.wounds, current: c.wounds.current - 5 };
+    poserLesBlessures(c, { ...c.wounds, current: c.wounds.current - 5 });
     projeterLesEtats(c, [{ id: COND.enFlammes, value: 1 }]);
     c.traits = [...c.traits ?? [], { id: 'trait-gagne' }];
     c.characteristics['capacite-de-combat'] += 3;

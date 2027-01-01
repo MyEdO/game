@@ -7,11 +7,12 @@ import { FLOW_VERBS, NOM_DU_VERBE_DE_JET, type RollVerb } from './flowVerbs';
 import { intentAllowedFor, seatInfluences } from './netOwnership';
 import { modalOwnerOf } from './modalArbiter';
 import { GUEST_INTENTS } from './intentionsDeSiege';
-import { etatInitialDuJeu, type Jeu } from './etat';
+import { type Jeu } from './etat';
 import { etapeDIncantation } from './incantation.testkit';
 import { cascadeDeTest } from './cascade.testkit';
 import { REGLAGES_DE_L_INCANTATION, REGLAGES_DU_JET, type DeclarationDuReglage } from './reglagesDuJet';
 import { cascadeDuTest } from './testDeScene.testkit';
+import { etatInitialDuJeu } from './etatInitial';
 
 const { compagnies, compagnieDuGroupe, detenus } = etatInitialDuJeu();
 

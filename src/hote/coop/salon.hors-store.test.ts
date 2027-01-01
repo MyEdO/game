@@ -10,13 +10,14 @@ import { FakeSocket, instantanesAuSiege, portsDuTest, roomOuverte, stockageEnMap
 import { PROTOCOL_VERSION, parseMessage, serializeMessage } from './protocol';
 import { ouvrirLeBanc, type Banc } from '../../noyau/banc.testkit';
 import { appliquerLInstantane, buildDeLaCoop, instantaneDeLaCoop } from '../../noyau/coop';
-import { etatInitialDuJeu, initialNet } from '../../noyau/etat';
+import { initialNet } from '../../noyau/etat';
 import { appliquerLIntentionDUnSiege } from '../../noyau/intentionsDeSiege';
 import { poserLeCombat } from '../../noyau/combatOrParty.testkit';
 import { decidingSeat } from '../../noyau/netOwnership';
 import { armeDeTest } from '../../engine/objetsDeTest.testkit';
 import { t } from '../../i18n';
 import { composerLeJeu } from '../catalogue';
+import { etatInitialDuJeu } from '../../noyau/etatInitial';
 
 const BASE = 'http://localhost:8787';
 
@@ -132,7 +133,7 @@ describe('salon — l’hôte', () => {
   it('lien au relais perdu, un invité assis : un seul avis, celui de l’hôte, à `aviser` ; la session finie', async () => {
     const ws = await hoteAvecUnInvite();
     ws.dropFromServer(4404, 'room inconnue');
-    expect(avis).toEqual([t('coop.hote.lienPerdu')]);
+    expect(avis).toEqual(['Coop : Partie inconnue ou expirée.']);
     expect(banc.getState().net).toEqual(initialNet());
   });
 
@@ -279,17 +280,17 @@ describe('salon — l’invité', () => {
     expect(intentionsEmises(ws)).toEqual(['marquerLesIndices']);
   });
 
-  it('fatal du relay une fois assis : sa raison va à `aviser`, la session finie', async () => {
+  it('fatal du relay une fois assis : son motif, rédigé ici, va à `aviser`, la session finie', async () => {
     const ws = await inviteAssis();
     ws.dropFromServer(4404, 'room inconnue');
-    expect(avis).toEqual([t('coop.reason', { reason: 'room inconnue' })]);
+    expect(avis).toEqual(['Coop : Partie inconnue ou expirée.']);
     finie();
   });
 
-  it('fatal du relay sans raison, une fois assis : le refus du relais va à `aviser`', async () => {
+  it('fatal du relay sous un code inconnu, une fois assis : le refus du relais va à `aviser`', async () => {
     const ws = await inviteAssis();
-    ws.dropFromServer(4404, '');
-    expect(avis).toEqual([t('coop.reason', { reason: t('coop.relais.refusee') })]);
+    ws.dropFromServer(4999, 'une raison du serveur');
+    expect(avis).toEqual(['Coop : Connexion refusée.']);
     finie();
   });
 
@@ -299,7 +300,7 @@ describe('salon — l’invité', () => {
       FakeSocket.last!.dropFromServer(1006, '');
       await vi.advanceTimersByTimeAsync(10_000);
     }
-    expect(avis).toEqual([t('coop.reason', { reason: t('coop.hote.lienPerdu') })]);
+    expect(avis).toEqual(['Coop : Connexion au service perdue, session terminée.']);
     finie();
   });
 

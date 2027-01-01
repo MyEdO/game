@@ -21986,9 +21986,9 @@
           "kind": "test",
           "test": {
             "skill": {
-              "id": "savoir",
-              "spec": "region"
+              "id": "savoir"
             },
+            "duLieu": true,
             "difficulty": "complexe",
             "chacun": "unSuffit"
           },

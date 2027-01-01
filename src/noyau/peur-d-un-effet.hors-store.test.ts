@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { draineCascade, draineEtapes, type PoseDe } from './cascade.testkit';
 import { changerLesZones } from './effets/echeances';
-import { jouerLesFinsDEffet } from './combat/triggeredTest';
+import { jouerLesFinsDEffet } from './combat/testsSubis';
 import { advanceTurn } from './combat/passageDuTour';
 import { applyCast } from './combat/resolutionDuSort';
 import { checkBattleOver } from './combat/finDeCombat';
@@ -16,7 +16,6 @@ import { crochetDeLaFrayeur } from './combat/crochets';
 import { effectiveSpellOf } from './combat/surincantation';
 import { fearedSourcesTowards } from './combat/deplacement';
 import { PASSE } from './laissezPasser.testkit';
-import { emptyScene } from './monde/scene';
 import { sourcePsyAuCombat } from './monde/porteurs';
 import { discTiles } from './monde/zones';
 import { sortDeTest } from './sortDeTest.testkit';
@@ -37,6 +36,8 @@ import { garanti } from '../lib/garanti';
 import { idDEtiquetteDeSort } from '../lib/entityId';
 import type { Coeur } from '../engine/modeleDeProgression';
 import type { Combatant, EffectSource } from '../engine/types';
+import { poserLInventaire } from '../engine/items/pose';
+import { emptyScene } from './monde/sceneNeuve';
 
 const peur = (indice: number) => ({ kind: 'effet', effet: { type: 'ops', on: 'target', ops: [opPsy.pose('peur', { indice })] } });
 /** VDM 51 l.136 */
@@ -383,7 +384,7 @@ describe('la cible ne se garde que d’un Sort qui joue quelque chose sur elle a
   const couvrir = (coeur: Coeur, id: string, porte: Partial<Combatant>): [string | undefined, string[]] => {
     combat(coeur, { important: true, ...porte });
     const obsidienne = porte.fate ? [] : [{ ...itemFromTrappingById('pierre-d-obsidienne', idsDeTest, undefined, undefined, g().catalogue)!, equipped: true }];
-    relu('cible').items = obsidienne;
+    poserLInventaire(relu('cible'), obsidienne);
     recomputeLoadout(relu('cible'), g().catalogue);
     const sort = garanti(effectiveSpellOf({ spellId: id }, relu('auteur'), g().catalogue), id, 'sort');
     applyCast(banc.getState, banc.setState, PASSE, relu('auteur'), [relu('cible')], sort, { cast: true, roll: 10, target: 90, sl: drFixe(4), isCritical: false, isFumble: false }, false, undefined,

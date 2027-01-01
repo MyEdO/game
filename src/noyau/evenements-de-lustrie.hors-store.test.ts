@@ -23,20 +23,21 @@ import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { etablissementDeTest, lieuDeTest, regionDeTest } from '../engine/lieuDeTest.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { avecLaPosition } from './compagnies';
-import { emptyScene } from './monde/scene';
 import { runFlow } from './effets/effets';
 import { avanceEtapeCascade, draineCascade, draineEtapes, type PoseDe } from './cascade.testkit';
 import { ravitaillementDuLieu, structuresVacantes } from '../engine/croissances';
 import { refusDeBatir } from './developpement';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { placeServiceSchema } from '../data/schemas/defs-scenes/worldmap';
-import { evalCondition, type Condition } from '../engine/flowCore';
+import { evalCondition } from '../engine/conditionsDuFlux';
+import { type Condition } from '../engine/flowCore';
 import { tenantDe } from '../engine/factions';
 import { cleDuNoeud } from '../data/schemas/grammaire/lieu';
 import { bourseOf } from '../engine/bourse';
 import { fromBrass, toBrass } from '../engine/money';
 import { estVivante } from '../engine/possession';
 import { conditionCtxDe, creditBourse } from './bourseFlow';
+import { verserEnBourse, SOURCE_DE_TEST } from './bourse.testkit';
 import type { FavorLevel } from '../engine/favor';
 import { refusDeLOffreDuService, servicesDuLieu } from './lieuFlow';
 import { devisDeCloture } from './verdictsDInterlude/cloture';
@@ -56,6 +57,7 @@ import type { Combatant } from '../engine/types';
 import type { MapPlace, PlaceService, WorldMap } from './worldMap';
 import type { IdDeRegion } from '../lib/idDeLieu';
 import { BETE_DE_FIXTURE, LIVRE_DE_LA_BETE } from './betesDeFixture.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 const source = { book: 'lustria', page: 213 };
 const CROISSANCE = 'colonie-de-fixture';
@@ -632,7 +634,7 @@ describe('les Faveurs situées et la dette rappelée (Lustria 87 l.31, l.83)', (
     const extorquer = (...reponses: ('oui' | 'non')[]) => {
       const banc = monter({ services: etablissements(FERME, 1) });
       draineCascade(ouvrir(banc).getState, 50, poser());
-      creditBourse(banc.getState, banc.setState, 'colon', fromBrass(4800));
+      verserEnBourse(banc.getState, banc.setState, 'colon', fromBrass(4800));
       jouer(banc, extorsion);
       draineCascade(banc.getState, 20, undefined, () => reponses.shift());
       return [4800 - toBrass(bourseOf(banc.getState().party[0])), banc.getState().favors.map((f) => [f.niveau, f.sens, f.owedTo, f.lieu]), colonie(banc).services?.length ?? 0];
@@ -671,7 +673,7 @@ describe('une période entre deux aventures tient trois semaines du tour de camp
   /** Le banc d'une colonie, au tour de campagne quand `auTour`. */
   const debut = (auTour: boolean, o: Parameters<typeof monter>[0] = {}): Banc => {
     const banc = monter(o);
-    creditBourse(banc.getState, banc.setState, 'colon', fromBrass(48_000));
+    creditBourse(banc.getState, banc.setState, 'colon', fromBrass(48_000), SOURCE_DE_TEST);
     if (auTour) banc.setState((s) => ({ tourDeCampagne: premierTour(s.gameTime, 1) }));
     return banc;
   };

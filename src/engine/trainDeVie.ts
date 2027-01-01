@@ -8,7 +8,7 @@ import { t } from '../i18n';
 import { modeleDe } from './modeleDeProgression';
 import { statusBudgetBrass, type Status } from './money';
 import { decalerLeStatut, standingsAGravir, statutTenu, type PorteurDeStatut } from './social';
-import { semainesCompletes } from './clock';
+import { joursParSemaine, semainesCompletes } from './clock';
 import { effetActif } from './conditions';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { regle, regleActive, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -39,6 +39,7 @@ export const MOTIFS_DE_DEPENSE = {
   amende: false,
 } as const satisfies Record<string, boolean>;
 
+/** Un motif de dépense du train de vie, parmi `MOTIFS_DE_DEPENSE`. */
 export type MotifDeDepense = keyof typeof MOTIFS_DE_DEPENSE;
 
 /** Une semaine jugée : `manque` (en sous de cuivre) si elle est restée sous le seuil, absent si elle est tenue. */
@@ -68,6 +69,9 @@ export function coutDUnJour(h: PorteurDeStatut, cat: Catalogue = catalogueDuProc
   const { tier, standing } = statutTenu(h, cat);
   return Math.ceil(statusBudgetBrass(tier, standing) / 2);
 }
+
+/** Ce que lui coûte une semaine (`coutDUnJour`), en sous de cuivre. LDB 57 l.36 */
+export const coutDUneSemaine = (h: PorteurDeStatut, cat: Catalogue): number => coutDUnJour(h, cat) * joursParSemaine(cat);
 
 /** Le compte ouvert de `h`, ou un compte neuf sur la semaine du premier jour qu'il comptera, le lendemain du dernier
  *  jour d'entretien `dernierJour`. */

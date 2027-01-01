@@ -5,14 +5,15 @@
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { poserLeDataset } from '../../data/datasetDeTest.testkit';
-import { resolveMelee } from '../../engine/combat';
+import { resolveMelee } from '../../engine/toucheResolue';
 import { blessuresDeBase, combattantDeTest } from '../../engine/combattantDeTest.testkit';
 import { poserLElan } from '../../engine/elan';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { itemFromTrappingById } from '../../engine/items/gabarit';
 import { recomputeLoadout } from '../../engine/items/armesDuPorteur';
-import { drDesEffets, drPassifs, isOutOfAction } from '../../engine/conditions';
-import { evaluateMissile } from '../../engine/magic';
+import { drDesEffets, drPassifs } from '../../engine/porteeDUnTest';
+import { isOutOfAction } from '../../engine/poseDesEtats';
+import { evaluateMissile } from '../../engine/testDeMagie';
 import { drFixe } from '../../engine/tests.testkit';
 import type { SpellData } from '../../data';
 import { resolveQualities } from '../../engine/qualities/dispatch';
@@ -27,14 +28,16 @@ import { draineCascade } from '../cascade.testkit';
 import { donnerUnTourNeuf, reluDans } from '../combatDeTest.testkit';
 import { applyCast } from './resolutionDuSort';
 import { jouerLaManoeuvre } from './passive';
-import { cliquerSurLeCombattant } from '../combatOrParty';
+import { cliquerSurLeCombattant } from '../combatOrParty.testkit';
 import { humanizeRefus } from '../codex/refus';
-import type { BattleState } from '../etat';
-import { emptyScene } from '../monde/scene';
+import type { BattleState } from '../etatDeBataille';
 import { jouerLeTourDeLIA } from '../ouvertureDuTour.testkit';
 import { sortDeTest } from '../sortDeTest.testkit';
 import { PASSE } from '../laissezPasser.testkit';
 import { lancerLAttaque } from '../attaque.testkit';
+import { poserLesBlessures } from '../../engine/characteristics';
+import { poserLInventaire } from '../../engine/items/pose';
+import { emptyScene } from '../monde/sceneNeuve';
 
 const SOURCE = { book: 'livre-de-base', page: 0 };
 /** Le Don d'un autre dieu, à une autre ouverture : l'Avantage tenu. */
@@ -57,9 +60,9 @@ const cat = () => g().catalogue;
 
 function de(id: string, camp: 'groupe' | 'ennemis', x: number, y: number): Combatant {
   const c = combattantDeTest({ id, label: id, camp, pos: { x, y }, movement: 4, characteristics: { 'capacite-de-combat': 60, agilite: 50, initiative: 40, endurance: 30, force: 30, 'force-mentale': 30, sociabilite: 30 }, weapons: [], groups: ['elfe', 'elfe-noir'], fortune: 2 } as never);
-  c.items = [{ ...itemFromTrappingById('arme-simple', idsDeTest)!, uid: `arme-${id}`, equipped: true, hand: 'main' } as never];
+  poserLInventaire(c, [{ ...itemFromTrappingById('arme-simple', idsDeTest)!, uid: `arme-${id}`, equipped: true, hand: 'main' } as never]);
   recomputeLoadout(c, cat());
-  c.wounds = blessuresDeBase(200, 200, c);
+  poserLesBlessures(c, blessuresDeBase(200, 200, c));
   return c;
 }
 /** H, fidèle de Khaine et maître de `dons`, au contact de E, le tour à H. */
@@ -78,7 +81,7 @@ beforeEach(() => dresser(['dard-de-khaine']));
 /** H frappe E de son arme et perd l'Avantage gagné : il touche E à la tête, sa défense manquée ; `mortel`, E est à une Blessure. */
 function frapper(mortel = false): void {
   donnerUnTourNeuf(banc, 'H');
-  if (mortel) { const e = reluDans(g, E); e.wounds = { ...e.wounds, current: 1 }; }
+  if (mortel) { const e = reluDans(g, E); poserLesBlessures(e, { ...e.wounds, current: 1 }); }
   g().armerLAttaque('arme');
   lesDesA(5, 10, () => {
     cliquerSurLeCombattant(g, 'E', { confirm: true });
@@ -158,13 +161,13 @@ describe('la mise à mort ouvre par la seule Compétence de Corps à corps', () 
     if (voie === 'en mêlée') frapper(true);
     else {
       const e = reluDans(g, E);
-      e.wounds = { ...e.wounds, current: 1 };
+      poserLesBlessures(e, { ...e.wounds, current: 1 });
       if (voie === 'd’un sort') {
         applyCast(g, banc.setState, PASSE, h, [e], PROJECTILE, evaluateMissile(h, e, PROJECTILE, { cast: true, roll: 44, target: 60, sl: drFixe(4), isCritical: false, isFumble: false }, undefined, 0, cat()), true);
       } else {
         donnerUnTourNeuf(banc, 'H');
         h.engagedWith = []; e.engagedWith = [];
-        h.items = [{ ...itemFromTrappingById('arc-court', idsDeTest)!, uid: 'arc-H', equipped: true, hand: 'main' }, { ...itemFromTrappingById('fleche', idsDeTest)!, uid: 'fleches-H', qty: 5 }] as never;
+        poserLInventaire(h, [{ ...itemFromTrappingById('arc-court', idsDeTest)!, uid: 'arc-H', equipped: true, hand: 'main' }, { ...itemFromTrappingById('fleche', idsDeTest)!, uid: 'fleches-H', qty: 5 }] as never);
         h.skills = [{ id: 'projectiles', spec: 'arc', characteristic: 'capacite-de-tir', advances: 60 }] as never;
         h.loadouts = undefined; h.activeLoadoutId = undefined;
         recomputeLoadout(h, cat());

@@ -1,5 +1,6 @@
 /** Les gestes de la monture et de l'appareil. */
-import { altitudeDuDecollage, appareilAuxCommandes, atteindreLAltitude, changerDAltitude, prendreLeMouvementDuPilote } from '../../airVoyageFlow';
+import { altitudeDuDecollage } from '../../airVoyageFlow';
+import { appareilAuxCommandes, atteindreLAltitude, changerDAltitude, prendreLeMouvementDuPilote } from '../../altitudeDuVol';
 import { altitudeDuMouvement } from '../../shipManeuver';
 import type { Get, Set } from '../../flowTypes';
 import type { FabriqueDuNoyau } from '../../machinerieDuNoyau';

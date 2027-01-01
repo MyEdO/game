@@ -7,6 +7,7 @@
 import type { IssuesDuJet } from '../data/schemas/catalogue/enjeux';
 import type { IdDeMotif } from '../data/schemas/motifs';
 import { garanti } from '../lib/garanti';
+import { libelleDeLaValeur } from './proseDeRangee';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import { favorLevelSchema } from '../data/schemas/grammaire/valeurs/recolte';
 import {
@@ -55,7 +56,7 @@ import type {
 import type { Banniere } from './campDuCombattant';
 import { sensDeLaDate } from './ficheDePnj';
 import type { ArgumentDuGeste, GesteDeLaFenetre } from './gestes';
-import type { EtatPourLaProjection } from './projection';
+import type { EtatPourLaProjection } from './formesDeLaProjection';
 import type { AnySlot } from './sauvegardes';
 import { jsonCanonique } from '../lib/jsonCanonique.mjs';
 import { t } from '../i18n';
@@ -101,6 +102,8 @@ export interface Ligne {
   /** Ce que le récit du groupe tait : un fait du tour où ni lui ni son lieu n'ont part, l'ordre qu'il vient de donner, des
    *  tirages, ce qui arrive au membre d'une autre compagnie. MyEdO/game#7827 ; MyEdO/game#7875 */
   horsRecit?: true;
+  /** Le texte est la prose d'un livre ou d'une campagne, en Markdown. #6744 */
+  markdown?: true;
   /** Le code d'une partie en ligne, que le texte dit dans sa phrase. */
   code?: string;
   /** Le joueur d'un siège de la table en ligne, que le texte nomme avec son état. */
@@ -340,8 +343,12 @@ export interface Bouton {
    *  outils ; à l'exploration, une chose de la scène (`champ`), un geste du groupe (`gestes`), un écran à ouvrir
    *  (`ecrans`) ou le retour au lieu (`retour`). */
   place?: 'action' | 'situation' | 'gestes' | 'outils' | 'champ' | 'etat' | 'fin' | 'ecrans' | 'retour';
+  /** ce que l'offre prend au tour de l'actif, en un mot ; absent : rien. */
+  cout?: string;
+  /** l'id du choix de la barre que sa pression ouvre, plusieurs cibles s'offrant à son geste. */
+  ouvre?: string;
   /** l'id de ce où s'ancre l'offre qu'il joue : l'entité du champ de sa pastille (`place` `champ`), l'État de l'actif
-   *  (`place` `etat`), le lieu de la carte où mène un départ, le héros qu'il poste ou qui le joue à la bataille. */
+   *  (`place` `etat`), le jeu d'armes qu'il prend, le lieu de la carte où mène un départ, le héros qu'il poste ou qui le joue à la bataille. */
   sur?: string;
   /** le lieu de la ville où l'interlude le joue (`LieuDuGeste`). */
   lieu?: LieuDuGeste;
@@ -383,6 +390,8 @@ export interface Choix {
   apercu?: Apercu;
   /** la famille de la catégorie dont il liste les entrées, qui la précède au fil du Compendium. */
   famille?: string;
+  /** ce que l'offre prend au tour de l'actif (`Bouton.cout`). */
+  cout?: string;
   /** la place de la barre de l'actif où se dessine l'offre qu'il choisit (`Bouton.place`). */
   place?: NonNullable<Bouton['place']>;
   /** le lieu de la ville où l'interlude le joue (`LieuDuGeste`). */
@@ -708,7 +717,7 @@ const valeurRecommandee = (g: GesteDeLaFenetre): ValeurDeLArgument | undefined =
  *  geste et la valeur sérialisée, ne dépend pas de son rang ni de son libellé. `focus` : la valeur qui le prend. */
 const valeursDuChoix = (g: GesteDeLaFenetre, a: ArgumentDuGeste, focus?: ValeurDeLArgument): Bouton[] =>
   (a.valeurs ?? []).map((v): Bouton => ({
-    type: 'bouton', id: `${g.cle}/${typeof v.valeur === 'object' && v.valeur !== null ? canoniqueDeLObjet(v.valeur) : jsonCanonique(v.valeur)}`, libelle: v.libelle, jeu: { type: g.verbe, args: argumentsAvec(g, a.nom, v.valeur) },
+    type: 'bouton', id: `${g.cle}/${typeof v.valeur === 'object' && v.valeur !== null ? canoniqueDeLObjet(v.valeur) : jsonCanonique(v.valeur)}`, libelle: libelleDeLaValeur(v), jeu: { type: g.verbe, args: argumentsAvec(g, a.nom, v.valeur) },
     presse: estPressee(a, v.valeur), focus: v === focus, detail: v.detail ?? (v.valeur === true ? a.note : null), touche: null, refus: v.refus ?? g.raison, ...(v.exige ? { exige: v.exige } : {}),
   }));
 
@@ -733,7 +742,7 @@ function saisie(id: string, a: ArgumentDuGeste): Saisie {
   switch (a.saisie) {
     case 'fixe': return { ...base, type: 'fixe', valeur: a.valeur };
     case 'choix':
-    case 'selection': return { ...dite, type: 'saisieChoix', attente: attenteDuChoix(dite.libelle), valeurs: (a.valeurs ?? []).map((v) => ({ libelle: v.libelle, ...(v.detail ? { detail: v.detail } : {}), valeur: v.valeur, presse: estPressee(a, v.valeur), refus: v.refus })) };
+    case 'selection': return { ...dite, type: 'saisieChoix', attente: attenteDuChoix(dite.libelle), valeurs: (a.valeurs ?? []).map((v) => ({ libelle: libelleDeLaValeur(v), ...(v.detail ? { detail: v.detail } : {}), valeur: v.valeur, presse: estPressee(a, v.valeur), refus: v.refus })) };
     case 'nombre': {
       const bornes = a.bornes ? { min: a.bornes.min, max: a.bornes.max, pas: a.bornes.pas ?? 1 } : SANS_BORNE;
       return { ...dite, type: 'saisieNombre', valeur: typeof a.valeur === 'number' ? a.valeur : Math.min(Math.max(0, bornes.min), bornes.max), ...bornes };
@@ -777,3 +786,6 @@ export function elementsDesGestes(gestes: readonly GesteDeLaFenetre[]): (Bouton 
     }
   });
 }
+
+/** Les éléments (ou les rangées) d'une zone, chacun à sa place : son id, unique dans sa zone. */
+export const places = <E extends { id: string }>(zone: readonly E[]): ReadonlyMap<string, E> => new Map(zone.map((e) => [e.id, e]));

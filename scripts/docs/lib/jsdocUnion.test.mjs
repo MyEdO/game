@@ -203,6 +203,18 @@ test('BOM : rôles alias, membres et exports gardent leurs positions originales 
   } finally { rmSync(dossier, { recursive: true, force: true }) }
 })
 
+test('fileExports compte une fonction surchargée pour un export, au rôle de sa première signature', () => {
+  const dossier = mkdtempSync(join(tmpdir(), 'jsdoc-surcharge-'))
+  try {
+    const chemin = join(dossier, 'module.ts')
+    writeFileSync(chemin, '/** Double. */\nexport function f(x: string): string;\nexport function f(x: number): number;\nexport function f(x: any): any { return x }\nexport function g(): void {}')
+    assert.deepEqual(fileExports(chemin), [
+      { name: 'f', file: chemin, line: 2, role: 'Double.', kind: 'function' },
+      { name: 'g', file: chemin, line: 5, role: null, kind: 'function' },
+    ])
+  } finally { rmSync(dossier, { recursive: true, force: true }) }
+})
+
 test('cleanup zod : une erreur de lecture après résolution sémantique reste observable', () => {
   const dossier = mkdtempSync(join(tmpdir(), 'zod-native-'))
   try {

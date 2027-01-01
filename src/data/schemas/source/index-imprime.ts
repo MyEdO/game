@@ -8,7 +8,8 @@
 // capitale est un en-tête de lettre ; une cellule sans numéro final est un terme REPLIÉ, complété
 // par la cellule suivante de la même colonne, d'une ligne à l'autre comme d'une table à l'autre.
 // Une cellule vide ne porte rien. Un terme replié qui ne trouve jamais sa page est une ERREUR.
-import { cellulesDe, estLigneDeTable, estSeparateur, stripSpans } from './decoupe.ts';
+import { cellulesDe, estSeparateur } from './decoupe/table.ts';
+import { estLigneDeTable, stripSpans } from './decoupe/bloc.ts';
 
 /** Formes d'un index imprimé dans une LANGUE : mesurées sur le corpus, jamais écrites par livre. */
 export interface MotifsDIndexImprime {

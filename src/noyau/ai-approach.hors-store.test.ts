@@ -9,10 +9,10 @@ import type { Combatant } from '../engine/types';
 import { chebyshev } from '../engine/grid';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { seedBattleRng } from './battleRng';
-import { poserLEtat } from '../engine/conditions';
+import { poserLEtat } from '../engine/poseDesEtats';
 import { combattantDeTest, blessuresDeBase, type SurchargeDeCombattant } from '../engine/combattantDeTest.testkit';
 import { budgetsDAllure } from './refusDuTour';
-import type { BattleState } from './etat';
+import type { BattleState } from './etatDeBataille';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -47,7 +47,7 @@ function planFor(heroX: number, over: SurchargeDeCombattant = {}, chargeVersLui 
   const hero = C('groupe', 'h', heroX);
   const input: EnemyTurnInput = { enemy, heroes: [hero], scene: scene(), env: { blocked: new Set([`${heroX},10`]) }, movement: 4, manoeuvresSurSoiOffertes: [], spells: [] };
   const action = chooseEnemyAction(input);
-  return { enemy, hero, ...aiApproachPlan(input, action, budgetsDuJoueur(enemy, hero, BUDGETS_M4), () => chargeVersLui), action };
+  return { enemy, hero, ...aiApproachPlan(input, action, budgetsDuJoueur(enemy, hero, BUDGETS_M4), () => chargeVersLui, () => 0), action };
 }
 
 describe('aiApproachPlan — Charge à portée de Course / Course au-delà', () => {
@@ -57,7 +57,7 @@ describe('aiApproachPlan — Charge à portée de Course / Course au-delà', () 
     const hero = C('groupe', 'h', 25);
     const input: EnemyTurnInput = { enemy, heroes: [hero], scene: scene(), env: { blocked: new Set(['25,10']) }, movement: 2, manoeuvresSurSoiOffertes: [], spells: [] };
     const action = chooseEnemyAction(input);
-    const { plan, allure } = aiApproachPlan(input, action, budgetsDuJoueur(enemy, hero, { charge: 4, course: 6 }), () => 4);
+    const { plan, allure } = aiApproachPlan(input, action, budgetsDuJoueur(enemy, hero, { charge: 4, course: 6 }), () => 4, () => 0);
     expect(allure).toBe('marche');
     expect(plan).toBe(action);
   });
@@ -86,6 +86,16 @@ describe('aiApproachPlan — Charge à portée de Course / Course au-delà', () 
     const to = (plan as { to: { x: number; y: number } }).to;
     const toWalk = (action as { to: { x: number; y: number } }).to;
     expect(to.x).toBeGreaterThan(toWalk.x); // porte plus loin que le plan de Marche
+  });
+
+  it('ne court pas finir seul à portée de charge de deux adversaires, sauf soutenu ou sans se soucier des siens', () => {
+    const allure = (heros: number[], over: SurchargeDeCombattant = {}, soutien?: number, porteeDeCharge = 8) => {
+      const enemy = C('ennemis', 'e', 2, over);
+      const heroes = heros.map((x) => C('groupe', `h${x}`, x)), squad = soutien === undefined ? [] : [C('ennemis', 'a', soutien)];
+      const input: EnemyTurnInput = { enemy, heroes, squad, scene: scene(), env: { blocked: new Set([...heroes, ...squad].map((c) => `${c.pos!.x},10`)) }, movement: 4, manoeuvresSurSoiOffertes: [], spells: [] };
+      return aiApproachPlan(input, chooseEnemyAction(input), BUDGETS_M4, () => 8, () => porteeDeCharge).allure;
+    };
+    expect([allure([18, 20]), allure([18]), allure([18, 20], {}, 13), allure([18, 20], {}, undefined, 2), allure([18, 20], { aiDoctrine: 'horde' })]).toEqual(['marche', 'course', 'course', 'course', 'course']);
   });
 
   it('Engagé : jamais de re-planification (ni Charge étendue ni Course)', () => {

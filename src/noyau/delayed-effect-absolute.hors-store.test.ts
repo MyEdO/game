@@ -8,6 +8,7 @@ import { scheduleAt, dayIndex, toDate, fromDate, MINUTES_PER_DAY, minutesUntilNe
 import type { Effect } from '../data/schemas/defs-scenes/effets';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -48,7 +49,7 @@ describe('delayedEffect — échéance en JOURS via le store réel', () => {
 
   function lonePartyAt(wounds: number) {
     const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'A', seed: 1 });
-    h.wounds = blessuresDeBase(wounds, wounds, h);
+    poserLesBlessures(h, blessuresDeBase(wounds, wounds, h));
     banc.setState({ party: [h] });
     return h;
   }

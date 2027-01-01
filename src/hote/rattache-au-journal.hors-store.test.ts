@@ -3,7 +3,6 @@ import { applyCriticalToTarget } from '../noyau/combat/critique';
 import { journaliser } from '../noyau/combatLog';
 import { ouvrirLeBanc, type Banc } from '../noyau/banc.testkit';
 import { seedBattleRng } from '../noyau/battleRng';
-import { emptyScene } from '../noyau/monde/scene';
 import type { EntreeDuJournal, LigneDuJournal } from '../noyau/index';
 import { resolveCritique } from '../engine/critical';
 import { lancerDuTableau } from '../engine/critical.testkit';
@@ -12,6 +11,7 @@ import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTes
 import type { Combatant } from '../engine/types';
 import { lignesDuJournal } from './ecran/ensemble';
 import { redigerLEntree } from './journal';
+import { emptyScene } from '../noyau/monde/sceneNeuve';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });

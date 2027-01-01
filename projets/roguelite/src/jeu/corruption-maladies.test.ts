@@ -1,9 +1,11 @@
+import { maladieDeclaree } from '../../../../src/engine/passifsDeMaladie';
 import { rendre } from '../../../../hotes/ancien/renduDAventure';
+import { dayIndex } from '../../../../src/noyau/index';
 import { describe, expect, it } from 'vitest';
 import { contractDisease } from '../../../../src/engine/disease';
 import { enJours } from '../../../../src/engine/maladie.testkit';
-import { HEAL_SKILL, maladieDeclaree, MINUTES_PER_DAY } from '../../../../src/noyau';
-import { aubeApresNuits, dayIndex, maladies, souillure, type Combatant, type Epreuve } from '../noyau';
+import { HEAL_SKILL, MINUTES_PER_DAY } from '../../../../src/noyau';
+import { aubeApresNuits, maladies, souillure, type Combatant, type Epreuve } from '../noyau';
 import { jouerLEpreuve } from '../noyau.testkit';
 import { ecranDuHeros } from '../ui/fiche';
 import {
@@ -19,10 +21,11 @@ import {
 import { poserLaBourse } from './bourse.testkit';
 import { poserLeNiveau } from './hameau.testkit';
 import { relireLaPartie } from './partie.testkit';
+import { poserLesBlessures } from '../../../../src/engine/characteristics';
 
 /** La compagnie épuisée : chacun sous la moitié de ses Blessures, la semaine d'attente s'ouvre. */
 function epuisee(e: PartieDuRoguelite): void {
-  for (const h of e.roster) h.c.wounds.current = 1;
+  for (const h of e.roster) poserLesBlessures(h.c, { ...h.c.wounds, current: 1 });
   expect(compagnieEpuisee(e)).toBe(true);
 }
 /** La maladie `id` contractée par le moteur, `incubation` jours d'incubation et `duree` jours de Durée. */
@@ -90,8 +93,15 @@ describe('« Je te renie ! » sans choix : le roguelite ne gère pas la Résilie
     const corrompt = { kind: 'effet', effet: { type: 'ops', ops: [{ op: 'corruption', amount: 1 }] } } as Epreuve['flux']['echec'];
     const autel: Epreuve = { label: 'Autel profané', flux: { ...fouille.flux, reussite: corrompt, echec: corrompt } };
     const r = jouerLEpreuve([heros], autel, 5);
-    const journal = r.journal.join(' ');
-    expect(journal).toContain(`${heros.label} mute :`);
+    expect(r.journal, 'le Test du seuil, joué en fenêtre, a sa ligne (MyEdO/game#6864)').toEqual([
+      `${heros.label} — Test de Perception Difficile (−2 DR) : 69/19, échec (DR −5, Échec Stupéfiant).`,
+      'Le groupe : Autel profané (Autel profané).',
+      `${heros.label} — Test de Résistance (Seuil de Corruption) Intermédiaire (+0 DR) : 78/34, échec (DR −4).`,
+      `${heros.label} : +1 Point de Corruption (total 6).`,
+      `${heros.label} : la Corruption déborde son seuil — Test de Résistance.`,
+      `${heros.label} : -3 Points de Corruption (total 3).`,
+      `${heros.label} mute : Langue pendante.`,
+    ]);
     expect(r.groupe[0].mutations).toHaveLength(1);
     expect(r.groupe[0].resilience).toBe(2);
   });

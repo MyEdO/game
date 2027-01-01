@@ -1,7 +1,7 @@
 /** La place à bord que vise un geste du registre d'actions. */
+import type { ActionCtx } from './gestesOfferts';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../engine/catalogueDu';
-import type { ActionCtx } from './actionRegistry';
 import { refusDEntrer } from './entree';
 import { inBattleId } from './monde/combatants';
 import { posteDeLaBataille } from './monde/shipPostes';

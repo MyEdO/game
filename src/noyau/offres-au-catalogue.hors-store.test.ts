@@ -2,16 +2,17 @@ import { expect, it } from 'vitest';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { AUX_ARMES_DE_TEST, catalogueDeTest, REGLES_DES_FLUX, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { blesseDeTest, combattantDeTest, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
-import { poserLEtat } from '../engine/conditions';
+import { poserLEtat } from '../engine/poseDesEtats';
 import { engage } from '../engine/engagement';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import type { Combatant } from '../engine/types';
-import { ACTION_CANDIDATES, offresDeLActif, refusDuGeste } from './actionRegistry';
+import { ACTION_CANDIDATES } from './actionRegistry';
+import { offresDeLActif, refusDuGeste } from './verbesDeLaBarre';
 import { ouvrirLeBanc } from './banc.testkit';
 import { CLE_D_OBJET, CLE_DE_SORT, poserDansBarre } from './dispositionConsole';
 import { emplacementsRapides } from './emplacementsRapides';
-import type { BattleState } from './etat';
+import type { BattleState } from './etatDeBataille';
 
 const SOURCE = { book: 'livre-de-base', page: 1 } as const;
 const SORT = 'sort-du-temoin';
@@ -164,8 +165,8 @@ it('lit l’icône de l’action et distingue les rangs vides de l’action disp
   const [sousA, sousB, retourA] = projeterLesCases();
   expect([sousA[0]?.icon, sousB[0]?.icon, retourA[0]?.icon]).toEqual(['action/incanter', 'drapeau/focalisation', 'action/incanter']);
   expect(retourA[3]).toEqual(sousA[3]);
-  expect(sousA[3]).toMatchObject({ entree: ACTION_MEMORISEE, label: 'Défensive du témoin', icon: 'drapeau/posture-defensive' });
-  expect(sousB[3]).toEqual({ entree: ACTION_MEMORISEE, label: 'defensive', sort: null, icon: 'interface/interdit', geste: null, refus: { motif: 'plusEnMain' }, armee: false });
+  expect(sousA[3]).toMatchObject({ entree: ACTION_MEMORISEE, label: 'Défensive du témoin', icon: 'drapeau/posture-defensive', economie: 'action' });
+  expect(sousB[3]).toEqual({ entree: ACTION_MEMORISEE, label: 'defensive', sort: null, icon: 'interface/interdit', geste: null, refus: { motif: 'plusEnMain' }, armee: false, aChoisir: false, economie: 'aucun' });
   for (const cases of [sousA, sousB, retourA]) {
     expect(cases).toHaveLength(6);
     expect([cases[1], cases[4], cases[5]]).toEqual([null, null, null]);

@@ -15,7 +15,12 @@ import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps'
 import { cibleDeRef, estCibleType, identiteDeCiblage } from '../psych/ciblage';
 import { type PsychAffliction, effectivePsychTraits, isFrenzyCapable, psychologiesIgnorees } from '../psychology';
 import { type Catalogue, entreeDe, libelleDe } from '../../data/schemas/catalogue/catalogue';
-import { effetActif, effetsAPenitence, immuniseALEtat, isConditionLocked, pionsRetirables, porteursDeLEtat, type retirerLesPions } from '../conditions';
+import {
+  effetActif,
+  effetsAPenitence,
+  porteursDeLEtat,
+} from '../conditions';
+import { immuniseALEtat, isConditionLocked, pionsRetirables, type retirerLesPions } from '../poseDesEtats';
 import { type OpsCtx, estUnSoin, limitesDuSoin, sourceDuCtx } from './contexte';
 import type { PerSL } from './formules';
 import { resolveFormula, slBonus } from '../formule';
@@ -48,9 +53,15 @@ import { traitsAccordesPar } from '../grantedTraits';
 import { t } from '../../i18n';
 import { porteurDIvresse } from '../drunkenness';
 import { peutEtreRanime } from '../fortune';
-import { infectionsActives, maladieSansRemede } from '../disease';
+import { infectionsActives, maladieSansRemede } from '../cycleDesMaladies';
 import { occurrenceARegenerer } from '../regeneration';
-import { fractureAAbreger, guerieParUnSoinDeCritique, lesionAAbreger } from '../trauma';
+import {
+  fractureAAbreger,
+  lesionAAbreger,
+  protheseAPoser,
+  surgeryTraumas,
+} from '../trauma';
+import { guerieParUnSoinDeCritique } from '../evolutionDesTraumas';
 import { ouvrageAAmeliorer } from '../activities';
 import { MINUTES_PER_DAY } from '../clock';
 import { campOf } from '../relations';
@@ -60,7 +71,7 @@ import { blessuresDExposition } from '../passifsDePrivation';
 import { exemplaireSansEffet } from '../items/don';
 import { trappingDuCatalogue } from '../items/naissance';
 import { paUnParUn } from '../armourBypass';
-import { deitySkills, focaliseEncore, priestCult } from '../magic';
+import { deitySkills, focaliseEncore, priestCult } from '../canauxDeMagie';
 import { degatsSubis } from '../repair';
 import { acquisAPerdre, acquisDesigne } from '../acquisPerdus';
 import { dejaCompte, etatDeLaJauge, jaugeDuCatalogue, tientLaJauge } from '../jauges';
@@ -74,7 +85,7 @@ import { DIR8_ORDER } from '../../geometry/dir8';
 import { objetsAuMonde } from '../capabilities';
 import { garanti } from '../../lib/garanti';
 import { isObjet } from '../structures';
-import { attendUnArgument } from '../flowCore';
+import { attendUnArgument } from '../marcheDuFlux';
 
 /** Rang dans `c.psychTraits` du Trait que retire `o` : l'instance visée (type et Cible), sinon le premier Trait
  *  du type nommé, sinon le premier porté ; −1 si aucun. */
@@ -458,7 +469,8 @@ export function opSansObjet(c: Combatant, o: GameOp, ctx: ContexteDeRetrait): Ra
     case 'muerLaMaladie': return maladiesAGuerir(c, o.disease.id, undefined, cat).length ? null : { op: 'cureDisease' };
     case 'cureCriticalWound':
       if (o.sequelle) return (c.traumas ?? []).some((tr) => tr.traumaId === o.sequelle!.id) ? null : { op: 'cureCriticalWound' };
-      return (o.regeneration ? occurrenceARegenerer(c) !== undefined : (c.caracteristiquesPerdues ?? []).some((p) => p.regain.soinDeCritique) || (c.traumas ?? []).some((tr) => guerieParUnSoinDeCritique(tr, cat))) && comptePositif(o.count ?? 1, o.countParDR, ctx) ? null : { op: 'cureCriticalWound' };
+      if (o.prothese && protheseAPoser(c) !== undefined) return null;
+      return (o.regeneration ? occurrenceARegenerer(c) !== undefined : (c.caracteristiquesPerdues ?? []).some((p) => p.regain.soinDeCritique) || (c.traumas ?? []).some((tr) => guerieParUnSoinDeCritique(tr, cat)) || (o.chirurgie && surgeryTraumas(c).length > 0)) && comptePositif(o.count ?? 1, o.countParDR, ctx) ? null : { op: 'cureCriticalWound' };
     case 'ouvrageEnCours': {
       const vise = ouvrageAAmeliorer(c, o, cat);
       return 'cause' in vise ? { op: 'ouvrageEnCours', cause: vise.cause } : null;

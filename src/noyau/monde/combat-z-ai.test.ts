@@ -4,11 +4,13 @@ import { chooseEnemyAction } from './ai';
 import type { EnemyTurnInput } from './ai/contrat';
 import type { Combatant } from '../../engine/types';
 import { chebyshev } from '../../engine/grid';
-import { emptyScene, heightAt, type Scene } from './scene';
+import { heightAt, type Scene } from './scene';
 import type { Terrain } from '../../data/schemas/defs-scenes/scene';
 import { aiApproachPlan } from '../combat/deplacement';
 import { tileKey, type Pt } from './path';
 import { blessuresSurLeProfil, blessuresDeBase } from '../../engine/combattantDeTest.testkit';
+import { poserLesBlessures } from '../../engine/characteristics';
+import { emptyScene } from './sceneNeuve';
 
 /**
  * IA de mêlée z-aware (relief unifié) : un ennemi au SOL (h = 0 m) ne « frappe » PAS un héros perché
@@ -100,11 +102,11 @@ function cibleChoisie(plat: boolean) {
   const sur = plat ? {} : { h: 4 };
   const enemy = C('ennemis', 'e', { x: 1, y: 2 });
   const haut = C('groupe', 'haut', { x: 6, y: 2, ...sur });
-  haut.wounds.current = 1;
+  poserLesBlessures(haut, { ...haut.wounds, current: 1 });
   const bas = C('groupe', 'bas', { x: 1, y: 4 });
   const input: EnemyTurnInput = { enemy, heroes: [haut, bas], scene: estrade(plat), env: { blocked: new Set(['6,2', '1,4']) }, movement: 4, manoeuvresSurSoiOffertes: [], spells: [] };
   const action = chooseEnemyAction(input);
-  return { input, haut, action, ...aiApproachPlan(input, action, BUDGETS_M4, () => BUDGETS_M4.charge) };
+  return { input, haut, action, ...aiApproachPlan(input, action, BUDGETS_M4, () => BUDGETS_M4.charge, () => 0) };
 }
 
 describe('chooseEnemyAction — une case candidate se juge à SA hauteur (#2139)', () => {
@@ -132,7 +134,7 @@ function chargeVersEstrade(plat: boolean) {
   const enemy = C('ennemis', 'e', { x: 0, y: 0 });
   const haut = C('groupe', 'haut', { x: 6, y: 2, ...(plat ? {} : { h: 4 }) });
   const input: EnemyTurnInput = { enemy, heroes: [haut], scene: estrade(plat), env: { blocked: new Set(['6,2']) }, movement: 4, manoeuvresSurSoiOffertes: [], spells: [] };
-  return { input, haut, ...aiApproachPlan(input, chooseEnemyAction(input), BUDGETS_M4, () => BUDGETS_M4.charge) };
+  return { input, haut, ...aiApproachPlan(input, chooseEnemyAction(input), BUDGETS_M4, () => BUDGETS_M4.charge, () => 0) };
 }
 
 describe('aiApproachPlan — l’arrivée d’une Charge se mesure à la hauteur de SA case (#2139)', () => {

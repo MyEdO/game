@@ -5,9 +5,11 @@ import { seedBattleRng } from './battleRng';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { catalogueDeTest, idDeFixtureSousCatalogue, REGLES_DES_FLUX } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { applyEffects, EFFECT_HANDLERS } from './effets/effets';
-import { massBattleSpecSchema, type Effect } from '../data/schemas/defs-scenes/effets';
+import { massBattleSpecSchema } from '../data/schemas/defs-scenes/variantesDEffet';
+import { type Effect } from '../data/schemas/defs-scenes/effets';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
-import { armyMight, armyStartMight, nomDArmee } from './massBattleFlow';
+import { armyMight, armyStartMight } from './chocDeBataille';
+import { nomDArmee } from './massBattleFlow';
 import type { MassBattleSpec } from '../engine/massBattle';
 
 const scenes = ['pluie-de-fleches', 'ligne-de-mire', 'motivation', 'charge', 'intrus'] as const;

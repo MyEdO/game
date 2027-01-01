@@ -18,7 +18,7 @@ afterEach(() => {
 function ajouter(cle: DatasetKey, ...entrees: Entree[]): void {
   const avant = datasetArray(cle).slice();
   setDataset(cle, [...avant, ...entrees] as Parameters<typeof setDataset>[1]);
-  restaurations.push(() => setDataset(cle, avant));
+  restaurations.push(() => setDataset(cle, avant as Parameters<typeof setDataset>[1]));
 }
 
 function fiche(type: string, nom: string) {
@@ -175,7 +175,7 @@ describe('les qualifications entre catalogues à la frontière d’écriture du 
           expect(validateDataset('planDeBestiaire.json', plan, candidat))
             .toContain(`aucune tête dans la garde-robe pour la race de rendu « ${nouvelleRace.id} »`);
 
-          const tete = { id: nouvelleRace.id, type: 'garde-robe', label: 'Tête de test', kind: 'tete', svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-20 -30 40 40"><circle r="8"/></svg>', sommet: -8 } as const;
+          const tete = { id: nouvelleRace.id, type: 'garde-robe', label: 'Tête de test', kind: 'tete', svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-20 -30 40 40"><circle r="8"/><circle data-visage="oeil" r="1"/></svg>', sommet: -8 } as const;
           const bibCandidate = bibliothequeDe(candidat);
           const avecTete = composer({ ...bibCandidate, 'garde-robe.json': [...(bibCandidate['garde-robe.json'] as readonly unknown[]), tete] }, candidat.composition);
           expect(validateDataset('garde-robe.json', versDisque([...datasetArray('gardeRobe'), tete]), avecTete)).toBeNull();

@@ -14,8 +14,8 @@ import { deuxCompagnies } from './compagnies.testkit';
 import { avecLaPosition, compagnieParId, placeDuHeros } from './compagnies';
 import { conditionCtxDe } from './bourseFlow';
 import { runFlow } from './effets/effets';
-import { jouerLaCompagnie } from './partyFlow';
-import { evalCondition } from '../engine/flowCore';
+import { jouerLaCompagnie } from './compositionDuGroupe';
+import { evalCondition } from '../engine/conditionsDuFlux';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { premierTour } from './tourDeCampagne/reglage';
 import { ordresDuSiege } from './tourDeCampagne/sieges';
@@ -101,7 +101,7 @@ describe('les drapeaux d’une compagnie', () => {
     expect(routes()).toEqual({ [bande]: ['route-secrete'], [candidats]: ['route-secrete'] });
   });
 
-  /** MUTATION : `flags` omis du `set` de `jouerLaCompagnie` (`noyau/partyFlow.ts`) — rouge. */
+  /** MUTATION : `flags` omis du `set` de `jouerLaCompagnie` (`noyau/compositionDuGroupe.ts`) — rouge. */
   it('jouer une autre compagnie, puis revenir : chacune lit ses drapeaux, chacun à un seul endroit (#7122)', () => {
     const { banc, bande, candidats } = bancADeuxCompagnies();
     poserLeDrapeau(banc, 'savoir-de-a', 'b1');

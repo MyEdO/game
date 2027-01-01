@@ -2,9 +2,13 @@
  * Le plan de carrière d'un archétype guide le plan conseillé d'un niveau (MyEdO/game#5600) : ses pas avant le
  * remplissage, son rang en départage, et ce que ses entrées et son exécuteur en font.
  */
+import type { PlanDeCarriere } from '../../data/collections';
+import { careersForSpecies } from '../../data/schemas/catalogue/carrieresAleatoires';
 import { afterEach, beforeEach, describe, expect, it, onTestFinished } from 'vitest';
 import { ouvrirLeBanc } from '../banc.testkit';
-import { buildHero, careerTalentOptions, newDraft, withCareer, withCareerTalent, withSpecies } from '../creation/brouillon';
+import { buildHero } from '../creation/choixDuBrouillon';
+import { careerTalentOptions, withCareerTalent } from '../creation/brouillon';
+import { newDraft, withCareer, withSpecies } from '../creation/tiragesDuBrouillon';
 import { brouillonAuxJets } from '../creation/remplir.testkit';
 import { buildAdvancementView } from './advancement';
 import {
@@ -19,7 +23,7 @@ import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { chargeLArme, libelleMunitionRequise } from '../../engine/items/munitions';
 import { itemFromTrappingById } from '../../engine/items/gabarit';
 import { fromBrass, toBrass, type Money } from '../../engine/money';
-import { prixDAchat } from '../merchantFlow';
+import { prixDAchat } from '../etalDuMarchand';
 import { canalDuNoyau } from '../delegationDuPlan';
 import { fabriqueLocale } from '../../engine/fabriqueDId';
 import { modeleDe, type CleDeProgression } from '../../engine/modeleDeProgression';
@@ -28,7 +32,7 @@ import type { Combatant } from '../../engine/types';
 import { niveauAcheve } from '../../engine/advancement';
 import { refKey, talentMaxReached } from '../../engine/careerSlots';
 import { catalogueAvec } from '../../data/catalogueAvec.testkit';
-import { careersForSpecies, findTrappingById, plansDeCarriere, species, type PlanDeCarriere } from '../../data/index';
+import { findTrappingById, plansDeCarriere, species } from '../../data/index';
 import { refCouvre, type RefDesignee } from '../../data/schemas/grammaire/ref';
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { casterTalents, learnableSpells, spellCost, talentOuvre } from '../../engine/grimoire';
@@ -36,7 +40,7 @@ import { effectiveChar } from '../../engine/characteristics';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { corruptionThreshold } from '../../engine/corruption';
 import { nomDe } from '../../engine/nom';
-import { simulerAchatsDeProgression, type GesteDAchatDeProgression } from '../partyFlow';
+import { simulerAchatsDeProgression, type GesteDAchatDeProgression } from '../progressionDuHeros';
 import { sourceDeLaGraine } from '../rollSeam';
 
 /** Le plan de test d'une carrière de chasseur : un Talent offert au niveau 1 hors de l'ordre de la vue, un Talent par
@@ -250,7 +254,7 @@ describe('plans de carrière livrés', () => {
    *  son Talent de carrière : `talent`, celui que la création pose (`'défaut'`), ou le premier que ni le plan ni un
    *  lanceur ne nomme (`'hors du plan'`). MyEdO/game#6622 */
   const recrue = (plan: PlanDeCarriere, procedure: CleDeProgression, talent: 'défaut' | 'hors du plan' | RefDesignee = 'défaut', id?: string): Combatant => {
-    const espece = species.find((s) => careersForSpecies(s).some((k) => k.id === plan.carriere.id));
+    const espece = species.find((s) => careersForSpecies(s, false, catalogueDuProcessus()).some((k) => k.id === plan.carriere.id));
     if (!espece) throw new Error(`${plan.id} : aucune espèce n'accède à la carrière ${plan.carriere.id}`);
     const d = withCareer(withSpecies({ ...newDraft(4242), procedure }, espece.id), plan.carriere.id);
     const nommes = pasDuPlan(plan).flatMap((p) => (p.achat.genre === 'talent' ? [p.achat.ref] : []));

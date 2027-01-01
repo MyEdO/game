@@ -5,7 +5,6 @@ import { livreALaTable } from '../engine/travelTables.testkit';
 import type { VehicleData } from '../engine/types';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { catalogueDuBanc, ouvrirLeBanc } from './banc.testkit';
-import { emptyScene } from './monde/scene';
 import { healVesselHull, setVesselHull } from './voyageEnMer/coque';
 import { runSeaDay } from './voyageEnMer/journee';
 import { appliquerAuNavire } from './navireOps';
@@ -14,6 +13,7 @@ import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { planEnMer } from './aubeDeVoyage.testkit';
 import { avanceEtapeCascade, avanceJusquAuGenre } from './cascade.testkit';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 const NAVIRE: Omit<VehicleData, 'id'> & { id: string } = {
   id: 'voilier-dessai',

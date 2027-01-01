@@ -233,7 +233,7 @@ async function engagerJusqua(page, n) {
   /** Regarde la recrue la moins chère que la bourse paie ; faux : aucune. */
   const regarder = async () => {
     for (const recrue of await parPrix(page)) {
-      await page.locator(`${JOUEUR} [data-regarde="${recrue}"]`).click()
+      await page.locator(`${JOUEUR} .gs-compagnon[data-regarde="${recrue}"]`).click()
       if (await engager.count()) return true
     }
     return false
@@ -497,7 +497,7 @@ const seBattre = (page, tour) => page.evaluate(({ fenetres, passer, tour }) => {
   const loin = ([x, y]) => Math.min(...ennemis.map(([a, b]) => Math.hypot(a - x, b - y)))
   const pas = () => [...ecran.querySelectorAll('.case.jouable[data-jeu]')].map((c) => [c, loin(c.dataset.cle.split(',').map(Number))])
     .filter(([, d]) => d < loin(ou(actif))).sort(([, a], [, b]) => a - b)[0]?.[0]
-  const geste = n < 4 ? cible ?? pas() ?? fin : fin
+  const geste = n < 4 ? cible ?? (actif.dataset.jeu ? pas() : undefined) ?? fin : fin
   geste.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }))
   return { cle, n }
 }, { fenetres: [GESTE_ARME, CARTE_A_CHOISIR], passer: PASSER, tour })

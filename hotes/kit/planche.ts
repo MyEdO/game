@@ -13,12 +13,13 @@ import {
   TRAINEES,
   vignetteDuGeste,
   VISUELS,
-  type Dessin,
   type NomDeProjectile,
   type NomDeTrainee,
   type NomDeVisuel,
 } from './effets';
+import { argentEnPieces } from './argent';
 import type { DessinsDeLHote } from './elements';
+import { type Dessin } from './encre';
 import { MARQUES, poserLesMarques, type MarqueAPeindre, type NomDeMarque } from './etats';
 import * as p from './piecesDeScene';
 import { brancherLaRecherche, carteDeLaPlanche, chercherSurLaPlanche, plancheDeScene, sectionDeLaPlanche } from './plancheDeScene';
@@ -57,6 +58,9 @@ const pieces = (d: DessinsDeLHote): string => {
       piece('familleDeScene', 'familleDeScene({ groupe, nom, combien, lignes })', p.familleDeScene({ groupe: 'planche', nom: 'Armes', combien: 2, precision: null, ouverte: true, lignes: p.ligneDeScene({ nom: 'Dague', attrs: rien }) + p.ligneDeScene({ nom: 'Hache', attrs: rien }) }), 300),
       piece('ongletsDeScene', 'ongletsDeScene(valeurs)', p.ongletsDeScene(valeurs)),
       piece('modesDeScene', 'modesDeScene(valeurs)', p.modesDeScene(valeurs)),
+      piece('etapeDeScene', 'etapeDeScene({ tete, nom, lieu, fin, tenue })', p.etapeDeScene({ tete: '1', nom: 'Perception', fin: p.pxEnScene(50), attrs: rien, tenue: true }) + p.etapeDeScene({ tete: p.peinture('objet/bouclier', d), nom: 'Bouclier', lieu: p.lieuDeScene({ signe: p.peinture('repos/campement', d), nom: 'Votre camp' }), fin: argentEnPieces(prix), attrs: rien, tenue: false, cher: true, coche: true }), 460),
+      piece('vouluDeScene', 'vouluDeScene({ tete, nom, sous, fin, tenue })', p.vouluDeScene({ tete: p.peinture('objet/bouclier', d), nom: 'Bouclier', sous: p.visagesDeScene(['greta', 'greta'], d), fin: p.prixDeScene({ prix }, d), attrs: rien, tenue: true }), 380),
+      piece('cocheDeScene', 'cocheDeScene(true), cocheDeScene(false)', p.cocheDeScene(true) + p.cocheDeScene(false)),
       piece('tuileDeScene', 'tuileDeScene({ nom, precision, scores })', p.tuileDeScene({ nom: 'Spadassin', precision: 'Combattant', scores: chiffres, attrs: rien, tenue: true }), 380),
       piece('tuileDeScene', 'tuileDeScene({ nom, prix, mention })', p.tuileDeScene({ nom: 'Mercenaire', prix: '3 CO', mention: 'par semaine', attrs: rien, tenue: false }), 300),
       piece('reglageDeScene', 'reglageDeScene({ nom, precision, reglage })', p.reglageDeScene({ nom: 'Difficulté', precision: 'Celle du livre', reglage: p.modesDeScene([{ nom: 'Normale', attrs: rien, tenue: true }, { nom: 'Dure', attrs: rien, tenue: false }]) }), 340),
@@ -73,6 +77,12 @@ const pieces = (d: DessinsDeLHote): string => {
       piece('scoresDeScene', 'scoresDeScene(scores, 3)', p.scoresDeScene(chiffres, 3), 260),
       piece('chiffreDeScene', "chiffreDeScene({ valeur, nom, ecart, ton: 'mieux' })", p.chiffreDeScene({ valeur: '4', nom: 'Dégâts', ecart: '+1', ton: 'mieux' })),
       piece('pxDeScene', 'pxDeScene(120)', `<h3>Greta${p.pxDeScene(120)}</h3>`),
+      piece('pxEnScene', 'pxEnScene(150)', p.pxEnScene(150)),
+      piece('casesDeScene', 'casesDeScene(4, 12)', p.casesDeScene(4, 12), 320),
+      piece('chevronsDuRangDeScene', "chevronsDuRangDeScene(2), chevronsDuRangDeScene(3, 'venir'), chevronsDuRangDeScene(3, 'prendre')", p.chevronsDuRangDeScene(2) + p.chevronsDuRangDeScene(3, 'venir') + p.chevronsDuRangDeScene(3, 'prendre')),
+      piece('uneCaseDeScene', 'uneCaseDeScene(true)', p.uneCaseDeScene(true)),
+      piece('prixDeScene', 'prixDeScene({ prix, reserve }, d)', p.prixDeScene({ prix, reserve: [{ icone: 'objet/arme', nom: 'De la réserve', n: 1 }] }, d)),
+      piece('lieuDeScene', 'lieuDeScene({ signe, nom, ferme })', p.lieuDeScene({ signe: p.peinture('repos/campement', d), nom: 'Votre camp' }) + p.lieuDeScene({ signe: p.peinture('outil-de-carte/epingle', d), nom: 'La Fosse', ferme: true })),
       piece('comptesDeScene', 'comptesDeScene([{ nom, montant, signe, ton }])', p.comptesDeScene([{ nom: 'Solde', montant: prix, signe: '−', ton: 'depense' }, { nom: 'Reste', montant: reste, ton: 'reste' }]), 320),
       piece('bourseDeScene', 'bourseDeScene({ argent, manque }, d)', p.bourseDeScene({ argent: reste }, d)),
       piece('bourseDeScene', 'bourseDeScene({ argent, manque: true }, d)', p.bourseDeScene({ argent: { gold: 0, silver: 2, brass: 0 }, manque: true }, d)),
@@ -86,7 +96,10 @@ const pieces = (d: DessinsDeLHote): string => {
     { titre: 'Qui s’y montre', cartes: [
       piece('membreDeScene', 'membreDeScene({ id, nom, dits, mesure, tenu }, d)', p.membreDeScene({ id: 'greta', rang: 'chef', nom: 'Greta Hartmann', dits: ['Agitatrice'], mesure: p.vieDeScene([9, 12]), attrs: rien, tenu: true }, d), 320),
       piece('rondDeScene', "rondDeScene(id, 'lieutenant', d)", p.rondDeScene('greta', 'lieutenant', d)),
+      piece('visagesDeScene', 'visagesDeScene(ids, d)', p.visagesDeScene(['greta', 'greta'], d)),
       piece('insigneDeScene', "insigneDeScene('chef', d)", p.insigneDeScene('chef', d)),
+      piece('chevronsDeScene', 'chevronsDeScene(id, d)', p.chevronsDeScene('greta', { ...d, chevrons: () => 2 })),
+      piece('placesDeLieutenantDeScene', 'placesDeLieutenantDeScene({ tenues, max }, d)', p.placesDeLieutenantDeScene({ tenues: 1, max: 2 }, d)),
     ] },
   ].map((g) => sectionDeLaPlanche({ titre: g.titre, groupes: [{ cartes: g.cartes }] })).join('');
 };
@@ -95,11 +108,11 @@ const pieces = (d: DessinsDeLHote): string => {
  *  (`rendus.json`) ou du Domaine qui le joue (`domains.json`). */
 const TEINTES: Record<NomDeVisuel | NomDeProjectile | NomDeTrainee, string> = {
   'eclair-de-bouche': '#ffb050', canalisation: '#9b7bff', etincelles: '#d8d8e0', poussiere: '#c8b48a', explosion: '#ff8030', 'eclat-magique': '#9b7bff',
-  halo: '#ffe08a', 'gerbe-de-flammes': '#ff6a2a', nuage: '#a6d03a', onde: '#e8e8ff', 'nappe-de-flammes': '#ff6a20', entaille: '#d8d8e0', sillage: '#d8d8e0', choc: '#c8a080',
-  foudre: '#5fb8ff', eblouissement: '#fff6d0', 'poussiere-d-or': '#ffd23f', 'brume-rampante': '#9a9aa8', 'griffes-d-ambre': '#b5651d', ronces: '#5fd35f',
-  suaires: '#a77bd6', bourbier: '#5a1a6a', 'crocs-du-sol': '#c0392b', dechirure: '#c02060', fureur: '#c0392b', effroi: '#8fa8c8',
+  halo: '#ffe08a', 'gerbe-de-flammes': '#ff6a2a', nuage: '#a6d03a', onde: '#e8e8ff', 'nappe-de-flammes': '#ff6a20', entaille: '#d8d8e0', perforation: '#c8b48a', sillage: '#d8d8e0', choc: '#c8a080',
+  foudre: '#5fb8ff', eblouissement: '#fff6d0', 'poussiere-d-or': '#ffd23f', 'brume-rampante': '#9a9aa8', 'griffes-d-ambre': '#b5651d', 'poing-de-la-waaagh': '#3f8a1e', ronces: '#5fd35f',
+  suaires: '#a77bd6', bourbier: '#5a1a6a', 'crocs-du-sol': '#c0392b', dechirure: '#c02060', fureur: '#c0392b', harangue: '#e8c45a', effroi: '#8a70c0', deroute: '#c060c0',
   griffures: '#b04030', machoires: '#a8281e', balayage: '#7f9a4a', encorne: '#d8c8a0', fouet: '#8a4a9a', claquement: '#d0607a', givre: '#a8dcff',
-  petrification: '#b0aca0', secousse: '#9c8462', dissipation: '#9b7bff',
+  petrification: '#b0aca0', secousse: '#9c8462', regain: '#6fce8e', dissipation: '#9b7bff',
   'poussiere-de-course': '#c8b48a', 'elan-de-charge': '#d08a3a', glissade: '#9c8462',
   fleche: '#c8b48a', carreau: '#a89070', balle: '#ffb050', boulet: '#ffa040', pierre: '#a0a0a0', 'objet-lance': '#c0c0c8', 'trait-magique': '#9b7bff',
   'jet-de-flammes': '#ff6a20', 'jet-de-souffle': '#6fbf3f', eclair: '#5fb8ff', rayon: '#fff6d0',
@@ -133,7 +146,8 @@ const MARQUES_DE_LA_PLANCHE: Record<NomDeMarque, MarqueAPeindre> = {
   lueur: { texte: 'Lueur', couleur: '#ffd070', visuel: 'lueur' },
   etoiles: { texte: 'Sonné', couleur: '#e0d060', visuel: 'etoiles' },
   sommeil: { texte: 'Inconscient', couleur: '#6a6a90', visuel: 'sommeil' },
-  effroi: { texte: 'Brisé', couleur: '#c060c0', visuel: 'effroi' },
+  effroi: { texte: 'Peur', couleur: '#8a70c0', visuel: 'effroi' },
+  deroute: { texte: 'Brisé', couleur: '#c060c0', visuel: 'deroute' },
   sursaut: { texte: 'Surpris', couleur: '#e8b830', visuel: 'sursaut' },
   voile: { texte: 'Aveuglé', couleur: '#8a8aa8', visuel: 'voile' },
   bourdonnement: { texte: 'Assourdi', couleur: '#9aa4b0', visuel: 'bourdonnement' },
@@ -191,7 +205,10 @@ export const planche = (d: DessinsDeLHote): string => plancheDeScene({
 function dessinDeLaScene(el: HTMLElement, k: number, graine: number): Dessin {
   const nom = el.dataset.nom!;
   const l = el.clientWidth;
-  if (el.dataset.effet === 'visuel') return VISUELS[nom as NomDeVisuel](l / 2, 140, { couleur: TEINTES[nom as NomDeVisuel], echelle: k, graine });
+  if (el.dataset.effet === 'visuel') {
+    const dessin: Dessin = VISUELS[nom as NomDeVisuel](l / 2, 140, { couleur: TEINTES[nom as NomDeVisuel], echelle: k, graine, sens: 1 });
+    return { dureeMs: dessin.dureeMs, peindre: (ctx, ms) => { dessin.derriere?.(ctx, ms); dessin.peindre(ctx, ms); } };
+  }
   if (el.dataset.effet === 'geste') return vignetteDuGeste(l / 2, 140, nom, { couleur: TEINTES.fureur, echelle: k * 0.8, graine });
   if (el.dataset.effet === 'trainee') return TRAINEES[nom as NomDeTrainee]([[24, 150], [l * 0.45, 128], [l - 28, 146]], { couleur: TEINTES[nom as NomDeTrainee], echelle: k * 0.8, graine, dureeMs: 450 });
   return PROJECTILES[nom as NomDeProjectile]([24, 150], [l - 24, 150], { couleur: TEINTES[nom as NomDeProjectile], echelle: k * 0.8, graine, dureeMs: 700, cloche: 26 });

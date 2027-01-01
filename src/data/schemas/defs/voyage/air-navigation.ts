@@ -4,7 +4,7 @@ import { document } from '../../grammaire/document';
 import {
   baremeDeSurchargeSchema, brecheHorsBatailleSchema, carburantAuCombatSchema, ecrasementSchema, effetDuVentEnVolSchema, hauteAltitudeSchema, heuresParPiloteSchema, pointeDeVitesseSchema, remorquageSchema, reussiteDuPiloteSchema, tempeteEnVolSchema, testDuPiloteSchema, usageRepeteSchema, volRateSchema,
 } from '../../grammaire/deplacement';
-import { affinerAvecCatalogues } from '../../grammaire/ref';
+import { affinerAvecCatalogues } from '../../grammaire/raffinement';
 import { riverWindDirId } from './river-navigation';
 
 export const file = 'air-navigation.json';

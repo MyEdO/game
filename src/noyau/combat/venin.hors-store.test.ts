@@ -1,14 +1,16 @@
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from '../banc.testkit';
-import { fireTriggers } from '../triggeredEffects';
+import { fireTriggers } from '../declenchement';
 import { createHero } from '../../engine/character';
 import { seedBattleRng } from '../battleRng';
-import { difficulteDeLEtat, stacks, projeterLesEtats } from '../../engine/conditions';
-import { testScene } from '../../scenes/test-fixture';
+import { difficulteDeLEtat, stacks } from '../../engine/pionsDEtat';
+import { projeterLesEtats } from '../../engine/conditions';
+import { testScene } from '../../scenes/scene.testkit';
 import type { Combatant } from '../../engine/types';
 import { blessuresDeBase } from '../../engine/combattantDeTest.testkit';
 import { texteRedige } from '../../hote/journal.testkit';
+import { poserLesBlessures } from '../../engine/characteristics';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -36,7 +38,7 @@ describe('Venin — la touche qui blesse pose Empoisonné à la Difficulté du V
     const serpent = enemies[0];
     const proie = enemies[1];
     enemies.slice(2).forEach((e) => (e.dead = true));
-    for (const c of [H, proie]) { c.wounds = blessuresDeBase(200, 200, c); projeterLesEtats(c, []); }
+    for (const c of [H, proie]) { poserLesBlessures(c, blessuresDeBase(200, 200, c)); projeterLesEtats(c, []); }
     banc.setState({ battle: { ...b }, pendingCascade: null, pendingLogQueue: [] });
     return { H, serpent, proie };
   }

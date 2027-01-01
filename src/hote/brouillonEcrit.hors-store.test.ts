@@ -4,7 +4,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { catalogueDuBanc } from '../noyau/banc.testkit';
-import { especesOffertes, newDraft, withCareer, withSpecies, withVariante, type CreatorDraft } from '../noyau/creation/brouillon';
+import { especesOffertes, newDraft, withCareer, withSpecies, withVariante, type CreatorDraft } from '../noyau/creation/tiragesDuBrouillon';
 import { brouillonAuxJets } from '../noyau/creation/remplir.testkit';
 import { cleDuTrait } from '../engine/statEntry';
 import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';

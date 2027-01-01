@@ -5,14 +5,28 @@ import type { EntreeVivante } from '../../../data/schemas/datasets';
 import type { PropData } from '../../../data/schemas/props.types';
 import { GLYPHES_RESERVES } from '../../../data/schemas/grammaire/carte-ascii';
 import { grilleDesMasses } from '../opacite';
-import { METRES_PER_LEVEL } from '../relief';
-import { emptyScene, type Scene } from '../scene';
+import { type Scene } from '../scene';
 import { LIVRE_DE_SCENE } from '../sceneCatalogue.testkit';
 import {
-  tousLesTerrains, terrainIds, terrainEntree, terrainLabel, terrainWalkable, terrainPriority,
-  terrainOpaque, terrainBuilt, terrainSolidHeightM, decorDuTerrain, terrainsElectifs,
-  terrainAbsent, estAbsent, terrainHorsGrille, terrainDeCoque, glypheDe, terrainsAvecGlyphe, terrainStopsOrdonnes,
+  tousLesTerrains,
+  terrainIds,
+  terrainEntree,
+  terrainWalkable,
+  terrainPriority,
+  terrainOpaque,
+  terrainBuilt,
+  terrainSolidHeightM,
+  decorDuTerrain,
+  terrainsElectifs,
+  terrainAbsent,
+  estAbsent,
+  terrainHorsGrille,
+  terrainDeCoque,
+  terrainsAvecGlyphe,
+  terrainStopsOrdonnes,
 } from './index';
+import { emptyScene } from '../sceneNeuve';
+import { METRES_PER_LEVEL } from '../relief';
 
 type TerrainDeTest = EntreeVivante<EntreeDuDataset<'terrains'>>;
 
@@ -46,7 +60,7 @@ describe('lectures des terrains', () => {
     expect(tousLesTerrains(cat)).toEqual(terrains);
     expect(terrainIds(cat)).toEqual(terrains.map((entree) => entree.id));
     expect(terrainEntree('herbe', cat)).toEqual(herbe);
-    expect(terrainLabel('herbe', cat)).toBe('Herbe');
+    expect(terrainEntree('herbe', cat)!.label).toBe('Herbe');
     expect(terrainPriority('pave', cat)).toBeGreaterThan(terrainPriority('herbe', cat));
     expect(terrainWalkable('herbe', cat)).toBe(true);
     expect(terrainWalkable('eau', cat)).toBe(false);
@@ -55,7 +69,6 @@ describe('lectures des terrains', () => {
   it('un id inconnu est infranchissable, transparent, sans bloc ni décor', () => {
     const id = 'terrain-inconnu';
     expect(terrainEntree(id, cat)).toBeUndefined();
-    expect(() => terrainLabel(id, cat)).toThrow(id);
     expect(terrainWalkable(id, cat)).toBe(false);
     expect(terrainOpaque(id, cat)).toBe(false);
     expect(terrainBuilt(id, cat)).toBe(false);
@@ -88,8 +101,6 @@ describe('lectures des terrains', () => {
     expect(estAbsent('', autre)).toBe(false);
     expect(terrainsElectifs(cat).map((entree) => entree.id)).toEqual(['herbe', 'pave', 'bois', 'eau']);
     expect(terrainsElectifs(autre).map((entree) => entree.id)).toEqual(['herbe', 'pave', 'vide', 'mur', 'bois', 'coque']);
-    expect(glypheDe('herbe', autre)).toBe('§');
-    expect(glypheDe('eau', autre)).toBeUndefined();
     expect(terrainsAvecGlyphe(autre)).toEqual({ '§': 'herbe', p: 'pave' });
     expect(terrainsAvecGlyphe(cat)).toEqual({ h: 'herbe', p: 'pave' });
     for (const ch of Object.keys(terrainsAvecGlyphe(autre))) expect(GLYPHES_RESERVES.has(ch)).toBe(false);

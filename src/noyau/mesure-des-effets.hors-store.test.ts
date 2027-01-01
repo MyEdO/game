@@ -32,8 +32,12 @@ import { buildAiInput } from './combat/vueIA';
 import { drFixe } from '../engine/tests.testkit';
 import { consumeAiRanking, setAiTrace } from './monde/ai/candidats';
 import { decisionNotee } from './monde/ai';
-import { expectedDamage, harmOfOps, spellActionValue, spellTargetHarm, valeurDeLaManoeuvre, valeurNetteDeZone, type SpellEvalCtx } from './monde/aiSpellValue';
-import { emptyScene, type Scene } from './monde/scene';
+import { expectedDamage, harmOfOps } from './monde/aiSpellValue';
+import { spellActionValue, spellTargetHarm, valeurDeLaManoeuvre, valeurNetteDeZone } from './monde/valeurDUneManoeuvre';
+import { type SpellEvalCtx } from './monde/pesees';
+import { type Scene } from './monde/scene';
+import { poserLInventaire } from '../engine/items/pose';
+import { emptyScene } from './monde/sceneNeuve';
 
 const CATALOGUES = { '4e': catalogueDuBanc(), '5e': catalogueDuJeu5e() };
 type Coeur = keyof typeof CATALOGUES;
@@ -46,8 +50,8 @@ function face(coeur: Coeur, { over = {}, auteurEst = {}, armes = ['epee', 'veste
   const cat = sorts.length ? catalogueAvec({ 'spells.json': [...sorts] }, CATALOGUES[coeur].composition) : CATALOGUES[coeur];
   const pion = (id: string, camp: 'groupe' | 'ennemis', x: number, porte: string[], reste: SurchargeDeCombattant = {}): Combatant => {
     const c = combattantDeTest({ id, label: id, camp, characteristics: PROFIL, wounds: blessuresDeBase(14, 9), pos: { x, y: 5 }, ...reste });
-    c.items = porte.map((a) => ({ ...garanti(itemFromTrappingById(a, idsDeTest, undefined, undefined, cat), a, 'objet'), uid: `${a}-${id}`, equipped: true }));
-    if (porte.length) { c.loadouts = [{ id: 'set', main: c.items[0].uid }]; c.activeLoadoutId = 'set'; }
+    poserLInventaire(c, porte.map((a) => ({ ...garanti(itemFromTrappingById(a, idsDeTest, undefined, undefined, cat), a, 'objet'), uid: `${a}-${id}`, equipped: true })));
+    if (porte.length) { c.loadouts = [{ id: 'set', main: c.items![0].uid }]; c.activeLoadoutId = 'set'; }
     recomputeLoadout(c, cat);
     return c;
   };
@@ -212,7 +216,7 @@ describe.each(['4e', '5e'] as const)('la mesure des effets, %s', (coeur) => {
   it('un drain rend les Blessures de sa touche, avec ou sans arme', () => {
     const drain = (armes: 'arme' | 'nu') => {
       const { auteur, adverse, cat, ctx } = face(coeur, { auteurEst: { wounds: blessuresDeBase(30, 5) }, over: { characteristics: { ...PROFIL, 'force-mentale': 30 } } });
-      if (armes === 'nu') { auteur.items = []; auteur.loadouts = []; recomputeLoadout(auteur, cat); }
+      if (armes === 'nu') { poserLInventaire(auteur, []); auteur.loadouts = []; recomputeLoadout(auteur, cat); }
       const sort = (ops: GameOp[]): SpellData => ({ ...sortDe([]), missile: true, damage: 6, effects: { kind: 'effet', effet: { type: 'ops', on: 'caster', ops } } }) as SpellData;
       const [avec, sans] = [[{ op: 'lifeSteal', num: 1, den: 2 }] as GameOp[], []].map((ops) => spellActionValue(auteur, sort(ops), { kind: 'unit', subject: adverse }, ctx()));
       return avec! - sans!;
@@ -251,7 +255,7 @@ describe.each(['4e', '5e'] as const)('la mesure des effets, %s', (coeur) => {
     const silence: GameOp[] = [{ op: 'castPenalty', blocked: true }];
     const seul = (connus: string[], ops = esprit) => {
       const { auteur, cat, ctx } = face(coeur, { auteurEst: { ...LANCEUR, spells: connus } });
-      auteur.items = []; auteur.loadouts = []; recomputeLoadout(auteur, cat);
+      poserLInventaire(auteur, []); auteur.loadouts = []; recomputeLoadout(auteur, cat);
       return spellActionValue(auteur, { ...sortDe(ops), id: 'mauvais-oeil' }, { kind: 'self' }, ctx());
     };
     expect(seul(['mauvais-oeil'])).toBeCloseTo(0);
@@ -273,8 +277,8 @@ describe.each(['4e', '5e'] as const)('la mesure des effets, %s', (coeur) => {
 
   it('le DR qu’un tir reçoit entre dans ses Dégâts', () => {
     const { auteur, adverse, cat } = face(coeur);
-    auteur.items = [{ ...garanti(itemFromTrappingById('arc', idsDeTest, undefined, undefined, cat), 'arc', 'arme'), equipped: true }];
-    auteur.loadouts = [{ id: 'set', main: auteur.items[0].uid }];
+    poserLInventaire(auteur, [{ ...garanti(itemFromTrappingById('arc', idsDeTest, undefined, undefined, cat), 'arc', 'arme'), equipped: true }]);
+    auteur.loadouts = [{ id: 'set', main: auteur.items![0].uid }];
     recomputeLoadout(auteur, cat);
     const arc = garanti(auteur.weapons.find((w) => w.type === 'distance'), 'arc', 'arme');
     const tir = (c: Combatant) => expectedDamage(c, adverse, arc, { kind: 'distance' }, cat);

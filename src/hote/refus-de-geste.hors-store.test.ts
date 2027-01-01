@@ -12,7 +12,8 @@ import { bourseOf } from '../engine/bourse';
 import type { ItemInstance, Weapon } from '../engine/types';
 import { catalogueDuBanc, ouvrirLeBanc } from '../noyau/banc.testkit';
 import { creerPartie, etatInitialDuJeu, type EntreesDeLaPartie, type EtatDeJeu, type Intention } from '../noyau/index';
-import { initialNet, type BattleState } from '../noyau/etat';
+import { initialNet } from '../noyau/etat';
+import { type BattleState } from '../noyau/etatDeBataille';
 import { attackPlan } from '../noyau/combat/resolution';
 import { castRefused } from '../noyau/combat/incantation';
 import { openAttackCascade } from '../noyau/combat/attaque';
@@ -24,11 +25,12 @@ import { armurierDuRelais } from '../noyau/marchand.testkit';
 import { applyEffects } from '../noyau/effets/effets';
 import { emptyNarratif } from '../noyau/monde/campaignNarratif';
 import { objetDeCampagne } from '../scenes/fixtures/objetDeCampagne.testkit';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import type { Scene } from '../noyau/monde/scene';
 import { composerLeJeu } from './catalogue';
 import { envoyerLIntention, jouerLAppel } from './geste';
-import type { RaisonDuRefus } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
+import { jetonsProgrammes } from './memoireDesGestes';
 import { lancerLAttaque } from '../noyau/attaque.testkit';
 import { fixtureText } from '../i18n/fixtureText';
 
@@ -67,6 +69,17 @@ describe('hors combat, le refus d’un geste local se dit à l’écran, hors du
     } finally {
       partie.fermer();
     }
+  });
+
+  it('en cadence Rapide, un geste refusé laisse son jeton à l’appel suivant : l’automate qui l’attend repart (MyEdO/game#7875)', () => {
+    const partie = creerPartie({ ...etatInitialDuJeu(), party: [porteur()] } as EtatDeJeu, { ...ENTREES, cadence: 'rapide' });
+    onTestFinished(() => partie.fermer());
+    const jetons = () => jetonsProgrammes(partie.relever());
+    partie.relever().evenements.forEach((e) => e.type === 'programme' && partie.reprendre(e.jeton));
+    expect(jetons()).toEqual([]);
+    for (let refus = 0; refus < 2; refus++) expect(() => jouerLAppel(partie, { type: 'rangerLObjet', args: ['enclume', 'sac'] })).toThrow();
+    const [jeton, ...autres] = jetons();
+    expect([partie.reprendre(jeton).issue, autres]).toEqual(['appliquee', []]);
   });
 });
 

@@ -1,7 +1,8 @@
 /** MDG 81 l.96-110 ; MSRC 40 l.67-76 */
+import { marchandisesDe } from './cargo.testkit';
 import { describe, it, expect } from 'vitest';
 import { catalogueDeTest, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import { marchandisesDe, rollSeasonalCargo, tableDesCargaisons } from './cargo';
+import { rollSeasonalCargo, tableDesCargaisons } from './cargo';
 import { auxDes, deFixe, deSelonLaPlage } from './dice.testkit';
 import { facesDuDe, deDeLaTableTiree } from './tables';
 

@@ -8,7 +8,8 @@
  */
 import { z } from 'zod';
 import { document } from '../../grammaire/document';
-import { affinerAvecCatalogues, ref } from '../../grammaire/ref';
+import { ref } from '../../grammaire/ref';
+import { affinerAvecCatalogues } from '../../grammaire/raffinement';
 import { enumNomme } from '../../grammaire/valeurs/enums';
 import type { FormeDePersonnage } from '../../../../engine/types';
 
@@ -48,7 +49,6 @@ const doc = document(
   {
     codex: {
       exempt: {
-        kind: 'vocabulaire-app-interne',
         raison: 'plan d’art des corps 3D, et la table de Localisation de chaque espèce — aucune catégorie du Codex ne l’expose, il s’édite au fichier `src/data/planDeBestiaire.json`',
       },
     },

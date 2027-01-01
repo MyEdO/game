@@ -1,5 +1,10 @@
 /** La prolongation des Sorts « + » à leur fin : une offre par Sort lancé, son lanceur pour la tenter. LDB 47 l.309 ; LRCC 23 l.107 */
-import { isOutOfAction, pendingPlusExtensions, prolongationDue, resolvePlusExtension, type ProlongationEnAttente } from '../../engine/conditions';
+import { jouerLesFinsDEffet } from './testsSubis';
+import { surfaceDuChoix } from '../surfaceDesJets';
+import { stepProlonger } from '../libellesDeJet';
+import { purposeDeLaCascadeEnCours } from '../sequenceOuverte';
+import { isOutOfAction } from '../../engine/poseDesEtats';
+import { pendingPlusExtensions, prolongationDue, resolvePlusExtension, type ProlongationEnAttente } from '../../engine/conditions';
 import { lancerDe } from '../../engine/dispel';
 import type { EntreeDuJournal } from '../../engine/journal';
 import type { TestDesigne } from '../../engine/skills';
@@ -10,7 +15,7 @@ import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue
 import { testSkillLabel } from '../../data/schemas/catalogue/libelles';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { deElide, t } from '../../i18n';
-import { purposeDeLaCascadeEnCours, pushStep } from '../cascade';
+import { pushStep } from '../cascade';
 import { touchActors } from '../combatOrParty';
 import { hebergerLePnjGarde } from '../combatPlacement';
 import { changerLesZones } from '../effets/echeances';
@@ -20,11 +25,10 @@ import { coqueParId, inBattleId, porteurParId } from '../monde/combatants';
 import { fichesGardees } from '../monde/sceneNpc';
 import { aProlonger, entreeDeZone, zonesEnJeu, type BattleZone } from '../monde/zones';
 import type { CascadeStep } from '../pendings/cascade';
-import { choiceStep, jouerLaSequence, monoStep, stepProlonger, surfaceDuChoix } from '../rollSeam';
+import { choiceStep, jouerLaSequence, monoStep } from '../rollSeam';
 import type { BuiltCascadeStep } from '../stepBrand';
 import type { FragmentDeTables, PartDeTable } from '../tablesPosees';
 import { accorderLesSols } from './coup';
-import { jouerLesFinsDEffet } from './triggeredTest';
 
 /** Un Sort « + » qui prend fin : ce qu'il tient encore de gelé sur ses porteurs, et ses zones épuisées. */
 interface SortAProlonger {

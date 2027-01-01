@@ -1,11 +1,13 @@
 import { elanFixe } from '../../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { captureMutation, applyMutation, type SceneMutation } from './sceneInstance';
-import { emptyScene, doorIsOpen, setDoorOpen, type Scene, type WallSeg } from './scene';
+import { doorIsOpen, type Scene, type WallSeg } from './scene';
+import { setDoorOpen } from './gestesDePorte';
 import { ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { removeEntities, removeEntity } from '../combatPlacement';
 import { chargerSurLeBanc, sansLaCleDeJeu, sauverLeBanc } from '../persistance/save.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../../engine/combattantDeTest.testkit';
+import { emptyScene } from './sceneNeuve';
 
 const DOOR_OPENED: WallSeg = { x: 1, y: 1, side: 'N', door: true, closed: true };
 const DOOR_UNTOUCHED: WallSeg = { x: 3, y: 3, side: 'N', door: true, closed: true };

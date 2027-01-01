@@ -3,13 +3,15 @@
  *  sur un quai, hors du symbole de ses bouts. */
 import { describe, expect, it } from 'vitest';
 import { listerProjetsLivres } from '../../../scripts/guards/lib/projetsLivres.mjs';
-import { paquetsJuges } from './projetsLivres.testkit';
 import { lireProjetLivre } from '../../../scripts/source/projetLivre.mjs';
+import { paquetsJuges } from './projetsLivres.testkit';
 import { ouvrirLeBanc } from '../../../src/noyau/banc.testkit';
-import { ECRAN_DE_LA_CARTE_DU_MONDE, planDepuis } from '../../../src/noyau/carteEnVue';
+import { ECRAN_DE_LA_CARTE_DU_MONDE } from '../../../src/noyau/miseEnPageDuPlan';
+import { planDepuis } from '../../../src/noyau/carteEnVue';
 import { longueurHorsDe, merDuDecor, type MerDuDecor } from '../../../src/noyau/decorDeCarte';
+import { CADRE, RAYON_DU_LIEU, auCadre as positionAuCadre } from '../../../src/noyau/routesDuPlan';
+import { type WorldMap} from '../../../src/noyau/worldMap';
 import { carreDeLaDistanceAuSegment } from '../../../src/geometry/contour';
-import { CADRE, RAYON_DU_LIEU, auCadre as positionAuCadre, type WorldMap } from '../../../src/noyau/worldMap';
 
 type Point = { x: number; y: number };
 

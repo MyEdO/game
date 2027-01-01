@@ -47,19 +47,18 @@ const DOCTRINES_DE_LA_SELECTION = ['standard', 'meute', 'racaille', 'soldats', '
 /** Une doctrine que la sélection du moteur nomme. */
 export type DoctrineDeLaSelection = (typeof DOCTRINES_DE_LA_SELECTION)[number];
 
-/** Les poids d'une doctrine, un par grandeur du cœur discrétionnaire. */
-export type PoidsDeDoctrine = z.output<typeof poidsSchema>;
-
 const doc = document(
   'doctrines',
   famille,
   {
     poids: poidsSchema,
     retreatBelow: z.number().gt(0).lt(1).optional(),
+    soutien: z.number().int().positive().optional(),
   },
   {
     poids: { label: 'Poids', hint: 'Le poids de chaque grandeur dans l’utilité d’une action' },
     retreatBelow: { label: 'Repli sous', hint: 'Fraction des Blessures sous laquelle un combattant non Bestial et non Engagé se replie ; absent : aucun repli' },
+    soutien: { label: 'Soutien', hint: 'Cases qui séparent au plus un combattant de qui le soutient quand il court vers l’adversaire ; absent : il y court seul' },
   },
   {
     codex: { keys: ['doctrines'] },

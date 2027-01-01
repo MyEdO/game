@@ -131,7 +131,7 @@ const regardDuPlateau = (metresParCase: number): Projection => {
 /** Les maisons déjà dessinées, par clé. */
 type MaisonsDessinees = Pick<Map<string, DessinDeBati>, 'get' | 'set'>;
 let dessinees: MaisonsDessinees = new Map();
-/** Retient les maisons dessinées dans `ou` : les workers d'un lancement de la suite s'y partagent les leurs (`partageSurDisque`). MyEdO/game#8108 */
+/** Retient les maisons dessinées dans `ou` : les workers d'un lancement de la suite s'y partagent les leurs (`partageSurDisque`). MyEdO/game#8108 @internal */
 export function retenirLesMaisons(ou: MaisonsDessinees): void {
   dessinees = ou;
 }

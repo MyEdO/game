@@ -61,6 +61,7 @@ import { troupesDe } from '../../kit/compagnieDeScene';
 import { enLettres } from '../../kit/enLettres';
 import { zonesDeLaFiche } from '../../../src/hote/fiche';
 import { enCommun } from '../../../src/hote/ficheEnScene';
+import { besoinsEnScene } from '../../../src/hote/planEnScene';
 import { musiqueDeLaTable } from '../../../src/hote/musique';
 import { musique } from '../musique';
 import { lignesDuJournal } from '../../../src/hote/ecran/ensemble';
@@ -312,10 +313,17 @@ const rendreLHistoire = (seance: Seance, { s, disposition, monde, commerce, depa
         return b && !b.presse ? [{ ...commande, nom: dite ?? b.libelle, attrs: joue(b.jeu), fermee: b.refus }] : [];
       });
       posee({ type: 'repos', refus: null });
+      const besoins = enRoute || seance.besoins === null ? null : besoinsEnScene(s, membres, seance.besoins);
+      if (besoins) {
+        seance.grandeScene.enFond({ besoins: { nom, besoins, outils: [fermer], refus: seance.refus } });
+        return true;
+      }
       seance.grandeScene.enFond({ compagnie: {
+        besoins: !enRoute && !!s.reglageDuTour?.lieutenants && !v.captif,
         nom, membres, choisi: choisi.id, troupe: hommes ? seance.troupe : null, renvoyer: seance.renvoyer, route: enRoute, refus: seance.refus, dit: enRoute ? null : dernierDit(seance), commun: enCommun(s, hommes?.map((m) => m.id) ?? [choisi.id]),
         rang: elementDe(placeDuChoisi, 'choix', 'rang'), rangDansLaBande: enRoute ? undefined : placeDuChoisi.find((e): e is Puce => e.type === 'puce' && e.id.startsWith('rang-de-bande/')),
-        faits: [...(membres.length > 1 ? [`${enLettres(membres.length, true)} membres${combattre}`] : []), ...(vivres === null ? [] : [joursDeVivres(vivres)]), ...(nominations?.libres && !enRoute ? [t(nominations.libres > 1 ? 'ecran.bande.places' : 'ecran.bande.unePlace', { n: nominations.libres })] : [])],
+        faits: [...(membres.length > 1 ? [`${enLettres(membres.length, true)} membres${combattre}`] : []), ...(vivres === null ? [] : [joursDeVivres(vivres)])],
+        lieutenants: enRoute ? null : nominations?.places ?? null,
         bourse: bourseDeLaBande(s),
         outils: enRoute ? [{ ...fermer, nom: 'Retour au départ' }] : [...(repartir ? [{ ...COMMANDES.repartir, attrs: joue(repartir.jeu), fermee: repartir.refus }] : []), ...(v.captif || !auJourLeJour(seance) ? [] : [nuit]), ...(auJourLeJour(seance) || seance.visite ? [] : [versLaCarte]), fermer],
         gestes: enRoute ? [] : [...rangs, { ...COMMANDES.donner, attrs: `data-donner="${esc(choisi.id)}"` }, { ...COMMANDES.renvoyer, attrs: 'data-renvoyer', fermee: choisi.renvoi.refus }],

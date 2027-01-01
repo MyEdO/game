@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { buildOpaque } from './lineOfSight';
 import { cleDuRegard } from './cleDuRegard';
-import { emptyScene, type Scene, type SceneEntity } from './scene';
+import { type Scene, type SceneEntity } from './scene';
 import { catalogueDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import type { PropData } from '../../data/schemas/props.types';
+import { emptyScene } from './sceneNeuve';
 
 const CAT = catalogueDeTest({ 'props.json': [
   { id: 'armoire', type: 'props', label: 'Armoire', opaque: true, solid: true, volume: { primitives: [] } },

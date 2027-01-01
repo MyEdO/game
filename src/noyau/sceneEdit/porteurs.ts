@@ -1,6 +1,6 @@
 import type { EntreeNommee } from '../../data/schemas/source/dossier';
 import type { Scene, Dialogue, DialogueNode, ZoneArea } from '../monde/scene';
-import { reposDeScene } from '../monde/scene';
+import { reposDeScene } from '../monde/sceneDeLaPartie';
 import type { QualiteDeRepos } from '../../data/schemas/grammaire/valeurs/enums';
 import type { WorldMap } from '../worldMap';
 import { refusDeRetirerLEtablissement } from '../worldMapEdit';
@@ -12,7 +12,8 @@ import { champ, ecritureAuFormulaire, monteeAuFormulaire, rescellementAuFormulai
 import type { ChoixDuFormulaire, EcritureDeValeur, Segment } from '../edition/formulaire';
 import { batimentsDeLEmpriseRenommee, batimentsSansLEmprise, elementDuBatimentRenomme } from '../edition/formulaireDeBatiment';
 import { refusDId } from '../narratifEdit';
-import { choixDuChamp, DOCUMENTS, exclusDuPorteur, formeDuPorteur, projetAvecLePorteur, accesDe } from '../sceneEditLecture';
+import { choixDuChamp, exclusDuPorteur, formeDuPorteur, projetAvecLePorteur, accesDe } from '../porteursDuProjet';
+import { DOCUMENTS } from '../sceneEditLecture';
 import type { CadreDuPorteur, ProjetDEdition, DonneeDuPorteur, SorteDePorteur, Sel } from '../sceneEditLecture';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { setSceneEmprises } from './racine';

@@ -10,7 +10,12 @@
 // une lecture ou une écriture refusée.
 import { argv, cwd, env, exit, stderr, stdout } from 'node:process'
 import { DEPOT, appelGhRunner, pagesRest, poserCommentaire } from '../guards/lib/ticketsGh.mjs'
-import { TRONC, commitSansRef, conflitsDesFusions, depotDe, estAncetre, fetchOrigin, refusDeGit, reussi, shaDe } from '../guards/lib/gitPorte.mjs'
+import { TRONC } from '../guards/lib/git/reperes.mjs'
+import { commitSansRef, fetchOrigin } from '../guards/lib/git/ecriture.mjs'
+import { conflitsDesFusions } from '../guards/lib/git/changements.mjs'
+import { depotDe } from '../guards/lib/gitPorte.mjs'
+import { estAncetre, shaDe } from '../guards/lib/git/histoire.mjs'
+import { refusDeGit, reussi } from '../guards/lib/git/verdict.mjs'
 
 /** @typedef {{ numero: number, titre: string, branche: string, sha: string, armee: boolean }} PrOuverte */
 /** @typedef {{ avecMain: { numero: number, conflits: string[] }[], paires: { a: number, b: number, conflits: string[] }[] }} Releve */

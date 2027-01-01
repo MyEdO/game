@@ -2,30 +2,33 @@
  * Le jezaïl à malepierre tiré sans partenaire perd Pointue et Précise : l'arme effective de `firedWeapon`, la même
  * pour un PNJ et un héros, et la fenêtre d'attaque qui dit la perte. ZI 44 l.55 ; #4202
  */
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { describe, it, expect } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { recomputeLoadout } from '../engine/items/armesDuPorteur';
-import { COND, poserLEtat } from '../engine/conditions';
+import { poserLEtat } from '../engine/poseDesEtats';
 import { resolveQualities } from '../engine/qualities/dispatch';
 import type { Combatant, Weapon } from '../engine/types';
-import { findTrappingById, findCreatureById } from '../data';
+import { findTrappingById } from '../data';
 import { firedWeapon } from './combat/arme';
 import { spawnEnemy } from './monde/spawn';
 import { creerPartie, etatInitialDuJeu, fenetreDAttaque, type EntreesDeLaPartie } from './index';
 import { auContact, heroDuDuel } from './combatDeTest.testkit';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { composerLeJeu } from '../hote/catalogue';
 import { sourceDeLaGraine } from './rollSeam';
 import { naitreDOffice } from './cascade.testkit';
+import { poserLInventaire } from '../engine/items/pose';
+import { COND } from '../engine/etatsNommes';
 
 const JEZAIL = 'jezail-a-malepierre';
 
 /** Le Technomage du bestiaire, armé de son jezaïl, en (5,5). */
 function technomage(): { tireur: Combatant; arme: Weapon } {
-  const tireur = spawnEnemy({ presetCreature: findCreatureById('technomage')!, presetId: 'technomage' }, 'technomage-1', { x: 5, y: 5 }, sourceDeLaGraine);
+  const tireur = spawnEnemy({ presetCreature: entreeDe('creatures', 'technomage', catalogueDuProcessus())!, presetId: 'technomage' }, 'technomage-1', { x: 5, y: 5 }, sourceDeLaGraine);
   const arme = tireur.weapons.find((w) => w.trappingId === JEZAIL);
   expect(arme, 'le Technomage porte son jezaïl').toBeDefined();
   return { tireur, arme: arme! };
@@ -105,7 +108,7 @@ describe('la fenêtre d’attaque dit la perte du jezaïl tiré seul — ZI 44 l
     ouverture.fermer();
     const { H, E, patch } = auContact(garde);
     const jezail = { ...itemFromTrappingById(JEZAIL, idsDeTest)!, loaded: true };
-    H.items = [...(H.items ?? []), jezail, itemFromTrappingById('balle-et-poudre', idsDeTest)!];
+    poserLInventaire(H, [...(H.items ?? []), jezail, itemFromTrappingById('balle-et-poudre', idsDeTest)!]);
     H.skills = [...H.skills, { id: 'projectiles', spec: 'poudre-noire', characteristic: 'capacite-de-tir', advances: 0 }];
     H.loadouts = [{ id: 'j', main: jezail.uid }] as never;
     H.activeLoadoutId = 'j';

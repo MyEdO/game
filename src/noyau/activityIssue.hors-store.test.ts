@@ -1,9 +1,9 @@
 import { expect, it } from 'vitest';
 import { bibliothequeDe, composer, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, idDeFixtureSousCatalogue, REGLES_DES_FLUX } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import { travelActivitySpec, type ActivityDef } from '../engine/activities';
+import { travelActivitySpec, type ActivityDef } from '../engine/equipageDEtape';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { stacks } from '../engine/conditions';
+import { stacks } from '../engine/pionsDEtat';
 import { issue } from '../engine/tests.testkit';
 import { brancherLeCatalogue } from '../engine/policy';
 import { ouvrirLeBanc } from './banc.testkit';

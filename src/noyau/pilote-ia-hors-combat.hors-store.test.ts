@@ -7,9 +7,9 @@ import { describe, expect, it } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { engage } from './creation/engagement.testkit';
 import { brouillonAuxJets } from './creation/remplir.testkit';
-import { newDraft, withSpecies } from './creation/brouillon';
+import { newDraft, withSpecies } from './creation/tiragesDuBrouillon';
 import { placeDuHeros } from './compagnies';
-import { jouerPourLIA } from './cascade';
+import { jouerPourLIA } from './piloteDeCascade';
 import { garanti } from '../lib/garanti';
 
 /** Le groupe `a1` et la compagnie formée avec `b1`, un nain sans Talent de Destinée, hors combat. */

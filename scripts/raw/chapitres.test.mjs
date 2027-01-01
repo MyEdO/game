@@ -11,7 +11,7 @@ import assert from 'node:assert/strict'
 import { estLivreExtrait, refRe, REGISTRE_CHAPITRES, REGISTRE_LIVRES } from './_lib.mjs'
 import { idsDeCatalogue } from './build-catalogs.mjs'
 import { violationsDesLivres } from '../source/porteDuSource.mjs'
-import { fichierDuChapitre } from '../../src/data/schemas/source/decoupe.ts'
+import { fichierDuChapitre } from '../../src/data/schemas/source/decoupe/chapitre.ts'
 
 const { horsRegle, enCatalogue, entites } = REGISTRE_CHAPITRES
 const TOUTES = [

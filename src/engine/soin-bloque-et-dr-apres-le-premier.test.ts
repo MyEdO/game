@@ -6,7 +6,8 @@
 import { describe, expect, it } from 'vitest';
 import { catalogueAvec, sourceDuCoeur } from '../data/catalogueAvec.testkit';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
-import { recoveredStacks, poserLEtat } from './conditions';
+import { recoveredStacks } from './pionsDEtat';
+import { poserLEtat } from './poseDesEtats';
 import { blessuresDeBase, combattantDeTest } from './combattantDeTest.testkit';
 import { slBonus } from './formule';
 import { applyHealWounds } from './healing';

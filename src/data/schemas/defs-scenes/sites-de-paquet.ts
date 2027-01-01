@@ -15,7 +15,8 @@
  * PORTEUR (la liste à clé du document et l'id de l'élément — portée d'une faute de `validateScene`). La
  * forme n'est pas vérifiée : le document peut être brut (avant `normalizeScene`).
  */
-import { carriedFlows, isFlowNode, racinesDeFlow, walkFlow, type CheminDeFlow, type Flow, type GenreDeRacineDeFlow } from '../../../engine/flowCore';
+import { carriedFlows, isFlowNode, walkFlow, type CheminDeFlow, type Flow } from '../../../engine/flowCore';
+import { racinesDeFlow, type GenreDeRacineDeFlow } from '../../../engine/marcheDuFlux';
 import { estObjet } from '../../../lib/objet.mjs';
 
 type Chemin = readonly (string | number)[];
@@ -49,7 +50,8 @@ export interface SitesDuPaquet {
   readonly effets: SiteDEffet[];
 }
 
-/** Ce que l'énumérateur lit d'un paquet. */
+/** Ce que l'énumérateur lit d'un paquet.
+ *  @internal */
 export interface PaquetASites {
   readonly scenes: readonly unknown[];
   readonly worldMap?: unknown;
@@ -197,16 +199,6 @@ export function sitesDuNarratifDuPaquet(narratif: unknown, chemin: Chemin = []):
     if (isFlowNode(o.flow)) sitesDeFlow(o.flow, [...ici, 'flow'], ou, out);
   });
   return out;
-}
-
-/** TOUS les sites d'un paquet, dans l'ordre du document. */
-export function sitesDuPaquet(p: PaquetASites): SitesDuPaquet {
-  const parts = [
-    ...p.scenes.map((s, i) => sitesDeLaScene(s, ['scenes', i])),
-    sitesDeLaCarte(p.worldMap, ['worldMap']),
-    sitesDuNarratifDuPaquet(p.narratif, ['narratif']),
-  ];
-  return { conditions: parts.flatMap((x) => x.conditions), effets: parts.flatMap((x) => x.effets) };
 }
 
 /** Chaque nœud d'une Condition (elle-même et ses sous-Conditions `all`/`any`/`not`), avec son chemin. */

@@ -37,7 +37,8 @@ import { ecuDe } from './citeEnScene';
 import { bandeEnScene, groupeEnScene, type MembreDeLaBande } from './enScene';
 import type { PartieDeLHote } from './jouerLeJeu';
 import { libelleDeLaSource } from './desAuJournal';
-import { libelleDeLObjetPossede, nomDeLAcquis, redigerLEntree, redigerSansRattache, seLitAuSiege } from './journal';
+import { libelleDeLObjetPossede, redigerLEntree, redigerSansRattache, seLitAuSiege } from './journal';
+import { nomDeLAcquis } from './recitDuCoup';
 import { raconter } from './nouvelles';
 import type { Pastille } from './pastille';
 import { effetDe, enTeteEtSuite, jourDit } from './semaine';
@@ -207,7 +208,7 @@ function quartiersDe(entrees: readonly EntreeDuJournal[], s: Partie): BilanDeLaS
     for (const { fait, nom: porteur } of faits) if (fait.genre === 'possession' && fait.valeur > 0) parPorteur.set(porteur, [...parPorteur.get(porteur) ?? [], ...fois(libelleDeLObjetPossede(fait.objet), fait.valeur)]);
     const lignes = [
       ...[...parPorteur].map(([porteur, objets]) => t('ecran.bilan.recuPar', { objets: comptes(objets), nom: porteur })),
-      ...siens.flatMap((x) => (x.sorte === 'jalon' && x.jalon.flux === 'corruption' && x.jalon.test === 'exposition' ? [t('ecran.bilan.expose', { nom: x.jalon.porteur.nom })] : [])),
+      ...siens.flatMap((x) => (x.sorte === 'jalon' && x.jalon.flux === 'corruption' && x.jalon.test === 'exposition' && x.jalon.origine === nom ? [t('ecran.bilan.expose', { nom: x.jalon.porteur.nom })] : [])),
     ];
     return lignes.length || !argent ? [{ nom, lignes: lignes.length ? lignes : [t('ecran.bilan.rienDePris', { temps: tempsDuTour(s) })] }] : [];
   });
@@ -227,10 +228,13 @@ function coloniesDe(entrees: readonly EntreeDuJournal[]): BilanDeLaSemaine['quar
 }
 
 /** Ce qui a rempli et vidé la bourse commune (`porteursDuPot`), par ce qui l'a payé ou versé (`de`), et ce que les autres membres en ont reçu en
- *  plus ; un partage entre ses porteurs s'y annule, et la bourse que tenait un mort de la semaine y tombe entière. L'avance d'une recrue, versée avant l'ouverture de la semaine, se compte à part des gages. */
+ *  plus ; un partage entre ses porteurs s'y annule, et la bourse que tenait un mort de la semaine, ou qui lui succède, y tombe entière. L'avance d'une recrue, versée avant l'ouverture de la semaine, se compte à part des gages. */
 function mouvementsDe(entrees: readonly EntreeDuJournal[], s: Partie): { de: string; nom: string; sous: number }[] {
   const bande = membresDeLaCompagnieDuGroupe(s), membres = new Set(bande.map((h) => h.id));
-  const pot = new Set(porteursDuPot(s, bande).map((h) => h.id)), avant = new Set(porteursDuPot(s, bande.map(({ dead: _, ...h }) => h)).map((h) => h.id));
+  /** Qui mène, ou menait : sans patron ni gages. Près d'un chef mort de la semaine, le vivant lui succède, si le jeu le veut (`successionDuPatron`) : son contrat fini, il tenait encore sa bourse. */
+  const sansContrat = (h: Combatant): boolean => h.patron === undefined && h.gages === undefined;
+  const aSuccede = (h: Combatant): boolean => s.successionDuPatron !== null && !h.dead && sansContrat(h) && bande.some((m) => m.dead && sansContrat(m));
+  const pot = new Set(porteursDuPot(s, bande).map((h) => h.id)), avant = new Set(porteursDuPot(s, bande.map((h) => ({ ...h, dead: undefined, ...(aSuccede(h) ? { gages: { payeeJusqua: 0 } } : {}) }))).map((h) => h.id));
   // Qui est parti en chemin payait avec les autres, sauf s'il tenait sa bourse.
   if (!regle('solde-des-hommes-de-main', catalogueDu(s))) for (const e of entrees) if (e.sorte === 'fait' && e.fait.genre === 'gages' && e.fait.depart && !membres.has(e.fait.cible)) pot.add(e.fait.cible);
   const ouverture = entrees.findIndex((e) => e.sorte === 'jalon' && e.jalon.flux === 'interlude' && e.jalon.moment === 'ouverture');

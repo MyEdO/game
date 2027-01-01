@@ -75,6 +75,17 @@ export function gloserAvec(glossaire: Record<string, string>): (racine: ParentNo
   };
 }
 
+/** Ce que rend `gloser` d'une ligne de texte, repris d'un coup quand elle revient : un journal repose toutes les siennes à chaque pas. */
+export function gloserUneFois(gloser: (ligne: HTMLElement) => void): (ligne: HTMLElement) => void {
+  const glosees = new Map<string, string>();
+  return (ligne) => {
+    const brute = ligne.innerHTML, glosee = glosees.get(brute);
+    if (glosee !== undefined) { ligne.innerHTML = glosee; return; }
+    gloser(ligne);
+    glosees.set(brute, ligne.innerHTML);
+  };
+}
+
 /** La bulle et l'aperçu de la page, posés par `installerLesSurvols`, ce qui lit les tables du texte d'un aperçu, et ce qu'ils qualifient, là où il était quand ils l'ont montré. */
 interface Survols { bulle: HTMLElement; apercu: HTMLElement; table?: LecteurDeTable; montre?: { porteur: HTMLElement; ou: DOMRect } }
 

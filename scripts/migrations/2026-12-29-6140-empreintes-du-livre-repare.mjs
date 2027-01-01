@@ -13,7 +13,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { empreinteDe } from '../../src/data/schemas/source/decoupe.ts';
+import { empreinteDe } from '../../src/data/schemas/source/decoupe/chapitre.ts';
 import { serializeDataset } from '../../src/data/schemas/serialize.ts';
 import { adressesDuDepot } from '../source/adresses.mjs';
 import { lireChapitre } from '../source/lecteur-fs.mjs';

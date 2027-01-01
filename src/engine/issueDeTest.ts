@@ -8,16 +8,16 @@ import { getTestPolicy } from './testPolicy';
 import {
   auDRRequis,
   estJete,
-  isDoubleRoll,
   issueAgregee,
   verdictNaturel,
-  verdictStupefiantAuDouble,
   type DR,
   type EchecSansJet,
+  type JetDeTest,
   type JetPose,
   type Verdict,
-  type VerdictDuJet,
+  isDoubleRoll,
 } from './tests';
+import { verdictStupefiantAuDouble, type VerdictDuJet } from './paliersDeTest';
 
 declare const MARQUE_ISSUE: unique symbol;
 
@@ -36,6 +36,12 @@ export interface IssueDeTest {
   readonly critique?: true;
   readonly [MARQUE_ISSUE]: true;
 }
+
+/** L'issue d'un Test joué, à son propre DR, son dé naturel (`null` : aucun dé, ou un dé dont la Colère s'est jouée au
+ *  corps du geste), le Test, `tue` : elle naît d'une issue de Test, seule sa Colère se joue, comme à l'égalité d'un Test
+ *  opposé (`statuQuo`), dont `oppose` dit l'issue ; `peche` : les Points de Péché d'avant le Test, absents quand rien n'a pu les changer depuis.
+ *  `contrecoupJoue` : le geste de son Sort joue ce que le dé coûte (`suitesDuTest`). LDB 40 l.36, l.46 ; EDO 21 l.25 */
+export interface IssueDuTest { issue: IssueDeTest; de: number | null; jet: JetDeTest; tue?: boolean; peche?: number; contrecoupJoue?: true; statuQuo?: true; oppose?: 'gagne' | 'perdu' }
 
 /** Comment lire un jet. Au DR exigé `requis` (0 sans exigence) ; de groupe, `rangees` dit les jets de chacun, où la
  *  Maladresse se lit (une seule suffit), vide pour un Test d'équipage, dont le total n'est pas un dé (valeurs maison,

@@ -5,7 +5,7 @@ import type { EntreeVivante } from '../data/schemas/datasets';
 import { setDataset } from '../data/overrides';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { createHero } from '../engine/character';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { castZoneSpell } from './combat/incantation';
 import { naitreDOffice } from './cascade.testkit';
 import { oppositionEnCours } from './oppositionAuSort.testkit';

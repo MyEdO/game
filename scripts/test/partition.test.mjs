@@ -3,7 +3,8 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { posix } from 'node:path'
 import { analyserTexte } from '../guards/lib/dialecte.mjs'
-import { evaluateurDuDepot, lectureDeModule } from '../guards/lib/racinesBalayees.mjs'
+import { evaluateurDuDepot } from '../guards/lib/racinesBalayees.mjs'
+import { lectureDeModule } from '../guards/lib/racines/expressions.mjs'
 import {
   BUDGETS_DE_LA_SUITE,
   TRAVAIL_MAX_DE_LA_SUITE,
@@ -134,6 +135,6 @@ test('jugerLeTravail (#8108) : d’une relance d’un seul fichier court, ce que
 })
 
 test('BUDGETS_DE_LA_SUITE (#8108) : leur somme tient dans le travail admis pour la suite', () => {
-  const somme = Object.values(BUDGETS_DE_LA_SUITE).reduce((n, m) => n + m, 0)
+  const somme = Object.values(BUDGETS_DE_LA_SUITE).reduce((n, m) => n + Math.round(m * 10), 0) / 10
   assert.ok(somme <= TRAVAIL_MAX_DE_LA_SUITE, `${somme} min pour ${TRAVAIL_MAX_DE_LA_SUITE}`)
 })

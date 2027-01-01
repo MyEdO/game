@@ -3,8 +3,16 @@ import type { ZonesDeLEcran } from '../../src/hote/ecran/zones';
 import type { ZonesDeLaSuite } from '../../src/hote/ecran/ensemble';
 import type { Bouton, Choix, Curseur, Element, Entite, Jauge, Jet, Ligne, Puce } from '../../src/hote/elements';
 import { aLaPlace, auxPlaces, fenetreDuBas, menuDeGestes, place, PLACES, rondDeFin, type AuxPlaces, CADRES } from './ecran';
-import { eprouve, seuilDuJet, bouton, choixDeroule, dessinerLesElements, facesDuD100, jetonsDesReserves } from './elements';
-import { quiJette, designe, elementsDeLaPlace, gesteDuBouton, joue, texteSurvole, type DessinsDeLHote } from '../kit/elements';
+import {
+  eprouve,
+  seuilDuJet,
+  bouton,
+  choixDeroule,
+  dessinerLesElements,
+  facesDuD100,
+  jetonsDesReserves,
+} from './elements';
+import { quiJette, designe, elementsDeLaPlace, gesteDuBouton, joue, texteSurvole, type DessinsDeLHote, texteDeLigne } from '../kit/elements';
 import type { CadreDuGabarit, Gabarit } from './gabarits';
 import {
   bascule,
@@ -125,7 +133,7 @@ export function chromeDuCombat(z: ZonesDuChrome, d: DessinsDeLHote, { pressee, c
   const journal = titre && !cede ? `<div id="journal" data-piece="journal" ${place(CADRES.journal)}>${rubrique({ texte: esc(titre.nom), fin: rond(d.icone(DESSINS_DU_CHROME.journal), esc(titre.nom), designe('entite', titre.id), 'petit', { arme: ouvert }) })}${defile(entrees, { classe: 'au-pied', liste: true })}</div>` : '';
   const rounds = (z['journal.lignes'] ?? []).reduce<Ligne[][]>((r, l) => (l.ton === 'alerte' ? [...r, [l]] : r.length ? [...r.slice(0, -1), [...r[r.length - 1], l]] : [[l]]), []);
   const entier = titre && ouvert ? cadre(`
-      ${defile(rounds.map(([borne, ...suite], r) => `${filet()}${rubrique({ texte: texteSurvole(borne) })}${suite.map((l, k) => `<p data-texte="journal ${r + 1}.${k}">${esc(l.texte)}</p>`).join('')}`).join(''), { classe: 'au-pied', liste: true })}
+      ${defile(rounds.map(([borne, ...suite], r) => `${filet()}${rubrique({ texte: texteSurvole(borne) })}${suite.map((l, k) => `<p data-texte="journal ${r + 1}.${k}">${texteDeLigne(l)}</p>`).join('')}`).join(''), { classe: 'au-pied', liste: true })}
     `, { fond: 'parchemin', ruban: esc(titre.nom), attrs: `id="journal-entier" data-piece="journal-entier" ${place(CADRES['journal-entier'])}` }) : '';
   const fin = finDesOffres(z);
   const aide = fin?.refus ?? fin?.detail;

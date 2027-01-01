@@ -2,21 +2,19 @@
 import { tirerEnPremier } from './tirRapide.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
-import type { BattleState } from './etat';
+import type { BattleState } from './etatDeBataille';
 import { draineCascade, TESTE_DE_TEST } from './cascade.testkit';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import { createHero } from '../engine/character';
-import { emptyScene } from './monde/scene';
 import type { Combatant } from '../engine/types';
-import { isOutOfAction, projeterLesEtats } from '../engine/conditions';
+import { isOutOfAction } from '../engine/poseDesEtats';
+import { projeterLesEtats } from '../engine/conditions';
 import { applyAttackResult } from './combat/toucheDuCoup';
 import { advanceTurn } from './combat/passageDuTour';
-import { resolveMeleePassive } from '../engine/combat';
 import { seedBattleRng } from './battleRng';
 import { applyOps } from '../engine/ops';
 import type { TestDesigne } from '../engine/skills';
 import { faitsDe } from '../engine/faits';
-import { parseQualityInstance } from '../data/refFormatLivre';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import { texteRedige } from '../hote/journal.testkit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
@@ -25,6 +23,10 @@ import { cascadeDuTest, idDuTest, testOuvert } from './testDeScene.testkit';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 import { lancerLAttaque } from './attaque.testkit';
 import { banc, rangedOf, poserLeBancDeJeu } from './boucleDeJeu.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
+import { poserLInventaire } from '../engine/items/pose';
+import { resolveMeleePassive } from '../engine/attaqueSansOpposition';
+import { emptyScene } from './monde/sceneNeuve';
 
 poserLeBancDeJeu();
 
@@ -142,7 +144,7 @@ describe('Détermination (Resolve) — retirer un État (LDB 17 l.59-61)', () =>
     const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'A', seed: 3 });
     h.resolve = 1;
     projeterLesEtats(h, [{ id: 'a-terre', value: 1 }]);
-    h.wounds = blessuresDeBase(12, 5, h);
+    poserLesBlessures(h, blessuresDeBase(12, 5, h));
     banc.setState({ mode: 'battle', battle: mkBattle(h) });
     banc.getState().depenserLaDetermination(h.id, 'retirerUnEtat', 'a-terre');
     const c0 = banc.getState().battle!.combatants[0];
@@ -154,7 +156,7 @@ describe('Détermination (Resolve) — retirer un État (LDB 17 l.59-61)', () =>
     const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'A', seed: 3 });
     h.resolve = 1;
     projeterLesEtats(h, [{ id: 'a-terre', value: 1 }, { id: 'munition-logee', value: 1 }]);
-    h.wounds = blessuresDeBase(12, 11, h);
+    poserLesBlessures(h, blessuresDeBase(12, 11, h));
     banc.setState({ mode: 'battle', battle: mkBattle(h) });
     banc.getState().depenserLaDetermination(h.id, 'retirerUnEtat', 'a-terre');
     const c0 = banc.getState().battle!.combatants[0];
@@ -174,7 +176,7 @@ describe('Détermination (Resolve) — retirer un État (LDB 17 l.59-61)', () =>
     const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'A', seed: 3 });
     h.resolve = 1;
     projeterLesEtats(h, [{ id: 'a-terre', value: 1 }]);
-    h.wounds = blessuresDeBase(12, 5, h);
+    poserLesBlessures(h, blessuresDeBase(12, 5, h));
     banc.setState({ mode: 'battle', battle: mkBattle(h) });
     banc.getState().depenserLaDetermination(h.id, 'retirerUnEtat', 'a-terre');
     const c0 = banc.getState().battle!.combatants[0];
@@ -186,7 +188,7 @@ describe('Détermination (Resolve) — retirer un État (LDB 17 l.59-61)', () =>
     const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'A', seed: 3 });
     h.resolve = 1;
     projeterLesEtats(h, [{ id: 'a-terre', value: 1 }, { id: 'munition-logee', value: 1 }]);
-    h.wounds = blessuresDeBase(12, 11, h);
+    poserLesBlessures(h, blessuresDeBase(12, 11, h));
     banc.setState({ mode: 'battle', battle: mkBattle(h) });
     banc.getState().depenserLaDetermination(h.id, 'retirerUnEtat', 'a-terre');
     const c0 = banc.getState().battle!.combatants[0];
@@ -251,7 +253,7 @@ describe('Chance — 3e usage : pré-emption d’initiative en début de Round (
   it('agir en premier : la Chance dépensée est EXACTEMENT son fait ; une arme Rapide ne dépense rien (LDB 17 l.25 ; LDB 62 l.296-298)', () => {
     for (const rapide of [false, true]) {
       const { H } = endOfRoundBattle(2);
-      if (rapide) H.weapons = [{ label: 'Rapière', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [parseQualityInstance('Rapide')!] }] as never;
+      if (rapide) H.weapons = [{ label: 'Rapière', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [{ id: 'rapide' }] }] as never;
       advanceTurn(banc.getState, banc.setState);
       const l0 = banc.getState().battle!.log.length;
       banc.getState().fenetreChoisir('debutDuRound', 'promouvoir', H.id);
@@ -339,7 +341,7 @@ describe('Blessures critiques & mort en combat (LDB 18-Traumatisme)', () => {
 
   it('overkill sur un HÉROS → Blessure critique (compteur++), tombe à 0 PB', () => {
     const { H, E } = combat({ wounds: blessuresDeBase(12, 2), armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 } });
-    H.items = (H.items ?? []).filter((i) => i.kind !== 'armor'); // sans armure portée : aucune Déviation (LDB 63 l.30)
+    poserLInventaire(H, (H.items ?? []).filter((i) => i.kind !== 'armor')); // sans armure portée : aucune Déviation (LDB 63 l.30)
     banc.getState().ensemencerLeTirage(2);
     // L'IA (E) frappe H en mêlée SANS défense opposable (cible sans réaction, cas imposé RAW) :
     // résolution non opposée, DR d'attaque plein → overkill car 2 PB < dégâts.

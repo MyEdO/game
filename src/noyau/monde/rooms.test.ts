@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { emptyScene } from './scene';
 import { roomTilesById, occupiedRoomIds, roomFocusAt, roomsByTile } from './rooms';
 import { sceneEffectZoneSchema } from '../../data/schemas/defs-scenes/scene';
+import { emptyScene } from './sceneNeuve';
 
 describe('roomFocusAt', () => {
   it('active uniquement une zone descriptive intérieure contenant exactement la position au même étage', () => {

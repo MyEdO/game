@@ -11,10 +11,9 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { listerArbre, listerDossier, listerEntrees } from './lister.mjs'
 import { entreeDe, readCorpus } from './sourceCorpus.mjs'
+import { INDEX, TRAVAIL } from './git/reperes.mjs'
+import { depotDe } from './gitPorte.mjs'
 import {
-  INDEX,
-  TRAVAIL,
-  depotDe,
   ecartsDuTravail,
   entreesDe,
   eolsDe,
@@ -25,7 +24,7 @@ import {
   listerImage,
   nonSuivisIgnoresDe,
   shasDuTravail,
-} from './gitPorte.mjs'
+} from './git/images.mjs'
 import { envDeDepotForge, instanceDeDepot } from './depotGabarit.mjs'
 import { clotureDImports } from './importGraph.mjs'
 import { repoProgram } from './tsProgram.mjs'

@@ -4,23 +4,24 @@
  * LDB 62 l.270-272 ; LDB 85 l.213 ; CRB 021 l.592 ; CRB 021 l.109 ; LDB 14 l.177 ; #7682, #5841, #5842
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { AttackResult, RollBreakdown } from '../engine/combat';
+import type { AttackResult, RollBreakdown } from '../engine/modeDeCombat';
 import { bouclierDeFixture, qualiteDeFixture, TALENT_SHIELDSMAN_FX } from '../engine/bouclierDuCrb.testkit';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { poserLElan } from '../engine/elan';
 import { isEngagedWith, setEngaged } from '../engine/engagement';
-import { hasCondition, poserLEtat } from '../engine/conditions';
+import { hasCondition } from '../engine/conditions';
+import { poserLEtat } from '../engine/poseDesEtats';
 import { issueDuCoupDeTest } from '../engine/journal.testkit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import type { Combatant } from '../engine/types';
 import { mouvementDeVol } from '../engine/encumbrance';
 import { bibliothequeDe, composer, livreAugmente, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { bus, EVT } from './bus';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import { lesDesA } from './battleRng.testkit';
-import { cliquerSurLeCombattant } from './combatOrParty';
+import { cliquerSurLeCombattant } from './combatOrParty.testkit';
 import { spendableAdvantage } from './combat/advantagePool';
 import { runCombatFlow } from './combat/triggeredTest';
 import { MELEE, reluDans } from './combatDeTest.testkit';
@@ -34,6 +35,7 @@ import { tablesPosees } from './tablesPosees';
 import { PASSE } from './laissezPasser.testkit';
 import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';
 import { incantationEnCours } from './etapeDIncantation';
+import { poserLesBlessures } from '../engine/characteristics';
 
 const PERTURBANTE = 'perturbante-de-fixture';
 /** La réaction de Porte-bouclier aux deux cœurs. AA 86 l.79 ; CRB 021 l.592 */
@@ -93,7 +95,7 @@ describe.each(COEURS)('le corps projeté par-dessus un bord, au cœur %s', (_coe
     poserEn(H, { x: BORD - 1, y: 10 });
     poserEn(E, { x: BORD, y: 10 });
     if (T) poserEn(T, { x: 3, y: 3 });
-    relu(E).wounds = blessuresDeBase(40, 40, relu(E));
+    poserLesBlessures(relu(E), blessuresDeBase(40, 40, relu(E)));
     setEngaged(relu(H), relu(E));
     return { H, E, T };
   }
@@ -277,7 +279,7 @@ describe.each(COEURS)('le corps projeté par-dessus un bord, au cœur %s', (_coe
   if (aUnDe) it('la réaction au bouclier qui fait tomber l’attaquant laisse jouer son arme Perturbante, une fois chacune', () => {
     const { H, E } = auBord({ catalogue: AU_GROUPE });
     porteBouclier(H);
-    relu(H).wounds = blessuresDeBase(40, 40, relu(H));
+    poserLesBlessures(relu(H), blessuresDeBase(40, 40, relu(H)));
     relu(E).modeDeTouche = 'repousse';
     banc.setState((s) => ({ battle: { ...s.battle!, advantagePools: { groupe: 4, ennemis: 0 } } }));
     const reserve = () => spendableAdvantage(banc.getState().battle, relu(H));
@@ -304,7 +306,7 @@ describe.each(COEURS)('le corps projeté par-dessus un bord, au cœur %s', (_coe
   it.each(gestes)('%s : la monture et son cavalier tombent ensemble, chacun sa chute', (_nom, geste) => {
     const { H, E, T } = auBord({ ennemis: 2 });
     poserEn(T, { x: BORD, y: 10 });
-    relu(T).wounds = blessuresDeBase(40, 40, relu(T));
+    poserLesBlessures(relu(T), blessuresDeBase(40, 40, relu(T)));
     relu(E).mountId = T.id;
     relu(T).riderId = E.id;
     sousLesDes(() => geste(H, E));
@@ -320,7 +322,7 @@ describe.each(COEURS)('le corps projeté par-dessus un bord, au cœur %s', (_coe
   ];
   it.each(CONCLUANTS)('%s : la chute mortelle du dernier ennemi conclut le combat', (_nom, geste) => {
     const { H, E } = auBord();
-    relu(E).wounds.current = 1;
+    poserLesBlessures(relu(E), { ...relu(E).wounds, current: 1 });
     sousLesDes(() => geste(H, E), 100);
     finir(100);
     expect(relu(E).pos, 'tombé du bord').toMatchObject({ x: BORD + 1, y: 10 });

@@ -1,9 +1,10 @@
 // @vitest-environment jsdom
+import { ECHELLE_DU_LIEU_SANS_NOM } from '../../src/noyau/carteEnVue';
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { ECHELLE_DU_LIEU_SANS_NOM, LARGEUR_DU_SYMBOLE } from '../../src/noyau';
+import { LARGEUR_DU_SYMBOLE } from '../../src/noyau';
 import { bornerLaVue, dessinerLaCarte, dessinerLeSol, styleDeLaTeinte, viewBoxDeLaVue, VUE_D_ENSEMBLE, type VueDeLaCarte } from './carte';
 import { dessinerLesCompagnies } from './compagnies';
 import { lieuDeTest, regionDeTest } from '../../src/engine/lieuDeTest.testkit';

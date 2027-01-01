@@ -3,7 +3,9 @@ import { entreeDe } from '../../../data/schemas/catalogue/catalogue';
 import { Combatant } from '../../../engine/types';
 import { bouclierDuBinome } from '../../combat/surnombre';
 import { maxBy } from '../../../engine/pick';
-import { canTakeAction, conditionGating, isActionLocked, pionsQuiBlessent, raisonVerrouEtat } from '../../../engine/conditions';
+import { canTakeAction, conditionGating } from '../../../engine/porteeDUnTest';
+import { isActionLocked } from '../../../engine/conditions';
+import { pionsQuiBlessent, raisonVerrouEtat } from '../../../engine/poseDesEtats';
 import { isTerritorial } from '../../../engine/traits/dispatch';
 import { areGrappling, membreDeLaPrise, voieDEmpoignade } from '../../../engine/grapple';
 import type { Tour, Marche, Moyens } from './etapes';
@@ -16,6 +18,7 @@ import {
   gesteVersLaPorte,
   pasVers,
   planProactiveSpend,
+  valeurSurSoi,
   imposer,
   fleeMove,
   engage,
@@ -72,8 +75,13 @@ export function chercherUnAdversaire(ia: Moyens): DecisionDeLIA | null {
   // Un tireur sans vue quitte sa case même sans en trouver une plus proche : la vue s'ouvre ailleurs.
   const seuil = ia.isShooterOrCaster ? Infinity : closest.reste;
   const meilleur = pasVers(ia, closest.c, closest.approche).reduce<{ action: EnemyAction; reste: number } | null>((m, p) => (p.reste < (m?.reste ?? seuil) ? p : m), null);
-  return forced(ia, meilleur?.action ?? { kind: 'fin' });
+  return forced(ia, meilleur?.action ?? gesteHorsDeVue(ia, closest.c) ?? { kind: 'fin' });
 }
+/** Le geste à son gré (`gestesOfferts`) qui sert le mieux l'acteur que personne ne voit, face à `adverse`, le plus proche ; aucun ne valant, `undefined`. CRB 027 l.31 */
+const gesteHorsDeVue = (ia: Tour, adverse: Combatant): EnemyAction | undefined => maxBy((ia.input.gestesOfferts ?? []).flatMap(({ gesteId, geste: { flow }, cibleId }) => {
+  const valeur = cibleId === undefined ? valeurSurSoi(ia, flow, adverse) : 0;
+  return valeur > 0 ? [{ action: { kind: 'gesteOffert' as const, gesteId }, valeur }] : [];
+}), ({ valeur }) => valeur)?.item.action;
 /** Verrouillage d'Action data-driven (`restrictsAction`, ex. Brisé LDB 16 l.52) : Mouvement + Action doivent
  *  servir à fuir/se cacher, Engagé compris (son geste passe alors par le Désengagement, LDB 15 l.43-61). AVANT de
  *  fuir, l'IA tente de se RESSAISIR par la Détermination. */

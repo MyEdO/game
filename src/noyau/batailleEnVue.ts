@@ -6,8 +6,10 @@
  * Rounds le Rassemblement et le Round suivant ; l'issue de la bataille terminée. Lecteur PUR, lu par les hôtes du noyau
  * (`hote/ecran/`).
  */
-import type { ActivityDef, BattleCond, BattleOutcome } from '../engine/activities';
-import type { EffetDeBataille, RaisonDuRefus } from '../engine/journal';
+import type { ActivityDef } from '../engine/equipageDEtape';
+import type { BattleCond, BattleOutcome } from '../engine/activities';
+import type { EffetDeBataille } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import type { Equipe } from '../engine/relations';
 import { catalogueDu } from '../engine/catalogueDu';
 import { collectionDuCatalogue, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -15,9 +17,18 @@ import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { Jeu } from './etat';
 import type { GesteDuNoyau } from './actionsDuNoyau';
 import {
-  armyMight, armyStartMight, battleSceneById, bonusDuChoc, dernierRoundJoue, effetDeLIssue, heroDuRassemblement, herosLibres, massBattleThreatPenalty, testDuPoste,
-  type ChocDUneArmee, type MassBattleState,
-} from './massBattleFlow';
+  armyMight,
+  armyStartMight,
+  battleSceneById,
+  bonusDuChoc,
+  dernierRoundJoue,
+  effetDeLIssue,
+  heroDuRassemblement,
+  lignesDeMenace,
+  type ChocDUneArmee,
+  type MassBattleState,
+} from './chocDeBataille';
+import { herosLibres, testDuPoste } from './massBattleFlow';
 import { deDAleaDeBataille, MIGHT_MAX } from '../engine/massBattle';
 import { formatDice } from '../engine/dice';
 import { rangeeDeLAlea } from './aleaDeBataille';
@@ -142,7 +153,7 @@ export function batailleEnVue(s: Jeu & Partial<CatalogueDeLaPartie>): BatailleEn
     round: mb.phase === 'over' ? null : { n: mb.round, total: mb.plannedRounds },
     armees: [armee('allie'), armee('ennemi')],
     terrain: enRound ? mb.terrain ?? null : null,
-    menace: enRound ? massBattleThreatPenalty(mb, cat) : 0,
+    menace: enRound ? lignesDeMenace(mb, cat).reduce((n, l) => n + l.value, 0) : 0,
     scenes: enRound ? scenesDuRound(s, mb, cat) : [],
     alea: alea ? { libelle: alea.label, desc: garanti(alea.desc, alea.id, 'texte de l’aléa matérialisé') } : null,
     tirerAlea: deAlea ? gesteDeBataille(s, t('mbf.tirerAlea', { die: formatDice(deAlea) }), { verbe: 'fenetreChoisir', args: ['batailleDeMasse', 'alea', null] }) : null,

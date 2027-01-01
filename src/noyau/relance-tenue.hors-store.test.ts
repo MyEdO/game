@@ -9,12 +9,11 @@ import type { Combatant } from '../engine/types';
 import { fenetreADessiner } from '../hote/gestes';
 import { ouvrirLeBanc } from './banc.testkit';
 import { imposerLesD100, jeterLeD100 } from './battleRng.testkit';
-import { cliquerSurLeCombattant } from './combatOrParty';
+import { cliquerSurLeCombattant } from './combatOrParty.testkit';
 import { lancerLIncantation } from './combat/incantation';
 import { resolveDualSecond } from './combat/resolution';
 import { ouvrirLaDefense, idDeLaDefense } from './defenseReactive.testkit';
-import type { BattleState } from './etat';
-import { emptyScene } from './monde/scene';
+import type { BattleState } from './etatDeBataille';
 import { fermeturesDuFlux, relanceGratuiteDeLaFenetre } from './verbesOuverts';
 import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
 import { PASSE } from './laissezPasser.testkit';
@@ -22,6 +21,7 @@ import { defenseEnCours } from './combat/oppositionDuCoup';
 import { idDeLAttaque } from './attaque.testkit';
 import { idDeLIncantation, incantationPosee } from './incantation.testkit';
 import { incantationEnCours } from './etapeDIncantation';
+import { emptyScene } from './monde/sceneNeuve';
 
 const EPEE = { uid: 'epee', label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [], hand: 'main' };
 const SORT = sortDeTest('relance', { cn: 2, range: { kind: 'distance', value: 10, unite: 'm' }, target: { kind: 'count', n: 1 } } as never);
@@ -118,9 +118,9 @@ describe('la relance gardée, dans la fenêtre du jet', () => {
   });
 
   it.each([[true, false, 5], [false, false, 95], [true, true, 95]])('la frappe de la seconde arme (gardée : %s ; tenue par une main : %s) retient le dé %i', (garde, tenu, retenu) => {
-    const { g, acteur, arme } = assaillant(garde, tenu);
+    const { g, banc, acteur, arme } = assaillant(garde, tenu);
     imposerLesD100(5);
-    expect(resolveDualSecond(g, acteur('c'), acteur('h'), arme, 95).res.attackerRoll).toBe(retenu);
+    expect(resolveDualSecond(g, banc.setState, acteur('c'), acteur('h'), arme, 95).res.attackerRoll).toBe(retenu);
   });
 
   it('le bouton dit une relance sans prix', () => {

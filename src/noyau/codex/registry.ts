@@ -10,7 +10,7 @@
  * sections (data), pas un composant.
  */
 import { type MsgKey, t as tr } from '../../i18n';
-import { type CodexCategorySpec, type CodexGroup, type CodexItem, type CodexRow, type CodexSection, aLaLecture, chips, idRefRow, sections } from './fiche';
+import { type CodexCategorySpec, type CodexGroup, type CodexItem, aLaLecture } from './fiche';
 import type { CleCodex } from '../../data/schemas/_cles-de-dataset.generated';
 import { type BibliothequeDuCodex, type ContexteDuCodex, type PaireDuCodex, memoDuCodex, paireDuCodex } from './relations';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
@@ -20,21 +20,7 @@ import { CATEGORIES_VOYAGE } from './categories/voyage';
 import { CATEGORIES_PERSONNAGE } from './categories/personnage';
 import { CATEGORIES_EQUIPEMENT } from './categories/equipement';
 import { CATEGORIES_EFFETS } from './categories/effets';
-import { CATEGORIES_MONDE, traitRefRows } from './categories/monde';
-import { CHAR_KEYS, CHAR_LABELS, type Combatant, HIT_LOCATION_LABELS, type HitLocation, LOCALISATIONS_DE_COUP } from '../../engine/types';
-import type { NomDIndividu } from '../../engine/psych/ciblage';
-import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
-import { effectiveMovement } from '../../engine/encumbrance';
-import { charAbr, skillInstanceLabel } from '../../data/schemas/catalogue/libelles';
-import { caracteristiqueAbsente, effectiveChar } from '../../engine/characteristics';
-import { valeurOuTiret } from '../../lib/valeurOuTiret';
-import { SIZE_LABEL, effectiveSize } from '../../engine/size';
-import { skillBaseValue } from '../../engine/skills';
-import { damageString } from '../../engine/items/arme';
-import { modeleSu } from '../../engine/items/connaissance';
-import { groupeDeSiege } from '../../data/schemas/catalogue/objets';
-import { armourPhysiqueAt } from '../../engine/armourBypass';
-
+import { CATEGORIES_MONDE } from './categories/monde';
 
 /** Familles du Codex (onglets du haut) : id STABLE → clé de catalogue de son libellé, dans l'ordre
  *  d'affichage. Toute logique est keyée par l'id ; le libellé passe par `codexGroupLabel`. */
@@ -239,41 +225,3 @@ export function cibleDuCodex(
   return item ? { categorie, id: item.id, ...(instance === undefined ? {} : { instance }) } : null;
 }
 
-const [tete, brasG, brasD, corps, jambeG, jambeD] = LOCALISATIONS_DE_COUP;
-const ARMOUR_LOCS: readonly HitLocation[] = [tete, corps, brasG, brasD, jambeG, jambeD];
-
-/** Statbloc d'un combattant VIVANT (valeurs réelles : carac, armes/armure dérivées, états déjà à
- *  part) en sections — MÊME rendu que la fiche Codex (CodexEntry/CodexSections). Sert l'inspection
- *  d'un ennemi en combat sans recopier un panneau partiel. TOUTES les caracs (« – » si inexistante). La Cible
- *  d'individu d'un Trait psy est nommée par `nomDIndividu`. */
-export function combatantSections(c: Combatant, nomDIndividu: NomDIndividu | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): CodexSection[] {
-  const charRows: CodexRow[] = [
-    { t: 'kv', k: 'M', v: String(effectiveMovement(c, cat)), kref: { category: 'characteristics', id: 'mouvement', label: tr('codex.fiche.mouvement') } },
-    ...CHAR_KEYS.map((k) => ({ t: 'kv', k: charAbr(k, cat), v: valeurOuTiret(caracteristiqueAbsente(c, k, cat) ? null : effectiveChar(c, k, cat)), kref: { category: 'characteristics', id: k, label: CHAR_LABELS[k] } } as CodexRow)),
-    { t: 'kv', k: tr('codex.fiche.taille'), v: SIZE_LABEL[effectiveSize(c.size)] }, // Taille : pas une caractéristique → pas de lien Codex
-  ];
-  const skillRows: CodexRow[] = (c.skills ?? []).map((s) =>
-    idRefRow('skills', s.id, s.spec, `${skillInstanceLabel(s, cat)} ${skillBaseValue(c, { skill: s }, cat)}`, cat),
-  );
-  // Arme liée par son identité de catalogue (`modeleSu`, sinon `builtinId`, `engine/types.ts`
-  // `Weapon`) ; sans elle, pastille nue. Dégâts en badge (`damageString`).
-  const weaponRows: CodexRow[] = (c.weapons ?? []).map((w) => {
-    const badge = damageString(w.damage);
-    const id = modeleSu(w) ?? w.builtinId;
-    const category = groupeDeSiege(w.subType, cat) ? 'siegeEngines' : 'trappings';
-    return id ? { ...idRefRow(category, id, undefined, w.label, cat), badge } : { t: 'chip', label: w.label, badge };
-  });
-  const worn = ARMOUR_LOCS.flatMap((loc) => {
-    const pa = armourPhysiqueAt(c, loc, cat);
-    return pa > 0 ? [`${HIT_LOCATION_LABELS[loc]} ${pa}`] : [];
-  });
-  return sections(
-    { title: tr('codex.fiche.caracteristiques'), layout: 'grid', rows: charRows },
-    weaponRows.length ? { title: tr('codex.fiche.armes'), layout: 'chips', rows: weaponRows } : null,
-    worn.length ? { title: tr('codex.fiche.armure'), layout: 'list', rows: [{ t: 'text', text: worn.join(' · ') }] } : null,
-    chips(tr('codex.fiche.traits'), traitRefRows(c.traits, nomDIndividu, cat)),
-    skillRows.length ? { title: tr('codex.fiche.competences'), layout: 'chips', rows: skillRows } : null,
-    chips(tr('codex.fiche.talents'), (c.talents ?? []).map((t) => idRefRow('talents', t.talentId, t.spec, undefined, cat))),
-    chips(tr('codex.fiche.sorts'), (c.spells ?? []).map((id) => idRefRow('spells', id, undefined, undefined, cat))),
-  );
-}

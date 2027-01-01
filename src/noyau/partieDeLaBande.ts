@@ -4,9 +4,9 @@
  * au monde (`rendreLaBande`). MyEdO/game#5325
  */
 import { graineDerivee } from '../engine/dice';
-import type { RaisonDuRefus } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { ELAN_NUL } from '../engine/elan';
-import type { AttackResult, RollBreakdown } from '../engine/combat';
+import type { AttackResult, RollBreakdown } from '../engine/modeDeCombat';
 import type { TestResult } from '../engine/tests';
 import { blessuresPosees } from '../engine/characteristics';
 import { CHAR_KEYS, LOCALISATIONS_DE_COUP, type ArmourPoints, type Characteristics, type Combatant } from '../engine/types';
@@ -37,7 +37,9 @@ import type { IdDeCompagnie } from './designations';
 import { instancesALaSortie } from './entreeEnScene';
 import { fenetreDuJeu } from './combatAuto';
 import type { BatchParticipant, CascadeStep, PendingCascade } from './pendings/cascade';
-import { etatInitialDuJeu, type BattleState, type Compagnie, type EtatDeJeu, type Jeu, type MembreDeLaReserve, type ScenarioEnBataille } from './etat';
+import { type Compagnie, type EtatDeJeu, type Jeu } from './etat';
+import { type BattleState, type ScenarioEnBataille } from './etatDeBataille';
+import { type MembreDeLaReserve } from './etatDesCompagnies';
 import type { Get, PatchDeFlux, Set } from './flowTypes';
 import { PLAGE_D_IDS, plusGrandRangPorte, RANG_HORS_DU_MONDE } from './idsDuMonde';
 import { objectifsExclusifs } from './lieuFlow';
@@ -46,8 +48,9 @@ import { JET_FIGE, jetFigeRevele } from './netOwnership';
 import type { CatalogueDeLaPartie, MachinerieDuNoyau } from './machinerieDuNoyau';
 import { modaleActive, surfaceTientLaMain } from './modalArbiter';
 import { avecLaBande, avecLeursOrigines, bandeRendue, clesFiltrees, compagnieDuPorteur, partDeLaCle, participantEchange, PART_DES_CLES } from './partDesCles';
-import { releaseHeroSeats } from './partyFlow';
-import { chargerLaSave, lireSave, snapshotSave, type DonneesDeSave, type SaveGame } from './persistance/save';
+import { releaseHeroSeats } from './compositionDuGroupe';
+import { chargerLaSave, lireSave, snapshotSave } from './persistance/save';
+import { type DonneesDeSave, type SaveGame } from './persistance/formeDeLaSave';
 import { PARTICIPANT_LOCAL, type IdParticipantDeCampagne } from './participantsDeCampagne';
 import { inBattleId } from './monde/combatants';
 import { bandesDeLaRencontre, bandesDesJoueurs, siegeDe } from './sieges';
@@ -60,6 +63,7 @@ import { direLesRevelations } from './tourDeCampagne/journal';
 import { refusSansTour } from './tourDeCampagne/ordres';
 import { bandesVuesNotees, regardDe } from './vueDesBandes';
 import { lieuDeLaScene, placeById, placeServiceMerchantId } from './worldMap';
+import { etatInitialDuJeu } from './etatInitial';
 
 /** Ce qu'un joueur connaît d'une compagnie qui n'est pas la sienne : son nom, sa place, sa faction et son coffre, sans membre. PUR. */
 const compagnieAuLoin = ({ id, label, position, faction, coffre }: Compagnie): Compagnie => ({ id, label, position, reserve: [], ...(faction === undefined ? {} : { faction }), ...(coffre ? { coffre } : {}) });
@@ -140,7 +144,7 @@ function scenarioEnVue({ label, annonce, objets, exposition, exposes, lachesEnFu
 /** La bataille `battle` réduite à ce que `vue` en voit, sans `caches`, les combattants hors de sa vue : ses évènements à venir tus, chacun à `horsDeVue`, sa
  *  lumière sans porteur (`lumieresDe`), les cases des zones qu'elle ne voit pas retirées (`caseDeZoneEnVue`), son scénario à ce
  *  qu'en savent les compagnies `siennes` (`scenarioEnVue`), et des bandes, nul membre d'une réserve tue ; d'un actif caché, ni
- *  geste armé ni tour en cours. PUR. */
+ *  geste armé ni tour en cours ; d'un geste préparé contre un caché, rien. PUR. */
 function batailleEnVue(vue: Jeu, battle: BattleState, caches: ReadonlySet<string>, siennes: ReadonlySet<IdDeCompagnie>): BattleState {
   const { zones, scenario, bandes } = battle;
   const tus = new Set(scenario?.reserve?.compagnies.flatMap((c) => (siennes.has(c.compagnie) ? [] : c.membres)));
@@ -151,7 +155,7 @@ function batailleEnVue(vue: Jeu, battle: BattleState, caches: ReadonlySet<string
     combatants: battle.combatants.map((c) => (caches.has(c.id) ? horsDeVue(vue, c) : c)),
     ...(caches.has(battle.order[battle.turn])
       ? { reachable: new Map(), preview: null, moveSnapshot: null, action: null, selectedSpellId: null, selectedAttack: undefined, tourEnCours: undefined }
-      : {}),
+      : battle.preview && 'targetId' in battle.preview && caches.has(battle.preview.targetId) ? { preview: null } : {}),
     ...(scenario ? { scenario: scenarioEnVue(scenario, siennes) } : {}),
     ...(bandes && tus.size ? { bandes: Object.fromEntries(Object.entries(bandes).map(([camp, b]) => [camp, { ...b!, effectif: b!.effectif.filter((id) => !tus.has(id)) }])) } : {}),
     ...(zones ? { zones: zones.map((z) => ({ ...z, tiles: z.tiles.filter(caseDeZoneEnVue(vue)) })) } : {}),
@@ -160,13 +164,14 @@ function batailleEnVue(vue: Jeu, battle: BattleState, caches: ReadonlySet<string
   };
 }
 
-/** La séquence `pc` pour qui ne voit pas `caches` : de l'étape d'un caché, qui joue et sa sorte seuls, hors d'une étape
+/** La séquence `pc` pour qui ne voit pas `caches` : de l'étape d'un caché, ou du coup porté à un caché, qui joue et sa sorte seuls, hors d'une étape
  *  partagée (`groupOwner`) ; de sa rangée, ce qu'elle teste, tant qu'elle est due ; des autres étapes, `montree`. PUR.
  *  MyEdO/game#6358 */
 function sequenceEnVue(pc: PendingCascade, caches: ReadonlySet<string>, montree: (e: CascadeStep) => CascadeStep): PendingCascade {
   const rangee = ({ id, interactive, label, teste, difficulty }: BatchParticipant) => ({ id, interactive, label, teste, difficulty, result: null }) as BatchParticipant;
   const etape = (e: CascadeStep): CascadeStep => {
-    if (e.actorId !== undefined && caches.has(e.actorId) && !e.groupOwner) return { id: e.id, kind: e.kind, label: e.label, actorId: e.actorId };
+    const cachee = [e.actorId, e.meta?.coup?.targetId].some((id) => id !== undefined && caches.has(id));
+    if (cachee && !e.groupOwner) return { id: e.id, kind: e.kind, label: e.label, actorId: e.actorId };
     return e.participants ? { ...e, participants: e.participants.flatMap((p) => (!caches.has(p.id) ? [p] : p.interactive && !p.result ? [rangee(p)] : [])) } : montree(e);
   };
   return { ...pc, participants: pc.participants.map(etape) };
@@ -236,7 +241,7 @@ export function partieVueDuSiege<P extends Jeu & CatalogueDeLaPartie>(partie: P,
   const regard = regardDe(partie, garanti(compagnieParId(partie, sienne), sienne, 'bande du siège'));
   const compagnies = vue.compagnies.map((c): Compagnie => (siennes.has(c.id) ? c : {
     ...compagnieAuLoin(c), ...(regard(c).vue ? {} : { position: null }), reserve: c.reserve.filter((m) => enVue.has(m.heros.id)).map(({ heros }) => ({ heros, lieu: null })),
-    ...(c.pilotage ? { pilotage: { profil: c.pilotage.profil, dernierTour: c.pilotage.dernierTour } } : c.candidats ? { candidats: true } : { participant: c.participant ?? PARTICIPANT_LOCAL }),
+    ...(c.pilotage ? { pilotage: { profil: c.pilotage.profil, dernierTour: c.pilotage.dernierTour } } : c.candidats ? { candidats: true, ...(c.offre !== undefined && { offre: c.offre }) } : { participant: c.participant ?? PARTICIPANT_LOCAL }),
   }));
   const neuf = etatInitialDuJeu(partie.gameTime);
   const deLaPartie = (Object.keys(PART_DES_CLES) as (keyof DonneesDeSave)[]).filter((cle) => partDeLaCle(cle) === 'partie' && cle !== 'scene' && cle !== 'net');

@@ -1,7 +1,8 @@
 import { expect, it } from 'vitest';
 import { catalogueDeTest } from '../../../data/schemas/catalogue/catalogueDeTest.testkit';
-import { emptyScene, type Emprise } from '../scene';
+import type { Emprise } from '../scene';
 import { LIVRE_DE_SCENE, TABLE_DU_BANC } from '../sceneCatalogue.testkit';
+import { emptyScene } from '../sceneNeuve';
 import { EYE_H } from '../relief';
 import { contoursDesDecors, decorsDuBati, passagesDuCorps, preparerLesDecorsDuBati } from './passagesDuCorps';
 

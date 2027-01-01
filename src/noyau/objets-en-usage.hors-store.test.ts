@@ -24,11 +24,12 @@ import { scenario as magieDesObjets } from '../scenes/test-scenarios/magie-des-o
 import { ditParLeGeste, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { lancerLeScenario } from './lancementDeScenario';
 import { draineCascade } from './cascade.testkit';
-import type { BattleState } from './etat';
-import { emptyScene } from './monde/scene';
+import type { BattleState } from './etatDeBataille';
 import { seedBattleRng } from './battleRng';
 import { imposerLesD100 } from './battleRng.testkit';
 import { critiqueAuDe } from '../engine/critical.testkit';
+import { poserLInventaire } from '../engine/items/pose';
+import { emptyScene } from './monde/sceneNeuve';
 
 type Objet = NonNullable<LivreDeTest['trappings.json']>[number];
 const source = { book: 'livre-du-banc', page: 1 };
@@ -62,7 +63,7 @@ const catalogue = catalogueAvec({
 });
 const CARACTERISTIQUES = tableTotale(CHAR_KEYS, () => 40);
 const equiper = (c: Combatant, ...ids: string[]): Combatant => {
-  c.items = ids.map((id) => ({ ...itemFromTrappingById(id, idsDeTest, undefined, undefined, catalogue)!, uid: id, equipped: true }));
+  poserLInventaire(c, ids.map((id) => ({ ...itemFromTrappingById(id, idsDeTest, undefined, undefined, catalogue)!, uid: id, equipped: true })));
   recomputeLoadout(c, catalogue);
   return c;
 };

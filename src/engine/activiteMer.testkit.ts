@@ -1,4 +1,5 @@
-import { activityById, type ActivityDef } from './activities';
+import { activityById } from './activities';
+import { type ActivityDef } from './equipageDEtape';
 import { ACTIVITIES } from '../data';
 import { setDataset } from '../data/overrides';
 

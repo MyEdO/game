@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { entreesDeLaCategorie, validateEntry } from './schemas/catalogue/atelier';
-import { entryKey } from '.';
+import { entryKey } from './schemas/catalogue/libelles';
 import { CATEGORY_DATASET_DERIVE } from './schemas/exposition-derivee';
 import { bibliothequeDe } from './schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
@@ -59,7 +59,7 @@ describe('validateEntry — #173 : réf par ID écrasée par un LIBELLÉ (datali
     for (const key of Object.keys(CATEGORY_DATASET_DERIVE)) {
       entreesDeLaCategorie(key, bibliothequeDe(cat)).forEach((entry, i) => {
         const errs = validateEntry(key, entry, i, cat);
-        expect(errs, `${key}[${i}] (${entryKey(entry)}) : ${errs.join('; ')}`).toEqual([]);
+        expect(errs, `${key}[${i}] (${entryKey(entry, catalogueDuProcessus())}) : ${errs.join('; ')}`).toEqual([]);
       });
     }
   });

@@ -10,7 +10,8 @@ import { idsDeLEspace, lectureDeLEspace, renvoiDeLEspace, type AccesAuxDocuments
 import { lireCleDEspace, vocabulaireDuFichier } from '../grammaire/cle-d-espace';
 import { lectureDuVocabulaire } from '../grammaire/vocabulaires';
 import type { BrancheDeDotation } from './objets';
-import { espaceDe, sousLeCatalogue, type LectureDIds, type RefTypee } from '../grammaire/ref';
+import { espaceDe, type RefTypee } from '../grammaire/ref';
+import { sousLeCatalogue, type LectureDIds } from '../grammaire/lectures-d-ids';
 import { memoParIdentite } from '../../../lib/memoParIdentite';
 
 /** Les documents de `cat`, tels qu'un lecteur d'espace les reçoit, leurs espaces de noms lus au plan généré

@@ -3,7 +3,7 @@
  * passé, et le PNJ de scène ou l'établissement de la carte qu'elles composent. PUR, à RNG injecté, comme
  * `rollTableStep`. MyEdO/game#7489
  */
-import { lireLaTable, roulerDe, type TableStepDef } from './cascade';
+import { lireLaTable, roulerDe, type TableStepDef } from './tableDEtape';
 import type { CascadeTableDecl } from './pendings/cascade';
 import type { SceneEntity } from './monde/scene';
 import type { PlaceService, ReposDAuberge } from './worldMap';
@@ -19,7 +19,7 @@ import type { TirageDuGenerateur } from '../data/schemas/grammaire/generateur';
 import type { OffreDEtablissement } from '../data/schemas/grammaire/offre';
 import { walkFlow } from '../engine/flowCore';
 import { jsonCanonique, memeJsonCanonique } from '../lib/jsonCanonique.mjs';
-import type { PersonneAEngager } from './creation/engagement';
+import type { EngageAuCatalogue } from './creation/engagement';
 
 type Generateur = EntreeDuDataset<'generateurs'>;
 type Etape = Generateur['etapes'][number];
@@ -209,13 +209,13 @@ export function etablissementTire(service: PlaceService, gen: GenerateurDEtablis
 }
 
 /** L'offre `offre` engage-t-elle la personne `personne` (Effet `engagerAGages`) ? */
-const engageLaPersonne = (offre: Pick<OffreDEtablissement, 'flow'>, personne: PersonneAEngager): boolean =>
+const engageLaPersonne = (offre: Pick<OffreDEtablissement, 'flow'>, personne: EngageAuCatalogue): boolean =>
   !walkFlow(offre.flow, (n) => (n.kind === 'effet' && n.effet.type === 'engagerAGages' && memeJsonCanonique(n.effet.personne, personne) ? 'stop' : undefined));
 
 /** L'établissement `service` au départ de la personne `personne` : la première étape de son tirage qui pose une offre de
  *  l'engager est partie, et il se recompose (`etablissementTire`) ; sans une telle étape, ses offres sans celles de
  *  l'engager. PUR. MyEdO/game#7489 */
-export function avecLeDepart(service: PlaceService, personne: PersonneAEngager, cat: Catalogue): PlaceService {
+export function avecLeDepart(service: PlaceService, personne: EngageAuCatalogue, cat: Catalogue): PlaceService {
   const { tirage } = service;
   const gen = tirage && entreeDe('generateurs', tirage.generateur.id, cat);
   if (gen?.sortie.genre === 'etablissement') {

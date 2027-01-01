@@ -23,8 +23,8 @@
 // Re-run : node scripts/raw/check-source-puces.mjs
 import { BOOKS, livreDuDossier } from './_lib.mjs'
 import { LECTEUR_DU_DISQUE } from '../source/lieux.mjs'
-import { estNomDExtraction } from '../../src/data/schemas/source/decoupe.ts'
-import { normText } from '../../src/data/schemas/source/decoupe.ts'
+import { estNomDExtraction } from '../../src/data/schemas/source/decoupe/chapitre.ts'
+import { normText } from '../../src/data/schemas/source/decoupe/unites.ts'
 import { exigerRacineAtlas } from './lib/entree-atlas.mjs'
 
 /** Longueur de l'ouverture citée dans la réf : assez pour nommer l'item, assez court pour survivre à

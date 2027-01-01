@@ -16,11 +16,12 @@ import { unitesDuTrapping } from '../engine/items/inventaire';
 import { bourseBrass, withBourseMoney } from '../engine/bourse';
 import { effectiveTalents } from '../engine/talentsPossedes';
 import { walkFlow } from '../engine/flowCore';
-import type { ActivityDef } from '../engine/activities';
+import type { ActivityDef } from '../engine/equipageDEtape';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { Combatant } from '../engine/types';
 import { ACTIVITIES } from '../data';
 import { testOuvert } from './testDeScene.testkit';
+import { poserLInventaire } from '../engine/items/pose';
 
 const entree = (op: GameOp['op'], champ?: string): ActivityDef =>
   ACTIVITIES.find((a) => offreALOp(a, op) && (!champ || JSON.stringify(a.flow).includes(`"${champ}"`)))!;
@@ -112,7 +113,7 @@ describe('le feu-dragon (LSS 42 l.75-79)', () => {
   const METIER = { id: 'metier', spec: 'ingenieur', characteristic: 'dexterite', advances: 10 } as const;
   const alchimiste = (h: Combatant) => {
     h.skills.push({ ...METIER });
-    h.items = [...(h.items ?? []), itemFromTrappingById('laboratoire-alchimique-portatif', idsDeTest)!];
+    poserLInventaire(h, [...(h.items ?? []), itemFromTrappingById('laboratoire-alchimique-portatif', idsDeTest)!]);
   };
   it('réussi à +3 DR, il donne 15 tirs pour 2 pistoles', () => {
     const { banc, id } = interlude('artisan', alchimiste);

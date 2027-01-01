@@ -1,6 +1,7 @@
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { evalCondition, flowHasTest, type ConditionCtx } from '../../engine/flowCore';
+import { evalCondition, type ConditionCtx } from '../../engine/conditionsDuFlux';
+import { flowHasTest } from '../../engine/flowCore';
 import { validateScene } from '../../noyau/validateScene';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { runFlow } from '../effets/effets';

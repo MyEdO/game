@@ -3,40 +3,40 @@
  * Une Cible `@id` vise le combattant de cet id et lui seul, de tout `kind`, à chaque lecteur.
  * Fiches fabriquées ; les entrées de donnée sont choisies par leur forme, jamais par leur nom.
  */
+import { modificateursSociauxPsy } from '../engine/skills';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
-import {
-  ciblesDePulsion, psychBranchOps, psychImmuneToFrom, sansCiblesPsyInconnues, targetedTrigger, vise, sourceCombattant, sourceInterlocuteur,
-} from '../engine/psychology';
-import { psychDRAdjust } from '../engine/psych/drDuCoup';
+import { ciblesDePulsion, psychBranchOps, psychImmuneToFrom, targetedTrigger, vise, sourceCombattant, sourceInterlocuteur } from '../engine/psychology';
+import { sansCiblesPsyInconnues } from '../engine/psych/ciblesAcquises';
 import { applyOps } from '../engine/ops';
-import { socialPsychMod } from '../engine/skills';
 import { encounterPsych } from '../engine/encounterPsych';
 import { parsePsychTraits } from '../engine/psych/registry';
 import { ciblePsy, identiteDeCiblage, libelleDeCible } from '../engine/psych/ciblage';
 import { groups, psychologies, traits } from '../data';
 import { traitInstanceSchema, traitPoseDeSceneSchema } from '../data/schemas/grammaire/reference';
-import { gameOpSchema } from '../data/schemas/grammaire/mecanique/opsRecursives';
+import { gameOpSchema } from '../data/schemas/grammaire/mecanique/declarationsRecursives';
 import { mapPlaceSchema, routePerilSchema } from '../data/schemas/defs-scenes/worldmap';
 import { projetDoc } from '../data/schemas/defs-scenes/projet';
 import { adversairesDe } from './monde/ai/frappe';
 import { chooseEnemyAction } from './monde/ai';
 import type { EnemyTurnInput } from './monde/ai/contrat';
 import { aiApproachPlan } from './combat/deplacement';
-import { CHAR_KEYS } from '../engine/types';
+import { CHAR_KEYS, sommeDesModificateursDR } from '../engine/types';
 import { tableTotale } from '../lib/tableTotale';
-import { emptyScene, type Scene } from './monde/scene';
+import { type Scene } from './monde/scene';
 import { ficheDEntite, nomDIndividu } from './monde/sceneNpc';
 import { presetDuNarratif } from './monde/resolveursDuNarratif';
 import { validateScene } from './validateScene';
-import { sommeDesModificateursDR, type Combatant, type Weapon } from '../engine/types';
+import type { Combatant, Weapon } from '../engine/types';
 import { SCHEMA_DEFS } from '../data/schemas/_registry.generated';
 import paquetDeTest from '../scenes/fixtures/paquet-de-test.json';
 import { blessuresDeBase, blessuresSurLeProfil, profilDeTest } from '../engine/combattantDeTest.testkit';
+import { elanFixe } from '../engine/elan.testkit';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { sourceDeLaGraine } from './rollSeam';
-import { elanFixe } from '../engine/elan.testkit';
+import { emptyScene } from './monde/sceneNeuve';
+import { psychDRAdjust } from '../engine/psych/drDuCoup';
 
 /** Le texte brut des documents du catalogue, par chemin relatif (`../data/<file>`). */
 const TEXTES_DU_CATALOGUE = import.meta.glob<string>('../data/*.json', { eager: true, query: '?raw', import: 'default' });
@@ -113,7 +113,7 @@ describe('le combat : déclencheur, +1 DR, immunité', () => {
 
   it('malus social contenu : l’interlocuteur d’un Test social n’a pas d’id, un individu ne s’y applique pas', () => {
     const tester = mk('t', 'groupe', { psychTraits: [{ type: contenu!.id, cible: ciblePsy.individu('p') }] });
-    expect(socialPsychMod(tester, sourceInterlocuteur([groupe.id]))).toBe(0);
+    expect(modificateursSociauxPsy(tester, sourceInterlocuteur([groupe.id]), catalogueDuProcessus()).mods.reduce((n, l) => n + l.value, 0)).toBe(0);
   });
 });
 
@@ -273,7 +273,7 @@ describe('le vivier de l’IA : la pulsion vise l’individu, de tout `kind`', (
     const allie = mk('allie', 'ennemis', { characteristics, pos: { x: 5, y: 12 } });
     const h = mk('h', 'groupe', { characteristics, pos: { x: 30, y: 30 } });
     const entree: EnemyTurnInput = { enemy: e, heroes: [h], ciblesDePulsion: [allie], scene: loin, env: { blocked: new Set(['5,12', '30,30']) }, movement: 4, manoeuvresSurSoiOffertes: [], spells: [] };
-    const r = aiApproachPlan(entree, chooseEnemyAction(entree), { charge: 8, course: 12 }, () => 8);
+    const r = aiApproachPlan(entree, chooseEnemyAction(entree), { charge: 8, course: 12 }, () => 8, () => 0);
     expect((r.plan as { thenTargetId?: string }).thenTargetId).toBe('allie');
     expect(r.allure).toBe('charge');
   });

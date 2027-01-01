@@ -4,32 +4,19 @@
  */
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../../engine/catalogueDu';
-import {
-  attaqueDuTest,
-  jetDAttaque,
-  attaqueSansOpposition,
-  defaultParryWeapon,
-  defenseTestOf,
-  finishMelee,
-  finishRanged,
-  hydrateAttackTR,
-  porteeDuTir,
-  type PorteeDuCoup,
-  rederivePassiveAttack,
-  substitutionJetee,
-  tueDOffice,
-  type AttackResult,
-  type SubstitutionJetee,
-} from '../../engine/combat';
+import { jetDAttaque, finishMelee, tueDOffice} from '../../engine/combat';
+import { defaultParryWeapon, defenseTestOf, substitutionJetee, type AttackResult, type SubstitutionJetee } from '../../engine/modeDeCombat';
+import { finishRanged, porteeDuTir } from '../../engine/toucheResolue';
+import { hydrateAttackTR } from '../../engine/modificateursDAttaque';
 import { reglesIgnorees } from '../../engine/combatFeatures/dispatch';
 import { porteeDeTir } from '../../engine/items/munitions';
 import type { TestDesigne } from '../../engine/skills';
 import { estJete, sommeDesDRComptes, type TestResult } from '../../engine/tests';
-import type { Combatant, Weapon } from '../../engine/types';
+import { type Combatant, type Weapon } from '../../engine/types';
 import { sceneMetresPerTile } from '../../geometry/grid';
 import { garanti } from '../../lib/garanti';
-import { defenseDuPilote } from '../airVoyageFlow';
-import { etapeEnAttente } from '../cascade';
+import { defenseDuPilote } from '../altitudeDuVol';
+import { etapeEnAttente } from '../sequenceOuverte';
 import type { Jeu } from '../etat';
 import { designeGaranti } from '../ligneDeJet';
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
@@ -41,6 +28,7 @@ import type { DefenseDue, DefenseEnCours } from '../pendings/defense';
 import { provenanceDuCoup } from '../planDeNavire';
 import { rejeter } from '../rollSeam';
 import { bouclierDuBinomeEnJeu } from './surnombre';
+import { attaqueSansOpposition, rederivePassiveAttack, attaqueDuTest, type PorteeDuCoup } from '../../engine/attaqueSansOpposition';
 
 type Partie = Jeu & Partial<CatalogueDeLaPartie>;
 type LectureDuCoup = Pick<Jeu, 'scene' | 'battle' | 'facing' | 'campaignNarratif'> & Partial<CatalogueDeLaPartie>;

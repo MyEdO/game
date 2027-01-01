@@ -37,7 +37,7 @@ import {
   HORS_SCAN,
   MEMORY_DIR,
 } from './memoryLinks.mjs'
-import { GitIndisponible } from './gitPorte.mjs'
+import { GitIndisponible } from './git/verdict.mjs'
 import { sousGitFeint } from './depotGabarit.mjs'
 
 const ROOT = fileURLToPath(new URL('../../../', import.meta.url))

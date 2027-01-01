@@ -20,13 +20,14 @@ import type { Scene } from './monde/scene';
 import { lesDesA } from './battleRng.testkit';
 import { franchirLeTour } from './combat/passageDuTour';
 import { jouerLEntretienDesRoundsEcoules } from './outOfCombatUpkeep';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { modalOwnerOf } from './modalArbiter';
 import { seatOwns } from './sieges';
 import { initialNet } from './etat';
-import { COND, projeterLesEtats } from '../engine/conditions';
+import { projeterLesEtats } from '../engine/conditions';
 import type { ActiveEffect, Combatant } from '../engine/types';
 import type { CascadeStep } from './pendings/cascade';
+import { COND } from '../engine/etatsNommes';
 
 afterEach(() => { vi.restoreAllMocks(); });
 
