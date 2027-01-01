@@ -154,6 +154,7 @@
         "sansVirage": null,
         "aStabiliserAvantLeRepos": null,
         "renduParLeRepos": null,
+        "retireParLaToilette": null,
         "reparation": null,
         "faitAccompli": null
       }
@@ -261,6 +262,7 @@
         "sansVirage": null,
         "aStabiliserAvantLeRepos": null,
         "renduParLeRepos": null,
+        "retireParLaToilette": null,
         "reparation": null,
         "faitAccompli": true
       },
@@ -344,6 +346,7 @@
         "sansVirage": null,
         "aStabiliserAvantLeRepos": null,
         "renduParLeRepos": null,
+        "retireParLaToilette": null,
         "reparation": null,
         "faitAccompli": true
       }
@@ -524,6 +527,7 @@
         "sansVirage": null,
         "aStabiliserAvantLeRepos": null,
         "renduParLeRepos": null,
+        "retireParLaToilette": null,
         "reparation": null,
         "faitAccompli": null
       }
@@ -845,6 +849,7 @@
         "sansVirage": null,
         "aStabiliserAvantLeRepos": null,
         "renduParLeRepos": null,
+        "retireParLaToilette": null,
         "reparation": null,
         "faitAccompli": null
       }
@@ -971,6 +976,7 @@
         "sansVirage": null,
         "aStabiliserAvantLeRepos": null,
         "renduParLeRepos": null,
+        "retireParLaToilette": null,
         "reparation": null,
         "faitAccompli": null
       }
@@ -1521,6 +1527,7 @@
         "sansVirage": null,
         "aStabiliserAvantLeRepos": null,
         "renduParLeRepos": null,
+        "retireParLaToilette": null,
         "reparation": null,
         "faitAccompli": null
       }
@@ -1715,6 +1722,7 @@
         "sansVirage": null,
         "aStabiliserAvantLeRepos": null,
         "renduParLeRepos": null,
+        "retireParLaToilette": null,
         "reparation": null,
         "faitAccompli": null
       }
@@ -1822,6 +1830,7 @@
         "sansVirage": null,
         "aStabiliserAvantLeRepos": null,
         "renduParLeRepos": true,
+        "retireParLaToilette": null,
         "reparation": null,
         "faitAccompli": null
       },
@@ -1896,6 +1905,7 @@
         "sansVirage": null,
         "aStabiliserAvantLeRepos": null,
         "renduParLeRepos": true,
+        "retireParLaToilette": null,
         "reparation": null,
         "faitAccompli": null
       },
@@ -1958,6 +1968,7 @@
         "sansVirage": null,
         "aStabiliserAvantLeRepos": null,
         "renduParLeRepos": true,
+        "retireParLaToilette": null,
         "reparation": null,
         "faitAccompli": null
       }
@@ -2123,6 +2134,7 @@
         "sansVirage": null,
         "aStabiliserAvantLeRepos": null,
         "renduParLeRepos": null,
+        "retireParLaToilette": null,
         "reparation": null,
         "faitAccompli": null
       },
@@ -2209,6 +2221,7 @@
         "sansVirage": null,
         "aStabiliserAvantLeRepos": true,
         "renduParLeRepos": null,
+        "retireParLaToilette": null,
         "reparation": null,
         "faitAccompli": null
       }
@@ -2356,6 +2369,7 @@
         "sansVirage": null,
         "aStabiliserAvantLeRepos": null,
         "renduParLeRepos": null,
+        "retireParLaToilette": null,
         "reparation": null,
         "faitAccompli": null
       }
@@ -2677,6 +2691,7 @@
         "sansVirage": null,
         "aStabiliserAvantLeRepos": null,
         "renduParLeRepos": null,
+        "retireParLaToilette": null,
         "reparation": null,
         "faitAccompli": null
       }
@@ -2861,6 +2876,7 @@
         "sansVirage": null,
         "aStabiliserAvantLeRepos": null,
         "renduParLeRepos": null,
+        "retireParLaToilette": null,
         "reparation": null,
         "faitAccompli": null
       }
@@ -5099,6 +5115,7 @@
         "sansVirage": null,
         "aStabiliserAvantLeRepos": null,
         "renduParLeRepos": null,
+        "retireParLaToilette": null,
         "reparation": null,
         "faitAccompli": null
       }
@@ -5182,7 +5199,8 @@
       }
     ],
     "condition": true,
-    "persistsAfterCombat": true
+    "persistsAfterCombat": true,
+    "retireParLaToilette": true
   },
   {
     "id": "panique",

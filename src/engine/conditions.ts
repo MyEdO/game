@@ -198,7 +198,7 @@ import { acteQuiLeve, actLifts, cedeA, etatsMisDeCote } from './verrousDEtat';
 export const COND = {
   assourdi: 'assourdi', aTerre: 'a-terre', aveugle: 'aveugle', brise: 'brise',
   empetre: 'empetre', empoisonne: 'empoisonne', enFlammes: 'en-flammes', extenue: 'extenue',
-  hemorragique: 'hemorragique', inconscient: 'inconscient', sonne: 'sonne', surpris: 'surpris', besmirched: 'besmirched',
+  hemorragique: 'hemorragique', inconscient: 'inconscient', sonne: 'sonne', surpris: 'surpris',
 } as const satisfies Record<string, IdsParEspace['etats.json']>;
 
 /** Ce qui porte des États : un combattant, un navire de campagne. */

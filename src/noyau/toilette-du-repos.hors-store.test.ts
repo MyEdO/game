@@ -23,7 +23,7 @@ const CRASSE = { op: 'effetDurable', effet: 'souille', sansEcheance: true };
 const jouer = (...ops: object[]) => applyOps(h(), ops as unknown as GameOp[], { auteurId: null, idNeuf: idsDeTest, catalogue: banc.getState().catalogue });
 const h = () => banc.getState().party[0];
 /** Ce que `h` porte : ses États et leurs pions, puis ses effets durables. */
-const porte = () => [Object.fromEntries(h().conditions.map((c) => [c.id, c.value])), (h().activeEffects ?? []).map((e) => e.effectId)];
+const porte = (): [Record<string, number>, (string | undefined)[]] => [Object.fromEntries(h().conditions.map((c) => [c.id, c.value])), (h().activeEffects ?? []).map((e) => e.effectId)];
 const toilettes = () => banc.getState().journal.filter((e) => e.sorte === 'geste' && e.geste.verbe === 'faireSaToilette').length;
 
 /** Le héros, indemne, sous les `ops`, dans une scène aux milieux `milieux`. */
