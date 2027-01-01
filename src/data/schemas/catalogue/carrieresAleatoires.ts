@@ -115,8 +115,8 @@ export function carrieresTirables(sp: SpeciesData, avecPortion: boolean, cat: Ca
 
 /** Les carrières de la table de `sp`, avec ou sans le remplacement de sa portion (`carrieresTirables`), et celles du
  *  catalogue qui lui sont ouvertes (`ouverteSelon`), mémoïsées par
- *  identité du catalogue puis par les champs de l'espèce que lit `carrieresTirables` : le modèle de progression rend
- *  une copie neuve de l'espèce à chaque lecture (`especeDuModele`). */
+ *  identité du catalogue puis par les champs de l'espèce que lit `carrieresTirables`, les mêmes sous chaque modèle de
+ *  progression (`especeDuModele`). */
 const tablesDuCatalogue = memoParIdentite((_cat: Catalogue) => new Map<string, { table: ReadonlySet<string>; ouvertes: readonly CareerData[] }>());
 function surLaTable(sp: SpeciesData, cat: Catalogue): { table: ReadonlySet<string>; ouvertes: readonly CareerData[] } {
   const tables = tablesDuCatalogue(cat);
