@@ -187,7 +187,7 @@ export { gestesDExploration, gestesDuMobileDuTour, type GesteDExploration, geste
 export { apercuDuPreview, apercuSurLaCible, couvertDeLApercu } from './apercusDuCiblage';
 export { consigneDuCiblage } from './targetingModes';
 export { CLIC_DU_CHAMP, type GesteDuNoyau, type GesteFermable } from './actionsDuNoyau';
-export { deposerLeBati, espaceDeLaScene } from './monde/espaceDeLaScene';
+export { coteDuSol, deposerLeBati, espaceDeLaScene } from './monde/espaceDeLaScene';
 export { reperesDuReleve } from './monde/reperesDuReleve';
 export { horaireDeVilleActif, lireLesHorairesDeVille, type Assise, type HoraireDeVille } from './monde/horairesDeVille';
 export {
@@ -923,6 +923,7 @@ export { ProjetRefuse, documentDeProjet, parseSceneDeProjet } from './documentDe
 export { niveauDe } from './developpement';
 export { refusDeConsommer } from './verdictDeConsommation';
 export { estOperation, refusDeLActeALInfirmerie, refusDuPatient, soinAEngager, soinDeLInfirmerie } from './acteDeSoin';
+export { METRES_PAR_PIED } from '../engine/coque';
 export { cleDuContact } from './contacts';
 export { nomDIndividu } from './monde/sceneNpc';
 export { statblockDeLaCreature } from './monde/spawn';

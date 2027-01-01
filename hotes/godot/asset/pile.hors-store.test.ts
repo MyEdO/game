@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   couvertureDe,
+  croiserLaCouverture,
   endroitDe,
   EGALITE_DE_CHAINE,
   ENTRAINEMENT,
@@ -447,4 +448,18 @@ describe('ordreDesCouches', () => {
     expect([couvre(a, b), couvre(b, a)]).toEqual([false, false]);
     expect(couvre(couche(1, [[0.01, 0]]), b)).toBe(true);
   });
+});
+
+it('borne la grille des grands corps sans modifier les seuils physiques ni les traversées', () => {
+  const surface = couvertureDe(Float32Array.from([-100, -100, 0, 100, -100, 0, 0, 100, 0]), [0, 1, 2]);
+  expect(surface.grille.size).toBeLessThan(80);
+  const ecarts: number[] = [];
+  for (const z of [-0.01, -2 * PORTEE_DE_COUVERTURE_M]) {
+    visiterLaCouverture(10, -5, z, 0, 0, 1, surface, e => ecarts.push(e));
+  }
+  expect(ecarts).toHaveLength(1);
+  expect(ecarts[0]).toBeCloseTo(0.01);
+  const parts: number[] = [];
+  croiserLaCouverture(10, -5, -1, 10, -5, 3, surface, part => parts.push(part));
+  expect(parts).toEqual([0.25]);
 });

@@ -34,8 +34,18 @@ import {
 import { prechauffer } from './prechauffe';
 import { imagesCompressees } from './texturesCompressees';
 import { accueillirLesHabitants, attendre, converser } from './immersion/foule';
+import { poserLeBestiaire } from './bestiaire';
 
-export { COURBES, type ImmersionMontee, type ModeleServi, type PlaceDuVisiteur, type Reglages, type Servis, type Ville } from './immersion/contrat';
+export {
+  COURBES,
+  type ImmersionMontee,
+  type ModeleServi,
+  type PlaceDuVisiteur,
+  type Reglages,
+  type Servis,
+  type Ville,
+  type BaseServie,
+} from './immersion/contrat';
 export { respiration } from './respiration';
 export type { VueDeLOeil } from './oeil';
 export type { AdresseDeVille } from './adresses';
@@ -86,6 +96,7 @@ async function monter(racine: HTMLElement, etat: EtatVu, servis: Servis, reglage
   };
   try {
     const depart = placerAuDepart(im);
+    im.bestiaire = await poserLeBestiaire(etat, servis.corps, ensemble, im.altitudeA, reglages.instantDuBestiaire);
     await poserLesBattants(im);
     signal.throwIfAborted();
     signal.addEventListener('abort', () => demonter(im), { once: true });
@@ -195,6 +206,7 @@ export async function monterLImmersion(racine: HTMLElement, etat: EtatVu, servis
   const mener = (geste: (im: Immersion) => void) => { regard = geste; geste(im); };
   return {
     get rendu() { return im.rendu; }, get scene() { return im.scene; }, get camera() { return im.camera; },
+    get cadrerLeBestiaire() { return im.bestiaire?.cadrerLeBestiaire; },
     adresses: premiere.adresses, dessiner: () => dessiner(im), poser: (vue) => mener((im) => poser(im, vue)),
     poserAdresse: (arrivee, emprise, vue) => mener((im) => poserAdresse(im, arrivee, emprise, vue)), survoler: (vue) => mener((im) => survoler(im, vue)),
     plonger: (centre, hauteurM, coupe) => mener((im) => plonger(im, centre, hauteurM, coupe)),
