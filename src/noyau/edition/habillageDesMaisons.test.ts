@@ -24,6 +24,10 @@ describe('metierDuNom', () => {
   it('lit le métier que dit le nom, au masculin comme au féminin, et un logis sinon', () => {
     expect(['Atelier de la vitrière', 'Forgeron Holz', 'Maison du fond de la cour', 'Logis d’un élégant', undefined].map((n) => metierDuNom(n))).toEqual(['vitrier', 'forgeron', 'logis', 'logis', 'logis']);
   });
+  it('tient pour logis la maison où l’on habite, et pour réserve celle où l’on range, quel que soit le métier de qui la tient', () => {
+    expect(['Masure de la fileuse Adele', 'Maison du sellier Lothar', 'Hôtel des von Dorn', 'Réserve du tisserand Raban', 'Magasin du haleur Gero'].map((n) => metierDuNom(n))).toEqual(['logis', 'logis', 'logis', 'remise', 'remise']);
+    expect(['Maison de change', 'Logis des sergents du premier régiment', 'Atelier de l’horloger', 'Pension du tailleur Jörg'].map((n) => metierDuNom(n))).toEqual(['orfevre', 'garde', 'horloger', 'logeur']);
+  });
   it('lit les maisons publiques, avant le mot que leur nom porte en plus', () => {
     expect(['Musée d’armes', 'Bains publics', 'Tribunal des tanneurs', 'Chenil du guet', 'Hospice des bateliers', 'Vieux Grenier à Grains'].map((n) => metierDuNom(n))).toEqual(['musee', 'bains', 'tribunal', 'chenil', 'dispensaire', 'grenier']);
   });
@@ -63,6 +67,15 @@ describe('habillerLesMaisons', () => {
     const maisons = [nommee('b', 'Forgeron', 0, 0, 2), nommee('c', 'Forgeron', 20, 0, 2, { genre: 'taudis' }), nommee('d', 'Forgeron', 40, 0, 2, { genre: 'dawi' })];
     const intact = habiller(maisons, ['b']);
     expect(intact.emprises.every((e, i) => e === maisons[i])).toBe(true);
+  });
+  it('rend à son nom la maison qui portait un autre métier : ni l’enseigne ni l’étal de l’ancien ne restent', () => {
+    const { emprises: [forge], decors } = habiller([nommee('a', 'Forgeron Holz', 0, 0, 2)]);
+    expect(neufs(forge).some((a) => a.type === 'enseigneSuspendue') && decors.some((d) => d.decor?.id === 'enclume')).toBe(true);
+    let n = 0;
+    const { emprises: [logis], decors: devant } = habillerLesMaisons({ emprises: [{ ...forge, label: 'Logis du forgeron Holz' }], decors }, VIDE, new Set(), rep, cat, (e, prop) => `${e}-${prop}-n${++n}`);
+    expect(metier(logis)).toBe('logis');
+    expect(neufs(logis).filter((a) => a.type === 'enseigneSuspendue')).toEqual([]);
+    expect(devant.filter((d) => decors.includes(d))).toEqual([]);
   });
   it('laisse passer entre deux maisons : rien ne se pose devant une porte qui ouvre sur une venelle, et l’enseigne s’applique au mur', () => {
     const [a, enFace] = [nommee('a', 'Forgeron', 0, 0, 2), nommee('b', 'Logis', 0, 7.4, 0)];

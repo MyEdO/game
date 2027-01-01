@@ -29,8 +29,13 @@ const DEVANT_UN_LOGIS: Readonly<Partial<Record<MaisonMarchande['genre'], readonl
 };
 /** Ce qu'une riche maison tient de part et d'autre de sa porte, et son écart au tableau (m). */
 const PAIRE_A_LA_PORTE: Readonly<Partial<Record<MaisonMarchande['genre'], IdDeDecor>>> = { villas: 'buis-en-pot' }, ECART_DE_LA_PAIRE_M = 0.75;
-/** Le métier que dit le nom `nom` d'une maison, ou logis. */
-export const metierDuNom = (nom = ''): MetierDeMaison => (Object.keys(METIERS) as (keyof typeof METIERS)[]).find((id) => METIERS[id].dits.test(nom)) ?? 'logis';
+/** Le nom d'une maison où l'on habite, quel que soit le métier de qui y loge. */
+const DOMICILE = /^(logis|logements?|masure|meublé|taudis|bicoque|étage|demeure|résidence|hôtel|communs|chambres?)(?!\p{L})|^(maison|pavillon|pignon|aile) (du|de la|de l’|d’une?)(?!\p{L})/iu;
+/** Le métier que dit le nom `nom` d'une maison, ou logis ; un logis de gens en armes est à la garde. */
+export function metierDuNom(nom = ''): MetierDeMaison {
+  const metier = (Object.keys(METIERS) as (keyof typeof METIERS)[]).find((id) => METIERS[id].dits.test(nom));
+  return !metier || (metier !== 'garde' && metier !== 'tribunal' && DOMICILE.test(nom)) ? 'logis' : metier;
+}
 
 const auCentieme = (v: number) => Math.round(v * 100) / 100;
 /** La part des maisons qui tiennent une lanterne à leur porte. */
@@ -48,13 +53,25 @@ interface Place { cote: number; x: number }
 /** Un secteur dont les maisons s'habillent. */
 export interface SecteurHabille { emprises: readonly Emprise[]; decors: readonly DecorPose[] }
 
-/** `secteur`, chacune de ses maisons ordinaires sans métier habillée selon le sien, et celles tenues pour logis dont le nom dit un métier rendues au leur, leur devant gardé : ni celles de `dites`, dont un dedans est tracé, ni les taudis, ni
+/** `secteur`, chacune de ses maisons ordinaires qui n'ont pas le métier de leur nom habillée selon lui, l'enseigne et le devant d'un autre métier ôtés : ni celles de `dites`, dont un dedans est tracé, ni les taudis, ni
  *  les maisons naines. `ville` porte les emprises et les décors des autres secteurs ; `idLibre` nomme un décor de la maison et du type dits. */
 export function habillerLesMaisons<S extends SecteurHabille>(
   secteur: S, ville: SecteurHabille, dites: ReadonlySet<string>, rep: RepereTrace, cat: Catalogue, idLibre: (emprise: string, prop: string) => string,
 ): S {
-  const aHabiller = new Set(secteur.emprises.filter(({ id, label, batisseur: b }) => b?.type === 'maisonMarchande' && (!b.metier || (b.metier === 'logis' && metierDuNom(label) !== 'logis')) && DEVANT_UN_LOGIS[b.genre] && !dites.has(id)));
-  return garnir(secteur, ville, aHabiller, false, rep, cat, idLibre);
+  const enseignes = new Set(Object.values(METIERS).map(({ enseigne }) => enseigne)), aHabiller = new Set<Emprise>(), changees = new Set<string>();
+  const emprises = secteur.emprises.map((e) => {
+    const { batisseur: b } = e;
+    if (b?.type !== 'maisonMarchande' || b.metier === metierDuNom(e.label) || !DEVANT_UN_LOGIS[b.genre] || dites.has(e.id)) return e;
+    const { metier, ...nue } = b, { ajouts = [], ...murs } = e, gardes = ajouts.filter((a) => a.type !== 'enseigneSuspendue' || !enseignes.has(a.image));
+    const maison = metier ? { ...murs, batisseur: nue, ...(gardes.length && { ajouts: gardes }) } : e;
+    if (metier) changees.add(e.id);
+    aHabiller.add(maison);
+    return maison;
+  });
+  if (!aHabiller.size) return secteur;
+  const ids = new Set([...ville.emprises, ...emprises].map((e) => e.id));
+  const decors = changees.size ? secteur.decors.filter((d) => !changees.has(maisonDuDevant(d, ids) ?? '')) : secteur.decors;
+  return garnir({ ...secteur, emprises, decors }, ville, aHabiller, false, rep, cat, idLibre);
 }
 
 /** Ce qu'une maison du métier `metier` et du genre `genre` tient dehors : les types admis, la pièce maîtresse d'abord, et leur nombre au plus, la paire de la porte en sus. */
