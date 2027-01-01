@@ -20,7 +20,7 @@ import {
 } from '../noyau/index';
 import { avecSigne } from '../lib/avecSigne';
 import { dire, enTete, listeEt, t } from '../i18n';
-import { curseur, PREPARER, type TenueAuCommerce } from './commerce';
+import { PREPARER, type TenueAuCommerce } from './commerce';
 import {
   auServiceOuvert,
   voiesDuNoyau,
@@ -30,7 +30,7 @@ import {
   type ServiceDuDomaine,
   type Voie,
 } from './domaineEnScene';
-import { boutonDuNoyau, choix, entite, ligne, puce, type Bouton, type Ligne } from './elements';
+import { boutonDuNoyau, choix, curseur, entite, ligne, puce, type Bouton, type Ligne } from './elements';
 import { domainesDeLaPartie, lignesDesMenaces, type ColonieEnVue, type DomaineEnVue, type EtablissementEnVue } from './domaines';
 import { figurant, foule } from './figurants';
 import { combattantDeLEcran } from './projection';

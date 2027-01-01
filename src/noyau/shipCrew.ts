@@ -930,7 +930,7 @@ function reglerLesSemaines(get: Get, set: SetFn, decision: string | null, today:
   const lignes: EntreeDuJournal[] = [];
   for (const quand of semainesDues(vessel, today, catalogue)) {
     const out = resolveVesselWeek(vessel, porteursDeLaCotisation(get()), decision, quand, situation, catalogue);
-    if (out.costBrass > 0) payerLesGages(get, set, fromBrass(out.costBrass), { libelle: t('bourse.source.equipage') });
+    if (out.costBrass > 0) payerLesGages(get, set, fromBrass(out.costBrass), { libelle: t('bourse.source.equipage') }, undefined, true);
     vessel = out.vessel;
     set({ vessel });
     const { paie } = out;
@@ -963,7 +963,7 @@ function arreterLaPaie(get: Get, set: SetFn, decision: string): void {
   const before = scoreDuMoral(s.vessel.jauges, catalogueDu(s));
   const des: DeDuRecalcul[] = [];
   const lignes = reglerLesSemaines(get, set, decision, p.today, (de) => des.push(de));
-  set({ pendingCouncil: { ...p, phase: 'bilan', decision, semaines, before, results: factorLedger(lignes) } });
+  set({ ...refermer('partsReglees'), pendingCouncil: { ...p, phase: 'bilan', decision, semaines, before, results: factorLedger(lignes) } });
   get().ecrireAuJournal(lignes);
   ouvrirLeRecalculDuNavire(get, set, des);
 }

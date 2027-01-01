@@ -15,6 +15,7 @@ import {
   fromBrass,
   codexLookupById,
   porteurEnVue,
+  refusDuMontant,
 } from '../../noyau/index';
 import type { EntreeDuDataset, Catalogue, IconId, IdDeCouche, Jeu, DayPhaseId } from '../../noyau/index';
 import { avecSigne, enScore } from '../../lib/avecSigne';
@@ -24,7 +25,7 @@ import type { Projection } from '../projection';
 import { redigerSansRattache } from '../journal';
 import { interpolerLEnjeu, texteDeLEnjeu } from '../../data/schemas/catalogue/enjeux';
 import { sensDeLaDate, sensDuCalendrier } from '../ficheDePnj';
-import { ligne, puce, boutonDeGeste } from '../elements';
+import { ligne, partsDeBourse, puce, boutonDeGeste } from '../elements';
 import type { Choix, Element, Icone, Paysage, Plan, Ton } from '../elements';
 import type { Repos } from './repos';
 import { pointDuLieu, miseEnPageDeLaCarte } from './carte';
@@ -159,8 +160,8 @@ export function incidentDeNavigation(etat: Jeu & { readonly catalogue?: Catalogu
   const conseil = etat.pendingCouncil;
   if (cle === 'conseil' && conseil) {
     if (conseil.phase === 'choix') {
-      const n = semainesDuConseil(etat);
-      return [puce('conseil/solde', t('crew.soldeDue', { n }), formatMoney(fromBrass(n * conseil.wageBrass)))];
+      const n = semainesDuConseil(etat), solde = fromBrass(n * conseil.wageBrass);
+      return [puce('conseil/solde', t('crew.soldeDue', { n }), formatMoney(solde)), ...partsDeBourse(etat, 'gages', solde, !!refusDuMontant(etat, solde))];
     }
     const { before } = conseil;
     const after = scoreDuMoral(etat.vessel?.jauges, catalogueDu(etat));

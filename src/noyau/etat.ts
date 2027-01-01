@@ -1475,6 +1475,8 @@ export interface EtatDeJeu {
   /** Écran MARCHÉ TERRESTRE ouvert (commerce de cargaison à un Lieu `market` de la carte — MSRC 40 l.3) :
    *  offres d'achat générées à l'arrivée. `null` = fermé. */
   landMarket: import('./landMarketFlow').LandMarketState | null;
+  /** Les parts, en sous, que les joueurs ont réglées de la dépense commune `depense` en vue (`reglerLaPart`), la dernière réglée d'abord. MyEdO/game#3004 */
+  partsReglees: { depense: import('../engine/trainDeVie').MotifDeDepense; parts: Record<import('./designations').IdDeHeros, number> } | null;
   /** Les étals (halle, port) déjà ouverts ce jour, tels que la compagnie les a laissés (`rangerLEtal`). MSRC 40 l.25 */
   etalsDuJour: import('./etalLotFlow').EtalDuJour[];
   /** MDG 80 l.5 */

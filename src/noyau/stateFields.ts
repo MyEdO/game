@@ -81,6 +81,7 @@ const STATE_FIELDS = {
   // Écran Port : fermé au changement de scène (on quitte le lieu portuaire). Activités en mer :
   // transient de voyage (ne survit à rien d'autre que la confirmation → halte de nuit).
   port: { init: null, resetOn: ['scene'] },
+  partsReglees: { init: null, resetOn: ['scene'] },
   pendingSeaActivities: { init: null, resetOn: [] },
   // Posé à l'accostage AVANT toute transition de scène (celle-ci n'intervient qu'à la résolution du
   // choix `relacheATerre.accorder`) — aucune scène à survivre, mais transitoire de voyage comme les autres.

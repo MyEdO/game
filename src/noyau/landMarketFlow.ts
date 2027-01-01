@@ -81,7 +81,8 @@ import {
   distributeCredit,
   conditionCtxDe,
   refusDuMontant,
-  debitsDesPorteurs,
+  partsDeLaDepense,
+  reglerLaPart,
   faitsDuMouvement,
   mouvementDeLaBourseDuGroupe,
   partsDuGain,
@@ -130,6 +131,7 @@ import { bulkCarriers, faitsDeCargaison, lotDeCargaison, persistCarriersCargo, p
 import type { IdDeCargaison, IdDeCompagnie, IdDePorteurDeCargaison } from './designations';
 
 import { refuserGeste } from './refusVisible';
+import { refermer } from './stateFields';
 import { rumeursDePrix } from './rumeurs';
 import { entendreUneRumeurDePrix } from './rumeursDeCommerce';
 import type { Jeu } from './etat';
@@ -519,7 +521,7 @@ function decisionDAchatALaHalle(s: Jeu, a: AchatALaHalle, issue: IssueDuNegoce, 
   return { refus: false, st, offre, porteur, prix, applique: [
     ...entreesDuPrixTelQuel(issue),
     ...faitsDeCargaison(vueDuMarche(s), porteur.id, [{ cargoId: offre.cargoId, enc: a.want }], cargoTotalEnc(porteur.cargo) + a.want, source),
-    ...faitsDuMouvement(s, debitsDesPorteurs(porteursDeLaCotisation(vueDuMarche(s)), toBrass(prix)), -1, source),
+    ...faitsDuMouvement(s, partsDeLaDepense(s, porteursDeLaCotisation(vueDuMarche(s)), prix, 'cargaison'), -1, source),
     ...entreesDuNegoce(issue, 'achat', prixAu),
   ] };
 }
@@ -904,7 +906,7 @@ export function jeterALaHalle(get: Get, set: Set, lotId: IdDeCargaison): void {
 }
 
 export function sortiesDuMarcheTerrestre(get: Get, set: Set) {
-  return { marcheDeTerre: () => { const { landMarket } = get(); set({ landMarket: null, ...(landMarket && { etalsDuJour: rangerLEtal(get(), { cible: 'land', etal: { ...landMarket, achat: undefined } }) }) }); } } satisfies Partial<SortiesDeFenetre>;
+  return { marcheDeTerre: () => { const { landMarket } = get(); set({ landMarket: null, ...refermer('partsReglees'), ...(landMarket && { etalsDuJour: rangerLEtal(get(), { cible: 'land', etal: { ...landMarket, achat: undefined } }) }) }); } } satisfies Partial<SortiesDeFenetre>;
 }
 
 export function creerActionsDuMarcheTerrestre(get: Get, set: Set) {
@@ -913,6 +915,7 @@ export function creerActionsDuMarcheTerrestre(get: Get, set: Set) {
     chercherLaContrebande: () => chercherLaContrebande(get, set),
     deplacerLaCargaison: (lotId, toId, enc) => deplacerLaCargaison(get, set, lotId, toId, enc),
     evaluerLeVin: (offreId) => evaluerLeVin(get, set, offreId),
+    reglerLaPart: (depense, heros, sous) => reglerLaPart(get, set, depense, heros, sous),
   } satisfies FabriqueDuNoyau;
 }
 
