@@ -607,4 +607,8 @@ describe('ce que le schéma refuse', () => {
     expect(refus({ stations: [{ station: { id: 'pont' } }] })).toEqual(['la propulsion « bete-captive » exige la station « attelage »']);
     expect(refus({ propulsions: [{ propulsion: { id: 'bete-captive' }, betes: { min: 1, max: 1 }, spec: 'chien' }] })).toEqual(['la propulsion « bete-captive » d’un navire exige son Mouvement']);
   });
+
+  it('un navire sans Encombrement propre : il pèse sur son renflouage (MDG 67 l.9)', () => {
+    expect(refus({ enc: undefined })).toEqual(['un navire sans Encombrement propre ne se renfloue pas à son poids']);
+  });
 });

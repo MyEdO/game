@@ -420,7 +420,7 @@ function ecartsDesPoursuivis(etat: Jeu, course: CourseEnPoints): Element[] {
 }
 
 /** Les étapes d'une manche de Poursuite en mer. MDG 65 l.25 */
-const MANCHE_EN_MER: ReadonlySet<string> = new Set(['equipage-poursuite', 'mer-voile-du-poursuivant']);
+const MANCHE_EN_MER: ReadonlySet<string> = new Set(['equipage-poursuite', 'mer-voile-du-poursuivant', 'mer-lever-l-ancre']);
 
 // Seule la distance publique est projetée. Les tests adverses restent ceux de la cascade.
 function ecartDePoursuite(etat: Jeu, cle: string): Element[] {

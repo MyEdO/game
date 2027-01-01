@@ -1,4 +1,6 @@
 import { nomDuNavire } from '../carriers';
+import { cielSubiPar } from '../meteoDuLieu';
+import { progresDeLEtape } from '../progresEtendu';
 import { designeLeLieu } from '../worldMap';
 import { ouvrirLeRepos } from '../restFlow';
 import type { TravelRecapDay } from '../travelFlow';
@@ -6,7 +8,7 @@ import { shipboardSouls } from '../registresDuBord';
 import { entreeDe, regle } from '../../data/schemas/catalogue/catalogue';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { stakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
-import { metresParPoint, voieEnVigueur } from '../../engine/coque';
+import { hullShipSize, metresParPoint, voieEnVigueur } from '../../engine/coque';
 import { propulsionsDuNavire } from '../../engine/shipBuild';
 import { isDoubleRoll, estJete } from '../../engine/tests';
 import { extendedTestStep } from '../../engine/testEtendu';
@@ -17,7 +19,7 @@ import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps'
 import { sectionDuVent, windAdjustedM } from '../../engine/navigationAuVent';
 import { vehicleCombatant } from '../../engine/vehicle';
 import { effetDuVentDuJour } from '../shipCrew';
-import { ecartDeLaManche, echappementAuLarge, voileSansProfil } from '../../engine/seaNavigation';
+import { difficulteDeLAncre, ecartDeLaManche, echappementAuLarge, navigationMaritime, voileSansProfil } from '../../engine/seaNavigation';
 import { pursuitOutcome } from '../../engine/pursuit';
 import { findWhirlpool } from '../../engine/seaPerils';
 import type { RefDesignee } from '../../data/schemas/grammaire/ref';
@@ -118,12 +120,47 @@ export function issueDeCrise(step: CascadeStep): { success: boolean; sl: number;
   return { success: step.result?.success ?? false, sl: step.result?.sl ?? capToSuccesMinime(UNDERCREW_DR), isDouble: estJete(step.result) && isDoubleRoll(step.result.roll) };
 }
 
+/** Le genre de l'étape où le groupe lève l'Ancre devant un Poursuivant. */
+export const LEVER_L_ANCRE = 'mer-lever-l-ancre';
+
+/** Le Test étendu de Force d'une manche de Poursuite dont le navire est à l'Ancre ; `undefined` sans elle, ou levée. MDG 56 l.21 */
+export function etapeDuCabestan(get: Get): BuiltCascadeStep | undefined {
+  const { catalogue: cat, party, travelPlan } = get();
+  const { crisis, causeDuJour } = travelPlan!.sea!;
+  const { drCible } = navigationMaritime(cat).poursuite.ancre;
+  if (crisis?.kind !== 'poursuite' || !causeDuJour || !('ancre' in causeDuJour) || !causeDuJour.ancre || (crisis.cabestan ?? 0) >= drCible) return undefined;
+  const coque = garanti(travelPlan!.vehicle, travelPlan!.routeId, 'navire du trajet');
+  const test = { characteristic: 'force' as const };
+  return monoStep({
+    id: idDansLaSequence(get, LEVER_L_ANCRE), kind: LEVER_L_ANCRE, icon: 'voyage/ancre',
+    label: composeRollLabel(undefined, t('sv.leverLAncre'), test, cat),
+    difficulty: difficulteDeLAncre(garanti(hullShipSize(coque, cat), coque.creatureId, 'Taille du navire à l’Ancre'), cat),
+    groupe: { membres: party }, test, ligne: { ciel: (h) => cielSubiPar(get(), h.id) },
+    extendedDrTarget: drCible, extendedDrDone: crisis.cabestan ?? 0,
+    stake: stakeRef('voyage', LEVER_L_ANCRE, undefined, cat),
+  }, cat);
+}
+
+/** Le tour de cabestan de l'étape `step`, puis la voile du Poursuivant devant un navire qui ne bouge pas. MDG 56 l.21 ; MDG 65 l.25 */
+export function tournerLeCabestan(get: Get, set: Set, step: CascadeStep): { applique: Applique; insert: BuiltCascadeStep[] } | undefined {
+  const crise = get().travelPlan?.sea?.crisis;
+  if (crise?.kind !== 'poursuite' || !step.result) return undefined;
+  const cible = garanti(step.extendedDrTarget, step.id, 'total DR du cabestan');
+  const { total, echoue } = progresDeLEtape(step.result, crise.cabestan ?? 0, cible, get().catalogue);
+  patchSea(get, set, { crisis: { ...crise, cabestan: total } });
+  const ancre = { sorte: 'etendu', test: 'ancre', objet: dataLabel(nomDuNavire(garanti(get().vessel, step.id, 'navire de campagne'), get().catalogue)), cumul: total, cible } as const;
+  const applique: EntreeDuJournal[] = [echoue ? { ...ancre, echoue: true } : ancre];
+  noteSeaLine(get, set, applique);
+  const voile = voileDuPoursuivantDeLaManche(get, { sl: 0, success: false, arrete: true });
+  return { applique, insert: voile ? [voile] : [] };
+}
+
 /** L'étape du Test de Navigation du navire hostile d'une course-poursuite. MDG 65 l.25 */
 export const VOILE_ADVERSE = 'mer-voile-du-poursuivant';
 
 /** Le Test de Navigation du navire hostile d'une manche de Poursuite, après celui de l'`equipage`.
  *  MDG 65 l.25 */
-export function voileDuPoursuivantDeLaManche(get: Get, equipage: { sl: number; success: boolean }): BuiltCascadeStep | undefined {
+export function voileDuPoursuivantDeLaManche(get: Get, equipage: { sl: number; success: boolean; arrete?: boolean }): BuiltCascadeStep | undefined {
   const crise = get().travelPlan?.sea?.crisis;
   if (crise?.kind !== 'poursuite') return undefined;
   const cat = get().catalogue;
@@ -133,7 +170,7 @@ export function voileDuPoursuivantDeLaManche(get: Get, equipage: { sl: number; s
     label: composeRollLabel(undefined, crise.label, test, cat), difficulty: 'intermediaire',
     ligne: { valeur: crise.foeSkill, test },
     stake: stakeRef('voyage', VOILE_ADVERSE, undefined, cat),
-    meta: { drDeLEquipage: equipage.sl, equipageRate: !equipage.success },
+    meta: { drDeLEquipage: equipage.sl, equipageRate: !equipage.success, ...(equipage.arrete ? { navireArrete: true } : {}) },
   }, cat);
 }
 
@@ -142,7 +179,7 @@ const VOILES_SANS_VENT = 1;
 
 /** Une manche de POURSUITE (MDG 65 l.3-19) : l'issue du Test de l'équipage et celle du navire hostile actualisent la
  *  Distance. Peut ouvrir l'abordage (« caught », `startChaseBoarding` → `interrupted`), sous le pilote du jour. */
-export function jouerLaMancheDePoursuite(get: Get, set: Set, issue: Record<'equipage' | 'poursuivant', { dr: number; rate: boolean }>): EntreeDuJournal[] {
+export function jouerLaMancheDePoursuite(get: Get, set: Set, issue: Record<'equipage' | 'poursuivant', { dr: number; rate: boolean; arrete?: boolean }>): EntreeDuJournal[] {
   const c = get().travelPlan?.sea?.crisis;
   if (c?.kind !== 'poursuite') return [];
   const cat = get().catalogue;
@@ -150,7 +187,7 @@ export function jouerLaMancheDePoursuite(get: Get, set: Set, issue: Record<'equi
   const myM = eff.m ?? VOILES_SANS_VENT;
   const plan = get().travelPlan!;
   const parPoint = metresParPoint(voieEnVigueur(plan.vehicle!, plan, cat), cat);
-  const gain = ecartDeLaManche({ m: myM, ...issue.equipage, arrete: eff.propulsion.avarie.bloque }, { m: c.foeM, ...issue.poursuivant }, parPoint, cat);
+  const gain = ecartDeLaManche({ m: myM, ...issue.equipage, arrete: issue.equipage.arrete || eff.propulsion.avarie.bloque }, { m: c.foeM, ...issue.poursuivant }, parPoint, cat);
   const distance = c.distance + gain;
   const j: EntreeDuJournal[] = [entreeDeCompte({ flux: 'poursuite', quoi: 'manche', enMer: true, ecart: gain })];
   const outcome = pursuitOutcome(distance, c.escapeAt);

@@ -29,8 +29,10 @@
  *  - Course-poursuite (MDG 65 l.3-68) : Distance en points de 10 m ; Tests de Navigation → Distance
  *    parcourue = mètres ÷ 10 (min 1) ±1/−2 selon la bande de DR ; M 3/2/1 → −1/−2/−3 DR.
  */
+import type { ShipSize } from '../data';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, entreeDeLaCollection, regle, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { shipSizeSchema } from '../data/schemas/grammaire/valeurs/plan';
 import { garanti } from '../lib/garanti';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { deDeLaTableTiree, findTableEntry, tableOuverte, type DeDeTable } from './tables';
@@ -247,6 +249,13 @@ export function ecartDeLaManche(cible: BordEnPoursuite, poursuivant: BordEnPours
     return arrete ? 0 : pursuitDistanceGain(m, rate ? Math.min(net, -1) : net, metresParPoint, cat);
   };
   return navigationMaritime(cat).poursuite.roundsParManche * (avance(cible) - avance(poursuivant));
+}
+
+/** La Difficulté du Test de Force qui lève l'Ancre d'un navire de Taille `taille`. PUR. MDG 56 l.21 */
+export function difficulteDeLAncre(taille: ShipSize, cat: Catalogue = catalogueDuProcessus()): Difficulty {
+  const rang = (t: ShipSize) => shipSizeSchema.options.indexOf(t);
+  const { difficulties } = navigationMaritime(cat).poursuite.ancre;
+  return garanti(difficulties.find(({ maxSize }) => maxSize === undefined || rang(taille) <= rang(maxSize)), taille, 'Difficulté de l’Ancre').difficulty;
 }
 
 /** La Distance où un navire sème son Poursuivant au large, sous `ciel`. PUR. MDG 65 l.11-19 */

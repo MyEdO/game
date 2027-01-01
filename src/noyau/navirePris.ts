@@ -54,6 +54,10 @@ export function garderLesNaviresPris(get: Get, set: Set, battus: readonly CampDe
   }
 }
 
+/** La part, en centièmes, que l'équipage embauché prend sur les Bourses des camps `battus` dont le groupe prend un navire. PUR. MDG 77 l.9 */
+export const centiemesDuButin = (s: Pick<Jeu, 'battle' | 'vessel'>, battus: readonly CampDeLaRencontre[], cat: Catalogue): number =>
+  (naviresPris(garanti(s.battle, 'battle', 'combat gagné').combatants, battus, cat).length ? centiemesDeLEquipage(s, { prise: true }, cat) : 0);
+
 /** La part, en centièmes, que l'équipage embauché prend sur la vente du navire `p` : aucune d'un navire que le groupe n'a pas pris, ni
  *  sans marin qui l'attende. PUR. MDG 77 l.9, l.15-20 */
 export function centiemesDeLEquipage(s: Pick<Jeu, 'vessel'>, p: Pick<NavirePossede, 'prise'>, cat: Catalogue): number {

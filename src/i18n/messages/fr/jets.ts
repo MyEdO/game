@@ -63,6 +63,9 @@ export const jets = {
   'etendu.reparation.avance': 'Réparation de « {objet} » : {cumul}/{cible} DR.',
   'etendu.reparation.atteint': 'Réparation de « {objet} » : l’ouvrage est achevé.',
   'etendu.reparation.echoue': 'Réparation de « {objet} » : l’ouvrage échoue, il repart de {cumul}.',
+  'etendu.ancre.avance': '{objet} : l’ancre remonte ({cumul}/{cible} DR).',
+  'etendu.ancre.atteint': '{objet} : l’ancre est levée ({cumul}/{cible} DR).',
+  'etendu.ancre.echoue': '{objet} : le cabestan lâche, l’ancre repart de {cumul}.',
   'jet.duPorteur': 'États, séquelles et effets',
   // Le libellé d'un réglage de jet (`libelleDuReglage`, `noyau/libelles.ts`) : `reglage.<flux>.<reglage>`, sinon
   // `reglage.<reglage>`. Lu par les fenêtres de jet et par tout hôte.

@@ -1472,6 +1472,23 @@
     }
   },
   {
+    "id": "mer-lever-l-ancre",
+    "type": "stakes",
+    "label": "Ancre à lever",
+    "cascade": "voyage",
+    "template": "Tant que l'ancre n'est pas levée, le navire reste sur place et le poursuivant gagne du terrain.",
+    "form": "descripteur",
+    "rule": {
+      "id": "lever-l-ancre",
+      "type": "regle"
+    },
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 97,
+      "note": "MDG 56 l.21"
+    }
+  },
+  {
     "id": "equipage-tourbillon",
     "type": "stakes",
     "label": "Manche de Tourbillon",

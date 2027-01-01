@@ -18221,6 +18221,30 @@
     }
   },
   {
+    "id": "lever-l-ancre",
+    "type": "regles",
+    "label": "Lever l’ancre",
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "56",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "ancre",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 3,
+          "sum": "c14154f1b4b68cf8"
+        }
+      ]
+    },
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 97,
+      "note": "MDG 56 l.21"
+    }
+  },
+  {
     "id": "maladies-a-bord",
     "type": "regles",
     "label": "Maladies à bord",

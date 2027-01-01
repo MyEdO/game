@@ -1,12 +1,11 @@
 import { cielSubiPar } from '../meteoDuLieu';
 import { chargeDuNavireDeCampagne } from '../carriers';
-import { entreeDe } from '../../data/schemas/catalogue/catalogue';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { stakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
 import type { ModLine } from '../../engine/combat';
 import { RULE_REF } from '../../engine/ruleRefs';
 import { effectiveChar } from '../../engine/characteristics';
-import { strandingPenaltyLine } from '../../engine/seaPerils';
+import { encombrementDuNavire, strandingPenaltyLine } from '../../engine/seaPerils';
 import type { Combatant } from '../../engine/types';
 import type { Get } from '../flowTypes';
 import { composeRollLabel, monoStep } from '../rollSeam';
@@ -17,7 +16,7 @@ import { t } from '../../i18n';
  *  `strandingPenalty` : Encombrement du navire + de sa cargaison. */
 function seaStrandingPenalty(get: Get): ModLine[] {
   const { vessel, catalogue } = get();
-  const shipEnc = entreeDe('vehicles', vessel?.vehicleId, catalogue)?.enc ?? 0;
+  const shipEnc = encombrementDuNavire(vessel?.vehicleId, catalogue);
   const cargoEnc = chargeDuNavireDeCampagne(get(), catalogue);
   const line = strandingPenaltyLine(shipEnc, cargoEnc, RULE_REF['echouer-en-mer']);
   return line ? [line] : [];
