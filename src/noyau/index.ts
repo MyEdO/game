@@ -226,7 +226,7 @@ export { estUneVitre, type LotDeBati, type PointDeBati, type PorteeDeLot } from 
 export { porteeDe, trianglesDeLaFace } from './monde/bati/atelier';
 export { atelierDuMorceau, dehorsDuBati, reunirLeBati, sceneDuVolume, type BatiDUnMorceau } from './monde/bati/atelierDuMonde';
 export { morceauxDuBati, type MorceauDeBati } from './monde/bati/morceaux';
-export { empreinteDuBati, preparerEmpreinteDuBati, lireLeReleve, type ReleveServi } from './monde/bati/releve';
+export { preparerEmpreinteDuBati, lireLeReleve, type ReleveServi } from './monde/bati/releve';
 export type { DessinDeMorceau } from './monde/bati/dessinsServis';
 export { MOTIF_DE_LOQUE_M } from './monde/bati/loques';
 export { axeDuPortail } from './monde/bati/clotures';

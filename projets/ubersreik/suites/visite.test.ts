@@ -8,9 +8,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ouvrirLaScene, type Visite } from '../../../hotes/pions/immersion';
 import { glb, habitantArticule, poserLaPageDeLImmersion } from '../../../hotes/pions/immersion.testkit';
 import { preparerVilleDuCommun } from '../../../src/hote/partieDuCommun';
-import { carreDeLaDistanceAuSegment, dansLeContour, decorsDuBati, type EmploiEnArmes, empreinteDuBati } from '../../../src/noyau';
+import { carreDeLaDistanceAuSegment, dansLeContour, decorsDuBati, type EmploiEnArmes } from '../../../src/noyau';
 import { releverLeBati } from '../../../src/noyau/monde/bati/atelierDuMonde';
-import { ecrireLeReleve, ecrireLeReleveServi } from '../../../src/noyau/monde/bati/releve';
+import { ecrireLeReleve, ecrireLeReleveServi, empreinteDuBati } from '../../../src/noyau/monde/bati/releve';
 import adresses from '../adresses.json';
 import { visites } from '../visites';
 

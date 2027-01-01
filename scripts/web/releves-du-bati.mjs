@@ -46,8 +46,8 @@ const relever = (morceaux) => avecLePaquet('src/noyau/monde/bati/releve.ts', CAC
 async function deposerLesRelevesDuBati(sortie, villes) {
   const { preparerVilleDuCommun, decorsDuBati, empreinteDuBati, morceauxDuBati, ecrireLeReleveServi } = await chargerAssets([
     "export { preparerVilleDuCommun } from '/src/hote/partieDuCommun.ts';",
-    "export { decorsDuBati, empreinteDuBati, morceauxDuBati } from '/src/noyau/index.ts';",
-    "export { ecrireLeReleveServi } from '/src/noyau/monde/bati/releve.ts';",
+    "export { decorsDuBati, morceauxDuBati } from '/src/noyau/index.ts';",
+    "export { ecrireLeReleveServi, empreinteDuBati } from '/src/noyau/monde/bati/releve.ts';",
   ])
   for (const { source, base, geometrie } of villes) {
     if (!source) continue
