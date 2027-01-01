@@ -114,7 +114,7 @@ function entrerDansLAffaire(jeu: JeuOuvert<Livre>, { partie, net }: BatailleAuLo
     const scene = sceneAuteurDuRegistre(plateau.scene);
     valider(scene, `aucune scène ${plateau.scene}`);
     const tire = 'visite' in rencontre ? null : scenarioDeLaRencontre(s, rencontre, scene!);
-    const jouee = tire ? sceneDuScenario(scene!, plateau.rencontre!, tire) : scene!;
+    const jouee = tire ? sceneDuScenario(scene!, plateau.rencontre!, tire, s.catalogue) : scene!;
     const surprise = 'surpris' in rencontre && { encounters: jouee.encounters.map((e) => (e.id === plateau.rencontre ? { ...e, surprise: 'groupe' as const } : e)) };
     const lancement = derivee.partie.entrer('visite' in rencontre ? { scene: scene! } : {
       scene: sansSesTenanciers({ ...jouee, ...surprise }),

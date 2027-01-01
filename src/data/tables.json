@@ -36233,7 +36233,8 @@
                     "on": "heros",
                     "ops": [
                       {
-                        "op": "entrepriseRachetee"
+                        "op": "entrepriseRachetee",
+                        "fois": 2
                       }
                     ]
                   }
@@ -38973,7 +38974,8 @@
                         "op": "entrepriseRachetee",
                         "sorte": {
                           "id": "gang"
-                        }
+                        },
+                        "fois": 2
                       }
                     ]
                   }

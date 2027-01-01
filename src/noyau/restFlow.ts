@@ -16,7 +16,7 @@
  *  - CRB 038 l.13 : une récupération au franchissement de jour, puis seulement le sommeil à l’aube.
  *  - Récupération (LDB 18 l.294) : Résistance +20 après « une bonne nuit de sommeil » → DR+BE PB,
  *    + BE/jour inconditionnel — le canon ne module PAS la récupération par la qualité du lit ;
- *  - Prix et chambres : LDB 66 l.12-16, l.28 (`CHAMBRES`, `prixDuCouchage`) ; qualité : `QUALITE_DU_REPOS` (LDB 66 l.5) ;
+ *  - Prix et chambres : LDB 66 l.12-16, l.28 (`nuitALAuberge`, `prixDuCouchage`) ; qualité : LDB 66 l.5 ;
  *  - Couchages d'un établissement : ACE 23 l.56 (`PendingRest.couchages`) ;
  *  - Dehors : le Test du camp de chaque campeur (LDB 09 l.552, `etapesDuCampDuGroupe`), puis l'Exposition (LDB 18 l.324-332 —
  *    engine/exposure) selon `expositionDeLaNuit` (combat/meteo) ;
@@ -225,7 +225,7 @@ export interface PendingRest extends PendingBase {
   /** OÙ le groupe passe la nuit, dit par l'APPELANT d'`ouvrirLeRepos` (route de la halte, navire, scène courante,
    *  établissement). */
   lieu: LieuDuRepos;
-  /** Qualité de la chambre et du repas (`QUALITE_DU_REPOS`). */
+  /** Qualité de la chambre et du repas (`nuitALAuberge`). */
   quality: QualiteDeRepos;
   jours: number;
   perHero: Record<string, { lodging: RestLodging; food: RestFood }>;
@@ -884,41 +884,38 @@ export function serviceBrass(id: string, cat: Catalogue): number {
   return toBrass(priceToMoney(service.price));
 }
 
-/** La qualité d'une chambre et d'un repas : facteur des prix listés, risque (en %) d'exposition à la
- *  Courante galopante du repas consommé. LDB 66 l.5 */
-const QUALITE_DU_REPOS = {
-  pietre: { prix: 0.5, courante: 10 },
-  normale: { prix: 1, courante: 0 },
-  grande: { prix: 2, courante: 0 },
-} as const satisfies Record<QualiteDeRepos, { prix: number; courante: number }>;
+/** Ce que la qualité change au prix listé et au risque d'un repas, les lits et le prix de chaque chambre, à la fiche
+ *  `nuit-a-l-auberge`. LDB 66 l.5, l.28 ; TAV 18 l.29-31 */
+const nuitALAuberge = (cat: Catalogue) => garanti(entreeDe('regles', 'nuit-a-l-auberge', cat)?.nuitALAuberge, 'nuit-a-l-auberge', 'nuit à l’auberge');
+/** Les lits d'une chambre du couchage `couchage`. LDB 66 l.28 */
+export const litsDeLaChambre = (couchage: CouchageEnChambre, cat: Catalogue): number => nuitALAuberge(cat).chambres[couchage].lits;
+export const COUCHAGES_EN_CHAMBRE = ['chambre', 'grande', 'belle'] as const satisfies readonly CouchageEnChambre[];
+const enChambre = (id: CouchageDuRepos['id']): CouchageEnChambre | undefined => COUCHAGES_EN_CHAMBRE.find((c) => c === id);
 
-/** Les lits et le prix (en chambres privées) de chaque couchage en chambre. LDB 66 l.28 ; TAV 18 l.29-31 */
-export const CHAMBRES = { chambre: { lits: 2, prix: 1 }, grande: { lits: 4, prix: 2 }, belle: { lits: 2, prix: 2 } } as const satisfies Record<CouchageEnChambre, { lits: number; prix: number }>;
-
-/** LDB 66 l.12-16, l.28 */
-const SERVICES_DU_REPOS: Record<CouchageDuRepos['id'], { id: string; multiplicateur: number; lits?: number; risqueDuRepas?: boolean }> = {
-  commune: { id: 'chambre-commune-nuit', multiplicateur: 1 },
-  chambre: { id: 'chambre-privee-nuit', multiplicateur: CHAMBRES.chambre.prix, lits: CHAMBRES.chambre.lits },
-  grande: { id: 'chambre-privee-nuit', multiplicateur: CHAMBRES.grande.prix, lits: CHAMBRES.grande.lits },
-  belle: { id: 'chambre-privee-nuit', multiplicateur: CHAMBRES.belle.prix, lits: CHAMBRES.belle.lits },
-  repas: { id: 'repas-auberge', multiplicateur: 1, risqueDuRepas: true },
+/** Le service au tarif duquel se paie chaque couchage. LDB 66 l.12-16, l.28 */
+const SERVICES_DU_REPOS: Record<CouchageDuRepos['id'], { id: string; risqueDuRepas?: boolean }> = {
+  commune: { id: 'chambre-commune-nuit' },
+  chambre: { id: 'chambre-privee-nuit' },
+  grande: { id: 'chambre-privee-nuit' },
+  belle: { id: 'chambre-privee-nuit' },
+  repas: { id: 'repas-auberge', risqueDuRepas: true },
 };
 
 /** LDB 66 l.5 */
 export function prixDuCouchage(couchage: CouchageDuRepos, qualite: QualiteDeRepos, facteur = 1, cat: Catalogue = catalogueDuProcessus()): Money {
   if (couchage.price) return fromBrass(toBrass(toMoney(couchage.price)) * facteur);
-  const service = SERVICES_DU_REPOS[couchage.id];
-  const prix = serviceBrass(service.id, cat) * service.multiplicateur;
-  return fromBrass(Math.ceil(prix * QUALITE_DU_REPOS[qualite].prix * facteur));
+  const chambre = enChambre(couchage.id);
+  const { qualites, chambres } = nuitALAuberge(cat);
+  const prix = (serviceBrass(SERVICES_DU_REPOS[couchage.id].id, cat) * (chambre ? chambres[chambre].prixPct : 100)) / 100;
+  return fromBrass(Math.ceil((prix * qualites[qualite].prixPct * facteur) / 100));
 }
 
 /** Le couchage `id` de la nuit `p`, `undefined` s'il n'y est pas offert. */
 export const couchageDuRepos = (p: Pick<PendingRest, 'couchages'>, id: CouchageDuRepos['id']): CouchageDuRepos | undefined => p.couchages.find((o) => o.id === id);
 
-/** Le couchage en chambre de l'appariement de troupe (`appariementEnChambres`) : le premier de `CHAMBRES` que la nuit
+/** Le couchage en chambre de l'appariement de troupe (`appariementEnChambres`) : le premier de `COUCHAGES_EN_CHAMBRE` que la nuit
  *  offre. */
 export const chambreDeTroupe = (p: Pick<PendingRest, 'couchages'>): CouchageEnChambre | undefined => COUCHAGES_EN_CHAMBRE.find((o) => couchageDuRepos(p, o));
-export const COUCHAGES_EN_CHAMBRE = Object.keys(CHAMBRES) as CouchageEnChambre[];
 /** Le libellé d'une chambre prise et d'une chambre neuve, par couchage. */
 export const LIBELLES_DE_CHAMBRE = {
   chambre: { prise: 'rf.chambre', neuve: 'rf.chambreNeuve' },
@@ -960,11 +957,11 @@ export interface CouchageDeLaNuit { id: RestLodging; libelle: string; chambre: C
 
 /** Les chambres que la nuit offre au dormeur `pid` : une chambre prise, fermée s'il n'y dort pas et que ses lits sont
  *  tous occupés, ou la chambre neuve d'un couchage de la nuit (numéro libre suivant). PUR. */
-function chambresOffertes(p: Pick<PendingRest, 'perHero' | 'couchages'>, party: Combatant[], pid?: string): CouchageDeLaNuit[] {
+function chambresOffertes(p: Pick<PendingRest, 'perHero' | 'couchages'>, party: Combatant[], pid: string | undefined, cat: Catalogue): CouchageDeLaNuit[] {
   const prises = chambresDuRepos(p, party);
   const nom = (id: string) => party.find((h) => h.id === id)?.label ?? id;
   const ouvertes = prises.map((c) => {
-    const lits = CHAMBRES[c.couchage].lits;
+    const lits = litsDeLaChambre(c.couchage, cat);
     const chambre = t(LIBELLES_DE_CHAMBRE[c.couchage].prise, { n: c.numero, lits });
     const autres = c.occupants.filter((o) => o !== pid).map(nom);
     const pleine = c.occupants.length >= lits && !c.occupants.includes(pid ?? '');
@@ -976,7 +973,7 @@ function chambresOffertes(p: Pick<PendingRest, 'perHero' | 'couchages'>, party: 
   const neuves = COUCHAGES_EN_CHAMBRE.filter((couchage) => couchageDuRepos(p, couchage)).map((couchage) => {
     let numero = 1;
     while (prises.some((c) => c.id === idDeChambre(couchage, numero))) numero++;
-    const lits = CHAMBRES[couchage].lits;
+    const lits = litsDeLaChambre(couchage, cat);
     return { id: idDeChambre(couchage, numero), libelle: t(LIBELLES_DE_CHAMBRE[couchage].neuve, { lits }), chambre: { couchage, numero, lits, occupants: [], pleine: false }, refus: null };
   });
   return [...ouvertes, ...neuves];
@@ -984,17 +981,18 @@ function chambresOffertes(p: Pick<PendingRest, 'perHero' | 'couchages'>, party: 
 
 /** Les couchages que la nuit offre au dormeur `pid` : les chambres d'une auberge, puis les couchages sans chambre
  *  (`lodgingOptions`). PUR. LDB 66 */
-export function couchagesDeLaNuit(p: Pick<PendingRest, 'perHero' | 'couchages' | 'places'>, party: Combatant[], pid?: string): CouchageDeLaNuit[] {
+export function couchagesDeLaNuit(p: Pick<PendingRest, 'perHero' | 'couchages' | 'places'>, party: Combatant[], pid?: string, cat: Catalogue = catalogueDuProcessus()): CouchageDeLaNuit[] {
   return [
-    ...chambresOffertes(p, party, pid),
+    ...chambresOffertes(p, party, pid, cat),
     ...lodgingOptions(p).map((id) => ({ id, libelle: garanti(libelleDuLitteral(id, 'couchage'), id, 'couchage sans chambre'), chambre: null, refus: null })),
   ];
 }
 
 /** L'appariement par défaut en chambres du couchage `couchage` : les héros vivants de `heros`, dans leur ordre, par lits
  *  de la chambre, vers l'id de leur chambre. LDB 66 l.28 PUR. */
-export function appariementEnChambres(heros: Combatant[], couchage: CouchageEnChambre): Record<string, IdDeChambre> {
-  return Object.fromEntries(heros.filter((h) => !h.dead).map((h, i) => [h.id, idDeChambre(couchage, Math.floor(i / CHAMBRES[couchage].lits) + 1)]));
+export function appariementEnChambres(heros: Combatant[], couchage: CouchageEnChambre, cat: Catalogue = catalogueDuProcessus()): Record<string, IdDeChambre> {
+  const lits = litsDeLaChambre(couchage, cat);
+  return Object.fromEntries(heros.filter((h) => !h.dead).map((h, i) => [h.id, idDeChambre(couchage, Math.floor(i / lits) + 1)]));
 }
 
 /** Couchages sans chambre que propose la nuit — PAR HÉROS ensuite (choix personnels) ; avec les chambres
@@ -1193,28 +1191,31 @@ export function noteDAubergeCouverte(s: Pick<Jeu, 'pendingRest'> & EtatDesRangs,
 
 /** Les risques d'exposition des couchages que prend un dormeur réglé `cfg` : le `risque` de chaque couchage pris
  *  (ACE 23 l.56), le repas sans risque propre exposant à la Courante galopante de la qualité (LDB 66 l.5). PUR. */
-export function risquesDesCouchages(p: Pick<PendingRest, 'couchages' | 'quality'>, cfg: PendingRest['perHero'][string]): { maladie: string; pourcent: number }[] {
+export function risquesDesCouchages(p: Pick<PendingRest, 'couchages' | 'quality'>, cfg: PendingRest['perHero'][string], cat: Catalogue): { maladie: string; pourcent: number }[] {
   const couchage = cfg.lodging === 'commune' ? 'commune' : lireLaChambre(cfg.lodging)?.couchage;
   // Le repas est résolu en premier pour conserver l'ordre des tirages.
   const prises: (CouchageDuRepos['id'] | undefined)[] = [cfg.food === 'repas' ? 'repas' : undefined, couchage];
   return prises.flatMap((id) => {
     const pris = id && couchageDuRepos(p, id);
-    return pris ? risqueDuCouchage(pris, p.quality) : [];
+    return pris ? risqueDuCouchage(pris, p.quality, cat) : [];
   });
 }
 
-function risqueDuCouchage(c: CouchageDuRepos, qualite: QualiteDeRepos): { maladie: string; pourcent: number }[] {
+function risqueDuCouchage(c: CouchageDuRepos, qualite: QualiteDeRepos, cat: Catalogue): { maladie: string; pourcent: number }[] {
   if (c.risque) return [{ maladie: c.risque.disease.id, pourcent: c.risque.pct }];
-  const courante = SERVICES_DU_REPOS[c.id].risqueDuRepas ? QUALITE_DU_REPOS[qualite].courante : 0;
+  const courante = SERVICES_DU_REPOS[c.id].risqueDuRepas ? nuitALAuberge(cat).qualites[qualite].courantePct : 0;
   return courante > 0 ? [{ maladie: 'courante-galopante', pourcent: courante }] : [];
 }
 
 /** La carte de la maison, avant partage des prix des chambres entre leurs occupants. */
 export function offresDeLaNuit(p: Pick<PendingRest, 'couchages' | 'quality'>, cat: Catalogue) {
-  return p.couchages.map((c) => ({
-    id: c.id, prix: prixDuCouchage(c, p.quality, 1, cat), risque: risqueDuCouchage(c, p.quality)[0]?.pourcent ?? null,
-    lits: SERVICES_DU_REPOS[c.id].lits ?? null,
-  }));
+  return p.couchages.map((c) => {
+    const chambre = enChambre(c.id);
+    return {
+      id: c.id, prix: prixDuCouchage(c, p.quality, 1, cat), risque: risqueDuCouchage(c, p.quality, cat)[0]?.pourcent ?? null,
+      lits: chambre ? litsDeLaChambre(chambre, cat) : null,
+    };
+  });
 
 }
 
@@ -1224,7 +1225,7 @@ export function contagionsDesCouchages(
   p: Pick<PendingRest, 'couchages' | 'quality'>, cfg: PendingRest['perHero'][string], h: Combatant, jour: number,
   cat: Catalogue = catalogueDuProcessus(),
 ): ContagionSpec[] {
-  return risquesDesCouchages(p, cfg).flatMap(({ maladie, pourcent }) => (expositionDue(h, maladie, jour, cat)
+  return risquesDesCouchages(p, cfg, cat).flatMap(({ maladie, pourcent }) => (expositionDue(h, maladie, jour, cat)
     ? [{ porteurId: h.id, diseaseName: maladie, difficulty: difficulteDeContraction(maladie, h, cat), nombre: 1, jour, pourcent }]
     : []));
 }
@@ -1257,7 +1258,7 @@ function dormir(get: Get, set: Set): void {
 
   // 2. Pitance AVANT la nuit (un héros nourri n'est plus affamé). Chaque couchage pris expose au risque de son
   //    établissement (`risquesDesCouchages`, ACE 23 l.56), le repas sans risque propre à celui de sa qualité
-  //    (`QUALITE_DU_REPOS`, LDB 66 l.5) — Test DIFFÉRÉ en étape de cascade.
+  //    (`nuitALAuberge`, LDB 66 l.5) — Test DIFFÉRÉ en étape de cascade.
   //    `party` est relu APRÈS le débit : `payFromGroup` remplace les objets héros des bourses ponctionnées,
   //    et `feedFromMeal` mute EN PLACE — nourrir un objet héros périmé laisserait le dormeur affamé.
   const party = get().party;

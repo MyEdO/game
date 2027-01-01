@@ -17,6 +17,7 @@ import {
   type Catalogue,
   type EntreeDuDataset,
 } from '../data/schemas/catalogue/catalogue';
+import { garanti } from '../lib/garanti';
 import { effectiveTalents } from './talentsPossedes';
 import { collecteDeLaFiche, surFichesFigees } from './fichesFigees';
 import { prixRemise } from './talentEffects';
@@ -555,7 +556,7 @@ const grimoiresPortes = (c: Combatant): ItemInstance[] => (c.items ?? []).filter
 export const carriedGrimoire = (c: Combatant, sortId: string): ItemInstance | undefined => grimoiresPortes(c).find((i) => i.sortsEcrits?.includes(sortId));
 
 /** Le nombre de Sorts qu'un grimoire contient. VDM 76 l.21 */
-const SORTS_D_UN_GRIMOIRE = 4;
+const combienDeSorts = (cat: Catalogue): number => garanti(entreeDe('regles', 'lecture-au-grimoire', cat)?.sortsDuGrimoire, 'lecture-au-grimoire', 'Sorts d’un grimoire');
 
 /** Les Sorts du Domaine `domaine` qu'un grimoire peut contenir : d'Arcane à NI imprimé, hors Rituel. VDM 10 l.23 */
 const sortsDeGrimoire = (domaine: string, cat: Catalogue): string[] => collectionDuCatalogue('spells', cat)
@@ -573,11 +574,11 @@ function designe<T>(liste: readonly T[], champ: ChampDuGrimoire, lancer: LancerD
   return rang === undefined ? undefined : liste[rang - 1];
 }
 
-/** Quatre Sorts distincts du Domaine `domaine`, un jet chacun ; `undefined` tant qu'un jet manque. VDM 10 l.23 ; VDM 76 l.21 */
+/** Les Sorts distincts du Domaine `domaine` d'un grimoire (`combienDeSorts`), un jet chacun ; `undefined` tant qu'un jet manque. VDM 10 l.23 ; VDM 76 l.21 */
 function sortsTires(domaine: string, lancer: LancerDuGrimoire, cat: Catalogue): string[] | undefined {
   const reste = sortsDeGrimoire(domaine, cat);
   const ecrits: string[] = [];
-  while (ecrits.length < SORTS_D_UN_GRIMOIRE && reste.length) {
+  while (ecrits.length < combienDeSorts(cat) && reste.length) {
     const sort = designe(reste, `ecrit${ecrits.length + 1}`, lancer);
     if (sort === undefined) return undefined;
     ecrits.push(sort);
@@ -586,7 +587,7 @@ function sortsTires(domaine: string, lancer: LancerDuGrimoire, cat: Catalogue): 
   return ecrits;
 }
 
-/** Le contenu d'un grimoire sans auteur connu : un Rituel (`grimoire-rituel-pourcent`), sinon quatre Sorts d'un Domaine à
+/** Le contenu d'un grimoire sans auteur connu : un Rituel (`grimoire-rituel-pourcent`), sinon des Sorts d'un Domaine à
  *  Vent ; `undefined` tant qu'un jet manque. VDM 76 l.21-29 ; VDM 10 l.23 */
 function contenuDeGrimoire(lancer: LancerDuGrimoire, cat: Catalogue): string[] | undefined {
   const rituels = collectionDuCatalogue('spells', cat).filter((sp) => sp.ritual && sp.cn != null).map((sp) => sp.id);
@@ -596,7 +597,7 @@ function contenuDeGrimoire(lancer: LancerDuGrimoire, cat: Catalogue): string[] |
     const rituel = designe(rituels, 'rituel', lancer);
     return rituel === undefined ? undefined : [rituel];
   }
-  const domaines = collectionDuCatalogue('domains', cat).filter((d) => d.ventDeMagie && sortsDeGrimoire(d.id, cat).length >= SORTS_D_UN_GRIMOIRE).map((d) => d.id);
+  const domaines = collectionDuCatalogue('domains', cat).filter((d) => d.ventDeMagie && sortsDeGrimoire(d.id, cat).length >= combienDeSorts(cat)).map((d) => d.id);
   if (!domaines.length) return [];
   const domaine = designe(domaines, 'domaine', lancer);
   return domaine === undefined ? undefined : sortsTires(domaine, lancer, cat);

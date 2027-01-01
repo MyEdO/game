@@ -1367,7 +1367,7 @@ export { parseSkillRef, parseTalentRef, parseTraitInstance } from '../data/refFo
 export { statblockDeLaCreature } from './monde/spawn';
 export { valeurDuCombattant } from './valeurDuCombattant';
 export { auxObjets, sansLeCompteurDesObjets } from './idsDuMonde';
-export { candidatsDesMilieux, EFFECTIF_MAX, especesDuCorps, sansSesTenanciers, tirerUneBande, type Bande, type Candidat } from './bandeDeRencontre';
+export { candidatsDesMilieux, effectifMax, especesDuCorps, sansSesTenanciers, tirerUneBande, type Bande, type Candidat } from './bandeDeRencontre';
 
 export { semainesDuConseil } from './shipCrew';
 export { scoreDuMoral } from '../engine/crewMorale';

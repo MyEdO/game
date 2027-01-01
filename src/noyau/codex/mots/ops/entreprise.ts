@@ -17,7 +17,7 @@ export const MOTS_DE_L_ENTREPRISE = {
   interetMultiplie: (o) => t('codex.op.interetMultiplie', { facteur: o.facteur }),
   niveauPerdu: (o, cat) => o.sorte ? t(o.tous ? 'codex.op.niveauPerdu.tous' : 'codex.op.niveauPerdu.sorte', { sorte: refLabel('lieuxServices', o.sorte, undefined, cat) }) : t(o.suspenduSousDette ? 'codex.op.niveauPerdu.suspendu' : 'codex.op.niveauPerdu'),
   detteReduite: (o) => t('codex.op.detteReduite', { pct: o.pct }),
-  entrepriseRachetee: (o, cat) => o.sorte ? t('codex.op.entrepriseRachetee.sorte', { sorte: refLabel('lieuxServices', o.sorte, undefined, cat) }) : t('codex.op.entrepriseRachetee'),
+  entrepriseRachetee: (o, cat) => o.sorte ? t('codex.op.entrepriseRachetee.sorte', { sorte: refLabel('lieuxServices', o.sorte, undefined, cat), fois: o.fois }) : t('codex.op.entrepriseRachetee', { fois: o.fois }),
   marquer: (o, cat) => t(o.compte === undefined ? 'codex.op.marquer' : o.compte === 'dr' ? 'codex.op.marquer.dr' : 'codex.op.marquer.compte', { sorte: o.sorte ? refLabel('lieuxServices', o.sorte, undefined, cat) : t('codex.op.marquer.entreprise'), marque: o.sorte && o.marque !== undefined ? marqueNommee([o.sorte.id], o.marque, cat) : t('codex.op.marquer.personnel'), compte: o.compte === undefined || o.compte === 'dr' ? '' : humanizeFormula(o.compte, cat) }),
   demarquer: (o, cat) => {
     const { sorte } = o;

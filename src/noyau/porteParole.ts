@@ -147,7 +147,7 @@ function gestesEnversLaFaction(s: EnJeu, faction: Id<'faction'>): GesteDuService
   return [
     ...gestes.flatMap((geste): GesteDuService[] => {
       const refus = refusEnversLaFaction(s, groupe, faction, geste);
-      const libelle = t(`porteParole.${geste}`, { accord, n: geste === 'verserEnHommes' && lie ? hommesDuDu(compagnieParId(s, groupe)!, lie) : 0, faveur: niveau ? libelleDeValeur(favorLevelSchema, niveau) : '' });
+      const libelle = t(`porteParole.${geste}`, { accord, n: geste === 'verserEnHommes' && lie ? hommesDuDu(s, compagnieParId(s, groupe)!, lie) : 0, faveur: niveau ? libelleDeValeur(favorLevelSchema, niveau) : '' });
       const g: GesteDuService = { id: geste, libelle, geste: { verbe: 'traiterAvecUneFaction', args: [groupe, faction, geste] }, refus };
       if (geste === 'accepter') return [{ ...g, note: termes(s, recue!) }];
       if (geste === 'promettreUneFaveur') return siPropose({ ...g, note: termes(s, refusee!) });

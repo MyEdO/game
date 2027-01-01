@@ -106,7 +106,7 @@ function jouerLIssue(get: Get, set: Set, lieu: IdDeLieu, issue: Affaire['issues'
 
 /** Ce que paie par jour la ville `place`, en sous de cuivre : son Guet, et les ouvriers de ses rues. PUR. EDOC 027 l.5-7 ; MCLB 30 l.38 */
 export const gagesDeLaVille = (s: VilleEnJeu, { id, effectif }: Pick<MapPlace, 'id' | 'effectif'>): number =>
-  toBrass(soldeDuJour({ effectif: { guet: effectif?.guet } }, catalogueDu(s))) + gagesDesOuvriers(ouvriersDe(s, id, villeDe(s, id).rues));
+  toBrass(soldeDuJour({ effectif: { guet: effectif?.guet } }, catalogueDu(s))) + gagesDesOuvriers(ouvriersDe(s, id, villeDe(s, id).rues), catalogueDu(s));
 
 /** L'impôt, le revenu de ses constructions et les gages des `jours` écoulés à la ville `lieu` : la caisse ne passe pas sous zéro, et le chef d'un Guet qu'elle ne paie pas s'en souvient (`constater`) ; un impôt haut ou bas, des rues
  *  laissées se ressentent. EDOC 027 l.5-7 ; MCLB 30 l.38 */

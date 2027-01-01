@@ -16,7 +16,7 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { deAuDR, draineEtapes } from './cascade.testkit';
 import { courseDObstaclesOf } from './poursuiteParObstacles';
 import { ouvrirLaPoursuite, pursuitOf } from './pursuitFlow';
-import { TESTS_DE_LA_POURSUITE, adversaireDeCourse } from './pursuit.testkit';
+import { TESTS_DE_LA_POURSUITE, VALEURS_DE_LA_POURSUITE, adversaireDeCourse, avecLesValeursDeLaPoursuite } from './pursuit.testkit';
 import { LIVRE_DU_PERSONNAGE } from './monde/sceneCatalogue.testkit';
 import { ID_DE_LA_COMPAGNIE_DU_GROUPE } from './compagnies';
 import type { CascadeStep } from './pendings/cascade';
@@ -46,7 +46,7 @@ const catalogue = catalogueDeTest({
   ] as never,
   'regles.json': [{
     type: 'regles', id: 'poursuite', label: 'Poursuite', source,
-    tests: TESTS_DE_LA_POURSUITE,
+    tests: TESTS_DE_LA_POURSUITE, valeursDeLaPoursuite: VALEURS_DE_LA_POURSUITE,
     obstaclesDePoursuite: { id: 'obstacles-du-banc' },
   }] as never,
   'tables.json': [{
@@ -151,6 +151,13 @@ describe('le Test opposé et la vitesse (CRB 032 l.81-87)', () => {
   it('six DR d’écart concluent la poursuite, sans Obstacle', () => {
     const j = courir('fleeing', [heros('a', { characteristics: caracteristiques({ agilite: 95 }) })], { adversaire: adversaireDe('x', 4, 1), dr: auxDR(9) });
     expect([j.issue, parGenre(j, 'poursuiteObstacle')]).toEqual(['escaped', []]);
+  });
+
+  it('l’écart qui conclut se règle (CRB 032 l.83)', () => {
+    banc.recomposer(avecLesValeursDeLaPoursuite(catalogue, { drDecisifs: 5 }));
+    const agile = () => [heros('a', { characteristics: caracteristiques({ agilite: 95 }) })];
+    const adverse = garanti(rangeeDe(courir('fleeing', agile(), { adversaire: adversaireDe('x', 4, 15) }), 'x').result, 'x', 'jet de l’adversaire').sl;
+    expect(parGenre(courir('fleeing', agile(), { adversaire: adversaireDe('x', 4, 15), dr: auxDR(adverse + 5) }), 'poursuiteObstacle')).toEqual([]);
   });
 
   it.each([[5, 1], [6, 0]] as const)('le groupe qui l’emporte de %i DR : %i Obstacle', (ecart, obstacles) => {

@@ -9,7 +9,7 @@ const entree = (id: string) => ({ id, label: id, desc: '', source: sourceDuCoeur
 /** Un livre dont la fiche `saut` porte `champs`, avec un Trait qui bondit et un qui allonge la foulée. */
 const livre = (champs: object) => composer({
   ...BIBLIOTHEQUE,
-  ...remplacerLesEntrees(BIBLIOTHEQUE, 'regles', [Object.assign(entree('saut'), { type: 'regles' }, champs)]),
+  ...remplacerLesEntrees(BIBLIOTHEQUE, 'regles', [Object.assign(entree('saut'), { type: 'regles', allongeDuSaut: { aLaReussiteCm: 15, parDRCm: 30, auPlusM: 2 } }, champs)]),
   'traits.json': [{ ...entree('bond-de-fixture'), type: 'traits', capabilities: { leap: true } }, { ...entree('foulee-de-fixture'), type: 'traits', capabilities: { stride: true } }],
 }, { regles: {} });
 const AU_TIERS = livre({});

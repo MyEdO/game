@@ -453,7 +453,7 @@ export function maxHoursPerDay(map: WorldMap | null): number {
 
 /** Plafond dur d'une journée EN SELLE ou d'un véhicule possédé (heures), qui borne l'allure choisie au départ (`partirEnVoyage`, estimation
  *  de la carte). EDOC 043 l.7 */
-export const MOUNT_MAX_HOURS = 12;
+const heuresEnSelleMax = (cat: Catalogue): number => regle('voyage-heures-en-selle-max', cat);
 
 /** Un départ terrestre/fluvial est-il BLOQUÉ par la porte d'heure maison (#340) ? Vrai si la règle est
  *  active ET l'heure courante n'est pas dans le créneau aube→crépuscule. La mer est exemptée en amont. */
@@ -602,7 +602,7 @@ export function devisDeTrajet(etat: Jeu & Partial<CatalogueDeLaPartie>, voyageur
   const hours = vol ? vol.heures : enMer ? HEURES_DU_JOUR_EN_MER : mode === 'pied'
     ? Math.min(Math.max(opts.hoursPerDay ?? base, 1), maxHoursPerDay(map))
     : mode === 'monture' || possede
-      ? Math.min(Math.max(opts.hoursPerDay ?? base, 1), MOUNT_MAX_HOURS)
+      ? Math.min(Math.max(opts.hoursPerDay ?? base, 1), heuresEnSelleMax(cat))
       : base; // transport : cadence quotidienne du véhicule — LDB 51 silence, valeur maison (heures de route standard)
   const allure: Allure | undefined = mode === 'monture'
     ? (opts.allure ?? 'pas')
@@ -631,7 +631,7 @@ export function devisDeTrajet(etat: Jeu & Partial<CatalogueDeLaPartie>, voyageur
   const offre = passagePayant ? offreDePassage(map, route, mode, fromId, compagnie) : undefined;
   const achat = offre && !offre.couvert ? offre : null;
   const classeId = achat ? classeRetenue(achat.tarif, opts.classeId ?? '') : '';
-  const cost = achat ? transportCost(achat.tarif, classeId, partsDuPassage(passagers, mode, cat), achat.issue) : null;
+  const cost = achat ? transportCost(achat.tarif, classeId, partsDuPassage(passagers, mode, cat), achat.issue, cat) : null;
   const peages = aSec && (contourne || !dus.postes) ? Math.min(dus.octrois, toBrass(bourseDeLaCotisation(s, cotisation))) : dus.postes + dus.octrois;
   return {
     hours, allure, kmh, possede, bateau, coqueFluviale, coqueAerienne: vol?.coque ?? null, premierJour, aLAube: !enMer && routeDuJourFaite(hours, prior), plan, voyageurs: passagers.length, ...(etapes === undefined ? {} : { etapes }), ...(etapesDeMarche === undefined ? {} : { etapesDeMarche }),

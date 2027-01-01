@@ -32,7 +32,7 @@ import { joursParSemaine, minutesParSemaine } from '../engine/clock';
 import { apresLesPertes, auxPostes, manquantsEntre, nombreDHommes, reunis, type PosteDuLieu } from '../engine/effectifs';
 import { gravite } from '../engine/entente';
 import { cranEntre, relationsDe, tenantDe, type Partie } from '../engine/factions';
-import { enPieces, fromBrass, toBrass, type Money } from '../engine/money';
+import { fromBrass, toBrass, type Money } from '../engine/money';
 import { testDeRegle } from '../engine/reglesChiffrees';
 import { actorStatus } from '../engine/social';
 import { t } from '../i18n';
@@ -125,9 +125,9 @@ export const forceDe = (s: EnJeu, p: PartieDAccord, sait?: SaitDeLaGarde): numbe
   (sait ? compagniesDe(s, p).reduce((n, c) => n + nombreDHommes(c.effectif), 0) + sesLieux(s, p).reduce((n, { lieu }) => n + (sait(lieu)?.hommes ?? 0), 0) : nombreDHommes(hommesEnNombre(s, p)))
   + compagniesDe(s, p).reduce((n, c) => n + membresDebout(s, c.id).length, 0);
 
-/** Une semaine de la solde des hommes de chaque partie de `parties`, la moindre, une couronne au moins. PUR. Valeur maison. ADE II 27 l.42 */
+/** Une semaine de la solde des hommes de chaque partie de `parties`, la moindre, `soldeAuMoinsSous` au moins. PUR. Valeur maison. ADE II 27 l.42 */
 const semaineDeSolde = (s: EnJeu, parties: readonly PartieDAccord[], semaines = 1): Money =>
-  fromBrass(semaines * Math.max(toBrass(enPieces('gold', 1)), Math.min(...parties.map((p) => toBrass(soldeDuJour({ effectif: hommesEnNombre(s, p) }, s.catalogue)) * joursParSemaine(s.catalogue)))));
+  fromBrass(semaines * Math.max(valeursDesAccords(s.catalogue).soldeAuMoinsSous, Math.min(...parties.map((p) => toBrass(soldeDuJour({ effectif: hommesEnNombre(s, p) }, s.catalogue)) * joursParSemaine(s.catalogue)))));
 
 /** Les semaines d'une échéance de l'accord `x` à l'autre : chacune, pour qui l'on loue. PUR. Valeur maison. */
 export const semainesDuDu = (s: EnJeu, x: Pick<AccordConclu, 'nature'>): number => (natureDe(s, x).loue ? 1 : valeursDesAccords(s.catalogue).echeanceSemaines);
@@ -144,10 +144,10 @@ export const montantDuDu = (s: EnJeu, x: Pick<AccordConclu, 'nature' | 'entre' |
 /** Ce que coûte un présent de la compagnie `id`. PUR. */
 export const prixDuPresent = (s: EnJeu, id: IdDeCompagnie): Money => semaineDeSolde(s, [deLaCompagnie(id)]);
 
-/** Les hommes que la compagnie `c` verse pour l'accord `x` : un sur dix des siens par versement dû, un au moins ; 0 : elle n'en a pas assez. PUR. Valeur maison. LDB 54 l.86 */
-export const hommesDuDu = (c: Compagnie, x: Pick<AccordConclu, 'du'>): number => {
+/** Les hommes que la compagnie `c` verse pour l'accord `x` : un sur `hommesUnSur` des siens par versement dû, un au moins ; 0 : elle n'en a pas assez. PUR. Valeur maison. LDB 54 l.86 */
+export const hommesDuDu = (s: EnJeu, c: Compagnie, x: Pick<AccordConclu, 'du'>): number => {
   const nombre = nombreDHommes(c.effectif);
-  const dus = versementsDus(x) * Math.max(1, Math.floor(nombre / 10));
+  const dus = versementsDus(x) * Math.max(1, Math.floor(nombre / valeursDesAccords(s.catalogue).hommesUnSur));
   return dus <= nombre ? dus : 0;
 };
 
@@ -522,7 +522,7 @@ export function refusEnversLaFaction(s: EnJeu, id: IdDeCompagnie, faction: Id<'f
     case 'verserEnHommes':
       if (!x.du || !doit || !redevable?.verse.includes(geste)) return { motif: 'rienADevoir' };
       if (x.du.regle) return { motif: 'dejaVerse' };
-      return geste === 'verserEnArgent' ? refusDuMontant(s, montantDuDu(s, x), { compagnie: id }) : hommesDuDu(c, x) > 0 ? null : { motif: 'sansTroupe', compagnie: dataLabel(c.label) };
+      return geste === 'verserEnArgent' ? refusDuMontant(s, montantDuDu(s, x), { compagnie: id }) : hommesDuDu(s, c, x) > 0 ? null : { motif: 'sansTroupe', compagnie: dataLabel(c.label) };
     case 'denoncer':
       if (semaines !== undefined) return { motif: 'accordATerme' };
       if (mariage) return { motif: 'mariageIndissoluble' };
@@ -553,7 +553,7 @@ function jugerLaNegociation(get: Get, set: Ecrire, step: CascadeStep): void {
 function donnerDesHommes(get: Get, set: Ecrire, x: AccordConclu, c: Compagnie): void {
   const s = get();
   const hommes = c.effectif!;
-  const reste = apresLesPertes(hommes, hommesDuDu(c, x));
+  const reste = apresLesPertes(hommes, hommesDuDu(s, c, x));
   set((y: Jeu) => ({ compagnies: avecLaCompagnie(y.compagnies, c.id, ({ effectif: _tous, ...sans }) => (nombreDHommes(reste) > 0 ? { ...sans, effectif: reste } : sans)) }));
   const depuis = c.position?.lieu ?? s.tourDeCampagne?.trajets[c.id]?.vers.lieu;
   if (depuis !== undefined) rejoindreUnLieu(get, set, factionDe(s, x.entre[1]), depuis, manquantsEntre(hommes, reste), x.fief?.id);

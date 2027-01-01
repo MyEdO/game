@@ -1,7 +1,7 @@
 /** La rencontre tirée au hasard : la bande tient sous la valeur visée et l'effectif, d'un seul peuple, la même à la même
  *  graine ; les profils d'un milieu, ceux de ses parents compris ; la valeur d'un camp. MyEdO/game#6553 */
 import { describe, expect, it } from 'vitest';
-import { EFFECTIF_MAX, entreeDe, isNamed, sourceDeLaGraine, tirerUneBande, type Candidat } from '../../../src/noyau';
+import { effectifMax, entreeDe, isNamed, sourceDeLaGraine, tirerUneBande, type Candidat } from '../../../src/noyau';
 import { catalogue, entreesDuCodex, especesDuProfil, personnageDuProfil, valeurDuPersonnage } from '../atelier';
 import { rencontreNeuve } from '../mesPnj';
 import { fixtureText } from '../../../src/i18n/fixtureText';
@@ -18,17 +18,17 @@ describe('la bande tirée', () => {
   it.each(milieux.map((m) => [m.id, m] as const))('%s : sous la valeur et l’effectif, d’un seul peuple, complète, la même à la même graine', (_, m) => {
     const candidats = candidatsDuMilieu(m.id);
     for (const valeur of [1000, 2000, 4000, 8000]) for (const graine of GRAINES) {
-      const tirer = () => tirerUneBande(flux(graine), candidats, { valeur, effectifMax: EFFECTIF_MAX });
+      const tirer = () => tirerUneBande(flux(graine), candidats, { valeur, effectifMax: effectifMax() });
       const bande = tirer();
       const effectif = bande.reduce((s, b) => s + b.effectif, 0);
       const reste = valeur - valeurDe(candidats, bande);
       const peuples = new Set(bande.map((b) => candidats.find((c) => c.profil === b.profil)!.peuple));
       expect(tirer()).toEqual(bande);
       expect(reste).toBeGreaterThanOrEqual(0);
-      expect(effectif).toBeLessThanOrEqual(EFFECTIF_MAX);
+      expect(effectif).toBeLessThanOrEqual(effectifMax());
       expect(new Set(bande.map((b) => b.profil)).size).toBe(bande.length);
       expect(peuples.size).toBe(candidats.some((c) => c.valeur <= valeur) ? 1 : 0);
-      expect(effectif < EFFECTIF_MAX && candidats.some((c) => peuples.has(c.peuple) && c.valeur <= reste)).toBe(false);
+      expect(effectif < effectifMax() && candidats.some((c) => peuples.has(c.peuple) && c.valeur <= reste)).toBe(false);
     }
   });
 

@@ -94,12 +94,16 @@ export interface LieuAGuet {
   readonly effectif?: EffectifDuLieu;
 }
 
-/** Ce que le lieu `l` ajoute au dé de la présence du Guet : son trait écrit, et, où ses hommes sont comptés, un de plus à une
- *  fois et demie du complet, un de moins sous le complet, deux de moins sous sa moitié ; `undefined` : aucun Guet n'y
+/** Les parts de son complet où la présence d'un Guet change. Valeurs maison. DSLF 084 l.9-22 */
+export const paliersDuGuet = (cat: Catalogue) => garanti(entreeDe('regles', 'presence-du-guet', cat)?.paliersDuGuet, 'presence-du-guet', 'paliers du Guet');
+
+/** Ce que le lieu `l` ajoute au dé de la présence du Guet : son trait écrit, et, où ses hommes sont comptés, un de plus dès le
+ *  renfort (`paliersDuGuet`), un de moins sous le complet, deux de moins sous le creux ; `undefined` : aucun Guet n'y
  *  veille, faute de trait ou d'un seul homme au poste. SEULE lecture du trait. DSLF 084 l.9, l.13-22 ; paliers maison */
-export function presenceDuGuet(l: LieuAGuet | undefined): number | undefined {
+export function presenceDuGuet(l: LieuAGuet | undefined, cat: Catalogue): number | undefined {
   if (l?.presenceDuGuet === undefined || !l.guet) return l?.presenceDuGuet;
-  const part = nombreDHommes(l.effectif, 'guet') / l.guet.complet;
+  const part = 100 * nombreDHommes(l.effectif, 'guet') / l.guet.complet;
+  const { renfortPct, creuxPct } = paliersDuGuet(cat);
   if (part === 0) return undefined;
-  return l.presenceDuGuet + (part >= 3 / 2 ? 1 : part >= 1 ? 0 : part >= 1 / 2 ? -1 : -2);
+  return l.presenceDuGuet + (part >= renfortPct ? 1 : part >= 100 ? 0 : part >= creuxPct ? -1 : -2);
 }

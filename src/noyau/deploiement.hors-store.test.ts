@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { COND, poserLEtat } from '../engine/conditions';
 import { applyOps } from '../engine/ops';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { ouvrirLeBanc } from './banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
 import { deuxCompagnies } from './compagnies.testkit';
 import { engage } from './creation/engagement.testkit';
@@ -28,7 +28,7 @@ function ouverte(scenario: boolean) {
   });
   draineCascade(get);
   const de = (id: string) => get().battle!.combatants.find((c) => c.id === id)!;
-  return { get, de, poser: (id: string, x: number, y: number) => get().poserLeCombattant(id as IdDeCombattantAPlacer, { x, y }) };
+  return { get, de, recomposer: banc.recomposer, poser: (id: string, x: number, y: number) => get().poserLeCombattant(id as IdDeCombattantAPlacer, { x, y }) };
 }
 
 describe('le placement avant le premier tour (MyEdO/game#7875)', () => {
@@ -51,6 +51,14 @@ describe('le placement avant le premier tour (MyEdO/game#7875)', () => {
     const { get, de } = ouverte(true);
     poserLEtat(de('b2'), COND.inconscient, 1, catalogueDuProcessus(), { auteur: null });
     expect(combattantsAPlacer(get())).toEqual(['b1']);
+  });
+
+  it('la profondeur du bord se règle', () => {
+    const { get, recomposer } = ouverte(true);
+    const colonnes = () => Math.max(...casesDuDeploiement(get(), 'b1').map(({ x }) => x));
+    const avant = colonnes();
+    recomposer(catalogueDuBanc({ 'deploiement-profondeur-cases': 2 }));
+    expect([avant, colonnes()]).toEqual([3, 1]);
   });
 
   it('place à une case libre de son bord, et refuse hors de lui ou sur un des siens', () => {

@@ -143,6 +143,7 @@ const LIVRE: Required<TableDuCoeur> = {
   'equipe-incomplete-machine-de-guerre': { 'equipe-incomplete': { mod: -20, ref: 'ADE II 29 l.124' } },
   'nacelle-instable': { tir: { mod: -10, ref: 'DPG 29 l.38' } },
   'servants-manquants': { 'par-servant': { mod: -10, ref: 'DPG 27 l.7' } },
+  'embuscade-de-hors-la-loi': { reperage: { mod: 2, echelle: 'dr', ref: 'DSLF 099 l.9' } },
   avantage: { 'par-point': { mod: 10, ref: 'LDB 14 l.213' } },
   'allure-forcee-attelage': { 'par-km': { mod: -10, ref: 'EDOC 044 l.48' } },
   'faim-et-soif': { 'test-suivant': { mod: -10, ref: 'LDB 18 l.336' } },

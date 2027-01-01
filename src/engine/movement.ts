@@ -46,10 +46,8 @@ export function chargeReach(movement: number, runMult: number, echelle: Echelle,
   return casesDansLaPortee(Math.max(Math.min(course, METRES_PAR_POINT.marche * movement), course - perdusM), echelle);
 }
 
-/** Centimètres que la réussite du Test ajoute au saut libre à DR 0, puis chaque DR. LDB 15 l.76 */
-const ALLONGE_DU_SAUT_CM = { aDRZero: 15, parDR: 30 };
-/** Mètres au-delà du saut libre qu'un corps tente au plus, sans borne au livre (`maison`). LDB 15 l.76 */
-const ALLONGE_DU_SAUT_TENTE_M = 2;
+/** Ce que la réussite du Test, puis chaque DR, ajoute au saut libre, et ce qu'un corps tente au plus au-delà. LDB 15 l.76 */
+const allongeDuSaut = (cat: Catalogue) => garanti(entreeDe('regles', 'saut', cat)?.allongeDuSaut, 'saut', 'allonge du saut');
 
 const sautAuMouvement = (cat: Catalogue) => entreeDe('regles', 'saut', cat)?.sautAuMouvement;
 
@@ -64,8 +62,8 @@ export function porteesDuSaut(movement: number, echelle: Echelle, cat: Catalogue
   const cases = (metres: number) => casesDansLaPorteeSansPlancher(metres, echelle);
   const mesure = sautAuMouvement(cat);
   if (mesure) return { libre: 0, reussi: cases(movement), max: cases(mesure.plafond * movement) };
-  const libre = movement / 3;
-  return { libre: cases(libre), reussi: cases(libre + ALLONGE_DU_SAUT_CM.aDRZero / 100), max: cases(libre + ALLONGE_DU_SAUT_TENTE_M) };
+  const libre = movement / 3, { aLaReussiteCm, auPlusM } = allongeDuSaut(cat);
+  return { libre: cases(libre), reussi: cases(libre + aLaReussiteCm / 100), max: cases(libre + auPlusM) };
 }
 
 /** Le DR que demande un saut de `metres` à un corps de Mouvement `movement` : le premier qui couvre ce qui dépasse la
@@ -74,7 +72,8 @@ export function drDuSaut(movement: number, metres: number, cat: Catalogue): numb
   const mesure = sautAuMouvement(cat);
   if (!mesure) {
     const allonge = Math.round((metres - movement / 3) * 100);
-    return allonge <= ALLONGE_DU_SAUT_CM.aDRZero ? 0 : Math.ceil(allonge / ALLONGE_DU_SAUT_CM.parDR);
+    const { aLaReussiteCm, parDRCm } = allongeDuSaut(cat);
+    return allonge <= aLaReussiteCm ? 0 : Math.ceil(allonge / parDRCm);
   }
   if (metres <= movement) return 0;
   const { every, amount, apresLePremier } = mesure.parDR;

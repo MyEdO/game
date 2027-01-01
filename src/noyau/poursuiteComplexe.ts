@@ -15,7 +15,7 @@ import { catalogueDu } from '../engine/catalogueDu';
 import { carryOverState, sortieDeRencontre } from '../engine/persistence';
 import { comparerEn4e } from '../engine/combat';
 import { COND, conditionGating, isConditionLocked, estTerrasse, resserrerLEtreinte, retirerLEtat } from '../engine/conditions';
-import { avanceDeRuptureComplexe, avancerLesCoureurs, DR_DU_COUP_RECU, drDeProgression, environnementDe, epreuveDEpuisement, obstacleDevant, obstaclesPossibles,
+import { avanceDeRuptureComplexe, avancerLesCoureurs, drDeProgression, environnementDe, epreuveDEpuisement, obstacleDevant, obstaclesPossibles,
   pointsDeDepart, pointsDeLaRangee, pointsParRound, rangeeDeProgression, type ObstaclePose, type PositionsDeCourse,
 } from '../engine/courseComplexe';
 import { spellOps } from '../engine/flowCore';
@@ -23,7 +23,7 @@ import { itemLabel } from '../engine/items/don';
 import { retirerLesUnites } from '../engine/items/inventaire';
 import { entreeDeCompte, entreeDeGeste, entreeDeJalon, type EntreeDuJournal } from '../engine/journal';
 import { nomDe } from '../engine/nom';
-import type { PursuitPolicy, RuptureDeCombat } from '../engine/pursuit';
+import { valeursDeLaPoursuite, type PursuitPolicy, type RuptureDeCombat } from '../engine/pursuit';
 import { testDeRegle } from '../engine/reglesChiffrees';
 import { membreAuTest, peutTenter, testValue, type TestDesigne } from '../engine/skills';
 import { reprendreSonSouffle, suffocationTick } from '../engine/suffocation';
@@ -548,7 +548,7 @@ function etapesDeLaRupture(get: Get, p: CourseEnPoints): (BuiltCascadeStep | und
   const c = coureur(get, id);
   const surLeDR: LigneDeDR[] = [
     ...drDePoursuite(s, c.h, c.role, c.skill),
-    ...(coup ? [{ label: t('ecran.jet.coupRecu'), dr: DR_DU_COUP_RECU, famille: 'circonstance' as const, ref: { category: 'regles' as const, id: 'poursuite' } }] : []),
+    ...(coup ? [{ label: t('ecran.jet.coupRecu'), dr: valeursDeLaPoursuite(cat).drDuCoupRecu, famille: 'circonstance' as const, ref: { category: 'regles' as const, id: 'poursuite' } }] : []),
   ];
   return [monoStep({
     ...carte(get, 'courseRupture', id), label: t('step.course.rupture', { nom: nomDe(c.h) }), ...testDe(get, c.h, { surLeDR: () => surLeDR }), contexte: CONTEXTE_DE_LA_COURSE[c.role], test: { skill: { id: c.skill } },

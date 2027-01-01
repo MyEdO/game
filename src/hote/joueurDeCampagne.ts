@@ -103,7 +103,7 @@ import {
   type ChoixDuPersonnage,
   type HerosPret,
 } from './herosPrets';
-import type { Composition } from '../data/schemas/catalogue/catalogue';
+import { regle, type Composition } from '../data/schemas/catalogue/catalogue';
 import type { PartieAuGroupe } from './partie';
 import type { OffreDuRepaire, PartieDeCampagne } from './partieDeCampagne';
 import { choisirSansJoueur, jouerLesGestesAttendus, enjeuDuTest, type IssueDeRencontre, type RencontreClose } from './rencontre';
@@ -192,10 +192,7 @@ const fermerLaFin = (f: FenetreDuJeu): Intention | null =>
 /** Un chef prêt à mener la compagnie : ce qui l'engage, et le héros qu'il sera, sous l'id que l'écran lui donne. */
 interface ChefPret { engagement: HerosEngage; heros: Combatant }
 
-/** Combien de chefs prêts une compagnie sans membre se voit offrir. Valeur d'adaptation MyEdO/game#5215 */
-const CHEFS_PRETS = 3;
-
-/** Les chefs prêts de la compagnie du groupe de `o` : `CHEFS_PRETS` recrues de l'offre `recrues` de son lieu, qui commandent (`sansCommandement`), un de chaque
+/** Les chefs prêts de la compagnie du groupe de `o` : `chefs-prets` recrues de l'offre `recrues` de son lieu, qui commandent (`sansCommandement`), un de chaque
  *  métier avant un second du même, chacun de la graine de la partie et de son rang ; aucun hors du lieu qui la porte.
  *  MyEdO/game#5215 */
 function chefsPrets(o: PartieDeLHote, recrues: OffreDuRepaire): ChefPret[] {
@@ -205,9 +202,9 @@ function chefsPrets(o: PartieDeLHote, recrues: OffreDuRepaire): ChefPret[] {
   const liste = profil?.recrues ?? [];
   const metier = (r: (typeof liste)[number]) => metierDeLaRecrue(r, s.catalogue);
   const premier = (r: (typeof liste)[number], i: number) => liste.findIndex((x) => metier(x) === metier(r)) === i;
-  const prets: ChefPret[] = [];
+  const prets: ChefPret[] = [], combien = regle('chefs-prets', s.catalogue);
   for (const r of [...liste.filter(premier), ...liste.filter((r, i) => !premier(r, i))]) {
-    if (prets.length === CHEFS_PRETS) break;
+    if (prets.length >= combien) break;
     const graine = hashSeed(`chef/${s.suiteDesBrouillons.graine}/${liste.indexOf(r)}`);
     const engagement = o.partie.leverUneRecrue(() => engagementDeLaRecrue(o.partie, s, r, graine, compagnieParId(s, s.compagnieDuGroupe)?.faction));
     const heros = engagement && { ...apercuDeLEngagement(engagement, s, fabriqueLocale(`chef-${liste.indexOf(r)}`)), id: `chef-pret/${liste.indexOf(r)}` };

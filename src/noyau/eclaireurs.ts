@@ -75,12 +75,12 @@ const sortesDe = (membres: readonly Combatant[], cat: Catalogue): string[] => me
 const vraiRapport = (s: EnJeu, x: Compagnie, lieu: IdDeLieu): BandeVue =>
   ({ lieu, minute: s.gameTime, effectif: hommesDebout(s, x.id), composition: sortesDe(membresDebout(s, x.id), catalogueDu(s)) });
 
-/** Ce qu'un éclaireur trompé rapporte de la compagnie `x`, crue de `vrai` hommes : un effectif faussé au dé, de moitié moins à moitié
- *  plus, jamais le vrai, et ses membres à la mesure. Valeur maison. */
+/** Ce qu'un éclaireur trompé rapporte de la compagnie `x`, crue de `vrai` hommes : un effectif faussé au dé, faussé d'au plus
+ *  `fauxRapportPct`, en plus ou en moins, jamais le vrai, et ses membres à la mesure. Valeur maison. */
 function fauxRapport(s: EnJeu, x: Compagnie, lieu: IdDeLieu, vrai: number): BandeVue {
   const de = deSansFenetre({ n: 1, sides: 10 });
   const ecart = de <= 5 ? de - 6 : de - 5;
-  const arrondi = Math.round((vrai * (10 + ecart)) / 10);
+  const arrondi = Math.round((vrai * (500 + ecart * eclaireursDuTour(catalogueDu(s)).fauxRapportPct)) / 500);
   const faux = Math.max(1, arrondi !== vrai ? arrondi : vrai + Math.sign(ecart));
   const effectif = faux === vrai ? vrai + 1 : faux;
   const vraies = sortesDe(membresDebout(s, x.id), catalogueDu(s));

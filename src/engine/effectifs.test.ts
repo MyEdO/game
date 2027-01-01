@@ -32,10 +32,10 @@ describe('les effectifs (MyEdO/game#7672)', () => {
   });
 
   it('le Guet compté veille selon ses hommes : trait seul à son complet, moins en sous-nombre, rien sans personne', () => {
-    const avec = (nombre: number) => presenceDuGuet({ presenceDuGuet: 2, guet: { complet: 10 }, effectif: { guet: [{ id: X, count: nombre }] } });
+    const avec = (nombre: number) => presenceDuGuet({ presenceDuGuet: 2, guet: { complet: 10 }, effectif: { guet: [{ id: X, count: nombre }] } }, catalogueDuProcessus());
     expect([20, 15, 14, 10, 9, 5, 4, 1].map(avec)).toEqual([3, 3, 2, 2, 1, 1, 0, 0]);
-    expect(presenceDuGuet({ presenceDuGuet: 2, guet: { complet: 10 }, effectif: { guet: [] } })).toBeUndefined();
-    expect(presenceDuGuet({ presenceDuGuet: 2 })).toBe(2);
-    expect(presenceDuGuet({ effectif: VILLE })).toBeUndefined();
+    expect(presenceDuGuet({ presenceDuGuet: 2, guet: { complet: 10 }, effectif: { guet: [] } }, catalogueDuProcessus())).toBeUndefined();
+    expect(presenceDuGuet({ presenceDuGuet: 2 }, catalogueDuProcessus())).toBe(2);
+    expect(presenceDuGuet({ effectif: VILLE }, catalogueDuProcessus())).toBeUndefined();
   });
 });

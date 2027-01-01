@@ -47,7 +47,7 @@ import { visiterLeSite } from '../sites';
 import { marquesDuMonde } from '../monde/usable';
 import { listeEt, t } from '../../i18n';
 import { catalogueDu } from '../../engine/catalogueDu';
-import { nombreDHommes, troupesDe } from '../../engine/effectifs';
+import { nombreDHommes, troupesDe, valeursDeLEscarmouche } from '../../engine/effectifs';
 import { aguerrirLesSurvivants, engagerAuPlateau, hommesEnNombre, perdreDesHommes } from '../garde';
 import { servirLeComplice } from '../approches';
 import { jugerLaRencontre } from '../viesDesChefs';
@@ -401,11 +401,8 @@ export function suivreLIssue(get: Get, set: Set, rencontre: Extract<RencontreDuT
 /** Ce que la solde (`lignesDeLaSolde`) et la faim (`lignesDeLaFaim`) ajoutent aux Tests de Puissance du camp `ids`. PUR. ADE II 27 l.42 */
 const lignesDesTroupes = (s: Jeu, ids: readonly IdDeCompagnie[]): ModLine[] => [...lignesDeLaSolde(s, ids), ...lignesDeLaFaim(s, ids)];
 
-/** Les Rounds de bataille d'un siège. ADE II 29 l.15 */
-const ROUNDS_D_UN_SIEGE = 5;
-
 /** Les Rounds de bataille de la rencontre `r` : ceux d'un siège (`campDuSiege`), un seul sinon. PUR. ADE II 29 l.15 */
-export const roundsDeLaRencontre = (s: Jeu, r: Extract<RencontreDuTour, { camps: unknown }>): number => (campDuSiege(s, r) === undefined ? 1 : ROUNDS_D_UN_SIEGE);
+export const roundsDeLaRencontre = (s: Jeu & Partial<CatalogueDeLaPartie>, r: Extract<RencontreDuTour, { camps: unknown }>): number => (campDuSiege(s, r) === undefined ? 1 : valeursDeLEscarmouche(catalogueDu(s)).roundsDUnSiege);
 
 /** Les hommes debout de chaque camp de la rencontre `r`. PUR. */
 export const hommesParCamp = (s: Jeu, r: Extract<RencontreDuTour, { camps: unknown }>): number[] => r.camps.map((camp) => camp.reduce((n, id) => n + hommesDebout(s, id), 0));

@@ -411,7 +411,7 @@ export interface Scene {
   /** Point du plan relevé, en mètres, sur lequel la case (0, 0) est centrée : le repère des emprises (`Emprise.repere`). */
   origineDuReleve?: z.output<typeof sceneSchema.shape.origineDuReleve>;
   /** OFFRE DE REPOS de la scène (bouton de Repos en exploration → modale de Repos) : lieux disponibles
-   *  (auberge/chez soi/camp, combinables) + qualité (`QUALITE_DU_REPOS`, LDB 66 l.5) + couchages d'auberge (`couchages`,
+   *  (auberge/chez soi/camp, combinables) + qualité (fiche `nuit-a-l-auberge`, LDB 66 l.5) + couchages d'auberge (`couchages`,
    *  pour toute auberge de la scène ; absents : ceux du catalogue, `reposDeLaScene`).
    *  Absent = camp seulement ; tout à false = repos interdit ici. La météo ci-dessus donne la
    *  sévérité d'Exposition d'une nuit dehors (engine/exposure). */

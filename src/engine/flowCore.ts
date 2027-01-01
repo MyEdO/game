@@ -796,7 +796,7 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx, cat: Catalogue
       const lieu = lieuDeLaCondition(cond.lieu, ctx.monde);
       return !!lieu && ctx.monde.terreTenue(lieu.id);
     }
-    case 'presenceDuGuet': return presenceDuGuet(lieuDeLaCondition(cond.lieu, ctx.monde)) !== undefined;
+    case 'presenceDuGuet': return presenceDuGuet(lieuDeLaCondition(cond.lieu, ctx.monde), cat) !== undefined;
     case 'lotsIllicites': {
       if (!ctx.monde || (cond.couverts && !ctx.monde.cargaisonCouverte())) return false;
       const seuil = cond.nature ? rangDeLaNature(cond.nature.id, ctx.monde.cat) : 0;

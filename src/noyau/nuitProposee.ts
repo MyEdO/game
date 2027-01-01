@@ -21,7 +21,7 @@ export function nuitParDefaut(s: Jeu & CatalogueDeLaPartie, nuit: Omit<PartsDeLa
   const { party, catalogue: cat } = s;
   const vivants = party.filter((h) => !h.dead);
   const chambre = chambreDeTroupe(nuit);
-  const chambres = chambre && appariementEnChambres(vivants, chambre);
+  const chambres = chambre && appariementEnChambres(vivants, chambre, cat);
   const sansChambre = lodgingOptions(nuit);
   const toits: ((h: Combatant) => RestLodging)[] = [
     ...(chambres ? [(h: Combatant) => chambres[h.id]] : []), ...sansChambre.filter((c) => c !== 'dehors').map((c) => () => c),
@@ -48,6 +48,6 @@ export function nuitRetenue(s: Jeu & CatalogueDeLaPartie, nuit: Omit<PartsDeLaNu
     const pitances = pitancesDeLaNuit(s, nuit, vivants, h);
     return [h.id, { lodging, food: food && pitances.includes(food) ? food : pitances[0] }];
   }));
-  const offerte = vivants.every((h) => couchagesDeLaNuit({ ...nuit, perHero }, party, h.id).some((c) => c.id === perHero[h.id].lodging && c.refus === null));
+  const offerte = vivants.every((h) => couchagesDeLaNuit({ ...nuit, perHero }, party, h.id, cat).some((c) => c.id === perHero[h.id].lodging && c.refus === null));
   return offerte && !refusDuMontant(s, restCost({ ...nuit, perHero }, party, cat)) ? perHero : null;
 }

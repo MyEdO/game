@@ -2,7 +2,7 @@
  * LES ENFANTS — l'op `concevoir` : le consentement de chaque parent, l'enfant qu'ils conçoivent (`Combatant.enfants`) et sa
  * naissance à terme (`ScheduledEffect.naissance`), que la mort du père n'arrête pas, celle de la mère si. LDB 43 l.50 ; CRB 067 l.258
  */
-import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { sexeDuPorteur } from '../data/schemas/catalogue/libelles';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { nomDe } from '../engine/nom';
@@ -17,9 +17,6 @@ import { acteursEnJeu, porteurParId } from './monde/combatants';
 import type { ClotureALier } from './pendings/cloture';
 import type { NaissanceAVenir } from './pendings/echeances';
 import type { FragmentDeTables } from './tablesPosees';
-
-/** La durée d'une grossesse, en minutes : 280 jours (maison, #6255). */
-const GROSSESSE = 280 * MINUTES_PER_DAY;
 
 /** Le parent `id`, où qu'il soit : en jeu, placé, ou PNJ gardé d'une scène. */
 const parent = (s: Jeu, id: string): Combatant | undefined => porteurParId(s, id) ?? s.fichesDesPnj.find(({ fiche }) => fiche.id === id)?.fiche;
@@ -60,7 +57,7 @@ export function crochetDeLaConception(get: Get, set: Set): Required<Pick<OpsCtx,
       const couple = coupleDe(get(), celui, autre, catalogue);
       if (!couple) return [];
       const [mere, pere] = couple.map((c) => ({ id: c.id, nom: nomDe(c) }));
-      const terme = concuLe + GROSSESSE;
+      const terme = concuLe + regle('grossesse-jours', catalogue) * MINUTES_PER_DAY;
       for (const [c, avec] of [[couple[0], pere], [couple[1], mere]] as const) c.enfants = [...(c.enfants ?? []), { concuLe, terme, avec, mere: mere.id }];
       set({ scheduledEffects: [...get().scheduledEffects, { executeAt: terme, naissance: { mere, pere } }] });
       return [{ sorte: 'enfant', mere: mere.nom, pere: pere.nom }];

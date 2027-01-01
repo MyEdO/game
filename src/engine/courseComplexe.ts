@@ -75,9 +75,6 @@ export function epreuveDEpuisement(tableau: CourseComplexe['epuisement']['aPied'
 /** L'avance d'une rupture par l'Avantage ou l'Esquive ; la Fuite la doit à son Test (`undefined`). AA 83 l.118-123 */
 export const avanceDeRuptureComplexe = (r: RuptureDeCombat): number | undefined => (r.voie === 'fuite' ? undefined : r.voie === 'avantage' && r.depense >= 3 ? 2 : 1);
 
-/** Le DR que le coup reçu ajoute au Test de la Fuite. AA 83 l.123 */
-export const DR_DU_COUP_RECU = 2;
-
 /** Les points de départ des coureurs, à `metres` de leur adversaire le plus proche : ceux qui se tiennent à portée du premier
  *  partent à `depart`, les autres à leur distance, celle des poursuivis (`sens` 1) devant, celle des poursuivants (`sens` −1)
  *  derrière. AA 83 l.5-26 */

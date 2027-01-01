@@ -236,7 +236,7 @@ export function ouvrirUnCombat(get: Get, set: Set, encounterId: string, onVictor
   const declares = [...enc.camps ?? [], ...campsDesCompagnies(get(), camps)];
   const ouverture: OuvertureDuCombat = {
     get, scene, cat, party, enc, opts, resolveTrapping: objetDuNarratif(get().campaignNarratif, cat),
-    depart, departs: camps ? departsDesCamps(scene, enc, depart, 1 + camps.adverses.length) : null,
+    depart, departs: camps ? departsDesCamps(scene, enc, depart, 1 + camps.adverses.length, cat) : null,
     camps: declares.length ? campsALEntree(declares) : undefined,
     attend: new Set(opts?.scenario?.reserve?.membres), sortie: [],
   };

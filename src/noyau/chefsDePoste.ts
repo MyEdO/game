@@ -18,7 +18,7 @@ import { catalogueDu } from '../engine/catalogueDu';
 import { dayIndex, minutesParSemaine, semainesCompletes } from '../engine/clock';
 import { apresLesMontees, montees, NIVEAU_DE_RECRUE, niveauDuProfil, recrueDe } from '../engine/metierDesHommes';
 import { nomDe } from '../engine/nom';
-import { regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { garanti } from '../lib/garanti';
 import { compagnieAuLieu, compagnieDeLaPlace, compagnieParId, effectifDeLaCompagnie, placeDuHeros } from './compagnies';
@@ -104,11 +104,12 @@ export function creerActionsDesChefsDePoste(get: Get, set: Set) {
 }
 
 /** La succession des chefs, à la clôture du tour. Le héros mort, détenu, sorti de la partie, ou dont la compagnie ne sert plus la
- *  faction du poste ni ne tient le lieu, perd sa place (`viderLePoste`). Un poste sans chef depuis une semaine va au premier des chefs qui le
+ *  faction du poste ni ne tient le lieu, perd sa place (`viderLePoste`). Un poste sans chef depuis `vacanceSemaines` va au premier des chefs qui le
  *  briguent (`briguent`), les autres le lui envient ; à défaut, où il reste un homme, il est pris par lui, un homme de moins au rang et un de plus à
  *  remplacer. Valeur maison. MyEdO/game#7672 ; MyEdO/game#7711 */
 export function pourvoirLesPostes(get: Get, set: Set): void {
-  const semaine = minutesParSemaine(catalogueDu(get()));
+  const cat = catalogueDu(get());
+  const vacance = garanti(entreeDe('regles', 'loyaute-des-chefs', cat)?.vacanceSemaines, 'loyaute-des-chefs', 'semaines d’un poste sans chef') * minutesParSemaine(cat);
   for (const { id: lieu } of get().worldMap?.places ?? []) {
     for (const poste of POSTES_DU_LIEU) {
       const s = get();
@@ -122,7 +123,7 @@ export function pourvoirLesPostes(get: Get, set: Set): void {
         continue;
       }
       const [premier] = place.effectif?.[poste] ?? [];
-      if (chef.vacantDepuis === undefined || s.gameTime - chef.vacantDepuis < semaine) continue;
+      if (chef.vacantDepuis === undefined || s.gameTime - chef.vacantDepuis < vacance) continue;
       const [promu, ...envieux] = briguent(s, lieu, poste);
       if (promu) {
         monterEnGrade(get, set, lieu, promu.poste, poste);

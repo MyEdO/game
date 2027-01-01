@@ -15,12 +15,11 @@ import {
   type RollBreakdown,
 } from '../engine/combat';
 import { isOutOfAction } from '../engine/conditions';
-import { DR_DU_COUP_RECU } from '../engine/courseComplexe';
 import { libelleDElan, regleDElanJoue, testDeCorpsACorpsRate } from '../engine/elan';
 import { entreeDeFait } from '../engine/faits';
 import { esquiveInterdite } from '../engine/jambes';
 import { nomDe } from '../engine/nom';
-import { avanceDeRupture } from '../engine/pursuit';
+import { avanceDeRupture, valeursDeLaPoursuite } from '../engine/pursuit';
 import { ligneDeRegle, testDeRegle } from '../engine/reglesChiffrees';
 import { estJete, type TestResult } from '../engine/tests';
 import { jetDuCoup } from './combat/oppositionDuCoup';
@@ -220,8 +219,8 @@ function offrirLeCoup(get: Get, set: Set, mover: Combatant, foe: Combatant): boo
   if (!jetSurfaced(s, foe) || !(gratuite || poursuivable)) return false;
   const regle = poursuivable ? 'poursuite' : 'fuite';
   const avance = (sansCoup: boolean) => (regleDeLaCourse(cat)
-    ? t(sansCoup ? 'opt.poursuite.avanceTestee' : 'opt.poursuite.avanceDuCoup', { dr: DR_DU_COUP_RECU })
-    : t('opt.poursuite.avance', { distance: avanceDeRupture({ voie: 'fuite', sansCoup }) }));
+    ? t(sansCoup ? 'opt.poursuite.avanceTestee' : 'opt.poursuite.avanceDuCoup', { dr: valeursDeLaPoursuite(cat).drDuCoupRecu })
+    : t('opt.poursuite.avance', { distance: avanceDeRupture({ voie: 'fuite', sansCoup }, cat) }));
   const { options, defaultChoice } = choixAverti(s, foe, {
     options: [
       { key: 'frapper', label: t('opt.poursuite.frapper'), ...(poursuivable ? { detail: avance(false) } : {}) },

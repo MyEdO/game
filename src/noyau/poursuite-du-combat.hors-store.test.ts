@@ -28,6 +28,7 @@ import type { CascadeStep } from './pendings/cascade';
 import type { IssueDuCoupDeFuite } from './pendings/gels';
 import { courseEnPointsOf } from './poursuiteComplexe';
 import { courseDObstaclesOf } from './poursuiteParObstacles';
+import { avecLesValeursDeLaPoursuite } from './pursuit.testkit';
 import { pursuitOf, startGroundPursuit } from './pursuitFlow';
 import { spawnEnemy } from './monde/spawn';
 import { sourceDeLaGraine } from './rollSeam';
@@ -87,6 +88,13 @@ describe('fuir un combat ouvre une poursuite', () => {
     const banc = rencontre(['h1']);
     fuir(banc, ['h1'], rupture);
     expect(poursuite(banc)!.distance).toBe(avance);
+  });
+
+  it.each([[{ auPlusPres: 6 }, 6], [{ auPlusLoin: 1 }, 1]] as const)('l’écart du plateau se borne à %j (LDB 15 l.90)', (bornes, distance) => {
+    const cat = avecLesValeursDeLaPoursuite(catalogueDuBanc(SANS_DEROUTE), bornes);
+    const [neutre, borne] = [rencontre(['h1']), rencontre(['h1'], cat)];
+    for (const banc of [neutre, borne]) fuir(banc, ['h1']);
+    expect([poursuite(neutre)!.distance === distance, poursuite(borne)!.distance]).toEqual([false, distance]);
   });
 
   it('une poursuite déjà ouverte attend sous le combat : le fuir le clôt, et elle reste seule en cours (#4123)', () => {

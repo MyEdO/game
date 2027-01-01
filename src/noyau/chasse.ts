@@ -54,6 +54,7 @@ import { ecrireLeCasier, remettreALaCompagnie } from './justiceFlow';
 import { chassesDe, lieuDeLaTraque, recitDuMandat, type Chasse } from './mandats';
 import { jouerLaRangee } from './rangeesDeTable';
 import { tenuParUnSiege } from './coureurs';
+import { valeursDeLaPoursuite } from '../engine/pursuit';
 import { ouvrirLaPoursuite } from './pursuitFlow';
 import { choiceStep, displayStep, monoStep, openSequence } from './rollSeam';
 import { jetSurfaced } from './sieges';
@@ -65,9 +66,6 @@ export interface ActeDeTraque { chasseur: IdDeCompagnie; objectif: string; acte:
 
 /** Mène hors d'atteinte la compagnie d'un recherché qui a semé ses chasseurs. */
 type Fuir = (compagnie: IdDeCompagnie) => void;
-
-/** L'avance d'un recherché qui prend la fuite devant ses chasseurs. LDB 15 l.90 (maison) */
-const DISTANCE_DE_LA_FUITE = 4;
 
 /** La règle de la chasse, enjeu de ses Tests et source de leurs Tests nommés (`testDeRegle`). DSLF 104 l.15-20 */
 const REGLE_DE_LA_CHASSE = { kind: 'regle', id: 'chasse-a-l-homme' } as const satisfies EffectSource;
@@ -248,7 +246,7 @@ export function jugerLaChasse(get: Get, set: SetFn, step: CascadeStep, ctx: Para
   else if (chargeLegere(chasse)) {
     const fuyards = [{ id: chasse.vise.cible.id }];
     const poursuivants = membresDebout(s, chasseur).map((h) => ({ id: h.id, teste: testDuChasseur(h, catalogueDu(s)) }));
-    if (tenuParUnSiege(s, {}, [...fuyards, ...poursuivants])) return void ouvrirLaPoursuite(get, set, { fuyards, poursuivants, distance: DISTANCE_DE_LA_FUITE, suite: { verbe: 'jugerLaTraque', chasseur, objectif } });
+    if (tenuParUnSiege(s, {}, [...fuyards, ...poursuivants])) return void ouvrirLaPoursuite(get, set, { fuyards, poursuivants, distance: valeursDeLaPoursuite(s.catalogue).avanceConfortable, suite: { verbe: 'jugerLaTraque', chasseur, objectif } });
     return { insert: paireDeLaChasse(s, chasse, chasseur, 'poursuite', ['poursuivre', 'fuir']) };
   } else refuser(get, set, chasse, chasseur);
   return undefined;

@@ -44,7 +44,7 @@ export const delitsRecents = (s: Jeu & CatalogueDeLaPartie, lieu: IdDeLieu): num
  *  trait du lieu et au nombre de ses hommes (`presenceDuGuet`), divisée par un de plus que les délits récents du lieu. PUR.
  *  DSLF 084 l.13-22 */
 const eveilDuGuet = (s: Jeu & CatalogueDeLaPartie, lieu: IdDeLieu): number =>
-  1 - (10 - PRESENCE_MOYENNE - (presenceDuGuet(placeById(s.worldMap!, lieu)) ?? 0)) / 10 / (1 + delitsRecents(s, lieu));
+  1 - (10 - PRESENCE_MOYENNE - (presenceDuGuet(placeById(s.worldMap!, lieu), catalogueDu(s)) ?? 0)) / 10 / (1 + delitsRecents(s, lieu));
 
 /** L'impunité que promet le lieu `lieu` à un délit : aucune sous les yeux d'une patrouille (`patrouilleAuLieu`), sinon ce
  *  que laisse l'éveil du Guet. PUR. */

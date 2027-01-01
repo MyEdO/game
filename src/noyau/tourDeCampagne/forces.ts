@@ -187,7 +187,7 @@ const CANDIDATS: Record<ButDeCampagne, (s: Jeu & CatalogueDeLaPartie, c: Compagn
     return lieux.filter((l) => (aContrats.includes(l) && contratAPrendre(s, l, c))
       || (cherches.some((o) => lieuxDeLObjet(s, o).includes(l)) && offresDesObjets(s, l, c.id, cherches).length > 0));
   },
-  sevir: (s, c, lieux) => (delitsDe(s, c) ? lieux.filter((l) => presenceDuGuet(placeById(s.worldMap!, l)) !== undefined) : []),
+  sevir: (s, c, lieux) => (delitsDe(s, c) ? lieux.filter((l) => presenceDuGuet(placeById(s.worldMap!, l), s.catalogue) !== undefined) : []),
   detrousser: (s, c, lieux) => lieux.filter((l) => l === c.position?.lieu && guetATenir(s, c) !== undefined),
   patrouiller: (s, c, lieux) => {
     const cible = c.pilotage!.motif?.but === 'patrouiller' ? c.pilotage!.motif.cible.lieu : undefined;

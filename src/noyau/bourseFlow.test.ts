@@ -31,6 +31,7 @@ const { compagnies, compagnieDuGroupe, detenus } = etatInitialDuJeu();
 
 // LDB 64 l.11
 const CAT = catalogueDeTest({
+  'reglesOptionnelles.json': [{ type: 'reglesOptionnelles', id: 'part-de-l-homme-de-main-pct', label: 'Part d’un homme de main', citation: 'CRB 101 l.17', group: 'Marché', kind: 'param', default: 50, min: 0, max: 100 }],
   'trappings.json': [{
     id: 'bourse', type: 'trappings', label: 'Bourse de la partie', accord: 'feminin', categorie: 'trapping', subType: null,
     availability: null, price: null, qualities: [], source: { book: 'livre-de-base', page: 301 },

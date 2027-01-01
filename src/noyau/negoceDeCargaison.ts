@@ -146,7 +146,7 @@ export function issueDuNegoce(
   const acteur = garanti(step.actorId ? porteurParId(s, step.actorId) : undefined, step.actorId, 'marchandeur du groupe');
   const pct = variationDuNegoce({ winner: VAINQUEUR_DU_GROUPE[opp.winner], netSL: opp.netSL }, sens, {
     joueur: hasBargainBonus(acteur, cat), marchand: marchandNegociateur,
-  }, termes);
+  }, termes, cat);
   return { pct, negociateur: acteur };
 }
 

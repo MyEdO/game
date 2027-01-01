@@ -1175,7 +1175,8 @@
       "book": "livre-de-base",
       "page": 236,
       "note": "LDB 9 « Grimoires »"
-    }
+    },
+    "sortsDuGrimoire": 4
   },
   {
     "id": "ragot-au-marche",
@@ -4404,7 +4405,8 @@
       "saisonsDeLaMilice": [
         "ete",
         "hiver"
-      ]
+      ],
+      "roundsDUnSiege": 5
     }
   },
   {
@@ -4699,7 +4701,11 @@
       "tentatives": 4,
       "electionJours": 16,
       "propositionJours": 32,
-      "humeurDeRenvoi": 25
+      "humeurDeRenvoi": 25,
+      "statutDUnOuvrier": {
+        "tier": "bronze",
+        "standing": 3
+      }
     }
   },
   {
@@ -6512,7 +6518,13 @@
           "plusFacileDes": 5
         }
       }
-    ]
+    ],
+    "allongeDuSaut": {
+      "aLaReussiteCm": 15,
+      "parDRCm": 30,
+      "auPlusM": 2
+    },
+    "maison": "LDB 15 l.76 ne borne pas le saut : on n’en tente pas un de plus de deux mètres au-delà du saut sans Test."
   },
   {
     "id": "escalade",
@@ -8457,7 +8469,18 @@
           ]
         }
       }
-    ]
+    ],
+    "valeursDeLaPoursuite": {
+      "auPlusPres": 1,
+      "avanceConfortable": 4,
+      "auPlusLoin": 8,
+      "semee": 10,
+      "avanceSousLeCoup": 3,
+      "avanceSansCoup": 1,
+      "drDuCoupRecu": 2,
+      "drDeLaGene": -1,
+      "drDecisifs": 6
+    }
   },
   {
     "id": "exposition-hydrique",
@@ -12260,7 +12283,14 @@
       "book": "deft-steps-light-fingers",
       "page": 52,
       "note": "DSLF 052 l.5"
-    }
+    },
+    "seuilsDeQualite": [
+      1,
+      3,
+      7,
+      9,
+      10
+    ]
   },
   {
     "id": "evolution-des-contacts",
@@ -12284,7 +12314,8 @@
       "book": "deft-steps-light-fingers",
       "page": 53,
       "note": "DSLF 053 l.5"
-    }
+    },
+    "evolutionJours": 90
   },
   {
     "id": "humeur-des-nains",
@@ -12380,7 +12411,12 @@
       "book": "deft-steps-light-fingers",
       "page": 92,
       "note": "DSLF 084 l.11"
-    }
+    },
+    "paliersDuGuet": {
+      "renfortPct": 150,
+      "creuxPct": 50
+    },
+    "maison": "Le livre ne compte pas les hommes d’un Guet. Où le jeu les compte, sa présence monte d’un point à une fois et demie de son complet, baisse d’un point sous le complet et de deux sous la moitié (MyEdO/game#7672)."
   },
   {
     "id": "table-de-presence-du-guet",
@@ -13012,6 +13048,14 @@
           "difficulty": "intermediaire"
         }
       }
+    ],
+    "rangees": [
+      {
+        "id": "reperage",
+        "label": "Embuscade de hors-la-loi",
+        "dr": 2,
+        "famille": "jet"
+      }
     ]
   },
   {
@@ -13102,7 +13146,8 @@
       "decouverteParSemaine": {
         "guet": 20,
         "sans": 5
-      }
+      },
+      "fauxRapportPct": 50
     }
   },
   {
@@ -15135,7 +15180,13 @@
     "appelDUnChef": {
       "donnesPct": 25,
       "gardesPct": 50
-    }
+    },
+    "hommesDuPartant": {
+      "partPct": 50,
+      "parDRPct": 10,
+      "auMoinsPct": 10
+    },
+    "vacanceSemaines": 1
   },
   {
     "id": "compagnies-franches",
@@ -15257,7 +15308,9 @@
       "forceDuTraitre": 3,
       "forcePourUneTreve": 2,
       "forcePourUnTribut": 4,
-      "premierPas": 10
+      "premierPas": 10,
+      "hommesUnSur": 10,
+      "soldeAuMoinsSous": 240
     }
   },
   {
@@ -16416,7 +16469,8 @@
       "book": "livre-de-base",
       "page": 309,
       "note": "LDB 75 l.5-7"
-    }
+    },
+    "travauxParSemaine": 24
   },
   {
     "id": "pacte-avec-slaanesh",
@@ -16973,5 +17027,67 @@
       }
     },
     "maison": "AA 77 l.39 dit les heures d’un Test réussi, et tait celles d’un échec : le travail manqué prend le même temps, sans rendre de Blessure."
+  },
+  {
+    "id": "nuit-a-l-auberge",
+    "type": "regles",
+    "label": "Nuit à l’auberge",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "66",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "nourriture-boisson-et-hebergement",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "23a6d4b6e138a71b"
+        },
+        {
+          "kind": "blocs",
+          "sec": "nourriture-boisson-et-hebergement",
+          "secOcc": 1,
+          "b0": 5,
+          "b1": 5,
+          "sum": "23a808c76ef1711c"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 302,
+      "note": "LDB 66 l.5, l.28 ; TAV 18 l.29-31"
+    },
+    "nuitALAuberge": {
+      "qualites": {
+        "pietre": {
+          "prixPct": 50,
+          "courantePct": 10
+        },
+        "normale": {
+          "prixPct": 100,
+          "courantePct": 0
+        },
+        "grande": {
+          "prixPct": 200,
+          "courantePct": 0
+        }
+      },
+      "chambres": {
+        "chambre": {
+          "lits": 2,
+          "prixPct": 100
+        },
+        "grande": {
+          "lits": 4,
+          "prixPct": 200
+        },
+        "belle": {
+          "lits": 2,
+          "prixPct": 200
+        }
+      }
+    }
   }
 ]

@@ -574,7 +574,7 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
   /** Chant de marin (MDG 39 l.32-40) : le quart n'a pas eu sa chanson (`quartChante`) et un chanteur est libre
    *  (`chanteurDuNavire`) — les prédicats de `chanterLaChanson`. */
   'chanteur-disponible': (ctx) => {
-    if (quartChante(ctx.active, ctx.gameTime)) return no({ motif: 'shantyQuartSung' });
+    if (quartChante(ctx.active, ctx.gameTime, catalogueDu(ctx))) return no({ motif: 'shantyQuartSung' });
     return chanteurDuNavire(ctx.active, ctx.battle, catalogueDu(ctx)) ? ok : no({ motif: 'noShantySinger' });
   },
   /** Une pièce du navire est prête à faire feu (`postesPretsAFaireFeu`, lu par `ouvrirLaBordee` via `batteryBlock`). */

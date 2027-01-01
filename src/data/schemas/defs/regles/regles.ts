@@ -26,12 +26,18 @@ import { elanEnSelleSchema, renversementSchema, tirEnSelleSchema, traineSchema }
 import { integriteSchema } from '../../grammaire/integrite';
 import { faveurDuPacteSchema } from '../../grammaire/pacte';
 import {
+  allongeDuSautSchema,
   appelDUnChefSchema,
   captiviteSchema,
   delaisDuContratSchema,
   eclaireursDuTourSchema,
+  hommesDuPartantSchema,
+  nuitALAubergeSchema,
+  paliersDuGuetSchema,
   rythmeDesActivitesSchema,
   scorbutSchema,
+  seuilsDeQualiteSchema,
+  valeursDeLaPoursuiteSchema,
   valeursDeLEscarmoucheSchema,
   valeursDesAccordsSchema,
   valeursDuConseilSchema,
@@ -320,6 +326,26 @@ const doc = document(
     captivite: captiviteSchema.optional(),
     /** MDG 75 l.29 */
     scorbut: scorbutSchema.optional(),
+    /** ADE II 27 l.42 */
+    hommesDuPartant: hommesDuPartantSchema.optional(),
+    /** MyEdO/game#7672 */
+    vacanceSemaines: z.number().int().nonnegative().optional(),
+    /** LDB 15 l.90-94, l.115 ; CRB 032 l.83, l.112 ; AA 83 l.118-123 */
+    valeursDeLaPoursuite: valeursDeLaPoursuiteSchema.optional(),
+    /** LDB 15 l.76 */
+    allongeDuSaut: allongeDuSautSchema.optional(),
+    /** DSLF 084 l.9-22 */
+    paliersDuGuet: paliersDuGuetSchema.optional(),
+    /** DSLF 052 l.13-18 */
+    seuilsDeQualite: seuilsDeQualiteSchema.optional(),
+    /** DSLF 053 l.9 */
+    evolutionJours: z.number().int().positive().optional(),
+    /** CRB 101 l.13 */
+    travauxParSemaine: z.number().int().positive().optional(),
+    /** VDM 76 l.21 ; VDM 10 l.23 */
+    sortsDuGrimoire: z.number().int().positive().optional(),
+    /** LDB 66 l.5, l.28 ; TAV 18 l.29-31 */
+    nuitALAuberge: nuitALAubergeSchema.optional(),
     /** MyEdO/game#7801 */
     habitsDesVoix: habitsDesVoixSchema.optional(),
     /** LSS 38 l.13-27 */
@@ -448,6 +474,16 @@ const doc = document(
     eclaireursDuTour: { label: 'Éclaireurs et nouvelles d’une garnison' },
     captivite: { label: 'Captivité et rançon' },
     scorbut: { label: 'Scorbut', hint: 'La cadence du Test de contraction, et la soupe de chou fermenté qui le rend Facile' },
+    hommesDuPartant: { label: 'Hommes qui suivent leur chef', hint: 'La part de ses hommes qui part avec un chef' },
+    vacanceSemaines: { label: 'Poste sans chef (semaines)', hint: 'Les semaines au bout desquelles un poste sans chef en reçoit un' },
+    valeursDeLaPoursuite: { label: 'Distances et DR de la poursuite', hint: 'Les Distances de départ, celle qui sème, et les DR qui pèsent sur la course' },
+    allongeDuSaut: { label: 'Allonge du saut', hint: 'Ce qu’un Test réussi, puis chaque DR, ajoute au saut sans Test' },
+    paliersDuGuet: { label: 'Paliers du Guet', hint: 'Les parts de son complet où la présence d’un Guet change' },
+    seuilsDeQualite: { label: 'Seuils du D10', hint: 'Le plus haut D10 de chaque rang de qualité, du plus bas au plus haut' },
+    evolutionJours: { label: 'Évolution d’un Contact (jours)', hint: 'Les jours d’une évolution à la suivante' },
+    travauxParSemaine: { label: 'Travaux rapides par semaine', hint: 'Combien de fois son Statut un engagé reçoit chaque semaine' },
+    sortsDuGrimoire: { label: 'Sorts d’un grimoire', hint: 'Combien de Sorts un grimoire contient' },
+    nuitALAuberge: { label: 'Nuit à l’auberge', hint: 'Ce que la qualité change au prix et au risque, et les lits et le prix de chaque chambre' },
     habitsDesVoix: { label: 'Figurants du conseil', hint: 'La carrière sous laquelle une page montre chaque voix' },
     passage: { label: 'Passage étroit', hint: 'Les Tailles qui y tiennent et ce qu’y subit chaque occupant, lus sur les cases des terrains qui désignent la règle' },
     acteReconnu: { label: 'Acte reconnu', hint: 'Ce que rend un acte où le héros suit sa Motivation' },

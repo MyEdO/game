@@ -63,12 +63,11 @@ import {
   pursuitLaggard,
   npcSacrificeChoice,
   npcPursuerChoice,
-  PURSUIT_ESCAPE_DISTANCE,
   type PursuitPolicy,
   type PursuitRunner,
   poursuivisRejoints,
   adversaireAGener,
-  DR_DE_LA_GENE,
+  valeursDeLaPoursuite,
   meneurDeLaManche,
 } from '../engine/pursuit';
 import type { EpreuveDePoursuite } from '../data/schemas/grammaire/poursuite';
@@ -96,7 +95,7 @@ export interface PursuitSpec {
   partyRole?: RoleDansLaPoursuite;
   /** Distance de départ (LDB 15 l.90 : 1 = presque à portée … 8 = presque hors de portée). */
   distance: number;
-  /** Seuil d'évasion (défaut `PURSUIT_ESCAPE_DISTANCE` = 10, l.94). */
+  /** Seuil d'évasion (défaut `valeursDeLaPoursuite.semee`, l.94). */
   escapeAt?: number;
   /** Compétence de Mouvement testée par le groupe (id STABLE : Athlétisme à pied / Chevaucher / Conduite d'attelages). */
   skill: string;
@@ -223,7 +222,7 @@ function pursuitRoundBand(get: Get, p: PursuitPayload): BuiltCascadeStep | undef
   const label = epreuve ? dataLabel(epreuve.label) : testSkillLabel({ skill: { id: p.skill } }, s.catalogue);
   const participants = (['fleeing', 'pursuing'] as const).flatMap((role) => enCourse(s, p, role).map((c) => rangeeDeCourse(s, c.porteur, role, p.skill, {
     voies: c.teste ? [c.teste] : voiesDeLEpreuve(s, c.porteur, p.skill, epreuve),
-    ...(c.id === p.gene ? { enPlus: [{ label: t('ecran.jet.gene'), dr: DR_DE_LA_GENE, famille: 'circonstance' as const, ref: { category: 'regles' as const, id: 'poursuite' } }] } : {}),
+    ...(c.id === p.gene ? { enPlus: [{ label: t('ecran.jet.gene'), dr: valeursDeLaPoursuite(s.catalogue).drDeLaGene, famille: 'circonstance' as const, ref: { category: 'regles' as const, id: 'poursuite' } }] } : {}),
   })));
   return bandStep({
     // L'id est une ADRESSE (rang dans la séquence) ; la MANCHE, elle, voyage sur `meta.round` (#1852).
@@ -264,10 +263,11 @@ export function startGroundPursuit(get: Get, set: Set, spec: PursuitSpec, heros:
  *  Mouvement à pied, celle de la règle par défaut. LDB 15 l.90-92 ; CRB 032 l.79-126 */
 export function ouvrirLaPoursuite(
   get: Get, set: Set,
-  { fuyards, poursuivants, fiches, distance: depart, escapeAt = PURSUIT_ESCAPE_DISTANCE, skill, policy, suite, plateau }:
+  { fuyards, poursuivants, fiches, distance: depart, escapeAt: semee, skill, policy, suite, plateau }:
     Pick<PursuitPayload, 'fuyards' | 'poursuivants' | 'fiches' | 'distance' | 'suite'> & Partial<Pick<PursuitPayload, 'escapeAt' | 'skill' | 'policy'>> & { plateau?: DepartDuPlateau },
 ): void {
   const s = get();
+  const escapeAt = semee ?? valeursDeLaPoursuite(s.catalogue).semee;
   const camps: CampsDePoursuite = {
     fuyards, poursuivants, abandonnes: [], skill: skill ?? testDeRegle('poursuite', 'a-pied', s.catalogue).skill!.id, ...(fiches ? { fiches } : {}), ...(suite ? { suite } : {}),
   };
@@ -382,7 +382,7 @@ function choixDuMeneur(get: Get, p: PursuitPayload): BuiltCascadeStep | undefine
   return meneur && choiceStep({
     id: `pursuit-${p.manche}-obstacle`, kind: PURSUIT_CHOICE_KIND, icon: 'voyage/a-pied', label: t('step.poursuite.gener', { nom: nomDe(meneur) }), actorId: id,
     options: [
-      ...porteurs(s, p, adversaires.map((x) => ({ id: x }))).map((h) => ({ key: `gener:${h.id}`, label: t('opt.poursuite.gener', { nom: nomDe(h) }), detail: t('opt.poursuite.generDetail', { dr: avecSigne(DR_DE_LA_GENE) }) })),
+      ...porteurs(s, p, adversaires.map((x) => ({ id: x }))).map((h) => ({ key: `gener:${h.id}`, label: t('opt.poursuite.gener', { nom: nomDe(h) }), detail: t('opt.poursuite.generDetail', { dr: avecSigne(valeursDeLaPoursuite(s.catalogue).drDeLaGene) }) })),
       { key: 'personne', label: t('opt.poursuite.nePasGener') },
     ],
     defaultChoice: 'personne', stakeRule: { category: 'regles', id: 'poursuite' },
@@ -491,7 +491,7 @@ function apresLaManche(get: Get, p: PursuitPayload, camps: { fleeing: PursuitRun
 
 /** Le meneur `qui` gêne `cible` à la manche suivante. LDB 15 l.115 */
 function gener(s: JeuLu, p: PursuitPayload, qui: Designe, cible: Pick<PursuitRunner, 'id' | 'label'> | undefined, log: EntreeDuJournal[]): SequenceVerdict<PursuitPayload> {
-  if (cible) log.push(entreeDeGeste(qui, { verbe: 'gener', cible: { id: cible.id, nom: cible.label }, dr: DR_DE_LA_GENE }));
+  if (cible) log.push(entreeDeGeste(qui, { verbe: 'gener', cible: { id: cible.id, nom: cible.label }, dr: valeursDeLaPoursuite(catalogueDu(s)).drDeLaGene }));
   return { suite: 'poursuivre', chargeUtile: reprendreLaCourse(s, { ...p, gene: cible?.id, meneur: undefined }), log };
 }
 

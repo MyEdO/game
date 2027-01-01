@@ -29,6 +29,7 @@ import {
   type HommeDuLieu,
   type PosteDuLieu,
   valeursDeLEscarmouche,
+  paliersDuGuet,
 } from '../engine/effectifs';
 import { apresLesMontees, montees, recrueDe, type Montee } from '../engine/metierDesHommes';
 import { soldeDuRole } from '../engine/crewMorale';
@@ -421,12 +422,12 @@ export function mobiliser(get: Get, set: Set, id: IdDeCompagnie): void {
   set((s: Jeu) => ({ compagnies: avecLaReserve(s.compagnies, id, (reserve) => reserve.map((m, rang): MembreDeLaReserve => (rang === reserve.length - 1 ? { ...m, homme } : m))) }));
 }
 
-/** Mobilise en nombre, dans la compagnie `id`, jusqu'à `troupe` soldats de la garnison de son lieu, qui en garde au moins
- *  autant qu'elle en donne ; rien où ce lieu ne compte pas les siens. */
+/** Mobilise en nombre, dans la compagnie `id`, jusqu'à `troupe` soldats de la garnison de son lieu, à la part
+ *  `garnison-mobilisable-pct` au plus ; rien où ce lieu ne compte pas les siens. */
 export function mobiliserLaTroupe(get: Get, set: Set, id: IdDeCompagnie, troupe: number): void {
   const c = garanti(compagnieParId(get(), id), id, 'compagnie de la troupe');
   const garnison = auxPostes(effectifAMobiliser(get(), c) ?? {}, ['garnison']);
-  let reste = Math.min(troupe, Math.floor(nombreDHommes(garnison) / 2));
+  let reste = Math.min(troupe, Math.floor((nombreDHommes(garnison) * regle('garnison-mobilisable-pct', catalogueDu(get()))) / 100));
   for (const { nombre, ...homme } of troupesDe(garnison)) {
     const pris = Math.min(reste, nombre);
     if (pris === 0) break;
@@ -595,10 +596,11 @@ export function redeployerLesGuets(get: Get, set: Set, delits: (lieu: IdDeLieu) 
     const cle = `${ville}/${faction}`;
     groupes.set(cle, [...groupes.get(cle) ?? [], { lieu, hommes: nombreDHommes(effectif, 'guet'), complet: guet.complet, delits: delits(lieu) }]);
   }
+  const { renfortPct, creuxPct } = paliersDuGuet(catalogueDu(s));
   for (const postes of groupes.values()) {
     const part = (p: { hommes: number; complet: number }) => p.hommes / p.complet;
-    const presse = [...postes].filter((p) => p.hommes + 1 <= p.complet * 3 / 2).sort((a, b) => b.delits - a.delits || part(a) - part(b))[0];
-    const calme = [...postes].filter((p) => p.hommes - 1 >= p.complet / 2).sort((a, b) => a.delits - b.delits || part(b) - part(a))[0];
+    const presse = [...postes].filter((p) => 100 * (p.hommes + 1) <= p.complet * renfortPct).sort((a, b) => b.delits - a.delits || part(a) - part(b))[0];
+    const calme = [...postes].filter((p) => 100 * (p.hommes - 1) >= p.complet * creuxPct).sort((a, b) => a.delits - b.delits || part(b) - part(a))[0];
     if (!presse || !calme || presse.lieu === calme.lieu) continue;
     if (presse.delits === calme.delits && !(calme.hommes > calme.complet && presse.hommes < presse.complet)) continue;
     const { id } = garanti(placeById(s.worldMap, calme.lieu)!.effectif!.guet![0], calme.lieu, 'homme du Guet');

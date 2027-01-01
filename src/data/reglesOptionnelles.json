@@ -1336,6 +1336,85 @@
     "hint": "Après un Marchandage dans l’établissement d’un lieu, conclu ou refusé, le nombre de jours pendant lesquels ses prix restent à cette issue, sans nouveau Test (1 = jusqu’au lendemain)."
   },
   {
+    "id": "marchandage-gagne-pct",
+    "type": "reglesOptionnelles",
+    "label": "Marchandage gagné (%)",
+    "citation": "LDB 59 l.43",
+    "source": {
+      "book": "livre-de-base",
+      "page": 291
+    },
+    "group": "Marché",
+    "kind": "param",
+    "default": 10,
+    "min": 0,
+    "max": 100,
+    "step": 1,
+    "hint": "De combien un Marchandage gagné change le prix. Par défaut : 10."
+  },
+  {
+    "id": "marchandage-stupefiant-pct",
+    "type": "reglesOptionnelles",
+    "label": "Marchandage gagné d’un Succès Stupéfiant : de plus (%)",
+    "citation": "LDB 59 l.43",
+    "source": {
+      "book": "livre-de-base",
+      "page": 291
+    },
+    "group": "Marché",
+    "kind": "param",
+    "default": 10,
+    "min": 0,
+    "max": 100,
+    "step": 1,
+    "hint": "Ce qu’un Succès Stupéfiant ajoute au Marchandage gagné. Par défaut : 10."
+  },
+  {
+    "id": "marchandage-negociateur-pct",
+    "type": "reglesOptionnelles",
+    "label": "Marchandage gagné par un Négociateur : de plus (%)",
+    "citation": "LDB 10 l.814",
+    "source": {
+      "book": "livre-de-base",
+      "page": 142
+    },
+    "group": "Marché",
+    "kind": "param",
+    "default": 10,
+    "min": 0,
+    "max": 100,
+    "step": 1,
+    "hint": "Ce que le Talent Négociateur ajoute au Marchandage gagné. Par défaut : 10."
+  },
+  {
+    "id": "vente-sans-marchandage-pct",
+    "type": "reglesOptionnelles",
+    "label": "Vente sans Marchandage gagné (%)",
+    "citation": "LDB 59 l.54",
+    "maison": "Le livre donne entre un quart et la moitié de la valeur d’un objet après le Marchandage : sans Marchandage gagné, le quart, soit la moitié du prix de vente.",
+    "group": "Marché",
+    "kind": "param",
+    "default": 50,
+    "min": 1,
+    "max": 100,
+    "step": 5,
+    "hint": "La part du prix de vente que vous touchez sans Marchandage gagné. Par défaut : 50."
+  },
+  {
+    "id": "marche-baisses-de-prix-max",
+    "type": "reglesOptionnelles",
+    "label": "Baisses de prix d’un objet à vendre",
+    "citation": "LDB 59 l.60",
+    "maison": "Le livre laisse diviser le prix par deux pour trouver un acheteur, sans dire combien de fois : quatre au plus, valeur maison.",
+    "group": "Marché",
+    "kind": "param",
+    "default": 4,
+    "min": 0,
+    "max": 10,
+    "step": 1,
+    "hint": "Combien de fois, au plus, vous divisez par deux le prix d’un objet à vendre. Par défaut : 4."
+  },
+  {
     "id": "marche-tenir-comptes",
     "type": "reglesOptionnelles",
     "label": "Tenir les comptes (Statut)",
@@ -1361,6 +1440,20 @@
     "min": 2,
     "max": 10,
     "hint": "Sous « Tenir les comptes », le Marchandage d’un objet plus cher que votre Statut est Intermédiaire jusqu’à ce multiple du seuil, puis un cran plus difficile à chaque nouveau multiple, jusqu’à Très difficile. À 2 : Intermédiaire jusqu’au double, Complexe jusqu’au quadruple, Difficile jusqu’à huit fois."
+  },
+  {
+    "id": "marche-tenir-comptes-crans-max",
+    "type": "reglesOptionnelles",
+    "label": "Tenir les comptes : crans au plus",
+    "citation": "LDB 59 l.11",
+    "maison": "LDB 59 l.11 laisse au MJ la Difficulté de ce Marchandage : trois crans au plus, jusqu’à Très difficile, valeur maison (MyEdO/game#8017).",
+    "group": "Marché",
+    "kind": "param",
+    "default": 3,
+    "min": 0,
+    "max": 5,
+    "step": 1,
+    "hint": "De combien de crans, au plus, le prix durcit le Marchandage d’un objet plus cher que votre Statut. Par défaut : 3."
   },
   {
     "id": "marche-guildes",
@@ -1488,6 +1581,20 @@
     "hint": "Part de la valeur de son équipement qu’un membre engagé à gages demande en prime, une seule fois, à son engagement. Par défaut : 0 %."
   },
   {
+    "id": "part-de-l-homme-de-main-pct",
+    "type": "reglesOptionnelles",
+    "label": "Part d’un homme de main (%)",
+    "citation": "CRB 101 l.17",
+    "maison": "Le livre donne à un homme de main la moitié de l’Expérience d’un joueur : sa part d’un gain suit la même moitié, valeur maison (MyEdO/game#7875).",
+    "group": "Marché",
+    "kind": "param",
+    "default": 50,
+    "min": 0,
+    "max": 100,
+    "step": 5,
+    "hint": "Sous « Solde et butin des hommes de main », la part d’un gain que touche un homme de main, contre une part entière pour chacun des autres. Par défaut : 50."
+  },
+  {
     "id": "affiche-de-recrutement-semaines",
     "type": "reglesOptionnelles",
     "label": "Durée d’une affiche de recrutement (semaines)",
@@ -1500,6 +1607,20 @@
     "max": 52,
     "step": 1,
     "hint": "Les semaines où une affiche peut amener des candidats avant d’être retirée. Par défaut : 4."
+  },
+  {
+    "id": "chefs-prets",
+    "type": "reglesOptionnelles",
+    "label": "Chefs prêts à mener une compagnie",
+    "citation": "EDO 09 l.127-141",
+    "maison": "Le livre ne dit pas combien de chefs attendent une compagnie sans membre : trois, valeur maison (MyEdO/game#5215).",
+    "group": "Marché",
+    "kind": "param",
+    "default": 3,
+    "min": 1,
+    "max": 12,
+    "step": 1,
+    "hint": "Combien de chefs prêts le jeu propose à une compagnie qui n’a plus personne. Par défaut : 3."
   },
   {
     "id": "affiche-de-recrutement-chance-pct",
@@ -1739,6 +1860,20 @@
     "hint": "Part de ses hommes au complet qu’un poste de garnison ou de Guet retrouve par semaine après des morts. À 0, les morts ne sont jamais remplacés. Par défaut : 5 %."
   },
   {
+    "id": "garnison-mobilisable-pct",
+    "type": "reglesOptionnelles",
+    "label": "Soldats d’une garnison à mobiliser (%)",
+    "citation": "ADE II 27 l.42",
+    "maison": "Le livre ne dit pas combien de soldats une garnison donne à une compagnie : la moitié, valeur maison (MyEdO/game#7672).",
+    "group": "Combat",
+    "kind": "param",
+    "default": 50,
+    "min": 0,
+    "max": 100,
+    "step": 5,
+    "hint": "La part des soldats d’une garnison qu’une compagnie mobilise, au plus. Par défaut : 50."
+  },
+  {
     "id": "aguerrissement-pct",
     "type": "reglesOptionnelles",
     "label": "Survivants aguerris par combat (%)",
@@ -1779,6 +1914,48 @@
     "max": 100,
     "step": 1,
     "hint": "Le nombre d’hommes d’un poste qui lui vaut un gradé, arrondi au-dessus. Par défaut : 10."
+  },
+  {
+    "id": "deploiement-profondeur-cases",
+    "type": "reglesOptionnelles",
+    "label": "Déploiement : profondeur (cases)",
+    "citation": "MSRC 40 l.269",
+    "maison": "Le livre ne dit pas jusqu’où un camp se déploie : quatre cases depuis son bord, valeur maison (MyEdO/game#7875).",
+    "group": "Combat",
+    "kind": "param",
+    "default": 4,
+    "min": 1,
+    "max": 20,
+    "step": 1,
+    "hint": "Jusqu’à combien de cases de son bord un camp place les siens avant une bataille. Par défaut : 4."
+  },
+  {
+    "id": "bord-de-camp-cases",
+    "type": "reglesOptionnelles",
+    "label": "Bord d’un camp : profondeur (cases)",
+    "citation": "MSRC 40 l.269",
+    "maison": "Le livre ne dit pas où arrive un camp : sur les deux cases de son bord, valeur maison (MyEdO/game#5215).",
+    "group": "Combat",
+    "kind": "param",
+    "default": 2,
+    "min": 1,
+    "max": 10,
+    "step": 1,
+    "hint": "La profondeur du bord où un camp arrive, et qu’il faut atteindre pour le quitter ou y rapporter un objet. Par défaut : 2."
+  },
+  {
+    "id": "ecart-des-camps-cases",
+    "type": "reglesOptionnelles",
+    "label": "Écart entre les camps (cases)",
+    "citation": "MSRC 40 l.269",
+    "maison": "Le livre ne dit pas à quelle distance se tiennent plus de deux camps : six cases quand le terrain le permet, valeur maison (MyEdO/game#5210).",
+    "group": "Combat",
+    "kind": "param",
+    "default": 6,
+    "min": 0,
+    "max": 40,
+    "step": 1,
+    "hint": "Les cases que les camps des flancs laissent entre eux et les autres, quand le terrain le permet. Par défaut : 6."
   },
   {
     "id": "entrainement-pct",
@@ -3197,6 +3374,23 @@
     "hint": "Les semaines de marche d’une Étape quand « Durée d’une Étape » est active. Par défaut : 1."
   },
   {
+    "id": "voyage-heures-en-selle-max",
+    "type": "reglesOptionnelles",
+    "label": "Heures en selle par jour",
+    "citation": "EDOC 043 l.7",
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 25
+    },
+    "group": "Voyage",
+    "kind": "param",
+    "default": 12,
+    "min": 1,
+    "max": 24,
+    "step": 1,
+    "hint": "Les heures qu’une monture ou un attelage du groupe peut voyager par jour, au plus. Par défaut : 12."
+  },
+  {
     "id": "voyage-jours-par-bandage",
     "type": "reglesOptionnelles",
     "label": "Préparatifs : jours de route par Bandage",
@@ -3280,6 +3474,34 @@
     "max": 400,
     "step": 1,
     "hint": "Les jours où une compagnie se fie à ce qu’elle a compté, ou entendu dire, des hommes d’une place. Par défaut : 33, un mois impérial."
+  },
+  {
+    "id": "nouvelles-tours",
+    "type": "reglesOptionnelles",
+    "label": "Nouvelles du monde : durée (tours)",
+    "citation": "EDOC 053 l.23-25",
+    "maison": "Le livre ne dit pas combien de temps une nouvelle se raconte : trois tours de campagne, valeur maison (MyEdO/game#7917).",
+    "group": "Activités",
+    "kind": "param",
+    "default": 3,
+    "min": 1,
+    "max": 20,
+    "step": 1,
+    "hint": "Pendant combien de tours les gens racontent ce qui s’est passé. Par défaut : 3."
+  },
+  {
+    "id": "nouvelles-par-personne",
+    "type": "reglesOptionnelles",
+    "label": "Nouvelles du monde : par personne",
+    "citation": "EDOC 053 l.23-25",
+    "maison": "Le livre ne dit pas combien de nouvelles sait une personne : deux, valeur maison (MyEdO/game#7917).",
+    "group": "Activités",
+    "kind": "param",
+    "default": 2,
+    "min": 0,
+    "max": 20,
+    "step": 1,
+    "hint": "Combien de nouvelles raconte au plus une même personne. Par défaut : 2."
   },
   {
     "id": "renseignement",
@@ -3585,6 +3807,20 @@
     "min": 1,
     "max": 100,
     "hint": "Valeur du Test de Résistance joué pour l’ensemble des marins qui ne sont pas des héros, face au scorbut, au tonneau ou à la contagion à bord. Par défaut : 40."
+  },
+  {
+    "id": "mer-quart-minutes",
+    "type": "reglesOptionnelles",
+    "label": "Durée d’un quart (minutes)",
+    "citation": "MDG 39 l.40",
+    "maison": "Le livre permet une chanson de marin par quart sans dire combien dure un quart : quatre heures, l’usage des navires, valeur maison.",
+    "group": "Voyage",
+    "kind": "param",
+    "default": 240,
+    "min": 15,
+    "max": 1440,
+    "step": 15,
+    "hint": "La durée d’un quart en mer, qui ne permet qu’une chanson de marin. Par défaut : 240."
   },
   {
     "id": "mer-moral-maladie-contagieuse-a-bord",
@@ -3910,6 +4146,34 @@
     "hint": "Si le convoi perd un combat contre des voleurs lors d’un voyage terrestre, les assaillants pillent une part de sa cargaison, mesurée en pourcentage d’Encombrement. Par défaut : 75 %. Si le convoi gagne, il ne perd rien."
   },
   {
+    "id": "rencontre-effectif-max",
+    "type": "reglesOptionnelles",
+    "label": "Bande rencontrée au hasard : effectif au plus",
+    "citation": "EDOC 054 l.3-5",
+    "maison": "Le livre ne borne pas le nombre d’une bande rencontrée en route : douze au plus, valeur maison (MyEdO/game#6553).",
+    "group": "Voyage",
+    "kind": "param",
+    "default": 12,
+    "min": 1,
+    "max": 40,
+    "step": 1,
+    "hint": "Combien d’adversaires compte au plus une bande tirée au hasard. Par défaut : 12."
+  },
+  {
+    "id": "rencontre-part-suffisante-pct",
+    "type": "reglesOptionnelles",
+    "label": "Bande rencontrée au hasard : force suffisante (%)",
+    "citation": "EDOC 054 l.3-5",
+    "maison": "Le livre laisse au MJ la force d’une rencontre : une bande convient dès quatre cinquièmes de la valeur de la région, valeur maison (MyEdO/game#6553).",
+    "group": "Voyage",
+    "kind": "param",
+    "default": 80,
+    "min": 0,
+    "max": 100,
+    "step": 5,
+    "hint": "La part de la valeur de la région dès laquelle une bande tirée convient ; au-dessous, le jeu en tire une autre. Par défaut : 80."
+  },
+  {
     "id": "pirate-pillage-pct",
     "type": "reglesOptionnelles",
     "label": "Cogue pirate : cargaison prise si l’on se soumet (%)",
@@ -4075,6 +4339,20 @@
     "min": 1,
     "max": 24,
     "hint": "« ou de douze si elle dispose d’une écurie bien approvisionnée ». Un soigneur s’occupe d’autant de bêtes là où sa compagnie a une Entreprise à écurie, et chaque palefrenier présent y soigne autant de bêtes de la compagnie, sans Test ni paiement."
+  },
+  {
+    "id": "grossesse-jours",
+    "type": "reglesOptionnelles",
+    "label": "Durée d’une grossesse (jours)",
+    "citation": "LDB 43 l.50",
+    "maison": "Le livre ne dit pas combien dure une grossesse : 280 jours, valeur maison (MyEdO/game#6255).",
+    "group": "Activités",
+    "kind": "param",
+    "default": 280,
+    "min": 1,
+    "max": 1000,
+    "step": 1,
+    "hint": "Les jours entre la conception d’un enfant et sa naissance. Par défaut : 280."
   },
   {
     "id": "entretien-des-animaux-laborieux",

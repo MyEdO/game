@@ -3,7 +3,8 @@
  * bande qu'on en tire sous une valeur visée, et la scène où des adversaires prennent leur place. Le tirage ne lit aucun
  * groupe de joueurs : la valeur visée est son argument. PUR. MyEdO/game#6553 ; MyEdO/game#7502
  */
-import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { collectionDuCatalogue, entreeDe, regle, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { isNamed } from '../data/schemas/catalogue/porteurs';
 import type { FluxDeDes } from '../engine/dice';
 import { chebyshev } from '../engine/grid';
@@ -30,11 +31,9 @@ export interface Candidat { profil: string; valeur: number; peuple: string }
 export type Bande = readonly { profil: string; effectif: number; gabarits?: GabaritApplique[] }[];
 
 /** L'effectif d'une bande tirée, au plus : valeur d'adaptation. */
-export const EFFECTIF_MAX = 12;
+export const effectifMax = (cat: Catalogue = catalogueDuProcessus()): number => regle('rencontre-effectif-max', cat);
 /** Combien de bandes se tirent au plus pour approcher la valeur visée : valeur d'adaptation. */
 const ESSAIS = 20;
-/** La part de la valeur visée sous laquelle une bande se retire : valeur d'adaptation. */
-const PART_SUFFISANTE = 0.8;
 
 /** Une bande tirée au flux `des` parmi `candidats` : le premier à chance égale, les suivants de même parmi son peuple, tant
  *  qu'un profil tient dans ce qui reste de `valeur` et la bande dans `effectifMax`. */
@@ -54,12 +53,13 @@ function essai(des: FluxDeDes, candidats: readonly Candidat[], valeur: number, e
 }
 
 /** La bande tirée au flux `des` parmi `candidats`, sa valeur au plus `valeur` et son effectif au plus `effectifMax` : la
- *  première qui atteint `PART_SUFFISANTE` de `valeur`, sinon la plus proche en `ESSAIS` tirages ; vide si aucun ne tient
+ *  première qui atteint la part `rencontre-part-suffisante-pct` de `valeur`, sinon la plus proche en `ESSAIS` tirages ; vide si aucun ne tient
  *  sous `valeur`. MyEdO/game#6553 */
-export function tirerUneBande(des: FluxDeDes, candidats: readonly Candidat[], { valeur, effectifMax }: { valeur: number; effectifMax: number }): Bande {
+export function tirerUneBande(des: FluxDeDes, candidats: readonly Candidat[], { valeur, effectifMax }: { valeur: number; effectifMax: number }, cat: Catalogue = catalogueDuProcessus()): Bande {
+  const suffit = (valeur * regle('rencontre-part-suffisante-pct', cat)) / 100;
   let bande: Candidat[] = [];
   let atteinte = 0;
-  for (let i = 0; i < ESSAIS && atteinte < valeur * PART_SUFFISANTE; i++) {
+  for (let i = 0; i < ESSAIS && atteinte < suffit; i++) {
     const tiree = essai(des, candidats, valeur, effectifMax);
     const somme = tiree.reduce((s, c) => s + c.valeur, 0);
     if (somme > atteinte) [bande, atteinte] = [tiree, somme];

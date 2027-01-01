@@ -28,7 +28,7 @@ import { encumbrancePenalties } from './encumbrance';
 import { qualiteACapacite } from './qualities/dispatch';
 import { slowestMovement } from './movement';
 import { Money, fromBrass } from './money';
-import { bargainPct, NEGOTIATOR_PCT, type BargainOutcome } from './bargain';
+import { bargainPct, pctDuNegociateur, type BargainOutcome } from './bargain';
 import { findTierEntry } from './tables';
 import {
   type Allure, type BeteDeTrait, mountedSpeedKmh, partyMounts, lameLedCapKmh, vitesseDeLAttelage,
@@ -200,23 +200,23 @@ export function classeRetenue(tarif: TarifDePassage, classeId: string): string {
 }
 
 /** Prix d'UN passager dans la classe retenue (`classeRetenue`), arrondi au sou supérieur.
- *  Gagné avec `paliers` : le palier atteint par le DR net (`findTierEntry`, EDO 09 l.67), puis `NEGOTIATOR_PCT`
+ *  Gagné avec `paliers` : le palier atteint par le DR net (`findTierEntry`, EDO 09 l.67), puis `pctDuNegociateur`
  *  (LDB 10 l.814 ; arbitrage #2547, 2026-10-09) ; gagné sans `paliers` : `bargainPct`. */
-export function prixParPassager(tarif: TarifDePassage, classeId: string, issue?: BargainOutcome): number {
+export function prixParPassager(tarif: TarifDePassage, classeId: string, issue?: BargainOutcome, cat: Catalogue = catalogueDuProcessus()): number {
   const classe = classeRetenue(tarif, classeId);
   const plein = tarif.price[classe]!;
   if (!issue?.won) return Math.ceil(plein);
-  if (!tarif.paliers?.length) return Math.ceil((plein * (100 - bargainPct(true, issue.drNet, issue.negotiator))) / 100);
+  if (!tarif.paliers?.length) return Math.ceil((plein * (100 - bargainPct(true, issue.drNet, issue.negotiator, cat))) / 100);
   const palier = findTierEntry(tarif.paliers.filter((p) => p.price[classe] != null), issue.drNet);
   const prix = palier ? palier.price[classe]! : plein;
-  return Math.ceil((prix * (100 - (issue.negotiator ? NEGOTIATOR_PCT : 0))) / 100);
+  return Math.ceil((prix * (100 - pctDuNegociateur(issue.negotiator, cat))) / 100);
 }
 
 /** Coût d'un passage payant : le prix par passager (`prixParPassager`) × la somme des `parts` de place, en pour cent,
  *  de chaque passager, arrondi au sou supérieur ; sans passager, une place pleine. LDB 51 l.172, l.178 */
-export function transportCost(tarif: TarifDePassage, classeId: string, parts: readonly number[], issue?: BargainOutcome): Money {
+export function transportCost(tarif: TarifDePassage, classeId: string, parts: readonly number[], issue?: BargainOutcome, cat: Catalogue = catalogueDuProcessus()): Money {
   const pourCent = parts.length ? parts.reduce((a, b) => a + b, 0) : 100;
-  return fromBrass(Math.ceil((prixParPassager(tarif, classeId, issue) * pourCent) / 100));
+  return fromBrass(Math.ceil((prixParPassager(tarif, classeId, issue, cat) * pourCent) / 100));
 }
 
 /** Fatigue d'Encombrement d'une journée de route (`travelFatigue`) : États Exténué selon le palier de

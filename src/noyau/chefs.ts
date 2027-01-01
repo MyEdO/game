@@ -150,7 +150,7 @@ function changerDeCamp(get: Get, set: Set, ref: RefDeChef, camp: Camp | undefine
   const nombre = nombreDHommes(hommes);
   const { skill, difficulty } = testDeRegle(REGLE_DES_CHEFS.id, 'suivre', cat);
   const franche = 'compagnie' in ref && compagnieParId(s, ref.compagnie)!.franche !== undefined;
-  const suivent = nombre === 0 || franche ? nombre : suivants(nombre, jetSansPorteur(get, { skill }, testValue(enFiche(s, ref), { skill }, undefined, cat), difficulty).sl);
+  const suivent = nombre === 0 || franche ? nombre : suivants(nombre, cat, jetSansPorteur(get, { skill }, testValue(enFiche(s, ref), { skill }, undefined, cat), difficulty).sl);
   const fideles = apresLesPertes(hommes, suivent);
   const partis = manquantsEntre(hommes, fideles);
   const servie = factionDuChef(s, ref);
@@ -318,7 +318,7 @@ export function refusDeTraiter(s: EnJeu, id: IdDeCompagnie, chef: IdDeChef, gest
 
 /** Combien d'hommes suivraient le chef `ref` relevé, à son Test réussi de justesse ; 0 : loyal, il rentre dans le rang. PUR. ADE II 27 l.42 */
 export const partiraientAvec = (s: EnJeu, ref: RefDeChef): number =>
-  (loyauteDuChef(leChef(s, ref)?.vie, s.catalogue).palier.conduite === 'rentreDansLeRang' ? 0 : suivants(nombreDHommes(sesHommes(s, ref))));
+  (loyauteDuChef(leChef(s, ref)?.vie, s.catalogue).palier.conduite === 'rentreDansLeRang' ? 0 : suivants(nombreDHommes(sesHommes(s, ref)), s.catalogue));
 
 /** Le Test de Charme des membres debout de la compagnie `compagnie` devant le chef `chef`. PUR. LDB 09 l.87 */
 export function epreuveDeParole(s: EnJeu, compagnie: IdDeCompagnie, chef: IdDeChef, nom: string) {

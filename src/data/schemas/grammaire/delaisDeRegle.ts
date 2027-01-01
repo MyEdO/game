@@ -42,7 +42,7 @@ export const valeursDuSiegeSchema = nommerChamps(z.strictObject({ reserveJours: 
 /** LDB 54 l.84-86 */
 export const valeursDesAccordsSchema = nommerChamps(z.strictObject({
   echeanceSemaines: dureeNonNulle, refusSemaines: duree, ruptureSemaines: duree, manquesAdmis: nombreNonNul, pasDEntente: nombreNonNul, doublements: nombre, ententeAcquise: nombre,
-  forceDuTraitre: nombreNonNul, forcePourUneTreve: nombreNonNul, forcePourUnTribut: nombreNonNul, premierPas: nombre,
+  forceDuTraitre: nombreNonNul, forcePourUneTreve: nombreNonNul, forcePourUnTribut: nombreNonNul, premierPas: nombre, hommesUnSur: nombreNonNul, soldeAuMoinsSous: nombre,
 }), {
   echeanceSemaines: { label: 'Échéance (semaines)', hint: 'Les semaines d’un versement à l’autre' },
   refusSemaines: { label: 'Après un refus (semaines)', hint: 'Les semaines où une proposition refusée ne se refait pas' },
@@ -55,6 +55,8 @@ export const valeursDesAccordsSchema = nommerChamps(z.strictObject({
   forcePourUneTreve: { label: 'Force qui fait demander une trêve', hint: 'Combien de fois plus forte est l’ennemie à qui une faction la demande' },
   forcePourUnTribut: { label: 'Force qui fait offrir un tribut', hint: 'Combien de fois plus forte est l’ennemie à qui une faction l’offre' },
   premierPas: { label: 'Premier pas (points d’Entente)', hint: 'Ce qu’il faut d’Entente en plus de celle que l’accord demande pour qu’une faction le propose à une compagnie' },
+  hommesUnSur: { label: 'Hommes versés : un sur', hint: 'La part des siens qu’une compagnie donne à chaque versement en hommes, un au moins' },
+  soldeAuMoinsSous: { label: 'Versement au moins (sous)', hint: 'Ce que vaut au moins une semaine de solde versée ou offerte, en sous de cuivre' },
 });
 
 /** AA 21 l.5 ; AU2 55 l.83 */
@@ -86,7 +88,7 @@ const part = nommerChamps(z.strictObject({ num: dureeNonNulle, den: dureeNonNull
 export const eclaireursDuTourSchema = nommerChamps(z.strictObject({
   drDeLaPoursuite: z.number().int().negative(), drSansNouvelle: z.number().int().negative(), cransDUneAutreRace: duree, hommesPourEclairer: dureeNonNulle,
   partDUneNouvelle: part, partsDuMensonge: listeSansCle(z.array(part).min(1)),
-  decouverteParSemaine: nommerChamps(z.strictObject({ guet: pourCent, sans: pourCent }), { guet: { label: 'Sous un Guet (%)' }, sans: { label: 'Sans Guet (%)' } }),
+  fauxRapportPct: pourCent, decouverteParSemaine: nommerChamps(z.strictObject({ guet: pourCent, sans: pourCent }), { guet: { label: 'Sous un Guet (%)' }, sans: { label: 'Sans Guet (%)' } }),
 }), {
   drDeLaPoursuite: { label: 'DR de la poursuite', hint: 'Le DR où un Test raté met l’ennemi sur les traces de l’éclaireur' },
   drSansNouvelle: { label: 'DR sans nouvelle', hint: 'Le DR où un Repérage raté ne rapporte rien' },
@@ -94,15 +96,17 @@ export const eclaireursDuTourSchema = nommerChamps(z.strictObject({
   hommesPourEclairer: { label: 'Hommes pour éclairer', hint: 'Les hommes debout sans lesquels une compagnie que le jeu mène garde tous les siens' },
   partDUneNouvelle: { label: 'Part d’une nouvelle', hint: 'La part dont une garnison change pour qu’on en parle' },
   partsDuMensonge: { label: 'Nombres faussés', hint: 'Ce que vaut une garnison dont on ment ou se trompe, en part de ce qu’elle est' },
+  fauxRapportPct: { label: 'Faux rapport (%)', hint: 'De combien un éclaireur trompé se trompe au plus sur le nombre, en plus ou en moins' },
   decouverteParSemaine: { label: 'Complice découvert par semaine' },
 });
 
 /** EERC 100 l.63 ; LDB 09 l.91 ; EDO 74 l.9 ; MSR 22 l.21 ; EERC 108 l.17-23 */
 export const valeursDuConseilSchema = nommerChamps(z.strictObject({
-  statutDuSeigneur: statutSchema, statutDuConseiller: statutSchema, caracteristique: nombre, competence: nombre, tentatives: nombreNonNul, electionJours: duree, propositionJours: duree, humeurDeRenvoi: z.number().int(),
+  statutDuSeigneur: statutSchema, statutDuConseiller: statutSchema, statutDUnOuvrier: statutSchema, caracteristique: nombre, competence: nombre, tentatives: nombreNonNul, electionJours: duree, propositionJours: duree, humeurDeRenvoi: z.number().int(),
 }), {
   statutDuSeigneur: { label: 'Statut d’un seigneur' },
   statutDuConseiller: { label: 'Statut d’un conseiller', hint: 'Celui qu’il faut aussi pour briguer un siège' },
+  statutDUnOuvrier: { label: 'Statut d’un ouvrier des rues', hint: 'Celui qui fixe ce que la ville le paie par jour' },
   caracteristique: { label: 'Caractéristiques d’un notable' },
   competence: { label: 'Compétences d’un notable' },
   tentatives: { label: 'Tentatives', hint: 'Celles au bout desquelles une voix est hostile, et n’écoute plus' },
@@ -118,8 +122,66 @@ export const appelDUnChefSchema = nommerChamps(z.strictObject({ donnesPct: pourC
 });
 
 /** MSRC 40 l.269 */
-export const valeursDeLEscarmoucheSchema = nommerChamps(z.strictObject({ poidsDUnDefenseur: nombreNonNul, hommesAuPlateau: nombre, saisonsDeLaMilice: z.array(saisonSchema) }), {
+export const valeursDeLEscarmoucheSchema = nommerChamps(z.strictObject({ poidsDUnDefenseur: nombreNonNul, hommesAuPlateau: nombre, roundsDUnSiege: nombreNonNul, saisonsDeLaMilice: z.array(saisonSchema) }), {
   poidsDUnDefenseur: { label: 'Poids d’un défenseur', hint: 'Les assaillants que vaut un défenseur derrière une enceinte qu’ils n’ont pas de quoi forcer' },
   hommesAuPlateau: { label: 'Hommes au plateau', hint: 'Par camp, au plus ; au-delà, la rencontre se résume' },
+  roundsDUnSiege: { label: 'Rounds d’un siège', hint: 'Les Rounds de bataille que dure au plus l’assaut d’une place' },
   saisonsDeLaMilice: { label: 'Saisons de la milice', hint: 'Celles où elle prend les armes' },
+});
+
+/** ADE II 27 l.42 */
+export const hommesDuPartantSchema = nommerChamps(z.strictObject({ partPct: pourCent, parDRPct: pourCent, auMoinsPct: pourCent }), {
+  partPct: { label: 'Part à 0 DR (%)', hint: 'La part de ses hommes qui suit un chef dont le Test réussit de justesse' },
+  parDRPct: { label: 'Par DR (%)', hint: 'Ce que chaque DR ajoute ou ôte à cette part' },
+  auMoinsPct: { label: 'Au moins (%)' },
+});
+
+/** LDB 15 l.90-94, l.115 ; CRB 032 l.83, l.112 ; AA 83 l.118-123 */
+export const valeursDeLaPoursuiteSchema = nommerChamps(z.strictObject({
+  auPlusPres: nombreNonNul, avanceConfortable: nombreNonNul, auPlusLoin: nombreNonNul, semee: nombreNonNul, avanceSousLeCoup: nombreNonNul, avanceSansCoup: nombreNonNul,
+  drDuCoupRecu: nombre, drDeLaGene: z.number().int().nonpositive(), drDecisifs: nombreNonNul,
+}), {
+  auPlusPres: { label: 'Distance au plus près', hint: 'Celle d’une proie presque à portée au départ' },
+  avanceConfortable: { label: 'Distance confortable', hint: 'Celle d’une proie qui a pris de l’avance au départ' },
+  auPlusLoin: { label: 'Distance au plus loin', hint: 'Celle d’une proie presque hors de portée au départ' },
+  semee: { label: 'Distance qui sème', hint: 'Celle où les poursuivants ont perdu leur proie' },
+  avanceSousLeCoup: { label: 'Avance sous le coup', hint: 'La Distance de départ de qui fuit un combat et y reçoit l’attaque gratuite' },
+  avanceSansCoup: { label: 'Avance sans le coup', hint: 'La Distance de départ de qui s’esquive, ou que son adversaire poursuit sans le frapper' },
+  drDuCoupRecu: { label: 'DR du coup reçu', hint: 'Ce que l’attaque gratuite subie ajoute au Test de la fuite, à la poursuite complexe' },
+  drDeLaGene: { label: 'DR de la gêne', hint: 'Ce que perd à la manche suivante un coureur gêné' },
+  drDecisifs: { label: 'DR décisifs', hint: 'Ceux qui finissent une poursuite par Obstacles, et ceux qui laissent du temps au suivant' },
+});
+
+/** LDB 15 l.76 */
+export const allongeDuSautSchema = nommerChamps(z.strictObject({ aLaReussiteCm: nombre, parDRCm: nombreNonNul, auPlusM: nombreNonNul }), {
+  aLaReussiteCm: { label: 'À la réussite (cm)', hint: 'Ce qu’un Test réussi ajoute au saut sans Test' },
+  parDRCm: { label: 'Par DR (cm)' },
+  auPlusM: { label: 'Au plus (m)', hint: 'Le plus long saut qu’on tente au-delà du saut sans Test' },
+});
+
+/** DSLF 084 l.9-22 */
+export const paliersDuGuetSchema = nommerChamps(z.strictObject({ renfortPct: nombreNonNul, creuxPct: pourCent }), {
+  renfortPct: { label: 'Guet renforcé (%)', hint: 'La part de son complet où un Guet est plus présent, et au-delà de laquelle il ne reçoit plus d’homme' },
+  creuxPct: { label: 'Guet dégarni (%)', hint: 'La part de son complet sous laquelle un Guet est bien moins présent, et ne cède plus d’homme' },
+});
+
+/** Le plus haut D10 de chaque rang de qualité. DSLF 052 l.13-18 */
+export const seuilsDeQualiteSchema = listeSansCle(z.array(z.number().int().min(1).max(10)).length(5));
+
+const qualiteDuSejour = nommerChamps(z.strictObject({ prixPct: nombre, courantePct: pourCent }), {
+  prixPct: { label: 'Prix (%)', hint: 'La part du prix listé des chambres et des repas' },
+  courantePct: { label: 'Courante galopante (%)', hint: 'Le risque d’y être exposé qu’apporte un repas' },
+});
+const chambreDAuberge = nommerChamps(z.strictObject({ lits: nombreNonNul, prixPct: nombre }), {
+  lits: { label: 'Lits' },
+  prixPct: { label: 'Prix (%)', hint: 'La part du prix d’une chambre privée' },
+});
+
+/** LDB 66 l.5, l.28 ; TAV 18 l.29-31 */
+export const nuitALAubergeSchema = nommerChamps(z.strictObject({
+  qualites: nommerChamps(z.strictObject({ pietre: qualiteDuSejour, normale: qualiteDuSejour, grande: qualiteDuSejour }), { pietre: { label: 'Piètre' }, normale: { label: 'Normale' }, grande: { label: 'Grande' } }),
+  chambres: nommerChamps(z.strictObject({ chambre: chambreDAuberge, grande: chambreDAuberge, belle: chambreDAuberge }), { chambre: { label: 'Chambre privée' }, grande: { label: 'Grande chambre' }, belle: { label: 'Belle chambre' } }),
+}), {
+  qualites: { label: 'Qualité du séjour' },
+  chambres: { label: 'Chambres' },
 });

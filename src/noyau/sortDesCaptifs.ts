@@ -118,7 +118,7 @@ export function refusDeDecider(s: EnJeu, compagnie: IdDeCompagnie, id: string, s
     case 'justice': {
       const casier = c.detenu?.heros.casier;
       if (casier?.gravite === undefined && !mandatDuTribunal(casier, c.lieu)) return { motif: 'captifSansDelit' };
-      return presenceDuGuet(placeById(s.worldMap!, c.lieu)) === undefined ? { motif: 'lieuSansGuet' } : null;
+      return presenceDuGuet(placeById(s.worldMap!, c.lieu), s.catalogue) === undefined ? { motif: 'lieuSansGuet' } : null;
     }
   }
 }

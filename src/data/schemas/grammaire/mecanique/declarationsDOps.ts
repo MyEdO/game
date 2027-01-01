@@ -1652,7 +1652,7 @@ export const DECLARATIONS_D_OPS = {
   /** L'Entreprise rachetée : retirée avec sa dette, le double de son coût de référence (`coutDeReference`) partagé
    *  entre ses investisseurs ; ou l'établissement de la sorte `sorte` que tient le héros visé (`bienDuHeros`), détruit contre
    *  le double du dernier coût payé pour lui. ADE3 09 l.139 ; DSLF 060 l.53 */
-  entrepriseRachetee: nommerChamps(z.strictObject({ op: z.literal('entrepriseRachetee'), sorte: ref('serviceDeLieu').optional() }), { op: { label: "opération" }, sorte: { label: "sorte de l’établissement du héros" } }),
+  entrepriseRachetee: nommerChamps(z.strictObject({ op: z.literal('entrepriseRachetee'), sorte: ref('serviceDeLieu').optional(), fois: z.number().positive() }), { op: { label: "opération" }, fois: { label: 'fois le coût', hint: 'Ce que paie l’acheteur, en fois le coût de mise en route ou de la dernière extension' }, sorte: { label: "sorte de l’établissement du héros" } }),
   /** Un bien de l'Entreprise du héros visé (`noyau/biensDEntreprise.ts`) : le plus cher, volé ; un tiré au dé parmi ses
    *  pièces et ses gens, abîmé de la première des `qualities`, ou amélioré de la première qu'il n'a pas ; ou un acquis au choix
    *  du héros. ADE3 09 l.19, l.27, l.91, l.131 */

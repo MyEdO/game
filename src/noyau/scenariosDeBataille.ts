@@ -6,6 +6,10 @@
 import { tenantDe } from '../engine/factions';
 import type { ExposureLevel } from '../engine/corruption';
 import { interpolate } from '../i18n';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
+import { catalogueDu } from '../engine/catalogueDu';
 import { garanti } from '../lib/garanti';
 import { hash32, seedStream, tirerAuPoids } from '../lib/hash';
 import { compagnieParId, membresDebout, tenantDeLaCompagnie } from './compagnies';
@@ -88,10 +92,10 @@ export const lieuxDuPlateau = (scene: Scene): SceneEffectZone[] =>
 
 /** Les cases du plateau `scene` entre les deux bords de `enc`, à la moitié centrale de l'axe qui les sépare, où l'on tient
  *  debout depuis le départ du groupe (`tientDebout`). */
-function casesEntreLesBords(scene: Scene, enc: EncounterDef): Pt[] {
+function casesEntreLesBords(scene: Scene, enc: EncounterDef, cat: Catalogue): Pt[] {
   const depart = garanti(startOf(scene), scene.id, 'départ du groupe');
   const zone = rectJouable(scene);
-  const [{ bord }] = bordsDuDeploiement(scene, enc, 1);
+  const [{ bord }] = bordsDuDeploiement(scene, enc, 1, cat);
   const milieu = bord.w < zone.w
     ? { ...zone, x: zone.x + Math.floor(zone.w / 4), w: Math.ceil(zone.w / 2) }
     : { ...zone, y: zone.y + Math.floor(zone.h / 4), h: Math.ceil(zone.h / 2) };
@@ -132,7 +136,7 @@ function situationDe(s: Jeu, r: Extract<RencontreDuTour, { camps: unknown }>): {
  *  situation admet et que le plateau peut jouer ; `null` sans aucun. La suite (`seedStream`) est dérivée du tour à clé propre : le défenseur
  *  que rien ne départage, puis le scénario, puis son lieu, ses objets et sa réserve. Les lieux à fouiller sont ceux du
  *  plateau, ses objets au sol se posent sur le plateau de sa rencontre (`plateauDeLaRencontre`). PUR. */
-export function scenarioDeLaRencontre(s: Jeu, r: Extract<RencontreDuTour, { camps: unknown }>, scene: Scene): ScenarioTire | null {
+export function scenarioDeLaRencontre(s: Jeu & Partial<CatalogueDeLaPartie>, r: Extract<RencontreDuTour, { camps: unknown }>, scene: Scene): ScenarioTire | null {
   const { graine, numero } = garanti(s.tourDeCampagne, 'tourDeCampagne', 'tour de la rencontre');
   const tirage = seedStream(hash32('scenario', graine, numero, ...clesDeLaRencontre(r)));
   const auSort = Math.floor(tirage() * r.camps.length);
@@ -155,7 +159,7 @@ export function scenarioDeLaRencontre(s: Jeu, r: Extract<RencontreDuTour, { camp
     if (o.ou === 'cache') return tirerDistincts(lieux, nombreTire(o.nombre, tirage), tirage).map(({ id }) => ({ cache: id }));
     const { rencontre } = plateauDeLaRencontre(s, r);
     const enc = garanti(scene.encounters.find((e) => e.id === rencontre), scene.id, 'rencontre du plateau');
-    return tirerDistincts(casesEntreLesBords(scene, enc), nombreTire(o.nombre, tirage), tirage).map((p) => ({ case: p }));
+    return tirerDistincts(casesEntreLesBords(scene, enc, catalogueDu(s)), nombreTire(o.nombre, tirage), tirage).map((p) => ({ case: p }));
   };
   return {
     scenario, camps: CAMPS_ADVERSES.slice(0, r.camps.length), defenseur: defend, lieux: disputes,
@@ -169,10 +173,10 @@ export function scenarioDeLaRencontre(s: Jeu, r: Extract<RencontreDuTour, { camp
 }
 
 /** L'objectif que la fin de `tire` donne à la rencontre `enc` du plateau `scene`, en camps de la rencontre. */
-function objectifDuScenario({ scenario: { fin }, camps, defenseur, lieux }: ScenarioTire, scene: Scene, enc: EncounterDef): VictoryCondition | undefined {
+function objectifDuScenario({ scenario: { fin }, camps, defenseur, lieux }: ScenarioTire, scene: Scene, enc: EncounterDef, cat: Catalogue): VictoryCondition | undefined {
   if (!fin) return enc.victoryCondition;
   if (fin.genre === 'lieux') return { type: 'tenirLesZones', zones: lieux.map(({ id }) => id), auRound: fin.auRound, egalite: camps[defenseur] };
-  const bords = bordsDuDeploiement(scene, enc, camps.length);
+  const bords = bordsDuDeploiement(scene, enc, camps.length, cat);
   if (fin.genre === 'rapporter') return { type: 'reachZone', arrivees: camps.map((camp, rang) => ({ camp, rect: bords[rang].bord, count: 1, avecLObjet: true })) };
   return {
     type: 'reachZone',
@@ -198,10 +202,10 @@ export function poseDuScenario(tire: ScenarioTire): PoseDuScenario {
 
 /** Le plateau `scene` au scénario `tire` de sa rencontre `rencontre` : une copie dont la rencontre porte l'objectif du
  *  scénario, et dont le message d'introduction dit au groupe son nom et sa phrase, à son rôle. PUR. */
-export function sceneDuScenario(scene: Scene, rencontre: string, tire: ScenarioTire): Scene {
+export function sceneDuScenario(scene: Scene, rencontre: string, tire: ScenarioTire, cat: Catalogue = catalogueDuProcessus()): Scene {
   return {
     ...scene,
     startMessage: { texte: introductionDuScenario({ label: tire.scenario.label, annonce: annonceDe(tire) }, 'groupe') },
-    encounters: scene.encounters.map((e) => (e.id === rencontre ? { ...e, victoryCondition: objectifDuScenario(tire, scene, e) } : e)),
+    encounters: scene.encounters.map((e) => (e.id === rencontre ? { ...e, victoryCondition: objectifDuScenario(tire, scene, e, cat) } : e)),
   };
 }

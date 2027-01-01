@@ -79,7 +79,7 @@ function etablir(get: Get, set: SetFn, heroId: string, sortes: readonly string[]
       if (jet === undefined) return { cle, spec: { n: 1, sides: 10 }, libelle: t(`op.etablirUnContact.${axe}`) };
       jets.push(jet);
     }
-    neufs.push({ sorte, lieu, service: serviceDuJet(jets[0]), relation: relationDuJet(jets[1]), suiviJusqua: get().gameTime });
+    neufs.push({ sorte, lieu, service: serviceDuJet(jets[0], catalogueDu(get())), relation: relationDuJet(jets[1], catalogueDu(get())), suiviJusqua: get().gameTime });
   }
   ecrireLesContacts(get, set, heroId, (contacts) => [...contacts.filter((c) => !neufs.some((n) => memeContact(n, c))), ...neufs]);
   set(ecrireActeur(get(), heroId, (h) => {
@@ -93,8 +93,8 @@ function etablir(get: Get, set: SetFn, heroId: string, sortes: readonly string[]
 /** Le lieu où s'établit le Contact `c` de `hero` qui quitte sa ville : le plus proche par les routes où le Guet veille
  *  (`presenceDuGuet`), hors de sa ville et de celles où `hero` en a un de sa sorte ; `undefined` : aucun.
  *  DSLF 053 l.27 */
-const autreVille = (s: Jeu, monde: MondeEnLecture, hero: Pick<Combatant, 'contacts'>, c: RefDeContact): IdDeLieu | undefined =>
-  s.worldMap ? lieuxParDistance(s.worldMap, c.lieu).find((id) => s.worldMap?.places.some((p) => p.id === id && presenceDuGuet(p) !== undefined) && !contactsEnVille(monde, hero, [c.sorte], id).length) : undefined;
+const autreVille = (s: Jeu & CatalogueDeLaPartie, monde: MondeEnLecture, hero: Pick<Combatant, 'contacts'>, c: RefDeContact): IdDeLieu | undefined =>
+  s.worldMap ? lieuxParDistance(s.worldMap, c.lieu).find((id) => s.worldMap?.places.some((p) => p.id === id && presenceDuGuet(p, s.catalogue) !== undefined) && !contactsEnVille(monde, hero, [c.sorte], id).length) : undefined;
 
 /** Donne au héros `heroId` les Contacts que ses mentions nomment (`MentionDuPorteur.contact`), chacun une fois : le premier
  *  d'une sorte là où il se tient, chaque autre dans la ville gardée la plus proche où il n'en a pas (`autreVille`), ou leur
@@ -171,8 +171,8 @@ export const jouerLOpDesContacts = (get: Get, set: SetFn, o: OpDesContacts, hero
 
 /** Les Contacts du héros `hero` dont l'évolution reste à tirer cet interlude : présents, et pas encore tirés
  *  (`InterludeState.contactsTires`), ou un trimestre échu depuis (`trimestreEchu`). DSLF 053 l.9 */
-export const contactsATirer = (s: Pick<Jeu, 'interlude' | 'gameTime'>, hero: Combatant): Contact[] =>
-  (hero.contacts ?? []).filter((c) => contactPresent(c, s.gameTime) && (!s.interlude?.contactsTires?.includes(cleDuContact(hero.id, c)) || trimestreEchu(c, s.gameTime)));
+export const contactsATirer = (s: Pick<Jeu, 'interlude' | 'gameTime'> & CatalogueDeLaPartie, hero: Combatant): Contact[] =>
+  (hero.contacts ?? []).filter((c) => contactPresent(c, s.gameTime) && (!s.interlude?.contactsTires?.includes(cleDuContact(hero.id, c)) || trimestreEchu(c, s.gameTime, s.catalogue)));
 
 /** La clé du Contact `c` du héros `heroId`. */
 export const cleDuContact = (heroId: string, c: RefDeContact): string => `${heroId}/${c.sorte}/${c.lieu}`;

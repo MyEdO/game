@@ -29,15 +29,13 @@ export const acheteurDe = ({ payeur, porteurs }: { payeur: Combatant | null; por
 export const auStatutDe = (acheteur: Combatant | undefined, sous: number, cat: Catalogue): boolean =>
   !!acheteur && sous > 0 && sous <= budgetDe(acheteur, cat);
 
-/** Jusqu'à Très difficile. MyEdO/game#8017 */
-const CRANS_MAX = 3;
-
 /** La Difficulté du Marchandage d'un objet au prix listé `sous` : un cran de plus chaque fois que ce prix dépasse encore le
- *  Statut de l'`acheteur` multiplié par la règle `marche-tenir-comptes-cran`. LDB 59 l.11 ; MyEdO/game#8017 */
+ *  Statut de l'`acheteur` multiplié par la règle `marche-tenir-comptes-cran`, `marche-tenir-comptes-crans-max` au plus. LDB 59 l.11 ; MyEdO/game#8017 */
 export function difficulteAuDessusDuStatut(acheteur: Combatant, sous: number, cat: Catalogue): Difficulty {
   const facteur = regle('marche-tenir-comptes-cran', cat);
+  const auPlus = regle('marche-tenir-comptes-crans-max', cat);
   let crans = 0;
-  for (let seuil = Math.max(1, budgetDe(acheteur, cat)) * facteur; sous > seuil && crans < CRANS_MAX; seuil *= facteur) crans++;
+  for (let seuil = Math.max(1, budgetDe(acheteur, cat)) * facteur; sous > seuil && crans < auPlus; seuil *= facteur) crans++;
   return easeDifficulty(DIFFICULTE_PAR_DEFAUT, -crans);
 }
 
