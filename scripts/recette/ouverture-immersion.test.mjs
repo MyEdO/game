@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { bilan } from './ouverture-immersion.mjs'
+import { bilan } from './bilanOuverture.mjs'
 
 const ouverture = {
   origine: 1_000_000, progressionMs: 20, commandesMs: 800, deuxRafMs: 860, toucheMs: 810,
