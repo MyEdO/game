@@ -24,7 +24,9 @@ const QUAI = 'reik-quai-de-kemperbad', EMBUSCADE = 'reik-embuscade', CAVALIERS =
 /** Les deux cavaliers de la Couronne Rouge ont été croisés. */
 export const COURONNE_ROUGE = 'couronne-rouge-croisee';
 /** La scène de la campagne, et ce qu'elle pose : la barge croisée, le sort du comte tranché. MSRC 15 */
-export const MARIA_BORGER = 'maria-borger', CROISEE = 'maria-borger-croisee', REGLEE = 'maria-borger-reglee';
+export const MARIA_BORGER = 'maria-borger', CROISEE = 'maria-borger-croisee';
+/** @internal */
+export const REGLEE = 'maria-borger-reglee';
 const NUIT_PASSEE = 'nuit-de-kemperbad-passee';
 const VEHICULE = 'barge-fluviale' as const;
 

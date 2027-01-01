@@ -32,7 +32,7 @@ import { objetsDeLaLigne } from '../../../src/noyau/effets/butin';
 import { runFlow } from '../../../src/noyau/effets/effets';
 import { avanceEtapeCascade } from '../../../src/noyau/cascade.testkit';
 import { initialNet, type EtatDeJeu, type Jeu, type NetState } from '../../../src/noyau/etat';
-import { aiDriven, controlsCombatant, quiTientLaMain, siegesRequis, withActingSeat } from '../../../src/noyau/netOwnership';
+import { aiDriven, controlsCombatant, siegesRequis, withActingSeat } from '../../../src/noyau/netOwnership';
 import { fermerLeSiege, jetSurfaced, siegeDe, siegeDuCombattant, worldSeat } from '../../../src/noyau/sieges';
 import type { OrdreDeCampagne } from '../../../src/noyau/tourDeCampagne/etat';
 import { collectionDuCatalogue } from '../../../src/data/schemas/catalogue/catalogue';
@@ -76,6 +76,7 @@ import { reglerLaPartie } from '../../../src/noyau/reglesDeLaPartie.testkit';
 import { COMPOSITION } from '../livre';
 import { JEU } from '../partie';
 import { attabler, compagnieDe, sauver, secretDe, troisBandesFondees, TROIS_FACTIONS } from './bandes.testkit';
+import { fidele, pareils } from './vueDeSiege.testkit';
 import { attaquerAuCroisement, draineLeTour, resoudreAuSiege } from '../../../src/tourAuSiege.testkit';
 import { etapeTenue } from '../../../src/noyau/rompreLeContact.testkit';
 import { reniementAPoser, reniementDu } from '../../../src/noyau/corruptionDue.testkit';
@@ -211,29 +212,6 @@ function intentionDeLaFenetre(vue: Jeu): Intention | null {
   if (fenetre?.cle === 'destin') return { type: 'fenetreChoisir', args: ['destin', 'issue', 'accepter'] } as unknown as Intention;
   const sortie = gestes.find((g) => g.verbe === 'fenetreFermer' || g.verbe === 'fenetreValider') ?? gestes.find((g) => g.verbe === 'jetAnnuler');
   return sortie ? appelDuGeste(sortie) as Intention : null;
-}
-
-/** `a` et `b` sont-ils le même état, au refus près : le geste joué entre eux n'a rien fait ? */
-const pareils = (a: Jeu, b: Jeu): boolean => (Object.keys(b) as (keyof Jeu)[]).every((k) => k === 'refus' || a[k] === b[k]);
-
-/** Les tables de `vue` qui ont pour clé un id de `caches`, hors des sièges de chacun et des noms déjà vus. */
-const tablesDeCaches = (vue: ReturnType<typeof etat>, caches: ReadonlySet<string>): string[] => {
-  const chemins = (v: unknown, ici: string): string[] => (v && typeof v === 'object' ? Object.entries(v).flatMap(([cle, x]) => [...(caches.has(cle) ? [ici] : []), ...chemins(x, `${ici}.${cle}`)]) : []);
-  // La scène, la campagne et la carte ne se recopient pas : aucune table par combattant n'y vit.
-  const { net: { ownership: _sieges, ...net }, personnesVues: _noms, ...reste } = instantaneDeLaCoop({ ...vue, scene: null, campaignDoc: null, worldMap: null }) as unknown as Jeu;
-  return chemins({ net, ...reste }, '');
-};
-
-/** `vue` dit-elle à son siège ce que `s` dit à l'hôte de la main et du quorum, et rien de l'étape d'un caché que sa sorte ? */
-function fidele(s: Jeu, vue: ReturnType<typeof etat>): void {
-  const main = quiTientLaMain(s);
-  expect([quiTientLaMain(vue), siegesRequis(vue), main && main !== '*' ? siegeDe(vue, main) : main]).toEqual([main, siegesRequis(s), main && main !== '*' ? siegeDe(s, main) : main]);
-  expect(vue.battle!.combatants.map((c) => siegeDe(vue, c.id)), 'chaque combattant garde son siège').toEqual(s.battle!.combatants.map((c) => siegeDe(s, c.id)));
-  expect(vue.reperesDuJournal, 'chaque entrée du journal a son repère').toHaveLength(vue.journal.length);
-  const caches = new Set(vue.battle!.combatants.filter((c) => !combattantEnVue(vue, c)).map((c) => c.id));
-  expect(tablesDeCaches(vue, caches), 'aucune table par combattant ne nomme un caché').toEqual([]);
-  for (const e of vue.pendingCascade?.participants ?? []) if (e.actorId && caches.has(e.actorId) && !e.groupOwner) expect(Object.keys(e).sort()).toEqual(['actorId', 'id', 'kind', 'label']);
-  expect([vue.battle!.stances, vue.actorMove?.id, vue.actorAim?.fromId, vue.actorAoe?.casterId].filter((x) => typeof x === 'string' && caches.has(x))).toEqual([]);
 }
 
 /** Les gestes d'un joueur à son tour, sur sa vue, chacun une fois, contre l'adversaire en vue le plus proche, qui n'a plus de
