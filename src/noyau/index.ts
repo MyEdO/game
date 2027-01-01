@@ -1031,7 +1031,11 @@ export { candidatsDuDepart, departEnVue, type DepartEnVue, type ExpeditionEnVue,
 export type { AfficheEnVue } from './recrutement';
 export { caractereDe } from './caractereDesCompagnons';
 export { recitDeLaRangee } from './recitDeRangee';
-export { coutDeReparation, objetsAReparer, prixDAchat } from './merchantFlow';
+export {
+  coutDeReparation,
+  objetsAReparer,
+  prixDAchat,
+} from './merchantFlow';
 export { prixAuCoffre, type PrixAuCoffre } from './offreDuMarchand';
 export { acheteurDeLEtal } from './preneurDeLEtal';
 export { bourseOf } from '../engine/bourse';

@@ -72,12 +72,18 @@ export function elementsDuFormulaireTire<P>(ecrivain: EcrivainDuFormulaire<P>, c
 }
 
 /** Une valeur d'un choix des éléments `elements` joue-t-elle le jeu `jeu`, d'écriture au chemin `chemin`, égal en JSON ?
- *  Son chemin se compare d'abord, segment à segment. */
-const jeuDUnChoix = (elements: readonly ElementDuFormulaire[], chemin: readonly unknown[], jeu: unknown): boolean =>
-  elements.some((e) => (e.type === 'choix' || e.type === 'liste') && e.valeurs.some(({ jeu: offert }) => {
+ *  Son chemin se compare d'abord, segment à segment, une fois pour les valeurs qui le partagent. */
+function jeuDUnChoix(elements: readonly ElementDuFormulaire[], chemin: readonly unknown[], jeu: unknown): boolean {
+  let lu: unknown, leMeme = false;
+  return elements.some((e) => (e.type === 'choix' || e.type === 'liste') && e.valeurs.some(({ jeu: offert }) => {
     const ici = 'args' in offert ? offert.args[1] : undefined;
-    return Array.isArray(ici) && ici.length === chemin.length && ici.every((s, k) => s === chemin[k]) && memeJsonCanonique(offert, jeu);
+    if (ici !== lu) {
+      lu = ici;
+      leMeme = Array.isArray(ici) && ici.length === chemin.length && ici.every((s, k) => s === chemin[k]);
+    }
+    return leMeme && memeJsonCanonique(offert, jeu);
   }));
+}
 
 /** Ce que joue le formulaire `jeu` du verbe `valeur` parmi les éléments `elements` : son porteur, son chemin et sa
  *  valeur saisie (absente : le champ se retire), quand un formulaire des éléments porte ce porteur et ce chemin, ou

@@ -29,7 +29,7 @@ import { caseDeLaMontureEmportee, castOutOfSightTargetIds, computeMoveReach } fr
 import { castTargetBlock } from './combat/incantation';
 import { counterspellCandidates } from './combat/contreSort';
 import { jeterLeD100 } from './battleRng.testkit';
-import { deDeCombat, franchirLeRound, ouvrirLeTourSuivant } from './ouvertureDuTour.testkit';
+import { deDeCombat, franchirLeRound, lancerLeRoundDu, ouvrirLeTourSuivant } from './ouvertureDuTour.testkit';
 import { faitsDuLieu } from './faitsDuLieu';
 import { adversairesDe } from './monde/ai/frappe';
 import { decisionNotee } from './monde/ai';
@@ -71,14 +71,19 @@ beforeEach(() => {
 });
 afterEach(() => setCadence('manuel'));
 
-it('la Potion d’invisibilité, bue en combat, cache son buveur de tous, sauf le Round où il fait du bruit', () => {
+it('la Potion d’invisibilité, bue en combat, cache son buveur de tous une fois son temps de réaction passé, sauf le Round où il fait du bruit', () => {
   lu('h1').items = [{ ...itemFromTrappingById('potion-d-invisibilite', idsDeTest)!, uid: 'potion' }];
   ouvrirLeTourSuivant(banc, 'h2', 'h1');
   const voient = () => [e1, e2].map((e) => apercoit(lu(e), lu('h1'), s().catalogue));
   expect(voient()).toEqual([true, true]);
   expect(s().utiliserLObjet('potion')).not.toBe(false);
-  draineCascade(banc.getState);
+  draineCascade(banc.getState, 50, () => 2);
+  franchirLeRound(banc, ['h1', 'h2', e1, e2]);
+  expect(voient(), 'elle réagit encore').toEqual([true, true]);
+  lancerLeRoundDu(banc);
+  franchirLeRound(banc, ['h1', 'h2', e1, e2]);
   expect(voient()).toEqual([false, false]);
+  lancerLeRoundDu(banc);
   fireTriggers(banc.getState, lu('h1'), 'onBruit', { set: banc.setState } as never);
   expect(voient()).toEqual([true, true]);
   franchirLeRound(banc, ['h1', 'h2', e1, e2]);
