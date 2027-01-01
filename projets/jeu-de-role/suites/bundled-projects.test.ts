@@ -2,14 +2,15 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { assert, describe, it, expect } from 'vitest';
 import { cheminDe, fautesDeProvenance, proseSourcees, type ProseSourcee } from '../../../src/noyau/provenanceDuPaquet.testkit';
-import { listerProjetsLivres } from '../../../scripts/guards/lib/projetsLivres.mjs';
+import { dossierDesProjetsLivres, listerProjetsLivres } from '../../../scripts/guards/lib/projetsLivres.mjs';
 import { lireProjetLivre } from '../../../scripts/source/projetLivre.mjs';
 import { catalogueDuPaquet, paquetsJuges } from './projetsLivres.testkit';
 import { violationsDesLivres } from '../../../scripts/source/porteDuSource.mjs';
 import type { ProjectDoc } from '../../../src/noyau/worldMap';
 import { validateScene } from '../../../src/noyau/validateScene';
 import { avisDialogueJamaisOuvert } from '../../../src/noyau/validateScene/recit';
-import { idDuCorps } from '../../../src/noyau/monde/scene';
+import { refusDe } from '../../../src/noyau/porteDuProjet.testkit';
+import { emptyScene, idDuCorps } from '../../../src/noyau/monde/scene';
 import { books, findCrewRoleById, findVehicleById, races } from '../../../src/data';
 import { carriedFlows, racinesDeFlow, walkFlow } from '../../../src/noyau/moteur.testkit';
 import type { Effect, Flow } from '../../../src/data/schemas/defs-scenes/effets';
@@ -73,13 +74,14 @@ describe('paquets de campagne bundlés — se relisent tous dans le modèle COUR
       'marchand à archétype': entites.some((e) => e.merchant?.merchantArchetype),
       'CustomStatblock d’auteur': entites.some((e) => e.statblock),
       'victoire par seuil de Blessures': rencontres.some((enc) => enc.victoryCondition?.type === 'woundsThreshold'),
+      'port par référence, que la porte résout': docs.some((d) => d.worldMap?.places.some((p) => p.port)),
       'dialogue joueur': docs.some((d) => d.scenes.some((sc) => sc.dialogues.length > 0)),
       'Effect de campagne': docs.some((d) => effetsDuProjet(d).length > 0),
     }).filter(([, sujet]) => !sujet).map(([nom]) => nom);
     expect(muettes, 'famille(s) de garde sans sujet — la garde ne mesure plus rien').toEqual([]);
   });
 
-  it.each(bundledFiles.map((f) => [f] as const))('%s : parseProject ne lève pas et porte une identité valide', (file) => {
+  it.each(bundledFiles.map((f) => [f] as const))('%s : parseProject ne lève pas sur son document GELÉ, et porte une identité valide', (file) => {
     const doc = paquetsJuges(lireProjetLivre)(file);
     expect(doc.id, `${file} : identité absente — régénérer via projectDoc()`).toBeTruthy();
     expect(typeof doc.id).toBe('string');
@@ -87,6 +89,18 @@ describe('paquets de campagne bundlés — se relisent tous dans le modèle COUR
     expect(typeof doc.label).toBe('string');
     expect(doc.label!.length).toBeGreaterThan(0);
     expect(typeof doc.versionContenu).toBe('number');
+  });
+
+  it('la FORME DISQUE d’un projet livré (prose adressée sans son texte) est refusée : `prose-non-materialisee`, chaque nœud à son chemin', () => {
+    const disque = JSON.parse(readFileSync(join(dossierDesProjetsLivres(), 'jeu-de-role/campagnes/diligence/diligence-projet.json'), 'utf8')) as ProjectDoc;
+    const scenes = disque.scenes.map(({ id, label }) => ({ ...emptyScene(id, 2, 2), label }));
+    const presets = disque.narratif.presetsPnj;
+    const adresses = presets.flatMap((p, i) => (p.profil && 'descRef' in p.profil ? [['narratif', 'presetsPnj', i, 'profil']] : []));
+    expect(adresses.length, 'aucun preset adressé sur le disque : le refus ne mesurerait rien').toBeGreaterThan(0);
+    const refus = refusDe({ ...disque, scenes });
+    expect(refus.cause).toBe('prose-non-materialisee');
+    expect(refus.fautes.map((f) => f.chemin)).toEqual(adresses);
+    expect(refus.message).toContain(`Bloc narratif › PNJ « ${presets[Number(adresses[0][2])].id} » › profil`);
   });
 
   /**

@@ -72,19 +72,14 @@ describe.each([
     derouler(table, face, d100, rang);
   };
 
-  it('chaque rangée se joue à chaque choix, sans refus', () => {
+  it('chaque rangée se joue à chaque choix, sans refus, et une bande attaque par le bout le plus proche', () => {
+    const profils = new Set<string | undefined>();
     for (const { min, id } of rangeesDe(table)) for (const [d100, rang] of manieres) {
       passer(min!, d100, rang);
       expect([id, tirees(), refusees()], `d100 ${d100}, option ${rang}`).toEqual([id, expect.arrayContaining([id]), []]);
       expect(get().pendingCascade).toBeNull();
+      for (const c of get().battle?.combatants ?? []) if (c.camp === 'ennemis') profils.add(c.creatureId);
     }
-  });
-
-  it('une bande y attaque par le bout le plus proche', () => {
-    const profils = new Set(rangeesDe(table).flatMap(({ min }) => manieres.flatMap(([d100, rang]) => {
-      passer(min!, d100, rang);
-      return get().battle?.combatants.filter((c) => c.camp === 'ennemis').map((c) => c.creatureId) ?? [];
-    })));
     expect([...profils]).toContain(adversaire);
   });
 });
