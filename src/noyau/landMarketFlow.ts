@@ -149,9 +149,11 @@ import { entrepris } from './gardesDuTest';
 /** Une offre d'achat générée à l'étape (MSRC 40 l.35-41) — Enc disponible + prix de base NOTÉ en CO par point d'Enc
  *  (`landCargoBasePrice` ; le Vin fige sa qualité secrète / son prix ICI, MSRC 40 l.91-102). `wine` : cargaison à
  *  qualité incertaine. `id` désigne l'offre dans toute la halle : sa cargaison, précédée de son statut sous le manteau ;
- *  `statut` et `nature` : ceux d'une offre de contrebande. Salzenmund 71 l.71-81 */
+ *  `statut` et `nature` : ceux d'une offre de contrebande ; `stockDe` : l'offre dont elle remplace la marchandise et dont
+ *  elle partage la quantité. Salzenmund 71 l.71-81 ; AA 22 l.88 */
 export interface LandOffer {
   id: string;
+  stockDe?: string;
   cargoId: string;
   statut?: string;
   nature?: string;
@@ -222,13 +224,17 @@ export function refusDuMarche(s: Jeu & Partial<CatalogueDeLaPartie>, compagnie: 
   return commerceDuLieu(ici, conditionCtxDe(s)) ? null : { motif: 'sansCommerce', qui: dataLabel(ici.label) };
 }
 
+/** L'offre `id` de `enc` Enc de la cargaison `cargo`, à son prix de base. MSRC 40 l.78-102 */
+function offreAuPrix(id: string, cargo: CargoDef, enc: number, season: Season, market: LandMarketProfile, tirer: TirerAuLot, cat: Catalogue): LandOffer {
+  const prix = landCargoBasePrice(cargo, season, market, (spec) => tirer({ id: `prix-${id}`, label: t('lm.de.prix', { cargaison: cargo.label }), spec, ...(cargo.wine ? { auMJ: true } : {}) }), cat);
+  return { id, cargoId: cargo.id, label: cargo.label, enc, ...prix, wine: !!prix.qualiteSecreteDuVin };
+}
+
 /** L'offre `id` de la cargaison `cargo` : sa quantité puis son prix de base, dont le dé, pour un vin, est celui de sa qualité
  *  secrète et n'est lu que du MJ ; `null` sans quantité. MSRC 40 l.35-41, l.78-102 */
 function tirerLOffre(id: string, cargo: CargoDef, season: Season, market: LandMarketProfile, tirer: TirerAuLot, cat: Catalogue): LandOffer | null {
   const { enc } = rollCargoQuantity(market, (spec) => tirer({ id: `quantite-${id}`, label: t('lm.de.quantite', { cargaison: cargo.label }), spec }));
-  if (enc <= 0) return null;
-  const prix = landCargoBasePrice(cargo, season, market, (spec) => tirer({ id: `prix-${id}`, label: t('lm.de.prix', { cargaison: cargo.label }), spec, ...(cargo.wine ? { auMJ: true } : {}) }), cat);
-  return { id, cargoId: cargo.id, label: cargo.label, enc, ...prix, wine: !!prix.qualiteSecreteDuVin };
+  return enc <= 0 ? null : offreAuPrix(id, cargo, enc, season, market, tirer, cat);
 }
 
 /** Le GÉNÉRATEUR de la halle. MSRC 40 l.21-41 */
@@ -242,12 +248,20 @@ function genererHalle(s: EtatDeLEtal, { compagnie }: ContextesDeLot['land'], tir
   const local = tirer({ id: 'marchand', label: t('lm.de.marchand', { seuil }), spec: DE_CENT }) <= seuil;
   const dePassage = hasCommerce(market, cat) && tirer({ id: 'marchand-de-commerce', label: t('lm.de.marchandDeCommerce', { seuil }), spec: DE_CENT }) <= seuil;
   // Un marqueur de l'Index (`echangeable: false`) n'est pas résolu par `findCargoById`, donc il n'ouvre aucune offre.
-  const cargaisons = new Map((local ? market.produits : []).flatMap((id) => { const cargo = findCargoById(id, cat); return cargo ? [[id, cargo] as const] : []; }));
+  const marchandises = (ids: readonly string[]) => ids.flatMap((id) => findCargoById(id, cat) ?? []);
+  const cargaisons = new Map(marchandises(local ? market.produits : []).map((cargo) => [cargo.id, cargo] as const));
   if (dePassage) {
     const cargo = rollRandomLandCargo(season, (spec) => tirer({ id: 'commerce', label: t('lm.de.commerce'), spec }), cat);
     cargaisons.set(cargo.id, cargo);
   }
-  const offers = [...cargaisons.values()].flatMap((cargo) => tirerLOffre(cargo.id, cargo, season, market, tirer, cat) ?? []);
+  const offers = [...cargaisons.values()].flatMap((cargo) => {
+    const offre = tirerLOffre(cargo.id, cargo, season, market, tirer, cat);
+    if (!offre) return [];
+    // AA 22 l.88
+    return [offre, ...marchandises(cargo.remplacants ?? []).filter((r) => !cargaisons.has(r.id)).map((r) => ({
+      ...offreAuPrix(r.id, r, offre.enc, season, market, tirer, cat), stockDe: offre.id, label: t('lm.remplacant', { cargaison: r.label, remplacee: cargo.label }),
+    }))];
+  });
   // Identité de HALLE (#371) : hôte + décor. Défaut partagé au catalogue `marche` (`lieux-services.json`),
   // surchargé PAR LIEU par le profil de marché — la halle a un visage et une voix comme le marchand.
   const marcheDef = entreeDeLaCollection(cat['lieux-services.json'] ?? [], 'marche', cat);
@@ -517,6 +531,9 @@ function issueDAchatALaHalle(s: Jeu, step: CascadeStep, cat: Catalogue): IssueDu
   return issueDuNegoce(s, step, 'achat', false, cat, offre && termesDAchatALaHalle(s, offre, cat).termes);
 }
 
+/** L'offre dont `o` partage la quantité, elle-même sans remplacée. AA 22 l.88 */
+const stockDe = (o: LandOffer): string => o.stockDe ?? o.id;
+
 /** Conclut l'ACHAT décidé par `decisionDAchatALaHalle` : débité au groupe, CHARGÉ sur le porteur désigné avec son lieu, son
  *  jour et son prix d'achat, offre épuisée. MSRC 40 l.126-128, l.140 ; Salzenmund 71 l.59 */
 function conclureLAchatALaHalle(get: Get, set: Set, a: AchatALaHalle, issue: IssueDuNegoce): Applique {
@@ -531,7 +548,7 @@ function conclureLAchatALaHalle(get: Get, set: Set, a: AchatALaHalle, issue: Iss
   payFromGroup(get, set, d.prix, { motif: 'cargaison' }, cotisationDeLaCompagnie(get(), vueDuMarche(get()).compagnieDuGroupe));
   set({
     ...persistCarriersCargo(get(), [{ carrierId: porteur.id, cargo: loaded.cargo }]),
-    landMarket: { ...st, offers: st.offers.map((o) => o.id === a.offreId ? { ...o, enc: o.enc - a.want } : o).filter((o) => o.enc > 0) },
+    landMarket: { ...st, offers: st.offers.map((o) => stockDe(o) === stockDe(offre) ? { ...o, enc: o.enc - a.want } : o).filter((o) => o.enc > 0) },
   });
   return d.applique;
 }

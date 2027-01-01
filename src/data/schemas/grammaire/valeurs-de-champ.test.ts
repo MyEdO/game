@@ -366,7 +366,7 @@ const NOMMES = [
   // `familleDEnginSchema` (#4574) : la famille d'un engin que lit `removeShipPoste`. MDG 57 l.21, l.29
   // `reparationDeCritique.lieu` : où une avarie de coque se répare. MDG 70 l.80, l.84 ; EDOC 047 l.42
   'caleSeche|atelier',
-  'camp|lanceur',
+  'camp|lanceur|uneOuZone',
   'canon|pierrier',
   'capacite-de-combat|capacite-de-tir',
   // `charKeySchema` (#3606) : les 10 Caractéristiques, nommées par `CHAR_LABELS`.

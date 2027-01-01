@@ -170,4 +170,20 @@ describe("Critique de coque à l'Équipage : le marin encaisse le coup, calculé
     draineCascade(banc.getState, 50, poseSurDeNonTombe(100));
     expect(etat()).toEqual([1, [], 0, []]);
   });
+
+  // MDG 68 l.20 ; LDB 63 l.30
+  it.each(['subir', 'devier'])('héros marin dont la fenêtre suspend le coup (%s) : le Critique d’Équipage et chaque Blessure se disent une fois', (choix) => {
+    const marin = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'Marin', seed: 1 });
+    Object.assign(marin, { id: 'marin', pos: { x: 6, y: 5 }, armour: { ...marin.armour, corps: 2 } });
+    const avant = marin.wounds.current;
+    const att = perso('att'), nav = navire(marin);
+    critiqueDEquipage(1, att, nav, marin, enMelee(att, nav, 44));
+    const joues = draineCascade(banc.getState, 200, (e) => (e.kind === 'localisationDuCoup' ? deDeLaLocalisation('corps') : 1), () => choix);
+    expect(joues, 'chemin : la fenêtre de Déviation').toContain('deviation');
+    const journal = [...banc.getState().battle!.log.map((l) => l.entree), ...banc.getState().journal];
+    expect(journal.filter((e) => e.sorte === 'critiqueDeNavire')).toHaveLength(1);
+    const perdues = faitsDe(journal).flatMap((f) => (f.genre === 'blessures' && f.cible === 'marin' ? [-f.valeur] : []));
+    expect(perdues.length).toBeGreaterThan(0);
+    expect(perdues.reduce((n, v) => n + v, 0), 'les Blessures dites sont les Blessures perdues').toBe(avant - enJeu('marin').wounds.current);
+  });
 });

@@ -126,7 +126,8 @@ import { assiste, soutienDe } from '../../engine/skills';
 import type { SupportDetail, SujetContextualise } from '../../engine/skills';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { actorIn, autresDuLien, inBattleId, porteurParId, acteursEnJeu, porteursDeSorts } from '../monde/combatants';
-import { filtreDeCiblesDuSort, sortARegler } from '../reglagesDIncantation';
+import { choixDeCiblesDuSort, choixDeCiblesRetenu, filtreDeCiblesDuSort, sortARegler } from '../reglagesDIncantation';
+import { memeCase } from '../monde/seating';
 import { garanti } from '../../lib/garanti';
 import { exposeAuxVents, ventsDuLancement, seaMagicContext, ventsAnnonces } from '../combatOrParty';
 import { apercoit } from '../../engine/perception';
@@ -1060,7 +1061,9 @@ function occupantsVises(
   const excludesCaster = spell.target?.kind === 'area' && spell.target.excludesCaster === true;
   const admis = (c: Combatant): boolean => !tempsSuspendu(c) && (c.dead ? viseLesMorts(spell) : !isOutOfAction(c, cat) || (spell.target?.kind === 'area' && !!spell.target.inconscients && hasCondition(c, COND.inconscient)));
   const abrites = zonesDuSort(spell, caster, cat).some((z) => z.abri);
-  return occupants(scene, pool, pose, cat, caster.pos && { forme, origine: caster.pos }, admis)
+  const { centre, cases } = pose;
+  const visee = choixDeCiblesRetenu(choixDeCiblesDuSort(spell.target), choixDeCibles)?.auCentre ? { centre, cases: cases.filter((c) => memeCase(c, centre)) } : pose;
+  return occupants(scene, pool, visee, cat, caster.pos && { forme, origine: caster.pos }, admis)
     .filter((c) => (!excludesCaster || c.id !== caster.id) && !bordQuiSepare(pool, caster, c, cat) && !(abrites && scene && c.pos && aCouvertDuPoint(scene, c, pose.centre, cat)) && viseParLeSort(caster, c, spell, choixDeCibles, { ...ctx, centreDeZone: pose.centre }, cat, lieu));
 }
 

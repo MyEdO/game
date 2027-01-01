@@ -86,6 +86,7 @@ import { apercoit } from '../engine/perception';
 import { campOf } from '../engine/relations';
 import { corpsQuiPorte, depenserLeMouvement, segmentJoue, prendreToutLeMouvement, attackGeomOf, combatGeomOf, pickAttackWeapon } from './mount';
 import { actorIn, inBattleId } from './monde/combatants';
+import { equipageAbstrait } from './shipCrew';
 import { designationOuverte, detenteurDuCiblage } from './targetingHolder';
 import { attaqueDeCle } from '../engine/creatureAttacks';
 import { ouvrirLEtape } from './rollSeam';
@@ -298,10 +299,11 @@ export function batteryBlock(get: Get, ship: Combatant, target: Combatant, side:
   if (eaux.length === quiTirent.length) return { reason: 'los', refus: { motif: eaux[0]! } };
   const voient = piecesQuiVoient(get, ship, side, target);
   const crew = (s.battle?.combatants ?? []).filter((c) => ship.crewIds?.includes(c.id));
+  const abstrait = equipageAbstrait(get, ship);
   const distance = distanceDeCombat(s.scene, ship, target, cat, voileDuLieu(s, ship));
   const metres = sceneMetresPerTile(s.scene);
   const aPortee = (voient.length ? voient : quiTirent).flatMap((poste) => {
-    const portee = porteeDeLaPiece(ship, poste, crew, { merScale: isMerScene(s.scene) }, cat);
+    const portee = porteeDeLaPiece(ship, poste, crew, abstrait, cat);
     const bande = portee ? rangeBandId(distance, portee, metres, ship, target, cat) : undefined;
     return bande === null ? [] : [{ poste, tropProche: !!portee && !!poste.item.minRangeBand && belowMinRangeBand(distance, portee, poste.item.minRangeBand, metres, ship, target, cat) && rangeBandName(distance, portee, metres, ship, target, cat) }];
   });
@@ -312,7 +314,7 @@ export function batteryBlock(get: Get, ship: Combatant, target: Combatant, side:
   if (!postes.length) return { reason: 'range', refus: { motif: 'bordeeHorsPortee', navire: nomDe(ship) } };
   if (!voient.length) return { reason: 'los', refus: { motif: 'ligneDeVueMasquee' } };
   // MDG 72 l.34
-  if (!piecesDuBord(s.scene, s.battle, ship, postes, cat).length) return { reason: 'arc', refus: { motif: 'bordeeSansServant', navire: nomDe(ship) } };
+  if (!piecesDuBord(s.battle, ship, postes, abstrait, cat).length) return { reason: 'arc', refus: { motif: 'bordeeSansServant', navire: nomDe(ship) } };
   return { postes };
 }
 
@@ -326,9 +328,10 @@ function batteryAffordance(get: Get, active: Combatant, target: Combatant): Hove
   const s = get(), cat = catalogueDu(s);
   const side = targetArc(capEnCombat(s, active.id) ?? 'N', directionDesCorps(s.scene, corpsDe(active)!, corpsDe(target)!, cat));
   const crew = (s.battle?.combatants ?? []).filter((c) => active.crewIds?.includes(c.id));
+  const abstrait = equipageAbstrait(get, active);
   const distance = distanceDeCombat(s.scene, active, target, cat, voileDuLieu(s, active));
   const bandes = new Set(block.postes.flatMap((poste) => {
-    const portee = porteeDeLaPiece(active, poste, crew, { merScale: isMerScene(s.scene) }, cat);
+    const portee = porteeDeLaPiece(active, poste, crew, abstrait, cat);
     const bande = portee === null ? null : rangeBandName(distance, portee, sceneMetresPerTile(s.scene), active, target, cat);
     return bande === null ? [] : [bande];
   }));

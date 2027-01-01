@@ -67,6 +67,8 @@ export const magie = {
   'incantation.choixDeCibles.ennemis': 'Ennemis',
   'incantation.choixDeCibles.sansLanceur': 'Tous sauf vous',
   'incantation.choixDeCibles.tous': 'Tous, vous compris',
+  'incantation.choixDeCibles.zone': 'Toute la zone',
+  'incantation.choixDeCibles.une': 'La seule cible visée',
   'incantation.direction.loin': 'À l’opposé du lanceur',
   'incantation.direction.N': 'Nord',
   'incantation.direction.NE': 'Nord-Est',

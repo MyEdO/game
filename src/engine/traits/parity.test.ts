@@ -205,9 +205,7 @@ const DISPATCH = new Set<string>([
   // Rampant (MSRC 45-52) : capability `noRun` (donnée) → `runMultiplier`=0 (budget de Course nul), la Marche
   // reste intacte. Dispatché (capability lue par hasNoRun).
   'rampant',
-  // Salive analgésique (MSRC 45-52) : capability `wakelessBite` (donnée) → le modifier de touche `wake-sleeper`
-  // NE réveille PAS une proie endormie (Inconscient magique) que mord CETTE créature (morsure indolore),
-  // là où toute autre attaque la réveille. Dispatché (capability lue par le modifier).
+  // Salive analgésique : capability `wakelessBite`, lue par le modifier de touche `wake-sleeper`. MSRC 52 l.45
   'salive-analgesique',
   // Métamorphose (Enfant d'Ulric, Middenheim p.116) : le trait `grantsManeuvers` DEUX manœuvres `ciblage:'soi'`
   // (forme hybride / forme humaine) portant les ops `transform`/`endTransform` — bascule de profil DELTA (tableau RAW

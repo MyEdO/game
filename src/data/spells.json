@@ -104291,8 +104291,12 @@
       "kind": "touch"
     },
     "target": {
-      "kind": "count",
-      "n": 1
+      "kind": "area",
+      "span": "diameter",
+      "metres": {
+        "bonusOf": "force-mentale"
+      },
+      "choixDeCibles": "uneOuZone"
     },
     "duration": {
       "kind": "instant"

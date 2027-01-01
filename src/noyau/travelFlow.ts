@@ -475,7 +475,7 @@ function attendreLAube(get: Get, set: Set): void {
 }
 
 /** Halte de NUIT sur la route (fenêtre `repos`, voyage suspendu jusqu'au matin). `travelDay` = le
- *  jour qu'elle clôt. Qui voyage sur l'eau peut dormir à bord (MDG 15 l.9). */
+ *  jour qu'elle clôt. Qui voyage sur l'eau peut dormir à bord. MDG 15 l.9 ; MSRC 37 l.91 */
 function openRouteHalt(get: Get, set: Set, route: MapRoute, travelMarch: string[], travelDay?: TravelRecapDay): void {
   const { travelPlan, catalogue } = get();
   const aFlot = ['fleuve', 'mer'].includes(procedureDeLaVoie(premiereVoie(travelPlan!.mode, catalogue), catalogue));

@@ -64,6 +64,7 @@ export const objets = {
   'lm.de.presence': 'Cargaison sous le manteau (≤ {seuil})',
   'lm.de.statut': 'Statut de la cargaison',
   'lm.de.cargaison': 'Marchandise — {statut}',
+  'lm.remplacant': '{cargaison} (au lieu de : {remplacee})',
   'lm.de.quantite': 'Quantité — {cargaison}',
   'lm.de.prix': 'Prix de base — {cargaison}',
   'lm.sourceTransfert': 'Transfert de cargaison',
