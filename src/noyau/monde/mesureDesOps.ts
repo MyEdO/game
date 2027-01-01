@@ -363,7 +363,7 @@ export const MESURE_DES_OPS: { readonly [K in NomDOpDuCombattant]: MesureDOp<K> 
   chatieLesProfanateurs: 'horsCombat', chain: 'horsCombat', money: 'horsCombat', rabaisDIntermede: 'horsCombat', revelerLeDefaut: 'horsCombat', taillerLObjet: 'horsCombat', confisquer: 'horsCombat',
   ecouler: 'horsCombat', dette: 'horsCombat', identiteDEmprunt: 'horsCombat', prixFeint: 'horsCombat', horsDuMonde: 'horsCombat', feuDuDecor: 'horsCombat', reveler: 'horsCombat',
   concevoir: 'horsCombat', avancerLaCoque: 'horsCombat', conduire: 'horsCombat', jaugeSurete: 'horsCombat', prendreLaSelle: 'horsCombat', prendreLePiedDansLEtrier: 'horsCombat', remonterEnSurface: 'horsCombat', subirUnProbleme: 'horsCombat', attaquesSubies: 'horsCombat', lierLaBete: 'horsCombat', naitreLeFamilier: 'horsCombat', desapprendreLeTrait: 'horsCombat',
-  desertionALaRelache: 'horsCombat', refusDeServir: 'horsCombat', competenceDeBase: 'horsCombat', sortOuvert: 'horsCombat', retraitParDetermination: 'horsCombat',
+  desertionALaRelache: 'horsCombat', refusDeServir: 'horsCombat', competenceDeBase: 'horsCombat', sortOuvert: 'horsCombat', retenirLeSort: 'horsCombat', retraitParDetermination: 'horsCombat',
   vivresAssures: 'horsCombat',
   muerLaMaladie: 'horsCombat', scheduleRespawn: 'horsCombat', intoxicate: 'horsCombat', diseaseTestMod: 'horsCombat',
   incomingTestMod: 'horsCombat', sequelleRefusee: 'horsCombat', coupsDetournes: 'horsCombat', caracteristiqueNulle: 'horsCombat', poserLaSequelle: 'horsCombat', leverLEffetDurable: 'horsCombat', attenuateSymptom: 'horsCombat', aggravateSymptom: 'horsCombat', echecDExposition: 'horsCombat', grantCareerTalent: 'horsCombat', grantCareerSkill: 'horsCombat',

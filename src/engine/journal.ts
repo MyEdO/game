@@ -783,7 +783,7 @@ export type RaisonDuRefus =
   | { motif: 'attelageSousLeMinimum'; vehicule: NomDeDonnee; n: number; minimum: number }
   | { motif: 'beteHorsDEtat'; bete: NomDeDonnee }
   | { motif: 'pasAvecLeGroupe'; geste?: 'embarquer' }
-  | { motif: 'apparenceNonAdmise' | 'apparenceSansCatalogue' | 'rangementNonAdmis' | 'doublureManquante' | 'inajustable' | 'mecanismeBloque' | 'mecanismeLibre' | 'objetHorsDuMonde' | 'poserConjure' | 'objetIncessible' | 'poserSansScene' | 'ramasserHorsDePortee'; objet: NomDeDonnee }
+  | { motif: 'grimoirePlein' | 'grimoireEntame' | 'apparenceNonAdmise' | 'apparenceSansCatalogue' | 'rangementNonAdmis' | 'doublureManquante' | 'inajustable' | 'mecanismeBloque' | 'mecanismeLibre' | 'objetHorsDuMonde' | 'poserConjure' | 'objetIncessible' | 'poserSansScene' | 'ramasserHorsDePortee'; objet: NomDeDonnee }
   | { motif: 'hommeDeMainSEquipe' | 'acheteDeSaSolde'; qui: NomDeDonnee }
   | { motif: 'armureNeVaPas' | 'stowTooBig' | 'bienDeLHomme'; qui: NomDeDonnee; objet: NomDeDonnee }
   | { motif: 'giveSelf' | 'poserHorsDuGroupe'; porteur: NomDeDonnee; objet: NomDeDonnee }
@@ -1008,7 +1008,7 @@ export type RaisonDuRefus =
   | { motif: 'incantationBloquee' | 'priereBloquee'; qui: NomDeDonnee; par: NomDeDonnee }
   | { motif: 'talentDePriereManquant'; qui: NomDeDonnee; talent: 'beni' | 'invocation' }
   | { motif: 'talentSuspendu'; qui: NomDeDonnee; talent: { id: string } }
-  | { motif: 'ventAbsent'; qui: NomDeDonnee; sort: { id: string }; domaine: { id: string } }
+  | { motif: 'ventAbsent' | 'grimoireIllisible'; qui: NomDeDonnee; sort: { id: string }; domaine: { id: string } }
   | { motif: 'talentManquant'; qui: NomDeDonnee; talent: { id: string } }
   | { motif: 'talentRetireParLePeche'; qui: NomDeDonnee; talent: 'beni' | 'invocation'; culte: { id: string }; peche: number; seuil: number }
   | { motif: 'priereImposee'; qui: NomDeDonnee; source: NomDeDonnee }

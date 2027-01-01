@@ -65,7 +65,7 @@ export function apprendreDeLObjet(get: Get, h: Combatant, uid: string, quoi: CeQ
  *  `deja` et celles que `c` verrait (`estEvidente`). ADE II 21 l.49-52 */
 function particularitesASoupconner(item: ItemInstance, c: Combatant, deja: readonly string[], cat: Catalogue): string[] {
   const exclues = new Set([...qualitesDeLObjet(item, cat).map((r) => r.id), ...deja]);
-  return collectionDuCatalogue('qualities', cat).filter((q) => q.subType === 'particularite' && !exclues.has(q.id) && !estEvidente(q.id, c, cat)).map((q) => q.id);
+  return collectionDuCatalogue('qualities', cat).filter((q) => q.subType === 'particularite' && !q.propreA && !exclues.has(q.id) && !estEvidente(q.id, c, cat)).map((q) => q.id);
 }
 
 /** `h` se méprend sur l'objet étudié (`etude`) : un dé désigne chaque Particularité qu'il lui prête à tort, la seule

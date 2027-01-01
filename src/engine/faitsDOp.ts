@@ -497,7 +497,7 @@ const DES_DUNE_OP: { [K in keyof ChampsDOp]: (o: Extract<GameOp, { op: K }>, tar
     ];
   },
   grantTrait: (o, _target, ctx) => desDesCibles(tablesDuTirage(o), catalogueDu(ctx)),
-  // ADE II 21 l.400-414 ; VDM 76 l.21-29
+  // ADE II 21 l.400-414 ; VDM 76 l.21-29, l.81-95
   giveTrapping: (o, _target, ctx, _avant, rang) => {
     const cat = catalogueDu(ctx);
     if (o.target) return [deDeLaCible('cible', o.target.id, cat)];
@@ -505,8 +505,8 @@ const DES_DUNE_OP: { [K in keyof ChampsDOp]: (o: Extract<GameOp, { op: K }>, tar
     const { sortTire } = o;
     if (!sortTire) {
       const fiche = o.objet && (ctx.resolveTrapping?.(o.objet.id) ?? entreeDe('trappings', o.objet.id, cat));
-      if (fiche) ecrireLeGrimoire({ capabilities: fiche.capabilities, trappingId: fiche.id }, (champ, spec) => {
-        des.push({ champ, spec, libelle: t('op.grimoire.de') });
+      if (fiche) ecrireLeGrimoire({ capabilities: fiche.capabilities, trappingId: fiche.id }, (champ, spec, table) => {
+        des.push({ champ, spec, ...(table === undefined ? { libelle: t('op.grimoire.de') } : habillageDeLaTable(table, 0, cat)) });
         return ctx.des?.get(cleDeDe(rang, champ));
       }, cat);
       return des;

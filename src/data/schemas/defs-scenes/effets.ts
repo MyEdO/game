@@ -667,6 +667,7 @@ const controleDeLaSortieEngendree = raffinementDeCatalogue<{ generateur: { id: s
     const dire = (path: string[], message: string) => ctx.addIssue({ code: 'custom', path, message: `engendrer : « ${gen.id} » ${message}` });
     const { genre } = gen.sortie;
     const lie = genre === 'heros' && gen.sortie.avec === true;
+    if (genre === 'grimoire') dire(['generateur'], 'rend un grimoire, qui se tire à la naissance de l’objet');
     if (genre === 'pnj' && entityId === undefined) dire(['entityId'], 'rend un PNJ, « entityId » nomme le personnage qui le devient');
     if (genre !== 'pnj' && entityId !== undefined) dire(['entityId'], 'ne rend pas un PNJ, « entityId » est refusé');
     if (genre !== 'etablissement' && lieu !== undefined) dire(['lieu'], 'ne rend pas un établissement, « lieu » est refusé');

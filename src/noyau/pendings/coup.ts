@@ -20,8 +20,9 @@ import type { ReactionDeBouclier } from './test';
 export type DesDuSort = Readonly<Record<string, number>>;
 
 /** Un Sort tel qu'un lancer le joue : son entrée, ce qu'elle imprime quand une option la change, la lecture du parchemin
- *  qui le porte, l'écrit (`inscription`, son uid) où il s'inscrit au lieu d'être lancé, et ses dés tombés. LDB 47 l.17 ; VDM 74 l.27 */
-export type SortJoue = SpellData & Pick<SpellLike, 'lecture'> & AuxValeursInitiales & { inscription?: string; desDuSort?: DesDuSort };
+ *  qui le porte, l'écrit (`inscription`, son uid) où il s'inscrit au lieu d'être lancé, le grimoire (`grimoire`, son uid) où il est lu, et ses dés tombés.
+ *  LDB 47 l.17, l.21 ; VDM 74 l.27 */
+export type SortJoue = SpellData & Pick<SpellLike, 'lecture'> & AuxValeursInitiales & { inscription?: string; grimoire?: string; desDuSort?: DesDuSort };
 
 /** L'objet porté d'un lancer : où le Sort est lu, grimoire d'un Sort non mémorisé (LDB 47 l.21) ou parchemin
  *  (ADE II 21 l.418), ou l'écrit à achever où il s'inscrit (`inscription`), de mémoire ou au grimoire (VDM 74 l.23-27). */

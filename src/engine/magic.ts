@@ -191,6 +191,8 @@ import {
   ventToujoursAccessible,
   ritualReduction,
   canCastFromGrimoire,
+  carriedGrimoire,
+  niModsAuLivre,
   type RitualReduced,
   casterTalents,
   domaineDeLaFamille,
@@ -1272,7 +1274,7 @@ export function castingNumberOf(
 export function niSansFocalisation(spell: SpellLike, caster: Combatant, env: MagicEnvironment, cat: Catalogue = catalogueDuProcessus(), niMods: readonly CastingNumberMod[] = []): number | undefined {
   const catalogue = spell.id === undefined || spell.lecture ? undefined : entreeDe('spells', spell.id, cat);
   return catalogue && catalogue.cn !== null && canCastFromGrimoire(caster, catalogue, cat)
-    ? niDuSort(catalogue, env, niMods, caster, cat, politiqueDIncantation('niDuGrimoire', cat))
+    ? niDuSort(catalogue, env, niMods, caster, cat, niModsAuLivre(carriedGrimoire(caster, catalogue.id, cat), cat))
     : niDuSort(spell, env, niMods, caster, cat);
 }
 

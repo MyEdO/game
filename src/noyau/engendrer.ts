@@ -216,6 +216,7 @@ function ecrireLaSortie(get: Get, set: Set, gen: Generateur, lus: Des, effet: En
     return [];
   }
   if (sortie.genre === 'etablissement') return ecrireLEtablissement(get, set, { ...gen, sortie }, tirage, effet) ? [] : perdue;
+  if (sortie.genre === 'grimoire') return perdue;
   const ent = refusDEngendrer(get(), effet) === null ? scene?.entities.find((e) => e.id === effet.entityId?.id) : undefined;
   const pnj = ent && avecLePnj(ent, { ...gen, sortie }, tirage, cat);
   if (!scene || !pnj || 'fautes' in pnj) return perdue;

@@ -1421,6 +1421,7 @@ export function objetDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: Fich
         : boutonDeGeste('utiliser', t(g.utiliser.depece ? 'ecran.objet.depecer' : 'ecran.objet.utiliser'), g.utiliser.geste, humanizeRefus(g.utiliser.refus, cat))),
       g.lire && listeDObjet('lire', t('ecran.objet.lire'), g.lire, cat),
       g.ecrire && listeDObjet('ecrire', t('ecran.objet.ecrire'), g.ecrire, cat),
+      g.dechiffrer && listeDObjet('dechiffrer', t('ecran.objet.dechiffrer'), g.dechiffrer, cat),
       g.ranger && listeDObjet('ranger', t('ecran.objet.ranger'), g.ranger, cat),
       g.placer && listeDObjet('placer', t('ecran.objet.placer', { ou: g.placer.ou }), g.placer, cat),
       g.verser && listeDObjet('verser', t('ecran.objet.verser'), g.verser, cat),

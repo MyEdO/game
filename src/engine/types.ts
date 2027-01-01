@@ -1625,6 +1625,8 @@ export interface ItemInstance extends ProprietesIntrinsequesDObjet, Omit<WeaponL
   sortLie?: string;
   /** Grimoire (`isGrimoire`) : ids des Sorts, ou du Rituel, qu'il contient ; absent, le contenu reste à écrire. VDM 76 l.21-29 */
   sortsEcrits?: string[];
+  /** Les Sorts de ce grimoire fermé que son Test étendu a ouverts pour de bon (`sortsLisibles`). VDM 76 l.92, l.94 */
+  sortsDechiffres?: string[];
   /** Les heures de jeu d'où court la recharge de chaque pouvoir usé de CET exemplaire (`decharger`, `engine/recharge.ts`).
    *  ADE II 21 l.463-466, l.479 */
   usagesDePouvoir?: Record<string, number[]>;

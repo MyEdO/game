@@ -597,6 +597,11 @@ export const OPS_DES_OBJETS = {
     appliquer(sansDuree(o), duree);
   },
   detruireLObjet: (o, { target, ctx, cat, emettre, lecteurDe }, rang) => {
+    if (o.vise === 'grimoire') {
+      const fait = ctx.grimoire === undefined ? null : detruireLObjetVise(target, ctx.grimoire, cat);
+      if (fait) emettre(target, fait);
+      return;
+    }
     if (o.vise === 'armeVisee') {
       const arme = ctx.armeVisee;
       if (!arme || !armeADetruire(o, arme, cat)) return;

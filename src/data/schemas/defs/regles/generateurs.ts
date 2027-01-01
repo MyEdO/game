@@ -71,7 +71,7 @@ function apportsJouables({ sorte, offres, apports }: Extract<Sortie, { genre: 'e
 /** Les fautes d'un générateur sous `cat` : une étape lue qui n'est pas antérieure ; une lecture qui cite une rangée
  *  absente ou n'en couvre pas une ; une table non tirable ; une étape dont les tables n'ont pas le même dé ; une sortie
  *  « PNJ » dont une étape ne rend pas ce qu'elle nomme ; une étape facultative lue ailleurs que dans un apport ; un
- *  établissement que ses apports ne sauraient composer (`apportsJouables`). Une étape absente, sa `ref` la refuse. */
+ *  établissement que ses apports ne sauraient composer (`apportsJouables`) ; un grimoire dont une rangée n'a pas sa valeur. Une étape absente, sa `ref` la refuse. */
 function etapesJouables({ etapes, sortie }: Document, dire: Dire, cat: Catalogue): void {
   /** Les ids des rangées que chaque étape peut tirer ; `undefined` : une faute de l'étape les tait. */
   const rangees = new Map<string, ReadonlySet<string> | undefined>();
@@ -132,6 +132,12 @@ function etapesJouables({ etapes, sortie }: Document, dire: Dire, cat: Catalogue
     for (const [i, { etape, parRangee }] of sortie.apports.entries())
       for (const id of Object.keys(parRangee)) connaitre(etape.id, rangees.get(etape.id), id, ['sortie', 'apports', i, 'parRangee', id]);
     return apportsJouables(sortie, dire, cat);
+  }
+  if (sortie.genre === 'grimoire') {
+    for (const [i, { tirage, mod, si }] of etapes.entries()) if (tirage.sur !== 'table' || tirage.table.type !== 'table' || mod || si) dire(['etapes', i], 'une étape de grimoire se tire à plat, sur une table de `tables.json`');
+    for (const champ of ['nombre', 'niMax', 'fonds'] as const) couvrir(sortie[champ].etape.id, sortie[champ].parRangee, ['sortie', champ], 'parRangee');
+    for (const [i, { etape, parRangee }] of sortie.apports.entries()) couvrir(etape.id, parRangee, ['sortie', 'apports', i], 'parRangee');
+    return;
   }
   if (sortie.genre !== 'pnj') return;
   const sansProfil = especesDe(sortie.race.id, ['sortie', 'race']).find((sp) => !sp.profilStandard);

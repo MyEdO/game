@@ -54,6 +54,7 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   regainDeFortune: 'Plafonner le regain de Chance',
   fortuneCorruptrice: 'Chance dépensée corruptrice',
   oublierLeSort: 'Oublier un Sort',
+  retenirLeSort: 'Mémoriser le Sort lancé',
   penalitesDeStatutIgnorees: 'Pénalités de Statut ignorées',
   rabaisDIntermede: 'Un achat d’intermède à moitié prix',
   modificateurDuMarche: 'Modifier les achats pour la prochaine aventure',

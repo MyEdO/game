@@ -42,6 +42,7 @@ export const itemCapabilitiesSchema = nommerChamps(z.strictObject({
   couchage: z.boolean().optional(),
   isRations: z.boolean().optional(),
   isGrimoire: z.boolean().optional(),
+  lisibleSousLeVent: ref('domain').optional(),
   isSpellComponent: z.boolean().optional(),
   prolongeLeContact: z.boolean().optional(),
   lockpicks: z.boolean().optional(),
@@ -66,6 +67,7 @@ export const itemCapabilitiesSchema = nommerChamps(z.strictObject({
   couchage: { label: 'Couchage contre le froid' },
   isRations: { label: 'Rations' },
   isGrimoire: { label: 'Grimoire' },
+  lisibleSousLeVent: { label: 'Lisible sous un Vent', hint: 'Le grimoire ne se lit que là où le Vent de ce Domaine domine' },
   isSpellComponent: { label: 'Composant d’incantation' },
   prolongeLeContact: { label: 'Prolonge le contact d’un Sort' },
   lockpicks: { label: 'Crochets' },
@@ -85,4 +87,4 @@ export const itemCapabilitiesSchema = nommerChamps(z.strictObject({
 });
 
 /** Une capacité de `itemCapabilitiesSchema`, nommée par le libellé de son champ (`skills.tool.capability`). */
-export const capaciteDObjetSchema = enumNomme(tableTotale(itemCapabilitiesSchema.keyof().exclude(['drContreLeFroid', 'placesDAbri', 'accrocheAvec', 'dechargeSurMaladresse']).options, (cle) => metaDesChamps(itemCapabilitiesSchema, { exigees: true })[cle].label));
+export const capaciteDObjetSchema = enumNomme(tableTotale(itemCapabilitiesSchema.keyof().exclude(['drContreLeFroid', 'placesDAbri', 'accrocheAvec', 'dechargeSurMaladresse', 'lisibleSousLeVent']).options, (cle) => metaDesChamps(itemCapabilitiesSchema, { exigees: true })[cle].label));

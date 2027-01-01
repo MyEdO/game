@@ -120,6 +120,7 @@ export function declencherLImparfaite(get: Get, set: SetFn, caster: Combatant, s
   const ctx: PendingMiscastStep = {
     casterId: caster.id, severity: due,
     ...(opts?.sort ? { sort: opts.sort } : {}),
+    ...(opts?.grimoire ? { grimoire: opts.grimoire } : {}),
     ...(opts?.sortSubi ? { sortSubi: opts.sortSubi } : {}),
     ...(mod ? { mod } : {}),
     ...(table === undefined ? {} : { table }),
@@ -158,7 +159,7 @@ export function declencherLImparfaite(get: Get, set: SetFn, caster: Combatant, s
   // tient dans UNE séquence. Hors combat, une séquence d'un autre `purpose` en vol est donc PARQUÉE
   // puis reprise — doctrine du slot, jamais un écrasement.
   pushStep(set, (index) => etapeDImparfaite(get, caster, miscastTableSpec(caster, ctx, `miscast-table-${caster.id}-${index}`, get().catalogue)), 'combat');
-  return { lignes: severity === 'complication' ? lignes : [...lignes, ...emitMiscastTriggered(get, set, caster, ctx.sort)], issue: 'subie' }; // l'Imparfaite EST déclenchée, seule sa ligne reste à tirer
+  return { lignes: severity === 'complication' || severity === 'grimoire' ? lignes : [...lignes, ...emitMiscastTriggered(get, set, caster, ctx.sort)], issue: 'subie' }; // l'Imparfaite EST déclenchée, seule sa ligne reste à tirer
 }
 
 /** DÉNOUEMENT de l'étape à table (applier `tableDIncantationImparfaite`) : ops immédiats et expiation
@@ -193,6 +194,7 @@ function finishMiscast(get: Get, set: SetFn, caster: Combatant, ctx: PendingMisc
     catalogue: cat,
     ...(ctx.divinite ? { divinite: ctx.divinite } : {}),
     ...(ctx.sort ? { sortDuContrecoup: ctx.sort } : {}),
+    ...(ctx.grimoire ? { grimoire: ctx.grimoire } : {}),
     ...(ctx.dr === undefined ? {} : { issue: issueDeMarge(ctx.dr) }),
     ...crochetsDeCorruption(get, set), ...crochetsDeBlessure(get, set), ...campAdvantageHooks(get), ...crochetDuSol(get, set),
     ...crochetsDInvocation(get, set), ...crochetDePoussee(get, set), ...crochetDeZone(get, set), onChoixDOp: crochetDuChoixDOp(get, set),
@@ -244,7 +246,7 @@ function finishMiscast(get: Get, set: SetFn, caster: Combatant, ctx: PendingMisc
   const affichee = agitEnHeros(get(), caster) && !ctx.suppressReveal;
   if (affichee) {
     const colere = severity === 'colere';
-    const title = tr(colere || severity === 'complication' ? LIBELLE_DE_GRAVITE[severity] : 'step.incantationImparfaite');
+    const title = tr(severity === 'mineure' || severity === 'majeure' ? 'step.incantationImparfaite' : LIBELLE_DE_GRAVITE[severity]);
     // Charge riche `reveal` (table : dé + lignes) — comme le Critique ; le dé reste observable (Péché +10).
     const reveal: RevealEntry = { kind: 'incantationImparfaite', title, dice: tirage.jet, lines: revealLines, subjectId: caster.id };
     // FOLD : l'Imparfaite/Colère est une ÉTAPE de la cascade d'incantation ACTIVE (parité avec le
@@ -255,7 +257,7 @@ function finishMiscast(get: Get, set: SetFn, caster: Combatant, ctx: PendingMisc
     // (`revealToStep`) monte l'étape ; l'en-tête de la RANGÉE est plus court que le titre de la
     // charge, et son icône dit la sévérité — d'où les deux surcharges.
     pushCombatStep(set, (index) => revealToStep(reveal, index, {
-      label: colere || severity === 'complication' ? title : tr('step.imparfaite'),
+      label: severity === 'mineure' || severity === 'majeure' ? tr('step.imparfaite') : title,
       icon: colere ? 'magie/puissance' : 'feu/explosif',
       faits: faitsDe(lines),
     }));

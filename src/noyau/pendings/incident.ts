@@ -33,6 +33,8 @@ export interface PendingMiscastStep {
   /** Le Sort incanté ou focalisé : son Domaine résout les rangées à `domainTable`, ses ops le nomment
    *  (`OpsCtx.sortDuContrecoup`). VDM 10 l.239 ; CRB 070 l.193, l.208 */
   sort?: string;
+  /** L'uid du grimoire où ce Sort est lu (`SortJoue.grimoire`). VDM 10 l.262 ; VDM 76 l.36 */
+  grimoire?: string;
   /** Le Sort que le lanceur subit au lieu de tirer sur la table (`SpellData.imparfaite`). TOS 28 l.33 */
   sortSubi?: { id: string };
   /** Modificateur du jet, sauf des relances. CRB 070 l.63, l.184 */

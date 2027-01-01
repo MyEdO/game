@@ -132,6 +132,7 @@ import type { DispellableSpell } from '../engine/dispel';
 import { sortsAussiSansTest, sortsDisponibles } from '../engine/sortsDuPnj';
 import { parcheminsSus } from '../engine/lecture';
 import { nomDuSort, refusDeLireAuGrimoire, sortsDuGrimoire } from '../engine/grimoire';
+import { magieDuLieu } from './magieDuLieu';
 import { combatAdvantageSkills } from '../engine/skillCombatApps';
 import { activeCombatant } from './combat/arme';
 import { secoursALaCoque } from './combat/secoursALaCoque';
@@ -540,10 +541,10 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
     const spell = entreeDe('spells', ctx.args?.spellId, catalogueDu(ctx));
     return verdict(spell ? refusDIncantationLibre(ctx.battle, ctx.active, spell, catalogueDu(ctx)) : null);
   },
-  /** Les mains que prend le Sort de la case s'il se lit au grimoire (`refusDeLireAuGrimoire`). LDB 47 l.21 */
+  /** Les mains que prend le Sort de la case s'il se lit au grimoire, et le Vent qu'exige le livre (`refusDeLireAuGrimoire`). LDB 47 l.21 ; VDM 76 l.66 */
   'mains-pour-le-grimoire': (ctx) => {
     const spell = entreeDe('spells', ctx.args?.spellId, catalogueDu(ctx));
-    return verdict(spell ? refusDeLireAuGrimoire(ctx.active, spell, true, catalogueDu(ctx)) : null);
+    return verdict(spell ? refusDeLireAuGrimoire(ctx.active, spell, true, () => magieDuLieu(garanti(ctx.state, spell.id, 'état du lieu'), ctx.active), catalogueDu(ctx)) : null);
   },
   coop: ({ netMode }) => (netMode && netMode !== 'local' ? ok : no({ motif: 'localGame' })),
   /** ÉQUIPAGE de poussée SUFFISANT — verdict de la source unique (`pushSlot.undercrew`, seuil

@@ -227,11 +227,11 @@ export const DECLARATIONS_D_OPS = {
   breakBlade: nommerChamps(z.strictObject({ op: z.literal('breakBlade') }), { op: { label: "opération" } }),
   /** LDB 41 l.170 ; CRB 066 l.175 */
   critTwice: nommerChamps(z.strictObject({ op: z.literal('critTwice'), auProchain: z.literal(true).optional() }), { op: { label: "opération" }, auProchain: { label: 'la prochaine Blessure critique seulement', hint: 'Absent : toutes, tant que dure l’effet' } }),
-  /** L'objet de l'événement est détruit : l'arme adverse du Test, `magique` pour la seule arme magique, ou l'objet que le porteur
-   *  utilise. DPG 34 l.85, l.431 */
+  /** L'objet de l'événement est détruit : l'arme adverse du Test, `magique` pour la seule arme magique, l'objet que le porteur
+   *  utilise, ou le grimoire où il lisait le Sort du contrecoup (`OpsCtx.grimoire`). DPG 34 l.85, l.431 ; VDM 76 l.44 */
   detruireLObjet: nommerChamps(z.strictObject({
     op: z.literal('detruireLObjet'),
-    vise: enumNomme({ armeVisee: 'l’arme employée au Test', objetUtilise: 'l’objet utilisé' }),
+    vise: enumNomme({ armeVisee: 'l’arme employée au Test', objetUtilise: 'l’objet utilisé', grimoire: 'le grimoire où le Sort est lu' }),
     magique: z.literal(true).optional(),
   }), { op: { label: "opération" }, vise: { label: "objet détruit" }, magique: { label: "seulement s’il est magique" } }),
   /** CRB 021 l.195 : `saisie`, l’auteur saisit au vol l’arme perdue, dans sa main libre sinon son inventaire. */
@@ -2324,12 +2324,16 @@ export const DECLARATIONS_D_OPS = {
   /** Chaque point de Chance dépensé par le porteur lui donne 1 Point de Corruption, jusqu'à la fin de la séance ; à `points`, il gagne
    *  ces points au-delà de son maximum, eux seuls corrompent, et ceux qui restent alors sont perdus. CRB 070 l.203 ; LDB 46 l.75 */
   fortuneCorruptrice: nommerChamps(z.strictObject({ op: z.literal('fortuneCorruptrice'), points: formulaSchema.optional() }), { op: { label: "opération" }, points: { label: "Points de Chance accordés", hint: "Eux seuls corrompent ; vide : tout Point de Chance dépensé", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } } }),
+  /** Le porteur mémorise le Sort du contrecoup (`OpsCtx.sortDuContrecoup`), sans frais ni Talent à prendre. VDM 76 l.40 */
+  retenirLeSort: nommerChamps(z.strictObject({ op: z.literal('retenirLeSort') }), { op: { label: "opération" } }),
   /** Le porteur oublie un Sort qu'il connaît : celui qu'il lançait (`OpsCtx.sortDuContrecoup`), `sort`, ou l'un des siens tiré
-   *  au sort (`auHasard`), à jamais ou pendant `durationDays`. CRB 070 l.208 ; EDOC 104 l.116 ; TT 11 l.80 */
-  oublierLeSort: nommerChamps(z.strictObject({ op: z.literal('oublierLeSort'), spell: ref('spell').optional(), auHasard: z.literal(true).optional(), ecrits: z.literal(true).optional(), durationDays: formulaSchema.optional() })
+   *  au sort (`auHasard`), à jamais ou pendant `durationDays` ; `page` : le Sort lancé quitte aussi le grimoire où il le lisait (`OpsCtx.grimoire`).
+   *  CRB 070 l.208 ; EDOC 104 l.116 ; TT 11 l.80 ; VDM 10 l.262 ; VDM 76 l.43 */
+  oublierLeSort: nommerChamps(z.strictObject({ op: z.literal('oublierLeSort'), spell: ref('spell').optional(), auHasard: z.literal(true).optional(), ecrits: z.literal(true).optional(), page: z.literal(true).optional(), durationDays: formulaSchema.optional() })
     .refine((o) => !o.auHasard || (!o.spell && !o.ecrits), { path: ['auHasard'], message: 'Un Sort tiré au sort (« auHasard ») ne se nomme pas (« spell ») et n’efface aucun écrit (« ecrits »)' })
-    .refine((o) => o.durationDays === undefined || !o.ecrits, { path: ['durationDays'], message: 'Un écrit effacé (« ecrits ») l’est sans terme.' }), {
-    op: { label: "opération" }, spell: { label: 'Sort', hint: 'Absent : le Sort lancé' }, auHasard: { label: 'l’un des siens, au hasard' }, ecrits: { label: 'écrits compris', hint: 'Les écrits du porteur où ce Sort est inscrit sont détruits' },
+    .refine((o) => o.durationDays === undefined || !o.ecrits, { path: ['durationDays'], message: 'Un écrit effacé (« ecrits ») l’est sans terme.' })
+    .refine((o) => !o.page || (!o.spell && !o.auHasard && !o.ecrits && o.durationDays === undefined), { path: ['page'], message: 'La page qui brûle (« page ») est celle du Sort lancé, seule et sans terme.' }), {
+    op: { label: "opération" }, spell: { label: 'Sort', hint: 'Absent : le Sort lancé' }, auHasard: { label: 'l’un des siens, au hasard' }, ecrits: { label: 'écrits compris', hint: 'Les écrits du porteur où ce Sort est inscrit sont détruits' }, page: { label: 'page du grimoire comprise', hint: 'Le grimoire où il lisait ce Sort le perd' },
     durationDays: { ...META_DE_DUREE_D_OBJET.durationDays, hint: 'Absente : à jamais' },
   }),
   /** Tout ce que l'objet `origine`, le Sort `sort` ou chacun des objets `magiques` du porteur a posé sur lui se tait pour la

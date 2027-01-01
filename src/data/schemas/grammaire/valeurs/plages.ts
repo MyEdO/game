@@ -305,5 +305,5 @@ export const spellDurationSchema = z.discriminatedUnion('kind', [
   valeurSpecialeDeSortSchema,
 ]);
 
-/** La gravité d'un tirage. LDB 46 l.34, l.60 ; LDB 40 l.54 ; ADE II 21 l.162, l.448 ; TOS 27 l.19 */
-export const graviteDuTirageSchema = enumNomme({ mineure: 'mineure', majeure: 'majeure', colere: 'Colère des dieux', complication: 'Complication magique' } satisfies Record<MiscastSeverity, string>);
+/** La gravité d'un tirage. LDB 46 l.34, l.60 ; LDB 40 l.54 ; ADE II 21 l.162, l.448 ; TOS 27 l.19 ; VDM 76 l.36 */
+export const graviteDuTirageSchema = enumNomme({ mineure: 'mineure', majeure: 'majeure', colere: 'Colère des dieux', complication: 'Complication magique', grimoire: 'Grimoire' } satisfies Record<MiscastSeverity, string>);

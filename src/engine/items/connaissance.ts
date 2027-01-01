@@ -7,7 +7,7 @@ import type { CibleEnVue } from '../ruleRefs';
 import type { ConnaissanceDObjet } from '../faits';
 import type { TrappingData } from '../../data/schemas/trappings.types';
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
-import { qualitesImprimees } from '../../data/schemas/catalogue/objets';
+import { avecLaQualite, qualitesImprimees } from '../../data/schemas/catalogue/objets';
 import { garanti } from '../../lib/garanti';
 import { niveauDuTalent } from '../talentsPossedes';
 
@@ -28,13 +28,20 @@ const ficheDe = (q: Pick<QualityInstance, 'id'>, cat: Catalogue) => entreeDe('qu
 
 const estParticularite = (fiche: FicheDeQualite): boolean => fiche?.subType === 'particularite';
 
-/** La Qualité est-elle de la magie, une rune ou une Particularité d'artefact ? */
-const estDArtefact = (fiche: FicheDeQualite): boolean => estParticularite(fiche) || !!fiche?.rune || !!fiche?.capabilities?.objetMagique;
+/** La Qualité est-elle de la magie, une rune ou une Particularité d'artefact ; jamais celle d'un objet ordinaire (`propreA`). VDM 76 l.66 */
+const estDArtefact = (fiche: FicheDeQualite): boolean => (estParticularite(fiche) && !fiche?.propreA) || !!fiche?.rune || !!fiche?.capabilities?.objetMagique;
 
 /** La Qualité `q` posée sur un objet non identifié : tue, sauf d'un aspect que la magie ne donne pas. ADE II 21 l.41, l.165 */
 export function poseeSurLInconnu(q: QualityInstance, cat: Catalogue): QualityInstance {
   const fiche = ficheDe(q, cat);
   return fiche?.aspect && !estDArtefact(fiche) ? q : { ...q, tue: true };
+}
+
+/** `it` né avec les Particularités `ids` de son genre (`propreA`) : celles qui se voient sont sues, les autres tues. VDM 76 l.83-95 */
+export function avecSesParticularites<T extends Partial<Pick<ItemInstance, 'qualities' | 'identified'>>>(it: T, ids: readonly string[], cat: Catalogue): T {
+  if (!ids.length) return it;
+  const qualities = ids.reduce<QualityInstance[]>((lues, id) => avecLaQualite(lues, poseeSurLInconnu({ id }, cat), cat), it.qualities ?? []);
+  return { ...it, qualities, ...(it.identified !== false && qualities.some((q) => q.tue) ? { particularitesTues: true } : {}) };
 }
 
 /** Le nom que porte un objet de fiche `fiche` tant qu'il n'est pas identifié, quand il tait le sien : celui de son genre d'artefact. ADE II 21 l.25-36, l.41 */

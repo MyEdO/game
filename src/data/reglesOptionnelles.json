@@ -2300,7 +2300,21 @@
     "min": 0,
     "max": 100,
     "step": 5,
-    "hint": "Chance, en pour cent, qu’un grimoire trouvé, acheté ou fabriqué contienne un Rituel plutôt que quatre Sorts d’un même Domaine."
+    "hint": "Chance, en pour cent, qu’un grimoire trouvé, acheté ou fabriqué contienne un Rituel plutôt que des Sorts."
+  },
+  {
+    "id": "grimoire-sorts-max",
+    "type": "reglesOptionnelles",
+    "label": "Sorts qu’un grimoire peut contenir",
+    "citation": "VDM 76 l.21",
+    "maison": "Le livre dit qu’un grimoire contient « généralement quatre Sorts » et sa table des grimoires aléatoires en porte jusqu’à six (VDM 76 l.95), sans fixer de limite à qui en copie. Par défaut, un héros n’écrit pas au-delà de six Sorts. Valeur maison révisable.",
+    "group": "Magie",
+    "kind": "param",
+    "default": 6,
+    "min": 1,
+    "max": 20,
+    "step": 1,
+    "hint": "Nombre de Sorts au-delà duquel un héros n’en copie plus dans un grimoire. Un Rituel occupe un livre à lui seul."
   },
   {
     "id": "magie-vdm-environnementale",

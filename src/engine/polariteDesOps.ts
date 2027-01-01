@@ -85,7 +85,7 @@ const POLARITE_DES_OPS: { readonly [K in NomDOpDuCombattant]: Polarite | ((op: E
   premierCoupAmorti: 'benefique', multiplieLesSorts: 'benefique', imparfaiteMineureIgnoree: 'benefique', dissipeParForceMentale: 'benefique', dissipationSansPortee: 'benefique',
   imposeLeDe: 'benefique', maladresseEvitable: 'benefique', blessuresContreDR: 'benefique', grantCareerSkill: 'benefique', grantCareerTalent: 'benefique', ouvrirDesTalents: 'benefique',
   grantTalent: 'benefique', fuiteSansRiposte: 'benefique', reduceDiseaseDays: 'benefique', suppressSymptom: 'benefique', remedeDeMaladie: 'benefique', giveTrapping: 'benefique',
-  castWard: 'benefique', gesteOffert: 'benefique', grantWeapon: 'benefique',
+  castWard: 'benefique', retenirLeSort: 'benefique', gesteOffert: 'benefique', grantWeapon: 'benefique',
   manoeuvreOfferte: 'benefique', prolongerLEffet: 'benefique', donnerUnOrdre: 'benefique', localisationAbsente: 'benefique', localisationVisee: 'benefique', sensDeLaMagie: 'benefique', penitenceAchevee: 'benefique',
   ouvrageEnCours: 'benefique', magieSure: 'benefique', decalageDeMeteo: 'benefique', decalageDeSite: 'benefique', determinationAuTestEtendu: 'benefique', drDeFocalisationDouble: 'benefique', relanceTenue: 'benefique',
   breakBlade: 'hostile', detruireLObjet: 'hostile', interruptFocus: 'hostile', quitterLaRencontre: 'hostile', incantationImparfaite: 'hostile', oups: 'hostile', desarconner: 'hostile',

@@ -63,6 +63,7 @@ import {
   groupeDeSymptomesSchema,
   ordreAuxEffrayesSchema,
 } from '../../grammaire/mecanique/tests';
+import { copieDeSortSchema } from '../../grammaire/mecanique/usages';
 import { conditionSurLaVue } from '../../grammaire/mecanique/conditions';
 import { gesteDeRegleSchema } from '../../grammaire/gesteDeRegle';
 import { campSchema, sensDuJetonSchema, quantiteDuTestSchema } from '../../grammaire/mecanique/valeursDOp';
@@ -166,7 +167,7 @@ export const VARIANT_RESOLVED_FIELDS = ['descRef', 'source', 'rangees', 'tests',
   'momentDeLaRecuperation', 'soinDesAnimauxParSoinAuxAnimaux', 'maladresseDuSoin', 'plaiesOuvertes', 'augmentationExigee',
   'penaliteDEchec', 'chuteSansCritique', 'reductionDeChute', 'degatsDeChute', 'sautAuMouvement', 'nage', 'courant', 'desarconnement', 'calmeDeLaMonture', 'plancherDuSoin', 'protegesDuSoin', 'soinAuRepos', 'opinionsExtremes', 'fourrage', 'camp', 'obstaclesDePoursuite', 'courseComplexe', 'epreuvesDePoursuite', 'gains', 'allure', 'avantLeTir', 'perdueATout', 'cibleRetenue', 'defenseRenoncable',
   'puissanceTotale', 'forceIneluctableExigeLeNi', 'magieMineureSimple', 'composant', 'malepierreEpuisable', 'sansMalepierre', 'drApresContreSort',
-  'niDuGrimoire', 'grimoireSurincante', 'influenceCorruptrice', 'contactDeLAllie', 'contactPar', 'table', 'plafond', 'reserve', 'perteDeFocalisation', 'etatInterrompt', 'drDeSonPropreSort', 'reparation', 'drParNiveau'] as const;
+  'niDuGrimoire', 'grimoireSurincante', 'copieDeSort', 'influenceCorruptrice', 'contactDeLAllie', 'contactPar', 'table', 'plafond', 'reserve', 'perteDeFocalisation', 'etatInterrompt', 'drDeSonPropreSort', 'reparation', 'drParNiveau'] as const;
 
 const doc = document(
   'regles',
@@ -275,6 +276,8 @@ const doc = document(
     niDuGrimoire: z.array(castingNumberModSchema).optional(),
     /** CRB 070 l.123 */
     grimoireSurincante: z.boolean().optional(),
+    /** `null` : une variante sans les règles des grimoires de VDM 76. VDM 76 l.30-31 */
+    copieDeSort: copieDeSortSchema.nullable().optional(),
     /** LDB 46 l.92 ; VDM 10 l.157 ; CRB 070 l.127-129 */
     influenceCorruptrice: influenceCorruptriceSchema.optional(),
     contrecoupDuChaos: contrecoupSchema.optional(),
@@ -405,6 +408,7 @@ const doc = document(
     drApresContreSort: { label: 'DR après un Contre-sort perdu', hint: 'Le DR que garde le Sort que le Contre-sort n’a pas dissipé' },
     niDuGrimoire: { label: 'NI au grimoire', hint: 'Les modificateurs du NI d’un Sort lu au grimoire' },
     grimoireSurincante: { label: 'Surincantation au grimoire', hint: 'Vrai : un Sort lu au grimoire se surincante' },
+    copieDeSort: { label: 'Copie d’un Sort', hint: 'Ce que demande d’écrire un Sort ou un Rituel dans un grimoire' },
     contrecoupDuChaos: { label: 'Contrecoup des Sorts du Chaos', hint: 'Ce que lancer ou focaliser un Sort du Chaos fait risquer au lanceur, sous sa règle optionnelle' },
     influenceCorruptrice: { label: 'Influence corruptrice', hint: 'Ce que fait la proximité d’une Influence corruptrice au Test d’Incantation ou de Focalisation' },
     table: { label: 'Table de Surincantation', hint: 'La table où se dépense le surplus d’un Sort, colonne Dégâts comprise ; absente : un pas par +2 DR, et le DR s’ajoute aux Dégâts d’un Projectile magique' },
@@ -443,7 +447,7 @@ const doc = document(
   {
     exiges: ['desc', 'source'],
     variantes: VARIANT_RESOLVED_FIELDS,
-    nullables: ['drParNiveau'],
+    nullables: ['drParNiveau', 'copieDeSort'],
     affinerEntree: (entree) => entree.superRefine((regle, ctx) => {
       const duStatut = (regle.variantOf ?? regle.id) === REGLE_DU_STATUT;
       if (regle.opinionsExtremes && !duStatut) ctx.addIssue({ code: 'custom', path: ['opinionsExtremes'], message: `\`opinionsExtremes\` ne se lit que sur la règle « ${REGLE_DU_STATUT} ».` });

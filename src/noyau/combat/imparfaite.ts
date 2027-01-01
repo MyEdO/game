@@ -191,7 +191,7 @@ export function pecheDuTirage(caster: Combatant, { severity, peche }: Pick<Pendi
 }
 
 export type OptionsDeLImparfaite = { suppressReveal?: boolean; componentDowngrade?: boolean; toutesMajeures?: true; sort?: string; mod?: number; targetIds?: string[]; divinite?: string; horsDuTest?: boolean; sansRemede?: true; domaineDesImparfaites?: string }
-  & Pick<PendingMiscastStep, 'dr' | 'inscription' | 'corruptionParTirage' | 'epargneDeCorruption' | 'composantJusqua' | 'sujets' | 'sortSubi' | 'peche'>;
+  & Pick<PendingMiscastStep, 'dr' | 'grimoire' | 'inscription' | 'corruptionParTirage' | 'epargneDeCorruption' | 'composantJusqua' | 'sujets' | 'sortSubi' | 'peche'>;
 
 /** Ceux de `sujets` autres que `caster`. */
 export const autresSujets = (caster: Combatant, sujets: readonly string[] | undefined): string[] | undefined => sujets?.filter((id) => id !== caster.id);

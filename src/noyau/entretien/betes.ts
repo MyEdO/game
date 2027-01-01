@@ -1,4 +1,4 @@
-/** Les bêtes suivies : pitance, écurie, soins et nuits. */
+/** Les bêtes suivies : pitance, écurie et soins. */
 import { type Entretien, absent, entretienDesPlaies, recuperer, vecuParLaCompagnie, vivant } from './faits';
 import { type PlaceDeLaBete, lieuALaBorne, membresAuLogement, placesDesBetes } from '../lieuDeLaReserve';
 import { entreeDe, regle } from '../../data/schemas/catalogue/catalogue';
@@ -7,7 +7,7 @@ import { noterPourLaBete, payerLEcurie } from './carnets';
 import { toBrass } from '../../engine/money';
 import type { Combatant, UpkeepDeferTest } from '../../engine/types';
 import { lignesDEntretien } from './lignes';
-import { nuitDuDormeur, reposeDepuisLAube } from '../../engine/rest';
+import { reposeDepuisLAube } from '../../engine/rest';
 import { differe, testDeLaBeteNegligee } from './tests';
 import { betesALEntretien, inBattleId, porteurParId, possessionsDesBetesTouchees } from '../monde/combatants';
 import type { Logement } from '../etat';
@@ -38,9 +38,6 @@ const acheterLesPitances = (ent: Entretien, jour: number, betes: readonly PlaceD
     (noterPourLaBete(ent, ent.pitances, bete, toBrass(prix)) ? payees : sansPitance).add(p.uid);
   }
   return { payees, sansPitance };
-};
-export const dormirLaBete = (ent: Entretien, b: Combatant, d: number): void => {
-  ent.lines.push(...lignesDEntretien(nuitDuDormeur(b, differe(ent.get, ent.set, b, d, ent.opts.onDeferTest, ent.cat), { jour: d - 1 }, ent.cat), b.id));
 };
 export const idsDesBetesDuGroupe = (ent: Entretien): ReadonlySet<string> => new Set(betesALEntretien(ent.get()).map((b) => b.id));
 /** Les bêtes suivies qui vivent ce jour (`absent`), chacune à sa place à la borne `minute`, la réserve relue. */

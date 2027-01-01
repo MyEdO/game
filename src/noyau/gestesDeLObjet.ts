@@ -2,7 +2,7 @@
  * LES GESTES D'UN OBJET (#3328) — ce qu'un porteur peut faire d'un de ses objets depuis sa fiche, chaque geste écrit en
  * verbe du noyau, et ce qui le ferme maintenant : le porter (`equiperLObjet`), le tenir dans une main du set désigné ou actif
  * (`garnirLaPanoplie`), le ranger dans un contenant ou l'en sortir (`rangerLObjet`), choisir où l'arme se range hors des mains (`poserLeRangement`), y verser une dose de poison (`verserLaDose`), lier un objet de sorcier à un Domaine ou un composant à un Sort (`designerLObjet`), le nourrir chaque matin (`nourrirLObjet`), libérer son occupant (`libererLOccupant`), le donner à un porteur à ses côtés
- * (`transmettreLObjet`), le poser au sol (`poserLObjet`), l'utiliser (`utiliserLObjet`), lancer le Sort qu'on y lit (`incanterLeSort`), y écrire un Sort (`ecrireLeParchemin`, puis `incanterLeSort` sur l'écrit à achever), l'évaluer ou le détecter (`evaluerLObjet`), le réparer
+ * (`transmettreLObjet`), le poser au sol (`poserLObjet`), l'utiliser (`utiliserLObjet`), lancer le Sort qu'on y lit (`incanterLeSort`), y écrire un Sort (`ecrireLeSort`, puis `incanterLeSort` sur l'écrit à achever) ou en rendre un lisible (`ecrireLeSort`), l'évaluer ou le détecter (`evaluerLObjet`), le réparer
  * soi-même ou l'ajuster à son porteur (`reparerParLeMetier`), en réparer ou en forcer le mécanisme bloqué (`reparerLeMecanisme`,
  * `forcerLeMecanisme`), en ouvrir ou fermer la visière (`basculerLaVisiere`), en réveiller une rune capricieuse (`reveillerLaRune`). Chaque refus est le verdict
  * que le verbe applique. Lecteur PUR, lu par la fiche de personnage et par les
@@ -74,6 +74,7 @@ import { refusDeReparerParLeMetier } from './reparationFlow';
 import { refusDeForcerLeMecanisme, refusDeReparerLeMecanisme } from './usureDArmure';
 import { dayIndex } from '../engine/clock';
 import { nomDuPorteur, refusDePoser } from './objetsAuSol';
+import { offreDeLaCopie, offreDuDechiffrement } from './ecritureDeParchemin';
 import { actorIn } from './monde/combatants';
 import { herosHorsScene } from './compagnies';
 import { refusDEquiperLHomme, refusDePrendreALHomme } from './lieutenants';
@@ -123,8 +124,10 @@ export interface GestesDeLObjet {
   /** Un parchemin d'un héros, que le groupe connaît (`parcheminDe`, `modeleSu`) : chaque membre du groupe sur qui un de ses Sorts se lance. ADE II 21 l.418 ; LRCC 21 l.334 */
   lire: GesteAChoix<Combatant> | null;
   /** Un support vierge d'un héros (`ecritureSur`) : chaque Sort qu'il peut y lier (`sortsLiables`) ; un écrit à achever :
-   *  le Sort qu'il y lance pour l'inscrire. VDM 74 l.19-27 */
+   *  le Sort qu'il y lance pour l'inscrire ; un grimoire : chaque Sort qu'il peut y copier (`offreDeLaCopie`). VDM 74 l.19-27 ; VDM 76 l.30-31 */
   ecrire: GesteAChoix<EntreeDuDataset<'spells'>> | null;
+  /** Un grimoire fermé d'un héros : chaque Sort encore à ouvrir (`offreDuDechiffrement`). VDM 76 l.92, l.94 */
+  dechiffrer: GesteAChoix<EntreeDuDataset<'spells'>> | null;
   /** Un objet non identifié d'un héros, refusé tant que court le délai de son Évaluation manquée (`refusDEvaluation`). */
   evaluer: GesteFermable | null;
   /** Un objet non identifié d'un héros, jamais détecté (LDB 10 l.334). */
@@ -148,7 +151,7 @@ export interface GestesDeLObjet {
 /** Aucun geste : l'objet hors du monde n'offre que d'en être retiré (`refusHorsDuMonde`). VDM 51 l.246 */
 const SANS_GESTE: Omit<GestesDeLObjet, 'poser'> = {
   porter: null, mains: null, ranger: null, placer: null, verser: null, nourrir: null, liberer: null, sortir: null, donner: null, utiliser: null, lire: null, lier: null,
-  ecrire: null, evaluer: null, detecter: null, reparer: null, ajuster: null, mecanisme: null, visiere: null, lampe: null, reveiller: null, emporte: [],
+  ecrire: null, dechiffrer: null, evaluer: null, detecter: null, reparer: null, ajuster: null, mecanisme: null, visiere: null, lampe: null, reveiller: null, emporte: [],
 };
 
 /** Les gestes de l'objet `uid` du porteur `porteurId` (`resolveCarrier` : un membre de la compagnie du groupe ou une possession),
@@ -209,6 +212,8 @@ export function gestesDeLObjet(
   const prisme = hero ? entreeDe('trappings', it.trappingId, cat)?.refraction : undefined;
   const vierge = hero && ecritureSur(it, cat);
   const aAchever = hero && it.ebauche ? entreeDe('spells', it.spec, cat) : undefined;
+  const copie = hero && offreDeLaCopie(s, hero, it);
+  const dechiffrement = hero && offreDuDechiffrement(s, hero, it);
   const inscription = hero && aAchever ? gesteDIncantation(s, hero.id, aAchever.id, hero.id, uid) : null;
   const aRetenir = hero && it.etat?.esprit ? sortsLiables(hero, cat).filter((x) => retientLeSort(it, x, cat)) : [];
   const range = rangementDeLObjet(it, cat);
@@ -232,9 +237,11 @@ export function gestesDeLObjet(
       refus: verrou ?? (lectures.some((l) => !l.refus) ? null : lectures.find((l) => l.cible.id === hero.id)?.refus ?? null),
       choix: lectures.filter((l) => !l.refus).map(({ cible, libelle, geste }) => ({ cible, libelle, geste })),
     } : null,
-    ecrire: vierge ? { refus: verrou ?? refusDEcrire(hero, vierge.ecriture, undefined, cat), choix: sortsLiables(hero, cat).map((x) => ({ cible: x, libelle: dataLabel(x.label), geste: { verbe: 'ecrireLeParchemin', args: [uid, x.id] } })) }
+    ecrire: vierge ? { refus: verrou ?? refusDEcrire(hero, vierge.ecriture, undefined, cat), choix: sortsLiables(hero, cat).map((x) => ({ cible: x, libelle: dataLabel(x.label), geste: { verbe: 'ecrireLeSort', args: [uid, x.id] } })) }
       : inscription && aAchever ? { refus: inscription.refus, choix: [{ cible: aAchever, libelle: dataLabel(aAchever.label), geste: inscription.geste }] }
+      : copie ? { ...copie, refus: verrou ?? copie.refus }
       : aRetenir.length ? { refus: verrou, choix: aRetenir.map((x) => ({ cible: x, libelle: dataLabel(x.label), ...gesteDIncantation(s, hero!.id, x.id, hero!.id, uid)! })) } : null,
+    dechiffrer: dechiffrement ? { ...dechiffrement, refus: verrou ?? dechiffrement.refus } : null,
     evaluer: hero && it.identified === false ? sur('evaluerLObjet', [uid], refusDEvaluation(s.party, it, 'evaluation', dayIndex(s.gameTime))) : null,
     detecter: hero && resteAApprendre(it) ? sur('evaluerLObjet', [uid, 'detection'], refusDEvaluation(s.party, it, 'detection', dayIndex(s.gameTime))) : null,
     reparer: reparationParUnHeros(it, cat) ? { geste: { verbe: 'reparerParLeMetier', args: [uid] }, refus: refusDeReparerParLeMetier(s, uid) } : null,
