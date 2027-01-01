@@ -6,7 +6,7 @@
 import { z } from 'zod';
 import { nommerChamps } from './meta';
 import { ref, refs } from './ref';
-import { executeesDe } from './mecanique/opsRecursives';
+import { executeesDe } from './mecanique/opsPorteuses';
 
 /** TOS 15 l.251 ; CRB 115 l.154 */
 export const tetesMultiplesSchema = nommerChamps(z.strictObject({

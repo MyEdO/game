@@ -24,7 +24,7 @@ import { FLOWS } from './rollFlowSpecs';
 import { gestesDeLObjet } from './gestesDeLObjet';
 import { applyAttackResult } from './combat/toucheDuCoup';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
-import type { AttackResult } from '../engine/combat';
+import type { AttackResult } from '../engine/modeDeCombat';
 import { PASSE } from './laissezPasser.testkit';
 
 type Objet = NonNullable<LivreDeTest['trappings.json']>[number];

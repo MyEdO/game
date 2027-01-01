@@ -8,7 +8,7 @@
 import { lancerLeSoin, soinTenu } from './soin.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, catalogueDuJeu5e, ENTREES_DU_BANC, ouvrirLeBanc, type Banc } from './banc.testkit';
-import { emptyScene, type ActionAuthoree, type SceneEntity } from './monde/scene';
+import { type ActionAuthoree, type SceneEntity } from './monde/scene';
 
 type Flow = ActionAuthoree['flow'];
 import { gestesDExploration } from './gestesDExploration';
@@ -22,14 +22,15 @@ import { draineCascade } from './cascade.testkit';
 import { partyMoneyTotal } from './bourseFlow';
 import { toBrass } from '../engine/money';
 import { reglerLaPartie } from './reglesDeLaPartie.testkit';
-import { dechirureFractureFicheId, avecSequelles } from '../engine/trauma';
+import { dechirureFractureFicheId } from '../engine/evolutionDesTraumas';
+import { avecSequelles } from '../engine/trauma';
 import { traumaAuxDes } from '../engine/trauma.testkit';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { refusPersonneNePeutTenter } from '../engine/skills';
 import { fixtureText } from '../i18n/fixtureText';
 import { dataLabel } from '../data/schemas/dataLabel';
 import type { Combatant } from '../engine/types';
-import type { RaisonDuRefus } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { nomDe } from '../engine/nom';
 import { avecLesMaladiesASoigner, maladieDeclareeDeTest, PESTE_DE_TEST, PLAIE_DE_TEST } from '../engine/maladieASoigner.testkit';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
@@ -37,6 +38,7 @@ import type { Jeu } from './etat';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { GUILDE } from '../engine/factionsDeTest.testkit';
 import { catalogueDeTest, idDeFixtureSousCatalogue } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });

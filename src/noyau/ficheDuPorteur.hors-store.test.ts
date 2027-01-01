@@ -4,10 +4,10 @@
  * `Money`, contenant et localisation par id, Compétence par id et Spécialisation, possessions comptées ensemble
  * seulement quand leurs instances sont égales.
  */
+import { isEngin } from '../engine/structures';
 import { describe, it, expect } from 'vitest';
 import { enTeteDuPorteur, ficheDuCombattant, ficheDuPorteur, paDeLaFiche } from './index';
 import { isVehicle } from '../engine/coque';
-import { isEngin } from '../engine/structures';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { itemLabel } from '../engine/items/don';
 import { applyOps } from '../engine/ops';
@@ -20,6 +20,7 @@ import { lancementDuScenario } from '../scenes/test-scenarios/_shared';
 import { testScenarios } from '../scenes/test-scenarios/index';
 import type { JeuDuNoyau } from './machinerieDuNoyau';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { poserLInventaire } from '../engine/items/pose';
 
 const documents = livreDe(catalogueDuBanc());
 const cat = catalogueDeTest(documents);
@@ -61,6 +62,7 @@ describe('l’en-tête de la fiche est celui de la fiche (#3975)', () => {
     }
   });
 
+
 });
 
 describe('la fiche en données (#4574)', () => {
@@ -82,7 +84,7 @@ describe('la fiche en données (#4574)', () => {
       const [a, c] = [objet('dague'), objet('dague')];
       const nonIdentifiee = { ...objet('dague'), identified: false as const };
       const sansCatalogue = { ...objet('dague'), trappingId: undefined };
-      h.items = [bourse, s1, s2, rangee, a, nonIdentifiee, sansCatalogue, c];
+      poserLInventaire(h, [bourse, s1, s2, rangee, a, nonIdentifiee, sansCatalogue, c]);
       const f = ficheDuCombattant(h, () => undefined, etat.catalogue);
       expect(f.bourse, 'la bourse en Money').toEqual({ gold: 1, silver: 2, brass: 3 });
       const par = new Map(f.possessions.map((p) => [p.uid, p]));
@@ -109,7 +111,7 @@ describe('la fiche en données (#4574)', () => {
     auLancement('dome', (etat) => {
       const h = structuredClone(etat.party[0]);
       const [melee, arc] = [objet('arme-simple'), objet('arc')];
-      h.items = [melee, arc];
+      poserLInventaire(h, [melee, arc]);
       h.loadouts = undefined;
       h.activeLoadoutId = undefined;
       recomputeLoadout(h, etat.catalogue);
@@ -136,7 +138,7 @@ describe('la fiche en données (#4574)', () => {
       const [tenue, rangee, besace, lie, aLier] = [de('arme-simple'), de('dague'), { ...de('besace'), equipped: true }, { ...de('composant-d-incantation'), sortLie: 'mur-de-feu' }, de('composant-d-incantation')];
       const [ecrit, vierge] = [{ ...de('grimoire'), sortsEcrits: ['mur-de-feu'] }, de('grimoire')];
       const vrac = { ...de('bourse'), trappingId: undefined, subType: undefined, shape: undefined };
-      h.items = [tenue, rangee, besace, lie, aLier, vrac, ecrit, vierge];
+      poserLInventaire(h, [tenue, rangee, besace, lie, aLier, vrac, ecrit, vierge]);
       h.loadouts = [{ id: 'l1', main: tenue.uid }, { id: 'l2', main: rangee.uid }];
       h.activeLoadoutId = 'l1';
       recomputeLoadout(h, fixe);

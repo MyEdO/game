@@ -1,10 +1,11 @@
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect } from 'vitest';
-import { fireTriggers } from './triggeredEffects';
-import { COND, poserLEtat } from '../engine/conditions';
+import { fireTriggers } from './declenchement';
+import { poserLEtat } from '../engine/poseDesEtats';
 import type { Combatant } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { COND } from '../engine/etatsNommes';
 
 /**
  * Trait Redoutable (Zoo Impérial) — au début de son tour, la créature complète ses Avantages jusqu'à

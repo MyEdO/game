@@ -37,7 +37,7 @@ import {
 import { envDeDepotForge, envGitFeint, sousGitFeint } from '../guards/lib/depotGabarit.mjs'
 import { gatesDeCi, jobsRequis, stepsCi, CI_SEULEMENT } from './gatesDeCi.mjs'
 import { stepsDu } from './workflowsDuDepot.mjs'
-import { ECRIT_LU } from './toutes.mjs'
+import { ECRIT_LU } from './ecrit-lu.mjs'
 import { essaisEcartes } from '../test/essaisEcartes.mjs'
 import { lancerGit } from '../test/gitDeBanc.mjs'
 import { jetonNomme } from '../test/lib/bancClasserPush.mjs'

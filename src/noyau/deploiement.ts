@@ -3,9 +3,9 @@
  * du plateau, à l'œil de tous les camps.
  */
 import { catalogueDu } from '../engine/catalogueDu';
-import type { RaisonDuRefus } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { nomDe } from '../engine/nom';
-import { isOutOfAction } from '../engine/conditions';
+import { isOutOfAction } from '../engine/poseDesEtats';
 import { isVehicle } from '../engine/coque';
 import { CAMPS_ADVERSES } from '../engine/relations';
 import type { Combatant } from '../engine/types';
@@ -37,8 +37,9 @@ const sePlace = (c: Combatant, tous: readonly Combatant[]): boolean =>
   !!c.pos && c.camp !== 'neutre' && !isOutOfAction(c) && !isVehicle(c) && !c.mountId && !c.riderId && !tous.some((x) => x.crewIds?.includes(c.id));
 
 /** Ceux que le siège qui décide place encore à leur bord ; aucun hors du déploiement. PUR. */
-export const combattantsAPlacer = (s: Jeu): string[] =>
-  (estOuvert(s) ? s.battle!.combatants.filter((c) => sePlace(c, s.battle!.combatants) && controlsCombatant(s, c)).map((c) => c.id) : []);
+export function combattantsAPlacer(s: Jeu): string[] {
+  return estOuvert(s) ? s.battle!.combatants.filter((c) => sePlace(c, s.battle!.combatants) && controlsCombatant(s, c)).map((c) => c.id) : [];
+}
 
 /** Où `id` peut se placer : les cases libres des places de son camp (`placesDuCamp`) où tient son corps. PUR. */
 export function casesDuDeploiement(s: EnJeu, id: string): Pt[] {

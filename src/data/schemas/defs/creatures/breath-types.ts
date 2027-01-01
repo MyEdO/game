@@ -6,7 +6,7 @@
 import { z } from 'zod';
 import { document } from '../../grammaire/document';
 import { idDe, ref } from '../../grammaire/ref';
-import { flowSchema } from '../../grammaire/mecanique/opsRecursives';
+import { flowSchema } from '../../grammaire/mecanique/declarationsRecursives';
 import { noeudTest } from '../../grammaire/mecanique/tests';
 import { armourBypassSchema } from '../../grammaire/mecanique/valeursDOp';
 import { formulaSchema } from '../../grammaire/valeurs/formules';
@@ -62,7 +62,6 @@ const doc = document(
   {
     codex: {
       exempt: {
-        kind: 'vocabulaire-app-interne',
         raison:
           'Type de Souffle : paramètre du Trait Souffle, dont la fiche porte la règle de chaque Type (LDB 85 l.322-329) — aucune fiche autonome.',
       },
@@ -76,4 +75,3 @@ export const schema = doc.schema;
 export const meta = doc.meta;
 
 export const exposition = doc.exposition;
-export const cles = doc.cles;

@@ -1,11 +1,14 @@
 /**
  * Buveur de saumure : la gerbe qui rouille le métal et aveugle sans blesser, et la pinte d'eau de mer de chaque jour. MDG 34 l.13 ; #8058
  */
+import { poserLInventaire } from '../engine/items/pose';
+import { availableAttacks } from './effetsDeManoeuvre';
+import { stacks } from '../engine/pionsDEtat';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { armourPhysiqueAt } from '../engine/armourBypass';
 import { MINUTES_PER_DAY, dayIndex } from '../engine/clock';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { projeterLesEtats, stacks } from '../engine/conditions';
+import { projeterLesEtats } from '../engine/conditions';
 import { attachMutation } from '../engine/corruption';
 import { poserLElan } from '../engine/elan';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -16,13 +19,12 @@ import { opSansObjet } from '../engine/ops/sansObjet';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { garanti } from '../lib/garanti';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { ouvrirLeBanc, catalogueDuBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
 import { draineCascade, draineEtapes } from './cascade.testkit';
 import { aiCreatureFreeAttacks } from './combat/vueIA';
 import { heroFaceAUnEnnemi, reluDans } from './combatDeTest.testkit';
-import { availableAttacks } from './combatManeuvers';
 import { sourceDeLaGraine } from './rollSeam';
 import { spawnEnemy } from './monde/spawn';
 import { carteEcrite } from './worldMap';
@@ -43,7 +45,7 @@ describe('la gerbe', () => {
   function cracher(d100: number): { avant: number; H: Combatant } {
     const { H, E } = heroFaceAUnEnnemi(banc, testScene());
     projeterLesEtats(H, [{ id: 'surpris', value: 1 }]);
-    H.items = [objet('chemise-de-mailles', { equipped: true }), objet('veste-de-cuir', { equipped: true })];
+    poserLInventaire(H, [objet('chemise-de-mailles', { equipped: true }), objet('veste-de-cuir', { equipped: true })]);
     recomputeLoadout(H, g().catalogue);
     muter(E);
     poserLElan(E, 3);
@@ -128,7 +130,7 @@ describe('la pinte d’eau de mer', () => {
   it('la nuit dormie n’efface pas la pinte manquée : il s’éveille, et la porte tout le jour', () => {
     aTerre('plaine', false);
     const h = g().party[0];
-    h.items = Array.from({ length: 40 }, (_, i) => ({ ...objet('ration'), uid: `ration-${i}` }));
+    poserLInventaire(h, Array.from({ length: 40 }, (_, i) => ({ ...objet('ration'), uid: `ration-${i}` })));
     const veilles = [1, 2, 3].map(() => {
       banc.setState({ gameTime: dayIndex(g().gameTime) * MINUTES_PER_DAY + 20 * 60 });
       g().reposerLeGroupe(1);
@@ -155,7 +157,7 @@ describe('la pinte d’eau de mer', () => {
     aller('cote');
     jours(1);
     aller('plaine');
-    g().party[0].items = [];
+    poserLInventaire(g().party[0], []);
     expect(jours(1)).toEqual([1]);
   });
 });

@@ -1,6 +1,6 @@
 /** La porte `parseProject` éprouvée : un gel profond de l'entrée et son refus `ProjetRefuse`, partagés par le commun
  *  (`parseProject-porte.test.ts`) et par chaque projet sur ses paquets. */
-import { parseProject, ProjetRefuse } from './worldMap';
+import { parseProject, ProjetRefuse } from './documentDeProjet';
 
 /** Gel PROFOND : toute écriture de la porte sur son entrée lève (module ESM = mode strict). */
 export function gele<T>(o: T): T {

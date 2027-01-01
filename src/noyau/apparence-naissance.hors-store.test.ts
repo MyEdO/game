@@ -2,20 +2,21 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { applyEffects } from './effets/effets';
-import { giveTrappingSchema } from '../data/schemas/defs-scenes/effets';
+import { giveTrappingSchema } from '../data/schemas/defs-scenes/variantesDEffet';
 import { withBourseMoney } from '../engine/bourse';
-import type { MerchantState } from './merchantFlow';
+import type { MerchantState } from './etalDuMarchand';
 import { herosDeNaissance, poserVariantesDeNaissance, restaurerApparencesDeNaissance, varianteDeNaissance } from '../engine/apparenceNaissance.testkit';
 import { jugerSousCatalogue } from '../data/schemas/catalogue/references';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { ID_DE_LA_COMPAGNIE_DU_GROUPE } from './compagnies';
+import { poserLInventaire } from '../engine/items/pose';
 
 let banc: Banc;
 
 const porteur = (id: string, espece = 'nains', carriere = 'soldat') => {
   const h = herosDeNaissance(espece, carriere);
   h.id = id;
-  h.items = [];
+  poserLInventaire(h, []);
   return withBourseMoney(h, { gold: 100, silver: 0, brass: 0 }, idsDeTest);
 };
 const marchand = (): MerchantState => ({

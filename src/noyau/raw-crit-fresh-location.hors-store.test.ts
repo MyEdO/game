@@ -1,21 +1,22 @@
 import { hitLocationByShape } from '../engine/localisationDuCoup';
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, beforeEach, expect } from 'vitest';
-import { evaluateMissile, type CastResult } from '../engine/magic';
+import { evaluateMissile } from '../engine/testDeMagie';
+import { type CastResult } from '../engine/magic';
 import { applyCoupCritiqueSec } from './combat/critiquesDuCoup';
 import { instantaneAvantLeCoup } from './combat/critique';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import type { BattleState } from './etat';
+import type { BattleState } from './etatDeBataille';
 import { draineCascade, tirerLesLocalisations, tirerLaSeverite } from './cascade.testkit';
 import { critiquesDe } from '../engine/journal.testkit';
 import { deDeLaLocalisation } from '../engine/critical.testkit';
 import { reverseRoll } from '../engine/tests';
 import { LOCALISATIONS_DE_COUP, type Combatant } from '../engine/types';
 import type { SpellData } from '../data';
-import { emptyScene } from './monde/scene';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { idDeFixture } from '../data/idDeFixture.testkit';
 import { drFixe } from '../engine/tests.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });

@@ -1,7 +1,7 @@
 import { lotOuvert } from './cargaison.testkit';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
-import { giveTrappingSchema } from '../data/schemas/defs-scenes/effets';
+import { giveTrappingSchema } from '../data/schemas/defs-scenes/variantesDEffet';
 import { withBourseMoney } from '../engine/bourse';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { estDisponibiliteTestee } from '../engine/disponibilite';
@@ -19,9 +19,9 @@ import { initialNet } from './etat';
 import { appliquerLIntentionDUnSiege } from './intentionsDeSiege';
 import { catalogEntryOf } from '../engine/articles';
 import { marchandEnVue } from './marchandEnVue';
-import { emptyScene } from './monde/scene';
 import { intentAllowedFor } from './netOwnership';
 import { jugerSousCatalogue } from '../data/schemas/catalogue/references';
+import { emptyScene } from './monde/sceneNeuve';
 
 const MEDECIN = 'medecin-du-bourg';
 const LICENCE = 'licence-guilde-des-medecins';
@@ -214,7 +214,7 @@ describe('Membres de Guildes — achat et Disponibilité (LDB 68 l.46-48)', () =
     expect(desDuMJ(auMJ)).toEqual(expect.arrayContaining(disponibles(local)));
   });
 
-  /** C16 (#7079) — MUTATION : rétablir une ligne de quantité au journal (`merchantFlow.ts`, `stockApresRecours`). */
+  /** C16 (#7079) — MUTATION : rétablir une ligne de quantité au journal (`etalDuMarchand.ts`, `stockApresRecours`). */
   it('le recours de Guilde réussi, quantité fixe : l’article entre à l’étal que la Vue montre, sans rien dire au journal hors son jet', () => {
     const g = monterMarche();
     const { id, target } = echecRare(g);

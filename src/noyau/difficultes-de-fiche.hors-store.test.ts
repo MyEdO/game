@@ -3,8 +3,8 @@ import { donnerUnTourNeuf } from './combatDeTest.testkit';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { createHero } from '../engine/character';
-import { testScene } from '../scenes/test-fixture';
-import { emptyScene, type Scene } from './monde/scene';
+import { testScene } from '../scenes/scene.testkit';
+import { type Scene } from './monde/scene';
 import { approachFearTrigger } from './combat/tourPilote';
 import { checkFocusInterruption } from './combat/focalisation';
 import { computeRunReach, displayedReach } from './combat/deplacement';
@@ -16,7 +16,7 @@ import { testScenarios } from '../scenes/test-scenarios';
 import { mountUp } from './mount';
 import type { Pt } from './monde/path';
 import { gainCorruption } from './corruptionFlow';
-import { etapeDeMarcheForcee } from './restFlow';
+import { etapeDeMarcheForcee } from './camp';
 import { planJump } from './monde/jumpMove';
 import { testValue } from '../engine/skills';
 import { clampTarget, rollTest, cibleDuTest } from '../engine/tests';
@@ -29,7 +29,7 @@ import { testDeRegle } from '../engine/reglesChiffrees';
 import { FICHE_DE_TEST, poserFicheDeTest, restaurerFiche, testDeFiche, testDuJeu } from '../engine/ficheDeTest.testkit';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import { draineCascade, draineEtapes } from './cascade.testkit';
-import { cliquerSurLeCombattant } from './combatOrParty';
+import { cliquerSurLeCombattant } from './combatOrParty.testkit';
 import { pratiquer, issueDActivite, idDeLActivite } from './interlude.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { avecLaPosition } from './compagnies';
@@ -38,6 +38,9 @@ import { corruptionDue } from './corruptionDue.testkit';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { startDisengage } from './rompreLeContact';
 import { etapeTenue, prendreLaVoie } from './rompreLeContact.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
+import { poserLInventaire } from '../engine/items/pose';
+import { emptyScene } from './monde/sceneNeuve';
 
 /**
  * CÂBLAGE des Tests nommés (#2779, #1173) : la compétence et la Difficulté d'un Test que nomme une règle
@@ -180,7 +183,7 @@ describe('Tests nommés — compétence et Difficulté de la fiche, posées par 
     E.characteristics['capacite-de-combat'] = 90;
     H.engagedWith = [E.id];
     E.engagedWith = [H.id];
-    H.wounds = blessuresDeBase(40, 40, H);
+    poserLesBlessures(H, blessuresDeBase(40, 40, H));
     startDisengage(g, banc.setState, H);
     prendreLaVoie(g, 'fuir');
     const { skill, difficulty } = testDeFiche('fuite', 'touche-en-fuyant');
@@ -243,7 +246,7 @@ describe('Tests nommés — compétence et Difficulté de la fiche, posées par 
 
   it('Exposition d’une Activité d’interlude : le même Test de `influences-corruptrices`', () => {
     const hero = heros();
-    hero.items = [...(hero.items ?? []), { uid: 'art1', name: 'Amulette étrange', kind: 'trapping', qualities: [], enc: 0, equipped: false, identified: false } as never];
+    poserLInventaire(hero, [...(hero.items ?? []), { uid: 'art1', name: 'Amulette étrange', kind: 'trapping', qualities: [], enc: 0, equipped: false, identified: false } as never]);
     hero.skills.push({ id: 'recherche', characteristic: 'intelligence', advances: 5 }); // le Test de Recherche se tente (LDB 09 l.30)
     banc.setState({ party: [hero], interlude: null, bank: [], pendingOrders: [], pendingCascade: null });
     g().lancerLaScene(testScene());

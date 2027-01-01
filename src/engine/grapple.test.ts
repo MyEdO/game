@@ -2,7 +2,7 @@ import { elanFixe } from './elan.testkit';
 import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { areGrappling, setGrapple, clearGrapple, grappleTierMod, grappleEnvMod, peutEtreEmpoigne } from './grapple';
-import { combineMods } from './combat';
+import { combineMods } from './modificateursDAttaque';
 import { applyOps } from './ops';
 import { reglesDEmpoignade } from '../data/schemas/catalogue/documentsDeCombat';
 import { catalogueDeTest, REGLES_DES_FLUX, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';

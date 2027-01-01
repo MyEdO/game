@@ -17,7 +17,7 @@ export type Nommeur = (id: string) => NomDeDonnee | null;
 
 let nommeur: Nommeur | undefined;
 
-/** Pose le nommeur et REND le précédent, au patron de `setConditionGainedHook` (`engine/conditions.ts`). */
+/** Pose le nommeur et REND le précédent, au patron de `setConditionGainedHook` (`engine/pionsDEtat.ts`). */
 export function poserLeNommeur(fn: Nommeur | undefined): Nommeur | undefined {
   const precedent = nommeur;
   nommeur = fn;

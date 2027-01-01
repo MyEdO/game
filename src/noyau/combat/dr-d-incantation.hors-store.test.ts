@@ -4,16 +4,17 @@ import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from '../banc.
 import { applyCast } from './resolutionDuSort';
 import { createHero } from '../../engine/character';
 import { seedBattleRng } from '../battleRng';
-import { testScene } from '../../scenes/test-fixture';
+import { testScene } from '../../scenes/scene.testkit';
 import { catalogueDeTest, livreDe, type LivreDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { entreeDe } from '../../data/schemas/catalogue/catalogue';
-import { stacks } from '../../engine/conditions';
+import { stacks } from '../../engine/pionsDEtat';
 import { blessuresDeBase } from '../../engine/combattantDeTest.testkit';
 import type { PerSL } from '../../engine/ops/formules';
 import type { CastResult } from '../../engine/magic';
 import type { Combatant } from '../../engine/types';
 import { drFixe } from '../../engine/tests.testkit';
 import { PASSE } from '../laissezPasser.testkit';
+import { poserLesBlessures } from '../../engine/characteristics';
 
 /**
  * Le DR du Test d'Incantation reste lisible dans la branche d'un Test de cible (LRCC 23 l.235), pendant que `sl`
@@ -69,7 +70,7 @@ function setup(endurance: number) {
   lanceur.pos = { x: 10, y: 10 }; heros.pos = { x: 11, y: 10 }; ennemi.pos = { x: 12, y: 10 };
   for (const c of [heros, ennemi]) {
     c.characteristics.endurance = endurance;
-    c.wounds = blessuresDeBase(200, 200, c);
+    poserLesBlessures(c, blessuresDeBase(200, 200, c));
     c.armour = { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 };
   }
   banc.setState({ battle: { ...b }, pendingCascade: null, pendingLogQueue: [] });

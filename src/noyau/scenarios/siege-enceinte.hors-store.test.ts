@@ -8,7 +8,7 @@ import { armeDeTest, objetDeTest } from '../../engine/objetsDeTest.testkit';
 import { weaponFromItem } from '../../engine/items/lots';
 import { ligneDe } from '../../engine/modLine.testkit';
 import { lancerLeScenario } from '../lancementDeScenario';
-import { cliquerSurLeCombattant } from '../combatOrParty';
+import { cliquerSurLeCombattant } from '../combatOrParty.testkit';
 import { lancementDuScenario } from '../../scenes/test-scenarios/_shared';
 import { scenario } from '../../scenes/test-scenarios/siege-enceinte';
 import { distanceDeContact } from '../../noyau/monde/footprint';
@@ -36,11 +36,13 @@ import { woundsFromHit } from '../../engine/woundsCalc';
 import type { SceneEntity } from '../../noyau/monde/scene';
 import type { Weapon } from '../../engine/types';
 import { encounterDefSchema } from '../../data/schemas/defs-scenes/scene';
-import { findSiegeEngineById } from '../../data';
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
+import { entreeDe } from '../../data/schemas/catalogue/catalogue';
 import { texteRedige } from '../../hote/journal.testkit';
 import { draineEtapes } from '../cascade.testkit';
 import { attaqueEnCours } from '../combat/attaqueEnCours';
 import { idDeLAttaque, lancerLAttaque } from '../attaque.testkit';
+import { poserLInventaire } from '../../engine/items/pose';
 
 const CAT = catalogueDuBanc();
 
@@ -70,7 +72,7 @@ it.each(GATE_COLS)('Siège, colonne %i : le joueur tire une flèche de la cour s
   const arc = objetDeTest('arc');
   const fleches = objetDeTest('fleche');
   const stock = fleches.qty!;
-  H.items = [arc, fleches];
+  poserLInventaire(H, [arc, fleches]);
   H.weapons = [weaponFromItem(arc)];
   H.skills = [...H.skills, { id: 'projectiles', spec: 'arc', characteristic: 'capacite-de-tir', advances: 0 }];
   poser(H, { x, y: INNER_ROW + 1, z: 0 });
@@ -345,7 +347,7 @@ describe('Siège — défendre la muraille (siege-enceinte)', () => {
   it('CANON DE REMPART : son empreinte tient entière sur le chemin de ronde (aucune case sur le vide de z1) (#4187)', () => {
     const s = scenarioConstruit.scene;
     const affut = emplWithCrew('crew-canon');
-    const fp = findSiegeEngineById(affut.engin!.id)!.siegeFootprint!;
+    const fp = entreeDe('siegeEngines', affut.engin!.id, catalogueDuProcessus())!.siegeFootprint!;
     expect(fp).toBe(2);
     const z1 = s.layers.find((l) => l.z === 1)!;
     expect(affut.z).toBe(1);

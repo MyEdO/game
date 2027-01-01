@@ -6,7 +6,7 @@
  * Scènes FABRIQUÉES.
  */
 import { describe, expect, it, beforeEach } from 'vitest';
-import { emptyScene, type SceneEntity } from './monde/scene';
+import { type SceneEntity } from './monde/scene';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { cleActionJouee } from './monde/usable';
@@ -14,6 +14,7 @@ import { ficheDEntite } from './monde/sceneNpc';
 import { presetDuNarratif } from './monde/resolveursDuNarratif';
 import { nomDe } from '../engine/nom';
 import { sourceDeLaGraine } from './rollSeam';
+import { emptyScene } from './monde/sceneNeuve';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });

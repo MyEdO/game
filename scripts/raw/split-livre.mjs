@@ -33,7 +33,7 @@ import { listerDossier } from '../guards/lib/lister.mjs'
 import { nomAscii } from '../source/nom-ascii.mjs'
 import { copieMarkerDe, decoupeDe, livreExtraitDe, pdfRequisDe, sortieMarkerDe } from './_lib.mjs'
 import { indexDe, spanDe } from './recouper-source.mjs'
-import { graphieDeChapitre, largeurDeChapitre, ligne1DePlage, numeroDuFichier } from '../../src/data/schemas/source/decoupe.ts'
+import { graphieDeChapitre, largeurDeChapitre, ligne1DePlage, numeroDuFichier } from '../../src/data/schemas/source/decoupe/chapitre.ts'
 import { exigerRacineAtlas } from './lib/entree-atlas.mjs'
 
 if (import.meta.main) exigerRacineAtlas()

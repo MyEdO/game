@@ -5,10 +5,9 @@
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import type { BattleState } from './etat';
+import type { BattleState } from './etatDeBataille';
 import { applyCast } from './combat/resolutionDuSort';
 import { seedBattleRng } from './battleRng';
-import { emptyScene } from './monde/scene';
 import type { CastResult } from '../engine/magic';
 import { findSpellById } from '../data';
 import { effectiveMovement } from '../engine/encumbrance';
@@ -16,6 +15,7 @@ import type { Combatant } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { drFixe } from '../engine/tests.testkit';
 import { PASSE } from './laissezPasser.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 /** Force Mentale 35 : BFM 3. Mouvement 4. */
 const CHARS = { 'capacite-de-combat': 40, 'capacite-de-tir': 40, force: 30, endurance: 40, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 35, sociabilite: 30 };

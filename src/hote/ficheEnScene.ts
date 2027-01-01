@@ -28,7 +28,8 @@ import { garanti } from '../lib/garanti';
 import { chargeDuMembre, type ChargeDuMembre } from './charge';
 import { bandeEnScene, type MembreDeLaBande } from './enScene';
 import type { Apercu, Entite, FicheOuverte } from './elements';
-import { achatsDuHeros, objetDeLaFiche, voletDuTerme, zonesDeLaFiche, type ZonesDeLaFiche } from './fiche';
+import { achatsDuHeros, voletDuTerme } from './enTeteDeLaFiche';
+import { objetDeLaFiche, zonesDeLaFiche, type ZonesDeLaFiche } from './fiche';
 import { apercuDuRenvoyable, termeDuCodex } from './ficheDePnj';
 import type { Pastille } from './pastille';
 

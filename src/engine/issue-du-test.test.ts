@@ -4,15 +4,16 @@
  */
 import { describe, expect, it } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
-import { gameOpSchema } from '../data/schemas/grammaire/mecanique/opsRecursives';
+import { gameOpSchema } from '../data/schemas/grammaire/mecanique/declarationsRecursives';
 import { apportsDeLaFiche, modulationDeLaFiche } from './apportsDeLaFiche';
 import { combattantDeTest } from './combattantDeTest.testkit';
-import { cransPassifs } from './conditions';
+import { cransPassifs } from './porteeDUnTest';
 import { spellOps } from './flowCore';
 import { idsDeTest } from './idsDeTest.testkit';
 import { applyOps } from './ops';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
-import { cibleDuTest, evaluateTest, probabiliteDeReussite, type JetDeTest } from './tests';
+import { cibleDuTest, evaluateTest, type JetDeTest } from './tests';
+import { probabiliteDeReussite } from './probabilitesDeTest';
 import { bibliothequeDe, composer, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { getTestPolicy } from './testPolicy';
 import type { Combatant, Difficulty } from './types';

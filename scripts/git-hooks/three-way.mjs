@@ -1,10 +1,11 @@
 // Fusion 3-voies d'un texte, déléguée à `git merge-file -p` par l'hôte des commandes git des portes
-// (`fusionDeTextes`, `fusionDiff3`, `scripts/guards/lib/gitPorte.mjs`). Consommée par les pilotes de fusion
+// (`fusionDeTextes`, `fusionDiff3`, `scripts/guards/lib/git/images.mjs`). Consommée par les pilotes de fusion
 // `merge-stocks.mjs`, `merge-imports.mjs` et `merge-cles.mjs`.
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { depotDe, fusionDeTextes, fusionDiff3 } from '../guards/lib/gitPorte.mjs'
+import { depotDe } from '../guards/lib/gitPorte.mjs'
+import { fusionDeTextes, fusionDiff3 } from '../guards/lib/git/images.mjs'
 import { tailleDeMarqueur } from '../guards/lib/blocsDeFusion.mjs'
 
 const LABELS = { ours: 'ours', base: 'base', theirs: 'theirs' }

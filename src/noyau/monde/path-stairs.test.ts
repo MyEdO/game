@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { emptyScene, type Scene } from './scene';
+import { type Scene } from './scene';
 import type { Terrain } from '../../data/schemas/defs-scenes/scene';
 import { pathTo, reachable, walkNeighbors, tileKey, tileFromKey } from './path';
 import { pushAway, pullToward } from './projection';
@@ -7,6 +7,7 @@ import { catalogueDuBanc } from '../banc.testkit';
 import { sceneDeScenarioPosee } from '../../scenes/fixtures/scenesPosees.testkit';
 import { buildScene } from '../mapSpec';
 import { STEP_MAX_M } from './relief';
+import { emptyScene } from './sceneNeuve';
 
 // Pathfinding VERTICAL auto-dérivé du RELIEF (aucun escalier explicite) : la traversée d'une couche
 // à l'autre passe par `surfaceLink` — une RAMPE (marches ≤ STEP_MAX) relie le sol au tablier z1 ; une

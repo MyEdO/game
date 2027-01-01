@@ -1,22 +1,16 @@
 import { describe, it, expect } from 'vitest';
 import { brouillonAuxJets } from './remplir.testkit';
+import { carrieresOffertes, especesQuiOffrent, newDraft, withCareer, withCoastalSwap, withSpecies } from './tiragesDuBrouillon';
 import {
-  carrieresOffertes,
-  especesQuiOffrent,
-  newDraft,
   choixDeSortsDuBrouillon,
-  validateStep,
-  stepIds,
-  withCareer,
   withCareerTalent,
-  withCoastalSwap,
   withSortChoisi,
-  withSpecies,
   caracteristiquesTirees,
   refusDuTalentDeCarriere,
   speciesTalentChoiceEntries,
   withSpeciesTalentChoice,
 } from './brouillon';
+import { validateStep, stepIds } from './choixDuBrouillon';
 import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { collectionDuCatalogue } from '../../data/schemas/catalogue/catalogue';
 import { rangee } from '../../data/schemas/defs/personnages/carrieres-aleatoires';

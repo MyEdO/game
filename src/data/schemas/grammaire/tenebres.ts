@@ -5,7 +5,7 @@
  */
 import { z } from 'zod';
 import { nommerChamps } from './meta';
-import { flowSchema, passifsDe } from './mecanique/opsRecursives';
+import { flowSchema, passifsDe } from './mecanique/declarationsRecursives';
 
 /** L’obscurité d’un lieu. */
 export const tenebresSchema = nommerChamps(z.strictObject({
@@ -15,4 +15,3 @@ export const tenebresSchema = nommerChamps(z.strictObject({
   course: { label: 'Course à l’aveugle', hint: 'Joué sur qui Court ou Charge jusqu’à une case qu’il ne voit pas' },
   seulPorteur: { label: 'Porteur de la seule lumière', hint: 'Ce qu’il subit tant qu’aucune autre n’éclaire la scène ; une lumière dirigée l’épargne' },
 });
-export type Tenebres = z.output<typeof tenebresSchema>;

@@ -31,15 +31,14 @@ import {
   SEQUENCE_MAX_ROUNDS, SEQUENCE_HARD_MAX_ROUNDS, SEQUENCE_PURPOSE, SEQUENCE_BORNE,
   type SequenceDef, type SequenceParams, type SequenceState, type MancheClose, type EtatDeSequence,
 } from './sequenceContract';
-import { runCascadeImmediate, stepReady } from './cascade';
+import { runCascadeImmediate } from './piloteDeCascade';
+import { stepReady } from './jetDeLEtape';
 import { sansLesGardes } from './gardesDuTest';
 import { stepInteraction } from './interactionDEtape';
 import { estJete } from '../engine/tests';
-import { extendedTestStep } from '../engine/testEtendu';
 import { getTestPolicy } from '../engine/testPolicy';
 import { findTableEntry, findTableEntryIndex, tableOuverte } from '../engine/tables';
 import { bonus, bonusDe } from '../engine/characteristics';
-import { effectiveMovement } from '../engine/encumbrance';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { campAdvantageHooks, perdreLElanDeLaManche } from './combat/advantagePool';
 import { groupAdvantage } from '../engine/advantagePool';
@@ -65,7 +64,9 @@ import { garderLesFichesDesPnj } from './combatPlacement';
 import { tablesPosees, type FragmentDeTables, type PartDeTable } from './tablesPosees';
 import type { DEPARTAGES, EFFETS_DE_POT, LANCERS, SCORES_DE_SEQUENCE } from '../engine/sequenceVocab';
 import { jouerDesOps } from './effets/ops';
+import { effectiveMovement } from '../engine/encumbrance';
 import { refermer } from './stateFields';
+import { extendedTestStep } from '../engine/testEtendu';
 
 /** La définition de la séquence `seq`, déclarée par son module de DOMAINE (`TablesDuJeu.sequences`) sous son
  *  `definition`, ou `undefined` (état restauré d'une save dont l'id n'est plus une famille du jeu, famille de

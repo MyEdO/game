@@ -5,13 +5,15 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { inexplique } from './cascade.testkit';
 import { etapeDuGenre } from './cargaison.testkit';
 import { garanti } from '../lib/garanti';
-import { rollStep } from './rollSeam';
+import { rollStep } from './jetMonte';
 import { rollLine, assertSeparabilite, SEPARABILITE, type RollLineCombat } from './ligneDeJet';
 import { openCombatEndCascade, openContractionCascade } from './combat/finDeCombat';
 import { openAttackCascade } from './combat/attaque';
 import { resolveActGates } from './combat/turnHooks';
-import { attackTestOf, combatBaseValue, combatValue, combineMods, type ModLine } from '../engine/combat';
-import { combatTestPenalty, testStatePenalty, testStatePenaltyParts } from '../engine/conditions';
+import { attackTestOf, combatBaseValue, combatValue } from '../engine/modeDeCombat';
+import { combineMods } from '../engine/modificateursDAttaque';
+import { type ModLine } from '../engine/combat';
+import { combatTestPenalty, testStatePenalty, testStatePenaltyParts } from '../engine/porteeDUnTest';
 import { testValue, testValueParts, skillBaseValue, rawCombatTestBase } from '../engine/skills';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique/valeursDOp';
 import { effectiveChar } from '../engine/characteristics';
@@ -21,7 +23,7 @@ import { clampTarget, exactDifficultyFromModifier, cibleDuTest, DIFFICULTY_LADDE
 import { rule } from '../engine/policy';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import { findCrewRoleById } from '../data';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { RULE_REF } from '../engine/ruleRefs';
 import { DIFFICULTE_PAR_DEFAUT, modificateurDeDifficulte, DIFFICULTY_NAMES, type Combatant, type Difficulty } from '../engine/types';
 import { readFileSync } from 'node:fs';
@@ -258,7 +260,7 @@ describe('Résilience d’un contributeur d’équipage — cible INCHANGÉE', (
       id: 'ma', label: 'Marin', conditions: ETAT, resilience: 2,
       skills: [{ id: 'voile', spec: 'cogue', advances: 15, characteristic: 'agilite' }] as never,
     });
-    const role = findCrewRoleById('timonier')!;
+    const role = entreeDe('crewRoles', 'timonier', catalogueDuProcessus())!;
     const v = crewRoleValue(marin, role, NAVIGATION).value!;
 
     setBattle([marin], 'ma');
@@ -279,7 +281,7 @@ describe('Résilience d’un contributeur d’équipage — cible INCHANGÉE', (
       characteristics: { 'capacite-de-combat': 35, 'capacite-de-tir': 40, force: 35, endurance: 40, initiative: 30, agilite: 105, dexterite: 32, intelligence: 40, 'force-mentale': 35, sociabilite: 30 },
       skills: [{ id: 'voile', spec: 'cogue', advances: 15, characteristic: 'agilite' }] as never,
     });
-    const role = findCrewRoleById('timonier')!;
+    const role = entreeDe('crewRoles', 'timonier', catalogueDuProcessus())!;
     expect(crewRoleValue(barreur, role, NAVIGATION).value, 'la fixture doit VRAIMENT franchir le plafond').toBe(110);
 
     setBattle([barreur], 'ba');

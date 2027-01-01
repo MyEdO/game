@@ -1,13 +1,14 @@
 /** L'Avantage de la monture et de son cavalier, sous les deux cœurs et sous l'Avantage de groupe. AA 67 l.41-44 */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import type { Combatant, Weapon } from '../engine/types';
-import type { AttackResult } from '../engine/combat';
+import type { AttackResult } from '../engine/modeDeCombat';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
-import { loseWounds, poserLEtat } from '../engine/conditions';
+import { loseWounds } from '../engine/conditions';
+import { poserLEtat } from '../engine/poseDesEtats';
 import { bonus, effectiveChar } from '../engine/characteristics';
 import { engage } from '../engine/engagement';
 import { elanDe, gagnerLElan, perdreLElan, plafondDElan, poserLElan } from '../engine/elan';

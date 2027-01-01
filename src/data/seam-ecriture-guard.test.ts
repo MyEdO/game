@@ -7,7 +7,7 @@
  * exporté change bien la donnée, mais AUCUN index mémoïsé ne l'apprend — le monde de la donnée et
  * celui des lecteurs divergent en silence.
  *
- * La cible surveillée est le dataset ET SES ENTRÉES (#1717) : `findConditionById('brise')` rend
+ * La cible surveillée est le dataset ET SES ENTRÉES (#1717) : `entreeDe('etats', 'brise', catalogueDuProcessus())` rend
  * l'objet même du tableau. Le muter écrit dans la donnée sans versionner l'écriture, et change
  * l'ORDRE D'INSERTION de ses clés — dont `JSON.stringify` dépend, donc le save « sans édition » de
  * `dataset-save-parse` sort d'autres octets que le disque. La restauration de la VALEUR ne rend pas
@@ -79,10 +79,11 @@ describe('#1692 — aucune écriture de dataset hors du seam `overrides.ts`', ()
   });
 
   it('CONTRÔLE POSITIF : l’ENTRÉE résolue est le dataset — `delete` et affectation sur elle sont vus', () => {
-    const parResolveur = `import { findConditionById } from '../data';\nconst ed = findConditionById('brise')!;\ndelete ed.perStack;\ned.perStack = true;\n`;
+    const parResolveur = `import { catalogueDuProcessus } from './catalogueDuProcessus';
+import { entreeDe } from './schemas/catalogue/catalogue';\nconst ed = entreeDe('etats', 'brise', catalogueDuProcessus())!;\ndelete ed.perStack;\ned.perStack = true;\n`;
     expect(ecrituresHorsSeam('copie.ts', parResolveur, parBinding)).toHaveLength(2);
     // MEMBRE d'une entrée, et ENTRÉE dérivée d'une entrée : la même donnée, un cran plus bas.
-    const parMembre = `import { findConditionById } from '../data';\nconst rec = findConditionById('empetre')!.recover!;\nrec.difficulty = 'difficile';\n`;
+    const parMembre = `\nconst rec = entreeDe('etats', 'empetre', catalogueDuProcessus())!.recover!;\nrec.difficulty = 'difficile';\n`;
     expect(ecrituresHorsSeam('copie.ts', parMembre, parBinding)).toHaveLength(1);
     const parFind = `import { etats } from '../data';\nconst e = etats.find((x) => x.id === 'brise')!;\ne.label = 'X';\n`;
     expect(ecrituresHorsSeam('copie.ts', parFind, parBinding)).toHaveLength(1);
@@ -100,8 +101,8 @@ describe('#1692 — aucune écriture de dataset hors du seam `overrides.ts`', ()
   });
 
   it('CONTRÔLE POSITIF : un export de `src/data` qui REND du vivant est un résolveur, sans accesseur mémoïsé (#1667)', () => {
-    // `critiqueDoc` rend le document tiré de `CRITIQUE_DOCS` (alias du JSON) : son `die` est la donnée même.
-    const parDocument = `import { critiqueDoc } from '../data/criticals';\nconst tableau = critiqueDoc('ldb', 'corps');\ntableau.die = '2d10';\n`;
+    // `critiqueDoc` rend un document de `cat['criticals.json']` : son `die` est la donnée même.
+    const parDocument = `\nconst tableau = critiqueDoc('ldb', 'corps', catalogueDuProcessus());\ntableau.die = '2d10';\n`;
     expect(ecrituresHorsSeam('copie.ts', parDocument, parBinding)).toHaveLength(1);
     const parChaine = `import { critiqueEntries } from '../data/criticals';\ncritiqueEntries('criticals-ldb-tete').push(ligne);\n`;
     expect(ecrituresHorsSeam('copie.ts', parChaine, parBinding)).toHaveLength(1);
@@ -111,22 +112,22 @@ describe('#1692 — aucune écriture de dataset hors du seam `overrides.ts`', ()
 
   it('CONTRÔLE POSITIF : les trois chemins LOCAUX vers l’entrée sont suivis (motif, chaîne, réaffectation)', () => {
     // (a) LIANT DÉSTRUCTURÉ : l'élément hérite de la vivacité de son initialiseur.
-    const parMotif = `import { findConditionById } from '../data';\nconst { recover } = findConditionById('empetre')!;\nrecover.difficulty = 'difficile';\n`;
+    const parMotif = `\nconst { recover } = entreeDe('etats', 'empetre', catalogueDuProcessus())!;\nrecover.difficulty = 'difficile';\n`;
     expect(ecrituresHorsSeam('copie.ts', parMotif, parBinding)).toHaveLength(1);
     // (b) CHAÎNE DIRECTE : aucune variable ne nomme l'entrée, l'appel est la base de l'écriture.
-    const parChaine = `import { findConditionById } from '../data';\nfindConditionById('brise')!.perStack = false;\n`;
+    const parChaine = `\nentreeDe('etats', 'brise', catalogueDuProcessus())!.perStack = false;\n`;
     expect(ecrituresHorsSeam('copie.ts', parChaine, parBinding)).toHaveLength(1);
     // (c) RÉAFFECTATION : le nom devient vivant dans la portée qui le déclare.
-    const parReaffectation = `import { findConditionById } from '../data';\nlet ed = null;\ned = findConditionById('brise');\ned.perStack = false;\n`;
+    const parReaffectation = `\nlet ed = null;\ned = entreeDe('etats', 'brise', catalogueDuProcessus());\ned.perStack = false;\n`;
     expect(ecrituresHorsSeam('copie.ts', parReaffectation, parBinding)).toHaveLength(1);
   });
 
   it('CONTRÔLE NÉGATIF : la PORTÉE départage — un homonyme local n’hérite pas de l’entrée', () => {
     // Même nom, deux origines : `c` résolu du dataset au niveau module, `c` de boucle dans la fonction.
-    const ombre = `import { findCreatureById } from '../data';\nconst c = findCreatureById('x')!;\nfunction f(heroes) {\n  for (const c of heroes) { c.hunger = 1; }\n}\n`;
+    const ombre = `\nconst c = entreeDe('creatures', 'x', catalogueDuProcessus())!;\nfunction f(heroes) {\n  for (const c of heroes) { c.hunger = 1; }\n}\n`;
     expect(ecrituresHorsSeam('copie.ts', ombre, parBinding)).toEqual([]);
     // Et la COPIE d'une entrée n'est plus l'entrée : l'écrire ne touche aucune donnée vivante.
-    const copie = `import { findCreatureById } from '../data';\nconst c = { ...findCreatureById('x')! };\nc.label = 'X';\n`;
+    const copie = `\nconst c = { ...entreeDe('creatures', 'x', catalogueDuProcessus())! };\nc.label = 'X';\n`;
     expect(ecrituresHorsSeam('copie.ts', copie, parBinding)).toEqual([]);
   });
 });

@@ -15,23 +15,27 @@ import { heroFaceAUnEnnemi } from './combatDeTest.testkit';
 import { applyAttackResult } from './combat/toucheDuCoup';
 import { applyCast } from './combat/resolutionDuSort';
 import { frapperLeMarin } from './combat/toucheSansJet';
-import { faitsAuJet } from './combat/critique';
+import { faitsAuJet } from './combat/deroulementDesCritiques';
 import { openAttackCascade } from './combat/attaque';
 import { resolveAttack, tirAuHasard } from './combat/resolution';
 import { avantagesAuJet } from './combat/advantagePool';
 import { bus, EVT, type ChargeDAttaque } from './bus';
 import { effetsDeLAppel } from './effetsDeLAppel';
 import { fenetreDAttaque } from './fenetreDAttaque';
-import { spawnEnemy, type SpawnExtras } from './monde/spawn';
+import { spawnEnemy } from './monde/spawn';
+import { type SpawnExtras } from './monde/variantesDuProfil';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { composerLeJeu } from '../hote/catalogue';
 import { texteRedige } from '../hote/journal.testkit';
-import { coupAuJet, finishMelee, localisationsAbsentes, rederivePassiveAttack, resolveMelee, type AttackResult } from '../engine/combat';
+import { coupAuJet, resolveMelee } from '../engine/toucheResolue';
+import { finishMelee, localisationsAbsentes } from '../engine/combat';
+import { type AttackResult } from '../engine/modeDeCombat';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { COND, hasCondition, poserLEtat } from '../engine/conditions';
+import { hasCondition } from '../engine/conditions';
+import { poserLEtat } from '../engine/poseDesEtats';
 import { deDeLaLocalisation } from '../engine/critical.testkit';
 import { elanDe } from '../engine/elan';
-import { evaluateMissile } from '../engine/magic';
+import { evaluateMissile } from '../engine/testDeMagie';
 import { drFixe } from '../engine/tests.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { choisirApparenceDObjet } from '../engine/items/apparence';
@@ -39,11 +43,15 @@ import { itemFromTrappingById } from '../engine/items/gabarit';
 import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { weaponFromItem } from '../engine/items/lots';
 import { findTrappingById } from '../data';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import type { Combatant, HitLocation, Weapon } from '../engine/types';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 import { idDeLAttaque, lancerLAttaque } from './attaque.testkit';
 import { fixtureText } from '../i18n/fixtureText';
+import { poserLesBlessures } from '../engine/characteristics';
+import { poserLInventaire } from '../engine/items/pose';
+import { COND } from '../engine/etatsNommes';
+import { rederivePassiveAttack } from '../engine/attaqueSansOpposition';
 
 const COEURS = ['4e', '5e'] as const;
 type Coeur = (typeof COEURS)[number];
@@ -62,7 +70,7 @@ function ouvrirSur(coeur: Coeur, quoi: string, { traits = [], sansTraits = [], r
   const { H, E } = heroFaceAUnEnnemi(banc, testScene());
   const v = spawnEnemy({ presetCreature: entreeDe('creatures', quoi, cat)!, presetId: quoi }, E.id, { ...E.pos! }, sourceDeLaGraine, extras, cat);
   v.traits = [...(v.traits ?? []).filter((x) => !sansTraits.includes(x.id)), ...traits] as never;
-  v.wounds = blessuresDeBase(60, 60, v);
+  poserLesBlessures(v, blessuresDeBase(60, 60, v));
   const b = banc.getState().battle!;
   banc.setState({ battle: { ...b, combatants: b.combatants.map((c) => (c.id === E.id ? v : c)) } });
   const objet = (id: string, forme?: string) => {
@@ -118,7 +126,7 @@ function lancer({ cat, H, v }: Duel, roll: number, second?: HitLocation) {
 /** Le prêtre dont le Martyr garde `d.v`, à 60 Blessures. LDB 43 l.107 */
 function garderParMartyr(d: Duel): void {
   const pretre = combattantDeTest({ id: 'pretre', camp: 'ennemis', pos: { x: 14, y: 10 } });
-  pretre.wounds = blessuresDeBase(60, 60, pretre);
+  poserLesBlessures(pretre, blessuresDeBase(60, 60, pretre));
   const b = banc.getState().battle!;
   banc.setState({ battle: { ...b, combatants: [...b.combatants, pretre] } });
   d.v.activeEffects = [{ label: 'Martyr', bonus: 0, duration: { scale: 'rounds', left: 4 }, martyrGuard: { pretre: 'pretre', ajoutAuBE: { bonusOf: 'endurance' } } }] as never;
@@ -126,7 +134,7 @@ function garderParMartyr(d: Duel): void {
 /** La fenêtre d'attaque du héros à l'épée sur la cible. */
 function ouvrirLaFenetre(d: Duel): void {
   const simple = d.objet('arme-simple', 'epee');
-  d.H.items = [simple];
+  poserLInventaire(d.H, [simple]);
   d.H.loadouts = [{ id: 'l', main: simple.uid }] as never;
   d.H.activeLoadoutId = 'l';
   recomputeLoadout(d.H, d.cat);

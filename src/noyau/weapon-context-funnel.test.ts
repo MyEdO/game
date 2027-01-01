@@ -8,7 +8,7 @@ import { defenderFumbled } from './combat/oups';
 import { hasQuality } from '../engine/qualities/dispatch';
 import type { Combatant, Weapon, Trauma } from '../engine/types';
 import { armeDeTest } from '../engine/objetsDeTest.testkit';
-import type { AttackResult } from '../engine/combat';
+import type { AttackResult } from '../engine/modeDeCombat';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 
 // Funnel UNIQUE des règles d'arme contextuelles (LDB 62) : `firedWeapon` lie attaquant ⊕ arme ⊕ contexte.

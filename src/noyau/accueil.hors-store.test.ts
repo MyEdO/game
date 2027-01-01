@@ -3,6 +3,7 @@
  * l'entrée, et ce qu'ils refusent. GMB 33 l.19-43 ; LDB 21 l.9, l.19-21, l.39, l.45-50. Les deux tables d'accueil sont celles
  * que ce fichier déclare ; les carrières des héros et des gens se prennent au Statut (`auStatut`).
  */
+import { refusDuRepos } from './ouvertureDuRepos';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
 import { idDeFixture } from '../data/idDeFixture.testkit';
@@ -16,22 +17,21 @@ import { applyOps } from '../engine/ops';
 import { ciblePsy } from '../engine/psych/ciblage';
 import { TABLE_D_ACCUEIL, TALENT_D_ETIQUETTE } from '../engine/ruleRefs';
 import type { Combatant } from '../engine/types';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { accueilDuGroupe, haisDeLInterlocuteur, refusDInteragir, visiteursEnVue } from './accueil';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { seedBattleRng } from './battleRng';
 import { imposerLesD100 } from './battleRng.testkit';
 import { retenirLesParticipants } from './cascade.testkit';
 import { EFFECT_HANDLERS } from './effets/effets';
-import { finalizeBattle } from './combat/finDeCombat';
+import { finalizeBattle } from './combat/victoire';
 import { touchActors } from './combatOrParty';
 import { garderLesFichesDesPnj } from './combatPlacement';
 import { ID_DE_LA_COMPAGNIE_DU_GROUPE } from './compagnies';
 import { ficheDuPorteur } from './ficheDuPorteur';
+import { refusDeMarchandage } from './inspectionDeLEtal';
 import { soigneurDuSoinPayant } from './effets/soinPayant';
 import { refusDuServiceFerme } from './lieuFlow';
-import { refusDeMarchandage } from './merchantFlow';
-import { refusDuRepos } from './restFlow';
 import { inBattleId } from './monde/combatants';
 import { estDeLAccueil } from './monde/accueil';
 import type { Scene, SceneEntity } from './monde/scene';

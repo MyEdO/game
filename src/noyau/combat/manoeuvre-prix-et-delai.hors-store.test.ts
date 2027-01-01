@@ -15,13 +15,14 @@ import { engage, setEngaged } from '../../engine/engagement';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import type { Combatant } from '../../engine/types';
 import { projeter } from '../../hote/projection';
-import { testScene } from '../../scenes/test-fixture';
+import { testScene } from '../../scenes/scene.testkit';
 import { groupeDeScenario } from '../../scenes/test-scenarios/_heros';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from '../banc.testkit';
 import { imposerLesD100, lesDesA } from '../battleRng.testkit';
 import { combatReduit, donnerUnTourNeuf, reluDans } from '../combatDeTest.testkit';
-import { availableAttacks, ciblesDeManoeuvre } from '../combatManeuvers';
-import { cliquerSurLeCombattant } from '../combatOrParty';
+import { availableAttacks } from '../effetsDeManoeuvre';
+import { ciblesDeManoeuvre } from '../combatManeuvers';
+import { cliquerSurLeCombattant } from '../combatOrParty.testkit';
 import { SANS_VOILE } from '../monde/lineOfSight';
 import { humanizeRefus } from '../codex/refus';
 import { footprintN } from '../monde/footprint';
@@ -29,6 +30,7 @@ import { mountMovement } from '../mount';
 import { sceneMetresPerTile } from '../../geometry/grid';
 import { franchirLeRound, jouerLeTourDeLIA, lancerLeRoundDu, ouvrirLeTourSuivant } from '../ouvertureDuTour.testkit';
 import { attaqueEnCours } from './attaqueEnCours';
+import { poserLesBlessures } from '../../engine/characteristics';
 
 const SOURCE = { book: 'livre-de-base', page: 0 };
 const effets = (on: string, op: object) => [{ trigger: 'onHit', on, flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [op] } } }];
@@ -58,7 +60,7 @@ function ouvrir(ennemis: number, coeur?: '5e'): void {
   for (const c of [...H, ...E]) {
     c.traits = []; c.talents = []; c.skills = [];
     c.characteristics = { ...c.characteristics, 'capacite-de-combat': 50, 'capacite-de-tir': 50, agilite: 30, endurance: 30 };
-    c.wounds = blessuresDeBase(100, 100, c);
+    poserLesBlessures(c, blessuresDeBase(100, 100, c));
     c.fate = 0;
     poserLElan(c, 0);
   }

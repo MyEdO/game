@@ -7,7 +7,7 @@ import type { ActeurDeScene } from '../data/schemas/defs-scenes/communs';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { capterLesEntrees, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { capDuGroupe, poserCapDuGroupe } from './monde/combatants';
-import { emptyScene, type Scene } from './monde/scene';
+import { type Scene } from './monde/scene';
 import { assignSeat, seatPoseOf, seatSlotsOf } from './monde/seating';
 import { effetDArgentDuGroupe, flowFromEffects } from './monde/flow';
 import type { Combatant } from '../engine/types';
@@ -19,6 +19,7 @@ import { PERSONNAGE_DE_SCENE, TABLE_DU_BANC } from './monde/sceneCatalogue.testk
 import { LIVRE_D_INTERACTION } from './monde/seatingCatalogue.testkit';
 import { intentionDuClicDExploration, offresDExploration } from './interactionsDExploration';
 import { LIVRE_D_AMBIANCE } from './monde/ambianceCatalogue.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 const LIVRE = { ...LIVRE_D_INTERACTION, 'regles.json': REGLES_DE_GUERISON, 'calendarPhases.json': LIVRE_D_AMBIANCE['calendarPhases.json'] };
 const CAT = catalogueDeTest(LIVRE);

@@ -5,13 +5,16 @@
  */
 import { describe, expect, it } from 'vitest';
 import { blesseDeTest, combattantDeTest, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
-import type { AttackResult } from '../engine/combat';
+import type { AttackResult } from '../engine/modeDeCombat';
 import { blessuresDeFeu } from '../engine/characteristics';
-import { loseWounds, soinDeDetermination, stacks } from '../engine/conditions';
+import { loseWounds } from '../engine/conditions';
+import { soinDeDetermination } from '../engine/poseDesEtats';
+import { stacks } from '../engine/pionsDEtat';
 import { applyHealWounds, cappedHealAmount, isHealable, raisonDeModeDeSoin, soinBloqueAZero } from '../engine/healing';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { evaluateMissile, type CastResult } from '../engine/magic';
+import { evaluateMissile } from '../engine/testDeMagie';
+import { type CastResult } from '../engine/magic';
 import { applyOps } from '../engine/ops';
 import { opSansObjet } from '../engine/ops/sansObjet';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
@@ -33,9 +36,9 @@ import { frapperLeMarin } from './combat/toucheSansJet';
 import { applyCriticalToTarget } from './combat/critique';
 import { refusDuPatient } from './acteDeSoin';
 import { crochetsDeBlessure } from './combat/perteHorsCoup';
-import { emptyScene } from './monde/scene';
 import { PASSE } from './laissezPasser.testkit';
 import { jeuDeCritique, resolveCritique } from '../engine/critical';
+import { emptyScene } from './monde/sceneNeuve';
 
 const trait = (id: string, champs: object) => ({ id, type: 'traits', label: id, source: sourceDuCoeur('4e'), ...champs });
 const FAROUCHE_EFFET = { trigger: 'onWoundLoss', on: 'soi', flow: {

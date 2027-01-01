@@ -3,6 +3,7 @@
  * `interludeWeeks` (ADE II 28 l.9) ; le lancement d'une campagne livrée (#3009, `lancementDuProjet` de `campagneDuJeu`) passe par
  * la même séquence, le groupe composé gardé.
  */
+import { campagneDuJeu } from './campagneLivree.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { seedBattleRng } from './battleRng';
@@ -10,7 +11,6 @@ import { lancementDuProjet, lancerLeScenario, poserLeLancement } from './lanceme
 import { lancementDuScenario } from '../scenes/test-scenarios/_shared';
 import { testScenarios } from '../scenes/test-scenarios';
 import { campagneDeTest } from '../scenes/fixtures/contenuDuCommun';
-import { campagneDuJeu } from './campagneLivree';
 import { PRETIRE_DE_TEST, poserLesPretires } from './creation/pretireDeTest.testkit';
 import { draineEtapes } from './cascade.testkit';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';

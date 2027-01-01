@@ -3,9 +3,9 @@ import { describe, expect, it } from 'vitest';
 import type { z } from 'zod';
 import { schema } from './traumas';
 import { critEscalationSchema } from './criticals';
-import { executeesDe } from '../../grammaire/mecanique/opsRecursives';
 import { parserSousCatalogue } from '../../catalogue/references';
 import { catalogueDeTest } from '../../catalogue/catalogueDeTest.testkit';
+import { executeesDe } from '../../grammaire/mecanique/opsPorteuses';
 
 const LIVRE = { id: 'livre-des-sequelles', type: 'books', label: 'Livre des séquelles', abbr: 'LDS', langue: null, folder: null } as const;
 const SOURCE = { book: LIVRE.id, page: 1 };

@@ -3,8 +3,12 @@
  * à un lieu ; ce qu'elle pèse et ce qu'elle vaut ; les bras et l'escorte qu'elle demande, recrutés comme tout poste de la
  * route ; et sa charge répartie entre les sacs. Le joueur, l'IA et ceux qui guettent la route la lisent d'ici.
  */
+import { nombreDInscrits } from './registresDuBord';
 import { hasSkillAdvance } from '../engine/skills';
-import { activitiesFor, type ActivityDef, testsDeLActivite } from '../engine/activities';
+import {
+  activitiesFor,
+} from '../engine/activities';
+import { type ActivityDef, testsDeLActivite } from '../engine/equipageDEtape';
 import { catalogueDu } from '../engine/catalogueDu';
 import { encDeLObjet } from '../engine/qualities/dispatch';
 import { maxEncumbrance, totalEncumbrance } from '../engine/items/charge';
@@ -25,7 +29,6 @@ import { objectifsEnCours } from './partyFlow';
 import type { DonDeSac } from './partageDesSacs';
 import { donsDesTropCharges } from './repartitionDeLaCharge';
 import { effectifNominal } from './shipCrew';
-import { nombreDInscrits } from './registresDuBord';
 
 /** Une livraison : `nombre` unités de l'objet `objet` à porter au lieu `vers`. */
 export interface Livraison { objet: string; nombre: number; vers: IdDeLieu }

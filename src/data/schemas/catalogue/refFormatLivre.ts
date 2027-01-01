@@ -1,6 +1,6 @@
 import { classerParenthese, lireMatiere, type PiecesDArmure } from '../../../engine/classementDeTrait';
 import { parseStatEntry } from '../../../engine/statEntry';
-import type { CharKey, Difficulty, QualityInstance } from '../../../engine/types';
+import type { CharKey, Difficulty } from '../../../engine/types';
 import { t } from '../../../i18n';
 import type { RefASpecialisation, RefDesignee } from '../grammaire/ref';
 import { ARG_JOKER, traitAdmet, type TraitPose } from '../grammaire/reference';
@@ -19,7 +19,6 @@ export type TalentDeProfil = RefASpecialisation & Omit<TalentRef, keyof RefDesig
 
 type LireId = (label: string, cat: Catalogue) => string;
 type LireSpec = (label: string, ds: 'skills' | 'talents', refId: string, cat: Catalogue) => string;
-type LireQualite = (label: string, cat: Catalogue) => string | undefined;
 
 export interface LecturesDeTrait {
   id: LireId;
@@ -135,26 +134,4 @@ export function parseTraitInstance(text: string, lectures: LecturesDeTrait, cat:
   if (p.count != null) trait.count = p.count;
   if (p.range != null) trait.range = p.range;
   return trait;
-}
-
-/** AA 51 l.28 */
-export function splitIndice(raw: string): { label: string; indice?: number } {
-  const m = raw.trim().match(/^(.*?[^\s+])\s*\(?(\d+)\s*[A-Za-zÀ-ÿ]*\)?\s*$/);
-  if (m && m[2] != null && m[1].trim()) return { label: m[1].trim(), indice: parseInt(m[2], 10) };
-  return { label: raw.trim() };
-}
-
-/** Parse une saisie « Qualité Indice » en id stable et Indice, ou rend `null` si le libellé ne se résout pas. */
-export function parseQuality(raw: string, lireQualite: LireQualite, cat: Catalogue): { id: string; indice?: number } | null {
-  const { label, indice } = splitIndice(raw);
-  const id = lireQualite(label, cat);
-  return id ? { id, indice } : null;
-}
-
-/** Parse une saisie « Qualité Indice » → `QualityInstance` (`{ id, value? }`), ou `null` si inconnue. Inverse de
- *  `qualityRefLabel` d'une Qualité sans argument. */
-export function parseQualityInstance(raw: string, lireQualite: LireQualite, cat: Catalogue): QualityInstance | null {
-  const p = parseQuality(raw, lireQualite, cat);
-  if (!p) return null;
-  return p.indice != null ? { id: p.id, value: p.indice } : { id: p.id };
 }

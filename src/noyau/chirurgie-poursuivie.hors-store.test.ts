@@ -7,9 +7,11 @@ import { poserBattleRng, seedBattleRng } from './battleRng';
 import { t } from '../i18n';
 import { deDeLaPartie, deSelonLaPlage } from '../engine/dice.testkit';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
-import { avecSequelles, dechirureFractureFicheId } from '../engine/trauma';
+import { avecSequelles } from '../engine/trauma';
+import { dechirureFractureFicheId } from '../engine/evolutionDesTraumas';
 import { traumaAuxDes } from '../engine/trauma.testkit';
-import { COND, hasCondition, inDeathCondition, raisonVerrouEtat, poserLEtat, projeterLesEtats } from '../engine/conditions';
+import { hasCondition, inDeathCondition, projeterLesEtats } from '../engine/conditions';
+import { raisonVerrouEtat, poserLEtat } from '../engine/poseDesEtats';
 import { raisonDeModeDeSoin } from '../engine/healing';
 import { TIME_COST } from '../engine/timeCost';
 import type { Combatant } from '../engine/types';
@@ -18,14 +20,17 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { texteRedige } from '../hote/journal.testkit';
 import { faitsDe } from '../engine/faits';
 import { nomDe } from '../engine/nom';
-import { testScene } from '../scenes/test-fixture';
-import { constaterLesMisesHorsDeCombat, finalizeBattle } from './combat/finDeCombat';
+import { testScene } from '../scenes/scene.testkit';
+import { constaterLesMisesHorsDeCombat } from './combat/finDeCombat';
+import { finalizeBattle } from './combat/victoire';
 import { jouerLEntretienDesRoundsEcoules } from './outOfCombatUpkeep';
 import { applyEffects } from './effets/effets';
 import { collectionDuCatalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { file as fichierDesSorts } from '../data/schemas/defs/magie/spells';
 import type { EntreeVivante } from '../data/schemas/datasets';
+import { poserLesBlessures } from '../engine/characteristics';
+import { COND } from '../engine/etatsNommes';
 
 /** #5173 — la Chirurgie poursuivie à 0 Blessures : LDB 10 l.182 ; LDB 12 l.172 ; LDB 18 l.17, l.34, l.53 ; LDB 17 l.29-32 ;
  *  #5173 c.7261759180 Q1, Q2. */
@@ -285,7 +290,7 @@ describe('#5693 — « Meurs un autre jour » sort du danger : LDB 17 l.31 ; LDB
   const saigne = () => createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'Saigne', seed: 3 }, s().catalogue);
   const aLAgonie = (c: Combatant) => {
     c.fate = 5;
-    c.wounds.current = 0;
+    poserLesBlessures(c, { ...c.wounds, current: 0 });
     projeterLesEtats(c, [{ id: COND.hemorragique, value: 3 }, { id: COND.inconscient, value: 1 }]);
   };
   const etatDe = (c: Combatant) => ({ dead: !!c.dead, fate: c.fate, hemo: hasCondition(c, COND.hemorragique, s().catalogue), extenue: hasCondition(c, COND.extenue, s().catalogue), w: c.wounds.current });

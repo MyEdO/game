@@ -9,6 +9,7 @@ import { testScenarios } from '../../scenes/test-scenarios/index';
 import { seedBattleRng } from '../../noyau/battleRng';
 import { fromBrass, toBrass } from '../../engine/money';
 import { distributeCredit, drainGroup, partyMoneyTotal, payFromGroup } from '../../noyau/bourseFlow';
+import { SOURCE_DE_TEST } from '../../noyau/bourse.testkit';
 import { riverNavigation } from '../../data';
 import { reparationTemporaireTient } from '../voyageEnMer/reparationTemporaire';
 import { setVesselHull } from '../voyageEnMer/coque';
@@ -113,7 +114,7 @@ describe('Scénario Commerce fluvial — boucle acheter → barge → revendre a
 
   it('achète une cargaison à Grünburg, descend le Reik avec la cargaison en cale et la revend plus cher à Altdorf', () => {
     // Bourse large pour garantir l'achat du LOT PLEIN (pas de surcoût de lot partiel, MSRC 40 l.128).
-    distributeCredit(get, banc.setState, { gold: 200000, silver: 0, brass: 0 });
+    distributeCredit(get, banc.setState, { gold: 200000, silver: 0, brass: 0 }, SOURCE_DE_TEST);
     expect(get().scene?.id).toBe('quai-grunburg');
 
     // ── ACHAT à Grünburg (R 2) ──
@@ -307,7 +308,7 @@ describe('Scénario Commerce fluvial — réparation permanente à la cale sèch
     const max = get().vessel!.wounds!.max;
     setVesselHull(get, banc.setState, max, max);
     banc.setState({ vessel: { ...get().vessel!, conditions: [{ id: 'reparation-temporaire', value: 1 }] } });
-    drainGroup(get, banc.setState, partyMoneyTotal(get));
+    drainGroup(get, banc.setState, partyMoneyTotal(get), SOURCE_DE_TEST);
     const avant = etatDeLaReparation();
     expect(avant.cuivre).toBe(0);
 
@@ -327,9 +328,9 @@ describe('Scénario Commerce fluvial — réparation permanente à la cale sèch
     arriverAAltdorf();
     const avant = etatDeLaReparation();
     const coutAnnonce = toBrass({ gold: 2, silver: 0, brass: 0 });
-    expect(payFromGroup(get, banc.setState, fromBrass(avant.cuivre - coutAnnonce), { motif: 'perte' })).not.toBeNull();
+    expect(payFromGroup(get, banc.setState, fromBrass(avant.cuivre - coutAnnonce), { motif: 'perte', source: SOURCE_DE_TEST })).not.toBeNull();
     jouerLOffre('reparerLeNavire');
-    distributeCredit(get, banc.setState, { gold: 10, silver: 0, brass: 0 });
+    distributeCredit(get, banc.setState, { gold: 10, silver: 0, brass: 0 }, SOURCE_DE_TEST);
     const cuivreAvantTravaux = toBrass(partyMoneyTotal(get));
 
     reussirLaReparation(9, 4);
@@ -348,7 +349,7 @@ describe('Scénario Commerce fluvial — réparation permanente à la cale sèch
     jouerLOffre('reparerLeNavire');
     expect(draineCascade(get, 2, (etape) => etape.kind === TEST ? 25 : 9)).toEqual([TEST, DEGATS]);
 
-    if (garderLeCalfatage) drainGroup(get, banc.setState, partyMoneyTotal(get));
+    if (garderLeCalfatage) drainGroup(get, banc.setState, partyMoneyTotal(get), SOURCE_DE_TEST);
     else {
       const { max } = get().vessel!.wounds!;
       setVesselHull(get, banc.setState, max, max);

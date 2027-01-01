@@ -18,7 +18,6 @@ import type { EnemyTurnInput, CastableSpell } from './ai/contrat';
 import { poserLeDataset } from '../../data/datasetDeTest.testkit';
 import { doctrineDeTest } from './doctrinesDeTest.testkit';
 import { elaguerLePersiste } from '../persistance/elagage';
-import { emptyScene } from './scene';
 import { directionDesCorps } from './footprint';
 import { isFlankOrRear } from './combatGeometry';
 import type { Combatant, Weapon } from '../../engine/types';
@@ -31,6 +30,7 @@ import { validateDataset } from '../../data/schemas/validate';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { versDisque } from '../../data/schemas/grammaire/prose';
+import { emptyScene } from './sceneNeuve';
 
 const MELEE: Weapon = { label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] };
 const RANGED: Weapon = { label: 'Arc', type: 'distance', damage: { plusBF: false, flat: 9 }, range: 60, qualities: [] };

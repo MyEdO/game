@@ -32,6 +32,7 @@ import {
 } from '../../../src/noyau/campagneJouee.testkit';
 import { poserLeGroupe } from '../../../src/noyau/marcheDuGroupe';
 import { diligenceCampaign } from '../campagnes';
+import { SOURCE_DE_TEST } from '../../../src/noyau/bourse.testkit';
 
 jouerLaCampagne(diligenceCampaign);
 afterEach(() => { resetDesFixes(); vi.restoreAllMocks(); });
@@ -41,7 +42,7 @@ const possede = (id: string) => get().party.flatMap((h) => h.items ?? []).filter
 /** `scene`, une partie avancée jusqu'aux drapeaux `flags`, dix couronnes en poche. */
 function a(scene: string, flags: Record<string, boolean> = {}): void {
   lancer(duo(), scene, flags);
-  creditBourse(get, banc.setState, get().party[0].id, { gold: 10, silver: 0, brass: 0 });
+  creditBourse(get, banc.setState, get().party[0].id, { gold: 10, silver: 0, brass: 0 }, SOURCE_DE_TEST);
 }
 const DEDANS = { 'edo-ch5-clos': true, 'edo-ch6-clos': true, 'edo-ch6-egouts': true, 'edo-ch7-demon-vu': true, 'edo-ch7-clos': true };
 /** Bögenhafen au jour `jour` de l'enquête, `heure` sonnée. */

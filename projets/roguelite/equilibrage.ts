@@ -87,7 +87,7 @@ function equilibrer(graine0: number, expeditions: number, parties: number, rentr
       payer('equipement', () => {
         for (const { c: { id } } of e.roster) {
           J.suivreLePlanDuHeros(e, id);
-          if (!J.provisionsPortees(e, e.heros(id)!).length && J.provisionsEnVente(e).some((a) => a.id === 'potion-de-guerison')) J.acheterUneProvision(e, id, 'potion-de-guerison');
+          if (!J.provisionsPortees(e, e.heros(id)!).length) J.acheterUneProvision(e, id, 'potion-de-guerison');
         }
       });
       for (const { c: { id } } of e.roster) apprendreLaVoie(e, e.heros(id)!);

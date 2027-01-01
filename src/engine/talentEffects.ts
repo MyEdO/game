@@ -38,6 +38,7 @@ import { wildcardSpecs, inCareerStatus, type CareerSlot, type InCareerStatus } f
 import type { RefASpecialisation, RefDesignee } from '../data/schemas/grammaire/ref';
 import { opsDuPorteur, passiveMods, sommeAttrMods } from './trauma';
 import { memeSpecialisation } from '../data/schemas/grammaire/ref';
+import { specsNommees } from '../data/schemas/catalogue/ids';
 import { effetsAgissants, passifsPosesSur } from './suspension';
 import { fixerLesSortsOfferts, retenirLeSort } from './grimoire';
 
@@ -45,7 +46,6 @@ export {
   effectiveTalents,
   talentPassiveMods,
   traitsPortes,
-  talentsOctroyes,
 } from './talentsPossedes';
 
 /**
@@ -123,11 +123,6 @@ export function fortuneMax(hero: Combatant, cat: Catalogue = catalogueDuProcessu
 /** Maximum de Détermination. LDB 17 l.53 ; CRB 116 l.35 */
 export function resolveMax(hero: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
   return maxDeLaReserve(hero, modeleDe(hero).reserves.determination, cat);
-}
-
-/** Résilience de `hero`. LDB 17 l.49-53 ; CRB 116 l.35 */
-export function resilienceDe(hero: Combatant): number {
-  return hero[modeleDe(hero).reserves.resilience] ?? 0;
 }
 
 /** Détermination de `hero`. LDB 17 l.53 ; CRB 116 l.35 */
@@ -344,7 +339,7 @@ export function deplierAjouts(ajouts: readonly RefASpecialisation[], kind: 'skil
   return ajouts.flatMap((a): RefDesignee[] =>
     a.choix == null
       ? [{ id: a.id, ...(a.spec != null ? { spec: a.spec } : {}) }]
-      : wildcardSpecs({ optionId: a.id, ...(Array.isArray(a.choix) ? { specOptions: a.choix } : {}) }, kind, cat).map((spec) => ({ id: a.id, spec })),
+      : wildcardSpecs({ optionId: a.id, specOptions: specsNommees(kind === 'skill' ? 'skills' : 'talents', a, cat) }, kind, cat).map((spec) => ({ id: a.id, spec })),
   );
 }
 

@@ -8,7 +8,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { groupeDeScenario } from '../scenes/test-scenarios/_heros';
-import { poserLEtat } from '../engine/conditions';
+import { poserLEtat } from '../engine/poseDesEtats';
 import type { Combatant } from '../engine/types';
 import type { EntreeDuJournal } from '../engine/journal';
 import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';

@@ -13,10 +13,10 @@ import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { idDeFixtureSousCatalogue } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { resetSceneRegistry } from './monde/registreDesScenes';
-import { emptyScene } from './monde/scene';
 import { placeServiceMerchantId, type WorldMap } from './worldMap';
 import { fromDate } from '../engine/clock';
 import type { Availability } from '../engine/types';
+import { emptyScene } from './monde/sceneNeuve';
 
 const ARCHETYPE = 'herboriste-de-test';
 const SORTE = 'officine-de-test';

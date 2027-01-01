@@ -6,8 +6,7 @@ import { draineCascade } from './cascade.testkit';
 import { openRoundStartPsych } from './combat/psychologie';
 import { openRoundEndCascade } from './combat/passageDuTour';
 import { createHero } from '../engine/character';
-import { testScene } from '../scenes/test-fixture';
-import { psychDRAdjust } from '../engine/psych/drDuCoup';
+import { testScene } from '../scenes/scene.testkit';
 import { cibleEnVue, ciblesDePulsion, psychBranchOps, sousPeur } from '../engine/psychology';
 import { groupesDe } from '../engine/groups';
 import { itemFromTrappingById } from '../engine/items/gabarit';
@@ -21,11 +20,14 @@ import { parsePsychTraits } from '../engine/psych/registry';
 import { applyOps } from '../engine/ops';
 import { actorIn } from './monde/combatants';
 import { sourcesPsyEnVue } from './monde/porteurs';
-import { fireTriggers } from './triggeredEffects';
-import { sommeDesModificateursDR, type Combatant } from '../engine/types';
+import { fireTriggers } from './declenchement';
+import type { Combatant } from '../engine/types';
 import type { CascadeStep } from './pendings/cascade';
 import type { EntreeDuJournal } from '../engine/journal';
 import { voileDuLieu } from './meteoDuLieu';
+import { poserLInventaire } from '../engine/items/pose';
+import { sommeDesModificateursDR } from '../engine/types';
+import { psychDRAdjust } from '../engine/psych/drDuCoup';
 
 const CAT = catalogueDuBanc();
 
@@ -331,7 +333,7 @@ describe('Objet porté en combat : présence et re-test de la Haine (#3045)', ()
     const narratif = { ...emptyNarratif(), objets: [sceau] };
     const porteur = lu(e);
     const arme = itemFromTrappingById(sceau.id, idsDeTest, objetDuNarratif(narratif))!;
-    porteur.items = [{ ...arme, equipped: true }];
+    poserLInventaire(porteur, [{ ...arme, equipped: true }]);
     porteur.loadouts = [];
     const expose = loadoutCreate(porteur);
     loadoutSetSlot(porteur, expose, 'main', arme.uid);
@@ -391,7 +393,7 @@ describe('Effrayé par un objet : nom conservé au Test de fin du Round (#3045)'
       }, CAT);
       const narratif = { ...emptyNarratif(), objets: [sceau] };
       const objet = { ...itemFromTrappingById(sceau.id, idsDeTest, objetDuNarratif(narratif))!, equipped: true };
-      lu(e).items = [objet];
+      poserLInventaire(lu(e), [objet]);
       lu(h).psychTraits = effraye(groupe);
       banc.setState({ campaignNarratif: narratif });
       debut(1);
@@ -399,7 +401,7 @@ describe('Effrayé par un objet : nom conservé au Test de fin du Round (#3045)'
       expect(peur?.sourceId).toBeTruthy();
       expect(peur?.sourceId).not.toBe(e);
 
-      lu(e).items = disparu ? [] : [{ ...objet, equipped: false }];
+      poserLInventaire(lu(e), disparu ? [] : [{ ...objet, equipped: false }]);
       fin(1);
       expect(bandes().map((s) => s.psychologieDeCombat)).toEqual([
         expect.objectContaining({ kind: 'peur', sourceId: peur.sourceId, sourceName }),

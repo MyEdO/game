@@ -3,12 +3,13 @@
  * LDB 14 l.206, l.217
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { collectionDuCatalogue, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { elanDe, poserLElan } from '../engine/elan';
 import { detourneDe } from '../engine/engagement';
 import type { Combatant } from '../engine/types';
-import { actionGate, offresDeLActif } from './actionRegistry';
+import { actionGate } from './actionRegistry';
+import { offresDeLActif } from './verbesDeLaBarre';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
 import { firedAttackBlock } from './combat/environnement';

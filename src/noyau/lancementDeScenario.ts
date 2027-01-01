@@ -20,7 +20,10 @@ import type { Get, Set } from './flowTypes';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import { lieuDuGroupe } from './worldMap';
 import { jouerLeDeplacement } from './lieuFlow';
-import { creditBourse } from './bourseFlow';
+import {
+  patchDuCredit,
+  soloPayer,
+} from './bourseFlow';
 import { jaugesNeuves } from '../engine/jauges';
 import { exigerUnProjetJouable } from './validateScene';
 import { refusDeLancerLeCombat } from './effets/refus';
@@ -64,7 +67,7 @@ export interface LancementDeScenario extends ContenuDeScenario {
 /** Le lancement du projet `projet` joué par le groupe `party`, sa scène `entree` à l'entrée, sous l'identité
  *  `identite` (`LancementDeScenario.projet`) : constructeur UNIQUE du lancement d'un paquet de scènes, celui d'une
  *  campagne lancée (`campagneDuJeu`, lancée par un hôte) comme celui de l'essai d'une scène éditée
- *  (`essaiDeLaScene`, `edition/session.ts`). */
+ *  (`essaiDeLaScene`, `edition/enregistrement.ts`). */
 export function lancementDuProjet(projet: Pick<CampaignDoc, 'scenes' | 'worldMap'> & { narratif?: NarratifBlock }, party: Combatant[], entree: string, identite: CampaignDoc['projet']): LancementDeScenario {
   const scene = projet.scenes.find((s) => s.id === entree);
   if (!scene) throw new Error(`lancementDuProjet : scène d’entrée « ${entree} » absente (${projet.scenes.map((s) => s.id).join(', ')})`);
@@ -107,7 +110,8 @@ export function poserLeLancement(get: Get, l: LancementDeScenario): void {
 export function demarrerLeLancement(get: Get, set: Set, l: LancementDeScenario): void {
   // Bourse et navire APRÈS le reset que pose le chargement de la scène.
   const lead = get().party[0];
-  if (l.bourse && lead) creditBourse(get, set, lead.id, l.bourse);
+  const { bourse } = l;
+  if (bourse && lead) set((s) => patchDuCredit(s, get().forgerUnId, soloPayer(lead.id, bourse), get().catalogue));
   // Les jauges et les vivres de la cale partent du lancement. MDG 74 l.13, MDG 76 l.5
   const { gameTime: now, catalogue } = get();
   if (l.vessel) prendreLaMer(get, set, {

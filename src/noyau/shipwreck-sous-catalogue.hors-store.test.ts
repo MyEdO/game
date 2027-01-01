@@ -5,7 +5,7 @@ import { deDeLaPartie, deFixe } from '../engine/dice.testkit';
 import type { Combatant } from '../engine/types';
 import { capterLesEntrees, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { poserBattleRng } from './battleRng';
-import { advanceCascade } from './cascade';
+import { advanceCascade } from './piloteDeCascade';
 import { beginShipwreck } from './shipwreck';
 import { faitsDe } from '../engine/faits';
 import { entreeDeJalon, type EntreeDuJournal } from '../engine/journal';

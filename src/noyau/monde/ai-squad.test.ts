@@ -18,9 +18,9 @@ import { engage } from '../../engine/engagement';
 import { itemFromTrappingById } from '../../engine/items/gabarit';
 import { weaponFromItem } from '../../engine/items/lots';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
-import { emptyScene } from './scene';
 import type { Combatant, Weapon } from '../../engine/types';
 import { blessuresDeBase, blessuresSurLeProfil } from '../../engine/combattantDeTest.testkit';
+import { emptyScene } from './sceneNeuve';
 
 const MELEE: Weapon = { label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] };
 const RANGED: Weapon = { label: 'Arc', type: 'distance', damage: { plusBF: false, flat: 9 }, range: 60, qualities: [] };

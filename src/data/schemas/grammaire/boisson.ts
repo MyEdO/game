@@ -1,10 +1,10 @@
 /** LSS 42 l.52-73 */
 import { z } from 'zod';
 import { listeSansCle } from './liste-sans-cle';
-import { executeesDe } from './mecanique/opsRecursives';
 import { nommerChamps } from './meta';
 import { charKeySchema } from './valeurs/profil';
 import { drunkennessOutcomeSchema } from './valeurs/enums';
+import { executeesDe } from './mecanique/opsPorteuses';
 
 /** Ce qu'une Qualité de boisson change au verre bu : au Test de Résistance à l'alcool, réussi ou raté, et à l'ivresse qui
  *  le suit. LSS 42 l.52-73 */

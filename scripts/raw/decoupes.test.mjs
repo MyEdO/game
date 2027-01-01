@@ -14,8 +14,8 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { DECOUPES_DIR, decoupeDe, estLivreExtrait, livresDecoupes, ongletsDe, REGISTRE_LIVRES } from './_lib.mjs'
 import { nomAscii } from '../source/nom-ascii.mjs'
-import { titreDuFichier } from '../../src/data/schemas/source/decoupe.ts'
-import { ROLES_DE_GLYPHE } from './sonde-titres.mjs'
+import { titreDuFichier } from '../../src/data/schemas/source/decoupe/chapitre.ts'
+import { ROLES_DE_GLYPHE } from './typo-de-titre.mjs'
 import motifOnglet from './onglets-motif.json' with { type: 'json' }
 
 const LIVRES_COUVERTS = new Map(REGISTRE_LIVRES.filter(estLivreExtrait).map((b) => [b.id, b]))

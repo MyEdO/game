@@ -27,7 +27,8 @@ import type { IdDeCompagnie } from './designations';
 import { lieuDuFret } from './etatsDesLieux';
 import { catalogueDu } from '../engine/catalogueDu';
 import { cleDeDe, type DemandeDe } from '../engine/faitsDOp';
-import { entreeDeDonnee, entreeDeGeste, type EntreeDuJournal, type RaisonDuRefus, type SourceDuFait } from '../engine/journal';
+import { entreeDeDonnee, entreeDeGeste, type EntreeDuJournal, type SourceDuFait } from '../engine/journal';
+import { type RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { entreeDeFait, faitDePossession, type Applique } from '../engine/faits';
 import { hydratePoste } from '../engine/items/postes';
 import { garanti } from '../lib/garanti';
@@ -43,7 +44,6 @@ import { nomDe } from '../engine/nom';
 import { ouvrirLeLot, type ContextesDeLot, type EtatDeLEtal, type RenduDuLot, type TirerAuLot } from './etalLotFlow';
 import type { FragmentDeTables } from './tablesPosees';
 import type { CatalogueDeLaPartie, FabriqueDuNoyau } from './machinerieDuNoyau';
-
 
 /** Sème les Possessions de dotation (`{id, type}` des dotations de Classe et de Carrière, ou de la fiche dont il est né) des héros `heros` : la recrue à son entrée (`recruterLeHeros`, MyEdO/game#6407), le
  *  groupe à la scène lancée (`entreeEnScene.lancerLaScene`) ; celui qui en a déjà une au registre n'en reçoit pas. #617, #618 */
@@ -96,7 +96,7 @@ export function inscrireLaPossession(get: Get, set: Set, p: PossessionInput): st
     const proprietaire = actorIn(s, p.ownerId);
     const coche = proprietaire && structuredClone(proprietaire);
     const id = idDuCatalogue(full);
-    const acteurs = coche && id && cocherLaDotation(coche, { id }, etat.catalogue) ? ecrireActeur(s, p.ownerId, () => coche) : {};
+    const acteurs = coche && id && cocherLaDotation(coche, { id }, etat.catalogue) ? ecrireActeur(s, p.ownerId, (c) => ({ ...c, casesDeCarriere: coche.casesDeCarriere })) : {};
     return { possessions: [...s.possessions, full], ...acteurs };
   });
   return uid;
@@ -475,10 +475,6 @@ export function desapprendreLeTrait(get: Get, set: Set, uid: string, traitId: st
 /** Possessions d'un propriétaire — inclut les détruites (l'appelant filtre s'il veut un journal). */
 export const ownedPossessions = (possessions: Possession[], ownerId: string): Possession[] =>
   possessions.filter((p) => p.ownerId === ownerId);
-
-export function possessionsByOwner(get: Get, ownerId: string): Possession[] {
-  return ownedPossessions(get().possessions, ownerId);
-}
 
 export function creerActionsDesPossessions(get: Get, set: Set) {
   return {

@@ -3,7 +3,7 @@ import { applyCriticalToTarget } from '../noyau/combat/critique';
 import { ouvrirLeCritiqueDeStructure } from '../noyau/combat/critiqueDeStructure';
 import { ouvrirLesCritiques } from '../noyau/critiqueDeNavire';
 import { subirLesCritiques } from '../noyau/critiqueDeNavire.testkit';
-import { findVehicleById } from '../data';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { vehicleCombatant } from '../engine/vehicle';
 import { garanti } from '../lib/garanti';
 import { ouvrirLeBanc, type Banc } from '../noyau/banc.testkit';
@@ -11,7 +11,7 @@ import { heroFaceAUnEnnemi } from '../noyau/combatDeTest.testkit';
 import { seedBattleRng } from '../noyau/battleRng';
 import { evLines } from '../noyau/combatLog';
 import type { EntreeDuJournal, LigneDuJournal } from '../noyau/index';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { resolveCritique } from '../engine/critical';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -78,7 +78,7 @@ describe('la prose d’une rangée de Critique : l’hôte la lit dans la donné
   // MDG 70 l.13
   it('navire : la rangée tirée dit sa prose dans la fenêtre de son étape ; le journal ne la recopie pas', () => {
     const { H } = enPlace();
-    const coque = { ...garanti(vehicleCombatant(findVehicleById('cogue')!), 'cogue', 'coque'), crewIds: [H.id], pos: H.pos };
+    const coque = { ...garanti(vehicleCombatant(entreeDe('vehicles', 'cogue', catalogueDuProcessus())!), 'cogue', 'coque'), crewIds: [H.id], pos: H.pos };
     const { battle } = banc.getState();
     banc.setState({ battle: { ...battle!, combatants: [...battle!.combatants, coque] } });
     ouvrirLesCritiques(banc.getState, banc.setState, { coqueId: coque.id, file: [{ id: 'coque' }] });

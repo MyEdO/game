@@ -1,5 +1,4 @@
 import { nomDe } from '../../engine/nom';
-import type { BattleState } from '../etat';
 import type { Get, Set as SetFn } from '../flowTypes';
 import type { Combatant } from '../../engine/types';
 import { evDuGeste, journaliser } from '../combatLog';
@@ -12,7 +11,6 @@ import { autourDe } from '../objectifDeBataille';
 import { sceneZoneTiles } from '../monde/zones';
 import { garanti } from '../../lib/garanti';
 import { touchActors } from '../combatOrParty';
-import { isOutOfAction } from '../../engine/conditions';
 import { rangeeDeDispersion } from '../../engine/scatter';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { type Scene } from '../monde/scene';
@@ -28,6 +26,8 @@ import { moveEnv } from '../monde/combatGeometry';
 import { casesDuMouvement, tenantDeLObjetDuSort, milieuDuSort, cheminDuDeplacement } from './deplacement';
 import { ouvrirLaDispersion, menerLeCouple } from './crochets';
 import { checkBattleOver } from './finDeCombat';
+import type { BattleState } from '../etatDeBataille';
+import { isOutOfAction } from '../../engine/poseDesEtats';
 
 /** Joue à l'ouverture de son tour le déplacement que son tour impose à `c` (`mouvementImpose`) : tout son Mouvement y passe.
  *  `errer` le mène dans une direction de la Dispersion, tirée à la porte des dés (`ouvrirLaDispersion`, `faireErrer`) ;

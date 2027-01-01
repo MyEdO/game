@@ -2,7 +2,7 @@ import type { HitLocation, Weapon, Combatant } from '../../engine/types';
 import type { LaissezPasser } from '../../engine/actesReconnus';
 import type { Pt } from '../monde/path';
 import type { Dir8 } from '../../geometry/dir8';
-import type { AttackResult, LignesDeDefense, DerivationDeTouche } from '../../engine/combat';
+import type { AttackResult, LignesDeDefense, DerivationDeTouche } from '../../engine/modeDeCombat';
 import type { ReactionDeBouclier } from './test';
 import type { SuiteDeCoup } from './coup';
 import type { PendingBase } from '../fluxDeJet/contrat';

@@ -5,7 +5,7 @@ import { applyOps } from './ops';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { groupMatch } from './groups';
 import { slBonus } from './formule';
-import { stacks } from './conditions';
+import { stacks } from './pionsDEtat';
 import type { Combatant } from './types';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, REGLES_DES_FLUX } from '../data/schemas/catalogue/catalogueDeTest.testkit';

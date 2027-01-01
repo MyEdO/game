@@ -4,34 +4,22 @@ import type { Get, Set as SetFn } from '../flowTypes';
 import type { DecisionDeCritique, DeviationCtx, ToucheSansJet } from '../pendings/critique';
 import type { Combatant, Weapon } from '../../engine/types';
 import type { EntreeDuJournal } from '../../engine/journal';
-import {
-  instantaneAvantLeCoup,
-  planifierLesCritiques,
-  reprendreLeCritiqueSuspendu,
-  sourceDuLancer,
-  suspendreLeCritique,
-  pousserLeTestDAmorti,
-} from './critique';
+import { instantaneAvantLeCoup, reprendreLeCritiqueSuspendu, sourceDuLancer, suspendreLeCritique, pousserLeTestDAmorti } from './critique';
+import { planifierLesCritiques } from './deroulementDesCritiques';
 import { coupDeLaPerte } from './effetsDuCoup';
 import { inBattleId, porteurParId } from '../monde/combatants';
 import { coupDuProjectile, toucheDuMemeJet } from './lancer';
-import {
-  type AttackResult,
-  blessuresApresAbsorption,
-  causeDuCoupCritique,
-  coupApplique,
-  jugerLaLocalisation,
-  rateSurLocalisationAbsente,
-  toucheAvecPrise,
-  toucheNonIgnoree,
-} from '../../engine/combat';
+import { type AttackResult } from '../../engine/modeDeCombat';
+import { blessuresApresAbsorption, causeDuCoupCritique, jugerLaLocalisation, toucheAvecPrise } from '../../engine/combat';
+import { coupApplique, rateSurLocalisationAbsente, toucheNonIgnoree } from '../../engine/toucheResolue';
 import type { SauvegardeSuite } from '../pendings/coup';
 import { garanti } from '../../lib/garanti';
 import { ouvrirLaFenetreDuDestin, pousserAbsorption, pousserSauvegarde, runHitModifiers } from './hitModifiers';
 import { jouerFlowEntier } from '../effets/marche';
 import { encaisserLeCoup, infligerLeCritiqueSansTouche, jouerOuConfier } from './critiquesDuCoup';
 import { porteurDeCritique, relanceLaLocalisation } from '../../engine/critical';
-import { isOutOfAction, loseWounds } from '../../engine/conditions';
+import { isOutOfAction } from '../../engine/poseDesEtats';
+import { loseWounds } from '../../engine/conditions';
 import { typesDeLArme } from '../../engine/typesDeDegats';
 import { journaliser } from '../combatLog';
 import { entreeDeFait } from '../../engine/faits';

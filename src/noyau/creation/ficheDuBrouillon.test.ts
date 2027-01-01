@@ -2,10 +2,23 @@
  * La fiche de héros d'un brouillon de création (MyEdO/game#5744) : `heroDeFiche` de la fiche rend le héros que le
  * brouillon assemble, au Niveau 1, au Niveau 2 de sa carrière, puis au Niveau 2 d'une carrière suivante.
  */
+import { careersForSpecies } from '../../data/schemas/catalogue/carrieresAleatoires';
 import { describe, expect, it } from 'vitest';
 import {
-  brouillonALaDivinite, buildHero, careersForSpecies, divinitesDeLaCarriere, diviniteDuTalentDeCarriere, especesOffertes, fabriqueLocale,
-  ficheDeHerosDuBrouillon, newDraft, porterAuNiveau, selectionDeLaDivinite, withCareer, withSpecies, type Combatant, type CreatorDraft,
+  brouillonALaDivinite,
+  buildHero,
+  divinitesDeLaCarriere,
+  diviniteDuTalentDeCarriere,
+  especesOffertes,
+  fabriqueLocale,
+  ficheDeHerosDuBrouillon,
+  newDraft,
+  porterAuNiveau,
+  selectionDeLaDivinite,
+  withCareer,
+  withSpecies,
+  type Combatant,
+  type CreatorDraft,
 } from '../index';
 import { careerTalentOptions, withCareerTalent } from './brouillon';
 import { brouillonAuxJets } from './remplir.testkit';

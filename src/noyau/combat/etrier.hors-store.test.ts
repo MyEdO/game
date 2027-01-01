@@ -3,24 +3,25 @@
  * en coop. EDOC 043 l.41-47, EDOC 047 l.17-21 ; AA 69 l.9-31 ; #4884
  */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { poserLEtat, retirerLEtat, stacks } from '../../engine/conditions';
+import { poserLEtat, retirerLEtat } from '../../engine/poseDesEtats';
+import { stacks } from '../../engine/pionsDEtat';
 import { blessuresDeBase, combattantDeTest, type SurchargeDeCombattant } from '../../engine/combattantDeTest.testkit';
 import { chebyshev } from '../../engine/grid';
 import type { Combatant, Weapon } from '../../engine/types';
 import { garanti } from '../../lib/garanti';
-import { offresDeLActif } from '../actionRegistry';
+import { offresDeLActif } from '../verbesDeLaBarre';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from '../banc.testkit';
 import { deAuDR, draineEtapes, type PoseDe } from '../cascade.testkit';
 import { checkBattleOver } from './finDeCombat';
 import { donnerUnTourNeuf, poser } from '../combatDeTest.testkit';
 import { appliquerLIntentionDUnSiege } from '../intentionsDeSiege';
-import { emptyScene } from '../monde/scene';
 import { placeCombatant } from '../monde/spawn';
 import { mountUp } from '../mount';
 import { franchirLeRound, lancerLeRoundDu } from '../ouvertureDuTour.testkit';
 import type { CascadeStep } from '../pendings/cascade';
 import { chargerSurLeBanc, sauverLeBanc } from '../persistance/save.testkit';
 import { apresLaMarche, finirLaMarche } from './etrier';
+import { emptyScene } from '../monde/sceneNeuve';
 
 const PIED = 'pied-dans-l-etrier';
 let banc: Banc;

@@ -1,3 +1,4 @@
+import { voiesDuTestDeFlux } from '../../../../src/noyau/index';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { CHEMIN_DU_CATALOGUE, catalogue } from '../../catalogue';
@@ -23,7 +24,7 @@ import {
   VIVRES_DU_DEPART,
   voieDe,
 } from './index';
-import { sortsDeLaVoie, sortsDuPlan, porterAuNiveau, refLabel, voiesDuTestDeFlux, JEU_DU_ROGUELITE } from '../noyau';
+import { sortsDeLaVoie, sortsDuPlan, porterAuNiveau, refLabel, JEU_DU_ROGUELITE } from '../noyau';
 import { carriereSousLEdition, entreeDe, pasDuPlan, planDe, type Catalogue } from '../../../../src/noyau';
 import { composerLeJeu } from '../../../../src/hote/catalogue';
 import { poserLaBourse, poserLesTrophees } from './bourse.testkit';

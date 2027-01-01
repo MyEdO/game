@@ -1,31 +1,22 @@
 
 import { afflictionsFinies, dUnSort, entreeSansObjet, rangDeLaPose, rangDuTraitARetirer } from './sansObjet';
-import {
-  effectivePsychTraits,
-  isPsychAfflictionActive,
-  possedeLeTraitPsy,
-  psychologiesEclipsees,
-  psychResolution,
-  suppressPsychTraits,
-  traitOuRemplacant,
-} from '../psychology';
+import { effectivePsychTraits, isPsychAfflictionActive, psychResolution, suppressPsychTraits, psychologiesEclipsees } from '../psychology';
+import { possedeLeTraitPsy, traitOuRemplacant } from '../psych/ciblesAcquises';
 import { cibleDeRef, ciblePsy, enversDeLaCible, estCibleType, identiteDeCiblage } from '../psych/ciblage';
 import { psychologieOfferte } from '../psych/registry';
 import { aUneHorloge, durationFromCtx, durationFromOp, dureeDeclaree, formuleDuCtx, poserUnPorteur, sansDuree } from './contexte';
 import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
-import { acheverUnePenitence, annoncerLEtatPsychologique, effetsAPenitence, removeActiveEffects } from '../conditions';
+import { acheverUnePenitence, effetsAPenitence, removeActiveEffects } from '../conditions';
+import { annoncerLEtatPsychologique } from '../pionsDEtat';
 import { estOpAChoix, resoudreLeChoixDOp } from '../opAChoix';
 import { traitOctroye, traitsPsyAuChoix } from '../psych/opsPsy';
 import { garanti } from '../../lib/garanti';
 import { dernierIndex, grantPsychTrait, memeTraitPsy, remplacerParLeTraitPsy } from '../grantedTraits';
-import { nomDeSource } from '../faits';
+import { nomDeSource} from '../faits';
 import { slBonus } from '../formule';
-import { corruptionEaseSteps, easeExposure, recoitLaCorruption, tableDeMutationTiree, tablesDeCiblesDe } from '../corruption';
+import { recoitLaCorruption, tableDeMutationTiree, tablesDeCiblesDe } from '../corruption';
 import { MINUTES_PER_DAY, dayIndex } from '../clock';
-import { entreeDeJalon } from '../journal';
-import { nomDe } from '../nom';
-import { rendreLesRetenus } from '../items/saisie';
-import { deitySkills, priestCult } from '../magic';
+import { deitySkills, priestCult } from '../canauxDeMagie';
 import { refLabel as libelleDeRef } from '../../data/schemas/catalogue/libelles';
 import { applyExposureFailure, exposureFailureRank, retirerUnEchecDExposition } from '../exposure';
 import { ciblesTombees, desDeclaresDe } from '../faitsDOp';
@@ -34,6 +25,7 @@ import { attacherLaMutation } from '../items/usure';
 import { bandeDe, campOf } from '../relations';
 import { maxEncumbrance } from '../items/charge';
 import type { JoueursDOps } from './application';
+import { rendreLesRetenus } from '../items/saisie';
 
 /** La Psychologie, la Corruption, le Péché et la foi. */
 export const OPS_DE_L_ESPRIT = {
@@ -166,7 +158,7 @@ export const OPS_DE_L_ESPRIT = {
     else target.corpsPerdu = o.jours === undefined ? {} : { jusqua: garanti(ctx.now, 'consacrerLeCorps', 'heure de la partie') + o.jours * MINUTES_PER_DAY };
     appliquer(o);
   },
-  corruptionExposure: (o, { target, ctx, cat, sortie, emettre, sur, appliquer }) => {
+  corruptionExposure: (o, { target, ctx, cat, sortie, appliquer }) => {
     // VDM 33 l.39
     if (o.easeSteps != null) {
       target.activeEffects = target.activeEffects ?? [];
@@ -188,16 +180,7 @@ export const OPS_DE_L_ESPRIT = {
     // LDB 19 l.29 ; VDM 33 l.39
     const niveau = garanti(o.niveau, 'corruptionExposure', 'niveau de l’Exposition');
     if (dUnSort(ctx) && !recoitLaCorruption(target, cat, true)) return;
-    if (ctx.onCorruptionExposure) {
-      ctx.onCorruptionExposure(target, { niveau, ...(o.surEchec === undefined ? {} : { surEchec: o.surEchec }), ...(o.mutation && { mutation: o.mutation.id }), entite: ctx.source, auteurId: ctx.auteurId, sort: ctx.sortDuContrecoup ?? ctx.sourceSpellId, ...(o.align ? { align: o.align } : {}), ...(ctx.label !== undefined && { origine: ctx.label }) }, garanti(o.nature, 'corruptionExposure', 'nature de l’Influence'), o.difficulty, sortie);
-      return;
-    }
-    const level = easeExposure(niveau, corruptionEaseSteps(target, cat));
-    if (level == null) {
-      if (recoitLaCorruption(target, cat)) emettre(target, { genre: 'corruption', ...sur(target), valeur: 0, contre: 'protection' });
-      return;
-    }
-    sortie.push(entreeDeJalon({ flux: 'corruption', moment: 'ouverture', porteur: { id: target.id, nom: nomDe(target) }, test: 'exposition', niveau: level }));
+    garanti(ctx.onCorruptionExposure, 'corruptionExposure', 'porte du Test d’Exposition')(target, { niveau, ...(o.surEchec === undefined ? {} : { surEchec: o.surEchec }), ...(o.mutation && { mutation: o.mutation.id }), entite: ctx.source, auteurId: ctx.auteurId, sort: ctx.sortDuContrecoup ?? ctx.sourceSpellId, ...(o.align ? { align: o.align } : {}), ...(ctx.label !== undefined && { origine: ctx.label }) }, garanti(o.nature, 'corruptionExposure', 'nature de l’Influence'), o.difficulty, sortie);
   },
   // LDB 40 l.75-85
   penitenceAchevee: (o, { target, ctx, cat, emettre, appliquer, absorber }) => {

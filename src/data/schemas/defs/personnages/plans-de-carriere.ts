@@ -18,11 +18,12 @@
  */
 import { z } from 'zod';
 import { document } from '../../grammaire/document';
-import { affinerAvecCatalogues, ref, refOuSpec } from '../../grammaire/ref';
+import { ref, refOuSpec } from '../../grammaire/ref';
+import { affinerAvecCatalogues } from '../../grammaire/raffinement';
 import { levelsForCareer } from '../../catalogue/porteurs';
-import { executeesDe } from '../../grammaire/mecanique/opsRecursives';
 import { nommerNoeud } from '../../grammaire/meta';
 import { charKeySchema } from '../../grammaire/valeurs/profil';
+import { executeesDe } from '../../grammaire/mecanique/opsPorteuses';
 
 export const file = 'plans-de-carriere.json';
 export const famille = 'entite';

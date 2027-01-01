@@ -30,7 +30,6 @@ const J = (rel) => JSON.parse(fs.readFileSync(path.join(ROOT, rel), 'utf8'));
 const TABLE = [
   'dressage|perroquet',
   'metier|frappeur-de-monnaie',
-  'savoir|local',
   'savoir|peaux-de-loup',
   'savoir|montagnes-du-bord-du-monde',
   'savoir|navigation',

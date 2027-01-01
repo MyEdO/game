@@ -5,7 +5,7 @@
 import { describe, it, expect } from 'vitest';
 import { expectedDamage } from './aiSpellValue';
 import { creatureToCombatant } from './spawn';
-import { armeDeMainPrincipale, resolveMeleePassive } from '../../engine/combat';
+import { armeDeMainPrincipale } from '../../engine/combat';
 import { drFixe, verdictFixe } from '../../engine/tests.testkit';
 import { combattantDeTest } from '../../engine/combattantDeTest.testkit';
 import { sousLesTaillesDuCoup } from '../../engine/tailles.testkit';
@@ -16,6 +16,7 @@ import { CHAR_KEYS, type Combatant, type Weapon } from '../../engine/types';
 import { tableTotale } from '../../lib/tableTotale';
 import type { SizeCategory } from '../../engine/size';
 import { sourceDeLaGraine } from '../rollSeam';
+import { resolveMeleePassive } from '../../engine/attaqueSansOpposition';
 
 const ARAIGNEE = 'araignee-du-banc';
 const CREATURE = {

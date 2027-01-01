@@ -2,10 +2,11 @@
  * LA PART D'UNE BANDE (`BandeDUnJoueur`) DANS LE MONDE : ce qui part dans la partie de son joueur, ce qui en revient, clé par
  * clé (`PART_DES_CLES`), et la fusion au monde de ce qu'elle rend (`avecLaBande`). MyEdO/game#5325
  */
-import { etatInitialDuJeu, type EtatDeJeu, type Jeu, type MemoireDeCompagnie, type Objective, type PorteurDObjectif } from './etat';
+import { type EtatDeJeu, type Jeu, type MemoireDeCompagnie } from './etat';
+import { type Objective, type PorteurDObjectif } from './etatDeBataille';
 import type { IdDeCompagnie } from './designations';
 import type { PatchDeFlux } from './flowTypes';
-import type { DonneesDeSave } from './persistance/save';
+import type { DonneesDeSave } from './persistance/formeDeLaSave';
 import type { ScheduledEffect } from './pendings/echeances';
 import { PARTICIPANT_LOCAL, type IdParticipantDeCampagne } from './participantsDeCampagne';
 import {
@@ -25,6 +26,7 @@ import { joueurDe } from './succession';
 import { marquesDuMonde } from './monde/usable';
 import { garanti } from '../lib/garanti';
 import { tableTotale } from '../lib/tableTotale';
+import { etatInitialDuJeu } from './etatInitial';
 
 /** La part d'une clé : `monde`, elle va chez le joueur et ne revient pas ; `bande`, ses entrées à la bande y vont et en
  *  reviennent ; `partie`, elle y repart de l'état initial (`etatInitialDuJeu`) et ne revient pas. */

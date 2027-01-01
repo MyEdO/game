@@ -13,10 +13,11 @@ import { maisonSchema, sourceRefSchema } from '../../grammaire/valeurs/source';
 import { modeDeToucheSchema } from '../../grammaire/valeurs/combat';
 import { formuleSansTirageSchema } from '../../grammaire/valeurs/formules';
 import { tirageSchema } from '../../grammaire/valeurs/des';
-import { executeesDe, flowSchema, passifsDe } from '../../grammaire/mecanique/opsRecursives';
+import { flowSchema, passifsDe } from '../../grammaire/mecanique/declarationsRecursives';
 import { noeudTest } from '../../grammaire/mecanique/tests';
 import { idDe, refs } from '../../grammaire/ref';
 import { SANS_CONVALESCENCE } from '../../grammaire/sousListes';
+import { executeesDe } from '../../grammaire/mecanique/opsPorteuses';
 
 
 

@@ -16,14 +16,19 @@ import { learnableSpells } from '../engine/grimoire';
 import { herosDeScenario } from '../scenes/test-scenarios/_heros';
 import { interludeEnVue } from './interludeEnVue';
 import { bourseOf, withBourseMoney } from '../engine/bourse';
-import { bankPayout, craftCatalog, entrainementOptions, cleDEntrainement, learnableTalents, orderCatalog, type ActivityDef } from '../engine/activities';
+import { bankPayout, entrainementOptions, cleDEntrainement, learnableTalents } from '../engine/apprentissage';
+import {
+  craftCatalog,
+  orderCatalog,
+} from '../engine/activities';
 import { fromBrass } from '../engine/money';
 import { evenementDuJet } from './verdictsDInterlude/tirage';
 import { ACTIVITIES } from '../data';
 import { fenetreADessiner } from '../hote/gestes';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
-import { etatInitialDuJeu } from './etat';
 import { avecLaPosition } from './compagnies';
+import { etatInitialDuJeu } from './etatInitial';
+import type { ActivityDef } from '../engine/equipageDEtape';
 
 /** L'id de l'Activité que `qui` reconnaît. */
 const activiteDe = (qui: (a: ActivityDef) => boolean): string => ACTIVITIES.find(qui)!.id;

@@ -1,5 +1,4 @@
 import { nommerChamps, nommerNoeud, metaDesChamps } from '../../grammaire/meta';
-/** NADJ 54 l.11 */
 import { z } from 'zod';
 import { document } from '../../grammaire/document';
 import { charKeySchema } from '../../grammaire/valeurs/profil';
@@ -7,14 +6,13 @@ import { deDeTirageSchema } from '../../grammaire/valeurs/des';
 import { difficultySchema } from '../../grammaire/valeurs/difficulte';
 import { ecartsDeCouverture } from '../../grammaire/ecarts-de-couverture';
 import { enumNomme } from '../../grammaire/valeurs/enums';
-import { maisonSchema } from '../../grammaire/valeurs/source';
 import { plageOuverteSchema, plageSchema } from '../../grammaire/valeurs/plages';
-import { executeesDe } from '../../grammaire/mecanique/opsRecursives';
 import { testFixeSchema, porteurDeTestFixe } from '../../grammaire/mecanique/tests';
 import { jetSchema, refuserLesDes, sujetDuJetSchema } from '../../grammaire/mecanique/valeursDOp';
 import { specialSchema } from '../../grammaire/jeu-de-taverne';
 import { idDe } from '../../grammaire/ref';
 import { EFFETS_DE_POT, LANCERS, SCORES_DE_SEQUENCE, type DepartageDeSequence, type SequenceTableRow } from '../../../../engine/sequenceVocab';
+import { executeesDe } from '../../grammaire/mecanique/opsPorteuses';
 
 export const file = 'tavernGames.json';
 export const famille = 'entite';
@@ -32,16 +30,6 @@ const doc = document(
   {
     /** NADJ 61 l.9, NADJ 63 l.7, NADJ 66 l.7, NADJ 69 l.7 */
     ...jetSchema.shape,
-    /** NADJ 54 l.11 */
-    fastSkill: nommerChamps(z.strictObject({
-      ...sujetDuJetSchema.shape,
-      /** Tag MAISON obligatoire : cet override n'est pas dans la source. */
-      maison: maisonSchema,
-    }), {
-      skill: { label: 'Compétence' },
-      characteristic: { label: 'Caractéristique' },
-      maison: { label: 'Arbitrage maison' },
-    }).optional(),
     /** Absent quand le jeu ne se résout pas au Test : l'Al-zahr est un jeu de MISE (`pot`). */
     mode: z.enum(['oppose', 'etendu']).optional(),
     drCible: z.number().optional(),
@@ -259,10 +247,6 @@ const doc = document(
     characteristic: {
       label: 'Caractéristique testée',
       hint: 'Caractéristique du Test : celle qui porte la Compétence quand les deux sont déclarées (Alvatafl : Savoir sur Int), ou la Caractéristique jouée seule (Bras de fer : Force)',
-    },
-    fastSkill: {
-      label: 'Test rapide (option)',
-      hint: 'Test de remplacement joué en régime rapide (règle optionnelle), écart maison tagué',
     },
     mode: { label: 'Mode de résolution', hint: 'Test opposé ou étendu ; absent si le jeu se résout par mise' },
     drCible: { label: 'Objectif de DR', hint: 'DR cumulé à atteindre pour clore la partie (Test étendu)' },

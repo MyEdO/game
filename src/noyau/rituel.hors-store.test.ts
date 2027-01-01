@@ -2,13 +2,15 @@
  * RITUEL hors combat (`noyau/rituelFlow.ts`) — joué par l'Activité `accomplir-un-rituel` et par les verbes de magie : ses
  * composants, son sacrifice, sa boucle, ses effets ou ses conséquences. VDM 10 l.129-141, VDM 12 l.3-35, VDM 13 l.13
  */
+import { poserLInventaire } from '../engine/items/pose';
+import { poserLEtat } from '../engine/poseDesEtats';
+import { COND } from '../engine/etatsNommes';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { poserLeDataset } from '../data/datasetDeTest.testkit';
 import { avanceEtapeCascade, draineCascade, draineEtapes } from './cascade.testkit';
-import { COND, poserLEtat } from '../engine/conditions';
 import { resetCadence, setCadence } from '../engine/cadence';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
@@ -206,7 +208,7 @@ describe('Le tour du Rituel lit l’état d’après ce qui le précède (VDM 10
     pratiquer(banc.getState, id, ACTIVITE, { spellId: RITUEL });
     payer(banc);
     focaliser(banc);
-    heros(banc).items = heros(banc).items!.filter((i) => i.trappingId !== 'grimoire');
+    poserLInventaire(heros(banc), heros(banc).items!.filter((i) => i.trappingId !== 'grimoire'));
     expect(offre(banc, 'incanter').refus).toBeUndefined();
     jouer(banc, 'incanter');
     surLeTour(banc);

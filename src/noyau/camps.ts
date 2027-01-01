@@ -3,13 +3,14 @@
  * rentre à sa clôture ; les lieux à sa portée, ceux qui l'accueillent, et la trêve des camps. L'ordre et le retour sont au tour
  * (`noyau/tourDeCampagne/`), la vue à `noyau/vueDesBandes.ts`.
  */
+import { lieuxParDistance } from './mesureDesRoutes';
 import { tenantDe } from '../engine/factions';
-import type { ConditionCtx } from '../engine/flowCore';
+import type { ConditionCtx } from '../engine/conditionsDuFlux';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import { tenantDeLaCompagnie } from './compagnies';
 import type { Compagnie, Jeu } from './etat';
-import { lieuxParDistance } from './mesureDesRoutes';
-import { otherEnd, placeById, routesConnues, routesFrom, type MapPlace } from './worldMap';
+import { otherEnd, routesConnues, routesFrom } from './routesDuPlan';
+import { placeById, type MapPlace } from './worldMap';
 
 /** Le camp de la compagnie `c` : le sien, sinon le lieu où elle se tient ; `undefined` sans `ReglageDuTour.depuisLeCamp`. PUR. */
 export const campDe = (s: Pick<Jeu, 'reglageDuTour'>, c: Pick<Compagnie, 'camp' | 'position'>): IdDeLieu | undefined =>

@@ -14,16 +14,8 @@ import { blessuresPosees } from './characteristics';
 import { formulaExpectation, type Formula } from './ops/formules';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { estNomDOpDuMonde, estNomDOpDuNavire, type NomDOpDesHerosVises, type NomDOpDuGroupe, type NomDOpDuNavire } from './famillesDOps';
-import {
-  opsContreUnAdversaire,
-  spellFlowFor,
-  spellEffectOps,
-  spellOps,
-  type Flow,
-  EMPTY_FLOW,
-  spellOpsVisees,
-  walkFlow,
-} from './flowCore';
+import { opsContreUnAdversaire } from './marcheDuFlux';
+import { spellFlowFor, spellEffectOps, spellOps, type Flow, EMPTY_FLOW, spellOpsVisees, walkFlow } from './flowCore';
 import { attaqueSaCible } from './magic';
 import type { Relation } from './relations';
 import { psychResolution } from './psychology';
@@ -57,6 +49,7 @@ const degradeLArme = (o: Extract<GameOp, { op: 'augmentWeapon' }>): boolean => o
 
 /** Les ops d'un COMBATTANT : toutes, hors celles du navire et du monde (`famillesDOps`), que rien ne joue sur lui en combat. */
 export type NomDOpDuCombattant = Exclude<GameOp['op'], NomDOpDuNavire | NomDOpDuGroupe | NomDOpDesHerosVises>;
+/** `o` s'applique-t-elle à un combattant, ni au navire ni au monde ? */
 export const estOpDuCombattant = (o: GameOp): o is Extract<GameOp, { op: NomDOpDuCombattant }> => !estNomDOpDuNavire(o.op) && !estNomDOpDuMonde(o.op);
 
 /** Ce qu'une op fait à qui la subit. `neutre` : ni un mal ni un bien par elle-même, ou selon ce qu'elle porte. */
@@ -189,6 +182,7 @@ export function spellIsOffensive(spell: Pick<SpellData, 'missile'> & { effects?:
 export const sortAttaqueSaCible = (spell: Parameters<typeof spellIsOffensive>[0], cat: Catalogue): boolean =>
   spellIsOffensive({ ...spell, effects: spellFlowFor(spell.effects, 'target') }, cat);
 
+/** Le camp qu'un sort sert à viser. */
 export type SpellAffinity = 'ennemi' | 'allie' | 'tout';
 
 /** Côté qu'un sort VISE, DÉRIVÉ de ses effets modélisés (aucun champ manuel) : un sort qui déclare un effet pour

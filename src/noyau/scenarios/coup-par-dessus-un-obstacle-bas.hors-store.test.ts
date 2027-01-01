@@ -12,7 +12,7 @@ import { attackEnv } from '../combat/environnement';
 import { doAttack } from '../combat/porterLeCoup';
 import { previewAttack } from '../combat/apercu';
 import { resolveAttack } from '../combat/resolution';
-import { cliquerSurLeCombattant } from '../combatOrParty';
+import { cliquerSurLeCombattant } from '../combatOrParty.testkit';
 import { combatGeomOf } from '../mount';
 import { seedBattleRng } from '../battleRng';
 import { ligneDe } from '../../engine/modLine.testkit';
@@ -22,7 +22,8 @@ import { PASSE } from '../laissezPasser.testkit';
 import { defenseEnCours } from '../combat/oppositionDuCoup';
 import { attaqueEnCours } from '../combat/attaqueEnCours';
 import { lancerLAttaque } from '../attaque.testkit';
-import { COND, poserLEtat } from '../../engine/conditions';
+import { poserLEtat } from '../../engine/poseDesEtats';
+import { COND } from '../../engine/etatsNommes';
 
 /**
  * #4105 lot 2 : le coup par-dessus un obstacle bas prend le couvert de l'arête qui abrite sa cible, celui du tir.

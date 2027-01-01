@@ -1,7 +1,8 @@
 import { describe, it, expect } from 'vitest';
-import { emptyScene, isWalkable, type Scene } from './scene';
+import { isWalkable, type Scene } from './scene';
 import type { Terrain } from '../../data/schemas/defs-scenes/scene';
 import { pathTo, walkNeighbors } from './path';
+import { emptyScene } from './sceneNeuve';
 
 // PONT / TABLIER — over & under. Le relief auto-connecte les surfaces : on marche SOUS un tablier (on
 // reste au sol, z0), on MONTE dessus par une RAMPE (dénivelé ≤ STEP_MAX case par case → z1), et le

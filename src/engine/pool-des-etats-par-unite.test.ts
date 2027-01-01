@@ -6,11 +6,12 @@
 import { describe, expect, it } from 'vitest';
 import { catalogueAvec, sourceDuCoeur } from '../data/catalogueAvec.testkit';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
-import { combatTestPenalty, desavantageDesEtats, drDesEtats, testStatePenalty, poserLEtat } from './conditions';
+import { combatTestPenalty, desavantageDesEtats, drDesEtats, testStatePenalty } from './porteeDUnTest';
+import { poserLEtat } from './poseDesEtats';
 import { combattantDeTest } from './combattantDeTest.testkit';
 import type { Coeur } from './modeleDeProgression';
 import { avantageDuTest } from './reverseToken';
-import { attackModifiers, defenseModifiers } from './combat';
+import { attackModifiers, defenseModifiers } from './modificateursDAttaque';
 import { getTestPolicy } from './testPolicy';
 import { cibleDuTest } from './tests';
 import type { Combatant, ReverseQuery, Weapon } from './types';

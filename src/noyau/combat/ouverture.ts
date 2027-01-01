@@ -10,11 +10,11 @@ import { DIR8_DELTA, type Dir8, facingToward, secteurDe } from '../../geometry/d
 import {
   type EncounterDef,
   type Scene,
-  type SceneDeLaPartie,
   type SceneEntity,
   dansLaZoneJouable,
   isMerScene,
 } from '../monde/scene';
+import { type SceneDeLaPartie } from '../monde/sceneDeLaPartie';
 import { structuresDressees } from '../monde/structuresDeLaScene';
 import { applyShipPostes, autoFormCrews, poserLAltitude, renforcerLaPiece, translaterFormation, vehiculeDeBord } from '../monde/shipPostes';
 import { decalage } from '../translationDeLaScene';
@@ -28,16 +28,18 @@ import { combatOrder } from '../combatSetup';
 import { ouvrirLaPhaseDInitiative, ouvrirLeDepartage } from './initiativeDeCombat';
 import { entreeDeJalon, entreeDeRefus } from '../../engine/journal';
 import type { Combatant } from '../../engine/types';
-import { isOutOfAction } from '../../engine/conditions';
+import { isOutOfAction } from '../../engine/poseDesEtats';
 import { type Catalogue, entreeDe, regleActive } from '../../data/schemas/catalogue/catalogue';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { listeEt } from '../../i18n';
 import { type DepartDeCamp, departsDesCamps } from '../monde/bordsDuPlateau';
 import { fireRoundStartTriggers, tirerLesVents, tirerLeFlux } from './roundHooks';
 import { applySurprise, campEmbusque } from './protection';
-import { bornerLaSequenceOuverte, suspendActiveCascade } from '../cascade';
+import { bornerLaSequenceOuverte } from '../sequenceOuverte';
+import { suspendActiveCascade } from '../cascade';
 import { enterRoundStartPause } from './passageDuTour';
-import type { BattleState, Jeu } from '../etat';
+import type { BattleState } from '../etatDeBataille';
+import type { Jeu } from '../etat';
 import { dansLaCarte } from '../sceneEditLecture';
 import { capDeLaFormation, seChevauchent } from '../monde/combatGeometry';
 import { freeTilesNear, invocationsEnScene, prendrePart } from '../summonFlow';

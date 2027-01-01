@@ -21,4 +21,4 @@ export function scanNamedImport(contenu, symbol) {
 
 /** Le LECTEUR du canal : seuls les étages de Test canoniques peuvent l'importer. POSIX relatifs à la racine du repo. */
 export const CHANNEL_SYMBOL = 'lignesDuCiel';
-export const CHANNEL_ALLOWED = ['src/engine/combat.ts', 'src/noyau/ligneDeJet.ts', 'src/noyau/travelPostes.ts'];
+export const CHANNEL_ALLOWED = ['src/engine/modificateursDAttaque.ts', 'src/noyau/ligneDeJet.ts', 'src/noyau/travelPostes.ts'];

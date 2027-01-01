@@ -1,21 +1,13 @@
 /** La Blessure critique régénérée tout entière : ses lésions, ses membres perdus, ses États et ses peines, jamais ce que le feu
  *  a causé. LDB 85 l.292-298 ; CRB 115 l.202 */
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
-import { finDEffet, removeActiveEffects, retirerLesPionsRegeneres } from './conditions';
+import { finDEffet, removeActiveEffects } from './conditions';
+import { retirerLesPionsRegeneres } from './poseDesEtats';
 import type { Applique } from './faits';
 import { recomputeLoadout } from './items/armesDuPorteur';
 import { decompterUnCritiqueGueri, solderLesCritiques } from './suiviDesCritiques';
-import {
-  avecSequelles,
-  consolidateAmputations,
-  entreeDeGuerison,
-  partsDe,
-  poserLesParts,
-  setTraumaCount,
-  seuilDuCumul,
-  traumaById,
-  traumaFicheById,
-} from './trauma';
+import { avecSequelles, entreeDeGuerison, traumaFicheById } from './trauma';
+import { consolidateAmputations, partsDe, poserLesParts, setTraumaCount, seuilDuCumul, traumaById } from './evolutionDesTraumas';
 import { CHAR_KEYS, type Combatant, type Trauma } from './types';
 
 /** Les occurrences dont la séquelle `t` garde la trace : celles de ses parts, la sienne, ou elle seule pour une lésion de

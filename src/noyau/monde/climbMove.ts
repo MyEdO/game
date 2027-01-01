@@ -1,4 +1,5 @@
-import { climbEdgeBetween, heightAt, metresDEscalade, piedDEscalade, surfaceDAtterrissage, type Scene } from './scene';
+import { climbEdgeBetween, metresDEscalade, piedDEscalade, surfaceDAtterrissage } from './escalade';
+import { heightAt, type Scene } from './scene';
 import type { Effect, Flow } from '../../data/schemas/defs-scenes/effets';
 import { EMPTY_FLOW } from '../../engine/flowCore';
 import type { Pt } from './path';
@@ -6,7 +7,7 @@ import { surfaceClimbImpossible } from '../../engine/movement';
 import { testDeRegle } from '../../engine/reglesChiffrees';
 import { regle, regleActive, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { isDoubleRoll } from '../../engine/tests';
-import { fingersLost } from '../../engine/trauma';
+import { fingersLost } from '../../engine/evolutionDesTraumas';
 import { DIFFICULTE_PAR_DEFAUT, type Combatant } from '../../engine/types';
 import { combatStakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
 

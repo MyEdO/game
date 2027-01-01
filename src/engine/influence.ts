@@ -10,8 +10,8 @@ import { traitsPortes } from './talentsPossedes';
 import { isMindless, traitCapability } from './traits/dispatch';
 import type { Combatant } from './types';
 import type { OpDe } from './ops/application';
-import { COND } from './conditions';
 import { sansVoix, sonParvient } from './voix';
+import { COND } from './etatsNommes';
 
 /** `orateur` se fait-il comprendre de `cible` : il a un langage, sa voix, et elle parvient. LDB 85 l.59 ; ZI 49 l.43 ;
  *  VDM 51 l.63-65 */

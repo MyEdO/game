@@ -1,9 +1,9 @@
 /** Ce qu'une bande gagne à un quartier, à son matériel et à ses sacs, joué dans la campagne ouverte : l'avantage du quartier tenu, l'objet qui aide la
  *  fouille, la malepierre annoncée, les vivres mangés avant la bourse. MyEdO/game#5215 */
+import { cibleAtteinte } from '../../../src/engine/postesDEtape';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { withBourseMoney } from '../../../src/engine/bourse';
 import { activityById } from '../../../src/engine/activities';
-import { cibleAtteinte } from '../../../src/engine/postesDEtape';
 import { idsDeTest } from '../../../src/engine/idsDeTest.testkit';
 import { fromBrass } from '../../../src/engine/money';
 import { rationCount } from '../../../src/engine/provisions';

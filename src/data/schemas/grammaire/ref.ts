@@ -17,49 +17,14 @@ import { nommerChamps, nommerNoeud, metasExtra, valeursDe, type MetaChamp, type 
 import { z } from 'zod';
 import '../../../lib/zodEnFrancais';
 import type { IdsParEspace } from '../_ids.generated';
-import { ESPACES_DU_FICHIER, type CategorieCodexDuFichier } from '../_cles-de-dataset.generated';
-import {
-  cleDesLibelles,
-  cleDesSpecs,
-  cleFiltree,
-  lireCleDEspace,
-  marqueurPorte,
-  pasDeLaSuite,
-  vocabulaireDuFichier,
-  type FiltreDEspace,
-  type SousListeMarquee,
-} from './cle-d-espace';
-import { REGISTRE_DU_VOCABULAIRE_D_ART } from '../_vocabulaires-d-art.generated';
-import { norm } from '../../../lib/normalize';
+import { type CategorieCodexDuFichier } from '../_cles-de-dataset.generated';
 import { marquerProduit, produitDe } from './interne/produits';
 import { declarationDeFeuilleDId as declarationLue, declarerFeuilleDId, estFeuilleDId as feuilleLue, typeDeFeuilleDId as typeLu } from './interne/feuilles';
 import { declarationDeFeuilleDeSpec as declarationDeSpecLue, declarerFeuilleDeSpec } from './interne/feuillesDeSpec';
 import { defDe, enfantsDe } from './descente';
-import { listeSansCle } from './liste-sans-cle';
-import type { Catalogue } from '../catalogue/catalogue';
-import {
-  admiseSansSpecialisation,
-  entreeOuverte,
-  marqueurDeLaForme,
-  porteLeMarqueur,
-  specPoseeEnJeu,
-  type FormeDeMarqueur,
-  type MarqueurDe,
-} from '../catalogue/marqueurs';
-import { memoParIdentite } from '../../../lib/memoParIdentite';
-
-/** Clé générée (`IdsParEspace`) de la sous-liste `S` de l'espace de `T`, MARQUÉE (`<espace>?<S>`) ou DISCRIMINÉE
- *  (`<espace>?<champ>=<S>`), `never` pour une sous-liste que le type ne connaît pas (une chaîne non littérale, une
- *  `SousListeMarquee`). */
-type CleDeLaSousListe<T extends TypeEntite, S> = S extends string
-  ? (string extends S ? never : Extract<keyof IdsParEspace, `${(typeof TYPES)[T]['espace']}?${S}` | `${(typeof TYPES)[T]['espace']}?${string}=${S}`>)
-  : never;
-
-/** Id d'une référence de `type` : l'union GÉNÉRÉE (`IdsParEspace`), instantané au commit, de l'espace qui fait autorité
- *  sur son type (`TYPES`), de sa sous-liste marquée ou discriminée `S` quand elle est nommée — un id absent ne compile pas. Un id
- *  frappé à l'exécution passe par la porte zod (`idDe`), jugé sous le catalogue du parse, livre d'un jeu compris : il
- *  peut sortir de l'union, et une table totale sur `Id<T>` y mentirait (`IdDuJeu`, MyEdO/game#5849). */
-export type Id<T extends TypeEntite, S = undefined> = IdsParEspace[[CleDeLaSousListe<T, S>] extends [never] ? (typeof TYPES)[T]['espace'] : CleDeLaSousListe<T, S>];
+import { type FiltreDEspace } from './cle-d-espace';
+import { affinerAvecCatalogues, raffinementDeCatalogue } from './raffinement';
+import { cleDuMarqueur, DESIGNATIONS, lecteurCourant, lectureCourante, refusDe, type SousListe } from './lectures-d-ids';
 
 /** Ce qu'un type d'entité déclare : son espace de noms et le nom de son catalogue. */
 export interface DeclarationDeType {
@@ -113,6 +78,8 @@ export const TYPES = {
   mutationTable: { espace: 'mutationTables.json', catalogue: 'tables de mutation' },
   etat: { espace: 'etats.json', catalogue: 'états' },
   maladie: { espace: 'maladies.json', catalogue: 'maladies' },
+  // EDOC 041 l.8-89
+  monture: { espace: 'montures.json', catalogue: 'profils de monture' },
   symptome: { espace: 'symptoms.json', catalogue: 'symptômes' },
   material: { espace: 'materials.json', catalogue: 'matières' },
   // RÈGLE OPTIONNELLE : cible du terme `{rule}` d'une `Formula` (#1599) — une quantité que le livre ne
@@ -124,8 +91,6 @@ export const TYPES = {
   lightLevel: { espace: 'lightLevels.json', catalogue: 'paliers d’éclairage' },
   prop: { espace: 'props.json', catalogue: 'décors' },
   building: { espace: 'buildings.json', catalogue: 'bâtiments' },
-  // AXE de forces/faiblesses (#409) : `activeAxes` d'un projet de scène résout AU PARSE.
-  axe: { espace: 'axes.json', catalogue: 'axes' },
   weaponGroup: { espace: 'weaponGroups.json', catalogue: 'groupes d’armes' },
   maneuver: { espace: 'maneuvers.json', catalogue: 'manœuvres' },
   // JEU DE TAVERNE (#1921) : `SceneEntity.tavernGame.id` résout AU PARSE.
@@ -150,6 +115,8 @@ export const TYPES = {
   incidentDeMonte: { espace: 'tables.json#[incidents-monte].entries', catalogue: 'incidents de monte' },
   // EDOC 044 l.78-83 ; SWC 05 l.91-95, l.169-174 : le problème qu'une op `subirUnProbleme` ou un Critique de coque nomme.
   problemeDeVehicule: { espace: 'tables.json#[problemes-vehicule].entries', catalogue: 'problèmes de véhicule' },
+  // DSLF 096 l.13-18
+  rangeeDIntegrite: { espace: 'tables.json#[integrite].entries', catalogue: 'intégrités' },
   tourbillon: { espace: 'sea-perils.json#tourbillons', catalogue: 'tourbillons' },
   detroit: { espace: 'sea-perils.json#detroits', catalogue: 'Détroits' },
   // MDG 63 l.11, l.28-83 : les axes d'un ciel écrit (`cielEcritSchema`) résolvent AU PARSE.
@@ -251,6 +218,7 @@ export const TYPES = {
   // EERC 103 l.11-41 ; EERC 104 l.25
   travail: { espace: 'mass-battle.json#travaux', catalogue: 'travaux de défense' },
   // #2968 P-art : registre `src/data/schemas/fonds/defs`.
+  facade: { espace: 'vocabulaire:facades', catalogue: 'façades composées' },
   fond: { espace: 'vocabulaire:fonds', catalogue: 'bandes d’ambiance' },
 } as const satisfies Record<string, DeclarationDeType>;
 
@@ -272,390 +240,19 @@ export interface PorteeLocale<K extends string = string> {
 /** Ce que désigne une référence validée : un type de `TYPES`, ou la portée locale `local:<collection>`. */
 export type CibleDeReference = TypeEntite | `local:${string}`;
 
-const cibleLocale = (portee: PorteeLocale): CibleDeReference => `local:${portee.collection}`;
+export const cibleLocale = (portee: PorteeLocale): CibleDeReference => `local:${portee.collection}`;
 
 /** Les feuilles construites par `ref(portee)`, avec leur portée. */
-const FEUILLES_LOCALES = new WeakMap<object, PorteeLocale>();
+export const FEUILLES_LOCALES = new WeakMap<object, PorteeLocale>();
 
 /** La portée d'une feuille construite par `ref(portee)`, `undefined` si le nœud n'en est pas une. */
 export const porteeDeLaFeuille = (noeud: unknown): PorteeLocale | undefined =>
   typeof noeud === 'object' && noeud !== null ? FEUILLES_LOCALES.get(noeud) : undefined;
 
-/** La portée où l'objet qui l'ouvre (`ouvrirPortees`) juge la valeur `id` de la feuille `noeud` : celle de `ref(portee)`,
- *  ou celle d'une feuille `idDe(type, sousListe, { portee })` pour un id ABSENT de son espace (un id présent, la
- *  feuille le juge) ; sans `id`, la portée que la feuille déclare. `undefined` hors de ces feuilles. */
-export function porteeDuJugementLocal(noeud: unknown, id?: string): PorteeLocale | undefined {
-  const locale = porteeDeLaFeuille(noeud);
-  if (locale !== undefined) return locale;
-  const declaration = declarationLue(noeud);
-  if (declaration?.portee === undefined) return undefined;
-  return id === undefined || !lecteurCourant(espaceDe(declaration.type), siteDuJugementLocal(declaration.type)).has(id) ? declaration.portee : undefined;
-}
-
-const siteDuJugementLocal = (type: TypeEntite): string => `idDe('${type}', …, { portee })`;
-
-/** Le refus de l'id `id` de la référence locale `noeud`, absent de la collection de sa portée : sous une portée déclarée
- *  VIDE (`ouvrirPortees(…, 'vide')`), la feuille `idDe(type, sousListe, { portee })` vaut son catalogue seul et refuse
- *  comme lui (`refusDe`) ; sinon `refMorteLocale`. */
-export function refusDeLaRefLocale(noeud: unknown, portee: PorteeLocale, id: string, vide: boolean): string {
-  const declaration = vide && porteeDeLaFeuille(noeud) === undefined ? declarationLue(noeud) : undefined;
-  return (declaration && refusDe(lectureCourante(), declaration.type, declaration.sousListe, siteDuJugementLocal(declaration.type), id)) ?? refMorteLocale(portee, id);
-}
-
 /** Clé de l'espace qui fait autorité sur les ids d'un type. */
 export function espaceDe(type: TypeEntite): string {
   return TYPES[type].espace;
 }
-
-/** Lecture des ids d'un espace par sa clé : `undefined`, aucun espace. #5070 */
-export type LectureDIds = (cle: string) => ReadonlySet<string> | undefined;
-
-/** Ids d'un espace DÉSIGNÉ, lus par `lire` : une clé absente LÈVE — un désignateur qui vise un espace que la phase 2
- *  ne mesure pas refuserait tout en silence. */
-function idsDesignes(lire: LectureDIds, cle: string, site: string): ReadonlySet<string> {
-  const ids = lire(cle);
-  if (!ids) throw new Error(`${site} : « ${cle} » n'est aucun espace des ids lus (l'INDEX DES IDS, \`npm run gen\`, ou le catalogue jugé).`);
-  return ids;
-}
-
-/** La FENÊTRE d'un jugement : la lecture des ids, et le catalogue `cat` que lit `catalogueLu` ; sans `cat`, la fenêtre
- *  de FORME (`aLaFormeDe`), où aucun raffinement de catalogue ne juge. */
-interface Fenetre {
-  readonly ids: LectureDIds;
-  readonly cat?: Catalogue;
-}
-
-/** Les ids de tout espace, sous la fenêtre de forme : chacun admis. */
-const TOUS_LES_IDS: ReadonlySet<string> = new (class extends Set<string> {
-  override has(): boolean {
-    return true;
-  }
-})();
-
-/** La fenêtre de FORME : chaque id admis, aucun catalogue. */
-const FENETRE_DE_FORME: Fenetre = { ids: () => TOUS_LES_IDS };
-
-/** La fenêtre posée, le temps d'un `sousLaFenetre` ; `undefined` hors de lui. */
-let fenetre: Fenetre | undefined;
-
-/** La fenêtre posée ; hors d'elle, une lecture d'ids ou de catalogue LÈVE : un jugement se fait sous un catalogue
- *  (`parserSousCatalogue`, `jugerSousCatalogue`, `schemas/catalogue/references.ts`). */
-function fenetreCourante(): Fenetre {
-  if (!fenetre) throw new Error('Lecture d’ids hors de la fenêtre d’un catalogue : jugez sous `parserSousCatalogue` ou `jugerSousCatalogue` (`schemas/catalogue/references.ts`).');
-  return fenetre;
-}
-
-/** La lecture des ids que lit un jugement : celle de la fenêtre. */
-const lectureCourante = (): LectureDIds => fenetreCourante().ids;
-
-/** Ids d'un espace DÉSIGNÉ, à la lecture courante. */
-const lecteurCourant = (cle: string, site: string): ReadonlySet<string> => idsDesignes(lectureCourante(), cle, site);
-
-/** `juger()` sous la fenêtre `{ ids, cat }`, rendue à la précédente en sortie, levée comprise : la porte d'un parse sous
- *  un catalogue (`schemas/catalogue/references.ts`). */
-export function sousLeCatalogue<T>(ids: LectureDIds, cat: Catalogue, juger: () => T): T {
-  return sousLaFenetre({ ids, cat }, juger);
-}
-
-/** `juger()` sous la fenêtre `f`, rendue à la précédente en sortie, levée comprise. */
-function sousLaFenetre<T>(f: Fenetre, juger: () => T): T {
-  const precedente = fenetre;
-  fenetre = f;
-  try {
-    return juger();
-  } finally {
-    fenetre = precedente;
-  }
-}
-
-/** Le catalogue que juge un raffinement : celui de la fenêtre ; la fenêtre de forme n'en porte aucun. */
-export const catalogueDeLaFenetre = (): Catalogue => {
-  const { cat } = fenetreCourante();
-  if (!cat) throw new Error('La fenêtre de forme ne porte aucun catalogue.');
-  return cat;
-};
-
-/** Un raffinement de catalogue juge-t-il ? Pas sous la fenêtre de forme. */
-const jugeLeCatalogue = (): boolean => fenetreCourante().cat !== undefined;
-
-/** Les champs DISCRIMINANTS et les MARQUEURS que le plan généré (`ESPACES_DU_FICHIER`) déclare à l'espace `espace`
- *  (paramètres `espace.discriminant` et `espace.marqueurs` de son def). */
-function filtresDuPlan(espace: string): { readonly discriminants: readonly string[]; readonly marqueurs: readonly string[] } {
-  const lue = lireCleDEspace(espace);
-  const pas = JSON.stringify(pasDeLaSuite(lue.niche ?? ''));
-  const site = (ESPACES_DU_FICHIER[lue.fichier] ?? []).find((e) => JSON.stringify(e.pas) === pas);
-  return site?.forme === 'liste' ? { discriminants: site.discriminant ?? [], marqueurs: site.marqueurs ?? [] } : { discriminants: [], marqueurs: [] };
-}
-
-/**
- * Clé d'espace de la sous-liste `valeur` d'un type, parmi ses filtres candidats : la sous-liste MARQUÉE (`<espace>?<valeur>`)
- * quand le plan déclare le marqueur `valeur`, et la sous-liste DISCRIMINÉE (`<espace>?<champ>=<valeur>`) de chacun de ses
- * champs discriminants. Le candidat dont la sous-liste, lue par `lire`, porte un id ; aucun, le premier (sous-liste vide).
- * Une valeur que plusieurs filtres portent (`weaponGroups.json` : `combat`, `kind` ; un marqueur homonyme d'une valeur
- * discriminée) lève : une sous-liste se désigne par une valeur qu'UN SEUL filtre porte.
- */
-function cleDeSousListe(lire: LectureDIds, type: TypeEntite, valeur: string, site: string): string {
-  const espace = espaceDe(type);
-  const { discriminants, marqueurs } = filtresDuPlan(espace);
-  const cles = [...(marqueurs.includes(valeur) ? [cleFiltree(espace, { champ: valeur })] : []), ...discriminants.map((champ) => cleFiltree(espace, { champ, vaut: valeur }))];
-  if (!cles.length) throw new Error(`${site} : ${espace} n'a aucun champ discriminant ni marqueur « ${valeur} » (paramètres \`espace.discriminant\` et \`espace.marqueurs\` de son def).`);
-  const portees = cles.filter((cle) => (lire(cle)?.size ?? 0) > 0);
-  if (portees.length > 1) throw new Error(`${site} : ${espace} porte la valeur « ${valeur} » sous ${portees.length} filtres (${portees.join(', ')}).`);
-  return portees[0] ?? cles[0];
-}
-
-/**
- * SOUS-LISTE qu'une feuille `idDe` retient de l'espace de son type : une chaîne, la sous-liste
- * MARQUÉE par ce marqueur (`idDe('crewTestType', 'heuresParTest')`) ou DISCRIMINÉE de cette valeur
- * (`idDe('material', 'prop')`) ; une `SousListeMarquee`, l'espace PRIVÉ des
- * sous-listes MARQUÉES qu'elle nomme — `idDe('trapping', INSTANCIABLE_PAR_ID)`.
- */
-export type SousListe = string | SousListeMarquee;
-
-/** Clé de la sous-liste marquée `marqueur` de l'espace d'un type (paramètre `espace.marqueurs` du def). */
-const cleDuMarqueur = (type: TypeEntite, marqueur: string): string => cleFiltree(espaceDe(type), { champ: marqueur });
-
-/** Refus d'une référence à l'entrée `id` qui porte le marqueur `marqueur`, ou `null` sans marqueur. */
-const refusDeMarqueur = (type: TypeEntite, id: string, marqueur: string | undefined): string | null =>
-  marqueur === undefined
-    ? null
-    : `« ${id} » porte le marqueur « ${marqueur} » : cette référence l'exclut du catalogue des ${TYPES[type].catalogue} (${espaceDe(type)}).`;
-
-/** Le refus d'un id PRÉSENT dans l'espace de son type par une sous-liste marquée, lu par `lire` — `null` s'il est ADMIS. */
-function refusDuMarqueur(lire: LectureDIds, type: TypeEntite, sousListe: SousListeMarquee, site: string, id: string): string | null {
-  return refusDeMarqueur(type, id, sousListe.horsMarqueurs.find((m) => idsDesignes(lire, cleDuMarqueur(type, m), site).has(id)));
-}
-
-/** Le refus d'un id par une sous-liste NOMMÉE par une chaîne, marquée ou discriminée (`cleDeSousListe`), lu par `lire` —
- *  `null` s'il est ADMIS. */
-const refusDeLaSousListeNommee = (lire: LectureDIds, type: TypeEntite, sousListe: string, site: string, id: string): string | null =>
-  idsDesignes(lire, cleDeSousListe(lire, type, sousListe, site), site).has(id)
-    ? null
-    : `« ${id} » est hors de la sous-liste « ${sousListe} » du catalogue des ${TYPES[type].catalogue} (${espaceDe(type)}).`;
-
-/** Le refus d'une sous-liste, jugé sur l'ENTRÉE résolue (objet du catalogue ou de la campagne) — la
- *  `SousListeMarquee` sur ses champs (`marqueurPorte`), la sous-liste nommée sur son id, lue par `lire` —, lu par le sélecteur qui
- *  résout une saisie hors du registre. */
-function refusDeLEntree(lire: LectureDIds, type: TypeEntite, sousListe: SousListe, entree: { readonly id: string }): string | null {
-  return typeof sousListe === 'string'
-    ? refusDeLaSousListeNommee(lire, type, sousListe, `refusDeLEntree('${type}')`, entree.id)
-    : refusDeMarqueur(type, entree.id, marqueurPorte(sousListe, entree));
-}
-
-/** Le refus d'un id par une feuille `idDe(type, sousListe?)`, lu par `lire` — `null` s'il est ADMIS —, lu à chaque
- *  validation. */
-function refusDe(lire: LectureDIds, type: TypeEntite, sousListe: SousListe | undefined, site: string, id: string): string | null {
-  if (typeof sousListe === 'string') return refusDeLaSousListeNommee(lire, type, sousListe, site, id);
-  if (!idsDesignes(lire, espaceDe(type), site).has(id)) return refMorte(type, id);
-  return sousListe === undefined ? null : refusDuMarqueur(lire, type, sousListe, site, id);
-}
-
-/**
- * L'ENTRÉE résolue appartient-elle à la sous-liste marquée ? Le runtime juge l'entrée elle-même (objet
- * du catalogue OU de la campagne, `noyau/monde/resolveursDuNarratif.ts`) par `marqueurPorte`, le prédicat
- * qui bâtit les clés `<espace>?!<marqueur>,…` que `refusDuMarqueur` lit au schéma.
- */
-export function dansLaSousListe(sousListe: SousListeMarquee, entree: object): boolean {
-  return marqueurPorte(sousListe, entree) === undefined;
-}
-
-/** Les ids ADMIS par `idDe(type, sousListe)`, dans l'ordre de la donnée, lus par `lire` — les options d'un sélecteur
- *  et les producteurs qui énumèrent la sous-liste. */
-function idsDeLaSousListe(lire: LectureDIds, type: TypeEntite, sousListe: SousListe): readonly string[] {
-  const site = `idsDeLaSousListe('${type}')`;
-  if (typeof sousListe === 'string') return [...idsDesignes(lire, cleDeSousListe(lire, type, sousListe, site), site)];
-  return [...idsDesignes(lire, espaceDe(type), site)].filter((id) => refusDuMarqueur(lire, type, sousListe, site, id) === null);
-}
-
-/** Ids admis de `type`, lus par `lire` — l'ensemble que juge `idDe(type)`. */
-const idsDe = (lire: LectureDIds, type: TypeEntite): ReadonlySet<string> => idsDesignes(lire, espaceDe(type), `idsDe('${type}')`);
-
-/** Ids admis de `type` à la lecture courante. */
-const idsCourants = (type: TypeEntite): ReadonlySet<string> => idsDe(lectureCourante(), type);
-
-type LecturesDeCatalogue<T extends TypeEntite> = {
-  readonly ids: () => ReadonlySet<string>;
-  readonly refus: (id: string, sousListe?: SousListe) => string | null;
-  readonly refusDeLEntree: (sousListe: SousListe, entree: { readonly id: string }) => string | null;
-  readonly porteLeMarqueur: (marqueur: MarqueurDe<T>) => (id: string) => boolean;
-};
-
-type LecturesDeSpecialisations = {
-  readonly refus: (id: string, spec: string) => RefusDeSpec | null;
-  readonly message: (id: string, spec: string, refus: RefusDeSpec, admetChoix: boolean) => string;
-  readonly estSpecialisable: (id: string) => boolean;
-  /** L'entrée exige-t-elle une spécialisation, désignée ou au choix ? LDB 09 l.36-40, l.250 */
-  readonly exigeUneSpecialisation: (id: string) => boolean;
-  readonly specAuCatalogue: (id: string, spec: string) => boolean;
-  readonly marqueurDeLaForme: (id: string, spec: string) => FormeDeMarqueur | undefined;
-  readonly specDe: (id: string) => z.ZodType<string>;
-};
-
-type LecturesDeLaSpecialisation = {
-  readonly refus: (spec: string) => RefusDeSpec | null;
-  readonly message: (spec: string, refus: RefusDeSpec, admetChoix: boolean) => string;
-  readonly entreeOuverte: () => boolean;
-};
-
-export type LecturesDuRaffinement = {
-  readonly catalogue: <T extends TypeEntite>(type: T, site?: string) => LecturesDeCatalogue<T>;
-  /** Déclare les espaces de `lus` (un type d'entité, ou un document du `Catalogue` qu'aucun type ne désigne), et rend
-   *  l'accès PARESSEUX au catalogue jugé (`catalogueDeLaFenetre`). */
-  readonly catalogueLu: (...lus: readonly (TypeEntite | DocumentDuCatalogue)[]) => () => Catalogue;
-  readonly specialisations: (type: TypeEntite) => LecturesDeSpecialisations;
-  readonly specialisation: (type: TypeEntite, id: string) => LecturesDeLaSpecialisation;
-};
-
-/** Un document du `Catalogue` par sa clé de fichier, inscrite telle quelle au registre (`lireCleDEspace`). */
-type DocumentDuCatalogue = Extract<keyof Catalogue, `${string}.json`>;
-
-/** Aucun `TypeEntite` ne finit par `.json`. */
-const estDocumentDuCatalogue = (lu: TypeEntite | DocumentDuCatalogue): lu is DocumentDuCatalogue => lu.endsWith('.json');
-
-type SpecialisationsLues = { readonly espace: string; readonly id?: string };
-type DependancesDuRaffinement = {
-  readonly espaces: readonly string[];
-  readonly specialisations: readonly SpecialisationsLues[];
-};
-
-const DEPENDANCES_PAR_RAFFINEMENT = new WeakMap<object, DependancesDuRaffinement>();
-
-/** Les lectures d'ids et de spécialisations à la lecture courante, sous le catalogue de la fenêtre. */
-const lecturesCourantes = (): LecturesDesIds => lecturesDesIds(lectureCourante(), catalogueDeLaFenetre());
-
-/** Un contrôle de schéma et les lectures des catalogues qu'il construit. */
-export function raffinementDeCatalogue<V = unknown>(
-  construire: (lire: LecturesDuRaffinement) => (valeur: V, ctx: z.RefinementCtx) => void,
-): z.core.$ZodCheck<V> {
-  const espaces = new Set<string>();
-  const specialisations: SpecialisationsLues[] = [];
-  const juger = construire({
-    catalogue: (type, site = `raffinementDeCatalogue('${type}')`) => {
-      espaces.add(espaceDe(type));
-      return {
-        ids: () => idsCourants(type),
-        refus: (id, sousListe) => refusDe(lectureCourante(), type, sousListe, site, id),
-        refusDeLEntree: (sousListe, entree) => refusDeLEntree(lectureCourante(), type, sousListe, entree),
-        porteLeMarqueur: (marqueur) => {
-          DESIGNATIONS.add(cleDuMarqueur(type, marqueur));
-          return (id) => porteLeMarqueur(type, marqueur, id, catalogueDeLaFenetre());
-        },
-      };
-    },
-    catalogueLu: (...lus) => {
-      for (const lu of lus) espaces.add(estDocumentDuCatalogue(lu) ? lu : espaceDe(lu));
-      return catalogueDeLaFenetre;
-    },
-    specialisations: (type) => {
-      const espace = espaceDe(type);
-      espaces.add(espace);
-      specialisations.push({ espace });
-      return {
-        refus: (id, spec) => lecturesCourantes().refusDeSpec(type, id, spec),
-        message: (id, spec, refus, admetChoix) => messageDeRefusDeSpec(type, id, spec, refus, admetChoix, catalogueDeLaFenetre()),
-        estSpecialisable: (id) => lecturesCourantes().estSpecialisable(type, id),
-        exigeUneSpecialisation: (id) => lecturesCourantes().estSpecialisable(type, id) && !admiseSansSpecialisation(type, id, catalogueDeLaFenetre()),
-        specAuCatalogue: (id, spec) => lecturesCourantes().specAuCatalogue(type, id, spec),
-        marqueurDeLaForme: (id, spec) => marqueurDeLaForme(type, id, spec, catalogueDeLaFenetre()),
-        specDe: (id) => specDe(type, id),
-      };
-    },
-    specialisation: (type, id) => {
-      const espace = espaceDe(type);
-      espaces.add(espace);
-      specialisations.push({ espace, id });
-      return {
-        refus: (spec) => lecturesCourantes().refusDeSpec(type, id, spec),
-        message: (spec, refus, admetChoix) => messageDeRefusDeSpec(type, id, spec, refus, admetChoix, catalogueDeLaFenetre()),
-        entreeOuverte: () => entreeOuverte(type, id, catalogueDeLaFenetre()),
-      };
-    },
-  });
-  const controle = z.superRefine<V>((valeur, ctx) => (jugeLeCatalogue() ? juger(valeur, ctx) : undefined));
-  DEPENDANCES_PAR_RAFFINEMENT.set(controle, { espaces: [...espaces], specialisations });
-  return controle;
-}
-
-/** Pose un raffinement de catalogue sur un nœud en conservant le type de ce dernier. */
-export function affinerAvecCatalogues<S extends z.ZodType>(
-  schema: S,
-  construire: (lire: LecturesDuRaffinement) => (valeur: z.output<S>, ctx: z.RefinementCtx) => void,
-): S {
-  return schema.check(raffinementDeCatalogue(construire));
-}
-
-/** Les catalogues directs et les univers de spécialisations lus par ce contrôle. */
-export function dependancesDuRaffinement(controle: unknown): DependancesDuRaffinement | undefined {
-  return typeof controle === 'object' && controle !== null ? DEPENDANCES_PAR_RAFFINEMENT.get(controle) : undefined;
-}
-
-const AUCUN_ID: ReadonlySet<string> = new Set();
-
-/** Catalogue de spécialisations d'UNE entrée, lu par `lire` (vide = l'entrée n'en déclare aucune, ou `id` n'est aucune
- *  entrée de `type`) : l'espace de ses `specs` (`<espace>#[<id>].specs`), l'univers de sa `specsSource` compris
- *  (`lectureDeLEspace`). */
-function catalogueSpecs(lire: LectureDIds, type: TypeEntite, id: string): readonly string[] {
-  return lire(espaceDe(type))?.has(id) ? [...(lire(cleDesSpecs(espaceDe(type), id)) ?? AUCUN_ID)] : [];
-}
-
-/** La spécialisation `spec` DÉSIGNE-t-elle une entrée du catalogue de l'entrée `id` de `type`
- *  (`catalogueSpecs`) ? Appartenance seule — la résolution d'un id en libellé, le parse inverse d'un
- *  libellé, une garde « la spéc imprimée est au catalogue » ; l'ADMISSION se juge par `refusDeSpec`,
- *  qui la lit. */
-const specAuCatalogue = (lire: LectureDIds, type: TypeEntite, id: string, spec: string): boolean => catalogueSpecs(lire, type, id).includes(spec);
-
-/**
- * L'entrée porte-t-elle des Spécialisations ? La DONNÉE le dit, par un catalogue NON VIDE — `specs[]`
- * inline ou univers d'une `specsSource` —, ou par le marqueur `specsOpen` d'une entrée OUVERTE de `cat`
- * (`entreeOuverte`), dont la spécialisation peut être un texte libre sans catalogue (l'Aspect d'un
- * Trait, `LDB 85 l.81-83`). Sinon, ni `spec` ni `choix` n'ont de sens : la réf est un `ref(type)` nu.
- * Pour les Compétences, ce catalogue est celui des Compétences Groupées (`LDB 09 l.36`) ; pour les
- * autres types, c'est une déclaration du catalogue app-owned, sans équivalent au livre.
- */
-const estSpecialisable = (lire: LectureDIds, cat: Catalogue, type: TypeEntite, id: string): boolean =>
-  catalogueSpecs(lire, type, id).length > 0 || entreeOuverte(type, id, cat);
-
-/** Les lectures d'ids et de spécialisations sous la lecture `lire` et le catalogue `cat`. */
-export interface LecturesDesIds {
-  readonly idsDeLEspace: LectureDIds;
-  readonly idsDe: (type: TypeEntite) => ReadonlySet<string>;
-  readonly idsDeLaSousListe: (type: TypeEntite, sousListe: SousListe) => readonly string[];
-  readonly refusDeLEntree: (type: TypeEntite, sousListe: SousListe, entree: { readonly id: string }) => string | null;
-  readonly catalogueSpecs: (type: TypeEntite, id: string) => readonly string[];
-  readonly specAuCatalogue: (type: TypeEntite, id: string, spec: string) => boolean;
-  readonly estSpecialisable: (type: TypeEntite, id: string) => boolean;
-  readonly refusDeSpec: (type: TypeEntite, id: string, spec: string) => RefusDeSpec | null;
-}
-
-/** Les lectures liées, mémoïsées par la lecture puis par le catalogue. */
-const lecturesParLecture = memoParIdentite((lire: LectureDIds) =>
-  memoParIdentite((cat: Catalogue): LecturesDesIds => ({
-    idsDeLEspace: lire,
-    idsDe: (type) => idsDe(lire, type),
-    idsDeLaSousListe: (type, sousListe) => idsDeLaSousListe(lire, type, sousListe),
-    refusDeLEntree: (type, sousListe, entree) => refusDeLEntree(lire, type, sousListe, entree),
-    catalogueSpecs: (type, id) => catalogueSpecs(lire, type, id),
-    specAuCatalogue: (type, id, spec) => specAuCatalogue(lire, type, id, spec),
-    estSpecialisable: (type, id) => estSpecialisable(lire, cat, type, id),
-    refusDeSpec: (type, id, spec) => refusDeSpec(lire, cat, type, id, spec),
-  })));
-
-/** Les lectures d'ids et de spécialisations sous la lecture `lire` et le catalogue `cat` (#5070), les entrées lues sur
- *  `cat` (`schemas/catalogue/marqueurs.ts`) : la porte de `schemas/catalogue/ids.ts`. */
-export const lecturesDesIds = (lire: LectureDIds, cat: Catalogue): LecturesDesIds => lecturesParLecture(lire)(cat);
-
-/** Refus d'un id qu'aucune entrée du catalogue de `type` ne porte : l'espace, et le registre d'un
- *  vocabulaire d'art (`REGISTRE_DU_VOCABULAIRE_D_ART`). */
-export function refMorte(type: TypeEntite, id: string): string {
-  const espace = espaceDe(type);
-  const art = vocabulaireDuFichier(espace);
-  const registre = art === undefined ? undefined : REGISTRE_DU_VOCABULAIRE_D_ART[art];
-  return `« ${id} » est absent du catalogue des ${TYPES[type].catalogue} (${registre === undefined ? espace : `${espace}, registre ${registre}`}).`;
-}
-
-/** Refus d'un id qu'aucune entrée de la collection d'une portée locale ne porte. */
-export const refMorteLocale = (portee: PorteeLocale, id: string): string =>
-  `« ${id} » est absent du catalogue des ${portee.catalogue} (collection « ${portee.collection} » du document).`;
 
 /**
  * Clé du repère dans les `params` d'une issue : privée au module, donc infalsifiable par un autre
@@ -669,146 +266,13 @@ const REPERE_OP: unique symbol = Symbol('repère de nœud d’op');
 /** Un `mesureDuParse` est-il en cours ? Le temps SYNCHRONE de l'appel, qui seul l'écrit, et jamais ailleurs : aucun export n'expose l'état. */
 let parseDeMesure = false;
 
-/** Ce qu'une feuille `idDe` déclare : le type référencé, sa sous-liste, `portee` (un id absent de l'espace
- *  n'est pas une référence du type : l'objet qui ouvre la portée le juge contre sa collection), et
- *  `repereDuPorteur` (la feuille n'émet pas son repère au parse de mesure : son porteur l'émet, `recordDIds`). */
-export interface FeuilleDId {
-  readonly type: TypeEntite;
-  readonly sousListe?: SousListe;
-  readonly portee?: PorteeLocale;
-  readonly repereDuPorteur?: true;
-}
-
-/** Ce qu'une feuille `specDe` déclare : l'entrée (`type`, `id`) dont elle porte la spécialisation. */
-export interface FeuilleDeSpec {
-  readonly type: TypeEntite;
-  readonly id: string;
-}
-
-/** La déclaration (`FeuilleDeSpec`) d'une feuille construite par `specDe` ou `specFermeeDe`, `undefined` si le nœud
- *  n'en est pas une : la porte du registre des feuilles de spécialisation (`interne/feuillesDeSpec.ts`). */
-export const declarationDeFeuilleDeSpec = (noeud: unknown): FeuilleDeSpec | undefined => declarationDeSpecLue(noeud);
-
-/** La déclaration (`FeuilleDId`) d'une feuille construite par `idDe`, `undefined` si le nœud n'en est pas une :
- *  la porte du registre des feuilles (`interne/feuilles.ts`), que lit la garde du masquage (`parse-de-mesure.test.ts`). */
-export const declarationDeFeuilleDId = (noeud: unknown): FeuilleDId | undefined => declarationLue(noeud);
-
-/** Le nœud est-il une référence emboîtée `{ id }` (`objetDeRef`) ? */
-export const estRefEmboitee = (noeud: unknown): boolean => produitDe(noeud)?.fabrique === 'objetDeRef';
-
-/** Le type référencé par une feuille construite par `idDe`, `undefined` si le nœud n'en est pas une. */
-export const typeDeFeuilleDId = (noeud: unknown): TypeEntite | undefined => typeLu(noeud);
-
-/** Le nœud est-il une feuille construite par `idDe` ? */
-export const estFeuilleDId = (noeud: unknown): boolean => feuilleLue(noeud);
-
-/** Les espaces que les feuilles `idDe` et les `lire.catalogue(…).porteLeMarqueur` construits désignent : une clé d'espace
- *  (`SousListeMarquee` comprise), ou `<espace>\0<valeur>` pour une sous-liste nommée, marquée ou discriminée — la cible que
- *  `espaces-contrat.test.ts` exige à l'INDEX DES IDS. */
-const DESIGNATIONS = new Set<string>();
-
-/** Chaque désignation construite, en clé d'espace (la valeur nommée résolue par `cleDeSousListe`). */
-export function espacesDesignes(lire: LectureDIds): string[] {
-  return [...DESIGNATIONS].map((d) => {
-    const [espace, valeur] = d.split('\u0000');
-    if (valeur === undefined) return espace;
-    const type = (Object.keys(TYPES) as TypeEntite[]).find((t) => espaceDe(t) === espace)!;
-    return cleDeSousListe(lire, type, valeur, `idDe('${type}', '${valeur}')`);
-  });
-}
-
-/**
- * Schéma d'un id NU de `type` : refiné contre le catalogue jugé, typé `Id<type, sousListe>` à la sortie, l'union générée de son espace. C'est la
- * FEUILLE porteuse de la référence, et la SEULE vérification d'un id contre le catalogue sous
- * `src/data/schemas` : au parse de mesure (`mesureDuParse`), chaque validation réussie y émet un
- * REPÈRE, que le volet SLOTS de `docs/structures-donnees.md` lit comme le côté DÉCLARÉ.
- *
- * La liste admise se LIT À CHAQUE VALIDATION, sur le catalogue de la fenêtre du jugement (`sousLeCatalogue`) : les
- * schémas, eux, se construisent UNE fois au chargement du module, et une lecture faite à la construction rendrait une
- * entité créée au Compendium invalide pour toute donnée qui la référence. La construction ne lit aucun catalogue : un
- * espace désigné et absent LÈVE au parse, et `espaces-contrat.test.ts` exige la cible de chaque désignation
- * (`espacesDesignes`).
- *
- * `portee` : un id ABSENT de l'espace désigne une entrée de la collection de la PORTÉE LOCALE `portee`
- * (objets de la campagne, `OBJETS_DU_PROJET`) : l'objet qui l'ouvre (`ouvrirPortees`) le juge et en émet le
- * repère local ; hors de tout ouvreur, la feuille l'admet sans le juger. Un id PRÉSENT reste jugé par la
- * sous-liste et n'émet que le repère du type.
- *
- * `nue` : la sortie reste un `string` ouvert — la réf que le moteur et ses appelants construisent
- * nue partout (`SourceRef.book`, `grammaire/valeurs/source.ts`). Le jugement au parse est le même.
- */
-export function idDe<T extends TypeEntite>(type: T, sousListe: SousListe | undefined, options: { readonly portee?: PorteeLocale; readonly nue: true }): z.ZodType<string, string>;
-export function idDe<T extends TypeEntite, S extends SousListe | undefined = undefined>(type: T, sousListe?: S, options?: { readonly portee?: PorteeLocale }): z.ZodType<Id<T, S>, string>;
-export function idDe<T extends TypeEntite, S extends SousListe | undefined = undefined>(type: T, sousListe?: S, options?: { readonly portee?: PorteeLocale; readonly nue?: true }): z.ZodType<Id<T, S>, string> {
-  return feuilleDId(type, sousListe, options?.portee, true);
-}
-
-/** L'id d'une entrée du type `T` là où sa propre collection le déclare : une chaîne au type de son vocabulaire. */
-export const idPropre = <T extends TypeEntite>(_type: T) => z.string() as unknown as z.ZodType<Id<T>, string>;
-
-/** Le site d'une feuille d'id, tel que l'écrit son appel : il désigne son espace (`idsDesignes`). */
-function siteDeFeuille(type: TypeEntite, sousListe: SousListe | undefined, portee: PorteeLocale | undefined): string {
-  return (sousListe === undefined
-    ? `idDe('${type}'`
-    : typeof sousListe === 'string'
-      ? `idDe('${type}', '${sousListe}'`
-      : `idDe('${type}', { horsMarqueurs: [${sousListe.horsMarqueurs.map((m) => `'${m}'`).join(', ')}] }`) + (portee ? `, { portee: '${portee.collection}' })` : ')');
-}
-
-/** Le corps de `idDe`. `avecRepere` : la feuille émet son repère au parse de mesure ; sans repère, le
- *  porteur l'émet lui-même (`recordDIds`, dont la clé ne doit porter aucune issue pour que zod en parse
- *  la valeur). */
-function feuilleDId<T extends TypeEntite, S extends SousListe | undefined>(type: T, sousListe: S | undefined, portee: PorteeLocale | undefined, avecRepere: boolean): z.ZodType<Id<T, S>, string> {
-  const site = siteDeFeuille(type, sousListe, portee);
-  const verifier = (refuser: (id: string) => string | null) => (v: string, ctx: z.RefinementCtx) => {
-    if (portee && !lecteurCourant(espaceDe(type), site).has(v)) return;
-    const refus = refuser(v);
-    if (refus === null) {
-      if (parseDeMesure && avecRepere) ctx.addIssue({ code: 'custom', message: `repère de ${site}`, params: { [REPERE]: type }, continue: true });
-      return;
-    }
-    ctx.addIssue({ code: 'custom', message: refus });
-  };
-  const chaine = z.string();
-  const controlee = sousListe === undefined
-    ? chaine.superRefine(verifier((id) => refusDe(lectureCourante(), type, sousListe, site, id)))
-    : affinerAvecCatalogues(chaine, (lire) => {
-      const catalogue = lire.catalogue(type, site);
-      return verifier((id) => catalogue.refus(id, sousListe));
-    });
-  const feuille = controlee.transform((v) => v as Id<T, S>);
-  const declaration: FeuilleDId = { type, ...(sousListe === undefined ? {} : { sousListe }), ...(portee === undefined ? {} : { portee }) };
-  declarerFeuilleDId(feuille, avecRepere ? declaration : { ...declaration, repereDuPorteur: true });
-  if (typeof sousListe === 'string') DESIGNATIONS.add(`${espaceDe(type)}\u0000${sousListe}`);
-  else {
-    DESIGNATIONS.add(espaceDe(type));
-    for (const m of sousListe?.horsMarqueurs ?? []) DESIGNATIONS.add(cleDuMarqueur(type, m));
-  }
-  return feuille;
-}
-
 /**
  * Marque le nœud en cours de validation comme un NŒUD D'OP ATTEINT par le parse (`gameOpSchema`,
- * `grammaire/mecanique/opsRecursives.ts`), AVANT le jugement de son payload. Le repère compte aussi les opérations refusées. Hors du
+ * `grammaire/mecanique/declarationsRecursives.ts`), AVANT le jugement de son payload. Le repère compte aussi les opérations refusées. Hors du
  * parse de mesure, l'appel ne fait rien : le parse normal n'y gagne aucun chemin.
  */
 export function marquerOpAtteinte(ctx: z.RefinementCtx): void {
   if (parseDeMesure) ctx.addIssue({ code: 'custom', message: 'repère de nœud d’op', params: { [REPERE_OP]: true }, continue: true });
-}
-
-/**
- * Jugement d'une référence LOCALE `id`, au `path` de sa feuille sous l'objet qui ouvre sa portée
- * (`ouvrirPortees`) : `refus`, son refus (`refusDeLaRefLocale`) s'il n'est celui d'aucune entrée de la collection ; au
- * parse de mesure, un id admis émet son repère. `parCle` : l'id est la CLÉ d'un record,
- * dernier segment de `path`, et le repère part en `invalid_key` comme celui de `recordDIds`.
- */
-export function jugerRefLocale(ctx: z.RefinementCtx, path: readonly (string | number)[], portee: PorteeLocale, id: string, refus: string | undefined, parCle = false): void {
-  if (refus !== undefined) ctx.addIssue({ code: 'custom', path: [...path], message: refus });
-  else if (!parseDeMesure) return;
-  else if (parCle) {
-    const repere: z.core.$ZodIssueCustom = { code: 'custom', path: [], message: `repère de ref(${cibleLocale(portee)})`, params: { [REPERE]: cibleLocale(portee) } };
-    ctx.addIssue({ code: 'invalid_key', origin: 'record', path: [...path], input: id, issues: [repere], continue: true });
-  } else ctx.addIssue({ code: 'custom', path: [...path], message: `repère de ref(${cibleLocale(portee)})`, params: { [REPERE]: cibleLocale(portee) }, continue: true });
 }
 
 /** Une référence validée au parse de mesure, par `idDe` ou par l'objet qui ouvre sa portée locale : son
@@ -835,7 +299,9 @@ const estRepereDOp = (issue: IssueLue): boolean => issue.params?.[REPERE_OP] ===
 
 /** La FAMILLE du repère que portent les `params` d'une issue — `reference` (`idDe`, `jugerRefLocale`) ou `op`
  *  (`marquerOpAtteinte`) —, `undefined` hors repère. Seule lecture des clés de repère hors de ce module :
- *  la garde du masquage (`parse-de-mesure.test.ts`) instrumente les deux familles. */
+ *  la garde du masquage (`parse-de-mesure.test.ts`) instrumente les deux familles.
+ * @internal
+ */
 export function familleDuRepere(params: unknown): 'reference' | 'op' | undefined {
   const issue = { code: 'custom', path: [], message: '', params } as IssueLue;
   if (params === undefined || params === null) return undefined;
@@ -911,7 +377,7 @@ function recueillir(issues: readonly IssueLue[], prefixe: readonly PropertyKey[]
  * n'est posé que pendant l'appel SYNCHRONE à `safeParse` (zod lève sur tout nœud async), et le
  * `finally` le rend à sa valeur précédente, y compris quand le recueil lève. Les seuls parses exécutés
  * dans cette fenêtre sont ceux que ce `safeParse` imbrique (payload d'une op,
- * `grammaire/mecanique/opsRecursives.ts › gameOpSchema`).
+ * `grammaire/mecanique/declarationsRecursives.ts › gameOpSchema`).
  * La donnée doit être VALIDE au parse normal, et c'est ce parse, exécuté HORS de la fenêtre de mesure,
  * qui en juge : dans la fenêtre, un repère fait avorter le `pipe` qui le porte, et un raffinement posé
  * EN SORTIE (`.transform`, `.pipe`) ne s'y exécute pas. Un échec du parse normal LÈVE en nommant sa
@@ -940,6 +406,137 @@ export function mesureDuParse(schema: z.ZodType, donnee: unknown): MesureDuParse
 /** Les seules références de `mesureDuParse`. */
 export function reperesDuParse(schema: z.ZodType, donnee: unknown): readonly RepereDeMesure[] {
   return mesureDuParse(schema, donnee).reperes;
+}
+
+/** Clé générée (`IdsParEspace`) de la sous-liste `S` de l'espace de `T`, MARQUÉE (`<espace>?<S>`) ou DISCRIMINÉE
+ *  (`<espace>?<champ>=<S>`), `never` pour une sous-liste que le type ne connaît pas (une chaîne non littérale, une
+ *  `SousListeMarquee`). */
+type CleDeLaSousListe<T extends TypeEntite, S> = S extends string
+  ? (string extends S ? never : Extract<keyof IdsParEspace, `${(typeof TYPES)[T]['espace']}?${S}` | `${(typeof TYPES)[T]['espace']}?${string}=${S}`>)
+  : never;
+
+/** Id d'une référence de `type` : l'union GÉNÉRÉE (`IdsParEspace`), instantané au commit, de l'espace qui fait autorité
+ *  sur son type (`TYPES`), de sa sous-liste marquée ou discriminée `S` quand elle est nommée — un id absent ne compile pas. Un id
+ *  frappé à l'exécution passe par la porte zod (`idDe`), jugé sous le catalogue du parse, livre d'un jeu compris : il
+ *  peut sortir de l'union, et une table totale sur `Id<T>` y mentirait (`IdDuJeu`, MyEdO/game#5849). */
+export type Id<T extends TypeEntite, S = undefined> = IdsParEspace[[CleDeLaSousListe<T, S>] extends [never] ? (typeof TYPES)[T]['espace'] : CleDeLaSousListe<T, S>];
+
+/** Ce qu'une feuille `idDe` déclare : le type référencé, sa sous-liste, `portee` (un id absent de l'espace
+ *  n'est pas une référence du type : l'objet qui ouvre la portée le juge contre sa collection), et
+ *  `repereDuPorteur` (la feuille n'émet pas son repère au parse de mesure : son porteur l'émet, `recordDIds`). */
+export interface FeuilleDId {
+  readonly type: TypeEntite;
+  readonly sousListe?: SousListe;
+  readonly portee?: PorteeLocale;
+  readonly repereDuPorteur?: true;
+}
+
+/** Ce qu'une feuille `specDe` déclare : l'entrée (`type`, `id`) dont elle porte la spécialisation. */
+export interface FeuilleDeSpec {
+  readonly type: TypeEntite;
+  readonly id: string;
+}
+
+/** La déclaration (`FeuilleDeSpec`) d'une feuille construite par `specDe` ou `specFermeeDe`, `undefined` si le nœud
+ *  n'en est pas une : la porte du registre des feuilles de spécialisation (`interne/feuillesDeSpec.ts`). */
+export const declarationDeFeuilleDeSpec = (noeud: unknown): FeuilleDeSpec | undefined => declarationDeSpecLue(noeud);
+
+/** La déclaration (`FeuilleDId`) d'une feuille construite par `idDe`, `undefined` si le nœud n'en est pas une :
+ *  la porte du registre des feuilles (`interne/feuilles.ts`), que lit la garde du masquage (`parse-de-mesure.test.ts`). */
+export const declarationDeFeuilleDId = (noeud: unknown): FeuilleDId | undefined => declarationLue(noeud);
+
+/** Le nœud est-il une référence emboîtée `{ id }` (`objetDeRef`) ? */
+export const estRefEmboitee = (noeud: unknown): boolean => produitDe(noeud)?.fabrique === 'objetDeRef';
+
+/** Le type référencé par une feuille construite par `idDe`, `undefined` si le nœud n'en est pas une. */
+export const typeDeFeuilleDId = (noeud: unknown): TypeEntite | undefined => typeLu(noeud);
+
+/** Le nœud est-il une feuille construite par `idDe` ? */
+export const estFeuilleDId = (noeud: unknown): boolean => feuilleLue(noeud);
+
+/**
+ * Schéma d'un id NU de `type` : refiné contre le catalogue jugé, typé `Id<type, sousListe>` à la sortie, l'union générée de son espace. C'est la
+ * FEUILLE porteuse de la référence, et la SEULE vérification d'un id contre le catalogue sous
+ * `src/data/schemas` : au parse de mesure (`mesureDuParse`), chaque validation réussie y émet un
+ * REPÈRE, que le volet SLOTS de `docs/structures-donnees.md` lit comme le côté DÉCLARÉ.
+ *
+ * La liste admise se LIT À CHAQUE VALIDATION, sur le catalogue de la fenêtre du jugement (`sousLeCatalogue`) : les
+ * schémas, eux, se construisent UNE fois au chargement du module, et une lecture faite à la construction rendrait une
+ * entité créée au Compendium invalide pour toute donnée qui la référence. La construction ne lit aucun catalogue : un
+ * espace désigné et absent LÈVE au parse, et `espaces-contrat.test.ts` exige la cible de chaque désignation
+ * (`espacesDesignes`).
+ *
+ * `portee` : un id ABSENT de l'espace désigne une entrée de la collection de la PORTÉE LOCALE `portee`
+ * (objets de la campagne, `OBJETS_DU_PROJET`) : l'objet qui l'ouvre (`ouvrirPortees`) le juge et en émet le
+ * repère local ; hors de tout ouvreur, la feuille l'admet sans le juger. Un id PRÉSENT reste jugé par la
+ * sous-liste et n'émet que le repère du type.
+ *
+ * `nue` : la sortie reste un `string` ouvert — la réf que le moteur et ses appelants construisent
+ * nue partout (`SourceRef.book`, `grammaire/valeurs/source.ts`). Le jugement au parse est le même.
+ */
+export function idDe<T extends TypeEntite>(type: T, sousListe: SousListe | undefined, options: { readonly portee?: PorteeLocale; readonly nue: true }): z.ZodType<string, string>;
+export function idDe<T extends TypeEntite, S extends SousListe | undefined = undefined>(type: T, sousListe?: S, options?: { readonly portee?: PorteeLocale }): z.ZodType<Id<T, S>, string>;
+export function idDe<T extends TypeEntite, S extends SousListe | undefined = undefined>(type: T, sousListe?: S, options?: { readonly portee?: PorteeLocale; readonly nue?: true }): z.ZodType<Id<T, S>, string> {
+  return feuilleDId(type, sousListe, options?.portee, true);
+}
+
+/** L'id d'une entrée du type `T` là où sa propre collection le déclare : une chaîne au type de son vocabulaire. */
+export const idPropre = <T extends TypeEntite>(_type: T) => z.string() as unknown as z.ZodType<Id<T>, string>;
+
+/** Le site d'une feuille d'id, tel que l'écrit son appel : il désigne son espace (`idsDesignes`). */
+function siteDeFeuille(type: TypeEntite, sousListe: SousListe | undefined, portee: PorteeLocale | undefined): string {
+  return (sousListe === undefined
+    ? `idDe('${type}'`
+    : typeof sousListe === 'string'
+      ? `idDe('${type}', '${sousListe}'`
+      : `idDe('${type}', { horsMarqueurs: [${sousListe.horsMarqueurs.map((m) => `'${m}'`).join(', ')}] }`) + (portee ? `, { portee: '${portee.collection}' })` : ')');
+}
+
+/** Le corps de `idDe`. `avecRepere` : la feuille émet son repère au parse de mesure ; sans repère, le
+ *  porteur l'émet lui-même (`recordDIds`, dont la clé ne doit porter aucune issue pour que zod en parse
+ *  la valeur). */
+function feuilleDId<T extends TypeEntite, S extends SousListe | undefined>(type: T, sousListe: S | undefined, portee: PorteeLocale | undefined, avecRepere: boolean): z.ZodType<Id<T, S>, string> {
+  const site = siteDeFeuille(type, sousListe, portee);
+  const verifier = (refuser: (id: string) => string | null) => (v: string, ctx: z.RefinementCtx) => {
+    if (portee && !lecteurCourant(espaceDe(type), site).has(v)) return;
+    const refus = refuser(v);
+    if (refus === null) {
+      if (parseDeMesure && avecRepere) ctx.addIssue({ code: 'custom', message: `repère de ${site}`, params: { [REPERE]: type }, continue: true });
+      return;
+    }
+    ctx.addIssue({ code: 'custom', message: refus });
+  };
+  const chaine = z.string();
+  const controlee = sousListe === undefined
+    ? chaine.superRefine(verifier((id) => refusDe(lectureCourante(), type, sousListe, site, id)))
+    : affinerAvecCatalogues(chaine, (lire) => {
+      const catalogue = lire.catalogue(type, site);
+      return verifier((id) => catalogue.refus(id, sousListe));
+    });
+  const feuille = controlee.transform((v) => v as Id<T, S>);
+  const declaration: FeuilleDId = { type, ...(sousListe === undefined ? {} : { sousListe }), ...(portee === undefined ? {} : { portee }) };
+  declarerFeuilleDId(feuille, avecRepere ? declaration : { ...declaration, repereDuPorteur: true });
+  if (typeof sousListe === 'string') DESIGNATIONS.add(`${espaceDe(type)}\u0000${sousListe}`);
+  else {
+    DESIGNATIONS.add(espaceDe(type));
+    for (const m of sousListe?.horsMarqueurs ?? []) DESIGNATIONS.add(cleDuMarqueur(type, m));
+  }
+  return feuille;
+}
+
+/**
+ * Jugement d'une référence LOCALE `id`, au `path` de sa feuille sous l'objet qui ouvre sa portée
+ * (`ouvrirPortees`) : `refus`, son refus (`refusDeLaRefLocale`) s'il n'est celui d'aucune entrée de la collection ; au
+ * parse de mesure, un id admis émet son repère. `parCle` : l'id est la CLÉ d'un record,
+ * dernier segment de `path`, et le repère part en `invalid_key` comme celui de `recordDIds`.
+ */
+export function jugerRefLocale(ctx: z.RefinementCtx, path: readonly (string | number)[], portee: PorteeLocale, id: string, refus: string | undefined, parCle = false): void {
+  if (refus !== undefined) ctx.addIssue({ code: 'custom', path: [...path], message: refus });
+  else if (!parseDeMesure) return;
+  else if (parCle) {
+    const repere: z.core.$ZodIssueCustom = { code: 'custom', path: [], message: `repère de ref(${cibleLocale(portee)})`, params: { [REPERE]: cibleLocale(portee) } };
+    ctx.addIssue({ code: 'invalid_key', origin: 'record', path: [...path], input: id, issues: [repere], continue: true });
+  } else ctx.addIssue({ code: 'custom', path: [...path], message: `repère de ref(${cibleLocale(portee)})`, params: { [REPERE]: cibleLocale(portee) }, continue: true });
 }
 
 /**
@@ -1064,7 +661,7 @@ export interface DeclarationDeRefTypee {
  *  (`declarationDeRefTypee`), patron du registre des feuilles `idDe` (`interne/feuilles.ts`). */
 const REFS_TYPEES = new WeakMap<object, DeclarationDeRefTypee>();
 
-/** La déclaration d'un nœud construit par `refTypee`, `undefined` si le nœud n'en est pas un. */
+/** La déclaration d'un nœud construit par `refTypee`, `undefined` si le nœud n'en est pas un. @internal */
 export const declarationDeRefTypee = (noeud: unknown): DeclarationDeRefTypee | undefined =>
   typeof noeud === 'object' && noeud !== null ? REFS_TYPEES.get(noeud) : undefined;
 
@@ -1125,7 +722,10 @@ export interface RefDesignee<I extends string = string> {
   /** Un id du catalogue de l'entrée, ou, pour une entrée ouverte, un texte libre (`entreeOuverte`, LDB 09 l.40). */
   spec?: TexteLibre;
 }
-export interface RefASpecialisation extends RefDesignee { choix?: true | string[] | 'toutes' }
+export interface RefASpecialisation extends RefDesignee { choix?: ChoixDeSpec }
+/** Ce qu'un emplacement laisse à choisir : tout le pool (`true`), une liste, un groupe que l'entrée nomme (`groupesDeSpecs`),
+ *  ou chacune (`'toutes'`). LDB 08 l.140 ; LDB 09 l.40 */
+export type ChoixDeSpec = true | string[] | { groupe: string } | 'toutes';
 
 /** La référence `ref` couvre-t-elle l'entrée `cible` du même id ? Sans `spec`, toutes ses
  *  Spécialisations ; avec `spec`, la sienne seule. LDB 09 l.44. PUR. */
@@ -1137,62 +737,6 @@ export function refCouvre(ref: { readonly id: string; readonly spec?: string | u
  *  LDB 09 l.44 ; LDB 10 l.17. PUR. */
 export function memeSpecialisation(a: string | undefined, b: string | undefined): boolean {
   return (a ?? '') === (b ?? '');
-}
-
-/**
- * Le littéral que le livre imprime à la place d'une spécialisation — Compétence : `LDB 09 l.40` ;
- * Talent : `LDB 10 l.17`. Ce n'est pas une
- * spécialisation, c'est un EMPLACEMENT non désigné — la grammaire l'écrit `choix`. Refusé AU SCHÉMA
- * (et non par un seul contrat de dataset) : le verrou couvre du même geste `src/data` et `src/scenes`,
- * y compris les entrées OUVERTES (`entreeOuverte`) que le catalogue ne filtre pas.
- */
-const SENTINELLE_DE_SPEC = /^au[\s-]+choix$/i;
-
-/** Pourquoi une spécialisation est refusée (`refusDeSpec`). */
-export type RefusDeSpec = 'nonSpecialisable' | 'sentinelle' | 'marqueur' | 'horsCatalogue' | 'libelle';
-
-/**
- * La spécialisation `spec` de l'entrée `id` de `type`, lue par `lire` sous `cat`, est-elle ADMISE, et sinon pourquoi — prédicat
- * UNIQUE de la validité d'une spécialisation, lu par le nœud à spécialisation ci-dessous, par `specDe`,
- * par la couverture d'un emplacement (`slotCovers`, `engine/careerSlots.ts`) et par la référence de
- * Talent (`talentRefSchema`, `grammaire/reference.ts`). `LDB 09 l.40`, `LDB 08 l.140`.
- * `nonSpecialisable` (ni catalogue ni entrée ouverte),
- * `sentinelle` (un emplacement non désigné), `marqueur` (la forme d'un champ que l'entrée déclare par
- * un marqueur, `marqueurDeLaForme`), `horsCatalogue` (entrée FERMÉE, spec absente de son catalogue),
- * `libelle` (entrée OUVERTE, spec égale — aux marques, à la casse et aux blancs de bord près, `norm`, `src/lib/normalize.ts` —
- * au LIBELLÉ d'une spécialisation de son catalogue, qui se désigne par son id), ou `null` (admise).
- */
-function refusDeSpec(lire: LectureDIds, cat: Catalogue, type: TypeEntite, id: string, spec: string): RefusDeSpec | null {
-  if (SENTINELLE_DE_SPEC.test(spec)) return 'sentinelle';
-  if (!estSpecialisable(lire, cat, type, id)) return 'nonSpecialisable';
-  if (marqueurDeLaForme(type, id, spec, cat)) return 'marqueur';
-  if (specAuCatalogue(lire, type, id, spec)) return null;
-  if (!entreeOuverte(type, id, cat)) return 'horsCatalogue';
-  if (catalogueSpecs(lire, type, id).length === 0) return null;
-  const saisie = norm(spec);
-  return [...(lire(cleDesLibelles(cleDesSpecs(espaceDe(type), id))) ?? AUCUN_ID)].some((l) => norm(l) === saisie) ? 'libelle' : null;
-}
-
-/** Message UNIQUE d'un refus de `refusDeSpec` sous `cat` : le nœud à spécialisation, `specDe` et `talentRefSchema`
- *  le lisent. `admetChoix` : le porteur admet l'emplacement `choix`, que le refus `sentinelle` désigne alors. */
-function messageDeRefusDeSpec(type: TypeEntite, id: string, spec: string, refus: RefusDeSpec, admetChoix: boolean, cat: Catalogue): string {
-  const catalogue = TYPES[type].catalogue;
-  const espace = espaceDe(type);
-  switch (refus) {
-    case 'nonSpecialisable':
-      if (specPoseeEnJeu(type, id, cat)) return `La spécialisation de « ${id} » (catalogue des ${catalogue}, ${espace}) désigne un lieu de la carte du monde : elle se pose en jeu, à la naissance de l'objet, jamais dans la donnée.`;
-      return `« ${id} » ne déclare aucune spécialisation au catalogue des ${catalogue} (${espace}) — « spec » et « choix » ne s'y appliquent pas.`;
-    case 'sentinelle':
-      return `« ${spec} » n'est pas une spécialisation mais un EMPLACEMENT non désigné de « ${id} » (catalogue des ${catalogue}, ${espace}) — ${admetChoix ? "s'écrit « choix »" : 'ce champ DÉSIGNE une spécialisation'}.`;
-    case 'marqueur': {
-      const forme = marqueurDeLaForme(type, id, spec, cat);
-      return `« ${spec} » est ${forme?.nature} de « ${id} » (catalogue des ${catalogue}, ${espace}) — il s'écrit en « ${forme?.champ} », jamais en spécialisation.`;
-    }
-    case 'horsCatalogue':
-      return `« ${spec} » est absente des spécialisations de « ${id} » au catalogue des ${catalogue} (${espace}).`;
-    case 'libelle':
-      return `« ${spec} » est le LIBELLÉ d'une spécialisation de « ${id} » (catalogue des ${catalogue}, ${espace}) — une spécialisation se désigne par son id.`;
-  }
 }
 
 /**
@@ -1270,7 +814,7 @@ export function declarationDeRefASpecialisation(noeud: unknown): { type: TypeEnt
 /** La spécialisation que désigne une référence. */
 export const specDesigneeSchema = z.string().min(1);
 /** L'emplacement de spécialisation qu'une référence laisse au choix. */
-const specAuChoix = z.union([nommerNoeud(z.literal(true), { label: 'spécialisation au choix' }), nommerNoeud(z.array(z.string().min(1)), { label: 'spécialisation parmi' }), nommerNoeud(z.literal('toutes'), { label: 'toutes les spécialisations' })]);
+const specAuChoix = z.union([nommerNoeud(z.literal(true), { label: 'spécialisation au choix' }), nommerNoeud(z.array(z.string().min(1)), { label: 'spécialisation parmi' }), nommerNoeud(nommerChamps(z.strictObject({ groupe: z.string().min(1) }), { groupe: { label: 'groupe', texte: { regime: 'technique' as const } } }), { label: 'spécialisation d’un groupe' }), nommerNoeud(z.literal('toutes'), { label: 'toutes les spécialisations' })]);
 
 /** Nœud `{ id, spec?, choix?, …extra }` + validation de la spécialisation, au `regime` du porteur. */
 function noeudASpecialisation<T extends TypeEntite>(
@@ -1316,6 +860,12 @@ function noeudASpecialisation<T extends TypeEntite>(
         ctx.addIssue({ code: 'custom', message: unRegime(v.id) });
         return;
       }
+      if (aChoix && typeof v.choix === 'object' && 'groupe' in v.choix) {
+        const { groupe } = v.choix;
+        const groupes = specs.groupes(String(v.id));
+        if (!groupes.includes(groupe)) ctx.addIssue({ code: 'custom', path: ['choix', 'groupe'], message: `« ${groupe} » n'est aucun groupe de spécialisations de « ${String(v.id)} » (${groupes.join(', ') || 'elle n’en déclare aucun'}).` });
+        return;
+      }
       const candidats = aSpec ? [v.spec as string].filter((c) => c !== specReservee) : Array.isArray(v.choix) ? (v.choix as string[]) : [];
       const refus = candidats.map((c) => [c, specs.refus(String(v.id), c)] as const);
       // Une sentinelle masque le reste : l'auteur a écrit un emplacement là où il désignait.
@@ -1332,7 +882,7 @@ function noeudASpecialisation<T extends TypeEntite>(
 }
 
 /**
- * Référence À SPÉCIALISATION : `{ id, spec }` XOR `{ id, choix: true | [ids] | 'toutes' }` — exactement UN des
+ * Référence À SPÉCIALISATION : `{ id, spec }` XOR `{ id, choix }` (`ChoixDeSpec`) — exactement UN des
  * deux régimes (une réf sans spécialisation est un `ref(type)` nu, ou un `refOuSpec(type)` quand le
  * site accepte les deux). L'entrée VISÉE doit d'abord être spécialisable, c'est-à-dire déclarer un
  * catalogue de specs (`estSpecialisable`) ; `spec`/`choix` sont ensuite validés contre ce catalogue
@@ -1386,76 +936,5 @@ export function refOuSpec<T extends TypeEntite, E extends Record<string, z.ZodTy
   specReservee?: string,
 ): z.ZodType<RefASpecialisation> & z.core.$ZodTypeDiscriminable {
   return noeudASpecialisation(type, extra, regime, feuille, specReservee);
-}
-
-/** Une issue zod, et, d'une union, celles de chacune de ses branches. */
-interface IssueDeParse { readonly code: string; readonly message: string; readonly errors?: readonly (readonly IssueDeParse[])[] }
-
-/** Une issue de FORME : la valeur n'a pas la silhouette de la branche (type, clé, ou valeur d'un littéral ou d'une
- *  énumération) ; d'une union, aucune de ses branches n'a la sienne. */
-const estDeForme = (issue: IssueDeParse): boolean =>
-  ['invalid_type', 'unrecognized_keys', 'invalid_value'].includes(issue.code) || (issue.code === 'invalid_union' && (issue.errors ?? []).every((b) => b.some(estDeForme)));
-
-/** La valeur `valeur` a-t-elle la forme du nœud `noeud` : son parse, sous la fenêtre de forme (chaque id admis, aucun
- *  raffinement de catalogue), n'y lève aucune issue de forme (`estDeForme`). */
-export const aLaFormeDe = (noeud: unknown, valeur: unknown): boolean =>
-  sousLaFenetre(FENETRE_DE_FORME, () => !((noeud as z.ZodType).safeParse(valeur).error?.issues as readonly IssueDeParse[] | undefined)?.some(estDeForme));
-
-/**
- * UNION DE FORMES — union dont les branches se distinguent par leur silhouette (`{ id }`, `{ id, spec }`,
- * `{ pick, of }`…). Une valeur refusée par toutes l'est par le message de la PREMIÈRE branche dont elle a
- * la forme (aucune issue de type ni de clé) — celui d'`idDe` nomme l'id et son catalogue —, jamais par
- * l'« Entrée invalide » générique d'une union.
- */
-export function unionDeFormes<const B extends readonly [z.ZodType, ...z.ZodType[]]>(branches: B): z.ZodUnion<B> {
-  return z.union(branches, { error: messageDeFormes });
-}
-
-/** Le message d'une union de formes (`unionDeFormes`), pour l'union qui garde le type de ses branches. */
-export function messageDeFormes(iss: z.core.$ZodRawIssue): string | undefined {
-  const parBranche = (iss as IssueDeParse).errors ?? [];
-  return parBranche.find((b) => b.length > 0 && !b.some(estDeForme))?.[0]?.message;
-}
-
-/**
- * Choix « n parmi » : `{ pick, of: [...] }` (liste énumérée) ou `{ pick, table }` (tirage sur une
- * table d100).
- *
- * Une entrée de `of` est l'UNION des trois façons de désigner une option : référence nue `ref(type)`,
- * référence à spécialisation `specRef(type)` (`{id, spec}` XOR `{id, choix}`, validée contre le pool
- * de l'entrée À TRAVERS l'`of`), ou un `pick` IMBRIQUÉ (`parmi`).
- *
- * `optionsDuPorteur` ouvre l'`of` aux formes que le PORTEUR admet en plus des trois ci-dessus —
- * même composition FERMÉE que l'`extra` de `ref()`/`specRef()` : le porteur déclare ce qu'il
- * accepte, la fabrique ne connaît aucun cas particulier (cf. `avancement.ts`, `tirageSurTable`).
- */
-export function pick<T extends TypeEntite, O = never>(type: T, optionsDuPorteur: readonly z.ZodType<O>[] = []): z.ZodType<Parmi<number, O | RefASpecialisation>> {
-  return parmi<O | RefASpecialisation, number>([nommerNoeud(ref(type), { label: 'référence' }), specRef(type), ...optionsDuPorteur], nombreDeTirages());
-}
-
-/**
- * Le nœud `{ pick, of }` : `pick` est le nœud `nombre` que le porteur admet, une entrée de `of` est l'une des
- * `options` ou un `{ pick, of }` IMBRIQUÉ — la récursion se referme sur le nœud LUI-MÊME. Le seul constructeur du
- * nœud ; il n'ajoute aucune option (cf. `pick`, `formesDeDotation` de `reference.ts`).
- */
-export function parmi<O, N extends number>(options: readonly z.ZodType<O>[], nombre: z.ZodType<N>): z.ZodType<Parmi<N, O>> {
-  const option: z.ZodType<O | Parmi<N, O>> = z.lazy(() => unionDeFormes([noeud, ...options]));
-  const noeud: z.ZodType<Parmi<N, O>> = marquerProduit(nommerChamps(z.strictObject({ pick: nombre, of: listeSansCle(z.array(option).min(1)) }), { pick: { label: "sélection" }, of: { label: "contenu" } }), 'pick', 'of');
-  return noeud;
-}
-
-/** FORME de sortie d'un nœud `{ pick, of }` (`parmi`) — DÉCLARÉE, même raison que `RefASpecialisation` : `N`, le
- *  nombre que le porteur admet ; une option est une forme `O` ou un `{ pick, of }` imbriqué. */
-export interface Parmi<N extends number, O> { pick: N; of: (O | Parmi<N, O>)[] }
-
-/** Le nombre `n` d'un « n parmi » ou d'un tirage. */
-const nombreDeTirages = (): z.ZodNumber => z.number().int().positive();
-
-/**
- * Tirage sur table : `{ pick, table }` — `pick` tirages sur la table que désigne `table`, le nœud de
- * référence que le PORTEUR déclare.
- */
-export function tirageSurTable<T>(table: z.ZodType<T>): z.ZodType<{ pick: number; table: T }> {
-  return marquerProduit(nommerChamps(z.strictObject({ pick: nombreDeTirages(), table }), { pick: { label: "sélection" }, table: { label: "table" } }), 'pick', 'table', { table });
 }
 

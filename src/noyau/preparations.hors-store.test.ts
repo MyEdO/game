@@ -23,12 +23,14 @@ import type { Combatant, ItemInstance } from '../engine/types';
 import { catalogueDuBanc, ditParLeGeste, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineEtapes } from './cascade.testkit';
 import { applyEffects } from './effets/effets';
-import { offresDeLActif } from './actionRegistry';
+import { offresDeLActif } from './verbesDeLaBarre';
 import { heroFaceAUnEnnemi } from './combatDeTest.testkit';
 import { touchActors } from './combatOrParty';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { gestesDeLObjet } from './gestesDeLObjet';
 import { idDuTest } from './testDeScene.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
+import { poserLInventaire } from '../engine/items/pose';
 
 const source = { book: 'core-rulebook-5e', page: 183 } as const;
 type Objet = NonNullable<LivreDeTest['trappings.json']>[number];
@@ -135,8 +137,8 @@ describe('une préparation se choisit, se dose et s’exige pour elle-même (MSR
   it('en combat, la barre offre chaque préparation au verdict du verbe', () => {
     const banc = ouvrirLeBanc({ catalogue: CAT });
     const { H } = heroFaceAUnEnnemi(banc, testScene());
-    H.items = [...H.items!, porte(HERBE, 'a')];
-    H.wounds.current -= 2;
+    poserLInventaire(H, [...H.items!, porte(HERBE, 'a')]);
+    poserLesBlessures(H, { ...H.wounds, current: H.wounds.current - 2 });
     H.blessuresDExposition = { froid: 2 };
     banc.setState(touchActors(banc.getState()));
     const offres = () => {

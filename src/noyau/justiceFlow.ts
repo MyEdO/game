@@ -4,13 +4,15 @@
  * (`EtatDeJeu.detenus`) des héros. La procédure (patrouille, arrestation, procès, peines) est écrite dans les tables que ces
  * ops enchaînent. DSLF 084 ; DSLF 085 ; DSLF 088 ; DSLF 090
  */
+import { lieuxParDistance } from './mesureDesRoutes';
 import type { Get, Set as SetFn } from './flowTypes';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
-import type { Compagnie, Detenu, Jeu, Peine } from './etat';
+import type { Compagnie, Jeu } from './etat';
+import type { Detenu, Peine } from './etatDesCompagnies';
 import type { ScheduledEffect } from './pendings/echeances';
 import type { IdDeCompagnie } from './designations';
 import type { IdDeLieu } from '../lib/idDeLieu';
-import type { Combatant } from '../engine/types';
+import { rangeeDeLaSource, type Combatant } from '../engine/types';
 import type { OpDeLaJustice } from '../engine/famillesDOps';
 import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
 import type { Geole } from '../data/schemas/grammaire/justice';
@@ -25,7 +27,7 @@ import { catalogueDu } from '../engine/catalogueDu';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { fromBrass } from '../engine/money';
 import { nomDe } from '../engine/nom';
-import { jouerLeDelit } from './triggeredEffects';
+import { jouerLeDelit } from './declenchement';
 import { garanti } from '../lib/garanti';
 import { t } from '../i18n';
 import { refLabel } from '../data/schemas/catalogue/libelles';
@@ -44,13 +46,9 @@ import {
 } from './compagnies';
 import type { Id } from '../data/schemas/grammaire/ref';
 import { toucherLaRancon } from './captifs';
-import { faitsDuMouvement, payeursDeLAmende, payFromGroup } from './bourseFlow';
+import { payeursDeLAmende, payFromGroup } from './bourseFlow';
 import { ecrireActeur } from './monde/combatants';
-import { lieuxParDistance } from './mesureDesRoutes';
-import {
-  designeLeLieu,
-  placeById,
-} from './worldMap';
+import { designeLeLieu, placeById } from './worldMap';
 
 /** Où se tient le héros de la place `place` : la geôle d'un détenu, le lieu de sa compagnie, ou, en marche au tour de
  *  campagne, celui d'où elle est partie ; `undefined` hors de la carte. */
@@ -252,7 +250,8 @@ export const ecrireLeCasier = (get: Get, set: SetFn, heros: Combatant, changer: 
 /** L'acte que nomme un délit : la rangée de table ou l'Activité qui le commet. */
 function acteDuDelit(s: Jeu & CatalogueDeLaPartie, { source, activite }: ContexteDuMonde): Designe | undefined {
   const cat = catalogueDu(s);
-  if (source !== undefined) return { id: source, nom: dataLabel(refLabel('effectTableRows', { id: source }, undefined, cat)) };
+  const rangee = rangeeDeLaSource(source);
+  if (rangee !== undefined) return { id: rangee, nom: dataLabel(refLabel('effectTableRows', { id: rangee }, undefined, cat)) };
   return activite === undefined ? undefined : { id: activite, nom: dataLabel(refLabel('activities', { id: activite }, undefined, cat)) };
 }
 
@@ -325,11 +324,12 @@ export function reprendreLesDetenus(set: SetFn, dissoute: Pick<Compagnie, 'id' |
 export function payerLAmende(get: Get, set: SetFn, heroId: string): void {
   const detenu = garanti(detentionDe(get(), heroId), heroId, 'détenu à l’amende');
   if (detenu.amende === undefined) return;
+  const source = { libelle: t(`justice.paiement.${detenu.captif ? 'captif' : detenu.geole}`) };
   const montant = fromBrass(detenu.amende);
-  const debits = payFromGroup(get, set, montant, { motif: 'amende', beneficiaires: { [heroId]: montant } }, payeursDeLAmende(get(), detenu));
-  if (!debits) return;
+  const paye = payFromGroup(get, set, montant, { motif: 'amende', beneficiaires: { [heroId]: montant }, source }, payeursDeLAmende(get(), detenu));
+  if (!paye) return;
   if (detenu.captif) toucherLaRancon(get, set, { lieu: detenu.lieu.lieu, gardien: detenu.captif.gardien }, detenu.amende);
-  get().ecrireAuJournal([...faitsDuMouvement(get(), debits, -1, { libelle: t(`justice.paiement.${detenu.captif ? 'captif' : detenu.geole}`) }), ...acheverLaPeine(get, set, garanti(detentionDe(get(), heroId), heroId, 'détenu à l’amende'))]);
+  get().ecrireAuJournal([...paye.faits, ...acheverLaPeine(get, set, garanti(detentionDe(get(), heroId), heroId, 'détenu à l’amende'))]);
 }
 
 /** Rend les détenus morts à leur compagnie (`liberer`), et paie les amendes (`payerLAmende`) des détenus de l'IA. */

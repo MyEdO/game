@@ -9,11 +9,13 @@ import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { garanti } from '../lib/garanti';
 
+/** Une case de la grille. */
 export interface Pt {
   x: number;
   y: number;
 }
 
+/** Une rangée de la table de dispersion. */
 export type RangeeDeDispersion = RangeeDe<typeof dispersion>;
 
 /** Le dé de direction du diagramme de Dispersion. LDB 14 l.142 */

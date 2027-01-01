@@ -1,5 +1,6 @@
 import { nomDe } from '../../engine/nom';
-import type { Jeu, BattleState } from '../etat';
+import type { Jeu } from '../etat';
+import type { BattleState } from '../etatDeBataille';
 import type { Get, Set as SetFn } from '../flowTypes';
 import type { Combatant, Weapon, WeaponLoadout, ShipPoste, ItemInstance } from '../../engine/types';
 import { ev, evDuGeste, evLines, journaliser, prolonger } from '../combatLog';
@@ -10,7 +11,7 @@ import { distanceDeCombat } from '../monde/lineOfSight';
 import { voileDuLieu } from '../meteoDuLieu';
 import { bestAttackEV } from '../monde/aiSpellValue';
 import { maxBy } from '../../engine/pick';
-import { jouerLePort } from '../triggeredEffects';
+import { jouerLePort } from '../declenchement';
 import { portDe } from '../../engine/actesReconnus';
 import type { LaissezPasser } from '../../engine/actesReconnus';
 import { enfreint } from '../infraction';
@@ -21,7 +22,7 @@ import { recomputeLoadout, armesDuSet, setCompatibleAvecSangle } from '../../eng
 import { loadoutSetActive, loadoutVide } from '../../engine/items/lots';
 import { isUnarmed } from '../../engine/items/arme';
 import { objetTenu } from '../../engine/items/gabarit';
-import { isOutOfAction } from '../../engine/conditions';
+import { isOutOfAction } from '../../engine/poseDesEtats';
 import { serveAtPoste, tenirLaPiece } from '../monde/shipPostes';
 import { isFrenzied } from '../../engine/psychology';
 import { bus, EVT } from '../bus';
@@ -52,8 +53,8 @@ export function servirLaPiece(get: Get, set: SetFn, passe: LaissezPasser, c: Com
 
 /** `c`, admis (`passe`), prend en main la pièce `uid` dont il est premier servant (`tenirLaPiece`), et l'acte se joue (`jouerLePort`). LDB 13 l.106 ; DPG 29 l.40 ; LDB 40 l.25-31 */
 export function changerDePiece(get: Get, set: SetFn, passe: LaissezPasser, c: Combatant, uid: string | undefined): void {
-  const poste = tenirLaPiece(passe, c, uid, garanti(get().battle, c.id, 'combat de la pièce tenue').combatants, get().catalogue);
-  if (poste) journaliser(get, set, jouerLePort(get, set, passe, c, [poste.item]), 'etat', { actorId: c.id });
+  const tenue = tenirLaPiece(passe, c, uid, garanti(get().battle, c.id, 'combat de la pièce tenue').combatants, get().catalogue);
+  if (tenue) journaliser(get, set, [...tenue.perdu, ...jouerLePort(get, set, passe, c, [tenue.poste.item])], 'etat', { actorId: c.id });
 }
 
 /** `c` prend son set `loadoutId`, tenu de lui (`refusDePrendreLaPanoplie`) : ses armes re-dérivées et, en combat, le geste au

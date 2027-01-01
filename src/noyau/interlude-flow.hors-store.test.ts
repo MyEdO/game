@@ -19,9 +19,10 @@ import { engage } from './creation/engagement.testkit';
 import { carriereDeLEngagement } from './creation/engagement';
 import { t } from '../i18n';
 import { toBrass, fromBrass } from '../engine/money';
-import { partyMoneyTotal, creditBourse, drainGroup } from './bourseFlow';
+import { partyMoneyTotal, drainGroup } from './bourseFlow';
+import { SOURCE_DE_TEST, verserEnBourse } from './bourse.testkit';
 import { createHero } from '../engine/character';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { species } from '../data';
 import { setDataset, resetData } from '../data/overrides';
 import { entreeDeDonnee } from '../engine/journal';
@@ -48,7 +49,7 @@ describe('Interlude — flux start/end', () => {
     const b = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'B', seed: 2 });
     banc.setState({ party: [a, b] });
     banc.getState().lancerLaScene(testScene());
-    creditBourse(banc.getState, banc.setState, banc.getState().party[0].id, fromBrass(1000)); // bourse perso de départ (#531)
+    verserEnBourse(banc.getState, banc.setState, banc.getState().party[0].id, fromBrass(1000)); // bourse perso de départ (#531)
     banc.getState().ensemencerLeTirage(11);
   });
 
@@ -265,8 +266,8 @@ describe('Intermède — les gages des semaines de l’interlude réglés à son
   function interludeAvecUnHommeDeMain(reste: number) {
     banc.getState().lancerLaScene(testScene());
     banc.getState().recruterLeHeros(engage('chef'));
-    drainGroup(banc.getState, banc.setState, fromBrass(toBrass(bourseOf(placeDuHeros(banc.getState(), 'chef')!.heros))));
-    creditBourse(banc.getState, banc.setState, 'chef', fromBrass(toBrass(gagesHebdo(statutTenu(carriereDeLEngagement(engage('m'))))) + reste));
+    drainGroup(banc.getState, banc.setState, fromBrass(toBrass(bourseOf(placeDuHeros(banc.getState(), 'chef')!.heros))), SOURCE_DE_TEST);
+    verserEnBourse(banc.getState, banc.setState, 'chef', fromBrass(toBrass(gagesHebdo(statutTenu(carriereDeLEngagement(engage('m'))))) + reste));
     banc.getState().recruterLeHeros(engage('m'), undefined, { aGages: true });
     banc.getState().ensemencerLeTirage(11);
     const semaine = semaineCourante(banc.getState());

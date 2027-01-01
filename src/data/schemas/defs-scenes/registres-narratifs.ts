@@ -7,8 +7,7 @@
  * Un registre de plus = une ligne ici.
  *
  * Les clés qui DÉSIGNENT une entrée d'un registre (`REFERENCES_NARRATIVES`) sont déclarées ici aussi :
- * la lisent le parcours des Effects (`./refs-narratives.ts`) et le lexique des structures
- * (`CLES_REFERENCE_SCOPEE`, `scripts/docs/lib/structures-lexique.mts`).
+ * la lit le parcours des Effects (`./refs-narratives.ts`).
  *
  * FEUILLE sans dépendance de valeur (le seul import est un TYPE) : le schéma, l'état et l'UI la lisent
  * sans tirer le parseur.

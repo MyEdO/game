@@ -1,3 +1,6 @@
+import { modDeJaugeSchema } from '../../grammaire/jauge';
+import { shipCrewHitSchema, flowDeConsommableSchema } from '../../grammaire/mecanique/usages';
+import { sequelleDeMonteSchema } from '../../grammaire/tablesDeVoyage';
 import { nommerChamps, metaDesChamps } from '../../grammaire/meta';
 /**
  * Schéma de `tables.json` — Tables d'EFFETS référençables (`EffectTable`, `src/data/effectTables.ts`).
@@ -10,8 +13,7 @@ import { z } from 'zod';
 import { document } from '../../grammaire/document';
 import { couvertureDeclareeDuDe, type TableTiree } from '../../grammaire/couverture-table';
 import { catalogStakeSchema, deplacementDuVortexSchema } from '../../grammaire/mecanique/tests';
-import { executeesDe, mecaniqueDe } from '../../grammaire/mecanique/opsRecursives';
-import { flowDeConsommableSchema, shipCrewHitSchema } from '../../grammaire/mecanique/usages';
+import { mecaniqueDe } from '../../grammaire/mecanique/declarationsRecursives';
 import { REGIMES_DE_SCENE, REGIMES_DU_MONDE } from '../../grammaire/mecanique/regimes';
 import { estNomDOpDuGroupe, estOpDeLaBourseDuGroupe } from '../../../../engine/famillesDOps';
 import type { GameOp } from '../../grammaire/mecanique/typesDesOps';
@@ -22,8 +24,6 @@ import { ecartsDeCouverture } from '../../grammaire/ecarts-de-couverture';
 import { maisonSchema, sourceRefSchema } from '../../grammaire/valeurs/source';
 import { obstacleDePoursuiteSchema } from '../../grammaire/valeurs/poursuite';
 import { plageOuverteSchema, seulementNommee } from '../../grammaire/valeurs/plages';
-import { modDeJaugeSchema } from '../../grammaire/jauge';
-import { sequelleDeMonteSchema } from '../../grammaire/tablesDeVoyage';
 import { estUneFaute, ref, refs } from '../../grammaire/ref';
 import { META_PROSE, champsProse, proseAdressable } from '../../grammaire/prose';
 import { evenementEnGeoleSchema } from '../../grammaire/geole';
@@ -34,6 +34,7 @@ import {
   remplacementDeTableSchema,
   tirageDuGroupeSchema,
 } from '../../grammaire/campagne';
+import { executeesDe } from '../../grammaire/mecanique/opsPorteuses';
 
 export const file = 'tables.json';
 export const famille = 'entite';
@@ -77,7 +78,6 @@ const champsDeVoyage = {
   taillePortMax: z.number().int().min(1).optional(),
   /** MDG 79 l.164 */
   liaisonEquipage: z.string().min(1).optional(),
-  /** Son livre, quand ce n'est pas celui de sa table. SWC 05 l.95, l.171-174 */
 };
 const metaDeVoyage = {
   mount: { label: 'Séquelle de la monture' },
@@ -90,6 +90,7 @@ const metaDeVoyage = {
   relache: { label: 'Relâche à terre requise' },
   taillePortMax: { label: 'Taille de port maximale' },
   liaisonEquipage: { label: 'Liaison du retour', texte: { regime: 'technique' } },
+
 } as const;
 
 /** Une rangée peut porter un `id` stable (une rangée tirée par une étape de cascade, `TableStepRow.id`), l'adresse
@@ -186,6 +187,7 @@ const formeDeLAccueil = (entree: z.ZodType<unknown>) => entree.superRefine((vale
       if (accueil && envers !== 'porteur') ctx.addIssue({ code: 'custom', path: ['entries', i, 'ops', j], message: 'Une rangée d’accueil ne porte que des Traits psychologiques envers le porteur de l’effet (« grantPsychTrait », « envers » : « porteur »).' });
       if (!accueil && envers !== undefined) ctx.addIssue({ code: 'custom', path: ['entries', i, 'ops', j, 'envers'], message: '« envers » n’appartient, dans une table, qu’à une table d’accueil (nature « accueil »).' });
     });
+
   });
 });
 

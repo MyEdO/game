@@ -13,12 +13,12 @@ import {
   TRAINEES,
   vignetteDuGeste,
   VISUELS,
-  type Dessin,
   type NomDeProjectile,
   type NomDeTrainee,
   type NomDeVisuel,
 } from './effets';
 import type { DessinsDeLHote } from './elements';
+import { type Dessin } from './encre';
 import { MARQUES, poserLesMarques, type MarqueAPeindre, type NomDeMarque } from './etats';
 import * as p from './piecesDeScene';
 import { brancherLaRecherche, carteDeLaPlanche, chercherSurLaPlanche, plancheDeScene, sectionDeLaPlanche } from './plancheDeScene';

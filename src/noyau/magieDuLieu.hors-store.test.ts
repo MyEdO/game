@@ -1,4 +1,7 @@
 /** La magie du lieu : celle de la scène où se tient le groupe, sur celle de sa région. VDM 84 l.7-11, VDM 85 l.3-14 ; EER 084 l.7 ; LDB 23 l.5 */
+import { applyEffects } from './effets/effets';
+import { daysPerYear, MINUTES_PER_DAY, campaignStart, dayIndex, nuitsDePleineLune } from '../engine/clock';
+import { carteEcrite, ouSeTient } from './worldMap';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -6,26 +9,20 @@ import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import type { MagicEnvironment } from '../engine/magicEnvironment';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
+import { draineCascade, avanceEtapeCascade } from './cascade.testkit';
 import { herosDeScenario } from '../scenes/test-scenarios/_heros';
-import { emptyScene, type Scene } from './monde/scene';
-import { carteEcrite, ouSeTient, type MapRouteTrace, type Region, type WorldMap } from './worldMap';
-import {
-  dayIndex,
-  daysPerYear,
-  MINUTES_PER_DAY,
-  nuitsDePleineLune,
-  campaignStart,
-} from '../engine/clock';
-import { castNearCorruption } from './combat/finDeCombat';
-import { fireTriggers } from './triggeredEffects';
-import { isOutOfAction } from '../engine/conditions';
+import { type Scene } from './monde/scene';
+import type { MapRouteTrace, WorldMap, Region } from './worldMap';
 import { magieDuLieu, phenomenesALaRonde } from './magieDuLieu';
-import { magieDeRegionSchema } from '../data/schemas/grammaire/etatMagique';
-import { parserSousCatalogue } from '../data/schemas/catalogue/references';
-import { applyEffects } from './effets/effets';
 import { chargerLaSave, exporterLaSauvegarde, lireSave, snapshotSave } from './persistance/save';
 import { incantationEnCours } from './etapeDIncantation';
+import { emptyScene } from './monde/sceneNeuve';
+import { magieDeRegionSchema } from '../data/schemas/grammaire/etatMagique';
+import { parserSousCatalogue } from '../data/schemas/catalogue/references';
+import { castNearCorruption } from './combat/contagionsDeFin';
+import { fireTriggers } from './declenchement';
+import { isOutOfAction } from '../engine/poseDesEtats';
+import { poserLesBlessures } from '../engine/characteristics';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -235,7 +232,7 @@ describe('magieDuLieu — l’état magique du lieu où se tient le groupe', () 
         const [corps] = get().party, { current } = corps.wounds;
         fireTriggers(get, corps, 'onRoundEnd', {});
         const perdues = current - corps.wounds.current;
-        corps.wounds.current = 0;
+        poserLesBlessures(corps, { ...corps.wounds, current: 0 });
         return [perdues, isOutOfAction(corps, get().catalogue)];
       };
       const ouvrirSous = (magie?: MagicEnvironment) => {

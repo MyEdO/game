@@ -1,11 +1,14 @@
 import { catalogueDuProcessus } from '../../../../src/data/catalogueDuProcessus';
 import { describe, expect, it } from 'vitest';
-import { COND, hasCondition, poserLEtat } from '../../../../src/engine/conditions';
+import { hasCondition } from '../../../../src/engine/conditions';
+import { poserLEtat } from '../../../../src/engine/poseDesEtats';
 import { agirDansLaSalle, EPREUVES, herosDuGroupe, recrue, refusDAction, salleAChoisir, PROFILS } from './index';
 import { blessures, devant, recit } from './salles.testkit';
 import { gainEnCouronnes } from './bourse.testkit';
 import { relireLaPartie } from './partie.testkit';
 import { duProfil } from './groupe.testkit';
+import { poserLesBlessures } from '../../../../src/engine/characteristics';
+import { COND } from '../../../../src/engine/etatsNommes';
 
 /** La nonne de Shallya : ni la meilleure en Perception, ni la première du groupe. */
 const NONNE = 1;
@@ -92,7 +95,7 @@ describe('la cache piégée, salle à choix', () => {
   it('un héros qui saigne jette d’abord : le temps de l’action court après le Test, puis il est repris hors de combat (#2689)', () => {
     const e = devant('tresor', 1, ['chasseur']);
     const h = herosDuGroupe(e).find(duProfil(e, 'chasseur'))!;
-    h.c.wounds.current = 2; poserLEtat(h.c, COND.hemorragique, 2, catalogueDuProcessus(), { auteur: null });
+    poserLesBlessures(h.c, { ...h.c.wounds, current: 2 }); poserLEtat(h.c, COND.hemorragique, 2, catalogueDuProcessus(), { auteur: null });
     const r = recit(agirDansLaSalle(e, 'desarmer', h.c.id));
     const repris = herosDuGroupe(e).find((g) => g.c.id === h.c.id)!;
     expect(r.epreuve!.testeur).toBe(h.c.id);

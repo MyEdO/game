@@ -3,16 +3,8 @@ import { stakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
 import { t } from '../../i18n';
 import { flowFromEffects } from './flow';
 import { EMPTY_FLOW, testFlow } from '../../engine/flowCore';
-import {
-  casesDeFace,
-  porteMasquee,
-  porteTentee,
-  secretAuteur,
-  type FaceDArete,
-  type Scene,
-  type Trigger,
-  type WallSeg,
-} from './scene';
+import { casesDeFace, porteMasquee, secretAuteur, type FaceDArete, type Scene, type Trigger, type WallSeg } from './scene';
+import { porteTentee } from './gestesDePorte';
 import { sceneMetresPerTile } from '../../geometry/grid';
 import type { Effect, Flow } from '../../data/schemas/defs-scenes/effets';
 import { rayonEnCases } from './vision';

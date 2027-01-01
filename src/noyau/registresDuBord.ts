@@ -2,6 +2,8 @@
  * LES REGISTRES DU BORD : qui est à bord du navire de campagne sans fiche gardée, les inscrits de l'équipage
  * (`REGISTRES_DU_BORD`) et la troupe du groupe, chacun à son poste, et la fiche qu'il a en jeu. MDG 77 l.11-20
  */
+import { poserLesBlessures } from '../engine/characteristics';
+import type { BattleState } from './etatDeBataille';
 import type { Combatant } from '../engine/types';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { memeSpecialisation, type RefDesignee } from '../data/schemas/grammaire/ref';
@@ -10,7 +12,6 @@ import type { DiceSpec, SourceDeDes } from '../engine/dice';
 import type { PorteurDeFiche } from '../engine/statblock';
 import {
   REGISTRES_DU_BORD,
-  type BattleState,
   type CampaignVessel,
   type Compagnie,
   type Jeu,
@@ -218,6 +219,6 @@ export function membreDuBord(s: Pick<Jeu, 'vessel'> & Partial<CatalogueDeLaParti
     if (gain > 0) augmenterLaCompetence(membre.skills, skill, gain, cat);
   }
   const { blessure } = 'homme' in poste ? poste.homme : poste;
-  if (blessure !== undefined) membre.wounds = { ...membre.wounds, current: Math.min(blessure, membre.wounds.max) };
+  if (blessure !== undefined) poserLesBlessures(membre, { ...membre.wounds, current: Math.min(blessure, membre.wounds.max) });
   return membre;
 }

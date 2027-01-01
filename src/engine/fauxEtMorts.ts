@@ -1,5 +1,5 @@
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
-import { poserLEtat } from './conditions';
+import { poserLEtat } from './poseDesEtats';
 import type { Applique } from './faits';
 import { passiveMods } from './trauma';
 import type { Combatant } from './types';

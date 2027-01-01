@@ -5,7 +5,8 @@
 import { z } from 'zod';
 import { nommerChamps, nommerNoeud } from './meta';
 import { listeSansCle } from './liste-sans-cle';
-import { ref, refOuSpec, unionDeFormes } from './ref';
+import { ref, refOuSpec } from './ref';
+import { unionDeFormes } from './formes';
 import { charKeySchema } from './valeurs/profil';
 
 /** Une Caractéristique tirée : ses d10 et sa part fixe (`VariationDeCaracteristique`, `engine/statblock.ts`). ADE3 68 l.14-31 */

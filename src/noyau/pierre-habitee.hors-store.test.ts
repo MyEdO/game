@@ -1,4 +1,5 @@
 /** La pierre habitée brisée par un geste de la partie : l'esprit s'en libère à la fin de l'appel (`acheverLAppel`), quelle que soit la casse. VDM 77 l.29 */
+import { poserLInventaire } from '../engine/items/pose';
 import { expect, it } from 'vitest';
 import { composerLeJeu } from '../hote/catalogue';
 import { findSpellById } from '../data';
@@ -9,7 +10,7 @@ import { itemFromTrappingById } from '../engine/items/gabarit';
 import { applyOps } from '../engine/ops';
 import type { Combatant } from '../engine/types';
 import { garanti } from '../lib/garanti';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { lesDesA } from './battleRng.testkit';
 import { avanceEtapeCascade } from './cascade.testkit';
 import type { Jeu } from './etat';
@@ -26,7 +27,7 @@ function mage(sort: string, spec: string): Combatant {
   h.spells = [sort];
   h.loadouts = [{ id: 'nu' }];
   h.activeLoadoutId = 'nu';
-  h.items = [itemFromTrappingById('rubis-igne', idsDeTest)!];
+  poserLInventaire(h, [itemFromTrappingById('rubis-igne', idsDeTest)!]);
   return h;
 }
 

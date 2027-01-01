@@ -3456,15 +3456,6 @@
         }
       },
       {
-        "id": "region",
-        "label": "Région",
-        "source": {
-          "book": "livre-de-base",
-          "page": 52,
-          "note": "LDB 08 l.140"
-        }
-      },
-      {
         "id": "reikland",
         "label": "Reikland",
         "source": {
@@ -3580,16 +3571,6 @@
           "page": 93,
           "note": "LDB 08 l.2545"
         }
-      },
-      {
-        "id": "local",
-        "label": "Local",
-        "source": {
-          "book": "middenheim",
-          "page": 72,
-          "note": "MCLB 20 l.107"
-        },
-        "pool": false
       },
       {
         "id": "tzeentch",
@@ -4033,6 +4014,33 @@
         "pool": false
       },
       {
+        "id": "altdorf",
+        "label": "Altdorf",
+        "source": {
+          "book": "livre-de-base",
+          "page": 52,
+          "note": "LDB 08 l.140"
+        }
+      },
+      {
+        "id": "ubersreik",
+        "label": "Ubersreik",
+        "source": {
+          "book": "livre-de-base",
+          "page": 147,
+          "note": "LDB 11 l.206"
+        }
+      },
+      {
+        "id": "vorbergland",
+        "label": "Vorbergland",
+        "source": {
+          "book": "livre-de-base",
+          "page": 147,
+          "note": "LDB 11 l.206"
+        }
+      },
+      {
         "id": "poignarder",
         "label": "Poignarder",
         "source": {
@@ -4061,6 +4069,53 @@
           "note": "EDSH 06 l.83"
         },
         "pool": false
+      }
+    ],
+    "groupesDeSpecs": [
+      {
+        "id": "region",
+        "label": "Région",
+        "source": {
+          "book": "livre-de-base",
+          "page": 52,
+          "note": "LDB 08 l.140"
+        },
+        "alsoIn": [
+          {
+            "book": "middenheim",
+            "page": 72,
+            "note": "MCLB 20 l.107",
+            "quote": "Savoir (Local)"
+          }
+        ],
+        "membres": [
+          "altdorf",
+          "bylorak",
+          "cote-des-vampires",
+          "drakenhof",
+          "drakwald",
+          "empire",
+          "le-moot",
+          "lustrie",
+          "middenheim",
+          "middenland",
+          "montagnes-du-bord-du-monde",
+          "nehekhara",
+          "nordland",
+          "norsca",
+          "ostermark",
+          "ostland",
+          "principautes-frontalieres",
+          "reikland",
+          "skeggi",
+          "stirland",
+          "sylvanie",
+          "tilee",
+          "ubersreik",
+          "voies-fluviales",
+          "vorbergland",
+          "wasteland"
+        ]
       }
     ],
     "descRef": {
@@ -4208,23 +4263,6 @@
         }
       },
       {
-        "id": "guilde",
-        "label": "Guilde",
-        "source": {
-          "book": "livre-de-base",
-          "page": 54,
-          "note": "LDB 08 l.252"
-        },
-        "alsoIn": [
-          {
-            "book": "livre-de-base",
-            "page": 130,
-            "note": "LDB 09 l.502",
-            "quote": "Guildes (au choix)"
-          }
-        ]
-      },
-      {
         "id": "rodeur",
         "label": "Rôdeur",
         "source": {
@@ -4368,6 +4406,197 @@
           "page": 60,
           "note": "DPG 20 l.247"
         }
+      },
+      {
+        "id": "guilde-des-alchimistes-ordinaires",
+        "label": "Guilde des Alchimistes ordinaires",
+        "source": {
+          "book": "altdorf-couronne-de-l-empire",
+          "page": 156,
+          "note": "ACE 55 l.105"
+        }
+      },
+      {
+        "id": "guilde-des-apothicaires",
+        "label": "Guilde des Apothicaires",
+        "source": {
+          "book": "middenheim",
+          "page": 83,
+          "note": "MCLB 24 l.37"
+        }
+      },
+      {
+        "id": "guilde-des-bateliers",
+        "label": "Guilde des Bateliers",
+        "source": {
+          "book": "aventures-a-ubersreik-2",
+          "page": 101,
+          "note": "AU2 59 l.7"
+        }
+      },
+      {
+        "id": "guilde-des-cartographes-imperiaux",
+        "label": "Guilde des Cartographes impériaux",
+        "source": {
+          "book": "altdorf-couronne-de-l-empire",
+          "page": 170,
+          "note": "ACE 59 l.7"
+        }
+      },
+      {
+        "id": "guilde-des-charpentiers",
+        "label": "Guilde des Charpentiers",
+        "source": {
+          "book": "ennemi-dans-l-ombre",
+          "page": 125,
+          "note": "EDO 75 l.150"
+        }
+      },
+      {
+        "id": "guilde-des-charretiers",
+        "label": "Guilde des Charretiers",
+        "source": {
+          "book": "ennemi-dans-l-ombre",
+          "page": 123,
+          "note": "EDO 75 l.101"
+        }
+      },
+      {
+        "id": "guilde-des-conducteurs",
+        "label": "Guilde des Conducteurs",
+        "source": {
+          "book": "ennemi-dans-l-ombre",
+          "page": 125,
+          "note": "EDO 75 l.135"
+        }
+      },
+      {
+        "id": "guilde-des-debardeurs",
+        "label": "Guilde des Débardeurs",
+        "source": {
+          "book": "ennemi-dans-l-ombre",
+          "page": 124,
+          "note": "EDO 75 l.124"
+        }
+      },
+      {
+        "id": "guilde-des-ferronniers",
+        "label": "Guilde des Ferronniers",
+        "source": {
+          "book": "ennemi-dans-l-ombre",
+          "page": 125,
+          "note": "EDO 75 l.159"
+        }
+      },
+      {
+        "id": "guilde-des-ingenieurs-nains",
+        "label": "Guilde des Ingénieurs nains",
+        "source": {
+          "book": "middenheim",
+          "page": 103,
+          "note": "MCLB 30 l.19"
+        }
+      },
+      {
+        "id": "guilde-des-joaillers",
+        "label": "Guilde des Joaillers",
+        "source": {
+          "book": "ennemi-dans-l-ombre",
+          "page": 135,
+          "note": "EDO 75 l.414"
+        }
+      },
+      {
+        "id": "guilde-des-legislateurs",
+        "label": "Guilde des Législateurs",
+        "source": {
+          "book": "middenheim",
+          "page": 37,
+          "note": "MCLB 09 l.106"
+        }
+      },
+      {
+        "id": "guilde-des-macons",
+        "label": "Guilde des Maçons",
+        "source": {
+          "book": "ennemi-dans-l-ombre",
+          "page": 126,
+          "note": "EDO 75 l.170"
+        }
+      },
+      {
+        "id": "guilde-des-marchands",
+        "label": "Guilde des Marchands",
+        "source": {
+          "book": "ennemi-dans-l-ombre",
+          "page": 128,
+          "note": "EDO 75 l.248"
+        }
+      },
+      {
+        "id": "guilde-des-medecins",
+        "label": "Guilde des Médecins",
+        "source": {
+          "book": "ennemi-dans-l-ombre",
+          "page": 135,
+          "note": "EDO 75 l.434"
+        }
+      },
+      {
+        "id": "guilde-des-restaurateurs",
+        "label": "Guilde des Restaurateurs",
+        "source": {
+          "book": "middenheim",
+          "page": 61,
+          "note": "MCLB 17 l.27"
+        }
+      },
+      {
+        "id": "guilde-des-tisserands-et-des-tailleurs",
+        "label": "Guilde des Tisserands et des Tailleurs",
+        "source": {
+          "book": "ennemi-dans-l-ombre",
+          "page": 136,
+          "note": "EDO 75 l.445"
+        }
+      }
+    ],
+    "groupesDeSpecs": [
+      {
+        "id": "guilde",
+        "label": "Guilde",
+        "source": {
+          "book": "livre-de-base",
+          "page": 130,
+          "note": "LDB 09 l.502"
+        },
+        "alsoIn": [
+          {
+            "book": "livre-de-base",
+            "page": 54,
+            "note": "LDB 08 l.252"
+          }
+        ],
+        "membres": [
+          "guilde-des-alchimistes-ordinaires",
+          "guilde-des-apothicaires",
+          "guilde-des-bateliers",
+          "guilde-des-cartographes-imperiaux",
+          "guilde-des-charpentiers",
+          "guilde-des-charretiers",
+          "guilde-des-conducteurs",
+          "guilde-des-debardeurs",
+          "guilde-des-ferronniers",
+          "guilde-des-ingenieurs-nains",
+          "guilde-des-joaillers",
+          "guilde-des-legislateurs",
+          "guilde-des-macons",
+          "guilde-des-marchands",
+          "guilde-des-medecins",
+          "guilde-des-restaurateurs",
+          "guilde-des-tisserands-et-des-tailleurs",
+          "mineur"
+        ]
       }
     ],
     "descRef": {

@@ -10,15 +10,16 @@ import { draineCascade, type PoseDe } from './cascade.testkit';
 import { applyCast } from './combat/resolutionDuSort';
 import { openRoundEndCascade } from './combat/passageDuTour';
 import { castTargetBlock } from './combat/incantation';
-import { intentionDuClicDeCase } from './combatOrParty';
-import { emptyScene } from './monde/scene';
-import { isNeutralized, spellActionValue, valeurNetteDeZone } from './monde/aiSpellValue';
+import { validTargets } from './targeting';
+import { isNeutralized } from './monde/pesees';
+import { spellActionValue, valeurNetteDeZone } from './monde/valeurDUneManoeuvre';
 import { decayZones } from './monde/zones';
 import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
 import { chebyshev } from '../engine/grid';
-import { isHelplessTarget } from '../engine/combat';
+import { isHelplessTarget } from '../engine/modificateursDAttaque';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { cannotDefend, poserLEtat } from '../engine/conditions';
+import { cannotDefend } from '../engine/porteeDUnTest';
+import { poserLEtat } from '../engine/poseDesEtats';
 import { EN_DECA_M, rayonDuCorps } from './monde/footprint';
 import { EFFET_D_IVRESSE, porteurDIvresse } from '../engine/drunkenness';
 import type { CastResult } from '../engine/magic';
@@ -29,6 +30,8 @@ import { drFixe } from '../engine/tests.testkit';
 import type { Combatant } from '../engine/types';
 import type { SpellData } from '../data';
 import { PASSE } from './laissezPasser.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
+import { emptyScene } from './monde/sceneNeuve';
 
 const ops = (on: 'target' | 'caster', ...liste: object[]) => ({ kind: 'effet', effet: { type: 'ops', on, ops: liste } });
 const suite = (...etapes: object[]) => ({ kind: 'sequence', etapes }) as SpellData['effects'];
@@ -174,7 +177,7 @@ describe.each(COEURS)('cible sans défense (`sansDefense`), cœur %s : CRB 036 l
     const banc = combat(coeur, [pion('mage', 'groupe', 0), ...['a', 'b', 'c', 'd', 'e'].map((id, i) => pion(id, 'ennemis', 4 + i))]);
     const cat = banc.getState().catalogue;
     for (const [id, etat] of [['a', 'a-terre'], ['b', 'a-terre'], ['d', 'brise'], ['e', 'inconscient']]) poserLEtat(relu(banc, id), etat, 1, cat, { auteur: null });
-    relu(banc, 'c').wounds.current = 0;
+    poserLesBlessures(relu(banc, 'c'), { ...relu(banc, 'c').wounds, current: 0 });
     lancer(banc, 'a', COCON);
     expect(['a', 'b', 'c', 'd', 'e'].map((id) => isNeutralized(relu(banc, id), cat))).toEqual([false, false, false, true, true]);
   });
@@ -225,25 +228,25 @@ describe.each(COEURS)('corps consacré (`consacrerLeCorps`), cœur %s', (coeur) 
     expect(relu(banc, 'a').corpsConsacre).toEqual(['necromancie']);
     expect([vise(OSSUAIRE), vise(REQUIEM)]).toMatchObject([{ motif: 'corpsConsacre' }, null]);
   });
-  it('le clic de la case d’un mort le désigne au seul Sort qui vise les morts : LDB 42 l.110', () => {
+  it('un mort n’est une cible offerte qu’au Sort qui vise les morts : LDB 42 l.110', () => {
     const banc = trio();
     relu(banc, 'a').dead = true;
-    const clic = (s: { id: string }) => {
+    const offert = (s: { id: string }) => {
       banc.setState((e) => ({ battle: { ...e.battle!, action: 'incantation', selectedSpellId: s.id } }) as never);
-      return intentionDuClicDeCase(banc.getState, { x: 4, y: 5 })?.kind;
+      return validTargets(banc.getState).some((c) => c.id === 'a');
     };
-    expect([clic(REQUIEM), clic(COCON)]).toEqual(['combattant', 'case']);
+    expect([offert(REQUIEM), offert(COCON)]).toEqual([true, false]);
   });
-  it('un adversaire Inconscient reste désignable au Sort, celui qui a quitté la rencontre non : LDB 48 l.544 ; CRB 071 l.139', () => {
+  it('un adversaire Inconscient reste une cible offerte au Sort, celui qui a quitté la rencontre non : LDB 48 l.544 ; CRB 071 l.139', () => {
     const banc = trio();
     poserLEtat(relu(banc, 'a'), 'inconscient', 1, banc.getState().catalogue, { auteur: null });
-    const clic = () => {
+    const offert = () => {
       banc.setState((e) => ({ battle: { ...e.battle!, action: 'incantation', selectedSpellId: TREPAS.id } }) as never);
-      return intentionDuClicDeCase(banc.getState, { x: 4, y: 5 })?.kind;
+      return validTargets(banc.getState).some((c) => c.id === 'a');
     };
-    expect(clic()).toBe('combattant');
+    expect(offert()).toBe(true);
     relu(banc, 'a').outOfRencontre = true;
-    expect(clic()).toBe('case');
+    expect(offert()).toBe(false);
   });
   it('un adversaire mort-vivant est détruit ; un vivant, un allié mort-vivant non : LDB 42 l.110', () => {
     const banc = combat(coeur, [pion('mage', 'groupe', 0), pion('spectre', 'ennemis', 4, { traits: [{ id: 'mort-vivant' }] }), pion('ami', 'groupe', 5, { traits: [{ id: 'mort-vivant' }] }), pion('vif', 'ennemis', 6)]);

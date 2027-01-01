@@ -12,12 +12,13 @@ import { qualitesQuiServent } from '../../engine/pieceDArmure';
 import { effectiveSize, SIZE_ORDER } from '../../engine/size';
 import type { TestDesigne } from '../../engine/skills';
 import { effectiveTalents } from '../../engine/talentEffects';
-import { opposedBranchSuccess, type TestResult } from '../../engine/tests';
+import { opposedBranchSuccess } from '../../engine/testOppose';
+import { type TestResult } from '../../engine/tests';
 import { passiveMods, passivePartLine } from '../../engine/trauma';
 import type { Combatant, Difficulty } from '../../engine/types';
-import { resoudreOppositionDeCascade } from '../cascade';
+import { resoudreOppositionDeCascade } from '../jetDeLEtape';
 import type { Get } from '../flowTypes';
-import { entreeDOppositionFigee } from '../rollSeam';
+import { entreeDOppositionFigee } from '../libellesDeJet';
 import { jetSansPorteur } from '../testSansFenetre';
 
 /** Les `gardes` qui voient un des `rodeurs` : il porte une Qualité que leur Talent voit (`vuParLeTalent`). Chacun, et l'entrée

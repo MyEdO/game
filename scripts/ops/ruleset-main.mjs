@@ -7,7 +7,12 @@ import { tmpdir } from 'node:os'
 import { TIMEOUT_JOB_MINUTES, contextesRequis } from '../gates/gatesDeCi.mjs'
 import { declencheursDe } from '../gates/workflowsDuDepot.mjs'
 import { DEPOT } from '../guards/lib/ticketsGh.mjs'
-import { TRONC, depotDe, fetchOrigin, lireEnLot, reussi, shaDe } from '../guards/lib/gitPorte.mjs'
+import { TRONC } from '../guards/lib/git/reperes.mjs'
+import { depotDe } from '../guards/lib/gitPorte.mjs'
+import { fetchOrigin } from '../guards/lib/git/ecriture.mjs'
+import { lireEnLot } from '../guards/lib/git/images.mjs'
+import { reussi } from '../guards/lib/git/verdict.mjs'
+import { shaDe } from '../guards/lib/git/histoire.mjs'
 
 const RACINE = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
 export const NOM = 'main'

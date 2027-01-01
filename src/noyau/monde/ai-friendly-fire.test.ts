@@ -7,8 +7,7 @@
 import { describe, it, expect } from 'vitest';
 import { chooseEnemyAction } from './ai';
 import type { EnemyTurnInput, CastableSpell } from './ai/contrat';
-import { spellTargetHarm } from './aiSpellValue';
-import { emptyScene } from './scene';
+import { spellTargetHarm } from './valeurDUneManoeuvre';
 import type { Combatant } from '../../engine/types';
 import type { SpellData } from '../../data';
 import { blessuresDeBase, combattantDeTest } from '../../engine/combattantDeTest.testkit';
@@ -16,6 +15,7 @@ import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { itemFromTrappingById } from '../../engine/items/gabarit';
 import { recomputeLoadout } from '../../engine/items/armesDuPorteur';
 import { idDeFixture } from '../../data/idDeFixture.testkit';
+import { emptyScene } from './sceneNeuve';
 
 // Sort de ZONE de CONTRÔLE (sonne tous les couverts) — ZÉRO dégât : tout le « mal » passe par l'État.
 const SONNE_AOE: SpellData = {

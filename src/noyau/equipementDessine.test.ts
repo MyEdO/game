@@ -10,7 +10,9 @@ import { renderWeaponsFromTraits } from '../engine/creatureEquip';
 import { buildWeapon } from '../engine/items/arme';
 import type { TraitList } from '../engine/statEntry';
 import type { Combatant, Weapon } from '../engine/types';
-import { armeDeDessin, armesDEntite, armesDuCombattant } from './equipementDessine';
+import { apparencesCandidates } from '../engine/items/apparence';
+import { armesDEntite, armesDuCombattant } from './equipementDessine';
+import { mainsDesArmes } from '../engine/items/armesDuPorteur';
 
 const source = { book: 'livre-de-base', page: 338 };
 const racines: NonNullable<LivreDeTest['apparences.json']> = [
@@ -56,11 +58,11 @@ describe('armesDEntite — Indice formulé lu sur le profil du statbloc (MCLB 39
 describe('armes dessinées — mains et candidats (#2948)', () => {
   it('publie la main explicite et la prise graphique des armes sans loadout', () => {
     const arme = { uid: 'arme', label: 'Arme', damage: { plusBF: false as const, flat: 4 } };
-    expect(armeDeDessin(buildWeapon({ ...arme, hand: 'secondaire' }), {}, a).hand).toBe('secondaire');
-    expect(armeDeDessin(buildWeapon(arme), {}, a).hand).toBe('main');
-    expect(armeDeDessin(buildWeapon({ ...arme, shield: true }), {}, a).hand).toBe('secondaire');
-    const deuxMains = armeDeDessin(buildWeapon({ ...arme, hands: 2 }), {}, a);
-    expect([deuxMains.hand, deuxMains.hands]).toEqual(['main', 2]);
+    expect(mainsDesArmes([buildWeapon({ ...arme, hand: 'secondaire' })], {}, a).tenues[0].hand).toBe('secondaire');
+    expect(mainsDesArmes([buildWeapon(arme)], {}, a).tenues[0].hand).toBe('main');
+    expect(mainsDesArmes([buildWeapon({ ...arme, shield: true })], {}, a).tenues[0].hand).toBe('secondaire');
+    const [deuxMains] = mainsDesArmes([buildWeapon({ ...arme, hands: 2 })], {}, a).tenues;
+    expect([deuxMains.hand, deuxMains.mains]).toEqual(['main', 2]);
   });
 
   it('une seconde arme de statbloc sans main ne se tient qu’avec l’usage de ses deux armes, et sa main ne s’écrit pas', () => {
@@ -108,7 +110,7 @@ describe('armes dessinées — mains et candidats (#2948)', () => {
         apparencesObjets: { [OBJET]: { id: VARIANTE } },
       }, cat);
       expect(arme?.trappingId).toBe(OBJET);
-      return armeDeDessin(arme, {}, cat).candidats;
+      return apparencesCandidates(arme, cat);
     };
 
     expect(candidats(a)).toEqual([VARIANTE, lame]);

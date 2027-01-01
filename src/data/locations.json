@@ -4,8 +4,6 @@
     "type": "locations",
     "label": "Reikland",
     "parent": null,
-    "prefix": null,
-    "suffix": null,
     "desc": "S'érigeant fièrement au cœur du Vieux Monde, le Reikland est la plus riche et la plus puissante des grandes provinces de l'Empire. Réputé pour ses ingénieurs, sorciers et marchands, et pour être le berceau du Culte de Sigmar, c'est un royaume de montagnes grandioses, de rivières sinueuses, de sombres forêts et d'importants centres de commerce. Depuis son trône dans la cité d'Altdorf, l'Empereur Karl Franz Ier règne, non seulement sur le Reikland, mais sur tout l'Empire qui s'étend bien au-delà.\n\nLe Reikland s'étend dans l'ombre des inhospitalières Montagnes Grises. Ses plaines sont entièrement boisées, à l'exception des régions défrichées autour de la multitude de villes et villages prospères de la grande province. Il ne possède pas de littoral, mais le Reik – le plus grand fleuve du Vieux Monde, qui définit la plupart des frontières est et nord du Reikland, est si large et profond que des flottes entières de navires de guerre et de vaisseaux marchands le sillonnent.\n\nUne grande partie des terres bordant le Reik est inondée et marécageuse, avec de vastes étendues de tourbières, de marais et de plaines boueuses et dangereuses, dont la plus grande est le marais Grootscher, à la frontière entre le Wasteland et l'Ouest. Plus à l'intérieur des terres, le Reikland s'élève vers les collines escarpées de Skaag et les Hägercrybs hantées, deux hautes terres boisées qui dissimulent des régions isolées presque épargnées par la main de l'homme. Les forêts finissent par s'évanouir tandis que la terre s'élève vers les Montagnes Grises, la frontière naturelle du Reikland avec la Bretonnie au sud, et s'ouvre sur une vaste étendue de collines fertiles et de prairies connues sous le nom de Vorbergland.",
     "source": {
       "book": "livre-de-base",
@@ -18,8 +16,6 @@
     "type": "locations",
     "label": "Les montagnes, les collines et le Vorbergland",
     "parent": null,
-    "prefix": null,
-    "suffix": null,
     "descRef": {
       "book": "livre-de-base",
       "ch": "52",
@@ -46,8 +42,6 @@
     "parent": {
       "id": "les-montagnes-les-collines-et-le-vorbergland"
     },
-    "prefix": null,
-    "suffix": "Les",
     "descRef": {
       "book": "livre-de-base",
       "ch": "52",
@@ -74,8 +68,6 @@
     "parent": {
       "id": "les-montagnes-les-collines-et-le-vorbergland"
     },
-    "prefix": null,
-    "suffix": "Les",
     "descRef": {
       "book": "livre-de-base",
       "ch": "52",
@@ -102,8 +94,6 @@
     "parent": {
       "id": "les-montagnes-les-collines-et-le-vorbergland"
     },
-    "prefix": null,
-    "suffix": "Les",
     "descRef": {
       "book": "livre-de-base",
       "ch": "52",
@@ -130,8 +120,6 @@
     "parent": {
       "id": "les-montagnes-les-collines-et-le-vorbergland"
     },
-    "prefix": null,
-    "suffix": "Le",
     "descRef": {
       "book": "livre-de-base",
       "ch": "52",
@@ -158,8 +146,6 @@
     "parent": {
       "id": "les-montagnes-les-collines-et-le-vorbergland"
     },
-    "prefix": null,
-    "suffix": null,
     "descRef": {
       "book": "livre-de-base",
       "ch": "52",
@@ -184,8 +170,6 @@
     "type": "locations",
     "label": "Les sinistres et sombres forêts",
     "parent": null,
-    "prefix": null,
-    "suffix": null,
     "descRef": {
       "book": "livre-de-base",
       "ch": "52",
@@ -212,8 +196,6 @@
     "parent": {
       "id": "les-sinistres-et-sombres-forets"
     },
-    "prefix": null,
-    "suffix": "La",
     "descRef": {
       "book": "livre-de-base",
       "ch": "52",
@@ -240,8 +222,6 @@
     "parent": {
       "id": "les-sinistres-et-sombres-forets"
     },
-    "prefix": null,
-    "suffix": "Les",
     "descRef": {
       "book": "livre-de-base",
       "ch": "52",
@@ -268,8 +248,6 @@
     "parent": {
       "id": "les-sinistres-et-sombres-forets"
     },
-    "prefix": null,
-    "suffix": "Le",
     "descRef": {
       "book": "livre-de-base",
       "ch": "52",
@@ -294,8 +272,6 @@
     "type": "locations",
     "label": "Les rivières, canaux et lacs",
     "parent": null,
-    "prefix": null,
-    "suffix": null,
     "descRef": {
       "book": "livre-de-base",
       "ch": "52",
@@ -322,8 +298,6 @@
     "parent": {
       "id": "les-rivieres-canaux-et-lacs"
     },
-    "prefix": null,
-    "suffix": "Le",
     "descRef": {
       "book": "livre-de-base",
       "ch": "52",
@@ -350,8 +324,6 @@
     "parent": {
       "id": "les-rivieres-canaux-et-lacs"
     },
-    "prefix": null,
-    "suffix": "La",
     "descRef": {
       "book": "livre-de-base",
       "ch": "52",
@@ -378,8 +350,6 @@
     "parent": {
       "id": "les-rivieres-canaux-et-lacs"
     },
-    "prefix": null,
-    "suffix": "Le",
     "descRef": {
       "book": "livre-de-base",
       "ch": "53",
@@ -406,8 +376,6 @@
     "parent": {
       "id": "les-rivieres-canaux-et-lacs"
     },
-    "prefix": null,
-    "suffix": "La",
     "descRef": {
       "book": "livre-de-base",
       "ch": "53",
@@ -434,8 +402,6 @@
     "parent": {
       "id": "les-rivieres-canaux-et-lacs"
     },
-    "prefix": null,
-    "suffix": "Les",
     "descRef": {
       "book": "livre-de-base",
       "ch": "53",
@@ -462,8 +428,6 @@
     "parent": {
       "id": "les-rivieres-canaux-et-lacs"
     },
-    "prefix": null,
-    "suffix": "Le",
     "descRef": {
       "book": "livre-de-base",
       "ch": "53",
@@ -488,8 +452,6 @@
     "type": "locations",
     "label": "Les marais maudits et fétides",
     "parent": null,
-    "prefix": null,
-    "suffix": null,
     "descRef": {
       "book": "livre-de-base",
       "ch": "53",
@@ -516,8 +478,6 @@
     "parent": {
       "id": "les-marais-maudits-et-fetides"
     },
-    "prefix": null,
-    "suffix": "Le",
     "descRef": {
       "book": "livre-de-base",
       "ch": "53",
@@ -544,8 +504,6 @@
     "parent": {
       "id": "les-marais-maudits-et-fetides"
     },
-    "prefix": null,
-    "suffix": "Les",
     "descRef": {
       "book": "livre-de-base",
       "ch": "53",
@@ -572,8 +530,6 @@
     "parent": {
       "id": "les-marais-maudits-et-fetides"
     },
-    "prefix": null,
-    "suffix": "Les",
     "descRef": {
       "book": "livre-de-base",
       "ch": "53",
@@ -600,8 +556,6 @@
     "parent": {
       "id": "les-marais-maudits-et-fetides"
     },
-    "prefix": null,
-    "suffix": "Le",
     "source": {
       "book": "emperors-wrath",
       "page": 7,
@@ -615,8 +569,6 @@
     "parent": {
       "id": "les-marais-maudits-et-fetides"
     },
-    "prefix": null,
-    "suffix": "Les",
     "descRef": {
       "book": "livre-de-base",
       "ch": "53",
@@ -641,8 +593,6 @@
     "type": "locations",
     "label": "Altdorf et les villes libres",
     "parent": null,
-    "prefix": null,
-    "suffix": null,
     "descRef": {
       "book": "livre-de-base",
       "ch": "55",
@@ -669,8 +619,6 @@
     "parent": {
       "id": "altdorf-et-les-villes-libres"
     },
-    "prefix": null,
-    "suffix": null,
     "taille": 4,
     "provenanceDeLaTaille": {
       "source": {
@@ -705,8 +653,6 @@
     "parent": {
       "id": "altdorf-et-les-villes-libres"
     },
-    "prefix": null,
-    "suffix": null,
     "taille": 3,
     "provenanceDeLaTaille": {
       "source": {
@@ -741,8 +687,6 @@
     "parent": {
       "id": "altdorf-et-les-villes-libres"
     },
-    "prefix": null,
-    "suffix": null,
     "taille": 3,
     "provenanceDeLaTaille": {
       "source": {
@@ -777,8 +721,6 @@
     "parent": {
       "id": "altdorf-et-les-villes-libres"
     },
-    "prefix": null,
-    "suffix": null,
     "taille": 2,
     "provenanceDeLaTaille": {
       "source": {
@@ -821,8 +763,6 @@
     "parent": {
       "id": "altdorf-et-les-villes-libres"
     },
-    "prefix": null,
-    "suffix": null,
     "taille": 3,
     "provenanceDeLaTaille": {
       "source": {
@@ -857,8 +797,6 @@
     "parent": {
       "id": "altdorf-et-les-villes-libres"
     },
-    "prefix": null,
-    "suffix": null,
     "taille": 3,
     "provenanceDeLaTaille": {
       "source": {
@@ -893,8 +831,6 @@
     "parent": {
       "id": "altdorf-et-les-villes-libres"
     },
-    "prefix": null,
-    "suffix": null,
     "taille": 3,
     "provenanceDeLaTaille": {
       "source": {
@@ -929,8 +865,6 @@
     "parent": {
       "id": "altdorf-et-les-villes-libres"
     },
-    "prefix": null,
-    "suffix": null,
     "taille": 3,
     "provenanceDeLaTaille": {
       "maison": "carte de garde de la 5e, MyEdO/game#5620 : « ville à cartouche (écu) »"
@@ -961,8 +895,6 @@
     "parent": {
       "id": "altdorf-et-les-villes-libres"
     },
-    "prefix": null,
-    "suffix": null,
     "taille": 3,
     "provenanceDeLaTaille": {
       "source": {
@@ -1005,8 +937,6 @@
     "parent": {
       "id": "altdorf-et-les-villes-libres"
     },
-    "prefix": null,
-    "suffix": null,
     "taille": 2,
     "provenanceDeLaTaille": {
       "maison": "carte de garde de la 5e, MyEdO/game#5620 : « village »"
@@ -1037,8 +967,6 @@
     "parent": {
       "id": "altdorf-et-les-villes-libres"
     },
-    "prefix": null,
-    "suffix": null,
     "taille": 3,
     "provenanceDeLaTaille": {
       "maison": "carte de garde de la 5e, MyEdO/game#5620 : « ville à cartouche (écu) »"
@@ -1069,8 +997,6 @@
     "parent": {
       "id": "altdorf-et-les-villes-libres"
     },
-    "prefix": null,
-    "suffix": null,
     "taille": 3,
     "provenanceDeLaTaille": {
       "maison": "carte de garde de la 5e, MyEdO/game#5620 : « ville à cartouche (écu) »"
@@ -1101,8 +1027,6 @@
     "parent": {
       "id": "altdorf-et-les-villes-libres"
     },
-    "prefix": null,
-    "suffix": null,
     "taille": 3,
     "provenanceDeLaTaille": {
       "source": {
@@ -1137,8 +1061,6 @@
     "parent": {
       "id": "altdorf-et-les-villes-libres"
     },
-    "prefix": null,
-    "suffix": null,
     "taille": 2,
     "provenanceDeLaTaille": {
       "source": {
@@ -1173,8 +1095,6 @@
     "parent": {
       "id": "altdorf-et-les-villes-libres"
     },
-    "prefix": null,
-    "suffix": null,
     "taille": 3,
     "provenanceDeLaTaille": {
       "maison": "carte de garde de la 5e, MyEdO/game#5620 : « ville à cartouche (écu) » ; attribution incertaine : le symbole sous le cartouche de Wheburg, le libellé Drakenberg juste dessous"
@@ -1205,8 +1125,6 @@
     "parent": {
       "id": "altdorf-et-les-villes-libres"
     },
-    "prefix": null,
-    "suffix": null,
     "taille": 3,
     "provenanceDeLaTaille": {
       "maison": "carte de garde de la 5e, MyEdO/game#5620 : « ville à cartouche (écu) »"
@@ -1224,8 +1142,6 @@
     "parent": {
       "id": "altdorf-et-les-villes-libres"
     },
-    "prefix": null,
-    "suffix": null,
     "taille": 3,
     "provenanceDeLaTaille": {
       "maison": "carte de garde de la 5e, MyEdO/game#5620 : « ville à cartouche (écu) »"
@@ -1243,8 +1159,6 @@
     "parent": {
       "id": "altdorf-et-les-villes-libres"
     },
-    "prefix": null,
-    "suffix": null,
     "taille": 3,
     "provenanceDeLaTaille": {
       "maison": "carte de garde de la 5e, MyEdO/game#5620 : « ville à cartouche (écu) »"
@@ -1262,8 +1176,6 @@
     "parent": {
       "id": "altdorf-et-les-villes-libres"
     },
-    "prefix": null,
-    "suffix": null,
     "taille": 2,
     "provenanceDeLaTaille": {
       "maison": "carte de garde de la 5e, MyEdO/game#5620 : « village »"
@@ -1281,8 +1193,6 @@
     "parent": {
       "id": "altdorf-et-les-villes-libres"
     },
-    "prefix": null,
-    "suffix": null,
     "taille": 2,
     "provenanceDeLaTaille": {
       "maison": "carte de garde de la 5e, MyEdO/game#5620 : « village »"
@@ -1300,8 +1210,6 @@
     "parent": {
       "id": "altdorf-et-les-villes-libres"
     },
-    "prefix": null,
-    "suffix": null,
     "taille": 2,
     "provenanceDeLaTaille": {
       "maison": "carte de garde de la 5e, MyEdO/game#5620 : « village »"
@@ -1319,8 +1227,6 @@
     "parent": {
       "id": "altdorf-et-les-villes-libres"
     },
-    "prefix": null,
-    "suffix": null,
     "taille": 2,
     "provenanceDeLaTaille": {
       "maison": "carte de garde de la 5e, MyEdO/game#5620 : « village »"
@@ -1338,8 +1244,6 @@
     "parent": {
       "id": "altdorf-et-les-villes-libres"
     },
-    "prefix": null,
-    "suffix": null,
     "taille": 2,
     "provenanceDeLaTaille": {
       "maison": "carte de garde de la 5e, MyEdO/game#5620 : « village »"
@@ -1357,8 +1261,6 @@
     "parent": {
       "id": "altdorf-et-les-villes-libres"
     },
-    "prefix": null,
-    "suffix": null,
     "taille": 2,
     "provenanceDeLaTaille": {
       "maison": "carte de garde de la 5e, MyEdO/game#5620 : « village »"
@@ -1376,8 +1278,6 @@
     "parent": {
       "id": "altdorf-et-les-villes-libres"
     },
-    "prefix": null,
-    "suffix": null,
     "taille": 2,
     "provenanceDeLaTaille": {
       "maison": "carte de garde de la 5e, MyEdO/game#5620 : « village »"
@@ -1395,8 +1295,6 @@
     "parent": {
       "id": "altdorf-et-les-villes-libres"
     },
-    "prefix": null,
-    "suffix": null,
     "taille": 2,
     "provenanceDeLaTaille": {
       "maison": "carte de garde de la 5e, MyEdO/game#5620 : « village »"
@@ -1414,8 +1312,6 @@
     "parent": {
       "id": "altdorf-et-les-villes-libres"
     },
-    "prefix": null,
-    "suffix": null,
     "taille": 2,
     "provenanceDeLaTaille": {
       "maison": "carte de garde de la 5e, MyEdO/game#5620 : « village »"
@@ -1446,8 +1342,6 @@
     "parent": {
       "id": "altdorf-et-les-villes-libres"
     },
-    "prefix": null,
-    "suffix": null,
     "taille": 2,
     "provenanceDeLaTaille": {
       "maison": "carte de garde de la 5e, MyEdO/game#5620 : « village »"
@@ -1465,8 +1359,6 @@
     "parent": {
       "id": "altdorf-et-les-villes-libres"
     },
-    "prefix": null,
-    "suffix": null,
     "taille": 2,
     "provenanceDeLaTaille": {
       "maison": "carte de garde de la 5e, MyEdO/game#5620 : « village »"
@@ -1484,8 +1376,6 @@
     "parent": {
       "id": "altdorf-et-les-villes-libres"
     },
-    "prefix": null,
-    "suffix": null,
     "taille": 2,
     "provenanceDeLaTaille": {
       "maison": "carte de garde de la 5e, MyEdO/game#5620 : « village »"
@@ -1503,8 +1393,6 @@
     "parent": {
       "id": "altdorf-et-les-villes-libres"
     },
-    "prefix": null,
-    "suffix": null,
     "taille": 2,
     "provenanceDeLaTaille": {
       "maison": "carte de garde de la 5e, MyEdO/game#5620 : « village »"
@@ -1522,8 +1410,6 @@
     "parent": {
       "id": "altdorf-et-les-villes-libres"
     },
-    "prefix": null,
-    "suffix": null,
     "taille": 2,
     "provenanceDeLaTaille": {
       "maison": "carte de garde de la 5e, MyEdO/game#5620 : « village »"
@@ -1555,8 +1441,6 @@
     "parent": {
       "id": "altdorf-et-les-villes-libres"
     },
-    "prefix": null,
-    "suffix": null,
     "taille": 2,
     "provenanceDeLaTaille": {
       "maison": "carte de garde de la 5e, MyEdO/game#5620 : « village »"
@@ -1574,8 +1458,6 @@
     "parent": {
       "id": "altdorf-et-les-villes-libres"
     },
-    "prefix": null,
-    "suffix": null,
     "taille": 2,
     "provenanceDeLaTaille": {
       "maison": "carte de garde de la 5e, MyEdO/game#5620 : « village » ; attribution incertaine : deux symboles entre les libellés Castle Reikguard et Badenborn, attribué par le libellé au-dessus"
@@ -1593,8 +1475,6 @@
     "parent": {
       "id": "altdorf-et-les-villes-libres"
     },
-    "prefix": null,
-    "suffix": null,
     "taille": 2,
     "provenanceDeLaTaille": {
       "maison": "carte de garde de la 5e, MyEdO/game#5620 : « village »"
@@ -1610,8 +1490,6 @@
     "type": "locations",
     "label": "Les bastions et forteresses",
     "parent": null,
-    "prefix": null,
-    "suffix": null,
     "descRef": {
       "book": "livre-de-base",
       "ch": "55",
@@ -1638,8 +1516,6 @@
     "parent": {
       "id": "les-bastions-et-forteresses"
     },
-    "prefix": null,
-    "suffix": "La",
     "descRef": {
       "book": "livre-de-base",
       "ch": "55",
@@ -1666,8 +1542,6 @@
     "parent": {
       "id": "les-bastions-et-forteresses"
     },
-    "prefix": null,
-    "suffix": null,
     "descRef": {
       "book": "livre-de-base",
       "ch": "55",
@@ -1694,8 +1568,6 @@
     "parent": {
       "id": "les-bastions-et-forteresses"
     },
-    "prefix": null,
-    "suffix": null,
     "taille": 3,
     "provenanceDeLaTaille": {
       "maison": "carte de garde de la 5e, MyEdO/game#5620 : « ville à cartouche (écu) » ; attribution incertaine : le symbole au bout droit du cartouche, seul symbole voisin"
@@ -1726,8 +1598,6 @@
     "parent": {
       "id": "les-bastions-et-forteresses"
     },
-    "prefix": null,
-    "suffix": null,
     "descRef": {
       "book": "livre-de-base",
       "ch": "55",
@@ -1754,8 +1624,6 @@
     "parent": {
       "id": "les-bastions-et-forteresses"
     },
-    "prefix": null,
-    "suffix": null,
     "taille": 2,
     "provenanceDeLaTaille": {
       "source": {
@@ -1790,8 +1658,6 @@
     "parent": {
       "id": "les-bastions-et-forteresses"
     },
-    "prefix": null,
-    "suffix": null,
     "taille": 3,
     "provenanceDeLaTaille": {
       "source": {
@@ -1826,8 +1692,6 @@
     "parent": {
       "id": "les-bastions-et-forteresses"
     },
-    "prefix": null,
-    "suffix": null,
     "descRef": {
       "book": "mort-sur-le-reik",
       "ch": "58",
@@ -1854,8 +1718,6 @@
     "parent": {
       "id": "les-bastions-et-forteresses"
     },
-    "prefix": null,
-    "suffix": null,
     "source": {
       "book": "archives-de-l-empire-1",
       "page": 14,
@@ -1867,8 +1729,6 @@
     "type": "locations",
     "label": "Les villages,  hameaux et sites sacrés",
     "parent": null,
-    "prefix": null,
-    "suffix": null,
     "descRef": {
       "book": "livre-de-base",
       "ch": "55",
@@ -1895,8 +1755,6 @@
     "parent": {
       "id": "les-villages-hameaux-et-sites-sacres"
     },
-    "prefix": null,
-    "suffix": null,
     "descRef": {
       "book": "livre-de-base",
       "ch": "55",
@@ -1923,8 +1781,6 @@
     "parent": {
       "id": "les-villages-hameaux-et-sites-sacres"
     },
-    "prefix": null,
-    "suffix": null,
     "taille": 2,
     "provenanceDeLaTaille": {
       "maison": "carte de garde de la 5e, MyEdO/game#5620 : « village » ; attribution incertaine : un symbole sous le libellé « ROTTFURT / MACKENDORF » sur deux lignes"
@@ -1955,8 +1811,6 @@
     "parent": {
       "id": "les-villages-hameaux-et-sites-sacres"
     },
-    "prefix": null,
-    "suffix": null,
     "taille": 1,
     "provenanceDeLaTaille": {
       "source": {
@@ -1991,8 +1845,6 @@
     "parent": {
       "id": "les-villages-hameaux-et-sites-sacres"
     },
-    "prefix": null,
-    "suffix": null,
     "taille": 2,
     "provenanceDeLaTaille": {
       "maison": "carte de garde de la 5e, MyEdO/game#5620 : « village »"
@@ -2023,8 +1875,6 @@
     "parent": {
       "id": "les-villages-hameaux-et-sites-sacres"
     },
-    "prefix": null,
-    "suffix": null,
     "taille": 2,
     "provenanceDeLaTaille": {
       "maison": "carte de garde de la 5e, MyEdO/game#5620 : « village »"
@@ -2042,8 +1892,6 @@
     "parent": {
       "id": "les-villages-hameaux-et-sites-sacres"
     },
-    "prefix": null,
-    "suffix": null,
     "taille": 2,
     "provenanceDeLaTaille": {
       "maison": "carte de garde de la 5e, MyEdO/game#5620 : « village »"
@@ -2061,8 +1909,6 @@
     "parent": {
       "id": "les-villages-hameaux-et-sites-sacres"
     },
-    "prefix": null,
-    "suffix": null,
     "taille": 2,
     "provenanceDeLaTaille": {
       "source": {
@@ -2084,8 +1930,6 @@
     "parent": {
       "id": "les-villages-hameaux-et-sites-sacres"
     },
-    "prefix": null,
-    "suffix": null,
     "taille": 2,
     "provenanceDeLaTaille": {
       "maison": "carte de garde de la 5e, MyEdO/game#5620 : « village »"
@@ -2103,8 +1947,6 @@
     "parent": {
       "id": "les-villages-hameaux-et-sites-sacres"
     },
-    "prefix": null,
-    "suffix": null,
     "taille": 2,
     "provenanceDeLaTaille": {
       "maison": "carte de garde de la 5e, MyEdO/game#5620 : « village »"
@@ -2122,8 +1964,6 @@
     "parent": {
       "id": "les-villages-hameaux-et-sites-sacres"
     },
-    "prefix": null,
-    "suffix": null,
     "taille": 2,
     "provenanceDeLaTaille": {
       "source": {
@@ -2145,8 +1985,6 @@
     "parent": {
       "id": "les-villages-hameaux-et-sites-sacres"
     },
-    "prefix": null,
-    "suffix": null,
     "taille": 2,
     "provenanceDeLaTaille": {
       "maison": "carte de garde de la 5e, MyEdO/game#5620 : « village »"
@@ -2164,8 +2002,6 @@
     "parent": {
       "id": "les-villages-hameaux-et-sites-sacres"
     },
-    "prefix": null,
-    "suffix": null,
     "taille": 2,
     "provenanceDeLaTaille": {
       "maison": "carte de garde de la 5e, MyEdO/game#5620 : « village »"
@@ -2183,8 +2019,6 @@
     "parent": {
       "id": "les-villages-hameaux-et-sites-sacres"
     },
-    "prefix": null,
-    "suffix": null,
     "taille": 2,
     "provenanceDeLaTaille": {
       "maison": "carte de garde de la 5e, MyEdO/game#5620 : « village »"
@@ -2202,8 +2036,6 @@
     "parent": {
       "id": "les-villages-hameaux-et-sites-sacres"
     },
-    "prefix": null,
-    "suffix": null,
     "taille": 2,
     "provenanceDeLaTaille": {
       "maison": "carte de garde de la 5e, MyEdO/game#5620 : « village »"
@@ -2221,8 +2053,6 @@
     "parent": {
       "id": "les-villages-hameaux-et-sites-sacres"
     },
-    "prefix": null,
-    "suffix": null,
     "taille": 1,
     "provenanceDeLaTaille": {
       "source": {
@@ -2257,8 +2087,6 @@
     "parent": {
       "id": "les-villages-hameaux-et-sites-sacres"
     },
-    "prefix": null,
-    "suffix": null,
     "descRef": {
       "book": "archives-de-l-empire-2",
       "ch": "23",
@@ -2285,8 +2113,6 @@
     "parent": {
       "id": "les-villages-hameaux-et-sites-sacres"
     },
-    "prefix": null,
-    "suffix": null,
     "taille": 2,
     "provenanceDeLaTaille": {
       "maison": "carte de garde de la 5e, MyEdO/game#5620 : « village »"
@@ -2302,8 +2128,6 @@
     "type": "locations",
     "label": "Sites anciens et ruines terrifiantes",
     "parent": null,
-    "prefix": null,
-    "suffix": null,
     "descRef": {
       "book": "livre-de-base",
       "ch": "56",
@@ -2330,8 +2154,6 @@
     "parent": {
       "id": "sites-anciens-et-ruines-terrifiantes"
     },
-    "prefix": null,
-    "suffix": "Le",
     "descRef": {
       "book": "livre-de-base",
       "ch": "56",
@@ -2358,8 +2180,6 @@
     "parent": {
       "id": "sites-anciens-et-ruines-terrifiantes"
     },
-    "prefix": null,
-    "suffix": null,
     "descRef": {
       "book": "livre-de-base",
       "ch": "56",
@@ -2386,8 +2206,6 @@
     "parent": {
       "id": "sites-anciens-et-ruines-terrifiantes"
     },
-    "prefix": null,
-    "suffix": null,
     "descRef": {
       "book": "livre-de-base",
       "ch": "56",
@@ -2414,8 +2232,6 @@
     "parent": {
       "id": "sites-anciens-et-ruines-terrifiantes"
     },
-    "prefix": null,
-    "suffix": "La",
     "descRef": {
       "book": "livre-de-base",
       "ch": "56",
@@ -2442,8 +2258,6 @@
     "parent": {
       "id": "sites-anciens-et-ruines-terrifiantes"
     },
-    "prefix": null,
-    "suffix": "Les",
     "descRef": {
       "book": "livre-de-base",
       "ch": "56",
@@ -2470,8 +2284,6 @@
     "parent": {
       "id": "sites-anciens-et-ruines-terrifiantes"
     },
-    "prefix": null,
-    "suffix": null,
     "descRef": {
       "book": "archives-de-l-empire-1",
       "ch": "31",
@@ -2492,12 +2304,34 @@
     }
   },
   {
+    "id": "middenheim",
+    "type": "locations",
+    "label": "Middenheim",
+    "parent": null,
+    "descRef": {
+      "book": "middenheim",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "bienvenue-a-middenheim",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "8ddb2a9d730faeca"
+        }
+      ]
+    },
+    "source": {
+      "book": "middenheim",
+      "page": 6
+    }
+  },
+  {
     "id": "nuln",
     "type": "locations",
     "label": "Nuln",
     "parent": null,
-    "prefix": null,
-    "suffix": null,
     "taille": 3,
     "provenanceDeLaTaille": {
       "maison": "carte de garde de la 5e, MyEdO/game#5620 : « ville à cartouche (sans écu) »"
@@ -2526,8 +2360,6 @@
     "type": "locations",
     "label": "Carroburg",
     "parent": null,
-    "prefix": null,
-    "suffix": null,
     "taille": 3,
     "provenanceDeLaTaille": {
       "maison": "carte de garde de la 5e, MyEdO/game#5620 : « ville (libellé simple, gros symbole) »"
@@ -2558,8 +2390,6 @@
     "parent": {
       "id": "altdorf-et-les-villes-libres"
     },
-    "prefix": null,
-    "suffix": null,
     "taille": 3,
     "provenanceDeLaTaille": {
       "maison": "carte de garde de la 5e, MyEdO/game#5702 : « ville à cartouche (écu) »"
@@ -2571,8 +2401,6 @@
     "type": "locations",
     "label": "Montfort",
     "parent": null,
-    "prefix": null,
-    "suffix": null,
     "taille": 3,
     "provenanceDeLaTaille": {
       "maison": "carte de garde de la 5e, MyEdO/game#5702 : « ville à cartouche (sans écu) »"
@@ -2590,8 +2418,6 @@
     "parent": {
       "id": "montagnes-grises"
     },
-    "prefix": null,
-    "suffix": null,
     "source": {
       "book": "livre-de-base",
       "page": 284,
@@ -2644,8 +2470,6 @@
     "parent": {
       "id": "montagnes-grises"
     },
-    "prefix": null,
-    "suffix": null,
     "source": {
       "book": "livre-de-base",
       "page": 270,
@@ -2705,8 +2529,6 @@
     "parent": {
       "id": "altdorf-et-les-villes-libres"
     },
-    "prefix": null,
-    "suffix": null,
     "taille": 2,
     "provenanceDeLaTaille": {
       "maison": "carte de garde de la 5e, MyEdO/game#5702 : « village »"
@@ -2720,8 +2542,6 @@
     "parent": {
       "id": "altdorf-et-les-villes-libres"
     },
-    "prefix": null,
-    "suffix": null,
     "taille": 2,
     "provenanceDeLaTaille": {
       "maison": "carte de garde de la 5e, MyEdO/game#5702 : « village »"
@@ -2735,8 +2555,6 @@
     "parent": {
       "id": "altdorf-et-les-villes-libres"
     },
-    "prefix": null,
-    "suffix": null,
     "taille": 2,
     "provenanceDeLaTaille": {
       "maison": "carte de garde de la 5e, MyEdO/game#5702 : « village »"
@@ -2750,8 +2568,6 @@
     "parent": {
       "id": "altdorf-et-les-villes-libres"
     },
-    "prefix": null,
-    "suffix": null,
     "taille": 2,
     "provenanceDeLaTaille": {
       "maison": "carte de garde de la 5e, MyEdO/game#5702 : « village »"
@@ -2765,8 +2581,6 @@
     "parent": {
       "id": "altdorf-et-les-villes-libres"
     },
-    "prefix": null,
-    "suffix": null,
     "taille": 2,
     "provenanceDeLaTaille": {
       "maison": "carte de garde de la 5e, MyEdO/game#5702 : « village »"
@@ -2780,8 +2594,6 @@
     "parent": {
       "id": "altdorf-et-les-villes-libres"
     },
-    "prefix": null,
-    "suffix": null,
     "taille": 2,
     "provenanceDeLaTaille": {
       "maison": "carte de garde de la 5e, MyEdO/game#5702 : « village »"
@@ -2795,8 +2607,6 @@
     "parent": {
       "id": "altdorf-et-les-villes-libres"
     },
-    "prefix": null,
-    "suffix": null,
     "taille": 2,
     "provenanceDeLaTaille": {
       "maison": "carte de garde de la 5e, MyEdO/game#5702 : « village »"
@@ -2810,8 +2620,6 @@
     "parent": {
       "id": "altdorf-et-les-villes-libres"
     },
-    "prefix": null,
-    "suffix": null,
     "taille": 2,
     "provenanceDeLaTaille": {
       "maison": "carte de garde de la 5e, MyEdO/game#5702 : « village »"
@@ -2825,8 +2633,6 @@
     "parent": {
       "id": "altdorf-et-les-villes-libres"
     },
-    "prefix": null,
-    "suffix": null,
     "taille": 2,
     "provenanceDeLaTaille": {
       "maison": "carte de garde de la 5e, MyEdO/game#5702 : « village »"
@@ -2840,8 +2646,6 @@
     "parent": {
       "id": "altdorf-et-les-villes-libres"
     },
-    "prefix": null,
-    "suffix": null,
     "taille": 2,
     "provenanceDeLaTaille": {
       "maison": "carte de garde de la 5e, MyEdO/game#5702 : « village »"
@@ -2855,8 +2659,6 @@
     "parent": {
       "id": "altdorf-et-les-villes-libres"
     },
-    "prefix": null,
-    "suffix": null,
     "taille": 2,
     "provenanceDeLaTaille": {
       "maison": "carte de garde de la 5e, MyEdO/game#5702 : « village »"
@@ -2870,8 +2672,6 @@
     "parent": {
       "id": "altdorf-et-les-villes-libres"
     },
-    "prefix": null,
-    "suffix": null,
     "taille": 2,
     "provenanceDeLaTaille": {
       "maison": "carte de garde de la 5e, MyEdO/game#5702 : « village »"
@@ -2885,8 +2685,6 @@
     "parent": {
       "id": "altdorf-et-les-villes-libres"
     },
-    "prefix": null,
-    "suffix": null,
     "taille": 2,
     "provenanceDeLaTaille": {
       "maison": "carte de garde de la 5e, MyEdO/game#5702 : « village »"
@@ -2900,8 +2698,6 @@
     "parent": {
       "id": "altdorf-et-les-villes-libres"
     },
-    "prefix": null,
-    "suffix": null,
     "taille": 2,
     "provenanceDeLaTaille": {
       "maison": "carte de garde de la 5e, MyEdO/game#5702 : « village »"
@@ -2915,8 +2711,6 @@
     "parent": {
       "id": "altdorf-et-les-villes-libres"
     },
-    "prefix": null,
-    "suffix": null,
     "taille": 2,
     "provenanceDeLaTaille": {
       "maison": "carte de garde de la 5e, MyEdO/game#5702 : « village »"
@@ -2930,8 +2724,6 @@
     "parent": {
       "id": "altdorf-et-les-villes-libres"
     },
-    "prefix": null,
-    "suffix": null,
     "taille": 2,
     "provenanceDeLaTaille": {
       "maison": "carte de garde de la 5e, MyEdO/game#5702 : « village »"
@@ -2945,8 +2737,6 @@
     "parent": {
       "id": "altdorf-et-les-villes-libres"
     },
-    "prefix": null,
-    "suffix": null,
     "taille": 2,
     "provenanceDeLaTaille": {
       "maison": "carte de garde de la 5e, MyEdO/game#5702 : « village »"
@@ -2960,8 +2750,6 @@
     "parent": {
       "id": "altdorf-et-les-villes-libres"
     },
-    "prefix": null,
-    "suffix": null,
     "taille": 2,
     "provenanceDeLaTaille": {
       "maison": "carte de garde de la 5e, MyEdO/game#5702 : « village »"
@@ -2975,8 +2763,6 @@
     "parent": {
       "id": "altdorf-et-les-villes-libres"
     },
-    "prefix": null,
-    "suffix": null,
     "taille": 2,
     "provenanceDeLaTaille": {
       "maison": "carte de garde de la 5e, MyEdO/game#5702 : « village »"
@@ -2990,8 +2776,6 @@
     "parent": {
       "id": "altdorf-et-les-villes-libres"
     },
-    "prefix": null,
-    "suffix": null,
     "taille": 2,
     "provenanceDeLaTaille": {
       "maison": "carte de garde de la 5e, MyEdO/game#5702 : « village »"
@@ -3003,8 +2787,6 @@
     "type": "locations",
     "label": "Königsdorf",
     "parent": null,
-    "prefix": null,
-    "suffix": null,
     "taille": 2,
     "provenanceDeLaTaille": {
       "maison": "carte de garde de la 5e, MyEdO/game#5702 : « village »"
@@ -3018,8 +2800,6 @@
     "parent": {
       "id": "les-bastions-et-forteresses"
     },
-    "prefix": null,
-    "suffix": null,
     "maison": "nom, position et nature relevés sur la carte de garde de la 5e, MyEdO/game#5702"
   },
   {
@@ -3029,8 +2809,6 @@
     "parent": {
       "id": "les-bastions-et-forteresses"
     },
-    "prefix": null,
-    "suffix": null,
     "maison": "nom, position et nature relevés sur la carte de garde de la 5e, MyEdO/game#5702"
   },
   {
@@ -3040,8 +2818,6 @@
     "parent": {
       "id": "les-villages-hameaux-et-sites-sacres"
     },
-    "prefix": null,
-    "suffix": null,
     "maison": "nom, position et nature relevés sur la carte de garde de la 5e, MyEdO/game#5702"
   },
   {
@@ -3051,8 +2827,6 @@
     "parent": {
       "id": "sites-anciens-et-ruines-terrifiantes"
     },
-    "prefix": null,
-    "suffix": null,
     "maison": "nom, position et nature relevés sur la carte de garde de la 5e, MyEdO/game#5702"
   },
   {
@@ -3062,8 +2836,6 @@
     "parent": {
       "id": "sites-anciens-et-ruines-terrifiantes"
     },
-    "prefix": null,
-    "suffix": null,
     "maison": "nom, position et nature relevés sur la carte de garde de la 5e, MyEdO/game#5702"
   },
   {
@@ -3071,8 +2843,6 @@
     "type": "locations",
     "label": "Montagnes du Bord du Monde",
     "parent": null,
-    "prefix": null,
-    "suffix": null,
     "source": {
       "book": "lords-of-stone-and-steel",
       "page": 23,
@@ -3086,8 +2856,6 @@
     "parent": {
       "id": "montagnes-du-bord-du-monde"
     },
-    "prefix": null,
-    "suffix": null,
     "taille": 4,
     "provenanceDeLaTaille": {
       "source": {
@@ -3153,8 +2921,6 @@
     "parent": {
       "id": "montagnes-du-bord-du-monde"
     },
-    "prefix": null,
-    "suffix": null,
     "taille": 4,
     "provenanceDeLaTaille": {
       "source": {
@@ -3219,8 +2985,6 @@
     "parent": {
       "id": "montagnes-du-bord-du-monde"
     },
-    "prefix": null,
-    "suffix": null,
     "taille": 4,
     "provenanceDeLaTaille": {
       "source": {
@@ -3280,8 +3044,6 @@
     "parent": {
       "id": "montagnes-du-bord-du-monde"
     },
-    "prefix": null,
-    "suffix": null,
     "taille": 3,
     "provenanceDeLaTaille": {
       "source": {
@@ -3340,8 +3102,6 @@
     "parent": {
       "id": "montagnes-du-bord-du-monde"
     },
-    "prefix": null,
-    "suffix": null,
     "taille": 4,
     "provenanceDeLaTaille": {
       "source": {
@@ -3401,8 +3161,6 @@
     "parent": {
       "id": "montagnes-du-bord-du-monde"
     },
-    "prefix": null,
-    "suffix": null,
     "taille": 4,
     "provenanceDeLaTaille": {
       "source": {
@@ -3462,8 +3220,6 @@
     "parent": {
       "id": "montagnes-du-bord-du-monde"
     },
-    "prefix": null,
-    "suffix": null,
     "taille": 2,
     "provenanceDeLaTaille": {
       "source": {
@@ -3523,8 +3279,6 @@
     "parent": {
       "id": "montagnes-du-bord-du-monde"
     },
-    "prefix": null,
-    "suffix": null,
     "taille": 4,
     "provenanceDeLaTaille": {
       "source": {
@@ -3584,8 +3338,6 @@
     "parent": {
       "id": "montagnes-du-bord-du-monde"
     },
-    "prefix": null,
-    "suffix": null,
     "taille": 3,
     "provenanceDeLaTaille": {
       "source": {
@@ -3643,8 +3395,6 @@
     "type": "locations",
     "label": "Montagnes Noires",
     "parent": null,
-    "prefix": null,
-    "suffix": null,
     "source": {
       "book": "lords-of-stone-and-steel",
       "page": 23,
@@ -3658,8 +3408,6 @@
     "parent": {
       "id": "montagnes-noires"
     },
-    "prefix": null,
-    "suffix": null,
     "taille": 4,
     "provenanceDeLaTaille": {
       "source": {
@@ -3724,8 +3472,6 @@
     "parent": {
       "id": "montagnes-noires"
     },
-    "prefix": null,
-    "suffix": null,
     "taille": 2,
     "provenanceDeLaTaille": {
       "source": {
@@ -3780,8 +3526,6 @@
     "parent": {
       "id": "montagnes-noires"
     },
-    "prefix": null,
-    "suffix": null,
     "taille": 3,
     "provenanceDeLaTaille": {
       "source": {
@@ -3840,8 +3584,6 @@
     "parent": {
       "id": "montagnes-noires"
     },
-    "prefix": null,
-    "suffix": null,
     "taille": 3,
     "provenanceDeLaTaille": {
       "source": {
@@ -3895,8 +3637,6 @@
     "parent": {
       "id": "montagnes-noires"
     },
-    "prefix": null,
-    "suffix": null,
     "taille": 4,
     "provenanceDeLaTaille": {
       "source": {
@@ -3955,8 +3695,6 @@
     "parent": {
       "id": "montagnes-noires"
     },
-    "prefix": null,
-    "suffix": null,
     "taille": 2,
     "provenanceDeLaTaille": {
       "source": {
@@ -4005,8 +3743,6 @@
     "parent": {
       "id": "montagnes-noires"
     },
-    "prefix": null,
-    "suffix": null,
     "taille": 2,
     "provenanceDeLaTaille": {
       "source": {
@@ -4060,8 +3796,6 @@
     "parent": {
       "id": "montagnes-noires"
     },
-    "prefix": null,
-    "suffix": null,
     "taille": 3,
     "provenanceDeLaTaille": {
       "source": {
@@ -4120,8 +3854,6 @@
     "parent": {
       "id": "montagnes-noires"
     },
-    "prefix": null,
-    "suffix": null,
     "taille": 4,
     "provenanceDeLaTaille": {
       "source": {
@@ -4180,8 +3912,6 @@
     "parent": {
       "id": "montagnes-noires"
     },
-    "prefix": null,
-    "suffix": null,
     "taille": 1,
     "provenanceDeLaTaille": {
       "source": {
@@ -4230,8 +3960,6 @@
     "parent": {
       "id": "montagnes-noires"
     },
-    "prefix": null,
-    "suffix": null,
     "taille": 2,
     "provenanceDeLaTaille": {
       "source": {
@@ -4285,8 +4013,6 @@
     "parent": {
       "id": "montagnes-noires"
     },
-    "prefix": null,
-    "suffix": null,
     "taille": 2,
     "provenanceDeLaTaille": {
       "source": {
@@ -4338,8 +4064,6 @@
     "type": "locations",
     "label": "Les Voûtes",
     "parent": null,
-    "prefix": null,
-    "suffix": null,
     "source": {
       "book": "lords-of-stone-and-steel",
       "page": 23,
@@ -4353,8 +4077,6 @@
     "parent": {
       "id": "voutes"
     },
-    "prefix": null,
-    "suffix": null,
     "taille": 4,
     "provenanceDeLaTaille": {
       "source": {
@@ -4419,8 +4141,6 @@
     "parent": {
       "id": "voutes"
     },
-    "prefix": null,
-    "suffix": null,
     "taille": 1,
     "provenanceDeLaTaille": {
       "source": {
@@ -4469,8 +4189,6 @@
     "parent": {
       "id": "voutes"
     },
-    "prefix": null,
-    "suffix": null,
     "taille": 3,
     "provenanceDeLaTaille": {
       "source": {
@@ -4535,8 +4253,6 @@
     "parent": {
       "id": "voutes"
     },
-    "prefix": null,
-    "suffix": null,
     "taille": 2,
     "provenanceDeLaTaille": {
       "source": {
@@ -4586,8 +4302,6 @@
     "parent": {
       "id": "voutes"
     },
-    "prefix": null,
-    "suffix": null,
     "taille": 2,
     "provenanceDeLaTaille": {
       "source": {
@@ -4636,8 +4350,6 @@
     "parent": {
       "id": "voutes"
     },
-    "prefix": null,
-    "suffix": null,
     "taille": 4,
     "provenanceDeLaTaille": {
       "source": {
@@ -4691,8 +4403,6 @@
     "parent": {
       "id": "voutes"
     },
-    "prefix": null,
-    "suffix": null,
     "taille": 1,
     "provenanceDeLaTaille": {
       "source": {
@@ -4746,8 +4456,6 @@
     "parent": {
       "id": "voutes"
     },
-    "prefix": null,
-    "suffix": null,
     "taille": 1,
     "provenanceDeLaTaille": {
       "source": {
@@ -4796,8 +4504,6 @@
     "parent": {
       "id": "voutes"
     },
-    "prefix": null,
-    "suffix": null,
     "taille": 4,
     "provenanceDeLaTaille": {
       "source": {
@@ -4856,8 +4562,6 @@
     "parent": {
       "id": "voutes"
     },
-    "prefix": null,
-    "suffix": null,
     "taille": 4,
     "provenanceDeLaTaille": {
       "source": {
@@ -4917,8 +4621,6 @@
     "parent": {
       "id": "voutes"
     },
-    "prefix": null,
-    "suffix": null,
     "taille": 2,
     "provenanceDeLaTaille": {
       "source": {
@@ -4973,8 +4675,6 @@
     "parent": {
       "id": "voutes"
     },
-    "prefix": null,
-    "suffix": null,
     "taille": 3,
     "provenanceDeLaTaille": {
       "source": {
@@ -5039,8 +4739,6 @@
     "parent": {
       "id": "voutes"
     },
-    "prefix": null,
-    "suffix": null,
     "taille": 4,
     "provenanceDeLaTaille": {
       "source": {
@@ -5094,8 +4792,6 @@
     "parent": {
       "id": "voutes"
     },
-    "prefix": null,
-    "suffix": null,
     "taille": 3,
     "provenanceDeLaTaille": {
       "source": {
@@ -5160,8 +4856,6 @@
     "parent": {
       "id": "voutes"
     },
-    "prefix": null,
-    "suffix": null,
     "taille": 2,
     "provenanceDeLaTaille": {
       "source": {
@@ -5210,8 +4904,6 @@
     "parent": {
       "id": "voutes"
     },
-    "prefix": null,
-    "suffix": null,
     "taille": 2,
     "provenanceDeLaTaille": {
       "source": {
@@ -5265,8 +4957,6 @@
     "parent": {
       "id": "montagnes-grises"
     },
-    "prefix": null,
-    "suffix": null,
     "taille": 3,
     "provenanceDeLaTaille": {
       "source": {
@@ -5316,8 +5006,6 @@
     "parent": {
       "id": "montagnes-grises"
     },
-    "prefix": null,
-    "suffix": null,
     "taille": 4,
     "provenanceDeLaTaille": {
       "source": {
@@ -5378,8 +5066,6 @@
     "parent": {
       "id": "montagnes-grises"
     },
-    "prefix": null,
-    "suffix": null,
     "taille": 3,
     "provenanceDeLaTaille": {
       "source": {
@@ -5444,8 +5130,6 @@
     "parent": {
       "id": "montagnes-grises"
     },
-    "prefix": null,
-    "suffix": null,
     "taille": 3,
     "provenanceDeLaTaille": {
       "source": {
@@ -5494,8 +5178,6 @@
     "parent": {
       "id": "montagnes-grises"
     },
-    "prefix": null,
-    "suffix": null,
     "taille": 3,
     "provenanceDeLaTaille": {
       "source": {
@@ -5550,8 +5232,6 @@
     "parent": {
       "id": "montagnes-grises"
     },
-    "prefix": null,
-    "suffix": null,
     "taille": 1,
     "provenanceDeLaTaille": {
       "source": {
@@ -5606,8 +5286,6 @@
     "parent": {
       "id": "montagnes-grises"
     },
-    "prefix": null,
-    "suffix": null,
     "taille": 1,
     "provenanceDeLaTaille": {
       "source": {
@@ -5661,8 +5339,6 @@
     "parent": {
       "id": "montagnes-grises"
     },
-    "prefix": null,
-    "suffix": null,
     "taille": 1,
     "provenanceDeLaTaille": {
       "source": {
@@ -5717,8 +5393,6 @@
     "parent": {
       "id": "montagnes-grises"
     },
-    "prefix": null,
-    "suffix": null,
     "taille": 2,
     "provenanceDeLaTaille": {
       "source": {
@@ -5772,8 +5446,6 @@
     "parent": {
       "id": "montagnes-grises"
     },
-    "prefix": null,
-    "suffix": null,
     "taille": 2,
     "provenanceDeLaTaille": {
       "source": {
@@ -5820,8 +5492,6 @@
     "type": "locations",
     "label": "Norsca",
     "parent": null,
-    "prefix": null,
-    "suffix": null,
     "source": {
       "book": "lords-of-stone-and-steel",
       "page": 24,
@@ -5835,8 +5505,6 @@
     "parent": {
       "id": "norsca"
     },
-    "prefix": null,
-    "suffix": null,
     "taille": 4,
     "provenanceDeLaTaille": {
       "source": {
@@ -5897,8 +5565,6 @@
     "parent": {
       "id": "norsca"
     },
-    "prefix": null,
-    "suffix": null,
     "taille": 2,
     "provenanceDeLaTaille": {
       "source": {
@@ -5953,8 +5619,6 @@
     "parent": {
       "id": "norsca"
     },
-    "prefix": null,
-    "suffix": null,
     "taille": 3,
     "provenanceDeLaTaille": {
       "source": {
@@ -6014,8 +5678,6 @@
     "parent": {
       "id": "norsca"
     },
-    "prefix": null,
-    "suffix": null,
     "taille": 2,
     "provenanceDeLaTaille": {
       "source": {
@@ -6070,8 +5732,6 @@
     "parent": {
       "id": "norsca"
     },
-    "prefix": null,
-    "suffix": null,
     "taille": 2,
     "provenanceDeLaTaille": {
       "source": {
@@ -6120,8 +5780,6 @@
     "parent": {
       "id": "norsca"
     },
-    "prefix": null,
-    "suffix": null,
     "taille": 3,
     "provenanceDeLaTaille": {
       "source": {
@@ -6182,8 +5840,6 @@
     "parent": {
       "id": "norsca"
     },
-    "prefix": null,
-    "suffix": null,
     "taille": 4,
     "provenanceDeLaTaille": {
       "source": {
@@ -6243,8 +5899,6 @@
     "parent": {
       "id": "norsca"
     },
-    "prefix": null,
-    "suffix": null,
     "taille": 2,
     "provenanceDeLaTaille": {
       "source": {
@@ -6298,8 +5952,6 @@
     "parent": {
       "id": "norsca"
     },
-    "prefix": null,
-    "suffix": null,
     "taille": 2,
     "provenanceDeLaTaille": {
       "source": {
@@ -6354,8 +6006,6 @@
     "parent": {
       "id": "norsca"
     },
-    "prefix": null,
-    "suffix": null,
     "taille": 3,
     "provenanceDeLaTaille": {
       "source": {
@@ -6415,8 +6065,6 @@
     "parent": {
       "id": "norsca"
     },
-    "prefix": null,
-    "suffix": null,
     "taille": 4,
     "provenanceDeLaTaille": {
       "source": {
@@ -6471,8 +6119,6 @@
     "parent": {
       "id": "norsca"
     },
-    "prefix": null,
-    "suffix": null,
     "taille": 2,
     "provenanceDeLaTaille": {
       "source": {
@@ -6522,8 +6168,6 @@
     "parent": {
       "id": "norsca"
     },
-    "prefix": null,
-    "suffix": null,
     "taille": 2,
     "provenanceDeLaTaille": {
       "source": {
@@ -6576,8 +6220,6 @@
     "type": "locations",
     "label": "Nordland",
     "parent": null,
-    "prefix": null,
-    "suffix": null,
     "source": {
       "book": "salzenmund",
       "page": 112,
@@ -6591,8 +6233,6 @@
     "parent": {
       "id": "nordland"
     },
-    "prefix": null,
-    "suffix": null,
     "source": {
       "book": "salzenmund",
       "page": 112,
@@ -6653,8 +6293,6 @@
     "parent": {
       "id": "nordland"
     },
-    "prefix": null,
-    "suffix": null,
     "source": {
       "book": "salzenmund",
       "page": 112,
@@ -6713,8 +6351,6 @@
     "parent": {
       "id": "nordland"
     },
-    "prefix": null,
-    "suffix": null,
     "source": {
       "book": "salzenmund",
       "page": 112,
@@ -6773,8 +6409,6 @@
     "parent": {
       "id": "nordland"
     },
-    "prefix": null,
-    "suffix": null,
     "source": {
       "book": "salzenmund",
       "page": 112,
@@ -6839,8 +6473,6 @@
     "parent": {
       "id": "nordland"
     },
-    "prefix": null,
-    "suffix": null,
     "source": {
       "book": "salzenmund",
       "page": 112,
@@ -6881,8 +6513,6 @@
     "parent": {
       "id": "nordland"
     },
-    "prefix": null,
-    "suffix": null,
     "source": {
       "book": "salzenmund",
       "page": 112,
@@ -6927,8 +6557,6 @@
     "parent": {
       "id": "nordland"
     },
-    "prefix": null,
-    "suffix": null,
     "source": {
       "book": "salzenmund",
       "page": 112,
@@ -6973,8 +6601,6 @@
     "parent": {
       "id": "nordland"
     },
-    "prefix": null,
-    "suffix": null,
     "source": {
       "book": "salzenmund",
       "page": 112,
@@ -7031,8 +6657,6 @@
     "parent": {
       "id": "nordland"
     },
-    "prefix": null,
-    "suffix": null,
     "source": {
       "book": "salzenmund",
       "page": 112,
@@ -7077,8 +6701,6 @@
     "parent": {
       "id": "nordland"
     },
-    "prefix": null,
-    "suffix": null,
     "source": {
       "book": "salzenmund",
       "page": 112,
@@ -7123,8 +6745,6 @@
     "parent": {
       "id": "nordland"
     },
-    "prefix": null,
-    "suffix": null,
     "source": {
       "book": "salzenmund",
       "page": 112,
@@ -7175,8 +6795,6 @@
     "parent": {
       "id": "nordland"
     },
-    "prefix": null,
-    "suffix": null,
     "source": {
       "book": "salzenmund",
       "page": 112,
@@ -7238,8 +6856,6 @@
     "parent": {
       "id": "nordland"
     },
-    "prefix": null,
-    "suffix": null,
     "source": {
       "book": "salzenmund",
       "page": 112,
@@ -7285,8 +6901,6 @@
     "parent": {
       "id": "nordland"
     },
-    "prefix": null,
-    "suffix": null,
     "source": {
       "book": "salzenmund",
       "page": 112,
@@ -7338,8 +6952,6 @@
     "parent": {
       "id": "nordland"
     },
-    "prefix": null,
-    "suffix": null,
     "source": {
       "book": "salzenmund",
       "page": 112,
@@ -7384,8 +6996,6 @@
     "parent": {
       "id": "nordland"
     },
-    "prefix": null,
-    "suffix": null,
     "source": {
       "book": "salzenmund",
       "page": 112,
@@ -7425,8 +7035,6 @@
     "parent": {
       "id": "nordland"
     },
-    "prefix": null,
-    "suffix": null,
     "source": {
       "book": "salzenmund",
       "page": 112,
@@ -7472,8 +7080,6 @@
     "parent": {
       "id": "nordland"
     },
-    "prefix": null,
-    "suffix": null,
     "source": {
       "book": "salzenmund",
       "page": 112,
@@ -7523,8 +7129,6 @@
     "parent": {
       "id": "nordland"
     },
-    "prefix": null,
-    "suffix": null,
     "source": {
       "book": "salzenmund",
       "page": 112,
@@ -7576,8 +7180,6 @@
     "parent": {
       "id": "nordland"
     },
-    "prefix": null,
-    "suffix": null,
     "source": {
       "book": "salzenmund",
       "page": 112,
@@ -7618,8 +7220,6 @@
     "parent": {
       "id": "nordland"
     },
-    "prefix": null,
-    "suffix": null,
     "source": {
       "book": "salzenmund",
       "page": 112,
@@ -7674,8 +7274,6 @@
     "parent": {
       "id": "nordland"
     },
-    "prefix": null,
-    "suffix": null,
     "source": {
       "book": "salzenmund",
       "page": 112,
@@ -7727,8 +7325,6 @@
     "parent": {
       "id": "nordland"
     },
-    "prefix": null,
-    "suffix": null,
     "source": {
       "book": "salzenmund",
       "page": 112,
@@ -7767,8 +7363,6 @@
     "parent": {
       "id": "nordland"
     },
-    "prefix": null,
-    "suffix": null,
     "source": {
       "book": "salzenmund",
       "page": 112,
@@ -7813,8 +7407,6 @@
     "parent": {
       "id": "nordland"
     },
-    "prefix": null,
-    "suffix": null,
     "source": {
       "book": "salzenmund",
       "page": 112,
@@ -7865,8 +7457,6 @@
     "parent": {
       "id": "nordland"
     },
-    "prefix": null,
-    "suffix": null,
     "source": {
       "book": "salzenmund",
       "page": 112,
@@ -7926,8 +7516,6 @@
     "parent": {
       "id": "nordland"
     },
-    "prefix": null,
-    "suffix": null,
     "source": {
       "book": "salzenmund",
       "page": 112,
@@ -7971,8 +7559,6 @@
     "parent": {
       "id": "nordland"
     },
-    "prefix": null,
-    "suffix": null,
     "source": {
       "book": "salzenmund",
       "page": 113,
@@ -8028,8 +7614,6 @@
     "parent": {
       "id": "nordland"
     },
-    "prefix": null,
-    "suffix": null,
     "source": {
       "book": "salzenmund",
       "page": 113,
@@ -8074,8 +7658,6 @@
     "parent": {
       "id": "nordland"
     },
-    "prefix": null,
-    "suffix": null,
     "source": {
       "book": "salzenmund",
       "page": 113,
@@ -8130,8 +7712,6 @@
     "parent": {
       "id": "nordland"
     },
-    "prefix": null,
-    "suffix": null,
     "source": {
       "book": "salzenmund",
       "page": 113,
@@ -8180,8 +7760,6 @@
     "parent": {
       "id": "nordland"
     },
-    "prefix": null,
-    "suffix": null,
     "source": {
       "book": "salzenmund",
       "page": 113,
@@ -8225,8 +7803,6 @@
     "parent": {
       "id": "nordland"
     },
-    "prefix": null,
-    "suffix": null,
     "source": {
       "book": "salzenmund",
       "page": 113,
@@ -8277,8 +7853,6 @@
     "parent": {
       "id": "nordland"
     },
-    "prefix": null,
-    "suffix": null,
     "source": {
       "book": "salzenmund",
       "page": 113,
@@ -8324,8 +7898,6 @@
     "parent": {
       "id": "nordland"
     },
-    "prefix": null,
-    "suffix": null,
     "source": {
       "book": "salzenmund",
       "page": 113,
@@ -8381,8 +7953,6 @@
     "parent": {
       "id": "nordland"
     },
-    "prefix": null,
-    "suffix": null,
     "source": {
       "book": "salzenmund",
       "page": 113,
@@ -8427,8 +7997,6 @@
     "parent": {
       "id": "nordland"
     },
-    "prefix": null,
-    "suffix": null,
     "source": {
       "book": "salzenmund",
       "page": 113,
@@ -8464,8 +8032,6 @@
     "parent": {
       "id": "nordland"
     },
-    "prefix": null,
-    "suffix": null,
     "source": {
       "book": "salzenmund",
       "page": 113,
@@ -8525,8 +8091,6 @@
     "parent": {
       "id": "nordland"
     },
-    "prefix": null,
-    "suffix": null,
     "source": {
       "book": "salzenmund",
       "page": 113,
@@ -8576,8 +8140,6 @@
     "parent": {
       "id": "nordland"
     },
-    "prefix": null,
-    "suffix": null,
     "source": {
       "book": "salzenmund",
       "page": 113,
@@ -8622,8 +8184,6 @@
     "parent": {
       "id": "nordland"
     },
-    "prefix": null,
-    "suffix": null,
     "source": {
       "book": "salzenmund",
       "page": 113,
@@ -8678,8 +8238,6 @@
     "parent": {
       "id": "nordland"
     },
-    "prefix": null,
-    "suffix": null,
     "source": {
       "book": "salzenmund",
       "page": 113,
@@ -8745,8 +8303,6 @@
     "parent": {
       "id": "nordland"
     },
-    "prefix": null,
-    "suffix": null,
     "source": {
       "book": "salzenmund",
       "page": 113,
@@ -8797,8 +8353,6 @@
     "parent": {
       "id": "nordland"
     },
-    "prefix": null,
-    "suffix": null,
     "source": {
       "book": "salzenmund",
       "page": 113,
@@ -8855,8 +8409,6 @@
     "parent": {
       "id": "nordland"
     },
-    "prefix": null,
-    "suffix": null,
     "source": {
       "book": "salzenmund",
       "page": 113,
@@ -8903,8 +8455,6 @@
     "parent": {
       "id": "nordland"
     },
-    "prefix": null,
-    "suffix": null,
     "source": {
       "book": "salzenmund",
       "page": 113,
@@ -8954,8 +8504,6 @@
     "parent": {
       "id": "nordland"
     },
-    "prefix": null,
-    "suffix": null,
     "source": {
       "book": "salzenmund",
       "page": 113,
@@ -9009,8 +8557,6 @@
     "parent": {
       "id": "nordland"
     },
-    "prefix": null,
-    "suffix": null,
     "source": {
       "book": "salzenmund",
       "page": 113,
@@ -9064,8 +8610,6 @@
     "parent": {
       "id": "nordland"
     },
-    "prefix": null,
-    "suffix": null,
     "source": {
       "book": "salzenmund",
       "page": 113,
@@ -9104,8 +8648,6 @@
     "parent": {
       "id": "nordland"
     },
-    "prefix": null,
-    "suffix": null,
     "source": {
       "book": "salzenmund",
       "page": 113,
@@ -9156,8 +8698,6 @@
     "parent": {
       "id": "nordland"
     },
-    "prefix": null,
-    "suffix": null,
     "source": {
       "book": "salzenmund",
       "page": 113,
@@ -9196,8 +8736,6 @@
     "parent": {
       "id": "nordland"
     },
-    "prefix": null,
-    "suffix": null,
     "source": {
       "book": "salzenmund",
       "page": 113,
@@ -9247,8 +8785,6 @@
     "parent": {
       "id": "nordland"
     },
-    "prefix": null,
-    "suffix": null,
     "source": {
       "book": "salzenmund",
       "page": 113,
@@ -9294,8 +8830,6 @@
     "parent": {
       "id": "nordland"
     },
-    "prefix": null,
-    "suffix": null,
     "source": {
       "book": "salzenmund",
       "page": 113,
@@ -9341,8 +8875,6 @@
     "parent": {
       "id": "nordland"
     },
-    "prefix": null,
-    "suffix": null,
     "source": {
       "book": "salzenmund",
       "page": 113,
@@ -9375,8 +8907,6 @@
     "parent": {
       "id": "nordland"
     },
-    "prefix": null,
-    "suffix": null,
     "source": {
       "book": "salzenmund",
       "page": 113,
@@ -9425,8 +8955,6 @@
     "parent": {
       "id": "nordland"
     },
-    "prefix": null,
-    "suffix": null,
     "source": {
       "book": "salzenmund",
       "page": 113,
@@ -9485,8 +9013,6 @@
     "parent": {
       "id": "nordland"
     },
-    "prefix": null,
-    "suffix": null,
     "source": {
       "book": "salzenmund",
       "page": 113,
@@ -9529,8 +9055,6 @@
     "parent": {
       "id": "nordland"
     },
-    "prefix": null,
-    "suffix": null,
     "source": {
       "book": "salzenmund",
       "page": 113,
@@ -9575,8 +9099,6 @@
     "parent": {
       "id": "nordland"
     },
-    "prefix": null,
-    "suffix": null,
     "source": {
       "book": "salzenmund",
       "page": 113,
@@ -9614,8 +9136,6 @@
     "type": "locations",
     "label": "Sylvanie",
     "parent": null,
-    "prefix": null,
-    "suffix": null,
     "source": {
       "book": "sylvania",
       "page": 11,
@@ -9629,8 +9149,6 @@
     "parent": {
       "id": "sylvanie"
     },
-    "prefix": null,
-    "suffix": null,
     "taille": 3,
     "provenanceDeLaTaille": {
       "source": {
@@ -9685,8 +9203,6 @@
     "parent": {
       "id": "sylvanie"
     },
-    "prefix": null,
-    "suffix": null,
     "source": {
       "book": "sylvania",
       "page": 11,
@@ -9735,8 +9251,6 @@
     "parent": {
       "id": "sylvanie"
     },
-    "prefix": null,
-    "suffix": null,
     "source": {
       "book": "sylvania",
       "page": 11,
@@ -9785,8 +9299,6 @@
     "parent": {
       "id": "sylvanie"
     },
-    "prefix": null,
-    "suffix": null,
     "source": {
       "book": "sylvania",
       "page": 11,
@@ -9830,8 +9342,6 @@
     "parent": {
       "id": "sylvanie"
     },
-    "prefix": null,
-    "suffix": null,
     "source": {
       "book": "sylvania",
       "page": 11,
@@ -9875,8 +9385,6 @@
     "parent": {
       "id": "sylvanie"
     },
-    "prefix": null,
-    "suffix": null,
     "source": {
       "book": "sylvania",
       "page": 11,
@@ -9925,8 +9433,6 @@
     "parent": {
       "id": "sylvanie"
     },
-    "prefix": null,
-    "suffix": null,
     "source": {
       "book": "sylvania",
       "page": 11,
@@ -9970,8 +9476,6 @@
     "parent": {
       "id": "sylvanie"
     },
-    "prefix": null,
-    "suffix": null,
     "source": {
       "book": "sylvania",
       "page": 11,
@@ -10026,8 +9530,6 @@
     "parent": {
       "id": "sylvanie"
     },
-    "prefix": null,
-    "suffix": null,
     "source": {
       "book": "sylvania",
       "page": 11,
@@ -10076,8 +9578,6 @@
     "parent": {
       "id": "sylvanie"
     },
-    "prefix": null,
-    "suffix": null,
     "source": {
       "book": "sylvania",
       "page": 11,
@@ -10128,8 +9628,6 @@
     "parent": {
       "id": "sylvanie"
     },
-    "prefix": null,
-    "suffix": null,
     "source": {
       "book": "sylvania",
       "page": 11,
@@ -10167,8 +9665,6 @@
     "parent": {
       "id": "sylvanie"
     },
-    "prefix": null,
-    "suffix": null,
     "source": {
       "book": "sylvania",
       "page": 11,
@@ -10219,8 +9715,6 @@
     "parent": {
       "id": "sylvanie"
     },
-    "prefix": null,
-    "suffix": null,
     "source": {
       "book": "sylvania",
       "page": 11,
@@ -10264,8 +9758,6 @@
     "parent": {
       "id": "sylvanie"
     },
-    "prefix": null,
-    "suffix": null,
     "source": {
       "book": "sylvania",
       "page": 11,
@@ -10310,8 +9802,6 @@
     "parent": {
       "id": "sylvanie"
     },
-    "prefix": null,
-    "suffix": null,
     "source": {
       "book": "sylvania",
       "page": 11,
@@ -10366,8 +9856,6 @@
     "parent": {
       "id": "sylvanie"
     },
-    "prefix": null,
-    "suffix": null,
     "source": {
       "book": "sylvania",
       "page": 11,
@@ -10411,8 +9899,6 @@
     "parent": {
       "id": "sylvanie"
     },
-    "prefix": null,
-    "suffix": null,
     "source": {
       "book": "sylvania",
       "page": 11,
@@ -10456,8 +9942,6 @@
     "parent": {
       "id": "sylvanie"
     },
-    "prefix": null,
-    "suffix": null,
     "source": {
       "book": "sylvania",
       "page": 11,

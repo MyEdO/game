@@ -5,7 +5,7 @@
  * flottant et le cadrage caméra : `kind` (type d'événement) + `actorId`/`targetId` + `entree`
  * (`EntreeDuJournal`, rédigée par l'hôte). L'icône et l'importance se déduisent du `kind`, jamais de mots-clés.
  */
-import { conditionSeverity } from '../engine/conditions';
+import { conditionSeverity } from '../engine/pionsDEtat';
 import { entreeDeGeste, type CampDuJet, type Designe, type EntreeDuJournal, type GesteJoue } from '../engine/journal';
 import type { ActionId } from '../data/index';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';

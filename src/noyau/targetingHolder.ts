@@ -19,7 +19,7 @@ import { incantationEnCours, type Sequences } from './etapeDIncantation';
 import type { IncantationEnCours } from './pendings/incantation';
 
 /** La zone EN POSE — le gabarit qui suit le curseur, et la fenêtre qui l'a ouverte. Choix de source
- *  seul : libellé, ancre et portée se projettent dans `combat/incantation.placingZoneOf`. */
+ *  seul : libellé, ancre et portée se projettent dans `combat/poseDuSort.placingZoneOf`. */
 export type ZoneEnPose =
   | { source: 'incantation'; cast: IncantationEnCours; zone: NonNullable<IncantationEnCours['zone']> }
   | { source: 'siege'; aim: NonNullable<Jeu['pendingSiegeAim']> }
@@ -90,7 +90,9 @@ export type TargetingHolder = NonNullable<Porteur>;
 
 /** Les `pending*` HORS-modale qui peuvent tenir le ciblage carte : l'IMAGE des deux projections
  *  ci-dessus, chaque membre produit par un genre ou une source de zone. Un détenteur neuf s'ajoute
- *  dans une projection, jamais ici. */
+ *  dans une projection, jamais ici.
+ * @internal
+ */
 export const TARGETING_HOLDERS: readonly TargetingHolder[] = [
   ...Object.values(PORTEUR_PAR_GENRE),
   ...Object.values(PORTEUR_PAR_ZONE),
@@ -119,7 +121,7 @@ export function coupFerme(s: Partial<Jeu>): boolean {
 
 /** Une fenêtre retient-elle le clic du champ ? Vrai tant qu'une surface partagée tient la main (`surfaceTientLaMain`), sauf si ce clic
  *  est le geste qu'elle attend : un ciblage de carte (`detenteurDuCiblage`), ou, sans modale, la fenêtre qui le nomme (`HorsModalDef.verbes`).
- *  Lu par `cliquerLaCase` et par `combatantClickActs`. MyEdO/game#5142 */
+ *  Lu par `cliquerLaCase`. MyEdO/game#5142 */
 export function champTenu(s: Jeu): boolean {
   if (!surfaceTientLaMain(s) || detenteurDuCiblage(s)) return false;
   return !!modaleActive(s) || !(HORS_MODAL as readonly HorsModalDef[]).some((d) => d.verbes?.includes('cliquerLaCase') && pendingOuvert(s[d.pendingKey]));

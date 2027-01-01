@@ -13,12 +13,13 @@ import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeT
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { miscastTableRows } from '../engine/miscast';
 import type { Combatant } from '../engine/types';
-import { testScene } from '../scenes/test-fixture';
-import { castNearCorruption } from './combat/finDeCombat';
+import { testScene } from '../scenes/scene.testkit';
+import { castNearCorruption } from './combat/contagionsDeFin';
 import { checkFocusInterruption } from './combat/focalisation';
 import { heroFaceAUnEnnemi } from './combatDeTest.testkit';
 import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';
 import { incantationEnCours } from './etapeDIncantation';
+import { poserLInventaire } from '../engine/items/pose';
 
 const VDM = 'magie-vdm-incantation';
 const SORCELLERIE = 'magie-sorcellerie';
@@ -260,9 +261,9 @@ describe('le lanceur et sa propre Influence malveillante (VDM 10 l.159-163 ; CRB
     const { H, E } = faceAuCorrompu();
     expect(castNearCorruption(g, E)).toBe(false);
     expect(castNearCorruption(g, H)).toBe(true);
-    E.items = [objetDeTest('malepierre-brute')];
+    poserLInventaire(E, [objetDeTest('malepierre-brute')]);
     expect(castNearCorruption(g, E)).toBe(true);
-    E.items = [];
+    poserLInventaire(E, []);
     banc.setState({ flags: { corruption: true } });
     expect(castNearCorruption(g, E)).toBe(true);
   });

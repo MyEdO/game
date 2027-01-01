@@ -1,12 +1,12 @@
 /** Provenance locale, références présentes résolubles et régime documentaire canonique d'un paquet (#2001, #2427),
  *  sur des paquets fabriqués ici et sur le paquet de test ; chaque projet le joue sur ses paquets dans sa suite. */
 import { describe, it, expect } from 'vitest';
-import { parseProject } from './worldMap';
-import { emptyScene } from './monde/scene';
+import { parseProject } from './documentDeProjet';
 import { emptyNarratif } from './monde/campaignNarratif';
 import { flowFromEffects } from './monde/flow';
 import paquetDeTest from '../scenes/fixtures/paquet-de-test.json';
 import { fautesDeProvenance, proseSourcees, type DocDeProvenance, type ProseSourcee } from './provenanceDuPaquet.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 describe('provenance locale, références présentes résolubles et régime documentaire canonique (#2001)', () => {
   it('le paquet de test : provenance locale, références présentes résolubles et régime documentaire canonique', () => {

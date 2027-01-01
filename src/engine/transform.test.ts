@@ -8,7 +8,7 @@ import { effectiveMovement } from './encumbrance';
 import { endOfRound } from './conditions';
 import { liveMorphRef } from './formeDEmprunt';
 import { hasTraitKey } from './traits/dispatch';
-import { findManeuverById } from '../data';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Combatant } from './types';
 import { combattantDeTest } from './combattantDeTest.testkit';
@@ -61,7 +61,7 @@ describe('transform / endTransform — Métamorphose Enfant d’Ulric (delta RAW
   });
 
   it('la manœuvre « forme-hybride-ulric » de la donnée octroie Arme (BF +4) et Morsure (BF +3) (MCLB 39 l.18)', () => {
-    const transform = findManeuverById('forme-hybride-ulric')!.effects!.flatMap((e) => (e.flow.kind === 'effet' && e.flow.effet.type === 'ops' ? e.flow.effet.ops : []))
+    const transform = entreeDe('maneuvers', 'forme-hybride-ulric', catalogueDuProcessus())!.effects!.flatMap((e) => (e.flow.kind === 'effet' && e.flow.effet.type === 'ops' ? e.flow.effet.ops : []))
       .find((o) => o.op === 'transform')!;
     const octroi = (id: string) => transform.ops.filter((o) => o.op === 'grantTrait').find((o) => o.trait.id === id)?.trait.value;
     expect(octroi('arme')).toEqual({ sum: [{ bonusOf: 'force' }, 4] });

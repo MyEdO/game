@@ -2,7 +2,7 @@ import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testk
 import { LIVRE_DE_SCENE, LIVRE_DU_PERSONNAGE, PERSONNAGE_DE_SCENE } from './monde/sceneCatalogue.testkit';
 import { HORS_PROJET } from './monde/idsDEntites';
 import { describe, it, expect } from 'vitest';
-import { emptyScene, Scene } from './monde/scene';
+import { Scene } from './monde/scene';
 import { hitAt, EFFECT_ZONE_SEEDS } from './sceneEditLecture';
 import { resizeSel, eraseAt, placeEntity } from './sceneEdit/selection';
 import { addTrigger } from './sceneEdit/entrees';
@@ -10,6 +10,7 @@ import { addRestZone, addEffectZone } from './sceneEdit/zonesDEffet';
 import { addEnemyMember } from './sceneEdit/rencontres';
 import { pasteEntity } from './sceneEdit/copies';
 import { TOUS_CALQUES } from './sceneEdit.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 const NOUVEAU_MEMBRE = 'autre-personnage-de-scene-test';
 const CAT = catalogueDeTest({

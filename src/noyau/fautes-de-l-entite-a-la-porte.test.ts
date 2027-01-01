@@ -2,8 +2,10 @@
  * La porte dit la faute d'une entité de scène et les carrières ouvertes à une espèce, sous un catalogue passé
  * (MyEdO/game#5745).
  */
+import { cheminLisible } from '../data/schemas/validate';
+import { careersForSpecies } from '../data/schemas/catalogue/carrieresAleatoires';
 import { describe, expect, it } from 'vitest';
-import { careersForSpecies, cheminLisible, entreeDe, fautesDeLEntite, type Faute } from './index';
+import { entreeDe, fautesDeLEntite, type Faute } from './index';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { FICHE_DE_HEROS_DE_TEST } from '../data/schemas/grammaire/ficheDeHeros.testkit';

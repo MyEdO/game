@@ -1,15 +1,15 @@
 import { issueDeMarge } from '../engine/issueDeTest';
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { fireTriggers } from './triggeredEffects';
+import { fireTriggers } from './declenchement';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { seedBattleRng } from './battleRng';
-import { emptyScene } from './monde/scene';
 import { resolveRecoverTest } from './combat/recover';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { qualiteDeFixture } from '../engine/bouclierDuCrb.testkit';
 import type { Combatant, Weapon } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 /**
  * Filets (Le Zoo Impérial p.29, issue #84) : « Si un gobelin réussit une attaque avec son filet, sa

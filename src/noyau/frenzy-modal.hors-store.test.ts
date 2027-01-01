@@ -6,7 +6,7 @@ import { isFrenzied, PSY } from '../engine/psychology';
 import { jouerUnReglage } from '../hote/reglages';
 import { jetsEnVue } from './jetsEnVue';
 import { heroFaceAUnEnnemi } from './combatDeTest.testkit';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { seedBattleRng } from './battleRng';
 import { applyOps } from '../engine/ops';
 import { opPsy } from '../engine/psych/opsPsy';

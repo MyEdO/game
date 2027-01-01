@@ -7,7 +7,8 @@
 import { describe, expect, it } from 'vitest';
 import { bibliothequeDe, composer, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import { attackModifiers, combatBaseValue } from '../engine/combat';
+import { attackModifiers } from '../engine/modificateursDAttaque';
+import { combatBaseValue } from '../engine/modeDeCombat';
 import { combattantDeTest, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
 import { CORPS_A_CORPS, QUALITES_D_ARME, REGLE_AA_ARMEMENT, REGLES_DU_COMBAT } from '../engine/armesDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -21,7 +22,7 @@ import { weaponContextOf } from './combat/arme';
 import { nomDe } from '../engine/nom';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { parryWeaponOf } from './combat/oppositionDuCoup';
-import type { BattleState } from './etat';
+import type { BattleState } from './etatDeBataille';
 import type { JeuDuNoyau } from './machinerieDuNoyau';
 
 type Groupe = Extract<NonNullable<LivreDeTest['weaponGroups.json']>[number], { kind: 'weapon' }>;

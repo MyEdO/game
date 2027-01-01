@@ -17,7 +17,7 @@ import { entiteFootTiles } from './monde/footprint';
 import type { RectDeCases } from '../data/schemas/grammaire/valeurs/plan';
 import { heightAt, rectJouable, solPraticable, tileAt, type Scene, type SceneEntity } from './monde/scene';
 import { memoByRefDeps } from './monde/sceneMemo';
-import { isSheltered, shelterField } from './monde/volume/toits';
+import { isSheltered, shelterField } from './monde/volume/abris';
 import { terrainOpaque } from './monde/terrain';
 import { poserLesNavires } from './planDeNavire';
 import { putLayer, resizeGrid } from './sceneEdit/terrain';

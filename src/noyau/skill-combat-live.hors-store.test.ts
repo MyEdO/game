@@ -4,15 +4,14 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { bibliothequeDe, composer } from '../data/schemas/catalogue/catalogue';
-import { offresDeLActif } from './actionRegistry';
+import { offresDeLActif } from './verbesDeLaBarre';
 import { fenetreDeDefense } from './fenetreDeDefense';
 
-import type { BattleState } from './etat';
+import type { BattleState } from './etatDeBataille';
 import { createHero } from '../engine/character';
-import { emptyScene } from './monde/scene';
 import { seedBattleRng } from './battleRng';
 import type { Combatant } from '../engine/types';
-import { combatValue } from '../engine/combat';
+import { combatValue } from '../engine/modeDeCombat';
 import { skillBaseValue } from '../engine/skills';
 import { skillAdvantageCap } from '../engine/skillCombatApps';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
@@ -20,6 +19,7 @@ import { PASSE } from './laissezPasser.testkit';
 import { testAvec, testOuvert } from './testDeScene.testkit';
 import { defenseEnCours } from './combat/oppositionDuCoup';
 import { idDeLaDefense, monterLaDefense } from './defenseReactive.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 const documents = livreDe(catalogueDuBanc());
 const cat = catalogueDeTest(documents);

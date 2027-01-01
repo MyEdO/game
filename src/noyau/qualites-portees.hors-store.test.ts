@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { qualiteDeFixture } from '../engine/bouclierDuCrb.testkit';
-import type { AttackResult } from '../engine/combat';
+import type { AttackResult } from '../engine/modeDeCombat';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
@@ -12,9 +12,9 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { seedBattleRng } from './battleRng';
 import { emitCombatEvent } from './combatEvents';
 import { applyAttackResult } from './combat/toucheDuCoup';
-import { emptyScene } from './monde/scene';
 import { effectSourcesOf } from './triggeredEffects';
 import { PASSE } from './laissezPasser.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 const effet = (trigger: string, on: string, ...etats: string[]) => ({
   trigger, on, flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: etats.map((id) => ({ op: 'condition', id: { id } })) } },

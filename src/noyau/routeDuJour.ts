@@ -6,7 +6,7 @@ import { dayIndex } from '../engine/clock';
 import { applyTravelFatigue, type TravelMode } from '../engine/travel';
 import { entreeOfferteDe } from '../data/schemas/catalogue/catalogue';
 import { touchActors } from './combatOrParty';
-import { baseHoursPerDay } from './travelFlow';
+import { baseHoursPerDay } from './devisDeTrajet';
 import { fatigueSesVoyageurs } from './voyageursDuTrajet';
 
 /** Les heures de voyage déjà faites un jour, à pied, en selle et en véhicule (absentes : aucune), et si sa marche forcée est testée. */

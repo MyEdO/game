@@ -10,16 +10,18 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { runCombatHooks, type CombatHookCtx } from './combatHooks';
 import { applyOps } from '../engine/ops';
 import { declarerLesSorties } from '../engine/sortiesDeTest.testkit';
-import { offresDeLActif } from './actionRegistry';
+import { offresDeLActif } from './verbesDeLaBarre';
 
 import { zonesDeLEtat } from '../hote/ecran.testkit';
 import { createHero } from '../engine/character';
-import { hasCondition, poserLEtat } from '../engine/conditions';
-import { testScene } from '../scenes/test-fixture';
+import { hasCondition } from '../engine/conditions';
+import { poserLEtat } from '../engine/poseDesEtats';
+import { testScene } from '../scenes/scene.testkit';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { faitsDe } from '../engine/faits';
 import type { Combatant } from '../engine/types';
 import type { EntreeDuJournal } from '../engine/journal';
+import { poserLesBlessures } from '../engine/characteristics';
 
 declarerLesSorties({ inconscient: [{ op: 'condition', id: { id: 'assourdi' } }] });
 
@@ -39,7 +41,7 @@ function preparer(): Combatant {
   banc.abandonner();
   const b = banc.getState().battle!;
   const H = b.combatants.find((c) => c.camp === 'groupe')!;
-  H.wounds = blessuresDeBase(200, 200, H);
+  poserLesBlessures(H, blessuresDeBase(200, 200, H));
   H.resolve = 1;
   applyOps(H, [{ op: 'condition', id: { id: 'inconscient' }, value: 1, carried: true, durationRounds: DUREE }], { auteurId: null, idNeuf: idsDeTest, source: { kind: 'sort', id: 'effet-de-fixture' } });
   banc.setState({ battle: { ...b, turn: b.order.indexOf(H.id) }, pendingCascade: null, pendingLogQueue: [] });
@@ -76,6 +78,7 @@ describe('Détermination contre un Inconscient porté (LDB 16 l.117, LDB 17 l.61
       { sorte: 'fait', fait: { genre: 'reserve', cible: h.id, camp: 'groupe', champ: 'resolve', valeur: -1, total: 0 }, nom: 'H', source: { entite: { kind: 'action', id: 'determination-etat' } } },
       { sorte: 'fait', fait: { genre: 'etat', cible: h.id, camp: 'groupe', id: 'inconscient', porte, valeur: -1 }, nom: 'H' },
       expect.objectContaining({ sorte: 'fait', fait: { genre: 'etat', cible: h.id, camp: 'groupe', id: 'assourdi', valeur: 1 } }),
+      { sorte: 'fait', fait: { genre: 'effet', cible: h.id, camp: 'groupe', effetActif: { libelle: 'Détermination (conscience)' }, valeur: 1, duree: { rounds: 1 } }, nom: 'H' },
     ]);
 
     const lignes = finDeRound();

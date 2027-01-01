@@ -283517,7 +283517,11 @@
       "x": 91.89,
       "y": 68.19
      }
-    ]
+    ],
+    "savoir": "ostermark",
+    "provenanceDuSavoir": {
+     "maison": "Mordheim est en Ostermark."
+    }
    },
    {
     "id": "hors-les-murs-nord",
@@ -283545,7 +283549,11 @@
       "x": 48.97,
       "y": 6.47
      }
-    ]
+    ],
+    "savoir": "ostermark",
+    "provenanceDuSavoir": {
+     "maison": "Mordheim est en Ostermark."
+    }
    },
    {
     "id": "hors-les-murs-ouest",
@@ -283573,7 +283581,11 @@
       "x": 8.79,
       "y": 43.67
      }
-    ]
+    ],
+    "savoir": "ostermark",
+    "provenanceDuSavoir": {
+     "maison": "Mordheim est en Ostermark."
+    }
    },
    {
     "id": "hors-les-murs-sud",
@@ -283601,7 +283613,11 @@
       "x": 58.89,
       "y": 75.15
      }
-    ]
+    ],
+    "savoir": "ostermark",
+    "provenanceDuSavoir": {
+     "maison": "Mordheim est en Ostermark."
+    }
    },
    {
     "id": "zone-porte-sud",

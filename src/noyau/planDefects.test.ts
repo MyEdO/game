@@ -7,7 +7,7 @@ import { catalogueDuBanc } from './banc.testkit';
  */
 import { describe, expect, it } from 'vitest';
 import { type Scene, type SceneEffectZone, type WallSeg } from './monde/scene';
-import { reliefEtToitureDeTest } from '../scenes/test-fixture';
+import { reliefEtToitureDeTest } from '../scenes/scene.testkit';
 import {
   auditFacade,
   auditStairwells,

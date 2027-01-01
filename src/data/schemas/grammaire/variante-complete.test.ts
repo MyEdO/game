@@ -9,8 +9,9 @@ import { z } from 'zod';
 import { schema as talentsSchema } from '../defs/personnages/talents';
 import { nommerChamps } from './meta';
 import { variantOf } from './valeurs/variantes';
-import { schema as etatsSchema, VARIANT_RESOLVED_FIELDS as CHAMPS_D_ETAT } from '../defs/combat/etats';
-import { schema as psychologiesSchema, VARIANT_RESOLVED_FIELDS as CHAMPS_DE_PSYCHOLOGIE } from '../defs/sante/psychology';
+import { schema as etatsSchema } from '../defs/combat/etats';
+import { schema as psychologiesSchema } from '../defs/sante/psychology';
+import { champsDeVariante } from './variantes.testkit';
 import { parserSousCatalogue } from '../catalogue/references';
 import { catalogueDuProcessus } from '../../catalogueDuProcessus';
 import { entreeEffective } from '../../../engine/variantes';
@@ -20,7 +21,7 @@ const cat = catalogueDuProcessus();
 const ENVELOPPE = ['desc', 'descRef', 'source', 'alsoIn', 'maison'];
 /** Chaque champ exigé d'une variante de `champs`, déclaré absent. */
 const vide = (champs: readonly string[]) => tableTotale(champs.filter((k) => !ENVELOPPE.includes(k)), () => null);
-const varianteDEtat: Record<string, unknown> = { when: { coeur: '5e' }, source: { book: 'core-rulebook-5e', page: 1 }, ...vide(CHAMPS_D_ETAT), nonCumulable: true };
+const varianteDEtat: Record<string, unknown> = { when: { coeur: '5e' }, source: { book: 'core-rulebook-5e', page: 1 }, ...vide(champsDeVariante(etatsSchema)), nonCumulable: true };
 const etat = (variante: Record<string, unknown>) => [{
   id: 'x', type: 'etats', label: 'X', desc: 'x', source: { book: 'livre-de-base', page: 1 }, marqueCouleur: '#ffffff', perStack: true,
   variants: [variante],
@@ -42,7 +43,7 @@ describe('variante complète', () => {
       id: 'x', type: 'psychology', label: 'X', desc: 'x', source: { book: 'guide-frenchy', page: 1 }, marqueCouleur: '#ffffff', rendu: null,
       variants: [variante],
     }];
-    const complete: Record<string, unknown> = { when: { coeur: '5e' }, source: { book: 'core-rulebook-5e', page: 1 }, ...vide(CHAMPS_DE_PSYCHOLOGIE), pasDeGainDElan: true };
+    const complete: Record<string, unknown> = { when: { coeur: '5e' }, source: { book: 'core-rulebook-5e', page: 1 }, ...vide(champsDeVariante(psychologiesSchema)), pasDeGainDElan: true };
     expect(messages(parserSousCatalogue(psychologiesSchema, psy(complete), cat))).toBe('');
     const { stake: _stake, ...incomplete } = complete;
     expect(messages(parserSousCatalogue(psychologiesSchema, psy(incomplete), cat))).toContain('variante incomplète : déclare stake');

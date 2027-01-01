@@ -4,9 +4,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { bourseOf, withBourseMoney } from '../engine/bourse';
 import { toBrass } from '../engine/money';
 import { ditParLAppel } from '../noyau/banc.testkit';
-import { etatInitialDuJeu } from '../noyau/etat';
 import { creerPartie, type Partie } from '../noyau/partie';
-import { emptyScene } from '../noyau/monde/scene';
 import { validerLeLotDeDes } from '../noyau/cargaison.testkit';
 import { tirerSansEffet } from '../noyau/interlude.testkit';
 import { placeServiceMerchantId, type PlaceService } from '../noyau/worldMap';
@@ -18,6 +16,8 @@ import { fenetreADessiner } from './gestes';
 import { projeter } from './projection';
 import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { avecLaPosition } from '../noyau/compagnies';
+import { etatInitialDuJeu } from '../noyau/etatInitial';
+import { emptyScene } from '../noyau/monde/sceneNeuve';
 
 const LIEU = lieuDeTest('bourg');
 const FORGE = { id: etablissementDeTest('forge'), kind: { id: 'forgeron' }, label: 'Forge du Bourg' } satisfies PlaceService;

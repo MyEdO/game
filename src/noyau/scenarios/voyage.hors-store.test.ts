@@ -3,6 +3,7 @@ import { describe, it, beforeEach, expect, afterEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { seedBattleRng } from '../../noyau/battleRng';
 import { distributeCredit } from '../../noyau/bourseFlow';
+import { SOURCE_DE_TEST } from '../../noyau/bourse.testkit';
 import { interludeCatalog } from '../interlude/catalogue';
 import { draineCascade, naitreDOffice, type PoseDe } from '../../noyau/cascade.testkit';
 import { AUTHOR_PERIL_KIND } from '../../noyau/authorPerils';
@@ -68,7 +69,7 @@ describe('16-voyage — intégration Voyage par Étapes', () => {
     banc.getState().fixerLeGroupe(scenario.construire(idsDeTest, banc.getState().catalogue).party);
     // La LONGUE route part du hameau : on entre à p-hameau pour la prendre en diligence.
     banc.getState().chargerLeProjet({ scenes: [scenarioConstruit.scene, ...(scenarioConstruit.extraScenes ?? [])], entryId: 'test-voyage-hameau', worldMap: scenarioConstruit.worldMap!, projet: null });
-    if (scenario.money) distributeCredit(banc.getState, banc.setState, scenario.money); // bourses du groupe (SOCLE POSSESSIONS #531)
+    if (scenario.money) distributeCredit(banc.getState, banc.setState, scenario.money, SOURCE_DE_TEST); // bourses du groupe (SOCLE POSSESSIONS #531)
     banc.getState().partirEnVoyage('r-longue', 'diligence', { classeId: 'exterieur' });
     const plan = banc.getState().travelPlan;
     expect(plan?.vehicle?.bodyShape).toBe('vehicule'); // diligence E45/B50

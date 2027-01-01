@@ -45,7 +45,7 @@ const heros = (over: Partial<Combatant> = {}) => combattantDeTest({ id: 'h1', la
 describe('l’emplacement de carrière au choix désigné (LDB 09 l.34-44 ; CRB 045 l.25)', () => {
   const niveaux = () => levelsForCareer(CARRIERE, CATALOGUE);
 
-  /** MUTATION : `competence` et `talent` intervertis dans `designerLeCreneau` (`partyFlow.ts`) — rouge. */
+  /** MUTATION : `competence` et `talent` intervertis dans `designerLeCreneau` (`progressionDuHeros.ts`) — rouge. */
   it('C11a — Compétence : `[E(designation creneau competence)]`', () => {
     const h = heros();
     banc.setState({ party: [h] });

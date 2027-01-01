@@ -7,24 +7,26 @@
 import { describe, expect, it, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
-import { emptyScene } from './monde/scene';
 import { seedBattleRng } from './battleRng';
 import { tablesPosees } from './tablesPosees';
 import { draineCascade } from './cascade.testkit';
 import { areGrappling } from '../engine/grapple';
 import { armesDuProfil } from '../engine/creatureEquip';
-import { poserLEtat, projeterLesEtats } from '../engine/conditions';
+import { poserLEtat } from '../engine/poseDesEtats';
+import { projeterLesEtats } from '../engine/conditions';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import { elanFixe } from '../engine/elan.testkit';
 import { isEngagedWith } from '../engine/engagement';
 import { creatureAttacks } from '../engine/creatureAttacks';
-import { availableAttacks, refusDeCibleDeManoeuvre, resolveManeuver } from './combatManeuvers';
+import { availableAttacks } from './effetsDeManoeuvre';
+import { refusDeCibleDeManoeuvre, resolveManeuver } from './combatManeuvers';
 import { refusDAttaque } from './targetingModes';
 import { distanceDeContact } from './monde/footprint';
 import type { Combatant } from '../engine/types';
 import type { ManeuverDef } from '../data';
 import { PASSE } from './laissezPasser.testkit';
 import { voileDuLieu } from './meteoDuLieu';
+import { emptyScene } from './monde/sceneNeuve';
 
 const SOURCE = { book: 'livre-de-base', page: 1 } as const;
 const LANGUE: ManeuverDef = {

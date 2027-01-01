@@ -19,9 +19,10 @@ import { chargerLaSave, exporterLaSauvegarde, lireSave, snapshotSave } from './p
 import type { Banc } from './banc.testkit';
 import { findTrappingById } from '../data';
 import { ID_DE_LA_COMPAGNIE_DU_GROUPE } from './compagnies';
-import { optionsDeTroc, sellRefusal } from './merchantFlow';
+import { sellRefusal } from './merchantFlow';
 import { idDeLIncantation } from './incantation.testkit';
 import { incantationEnCours } from './etapeDIncantation';
+import { optionsDeTroc } from './troc';
 
 const objet = (id: string, plus: Partial<ItemInstance> = {}): ItemInstance => ({ ...itemFromTrappingById(id, idsDeTest)!, uid: id, ...plus });
 const porteur = (...items: ItemInstance[]): Partial<Combatant> => ({ items });

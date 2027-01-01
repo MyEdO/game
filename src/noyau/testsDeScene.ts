@@ -3,32 +3,24 @@ import { itemCapability } from '../engine/capabilities';
 import { elanAuPlafond, gainDeLaCompetence } from '../engine/skillCombatApps';
 import { entreeDeCompte, type EntreeDuJournal } from '../engine/journal';
 import { entreeDeFait, faitDObjet } from '../engine/faits';
+import { direLElan } from '../engine/elan';
+import type { EffectSource } from '../engine/types';
 import { objetTenu } from '../engine/items/gabarit';
 import { retirerLesUnites } from '../engine/items/inventaire';
 import { runFlow } from './effets/effets';
 import { applyLeafOps } from './effets/ops';
-import { isOutOfAction } from '../engine/conditions';
+import { isOutOfAction } from '../engine/poseDesEtats';
 import { cloturer, comptePorteursDeSuite } from './effets/suites';
 import { drainPendingLog } from './effets/journal';
 import { jouerFlowEntier, MAIN_RENDUE } from './effets/marche';
 import { TEST_DE_SCENE } from './effets/testDuFlux';
-import { jouerLIssueChoisie, jouerLIssueDuTest } from './triggeredEffects';
+import { jouerLIssueChoisie, jouerLIssueDuTest } from './declenchement';
 import { touchActors } from './combatOrParty';
-import { evDuGeste, journaliser, prolonger } from './combatLog';
+import { evDuGeste, evLines, journaliser, prolonger } from './combatLog';
 import { nomDe } from '../engine/nom';
-import {
-  bandeDuTestEtendu,
-  buildBand,
-  idDansLaSequence,
-  openSequence,
-  participantsDuJet,
-  rangeeDuRoundSuivant,
-  rangeeSurLaVoie,
-  rangeesAVoies,
-  libelleDuTeste,
-  rangeesDuTestEtendu,
-  type BandRowsSpec,
-} from './rollSeam';
+import { bandeDuTestEtendu, participantsDuJet, rangeeDuRoundSuivant, rangeesAVoies, rangeesDuTestEtendu } from './jetDeGroupe';
+import { buildBand, rangeeSurLaVoie, type BandRowsSpec } from './bandes';
+import { idDansLaSequence, openSequence, libelleDuTeste } from './rollSeam';
 import { progresDuRound } from './progresEtendu';
 import { SEQUENCE_HARD_MAX_ROUNDS } from './sequenceContract';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
@@ -36,8 +28,9 @@ import { issueDeTest, type IssueDeTest } from '../engine/issueDeTest';
 import { estJete } from '../engine/tests';
 import { entrepris } from './gardesDuTest';
 import { t } from '../i18n';
+import { poserLaCourante } from './jetDeLEtape';
 import { jouerLesClotures } from './effets/suites';
-import { poserLaCourante, porteurDuJetDeGroupe } from './cascade';
+import { porteurDuJetDeGroupe } from './cascade';
 import { tablesPosees, type FragmentDeTables, type PartDeTable } from './tablesPosees';
 import { armesDEnfoncement, bilanDuRound, testDEnfoncement } from './enfoncerUnePorte';
 import { refuserGeste } from './refusVisible';
@@ -50,8 +43,7 @@ import { chuteSurEchecDEscalade, type EscaladeEnAttente } from './monde/climbMov
 import { campGain } from './combat/advantagePool';
 import { gravir } from './combat/paroi';
 import { markActed } from './combat/tourPilote';
-import { reprendreTestSubi } from './combat/triggeredTest';
-import { avecLesParticipants, avecLaTestee } from '../engine/brancheDuTest';
+import { reprendreTestSubi } from './combat/testsSubis';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import { garanti } from '../lib/garanti';
 import { diviseurDeReparation } from '../engine/repair';
@@ -70,6 +62,7 @@ import { testeDeLaCle } from '../engine/skills';
 import { mainsNuesDe } from '../engine/items/armesDuPorteur';
 import { recapDe } from './recapLine';
 import { dataLabel } from '../data/schemas/dataLabel';
+import { avecLaTestee, avecLesParticipants } from '../engine/brancheDuTest';
 
 /** Le genre d'étape d'un Round de Test étendu, et d'un Round à enfoncer une porte. */
 const TEST_ETENDU = 'testEtendu';
@@ -206,6 +199,9 @@ function denouerLEscalade(get: Get, set: Set, actorId: string, escalade: Escalad
 /** Les genres d'étape que ce module applique (table `appliers`). */
 export const GENRES_D_ETAPE = [TEST_DE_SCENE, TEST_ETENDU, ENFONCER_LA_PORTE] as const;
 
+/** L'Action qui assure son avantage, que nomment son geste et l'élan qu'elle donne. */
+const AVANTAGE: EffectSource = { kind: 'action', id: 'avantage' };
+
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
 export const TABLES = {
   appliers: {
@@ -228,9 +224,9 @@ export const TABLES = {
       const battle = gain ? get().battle : null;
       if (gain && battle) {
         const c = inBattleId(battle, gain.combatantId);
-        if (c && issue.reussi && !elanAuPlafond(c, gain.cap, get().catalogue)) campGain(get, c, gainDeLaCompetence(result.sl, get().catalogue), 'contenu');
+        const gagne = c && issue.reussi && !elanAuPlafond(c, gain.cap, get().catalogue) ? campGain(get, c, gainDeLaCompetence(result.sl, get().catalogue), 'contenu') : null;
         const b = markActed(get, set);
-        set({ battle: { ...b, action: null, log: c ? prolonger(get(), b.log, [evDuGeste('information', { id: c.id, nom: nomDe(c) }, { verbe: 'joue', entite: { kind: 'action', id: 'avantage' } })]) : b.log } });
+        set({ battle: { ...b, action: null, log: c ? prolonger(get(), b.log, [evDuGeste('information', { id: c.id, nom: nomDe(c) }, { verbe: 'joue', entite: AVANTAGE }), ...evLines(direLElan(c, gagne, AVANTAGE), 'detail', c.id)]) : b.log } });
       }
       const laTestee = (branche: Flow): Flow => (step.teste && !('puissance' in step.teste) ? avecLaTestee(branche, step.teste) : branche);
       const chute = escalade && step.meta?.gardes !== 'manquees' ? denouerLEscalade(get, set, hero.id, escalade, issue, result.roll) : undefined;

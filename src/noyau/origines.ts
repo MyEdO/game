@@ -1,5 +1,6 @@
-import { evalCondition, refusDAcces, type ConditionCtx } from '../engine/flowCore';
-import type { RaisonDuRefus } from '../engine/journal';
+import { evalCondition, type ConditionCtx } from '../engine/conditionsDuFlux';
+import { refusDAcces } from '../engine/flowCore';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { catalogueDu } from '../engine/catalogueDu';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Origine } from '../data/schemas/defs-scenes/narratif';
@@ -7,7 +8,8 @@ import { conditionCtxDe } from './bourseFlow';
 import type { Jeu } from './etat';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
-import { apercuDuHeros, carrieresOffertes, especesOffertes, newDraft, withCareer, withSpecies, type CreatorDraft } from './creation/brouillon';
+import { apercuDuHeros } from './creation/choixDuBrouillon';
+import { carrieresOffertes, especesOffertes, newDraft, withCareer, withSpecies, type CreatorDraft } from './creation/tiragesDuBrouillon';
 import type { Combatant } from '../engine/types';
 
 /** Une origine de la campagne devant le groupe ou un candidat : ce qui la lui ferme (`refusDAcces`, `null` : ouverte), et le

@@ -5,11 +5,12 @@
 import { z } from 'zod';
 import { listeSansCle } from './liste-sans-cle';
 import { conditionSchema } from './mecanique/conditions';
-import { executeesDe, mecaniqueDe } from './mecanique/opsRecursives';
+import { mecaniqueDe } from './mecanique/declarationsRecursives';
 import { metaDesChamps, nommerChamps } from './meta';
 import { ref } from './ref';
 import { diceSpecSchema } from './valeurs/des';
 import { chanceSurCentSchema, plageOuverteSchema } from './valeurs/plages';
+import { executeesDe } from './mecanique/opsPorteuses';
 
 /** Les ops que la rangée choisie octroie : `appliquerLesOpsDeNaissance`, puis `appliquerLesOptions` au héros assemblé. */
 const opsDeNaissance = () => executeesDe(mecaniqueDe({ 'grantTalent.talent': 'specOuChoixFacultatifs' }).gameOp);

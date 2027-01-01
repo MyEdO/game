@@ -11,11 +11,12 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { avanceEtapeCascade } from './cascade.testkit';
 import { jouerFlowEntier } from './effets/marche';
 import { runFlow } from './effets/effets';
-import { emptyScene, type Scene } from './monde/scene';
+import { type Scene } from './monde/scene';
 import { avecRencontres } from './monde/encounterAuthoring';
 import type { MapRoute, WorldMap } from './worldMap';
 import { lieuDuGroupe } from './worldMap';
 import { checkBattleOver } from './combat/finDeCombat';
+import { emptyScene } from './monde/sceneNeuve';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });

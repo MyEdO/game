@@ -96,9 +96,9 @@ import { listerDossier, parUnitesDeCode } from '../guards/lib/lister.mjs'
 import { BOOKS, readText } from './_lib.mjs'
 import { cleDeSite, ecartDuVolet, phraseDeNaissance, remedeDeNaissance } from '../guards/lib/stock.mjs'
 import { SOUS_LOT, comptesParFamille, lireEntreesDeSite, naissanceEnPlace } from '../guards/lib/stockDeSites.mjs'
+import { estLigneDeTable } from '../../src/data/schemas/source/decoupe/bloc.ts'
+import { estSeparateur } from '../../src/data/schemas/source/decoupe/table.ts'
 import {
-  estLigneDeTable,
-  estSeparateur,
   graphieDeChapitre,
   graphieDuFichier,
   largeurDeChapitre,
@@ -106,7 +106,7 @@ import {
   numeroDuFichier,
   plageDeLigne1,
   titreDuFichier,
-} from '../../src/data/schemas/source/decoupe.ts'
+} from '../../src/data/schemas/source/decoupe/chapitre.ts'
 import { estLigneDeTitre, ouvreSur } from './lib/titres.mjs'
 import {
   decoupeDe,
@@ -329,7 +329,7 @@ export function sitesDuDossier(dir, fichiers, liste = null, sansFolio = false) {
   }
 
   // (8) LARGEUR de numéro hétérogène : dans un dossier, TOUT préfixe a la largeur du plus grand
-  // numéro du dossier (`largeurDeChapitre`, `src/data/schemas/source/decoupe.ts`). Mêlées (`07` et `100`
+  // numéro du dossier (`largeurDeChapitre`, `src/data/schemas/source/decoupe/chapitre.ts`). Mêlées (`07` et `100`
   // côte à côte), le tri lexicographique de n'importe quel listeur ment sur l'ordre des chapitres.
   const numeros = chapitres.map((f) => numeroDuFichier(f.nom))
   if (numeros.length) {

@@ -10,13 +10,12 @@ import { type EntreeDuJournal, entreeDEtapeDuSort, entreeDeConsequencePerdue, en
 import { immuniseAuSort } from '../../engine/traits/dispatch';
 import { auDomaineDuLancement, domaineDuLancement } from '../../engine/grimoire';
 import { nomDe } from '../../engine/nom';
+import { type CastResult, isMagicMissile } from '../../engine/magic';
 import {
-  type CastResult,
   type PorteeDuSort,
   drDuSortContre,
   entreeDIncantation,
   evaluateMissile,
-  isMagicMissile,
   issueDuJetDIncantation,
   modDeZoneContre,
   porteeDuLancement,
@@ -25,7 +24,7 @@ import {
   sousLaResistance,
   spellDRModFor,
   talentSpellDRMod,
-} from '../../engine/magic';
+} from '../../engine/testDeMagie';
 import { type IssueDeTest, issueDeMarge } from '../../engine/issueDeTest';
 import { markAttacked } from '../../engine/engagement';
 import type { LancerDuSort, SortSurLaCible, ToucheDeProjectile } from '../pendings/coup';
@@ -49,29 +48,23 @@ import {
   runCastFlow,
   toucheDuLancer,
 } from './lancer';
-import { clore, objetEnJeu, objetsQueViseLeSort, viseParLeSort } from './incantation';
-import {
-  type AttackResult,
-  coupApplique,
-  jugerLaLocalisation,
-  rateSurLocalisationAbsente,
-  toucheATrancher,
-  toucheAvecPrise,
-  toucheNonIgnoree,
-} from '../../engine/combat';
+import { clore } from './apresLeLancer';
+import { objetEnJeu, objetsQueViseLeSort, viseParLeSort } from './incantation';
+import { type AttackResult } from '../../engine/modeDeCombat';
+import { coupApplique, rateSurLocalisationAbsente, toucheNonIgnoree } from '../../engine/toucheResolue';
+import { jugerLaLocalisation, toucheATrancher, toucheAvecPrise } from '../../engine/combat';
 import { incomingDamageNullified } from '../../engine/mitigation';
 import {
   acquerirLesEtapesDuCoup,
   instantaneAvantLeCoup,
   natureDuCoup,
   plaieSurDegats,
-  planifierLesCritiques,
-  pousserLaNouvelleLocalisation,
   preEncaisser,
   releverLesEtapesDuCoup,
   sortDuCoup,
   sourceDuLancer,
 } from './critique';
+import { planifierLesCritiques, pousserLaNouvelleLocalisation } from './deroulementDesCritiques';
 import {
   destinAvantLesDegats,
   issueNiee,
@@ -86,14 +79,16 @@ import { confierALaFenetre, coupDeLaPerte, retenirLesEffets, sousLeCoup } from '
 import type { CoupSuspendu, DeviationCtx } from '../pendings/critique';
 import { appliquerLesCritiques, applyCoupCritiqueSec, apresLeCritiqueDe, jouerOuConfier, solderLeCoup } from './critiquesDuCoup';
 import type { Applique } from '../../engine/faits';
-import { applyZeroWounds, isOutOfAction } from '../../engine/conditions';
+import { applyZeroWounds } from '../../engine/conditions';
+import { isOutOfAction } from '../../engine/poseDesEtats';
 import { garderLesBlessures } from '../../engine/reportDesBlessures';
 import { checkFocusInterruption } from './focalisation';
 import type { Combatant } from '../../engine/types';
 import { localisationDeLaCoque } from '../../engine/shipBuild';
 import { provenanceDuCoup } from '../planDeNavire';
 import { sortAttaqueSaCible, spellIsOffensive } from '../../engine/polariteDesOps';
-import { evalCondition, spellFlowFor } from '../../engine/flowCore';
+import { evalCondition } from '../../engine/conditionsDuFlux';
+import { spellFlowFor } from '../../engine/flowCore';
 import { auteurDeLaCause } from '../../engine/fortune';
 import { combatConditionCtx } from './flowEval';
 import { slBonus, valeurSansTirage } from '../../engine/formule';

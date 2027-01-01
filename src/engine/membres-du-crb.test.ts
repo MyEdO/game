@@ -3,7 +3,8 @@ import { expect, it } from 'vitest';
 import { composer } from '../data/schemas/catalogue/catalogue';
 import { idDeFixtureSousCatalogue, REGLES_DES_FLUX, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { combattantDeTest } from './combattantDeTest.testkit';
-import { consolidateAmputations, permanentAmputations, poserLesSequelles, tickTraumaRecovery } from './trauma';
+import { consolidateAmputations, permanentAmputations, tickTraumaRecovery } from './evolutionDesTraumas';
+import { poserLesSequelles } from './trauma';
 import { partieDuBrasInutilisable, prosthesisCancels } from './bras';
 import { peutTenter } from './skills';
 import { drDePrise } from './sequellesDuTest';
@@ -12,6 +13,7 @@ import { effectiveMovement } from './encumbrance';
 import type { Combatant, HitLocation, ItemInstance } from './types';
 import { effectiveChar } from './characteristics';
 import { TAILLES_DU_BANC } from './tailles.testkit';
+import { poserLInventaire } from './items/pose';
 
 const source = { book: 'livre-de-base', page: 1 };
 type Fiche = NonNullable<LivreDeTest['traumas.json']>[number];
@@ -73,9 +75,9 @@ it('la prothèse portée rend la Sociabilité que les dents ont prise à la base
   const sociabilite = () => effectiveChar(c, 'sociabilite', cat);
   expect([c.characteristics.sociabilite, sociabilite()]).toEqual([37, 37]);
   c.traumas![0].prosthesis = [{ id: 'dents-du-temoin', cancels: 'all' }];
-  c.items = [{ uid: 'dents', trappingId: 'dents-du-temoin', label: 'Dents du témoin', equipped: true } as ItemInstance];
+  poserLInventaire(c, [{ uid: 'dents', trappingId: 'dents-du-temoin', label: 'Dents du témoin', equipped: true } as ItemInstance]);
   expect([c.characteristics.sociabilite, sociabilite()]).toEqual([37, 40]);
-  c.items[0].equipped = false;
+  c.items![0].equipped = false;
   expect(sociabilite()).toBe(37);
 });
 
@@ -83,7 +85,7 @@ it('une prothèse entraînée rend l’usage du pied, jamais la CC ni l’Agilit
   const c = combattantDeTest({ characteristics: { agilite: 48, 'capacite-de-combat': 35 } });
   perdre(c, 'membre-inferieur-ampute', 'jambeG');
   c.traumas![0].prosthesis = [{ id: 'jambe-du-temoin', cancels: 'movement' }];
-  c.items = [{ uid: 'jambe', trappingId: 'jambe-du-temoin', label: 'Jambe du témoin', equipped: true, prosthesisTrained: true } as ItemInstance];
+  poserLInventaire(c, [{ uid: 'jambe', trappingId: 'jambe-du-temoin', label: 'Jambe du témoin', equipped: true, prosthesisTrained: true } as ItemInstance]);
   expect([effectiveChar(c, 'agilite', cat), effectiveChar(c, 'capacite-de-combat', cat)]).toEqual([38, 25]);
 });
 
@@ -94,9 +96,9 @@ it('une prothèse sert un membre perdu, deux en demandent deux (CRB 098 l.22-26)
   for (const t of c.traumas!) t.prosthesis = [{ id: 'jambe-du-temoin', cancels: 'movement' }];
   const jambe = (uid: string) => ({ uid, trappingId: 'jambe-du-temoin', label: 'Jambe du témoin', equipped: true, prosthesisTrained: true }) as ItemInstance;
   const servies = () => c.traumas!.map((t) => prosthesisCancels(c, t, 'movement'));
-  c.items = [jambe('une')];
+  poserLInventaire(c, [jambe('une')]);
   expect(servies()).toEqual([true, false]);
-  c.items.push(jambe('deux'));
+  poserLInventaire(c, [...(c.items ?? []), jambe('deux')]);
   expect(servies()).toEqual([true, true]);
 });
 

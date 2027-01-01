@@ -9,7 +9,6 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { ditParLeGeste, ouvrirLeBanc, type Banc } from './banc.testkit';
-import { emptyScene } from './monde/scene';
 import { createHero } from '../engine/character';
 import { bourseBrass, withBourseMoney } from '../engine/bourse';
 import { MINUTES_PER_DAY } from '../engine/clock';
@@ -33,11 +32,14 @@ import { applyOps } from '../engine/ops';
 import { horsComposition, pratiquer, tirerSansEffet, activiteOuverte } from './interlude.testkit';
 import { texteRedige } from '../hote/journal.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
-import { etatInitialDuJeu } from './etat';
 import { avecLaPosition } from './compagnies';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
-import type { EntreeDuJournal, RaisonDuRefus } from '../engine/journal';
+import type { EntreeDuJournal } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { idDuTest, testAvec, testOuvert } from './testDeScene.testkit';
+import { poserLInventaire } from '../engine/items/pose';
+import { etatInitialDuJeu } from './etatInitial';
+import { emptyScene } from './monde/sceneNeuve';
 
 const SCENE = { ...emptyScene('altdorf-centre', 2, 2), label: 'Altdorf', layers: [{ z: 0, tiles: ['sol', 'sol', 'sol', 'sol'] }] };
 
@@ -53,7 +55,7 @@ interface Fiche { items?: ItemInstance[]; psychTraits?: PsychTrait[]; magie?: { 
 /** Un banc au lieu `lieu` (Altdorf par défaut), dés d'Événement posés, dont le Vétéran porte `fiche` et doit `favors`. */
 function auLieu(fiche: Fiche = {}, favors: (heroId: string) => Favor[] = () => [], lieu = 'altdorf'): { banc: Banc; heroId: string } {
   const h = withBourseMoney(createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'Vétéran', seed: 1601 }), { gold: 20, silver: 0, brass: 0 }, idsDeTest);
-  h.items = [...(h.items ?? []), ...(fiche.items ?? [])];
+  poserLInventaire(h, [...(h.items ?? []), ...(fiche.items ?? [])]);
   if (fiche.psychTraits) h.psychTraits = fiche.psychTraits;
   h.skills.push(...(fiche.competences ?? []));
   if (fiche.magie) {

@@ -1,4 +1,5 @@
 
+import { lierLaMainAuPion } from '../poseDesEtats';
 import { type Duration, jusquALaFinDuTourDe } from '../duration';
 import {
   aUneHorloge,
@@ -17,7 +18,7 @@ import { nomDeSource } from '../faits';
 import { ALL_MAGIC, type Combatant } from '../types';
 import { garanti } from '../../lib/garanti';
 import { entreeSansObjet } from './sansObjet';
-import { lierLaMainAuPion, removeActiveEffects } from '../conditions';
+import { removeActiveEffects } from '../conditions';
 import { slBonus, valeurSansTirage } from '../formule';
 import { diviseurDuJetDeTrait, figerLaCible } from './passifs';
 import { mainDuBras } from '../localisations';

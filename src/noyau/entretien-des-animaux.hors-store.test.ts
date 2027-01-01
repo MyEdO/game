@@ -3,12 +3,15 @@
  * chaque bête négligée fait un Test de Résistance par jour, et son Échec la laisse Exténuée. LDB 09 l.521 ;
  * AA 66 l.7, l.9, AA 74 l.206 ; LDB 18 l.336 ; LDB 66 l.14
  */
+import { buildNightCascade } from './restFlow.testkit';
 import { describe, it, expect } from 'vitest';
 import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { lesDesA } from './battleRng.testkit';
-import { sleepParty, buildNightCascade, openRestNight, serviceBrass } from './restFlow';
-import { runCascadeImmediate } from './cascade';
+import { sleepParty } from './restFlow';
+import { openRestNight } from './ouvertureDuRepos';
+import { serviceBrass } from './chambresDuRepos';
+import { runCascadeImmediate } from './piloteDeCascade';
 import { tableTotale } from '../lib/tableTotale';
 import type { Possession } from '../engine/possession';
 import type { Combatant } from '../engine/types';
@@ -18,7 +21,7 @@ import { draineEtapes } from './cascade.testkit';
 import { bourseOf } from '../engine/bourse';
 import { fromBrass, toBrass } from '../engine/money';
 import { joursParSemaine, MINUTES_PER_DAY } from '../engine/clock';
-import { creditBourse } from './bourseFlow';
+import { verserEnBourse } from './bourse.testkit';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { AILLEURS, ASSOCIE, honnetes, monter, PATRON, VILLE } from './personnel.testkit';
 import { findEffectTableById } from '../data/schemas/catalogue/effectTables';
@@ -141,7 +144,7 @@ describe('à l’auberge, l’écurie soigne la bête du maître qui y dort (LDB
   const solde = (b: Banc) => b.getState().party.reduce((n, h) => n + toBrass(bourseOf(h)), 0);
   /** Seule l'écurie touche la bourse. */
   const SANS_VOLEUR = { 'voleurs-de-la-chambre-commune': false };
-  const crediter = (b: Banc, sous: number) => creditBourse(b.getState, b.setState as never, 'h1', fromBrass(sous));
+  const crediter = (b: Banc, sous: number) => verserEnBourse(b.getState, b.setState as never, 'h1', fromBrass(sous));
 
   it.each(['chambre-1', 'commune'])('maître en %s, sans soigneur : une nuit payée, aucun Test', (couchage) => {
     const b = banc([heros('h1')], [bete('mule', 'h1')]);
@@ -248,7 +251,7 @@ describe('l’écurie d’une Entreprise de la compagnie (AA 66 l.9 ; ADE3 15 l.
     const b = monter({ catalogue, sorte: RELAIS, niveau: 2, ...monde });
     b.setState({ party: [heros(PATRON, soigneur), heros(ASSOCIE)], possessions: TREIZE.map((uid) => bete(uid, PATRON, { location })) });
     b.setState(etat);
-    if (sous) creditBourse(b.getState, b.setState as never, PATRON, fromBrass(sous));
+    if (sous) verserEnBourse(b.getState, b.setState as never, PATRON, fromBrass(sous));
     const { steps } = buildNightCascade(b.getState, b.setState as never, pendingDe([PATRON, ASSOCIE], { [PATRON]: lodging }), { fedDaily: 'offert' });
     return { negligees: appeles(steps, 'animal-neglige'), reste: toBrass(bourseOf(b.getState().party[0]!)) };
   }
@@ -293,7 +296,7 @@ describe('l’écurie d’une Entreprise de la compagnie (AA 66 l.9 ; ADE3 15 l.
       party: [heros(PATRON), heros(ASSOCIE)], possessions: [bete('mule', PATRON)],
       gameTime: 10 * MINUTES_PER_DAY + 8 * 60, lastUpkeepDay: 10, derniereAubeDeLaReserve: 10, lastNightDay: 10,
     });
-    creditBourse(b.getState, b.setState as never, PATRON, fromBrass(5 * prix));
+    verserEnBourse(b.getState, b.setState as never, PATRON, fromBrass(5 * prix));
     const jusquA = (jour: number, minutes: number) => {
       b.getState().avancerLeTemps(jour * MINUTES_PER_DAY + minutes - b.getState().gameTime);
       draineEtapes(b.getState, 400, () => REUSSITE);
@@ -403,7 +406,7 @@ describe('la pitance du demigriffon (AA 70 l.29)', () => {
   const demigriffon = (uid: string, ownerId: string, id = 'demigriffon-adulte'): Bete => ({ ...bete(uid, ownerId), ref: { id } });
   function auBanc(sous: number, betes: Bete[], ids: string[] = ['h1']): Banc {
     const b = banc(ids.map((id) => heros(id, true)), betes);
-    if (sous) creditBourse(b.getState, b.setState as never, 'h1', fromBrass(sous));
+    if (sous) verserEnBourse(b.getState, b.setState as never, 'h1', fromBrass(sous));
     return b;
   }
   const solde = (b: Banc, id = 'h1') => toBrass(bourseOf(b.getState().party.find((h) => h.id === id)!));
@@ -433,7 +436,7 @@ describe('la pitance du demigriffon (AA 70 l.29)', () => {
     expect(solde(b)).toBe(SEMAINE - 1);
     expect(extenue(b, 'griffe')).toBe(2);
     expect(possession(b, 'griffe').corps?.hunger?.days).toBe(2);
-    creditBourse(b.getState, b.setState as never, 'h1', fromBrass(1));
+    verserEnBourse(b.getState, b.setState as never, 'h1', fromBrass(1));
     lesDesA(5, REUSSITE, () => { sleepParty(b.getState, b.setState as never, 1, { fedDaily: 'offert' }); draineEtapes(b.getState); });
     expect(solde(b)).toBe(0);
     expect(possession(b, 'griffe').corps?.hunger).toBeUndefined();

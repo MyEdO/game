@@ -8,7 +8,8 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { engage } from './creation/engagement.testkit';
 import { placeDuHeros } from './compagnies';
 import { ecrireActeur } from './monde/combatants';
-import { chargerLaSave, lireSave, snapshotSave, type SaveGame } from './persistance/save';
+import { chargerLaSave, lireSave, snapshotSave } from './persistance/save';
+import { type SaveGame } from './persistance/formeDeLaSave';
 import type { EtatDeJeu } from './etat';
 
 const SOCIABILITE: EtatDeJeu['successionDuPatron'] = { characteristic: 'sociabilite' };

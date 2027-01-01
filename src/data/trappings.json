@@ -29257,8 +29257,14 @@
             "mod": -20
           },
           {
-            "op": "narrative",
-            "texte": "Un flacon de bouclier de la forge confère 4 PA contre les Dégâts de feu de toutes sortes, y compris ceux d’origine magique"
+            "op": "mitigateIncoming",
+            "mode": "degats",
+            "amount": 4,
+            "contre": {
+              "types": [
+                "feu"
+              ]
+            }
           }
         ]
       }

@@ -10,7 +10,7 @@
 import { fileURLToPath } from 'node:url';
 import { ligneDeVentilation } from '../guards/lib/cssCouches.mjs';
 import { ventilationDeGit } from '../guards/lib/cssImages.mjs';
-import { TRAVAIL } from '../guards/lib/gitPorte.mjs';
+import { TRAVAIL } from '../guards/lib/git/reperes.mjs';
 
 const RACINE = fileURLToPath(new URL('../../', import.meta.url));
 const USAGE = 'Usage : npx tsx scripts/ui/ventilation-css-couches.mts <ref> [--tete <ref>]';

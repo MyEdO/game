@@ -2,11 +2,10 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { advanceTurn } from './combat/passageDuTour';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import type { BattleState } from './etat';
+import type { BattleState } from './etatDeBataille';
 import { initialFields } from './stateFields';
 import { createHero } from '../engine/character';
 import { seedBattleRng } from './battleRng';
-import { emptyScene } from './monde/scene';
 import { setCadence } from '../engine/cadence';
 import { pickActiveModalKey } from './modalArbiter';
 import { avanceEtapeCascade } from './cascade.testkit';
@@ -14,6 +13,8 @@ import type { Combatant, Weapon } from '../engine/types';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { defenseEnCours } from './combat/oppositionDuCoup';
 import { lancerLaDefense, validerLaDefense } from './defenseReactive.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
+import { emptyScene } from './monde/sceneNeuve';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -33,7 +34,7 @@ function monte(opts: { heroAi: boolean; fate?: number; wounds?: number }) {
   const mk = (id: string, camp: 'groupe' | 'ennemis', pos: { x: number; y: number }): Combatant => {
     const c = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: id, seed: 3 });
     c.id = id; c.label = id; c.camp = camp; c.pos = pos; c.fortune = 0; c.fate = camp === 'groupe' ? (opts.fate ?? 0) : 0;
-    c.wounds = blessuresDeBase(opts.wounds ?? 6, opts.wounds ?? 6, c);
+    poserLesBlessures(c, blessuresDeBase(opts.wounds ?? 6, opts.wounds ?? 6, c));
     if (camp === 'groupe' && opts.heroAi) c.aiControlled = true;
     c.weapons = [ARC()];
     return c;

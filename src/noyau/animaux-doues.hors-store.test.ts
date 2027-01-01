@@ -11,9 +11,9 @@ import { reglageDuChoixDeFenetre } from './choixDeFenetre';
 import { runFlow } from './effets/effets';
 import { clore, confirmerLeTestDuFlow, pratiquer, tirerSansEffet, expertDeTest } from './interlude.testkit';
 import { acheterAuPanier } from './marchand.testkit';
-import { emptyScene } from './monde/scene';
 import { refusDeCommande } from './verdictsDInterlude/commande';
 import { idDuTest, testOuvert } from './testDeScene.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 type Bete = Extract<Possession, { nature: 'bete' }>;
 const NUIT = 'chercher-un-animal-doue-la-nuit';

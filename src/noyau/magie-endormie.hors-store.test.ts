@@ -7,7 +7,6 @@ import { bonusDeForce, effectiveArmourAt, effectiveChar } from '../engine/charac
 import { MINUTES_PER_DAY, dawnMinute } from '../engine/clock';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { deDeLaPartie, desDuTest, desEnSuite } from '../engine/dice.testkit';
-import { compareEquip } from '../engine/equipCompare';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { objetInconnu } from '../engine/items/objetInconnu.testkit';
@@ -20,10 +19,11 @@ import { effectiveTalents } from '../engine/talentEffects';
 import type { Combatant, ItemInstance, QualityInstance } from '../engine/types';
 import { ditParLeGeste, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { poserBattleRng } from './battleRng';
-import { naturalRollForTableRow, roulerDe } from './cascade';
+import { roulerDe } from './tableDEtape';
+import { naturalRollForTableRow } from './naturelsDeTable';
 import { draineCascade } from './cascade.testkit';
 import { applyEffects } from './effets/effets';
-import type { BattleState } from './etat';
+import type { BattleState } from './etatDeBataille';
 import { ficheDuPorteur } from './ficheDuPorteur';
 import { gestesDeLObjet } from './gestesDeLObjet';
 import { arena } from './mapSpec';
@@ -157,13 +157,12 @@ describe('ce qui dort n’agit plus, le reste agit', () => {
     expect(tir('lunaire', 'lunaire').slice(0, 2)).toEqual([false, false]);
   });
 
-  it('ce que l’objet est se lit encore : la même capacité ne s’y repose pas, la fiche et la comparaison la nomment', () => {
+  it('ce que l’objet est se lit encore : la même capacité ne s’y repose pas, la fiche la nomme', () => {
     const b = partie(heros([mordu('lame')]));
     expect(qualiteSuperflue(porte(b), { id: 'ardente' }, cat)).toEqual({ motif: 'qualiteDejaLa', qualite: { id: 'ardente' } });
     const f = ficheDuPorteur(b.getState(), 'h')!;
     expect(f.possessions[0].dort).toEqual({ cause: 'lunaire' });
     expect(f.armes[0].qualites.map((q) => q.libelle)).toEqual(expect.arrayContaining(['ardente (endormie)', 'solide-du-banc']));
-    expect(compareEquip(itemFromTrappingById('lame', idsDeTest, undefined, undefined, cat)!, porteur(b), cat).rows.find((r) => r.label === 'Qualités')!.current).toContain('ardente');
   });
 });
 

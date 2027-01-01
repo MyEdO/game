@@ -3,26 +3,16 @@
  * `trappingsInstanciables`, `itemFromTrappingById`) et sur l'id au schéma (`idDe`, `refusDuMarqueur`),
  * lue par tout producteur d'ids d'objet.
  */
+import { entreeDe } from './schemas/catalogue/catalogue';
+import { armesChoisissables, groupeDeLArme, trappingDesObjetsPuisDuCatalogue } from './schemas/catalogue/objets';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, afterEach } from 'vitest';
-import {
-  trappings,
-  trappingsInstanciables,
-  armesChoisissables,
-  trappingDesObjetsPuisDuCatalogue,
-  careers,
-  findQualityById,
-  findTrappingById,
-  findCreatureById,
-  findSpeciesById,
-  groupeDeLArme,
-  type TrappingData,
-} from './index';
+import { trappings, trappingsInstanciables, careers, findQualityById, findTrappingById, type TrappingData } from './index';
 import { setDataset } from './overrides';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { estMagique } from '../engine/qualities/dispatch';
 import { consommableDe, usagesCuratifs } from '../engine/consumables';
-import { resolveMelee, resolveRanged } from '../engine/combat';
+import { resolveMelee, resolveRanged } from '../engine/toucheResolue';
 import { isRation } from '../engine/items/inventaire';
 import { weaponFromItem } from '../engine/items/lots';
 import type { RNG } from '../engine/dice';
@@ -38,8 +28,8 @@ import { tailleALaNaissance, versionnable } from '../engine/size';
 import { INSTANCIABLE_PAR_ID } from './schemas/grammaire/sousListes';
 import { idsDeLaSousListe } from './schemas/catalogue/ids';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
-import { giveTrappingSchema } from './schemas/defs-scenes/effets';
-import { gameOpSchema } from './schemas/grammaire/mecanique/opsRecursives';
+import { giveTrappingSchema } from './schemas/defs-scenes/variantesDEffet';
+import { gameOpSchema } from './schemas/grammaire/mecanique/declarationsRecursives';
 import { parserSousCatalogue } from './schemas/catalogue/references';
 import { desDe } from '../engine/dice.testkit';
 
@@ -71,7 +61,7 @@ describe('producteurs d’ids d’objet — aucun id hors de la vue', () => {
   const PRODUCTEURS: readonly (readonly [string, () => readonly { id: string }[]])[] = [
     ['craftCatalog', () => craftCatalog()],
     ['orderCatalog', () => orderCatalog().filter((o) => !catalogEntryOf(o.id)?.unit).map((o) => ({ id: parseRefKey(o.id).id }))],
-    ['armesChoisissables', armesChoisissables],
+    ['armesChoisissables', () => armesChoisissables(catalogueDuProcessus())],
   ];
   it.each(PRODUCTEURS)('%s', (_nom, produire) => {
     const vue = new Set(idsDeLaVue());
@@ -111,7 +101,7 @@ describe('objet de campagne — jugé sur l’entrée résolue', () => {
   const OBJET: TrappingData = { ...trappings.find((t) => t.id === 'dague')!, id: 'campagne-sceau-du-comte', label: 'Sceau du comte' };
   const resoudre = (objets: readonly TrappingData[]) => {
     const parId = new Map(objets.map((o) => [o.id, o]));
-    return (id: string) => trappingDesObjetsPuisDuCatalogue(parId, id);
+    return (id: string) => trappingDesObjetsPuisDuCatalogue(parId, id, catalogueDuProcessus());
   };
 
   it('sans marqueur, il s’instancie par le résolveur de campagne', () => {
@@ -144,7 +134,7 @@ describe('arme au choix — aucune arme magique (ZI 49 l.3 ; VDM 71 l.3)', () =>
     .filter((e) => e.sorte === 'joker');
 
   it('`armesChoisissables` n’offre aucune arme à qualité `capabilities.objetMagique`', () => {
-    expect(armesChoisissables().filter((a) => qualitesMagiques(a.id).length > 0).map((a) => a.id)).toEqual([]);
+    expect(armesChoisissables(catalogueDuProcessus()).filter((a) => qualitesMagiques(a.id).length > 0).map((a) => a.id)).toEqual([]);
   });
 
   it('aucun joker d’arme de carrière, de Groupe ou nu, n’offre d’arme magique (`valeursDeLEmplacement`)', () => {
@@ -192,14 +182,14 @@ describe('attaque magique sans objet magique : qualité `capabilities.magic` (LR
   });
 
   it('l’arme à qualité d’attaque magique reste une arme choisissable', () => {
-    expect(armesChoisissables().map((a) => a.id)).toContain(ARME_DE_JET);
+    expect(armesChoisissables(catalogueDuProcessus()).map((a) => a.id)).toContain(ARME_DE_JET);
   });
 
   it('une arme à qualité d’objet magique blesse l’immatériel et reste hors des armes choisissables', () => {
     const res = resolveMelee(combattant('a'), immateriel(), arme(ARME_DE_MELEE), desDe(des), { defense: 'aucune' });
     expect(res.sansPrise).toBeUndefined();
     expect(res.woundsLost).toBeGreaterThan(0);
-    expect(armesChoisissables().map((a) => a.id)).not.toContain(ARME_DE_MELEE);
+    expect(armesChoisissables(catalogueDuProcessus()).map((a) => a.id)).not.toContain(ARME_DE_MELEE);
   });
 });
 
@@ -215,7 +205,7 @@ describe('arme au choix — à la Taille du porteur (ADE II 12 l.7 ; ADE II 12 l
 
   it('un ogre se voit offrir les armes d’ogre du Groupe du joker, et chaque arme qui naît à sa Taille', () => {
     const cat = catalogueDuProcessus();
-    const ogre = porteurDeLEspece(findSpeciesById('ogres')!);
+    const ogre = porteurDeLEspece(entreeDe('species', 'ogres', catalogueDuProcessus())!);
     expect(ogre.size).toBe('grande');
     expect(armesDOgre.length).toBeGreaterThan(0);
     for (const e of jokers) {
@@ -240,15 +230,15 @@ describe('arme au choix — réservée à un peuple (arbitrage #4110, 2026-11-16
   });
 
   it('aucun joker d’arme de carrière n’offre une arme réservée à un humain', () => {
-    const humain = porteurDeLEspece(findSpeciesById('humains-reiklander')!);
+    const humain = porteurDeLEspece(entreeDe('species', 'humains-reiklander', catalogueDuProcessus())!);
     expect(humain.groups).toContain('humain');
     for (const e of jokers) expect(reservees(valeursDeLEmplacement(e, humain)), e.adresse).toEqual([]);
   });
 
   it('un skaven se voit offrir les armes qui lui sont réservées, du Groupe du joker et à sa Taille', () => {
-    const skaven = porteurDuProfil(findCreatureById('skaven')!);
+    const skaven = porteurDuProfil(entreeDe('creatures', 'skaven', catalogueDuProcessus())!);
     expect(skaven.groups).toContain('skaven');
-    const siennes = armesChoisissables().filter((a) => a.reserveeA === 'skaven' && a.sizeFor === undefined);
+    const siennes = armesChoisissables(catalogueDuProcessus()).filter((a) => a.reserveeA === 'skaven' && a.sizeFor === undefined);
     expect(siennes.length).toBeGreaterThan(0);
     for (const e of jokers) {
       const groupe = e.ref.groupe?.id;

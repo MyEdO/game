@@ -24,7 +24,6 @@ export const soins = {
   'dz.incubationDe': 'incubation {n}',
   'dz.dureeDe': 'durée {n}',
   'dz.deTemps': ' de {n}',
-  'dz.remainDays': '{n} j',
   // ── #1318 V8c₃ — GUÉRISON (`engine/healing.ts`, `heal.*`, LDB 09/16/18/62). Le moteur PUR résout par
   // `t()` : même voie que `engine/ops.ts` (`op.*`) et `engine/disease.ts` (`dz.*`). ──
   'heal.infectionPersiste': 'L’infection de la plaie persiste.',

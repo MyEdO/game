@@ -7,8 +7,8 @@ import { parseRefKey } from '../engine/careerSlots';
 import type { Money } from '../engine/money';
 import type { Availability } from '../engine/types';
 import type { IdDArticle } from './designations';
-import { ficheDeLArticle } from './merchantFlow';
 import type { SceneEntity } from './monde/scene';
+import { ficheDeLArticle } from './etalDuMarchand';
 
 /** Ce qu'un marchand change à la fiche des objets qu'il vend. HEPG 09 l.5, l.103-120 */
 export type OffreDuMarchand = Pick<NonNullable<SceneEntity['merchant']>, 'qualitesMinimales' | 'tarifs'>;

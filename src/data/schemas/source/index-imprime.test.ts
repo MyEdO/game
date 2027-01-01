@@ -1,7 +1,7 @@
 // Banc de l'index imprimé (#1887, lot 7) : ses règles sur des fixtures forgées, et ses INVARIANTS sur chaque index
 // imprimé du corpus, lu par la porte du Source (#5573) ; les comptes s'impriment, jamais assertés.
 import { describe, it, expect } from 'vitest';
-import { parseChapitre, titreDuFichier } from './decoupe.ts';
+import { parseChapitre, titreDuFichier } from './decoupe/chapitre.ts';
 import { MOTIFS_D_INDEX_IMPRIME, lireIndexImprime, type EntreeDIndexImprime } from './index-imprime.ts';
 import { estLivreExtrait } from './livre-extrait.ts';
 import { indexerLivre, resoudreRenvoi, type LivreIndexe } from './renvoi.ts';

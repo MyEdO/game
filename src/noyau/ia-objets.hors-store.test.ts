@@ -9,7 +9,7 @@ import { itemFromTrappingById } from '../engine/items/gabarit';
 import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { SORT_COMMUN } from '../engine/ventsDeTest.testkit';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
 import { heroFaceAUnEnnemi, reluDans } from './combatDeTest.testkit';
@@ -22,6 +22,8 @@ import { jouerLeTourDeLIA } from './ouvertureDuTour.testkit';
 import { defenseEnCours } from './combat/oppositionDuCoup';
 import { incantationEnCours } from './etapeDIncantation';
 import { jeterLIncantation } from './incantation.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
+import { poserLInventaire } from '../engine/items/pose';
 
 const LIVRE = { book: 'livre-de-base', page: 1 } as const;
 const objet = (id: string, champs: object) => ({
@@ -76,7 +78,7 @@ const MAGICK = { id: 'langue', spec: 'magick', characteristic: 'intelligence', a
 function duel(preparer: (e: Combatant) => void, { cases = 3 } = {}): { H: Combatant; E: Combatant } {
   const { H, E } = heroFaceAUnEnnemi(banc, testScene());
   E.pos = { x: H.pos!.x + cases, y: H.pos!.y };
-  E.traits = []; E.talents = []; E.skills = []; E.items = [];
+  E.traits = []; E.talents = []; E.skills = []; poserLInventaire(E, []);
   preparer(E);
   banc.setState({ battle: { ...g().battle! } });
   return { H, E };
@@ -114,11 +116,11 @@ const objetDe = (E: Combatant, uid: string) => reluDans(g, E).items?.find((i) =>
 describe('le consommable qui sert', () => {
   /** Le buveur, l'épée en main : son paquetage relu après la gorgée la lui garde. */
   const buveur = (id: string, manque: number) => duel((e) => {
-    e.items = [porter(id), porter('epee')];
+    poserLInventaire(e, [porter(id), porter('epee')]);
     e.loadouts = [{ id: 'main', main: 'epee' }];
     e.activeLoadoutId = 'main';
     recomputeLoadout(e, CAT);
-    e.wounds.current = e.wounds.max - manque;
+    poserLesBlessures(e, { ...e.wounds, current: e.wounds.max - manque });
   }, { cases: 1 });
 
   it('blessé, il boit la potion qui soigne et garde son Action', () => {
@@ -152,7 +154,7 @@ describe('le consommable qui sert', () => {
   });
   it('il ne reprend pas la dose que la rencontre lui refuse (LDB 72 l.24)', () => {
     const d = buveur(POTION, 9);
-    d.E.items!.push({ ...porter(POTION), uid: 'seconde' });
+    poserLInventaire(d.E, [...d.E.items!, { ...porter(POTION), uid: 'seconde' }]);
     expect(tour(d).usages).toEqual([POTION]);
     expect(objetDe(d.E, 'seconde')).toBeDefined();
   });
@@ -163,7 +165,7 @@ describe('le consommable qui sert', () => {
 
 describe('le Sort lu sur un objet', () => {
   const lecteur = ({ lit = true, magick = true, uid = PARCHEMIN, sort = FOUDRE } = {}) => duel((e) => {
-    e.items = [porter(uid, sort)];
+    poserLInventaire(e, [porter(uid, sort)]);
     if (lit) e.talents = [{ talentId: LIT, times: 1 }];
     if (magick) e.skills = [{ ...MAGICK }];
     e.characteristics.intelligence = 39;
@@ -199,7 +201,7 @@ describe('le Sort lu sur un objet', () => {
     const d = lecteur({ lit: false, magick: false, uid: ANNEAU });
     expect(tour(d).supports).toEqual([ANNEAU]);
     expect(objetDe(d.E, ANNEAU)?.usagesDePouvoir).toBeDefined();
-    d.H.wounds.current = d.H.wounds.max;
+    poserLesBlessures(d.H, { ...d.H.wounds, current: d.H.wounds.max });
     expect(tour(d), 'il approche au lieu de le relancer').toEqual({ usages: [], supports: [], bouge: true });
   });
   it('un tireur garde son arme face à un parchemin moins fort', () => {
@@ -217,7 +219,7 @@ describe('le Sort lu sur un objet', () => {
 describe('la baguette sous les Vents (ADE II 21 l.449)', () => {
   const lanceur = (mod: number) => {
     const d = duel((e) => {
-      e.items = [porter(BAGUETTE)];
+      poserLInventaire(e, [porter(BAGUETTE)]);
       e.loadouts = [{ id: 'set', main: BAGUETTE }] as Combatant['loadouts'];
       recomputeLoadout(e, CAT);
       e.talents = [{ talentId: 'magie-des-arcanes', times: 1 }];

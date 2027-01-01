@@ -14,7 +14,8 @@ import {
   acheteurSchema,
   uniteAchetableSchema,
 } from '../../grammaire/offreDuMarchand';
-import { affinerAvecCatalogues, ref, refs } from '../../grammaire/ref';
+import { ref, refs } from '../../grammaire/ref';
+import { affinerAvecCatalogues } from '../../grammaire/raffinement';
 import { INSTANCIABLE_PAR_ID } from '../../grammaire/sousListes';
 import { document } from '../../grammaire/document';
 import { trappingCategorieSchema } from '../../grammaire/valeurs/recolte';
@@ -92,15 +93,8 @@ const doc = document(
     },
   },
   {
-    codex: {
-      exempt: {
-        kind: 'dette',
-        raison:
-          'exposition Codex des archétypes de marchand DUE, non faite — lot UI séparé : le document ne se lit aujourd’hui qu’à l’étal',
-        ticket: '#747',
-      },
-    },
-    edit: { none: 'aucune catégorie du Codex ne l’édite — le stock se règle en Scène, l’archétype reste app-owned', dataset: 'merchants' },
+    codex: { keys: ['merchants'] },
+    edit: { dataset: 'merchants' },
   },
 );
 

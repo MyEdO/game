@@ -3,10 +3,12 @@ import { describe, expect, it } from 'vitest';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { sortesABatir } from '../../engine/constructions';
 import { lieuDeTest } from '../../engine/lieuDeTest.testkit';
-import { emptyScene, type SceneEntity } from '../monde/scene';
+import { type SceneEntity } from '../monde/scene';
 import { emptyNarratif } from '../monde/campaignNarratif';
-import { choixDuChamp, formulaireDe, type CadreDuPorteur } from '../sceneEditLecture';
+import { type CadreDuPorteur } from '../sceneEditLecture';
 import { avecLaValeurDuPorteur } from '../sceneEdit/porteurs';
+import { emptyScene } from '../monde/sceneNeuve';
+import { choixDuChamp, formulaireDe } from '../porteursDuProjet';
 
 const CAT = catalogueDuProcessus();
 const CADRE: CadreDuPorteur = { scene: emptyScene('s', 4, 4), projet: { scenes: [], narratif: emptyNarratif() }, source: { manifeste: null, chapitres: {} }, catalogue: CAT };

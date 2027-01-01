@@ -7,10 +7,11 @@
  * touche l'état, depuis la couture UNIQUE de fin de verbe (`relireLesConditionsDEtat`).
  */
 import type { Combatant } from '../engine/types';
-import { evalCondition } from '../engine/flowCore';
+import { evalCondition } from '../engine/conditionsDuFlux';
 import type { ClotureBlock } from '../data/schemas/defs-scenes/narratif';
 import type { Get, Set as SetFn } from './flowTypes';
-import { objectifsDeLaPartie, relireLaTenue, type Jeu, type Objective } from './etat';
+import { objectifsDeLaPartie, relireLaTenue, type Objective } from './etatDeBataille';
+import { type Jeu } from './etat';
 import { conditionCtxDe } from './bourseFlow';
 import { compagniesDuParticipant, effectifDeLaCompagnie, sansSurvivant } from './compagnies';
 import { bandesDesJoueurs, type BandeDUnJoueur } from './sieges';
@@ -18,7 +19,7 @@ import { quitterLaPartie, vuDeLaBande } from './bandesDeJoueurs';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { PARTICIPANT_LOCAL, type IdParticipantDeCampagne } from './participantsDeCampagne';
 import { MINUTES_PER_DAY } from '../engine/clock';
-import { visiblePlaces } from './worldMap';
+import { visiblePlaces } from './routesDuPlan';
 import type { SortiesDeFenetre } from './sortieDeFenetre';
 import type { ValidationsDeFenetre } from './validationDeFenetre';
 import { terminerLaSeance } from './paieDesAmbitions';

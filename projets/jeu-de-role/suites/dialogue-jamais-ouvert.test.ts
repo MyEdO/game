@@ -2,8 +2,8 @@
  *  (`src/scenes/dialogue-jamais-ouvert.test.ts` en tient le détecteur et le commun). */
 import { describe, expect, it } from 'vitest';
 import { listerProjetsLivres } from '../../../scripts/guards/lib/projetsLivres.mjs';
-import { paquetsJuges } from './projetsLivres.testkit';
 import { lireProjetLivre } from '../../../scripts/source/projetLivre.mjs';
+import { paquetsJuges } from './projetsLivres.testkit';
 import { validateScene } from '../../../src/noyau/validateScene';
 import { avisDialogueJamaisOuvert } from '../../../src/noyau/validateScene/recit';
 

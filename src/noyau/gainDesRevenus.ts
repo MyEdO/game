@@ -8,13 +8,15 @@ import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import type { BuiltCascadeStep } from './stepBrand';
 import type { DiceSpec } from '../engine/dice';
 import type { Combatant } from '../engine/types';
-import { entreeDeFait, faitDArgent, type Applique } from '../engine/faits';
+import { faitDArgent, type Applique } from '../engine/faits';
 import { fromBrass } from '../engine/money';
 import { nomDe } from '../engine/nom';
 import { garanti } from '../lib/garanti';
 import { t } from '../i18n';
 import { creditBourse } from './bourseFlow';
-import { dieStep, gardeDeDeuxJets, idDansLaSequence, plusHaut, type DieStepSpec } from './rollSeam';
+import { dieStep, type DieStepSpec } from './etapesSansTest';
+import { gardeDeDeuxJets, plusHaut } from './etapesATable';
+import { idDansLaSequence } from './rollSeam';
 import { deDuGain, gainAuTotal, type RevenusAPrendre } from './verdictsDInterlude/revenus';
 
 /** Le gain `gain` que l'étape tire pour son porteur, et où il va : à la clôture de l'interlude, après le gaspillage, ou à la
@@ -45,16 +47,13 @@ const etapeDuGain = (get: Get, h: Combatant, spec: DiceSpec, revenusATirer: Gain
 
 function crediterLeGain(get: Get, set: Set, h: Combatant, { gain, credit }: GainATirer, total?: number): Applique {
   const brass = gainAuTotal(h, gain, get().catalogue, total);
-  const fait = faitDArgent(h, brass);
   if (credit === 'cloture') {
     const interlude = garanti(get().interlude, h.id, 'interlude des Revenus');
     const st = garanti(interlude.perHero[h.id], h.id, 'participant de l’interlude');
     set({ interlude: { ...interlude, perHero: { ...interlude.perHero, [h.id]: { ...st, revenueBrass: st.revenueBrass + brass } } } });
-    return [{ sorte: 'differe', echeance: 'cloture', fait, nom: nomDe(h) }];
+    return [{ sorte: 'differe', echeance: 'cloture', fait: faitDArgent(h, brass), nom: nomDe(h) }];
   }
-  if (!brass) return [];
-  creditBourse(get, set, h.id, fromBrass(brass));
-  return [entreeDeFait(h, fait, { entite: { kind: 'activite', id: 'revenus' } })];
+  return brass ? creditBourse(get, set, h.id, fromBrass(brass), { entite: { kind: 'activite', id: 'revenus' } }) : [];
 }
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */

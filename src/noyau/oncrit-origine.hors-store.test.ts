@@ -7,16 +7,17 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { createHero } from '../engine/character';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { weaponFromItem } from '../engine/items/lots';
 import type { Combatant, Weapon } from '../engine/types';
 import { applyAttackResult } from './combat/toucheDuCoup';
-import type { AttackResult } from '../engine/combat';
+import type { AttackResult } from '../engine/modeDeCombat';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { PASSE } from './laissezPasser.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -48,7 +49,7 @@ describe('onCrit : chaque Blessure critique non létale, le filtre coupCritique 
     H.pos = { x: 10, y: 10 };
     E.pos = { x: 14, y: 10 };
     E.important = true; // LDB 18 l.44 : hors Mort subite
-    E.wounds = blessuresDeBase(30, 30, E);
+    poserLesBlessures(E, blessuresDeBase(30, 30, E));
     poserLElan(H, 3);
     return { H, E };
   }
@@ -73,7 +74,7 @@ describe('onCrit : chaque Blessure critique non létale, le filtre coupCritique 
 
   it('Blessure critique de DÉPASSEMENT : Taillade joue, la munition ne se loge pas (LDB 62 l.248 ; AA 49 l.11)', () => {
     const { H, E } = setup();
-    E.wounds.current = 2;
+    poserLesBlessures(E, { ...E.wounds, current: 2 });
     applyAttackResult(banc.getState, banc.setState, H, E, arcTailladeEmpaleuse(), touche({ woundsLost: 3 }), { suite: { passe: PASSE } });
     expect(offreDeTaillade(), 'onCrit n’est pas parti sur la Blessure critique du dépassement').toBeDefined();
     expect(munitions(cible(E.id)), 'Empaleuse a logé sa munition hors Coup Critique').toBe(0);
@@ -88,7 +89,7 @@ describe('onCrit : chaque Blessure critique non létale, le filtre coupCritique 
 
   it('Poings d’ignominie : maladie au seul Coup Critique, rien au dépassement (VDM 78 l.125, l.129)', () => {
     const poings = () => weaponFromItem(itemFromTrappingById('poings-d-ignominie', idsDeTest)!);
-    let { H, E } = setup(); E.pos = { x: 11, y: 10 }; E.wounds.current = 2;
+    let { H, E } = setup(); E.pos = { x: 11, y: 10 }; poserLesBlessures(E, { ...E.wounds, current: 2 });
     applyAttackResult(banc.getState, banc.setState, H, E, poings(), touche({ woundsLost: 3 }), { suite: { passe: PASSE } });
     draineCascade(banc.getState);
     expect(cible(H.id)?.diseases ?? [], 'le dépassement a déclenché la malédiction').toEqual([]);

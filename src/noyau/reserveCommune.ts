@@ -1,5 +1,6 @@
 /** La réserve de Chance que partagent les porteurs d'un même Sort (op `reserveDeChance`) : chacun garde ses points, la
  *  réserve en est la somme. LDB 48 l.157 ; CRB 071 l.253 */
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { effectRef } from '../engine/conditions';
 import { lancerDe, type EffetsRetires } from '../engine/dispel';
 import { entreeDeFait, type Applique, type FaitDeReserve } from '../engine/faits';
@@ -7,7 +8,6 @@ import { effetsAgissants } from '../engine/suspension';
 import { varierLaReserve } from '../engine/talentEffects';
 import type { ActiveEffect, Combatant } from '../engine/types';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
-import type { RaisonDuRefus } from '../engine/journal';
 import { chanceInterdite } from '../engine/skills';
 import { acteursEnJeu } from './monde/combatants';
 

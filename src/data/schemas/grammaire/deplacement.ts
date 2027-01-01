@@ -2,19 +2,19 @@
  *  MDG 56 l.115 ; MDG 59 l.9, MDG 61 l.58-68 ; MSRC 32 l.21-31 ; MSRC 39 l.248 */
 import { z } from 'zod';
 import { COUCHES_DE_PAYSAGE } from '../paysages';
-import { executeesDe, mecaniqueDe, passifsDe } from './mecanique/opsRecursives';
+import { mecaniqueDe, passifsDe } from './mecanique/declarationsRecursives';
 import { REGIMES_DES_EFFETS_DECLENCHES } from './mecanique/regimes';
 import { coutEnReserveSchema, encParRoundSchema, lotDeCargaisonSchema, objetEnNombreSchema } from './mecanique/valeursDOp';
 import { metaDesChamps, nommerChamps, nommerNoeud } from './meta';
 import {
-  raffinementDeCatalogue,
+  idDe,
+  type PorteeLocale,
   recordDIds,
   ref,
   refOuSpec,
-  type PorteeLocale,
-  idDe,
   refs,
 } from './ref';
+import { raffinementDeCatalogue } from './raffinement';
 import { consequenceDeManiementSchema } from './reference';
 import { reachSchema } from './valeurs/armes';
 import { difficultySchema } from './valeurs/difficulte';
@@ -24,6 +24,7 @@ import { plageSchema } from './valeurs/plages';
 import { tirageSchema } from './valeurs/des';
 import { coffreDePieceSchema, posteSideSchema } from './valeurs/plan';
 import { entreeDe } from '../catalogue/catalogue';
+import { executeesDe } from './mecanique/opsPorteuses';
 
 /** Une voie d'un véhicule, et le Mouvement et la longueur qu'elle lui fixe. MSRC 32 l.21-31 ; MDG 59 l.9 */
 export const voieDuVehiculeSchema = nommerChamps(z.strictObject({

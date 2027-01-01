@@ -22,23 +22,10 @@ import { marquerProduit } from './interne/produits';
 import { listeSansCle } from './liste-sans-cle';
 import { estObjet } from '../../../lib/objet.mjs';
 import { tableTotale } from '../../../lib/tableTotale';
-import {
-  affinerAvecCatalogues,
-  idDe,
-  messageDeFormes,
-  parmi,
-  raffinementDeCatalogue,
-  recordDIds,
-  ref,
-  refs,
-  refOuSpec,
-  refTypee,
-  specDe,
-  specDesigneeSchema,
-  type LecturesDuRaffinement,
-  type RefusDeSpec,
-  type Parmi,
-} from './ref';
+import { idDe, recordDIds, ref, refOuSpec, refs, refTypee, specDe, specDesigneeSchema } from './ref';
+import { affinerAvecCatalogues, type LecturesDuRaffinement, raffinementDeCatalogue } from './raffinement';
+import { messageDeFormes, parmi, type Parmi } from './formes';
+import { type RefusDeSpec } from './lectures-d-ids';
 import { entreeDe, libelleDe, type Catalogue } from '../catalogue/catalogue';
 import { listesHorsDesDomaines, runesDeDotation } from '../catalogue/ids';
 
@@ -148,7 +135,7 @@ const idDeTrait: z.ZodType<string, string> = idDe('trait');
 
 /** L'argument d'une Qualité ou d'un Trait posé : une chaîne que juge sa déclaration. */
 const argumentSchema = z.string();
-/** La MAGNITUDE d'une « référence indicée » (`scripts/guards/lib/structuresStock.mjs`, signature `id,value`). */
+/** La MAGNITUDE d'une « référence indicée » `{id, value}`. */
 const magnitude = () => nommerNoeud(z.number().optional(), { nom: 'valeur' });
 
 /** `QualityRef` — id + Indice éventuel (« Solide 3 », « Taillade (1A) » → `value`). Vue COMMUNE du joker de

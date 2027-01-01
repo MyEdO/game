@@ -10,7 +10,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Combatant, ShipPoste, Weapon } from './types';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
-import { hasWeaponGroupSkill } from './combat';
+import { hasWeaponGroupSkill } from './modeDeCombat';
 import { crewedFireWeapon } from './crewedWeapon';
 import { mannedPosteWeapon } from './items/postes';
 import { crewedTeamIndice, qualiteACapacite, type QualityCarrier } from './qualities/dispatch';

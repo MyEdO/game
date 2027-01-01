@@ -9,7 +9,7 @@ import { defile } from '../kit/pages';
 import { listeAChoisir } from '../kit/saisies';
 import { ouvrirLeBanc } from '../../src/noyau/banc.testkit';
 import { poserLesPretires } from '../../src/noyau/creation/pretireDeTest.testkit';
-import { apparenceEnVue } from '../../src/hote/projection';
+import { apparenceEnVue } from '../../src/hote/figurinesEnVue';
 import { seMontreParLeMonde } from '../../src/noyau/planDeNavire';
 import { zonesDeLaPartie } from '../../src/hote/groupe';
 import type { Portrait } from '../../src/hote/elements';

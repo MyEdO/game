@@ -3,8 +3,9 @@ import { combattantDeTest } from './combattantDeTest.testkit';
 import { idsDeTest } from './idsDeTest.testkit';
 import { makeRNG } from './dice';
 import { catalogueDesCritiquesHauts } from './catalogueDesCritiquesHauts.testkit';
-import { activeCharTestDRParts, activeDRDuBras } from './conditions';
-import { stampCriticalEscalation, recoverDisabledLimb, recoverableTraumas, avecSequelles, type SequelleNeuve } from './trauma';
+import { activeCharTestDRParts, activeDRDuBras } from './porteeDUnTest';
+import { stampCriticalEscalation } from './evolutionDesTraumas';
+import { recoverDisabledLimb, recoverableTraumas, avecSequelles, type SequelleNeuve } from './trauma';
 import { opsAuxDes } from './opsAuxDes.testkit';
 
 const cat = catalogueDesCritiquesHauts('5e');

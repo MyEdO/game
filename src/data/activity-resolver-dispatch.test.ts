@@ -16,7 +16,7 @@ import { ast, analyserCorpus } from '../../scripts/guards/lib/dialecte.mjs';
 import { describe, it, expect } from 'vitest';
 import * as ts from 'typescript/ast';
 import { readCorpus } from '../../scripts/guards/lib/sourceCorpus.mjs';
-import type { ActivityResolver } from '../engine/activities';
+import { type ActivityResolver } from '../engine/equipageDEtape';
 import { activityResolverSchema } from './schemas/grammaire/issuesDActivite';
 
 /** Fichiers qui DÉFINISSENT le vocabulaire (l'y citer n'est pas le consommer). */
@@ -52,6 +52,7 @@ export function consumersByResolver(
   }
   return out;
 }
+
 
 let consumersMemo: Map<ActivityResolver, string[]> | undefined;
 function consommateursReels(): Map<ActivityResolver, string[]> {

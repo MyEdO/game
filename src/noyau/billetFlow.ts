@@ -8,24 +8,25 @@
  * comprise, jusqu'à son dernier tronçon ; l'issue de son Marchandage aussi (`Compagnie.marchandagesDeBillet`, un Test par
  * billet et par compagnie). MyEdO/game#6406
  */
+import { kmDeLaRoute } from './mesureDesRoutes';
+import type { DevisDeTrajet } from './devisDeTrajet';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import { nomDe } from '../engine/nom';
 import type { Get, Set } from './flowTypes';
 import type { Compagnie, Jeu } from './etat';
 import type { IdDeCompagnie } from './designations';
-import type { DevisDeTrajet } from './travelFlow';
-import { kmDeLaRoute } from './mesureDesRoutes';
-import { cleDeBillet, lieuDuGroupe, otherEnd, type MapRoute, type RouteBillet, type WorldMap } from './worldMap';
+import { cleDeBillet, lieuDuGroupe, type MapRoute, type RouteBillet, type WorldMap } from './worldMap';
+import { otherEnd } from './routesDuPlan';
 import { billetImplicite, type TarifDePassage, type TravelMode } from '../engine/travel';
 import type { BargainOutcome } from '../engine/bargain';
 import { t } from '../i18n';
 import { skillBaseValue } from '../engine/skills';
 import { entreeDeGeste, entreeDeRefus } from '../engine/journal';
 import { garanti } from '../lib/garanti';
-import { faitsDuMouvement, payFromGroup } from './bourseFlow';
+import { payFromGroup } from './bourseFlow';
 import { avecLaCompagnie, compagnieParId, designeLaCompagnie, effectifDesVoyageurs, type VoyageursDuTrajet } from './compagnies';
 import { sansLesHais } from './accueil';
-import { ouvrirMarchandage, refusSansNegociateur } from './merchantFlow';
+import { ouvrirMarchandage, refusSansNegociateur } from './inspectionDeLEtal';
 import { vendeurAuPreset } from './monde/sceneNpc';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau';
 
@@ -147,8 +148,7 @@ export function prendreLePassage(get: Get, set: Set, voyageurs: VoyageursDuTraje
   const id = groupe ? get().compagnieDuGroupe : voyageurs.compagnie;
   if (passage?.offre?.couvert) get().ecrireAuJournal(entreeDeGeste(groupe ? null : designeLaCompagnie(get(), id), { verbe: 'presenterLeBillet', mode }));
   if (passage?.cost) {
-    const debits = garanti(payFromGroup(get, set, passage.cost, { motif: 'passage' }, groupe ? undefined : voyageurs), id, 'passage payable (`refusDuTrajet`)');
-    get().ecrireAuJournal(faitsDuMouvement(get(), debits, -1, { libelle: t('tour.journal.passage') }));
+    get().ecrireAuJournal(garanti(payFromGroup(get, set, passage.cost, { motif: 'passage', source: { libelle: t('tour.journal.passage') } }, groupe ? undefined : voyageurs), id, 'passage payable (`refusDuTrajet`)').faits);
   }
   set((s: Jeu) => ({ compagnies: avecLaCompagnie(s.compagnies, id, ({ billet: _parti, ...c }) => (passage?.billet ? { ...c, billet: passage.billet } : c)) }));
 }

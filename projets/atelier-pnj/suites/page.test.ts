@@ -3,10 +3,10 @@
  *  elle (`ficheEditee` puis `ficheDuCombattant`), ou ses fautes (`fautesDeLEntite`) : dans chaque mode de création et
  *  pour chaque option ; personnages gardés, rechargés, une entité fautive écartée, un document v1 refusé, une troupe aux
  *  ids distincts, l'export réimporté à l'identique. MyEdO/game#5705 */
+import { careersForSpecies } from '../../../src/data/schemas/catalogue/carrieresAleatoires';
 import { texteDe } from '../../../src/lib/insecables.testkit';
 import { beforeEach, describe, expect, it } from 'vitest';
 import {
-  careersForSpecies,
   emptyNarratif,
   entreeDe,
   especesOffertes,

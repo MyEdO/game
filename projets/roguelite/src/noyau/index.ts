@@ -23,8 +23,6 @@ export type {
 export {
   aubeApresNuits,
   carriereSousLEdition,
-  dayIndex,
-  EMPTY_FLOW,
   gesteDeLaisserPasserLeTemps,
   MINUTES_PER_DAY,
   memeSpecialisation,
@@ -33,7 +31,9 @@ export {
   idDObjet,
   auxDesDuPlan,
   ilManqueUnDe,
-  isConditionLocked,
+  COND,
+  manieDeuxArmes,
+  raisonVerrouDe,
   isOutOfAction,
   refusDeDetermination,
   objectifsDeLaPartie,
@@ -67,7 +67,6 @@ export {
   PA_PER_CO,
   type Money,
   type Prix,
-  voiesDuTestDeFlux,
 } from '../../../../src/noyau';
 export { deElide, t } from '../../../../src/i18n';
 export * from './heros';
@@ -90,9 +89,9 @@ export {
   ouvrirLaPartieDuRoguelite,
   sauvegarderLaPartieDuRoguelite,
 } from './partie';
-export { drapeauDuBoss, libelleDEspece, nouveauContenu, PartieDuRoguelite, type HerosEnVue, type Sejour } from './etatDuProjet';
+export { drapeauDuBoss, nouveauContenu, PartieDuRoguelite, type HerosEnVue, type Sejour } from './etatDuProjet';
 export * from './livre';
-export type { Coup, IssueDuCombat, Pas } from '../../../../src/hote/combat';
+export type { IssueDuCombat } from '../../../../src/hote/combat';
 export type { RencontreClose } from '../../../../src/hote/rencontre';
 export { redigerLEntree, texteDeLEtat } from '../../../../src/hote/journal';
 export { renvoyable } from '../../../../src/noyau';

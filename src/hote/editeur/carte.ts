@@ -1,9 +1,5 @@
 import {
-  idDeLaSceneEditee,
   projetEdite,
-  accesDe,
-  porteurDeLaSel,
-  porteurDuProjet,
   OUTILS_DE_LA_CARTE,
   OUTILS_DU_PLAN_DU_LIEU,
   UNITES_DU_PLAN_DE_CARTE,
@@ -31,20 +27,12 @@ import type { ZonesDeLEditeur } from './zones';
 import { options } from './options';
 import { zoneDuCalque } from './calques';
 
-/** Les documents dont l'inspecteur de la carte du monde, sans sélection, montre le porteur singulier : la carte, puis le
- *  projet (ses axes actifs), que l'éditeur règle sur l'écran de la carte (#409). */
-const DOCUMENTS_DE_L_INSPECTEUR_DE_LA_CARTE = ['carte', 'projet'] as const;
-
 /** L'inspecteur de la carte du monde ouverte de la session `s`, sans sélection : le formulaire qui change son
- *  identifiant (`formulaireDeLIdentifiant`), puis le formulaire tiré du schéma du porteur singulier de chacun de ses
- *  documents (`DOCUMENTS_DE_L_INSPECTEUR_DE_LA_CARTE`, `porteurDeLaSel`). */
-export const inspecteurDeLaCarte = (s: SessionDEdition, branches?: readonly string[]): (Choix | Ligne | Bouton | Formulaire)[] => [
-  formulaireDeLIdentifiant(projetEdite(s).worldMap!.id),
-  ...DOCUMENTS_DE_L_INSPECTEUR_DE_LA_CARTE.flatMap((document) => {
-    const porteur = porteurDeLaSel(null, document, idDeLaSceneEditee(s))!;
-    return formulaireDuPorteur(s, porteur, porteurDuProjet(accesDe(porteur.sorte), projetEdite(s), idDeLaSceneEditee(s), porteur.id)!.donnee, branches);
-  }),
-];
+ *  identifiant (`formulaireDeLIdentifiant`), puis le formulaire tiré de son schéma. */
+export const inspecteurDeLaCarte = (s: SessionDEdition, branches?: readonly string[]): (Choix | Ligne | Bouton | Formulaire)[] => {
+  const carte = projetEdite(s).worldMap!;
+  return [formulaireDeLIdentifiant(carte.id), ...formulaireDuPorteur(s, { sorte: 'carte', id: 'carte' }, carte, branches)];
+};
 
 /** Le plan de la carte du monde ouverte de la session `s` (`PlanDeLaCarte`) : sa projection au cadre montré
  *  (`cadreMontre`, `planDuCadre`) sur tous ses lieux et toutes ses routes, chaque lieu à sa Taille écrite (`tailleEcrite`), le lieu

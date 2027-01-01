@@ -27,15 +27,16 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { remplacerLesEntrees } from '../data/catalogueAvec.testkit';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import { emptyScene } from './monde/scene';
 import { battleRng } from './battleRng';
 import { contractDisease } from '../engine/disease';
 import { porteEntretien, applique } from '../engine/upkeepPorte.testkit';
 import { testValue, skillBaseValue } from '../engine/skills';
-import { stacks, syncDerivedConditions, poserLEtat } from '../engine/conditions';
+import { stacks } from '../engine/pionsDEtat';
+import { syncDerivedConditions } from '../engine/conditions';
+import { poserLEtat } from '../engine/poseDesEtats';
 import { clampTarget, cibleDuTest } from '../engine/tests';
 import { modificateurDeDifficulte, type Combatant } from '../engine/types';
-import { creditBourse } from './bourseFlow';
+import { verserEnBourse } from './bourse.testkit';
 import { sleepParty } from './restFlow';
 import type { CascadeRoll, CascadeStep } from './pendings/cascade';
 import { fixtureText } from '../i18n/fixtureText';
@@ -43,6 +44,7 @@ import { desDuTest } from '../engine/dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { draineEtapes, avanceEtapeCascade } from './cascade.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -83,7 +85,7 @@ function rangee(step: CascadeStep, id: string): { base?: number; target?: number
 
 beforeEach(() => {
   banc.setState({ party: [hero()], battle: null, pendingRest: null, pendingCascade: null, scene: emptyScene('scene-test', 10, 10) });
-  creditBourse(banc.getState, banc.setState, 'h1', { gold: 5, silver: 0, brass: 0 });
+  verserEnBourse(banc.getState, banc.setState, 'h1', { gold: 5, silver: 0, brass: 0 });
 });
 
 describe('#1685 — le Test de cycle d’une maladie porte la valeur de la PORTE', () => {

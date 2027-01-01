@@ -17,10 +17,10 @@ import type { Combatant, Difficulty } from '../../engine/types';
 import { echelleDe, sceneMetresPerTile } from '../../geometry/grid';
 import { t as tr } from '../../i18n';
 import { garanti } from '../../lib/garanti';
-import { prendreLeMouvementDuPilote } from '../airVoyageFlow';
+import { prendreLeMouvementDuPilote } from '../altitudeDuVol';
 import { rangeesDEquipage } from '../bandeDEquipage';
 import { bus, EVT } from '../bus';
-import { poserLaCourante, reposerLaCourante } from '../cascade';
+import { poserLaCourante, reposerLaCourante } from '../jetDeLEtape';
 import { evDuGeste, journaliser } from '../combatLog';
 import { rompreAuTestManque } from '../critiqueDeNavire';
 import type { Jeu } from '../etat';
@@ -31,8 +31,11 @@ import { inBattleId } from '../monde/combatants';
 import { estAuMonde, type CascadeStep } from '../pendings/cascade';
 import type { CascadeStepMeta } from '../pendings/etape';
 import { gesteDuReglage, type ChoixNomme, type QuantiteNommee } from '../reglages';
-import { buildBand, displayStep, idDansLaSequence, monoStep, openSequence } from '../rollSeam';
-import { navigationDuNavire, titulairesDuTestDEquipage, propulsionEnJeu, ventSurLaCoque, withCrewActed } from '../shipCrew';
+import { buildBand } from '../bandes';
+import { displayStep } from '../etapesSansTest';
+import { idDansLaSequence, monoStep, openSequence } from '../rollSeam';
+import { navigationDuNavire, titulairesDuTestDEquipage, withCrewActed } from '../shipCrew';
+import { propulsionEnJeu, ventSurLaCoque } from '../conseilDeBord';
 import {
   applyShipManeuver,
   deriveManeuver,

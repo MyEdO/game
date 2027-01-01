@@ -57,7 +57,9 @@
 import { z } from 'zod';
 import { document } from '../../grammaire/document';
 import { nommerChamps } from '../../grammaire/meta';
-import { affinerAvecCatalogues, recordDIds, ref, refMorte, refs, refTypee } from '../../grammaire/ref';
+import { recordDIds, ref, refs, refTypee } from '../../grammaire/ref';
+import { affinerAvecCatalogues } from '../../grammaire/raffinement';
+import { refMorte } from '../../grammaire/lectures-d-ids';
 import { couleursSchema, porteurSchema, slotSchema } from '../../grammaire/valeurs/apparence';
 import { enumNomme } from '../../grammaire/valeurs/enums';
 import { hitLocationSchema } from '../../grammaire/valeurs/armure';
@@ -107,9 +109,6 @@ const LIBELLES_DE_CATEGORIE = {
   armure: 'Armure',
   accessoire: 'Accessoire',
 } as const;
-
-/** Catégorie d'une pièce de garde-robe. */
-export type CategorieDePiece = keyof typeof LIBELLES_DE_CATEGORIE;
 
 /**
  * Clés de CHARGE par `kind` (`espace.chargeParDiscriminant`) — la déclaration dont `refusDeCharge`
@@ -376,7 +375,6 @@ const doc = document(
   {
     codex: {
       exempt: {
-        kind: 'vocabulaire-app-interne',
         raison:
           'garde-robe des éléments 3D, clés des têtes, coiffures, tenues, pièces portées et emblèmes (art, pas règle) — aucune catégorie du Codex ne l’expose, aucun écran ne l’écrit : elle s’édite au fichier `src/data/garde-robe.json`',
       },

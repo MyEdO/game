@@ -6,7 +6,7 @@ import { fenetreADessiner } from '../hote/gestes';
 import { appliquerLIntentionDUnSiege } from './intentionsDeSiege';
 import { TOUT_RESOUDRE } from './combatAuto';
 import { cleDuGeste, modalOwnerOf } from './modalArbiter';
-import type { RaisonDuRefus } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { garanti } from '../lib/garanti';
 import { frapperLaPorte, porteFrappee } from './porteAEnfoncer.testkit';
 import { herosDeScenario } from '../scenes/test-scenarios/_heros';

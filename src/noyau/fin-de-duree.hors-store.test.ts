@@ -13,19 +13,21 @@ import { purgeClockEffects } from './entretien/horloge';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import type { EntreeDuJournal } from '../engine/journal';
 import { FIN, estUneFinDEffet } from '../engine/journal.testkit';
-import type { BattleState } from './etat';
+import type { BattleState } from './etatDeBataille';
 import { franchirLeTour, openRoundEndCascade } from './combat/passageDuTour';
 import { createHero } from '../engine/character';
 import { seedBattleRng } from './battleRng';
 import { applyOps } from '../engine/ops';
 import type { OpsCtx } from '../engine/ops/contexte';
-import { stacks, COND } from '../engine/conditions';
-import { testScene } from '../scenes/test-fixture';
+import { stacks } from '../engine/pionsDEtat';
+import { testScene } from '../scenes/scene.testkit';
 import type { Flow } from '../engine/flowCore';
 import type { Combatant } from '../engine/types';
 import { drFixe } from '../engine/tests.testkit';
 import { testOuvert } from './testDeScene.testkit';
 import { incantationPosee } from './incantation.testkit';
+import { poserLInventaire } from '../engine/items/pose';
+import { COND } from '../engine/etatsNommes';
 
 let banc: Banc;
 beforeEach(() => {
@@ -260,7 +262,7 @@ describe('bonnet de fou, consommé par le joueur (LDB 71 l.20)', () => {
   function macher(over: Partial<Combatant> = {}): string {
     const h = { ...createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1 }), ...over } as Combatant;
     const bonnet = itemFromTrappingById('bonnet-de-fou', idsDeTest)!;
-    h.items = [...(h.items ?? []), bonnet];
+    poserLInventaire(h, [...(h.items ?? []), bonnet]);
     banc.setState({ party: [h], gameTime: 8 * 60 });
     banc.getState().utiliserLObjet(bonnet.uid);
     tomberLesDes(banc.getState, poseLeMaximum);

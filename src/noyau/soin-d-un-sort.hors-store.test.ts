@@ -8,7 +8,9 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { applyEffects } from './effets/effets';
 import { createHero } from '../engine/character';
-import { poserInconscientDeSaignement, stacks, COND, poserLEtat } from '../engine/conditions';
+import { poserInconscientDeSaignement } from '../engine/conditions';
+import { stacks } from '../engine/pionsDEtat';
+import { poserLEtat } from '../engine/poseDesEtats';
 import type { Combatant } from '../engine/types';
 import { applyOps } from '../engine/ops';
 import { collectionDuCatalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
@@ -17,6 +19,8 @@ import { file as fichierDesEtats } from '../data/schemas/defs/combat/etats';
 import { file as fichierDesSorts } from '../data/schemas/defs/magie/spells';
 import type { EntreeVivante } from '../data/schemas/datasets';
 import { faitsDe } from '../engine/faits';
+import { poserLesBlessures } from '../engine/characteristics';
+import { COND } from '../engine/etatsNommes';
 
 let banc: Banc;
 const catalogue = () => banc.getState().catalogue;
@@ -46,7 +50,7 @@ beforeEach(() => {
 function soignerParLaBenediction(patient: (c: Combatant) => void): Combatant {
   const pretre = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'pretre', label: 'P', seed: 11 }, catalogue());
   const blesse = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'B', seed: 13 }, catalogue());
-  blesse.wounds.current = 0;
+  poserLesBlessures(blesse, { ...blesse.wounds, current: 0 });
   patient(blesse);
   banc.setState({ party: [pretre, blesse], battle: null, pendingCascade: null });
   applyEffects(banc.getState, banc.setState, [
@@ -79,7 +83,7 @@ describe('Soin d’un sort (op heal) : réveil et Hémorragie', () => {
 
   it('les faits du soin : Blessures, Hémorragique et sa sortie, réveil et sa sortie, chacun sa ligne', () => {
     const c = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'B', seed: 13 }, catalogue());
-    c.wounds.current = 0;
+    poserLesBlessures(c, { ...c.wounds, current: 0 });
     poserLEtat(c, COND.hemorragique, 1, catalogue(), { auteur: null });
     poserInconscientDeSaignement(c, null, catalogue());
     const lignes = applyOps(c, [{ op: 'heal', amount: 2 }], { auteurId: null, idNeuf: idsDeTest, sourceSpellId: SOIN.id, catalogue: catalogue() });
@@ -90,7 +94,7 @@ describe('Soin d’un sort (op heal) : réveil et Hémorragie', () => {
 
   it('une potion (heal hors sort) ne retire aucune Hémorragie (LDB 16 l.107)', () => {
     const c = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'B', seed: 13 }, catalogue());
-    c.wounds.current = 2;
+    poserLesBlessures(c, { ...c.wounds, current: 2 });
     poserLEtat(c, COND.hemorragique, 1, catalogue(), { auteur: null });
     applyOps(c, [{ op: 'heal', amount: 2 }], { auteurId: null, idNeuf: idsDeTest, catalogue: catalogue() });
     expect(stacks(c, COND.hemorragique, catalogue())).toBe(1);

@@ -1,15 +1,14 @@
 /**
  * Une campagne livrée (`campagneLivree.ts`) : à l'import, son identité, son paquet NON PARSÉ gardé privé (`campagneDuPaquet`) ;
- * au geste, le paquet passe la porte (`paquetDuJeu`) et se lance par la projection unique (`campagneDuJeu`,
- * `campagneDuDocument`) ; le Compendium le lit en forme disque (`paquetDisqueDuJeu`). #211 #1692 #4936 Paquet LITTÉRAL.
+ * au geste, le paquet passe la porte (`paquetDuJeu`) et se lance (`campagneDuJeu`) ; le Compendium le lit en forme disque (`paquetDisqueDuJeu`). #211 #1692 #4936 Paquet LITTÉRAL.
  */
+import { campagneDuJeu } from './campagneLivree.testkit';
 import { describe, it, expect } from 'vitest';
-import { campagneDuJeu, campagneDuPaquet, paquetDisqueDuJeu, paquetDuJeu } from './campagneLivree';
-import { documentDeProjet, parseProject, ProjetRefuse } from './worldMap';
-import { emptyScene } from './monde/scene';
+import { campagneDuPaquet, paquetDisqueDuJeu, paquetDuJeu } from './campagneLivree';
+import { documentDeProjet, parseProject, ProjetRefuse } from './documentDeProjet';
 import { emptyNarratif } from './monde/campaignNarratif';
-import { allAxes } from '../data';
 import { composerLeJeu } from '../hote/catalogue';
+import { emptyScene } from './monde/sceneNeuve';
 
 const fichier = 'banc-projet.json';
 const paquetLitteral = JSON.parse(JSON.stringify(documentDeProjet(
@@ -140,25 +139,5 @@ describe('paquetDuJeu et campagneDuJeu — le paquet passé par la porte au gest
     );
     expect(() => paquetDuJeu(refusee)).toThrow(ProjetRefuse);
     expect(() => campagneDuJeu(refusee)).toThrow(ProjetRefuse);
-  });
-});
-
-/** `activeAxes` (#409) suit la campagne livrée comme une entrée de bibliothèque : présent seulement s'il est déclaré. */
-describe('activeAxes — porté du paquet à la campagne lancée', () => {
-  const axes = allAxes.filter((a) => !a.core).map((a) => a.id);
-  const sansAxes = campagneDuPaquet(paquetLitteral, fichier);
-  const paquetAvecAxes = { ...paquetLitteral, activeAxes: axes };
-  const avecAxes = campagneDuPaquet(paquetAvecAxes, fichier);
-
-  it('le registre porte des axes hors socle', () => {
-    expect(axes.length).toBeGreaterThan(0);
-  });
-
-  it('un paquet qui n’en déclare pas : aucune clé `activeAxes`', () => {
-    expect('activeAxes' in campagneDuJeu(sansAxes)).toBe(false);
-  });
-
-  it('un paquet qui en déclare : la campagne lancée les porte', () => {
-    expect(campagneDuJeu(avecAxes).activeAxes).toEqual(axes);
   });
 });

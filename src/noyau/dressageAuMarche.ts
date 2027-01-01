@@ -1,4 +1,9 @@
 /** Le dressage d'une bête au rayon d'une échoppe : ce que le groupe en sait, et le Test qui le juge. AA 68 l.5 */
+import { porteursDeLaVisite, type MerchantState } from './etalDuMarchand';
+import { MERCHANT_DRESSAGE_KIND } from './genresDuMarchand';
+import { joursAvantDeRetenter } from './inspectionDeLEtal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
+import { stepDetail } from './libellesDeJet';
 import type { Jeu } from './etat';
 import { entreeDeFait, faitDeConnaissance, type Applique, type ObjetTenu } from '../engine/faits';
 import { peutTenter, refusPersonneNePeutTenter } from '../engine/skills';
@@ -8,15 +13,13 @@ import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { derivedStake } from '../data/schemas/catalogue/enjeuDeCascade';
 import { catalogEntryOf } from '../engine/articles';
 import { dataLabel } from '../data/schemas/dataLabel';
-import { idDansLaSequence, monoStep, ouvrirLEtape, stepDetail } from './rollSeam';
+import { idDansLaSequence, monoStep, ouvrirLEtape } from './rollSeam';
 import { garanti } from '../lib/garanti';
 import type { CascadeRoll, CascadeStep } from './pendings/cascade';
 import { traitsDeDressage } from '../engine/possession';
 import type { Get, Set } from './flowTypes';
 import type { IdDArticle } from './designations';
 import { membreParId } from './compagnies';
-import { type RaisonDuRefus } from '../engine/journal';
-import { joursAvantDeRetenter, MERCHANT_DRESSAGE_KIND, porteursDeLaVisite, type MerchantState } from './merchantFlow';
 
 /** Les bêtes au rayon de l'échoppe `m`. AA 68 l.5 */
 export const betesDuRayon = (m: MerchantState, cat: Catalogue): IdDArticle[] =>

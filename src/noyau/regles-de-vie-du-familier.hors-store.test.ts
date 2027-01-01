@@ -8,14 +8,14 @@ import { fixtureText } from '../i18n/fixtureText';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { createHero } from '../engine/character';
 import { effectiveMovement } from '../engine/encumbrance';
-import { pionsQuiBlessent, retirerLEtat } from '../engine/conditions';
+import { pionsQuiBlessent, retirerLEtat } from '../engine/poseDesEtats';
 import { sourceDeLaGraine } from './rollSeam';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { itemsEncumbrance, totalEncumbrance } from '../engine/items/charge';
 import { bourseInstanceOf, bourseOf } from '../engine/bourse';
 import { toBrass } from '../engine/money';
-import { castBlockedBy } from '../engine/magic';
+import { castBlockedBy } from '../engine/canauxDeMagie';
 import { choixProposes, naitreEnPersonnage } from '../engine/naissanceDuFamilier';
 import { applyOps } from '../engine/ops';
 import type { OpsCtx } from '../engine/ops/contexte';
@@ -24,18 +24,21 @@ import { aidantsEligibles } from '../engine/skills';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { garanti } from '../lib/garanti';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
-import { creditBourse, payerLePrix, refusDuPrix, resoudreLePrix } from './bourseFlow';
+import { payerLePrix, refusDuPrix, resoudreLePrix } from './bourseFlow';
+import { verserEnBourse } from './bourse.testkit';
 import { ecrireLePorteur, laBeteEnJeu, porteurParId } from './monde/combatants';
 import { projeterLaBete, spawnEnemy } from './monde/spawn';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { gesteDIncantation } from './combat/gestes/magie';
-import { choixDuMarchand, devisDeTroc, type DemandeDeTroc, type MerchantState } from './merchantFlow';
+import { choixDuMarchand } from './inspectionDeLEtal';
+import { type MerchantState } from './etalDuMarchand';
 import { refusDuRituel } from './rituelFlow';
 import { sourcesDEtats } from './triggeredEffects';
 import { purgeAdventureEffects } from './entretien/horloge';
 import { naitreDOffice } from './cascade.testkit';
+import { devisDeTroc, type DemandeDeTroc } from './troc';
 
 type Bete = Possession & { nature: 'bete' };
 
@@ -243,7 +246,7 @@ describe('un familier devant un Rituel de familier (VDM 12 l.151-153)', () => {
     const p = nee(SORTS);
     const { banc } = ouvrir({ ...p, items: [...p.items, objet('baton-de-combat', 'sien')] });
     banc.setState((s) => ({ party: s.party.map((h) => ({ ...h, items: [objet('baton-de-combat', 'du-maitre')] })) }));
-    creditBourse(banc.getState, banc.setState, 'pos-7', { gold: 0, silver: 0, brass: 10 });
+    verserEnBourse(banc.getState, banc.setState, 'pos-7', { gold: 0, silver: 0, brass: 10 });
     const prix = () => resoudreLePrix(banc.getState(), { montant: { brass: 4 }, objets: [{ objet: { id: 'baton-de-combat' }, count: 2 }], payeur: 'heros' }, 'pos-7');
     expect(payerLePrix(banc.getState, banc.setState, prix(), { libelle: fixtureText('essai') })).toBeNull();
     const maitre = banc.getState().party[0];
@@ -301,7 +304,7 @@ describe('les gestes de héros devant une bête', () => {
 
   it('ce qu’elle gagne va à la Bourse de son propriétaire', () => {
     const { banc } = ouvrir(nee(COMBAT));
-    creditBourse(banc.getState, banc.setState, 'pos-7', { gold: 3, silver: 0, brass: 0 });
+    verserEnBourse(banc.getState, banc.setState, 'pos-7', { gold: 3, silver: 0, brass: 0 });
     expect(bourseInstanceOf(banc.getState().party[0])?.money).toMatchObject({ gold: 3 });
   });
 

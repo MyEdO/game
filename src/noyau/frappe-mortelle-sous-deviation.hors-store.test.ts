@@ -9,14 +9,17 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { autoCleave } from './combat/suiteDuCoup';
 import { createHero } from '../engine/character';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import type { Combatant, ItemInstance } from '../engine/types';
-import type { AttackResult } from '../engine/combat';
-import { isOutOfAction, projeterLesEtats } from '../engine/conditions';
+import type { AttackResult } from '../engine/modeDeCombat';
+import { isOutOfAction } from '../engine/poseDesEtats';
+import { projeterLesEtats } from '../engine/conditions';
 import { bus, EVT } from './bus';
 import { draineCascade, type ChoisitCle, tirerLesLocalisations, draineEtapes } from './cascade.testkit';
 import { LOCALISATIONS_DE_COUP } from '../engine/types';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
+import { poserLInventaire } from '../engine/items/pose';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) }); });
@@ -46,13 +49,13 @@ function monte(seed: number) {
   const cases = [{ x: 10, y: 10 }, { x: 11, y: 11 }, { x: 10, y: 11 }];
   [H1, H2, H3].forEach((H, i) => {
     H.pos = cases[i]; H.size = 'moyenne';
-    H.wounds = blessuresDeBase(60, 1, H);
-    H.items = [harnois()];
+    poserLesBlessures(H, blessuresDeBase(60, 1, H));
+    poserLInventaire(H, [harnois()]);
     H.armour = { tete: 3, brasG: 3, brasD: 3, corps: 3, jambeG: 3, jambeD: 3 };
     projeterLesEtats(H, [{ id: 'surpris', value: 1 }]);
     H.fate = 0;
   });
-  H1.dead = true; H1.wounds.current = 0;
+  H1.dead = true; poserLesBlessures(H1, { ...H1.wounds, current: 0 });
   E.pos = { x: 11, y: 10 }; E.size = 'moyenne';
   E.characteristics['capacite-de-combat'] = 85; E.characteristics.force = 45;
   poserLElan(E, 4);

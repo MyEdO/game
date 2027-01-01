@@ -22,7 +22,7 @@ import { dataLabel } from '../data/schemas/dataLabel';
 import { garanti } from '../lib/garanti';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { pluriel, t } from '../i18n';
-import type { TableStepDef } from './cascade';
+import type { TableStepDef } from './tableDEtape';
 import { entreesDeLEmission } from './effets/journal';
 import { jouerLeFlowDeLaCompagnie, refusDOuvrirLeFlow } from './effets/effets';
 import { emitCombatEvent } from './combatEvents';
@@ -31,7 +31,8 @@ import type { Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
 import type { CascadeStepMeta } from './pendings/etape';
 import { jouerLaRangee } from './rangeesDeTable';
-import { choiceStep, tableStep } from './rollSeam';
+import { choiceStep } from './rollSeam';
+import { tableStep } from './etapesATable';
 import type { BuiltCascadeStep } from './stepBrand';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import {
@@ -391,7 +392,7 @@ function jouerLaRencontre(get: Get, set: Set, table: TableDeRencontre, id: strin
   const rangee = table.entries.find((r) => r.id === id);
   if (!rangee) return undefined;
   const label = garanti(rangee.label, id, 'libellé de rangée');
-  noteEvent(get, set, { source: { table: table.id, id }, title: label, jet, tone: table.categorie ? TON_DE_LA_CATEGORIE[table.categorie] : 'neutre' });
+  noteEvent(get, set, { source: { table: table.id, id }, jet, tone: table.categorie ? TON_DE_LA_CATEGORIE[table.categorie] : 'neutre' });
   const heros = effectifDesVoyageurs(get(), voyageurs).filter((h) => !h.dead);
   // LDB 09 l.260
   for (const h of heros) Object.assign(h, compteursDeRencontreRemis(h, get().catalogue));

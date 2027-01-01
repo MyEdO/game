@@ -13,9 +13,10 @@ import { conditionSchema } from '../data/schemas/grammaire/mecanique/conditions'
 import { OP_DEFS } from '../data/schemas/grammaire/mecanique/opsRecursives';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { drPassifs } from '../engine/conditions';
+import { drPassifs } from '../engine/porteeDUnTest';
 import { faitsDe } from '../engine/faits';
-import { EMPTY_FLOW, evalCondition } from '../engine/flowCore';
+import { EMPTY_FLOW } from '../engine/flowCore';
+import { evalCondition } from '../engine/conditionsDuFlux';
 import { porteeDuSujet } from '../engine/skills';
 import type { Combatant } from '../engine/types';
 import { zonesDuCarnet } from '../hote/ecran/carnet';
@@ -33,9 +34,9 @@ import { runFlow } from './effets/effets';
 import { jetsEnVue } from './jetsEnVue';
 import { jaugesDeLaCompagnie } from './jaugesDeCampagne';
 import { flowFromEffects, testFlow } from './monde/flow';
-import { emptyScene } from './monde/scene';
-import { jouerLaCompagnie } from './partyFlow';
+import { jouerLaCompagnie } from './compositionDuGroupe';
 import { chargerLaSave, lireSave, snapshotSave } from './persistance/save';
+import { emptyScene } from './monde/sceneNeuve';
 
 const ALLEGEANCE = 'allegeance';
 const SIEGE = 'siege-de-diesdorf';

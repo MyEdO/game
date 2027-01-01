@@ -5,19 +5,20 @@
  */
 import { describe, it, expect, afterEach, vi } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { apprendre, catalogueDuDuel, combatDeLElan, herosDeLElan, DUEL_4E, DUEL_5E } from './elanDuDuel.testkit';
 import { idDeFixture } from '../data/idDeFixture.testkit';
 import { elanDe, poserLElan } from '../engine/elan';
 import { advanceTurn, openRoundEndCascade } from './combat/passageDuTour';
 import { runEnemyAI } from './combat/tourDeLIA';
 import { aiTurnLog, clearAiTurnLog } from './combat/journalIA';
-import { actionGate, offresDeLActif } from './actionRegistry';
+import { actionGate } from './actionRegistry';
+import { offresDeLActif } from './verbesDeLaBarre';
 import { combatAdvanceBlocked } from './combatGate';
 import { tientLeTour } from './monde/combatants';
 import { deDeCombat } from './ouvertureDuTour.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
-import { runCascadeImmediate } from './cascade';
+import { runCascadeImmediate } from './piloteDeCascade';
 import { cleDeFixture } from './noyau.testkit';
 import type { CascadeStep } from './pendings/cascade';
 import { cibleDuTest, contexteTenu, evaluateTest } from '../engine/tests';
@@ -26,7 +27,6 @@ import { applyOps } from '../engine/ops';
 import { estUneVraieArme } from '../engine/items/armesDuPorteur';
 import { indiceDePeur, sousPeur } from '../engine/psychology';
 import { bonusDeForce } from '../engine/characteristics';
-import { COND, stacks } from '../engine/conditions';
 import { passerLeRoundDesInfluences } from '../engine/influence';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
@@ -41,6 +41,8 @@ import { idDuTest, testOuvert } from './testDeScene.testkit';
 import { defenseEnCours } from './combat/oppositionDuCoup';
 import { idDeLaDefense, monterLaDefense, jouerLaDefense } from './defenseReactive.testkit';
 import { PASSE } from './laissezPasser.testkit';
+import { COND } from '../engine/etatsNommes';
+import { stacks } from '../engine/pionsDEtat';
 
 afterEach(() => { vi.restoreAllMocks(); });
 

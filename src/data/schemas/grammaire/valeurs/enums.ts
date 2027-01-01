@@ -182,7 +182,7 @@ export const contexteDeTestSchema = enumNomme({
 /** L'issue d'un Test. LDB 12 l.11 ; MDG 80 l.11-23 ; HEPG 51 l.197-208 */
 export const issueDuTestSchema = enumNomme({ reussite: 'Succès', echec: 'Échec' });
 
-/** Le palier d'un jet (`palierDuJet`, `engine/tests.ts`) : celui qui ouvre une bande, ou que donne l'op `issueDuTest`. */
+/** Le palier d'un jet (`palierDuJet`, `engine/paliersDeTest.ts`) : celui qui ouvre une bande, ou que donne l'op `issueDuTest`. */
 export const palierDuJetSchema = enumNomme({ minime: 'Minime', normal: 'Normal', impressionnant: 'Impressionnant', stupefiant: 'Stupéfiant' } satisfies Record<SLTier, string>);
 
 /** Contrepartie d'un Test de Sociabilité déclarée par une fiche de PNJ (`Amateur`, ACE 93 l.60-62). */
@@ -253,7 +253,7 @@ export type PorteeDAssaut = z.infer<typeof porteeDAssautSchema>;
 export const attaqueAIssueSchema = enumNomme({ ...PORTEES_D_ASSAUT, empoignade: 'pour empoigner' });
 
 /** Ce qu'un Statut (`gating` de `etats.json` et de `psychology.json`) ou un effet (op `restriction`) ôte à son porteur, lu
- *  par `conditionGating` (`engine/conditions.ts`). LDB 16 ; LDB 21 ; CRB 042 l.61 ; AA 76 l.15. `cannotDefend` : `true`
+ *  par `conditionGating` (`engine/porteeDUnTest.ts`). LDB 16 ; LDB 21 ; CRB 042 l.61 ; AA 76 l.15. `cannotDefend` : `true`
  *  ferme toute défense, une liste celles qui se testent par ces Compétences (LDB 16 l.125). `skills` : LDB 48 l.35 ;
  *  VDM 27 l.242. `augmentations` : LDB 51 l.49. `determination` : HCVM p.456. `vol` : LRCC 23 l.279. `ambitions` : EDOC 104 l.151. `elan` : CRB 074 l.91. `gratuites` :
  *  CRB 067 l.436. */

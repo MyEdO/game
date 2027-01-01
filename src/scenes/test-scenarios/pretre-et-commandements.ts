@@ -11,6 +11,7 @@ import { recomputeLoadout } from '../../engine/items/armesDuPorteur';
 import { addTalents, boostSkill, setChars } from './_casters';
 import { herosDeScenario } from './_heros';
 import type { TestScenario } from './_shared';
+import { poserLInventaire } from '../../engine/items/pose';
 
 /** UN PRÊTRE ET SES COMMANDEMENTS (#7680) : quatre prêtres côte à côte, chacun face à ce que son dieu lui réclame ou lui
  *  interdit, ses adversaires immobiles ; un adversaire à 0 Blessure est Inconscient à la fin du premier Round (LDB 18 l.15). LDB 40 l.25-36 ; LDB 31 l.36-39 ; LDB 32 l.23-26 ; LDB 41 l.76 ; ADE3 53 l.13-15 */
@@ -20,6 +21,7 @@ export const RENCONTRE = 'enc-commandements';
 export const HEROS = { sigmar: 'pretre-de-sigmar', shallya: 'pretresse-de-shallya', vieilleFoi: 'bienheureux-de-la-vieille-foi', morr: 'pretre-de-morr' } as const;
 /** Les adversaires et la bête endormie, au rang de leur entité dans la rencontre. */
 export const ADVERSAIRES = { nain: 0, chaos: 1, gisant: 2, brigand: 3, bete: 4 } as const;
+/** @internal */
 export const idDe = (qui: keyof typeof ADVERSAIRES): string => `enemy-${RENCONTRE}-${ADVERSAIRES[qui]}`;
 
 /** Les sept Bénédictions que le Bienheureux a choisies : six de Béni, une d'Invocation. ADE3 53 l.13-15 */
@@ -46,11 +48,11 @@ function pretre(idNeuf: FabriqueDId, cat: Catalogue, p: Pretre): Combatant {
   boostSkill(h, { id: 'priere' }, 'sociabilite', 25, cat);
   boostSkill(h, { id: 'corps-a-corps', spec: 'base' }, 'capacite-de-combat', 20, cat);
   const objet = (id: string, equipped: boolean) => ({ ...itemFromTrappingById(id, idNeuf, undefined, contexteDeNaissanceDObjet(h), cat)!, equipped });
-  h.items = [...p.tenus.map((id) => objet(id, true)), ...(p.aupaquetage ?? []).map((id) => objet(id, false))];
+  poserLInventaire(h, [...p.tenus.map((id) => objet(id, true)), ...(p.aupaquetage ?? []).map((id) => objet(id, false))]);
   h.loadouts = undefined;
   h.activeLoadoutId = undefined;
   recomputeLoadout(h, cat);
-  for (const i of h.items.filter((o) => !o.equipped)) h.loadouts = [...h.loadouts!.filter((lo) => lo.main), { id: newLoadoutId(h), main: i.uid }];
+  for (const i of h.items!.filter((o) => !o.equipped)) h.loadouts = [...h.loadouts!.filter((lo) => lo.main), { id: newLoadoutId(h), main: i.uid }];
   return h;
 }
 

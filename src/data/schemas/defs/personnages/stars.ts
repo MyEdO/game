@@ -1,12 +1,13 @@
 /** ADE II 18 l.9-36. */
 import { z } from 'zod';
 import { document, sousTirage } from '../../grammaire/document';
-import { executeesDe, mecaniqueDe } from '../../grammaire/mecanique/opsRecursives';
+import { mecaniqueDe } from '../../grammaire/mecanique/declarationsRecursives';
 import { metaDesChamps, nommerChamps } from '../../grammaire/meta';
 import { META_PROSE, proseAdressable } from '../../grammaire/prose';
 import { ecartsDuDeDeLaTable, plageDeSousTirageSchema, plageSchema } from '../../grammaire/valeurs/plages';
 import { sourceRefSchema } from '../../grammaire/valeurs/source';
 import { formatDice, type DiceSpec } from '../../../../engine/dice';
+import { executeesDe } from '../../grammaire/mecanique/opsPorteuses';
 
 export const file = 'stars.json';
 export const famille = 'config';

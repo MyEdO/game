@@ -9,12 +9,12 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { creerPartie, etatInitialDuJeu, type EntreesDeLaPartie } from './index';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
-import { emptyScene } from './monde/scene';
 import type { WorldMap } from './worldMap';
 import type { NavalTraitRef } from '../engine/types';
 import type { CampaignVessel } from './etat';
 import { cargoTotalEnc, type CargoLot } from '../engine/cargo';
-import { findVehicleById } from '../data';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { dureeDeTraversee } from './voyageEnMer/traversee';
 import { mDeCroisiere, refusDAppareiller } from './voyageEnMer/croisiere';
 import type { RuleValue } from '../engine/policy';
@@ -22,6 +22,7 @@ import { composerLeJeu } from '../hote/catalogue';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { avecLaPosition } from './compagnies';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 const KM = 550;
 
@@ -64,7 +65,7 @@ const COGUE_LISSEE: Navire = { ...COGUE, upgrades: [{ id: 'lissage' }] };
 const CORACLE_IMMOBILE: Navire = { vehicleId: 'coracle', upgrades: [{ id: 'bouteur' }, { id: 'bouteur' }, { id: 'bouteur' }] };
 const joursDuLangskip = (deNuit: boolean) => dureeDeTraversee(KM, mDeCroisiere({ vehicleId: 'langskip' }), deNuit);
 /** Cogue chargée au double de sa Contenance, au-delà du plafond dur. */
-const COGUE_SURCHARGEE: Navire = { vehicleId: 'cogue', cargo: [{ uid: 'lot-1', cargoId: 'bois-mer', enc: 2 * findVehicleById('cogue')!.ship!.capacity, basePriceGold: 10 }] };
+const COGUE_SURCHARGEE: Navire = { vehicleId: 'cogue', cargo: [{ uid: 'lot-1', cargoId: 'bois-mer', enc: 2 * entreeDe('vehicles', 'cogue', catalogueDuProcessus())!.ship!.capacity, basePriceGold: 10 }] };
 
 describe('#3059 — jours de mer : une seule durée pour la carte et le noyau', () => {
   it('cogue (M 5) qui vogue de nuit : 550 milles en 7 jours', () => {

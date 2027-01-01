@@ -16,7 +16,6 @@ import {
   type Id,
 } from '../../../src/noyau';
 import { collectionDuCatalogue } from '../../../src/data/schemas/catalogue/catalogue';
-import { devisDeTroc } from '../../../src/noyau/merchantFlow';
 import { refKey } from '../../../src/engine/careerSlots';
 import { trappingsEnVente } from '../../../src/data/schemas/catalogue/objets';
 import { idDuMetier } from '../../../src/data/schemas/catalogue/libelles';
@@ -39,6 +38,7 @@ import { COMPOSITION, type Bande } from '../livre';
 import { JEU, leverLaBande, partie as PARTIE } from '../partie';
 import { malepierre, PROFILS } from '../contenu';
 import { auLieu, ouvrirLaCampagne } from './bandes.testkit';
+import { devisDeTroc } from '../../../src/noyau/troc';
 
 const CATALOGUE = composerLeJeu(COMPOSITION);
 /** Par bande : ce que nul autre établissement de la cité ne vend. */

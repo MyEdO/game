@@ -1,11 +1,14 @@
+import { type EntreeDuDataset } from './schemas/catalogue/catalogue';
+import type { PropData } from './schemas/props.types';
 import { describe, it, expect, afterEach } from 'vitest';
-import { props, skills, domains, traits, refEstVolumique, type PropData, type SkillData, type DomainData, type TraitData } from './index';
-import { datasetObject, setDataset, setObjectDataset } from './overrides';
-import { idDe, lecturesDesIds, refOuSpec } from './schemas/grammaire/ref';
+import { props, skills, domains, traits, type SkillData, type TraitData } from './index';
+import { setDataset, setObjectDataset } from './overrides';
+import { idDe, refOuSpec } from './schemas/grammaire/ref';
+import { lecturesDesIds } from './schemas/grammaire/lectures-d-ids';
 import { catalogueDeTest } from './schemas/catalogue/catalogueDeTest.testkit';
 import { idDeFixture } from './idDeFixture.testkit';
 import { idsDeLEspaceSous, refusDeSpec, specAuCatalogue } from './schemas/catalogue/ids';
-import { entreeOuverte } from './schemas/catalogue/marqueurs';
+import { entreeOuverte, porteLeMarqueur } from './schemas/catalogue/marqueurs';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
 import { parserSousCatalogue } from './schemas/catalogue/references';
 import { sceneEntitySchema } from './schemas/defs-scenes/scene';
@@ -20,9 +23,9 @@ import { sceneEntitySchema } from './schemas/defs-scenes/scene';
 
 const DECORS_LIVRES: PropData[] = [...props];
 const COMPETENCES_LIVREES: SkillData[] = [...skills];
-const DOMAINES_LIVRES: DomainData[] = [...domains];
+const DOMAINES_LIVRES: EntreeDuDataset<'domains'>[] = [...domains];
 const TRAITS_LIVRES: TraitData[] = [...traits];
-const TAILLES_LIVREES = structuredClone(datasetObject('sizes'));
+const TAILLES_LIVREES = structuredClone(catalogueDuProcessus()['sizes.json']) as Parameters<typeof setObjectDataset<'sizes'>>[1];
 afterEach(() => {
   setDataset('props', DECORS_LIVRES);
   setDataset('skills', COMPETENCES_LIVREES);
@@ -45,9 +48,9 @@ describe('racine vivante — `props.json` sans route d’édition', () => {
 
   it('un décor posé par `setDataset` porte aussitôt sa recette : son cap diagonal est refusé', () => {
     const base = props.find((p) => p.id === 'tonneau')!;
-    expect(refEstVolumique('decor-neuf')).toBe(false);
+    expect(porteLeMarqueur('prop', 'volume', 'decor-neuf', catalogueDuProcessus())).toBe(false);
     setDataset('props', [...DECORS_LIVRES, { ...base, id: 'decor-neuf', label: 'Décor neuf' }]);
-    expect(refEstVolumique('decor-neuf')).toBe(true);
+    expect(porteLeMarqueur('prop', 'volume', 'decor-neuf', catalogueDuProcessus())).toBe(true);
     expect(parserSousCatalogue(sceneEntitySchema, entite('decor-neuf', 'E'), catalogueDuProcessus()).success).toBe(true);
     const verdict = parserSousCatalogue(sceneEntitySchema, entite('decor-neuf', 'NE'), catalogueDuProcessus());
     expect(verdict.success).toBe(false);

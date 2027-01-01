@@ -4,7 +4,7 @@ import { candidatsDuTest, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { previsualiserLeTest } from './effets/branches';
 import { runFlow } from './effets/effets';
 import { flowFromEffects, testFlow } from './monde/flow';
-import { fenetreDesParticipants } from './cascade';
+import { fenetreDesParticipants } from './piloteDeCascade';
 import { LIVRE_DES_COMPETENCES } from '../engine/competencesDeTest.testkit';
 import { catalogueDeTest, ENJEU_DU_TEST_SIMPLE, REGLES_DES_FLUX } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { EMPTY_FLOW } from '../engine/flowCore';

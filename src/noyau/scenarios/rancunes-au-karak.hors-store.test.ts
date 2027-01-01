@@ -3,7 +3,7 @@
 import { beforeEach, expect, it } from 'vitest';
 import type { FlowTest } from '../../engine/flowCore';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
-import { traitsPsyPossedes } from '../../engine/psychology';
+import { traitsPsyPossedes } from '../../engine/psych/ciblesAcquises';
 import { testValue } from '../../engine/skills';
 import { lancementDuScenario } from '../../scenes/test-scenarios/_shared';
 import { scenario } from '../../scenes/test-scenarios/rancunes-au-karak';
@@ -14,7 +14,7 @@ import { battleRng } from '../battleRng';
 import { imposerLesD100 } from '../battleRng.testkit';
 import { applyAttackResult } from '../combat/toucheDuCoup';
 import { checkBattleOver } from '../combat/finDeCombat';
-import { resolveMelee } from '../../engine/combat';
+import { resolveMelee } from '../../engine/toucheResolue';
 import { relireLesConditionsDEtat } from '../effets/effets';
 import { ouvrirDialogue } from '../dialogue';
 import { clore } from '../interlude.testkit';
@@ -22,6 +22,7 @@ import { lancerLeScenario } from '../lancementDeScenario';
 import { garanti } from '../../lib/garanti';
 import { desDe } from '../../engine/dice.testkit';
 import { PASSE } from '../laissezPasser.testkit';
+import { poserLesBlessures } from '../../engine/characteristics';
 
 let banc: Banc;
 const get = () => banc.getState();
@@ -63,7 +64,7 @@ it('le péage rendu et le gobelin abattu paient chacun 25 PX au Nain qui en gard
   draineCascade(get);
   const gobelin = garanti(get().battle?.combatants.find((c) => c.camp === 'ennemis'), 'gobelin', 'adversaire');
   const nain = garanti(get().battle!.combatants.find((c) => c.id === 'durin'), 'durin', 'Nain au combat');
-  gobelin.wounds.current = 1;
+  poserLesBlessures(gobelin, { ...gobelin.wounds, current: 1 });
   const arme = nain.weapons[0];
   imposerLesD100(1, 95);
   applyAttackResult(get, banc.setState, nain, gobelin, arme, resolveMelee(nain, gobelin, arme, desDe(battleRng()), {}, get().catalogue), { suite: { passe: PASSE } });

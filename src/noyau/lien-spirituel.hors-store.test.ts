@@ -15,7 +15,7 @@ import { refKey } from '../engine/careerSlots';
 import type { Combatant, EffectSource } from '../engine/types';
 import { gesteDuVerbe, SANS_PISTE } from '../hote/geste';
 import { garanti } from '../lib/garanti';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { nourri } from '../engine/privation.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { avanceEtapeCascade, draineCascade, poseSansEffet, naitreDOffice } from './cascade.testkit';

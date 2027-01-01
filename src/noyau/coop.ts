@@ -5,10 +5,11 @@
  */
 import { CADENCE_DEFAULT, CADENCE_MODES, cadence } from '../engine/cadence';
 import { OPTIONAL_RULES } from '../engine/policy';
-import { etatIdsConnus } from '../engine/conditions';
+import { etatIdsConnus } from '../engine/pionsDEtat';
 import { hash32 } from '../lib/hash';
 import { tableTotale } from '../lib/tableTotale';
-import { etatInitialDuJeu, type BattleState, type EtatDeJeu } from './etat';
+import { type EtatDeJeu } from './etat';
+import { type BattleState } from './etatDeBataille';
 import { activeCombatant } from './combat/arme';
 import { teleportationEnTete } from './combat/crochets';
 import { laFuiteCourt, mountOf, tourDeCourse } from './mount';
@@ -24,6 +25,7 @@ import { coeurDeLaPartie, type Catalogue } from '../data/schemas/catalogue/catal
 import { snapshotSave, packHouseRules, unpackHouseRules } from './persistance/save';
 import { FORMAT_SAVE } from './persistance/formats.generated';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
+import { etatInitialDuJeu } from './etatInitial';
 
 /** Le `build` comparé au `hello` (#1463 LD.1) : le FORMAT de l'état (`FORMAT_SAVE`) et l'empreinte des registres
  *  nommés par l'instantané (règles optionnelles, États connus, cadence de table). Deux clients qui divergent

@@ -31,7 +31,9 @@ import { RACINE_DU_DEPOT, estConteneurDistant, memoireDuConteneur } from './memo
 import { prendreVerrou } from '../test/verrou.mjs'
 import { GENERATORS, ciblesLitterales } from '../docs/build-all.mjs'
 import { demanderLaReconstruction } from '../git-hooks/reconstruction.mjs'
-import { approfondir, depotDe, dossierDesHooks, estSuperficiel, reussi } from '../guards/lib/gitPorte.mjs'
+import { approfondir } from '../guards/lib/git/ecriture.mjs'
+import { depotDe, dossierDesHooks, estSuperficiel } from '../guards/lib/gitPorte.mjs'
+import { reussi } from '../guards/lib/git/verdict.mjs'
 import { BUDGET_CONSTAT, PREREQUIS } from './bootstrap-prerequis.mjs'
 import { entreeHookNative, produireRecuSessionStart } from '../ops/session-start.mjs'
 

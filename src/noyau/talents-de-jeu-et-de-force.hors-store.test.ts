@@ -67,7 +67,7 @@ describe('relanceAdverseSurDouble', () => {
       expect(vainqueur(), choix).toBe(issue);
     }
   });
-  /** MUTATION : `cadenceAuto()` à la place de `cadenceAutoCombat()` dans `relancerLesAdverses` (`noyau/tavernFlow.ts`), ou `arret`
+  /** MUTATION : `cadenceAuto()` à la place de `cadenceAutoCombat()` dans `relancerLesAdverses` (`noyau/taverne/pot.ts`), ou `arret`
    *  ôté de `openSequenceRound` (`noyau/sequenceCore.ts`) — rouge. */
   it('en Rapide, le choix attend le joueur, qui peut garder ; en Auto, le défaut relance (#7854)', () => {
     const ouvrir = (cadence: 'rapide' | 'auto') => {

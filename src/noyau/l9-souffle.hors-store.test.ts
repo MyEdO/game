@@ -158,7 +158,7 @@ describe('Sort Souffle — Projectile magique délivré par l’attaque de Souff
     expect(perdues('t1')).toBe(6 + 3 + 4 - 3);
   });
 
-  /** MUTATION : `margin` du Test opposé au lieu de `marge` (`acheverLaManoeuvre`, `noyau/combatManeuvers.ts`) — rouge. */
+  /** MUTATION : `margin` du Test opposé au lieu de `marge` (`acheverLaManoeuvre`, `noyau/effetsDeManoeuvre.ts`) — rouge. */
   it.each([[4, 3], [3, 0]])('%i DR contre un NI de 1 : l’attribut du Domaine lit la marge de l’Incantation, +%i Blessures (TOS 28 l.5)', (dr, enPlus) => {
     incanter(combat('groupe', [victime('t1', 'ennemis', 5)]), 'souffle-a-attribut', relu('t1'), dr, 1);
     expect(perdues('t1')).toBe(6 + dr + 4 - 3 + enPlus);

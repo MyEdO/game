@@ -17,7 +17,7 @@ import { refusDuChoix } from '../../../src/noyau/choixDeFenetre';
 import { avecLaPosition } from '../../../src/noyau/compagnies';
 import { refusDeBatir } from '../../../src/noyau/developpement';
 import { confirmerLeTestDuFlow, interludeAuLieu, pratiquer } from '../../../src/noyau/interlude.testkit';
-import { refusDeVenteALaHalle } from '../../../src/noyau/landMarketFlow';
+import { refusDeVenteALaHalle } from '../../../src/noyau/marcheTerrestre/vente';
 import { idsDeTest } from '../../../src/noyau/moteur.testkit';
 import { mondeEnVue } from '../../../src/noyau/carteEnVue';
 import { cadreDe } from '../../../src/noyau/worldMap';

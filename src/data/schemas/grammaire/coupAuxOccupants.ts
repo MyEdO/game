@@ -1,9 +1,10 @@
 /** Ce qu'un Critique de Structure fait à qui s'y tient ou s'y abrite. AA 77 l.24-35 */
 import { z } from 'zod';
 import { nommerChamps } from './meta';
-import { executeesDe, flowSchema } from './mecanique/opsRecursives';
+import { flowSchema } from './mecanique/declarationsRecursives';
 import { noeudTest } from './mecanique/tests';
 import { enumNomme } from './valeurs/enums';
+import { executeesDe } from './mecanique/opsPorteuses';
 
 /** Où se tient, au regard de la Structure frappée, qui la rangée atteint. AA 77 l.24-35 */
 export const placeSurLaStructureSchema = enumNomme({ dessus: 'Sur la Structure', couvert: 'Derrière la Structure, qui le couvre' });

@@ -25,9 +25,9 @@ import { livrerLeButin } from './effets/butin';
 import { unitIdsOfKind } from '../engine/articles';
 import { garanti } from '../lib/garanti';
 import { payerLePrix, type PrixResolu } from './bourseFlow';
-import { emptyScene } from './monde/scene';
-import type { BattleState } from './etat';
-import type { MerchantState } from './merchantFlow';
+import type { BattleState } from './etatDeBataille';
+import type { MerchantState } from './etalDuMarchand';
+import { emptyScene } from './monde/sceneNeuve';
 
 const SOURCE = { book: 'livre-de-base', page: 1 } as const;
 const OBJET = 'objet-de-la-fixture';

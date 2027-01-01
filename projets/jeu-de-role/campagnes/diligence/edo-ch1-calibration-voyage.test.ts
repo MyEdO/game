@@ -1,7 +1,8 @@
+import { paquetDisqueDuJeu } from '../../../../src/noyau/campagneLivree';
 import { elanFixe } from '../../../../src/engine/elan.testkit';
 import { describe, it, expect } from 'vitest';
 import { diligenceCampaign } from '../index';
-import { paquetDisqueDuJeu, paquetDuJeu, type Combatant } from '../../../../src/noyau/index';
+import { paquetDuJeu, type Combatant } from '../../../../src/noyau/index';
 import {
   blessuresDeBase,
   blessuresSurLeProfil,
@@ -9,12 +10,12 @@ import {
   travelPlanCalc,
   type Characteristics,
 } from '../../../../src/noyau/moteur.testkit';
-import { baseHoursPerDay } from '../../../../src/noyau/travelFlow';
+import { baseHoursPerDay } from '../../../../src/noyau/devisDeTrajet';
 import { dangersDeLaRoute, EFFECTIF_MAX, placeDeLAdversaire, tirerUneBande } from '../../../../src/noyau/bandeDeRencontre';
 import { sourceDeLaGraine } from '../../../../src/noyau/rollSeam';
 import { catalogueDuProcessus } from '../../../../src/data/catalogueDuProcessus';
+import { parseProject, ProjetRefuse, type ProjectDoc } from '../../../../src/noyau/documentDeProjet';
 import { kmDeLaRoute } from '../../../../src/noyau/mesureDesRoutes';
-import { parseProject, ProjetRefuse, type ProjectDoc } from '../../../../src/noyau/worldMap';
 
 /**
  * CALIBRATION DE DONNÉE de la route du chapitre 1 de jeu : le paquet de campagne RÉEL est chargé, et la

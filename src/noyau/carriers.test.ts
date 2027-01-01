@@ -1,3 +1,4 @@
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { elanFixe } from '../engine/elan.testkit';
 import { hydratePoste } from '../engine/items/postes';
 import { describe, it, expect } from 'vitest';
@@ -8,7 +9,6 @@ import { carrierFreeEnc, carrierUsedEnc } from '../engine/cargo';
 import type { Possession } from '../engine/possession';
 import {
   partyCarriers,
-  carrierById,
   primaryCargoCarrier,
   bulkCargoRefs,
   partyCargoTotalEnc,
@@ -28,9 +28,9 @@ import { vehiculeDuLivreDeTest } from './navireDuLivreDeTest.testkit';
 import { ouvrirLeBanc } from './banc.testkit';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
-import { etatInitialDuJeu } from './etat';
 import { avecLaPosition } from './compagnies';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
+import { etatInitialDuJeu } from './etatInitial';
 
 const chars = (F = 30, E = 30): Characteristics => ({
   'capacite-de-combat': 30, 'capacite-de-tir': 30, force: F, endurance: E, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30,
@@ -92,7 +92,7 @@ describe('partyCarriers — couture d’état des porteurs (#327 lot B)', () => 
   it('le navire de campagne : Contenance navale + cale = vessel.cargo (source unique, verrou 1)', () => {
     const cargo = [lot('vin-eau-de-vie', 50)];
     const vessel = { uid: 'cormoran', vehicleId: 'barge-fluviale', label: 'Le Cormoran', cargo } as CarrierStateSlice['vessel'];
-    const vc = carrierById(slice({ vessel }), 'cormoran')!;
+    const vc = partyCarriers(slice({ vessel }), catalogueDuProcessus()).find((c) => c.id === 'cormoran')!;
     expect(vc).toMatchObject({ capacity: 300, label: 'Le Cormoran' }); // barge ship.capacity 300
     expect(vc.cargo).toBe(cargo); // pas de double stock
   });
@@ -123,7 +123,7 @@ describe('primaryCargoCarrier / bulkCargoRefs / persist (#327 lot C)', () => {
     const ailleurs = { ...etat, ...avecLaPosition(etat, { lieu: lieuDeTest('B') }) };
     expect(primaryCargoCarrier(auQuai)?.id).toBe(vessel.uid);
     expect(bulkCargoRefs(auQuai).map((ref) => ref.lot)).toEqual(cargo);
-    expect(carrierById(ailleurs, vessel.uid)).toBeUndefined();
+    expect(partyCarriers(ailleurs, catalogueDuProcessus()).find((c) => c.id === vessel.uid)).toBeUndefined();
     expect(primaryCargoCarrier(ailleurs)?.id).toBe(charrette.uid);
     expect(bulkCargoRefs(ailleurs)).toEqual([]);
     expect(vessel.cargo).toBe(cargo);

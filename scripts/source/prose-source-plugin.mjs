@@ -39,7 +39,7 @@ import { estDocumentDeProse } from '../guards/lib/proseInline.mjs'
 const normalise = (chemin) => cheminDuDepot(chemin).split('\\').join('/')
 
 /** Route publique d'un chapitre : `/source/<livre>/<NNN>.md` — la graphie du chapitre, de la
- *  largeur de son livre (`graphieDeChapitre`, `src/data/schemas/source/decoupe.ts`). */
+ *  largeur de son livre (`graphieDeChapitre`, `src/data/schemas/source/decoupe/chapitre.ts`). */
 const ROUTE = /^\/source\/([a-z0-9-]+)\/(\d+)\.md$/
 /** Route publique du manifeste : `/source/manifest.json`. */
 const ROUTE_MANIFESTE = '/source/manifest.json'
@@ -51,7 +51,7 @@ const TITRE_MAX = 60
  * sur sa LIGNE BRUTE, jamais sur le titre nettoyé.
  *
  * C'est la STRUCTURE qui tranche, pas une devinette sur la forme du mot : le souligné de tête survit
- * dans le markdown (`cleanTitle` de `decoupe.ts` le retire, mais la ligne source l'a toujours), et
+ * dans le markdown (`cleanTitle` de `bloc.ts` le retire, mais la ligne source l'a toujours), et
  * `Section.line` donne le numéro de cette ligne. Une heuristique sur le titre nettoyé écartait 64
  * VRAIS titres du corpus (`nains` LDB 05, 63 horodatages `21h30`…) et faisait dire « Minuit » au
  * chapitre 05 de NADJ au lieu de « 22h00 ».
@@ -60,7 +60,7 @@ const LIGNE_ANCRE = /^\s*#+\s*_/
 
 /**
  * Titre AFFICHABLE d'un chapitre : le premier titre de section qui nomme vraiment quelque chose.
- * Nettoyage LOCAL au manifeste — surtout pas dans `cleanTitle` (`decoupe.ts`), dont `slugify` dérive :
+ * Nettoyage LOCAL au manifeste — surtout pas dans `cleanTitle` (`bloc.ts`), dont `slugify` dérive :
  * y toucher déplacerait les slugs de TOUTES les adresses déjà posées.
  * Deux filtres, mesurés sur le corpus : balises HTML résiduelles de l'extraction
  * (`<sup>L</sup><sup>A</sup>…`, rendues littéralement par l'éditeur) et headings-ANCRES, reconnus sur

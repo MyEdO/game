@@ -3,7 +3,7 @@ import { atelierDansLaVille } from '../ateliersDeLaVille';
 import { caleSecheDuLieu, estBateauFluvial, lieuDuGroupe, villeQuiCommerce } from '../worldMap';
 import type { InstallationsDuLieu, MapPlace } from '../worldMap';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
-import { stakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
+import { stakeRef, type GenreDEnjeu } from '../../data/schemas/catalogue/enjeuDeCascade';
 import { designeGaranti } from '../ligneDeJet';
 import type { StakeRef } from '../../data';
 import { etatAZeroTenu, reparationsDeLaCoque, tableDeLaCoque } from '../../engine/shipBuild';
@@ -17,7 +17,7 @@ import type { TestDesigne, VoieDuTest } from '../../engine/skills';
 import { diviseurDeReparation } from '../../engine/repair';
 import { navigationFluviale } from '../../engine/riverNavigation';
 import { toMoney, toBrass } from '../../engine/money';
-import { conditionCtxDe, faitsDuMouvement, payFromGroup, bourseDeLaCotisation } from '../bourseFlow';
+import { conditionCtxDe, payFromGroup, bourseDeLaCotisation } from '../bourseFlow';
 import type { CascadeStep } from '../pendings/cascade';
 import type { CascadeStepMeta } from '../pendings/etape';
 import type { Get, Set } from '../flowTypes';
@@ -34,7 +34,7 @@ import { garanti } from '../../lib/garanti';
 import type { PlayerText } from '../../i18n/playerText';
 import type { GenreDEtape } from '../tablesPosees';
 import { entreeDeRefus } from '../../engine/journal';
-import type { RaisonDuRefus } from '../../engine/journal';
+import type { RaisonDuRefus } from '../../engine/raisonsDuRefus';
 import type { PorteurDeReparation } from './reparationDuGroupe';
 import { etapeDeReparation, CONSTRUCTION_DE_BATEAUX, voiesDuConstructeur, reparateurParmi, reparateurs, refusDuReparateur } from './reparationDuGroupe';
 import { blessuresDeCoqueARestaurer } from './croisiere';
@@ -74,7 +74,7 @@ interface BaremeDeReparation {
   /** Le dé des heures d'une réussite, ou les minutes de chaque essai. */
   duree: Tirage | { minutes: number };
   repareLesCritiques: boolean;
-  enjeux: Record<VoieDeReparation | 'permanente', string>;
+  enjeux: Record<VoieDeReparation | 'permanente', GenreDEnjeu<'voyage'>>;
 }
 interface ChantierDuLieu { porteur: PorteurDeCoque; escale?: string; bareme: BaremeDeReparation }
 
@@ -247,8 +247,8 @@ export const acheverLaReparationPermanente: CascadeApplier = (get, set, step, _h
   const n = Math.max(0, Math.min(tirees, devis.plafond));
   const rendues = Math.min(n, devis.perdues);
   const prix = toMoney({ gold: n * devis.tarif });
-  const debits = prix.gold > 0 ? payFromGroup(get, set, prix, { motif: 'navire' }) : {};
-  if (!debits) return { applique: [entreeDeRefus({ motif: 'bourseInsuffisante', cout: prix })] };
+  const paye = prix.gold > 0 ? payFromGroup(get, set, prix, { motif: 'navire', source })?.faits : [];
+  if (!paye) return { applique: [entreeDeRefus({ motif: 'bourseInsuffisante', cout: prix })] };
   const permanente = n > 0 || plafondReparation === 0 || devis.tarif === 0;
   const { uid } = chantier.porteur;
   const soin = rendues > 0 ? soignerLaCoque(get, set, uid, rendues, nom) : [];
@@ -259,5 +259,5 @@ export const acheverLaReparationPermanente: CascadeApplier = (get, set, step, _h
   if (step.kind === DUREE_DE_REPARATION_PERMANENTE) jouerFlowEntier(get().avancerLeTemps(minutesDeLaReparation(s, step, garanti(step.de?.result, step.id, 'dé des heures').total * 60, s.catalogue)));
   const refus = permanente ? [] : [entreeDeRefus(devis.missing > 0
     ? { motif: 'bourseInsuffisante', cout: toMoney({ gold: devis.tarif }) } : { motif: 'aucuneBlessureARestaurer' })];
-  return { applique: [...refus, ...soin, ...critiques, ...levee, ...faitsDuMouvement(get(), debits, -1, source), ...travaux] };
+  return { applique: [...refus, ...soin, ...critiques, ...levee, ...paye, ...travaux] };
 };

@@ -202,7 +202,7 @@ export const step = {
   // Corruption / mutation
   'step.dissolution': 'Dissolution — corps ou esprit',
   'step.mutation': 'Mutation',
-  // Garde « deux jets, en garder un » (rollSeam.gardeDeDeuxJets), MSRC 61 l.181
+  // Garde « deux jets, en garder un » (etapesATable.gardeDeDeuxJets), MSRC 61 l.181
   'step.deuxJets': 'deux jets, en garder un',
   'step.jetDeGarde': '{roll} — {ligne}',
   'step.jetGarde': 'jet gardé',
@@ -334,7 +334,6 @@ export const step = {
   'step.bourseDInterlude': 'Les bourses du groupe',
   'step.reassort': 'Réassort',
   // Poursuite
-  'step.pursuitMouvement': 'Mouvement',
   'step.defenseDuLieu': 'On entre chez vous pendant votre absence. {attaques}.',
   'step.defenseDuLieu.attaque': '{lieu} : {bandes}',
   'step.defenseDuLieu.bande': '{bande} ({n})',

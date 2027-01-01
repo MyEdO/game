@@ -6,12 +6,13 @@ import type { Combatant } from '../engine/types';
 import { coeurDeLaPartie, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { bonusDe, bonus, caracDeProfil } from '../engine/characteristics';
 import { talentInitiativeBonus } from '../engine/combatFeatures/dispatch';
-import { bonusDInitiativeDeLArme, comparerEn4e, initiativeEnCombat } from '../engine/combat';
+import { bonusDInitiativeDeLArme, initiativeEnCombat } from '../engine/modificateursDAttaque';
+import { comparerEn4e } from '../engine/combat';
 import { strikesLast } from '../engine/qualities/dispatch';
 import { isInanimate } from '../engine/structures';
 import { isVehicle } from '../engine/coque';
 import { isPassengerInBattle } from './monde/shipPostes';
-import { estMeneeParSonPilote } from './airVoyageFlow';
+import { estMeneeParSonPilote } from './altitudeDuVol';
 import { sansTourPropre } from './mount';
 
 /** Ce que l'Initiative de combat d'un combattant demande : un d10 et son modificateur, un Test dont le DR classe et ce que

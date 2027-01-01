@@ -1,3 +1,4 @@
+import { poserLesBlessures } from '../../../../src/engine/characteristics';
 import { describe, expect, it, vi } from 'vitest';
 import { poserInconscientSiAbsent } from '../../../../src/engine/conditions';
 import { opsSurUnMembre, PA_PER_CO, toBrass, unitesDeLObjet, unitesDuTrapping } from '../noyau';
@@ -136,7 +137,7 @@ describe('le butin de l’expédition va aux bourses de son groupe (#5219)', () 
     for (const { c } of groupe()) {
       if (c.id === perdu) { c.fate = 0; continue; }
       c.fate = 1;
-      c.wounds.current = 0;
+      poserLesBlessures(c, { ...c.wounds, current: 0 });
       poserInconscientSiAbsent(c, null);
     }
     jusquAuDernier([e.heros(perdu)!]);

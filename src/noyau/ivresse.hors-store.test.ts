@@ -15,22 +15,23 @@ import { openScriptedPsych } from './encounterPsychFlow';
 import { rollLine } from './ligneDeJet';
 import { seedBattleRng } from './battleRng';
 import { setCadence } from '../engine/cadence';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import type { OpsCtx } from '../engine/ops/contexte';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { deFixe } from '../engine/dice.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { elanFixe } from '../engine/elan.testkit';
-import { stacks } from '../engine/conditions';
+import { stacks } from '../engine/pionsDEtat';
 import { applyRecoveryDay } from '../engine/rest';
-import { attackModifiers } from '../engine/combat';
+import { attackModifiers } from '../engine/modificateursDAttaque';
 import { cibleDe, jeterLeDe } from '../engine/tests';
-import { jetDeLaRangee } from './cascade';
+import { jetDeLaRangee } from './jetDeLEtape';
 import { isDrunk } from '../engine/drunkenness';
 import type { Combatant } from '../engine/types';
 import { issueDeMarge } from '../engine/issueDeTest';
 import { opsAuxDes } from '../engine/opsAuxDes.testkit';
+import { poserLInventaire } from '../engine/items/pose';
 
 type Rangee = NonNullable<LivreDeTest['drunkenness.json']>['entries'][number];
 
@@ -275,7 +276,7 @@ describe('un passif borné au contexte psych (−2 DR, CRB 039 l.163-165) : au T
   it('le jet de Peur de la rencontre le porte ; ni l’Athlétisme ni l’attaque', () => {
     banc = ouvrirLeBanc({ catalogue: catalogueDuBanc() });
     const h = buveur();
-    h.items = [{ uid: 'fievre', trappingId: 'fievre-de-test', label: 'Fièvre', kind: 'misc', qualities: [], enc: 0, qty: 1, equipped: true, passive: [{ op: 'testMod', amount: -2, unite: 'dr', contexte: 'psych' }] }];
+    poserLInventaire(h, [{ uid: 'fievre', trappingId: 'fievre-de-test', label: 'Fièvre', kind: 'misc', qualities: [], enc: 0, qty: 1, equipped: true, passive: [{ op: 'testMod', amount: -2, unite: 'dr', contexte: 'psych' }] }]);
     banc.setState({ battle: null, pendingCascade: null, party: [h] });
     openScriptedPsych(g, banc.setState, 'peur', 1, 'Une vision', [g().party[0]]);
     const rangee = g().pendingCascade!.participants[0].participants![0];

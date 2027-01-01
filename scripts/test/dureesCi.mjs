@@ -4,7 +4,7 @@
 // (`FICHIER_RENDU`, `PARTIE`) ; node : la ligne `[durees] node <gate> {json}` de `scripts/test/node-tests.mjs`.
 import { spawnSync } from 'node:child_process'
 import { coursesCi, essaiDe, lignesDuJournal } from '../guards/lib/coursesCi.mjs'
-import { fait, indisponible } from '../guards/lib/gitPorte.mjs'
+import { fait, indisponible } from '../guards/lib/git/verdict.mjs'
 import { dureesValides } from './mesures.mjs'
 import { FICHIER_RENDU } from './partition.mjs'
 import { estObjet } from '../../src/lib/objet.mjs'

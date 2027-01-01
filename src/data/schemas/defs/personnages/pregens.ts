@@ -1,10 +1,11 @@
 /** EDOC 145 l.376 ; MSRC 72 l.257 ; ZI 52 l.3 ; PDTP 01 l.3 */
+import { mecaniqueDe } from '../../grammaire/mecanique/declarationsRecursives';
+import { executeesDe } from '../../grammaire/mecanique/opsPorteuses';
 import { z } from 'zod';
 import { document } from '../../grammaire/document';
 import { sexeSchema } from '../../grammaire/valeurs/apparence';
 import { listeCle } from '../../grammaire/collection-cle';
 import { listeSansCle } from '../../grammaire/liste-sans-cle';
-import { executeesDe, mecaniqueDe } from '../../grammaire/mecanique/opsRecursives';
 import { metaDesChamps, nommerChamps } from '../../grammaire/meta';
 import { META_PROSE, champsProse, proseAdressable } from '../../grammaire/prose';
 import { ref } from '../../grammaire/ref';

@@ -9,8 +9,9 @@ import { ouvrirLeBanc, type Banc } from '../../../src/noyau/banc.testkit';
 import { draineEtapes } from '../../../src/noyau/cascade.testkit';
 import { fireTurnStartTriggers } from '../../../src/noyau/combat/turnHooks';
 import { combatReduit, heroDuDuel, MELEE } from '../../../src/noyau/combatDeTest.testkit';
-import { testScene } from '../../../src/scenes/test-fixture';
 import { JEU } from '../partie';
+import { testScene } from '../../../src/scenes/scene.testkit';
+import { poserLesBlessures } from '../../../src/engine/characteristics';
 
 const CATALOGUE = composerLeJeu(JEU.composition);
 let banc: Banc;
@@ -27,7 +28,7 @@ beforeEach(() => {
   banc = ouvrirLeBanc({ catalogue: CATALOGUE, cadence: 'manuel', desFixes: true });
   const party = ['h1', 'h2'].map((id) => ({ ...heroDuDuel(), id, label: id }));
   ennemis = combatReduit(banc, testScene(), party, 2).E.map((c) => c.id);
-  for (const c of banc.getState().battle!.combatants) { c.wounds = blessuresDeBase(200, 200, c); c.weapons = [{ ...MELEE, uid: 'epee' }]; }
+  for (const c of banc.getState().battle!.combatants) { poserLesBlessures(c, blessuresDeBase(200, 200, c)); c.weapons = [{ ...MELEE, uid: 'epee' }]; }
   lu('h1').pos = { x: 5, y: 5 }; lu('h2').pos = { x: 15, y: 5 };
   lu(ennemis[0]).pos = { x: 6, y: 5 }; lu(ennemis[1]).pos = { x: 4, y: 5 };
   lu('h1').engagedWith = [...ennemis];

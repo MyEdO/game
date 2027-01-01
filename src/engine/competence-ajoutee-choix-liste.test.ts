@@ -7,7 +7,7 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import type { Combatant } from './types';
 import { competenceEnCarriere } from './talentEffects';
-import { setDataset, datasetArray } from '../data/overrides';
+import { datasetArray, setDataset } from '../data/overrides';
 
 const TALENTS_LIVRES = [...datasetArray('talents')];
 

@@ -3,8 +3,8 @@ import { expect, it } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc } from './banc.testkit';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { emptyScene } from './monde/scene';
 import { ouvrirLeTourSuivant } from './ouvertureDuTour.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 const GESTE = 'mue-de-test';
 const PORTEUR = 'trait-de-la-mue-de-test';

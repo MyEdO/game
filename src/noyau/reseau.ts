@@ -16,7 +16,7 @@ import {
 import { argsAvecIntentionLocale, preparerLIntentLocal } from './localIntent';
 import { intentEluLocalement } from './targetingModes';
 import { bornerLesNouvellesBandes } from './chapitreRecap';
-import type { RaisonDuRefus } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 
 /**
  * Le sort d'UNE action de l'allowlist chez l'invité, dans cet ordre :

@@ -5,6 +5,7 @@
  * § 3.2). Factions de fixture : `factionsDeTest.testkit.ts`. La partie s'ouvre chez l'hôte (`ouvrirLeLancement`), que le
  * noyau n'importe pas : chaque suite la lance sur `ENTREES`, `JEU` et les scènes de `sceneDu`.
  */
+import { refusDeRecruter } from './compositionDuGroupe';
 import massBattle from '../data/mass-battle.json';
 import { GUILDE } from '../engine/factionsDeTest.testkit';
 import { lieuDeTest, regionDeTest } from '../engine/lieuDeTest.testkit';
@@ -19,7 +20,6 @@ import type { Scene } from './monde/scene';
 import type { ProfilDeCompagnie } from './profilsDeCompagnie';
 import type { OrdreDeCampagne, ReglageDuTour } from './tourDeCampagne/etat';
 import type { Partie } from './partie';
-import { refusDeRecruter } from './partyFlow';
 
 export const [A, B, C, D, E] = ['a', 'b', 'c', 'd', 'e'].map((id) => lieuDeTest(`tour-${id}`));
 export const LIEUX = [A, B, C, D, E];

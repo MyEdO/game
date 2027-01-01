@@ -11,7 +11,7 @@ import type { Combatant } from '../../engine/types';
 import { t as tr } from '../../i18n';
 import { garanti } from '../../lib/garanti';
 import { bus, EVT } from '../bus';
-import { poserLaCourante } from '../cascade';
+import { poserLaCourante } from '../jetDeLEtape';
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
 import { entiteDAction } from '../combatLog';
 import type { Jeu } from '../etat';
@@ -21,17 +21,8 @@ import type { CascadeRoll, CascadeStep } from '../pendings/cascade';
 import { gesteDuReglage, type ChoixNomme } from '../reglages';
 import { libelleDuReglage } from '../libelles';
 import { idDansLaSequence, monoStep, ouvrirLEtape } from '../rollSeam';
-import {
-  CHANSON_KIND,
-  TEST_DE_CHANSON,
-  applyShantyToCrew,
-  chansonsConnues,
-  chansonsDuChanteur,
-  chanteurDuNavire,
-  etapeDeLaChanson,
-  quartChante,
-  quartIndex,
-} from '../shipCrew';
+import { CHANSON_KIND, chansonsConnues, chansonsDuChanteur, etapeDeLaChanson } from '../conseilDeBord';
+import { TEST_DE_CHANSON, applyShantyToCrew, chanteurDuNavire, quartChante, quartIndex } from '../shipCrew';
 import type { BuiltCascadeStep } from '../stepBrand';
 import { gacherLaVisee } from '../visee';
 

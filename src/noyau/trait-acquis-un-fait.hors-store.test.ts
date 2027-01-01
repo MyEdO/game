@@ -17,17 +17,18 @@ import { entreeDeFait } from '../engine/faits';
 import { entreeDeSansObjet, type Designe, type EntreeDuJournal, type SourceDuFait } from '../engine/journal';
 import type { Combatant } from '../engine/types';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
-import type { BattleState } from './etat';
-import { emptyScene, type SceneEntity } from './monde/scene';
+import type { BattleState } from './etatDeBataille';
+import { type SceneEntity } from './monde/scene';
 import { instantaneAvantLeCoup } from './combat/critique';
 import { applierDe } from './cascade';
 import { draineEtapes, avanceEtapeCascade } from './cascade.testkit';
-import { bandStep } from './rollSeam';
+import { bandStep } from './bandes';
 import { applyEffects } from './effets/effets';
 import { runCombatFlow } from './combat/triggeredTest';
 import { nomDe } from '../engine/nom';
 import { t } from '../i18n';
 import { fixtureText } from '../i18n/fixtureText';
+import { emptyScene } from './monde/sceneNeuve';
 
 const CATALOGUE = catalogueDeTest({
   ...LIVRE_DE_SCENE, ...LIVRE_DE_LA_PSYCHOLOGIE, 'trappings.json': [MAINS_NUES_DE_TEST],

@@ -3,9 +3,10 @@
  * à l'étage (#4936). Aucune ne vient d'un paquet de campagne.
  */
 import { buildScene, type WallSpec } from '../../noyau/mapSpec';
-import { emptyScene, type Scene } from '../../noyau/monde/scene';
+import { type Scene } from '../../noyau/monde/scene';
 import { perimeterWallSegs } from '../../noyau/sceneEdit.testkit';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { emptyScene } from '../../noyau/monde/sceneNeuve';
 
 type Rect = { x: number; y: number; w: number; h: number };
 

@@ -1,3 +1,4 @@
+import { severiteEffective } from './passifsDeMaladie';
 import { enJours, auxDes, maladieAuxDes, tickDisease, vivreUnJour } from './maladie.testkit';
 /**
  * États PORTÉS par un canal PASSIF — `syncDerivedConditions` (#1599).
@@ -20,25 +21,18 @@ import { describe, it, expect } from 'vitest';
 import type { Combatant, UpkeepDeferTest } from './types';
 import type { RNG } from './dice';
 import { porteEntretien, applique } from './upkeepPorte.testkit';
-import { contractDisease, severiteEffective } from './disease';
+import { contractDisease } from './disease';
 import { cureDiseases, applyRecoveryDay } from './rest';
-import {
-  syncDerivedConditions,
-  derivedStacks,
-  stacks,
-  setConditionGainedHook,
-  raisonRefusDetermination,
-  fenetreDetermination,
-  retirerLEtat,
-  poserLEtat,
-  projeterLesEtats,
-} from './conditions';
+import { syncDerivedConditions, derivedStacks, raisonRefusDetermination, fenetreDetermination, projeterLesEtats } from './conditions';
+import { stacks, setConditionGainedHook } from './pionsDEtat';
+import { retirerLEtat, poserLEtat } from './poseDesEtats';
 import { suspendSource } from './suspension';
 import { applyOps } from './ops';
 import { MINUTES_PER_DAY } from './clock';
 import { desDuTest, desEnSuite } from './dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 import { faitsDe, type Applique } from './faits';
+import { poserLesBlessures } from './characteristics';
 
 /** Le fait d'État `id` que porte la source `src` : un pion gagné (`+`) ou perdu (`-`). */
 const porte = (sens: '+' | '-', id: string, src: { category: string; id: string }) =>
@@ -162,7 +156,7 @@ describe('Fièvre (Grave) → l’État Inconscient est MATÉRIALISÉ (LDB 20 l.
 
   it('le REPOS réveille à PB > 0 (LDB 18 l.15), mais la Fièvre (Grave) le rendort aussitôt (« rester alité »)', () => {
     const { c } = pneumoniqueGrave();
-    c.wounds.current = 3;
+    poserLesBlessures(c, { ...c.wounds, current: 3 });
     applyRecoveryDay(c, { sl: 1, success: true }, []);
     expect(c.wounds.current, 'le repos soigne bien').toBeGreaterThan(3);
     expect(stacks(c, 'inconscient'), 'la fièvre tient toujours : l’Inconscient est de retour').toBe(1);

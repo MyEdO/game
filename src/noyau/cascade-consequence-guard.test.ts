@@ -40,12 +40,8 @@ function dupCounts(src: string): { journalArrays: number; jetDup: number; verdic
   return { journalArrays: snippets.length, jetDup, verdict };
 }
 
-/** Les fichiers des appliers migrés : Lot 1 et mort du canal (#295). */
-const scope = () => [
-  'src/noyau/travelFlow.ts', 'src/noyau/travelPostes.ts', 'src/noyau/campDuTrajet.ts', 'src/noyau/etapesDuJour.ts', ...readCorpus(['src/noyau/voyageEnMer']).map(({ rel }) => rel), 'src/noyau/shipwreck.ts',
-  'src/noyau/pursuitFlow.ts', ...readCorpus(['src/noyau/combat']).map(({ rel }) => rel), 'src/noyau/restFlow.ts', 'src/noyau/riverVoyageFlow.ts', 'src/noyau/airVoyageFlow.ts',
-  ...readCorpus(['src/noyau/effets']).map(({ rel }) => rel), 'src/noyau/combatManeuvers.ts', 'src/noyau/encounterPsychFlow.ts',
-];
+/** Les modules du noyau qui portent un applier : tout applier s'y nomme. */
+const scope = () => readCorpus(['src/noyau']).filter(({ text }) => /applier/i.test(text)).map(({ rel }) => rel);
 
 describe('composeur — canal journal: déprécié des CascadeApplier (#295, verrou 2, mort du canal)', () => {
   it('aucun fichier du scope ne réutilise le canal journal: (canal absent DU TYPE)', () => {

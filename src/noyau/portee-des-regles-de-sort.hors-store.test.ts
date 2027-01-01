@@ -11,18 +11,20 @@ import { applyCast, type ReglagesDuLancement } from './combat/resolutionDuSort';
 import { fenetreDIncantation } from './fenetreDIncantation';
 import { idDeLIncantation, incantationPosee } from './incantation.testkit';
 import { PASSE } from './laissezPasser.testkit';
-import { emptyScene } from './monde/scene';
 import type { IncantationEnCours } from './pendings/incantation';
 import type { LancerDuSort } from './pendings/coup';
 import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
 import type { SpellData } from '../data';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { stacks } from '../engine/conditions';
-import { evaluateMissile, type CastResult } from '../engine/magic';
+import { type CastResult } from '../engine/magic';
 import { SANS_SURINCANTATION } from '../engine/overcast';
 import { agressifEnvers, fearSourceFor, sourceCombattant } from '../engine/psychology';
 import { drFixe } from '../engine/tests.testkit';
 import type { Combatant } from '../engine/types';
+import { emptyScene } from './monde/sceneNeuve';
+import { stacks } from '../engine/pionsDEtat';
+import { evaluateMissile } from '../engine/testDeMagie';
+import { poserLesBlessures } from '../engine/characteristics';
 
 const surLaCible = (...ops: object[]) => ({ kind: 'effet', effet: { type: 'ops', on: 'target', ops } }) as SpellData['effects'];
 const etat = (id: string) => ({ op: 'condition', id: { id } });
@@ -115,7 +117,7 @@ describe('`severiteSubie` d’un Coup Critique seul (VDM 57 l.17)', () => {
       wounds: blessuresDeBase(critique ? 60 : 1), activeEffects: [{ label: 'Porté', bonus: 0, duration: { scale: 'permanent' }, passive }] as never,
     })]);
     const cible = relu(banc, 'cible');
-    if (!critique) cible.wounds.current = 1;
+    if (!critique) poserLesBlessures(cible, { ...cible.wounds, current: 1 });
     const mres = evaluateMissile(relu(banc, 'mage'), cible, TRAIT_AU_CORPS as SpellData, jet({ roll: critique ? 44 : 42, isCritical: critique }), undefined, 0, banc.getState().catalogue);
     applyCast(banc.getState, banc.setState, PASSE, relu(banc, 'mage'), [cible], TRAIT_AU_CORPS as SpellData, mres, true, critique ? 'critique' : undefined);
     const vus: number[] = [];

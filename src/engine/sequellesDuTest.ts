@@ -17,7 +17,8 @@ function sequelle(c: Combatant, atteinte: NonNullable<Trauma['atteinte']>): Trau
   return sequellesAgissantes(c).find((t) => t.crb && t.atteinte === atteinte && !prosthesisCancels(c, t, 'all'));
 }
 
-const ficheDeSequelle = (t: Trauma) => t.traumaId ? { category: 'traumas', id: t.traumaId } : undefined;
+/** La fiche de la séquelle `t`, `undefined` hors catalogue. */
+export const ficheDeSequelle = (t: Trauma) => t.traumaId ? { category: 'traumas', id: t.traumaId } : undefined;
 
 function source(t: Trauma, sens: LigneDeSource['sens'] = 'desavantage'): LigneDeSource {
   return { label: t.label, famille: 'jet', ref: ficheDeSequelle(t), cause: 'traumas/' + t.uid + '/' + sens, sens };

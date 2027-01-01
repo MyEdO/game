@@ -10,7 +10,7 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { applyAttackResult } from './combat/toucheDuCoup';
 import { applyCast } from './combat/resolutionDuSort';
 import { createHero } from '../engine/character';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { bonus, effectiveChar } from '../engine/characteristics';
@@ -19,7 +19,7 @@ import { brasDeLaMain, mainDuBras, membreDeLAttaque, type HitLocation } from '..
 import { humanizeOp } from './codex/humanize';
 import { snapshotSave, lireSave } from './persistance/save';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
-import type { AttackResult } from '../engine/combat';
+import type { AttackResult } from '../engine/modeDeCombat';
 import type { CastResult } from '../engine/magic';
 import type { Combatant, Main, Weapon } from '../engine/types';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';

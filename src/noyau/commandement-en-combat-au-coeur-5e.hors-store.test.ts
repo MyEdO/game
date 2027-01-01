@@ -8,7 +8,7 @@ import { describe, it, expect, afterEach, vi } from 'vitest';
 import { resetCadence, setCadence } from '../engine/cadence';
 import { willAutoResolve } from './combatAuto';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { apprendre, avecLesConditions, catalogueDuDuel, combatDeLElan, herosDeLElan, DUEL_5E } from './elanDuDuel.testkit';
 import { idDeFixture } from '../data/idDeFixture.testkit';
 import { poserLElan } from '../engine/elan';
@@ -19,13 +19,15 @@ import { tientLeTour } from './monde/combatants';
 import { deDeCombat } from './ouvertureDuTour.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
 import { applyOps } from '../engine/ops';
-import { poserLEtat, stacks, COND } from '../engine/conditions';
+import { poserLEtat } from '../engine/poseDesEtats';
+import { stacks } from '../engine/pionsDEtat';
 import { indiceDePeur, sousPeur } from '../engine/psychology';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { offresDeLActif } from './actionRegistry';
+import { offresDeLActif } from './verbesDeLaBarre';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Combatant } from '../engine/types';
 import { idDuTest, testOuvert } from './testDeScene.testkit';
+import { COND } from '../engine/etatsNommes';
 
 afterEach(() => { vi.restoreAllMocks(); });
 

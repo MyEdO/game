@@ -1,7 +1,7 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
-import { runCascadeImmediate } from './cascade';
+import { runCascadeImmediate } from './piloteDeCascade';
 import { createHero } from '../engine/character';
 import { flowStakeRef } from '../data';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';

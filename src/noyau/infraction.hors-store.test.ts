@@ -37,13 +37,13 @@ import { fromBrass } from '../engine/money';
 import { herosDeScenario } from '../scenes/test-scenarios/_heros';
 import type { Combatant } from '../engine/types';
 import { selectionDuLieu } from './merchantFlow';
-import { emptyScene } from './monde/scene';
 import { fireTurnEndTriggers } from './combat/turnHooks';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 import { idDeLAttaque, lancerLAttaque } from './attaque.testkit';
 import { incantationPosee } from './incantation.testkit';
 import { bordeeEnCours, bordeeDeLIA } from './equipageEnCombat.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 const CAT = catalogueDuBanc();
 const CARS = { 'capacite-de-combat': 40, 'capacite-de-tir': 40, force: 40, endurance: 40, initiative: 30, agilite: 40, dexterite: 30, intelligence: 30, 'force-mentale': 40, sociabilite: 40 };

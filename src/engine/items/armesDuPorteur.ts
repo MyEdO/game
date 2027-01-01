@@ -21,7 +21,7 @@ import { messageDApparenceDObjet } from '../../data/schemas/catalogue/apparences
 import type { EntityAppearance } from '../authoringAppearance';
 import { partiePerdue } from '../bras';
 import { brasDeLaMain, LOCALISATIONS_DE_COUP } from '../localisations';
-import { dansLaSousListe } from '../../data/schemas/grammaire/ref';
+import { dansLaSousListe } from '../../data/schemas/grammaire/lectures-d-ids';
 import { INSTANCIABLE_PAR_ID } from '../../data/schemas/grammaire/sousListes';
 import { bouclierSangle, estDefensive, maniementAvecSangle, peutSeSangler } from '../qualities/dispatch';
 import { qualitesDArtisanatDe } from '../qualities/craftEconomy';
@@ -38,8 +38,9 @@ import type { TraitInstance } from '../statEntry';
 import { armeSuspendue } from '../suspension';
 import { armesDuProfil, profilDArmeDuTrait, uidDeLArmeDuTrait } from '../creatureEquip';
 import { synchroniserLesTraitsConferes } from '../traitsConferes';
-import { conditionGating, finDEffet, removeActiveEffects } from '../conditions';
-import type { RaisonDuRefus } from '../journal';
+import { conditionGating } from '../porteeDUnTest';
+import { finDEffet, removeActiveEffects } from '../conditions';
+import type { RaisonDuRefus } from '../raisonsDuRefus';
 import { nomDe } from '../nom';
 import { entreeDeFait } from '../faits';
 import type { Applique, OpAppliquee } from '../faits';
@@ -389,9 +390,8 @@ export function setCompatibleAvecSangle(
   const sangle = bouclierSangle(c, cat);
   if (!sangle) return true;
   const futur = { ...lo };
-  const porteur = { ...c, loadouts: [futur] };
+  const porteur = { ...c, loadouts: [futur], ...(prise && { items: [...(c.items ?? []).filter((i) => i.uid !== prise.objet.uid), { ...prise.objet }] }) };
   if (prise) {
-    porteur.items = [...(c.items ?? []).filter((i) => i.uid !== prise.objet.uid), { ...prise.objet }];
     loadoutSetSlot(porteur, futur.id, prise.main, prise.objet.uid, cat);
   }
   return maniementAvecSangle({ ...porteur, weapons: armesDuSet(porteur, futur, cat) }, sangle, cat);
@@ -614,10 +614,9 @@ export function inventaireDesDotations(
     for (let i = 1; i < (n ?? 1); i++) items.push(garanti(objet(), ref.id, 'unité de dotation'));
   }
   // LDB 63 l.58, l.72
-  const holder = { items } as Combatant; // equipConflicts lit c.items (équipés au fil de l'eau)
-  porterLesArmures(holder, items.filter(estUneArmureDuPorteur), cat);
+  porterLesArmures({ items }, items.filter(estUneArmureDuPorteur), cat);
   // LDB 61 l.21
-  for (const it of items) if (it.kind !== 'armor' && sePorteAReception(it) && !equipConflicts(holder, it, cat).length) it.equipped = true;
+  for (const it of items) if (it.kind !== 'armor' && sePorteAReception(it) && !equipConflicts({ items }, it, cat).length) it.equipped = true;
   return items;
 }
 
@@ -631,7 +630,7 @@ function porterLesArmures(tenant: Pick<Combatant, 'items'>, candidates: readonly
  *  fondues dans leur armure d'une pièce (`fondreLesArmures`), et les armures portées reportées (`porterLesArmures`) quand
  *  deux ne se superposent plus. Idempotente ; même référence quand rien ne change. LDB 63 l.58, l.72, l.93-101 ;
  *  ADE3 25 l.52-64 ; ADE3 26 l.5-33 */
-export function armuresSousLesRegles(items: ItemInstance[], cat: Catalogue = catalogueDuProcessus()): ItemInstance[] {
+export function armuresSousLesRegles(items: readonly ItemInstance[], cat: Catalogue = catalogueDuProcessus()): readonly ItemInstance[] {
   const auMonde = objetsAuMonde({ items });
   if (auMonde.length < items.length) {
     const sous = armuresSousLesRegles(auMonde, cat);

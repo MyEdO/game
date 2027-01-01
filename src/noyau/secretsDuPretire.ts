@@ -5,7 +5,6 @@
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { bourseOf } from '../engine/bourse';
-import { entreeDeFait, faitDArgent } from '../engine/faits';
 import type { EntreeDuJournal } from '../engine/journal';
 import { fromBrass, toBrass, type Money } from '../engine/money';
 import type { Combatant } from '../engine/types';
@@ -24,8 +23,8 @@ const AUCUN_SECRET = 'aucun';
 export function volerUnCompagnon(get: Get, set: Set, heros: Combatant, montant: Money): EntreeDuJournal[] {
   const compagnon = get().party.filter((h) => h.id !== heros.id && !h.dead).reduce<Combatant | undefined>((a, h) => (a && toBrass(bourseOf(a)) >= toBrass(bourseOf(h)) ? a : h), undefined);
   const perdu = Math.min(toBrass(montant), compagnon ? toBrass(bourseOf(compagnon)) : 0);
-  if (!compagnon || !perdu || !debitBourse(get, set, compagnon.id, fromBrass(perdu), { motif: 'perte' })) return [];
-  return [entreeDeFait(compagnon, faitDArgent(compagnon, -perdu), { libelle: t('pf.pochesFaites') })];
+  if (!compagnon || !perdu) return [];
+  return debitBourse(get, set, compagnon.id, fromBrass(perdu), { motif: 'perte', source: { libelle: t('pf.pochesFaites') } }) ?? [];
 }
 
 /** Offre au joueur de `heros` un secret au choix de son prétiré `pretire` (`EntreeDuDataset<'pregens'>.secrets`), hors des `pris`, tant qu'il en

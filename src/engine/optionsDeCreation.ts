@@ -12,7 +12,7 @@ import { blessuresPosees } from './characteristics';
 import { totalDuDe } from './dice';
 import { ELAN_NUL } from './elan';
 import type { FabriqueDId } from './fabriqueDId';
-import { evalCondition } from './flowCore';
+import { evalCondition } from './conditionsDuFlux';
 import { groupsFor } from './groups';
 import { attacherLaMutation } from './items/usure';
 import { emptyArmour } from './items/charge';

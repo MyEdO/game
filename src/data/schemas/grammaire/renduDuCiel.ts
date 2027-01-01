@@ -52,10 +52,10 @@ const nappeSchema = nommerChamps(z.strictObject({
 }), { hauteurM: { label: 'hauteur en mètres' }, alpha: { label: 'opacité' } });
 
 /** #1247 — BRUME MONDE d'un type de météo : des nappes horizontales translucides posées à des cotes
- *  fixes au-dessus du sol (`meteoSurLesBandes`, `src/noyau/monde/meteo.ts`).
+ *  fixes au-dessus du sol.
  *
  *  RÉFÉRENCE de `hauteurM` : cote ABSOLUE monde, comptée au-dessus du sol le plus BAS de l'emprise de la
- *  carte (`sceneGroundSpan`). Une carte à fort relief a donc des nappes qui rasent ses creux et enterrent
+ *  carte. Une carte à fort relief a donc des nappes qui rasent ses creux et enterrent
  *  ses sommets : c'est le prix d'une cote unique par scène, et c'est mesurable à l'authoring.
  *
  *  Les bornes sont des bornes de BUDGET et de TRI : quatre nappes au plus (au-delà, c'est un voile

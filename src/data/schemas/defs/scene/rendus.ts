@@ -123,7 +123,6 @@ const doc = document(
   {
     codex: {
       exempt: {
-        kind: 'vocabulaire-app-interne',
         raison: 'rendus visuels et sonores des coups, des incantations, des zones d’effet et des allures (#3771, #3783, #5871), vocabulaire d’APPARENCE — aucune conséquence de règle.',
       },
     },

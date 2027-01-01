@@ -7,7 +7,7 @@ import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import type { LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { MINUTES_PER_DAY } from './clock';
 import { combattantDeTest } from './combattantDeTest.testkit';
-import { combatTestPenalty } from './conditions';
+import { combatTestPenalty } from './porteeDUnTest';
 import { sujetDeContraction } from './disease';
 import { idsDeTest } from './idsDeTest.testkit';
 import { itemFromTrappingById } from './items/gabarit';
@@ -19,6 +19,7 @@ import { incomingAttackLines, incomingTestLines } from './ops/passifs';
 import { eviterLePremier } from './premierEvite';
 import { testValue } from './skills';
 import { montantDe, type Combatant } from './types';
+import { poserLInventaire } from './items/pose';
 
 type Objet = NonNullable<LivreDeTest['trappings.json']>[number];
 const source = { book: 'livre-du-banc', page: 1 };
@@ -42,7 +43,7 @@ const cat = catalogueAvec({
 const recevoir = (id: string) => itemFromTrappingById(id, idsDeTest, undefined, undefined, cat)!;
 function porteur(...ids: string[]): Combatant {
   const c = combattantDeTest({ id: 'h', label: 'Hans', camp: 'groupe', skills: [{ id: 'musicien', spec: 'luth', characteristic: 'dexterite', advances: 10 }, { id: 'musicien', spec: 'harpe', characteristic: 'dexterite', advances: 10 }] });
-  c.items = ids.map((id) => ({ ...recevoir(id), uid: id, equipped: true }));
+  poserLInventaire(c, ids.map((id) => ({ ...recevoir(id), uid: id, equipped: true })));
   recomputeLoadout(c, cat);
   return c;
 }

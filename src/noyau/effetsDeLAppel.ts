@@ -18,7 +18,7 @@ import { sonDEffet, type SonDEffet } from '../data/schemas/sons/registre';
 import type { TrappingData } from '../data/schemas/trappings.types';
 import { catalogueDu } from '../engine/catalogueDu';
 import { domaineDuLancement } from '../engine/grimoire';
-import { castInfoIsPrayer } from '../engine/magic';
+import { castInfoIsPrayer } from '../engine/canauxDeMagie';
 import { CATEGORY_BY_SOURCE_KIND, type Combatant, type EffectSource, type EffectSourceKind, type Weapon } from '../engine/types';
 import { t as tr } from '../i18n';
 import type { ChargeDAttaque, ChargeDeZone, ChargesDuBus } from './bus';

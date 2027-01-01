@@ -7,7 +7,7 @@ import type { ZonesDeLaSuite } from '../../src/hote/ecran/ensemble';
 import type { ZonesDeLEcran } from '../../src/hote/ecran/zones';
 import type { Bouton, Choix, Entite, Jauge, Jeton, Ligne, Puce } from '../../src/hote/elements';
 import { ecu } from './ecu';
-import { designe, gesteDuBouton, texteSurvole, type DessinsDeLHote } from './elements';
+import { designe, gesteDuBouton, texteSurvole, type DessinsDeLHote, texteDeLigne } from './elements';
 import { apercuDe, bulle, esc } from './kit';
 import { sceau } from './marques';
 import { faitsDeScene, gesteDuBoutonDeScene, jaugeDeScene, ligneDeScene, outilsDeScene, panneauDeScene, peinture, type GesteDeScene } from './piecesDeScene';
@@ -69,7 +69,7 @@ function fin(z: Zones, jouee: boolean, d: DessinsDeLHote): string {
 
 /** Le journal ouvert : une rubrique par round, le dernier en bas. */
 function journalEntier(titre: string, lignes: readonly Ligne[], d: DessinsDeLHote): string {
-  const corps = lignes.map((l, k) => (l.ton === 'alerte' ? `<h3>${texteSurvole(l)}</h3>` : `<p data-texte="journal ${k}">${esc(l.texte)}</p>`)).join('');
+  const corps = lignes.map((l, k) => (l.ton === 'alerte' ? `<h3>${texteSurvole(l)}</h3>` : `<p data-texte="journal ${k}">${texteDeLigne(l)}</p>`)).join('');
   return `<div class="gs-chronique" data-piece="journal-entier">${panneauDeScene({ titre, corps: `<div class="defile au-pied">${corps}</div>` }, d)}</div>`;
 }
 

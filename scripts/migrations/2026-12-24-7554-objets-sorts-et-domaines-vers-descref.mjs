@@ -21,7 +21,7 @@
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { estErreur, fragmentBlocs, ouDeLAdresse, resoudreAdresse } from '../../src/data/schemas/source/decoupe.ts';
+import { estErreur, fragmentBlocs, ouDeLAdresse, resoudreAdresse } from '../../src/data/schemas/source/decoupe/chapitre.ts';
 import { ecartDeMots, motsDe } from '../raw/reparer-mobilier.mjs';
 import { migrerParAdressesFigees } from './lib/adressesFigees.mjs';
 

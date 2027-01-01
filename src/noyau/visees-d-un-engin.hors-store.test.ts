@@ -11,7 +11,8 @@ import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { schema as critiquesSchema } from '../data/schemas/defs/mer/critiques-de-coque';
 import { schema as vehiculesSchema } from '../data/schemas/defs/voyage/vehicles';
 import vehiculesJson from '../data/vehicles.json';
-import { poserLEtat, stacks } from '../engine/conditions';
+import { poserLEtat } from '../engine/poseDesEtats';
+import { stacks } from '../engine/pionsDEtat';
 import { critiquesDeNavireDe } from '../engine/journal.testkit';
 import type { Combatant } from '../engine/types';
 import { redigerLEntree } from '../hote/journal';
@@ -19,7 +20,7 @@ import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.t
 import { lesDesA } from './battleRng.testkit';
 import { avanceEtapeCascade, draineCascade, type PoseDe } from './cascade.testkit';
 import { donnerUnTourNeuf, heroDuDuel } from './combatDeTest.testkit';
-import { cliquerSurLeCombattant } from './combatOrParty';
+import { cliquerSurLeCombattant } from './combatOrParty.testkit';
 import { DESIGNATIONS } from './designations';
 import { fenetreDAttaque } from './fenetreDAttaque';
 import { appliquerLIntentionDUnSiege } from './intentionsDeSiege';

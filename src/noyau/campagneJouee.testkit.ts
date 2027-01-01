@@ -9,7 +9,6 @@ import { partyMoneyTotal } from './bourseFlow';
 import { poserLaCampagneLivree } from './campagne.testkit';
 import type { BuiltinCampaign } from './campagneLivree';
 import { avanceEtapeCascade, draineCascade, naitreDOffice } from './cascade.testkit';
-import { finishCombatEnd } from './combat/finDeCombat';
 import { MELEE } from './combatDeTest.testkit';
 import { frapper } from './coupHorsBataille.testkit';
 import { avecLaPosition, positionDuGroupe } from './compagnies';
@@ -17,6 +16,8 @@ import { reponsesDuNoeud } from './dialogue';
 import { poserLeGroupe } from './marcheDuGroupe';
 import { createHero, idsDeTest } from './moteur.testkit';
 import { franchirLeRound, lancerLeRoundDu } from './ouvertureDuTour.testkit';
+import { finishCombatEnd } from './combat/victoire';
+import { poserLesBlessures } from '../engine/characteristics';
 
 let campagne: BuiltinCampaign;
 /** Nomme la campagne que `lancer` ouvre, avant tout autre geste de la suite. */
@@ -83,7 +84,7 @@ export const abattre = (...ids: string[]) => { vaincre(...ids); get().fenetreFer
 /** Le groupe tombe jusqu'au dernier, et l'écran de sa défaite se ferme. */
 export function tomber(): void {
   naitreDOffice(banc.getState);
-  for (const h of get().party) combattant(h.id).wounds.current = 0;
+  for (const h of get().party) poserLesBlessures(combattant(h.id), { ...combattant(h.id).wounds, current: 0 });
   finishCombatEnd(banc.getState, banc.setState, { groupe: 'defaite', ennemis: 'victoire' });
   get().fenetreFermer('defaite');
   draineCascade(banc.getState);

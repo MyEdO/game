@@ -7,6 +7,8 @@ import type { ContenuDeScenario, LancementDeScenario } from '../../noyau/lanceme
 import { choixParDefautDuGabarit } from '../../engine/gabaritsDeCreature';
 import { porteurDuProfil } from '../../engine/trappingChoices';
 import type { GabaritApplique } from '../../data/schemas/grammaire/gabaritDeCreature';
+import type { Scene } from '../../noyau/monde/scene';
+import { garanti } from '../../lib/garanti';
 import type { IconIdGenerated } from '../../data/schemas/icones.generated';
 
 /** Ajoute ou renforce une Compétence d'un héros de scénario, à la Caractéristique de la donnée. Une
@@ -27,6 +29,12 @@ export function renforcerCompetence(c: Combatant, skillId: string, advances: num
 export const projForPiece = (trappingId: string, cat: Catalogue): SkillRef[] => {
   const g = entreeDe('siegeEngines', trappingId, cat)?.weaponGroup?.id;
   return g ? [{ id: 'projectiles', spec: g, value: 40 }] : [];
+};
+
+/** Les scènes d'un scénario qui s'ouvre sur `depart` : la sienne, et les autres que ses transitions atteignent. */
+export const scenesDepuis = (scenes: readonly Scene[], depart: string): Pick<ContenuDeScenario, 'scene' | 'extraScenes'> => {
+  const [siennes, autres] = [scenes.filter((s) => s.id === depart), scenes.filter((s) => s.id !== depart)];
+  return { scene: garanti(siennes[0], depart, 'scène de départ'), extraScenes: autres };
 };
 
 /** Le gabarit `id` appliqué au profil `creature`, chaque choix à sa première option (`choixParDefautDuGabarit`), ses options `options` prises. */

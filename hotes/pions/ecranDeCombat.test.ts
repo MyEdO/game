@@ -8,29 +8,26 @@ import { poserLEcranDeJsdom } from './ecranDeJsdom.testkit';
 import { partieDuScenario } from './partie.testkit';
 import { ouvrirLesOptions, cliquer, fermerLesOptions, GESTE_DU_RECIT, passer, piedAuChamp, reglerLaReglette } from './ecranDeCombat.testkit';
 import { t } from '../../src/i18n';
-import {
-  fermerLeCombat,
-  ouvrirLeCombat,
-  pionsDu,
-  poserLePas,
-  type CombatDuProjet,
-} from './ecranDeCombat';
+import { fermerLeCombat, ouvrirLeCombat } from './ecranDeCombat';
+import { pionsDu, type CombatDuProjet } from './figurinesDuCombat';
+import { poserLePas } from './animationDuCoup';
 import { gisant } from './pionCouche';
 import { dureeDesEffets } from './tempsDesEffets';
 import { combatOuvert } from './combatALEcran';
-import { ECHELLE_DES_FIGURINES, ouvertureDuPlateau, poserALEchelle, TETE } from './plateau';
+import { ECHELLE_DES_FIGURINES } from './piecesDuPlateau';
+import { ouvertureDuPlateau, poserALEchelle, TETE } from './plateau';
 import { TH, TW } from '../../src/geometry/iso';
 import { TRAINEES, VISUELS } from '../kit/effets';
 import { MARQUES, type NomDeMarque } from '../kit/etats';
 import { toileEnregistree } from '../kit/toileEnregistree.testkit';
 import { libelleDeLaSource } from '../../src/hote/desAuJournal';
 import { texteDeLaMarque } from '../../src/hote/journal';
-import type { CombattantProjete } from '../../src/hote/projection';
 import { chargerLesPreferences, gainDuSon, reglerUnePreference } from '../../src/hote/preferences';
 import { stockageEnMemoire } from '../../src/lib/stockage.testkit';
 import { audioEnregistre } from '../kit/audioEnregistre.testkit';
 import type { Son } from '../kit/sons';
 import { VIE_DE_LA_PAGE } from './page';
+import type { CombattantProjete } from '../../src/hote/formesDeLaProjection';
 
 describe('le combat de « La salle et le réduit » posé pas à pas sur le plateau des pions (#5200)', () => {
   const o = partieDuScenario('salle-et-reduit', 7, 'auto');

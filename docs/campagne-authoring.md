@@ -14,7 +14,7 @@ est de l'affichage multilangue — AGENTS.md, encadré « id STABLE ») ; **pers
   manuscrit quand aucun `generate.mjs` n'est son voisin (`estManuscrit`, `scripts/guards/lib/projetsLivres.mjs` ;
   volet couverture de `projets/jeu-de-role/suites/generateurs-byte-stables.test.ts`). Modèle :
   `projets/jeu-de-role/campagnes/diligence/`.
-- **Chargement et validation** : `parseProject()` (`src/noyau/worldMap.ts`) est la porte UNIQUE — relit
+- **Chargement et validation** : `parseProject()` (`src/noyau/documentDeProjet.ts`) est la porte UNIQUE — relit
   le JSON, résout les réfs sparse (ports, cf. §5), refuse un document mal formé. `validateScene()`
   (`src/noyau/validateScene.ts`) et `projets/jeu-de-role/suites/bundled-projects.test.ts` (tout `*-projet.json` au glob)
   confrontent le contenu. Un changement de forme réécrit les paquets commités dans le MÊME commit, par
@@ -131,7 +131,7 @@ persistance — chaque combat spawn une coque fraîche.
   de l'établissement (`offres[].id`, ou `entrer`, `dormir`, `informations` de sa sorte) : prix, refus et Flow s'y lisent, donc ne
   s'écrivent pas au choix. `validateScene` refuse une sorte qui vend dans un lieu sans `taille` ni `port`.
 - Les deux `when` s'écrivent dans l'algèbre `Condition` (§ 9 : `setFlag` pose le drapeau, `evalCondition`
-  — `src/engine/flowCore.ts` — l'évalue). Le contexte de la carte ne porte que drapeaux, horloge, groupe
+  — `src/engine/conditionsDuFlux.ts` — l'évalue). Le contexte de la carte ne porte que drapeaux, horloge, groupe
   et bourse : les kinds qui lisent une cible, un lanceur ou un état de combat sont REFUSÉS à l'authoring
   (ils seraient FAUX en silence, et le lieu disparaîtrait sans qu'aucune donnée ne soit fautive).
 
@@ -426,7 +426,7 @@ chaîne de nom dupliquée dans la donnée.
 
 Un `DialogueChoice.when` accepte, en plus des kinds génériques (§9), 4 kinds PARTY-LEVEL — vrai si UN
 héros VIVANT du groupe (`who: 'any'`, défaut) ou TOUS (`who: 'all'`) satisfont la condition
-(`evalCondition`, `src/engine/flowCore.ts`) :
+(`evalCondition`, `src/engine/conditionsDuFlux.ts`) :
 
 - `{ kind: 'skill', id, spec?, advances? }` — un héros possède la Compétence `id` (`spec` éventuelle,
   ex. Langue) avec au moins `advances` avances (défaut 0 = simple possession).
@@ -723,7 +723,7 @@ narratif: { affaires: Affaire[]; indices: Indice[]; presetsPnj: PresetPnj[]; obj
   référence désigne l'entrée et le refus indique ses lieux. À l'éditeur, chaque
   registre créable (`RegistreCreable`, objets compris) se liste à la zone Logique, se crée par son corps neuf
   (`CORPS_NEUFS`, `src/noyau/sceneEdit/surLaCarte.ts` ; un objet naît sans `source`, que son schéma dit absente) et s'édite par
-  le formulaire tiré du schéma de son entrée (`FORMULAIRES_DES_REGISTRES`, `src/noyau/sceneEditLecture.ts`).
+  le formulaire tiré du schéma de son entrée (`FORMULAIRES_DES_REGISTRES`, `src/noyau/porteursDuProjet.ts`).
 - **Remettre un document.** L'Effect `{ type: 'document', documentId }` désigne une entrée de
   `narratif.documents` ; `apply` la résout (`documentDuNarratif`) et ouvre la modale `DocumentModal`
   (`store.document`, qui porte `documentId` : sa prose est nommée par les identités, § 9). L'Effet est
@@ -756,7 +756,7 @@ narratif: { affaires: Affaire[]; indices: Indice[]; presetsPnj: PresetPnj[]; obj
   le schéma du porteur juge seul la forme ; id inconnu → son registre ; sous-entrée inconnue → son entrée
   (stade → son indice, valeur → son état).
 - **Identité (à plat).** Le paquet porte aussi son identité de campagne (`ProjectIdentite`,
-  `src/noyau/worldMap.ts`) — champs PLATS à la racine du document depuis #1467 L1b, sans poche
+  `src/noyau/documentDeProjet.ts`) — champs PLATS à la racine du document depuis #1467 L1b, sans poche
   intermédiaire : `id`/`label`/`versionContenu` forment un trio TOUT-OU-RIEN, `icon`/`desc`/`auteur`
   sont optionnels. `versionContenu` est le numéro de CONTENU de l'auteur ; le document ne porte aucun
   numéro de FORME. Identité pour la bibliothèque (#766), REQUISE par la porte : un document sans
@@ -766,7 +766,7 @@ narratif: { affaires: Affaire[]; indices: Indice[]; presetsPnj: PresetPnj[]; obj
   document : aucun numéro de version, aucune migration de chargement — un document d'une autre forme est
   REFUSÉ par `parseProject` (`ProjetRefuse`, cause `schema`, rapport zod), et une scène d'autosave par
   `parseSceneDeProjet` (#2404, décision utilisateur du 2026-10-05). La fabrique UNIQUE du document est
-  `documentDeProjet` (`src/noyau/worldMap.ts`) : l'éditeur y passe, et les générateurs y délèguent par
+  `documentDeProjet` (`src/noyau/documentDeProjet.ts`) : l'éditeur y passe, et les générateurs y délèguent par
   `projectDoc` (`projets/jeu-de-role/campagnes/lib.mjs`). Les paquets committés (corpus `listerProjetsLivres`,
   `scripts/guards/lib/projetsLivres.mjs`) sont produits par le `generate.mjs` de leur dossier, sauf les manuscrits, sans générateur voisin
   (`estManuscrit` du même module) — « La Diligence »
@@ -829,7 +829,7 @@ narratif: { affaires: Affaire[]; indices: Indice[]; presetsPnj: PresetPnj[]; obj
   module servi, pour tout document de `RACINES_PROSE` (catalogues ET projets livrés). `parseProject`
   refuse la forme dépôt (cause `prose-non-materialisee`, chemins nommés) : un lecteur Node d'un projet
   livré passe par `lireProjetLivre` (`scripts/source/projetLivre.mjs`). Au moment d’enregistrer,
-  `texteDuDepot` appelle `projetVersDepot` (`src/noyau/worldMap.ts`) pour ramener la prose et les ports
+  `texteDuDepot` appelle `projetVersDepot` (`src/noyau/documentDeProjet.ts`) pour ramener la prose et les ports
   par référence à leur forme canonique.
 
 ## 10quater. Cadre du chapitre : ouverture cérémonielle et fins (`narratif.ouverture` / `.clotures`, #717, #7432)

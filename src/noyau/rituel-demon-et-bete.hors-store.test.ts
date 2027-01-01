@@ -1,11 +1,13 @@
 /** Rituels d’invocation de démon et de bête monstrueuse. VDM 12 l.256-278, l.348-364 */
+import { poserLInventaire } from '../engine/items/pose';
+import { stacks } from '../engine/pionsDEtat';
+import { COND } from '../engine/etatsNommes';
 import { describe, it, expect } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { type Banc } from './banc.testkit';
 import { poserLeDataset } from '../data/datasetDeTest.testkit';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import { itemFromTrappingById } from '../engine/items/gabarit';
-import { COND, stacks } from '../engine/conditions';
 import { pratiquer } from './interlude.testkit';
 import { refusDuRituel } from './rituelFlow';
 import { jouerLeRound } from './testEtendu.testkit';
@@ -18,7 +20,7 @@ import { runCombatFlow } from './combat/triggeredTest';
 import type { Possession } from '../engine/possession';
 import { campOf } from '../engine/relations';
 import { gestesDesEffets } from '../engine/gesteOffert';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { garanti } from '../lib/garanti';
 import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import {
@@ -200,7 +202,7 @@ describe('« Lier une bête monstrueuse » (VDM 12 l.348-364)', () => {
     const { banc } = ouvert;
     avecPresents(banc, ['griffon', 2]);
     banc.setState((s) => ({ party: s.party.map((c) => ({ ...c, characteristics: { ...c.characteristics, 'force-mentale': 95, intelligence: 95 }, wounds: { ...c.wounds, max: 60, current: 60 } })) }) as never);
-    heros(banc).items!.push({ ...garanti(itemFromTrappingById('pieces-de-creature', idsDeTest), 'pieces-de-creature', 'objet'), spec: 'griffon' });
+    poserLInventaire(heros(banc), [...heros(banc).items!, { ...garanti(itemFromTrappingById('pieces-de-creature', idsDeTest), 'pieces-de-creature', 'objet'), spec: 'griffon' }]);
     return ouvert;
   };
   const fiche = (b: Banc) => b.getState().battle?.combatants.find((c) => c.id === GRIFFON) ?? b.getState().fichesDesPnj.find((g) => g.fiche.id === GRIFFON)?.fiche;

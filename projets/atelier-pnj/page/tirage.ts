@@ -6,13 +6,10 @@ import {
   aidesDeCreation,
   classeDeLaCarriere,
   profilDeLEspece,
-  tirageDuHasard,
   type Figes,
-  appliquerLesAides,
   auNomFixe,
   auProfil,
   diviniteDuSuivi,
-  auxTraitsPrecises,
   carrieresOuvertes,
   dEspece,
   identifie,
@@ -24,11 +21,12 @@ import {
   niveauxDeLaCarriere,
   personnageDuProfil,
   varie,
-  statblocDe,
   catalogue,
-  type AidesChoisies,
   type Parcours,
 } from '../atelier';
+import { tirageDuHasard } from '../magie';
+import { appliquerLesAides, statblocDe, type AidesChoisies } from '../gabarits';
+import { auxTraitsPrecises } from '../traits';
 import { cleDAide } from '../listes';
 import type { Cadenas } from '../mesPnj';
 import { type Atelier, parcoursDe, aUnIdLibre, auParcours, type Etat } from './tenue';

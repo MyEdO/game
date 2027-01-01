@@ -12,7 +12,12 @@ import { moneySchema } from './valeurs/monnaie';
 import { trappingCategorieSchema } from './valeurs/recolte';
 
 /** Les unités qu'un marchand vend et reprend. #619 ; #7899 */
-export const uniteAchetableSchema = z.enum(['bete', 'vehicule-terrestre', 'navire', 'engin']);
+export const uniteAchetableSchema = enumNomme({
+  bete: 'Bêtes',
+  'vehicule-terrestre': 'Véhicules terrestres',
+  navire: 'Navires',
+  engin: 'Engins de siège',
+});
 
 /** Qualités de Fabrication que porte au moins tout objet vendu, hors des catégories, des groupes et des objets que les
  *  `sauf…` nomment. HEPG 09 l.5 */

@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import { buildScene, type MapSpec } from './mapSpec';
-import { sceneToAscii } from './monde/sceneToAscii';
 import { labelEmplacement } from './monde/acteurDeScene';
 import type { SeatAssignments } from './monde/seating';
 import { validateScene } from './validateScene';
@@ -121,16 +120,6 @@ describe('MapSpec.seatAssignments — le même meuble, mais une assise à ids FI
   it('la Scène compilée passe le validateur de document', () => {
     const s = buildScene({ ...BASE, entities: [{ ...TABLE }, { ...AUBERGISTE }], seatAssignments: FIXED_ASSIGNMENT }, CAT);
     expect(validateScene([s], undefined, undefined, CAT).filter((w) => w.level === 'error')).toEqual([]);
-  });
-});
-
-describe('sceneToAscii — l’export dit ce qu’il ne restitue pas', () => {
-  it('annonce tout ce que l’export ne restaure pas', () => {
-    const seated = buildScene({ ...BASE, entities: [{ ...TABLE }, { ...AUBERGISTE }], seatAssignments: FIXED_ASSIGNMENT }, CAT);
-    const exp = sceneToAscii(seated, CAT);
-    for (const champ of ['entities', 'bind', 'seatAssignments'])
-      expect(exp.notRestored.join('\n'), champ).toContain(`\`${champ}\``);
-    expect(exp.text).toContain('seatAssignments');
   });
 });
 

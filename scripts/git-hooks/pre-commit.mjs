@@ -29,7 +29,11 @@ import { codeDePanne, paquetsDArgv } from '../guards/lib/porteSpawn.mjs';
 import { cheminsMalNormalises, raisonDeRefusEol } from '../guards/lib/eolStage.mjs';
 import { defautsDeForme, defautsDeLien, familleDe, porteursDe, raisonDeRefusDeForme } from '../guards/memoire-forme.mjs';
 import { estCheminGenere } from '../guards/lib/cheminGenere.mjs';
-import { INDEX, ceQuApporteLeCommit, depotDe, eolsDe, lireEnLot, listerImage, racineDe, raisonCourte } from '../guards/lib/gitPorte.mjs';
+import { INDEX } from '../guards/lib/git/reperes.mjs';
+import { ceQuApporteLeCommit } from '../guards/lib/git/changements.mjs';
+import { depotDe, racineDe } from '../guards/lib/gitPorte.mjs';
+import { eolsDe, lireEnLot, listerImage } from '../guards/lib/git/images.mjs';
+import { raisonCourte } from '../guards/lib/git/verdict.mjs';
 import { porteDeTousLesProjets } from '../guards/lib/porteDesProjets.mjs';
 import { produireLesMiroirs, textesDesAvertissements } from './miroirs-d-agents.mjs';
 import { estFichierVitest } from '../guards/lib/fichierVitest.mjs';
@@ -37,9 +41,10 @@ import { journaliserLeHook } from './journal.mjs';
 
 const journal = import.meta.main ? journaliserLeHook('pre-commit') : null;
 const {
-  scanTombstones, scanExcuses, scanRawClaims, scanDecisionClaims, scanLegacyVocab, scanJsdocOrphelines, scanRenvoisDeLigne,
+  scanTombstones, scanExcuses, scanRawClaims, scanDecisionClaims, scanLegacyVocab,
   estFichierScanne,
 } = await import('../guards/lib/commentPoison.mjs');
+const { scanJsdocOrphelines, scanRenvoisDeLigne } = await import('../guards/lib/jsdocOrphelines.mjs');
 
 /** Les gardes de FORME jouées ici en avertissement, et le step de CI qui les REFUSE (#2327 A8). */
 const FORMES = Object.freeze({

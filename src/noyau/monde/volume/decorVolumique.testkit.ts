@@ -6,8 +6,9 @@ import { collectionDuCatalogue, entreeDe } from '../../../data/schemas/catalogue
 import { catalogueDeTest, livreDe } from '../../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { catalogueDuBanc } from '../../banc.testkit';
 import { empriseLocaleM, placeAssiseDe, type PropPrimitive } from '../../../data/schemas/props.types';
-import { emptyScene, type Scene, type SceneEntity } from '../scene';
+import { type Scene, type SceneEntity } from '../scene';
 import { sceneMetresPerTile } from '../../../geometry/grid';
+import { emptyScene } from '../sceneNeuve';
 
 export const CATALOGUE_DU_DECOR = catalogueDeTest(livreDe(catalogueDuBanc()));
 const props = collectionDuCatalogue('props', CATALOGUE_DU_DECOR);

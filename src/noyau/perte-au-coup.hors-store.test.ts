@@ -4,10 +4,11 @@
  */
 import { describe, expect, it } from 'vitest';
 import { blesseDeTest, combattantDeTest, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
-import type { AttackResult } from '../engine/combat';
-import { stacks } from '../engine/conditions';
+import type { AttackResult } from '../engine/modeDeCombat';
+import { stacks } from '../engine/pionsDEtat';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
-import { evaluateMissile, type CastResult } from '../engine/magic';
+import { evaluateMissile } from '../engine/testDeMagie';
+import { type CastResult } from '../engine/magic';
 import { drFixe } from '../engine/tests.testkit';
 import type { Combatant, Weapon } from '../engine/types';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
@@ -18,8 +19,8 @@ import { ouvrirLeBanc } from './banc.testkit';
 import { draineEtapes, poseSurDeNonTombe } from './cascade.testkit';
 import { applyAttackResult } from './combat/toucheDuCoup';
 import { applyCast } from './combat/resolutionDuSort';
-import { emptyScene } from './monde/scene';
 import { PASSE } from './laissezPasser.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 const FAROUCHE = {
   id: 'farouche-de-test', type: 'traits', label: 'Farouche', source: sourceDuCoeur('4e'),

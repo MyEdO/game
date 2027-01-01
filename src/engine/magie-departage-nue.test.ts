@@ -15,13 +15,12 @@
 import { elanFixe } from './elan.testkit';
 import { describe, it, expect } from 'vitest';
 import { makeRNG, d100 } from './dice';
-import { evaluateTest, resolveOpposed, cibleDuTest } from './tests';
+import { evaluateTest, cibleDuTest } from './tests';
+import { resolveOpposed } from './testOppose';
 import { getTestPolicy } from './testPolicy';
-import {
-  castingBaseValue, castingValue, castTestOf, counterspellOutcomeFrom, evaluateCasting,
-  resolveCasting, type CastResult, type SpellLike,
-  incantationArcane,
-} from './magic';
+import { castingBaseValue, castingValue, type SpellLike, incantationArcane } from './canauxDeMagie';
+import { castTestOf, counterspellOutcomeFrom, evaluateCasting, resolveCasting } from './testDeMagie';
+import { type CastResult } from './magic';
 import type { Characteristics, Combatant, SkillInstance } from './types';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 import { drFixe } from './tests.testkit';

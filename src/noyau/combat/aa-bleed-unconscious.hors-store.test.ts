@@ -4,12 +4,14 @@ import { catalogueDuBanc, ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { advanceTurn } from './passageDuTour';
 import { seedBattleRng } from '../battleRng';
 import { isImportantEvent } from '../combatLog';
-import { hasCondition, COND, poserLEtat } from '../../engine/conditions';
-import { bonus, effectiveChar } from '../../engine/characteristics';
+import { hasCondition } from '../../engine/conditions';
+import { poserLEtat } from '../../engine/poseDesEtats';
+import { bonus, effectiveChar, poserLesBlessures } from '../../engine/characteristics';
 import { combattantDeTest } from '../../engine/combattantDeTest.testkit';
 import { donneeDe, faitDEtat } from '../../engine/journal.testkit';
-import { emptyScene } from '../monde/scene';
-import type { BattleState } from '../etat';
+import type { BattleState } from '../etatDeBataille';
+import { COND } from '../../engine/etatsNommes';
+import { emptyScene } from '../monde/sceneNeuve';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ cadence: 'manuel', desFixes: false }); });
@@ -25,7 +27,7 @@ describe('#38 — chute Inconscient par perte de sang AA (Aux Armes AA 42 l.5)',
     const H = combattantDeTest({ id: 'h', label: 'H', camp: 'groupe', pos: { x: 0, y: 0 } });
     // Hors Mort Subite, donc en jeu à 0 PB : PNJ important (LDB 18 l.46), à Talent Chanceux (AA 45 l.45).
     const E = combattantDeTest({ id: 'e', label: 'E', camp: 'ennemis', pos: { x: 3, y: 0 }, important: true, talents: [{ talentId: 'chanceux', times: 1 }] });
-    E.wounds = { ...E.wounds, current: 0 };
+    poserLesBlessures(E, { ...E.wounds, current: 0 });
     const battle = {
       combatants: [E, H], order: [E.id, H.id], baseOrder: [E.id, H.id], turn: 0, round: 1, action: null, selectedSpellId: null,
       reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: true, log: [], over: null,
@@ -87,7 +89,7 @@ describe('#38 — chute Inconscient par perte de sang AA (Aux Armes AA 42 l.5)',
   it('le Test du dernier Tour suspend le Round et permet le jet de mortalité après sa résolution', () => {
     const { E, H, round } = setup();
     const g = banc.getState;
-    H.wounds.current = 0;
+    poserLesBlessures(H, { ...H.wounds, current: 0 });
     H.characteristics.endurance = 20;
     H.fate = 1;
     poserLEtat(H, COND.hemorragique, 3, catalogueDuProcessus(), { auteur: E.id });

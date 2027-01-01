@@ -1,3 +1,4 @@
+import { poserLesBlessures } from '../engine/characteristics';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -8,7 +9,7 @@ import { hasCondition } from '../engine/conditions';
 import { faitsDe } from '../engine/faits';
 import { isWalkable, tileCollapsed, structureIsDown, type Scene } from './monde/scene';
 import type { Terrain } from '../data/schemas/defs-scenes/scene';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { draineCascade } from './cascade.testkit';
 import type { Combatant } from '../engine/types';
 import { nomDe } from '../engine/nom';
@@ -17,7 +18,7 @@ import { METRES_PER_LEVEL } from './monde/relief';
 /** `c` rate son Athlétisme, et sa Structure sans Blessures restantes ne lui fait aucun Dégât. AA 77 l.35 */
 const ilTombera = (c: Combatant, S: Combatant): void => {
   Object.assign(c, { skills: [], characteristics: { ...c.characteristics, agilite: 1 } });
-  S.wounds.current = 0;
+  poserLesBlessures(S, { ...S.wounds, current: 0 });
 };
 
 let banc: Banc;

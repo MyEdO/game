@@ -3,12 +3,12 @@
  * page et servi avec elle ; ses dessins (`dessinsServis.ts`) se lisent autour de l'œil. MyEdO/game#7374
  */
 import { hash32 } from '../../../lib/hash';
-import { tableTotale } from '../../../lib/tableTotale';
 import type { Scene } from '../scene';
 import type { DecorsDuBati } from '../volume/partsDesCases';
 import { preparerLeMorceau, reunirLeBati, type BatiDUnMorceau } from './atelierDuMonde';
 import { ecrireLeDessin } from './dessinsServis';
 import type { MorceauDeBati } from './morceaux';
+import { tableTotale } from '../../../lib/tableTotale';
 import { VUES_DU_BATI, type VueDuBati } from './vues';
 
 /** Les parts d'un mètre qu'un relevé garde. */
@@ -28,7 +28,9 @@ export const ecrireLeReleve = ({ plans, ...releve }: BatiDUnMorceau): string => 
   if (Number.isNaN(v)) throw new Error(`Le relevé d'un morceau porte un nombre invalide : ${cle}.`);
   return Number.isFinite(v) ? Math.round(v * FINESSE) / FINESSE : infini(v);
 });
-/** Ce qui se sert de `morceau` : son relevé en JSON et les octets de chacune de ses vues. */
+/** Ce qui se sert de `morceau` : son relevé en JSON et les octets de chacune de ses vues.
+ *  Joué par le fil `scripts/web/fil-du-releve.mjs`, qui le reçoit par son adresse.
+ *  @public */
 export function ecrireLeMorceau(morceau: MorceauDeBati) {
   const { releve, vues } = preparerLeMorceau(morceau);
   return { releve: ecrireLeReleve(releve), vues: tableTotale(VUES_DU_BATI, (vue) => ecrireLeDessin(vues[vue])) };

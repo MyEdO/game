@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { listerArbre } from '../../scripts/guards/lib/lister.mjs';
 import { fileURLToPath } from 'node:url';
-import { skills, talents, careerLevels, species, stars, optionsDeCreation, specPoolOf, specEntryId } from './index';
+import { skills, talents, careerLevels, species, stars, optionsDeCreation, specPoolOf } from './index';
 import tablesJson from './tables.json';
 import activitiesJson from './activities.json';
 import skillsJson from './skills.json';
@@ -109,7 +109,7 @@ describe('#1342 L3 — contrat `pool` des spécialisations', () => {
     const fuites: string[] = [];
     for (const def of DEFS) {
       for (const id of specPoolOf(def)) if (!auCatalogue(def, id)) fuites.push(`${def.id}/${id}`);
-      const inline = (def.specs ?? []).map(specEntryId);
+      const inline = (def.specs ?? []).map((x) => x.id);
       if (inline.length) expect(specPoolOf(def).length, def.id).toBeLessThanOrEqual(inline.length);
     }
     expect(fuites, `spec(s) proposées mais hors catalogue :\n${fuites.join('\n')}`).toEqual([]);
@@ -289,9 +289,9 @@ describe('#1457 B2 — une spec d’un AUTRE livre dont le seul consommateur est
     for (const def of DEFS) {
       for (const e of def.specs ?? []) {
         if (!e.source || e.source.book === def.source?.book || e.pool === false) continue;
-        if (statblocSeul(def.id, specEntryId(e))) {
+        if (statblocSeul(def.id, e.id)) {
           manquants.push(
-            `${def.id}/${specEntryId(e)} (${e.source.book} ${e.source.page ?? '?'}) : ${FICHIER_STATBLOCS} est son SEUL consommateur`,
+            `${def.id}/${e.id} (${e.source.book} ${e.source.page ?? '?'}) : ${FICHIER_STATBLOCS} est son SEUL consommateur`,
           );
         }
       }

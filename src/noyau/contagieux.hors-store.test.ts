@@ -3,7 +3,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { openCombatEndCascade } from './combat/finDeCombat';
-import { fireTriggers } from './triggeredEffects';
+import { fireTriggers } from './declenchement';
 import { applyOps } from '../engine/ops';
 import { diseaseDefs } from '../engine/disease';
 import { easeDifficulty } from '../engine/tests';

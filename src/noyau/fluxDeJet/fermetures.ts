@@ -1,7 +1,7 @@
 /** Les fenêtres d'influence d'un jet, prédicats purs : ce qui ferme chaque verbe, `null` quand il est ouvert. */
 import type { RefDesignee } from '../../data/schemas/grammaire/ref';
-import type { FermetureDuJet } from '../../engine/journal';
 import type { ChampDeReserve } from '../../engine/faits';
+import type { FermetureDuJet } from '../../engine/raisonsDuRefus';
 import type { RollVerb } from '../flowVerbs';
 import { type Catalogue, type DepenseDeReserve, depenseOfferteDe, entreeDe, entreeOfferteDe } from '../../data/schemas/catalogue/catalogue';
 import type { CeQueTeste, JetDeTest, RelanceOfferte } from '../../engine/tests';

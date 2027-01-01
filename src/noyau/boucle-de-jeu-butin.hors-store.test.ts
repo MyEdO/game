@@ -3,11 +3,11 @@ import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { resetFields } from './stateFields';
-import type { BattleState } from './etat';
+import type { BattleState } from './etatDeBataille';
 import { effetDArgentDuGroupe, flowFromEffects } from './monde/flow';
 import { flowEffects } from '../engine/flowCore';
 import { createHero } from '../engine/character';
-import { emptyScene, type ActionAuthoree } from './monde/scene';
+import { type ActionAuthoree } from './monde/scene';
 import { actionsDe, cleActionJouee } from './monde/usable';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { campaignStart } from '../engine/clock';
@@ -23,7 +23,9 @@ import { poserLeGroupe } from './marcheDuGroupe';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { etapeDuGenre } from './cargaison.testkit';
 import { banc, jeterLEvaluation, poserLeBancDeJeu } from './boucleDeJeu.testkit';
+import { poserLInventaire } from '../engine/items/pose';
 import { fixtureText } from '../i18n/fixtureText';
+import { emptyScene } from './monde/sceneNeuve';
 
 poserLeBancDeJeu();
 
@@ -510,7 +512,7 @@ describe('Fenêtre de loot (pendingLoot) — capture, attribution, révélation'
 describe('Ramasser un objet au sol en combat (un à la fois, `ramassage` de `actions.json`)', () => {
   function setup() {
     const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'A', seed: 3 });
-    hero.items = hero.items ?? [];
+    poserLInventaire(hero, hero.items ?? []);
     hero.pos = { x: 0, y: 0 };
     const scene = emptyScene('scene-test', 8, 8);
     scene.id = 'pickup-scene';

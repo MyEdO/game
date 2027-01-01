@@ -3,6 +3,7 @@
  * § 3.6) : le tenant et les factions présentes d'un nœud de la carte, ce qu'une faction pense d'une autre, et le tenant
  * que désigne une op du monde ou une Condition de campagne. PURES : le noyau leur passe la vue du monde (`MondeEnLecture`).
  */
+import type { ConditionCtx } from './conditionsDuFlux';
 import type { EnvironnementDeScene } from '../data/schemas/grammaire/valeurs/enums';
 import type { Sexe } from '../data/schemas/grammaire/valeurs/apparence';
 import { cleDuNoeud, type RefDeLieu } from '../data/schemas/grammaire/lieu';
@@ -14,10 +15,8 @@ import type { StatusTier } from './money';
 import type { IdDEtablissement, IdDeLieu } from '../lib/idDeLieu';
 import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { francTireur } from './gages';
-import type { RaisonDuRefus } from './journal';
+import type { RaisonDuRefus } from './raisonsDuRefus';
 import type { Combatant } from './types';
-import type { ConditionCtx } from './flowCore';
-import { parId } from '../lib/memoParIdentite';
 import { catalogueDu } from './catalogueDu';
 import { attitudeSousAccord, type AccordConclu, type PartieDAccord } from './accords';
 import { attitudeDuScore, gravite } from './entente';
@@ -27,6 +26,7 @@ import type { LieuAGuet } from './effectifs';
 import type { VueDesFaveurs } from './favor';
 import type { RefDeContact } from './contacts';
 import type { IntrigueEnLecture } from './intrigues';
+import { parId } from '../lib/memoParIdentite';
 
 /** Ce que porte un nœud de la carte de l'état : son tenant d'auteur et les factions déclarées présentes. */
 export interface NoeudTenu {
@@ -117,7 +117,7 @@ export interface MondeEnLecture extends VueDuRavitaillement, VueDesFaveurs {
   /** Le trajet du groupe en route ; absent hors trajet. */
   readonly trajet?: TrajetEnLecture;
   /** Les spécialisations de Savoir que déclarent les régions où se tient la compagnie évaluée, à un lieu ou en route
-   *  (`savoirsDuLieu`, `noyau/worldMap.ts`). EDOC 050 l.9 ; EDOC 055 l.15 */
+   *  (`savoirsDuLieu`, `noyau/worldMap.ts`). LDB 08 l.140 ; EDOC 050 l.9, EDOC 053 l.37, EDOC 055 l.15 */
   readonly savoirs: () => readonly string[];
 }
 

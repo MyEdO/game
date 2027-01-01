@@ -1,4 +1,6 @@
 /** AVANT D'ENTRER : le Test qu'un héros passe au seuil d'un bâtiment, ou avant d'embarquer (`onAvantDEntrer`). VDM 61 l.21 ; VDM 67 l.20 */
+import { surfaceDeLEtape } from './surfaceDesJets';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import type { NatureDEntree } from '../data/schemas/grammaire/mecanique/declencheurs';
 import { enjeuDAgirMalgre } from '../data/schemas/catalogue/enjeuDeCascade';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -6,7 +8,7 @@ import { catalogueDu } from '../engine/catalogueDu';
 import { resoudreFlowTest } from '../engine/decisionDuTest';
 import { idsDuNoeud } from '../engine/disease';
 import type { TriggeredEffect } from '../engine/flowCore';
-import type { EntreeDuJournal, RaisonDuRefus } from '../engine/journal';
+import type { EntreeDuJournal } from '../engine/journal';
 import { gesteFerme } from '../engine/magic';
 import { nomDe } from '../engine/nom';
 import type { Combatant } from '../engine/types';
@@ -23,9 +25,9 @@ import type { Get, Set as SetFn } from './flowTypes';
 import { isIndoor, type Scene } from './monde/scene';
 import type { Pt } from './monde/path';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
-import { toitsLeves } from './monde/volume/volume';
+import { toitsLeves } from './monde/volume/geometrieDuToit';
 import type { GesteRetenu } from './pendings/cloture';
-import { ouvrirLEtape, surfaceDeLEtape } from './rollSeam';
+import { ouvrirLEtape } from './rollSeam';
 import { estJete } from '../engine/tests';
 import { effectSourcesOf } from './triggeredEffects';
 

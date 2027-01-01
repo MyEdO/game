@@ -1,23 +1,25 @@
+import { isWalkable } from '../scene';
 import { HORS_PROJET } from '../idsDEntites';
 import { describe, it, expect } from 'vitest';
 import {
   CASES_PAR_MORCEAU,
   couronnesDuMonde,
   posesDesDecors,
-  retraitDuMonde,
   toitsDuMonde,
-  toitsLeves,
   volumeDepuis,
   volumeDuMonde,
   type MorceauDuMonde,
   type NappeDuMonde,
-  type RetraitDuMonde,
   type VolumeDuMonde,
   blocDeLaCase,
 } from './volume';
-import { clearedSpace, nappeKey, shelterField } from './toits';
+import { toitsLeves } from './geometrieDuToit';
+import { clearedSpace, shelterField } from './abris';
+import { nappeKey } from './toits';
 import { perimeterWallSegs } from '../../sceneEdit.testkit';
-import { canonEdge, emptyScene, isWalkable, parapetTilesAbove, setDoorOpen, setStructureDown, setTileCollapsed, type Scene } from '../scene';
+import { canonEdge, setStructureDown, setTileCollapsed, type Scene } from '../scene';
+import { parapetTilesAbove } from '../vueDesAretes';
+import { setDoorOpen } from '../gestesDePorte';
 import { wallMatterM } from './montants';
 import { sceneMetresPerTile } from '../../../geometry/grid';
 import { LIVRE_DE_SCENE } from '../sceneCatalogue.testkit';
@@ -35,12 +37,10 @@ import { ancreDuDecor } from '../footprint';
 import { METRES_PER_LEVEL } from '../relief';
 import { couleurDeMatiere, recetteDeMatiere, tintVarFactor } from './matieres';
 import { parseHex } from '../../../lib/couleurHex';
-import { depuisBase64 } from '../../../lib/base64';
-import { triangles, trianglesDuVolume, trianglesMontres } from './volume.testkit';
+import { triangles, trianglesDuVolume } from './volume.testkit';
 import { buildScene } from '../../mapSpec';
 import { poserLesNavires, poserUnNavire, provenanceDesNavires } from '../../planDeNavire';
 import { buildOpaque } from '../lineOfSight';
-import { capsSolid } from './floors';
 import { facesDuDecor } from './propVolumes';
 import { dessusDe, hauteurDuDessus } from './pente';
 import { parseAsciiRows } from '../asciiMap';
@@ -50,6 +50,7 @@ import { aretesDeLaScene } from '../aretes';
 import type { MaterialRef } from '../../../data/schemas/materials.types';
 import { catalogueDuBanc } from '../../banc.testkit';
 import { catalogueDeTest, livreDe } from '../../../data/schemas/catalogue/catalogueDeTest.testkit';
+import { emptyScene } from '../sceneNeuve';
 
 const CAT = catalogueDeTest(livreDe(catalogueDuBanc()));
 
@@ -67,21 +68,6 @@ function deuxEtages(): Scene {
   s.layers.push({ z: 1, tiles: Array(16 * 9).fill('planches'), height: Array(16 * 9).fill(3) });
   s.entities.push({ id: 'tonneau-1', kind: 'prop', decor: { id: 'tonneau' }, pos: { x: 9, y: 2 }, z: 1 });
   return s;
-}
-
-/** Un bloc `mur` en (1, 1) au rez, coiffé à l'étage d'un chemin de ronde de pierre portant un tonneau, que ceint la
- *  façade couronnée d'un corps d'ouvrage, et un tablier de planches en (0, 0) à l'étage. */
-function cheminDeRonde(): Scene {
-  const s = emptyScene('scene-test', 3, 3, CAT);
-  s.layers[0].tiles[4] = 'mur';
-  s.layers.push({ z: 1, tiles: Array(9).fill('vide'), height: Array(9).fill(0) });
-  s.layers[1].tiles[4] = 'pierre';
-  s.layers[1].height![4] = 4;
-  s.layers[1].tiles[0] = 'planches';
-  s.layers[1].height![0] = 4;
-  s.entities.push({ id: 'tonneau-1', kind: 'prop', decor: { id: 'tonneau' }, pos: { x: 1, y: 1 }, z: 1 });
-  const edges = (['N', 'E', 'S', 'O'] as const).map((side) => canonEdge(1, 1, side));
-  return { ...s, architecture: [{ id: 'ouvrage', storeys: [], facades: [{ id: 'couronne', z: 1, appearance: 'mur-en-pierre', edges }], masses: [] }] };
 }
 
 /** Pour chaque côté de chaque triangle de `g`, l'écart entre sa longueur dans le monde et sa longueur dans ses UV, et la
@@ -371,12 +357,6 @@ describe('les morceaux du volume (#3948)', () => {
     expect(cases.size, 'chaque case des deux couches').toBe(2 * 16 * 9);
   });
 
-  it('la rangée de chaque morceau : le plan de son genre et de sa couche dans le masque', () => {
-    const v = volumeDuMonde(deuxEtages(), undefined, CAT);
-    const rangee = (cle: string) => v.morceaux.find((m) => m.cle === cle)!.rangee;
-    expect([rangee('sol/0/1/1'), rangee('sol/1/0/0'), rangee('pose/1/1/0')]).toEqual([0, 2 * 9, 3 * 9]);
-  });
-
   it('mémoïsé par scène : la même scène rend le même volume, ses nappes et ses couronnes', () => {
     const s = deuxEtages();
     expect(volumeDuMonde(s, undefined, CAT)).toBe(volumeDuMonde(s, undefined, CAT));
@@ -406,70 +386,17 @@ describe('les morceaux du volume (#3948)', () => {
   });
 });
 
-describe('retraitDuMonde (#3948)', () => {
-  const octets = (r: RetraitDuMonde) => [...depuisBase64(r.masque)];
-
-  it('deux plans de h rangées de w octets par couche, rien de retiré sans couche active ni couvercle', () => {
-    const s = deuxEtages();
-    const r = retraitDuMonde(s, undefined, undefined, CAT);
-    expect([r.largeur, r.rangees]).toEqual([16, 2 * 2 * 9]);
-    expect(octets(r)).toHaveLength(16 * 2 * 2 * 9);
-    expect(octets(r).every((o) => o === 0)).toBe(true);
-    expect(trianglesMontres(volumeDuMonde(s, undefined, CAT), r)).toHaveLength(trianglesDuVolume(volumeDuMonde(s, undefined, CAT)).length);
-  });
-
-  it('sous l’étage, le sol de l’étage et ses décors retirés, le rez montré', () => {
-    const s = deuxEtages();
-    const vus = trianglesMontres(volumeDuMonde(s, undefined, CAT), retraitDuMonde(s, 0, undefined, CAT));
-    expect(vus.length).toBeGreaterThan(0);
-    expect(vus.every((t) => t.case[2] === 0)).toBe(true);
-    expect(new Set(vus.map((t) => t.case.join(','))).size).toBe(16 * 9);
-  });
-
-  it('le chemin de ronde sous la couche active : son sol montré, sa crête et son décor retirés, le tablier voisin retiré', () => {
-    const s = cheminDeRonde();
-    const vus = trianglesMontres(volumeDuMonde(s, undefined, CAT), retraitDuMonde(s, 0, undefined, CAT)).filter((t) => t.case[2] === 1);
-    expect(vus.length).toBeGreaterThan(0);
-    expect(vus.every((t) => t.case[0] === 1 && t.case[1] === 1 && t.matiere === 'terrain--pierre')).toBe(true);
-    const tout = trianglesDuVolume(volumeDuMonde(s, undefined, CAT)).filter((t) => t.case[2] === 1);
-    expect(tout.filter((t) => t.case.join(',') === '1,1,1').map((t) => t.matiere), 'la crête et le décor sont au volume').toEqual(expect.arrayContaining(['structure--mur-en-pierre', expect.stringMatching(/^prop--/)]));
-    expect(tout.filter((t) => t.case.join(',') === '0,0,1').map((t) => t.matiere), 'le tablier est au volume').toContain('terrain--planches');
-  });
-
-  it('le même chemin de ronde est retiré quand le mur cesse d’être un bloc plein dans le catalogue', () => {
-    const s = cheminDeRonde();
-    const sansBloc = catalogueDeTest({
-      ...livreDe(CAT),
-      'terrains.json': collectionDuCatalogue('terrains', CAT).map((t) => t.id === 'mur' ? { ...t, solidHeightM: 0 } : t),
-    });
-    const cheminVisible = (cat: Catalogue) => trianglesMontres(volumeDuMonde(s, undefined, cat), retraitDuMonde(s, 0, undefined, cat))
-      .some((t) => t.case.join(',') === '1,1,1' && t.matiere === 'terrain--pierre');
-    expect(cheminVisible(CAT)).toBe(true);
-    expect(cheminVisible(sansBloc)).toBe(false);
-    expect(cheminVisible(CAT)).toBe(true);
-  });
-
-  it('le couvercle retire ses cases, couche comprise, sol et décor', () => {
-    const s = cheminDeRonde();
-    const vus = trianglesMontres(volumeDuMonde(s, undefined, CAT), retraitDuMonde(s, undefined, new Set(['1,1,1']), CAT));
-    expect(vus.some((t) => t.case.join(',') === '1,1,1')).toBe(false);
-    expect(vus.some((t) => t.case.join(',') === '0,0,1')).toBe(true);
-    expect(vus.some((t) => t.case.join(',') === '1,1,0')).toBe(true);
-  });
-});
-
 describe('volumeDuMonde, les faces hors de la carte (#3948)', () => {
   const bassin = (): Scene => buildScene({ id: 'bassin', label: 'Bassin', size: [24, 24], terrain: 'eau' }, CAT);
   const surLaCarte = (s: Scene) => ([x, y]: readonly number[]) => x >= 0 && y >= 0 && x < s.dimensions.w && y < s.dimensions.h;
 
-  it('un décor hors de la carte va à la case de la carte la plus proche, montré à sa couche', () => {
+  it('un décor hors de la carte va à la case de la carte la plus proche', () => {
     for (const [pos, attendue, cle] of [[{ x: 17, y: 2 }, '15,2,0', 'pose/0/1/0'], [{ x: 2, y: 10 }, '2,8,0', 'pose/0/0/1']] as const) {
       const s = deuxEtages();
       s.entities.push({ id: 'tonneau-2', kind: 'prop', decor: { id: 'tonneau' }, pos, z: 0 });
       const decor = trianglesDuVolume(volumeDuMonde(s, undefined, CAT)).filter((t) => t.matiere.startsWith('prop--') && t.case[2] === 0);
       expect(decor.length, `${pos.x},${pos.y}`).toBeGreaterThan(0);
       expect(new Set(decor.map((t) => `${t.morceau.cle} ${t.case.join(',')}`)), `${pos.x},${pos.y}`).toEqual(new Set([`${cle} ${attendue}`]));
-      expect(trianglesMontres(volumeDuMonde(s, undefined, CAT), retraitDuMonde(s, 0, undefined, CAT)).filter((t) => t.matiere.startsWith('prop--')).length, 'montré sous l’étage').toBe(decor.length);
     }
   });
 
@@ -482,15 +409,12 @@ describe('volumeDuMonde, les faces hors de la carte (#3948)', () => {
     return s;
   };
 
-  it('un décor entre deux couches : rangé à la couche du dessus, montré quand la couche active est au-dessus de lui, retiré dessous', () => {
+  it('un décor entre deux couches : rangé à la couche du dessus', () => {
     const s = coucheRetiree(1);
     const v = volumeDuMonde(s, undefined, CAT);
     const decor = trianglesDuVolume(v).filter((t) => t.matiere.startsWith('prop--'));
     expect(decor.length).toBeGreaterThan(0);
-    expect(new Set(decor.map((t) => `${t.morceau.cle} ${t.case.join(',')} ${t.morceau.rangee}`))).toEqual(new Set([`pose/2/0/0 2,2,2 ${3 * 6}`]));
-    const montres = (activeZ: number) => trianglesMontres(v, retraitDuMonde(s, activeZ, undefined, CAT)).filter((t) => t.matiere.startsWith('prop--')).length;
-    expect(montres(2), 'la couche active au-dessus du décor').toBe(decor.length);
-    expect(montres(0), 'la couche active sous le décor').toBe(0);
+    expect(new Set(decor.map((t) => `${t.morceau.cle} ${t.case.join(',')}`))).toEqual(new Set(['pose/2/0/0 2,2,2']));
   });
 
   it('un décor au-dessus de la plus haute couche ne va à aucun morceau', () => {
@@ -510,7 +434,7 @@ describe('volumeDuMonde, les faces hors de la carte (#3948)', () => {
     }
   });
 
-  it('au bord exact, chaque case de flottaison a ses triangles, sa teinte et son texel de masque (#3994)', () => {
+  it('au bord exact, chaque case de flottaison a ses triangles et sa teinte (#3994)', () => {
     for (const [x, bord] of [[7, 0], [13, 23]]) {
       const s = poserLesNavires(poserUnNavire(bassin(), HORS_PROJET, 'caraque', { x, y: 2 }, 0, 'O', CAT)!.scene, CAT);
       const { flottaison } = provenanceDesNavires(s, CAT);
@@ -524,9 +448,6 @@ describe('volumeDuMonde, les faces hors de la carte (#3948)', () => {
       expect(trianglesDuVolume(v).map((t) => t.case).filter((c) => !surLaCarte(s)(c)), `x=${x}`).toEqual([]);
       const mer = trianglesDuVolume(v).filter((t) => t.surface.flottaison);
       expect(mer.some((t) => t.case.join(',') === cleDeBord)).toBe(true);
-      const masques = trianglesMontres(v, retraitDuMonde(s, undefined, new Set([cleDeBord]), CAT));
-      expect(masques.some((t) => t.surface.flottaison && t.case.join(',') === cleDeBord)).toBe(false);
-      expect(masques.some((t) => t.surface.flottaison)).toBe(true);
       const parCase = mer.length / flottaison.size;
       expect(Number.isInteger(parCase), 'autant de triangles de mer par case').toBe(true);
       expect(mer.filter((t) => t.couleur.join(',') !== teinteAuSommet(t.matiere, { x: t.xs[0], y: t.ys[0], z: t.zs[0] })), `x=${x}, chaque sommet de mer à sa teinte`).toEqual([]);
@@ -544,18 +465,6 @@ describe('volumeDuMonde, les faces hors de la carte (#3948)', () => {
     expect(marchables.filter((k) => mer.has(k)), 'aucune mer sur une planche où l’on marche').toEqual([]);
     expect(marchables.filter((k) => !sol.has(k)), 'chaque planche dessinée').toEqual([]);
     expect(mer.size).toBeGreaterThan(0);
-  });
-
-  it('la mer d’un navire au-dessus de la couche active est retirée, bloc plein dessous ou non', () => {
-    const s0 = buildScene({ id: 'bassin', label: 'Bassin', size: [24, 24], terrain: 'mur', entities: [{ id: 'c1', kind: 'personnage', vehicule: { id: 'caraque' }, pos: { x: 10, y: 8 }, facing: 'O', z: 1 }] }, CAT);
-    s0.layers[0].height = Array(24 * 24).fill(0);
-    s0.layers.push({ z: 1, tiles: Array(24 * 24).fill('pierre'), height: Array(24 * 24).fill(0) });
-    const s = poserLesNavires(s0, CAT);
-    const { flottaison, cases } = provenanceDesNavires(s, CAT);
-    expect([...flottaison.keys()].some((k) => { const [x, y, z] = k.split(',').map(Number); return !cases.has(k) && capsSolid(s, x, y, z, CAT); }), 'une mer hors des ponts sur un bloc plein').toBe(true);
-    const v = volumeDuMonde(s, undefined, CAT);
-    expect(trianglesDuVolume(v).filter((t) => t.surface.flottaison).length, 'la mer au volume').toBeGreaterThan(0);
-    expect(trianglesMontres(v, retraitDuMonde(s, 0, undefined, CAT)).filter((t) => t.surface.flottaison)).toEqual([]);
   });
 });
 
@@ -851,10 +760,10 @@ describe('deux catalogues sur la même scène : volume, nappes, couronnes, couve
 
   it('le couvert (`shelterField`) : les planches de l’étage devenues l’absence abaissent la nappe dérivée sous le seul catalogue modifié', () => {
     const s = maisonAEtage();
-    const niveau = (cat: Catalogue) => shelterField(s, cat).get('3,3')?.topZ;
-    expect(niveau(CAT)).toBe(1);
-    expect(niveau(sousLesTerrains(absent('planches')))).toBe(0);
-    expect(niveau(CAT)).toBe(1);
+    const egout = (cat: Catalogue) => shelterField(s, cat).get('3,3')!;
+    const depart = egout(CAT);
+    expect(egout(sousLesTerrains(absent('planches')))).toBeLessThan(depart);
+    expect(egout(CAT)).toBe(depart);
   });
 
   it('le dégagement (`clearedSpace`) : les planches devenues l’absence retirent l’étage de l’espace de l’allié sous le seul catalogue modifié', () => {

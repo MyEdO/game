@@ -1,8 +1,8 @@
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { jeterLeDe, type Cible, type JetDeTest } from '../engine/tests';
 import type { Combatant } from '../engine/types';
-import { etatInitialDuJeu } from './etat';
 import { creerPartie } from './partie';
+import { etatInitialDuJeu } from './etatInitial';
 
 /** Les chances, en pour cent, que le dé rend au `heros` à son Test `teste` contre `cible` sous le catalogue `cat` : les cent
  *  d100 jetés par la porte des jets d'une partie ouverte, le héros remis à neuf à chacun. CRB 024 l.50-54 */

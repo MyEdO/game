@@ -13,7 +13,7 @@ import { applyCriticalToTarget } from './combat/critique';
 import { advanceTurn } from './combat/passageDuTour';
 import { createHero } from '../engine/character';
 import { seedBattleRng } from './battleRng';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import type { Combatant } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { critiqueAuDe } from '../engine/critical.testkit';

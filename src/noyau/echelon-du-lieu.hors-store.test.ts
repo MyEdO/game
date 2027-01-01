@@ -5,7 +5,7 @@ import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { ID_DE_LA_COMPAGNIE_DU_GROUPE } from './compagnies';
 import { ouvrirLeBanc } from './banc.testkit';
 import { condCtx } from './bourseFlow';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import type { PlaceService, WorldMap } from './worldMap';
 
 it('l’établissement de la scène ouverte donne son Échelon ; ailleurs, en route et dans un autre lieu, aucun', () => {

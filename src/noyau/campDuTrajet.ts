@@ -4,20 +4,26 @@
  * gâtent et le cru qui s'y mange, les pièges relevés au matin, et le jour de repos. Le
  * groupe et une compagnie du tour y passent par les mêmes fonctions. EDOC 054 l.16 ; DSLF 116 l.5-7 ; DSLF 117 l.13-16 ; DSLF 119 l.7-55
  */
-import { activityById, type ActivityDef, type TravelActivityResult } from '../engine/activities';
+import { purposeDeLaCascadeEnCours } from './sequenceOuverte';
+import { coutureStep } from './etapesSansTest';
+import { rangeeDuPorteur, bandStep } from './bandes';
+import { stacks } from '../engine/pionsDEtat';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
+import type { ActivityDef, TravelActivityResult } from '../engine/equipageDEtape';
+import { activityById } from '../engine/activities';
 import { aggregateActivityOutcomes, fourrageDe, pireConsequence, guidesInferes, issueDuBilan } from '../engine/postesDEtape';
 import { aubeApresNuits, dayIndex } from '../engine/clock';
 import { difficulteDeContraction } from '../engine/disease';
 import { expositionDue } from '../engine/expositionDeMaladie';
 import type { Applique } from '../engine/faits';
 import { retirerLesUnites, isRation, unitesDeLObjet } from '../engine/items/inventaire';
-import { entreeDeJalon, type SourceDuFait, type RaisonDuRefus } from '../engine/journal';
+import { entreeDeJalon, type SourceDuFait } from '../engine/journal';
 import { estRationCrue } from '../engine/provisions';
 import { cloreLEtapeDeRepos } from '../engine/rest';
 import { forageYield } from '../engine/travelStages';
 import { type Combatant, DIFFICULTE_PAR_DEFAUT } from '../engine/types';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
-import type { Flow } from '../engine/flowCore';
+import type { Flow } from '../data/schemas/defs-scenes/effets';
 import { garanti } from '../lib/garanti';
 import { avecLaMinuterie } from './bandesDeJoueurs';
 import { touchActors } from './combatOrParty';
@@ -57,14 +63,13 @@ import {
   voyageursDuMeta,
 } from './voyageursDuTrajet';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
-import { stacks } from '../engine/conditions';
 import { applyOpsDeLActivite } from './activityIssue';
-import { rangeeDuPorteur, coutureStep, bandStep, choiceStep } from './rollSeam';
+import { choiceStep } from './rollSeam';
 import type { BuiltCascadeStep } from './stepBrand';
 import { t } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
 import type { CascadeStepMeta } from './pendings/etape';
-import { denouerLaRangee, pushStep, purposeDeLaCascadeEnCours } from './cascade';
+import { denouerLaRangee, pushStep } from './cascade';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { nomDe } from '../engine/nom';
 import { cleDuPoste, effetDuRole, postesOfferts } from './rolesDeMarche';

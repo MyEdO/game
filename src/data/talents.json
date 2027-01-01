@@ -6627,6 +6627,9 @@
       "book": "livre-de-base",
       "page": 138
     },
+    "combat": {
+      "grimpeLesParoisReservees": true
+    },
     "variants": [
       {
         "when": {
@@ -13203,6 +13206,9 @@
       "book": "livre-de-base",
       "page": 145
     },
+    "combat": {
+      "voitLesVents": true
+    },
     "variants": [
       {
         "when": {
@@ -15623,7 +15629,9 @@
         "remise": 5,
         "skill": {
           "id": "savoir",
-          "spec": "region"
+          "choix": {
+            "groupe": "region"
+          }
         }
       }
     ],

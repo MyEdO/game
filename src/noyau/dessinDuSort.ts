@@ -5,7 +5,7 @@
 import { spellEffectOps } from '../engine/flowCore';
 import type { Combatant } from '../engine/types';
 import { domaineDuLancement } from '../engine/grimoire';
-import { diviniteDeLaPriere } from '../engine/magic';
+import { diviniteDeLaPriere } from '../engine/canauxDeMagie';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { SpellData } from '../data';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';

@@ -5,10 +5,13 @@ import { avecActiviteRecomposee, catalogueDuBanc, ouvrirLeBanc, type Banc } from
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { seedBattleRng } from './battleRng';
 import { withBourseMoney } from '../engine/bourse';
-import { activityById, travelActivitySpec } from '../engine/activities';
+import { activityById } from '../engine/activities';
+import { travelActivitySpec } from '../engine/equipageDEtape';
 import { activiteMer } from '../engine/activiteMer.testkit';
 import { buildSeaGenericStep } from './seaActivities';
-import { composeRollLabel, effectiveTarget, libelleDuTeste, stepDetail, type RollRequest } from './rollSeam';
+import { composeRollLabel, effectiveTarget, stepDetail } from './libellesDeJet';
+import { libelleDuTeste } from './rollSeam';
+import { type RollRequest } from './jetMonte';
 import { testValue } from '../engine/skills';
 import { DIFFICULTE_PAR_DEFAUT, modificateurDeDifficulte } from '../engine/types';
 import type { Combatant } from '../engine/types';
@@ -175,7 +178,7 @@ describe('#1262 V2 L5 — les Activités en mer passent par la PORTE', () => {
   /**
    * RÈGLE OPTIONNELLE « Tests >100 % » (LDB 12 l.77) : la borne de cible vient du SEUL constructeur
    * (`clampTarget`, `engine/tests.ts`, lu de `getTestPolicy`). Le mint et `travelActivitySpec`
-   * (`engine/activities.ts`) partent de la même cible brute (`cibleDuTest`) et la bornent par lui :
+   * (`engine/equipageDEtape.ts`) partent de la même cible brute (`cibleDuTest`) et la bornent par lui :
    * règle éteinte, plafond 99 des deux côtés ; règle active, le plafond se lève des deux côtés.
    */
   it('« Tests >100 % » — le mint et `travelActivitySpec` suivent la même policy de bornage', () => {

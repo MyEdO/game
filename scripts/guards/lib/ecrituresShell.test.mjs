@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import path, { resolve } from 'node:path'
 import { spawnSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
-import { cheminsDe } from './commandeShell.mjs'
+import { cheminsDe } from './cibleDeCommande.mjs'
 import { ciblesDEcritureDeCommande, ECRIVAINS } from './ecrituresShell.mjs'
 import { ciblesDEcritureJS, OPERATIONS_FS } from './ecrituresFichiers.mjs'
 

@@ -1,5 +1,4 @@
 /** Les fiches et les aperçus de la carte du monde. */
-import { quandDuMonde } from '../../../src/hote/projection';
 import type { teintesDesFactions } from '../../../src/hote/pionsDeLaCarte';
 import { contracter, deElide, enTete, t } from '../../../src/i18n';
 import { joue, lieuDesigne } from '../../kit/elements';
@@ -9,6 +8,7 @@ import { allerVisiter, listeFiltree, piedDuLieu, type PageDuRegistre, type Regis
 import type { MondeAMontrer } from '../carte';
 import { ecuDuPlan, type CompagnieAMontrer } from '../compagnies';
 import type { EcranDeLaCarte, PanneauDeLaCarte } from './modele';
+import { quandDuMonde } from '../../../src/hote/formesDeLaProjection';
 
 /** « n membre(s) ». */
 const membres = (n: number) => `${n} membre${n > 1 ? 's' : ''}`;

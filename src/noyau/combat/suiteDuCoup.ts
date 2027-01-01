@@ -6,29 +6,26 @@ import type { ChaineDeBalayage, EnchainementDuCoup, SuiteDeCoup, TirsDeBordee, T
 import { cleaveTargets, depenserLeTirDeBordee, drainerLesGratuites, maybeHeroCleave, ouvrirLeBalayageDuTour, placerSurLaCaseLiberee } from './attaque';
 import { inBattleId, porteurParId } from '../monde/combatants';
 import { changerDePiece } from './pieces';
-import { pushDie } from '../rollSeam';
+import { pushDie } from '../etapesSansTest';
 import { t as tr } from '../../i18n';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { DE_CENT } from '../../engine/dice';
 import { tenuParUnHumain } from '../sieges';
 import { revealPurpose } from '../effets/journal';
-import {
-  type AttackResult,
-  armeALaBandeDuTir,
-  canFireWhileEngaged,
-  jetDePiece,
-  lancerDeLaSecondeMain,
-  porteLaParade,
-  resolveMeleePassive,
-  toucheAuJetPose,
-} from '../../engine/combat';
+import { type AttackResult, jetDePiece } from '../../engine/modeDeCombat';
+import { armeALaBandeDuTir, toucheAuJetPose } from '../../engine/toucheResolue';
+import { canFireWhileEngaged, lancerDeLaSecondeMain } from '../../engine/combat';
+import { porteLaParade } from '../../engine/modificateursDAttaque';
 import { distanceDeCombat } from '../monde/lineOfSight';
 import { porteeDeTir } from '../../engine/items/munitions';
 import { objetDuNarratif } from '../monde/resolveursDuNarratif';
 import { sceneMetresPerTile } from '../../geometry/grid';
 import { reglesIgnorees } from '../../engine/combatFeatures/dispatch';
 import { provenanceDuCoup } from '../planDeNavire';
-import { applyZeroWounds, estTue, isOutOfAction } from '../../engine/conditions';
+import {
+  applyZeroWounds,
+} from '../../engine/conditions';
+import { isOutOfAction, estTue } from '../../engine/poseDesEtats';
 import { toucheAuJet, toucheSauvee } from './hitModifiers';
 import { journaliser } from '../combatLog';
 import { encaisserLAire } from './focalisation';
@@ -38,7 +35,8 @@ import { MAIN_RENDUE, type SignalDeSuite, jouerFlowEntier } from '../effets/marc
 import type { LaissezPasser } from '../../engine/actesReconnus';
 import type { Combatant, Weapon } from '../../engine/types';
 import { enSecondeMain, firedWeapon } from './arme';
-import { atteintsDeLAttaque, atteintsDuCoup, breakBacleArmour, croireLeCritique, devierALaReprise, reprendreLeCritiqueSuspendu } from './critique';
+import { atteintsDeLAttaque, atteintsDuCoup, breakBacleArmour, devierALaReprise, reprendreLeCritiqueSuspendu } from './critique';
+import { croireLeCritique } from './deroulementDesCritiques';
 import { agressionDe, enfreint, franchirLaConscience, franchirLaPorte } from '../infraction';
 import { auteurDeLActe } from '../mount';
 import { coupNonParti, porterLeCoup, poursuivreLaSerie } from './porterLeCoup';
@@ -84,6 +82,7 @@ import { estUnCoupCritique } from '../../engine/critical';
 import { encaisserLaToucheSansJet } from './toucheSansJet';
 import { appliquerToucheDeProjectile, jouerLeRebond } from './sortSurCible';
 import { resumeEnemyTurn } from './passageDuTour';
+import { resolveMeleePassive } from '../../engine/attaqueSansOpposition';
 
 
 /**
@@ -217,7 +216,7 @@ export function frapperDeLaSecondeParLaMachine(get: Get, set: SetFn, attacker: C
   const coup: CoupRetenu = { mode: 'secondeFrappe', offWeaponUid, jet, premiere };
   const passe = franchirLaConscience(get, set, attacker, atteintsDeLAttaque(get, { attackerId: attacker.id, targetId: cible.id, location: null, result: null, weaponUid: offWeaponUid, dualSecond: true }).map(agressionDe), { reprise: coup, enchaine: true });
   if (passe === 'attend' || passe === 'perdu') return coupNonParti(get, set, attacker, coup, passe) === MAIN_RENDUE;
-  const resolu = resolveDualSecond(get, attacker, cible, off, jet);
+  const resolu = resolveDualSecond(get, set, attacker, cible, off, jet);
   // Le reste de l'après-coup de la 1ʳᵉ frappe (restitution, gratuites « à la touche ») suit la 2ᵉ.
   const suite: SuiteDeCoup = { passe, deferAttackerAdvantage: true, enchainement: { mode: 'apresCoup', queue: premiere }, secondeFrappe: true };
   return porterLeCoup(get, set, { attaquant: attacker, cible, arme: resolu.weapon, suite, resolu }) === MAIN_RENDUE;
@@ -340,7 +339,7 @@ export function applyTalentFreeAttack(get: Get, set: SetFn, actor: Combatant, op
   const coup: CoupRetenu = { mode: 'gratuite', op, fa, ...(source ? { source } : {}), ...(jetDeLAuteur ? { jetDeLAuteur } : {}) };
   const passe = franchirLaPorte(get, set, actor, atteintsDuCoup(get, actor, target, arme).map(agressionDe), coup, fa.apresLeCoup ? { enchaine: true } : {});
   if (passe === 'attend' || passe === 'perdu') return coupNonParti(get, set, actor, coup, passe);
-  if (!acheterUneAttaque(get, actor, coutDeLAttaqueGratuite(op))) return undefined;
+  if (!acheterUneAttaque(get, set, actor, coutDeLAttaqueGratuite(op), source)) return undefined;
   const uses = actor.freeAttacksThisRound ?? {};
   actor.freeAttacksThisRound = { ...uses, [fa.key]: (uses[fa.key] ?? 0) + 1, ...(op.perChargerOncePerRound ? { [`${fa.key}:${target.id}`]: 1 } : {}) };
   if (source) direLeGeste(get, set, actor, source);

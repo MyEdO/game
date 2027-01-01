@@ -6,17 +6,20 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { sourcesDArmureA } from '../engine/armourBypass';
-import { blessuresReconciliees, effectiveChar } from '../engine/characteristics';
-import { defenseTargetMods, initiativeEnCombat, resolveMelee, resolveRanged, type AttackResult } from '../engine/combat';
+import { blessuresReconciliees, effectiveChar, poserLesBlessures } from '../engine/characteristics';
+import { defenseTargetMods, initiativeEnCombat } from '../engine/modificateursDAttaque';
+import { resolveMelee, resolveRanged } from '../engine/toucheResolue';
+import { type AttackResult } from '../engine/modeDeCombat';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { COND, hasCondition, poserLEtat } from '../engine/conditions';
+import { hasCondition } from '../engine/conditions';
+import { poserLEtat } from '../engine/poseDesEtats';
 import { deDeLaPartie, deFixe, desEnSuite, desDe } from '../engine/dice.testkit';
 import { isWeatherWarded } from '../engine/exposure';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { damageArmour, deviatableArmourAt } from '../engine/items/usure';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { recomputeLoadout } from '../engine/items/armesDuPorteur';
-import { evaluateMissile } from '../engine/magic';
+import { evaluateMissile } from '../engine/testDeMagie';
 import { applyFall } from '../engine/movement';
 import { applyOps } from '../engine/ops';
 import type { OpsCtx } from '../engine/ops/contexte';
@@ -29,10 +32,12 @@ import { ouvrirLeBanc } from './banc.testkit';
 import { poserBattleRng } from './battleRng';
 import { draineEtapes } from './cascade.testkit';
 import { applyAttackResult } from './combat/toucheDuCoup';
-import type { BattleState } from './etat';
-import { emptyScene } from './monde/scene';
+import type { BattleState } from './etatDeBataille';
 import { effectSourcesOf } from './triggeredEffects';
 import { PASSE } from './laissezPasser.testkit';
+import { poserLInventaire } from '../engine/items/pose';
+import { COND } from '../engine/etatsNommes';
+import { emptyScene } from './monde/sceneNeuve';
 
 const cat = catalogueDuProcessus();
 /** L'objet `id` du catalogue, gravé de `n` exemplaires de `rune`, l'argument `arg` à chacun. */
@@ -186,9 +191,9 @@ describe('les runes d’une armure en gromril', () => {
   it.each([1, 3])('Fer : +2 Blessures par rune (%i), perdues quand l’armure est ôtée (DPG 34 l.137)', (n) => {
     const c = porteur({ ...grave(PLASTRON, 'rune-de-fer', n), equipped: false });
     const equiper = (equipped: boolean) => {
-      c.items = c.items!.map((i) => ({ ...i, equipped }));
+      poserLInventaire(c, c.items!.map((i) => ({ ...i, equipped })));
       recomputeLoadout(c);
-      c.wounds = blessuresReconciliees(c, cat);
+      poserLesBlessures(c, blessuresReconciliees(c, cat));
       return [c.wounds.current, c.wounds.max];
     };
     expect([equiper(false), equiper(true), equiper(false)]).toEqual([[20, 20], [20 + 2 * n, 20 + 2 * n], [20, 20]]);

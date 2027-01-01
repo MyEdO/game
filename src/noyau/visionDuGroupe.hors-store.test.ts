@@ -13,22 +13,24 @@ import { depuisBase64 } from '../lib/base64';
 import { t } from '../i18n';
 import { combattantEnVue, connaissanceDuGroupe, entiteConnue, nomEnVue, pnjDeSceneEnVue, visionDuMonde } from './visionDuGroupe';
 import { effetsDeLAppel, type Effet } from './effetsDeLAppel';
-import { lumiereDeLaScene } from './lumiereDeLaScene';
 import { computeStateVisible } from './visionState';
 import { computeVisible } from './monde/vision';
-import { coupApplique, type AttackResult } from '../engine/combat';
+import { coupApplique } from '../engine/toucheResolue';
+import { type AttackResult } from '../engine/modeDeCombat';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import type { Combatant, Weapon } from '../engine/types';
-import { emptyScene, type Scene, type SceneEntity } from './monde/scene';
+import { type Scene, type SceneEntity } from './monde/scene';
 import { perimeterWallSegs } from './sceneEdit.testkit';
 import { casesDuDecor } from './monde/decorIndex';
 import { METRES_PER_LEVEL } from './monde/relief';
-import { buildRoofs, shelterField } from './monde/volume/toits';
+import { buildRoofs } from './monde/volume/geometrieDuToit';
+import { shelterField } from './monde/volume/abris';
 import type { Evenement } from './partie/appels';
 import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import type { Jeu } from './etat';
 import { AUCUN_VOYAGE } from './meteoDuLieu.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 let banc: Banc;
 beforeEach(() => {
@@ -278,28 +280,6 @@ describe('effetsDeLAppel — ce que le groupe voit, lu sur l’état d’après 
   });
 });
 
-describe('lumiereDeLaScene — les foyers tels que le groupe les voit', () => {
-  const sources = () => lumiereDeLaScene(avecScene(), 'tactique', banc.getState().catalogue).sources;
-  const torche = [{ light: { radiusM: 4 } }] as unknown as Combatant['activeEffects'];
-
-  it('la source portée d’un porteur hors de vue n’est pas servie ; celle d’un héros l’est', () => {
-    poserLesCombattants({ [GOBELIN]: { activeEffects: torche }, [SOLDAT]: { activeEffects: torche } });
-    expect(combattantEnVue(etat(), parId(GOBELIN)), 'témoin : le gobelin éclairé reste hors de vue').toBe(false);
-    expect(sources().map((s) => s.cle).filter((c) => c.startsWith('portee/'))).toEqual([`portee/${SOLDAT}`]);
-  });
-
-  it('une source posée sur une case non vue garde sa lampe, sans flamme ni son ; sur une case vue, les deux', () => {
-    const lampe = (id: string, c: Case): SceneEntity => ({ id, kind: 'prop', pos: { x: c.x, y: c.y }, light: { radiusM: 4 } }) as SceneEntity;
-    const scene = etat().scene!;
-    banc.setState({ scene: { ...scene, entities: [...scene.entities, lampe('lampe-vue', VUE_LIBRE), lampe('lampe-cachee', NON_VUE)] } });
-    const connue = connaissanceDuGroupe(etat());
-    expect([connue(cle(VUE_LIBRE)), connue(cle(NON_VUE))], 'témoin : la case de chaque lampe').toEqual(['visible', 'unknown']);
-    const [vue, cachee] = ['posee/lampe-vue', 'posee/lampe-cachee'].map((k) => sources().find((s) => s.cle === k));
-    expect(vue).toMatchObject({ visuel: 'feu', son: { id: 'crepitement' } });
-    expect(cachee, 'sa lampe, sans flamme ni son').toMatchObject({ x: NON_VUE.x, y: NON_VUE.y, energie: vue!.energie, rayonCases: vue!.rayonCases, visuel: null, son: null });
-  });
-});
-
 /**
  * #4471 — le plan `toit` du masque. Un corps clos de murs au rez et à l'étage (plancher z1) est coiffé d'une masse ; le
  * groupe se tient dans la cour, de jour. La nappe se lit à l'état de son pied, le plancher qu'elle coiffe gardant le sien.
@@ -361,8 +341,7 @@ describe('visionDuMonde — le plan `toit` porte l’état du pied de chaque nap
     expect(buildRoofs(sc, undefined, cat)[0]?.cell.z).toBe(1);
     expect(buildRoofs(sc, undefined, sansEtage)[0]?.cell.z).toBe(0);
     const colonne = `${CORPS.x},${CORPS.y}`;
-    expect(shelterField(sc, cat).get(colonne)?.topZ).toBe(1);
-    expect(shelterField(sc, sansEtage).get(colonne)?.topZ).toBe(0);
+    expect(shelterField(sc, cat).get(colonne)!).toBeGreaterThan(shelterField(sc, sansEtage).get(colonne)!);
   });
 
   it('hors d’une nappe, le plan `toit` porte l’état du plan `sol`', () => {

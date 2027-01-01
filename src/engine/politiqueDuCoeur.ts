@@ -4,7 +4,9 @@
  */
 import type { Coeur } from './modeleDeProgression';
 
+/** Le sens des bandes automatiques, ou leur absence. */
 export type BandsMode = 'normal' | 'inverted' | 'off';
+/** La façon de compter le DR d'un Test. */
 export type SLMode = 'standard' | 'fast';
 
 /** Seuils de DR des paliers du Tableau des Résultats : « ou mieux » = ≥ ce seuil. LDB 12 l.104-114 ; CRB 024 l.97-108 */

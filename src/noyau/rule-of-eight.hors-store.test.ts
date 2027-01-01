@@ -11,7 +11,7 @@ import { texteRedige } from '../hote/journal.testkit';
 import { herosDeScenario } from '../scenes/test-scenarios/_heros';
 import { findSpellById } from '../data';
 import type { CastResult } from '../engine/magic';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import { drFixe } from '../engine/tests.testkit';
 import { incantationPosee } from './incantation.testkit';

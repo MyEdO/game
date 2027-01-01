@@ -18,7 +18,7 @@ import { garanti } from '../lib/garanti';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { lesDesA } from './battleRng.testkit';
 import { totalDesBourses } from './bourseFlow';
-import { jouerPourLIA } from './cascade';
+import { jouerPourLIA } from './piloteDeCascade';
 import { landBulkCarriers, vueDuMarche } from './carriers';
 import { avecLaPosition, effectifDeLaCompagnie, porteurDeLaCompagnie } from './compagnies';
 import { possessionCapacity } from '../engine/possession';
@@ -36,13 +36,14 @@ import {
 import { engage } from './creation/engagement.testkit';
 import type { IdDeCompagnie } from './designations';
 import { prendreLaCargaison } from './embuscade';
-import { devisDAchatDeCargaison } from './landMarketFlow';
+import { devisDAchatDeCargaison } from './marcheTerrestre/achat';
 import { ecrireActeur } from './monde/combatants';
-import { emptyScene, type Scene } from './monde/scene';
+import { type Scene } from './monde/scene';
 import { lieuxDuNegoce, negocier } from './negoceDesCompagnies';
 import { WORLD_STEP_OWNER } from './pendings/cascade';
 import { effectifNominal } from './shipCrew';
 import type { MapRoute, WorldMap } from './worldMap';
+import { emptyScene } from './monde/sceneNeuve';
 
 const HALLE = lieuDeTest('halle');
 const FLORISSANT = lieuDeTest('florissant');

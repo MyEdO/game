@@ -38,10 +38,11 @@ import { drNetVuDe, faitsDuJet } from './ecran/fenetreDeJet';
 import { puceDuFait, rangeeDuCritique, type FaitVisible } from './ecran/etape';
 import { visage } from './ecran/ensemble';
 import { type ZonesDeLEcran } from './ecran/zones';
-import { bouton, entite, ligne, puce, type Bouton, type Choix, type Element, type Jet, type Ligne, type Puce } from './elements';
-import { reservesDuPorteur } from './fiche';
+import { bouton, entite, ligne, places, puce, type Bouton, type Choix, type Element, type Jet, type Ligne, type Puce } from './elements';
+import { reservesDuPorteur } from './enTeteDeLaFiche';
 import type { FenetreADessiner } from './gestes';
-import { consigneDeLaCarte, type Projection } from './projection';
+import { consigneDeLaCarte } from './projection';
+import { type Projection } from './formesDeLaProjection';
 import { enjeuDuTest } from './rencontre';
 import { NOM_DE_VERBE } from './verbes.generated';
 
@@ -60,8 +61,6 @@ export function fenetreSansLecture(s: Partie): boolean {
 const ICONE_DU_FAIT: Partial<Record<string, string>> = { localisation: 'action/viser', avantage: 'action/tester', prix: 'marchand/pieces' };
 
 const capitale = (texte: string): string => texte.charAt(0).toLocaleUpperCase('fr') + texte.slice(1);
-/** Les éléments (ou les rangées) d'une zone, chacun à sa place : son id, unique dans sa zone. */
-const places = <E extends { id: string }>(zone: readonly E[]): ReadonlyMap<string, E> => new Map(zone.map((e) => [e.id, e]));
 const jetsDe = (corps: readonly Element[]): Jet[] => corps.filter((e): e is Jet => e.type === 'jet');
 const sous = (prefixe: string) => (e: Element): boolean => e.id === prefixe || e.id.startsWith(`${prefixe}/`);
 

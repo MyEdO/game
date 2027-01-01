@@ -7,7 +7,7 @@ import { draineCascade } from './cascade.testkit';
 import { openCombatEndCascade } from './combat/finDeCombat';
 import { fireTurnStartTriggers } from './combat/turnHooks';
 import { lesDesA } from './battleRng.testkit';
-import { transmettreLObjet } from './partyFlow';
+import { transmettreLObjet } from './progressionDuHeros';
 import { butinDesVaincus, livrerLeButin } from './effets/butin';
 import { marqueDuDeclencheur } from './monde/decouvertePorteSecrete';
 import { leFeuBrule, poserLesFeux, tileAt, type Scene } from './monde/scene';
@@ -17,13 +17,16 @@ import { E, jouerLeGeste, lancer, passerLeRound, RATE, REUSSIT, scene, zones, ty
 import { franchirLeRound } from './ouvertureDuTour.testkit';
 import { echecsDExpositionPoses } from '../engine/exposure';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { COND, stacks } from '../engine/conditions';
+import { stacks } from '../engine/pionsDEtat';
 import { accorderLesSols } from './combat/coup';
 import { structureCombatant } from '../engine/structures';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { cat, finDuRound, lancer as lancerEn, loin, lu, mage, mener, ouvrir, pion } from './sortsJoues.testkit';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import type { Combatant, ItemInstance } from '../engine/types';
+import { poserLesBlessures } from '../engine/characteristics';
+import { poserLInventaire } from '../engine/items/pose';
+import { COND } from '../engine/etatsNommes';
 
 const objet = (id: string, uid: string, plus: Partial<ItemInstance> = {}): ItemInstance => ({ ...itemFromTrappingById(id, idsDeTest)!, uid, ...plus });
 /** Le lanceur au Bonus de Force Mentale `bfm`. */
@@ -37,8 +40,8 @@ const rounds = (c: Combat, n: number): void => { for (let i = 0; i < n; i++) pas
 describe('Purification (LDB 48 l.294)', () => {
   const allumer = () => {
     const c = auBonus(8, E('e', 9), E('loin', 20));
-    c.qui('e').items = [objet('corde', 'saine'), objet('corde', 'mineure', { qualities: [{ id: 'malepierre' }] }), objet('corde', 'moderee', { qualities: [{ id: 'morceau-de-malepierre' }] })] as Combatant['items'];
-    c.qui('loin').items = [objet('corde', 'hors', { qualities: [{ id: 'malepierre' }] })];
+    poserLInventaire(c.qui('e'), [objet('corde', 'saine'), objet('corde', 'mineure', { qualities: [{ id: 'malepierre' }] }), objet('corde', 'moderee', { qualities: [{ id: 'morceau-de-malepierre' }] })]);
+    poserLInventaire(c.qui('loin'), [objet('corde', 'hors', { qualities: [{ id: 'malepierre' }] })]);
     const trigger = (id: string, x: number, niveau: string) => ({ id, rect: { x, y: 4, w: 1, h: 1 }, flow: { kind: 'effet', effet: { type: 'corruptionExposure', niveau, nature: 'physique' } } });
     scene(c, { triggers: [trigger('autel', 9, 'mineure'), trigger('puits', 20, 'mineure')] } as unknown as Partial<Scene>);
     poserUnDecor(c.banc, 'lot', 'tonneau');
@@ -130,7 +133,7 @@ describe('Forteresse de Hotek (HEPG 45 l.217)', () => {
 
   it('la porte devient blindée, la blindée porte de ville, celle du dehors reste ; les Blessures perdues demeurent', () => {
     const abimee = porte('porte', 8);
-    abimee.wounds.current -= 3;
+    poserLesBlessures(abimee, { ...abimee.wounds, current: abimee.wounds.current - 3 });
     const b = forge('portes-renforcees', abimee, porte('porte-blindee', 9), porte('porte', 15));
     expect(['p8', 'p9', 'p15'].map((id) => [lu(b, id).creatureId, lu(b, id).wounds.current])).toEqual([['porte-blindee', 12], ['porte-de-ville', 30], ['porte', 8]]);
     b.setState((s) => ({ battle: { ...s.battle!, zones: [] } }));

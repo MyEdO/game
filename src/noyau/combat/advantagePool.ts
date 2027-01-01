@@ -6,24 +6,28 @@
 import { resolveQualities } from '../../engine/qualities/dispatch';
 import type { Combatant, EffectSource, Weapon } from '../../engine/types';
 import type { OpsCtx } from '../../engine/ops/contexte';
-import { rateSurLocalisationAbsente, type AttackResult } from '../../engine/combat';
+import { rateSurLocalisationAbsente } from '../../engine/toucheResolue';
+import { type AttackResult } from '../../engine/modeDeCombat';
 import type { CompteDesCritiques } from '../../engine/critical';
 import { isDoubleRoll } from '../../engine/tests';
 import type { AttaqueDue } from '../pendings/attaque';
-import { entreeDeFait, sourceDuLot, type FaitApplique, type FaitDAvantage } from '../../engine/faits';
+import { entreeDeFait, type FaitApplique, type FaitDAvantage } from '../../engine/faits';
 import { campOf, type CampDeLaRencontre } from '../../engine/relations';
 import { cibleDeMeleeOuverte } from '../../engine/engagement';
 import { blocDuCamp, blocsDe, campDesigne, campsPresents } from '../blocs';
-import type { Get } from '../flowTypes';
+import type { Get, Set as SetFn } from '../flowTypes';
+import type { ActionId } from './arme';
+import { journaliser } from '../combatLog';
 import type { Flow } from '../../data/schemas/defs-scenes/effets';
-import type { BattleState, Jeu } from '../etat';
+import type { BattleState } from '../etatDeBataille';
+import type { Jeu } from '../etat';
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
 import {
-  elanApresGain, elanApresPerte, elanDe, faitDElan, perdreLElan, peutGagnerLElan, plafondDElan, priveDElan, poserLElan, regleDElanJoue, testDeCorpsACorpsRate, type IssueDOppose, type RegleDElan,
+  direLElan, elanApresGain, elanApresPerte, elanDe, faitDElan, perdreLElan, peutGagnerLElan, plafondDElan, priveDElan, poserLElan, regleDElanJoue, testDeCorpsACorpsRate, type IssueDOppose, type RegleDElan,
 } from '../../engine/elan';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../../engine/catalogueDu';
-import { isOutOfAction } from '../../engine/conditions';
+import { isOutOfAction } from '../../engine/poseDesEtats';
 import { estDistrait } from '../../engine/effetsActifs';
 import {
   groupAdvantage, reserveOuVerse, reserveDuCombattant, effectifsParReserve, addToPool, mirrorPools, dominationTransfer,
@@ -110,6 +114,10 @@ export function campGain(get: Get, c: Combatant, n: number, regle: RegleDElan): 
   if (gagneDeLElan(c, n, regle, cat)) c.gainedAdvThisRound = true;
   return f;
 }
+
+/** Verse au journal le fait d'élan `f` de `c`, de l'entité `entite` s'il en vient ; rien sans fait. */
+export const direAuJournal = (get: Get, set: SetFn, c: Combatant, f: FaitDAvantage | null, entite?: EffectSource): void =>
+  journaliser(get, set, direLElan(c, f, entite), 'detail', { actorId: c.id });
 
 /** `gagnant` gagne-t-il l'Avantage du Test opposé que `declencheur` a déclenché : en Avantage de groupe, le déclencheur seul. LDB 14 l.206 ; AA 84 l.24 */
 const gainALOppose = (gagnant: Combatant, declencheur: Combatant, cat: Catalogue): boolean => gagnant.id === declencheur.id || !groupAdvantage(cat);
@@ -298,14 +306,14 @@ export function campSpend(get: Get, c: Combatant, n: number): FaitDAvantage | nu
   return variation(c, avant, spendableAdvantage(battle, c), catalogueDu(get()));
 }
 
-/** SEUL transfert d'élan, d'1 à chacun des `receveurs` par élan que `donneur` perd : sans `apresReussite`, il le perd
+/** SEUL transfert d'élan, d'1 à chacun des `receveurs` par élan que `donneur` perd, à l'action `action` : sans `apresReussite`, il le perd
  *  tout de suite (`campSpend`), une fois, et le Flow rendu le donne ; avec, le Flow rendu, joué à la réussite du Test, le
  *  transfère une fois, puis une fois de plus par DR, tant que l'élan dépensable de `donneur` le paie. CRB 037 l.29 ;
  *  CRB 021 l.228 ; LDB 09 l.128 */
-export function cederLeMomentum(get: Get, donneur: Combatant, receveurs: readonly Combatant[], apresReussite = false): Flow {
+export function cederLeMomentum(get: Get, set: SetFn, donneur: Combatant, receveurs: readonly Combatant[], action: ActionId, apresReussite = false): Flow {
   const don: Flow[] = receveurs.map((r) => ({ kind: 'effet', effet: { type: 'ops', on: 'heros', heroId: r.id, ops: [{ op: 'gainAdvantage', amount: 1 }] } }));
   if (!apresReussite) {
-    campSpend(get, donneur, 1);
+    direAuJournal(get, set, donneur, campSpend(get, donneur, 1), { kind: 'action', id: action });
     return { kind: 'sequence', etapes: don };
   }
   const transfert: Flow = { kind: 'sequence', etapes: [{ kind: 'effet', effet: { type: 'ops', on: 'heros', heroId: donneur.id, ops: [{ op: 'spendAdvantage', amount: 1 }] } }, ...don] };
@@ -331,20 +339,20 @@ function oublierLAchat(c: Combatant): void {
   c.freeAttacksThisTurn = reste;
 }
 
-/** `c` achète une attaque au prix de `cout` d'Avantage : `false` sans rien changer quand il ne le peut plus ce Turn
- *  ou que son Avantage ne le paie pas (`attaquePayable`) ; sinon la dépense (`campSpend`), et l'achat du Turn
+/** `c` achète une attaque, que nomme `entite`, au prix de `cout` d'Avantage : `false` sans rien changer quand il ne le peut plus ce Turn
+ *  ou que son Avantage ne le paie pas (`attaquePayable`) ; sinon la dépense (`campSpend`) au journal, et l'achat du Turn
  *  compté sous `uneAttaqueAcheteeParTour`. Un prix nul n'achète rien. Seul point de dépense d'une attaque achetée.
  *  CRB 037 l.21 ; CRB 116 l.15 */
-export function acheterUneAttaque(get: Get, c: Combatant, cout: number): boolean {
+export function acheterUneAttaque(get: Get, set: SetFn, c: Combatant, cout: number, entite?: EffectSource): boolean {
   if (cout <= 0) return true;
   const cat = catalogueDu(get());
   if (!attaquePayable(get().battle, c, cout, cat)) return false;
-  campSpend(get, c, cout);
+  direAuJournal(get, set, c, campSpend(get, c, cout), entite);
   if (regleDElanJoue('uneAttaqueAcheteeParTour', cat)) c.freeAttacksThisTurn = { ...c.freeAttacksThisTurn, [ATTAQUE_ACHETEE]: 1 };
   return true;
 }
 
-/** L'achat d'une attaque `acheterUneAttaque(get, c, cout)` défait avant d'être joué : l'Avantage rendu (`campRestitue`)
+/** L'achat d'une attaque (`acheterUneAttaque`) défait avant d'être joué : l'Avantage rendu (`campRestitue`)
  *  et l'attaque du Turn de nouveau achetable. CRB 037 l.21 */
 export function rendreLAttaqueAchetee(get: Get, c: Combatant, cout: number): void {
   if (cout <= 0) return;
@@ -379,11 +387,9 @@ export function perdreLElanDeLaManche(
   const cat = catalogueDu(get());
   const faits: EntreeDuJournal[] = [];
   for (const { c, regles } of pertes) {
-    const avant = elanDe(c);
-    for (const regle of regles) perdreLElan(c, 'tout', regle, cat);
-    if (elanDe(c) < avant) faits.push(entreeDeFait(c, faitDElan(c, elanDe(c) - avant, elanDe(c), cat), sourceDuLot({ source })));
+    for (const regle of regles) faits.push(...direLElan(c, perdreLElan(c, 'tout', regle, cat), source));
   }
-  for (const c of autres) perdreLElan(c, 1, 'finDeRound', cat);
+  for (const c of autres) faits.push(...direLElan(c, perdreLElan(c, 1, 'finDeRound', cat)));
   return faits;
 }
 

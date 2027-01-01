@@ -10,6 +10,7 @@ import {
   toucher, tomber, unPas, voir, lire,
 } from '../../../src/noyau/campagneJouee.testkit';
 import { diligenceCampaign } from '../campagnes';
+import { SOURCE_DE_TEST } from '../../../src/noyau/bourse.testkit';
 
 jouerLaCampagne(diligenceCampaign);
 afterEach(() => { resetDesFixes(); vi.restoreAllMocks(); });
@@ -20,7 +21,7 @@ const possede = (id: string) => get().party.flatMap((h) => h.items ?? []).filter
 /** `scene`, une partie avancée jusqu'aux drapeaux `flags`, dix couronnes en poche. */
 function a(scene: string, flags: Record<string, boolean> = {}): void {
   lancer(duo(), scene, flags);
-  creditBourse(get, banc.setState, get().party[0].id, { gold: 10, silver: 0, brass: 0 });
+  creditBourse(get, banc.setState, get().party[0].id, { gold: 10, silver: 0, brass: 0 }, SOURCE_DE_TEST);
 }
 
 /** Un pas, et les pages que le lieu ouvre se referment. */

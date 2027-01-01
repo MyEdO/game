@@ -5,13 +5,13 @@ import { applyAttackResult } from './combat/toucheDuCoup';
 import { attackEnv } from './combat/environnement';
 import { resolveAttack } from './combat/resolution';
 import { battle as batailleDeTest } from './pionsEtages.testkit';
-import { emptyScene } from './monde/scene';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { engage } from '../engine/engagement';
 import type { Weapon } from '../engine/types';
 import type { Dir8 } from '../geometry/dir8';
 import { PASSE } from './laissezPasser.testkit';
 import { jeterLeD100 } from './battleRng.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 const EPEE = { label: 'Épée', type: 'melee', subType: 'base', qualities: [], damage: { flat: 4 } } as unknown as Weapon;
 

@@ -1,8 +1,8 @@
 /** #1343 sur les paquets livrés : aucun décor volumique ne traverse une dalle ni un toit (`src/noyau/monde/decorSousPlafond.testkit.ts`). */
 import { describe, expect, it } from 'vitest';
 import { listerProjetsLivres } from '../../../scripts/guards/lib/projetsLivres.mjs';
-import { paquetsJuges } from './projetsLivres.testkit';
 import { lireProjetLivre } from '../../../scripts/source/projetLivre.mjs';
+import { paquetsJuges } from './projetsLivres.testkit';
 import { resolveNappes } from '../../../src/noyau/monde/volume/toits';
 import { decorsQuiTraversent } from '../../../src/noyau/monde/decorSousPlafond.testkit';
 

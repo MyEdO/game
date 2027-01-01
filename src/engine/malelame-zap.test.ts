@@ -13,7 +13,7 @@ import { weaponFromTrait } from './creatureEquip';
 import { bonus } from './characteristics';
 import { qualityArmourBypasses } from './qualities/dispatch';
 import { applyEnchants, improvisedProfile } from './weaponDamage';
-import { findCreatureById } from '../data';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { sourceDeLaGraine } from '../noyau/rollSeam';
 
@@ -82,7 +82,7 @@ describe('la malelame à deux mains porte l’Atout Zzap ! (LRCC 21 l.73 ; ZI 44
 
 /** L'arme du Trait À distance « Malelame » +7 (48) du technomage, lue sur le statbloc réel apparu (ZI 44 l.83). */
 const decharge = (): Weapon => {
-  const technomage = creatureToCombatant(findCreatureById('technomage-du-clan-skryre')!, 'technomage', sourceDeLaGraine, { x: 0, y: 0 });
+  const technomage = creatureToCombatant(entreeDe('creatures', 'technomage-du-clan-skryre', catalogueDuProcessus())!, 'technomage', sourceDeLaGraine, { x: 0, y: 0 });
   const trait = technomage.traits!.find((t) => t.id === 'a-distance' && t.value === 7)!;
   return weaponFromTrait(trait, undefined, undefined, catalogueDuProcessus())!;
 };

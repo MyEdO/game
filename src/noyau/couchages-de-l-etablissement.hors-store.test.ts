@@ -8,13 +8,14 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { risquesDeContagion } from './cascade.testkit';
 import { resetSceneRegistry } from './monde/registreDesScenes';
-import { emptyScene } from './monde/scene';
 import type { MapPlace, CouchageDAuberge, WorldMap } from './worldMap';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
-import { appariementEnChambres, couchagesDeLaNuit, foodOptions, partsDuRepos, prixDuCouchage } from './restFlow';
+import { appariementEnChambres, partsDuRepos, prixDuCouchage } from './chambresDuRepos';
+import { couchagesDeLaNuit, foodOptions } from './restFlow';
 import { toBrass } from '../engine/money';
 import { ensureBourse, setBourseBrass } from '../engine/bourse';
 import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 const ACE = { book: 'altdorf-couronne-de-l-empire', page: 50, note: 'ACE 23 l.56' };
 /** L'asile de nuit de Miriam : chambre commune 5 sc (vérole urticante 5 %), repas 3 sc (courante galopante 5 %). ACE 23 l.56 */

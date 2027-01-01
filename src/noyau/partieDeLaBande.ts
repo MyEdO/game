@@ -4,9 +4,9 @@
  * au monde (`rendreLaBande`). MyEdO/game#5325
  */
 import { graineDerivee } from '../engine/dice';
-import type { RaisonDuRefus } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { ELAN_NUL } from '../engine/elan';
-import type { AttackResult, RollBreakdown } from '../engine/combat';
+import type { AttackResult, RollBreakdown } from '../engine/modeDeCombat';
 import type { TestResult } from '../engine/tests';
 import { blessuresPosees } from '../engine/characteristics';
 import { CHAR_KEYS, LOCALISATIONS_DE_COUP, type ArmourPoints, type Characteristics, type Combatant } from '../engine/types';
@@ -37,7 +37,9 @@ import type { IdDeCompagnie } from './designations';
 import { instancesALaSortie } from './entreeEnScene';
 import { fenetreDuJeu } from './combatAuto';
 import type { BatchParticipant, CascadeStep, PendingCascade } from './pendings/cascade';
-import { etatInitialDuJeu, type BattleState, type Compagnie, type EtatDeJeu, type Jeu, type MembreDeLaReserve, type ScenarioEnBataille } from './etat';
+import { type Compagnie, type EtatDeJeu, type Jeu } from './etat';
+import { type BattleState, type ScenarioEnBataille } from './etatDeBataille';
+import { type MembreDeLaReserve } from './etatDesCompagnies';
 import type { Get, PatchDeFlux, Set } from './flowTypes';
 import { PLAGE_D_IDS, plusGrandRangPorte, RANG_HORS_DU_MONDE } from './idsDuMonde';
 import { objectifsExclusifs } from './lieuFlow';
@@ -46,8 +48,9 @@ import { JET_FIGE, jetFigeRevele } from './netOwnership';
 import type { CatalogueDeLaPartie, MachinerieDuNoyau } from './machinerieDuNoyau';
 import { modaleActive, surfaceTientLaMain } from './modalArbiter';
 import { avecLaBande, avecLeursOrigines, bandeRendue, clesFiltrees, compagnieDuPorteur, partDeLaCle, participantEchange, PART_DES_CLES } from './partDesCles';
-import { releaseHeroSeats } from './partyFlow';
-import { chargerLaSave, lireSave, snapshotSave, type DonneesDeSave, type SaveGame } from './persistance/save';
+import { releaseHeroSeats } from './compositionDuGroupe';
+import { chargerLaSave, lireSave, snapshotSave } from './persistance/save';
+import { type DonneesDeSave, type SaveGame } from './persistance/formeDeLaSave';
 import { PARTICIPANT_LOCAL, type IdParticipantDeCampagne } from './participantsDeCampagne';
 import { inBattleId } from './monde/combatants';
 import { bandesDeLaRencontre, bandesDesJoueurs, siegeDe } from './sieges';
@@ -60,6 +63,7 @@ import { direLesRevelations } from './tourDeCampagne/journal';
 import { refusSansTour } from './tourDeCampagne/ordres';
 import { bandesVuesNotees, regardDe } from './vueDesBandes';
 import { lieuDeLaScene, placeById, placeServiceMerchantId } from './worldMap';
+import { etatInitialDuJeu } from './etatInitial';
 
 /** Ce qu'un joueur connaît d'une compagnie qui n'est pas la sienne : son nom, sa place, sa faction et son coffre, sans membre. PUR. */
 const compagnieAuLoin = ({ id, label, position, faction, coffre }: Compagnie): Compagnie => ({ id, label, position, reserve: [], ...(faction === undefined ? {} : { faction }), ...(coffre ? { coffre } : {}) });

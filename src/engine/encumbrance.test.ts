@@ -4,11 +4,14 @@ import { Characteristics, Combatant, ItemInstance } from './types';
 import { encumbrancePenalties, effectiveMovement } from './encumbrance';
 import { charModLines, effectiveChar, malusDAgiliteDEncombrement } from './characteristics';
 import { refDeRegle } from './reglesChiffrees';
-import { poserLEtat, stacks, projeterLesEtats } from './conditions';
+import { poserLEtat } from './poseDesEtats';
+import { stacks } from './pionsDEtat';
+import { projeterLesEtats } from './conditions';
 import { applyTravelFatigue } from './travel';
 import { blessuresDeBase, blessuresSurLeProfil } from './combattantDeTest.testkit';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { bibliothequeDe, composer } from '../data/schemas/catalogue/catalogue';
+import { poserLInventaire } from './items/pose';
 
 const source = { book: 'livre-de-base' };
 /** Les quatre paliers déclarés par la suite (LDB 61 l.35-40), aux valeurs du témoin, le palier 2 à variante de cœur 5e
@@ -195,7 +198,7 @@ describe('Encombrement : Exténué supplémentaire d’un gain d’une autre cau
   it('Volumineux porté double la fatigue de voyage au cœur 4e, pas au cœur 5e (LDB 60 l.62 ; CRB 084 l.37-39)', () => {
     const avecVolumineux = (): Combatant => {
       const c = combatant({ enc: 8 });
-      c.items!.push({ uid: 'v', label: 'Pourpoint matelassé', kind: 'armor', qualities: [{ id: 'volumineux' }], enc: 2, equipped: true });
+      poserLInventaire(c, [...c.items!, { uid: 'v', label: 'Pourpoint matelassé', kind: 'armor', qualities: [{ id: 'volumineux' }], enc: 2, equipped: true }]);
       return c;
     };
     const c4 = avecVolumineux();

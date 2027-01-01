@@ -4,7 +4,7 @@
  * est la SEULE, dans l'ordre de ses options, et le site d'affichage ne fait que la lire.
  *
  * Deux verrous s'ajoutent ici, propres aux enums PARTAGÉS :
- *  — `specsSourceSchema` couvre EXACTEMENT le catalogue `SPEC_SOURCES` (SSOT du runtime) : une source
+ *  — `specsSourceSchema` couvre EXACTEMENT le registre `SOURCES_DE_SPECS` : une source
  *    ajoutée là-bas sans son libellé ici rougit, au lieu de retomber en silence sur sa clé technique
  *    (ce que faisait le `Partial` du Record mort) ;
  *  — les nœuds de l'algèbre sont UNIQUES : `conditionSchema` est un `z.lazy` non mémoïsé, une
@@ -21,7 +21,7 @@ import { shipSizeSchema } from './valeurs/plan';
 import { actorRefSchema, actorFieldSchema, hasWhatSchema, partyWhoSchema, relationOrCampSchema, startleCauseSchema } from './mecanique/conditions';
 import { effectOnSchema, effectTriggerSchema } from './mecanique/declencheurs';
 import { senseSchema } from './mecanique/valeursDOp';
-import { SPEC_SOURCES } from '../../index';
+import { SOURCES_DE_SPECS } from './sourcesDeSpecs';
 
 /** Un vocabulaire migré : son nœud, et la table FR ATTENDUE — dans l'ordre de ses options. */
 const MIGRES: readonly [string, unknown, Record<string, string>][] = [
@@ -128,8 +128,8 @@ describe('enums de GRAMMAIRE nommés (#1694 B2) — le libellé de chaque VALEUR
     }
   });
 
-  it('`specsSource` couvre EXACTEMENT le catalogue SPEC_SOURCES, dans son ordre', () => {
-    expect(Object.keys(valeursDe(specsSourceSchema)!)).toEqual(Object.keys(SPEC_SOURCES));
+  it('`specsSource` couvre EXACTEMENT le registre `SOURCES_DE_SPECS`, dans son ordre', () => {
+    expect(Object.keys(valeursDe(specsSourceSchema)!)).toEqual(Object.keys(SOURCES_DE_SPECS));
   });
 
   it('un enum de grammaire est UNE instance — deux nœuds de même vocabulaire ne coexistent pas', () => {

@@ -11,7 +11,7 @@ import { draineCascade } from './cascade.testkit';
 import { openRoundStartPsych } from './combat/psychologie';
 import { openRoundEndCascade } from './combat/passageDuTour';
 import { createHero } from '../engine/character';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { actorIn } from './monde/combatants';
 import { composer } from '../data/schemas/catalogue/catalogue';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';

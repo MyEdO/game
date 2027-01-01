@@ -12,11 +12,10 @@ import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { unitesDeLObjet } from '../engine/items/inventaire';
-import { emptyScene } from './monde/scene';
 import { etapeDuGenre } from './cargaison.testkit';
-import type { BattleState } from './etat';
+import type { BattleState } from './etatDeBataille';
 import { zonesDeLEtat } from '../hote/ecran.testkit';
-import { reservesDuPorteur } from '../hote/fiche';
+import { reservesDuPorteur } from '../hote/enTeteDeLaFiche';
 import { armesDuCombattant } from './equipementDessine';
 import { iconeDeLObjet } from './ficheDuPorteur';
 import { catalogueDu } from '../engine/catalogueDu';
@@ -24,6 +23,8 @@ import { t } from '../i18n';
 import { chebyshev } from '../engine/grid';
 import { actionGate } from './actionRegistry';
 import { jouerLeTourDeLIA } from './ouvertureDuTour.testkit';
+import { poserLInventaire } from '../engine/items/pose';
+import { emptyScene } from './monde/sceneNeuve';
 
 const ARME = 'arme-de-banc';
 const BALLE = 'balle-de-banc';
@@ -81,7 +82,7 @@ describe('Recharge sans munition : rien à encocher (LDB 62 l.99, l.333 ; #5042)
   const viderLeCarquois = () => {
     const uids = tireur();
     const H = banc.getState().battle!.combatants[0];
-    H.items = H.items!.filter((i) => i.uid === uids.arme);
+    poserLInventaire(H, H.items!.filter((i) => i.uid === uids.arme));
     return { uids, H };
   };
 

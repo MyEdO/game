@@ -7,12 +7,12 @@
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach, onTestFinished } from 'vitest';
 import { ouvrirLeBanc, catalogueDuJeu5e, type Banc } from './banc.testkit';
-import type { BattleState } from './etat';
+import type { BattleState } from './etatDeBataille';
 import { applyAttackResult } from './combat/toucheDuCoup';
 import { seedBattleRng } from './battleRng';
-import { resolveMeleePassive, type AttackResult } from '../engine/combat';
-import { isOutOfAction } from '../engine/conditions';
-import { testScene } from '../scenes/test-fixture';
+import { type AttackResult } from '../engine/modeDeCombat';
+import { isOutOfAction } from '../engine/poseDesEtats';
+import { testScene } from '../scenes/scene.testkit';
 import type { Combatant, Weapon } from '../engine/types';
 import { avanceEtapeCascade, draineEtapes, poseSurDeNonTombe } from './cascade.testkit';
 import { itemFromTrappingById } from '../engine/items/gabarit';
@@ -26,6 +26,8 @@ import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTes
 import { MANQUE_DE_TEST, TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { PASSE } from './laissezPasser.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
+import { resolveMeleePassive } from '../engine/attaqueSansOpposition';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -203,7 +205,7 @@ describe('frappe passive — Champion (LDB 85 l.71), arbitre c.6237601266', () =
     cur('d').characteristics.force = 80;
     const victime = cur('a');
     victime.characteristics.endurance = 10;
-    victime.wounds = blessuresDeBase(80, 80, victime);
+    poserLesBlessures(victime, blessuresDeBase(80, 80, victime));
 
     coup(defenseGagnee(hache, 30)); draine();
 

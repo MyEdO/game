@@ -2,7 +2,7 @@ import type { Flow } from '../../data/schemas/defs-scenes/effets';
 import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
 import type { Difficulty } from '../../engine/types';
 import type { PlayerText } from '../../i18n/playerText';
-import type { LigneMontee } from '../rollSeam';
+import type { LigneMontee } from '../jetMonte';
 import type { IssueDeTestEtendu } from '../tablesPosees';
 import type { Suite } from './cloture';
 import type { CascadeStepMeta } from './etape';

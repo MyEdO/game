@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { emptyScene, isWalkable, type Scene, type SceneEntity } from './scene';
+import { isWalkable, type Scene, type SceneEntity } from './scene';
 import type { FlowDeScene } from '../../data/schemas/defs-scenes/effets';
 import { aPorteeDe, cheminsDuGroupe, exploreMoveDest, exploreMovePlan, exploreSeatPlan, optionsDeCheminDuGroupe, spawnFacing } from './exploreNav';
 import { chebyshev } from '../../engine/grid';
@@ -7,6 +7,7 @@ import { seatSlotsOf } from './seating';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { cheminsDepuis, pathTo, type Pt } from './path';
 import { footprintTiles } from './footprint';
+import { emptyScene } from './sceneNeuve';
 
 /** Les chemins du groupe depuis `depart`, sans case bloquée. */
 const depuis = (sc: Scene, depart: Pt) => cheminsDepuis(sc, depart, { blocked: new Set() });

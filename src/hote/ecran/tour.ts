@@ -1,3 +1,4 @@
+import { etatsEnPuces } from '../etatsEnPuces';
 import {
   ACTIONS,
   campOf,
@@ -65,8 +66,8 @@ import type { GesteDeLaFenetre } from '../gestes';
 import { cibleCodex } from '../../data/schemas/catalogue/references';
 import { apercuDuRenvoyable } from '../ficheDePnj';
 import { RESERVES } from '../journal';
-import { boutonDeFiche, ICONE_DE_SORT, nombre, reservesDuPorteur, trahison, voletDuTerme } from '../fiche';
-import { etatsEnPuces } from '../etatsEnPuces';
+import { boutonDeFiche, ICONE_DE_SORT, nombre, reservesDuPorteur, voletDuTerme } from '../enTeteDeLaFiche';
+import { trahison } from '../pagesDeLaFiche';
 import { listesDeGarnitures, nomDePastille, viderLeRapide } from '../rapides';
 import { ligneDeLEvenement, lignesDeLObjectif } from '../objectif';
 import { CHOIX_EN_BOUTONS, jauge, ligne, puce, puceDElan, TOUCHES_RAPIDES } from '../elements';

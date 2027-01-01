@@ -1,3 +1,4 @@
+import { buildBand } from '../bandes';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { deDeLaTableTiree, findTableEntry } from '../../engine/tables';
 import { memoParIdentite } from '../../lib/memoParIdentite';
@@ -8,9 +9,11 @@ import { avecLesDus } from '../maladiesALaPorte';
 import { applyContraction } from '../../engine/disease';
 import { expositionSansObjet } from '../../engine/expositionDeMaladie';
 import { dayIndex } from '../../engine/clock';
-import type { CascadeApplier, TableStepDef } from '../cascade';
-import { buildBand, openSequence, tableStep } from '../rollSeam';
+import type { CascadeApplier } from '../cascade';
+import type { TableStepDef } from '../tableDEtape';
+import { openSequence } from '../rollSeam';
 import { bandeDeNuit } from '../nightBands';
+import { tableStep } from '../etapesATable';
 import type { BuiltCascadeStep } from '../stepBrand';
 import { refLabel } from '../../data/schemas/catalogue/libelles';
 import { combatStakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';

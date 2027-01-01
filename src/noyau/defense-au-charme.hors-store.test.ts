@@ -4,7 +4,7 @@
  * LDB 09 l.25, l.101-108, l.287 ; LDB 12 l.160 ; LDB 13 l.123 ; LDB 85 l.59 ; #7822
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { elanDe, poserLElan } from '../engine/elan';
 import { detourneDe } from '../engine/engagement';
@@ -14,7 +14,7 @@ import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { indiceDePeur, sousPeur } from '../engine/psychology';
 import type { Combatant, Weapon } from '../engine/types';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { jouerPourLIA } from './cascade';
+import { jouerPourLIA } from './piloteDeCascade';
 import { ciblesDeLaDoubleFrappe } from './combat/resolution';
 import { jouerLInfluence } from './combat/coup';
 import { openAttackCascade } from './combat/attaque';

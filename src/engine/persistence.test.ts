@@ -1,13 +1,15 @@
 import { elanFixe } from './elan.testkit';
 import { describe, it, expect } from 'vitest';
 import { isPersistentCondition, carryOverState, entreeEnRencontre, sortieDeRencontre } from './persistence';
-import { finDEffet, releaseConditionLocks } from './conditions';
+import { finDEffet } from './conditions';
+import { releaseConditionLocks } from './poseDesEtats';
 import type { Applique } from './faits';
 import type { Condition } from './flowCore';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDuBanc } from '../noyau/banc.testkit';
-import { dechirureFractureFicheId, avecSequelles } from './trauma';
+import { dechirureFractureFicheId } from './evolutionDesTraumas';
+import { avecSequelles } from './trauma';
 import { traumaAuxDes, type Convalescence } from './trauma.testkit';
 import type { HitLocation } from './types';
 const tk = (k: 'dechirure' | 'fracture', s: 'mineur' | 'majeur', loc: HitLocation, convalescence: Convalescence = { be: 3, d10: 5 }) => traumaAuxDes(dechirureFractureFicheId(k, s, loc), convalescence, loc, cat);

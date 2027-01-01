@@ -3,9 +3,12 @@ import { catalogueAvec, sourceDuCoeur } from '../data/catalogueAvec.testkit';
 import { elanFixe } from '../engine/elan.testkit';
 import { findTrappingById } from '../data';
 import { describe, it, expect } from 'vitest';
-import { fireTriggers, freeAttackSourcesOf, effectSourcesOf } from './triggeredEffects';
-import { flowHasFreeAttack } from '../engine/flowCore';
-import { hasCondition, stacks, COND, poserLEtat } from '../engine/conditions';
+import { fireTriggers } from './declenchement';
+import { freeAttackSourcesOf, effectSourcesOf } from './triggeredEffects';
+import { flowHasFreeAttack } from '../engine/marcheDuFlux';
+import { hasCondition } from '../engine/conditions';
+import { stacks } from '../engine/pionsDEtat';
+import { poserLEtat } from '../engine/poseDesEtats';
 import { effectiveChar } from '../engine/characteristics';
 import { creatureToCombatant } from './monde/spawn';
 import type { CreatureData } from '../data/schemas/creatures.types';
@@ -18,6 +21,7 @@ import { reluDans } from './combatDeTest.testkit';
 import { etatDeTourNeuf } from './combat/tour';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { sourceDeLaGraine } from './rollSeam';
+import { COND } from '../engine/etatsNommes';
 
 /**
  * DISPATCHER UNIQUE des effets déclenchés (principe : « peu importe le KIND — Trait, Talent, Atout, État,

@@ -5,13 +5,12 @@ import {
   isWalkable,
   obstacleSolide,
   edgeOf,
-  surfaceLink,
-  climbEdgeBetween,
   wallIsOpen,
   heightAt,
   solSepare,
   tileAt,
 } from './scene';
+import { surfaceLink, climbEdgeBetween } from './escalade';
 import { passageDeLaCase } from './passages';
 import { STEP_MAX_M } from './relief';
 import { hasAutoClimb, hasClimbFullSpeed, hasLeap, traverseLesSolides } from '../../engine/traits/dispatch';

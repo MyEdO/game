@@ -41,43 +41,15 @@ export interface Face {
   entId?: string;
 }
 
-/** VÉRITÉS DE SCÈNE d'un élément (camera-free) — calculées par les builders, consommées par l'hôte.
- *  La vérité de VUE (estompe d'occlusion, reveal au-dessus d'un acteur, assombrissement de l'étage
- *  inférieur) reste une DÉCORATION de l'hôte au dessin. */
-export interface ElStates {
-  /** Représente une chose actuellement VISIBLE → dessinée AU-DESSUS du voile de brouillard (fog
-   *  sandwich). Sol ordinaire : false (le voile le grise) ; surplomb PLEIN : true (comme un mur). */
-  visible: boolean;
-  /** SURPLOMB : la case a une surface marchable sur une couche inférieure (tablier de pont / loge). */
-  overhang?: boolean;
-  /** Émis AU-DESSUS de l'étage actif → silhouette (l'appelant l'affiche translucide, sauf surplomb PLEIN). */
-  ghost?: boolean;
-  /** Surplomb PLEIN : fantôme dont la surface du dessous n'est PAS visible → rien à protéger, dessiné
-   *  opaque comme la structure perçue (rempart en bord de carte) et au-dessus du voile. */
-  solidOverhang?: boolean;
-  /** Porte ouverte (arête franchissable). */
-  open?: boolean;
-  /** Structure abattue (brèche de siège). */
-  down?: boolean;
-  /** Toit dont l'empreinte est occupée par un allié (cutaway). */
-  roofOccupied?: boolean;
-}
-
-export interface ElBase {
-  /** Clé STABLE d'identité MONDE (`floor:x,y,z`…) — clé React/DOM, survit aux frames et rotations. */
+/** Élément à FACES (géométrie monde) : un toit. */
+export interface RoofEl {
+  kind: 'roof';
+  /** Clé STABLE d'identité MONDE. */
   key: string;
   /** Case d'ancrage. `z` = INDEX DE COUCHE (tri de profondeur), découplé de la hauteur métrique. */
   cell: { x: number; y: number; z: number };
-  states: ElStates;
-}
-
-/** Élément à FACES (géométrie monde) : sol (relief/wedges compris), mur d'arête, toit. */
-export interface FloorEl extends ElBase {
-  kind: 'floor';
-  faces: Face[];
-}
-export interface RoofEl extends ElBase {
-  kind: 'roof';
+  /** La nappe est au-dessus de l'espace où se tient un allié : elle se lève. */
+  roofOccupied: boolean;
   /** Relations stables d'une masse architecturale authorée. Absentes sur un `RoofEl` construit à la main. */
   bodyId?: string;
   sectionId?: string;

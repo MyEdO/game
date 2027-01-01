@@ -8,7 +8,6 @@ import { spawnEnemy } from './monde/spawn';
 import { pickActiveModalKey } from './modalArbiter';
 import { avanceEtapeCascade } from './cascade.testkit';
 import { seedBattleRng } from './battleRng';
-import { parseQualityInstance } from '../data/refFormatLivre';
 import type { Weapon } from '../engine/types';
 import { FLOWS } from './rollFlowSpecs';
 import { VERBES_DE_JET } from './flowVerbs';
@@ -47,7 +46,7 @@ function setup(seed: number, { destabilisante = true } = {}) {
   tireur.pos = { x: 3, y: 8 }; autre.pos = { x: 3, y: 10 };
   const ours = spawnEnemy({ ref: 'ours' }, 'spawn-ours', { x: 4, y: 8 }, sourceDeLaGraine);
   if (destabilisante) {
-    const destab = parseQualityInstance('Déstabilisante');
+    const destab = { id: 'destabilisante' };
     if (!destab) throw new Error('qualité Déstabilisante introuvable');
     ours.weapons = ours.weapons.map((w: Weapon, i: number) => (i === 0 ? { ...w, qualities: [...(w.qualities ?? []), destab] } : w));
   }

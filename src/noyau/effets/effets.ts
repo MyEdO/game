@@ -1,87 +1,32 @@
+import { voiesDuTestDeFlux } from '../../engine/voiesDuTest';
 import type { PlayerText } from '../../i18n/playerText';
-import { cleDeLaCible } from '../../engine/cibleDesignee';
-import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
-import { collectionDuCatalogue, entreeDe } from '../../data/schemas/catalogue/catalogue';
 import { libelleEffet } from '../../data/schemas/defs-scenes/effets';
 import type { Effect, Flow } from '../../data/schemas/defs-scenes/effets';
-import { memeCleDObjectif, relireLaTenue } from '../etat';
-import type { Jeu, Objective } from '../etat';
+import { memeCleDObjectif, relireLaTenue } from '../etatDeBataille';
+import type { Jeu } from '../etat';
+import type { Objective} from '../etatDeBataille';
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
-import { emporterHorsDuBord } from '../stationABord';
 import type { Get, Set as SetFn } from '../flowTypes';
 import { armChapterRecapIfDue } from '../chapitreRecap';
-import { sorteDe, recruterLeHeros, refusDeRecruter } from '../partyFlow';
-import { consignerLeSolde, franchirLesEtapes, terminerLaSeance, proposerLesReprises, transmettreDesDefunts } from '../paieDesAmbitions';
-import { engagementDeLaPersonne, engagementDeLExpert, engagementDuPersonnage, refusDeLaFiche } from '../creation/engagement';
-import { avecLeDepart } from '../generateur';
-import { etablissementEcrit, majLieu } from '../worldMapEdit';
-import { tableTotale } from '../../lib/tableTotale';
-import { tablesPosees } from '../tablesPosees';
+import { consignerLeSolde, franchirLesEtapes, proposerLesReprises, transmettreDesDefunts } from '../paieDesAmbitions';
 import type { CascadeStepMeta } from '../pendings/etape';
 import type { Suite } from '../pendings/cloture';
 import type { ScheduledEffect } from '../pendings/echeances';
 import type { PorteurDuFlow } from '../pendings/dialogue';
-import { ouvrirDialogue } from '../dialogue';
-import { haisDeLInterlocuteur, refusDInteragir } from '../accueil';
+import { haisDeLInterlocuteur } from '../accueil';
 import type { Combatant } from '../../engine/types';
 import { DE_CENT } from '../../engine/dice';
-import { applyOps } from '../../engine/ops';
-import { estOpDAttaquesSubies } from '../../engine/famillesDOps';
-import { entreeDeFait, faitDAcquis, faitDeChargement, faitDeJauge, faitDEquipage, faitDePossession, sourceDuLot } from '../../engine/faits';
 import type { Applique } from '../../engine/faits';
 import { catalogueDu } from '../../engine/catalogueDu';
-import { corruptionTarget } from '../corruptionFlow';
-import { retenirLeSort } from '../../engine/grimoire';
-import { refusDesSortsChoisis, sortsImprimes } from '../../engine/sortsDuPnj';
-import { poserLesVolets, verrouillerLaPorte } from '../monde/fermetures';
-import { dialoguesDeLaScene, setDoorOpen, setDoorRevealed, setDoorTentee } from '../monde/scene';
-import { idsDesActeurs } from '../monde/acteurDeScene';
 import { possesses } from '../../engine/skills';
 import { ECHEC_SANS_JET } from '../../engine/tests';
 import { issueDeTest } from '../../engine/issueDeTest';
 import type { IssueDeTest } from '../../engine/issueDeTest';
-import { restoreFortune } from '../../engine/fortune';
-import { acquisitionPsychoActive } from '../../engine/psychology';
+import { acquisitionPsychoActive } from '../../engine/psych/ciblesAcquises';
 import { testerLeTrauma } from '../cibleAcquise';
 import type { IdDeCompagnie } from '../designations';
-import { ambitionsDeLaPartie, documentDuNarratif, indiceDuNarratif, objetDuNarratif, presetDuNarratif } from '../monde/resolveursDuNarratif';
-import { revealClue, discreditClue } from '../monde/clues';
-import { jaugeDuMoral, scoreDuMoral } from '../../engine/crewMorale';
-import { jaugesNeuves } from '../../engine/jauges';
-import { varierLaJaugeDuNavire, clampSaboteurDR, effectifNominal } from '../shipCrew';
+import { ambitionsDeLaPartie, objetDuNarratif } from '../monde/resolveursDuNarratif';
 import { applySummon, attendLeGroupe } from '../summonFlow';
-import { avecLesDus } from '../maladiesALaPorte';
-import { applyContraction } from '../../engine/disease';
-import { HEAL_SKILL } from '../../engine/healing';
-import { refusDeSoins } from '../medicFlow';
-import { pratiqueLActe } from '../acteDeSoin';
-import { refusDuLancer } from '../combat/incantation';
-import { openPortAt } from '../voyageEnMer/journee';
-import { setVesselHull } from '../voyageEnMer/coque';
-import { placeById, ecrireLaCarte } from '../worldMap';
-import { prendreLaMer } from '../navireDeCampagne';
-import { LIEU_NEUF, refDeLieuDe } from '../../data/schemas/grammaire/lieu';
-import { batir, developper, refusDeBatir, refusDeDevelopper } from '../developpement';
-import { mettreEnAttente } from '../opsDIntermede';
-import { leverAuLieu } from '../etatsDesLieux';
-import { CHASSE, choixDeChasse, herbesARecolter, sitesAUneJournee } from '../recolte';
-import { activityById, refusCandidatActivite } from '../../engine/activities';
-import { AVAILABILITIES, DIFFICULTE_PAR_DEFAUT } from '../../engine/types';
-import { exposesALaPsychologie, openScriptedPsych } from '../encounterPsychFlow';
-import { ouvrirLesJeux, refusDOuvrirLaTaverne, tavernNpcOffers } from '../tavernFlow';
-import { ouvrirLeRepos, placesOfKind, refusDuReposClos, sceneLieu } from '../restFlow';
-import { offrirDesRecrues, refusDOffrirDesRecrues } from '../piloteDesCompagnies';
-import { ouvrirLeTravailPaye, refusDeConfier } from '../interlude/activiteConfiee';
-import { refusDeLInterlude } from '../interlude/ouverture';
-import { fautesDeLActiviteConfiee } from '../verdictsDInterlude/ouverture';
-import { jouerLArrivee, refusDeQuitterLaScene } from '../entreeEnScene';
-import { refusDOuvrirLaCarte } from '../travelFlow';
-import { refusDAmorcerLaBataille } from '../massBattleFlow';
-import { refusDuMarchand } from '../merchantFlow';
-import { refusDeLaDesignation } from '../campagne';
-import { MINUTES_PER_DAY, ancreDePhase, dayIndex, minutesUntilNext, scheduleAt } from '../../engine/clock';
-import { TIME_COST } from '../../engine/timeCost';
-import { embarquerDesVivres, rationsDuVivre, retirerDuVivre } from '../../engine/provisions';
 import { bourseOf } from '../../engine/bourse';
 import { toBrass, fromBrass } from '../../engine/money';
 import {
@@ -90,116 +35,57 @@ import {
   cotisationDeLaCompagnie,
   cotisationQuiPaieLeHeros,
   creditBourse,
-  faitsDuMouvement,
   partagerLeGain,
   payerUnHerosDeLaCompagnie,
   bourseDeLaCotisation,
 } from '../bourseFlow';
-import { placerLeCouple } from '../monde/spawn';
-import { refuserGeste } from '../refusVisible';
 import { flowFromEffects } from '../monde/flow';
-import type { FlowTest, ConditionCtx, ArretDeFlow, ResteDuFlow } from '../../engine/flowCore';
-import {
-  evalCondition,
-  executerFlow,
-  repartitionHorsDuLancer,
-  EMPTY_FLOW,
-  optionDOffice,
-} from '../../engine/flowCore';
-import { tiragesDuFlow } from '../../engine/tiragesDeFlow';
-import { hebergerLePnjGarde, removeEntity } from '../combatPlacement';
-import { retirerLeGabarit } from '../gabaritRetire';
-import { engendrer, refusDEngendrer } from '../engendrer';
-import { denouerLesReponsesEchues, intriguer, refusDIntriguer } from '../intrigueFlow';
-import { ouvrirLIntrigue } from '../../engine/intrigues';
-import { estEntiteDeNavire } from '../planDeNavire';
-import { porterLeNavire } from '../shipManeuver';
-import { bus, EVT } from '../bus';
-import { libererLesPnjsHeberges } from '../cascade';
-import { exposureWaveBand } from '../nightBands';
-import { idDansLaSequence, openChoice, openSequence } from '../rollSeam';
-import { refusDeLaPoursuite, startGroundPursuit } from '../pursuitFlow';
-import { refLabel } from '../../data/schemas/catalogue/libelles';
-import { stakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
-import { premierOffert, sorteSemee } from '../../data/schemas/catalogue/semences';
+import type { FlowTest, ArretDeFlow, ResteDuFlow } from '../../engine/flowCore';
+import type { ConditionCtx } from '../../engine/conditionsDuFlux';
+import { evalCondition } from '../../engine/conditionsDuFlux';
+import { executerFlow, repartitionHorsDuLancer, EMPTY_FLOW, optionDOffice } from '../../engine/flowCore';
+import { denouerLesReponsesEchues } from '../intrigueFlow';
 import { designeGaranti } from '../ligneDeJet';
-import { campOf } from '../../engine/relations';
-import { touchActors } from '../combatOrParty';
-import { batailleEnCours } from '../objectifDeBataille';
-import { actorIn, apresLeReport, ecrireActeur, meneurDuMonde, porteurParId, rencontreEngagee } from '../monde/combatants';
-import { appliquerAuNavire, faitsDesVivres, navireVise, ouvrirLeTestDEquipage } from '../navireOps';
-import { espacesDEquipageOccupes } from '../carriers';
+import { ouvrirLeTestDEquipage } from '../navireOps';
 import { garanti } from '../../lib/garanti';
 import { chasseEncore } from '../mandats';
-import { humanizeRefus } from '../codex/refus';
 import { naissanceAuTerme } from '../enfants';
-import { ajouterLaPossession } from '../possessionsFlow';
-import { possessionNeuve } from '../../engine/possessionGrants';
-import { possessionLabel } from '../../engine/possession';
-import type { Possession, PossessionInput, PossessionLocation } from '../../engine/possession';
-import { journaliser } from '../combatLog';
 import { bandesDesJoueurs, drapeauxDeLaBande } from '../sieges';
 import { t } from '../../i18n';
 import { ouiOuNon } from '../noeudDeChoix';
 import { dataLabel } from '../../data/schemas/dataLabel';
-import { poserLeGroupe } from '../marcheDuGroupe';
-import { deplacerLEntite, cacherLEntite, montrerLEntite } from '../monde/decorVise';
 import { nomDe } from '../../engine/nom';
-import { nouvellesDuMonde } from '../nouvelles';
-import { compagnieParId, membreParId, membresDeLaCompagnieDuGroupe, porteurDuFlow, positionDuGroupe } from '../compagnies';
-import { avecLaMinuterie, bandeDeLaMinuterie, porteurDeLaBande } from '../bandesDeJoueurs';
-import { entreeDeConsequencePerdue, entreeDeNarration, entreeDeRefus, entreeDeGeste, entreeDePiste, entreeDuJetCache } from '../../engine/journal';
-import type { RaisonDuRefus } from '../../engine/journal';
+import { compagnieParId, membreParId, porteurDuFlow } from '../compagnies';
+import { bandeDeLaMinuterie, porteurDeLaBande } from '../bandesDeJoueurs';
+import { entreeDeRefus, entreeDePiste, entreeDuJetCache } from '../../engine/journal';
+import type { RaisonDuRefus } from '../../engine/raisonsDuRefus';
 import type { SignalDeSuite } from './marche';
-import { gearFromEffects, donnerLObjet } from './butin';
+import { gearFromEffects } from './butin';
 import { confierLaSuite, jouerLesClotures, comptePorteursDeSuite } from './suites';
 import { jouerFlowEntier, MAIN_RENDUE } from './marche';
 import { eteindreLeFoyer } from './echeances';
 import { direLeSoinPerdu, soinRompu } from './soins';
-import { handlersDInterlude } from './interlude';
-import { lierLaSuite, tirageDuDon, pousserUnDeDuMonde, ouvrirChute, ouvrirLesEcheances, jouerDesOps } from './ops';
+import { lierLaSuite } from './ops';
 import type { EffectEnv } from './environnement';
-import { priantDeLaPetitePriere, soigneurDuSoinPayant } from './soinPayant';
-import { seuilDeLaPetitePriere, ouvrirLeDeDeLEffet, messageOpHorsDeSaCible, jouerLaFeuille, jouerSurLesCibles, infligerLaPrivation } from './feuille';
+import { priantDeLaPetitePriere } from './soinPayant';
+import { seuilDeLaPetitePriere, ouvrirLeDeDeLEffet } from './feuille';
 import { ouvrirEtConfier, jouerLeTestSecret } from './testDuFlux';
-import { voiesDuTestDeFlux } from '../../engine/voiesDuTest';
 import { ccDuPorteurDuFlow, demanderLesVolontaires, dispenseDuFlow, passagesDuNoeud } from './flux';
-import { makeEffectEnv, ecrireLeDrapeau, choisirHeros, ciblesDuFlow } from './environnement';
+import { makeEffectEnv } from './environnement';
 import {
   metaDeBranche,
   ouvrirLeTestDeLInterlocuteur,
   ouvrirLeTestDeChacun,
-  leMoinsDoue,
   ouvrirLeTestOppose,
   testeursAdmis,
   ouvrirLeTestDuFlow,
   ouvrirLeChoixDuFlow,
-  premierPriant,
+  leMoinsDoue,
 } from './branches';
-import type { EffectHandler, EffectRefIssue } from './contratDesEffets';
+import type { EffectHandler } from './contratDesEffets';
 import type { EffectHandlerMap } from './semis';
-import { changerDeBloc } from '../combat/alliances';
+import { sansRefus, refusSansHeros } from './refus';
 import {
-  sansRefus,
-  refusSansHeros,
-  refusSansCible,
-  refusDesOps,
-  refusDeLaChute,
-  refusDeDifferer,
-  refusDEngagerLaRencontre,
-  ECRANS_D_ETABLISSEMENT,
-  lieuDuPort,
-  refusDuMissileHorsCombat,
-} from './refus';
-import {
-  refusDuPoseur,
-  poseurDeLObjectif,
-  montantAuSoldeDeLObjectif,
-  poserLObjectif,
-  porteurDeLaSorte,
-  quitterLesEtapes,
-  poserLesEtapes,
-  revelerLesObjectifs,
   titrePublic,
   herosVivantDuPorteur,
   designeLePorteur,
@@ -209,32 +95,13 @@ import {
   tenirLesTraitsDesAmbitions,
   annoncerLesContrats,
 } from './objectifs';
-import {
-  personneSemee,
-  auxConditionsDe,
-  A_GAGES,
-  engagerLExpert,
-  creatureSemee,
-  gabaritSeme,
-  apprentiDuSort,
-  gardeSemee,
-  ciblesDuSouffle,
-  porteLaMaladie,
-  sequelleSemee,
-  chasseSemee,
-  lancerDeLEffet,
-  enjeuDuTestEtendu,
-} from './semis';
-import { porteurDeLEnv, cibleJouable, messageCibleHorsScene } from './equipage';
-import { estCibleDeScene } from './cibles';
-import { resoudreLesOpsDuMonde } from './opsDuMonde';
-import { changerLeCoffre, direLeCoffre, refusDePuiserAuCoffre } from '../coffre';
-import { infligerLeTrauma } from './chute';
-import { openWaterExposure } from './exposition';
-import { ouvrirLaRecolte, openMedicalAidEffect } from './appliquer';
-import { candidatsDuTestEtendu, ouvrirLeTestEtenduDuGroupe, enfonceursDeLaPorte } from './testEtendu';
+import { EFFETS_DU_RECIT } from './effetsDuRecit';
+import { EFFETS_DU_CORPS } from './effetsDuCorps';
+import { EFFETS_DU_LIEU } from './effetsDuLieu';
+import { tiragesDuFlow } from '../../engine/tiragesDeFlow';
+import { porteurParId } from '../monde/combatants';
 import { perdreLAmbition } from './ambitions';
-import { refermer } from '../stateFields';
+import { handlersDInterlude } from './interlude';
 
 /** applyEffects + fenêtre de loot : hors combat, l'équipement trouvé (giveTrapping sans heroId)
  *  devient ATTRIBUABLE dans `pendingLoot` au lieu d'aller en silence au 1er héros ; l'argent
@@ -271,6 +138,7 @@ export function applyEffectsLoot(get: Get, set: SetFn, effects: Effect[], title:
     };
   });
   return undefined;
+
 }
 
 /** Lot 0 — déclenche les effets PROGRAMMÉS (file `scheduledEffects`, et `reconstitutions` de la rencontre) dont l'échéance est atteinte.
@@ -530,160 +398,15 @@ export function jouerLeFlowDeLaCompagnie(get: Get, set: SetFn, referent: Combata
 }
 
 /** La compagnie où entre qui l'Effet `e` engage : la sienne, sinon celle du porteur `porteurId` du Flow ; `undefined` : celle du groupe. */
-const compagnieDeLEngage = (s: Jeu, e: Extract<Effect, { type: 'engagerAGages' }>, porteurId: string | undefined): IdDeCompagnie | undefined =>
+export const compagnieDeLEngage = (s: Jeu, e: Extract<Effect, { type: 'engagerAGages' }>, porteurId: string | undefined): IdDeCompagnie | undefined =>
   e.compagnie?.id ?? porteurDuFlow(s, porteurId)?.compagnie;
-
-/** La compagnie du porteur `porteurId` du Flow, sinon celle du groupe. */
-const compagnieDuPorteur = (s: Jeu, porteurId: string | undefined): IdDeCompagnie => porteurDuFlow(s, porteurId)?.compagnie ?? s.compagnieDuGroupe;
 
 /**
  * REGISTRE des effets — source unique des fabriques, de leur application et de la validation des références.
  */
 export const EFFECT_HANDLERS: EffectHandlerMap = {
   ...handlersDInterlude(),
-  // ── Narration ──────────────────────────────────────────────────────────
-  journal: {
-    group: 'Narration', label: libelleEffet('journal'), icon: 'journal/detail',
-    make: () => ({ type: 'journal', desc: undefined, descRef: undefined, adapteDe: undefined }),
-    refusDOuverture: sansRefus,
-    apply: (e, env) => {
-      const s = env.get(), qui = env.porteurId === undefined ? undefined : membreParId(s, env.porteurId);
-      if (e.nouvelles && qui && s.tourDeCampagne) {
-        const faits = nouvellesDuMonde(s, e.nouvelles, 1 + (e.uneParDR ? Math.max(0, env.issue?.sl ?? 0) : 0), true);
-        s.ecrireAuJournal({ sorte: 'nouvelles', acteur: { id: qui.id, nom: nomDe(qui) }, faits }, qui.id);
-      } else if (e.desc) s.ecrireAuJournal({ ...entreeDeNarration(dataLabel(e.desc)), ...(env.activite && qui ? { acteur: { id: qui.id, nom: nomDe(qui) } } : {}) }, env.porteurId);
-    },
-  },
-  document: {
-    group: 'Narration', label: libelleEffet('document'), icon: 'fichier/document',
-    make: () => ({ type: 'document', documentId: '' }),
-    refusDOuverture: (e, s) => (documentDuNarratif(s.campaignNarratif)(e.documentId) ? null : { motif: 'documentInconnu', id: e.documentId }),
-    // EDO 16 l.15-21 : chaque document remis se lit avant la suite, refermé par sa sortie (`fenetreFermer('document')`) qui la rejoue.
-    apply: (e, env) => {
-      const doc = documentDuNarratif(env.get().campaignNarratif)(e.documentId);
-      if (!doc) { console.warn(`document : document inconnu « ${e.documentId} ».`); return; }
-      env.get().remettreLeDocument({ genre: 'auteur', title: doc.titre, text: doc.prose, documentId: doc.id, ...(doc.source ? { source: structuredClone(doc.source) } : {}) }); // #2097
-    },
-  },
-  revealClue: {
-    group: 'Narration', label: libelleEffet('revealClue'), icon: 'interface/rechercher',
-    make: () => ({ type: 'revealClue', indiceId: '' }),
-    refusDOuverture: (e, s) => {
-      const ind = indiceDuNarratif(s.campaignNarratif)(e.indiceId);
-      return ind && revealClue(s.clues, ind, s.gameTime, e.stade) === s.clues ? { motif: 'indiceSansNouveau', qui: dataLabel(ind.titre) } : null;
-    },
-    apply: (e, env) => {
-      const ind = indiceDuNarratif(env.get().campaignNarratif)(e.indiceId);
-      if (!ind) { console.warn(`revealClue : indice inconnu « ${e.indiceId} ».`); return; }
-      const before = env.get().clues[e.indiceId];
-      const clues = revealClue(env.get().clues, ind, env.get().gameTime, e.stade);
-      if (clues === env.get().clues) return;
-      env.set({ clues });
-      env.get().ecrireAuJournal(entreeDePiste({ genre: 'indice', issue: before?.statut === 'refute' ? 'reactive' : before ? 'precise' : 'revele', indice: { id: e.indiceId, nom: dataLabel(ind.titre) } }), env.porteurId);
-    },
-  },
-  discreditClue: {
-    group: 'Narration', label: libelleEffet('discreditClue'), icon: 'interface/interdit',
-    make: () => ({ type: 'discreditClue', indiceId: '' }),
-    refusDOuverture: (e, s) => {
-      const ind = indiceDuNarratif(s.campaignNarratif)(e.indiceId);
-      return ind && discreditClue(s.clues, ind, s.gameTime) === s.clues ? { motif: 'indiceSansNouveau', qui: dataLabel(ind.titre) } : null;
-    },
-    apply: (e, env) => {
-      const ind = indiceDuNarratif(env.get().campaignNarratif)(e.indiceId);
-      if (!ind) { console.warn(`discreditClue : indice inconnu « ${e.indiceId} ».`); return; }
-      const clues = discreditClue(env.get().clues, ind, env.get().gameTime);
-      if (clues === env.get().clues) return;
-      env.set({ clues });
-      env.get().ecrireAuJournal(entreeDePiste({ genre: 'indice', issue: 'ecarte', indice: { id: e.indiceId, nom: dataLabel(ind.titre) } }), env.porteurId);
-    },
-  },
-  startDialogue: {
-    group: 'Narration', label: libelleEffet('startDialogue'), icon: 'journal/dialogue',
-    make: () => ({ type: 'startDialogue', dialogue: { id: '' } }),
-    moment: 'horsDuCombat',
-    refusDOuverture: (e, s) => (s.battle ? { motif: 'enCombat', effet: e.type } : e.speakerId ? refusDInteragir(s, e.speakerId.id) : null),
-    apply: (e, env) => {
-      const { scene, battle } = env.get();
-      if (battle) return;
-      const dlg = scene && dialoguesDeLaScene(scene).get(e.dialogue.id);
-      if (dlg) env.set({ dialogue: ouvrirDialogue(env.get(), dlg, e.speakerId?.id) });
-    },
-    ouvreDialogues: (e) => [e.dialogue.id],
-  },
-  endDialogue: {
-    group: 'Narration', label: libelleEffet('endDialogue'), icon: 'interface/fermer',
-    make: () => ({ type: 'endDialogue' }),
-    refusDOuverture: (_e, s) => (s.dialogue ? null : { motif: 'aucunDialogue' }),
-    apply: (_e, env) => {
-      if (!env.get().dialogue) return;
-      env.set({ dialogue: null });
-      jouerFlowEntier(env.get().avancerLeTemps(TIME_COST.dialogue));
-    },
-  },
-  setFlag: {
-    group: 'Narration', label: libelleEffet('setFlag'), icon: 'outil-de-carte/depart',
-    make: () => ({ type: 'setFlag', flag: '', value: true }),
-    refusDOuverture: sansRefus,
-    apply: (e, env) => ecrireLeDrapeau(env.get, env.set, env.porteurId, e.target ? `${e.flag}:${cleDeLaCible(e.target.designee)}` : e.flag, e.value ?? true),
-  },
-  // États de campagne (#2539, registre `narratif.etats`) : forme et valeur contrôlées au chargement.
-  poserEtat: {
-    group: 'Narration', label: libelleEffet('poserEtat'), icon: 'outil-de-carte/depart',
-    make: () => ({ type: 'poserEtat', etat: '', value: '' }),
-    refusDOuverture: sansRefus,
-    apply: (e, env) => env.set((s: Jeu) => ({ etats: { ...s.etats, [e.etat]: e.value } })),
-  },
-  designerHeros: {
-    group: 'Narration', label: libelleEffet('designerHeros'), icon: 'navigation/point-d-entree',
-    make: () => ({ type: 'designerHeros', etat: '' }),
-    // EDO 16 l.17 : décision de GROUPE (`pendingDesignationHeros`, modale `designationHeros`) refermée
-    // par son choix (`designationHeros.heros`) ou, sans héros vivant, par sa sortie, qui rejouent la suite.
-    refusDOuverture: (_e, s) => refusDeLaDesignation(s),
-    apply: (e, env) => { env.get().ouvrirLaDesignation({ etat: e.etat, ...(e.invite ? { invite: e.invite } : {}) }); },
-  },
-  setObjective: {
-    group: 'Narration', label: libelleEffet('setObjective'), icon: 'outil-de-carte/depart',
-    make: () => ({ type: 'setObjective', id: '', titre: '', desc: '' }),
-    refusDOuverture: (e, s, porteurId) => refusDuPoseur(s, e.poseur, porteurId),
-    apply: (e, env) => {
-      // Le patron de `document` : la même résolution que le refus, rien de posé sans elle. MyEdO/game#7115
-      const poseur = e.poseur && poseurDeLObjectif(env.get(), e.poseur, env.porteurId);
-      if (e.poseur && poseur === undefined) { console.warn(`setObjective : aucun poseur de la faction « ${e.poseur.faction.id} » au lieu du porteur.`); return; }
-      const texte = garanti(e.desc, e.id, 'texte de l’objectif matérialisé');
-      // Re-poser la même clé remplace l'objectif et le remonte en fin de pile. #238 ; MyEdO/game#7017
-      const hasSched = e.afterMinutes != null || e.afterDays != null || e.atDate != null || e.atHour != null || e.atMinute != null;
-      const { gameTime, catalogue } = env.get();
-      const deadline = hasSched ? scheduleAt(gameTime, e, catalogue) : undefined;
-      const porteur = e.secret && env.porteurId !== undefined ? { heros: env.porteurId } : porteurDuFlow(env.get(), env.porteurId);
-      const montantAuSolde = montantAuSoldeDeLObjectif(env.get(), e, env.porteurId);
-      const paie = {
-        ...(poseur ? { poseur } : {}),
-        ...(montantAuSolde === undefined ? {} : { montantAuSolde }),
-      };
-      const tenue = e.pendantJours === undefined ? {} : { tenue: { minutes: e.pendantJours * MINUTES_PER_DAY } };
-      poserLObjectif(env.get, env.set, { id: e.id, titre: e.titre, texte, deadline, ...(e.when ? { when: e.when } : {}), ...(porteur ? { porteur } : {}), ...paie, ...(e.auSolde ? { auSolde: e.auSolde } : {}), ...tenue, ...(e.intrigue ? { intrigue: ouvrirLIntrigue(e.intrigue) } : {}), ...(e.mandat ? { mandat: e.mandat } : {}), ...(e.secret ? { secret: true } : {}), ...(e.vers ? { vers: e.vers } : {}), ...(e.enRetrait ? { enRetrait: true } : {}) });
-    },
-  },
-  poserAmbition: {
-    group: 'Narration', label: libelleEffet('poserAmbition'), icon: 'outil-de-carte/depart',
-    make: () => ({ type: 'poserAmbition', ambitionId: '' }),
-    // Une Ambition de groupe va au porteur du Flow, la partie sans héros. LDB 06 l.498 ; MyEdO/game#7020
-    refusDOuverture: (e, s, porteurId) => {
-      const ambition = ambitionsDeLaPartie(s.campaignNarratif, catalogueDu(s)).get(e.ambitionId);
-      return ambition && sorteDe(ambition, s).portee === 'groupe' ? null : refusSansHeros(s, porteurId, e.heroId);
-    },
-    apply: (e, env) => {
-      const ambition = garanti(ambitionsDeLaPartie(env.get().campaignNarratif, env.get().catalogue).get(e.ambitionId), e.ambitionId, 'Ambition de la partie');
-      const designe = e.heroId ?? env.porteurId;
-      const personnelle = sorteDe(ambition, env.get()).portee === 'heros';
-      const heros = personnelle ? env.hero(designe) : undefined;
-      if (personnelle && !heros) return;
-      const porteur = porteurDeLaSorte(env.get(), sorteDe(ambition, env.get()), heros?.id ?? designe);
-      if (e.ambitionQuittee) quitterLesEtapes(env.set, garanti(ambitionsDeLaPartie(env.get().campaignNarratif, env.get().catalogue).get(e.ambitionQuittee), e.ambitionQuittee, 'Ambition de la partie').etapes, porteur);
-      poserLesEtapes(env.get, env.set, ambition, porteur);
-    },
-  },
+  ...EFFETS_DU_RECIT,
   clearObjective: {
     group: 'Narration', label: libelleEffet('clearObjective'), icon: 'interface/fermer',
     make: () => ({ type: 'clearObjective' }),
@@ -694,440 +417,13 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       solderLesObjectifs(env.get, env.set, env.get().objectives.filter((o) => porteurs.some((porteur) => memeCleDObjectif(o, { id: e.id ?? o.id, porteur }))));
     },
   },
-  revelerLesObjectifs: {
-    group: 'Narration', label: libelleEffet('revelerLesObjectifs'), icon: 'interface/oeil',
-    make: () => ({ type: 'revelerLesObjectifs' }),
-    refusDOuverture: sansRefus,
-    apply: (e, env) => revelerLesObjectifs(env.get, env.set, (o) => e.id === undefined || o.id === e.id),
-  },
-  setLight: {
-    group: 'Narration', label: libelleEffet('setLight'), icon: 'scene/lumiere',
-    make: () => ({ type: 'setLight', niveau: 0.3 }),
-    refusDOuverture: sansRefus,
-    apply: (e, env) => { env.set({ lightLevel: Math.max(0, Math.min(1, e.niveau)) }); }, // mise en scène (Lot L) : niveau borné [0,1]
-  },
-  setDoor: {
-    group: 'Narration', label: libelleEffet('setDoor'), icon: 'outil-de-carte/porte',
-    make: () => ({ type: 'setDoor', x: 0, y: 0, side: 'N', open: true }),
-    refusDOuverture: sansRefus,
-    apply: (e, env) => {
-      env.set((s: Jeu) => {
-        if (!s.scene) return {};
-        const z = e.z ?? 0;
-        const tentee = e.attempted === undefined ? s.scene : setDoorTentee(s.scene, e.x, e.y, e.side, z, e.attempted);
-        const revelee = e.revealed === undefined ? tentee : setDoorRevealed(tentee, e.x, e.y, e.side, z, e.revealed);
-        const posee = e.open === undefined ? revelee : poserLesVolets(setDoorOpen(revelee, e.x, e.y, e.side, z, e.open), e.x, e.y, e.side, z, e.open);
-        return { scene: e.verrouille ? verrouillerLaPorte(posee, e.x, e.y, e.side, z) : posee };
-      });
-    },
-  },
-  moveEntity: {
-    group: 'Narration', label: libelleEffet('moveEntity'), icon: 'voyage/a-pied',
-    make: () => ({ type: 'moveEntity', id: { id: '' } }),
-    refusDOuverture: (e, s) => (s.scene?.entities.some((x) => x.id === e.id.id) ? null : { motif: 'entiteAbsente', id: e.id.id }),
-    apply: (e, env) => {
-      const sc = env.get().scene;
-      if (!sc) return;
-      const ent = sc.entities.find((x) => x.id === e.id.id);
-      if (!ent) return; // entité introuvable → no-op
-      // Un navire posé emporte ce qui est à son bord (`porterLeNavire`) ; ce qu'une autre entité porte la suit, et ce
-      // qui ne tient plus sur elle (une autre couche) retombe au sol.
-      if (e.to && estEntiteDeNavire(ent, env.get().catalogue)) porterLeNavire(env.get, env.set, ent.id, { pos: { x: e.to.x, y: e.to.y }, facing: ent.facing });
-      else if (e.to) {
-        env.set({ scene: montrerLEntite(deplacerLEntite(sc, e.id.id, e.to, env.get().catalogue), e.id.id) });
-      }
-      if (e.cache) env.set({ scene: cacherLEntite(sc, e.id.id) });
-      if (e.remove) removeEntity(env.get, env.set, e.id.id); // APRÈS le repositionnement (fuite-puis-disparition)
-    },
-  },
-  retirerGabarit: {
-    group: 'Narration', label: libelleEffet('retirerGabarit'), icon: 'interface/retirer',
-    make: (cat) => ({ type: 'retirerGabarit', entite: { id: '' }, gabarit: { id: gabaritSeme(cat) } }),
-    refusDOuverture: (e, s) => (s.scene?.entities.some((x) => x.id === e.entite.id) ? null : { motif: 'entiteAbsente', id: e.entite.id }),
-    apply: (e, env) => retirerLeGabarit(env.get, env.set, e.entite.id, e.gabarit.id),
-  },
-  engagerAGages: {
-    group: 'Récompenses', label: libelleEffet('engagerAGages'), icon: 'interface/ajouter',
-    make: (cat) => ({ type: 'engagerAGages', personne: personneSemee(cat) }),
-    tientLeFlow: true,
-    refusDOuverture: (e, s, porteurId) => {
-      const cat = catalogueDu(s);
-      const { personne } = e, compagnie = compagnieDeLEngage(s, e, porteurId);
-      if (personne !== 'expert' && 'entite' in personne) {
-        const ent = s.scene?.entities.find((x) => x.id === personne.entite.id);
-        const engagement = ent && engagementDuPersonnage(ent, cat);
-        return engagement ? refusDeRecruter(s, engagement, compagnie, auxConditionsDe(personne)) : { motif: 'entiteAbsente', id: personne.entite.id };
-      }
-      if (personne !== 'expert') return refusDeRecruter(s, engagementDeLaPersonne(personne, cat), compagnie, auxConditionsDe(personne));
-      const preneur = porteurId === undefined ? undefined : membreParId(s, porteurId);
-      if (!preneur) return { motif: 'aucuneCible' };
-      return preneur.expertConnu ? refusDeRecruter(s, engagementDeLExpert(preneur.expertConnu, cat), compagnie, A_GAGES) : { motif: 'sansExpert', qui: nomDe(preneur) };
-    },
-    apply: (e, env) => {
-      const refus = EFFECT_HANDLERS.engagerAGages.refusDOuverture(e, env.get(), env.porteurId);
-      if (refus) return void env.get().ecrireAuJournal(entreeDeRefus(refus));
-      const { catalogue } = env.get(), compagnie = compagnieDeLEngage(env.get(), e, env.porteurId);
-      if (e.personne === 'expert') return engagerLExpert(env.get, env.set, garanti(env.porteurId, e.type, 'preneur'), compagnie);
-      const { personne } = e;
-      if ('entite' in personne) {
-        const { id } = personne.entite;
-        const engagement = engagementDuPersonnage(garanti(env.get().scene?.entities.find((x) => x.id === id), id, e.type), catalogue, personne.nom);
-        const connus = new Set(env.get().party.map((h) => h.id));
-        if (!engagement || !recruterLeHeros(env.get, env.set, engagement, compagnie, auxConditionsDe(personne))) return;
-        removeEntity(env.get, env.set, id);
-        // La personne engagée finit sa conversation sous l'identité du héros qu'elle est devenue.
-        const [heros] = env.get().party.filter((h) => !connus.has(h.id));
-        const { dialogue } = env.get();
-        if (heros && dialogue?.speakerId === id) env.set({ dialogue: { ...dialogue, speakerId: heros.id } });
-        return;
-      }
-      if (!recruterLeHeros(env.get, env.set, engagementDeLaPersonne(personne, catalogue), compagnie, auxConditionsDe(personne)) || !e.lieu) return;
-      const { lieu, etablissement } = refDeLieuDe(e.lieu);
-      ecrireLaCarte(env.get, env.set, (carte) => {
-        const place = placeById(carte, lieu);
-        const quitte = place?.services?.find((sv) => sv.id === etablissement);
-        return place && quitte ? majLieu(carte, lieu, etablissementEcrit(place, avecLeDepart(quitte, personne, catalogue))) : carte;
-      });
-    },
-    refs: (e, { catalogue = catalogueDuProcessus() }) => {
-      if (e.personne === 'expert' || 'entite' in e.personne) return [];
-      const refus = refusDeLaFiche(engagementDeLaPersonne(e.personne, catalogue).fiche, catalogue);
-      return refus ? [{ level: 'error', message: `Engager à gages « ${e.personne.profil.id} » : ${humanizeRefus(refus, catalogue)}` }] : [];
-    },
-  },
-  engendrer: {
-    group: 'Narration', label: libelleEffet('engendrer'), icon: 'navigation/des',
-    make: (cat) => {
-      const id = premierOffert(collectionDuCatalogue('generateurs', cat), 'Générateur semé par un effet neuf');
-      return { type: 'engendrer', generateur: { id }, ...(entreeDe('generateurs', id, cat)?.sortie.genre === 'pnj' ? { entityId: { id: '' } } : {}) };
-    },
-    refusDOuverture: (e, s) => refusDEngendrer(s, e),
-    apply: (e, env) => {
-      const refus = refusDEngendrer(env.get(), e);
-      if (refus) return void env.get().ecrireAuJournal(entreeDeRefus(refus));
-      engendrer(env.get, env.set, e, env.porteurId);
-    },
-  },
-  intriguer: {
-    group: 'Narration', label: libelleEffet('intriguer'), icon: 'journal/dialogue',
-    make: (cat) => ({ type: 'intriguer', acte: { id: premierOffert(collectionDuCatalogue('methodesDIntrigue', cat).flatMap((m) => m.actes), 'Acte d’intrigue semé par un effet neuf') } }),
-    refusDOuverture: (e, s, porteurId) => refusDIntriguer(s, e, porteurId),
-    apply: (e, env) => intriguer(env.get, env.set, e, env.porteurId),
-  },
-  playSfx: {
-    group: 'Narration', label: libelleEffet('playSfx'), icon: 'son/volume',
-    make: () => ({ type: 'playSfx', id: '' }),
-    refusDOuverture: sansRefus,
-    // Le son est un ÉVÉNEMENT (`EVT.SFX`) que l'hôte joue (`state/audioWiring`). Coop : `applyEffects`
-    // tourne côté HÔTE, le son ponctuel scripté ne sonne donc que chez lui.
-    apply: (e) => { bus.emit(EVT.SFX, { id: e.id }); },
-  },
-
-  // ── Récompenses ────────────────────────────────────────────────────────
-  giveTrapping: {
-    group: 'Récompenses', label: libelleEffet('giveTrapping'), icon: 'objet/divers',
-    make: () => ({ type: 'giveTrapping', custom: '' }),
-    refusDOuverture: (e, s, porteurId) => refusSansHeros(s, porteurId, e.heroId),
-    apply: (e, env) => donnerLObjet(e, env, e.heroId),
-  },
-  givePossession: {
-    group: 'Récompenses', label: libelleEffet('givePossession'), icon: 'objet/divers',
-    make: (cat) => ({ type: 'givePossession', nature: 'bete', possession: { id: creatureSemee(cat), type: 'creature' } }),
-    refusDOuverture: (e, s, porteurId) => refusSansHeros(s, porteurId, e.heroId) ?? (e.auLieu && positionDuGroupe(s) === null ? { motif: 'horsDesLieux' } : null),
-    apply: (e, env) => {
-      const owner = env.hero(e.heroId ?? env.porteurId);
-      if (!owner) return;
-      const tirage = tirageDuDon(e);
-      if (tirage) {
-        return pousserUnDeDuMonde(env.get, env.set, 'possessionDe', tirage, env.porteurId ?? owner.id, {
-          possessionATirer: flowFromEffects([e]), flowPorteur: porteurDeLEnv(env) ?? { heroId: owner.id },
-          ...(env.label !== undefined ? { flowLabel: env.label } : {}),
-        });
-      }
-      // La possession au choix se résout à la composition de l'Activité (`flowDeLActivite`).
-      const r = garanti(e.possession, 'givePossession', 'possession résolue avant la pose (`flowDeLActivite`)');
-      // Le `type` de la référence choisit la variante : un véhicule ou un navire, ou le vivant (`LivingRef`) de sa nature.
-      const ici = positionDuGroupe(env.get());
-      const location: PossessionLocation = e.auLieu && ici ? { kind: 'au-lieu', ref: { lieu: ici.lieu } } : { kind: 'avec-son-proprietaire' };
-      const commun = { ownerId: owner.id, location, items: [] };
-      const nature = e.nature === 'serviteur' ? 'serviteur' : 'bete';
-      const input = ((): PossessionInput => {
-        if ('custom' in r) return { nature, ref: r, ...commun };
-        switch (r.type) {
-          case 'vehicle': return possessionNeuve(r, commun, env.get().gameTime, env.get().catalogue);
-          case 'creature':
-            return { nature, ref: { id: r.id }, ...(e.jeune && nature === 'bete' ? { jeune: true as const } : {}), ...commun };
-        }
-      })();
-      const uid = ajouterLaPossession(env.get, env.set, input);
-      const nom = possessionLabel({ ...input, uid } as Possession, env.get().catalogue);
-      env.get().ecrireAuJournal(entreeDeFait(owner, faitDePossession(owner, { possession: { id: uid, nom } }, 1)), env.porteurId);
-    },
-    // La bête ou le serviteur donné est une RÉFÉRENCE : sa fiche (monture de combat, `spawnEnemy`) s'y lit (#1882).
-    refs: (e, ctx) => (e.parmi ?? [e.possession]).flatMap((r): ReturnType<NonNullable<EffectHandler['refs']>> => {
-      if (!r || 'custom' in r) return [];
-      switch (r.type) {
-        case 'creature':
-          return entreeDe('creatures', r.id, catalogueDu(ctx)) ? [] : [{ level: 'error', message: `Possession → créature inexistante « ${r.id || '(aucune)'} »` }];
-        case 'vehicle':
-          return entreeDe('vehicles', r.id, catalogueDu(ctx)) ? [] : [{ level: 'error', message: `Possession → véhicule inexistant « ${r.id || '(aucun)'} »` }];
-      }
-    }),
-  },
-  learnSpell: {
-    group: 'Récompenses', label: libelleEffet('learnSpell'), icon: 'magie/puissance',
-    make: () => ({ type: 'learnSpell', spell: { id: '' }, heroId: '' }),
-    refusDOuverture: (e, s, porteurId) => { const a = apprentiDuSort(s, porteurId, e); return a && 'refus' in a ? a.refus : null; },
-    apply: (e, env) => {
-      // LDB 46 l.14-20, #1702, #2312.
-      const a = apprentiDuSort(env.get(), env.porteurId, e);
-      if (!a) return;
-      if ('refus' in a) return void env.get().ecrireAuJournal(entreeDeRefus(a.refus), env.porteurId);
-      const { sp, who } = a;
-      env.mutateHero(who.id, (h) => { const apprenti = { ...h }; retenirLeSort(apprenti, sp, undefined, env.get().catalogue); return apprenti; });
-      env.get().ecrireAuJournal(entreeDeFait(who, faitDAcquis(who, { quoi: 'sort', sort: { id: sp.id } }, false)), env.porteurId);
-    },
-  },
   petitePriere: {
     group: 'Récompenses', label: libelleEffet('petitePriere'), icon: 'foi/priere',
     make: () => ({ type: 'petitePriere', reward: EMPTY_FLOW }),
     refusDOuverture: (e, s) => { const p = priantDeLaPetitePriere(s, e); return 'refus' in p ? p.refus : null; },
     apply: (e, env) => jouerLaPetitePriere(env, e),
   },
-  sessionEnd: {
-    group: 'Récompenses', label: libelleEffet('sessionEnd'), icon: 'journal/detail',
-    make: () => ({ type: 'sessionEnd' }),
-    refusDOuverture: sansRefus,
-    // La fin de séance est celle du porteur du Flow (`porteurDuFlow`) : seule la partie en a une. MyEdO/game#7093
-    apply: (_e, env) => { if (porteurDuFlow(env.get(), env.porteurId) === undefined) terminerLaSeance(env.get, env.set); },
-  },
-  openCharacterCreator: {
-    group: 'Récompenses', label: libelleEffet('openCharacterCreator'), icon: 'interface/ajouter',
-    make: () => ({ type: 'openCharacterCreator' }),
-    refusDOuverture: sansRefus,
-    apply: () => { bus.emit(EVT.HEROS_A_CREER); }, // l'hôte ouvre son assistant de création, nouveau héros
-  },
-  restoreFortune: {
-    group: 'Récompenses', label: libelleEffet('restoreFortune'), icon: 'ressource/chance',
-    make: () => ({ type: 'restoreFortune' }),
-    refusDOuverture: sansRefus,
-    apply: (_e, env) => {
-      // LDB 17 l.41 ; CRB 076 l.73
-      const { catalogue } = env.get();
-      const source = { libelle: libelleEffet('restoreFortune') };
-      const membres = membresDeLaCompagnieDuGroupe(env.get());
-      const faits = membres.flatMap((h) => {
-        const { fait } = restoreFortune(h, catalogue);
-        return fait ? [entreeDeFait(h, fait, source)] : [];
-      });
-      env.set((s: Jeu) => ecrireActeur(s, membres.map((h) => h.id), (h) => restoreFortune(h, catalogue).heros));
-      env.get().ecrireAuJournal(faits, env.porteurId);
-    },
-  },
-  grantFavor: {
-    group: 'Récompenses', label: libelleEffet('grantFavor'), icon: 'interface/balance',
-    make: () => ({ type: 'grantFavor', niveau: 'mineure', owedTo: '', desc: '' }),
-    refusDOuverture: (e, s, porteurId) => refusSansCible(ciblesDuFlow(s, porteurId, 'heros', e.heroId)),
-    apply: (e, env) => {
-      // Faveur de départ de campagne ou octroi narratif (#509) — cible : héros désigné, sinon le
-      // premier héros vivant (`env.targets` : même défaut que les autres Effets `heros`).
-      const hero = env.targets('heros', e.heroId)[0];
-      if (hero) env.get().accorderLaFaveur(hero.id, e.niveau, e.owedTo, garanti(e.desc, e.owedTo, 'texte de la Faveur matérialisé'), 'due');
-    },
-  },
-
-  leverLaRuine: {
-    group: 'Navigation', label: libelleEffet('leverLaRuine'), icon: 'scenario/siege',
-    make: () => ({ type: 'leverLaRuine', lieu: { id: LIEU_NEUF } }),
-    refusDOuverture: sansRefus,
-    apply: (e, env) => { env.get().ecrireAuJournal(leverAuLieu(env.get, env.set, 'ruinesAnnoncees', e.lieu.id), env.porteurId); },
-  },
-
-  leverLeBlocus: {
-    group: 'Navigation', label: libelleEffet('leverLeBlocus'), icon: 'voyage/ancre',
-    make: () => ({ type: 'leverLeBlocus', lieu: { id: LIEU_NEUF } }),
-    refusDOuverture: sansRefus,
-    apply: (e, env) => { env.get().ecrireAuJournal(leverAuLieu(env.get, env.set, 'blocus', e.lieu.id), env.porteurId); },
-  },
-
-  changerLeCoffre: {
-    group: 'Récompenses', label: libelleEffet('changerLeCoffre'), icon: 'ressource/bourse',
-    make: (cat) => ({ type: 'changerLeCoffre', objet: { id: premierOffert(collectionDuCatalogue('trappings', cat), 'Objet semé par un effet neuf') }, count: 1 }),
-    refusDOuverture: (e, s, porteurId) => (e.count < 0 ? refusDePuiserAuCoffre(s, compagnieDuPorteur(s, porteurId), e.objet.id, -e.count) : null),
-    apply: (e, env) => {
-      const refus = EFFECT_HANDLERS.changerLeCoffre.refusDOuverture(e, env.get(), env.porteurId);
-      if (refus) return void env.get().ecrireAuJournal(entreeDeRefus(refus));
-      const compagnie = compagnieDuPorteur(env.get(), env.porteurId);
-      changerLeCoffre(env.set, compagnie, e.objet.id, e.count);
-      direLeCoffre(env.get, compagnie, e.objet.id, e.count);
-    },
-  },
-
-  franchirLaGarde: {
-    group: 'Navigation', label: libelleEffet('franchirLaGarde'), icon: 'action/attaquer',
-    make: (cat) => ({ type: 'franchirLaGarde', activite: { id: gardeSemee(cat) } }),
-    refusDOuverture: sansRefus,
-    apply: (e, env) => { env.get().franchirLaGarde(e.activite.id); },
-  },
-
-  // ── Afflictions ────────────────────────────────────────────────────────
-  ops: {
-    group: 'Afflictions', label: libelleEffet('ops'), icon: 'mecanique/modificateur',
-    make: () => ({ type: 'ops', on: 'groupe', ops: [{ op: 'wounds', amount: 5 }] }),
-    refusDOuverture: (e, s, porteurId) => refusDesOps(s, e, porteurId),
-    apply: (feuilleAuthoree, env) => {
-      // EffectOp : applique les GameOps (vocabulaire mécanique des sorts) à la cible de SCÈNE
-      // (`groupe`/`heros`, défaut `groupe`). `applyLeafOps` = SOURCE UNIQUE : contexte de FEUILLE
-      // (untilTime/label bakés par un consommable — la branche d'un `test` suspendu garde sa durée)
-      // + programmation des ops `delayed`.
-      const horsCible = messageOpHorsDeSaCible(feuilleAuthoree);
-      if (horsCible) throw new Error(horsCible);
-      cibleJouable(feuilleAuthoree);
-      // Refusée AVANT tout `set` (aucune op de la feuille, aucun dé posé) : la série s'ouvre hors bataille, une à la fois.
-      if (feuilleAuthoree.ops.some(estOpDAttaquesSubies) && rencontreEngagee(env.get())) throw new Error(t('eff.attaquesSubiesSerieEngagee'));
-      const e = resoudreLesOpsDuMonde(env, feuilleAuthoree);
-      if (!e) return;
-      jouerLaFeuille(env, e);
-    },
-    // Un contenu de scène fautif se refuse dans l'ÉDITEUR (`validateScene`), avec le MÊME message
-    // que la levée du marcheur.
-    refs: (e) => {
-      const on = e.on ?? 'groupe';
-      if (!estCibleDeScene(on)) return [{ level: 'error', message: messageCibleHorsScene(e, on) }];
-      const horsCible = messageOpHorsDeSaCible(e);
-      return horsCible ? [{ level: 'error', message: horsCible }] : [];
-    },
-  },
-  zoneBlast: {
-    group: 'Afflictions', label: libelleEffet('zoneBlast'), icon: 'magie/zone',
-    make: () => ({ type: 'zoneBlast', center: { x: 0, y: 0 }, radius: 2, ops: [{ op: 'wounds', amount: { dice: { n: 1, sides: 10, plus: 15 } } }] }),
-    refusDOuverture: (e, s) => refusSansCible(ciblesDuSouffle(s, e)),
-    apply: (e, env) => {
-      const etat = env.get();
-      const targets = ciblesDuSouffle(etat, e);
-      if (!targets.length) return;
-      // La géométrie se lit sur le pool ci-dessus ; les Effets s'appliquent à l'acteur en jeu par id (`actorIn`, #4860).
-      jouerSurLesCibles(env, targets.map((c) => actorIn(env.get(), c.id) ?? c), { type: 'ops', ops: e.ops });
-    },
-    refs: (e, ctx) => {
-      const out: EffectRefIssue[] = [];
-      if (!ctx.within(e.center.x, e.center.y)) out.push({ level: 'warn', message: `Souffle de zone : centre (${e.center.x},${e.center.y}) hors de la carte` });
-      if (!e.ops?.length) out.push({ level: 'error', message: `Souffle de zone : aucun effet mécanique` });
-      if (e.radius < 0) out.push({ level: 'error', message: `Souffle de zone : rayon négatif` });
-      return out;
-    },
-  },
-  fall: {
-    group: 'Afflictions', label: libelleEffet('fall'), icon: 'journal/chute',
-    make: () => ({ type: 'fall', target: 'groupe', metres: 4 }),
-    refusDOuverture: (e, s) => refusDeLaChute(s, e),
-    apply: (e, env) => {
-      // LDB 15 l.80-84 ; CRB 037 l.45. Le dé de chaque tombant passe par la PORTE (#1508, `ouvrirChute`).
-      const targets = env.targets(e.target, e.heroId);
-      const m = Math.max(0, e.metres);
-      // `to` pose le groupe hors combat ou les combattants ciblés en combat.
-      // Hors combat, l'atterrissage du groupe est une POSE : `poserLeGroupe` (déclencheurs, cap du groupe).
-      // Un `to` où le groupe ne se pose pas (faute d'authoring, levée par `refs`) REFUSE l'Effet entier.
-      const refus = refusDeLaChute(env.get(), e);
-      if (refus) return void refuserGeste(env.get, env.set, refus);
-      const sc = env.get().scene;
-      const surLaFile = !!env.get().battle && !apresLeReport(env.get());
-      if (e.to && surLaFile && sc) for (const c of targets) {
-        const { battle, forgerUnId, catalogue } = env.get();
-        journaliser(env.get, env.set, emporterHorsDuBord(battle!, c, { idNeuf: forgerUnId, catalogue }), 'etat', { actorId: c.id });
-        placerLeCouple(battle, sc, c, e.to, catalogue);
-      }
-      if (e.to && !surLaFile) poserLeGroupe(env.get, env.set, e.to);
-      if (targets.length) {
-        env.set(touchActors(env.get()));
-        if (m > 0) for (const c of targets) ouvrirChute(env.get, env.set, c, m);
-      }
-    },
-    refs: (e, ctx) => {
-      if (!e.to) return [];
-      if (!ctx.within(e.to.x, e.to.y)) return [{ level: 'error', message: `Chute : atterrissage (${e.to.x},${e.to.y}) hors de la carte` }];
-      const z = e.to.z ?? 0;
-      return ctx.walkable(e.to.x, e.to.y, z) ? [] : [{ level: 'error', message: `Chute : atterrissage (${e.to.x},${e.to.y}, étage ${z}) sur une case non marchable` }];
-    },
-  },
-  inflictDisease: {
-    group: 'Afflictions', label: libelleEffet('inflictDisease'), icon: 'medical/infection',
-    make: (cat) => ({ type: 'inflictDisease', disease: collectionDuCatalogue('maladies', cat)[0]?.id ?? '', heroId: '' }),
-    refusDOuverture: (e, s: Jeu & Partial<CatalogueDeLaPartie>, porteurId) => {
-      const cible = choisirHeros(s, porteurId, e.heroId);
-      if (!cible) return { motif: 'aucuneCible' };
-      return porteLaMaladie(cible, e.disease) ? { motif: 'maladieDejaPortee', qui: nomDe(cible), maladie: { id: e.disease } } : null;
-    },
-    apply: (e, env) => {
-      // LDB 20 l.10-14, l.123
-      const cible = env.hero(e.heroId);
-      if (!cible) return;
-      const { catalogue } = env.get();
-      const contractee = { ...cible };
-      avecLesDus(env.get, env.set, (ouvrir) => {
-        const applique = applyContraction(contractee, e.disease, false, ouvrir, dayIndex(env.get().gameTime), undefined, catalogue);
-        if (!applique.length) return;
-        const dz = garanti(contractee.diseases?.find((d) => d.id === e.disease), e.disease, 'maladie contractée');
-        env.mutateHero(cible.id, (h) => ({ ...h, diseases: [...(h.diseases ?? []), structuredClone(dz)] }));
-        for (const l of applique) env.get().ecrireAuJournal(l, env.porteurId);
-        // VISIBLE (le journal seul ne suffit pas) : effet d'AUTEUR → révélation témoin.
-        const disease = refLabel('maladies', { id: e.disease }, undefined, catalogue);
-        env.pushReveal({ kind: 'effet', title: t('eff.titreDeMaladie', { disease }), lines: applique, subjectId: cible.id });
-      });
-    },
-  },
-  inflictHunger: {
-    group: 'Afflictions', label: libelleEffet('inflictHunger'), icon: 'drapeau/affame',
-    make: () => ({ type: 'inflictHunger', jours: 1, target: 'groupe' }),
-    refusDOuverture: (e, s, porteurId) => refusSansCible(ciblesDuFlow(s, porteurId, e.target ?? 'groupe', e.heroId)),
-    apply: infligerLaPrivation('faim'),
-  },
-  inflictThirst: {
-    group: 'Afflictions', label: libelleEffet('inflictThirst'), icon: 'drapeau/affame',
-    make: () => ({ type: 'inflictThirst', jours: 1, target: 'groupe' }),
-    refusDOuverture: (e, s, porteurId) => refusSansCible(ciblesDuFlow(s, porteurId, e.target ?? 'groupe', e.heroId)),
-    apply: infligerLaPrivation('soif'),
-  },
-  exposureNight: {
-    group: 'Afflictions', label: libelleEffet('exposureNight'), icon: 'repos/froid',
-    make: () => ({ type: 'exposureNight', kind: 'froid', count: 2, target: 'groupe' }),
-    refusDOuverture: (e, s, porteurId) => refusSansCible(ciblesDuFlow(s, porteurId, e.target ?? 'groupe', e.heroId)),
-    apply: (e, env) => {
-      // LDB 18 l.324-332
-      const kind = e.kind;
-      const cat = env.get().catalogue;
-      const { bande, applique } = exposureWaveBand(env.targets(e.target ?? 'groupe', e.heroId), {
-        route: 'exposition-nocturne', volet: kind, difficulte: DIFFICULTE_PAR_DEFAUT, vagues: Math.max(1, e.count ?? 2), etape: null,
-        stake: stakeRef('nuit', 'exposition-nocturne', undefined, cat),
-      }, cat);
-      if (applique.length) { env.set(touchActors(env.get())); applique.forEach((l) => env.get().ecrireAuJournal(l, env.porteurId)); }
-      if (bande.length) openSequence(env.get, env.set, { title: t(kind === 'froid' ? 'eff.expoFroidTitre' : 'eff.expoChaleurTitre'), icon: 'repos/froid', purpose: 'test', steps: bande });
-    },
-  },
-  inflictTrauma: {
-    group: 'Afflictions', label: libelleEffet('inflictTrauma'), icon: 'journal/critique',
-    make: (cat) => ({ type: 'inflictTrauma', trauma: { id: sequelleSemee(cat) }, localisation: 'jambeD', heroId: '' }),
-    refusDOuverture: (e, s, porteurId) => refusSansHeros(s, porteurId, e.heroId),
-    apply: (e, env) => {
-      const cible = env.hero(e.heroId);
-      if (!cible) return;
-      const depuis = cible.traumas?.length ?? 0;
-      const faits = infligerLeTrauma(env.get, env.set, cible, e);
-      faits.forEach((f) => env.get().ecrireAuJournal(f, env.porteurId));
-      env.pushReveal({ kind: 'effet', title: t('eff.titreDeCritique'), lines: faits, subjectId: cible.id });
-      ouvrirLesEcheances(env.get, env.set, garanti(actorIn(env.get(), cible.id), cible.id, 'blessé'), depuis);
-    },
-  },
-  inflictNightmares: {
-    group: 'Afflictions', label: libelleEffet('inflictNightmares'), icon: 'drapeau/peur',
-    make: () => ({ type: 'inflictNightmares', heroId: '' }),
-    refusDOuverture: (e, s, porteurId) => refusSansHeros(s, porteurId, e.heroId),
-    apply: (e, env) => {
-      // Trauma « Cauchemars » (LDB 21 l.95) posé sur un héros (défaut : le premier).
-      const who = env.mutateHero(e.heroId, (h) => ({ ...h, nightmares: true }));
-      if (who) env.get().ecrireAuJournal(entreeDeFait(who, { genre: 'psychologie', cible: who.id, camp: campOf(who), trauma: 'cauchemars', valeur: 1 }, { libelle: libelleEffet('inflictNightmares') }), env.porteurId);
-    },
-  },
+  ...EFFETS_DU_CORPS,
   ambitionLost: {
     group: 'Afflictions', label: libelleEffet('ambitionLost'), icon: 'journal/ambition-brisee',
     make: () => ({ type: 'ambitionLost', heroId: '' }),
@@ -1140,474 +436,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       testerLeTrauma(env.get, env.set, cible);
     },
   },
-  inflictPsychology: {
-    group: 'Afflictions', label: libelleEffet('inflictPsychology'), icon: 'drapeau/peur',
-    make: () => ({ type: 'inflictPsychology', kind: 'peur', indice: 1, label: t('eff.defaut.vision'), target: 'groupe' }),
-    refusDOuverture: (e, s, porteurId) => refusSansCible(exposesALaPsychologie(ciblesDuFlow(s, porteurId, e.target ?? 'groupe', e.heroId), catalogueDu(s))),
-    apply: (e, env) => {
-      // Source de Peur/Terreur SCÉNIQUE (apparition, présage) : MÊME cascade de Tests de Calme que la
-      // Psychologie de rencontre (`openScriptedPsych`, applier 'psychologieDeRencontre' partagé) — jamais un jet
-      // silencieux. Frénésie s'octroie déjà via `ops`/`grantPsychTrait` (capacité, pas une affliction testée).
-      const heroes = env.targets(e.target ?? 'groupe', e.heroId);
-      openScriptedPsych(env.get, env.set, e.kind, Math.max(1, e.indice ?? 1), e.label || t('eff.sceneDePsychologie'), heroes, { difficulty: e.difficulty, echec: e.echec });
-    },
-  },
-  corruptionExposure: {
-    group: 'Afflictions', label: libelleEffet('corruptionExposure'), icon: 'navigation/mutation',
-    make: () => ({ type: 'corruptionExposure', niveau: 'mineure', nature: 'physique', heroId: '' }),
-    refusDOuverture: (e, s: Jeu & Partial<CatalogueDeLaPartie>, porteurId) => {
-      const cat = catalogueDu(s);
-      return corruptionTarget(s, e.heroId || porteurId, cat) ? null : { motif: 'aucuneCible' };
-    },
-    apply: (e, env) => {
-      // LDB 19 l.29 ; VDM 33 l.39
-      const hero = corruptionTarget(env.get(), e.heroId || env.porteurId, env.get().catalogue);
-      if (!hero) return;
-      const lignes = jouerDesOps(env.get, env.set, hero, [{ op: 'corruptionExposure', niveau: e.niveau, nature: e.nature }],
-        { idNeuf: env.get().forgerUnId, auteurId: null, ...(env.label !== undefined && { label: env.label }) });
-      if (lignes.length) {
-        env.set(touchActors(env.get()));
-        lignes.forEach((l) => env.get().ecrireAuJournal(l, env.porteurId));
-      }
-    },
-  },
-  giveSin: {
-    group: 'Afflictions', label: libelleEffet('giveSin'), icon: 'interface/balance',
-    make: () => ({ type: 'giveSin', amount: 1, heroId: '' }),
-    refusDOuverture: (e, s, porteurId) => refusSansHeros(s, porteurId, e.heroId),
-    apply: (e, env) => {
-      // Points de Péché (LDB 40 l.25) : sanction d'auteur, 1 à 3 selon la gravité — appliquée par
-      // l'op `sinMod` (COUTURE UNIQUE du Péché, partagée avec les issues d'Activité ACE).
-      // Cible : héros désigné, sinon le premier sachant Prier (le Péché vise un Bienheureux).
-      const amount = Math.max(1, e.amount ?? 1);
-      const cible = env.hero(e.heroId, premierPriant);
-      if (!cible) return;
-      const apres = { ...cible };
-      const lines = applyOps(apres, [{ op: 'sinMod', amount }], { idNeuf: env.get().forgerUnId, auteurId: null, now: env.get().gameTime });
-      env.mutateHero(cible.id, (h) => ({ ...h, sinPoints: apres.sinPoints, dernierPeche: apres.dernierPeche }));
-      for (const l of lines) env.get().ecrireAuJournal(l, env.porteurId);
-    },
-  },
-  waterExposure: {
-    group: 'Afflictions', label: libelleEffet('waterExposure'), icon: 'voyage/vague',
-    make: () => ({ type: 'waterExposure', mode: 'ingestion', target: 'heros' }),
-    refusDOuverture: (e, s, porteurId) => refusSansCible(ciblesDuFlow(s, porteurId, e.target ?? 'heros', e.heroId)),
-    apply: (e, env) => openWaterExposure(env.get, env.set, env.targets(e.target ?? 'heros', e.heroId), e),
-  },
-
-  // ── Temps & repos ──────────────────────────────────────────────────────
-  rest: {
-    group: 'Temps & repos', label: libelleEffet('rest'), icon: 'repos/lit',
-    make: () => ({ type: 'rest', jours: 1 }),
-    moment: 'horsDuCombat',
-    refusDOuverture: (_e, s) => refusDuReposClos(s),
-    apply: (e, env) => {
-      // Repos déclenché par l'éditeur (trigger/dialogue) : ouvre la MODALE DE NUIT (couchage +
-      // pitance par héros, prix RAW, bilan globalisé). `lodging` non renseigné dans l'effet ⇒
-      // défaut maison (arbitrage de contexte, cf. `placesOfKind`).
-      ouvrirLeRepos(env.get, env.set, { places: placesOfKind(e.lodging ?? 'maison'), lieu: sceneLieu(env.get), quality: e.qualiteDuRepos, jours: e.jours ?? 1 });
-    },
-  },
-  interlude: {
-    group: 'Temps & repos', label: libelleEffet('interlude'), icon: 'temps/calendrier',
-    make: () => ({ type: 'interlude', semaines: 1 }),
-    moment: 'horsDuCombat',
-    refusDOuverture: (_e, s) => refusDeLInterlude(s),
-    apply: (e, env) => {
-      // « Entre deux aventures » (LDB 22-23) — via l'action store (pas d'import direct : cycle).
-      env.get().ouvrirLInterlude(e.semaines ?? 1);
-    },
-  },
-  confierUneActivite: {
-    group: 'Temps & repos', label: libelleEffet('confierUneActivite'), icon: 'temps/calendrier',
-    make: (cat) => ({
-      type: 'confierUneActivite', activite: { id: '' },
-      executant: personneSemee(cat),
-    }),
-    refusDOuverture: (e, s, porteurId) => (s.interlude ? refusDeConfier(s, porteurId ?? meneurDuMonde(s)?.id, e) : { motif: 'horsDInterlude' }),
-    apply: (e, env) => {
-      const refus = EFFECT_HANDLERS.confierUneActivite.refusDOuverture(e, env.get(), env.porteurId);
-      if (refus) return void env.get().ecrireAuJournal(entreeDeRefus(refus));
-      const employeur = env.porteurId ?? garanti(meneurDuMonde(env.get()), e.type, 'meneur du groupe').id;
-      ouvrirLeTravailPaye(env.get, env.set, e, employeur, dataLabel(env.label, t('eff.titreDeFlux')));
-    },
-    refs: (e, { catalogue = catalogueDuProcessus() }) =>
-      fautesDeLActiviteConfiee(e, catalogue).map((faute) => ({ level: 'error', message: `Activité confiée « ${e.activite.id} » : ${faute}` })),
-  },
-  seFaireAider: {
-    group: 'Temps & repos', label: libelleEffet('seFaireAider'), icon: 'temps/calendrier',
-    make: (cat) => ({ type: 'seFaireAider', carriere: { id: premierOffert(collectionDuCatalogue('careers', cat), 'Carrière semée par un effet neuf') }, aide: { kind: 'sequence', etapes: [] } }),
-    refusDOuverture: (_e, s) => (s.interlude ? null : { motif: 'horsDInterlude' }),
-    apply: (e, env) => {
-      const refus = EFFECT_HANDLERS.seFaireAider.refusDOuverture(e, env.get(), env.porteurId);
-      if (refus) return void env.get().ecrireAuJournal(entreeDeRefus(refus));
-      const employeur = env.porteurId ?? garanti(meneurDuMonde(env.get()), e.type, 'meneur du groupe').id;
-      ouvrirLeTravailPaye(env.get, env.set, e, employeur, dataLabel(env.label, t('eff.titreDeFlux')));
-    },
-  },
-  setTime: {
-    group: 'Temps & repos', label: libelleEffet('setTime'), icon: 'temps/heure',
-    make: () => ({ type: 'setTime', phase: 'nuit' }),
-    refusDOuverture: sansRefus,
-    apply: (e, env) => {
-      // Saut EN AVANT d'une durée, ou jusqu'à la prochaine occurrence de la phase/heure visée (le temps ne recule jamais).
-      // `phase` ⊕ `heure` ⊕ `dans` (porté par `setTimeSchema`, defs-scenes/horloge.ts).
-      const s = env.get();
-      if (e.dans !== undefined) return void jouerFlowEntier(s.avancerLeTemps(e.dans));
-      const target = e.phase !== undefined
-        ? ancreDePhase(collectionDuCatalogue('calendarPhases', s.catalogue), e.phase)
-        : (e.heure ?? 0) * 60 + (e.minute ?? 0);
-      jouerFlowEntier(s.avancerLeTemps(minutesUntilNext(s.gameTime, target)));
-    },
-  },
-  delayedEffect: {
-    group: 'Temps & repos', label: libelleEffet('delayedEffect'), icon: 'interface/attendre',
-    make: () => ({ type: 'delayedEffect', afterMinutes: 60, flow: EMPTY_FLOW, cancelFlag: '' }),
-    refusDOuverture: (e, s, porteurId) => (e.auProchainInterlude ? refusDeDifferer(s, porteurId ?? meneurDuMonde(s)?.id, e.flow) : null),
-    apply: (e, env) => {
-      if (e.auProchainInterlude) {
-        const heroId = env.porteurId ?? garanti(meneurDuMonde(env.get()), e.type, 'meneur du groupe').id;
-        mettreEnAttente(env.set, { genre: 'differe', heroId, flow: e.flow, label: dataLabel(env.label, t('eff.titreDeFlux')), ...(e.cancelFlag ? { cancelFlag: e.cancelFlag } : {}) });
-        return;
-      }
-      // Échéance absolue (minute `gameTime`), résolue par `scheduleAt` (engine/clock — source unique).
-      const { gameTime, catalogue } = env.get();
-      const executeAt = scheduleAt(gameTime, e, catalogue);
-      env.set((s: Jeu) => avecLaMinuterie(s, { executeAt, flow: e.flow, cancelFlag: e.cancelFlag }, porteurDuFlow(s, env.porteurId)?.compagnie));
-    },
-  },
-
-  // ── Navigation ─────────────────────────────────────────────────────────
-  transition: {
-    group: 'Navigation', label: libelleEffet('transition'), icon: 'navigation/point-d-entree',
-    make: () => ({ type: 'transition', scene: { id: '' }, entry: '' }),
-    moment: 'horsDuCombat',
-    refusDOuverture: (e) => refusDeQuitterLaScene(e.scene.id),
-    apply: (e, env) => {
-      const cur = env.get();
-      if (cur.scene && !refusDeQuitterLaScene(e.scene.id)) env.set({ previousScene: { id: cur.scene.id, pos: { ...cur.partyPos } } });
-      env.get().quitterLaScene(e.scene.id, e.entry);
-      if (e.arrivee) jouerLArrivee(env.get, env.set);
-    },
-    refs: (e, ctx) => ctx.sceneIds.has(e.scene.id) ? [] : [{ level: 'error', message: `Effet → scène inexistante « ${e.scene.id} »` }],
-  },
-  transitionBack: {
-    group: 'Navigation', label: libelleEffet('transitionBack'), icon: 'interface/revenir',
-    make: () => ({ type: 'transitionBack' }),
-    moment: 'horsDuCombat',
-    refusDOuverture: (_e, s) => (s.previousScene ? null : { motif: 'aucuneSceneDOrigine' }),
-    apply: (_e, env) => {
-      const prev = env.get().previousScene;
-      if (prev) {
-        env.set(refermer('previousScene'));
-        env.get().quitterLaScene(prev.id, undefined, prev.pos);
-      }
-    },
-  },
-  openWorldMap: {
-    group: 'Navigation', label: libelleEffet('openWorldMap'), icon: 'voyage/cosmopolite',
-    make: () => ({ type: 'openWorldMap' }),
-    moment: 'horsDuCombat',
-    refusDOuverture: (_e, s) => refusDOuvrirLaCarte(s),
-    apply: (_e, env) => { env.get().ouvrirLaCarte(); }, // « Partir en voyage » depuis une porte/route de la scène (#T2)
-  },
-  setVessel: {
-    group: 'Navigation', label: libelleEffet('setVessel'), icon: 'voyage/ancre',
-    make: (cat) => ({
-      type: 'setVessel',
-      navire: { id: premierOffert(collectionDuCatalogue('vehicles', cat).filter((v) => v.ship), 'Navire semé par un effet neuf') },
-      morale: jaugeDuMoral(cat).base,
-    }),
-    refusDOuverture: sansRefus,
-    apply: (e, env) => {
-      // Pose le NAVIRE DE CAMPAGNE (`state.vessel`) — comme le champ de scénario `ContenuDeScenario.vessel`,
-      // mais authorable. Jauges neuves (`jaugesNeuves`), le Moral au score authoré ; coque intacte sauf `hull*` authoré.
-      const cat = env.get().catalogue;
-      const v = entreeDe('vehicles', e.navire.id, cat);
-      if (!v?.ship) return;
-      const jauges = jaugesNeuves('navire', env.get().gameTime, cat);
-      const moral = jaugeDuMoral(cat);
-      const uid = env.get().forgerUnId('navire');
-      prendreLaMer(env.get, env.set, {
-        uid,
-        vehicleId: e.navire.id,
-        ...(e.label?.trim() ? { label: e.label.trim() } : {}), // #230 — nom d'instance (affichage)
-        jauges: e.morale == null ? jauges : { ...jauges, [moral.id]: { ...jauges[moral.id], score: e.morale } },
-        ...(e.hullMax != null ? { wounds: { current: e.hullCurrent ?? e.hullMax, max: e.hullMax } } : {}),
-        ...(e.saboteurDR != null ? { saboteurDR: e.saboteurDR } : {}),
-        ...(e.waterLitres != null ? { waterLitres: Math.max(0, e.waterLitres) } : {}),
-        ...(e.vivre && e.provisions != null ? { provisions: embarquerDesVivres([], e.vivre.id, e.provisions, env.get().gameTime) } : {}),
-        ...(e.crew && e.crew.length ? { crew: e.crew.filter((h) => h.role && h.count > 0) } : {}),
-      });
-      env.get().ecrireAuJournal(entreeDeGeste(null, { verbe: 'prendreLeNavire', navire: { id: uid, nom: dataLabel(e.label?.trim() || v.label) } }), env.porteurId);
-    },
-  },
-  adjustVessel: {
-    group: 'Navigation', label: libelleEffet('adjustVessel'), icon: 'voyage/ancre',
-    make: (cat) => ({ type: 'adjustVessel', morale: jaugeDuMoral(cat).base }),
-    refusDOuverture: (_e, s) => (s.vessel ? null : { motif: 'sansNavire' }),
-    apply: (e, env) => {
-      const vessel = env.get().vessel;
-      if (!vessel) { env.get().ecrireAuJournal(entreeDeConsequencePerdue({ libelle: libelleEffet('adjustVessel') }, 'navire'), env.porteurId); return; }
-      const source = sourceDuLot({ label: libelleEffet('adjustVessel') });
-      const avant = navireVise(env.get())?.coque;
-      const next: typeof vessel = { ...vessel };
-      const nom = e.label?.trim();
-      if (nom && nom !== vessel.label) {
-        next.label = nom;
-        if (avant) env.get().ecrireAuJournal(entreeDeFait(avant, { genre: 'designation', cible: avant.id, camp: campOf(avant), valeur: 0, designe: { quoi: 'nom', nom: dataLabel(nom) } }, source), env.porteurId);
-      }
-      if (e.saboteurDR != null) next.saboteurDR = clampSaboteurDR(e.saboteurDR);
-      if (e.waterLitres != null) next.waterLitres = Math.max(0, e.waterLitres);
-      if (e.vivre && e.provisions != null) {
-        // Valeur absolue d'auteur : l'écart s'embarque daté de maintenant, ou se retire du lot le plus vieux au plus jeune.
-        const lots = vessel.provisions ?? [];
-        const ecart = e.provisions - rationsDuVivre(lots, e.vivre.id);
-        next.provisions = ecart >= 0 ? embarquerDesVivres(lots, e.vivre.id, ecart, env.get().gameTime) : retirerDuVivre(lots, e.vivre.id, -ecart);
-      }
-      if (e.crew && e.crew.length) next.crew = e.crew.filter((h) => h.role && h.count > 0);
-      // Blessures de coque, valeurs ABSOLUES d'auteur (#308) : l'écart des Blessures courantes passe par la porte du navire
-      // (`appliquerAuNavire`), qui en dit le fait, puis le maximum s'écrit en muet (`setVesselHull`).
-      const hullMax = e.hullMax ?? vessel.wounds?.max ?? env.get().travelPlan?.vehicle?.wounds.max;
-      const hasHullWrite = hullMax != null && (e.hullMax != null || e.hullCurrent != null);
-      env.set({ vessel: next });
-      const coque = navireVise(env.get())?.coque;
-      const sabotage = (next.saboteurDR ?? 0) - clampSaboteurDR(vessel.saboteurDR ?? 0);
-      if (coque && sabotage) env.get().ecrireAuJournal(entreeDeFait(coque, faitDeJauge(coque, 'sabotage', sabotage, next.saboteurDR ?? 0), source), env.porteurId);
-      const eau = (next.waterLitres ?? 0) - (vessel.waterLitres ?? 0);
-      if (coque && eau) env.get().ecrireAuJournal(entreeDeFait(coque, faitDeChargement(coque, 'eauDouce', eau, next.waterLitres ?? 0), source), env.porteurId);
-      if (coque) env.get().ecrireAuJournal(faitsDesVivres(coque, vessel.provisions ?? [], next.provisions ?? [], source, env.get().catalogue), env.porteurId);
-      if (coque && e.morale != null) env.get().ecrireAuJournal(varierLaJaugeDuNavire(env.get, env.set, coque, jaugeDuMoral(env.get().catalogue), e.morale - scoreDuMoral(vessel.jauges, env.get().catalogue), source), env.porteurId);
-      const ajustement = (next.crew ?? []).reduce((n, h) => n + h.count, 0) - (vessel.crew ?? []).reduce((n, h) => n + h.count, 0);
-      if (coque && ajustement) {
-        env.get().ecrireAuJournal(entreeDeFait(coque, faitDEquipage(coque, 'ajustement', ajustement, espacesDEquipageOccupes(env.get(), next, env.get().catalogue), effectifNominal(next, env.get().catalogue)), source), env.porteurId);
-      }
-      if (hasHullWrite) {
-        const cible = Math.max(0, Math.min(e.hullCurrent ?? hullMax, hullMax));
-        const ecart = cible - (vessel.wounds?.current ?? hullMax);
-        if (ecart) {
-          appliquerAuNavire(env.get, env.set, {
-            type: 'ops', on: 'navire',
-            ops: [ecart < 0 ? { op: 'wounds', amount: -ecart, ignoreTB: true, ignoreAP: true } : { op: 'heal', amount: ecart }],
-          }, { idNeuf: env.get().forgerUnId, auteurId: null, label: libelleEffet('adjustVessel') }).forEach((l) => env.get().ecrireAuJournal(l, env.porteurId));
-        }
-        setVesselHull(env.get, env.set, cible, hullMax);
-      }
-    },
-  },
-
-  // ── Combat & social ────────────────────────────────────────────────────
-  startCombat: {
-    group: 'Combat & social', label: libelleEffet('startCombat'), icon: 'action/attaquer',
-    make: () => ({ type: 'startCombat', encounter: { id: '' } }),
-    refusDOuverture: (e, s) => refusDEngagerLaRencontre(s, e.encounter.id),
-    apply: (e, env) => { env.get()[batailleEnCours(env.get()) ? 'faireEntrerLaRencontre' : 'lancerLeCombat'](e.encounter.id); },
-  },
-  changerDeBloc: {
-    group: 'Combat & social', label: libelleEffet('changerDeBloc'), icon: 'drapeau/hostilite',
-    make: () => ({ type: 'changerDeBloc', camp: 'ennemis' }),
-    moment: 'enCombat',
-    refusDOuverture: (e, s) => (batailleEnCours(s) ? null : { motif: 'horsCombat', effet: e.type }),
-    apply: (e, env) => changerDeBloc(env.get, env.set, e.camp, e.avec),
-  },
-  startPursuit: {
-    group: 'Combat & social', label: libelleEffet('startPursuit'), icon: 'voyage/a-pied',
-    make: (cat) => ({ type: 'startPursuit', partyRole: 'fleeing', distance: 4, skill: { id: 'athletisme' }, foes: [{ id: creatureSemee(cat) }] }),
-    refusDOuverture: (e, s) => refusDeLaPoursuite(s.party, e.foes),
-    ouvreDialogues: (e) => (e.recit ? [e.recit.rejoints.id, e.recit.semes.id] : []),
-    apply: (e, env) => { startGroundPursuit(env.get, env.set, { partyRole: e.partyRole, distance: e.distance, escapeAt: e.escapeAt, skill: e.skill.id, foes: e.foes, encounter: e.encounter?.id, rattrapes: e.rattrapes, recit: e.recit && { rejoints: e.recit.rejoints.id, semes: e.recit.semes.id }, policy: e.policy && { ...e.policy, prioritaires: idsDesActeurs(env.get().party, e.policy.prioritaires) } }); },
-    refs: (e, ctx) => {
-      const cat = catalogueDu(ctx);
-      const issues: EffectRefIssue[] = [];
-      if (!e.foes?.length) issues.push({ level: 'error', message: 'Poursuite : aucun adversaire' });
-      // Chaque adversaire est une RÉFÉRENCE : c'est sur la fiche que se lisent son Mouvement et sa
-      // valeur de Test — une référence cassée n'a aucune stat à offrir.
-      for (const f of e.foes ?? []) {
-        if ('id' in f && !entreeDe('creatures', f.id, cat)) {
-          issues.push({ level: 'error', message: `Poursuite → créature inexistante « ${f.id || '(aucune)'} »` });
-        }
-      }
-      return issues;
-    },
-  },
-  startMassBattle: {
-    group: 'Combat & social', label: libelleEffet('startMassBattle'), icon: 'outil-de-carte/depart',
-    make: () => ({ type: 'startMassBattle', battle: { puissanceAlliee: 50, puissanceEnnemie: 50, plannedRounds: 3 } }),
-    moment: 'horsDuCombat',
-    refusDOuverture: (_e, s) => refusDAmorcerLaBataille(s),
-    apply: (e, env) => { env.get().amorcerLaBataille(e.battle); }, // ouvre l'écran de bataille sur le spec authoré (ADE II 26-29)
-  },
-  openMerchant: {
-    group: 'Combat & social', label: libelleEffet('openMerchant'), icon: 'marchand/panier',
-    make: () => ({ type: 'openMerchant', entityId: { id: '' } }),
-    refusDOuverture: (e, s) => refusDuMarchand(s, e.entityId.id),
-    apply: (e, env) => { env.get().ouvrirLeMarchand(e.entityId.id); }, // ouvre la boutique de l'entité (Marchand inclus dans un dialogue, #2)
-  },
-  ouvrirLEtablissement: {
-    group: 'Combat & social', label: libelleEffet('ouvrirLEtablissement'), icon: 'navigation/point-d-entree',
-    make: () => ({ type: 'ouvrirLEtablissement', ecran: 'repos' }),
-    refs: (e) => (e.etablissement ? [] : [{ level: 'error', message: 'Effet → aucun établissement du lieu désigné' }]),
-    refusDOuverture: (e, s) => (e.etablissement ? ECRANS_D_ETABLISSEMENT[e.ecran].refus(s, e.etablissement.id, e.compagnie?.id) : { motif: 'etablissementNonDesigne' }),
-    apply: (e, env) => { if (e.etablissement) ECRANS_D_ETABLISSEMENT[e.ecran].ouvrir(env.get, env.set, e.etablissement.id, e); },
-  },
-  offrirDesRecrues: {
-    group: 'Combat & social', label: libelleEffet('offrirDesRecrues'), icon: 'interface/ajouter',
-    make: () => ({ type: 'offrirDesRecrues', profil: '', label: t('eff.defaut.recrues') }),
-    refusDOuverture: (e, s) => refusDOffrirDesRecrues(s, e.profil),
-    apply: (e, env) => { offrirDesRecrues(env.get, env.set, e.profil, e.label); },
-  },
-  developper: {
-    group: 'Narration', label: libelleEffet('developper'), icon: 'navigation/atelier',
-    make: () => ({ type: 'developper', target: { lieu: { id: LIEU_NEUF } } }),
-    refs: (e) => (e.target ? [] : [{ level: 'error', message: 'Effet → aucun établissement à développer désigné' }]),
-    // Sans `cible` : la composition de l'interlude la remplit et juge son refus (`refusDeLaComposition`).
-    refusDOuverture: (e, s) => (e.target ? refusDeDevelopper(s, refDeLieuDe(e.target)) : null),
-    apply: (e, env) => { if (e.target) developper(env.get, env.set, refDeLieuDe(e.target), e.entreprise, e.releve?.source); },
-  },
-  batir: {
-    group: 'Narration', label: libelleEffet('batir'), icon: 'navigation/atelier',
-    make: (cat) => ({ type: 'batir', sortes: [sorteSemee(cat) ?? ''] }),
-    // `sortes` : la composition de l'interlude choisit la sorte et juge son refus (`refusDeLaComposition`).
-    refusDOuverture: (e, s) => (e.sorte ? refusDeBatir(s, e.sorte.id) : null),
-    apply: (e, env) => { if (e.sorte) for (const entree of batir(env.get, env.set, e.sorte.id, e.niveau ?? 1, env.porteurId, { ...(e.benediction ? { benediction: e.benediction } : {}), ...(e.dieu ? { dieu: e.dieu } : {}) }, e.entreprise)) env.get().ecrireAuJournal(entree, env.porteurId); },
-  },
-  recolter: {
-    group: 'Récompenses', label: libelleEffet('recolter'), icon: 'magie/composante',
-    make: () => ({ type: 'recolter', coutEnDR: tableTotale(AVAILABILITIES, () => 1) }),
-    refusDOuverture: sansRefus,
-    apply: (e, env) => {
-      const preneur = env.hero(env.porteurId);
-      if (!preneur) return;
-      const herbes = herbesARecolter(env.get(), sitesAUneJournee(env.get()));
-      if (!ouvrirLaRecolte(env.get, env.set, preneur.id, { dr: env.issue?.sl ?? 0, herbes, coutEnDR: e.coutEnDR })) {
-        env.get().ecrireAuJournal({ sorte: 'recolteVide', preneur: nomDe(preneur) }, env.porteurId);
-      }
-    },
-  },
-  chasser: {
-    group: 'Récompenses', label: libelleEffet('chasser'), icon: 'action/tirer',
-    make: (cat) => ({ type: 'chasser', activite: { id: chasseSemee(cat) }, tests: 1 }),
-    refusDOuverture: (e, s, porteurId) => {
-      const cat = catalogueDu(s);
-      const chasseur = choisirHeros(s, porteurId, porteurId);
-      const def = activityById(e.activite.id, cat);
-      if (!chasseur || !def) return { motif: 'aucuneCible' };
-      if (e.terresGardees && chasseur.casier?.gravite) return { motif: 'repondDUnDelit', qui: nomDe(chasseur) };
-      return refusCandidatActivite(chasseur, def, cat) ?? null;
-    },
-    apply: (e, env) => {
-      const chasseur = env.hero(env.porteurId);
-      if (!chasseur) return;
-      const porteur: PorteurDuFlow = { heroId: chasseur.id, ...(env.source === undefined ? {} : { source: env.source }), ...(env.activite === undefined ? {} : { activite: env.activite }) };
-      openChoice(env.get, env.set, { ...choixDeChasse(env.get(), idDansLaSequence(env.get, CHASSE, 'test'), chasseur, porteur, e), title: dataLabel(env.label, libelleEffet('chasser')), purpose: 'test' });
-    },
-  },
-  openPort: {
-    group: 'Navigation', label: libelleEffet('openPort'), icon: 'voyage/ancre',
-    make: () => ({ type: 'openPort', lieu: { id: LIEU_NEUF } }),
-    refusDOuverture: (e, s) => (lieuDuPort(s, e.lieu.id) ? null : { motif: 'lieuInconnu', id: e.lieu.id }),
-    apply: (e, env) => {
-      // SOURCE UNIQUE avec l'accostage en mer (`finishSeaDay`) : `openPortAt` (noyau/voyageEnMer/journee).
-      const place = lieuDuPort(env.get(), e.lieu.id);
-      if (!place) return;
-      openPortAt(env.get, env.set, place);
-    },
-  },
-  openTavernGames: {
-    group: 'Combat & social', label: libelleEffet('openTavernGames'), icon: 'navigation/des',
-    make: () => ({ type: 'openTavernGames' }),
-    refusDOuverture: (_e, s: Jeu & Partial<CatalogueDeLaPartie>) => refusDOuvrirLaTaverne(catalogueDu(s)),
-    // Option facultative : sans effet si éteinte (comme interlude). Le PROPOSEUR est celui qui PARLE
-    // (`state.dialogue.speakerId`, posé par l'interaction ou `startDialogue`) quand son entité offre
-    // une partie (`SceneEntity.tavernGame`) : la table s'ouvre alors sur SON offre. Aucun PNJ n'est
-    // nommé ici — tout proposeur en hérite, et une ouverture hors dialogue reste générique.
-    apply: (e, env) => {
-      const { catalogue: cat, dialogue, scene, campaignNarratif } = env.get();
-      if (refusDOuvrirLaTaverne(cat)) return;
-      const parle = dialogue?.speakerId;
-      const propose = parle && tavernNpcOffers(scene, presetDuNarratif(campaignNarratif), objetDuNarratif(campaignNarratif, cat), cat).some((o) => o.id === parle);
-      ouvrirLesJeux(env.get, env.set, propose ? parle : undefined, e.jeu);
-    },
-  },
-  medicalAid: {
-    group: 'Combat & social', label: libelleEffet('medicalAid'), icon: 'medical/soins-payants',
-    // tarif par défaut : « aide médicale 4-6 pistoles » (LDB 75) → 5 pa
-    make: () => ({ type: 'medicalAid', acts: [{ act: 'blessures', montant: { brass: 60 } }], entityId: { id: '' } }),
-    refusDOuverture: (e, s) => { const soigneur = soigneurDuSoinPayant(s, e); return 'refus' in soigneur ? soigneur.refus : refusDeSoins(s, undefined, soigneur); },
-    apply: (e, env) => { openMedicalAidEffect(env.get, env.set, e); }, // soins payants d'un PNJ : ouvre son infirmerie (actes tarifés)
-    // Le soigneur PORTE ses stats (LDB 09 l.30) ; un soigneur absent de la scène, le parse le refuse
-    // (`PERSONNAGES_DE_LA_SCENE`).
-    refs: (e, ctx) => {
-      if (!ctx.entityIds.has(e.entityId.id)) return [];
-      const npc = ctx.npcSheet(e.entityId.id);
-      const cat = catalogueDu(ctx);
-      if (!npc) return [{ level: 'error', message: `Soins payants → le PNJ « ${e.entityId.id} » n'a aucune fiche (ni réf de bestiaire, ni profil, ni preset)` }];
-      if (!possesses(npc, { id: HEAL_SKILL }, cat)) return [{ level: 'error', message: `Soins payants → le PNJ « ${e.entityId.id} » ne possède pas la Compétence Guérison` }];
-      return (e.acts ?? []).filter((a) => !pratiqueLActe(npc, a.act, cat)).map((a) => ({ level: 'error', message: `Soins payants → le PNJ « ${e.entityId.id} » ne pratique pas l'acte « ${a.act} » (Talent Chirurgie)` }));
-    },
-  },
-  castSpell: {
-    group: 'Combat & social', label: libelleEffet('castSpell'), icon: 'magie/puissance',
-    make: () => ({ type: 'castSpell', caster: { kind: 'groupe', rang: 1 }, spell: { id: '' }, mode: 'jet' }),
-    // Le lancer garanti ne passe pas par `refusDuLancer` (`lancerLeSortGaranti`). #98
-    refusDOuverture: (e, s) => {
-      const lancer = lancerDeLEffet(s, e);
-      if ('refus' in lancer) return lancer.refus;
-      if (e.mode === 'forcerLaReussite') return null;
-      return refusDuMissileHorsCombat(s, lancer.spell) ?? refusDuLancer(s, lancer.caster, lancer.target, lancer.spell);
-    },
-    apply: (e, env) => {
-      const { get, set } = env;
-      const lancer = lancerDeLEffet(get(), e);
-      if ('refus' in lancer) return void env.get().ecrireAuJournal(entreeDeRefus(lancer.refus), env.porteurId);
-      const { spell, target } = lancer;
-      const forcer = e.mode === 'forcerLaReussite';
-      const missile = forcer ? null : refusDuMissileHorsCombat(get(), spell);
-      if (missile) return void refuserGeste(get, set, missile);
-      // Le PNJ de scène incante hébergé : ses écritures et ses étapes le trouvent parmi les acteurs en jeu.
-      const caster = hebergerLePnjGarde(get, set, get().scene?.id, lancer.caster);
-      if (forcer) {
-        // Exécuteur déclaré par `combat/lancement` (table `lancerLeSortGaranti`). #98
-        for (const line of tablesPosees().lancerLeSortGaranti(get, set, caster, target, spell.id)) env.get().ecrireAuJournal(line, env.porteurId);
-      } else tablesPosees().lancerLeSort(get, set, caster, target, spell.id);
-      libererLesPnjsHeberges(get, set);
-    },
-    // Un PNJ de la scène incante de sa fiche : un sort que son profil imprime (`sortsImprimes`), sinon un sort des listes
-    // qu'elle ouvre (`refusDesSortsChoisis`) ; son Talent se juge à l'incantation (`refusDuLancer`).
-    refs: (e, ctx) => {
-      const lanceur = e.caster.kind === 'entite' ? e.caster.entityId.id : undefined;
-      if (lanceur === undefined || !ctx.entityIds.has(lanceur)) return [];
-      const npc = ctx.npcSheet(lanceur);
-      if (!npc) return [{ level: 'error', message: `Incanter → le PNJ « ${lanceur} » n'a aucune fiche (ni réf de bestiaire, ni profil, ni preset)` }];
-      const cat = catalogueDu(ctx);
-      const imprimes = sortsImprimes(npc.porteurDeFiche, cat);
-      const refus = !imprimes
-        ? refusDesSortsChoisis(npc, [e.spell.id], cat) ?? null
-        : imprimes.includes(e.spell.id)
-          ? undefined
-          : { motif: 'horsImprimes', sort: { id: e.spell.id } } as const;
-      return refus ? [{ level: 'error', message: `Incanter → le PNJ « ${lanceur} » : ${humanizeRefus(refus, cat)}` }] : [];
-    },
-  },
-
-  // ── Tests ──────────────────────────────────────────────────────────────
-  extendedTest: {
-    group: 'Tests', label: libelleEffet('extendedTest'), icon: 'interface/cle',
-    make: (cat) => ({ type: 'extendedTest', skill: { id: 'crochetage' }, difficulty: 'intermediaire', label: 'Crocheter la serrure', drCible: 5, flag: '', stake: enjeuDuTestEtendu(cat) }),
-    refusDOuverture: (e, s, porteurId) => { const groupe = candidatsDuTestEtendu(s, e, { porteurId }); return 'refus' in groupe ? groupe.refus : null; },
-    apply: (e, env) => ouvrirLeTestEtenduDuGroupe(env.get, e, {}, env.porteurId),
-  },
-  forceDoor: {
-    group: 'Tests', label: libelleEffet('forceDoor'), icon: 'action/enfoncer',
-    make: () => ({ type: 'forceDoor', label: t('eff.defaut.porte'), doorBE: 3, doorB: 10, flag: '' }),
-    refusDOuverture: (_e, s) => (enfonceursDeLaPorte(s).length ? null : { motif: 'sansHerosVivant' }),
-    apply: (e, env) => {
-      // Enfoncer une PORTE/objet à plusieurs (EDO Append. 2) : tout le groupe vivant frappe.
-      const heroes = enfonceursDeLaPorte(env.get());
-      if (!heroes.length) return;
-      env.get().enfoncerLaPorte({ label: e.label, doorBE: e.doorBE, doorB: e.doorB, rounds: e.rounds, heroIds: heroes, flag: e.flag });
-    },
-  },
+  ...EFFETS_DU_LIEU,
 };
 
 /**
@@ -1660,10 +489,9 @@ export function solderLesObjectifs(get: Get, set: SetFn, soldes: readonly Object
     const du = beneficiaire ? o.montantAuSolde ?? 0 : 0;
     const paye = o.poseur === undefined ? du : Math.min(du, toBrass(bourseDeLaCotisation(s, cotisationQuiPaieLeHeros(s, o.poseur, beneficiaire?.id))));
     if (beneficiaire && paye > 0) {
-      const debits = o.poseur === undefined ? {} : payerUnHerosDeLaCompagnie(get, set, o.poseur, beneficiaire.id, fromBrass(paye), 'gages') ?? {};
-      if (o.poseur === undefined) creditBourse(get, set, beneficiaire.id, fromBrass(paye));
       const source = { libelle: titrePublic(o) };
-      get().ecrireAuJournal([...faitsDuMouvement(get(), debits, -1, source), ...faitsDuMouvement(get(), { [beneficiaire.id]: fromBrass(paye) }, 1, source)], porteuse);
+      get().ecrireAuJournal(o.poseur === undefined ? creditBourse(get, set, beneficiaire.id, fromBrass(paye), source)
+        : garanti(payerUnHerosDeLaCompagnie(get, set, o.poseur, beneficiaire.id, fromBrass(paye), { motif: 'gages', source }), o.id, 'récompense que la bourse du poseur couvre'), porteuse);
       if (!(o.porteur && 'heros' in o.porteur)) get().ecrireAuJournal(partagerLeGain(get, set, beneficiaire.id, toBrass(bourseOf(beneficiaire))), porteuse);
     }
     if (o.secret) continue;

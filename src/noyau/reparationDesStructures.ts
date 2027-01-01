@@ -2,6 +2,10 @@
  * RÉPARER UNE STRUCTURE au calme : le Test du Métier de sa matière, ses heures de travail, réussi ou non, puis les Blessures que la réussite
  * lui rend, chaque dé à la porte. Dans le feu du combat, le geste qu'elle offre (`gesteDeReparation`). AA 77 l.38-41
  */
+import { jouerFlowEntier } from './effets/marche';
+import { groupeDUnSeul } from './jetDeGroupe';
+import { dieStep } from './etapesSansTest';
+import { accueilDuMonde } from './sequenceOuverte';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { formatDice } from '../engine/dice';
 import { entreeDeCompte } from '../engine/journal';
@@ -11,13 +15,12 @@ import { travauxSur } from '../engine/reparationDesStructures';
 import type { Combatant } from '../engine/types';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
-import { accueilDuMonde, pushStep } from './cascade';
-import { jouerFlowEntier } from './effets/marche';
+import { pushStep } from './cascade';
 import type { Get, Set } from './flowTypes';
 import { usurerLesStructures } from './monde/scene';
 import { structuresDressees } from './monde/structuresDeLaScene';
 import type { CascadeStep } from './pendings/cascade';
-import { dieStep, groupeDUnSeul, idDansLaSequence, monoStep, ouvrirLEtape } from './rollSeam';
+import { idDansLaSequence, monoStep, ouvrirLEtape } from './rollSeam';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */

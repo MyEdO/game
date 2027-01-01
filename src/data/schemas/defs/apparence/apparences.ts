@@ -15,7 +15,12 @@
  */
 import { z } from 'zod';
 import { document } from '../../grammaire/document';
-import { affinerAvecCatalogues, ref, refs, refTypee } from '../../grammaire/ref';
+import {
+  ref,
+  refs,
+  refTypee,
+} from '../../grammaire/ref';
+import { affinerAvecCatalogues } from '../../grammaire/raffinement';
 import { RACINE_D_APPARENCE } from '../../grammaire/sousListes';
 import { enumNomme, maniementSchema } from '../../grammaire/valeurs/enums';
 
@@ -57,7 +62,6 @@ const doc = document(
   {
     codex: {
       exempt: {
-        kind: 'vocabulaire-app-interne',
         raison:
           'registre des racines d’identité et des variantes d’apparence des objets, édité dans `src/data/apparences.json`',
       },

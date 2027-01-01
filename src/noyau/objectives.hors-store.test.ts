@@ -2,9 +2,9 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { applyEffects } from './effets/effets';
 import { resetFields } from './stateFields';
-import { etatInitialDuJeu } from './etat';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
 import { entreeDePiste } from '../engine/journal';
+import { etatInitialDuJeu } from './etatInitial';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });

@@ -6,7 +6,7 @@
 import { describe, expect, it } from 'vitest';
 import { bibliothequeDe, composer, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, idDeFixtureSousCatalogue, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import { combatValue } from '../engine/combat';
+import { combatValue } from '../engine/modeDeCombat';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { conjureFormOptions } from '../engine/conjuredWeapons';
 import { competencesDeCarriere, poolDuJoker } from '../engine/character';

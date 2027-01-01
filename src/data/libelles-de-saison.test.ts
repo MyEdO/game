@@ -3,7 +3,7 @@
  *
  * La doctrine du dépôt (AGENTS.md, « toute LOGIQUE est keyée par id STABLE, le `label` est de
  * l'AFFICHAGE ») : le libellé est authoré (`weather.json › saisons[].label`, éditable au Codex) et se
- * lit par `seasonLabel(id)` (`src/data/index.ts`), au même patron que `specLabel`/`refLabel`. Une
+ * lit par `libelleDe('weather', id, cat)`. Une
  * carte id→libellé en code fait ÉCRAN à la donnée : renommer au Codex ne changerait rien à l'écran.
  *
  * Ce que ce volet garde : aucun libellé de saison écrit EN DUR dans le code de production.
@@ -14,7 +14,7 @@
  */
 import { describe, it, expect } from 'vitest';
 import { readCorpus } from '../../scripts/guards/lib/sourceCorpus.mjs';
-import { weather, seasonLabel } from './index';
+import { weather } from './index';
 import { setDataset } from './overrides';
 import { saisonSchema } from './schemas/grammaire/valeurs/meteo';
 import { choixDuNoeud } from '../noyau/codex/editFields';
@@ -26,7 +26,7 @@ const LIBELLES = weather.map((s) => s.label);
 const estCommentaire = (ligne: string) => /^\s*(\/\/|\/\*|\*)/.test(ligne);
 
 describe('libellés de saison — une SOURCE, la donnée (#1659)', () => {
-  it('un libellé renommé au Compendium se relit au `select` de saison et à `seasonLabel`', () => {
+  it('un libellé renommé au Compendium se relit au `select` de saison', () => {
     const initiales = structuredClone(weather);
     try {
       for (const saison of initiales.filter((s) => s.debut)) {
@@ -34,20 +34,14 @@ describe('libellés de saison — une SOURCE, la donnée (#1659)', () => {
         setDataset('weather', initiales.map((s) => s.id === saison.id ? { ...s, label: nouveauNom } : s));
         const duCalendrier = saisonSchema.safeParse(saison.id).success;
         expect(choixDuNoeud(saisonSchema)?.find((c) => c.valeur === saison.id)?.libelle, 'le `select` n’offre que les saisons du calendrier').toBe(duCalendrier ? nouveauNom : undefined);
-        expect(seasonLabel(saison.id)).toBe(nouveauNom);
       }
     } finally {
       setDataset('weather', initiales);
     }
   });
 
-  it('`seasonLabel` résout chaque saison par son id STABLE, celles du calendrier comprises', () => {
+  it('la table de météo porte chaque saison du calendrier', () => {
     expect(weather.filter((s) => s.debut).map((s) => s.id)).toEqual(expect.arrayContaining([...saisonSchema.options]));
-    for (const s of weather) expect(seasonLabel(s.id)).toBe(s.label);
-  });
-
-  it('une saison INCONNUE est NOMMÉE, jamais rendue en silence', () => {
-    expect(seasonLabel('vendemiaire')).toContain('vendemiaire');
   });
 
   it('aucun libellé de saison écrit EN DUR dans le code de production', () => {
@@ -60,7 +54,7 @@ describe('libellés de saison — une SOURCE, la donnée (#1659)', () => {
     }
     expect(
       sites,
-      'un libellé de saison est écrit en dur : il vit dans `weather.json › saisons[].label` et se lit par `seasonLabel(id)` (`src/data/index.ts`) — une table d’écran en fait un second gisement, que la traduction et l’édition au Codex ne suivent pas.',
+      'un libellé de saison est écrit en dur : il vit dans `weather.json › saisons[].label` et se lit par `libelleDe` — une table d’écran en fait un second gisement, que la traduction et l’édition au Codex ne suivent pas.',
     ).toEqual([]);
   });
 });

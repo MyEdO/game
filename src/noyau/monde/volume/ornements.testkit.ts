@@ -6,10 +6,9 @@
  * dehors, au bord de la rue.
  */
 import type { RectDeCases } from '../../../data/schemas/grammaire/valeurs/plan';
-import {
-  emptyScene, type BuildingMass, type FacadeFeature, type Scene, type SceneEntity, type WallSeg,
-} from '../scene';
+import { type BuildingMass, type FacadeFeature, type Scene, type SceneEntity, type WallSeg } from '../scene';
 import { nappeKey } from './toits';
+import { emptyScene } from '../sceneNeuve';
 
 /** L'apparence de la façade de la chapelle. */
 export const FACADE = 'auberge-relais-imperiale';

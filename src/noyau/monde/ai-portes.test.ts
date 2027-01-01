@@ -4,7 +4,9 @@ import { blessuresDeBase, blessuresSurLeProfil } from '../../engine/combattantDe
 import type { Combatant, Weapon } from '../../engine/types';
 import { chooseEnemyAction } from './ai';
 import type { EnemyTurnInput } from './ai/contrat';
-import { emptyScene, setDoorOpen, type Scene } from './scene';
+import { type Scene } from './scene';
+import { setDoorOpen } from './gestesDePorte';
+import { emptyScene } from './sceneNeuve';
 
 /**
  * Les portes de l'IA sur une carte à cases (#7605) : sans route vers aucun adversaire, elle va à la première porte fermée

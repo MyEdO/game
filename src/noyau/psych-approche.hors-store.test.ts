@@ -2,8 +2,8 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { createHero } from '../engine/character';
-import { testScene } from '../scenes/test-fixture';
-import { cliquerSurLeCombattant } from './combatOrParty';
+import { testScene } from '../scenes/scene.testkit';
+import { cliquerSurLeCombattant } from './combatOrParty.testkit';
 import { approachFearTrigger } from './combat/tourPilote';
 import { openRoundStartPsych } from './combat/psychologie';
 import { itemFromTrappingById } from '../engine/items/gabarit';
@@ -16,6 +16,7 @@ import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import { testDeRegle } from '../engine/reglesChiffrees';
 import { nomDe } from '../engine/nom';
 import { attaqueEnCours } from './combat/attaqueEnCours';
+import { poserLInventaire } from '../engine/items/pose';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 
 const CAT = catalogueDuBanc();
@@ -59,7 +60,7 @@ describe('Approche sous Peur (store)', () => {
     }, CAT);
     const narratif = { ...emptyNarratif(), objets: [sceau] };
     const item = { ...itemFromTrappingById(sceau.id, idsDeTest, objetDuNarratif(narratif))!, equipped: true };
-    E.items = [item];
+    poserLInventaire(E, [item]);
     H.psychState = [];
     H.psychTraits = parsePsychTraits([{ id: 'effraye', arg: groupe }]).psychTraits;
     banc.setState({ campaignNarratif: narratif, pendingCascade: null });
@@ -121,7 +122,7 @@ describe('Approche sous Peur (store)', () => {
     expect(pdv().conditions.some((etat) => etat.id === 'brise')).toBe(true);
 
     const porteur = banc.getState().battle!.combatants.find((c) => c.id === E.id)!;
-    porteur.items = [{ ...item, equipped: false }];
+    poserLInventaire(porteur, [{ ...item, equipped: false }]);
     approachFearTrigger(banc.getState, banc.setState, porteur, { x: 15, y: 10 }, { x: 12, y: 10 });
     expect(banc.getState().pendingCascade).toBeNull();
   });

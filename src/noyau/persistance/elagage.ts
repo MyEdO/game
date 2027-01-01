@@ -6,13 +6,13 @@
  * dérive du registre ; seul un changement de FORMAT le jette (`hote/sauvegardes.ts`, `hote/roster.ts`).
  *
  * SEUL juge de ce qui se refuse : `refusDesSurcharges` (`engine/policy`) pour les surcharges, `etatsPortesInconnus`
- * (`engine/conditions`) pour les États portés, `ciblesPsyInconnues` (`engine/psychology`) pour les Cibles de Traits
+ * (`engine/conditions`) pour les États portés, `ciblesPsyInconnues` (`engine/psych/ciblesAcquises`) pour les Cibles de Traits
  * psychologiques. Aucun chargeur n'en garde de copie.
  */
 import { elanLu } from '../../engine/elan';
 import { refusDesSurcharges, type RuleValue } from '../../engine/policy';
-import { etatsPortesInconnus } from '../../engine/conditions';
-import { ciblesPsyInconnues, sansCiblesPsyInconnues } from '../../engine/psychology';
+import { etatsPortesInconnus } from '../../engine/pionsDEtat';
+import { ciblesPsyInconnues, sansCiblesPsyInconnues } from '../../engine/psych/ciblesAcquises';
 import type { EntreeDuJournal } from '../../engine/journal';
 import type { Combatant, ConditionInstance, ItemInstance, QualityInstance, Weapon } from '../../engine/types';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';

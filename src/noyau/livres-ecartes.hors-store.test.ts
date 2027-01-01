@@ -19,8 +19,8 @@ import { trappingsEnVente } from '../data/schemas/catalogue/objets';
 import { uniteAchetableSchema } from '../data/schemas/grammaire/offreDuMarchand';
 import { unitIdsOfKind } from '../engine/articles';
 import { OPTIONAL_RULES } from '../engine/policy';
-import { carrieresOffertes, carrieresDeLEspece, especesOffertes, newDraft, rangeesDuTirageDEspece, withSpecies } from './creation/brouillon';
 import { livresAuChoix, livresEcartesAvec } from './livresAuChoix';
+import { carrieresOffertes, carrieresDeLEspece, especesOffertes, newDraft, rangeesDuTirageDEspece, withSpecies } from './creation/tiragesDuBrouillon';
 
 const sous = (c: Partial<Composition>): Catalogue => composer(BIBLIOTHEQUE, { regles: {}, ...c });
 const NU = sous({});

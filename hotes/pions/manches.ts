@@ -1,5 +1,5 @@
 /** Les bras d'une figurine en segments : leurs plis nus, et leurs manches à chaque coupe. */
-import type { piecesDessineesPortees } from '../../src/hote/projection';
+import type { piecesDessineesPortees } from '../../src/hote/figurinesEnVue';
 import { assombrir, ENCRE, n, p, trait } from './trace';
 
 /** Un bras : son épaule, son coude et son poing, chacun avec son rayon. */

@@ -7,6 +7,7 @@
 import type { Id } from '../data/schemas/grammaire/ref';
 import type { IdDeLieu } from '../lib/idDeLieu';
 
+/** L'importance d'une faveur due. */
 export type FavorLevel = 'mineure' | 'majeure' | 'importante';
 
 /** Les niveaux de Faveur, du moindre au plus haut. LDB 23 l.143-149 */

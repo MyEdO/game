@@ -35,16 +35,22 @@ import type { RefASpecialisation } from '../data/schemas/grammaire/ref';
 import { garanti } from '../lib/garanti';
 import { t } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
-import type { RaisonDuRefus } from './journal';
+import type { RaisonDuRefus } from './raisonsDuRefus';
 import type { Coeur } from './modeleDeProgression';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 
 // Bonus de PX des choix aléatoires acceptés.
+/** Les PX d'une espèce tirée et gardée. */
 export const XP_SPECIES_ACCEPTED = 20; // LDB 04 l.91
+/** Les PX d'une Carrière gardée au premier tirage. */
 export const XP_CAREER_FIRST = 50; // LDB 05 l.210
-export const XP_CAREER_TOP3 = 25; // LDB 05 l.211
+/** PX d'une Carrière prise parmi trois tirées. LDB 05 l.211 */
+export const XP_CAREER_TOP3 = 25;
+/** Les PX des Caractéristiques tirées et gardées dans leur ordre. */
 export const XP_CHARS_KEPT = 50; // LDB 06 l.21
+/** Les PX des Caractéristiques tirées puis réparties au choix. */
 export const XP_CHARS_REASSIGNED = 25; // LDB 06 l.23
+/** Les PX d'un signe astral tiré et gardé. */
 export const XP_STAR_ROLLED = 25; // ADE II 18 l.9 (signe astral tiré et accepté)
 
 /** Une rangée du Tableau des Races aléatoires : sa fourchette, l'espèce nominale de sa race puis les autres

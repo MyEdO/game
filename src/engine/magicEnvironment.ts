@@ -7,7 +7,7 @@
  * phénomène ne coûte pas une ligne de moteur. Un palier ou un phénomène que sa donnée soumet à une règle
  * optionnelle (`gatedByRule`) ne joue que sous elle (`ouvertParSaRegle`).
  *
- * Consommateurs : `castTestDRModsInconditionnels`, `environmentWidensCrit`, `environmentNIMods`, `favoriDuFlux` (`engine/magic.ts`).
+ * Consommateurs : `castTestDRModsInconditionnels`, `environmentWidensCrit`, `environmentNIMods`, `favoriDuFlux` (`engine/magic.ts`, `engine/testDeMagie.ts`).
  * Le CONTEXTE (`MagicEnvironment`) est fourni par l'appelant, comme `WindContext` : le moteur pur ne
  * connaît ni la scène ni le calendrier.
  */
@@ -20,7 +20,7 @@ import { estMagieDuChaos } from './combatFeatures/dispatch';
 import { isPrayerFamily } from './combatFeatures/types';
 import { auDomaineDuLancement } from './grimoire';
 import { conditionLockCtx } from './actorView';
-import { evalCondition } from './flowCore';
+import { evalCondition } from './conditionsDuFlux';
 import { findSaturationLevelById, findArcanePhenomenonById, findArcaneTableById } from '../data/schemas/catalogue/arcanePhenomena';
 import type { CastingNumberMod } from './castingNumber';
 import type { PorteurDeChiffres } from './contrecoup';

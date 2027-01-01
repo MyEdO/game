@@ -12,15 +12,15 @@ import { SANS_TEST } from '../engine/sortsDuPnj';
 import type { Combatant, ItemInstance, ShipPoste, Weapon, WeaponLoadout } from '../engine/types';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
-import type { ContexteDOffre } from './actionRegistry';
 import type { SecoursALaCoque } from './combat/secoursALaCoque';
-import type { AttackOption } from './combatManeuvers';
 import { offreDeDefense } from './combat/choixDeDefense';
 import type { runesDormantesDe } from './defautsDeRune';
 import type { IdDeCompetence, IdDeCondition } from './designations';
 import { nomDuCritique } from './reparationEnRoute';
 import type { StationAPrendre } from './stationABord';
 import { libelleDeLUsage } from './verdictDeConsommation';
+import type { ContexteDOffre } from './gestesOfferts';
+import type { AttackOption } from './effetsDeManoeuvre';
 
 /** Une manœuvre sur soi à offrir, ou celle qui mène un engin sur le tracé `trace` (`tracesAOffrir`). */
 export type ManoeuvreSurSoi = EntreeDuDataset<'maneuvers'> & { trace?: string };

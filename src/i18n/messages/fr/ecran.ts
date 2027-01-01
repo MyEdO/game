@@ -818,7 +818,7 @@ export const ecran = {
   'ecran.statbloc.prieres': 'Prières',
   'ecran.statbloc.possessions': 'Possessions',
   // Les Augmentations et les achats de la fiche d'un membre du groupe ou de sa bête, et les PX qu'elle reçoit
-  // (`achatsDuHeros`, `donDePx`, `src/hote/fiche.ts`).
+  // (`achatsDuHeros`, `donDePx`, `src/hote/enTeteDeLaFiche.ts`).
   'ecran.progression.seDefaire': 'Se défaire du Talent {talent}',
   'ecran.progression.seDefaireSousLaColere': 'Se défaire du Talent {talent}, contre la Colère des dieux',
   'ecran.progression.mainSecondaire': 'Rééduquer la main secondaire, rang {rang} — malus actuel {malus}',
@@ -1037,7 +1037,6 @@ export const ecran = {
   'ecran.editeur.lieu.marcheNeuf': 'Marché neuf',
   'ecran.editeur.document.carte': 'Carte du monde',
   'ecran.editeur.document.narratif': 'Narratif',
-  'ecran.editeur.document.projet': 'Réglages du projet',
   'ecran.editeur.narratif.affaireNeuve': 'Nouvelle affaire',
   'ecran.editeur.narratif.indiceNeuf': 'Nouvel indice',
   'ecran.editeur.narratif.documentNeuf': 'Nouveau document',
@@ -1502,7 +1501,6 @@ export const ecran = {
   'ecran.editeur.calque.charger': 'Charger une planche…',
   'ecran.editeur.calque.remplacer': 'Remplacer la planche…',
   'ecran.editeur.calque.chargement': 'Choisissez l’image de la planche.',
-  'ecran.editeur.calque.chargement.enCours': 'Une planche se charge',
   'ecran.editeur.calque.ecartes': 'Calques d’un autre format : ils ont été retirés.',
   'ecran.editeur.calque.visible': 'Visible',
   'ecran.editeur.calque.position': 'Position',
@@ -1529,7 +1527,7 @@ export const ecran = {
   'ecran.editeur.calque.carte.tile1': 'Cliquez le point de la carte qui correspond à ce point',
   'ecran.editeur.calque.carte.image2': 'Cliquez un 2ᵉ point repérable sur l’image, loin du premier',
   'ecran.editeur.calque.carte.tile2': 'Cliquez le point de la carte qui correspond à ce 2ᵉ point',
-  // Qui tient la main d'une fenêtre (`ProprietaireDeLaFenetre`, `src/hote/projection.ts`), dit par l'hôte texte
+  // Qui tient la main d'une fenêtre (`ProprietaireDeLaFenetre`, `src/hote/formesDeLaProjection.ts`), dit par l'hôte texte
   // (`hotes/texte/vue.ts`) : sans propriétaire, à tous les sièges, à un porteur que l'état ne nomme pas.
   'ecran.proprietaire.aucun': 'l’hôte',
   'ecran.proprietaire.tous': 'tous',
@@ -2746,7 +2744,6 @@ export const ecran = {
   'ecran.accueil.atelier': 'Atelier',
   'ecran.accueil.editeur': 'Éditeur',
   'ecran.accueil.compendium': 'Compendium',
-  'ecran.partie.quitter': 'Quitter la partie',
   'ecran.partie.taille': 'Taille : {taille}',
   'ecran.partie.taille.petite': 'petite',
   'ecran.partie.taille.moyenne': 'moyenne',

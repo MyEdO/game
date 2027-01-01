@@ -11,7 +11,6 @@ import {
   CharKey,
   CHAR_LABELS,
   estCharKey,
-  montantAffiche,
   verser,
   type Difficulty,
   type LigneDeDR,
@@ -28,7 +27,7 @@ import { refLabel } from '../data/schemas/catalogue/libelles';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { garanti } from '../lib/garanti';
 import { collectionDuCatalogue, entreeDe, regleActive, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
-import type { QuoiRefuse, RefusNonTentable } from './journal';
+import type { QuoiRefuse, RefusNonTentable } from './raisonsDuRefus';
 import { itemCapability } from './capabilities';
 import { effectiveChar, bonusDe } from './characteristics';
 import { assistBonus, avecSource, contexteDuJet, type Cible, type ContexteDuJet } from './tests';
@@ -37,12 +36,12 @@ import {
   testStatePenaltyParts,
   activeCharTestMod,
   activeCharTestModParts,
-  passivePartLine,
   conditionGating,
   isMovementSkill,
-  isOutOfAction,
   type EtatTestCtx,
-} from './conditions';
+} from './porteeDUnTest';
+import { passivePartLine } from './conditions';
+import { isOutOfAction } from './poseDesEtats';
 import { sansEsquive } from './jambes';
 import { peutLancerLeTest } from './structures';
 import {
@@ -62,12 +61,8 @@ import type { ModLine } from './combat';
 import { buildActorView } from './actorView';
 import type { MenaceId } from './menace';
 import type { JugeDesConditions } from './talentsPossedes';
-import {
-  evalCondition,
-  type ConditionCtx,
-  type FlowTest,
-  type ActorView,
-} from './flowCore';
+import { evalCondition, type ConditionCtx, type ActorView } from './conditionsDuFlux';
+import { type FlowTest } from './flowCore';
 import { valeurSansTirage } from './formule';
 import { REGLE_DU_STATUT, type CibleEnVue } from './ruleRefs';
 import { ligneDeRegle, premiereLigne, rangeesDeRegle, refDeRegle } from './reglesChiffrees';
@@ -284,6 +279,7 @@ type PorteeDuSujet = Pick<EtatTestCtx, 'disease' | 'contexte' | 'psych' | 'vsGro
 /** Les Groupes de qui fait face au Test : ceux qu'il déclare (`vsGroups`), sinon ceux que laisse voir la fiche de l'`adversaire`. MDG 34 l.56 */
 export const groupesEnFace = ({ vsGroups, adversaire }: Pick<PorteeDuSujet, 'vsGroups' | 'adversaire'>, cat: Catalogue): readonly string[] | undefined =>
   vsGroups ?? (adversaire && groupesPercus(adversaire, cat));
+/** La portée d'un sujet au format du contexte de Test, les Groupes et l'id de son adversaire compris. */
 export const porteeDuSujet = ({ disease, contexte, psych, vsGroups, vsCulte, psychGroups, domaine, menace, autrePartie, adversaire, vsStatus, competenceAdverse, monde, etat, auToucher }: PorteeDuSujet, cat: Catalogue): EtatTestCtx =>
   ({ disease, contexte, psych, vsGroups: groupesEnFace({ vsGroups, adversaire }, cat), vsCulte, psychGroups, domaine, menace, autrePartie: adversaire?.id ?? autrePartie, vsStatus, competenceAdverse, monde, etat, auToucher });
 
@@ -291,6 +287,7 @@ export const porteeDuSujet = ({ disease, contexte, psych, vsGroups, vsCulte, psy
 export const contexteDuSujet = (sujet: ContexteDuJet & Pick<PorteeDuSujet, 'adversaire'>, cat: Catalogue): ContexteDuJet =>
   contexteDuJet({ ...sujet, vsGroups: groupesEnFace(sujet, cat), autrePartie: sujet.adversaire?.id ?? sujet.autrePartie });
 
+/** Un sujet de jet, avec la portée et les modificateurs de son Test. */
 export type SujetContextualise = SujetDuJet & PorteeDuSujet & Pick<FlowTest, 'modificateurs' | 'value'> & Pick<JetDeTest, 'arme' | 'enDefense'>;
 
 /** Le membre de `membres` à la plus faible, à la meilleure, ou à la plus proche de la moyenne des valeurs de Test au
@@ -591,23 +588,6 @@ function doublee(ligne: LigneDeModificateur): LigneDeModificateur {
 function sansPenalite(ligne: LigneDeModificateur): LigneDeModificateur {
   if ('value' in ligne) return { ...ligne, value: Math.max(0, ligne.value) };
   return 'dr' in ligne ? { ...ligne, dr: Math.max(0, ligne.dr) } : ligne;
-}
-
-/** Pénalité de Sociabilité en valeur des Traits psy ciblés de `tester` envers la source `envers` — cumulable. */
-export function socialPsychMod(tester: Combatant, envers: SourcePsy, cat: Catalogue = catalogueDuProcessus()): number {
-  return socialPsychLines(tester, envers, cat).reduce((sum, l) => sum + l.value, 0);
-}
-
-/** Les lignes en valeur de `modificateursSociauxPsy`, que le monteur de jet reçoit fondues (`dansLaValeur`). */
-export function socialPsychLines(tester: Combatant, envers: SourcePsy, cat: Catalogue = catalogueDuProcessus()): ModLine[] {
-  return modificateursSociauxPsy(tester, envers, cat).mods;
-}
-
-/** Libellé lisible du malus psy social (pour la modale de Test), ou undefined si aucun. Ex. « Animosité −20 ». */
-export function socialPsychLabel(tester: Combatant, envers: SourcePsy, cat: Catalogue = catalogueDuProcessus()): string | undefined {
-  const m = modificateursSociauxPsy(tester, envers, cat);
-  const parts = [...m.mods, ...m.modsDR, ...m.sources].map((l) => `${l.label} ${montantAffiche(l)}`);
-  return parts.length ? parts.join(' · ') : undefined;
 }
 
 /** Un Test (compétence ou caractéristique) relève-t-il de la **Sociabilité** (LDB 21 : malus psy −20/−10) ?

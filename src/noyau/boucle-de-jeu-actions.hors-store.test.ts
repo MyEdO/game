@@ -6,14 +6,14 @@ import { TESTE_DE_TEST } from './cascade.testkit';
 import { flowFromEffects } from './monde/flow';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import { createHero } from '../engine/character';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { projeterLesEtats } from '../engine/conditions';
 import { advanceTurn } from './combat/passageDuTour';
 import { computeMoveReach } from './combat/deplacement';
 import { mountUp } from './mount';
-import { combatValue } from '../engine/combat';
+import { combatValue } from '../engine/modeDeCombat';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
-import { cliquerSurLeCombattant } from './combatOrParty';
+import { cliquerSurLeCombattant } from './combatOrParty.testkit';
 import { texteRedige } from '../hote/journal.testkit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { PASSE } from './laissezPasser.testkit';
@@ -25,6 +25,7 @@ import { attaquePosee, lancerLAttaque } from './attaque.testkit';
 import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';
 import { incantationEnCours } from './etapeDIncantation';
 import { banc, poserLeBancDeJeu } from './boucleDeJeu.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
 
 poserLeBancDeJeu();
 
@@ -317,7 +318,7 @@ describe('Actions de combat au banc : incanter, attaquer, défendre, charger', (
     let st = banc.getState();
     const H = st.battle!.combatants.find((c) => c.camp === 'groupe')!;
     const E = st.battle!.combatants.find((c) => c.camp === 'ennemis')!;
-    E.wounds = blessuresDeBase(99, 99, E); // survit à la touche → le lien d'engagement reste observable
+    poserLesBlessures(E, blessuresDeBase(99, 99, E)); // survit à la touche → le lien d'engagement reste observable
     H.pos = { x: E.pos!.x - 1, y: E.pos!.y };
     const turn = st.battle!.order.indexOf(H.id);
     banc.setState({ battle: { ...st.battle!, turn, action: null, movementUsed: 99, movedPreAction: false, acted: false } });

@@ -9,7 +9,9 @@ import type { OpsCtx } from '../../engine/ops/contexte';
 import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
 import type { Applique } from '../../engine/faits';
 import { constaterDeces } from '../../engine/fortune';
-import { perdreUnMembreDuBord, porteursABord } from '../shipCrew';
+import { perdreUnMembreDuBord } from '../shipCrew';
+import { porteursABord } from '../conseilDeBord';
+import type { PorteurABord } from '../conseilDeBord';
 import {
   noterLaBlessure,
   blessureDuMembre,
@@ -19,12 +21,11 @@ import {
 } from '../registresDuBord';
 import { actorIn } from '../monde/combatants';
 import { comptePorteursDeSuite } from './suites';
-import type { PorteurABord } from '../shipCrew';
 import { suffocationTick } from '../../engine/suffocation';
 import { avecLesDus, bandeDeContraction, ouvrirLesEpreuves } from '../maladiesALaPorte';
 import { contractDiseaseOnce } from '../../engine/disease';
 import { exposerALaMaladie } from '../../engine/expositionDeMaladie';
-import { contagionsDues } from '../combat/finDeCombat';
+import { contagionsDues } from '../combat/contagionsDeFin';
 import { dayIndex } from '../../engine/clock';
 import type { EffectOp, CibleDeRole } from '../../engine/flowCore';
 import { openBand, sourceDeLaGraine } from '../rollSeam';

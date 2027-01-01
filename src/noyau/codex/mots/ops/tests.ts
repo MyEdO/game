@@ -12,7 +12,7 @@ import { D10_AU_MOINS, formatWardSave } from '../../../../engine/traits/dispatch
 import { CHAR_LABELS, libelleDeDifficulte, montantAffiche } from '../../../../engine/types';
 import { coeurDeLaPartie } from '../../../../data/schemas/catalogue/catalogue';
 import { difficultySchema } from '../../../../data/schemas/grammaire/valeurs/difficulte';
-import { designeLArgument } from '../../../../engine/flowCore';
+import { designeLArgument } from '../../../../engine/conditionsDuFlux';
 import { senseSchema } from '../../../../data/schemas/grammaire/mecanique/valeursDOp';
 import { humanizeCondition } from '../conditions';
 import type { MotsDesOps } from '../../humanize';

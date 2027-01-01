@@ -16,6 +16,7 @@ import type { RelanceOfferte } from './tests';
 import type { ActiveEffect, Combatant, ContexteDeTest } from './types';
 import { effetsAgissants } from './suspension';
 
+/** Un drapeau qu'un effet actif pose sur son porteur, lu par `hasActiveFlag`. */
 export type ActiveFlag = 'freeReroll' | 'ignoreStatePenalties' | 'sansEffetDEtat' | 'suffocates' | 'noBreath' | 'noHunger' | 'maladresseIgnoree' | 'premierCoupAmorti' | 'mortSuspendue' | 'vivresAssures' | 'eauAssuree' | 'penalitesDeStatutIgnorees' | 'critiqueFatal' | 'deuxJetsUneFois';
 
 /** Le combattant porte-t-il un effet actif avec ce drapeau ? */
@@ -70,12 +71,6 @@ export const relanceVautApres = (r: RelanceOfferte | undefined, echec: boolean):
 /** La relance de l'attaque de portée `portee` qui manque `cible`, offerte par un effet qu'elle porte. HEPG 42 l.65 */
 export const relanceContre = (cible: Combatant, portee: 'melee' | 'distance'): boolean =>
   effetsAgissants(cible).some((e) => e.relanceContreLui === portee);
-
-/** Relance gratuite disponible pour un Test de la Compétence `competence`, raté si `echec` (`relanceGratuite`) ? —
- *  null-safe, pour les modales. */
-export function freeRerollOf(c: Combatant | null | undefined, competence: string | undefined, echec: boolean, jet?: JetARelancer): boolean {
-  return !!c && relanceGratuite(c, competence, echec, jet) !== undefined;
-}
 
 /** Joue la relance gratuite `e` de `c` : éteinte, ou à cadence, jouée pour ce Round (`round`) ou laissée ouverte ; celle d'une table, sans réserve, laissée ouverte ; d'une réserve, retirée des `restantes`. Rend si
  *  elle s'est éteinte. PDTC 35 l.13 ; EDOC 104 l.90 */

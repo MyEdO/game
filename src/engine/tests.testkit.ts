@@ -3,7 +3,7 @@
  * non tentable (`EchecSansJet`, LDB 09 l.30) ou pas encore lancée le fait échouer nommément.
  */
 import { estJete, evaluateTest, cibleDuJetDeCombat, issueAgregee, type DR, type EchecSansJet, type JetDeTest, type Verdict } from './tests';
-import type { RollBreakdown } from './combat';
+import type { RollBreakdown } from './modeDeCombat';
 
 export function jete<T extends object>(r: T | EchecSansJet | null | undefined): Exclude<T, EchecSansJet> {
   if (!estJete(r)) throw new Error(r ? 'ligne non tentable : aucun dé tombé' : 'aucun dé tombé');

@@ -4,7 +4,7 @@ import { voileDuLieu } from '../meteoDuLieu';
 import type { Combatant } from '../../engine/types';
 import { actorIn, apresLeReport, inBattleId, porteurParId } from '../monde/combatants';
 import { testerLAnimosite } from '../cibleAcquise';
-import { ciblesDAnimositeAcquise } from '../../engine/psychology';
+import { ciblesDAnimositeAcquise } from '../../engine/psych/ciblesAcquises';
 import type { ChoixDesFenetres, CorpsDesChoix } from '../choixDesFenetres';
 import { touchActors } from '../combatOrParty';
 import { confierAuGeste, jouerLesClotures } from '../effets/suites';
@@ -39,7 +39,7 @@ import { atoutsAChoisir } from '../../engine/atoutsOptionnels';
 import { attackModesFor } from '../../engine/combatFeatures/dispatch';
 import { defenseEnv, tirImposeEnAttente } from './environnement';
 import { rederiveAttack } from './jetDAttaque';
-import { hydrateAttackTR } from '../../engine/combat';
+import { hydrateAttackTR } from '../../engine/modificateursDAttaque';
 import { localiserLeCritique } from './resolution';
 import type { CorpsDesReglages } from '../reglagesDuJet';
 import { fenetreDeDefense } from '../fenetreDeDefense';
@@ -49,7 +49,7 @@ import { catalogueDu } from '../../engine/catalogueDu';
 import { reactionsDuBouclier } from './porteBouclier';
 import type { JeuDuNoyau } from '../machinerieDuNoyau';
 import type { SoinDeclare, SoinPret } from '../pendings/soin';
-import type { RaisonDuRefus } from '../../engine/journal';
+import type { RaisonDuRefus } from '../../engine/raisonsDuRefus';
 import { parametresDuSoin, patientDuSoin, soinDeLActe, soinDeLEtape } from '../acteDeSoin';
 import { poserLeSoin } from '../etapeDuSoin';
 import { refusDeLaFourniture, refusDuModeDuSoin, refusDuSoigneur, refusDuTestDuSoin, soinDuTest, soinSousLActe, soinSousLaFourniture } from '../soin';
@@ -68,13 +68,9 @@ import {
   refusDuPasDeSurincantation,
 } from '../fenetreDIncantation';
 import { etapeDIncantationCourante, incantationCourante, incantationEnCours, reglerLIncantation } from '../etapeDIncantation';
-import {
-  centreDeLIA,
-  choixDuSortPermis,
-  ciblesDeLIncantation,
-  poserLeDomaineDeFocalisation,
-  surincantationRejugee,
-} from './incantation';
+import { centreDeLIA } from './poseDuSort';
+import { choixDuSortPermis, ciblesDeLIncantation, surincantationRejugee } from './incantation';
+import { poserLeDomaineDeFocalisation } from './etapesDuMage';
 import { capaciteDeCibles, candidatesDeLIncantation, spellSightOf } from './ciblesDeSurincantation';
 import { effectiveSpellOf, epreuveDue, overcastReset } from './surincantation';
 import { domainesEnAttente, estCapDePoussee, formesEnAttente, optionsDeSurincantationEnAttente } from '../reglagesDIncantation';
@@ -83,8 +79,14 @@ import { finirLIncantation, perdreDesBlessuresContreDR } from './jetDIncantation
 import { optionsPrises } from '../../engine/optionsDuLancement';
 import { abandonSequence, pasVersLAbandon } from '../sequenceCore';
 import { terminerLaCascade, validerLEtape } from './clotureDeLaCascade';
-import { passerDevant, pushStep, poserLaCourante, poserLaVoie, poserLesParticipants, setCascadeAmount, setCascadeChoice } from '../cascade';
-import { chansonsDuChanteur, etapeDeLaChanson } from '../shipCrew';
+import { passerDevant } from '../piloteDeCascade';
+import { poserLaCourante, setCascadeAmount, setCascadeChoice } from '../jetDeLEtape';
+import {
+  poserLaVoie,
+  poserLesParticipants,
+  pushStep,
+} from '../cascade';
+import { chansonsDuChanteur, etapeDeLaChanson } from '../conseilDeBord';
 import { poserLaChanson } from './chansonDeMarin';
 import { reglerLaDistance, reglerLeVirage } from './manoeuvreDuNavire';
 import { spendableAdvantage } from './advantagePool';
@@ -94,7 +96,7 @@ import { fermerLEnchainement } from './attaque';
 import { rendreLAction } from '../endTurnGuard';
 import type { SortiesDeFenetre } from '../sortieDeFenetre';
 import type { ValidationsDeFenetre } from '../validationDeFenetre';
-import { castAfterCrit } from '../../engine/magic';
+import { castAfterCrit } from '../../engine/testDeMagie';
 import { contreSortAttendu, pousserLeContreSort } from './contreSort';
 import { adversaireDuSortAcquis, eprouverLeSortAcquis } from './sortDetourne';
 import { ancreDuLanceur, deDuSortDu, pousserLEpreuve, pousserLeDeDuSort } from './lancer';

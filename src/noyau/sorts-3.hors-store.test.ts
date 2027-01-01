@@ -22,7 +22,7 @@ import { avecLaPosition } from './compagnies';
 import { lancerLeGesteOffert } from './consumableFlow';
 import { moveEnv } from './monde/combatGeometry';
 import { decorVise } from './monde/decorVise';
-import { emptyScene, leFeuBrule, type Scene, type SceneEntity } from './monde/scene';
+import { leFeuBrule, type Scene, type SceneEntity } from './monde/scene';
 import { reachable } from './monde/path';
 import { discTiles, sceneApresLeCombat, zonesEnJeu } from './monde/zones';
 import { echelleDe } from '../geometry/grid';
@@ -30,15 +30,21 @@ import { mountMovement } from './mount';
 import { ouvrirLeTourSuivant } from './ouvertureDuTour.testkit';
 import { constaterLesMisesHorsDeCombat } from './combat/finDeCombat';
 import { presencesRevelees } from './revelation';
-import { fireTriggers, type TriggerCtx } from './triggeredEffects';
+import { fireTriggers } from './declenchement';
+import { type TriggerCtx } from './triggeredEffects';
 import { yeuxDe } from './visionState';
 import { carteEcrite } from './worldMap';
 import { entreeDe, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { effectiveChar } from '../engine/characteristics';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { gestesDesEffets } from '../engine/gesteOffert';
-import { drDesEffets, drPassifs, hasCondition, inattaquable, poserLEtat, retirerLesPions, stacks, testStatePenaltyParts } from '../engine/conditions';
+import { drDesEffets, drPassifs, testStatePenaltyParts } from '../engine/porteeDUnTest';
+import {
+  hasCondition,
+  inattaquable,
+} from '../engine/conditions';
 import { isSpellActive } from '../engine/dispel';
+import { stacks } from '../engine/pionsDEtat';
 import { severiteDuPorteur } from '../engine/critical';
 import { effectiveMovement } from '../engine/encumbrance';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -60,6 +66,8 @@ import type { Combatant } from '../engine/types';
 import { texteAuJournal } from '../hote/journal';
 import { expositionsDues } from './corruptionFlow';
 import { PASSE } from './laissezPasser.testkit';
+import { emptyScene } from './monde/sceneNeuve';
+import { poserLEtat, retirerLesPions } from '../engine/poseDesEtats';
 
 const cat4 = catalogueDuBanc();
 type Coeur = '4e' | '5e';

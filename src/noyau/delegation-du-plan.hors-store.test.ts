@@ -14,12 +14,12 @@ import { appliquerLIntentionDUnSiege } from './intentionsDeSiege';
 import { ecrireActeur } from './monde/combatants';
 import { withBourseMoney } from '../engine/bourse';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { jouerPourLIA } from './cascade';
+import { jouerPourLIA } from './piloteDeCascade';
 import { acheterLesObjetsDuPlan, canalDuNoyau } from './delegationDuPlan';
 import { echoppesDInterlude } from './interlude/evenement';
 import { nomDe } from '../engine/nom';
 import { toMoney } from '../engine/money';
-import type { RaisonDuRefus } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { validerLeLotDeDes, lotOuvert } from './cargaison.testkit';
 
 let banc: Banc;

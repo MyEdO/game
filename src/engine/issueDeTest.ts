@@ -8,16 +8,15 @@ import { getTestPolicy } from './testPolicy';
 import {
   auDRRequis,
   estJete,
-  isDoubleRoll,
   issueAgregee,
   verdictNaturel,
-  verdictStupefiantAuDouble,
   type DR,
   type EchecSansJet,
   type JetPose,
   type Verdict,
-  type VerdictDuJet,
+  isDoubleRoll,
 } from './tests';
+import { verdictStupefiantAuDouble, type VerdictDuJet } from './paliersDeTest';
 
 declare const MARQUE_ISSUE: unique symbol;
 

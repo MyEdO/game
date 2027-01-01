@@ -3,14 +3,15 @@
 import { z } from 'zod';
 import { critiqueSurBlessuresSchema } from '../../grammaire/critiqueSurBlessures';
 import { document } from '../../grammaire/document';
-import { executeesDe } from '../../grammaire/mecanique/opsRecursives';
 import { refuserLesDes } from '../../grammaire/mecanique/valeursDOp';
 import { ecartsDeCouverture } from '../../grammaire/ecarts-de-couverture';
 import { enumNomme } from '../../grammaire/valeurs/enums';
-import { affinerAvecCatalogues, ref } from '../../grammaire/ref';
+import { ref } from '../../grammaire/ref';
+import { affinerAvecCatalogues } from '../../grammaire/raffinement';
 import { entreeDe } from '../../catalogue/catalogue';
 import { critiquesDeLaTable } from '../../catalogue/shipCriticals';
 import { feuDeCoqueSchema, souffleDeCoqueSchema, reparationsDeCoqueSchema, tablesDeChuteSchema, tirageDeCoqueSchema } from '../../grammaire/localisation';
+import { executeesDe } from '../../grammaire/mecanique/opsPorteuses';
 
 export const file = 'tables-de-coque.json';
 export const famille = 'entite';

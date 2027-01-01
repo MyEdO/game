@@ -13,13 +13,13 @@ import { assistantsDe, employesQuiAssistent, refusPersonneNePeutTenter } from '.
 import { resoudreFlowTest } from '../../engine/decisionDuTest';
 import { surLeDRDuJeteur } from '../combat/jetDuTestDeclenche';
 import { ccDuTesteur, conditionCtxDe } from '../bourseFlow';
-import { candidatsDuTest, groupeDUnSeul } from '../rollSeam';
+import { candidatsDuTest, groupeDUnSeul } from '../jetDeGroupe';
 import { campOf } from '../../engine/relations';
 import { acteursEnJeu, groupeEnJeu, betesSuivies, porteurParId, possessionEnJeu } from '../monde/combatants';
 import { garanti } from '../../lib/garanti';
 import { estNeeEnPersonnage } from '../../engine/possession';
 import { dataLabel } from '../../data/schemas/dataLabel';
-import type { RaisonDuRefus } from '../../engine/journal';
+import type { RaisonDuRefus } from '../../engine/raisonsDuRefus';
 import { adjacentAuMeneur } from './environnement';
 
 /** Les soutiens possibles du meneur `a` sur `sujet` : en bataille non terminée, son camp (`campOf`) ; après le report et

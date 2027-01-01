@@ -16,7 +16,8 @@ import {
   ramassageDesLots,
   jouerLEpreuveDans,
   partiesDuTest,
-  isConditionLocked,
+  COND,
+  raisonVerrouDe,
   isOutOfAction,
   refusDeDetermination,
   humanizeRefus,
@@ -83,7 +84,7 @@ import { installerLesResidents } from './sejours';
 
 export const destinationsOuvertes = (e: PartieDuRoguelite) => DESTINATIONS.filter((d) => d.palier <= e.niveaux.cartographe);
 /** Le héros porte-t-il un À Terre verrouillé ? LDB 18 l.15 */
-export const aTerre = (h: Heros): boolean => h.c.conditions.some((x) => x.id === 'a-terre' && isConditionLocked(x, h.c));
+export const aTerre = (h: Heros): boolean => raisonVerrouDe(h.c, COND.aTerre) !== undefined;
 export const valide = (h: Heros): boolean => !isOutOfAction(h.c) && !aTerre(h);
 /** En état de partir : valide, et sans séjour en cours. */
 export const disponible = (h: Heros): boolean => valide(h) && !h.sejour;

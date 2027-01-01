@@ -1,7 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import { fixtureText } from '../i18n/fixtureText';
 import { itemFromTrappingById } from '../engine/items/gabarit';
-import { couchagesDeLaNuit, restCost, type PendingRest } from './restFlow';
+import { couchagesDeLaNuit } from './restFlow';
+import { restCost, type PendingRest } from './chambresDuRepos';
 import { bibliothequeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { fromBrass, toBrass } from '../engine/money';
@@ -13,11 +14,11 @@ import { catalogueDuBanc, ouvrirLeBanc } from './banc.testkit';
 import { partyMoneyTotal } from './bourseFlow';
 import { carteEcrite } from './worldMap';
 import type { ModificateurDuMarcheDIntermede } from './opsDIntermede';
-import { emptyScene } from './monde/scene';
 import { reposEnVue } from './reposEnVue';
 import { etablissementDeTest, lieuDeTest, regionDeTest } from '../engine/lieuDeTest.testkit';
-import { etatInitialDuJeu } from './etat';
 import { avecLaPosition } from './compagnies';
+import { etatInitialDuJeu } from './etatInitial';
+import { emptyScene } from './monde/sceneNeuve';
 
 const hero = (id: string): Combatant => ({ id, name: id, items: [], wounds: { current: 10, max: 10 }, conditions: [] } as unknown as Combatant);
 

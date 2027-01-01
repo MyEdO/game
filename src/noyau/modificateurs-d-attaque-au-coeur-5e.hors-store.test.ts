@@ -11,24 +11,31 @@ import { intoCrowdStanceBlock } from './combat/defense';
 import { previewDefense } from './combat/apercu';
 import { resolveAttack, tirAuHasard } from './combat/resolution';
 import { battleRng, poserBattleRng } from './battleRng';
-import { initialNet, type BattleState } from './etat';
+import { initialNet } from './etat';
+import { type BattleState } from './etatDeBataille';
 import type { JeuDuNoyau } from './machinerieDuNoyau';
 import type { Get } from './flowTypes';
 import type { Scene } from './monde/scene';
 import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { MELEE, combatReduit, heroDuDuel, ouvrirLeDuel, reluDans } from './combatDeTest.testkit';
 import { COUR, courDeFerme } from '../scenes/fixtures/plans.testkit';
-import { offresDeLActif } from './actionRegistry';
+import { offresDeLActif } from './verbesDeLaBarre';
 import { codexLookupById } from './codex/registry';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import {
-  attackModifiers, composeAttack, crowdMod, defenseModifiers, defenseTargetMods, frozenDifficulty, hydrateAttackTR, resolveRanged,
-} from '../engine/combat';
+  attackModifiers,
+  composeAttack,
+  crowdMod,
+  defenseModifiers,
+  defenseTargetMods,
+  frozenDifficulty,
+  hydrateAttackTR,
+} from '../engine/modificateursDAttaque';
+import { resolveRanged } from '../engine/toucheResolue';
 import { lectureDeLAttaqueFigee } from './jetsEnVue';
 import { ligneDeRegle, rangeesEnVigueur, refDeRegle } from '../engine/reglesChiffrees';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { setEngaged } from '../engine/engagement';
-import { COND } from '../engine/conditions';
 import { desEnSuite } from '../engine/dice.testkit';
 import { elanFixe } from '../engine/elan.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
@@ -41,11 +48,13 @@ import { estLigneDeDR } from '../engine/types';
 import type { RegleChiffree } from '../engine/ruleRefs';
 import { buildActorView } from '../engine/actorView';
 import { tailleDuHeros } from '../engine/character';
-import { evalCondition, type ActorView, type Condition, type TriggeredEffect } from '../engine/flowCore';
+import { evalCondition, type ActorView } from '../engine/conditionsDuFlux';
+import { type Condition, type TriggeredEffect } from '../engine/flowCore';
 import { d100 } from '../engine/dice';
 import { jeterLeD100 } from './battleRng.testkit';
 import type { CascadeRoll } from './pendings/cascade';
 import { etapeTenue, prendreLaVoie } from './rompreLeContact.testkit';
+import { COND } from '../engine/etatsNommes';
 
 const CAT_5E = catalogueDuJeu5e();
 const CAT_4E = catalogueDuBanc();

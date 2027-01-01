@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import { maxWounds, effectiveMaxWounds, blessuresReconciliees, blessuresPosees } from './characteristics';
+import { maxWounds, effectiveMaxWounds, blessuresReconciliees, blessuresPosees, poserLesBlessures } from './characteristics';
 import { blessuresDeBase, blessuresSurLeProfil } from './combattantDeTest.testkit';
 import { Characteristics, Combatant } from './types';
 
@@ -111,7 +111,7 @@ describe('blessuresReconciliees — le maximum suit, les Points perdus demeurent
   /** Porteur né à 12, blessé à `courant`. */
   const blesse = (courant: number): Combatant => {
     const c = ne();
-    c.wounds = { ...c.wounds, current: courant };
+    poserLesBlessures(c, { ...c.wounds, current: courant });
     return c;
   };
   const TRANSFORMATION = [{ label: 'Forme', bonus: 0, attrMods: { wounds: -6 }, duration: { scale: 'rounds' as const, left: 3 } }];
@@ -119,39 +119,39 @@ describe('blessuresReconciliees — le maximum suit, les Points perdus demeurent
   it('un buff +E monte max ET courant ; l’expiration les redescend', () => {
     const c = blesse(10);
     c.activeEffects = BUFF_E;
-    c.wounds = blessuresReconciliees(c, CAT);
+    poserLesBlessures(c, blessuresReconciliees(c, CAT));
     expect(c.wounds).toMatchObject({ max: 14, current: 12 });
     c.activeEffects = [];
-    c.wounds = blessuresReconciliees(c, CAT);
+    poserLesBlessures(c, blessuresReconciliees(c, CAT));
     expect(c.wounds).toMatchObject({ max: 12, current: 10 });
   });
 
   it('1/12, une transformation ôte 6 : 0/6 ; sa fin rend 1/12, aucune Blessure regagnée sans soin', () => {
     const c = blesse(1);
     c.activeEffects = TRANSFORMATION;
-    c.wounds = blessuresReconciliees(c, CAT);
+    poserLesBlessures(c, blessuresReconciliees(c, CAT));
     expect(c.wounds).toEqual({ current: 0, max: 6, ecart: 0, perduesSousZero: 5 });
     c.activeEffects = [];
-    c.wounds = blessuresReconciliees(c, CAT);
+    poserLesBlessures(c, blessuresReconciliees(c, CAT));
     expect(c.wounds).toEqual({ current: 1, max: 12, ecart: 0 });
   });
 
   it('Points perdus sous la forme : ils demeurent à la fin, plancher 0', () => {
     const c = blesse(12);
     c.activeEffects = TRANSFORMATION;
-    c.wounds = blessuresReconciliees(c, CAT);
+    poserLesBlessures(c, blessuresReconciliees(c, CAT));
     expect(c.wounds).toMatchObject({ max: 6, current: 6 });
-    c.wounds = { ...c.wounds, current: 2 };
+    poserLesBlessures(c, { ...c.wounds, current: 2 });
     c.activeEffects = [];
-    c.wounds = blessuresReconciliees(c, CAT);
+    poserLesBlessures(c, blessuresReconciliees(c, CAT));
     expect(c.wounds).toEqual({ current: 8, max: 12, ecart: 0 });
   });
 
   it('lecture recommandée : soigné au-dessus de 0 sous la forme, la part sous 0 est soldée', () => {
     const c = blesse(1);
     c.activeEffects = TRANSFORMATION;
-    c.wounds = blessuresReconciliees(c, CAT);
-    c.wounds = { ...c.wounds, current: 2 };
+    poserLesBlessures(c, blessuresReconciliees(c, CAT));
+    poserLesBlessures(c, { ...c.wounds, current: 2 });
     c.activeEffects = [];
     expect(blessuresReconciliees(c, CAT)).toEqual({ current: 8, max: 12, ecart: 0 });
   });
@@ -168,7 +168,7 @@ describe('blessuresReconciliees — le maximum suit, les Points perdus demeurent
 
   it('idempotente', () => {
     const c = { ...blesse(10), activeEffects: BUFF_E };
-    c.wounds = blessuresReconciliees(c, CAT);
+    poserLesBlessures(c, blessuresReconciliees(c, CAT));
     expect(blessuresReconciliees(c, CAT)).toBe(c.wounds);
   });
 

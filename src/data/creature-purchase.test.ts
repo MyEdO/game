@@ -2,8 +2,10 @@
  * Garde-fou T0-b (#611) : toute créature qui porte une facette d'ACHAT (`purchase`) a un prix non nul,
  * des traits/optionnels tous résolvables — zéro id fantôme — et un id que le catalogue d'objets ne capte pas.
  */
+import { catalogueDuProcessus } from './catalogueDuProcessus';
+import { entreeDe } from './schemas/catalogue/catalogue';
 import { describe, it, expect } from 'vitest';
-import { creatures, trappings, vehicles, findTraitById, findCreatureById } from './index';
+import { creatures, trappings, vehicles, findTraitById } from './index';
 import monturesJson from './montures.json';
 
 const ACHETABLES = creatures.filter((c) => c.purchase);
@@ -61,10 +63,10 @@ describe('creatures achetables (T0-b, #611)', () => {
  *  `cheval` (LDB) / `cheval-de-guerre-leger` (EDOC). */
 describe('chien LDB vs chien de trait EDOC (#673)', () => {
   const traitsDe = (id: string) =>
-    findCreatureById(id)!.traits.map((t) => ('arg' in t && t.arg ? `${t.id}:${t.arg}` : 'value' in t && t.value !== undefined ? `${t.id}+${t.value}` : t.id));
+    entreeDe('creatures', id, catalogueDuProcessus())!.traits.map((t) => ('arg' in t && t.arg ? `${t.id}:${t.arg}` : 'value' in t && t.value !== undefined ? `${t.id}+${t.value}` : t.id));
 
   it('chien-de-trait porte le profil EDOC 041 l.9-14, champ par champ', () => {
-    const c = findCreatureById('chien-de-trait')!;
+    const c = entreeDe('creatures', 'chien-de-trait', catalogueDuProcessus())!;
     expect(c.char).toEqual({
       M: 4,
       'capacite-de-combat': 25,
@@ -86,7 +88,7 @@ describe('chien LDB vs chien de trait EDOC (#673)', () => {
   });
 
   it('chien reste le profil LDB 78 folio 315, sans trait EDOC', () => {
-    const c = findCreatureById('chien')!;
+    const c = entreeDe('creatures', 'chien', catalogueDuProcessus())!;
     expect(c.char.sociabilite).toBe(15);
     expect(c.char.B).toBe(5);
     expect(traitsDe('chien')).toEqual(['arme+5', 'bestial', 'foulee', 'nerveux', 'taille:petite', 'vision-nocturne']);

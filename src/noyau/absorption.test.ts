@@ -14,10 +14,10 @@
  */
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect } from 'vitest';
-import { fireTriggers } from './triggeredEffects';
+import { fireTriggers } from './declenchement';
 import { areGrappling } from '../engine/grapple';
 import { clearEngagementOf, setEngaged } from '../engine/engagement';
-import { stacks } from '../engine/conditions';
+import { stacks } from '../engine/pionsDEtat';
 import type { Combatant } from '../engine/types';
 import type { SizeCategory } from '../engine/size';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';

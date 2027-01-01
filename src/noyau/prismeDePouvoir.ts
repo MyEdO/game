@@ -4,7 +4,8 @@
  */
 import type { TrappingData } from '../data/schemas/trappings.types';
 import type { Combatant } from '../engine/types';
-import { entreeDeJalon, type RaisonDuRefus } from '../engine/journal';
+import { entreeDeJalon } from '../engine/journal';
+import { type RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { derivedStake } from '../data/schemas/catalogue/enjeuDeCascade';

@@ -2,13 +2,15 @@
  * Les tables du jeu se rassemblent une fois, mais une table tirable dérivée d'une donnée éditable se
  * relit à chaque tirage (#1692, #2889 D10) : le conteneur est figé, jamais la donnée qu'il interroge.
  */
+import { DATASET_FICHIER_DERIVE } from '../data/schemas/exposition-derivee';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { garanti } from '../lib/garanti';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import { DATASET_KEYS, OBJECT_DATASET_KEYS, datasetArray, datasetObject, setDataset, setObjectDataset } from '../data/overrides';
+import { datasetArray, DATASET_KEYS, OBJECT_DATASET_KEYS, setDataset, setObjectDataset } from '../data/overrides';
 import { makeRNG } from '../engine/dice';
-import { rollTableStep } from './cascade';
+import { rollTableStep } from './tableDEtape';
 import { tablesDuJeu } from './tablesDuJeu';
 import { tablesPosees } from './tablesPosees';
 
@@ -19,7 +21,7 @@ function famillesRelues(familles: readonly (() => ReadonlyMap<string, unknown>)[
   const relues = new Set<number>();
   const reecritures = [
     ...DATASET_KEYS.map((cle) => () => setDataset(cle, [...datasetArray(cle)] as never)),
-    ...OBJECT_DATASET_KEYS.map((cle) => () => setObjectDataset(cle, datasetObject(cle))),
+    ...OBJECT_DATASET_KEYS.map((cle) => () => setObjectDataset(cle, Reflect.get(catalogueDuProcessus(), DATASET_FICHIER_DERIVE[cle]))),
   ];
   for (const reecrire of reecritures) {
     if (relues.size === familles.length) break;

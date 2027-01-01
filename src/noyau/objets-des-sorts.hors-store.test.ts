@@ -10,9 +10,9 @@ import { toucherLesCouverts } from './combat/sortSurCible';
 import { castTargetBlock } from './combat/incantation';
 import { ID_DE_LA_COMPAGNIE_DU_GROUPE } from './compagnies';
 import { gestesDeLObjet } from './gestesDeLObjet';
-import { devisDeTroc, optionsDeTroc, sellGain, type DemandeDeTroc, type MerchantState } from './merchantFlow';
-import { spellActionValue } from './monde/aiSpellValue';
-import { emptyScene } from './monde/scene';
+import { sellGain } from './merchantFlow';
+import { type MerchantState } from './etalDuMarchand';
+import { spellActionValue } from './monde/valeurDUneManoeuvre';
 import { poserLObjet } from './objetsAuSol';
 import { purgeClockEffects } from './entretien/horloge';
 import { ciblesDActivite } from './verdictsDInterlude/artefact';
@@ -35,6 +35,9 @@ import { drFixe } from '../engine/tests.testkit';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { PASSE } from './laissezPasser.testkit';
 import { incantationPosee } from './incantation.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
+import { devisDeTroc, optionsDeTroc, type DemandeDeTroc } from './troc';
+import { emptyScene } from './monde/sceneNeuve';
 
 const surLaCible = (...ops: object[]) => ({ kind: 'effet', effet: { type: 'ops', on: 'target', ops } }) as SpellData['effects'];
 const auContact = (nom: string, champs: object) => sortDeTest(nom, { range: { kind: 'touch' }, target: { kind: 'count', n: 1 }, ...champs } as Partial<SpellData>);
@@ -198,7 +201,7 @@ describe('un objet ou une créature, porté ou au sol', () => {
   it.each([['objet', [undefined, 40]], ['creature', [true, 37]]] as const)('« Restauration », %s : ISS 09 l.47-49', (choix, attendu) => {
     const banc = ouvrir([pion('mage', 'groupe', 0), pion('a', 'groupe', 1, [objet('epee', { destroyed: true })])]);
     const a = lu(banc, 'a');
-    a.wounds = { ...a.wounds, current: 40 };
+    poserLesBlessures(a, { ...a.wounds, current: 40 });
     a.corruption = 3;
     applyCast(banc.getState, banc.setState, PASSE, lu(banc, 'mage'), [a], sort(banc, { id: 'restauration' }), jet({ sl: drFixe(0) }), false, undefined, {});
     draineCascade(banc.getState, 60, undefined, (e) => (e.options?.some((o) => o.key === choix) ? choix : undefined));

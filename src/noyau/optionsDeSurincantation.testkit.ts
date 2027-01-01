@@ -12,12 +12,13 @@ import type { Combatant } from '../engine/types';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { avanceEtapeCascade } from './cascade.testkit';
 import { aiOvercastPlan } from './combat/incantation';
-import { cliquerSurLeCombattant } from './combatOrParty';
-import type { BattleState } from './etat';
+import { cliquerSurLeCombattant } from './combatOrParty.testkit';
+import type { BattleState } from './etatDeBataille';
 import { fenetreDIncantation, refusDesOptionsDeSurincantation } from './fenetreDIncantation';
-import { emptyScene, type SceneEntity } from './monde/scene';
+import { type SceneEntity } from './monde/scene';
 import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';
 import { incantationEnCours } from './etapeDIncantation';
+import { emptyScene } from './monde/sceneNeuve';
 
 export const CAT = catalogueDuProcessus();
 /** Le Sort `id` du catalogue. */

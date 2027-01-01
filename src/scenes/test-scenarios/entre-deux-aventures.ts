@@ -10,6 +10,7 @@ import { flowFromEffects } from '../../noyau/monde/flow';
 import type { Scene } from '../../noyau/monde/scene';
 import type { TestScenario } from './_shared';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { poserLInventaire } from '../../engine/items/pose';
 
 const HEROS = {
   durin: {
@@ -72,7 +73,7 @@ function groupe(idNeuf: FabriqueDId, cat: Catalogue): Combatant[] {
   const hilde = withBourseMoney(heroDeFiche(HEROS.hilde, idNeuf, cat), { gold: 0, silver: 8, brass: 0 }, idNeuf, cat);
   const donner = (h: Combatant, id: string, ...runes: QualityInstance[]): void => {
     const objet = garanti(itemFromTrappingById(id, idNeuf, undefined, contexteDeNaissanceDObjet(h, cat), cat), id, 'objet du scénario');
-    h.items = [...(h.items ?? []), { ...objet, qualities: [...objet.qualities, ...runes] }];
+    poserLInventaire(h, [...(h.items ?? []), { ...objet, qualities: [...objet.qualities, ...runes] }]);
   };
   donner(durin, 'hache-naine', { id: 'rune-de-tranchant', rune: { le: 1, defaut: 'latent' } });
   donner(snorri, 'marteau-nain', { id: 'rune-de-tranchant', rune: { le: 2 } });

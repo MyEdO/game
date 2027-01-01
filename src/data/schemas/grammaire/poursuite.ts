@@ -2,13 +2,13 @@
  *  AA 83 l.3-48, AA 83 l.50-112 ; LDB 15 l.117 */
 import { z } from 'zod';
 import { listeCle, ouvrirPortees } from './collection-cle';
-import { executeesDe } from './mecanique/opsRecursives';
-import { porteurDeTestFixe, testAuChoixSchema, testFixeSchema } from './mecanique/tests';
+import { porteurDeTestFixe, testFixeSchema, testAuChoixSchema } from './mecanique/tests';
 import { nommerChamps } from './meta';
 import { ref, refs, type PorteeLocale } from './ref';
 import { diceSpecSchema } from './valeurs/des';
 import { difficultySchema } from './valeurs/difficulte';
 import { maisonSchema, sourceRefSchema } from './valeurs/source';
+import { executeesDe } from './mecanique/opsPorteuses';
 
 const OBSTACLES = { collection: 'obstacles', catalogue: 'Obstacles de la poursuite' } as const satisfies PorteeLocale;
 

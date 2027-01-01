@@ -79,6 +79,7 @@ export const journal = {
   'journal.effet.envers': ' envers {envers}',
   'journal.effet.lieu': ' — {lieu}',
   'journal.effet.garde': '{name} est sous {src}{duree} : {effet}.',
+  'journal.effet.debut': '{name} : {effet}{duree}.',
   'journal.effet.fin': '{name} : {effet} se dissipe.',
   'journal.effet.finPartielle': '{name} : {effet} agit encore, l’un de ses effets prend fin.',
   'journal.effet.prolonge': '{name} : {effet} est prolongé{duree}.',
@@ -367,7 +368,7 @@ export const journal = {
   'journal.geste.pousser.annule': '{name} ramène {engin} à sa place.',
   'journal.geste.lacherLaBordee': '{name} lâche une bordée sur {cible} ({bord}, {pieces} pièce{s}).',
   'journal.geste.lacherLaBordee.chef': '{name} lâche une bordée sur {cible} ({bord}, {pieces} pièce{s}), sous les ordres de {chef}.',
-  // Les étapes du déroulé d'un Sort (entrée `etapeDuSort`, `texteDeLEtapeDuSort`, `hote/journal.ts`).
+  // Les étapes du déroulé d'un Sort (entrée `etapeDuSort`, `texteDeLEtapeDuSort`, `hote/recitDuCoup.ts`).
   'journal.etapeDuSort.imparfaiteDegradee': "{name} : le composant ramène l'Incantation Imparfaite Majeure à Mineure.",
   'journal.etapeDuSort.resistanceALaMagie': '{name} résiste à la magie (−{reduction} DR de Sort).',
   'journal.etapeDuSort.rebond': '{sort} rebondit sur {name} !',

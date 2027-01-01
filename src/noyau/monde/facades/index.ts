@@ -5,9 +5,7 @@
  */
 import type { FacadeFeature, FacadeSection, Scene, WallSeg } from '../scene';
 import { memoByRef } from '../sceneMemo';
-import { facade as aubergeRelaisImperiale } from './defs/auberge-relais-imperiale';
-import { facade as forge } from './defs/forge';
-import { facade as chapelle } from './defs/chapelle';
+import { FACADE_DEFS } from './_registry.generated';
 
 export interface FacadeFeatureViz {
   prop: string;
@@ -25,20 +23,14 @@ export interface FacadeFeatureViz {
 
 export interface FacadeAppearanceDef {
   id: string;
+  label: string;
   wallAppearance: string;
   /** L'apparence de structure des pignons de comble que bordent ses arêtes (`closureAppearance`), quelle que soit celle
    *  de leurs murs ; absente, un pignon prend celle de son mur. */
   pignon?: string;
 }
 
-const DEFINITIONS: readonly FacadeAppearanceDef[] = [aubergeRelaisImperiale, forge, chapelle];
-const BY_ID: ReadonlyMap<string, FacadeAppearanceDef> = new Map(
-  DEFINITIONS.map((definition) => [definition.id, definition]),
-);
-
-/** ids posables au clic (picker de `FacadeSection.appearance`, éditeur — #841 FU-C) : pas de `label`
- *  propre à ce catalogue (id technique de préset), affiché tel quel. */
-export const FACADE_APPEARANCE_IDS: readonly string[] = DEFINITIONS.map((definition) => definition.id);
+const BY_ID: ReadonlyMap<string, FacadeAppearanceDef> = new Map(FACADE_DEFS.map((definition) => [definition.id, definition]));
 
 export function facadeAppearance(id?: string): FacadeAppearanceDef | undefined {
   return id ? BY_ID.get(id) : undefined;

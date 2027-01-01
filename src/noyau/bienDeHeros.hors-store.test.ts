@@ -22,7 +22,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { cleDuNoeud } from '../data/schemas/grammaire/lieu';
 import type { Tenant } from '../data/schemas/grammaire/faction';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { idDeFixtureSousCatalogue } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { hasCondition } from '../engine/conditions';

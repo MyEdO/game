@@ -1,9 +1,10 @@
+import { offresParPorteur } from '../verbesDeLaBarre.testkit';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { donnerUnTourNeuf } from '../combatDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { scenario } from '../../scenes/test-scenarios/43-pastilles-entite';
-import { offresDeLActif, offresParPorteur, type Offre } from '../actionRegistry';
+import { offresDeLActif, type Offre } from '../verbesDeLaBarre';
 import { activeCombatant } from '../combat/arme';
 import type { Jeu } from '../etat';
 import { chebyshev } from '../../engine/grid';

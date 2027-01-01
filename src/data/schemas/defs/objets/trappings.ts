@@ -33,12 +33,8 @@ import { specsSourceDObjetSchema } from '../../grammaire/valeurs/sources';
 import { trappingCategorieSchema } from '../../grammaire/valeurs/recolte';
 import { RANGEES_DE_REGLE } from '../../../../engine/ruleRefs';
 import { ARG_TEMPLATE } from '../../../../engine/indiceDeLInstance';
-import {
-  flowHasFreeAttack,
-  flowHasTest,
-  litLArgumentDeLInstance,
-  type Flow,
-} from '../../../../engine/flowCore';
+import { flowHasFreeAttack } from '../../../../engine/marcheDuFlux';
+import { flowHasTest, litLArgumentDeLInstance, type Flow } from '../../../../engine/flowCore';
 import { qualiteACapacite } from '../../../../engine/qualities/dispatch';
 import { estObjet } from '../../../../lib/objet.mjs';
 import { effetsDArmeDe } from '../../grammaire/mecanique/familles';
@@ -49,8 +45,7 @@ import {
   refractionDObjetSchema,
   lectureDeSortSchema,
 } from '../../grammaire/mecanique/usages';
-import { armeDeriveeSchema } from '../../grammaire/armeDerivee';
-import { mecaniqueDe, passifsDe, triggeredEffectSchema } from '../../grammaire/mecanique/opsRecursives';
+import { mecaniqueDe, passifsDe, triggeredEffectSchema } from '../../grammaire/mecanique/declarationsRecursives';
 import { portesSansDuree, REGIMES_DES_EFFETS_DECLENCHES } from '../../grammaire/mecanique/regimes';
 import {
   consequenceDeManiementSchema,
@@ -66,15 +61,9 @@ import {
   META_DE_L_ARME,
   META_DE_LA_FACTURE,
 } from '../../grammaire/reference';
-import {
-  affinerAvecCatalogues,
-  catalogueDeLaFenetre,
-  idDe,
-  ref,
-  refs,
-  dansLaSousListe,
-  type LecturesDuRaffinement,
-} from '../../grammaire/ref';
+import { idDe, ref, refs } from '../../grammaire/ref';
+import { affinerAvecCatalogues, type LecturesDuRaffinement } from '../../grammaire/raffinement';
+import { catalogueDeLaFenetre, dansLaSousListe } from '../../grammaire/lectures-d-ids';
 import {
   clienteleSchema,
   fabricationSchema,
@@ -85,6 +74,7 @@ import { extinctionSchema } from '../../grammaire/localisation';
 import { acheteursPreferesSchema } from '../../grammaire/offreDuMarchand';
 import { outillageSchema } from '../../grammaire/outillage';
 import { DECLARABLE_PAR_UN_PORTEUR, INSTANCIABLE_PAR_ID, RACINE_D_APPARENCE } from '../../grammaire/sousListes';
+import { armeDeriveeSchema } from '../../grammaire/armeDerivee';
 
 export const file = 'trappings.json';
 export const famille = 'entite';
@@ -678,10 +668,10 @@ const doc = document(
 );
 
 export const schema = doc.schema;
+/** @internal */
 export const entree = doc.entree;
 /** L’entrée scellée d’une possession dans les portées de son projet. */
 export const entreeEmbarquee = doc.entreeEmbarquee;
 export const meta = doc.meta;
 
 export const exposition = doc.exposition;
-export const cles = doc.cles;

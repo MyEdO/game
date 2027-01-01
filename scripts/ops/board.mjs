@@ -26,7 +26,11 @@
 // Usage : `npm run ops:board` (mesurer puis synchroniser) · `-- --liste` (mesurer et IMPRIMER, aucun
 // appel d'écriture, aucun Project requis ; `--sans-fetch` y tolère un `origin` injoignable) ·
 // `-- --creer` (créer le Project « Chantiers », ses champs et son lien au dépôt, puis synchroniser).
-import { TRONC, arbrePrincipal, branchesDe, depotDe, divergenceDe, fetchOrigin, journalDe, refusDeGit, reussi } from '../guards/lib/gitPorte.mjs'
+import { TRONC } from '../guards/lib/git/reperes.mjs'
+import { arbrePrincipal, depotDe } from '../guards/lib/gitPorte.mjs'
+import { branchesDe, divergenceDe, journalDe } from '../guards/lib/git/histoire.mjs'
+import { fetchOrigin } from '../guards/lib/git/ecriture.mjs'
+import { refusDeGit, reussi } from '../guards/lib/git/verdict.mjs'
 import { numerosDeLaChaine } from '../guards/lib/fermetures.mjs'
 import { estPurgeable, inventaire, raisonDe } from './worktrees.mjs'
 import { DEPOT, appelGhRunner, estPullRequest, pagesRest } from '../guards/lib/ticketsGh.mjs'
@@ -551,7 +555,7 @@ export function issuesDeGh(numeros, appel = appelGhRunner({ cwd: process.cwd() }
   return indexerIssues(vue.entrees, numeros)
 }
 
-/** Les GESTES au dépôt de la mesure — ses questions et `fetchOrigin` —, ceux de l'hôte (`gitPorte.mjs`) : injectables (mesure). */
+/** Les GESTES au dépôt de la mesure — ses questions et `fetchOrigin` —, ceux de l'hôte (`gitPorte.mjs` et `git/`) : injectables (mesure). */
 export const GESTES_DU_BOARD = Object.freeze({ arbrePrincipal, fetchOrigin, branchesDe, divergenceDe, journalDe })
 
 /**

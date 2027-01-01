@@ -11,23 +11,23 @@ import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { schema as critiquesSchema } from '../data/schemas/defs/mer/critiques-de-coque';
 import { schema as jaugesSchema } from '../data/schemas/defs/sante/jauges';
 import { schema as tablesSchema } from '../data/schemas/defs/mer/tables-de-coque';
-import { stacks } from '../engine/conditions';
+import { stacks } from '../engine/pionsDEtat';
 import { etatDeLaJauge, jaugesTenues, sureteDe } from '../engine/jauges';
 import { critiquesDeNavireDe } from '../engine/journal.testkit';
 import { applyOps } from '../engine/ops';
 import type { Combatant, ShipPoste } from '../engine/types';
 import { zonesDeLEtat } from '../hote/ecran.testkit';
 import { redigerLEntree } from '../hote/journal';
-import { plateauEnVue } from '../hote/projection';
-import { offresDeLActif } from './actionRegistry';
+import { plateauEnVue } from '../hote/figurinesEnVue';
+import { offresDeLActif } from './verbesDeLaBarre';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { lesDesA } from './battleRng.testkit';
 import { avanceEtapeCascade, draineCascade, type PoseDe } from './cascade.testkit';
 import { donnerUnTourNeuf, heroDuDuel } from './combatDeTest.testkit';
 import { buildAiInput } from './combat/vueIA';
 import { checkBattleOver } from './combat/finDeCombat';
-import { availableAttacks, refusDeLaManoeuvre, refusDeLaPiece } from './combatManeuvers';
-import { cliquerSurLeCombattant } from './combatOrParty';
+import { availableAttacks, refusDeLaManoeuvre, refusDeLaPiece } from './effetsDeManoeuvre';
+import { cliquerSurLeCombattant } from './combatOrParty.testkit';
 import { lieuxVisables } from './fenetreDAttaque';
 import { chooseEnemyAction } from './monde/ai';
 import type { SceneEntity } from './monde/scene';
@@ -39,6 +39,7 @@ import type { CascadeStep } from './pendings/cascade';
 import { PASSE } from './laissezPasser.testkit';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 import { lancerLAttaque } from './attaque.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
 
 const SOURCE = { book: 'livre-de-base', page: 1 };
 const VAPEUR = 'points-de-vapeur';
@@ -264,7 +265,7 @@ describe('les six incidents (EW 17 l.7-40)', () => {
 
     const fuir = (n: number): number => {
       incident(25);
-      for (let i = 1; i < n; i++) { auTour('h0'); lu('char').wounds.current = 80; frapper(60, 12); finir([25]); }
+      for (let i = 1; i < n; i++) { auTour('h0'); poserLesBlessures(lu('char'), { ...lu('char').wounds, current: 80 }); frapper(60, 12); finir([25]); }
       expect(pions('fuite-de-vapeur')).toBe(n);
       reserve(8);
       franchirLeRound(banc, ['h0']);
@@ -326,7 +327,7 @@ describe('les six incidents (EW 17 l.7-40)', () => {
 });
 
 describe('à 0 Blessure, une épave (EW 19 l.122)', () => {
-  const abattre = (mise: Mise = {}): void => { infliger(20, false, () => { lu('char').wounds.current = 20; }, mise); finir([25]); };
+  const abattre = (mise: Mise = {}): void => { infliger(20, false, () => { poserLesBlessures(lu('char'), { ...lu('char').wounds, current: 20 }); }, mise); finir([25]); };
   it('le coup qui l’y mène ouvre son incident, puis plus rien ne sert : ni marche, ni tir, ni réserve, ni autre incident', () => {
     abattre({ pieces: ['canon-de-test'] });
     const REFUS = { motif: 'vehiculeEpave', etat: 'Épave' };

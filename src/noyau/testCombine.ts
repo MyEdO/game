@@ -2,7 +2,8 @@ import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { TestDesigne } from '../engine/skills';
 import { cibleMesuree } from '../engine/tests';
 import type { Combatant, ContexteDeTest, Difficulty, ModLine } from '../engine/types';
-import { libelleDuTeste, rollStep } from './rollSeam';
+import { libelleDuTeste } from './rollSeam';
+import { rollStep } from './jetMonte';
 import type { CascadeSecondRead } from './pendings/cascade';
 
 /** La seconde lecture, par `actor`, du dé d'un Test combiné à la Difficulté `difficulty` : ce que teste `teste`, dans son

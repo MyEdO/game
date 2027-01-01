@@ -2,6 +2,7 @@
  * Un Critique de navire se répare par la ligne de sa rangée, en route, à la halte et en bataille, et joue ce qu'il décrit : la barre
  * se brise, le mât cède, l'ancre se prend, la cargaison part. MDG 70 l.3-112 ; MDG 73 l.55-67 ; MSRC 29 l.27-61, MSRC 30 l.3-13
  */
+import { franchirLesEtapesSansSiege } from './piloteDeCascade';
 import { emplacementsDuGroupe } from './monde/acteurDeScene';
 import { describe, expect, it } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -13,7 +14,7 @@ import { apresLaReparation, passifsDesCritiques, reparationDuCritique, reparerDe
 import { malusDeBarreDesEtats } from '../engine/shipCritical';
 import { bourseOf, withBourseMoney } from '../engine/bourse';
 import { toBrass } from '../engine/money';
-import { stacks } from '../engine/conditions';
+import { stacks } from '../engine/pionsDEtat';
 import { hydratePoste } from '../engine/items/postes';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -25,7 +26,7 @@ import type { Combatant } from '../engine/types';
 import { TIME_COST } from '../engine/timeCost';
 import { fixtureText } from '../i18n/fixtureText';
 import { garanti } from '../lib/garanti';
-import { reliefEtToitureDeTest } from '../scenes/test-fixture';
+import { reliefEtToitureDeTest } from '../scenes/scene.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { avanceEtapeCascade, draineEtapes, type ChoisitCle, type PoseDe } from './cascade.testkit';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
@@ -35,7 +36,7 @@ import { deDeCombat, franchirLeRound, lancerLeRoundDu } from './ouvertureDuTour.
 import { capEnCombat } from './planDeNavire';
 import { planEnMer } from './aubeDeVoyage.testkit';
 import { donnerUnTourNeuf } from './combatDeTest.testkit';
-import { offresDeLActif } from './actionRegistry';
+import { offresDeLActif } from './verbesDeLaBarre';
 import { subirLesCritiques } from './critiqueDeNavire.testkit';
 import { rompreAuTestManque, risquerLaMontee } from './critiqueDeNavire';
 import { etapeDeLOuvrage, refusDeReparerEnRoute, reparerEnRoute } from './reparationEnRoute';
@@ -47,7 +48,6 @@ import { avitaillerLeNavire } from './portFlow';
 import { ouvrirLEtape } from './rollSeam';
 import { applyShipManeuver } from './shipManeuver';
 import { programmerUnDocument } from './documentProgramme.testkit';
-import { franchirLesEtapesSansSiege } from './cascade';
 import type { CampaignVessel } from './etat';
 import type { Scene } from './monde/scene';
 import type { MapRoute, WorldMap } from './worldMap';

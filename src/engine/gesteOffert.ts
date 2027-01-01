@@ -3,15 +3,16 @@
  * gratuit (`ActiveEffect.gesteOffert`, op `gesteOffert`), offert par source. MSRC 10 l.113 ; LDB 47 l.190 ; LDB 48 l.100 ; VDM 63 l.149 ; RM 48 l.83
  */
 import { EMPTY_FLOW, walkFlow, type Flow } from './flowCore';
-import type { EntreeDuJournal, RaisonDuRefus } from './journal';
-import { castBlockedBy, TEST_DE_PRIERE } from './magic';
+import type { RaisonDuRefus } from './raisonsDuRefus';
+import { castBlockedBy } from './canauxDeMagie';
+import { TEST_DE_PRIERE } from './testDeMagie';
+import type { EntreeDuJournal } from './journal';
 import { nomDe } from './nom';
 import type { CodexTarget } from './ruleRefs';
 import { memeSource } from './suspension';
 import type { IssueDeTest } from './issueDeTest';
 import { viseLeTest } from './talentsPossedes';
 import { getTestPolicy } from './testPolicy';
-import { extendedTestStep } from './testEtendu';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { PassiveMod } from './ops/passifs';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -20,6 +21,7 @@ import { passifsAvecLesTraits, passiveMods } from './trauma';
 import { libelleDeLaCible } from '../data/schemas/catalogue/libelles';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { effectRef, sourceDuCodex, type ActiveEffect, type Combatant } from './types';
+import { extendedTestStep } from './testEtendu';
 
 /** Un geste porté : sa source (`ref`), l'id qui la désigne (`<catégorie>/<id>`), l'effet qui le porte et la minute de jeu où un
  *  geste résolu le laisse rejouer (`rouvre`) ; `de` : l'id de qui le lui offre par une zone ou une aura ;

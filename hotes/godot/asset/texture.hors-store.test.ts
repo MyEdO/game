@@ -7,8 +7,8 @@ import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'no
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { matieresDe } from '../../../src/data/index.ts';
-import { matieresDeDecor, nomDeMatiere } from '../../../src/noyau/index.ts';
+import { matieresDe } from '../../../src/data/collections';
+import { matieresDeDecor, nomDeMatiere } from '../../../src/noyau/monde/volume/matieres.ts';
 import { DOSSIER_DES_TEXTURES } from './dossierDeProduction';
 import type { ProvenanceFabriquee } from './epingles';
 import {

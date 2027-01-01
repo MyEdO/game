@@ -94208,13 +94208,27 @@
          "test": {
           "skill": {
            "id": "savoir",
-           "spec": "region"
+           "spec": "reikland"
           },
           "difficulty": "intermediaire",
           "label": "Reconnaître Brunner",
           "stake": {
            "authored": "Le reconnaître sous son heaume, et savoir ce qui le fait parler ; raté, la journée est perdue."
-          }
+          },
+          "ou": [
+           {
+            "skill": {
+             "id": "savoir",
+             "spec": "altdorf"
+            }
+           },
+           {
+            "skill": {
+             "id": "savoir",
+             "spec": "empire"
+            }
+           }
+          ]
          },
          "reussite": {
           "kind": "choix",
@@ -96144,13 +96158,21 @@
          "test": {
           "skill": {
            "id": "savoir",
-           "spec": "region"
+           "spec": "empire"
           },
           "difficulty": "intermediaire",
           "label": "Reconnaître Brunner",
           "stake": {
            "authored": "Le reconnaître sous son heaume, et savoir ce qui le fait parler ; raté, la journée est perdue."
-          }
+          },
+          "ou": [
+           {
+            "skill": {
+             "id": "savoir",
+             "spec": "reikland"
+            }
+           }
+          ]
          },
          "reussite": {
           "kind": "choix",

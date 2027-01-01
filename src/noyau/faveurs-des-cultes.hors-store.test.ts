@@ -19,7 +19,7 @@ import { isFrenzyCapable } from '../engine/psychology';
 import { varierLaReserve } from '../engine/talentEffects';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import type { Combatant } from '../engine/types';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { corruptionDue } from './corruptionDue.testkit';
 import { cascadeDuTest, idDuTest, testOuvert } from './testDeScene.testkit';
 

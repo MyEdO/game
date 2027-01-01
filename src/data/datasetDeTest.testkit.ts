@@ -5,16 +5,15 @@
  */
 import { afterAll, beforeAll } from 'vitest';
 import { datasetArray, setDataset, type DatasetKey } from './overrides';
-import type { EntreeVivante } from './schemas/datasets';
 
-type Entrees<K extends DatasetKey> = ReturnType<typeof datasetArray<K>>;
+type Entrees<K extends DatasetKey> = Parameters<typeof setDataset<K>>[1];
 
 /** Pose `suivant(livré)` dans le dataset `cle` pour les tests du bloc qui l'appelle. */
-export function poserLeDataset<K extends DatasetKey>(cle: K, suivant: (livre: Entrees<K>) => readonly EntreeVivante<Entrees<K>[number]>[]): void {
+export function poserLeDataset<K extends DatasetKey>(cle: K, suivant: (livre: Entrees<K>) => Entrees<K>): void {
   // `as never` : TypeScript ne corrèle pas `datasetArray(cle)` et `setDataset(cle, …)` sur une clé générique.
   let avant: Entrees<K>;
   beforeAll(() => {
-    avant = datasetArray(cle).slice() as Entrees<K>;
+    avant = datasetArray(cle).slice() as unknown as Entrees<K>;
     setDataset(cle, suivant(avant) as never);
   });
   afterAll(() => { setDataset(cle, avant as never); });

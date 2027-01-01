@@ -1,4 +1,4 @@
-import type { TravelPlan } from '../travelFlow';
+import type { TravelPlan } from '../devisDeTrajet';
 import { RULE_REF } from '../../engine/ruleRefs';
 import { directionOpposee, windAspect, sectionDuVent } from '../../engine/navigationAuVent';
 import type { WindAspect } from '../../engine/navigationAuVent';

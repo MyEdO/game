@@ -36,7 +36,8 @@ import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { zonesDeLEcran } from './ecran/ensemble';
 import { fenetreADessiner } from './gestes';
 import { texteRedige } from './journal.testkit';
-import { projeter, PROJECTION_SANS_BORNE } from './projection';
+import { projeter } from './projection';
+import { PROJECTION_SANS_BORNE } from './formesDeLaProjection';
 import { cascadeDuTest, idDuTest, testAvec, testOuvert } from '../noyau/testDeScene.testkit';
 
 type Coeur = '4e' | '5e';

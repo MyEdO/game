@@ -2,6 +2,7 @@ import { elanFixe } from '../engine/elan.testkit';
 import { findTrappingById } from '../data';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, vi, afterEach } from 'vitest';
+import { hasQuality } from '../engine/qualities/dispatch';
 import type { Combatant } from '../engine/types';
 import { customTrapping } from '../engine/items/don';
 import { armeDeTest, objetDeTest } from '../engine/objetsDeTest.testkit';
@@ -34,8 +35,8 @@ describe('Mode de tir « corde séparée » (Lance-harpon, ADE II 12 l.75, #476)
     const atk = mk({ weapons: [harpoon], items: [harpoonItem] });
     const w = firedWeapon(findTrappingById, null, atk, target, 'hp', undefined, true);
     expect(w.range).toBe(60);
-    expect(w.qualities.some((q) => q.id === 'immobilisante')).toBe(false);
-    expect(w.qualities.some((q) => q.id === 'recharge')).toBe(true); // ADE II 12 l.27 ; l.75
+    expect(hasQuality(w, 'immobilisante')).toBe(false);
+    expect(hasQuality(w, 'recharge')).toBe(true); // ADE II 12 l.27 ; l.75
   });
 
   it('toggle NON posé (même arme éligible) → profil de base inchangé (Portée 20, Immobilisante conservée)', () => {
@@ -43,7 +44,7 @@ describe('Mode de tir « corde séparée » (Lance-harpon, ADE II 12 l.75, #476)
     const atk = mk({ weapons: [harpoon], items: [harpoonItem] });
     const w = firedWeapon(findTrappingById, null, atk, target, 'hp', undefined, false);
     expect(w.range).toBe(20);
-    expect(w.qualities.some((q) => q.id === 'immobilisante')).toBe(true);
+    expect(hasQuality(w, 'immobilisante')).toBe(true);
   });
 
   it('arme RÉELLE du catalogue (lance-harpon, capacité ropeMode posée) → le toggle est éligible', () => {
@@ -64,6 +65,6 @@ describe('Mode de tir « corde séparée » (Lance-harpon, ADE II 12 l.75, #476)
     const p = { weaponUid: 'hp', harpoonRopeCut: true } as AttaqueDue;
     const w = firedWeapon(findTrappingById, null, atk, target, p.weaponUid, undefined, p.harpoonRopeCut);
     expect(w.range).toBe(60);
-    expect(w.qualities.some((q) => q.id === 'immobilisante')).toBe(false);
+    expect(hasQuality(w, 'immobilisante')).toBe(false);
   });
 });

@@ -3,12 +3,12 @@
  */
 import { onTestFinished } from 'vitest';
 import { datasetArray, setDataset } from '../../data/overrides';
-import type { PregenDef } from '../../data';
+import { type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
 import type { EntreeVivante } from '../../data/schemas/datasets';
 import { adresseDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 
 /** Un prétiré halfling herboriste au Niveau 1, dont la Richesse imprimée est 4d10 sous de cuivre. */
-export const PRETIRE_DE_TEST: EntreeVivante<PregenDef> = {
+export const PRETIRE_DE_TEST: EntreeVivante<EntreeDuDataset<'pregens'>> = {
   id: 'pretire-de-test',
   type: 'pregens',
   label: 'Prétiré de test',
@@ -32,7 +32,7 @@ export const PRETIRE_DE_TEST: EntreeVivante<PregenDef> = {
 };
 
 /** Pose `defs` pour seuls prétirés du registre `pregens`, jusqu'à la fin du test courant. */
-export function poserLesPretires(defs: readonly EntreeVivante<PregenDef>[] = [PRETIRE_DE_TEST]): void {
+export function poserLesPretires(defs: readonly EntreeVivante<EntreeDuDataset<'pregens'>>[] = [PRETIRE_DE_TEST]): void {
   const avant = [...datasetArray('pregens')];
   setDataset('pregens', defs);
   onTestFinished(() => setDataset('pregens', avant));

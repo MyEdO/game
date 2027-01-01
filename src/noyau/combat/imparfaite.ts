@@ -1,3 +1,5 @@
+import { acteursPlaces } from '../revelation';
+import { lierLesTirages } from '../../engine/tiragesDeFlow';
 import { libelleDeLEntite } from '../codex/mots/noms';
 import { groupesDe, groupMatch } from '../../engine/groups';
 import type { Get, Set as SetFn } from '../flowTypes';
@@ -10,11 +12,12 @@ import type { Applique } from '../../engine/faits';
 import { campAdvantageHooks } from './advantagePool';
 import { featuresOf, lanceDeuxFois } from '../../engine/combatFeatures/dispatch';
 import { traitALaCapacite } from '../../engine/traits/dispatch';
-import { doublesImparfaits, prendUnComposant, contrecoupsDuSort } from '../../engine/magic';
+import { doublesImparfaits, prendUnComposant, contrecoupsDuSort } from '../../engine/canauxDeMagie';
 import type { CastResult } from '../../engine/magic';
 import { valeurSansTirage } from '../../engine/formule';
-import { aUnePasseDuLanceur, evalCondition, spellFlowFor } from '../../engine/flowCore';
-import { lierLesTirages } from '../../engine/tiragesDeFlow';
+import { aUnePasseDuLanceur } from '../../engine/marcheDuFlux';
+import { evalCondition } from '../../engine/conditionsDuFlux';
+import { spellFlowFor } from '../../engine/flowCore';
 import { combatConditionCtx } from './flowEval';
 import { faitsDuLieu } from '../faitsDuLieu';
 import { applyOps } from '../../engine/ops';
@@ -42,30 +45,21 @@ import { chiffresDuLieu } from '../../engine/magicEnvironment';
 import { chiffresDesContrecoups, epargnerLaCorruption, suitesDuDe } from '../../engine/contrecoup';
 import type { ContrecoupEnJeu, ZoneDuContrecoup } from '../../engine/contrecoup';
 import { magieDuLieu } from '../magieDuLieu';
-import { acteursPlaces } from '../revelation';
 import { porteeEnCases } from '../../engine/grid';
 import { emitCombatEvent } from '../combatEvents';
 import { combatantsWithinRadius } from '../monde/combatGeometry';
 import { figerLeTerme, litLeTerme } from '../verdictsDInterlude/cibles';
 import { runCombatFlow } from './triggeredTest';
-import { gardeDeDeuxJets, tableStep } from '../rollSeam';
-import type { TableSpec } from '../rollSeam';
+import { gardeDeDeuxJets, tableStep } from '../etapesATable';
+import type { TableSpec } from '../etapesATable';
 import type { BuiltCascadeStep } from '../stepBrand';
 import type { EntreeDuJournal } from '../../engine/journal';
 import type { SpellData } from './arme';
 import { regimeDuSort } from './gratuites';
-import { castNearCorruption } from './finDeCombat';
+import { castNearCorruption } from './contagionsDeFin';
 import { choixDuLanceur } from './surincantation';
-import {
-  optionDeDepart,
-  couvertsHorsCombat,
-  objetEnJeu,
-  objetsQueViseLeSort,
-  ciblesDesignables,
-  poserApresLeLancer,
-  SANS_PALIER,
-  poserLaZoneDuSort,
-} from './incantation';
+import { optionDeDepart, couvertsHorsCombat, objetEnJeu, objetsQueViseLeSort, SANS_PALIER } from './incantation';
+import { ciblesDesignables, poserApresLeLancer, poserLaZoneDuSort } from './apresLeLancer';
 import {
   lierLesDesDuSort,
   sourceDuSort,

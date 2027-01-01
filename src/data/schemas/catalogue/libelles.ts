@@ -14,6 +14,7 @@ import { CLES_CODEX, DATASET_DE_LA_CATEGORIE, DATASET_DE_L_ESPACE, type Categori
 import { cleNichee, libelleDeLElement, lireCleDEspace, pasParId, suivreLeChemin } from '../grammaire/cle-d-espace';
 import type { Avancement } from '../grammaire/avancement';
 import type { RefASpecialisation } from '../grammaire/ref';
+import { groupeDeSpecs, groupeDuChoix } from './marqueurs';
 import type { ClasseDeQualite, DotationDePossession, Somme } from '../grammaire/reference';
 import { LIBELLE_AU_LABEL, REGION_DU_PORTEUR, SOURCES_DE_SPECS, sourceAuCatalogue, type SourceDeCatalogue } from '../grammaire/sourcesDeSpecs';
 import type { CountSpec } from '../grammaire/valeurs/incantation';
@@ -289,6 +290,8 @@ export function skillInstanceLabel(s: { id: string; spec?: string }, cat: Catalo
 export function choixLabel(category: string, id: string, choix: NonNullable<RefASpecialisation['choix']>, cat: Catalogue): PlayerText {
   const base = refLabel(category, { id }, undefined, cat);
   if (choix === 'toutes') return t('ref.auChoix', { base, mot: t('ref.motToutes') });
+  const groupe = groupeDuChoix({ choix });
+  if (groupe !== undefined) return t('ref.auChoix', { base, mot: dataLabel(groupeDeSpecs(category as Parameters<typeof groupeDeSpecs>[0], id, groupe, cat).label) });
   return Array.isArray(choix) && choix.length
     ? t('ref.auChoix', { base, mot: ouListe(choix.map((o) => specLabel(category, id, o, cat))) })
     : t('ref.auChoix', { base, mot: t('ref.motAuChoix') });
@@ -309,8 +312,8 @@ export function qualityRefLabel(q: QualityInstance, cat: Catalogue): PlayerText 
 }
 
 /** Ce que déclare une voie d'un Test : sa Compétence par RÉFÉRENCE (la Spé vit DANS la référence, emplacement `choix`
- *  compris), le Savoir du lieu traversé (`duTrajet`) ou sa Caractéristique. */
-type VoieDeclaree = { readonly skill?: RefASpecialisation; readonly characteristic?: CharKey; readonly duTrajet?: true };
+ *  compris), le Savoir du lieu (`duLieu`) ou sa Caractéristique. */
+type VoieDeclaree = { readonly skill?: RefASpecialisation; readonly characteristic?: CharKey; readonly duLieu?: true };
 /** Ce que déclare un Test : sa voie, son Test d'équipage, et ses voies au choix (`ou`). */
 export type TestDeclare = VoieDeclaree & { readonly crewTestType?: string; readonly ou?: readonly VoieDeclaree[] };
 /** Le libellé d'un Test : sa voie, puis ses voies au choix, liées par « ou ». LDB 14 l.153 ; LDB 46 l.24 ;
@@ -328,7 +331,7 @@ export function testSkillLabel(test: TestDeclare, cat: Catalogue): PlayerText | 
 function libelleDeLaVoie(test: TestDeclare, cat: Catalogue): PlayerText | undefined {
   if (test.skill) {
     const base = refLabel('skills', test.skill, undefined, cat);
-    return test.duTrajet ? t('ref.duLieu', { base }) : base;
+    return test.duLieu ? t('ref.duLieu', { base }) : base;
   }
   if (test.crewTestType) {
     const typeDeTest = entreeDe('crewTestTypes', test.crewTestType, cat);

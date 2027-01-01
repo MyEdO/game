@@ -1,7 +1,8 @@
 import { describe, it, expect } from 'vitest';
-import { emptyScene, type Scene, type WallSeg } from './scene';
+import { type Scene, type WallSeg } from './scene';
 import type { Terrain } from '../../data/schemas/defs-scenes/scene';
 import { pathTo, walkNeighbors, reachable } from './path';
+import { emptyScene } from './sceneNeuve';
 
 /**
  * GRILLE 8-CONNEXE — déplacement diagonal (LDB 15 « Déplacement » l.10-16 : la grille optionnelle

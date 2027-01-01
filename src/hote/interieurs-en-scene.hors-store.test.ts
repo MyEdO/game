@@ -17,12 +17,13 @@ import { engage } from '../noyau/creation/engagement.testkit';
 import type { Jeu } from '../noyau/etat';
 import { emptyNarratif } from '../noyau/monde/campaignNarratif';
 import { ecrireActeur } from '../noyau/monde/combatants';
-import { emptyScene, type Scene, type SceneEntity } from '../noyau/monde/scene';
+import { type Scene, type SceneEntity } from '../noyau/monde/scene';
 import { RANGEES, carteAuSite } from '../noyau/sites.testkit';
 import { aLInterieur, versLaPersonne } from '../noyau/sortiesDeLaScene';
 import { SERVICE_CITE, type WorldMap } from '../noyau/worldMap';
 import { t } from '../i18n';
 import { departEnScene, enScene, jourDeRoute, offresDuLieu } from './enScene';
+import { emptyScene } from '../noyau/monde/sceneNeuve';
 
 const [BOURG, FORT, ILE] = ['bourg-aux-portes', 'fort-aux-portes', 'ile-aux-portes'].map((id) => lieuDeTest(id));
 const [ATELIER, PANNEAU] = ['atelier-aux-portes', 'panneau-aux-portes'].map((id) => etablissementDeTest(id));

@@ -11,7 +11,7 @@ import { initialNet } from '../etat';
 import { appliquerLIntentionDUnSiege } from '../intentionsDeSiege';
 import { tenuParUnHumain } from '../sieges';
 import { canFixDie, seatInfluences } from '../netOwnership';
-import { surfaceDeLEtape } from '../rollSeam';
+import { surfaceDeLEtape } from '../surfaceDesJets';
 import { chargerLaSave, snapshotSave } from '../persistance/save';
 import { resetDesFixes, setDesFixes } from '../../engine/fixedDie';
 import { fabriqueLocale } from '../../engine/fabriqueDId';
@@ -22,10 +22,12 @@ import { CARRIERE_DE_LA_RECRUE } from '../../hote/catalogue.testkit';
 import {
   AUTRE_MUTATION_PHYSIQUE, catalogueAVariantes, ESPECE, MUTATION, MUTATION_DE_LA_SOUS_TABLE, MUTATION_PHYSIQUE, ORDINAIRE, SOUS_TABLE,
 } from '../../hote/varianteDEspece.testkit';
-import { buildHero, validateStep, withCareer, type CreatorDraft } from './brouillon';
+import { buildHero, validateStep } from './choixDuBrouillon';
+import { withCareer, type CreatorDraft } from './tiragesDuBrouillon';
 import { brouillonAuxJets } from './remplir.testkit';
 import { ficheDeHerosDuBrouillon } from './ficheDuBrouillon';
-import { apresLeGeste, gestesOfferts, type GesteDuBrouillon } from './vueDeLaCreation';
+import { apresLeGeste, type GesteDuBrouillon } from './pagesDeLaCreation';
+import { gestesOfferts } from './vueDeLaCreation';
 import { capterLeJournal } from '../../hote/journal.testkit';
 
 const cle = (pose: object) => cleDuTrait(pose)!;

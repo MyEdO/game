@@ -6372,7 +6372,9 @@
      },
      {
       "id": "savoir",
-      "spec": "local",
+      "choix": {
+       "groupe": "region"
+      },
       "value": 50
      },
      {

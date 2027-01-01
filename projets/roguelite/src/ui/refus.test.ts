@@ -12,6 +12,7 @@ import { installerLesBulles, texteDeLApercu } from '../../../../hotes/ancien/ave
 import { ecranDuHeros, type Onglet } from './fiche';
 import { ecranDeLExpedition, ecranDuHameau, type ChoixDeSalle } from './lieux';
 import { panneauDeService, type Emplacement, type Service } from './services';
+import { poserLesBlessures } from '../../../../src/engine/characteristics';
 
 beforeAll(installerLesBulles);
 
@@ -140,7 +141,7 @@ describe('entre deux salles, la Guérison refusée dit la raison du noyau au sur
     expect(survol(`.sacs [data-a="soigneur"][data-id="${soigneur.c.id}"]`)).toBe('Personne à soigner.');
 
     const blesse = groupe.find((h) => h !== soigneur)!;
-    blesse.c.wounds.current = 1;
+    poserLesBlessures(blesse.c, { ...blesse.c.wounds, current: 1 });
     hote.innerHTML = rendre(ecranDeLExpedition(e, '', null, '', { action: 'soigner', soigneur: soigneur.c.id }));
     const refuses = groupe.filter((h) => J.refusDuPatient(soigneur, h, e));
     expect(refuses.map((h) => h.c.id)).toEqual(groupe.filter((h) => h !== blesse).map((h) => h.c.id));

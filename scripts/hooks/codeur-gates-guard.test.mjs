@@ -9,14 +9,16 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { evaluate, gatesDeLaCi, lanceursAdmis } from './codeur-gates-guard.mjs'
-import { ECRIT_LU } from '../gates/toutes.mjs'
+import { ECRIT_LU } from '../gates/ecrit-lu.mjs'
 import { lancerHook } from '../guards/lib/lancerHook.mjs'
 import { mkdtempSync, writeFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { contexteSonde } from '../guards/lib/sondeVitest.mjs'
 import { envDeDepotForge, instanceDeDepot } from '../guards/lib/depotGabarit.mjs'
-import { ajouterWorktree, depotDe, reussi } from '../guards/lib/gitPorte.mjs'
+import { ajouterWorktree } from '../guards/lib/git/ecriture.mjs'
+import { depotDe } from '../guards/lib/gitPorte.mjs'
+import { reussi } from '../guards/lib/git/verdict.mjs'
 
 
 /** Sortie BRUTE du répartiteur pour un payload de hook (stdin tel que l'hôte l'envoie). */

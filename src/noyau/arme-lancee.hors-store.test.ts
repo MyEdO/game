@@ -1,7 +1,9 @@
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import type { BattleState } from './etat';
+import type { BattleState } from './etatDeBataille';
 import { applyAttackResult } from './combat/toucheDuCoup';
 import { applyCast } from './combat/resolutionDuSort';
 import { firedAttackBlock } from './combat/environnement';
@@ -9,14 +11,15 @@ import { spawnEnemy } from './monde/spawn';
 import { bus, EVT } from './bus';
 import { draineCascade, draineEtapes, type PoseDe } from './cascade.testkit';
 import { demiDistance, scatter } from '../engine/scatter';
-import { resolveRanged, type AttackResult } from '../engine/combat';
+import { resolveRanged } from '../engine/toucheResolue';
+import { type AttackResult } from '../engine/modeDeCombat';
 import { deMin, desDe } from '../engine/dice.testkit';
-import { findTrappingById, findCreatureById, findSpellById, type SpellData } from '../data';
+import { findTrappingById, findSpellById, type SpellData } from '../data';
 import type { CastResult } from '../engine/magic';
 import { effectiveRange, effectiveWeaponDamage } from '../engine/weaponDamage';
 import { t as tr } from '../i18n';
 import { seedBattleRng } from './battleRng';
-import { dansLaZoneJouable, emptyScene, isWalkable, type Scene } from './monde/scene';
+import { dansLaZoneJouable, isWalkable, type Scene } from './monde/scene';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { loadoutSetActive } from '../engine/items/lots';
 import { recomputeLoadout } from '../engine/items/armesDuPorteur';
@@ -29,6 +32,8 @@ import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
 import { drFixe } from '../engine/tests.testkit';
 import { PASSE } from './laissezPasser.testkit';
 import { sourceDeLaGraine } from './rollSeam';
+import { poserLInventaire } from '../engine/items/pose';
+import { emptyScene } from './monde/sceneNeuve';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); seedBattleRng(20261116); });
@@ -181,7 +186,7 @@ describe("l'arme lancée quitte la main et tombe au sol (#4330)", () => {
   });
 
   it("un Trait de couteau sans objet de fiche se matérialise au sol et ne revient pas en main", () => {
-    const base = findCreatureById('tueur-a-gages')!;
+    const base = entreeDe('creatures', 'tueur-a-gages', catalogueDuProcessus())!;
     const presetCreature = { ...base, trappings: base.trappings.filter((r) => !('id' in r && r.id === 'couteau-de-lancer')) };
     const tueur = spawnEnemy({ presetCreature, presetId: 'tueur-a-gages' }, 'tg', { x: 2, y: 7 }, sourceDeLaGraine);
     poserLaBataille([tueur, cible()]);
@@ -211,7 +216,7 @@ describe("l'arme lancée quitte la main et tombe au sol (#4330)", () => {
 const FLAMME = 'flamme-verdatre';
 const mage = (): Combatant => {
   const h = heros('javelot');
-  h.items = [];
+  poserLInventaire(h, []);
   h.characteristics = { ...CHARS, force: 35, 'force-mentale': 45 };
   recomputeLoadout(h);
   return h;

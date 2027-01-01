@@ -3,28 +3,24 @@
  * sur son trajet (`TourDeCampagne.trajets`) ; leur effectif, l'état de leurs Étapes, lu et écrit par une seule paire keyée
  * par eux, et leur nom au `meta` d'une étape de la chaîne d'Étape. EDOC 048 l.9 ; Lustria 83 l.9
  */
+import type { DevisDeTrajet } from './devisDeTrajet';
+import { memoParIdentite } from '../lib/memoParIdentite';
+import type { Difficulty } from '../engine/difficultes';
+import type { TravelActivityResult } from '../engine/equipageDEtape';
+import { abriTrouve, activitesDeVoyage, stageAssignmentFromRoles, aggregateActivityOutcomes } from '../engine/postesDEtape';
 import { degreDuCiel, refDuDegre } from '../engine/ciel';
-import { activitesDeVoyage, abriTrouve, aggregateActivityOutcomes, stageAssignmentFromRoles } from '../engine/postesDEtape';
-import type { TravelActivityResult } from '../engine/activities';
 import { catalogueDu } from '../engine/catalogueDu';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { terrainDuMilieu } from '../engine/milieux';
 import { heuresMarchees, type TravelMode } from '../engine/travel';
 import { premiereVoie, estVoieTerrestre } from '../engine/coque';
-import { isOutOfAction } from '../engine/conditions';
+import { isOutOfAction } from '../engine/poseDesEtats';
 import type { PassiveMod } from '../engine/ops/passifs';
 import { aCourtDeVivres, etapesAssurees } from '../engine/provisions';
 import { abriterDeLExposition, fixerLEcheanceDExposition } from '../engine/exposure';
 import { type Weather } from '../engine/travelStages';
-import type { Combatant, ContexteDeTest, Difficulty, ReverseQuery } from '../engine/types';
-import {
-  collectionDuCatalogue,
-  entreeDe,
-  type Catalogue,
-  regle,
-  type EntreeDuDataset,
-} from '../data/schemas/catalogue/catalogue';
-import { memoParIdentite } from '../lib/memoParIdentite';
+import type { Combatant, ContexteDeTest, ReverseQuery } from '../engine/types';
+import { entreeDe, type Catalogue, collectionDuCatalogue, type EntreeDuDataset, regle } from '../data/schemas/catalogue/catalogue';
 import { garanti } from '../lib/garanti';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { vaSurLeFleuve } from '../engine/coque';
@@ -32,7 +28,7 @@ import { bateauDeLaCompagnie, passifsDuBateau, passifsDuModele } from './bateauD
 import { compagnieDeLaPlace, compagnieDeLaPossession, effectifDesVoyageurs, placeDuHeros, type VoyageursDuTrajet } from './compagnies';
 import { testConcerneLaCible } from './cibleDesignee';
 import { cleDeMaladieDeVoyage } from './expositionAMaladie';
-import { dureeEnEtapes, ouEnChemin, terrainDuSite } from './milieuxDeLaCarte';
+import { ouEnChemin, terrainDuSite, dureeEnEtapes } from './milieuxDeLaCarte';
 import { kmDeLaRoute } from './mesureDesRoutes';
 import {
   etapeResumee,
@@ -47,7 +43,6 @@ import type { EtatDeJeu, Jeu, EtatObserve } from './etat';
 import type { IdDeCompagnie } from './designations';
 import type { TrajetDuTour } from './tourDeCampagne/etat';
 import type { PatchDeFlux, Set } from './flowTypes';
-import type { DevisDeTrajet } from './travelFlow';
 import type { CascadeStepMeta } from './pendings/etape';
 
 /** Ceux qui marchent du trajet des `voyageurs` : le groupe (`party`), ou les membres debout de l'effectif des voyageurs

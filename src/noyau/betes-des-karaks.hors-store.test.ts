@@ -5,7 +5,7 @@ import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { issueDeMarge } from '../engine/issueDeTest';
 import { attaqueDeCle } from '../engine/creatureAttacks';
-import { attackModifiers } from '../engine/combat';
+import { attackModifiers } from '../engine/modificateursDAttaque';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { applyContraction, contractionDue } from '../engine/disease';
 import { makeRNG } from '../engine/dice';
@@ -15,7 +15,7 @@ import type { TraitInstance } from '../engine/statEntry';
 import type { Combatant, Weapon } from '../engine/types';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineEtapes } from './cascade.testkit';
-import { appliquerLaManoeuvreSurCible } from './combatManeuvers';
+import { appliquerLaManoeuvreSurCible } from './effetsDeManoeuvre';
 import { spawnEnemy } from './monde/spawn';
 import { sourceDeLaGraine } from './rollSeam';
 

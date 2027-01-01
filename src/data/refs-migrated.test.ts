@@ -4,39 +4,55 @@
  * schéma (`idDe`, `grammaire/ref.ts`) ; restent ici ce que le parse ne voit pas — constantes de code,
  * runtime. Cf. `AGENTS.md` § Pour TOUT agent.
  */
+import type { SpecsSource } from './schemas/grammaire/valeurs/sources';
+import type { SpecEntry } from './collections';
+import { entreeDe, collectionDuCatalogue } from './schemas/catalogue/catalogue';
+import { specEntryLabel, specLabel } from './schemas/catalogue/libelles';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { z } from 'zod';
 import { horsDuParse, noeudsDOp } from './noeudsDOp.testkit';
 import {
-  creatures, careerLevels, species, gods, etats, maladies, weaponGroups,
-  talents, skills, domains, terrainsDElection,
-  byId, findTalentById, findSeaShantyById,
-  findWeaponGroupById, findGroupById,
-  specLabel, refLabel, specEntryId, specEntryLabel, SPEC_SOURCES, type SpecsSource, type SpecEntry, books,
+  creatures,
+  careerLevels,
+  species,
+  gods,
+  etats,
+  maladies,
+  weaponGroups,
+  talents,
+  skills,
+  domains,
+  terrainsDElection,
+  findTalentById,
+  refLabel,
+  books,
 } from './index';
-import { mecaniqueDe } from './schemas/grammaire/mecanique/opsRecursives';
+import { mecaniqueDe } from './schemas/grammaire/mecanique/declarationsRecursives';
 import { REGIMES_DE_SCENE } from './schemas/grammaire/mecanique/regimes';
 import type { SchemaDef } from './schemas/types';
 import { mesureDuParse } from './schemas/grammaire/ref';
 import { refusDeSpec, specAuCatalogue } from './schemas/catalogue/ids';
 import { entreeOuverte } from './schemas/catalogue/marqueurs';
+import { poolDeSpecs } from './schemas/catalogue/ids';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
 import { IDS_PAR_ESPACE } from './_ids.generated';
 import { itemFromTrappingById } from '../engine/items/gabarit';
-import { pretires } from './pregens';
+import { heroDuPretire } from './pregens';
 import { SCENARIOS } from '../scenes/test-scenarios/_registry.generated';
 import { CHAR_KEYS } from '../engine/types';
 import { fileURLToPath } from 'node:url';
 import { readCorpus } from '../../scripts/guards/lib/sourceCorpus.mjs';
 import { especeDApparenceSchema } from './schemas/grammaire/valeurs/objets';
 import { parserSousCatalogue, jugerSousCatalogue } from './schemas/catalogue/references';
-import { opsDuParse } from '../../scripts/docs/lib/slots-registre.mjs';
-import { scanDuCorpus } from '../../scripts/docs/lib/structures-scan.mjs';
+import { defsDeDocument, opsDuParse } from '../../scripts/docs/lib/slots-registre.mjs';
+import { lireDocuments } from '../../scripts/docs/lib/documents-de-donnee.mjs';
 import { violationsDesDossiers } from '../../scripts/source/porteDuSource.mjs';
-import { numeroDuFichier } from './schemas/source/decoupe';
+import { numeroDuFichier } from './schemas/source/decoupe/chapitre';
 import { norm } from '../lib/normalize';
 import { catalogueDuBanc } from '../noyau/banc.testkit';
+
+const HEROS_DES_PRETIRES = collectionDuCatalogue('pregens', catalogueDuProcessus()).map((d) => heroDuPretire(d, idsDeTest, catalogueDuProcessus()));
 
 const CAT = catalogueDuBanc();
 
@@ -44,8 +60,6 @@ const isObj = (x: unknown): x is Record<string, unknown> => typeof x === 'object
 
 const REPO_ROOT = fileURLToPath(new URL('../..', import.meta.url));
 
-/** Le corpus des DEUX racines (`scanDuCorpus`), lu UNE fois pour tout le fichier. */
-const CORPUS_SCANNE = scanDuCorpus(REPO_ROOT);
 describe('refs migrées — refs structurées par id, zéro libellé résiduel', () => {
   it('weaponGroups portent un id stable + kind valide', () => {
     const kinds = new Set(['weapon', 'ammo', 'armour', 'inventory']);
@@ -91,9 +105,9 @@ describe('refs migrées — refs structurées par id, zéro libellé résiduel',
    *     `{pick:1,of}`. Les tirages `{pick, table}` (#3916) et les emplacements
    *     `connueDuMaitre` (#7465) traversent ce témoin sans recodage.
    *     Aller-retour = identité sur chaque nœud réel.
-   *  2. Les seules VALEURS qui changent sont les 14 paires NOMMÉES ci-dessous (spéc imprimée au
+   *  2. Les seules VALEURS qui changent sont les 13 paires NOMMÉES ci-dessous (spéc imprimée au
    *     livre → id de catalogue) : chacune résout dans le catalogue de sa def, chacune est VIVANTE
-   *     dans la donnée, et aucune des 14 graphies d'origine n'y subsiste.
+   *     dans la donnée, et aucune des 13 graphies d'origine n'y subsiste.
    */
   type Graphie = Record<string, unknown>;
   /** Graphie CIBLE → graphie d'ORIGINE. */
@@ -102,13 +116,14 @@ describe('refs migrées — refs structurées par id, zéro libellé résiduel',
     if ('of' in n) return { choice: (n.of as Graphie[]).map(versOrigine) };
     if ('id' in n) {
       if (n.choix === undefined) return n.spec === undefined ? { ref: { id: n.id } } : { ref: { id: n.id, spec: n.spec } };
+      if (!Array.isArray(n.choix) && n.choix !== true) return n;
       return n.choix === true ? { wildcard: { id: n.id } } : { wildcard: { id: n.id }, specOptions: n.choix };
     }
     return { HORS_VOCABULAIRE: n };
   };
   /** Graphie d'ORIGINE → graphie CIBLE, ENVELOPPE SEULE (la valeur de spéc n'est pas touchée). */
   const versCible = (n: Graphie): Graphie => {
-    if ('table' in n || 'connueDuMaitre' in n || 'formes' in n) return n;
+    if ('table' in n || 'connueDuMaitre' in n || 'formes' in n || 'choix' in n) return n;
     if ('choice' in n) return { pick: 1, of: (n.choice as Graphie[]).map(versCible) };
     if ('ref' in n) {
       const r = n.ref as Graphie;
@@ -133,9 +148,8 @@ describe('refs migrées — refs structurées par id, zéro libellé résiduel',
     return out;
   };
 
-  /** Spéc imprimée au livre → id de catalogue : les 14 SEULES valeurs que la migration a changées. */
+  /** Spéc imprimée au livre → id de catalogue : les 13 SEULES valeurs que la migration a changées. */
   const PAIRES_NOMMEES: { cat: 'skills' | 'talents'; def: string; imprime: string; id: string }[] = [
-    { cat: 'skills', def: 'signes-secrets', imprime: 'guilde-au-choix', id: 'guilde' },
     { cat: 'talents', def: 'bon-marcheur', imprime: 'Montagnes', id: 'montagnes' },
     { cat: 'talents', def: 'maitre-artisan', imprime: 'Fermiers', id: 'fermiers' },
     { cat: 'talents', def: 'sans-peur', imprime: 'Cavalerie', id: 'cavalerie' },
@@ -166,7 +180,7 @@ describe('refs migrées — refs structurées par id, zéro libellé résiduel',
     expect(casses, casses.join('\n')).toEqual([]);
   });
 
-  it('les seules VALEURS changées sont les 14 paires NOMMÉES : chacune résout, est VIVANTE, et sa graphie d’origine a DISPARU', () => {
+  it('les seules VALEURS changées sont les 13 paires NOMMÉES : chacune résout, est VIVANTE, et sa graphie d’origine a DISPARU', () => {
     const specsDe = (n: Graphie): string[] => [
       ...(typeof n.spec === 'string' ? [n.spec] : []),
       ...(Array.isArray(n.choix) ? (n.choix as string[]) : []),
@@ -218,19 +232,19 @@ describe('refs migrées — refs structurées par id, zéro libellé résiduel',
         ['talents', 'invocation', 'cultMiracles', (id) => GOD_IDS.has(id)],
         ['talents', 'magie-du-chaos', 'cultChaos', (id) => GOD_IDS.has(id)],
         ['talents', 'beni', 'cultBlessings', (id) => GOD_IDS.has(id)],
-        ['talents', 'chanson-de-marin', 'seaShanties', (id) => !!findSeaShantyById(id)],
-        ['talents', 'sans-peur', 'groupesDAppartenance', (id) => !!findGroupById(id) && !findGroupById(id)!.relatif],
-        ['talents', 'haine', 'ciblesPsy', (id) => !!findGroupById(id)],
-        ['talents', 'vice', 'vices', (id) => !!findGroupById(id)],
+        ['talents', 'chanson-de-marin', 'seaShanties', (id) => !!entreeDe('seaShanties', id, catalogueDuProcessus())],
+        ['talents', 'sans-peur', 'groupesDAppartenance', (id) => !!entreeDe('groups', id, catalogueDuProcessus()) && !entreeDe('groups', id, catalogueDuProcessus())!.relatif],
+        ['talents', 'haine', 'ciblesPsy', (id) => !!entreeDe('groups', id, catalogueDuProcessus())],
+        ['talents', 'vice', 'vices', (id) => !!entreeDe('groups', id, catalogueDuProcessus())],
         ['talents', 'bon-marcheur', 'terrainsDElection', (id) => TERRAIN_IDS.has(id)],
       ];
       for (const [cat, id, source, ok] of cases) {
-        const def = cat === 'skills' ? byId('skill', id) : findTalentById(id);
+        const def = cat === 'skills' ? entreeDe('skills', id, catalogueDuProcessus()) : findTalentById(id);
         expect(def, id).toBeTruthy();
         expect(def!.specsSource, id).toBe(source);
-        // Le pool DÉRIVE du registre (SPEC_SOURCES) : aucune liste `specs[]` n'est maintenue à la main.
+        // Le pool DÉRIVE du registre des sources : aucune liste `specs[]` n'est maintenue à la main.
         expect(def!.specs, `${id} ne doit PAS porter de specs[] inline`).toBeUndefined();
-        const pool = SPEC_SOURCES[source].pool();
+        const pool = poolDeSpecs({ specsSource: source }, catalogueDuProcessus());
         expect(pool.length, `${id} : pool vide`).toBeGreaterThan(0);
         for (const specId of pool) expect(ok(specId), `${id} → ${specId} inconnu du registre`).toBe(true);
       }
@@ -238,7 +252,7 @@ describe('refs migrées — refs structurées par id, zéro libellé résiduel',
 
     it('domaines FERMÉS inline (ex. langue/chevaucher/discretion/art/musicien/voile, talents resistance/sens-aiguise) : specs[] = {id,label}, specsOpen absent', () => {
       for (const id of ['langue', 'chevaucher', 'discretion', 'art', 'musicien', 'voile']) {
-        const s = byId('skill', id)!;
+        const s = entreeDe('skills', id, catalogueDuProcessus())!;
         expect(s.specsOpen, id).toBeFalsy();
         expect((s.specs?.length ?? 0) > 0, id).toBe(true);
         for (const entry of s.specs ?? []) expect(isObj(entry) && typeof entry.id === 'string' && typeof entry.label === 'string', `${id} → ${JSON.stringify(entry)}`).toBe(true);
@@ -252,7 +266,7 @@ describe('refs migrées — refs structurées par id, zéro libellé résiduel',
 
     it('domaines OUVERTS (ex. savoir/metier/divertissement/signes-secrets) : specsOpen:true, specs[] = {id,label}[]', () => {
       for (const id of ['savoir', 'metier', 'divertissement', 'dressage', 'representation', 'signes-secrets']) {
-        const s = byId('skill', id)!;
+        const s = entreeDe('skills', id, catalogueDuProcessus())!;
         expect(s.specsOpen, id).toBe(true);
         expect((s.specs?.length ?? 0) > 0, id).toBe(true);
         for (const entry of s.specs ?? []) expect(isObj(entry) && typeof entry.id === 'string' && typeof entry.label === 'string', `${id} → ${JSON.stringify(entry)}`).toBe(true);
@@ -268,21 +282,21 @@ describe('refs migrées — refs structurées par id, zéro libellé résiduel',
   describe('specLabel/refLabel — résolution par domaine (Phase 3), FR verbatim inchangé pour le reste', () => {
     it('refLabel résout une Spé de Groupe d\'arme (weaponGroups) via son id', () => {
       expect(refLabel('skills', { id: 'corps-a-corps', spec: 'deux-mains' })).toBe('Corps à corps (Deux-mains)');
-      expect(specLabel('skills', 'corps-a-corps', 'poudre-noire')).toBe(findWeaponGroupById('poudre-noire')!.label);
+      expect(specLabel('skills', 'corps-a-corps', 'poudre-noire', catalogueDuProcessus())).toBe(entreeDe('weaponGroups', 'poudre-noire', catalogueDuProcessus())!.label);
     });
     it('une spec ouverte hors catalogue (savoir…) reste verbatim (texte libre toléré)', () => {
-      expect(specLabel('skills', 'savoir', 'Plombiers du Reik')).toBe('Plombiers du Reik');
+      expect(specLabel('skills', 'savoir', 'Plombiers du Reik', catalogueDuProcessus())).toBe('Plombiers du Reik');
       expect(refLabel('skills', { id: 'savoir', spec: 'Plombiers du Reik' })).toBe('Savoir (Plombiers du Reik)');
     });
     it('une spec MIGRÉE (langue/chevaucher/discretion, talent resistance) résout son id → label FR', () => {
-      expect(specLabel('skills', 'langue', 'reikspiel')).toBe('Reikspiel');
+      expect(specLabel('skills', 'langue', 'reikspiel', catalogueDuProcessus())).toBe('Reikspiel');
       expect(refLabel('skills', { id: 'langue', spec: 'reikspiel' })).toBe('Langue (Reikspiel)');
       expect(refLabel('skills', { id: 'chevaucher', spec: 'cheval' })).toBe('Chevaucher (Cheval)');
       expect(refLabel('skills', { id: 'discretion', spec: 'urbaine' })).toBe('Discrétion (Urbaine)');
       expect(refLabel('talents', { id: 'resistance', spec: 'chaos' })).toBe('Résistance (Chaos)');
     });
     it('une spec de domaine Phase 3 complétude (musicien/sens-aiguise/chanson-de-marin) résout son id → label FR', () => {
-      expect(specLabel('skills', 'musicien', 'tambour')).toBe('Tambour');
+      expect(specLabel('skills', 'musicien', 'tambour', catalogueDuProcessus())).toBe('Tambour');
       expect(refLabel('talents', { id: 'sens-aiguise', spec: 'gout' })).toBe('Sens aiguisé (Goût)');
       expect(refLabel('talents', { id: 'chanson-de-marin', spec: 'jacques-bret-a-rencontre-notre-acier' }))
         .toBe('Chanson de marin (Jacques Bret a rencontré notre acier sur les mers !)');
@@ -291,7 +305,7 @@ describe('refs migrées — refs structurées par id, zéro libellé résiduel',
 
   // ── L'ADMISSION d'une `spec` se juge au SCHÉMA, par l'ENTRÉE visée (`refusDeSpec`, `grammaire/ref.ts`),
   // sur tout document registré de `src/data` et `src/scenes` (`schema-contract.test.ts`), libellé FR connu
-  // d'une entrée OUVERTE (`entreeOuverte`) compris. Restent ici les pré-tirés RUNTIME (`pretires(idsDeTest)`),
+  // d'une entrée OUVERTE (`entreeOuverte`) compris. Restent ici les pré-tirés RUNTIME (`heroDuPretire`),
   // composés en mémoire, jamais parsés par un schéma.
   describe('GARDE — pré-tirés runtime', () => {
 
@@ -299,7 +313,7 @@ describe('refs migrées — refs structurées par id, zéro libellé résiduel',
     for (const [type, defs] of [['skill', skills], ['talent', talents]] as const) {
       for (const def of defs as { id: string; specs?: SpecEntry[] }[]) {
         if (!def.specs?.length || !entreeOuverte(type, def.id, catalogueDuProcessus())) continue;
-        OPEN.set(def.id, { ids: new Set(def.specs.map(specEntryId)), byLabel: new Map(def.specs.map((e) => [norm(specEntryLabel(e)), specEntryId(e)])) });
+        OPEN.set(def.id, { ids: new Set(def.specs.map((x) => x.id)), byLabel: new Map(def.specs.map((e) => [norm(specEntryLabel(e)), e.id])) });
       }
     }
 
@@ -321,14 +335,14 @@ describe('refs migrées — refs structurées par id, zéro libellé résiduel',
       for (const v of Object.values(node)) walk(v, where);
     }
 
-    it('pregens(runtime — pretires) : aucun libellé FR connu sur une entrée OUVERTE', () => {
-      walk(pretires(idsDeTest), 'pregens(runtime — pretires)');
+    it('pregens(runtime) : aucun libellé FR connu sur une entrée OUVERTE', () => {
+      walk(HEROS_DES_PRETIRES, 'pregens(runtime)');
       expect(nonMigres, nonMigres.join('\n')).toEqual([]);
     });
 
-    it('pregens(runtime — pretires) : toute spec de Compétence/Talent est ADMISE par son entrée (`refusDeSpec`)', () => {
+    it('pregens(runtime) : toute spec de Compétence/Talent est ADMISE par son entrée (`refusDeSpec`)', () => {
       const refus: string[] = [];
-      for (const h of pretires(idsDeTest)) {
+      for (const h of HEROS_DES_PRETIRES) {
         for (const [type, refs] of [['skill', h.skills], ['talent', h.talents]] as const) {
           for (const r of refs as { id?: string; talentId?: string; spec?: string }[]) {
             const id = r.talentId ?? r.id;
@@ -392,15 +406,16 @@ describe('appearance.species — espèce d’apparence (especeDApparenceSchema),
 });
 
 describe('GameOp — les références de la donnée sont jugées au parse (#847, #1473)', () => {
-  const { defs: DEFS, scan: CORPUS } = CORPUS_SCANNE;
+  const DEFS = defsDeDocument();
+  const { brutParNom } = lireDocuments(REPO_ROOT);
 
   it('chaque nœud GameOp des deux racines atteint son schéma de porteur', () => {
-    const fichiersAvecOps = [...CORPUS.brutParNom].map(([file, doc]) => [file, [...noeudsDOp(doc, file)]] as const)
+    const fichiersAvecOps = [...brutParNom].map(([file, doc]) => [file, [...noeudsDOp(doc, file)]] as const)
       .filter(([, ops]) => ops.length > 0);
     const racines = new Set(DEFS.filter((d) => fichiersAvecOps.some(([file]) => file === d.file)).map((d) => d.root));
     expect([...racines].sort()).toEqual(['src/data', 'src/scenes']);
     const noeuds = fichiersAvecOps.flatMap(([, ops]) => ops);
-    const atteintes = opsDuParse(CORPUS, DEFS);
+    const atteintes = new Set(opsDuParse(brutParNom, DEFS).map((o) => o.op));
     const lignes = horsDuParse(noeuds, atteintes);
     expect(lignes, `nœuds d’op hors du parse :\n${lignes.join('\n')}`).toEqual([]);
     expect(atteintes.size).toBe(noeuds.length);
@@ -412,7 +427,7 @@ describe('GameOp — les références de la donnée sont jugées au parse (#847,
     const document = { params: { ops: [op] } };
     const noeuds = [...noeudsDOp(document, def.file)];
     expect(noeuds.map((n) => n.noeud)).toEqual([op]);
-    const atteintes = opsDuParse({ brutParNom: new Map([[def.file, document]]) }, [def]);
+    const atteintes = new Set<object>(opsDuParse(new Map([[def.file, document]]), [def]).map((o) => o.op));
     expect(atteintes.has(op)).toBe(false);
     expect(horsDuParse(noeuds, atteintes)).toEqual(['opaque.json.params.ops[0] : domeWard']);
   });

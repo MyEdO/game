@@ -1,10 +1,10 @@
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { describe, it, expect } from 'vitest';
 import { combatantsWithinRadius, occupied, findFreeTile } from './combatGeometry';
-import { emptyScene } from './scene';
 import type { Terrain } from '../../data/schemas/defs-scenes/scene';
-import type { BattleState } from '../etat';
+import type { BattleState } from '../etatDeBataille';
 import { mk, battle } from '../pionsEtages.testkit';
+import { emptyScene } from './sceneNeuve';
 
 /**
  * Fixes z-blind #798 (combatantsWithinRadius) / #799 (occupied — bloqueurs + barrières) / #802

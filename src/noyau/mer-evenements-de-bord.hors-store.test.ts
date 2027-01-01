@@ -1,6 +1,6 @@
 /** Les événements de bord : leur jour, leur carte et l'infestation de rats. MDG 78 l.15-77, MDG 79 l.3-181 */
-import { rangeeDeVoyage, TABLES_DE_VOYAGE } from '../engine/travelTables';
-import { livreALaTable, rangeesDeVoyage } from '../engine/travelTables.testkit';
+import { rangeesDeVoyage, livreALaTable } from '../engine/travelTables.testkit';
+import { rangeeDeVoyage } from '../engine/travelTables';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { fixtureText } from '../i18n/fixtureText';
 import { describe, it, expect, beforeEach } from 'vitest';
@@ -19,7 +19,7 @@ import { runFlow } from './effets/effets';
 import { jouerFlowEntier } from './effets/marche';
 import { imposerLesD100 } from './battleRng.testkit';
 import { EMPTY_FLOW } from '../engine/flowCore';
-import { tableSpec } from './cascade';
+import { tableSpec } from './tableDEtape';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { membresHorsDifficulte, avanceEtapeCascade, draineCascade, tomberLesDes } from './cascade.testkit';
 import { entreeDeDonnee, entreeDeJalon, entreeDeNarration, type EntreeDuJournal } from '../engine/journal';
@@ -327,29 +327,27 @@ function evenementDeBordTire(max = 40): CascadeStep {
 describe('Événement de bord RACONTÉ → carte-parchemin (#371 LOT 4, non couvert avant #383)', () => {
   beforeEach(freshState);
 
-  it('un événement de bord FORCÉ (`forcedEventId` + `runSeaDay`) : sa source, son titre et son texte VERBATIM (`tables.json`), le dé de sa table, sans jet', () => {
+  it('un événement de bord FORCÉ (`forcedEventId` + `runSeaDay`) : sa rangée (`sea-events.json`), le dé de sa table, sans jet', () => {
     const plan = planEnMer(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), carteDeMer.routes[0], { cadence: 'jourParJour' })!;
     set({ travelPlan: { ...plan, sea: { ...plan.sea!, forcedEventId: 'calme-plat' } } });
     runSeaDay(get, set);
-    const def = rangeeDeVoyage('bord', 'calme-plat', get().catalogue)!;
     expect(voyageEnVue(get())!.evenements).toEqual([{
-      source: { table: TABLES_DE_VOYAGE.bord, id: 'calme-plat' }, title: def.label, text: def.desc, de: { n: 1, sides: 100 },
+      rangee: { category: 'effectTableRows', id: 'calme-plat' }, de: { n: 1, sides: 100 }, deBord: true,
     }]);
   });
 
   /** CONTRAT (#1426) : l'événement de bord est une ÉTAPE À TABLE du canal de cascade (`mer-evenement-de-bord`, dé de
    *  MONDE) ; le `RecapEvent` naît quand l'étape est DRAINÉE. L'Humeur de Manann décale le dé (MDG 79 l.7). */
-  it('un événement de bord TIRÉ sous l’Humeur de Manann : sa source (table, rangée), le dé naturel et le dé effectif, le dé de sa table', () => {
+  it('un événement de bord TIRÉ sous l’Humeur de Manann : sa rangée, le dé naturel et le dé effectif, le dé de sa table', () => {
     const plan = planEnMer(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), carteDeMer.routes[0], { cadence: 'jourParJour' })!;
     set({ vessel: { ...get().vessel!, daysToEvent: 1, jauges: { 'humeur-de-manann': { score: -10 } } }, travelPlan: plan });
     imposerLesD100(70);
     runSeaDay(get, set);
     const etape = evenementDeBordTire();
     expect(etape.worldOwner, 'dé de MONDE : aucun acteur ne le porte').toBe(true);
-    const def = rangeeDeVoyage('bord', 'navigation-ordinaire', get().catalogue)!;
     expect(voyageEnVue(get())!.evenements, 'servi à l’hôte par le champ du trajet pendant le jour').toEqual([{
-      source: { table: TABLES_DE_VOYAGE.bord, id: 'navigation-ordinaire' }, title: def.label, text: def.desc,
-      jet: { naturel: 70, effectif: 60 }, de: { n: 1, sides: 100 },
+      rangee: { category: 'effectTableRows', id: 'navigation-ordinaire' },
+      jet: { naturel: 70, effectif: 60 }, de: { n: 1, sides: 100 }, deBord: true,
     }]);
   });
 

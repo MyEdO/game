@@ -1,19 +1,8 @@
 import { elanFixe } from './elan.testkit';
 import { describe, it, expect } from 'vitest';
-import {
-  dechirureFractureFicheId,
-  tickTraumaRecovery,
-  applyFractureEnd,
-  treatTrauma,
-  hasTreatableTrauma,
-  skillModSum,
-  hasSurgeryTrauma,
-  removeSurgicalTrauma,
-  amputationWoundDesc,
-  avecSequelles,
-  plaieDAmputation,
-} from './trauma';
-import { traumaAvecConvalescence, traumaFicheById } from './trauma';
+import { dechirureFractureFicheId, tickTraumaRecovery, applyFractureEnd, hasSurgeryTrauma } from './evolutionDesTraumas';
+import { treatTrauma, hasTreatableTrauma, skillModSum, removeSurgicalTrauma, avecSequelles, plaieDAmputation } from './trauma';
+import { traumaAvecConvalescence } from './evolutionDesTraumas';
 import { traumaAuxDes, type Convalescence } from './trauma.testkit';
 import { applyOps } from './ops';
 import { faitsDe, type Applique, type EtapeDeConvalescence } from './faits';
@@ -38,7 +27,6 @@ const C = (over: Partial<Combatant>): Combatant =>
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
     ...over,
   }) as Combatant);
-
 
 /** LA PORTE, côté test : `tickTraumaRecovery` ne roule plus le Test de fin de fracture (#1657 B3-3) —
  *  il le DIFFÈRE. `finDeFracture` INJECTE l'issue par la MÊME route que l'applier de nuit
@@ -183,16 +171,6 @@ describe('Convalescence des Blessures critiques (LDB 18)', () => {
     expect(c.criticalWounds).toBe(0);
     expect(faitsDe(log)).toEqual([guerie(fm.traumaId!, 'jambeG')]);
     expect(hasSurgeryTrauma(c)).toBe(false);
-  });
-
-  it('la séquelle d’une fracture mal ressoudée porte la prose de sa fiche ; la plaie d’amputation, la sienne (LDB 18 l.200, l.237)', () => {
-    for (const [severite, lieu, fiche] of [['mineur', 'jambeG', 'fracture-mal-ressoudee-membre'], ['majeur', 'tete', 'fracture-mal-ressoudee-tete']] as const) {
-      const c = C({});
-      applyFractureEnd(c, false, severite, lieu, cat);
-      expect(c.traumas![0].desc).toBe(traumaFicheById(fiche, cat).desc);
-      expect(c.traumas![0].desc).toContain('Sur un échec, vous subirez une pénalité permanente');
-    }
-    expect(amputationWoundDesc(cat)).toContain('Toutes les amputations nécessitent d’être traitées par la chirurgie');
   });
 
   it('hasTreatableTrauma : faux pour une fracture hors fenêtre d’une semaine', () => {

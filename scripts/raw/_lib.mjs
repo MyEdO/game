@@ -25,8 +25,8 @@ import domainesData from './domaines.json' with { type: 'json' }
 // fichier s'en sert lui-même (`findAnchor`, `sectionsOf`), et RÉ-EXPORTÉE plus bas.
 import { normalize, ELLIPSIS_SENTINEL } from '../../src/data/schemas/source/normalize.ts'
 // Le NUMÉRO DE CHAPITRE (prédicat, regex de nom, résolution) vit dans sa maison unique
-// `src/data/schemas/source/decoupe.ts` — module PUR, chargé tel quel par Node nu comme par vitest.
-import { fichierDuChapitre, graphieDeChapitre, largeurDeChapitre, numeroDuFichier } from '../../src/data/schemas/source/decoupe.ts'
+// `src/data/schemas/source/decoupe/chapitre.ts` — module PUR, chargé tel quel par Node nu comme par vitest.
+import { fichierDuChapitre, graphieDeChapitre, largeurDeChapitre, numeroDuFichier } from '../../src/data/schemas/source/decoupe/chapitre.ts'
 import { nomAscii } from '../source/nom-ascii.mjs'
 import { readText } from '../source/lecteur-fs.mjs'
 import { LECTEUR_DU_DISQUE } from '../source/lieux.mjs'

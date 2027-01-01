@@ -1,11 +1,12 @@
 import { describe, it, expect } from 'vitest';
 import { sourcesEnVue } from './porteurs';
-import { emptyScene, type Scene } from './scene';
+import { type Scene } from './scene';
 import { parseWalledAscii } from './asciiMap';
-import type { BattleState } from '../etat';
+import type { BattleState } from '../etatDeBataille';
 import { combattantDeTest } from '../../engine/combattantDeTest.testkit';
 import { SANS_VOILE } from './lineOfSight';
 import { voileDuLieu } from '../meteoDuLieu';
+import { emptyScene } from './sceneNeuve';
 
 /** Couloir de 3 cases, un mur plein entre la 2ᵉ et la 3ᵉ. */
 const COULOIR = ['+-+-+-+', '|. .|.|', '+-+-+-+'];

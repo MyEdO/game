@@ -1,17 +1,17 @@
 /** #680 sur les paquets livrés : chaque profil de preset se retrouve au Combatant spawné. */
 import { describe, it, expect, beforeEach } from 'vitest';
 import { listerProjetsLivres } from '../../../scripts/guards/lib/projetsLivres.mjs';
-import { paquetsJuges } from './projetsLivres.testkit';
 import { lireProjetLivre } from '../../../scripts/source/projetLivre.mjs';
+import { paquetsJuges } from './projetsLivres.testkit';
 import { ouvrirLeBanc, type Banc } from '../../../src/noyau/banc.testkit';
 import { presetDuNarratif, resolvePresetCreature } from '../../../src/noyau/monde/resolveursDuNarratif';
 import { creatureToCombatant } from '../../../src/noyau/monde/spawn';
 import type { NarratifBlock } from '../../../src/data/schemas/defs-scenes/narratif';
 import { caracDeProfil } from '../../../src/engine/characteristics';
-import { apportsDesTalents } from '../../../src/engine/talentsPossedes';
-import { catalogueDuProcessus } from '../../../src/data/catalogueDuProcessus';
 import { CHAR_KEYS, type Combatant } from '../../../src/engine/types';
 import { sourceDeLaGraine } from '../../../src/noyau/rollSeam';
+import { apportsDesTalents } from '../../../src/engine/talentsPossedes';
+import { catalogueDuProcessus } from '../../../src/data/catalogueDuProcessus';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });

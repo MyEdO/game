@@ -2,7 +2,7 @@ import { nommerChamps, nommerNoeud, metaDesChamps } from '../../grammaire/meta';
 /** VDM 84-93 ; EER 040 l.15 ; EER 084 l.7-423. */
 import { z } from 'zod';
 import { document, tableTiree } from '../../grammaire/document';
-import { affinerAvecCatalogues, ref, refs, type PorteeLocale } from '../../grammaire/ref';
+import { ref, refs, type PorteeLocale } from '../../grammaire/ref';
 import { jugerLaNature } from '../../grammaire/etatMagique';
 import { META_PROSE, proseAdressable, type ContexteProse } from '../../grammaire/prose';
 import { listeCle, ouvrirPortees } from '../../grammaire/collection-cle';
@@ -16,6 +16,7 @@ import { formuleSansTirageSchema } from '../../grammaire/valeurs/formules';
 import { maisonSchema, sourceRefSchema } from '../../grammaire/valeurs/source';
 import { plageSchema } from '../../grammaire/valeurs/plages';
 import { castingNumberModSchema, magieDuChaosSchema } from '../../grammaire/valeurs/incantation';
+import { affinerAvecCatalogues } from '../../grammaire/raffinement';
 
 export const file = 'arcane-phenomena.json';
 export const famille = 'config';

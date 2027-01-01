@@ -11,9 +11,9 @@ import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { schema as vehiculesSchema } from '../data/schemas/defs/voyage/vehicles';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
 import vehiculesJson from '../data/vehicles.json';
-import { stacks } from '../engine/conditions';
+import { stacks } from '../engine/pionsDEtat';
 import { applyOps } from '../engine/ops';
-import { blessuresPosees } from '../engine/characteristics';
+import { blessuresPosees, poserLesBlessures } from '../engine/characteristics';
 import { loadedAmmo, weaponWithAmmo } from '../engine/items/munitions';
 import { etatDeLaJauge, jaugesTenues } from '../engine/jauges';
 import { critiquesDeNavireDe } from '../engine/journal.testkit';
@@ -24,8 +24,8 @@ import { avanceEtapeCascade, draineCascade, type PoseDe } from './cascade.testki
 import { codexLookupById } from './codex/registry';
 import type { CodexRow } from './codex/fiche';
 import { atteintsDuCoup } from './combat/critique';
-import { refusDeLaManoeuvre, refusDeLaPiece } from './combatManeuvers';
-import { cliquerSurLeCombattant } from './combatOrParty';
+import { refusDeLaManoeuvre, refusDeLaPiece } from './effetsDeManoeuvre';
+import { cliquerSurLeCombattant } from './combatOrParty.testkit';
 import { apaiser, avancer, corpsDuBanc, homme, lancerLEngin, MENER, tourDe, type Mise, type Station } from './enginQuiEperonne.testkit';
 import type { SceneEntity } from './monde/scene';
 import { bordQuiSepare, serveAtPoste } from './monde/shipPostes';
@@ -174,7 +174,7 @@ describe('un coup de 20 Blessures (EW 17 ; EW 19 l.112-131)', () => {
       .toEqual(['engin-emballement', 'engin-fuite', 'engin-surchauffe', 'engin-piece-hors-service', 'engin-immobilise', 'engin-fusion'].map((r) => (r === rangee ? 1 : 0)));
   });
   it.each(TANKS)('%s : à 0 Blessure, une épave qui ne tire plus', (type) => {
-    frapper(type, 20, 1, () => { lu('char').wounds.current = 20; });
+    frapper(type, 20, 1, () => { poserLesBlessures(lu('char'), { ...lu('char').wounds, current: 20 }); });
     expect([pions('epave'), refus(0)?.motif, refus(1)?.motif]).toEqual([1, 'vehiculeEpave', 'vehiculeEpave']);
   });
   it.each(TANKS)('%s : fermé jusqu’à l’accès détruit, son toit découvert', (type) => {
@@ -306,7 +306,7 @@ describe('l’équipage ennemi sert son tank', () => {
   it.each(TANKS)('%s : quatre mécaniciens chauffent, marchent et tirent, sans dépasser la réserve', (type) => {
     lancer({ type, camp: 'ennemis', heros: [undefined], reserve: 0, gens: QUATRE.map((station, i) => mecanicien(`m${i}`, station)) });
     lu('h0').pos = { x: 13, y: 10 };
-    lu('h0').wounds = blessuresPosees(lu('h0'), 400);
+    poserLesBlessures(lu('h0'), blessuresPosees(lu('h0'), 400));
     const tour = (id: string): number => {
       const avant = score();
       lesDesA(5, 12, () => { jouerLeTourDeLIA(banc, 'h0', id); draineCascade(banc.getState); });

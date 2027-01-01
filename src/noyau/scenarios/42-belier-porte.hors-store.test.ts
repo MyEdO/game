@@ -8,8 +8,8 @@ import { firedAttackBlock } from '../combat/environnement';
 import { objetDuNarratif } from '../../noyau/monde/resolveursDuNarratif';
 import { placeCombatant } from '../../noyau/monde/spawn';
 import { seedBattleRng } from '../../noyau/battleRng';
-import { combatValue } from '../../engine/combat';
-import { effectiveChar } from '../../engine/characteristics';
+import { combatValue } from '../../engine/modeDeCombat';
+import { effectiveChar, poserLesBlessures } from '../../engine/characteristics';
 import { pushMovement, pushReachable, pushSlot } from '../../noyau/siegePush';
 import { catalogueDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { bibliothequeDe } from '../../data/schemas/catalogue/catalogue';
@@ -115,7 +115,7 @@ describe('Bélier — porte (belier-porte) : engin de siège CREWÉ, jamais une 
   it('Équipe incomplète (3/6, ≥ moitié) : −20 baké, mais toujours UTILISABLE', () => {
     const { soldat, crew, porte } = startBelier();
     // Neutralise 3 des 5 servants PNJ (jamais le chef) → 3/6 restants (chef + 2 servants).
-    for (const c of crew.filter((x) => x.id !== soldat.id).slice(0, 3)) c.wounds = { ...c.wounds, current: 0 };
+    for (const c of crew.filter((x) => x.id !== soldat.id).slice(0, 3)) poserLesBlessures(c, { ...c.wounds, current: 0 });
     const belier = soldat.weapons.find((w) => w.label === 'Bélier')!;
     const w = firedWeapon(resolveurDObjetDuBanc(), banc.getState().scene, soldat, porte, belier.uid, banc.getState().battle!.combatants);
     expect(w.crewTeamIncomplete).toBe(true);
@@ -125,7 +125,7 @@ describe('Bélier — porte (belier-porte) : engin de siège CREWÉ, jamais une 
   it("sous la moitié (2/6) : INUTILISABLE — firedAttackBlock refuse l'attaque", () => {
     const { soldat, crew, porte } = startBelier();
     // Neutralise 4 des 5 servants PNJ (jamais le chef) → 2/6 restants (chef + 1 servant, < moitié).
-    for (const c of crew.filter((x) => x.id !== soldat.id).slice(0, 4)) c.wounds = { ...c.wounds, current: 0 };
+    for (const c of crew.filter((x) => x.id !== soldat.id).slice(0, 4)) poserLesBlessures(c, { ...c.wounds, current: 0 });
     const belier = soldat.weapons.find((w) => w.label === 'Bélier')!;
     const block = firedAttackBlock(() => banc.getState(), soldat, porte, belier.uid);
     expect(block).toMatchObject({ motif: 'equipeTropReduite' });
@@ -143,7 +143,7 @@ describe('Bélier — porte (belier-porte) : engin de siège CREWÉ, jamais une 
     expect(other).toBeTruthy();
     expect(pushSlot(other, combatants, banc.getState().catalogue)).toEqual({ show: false, undercrew: false });
     // Sous la moitié de l'Équipe (2/6) → bouton VISIBLE mais DÉSACTIVÉ (parité tir sous-effectif).
-    for (const c of crew.filter((x) => x.id !== soldat.id).slice(0, 4)) c.wounds = { ...c.wounds, current: 0 };
+    for (const c of crew.filter((x) => x.id !== soldat.id).slice(0, 4)) poserLesBlessures(c, { ...c.wounds, current: 0 });
     expect(pushSlot(soldat, combatants, banc.getState().catalogue)).toEqual({ show: true, undercrew: true });
   });
 
@@ -231,14 +231,14 @@ describe('Bélier — porte (belier-porte) : engin de siège CREWÉ, jamais une 
   it('seuil de pousseurs (ADE II 29 l.124, MÊME seuil que le tir) : 3/6 (≥ moitié) autorise, 2/6 (sous la moitié) refuse', () => {
     const { soldat: soldatA, crew: crewA } = startBelier();
     donnerUnTourNeuf(banc, soldatA.id);
-    for (const c of crewA.filter((x) => x.id !== soldatA.id).slice(0, 3)) c.wounds = { ...c.wounds, current: 0 }; // 3/6 restants
+    for (const c of crewA.filter((x) => x.id !== soldatA.id).slice(0, 3)) poserLesBlessures(c, { ...c.wounds, current: 0 }); // 3/6 restants
     banc.getState().pousserLEngin();
     expect(banc.getState().battle!.action).toBe('poussee'); // effectif suffisant → poussée ouverte
 
     banc.setState({ battle: null });
     const { soldat: soldatB, crew: crewB } = startBelier();
     donnerUnTourNeuf(banc, soldatB.id);
-    for (const c of crewB.filter((x) => x.id !== soldatB.id).slice(0, 4)) c.wounds = { ...c.wounds, current: 0 }; // 2/6 restants
+    for (const c of crewB.filter((x) => x.id !== soldatB.id).slice(0, 4)) poserLesBlessures(c, { ...c.wounds, current: 0 }); // 2/6 restants
     banc.getState().pousserLEngin();
     expect(banc.getState().battle!.action).toBeNull(); // sous la moitié → poussée IMPOSSIBLE (comme un tir sous-effectif)
   });

@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import { composerLeJeu } from '../../../src/hote/catalogue';
 import { idDeMotifDeTraceSchema, idDeMotifDeZoneSchema, idDeMotifPoseSchema } from '../../../src/data/schemas/grammaire/valeurs/motifs';
-import { parseProject } from '../../../src/noyau/worldMap';
+import { parseProject } from '../../../src/noyau/documentDeProjet';
 import chroniquesProjet from '../chroniques-projet.json';
 
 const cat = composerLeJeu({ regles: {} });

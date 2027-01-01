@@ -19,10 +19,11 @@ import { applyEffects } from './effets/effets';
 import { couchagesDeLAubergeDeScene } from './worldMap';
 import { momentDeLaRecuperation } from '../engine/regimeDesBlessures';
 import { reposEnVue } from './reposEnVue';
-import { restPlacesHere, lodgingOptions, prixDuCouchage } from './restFlow';
+import { restPlacesHere, prixDuCouchage } from './chambresDuRepos';
+import { lodgingOptions } from './restFlow';
 import type { QualiteDeRepos } from '../data/schemas/grammaire/valeurs/enums';
 import { addRestZone } from './sceneEdit/zonesDEffet';
-import { restSchema } from '../data/schemas/defs-scenes/effets';
+import { restSchema } from '../data/schemas/defs-scenes/variantesDEffet';
 import { bibliothequeDe, entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { categorieDeLEntreeDeLEnjeu, texteDeLEnjeu } from '../data/schemas/catalogue/enjeux';
@@ -30,10 +31,12 @@ import { contractDisease, diseaseDefs } from '../engine/disease';
 import { spellOps } from '../engine/flowCore';
 import { battleRng as battleRngFor } from './battleRng';
 import { seedBattleRng } from './battleRng';
-import { emptyScene, reposDeScene } from './monde/scene';
+import { reposDeScene } from './monde/sceneDeLaPartie';
 import { toBrass, type Money } from '../engine/money';
-import { creditBourse, partyMoneyTotal } from './bourseFlow';
-import { stacks, poserLEtat } from '../engine/conditions';
+import { partyMoneyTotal } from './bourseFlow';
+import { verserEnBourse } from './bourse.testkit';
+import { stacks } from '../engine/pionsDEtat';
+import { poserLEtat } from '../engine/poseDesEtats';
 
 import { dawnMinute, dayIndex, MINUTES_PER_DAY } from '../engine/clock';
 import type { Combatant, ItemInstance } from '../engine/types';
@@ -57,6 +60,8 @@ import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { positionDuGroupe } from './compagnies';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
+import { poserLInventaire } from '../engine/items/pose';
+import { emptyScene } from './monde/sceneNeuve';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -69,7 +74,7 @@ const ration = (uid: string): ItemInstance => ({
  *  (les tests de repos ne vérifient que le TOTAL du groupe, qu'il tienne sur une ou plusieurs bourses). */
 function setGroupPurse(m: Money): void {
   banc.setState((s) => ({ party: s.party.map((h) => ({ ...h, items: (h.items ?? []).filter((i) => i.trappingId !== 'bourse') })) }));
-  creditBourse(banc.getState, banc.setState, banc.getState().party[0].id, m);
+  verserEnBourse(banc.getState, banc.setState, banc.getState().party[0].id, m);
 }
 
 /** Verrouille un ÉCHEC garanti (dé 100, DR négatif) sur l'étape COURANTE — BANDE (une rangée par
@@ -262,7 +267,7 @@ describe('ouvrirLeRepos / choix par héros', () => {
 
   it('cascade : une MARCHE FORCÉE ratée par un porteur Surchargé verse exactement le fait de +2 Exténué ; réussie, aucun (LDB 51 l.195)', () => {
     const h = banc.getState().party[0];
-    h.items!.push({ uid: 'charge', label: fixtureText('Charge'), kind: 'misc', qualities: [], enc: 100, equipped: false });
+    poserLInventaire(h, [...h.items!, { uid: 'charge', label: fixtureText('Charge'), kind: 'misc', qualities: [], enc: 100, equipped: false }]);
     expect(bandeValidee('marche-forcee', h, true), 'réussie').toEqual([]);
     expect(bandeValidee('marche-forcee', h, false), 'ratée, Surchargé').toMatchObject([{ sorte: 'fait', fait: { genre: 'etat', cible: h.id, id: 'extenue', valeur: 2 } }]);
   });
@@ -277,7 +282,7 @@ describe('ouvrirLeRepos / choix par héros', () => {
     sc.meteo = { temps: { id: 'pluie' } };
     banc.setState({ scene: sc });
     const { party, catalogue } = banc.getState();
-    party[1].items!.push({ ...itemFromTrappingById('tente', idsDeTest, undefined, undefined, catalogue)!, uid: 't', enc: 2, equipped: false });
+    poserLInventaire(party[1], [...party[1].items!, { ...itemFromTrappingById('tente', idsDeTest, undefined, undefined, catalogue)!, uid: 't', enc: 2, equipped: false }]);
     banc.getState().offrirLeRepos({ lieu: { nom: fixtureText('Ici') }, places: { camp: true } });
     banc.getState().fenetreValider('repos');
     const cas = banc.getState().pendingCascade!;
@@ -297,7 +302,7 @@ describe('régression T-bourse (#531, buildNightCascade) — gages débités CET
       vessel: { uid: 'navire-1', vehicleId: 'cogue', jauges: moralDeTest(), crew: [{ role: 'mousse', count: 1 }] },
       gameTime: 7 * MINUTES_PER_DAY + 6 * 60, lastUpkeepDay: 7, // veille d'un franchissement de semaine (MDG 71-77)
     });
-    creditBourse(banc.getState, banc.setState, 'h1', { gold: 10, silver: 0, brass: 0 }); // couvre largement le gage du Mousse (288 sc)
+    verserEnBourse(banc.getState, banc.setState, 'h1', { gold: 10, silver: 0, brass: 0 }); // couvre largement le gage du Mousse (288 sc)
     expect(stacks(banc.getState().party[0], 'extenue')).toBe(1);
 
     banc.getState().offrirLeRepos({ lieu: { nom: fixtureText('Ici') }, places: { camp: true } });

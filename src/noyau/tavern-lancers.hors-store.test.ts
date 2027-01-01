@@ -41,7 +41,11 @@ import {
 import { SEQUENCE_HARD_MAX_ROUNDS, type EtatDeFamille, type MancheClose } from './sequenceContract';
 import { type SequenceThrowTurn, type SequenceVolleyRules } from '../engine/sequenceVocab';
 import { resolveTavernRound } from '../engine/tavernGame';
-import { HABITUE, TAVERN_SEQUENCE, tavernGameValue, type TavernPayload } from './tavernFlow';
+import {
+  TAVERN_SEQUENCE,
+  tavernGameValue,
+} from './tavernFlow';
+import { type TavernPayload, HABITUE } from './taverne/partie';
 import { mancheDeTaverneClose } from './mancheDeTaverne.testkit';
 import { fixtureText } from '../i18n/fixtureText';
 import type { Combatant } from '../engine/types';

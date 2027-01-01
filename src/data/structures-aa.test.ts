@@ -1,5 +1,6 @@
+import { entreeDe } from './schemas/catalogue/catalogue';
 import { describe, it, expect } from 'vitest';
-import { findStructureById, structures } from './index';
+import { structures } from './index';
 import { SIZE_ORDER } from '../engine/size';
 import { structureCombatant } from '../engine/structures';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
@@ -15,7 +16,7 @@ import { catalogueDuProcessus } from './catalogueDuProcessus';
  */
 describe('Structures AA (AA 76 l.17-82)', () => {
   it('Mur de château : ENC N/A, Limite 150, Endurance 65 → BE 6, Blessures 100, Couvert Très Difficile', () => {
-    const s = findStructureById('mur-de-chateau')!;
+    const s = entreeDe('structures', 'mur-de-chateau', catalogueDuProcessus())!;
     expect(s.enc).toBeUndefined();
     expect(s.encLimit).toBe(150);
     expect(s.char).toEqual({ BE: 6, B: 100 });
@@ -25,26 +26,26 @@ describe('Structures AA (AA 76 l.17-82)', () => {
   });
 
   it('Mur de forteresse naine : Limite 200, Endurance 80 → BE 8, Blessures 150, Couvert Très Difficile', () => {
-    const s = findStructureById('mur-de-forteresse-naine')!;
+    const s = entreeDe('structures', 'mur-de-forteresse-naine', catalogueDuProcessus())!;
     expect(s.encLimit).toBe(200);
     expect(s.char).toEqual({ BE: 8, B: 150 });
     expect(s.couvertPenalty).toBe('tresDifficile');
   });
 
   it('Herse et Solide porte en bois : aucune Pénalité de Couvert (N/A dans la table)', () => {
-    expect(findStructureById('herse')!.couvertPenalty).toBeUndefined();
-    expect(findStructureById('solide-porte-en-bois')!.couvertPenalty).toBeUndefined();
+    expect(entreeDe('structures', 'herse', catalogueDuProcessus())!.couvertPenalty).toBeUndefined();
+    expect(entreeDe('structures', 'solide-porte-en-bois', catalogueDuProcessus())!.couvertPenalty).toBeUndefined();
   });
 
   it('Mur de pierre (AA) : Limite 100, Endurance 60 → BE 6, Blessures 50, Couvert Difficile — coexiste avec mur-en-pierre (ADE II)', () => {
-    const aa = findStructureById('mur-de-pierre-aa')!;
+    const aa = entreeDe('structures', 'mur-de-pierre-aa', catalogueDuProcessus())!;
     expect(aa.encLimit).toBe(100);
     expect(aa.char).toEqual({ BE: 6, B: 50 });
     expect(aa.couvertPenalty).toBe('difficile');
     expect(aa.kind).toBe('mur');
     expect(aa.source).toMatchObject({ book: 'aux-armes', page: 120 });
 
-    const adeII = findStructureById('mur-en-pierre')!;
+    const adeII = entreeDe('structures', 'mur-en-pierre', catalogueDuProcessus())!;
     expect(adeII.char).toEqual({ BE: 12, B: 40 });
     expect(adeII.source).toMatchObject({ book: 'archives-de-l-empire-2', page: 89 });
   });
@@ -56,7 +57,7 @@ describe('Structures AA (AA 76 l.17-82)', () => {
       'terrassement'];
     expect(ids).toHaveLength(11);
     for (const id of ids) {
-      const s = findStructureById(id);
+      const s = entreeDe('structures', id, catalogueDuProcessus());
       expect(s, `${id} manquant`).toBeTruthy();
       expect(s!.kind).toBe(id === 'solide-porte-en-bois' ? 'porte' : 'mur');
       expect(s!.source.book).toBe('aux-armes');

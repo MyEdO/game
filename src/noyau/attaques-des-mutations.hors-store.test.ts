@@ -5,23 +5,24 @@
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { poserLeDataset } from '../data/datasetDeTest.testkit';
-import { blessuresPosees } from '../engine/characteristics';
+import { blessuresPosees, poserLesBlessures } from '../engine/characteristics';
 import { attachMutation, type Mutation } from '../engine/corruption';
 import { creatureAttacks } from '../engine/creatureAttacks';
 import { poserLElan } from '../engine/elan';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { recomputeLoadout } from '../engine/items/armesDuPorteur';
-import { recevoirLObjet } from '../engine/items/reception';
+import { poserLInventaire } from '../engine/items/pose';
+import { rangerLesObjets } from '../engine/items/reception';
 import type { Combatant } from '../engine/types';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { ouvrirLeBanc, catalogueDuBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
 import { fileDesGratuites } from './combat/gratuites';
 import { drainerLesGratuites } from './combat/attaque';
 import { entiteDeLaLigne } from './combatLog';
-import { availableAttacks } from './combatManeuvers';
-import { cliquerSurLeCombattant } from './combatOrParty';
+import { availableAttacks } from './effetsDeManoeuvre';
+import { cliquerSurLeCombattant } from './combatOrParty.testkit';
 import { heroFaceAUnEnnemi, MELEE, reluDans } from './combatDeTest.testkit';
 import { gestesDeLObjet } from './gestesDeLObjet';
 
@@ -49,7 +50,7 @@ function duel(qui: 'H' | 'E', ...mutations: Mutation[]): { acteur: () => Combata
   a.weapons = [MELEE];
   a.characteristics['capacite-de-combat'] = 95;
   c.characteristics.endurance = 90;
-  c.wounds = blessuresPosees(c, 200, 200, g().catalogue);
+  poserLesBlessures(c, blessuresPosees(c, 200, 200, g().catalogue));
   for (const m of mutations) attachMutation(a, m, [], g().catalogue);
   poserLElan(a, 0);
   const b = g().battle!;
@@ -131,9 +132,8 @@ describe('L’armure qu’une mutation interdit (EDOC 084 l.70)', () => {
     const { H } = heroFaceAUnEnnemi(banc, testScene());
     const cat = g().catalogue;
     const h = structuredClone(H);
-    h.items = [];
-    for (const id of ['plastron', 'bouclier']) recevoirLObjet(h, itemFromTrappingById(id, idsDeTest, undefined, undefined, cat)!, cat);
-    const [plastron, bouclier] = h.items;
+    poserLInventaire(h, []);
+    const [plastron, bouclier] = rangerLesObjets(h, ['plastron', 'bouclier'].map((id) => itemFromTrappingById(id, idsDeTest, undefined, undefined, cat)!), cat);
     banc.setState({ party: [h], battle: null });
     banc.actions.equiperLObjet(plastron.uid, true);
     expect(g().party[0].armour.corps, 'témoin : porté').toBeGreaterThan(0);

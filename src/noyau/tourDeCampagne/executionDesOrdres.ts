@@ -1,3 +1,4 @@
+import { prendreLePassage } from '../billetFlow';
 import type { Get, Set } from '../flowTypes';
 import type { Compagnie, Jeu } from '../etat';
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
@@ -23,14 +24,13 @@ import { estTenueParUnSiege } from '../sieges';
 import { designeLeLieu } from '../worldMap';
 import { logerLaCompagnieASonLieu, quitterLeLogement } from '../lieuDeLaReserve';
 import { quitterLeTravail, seMettreAuTravail } from '../travailDesCompagnies';
-import { prendreLePassage } from '../billetFlow';
 import { payerLesPeages } from '../travelFlow';
-import type { DevisDeTrajet } from '../travelFlow';
+import type { DevisDeTrajet } from '../devisDeTrajet';
 import { etatInitialDEtape, maladiesAuDepart } from '../voyageursDuTrajet';
 import { travelModeLabels } from '../../engine/travel';
 import { garanti } from '../../lib/garanti';
 import { sequenceEnAttente } from '../effets/suites';
-import { jouerPourLIA } from '../cascade';
+import { jouerPourLIA } from '../piloteDeCascade';
 import { acheteurDesPrises, debouchesDesPrises } from '../merchantFlow';
 import { refusDuMarche } from '../landMarketFlow';
 import { negocier } from '../negoceDesCompagnies';
@@ -41,7 +41,7 @@ import { preparatifsDuTrajet } from '../preparatifs';
 import type { Preparatif } from '../preparatifs';
 import { lieuDeRecrutement } from '../recrutement';
 import { besoinsDuConvoi, cargaisonDe } from '../convoi';
-import { laisserPartirLeHeros } from '../partyFlow';
+import { laisserPartirLeHeros } from '../compositionDuGroupe';
 import { visiterLeSite } from '../sites';
 import { WORLD_STEP_OWNER } from '../pendings/cascade';
 import { catalogueDu } from '../../engine/catalogueDu';
@@ -70,6 +70,7 @@ import { rencontreAuxDesDuMonde } from './rencontre';
  *  au lieu où mène `ordre` (`entrerAuLieu`), l'ordre qu'elle avait reçu retiré ; l'ordre se dit au journal avec le motif
  *  gardé de sa compagnie (`Compagnie.pilotage.motif`). MyEdO/game#7024, MyEdO/game#7402 */
 export function traverserLaVille(get: Get, set: Set, id: IdDeCompagnie, ordre: Extract<OrdreDeCampagne, { verbe: 'deplacer' }>, marche: MarcheOrdonnee): void {
+
   vendreSesPrises(get, id);
   sEquiper(get, id, true);
   quitterLeTravail(get, set, id);

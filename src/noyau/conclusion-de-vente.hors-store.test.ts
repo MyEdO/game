@@ -14,7 +14,7 @@ import {
   poserLeDeDuMarchandeur, trancherLaConclusion,
 } from './cargaison.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
-import { poserLEtat } from '../engine/conditions';
+import { poserLEtat } from '../engine/poseDesEtats';
 import { setRule } from '../engine/policy';
 import { resetCadence, setCadence } from '../engine/cadence';
 import { partyMoneyTotal } from './bourseFlow';

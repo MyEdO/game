@@ -3,13 +3,13 @@ import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, beforeEach, expect } from 'vitest';
 import { firedAttackBlock } from './combat/environnement';
 import { resolveWeaponArea, areaTargets, type AreaHit } from './combatArea';
-import { fireTriggers } from './triggeredEffects';
+import { fireTriggers } from './declenchement';
 import { hydratePoste, mannedPosteWeapon } from '../engine/items/postes';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { JeuDuNoyau } from './machinerieDuNoyau';
 import { seedBattleRng } from './battleRng';
 import type { Combatant, Weapon } from '../engine/types';
-import type { BattleState } from './etat';
+import type { BattleState } from './etatDeBataille';
 import { blessuresSurLeProfil, blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { PASSE } from './laissezPasser.testkit';
 

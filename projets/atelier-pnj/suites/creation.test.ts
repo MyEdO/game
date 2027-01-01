@@ -1,12 +1,14 @@
 // @vitest-environment jsdom
 /** La création pas à pas de l'atelier, menée au clic par le parcours du kit : un PNJ, un Personnage Joueur, un personnage
  *  repris ; un abandon n'écrit rien, et l'atelier garde ses gestes. MyEdO/game#7427 */
+import { careersForSpecies } from '../../../src/data/schemas/catalogue/carrieresAleatoires';
 import { describe, expect, it } from 'vitest';
 import { menerLaCreation } from '../../../hotes/pions/creation.testkit';
 import { pageDAtelier } from '../../../hotes/pions/pageDAtelier';
 import type { PartieDeLHote } from '../../../src/hote/jouerLeJeu';
-import { apercuDuHeros, careersForSpecies, especesOffertes, newDraft, refusDuBrouillon } from '../../../src/noyau';
-import { brouillonDuPJ, brouillonSuiviNeuf, divinitesOffertes, faconPJ, type BrouillonSuivi } from '../atelier';
+import { apercuDuHeros, especesOffertes, newDraft, refusDuBrouillon } from '../../../src/noyau';
+import { brouillonDuPJ, divinitesOffertes, faconPJ, type BrouillonSuivi } from '../atelier';
+import { brouillonSuiviNeuf } from '../magie';
 import { chargerLePnjEnCours, CLE_DU_STOCKAGE, ecrireLeDocument, type PnjGarde } from '../mesPnj';
 import { CLE_DES_CREATIONS } from '../creationsLaissees';
 import { projetDeLAtelier } from '../page';

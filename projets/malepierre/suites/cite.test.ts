@@ -110,7 +110,7 @@ describe('la cité vue du camp (MyEdO/game#7875)', () => {
     const lignes = () => bourseDeLaBande(o.partie.etat()).fin!.comptes.lignes!.map((l) => [l.nom, l.ton]);
     const paie = [[t('ecran.bourse'), undefined], [t('ecran.gages'), 'perte'], [t('ecran.bourse.repas'), 'perte']];
     expect([lignes(), bourseDeLaBande(o.partie.etat()).fin!.manque]).toEqual([[...paie, [t('ecran.bourse.quartiers'), undefined], [t('ecran.bourse.reste'), 'somme']], null]);
-    const vider = <H extends { items?: { money?: unknown }[] }>(h: H): H => ({ ...h, items: h.items?.map((i) => (i.money ? { ...i, money: { gold: 0, silver: 0, brass: 0 } } : i)) });
+    const vider = <H extends { items?: readonly { money?: unknown }[] }>(h: H): H => ({ ...h, items: h.items?.map((i) => (i.money ? { ...i, money: { gold: 0, silver: 0, brass: 0 } } : i)) });
     changer(o.partie, ({ party, compagnies }) => ({ party: party.map(vider), compagnies: compagnies.map((c) => ({ ...c, reserve: c.reserve.map((m) => ({ ...m, heros: vider(m.heros) })) })) }));
     expect(lignes()).toEqual([...paie, [t('ecran.bourse.manque'), 'perte'], [t('ecran.bourse.quartiersApres'), undefined]]);
     expect(toBrass(bourseDeLaBande(o.partie.etat()).fin!.manque!)).toBeGreaterThan(0);

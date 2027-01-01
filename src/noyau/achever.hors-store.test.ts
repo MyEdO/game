@@ -1,7 +1,6 @@
 /** Tuer un Inconscient : qui, avec quelle arme, à quel prix, et ce qu'en fait l'IA. LDB 18 l.36 ; AA 46 l.9 ; CRB 036 l.183-185 ; MyEdO/game#2660 */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { blessuresDeBase, blessuresSurLeProfil, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
-import { COND, poserLEtat } from '../engine/conditions';
 import { elanFixe } from '../engine/elan.testkit';
 import { engage } from '../engine/engagement';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -9,8 +8,6 @@ import { itemFromTrappingById } from '../engine/items/gabarit';
 import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { unarmedWeapon } from '../engine/items/mainsNues';
 import type { Combatant, Weapon } from '../engine/types';
-import { testScene } from '../scenes/test-fixture';
-import { offresDeLActif } from './actionRegistry';
 import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { draineCascade, draineCascadeDifferee, draineEtapes } from './cascade.testkit';
 import { advanceTurn } from './combat/passageDuTour';
@@ -19,6 +16,12 @@ import { donnerUnTourNeuf, heroDuDuel, ouvrirLeCombat, poser } from './combatDeT
 import { buildEncounter } from './monde/encounterAuthoring';
 import type { Scene } from './monde/scene';
 import { deDeCombat } from './ouvertureDuTour.testkit';
+import { COND } from '../engine/etatsNommes';
+import { poserLEtat } from '../engine/poseDesEtats';
+import { testScene } from '../scenes/scene.testkit';
+import { offresDeLActif } from './verbesDeLaBarre';
+import { poserLesBlessures } from '../engine/characteristics';
+import { poserLInventaire } from '../engine/items/pose';
 
 let banc: Banc;
 const g = () => banc.getState();
@@ -32,7 +35,7 @@ const combattant = (id: string, camp: 'groupe' | 'ennemis', x: number, reste: Pa
 }) as unknown as Combatant;
 const inconscient = (id: string): void => {
   const c = vif(id);
-  c.wounds.current = 0;
+  poserLesBlessures(c, { ...c.wounds, current: 0 });
   poserLEtat(c, COND.inconscient, 1, g().catalogue, { auteur: null });
 };
 const achevables = (): string[] => offresDeLActif({ scene: g().scene, active: vif('h'), battle: g().battle!, netMode: g().net.mode, gameTime: g().gameTime, state: g() }).filter((o) => o.actionId === 'achever').map((o) => o.porteurId!);
@@ -49,7 +52,7 @@ function face(x: number, h: Partial<Combatant> = {}, v: Partial<Combatant> = {})
 function archer(): Partial<Combatant> {
   const c = combattant('h', 'groupe', 2, { weapons: [], skills: [{ id: 'projectiles', spec: 'arc', characteristic: 'capacite-de-tir', advances: 10 }] });
   const [arc, fleches] = ['arc', 'fleche'].map((id) => itemFromTrappingById(id, idsDeTest, undefined, undefined, g().catalogue)!);
-  c.items = [{ ...arc, equipped: true }, { ...fleches, equipped: true }];
+  poserLInventaire(c, [{ ...arc, equipped: true }, { ...fleches, equipped: true }]);
   c.loadouts = [{ id: 'tir', main: arc.uid }];
   c.activeLoadoutId = 'tir';
   recomputeLoadout(c, g().catalogue);
@@ -77,7 +80,7 @@ describe('l’offre du coup de grâce', () => {
 
   it('l’arc n’achève à distance que sous Aux Armes (LDB 18 l.36 ; AA 46 l.9)', () => {
     face(8, archer());
-    vif('v').wounds.current = 5;
+    poserLesBlessures(vif('v'), { ...vif('v').wounds, current: 5 });
     expect(achevables()).toEqual([]);
     banc.recomposer(catalogueDuBanc({ ...SANS_DEROUTE, 'combat-aa-blessures': 'aa' }));
     expect(achevables()).toEqual(['v']);

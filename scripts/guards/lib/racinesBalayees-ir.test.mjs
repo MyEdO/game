@@ -5,15 +5,10 @@ import { posix } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { readFileSync } from 'node:fs'
 import { analyserTexte } from './dialecte.mjs'
-import {
-  certifierLecture,
-  evaluateurDuDepot,
-  evaluerLotDuDepot,
-  lecteurDExpressions,
-  encoderLecture,
-  decoderLecture,
-  mesureLecture,
-} from './racinesBalayees.mjs'
+import { certifierLecture, encoderLecture, decoderLecture, mesureLecture } from './racines/encodage.mjs'
+import { evaluateurDuDepot } from './racinesBalayees.mjs'
+import { evaluerLotDuDepot } from './racines/lot.mjs'
+import { lecteurDExpressions } from './racines/expressions.mjs'
 import { gelerLaConstante } from '../../../src/lib/gelerProfond.ts'
 import { tableTotale } from '../../../src/lib/tableTotale.ts'
 import { lire, evaluerLot, clesDuDepot, tableauCreux, evaluateurDeLecture, depotDe, sitesDesDeuxRegimes, ENTETE } from './racinesBalayeesDeBanc.mjs'
@@ -209,7 +204,7 @@ test('lectures certifiées : un décodage par certification, un noyau par lot qu
   premier[0].resultat.push('altéré')
   assert.deepEqual(lot([['a.mjs', a]]).map((r) => r.resultat), [[], [], []])
   assert.deepEqual(stades, [['décodage', 'a.mjs'], ['noyau', null], ['noyau', null]])
-  const autreInstance = await import(new URL('./racinesBalayees.mjs?autre-instance', import.meta.url).href)
+  const autreInstance = await import(new URL('./racines/encodage.mjs?autre-instance', import.meta.url).href)
   for (const [nom, etrangere] of [['décodée gelée', gelerLaConstante(decoderLecture(pool))], ['clone', structuredClone(a)],
     ['certifiée par une autre instance', autreInstance.certifierLecture('a.mjs', pool)]])
     assert.throws(() => lot([['a.mjs', etrangere]]), /^Error: SNAPSHOT_LECTURE_NON_CERTIFIEE:a\.mjs$/, nom)
@@ -314,6 +309,10 @@ test('lot fermé : chaque question d’un lot rend le résultat de la question s
     assert.equal(rendus.length, ordre.length)
     ordre.forEach((i, k) => couvre(rendus[k], attendu[i], `${JSON.stringify(ordre)} ${questions[i].nature}:${questions[i].f}`))
   }
+  const noyaux = []
+  const rendus = evaluerLotDuDepot({ ...entree, questions }, (nom) => noyaux.push(nom), 0)
+  assert.ok(noyaux.filter((nom) => nom === 'noyau').length > 1, 'un noyau neuf passé `retoursParNoyau`')
+  rendus.forEach((rendu, i) => couvre(rendu, attendu[i], `noyaux renouvelés ${questions[i].nature}:${questions[i].f}`))
   const augmente = structuredClone(lectures.get('a.mjs'))
   augmente.sites.push(structuredClone(augmente.sites[1]))
   const [renduPlusUn] = evaluerLotDuDepot({ ...entree, lectures: entree.lectures.map(([f, lu]) => [f, f === 'a.mjs' ? certifierLecture(f, encoderLecture(augmente)) : lu]), questions: [questions[0]] })

@@ -1,11 +1,11 @@
 import type { Weapon } from '../../engine/types';
 import type { SuiteDeCorruption } from '../../engine/corruption';
 
-/** Charge SÉRIALISABLE d'une étape de garde (`rollSeam.gardeDeDeuxJets`) : la déclaration de l'étape doublée, à table
+/** Charge SÉRIALISABLE d'une étape de garde (`etapesATable.gardeDeDeuxJets`) : la déclaration de l'étape doublée, à table
  *  ou à dé nu, sans dé posé, et les deux jets tirés au montage. MSRC 61 l.181 ; CRB 021 l.141 */
 export type PendingDeuxJets =
-  | { etape: import('../rollSeam').TableSpec; jets: import('../rollSeam').DeuxJets }
-  | { etape: import('../rollSeam').DieStepSpec; jets: import('../rollSeam').DeuxDes };
+  | { etape: import('../etapesATable').TableSpec; jets: import('../etapesATable').DeuxJets }
+  | { etape: import('../etapesSansTest').DieStepSpec; jets: import('../etapesATable').DeuxDes };
 /** La colonne du Tableau de Corruption de chaque nature de mutation qu'une source désigne. EDOC 095 l.13 */
 export type ColonnesDeMutation = NonNullable<NonNullable<import('../../data').CareerData['mutationALEntreeDeNiveau']>['colonnes']>;
 /** Contexte SÉRIALISABLE des tirages CHAÎNÉS d'une mutation de Corruption (#942 L5, LDB 19 l.73-83) :

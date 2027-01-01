@@ -4,7 +4,7 @@ import { catalogueSousLesTempsDeTest, voyageSous } from './meteoDuLieu.testkit';
 import { weatherVisibiliteM, type Weather } from '../engine/travelStages';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { cielPose } from '../engine/ciel';
-import type { StageOutcome } from '../engine/activities';
+import type { StageOutcome } from '../engine/equipageDEtape';
 import type { Scene } from './monde/scene';
 
 /** Le temps `w` et la portée où il borne la vue. EDOC 052 l.31, l.35, l.39, l.80 */
@@ -33,7 +33,7 @@ describe('meteoDuLieu — la mer, d’une scène ou d’un jour de traversée (M
   const TEMPETE = { precipitations: { id: 'tres-abondantes' }, temperature: { id: 'froide' }, visibilite: { id: 'brume' }, vent: { id: 'vent-violent' } } as const;
   const JOUR = { precipitations: 'aucune', temperature: 'mediane', visibilite: 'degage', vent: 'legere-brise' } as const;
   const AU_JOUR = { ...JOUR, subi: { precipitations: 'aucune', vent: 'legere-brise' } };
-  it('hors d’un voyage, une scène navale pose ses quatre axes, et ses précipitations pèsent sur le pont (l.185)', () => {
+  it('hors d’un voyage, une scène navale pose ses quatre axes, et ses précipitations pèsent sur le pont (MDG 63 l.26)', () => {
     expect(lieu({ meteo: TEMPETE })).toEqual({ ...cielPose(TEMPETE), subi: { precipitations: 'tres-abondantes', vent: 'vent-violent' } });
   });
   it('un temps dit déjà ce qui en tombe : les précipitations écrites avec lui ne s’y ajoutent pas', () => {

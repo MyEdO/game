@@ -20,8 +20,9 @@ import { compagnieDeLaPlace, placeDuHeros } from './compagnies';
 import type { Get, Set } from './flowTypes';
 import { sansCommandement } from './lieutenants';
 import { ecrireActeur } from './monde/combatants';
-import { laisserPartirLeSalarie } from './partyFlow';
-import { deEnSilence, dieStep, idDansLaSequence, ouvrirLEtape } from './rollSeam';
+import { laisserPartirLeSalarie } from './compositionDuGroupe';
+import { deEnSilence, dieStep } from './etapesSansTest';
+import { idDansLaSequence, ouvrirLEtape } from './rollSeam';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { metaDesVoyageurs } from './voyageursDuTrajet';
 

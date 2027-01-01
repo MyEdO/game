@@ -3,10 +3,11 @@
  * (`regles.json`) de l'édition de la partie. Le bonus qu'elle donne est au moteur (`viseLaCible`).
  */
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { ESQUIVE } from '../engine/combat';
+import { ESQUIVE } from '../engine/modeDeCombat';
 import { peutPrendrePourCible } from '../engine/conditions';
 import { buildActorView } from '../engine/actorView';
-import { evalCondition, walkFlow, type Flow } from '../engine/flowCore';
+import { evalCondition } from '../engine/conditionsDuFlux';
+import { walkFlow, type Flow } from '../engine/flowCore';
 import { valeurSansTirage } from '../engine/formule';
 import {
   gestesDesEffets,
@@ -17,7 +18,7 @@ import { shipOfCrew } from './monde/shipPostes';
 import type { JetDeTest } from '../engine/tests';
 import type { Combatant } from '../engine/types';
 import { echelleDe, sceneMetresPerTile } from '../geometry/grid';
-import type { BattleState } from './etat';
+import type { BattleState } from './etatDeBataille';
 import { inBattleId } from './monde/combatants';
 import { cibleDegagee, distanceDeCombat, makeLosMemo, pointDeVueDe, type VoileDeVue } from './monde/lineOfSight';
 import { flammesNuesDe } from './monde/vision';

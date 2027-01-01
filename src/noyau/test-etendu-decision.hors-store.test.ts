@@ -1,6 +1,6 @@
 /**
  * La DÉCISION d'un Test ÉTENDU est celle d'un Test de flux (#1874 C3) : l'annonce de dialogue (`testAnnonce`) et
- * l'applier `extendedTest` (`effets/effets.ts`) la prennent de `resoudreFlowTest`, sur le même contexte. Un `when`
+ * l'applier `extendedTest` (`effets/effetsDuLieu.ts`) la prennent de `resoudreFlowTest`, sur le même contexte. Un `when`
  * fermé n’ouvre rien et la suite du Flow se joue. Chemin réel : `runFlow`. LDB 12 l.172-174 ; LDB 12 l.166.
  */
 import { describe, it, expect, beforeEach } from 'vitest';

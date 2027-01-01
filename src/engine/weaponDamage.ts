@@ -254,7 +254,7 @@ function armeEmployee(arme: Weapon, ctx: WeaponContext | undefined, cat: Catalog
   if (sEmploieImprovisee(w, ctx, cat)) return { arme: improvisedProfile(w, undefined, cat), improvisee: true };
   const enMain = (a: Weapon) => ({ arme: a, improvisee: false });
   // ADE II 12 l.75
-  if (ctx?.harpoonRopeCut) return enMain({ ...w, range: 60, qualities: w.qualities.filter((q) => q.id !== 'immobilisante') });
+  if (ctx?.harpoonRopeCut) return enMain(armeSousLaConsequence({ ...w, range: 60 }, { removeQualities: ['immobilisante'] }));
   // AA 53 l.11 ; AA 57 l.46 ; AA 59 l.7
   const manie = armeSousLaConsequence(w, ctx?.maniement);
   if (!ctx?.sansAugmentation) return enMain(manie);

@@ -1,5 +1,5 @@
 import { ast, analyserCorpus } from '../../guards/lib/dialecte.mjs';
-import { contexteImports, estAppelDeclare } from '../../guards/lib/canonUnique.mjs';
+import { contexteImports, estAppelDeclare } from '../../guards/lib/liaisonsDuProgramme.mjs';
 // Socle PARTAGÉ des générateurs de doc « vocabulaire » (#298bis) : lecture d'une union discriminée
 // TypeScript par AST (jamais de regex sur les accolades, les unions imbriquent
 // des littéraux d'objet et des intersections) et extraction du JSDoc de chaque membre. Consommé par
@@ -187,7 +187,7 @@ export function renderFields(fieldGroups) {
 /** Les appels qui rendent leur premier argument, métadonnée posée : la forme zod est celle de cet argument. */
 const DECORATEURS_ZOD = {
   'src/data/schemas/grammaire/meta.ts': ['nommerChamps', 'nommerNoeud'],
-  'src/data/schemas/grammaire/ref.ts': ['affinerAvecCatalogues'],
+  'src/data/schemas/grammaire/raffinement.ts': ['affinerAvecCatalogues'],
   'src/data/schemas/grammaire/interne/produits.ts': ['marquerProduit'],
   'src/data/schemas/grammaire/valeurs/objets.ts': ['avecApparenceDObjetDonne'],
 }
@@ -210,6 +210,12 @@ function decorateursZod(sf, checker, chemin) {
     const source = node.getSourceFile()
     return source.text === sf.text && fichiers.has(normaliser(source.fileName)) && appels.has(`${node.pos}:${node.end}`)
   } }
+}
+
+/** Les décorateurs du fichier `chemin`, au texte `text`. */
+function decorateursDuFichier(chemin, text) {
+  const [decorateurs] = Array.from(analyserCorpus([{ rel: chemin, text }]), ({ sourceFile, checker }) => decorateursZod(sourceFile, checker, chemin))
+  return decorateurs
 }
 
 export function noyauZod(node, entree) {
@@ -342,11 +348,15 @@ export function proprietesZod(node, entree) {
   const final = memeSource ? entree.formesFinales?.get(`${node.pos}:${node.end}`) : undefined
   const retrouver = n => n.pos === final?.base.pos && n.end === final?.base.end ? n : n.forEachChild(retrouver)
   let base = noyauZod(final ? retrouver(node.getSourceFile()) : node, entree)
-  // Un membre de famille peut être construit par une fabrique locale à retour unique.
+  // Un membre de famille peut être construit par une fabrique à retour unique, de son fichier ou d'un voisin importé.
   if (entree?.checker && ts.isCallExpression(base) && ts.isIdentifier(base.expression)) {
-    const fabrique = entree.checker.getSymbolAtLocation(base.expression)?.valueDeclaration?.resolve()
-    if (fabrique && ts.isFunctionDeclaration(fabrique) && fabrique.getSourceFile().fileName === base.getSourceFile().fileName && fabrique.body?.statements.length === 1) {
+    let symbole = entree.checker.getSymbolAtLocation(base.expression)
+    while (symbole?.flags & SymbolFlags.Alias) symbole = entree.checker.getAliasedSymbol(symbole)
+    const fabrique = symbole?.valueDeclaration?.resolve()
+    if (fabrique && ts.isFunctionDeclaration(fabrique) && fabrique.body?.statements.length === 1) {
+      const source = fabrique.getSourceFile()
       const [retour] = fabrique.body.statements
+      if (source.fileName !== base.getSourceFile().fileName) entree = { ...entree, decorateursZod: decorateursDuFichier(path.relative(VIRTUAL_ROOT, source.fileName).replaceAll('\\', '/'), source.text) }
       if (ts.isReturnStatement(retour) && retour.expression) base = noyauZod(retour.expression, entree)
     }
   }
@@ -377,7 +387,7 @@ function avecSesVoisins(chemin, texte, lus = {}) {
 
 /**
  * Déclaration RÉELLE d'une constante d'index dont l'initialiseur est un ACCÈS DE PROPRIÉTÉ
- * (`export const x = FAMILLE.x`, `mecaniqueDe`, `src/data/schemas/grammaire/mecanique/opsRecursives.ts`) : le
+ * (`export const x = FAMILLE.x`, `mecaniqueDe`, `src/data/schemas/grammaire/mecanique/declarationsRecursives.ts`) : le
  * vérificateur de types suit le membre jusqu'à la `const` qui le porte, à toute profondeur. Programme
  * sur le texte déjà lu de l'entrée et sur ses voisins (`avecSesVoisins`), bibliothèque standard comprise.
  * Rend `{ decl, statement, sf, text }` ; l'entrée elle-même si son initialiseur n'est pas un accès.
@@ -404,28 +414,37 @@ function declarationReelle(entree, programmes) {
     if (!decl || !ts.isVariableDeclaration(decl) || !ts.isVariableStatement(decl.parent.parent)) return null
     if (decl.initializer && ts.isPropertyAccessExpression(decl.initializer)) { acces = decl.initializer; continue }
     const source = decl.getSourceFile()
-    return { decl, statement: decl.parent.parent, sf: source, text: source.text, chemin: entree.chemin, decorateursZod: entree.decorateursZod, formesFinales: entree.formesFinales, checker }
+    const commun = { decl, statement: decl.parent.parent, sf: source, text: source.text, checker }
+    if (source === sf) return { ...entree, ...commun }
+    const chemin = path.relative(VIRTUAL_ROOT, source.fileName).replaceAll('\\', '/')
+    return { ...commun, chemin, decorateursZod: decorateursDuFichier(chemin, source.text) }
   }
 }
 
 /**
  * La constante `nom` que le fichier de `entree` IMPORTE par nom depuis un module relatif : son entrée dans
- * l'index de ce module (`indexerConstantes`, mémorisé dans `index` s'il est donné) ; `undefined` au-delà.
+ * l'index de ce module (`indexerConstantes`, mémorisé dans `index` s'il est donné), à travers les modules qui la
+ * réexportent ; `undefined` au-delà.
  */
 export function constanteImportee(nom, entree, index = new Map()) {
-  let source
+  const sources = []
   entree.sf.forEachChild((n) => {
-    const liens = ts.isImportDeclaration(n) && ts.isStringLiteral(n.moduleSpecifier) ? n.importClause?.namedBindings : undefined
-    const lien = liens && ts.isNamedImports(liens) && liens.elements.find((e) => e.name.text === nom)
-    if (lien) source = { module: n.moduleSpecifier.text, nom: lien.propertyName?.text ?? lien.name.text }
+    if (!(ts.isImportDeclaration(n) || ts.isExportDeclaration(n)) || !n.moduleSpecifier?.text.startsWith('.')) return
+    if (ts.isExportDeclaration(n) && !n.exportClause) return void sources.push({ module: n.moduleSpecifier.text, nom })
+    const liens = ts.isImportDeclaration(n) ? n.importClause?.namedBindings : n.exportClause
+    const lien = liens && (ts.isNamedImports(liens) || ts.isNamedExports(liens)) && liens.elements.find((e) => e.name.text === nom)
+    if (lien) sources.unshift({ module: n.moduleSpecifier.text, nom: lien.propertyName?.text ?? lien.name.text })
   })
-  if (!source?.module.startsWith('.')) return undefined
-  const base = path.resolve(path.dirname(entree.chemin), source.module).replace(/\.(?:m?js)$/, '')
-  const fichier = ['.ts', '.mts', '.tsx'].map((x) => base + x).find((f) => existsSync(f))
-  if (!fichier) return undefined
-  const rel = path.relative(process.cwd(), fichier)
-  if (!index.has(rel)) index.set(rel, indexerConstantes([rel]))
-  return index.get(rel).get(source.nom)
+  for (const source of sources) {
+    const base = path.resolve(path.dirname(entree.chemin), source.module).replace(/\.(?:m?js)$/, '')
+    const fichier = ['.ts', '.mts', '.tsx'].map((x) => base + x).find((f) => existsSync(f))
+    if (!fichier) continue
+    const rel = path.relative(process.cwd(), fichier)
+    if (!index.has(rel)) index.set(rel, indexerConstantes([rel]))
+    const trouvee = index.get(rel).get(source.nom) ?? constanteImportee(source.nom, { chemin: fichier, sf: loadSource(rel).sf }, index)
+    if (trouvee) return trouvee
+  }
+  return undefined
 }
 
 /**

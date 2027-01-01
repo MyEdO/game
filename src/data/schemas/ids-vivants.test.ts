@@ -9,7 +9,7 @@
  * matière par `idDe('material', 'prop')` — donc par la SOUS-LISTE discriminée, le cas le plus étroit.
  */
 import { describe, it, expect, afterEach } from 'vitest';
-import { setDataset, datasetArray } from '../overrides';
+import { datasetArray, setDataset } from '../overrides';
 import { validateDataset } from './validate';
 import { props } from '../index';
 import { catalogueDuProcessus } from '../catalogueDuProcessus';

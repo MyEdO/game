@@ -1,16 +1,15 @@
+import { findArcanePhenomenonById, findArcaneTableById, findSaturationLevelById } from './schemas/catalogue/arcanePhenomena';
 import { afterEach, describe, expect, it } from 'vitest';
-import { OPTIONAL_RULES, ruleDef } from '../engine/policy';
+import { OPTIONAL_RULES } from '../engine/policy';
 import { lignesDuLieu, rollArcaneTable, type PhenomenonTest } from '../engine/magicEnvironment';
 import { sommeDesModificateursDR, type Combatant } from '../engine/types';
 import { deDeLaTableTiree, facesDuDe } from '../engine/tables';
-import {
-  arcanePhenomena, saturationLevels, windSaturationEffects, arcaneTables,
-  findArcanePhenomenonById, findSaturationLevelById, findArcaneTableById, findWindSaturationEffects,
-} from './arcanePhenomena';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
 import { catalogueDeTest, livreDe } from './schemas/catalogue/catalogueDeTest.testkit';
 import { entreeDe } from './schemas/catalogue/catalogue';
-import { datasetObject, setObjectDataset } from './overrides';
+import { setObjectDataset } from './overrides';
+
+const { phenomena: arcanePhenomena, saturationLevels, windSaturationEffects, tables: arcaneTables } = catalogueDuProcessus()['arcane-phenomena.json'];
 
 const RULE = 'magie-vdm-environnementale';
 
@@ -21,9 +20,10 @@ describe('registre — la donnée porte le chapitre 14 en entier', () => {
 
   it('les huit Vents portent leur rangée d’Effets de Saturation, chacune rattachée à un Domaine', () => {
     expect(windSaturationEffects).toHaveLength(8);
-    expect(findWindSaturationEffects('feu')?.ventDeMagie).toBe('Aqshy');
-    expect(findWindSaturationEffects('feu')?.effects.find((e) => e.tier === 'extreme')?.label).toBe('feux de forêt soudains');
-    expect(findWindSaturationEffects('sorcellerie')).toBeUndefined();
+    const feu = windSaturationEffects.find((w) => w.domain.id === 'feu');
+    expect(feu?.ventDeMagie).toBe('Aqshy');
+    expect(feu?.effects.find((e) => e.tier === 'extreme')?.label).toBe('feux de forêt soudains');
+    expect(windSaturationEffects.map((w) => String(w.domain.id))).not.toContain('sorcellerie');
   });
 
   it('les entrées des Vents de Magie, et elles seules, se soumettent à leur règle optionnelle ; chacune cite son folio', () => {
@@ -62,7 +62,7 @@ describe('registre — la donnée porte le chapitre 14 en entier', () => {
   });
 
   it('Flux magique : la rangée 9 est RECONSTRUITE — la cellule imprimée est vide, la note le dit', () => {
-    const table = findArcaneTableById('vdm-flux-magique');
+    const table = findArcaneTableById('vdm-flux-magique', catalogueDuProcessus());
     const neuf = table.entries.find((r) => r.min === 9)!;
     expect(neuf.maison).toMatch(/RECONSTRUITE/);
     expect(neuf.maison).toMatch(/VIDE/);
@@ -71,45 +71,44 @@ describe('registre — la donnée porte le chapitre 14 en entier', () => {
   });
 
   it('Corruption chaotique / nécromantique : d100 de 20 rangées chacune, tirées par findTableEntry', () => {
-    expect(findArcaneTableById('vdm-corruption-chaotique').entries).toHaveLength(20);
+    expect(findArcaneTableById('vdm-corruption-chaotique', catalogueDuProcessus()).entries).toHaveLength(20);
     expect(rollArcaneTable('vdm-corruption-chaotique', 3, catalogueDuProcessus()).label).toBe('Colonnes de crânes');
     expect(rollArcaneTable('vdm-corruption-chaotique', 100, catalogueDuProcessus()).label).toBe('Pustules en germination');
     expect(rollArcaneTable('vdm-corruption-necromantique', 100, catalogueDuProcessus()).label).toBe('Brume effroyable');
   });
 
   it('une table inconnue échoue FRANCHEMENT (bug de données, jamais un silence)', () => {
-    expect(() => findArcaneTableById('table-inexistante')).toThrow(/introuvable/);
+    expect(() => findArcaneTableById('table-inexistante', catalogueDuProcessus())).toThrow(/introuvable/);
   });
 
   // Câblage donnée → lecture publique : aucun index précalculé ne doit rester périmé après une
   // édition Compendium (`setObjectDataset`, `data/overrides.ts`) — même patron que
   // `noyau/monde/footprint.test.ts::câblage donnée → géométrie`.
   describe('câblage donnée → lecture directe (sans rechargement de module)', () => {
-    const seed = structuredClone(datasetObject('arcanePhenomena'));
+    const seed = structuredClone(catalogueDuProcessus()['arcane-phenomena.json']);
     afterEach(() => setObjectDataset('arcanePhenomena', structuredClone(seed)));
 
     it('muter le label d’un palier de Saturation le rend visible via findSaturationLevelById', () => {
-      const next = structuredClone(datasetObject('arcanePhenomena'));
+      const next = structuredClone(catalogueDuProcessus()['arcane-phenomena.json']);
       const basse = next.saturationLevels.find((l) => l.id === 'basse')!;
       basse.label = 'Saturation basse (mutée)';
       setObjectDataset('arcanePhenomena', next);
-      expect(findSaturationLevelById('basse')?.label).toBe('Saturation basse (mutée)');
-      expect(saturationLevels.find((l) => l.id === 'basse')?.label).toBe('Saturation basse (mutée)');
+      expect(findSaturationLevelById('basse', catalogueDuProcessus())?.label).toBe('Saturation basse (mutée)');
     });
 
     it('muter le label d’un phénomène le rend visible via findArcanePhenomenonById', () => {
       const id = arcanePhenomena[0].id;
-      const next = structuredClone(datasetObject('arcanePhenomena'));
+      const next = structuredClone(catalogueDuProcessus()['arcane-phenomena.json']);
       next.phenomena.find((p) => p.id === id)!.label = 'Phénomène muté';
       setObjectDataset('arcanePhenomena', next);
-      expect(findArcanePhenomenonById(id)?.label).toBe('Phénomène muté');
+      expect(findArcanePhenomenonById(id, catalogueDuProcessus())?.label).toBe('Phénomène muté');
     });
   });
 });
 
 describe('option `magie-vdm-environnementale` — entrée du registre', () => {
   it('groupe Magie, drapeau, DÉSACTIVÉE par défaut, réf VDM', () => {
-    const def = ruleDef(RULE);
+    const def = entreeDe('reglesOptionnelles', RULE, catalogueDuProcessus());
     expect(def).toBeDefined();
     expect(def?.group).toBe('Magie');
     expect(def?.kind).toBe('flag');
@@ -121,7 +120,7 @@ describe('option `magie-vdm-environnementale` — entrée du registre', () => {
 
 describe('champs du chapitre VDM 84-93 livrés avec les lecteurs', () => {
   it('les bornes, le dé de Round et les justifications de lieu sont déclarés', () => {
-    const mod = (id: string) => findArcanePhenomenonById(id)?.testMods?.[0];
+    const mod = (id: string) => findArcanePhenomenonById(id, catalogueDuProcessus())?.testMods?.[0];
     expect(mod('jonction-tellurique')).toMatchObject({ dr: 1, drMax: 3 });
     expect(mod('jonction-saturee')).toMatchObject({ dr: 2, drMax: 8 });
     expect(mod('jonction-saturee')?.maison).toBeTruthy();
@@ -130,8 +129,8 @@ describe('champs du chapitre VDM 84-93 livrés avec les lecteurs', () => {
     for (const id of ['faille-du-warp', 'portail-magique']) {
       expect(mod(id)).toMatchObject({ dr: 1, drMax: 5, drDie: { faces: 10, divide: 2, perRound: true } });
     }
-    expect(findArcanePhenomenonById('grand-vortex')?.saturation?.levelsPerYear).toBe(-1);
-    expect(findSaturationLevelById('corrompue')?.corruption).toMatchObject({ astre: { id: 'morrslieb' }, chance: 10 });
+    expect(findArcanePhenomenonById('grand-vortex', catalogueDuProcessus())?.saturation?.levelsPerYear).toBe(-1);
+    expect(findSaturationLevelById('corrompue', catalogueDuProcessus())?.corruption).toMatchObject({ astre: { id: 'morrslieb' }, chance: 10 });
   });
 });
 

@@ -3,7 +3,7 @@ import { artilleryMisfireDie } from '../../data/schemas/catalogue/artilleryMisfi
 import { catalogueDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { critiqueDie, type CritDoc } from '../../data/schemas/catalogue/criticals';
 import { sujetDeContraction } from '../../engine/disease';
-import { composeRollLabel } from '../rollSeam';
+import { composeRollLabel } from '../libellesDeJet';
 
 const source = { book: 'livre-des-temoins', page: 1 };
 

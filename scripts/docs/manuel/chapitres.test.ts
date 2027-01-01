@@ -5,9 +5,9 @@
 import { describe, expect, it } from 'vitest';
 import { catalogueDuProcessus } from '../../../src/data/catalogueDuProcessus';
 import { emptyNarratif } from '../../../src/noyau/monde/campaignNarratif';
-import { emptyScene } from '../../../src/noyau/monde/scene';
 import { COMMANDES } from '../../../hotes/kit/commandes';
 import { chapitresDeLaCampagne } from './chapitres';
+import { emptyScene } from '../../../src/noyau/monde/sceneNeuve';
 
 type Paquet = Parameters<typeof chapitresDeLaCampagne>[0];
 

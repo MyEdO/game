@@ -16,13 +16,15 @@ import { marquesDuCombattant } from './marquesDesEtats';
 import { humanizeOp } from './codex/humanize';
 import { mountMovement, movementRemaining } from './mount';
 import { seedBattleRng } from './battleRng';
-import { COND, stacks } from '../engine/conditions';
+import { stacks } from '../engine/pionsDEtat';
 import { applyOps } from '../engine/ops';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { OpsCtx } from '../engine/ops/contexte';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import type { Flow } from '../engine/flowCore';
 import type { Combatant } from '../engine/types';
+import { poserLesBlessures } from '../engine/characteristics';
+import { COND } from '../engine/etatsNommes';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) }); seedBattleRng(7); });
@@ -172,7 +174,7 @@ describe('`atExpiry` : sa durée propre, sinon celle du contexte', () => {
 
   for (const [etat, sortir] of [
     ['mort', (c: Combatant) => { c.dead = true; }],
-    ['Inconscient', (c: Combatant) => { c.wounds = { ...c.wounds, current: 0 }; jouer(c, [{ op: 'condition', id: { id: COND.inconscient } }]); }],
+    ['Inconscient', (c: Combatant) => { poserLesBlessures(c, { ...c.wounds, current: 0 }); jouer(c, [{ op: 'condition', id: { id: COND.inconscient } }]); }],
     ['sorti de la rencontre', (c: Combatant) => { c.outOfRencontre = true; }],
   ] as [string, (c: Combatant) => void][]) {
     it(`le porteur ${etat} avant la fin du Round : la fin de son effet se joue, à durée propre comme à durée de sort`, () => {

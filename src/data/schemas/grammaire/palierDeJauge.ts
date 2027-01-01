@@ -2,7 +2,7 @@
 import { z } from 'zod';
 import { attitudeSchema } from './faction';
 import { listeSansCle } from './liste-sans-cle';
-import { passifsDe } from './mecanique/opsRecursives';
+import { passifsDe } from './mecanique/declarationsRecursives';
 import { metaDesChamps, nommerChamps } from './meta';
 import { champAdapteDe, META_ADAPTE_DE, META_PROSE, proseAdressable, refineAdapteDe } from './prose';
 import { ref } from './ref';

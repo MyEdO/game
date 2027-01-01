@@ -3,14 +3,15 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { casesBarrees, type BattleZone } from './monde/zones';
 import { isProfane } from '../engine/corruption';
-import { hasCondition, stacks, COND } from '../engine/conditions';
+import { hasCondition } from '../engine/conditions';
+import { stacks } from '../engine/pionsDEtat';
 import { flowPorteUneOp } from '../engine/flowCore';
 import { makeRNG } from '../engine/dice';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { applyCast } from './combat/resolutionDuSort';
 import { createHero } from '../engine/character';
 import { findSpellById } from '../data';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import type { CastResult } from '../engine/magic';
 import type { Combatant } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
@@ -20,6 +21,7 @@ import {
   surLOccupant,
   passerUnRoundDansLesZones,
 } from './monde/zones.testkit';
+import { COND } from '../engine/etatsNommes';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });

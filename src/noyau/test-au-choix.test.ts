@@ -1,13 +1,15 @@
 /** Un Test au choix (`TestAuChoix`) : ses voies, et la même retenue par la porte du groupe et par le poste d'une Activité (#6643). */
+import { candidatsDuTest } from './jetDeGroupe';
+import { groupeDUnSeul } from './jetDeGroupe';
+import { travelActivitySpecs, voiesDeclarees } from '../engine/equipageDEtape';
 import { describe, expect, it } from 'vitest';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { activityById, travelActivitySpecs, voiesDeclarees } from '../engine/activities';
+import { activityById } from '../engine/activities';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { garanti } from '../lib/garanti';
 import type { Combatant } from '../engine/types';
 import { voiesDuTestAuChoix } from '../engine/voiesDuTest';
 import { cleDuTeste } from '../engine/skills';
-import { candidatsDuTest, groupeDUnSeul } from './rollSeam';
 
 const activite = (id: string) => garanti(activityById(id), id, 'Activité');
 const characteristics = { sociabilite: 40, intelligence: 40, dexterite: 40 };

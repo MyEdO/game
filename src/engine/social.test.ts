@@ -12,7 +12,8 @@ import type { Status } from './money';
 import type { MondeEnLecture } from './factions';
 import { createHero } from './character';
 import { applyOps } from './ops';
-import { conditionCtx, evalCondition } from './flowCore';
+import { conditionCtx } from './flowCore';
+import { evalCondition } from './conditionsDuFlux';
 import { catalogueDuBanc } from '../noyau/banc.testkit';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 

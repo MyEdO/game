@@ -3,7 +3,7 @@
 // Caractéristique du niveau de Carrière qui l'ouvre ; sa FORME au `Source/` est définie par
 // `scripts/raw/lib/schema-de-progression.mjs`, que ce module consomme (`estSchemaDeProgression`,
 // `defautDeSchema`, `lireEnTetes`, `niveauDeCellule`) sans en rien redéfinir. Les tables se lisent par le
-// parseur (`parseChapitre`, `tablesOf`, `src/data/schemas/source/decoupe.ts`) sur les chapitres que sert le
+// parseur (`parseChapitre`, `tablesOf`, `src/data/schemas/source/decoupe/tables-de-section.ts`) sur les chapitres que sert le
 // lecteur reçu (`chapitresDuLecteur`, `scripts/source/lieux.mjs`) : celui du disque par défaut, celui de la porte
 // du Source sous test (`violationsDuLecteur`, `scripts/source/porteDuSource.mjs`).
 //
@@ -47,7 +47,8 @@ import { fileURLToPath } from 'node:url'
 import { REGISTRE_LIVRES, estLivreExtrait } from '../../raw/_lib.mjs'
 import { lireTitreDeNiveau } from '../../raw/lib/titres-de-niveau.mjs'
 import { LECTEUR_DU_DISQUE, chapitresDuLecteur } from '../../source/lieux.mjs'
-import { sectionDe, tablesOf } from '../../../src/data/schemas/source/decoupe.ts'
+import { sectionDe } from '../../../src/data/schemas/source/decoupe/chapitre.ts'
+import { tablesOf } from '../../../src/data/schemas/source/decoupe/tables-de-section.ts'
 import {
   EN_TETES_DE_SCHEMA, defautDeSchema, estSchemaDeProgression, lireEnTetes, niveauDeCellule,
 } from '../../raw/lib/schema-de-progression.mjs'
@@ -109,9 +110,9 @@ export function carriereDeLegende(titre) {
  * sections de son chapitre ouvertes au folio de la table —, et ses LÉGENDES : la Carrière que nomme sa
  * bannière, sa section ou le bloc qui la précède s'il est une légende de schéma (`carriereDeLegende`)
  * (le bloc qui précède porte la bannière extraite en table distincte, ADE I `40` l.83). PURE.
- * @param {import('../../../src/data/schemas/source/decoupe.ts').Section[]} sections
- * @param {import('../../../src/data/schemas/source/decoupe.ts').Section} section la section de la table
- * @param {{ titre?: string }} table @param {import('../../../src/data/schemas/source/decoupe.ts').Bloc} block
+ * @param {import('../../../src/data/schemas/source/decoupe/bloc.ts').Section[]} sections
+ * @param {import('../../../src/data/schemas/source/decoupe/bloc.ts').Section} section la section de la table
+ * @param {{ titre?: string }} table @param {import('../../../src/data/schemas/source/decoupe/bloc.ts').Bloc} block
  * @returns {{ titres: string[], legendes: string[] }}
  */
 function titresDeTable(sections, section, table, block) {
@@ -125,7 +126,7 @@ function titresDeTable(sections, section, table, block) {
 /**
  * Les SCHÉMAS DE PROGRESSION d'un chapitre parsé : une entrée par table de schéma, sa place
  * (`fichier:ligne`, folio du bloc), ses titres, ses marqueurs par niveau, et son défaut de forme.
- * @param {import('../../../src/data/schemas/source/decoupe.ts').ChapitreParse} chapitre
+ * @param {import('../../../src/data/schemas/source/decoupe/bloc.ts').ChapitreParse} chapitre
  * @param {{ book: string, fichier: string }} lieu
  * @returns {import('./progressionSchemas.d.mts').SchemaDuSource[]}
  */

@@ -4,11 +4,12 @@
  * Chaque résultat passe `validateScene` sans faute de dialogue.
  */
 import { describe, it, expect } from 'vitest';
-import { emptyScene, type Dialogue, type Scene } from './monde/scene';
-import { addDialogueNode, removeDialogueNode, renameDialogue, renameDialogueNode } from './sceneEdit/dialogues';
+import { type Dialogue, type Scene } from './monde/scene';
+import { renameDialogue, renameDialogueNode } from './sceneEdit/dialogues';
 import { validateScene } from './validateScene';
 import { LIVRE_DE_SCENE, LIVRE_DU_PERSONNAGE, PERSONNAGE_DE_SCENE } from './monde/sceneCatalogue.testkit';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 const CAT = catalogueDeTest({ ...LIVRE_DE_SCENE, ...LIVRE_DU_PERSONNAGE });
 
@@ -47,11 +48,6 @@ describe('renameDialogue', () => {
 });
 
 describe('écrivains de nœud', () => {
-  it('addDialogueNode : un id frais `n<k>` qu’aucun nœud ne porte', () => {
-    const out = addDialogueNode(dialogue());
-    expect(out.id).toBe('n4');
-    expect(out.dialogue.nodes[out.dialogue.nodes.length - 1]).toEqual({ id: 'n4', choix: [] });
-  });
 
   it('renameDialogueNode : suit le départ et chaque `next`, la boucle sur soi comprise', () => {
     const d = renameDialogueNode(dialogue(), 'n1', 'accueil');
@@ -70,15 +66,4 @@ describe('écrivains de nœud', () => {
     expect(renameDialogueNode(d, 'n2', ' ')).toBe(d);
   });
 
-  it('removeDialogueNode : coupe chaque `next` qui visait le nœud, le choix mène à la fin', () => {
-    const d = removeDialogueNode(dialogue(), 'n2');
-    expect(d.nodes.map((n) => n.id)).toEqual(['n1', 'n3']);
-    expect(d.nodes[0].choix).toEqual([{ id: 'choix-1', label: 'vers deux' }]);
-    expect(fautesDeDialogue(avec(d))).toEqual([]);
-  });
-
-  it('removeDialogueNode : refuse le nœud de départ, que `dialogueSchema.start` exige', () => {
-    const d = dialogue();
-    expect(removeDialogueNode(d, 'n1')).toBe(d);
-  });
 });

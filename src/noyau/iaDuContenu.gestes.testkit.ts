@@ -3,7 +3,7 @@ import type { ActionId } from '../data';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
 import { isVehicle } from '../engine/coque';
 import type { Combatant } from '../engine/types';
-import type { BattleState } from './etat';
+import type { BattleState } from './etatDeBataille';
 import type { EnemyAction } from './monde/ai/contrat';
 
 /** Le geste de la barre que prend chaque décision de l'IA jouée hors du verbe de son offre ; `null` : le verbe le dit. */

@@ -10,10 +10,10 @@ import { distanceDeLAttaque, firedAttackBlock } from './combat/environnement';
 import { arsenalDe, moyensDe, situationDe } from './monde/ai/montee';
 import { distanceDe, fpDist } from './monde/ai/lecture';
 import { dangerAt } from './monde/ai/valeurs';
-import { emptyScene } from './monde/scene';
 import { placeCombatant } from './monde/spawn';
 import { combattantDeTest, type SurchargeDeCombattant } from '../engine/combattantDeTest.testkit';
 import type { Combatant, Weapon } from '../engine/types';
+import { emptyScene } from './monde/sceneNeuve';
 
 const ARC: Weapon = { label: 'Arc', type: 'distance', damage: { plusBF: false, flat: 7 }, range: 20, qualities: [], uid: 'arc' };
 

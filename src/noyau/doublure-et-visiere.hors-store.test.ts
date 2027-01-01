@@ -3,11 +3,10 @@
  * ADE3 25 l.30, l.34, l.42, l.46
  */
 import { describe, expect, it } from 'vitest';
-import { offresDeLActif } from './actionRegistry';
+import { offresDeLActif } from './verbesDeLaBarre';
 import { catalogueDuBanc, ouvrirLeBanc } from './banc.testkit';
-import type { BattleState } from './etat';
+import type { BattleState } from './etatDeBataille';
 import { gestesDeLObjet } from './gestesDeLObjet';
-import { emptyScene } from './monde/scene';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -18,6 +17,7 @@ import { retirerLesUnites } from '../engine/items/inventaire';
 import type { ItemInstance } from '../engine/types';
 import { penalitesEnVigueur } from '../engine/wearPenalty';
 import { garanti } from '../lib/garanti';
+import { emptyScene } from './monde/sceneNeuve';
 
 const ADE3 = catalogueDuBanc({ 'armures-ade3': true });
 
@@ -144,7 +144,7 @@ describe('une doublure renforcée comble les Points faibles de la plate (ADE3 25
 
 describe('la visière (ADE3 25 l.34)', () => {
   /** PA ignorés à la tête : Localisation 32 (jet 23), puis 23 (jet 32). */
-  const ignores = (items: ItemInstance[]) => [23, 32].map((roll) => ignoredArmourAP(combattantDeTest({ items }), 'tete', { roll, critical: false, empaleuse: false }, ADE3));
+  const ignores = (items: readonly ItemInstance[]) => [23, 32].map((roll) => ignoredArmourAP(combattantDeTest({ items }), 'tete', { roll, critical: false, empaleuse: false }, ADE3));
 
   it('ouverte, le casque est Partiel ; fermée, il ne l’est plus', () => {
     const f = fiche(porte('bassinet'));

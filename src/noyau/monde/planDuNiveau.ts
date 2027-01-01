@@ -5,7 +5,7 @@
  * leur exécuteur dans une partie (`suivreLePlan`). LDB 07 l.118-131 ; CRB 018 l.21-25 ; CRB 048 l.45 ;
  * MyEdO/game#5303 ; MyEdO/game#5600 ; MyEdO/game#5601
  */
-import type { RaisonDuRefus } from '../../engine/journal';
+import type { RaisonDuRefus } from '../../engine/raisonsDuRefus';
 import {
   CAREER_SKILLS_ADVANCED,
   niveauAcheve,
@@ -23,7 +23,8 @@ import { refKey } from '../../engine/careerSlots';
 import { modeleDe } from '../../engine/modeleDeProgression';
 import { degatsSubis, isRepairable } from '../../engine/repair';
 import { casterTalents, talentOuvre } from '../../engine/grimoire';
-import { leDieuReprouveLePort, priestCult } from '../../engine/magic';
+import { leDieuReprouveLePort } from '../../engine/magic';
+import { priestCult } from '../../engine/canauxDeMagie';
 import { castingKindOf } from '../../engine/combatFeatures/dispatch';
 import { isPrayerFamily } from '../../engine/combatFeatures/types';
 import { cleDeLaListe, fluxDesSorts, sortsDuPnj } from '../../engine/sortsDuPnj';
@@ -46,9 +47,10 @@ import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
 import { t } from '../../i18n';
 import type { PlayerText } from '../../i18n/playerText';
 import { garanti } from '../../lib/garanti';
-import { prixDAchat } from '../merchantFlow';
+import { prixDAchat } from '../etalDuMarchand';
 import { remettreEtPorter } from '../remiseDObjets';
-import { gesteDAchatDuSort, simulerAchatsDeProgression, type GesteDAchatDeProgression } from '../partyFlow';
+import { gesteDAchatDuSort } from '../partyFlow';
+import { simulerAchatsDeProgression, type GesteDAchatDeProgression } from '../progressionDuHeros';
 import { buildAdvancementView, type EtatDAvancement } from './advancement';
 import { sourceAuxFaces, type JetDeSource } from '../rollSeam';
 

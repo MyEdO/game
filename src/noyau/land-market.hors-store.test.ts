@@ -1,3 +1,4 @@
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import {
   acheterAuMarche,
@@ -10,18 +11,18 @@ import {
 } from './cargaison.testkit';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import type { Combatant } from '../engine/types';
-import { emptyScene } from './monde/scene';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { seedBattleRng, battleRng } from './battleRng';
 import { draineCascade, draineCascadeDifferee } from './cascade.testkit';
 import { imposerLesD100, lesDesA } from './battleRng.testkit';
 import { toBrass } from '../engine/money';
-import { conditionCtxDe, partyMoneyTotal, creditBourse } from './bourseFlow';
+import { conditionCtxDe, partyMoneyTotal } from './bourseFlow';
+import { verserEnBourse } from './bourse.testkit';
 import { bibliothequeDe, composer } from '../data/schemas/catalogue/catalogue';
 import { marcheEnVue } from './marcheEnVue';
 import { chargerLaSave, exporterLaSauvegarde, lireSave, snapshotSave } from './persistance/save';
-import { carrierById, persistCarriersCargo } from './carriers';
+import { persistCarriersCargo, partyCarriers } from './carriers';
 import { marcheDuLieu, type WorldMap } from './worldMap';
 import type { CargoLot } from '../engine/cargo';
 import type { RumeurDePrix } from '../engine/landCargo';
@@ -32,6 +33,7 @@ import { redigerLEntree } from '../hote/journal';
 import { fixtureText } from '../i18n/fixtureText';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { avecLaPosition } from './compagnies';
+import { emptyScene } from './monde/sceneNeuve';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -52,7 +54,7 @@ const dili = (ownerId: string, uid = CARRIER_ID): Possession =>
   ({ uid, ownerId, nature: 'vehicule', vehicleId: 'diligence', location: { kind: 'avec-son-proprietaire' }, items: [] });
 
 /** Cargaison du porteur de convoi (source unique = sa `Possession.cargo`). */
-const carrierCargo = (): CargoLot[] => carrierById(get(), CARRIER_ID)?.cargo ?? [];
+const carrierCargo = (): CargoLot[] => partyCarriers(get(), catalogueDuProcessus()).find((c) => c.id === CARRIER_ID)?.cargo ?? [];
 /** Pose directement des lots sur le porteur (bypass Contenance : mise en scène des ventes/bradages). */
 function setCarrierCargo(lots: CargoLot[]): void {
   banc.setState(persistCarriersCargo(get(), [{ carrierId: CARRIER_ID, cargo: lots }]) as never);
@@ -83,7 +85,7 @@ function freshState(withCarrier = true) {
     journal: [],
   } as never);
   // T-bourse #531 : la mise de commerce vit dans la bourse personnelle (ici, celle du meneur).
-  creditBourse(get, set, party[0].id, { gold: 5000, silver: 0, brass: 0 });
+  verserEnBourse(get, set, party[0].id, { gold: 5000, silver: 0, brass: 0 });
 }
 
 /** Le Marchandage de cargaison courant joué au dé `d100` du marchandeur, puis validé. */
@@ -142,7 +144,7 @@ describe('#58 — commerce de cargaison terrestre (MSRC 40)', () => {
     acheterAuMarche(get, 'marcheDeTerre', 'convoi-2', offer.cargoId, Math.min(30, offer.enc));
     draineCascadeDifferee(get, () => banc.reprendreLesEnAttente());
     expect(carrierCargo(), 'le premier convoi n’était pas désigné').toEqual([]);
-    expect(carrierById(get(), 'convoi-2')!.cargo.map((l) => l.cargoId)).toEqual([offer.cargoId]);
+    expect(partyCarriers(get(), catalogueDuProcessus()).find((c) => c.id === 'convoi-2')!.cargo.map((l) => l.cargoId)).toEqual([offer.cargoId]);
   });
 
   it('l’achat de cargaison REFUSE au-delà de la Contenance du porteur (plafond réel, #327)', () => {

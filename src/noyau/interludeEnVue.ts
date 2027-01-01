@@ -7,21 +7,22 @@
  * banque et leur retrait. Lecteur PUR de données : coûts, bourses et montants en nombres et en `Money`, que l'hôte
  * compose (`Projection.interlude`).
  */
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { effetDeLActivite } from '../engine/effetsDActivite';
-import type { RaisonDuRefus } from '../engine/journal';
 import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { catalogueDu } from '../engine/catalogueDu';
 import type { GesteDuNoyau } from './actionsDuNoyau';
 import type { Combatant } from '../engine/types';
-import { bankPayout, type GenreDeDepot } from '../engine/activities';
+import { bankPayout, type GenreDeDepot } from '../engine/apprentissage';
 import { activitesDeLaBete } from '../engine/traits/dispatch';
 import { bourseOf } from '../engine/bourse';
 import { formatMoney, fromBrass, PA_PER_SC, toBrass, type Money } from '../engine/money';
 import { echoppesDInterlude } from './interlude/evenement';
 import { interludeCatalog } from './interlude/catalogue';
 import { type BankDeposit } from './interlude/etat';
-import { armyMight, refusDePrepaDeBataille } from './massBattleFlow';
+import { armyMight } from './chocDeBataille';
+import { refusDePrepaDeBataille } from './massBattleFlow';
 import { activiteDeLEdition, activiteDuVerbe } from './verdictsDInterlude/accueil';
 import { devisDeCloture } from './verdictsDInterlude/cloture';
 import { devisDeDepot } from './verdictsDInterlude/banque';
@@ -32,7 +33,8 @@ import { refusDeCommande } from './verdictsDInterlude/commande';
 import { refusDeRetrait } from './verdictsDInterlude/apprentissage';
 import { articlesACommander } from './verdictsDInterlude/inventions';
 import { type EtatDInterlude } from './verdictsDInterlude/etat';
-import { COUTS_DE_L_INTERLUDE, reglageDuChoixDeFenetre, type CoutDeLaValeur } from './choixDeFenetre';
+import { COUTS_DE_L_INTERLUDE, reglageDuChoixDeFenetre } from './choixDeFenetre';
+import { type CoutDeLaValeur } from './vocabulaireDesChoix';
 import { CHOIX_DES_FENETRES, VERBE_DE_CHOIX, type AxeDe } from './choixDesFenetres';
 import { fenetreDuJeu } from './combatAuto';
 import { refusDeDecisionDeGroupe } from './netOwnership';

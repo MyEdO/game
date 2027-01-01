@@ -4,7 +4,8 @@
  * (`cascade.soigneur`, `cascade.acte`, `cascade.test`, `cascade.fourniture`), sa validation et la fenêtre
  * (`fenetreDuSoin`). PUR.
  */
-import type { RaisonDuRefus } from '../engine/journal';
+import { voieLaPlusSure } from '../engine/voiesDuTest';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import type { Combatant, Trauma } from '../engine/types';
 import type { SupportDetail } from '../engine/skills';
 import { peutTenter, testValue } from '../engine/skills';
@@ -28,7 +29,6 @@ import {
 import { t } from '../i18n';
 import { bonusDe } from '../engine/characteristics';
 import { cibleDe } from '../engine/tests';
-import { voieLaPlusSure } from '../engine/voiesDuTest';
 import { itemLabel } from '../engine/items/don';
 import { objetDuTrapping } from '../engine/items/gabarit';
 import type { Flow } from '../engine/flowCore';

@@ -7,14 +7,18 @@ import { resolveRoundBoundary } from './passageDuTour';
 import { createHero } from '../../engine/character';
 import { seedBattleRng } from '../battleRng';
 import { ev, prolonger } from '../combatLog';
-import { hasCondition, loseWounds, stacks, COND, poserLEtat } from '../../engine/conditions';
-import { testScene } from '../../scenes/test-fixture';
+import { hasCondition, loseWounds } from '../../engine/conditions';
+import { stacks } from '../../engine/pionsDEtat';
+import { poserLEtat } from '../../engine/poseDesEtats';
+import { testScene } from '../../scenes/scene.testkit';
 import type { Combatant } from '../../engine/types';
 import { blessuresDeBase } from '../../engine/combattantDeTest.testkit';
 import { nomDe } from '../../engine/nom';
 import { campOf } from '../../engine/relations';
 import { t } from '../../i18n';
 import { draineEtapes } from '../cascade.testkit';
+import { poserLesBlessures } from '../../engine/characteristics';
+import { COND } from '../../engine/etatsNommes';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -47,7 +51,7 @@ describe('Mort par Hémorragique en combat (LDB 16 l.105) — hook bleed-death +
     enemies.slice(1).forEach((e) => (e.dead = true)); // une seule source vivante → RNG déterministe
     H.pos = { x: 10, y: 10 };
     E.pos = { x: 20, y: 20 };
-    E.wounds = blessuresDeBase(20, 20, E); // marge : les dégâts d'Hémorragie ne le tuent pas avant le jet
+    poserLesBlessures(E, blessuresDeBase(20, 20, E)); // marge : les dégâts d'Hémorragie ne le tuent pas avant le jet
     banc.setState({ battle: { ...b }, pendingCascade: null, pendingLogQueue: [] });
     return { H, E };
   }
@@ -70,7 +74,7 @@ describe('Mort par Hémorragique en combat (LDB 16 l.105) — hook bleed-death +
 
   /** Porteur de `n` Hémorragique amené à 0 PB par un coup : la règle le rend Inconscient (LDB 16 l.105). */
   function saigneInconscient(c: Combatant, n: number) {
-    c.wounds = { ...c.wounds, current: 3 };
+    poserLesBlessures(c, { ...c.wounds, current: 3 });
     poserLEtat(c, COND.hemorragique, n, catalogueDuProcessus(), { auteur: null });
     loseWounds(c, 10, null, [], null);
     expect(hasCondition(c, COND.inconscient), 'Inconscient posé par la règle, pas par la fixture').toBe(true);
@@ -94,7 +98,7 @@ describe('Mort par Hémorragique en combat (LDB 16 l.105) — hook bleed-death +
   it('porteur CONSCIENT qui garde des PB après le saignement : aucun jet, aucune mort (jet ≤ 10×pions ignoré)', () => {
     const { E } = setup();
     seedBattleRng(7);
-    E.wounds = blessuresDeBase(20, 5, E);
+    poserLesBlessures(E, blessuresDeBase(20, 5, E));
     poserLEtat(E, COND.hemorragique, 3, catalogueDuProcessus(), { auteur: null });
     endRound();
     const e = banc.getState().battle!.combatants.find((x) => x.id === E.id)!;
@@ -105,7 +109,7 @@ describe('Mort par Hémorragique en combat (LDB 16 l.105) — hook bleed-death +
   it('porteur de 2 Hémorragique amené à 0 PAR LE SAIGNEMENT : Inconscient, puis jet de mort le même Round', () => {
     const { E } = setup();
     seedBattleRng(7); // 1ᵉʳ d100 ≤ 20 → mort
-    E.wounds = blessuresDeBase(20, 2, E);
+    poserLesBlessures(E, blessuresDeBase(20, 2, E));
     poserLEtat(E, COND.hemorragique, 2, catalogueDuProcessus(), { auteur: null });
     endRound();
     const e = banc.getState().battle!.combatants.find((x) => x.id === E.id)!;

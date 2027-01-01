@@ -31,20 +31,6 @@ import { readCorpus } from '../scripts/guards/lib/sourceCorpus.mjs';
 
 const SCAN_DIRS = ['src/engine', 'src/noyau'];
 
-/** Fichiers DISPENSÉS par NATURE (#1117) : leur sortie n'est pas une surface de JEU mais une sortie
- *  d'OUTIL de développement — la console de recette (`__wfrp.*`), lue par un développeur/recetteur,
- *  jamais par un joueur. Traduire ces verdicts n'a aucun sens, et les compter ne mesure rien (chaque
- *  helper de recette en ajoute par construction). Dispense STRUCTURELLE et NOMINATIVE — elle
- *  ne s'étend pas d'elle-même : ajouter un fichier ici demande de justifier que sa surface est
- *  hors-jeu. */
-const DEV_ONLY = new Set([
-  // #1318 V8c₅ : export ASCII d'une scène — ses surfaces sont la modale d'export de l'ÉDITEUR
-  // (`ui/editor/Editor.tsx`) et la console de recette (`state/devtools.ts`), et sa sortie est un FICHIER SOURCE `.ts` commenté,
-  // recollé à la main par l'auteur de map (« `bind` (marqueurs → poses) … non réémis »). Une 2ᵉ langue
-  // ne traduit pas du code d'authoring : même nature que `devtools.ts`, dispensé au même titre.
-  'src/noyau/monde/sceneToAscii.ts',
-]);
-
 /**
  * PRÉDICAT DE FRANCITÉ — HEURISTIQUE, et c'est dit ici (#1333, V8c₀).
  *
@@ -379,13 +365,11 @@ export function refsFormesTardives(raw: string): string[] {
 
 /** Les sites des 9ᵉ et 10ᵉ formes de `SCAN_DIRS`. */
 const sitesFormesTardives = (): string[] => readCorpus(SCAN_DIRS)
-  .filter(({ rel }) => !DEV_ONLY.has(rel))
   .flatMap(({ rel, text }) => refsFormesTardives(text).map((ref) => `${rel} ${ref}`));
 
 function countsByFile(): Record<string, number> {
   const counts: Record<string, number> = {};
   for (const { rel, text } of readCorpus(SCAN_DIRS)) {
-    if (DEV_ONLY.has(rel)) continue; // sortie d'OUTIL de dev : hors périmètre de la narration de JEU
     const n = narrationCount(text);
     if (n > 0) counts[rel] = n;
   }

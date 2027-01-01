@@ -3,10 +3,11 @@
  * ses faces de naissance et ses objets vivent dans sa possession et la suivent à la sauvegarde. Il ne monte pas en rencontre
  * et n'est ni animal à soigner, ni monture, ni bête de chasse. Lustria 87 l.51 ; LDB 20 l.10-14 ; LDB 18 l.294 ; #6536
  */
+import { buildNightCascade } from './restFlow.testkit';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { mutationById } from '../data/schemas/catalogue/mutations';
 import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import { effectiveArmourAt } from '../engine/characteristics';
+import { effectiveArmourAt, poserLesBlessures } from '../engine/characteristics';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { contractDisease } from '../engine/disease';
@@ -18,7 +19,7 @@ import { applyOps } from '../engine/ops';
 import { estVivante, possessionLoadEnc, type PossessionVivante } from '../engine/possession';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { garanti } from '../lib/garanti';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { lesDesA } from './battleRng.testkit';
 import { avanceEtapeCascade, draineEtapes } from './cascade.testkit';
@@ -27,7 +28,7 @@ import { jouerLEntretienDesRoundsEcoules } from './outOfCombatUpkeep';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { possessionsEnVue } from './possessionsEnVue';
 import { betesDeChasse } from './recolte';
-import { buildNightCascade, sleepParty } from './restFlow';
+import { sleepParty } from './restFlow';
 import { nomEnVue } from './visionDuGroupe';
 
 const source = { book: 'livre-de-base', page: 1 } as const;
@@ -129,7 +130,7 @@ describe('le corps d’un serviteur possédé (#6536)', () => {
 
   it('ses Blessures guérissent la nuit, et la fiche de son maître les dit', () => {
     const uid = acquerir(VALET);
-    toucher(uid, (c) => { c.wounds.current = 1; });
+    toucher(uid, (c) => { poserLesBlessures(c, { ...c.wounds, current: 1 }); });
     const vues = () => garanti(possessionsEnVue(banc.getState(), maitre.id).find((b) => b.uid === uid)?.blessures, uid, 'Blessures en vue');
     expect(vues(), 'prémisse').toMatchObject({ current: 1, max: 12 });
     nuits(1);
@@ -142,7 +143,7 @@ describe('le corps d’un serviteur possédé (#6536)', () => {
     const avant = auRepos(uid).wounds.max;
     let acquise: Combatant | undefined;
     toucher(uid, (c) => {
-      c.wounds.current = 5;
+      poserLesBlessures(c, { ...c.wounds, current: 5 });
       attacherLaMutation(c, garanti(mutationById(EMACIE, cat), EMACIE, 'mutation'), [], [], cat);
       acquise = structuredClone(c);
     });
@@ -165,7 +166,7 @@ describe('le corps d’un serviteur possédé (#6536)', () => {
     const mourir = (nature: PossessionVivante['nature']) => {
       const uid = acquerir(VALET, [], nature);
       toucher(uid, (c) => {
-        c.wounds.current = 0;
+        poserLesBlessures(c, { ...c.wounds, current: 0 });
         poserLesEtats(c, { inconscient: 1, hemorragique: 5 });
       });
       const debut = banc.getState().journal.length;

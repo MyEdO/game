@@ -18,7 +18,7 @@ afterEach(() => {
 function ajouter(cle: DatasetKey, ...entrees: Entree[]): void {
   const avant = datasetArray(cle).slice();
   setDataset(cle, [...avant, ...entrees] as Parameters<typeof setDataset>[1]);
-  restaurations.push(() => setDataset(cle, avant));
+  restaurations.push(() => setDataset(cle, avant as Parameters<typeof setDataset>[1]));
 }
 
 function fiche(type: string, nom: string) {

@@ -8,15 +8,17 @@ import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe, type LivreDeTest } 
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
-import { finalizeBattle } from './combat/finDeCombat';
+import { finalizeBattle } from './combat/victoire';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items/gabarit';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { inBattleId, porteurParId } from './monde/combatants';
 import { projeterLaBete } from './monde/spawn';
 import { possessionLabel, type Possession } from '../engine/possession';
-import { hasCondition, poserLEtat, projeterLesEtats } from '../engine/conditions';
+import { hasCondition, projeterLesEtats } from '../engine/conditions';
+import { poserLEtat } from '../engine/poseDesEtats';
 import { betesHorsRencontre } from './monde/combatants';
+import { poserLesBlessures } from '../engine/characteristics';
 
 const source = { book: 'livre-de-base', page: 1 } as const;
 const ESPECE = {
@@ -64,7 +66,7 @@ describe('finalizeBattle — writeback de la bête possédée (#618, #4804)', ()
 
   it('blessée sans Blessures portées → ses Blessures courantes sont écrites sur la possession', () => {
     const bete = rencontre();
-    bete.wounds.current = bete.wounds.max - 3;
+    poserLesBlessures(bete, { ...bete.wounds, current: bete.wounds.max - 3 });
     finalizeBattle(banc.getState, banc.setState);
     expect(possession()).toMatchObject({ blessures: bete.wounds.max - 3 });
   });
@@ -78,14 +80,14 @@ describe('finalizeBattle — writeback de la bête possédée (#618, #4804)', ()
 
   it('rétablie au maximum du profil → la possession ne porte plus de Blessures', () => {
     const bete = rencontre(2);
-    bete.wounds.current = bete.wounds.max;
+    poserLesBlessures(bete, { ...bete.wounds, current: bete.wounds.max });
     finalizeBattle(banc.getState, banc.setState);
     expect(possession()).not.toHaveProperty('blessures');
   });
 
   it('tuée → destroyed:true, items CO-LOCALISÉS', () => {
     const bete = rencontre();
-    bete.wounds.current = 0;
+    poserLesBlessures(bete, { ...bete.wounds, current: 0 });
     bete.dead = true;
     finalizeBattle(banc.getState, banc.setState);
     expect(possession()).toMatchObject({ destroyed: true, items: [expect.anything()] });

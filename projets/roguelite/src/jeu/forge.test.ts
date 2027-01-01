@@ -25,6 +25,8 @@ import { nomDe } from '../../../../src/engine/nom';
 import { t } from '../../../../src/i18n';
 import { humanizeRefus } from '../noyau';
 import { sourceDeLaGraine } from '../noyau';
+import { poserLesBlessures } from '../../../../src/engine/characteristics';
+import { poserLInventaire } from '../../../../src/engine/items/pose';
 
 /** Les Disponibilités qu'ouvre chaque palier de la forge et de l'hospice (arbitrage du 2026-11-23, MyEdO/game#4947). */
 const OUVERTES = [1, 2, 3, 4].map((n) => DISPONIBILITES.slice(0, n));
@@ -197,7 +199,7 @@ describe('l’achat paie par les bourses des héros', () => {
 describe('armures de la forge', () => {
   const soldat = (e: PartieDuRoguelite) => { const h = recrue(e, profilDe('soldat')); return h; };
   /** Un soldat sans armure : sa dotation laissée au sac des autres. */
-  const sansArmure = (e: PartieDuRoguelite) => { const h = soldat(e); h.c.items = h.c.items!.filter((i) => i.kind !== 'armor'); return h; };
+  const sansArmure = (e: PartieDuRoguelite) => { const h = soldat(e); poserLInventaire(h.c, h.c.items!.filter((i) => i.kind !== 'armor')); return h; };
   const partout = (n: number) => ['Tête', 'Bras', 'Corps', 'Jambes'].map((zone) => ({ zone, pa: n }));
   const armuresDe = (h: ReturnType<typeof soldat>) => h.c.items!.filter((i) => i.kind === 'armor').map((i) => i.trappingId).sort();
   /** Un lanceur de sorts de la carrière `id`, sa Voie apprise au jeu (`acheter`), à la forge de palier 2. */
@@ -265,7 +267,7 @@ describe('armures de la forge', () => {
     const mailles = ['coiffe-de-mailles', 'cotte-de-mailles', 'chausses-de-mailles'].map((id) => ({
       ...gabaritDObjet(id)!, uid: `v2-${id}`, equipped: true,
     }));
-    h.c.items = [...h.c.items!.filter((i) => i.kind !== 'armor'), ...mailles];
+    poserLInventaire(h.c, [...h.c.items!.filter((i) => i.kind !== 'armor'), ...mailles]);
     const relue = relireLaPartie(e), r = relue.roster.find((x) => x.c.id === h.c.id)!;
     expect(armuresDe(r)).toEqual(['armure-moyenne']);
     expect(armuresEnVente(relue, r).map((a) => a.id)).toEqual(['armure-legere', 'armure-lourde']);
@@ -313,7 +315,7 @@ describe('potions et remèdes à l’Hospice de Shallya', () => {
       const portee = () => provisionsPortees(e, h()).find((p) => p.id === potion)!;
       expect(acheterUneProvision(e, id, potion)).toBeNull();
       expect(acheterUneProvision(e, id, potion)).toBeNull();
-      h().c.wounds.current = 1;
+      poserLesBlessures(h().c, { ...h().c.wounds, current: 1 });
       expect(portee().refus).toBe(t('refus.objetHorsDesHeros'));
 
       expect(partir(e, 'reikwald', [id])).toBeNull();
@@ -323,7 +325,7 @@ describe('potions et remèdes à l’Hospice de Shallya', () => {
       expect(h().c.wounds.current).toBeGreaterThan(1);
       expect(portee().nombre).toBe(nombre - 1);
 
-      h().c.wounds.current = 1;
+      poserLesBlessures(h().c, { ...h().c.wounds, current: 1 });
       const refus = t('refus.doseDejaPrise.rencontre', { qui: nomDe(h().c), objet: portee().label });
       expect(portee().refus).toBe(refus);
       expect(utiliserUneProvision(e, id, portee().uid)).toBe(refus);

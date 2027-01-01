@@ -13,7 +13,6 @@ import type { z } from 'zod';
 import type { TraitPose } from '../data/schemas/grammaire/reference';
 import type { optionalEntrySchema } from '../data/schemas/defs/creatures/creatures';
 import type { MatiereDArmure } from '../data/schemas/grammaire/valeurs/armure';
-import { hashSeed, makeRNG } from './dice';
 import { lirePlage, type ParLocalisation, type Plage } from './classementDeTrait';
 import type { WeaponLoadState } from './weaponLoad';
 import type { FormuleSansTirage } from './ops/formules';
@@ -21,6 +20,7 @@ import { estObjet } from '../lib/objet.mjs';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 
+/** Une ligne de profil décomposée : son nom de base, son compte, son bonus et son Indice. */
 export interface StatEntry {
   /** Nom canonique (base), sans compte/bonus/indice/parenthèse : « Tentacules », « Arme »,
    *  « À distance », « Chevaucher », « Magie des Arcanes ». Clé de lookup registre/données. */
@@ -180,16 +180,8 @@ export interface TraitInstance extends SansFourchette {
   /** ZI 44 l.85, l.101, l.103 ; Guide de Frenchy, chap. 26, ligne 882 */
   profilDArme?: TraitPose['profilDArme'];
   /** Les Dégâts en plus des Talents que l'Indice imprimé compte déjà, posés à la naissance (`posesAuxTalentsInclus`,
-   *  `noyau/monde/spawn.ts`). LDB 85 l.35 ; MyEdO/game#7793 */
+   *  `noyau/monde/variantesDuProfil.ts`). LDB 85 l.35 ; MyEdO/game#7793 */
   talentsInclus?: number;
-}
-
-/**
- * Valeur d'une fourchette pour son porteur, tirée entre ses bornes incluses sur une graine stable (le porteur,
- * l'id du Trait, son rang parmi ses homonymes). LDB 76 l.45 ; LDB 77 l.107 ; ZI 41 l.31 ; ZI 19 l.97 ; #1463.
- */
-export function tirerLaFourchette(plage: Plage, graine: string): number {
-  return makeRNG(hashSeed(`fourchette:${graine}`)).int(plage.min, plage.max);
 }
 
 /** La valeur d'une fourchette du Trait `trait` pour la graine d'une pose : `tirerLaFourchette`, un jet, ou un refus. */

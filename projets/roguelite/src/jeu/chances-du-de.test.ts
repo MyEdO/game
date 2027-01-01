@@ -3,7 +3,7 @@
  * modificateurs de DR compris (#6791). CRB 021 l.5 ; CRB 024 l.50-54 ; CRB 042 l.93
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { COND, poserLEtat } from '../../../../src/engine/conditions';
+import { poserLEtat } from '../../../../src/engine/poseDesEtats';
 import { cibleDuJetDeCombat, cibleDuTest } from '../../../../src/engine/tests';
 import { creerPartie, etatInitialDuJeu, gesteDeSoins, testValue, type Catalogue, type Combatant, type Intention } from '../../../../src/noyau';
 import { imposerLesD100 } from '../../../../src/noyau/battleRng.testkit';
@@ -14,6 +14,8 @@ import * as J from './index';
 import { duProfil } from './groupe.testkit';
 import { poserLeNiveau } from './hameau.testkit';
 import { devant } from './salles.testkit';
+import { poserLesBlessures } from '../../../../src/engine/characteristics';
+import { COND } from '../../../../src/engine/etatsNommes';
 
 afterEach(() => { vi.restoreAllMocks(); });
 
@@ -49,7 +51,7 @@ describe('les chances dites sont celles du dé', () => {
     const cat = e.etat.catalogue;
     const [patient] = J.herosDuGroupe(e).filter((h) => !duProfil(e, 'medecin')(h));
     const soigneur = J.herosDuGroupe(e).find(duProfil(e, 'medecin'))!;
-    patient.c.wounds.current = 2;
+    poserLesBlessures(patient.c, { ...patient.c.wounds, current: 2 });
     soigneur.c.talents = talent ? [{ talentId: 'pansement-de-fortune', times: 1 }] : [];
     if (extenue) poserLEtat(soigneur.c, COND.extenue, extenue, cat);
     const v = viseeDuSoin(soigneur.c, patient.c, { ...e.etat, party: [soigneur.c, patient.c] });

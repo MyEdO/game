@@ -2,8 +2,8 @@
  * LA FACE TOURNÉE : la figurine de face d'un pion, tournée vers la droite. Chaque pièce y est un relief dont la ligne médiane avance et dont les
  * bords restent en place ; un objet rangé (`data-rigide`) s'y déplace d'un bloc ; le bras du fond passe derrière le corps, celui de devant avance. MyEdO/game#6425
  */
+import { dessinDuCorpsPorte } from '../../src/hote/figurinesEnVue';
 import { aplati, attributs, boite, coupe, nombres, pointsDe, type Point } from './aplat';
-import type { dessinDuCorpsPorte } from '../../src/hote/projection';
 import { rene } from './enSelle';
 import type { Deformation } from './posture';
 import { n } from './trace';

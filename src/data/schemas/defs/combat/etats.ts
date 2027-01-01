@@ -2,7 +2,7 @@ import { metaDesChamps, nommerChamps } from '../../grammaire/meta';
 /**
  * Schéma de `etats.json`, d'où dérive `EtatData` (`src/data/index.ts`). `effects` (`TriggeredEffect[]`) et
  * son `Flow` récursif : MÊME algèbre que talents.json (`engine/flowCore.ts`), PROMUE dans
- * `grammaire/mecanique/opsRecursives.ts` (`flowSchema`/`conditionSchema`/`triggeredEffectSchema`).
+ * `grammaire/mecanique/declarationsRecursives.ts` (`flowSchema`/`conditionSchema`/`triggeredEffectSchema`).
  * `icon` et `maison` sont des clés d'ENVELOPPE, posées par la fabrique.
  */
 import { z } from 'zod';
@@ -16,12 +16,13 @@ import { stakeFormSchema } from '../../grammaire/valeurs/enjeu';
 import { document } from '../../grammaire/document';
 import { autreSortieSchema, exigenceDeSortieSchema, META_DE_L_EXIGENCE } from '../../grammaire/mecanique/tests';
 import { conditionSurLaVue } from '../../grammaire/mecanique/conditions';
-import { executeesDe, mecaniqueDe, passifsDe } from '../../grammaire/mecanique/opsRecursives';
+import { mecaniqueDe, passifsDe } from '../../grammaire/mecanique/declarationsRecursives';
 import { jetSchema, refuserHorsDUneSortie, retireParSoinsSchema } from '../../grammaire/mecanique/valeursDOp';
 import { REGIMES_DES_EFFETS_DECLENCHES } from '../../grammaire/mecanique/regimes';
 import { ref, refs } from '../../grammaire/ref';
 import { DECLARABLE_PAR_UN_PORTEUR } from '../../grammaire/sousListes';
 import { champsDeMarque, META_DE_LA_MARQUE } from '../../grammaire/marque';
+import { executeesDe } from '../../grammaire/mecanique/opsPorteuses';
 
 export const file = 'etats.json';
 export const famille = 'entite';
@@ -190,8 +191,5 @@ const doc = document(
 
 export const schema = doc.schema;
 export const meta = doc.meta;
-/** #1816 ; #6165 */
-export const VARIANT_RESOLVED_FIELDS = doc.variantes;
 
 export const exposition = doc.exposition;
-export const cles = doc.cles;

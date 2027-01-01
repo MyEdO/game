@@ -18,11 +18,11 @@ import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { Condition } from '../data/schemas/grammaire/mecanique/conditions';
 import type { WorldMap } from './worldMap';
 import { tenantDe } from '../engine/factions';
-import { evalCondition } from '../engine/flowCore';
 import { conditionCtxDe } from './bourseFlow';
 import { cleDuNoeud } from '../data/schemas/grammaire/lieu';
 import { avecLaPosition } from './compagnies';
 import { idDuTest } from './testDeScene.testkit';
+import { evalCondition } from '../engine/conditionsDuFlux';
 
 const BOURG = lieuDeTest('bourg');
 const AUBERGE = etablissementDeTest('auberge');

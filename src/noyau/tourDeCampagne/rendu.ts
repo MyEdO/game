@@ -1,8 +1,8 @@
 import type { Get, Set } from '../flowTypes';
 import type { Jeu } from '../etat';
-import type { RaisonDuRefus } from '../../engine/journal';
+import type { RaisonDuRefus } from '../../engine/raisonsDuRefus';
 import type { IdDeCompagnie } from '../designations';
-import { COND, hasCondition, purgerLesEtats } from '../../engine/conditions';
+import { hasCondition, purgerLesEtats } from '../../engine/conditions';
 import { ecrireActeur } from '../monde/combatants';
 import { avecLaReserve, effectifDeLaCompagnie } from '../compagnies';
 import { garanti } from '../../lib/garanti';
@@ -21,6 +21,7 @@ import {
   avantLaRencontre,
   suivreLIssue,
 } from './bataille';
+import { COND } from '../../engine/etatsNommes';
 
 /** Les membres des compagnies `ids` ne sont plus Brisés : leur retour les tient cachés de tout ennemi. LDB 16 l.56-58 ; CRB 042 l.69 */
 function reprendreCourage(get: Get, set: Set, ids: readonly IdDeCompagnie[]): void {

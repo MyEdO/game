@@ -5,11 +5,13 @@
  * FABRIQUÉES.
  */
 import { describe, expect, it } from 'vitest';
-import { emptyScene, type Scene } from '../monde/scene';
+import { type Scene } from '../monde/scene';
 import { emptyNarratif } from '../monde/campaignNarratif';
-import { editer, ouvrirLEdition, sceneEditee, type SessionDEdition } from './session';
+import { editer } from './gestes';
+import { ouvrirLEdition, sceneEditee, type SessionDEdition } from './session';
 import { patchZone } from '../sceneEdit/zonesDEffet';
 import { selRect, type ProjetDEdition, type Sel } from '../sceneEditLecture';
+import { emptyScene } from '../monde/sceneNeuve';
 
 const ouverteSur = (scene: Scene): SessionDEdition => ouvrirLEdition({ scenes: [scene], narratif: emptyNarratif() } as ProjetDEdition, { duDepot: false });
 const point = (x: number, y: number) => ({ case: { x, y }, f: { x: x + 0.5, y: y + 0.5 } });

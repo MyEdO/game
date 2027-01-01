@@ -4,7 +4,7 @@ import { ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { applyCast } from './resolutionDuSort';
 import { createHero } from '../../engine/character';
 import { seedBattleRng } from '../battleRng';
-import { testScene } from '../../scenes/test-fixture';
+import { testScene } from '../../scenes/scene.testkit';
 import { entreeDe } from '../../data/schemas/catalogue/catalogue';
 import { blessuresDeBase } from '../../engine/combattantDeTest.testkit';
 import { poserLesSorts, sortDeTest } from '../sortDeTest.testkit';
@@ -12,6 +12,7 @@ import type { CastResult } from '../../engine/magic';
 import type { Combatant } from '../../engine/types';
 import { drFixe } from '../../engine/tests.testkit';
 import { PASSE } from '../laissezPasser.testkit';
+import { poserLesBlessures } from '../../engine/characteristics';
 
 /**
  * Un sort de fixture à la forme de Flétrissement (LRCC 23 l.299) : en échec au Test de Résistance Intermédiaire de la
@@ -51,7 +52,7 @@ function setup(endurance: number) {
   lanceur.pos = { x: 10, y: 10 }; heros.pos = { x: 11, y: 10 }; ennemi.pos = { x: 12, y: 10 };
   for (const c of [heros, ennemi]) {
     c.characteristics.endurance = endurance;
-    c.wounds = blessuresDeBase(200, 200, c);
+    poserLesBlessures(c, blessuresDeBase(200, 200, c));
   }
   banc.setState({ battle: { ...b }, pendingCascade: null, pendingLogQueue: [] });
   return { lanceur, heros, ennemi };

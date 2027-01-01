@@ -4,7 +4,9 @@
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { applyOps } from '../engine/ops';
-import { loseWounds, poserLEtat, stacks } from '../engine/conditions';
+import { loseWounds } from '../engine/conditions';
+import { poserLEtat } from '../engine/poseDesEtats';
+import { stacks } from '../engine/pionsDEtat';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { chebyshev } from '../engine/grid';
 import { campOf } from '../engine/relations';
@@ -15,7 +17,7 @@ import { effectiveSpellOf } from './combat/surincantation';
 import { crochetDePoussee } from './combat/poussee';
 import { crochetDeTeleportation, crochetsDInvocation } from './combat/crochets';
 import { cibleImposee } from './refusDuTour';
-import { fireTriggers } from './triggeredEffects';
+import { fireTriggers } from './declenchement';
 import { lesDesA } from './battleRng.testkit';
 import { draineCascade } from './cascade.testkit';
 import { ciblesAAsperger } from './actionRegistry';
@@ -23,12 +25,13 @@ import { donnerUnTourNeuf } from './combatDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { armeDeTest } from '../engine/objetsDeTest.testkit';
-import { effectiveArmourAt } from '../engine/characteristics';
+import { effectiveArmourAt, poserLesBlessures } from '../engine/characteristics';
 import { gestesDesEffets } from '../engine/gesteOffert';
 import { voileDuLieu } from './meteoDuLieu';
 import { detourneDe, engage, markAttacked } from '../engine/engagement';
 import { auCombat, CAT } from './optionsDeSurincantation.testkit';
 import { atteint, E, invoque, jouerLeGeste, lancer, narrees, perdues, scene, type Combat } from './sortJoue.testkit';
+import { poserLInventaire } from '../engine/items/pose';
 
 afterEach(() => { vi.restoreAllMocks(); });
 
@@ -135,7 +138,7 @@ describe('L’ordre donné à ce qu’un sort invoque', () => {
     jouerLeGeste(c, 'menace-rampante', 'l', 1, ['e']);
     jouerLeGeste(c, 'menace-rampante', 'l', 1, ['f']);
     expect(visee(c, invoque(c))).toBe('f');
-    c.qui('f').wounds.current = 0;
+    poserLesBlessures(c.qui('f'), { ...c.qui('f').wounds, current: 0 });
     poserLEtat(c.qui('f'), 'inconscient', 1, CAT, { auteur: null });
     expect(visee(c, invoque(c))).toBeUndefined();
     expect(narrees('menace-rampante')).toBe(0);
@@ -144,7 +147,7 @@ describe('L’ordre donné à ce qu’un sort invoque', () => {
   it('le lanceur que tient le moteur envoie sa nuée sur le plus blessé (LDB 49 l.85)', () => {
     const c = nuee();
     c.banc.setState((s) => ({ net: { ...s.net, gmSeat: undefined }, battle: { ...s.battle!, combatants: s.battle!.combatants.map((x) => ({ ...x, camp: x.id === 'l' || x.summon ? 'ennemis' : 'groupe' })) } }));
-    c.qui('f').wounds.current = 5;
+    poserLesBlessures(c.qui('f'), { ...c.qui('f').wounds, current: 5 });
     applyOps(c.qui('l'), [{ op: 'donnerUnOrdre' }], { idNeuf: idsDeTest, caster: c.qui('l'), sourceSpellId: 'menace-rampante', catalogue: CAT, ...crochetsDInvocation(c.banc.getState, c.banc.setState) } as never);
     expect(visee(c, invoque(c))).toBe('f');
   });
@@ -251,7 +254,7 @@ describe('Les cibles du voisinage', () => {
   it('Fournaise flétrissante : ôter l’armure lève un Exténué et ses PA, une seule fois (VDM 63 l.202)', () => {
     const c = lancer(auCombat(E('e', 3)), 'fournaise-fletrissante');
     const e = c.qui('e');
-    e.items = [{ ...itemFromTrappingById('chemise-de-mailles', idsDeTest)!, equipped: true }];
+    poserLInventaire(e, [{ ...itemFromTrappingById('chemise-de-mailles', idsDeTest)!, equipped: true }]);
     recomputeLoadout(e, CAT);
     applyOps(e, [{ op: 'condition', id: { id: 'extenue' } }], { idNeuf: idsDeTest, auteurId: null });
     const etat = () => [stacks(c.qui('e'), 'extenue'), effectiveArmourAt(c.qui('e'), 'corps', CAT)];
