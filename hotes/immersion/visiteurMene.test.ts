@@ -2,7 +2,7 @@
 /** L'œil du visiteur mené au doigt, à la souris et sous ses réglages de confort. MyEdO/game#7261 */
 import { PerspectiveCamera } from 'three';
 import { afterEach, describe, expect, it } from 'vitest';
-import { reglerLeRegard } from '../../src/noyau';
+import { reglerLeRegard } from '../../src/noyau/regardDuVisiteur';
 import { menerLOeil } from './oeil';
 
 const oeils: { demonter(): void }[] = [];

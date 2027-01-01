@@ -13,7 +13,8 @@ import {
 } from './index';
 import { especeDeLaRecrue, JEU_DU_ROGUELITE, planDuNiveau, porterAuNiveau } from '../noyau';
 import { composerLeJeu } from '../../../../src/hote/catalogue';
-import { brouillonDeLaPartie, carriereSousLEdition, fabriqueLocale, rangeesDuTirageDEspece, recrueDeLaCarriere } from '../../../../src/noyau';
+import { brouillonDeLaPartie, carriereSousLEdition, fabriqueLocale, recrueDeLaCarriere } from '../../../../src/noyau';
+import { rangeesDuTirageDEspece } from '../../../../src/noyau/creation/tiragesDuBrouillon';
 import { modeleDe, type Combatant } from '../../../../src/noyau';
 import { detenteur } from '../../../../src/lib/detenteur.testkit';
 import { sourceDeLaGraine } from '../noyau';

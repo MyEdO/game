@@ -189,7 +189,7 @@ export const testCombine = ({ test, combined }: Pick<ActivityDef, 'test' | 'comb
 
 /** L'Activité LANCE-t-elle un Test ? Entrée d'offre : un nœud `test` dans son Flow, ou un Effet qui les enchaîne (`chasser`, `sEvader`, `extendedTest`) ; entrée
  *  à résolveur : `test`/`freeSkill` déclarés. Une Activité sans Test (Récupérer, Entraînement, Raise Reputation CRB 048 l.188, Scènes de COMBAT
- *  tactique d'une bataille) n'a rien à mettre en jeu. PURE. */
+ *  tactique d'une bataille) n'a rien à mettre en jeu. PURE. @internal */
 export function activityRolls(def: Pick<ActivityDef, 'test' | 'freeSkill' | 'flow'>): boolean {
   if (def.flow) return !walkFlow(def.flow, (n) => (n.kind === 'test' || (n.kind === 'effet' && (n.effet.type === 'chasser' || n.effet.type === 'sEvader' || n.effet.type === 'extendedTest')) ? 'stop' : undefined));
   return !!def.test || !!def.freeSkill;

@@ -28,7 +28,8 @@ import { bonus, effectiveChar, poserLesBlessures } from '../../../../src/engine/
 import { contractDisease } from '../../../../src/engine/disease';
 import { enJours } from '../../../../src/engine/maladie.testkit';
 import { t } from '../../../../src/i18n';
-import { COND, DESIGNATIONS, hasCondition, limiteDeCritiques } from '../../../../src/noyau';
+import { COND, DESIGNATIONS, limiteDeCritiques } from '../../../../src/noyau';
+import { hasCondition } from '../../../../src/engine/conditions';
 import { humanizeRefus } from '../noyau';
 import { poserLInventaire } from '../../../../src/engine/items/pose';
 

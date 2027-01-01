@@ -32,7 +32,7 @@ export {
   type Status,
 } from '../engine/money';
 export { actorStatus } from '../engine/social';
-export { joursALaTable, rationCount, vivresAssuresParmi } from '../engine/provisions';
+export { joursALaTable, rationCount } from '../engine/provisions';
 export { isPrayerFamily } from '../engine/combatFeatures/types';
 export { seuilDePerteBancaire, tauxDInteretBancaire } from '../engine/apprentissage';
 export { nomDeLObjetOuvre } from '../engine/ouvrages';
@@ -140,7 +140,7 @@ export {
   roll,
 } from '../engine/dice';
 export { chebyshev } from '../engine/grid';
-export { hasCondition, isActionLocked } from '../engine/conditions';
+export { isActionLocked } from '../engine/conditions';
 export { isOutOfAction, limiteDeCritiques, raisonVerrouDe, raisonVerrouEtat } from '../engine/poseDesEtats';
 export { refusDeDetermination } from '../engine/porteeDUnTest';
 export { modeleDe, type Coeur } from '../engine/modeleDeProgression';
@@ -277,7 +277,7 @@ export {
 export { valeurConforme } from '../data/schemas/grammaire/formeDeControle';
 export { ACTIONS } from '../data/index';
 export { DESSINS_DES_PARTS } from '../data/schemas/defs/combat/actions';
-export { ICON_DEFS, type IconId } from '../data/schemas/icons';
+export { type IconId } from '../data/schemas/icons';
 export { COUCHES_DE_PAYSAGE, type IdDeCouche } from '../data/schemas/paysages';
 export {
   CADRE_DES_MOTIFS,

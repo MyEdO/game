@@ -21,7 +21,6 @@ import { poolDeSpecs } from '../data/schemas/catalogue/ids';
 import { DIFFICULTE_PAR_DEFAUT } from './types';
 import type { EntreeDe, EntreeVivante } from '../data/schemas/datasets';
 import type * as activitiesDef from '../data/schemas/defs/regles/activities';
-import { activityResolverSchema } from '../data/schemas/grammaire/issuesDActivite';
 
 
 /** Issue de portée Étape d'une Activité de voyage, interprétée par la boucle de voyage :
@@ -30,10 +29,6 @@ import { activityResolverSchema } from '../data/schemas/grammaire/issuesDActivit
  *  Lustria 83 l.80, `routeTrouvee` DSLF 118 l.23, `pasDouble` DSLF 118 l.11,
  *  `campMonte`, `campReposant` DSLF 119 l.33, `repasCuit` DSLF 119 l.7-11, `reposAuCamp` DSLF 119 l.39. */
 export type StageOutcome = (typeof stageOutcomeSchema.options)[number];
-
-/** Le vocabulaire fermé des résolveurs d'Activité (`activityResolverSchema`), ceux des postes de mer que `src/noyau/seaActivities.ts`
- *  joue ; `src/data/activity-resolver-dispatch.test.ts` exige un consommateur à chacun. MDG 80 */
-export type ActivityResolver = (typeof activityResolverSchema.options)[number];
 
 /** Les voies que `def` déclare à son Test, dans l'ordre de la donnée ; aucune sans Test. PUR. */
 export const voiesDeclarees = (def: Pick<ActivityDef, 'test'>) => (def.test ? voiesDuTestAuChoix(def.test) : []);

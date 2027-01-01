@@ -8,7 +8,6 @@ import {
   exporterLaSauvegarde,
   fenetreDuJeu,
   flowFromEffects,
-  hasCondition,
   lireSave,
   partieVueDuSiege,
   type Combatant,
@@ -16,6 +15,7 @@ import {
   type ResultatDeLAppel,
   type SaveGame,
 } from '../../../src/noyau';
+import { hasCondition } from '../../../src/engine/conditions';
 import type { Effect } from '../../../src/data/schemas/defs-scenes/effets';
 import { appliquerLInstantane, instantaneDeLaCoop } from '../../../src/noyau/coop';
 import type { EntreeDuJournal } from '../../../src/engine/journal';

@@ -5,7 +5,8 @@
 import { readFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { campagnes } from '../campagnes';
-import { campagneDuPaquet, paquetDuJeu, type BuiltinCampaign, type ProjectDoc } from '../../../src/noyau/index';
+import { campagneDuPaquet, paquetDuJeu, type BuiltinCampaign } from '../../../src/noyau/index';
+import { type ProjectDoc } from '../../../src/noyau/documentDeProjet';
 import { gelerLaConstante } from '../../../src/lib/gelerProfond';
 import { memoParIdentite, memoParValeur } from '../../../src/lib/memoParIdentite';
 import { composerLeJeu } from '../../../src/hote/catalogue';

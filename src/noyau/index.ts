@@ -12,8 +12,8 @@ export * from './vocabulaireDesRegles';
 export { creerPartie, type Partie, type Intention, type EntreesDeLaPartie } from './partie';
 export type { ResultatDeLAppel, LigneDuJournal } from './partie/appels';
 export { EVT, type ChargeDAttaque, type TestJete } from './bus';
-export { lancementDuProjet, type EntreeEnScene, type LancementDeScenario } from './lancementDeScenario';
-export { campagneDuPaquet, campagneEnPartie, paquetDuJeu, type BuiltinCampaign, paquetDisqueDuJeu } from './campagneLivree';
+export { type EntreeEnScene, type LancementDeScenario } from './lancementDeScenario';
+export { campagneDuPaquet, campagneEnPartie, paquetDuJeu, type BuiltinCampaign } from './campagneLivree';
 export { initialNet, objectifEnTete, type EtatDeJeu, type Jeu } from './etat';
 export { objectifsDeLaPartie } from './etatDeBataille';
 export {
@@ -70,7 +70,7 @@ export { chancesDuJet } from './soldeDuJet';
 export { actesDuSoinPayant } from './effets/soinPayant';
 export { lignesPareilles, objetsDeLaLigne } from './effets/butin';
 export { previsualiserLeTest } from './effets/branches';
-export { voiesDuTestAuChoix, voiesDuTestDeFlux } from '../engine/voiesDuTest';
+export { voiesDuTestDeFlux } from '../engine/voiesDuTest';
 export { butinDuSac, refusDeRepartir } from './repartitionDeLaCharge';
 export { arena, buildScene, type MapSpec } from './mapSpec';
 export { avecRencontres, type AuthoredEnemy, type EnnemiSansPosition } from './monde/encounterAuthoring';
@@ -534,9 +534,7 @@ export { agressionDe, avertissementDInfraction } from './infraction';
 export { atteintsDuCoup } from './combat/critique';
 export { gestesDeLObjet, gesteDeLaPanoplie, type GesteAChoix } from './gestesDeLObjet';
 export { objetsPrevusEnVue } from './objetPrevu';
-export { fenetreDesSoinsDuRound, gesteDeSoins, refusDeSoins, REGLAGES_DES_SOINS_DU_ROUND } from './medicFlow';
-export { devisDeTrajet } from './devisDeTrajet';
-export { vehiculeAuPas } from './problemeDeVehicule';
+export { fenetreDesSoinsDuRound, gesteDeSoins, REGLAGES_DES_SOINS_DU_ROUND } from './medicFlow';
 export { gesteDeDetermination } from './combat/determination';
 export { gesteDIncantation } from './combat/gestes/magie';
 export { offresDesGestesOfferts } from './combat/gestes/offerts';
@@ -656,18 +654,13 @@ export {
 export { bordEnVue } from './bordEnVue';
 export { libreAuTerme } from './justiceFlow';
 export {
-  echoppesAchetables,
-  echoppesDuLieu,
   objectifsDeLOffre,
   refusDePrendreLOffre,
   hebergementsDuLieu,
   tenusALInterieur,
   servicesDuLieu,
 } from './lieuFlow';
-export { refusDeLaBoutique } from './merchantFlow';
-export { refusDuPort } from './portFlow';
 export { offresDuLot } from './etalLotFlow';
-export { refusDuMarche } from './landMarketFlow';
 export { arriveLieutenant, chefDeBande, lieutenantsDe, porteursDuPot, rangsDeLaBande, sansCommandement, type RangDuMembre } from './lieutenants';
 export { bandesCroisees, litLaReponse, type PresenceAuCroisement } from './croisement';
 export { refusDeNommer, refusDeRevoquer } from './lieutenantsFlow';
@@ -781,7 +774,6 @@ export {
   draftFromHero,
   especesOffertes,
   newDraft,
-  rangeesDuTirageDEspece,
   recrueDeLaCarriere,
   withCareer,
   withClasse,
@@ -879,7 +871,6 @@ export {
 } from './preferences';
 export {
   snapshotSave,
-  nomDeLaScene,
   lireSave,
   exporterLaSauvegarde,
   chargerLaSave,
@@ -941,7 +932,6 @@ export { gesteDUtiliserLeCoffre, gesteDeVendreDuCoffre, usagesDuCoffre } from '.
 export type { DessinDeLArme, DessinDuBouclier } from './apparence/gardeRobe';
 export { auCoffre } from './coffre';
 export { prixDesExemplaires } from './coursDesBiens';
-export type { ProjectDoc } from './documentDeProjet';
 export { decorsHorsDesMurs } from './edition/decorsHorsDesMurs';
 export { maconnerLesMaisons } from './edition/maconnerieDesMaisons';
 export { garnirLesPlaces } from './edition/placesDuTrace';
@@ -953,7 +943,7 @@ export { livresAuChoix, livresEcartesAvec } from './livresAuChoix';
 export { desEgaux } from './mainDeFouille';
 export { VUES_DU_BATI } from './monde/bati/vues';
 export type { VueDuBati } from './monde/bati/vues';
-export { regardDuVisiteur, reglerLeRegard } from './regardDuVisiteur';
+export { regardDuVisiteur } from './regardDuVisiteur';
 export { refusDePrendreLaSuite } from './suiteDeLaPartie';
 export { bandesQuiEnvahissent } from './tourDeCampagne/defense';
 export type { FormeInapercue } from './visionDuGroupe';
