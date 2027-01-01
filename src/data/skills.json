@@ -2339,6 +2339,16 @@
           "page": 32,
           "note": "ADE I 15 l.238"
         }
+      },
+      {
+        "id": "taxidermiste",
+        "label": "Taxidermiste",
+        "source": {
+          "book": "mort-sur-le-reik",
+          "page": 110,
+          "note": "MSR 69 l.75"
+        },
+        "pool": false
       }
     ],
     "descRef": {
@@ -4059,6 +4069,16 @@
           "book": "ennemi-dans-l-ombre",
           "page": 112,
           "note": "EDO 71 l.70"
+        },
+        "pool": false
+      },
+      {
+        "id": "musique",
+        "label": "Musique",
+        "source": {
+          "book": "mort-sur-le-reik",
+          "page": 104,
+          "note": "MSR 66 l.65"
         },
         "pool": false
       }
