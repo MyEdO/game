@@ -1005,6 +1005,20 @@ describe('Périls et navires hostiles en grammaire (#1652 lot 4 — MDG 78-81, v
     expect(coque().reserveDAbordage!.restant, 'la bande en fuite n’envoie plus de vague').toBe(24 - 2 * vague);
   });
 
+  it('abordage repoussé jusqu’au dernier marin : le navire hostile est pris et suit le groupe (MDG 65 l.68 ; MDG 77 l.9)', () => {
+    banc.recomposer(catalogueDuBanc({ 'abordage-taille-de-vague': 12 }));
+    jour('cogue-pirate');
+    get().jetRegler('cascade', 'choix', 'combattre', 'merPiratesSommation');
+    get().jetValider('cascade');
+    for (let vague = 0; vague < 4 && !get().battle!.over; vague++) {
+      for (const c of get().battle!.combatants) if (c.camp === 'ennemis' && c.id !== 'enemy-enc-abordage-0') c.dead = true;
+      checkBattleOver(get, set);
+      draineCascade(get);
+    }
+    expect(get().battle!.over?.groupe).toBe('victoire');
+    expect(get().possessions).toMatchObject([{ nature: 'navire', vehicleId: 'cogue', prise: true, ownerId: get().party[0].id, location: { kind: 'avec-son-proprietaire' } }]);
+  });
+
   it('abordage d’un navire à ponts : chaque vague monte sur les cases libres de ses ponts (#6523)', () => {
     banc.recomposer(catalogueDuBanc({ 'abordage-taille-de-vague': 2, 'cible-vulnerable-pct': 300 }));
     const cat = get().catalogue;

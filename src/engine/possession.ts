@@ -116,6 +116,7 @@ export type Possession = PossessionCommon &
         nature: 'navire';
         qualities?: QualityInstance[]; // ADE3 09 l.27, l.91 ; ADE3 10 l.19
         avariesRafistolees?: NonNullable<Combatant['conditions']>; // réparées en route, jusqu'au bout de l'expédition, Lustria 83 l.96
+        prise?: true; // prise à l'ennemi, l'équipage attend sa part de sa vente. MDG 77 l.9
       } & CorpsDuNavire)
     | {
         // Engin de siège possédé, servi en poste, jamais un objet de sac (#4143). AA 10 l.230-234
@@ -127,8 +128,9 @@ export type Possession = PossessionCommon &
 /** Un navire possédé, désarmé. */
 export type NavirePossede = Extract<Possession, { nature: 'navire' }>;
 
-/** Ce qu'un navire armé garde de sa possession : son propriétaire, ce qu'on y a rangé, l'Entreprise dont il est le bien, ses Qualités. MyEdO/game#7899 */
-export type TitreDuNavire = Pick<NavirePossede, 'ownerId' | 'items' | 'bien' | 'qualities'>;
+/** Ce qu'un navire armé garde de sa possession : son propriétaire, ce qu'on y a rangé, l'Entreprise dont il est le bien, ses Qualités, s'il fut pris à l'ennemi.
+ *  MyEdO/game#7899 ; MDG 77 l.9 */
+export type TitreDuNavire = Pick<NavirePossede, 'ownerId' | 'items' | 'bien' | 'qualities' | 'prise'>;
 
 /** La possession vivante : une bête ou un serviteur, que projette sa fiche (`projeterLaBete`). Lustria 87 l.51 ; #6536 */
 export type PossessionVivante = Extract<Possession, { nature: 'bete' | 'serviteur' }>;

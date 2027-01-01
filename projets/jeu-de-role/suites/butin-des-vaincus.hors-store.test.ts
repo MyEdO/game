@@ -53,6 +53,12 @@ describe('le butin des vaincus des rencontres livrées (#7468)', () => {
       lancerLeRoundDu(banc);
     }
     expect([isOutOfAction(combattant(porteur)), s().battle!.over?.groupe]).toEqual([true, 'victoire']);
+    // Le navire pris revient au groupe tel que le combat le laisse, les pièces qu'il sert encore comprises. MDG 77 l.9
+    const prise = combattant(coque.id);
+    const [navire, ...autres] = s().possessions.flatMap((p) => (p.nature === 'navire' && p.prise ? [p] : []));
+    expect([autres, navire?.vehicleId, navire?.label, navire?.location.kind]).toEqual([[], prise.creatureId, prise.label, 'avec-son-proprietaire']);
+    expect([navire?.wounds?.current ?? prise.wounds.max, navire?.criticals ?? []]).toEqual([prise.wounds.current, prise.critEntriesSuffered ?? []]);
+    expect((navire?.pieces ?? []).filter(({ item }) => !item.destroyed).map(({ item }) => item.trappingId)).toEqual((prise.postes ?? []).map(({ item }) => item.trappingId));
     const ligne = garanti(s().pendingVictory?.gear?.find((g) => g.transfert?.porteur === porteur && g.transfert.lot[0].trappingId === armure), armure, 'ligne de butin');
     s().fenetreChoisir('victoire', 'ligne', ligne.uid, receveur);
     s().fenetreFermer('victoire');

@@ -9,10 +9,11 @@ import { parSaison } from './meteo';
  *  CATALOGUES (`trappings`/`creatures`/`vehicles`/`mass-battle`), qui impriment un montant complet. */
 export const moneySchema = nommerChamps(z.strictObject({ gold: z.number(), silver: z.number(), brass: z.number() }), { gold: { label: "couronnes d’or" }, silver: { label: "pistoles d’argent" }, brass: { label: "sous de cuivre" } }, { label: 'montant' });
 
-/** Barème d'embauche d'un mercenaire, coût quotidien et hebdomadaire. MDG 77 l.11-20 */
-export const baremeDEmbaucheSchema = nommerChamps(z.strictObject({ daily: moneySchema, weekly: moneySchema, source: sourceRefSchema }), {
+/** Barème d'embauche d'un mercenaire, coût quotidien et hebdomadaire, part de prise. MDG 77 l.9-20 */
+export const baremeDEmbaucheSchema = nommerChamps(z.strictObject({ daily: moneySchema, weekly: moneySchema, partDePrise: z.literal(true).optional(), source: sourceRefSchema }), {
   daily: { label: 'paie quotidienne' },
   weekly: { label: 'paie hebdomadaire' },
+  partDePrise: { label: 'part de prise', hint: 'Attend sa part de la vente d’un navire pris' },
   source: { label: 'source' },
 });
 
