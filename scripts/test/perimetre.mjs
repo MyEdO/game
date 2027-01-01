@@ -51,7 +51,7 @@ import { avecSigne } from '../../src/lib/avecSigne.ts'
 import { tableTotale } from '../../src/lib/tableTotale.ts'
 import { GATES_D_AUDIT, estTestNode, gateDe } from '../gates/testsParGate.mjs'
 import { ECRIT_LU } from '../gates/ecrit-lu.mjs'
-import { CONCURRENCE_SANS_PROFIL, lancerNodeMesure, profilsDuLancement } from './memoire.mjs'
+import { concurrenceSansProfil, lancerNodeMesure, profilsDuLancement } from './memoire.mjs'
 import { spawnBorne, diagnosticArret } from '../guards/lib/processusBorne.mjs'
 import { BACKOFFS_MS, attendreSync } from '../guards/lib/spawnResilient.mjs'
 import { CACHE, lireDuDisque, RANG_SETUP, RANG_TOOLCHAIN, depuisDTO } from './perimetreDerivation.mjs'
@@ -545,7 +545,7 @@ export function planDuPerimetre(retenus, { mesures, lire, budget, signaux, worke
   const profils = configurationNode ? profilsDuLancement({ ...configurationNode, mesures,
     fichiers: [...retenus.keys()].filter((t) => familleDe(t) === 'node'), argv: argumentsNode('') }).entrees : null
   const utilisables = new Set(profils?.filter((p) => p.utilisable).map((p) => p.fichier))
-  const workersNode = profils ? (paquet) => configurationNode.forcer || paquet.some((t) => !utilisables.has(t)) ? CONCURRENCE_SANS_PROFIL : workers?.node ?? 1 : undefined
+  const workersNode = profils ? (paquet) => configurationNode.forcer || paquet.some((t) => !utilisables.has(t)) ? concurrenceSansProfil(configurationNode.env) : workers?.node ?? 1 : undefined
   return { ci, facteurs, estimations, surcouts, environnementDe: environnementDuTest,
     plan: planDExecution(retenus, { budget, estimations, signaux, workers, surcouts, workersNode, environnementDe: environnementDuTest }) }
 }
