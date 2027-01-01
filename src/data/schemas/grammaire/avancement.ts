@@ -27,7 +27,6 @@ import {
   type Id,
   type RefASpecialisation,
   type TypeEntite,
-  specRef,
 } from './ref';
 
 /** LDB 06 l.168, l.198-215 */
@@ -68,9 +67,9 @@ export const mutationALEntreeDeNiveauSchema = nommerChamps(
   { chance: { label: 'Chance (%)' }, colonnes: { label: 'Colonne du Tableau des mutations, par nature' } },
 );
 
-/** Les seuls Sorts qu'une carrière laisse apprendre d'un Talent. CRB 071 l.289 */
+/** Les seuls Sorts qu'une carrière laisse apprendre d'un Talent. CRB 071 l.289 ; VDM 15 l.92-98 */
 export const talentBorneSchema = nommerChamps(z.strictObject({
-  talent: specRef('talent'),
+  talent: refOuSpec('talent'),
   spells: refs('spell', { min: 1 }),
 }), {
   talent: { label: 'Talent' },

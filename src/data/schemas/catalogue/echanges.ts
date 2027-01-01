@@ -1,7 +1,7 @@
 /**
  * Les échanges que la race d'un personnage offre sur les dotations et les Compétences d'armes de sa carrière
  * (`races.json` › `echanges`), sous leur règle : chaque dotation visée devient un choix dont elle est la valeur par
- * défaut. DPG 20 l.31-45
+ * défaut. DPG 20 l.31-45 ; MDG 35 l.49-51
  */
 import { memeJsonCanonique } from '../../../lib/jsonCanonique.mjs';
 import type { EchangeDeDotation, ObjetDeCatalogue, DotationDePossession, TrappingRef } from '../grammaire/reference';
@@ -19,7 +19,7 @@ type Competence = EntreeDuDataset<'careerLevels'>['skills'][number];
 
 const echangesDe = (p: PorteurDEchange, cat: Catalogue): readonly EchangeDeDotation[] => {
   const echanges = entreeDe('races', entreeDe('species', p.species, cat)?.refChar.id, cat)?.echanges;
-  return echanges && ouvertParSaRegle(echanges, cat) ? echanges.lignes : [];
+  return echanges && (!echanges.species || echanges.species.some((id) => id === p.species)) && ouvertParSaRegle(echanges, cat) ? echanges.lignes : [];
 };
 
 const membres = (b: BrancheDeDotation) => ('lot' in b ? b.lot : [b]);

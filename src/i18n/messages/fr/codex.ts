@@ -3230,6 +3230,7 @@ export const codex = {
   'codex.fiche.sortesDAmbition': 'Sortes d’Ambition',
   'codex.fiche.rapporte': 'Ce qu’elle rapporte',
   'codex.fiche.aLaPlaceDe': 'À la place de',
+  'codex.fiche.sortsPermis': 'Seuls Sorts permis',
   'codex.fiche.ambition.porteur': 'Pour qui',
   'codex.fiche.ambition.auDepart': 'Au départ',
   'codex.fiche.ambition.parSeance': 'Par séance',

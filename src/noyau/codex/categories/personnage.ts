@@ -10,6 +10,7 @@ import {
   ETATS_DU_CODEX,
   advancementRow,
   charRefRows,
+  chips,
   depuisEnveloppe,
   fact,
   facts,
@@ -232,7 +233,9 @@ export const CATEGORIES_PERSONNAGE = {
         meta: facts(fact(tr('codex.fiche.classe'), className), fact(tr('codex.fiche.statut'), careerStatusRange(levels))),
         tabs: () => [
           ...(levelSections.length ? [{ title: tr('codex.fiche.progression'), sections: levelSections }] : []),
-          ...sections(...sectionsDesFlows(fichierCarrieres, c, ['avantLesRevenus', 'suiteDesRevenus'], cat)).map((s) => ({ title: s.title, sections: [s] })),
+          ...sections(chips(tr('codex.fiche.sortsPermis'), (c.talentsBornes ?? []).flatMap(({ talent, spells }): CodexRow[] => [
+            { t: 'sub', label: refLabelAuCatalogue('talents', talent, undefined, cat) }, ...spells.map((id) => idRefRow('spells', id, undefined, undefined, cat)),
+          ])), ...sectionsDesFlows(fichierCarrieres, c, ['avantLesRevenus', 'suiteDesRevenus'], cat)).map((s) => ({ title: s.title, sections: [s] })),
           ...reverseSections('careers', c.id, bibliotheque, cat).map((s) => ({ title: s.title, sections: [s] })), // Races y accédant
         ],
       }, cat);

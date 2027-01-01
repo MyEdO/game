@@ -3829,6 +3829,90 @@
           "max": 20
         }
       ]
+    },
+    "echanges": {
+      "source": {
+        "book": "mer-des-griffes",
+        "page": 57,
+        "note": "MDG 35 l.49-51"
+      },
+      "maison": "Le livre laisse un Norse parti vivre ailleurs ignorer ces remplacements : chacun est offert au choix, la dotation et la Compétence de la carrière gardées par défaut. Il ne nomme ni les armes ni les pièces d’armure : une hache ou un javelot pour le lancer, une grande hache ou une épée bâtarde à deux mains, la pièce de mailles qui couvre la même Localisation.",
+      "species": [
+        "humains-bjornling-norse",
+        "humains-sarl-norse",
+        "humains-skaeling-norse"
+      ],
+      "lignes": [
+        {
+          "groupes": [
+            "poudre-noire",
+            "ingenierie",
+            "arbalete"
+          ],
+          "contre": [
+            {
+              "id": "hache-de-lancer"
+            },
+            {
+              "id": "javelot"
+            }
+          ]
+        },
+        {
+          "groupes": [
+            "escrime"
+          ],
+          "contre": [
+            {
+              "id": "grande-hache"
+            },
+            {
+              "id": "epee-batarde"
+            }
+          ]
+        },
+        {
+          "objets": [
+            "plastron"
+          ],
+          "contre": [
+            {
+              "id": "chemise-de-mailles"
+            }
+          ]
+        },
+        {
+          "objets": [
+            "brassards"
+          ],
+          "contre": [
+            {
+              "id": "cotte-de-mailles"
+            }
+          ]
+        },
+        {
+          "objets": [
+            "jambieres-d-acier"
+          ],
+          "contre": [
+            {
+              "id": "chausses-de-mailles"
+            }
+          ]
+        },
+        {
+          "objets": [
+            "heaume",
+            "heaume-ouvert"
+          ],
+          "contre": [
+            {
+              "id": "coiffe-de-mailles"
+            }
+          ]
+        }
+      ]
     }
   },
   {
@@ -5080,7 +5164,58 @@
           "max": 20
         }
       ]
-    }
+    },
+    "adaptations": [
+      {
+        "source": {
+          "book": "vents-de-la-magie",
+          "page": 37,
+          "note": "VDM 15 l.102"
+        },
+        "species": [
+          "halflings",
+          "halflings-cendreplaine",
+          "halflings-basseronce",
+          "halflings-tuilecaramel",
+          "halflings-piedfoin",
+          "halflings-piedpaille",
+          "halflings-piedfoin-piedpaille",
+          "halflings-pochegaree",
+          "halflings-havrebas",
+          "halflings-rumster",
+          "halflings-bordecharde",
+          "halflings-pavederonces",
+          "halflings-fraisedebois"
+        ],
+        "lignes": [
+          {
+            "niveaux": [
+              "alchimiste-ordinaire-3"
+            ],
+            "talents": [
+              {
+                "de": {
+                  "id": "magie-mineure"
+                }
+              }
+            ]
+          },
+          {
+            "niveaux": [
+              "alchimiste-ordinaire-4"
+            ],
+            "talents": [
+              {
+                "de": {
+                  "id": "magie-des-arcanes",
+                  "spec": "metal"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "haut-elfe",
@@ -12202,7 +12337,59 @@
           ]
         }
       ]
-    }
+    },
+    "adaptations": [
+      {
+        "source": {
+          "book": "vents-de-la-magie",
+          "page": 37,
+          "note": "VDM 15 l.102"
+        },
+        "species": [
+          "nains",
+          "nains-altdorf",
+          "nains-norse",
+          "nains-karaz-a-karak",
+          "nains-barak-varr",
+          "nains-karak-azul",
+          "nains-karak-aux-huit-pics",
+          "nains-karak-kadrin",
+          "nains-zhufbar",
+          "nains-karak-hirn",
+          "nains-karak-izor",
+          "nains-karak-norn",
+          "nains-clan-cragforge",
+          "nains-clan-grumsson"
+        ],
+        "lignes": [
+          {
+            "niveaux": [
+              "alchimiste-ordinaire-3"
+            ],
+            "talents": [
+              {
+                "de": {
+                  "id": "magie-mineure"
+                }
+              }
+            ]
+          },
+          {
+            "niveaux": [
+              "alchimiste-ordinaire-4"
+            ],
+            "talents": [
+              {
+                "de": {
+                  "id": "magie-des-arcanes",
+                  "spec": "metal"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "gnome",

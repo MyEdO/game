@@ -72,12 +72,12 @@ export interface CasterTalent {
   sortsAdmis?: readonly string[];
 }
 
-/** Les seuls Sorts du Talent `talent` que les Carrières de `c` lui laissent (`talentBorne`) ; `undefined` si aucune ne le
- *  borne, ou si une autre qu'il a prise l'offre à l'un de ses Niveaux. CRB 071 l.289 */
+/** Les seuls Sorts du Talent `talent` que les Carrières de `c` lui laissent (`talentsBornes`) ; `undefined` si aucune ne le
+ *  borne, ou si une autre qu'il a prise l'offre à l'un de ses Niveaux. CRB 071 l.289 ; VDM 15 l.92-100 */
 function sortsDuTalentBorne(c: Combatant, talent: RefDesignee, cat: Catalogue): readonly string[] | undefined {
   const siennes = Object.keys(carrieresAtteintes(c)).map((id) => {
-    const borne = entreeDe('careers', id, cat)?.talentBorne;
-    return { id, borne: borne && borne.talent.id === talent.id && memeSpecialisation(borne.talent.spec, talent.spec) ? borne : undefined };
+    const borne = entreeDe('careers', id, cat)?.talentsBornes?.find((b) => b.talent.id === talent.id && memeSpecialisation(b.talent.spec, talent.spec));
+    return { id, borne };
   });
   const bornes = siennes.flatMap(({ borne }) => borne?.spells ?? []);
   if (!bornes.length) return undefined;
