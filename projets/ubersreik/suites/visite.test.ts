@@ -73,6 +73,8 @@ async function visiter(fichiers: Parameters<typeof page.servir>[0], scenario: st
   for (const cote of ['clientWidth', 'clientHeight']) vi.spyOn(Element.prototype, cote as 'clientWidth', 'get').mockReturnValue(600);
   const { immersion } = await ouvrirLaScene(racine, { scenario, ville: 'ville', vue, adresse, auPoste }, 'aucune', false, vie.signal, false);
   const choix = racine.querySelector('select')!;
+  // L'horloge n'avance que d'une image à l'autre : ce qu'une image fait ne dépend pas de la machine.
+  vi.spyOn(performance, 'now').mockImplementation(() => instant);
   const passer = (images: number) => { for (let i = 0; i < images; i++) page.image(instant += 100); };
   const { position } = immersion.camera;
   return {
