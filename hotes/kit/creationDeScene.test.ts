@@ -84,6 +84,18 @@ describe('la création en scène (MyEdO/game#7875)', () => {
     expect(page.querySelectorAll('[data-id^="specialite/arme/"]').length, 'une seule fois').toBe(6);
   });
 
+  it('une entrée offerte sous de nombreuses spécialités se choisit une fois, puis sa spécialité à sa page', () => {
+    const talent = (id: string, nom: string, spec: string | null) => valeur(id, spec ? `${nom} (${spec})` : nom, { icone: 'talent/x', page: entite('talent', nom, spec ? [puce('specialisation', spec, null)] : [ligne('texte/0', 'Le livre.')]) });
+    const offre = choix('talentDeCarriere', 'Talent', [...Array.from({ length: 6 }, (_, k) => talent(`t/${k}`, 'Artiste', `Art ${k}`)), talent('t/6', 'Costaud', null)]);
+    const page = lire('skills.career', [offre]);
+    expect(textes(page, '.gs-a-choisir .gs-choses b')).toEqual(['Artiste', 'Costaud']);
+    const ouvre = page.querySelector<HTMLElement>('.gs-a-choisir .gs-choses button')!.dataset.detail!;
+    const seule = lire('skills.career', [offre], { regarde: ouvre });
+    const arts = [...seule.querySelectorAll<HTMLElement>('.gs-a-choisir button')];
+    expect([textes(seule, 'h1'), arts.length, arts[2].dataset.jeu]).toEqual([['Artiste'], 6, JSON.stringify(geste('t/2'))]);
+    expect(parts(seule)[1].textContent, 'rien de pris, rien de dit').not.toContain('Art 0');
+  });
+
   it('à la dernière étape, le personnage entier se lit à gauche, ce qu’il a appris au milieu', () => {
     const [milieu, lue] = parts(lire('skills.career', [puce('nom', 'Skrik', null), puce('motivation', 'Motivation', 'La gloire')]));
     expect([textes(lue, 'h2'), lue.textContent, milieu.querySelectorAll('.gs-dose').length]).toEqual([['Skrik'], expect.stringContaining('Voleur'), 0]);

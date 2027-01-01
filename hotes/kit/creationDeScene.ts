@@ -108,13 +108,30 @@ function echangesFondus(els: readonly Element[]): Element[] {
 /** Le titre du choix `c`, sauf s'il ne fait que nommer ses valeurs. */
 const titreDe = (c: AvecValeurs): string => (c.valeurs.every((v) => c.libelle.includes(v.libelle)) ? '' : c.libelle);
 
+/** Les spécialités de chaque entrée que `c` offre sous plus de `A_COMPARER` d'entre elles : un choix par entrée, à son nom, qui s'ouvre à sa page. */
+const specialitesDe = (c: AvecValeurs): AvecValeurs[] => {
+  const nommees = c.valeurs.filter((v) => elementDe(v.page?.elements ?? [], 'puce', 'specialisation'));
+  return [...new Set(nommees.map((v) => v.page!.nom))].map((nom) => nommees.filter((v) => v.page!.nom === nom)).filter((vs) => vs.length > A_COMPARER).map((vs) => ({
+    ...c, id: `${vs[0].id}/specialites`, libelle: vs[0].page!.nom, icone: vs[0].icone, page: vs.find((v) => v.presse)?.page ?? { ...vs[0].page!, elements: vs[0].page!.elements.filter((e) => e.id !== 'specialisation') }, valeurs: vs.map((v) => ({ ...v, libelle: elementDe(v.page!.elements, 'puce', 'specialisation')!.libelle })),
+  }));
+};
+/** La chose qui ouvre la page du choix `c`, `dessin` : ce qui y est pris, ou qu'il reste à prendre. */
+const quiOuvre = (c: AvecValeurs, dessin: string | undefined): ChoseDeScene => {
+  const pris = c.valeurs.find((v) => v.presse);
+  return { designe: designe('choix', c.id), dessin, nom: c.page?.nom ?? c.libelle, mot: pris?.libelle ?? MOTS.aChoisir, tenue: !!pris, attrs: `data-detail="${esc(c.id)}"`, fermee: c.valeurs.every((v) => v.refus !== null) ? c.valeurs[0].refus : null };
+};
+
 /** Un choix : des décors, des choses, quelques mots à la file, sinon une ligne par valeur ; une longue liste que `replie` range sous son nom ; `ouvre` : le choix dont chaque valeur mène à l'écran. */
 function choix(c: AvecValeurs, replie: boolean, ouvre: AvecValeurs | undefined, d: DessinsDeLHote, titre: string): string {
   const aPart = valeursPresentees(c);
   const enChose = (v: Bouton): ChoseDeScene => ({ dessin: v.icone, nom: v.libelle, tenue: v.presse, designe: designe('bouton', v.id), attrs: attrsDe(v, c), fermee: v.refus });
   if (aPart.length) return h3(c.libelle) + `<div class="gs-cartes-de-choix">${aPart.map((s) => carteDuChoix(s, regarderLeChoix, d, aPrendre(c))).join('')}</div>` + chosesDeScene(c.valeurs.filter((v) => !v.presentation).map(enChose), d, { choisir: true });
   if (c.valeurs.some(decorDe)) return h3(c.libelle) + enDecors(c, ouvre, d);
-  if (c.valeurs.every((v) => v.icone)) return (titre ? h3(titre) : '') + chosesDeScene(c.valeurs.map(enChose), d, { choisir: true, ou: c.valeurs.length <= A_COMPARER });
+  if (c.valeurs.every((v) => v.icone)) {
+    const entrees = specialitesDe(c), rangees = new Set(entrees.flatMap((e) => e.valeurs.map((v) => v.id)));
+    const choses = c.valeurs.flatMap((v) => { const e = entrees.find((x) => x.valeurs[0].id === v.id); return e ? [quiOuvre(e, e.icone)] : rangees.has(v.id) ? [] : [enChose(v)]; });
+    return (titre ? h3(titre) : '') + chosesDeScene(choses, d, { choisir: true, ou: choses.length <= A_COMPARER });
+  }
   // Quelques mots chacune : elles se lisent à la file, ce que chacune vaut au dé et en gains à sa suite.
   const courtes = c.valeurs.every((v) => nomDe(v).length <= LETTRES && !v.detail && v.refus === null);
   const lignes = courtes ? modesDeScene(c.valeurs.map((v) => ({ nom: nomDe(v), marque: gains(v.page).join(' '), attrs: `${designe('bouton', v.id)} ${attrsDe(v, c)}`, tenue: v.presse }))) : `<div class="gs-lignes">${c.valeurs.map((v) => valeur(v, c)).join('')}</div>`;
@@ -147,7 +164,7 @@ function aLaSuite(els: readonly Element[], regarde: string, suivent: ReadonlySet
     if (e.type === 'bouton') { rendus.push(outilsDeScene((suite as Bouton[]).map((b) => geste(b, d)))); k += suite.length; continue; }
     const seul = aDesValeurs(e) ? dessinAPart(e, x) : undefined;
     if (aDesValeurs(e) && seul) {
-      rendus.push(chosesDeScene([{ designe: designe('choix', e.id), dessin: seul, nom: e.page?.nom ?? e.libelle, mot: e.valeurs.find((v) => v.presse)?.libelle ?? MOTS.aChoisir, attrs: `data-detail="${esc(e.id)}"` }], d, { choisir: true }));
+      rendus.push(chosesDeScene([quiOuvre(e, seul)], d, { choisir: true }));
     } else if (aDesValeurs(e)) {
       const deNombres = suite.filter(aDesValeurs).findIndex((c) => !estCompteur(c));
       const compteurs = suite.filter(aDesValeurs).slice(0, deNombres < 0 ? undefined : deNombres);
@@ -276,7 +293,7 @@ export function creationDeScene({ zones: z, regarde, refus, seule }: VueDeLaCrea
       }, d);
     }
   }
-  const seul = z['creation.corps'].filter(aDesValeurs).find((c) => c.id === regarde && dessinAPart(c, x));
+  const seul = z['creation.corps'].filter(aDesValeurs).flatMap((c) => [...(dessinAPart(c, x) ? [c] : []), ...specialitesDe(c)]).find((c) => c.id === regarde);
   if (seul) return choixSeul(seul, { porteur, fil, refus, decor: elementDe(porteur.elements, 'paysage', 'gravure')?.paysage }, d);
   const ouvre: Ouvre = Object.fromEntries(Object.entries(x.ouvre ?? {}).map(([de, a]) => [de, z['creation.corps'].find((e) => e.id === a) as AvecValeurs]));
   const surLEcran = new Set<Element>([...tete.filter((e) => e.type !== 'jet'), ...(de ? [de] : []), ...Object.keys(x.ecran ?? {}).flatMap(reglages), ...Object.values(ouvre)]), corps = echangesFondus(z['creation.corps'].filter((e) => !surLEcran.has(e)));
