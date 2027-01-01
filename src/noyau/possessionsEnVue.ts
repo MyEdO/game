@@ -118,10 +118,10 @@ export function dossierDuBien(s: Jeu & Partial<CatalogueDeLaPartie>, id: string,
   const navire = vehicule?.ship;
   const prive = p?.nature === 'navire' ? p : undefined;
   const bete = p && estVivante(p) ? ficheDuPorteur(s, uid) : null;
-  const traitsNavals = (refs: readonly Pick<NavalTraitRef, 'id' | 'modele'>[]) => refs.flatMap(({ id, modele }) => {
+  const traitsNavals = (refs: readonly Pick<NavalTraitRef, 'id' | 'modele' | 'endommagee'>[]) => refs.flatMap(({ id, modele, endommagee }) => {
     const trait = entreeDe('navalTraits', id, cat);
     const embarque = entreeDe('vehicles', modele?.id, cat);
-    return trait ? [{ libelle: embarque ? t('sv.embarcationDuModele', { amelioration: dataLabel(trait.label), modele: dataLabel(embarque.label) }) : trait.label, desc: trait.desc, icone: trait.icon }] : [];
+    return trait ? [{ libelle: embarque ? t('sv.embarcationDuModele', { amelioration: dataLabel(trait.label), modele: dataLabel(embarque.label) }) : endommagee ? t('sv.ameliorationAbimee', { amelioration: trait.label }) : trait.label, desc: trait.desc, icone: trait.icon }] : [];
   });
   /** Le porteur `uid`, possession ou navire de campagne : lui, sa nature, le dessin de son modèle et le nom de son propriétaire. */
   const apercu = (uid: string) => {

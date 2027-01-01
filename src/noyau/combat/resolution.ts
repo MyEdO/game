@@ -53,13 +53,13 @@ import { adversairesEngages, bouclierDuBinomeEnJeu } from './surnombre';
 import { aMemeAltitude, distanceDeContact, distanceAuSol } from '../monde/footprint';
 import { agressionDe, enfreint } from '../infraction';
 import { secondeArmeSansMomentum } from '../../engine/combatFeatures/dispatch';
-import { evaluateTest, relancer, cibleBrute, avecLaSourceDuPorteur, rejeuSansLaLigne, reverseRoll, bumpSL, cibleDuJetDeCombat } from '../../engine/tests';
+import { evaluateTest, relancer, cibleBrute, avecLaSourceDuPorteur, rejeuSansLaLigne, bumpSL, cibleDuJetDeCombat } from '../../engine/tests';
 import type { De, Jeteur, TestResult, DeJete } from '../../engine/tests';
 import { getTestPolicy } from '../../engine/testPolicy';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { isInanimate } from '../../engine/structures';
 import { cargaisonExposeeDe } from '../../engine/navalTraits';
-import { rigDuNavire, tableDeLaCoque } from '../../engine/shipBuild';
+import { emplacementDuJet } from '../../engine/shipBuild';
 import { auContactDeLaSerie, inBattleId } from '../monde/combatants';
 import { garanti } from '../../lib/garanti';
 import { COND, hasCondition, inattaquable, isOutOfAction, peutPrendrePourCible, issuesDuTest } from '../../engine/conditions';
@@ -69,9 +69,6 @@ import { isUnarmed } from '../../engine/items/arme';
 import { relanceContre } from '../../engine/activeFlags';
 import { catalogueDu } from '../../engine/catalogueDu';
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
-import { isVehicle } from '../../engine/coque';
-import { findTableEntry } from '../../engine/tables';
-import { tableDeLocalisationDeNavire, tablesDeLocalisationDeNavire } from '../tablesDeLocalisation';
 import type { Scene } from '../monde/scene';
 import { exposesALEquipage } from '../monde/coqueDeCampagne';
 import { verticalTiles } from '../monde/relief';
@@ -288,10 +285,7 @@ export function tirAuHasard(
  *  Localisation du navire ; aucun quand il se lit ailleurs. MDG 68 l.7-20 ; MSRC 29 l.7-27 */
 export function frappesALEquipage(s: JeuAvecCatalogue, coque: Combatant, jet: number): Combatant[] {
   const cat = catalogueDu(s);
-  const vehicule = entreeDe('vehicles', coque.creatureId, cat);
-  if (!s.battle || !vehicule || !isVehicle(coque)) return [];
-  const colonne = tablesDeLocalisationDeNavire(cat).get(tableDeLocalisationDeNavire(tableDeLaCoque(coque, cat), rigDuNavire(vehicule, cat)) ?? '');
-  if (!colonne || !entreeDe('localisationsDeCoque', findTableEntry(colonne.rows, reverseRoll(jet)).id, cat)?.frappeEquipage) return [];
+  if (!s.battle || !entreeDe('localisationsDeCoque', emplacementDuJet(coque, jet, undefined, cat), cat)?.frappeEquipage) return [];
   return exposesALEquipage(s, coque, s.battle.combatants.filter((c) => coque.crewIds?.includes(c.id)), cat);
 }
 

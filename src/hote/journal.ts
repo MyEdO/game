@@ -1060,8 +1060,9 @@ function phraseDeTouche(touche: ToucheDuCoup, chiffres: Extract<EntreeDuCoup, { 
   const localisee = lieu ? t('touche.localisee', { tete, lieu }) : tete;
   if (sansPrise === 'sauvegarde') return t('touche.sauvegarde', { tete: localisee });
   if (touche.immunite) return t('touche.immunite', { tete: localisee, type: refLabel('damageTypes', { id: touche.immunite }) });
-  const damage = chiffres.degats * (touche.siege ?? 1);
-  const degats = touche.siege ? t('touche.degatsDoubles', { degats: chiffres.degats, total: damage }) : damage;
+  const damage = chiffres.degats * (touche.siege ?? touche.fragile?.facteur ?? 1);
+  const degats = touche.siege ? t('touche.degatsDoubles', { degats: chiffres.degats, total: damage })
+    : touche.fragile ? t('touche.degatsFragiles', { degats: chiffres.degats, facteur: touche.fragile.facteur, amelioration: refLabel('navalTraits', { id: touche.fragile.amelioration }), total: damage }) : damage;
   const phrase = sansPrise || transferee ? localisee : aTirer || blessures === undefined ? t('touche.degatsSeuls', { tete: localisee, degats }) : t('touche.chiffree', { tete: localisee, degats, absorbes: damage - blessures, mitigation: libelleDeMitigation(touche), blessures });
   const dite = ponctuee(chiffres.critique ? t('touche.critique', { phrase }) : phrase);
   // LDB 14 l.157

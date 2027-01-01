@@ -297,6 +297,8 @@ export const step = {
   'step.riverRepair': 'Réparation du gréement',
   'step.fleuveBarreurSansVoile': 'Barrer sans savoir tenir la voile',
   'step.fleuveVirementDeBord': 'Louvoyage',
+  'step.fleuveAllure': 'Tenir l’allure ({amelioration})',
+  'step.fleuveAllure.avarie': '{amelioration} : l’Amélioration est abîmée, le bateau va à la moitié de sa vitesse normale jusqu’à sa réparation au chantier.',
   'step.fleuveChavirage': 'Retirer la voile (chavirage)',
   'step.fleuveGreement': 'Préserver le gréement',
   'step.fleuveRedressement': 'Redressement du bateau',

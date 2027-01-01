@@ -11,7 +11,7 @@ import { garanti } from '../lib/garanti';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import type { TableStepDef } from './cascade';
 import type { Get } from './flowTypes';
-import type { RiverVoyageState } from './riverVoyageFlow';
+import type { RiverVoyageState } from './jourDuFleuve';
 import { displayStep, pousseSi, tableStep } from './rollSeam';
 import type { BuiltCascadeStep } from './stepBrand';
 import { etapeDuVentVariable } from './ventVariable';

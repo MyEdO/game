@@ -753,6 +753,20 @@
     }
   },
   {
+    "id": "fleuve-allure",
+    "type": "stakes",
+    "label": "Tenir l’allure",
+    "cascade": "voyage",
+    "template": "Échec : le bateau ne garde que {echec} % de sa vitesse ce jour-là, {impressionnant} % sur un Échec Impressionnant. Échec Stupéfiant : la coque est abîmée jusqu’à sa réparation au chantier.",
+    "form": "descripteur",
+    "entryCategory": "navalTraits",
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 64,
+      "note": "MSRC 39 l.35"
+    }
+  },
+  {
     "id": "fleuve-chavirage",
     "type": "stakes",
     "label": "Retirer la voile (chavirage)",

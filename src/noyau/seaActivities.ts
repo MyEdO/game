@@ -18,7 +18,7 @@ import { cargoTotalEnc, removeCargo } from '../engine/cargo';
 import { blessuresPayeesParLesPieces, piecesDeLaReparation } from '../engine/shipBuild';
 import { reparationMaritime } from '../engine/seaNavigation';
 import { ligneDeRegle, testDeRegle } from '../engine/reglesChiffrees';
-import { shipHasNavalTrait, vesselNavalTraits } from '../engine/navalTraits';
+import { facteurDeReparation, vesselNavalTraits } from '../engine/navalTraits';
 import { bourseOf } from '../engine/bourse';
 import { commerceDOpportunite, opportunityTradePct } from '../engine/seaVoyage';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
@@ -315,7 +315,7 @@ interface EtatDEntretien {
   manquantes: number;
   usure: number;
   mod: ModificateursDuTest;
-  lissage: boolean;
+  facteur: number;
   pieces: number;
   bois: number;
 }
@@ -344,14 +344,14 @@ function etatDEntretien(get: Get): EtatDEntretien | RaisonDuRefus {
   return {
     vessel, taille: profil.ship.longueurM, courant, maximum, manquantes, mod,
     usure: Math.min(manquantes, vessel.usure ?? 0),
-    lissage: shipHasNavalTrait(vesselNavalTraits(vessel, s.catalogue), 'lissage'),
+    facteur: facteurDeReparation(vesselNavalTraits(vessel, s.catalogue), s.catalogue),
     pieces: encDePiecesDetachees(vessel, s.party, catalogueDu(s)),
     bois: cargoTotalEnc(vessel.cargo ?? [], BOIS_DE_REPARATION),
   };
 }
 
 function plafondDesBlessures(etat: EtatDEntretien, cat: Catalogue): number {
-  return Math.min(etat.manquantes, blessuresPayeesParLesPieces(etat.pieces, etat.lissage, cat));
+  return Math.min(etat.manquantes, blessuresPayeesParLesPieces(etat.pieces, etat.facteur, cat));
 }
 
 function ventilationDuCritique({ taille, bois, pieces }: EtatDEntretien): { min: number; max: number } {
@@ -409,7 +409,7 @@ function choixDEntretien(get: Get, hero: Combatant, def: ActivityDef, suite: Sui
   if ('motif' in etat) return etat;
   const refusMetier = refusDesTestsDEntretien(hero, def, get().catalogue);
   const refusDesBlessures: RaisonDuRefus | undefined = etat.manquantes <= 0 ? { motif: 'aucuneBlessureARestaurer' }
-    : plafondDesBlessures(etat, get().catalogue) <= 0 ? { motif: 'entretienSansPieces', enc: piecesDeLaReparation(1, etat.lissage, get().catalogue) } : undefined;
+    : plafondDesBlessures(etat, get().catalogue) <= 0 ? { motif: 'entretienSansPieces', enc: piecesDeLaReparation(1, etat.facteur, get().catalogue) } : undefined;
   const critiques = etat.vessel.criticals ?? [];
   return choiceStep({
     id: idDansLaSequence(get, 'merEntretienChoix', 'seaActivities'), kind: 'merEntretienChoix',
@@ -421,7 +421,7 @@ function choixDEntretien(get: Get, hero: Combatant, def: ActivityDef, suite: Sui
       }] : []),
       ...(!suite.blessuresTraitees ? [{
         key: 'blessures', label: t('sact.entretienBlessures'),
-        detail: t('sact.entretienBareme', { enc: piecesDeLaReparation(1, etat.lissage, get().catalogue), n: reparationMaritime(get().catalogue).piecesBlessuresParTranche }),
+        detail: t('sact.entretienBareme', { enc: piecesDeLaReparation(1, etat.facteur, get().catalogue), n: reparationMaritime(get().catalogue).piecesBlessuresParTranche }),
         refus: refusDesBlessures,
       }] : []),
       ...critiques.flatMap((cle, index) => {
@@ -542,7 +542,7 @@ function soinDUsure(get: Get, set: Set, etat: EtatDEntretien, faits: Applique, s
 
 function soinDesBlessures(get: Get, set: Set, etat: EtatDEntretien, n: number, faits: Applique, source: SourceDuFait): RaisonDuRefus | undefined {
   if (n < 1 || n > plafondDesBlessures(etat, get().catalogue)) return { motif: 'entretienTravauxCaducs' };
-  const enc = piecesDeLaReparation(n, etat.lissage, get().catalogue);
+  const enc = piecesDeLaReparation(n, etat.facteur, get().catalogue);
   const debit = debiterPiecesDetachees(etat.vessel, get().party, enc, source, get().catalogue);
   if (!debit) return { motif: 'entretienSansPieces', enc };
   faits.push(...debit.faits);
