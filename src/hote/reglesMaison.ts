@@ -21,6 +21,7 @@ import {
 } from '../data/schemas/catalogue/catalogue';
 import { garanti } from '../lib/garanti';
 import { lireDictionnaire, type Stockage } from '../lib/stockage';
+import { tableTotale } from '../lib/tableTotale';
 import { composerLeJeu } from './catalogue';
 import type { JeuQuiRelitSesSauvegardes } from './sauvegardes';
 import { prendreLeTemoin, temoigner, TEMOIN_DES_RETRAITS } from './temoin';
@@ -85,7 +86,7 @@ export function reglerUneRegleDuJeu(stockage: Stockage | null, jeu: JeuQuiSeRegl
 
 /** Propose (`propose`) ou écarte hors partie le livre `book` du jeu `jeu`, et le persiste. #4919 */
 export function reglerUnLivreDuJeu(stockage: Stockage | null, jeu: JeuQuiSeRegle, book: string, propose: boolean): void {
-  enregistrer(stockage, cleDesLivres(jeu), Object.fromEntries(livresEcartesAvec(catalogueDUneNeuve(stockage, jeu), book, propose).map((id) => [id, true])));
+  enregistrer(stockage, cleDesLivres(jeu), tableTotale(livresEcartesAvec(catalogueDUneNeuve(stockage, jeu), book, propose), () => true));
 }
 
 /** Recompose le catalogue de la partie `partie` sous ce que `reglages` change de sa composition ; l'équipement se reprojette quand une

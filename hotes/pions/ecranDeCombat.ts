@@ -598,7 +598,9 @@ const BORDS_DES_FLECHES = { bord: 40, haut: 112 };
 
 /** Au bord du champ, une flèche vers chaque but au sol (`TerrainEnVue.buts`) dont le champ ne montre aucune case ; la toucher y mène la vue. MyEdO/game#5215 */
 function flecherLesButs() {
-  const champ = $('.champ-de-bataille'), couche = $('.fleches-des-buts'), sol = plateau!;
+  const couche = $('.fleches-des-buts'), sol = plateau!;
+  if (!sol.terrain.buts.length) return couche.replaceChildren();
+  const champ = $('.champ-de-bataille');
   const { x, y } = sol.cadrage, cadre = $('.plateau-cadre'), k = echelleDuCadre();
   const [gauche, droite] = [gaucheCouverte(champ) + BORDS_DES_FLECHES.bord, champ.clientWidth - droiteCouverte(champ) - BORDS_DES_FLECHES.bord];
   const [haut, bas] = [BORDS_DES_FLECHES.haut, basDegage(champ) - BORDS_DES_FLECHES.bord];
