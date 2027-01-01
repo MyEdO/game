@@ -1,7 +1,7 @@
 /** CE QUE CHANGE un commit, une fusion ou l'index d'un dépôt git. L'hôte : `gitPorte.mjs`. */
 import { Buffer } from 'node:buffer'
 import { arbreVide, commitsDuGraphe, exigerMergeTree, FORMAT_DU_GRAPHE, imageDeHead, lireLeGraphe, shaDe } from './histoire.mjs'
-import { bornesDe, lire, lireLeLotOuLever, numstatDe, revisionsDe, sortieOuNull } from './commande.mjs'
+import { bornesDe, enregistrementsDe, lire, lireLeLotOuLever, numstatDe, revisionsDe, sortieOuNull } from './commande.mjs'
 import { GitIndisponible } from './verdict.mjs'
 import { INDEX, OPTIONS_DE_L_HOTE, SUIVI } from './reperes.mjs'
 import { lireEnLot } from './images.mjs'
@@ -105,7 +105,8 @@ const FILTRE = /^[ACDMRTUXB]*$/
  * CE QUI CHANGE de l'arbre `avant` (une ref ou un arbre) à l'image `apres` : une ref (`diff-tree -r`),
  * `INDEX` (`diff-index --cached --ita-invisible-in-index`, ce que le commit emporte) ou `SUIVI` (`diff-index`, l'arbre de
  * travail des chemins suivis). La plomberie seule : aucune configuration de diff de l'utilisateur ne
- * change ce qu'elle rend (#1806). Chemins et renommages se lisent par `--numstat`, qui juge le
+ * change ce qu'elle rend (#1806). Les chemins se lisent par `--name-only` entre deux arbres, dont les objets disent à eux
+ * seuls ce qui diffère (#5041) ; contre l'index ou l'arbre suivi, et les renommages partout, par `--numstat`, qui juge le
  * CONTENU : un fichier de l'arbre dont seules les stats ont bougé n'y est pas.
  *   - `chemins(filtre, pathspecs)` : les chemins touchés, `--no-renames`, `filtre` = lettres de
  *     `--diff-filter` ;
@@ -135,7 +136,8 @@ function changeEntre(depot, avant, apres, { inchange = false } = {}) {
     base: avant,
     chemins: (filtre = '', pathspecs = []) => {
       if (!FILTRE.test(filtre)) throw new Error(`ceQuiChange : filtre « ${filtre} » hors des lettres de --diff-filter`)
-      return numstatDe(depot, lecture(['--numstat', '--no-renames', ...(filtre ? [`--diff-filter=${filtre}`] : [])], pathspecs)).map((e) => e.chemins[0])
+      const args = (forme) => lecture([forme, '--no-renames', ...(filtre ? [`--diff-filter=${filtre}`] : [])], pathspecs)
+      return commande === 'diff-tree' ? enregistrementsDe(depot, args('--name-only')) : numstatDe(depot, args('--numstat')).map((e) => e.chemins[0])
     },
     numstat: (pathspecs = []) => numstatDe(depot, lecture(['--numstat', '-M'], pathspecs)),
     diff: (pathspecs = [], { renommages = false } = {}) => lire(depot, lecture(['-p', '-U0', renommages ? '-M' : '--no-renames'], pathspecs)) ?? '',

@@ -171,6 +171,14 @@ function paquetDeLEre(ere, specificateur) {
   return pathToFileURL(createRequire(join(cache, 'ere.mjs')).resolve(specificateur)).href
 }
 
+/** L'accès au compilateur (`tsProgram.mjs`) : il ouvre un programme TypeScript, il ne porte aucune règle de la porte. */
+const COMPILATEUR = 'scripts/guards/lib/tsProgram.mjs'
+
+/** `url` est-elle l'accès au compilateur d'une ère dont le verrou nomme la version installée ? Celui qui tourne la sert alors :
+ *  il rend son `tsc --api` à l'analyse suivante, quand une ère d'avant #8108 en lance un par texte. */
+const estLeCompilateurInstalle = (ere, url) =>
+  fileURLToPath(url) === join(VERROUS_DES_ERES.get(ere).racine, COMPILATEUR) && paquetDeLEre(ere, 'typescript') === null
+
 /** Installe `paquet` sous `cache`, posé d'un seul renommage : le perdant d'une course garde l'installation du gagnant. */
 function installerDansLeCache(paquet, caches, cache) {
   mkdirSync(caches, { recursive: true })
@@ -201,6 +209,7 @@ function ereSousLesUrlsDuDepot() {
         return url ? { url, shortCircuit: true } : suivant(specificateur, { ...contexte, parentURL: contexte.parentURL.split('?')[0] })
       }
       const url = new URL(specificateur, contexte.parentURL)
+      if (estLeCompilateurInstalle(ere, url)) return { url: url.href, shortCircuit: true }
       url.search = `?ere=${ere}`
       texteDeLEre(url.href, ere)
       return { url: url.href, shortCircuit: true }

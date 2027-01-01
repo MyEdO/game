@@ -102,7 +102,7 @@ describe('vents — rose, aspect, mise à jour (MDG 63 l.89-108)', () => {
   });
 });
 
-describe('windEffect / windAdjustedM — EFFET DU VENT (MDG 63 l.112-122 ; Clinfoc ch.12 l.256-264)', () => {
+describe('windEffect / windAdjustedM — EFFET DU VENT (MDG 63 l.112-122 ; Clinfoc, MDG 56 l.63-71)', () => {
   it('vent modéré arrière : +25 % voiles / +0 % autres ; de face : −50 % / −10 %', () => {
     expect(windEffect('vent-modere', 'arriere', 'none', catMeteo)).toMatchObject({ pctSail: 25, pctOther: 0 });
     expect(windEffect('vent-modere', 'face', 'none', catMeteo)).toMatchObject({ pctSail: -50, pctOther: -10 });
