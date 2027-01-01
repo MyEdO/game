@@ -83,6 +83,7 @@ import { NOM_DE_VERBE } from './verbes.generated';
 import { apercuDuRenvoyable, faitsDuSort, terme } from './ficheDePnj';
 import { parLibelle } from '../lib/ordre.mjs';
 import { enPhrase, elision, listeEt, pluriel, t, type MsgKey } from '../i18n';
+import { faitDit, type Fait } from './faits';
 import { valeurOuTiret } from '../lib/valeurOuTiret';
 import {
   avecCout,
@@ -198,7 +199,7 @@ export function sectionsDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: F
     const offre = o && { ...o, cout: o.cost };
     return {
       ...ouvrir(terme(puce(id, r.libelle, o?.sansEffetEnJeu && !o.owned ? t('ecran.progression.sansEffet') : null), r, cat), () => voletDuTerme(id, r, ICONE_DE_REGLE, cat, {
-        faits: o ? [[t('ecran.progression.niveau'), String(o.niveau)], ...(o.sansEffetEnJeu ? [[t('ecran.progression.effet'), t('ecran.progression.effet.aucun')] as [string, string]] : [])] : [],
+        faits: o ? [faitDit('ecran.progression.niveau', String(o.niveau)), ...(o.sansEffetEnJeu ? [faitDit('ecran.progression.effet', t('ecran.progression.effet.aucun'))] : [])] : [],
         gestes: apprendre(offre),
       })),
       ...(offre ? { page: entite(id, r.libelle, [achatSurLaLigne(libelleDApprendre(offre), offre, cat)]) } : {}),
@@ -210,9 +211,11 @@ export function sectionsDeLaFiche(etat: Jeu & Partial<CatalogueDeLaPartie>, f: F
     const achat = offre && achatSurLaLigne(t('ecran.progression.pas', { pas }), offre, cat);
     const c = carac.get(k)!;
     const aug = augmentationsEcrites(avances, pas);
+    const faits: Fait[] = [{ nom: c.libelle, valeur: valeurOuTiret(c.valeur), icone: iconeDuRenvoi({ categorie: 'characteristics', id: k }, cat) }, faitDit('ecran.progression.augmentations', aug ?? '0'), ...(valeur === null ? [] : [faitDit('ecran.statbloc.test', String(valeur))])];
+    const nommee = terme(puce(id, r.libelle, valeur === null ? null : String(valeur), t('ecran.fiche.competence', { carac: c.abrege, base: valeurOuTiret(c.valeur), avances })), r, cat);
     return {
-      ...ouvrir(terme(puce(id, r.libelle, valeur === null ? null : String(valeur), t('ecran.fiche.competence', { carac: c.abrege, base: valeurOuTiret(c.valeur), avances })), r, cat), () => voletDuTerme(id, r, ICONE_DE_REGLE, cat, {
-        faits: [[c.libelle, valeurOuTiret(c.valeur), iconeDuRenvoi({ categorie: 'characteristics', id: k }, cat)], [t('ecran.progression.augmentations'), aug ?? '0'], ...(valeur === null ? [] : [[t('ecran.statbloc.test'), String(valeur)] as [string, string]])],
+      ...ouvrir({ ...nommee, apercu: apercuDuRenvoyable(r, cat, null, faits) }, () => voletDuTerme(id, r, ICONE_DE_REGLE, cat, {
+        faits,
         gestes: [...augmenter(offre), ...designer(emplacement)],
       })),
       page: entite(id, r.libelle, [
@@ -496,7 +499,7 @@ export function pageDesPossessions(etat: Jeu & Partial<CatalogueDeLaPartie>, f: 
       });
       return ouvrir(puce(id, libelle, null), () => voletDuTerme(ou, { libelle: lieu.nom, renvoi: null }, ICONE_DE_LOCALISATION, cat, {
         sous: couche === null ? undefined : t('ecran.fiche.coucheVide', { couche }),
-        faits: lieu.pa === null ? [] : [[t('ecran.fiche.pa'), String(lieu.pa)]],
+        faits: lieu.pa === null ? [] : [faitDit('ecran.fiche.pa', String(lieu.pa))],
         parts: candidats.length ? [choix('porter', t('ecran.fiche.peutPorter'), candidats, 'liste')] : [],
       }), ou);
     }

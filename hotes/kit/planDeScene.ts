@@ -4,9 +4,9 @@
  */
 import type { AchatEnScene, AchatsEnScene, EtapeEnScene, ProgressionEnScene, VenteEnScene } from '../../src/hote/planEnScene';
 import { joue, type DessinsDeLHote } from './elements';
-import { apercuDe, esc, picto } from './kit';
+import { esc, picto } from './kit';
 import {
-  appelDeScene, auSurvol, bourseDeScene, casesDeScene, chevronsDuRangDeScene, chosesDeScene, lieuDeScene, modesDeScene, panneauDeScene, prixDeScene, pxEnScene, signeDeScene, type ChoseDeScene,
+  appelDeScene, auSurvol, bourseDeScene, casesDeScene, chevronsDuRangDeScene, chosesDeScene, lieuDeScene, mesuresDUneChose, modesDeScene, panneauDeScene, prixDeScene, pxEnScene, signeDeScene, type ChoseDeScene,
 } from './piecesDeScene';
 
 /** Le geste à dérouler de la page Progression qui montre toute la liste au lieu des étapes conseillées. */
@@ -55,9 +55,8 @@ export const achatsDuPlan = ({ rangs }: AchatsEnScene, objet: string | undefined
 /** L'achat ouvert à droite : ce qu'il lui apporte, où il se trouve, et le geste qui l'achète ou qui s'en charge. */
 export function panneauDeLAchat(x: NonNullable<AchatsEnScene['choisi']>, d: DessinsDeLHote): string {
   const chiffres = x.chiffres.map((c) => `<li><span>${esc(c.nom)}</span><em>${c.ecart !== null && c.ton ? `<i class="${c.ton}">${esc(c.ecart)}</i> ` : ''}${esc(c.valeur)}</em></li>`);
-  const mesures = x.mesures.map((m) => `<li${apercuDe(m.apercu)}${auSurvol(m.dit)}><span>${esc(m.nom)}</span>${m.valeur ? `<em>${esc(m.valeur)}</em>` : ''}</li>`);
   return panneauDeScene({
-    titre: x.nom, sousTitre: x.sous, cle: x.cle, corps: `<ul class="gs-de-lachat">${chiffres.join('')}${mesures.join('')}</ul>${ventesDeScene(x.ventes, d)}`,
+    regardee: { dessin: x.icone, nom: x.nom, sous: x.sous ?? undefined }, cle: x.cle, corps: `${chiffres.length ? `<ul class="gs-de-lachat">${chiffres.join('')}</ul>` : ''}${mesuresDUneChose(x.mesures, d)}${ventesDeScene(x.ventes, d)}`,
     pied: x.geste ? appelDeScene({ nom: x.geste.nom, touche: x.geste.touche, attrs: x.geste.jeu ? joue(x.geste.jeu) : '', fermee: x.geste.refus, dessine: prixDeScene(x.geste, d) }) : x.dit ? `<p class="gs-dit-du-plan">${esc(x.dit)}</p>` : '',
   }, d);
 }

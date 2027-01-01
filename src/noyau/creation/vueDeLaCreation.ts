@@ -58,7 +58,7 @@ import { dataLabel } from '../../data/schemas/dataLabel';
 import { CHAR_KEYS, type CouleurDePersonnage } from '../../engine/types';
 import { cleDOption, poolDuJoker } from '../../engine/character';
 import { traitsDuPhysique, type JetsDuPhysique } from '../../engine/creation';
-import { parseRefKey, refKey, talentMaxLabel } from '../../engine/careerSlots';
+import { parseRefKey, refKey } from '../../engine/careerSlots';
 import { ageDesOptions } from '../../engine/optionsDeCreation';
 import { effectiveChar } from '../../engine/characteristics';
 import { blessuresDeTaille, tailleCourante, type BlessuresDUneTaille } from '../../engine/size';
@@ -90,7 +90,6 @@ import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { ficheDuCombattant, renvoyable } from '../ficheDuPorteur';
 import { t } from '../../i18n';
 import type { RaisonDuRefus } from '../../engine/raisonsDuRefus';
-import { ligneTestsEnVigueur } from '../../engine/talentsPossedes';
 import { traitLisible } from '../../engine/traits/dispatch';
 import { garanti } from '../../lib/garanti';
 import type { PlayerText } from '../../i18n/playerText';
@@ -226,8 +225,6 @@ function talentEnVue(ref: RefDesignee, note: PlayerText | null, cat: Catalogue):
   return {
     nom: refLabel('talents', { id: ref.id }, undefined, cat),
     precision: ref.spec ? specLabel('talents', ref.id, ref.spec, cat) : null,
-    maxi: talentMaxLabel(e?.max ?? null),
-    tests: (e && ligneTestsEnVigueur(e, cat)?.raw) ?? null,
     texte: e?.desc ?? null,
     note,
     renvoi: renvoyable('talents', ref.id, ref.id, cat).renvoi,

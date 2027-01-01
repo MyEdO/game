@@ -72,6 +72,7 @@
   .gs-comptoir > header > .gs-lieu-dit { grid-area: 2 / 1; min-height: calc(60 * var(--u)); }
   .gs-comptoir > header > .gs-modes { grid-area: 3 / 1 / 4 / 3; }
   .gs-travees { --par-rang: 2; }
+  .gs-rayons .gs-choses.a-choisir { --place: calc((100vw - 46px) / 3); grid-template-columns: repeat(3, var(--place)); column-gap: 4px; }
   .gs-besoins > header { grid-template: auto auto / minmax(0, 1fr) auto; }
   .gs-besoins > header > .gs-outils { grid-area: 1 / 2; }
   .gs-besoins > header > .gs-modes { grid-area: 1 / 1; justify-self: start; }

@@ -10,7 +10,7 @@ import type { ChargeDuMembre } from '../../src/hote/charge';
 import type { BourseDeLaBande, MarcheurEnScene } from '../../src/hote/enScene';
 import type { PrisALaReserve } from '../../src/hote/comptoirEnScene';
 import type { GainEnScene } from '../../src/hote/gainsEnScene';
-import type { Pastille } from '../../src/hote/pastille';
+import type { MesureDUneChose, Pastille } from '../../src/hote/pastille';
 import { argentEnPieces, type Argent } from './argent';
 import { ecu } from './ecu';
 import type { Bouton } from '../../src/hote/elements';
@@ -118,8 +118,13 @@ export const modesDeScene = (modes: readonly ValeurDeScene[]): string => valeurs
 
 /** Un chiffre et ce qu'il compte, son `apercu` au survol (`apercuDe`) ; avec `attrs`, il se presse. */
 export interface ScoreDeScene { valeur: string; nom: string; attrs?: string; apercu?: string; tenue?: boolean; mal?: boolean }
-const unScore = ({ valeur, nom, attrs, apercu = '', tenue, mal }: ScoreDeScene): string => (attrs === undefined ? `<span${mal ? ' class="mal"' : ''}${apercu}>${esc(valeur)}<small>${esc(nom)}</small></span>`
-  : `<button type="button" aria-pressed="${!!tenue}" ${attrs}>${esc(valeur)}<small>${esc(nom)}</small></button>`);
+/** Au-delà, un score se serre pour tenir sa colonne. */
+const LETTRES_D_UN_SCORE = 4;
+const unScore = ({ valeur, nom, attrs, apercu = '', tenue, mal }: ScoreDeScene): string => {
+  const classes = [mal ? 'mal' : '', valeur.length > LETTRES_D_UN_SCORE ? 'long' : ''].filter(Boolean).join(' '), classe = classes ? ` class="${classes}"` : '';
+  return attrs === undefined ? `<span${classe}${apercu}>${esc(valeur)}<small>${esc(nom)}</small></span>`
+  : `<button type="button"${classe} aria-pressed="${!!tenue}" ${attrs}>${esc(valeur)}<small>${esc(nom)}</small></button>`;
+};
 /** Des chiffres côte à côte, `parRang` à la ligne. */
 export const scoresDeScene = (scores: readonly ScoreDeScene[], parRang: number): string =>
   (scores.length ? `<div class="gs-scores" style="--par-rang:${parRang}">${scores.map(unScore).join('')}</div>` : '');
@@ -171,13 +176,19 @@ function uneChose({ dessin, image, nom, mot, valeur, attrs, designe: id = '', ap
     dessins: { moins: d.icone('interface/retirer'), plus: d.icone('interface/ajouter') }, taille: 'petit', attrsMoins: dose.moins ?? '', attrsPlus: dose.plus ?? '', moins: dose.moins !== null, plus: dose.plus !== null,
   })}</div>`;
 }
-/** Des choses côte à côte : pour se lire, leur dessin nu et leur texte à côté ; pour se `choisir`, leur dessin dans son cerclage et leur texte dessous ; `ou` : l'une ou l'autre ; `chemin` : l'une après l'autre ; `parRang` : en rangs, autant à chacun. */
-export const chosesDeScene = (choses: readonly ChoseDeScene[], d: DessinsDeLHote, { choisir = false, ou, chemin, parRang }: { choisir?: boolean; ou?: boolean; chemin?: boolean; parRang?: number } = {}): string =>
-  (choses.length ? `<div class="gs-choses${choisir ? ' a-choisir' : ''}${ou ? ' ou' : ''}${chemin ? ' en-chemin' : ''}${parRang ? ' en-rang' : ''}"${parRang ? ` style="--par-rang:${parRang}"` : ''}>${choses.map((c) => uneChose(c, choisir, d)).join('')}</div>` : '');
-/** Au-delà, la valeur d'une chose lue, ou son nom, prend toute sa rangée. */
-const LETTRES_D_UNE_VALEUR = 16, LETTRES_D_UN_NOM = 24;
-/** Des choses qui ne font que se lire, chacune à sa valeur entière. */
-export const chosesLuesDeScene = (choses: readonly ChoseDeScene[], d: DessinsDeLHote): string => chosesDeScene(choses.map((c) => ({ ...c, attrs: undefined, long: (c.valeur ?? '').length > LETTRES_D_UNE_VALEUR || c.nom.length > LETTRES_D_UN_NOM })), d);
+/** Des choses côte à côte : pour se lire, leur dessin nu et leur texte à côté ; pour se `choisir`, leur dessin dans son cerclage et leur texte dessous ; `ou` : l'une ou l'autre ; `chemin` : l'une après l'autre ; `parRang` : en rangs, autant à chacun ; `serrees` : des faits courts, en colonnes étroites. */
+export const chosesDeScene = (choses: readonly ChoseDeScene[], d: DessinsDeLHote, { choisir = false, ou, chemin, parRang, serrees }: { choisir?: boolean; ou?: boolean; chemin?: boolean; parRang?: number; serrees?: boolean } = {}): string =>
+  (choses.length ? `<div class="gs-choses${choisir ? ' a-choisir' : ''}${ou ? ' ou' : ''}${chemin ? ' en-chemin' : ''}${parRang ? ' en-rang' : ''}${serrees ? ' serrees' : ''}"${parRang ? ` style="--par-rang:${parRang}"` : ''}>${choses.map((c) => uneChose(c, choisir, d)).join('')}</div>` : '');
+/** Au-delà, la valeur d'une chose lue, ou son nom, prend toute sa rangée ; des faits serrés, plus tôt. */
+const LETTRES_D_UNE_CHOSE = { valeur: 16, nom: 24 }, LETTRES_D_UN_FAIT = { valeur: 12, nom: 14 };
+/** Des choses qui se lisent, chacune à sa valeur entière ; serrées quand ce sont des faits, dont aucun n'ouvre de fiche ; `menent` : celles qui ont leurs `attrs` mènent où elles disent. */
+export function chosesLuesDeScene(choses: readonly ChoseDeScene[], d: DessinsDeLHote, { menent = false }: { menent?: boolean } = {}): string {
+  const serrees = choses.some((c) => !!c.valeur && !c.apercu && c.attrs === undefined), borne = serrees ? LETTRES_D_UN_FAIT : LETTRES_D_UNE_CHOSE;
+  return chosesDeScene(choses.map((c) => ({ ...c, attrs: menent ? c.attrs : undefined, long: (c.valeur ?? '').length > borne.valeur || c.nom.length > borne.nom })), d, { serrees });
+}
+/** Ce qu'une chose dit d'elle une fois choisie, chaque mesure à son dessin. */
+export const mesuresDUneChose = (mesures: readonly MesureDUneChose[], d: DessinsDeLHote): string =>
+  chosesLuesDeScene(mesures.map(({ icone, apercu, ...m }) => ({ ...m, dessin: icone, apercu: apercuDe(apercu) })), d);
 
 /** Les étapes d'un parcours : une étape par médaillon, à sa place fixe ; `image` : ce qu'elle a retenu (HTML), sinon son `dessin` ; `faite`, `tenue` : celle où l'on est ; `dit`, au survol ; `attrs` y mène. */
 export const etapesDeScene = (etapes: readonly { nom: string; dessin: string; image?: string; dit?: string; attrs?: string; faite: boolean; tenue: boolean }[], d: DessinsDeLHote): string => `<nav class="gs-etapes" data-rang="Étape ${etapes.findIndex((e) => e.tenue) + 1} sur ${etapes.length}" style="--etapes:${etapes.length};--faites:${etapes.findIndex((e) => e.tenue)}">${etapes.map(({ nom, dessin, image, dit, attrs, faite, tenue }) => {

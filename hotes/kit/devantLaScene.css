@@ -9,7 +9,7 @@
 .gs-gains i { width: calc(88 * var(--u)); height: calc(88 * var(--u)); }
 .gs-gains > .precieux i { filter: drop-shadow(0 0 calc(14 * var(--u)) var(--gs-precieux)); }
 .gs-gains i svg { display: block; width: 100%; height: 100%; }
-.gs-gains b { margin-top: calc(4 * var(--u)); font: 500 calc(46 * var(--u))/1 "Grenze Gotisch", serif; color: var(--gs-marque); white-space: nowrap; }
+.gs-gains b { margin-top: calc(4 * var(--u)); font: 500 calc(46 * var(--u))/1 "Grenze Gotisch", serif; color: var(--gs-or); white-space: nowrap; }
 .gs-gains span { margin-top: calc(4 * var(--u)); font: 700 calc(22 * var(--u))/1.2 "Alegreya Sans", sans-serif; color: var(--gs-os); }
 /* ce que l'un des siens vient de trouver */
 .gs-trouvaille { display: flex; flex-wrap: wrap; align-items: center; gap: calc(16 * var(--u)) calc(48 * var(--u)); margin: calc(20 * var(--u)) calc(32 * var(--u)) calc(10 * var(--u)); }

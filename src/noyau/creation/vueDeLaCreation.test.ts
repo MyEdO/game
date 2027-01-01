@@ -100,7 +100,8 @@ const talentsAleatoires = collectionDuCatalogue('talentsAleatoires', cat);
 const findSpellById = (id: string) => entreeDe('spells', id, cat);
 const findTrappingById = (id: string) => entreeDe('trappings', id, cat);
 /** Un emplacement d'avancement en vue : son libellé, renvoyé à son entrée quand il en désigne une seule. */
-const enVue = (categorie: 'skills' | 'talents', a: AdvancementRef) => ({ libelle: advancementLabel(categorie, a, cat), renvoi: 'id' in a ? { categorie, id: a.id } : null });
+const enVue = (categorie: 'skills' | 'talents', a: AdvancementRef) => ({ libelle: advancementLabel(categorie, a, cat), renvoi: 'id' in a ? { categorie, id: a.id } : null,
+  ...('of' in a && a.pick === 1 ? { parmi: a.of.map((x) => ({ libelle: advancementLabel(categorie, x, cat), renvoi: 'id' in x ? { categorie, id: x.id } : null })) } : {}) });
 
 const rubrique = (r: RubriqueDeCreation[], id: string): RubriqueDeCreation => {
   const x = r.find((e) => e.id === id);
@@ -608,7 +609,7 @@ describe('chaque rubrique se publie en données, que l’hôte compose (#4574)',
         genre: 'carriere', id: 'soldat', nom: careerLabelFor({ career: 'soldat', appearance: { sex: d.apparence.sex } }, cat), renvoi: { categorie: 'careers', id: 'soldat' },
         carriere: {
           classe: dataLabel(entreeDe('classes', carriere.class.id, cat)!.label), niveau: displayLabelForSex(d.apparence.sex, niveau.label, niveau.labelF),
-          statut: niveau.statut, dotations: niveau.trappings.map((r) => ({ libelle: trappingRefLabel(r, cat), ...('id' in r ? { icone: expect.stringMatching(/^(arme|objet)\//) } : {}), renvoi: 'id' in r ? { categorie: 'trappings', id: r.id } : null })), augmentations: careerCharKeys(d, cat),
+          dotations: niveau.trappings.map((r) => ({ libelle: trappingRefLabel(r, cat), ...('id' in r ? { icone: expect.stringMatching(/^(arme|objet)\//) } : {}), renvoi: 'id' in r ? { categorie: 'trappings', id: r.id } : null })), augmentations: careerCharKeys(d, cat),
           competences: niveau.skills.map((a) => enVue('skills', a)), talents: niveau.talents.map((a) => enVue('talents', a)),
         },
       },

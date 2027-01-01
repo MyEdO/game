@@ -13,7 +13,6 @@ import {
   membreParId,
   paDeLaFiche,
   porteurEnVue,
-  rangeSpecLabel,
   type Catalogue,
   type CatalogueDeLaPartie,
   type Combatant,
@@ -31,8 +30,9 @@ import { garanti } from '../lib/garanti';
 import { chargeDuMembre, type ChargeDuMembre } from './charge';
 import { bandeEnScene, type MembreDeLaBande } from './enScene';
 import type { Apercu, Entite, FicheOuverte } from './elements';
-import { achatsDuHeros, voletDuTerme } from './enTeteDeLaFiche';
+import { achatsDuHeros, faitsDeLArme, voletDuTerme } from './enTeteDeLaFiche';
 import { objetDeLaFiche, zonesDeLaFiche, type ZonesDeLaFiche } from './fiche';
+import { dessinDuFait } from './faits';
 import { apercuDuRenvoyable, termeDuCodex } from './ficheDePnj';
 import type { Pastille } from './pastille';
 import { achatsEnScene, progressionEnScene, suitUnPlan, type AchatsEnScene, type ProgressionEnScene } from './planEnScene';
@@ -101,7 +101,7 @@ export function ficheEnScene(etat: Partie, ouverte: FicheOuverte, onglet?: Ongle
   const textes = [...(possession ? texteDe(possession, null) : []), ...(tenue?.qualites ?? []).flatMap((q) => texteDe(q, q.libelle))];
   // Une arme que rien d'autre ne décrit est celle que dit son Trait.
   const dite = arme && !arme.renvoi && f.traits.find((x) => x.renvoi?.id === (arme.profil.portee === null ? 'arme' : 'a-distance'));
-  const volet = !arme ? null : (possession && objetDeLaFiche(etat, f, { porteur: f.id, objet: possession.uid }, new Map())[0]) ?? voletDuTerme(`arme/${rang}`, arme, arme.icone, cat);
+  const volet = !arme ? null : (possession && objetDeLaFiche(etat, f, { porteur: f.id, objet: possession.uid }, new Map())[0]) ?? voletDuTerme(`arme/${rang}`, arme, arme.icone, cat, { faits: faitsDeLArme(arme) });
   return {
     bande: bandeEnScene(etat),
     charge: membre ? chargeDuMembre(membre, cat) : null,
@@ -162,14 +162,10 @@ function ceQueMontre(f: FicheDuPorteur, cat: Catalogue): CommunDesMembres {
     ],
     porte: [
       ...f.armes.flatMap((a): Pastille[] => {
-        const portee = rangeSpecLabel(a.profil.portee), apercu = apercuDuRenvoyable(a, cat);
+        const siens = faitsDeLArme(a);
         return [{
           icone: a.icone, nom: a.libelle, ...(a.profil.degats ? { valeur: t('ecran.bande.degats', { n: avecSigne(a.profil.degats.total) }) } : {}),
-          apercu: { nom: a.libelle, ...apercu, lignes: [
-            { nom: t('ecran.bande.test'), valeur: String(a.valeur) },
-            ...(portee ? [{ nom: t('ecran.fiche.portee'), valeur: portee }] : a.profil.allonge ? [{ nom: t('ecran.comptoir.allonge'), valeur: a.profil.allonge.toLowerCase() }] : []),
-            ...(a.qualites.length ? [{ nom: t('ecran.bande.qualites'), valeur: a.qualites.map((q) => q.libelle).join(', ') }] : []),
-          ] },
+          apercu: apercuDuRenvoyable(a, cat, null, siens) ?? { nom: a.libelle, lignes: siens.map(({ cle, nom, valeur }) => ({ nom, valeur: valeur ?? '', icone: dessinDuFait(cle) })) },
         }, ...(a.munitionManquante ? [{ icone: 'interface/attention', nom: enTete(t('ecran.arme.sansMunition', { munition: enPhrase(a.munitionManquante) })), mal: true }] : [])];
       }),
       ...f.possessions.filter((p) => p.etat?.sorte === 'portee').map((p): Pastille => ({ ...lu(p), icone: p.icone, nom: p.libelle })),

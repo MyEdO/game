@@ -79,7 +79,7 @@
   .gs-decors { gap: calc(12 * var(--u)); }
   .gs-chrome .gs-decors > .gs-carte.a-gravure { aspect-ratio: 5 / 6; }
   .gs-chrome .gs-choses.a-choisir.ou:has(> :nth-child(4)) { --m: 54px; --place: 76px; column-gap: 14px; }
-  .gs-chrome .gs-choses.a-choisir.ou:has(> :nth-child(4)) > * + *::before { width: 14px; font-size: 13px; }
+  .gs-chrome .gs-choses.a-choisir.ou:has(> :nth-child(4)) > .gs-chose + .gs-chose::before { width: 14px; font-size: 13px; }
   .gs-vitrine > header .gs-outils { flex-wrap: nowrap; min-height: 52px; gap: calc(10 * var(--u)); }
   .gs-chrome.gs-vitrine > header .gs-outil { padding-inline: calc(6 * var(--u)); font-size: 14px; white-space: nowrap; }
   /* à la dernière étape, le personnage d'abord */

@@ -17,7 +17,7 @@ import {
 import { documentsDe, entreeDe } from '../data/schemas/catalogue/catalogue';
 import { avecSigne } from '../lib/avecSigne';
 import { valeurOuTiret } from '../lib/valeurOuTiret';
-import { dessinDuFait } from './faits';
+import { fait, type Fait } from './faits';
 import type { Apercu, Jeu as JeuDeLHote, Puce } from './elements';
 import { tableDuLivre, type TableDuLivre } from './texteDuLivre';
 
@@ -30,18 +30,29 @@ export interface Terme { nature?: string; faits?: string; valeurs?: readonly { n
 /** Le folio d'une source du Compendium, à la suite de son livre ; rien sous un livre sans folio. */
 export const folioDe = ({ page }: { page?: number }): string => (page === undefined ? '' : ` p.${page}`);
 
-/** Les faits de l'entrée `x`, chacun son nom et sa valeur : ses chiffres, puis les qualités d'arme et d'armure qu'elle porte. */
-const faitsNommes = (x: CodexItem): [nom: string, valeur: string][] => [
-  ...(x.meta ?? []).map((f): [string, string] => [f.label, String(f.value)]),
-  ...(x.sections ?? []).flatMap((s): [string, string][] => (!s.inverse && s.rows.every((r) => r.t === 'ref' && r.category === 'qualities')
-    ? [[s.title, s.rows.map((r) => (r.t === 'ref' ? r.show : '')).join(', ')]] : [])),
+/** Les chiffres de l'entrée `x`, hors ce que dit déjà son sous-titre. */
+export const chiffresDe = ({ meta = [], sub }: Pick<CodexItem, 'meta' | 'sub'>) => { const dits = sub?.split(' · ') ?? []; return meta.filter((f) => !dits.includes(String(f.value))); };
+/** Le dessin des qualités d'une arme ou d'une armure. */
+const ICONE_DES_QUALITES = 'interface/etoile';
+/** Les faits de l'entrée `x`, chacun son nom et sa valeur : ses chiffres, hors la liste de toutes ses Spécialisations, puis les qualités d'arme et d'armure qu'elle porte. */
+const faitsNommes = (x: CodexItem): Fait[] => [
+  ...chiffresDe(x).filter((f) => f.cle !== 'codex.fiche.specialisations').map(({ cle, label, value }): Fait => ({ cle, nom: label, valeur: value })),
+  ...(x.sections ?? []).flatMap((s): Fait[] => (!s.inverse && s.rows.every((r) => r.t === 'ref' && r.category === 'qualities')
+    ? [{ nom: s.title, valeur: s.rows.map((r) => (r.t === 'ref' ? r.show : '')).join(', '), icone: ICONE_DES_QUALITES }] : [])),
 ];
 /** Les mêmes, en ligne. */
-const faitsDe = (x: CodexItem): string => faitsNommes(x).map(([nom, valeur]) => `${nom} : ${valeur}`).join(' · ');
+const faitsDe = (x: CodexItem): string => faitsNommes(x).map(({ nom, valeur }) => `${nom} : ${valeur}`).join(' · ');
 /** Les faits de l'entrée que désigne `r` sous le catalogue `cat` ; rien sans entrée. */
-export function faitsDuRenvoi(r: Renvoi | null, cat: Catalogue): [nom: string, valeur: string][] {
+export function faitsDuRenvoi(r: Renvoi | null, cat: Catalogue): Fait[] {
   const x = r ? codexLookupById(r.categorie, r.id, documentsDe(cat), cat) : undefined;
   return x ? faitsNommes(x) : [];
+}
+
+/** Les faits de l'entrée `r` pour qui la porte : les `siens` d'abord, puis ceux du livre (`faitsDuRenvoi`) qu'ils ne disent pas déjà, ni
+ *  par leur nom, ni par la Caractéristique qu'ils chiffrent ; `fait/<k>`, au dessin qu'ils portent. */
+export function faitsPortes(r: Renvoi | null, siens: readonly Fait[], cat: Catalogue): Puce[] {
+  const duLivre = faitsDuRenvoi(r, cat).filter((f) => !siens.some(({ nom }) => nom === f.nom || nom === f.valeur));
+  return [...siens, ...duLivre].map((f, k) => fait(`fait/${k}`, f));
 }
 
 /** Le terme du Compendium du catalogue `cat` que désigne le renvoi `r` : sa nature (son sous-titre), ses faits, son
@@ -54,9 +65,9 @@ export function termeDuCodex(r: Renvoi | null, cat: Catalogue): Terme | undefine
 }
 
 /** Les faits de lancement (`faitsDeLancement`) du Sort que désigne `r` sous le catalogue `cat` : libellé, valeur ; rien d'une autre chose. MyEdO/game#7945 */
-export function faitsDuSort(r: Renvoi | null, cat: Catalogue): [string, string][] {
+export function faitsDuSort(r: Renvoi | null, cat: Catalogue): Fait[] {
   const s = r?.categorie === 'spells' ? entreeDe('spells', r.id, cat) : undefined;
-  return s ? Object.values(faitsDeLancement(s, cat)).flatMap((f): [string, string][] => (f ? [[f.label, f.value]] : [])) : [];
+  return s ? Object.values(faitsDeLancement(s, cat)).flatMap((f): Fait[] => (f ? [{ cle: f.cle, nom: f.label, valeur: f.value }] : [])) : [];
 }
 
 /** Les cases d'une ligne de tableau Markdown. */
@@ -76,10 +87,10 @@ const enTableau = (md: string): boolean => md.startsWith('|');
 
 /** L'aperçu d'une chose nommée `nom` dont le catalogue lit le terme `lu` : son dessin `icone`, sa nature, ses `faits` puis le premier
  *  paragraphe de son texte (`rangeeDe`), ou, son tableau ne la nommant pas, ses valeurs ; sa source au pied ; rien quand le catalogue ne lit aucun terme. MyEdO/game#7066 */
-function apercuDuTerme(nom: string, lu: Terme | undefined, faits: readonly [nom: string, valeur: string][], icone: string | undefined): Apercu | undefined {
+function apercuDuTerme(nom: string, lu: Terme | undefined, faits: readonly Puce[], icone: string | undefined): Apercu | undefined {
   if (!lu) return undefined;
   const texte = lu.texte && rangeeDe(coupe(lu.texte, 'paragraphe'), nom);
-  const lignes = [...faits.map(([x, valeur]) => ({ nom: x, valeur, icone: dessinDuFait(x) })), ...(texte ? [] : lu.valeurs ?? [])];
+  const lignes = [...faits.map((x) => ({ nom: x.libelle, valeur: x.valeur ?? '', icone: x.icone })), ...(texte ? [] : lu.valeurs ?? [])];
   return {
     nom, ...(icone ? { icone } : {}), ...(lu.nature ? { nature: lu.nature } : {}), ...(lignes.length ? { lignes } : {}),
     ...(texte ? { texte } : {}), ...(lu.source ? { pied: lu.source } : {}),
@@ -87,10 +98,10 @@ function apercuDuTerme(nom: string, lu: Terme | undefined, faits: readonly [nom:
 }
 
 /** L'aperçu de la chose `r` (`renvoyable`) sous le catalogue `cat` : celui du terme du Compendium qu'elle désigne
- *  (`termeDuCodex`), sous son libellé (`apercuDuTerme`), `tete` en tête de son texte (ce que l'écran en dit : un calcul,
+ *  (`termeDuCodex`), sous son libellé (`apercuDuTerme`), ses faits pour qui la porte (`siens`, `faitsPortes`), `tete` en tête de son texte (ce que l'écran en dit : un calcul,
  *  une cause, un prix) ; rien sans entrée. MyEdO/game#7066 */
-export function apercuDuRenvoyable(r: Renvoyable, cat: Catalogue, tete: string | null = null): Apercu | undefined {
-  const a = apercuDuTerme(r.libelle, termeDuCodex(r.renvoi, cat), faitsDuRenvoi(r.renvoi, cat), iconeDuRenvoi(r.renvoi, cat));
+export function apercuDuRenvoyable(r: Renvoyable, cat: Catalogue, tete: string | null = null, siens: readonly Fait[] = []): Apercu | undefined {
+  const a = apercuDuTerme(r.libelle, termeDuCodex(r.renvoi, cat), faitsPortes(r.renvoi, siens, cat), iconeDuRenvoi(r.renvoi, cat));
   return a && tete ? { ...a, texte: a.texte ? `${tete}\n\n${a.texte}` : tete } : a;
 }
 
@@ -131,7 +142,7 @@ export interface PieceDArmure { libelle: string; renvoi: Renvoi; pa: string; emp
  *  PNJ, les pièces d'armure portées, les listes de sorts du PNJ et leurs sorts, les faits d'un Sort (`faitsDuSort`). */
 export interface Complements {
   lire: (r: Renvoi) => Terme | undefined;
-  faitsDuSort: (r: Renvoi) => [string, string][];
+  faitsDuSort: (r: Renvoi) => Fait[];
   bonusDEndurance?: number;
   valeur?: number;
   armures: readonly PieceDArmure[];
@@ -143,7 +154,7 @@ export const SANS_COMPLEMENT: Complements = { lire: () => undefined, faitsDuSort
 /** Une entrée d'une section de la fiche : son nom et son renvoi, sa valeur en chiffres, sa précision sous le nom, la sorte de sa description, le groupe qui la range, ses faits (libellé, valeur). */
 export interface Entree {
   nom: string; renvoi?: Renvoi | null; valeur?: string | number; precision?: ReturnType<typeof precisionDe>;
-  sorteDeDescription?: SorteDeDescription; groupe?: string; faits?: readonly [string, string][];
+  sorteDeDescription?: SorteDeDescription; groupe?: string; faits?: readonly Fait[];
 }
 
 /** Le nombre d'exemplaires, dit quand il y en a plusieurs. */
@@ -258,7 +269,7 @@ export interface Habillage { sousTitre?: string; apparence?: string; description
 /** Une entrée de section en une ligne de texte, sa description après elle. */
 const enLigne = (e: Entree, c: Complements, d: Descriptions): string => {
   const desc = descriptionDe(e, c, d);
-  const precision = [...(e.precision?.termes.map((x) => x.libelle) ?? []), ...(e.faits ?? []).map(([k, v]) => `${k} ${v}`)].join(e.precision?.sep ?? ', ');
+  const precision = [...(e.precision?.termes.map((x) => x.libelle) ?? []), ...(e.faits ?? []).map(({ nom, valeur }) => `${nom} ${valeur}`)].join(e.precision?.sep ?? ', ');
   return [e.nom, e.valeur === undefined ? '' : ` ${e.valeur}`, precision ? ` (${precision})` : '', desc ? ` : ${enClair(desc)}` : ''].join('');
 };
 /** Les entrées `liste` d'une section en texte : chaque groupe « Groupe : a, b », les autres à la suite. */
@@ -319,9 +330,9 @@ function blocsDe(liste: readonly Entree[]) {
 /** Le groupe `liste` d'une rubrique : ses entrées à la suite, ou, si elles portent des faits, une rangée de tableau chacune. */
 function groupeImprime(liste: readonly Entree[]): LigneImprimee {
   const [{ groupe }] = liste;
-  const colonnes = [...new Set(liste.flatMap((e) => (e.faits ?? []).map(([k]) => k)))];
+  const colonnes = [...new Set(liste.flatMap((e) => (e.faits ?? []).map((f) => f.nom)))];
   if (!colonnes.length) return { libelle: groupe, texte: liste.map((e) => e.nom).join(', ') };
-  return { table: { headers: [groupe || 'Nom', ...colonnes], rows: liste.map((e) => [e.nom, ...colonnes.map((k) => new Map(e.faits).get(k) ?? '–')]) } };
+  return { table: { headers: [groupe || 'Nom', ...colonnes], rows: liste.map((e) => [e.nom, ...colonnes.map((k) => e.faits?.find((f) => f.nom === k)?.valeur ?? '–')]) } };
 }
 
 /** Les lignes imprimées de `nom` : ses `faits`, le texte de sa description à leur suite, ses tables à part. */

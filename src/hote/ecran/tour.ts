@@ -68,6 +68,7 @@ import { ordreEnVue } from '../projection';
 import type { GesteDeLaFenetre } from '../gestes';
 import { cibleCodex } from '../../data/schemas/catalogue/references';
 import { apercuDuRenvoyable } from '../ficheDePnj';
+import { faitDit, type Fait } from '../faits';
 import { RESERVES } from '../journal';
 import { boutonDeFiche, ICONE_DE_SORT, nombre, reservesDuPorteur, voletDuTerme } from '../enTeteDeLaFiche';
 import { trahison } from '../pagesDeLaFiche';
@@ -261,12 +262,10 @@ function ficheDuSort(etat: Jeu, lanceur: Combatant, id: string, cout: (typeof AC
   const r = renvoyable('spells', id, s.label, cat);
   const { portee, cible, duree } = faitsDeLancement(s, cat);
   const effet = s.effects ? enPeuDeMots(humanizeFlowSentence(s.effects, [], cat)) : null;
-  const faits = ([
-    [t('codex.fiche.effet'), effet],
-    [t('codex.fiche.cout2'), t(`ecran.economie.${cout}`)],
-    [t('codex.fiche.niveauDIncantation'), ni === null ? null : String(ni)],
-    ...[portee, cible, duree].flatMap((f): [string, string][] => (f ? [[f.label, f.value]] : [])),
-  ] as const).flatMap(([libelle, valeur]): [string, string][] => (valeur === null ? [] : [[libelle, valeur]]));
+  const faits = [
+    faitDit('codex.fiche.effet', effet), faitDit('codex.fiche.cout2', t(`ecran.economie.${cout}`)), faitDit('codex.fiche.ni', ni === null ? null : String(ni)),
+    ...[portee, cible, duree].flatMap((f): Fait[] => (f ? [{ cle: f.cle, nom: f.label, valeur: f.value }] : [])),
+  ].filter((f) => f.valeur !== null);
   const page = garanti(voletDuTerme(`sort/${id}`, r, ICONE_DE_SORT, cat, { faits }).page, id, 'page du sort');
   return { page, dessin: dessinDuSort(s, lanceur, cat), detail: [page.nom, ...page.elements.flatMap((e) => (e.type === 'puce' && e.valeur !== null ? [`${e.libelle} : ${e.valeur}`] : []))].join('\n') };
 }

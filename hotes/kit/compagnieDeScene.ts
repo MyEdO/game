@@ -21,7 +21,6 @@ import {
   familleDeScene,
   jaugeDeScene,
   ligneDeScene,
-  listeDeScene,
   mesureDeScene,
   modesDeScene,
   outilsDeScene,
@@ -33,6 +32,7 @@ import {
   scoresDeScene,
   type OutilDeScene,
   chosesDeScene,
+  chosesLuesDeScene,
 } from './piecesDeScene';
 
 export interface VueDeLaCompagnie {
@@ -147,7 +147,7 @@ const troupeDebout = (hommes: Troupe, tenue: boolean, d: DessinsDeLHote): string
 /** Ce que `commun` dit de qui est choisi : ses scores, ses `mesures`, ce qu'il porte, son sac, ce qui le distingue ; `milieu` avant ce dernier. */
 function affairesDe({ scores, porte, sac, distingue }: CommunDesMembres, mesures: string, mots: (typeof MOTS)['un'], milieu: string, d: DessinsDeLHote): string {
   return scoresDeScene(scores, Math.max(3, scores.length)) + mesures
-    + listeDeScene({ titre: mots.porte, lignes: porte }, d)
+    + (porte.length ? `<h3>${mots.porte}</h3>${chosesLuesDeScene(porte.map((x) => ({ dessin: typeof x.icone === 'string' ? x.icone : undefined, nom: x.nom, valeur: x.valeur, mal: x.mal, apercu: apercuDe(x.apercu) })), d)}` : '')
     + (sac.length ? `<h3>${mots.sac}</h3><p>${esc(sac.join(', '))}</p>` : '') + milieu
     + (distingue.length ? `<h3>${mots.distingue}</h3>${chosesDeScene(distingue.map((x) => ({ dessin: x.icone, nom: x.nom, apercu: apercuDe(x.apercu) })), d)}` : '');
 }

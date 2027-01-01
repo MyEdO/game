@@ -104,7 +104,7 @@ describe('Codex — les tables d’Incantations Imparfaites et de Colère des di
     const fiche = (id: string) => codexLookupById('imparfaites', id)!;
     const refs = (id: string) => fiche(id).sections!.flatMap((s) => s.rows).flatMap((r) => (r.t === 'ref' ? [`${r.category} › ${r.id}`] : []));
     for (const t of tables) expect(refs(t.id), t.id).toEqual([...(t.remplace?.tables ?? []).map((id) => `imparfaites › ${id}`), ...t.entries.map((r) => `imparfaiteRows › ${r.id}`)]);
-    expect(fiche('miscast-colere').meta).toEqual([{ label: 'Gravité', value: 'Colère des dieux' }]);
+    expect(fiche('miscast-colere').meta).toEqual([{ cle: 'codex.fiche.gravite', label: 'Gravité', value: 'Colère des dieux' }]);
     const [remplace] = fiche('miscast-mineure-vdm').sections!;
     expect(remplace).toMatchObject({ title: 'Tables remplacées', rows: [{ show: 'Incantations Imparfaites Mineures (LDB)' }, { t: 'kv', k: 'Quand', v: expect.stringContaining('Règles d\'incantation révisées (VDM)') }] });
   });

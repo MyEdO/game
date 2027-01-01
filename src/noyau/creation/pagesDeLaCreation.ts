@@ -59,7 +59,6 @@ import {
   gainDeLaMethode,
   draftChars,
   pointsARepartir,
-  draftStatus,
   speciesSkillPick,
   speciesSkillRefs,
   speciesSkillTier,
@@ -296,9 +295,9 @@ type CompetenceEnVue = {
   horsDuPlafond: number | null;
 };
 
-/** Un Talent d'une page des Talents : son nom nu et sa spécialisation, son Maxi (`talentMaxLabel`) et ses Tests, tels que
- *  `talents.json` les écrit, sa description, la note de sa page (l'espèce, le niveau de carrière). LDB 10 l.18 */
-export type TalentEnVue = { nom: PlayerText; precision: PlayerText | null; maxi: string; tests: string | null; texte: string | null; note: PlayerText | null; renvoi: CibleDuCompendium | null };
+/** Un Talent d'une page des Talents : son nom nu et sa spécialisation, sa description, la note de sa page (l'espèce, le
+ *  niveau de carrière), son renvoi au Compendium. LDB 10 l.18 */
+export type TalentEnVue = { nom: PlayerText; precision: PlayerText | null; texte: string | null; note: PlayerText | null; renvoi: CibleDuCompendium | null };
 
 /** Ce dont une Caractéristique se compose : ce qui la porte (le dé lu, `jetLu`, ou ses Points et leurs bornes), la part
  *  fixe de l'espèce et le nom de sa race, ses Augmentations, sa valeur. LDB 06 l.21-25 ; CRB 014 l.5-17 */
@@ -348,7 +347,7 @@ type DonneeDeValeur =
   | { genre: 'espece'; id: string; nom: PlayerText; espece: EspeceEnVue; renvoi: CibleDuCompendium | null }
   | { genre: 'carriere'; id: string; nom: PlayerText; carriere: CarriereEnVue; renvoi: CibleDuCompendium | null }
   | { genre: 'variante'; id: string; nom: PlayerText; espece: PlayerText; renvoi: CibleDuCompendium | null }
-  | { genre: 'signe'; id: string; nom: PlayerText; renvoi: CibleDuCompendium | null; constellation: PlayerText | null; classique: PlayerText | null; dates: PlayerText | null; apparence: PlayerText | null; attributs: { cle: CharKey; mod: number }[] }
+  | { genre: 'signe'; id: string; nom: PlayerText; renvoi: CibleDuCompendium | null; constellation: PlayerText | null; attributs: { cle: CharKey; mod: number }[] }
   | { genre: 'option'; id: string; nom: PlayerText; jet: { n: number; seuil: number } | null; rangees: { nom: PlayerText; age: { min: number | null; max: number | null } | null; choisie: boolean }[]; mutation: PlayerText | null; renvoi: CibleDuCompendium | null }
   | { genre: 'astre'; astre: PlayerText; signe: PlayerText }
   | { genre: 'talent'; id: string; spec?: string; nom: PlayerText; etat: 'auMaxi' | 'dejaPossede' | 'abandonne' | null; talent: TalentEnVue; jet: { de: DiceSpec; n: number } | null }
@@ -382,7 +381,6 @@ type EspeceEnVue = {
 type CarriereEnVue = {
   classe: PlayerText | null;
   niveau: PlayerText | null;
-  statut: Status;
   dotations: (ChoseEnVue & Pick<PossessionDeLaFiche, 'icone'>)[];
   augmentations: CharKey[];
   competences: ChoseEnVue[];
@@ -535,7 +533,6 @@ function carriereEnVue(d: CreatorDraft, cat: Catalogue): CarriereEnVue {
   return {
     classe: classeDeLaCarriere(d, cat),
     niveau: nomDuNiveau(d, cat),
-    statut: draftStatus(d, 1, cat),
     dotations: (niveau?.trappings ?? []).map((r) => dotationEnVue(r, cat)),
     augmentations: careerCharKeys(d, cat),
     competences: (niveau?.skills ?? []).map((a) => avancementRenvoyable('skills', a, cat)),
@@ -787,13 +784,11 @@ function tablesDesVariantes(jet: number, tiree: string | undefined, cat: Catalog
   });
 }
 
-/** Le signe astral `signe` en vue : son nom ; sa constellation, son nom classique, ses dates et son apparence au ciel,
- *  ceux de sa rangée (`rangeeDuSigne`) ; les attributs de départ que ses `charMod` ajustent. ADE II 18 l.9-36 */
+/** Le signe astral `signe` en vue : son nom ; sa constellation, celle de sa rangée (`rangeeDuSigne`) ; les attributs de départ que ses `charMod` ajustent. ADE II 18 l.9-36 */
 function signeEnVue(signe: EntreeDuDataset<'stars'>, cat: Catalogue): Extract<DonneeDeValeur, { genre: 'signe' }> {
-  const rangee = rangeeDuSigne(signe, cat);
-  const lu = (v: string | undefined) => (v ? dataLabel(v) : null);
+  const { signe: constellation } = rangeeDuSigne(signe, cat);
   return {
-    genre: 'signe', id: signe.id, nom: dataLabel(signe.label), renvoi: renvoyable('stars', signe.id, signe.label, cat).renvoi, constellation: lu(rangee.signe), classique: lu(rangee.classique), dates: lu(rangee.dates), apparence: lu(rangee.appearance),
+    genre: 'signe', id: signe.id, nom: dataLabel(signe.label), renvoi: renvoyable('stars', signe.id, signe.label, cat).renvoi, constellation: constellation ? dataLabel(constellation) : null,
     attributs: (signe.ops ?? []).flatMap((op) => (op.op === 'charMod' ? [{ cle: op.characteristic, mod: montantDeNaissance(op) }] : [])),
   };
 }

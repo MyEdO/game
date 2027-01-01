@@ -303,7 +303,7 @@ function magie(e: Atelier, reserves: ReadonlySet<string>) {
   const rayon = (titre: string, ids: readonly string[]) => ({
     titre,
     lignes: ids.map((id) => ({
-      cle: id, libelle: libelleDe('spells', id), faits: faitsDuSort({ categorie: 'spells', id }, catalogue()).map((f) => f.join(' ')).join(' · '), retirable: !!ecrits?.includes(id),
+      cle: id, libelle: libelleDe('spells', id), faits: faitsDuSort({ categorie: 'spells', id }, catalogue()).map(({ nom, valeur }) => `${nom} ${valeur}`).join(' · '), retirable: !!ecrits?.includes(id),
     })),
   });
   const ajout = (id: string) => {

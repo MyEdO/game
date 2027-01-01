@@ -58,7 +58,7 @@ import { parLibelle } from '../lib/ordre.mjs';
 import { RESERVES } from './journal';
 import { iconeDe, profilDeLaFiche, reservesDuPorteur } from './enTeteDeLaFiche';
 import { talentsDeLaFiche } from './pagesDeLaFiche';
-import { dessinDuFait, fait } from './faits';
+import { dessinDuFait, fait, faitDit } from './faits';
 import { apercuDuRenvoyable, faitsDuRenvoi, termeDuCodex } from './ficheDePnj';
 import { idDeCreatureMontree, idNeDeLEspece } from './figurinesEnVue';
 import { cielDuSigne, enRang, paragraphes, presentationDeLaPage, presentationDuChoix, presentationDuSort } from './presentation';
@@ -305,15 +305,17 @@ function iconeDuSujet(s: Rubrique<'choix'>['sujet'], cat: Catalogue): string | u
 
 type TalentEnVue = Extract<Rubrique<'choix'>['options'][number], { genre: 'talent' }>['talent'];
 
+/** Les faits que le Compendium donne de l'entrée `r`, chacun à son dessin : ceux de sa fiche, partout. */
+const faitsDuLivre = (r: Parameters<typeof faitsDuRenvoi>[0], cat: Catalogue): Puce[] => faitsDuRenvoi(r, cat).map((f, k) => fait(`fait/${k}`, f));
+
 /** La page d'id `id` du Talent `v` : son nom nu, sa spécialisation, le jet qui l'a tiré au dé de sa table, la note de sa
- *  page sous son nom, son Maxi, ses Tests, sa description, un paragraphe par ligne (`texte/<k>`). */
-function pageDuTalent(id: string, v: TalentEnVue, jet: { de: Parameters<typeof formatDice>[0]; n: number } | null = null): Entite {
+ *  page sous son nom, ses faits (`faitsDuLivre`), sa description, un paragraphe par ligne (`texte/<k>`). */
+function pageDuTalent(id: string, v: TalentEnVue, cat: Catalogue, jet: { de: Parameters<typeof formatDice>[0]; n: number } | null = null): Entite {
   return entite(id, v.nom, [
     ...(v.precision ? [puce('specialisation', v.precision, null)] : []),
     ...(jet ? [{ ...puce('de', formatDice(jet.de), String(jet.n)), icone: DES }] : []),
     ...(v.note ? [ligne('sous', v.note)] : []),
-    fait('maxi', t('crea.vue.maxi'), v.maxi),
-    ...(v.tests ? [fait('tests', t('crea.vue.tests'), v.tests)] : []),
+    ...faitsDuLivre(v.renvoi, cat),
     ...paragraphes(v.texte),
   ]);
 }
@@ -357,7 +359,7 @@ function libelleDOption(o: Rubrique<'choix'>['options'][number], cat: Catalogue)
       const gain = libelleDuGain(o.gain);
       return { libelle: gain ? t('crea.vue.etSonGain', { nom: methode, gain }) : methode, page: entite('methode', methode, pucesDuGain(o.gain)) };
     }
-    case 'talent': return { libelle: o.nom, icone: iconeDuRenvoi(o.talent.renvoi, cat), page: pageDuTalent('talent', o.talent), apercu: apercuDuRenvoyable({ libelle: o.nom, renvoi: o.talent.renvoi }, cat) };
+    case 'talent': return { libelle: o.nom, icone: iconeDuRenvoi(o.talent.renvoi, cat), page: pageDuTalent('talent', o.talent, cat), apercu: apercuDuRenvoyable({ libelle: o.nom, renvoi: o.talent.renvoi }, cat) };
     case 'uneSeuleCouleur': return { libelle: t('crea.vue.uneSeuleCouleurDesYeux') };
   }
 }
@@ -392,9 +394,9 @@ function pageDeLaCarac(cle: CharKey, c: Composition, desc: string | null | undef
   return entite(`carac/${cle}`, CHAR_LABELS[cle], [
     puceDeLaCarac('valeur', cle, String(c.valeur), cat),
     calcul([
-      'de' in c.porte ? fait('de', t('crea.vue.auxDes'), String(c.porte.de)) : puce('points', t('crea.vue.enPoints'), String(c.porte.points)),
+      'de' in c.porte ? fait('de', faitDit('crea.vue.auxDes', String(c.porte.de))) : puce('points', t('crea.vue.enPoints'), String(c.porte.points)),
       { ...puce('espece', c.espece, avecSigne(c.fixe)), icone: 'scenario/village' },
-      ...(c.augmentations ? [fait('augmentations', t('ecran.progression.augmentations'), avecSigne(c.augmentations))] : []),
+      ...(c.augmentations ? [fait('augmentations', faitDit('ecran.progression.augmentations', avecSigne(c.augmentations)))] : []),
     ]),
     ...('points' in c.porte ? [ligne('bornes', t('crea.vue.bornesDesPoints', { ...c.porte.bornes }))] : []),
     ...(compteur ? [jauge('reste', t('crea.vue.aRepartir'), [compteur.reste, compteur.quota])] : []),
@@ -451,13 +453,13 @@ function pageDeLaCompetence(r: Rubrique<'choix'>, c: CompetenceEnVue, cat: Catal
     ...(c.note ? [ligne('sous', c.note)] : []),
     calcul([
       puceDeLaCarac('carac', c.carac, String(c.base), cat),
-      ...(c.espece ? [fait('espece', t('crea.vue.augmentationsDeRace'), avecSigne(c.espece))] : []),
-      ...(c.test - c.base > c.espece ? [fait('augmentations', t('ecran.progression.augmentations'), avecSigne(c.test - c.base - c.espece))] : []),
+      ...(c.espece ? [fait('espece', faitDit('crea.vue.augmentationsDeRace', avecSigne(c.espece)))] : []),
+      ...(c.test - c.base > c.espece ? [fait('augmentations', faitDit('ecran.progression.augmentations', avecSigne(c.test - c.base - c.espece)))] : []),
     ]),
     ...c.paliers.map((p) => jauge(`palier/${p.n}`, avecSigne(p.n), [p.pris, p.quota])),
     ...(k
       ? [jauge('reste', t('crea.vue.aRepartir'), [k.reste, k.quota]),
-          fait('plafond', t('crea.vue.plafondParCompetence'), String(plafond))]
+          fait('plafond', faitDit('crea.vue.plafondParCompetence', String(plafond)))]
       : []),
     ...(c.specialisations.length
       ? [{ type: 'choix', id: 'specialisations', ton: 'neutre', libelle: t('crea.vue.specialite', { nom: deElide(c.nom) }), focus: false, refus: null,
@@ -476,16 +478,12 @@ function pageDuChoix(r: Rubrique<'choix'>, libelle: string, cat: Catalogue): Ent
   return pageDuCompteur(r, libelle, cat);
 }
 
-/** La page du signe astral `v` : sa constellation, son ciel (`cielDuSigne`), son nom classique, ses dates, ce
- *  qu'il montre au ciel, ses attributs de départ (au ton d'alerte, un malus), sa description `desc`. ADE II 18 l.9-36 */
+/** La page du signe astral `v` : sa constellation, son ciel (`cielDuSigne`), ses faits (`faitsDuLivre`), ses attributs de départ (au ton d'alerte, un malus), sa description `desc`. ADE II 18 l.9-36 */
 function pageDuSigne(v: Extract<Rubrique<'valeur'>['donnee'], { genre: 'signe' }>, desc: string | null, cat: Catalogue): Entite {
-  const dit = (id: string, cle: MsgKey, valeur: string | null) => (valeur ? [fait(id, t(cle), valeur)] : []);
   return entite('signe', v.nom, [
-    ...(v.constellation ? [ligne('constellation', v.constellation)] : []),
+    ...(v.constellation ? [ligne('sous', v.constellation)] : []),
     { type: 'paysage', id: 'ciel', paysage: cielDuSigne(v.id, cat) },
-    ...dit('fait/classique', 'crea.vue.nomClassique', v.classique),
-    ...dit('fait/dates', 'codex.fiche.dates', v.dates),
-    ...dit('fait/apparence', 'crea.vue.dansLeCiel', v.apparence),
+    ...faitsDuLivre(v.renvoi, cat),
     ...v.attributs.map((a) => puceDeLaCarac(`attribut/${a.cle}`, a.cle, avecSigne(a.mod), cat, a.mod < 0 ? 'alerte' : 'neutre')),
     ...(desc ? [ligne('texte', desc)] : []),
   ]);
@@ -529,7 +527,7 @@ function pageDeLEspece(id: string, v: ValeurDe<'espece'>, desc: string | null, c
     ligne('sous', enTete(t('crea.vue.competencesDeRace', { n: compteEnLettres(e.competences, 'f') }))),
     reserve('mouvement', t('codex.fiche.mouvement'), e.mouvement),
     ...(e.reserves ? [
-      { ...puce('fait/supplementaires', t('crea.vue.pointsSupplementaires'), String(e.reserves.supplementaires)), icone: 'ressource/experience' },
+      { ...puce('fait/supplementaires', t('codex.fiche.pointsSupplementaires'), String(e.reserves.supplementaires)), icone: 'ressource/experience' },
       reserve('destin', t('codex.fiche.destin'), e.reserves.destin),
       reserve('resilience', t('codex.fiche.resilience'), e.reserves.resilience),
     ] : []),
@@ -544,7 +542,7 @@ function pageDeLEntreeDuLivre(id: string, r: Renvoyable, icone: string | undefin
   const apercu = apercuDuRenvoyable(r, cat);
   return entite(id, r.libelle, [
     ...(icone ? [iconeDe(icone)] : []), ...(apercu?.nature ? [ligne('sous', apercu.nature)] : []),
-    ...faitsDuRenvoi(r.renvoi, cat).map(([nom, valeur], i) => fait(`fait/${i}`, nom, valeur)), ...paragraphes(termeDuCodex(r.renvoi, cat)?.texte),
+    ...faitsDuLivre(r.renvoi, cat), ...paragraphes(termeDuCodex(r.renvoi, cat)?.texte),
   ]);
 }
 
@@ -555,13 +553,13 @@ function objetEnPuce(o: Renvoyable & { icone: string; nombre?: number }, k: numb
   };
 }
 
-/** La page de la carrière choisie `v` : sa classe et son Niveau 1, son Statut, ses dotations, ses Augmentations, ses
+/** La page de la carrière choisie `v` : sa classe et son Niveau 1, ses faits (`faitsDuLivre`), ses dotations, ses Augmentations, ses
  *  Compétences et ses Talents de carrière, sa description `desc`. LDB 05 l.204-212, LDB 06 l.143, l.219, l.236 */
 function pageDeLaCarriere(id: string, v: ValeurDe<'carriere'>, desc: string | null, cat: Catalogue): Entite {
   const c = v.carriere;
   return entite(id, v.nom, [
     ligne('sous', [c.classe, c.niveau].filter((x) => x !== null).join(t('crea.vue.separateur'))),
-    { ...puceDeStatut('fait/statut', c.statut), icone: dessinDuFait(t('codex.fiche.statut')) },
+    ...faitsDuLivre(v.renvoi, cat),
     entite('dotation', t('crea.vue.dotation'), c.dotations.map((o, k) => objetEnPuce(o, k, cat))),
     nomsEnEntite('profil', t('ecran.progression.augmentations'), 'augmentation', c.augmentations.map((k) => renvoyable('characteristics', k, CHAR_LABELS[k], cat)), cat),
     nomsEnEntite('competences', t('codex.fiche.competences'), 'competence', c.competences, cat),
@@ -595,6 +593,8 @@ const pageDeLOption = (id: string, v: ValeurDe<'option'>, desc: string | null): 
     ...paragraphes(desc),
   ]);
 
+/** Ce qui nomme chaque trait de la personne. */
+const LIBELLE_DU_TRAIT = { motivation: 'crea.vue.motivation', destinee: 'crea.vue.destinee', age: 'crea.vue.age', taille: 'crea.vue.taille', yeux: 'crea.vue.yeux', cheveux: 'crea.vue.cheveux' } as const satisfies Record<string, MsgKey>;
 
 /** Une valeur en puce sous le catalogue `cat` : son libellé, sa valeur, son détail (la Caractéristique en toutes
  *  lettres), l'aperçu de l'entrée qu'elle nomme (`apercuDuTerme`). Une
@@ -619,13 +619,13 @@ function puceDeValeur(r: Rubrique<'valeur'>, faits: () => Puce[], cat: Catalogue
       case 'astre': return [v.astre, v.signe, null];
       case 'talent': return [v.nom, v.etat && t(`crea.vue.${v.etat}`), null];
       case 'nom': return [v.nom, null, null];
-      case 'motivation': return [t('crea.vue.motivation'), v.nom, null];
-      case 'destinee': return [t('crea.vue.destinee'), v.texte, null];
+      case 'motivation': return [t(LIBELLE_DU_TRAIT.motivation), v.nom, null];
+      case 'destinee': return [t(LIBELLE_DU_TRAIT.destinee), v.texte, null];
       case 'bagage': return [t('crea.vue.bagage'), null, null];
-      case 'age': return [t('crea.vue.age'), t('codex.fiche.ans', { v: v.ans }), null];
-      case 'taille': return [t('crea.vue.taille'), t('crea.vue.centimetres', { n: v.cm }), null];
-      case 'yeux': return [t('crea.vue.yeux'), v.couleurs.length ? listeEt(v.couleurs.map((c) => c.nom)) : null, null];
-      case 'cheveux': return [t('crea.vue.cheveux'), v.couleur?.nom ?? null, null];
+      case 'age': return [t(LIBELLE_DU_TRAIT.age), t('codex.fiche.ans', { v: v.ans }), null];
+      case 'taille': return [t(LIBELLE_DU_TRAIT.taille), t('crea.vue.centimetres', { n: v.cm }), null];
+      case 'yeux': return [t(LIBELLE_DU_TRAIT.yeux), v.couleurs.length ? listeEt(v.couleurs.map((c) => c.nom)) : null, null];
+      case 'cheveux': return [t(LIBELLE_DU_TRAIT.cheveux), v.couleur?.nom ?? null, null];
     }
   })();
   const jet = v.genre === 'age' || v.genre === 'taille' || v.genre === 'yeux' || v.genre === 'cheveux' ? v.jet : null;
@@ -633,7 +633,7 @@ function puceDeValeur(r: Rubrique<'valeur'>, faits: () => Puce[], cat: Catalogue
     : v.genre === 'variante' ? pageDeLaVariante(r.id, v, r.desc)
     : v.genre === 'option' ? pageDeLOption(r.id, v, r.desc)
     : jet ? entite(r.id, libelle, [puce('de', formatDice(jet.de), jet.n.join(t('crea.vue.separateur')))])
-    : v.genre === 'talent' ? pageDuTalent(r.id, v.talent, v.jet)
+    : v.genre === 'talent' ? pageDuTalent(r.id, v.talent, cat, v.jet)
     : v.genre === 'bagage' ? entite('bagage', libelle, v.objets.map((o, k) => objetEnPuce(o, k, cat)))
     : v.genre === 'carac' && v.composition ? pageDeLaCarac(v.cle, v.composition, r.desc, cat)
     : v.genre === 'mouvement' ? pageDeLaColonne(r.id, detail!, v.espece, libelle, valeur, r.desc, () => [])
@@ -643,7 +643,7 @@ function puceDeValeur(r: Rubrique<'valeur'>, faits: () => Puce[], cat: Catalogue
     : v.genre === 'mouvement' ? apercuDuRenvoyable(renvoyable('characteristics', 'mouvement', detail!, cat), cat)
       : v.genre === 'blessures' ? apercuDuRenvoyable(renvoyable('characteristics', 'blessure', detail!, cat), cat) : apercuDuRenvoyable({ libelle, renvoi }, cat);
   const colonne = v.genre === 'carac' ? v.cle : v.genre === 'mouvement' ? 'mouvement' : v.genre === 'blessures' ? 'blessure' : null;
-  return { type: 'puce', id: r.id, ton: 'neutre', libelle, valeur, detail, jeu: null, apercu, icone: iconeDuRenvoi(colonne ? { categorie: 'characteristics', id: colonne } : renvoi, cat) ?? dessinDuFait(libelle), ...(page ? { page } : {}) };
+  return { type: 'puce', id: r.id, ton: 'neutre', libelle, valeur, detail, jeu: null, apercu, icone: iconeDuRenvoi(colonne ? { categorie: 'characteristics', id: colonne } : renvoi, cat) ?? dessinDuFait(v.genre in LIBELLE_DU_TRAIT ? LIBELLE_DU_TRAIT[v.genre as keyof typeof LIBELLE_DU_TRAIT] : undefined), ...(page ? { page } : {}) };
 }
 
 /** Ce qu'une page a retenu, en mots : l'entité choisie, aucune variante, la méthode des Caractéristiques, les
@@ -716,9 +716,9 @@ function herosEnCreation(d: Parameters<typeof acquisDuBrouillon>[0], page: PageD
     ...(civil.espece ? [puce('espece', t('crea.page.species'), civil.espece)] : []),
     ...(civil.carriere ? [puce('carriere', t('crea.page.career'), civil.carriere)] : []),
     ...(civil.classe ? [puce('classe', t('crea.vue.classe'), civil.classe)] : []),
-    ...(civil.signe ? [fait('signe', t('crea.page.star'), civil.signe)] : []),
-    ...(civil.carriere ? [{ ...puceDeStatut('statut', civil.statut), icone: dessinDuFait(t('codex.fiche.statut')) }] : []),
-    ...(civil.carriere && civil.bourse ? [{ ...puceDeBourse(civil.bourse), icone: dessinDuFait(t('ecran.bourse')) }] : []),
+    ...(civil.signe ? [fait('signe', faitDit('crea.page.star', civil.signe))] : []),
+    ...(civil.carriere ? [{ ...puceDeStatut('statut', civil.statut), icone: dessinDuFait('codex.fiche.statut') }] : []),
+    ...(civil.carriere && civil.bourse ? [{ ...puceDeBourse(civil.bourse), icone: dessinDuFait('ecran.bourse') }] : []),
     ...civil.physique.map((r) => puceDeValeur(r, () => [], cat)),
     ...profilDuHeros(d, cat),
   ]);

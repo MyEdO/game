@@ -229,8 +229,11 @@ export function montreLaFiche(racine: HTMLElement, ent: SceneEntity): void {
   expect(reserves.every((x) => x === '0') && reserves.length, 'des réserves de Points toutes vides').toBeFalsy();
   expect(texteDe(combat.querySelector('.gs-mesure em'))).toBe(`${f.blessures[0]} / ${f.blessures[1]}`);
   expect(de(combat, '.gs-tuiles .gs-tuile').map((l) => [texteDe(l.querySelector('b')), seul(l.querySelector('b')!.parentElement!.nextElementSibling)]), 'chaque attaque et son Test').toEqual(f.armes.map((a) => [sansInsecables(a.libelle), String(a.valeur)]));
-  expect(de(combat, '[data-id^="competence/"]').map((l) => `${texteDe(l.querySelector('span'))} ${texteDe(l.querySelector('b'))}`).sort()).toEqual(f.competences.map((c) => sansInsecables(`${c.libelle} ${c.valeur}`)).sort());
-  const qualites = de(combat, ':is([data-id^="talent/"], [data-id^="trait/"], [data-id^="mutation/"])').map(seul);
+  // Une chose lue dit son nom, puis sa spécialité dans sa précision, avant sa Caractéristique.
+  const entiere = (nom: string | undefined, specialite: string | undefined) => (specialite ? `${nom} (${specialite})` : nom);
+  const precision = (l: Element) => texteDe(l.querySelector('small'))?.split(' · ') ?? [];
+  expect(de(combat, '[data-id^="competence/"]').map((l) => `${entiere(texteDe(l.querySelector('b')), precision(l).slice(0, -1).join(' · '))} ${texteDe(l.querySelector('em'))}`).sort()).toEqual(f.competences.map((c) => sansInsecables(`${c.libelle} ${c.valeur}`)).sort());
+  const qualites = de(combat, ':is([data-id^="talent/"], [data-id^="trait/"], [data-id^="mutation/"])').map((l) => entiere(texteDe(l.querySelector('b')), precision(l)[0]));
   expect(new Set(qualites).size, 'chacun une fois').toBe(qualites.length);
   const tus = noms([...f.talents, ...f.traits, ...f.mutations]).filter((n) => !qualites.includes(n));
   const nus = !f.possessions.some((p) => p.etat?.sorte === 'portee');

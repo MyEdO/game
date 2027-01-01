@@ -82,6 +82,7 @@ import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { avecSigne } from '../lib/avecSigne';
 import { dataLabel } from '../data/schemas/dataLabel';
+import { levelsForCareer } from '../data/schemas/catalogue/porteurs';
 import { displayLabelForSex, charAbr, qualityRefLabel, trappingRefLabel } from '../data/schemas/catalogue/libelles';
 import { ficheDuCombattant } from '../noyau/ficheDuPorteur';
 import { advancementLabel, careerLabelFor, refLabel, tableDeTalents } from '../data';
@@ -141,7 +142,7 @@ describe('l’hôte compose la création depuis ses données', () => {
 
     const page = de<Puce>(d, 'star', 'signeChoisi').page!;
     const parId = (id: string) => page.elements.find((e) => e.id === id);
-    expect([page.nom, (parId('constellation') as Ligne).texte, parId('ciel')]).toEqual([dataLabel(simple.label), simple.signe, { type: 'paysage', id: 'ciel', paysage: cielDuSigne(simple.id, cat) }]);
+    expect([page.nom, (parId('sous') as Ligne).texte, parId('ciel')]).toEqual([dataLabel(simple.label), simple.signe, { type: 'paysage', id: 'ciel', paysage: cielDuSigne(simple.id, cat) }]);
     expect(page.elements.filter((e) => e.id.startsWith('attribut/')).map((a) => [(a as Puce).libelle, (a as Puce).valeur]))
       .toEqual(simple.ops!.flatMap((op) => (op.op === 'charMod' ? [[charAbr(op.characteristic, catalogueDuProcessus()), avecSigne(op.mod as number)]] : [])));
   });
@@ -262,7 +263,7 @@ describe('l’hôte compose la création depuis ses données', () => {
     expect(desc.elements.filter((e) => e.id.startsWith('texte/')).length).toBeGreaterThan(1);
   });
 
-  it('les Talents : un tiré dit le jet qui l’a tiré au dé de sa table ; une option de carrière ouvre son nom nu, son niveau, son Maxi, ses Tests, sa description (LDB 06 l.168 ; LDB 10 l.18)', () => {
+  it('les Talents : un tiré dit le jet qui l’a tiré au dé de sa table ; une option de carrière ouvre son nom nu, son niveau, ses faits du Compendium, sa description (LDB 06 l.168 ; LDB 10 l.18)', () => {
     const d = avecLesTalents(soldat());
     const [x] = speciesTalentRandomDrawn(d);
     const tire = de<Puce>(d, 'skills.talents', `tire/${x.adresse}`).page!;
@@ -271,8 +272,8 @@ describe('l’hôte compose la création depuis ses données', () => {
     const page = option.page!;
     const puceDe = (id: string) => page.elements.find((e): e is Puce => e.type === 'puce' && e.id === id);
     const talent = entreeDe('talents', (option.jeu as { creation: Extract<GesteDuBrouillon, { geste: 'talentDeCarriere' }> }).creation.args[0].id, catalogueDuProcessus());
-    expect(puceDe('maxi')).toMatchObject({ libelle: t('crea.vue.maxi'), valeur: talentMaxLabel(talent?.max ?? null) });
-    expect(puceDe('tests')?.valeur ?? null).toBe(talent?.test?.raw ?? null);
+    expect(puceDe('fait/0')).toMatchObject({ libelle: t('codex.fiche.max'), valeur: talentMaxLabel(talent?.max ?? null) });
+    expect(puceDe('fait/1')?.valeur ?? null).toBe(talent?.test?.raw ?? null);
     expect(page.elements.find((e): e is Ligne => e.id === 'sous')!.texte).toBe(displayLabelForSex(d.apparence.sex, draftLevel(d, 1)!.label, draftLevel(d, 1)!.labelF));
   });
 
@@ -514,11 +515,11 @@ describe('l’hôte compose la création depuis ses données', () => {
     const niveau = draftLevel(d, 1)!;
     const carriere = entreeDe('careers', 'soldat', catalogueDuProcessus())!;
     const page = de<Puce>(d, 'career', 'carriereChoisie').page!;
-    expect(page.elements.map((e) => e.id)).toEqual(['sous', 'fait/statut', 'dotation', 'profil', 'competences', 'talents',
+    expect(page.elements.map((e) => e.id)).toEqual(['sous', 'fait/0', 'dotation', 'profil', 'competences', 'talents',
       ...(carriere.desc ?? '').split('\n\n').filter(Boolean).map((_x, k) => `texte/${k}`)]);
     const classe = dataLabel(entreeDe('classes', carriere.class.id, catalogueDuProcessus())!.label);
     expect((page.elements[0] as Ligne).texte).toBe(`${classe} · ${displayLabelForSex(d.apparence.sex, niveau.label, niveau.labelF)}`);
-    expect(page.elements[1]).toMatchObject({ libelle: 'Statut', valeur: libelleDuStatut(niveau.statut) });
+    expect(page.elements[1]).toMatchObject({ libelle: 'Statut', valeur: `${libelleDuStatut(niveau.statut)} → ${libelleDuStatut(levelsForCareer('soldat', catalogueDuProcessus()).slice(-1)[0].statut)}` });
     expect((page.elements[4] as Entite).elements.map((e) => (e as Puce).libelle)).toEqual(niveau.skills.map((a) => advancementLabel('skills', a)));
     expect((page.elements[2] as Entite).elements.map((e) => [e.id, (e as Puce).libelle, (e as Puce).apercu?.nom])).toEqual(niveau.trappings.map((r, k) => [`objet/${k}`, trappingRefLabel(r, catalogueDuProcessus()), 'id' in r ? trappingRefLabel(r, catalogueDuProcessus()) : undefined]));
   });

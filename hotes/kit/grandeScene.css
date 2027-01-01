@@ -45,7 +45,7 @@
 .gs-nom.chose { font-weight: 400; color: var(--gs-os); pointer-events: none; }
 .grande-scene:not(.noms) :is(.gs-nom:not(.cle, .vise, .pres), .gs-sortie:not(.cle, .vise, .pres, :focus-visible) > :is(b, small)) { display: none; }
 .gs-nom.cle { color: var(--gs-or-vif); }
-.gs-marque { display: block; width: calc(18 * var(--u)); height: calc(18 * var(--u)); margin: 0 auto calc(10 * var(--u)); transform: rotate(45deg); background: var(--gs-voile); border: calc(2 * var(--u)) solid var(--gs-marque); }
+.gs-marque { display: block; width: calc(18 * var(--u)); height: calc(18 * var(--u)); margin: 0 auto calc(10 * var(--u)); transform: rotate(45deg); background: var(--gs-voile); border: calc(2 * var(--u)) solid var(--gs-or); }
 /* les sorties : à leur case, ramenées au bord de l'écran quand la vue ne les montre pas */
 .gs-champ .lisere { display: none; }
 .gs-noms { position: absolute; left: 0; top: 0; }
@@ -95,13 +95,13 @@
 .gs-lieu h1 { font-size: calc(42 * var(--u)); }
 .gs-lieu p { margin-top: calc(4 * var(--u)); font: max(16px, calc(20 * var(--u))) "Alegreya Sans", sans-serif; color: var(--gs-os-2); }
 .gs-de-la-semaine { margin-top: calc(14 * var(--u)); text-shadow: none; }
-.gs-chrome .gs-de-la-semaine > h3 { margin: 0 0 calc(8 * var(--u)); font: 700 max(15px, calc(20 * var(--u)))/1.2 "Alegreya Sans", sans-serif; color: var(--gs-marque); text-shadow: 0 1px 8px rgb(var(--gs-contour)); }
+.gs-chrome .gs-de-la-semaine > h3 { margin: 0 0 calc(8 * var(--u)); font: 700 max(15px, calc(20 * var(--u)))/1.2 "Alegreya Sans", sans-serif; color: var(--gs-or); text-shadow: 0 1px 8px rgb(var(--gs-contour)); }
 .gs-de-la-semaine > div { display: flex; justify-content: flex-end; gap: calc(14 * var(--u)); }
 .gs-au-pied:has(.gs-ou) > .gs-lieu { max-width: none; }
 .gs-de-la-semaine:has(.gs-ou) > div { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, calc(390 * var(--u))); }
 .gs-de-la-semaine .gs-carte:has(.gs-ou) { align-items: start; text-align: left; border-left: calc(4 * var(--u)) solid var(--gs-or); }
 .gs-carte:has(.gs-ou) small { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; margin-top: calc(4 * var(--u)); }
-.gs-carte .gs-ou { display: block; margin-top: calc(5 * var(--u)); font: 700 max(14px, calc(18 * var(--u)))/1.2 "Alegreya Sans", sans-serif; font-style: normal; color: var(--gs-marque); }
+.gs-carte .gs-ou { display: block; margin-top: calc(5 * var(--u)); font: 700 max(14px, calc(18 * var(--u)))/1.2 "Alegreya Sans", sans-serif; font-style: normal; color: var(--gs-or); }
 .gs-lieu .gs-barre { justify-content: flex-end; margin-top: calc(10 * var(--u)); }
 .grande-scene:not(.noms) .gs-prenom { display: none; }
 .gs-nouvelles { position: absolute; left: 50%; bottom: calc(180 * var(--u)); width: calc(760 * var(--u)); transform: translateX(-50%); display: grid; gap: calc(6 * var(--u)); text-align: center; text-shadow: 0 1px 6px rgb(var(--gs-contour)), 0 0 12px rgb(var(--gs-contour)); }
@@ -336,7 +336,7 @@
 .gs-vecu .gs-fin { display: grid; justify-items: end; gap: calc(6 * var(--u)); }
 .gs-chrome .gs-comptes { width: calc(100% - 64 * var(--u)); border-collapse: collapse; font: max(16px, calc(23 * var(--u)))/1.3 Alegreya, serif; }
 .gs-comptes th { padding: calc(3 * var(--u)) 0; font-weight: 400; text-align: left; }
-.gs-comptes td { padding-left: calc(14 * var(--u)); font: 700 max(16px, calc(22 * var(--u))) "Alegreya Sans", sans-serif; color: var(--gs-marque); text-align: right; white-space: nowrap; }
+.gs-comptes td { padding-left: calc(14 * var(--u)); font: 700 max(16px, calc(22 * var(--u))) "Alegreya Sans", sans-serif; color: var(--gs-or); text-align: right; white-space: nowrap; }
 .gs-comptes .depense > * { color: var(--gs-perte); }
 .gs-comptes .recette > td { color: var(--gs-gain); }
 .gs-comptes .reste > * { padding-top: calc(8 * var(--u)); border-top: 1px solid var(--gs-rond); font-weight: 800; }
@@ -368,7 +368,7 @@
 .gs-reserves dt { display: flex; align-items: center; gap: .4em; color: var(--gs-os-2); }
 .gs-reserves dt > i { flex: none; width: 1.4em; height: 1.4em; }
 .gs-reserves dt svg { display: block; width: 100%; height: 100%; }
-.gs-reserves dd { margin: 0; font-weight: 700; color: var(--gs-marque); }
+.gs-reserves dd { margin: 0; font-weight: 700; color: var(--gs-or); }
 .gs-en-tete { grid-area: 3 / 2; min-width: 0; }
 .gs-page { grid-area: 4 / 2; min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: calc(10 * var(--u)); overflow: auto; scrollbar-width: thin; pointer-events: auto; }
 .gs-page > * { flex: none; }
@@ -413,7 +413,7 @@
 .gs-armure > .gs-rangee > :is(b, em) { flex: none; white-space: nowrap; }
 .gs-armure > .gs-rangee > b { width: calc(136 * var(--u)); }
 .gs-armure > .gs-rangee > .gs-choses { flex: 1; grid-template-columns: minmax(0, 1fr); }
-.gs-fiche .gs-corps > .gs-source { font-size: max(14px, calc(18 * var(--u))); color: var(--gs-os-2); }
+.gs-corps > .gs-source { font-size: max(14px, calc(18 * var(--u))); color: var(--gs-os-2); }
 .gs-faits > div { display: flex; justify-content: space-between; gap: calc(16 * var(--u)); padding: calc(5 * var(--u)) 0; border-bottom: 1px solid rgba(var(--gs-relief), .078); font: max(16px, calc(20 * var(--u)))/1.3 "Alegreya Sans", sans-serif; }
 .gs-faits dt { color: var(--gs-os-2); }
 .gs-faits dd { margin: 0; text-align: right; font-weight: 700; }
@@ -604,7 +604,7 @@
   .gs-fiche:has(> .gs-a-droite:not(.d-office) .gs-outil[aria-pressed="true"]) { grid-template-rows: auto auto minmax(0, .5fr) minmax(0, 1fr); }
   /* la chose pressée monte du bas, par-dessus la page qu'elle laisse lire ; ouverte d'office, elle attend */
   .gs-a-droite { grid-area: 4 / 1; max-height: 58dvh; gap: 0; }
-  .gs-a-droite.d-office > .gs-panneau, .gs-a-droite.au-plan > .gs-panneau > .gs-sous-titre, .gs-a-droite.au-plan > .gs-panneau > .gs-corps > :not(.gs-scores), .gs-a-droite.au-plan > .gs-panneau > footer > .gs-outils { display: none; }
+  .gs-a-droite.d-office > .gs-panneau, .gs-a-droite.au-plan > .gs-panneau > .gs-sous-titre, .gs-a-droite.au-plan > .gs-panneau > .gs-corps > :not(.gs-scores, .gs-choses), .gs-a-droite.au-plan > .gs-panneau > footer > .gs-outils { display: none; }
   .gs-a-droite:not(.d-office):has(.gs-outil[aria-pressed="true"]) { max-height: none; }
   .gs-chrome .gs-replier { position: absolute; z-index: 2; top: calc(10 * var(--u)); right: calc(10 * var(--u)); display: grid; place-items: center; width: 44px; height: 44px; font: 400 30px/1 "Alegreya Sans", sans-serif; }
   .gs-a-droite > .gs-replier + .gs-panneau > h2 { padding-right: 40px; }

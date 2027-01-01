@@ -4,9 +4,9 @@
 .gs-compendium { grid-template-columns: calc(400 * var(--u)) minmax(0, 1fr); }
 .gs-compendium:has(> .gs-qui-y-renvoie) { grid-template-columns: calc(400 * var(--u)) minmax(0, 1fr) calc(400 * var(--u)); }
 .gs-ecran.gs-compendium > header { flex-wrap: nowrap; }
-.gs-compendium > header > p { max-width: calc(420 * var(--u)); }
-.gs-compendium > header > form { flex: 0 1 calc(450 * var(--u)); min-width: 0; }
-.gs-compendium > header > .gs-outils { flex-wrap: wrap; justify-content: flex-end; }
+.gs-compendium > header > p { flex: 0 1 auto; max-width: calc(420 * var(--u)); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gs-compendium > header > form { flex: 1 1 0; max-width: calc(450 * var(--u)); min-width: calc(260 * var(--u)); }
+.gs-compendium > header > .gs-outils { flex: none; flex-wrap: nowrap; }
 .gs-compendium .gs-corps em { font-style: normal; }
 /* la liste : ses facettes, ses lignes, et le rail de ses lettres */
 .gs-au-sommaire { min-height: 0; display: grid; grid-template: "facettes facettes" auto "liste rail" minmax(0, 1fr) / minmax(0, 1fr) auto; column-gap: calc(4 * var(--u)); }
@@ -22,12 +22,10 @@
 .gs-rail { grid-area: rail; min-height: 0; display: flex; flex-direction: column; justify-content: space-between; }
 .gs-chrome .gs-rail > button { flex: 0 1 calc(40 * var(--u)); min-width: 28px; min-height: 0; text-align: center; font: 700 max(14px, calc(17 * var(--u)))/1 "Alegreya Sans", sans-serif; color: var(--gs-os-2); }
 .gs-chrome .gs-rail > button:is(:hover, [aria-current]) { color: var(--gs-or-vif); }
-/* l'entrée lue : ses faits sur deux colonnes, sa prose à la largeur d'une page de livre */
+/* l'entrée lue : sa prose à la largeur d'une page de livre */
 .gs-lue, .gs-qui-y-renvoie { min-width: 0; min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr); }
 .gs-lue > .gs-panneau > .gs-corps > * { max-width: calc(820 * var(--u)); }
-.gs-lue .gs-faits { columns: 2; column-gap: calc(32 * var(--u)); }
-.gs-lue .gs-faits > div { break-inside: avoid; }
-.gs-lue .gs-faits > div > :is(dt, dd):only-child { text-align: left; }
+.gs-lue > .gs-panneau > .gs-regardee { --a-son-nom: calc(620 * var(--u)); }
 .gs-lue ul:not(.gs-renvois) { padding-left: 1.2em; font: max(16px, calc(22 * var(--u)))/1.42 Alegreya, serif; }
 .gs-renvois { padding: 0; list-style: none; columns: 2; column-gap: calc(32 * var(--u)); font: max(16px, calc(21 * var(--u)))/1.5 Alegreya, serif; }
 .gs-renvois > li { break-inside: avoid; padding: calc(3 * var(--u)) 0; }
@@ -39,7 +37,7 @@
 .gs-lue :is(th, td) { padding: calc(6 * var(--u)) calc(12 * var(--u)); border-bottom: 1px solid rgba(var(--gs-relief), .12); text-align: left; vertical-align: top; }
 .gs-lue th { color: var(--gs-os-2); }
 .gs-lue.a-deux { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: calc(20 * var(--u)); }
-.gs-lue.a-deux :is(.gs-faits, .gs-renvois) { columns: 1; }
+.gs-lue.a-deux .gs-renvois { columns: 1; }
 /* ce qui y renvoie */
 .gs-qui-y-renvoie .gs-corps > .gs-puces { margin-top: 0; }
 .gs-chrome .gs-qui-y-renvoie .gs-puces > button { min-height: 32px; }
@@ -58,16 +56,17 @@
   .grande-scene:has(> .gs-compendium) { overflow: auto; }
   .gs-ecran.gs-compendium { position: relative; inset: auto; min-height: 100%; display: flex; flex-direction: column; gap: 14px; padding: 14px; }
   .gs-ecran.gs-compendium > header { flex-wrap: wrap; }
-  .gs-compendium > header > form { flex: 1 1 100%; order: 1; }
-  .gs-compendium > header > .gs-outils { order: 2; flex: 1 1 100%; justify-content: flex-start; margin: 0; }
+  .gs-compendium > header > form { flex: 1 1 100%; max-width: none; order: 1; }
+  .gs-compendium > header > .gs-outils { order: 2; flex: 1 1 100%; flex-wrap: wrap; justify-content: flex-start; margin: 0; }
   .gs-compendium > header > p { max-width: none; }
   .gs-lue { order: 1; }
   .gs-lue.a-deux { grid-template: none / minmax(0, 1fr); }
   .gs-qui-y-renvoie { order: 2; }
   .gs-au-sommaire { order: 3; }
+  .en-recherche > .gs-au-sommaire { order: 1; }
   .gs-au-sommaire > .gs-panneau, .gs-rail { max-height: 70vh; }
   .gs-qui-y-renvoie > .gs-panneau { max-height: 60vh; }
-  .gs-lue :is(.gs-faits, .gs-renvois) { columns: 1; }
+  .gs-lue .gs-renvois { columns: 1; }
   .gs-lue > .gs-panneau > .gs-corps { overflow-x: auto; }
   .gs-lue > .gs-panneau:has(.gs-formulaire) > footer { position: sticky; z-index: 1; bottom: -14px; background: rgb(var(--gs-fond)); }
 }
