@@ -127,7 +127,7 @@ import { condCtx, faitsDuMouvement, payFromGroup, refusDuMontant, bourseDeLaCoti
 import { refuseSi } from './verrousDeFiche';
 import { surfaceTientLaMain } from './modalArbiter';
 import { refuserGeste } from './refusVisible';
-import { isTravelDaylight, dawnMinute, minutesUntilNext, dayIndex, dureeEnJours, MINUTES_PER_DAY } from '../engine/clock';
+import { isTravelDaylight, dawnMinute, duskMinute, minutesUntilNext, dayIndex, dureeEnJours, MINUTES_PER_DAY } from '../engine/clock';
 import type { StagePosting } from '../engine/postesDEtape';
 import { TABLES_DE_VOYAGE } from '../engine/travelTables';
 import { etapesDuTrajet } from './etapesDuTrajet';
@@ -484,6 +484,18 @@ function openRouteHalt(get: Get, set: Set, route: MapRoute, travelMarch: string[
     places: { ...placesOfKind(route.inns ? 'auberge' : 'camp'), ...(aFlot ? { bord: true } : {}) }, lieu: routeLieu(travelPlan!),
     travelHalt: true, travelMarch, travelDay,
   });
+}
+
+/** Close avant le soir, la journée de route garde ses repos et ses arrêts : ils mènent au crépuscule la halte de jour du trajet par voie
+ *  terrestre, dont la clôture suit (`continueTravelDayAfterCascade`). Rend `false` là où la halte s'ouvre tout de suite. Valeur maison.
+ *  LDB 51 l.195 ; MyEdO/game#2552 */
+function arretsJusquAuSoir(get: Get, set: Set, land: LandDayContext): boolean {
+  const { gameTime, catalogue } = get();
+  if (!isTravelDaylight(gameTime, catalogue)) return false;
+  const arrets = avancerLeTrajet(get, minutesUntilNext(gameTime, duskMinute(catalogue)));
+  set({ travelPlan: { ...garanti(get().travelPlan, 'arretsJusquAuSoir', 'trajet en cours'), land } });
+  jouerLaJournee(get, set, arrets, { title: t('tf.titreDuJour'), purpose: 'travelDay' }, false);
+  return true;
 }
 
 /** Diffère un départ à l'aube (porte de départ) : la carte propose « Attendre l'aube » (`fenetreValider('depart')`). */
@@ -952,8 +964,9 @@ function runTravelDays(get: Get, set: Set): void {
     }
     if (plan.stage?.reposAuCamp === 'du') {
       // Le soir du camp, la nuit d'abord : le jour de repos est celui du matin qui vient. DSLF 119 l.39
-      if (heuresDeRoute(hoursTravelledToday(get())) > 0) openRouteHalt(get, set, route, []);
-      else resterAuCamp(get, set, recap);
+      if (heuresDeRoute(hoursTravelledToday(get())) > 0) {
+        if (!arretsJusquAuSoir(get, set, { marchHeroes: [] })) openRouteHalt(get, set, route, []);
+      } else resterAuCamp(get, set, recap);
       return;
     }
     if (plan.stage?.reposAuCamp === 'pris') { finirLeJourAuCamp(get, set); continue; }
@@ -1011,7 +1024,7 @@ function runTravelDays(get: Get, set: Set): void {
     // Budget du jour épuisé — la reprise d'un jour interrompu, clos au log par `reprendreLeVoyage` : la halte
     // de nuit, sans jour de 0 h (LDB 51 l.195).
     if (budget < 1e-9) {
-      openRouteHalt(get, set, route, []);
+      if (!arretsJusquAuSoir(get, set, { marchHeroes: [] })) openRouteHalt(get, set, route, []);
       return;
     }
 
@@ -1205,6 +1218,7 @@ export function continueTravelDayAfterCascade(get: Get, set: Set, done?: Pending
     jouerLaJournee(get, set, nightBands(marche, get), { title: t('step.marcheForcee'), purpose: 'travelDay' }, false);
     return true;
   }
+  if (!interrompu && !arrived && route && ctx && arretsJusquAuSoir(get, set, { ...ctx, forcedPaceResult: undefined })) return true;
   // Chaque sortie du jour (interruption, arrivée, halte) part avec ses événements rangés (#4005).
   if (recapDay) rangerLesEvenements(get, set, recapDay);
   // Le Plein air ou le camp réussi de l'Étape en cours dispense chacune de ses nuits. EDOC 053 l.15 ; DSLF 119 l.33

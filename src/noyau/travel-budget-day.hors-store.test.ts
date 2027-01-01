@@ -18,7 +18,7 @@ import { emptyScene, Scene } from './monde/scene';
 import { WorldMap } from './worldMap';
 import { maxHoursPerDay } from './travelFlow';
 import { sceneLieu } from './restFlow';
-import { campaignStart, dayIndex, MINUTES_PER_DAY } from '../engine/clock';
+import { campaignStart, dayIndex, duskMinute, MINUTES_PER_DAY } from '../engine/clock';
 import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import { COND, stacks } from '../engine/conditions';
 import { applyEffects } from './effets/effets';
@@ -208,6 +208,37 @@ describe('#340 — porte d’heure de départ (terre & fleuve, maison ON par dé
     banc.setState({ gameTime: campaignStart() + 15 * 60 });
     get().partirEnVoyage('r1', 'pied');
     expect(get().pendingDeparture).toBeNull();
+  });
+});
+
+describe('la halte d’un jour de route tombe au soir : LDB 51 l.195 ; MyEdO/game#2552', () => {
+  const aLHeure = (heure: number) => campaignStart() - (campaignStart() % MINUTES_PER_DAY) + heure * 60;
+
+  it('un jour de six heures fait halte au crépuscule, sans une heure de route de plus', () => {
+    setup(40);
+    banc.setState({ gameTime: aLHeure(6) });
+    get().partirEnVoyage('r1', 'pied');
+    expect(get().gameTime).toBe(aLHeure(0) + duskMinute(get().catalogue));
+    expect(get().travelDayHours.foot).toBeCloseTo(6, 1);
+    expect(get().travelPlan?.kmDone).toBeCloseTo(24, 1);
+    expect(get().pendingRest?.travelHalt).toBe(true);
+  });
+
+  it('une arrivée garde l’heure de sa marche', () => {
+    setup(16);
+    banc.setState({ gameTime: aLHeure(6) });
+    get().partirEnVoyage('r1', 'pied');
+    expect(get().travelPlan).toBeNull();
+    expect(get().gameTime).toBe(aLHeure(10));
+  });
+
+  it('une marche qui finit de nuit fait halte à son heure', () => {
+    reglerLaPartie('voyage-heure-de-depart', false);
+    setup(40);
+    banc.setState({ gameTime: aLHeure(17) });
+    get().partirEnVoyage('r1', 'pied');
+    expect(get().gameTime).toBe(aLHeure(23));
+    expect(get().pendingRest?.travelHalt).toBe(true);
   });
 });
 

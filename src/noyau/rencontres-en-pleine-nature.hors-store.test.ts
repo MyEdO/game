@@ -221,9 +221,11 @@ describe('les effets du livre', () => {
 
   it('Air vicié : deux Tests de Résistance ratés font boire deux verres d’air, dissipés en dix minutes sans gueule de bois (l.55)', () => {
     jouerLeJour('rencontres-en-marais', 8);
+    const faits = get().journal.flatMap((e) => (e.sorte === 'fait' ? [e.fait] : []));
     for (const h of get().party) {
-      const ivresses = h.activeEffects?.filter((e) => e.duration?.scale === 'clock' && e.duration.until === get().gameTime + 10) ?? [];
-      expect([ivresses.length > 0, ivresses.some((e) => e.flowAtExpiry)], h.id).toEqual([true, false]);
+      const siens = faits.flatMap((f) => ('cible' in f && f.cible === h.id ? [f.genre === 'ivresse' ? ['bu', f.total] : [f.genre, 'valeur' in f ? f.valeur : undefined]] : []));
+      expect(siens, h.id).toEqual([['bu', 1], ['bu', 2], ['effet', -1]]); // dissipée avant le soir
+      expect(h.activeEffects?.filter((e) => e.duration?.scale === 'clock') ?? [], h.id).toEqual([]);
     }
   });
 
