@@ -747,6 +747,7 @@ export type RaisonDuRefus =
   | { motif: 'protectionInterdite'; qui: NomDeDonnee; par: { category: 'careers' | 'plansDeCarriere'; id: string } }
   | { motif: 'campSansCompagnie' | 'groupeEngage' | 'personneTropCharge' | 'chargeSansPreneur' }
   | { motif: 'sansBienDePrix' | 'sansAllie' }
+  | { motif: 'reserveDeFocalisationCourte'; n: number; stock: number }
   | { motif: 'reserveInsuffisante'; qui: NomDeDonnee; reserve: ReserveVariee; n: number; stock: number }
   | { motif: 'membresTropCharges'; membres: readonly { qui: NomDeDonnee; porte: number; max: number }[] }
   | { motif: 'blessuresInsuffisantes'; qui: NomDeDonnee; n: number; max: number }
@@ -918,7 +919,7 @@ export type RaisonDuRefus =
       | 'unableToAct' | 'actionSpent' | 'noExtraAction' | 'actionIntacte' | 'actionDejaAchetee' | 'avantageIndividuel' | 'aucunEngageABattre' | 'movementStarted' | 'noDistraire' | 'noDressageEnCombat' | 'noDresserTarget' | 'noEmpriseTarget' | 'noCharmerTarget' | 'aucunEffraye' | 'influencePerdue' | 'noFrenzy'
       | 'noIntimiderTarget' | 'neCraintPlusCeRound' | 'noAimTarget' | 'noObservedTarget' | 'observationInterrompue' | 'noMomentum' | 'noPosteManned' | 'noRank' | 'noReserveToVent' | 'noShieldsman' | 'noTeamToAid' | 'notAVehicle'
       | 'notAVessel' | 'notAtHelm' | 'notEngaged' | 'notMounted' | 'notRoundStart' | 'mainTenue' | 'personneNAgit' | 'bouclierUtilise'
-      | 'sansCandidat' | 'sansCandidatDuContexte' | 'sansEntree' | 'effetSansGesteOffert' | 'gesteHorsCombat' | 'gesteOffertJoue' | 'sansMalusDIvresse' | 'loadoutSwapped' | 'hullHasNoBody' | 'alreadyEngaged' | 'cannotMove'
+      | 'sansCandidat' | 'sansCandidatDuContexte' | 'sansEntree' | 'effetSansGesteOffert' | 'gesteHorsCombat' | 'gesteOffertJoue' | 'prodigeDuRoundJoue' | 'sansMalusDIvresse' | 'loadoutSwapped' | 'hullHasNoBody' | 'alreadyEngaged' | 'cannotMove'
       | 'prone' | 'cannotRun' | 'courseDejaCourue' | 'encercle' | 'grappleResolved' | 'frappeEnAttente' | 'formationBloquee' | 'sansSortDissipable' | 'horsDIssue' | 'retenuAuCombat' | 'esquiveInterdite' | 'aucunPassageBas' | 'accule' | 'aucunGouffre' }
   | { motif: 'mouvementEpuise' | 'mouvementEntrelace' | 'nonPilote' | 'montureEmportee' | 'actionDeLaMonturePrise' | 'montureASonTour' | 'approcheNonArmee' | 'cibleDeSonCamp'; qui: NomDeDonnee }
   | { motif: 'tropHaut' | 'tropBas'; qui: NomDeDonnee; metres: number }

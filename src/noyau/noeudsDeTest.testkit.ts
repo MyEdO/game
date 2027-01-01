@@ -65,6 +65,7 @@ export const KIND_PAR_FICHIER: Record<string, EffectSourceKind> = {
   'jauges.json': 'jauge',
   'reglesOptionnelles.json': 'regleOptionnelle',
   'voies-de-deplacement.json': 'voieDeDeplacement',
+  'petits-prodiges.json': 'petitProdige',
 };
 
 /** NATURE de source des familles dont chaque RANGÉE est l'entité porteuse de ses `FlowTest`. */

@@ -336,6 +336,7 @@ import {
 import { refusHorsDEtatDAgir } from './refusDuTour';
 import { garanti } from '../lib/garanti';
 import { GENRE_DU_HEROS } from '../lib/idDeHerosDuRoster';
+import { apprendreLeProdige } from '../engine/petitsProdiges';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { campOf, followsCharacterRules } from '../engine/relations';
 import { nomDe } from '../engine/nom';
@@ -860,7 +861,7 @@ export function donnerDesPx(get: Get, set: Set, possessionUid: string, montant: 
   depenserPx(get, set, [maitre.id, possessionUid], (c) => ({ ...c, xp: (c.xp ?? 0) + (c.id === possessionUid ? montant : -montant) }), undefined);
 }
 
-type VerbeDAchatDeProgression = 'acheterLaCaracteristique' | 'acheterLaCompetence' | 'acheterLeTalent' | 'quitterLeTalent' | 'acheterLeTrait' | 'acheterLeSort' | 'entrainerLaMainSecondaire' | 'changerDeCarriere';
+type VerbeDAchatDeProgression = 'acheterLaCaracteristique' | 'acheterLaCompetence' | 'acheterLeTalent' | 'quitterLeTalent' | 'acheterLeTrait' | 'acheterLeSort' | 'apprendreLeProdige' | 'entrainerLaMainSecondaire' | 'changerDeCarriere';
 
 export type GesteDAchatDeProgression<V extends VerbeDAchatDeProgression = VerbeDAchatDeProgression> = {
   [K in V]: { verbe: K; args: Parameters<ActionsDuNoyau[K]> };
@@ -902,6 +903,12 @@ function resoudreAchatDeProgression(s: EtatDAvancement, heros: Combatant, geste:
       return { heros: { ...heros, xp: (heros.xp ?? 0) - offre.cost, traits: [...(heros.traits ?? []), { id: trait }] }, cout: offre.cost, trait };
     }
     case 'acheterLeSort': return resoudreAchatDuSort(s, heros, geste.args[1], opts);
+    case 'apprendreLeProdige': {
+      const apres = { ...heros };
+      const prodige = geste.args[1];
+      if (!apprendreLeProdige(apres, prodige, catalogueDu(s))) return { refus: { motif: 'offreAbsente', action: dataLabel(refLabel('petitsProdiges', { id: prodige }, undefined, catalogueDu(s))) } };
+      return { heros: apres, cout: 0, acquis: faitDAcquis(apres, { quoi: 'prodige', prodige: { id: prodige } }, false) };
+    }
     case 'changerDeCarriere': return resoudreChangementDeCarriere(s, heros, geste.args[1], geste.args[2], geste.args[3]);
   }
 }
@@ -943,6 +950,7 @@ export function jouerAchatDeProgression(get: Get, set: Set, geste: GesteDAchatDe
       case 'quitterLeTalent': return { entite: { kind: 'talent', id: geste.args[1].id }, libelle: refLabel('talents', geste.args[1], undefined, cat) };
       case 'acheterLeTrait': return { entite: { kind: 'trait', id: geste.args[1] } };
       case 'acheterLeSort': return { entite: { kind: 'sort', id: geste.args[1] } };
+      case 'apprendreLeProdige': return { entite: { kind: 'petitProdige', id: geste.args[1] } };
       case 'entrainerLaMainSecondaire': return { libelle: t('ecran.acquis.main') };
       case 'changerDeCarriere': return { libelle: careerLabelFor({ career: geste.args[1], appearance: porteurParId(get(), geste.args[0])?.appearance }, cat) };
     }
@@ -2571,6 +2579,7 @@ export function creerActionsDuGroupe(get: Get, set: Set) {
     quitterLeTalent: (heroId, talent) => void jouerAchatDeProgression(get, set, { verbe: 'quitterLeTalent', args: [heroId, talent] }),
     entrainerLaMainSecondaire: (heroId) => void jouerAchatDeProgression(get, set, { verbe: 'entrainerLaMainSecondaire', args: [heroId] }),
     acheterLeSort: (heroId, sort) => void jouerAchatDeProgression(get, set, { verbe: 'acheterLeSort', args: [heroId, sort] }),
+    apprendreLeProdige: (heroId, prodige) => void jouerAchatDeProgression(get, set, { verbe: 'apprendreLeProdige', args: [heroId, prodige] }),
     acheterLaComposante: (heroId, spellId) => acheterLaComposante(get, set, heroId, spellId),
     nourrirLObjet: (uid, nourrir) => nourrirLObjet(get, set, uid, nourrir),
     libererLOccupant: (uid) => libererLOccupant(get, set, uid),

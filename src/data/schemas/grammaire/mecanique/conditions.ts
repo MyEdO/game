@@ -109,6 +109,7 @@ export const relationOrCampSchema = enumNomme({
   groupe: 'du groupe (joueur)',
   neutre: 'neutre (PNJ)',
   ennemis: 'des ennemis',
+  blesse: 'blessé par l’autre dans la rencontre',
 });
 
 /** Donnée FIXE d'un acteur, comparable par la Condition `compare` (`ActorField`, `engine/flowCore`).

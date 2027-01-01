@@ -295,6 +295,8 @@ export interface FicheDuPorteur {
   talents: TalentDeLaFiche[];
   sorts: EntreeDeLaFiche[];
   prieres: EntreeDeLaFiche[];
+  /** Ses petits prodiges (`Combatant.prodiges`). ADE3 79 l.13 */
+  prodiges: EntreeDeLaFiche[];
   /** Son dieu (`culteDe`), ses Points de Péché, les commandements que le jeu lui reconnaît, chacun à son prix, ses actes de
    *  pénitence, si l'un d'eux a déjà valu cette semaine, et ce que lèveront les Pénitences qu'il doit, chacun au nombre
    *  qu'il en reste ; `null` sans dieu. LDB 40 l.25-31, l.75-85, l.95 */
@@ -648,6 +650,7 @@ export function ficheDuCombattant(c: Combatant, nom: NomDIndividu, cat: Catalogu
     })),
     sorts: entreesDeSorts(c, false, cat),
     prieres: entreesDeSorts(c, true, cat),
+    prodiges: (c.prodiges ?? []).map((id) => ({ ...renvoyable('petitsProdiges', id, refLabel('petitsProdiges', { id }, undefined, cat), cat), desc: entreeDe('petitsProdiges', id, cat)?.desc ?? null })),
     foi: foiDe(c, now, cat),
     possessions,
     mentions: mentionsParNature(c.mentions ?? []).map(({ nature, titre, mentions }) => ({ nature, titre, mentions: mentions.map((m) => ({ libelle: m.label, nombre: m.nombre })) })),

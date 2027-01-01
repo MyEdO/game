@@ -216,7 +216,7 @@ export function reglesIgnorees(
 ): ReadonlySet<NonNullable<CombatFeature['reglesIgnorees']>[number]> {
   const groupe = arme && entreeDe('weaponGroups', groupeDeLArme(arme, cat), cat);
   const deLArme = (arme && entreeDe('trappings', arme.trappingId, cat)?.reglesIgnorees) ?? (groupe?.kind === 'weapon' ? groupe.reglesIgnorees : undefined);
-  return new Set([...featuresOf(c, cat).flatMap(({ def }) => def.reglesIgnorees ?? []), ...(deLArme ?? [])]);
+  return new Set([...featuresOf(c, cat).flatMap(({ def }) => def.reglesIgnorees ?? []), ...passifsPosesSur(c).flatMap((o) => (o.op === 'ignorerLesRegles' ? o.regles : [])), ...(deLArme ?? [])]);
 }
 
 /** Tireur embusqué (LDB 10) : ajuste le modificateur `mod` de la bande de portée `band`. */

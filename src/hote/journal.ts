@@ -1483,6 +1483,7 @@ export function nomDeLAcquis(a: Acquis): string {
     case 'competence': return refLabel('skills', a.competence);
     case 'talent': case 'talentQuitte': return refLabel('talents', a.talent);
     case 'sort': return refLabel('spells', a.sort);
+    case 'prodige': return refLabel('petitsProdiges', a.prodige);
     case 'main': return t('ecran.bilan.main');
     case 'maitrise': case 'palier': return a.objet.nom;
     case 'carriere': case 'passage': return a.carriere.nom;
@@ -1501,6 +1502,7 @@ function texteDAcquis(f: Extract<FaitApplique, { genre: 'acquis' }>, name: strin
     case 'talentQuitte': return t('journal.acquis.talentQuitte', { name, label: refLabel('talents', a.talent), sorts: a.sortsPerdus ? t('journal.acquis.sortsPerdus', { n: a.sortsPerdus }) : '' });
     case 'sort': return a.inclus ? t('pf.spellGranted', { name, spell: refLabel('spells', a.sort) })
       : t('journal.acquis.sort', { name, spell: refLabel('spells', a.sort), remise: a.remise ? t('pf.fragSpellDiscount', { n: a.remise }) : '' });
+    case 'prodige': return t('journal.acquis.sort', { name, spell: refLabel('petitsProdiges', a.prodige), remise: '' });
     case 'main': return t('journal.acquis.main', { name });
     case 'maitrise': return t('journal.acquis.maitrise', { name, item: a.objet.nom });
     case 'carriere': return t('journal.acquis.carriere', { name, career: a.carriere.nom, level: a.niveau });

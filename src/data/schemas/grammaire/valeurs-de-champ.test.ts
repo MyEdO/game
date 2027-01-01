@@ -615,7 +615,7 @@ const NOMMES = [
   // `grantReverseToken.sens` (#5277) : l'Avantage ou le Désavantage de Test (CRB 024 l.50-54).
   'avantage|desavantage',
   // `cout.en` d'un nœud `choix` (`grammaire/mecanique/`, #7491) : la réserve débitée. LDB 14 l.217 ; LDB 17
-  'avantage|fortune|determination|fate',
+  'avantage|fortune|determination|fate|focalisation',
   // `copierCaracteristique.contre`. DSLF 022 l.37
   'cibleDuSort',
   // `objetPerdu.tirage` (#5277, #738) : l'objet perdu d'une rangée d'événement.
@@ -623,7 +623,7 @@ const NOMMES = [
   // `sortDeLOccupant.parmi.cible` (#738) : la cible du Sort qu'essaie l'occupant d'un objet. ADE II 21 l.177
   'adversaire|adversaireBlesse',
   // `feuDuDecor.geste` (#6255) : ce que le sort fait des feux du décor. ISS 12 l.10-28
-  'allumer|eteindre|consumer',
+  'allumer|eteindre|attiser|consumer',
   // `regarde.vers` (#6255) : ce que la cible regarde. LDB 48 l.333-363
   'caster|point|feu|decor',
   // `regardDepuis.corps` (#6255) : le corps qui prête ses yeux. VDM 69 l.285-295
@@ -673,7 +673,8 @@ const NOMMES = [
   'nuit|voyage|flux|combat',
   'noise|magic',
   'soignee|ordinaire|defectueuse',
-  'soi|allie|adversaire|groupe|neutre|ennemis',
+  'symptoms|traumas|mutations',
+  'soi|allie|adversaire|groupe|neutre|ennemis|blesse',
   'target|caster|victime',
   // `giveTrapping.provenance` (#6255) : de qui ou de quoi vient l'objet donné. EDOC 104 l.102 ; DSLF 079 l.25
   'target|nature',

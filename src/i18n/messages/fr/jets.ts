@@ -512,6 +512,8 @@ export const jets = {
   'opt.parmi': '{option} : {entree}',
   'opt.devier': 'Dévier : l’armure perd 1 PA, la Blessure critique est ignorée',
   'opt.subir': 'Subir la Blessure critique',
+  'opt.subirLeJet': 'Subir le jet',
+  'opt.payerLesDR': 'Payer {n} DR de Focalisation',
   'opt.piegerLame': 'Piéger la lame',
   'opt.piegerEtBriserLaLame': 'Piéger la lame et tenter de la briser',
   'opt.saisirLaLame': 'Piéger la lame et la saisir au vol',

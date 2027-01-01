@@ -50,7 +50,7 @@ function etatDuGroupe(net: Partial<NetState>): EtatDeJeu {
 type VerbeDuProprietaire = ActionDeClasse<'invité'>;
 /** Chaque verbe de ce que possède un héros, et la cible de Bruna qu'il désigne en 1ᵉʳ argument. */
 const CIBLE_DE_BRUNA: Readonly<Partial<Record<VerbeDuProprietaire, string>>> = {
-  acheterLaCaracteristique: BRUNA.id, acheterLaCompetence: BRUNA.id, acheterLeTalent: BRUNA.id, acheterLeTrait: BRUNA.id, acheterLeSort: BRUNA.id,
+  acheterLaCaracteristique: BRUNA.id, acheterLaCompetence: BRUNA.id, acheterLeTalent: BRUNA.id, acheterLeTrait: BRUNA.id, acheterLeSort: BRUNA.id, apprendreLeProdige: BRUNA.id,
   acheterLaComposante: BRUNA.id, prendreDansSesPoches: BRUNA.id, designerLeCreneau: BRUNA.id, changerDeCarriere: BRUNA.id, ecrireLHistorique: BRUNA.id, tirerLaDestinee: BRUNA.id, tirerSurLaFiche: BRUNA.id,
   rompreLaFaveur: BRUNA.id, creerLaPanoplie: BRUNA.id, supprimerLaPanoplie: BRUNA.id, garnirLaPanoplie: BRUNA.id,
   prendreLaPanoplie: BRUNA.id,

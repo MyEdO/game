@@ -48,7 +48,7 @@ import {
   formuleSansTirageSchema,
   messageDeTermeDeJet,
 } from '../valeurs/formules';
-import { hitLocationSchema, matiereDObjetSchema, metalOuGemmeSchema } from '../valeurs/armure';
+import { hitLocationSchema, matiereDArmureSchema, matiereDObjetSchema, metalOuGemmeSchema } from '../valeurs/armure';
 import { proseNommee } from '../prose';
 import { graviteSchema, issueDuDelitSchema } from '../justice';
 import { hauteurDeChuteSchema } from '../hauteurDeChute';
@@ -169,6 +169,7 @@ import {
   groupeDeLEffetSchema,
   META_DU_GROUPE_DE_L_EFFET,
   encParRoundSchema,
+  mauxTusSchema,
 } from './valeursDOp';
 import { opModificateurDActiviteSchema, opVivresGatesSchema } from './opsDActivite';
 import {
@@ -855,6 +856,8 @@ export const DECLARATIONS_D_OPS = {
     noDeviation: z.boolean().optional(),
     /** Aux seules Localisations que l’armure du porteur couvre à la pose. DPG 34 l.451 */
     surLArmure: z.literal(true).optional(),
+    /** L’armure portée de cette seule matière. ADE3 80 l.15 ; ADE3 84 l.7 */
+    armure: matiereDArmureSchema.optional(),
     /** PA qui ne valent que contre ce type d'attaque (« contre les Attaques de Corps à corps », LDB 48 l.134). */
     attackType: genreDArmeSchema.optional(),
     /** CRB 071 l.229 */
@@ -862,7 +865,7 @@ export const DECLARATIONS_D_OPS = {
     /** HEPG 42 l.49 */
     nonCumules: z.literal(true).optional(),
     ...CHAMPS_D_ECHEANCE,
-  }).refine(uneSeuleEcheance, ECHEANCE_UNIQUE).refine((o) => !o.surLArmure || o.localisation === undefined, { path: ['surLArmure'], message: 'Les PA de l’armure portée vont à toutes ses Localisations.' }), { ...META_D_ECHEANCE, op: { label: "opération"  }, surLArmure: { label: "à l’armure portée" }, localisation: { label: "localisation"  }, amount: { label: "PA (±)" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, noDeviation: { label: "sans déviation" }, matiere: { label: 'contre une arme de cette matière' }, attackType: { label: "contre les attaques" }, nonCumules: { label: "non cumulés aux PA portés", hint: "Le plus haut des deux vaut à chaque Localisation" } }),
+  }).refine(uneSeuleEcheance, ECHEANCE_UNIQUE).refine((o) => !o.surLArmure || o.localisation === undefined, { path: ['surLArmure'], message: 'Les PA de l’armure portée vont à toutes ses Localisations.' }).refine((o) => !o.armure || !!o.surLArmure, { path: ['armure'], message: 'La matière est celle de l’armure portée.' }), { ...META_D_ECHEANCE, op: { label: "opération"  }, surLArmure: { label: "à l’armure portée" }, armure: { label: 'de cette matière', hint: 'Absente : toute armure portée' }, localisation: { label: "localisation"  }, amount: { label: "PA (±)" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, noDeviation: { label: "sans déviation" }, matiere: { label: 'contre une arme de cette matière' }, attackType: { label: "contre les attaques" }, nonCumules: { label: "non cumulés aux PA portés", hint: "Le plus haut des deux vaut à chaque Localisation" } }),
   /** CRB 071 l.408 */
   retirerLIvresse: nommerChamps(z.strictObject({ op: z.literal('retirerLIvresse') }), { op: { label: "opération" } }),
   /** `penitenceAchevee` — une Pénitence que la cible achève (`acheverUnePenitence`). LDB 40 l.75-85, l.95 */
@@ -1379,10 +1382,11 @@ export const DECLARATIONS_D_OPS = {
    *  (`noyau/feuDuDecor.ts`) ; `max` : ceux dont la lumière porte à ce rayon au plus ; `portes` : les flammes nues tenues aussi, et avec `abritees` celles des lanternes (VDM 49 l.28) ;
    *  `inextinguible` : le feu qui brûle est tenu pour la durée du sort (`BattleZone.feuTenu`), ou s'éteint même tenu ;
    *  `consumer` : les Influences corruptrices d'Exposition `influence` au plus brûlent, portées, posées ou de la scène.
-   *  LDB 48 l.294 ; VDM 63 l.13-21, l.172-182 ; ISS 12 l.10-28 */
+   *  `attiser` : sa lumière porte d'un cran plus loin, et qui se tient au contact s'enflamme.
+   *  LDB 48 l.294 ; VDM 63 l.13-21, l.172-182 ; ISS 12 l.10-28 ; ADE3 82 l.7 */
   feuDuDecor: nommerChamps(z.strictObject({
     op: z.literal('feuDuDecor'),
-    geste: enumNomme({ allumer: 'allumer', eteindre: 'éteindre', consumer: 'consumer la corruption' }),
+    geste: enumNomme({ allumer: 'allumer', eteindre: 'éteindre', attiser: 'attiser', consumer: 'consumer la corruption' }),
     influence: exposureLevelSchema.optional(),
     max: z.number().min(1).optional(),
     portes: z.literal(true).optional(),
@@ -2124,11 +2128,23 @@ export const DECLARATIONS_D_OPS = {
   detourneDeLAuteur: nommerChamps(z.strictObject({ op: z.literal('detourneDeLAuteur'), connu: z.string().min(1).optional(), effet: effetDurableSchema.optional(), jusquALaChute: z.literal(true).optional(), avertit: z.literal(true).optional(), sansEcheance: z.literal(true).optional(), manoeuvre: ref('maneuver').optional(), finDeRencontre: z.literal(true).optional(), permises: formulaSchema.optional() }), {
     op: { label: 'opération' }, connu: { label: 'personne connue désignée', hint: 'Vide : l’auteur', texte: { regime: 'technique' } }, effet: { label: 'effet durable' }, jusquALaChute: { label: 'prend fin quand tombe sa nouvelle cible' }, avertit: { label: 'l’en avertit une fois, puis le laisse faire' }, sansEcheance: { label: 'jusqu’à ce qu’il soit levé' }, manoeuvre: { label: 'par cette seule manœuvre' }, finDeRencontre: { label: 'prend fin avec la rencontre' }, permises: { label: 'attaques encore permises', hint: 'Vide : aucune', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } },
   }),
-  /** `inattaquable` — passif : aucune attaque de qui est des `groupes` ne prend le porteur pour cible (`inattaquable`, `engine/conditions.ts`) ; une
-   *  zone le couvre encore. MSR 54 l.183 */
-  inattaquable: nommerChamps(z.strictObject({ op: z.literal('inattaquable'), groupes: refs('groupe', { min: 1, sousListe: CIBLE_D_APPARTENANCE }) }), {
-    op: { label: 'opération' }, groupes: { label: 'pour ces Groupes', texte: { regime: 'technique' } },
+  /** `inattaquable` — passif : aucune attaque de qui est des `groupes`, ou de quiconque sans eux, ne prend le porteur pour cible (`inattaquable`,
+   *  `engine/conditions.ts`) ; une zone le couvre encore. `sansEsprit` : qui a une Intelligence passe outre ; `saufRiposte` : ceux que le porteur
+   *  a attaqués ce Round aussi ; `siAutreCible` : tant qu'un autre de ses adversaires se tient aussi près (`detourneDe`, `engine/engagement.ts`).
+   *  MSR 54 l.183 ; ADE3 81 l.15 ; ADE3 87 l.11 */
+  inattaquable: nommerChamps(z.strictObject({
+    op: z.literal('inattaquable'), groupes: refs('groupe', { min: 1, sousListe: CIBLE_D_APPARTENANCE }).optional(),
+    sansEsprit: z.literal(true).optional(), saufRiposte: z.literal(true).optional(), siAutreCible: z.literal(true).optional(),
+  }).refine((o) => !!o.groupes || !!o.siAutreCible, { path: ['groupes'], message: 'Inattaquable l’est pour des Groupes, ou tant qu’une autre cible s’offre.' }), {
+    op: { label: 'opération' }, groupes: { label: 'pour ces Groupes', hint: 'Vide : pour tous', texte: { regime: 'technique' } },
+    sansEsprit: { label: 'sauf qui a une Intelligence' }, saufRiposte: { label: 'sauf qui le porteur attaque', hint: 'Dans le Round' },
+    siAutreCible: { label: 'tant qu’une autre cible est aussi proche' },
   }),
+  /** `ignorerLesRegles` — passif : les lignes des `regles` chiffrées ne s'appliquent pas au porteur (`reglesIgnorees`). ADE3 87 l.15 */
+  ignorerLesRegles: nommerChamps(z.strictObject({ op: z.literal('ignorerLesRegles'), regles: refs('regle', { min: 1 }) }), { op: { label: 'opération' }, regles: { label: 'règles ignorées', texte: { regime: 'technique' } } }),
+  /** `taireLesMaux` — ce que les `maux` de la cible émettent ne joue pas le temps de l'effet (`suspendSource`, sans id : toute la catégorie).
+   *  ADE3 81 l.15 ; ADE3 86 l.15 */
+  taireLesMaux: nommerChamps(z.strictObject({ op: z.literal('taireLesMaux'), maux: z.array(mauxTusSchema).min(1) }), { op: { label: 'opération' }, maux: { label: 'maux tus' } }),
   /** `retraitDiffere` — passif : le porteur garde l'État `etat` la première fois qu'il devrait le perdre après chaque gain
    *  (`retirerLEtat`). CRB 115 l.62 ; ZI 47 l.169 */
   retraitDiffere: nommerChamps(z.strictObject({ op: z.literal('retraitDiffere'), etat: ref('etat') }), { op: { label: 'opération' }, etat: { label: 'État' } }),
@@ -2142,15 +2158,17 @@ export const DECLARATIONS_D_OPS = {
    *  de ses `skills`, hors de `sauf`, ou du contexte `ouContexte`. HEPG 47 l.175, l.181 */
   reussiteDOffice: nommerChamps(z.strictObject({
     op: z.literal('reussiteDOffice'), skills: refs('skill', { min: 1 }).optional(), contre: refs('skill', { min: 1 }).optional(),
+    /** Les Tests qui résistent à l'une de ces menaces (`FlowTest.menace`). ADE3 85 l.11 */
+    menaces: listeSansCle(z.array(z.lazy(() => menaceSchema)).min(1)).optional(),
     when: z.lazy((): z.ZodType<ConditionDuTest> => conditionDuTestSchema).optional(),
     prochainTest: nommerChamps(z.strictObject({ dr: formulaSchema, sauf: listeSansCle(z.array(refOuSpec('skill')).min(1)).optional(), ouContexte: contexteDeTestSchema.optional() }), {
       dr: { label: 'DR de la réussite', texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } },
       sauf: { label: 'sauf ces Compétences' }, ouContexte: { label: 'ou un Test de ce contexte' },
     }).optional(),
-  }).refine((o) => o.skills || o.contre, { path: ['skills'], message: 'Une réussite d’office nomme les Compétences qu’elle teste, ou celles auxquelles elle s’oppose.' })
-    .refine((o) => !o.prochainTest || (o.skills && !o.contre && !o.when), { path: ['prochainTest'], message: 'Le prochain Test réussi d’office se dit par ses Compétences (`skills`) seules.' }), {
+  }).refine((o) => o.skills || o.contre || o.menaces, { path: ['skills'], message: 'Une réussite d’office nomme les Compétences qu’elle teste, celles auxquelles elle s’oppose, ou les menaces auxquelles elle résiste.' })
+    .refine((o) => !o.prochainTest || (o.skills && !o.contre && !o.when && !o.menaces), { path: ['prochainTest'], message: 'Le prochain Test réussi d’office se dit par ses Compétences (`skills`) seules.' }), {
     op: { label: "opération" }, skills: { label: "Compétences", hint: 'Absentes : toutes', texte: { regime: "technique" } },
-    contre: { label: 'contre les Compétences', hint: 'Celles du Test adverse', texte: { regime: 'technique' } }, when: { label: 'quand', hint: 'Absent : à tout Test de sa portée' }, prochainTest: { label: 'au prochain Test seulement' },
+    contre: { label: 'contre les Compétences', hint: 'Celles du Test adverse', texte: { regime: 'technique' } }, menaces: { label: 'contre les menaces', texte: { regime: 'technique' } }, when: { label: 'quand', hint: 'Absent : à tout Test de sa portée' }, prochainTest: { label: 'au prochain Test seulement' },
   }),
   /** `decalageDeMeteo` — passif : ce que le porteur ajoute à chaque dé des tables de météo, en mer comme à terre
    *  (`decalageDeMeteoDesVoyageurs`, `noyau/compagnies.ts`). HEPG 46 l.73 */

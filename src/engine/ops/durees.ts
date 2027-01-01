@@ -67,7 +67,7 @@ import { oublierLeSort, retenirLeSort, sortsDeToutDomaine } from '../grimoire';
 import { refLabel as libelleDeRef } from '../../data/schemas/catalogue/libelles';
 import { entreeDe } from '../../data/schemas/catalogue/catalogue';
 
-type OpDePassifPorte = OpDe<'sansDefense' | 'conditionWard' | 'assiseFerme' | 'localisationAbsente' | 'severiteSubie' | 'mitigateIncoming' | 'paliersDeCharge' | 'deuxJets' | 'offTerrainMod' | 'psychDevient' | 'gainMultiplie' | 'visionNocturne' | 'bonusMod' | 'grantCareerTalent' | 'fuiteSansRiposte' | 'retraitDiffere' | 'reserveFermee' | 'etatTenace' | 'reserveDeChance' | 'relanceImposee' | 'restriction' | 'tourImpose' | 'detourneDeLAuteur' | 'inattaquable' | 'drDeFocalisationDouble' | 'relanceTenue' | 'fouleComptee' | 'avantageCompte' | 'jaugeSurete' | 'incomingAttackMod' | 'incomingTestMod' | 'sequelleRefusee' | 'coupsDetournes' | 'caracteristiqueNulle'>;
+type OpDePassifPorte = OpDe<'sansDefense' | 'conditionWard' | 'assiseFerme' | 'localisationAbsente' | 'severiteSubie' | 'mitigateIncoming' | 'paliersDeCharge' | 'deuxJets' | 'offTerrainMod' | 'psychDevient' | 'gainMultiplie' | 'visionNocturne' | 'bonusMod' | 'grantCareerTalent' | 'fuiteSansRiposte' | 'retraitDiffere' | 'reserveFermee' | 'etatTenace' | 'reserveDeChance' | 'relanceImposee' | 'restriction' | 'tourImpose' | 'detourneDeLAuteur' | 'inattaquable' | 'ignorerLesRegles' | 'drDeFocalisationDouble' | 'relanceTenue' | 'fouleComptee' | 'avantageCompte' | 'jaugeSurete' | 'incomingAttackMod' | 'incomingTestMod' | 'sequelleRefusee' | 'coupsDetournes' | 'caracteristiqueNulle'>;
 const porterLePassif = (o: OpDePassifPorte, { target, ctx, cat, sujets, appliquer }: ApplicationDOps) => {
   const bornee = o.op === 'tourImpose' && o.geste !== 'errer' && o.geste !== 'fuir' ? o : undefined;
   const duree: Duration = o.op === 'avantageCompte' && o.auProchainTour ? jusquALaFinDuTourDe(target.id) : o.op === 'detourneDeLAuteur' && o.sansEcheance ? { scale: 'permanent' } : dureeDeclaree(bornee ?? {}, ctx, sujets, durationFromCtx(ctx));
@@ -248,6 +248,12 @@ export const OPS_DE_LA_DUREE = {
   tourImpose: porterLePassif,
   detourneDeLAuteur: porterLePassif,
   inattaquable: porterLePassif,
+  ignorerLesRegles: porterLePassif,
+  taireLesMaux: (o, { target, ctx, appliquer }) => {
+    const duree = durationFromCtx(ctx);
+    for (const category of o.maux) suspendSource(target, { category }, duree, nomDeSource(ctx));
+    appliquer(o, duree);
+  },
   drDeFocalisationDouble: porterLePassif,
   relanceTenue: porterLePassif,
   fouleComptee: porterLePassif,

@@ -113,6 +113,7 @@ import {
   valeurSurincantee,
 } from './overcast';
 import { politiqueDIncantation, reserveGardeeParTest } from './politiqueDIncantation';
+import { aPayeUnProdige } from './petitsProdiges';
 import { featuresOf, chaosDomainOf, estMagieDuChaos } from './combatFeatures/dispatch';
 import { isPrayerFamily } from './combatFeatures/types';
 import {
@@ -745,9 +746,9 @@ export const reserveAGarder = (c: Combatant, reserveTenue: TenueDeLaReserve | un
   reserveGardeeParTest(cat) && (c.focus?.dr ?? 0) > 0 && reserveTenue !== 'focalisation';
 
 /** Sous `magie-vdm-incantation`, une Action de ce Tour a-t-elle fait autre chose que servir la réserve de `c` : une Action close
- *  (`rompue`), ou celle en cours, dépensée (`actionDepensee`) sans la tenir (`reserveTenue`) ? VDM 10 l.139 */
+ *  (`rompue`), ou celle en cours, dépensée (`actionDepensee`) sans la tenir (`reserveTenue`), et sans petit prodige payé ? VDM 10 l.139 ; ADE3 79 l.7 */
 export function focalisationRompueParLeTour(c: Combatant, actionDepensee: boolean, reserveTenue: TenueDeLaReserve | undefined, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return reserveAEvacuer(c, cat) && (reserveTenue === 'rompue' || (actionDepensee && !reserveTenue));
+  return reserveAEvacuer(c, cat) && !aPayeUnProdige(c) && (reserveTenue === 'rompue' || (actionDepensee && !reserveTenue));
 }
 
 /** Réserve de Focalisation de `c` que le lancement de `spell` consomme : en points de NI (LDB 46 l.135, illimitée une fois

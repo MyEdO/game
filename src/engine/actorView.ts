@@ -80,6 +80,7 @@ export function buildActorView(c: Combatant | undefined, cat: Catalogue = catalo
     horsDeSonTerrain: c.offTerrain === true,
     ...(c.bodyShape ? { forme: c.bodyShape } : {}),
     ...(c.dosesDuJour ? { dosesDuJour: c.dosesDuJour } : {}),
+    ...(c.blessePar ? { blessePar: c.blessePar } : {}),
   };
   const vue = immediats as ActorView;
   champParesseux(vue, 'chars', () => caracteristiquesEffectives(c, cat));

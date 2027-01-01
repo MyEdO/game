@@ -232,6 +232,8 @@ export const TYPES = {
   artefact: { espace: 'artefacts.json', catalogue: 'genres d’artefact' },
   // ADE II 21 l.167 ; MyEdO/game#738
   astre: { espace: 'astres.json', catalogue: 'astres' },
+  // ADE3 79 l.7-15 ; MyEdO/game#5966
+  petitProdige: { espace: 'petits-prodiges.json', catalogue: 'petits prodiges' },
   // #5599
   doctrine: { espace: 'doctrines.json', catalogue: 'doctrines de combat' },
   serviceDeLieu: { espace: 'lieux-services.json', catalogue: 'services de lieu' },

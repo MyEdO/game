@@ -94,7 +94,7 @@ import { t } from '../i18n';
 import { type Applique, type DureeDuFait, type FaitDAvantage, type FaitDEtat, type MitigationDesBlessures, entreeDeFait, sourceDuLot } from './faits';
 import { campOf, estUnHeros } from './relations';
 import { groupAdvantage } from './advantagePool';
-import { bonusDe, effectPool, poolDeNonCumul, retenirParPool, blessuresDeFeu, blessuresReconciliees } from './characteristics';
+import { bonusDe, caracteristiqueAbsente, effectPool, poolDeNonCumul, retenirParPool, blessuresDeFeu, blessuresReconciliees } from './characteristics';
 import { estDeFeu, typesDeLArme } from './typesDeDegats';
 import { DE_CENT, DE_DIX, type DiceSpec } from './dice';
 import { trouveDans } from './milieux';
@@ -2355,10 +2355,16 @@ export function isOutOfAction(c: Combatant, cat: Catalogue = catalogueDuProcessu
   return c.outOfRencontre === true || !!c.mortEnSuspens || estTerrasse(c, cat);
 }
 
+/** Le passif `inattaquable` de `c` vaut-il devant `par` : de ses Groupes, sans Intelligence, hors de ceux que `c` a attaqués ce Round, chacun s'il le
+ *  dit. MSR 54 l.183 ; ADE3 81 l.15 */
+export const epargneDe = (op: Extract<GameOp, { op: 'inattaquable' }>, c: Combatant, par: Combatant, cat: Catalogue): boolean =>
+  (!op.groupes || op.groupes.some((g) => groupMatch(g, groupesDe(par, cat), cat))) && !(op.sansEsprit && !caracteristiqueAbsente(par, 'intelligence', cat))
+  && !(op.saufRiposte && c.attackedThisRound?.includes(par.id));
+
 /** Nulle attaque de `par` ne peut prendre `c` pour cible : un Trait le dit, son temps est suspendu, ou un passif l'en garde (op
  *  `inattaquable`). VDM 57 l.199 ; ADE3 47 l.57 ; MSR 54 l.183 */
 export const inattaquable = (c: Combatant, par: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean => traitCapability(c.traits, 'inattaquable', cat) || tempsSuspendu(c)
-  || passifsSubis(c, cat).some(({ op }) => op.op === 'inattaquable' && op.groupes.some((g) => groupMatch(g, groupesDe(par, cat), cat)));
+  || passifsSubis(c, cat).some(({ op }) => op.op === 'inattaquable' && !op.siAutreCible && epargneDe(op, c, par, cat));
 
 /** `x` peut-il prendre `cible` pour cible d'une attaque : un adversaire en jeu (`campOf`), ou un combattant que vise sa pulsion
  *  (`pulsion` : `ciblesDePulsion`), qu'aucune capacité ne rend inattaquable et qu'il aperçoit (`apercoit`). LDB 21 l.21 ; VDM 57 l.199 */
@@ -2384,6 +2390,7 @@ export function basculerHorsDeCombat<T>(c: Combatant, auteur: string | null, ges
     c.soinRencontreUtilise = false;
     if (c.perteDePBDansLaRencontre === false) c.perteDePBDansLaRencontre = true;
   }
+  if (pb != null && c.wounds.current < pb && auteur && auteur !== c.id && !c.blessePar?.includes(auteur)) c.blessePar = [...(c.blessePar ?? []), auteur]; // ADE3 81 l.11
   if (!avant && (isOutOfAction(c, cat) || (pb != null && pb > 0 && c.wounds.current <= 0))) c.misHorsDeCombatPar = auteur ?? (pb != null && pb <= 0 ? c.misHorsDeCombatPar ?? null : null);
   if (pb != null && pb > 0 && c.wounds.current <= 0) c.reduitAZero = source ? { source: structuredClone(source) } : {}; // #2097
   return issue;

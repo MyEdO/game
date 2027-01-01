@@ -152,6 +152,8 @@ export const MATRICE_DES_OPS_POSEES: readonly CasDOpPosee[] = [
   { nom: 'charDamage', ops: [{ op: 'charDamage', amount: { bonusOf: 'force-mentale' }, characteristic: 'endurance' }], attendus: () => unique({ op: 'charDamage', amount: 4, characteristic: 'endurance' }) },
   { nom: 'grantNaturalWeapon', ops: [{ op: 'grantNaturalWeapon', label: 'Griffes', damage: { bonusOf: 'force-mentale' } }], attendus: () => unique({ op: 'grantNaturalWeapon', label: 'Griffes', damage: 4 }) },
   { nom: 'castWard', ctx: { issue: issueDeMarge(4) }, ops: [{ op: 'castWard', radiusM: 4, mod: -20, parDR: { every: 2, formule: 1 } }], attendus: () => unique({ op: 'castWard', radiusM: 6, mod: -20 }) },
+  { nom: 'ignorerLesRegles', ctx: PENDANT_3_ROUNDS, ops: [{ op: 'ignorerLesRegles', regles: ['espace-clos'] }], attendus: () => unique({ op: 'ignorerLesRegles', regles: ['espace-clos'] }, { rounds: 3 }) },
+  { nom: 'taireLesMaux', ctx: PENDANT_3_ROUNDS, ops: [{ op: 'taireLesMaux', maux: ['mutations'] }], attendus: () => unique({ op: 'taireLesMaux', maux: ['mutations'] }, { rounds: 3 }) },
   { nom: 'inattaquable', ctx: PENDANT_3_ROUNDS, ops: [{ op: 'inattaquable', groupes: ['mort-vivant'] }], attendus: () => unique({ op: 'inattaquable', groupes: ['mort-vivant'] }, { rounds: 3 }) },
   { nom: 'attackWardFM', ops: [{ op: 'attackWardFM', difficulty: 'accessible' }], attendus: () => unique({ op: 'attackWardFM', difficulty: 'accessible' }) },
   {

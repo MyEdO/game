@@ -391,6 +391,22 @@ export const CATEGORIES_MAGIE = {
       ),
     }, cat)),
   },
+  petitsProdiges: {
+    label: 'codex.fiche.petitsProdiges', genre: 'codex.genre.petitsProdiges', group: 'magie',
+    // ADE3 79 l.7-15
+    build: (bibliotheque, cat) => collectionDuCatalogue('petitsProdiges', cat).map((p) => depuisEnveloppe(p, {
+      group: refLabelAuCatalogue('domains', p.domain, undefined, cat),
+      meta: facts(
+        fact(tr('codex.fiche.prixEnDr'), p.geste ? String(p.geste.dr) : tr('codex.fiche.prixEnDr.auChoix')),
+        fact(tr('codex.fiche.coutDuGeste'), p.geste ? tr(`codex.op.gesteOffert.${p.geste.cout ?? 'action'}`) : null),
+      ),
+      sections: () => sections(
+        spellFlowSection(p.geste?.flow, ETATS_DU_CODEX, undefined, cat),
+        effectsSection(p.effects, ETATS_DU_CODEX, tr('codex.fiche.effetsDeclenches'), cat),
+        ...reverseSections('petitsProdiges', p.id, bibliotheque, cat),
+      ),
+    }, cat)),
+  },
   spells: {
     label: 'codex.fiche.sorts', genre: 'codex.genre.sorts', group: 'magie',
     build: (bibliotheque, cat) => collectionDuCatalogue('spells', cat).map((s) => {

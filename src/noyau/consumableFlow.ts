@@ -44,6 +44,7 @@ import type { Applique } from '../engine/faits';
 import { entiteDAction } from './combatLog';
 import { catalogueDu } from '../engine/catalogueDu';
 import { testDeSoinDe } from '../engine/healing';
+import { ctxDeLaDuree } from '../engine/ops/contexte';
 import { consignerLInspection, type GesteOffertPorte } from '../engine/gesteOffert';
 import { ficheDObjetPorte } from '../engine/items/naissance';
 import { retirerLesUnites } from '../engine/items/inventaire';
@@ -289,7 +290,7 @@ export function lancerLeGesteOffert(get: Get, set: SetFn, porteur: Combatant, { 
   const { gesteOffert: { flow: geste, minutes, cumul }, duration, label, source, sourceSpellId, spell } = effet;
   const { battle, gameTime } = get();
   if (coque && cumul && !coque.activeEffects?.some((e) => e.gesteOffert && memeSource(effectRef(e), ref))) (coque.activeEffects ??= []).push(structuredClone(effet));
-  if (effet.gesteOffert.viseUnEtre && cible) consignerLInspection(porteur, cible.id, effet, gameTime);
+  if (effet.gesteOffert.viseUnEtre && effet.gesteOffert.prix === undefined && cible) consignerLInspection(porteur, cible.id, effet, gameTime);
   const tenant = de === undefined ? undefined : actorIn(get(), de);
   const echeance = Math.min(minutes === undefined ? Infinity : gameTime + minutes, duration.scale === 'clock' ? duration.until : Infinity);
   const untilTime = Number.isFinite(echeance) ? echeance : undefined;
@@ -309,7 +310,7 @@ export function lancerLeGesteOffert(get: Get, set: SetFn, porteur: Combatant, { 
     get, set, target: cible ?? coque ?? porteur, caster: tenant ?? porteur, label, groupe: drinkerCtx(get(), porteur).party,
     opsCtx: {
       now: gameTime, ...(battle ? { round: battle.round } : {}), label, ...(source ? { source } : {}), ...(sourceSpellId ? { sourceSpellId } : {}), ...(spell ? { sourceSpell: spell } : {}), ...(cible ? { victime: cible } : {}),
-      ...(untilTime !== undefined ? { defaultUntilTime: untilTime } : duration.scale === 'rounds' ? { defaultDurationRounds: duration.left } : {}),
+      ...(untilTime !== undefined ? { defaultUntilTime: untilTime } : ctxDeLaDuree(duration)),
     },
   }, flow);
 }

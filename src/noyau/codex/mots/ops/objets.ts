@@ -8,7 +8,7 @@ import { t } from '../../../../i18n';
 import { estDebit, gainOuPerte, humanizeFormula, montantEnMonnaie, quantiteRemise, sansSigne } from '../nombres';
 import { libelleDeValeur } from '../../../../data/schemas/grammaire/meta';
 import { effetDurableSchema, familleDEnginSchema, genreDArmeSchema, settlementSchema } from '../../../../data/schemas/grammaire/valeurs/enums';
-import { armourBypassCategorieSchema, magieDeLArmeSchema, matiereDObjetSchema, matiereViseeSchema } from '../../../../data/schemas/grammaire/valeurs/armure';
+import { armourBypassCategorieSchema, magieDeLArmeSchema, matiereDArmureSchema, matiereDObjetSchema, matiereViseeSchema } from '../../../../data/schemas/grammaire/valeurs/armure';
 import { auDebutDeLAventure, echeance, pendant } from '../portees';
 import { designeLArgument } from '../../../../engine/flowCore';
 import { retraitsDits } from '../../../../engine/weaponDamage';
@@ -28,7 +28,7 @@ export function testDeReperageLisible(r: NonNullable<Extract<GameOp, { op: 'inap
 export const MOTS_DES_OBJETS = {
   ap: (o, cat) => {
     const { perte, n } = gainOuPerte(o.amount, cat);
-    const pa = o.surLArmure ? t('codex.op.pa.surLArmure', { n }) : o.localisation ? t(perte ? 'codex.op.pa.localisation.perd' : 'codex.op.pa.localisation', { n, loc: HIT_LOCATION_LABELS[o.localisation] }) : t(perte ? 'codex.op.pa.perd' : 'codex.op.pa', { n });
+    const pa = o.surLArmure ? t(o.armure ? 'codex.op.pa.surLArmure.matiere' : 'codex.op.pa.surLArmure', { n, ...(o.armure ? { matiere: libelleDeValeur(matiereDArmureSchema, o.armure) } : {}) }) : o.localisation ? t(perte ? 'codex.op.pa.localisation.perd' : 'codex.op.pa.localisation', { n, loc: HIT_LOCATION_LABELS[o.localisation] }) : t(perte ? 'codex.op.pa.perd' : 'codex.op.pa', { n });
     return pa + (o.attackType ? t('codex.op.pa.contre', { attaque: libelleDeValeur(genreDArmeSchema, o.attackType) }) : '')
       + (o.matiere ? t('codex.op.pa.matiere', { matiere: libelleDeValeur(matiereDObjetSchema, o.matiere) }) : '') + (o.nonCumules ? t('codex.op.pa.nonCumules') : '') + echeance(o, cat);
   },
