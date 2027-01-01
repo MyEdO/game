@@ -7,6 +7,7 @@
  */
 import type { z } from 'zod';
 import { garanti } from '../lib/garanti';
+import { memoParIdentiteEtDeps } from '../lib/memoParIdentite';
 import type { coeurSchema } from '../data/schemas/grammaire/valeurs/enums';
 import type { FauteDeDonnee } from './fauteDeDonnee';
 import type { Combatant, EffectSource } from './types';
@@ -186,21 +187,26 @@ export type EspeceDuModele = EntreeDuDataset<'species'> & { facultatifs: readonl
 
 /** L'espèce `id` telle que le modèle `cle` la joue : celle de `species.json`, les Facultatifs de son profil standard du
  *  bestiaire, ou surchargée par son entrée d'`especesCrb.json` (sans entrée : absente), ses Optional Traits compris. Une
- *  espèce du CRB n'a ni Résilience ni points supplémentaires de Destin. CRB 006 l.19-29 ; LDB 76 l.45 ; CRB 102 l.13 */
+ *  espèce du CRB n'a ni Résilience ni points supplémentaires de Destin. Une seule par espèce, modèle et entrées lues. CRB 006 l.19-29 ;
+ *  LDB 76 l.45 ; CRB 102 l.13 */
 export function especeDuModele(cle: CleDeProgression, id: string, cat: Catalogue): EspeceDuModele | undefined {
   const sp = entreeDe('species', id, cat);
   if (!sp) return undefined;
   switch (MODELES_DE_PROGRESSION[cle].especes.type) {
-    case 'ldb': return { ...sp, facultatifs: entreeDe('creatures', sp.profilStandard?.id, cat)?.optionals ?? [] };
+    case 'ldb': {
+      const profil = entreeDe('creatures', sp.profilStandard?.id, cat);
+      return especesJouees.ldb(sp, [profil], () => ({ ...sp, facultatifs: profil?.optionals ?? [] }));
+    }
     case 'crb': {
       const e = entreeDe('especesCrb', id, cat);
-      return e ? {
+      return e ? especesJouees.crb(sp, [e], () => ({
         ...sp, movement: e.movement, baseChar: e.baseChar, skills: e.skills, talents: e.talents, traits: e.traits, fate: { fate: e.fate, resilience: 0, extra: 0 },
         facultatifs: e.optionals ?? [], physique: e.physique,
-      } : undefined;
+      })) : undefined;
     }
   }
 }
+const especesJouees = { ldb: memoParIdentiteEtDeps<EntreeDuDataset<'species'>, EspeceDuModele>(), crb: memoParIdentiteEtDeps<EntreeDuDataset<'species'>, EspeceDuModele>() };
 
 /** Les postes du barème des deux éditions, dans l'ordre des modèles. */
 export const POSTES_DE_RECOMPENSE = [...Object.keys(RECOMPENSES_4E), ...Object.keys(RECOMPENSES_5E)] as PosteDeRecompense[];

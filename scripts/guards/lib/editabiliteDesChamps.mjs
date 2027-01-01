@@ -458,9 +458,9 @@ export function perimetreDeLaRacine(program, root, racine) {
   const discrimine = ({ porteur, prop, t }) =>
     (unionsDe.get(porteur) ?? []).some((branches) => {
       if (portesDe(branches, prop.name).some((autre, i) => !!autre && branches[i] !== porteur && typeDuChamp(checker, autre) !== t)) return true;
-      if (!branches.every(objet)) return false;
-      const candidates = new Set(branches.flatMap((a) => checker.getPropertiesOfType(a).map((p) => p.name).filter((nom) => dePresence(branches, nom))));
-      return candidates.size === 1 && candidates.has(prop.name);
+      if (!branches.every(objet) || !dePresence(branches, prop.name)) return false;
+      const noms = new Set(branches.flatMap((a) => checker.getPropertiesOfType(a).map((p) => p.name)));
+      return ![...noms].some((nom) => nom !== prop.name && dePresence(branches, nom));
     });
   const distincts = candidats.filter(({ champ, litteral }) => {
     const cle = cleDuChamp(champ);

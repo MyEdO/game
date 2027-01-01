@@ -42,6 +42,7 @@
 //    majuscule après elle ouvre un paragraphe (`08 - Statut.md:841`).
 import { normalize as normalizeCitation, sansBr, brEnSaut } from './normalize.ts';
 import { hash32 } from '../../../lib/hash.ts';
+import { memoParValeur } from '../../../lib/memoParIdentite.ts';
 import { ANCRE_FOLIO, FOLIO_ATTR, ancreVide, foliosRoulants } from './ancre-vide.ts';
 import { sansGlypheDeNiveau } from './glyphes-de-niveau.ts';
 
@@ -127,10 +128,10 @@ export const estNomDExtraction = (nom: string): boolean => NOM_EXTRACTION.test(n
 
 /** Numéro d'EXTRACTION porté par un nom de fichier, ou `null` — celui de l'index est `0`, et c'est
  *  sous ce numéro que les gardes de FORME le nomment (`AA 0 folio -2`). */
-export function numeroDExtraction(nom: string): number | null {
+export const numeroDExtraction = memoParValeur((nom: string): number | null => {
   const m = NOM_EXTRACTION.exec(nom);
   return m ? Number(m[1]) : null;
-}
+});
 
 /** Numéro de CHAPITRE porté par un nom de fichier, ou `null` — l'index `00 - Index.md` et tout
  *  préfixe nul en sont exclus par le prédicat. */
@@ -740,8 +741,8 @@ export interface TableDeSection { block: Bloc; table: TableParse; legende?: Bloc
 /** Paragraphe LÉGENDE : un seul span gras, tout le bloc (#1739). */
 const LEGENDE = /^\*\*([^*]+)\*\*$/;
 
-/** Les tables d'une section et la norme (`normText`) de chaque case de leurs rangées, au même rang. */
-interface TablesLues { tables: readonly TableDeSection[]; normes: readonly (readonly (readonly string[])[])[] }
+/** Les tables d'une section, la norme (`normText`) de chaque case de leurs rangées, au même rang, et l'ensemble de ces normes. */
+interface TablesLues { tables: readonly TableDeSection[]; normes: readonly (readonly (readonly string[])[])[]; cases: ReadonlySet<string> }
 
 /** Mémo par IDENTITÉ de la section parsée : chaque chercheur de case (`rowsMatching`) relit toutes les
  *  tables de la section, et un balayage de livre en joue des milliers. Partagé par tous les appelants,
@@ -762,7 +763,7 @@ function tablesLues(section: Section): TablesLues {
   if (memo) return memo;
   const tables = Object.freeze(lireTables(section).map(tableGelee));
   const normes = Object.freeze(tables.map((t) => Object.freeze(t.table.rows.map((r) => Object.freeze(r.map(normText))))));
-  const lues = { tables, normes };
+  const lues = { tables, normes, cases: new Set(normes.flat(2)) };
   _tables.set(section, lues);
   return lues;
 }
@@ -801,7 +802,8 @@ const caseVautCle = (brute: string, cle: string): boolean => normText(brute) ===
  */
 function rowsMatching(section: Section, target: string, table?: string): LigneTrouvee[] {
   const out: LigneTrouvee[] = [];
-  const { tables, normes } = tablesLues(section);
+  const { tables, normes, cases } = tablesLues(section);
+  if (!cases.has(target)) return out;
   tables.forEach((t, k) => {
     if (table != null && t.cle !== table) return;
     t.table.rows.forEach((row, rangee) => {
