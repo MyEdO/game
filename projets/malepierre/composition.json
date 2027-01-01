@@ -22358,7 +22358,7 @@
       "id": "chemise-de-mailles"
      },
      {
-      "id": "heaume"
+      "id": "heaume-ouvert"
      },
      {
       "pick": 1,
@@ -22376,9 +22376,6 @@
      },
      {
       "id": "crampons"
-     },
-     {
-      "id": "lanterne"
      }
     ],
     "characteristics": [
@@ -23629,7 +23626,7 @@
     ],
     "trappings": [
      {
-      "id": "heaume"
+      "id": "heaume-ouvert"
      },
      {
       "pick": 1,
@@ -39308,16 +39305,13 @@
      ],
      "3": [
       {
-       "id": "heaume"
+       "id": "heaume-ouvert"
       },
       {
        "id": "chemise-de-mailles"
       },
       {
        "id": "crampons"
-      },
-      {
-       "id": "lanterne"
       },
       {
        "id": "javelot"
@@ -39478,16 +39472,13 @@
      ],
      "3": [
       {
-       "id": "heaume"
+       "id": "heaume-ouvert"
       },
       {
        "id": "chemise-de-mailles"
       },
       {
        "id": "crampons"
-      },
-      {
-       "id": "lanterne"
       }
      ],
      "4": [
@@ -39648,16 +39639,13 @@
      ],
      "3": [
       {
-       "id": "heaume"
+       "id": "heaume-ouvert"
       },
       {
        "id": "chemise-de-mailles"
       },
       {
        "id": "crampons"
-      },
-      {
-       "id": "lanterne"
       }
      ],
      "4": [
@@ -39818,16 +39806,13 @@
      ],
      "3": [
       {
-       "id": "heaume"
+       "id": "heaume-ouvert"
       },
       {
        "id": "chemise-de-mailles"
       },
       {
        "id": "crampons"
-      },
-      {
-       "id": "lanterne"
       }
      ],
      "4": [
@@ -41021,7 +41006,7 @@
      ],
      "3": [
       {
-       "id": "heaume"
+       "id": "heaume-ouvert"
       },
       {
        "id": "bouclier"
@@ -41193,7 +41178,7 @@
      ],
      "3": [
       {
-       "id": "heaume"
+       "id": "heaume-ouvert"
       },
       {
        "id": "main-gauche"

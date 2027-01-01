@@ -12,7 +12,7 @@ import { t } from '../../../src/i18n';
 import type { Bande } from '../livre';
 import { changer } from '../../../src/noyau/bandesDeJoueurs.testkit';
 import { leverLaBande } from '../partie';
-import { ouvrirLaCampagne } from './bandes.testkit';
+import { ouvrirLaCampagne, prendre } from './bandes.testkit';
 
 let ouverte: PartieDeLHote | undefined;
 afterEach(() => { ouverte?.partie.fermer(); ouverte = undefined; });
@@ -26,8 +26,6 @@ function campagneDe(faction: Bande): PartieDeLHote {
 }
 const cite = (o: PartieDeLHote, choisi: string | null = null) => citeEnScene(o.partie.etat(), mondeEnVue(o.partie.etat())!, choisi)!;
 const offerts = (o: PartieDeLHote) => cite(o).lieux.filter((l) => l.etat === 'offert').map((l) => l.id).sort();
-const prendre = (o: PartieDeLHote, lieu: string, faction: Bande) =>
-  expect(o.partie.jouerLeFlowDeScene({ flow: flowFromEffects([{ type: 'ops', on: 'groupe', ops: [{ op: 'changerDeTenant', lieu: { lieu: { id: lieu } }, tenant: { faction: { id: faction } } }] as GameOp[] }]) }).issue).toBe('appliquee');
 
 describe('la cité vue du camp (MyEdO/game#7875)', () => {
   it('le clan vit au Quartier Pauvre, sort chez ses quatre voisins ; un quartier pris étend sa portée', () => {

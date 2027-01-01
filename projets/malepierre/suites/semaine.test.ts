@@ -15,25 +15,27 @@ import { bourseDeLaCompagnie, toBrass, type Jeu as Partie } from '../../../src/n
 import type { Apercu } from '../../../src/hote/elements';
 import { bourseDeLaBande } from '../../../src/hote/enScene';
 import type { Bande } from '../livre';
+import { prendre } from './bandes.testkit';
 import { RESUMEE } from './resumee.testkit';
 
 const { jeu: JEU, partie } = RESUMEE;
 type Page = ReturnType<typeof enBande>;
-/** La bande de la faction `faction`, entrée dans la cité avec `hommes` recrues, ou toutes celles que sa bourse paie, les moins chères d'abord ou du seul métier `metier`, à la graine `graine`. */
-function enBande(faction: Bande, hommes: number | 'tout', metier?: string, stockage = stockageEnMemoire(), graine = 1) {
-  const p = pageDeLaFaction(RESUMEE, stockage, () => graine);
+/** La bande de la faction `faction`, entrée dans la cité avec `hommes` recrues, ou toutes celles que sa bourse paie, les moins chères d'abord ou du seul métier `metier`. */
+function enBande(faction: Bande, hommes: number | 'tout', metier?: string, stockage = stockageEnMemoire()) {
+  const p = pageDeLaFaction(RESUMEE, stockage);
   p.choisir(faction);
   p.prendreUnChef();
   p.engager(hommes, metier);
   p.clic('[data-geste="commencer"]:enabled');
   return p;
 }
-/** La bande de trois de la faction `faction`, et les francs-tireurs `francs`, sa partie reprise la bourse à ce que rend `reste` de ce que sa semaine coûte, en sous. */
-function sansLeSou(faction: Bande, francs: readonly string[], reste: (cout: number) => number): Page {
+/** La bande de trois de la faction `faction`, qui tient le quartier `quartier`, et les francs-tireurs `francs`, sa partie reprise la bourse à ce que rend `reste` de ce que sa semaine coûte, en sous. */
+function sansLeSou(faction: Bande, francs: readonly string[], reste: (cout: number) => number, quartier?: string): Page {
   const stockage = stockageEnMemoire(), duGroupe = { ...JEU, id: `${JEU.id}-joueur` };
   enBande(faction, 2, undefined, stockage);
   const o = partie.recharger(lireLaSauvegarde(stockage, duGroupe, AUTO_SLOT)!), etat = () => o.partie.etat();
   const emplir = (sous: number) => changer(o.partie, ({ party }) => ({ party: party.map((h, i) => ({ ...h, items: h.items!.map((x) => (x.trappingId === BOURSE_TRAPPING_ID ? { ...x, money: { gold: 0, silver: 0, brass: i ? 0 : sous } } : x)) })) }));
+  if (quartier) prendre(o, quartier, faction);
   emplir(100_000);
   for (const ref of francs) etat().recruterLeHeros({ fiche: { ref } } as never, etat().compagnieDuGroupe, { aGages: true });
   expect(etat().party, 'prémisse : les francs-tireurs engagés').toHaveLength(3 + francs.length);
@@ -105,7 +107,7 @@ describe('la semaine de la bande (MyEdO/game#7875)', () => {
   }, 120_000);
 
   it('Entrée passe la semaine d’un trait, puis le bilan dit l’occupation de chacun, et ses comptes tombent juste ; une semaine de sortie mène au même bilan', () => {
-    const p = enBande('clan-eshin', 'tout', undefined, undefined, 3);
+    const p = enBande('clan-eshin', 'tout');
     const avant = p.gardee()!;
     presser('r');
     expect(missions(p), 'nul sans mission').not.toContain('Se reposer');
@@ -134,7 +136,7 @@ describe('la semaine de la bande (MyEdO/game#7875)', () => {
   }, 240_000);
 
   it('le franc-tireur que la bourse ne paie pas s’annonce avant la semaine, hors du compte des prêts, et le bilan dit son départ, puis ce que son quartier rapporte', () => {
-    const p = sansLeSou('bande-de-mordheim', ['mage-a-louer', 'gladiateur-a-louer'], () => 0);
+    const p = sansLeSou('bande-de-mordheim', ['mage-a-louer', 'gladiateur-a-louer'], () => 0, 'quartier-nain');
     presser('r');
     const annonces = p.tous(dans('.gs-pret p')).map((e) => e.textContent!);
     const noms = /^(.+) quitte(?:nt)? la bande cette semaine\.$/.exec(annonces.find((x) => /la bande cette semaine/.test(x)) ?? '')?.[1];
@@ -142,7 +144,7 @@ describe('la semaine de la bande (MyEdO/game#7875)', () => {
     presser('Enter');
     jusquAuBilan(p);
     expect(p.tous(dans('.gs-suivi li')).map((e) => e.textContent!).filter((x) => x.includes('impayé')).length).toBe(noms!.split(/, | et /).length);
-    expect(comptes(p).find((l) => l.nom === 'La porte Sud')?.sous).toBeGreaterThan(0);
+    expect(comptes(p).find((l) => l.nom === 'Le Quartier Nain')?.sous).toBeGreaterThan(0);
   }, 120_000);
 
   it('un seul franc-tireur s’en va impayé : les prêts se comptent parmi ceux qui restent', () => {

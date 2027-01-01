@@ -123,6 +123,14 @@ describe('le bilan de la semaine', () => {
     expect(ailleurs).toEqual([x, y].map(({ nom }) => ({ icone: 'creature/cornes', nom: 'Fouille : La tour de l’Horloge', dit: expect.stringContaining(nom) })));
   });
 
+  it('une Exposition se lit au quartier d’où elle vient, jamais à celui qui rapporte avant elle', () => {
+    const exposition = (origine: string) => ({ sorte: 'jalon', jalon: { flux: 'corruption', moment: 'ouverture', porteur: { id: MIRA.id, nom }, test: 'exposition', niveau: 'mineure', origine } }) as unknown as EntreeDuJournal;
+    const { quartiers } = semaine((s) => bilanDeLaSemaine(s, {
+      entrees: [{ sorte: 'tour', fait: { numero: 1, genre: 'rapport', compagnie: { id: s.compagnieDuGroupe, nom: 'Le groupe' }, lieu: TOUR } } as unknown as EntreeDuJournal, exposition(TOUR.nom), exposition('Malepierre (brute)')], depart: 0,
+    }), []);
+    expect(quartiers).toEqual([{ nom: TOUR.nom, lignes: [t('ecran.bilan.expose', { nom })] }]);
+  });
+
   it('chaque ligne des comptes nomme sa cause', () => {
     const { comptes } = bilan([fait(faitDArgent(MIRA, 120), { libelle: 'Travail honnête' }), fait(faitDArgent(MIRA, -24), { libelle: 'Vivres des captifs' })]);
     expect(comptes.lignes.map((l) => [l.nom, l.signe])).toEqual([['Travail honnête', '+'], ['Vivres des captifs', '−']]);

@@ -160,7 +160,7 @@ Les Compétences marquées « + » s'ajoutent à celles des rangs d'avant. L'éq
 | --- | --- | --- | --- | --- |
 | 1. Piétaille | Corps à corps (Base), Corps à corps (Armes d'hast), Esquive, Résistance, Calme, Athlétisme | Coude-à-coude, Guerrier né, Infatigable | CC, E, F | Besace, calotte de cuir |
 | 2. Homme d'armes | + Intimidation, Perception, Escalade | Porte-Bouclier, Dur à cuire, Combat instinctif | + FM | Bouclier ou corde et grappin, veste de cuir, épée, bandages |
-| 3. Vieux soldat | + Commandement, Guérison | Robuste, Inébranlable, Frappe blessante | + I | Chemise de mailles, heaume, hallebarde ou lance ou javelot, crampons, lanterne |
+| 3. Vieux soldat | + Commandement, Guérison | Robuste, Inébranlable, Frappe blessante | + I | Chemise de mailles, heaume ouvert, hallebarde ou lance ou javelot, crampons |
 | 4. Sergent de bande | + Marchandage | Très résistant, Assaut féroce | + Ag | Plastron, brassards, jambières d'acier, bouclier (grand) ou fumigène, cataplasme de guérison, patte de lapin |
 
 ### Arquebusier (Tireur)
@@ -233,8 +233,8 @@ Champion et Homme d'armes servent aussi à Marienburg. Les plans qui fouillent, 
 | --- | --- | --- | --- | --- |
 | 1. Officier de quai | Commandement, Corps à corps (Base), Calme, Esquive, Charme, Marchandage | Guerrier né, Négociateur, Cœur vaillant | CC, FM, Soc | Épée, veste de cuir |
 | 2. Capitaine de compagnie | + Résistance, Projectiles (Poudre noire), Intimidation | Présence imposante, Combat instinctif, Pas de côté | + E | Plastron, pistolet, balle et poudre, cor de guerre, bandages |
-| 3. Capitaine des Princes marchands | + Évaluation, Perception | Seigneur de guerre, Tir rapide, Frappe blessante | + I | Heaume, main gauche ou bouclier, lanterne, corde et grappin, brassards |
-| 4. Capitaine sans dettes | + Ragot | Exaltant, Inébranlable | + F | Jambières d'acier, fumigène, carte de mordheim, patte de lapin, cataplasme de guérison, crampons |
+| 3. Capitaine des Princes marchands | + Évaluation, Perception | Seigneur de guerre, Tir rapide, Frappe blessante | + I | Heaume ouvert, main gauche ou bouclier, lanterne, corde et grappin, brassards |
+| 4. Capitaine sans dettes | + Ragot | Exaltant, Inébranlable | + F | Jambières de cuir, fumigène, carte de mordheim, patte de lapin, cataplasme de guérison, crampons |
 
 **Duelliste des canaux.** Plans : Duelliste des canaux.
 
@@ -272,16 +272,16 @@ Champion et Homme d'armes servent aussi à Marienburg. Les plans qui fouillent, 
 | 1. Novice du Roc | Prière, Corps à corps (Base), Calme, Esquive, Résistance, Guérison | Béni, Signe de Sigmar, Foi absolue | CC, FM, E | Marteau de sigmar, symbole religieux |
 | 2. Sœur de Sigmar | + Intimidation, Perception, Escalade | Invocation, Juste fureur, Pansement de fortune | + F | Bouclier, veste de cuir, calotte de cuir, bandages |
 | 3. Sœur aînée | + Athlétisme, Soin aux animaux | Cœur vaillant, Dur à cuire, Protection de Sigmar | + I | Heaume, lanterne, corde et grappin, assortiment d'herbes, eau bénite |
-| 4. Sœur du Roc | + Commandement | Chirurgie, Haine sacrée | + Soc | Chemise de mailles, brassards, crampons, patte de lapin, cataplasme de guérison, livre saint |
+| 4. Sœur du Roc | + Commandement | Chirurgie, Haine sacrée | + Soc | Chemise de mailles, potion de vitalité, fumigène, patte de lapin, cataplasme de guérison, livre saint |
 
 **Sœur supérieure.** Plans : Sœur supérieure de Sigmar, Matriarche des Sœurs de Sigmar, Sœur supérieure, fléau, Sœur supérieure, marteau à deux mains, Sœur supérieure, fouet d'acier, Sœur supérieure, deux marteaux.
 
 | Rang | Compétences | Talents | Caractéristiques | Équipement |
 | --- | --- | --- | --- | --- |
 | 1. Sœur capitulaire | Prière, Commandement, Corps à corps (Base, Fléau, Deux mains au choix), Calme, Esquive, Résistance | Béni, Signe de Sigmar, Cœur vaillant | CC, FM, Soc | Marteau de sigmar ou fléau ou fouet d'acier ou marteau de guerre, symbole religieux |
-| 2. Sœur supérieure | + Guérison, Intimidation, Charme | Invocation, Juste fureur, Protection de Sigmar | + F | Plastron, calotte de cuir, bandages, bouclier ou eau bénite |
-| 3. Doyenne du Roc | + Perception, Athlétisme | Présence imposante, Détermination absolue, Maniement de deux armes | + E | Heaume, brassards, lanterne, corde et grappin, cor de guerre |
-| 4. Matriarche | + Évaluation | Seigneur de guerre, Haine sacrée | + I | Jambières d'acier, livre saint, carte de mordheim, patte de lapin, cataplasme de guérison, crampons |
+| 2. Sœur supérieure | + Guérison, Intimidation, Charme | Invocation, Juste fureur, Protection de Sigmar | + F | Plastron, assortiment d'herbes, bandages, bouclier ou eau bénite |
+| 3. Doyenne du Roc | + Perception, Athlétisme | Présence imposante, Détermination absolue, Maniement de deux armes | + E | Heaume ouvert, potion de vitalité, élixir de bravoure, corde et grappin, cor de guerre |
+| 4. Matriarche | + Évaluation | Seigneur de guerre, Haine sacrée | + I | Jambières de cuir, livre saint, carte de mordheim, patte de lapin, cataplasme de guérison, fumigène |
 
 **Augure de Sigmar.** Plans : Augure des Sœurs de Sigmar.
 
@@ -310,7 +310,7 @@ Champion et Homme d'armes servent aussi à Marienburg. Les plans qui fouillent, 
 | 1. Interrogateur | Intimidation, Corps à corps (Base), Projectiles (Poudre noire, Arbalète au choix), Perception, Calme, Esquive | Menaçant, Tireur de précision, Déterminé | CC, FM, CT | Épée, veste de cuir |
 | 2. Répurgateur | + Commandement, Pistage, Intuition | Flairer les ennuis, Maniement de deux armes, Impitoyable | + E | Plastron, pistolet et balle et poudre ou arbalète de poing et carreau, calotte de cuir, bandages, symbole religieux |
 | 3. Inquisiteur | + Résistance, Charme | Présence imposante, Tir rapide, Frappe blessante | + I | Heaume, brassards, lanterne, corde et grappin, eau bénite |
-| 4. Grand Répurgateur | + Évaluation | Seigneur de guerre, Effrayant | + Soc | Marteau des sorcières, jambières d'acier, carte de mordheim, patte de lapin, cataplasme de guérison, crampons |
+| 4. Grand Répurgateur | + Évaluation | Seigneur de guerre, Effrayant | + Soc | Marteau des sorcières, jambières de cuir, carte de mordheim, patte de lapin, cataplasme de guérison, crampons |
 
 **Prêtre des ruines.** Plans : Prêtre guerrier de Sigmar, Prêtre-guerrier de Sigmar, fléau, Prêtre-guerrier de Sigmar, marteau à deux mains.
 
@@ -318,8 +318,8 @@ Champion et Homme d'armes servent aussi à Marienburg. Les plans qui fouillent, 
 | --- | --- | --- | --- | --- |
 | 1. Novice au marteau | Prière, Corps à corps (Base, Fléau, Deux mains au choix), Calme, Commandement, Esquive, Résistance | Béni, Obstiné, Cœur vaillant | CC, E, FM | Massue ou fléau ou marteau de guerre, symbole religieux |
 | 2. Prêtre des ruines | + Guérison, Intimidation, Charme | Invocation, Âme pure, Guerrier né | + F | Plastron, calotte de cuir, bandages, bouclier ou eau bénite |
-| 3. Prêtre sergent | + Perception, Athlétisme | Volonté de fer, Frappe blessante, Vigilance | + I | Heaume, brassards, lanterne, corde et grappin, assortiment d'herbes |
-| 4. Prêtre capitaine | + Évaluation | Haine sacrée, Assaut féroce | + Soc | Livre saint, jambières d'acier, carte de mordheim, patte de lapin, cataplasme de guérison, crampons |
+| 3. Prêtre sergent | + Perception, Athlétisme | Volonté de fer, Frappe blessante, Vigilance | + I | Heaume, potion de vitalité, lanterne, corde et grappin, assortiment d'herbes |
+| 4. Prêtre capitaine | + Évaluation | Haine sacrée, Assaut féroce | + Soc | Livre saint, jambières de cuir, carte de mordheim, patte de lapin, cataplasme de guérison, fumigène |
 
 **Flagellant des ruines.** Plans : Flagellant.
 
@@ -439,7 +439,7 @@ Champion et Homme d'armes servent aussi à Marienburg. Les plans qui fouillent, 
 | --- | --- | --- | --- | --- |
 | 1. Jeune noir | Corps à corps (Base, Armes d'hast au choix), Résistance, Esquive, Athlétisme, Intimidation, Calme | Guerrier né, Coude-à-coude, Dur à cuire, Infiltration, Combat de queue | CC, F, E | Épée maleforgée ou hallebarde maleforgée, veste de cuir |
 | 2. Vermine de choc | + Perception, Escalade, Projectiles (Lancer) | Coup puissant, Porte-Bouclier, Combat instinctif, Court les murs, Faim noire | + Ag | Plastron, heaume ouvert, bandages, bouclier ou corde et grappin |
-| 3. Croc de fer | + Pistage, Guérison | Frappe blessante, Assaut féroce, Robuste, Art de la mort silencieuse | + I | Brassards, jambières d'acier, lanterne, crampons, couteau de lancer |
+| 3. Croc de fer | + Pistage, Guérison | Frappe blessante, Assaut féroce, Robuste, Art de la mort silencieuse | + I | Élixir de bravoure, jambières de cuir, lanterne, crampons, couteau de lancer |
 | 4. Garde du chef | + Commandement | Impitoyable, Inébranlable | + FM | Heaume, bouclier (grand) ou fumigène, carte de mordheim, assortiment d'herbes, patte de lapin, cataplasme de guérison |
 
 **Skaven des clans.** Plans : Skaven des clans, Skaven, lance, Skaven, fronde, Skaven fourrageur.
@@ -468,8 +468,8 @@ Champion et Homme d'armes servent aussi à Marienburg. Les plans qui fouillent, 
 | --- | --- | --- | --- | --- |
 | 1. Infant | Corps à corps (Base), Commandement, Esquive, Athlétisme, Intimidation, Perception | Guerrier né, Présence imposante, Frappe réactive | CC, F, I | Épée, besace |
 | 2. Vampire | + Calme, Charme, Pistage | Riposte, Coup puissant, Menaçant | + Ag | Plastron, bouclier, corde et grappin, lanterne |
-| 3. Seigneur de la nuit | + Escalade, Résistance | Frappe blessante, Seigneur de guerre, Réflexes foudroyants | + FM | Heaume, brassards, cor de guerre, crampons, carte de mordheim |
-| 4. Comte de Sylvanie | + Évaluation | Assaut féroce, Exaltant | + Soc | Jambières d'acier, livre des morts, cape elfique, fumigène, patte de lapin |
+| 3. Seigneur de la nuit | + Escalade, Résistance | Frappe blessante, Seigneur de guerre, Réflexes foudroyants | + FM | Heaume, élixir de bravoure, cor de guerre, crampons, carte de mordheim |
+| 4. Comte de Sylvanie | + Évaluation | Assaut féroce, Exaltant | + Soc | Jambières de cuir, livre des morts, cape elfique, fumigène, patte de lapin |
 
 **Nécromancien.** Plans : Nécromancien.
 

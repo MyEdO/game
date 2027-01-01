@@ -101,6 +101,14 @@ describe('defaultContainerFor — rangement par défaut d’un objet acquis (#20
     expect(defaultContainerFor(c, besace)).toBeNull();
   });
 
+  it('un objet d’Encombrement nul, ou à place libre égale, va au plus grand contenant : les bandages au sac, pas dans la bourse', () => {
+    const bourse = item({ uid: 'bourse', enc: 0, container: { capacity: 1 } });
+    const besace = item({ uid: 'besace', enc: 1, container: { capacity: 2 } });
+    const dedans = item({ uid: 'd', enc: 1, inside: 'besace' });
+    const c = mk([bourse, besace, dedans]);
+    expect([0, 1].map((enc) => defaultContainerFor(c, item({ uid: 'n', enc })))).toEqual(['besace', 'besace']);
+  });
+
   it('départage déterministe à égalité : le PREMIER contenant rencontré (ordre de c.items)', () => {
     const sacA = item({ uid: 'a', enc: 1, container: { capacity: 4 } }); // libre 4
     const sacB = item({ uid: 'b', enc: 1, container: { capacity: 4 } }); // libre 4 (égalité)

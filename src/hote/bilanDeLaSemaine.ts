@@ -203,7 +203,7 @@ function quartiersDe(entrees: readonly EntreeDuJournal[], s: Partie): BilanDeLaS
     for (const { fait, nom: porteur } of faits) if (fait.genre === 'possession' && fait.valeur > 0) parPorteur.set(porteur, [...parPorteur.get(porteur) ?? [], ...fois(libelleDeLObjetPossede(fait.objet), fait.valeur)]);
     const lignes = [
       ...[...parPorteur].map(([porteur, objets]) => t('ecran.bilan.recuPar', { objets: comptes(objets), nom: porteur })),
-      ...siens.flatMap((x) => (x.sorte === 'jalon' && x.jalon.flux === 'corruption' && x.jalon.test === 'exposition' ? [t('ecran.bilan.expose', { nom: x.jalon.porteur.nom })] : [])),
+      ...siens.flatMap((x) => (x.sorte === 'jalon' && x.jalon.flux === 'corruption' && x.jalon.test === 'exposition' && x.jalon.origine === nom ? [t('ecran.bilan.expose', { nom: x.jalon.porteur.nom })] : [])),
     ];
     return lignes.length || !argent ? [{ nom, lignes: lignes.length ? lignes : [t('ecran.bilan.rienDePris', { temps: tempsDuTour(s) })] }] : [];
   });

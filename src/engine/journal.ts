@@ -1397,7 +1397,7 @@ export type JalonDeFlux =
   | { flux: 'sceneDeBataille'; moment: 'cloture'; scene: CodexTarget; issue: 'victoire'; touches: number; neutralises: number }
   | { flux: 'sceneDeBataille'; moment: 'cloture'; scene: CodexTarget; issue: 'defaite'; touches: number }
   | { flux: 'batailleDeMasse'; moment: 'cloture'; issue: IssueDeLaBataille; allie: Designe; ennemi: Designe; detruite: boolean }
-  | { flux: 'corruption'; moment: 'ouverture'; porteur: Designe; test: 'exposition'; niveau: ExposureLevel }
+  | { flux: 'corruption'; moment: 'ouverture'; porteur: Designe; test: 'exposition'; niveau: ExposureLevel; origine?: PlayerText }
   | { flux: 'corruption'; moment: 'ouverture'; porteur: Designe; test: 'seuil'; sujet: SujetDuCamp };
 
 /** L'entrée du Test secret `test` que `nom` a jeté. LDB 23 l.116 ; CRB 048 l.90 */

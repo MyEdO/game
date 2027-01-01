@@ -19,6 +19,7 @@ import { refusDeDecider, refusDeFinir, refusDeSEvader } from '../../../src/noyau
 import { lieuxAPortee, seParcourt } from '../../../src/noyau/camps';
 import type { OrdreDeCampagne } from '../../../src/noyau/tourDeCampagne/etat';
 import type { IdDeLieu } from '../../../src/lib/idDeLieu';
+import { idDuMetier } from '../../../src/data/schemas/catalogue/libelles';
 import { garanti } from '../../../src/lib/garanti';
 import { jeuBranche } from '../../../src/noyau/branchement';
 import { composerLeJeu } from '../../../src/hote/catalogue';
@@ -47,7 +48,8 @@ const orDeLaBande = (s: Jeu, id: string) => effectifDeLaCompagnie(s, id).reduce(
 let fondees: SaveGame;
 beforeAll(() => { fondees = troisBandesFondees(QUAND, () => undefined); }, 240_000);
 
-const DUREE_DU_TOUR = joursParSemaine(composerLeJeu(COMPOSITION)) * MINUTES_PER_DAY;
+const CATALOGUE = composerLeJeu(COMPOSITION);
+const DUREE_DU_TOUR = joursParSemaine(CATALOGUE) * MINUTES_PER_DAY;
 /** Le monde des trois bandes, où la compagnie `gardien` tient le dernier membre de `compagnie`, à rançon `amende`, ses gardiens passés par `changer` ;
  *  le chef de `compagnie` tient de quoi payer les gages de tous. */
 function mondeAuCaptif(prises: readonly { compagnie: string; gardien: string; amende?: number; semaines?: number }[], changer: (h: Combatant) => Combatant = (h) => h, monde = fondees): { o: PartieDeLHote; captifs: string[] } {
@@ -57,7 +59,7 @@ function mondeAuCaptif(prises: readonly { compagnie: string; gardien: string; am
     const heros = effectifDeLaCompagnie(save.data as unknown as Jeu, compagnie).reverse()[0]!;
     save.data.party = save.data.party.filter((h) => h.id !== heros.id);
     save.data.compagnies = save.data.compagnies.map((c) => (c.id !== compagnie ? c : { ...c, reserve: c.reserve.filter((m) => m.heros.id !== heros.id)
-      .map((m, i) => (i ? m : { ...m, heros: withBourseMoney(m.heros, SOLDE, idsDeTest, composerLeJeu(COMPOSITION)) })) }));
+      .map((m, i) => (i ? m : { ...m, heros: withBourseMoney(m.heros, SOLDE, idsDeTest, CATALOGUE) })) }));
     const { lieu } = save.data.compagnies.find((c) => c.id === gardien)!.position!;
     save.data.detenus = [...save.data.detenus, { heros, compagnie, lieu: { lieu }, geole: 'poste', gravite: 'mineur', depuis: save.data.gameTime - semaines * DUREE_DU_TOUR, captif: { gardien }, ...(amende === undefined ? {} : { amende }) }];
     return heros.id;
@@ -227,7 +229,7 @@ describe('les captifs d’une table', () => {
       const avant = membres(get(), mortsVivants);
       finir(mortsVivants, releve);
       const neufs = effectifDeLaCompagnie(get(), mortsVivants).filter((h) => !avant.includes(h.id));
-      expect(neufs.map((h) => [h.career, h.careerLevel, h.gages])).toEqual([['zombie', 1, undefined]]);
+      expect(neufs.map((h) => [idDuMetier(h, CATALOGUE), h.career, h.gages])).toEqual([['zombie', undefined, undefined]]);
       const [orDAvant, bourse] = [orDeLaBande(get(), eshin), toBrass(bourseOf(get().detenus.find((d) => d.heros.id === vendu)!.heros))];
       finir(eshin, vendu);
       expect(orDeLaBande(get(), eshin) - orDAvant - bourse).toBe(3 * 120);

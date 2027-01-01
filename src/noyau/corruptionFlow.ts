@@ -265,7 +265,7 @@ function exposerSousAbri(get: Get, set: Set, c: Combatant, { niveau: impose, ...
 /** Joue le Test d'Exposition de `cible` à `due`, et dit son ouverture s'il attend son joueur. LDB 19 l.29 */
 function ouvrirLExposition(get: Get, set: Set, cible: Combatant, due: ExpositionDue, nature: NatureDInfluence, difficulty: Difficulty | undefined, domaine: string | undefined, sortie: Applique): void {
   if (!jouerLaBande(get, set, etapeDExposition(cible, due, nature, difficulty, domaine, get().catalogue), sortie)) return;
-  sortie.push(entreeDeJalon({ flux: 'corruption', moment: 'ouverture', porteur: { id: cible.id, nom: nomDe(cible) }, test: 'exposition', niveau: due.niveau }));
+  sortie.push(entreeDeJalon({ flux: 'corruption', moment: 'ouverture', porteur: { id: cible.id, nom: nomDe(cible) }, test: 'exposition', niveau: due.niveau, ...(due.origine === undefined ? {} : { origine: due.origine }) }));
 }
 
 /** Ceux qu'une Exposition de `c` expose aussi, vivants et qui reçoivent la Corruption : le propriétaire de la bête liée

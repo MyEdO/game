@@ -113,20 +113,18 @@ const auRepos = (o: PartieAuGroupe) => {
 let fondees: SaveGame;
 beforeAll(() => { fondees = troisBandesFondees(QUAND, neGarderQue); }, 240_000);
 
-/** `save`, où nulle bande de joueur ne rompt au Test de déroute, où chacun tient vingt Blessures de plus, et où le premier de chacune connaît un Sort et sait le lancer ; à la première
- *  graine de tour où chaque vaincu laisse un mort. */
+/** `save`, où nulle bande de joueur ne rompt au Test de déroute, où chacun tient soixante Blessures de plus, et où le premier de chacune connaît un Sort et sait le lancer. */
 const avecUnSorcier = memoParIdentite((save: SaveGame): SaveGame => {
-  const { party, compagnies, tourDeCampagne } = save.data;
+  const { party, compagnies } = save.data;
   const tenace = (h: Combatant): Combatant => {
     const porteur = { ...h, characteristics: { ...h.characteristics, sociabilite: 99 } };
-    return { ...porteur, wounds: blessuresPosees(porteur, h.wounds.max + 20) };
+    return { ...porteur, wounds: blessuresPosees(porteur, h.wounds.max + 60) };
   };
   const sorcier = (h: Combatant): Combatant => tenace({
     ...h, spells: ['flechette'], characteristics: { ...h.characteristics, intelligence: 95 }, talents: [...h.talents, { talentId: 'magie-mineure', times: 1 }],
     skills: [...h.skills, { id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 60 }],
   } as Combatant);
   return { ...save, data: { ...save.data,
-    tourDeCampagne: { ...tourDeCampagne!, graine: 4 },
     party: party.map((h, i) => (i ? tenace : sorcier)(h)),
     compagnies: compagnies.map((c) => (c.participant ? { ...c, reserve: c.reserve.map((m, i) => ({ ...m, heros: (i ? tenace : sorcier)(m.heros) })) } : c)),
   } };
@@ -320,9 +318,10 @@ const emportes = (s: Jeu & CatalogueDeLaPartie): Set<string> => {
 };
 /** La table passe la bataille `d` en Auto, à ses réglages. */
 const passerEnAuto = (d: PartieAuGroupe): ResultatDeLAppel => jouerUnReglage(null, null, { type: 'preference', args: ['combat-cadence', 'auto'] }, d.partie)!;
-/** Laisse à l'ordinateur la fin de la bataille `d`, où chacun du camp `vaincu` est à une Blessure : l'hôte en Auto, qui répond aux fenêtres du monde, chaque siège d'un autre joueur fermé. */
+/** Laisse à l'ordinateur la fin de la bataille `d`, où chacun du camp `vaincu` est à une Blessure, le dernier mort : l'hôte en Auto, qui répond aux fenêtres du monde, chaque siège d'un autre joueur fermé. */
 const finirParLOrdinateur = (d: PartieAuGroupe, vaincu: 'groupe' | 'ennemis' = 'ennemis'): void => {
-  changerLaPartie(d.partie, ({ battle }) => ({ battle: { ...battle!, combatants: battle!.combatants.map((c) => (campOf(c) === vaincu ? { ...c, wounds: { ...c.wounds, current: Math.min(1, c.wounds.current) } } : c)) } }));
+  const mort = etat(d).battle!.combatants.filter((c) => campOf(c) === vaincu).at(-1)!.id;
+  changerLaPartie(d.partie, ({ battle }) => ({ battle: { ...battle!, combatants: battle!.combatants.map((c) => (campOf(c) !== vaincu ? c : { ...c, wounds: { ...c.wounds, current: c.id === mort ? 0 : Math.min(1, c.wounds.current) }, ...(c.id === mort && { dead: true }) })) } }));
   etat(d).poserLeReseau(Object.keys(etat(d).net.seatNames).map(Number).filter((k) => k !== MARC).reduce(fermerLeSiege, etat(d).net));
   jouer(d, [MARC], () => etat(d).battle!.over !== null, [passerEnAuto(d)]);
 };
@@ -485,10 +484,11 @@ describe('la bataille entre deux joueurs', () => {
     expect(gear.length, 'prémisse : un butin').toBeGreaterThan(0);
     const { destinataires } = etat(d).pendingVictory!;
     const depouilles = gear.map((g) => g.transfert?.porteur);
-    for (const heros of [siens[vaincue][0], siens[gagnante][1]]) d.partie.envoyer({ type: 'fenetreChoisir', args: ['victoire', 'ligne', gear[0].uid, heros], siege: sieges[vaincue] } as unknown as Intention);
+    const preneur = garanti(membres(etat(d), bandes[gagnante]).find((h) => !h.mort && h.id !== destinataires[gear[0].uid]), 'preneur', 'autre vainqueur vivant').id;
+    for (const heros of [siens[vaincue][0], preneur]) d.partie.envoyer({ type: 'fenetreChoisir', args: ['victoire', 'ligne', gear[0].uid, heros], siege: sieges[vaincue] } as unknown as Intention);
     expect(etat(d).pendingVictory!.destinataires, 'le perdant ne se sert pas, ni ne sert').toEqual(destinataires);
-    d.partie.envoyer({ type: 'fenetreChoisir', args: ['victoire', 'ligne', gear[0].uid, siens[gagnante][1]], siege: sieges[gagnante] } as unknown as Intention);
-    expect(etat(d).pendingVictory!.destinataires[gear[0].uid], 'le vainqueur choisit').toBe(siens[gagnante][1]);
+    d.partie.envoyer({ type: 'fenetreChoisir', args: ['victoire', 'ligne', gear[0].uid, preneur], siege: sieges[gagnante] } as unknown as Intention);
+    expect(etat(d).pendingVictory!.destinataires[gear[0].uid], 'le vainqueur choisit').toBe(preneur);
     const pris = emportes(etat(d));
     const restent = membres(etat(d), bandes[vaincue]).filter((h) => depouilles.includes(h.id)).flatMap((h) => h.sac).filter((uid) => !pris.has(uid));
     expect(fermer(vaincue).issue).toBe('appliquee');

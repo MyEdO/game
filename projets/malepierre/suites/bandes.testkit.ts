@@ -19,6 +19,7 @@ import { lierAuChef } from '../../../src/hote/joueurDeCampagne';
 import type { PartieAuGroupe } from '../../../src/hote/partie';
 import { choisirSansJoueur, jouerLesGestesAttendus } from '../../../src/hote/rencontre';
 import type { PartieDeLHote } from '../../../src/hote/jouerLeJeu';
+import type { GameOp } from '../../../src/data/schemas/grammaire/mecanique/typesDesOps';
 import { composerLeJeu } from '../../../src/hote/catalogue';
 import { garanti } from '../../../src/lib/garanti';
 import { COMPOSITION, type Bande } from '../livre';
@@ -36,6 +37,9 @@ import {
 export const MORDHEIM: Bande = 'bande-de-mordheim', SIGMAR: Bande = 'soeurs-de-sigmar', ESHIN: Bande = 'clan-eshin';
 /** Ce que l'IA garde au monde d'une partie en ligne de test (`neGarderQue`) : la garde de la Fosse, et une rivale. */
 export const IA_EN_LIGNE: { garde: string; rivale: Bande } = { garde: 'fosse', rivale: 'repurgateurs' };
+/** Donne le quartier `lieu` à la faction `faction`, dans la campagne ouverte `o`. */
+export const prendre = (o: PartieDeLHote, lieu: string, faction: Bande) =>
+  expect(o.partie.jouerLeFlowDeScene({ flow: flowFromEffects([{ type: 'ops', on: 'groupe', ops: [{ op: 'changerDeTenant', lieu: { lieu: { id: lieu } }, tenant: { faction: { id: faction } } }] as GameOp[] }]) }).issue).toBe('appliquee');
 const CATALOGUE = composerLeJeu(COMPOSITION);
 export const nomDe = (faction: Bande) => entreeDe('factions', faction, CATALOGUE)!.label;
 
