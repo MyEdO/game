@@ -1,8 +1,9 @@
 /** LES VALEURS LIÉES D'UN FLOW : leurs définitions, leur liaison aux dés tirés, et les passages d'un corps répété. MDG 79 l.164 ; #6231 */
+import { reecrireFlow } from './marcheDuFlux';
 import type { ArbreDeFlow, FormesDeFlow } from '../data/schemas/grammaire/mecanique/fabrique';
 import { t } from '../i18n';
 import type { Formula } from './ops/formules';
-import { type Flow, isFlowNode, reecrireFlow } from './flowCore';
+import { type Flow, isFlowNode } from './flowCore';
 
 /** `v` est-il un nœud `quantite`, dont `tire` nomme la valeur choisie ? */
 const estUneQuantite = (v: object): v is Extract<Flow, { kind: 'quantite' }> => 'kind' in v && v.kind === 'quantite' && isFlowNode(v);
@@ -11,10 +12,11 @@ const estUneQuantite = (v: object): v is Extract<Flow, { kind: 'quantite' }> => 
 const corpsRepete = (o: unknown): unknown => (isFlowNode(o) && o.kind === 'repeter' ? o.faire : undefined);
 
 /** Les valeurs LIÉES d'un Flow (`TermeLie`, `engine/ops/formules.ts`) : leurs définitions `{tire, de}` par nom, et les
- *  noms relus `{tire}` sans définition ; un nœud `quantite` définit son nom dans son `puis`, lié quand le Flow l'atteint. Une
+ *  noms relus `{tire}` sans définition, et ceux que le meneur seul lit (`auMJ`) ; un nœud `quantite` définit son nom dans son `puis`, lié quand le Flow l'atteint. Une
  *  définition en double lève ; celles du corps d'un `repeter` sont à ses passages. PUR. */
-export function tiragesDuFlow(flow: unknown): { definitions: Map<string, Formula>; nonLies: string[] } {
+export function tiragesDuFlow(flow: unknown): { definitions: Map<string, Formula>; nonLies: string[]; auMJ: ReadonlySet<string> } {
   const definitions = new Map<string, Formula>();
+  const auMJ = new Set<string>();
   const lus = new Set<string>();
   const desPassages = new Set<string>();
   const enDouble = (nom: string): never => { throw new Error(`#1652 — valeur liée « ${nom} » définie deux fois dans le même Flow.`); };
@@ -32,6 +34,7 @@ export function tiragesDuFlow(flow: unknown): { definitions: Map<string, Formula
       if (o.de === undefined) { if (!choisies.includes(o.tire)) lus.add(o.tire); return; }
       if (definitions.has(o.tire) || choisies.includes(o.tire)) enDouble(o.tire);
       definitions.set(o.tire, o.de as Formula);
+      if (o.auMJ) auMJ.add(o.tire);
       return;
     }
     const corps = corpsRepete(o);
@@ -45,17 +48,17 @@ export function tiragesDuFlow(flow: unknown): { definitions: Map<string, Formula
   };
   visiter(flow, []);
   for (const n of desPassages) if (definitions.has(n)) throw new Error(`#1652 — valeur liée « ${n} » définie deux fois dans le même Flow.`);
-  return { definitions, nonLies: [...lus].filter((n) => !definitions.has(n)) };
+  return { definitions, nonLies: [...lus].filter((n) => !definitions.has(n)), auMJ };
 }
 
-/** LIE les valeurs tirées d'un Flow : chaque définition `{tire, de}` vaut `valeurDe(de, nom)`, demandée UNE fois et
+/** LIE les valeurs tirées d'un Flow : chaque définition `{tire, de}` vaut `valeurDe(de, nom, auMJ)`, demandée UNE fois et
  *  dans l'ordre du document, puis chaque `{tire}` (définition ou relecture) devient sa valeur.
  *  Un Flow sans valeur liée ressort tel quel ; une relecture sans définition lève. Immuable. MDG 79 l.164 */
-export function lierLesTirages<F>(flow: F, valeurDe: (de: Formula, nom: string) => Formula): F {
-  const { definitions, nonLies } = tiragesDuFlow(flow);
+export function lierLesTirages<F>(flow: F, valeurDe: (de: Formula, nom: string, auMJ: boolean) => Formula): F {
+  const { definitions, nonLies, auMJ } = tiragesDuFlow(flow);
   if (nonLies.length) throw new Error(`#1652 — valeur(s) liée(s) relue(s) sans définition dans le Flow : ${nonLies.join(', ')}.`);
   if (!definitions.size) return flow;
-  const valeurs = new Map([...definitions].map(([nom, de]) => [nom, valeurDe(de, nom)]));
+  const valeurs = new Map([...definitions].map(([nom, de]) => [nom, valeurDe(de, nom, auMJ.has(nom))]));
   const lier = (v: unknown): unknown => {
     if (Array.isArray(v)) return v.map(lier);
     if (!v || typeof v !== 'object') return v;

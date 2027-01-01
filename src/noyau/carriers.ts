@@ -10,12 +10,14 @@
  * mutations passent par le tronc (`loadCargo`/`unloadCargo`/`transferCargo`) puis sont RE-PERSISTÉES sur
  * ces mêmes champs par `persistCarriersCargo` (patron `shipDamage.ts`).
  */
+import { shipboardSouls } from './registresDuBord';
 import { membreParId, navireAmarreAilleurs, positionDuGroupe, vueDeLaCompagnie } from './compagnies';
 import { bateauxAQuai, chargeHorsVrac } from './bateauDuVoyage';
 import { porteurLocalise } from './monde/carrier';
 import { ficheDuVivant } from './monde/spawn';
 import type { Combatant } from '../engine/types';
 import type { NavirePossede, Possession } from '../engine/possession';
+import { estLeNavireDeCampagne } from './monde/coqueDeCampagne';
 import { surpoidsDesPieces } from '../engine/piecesDuBord';
 import { estVivante, ownEnc, possessionCapacity, possessionLabel, possessionLoadEnc, possessionTotalEnc } from '../engine/possession';
 import { effectiveSize, sizeShipboardEnc } from '../engine/size';
@@ -57,10 +59,10 @@ import { contenanceDuNavire } from '../engine/navalTraits';
 import { natureIllicite } from '../engine/contrebande';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { campOf } from '../engine/relations';
-import type { EntreeDuJournal, SourceDuFait, RaisonDuRefus } from '../engine/journal';
+import type { EntreeDuJournal, SourceDuFait } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { navireVise } from './navireOps';
 import { effectifNominal } from './shipCrew';
-import { shipboardSouls } from './registresDuBord';
 
 /** Tranche d'état lue pour dresser les porteurs — évite de dépendre du store entier (testable à plat). */
 export type CarrierStateSlice = Pick<Jeu, 'party' | 'vessel' | 'possessions' | 'compagnies' | 'detenus' | 'compagnieDuGroupe'>;
@@ -179,6 +181,11 @@ export function chargeDuNavireDeCampagne(s: CarrierStateSlice, cat: Catalogue = 
 /** La procédure de la première voie du navire de campagne, celle dont il lit le barème de surcharge. */
 const procedureDuNavire = (s: Pick<CarrierStateSlice, 'vessel'>, cat: Catalogue) => procedureDeLaVoie(premiereVoie(s.vessel?.vehicleId, cat), cat);
 
+/** La surcharge de `coque`, bateau d'une descente, quand elle est le navire de campagne ; `undefined` pour toute autre.
+ *  MSRC 32 l.31 ; CRB 032 l.69 */
+export const surchargeDuBateau = (s: CarrierStateSlice, coque: Combatant, cat: Catalogue): CargoOverload | undefined =>
+  s.vessel && estLeNavireDeCampagne(coque, s.vessel) ? cargoOverload(chargeDuNavireDeCampagne(s, cat), contenanceDuNavire(s.vessel.vehicleId, s.vessel.upgrades, cat), 'fleuve', cat) : undefined;
+
 /** Le palier de surcharge (`cargoOverload`) du navire de campagne sous sa charge (`chargeDuNavireDeCampagne`) et `embarque`
  *  Enc de plus. MDG 54 l.69-78 */
 export function surchargeDuNavireDeCampagne(s: CarrierStateSlice, cat: Catalogue, embarque = 0): CargoOverload {
@@ -247,7 +254,8 @@ export function contenanceAFlot(s: CarrierStateSlice, lieu: IdDeLieu, cat: Catal
 }
 
 /** TOUS les porteurs de charge réels du groupe (héros → bêtes/véhicules → bateaux à quai → navire). Chaque carrier LIT sa
- *  source unique (aucune copie persistée). */
+ *  source unique (aucune copie persistée).
+ *  @internal */
 export function partyCarriers(s: CarrierStateSlice, cat: Catalogue = catalogueDuProcessus()): CargoCarrier[] {
   const out: CargoCarrier[] = [];
   for (const h of s.party) {
@@ -379,11 +387,6 @@ export function planDuTransfertDemande(carriers: CargoCarrier[], lotId: string, 
   const plan = planDeTransfert(carriers, { fromId, toId, lotId, enc });
   const retenu = fromId !== undefined && plan.from?.id === fromId && plan.to?.id === toId && plan.lot?.uid === lotId;
   return retenu ? plan : { ...plan, refus: { motif: 'transfertNonRetenu' } };
-}
-
-/** Retrouve un porteur du groupe par son id STABLE. */
-export function carrierById(s: CarrierStateSlice, id: string, cat: Catalogue = catalogueDuProcessus()): CargoCarrier | undefined {
-  return partyCarriers(s, cat).find((c) => c.id === id);
 }
 
 /** Porteurs de VRAC TERRESTRES du convoi (bêtes/véhicules — hors navire) : cible du vol terrestre. */

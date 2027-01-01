@@ -9,13 +9,8 @@
  */
 import { z } from 'zod';
 import { document } from '../../grammaire/document';
-import {
-  idDe,
-  ref,
-  refs,
-  specRef,
-  affinerAvecCatalogues,
-} from '../../grammaire/ref';
+import { idDe, ref, refs, specRef } from '../../grammaire/ref';
+import { affinerAvecCatalogues } from '../../grammaire/raffinement';
 import { levelsForCareer, premierNiveau } from '../../catalogue/porteurs';
 import { DECLARABLE_PAR_UN_PORTEUR } from '../../grammaire/sousListes';
 import { mutationALEntreeDeNiveauSchema, talentBorneSchema } from '../../grammaire/avancement';
@@ -23,7 +18,7 @@ import { couvertureDeCarriereSchema, statutSousConditionSchema } from '../../gra
 import { coeurSchema } from '../../grammaire/valeurs/enums';
 import { seuilsDesDomainesSchema } from '../../grammaire/valeurs/incantation';
 import { sceneFlowSchema } from '../../defs-scenes/effets';
-import { passifsDe } from '../../grammaire/mecanique/opsRecursives';
+import { passifsDe } from '../../grammaire/mecanique/declarationsRecursives';
 
 export const file = 'careers.json';
 /** Les champs qui bornent la substitution `aLaPlaceDe`, refusés sans elle. */
@@ -161,7 +156,5 @@ const doc = document(
 export const schema = doc.schema;
 export const meta = doc.meta;
 
-export const VARIANT_RESOLVED_FIELDS = doc.variantes;
 
 export const exposition = doc.exposition;
-export const cles = doc.cles;

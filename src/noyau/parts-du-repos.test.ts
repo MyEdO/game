@@ -5,7 +5,7 @@
 import { describe, it, expect } from 'vitest';
 import { couchagesDeLAubergeDeScene } from './worldMap';
 import { fixtureText } from '../i18n/fixtureText';
-import { partsDuRepos, restCost, prixDuCouchage, type PendingRest } from './restFlow';
+import { partsDuRepos, restCost, prixDuCouchage, type PendingRest } from './chambresDuRepos';
 import { toBrass, type Money } from '../engine/money';
 import type { Combatant } from '../engine/types';
 

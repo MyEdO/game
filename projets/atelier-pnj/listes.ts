@@ -156,7 +156,7 @@ export function ficheDuCodex(cle: CleDuCodex, id: string, niveaux?: readonly num
 }
 
 /** Le libellé d'une Compétence d'aide, sa spécialisation entre parenthèses. */
-const competence = (c: CompetenceDAide): string => `${libelleDe('skills', c.id)}${c.spec ? ` (${c.spec})` : ''}`;
+const competence = (c: CompetenceDAide): string => refLabelSousCatalogue('skills', c, undefined, catalogue());
 /** Le libellé de la Caractéristique `k`. */
 const caracteristique = (k: string): string => entreeDuCodex('characteristics', k)?.label ?? k;
 

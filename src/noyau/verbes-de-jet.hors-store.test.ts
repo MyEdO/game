@@ -11,10 +11,10 @@ import { heroFaceAUnEnnemi } from './combatDeTest.testkit';
 import { openAttackCascade } from './combat/attaque';
 import { tickCombatAuto } from './combatAuto';
 import { intentAllowedFor } from './netOwnership';
-import { testScene } from '../scenes/test-fixture';
-import { emptyScene } from './monde/scene';
+import { testScene } from '../scenes/scene.testkit';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 import { fixtureText } from '../i18n/fixtureText';
+import { emptyScene } from './monde/sceneNeuve';
 
 let banc: Banc;
 const g = () => banc.getState();

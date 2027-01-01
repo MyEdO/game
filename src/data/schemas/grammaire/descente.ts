@@ -191,9 +191,35 @@ export function valeursAdmises(noeud: unknown): Readonly<Record<string, Readonly
   return (noeud as { _zod?: { propValues?: Record<string, ReadonlySet<unknown>> } })._zod?.propValues ?? {};
 }
 
-/** Une option d'une union DISCRIMINÉE admet-elle la valeur `v` de son discriminant ? */
-function brancheAdmet(option: unknown, discriminant: string, v: unknown): boolean {
-  return valeursAdmises(option)[discriminant]?.has(v) ?? false;
+/** D'une liste d'enfants (`enfantsAvec`) : ses enfants transparents (`''`, `&0`/`&1`), ses branches d'union (`|N`), et
+ *  celles que chaque valeur de discriminant déjà lue y retient (`branchesAdmises`). */
+interface Parts {
+  readonly transparents: readonly unknown[];
+  readonly branches: readonly unknown[];
+  readonly admises: Map<unknown, readonly unknown[]>;
+}
+const PARTS = new WeakMap<readonly EnfantZod[], Parts>();
+
+function partsDe(enfants: readonly EnfantZod[]): Parts {
+  const connues = PARTS.get(enfants);
+  if (connues) return connues;
+  const parts: Parts = {
+    transparents: enfants.filter((e) => e.segment === '' || e.segment.startsWith('&')).map((e) => e.noeud),
+    branches: enfants.filter((e) => e.segment.startsWith('|')).map((e) => e.noeud),
+    admises: new Map(),
+  };
+  PARTS.set(enfants, parts);
+  return parts;
+}
+
+/** Les branches d'une union DISCRIMINÉE qui admettent la valeur `v` de son discriminant ; toutes si aucune ne l'admet. */
+function branchesAdmises({ branches, admises }: Parts, discriminant: string, v: unknown): readonly unknown[] {
+  const connues = admises.get(v);
+  if (connues) return connues;
+  const retenues = branches.filter((branche) => valeursAdmises(branche)[discriminant]?.has(v));
+  if (!retenues.length) return branches;
+  admises.set(v, retenues);
+  return retenues;
 }
 
 /**
@@ -225,17 +251,11 @@ export function ouverts(noeuds: readonly unknown[], valeur?: unknown): readonly 
     if (def?.type === 'union' || declares) independante = false;
     const retient = def?.type === 'union' && valeur !== undefined ? (n as Noeud).meta?.()?.retientBrancheDeLUnion : undefined;
     if (declares) file.push(...(valeur === undefined ? declares.enfants.map(e => e.noeud) : declares.choisir(valeur)));
-    const lu = discriminant !== undefined && estConteneur(valeur) ? valeur[discriminant] : undefined;
-    const absentAdmis =
-      lu === undefined && discriminant !== undefined && estConteneur(valeur) && enfants.some((e) => e.segment.startsWith('|') && brancheAdmet(e.noeud, discriminant, undefined));
-    const connu = discriminant !== undefined && enfants.some(e => e.segment.startsWith('|') && brancheAdmet(e.noeud, discriminant, lu));
-    for (const e of enfants) {
-      if (e.segment === '' || e.segment.startsWith('&')) file.push(e.noeud);
-      else if (
-        e.segment.startsWith('|') && ((!connu && !absentAdmis) || brancheAdmet(e.noeud, discriminant!, lu))
-        && (valeur === undefined || retient?.(e.noeud, valeur) !== false)
-      ) file.push(e.noeud);
-    }
+    const parts = partsDe(enfants);
+    file.push(...parts.transparents);
+    if (!parts.branches.length) continue;
+    const branches = discriminant === undefined ? parts.branches : branchesAdmises(parts, discriminant, estConteneur(valeur) ? valeur[discriminant] : undefined);
+    file.push(...(retient ? branches.filter((branche) => retient(branche, valeur) !== false) : branches));
   }
   const fermeture = [...vus];
   if (seul && complete && (valeur === undefined || independante)) {
@@ -251,28 +271,33 @@ const FERMETURES = new WeakMap<object, readonly unknown[]>();
 /** Les nœuds dont la fermeture retenue ne dépend pas de la valeur (`ouverts`). */
 const INDEPENDANTES = new WeakSet<object>();
 
-/** Les nœuds de chaque clé du `shape` d'un objet déjà lue (`pasDeDonnee`), par liste de ses enfants (`enfantsAvec`). */
-const PAS_DU_SHAPE = new WeakMap<readonly EnfantZod[], Map<string, readonly unknown[]>>();
+/** Les nœuds de chaque pas de donnée déjà lu (`pasDeDonnee`), par liste d'enfants (`enfantsAvec`) : sous la clé d'un champ
+ *  du `shape`, sous le rang d'un élément de tuple, ou sous le segment commun à toute autre clé (`{}`) et à tout autre rang (`[]`). */
+const PAS = new WeakMap<readonly EnfantZod[], Map<string | number, readonly unknown[]>>();
 
 /** Les nœuds de l'enfant de donnée `cle` de `noeuds` : une clé de propriété passe par `.clé`, `{}` ou
  *  `.*` (clé hors `shape`) ; un rang `i` par `[]`, `[i]` ou `[...]` (rang hors des éléments du tuple). */
-export function pasDeDonnee(noeuds: readonly unknown[], cle: string | number): unknown[] {
-  return noeuds.flatMap((n) => {
-    const def = defDe(n);
-    const enfants = enfantsAvec(n, declarationDEnfants(n)?.sansChargesNommees);
-    if (typeof cle === 'number') {
-      const horsItems = cle >= (def?.items?.length ?? 0);
-      return enfants.filter((e) => e.segment === '[]' || e.segment === `[${cle}]` || (e.segment === '[...]' && horsItems)).map((e) => e.noeud);
-    }
-    const horsShape = !Object.prototype.hasOwnProperty.call(def?.shape ?? {}, cle);
-    const lus = horsShape ? undefined : PAS_DU_SHAPE.get(enfants) ?? PAS_DU_SHAPE.set(enfants, new Map()).get(enfants)!;
-    const lu = lus?.get(cle);
-    if (lu) return lu;
-    const segment = `.${cle}`;
-    const pas = enfants.filter((e) => e.segment === segment || e.segment === '{}' || (e.segment === '.*' && horsShape)).map((e) => e.noeud);
-    lus?.set(cle, pas);
-    return pas;
-  });
+export function pasDeDonnee(noeuds: readonly unknown[], cle: string | number): readonly unknown[] {
+  const trouves: unknown[] = [];
+  for (const noeud of noeuds) {
+    const enfants = enfantsAvec(noeud, declarationDEnfants(noeud)?.sansChargesNommees);
+    if (enfants.length) trouves.push(...pasDuNoeud(defDe(noeud), enfants, cle));
+  }
+  return trouves;
+}
+
+/** Les nœuds de l'enfant de donnée `cle` d'un nœud de définition `def` et d'enfants `enfants`. */
+function pasDuNoeud(def: DefZod | undefined, enfants: readonly EnfantZod[], cle: string | number): readonly unknown[] {
+  const lus = PAS.get(enfants) ?? PAS.set(enfants, new Map()).get(enfants)!;
+  const rang = typeof cle === 'number';
+  const propre = rang ? cle < (def?.items?.length ?? 0) : Object.prototype.hasOwnProperty.call(def?.shape ?? {}, cle);
+  const sous = propre ? cle : rang ? '[]' : '{}';
+  const lu = lus.get(sous);
+  if (lu) return lu;
+  const segments = rang ? [propre ? `[${cle}]` : '[...]', '[]'] : [propre ? `.${cle}` : '.*', '{}'];
+  const pas = enfants.filter((e) => segments.includes(e.segment)).map((e) => e.noeud);
+  lus.set(sous, pas);
+  return pas;
 }
 
 /** Un point d'une donnée sous son schéma : ses nœuds, `ouverts` par sa valeur, et sa valeur. */
@@ -337,9 +362,10 @@ export interface PointDeDonnee {
  * CO-DESCENTE — parcours en profondeur, dans l'ordre de la DONNÉE, qui présente à chaque point ses
  * nœuds de schéma, sa valeur et son chemin. Elle ne VALIDE PAS : une clé que le schéma ignore donne un
  * ensemble vide, et la descente ne s'y engage pas ; `null` et `undefined` n'ont pas d'enfant. Elle
- * termine parce que la donnée est finie.
+ * termine parce que la donnée est finie. Un enfant de donnée dont `mene` n'admet aucun nœud, avant ouverture, n'est
+ * ni ouvert ni visité.
  */
-export function coDescendre(schema: unknown, donnee: unknown, visite: (p: PointDeDonnee) => DecisionDeVisite): void {
+export function coDescendre(schema: unknown, donnee: unknown, visite: (p: PointDeDonnee) => DecisionDeVisite, mene: (noeud: unknown) => boolean = () => true): void {
   let fini = false;
   const parcourir = (point: PointDeDonnee): void => {
     const decision = visite(point);
@@ -349,7 +375,7 @@ export function coDescendre(schema: unknown, donnee: unknown, visite: (p: PointD
     for (const cle of cles) {
       if (fini) return;
       const noeuds = pasDeDonnee(point.noeuds, cle);
-      if (!noeuds.length) continue;
+      if (!noeuds.some(mene)) continue;
       const valeur = point.valeur[cle];
       parcourir({ noeuds: ouverts(noeuds, valeur), valeur, chemin: [...point.chemin, cle], parent: point });
     }

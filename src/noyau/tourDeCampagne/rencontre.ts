@@ -4,10 +4,11 @@ import type { IdDeCompagnie, IdDeRoute } from '../designations';
 import { etatDePolitique, valeursDeclarees } from '../../data/schemas/defs-scenes/formes-d-etat';
 import type { RefDeLieu } from '../../data/schemas/grammaire/lieu';
 import type { IdDeLieu } from '../../lib/idDeLieu';
-import type { EntreeDuJournal, RaisonDuRefus } from '../../engine/journal';
+import type { EntreeDuJournal } from '../../engine/journal';
+import type { RaisonDuRefus } from '../../engine/raisonsDuRefus';
 import type { Possession } from '../../engine/possession';
 import type { Combatant } from '../../engine/types';
-import type { SaveGame } from '../persistance/save';
+import type { SaveGame } from '../persistance/formeDeLaSave';
 import { emettreLaFinDuVoyage } from '../finDuTrajet';
 import { idDeRosterDuMembre } from '../persistance/roster';
 import { etatDuHerosRetire } from '../succession';
@@ -17,7 +18,9 @@ import { memeTenant, tenantDe } from '../../engine/factions';
 import { griefsDuMonde } from '../griefs';
 import { lotDeLObjet, patchDuTransfert, resolveCarrier } from '../monde/carrier';
 import { dureeEnJours } from '../../engine/clock';
-import { participantDeLaCompagnie, compagnieParId, effectifDeLaCompagnie, membresDebout } from '../compagnies';
+import { auLoinEnEclaireur, participantDeLaCompagnie, compagnieParId, effectifDeLaCompagnie, membresDebout, menaceDe } from '../compagnies';
+import { constaterDeces } from '../../engine/fortune';
+import { ecrireLePorteur } from '../monde/combatants';
 import { enceinteDuLieu } from '../constructionsDuLieu';
 import type { EtatDesCompagnies } from '../compagnies';
 import { estTenueParUnSiege, joueursDeLaRencontre, nomDuSiege, siegesDeLaRencontre, tenuParUnHumain } from '../sieges';
@@ -27,6 +30,9 @@ import type { BandeRendue } from '../partDesCles';
 import type { MarquePosee } from '../../engine/croissances';
 import { bateauPerdu, rebrousse, trajetSansBateau } from '../voyageursDuTrajet';
 import { garanti } from '../../lib/garanti';
+import { artefactsDe } from '../../engine/items/inventaire';
+import { meneurParmi } from '../lieutenants';
+import { seServirDe } from '../remiseDObjets';
 import { detrousser, prendreLaCargaison } from '../embuscade';
 import { biensTenus } from '../developpement';
 import { refusDuTermeDeBareme } from '../../engine/modeleDeProgression';
@@ -39,6 +45,7 @@ import { cleDuNoeud } from '../../data/schemas/grammaire/lieu';
 import { catalogueDu } from '../../engine/catalogueDu';
 import { gardeDuLieu } from '../garde';
 import { constaterAuLieu } from '../humeurDesLieux';
+import { pillerLeCoffre } from '../affairesDuCoffre';
 import { connaitLesPrisonniers } from '../captifs';
 import { seBattent } from '../hostilites';
 import { preneurDuLieu } from '../pretentions';
@@ -476,12 +483,24 @@ export function apresLaRencontreDeLieu(get: Get, set: Set, r: Extract<RencontreD
   chasserLaGarnison(get, set, garde, r.lieu.lieu, captifs);
 }
 
+/** Chaque menace (`menaceDe`) de `vaincu` n'a plus un membre vivant. MyEdO/game#5215 */
+export function acheverLesVaincus(get: Get, set: Set, vaincu: readonly IdDeCompagnie[]): void {
+  const s = get();
+  const vivants = vaincu.filter((id) => menaceDe(s, compagnieParId(s, id)) !== undefined).flatMap((id) => effectifDeLaCompagnie(s, id)).filter((h) => !h.dead);
+  if (vivants.length) set(ecrireLePorteur(s, vivants.map((h) => h.id), (h) => {
+    const mort = structuredClone(h);
+    constaterDeces(mort, { genre: 'coup' }, null, [], catalogueDu(s));
+    return mort;
+  }));
+}
+
 /** Chaque compagnie de `vaincu` qui garde un membre vivant vaincue à son lieu (`Compagnie.vaincue`), hors de lice
  *  (`enLice`), et chaque compagnie de `vainqueur` qui ne l'est plus : l'après d'une rencontre de lieu
- *  (`apresLaRencontreDeLieu`) et d'un bras de fer. Valeur maison du tour, plan § 3.13 étendu au lieu. MyEdO/game#6081 ;
+ *  (`apresLaRencontreDeLieu`) et d'un bras de fer ; le camp vainqueur pille le coffre de chaque vaincue (`pillerLeCoffre`). Valeur maison du tour, plan § 3.13 étendu au lieu. MyEdO/game#6081 ;
  *  MyEdO/game#7191 */
 export function vaincreAuLieu(get: Get, set: Set, vainqueur: readonly IdDeCompagnie[], vaincu: readonly IdDeCompagnie[]): void {
   const vaincues = vaincu.filter((id) => aUnMembreVivant(get(), id));
+  for (const id of vaincu) pillerLeCoffre(get, set, id, { bataille: vainqueur });
   set((s: Jeu) => ({
     compagnies: s.compagnies.map(({ vaincue, ...c }) => (vaincues.includes(c.id) ? { ...c, vaincue: true } : vainqueur.includes(c.id) || !vaincue ? c : { ...c, vaincue })),
   }));
@@ -540,5 +559,24 @@ export function restituer(get: Get, set: Set, { vainqueurs, vaincus }: Vainqueur
   if (!mouvements.length) return;
   const { patch, faits } = patchDuTransfert(s, mouvements, catalogueDu(s), { libelle: t('bourse.source.restitution') });
   set(patch);
+  get().ecrireAuJournal(faits);
+}
+
+/** Les artefacts (`TrappingData.artefact`) que portent encore ceux des `vaincus` restés à terre, hors des `enfuis`,
+ *  passent (`patchDuTransfert`) au meneur (`meneurParmi`) de la première compagnie des `vainqueurs` qui a un membre debout,
+ *  qui les porte (`seServirDe`) ; sans lui, rien. Valeur maison. MyEdO/game#5215 */
+export function prendreLesArtefacts(get: Get, set: Set, { vainqueurs, vaincus }: VainqueursEtVaincus, enfuis: readonly string[]): void {
+  const s = get(), cat = catalogueDu(s);
+  const preneur = vainqueurs.flatMap((id) => meneurParmi(membresDebout(s, id), compagnieParId(s, id)?.lieutenants) ?? [])[0];
+  const mouvements = !preneur ? [] : vaincus.flatMap((id) => {
+    const saufs = new Set([...enfuis, ...membresDebout(s, id).map((h) => h.id)]);
+    return effectifDeLaCompagnie(s, id).filter((h) => !saufs.has(h.id) && !auLoinEnEclaireur(s, id, h.id));
+  })
+    .flatMap((h) => artefactsDe(h, cat).map((i) => ({ de: h.id, vers: preneur.id, lot: lotDeLObjet(h.items ?? [], i.uid) })));
+  if (!mouvements.length) return;
+  const { patch, faits } = patchDuTransfert(s, mouvements, cat, { libelle: t('fenetre.butin') });
+  const pris = new Set(mouvements.flatMap((m) => m.lot.map((i) => i.uid)));
+  set(patch);
+  set(ecrireLePorteur(get(), [preneur!.id], (h) => seServirDe(h, (h.items ?? []).filter((i) => pris.has(i.uid)), cat)));
   get().ecrireAuJournal(faits);
 }

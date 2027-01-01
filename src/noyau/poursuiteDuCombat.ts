@@ -6,7 +6,8 @@
  */
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { dataLabel } from '../data/schemas/dataLabel';
-import { COND, hasCondition, isActionLocked, isOutOfAction, rentrerDansLaRencontre, sortirDeLaRencontre } from '../engine/conditions';
+import { hasCondition, isActionLocked, rentrerDansLaRencontre, sortirDeLaRencontre } from '../engine/conditions';
+import { isOutOfAction } from '../engine/poseDesEtats';
 import { effectiveMovement } from '../engine/encumbrance';
 import { entreeEnPresence, type Applique } from '../engine/faits';
 import {
@@ -30,7 +31,7 @@ import { bus, EVT } from './bus';
 import { evLines, prolonger } from './combatLog';
 import { confierLaSuite } from './effets/suites';
 import { plateauAQuitter, surUneIssue } from './combat/sortieDuCombat';
-import type { BattleState } from './etat';
+import type { BattleState } from './etatDeBataille';
 import type { Get, Set } from './flowTypes';
 import { inBattleId } from './monde/combatants';
 import { corpsEnPlace, occupied, placesEnCercles } from './monde/combatGeometry';
@@ -40,15 +41,17 @@ import { tileFromKey, tileKey, type Pt } from './monde/path';
 import { poseEn } from './monde/poseDuCorps';
 import type { Scene } from './monde/scene';
 import { tientSonCamp } from './objectifDeBataille';
+import { placerLeCouple } from './monde/spawn';
 import { isMount, mountOf, mouvementDeMarche, movementRemaining } from './mount';
 import { tenuParUnSiege } from './coureurs';
-import { type DepartDuPlateau } from './poursuiteComplexe';
+import type { DepartDuPlateau } from './courseEnPoints';
 import { tableDesObstacles } from './poursuiteParObstacles';
 import { ouvrirLaPoursuite } from './pursuitFlow';
 import { choiceStep, idDansLaSequence, openSequence } from './rollSeam';
 import { jetSurfaced } from './sieges';
 import { freeTilesNear } from './summonFlow';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
+import { COND } from '../engine/etatsNommes';
 
 /** L'écart du plateau entre les fuyards `proies` et leurs poursuivants, en Marches du poursuivant le mieux placé, dans
  *  les Distances de départ : valeur maison, #511. LDB 15 l.18-31, l.90 */
@@ -148,7 +151,7 @@ export function poserPresDe(scene: Scene, battle: BattleState, c: Combatant, cen
     return libre ? centre : freeTilesNear(scene, battle, centre, 1, corps, cat)[0];
   };
   const pos = place();
-  if (pos) for (const x of [c, corps]) x.pos = { ...pos };
+  if (pos) placerLeCouple(battle, scene, c, pos, cat);
 }
 
 /** L'occasion unique des poursuivants lancés sans les leurs contre la `proie`, sous la règle aux Obstacles. CRB 032 l.126 */

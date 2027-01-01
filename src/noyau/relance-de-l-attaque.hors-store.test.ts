@@ -9,7 +9,7 @@ import { qualiteDeFixture } from '../engine/bouclierDuCrb.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { applyOps } from '../engine/ops';
 import { elanDe } from '../engine/elan';
-import type { AttackResult } from '../engine/combat';
+import type { AttackResult } from '../engine/modeDeCombat';
 import type { Combatant, Weapon } from '../engine/types';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { JEU_DE_TEST_5E, ouvrirLeBanc } from './banc.testkit';

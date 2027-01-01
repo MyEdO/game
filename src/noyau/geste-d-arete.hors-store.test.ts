@@ -1,12 +1,13 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { emptyScene, type Scene, type WallClimb } from './monde/scene';
+import { type Scene } from './monde/scene';
+import { type WallClimb } from './monde/escalade';
 import type { Terrain } from '../data/schemas/defs-scenes/scene';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { initialNet } from './etat';
 import { createHero } from '../engine/character';
 import { placeCombatant } from './monde/spawn';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { engage, disengageFrom } from '../engine/engagement';
 import { mountUp } from './mount';
 import { computeMoveReach, resolveMovement } from './combat/deplacement';
@@ -22,8 +23,9 @@ import type { BattleZone } from './monde/zones';
 import { surLOccupant } from './monde/zones.testkit';
 import { texteRedige } from '../hote/journal.testkit';
 import { humanizeRefus } from './codex/refus';
-import type { RaisonDuRefus } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { idDuTest, testOuvert } from './testDeScene.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });

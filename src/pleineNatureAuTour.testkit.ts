@@ -2,10 +2,10 @@
  * Banc d'une COMPAGNIE du tour en marche hors des routes, sous la règle `voyage-en-pleine-nature` : le départ de Ga et de Gb, à la table
  * d'un joueur, et le tour d'un jour qu'ils jouent, dés posés, jusqu'au camp du soir. DSLF 108 l.5 ; DSLF 116 l.5-13
  */
+import { stacks } from './engine/pionsDEtat';
 import { expect, onTestFinished } from 'vitest';
 import { espionnerLesEtapes, type EtapeRelevee } from './bancDeLExpedition.testkit';
 import { garanti } from './lib/garanti';
-import { stacks } from './engine/conditions';
 import { unitesDuTrapping } from './engine/items/inventaire';
 import { eauAssureeParmi } from './engine/provisions';
 import type { StagePosting } from './engine/postesDEtape';

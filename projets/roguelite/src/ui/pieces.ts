@@ -28,7 +28,7 @@ import {
   type Piece, type Achat, type UsageDuPortrait, sequellesDe, busteDuMembre, icone, ligneDuMembre, marquesDuMembre, signeDeVoie, listeDeMembres,
   carteDuMembre, chargeDuMembre, dureeDuSejour, enteteDuMembre, offreDAchat, portraitDuMembre,
   rangDuMembre, sacDuMembre, vieDuMembre, type ApercuDAventure as Apercu,
-} from '../../../../hotes/pions/compositionDAventure';
+} from '../../../../hotes/ancien/compositionDAventure';
 
 // ─── Le héros ───────────────────────────────────────────────────────────────────────────────────────────────
 

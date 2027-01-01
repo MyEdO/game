@@ -19,13 +19,14 @@ import { MELEE, reluDans } from '../combatDeTest.testkit';
 import { draineCascade } from '../cascade.testkit';
 import { jouerLaManoeuvre } from './passive';
 import { bus, EVT } from '../bus';
-import { cliquerSurLeCombattant } from '../combatOrParty';
-import type { BattleState } from '../etat';
-import { emptyScene } from '../monde/scene';
+import { cliquerSurLeCombattant } from '../combatOrParty.testkit';
+import type { BattleState } from '../etatDeBataille';
 import { jouerLeTourDeLIA } from '../ouvertureDuTour.testkit';
 import { PASSE } from '../laissezPasser.testkit';
 import { defenseEnCours } from './oppositionDuCoup';
 import { lancerLAttaque } from '../attaque.testkit';
+import { poserLesBlessures } from '../../engine/characteristics';
+import { emptyScene } from '../monde/sceneNeuve';
 
 const SOURCE = { book: 'livre-de-base', page: 0 };
 const ops = (liste: object[], on = 'target') => ({ kind: 'effet', effet: { type: 'ops', on, ops: liste } });
@@ -76,7 +77,7 @@ const de = (id: string, camp: 'groupe' | 'ennemis', x: number, y: number, plus: 
     id, label: id, camp, pos: { x, y }, characteristics: { 'capacite-de-combat': 60, agilite: 50, initiative: 40, endurance: 30, force: 30 }, weapons: [], ...plus,
   });
   c.weapons = [{ ...EPEE, uid: `epee-${id}` }];
-  c.wounds = blessuresDeBase(200, 200, c);
+  poserLesBlessures(c, blessuresDeBase(200, 200, c));
   return c;
 };
 

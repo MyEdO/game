@@ -5,12 +5,14 @@
  */
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { dataLabel } from '../data/schemas/dataLabel';
-import { testCombine, voiesDeclarees } from '../engine/activities';
+import { voiesDeclarees } from '../engine/equipageDEtape';
+import { testCombine } from '../engine/activities';
 import { catalogueDu } from '../engine/catalogueDu';
 import { dayIndex, echeancesFranchies } from '../engine/clock';
 import { DE_CENT } from '../engine/dice';
 import { nombreDHommes, troupesDe } from '../engine/effectifs';
-import type { ApprocheDite, RaisonDuRefus } from '../engine/journal';
+import type { ApprocheDite } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { peutTenter, skillBaseValue, testValue, type TestDesigne } from '../engine/skills';
 import { cibleDe, easeDifficulty } from '../engine/tests';
 import type { Combatant, Difficulty } from '../engine/types';
@@ -28,7 +30,7 @@ import { enseigneDeLaGarde, factionDuTenant, gardeDuLieu, hommesEnNombre, postes
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { prendreAuLieu } from './prisonniers';
 import { eclaireursDuTour, gardesSues, observatrice, seRenseigne } from './renseignement';
-import { effectiveTarget } from './rollSeam';
+import { effectiveTarget } from './libellesDeJet';
 import { avecLaRumeur } from './rumeurs';
 import { deSansFenetre, lEmporteEnSecret, tirerLeCombineEnSecret, type TestSecret } from './testSansFenetre';
 import { designeLeLieu, placeById } from './worldMap';

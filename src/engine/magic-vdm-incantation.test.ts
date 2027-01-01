@@ -5,7 +5,8 @@
  */
 import { elanFixe } from './elan.testkit';
 import { describe, it, expect } from 'vitest';
-import { evaluateMissile, applyFullPower, castOvercastBudget, castAfterCrit, defaultCritChoice, resolveCasting, type CastResult } from './magic';
+import { evaluateMissile, applyFullPower, castOvercastBudget, castAfterCrit, defaultCritChoice, resolveCasting } from './testDeMagie';
+import { type CastResult } from './magic';
 import { sourceDeLaCapacite } from './combatFeatures/dispatch';
 import type { Combatant } from './types';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
@@ -107,7 +108,7 @@ describe('Incantation Critique — « Puissance totale » (`VDM 10 l.55`, folio 
       ...LIVRE_D_INCANTATION,
       'talents.json': [{
         id: 'diction-instinctive', type: 'talents', label: 'Diction de test', source: { book: 'livre-de-base', page: 1 },
-        max: null, test: null, combat: { castNoMiscastOnDouble: true },
+        max: null, combat: { castNoMiscastOnDouble: true },
       }],
     });
     expect(sourceDeLaCapacite(mk({ talents: [{ talentId: 'diction-instinctive', times: 1 }] as Combatant['talents'] }), 'castNoMiscastOnDouble', diction)).toEqual({ kind: 'talent', id: 'diction-instinctive' });

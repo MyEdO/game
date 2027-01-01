@@ -18,15 +18,18 @@ import {
   possessionsDesBetesTouchees,
 } from '../monde/combatants';
 import { regle } from '../../data/schemas/catalogue/catalogue';
-import type { FicheDePnjGardee, Jeu } from '../etat';
+import type { FicheDePnjGardee } from '../etatDesCompagnies';
+import type { Jeu } from '../etat';
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
 import { incubationPendantLeVoyage } from '../expositionAMaladie';
 import { crochetsDeBlessure } from '../combat/perteHorsCoup';
 import { avecLesDus } from '../maladiesALaPorte';
 import { facteurDeTemps, tempsSuspendu } from '../../engine/suspension';
 import { vivreLesMaladiesDeLaFiche } from '../../engine/rest';
-import { avancerLesMaladies, tempsALEntretien } from '../../engine/disease';
-import { engagerLesRecueillis, porteursABord } from '../shipCrew';
+import { avancerLesMaladies } from '../../engine/cycleDesMaladies';
+import { tempsALEntretien } from '../../engine/disease';
+import { engagerLesRecueillis } from '../shipCrew';
+import { porteursABord } from '../conseilDeBord';
 import { WORLD_STEP_OWNER } from '../pendings/cascade';
 import { accosteEnToutLieu } from '../worldMap';
 import { lotPerime, lotsHates, noterLeRepas } from '../../engine/provisions';
@@ -35,11 +38,10 @@ import { herosPlaces, reserveSoumiseALEntretien } from '../compagnies';
 import { fichesGardees } from '../monde/sceneNpc';
 import { coquesHorsBataille } from '../clockHooks';
 import { persistHullWounds } from '../voyageEnMer/coque';
+import { daterLesDurees, differerReveilDuDormeur, echoirPionsLies } from '../../engine/poseDesEtats';
+import { pionLieEchu } from '../../engine/dureeDesEtats';
 import {
-  daterLesDurees,
-  differerReveilDuDormeur,
   echoirLesEffets,
-  echoirPionsLies,
   echuAHorloge,
   finDEffet,
   purgerLesEtats,
@@ -47,14 +49,13 @@ import {
   suivreLaSuspension,
   syncDerivedConditions,
 } from '../../engine/conditions';
-import { pionLieEchu } from '../../engine/dureeDesEtats';
 import { isWeatherWarded, mettreALAbri, perilDExposition } from '../../engine/exposure';
 import type { Applique } from '../../engine/faits';
 import { meteoDuLieu, rendreLeCiel } from '../meteoDuLieu';
 import { isIndoor } from '../monde/scene';
 import { severiteDExposition } from '../../engine/ciel';
 import { fateSaveOrDie } from '../../engine/fortune';
-import { jouerLesFinsDEffet } from '../combat/triggeredTest';
+import { jouerLesFinsDEffet } from '../combat/testsSubis';
 import { reunirLesBourses } from '../../engine/bourse';
 import { recomputeLoadout } from '../../engine/items/armesDuPorteur';
 import { prisesEntieres, retirerLesUnites } from '../../engine/items/inventaire';
@@ -66,6 +67,7 @@ import { t } from '../../i18n';
 import { rechargerPourLAventure } from '../../engine/recharge';
 import { rendreLesAvaries } from '../reparationEnRoute';
 import { estVivante } from '../../engine/possession';
+import { refermer } from '../stateFields';
 import { cloreLAventureDesRunes } from '../defautsDeRune';
 
 
@@ -283,7 +285,7 @@ export function garderPourLeBilan(set: Set, lignes: readonly LigneDEntretien[]):
 /** Rend les lignes gardées pour le bilan (`garderPourLeBilan`), et les retire de l'état. #5159 */
 export function reprendreLesDissipations(get: Get, set: Set): LigneDEntretien[] {
   const { dissipationsDHorloge } = get();
-  if (dissipationsDHorloge.length) set({ dissipationsDHorloge: [] });
+  if (dissipationsDHorloge.length) set(refermer('dissipationsDHorloge'));
   return dissipationsDHorloge;
 }
 

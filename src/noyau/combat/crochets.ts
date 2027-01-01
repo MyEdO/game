@@ -2,25 +2,23 @@ import { emporterHorsDuBord } from '../stationABord';
 import { echelleDesDeplacementsSubis } from '../../engine/trauma';
 import { nomDe } from '../../engine/nom';
 import { maxBy } from '../../engine/pick';
-import type { Jeu, BattleState } from '../etat';
+import type { Jeu } from '../etat';
+import type { BattleState } from '../etatDeBataille';
 import type { Get, Set as SetFn } from '../flowTypes';
 import type { ScheduledEffect, ScheduledRespawn } from '../pendings/echeances';
-import type { CascadeStep, CascadeRoll } from '../pendings/cascade';
+import type { CascadeStep } from '../pendings/cascade';
 import type { DispersionDifferee } from '../pendings/cloture';
 import type { SortJoue } from '../pendings/coup';
 import { memeLancer, type Combatant, type Weapon, type EffectSource } from '../../engine/types';
 import { memeCase } from '../monde/seating';
 import { enfilerAuJournal } from '../effets/journal';
 import { journaliser } from '../combatLog';
-import type { CombatEvent } from '../combatLog';
 import { t as tr } from '../../i18n';
 import { nomDeSource } from '../../engine/faits';
 import type { Applique, FaitApplique } from '../../engine/faits';
 import { DIR8_DELTA, DIR8_ORDER } from '../../geometry/dir8';
 import type { Dir8 } from '../../geometry/dir8';
 import { isEngagedWith, clearEngagementOf } from '../../engine/engagement';
-import { groupAdvantage } from '../../engine/advantagePool';
-import { gagnerALOppose } from './advantagePool';
 import { adversairesEngages } from './surnombre';
 import { auContact, footprintN, footprintTiles, porteParLaScene } from '../monde/footprint';
 import { portDe } from '../../engine/actesReconnus';
@@ -49,14 +47,17 @@ import { campOf, effectivelyHostile } from '../../engine/relations';
 import { objetSourceDeLArme } from '../../engine/weaponLoad';
 import { mainLibrePour } from '../../engine/items/reception';
 import { lacherLeBouclierDuBinome } from '../objetsAuSol';
-import { isOutOfAction, isActionLocked, removeActiveEffects } from '../../engine/conditions';
+import { isOutOfAction } from '../../engine/poseDesEtats';
+import { isActionLocked, removeActiveEffects } from '../../engine/conditions';
 import { souffleDuType } from '../../engine/creatureAttacks';
 import type { ManoeuvreComposee } from '../../engine/creatureAttacks';
-import { portesMagiquesPour, zoneTraversee, zoneCovers, zoneEpuisee } from '../monde/zones';
+import { passifsDesZones } from '../monde/auras';
+import { portesMagiquesPour, zoneTraversee, zoneCovers, zoneEpuisee, zonesEnJeu } from '../monde/zones';
 import type { Teleportation } from '../monde/zones';
 import { batimentDeLArete, batimentTientEn, casesDuBatiment, deplacerLeBatiment } from '../batimentDeplace';
 import { casesDuDecor, decorDeLaScene, decorTientEn, decorVise, deplacerLEntite, sansLeDecor } from '../monde/decorVise';
 import { facesDuDe } from '../../engine/tables';
+import { manqueDAir, prepareBreathHold } from '../../engine/suffocation';
 import { deDeDispersion, distanceDeDispersion, rangeeADistance, rangeeDeDispersion, scatter } from '../../engine/scatter';
 import { lancerDe } from '../../engine/dispel';
 import { TIME_COST } from '../../engine/timeCost';
@@ -75,32 +76,39 @@ import { canalSubi, idDeSource, libelleDeSource, sourceDejaAffrontee, sansPeurVs
 import type { SourceEnVue } from '../../engine/psychology';
 import { opPsy } from '../../engine/psych/opsPsy';
 import { voileDuLieu, type EtatDeLaMeteo } from '../meteoDuLieu';
-import { flyReachable, porteeFiltree, reachable, sensDepuis, tientEn, tileKey, tileFromKey } from '../monde/path';
-import type { MoveEnv, pushAway, Pt } from '../monde/path';
+import { flyReachable, porteeFiltree, reachable, tientEn, tileKey, tileFromKey } from '../monde/path';
+import { sensDepuis } from '../monde/projection';
+import type { MoveEnv, Pt } from '../monde/path';
+import type { pushAway } from '../monde/projection';
 import { casesDansLaPortee, distanceEntre, porteeEnCases } from '../../engine/grid';
-import { harmOfOps, poidsDuMal, bestAttackEV } from '../monde/aiSpellValue';
+import { harmOfOps, bestAttackEV } from '../monde/aiSpellValue';
+import { poidsDuMal } from '../monde/pesees';
 import { bus, EVT } from '../bus';
 import { moveEnv, combatantsWithinRadius, arriveeOccupee, barrieresContre, seChevauchent } from '../monde/combatGeometry';
 import { caseLibreAutourDe, displaceSmaller, occupantsDeLArrivee, placeDArrivee, applyZoneCrossings, emettreLeDeplacement } from '../combatPlacement';
 import { revealPurpose } from '../effets/journal';
 import { changerLesZones, estLaFinDeLaPeur } from '../effets/echeances';
 import { aiDriven } from '../netOwnership';
-import { jouerLaRepartition, runCombatFlow, routeTriggeredTest } from './triggeredTest';
-import type { ExecCtx } from './triggeredTest';
+import { jouerLaRepartition, runCombatFlow } from './triggeredTest';
+import { routeTriggeredTest } from './testsSubis';
+import type { ExecCtx } from './jetDuTestDeclenche';
 import { apresLaMarche } from './etrier';
 import { eprouverLeSeuil } from '../entree';
 import type { Flow } from '../../data/schemas/defs-scenes/effets';
 import { pushStep } from '../cascade';
-import { surfaceOf, choiceStep, pushDie } from '../rollSeam';
+import { surfaceOf } from '../surfaceDesJets';
+import { choiceStep } from '../rollSeam';
+import { pushDie } from '../etapesSansTest';
 import type { BuiltCascadeStep } from '../stepBrand';
 import { entreeDeSansObjet, type EntreeDuJournal } from '../../engine/journal';
 import { porteurDuFlow } from '../compagnies';
 import { avecLaMinuterie } from '../bandesDeJoueurs';
 import { METRES_PAR_UNITE } from './zoneDuSort';
-import { perdreToutLElan, porteursDuDeplacement, journaliserLEscalade, noteApproachMove } from './tourPilote';
+import { porteursDuDeplacement, journaliserLEscalade, noteApproachMove } from './tourPilote';
 import { avantageDesEngages, epargneParAlliance, poserLesPeurs, passeDePsy, dueDeSource, combatPsychBands } from './psychologie';
 import type { SourceNeuve } from './psychologie';
 import type { SouffleDuSort, LigneDeSouffle } from './lancer';
+import { reecrireFlow } from '../../engine/marcheDuFlux';
 
 /**
  * OUVRE à la porte de dé de monde la Dispersion `d` (#1508) : le dé de direction du diagramme, puis, si sa rangée décale,
@@ -160,17 +168,6 @@ export function directionQuiEloigne(get: Get, attaquant: Combatant, porteur: Com
   const vers = garanti(porteur.pos, porteur.id, 'case du désarmé');
   const ecart = (n: number) => distanceEntre(echelleDe(s.scene), vers, scatter(attaquant.pos ?? vers, vers, n, distancePosee * METRES_PAR_UNITE.pieds, echelleDe(s.scene), s.scene ? bornesDeLaScene(s.scene, s.catalogue) : undefined, s.catalogue));
   return directionsQuiDecalent(s.catalogue).reduce((m, n) => (ecart(n) > ecart(m) ? n : m));
-}
-
-/** L'élan au verdict `jet` du Test opposé de Corps à corps que `meneur` mène contre `adversaire` : le vainqueur gagne +1
- *  Avantage, le vaincu perd le sien ; l'égalité parfaite ne change rien. Rend les faits des pertes. LDB 12 l.160 ;
- *  LDB 14 l.206, l.217 ; CRB 037 l.11, l.17 ; AA 84 l.41-43 */
-export function departagerLElan(get: Get, meneur: Combatant, adversaire: Combatant, jet: CascadeRoll): CombatEvent[] {
-  if (jet.statuQuo) return [];
-  const cat = get().catalogue;
-  const [gagnant, perdant] = jet.success ? [meneur, adversaire] : [adversaire, meneur];
-  gagnerALOppose(get, gagnant, meneur, 'opposeDeMeleeGagne');
-  return [...(groupAdvantage(cat) ? [] : perdreToutLElan(perdant, 'opposeDeMeleePerdu', cat)), ...perdreToutLElan(perdant, 'meleeRate', cat)];
 }
 
 /** JOUE l'op `donnerUnOrdre` : l'auteur tenu par un siège désigne la cible parmi les adversaires qu'il voit, puis qui de ses invoqués
@@ -764,6 +761,7 @@ function typeDuSouffleDuSort(caster: Combatant, spell: SortJoue, souffle: Souffl
 export function souffleDuSort(caster: Combatant, spell: SortJoue, souffle: SouffleDuSort, drs: DrsDuCtx, cat: Catalogue): { type?: string; def: ManoeuvreComposee; indice: number } {
   const { type, ligne } = typeDuSouffleDuSort(caster, spell, souffle, cat);
   const composee = souffleDuType(garanti(entreeDe('maneuvers', 'souffle', cat), 'souffle', 'manœuvre du Trait Souffle'), type, undefined, cat);
+  const effects = composee.effects.map((e) => ({ ...e, flow: reecrireFlow(e.flow, (n) => (n.kind === 'effet' ? { ...n, effet: { ...n.effet, ops: n.effet.ops.map((o) => (o.op === 'wounds' ? { ...o, parDR: undefined } : o)) } } : n)) })); // LDB 46 l.104
   const mesure = (f: FormuleSansTirage): number => valeurSansTirage(f, caster, cat);
   const sansDegats = ligne !== undefined && ligne.damage === undefined;
   const { defense, ...sansDefense } = composee;
@@ -776,19 +774,26 @@ export function souffleDuSort(caster: Combatant, spell: SortJoue, souffle: Souff
       ...(souffle.range !== undefined ? { range: { plus: mesure(souffle.range) } } : {}),
       ...(souffle.radiusM !== undefined ? { blast: { plus: mesure(souffle.radiusM) } } : {}),
       ...(souffle.fumee !== undefined ? { roundsDeFumee: mesure(souffle.fumee) } : {}),
-      ...(sansDegats ? { effects: [] } : {}),
+      effects: sansDegats ? [] : effects,
     },
   };
 }
 
 /** `c` et les corps qu'il emmène vont au bout de `chemin`, les zones de `traversees` et leurs effets de déplacement joués ; rien n'en est
- *  dépensé. Rend si l'un de ces effets a joué (`emettreLeDeplacement`) ou s'il a éprouvé une barrière ou un seuil (`eprouverLeSeuil`) : il ne s'annule plus. */
+ *  dépensé. Entré de son gré où l'air manque, `c` a retenu son souffle (`prepareBreathHold`, LDB 18 l.344 ; maison : son
+ *  propre déplacement le trouve prêt, une fuite forcée non). Rend si l'un de ces effets a joué (`emettreLeDeplacement`) ou
+ *  s'il a éprouvé une barrière ou un seuil (`eprouverLeSeuil`) : il ne s'annule plus. */
 export function menerLeCouple(get: Get, set: SetFn, c: Combatant, chemin: Pt[], traversees: Pt[], allure?: 'course'): boolean {
   const battle = garanti(get().battle, c.id, 'combat du déplacement');
   const from = { ...garanti(c.pos, c.id, 'case du mobile') };
-  if (isActionLocked(c, get().catalogue)) lacherLeBouclierDuBinome(get, set, c); // fuite forcée : ZI 44 l.55
+  const { catalogue: cat } = get(), fuiteForcee = isActionLocked(c, cat), respirait = !manqueDAir(c, cat);
+  if (fuiteForcee) lacherLeBouclierDuBinome(get, set, c); // ZI 44 l.55
   const corps = corpsEntraines(battle, c);
-  placerLeCouple(battle, get().scene, c, chemin[chemin.length - 1], get().catalogue);
+  placerLeCouple(battle, get().scene, c, chemin[chemin.length - 1], cat);
+  if (respirait && !fuiteForcee) {
+    const passifsProjetes = passifsDesZones(get().scene, battle.combatants, zonesEnJeu({ battle }), cat).get(c.id);
+    if (manqueDAir({ ...c, passifsProjetes }, cat)) prepareBreathHold(c, cat);
+  }
   displaceSmaller(get, set, mountOf(battle, c) ?? c); // un grand « dégage » les plus petits sous son empreinte (LDB 85 l.374)
   apresLaMarche(get, c, chemin);
   for (const k of corps) get().orienterSelonLeChemin(k.id, chemin);

@@ -6,8 +6,38 @@
  "versionContenu": 2,
  "maison": "le plan redessiné d’Ubersreik du projet ubersreik, MyEdO/game#5994 ; l’intrigue du bourgmestre, son commanditaire, ses leviers et ses 5 CO (BIU 04 l.29, BIU 13 l.65, l.68), MyEdO/game#7489 ; les chefs de poste nommés par les livres : Andréa Pfeffer et Erwin Blucher (NADJ 46 l.31), et sans nom ailleurs, leur profil choisi au nombre de leurs hommes, valeur d’adaptation MyEdO/game#7672 ; les morts du Pilier solitaire (BI, « Le Comté du Val de la Veuve ») et les contrebandiers de Dunkelfeucht (BI, « Dunkelfeucht »), MyEdO/game#7495",
  "narratif": {
-  "affaires": [],
-  "indices": [],
+  "affaires": [
+   {
+    "id": "bruits-d-ubersreik",
+    "titre": "Les bruits d’Ubersreik"
+   }
+  ],
+  "indices": [
+   {
+    "id": "rumeur-du-sel",
+    "affaireId": "bruits-d-ubersreik",
+    "kind": "rumeur",
+    "titre": "Une barge de sel à quai",
+    "stades": [
+     {
+      "id": "dit",
+      "prose": "Une barge pleine de sel, la Grise, reste à quai au port sans pouvoir débarquer. Elsa, la fille du batelier, en sait plus."
+     }
+    ]
+   },
+   {
+    "id": "rumeur-du-pilier",
+    "affaireId": "bruits-d-ubersreik",
+    "kind": "rumeur",
+    "titre": "La table sans enseigne",
+    "stades": [
+     {
+      "id": "dit",
+      "prose": "Au pilier du milieu, sous le pont, une certaine Hanne sert à manger sans enseigne. Joss le passeur choisit qui il y mène. Il fait confiance à Berta, de la boulangerie des Deux Sœurs."
+     }
+    ]
+   }
+  ],
   "presetsPnj": [
    {
     "id": "ernst-maler",
@@ -19,10 +49,147 @@
     }
    }
   ],
-  "objets": [],
+  "objets": [
+   {
+    "id": "panier-de-la-derniere-fournee",
+    "type": "trappings",
+    "label": "Panier de la dernière fournée",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+     "id": "nourriture-boisson-et-hebergement"
+    },
+    "enc": 1,
+    "availability": null,
+    "reach": null,
+    "localisation": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": null,
+    "maison": "valeur d’adaptation MyEdO/game#7262",
+    "source": {
+     "book": "boite-guide-d-ubersreik",
+     "page": 38
+    }
+   },
+   {
+    "id": "bordereau-de-la-grise",
+    "type": "trappings",
+    "label": "Bordereau de la Grise",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+     "id": "livres-et-documents"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "localisation": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": null,
+    "maison": "valeur d’adaptation MyEdO/game#7262",
+    "source": {
+     "book": "boite-guide-d-ubersreik",
+     "page": 26
+    }
+   },
+   {
+    "id": "sac-de-sel-egare",
+    "type": "trappings",
+    "label": "Sac de sel égaré",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+     "id": "possessions-diverses"
+    },
+    "enc": 1,
+    "availability": null,
+    "reach": null,
+    "localisation": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": null,
+    "maison": "valeur d’adaptation MyEdO/game#7262",
+    "source": {
+     "book": "boite-guide-d-ubersreik",
+     "page": 26
+    }
+   },
+   {
+    "id": "quittance-de-la-grise",
+    "type": "trappings",
+    "label": "Quittance de la Grise",
+    "accord": "feminin",
+    "categorie": "trapping",
+    "subType": {
+     "id": "livres-et-documents"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "localisation": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": null,
+    "maison": "valeur d’adaptation MyEdO/game#7262",
+    "source": {
+     "book": "boite-guide-d-ubersreik",
+     "page": 26
+    }
+   },
+   {
+    "id": "ballot-de-linge",
+    "type": "trappings",
+    "label": "Ballot de vieux linge",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+     "id": "possessions-diverses"
+    },
+    "enc": 1,
+    "availability": null,
+    "reach": null,
+    "localisation": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": null,
+    "maison": "valeur d’adaptation MyEdO/game#7262",
+    "source": {
+     "book": "boite-guide-d-ubersreik",
+     "page": 37
+    }
+   }
+  ],
   "etats": [],
   "ambitions": [],
-  "documents": [],
+  "documents": [
+   {
+    "id": "affiche-des-varietes",
+    "titre": "Théâtre des Variétés",
+    "prose": "**THÉÂTRE DES VARIÉTÉS**\n\nBenedict Gurkenfeld, propriétaire, a l’honneur de présenter\n\n**LES PIRATES DE LA TEUFEL**\n\navec le vieux Hennes, trente ans de pirates\n\n*Lena Stein, virtuose du cistre*\n\n*Théo et Rudi, ménestrels du Mootland*\n\nParterre, balcon, et deux loges. Le poteau est compris dans le prix."
+   },
+   {
+    "id": "avis-des-douanes",
+    "titre": "Avis des douanes d’Ubersreik",
+    "prose": "**AVIS AUX BATELIERS**\n\nNulle cargaison ne quitte les quais sans quittance.\n\nLe nombre des sacs, ballots et tonneaux doit être celui du bordereau. Un de moins, et l’on recompte. Un de plus, et l’on recompte aussi.\n\n*Bureau des Douanes, Teubrücke*"
+   },
+   {
+    "id": "feuille-de-la-souche",
+    "titre": "La feuille de la souche",
+    "prose": "**CE QUI S’EST DIT SUR LA SOUCHE**\n\nQue le sel est cher et que la barge est pleine.\n\nQue le pain de la dernière fournée ne se vend pas, et qu’il ne se jette pas non plus.\n\nQu’un orateur a tenu un quart d’heure, ce qui est le record de la semaine.\n\n*Navets : quatre. Applaudissements : deux, dont un par erreur.*"
+   },
+   {
+    "id": "quittance-des-quais",
+    "titre": "Quittance des quais",
+    "prose": "**QUITTANCE**\n\nReçu et compté, de la barge *la Grise*, six sacs de sel marqués.\n\nSix au bordereau, six sur le quai.\n\nLa barge peut débarquer.\n\n*Konrad, commis aux écritures, Bureau des Douanes d’Ubersreik*"
+   }
+  ],
   "origines": [],
   "clotures": []
  },
@@ -9500,9 +9667,98 @@
       "x": 6,
       "y": 10
      }
+    },
+    {
+     "id": "carla-satrioli",
+     "kind": "personnage",
+     "pos": {
+      "x": 12,
+      "y": 15
+     },
+     "label": "Carla Satrioli",
+     "facing": "N",
+     "creature": {
+      "id": "humain"
+     },
+     "carrieres": {
+      "artisan": 2
+     },
+     "appearance": {
+      "species": "humains-tileens",
+      "sex": "F",
+      "couleurs": {
+       "vet1": {
+        "id": "tissu-brun"
+       }
+      }
+     },
+     "dialogueId": {
+      "id": "carla-satrioli"
+     }
     }
    ],
-   "dialogues": [],
+   "dialogues": [
+    {
+     "id": "carla-satrioli",
+     "start": {
+      "id": "n"
+     },
+     "nodes": [
+      {
+       "id": "n",
+       "desc": "« Mon mari fait les compliments, je fais les comptes. Choisissez à qui vous parlez. »",
+       "choix": [
+        {
+         "id": "linge",
+         "label": "« Trude nous envoie chercher le vieux linge. »",
+         "when": {
+          "kind": "flag",
+          "expr": "linge_demande,!linge_carla"
+         },
+         "flow": {
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "linge_carla"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "giveTrapping",
+             "objet": {
+              "id": "ballot-de-linge"
+             }
+            }
+           }
+          ]
+         },
+         "next": {
+          "id": "don"
+         }
+        },
+        {
+         "id": "conge",
+         "label": "Prendre congé."
+        }
+       ]
+      },
+      {
+       "id": "don",
+       "desc": "« Pour Trude ? Les nappes de la semaine. Cette tache-là, c’est du fenouil. Celle-ci, c’est Gino qui parle avec les mains. Qu’elle coupe autour. »",
+       "choix": [
+        {
+         "id": "conge",
+         "label": "« On lui dira. »"
+        }
+       ]
+      }
+     ]
+    }
+   ],
    "triggers": [],
    "encounters": [
     {
@@ -11720,9 +11976,1066 @@
       "x": 6,
       "y": 8
      }
+    },
+    {
+     "id": "elsa",
+     "kind": "personnage",
+     "pos": {
+      "x": 8,
+      "y": 12
+     },
+     "label": "Elsa",
+     "facing": "S",
+     "creature": {
+      "id": "humain"
+     },
+     "carrieres": {
+      "batelier": 1
+     },
+     "appearance": {
+      "species": "humains-reiklander",
+      "sex": "F",
+      "couleurs": {
+       "vet1": {
+        "id": "tissu-bleu-gris"
+       }
+      }
+     },
+     "dialogueId": {
+      "id": "elsa"
+     }
+    },
+    {
+     "id": "konrad",
+     "kind": "personnage",
+     "pos": {
+      "x": 18,
+      "y": 6
+     },
+     "label": "Konrad",
+     "facing": "S",
+     "creature": {
+      "id": "humain"
+     },
+     "carrieres": {
+      "intendant": 1
+     },
+     "appearance": {
+      "species": "humains-reiklander",
+      "sex": "M",
+      "couleurs": {
+       "vet1": {
+        "id": "tissu-brun"
+       }
+      }
+     },
+     "dialogueId": {
+      "id": "konrad"
+     }
+    },
+    {
+     "id": "trude",
+     "kind": "personnage",
+     "pos": {
+      "x": 5,
+      "y": 7
+     },
+     "label": "Trude",
+     "facing": "S",
+     "creature": {
+      "id": "humain"
+     },
+     "carrieres": {
+      "artisan": 1
+     },
+     "appearance": {
+      "species": "humains-reiklander",
+      "sex": "F",
+      "couleurs": {
+       "cheveux": {
+        "id": "cheveux-gris"
+       }
+      }
+     },
+     "dialogueId": {
+      "id": "trude"
+     }
     }
    ],
-   "dialogues": [],
+   "dialogues": [
+    {
+     "id": "elsa",
+     "start": {
+      "id": "n"
+     },
+     "reprises": [
+      {
+       "when": {
+        "kind": "flag",
+        "expr": "sel_quitte"
+       },
+       "noeud": {
+        "id": "apres"
+       }
+      },
+      {
+       "when": {
+        "kind": "flag",
+        "expr": "sel_debarque"
+       },
+       "noeud": {
+        "id": "nuit"
+       }
+      },
+      {
+       "when": {
+        "kind": "all",
+        "of": [
+         {
+          "kind": "flag",
+          "expr": "sel_au_quai"
+         },
+         {
+          "kind": "hasItem",
+          "objet": {
+           "id": "quittance-de-la-grise"
+          }
+         }
+        ]
+       },
+       "noeud": {
+        "id": "quittance"
+       }
+      },
+      {
+       "when": {
+        "kind": "flag",
+        "expr": "sel_au_quai"
+       },
+       "noeud": {
+        "id": "attente"
+       }
+      }
+     ],
+     "nodes": [
+      {
+       "id": "n",
+       "desc": "« Vous voyez les petites marques sur la pierre du quai ? Je mesure les crues au charbon. Et depuis une semaine, je mesure combien de temps une barge peut rester à ne rien faire. »",
+       "choix": [
+        {
+         "id": "barge",
+         "label": "« Quelle barge ? »",
+         "next": {
+          "id": "barge"
+         }
+        },
+        {
+         "id": "conge",
+         "label": "Prendre congé."
+        }
+       ]
+      },
+      {
+       "id": "barge",
+       "desc": "« La Grise. Celle de mon père. Du sel jusqu’au pont. Le bordereau dit six sacs marqués, les douanes en comptent cinq, et sans quittance on ne débarque rien. Mon père a crié. Maintenant ils ne le reçoivent plus. »",
+       "choix": [
+        {
+         "id": "aider",
+         "label": "« Donnez-nous le bordereau. »",
+         "note": "Le père d’Elsa paiera quatre pistoles pour la quittance",
+         "flow": {
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "sel_au_quai"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "giveTrapping",
+             "objet": {
+              "id": "bordereau-de-la-grise"
+             }
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setObjective",
+             "id": "quai-au-sel",
+             "titre": "Le quai au sel",
+             "desc": "Montrer le bordereau de la Grise à Konrad, le commis des douanes, au port. Sans sa quittance, le sel reste à quai.",
+             "vers": {
+              "lieu": {
+               "id": "teubrucke"
+              },
+              "who": "konrad"
+             }
+            }
+           }
+          ]
+         },
+         "next": {
+          "id": "parti"
+         }
+        },
+        {
+         "id": "non",
+         "label": "« Bon courage. »"
+        }
+       ]
+      },
+      {
+       "id": "parti",
+       "desc": "« Konrad, au bureau des douanes. Il a de l’encre sur le nez et il n’aime pas qu’on le lui dise. Il n’est pas méchant. Il est exact, c’est pire. »",
+       "choix": [
+        {
+         "id": "conge",
+         "label": "« On va lui parler. »"
+        }
+       ]
+      },
+      {
+       "id": "attente",
+       "desc": "« Toujours pas de quittance ? Le sel prend l’eau, vous savez. C’est lent, mais c’est têtu. »",
+       "choix": [
+        {
+         "id": "perdu",
+         "label": "« Le bordereau est perdu. »",
+         "when": {
+          "kind": "all",
+          "of": [
+           {
+            "kind": "not",
+            "of": {
+             "kind": "hasItem",
+             "objet": {
+              "id": "bordereau-de-la-grise"
+             }
+            }
+           },
+           {
+            "kind": "flag",
+            "expr": "!konrad_sait"
+           }
+          ]
+         },
+         "flow": {
+          "kind": "effet",
+          "effet": {
+           "type": "giveTrapping",
+           "objet": {
+            "id": "bordereau-de-la-grise"
+           }
+          }
+         },
+         "next": {
+          "id": "copie"
+         }
+        },
+        {
+         "id": "conge",
+         "label": "« On s’en occupe. »"
+        }
+       ]
+      },
+      {
+       "id": "copie",
+       "desc": "« J’en avais fait une copie. Mon père dit que je recopie tout. Il a raison, tenez. »",
+       "choix": [
+        {
+         "id": "conge",
+         "label": "« Merci. »"
+        }
+       ]
+      },
+      {
+       "id": "quittance",
+       "desc": "« C’est la cire des douanes, ça. Vous l’avez ? »",
+       "choix": [
+        {
+         "id": "remettre",
+         "label": "Lui remettre la quittance.",
+         "flow": {
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "ops",
+             "on": "groupe",
+             "ops": [
+              {
+               "op": "payerEnObjets",
+               "objet": {
+                "id": "quittance-de-la-grise"
+               },
+               "count": 1
+              }
+             ]
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "sel_quitte"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "ops",
+             "on": "groupe",
+             "ops": [
+              {
+               "op": "money",
+               "montant": {
+                "brass": 48
+               },
+               "groupe": true
+              },
+              {
+               "op": "px",
+               "amount": 25
+              }
+             ]
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "clearObjective",
+             "id": "quai-au-sel"
+            }
+           }
+          ]
+         },
+         "next": {
+          "id": "solde"
+         }
+        }
+       ]
+      },
+      {
+       "id": "solde",
+       "desc": "Elsa lit la quittance deux fois, puis siffle entre ses doigts. Sur la Grise, quelqu’un se met à courir.\n\n« Quatre pistoles, comme promis. Et du sel aux cuisines ce soir. »",
+       "choix": [
+        {
+         "id": "conge",
+         "label": "« Bon vent à la Grise. »"
+        }
+       ]
+      },
+      {
+       "id": "nuit",
+       "desc": "« La Grise est vide. Personne n’a rien vu, et mon père dort pour la première fois depuis huit jours. Il m’a dit de vous donner ça et de ne pas vous demander comment. »",
+       "choix": [
+        {
+         "id": "prendre",
+         "label": "Prendre deux pistoles.",
+         "flow": {
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "sel_quitte"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "ops",
+             "on": "groupe",
+             "ops": [
+              {
+               "op": "money",
+               "montant": {
+                "brass": 24
+               },
+               "groupe": true
+              },
+              {
+               "op": "px",
+               "amount": 25
+              }
+             ]
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "clearObjective",
+             "id": "quai-au-sel"
+            }
+           }
+          ]
+         },
+         "next": {
+          "id": "chut"
+         }
+        }
+       ]
+      },
+      {
+       "id": "chut",
+       "desc": "« Je ne le note nulle part. C’est bien la première fois. »",
+       "choix": [
+        {
+         "id": "conge",
+         "label": "Prendre congé."
+        }
+       ]
+      },
+      {
+       "id": "apres",
+       "desc": "« La Grise est repartie chercher un chargement. J’ai remis mes marques au charbon. L’eau monte, vous croyez ? »",
+       "choix": [
+        {
+         "id": "conge",
+         "label": "Prendre congé."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "konrad",
+     "start": {
+      "id": "n"
+     },
+     "reprises": [
+      {
+       "when": {
+        "kind": "flag",
+        "expr": "quittance_faite"
+       },
+       "noeud": {
+        "id": "fait"
+       }
+      },
+      {
+       "when": {
+        "kind": "flag",
+        "expr": "sel_debarque"
+       },
+       "noeud": {
+        "id": "registre"
+       }
+      },
+      {
+       "when": {
+        "kind": "flag",
+        "expr": "konrad_sait"
+       },
+       "noeud": {
+        "id": "compte"
+       }
+      }
+     ],
+     "nodes": [
+      {
+       "id": "n",
+       "desc": "« Est-ce que j’ai encore de l’encre sur le nez ? Ne répondez pas. Si c’est pour une cargaison, il me faut un papier. »",
+       "choix": [
+        {
+         "id": "bordereau",
+         "label": "Lui montrer le bordereau de la Grise.",
+         "when": {
+          "kind": "all",
+          "of": [
+           {
+            "kind": "flag",
+            "expr": "sel_au_quai,!sel_debarque"
+           },
+           {
+            "kind": "hasItem",
+            "objet": {
+             "id": "bordereau-de-la-grise"
+            }
+           }
+          ]
+         },
+         "flow": {
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "ops",
+             "on": "groupe",
+             "ops": [
+              {
+               "op": "payerEnObjets",
+               "objet": {
+                "id": "bordereau-de-la-grise"
+               },
+               "count": 1
+              }
+             ]
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "konrad_sait"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setObjective",
+             "id": "quai-au-sel",
+             "titre": "Le quai au sel",
+             "desc": "Un sac de sel marqué de la Grise manque aux douanes. Falk, le courtier en laine de la Bourse aux Grains, a reçu un ballot de trop.",
+             "vers": {
+              "lieu": {
+               "id": "marchands"
+              },
+              "who": "falk"
+             }
+            }
+           }
+          ]
+         },
+         "next": {
+          "id": "six"
+         }
+        },
+        {
+         "id": "conge",
+         "label": "« Sur la joue, plutôt. »"
+        }
+       ]
+      },
+      {
+       "id": "six",
+       "desc": "« Six au bordereau. Cinq sur le quai. Je ne peux pas quitter un sac que je n’ai pas compté. En revanche… »\n\nIl remonte une colonne du doigt.\n\n« Falk, le courtier en laine, a déclaré le même jour un ballot de trop. Je dis ça, je n’ai rien dit. »",
+       "choix": [
+        {
+         "id": "payer",
+         "label": "Glisser cinq pistoles dans le registre.",
+         "price": {
+          "montant": {
+           "brass": 60
+          },
+          "payeur": "groupe"
+         },
+         "note": "La quittance tout de suite, et un commis qui s’en souviendra",
+         "flow": {
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "konrad_achete"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "quittance_faite"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "giveTrapping",
+             "objet": {
+              "id": "quittance-de-la-grise"
+             }
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "document",
+             "documentId": "quittance-des-quais"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setObjective",
+             "id": "quai-au-sel",
+             "titre": "Le quai au sel",
+             "desc": "Vous avez la quittance de la Grise. Elsa l’attend sur le quai.",
+             "vers": {
+              "lieu": {
+               "id": "teubrucke"
+              },
+              "who": "elsa"
+             }
+            }
+           }
+          ]
+         },
+         "next": {
+          "id": "achete"
+         }
+        },
+        {
+         "id": "conge",
+         "label": "« On va voir Falk. »"
+        }
+       ]
+      },
+      {
+       "id": "compte",
+       "desc": "« Toujours cinq. J’ai recompté pendant votre absence. »",
+       "choix": [
+        {
+         "id": "sac",
+         "label": "Poser le sixième sac sur sa table.",
+         "when": {
+          "kind": "hasItem",
+          "objet": {
+           "id": "sac-de-sel-egare"
+          }
+         },
+         "flow": {
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "ops",
+             "on": "groupe",
+             "ops": [
+              {
+               "op": "payerEnObjets",
+               "objet": {
+                "id": "sac-de-sel-egare"
+               },
+               "count": 1
+              }
+             ]
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "quittance_faite"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "giveTrapping",
+             "objet": {
+              "id": "quittance-de-la-grise"
+             }
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "document",
+             "documentId": "quittance-des-quais"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setObjective",
+             "id": "quai-au-sel",
+             "titre": "Le quai au sel",
+             "desc": "Vous avez la quittance de la Grise. Elsa l’attend sur le quai.",
+             "vers": {
+              "lieu": {
+               "id": "teubrucke"
+              },
+              "who": "elsa"
+             }
+            }
+           }
+          ]
+         },
+         "next": {
+          "id": "juste"
+         }
+        },
+        {
+         "id": "payer",
+         "label": "Glisser cinq pistoles dans le registre.",
+         "when": {
+          "kind": "flag",
+          "expr": "!quittance_faite"
+         },
+         "price": {
+          "montant": {
+           "brass": 60
+          },
+          "payeur": "groupe"
+         },
+         "note": "La quittance tout de suite, et un commis qui s’en souviendra",
+         "flow": {
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "konrad_achete"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "quittance_faite"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "giveTrapping",
+             "objet": {
+              "id": "quittance-de-la-grise"
+             }
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "document",
+             "documentId": "quittance-des-quais"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setObjective",
+             "id": "quai-au-sel",
+             "titre": "Le quai au sel",
+             "desc": "Vous avez la quittance de la Grise. Elsa l’attend sur le quai.",
+             "vers": {
+              "lieu": {
+               "id": "teubrucke"
+              },
+              "who": "elsa"
+             }
+            }
+           }
+          ]
+         },
+         "next": {
+          "id": "achete"
+         }
+        },
+        {
+         "id": "conge",
+         "label": "« On revient avec le sixième. »"
+        }
+       ]
+      },
+      {
+       "id": "registre",
+       "desc": "« La Grise flotte plus haut qu’hier, et mon registre n’en dit rien. Je ne vous demande pas pourquoi. Je note que je ne vous l’ai pas demandé. »",
+       "choix": [
+        {
+         "id": "conge",
+         "label": "« C’est noté. »"
+        }
+       ]
+      },
+      {
+       "id": "juste",
+       "desc": "« Six ! » Konrad trace un trait sous la colonne avec une vraie tendresse. « Voilà une page dont je n’aurai plus à rêver. »",
+       "choix": [
+        {
+         "id": "conge",
+         "label": "« Bonne nuit, Konrad. »"
+        }
+       ]
+      },
+      {
+       "id": "achete",
+       "desc": "Konrad referme le registre sur les pièces.\n\n« Six. On compte mal, quand il fait sombre. »",
+       "choix": [
+        {
+         "id": "conge",
+         "label": "« Très mal. »"
+        }
+       ]
+      },
+      {
+       "id": "fait",
+       "desc": "« La Grise est quitte. Je n’ai plus rien contre elle. »",
+       "choix": [
+        {
+         "id": "perdue",
+         "label": "« La quittance est perdue. »",
+         "when": {
+          "kind": "all",
+          "of": [
+           {
+            "kind": "flag",
+            "expr": "!sel_quitte,!sel_debarque"
+           },
+           {
+            "kind": "not",
+            "of": {
+             "kind": "hasItem",
+             "objet": {
+              "id": "quittance-de-la-grise"
+             }
+            }
+           }
+          ]
+         },
+         "price": {
+          "montant": {
+           "brass": 12
+          },
+          "payeur": "groupe"
+         },
+         "note": "Un double, au tarif",
+         "flow": {
+          "kind": "effet",
+          "effet": {
+           "type": "giveTrapping",
+           "objet": {
+            "id": "quittance-de-la-grise"
+           }
+          }
+         },
+         "next": {
+          "id": "double"
+         }
+        },
+        {
+         "id": "conge",
+         "label": "Prendre congé."
+        }
+       ]
+      },
+      {
+       "id": "double",
+       "desc": "« Un double. Au tarif. Je note la date, l’heure et ce que j’en pense. »",
+       "choix": [
+        {
+         "id": "conge",
+         "label": "« Merci. »"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "trude",
+     "start": {
+      "id": "n"
+     },
+     "reprises": [
+      {
+       "when": {
+        "kind": "flag",
+        "expr": "linge_rendu"
+       },
+       "noeud": {
+        "id": "apres"
+       }
+      },
+      {
+       "when": {
+        "kind": "flag",
+        "expr": "linge_demande"
+       },
+       "noeud": {
+        "id": "attente"
+       }
+      }
+     ],
+     "nodes": [
+      {
+       "id": "n",
+       "desc": "« J’ai brodé des lunes sur toutes leurs serviettes. On m’en a déjà rapporté une avec un soleil par-dessus. »\n\nTrude trie des draps usés par couleur de tache.",
+       "choix": [
+        {
+         "id": "draps",
+         "label": "« Vous raccommodez ça ? »",
+         "next": {
+          "id": "draps"
+         }
+        },
+        {
+         "id": "conge",
+         "label": "Prendre congé."
+        }
+       ]
+      },
+      {
+       "id": "draps",
+       "desc": "« Je le coupe. L’hôpital Saint-Bastien manque de bandes, et les maisons ont toujours un ballot qui ne vaut plus la lessive. Trois me l’ont promis. Moi, je n’ai que deux bras et ils sont dans l’eau. »",
+       "choix": [
+        {
+         "id": "collecter",
+         "label": "« On fait la tournée. »",
+         "note": "Trude paie deux pistoles pour les trois ballots",
+         "flow": {
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "linge_demande"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setObjective",
+             "id": "linge-de-trude",
+             "titre": "Le linge de Trude",
+             "desc": "Ramasser trois ballots de vieux linge : chez Carla Satrioli au Quartier des Artisans, chez Hilde sur la Marktplatz, chez Hedwig à Morgenseite. Puis les rapporter à Trude, au port.",
+             "vers": {
+              "lieu": {
+               "id": "teubrucke"
+              },
+              "who": "trude"
+             }
+            }
+           }
+          ]
+         },
+         "next": {
+          "id": "tournee"
+         }
+        },
+        {
+         "id": "non",
+         "label": "« Nos bras sont pris. »"
+        }
+       ]
+      },
+      {
+       "id": "tournee",
+       "desc": "« Carla, à la charcuterie Satrioli. Hilde, qui vend des rubans devant le théâtre. Et Hedwig, à Morgenseite, elle a promis les draps de toute une auberge. Dans l’ordre que vous voulez. Le linge n’est pas pressé, les blessés un peu plus. »",
+       "choix": [
+        {
+         "id": "conge",
+         "label": "« On y va. »"
+        }
+       ]
+      },
+      {
+       "id": "attente",
+       "desc": "« Trois ballots. J’ai les ciseaux prêts. »",
+       "choix": [
+        {
+         "id": "rendre",
+         "label": "Lui remettre les trois ballots.",
+         "when": {
+          "kind": "flag",
+          "expr": "linge_carla,linge_hilde,linge_hedwig"
+         },
+         "flow": {
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "ops",
+             "on": "groupe",
+             "ops": [
+              {
+               "op": "payerEnObjets",
+               "objet": {
+                "id": "ballot-de-linge"
+               },
+               "count": 3
+              }
+             ]
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "linge_rendu"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "ops",
+             "on": "groupe",
+             "ops": [
+              {
+               "op": "money",
+               "montant": {
+                "brass": 24
+               },
+               "groupe": true
+              },
+              {
+               "op": "px",
+               "amount": 25
+              }
+             ]
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "clearObjective",
+             "id": "linge-de-trude"
+            }
+           }
+          ]
+         },
+         "next": {
+          "id": "solde"
+         }
+        },
+        {
+         "id": "rappel",
+         "label": "« Rappelez-nous où aller. »",
+         "next": {
+          "id": "tournee"
+         }
+        },
+        {
+         "id": "conge",
+         "label": "« On continue. »"
+        }
+       ]
+      },
+      {
+       "id": "solde",
+       "desc": "« Regardez-moi ça. Du lin de Morgenseite. Il y a des gens à Saint-Bastien qui n’auront jamais été aussi bien habillés. »\n\nElle vous tend deux pistoles encore humides.",
+       "choix": [
+        {
+         "id": "conge",
+         "label": "« Soignez-les bien. »"
+        }
+       ]
+      },
+      {
+       "id": "apres",
+       "desc": "« Anneli, une petite de l’hôpital, a demandé si on pouvait garder la lune brodée sur son bandage. J’en ai brodé une deuxième. »",
+       "choix": [
+        {
+         "id": "conge",
+         "label": "Prendre congé."
+        }
+       ]
+      }
+     ]
+    }
+   ],
    "triggers": [],
    "encounters": [
     {
@@ -14961,9 +16274,345 @@
       "x": 6,
       "y": 9
      }
+    },
+    {
+     "id": "joss-le-passeur",
+     "kind": "personnage",
+     "pos": {
+      "x": 18,
+      "y": 11
+     },
+     "label": "Joss",
+     "facing": "O",
+     "creature": {
+      "id": "humain"
+     },
+     "carrieres": {
+      "contrebandier": 2
+     },
+     "appearance": {
+      "species": "humains-reiklander",
+      "sex": "M",
+      "couleurs": {
+       "vet1": {
+        "id": "tissu-anthracite"
+       }
+      }
+     },
+     "dialogueId": {
+      "id": "joss"
+     }
+    },
+    {
+     "id": "barque-de-joss",
+     "kind": "prop",
+     "decor": {
+      "id": "barque"
+     },
+     "pos": {
+      "x": 17,
+      "y": 12
+     },
+     "label": "La barque de Joss",
+     "etablissement": {
+      "id": "table-de-hanne"
+     }
     }
    ],
-   "dialogues": [],
+   "dialogues": [
+    {
+     "id": "joss",
+     "start": {
+      "id": "n"
+     },
+     "reprises": [
+      {
+       "when": {
+        "kind": "flag",
+        "expr": "joss_a_confiance"
+       },
+       "noeud": {
+        "id": "ami"
+       }
+      }
+     ],
+     "nodes": [
+      {
+       "id": "n",
+       "desc": "« Le pilier du milieu ? Il n’y a que ma barque pour y aller. Et ma barque choisit. »",
+       "choix": [
+        {
+         "id": "pain",
+         "label": "Lui remettre le panier de Berta.",
+         "when": {
+          "kind": "all",
+          "of": [
+           {
+            "kind": "flag",
+            "expr": "fournee_prise,!fournee_livree"
+           },
+           {
+            "kind": "hasItem",
+            "objet": {
+             "id": "panier-de-la-derniere-fournee"
+            }
+           }
+          ]
+         },
+         "note": "Joss saura que vous êtes de confiance",
+         "flow": {
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "ops",
+             "on": "groupe",
+             "ops": [
+              {
+               "op": "payerEnObjets",
+               "objet": {
+                "id": "panier-de-la-derniere-fournee"
+               },
+               "count": 1
+              }
+             ]
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "fournee_livree"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "joss_a_confiance"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setObjective",
+             "id": "derniere-fournee",
+             "titre": "La dernière fournée",
+             "desc": "Joss a son pain. Berta, à la boulangerie des Deux Sœurs, vous doit deux pistoles.",
+             "vers": {
+              "lieu": {
+               "id": "marchands"
+              },
+              "who": "berta"
+             }
+            }
+           }
+          ]
+         },
+         "next": {
+          "id": "compte"
+         }
+        },
+        {
+         "id": "convaincre",
+         "label": "« Est-ce qu’on a l’air du Guet ? »",
+         "when": {
+          "kind": "flag",
+          "expr": "!joss_mefiant"
+         },
+         "note": "Raté : seule une preuve le fera changer d’avis",
+         "flow": {
+          "kind": "test",
+          "test": {
+           "skill": {
+            "id": "charme"
+           },
+           "difficulty": "difficile",
+           "stake": {
+            "authored": "Convaincre Joss que le Guet ne vous envoie pas ; raté, il ne vous prendra pas à bord sur votre bonne mine."
+           }
+          },
+          "reussite": {
+           "kind": "sequence",
+           "etapes": [
+            {
+             "kind": "effet",
+             "effet": {
+              "type": "setFlag",
+              "flag": "joss_a_confiance"
+             }
+            },
+            {
+             "kind": "effet",
+             "effet": {
+              "type": "startDialogue",
+              "dialogue": {
+               "id": "joss-cede"
+              },
+              "speakerId": {
+               "id": "joss-le-passeur"
+              }
+             }
+            }
+           ]
+          },
+          "echec": {
+           "kind": "sequence",
+           "etapes": [
+            {
+             "kind": "effet",
+             "effet": {
+              "type": "setFlag",
+              "flag": "joss_mefiant"
+             }
+            },
+            {
+             "kind": "effet",
+             "effet": {
+              "type": "startDialogue",
+              "dialogue": {
+               "id": "joss-refuse"
+              },
+              "speakerId": {
+               "id": "joss-le-passeur"
+              }
+             }
+            }
+           ]
+          }
+         }
+        },
+        {
+         "id": "qui",
+         "label": "« Qui est au pilier du milieu ? »",
+         "next": {
+          "id": "hanne"
+         }
+        },
+        {
+         "id": "conge",
+         "label": "« Une autre fois. »"
+        }
+       ]
+      },
+      {
+       "id": "hanne",
+       "desc": "« Hanne. Elle a une marmite, six bancs, et pas d’enseigne. Elle sert les gens que je lui amène. Moi, j’amène les gens que je connais. Tu vois où on en est. »",
+       "choix": [
+        {
+         "id": "retour",
+         "label": "« Je vois. »",
+         "next": {
+          "id": "n"
+         }
+        }
+       ]
+      },
+      {
+       "id": "compte",
+       "desc": "Joss soulève le linge et compte douze pains du bout du doigt.\n\n« Douze. Elle vous a dit que les porteurs en mangent toujours un ? Vous, non. Ça se sait vite, sous le pont. Quand vous voudrez voir Hanne, montez. »",
+       "choix": [
+        {
+         "id": "conge",
+         "label": "« On s’en souviendra. »"
+        }
+       ]
+      },
+      {
+       "id": "ami",
+       "desc": "« Assieds-toi au centre et garde les mains dedans. La Teufel mord. »\n\nJoss tient la barque contre la berge. La table de Hanne vous est ouverte.",
+       "choix": [
+        {
+         "id": "monter",
+         "label": "Monter dans la barque.",
+         "flow": {
+          "kind": "effet",
+          "effet": {
+           "type": "transition",
+           "scene": {
+            "id": "table-de-hanne"
+           },
+           "entry": "barque"
+          }
+         }
+        },
+        {
+         "id": "bruits",
+         "label": "« Qu’est-ce qui se dit, sous le pont ? »",
+         "flow": {
+          "kind": "effet",
+          "effet": {
+           "type": "revealClue",
+           "indiceId": "rumeur-du-sel"
+          }
+         },
+         "next": {
+          "id": "bruits"
+         }
+        },
+        {
+         "id": "conge",
+         "label": "Prendre congé."
+        }
+       ]
+      },
+      {
+       "id": "bruits",
+       "desc": "« Que le sel manque aux cuisines alors qu’il y en a une pleine barge à quai. La Grise. Elle ne bouge pas depuis une semaine. Demande à Elsa, sur le quai, c’est la barge de son père. »",
+       "choix": [
+        {
+         "id": "retour",
+         "label": "« Et le reste ? »",
+         "next": {
+          "id": "ami"
+         }
+        },
+        {
+         "id": "conge",
+         "label": "Prendre congé."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "joss-cede",
+     "start": {
+      "id": "n"
+     },
+     "nodes": [
+      {
+       "id": "n",
+       "desc": "Joss regarde vos bottes, puis votre dos.\n\n« Le Guet marche en écoutant ses clés. Vous, non. Bon. Quand vous voudrez voir Hanne, montez. »",
+       "choix": [
+        {
+         "id": "conge",
+         "label": "« Merci. »"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "joss-refuse",
+     "start": {
+      "id": "n"
+     },
+     "nodes": [
+      {
+       "id": "n",
+       "desc": "« C’est exactement ce que dirait le Guet. Reviens avec quelqu’un qui répond de toi. Ou avec du pain. Berta, aux Deux Sœurs, elle n’envoie jamais n’importe qui. »",
+       "choix": [
+        {
+         "id": "conge",
+         "label": "« On reviendra. »"
+        }
+       ]
+      }
+     ]
+    }
+   ],
    "triggers": [],
    "encounters": [
     {
@@ -23561,9 +25210,248 @@
       "x": 9,
       "y": 11
      }
+    },
+    {
+     "id": "hilde",
+     "kind": "personnage",
+     "pos": {
+      "x": 19,
+      "y": 16
+     },
+     "label": "Hilde",
+     "facing": "O",
+     "creature": {
+      "id": "humain"
+     },
+     "carrieres": {
+      "marchand": 1
+     },
+     "appearance": {
+      "species": "humains-reiklander",
+      "sex": "F",
+      "couleurs": {
+       "vet1": {
+        "id": "tissu-cramoisi"
+       }
+      }
+     },
+     "dialogueId": {
+      "id": "hilde"
+     }
+    },
+    {
+     "id": "ruprecht",
+     "kind": "personnage",
+     "pos": {
+      "x": 7,
+      "y": 12
+     },
+     "label": "Ruprecht",
+     "facing": "E",
+     "creature": {
+      "id": "humain"
+     },
+     "carrieres": {
+      "agitateur": 2
+     },
+     "appearance": {
+      "species": "humains-reiklander",
+      "sex": "M",
+      "couleurs": {
+       "cheveux": {
+        "id": "cheveux-roux"
+       }
+      }
+     },
+     "dialogueId": {
+      "id": "ruprecht"
+     }
     }
    ],
-   "dialogues": [],
+   "dialogues": [
+    {
+     "id": "hilde",
+     "start": {
+      "id": "n"
+     },
+     "nodes": [
+      {
+       "id": "n",
+       "desc": "« Pour une coiffe ou pour un cadeau ? Je vous demande ça parce que mon plus joli ruban déteint à la pluie. »",
+       "choix": [
+        {
+         "id": "linge",
+         "label": "« Trude nous envoie chercher le vieux linge. »",
+         "when": {
+          "kind": "flag",
+          "expr": "linge_demande,!linge_hilde"
+         },
+         "flow": {
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "linge_hilde"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "giveTrapping",
+             "objet": {
+              "id": "ballot-de-linge"
+             }
+            }
+           }
+          ]
+         },
+         "next": {
+          "id": "don"
+         }
+        },
+        {
+         "id": "conge",
+         "label": "Prendre congé."
+        }
+       ]
+      },
+      {
+       "id": "don",
+       "desc": "« Pour Trude ? Prenez. Ce sont les chemises des comédiens. Trente ans de pirates, et pas une manche entière. »",
+       "choix": [
+        {
+         "id": "conge",
+         "label": "« Elles vont guérir du monde. »"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ruprecht",
+     "start": {
+      "id": "n"
+     },
+     "nodes": [
+      {
+       "id": "n",
+       "desc": "« On monte, on parle, on est écouté. Ou l’on reçoit un navet. C’est la règle de la souche. »",
+       "choix": [
+        {
+         "id": "wendel",
+         "label": "« On cherche un Wendel, de Niemberg. »",
+         "when": {
+          "kind": "flag",
+          "expr": "hedwig_a_parle,!wendel_trouve"
+         },
+         "flow": {
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "piste_de_wendel"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "revealClue",
+             "indiceId": "rumeur-du-pilier"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setObjective",
+             "id": "visiteuse-de-niemberg",
+             "titre": "La visiteuse de Niemberg",
+             "desc": "Un gars de Niemberg mange chez Hanne, au pilier du milieu, sous le pont. Seule la barque de Joss y mène.",
+             "vers": {
+              "lieu": {
+               "id": "dunkelfeucht"
+              },
+              "who": "joss-le-passeur"
+             }
+            }
+           }
+          ]
+         },
+         "next": {
+          "id": "wendel"
+         }
+        },
+        {
+         "id": "nouvelles",
+         "label": "« Qu’est-ce qui se crie, aujourd’hui ? »",
+         "flow": {
+          "kind": "effet",
+          "effet": {
+           "type": "revealClue",
+           "indiceId": "rumeur-du-sel"
+          }
+         },
+         "next": {
+          "id": "crie"
+         }
+        },
+        {
+         "id": "feuille",
+         "label": "« Vous avez une feuille à lire ? »",
+         "flow": {
+          "kind": "effet",
+          "effet": {
+           "type": "document",
+           "documentId": "feuille-de-la-souche"
+          }
+         }
+        },
+        {
+         "id": "conge",
+         "label": "Lui laisser la souche."
+        }
+       ]
+      },
+      {
+       "id": "wendel",
+       "desc": "« Une oreille plus haute que l’autre ? Il est monté ici crier qu’il cherchait du travail. Il a eu trois navets et une place de porteur. Depuis, il mange chez Hanne. Au pilier du milieu, sous le pont. Moi, je n’y vais pas. Je suis trop connu, et je ne sais pas nager. »",
+       "choix": [
+        {
+         "id": "retour",
+         "label": "« Autre chose ? »",
+         "next": {
+          "id": "n"
+         }
+        },
+        {
+         "id": "conge",
+         "label": "« Merci pour les navets. »"
+        }
+       ]
+      },
+      {
+       "id": "crie",
+       "desc": "« Une barge de sel qui ne débarque pas. Un théâtre qui débarque trop. Et le bourgmestre qui passe sans s’arrêter, ce qui est aussi une nouvelle. »",
+       "choix": [
+        {
+         "id": "retour",
+         "label": "« Et encore ? »",
+         "next": {
+          "id": "n"
+         }
+        },
+        {
+         "id": "conge",
+         "label": "Prendre congé."
+        }
+       ]
+      }
+     ]
+    }
+   ],
    "triggers": [],
    "encounters": [
     {
@@ -26084,9 +27972,508 @@
       "x": 8,
       "y": 11
      }
+    },
+    {
+     "id": "berta",
+     "kind": "personnage",
+     "pos": {
+      "x": 5,
+      "y": 7
+     },
+     "label": "Berta",
+     "facing": "S",
+     "creature": {
+      "id": "humain"
+     },
+     "carrieres": {
+      "serviteur": 1
+     },
+     "appearance": {
+      "species": "humains-reiklander",
+      "sex": "F",
+      "couleurs": {
+       "vet1": {
+        "id": "tissu-ocre"
+       }
+      }
+     },
+     "dialogueId": {
+      "id": "berta"
+     }
+    },
+    {
+     "id": "falk",
+     "kind": "personnage",
+     "pos": {
+      "x": 21,
+      "y": 9
+     },
+     "label": "Falk",
+     "facing": "O",
+     "creature": {
+      "id": "humain"
+     },
+     "carrieres": {
+      "marchand": 2
+     },
+     "appearance": {
+      "species": "humains-reiklander",
+      "sex": "M",
+      "couleurs": {
+       "vet1": {
+        "id": "tissu-ocre"
+       }
+      }
+     },
+     "dialogueId": {
+      "id": "falk"
+     }
     }
    ],
-   "dialogues": [],
+   "dialogues": [
+    {
+     "id": "berta",
+     "start": {
+      "id": "n"
+     },
+     "reprises": [
+      {
+       "when": {
+        "kind": "flag",
+        "expr": "fournee_payee"
+       },
+       "noeud": {
+        "id": "apres"
+       }
+      },
+      {
+       "when": {
+        "kind": "flag",
+        "expr": "fournee_livree"
+       },
+       "noeud": {
+        "id": "retour"
+       }
+      },
+      {
+       "when": {
+        "kind": "flag",
+        "expr": "fournee_prise"
+       },
+       "noeud": {
+        "id": "attente"
+       }
+      }
+     ],
+     "nodes": [
+      {
+       "id": "n",
+       "desc": "« Vous sentez le beurre chaud ? J’ai dû en mettre sur ma manche. »\n\nBerta garde un œil sur la porte du four et l’autre sur un grand panier couvert.",
+       "choix": [
+        {
+         "id": "panier",
+         "label": "« Et ce panier ? »",
+         "next": {
+          "id": "fournee"
+         }
+        },
+        {
+         "id": "conge",
+         "label": "Prendre congé."
+        }
+       ]
+      },
+      {
+       "id": "fournee",
+       "desc": "« La dernière fournée. Douze pains de seigle, trop cuits pour les clients. Om les met de côté pour ceux qui dorment sous le pont. D’habitude je les porte à Joss, le passeur. Ce soir j’ai la pâte à surveiller. »",
+       "choix": [
+        {
+         "id": "porter",
+         "label": "« Je porte le panier à Joss. »",
+         "note": "Berta vous paiera deux pistoles au retour",
+         "flow": {
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "fournee_prise"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "giveTrapping",
+             "objet": {
+              "id": "panier-de-la-derniere-fournee"
+             }
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setObjective",
+             "id": "derniere-fournee",
+             "titre": "La dernière fournée",
+             "desc": "Porter le panier de pain de Berta à Joss, le passeur de Dunkelfeucht, sous le pont d’Ubersreik.",
+             "vers": {
+              "lieu": {
+               "id": "dunkelfeucht"
+              },
+              "who": "joss-le-passeur"
+             }
+            }
+           }
+          ]
+         },
+         "next": {
+          "id": "parti"
+         }
+        },
+        {
+         "id": "qui",
+         "label": "« Qui dort sous le pont ? »",
+         "next": {
+          "id": "sous-le-pont"
+         }
+        },
+        {
+         "id": "non",
+         "label": "« Pas ce soir. »"
+        }
+       ]
+      },
+      {
+       "id": "sous-le-pont",
+       "desc": "« Des gens qui n’ont pas de quoi payer Rugger. Et d’autres qui préfèrent que le Guet ne sache pas où ils dorment. Om dit que la faim ne fait pas la différence, alors nous non plus. »",
+       "choix": [
+        {
+         "id": "retour",
+         "label": "« Parlez-moi encore de ce panier. »",
+         "next": {
+          "id": "fournee"
+         }
+        }
+       ]
+      },
+      {
+       "id": "parti",
+       "desc": "« Au pied des piles, côté Dunkelfeucht. Il a une barque et l’air de ne pas vous avoir vus. Dites que c’est de ma part, il se détendra. »",
+       "choix": [
+        {
+         "id": "conge",
+         "label": "« À tout à l’heure. »"
+        }
+       ]
+      },
+      {
+       "id": "attente",
+       "desc": "« Alors, Joss a eu son pain ? »",
+       "choix": [
+        {
+         "id": "perdu",
+         "label": "« Le panier est perdu. »",
+         "when": {
+          "kind": "not",
+          "of": {
+           "kind": "hasItem",
+           "objet": {
+            "id": "panier-de-la-derniere-fournee"
+           }
+          }
+         },
+         "price": {
+          "montant": {
+           "brass": 12
+          },
+          "payeur": "groupe"
+         },
+         "note": "Berta vous en remplit un autre, à vos frais",
+         "flow": {
+          "kind": "effet",
+          "effet": {
+           "type": "giveTrapping",
+           "objet": {
+            "id": "panier-de-la-derniere-fournee"
+           }
+          }
+         },
+         "next": {
+          "id": "refait"
+         }
+        },
+        {
+         "id": "conge",
+         "label": "« On y va. »"
+        }
+       ]
+      },
+      {
+       "id": "refait",
+       "desc": "« Perdu ? Un panier de cette taille ? Bon. Il me restait la fournée de la fournée. Tenez-le à deux mains, cette fois. »",
+       "choix": [
+        {
+         "id": "conge",
+         "label": "« Merci, Berta. »"
+        }
+       ]
+      },
+      {
+       "id": "retour",
+       "desc": "« Vous revenez les mains vides, c’est bon signe. Il a dit merci ? »",
+       "choix": [
+        {
+         "id": "paye",
+         "label": "« Il a compté les pains. »",
+         "flow": {
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "fournee_payee"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "ops",
+             "on": "groupe",
+             "ops": [
+              {
+               "op": "money",
+               "montant": {
+                "brass": 24
+               },
+               "groupe": true
+              },
+              {
+               "op": "px",
+               "amount": 25
+              }
+             ]
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "clearObjective",
+             "id": "derniere-fournee"
+            }
+           }
+          ]
+         },
+         "next": {
+          "id": "solde"
+         }
+        }
+       ]
+      },
+      {
+       "id": "solde",
+       "desc": "« Alors il vous aime bien. Il ne compte que devant les gens à qui il veut parler plus tard. »\n\nBerta pose deux pistoles farineuses sur le comptoir.",
+       "choix": [
+        {
+         "id": "conge",
+         "label": "Prendre congé."
+        }
+       ]
+      },
+      {
+       "id": "apres",
+       "desc": "« Joss a rapporté le panier lui-même. Lavé. Je ne savais pas qu’il savait faire ça. »",
+       "choix": [
+        {
+         "id": "conge",
+         "label": "Prendre congé."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "falk",
+     "start": {
+      "id": "n"
+     },
+     "reprises": [
+      {
+       "when": {
+        "kind": "flag",
+        "expr": "falk_a_rendu"
+       },
+       "noeud": {
+        "id": "apres"
+       }
+      }
+     ],
+     "nodes": [
+      {
+       "id": "n",
+       "desc": "« On m’a livré six ballots ce matin. Il en reste cinq sur le bordereau. Le sixième est à mes pieds. Voilà le genre de mystère que j’aime résoudre. »",
+       "choix": [
+        {
+         "id": "sel",
+         "label": "« Votre sixième ballot, c’est du sel. »",
+         "when": {
+          "kind": "flag",
+          "expr": "konrad_sait,!quittance_faite,!sel_debarque"
+         },
+         "next": {
+          "id": "sel"
+         }
+        },
+        {
+         "id": "laine",
+         "label": "« Et si c’était un cadeau ? »",
+         "next": {
+          "id": "cadeau"
+         }
+        },
+        {
+         "id": "conge",
+         "label": "Prendre congé."
+        }
+       ]
+      },
+      {
+       "id": "cadeau",
+       "desc": "« À Ubersreik ? Un cadeau, c’est une facture en retard. »",
+       "choix": [
+        {
+         "id": "retour",
+         "label": "« Bien vu. »",
+         "next": {
+          "id": "n"
+         }
+        }
+       ]
+      },
+      {
+       "id": "sel",
+       "desc": "Falk se penche, mouille un doigt, le passe sur la toile et le goûte.\n\n« Du sel. Avec la marque d’une barge. J’allais le carder, figurez-vous. Reprenez-le, et dites bien aux douanes que c’est moi qui l’ai déclaré. »",
+       "choix": [
+        {
+         "id": "prendre",
+         "label": "Prendre le sac de sel.",
+         "flow": {
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "falk_a_rendu"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "giveTrapping",
+             "objet": {
+              "id": "sac-de-sel-egare"
+             }
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setObjective",
+             "id": "quai-au-sel",
+             "titre": "Le quai au sel",
+             "desc": "Vous avez le sixième sac de la Grise. Konrad peut faire son compte, au bureau des douanes.",
+             "vers": {
+              "lieu": {
+               "id": "teubrucke"
+              },
+              "who": "konrad"
+             }
+            }
+           }
+          ]
+         },
+         "next": {
+          "id": "pris"
+         }
+        }
+       ]
+      },
+      {
+       "id": "pris",
+       "desc": "« Mystère résolu. J’en suis presque triste. »",
+       "choix": [
+        {
+         "id": "conge",
+         "label": "Prendre congé."
+        }
+       ]
+      },
+      {
+       "id": "apres",
+       "desc": "« Cinq ballots reçus, cinq au bordereau. C’est d’un ennui. »",
+       "choix": [
+        {
+         "id": "perdu",
+         "label": "« Le sac de sel est perdu. »",
+         "when": {
+          "kind": "all",
+          "of": [
+           {
+            "kind": "flag",
+            "expr": "!quittance_faite,!sel_debarque"
+           },
+           {
+            "kind": "not",
+            "of": {
+             "kind": "hasItem",
+             "objet": {
+              "id": "sac-de-sel-egare"
+             }
+            }
+           }
+          ]
+         },
+         "price": {
+          "montant": {
+           "brass": 24
+          },
+          "payeur": "groupe"
+         },
+         "note": "Un sac du même poids, acheté à la Bourse",
+         "flow": {
+          "kind": "effet",
+          "effet": {
+           "type": "giveTrapping",
+           "objet": {
+            "id": "sac-de-sel-egare"
+           }
+          }
+         },
+         "next": {
+          "id": "pesee"
+         }
+        },
+        {
+         "id": "conge",
+         "label": "Prendre congé."
+        }
+       ]
+      },
+      {
+       "id": "pesee",
+       "desc": "« Perdu ! Enfin un mystère. En attendant, j’en ai un du même poids à la Bourse. Konrad compte les sacs, il ne les lit pas. »",
+       "choix": [
+        {
+         "id": "conge",
+         "label": "« Adjugé. »"
+        }
+       ]
+      }
+     ]
+    }
+   ],
    "triggers": [],
    "encounters": [
     {
@@ -29575,9 +31962,410 @@
       "x": 9,
       "y": 14
      }
+    },
+    {
+     "id": "hedwig",
+     "kind": "personnage",
+     "pos": {
+      "x": 7,
+      "y": 15
+     },
+     "label": "Hedwig",
+     "facing": "S",
+     "creature": {
+      "id": "humain"
+     },
+     "carrieres": {
+      "villageois": 2
+     },
+     "appearance": {
+      "species": "humains-reiklander",
+      "sex": "F",
+      "couleurs": {
+       "vet1": {
+        "id": "tissu-bleu-gris"
+       }
+      }
+     },
+     "dialogueId": {
+      "id": "hedwig"
+     }
     }
    ],
-   "dialogues": [],
+   "dialogues": [
+    {
+     "id": "hedwig",
+     "start": {
+      "id": "n"
+     },
+     "reprises": [
+      {
+       "when": {
+        "kind": "flag",
+        "expr": "niemberg_dit"
+       },
+       "noeud": {
+        "id": "apres"
+       }
+      },
+      {
+       "when": {
+        "kind": "flag",
+        "expr": "wendel_trouve"
+       },
+       "noeud": {
+        "id": "nouvelle"
+       }
+      },
+      {
+       "when": {
+        "kind": "flag",
+        "expr": "hedwig_a_parle"
+       },
+       "noeud": {
+        "id": "attente"
+       }
+      }
+     ],
+     "nodes": [
+      {
+       "id": "n",
+       "desc": "« Je me suis promis de rentrer à pied. Rappelez-moi cette promesse si vous me voyez héler une voiture. »\n\nElle regarde chaque visage qui passe, un peu trop longtemps.",
+       "choix": [
+        {
+         "id": "linge",
+         "label": "« Trude nous envoie chercher le vieux linge. »",
+         "when": {
+          "kind": "flag",
+          "expr": "linge_demande,!linge_hedwig"
+         },
+         "flow": {
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "linge_hedwig"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "giveTrapping",
+             "objet": {
+              "id": "ballot-de-linge"
+             }
+            }
+           }
+          ]
+         },
+         "next": {
+          "id": "don"
+         }
+        },
+        {
+         "id": "cherche",
+         "label": "« Vous cherchez quelqu’un. »",
+         "when": {
+          "kind": "flag",
+          "expr": "!hedwig_a_parle"
+         },
+         "next": {
+          "id": "frere"
+         }
+        },
+        {
+         "id": "conge",
+         "label": "Prendre congé."
+        }
+       ]
+      },
+      {
+       "id": "don",
+       "desc": "« Les draps de l’auberge. J’ai fait un nœud à chaque coin, on fait comme ça chez nous, à Niemberg. »",
+       "choix": [
+        {
+         "id": "conge",
+         "label": "« Merci, Hedwig. »"
+        }
+       ]
+      },
+      {
+       "id": "frere",
+       "desc": "« Mon frère, Wendel. Il est parti de Niemberg au printemps pour travailler à Ubersreik. Il devait écrire. On m’a dit que cette ville avale les gens et qu’elle recrache leurs affaires. J’ai fait le tour des affaires. Il n’y est pas. »",
+       "choix": [
+        {
+         "id": "aider",
+         "label": "« On va demander. »",
+         "flow": {
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "hedwig_a_parle"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setObjective",
+             "id": "visiteuse-de-niemberg",
+             "titre": "La visiteuse de Niemberg",
+             "desc": "Retrouver Wendel, le frère d’Hedwig. Ruprecht, qui crie les nouvelles près du Sprichstumpf, sur la Marktplatz, connaît tout le monde.",
+             "vers": {
+              "lieu": {
+               "id": "marktplatz"
+              },
+              "who": "ruprecht"
+             }
+            }
+           }
+          ]
+         },
+         "next": {
+          "id": "parti"
+         }
+        },
+        {
+         "id": "conge",
+         "label": "« Bonne chance. »"
+        }
+       ]
+      },
+      {
+       "id": "parti",
+       "desc": "« Grand, blond, une oreille un peu plus haute que l’autre. Il dira que non. »",
+       "choix": [
+        {
+         "id": "conge",
+         "label": "« On le reconnaîtra. »"
+        }
+       ]
+      },
+      {
+       "id": "attente",
+       "desc": "« Vous avez vu une oreille un peu plus haute que l’autre ? »",
+       "choix": [
+        {
+         "id": "linge",
+         "label": "« Trude nous envoie chercher le vieux linge. »",
+         "when": {
+          "kind": "flag",
+          "expr": "linge_demande,!linge_hedwig"
+         },
+         "flow": {
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "linge_hedwig"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "giveTrapping",
+             "objet": {
+              "id": "ballot-de-linge"
+             }
+            }
+           }
+          ]
+         },
+         "next": {
+          "id": "don"
+         }
+        },
+        {
+         "id": "conge",
+         "label": "« Pas encore. »"
+        }
+       ]
+      },
+      {
+       "id": "nouvelle",
+       "desc": "« Vous l’avez trouvé. Ne dites rien. Si. Dites. »",
+       "choix": [
+        {
+         "id": "verite",
+         "label": "« Il est vivant. Il doit de l’argent et il se cache sous le pont. »",
+         "note": "Hedwig ira le chercher",
+         "flow": {
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "niemberg_dit"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "hedwig_sait"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "ops",
+             "on": "groupe",
+             "ops": [
+              {
+               "op": "money",
+               "montant": {
+                "brass": 36
+               },
+               "groupe": true
+              },
+              {
+               "op": "px",
+               "amount": 25
+              }
+             ]
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "clearObjective",
+             "id": "visiteuse-de-niemberg"
+            }
+           }
+          ]
+         },
+         "next": {
+          "id": "sait"
+         }
+        },
+        {
+         "id": "mensonge",
+         "label": "« Il va bien. Il a pris une barge pour Altdorf. »",
+         "note": "Wendel vous l’a demandé",
+         "flow": {
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "niemberg_dit"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "hedwig_croit"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "ops",
+             "on": "groupe",
+             "ops": [
+              {
+               "op": "money",
+               "montant": {
+                "brass": 12
+               },
+               "groupe": true
+              },
+              {
+               "op": "px",
+               "amount": 25
+              }
+             ]
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "clearObjective",
+             "id": "visiteuse-de-niemberg"
+            }
+           }
+          ]
+         },
+         "next": {
+          "id": "croit"
+         }
+        }
+       ]
+      },
+      {
+       "id": "sait",
+       "desc": "Hedwig rit, puis pleure, puis compte sa bourse.\n\n« Vivant et endetté. C’est bien lui. Tenez, trois pistoles. Le reste, c’est pour l’en sortir. »",
+       "choix": [
+        {
+         "id": "conge",
+         "label": "« Joss a une barque. Dites que vous venez de notre part. »"
+        }
+       ]
+      },
+      {
+       "id": "croit",
+       "desc": "« Altdorf ! Il a toujours voulu voir Altdorf. » Elle replie son mouchoir. « Une pistole, ce n’est pas grand-chose. Je rentre à Niemberg demain. À pied. »",
+       "choix": [
+        {
+         "id": "conge",
+         "label": "« Bonne route, Hedwig. »"
+        }
+       ]
+      },
+      {
+       "id": "apres",
+       "desc": "« J’écris à notre mère. J’en suis à la deuxième ligne depuis ce matin. »",
+       "choix": [
+        {
+         "id": "linge",
+         "label": "« Trude nous envoie chercher le vieux linge. »",
+         "when": {
+          "kind": "flag",
+          "expr": "linge_demande,!linge_hedwig"
+         },
+         "flow": {
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "linge_hedwig"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "giveTrapping",
+             "objet": {
+              "id": "ballot-de-linge"
+             }
+            }
+           }
+          ]
+         },
+         "next": {
+          "id": "don"
+         }
+        },
+        {
+         "id": "conge",
+         "label": "Prendre congé."
+        }
+       ]
+      }
+     ]
+    }
+   ],
    "triggers": [],
    "encounters": [
     {
@@ -40144,6 +42932,822 @@
    "lisiere": {
     "id": "pre-communal"
    }
+  },
+  {
+   "type": "scene",
+   "id": "table-de-hanne",
+   "label": "La table de Hanne",
+   "dimensions": {
+    "w": 11,
+    "h": 8
+   },
+   "ambiance": "interieur",
+   "metresPerTile": 1,
+   "ambientLight": "auto",
+   "reliefDefaults": {
+    "cliff": {
+     "id": "terre"
+    },
+    "ramp": {
+     "id": "terre"
+    },
+    "deck": {
+     "id": "pierre"
+    },
+    "pilier": {
+     "id": "pilier"
+    }
+   },
+   "roofDefaults": {
+    "material": {
+     "id": "toit-ardoise"
+    },
+    "pitchDeg": 45,
+    "riseMaxStoreys": 1
+   },
+   "layers": [
+    {
+     "z": 0,
+     "tiles": [
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "vide",
+      "vide",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "vide",
+      "vide",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "vide",
+      "vide",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "vide",
+      "vide",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "vide",
+      "vide",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "planches",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "planches",
+      "vide",
+      "vide",
+      "vide",
+      "vide",
+      "vide"
+     ]
+    }
+   ],
+   "entities": [
+    {
+     "id": "marmite-de-hanne",
+     "kind": "prop",
+     "decor": {
+      "id": "marmite"
+     },
+     "pos": {
+      "x": 8,
+      "y": 2
+     },
+     "label": "La marmite de Hanne",
+     "etablissement": {
+      "id": "table-de-hanne"
+     }
+    },
+    {
+     "id": "tonneau-1",
+     "kind": "prop",
+     "decor": {
+      "id": "tonneau"
+     },
+     "pos": {
+      "x": 9,
+      "y": 1
+     }
+    },
+    {
+     "id": "tonneau-2",
+     "kind": "prop",
+     "decor": {
+      "id": "tonneau"
+     },
+     "pos": {
+      "x": 9,
+      "y": 2
+     }
+    },
+    {
+     "id": "table-1",
+     "kind": "prop",
+     "decor": {
+      "id": "table"
+     },
+     "pos": {
+      "x": 3,
+      "y": 3
+     }
+    },
+    {
+     "id": "banc-1",
+     "kind": "prop",
+     "decor": {
+      "id": "banc"
+     },
+     "pos": {
+      "x": 3,
+      "y": 4
+     }
+    },
+    {
+     "id": "banc-2",
+     "kind": "prop",
+     "decor": {
+      "id": "banc"
+     },
+     "pos": {
+      "x": 3,
+      "y": 2
+     }
+    },
+    {
+     "id": "table-2",
+     "kind": "prop",
+     "decor": {
+      "id": "table"
+     },
+     "pos": {
+      "x": 6,
+      "y": 4
+     }
+    },
+    {
+     "id": "banc-3",
+     "kind": "prop",
+     "decor": {
+      "id": "banc"
+     },
+     "pos": {
+      "x": 6,
+      "y": 5
+     }
+    },
+    {
+     "id": "chandelier-1",
+     "kind": "prop",
+     "decor": {
+      "id": "chandelier"
+     },
+     "pos": {
+      "x": 1,
+      "y": 1
+     }
+    },
+    {
+     "id": "caisse-1",
+     "kind": "prop",
+     "decor": {
+      "id": "caisse"
+     },
+     "pos": {
+      "x": 1,
+      "y": 6
+     }
+    },
+    {
+     "id": "heroStart-0",
+     "kind": "heroStart",
+     "pos": {
+      "x": 5,
+      "y": 6
+     }
+    },
+    {
+     "id": "hanne-du-pilier",
+     "kind": "personnage",
+     "pos": {
+      "x": 7,
+      "y": 2
+     },
+     "label": "Hanne",
+     "facing": "S",
+     "creature": {
+      "id": "humain"
+     },
+     "carrieres": {
+      "serviteur": 3
+     },
+     "appearance": {
+      "species": "humains-reiklander",
+      "sex": "F",
+      "couleurs": {
+       "vet1": {
+        "id": "tissu-rouille"
+       }
+      }
+     },
+     "dialogueId": {
+      "id": "hanne"
+     }
+    },
+    {
+     "id": "wendel",
+     "kind": "personnage",
+     "pos": {
+      "x": 4,
+      "y": 5
+     },
+     "label": "Wendel",
+     "facing": "N",
+     "creature": {
+      "id": "humain"
+     },
+     "carrieres": {
+      "debardeur": 1
+     },
+     "appearance": {
+      "species": "humains-reiklander",
+      "sex": "M",
+      "couleurs": {
+       "cheveux": {
+        "id": "cheveux-blonds"
+       }
+      }
+     },
+     "dialogueId": {
+      "id": "wendel"
+     }
+    }
+   ],
+   "dialogues": [
+    {
+     "id": "hanne",
+     "start": {
+      "id": "n"
+     },
+     "reprises": [
+      {
+       "when": {
+        "kind": "flag",
+        "expr": "sel_debarque"
+       },
+       "noeud": {
+        "id": "salee"
+       }
+      }
+     ],
+     "nodes": [
+      {
+       "id": "n",
+       "desc": "« La soupe est chaude, la bière est mouillée. Pas l’inverse. »\n\nHanne essuie un bol avec le coin de son tablier. Il en ressort à peu près pareil.",
+       "choix": [
+        {
+         "id": "conclave",
+         "label": "S’asseoir avec ceux des piliers.",
+         "when": {
+          "kind": "flag",
+          "expr": "sel_au_quai,!sel_quitte,!quittance_faite,!conclave_tenu"
+         },
+         "next": {
+          "id": "conclave"
+         }
+        },
+        {
+         "id": "pont",
+         "label": "« Comment on dort, sous un pont ? »",
+         "next": {
+          "id": "pont"
+         }
+        },
+        {
+         "id": "conge",
+         "label": "Prendre congé."
+        }
+       ]
+      },
+      {
+       "id": "pont",
+       "desc": "« Il tremble quand les chariots passent. On finit par dormir avec. Les soirs sans chariot, personne ne ferme l’œil. »",
+       "choix": [
+        {
+         "id": "retour",
+         "label": "« Et la soupe ? »",
+         "next": {
+          "id": "n"
+         }
+        },
+        {
+         "id": "conge",
+         "label": "Prendre congé."
+        }
+       ]
+      },
+      {
+       "id": "conclave",
+       "desc": "Cinq personnes et une bougie autour de la table. Odile, du refuge, a le dos au mur. Volkmar écoute dehors. Katerine Eule n’a pas l’air d’écouter du tout.\n\n« Il y a du sel plein la Grise, dit Odile, et rien dans ma soupe. On la vide cette nuit, ou on attend leur papier ? »",
+       "choix": [
+        {
+         "id": "nuit",
+         "label": "« Cette nuit. On vous aide. »",
+         "note": "Le sel débarque sans quittance. Elsa paiera moins, et les douanes le sauront",
+         "flow": {
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "conclave_tenu"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "sel_debarque"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setObjective",
+             "id": "quai-au-sel",
+             "titre": "Le quai au sel",
+             "desc": "La Grise a été vidée de nuit. Elsa saura quoi en dire à son père.",
+             "vers": {
+              "lieu": {
+               "id": "teubrucke"
+              },
+              "who": "elsa"
+             }
+            }
+           }
+          ]
+         },
+         "next": {
+          "id": "nuit"
+         }
+        },
+        {
+         "id": "attendre",
+         "label": "« Attendez. On aura la quittance. »",
+         "note": "Ceux des piliers vous laissent faire",
+         "flow": {
+          "kind": "effet",
+          "effet": {
+           "type": "setFlag",
+           "flag": "conclave_tenu"
+          }
+         },
+         "next": {
+          "id": "attendre"
+         }
+        },
+        {
+         "id": "taire",
+         "label": "Ne rien dire.",
+         "next": {
+          "id": "taire"
+         }
+        }
+       ]
+      },
+      {
+       "id": "nuit",
+       "desc": "« Voilà des gens qui savent porter. »\n\nIl faut quatre voyages. Joss ne dit pas un mot. Au dernier sac, Volkmar siffle une fois : une voile à l’ouest, rien de plus. Quand vous remontez, la soupe est trop salée et personne ne s’en plaint.",
+       "choix": [
+        {
+         "id": "conge",
+         "label": "Rendre son bol à Hanne."
+        }
+       ]
+      },
+      {
+       "id": "attendre",
+       "desc": "Odile vous regarde longuement.\n\n« Un papier. Vous croyez aux papiers. C’est touchant. Trois jours, alors. »",
+       "choix": [
+        {
+         "id": "conge",
+         "label": "« Trois jours. »"
+        }
+       ]
+      },
+      {
+       "id": "taire",
+       "desc": "« Eux au moins, dit Katerine, ils ont compris où ils étaient. »",
+       "choix": [
+        {
+         "id": "conge",
+         "label": "Finir la soupe."
+        }
+       ]
+      },
+      {
+       "id": "salee",
+       "desc": "« J’ai du sel jusqu’au printemps. J’en mets partout. Ne me dites pas que ça se sent. »",
+       "choix": [
+        {
+         "id": "conge",
+         "label": "« Ça se sent. »"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "wendel",
+     "start": {
+      "id": "n"
+     },
+     "reprises": [
+      {
+       "when": {
+        "kind": "flag",
+        "expr": "wendel_trouve"
+       },
+       "noeud": {
+        "id": "apres"
+       }
+      }
+     ],
+     "nodes": [
+      {
+       "id": "n",
+       "desc": "Au bout du banc, un grand blond rentre la tête dans les épaules. Une de ses oreilles est un peu plus haute que l’autre.\n\n« Non », dit-il, avant toute question.",
+       "choix": [
+        {
+         "id": "soeur",
+         "label": "« Hedwig vous cherche. »",
+         "when": {
+          "kind": "flag",
+          "expr": "hedwig_a_parle"
+         },
+         "next": {
+          "id": "soeur"
+         }
+        },
+        {
+         "id": "conge",
+         "label": "Le laisser manger."
+        }
+       ]
+      },
+      {
+       "id": "soeur",
+       "desc": "« Elle est venue à pied ? Bien sûr qu’elle est venue à pied. » Il pousse son bol. « Je dois douze pistoles au Baron. Si elle l’apprend, elle paiera. Si elle paie, ils sauront où elle habite. Dites-lui que je suis parti. Altdorf. Elle aime bien Altdorf. »",
+       "choix": [
+        {
+         "id": "verite",
+         "label": "« Elle a le droit de savoir. »",
+         "flow": {
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "wendel_trouve"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setObjective",
+             "id": "visiteuse-de-niemberg",
+             "titre": "La visiteuse de Niemberg",
+             "desc": "Vous avez trouvé Wendel, qui se cache pour une dette. Hedwig attend des nouvelles à Morgenseite.",
+             "vers": {
+              "lieu": {
+               "id": "morgenseite"
+              },
+              "who": "hedwig"
+             }
+            }
+           }
+          ]
+         },
+         "next": {
+          "id": "droit"
+         }
+        },
+        {
+         "id": "promettre",
+         "label": "« On lui dira. »",
+         "flow": {
+          "kind": "sequence",
+          "etapes": [
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setFlag",
+             "flag": "wendel_trouve"
+            }
+           },
+           {
+            "kind": "effet",
+            "effet": {
+             "type": "setObjective",
+             "id": "visiteuse-de-niemberg",
+             "titre": "La visiteuse de Niemberg",
+             "desc": "Vous avez trouvé Wendel, qui se cache pour une dette et vous demande de le dire parti. Hedwig attend des nouvelles à Morgenseite.",
+             "vers": {
+              "lieu": {
+               "id": "morgenseite"
+              },
+              "who": "hedwig"
+             }
+            }
+           }
+          ]
+         },
+         "next": {
+          "id": "promis"
+         }
+        }
+       ]
+      },
+      {
+       "id": "droit",
+       "desc": "« Alors dites-lui aussi que je mange tous les jours. C’est vrai, en plus. »",
+       "choix": [
+        {
+         "id": "conge",
+         "label": "« On lui dira. »"
+        }
+       ]
+      },
+      {
+       "id": "promis",
+       "desc": "« Merci. » Il reprend son bol. Il ne mange pas.",
+       "choix": [
+        {
+         "id": "conge",
+         "label": "Le laisser."
+        }
+       ]
+      },
+      {
+       "id": "apres",
+       "desc": "« Hanne dit que je peux porter les tonneaux contre la soupe. Je porte beaucoup de tonneaux. »",
+       "choix": [
+        {
+         "id": "conge",
+         "label": "Prendre congé."
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "triggers": [],
+   "encounters": [],
+   "flags": {},
+   "entryPoints": {
+    "barque": {
+     "x": 5,
+     "y": 6
+    }
+   },
+   "desc": "Une pièce de planches accrochée au pilier du milieu. Au-dessus, le pont. En dessous, la Teufel.",
+   "walls": [
+    {
+     "x": 1,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 2,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 3,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-en-pierre",
+     "window": true
+    },
+    {
+     "x": 4,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 5,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 6,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 7,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-en-pierre",
+     "window": true
+    },
+    {
+     "x": 8,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 9,
+     "y": 1,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 0,
+     "y": 1,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 0,
+     "y": 2,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 0,
+     "y": 3,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 0,
+     "y": 4,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 0,
+     "y": 5,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 0,
+     "y": 6,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 9,
+     "y": 1,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 9,
+     "y": 2,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 9,
+     "y": 3,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 9,
+     "y": 4,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 9,
+     "y": 5,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 9,
+     "y": 6,
+     "side": "E",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 1,
+     "y": 7,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 2,
+     "y": 7,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 3,
+     "y": 7,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 4,
+     "y": 7,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 6,
+     "y": 7,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 7,
+     "y": 7,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 8,
+     "y": 7,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    },
+    {
+     "x": 9,
+     "y": 7,
+     "side": "N",
+     "appearance": "mur-en-pierre"
+    }
+   ]
   },
   {
    "type": "scene",
@@ -84338,6 +87942,23 @@
         "id": "gangs-du-baron"
        }
       }
+     },
+     {
+      "id": "table-de-hanne",
+      "kind": {
+       "id": "taverne"
+      },
+      "label": "La table de Hanne",
+      "when": {
+       "kind": "flag",
+       "expr": "joss_a_confiance"
+      },
+      "refus": {
+       "texte": "Seule la barque de Joss mène au pilier du milieu, et il ne prend que ceux qu’il connaît."
+      },
+      "scene": {
+       "id": "table-de-hanne"
+      }
      }
     ]
    },
@@ -84517,7 +88138,20 @@
       "dieu": {
        "id": "sigmar"
       },
-      "label": "Le Grand Temple de Sigmar"
+      "label": "Le Grand Temple de Sigmar",
+      "offres": [
+       {
+        "id": "attendre-les-vepres",
+        "label": "Attendre les prochaines vêpres",
+        "flow": {
+         "kind": "effet",
+         "effet": {
+          "type": "setTime",
+          "heure": 19
+         }
+        }
+       }
+      ]
      },
      {
       "id": "temple-de-shallya",
@@ -84781,21 +88415,71 @@
       "kind": {
        "id": "place"
       },
-      "label": "Le Sprichstumpf"
+      "label": "Le Sprichstumpf",
+      "offres": [
+       {
+        "id": "lire-la-feuille-de-la-souche",
+        "label": "Lire la feuille clouée à la souche",
+        "flow": {
+         "kind": "effet",
+         "effet": {
+          "type": "document",
+          "documentId": "feuille-de-la-souche"
+         }
+        }
+       }
+      ]
      },
      {
       "id": "tableau-de-la-marktplatz",
       "kind": {
        "id": "tableau-d-annonces"
       },
-      "label": "Le tableau de la Marktplatz"
+      "label": "Le tableau de la Marktplatz",
+      "offres": [
+       {
+        "id": "lire-l-avis-des-douanes",
+        "label": "Lire l’avis des douanes",
+        "flow": {
+         "kind": "effet",
+         "effet": {
+          "type": "document",
+          "documentId": "avis-des-douanes"
+         }
+        }
+       }
+      ]
      },
      {
       "id": "theatre-des-varietes",
       "kind": {
        "id": "spectacle"
       },
-      "label": "Le Théâtre des Variétés"
+      "label": "Le Théâtre des Variétés",
+      "offres": [
+       {
+        "id": "lire-l-affiche",
+        "label": "Lire l’affiche",
+        "flow": {
+         "kind": "effet",
+         "effet": {
+          "type": "document",
+          "documentId": "affiche-des-varietes"
+         }
+        }
+       },
+       {
+        "id": "attendre-le-lever-du-rideau",
+        "label": "Attendre le prochain lever du rideau",
+        "flow": {
+         "kind": "effet",
+         "effet": {
+          "type": "setTime",
+          "heure": 18
+         }
+        }
+       }
+      ]
      },
      {
       "id": "poste-du-guet",
@@ -87890,6 +91574,68 @@
      "id": "bastion"
     },
     "km": 0.46,
+    "points": [
+     {
+      "x": 27.8,
+      "y": 23.8
+     },
+     {
+      "x": 31.3,
+      "y": 21.5
+     },
+     {
+      "x": 31.6,
+      "y": 21.4
+     },
+     {
+      "x": 32,
+      "y": 22.9
+     },
+     {
+      "x": 32.6,
+      "y": 23.5
+     },
+     {
+      "x": 36.6,
+      "y": 24.9
+     },
+     {
+      "x": 38.4,
+      "y": 24
+     },
+     {
+      "x": 37.9,
+      "y": 21.5
+     },
+     {
+      "x": 39.6,
+      "y": 20.7
+     },
+     {
+      "x": 40.4,
+      "y": 19.4
+     },
+     {
+      "x": 41.1,
+      "y": 19.7
+     },
+     {
+      "x": 41.8,
+      "y": 19.2
+     },
+     {
+      "x": 43.4,
+      "y": 19.7
+     },
+     {
+      "x": 44.3,
+      "y": 22
+     },
+     {
+      "x": 46.2,
+      "y": 21.9
+     }
+    ],
     "modes": [
      "pied"
     ],
@@ -87917,6 +91663,68 @@
      "id": "teubrucke"
     },
     "km": 0.42,
+    "points": [
+     {
+      "x": 27.8,
+      "y": 23.8
+     },
+     {
+      "x": 29,
+      "y": 22.9
+     },
+     {
+      "x": 31.6,
+      "y": 21.4
+     },
+     {
+      "x": 32,
+      "y": 22.9
+     },
+     {
+      "x": 33.4,
+      "y": 24
+     },
+     {
+      "x": 36.6,
+      "y": 24.9
+     },
+     {
+      "x": 38.4,
+      "y": 24
+     },
+     {
+      "x": 39.3,
+      "y": 27.5
+     },
+     {
+      "x": 40.8,
+      "y": 29.6
+     },
+     {
+      "x": 43,
+      "y": 34.7
+     },
+     {
+      "x": 43.5,
+      "y": 35.6
+     },
+     {
+      "x": 45.2,
+      "y": 36.3
+     },
+     {
+      "x": 45.8,
+      "y": 38.6
+     },
+     {
+      "x": 44.9,
+      "y": 39.6
+     },
+     {
+      "x": 45,
+      "y": 40.6
+     }
+    ],
     "modes": [
      "pied"
     ],
@@ -87944,6 +91752,36 @@
      "id": "wandiene"
     },
     "km": 0.17,
+    "points": [
+     {
+      "x": 46.4,
+      "y": 21.2
+     },
+     {
+      "x": 48.2,
+      "y": 20.7
+     },
+     {
+      "x": 49,
+      "y": 19.3
+     },
+     {
+      "x": 49.6,
+      "y": 19
+     },
+     {
+      "x": 50.2,
+      "y": 19.8
+     },
+     {
+      "x": 51.9,
+      "y": 19.3
+     },
+     {
+      "x": 52.4,
+      "y": 19.9
+     }
+    ],
     "modes": [
      "pied"
     ],
@@ -87971,6 +91809,44 @@
      "id": "artisans"
     },
     "km": 0.33,
+    "points": [
+     {
+      "x": 54.5,
+      "y": 19.2
+     },
+     {
+      "x": 54.6,
+      "y": 26.2
+     },
+     {
+      "x": 55.4,
+      "y": 27.2
+     },
+     {
+      "x": 57.7,
+      "y": 27.5
+     },
+     {
+      "x": 58,
+      "y": 28.1
+     },
+     {
+      "x": 59,
+      "y": 28
+     },
+     {
+      "x": 61.1,
+      "y": 29.3
+     },
+     {
+      "x": 63,
+      "y": 29
+     },
+     {
+      "x": 63.4,
+      "y": 29.8
+     }
+    ],
     "modes": [
      "pied"
     ],
@@ -87998,6 +91874,56 @@
      "id": "teubrucke"
     },
     "km": 0.27,
+    "points": [
+     {
+      "x": 46,
+      "y": 22.7
+     },
+     {
+      "x": 45.6,
+      "y": 23.3
+     },
+     {
+      "x": 45.4,
+      "y": 25.7
+     },
+     {
+      "x": 46,
+      "y": 27.7
+     },
+     {
+      "x": 44,
+      "y": 29.3
+     },
+     {
+      "x": 44.7,
+      "y": 31.2
+     },
+     {
+      "x": 46.5,
+      "y": 33
+     },
+     {
+      "x": 46,
+      "y": 34.7
+     },
+     {
+      "x": 45.2,
+      "y": 35.2
+     },
+     {
+      "x": 45.8,
+      "y": 38.6
+     },
+     {
+      "x": 44.9,
+      "y": 39.6
+     },
+     {
+      "x": 45,
+      "y": 40.6
+     }
+    ],
     "modes": [
      "pied"
     ],
@@ -88025,6 +91951,48 @@
      "id": "teubrucke"
     },
     "km": 0.52,
+    "points": [
+     {
+      "x": 66,
+      "y": 34.3
+     },
+     {
+      "x": 56.7,
+      "y": 35.3
+     },
+     {
+      "x": 53.7,
+      "y": 34.9
+     },
+     {
+      "x": 51.5,
+      "y": 38.3
+     },
+     {
+      "x": 48.9,
+      "y": 38
+     },
+     {
+      "x": 48.4,
+      "y": 40.9
+     },
+     {
+      "x": 48.7,
+      "y": 42.3
+     },
+     {
+      "x": 48.4,
+      "y": 42.6
+     },
+     {
+      "x": 46.6,
+      "y": 42.3
+     },
+     {
+      "x": 44.5,
+      "y": 43.2
+     }
+    ],
     "modes": [
      "pied"
     ],
@@ -88052,6 +92020,48 @@
      "id": "dunkelfeucht"
     },
     "km": 0.22,
+    "points": [
+     {
+      "x": 44.5,
+      "y": 43.2
+     },
+     {
+      "x": 46.6,
+      "y": 42.3
+     },
+     {
+      "x": 48.4,
+      "y": 42.6
+     },
+     {
+      "x": 48.7,
+      "y": 42.3
+     },
+     {
+      "x": 48.4,
+      "y": 40.9
+     },
+     {
+      "x": 48.9,
+      "y": 38
+     },
+     {
+      "x": 51.5,
+      "y": 38.3
+     },
+     {
+      "x": 51.9,
+      "y": 40.2
+     },
+     {
+      "x": 51.8,
+      "y": 55.4
+     },
+     {
+      "x": 49.6,
+      "y": 54.8
+     }
+    ],
     "modes": [
      "pied"
     ],
@@ -88079,6 +92089,28 @@
      "id": "marktplatz"
     },
     "km": 0.22,
+    "points": [
+     {
+      "x": 49.6,
+      "y": 54.8
+     },
+     {
+      "x": 52.6,
+      "y": 55.6
+     },
+     {
+      "x": 52.6,
+      "y": 57.2
+     },
+     {
+      "x": 53.3,
+      "y": 59.1
+     },
+     {
+      "x": 52.9,
+      "y": 67.3
+     }
+    ],
     "modes": [
      "pied"
     ],
@@ -88106,6 +92138,48 @@
      "id": "dawihafen"
     },
     "km": 0.38,
+    "points": [
+     {
+      "x": 49.3,
+      "y": 54.6
+     },
+     {
+      "x": 47.9,
+      "y": 53.6
+     },
+     {
+      "x": 44.2,
+      "y": 54.2
+     },
+     {
+      "x": 45.4,
+      "y": 59.5
+     },
+     {
+      "x": 41.5,
+      "y": 61
+     },
+     {
+      "x": 41.1,
+      "y": 63
+     },
+     {
+      "x": 40.1,
+      "y": 63
+     },
+     {
+      "x": 40,
+      "y": 67.3
+     },
+     {
+      "x": 36.9,
+      "y": 69.1
+     },
+     {
+      "x": 35.3,
+      "y": 69
+     }
+    ],
     "modes": [
      "pied"
     ],
@@ -88133,6 +92207,36 @@
      "id": "schwarzehalle"
     },
     "km": 0.42,
+    "points": [
+     {
+      "x": 49.6,
+      "y": 54.8
+     },
+     {
+      "x": 50.8,
+      "y": 54.9
+     },
+     {
+      "x": 54,
+      "y": 56.4
+     },
+     {
+      "x": 62.8,
+      "y": 57.4
+     },
+     {
+      "x": 63.1,
+      "y": 56.1
+     },
+     {
+      "x": 65.5,
+      "y": 56.7
+     },
+     {
+      "x": 65.5,
+      "y": 54.3
+     }
+    ],
     "modes": [
      "pied"
     ],
@@ -88160,6 +92264,56 @@
      "id": "marktplatz"
     },
     "km": 0.41,
+    "points": [
+     {
+      "x": 35.3,
+      "y": 69
+     },
+     {
+      "x": 36.9,
+      "y": 69.1
+     },
+     {
+      "x": 39.2,
+      "y": 67.5
+     },
+     {
+      "x": 40.6,
+      "y": 67.6
+     },
+     {
+      "x": 41,
+      "y": 66.4
+     },
+     {
+      "x": 46.6,
+      "y": 67.3
+     },
+     {
+      "x": 47,
+      "y": 66.5
+     },
+     {
+      "x": 48.3,
+      "y": 66.3
+     },
+     {
+      "x": 48.8,
+      "y": 63.9
+     },
+     {
+      "x": 50.4,
+      "y": 62.7
+     },
+     {
+      "x": 51.2,
+      "y": 62.8
+     },
+     {
+      "x": 52.9,
+      "y": 66
+     }
+    ],
     "modes": [
      "pied"
     ],
@@ -88187,6 +92341,28 @@
      "id": "marchands"
     },
     "km": 0.18,
+    "points": [
+     {
+      "x": 54.8,
+      "y": 69.9
+     },
+     {
+      "x": 54.8,
+      "y": 71.8
+     },
+     {
+      "x": 55.3,
+      "y": 72.5
+     },
+     {
+      "x": 57.8,
+      "y": 73.1
+     },
+     {
+      "x": 60.6,
+      "y": 72.4
+     }
+    ],
     "modes": [
      "pied"
     ],
@@ -88214,6 +92390,44 @@
      "id": "schwarzehalle"
     },
     "km": 0.25,
+    "points": [
+     {
+      "x": 62.1,
+      "y": 65.7
+     },
+     {
+      "x": 61.9,
+      "y": 64.1
+     },
+     {
+      "x": 62.8,
+      "y": 62
+     },
+     {
+      "x": 63.7,
+      "y": 60.7
+     },
+     {
+      "x": 64.3,
+      "y": 61.4
+     },
+     {
+      "x": 65.1,
+      "y": 61.1
+     },
+     {
+      "x": 65.9,
+      "y": 58.4
+     },
+     {
+      "x": 66.7,
+      "y": 58.2
+     },
+     {
+      "x": 66.7,
+      "y": 57.3
+     }
+    ],
     "modes": [
      "pied"
     ],
@@ -88241,6 +92455,52 @@
      "id": "morgenseite"
     },
     "km": 0.23,
+    "points": [
+     {
+      "x": 61.67,
+      "y": 70.3
+     },
+     {
+      "x": 62.4,
+      "y": 70.3
+     },
+     {
+      "x": 62.9,
+      "y": 73
+     },
+     {
+      "x": 63.5,
+      "y": 72.9
+     },
+     {
+      "x": 64.4,
+      "y": 71.2
+     },
+     {
+      "x": 67.3,
+      "y": 72.1
+     },
+     {
+      "x": 67.8,
+      "y": 70.6
+     },
+     {
+      "x": 69.57,
+      "y": 70.33
+     },
+     {
+      "x": 70.2,
+      "y": 68.9
+     },
+     {
+      "x": 71.6,
+      "y": 68.6
+     },
+     {
+      "x": 71.93,
+      "y": 67.87
+     }
+    ],
     "modes": [
      "pied"
     ],
@@ -88268,6 +92528,80 @@
      "id": "morgenseite"
     },
     "km": 0.19,
+    "points": [
+     {
+      "x": 66.7,
+      "y": 57.3
+     },
+     {
+      "x": 66.7,
+      "y": 58.2
+     },
+     {
+      "x": 65.9,
+      "y": 58.4
+     },
+     {
+      "x": 64.7,
+      "y": 61.4
+     },
+     {
+      "x": 64.6,
+      "y": 62.1
+     },
+     {
+      "x": 65.2,
+      "y": 63.2
+     },
+     {
+      "x": 64.5,
+      "y": 64.7
+     },
+     {
+      "x": 65.1,
+      "y": 65.7
+     },
+     {
+      "x": 64.8,
+      "y": 66.9
+     },
+     {
+      "x": 65.5,
+      "y": 69.1
+     },
+     {
+      "x": 66.1,
+      "y": 69.3
+     },
+     {
+      "x": 65.7,
+      "y": 71.5
+     },
+     {
+      "x": 67.3,
+      "y": 72.1
+     },
+     {
+      "x": 67.8,
+      "y": 70.6
+     },
+     {
+      "x": 69.57,
+      "y": 70.33
+     },
+     {
+      "x": 70.2,
+      "y": 68.9
+     },
+     {
+      "x": 71.6,
+      "y": 68.6
+     },
+     {
+      "x": 71.93,
+      "y": 67.87
+     }
+    ],
     "modes": [
      "pied"
     ],
@@ -88295,6 +92629,56 @@
      "id": "bastion"
     },
     "km": 1,
+    "points": [
+     {
+      "x": 4,
+      "y": 22.4
+     },
+     {
+      "x": 11.3,
+      "y": 21.2
+     },
+     {
+      "x": 19.3,
+      "y": 18.3
+     },
+     {
+      "x": 33,
+      "y": 14.5
+     },
+     {
+      "x": 38.83,
+      "y": 11.23
+     },
+     {
+      "x": 39.5,
+      "y": 13.9
+     },
+     {
+      "x": 39.8,
+      "y": 18.8
+     },
+     {
+      "x": 40.9,
+      "y": 19.7
+     },
+     {
+      "x": 41.8,
+      "y": 19.2
+     },
+     {
+      "x": 43.3,
+      "y": 19.6
+     },
+     {
+      "x": 44.3,
+      "y": 22
+     },
+     {
+      "x": 46.2,
+      "y": 21.9
+     }
+    ],
     "modes": [
      "pied"
     ],
@@ -88322,6 +92706,44 @@
      "id": "bastion"
     },
     "km": 0.51,
+    "points": [
+     {
+      "x": 59.6,
+      "y": 9.6
+     },
+     {
+      "x": 38.83,
+      "y": 11.23
+     },
+     {
+      "x": 39.5,
+      "y": 13.9
+     },
+     {
+      "x": 39.8,
+      "y": 18.8
+     },
+     {
+      "x": 40.9,
+      "y": 19.7
+     },
+     {
+      "x": 41.8,
+      "y": 19.2
+     },
+     {
+      "x": 43.3,
+      "y": 19.6
+     },
+     {
+      "x": 44.3,
+      "y": 22
+     },
+     {
+      "x": 46.2,
+      "y": 21.9
+     }
+    ],
     "modes": [
      "pied"
     ],
@@ -88349,6 +92771,28 @@
      "id": "marktplatz"
     },
     "km": 0.3,
+    "points": [
+     {
+      "x": 54.18,
+      "y": 87.11
+     },
+     {
+      "x": 53.5,
+      "y": 82.3
+     },
+     {
+      "x": 53.5,
+      "y": 72.9
+     },
+     {
+      "x": 52.7,
+      "y": 72.3
+     },
+     {
+      "x": 52.6,
+      "y": 70.5
+     }
+    ],
     "modes": [
      "pied"
     ],
@@ -88376,6 +92820,20 @@
      "id": "wurfel"
     },
     "km": 5.9,
+    "points": [
+     {
+      "x": 55.11,
+      "y": 53.69
+     },
+     {
+      "x": 54.7,
+      "y": 52.71
+     },
+     {
+      "x": 54.63,
+      "y": 51.73
+     }
+    ],
     "modes": [
      "pied"
     ],
@@ -88403,6 +92861,12 @@
      "id": "geissbach"
     },
     "km": 6.8,
+    "points": [
+     {
+      "x": 54.23,
+      "y": 49.61
+     }
+    ],
     "modes": [
      "pied"
     ],
@@ -88430,6 +92894,28 @@
      "id": "sigmartempel"
     },
     "km": 11.5,
+    "points": [
+     {
+      "x": 52.08,
+      "y": 46.6
+     },
+     {
+      "x": 51.97,
+      "y": 45.89
+     },
+     {
+      "x": 51.19,
+      "y": 44.28
+     },
+     {
+      "x": 51.19,
+      "y": 41.81
+     },
+     {
+      "x": 51.62,
+      "y": 40.64
+     }
+    ],
     "modes": [
      "pied"
     ],
@@ -88457,6 +92943,32 @@
      "id": "pavillon-de-grunewald"
     },
     "km": 10,
+    "points": [
+     {
+      "x": 52.57,
+      "y": 46.86
+     },
+     {
+      "x": 52.94,
+      "y": 45.98
+     },
+     {
+      "x": 53.84,
+      "y": 45.68
+     },
+     {
+      "x": 54.45,
+      "y": 44.88
+     },
+     {
+      "x": 55.55,
+      "y": 45.05
+     },
+     {
+      "x": 56.41,
+      "y": 43.97
+     }
+    ],
     "modes": [
      "pied"
     ],
@@ -88484,6 +92996,12 @@
      "id": "karstadt"
     },
     "km": 4.5,
+    "points": [
+     {
+      "x": 51.47,
+      "y": 35.91
+     }
+    ],
     "modes": [
      "pied"
     ],
@@ -88511,6 +93029,24 @@
      "id": "ulmeturm"
     },
     "km": 10.9,
+    "points": [
+     {
+      "x": 50.71,
+      "y": 37.92
+     },
+     {
+      "x": 49.81,
+      "y": 38.43
+     },
+     {
+      "x": 48.3,
+      "y": 39.99
+     },
+     {
+      "x": 46.09,
+      "y": 40.27
+     }
+    ],
     "modes": [
      "pied"
     ],
@@ -88538,6 +93074,12 @@
      "id": "ruhmpunkt"
     },
     "km": 5.5,
+    "points": [
+     {
+      "x": 51.43,
+      "y": 31.83
+     }
+    ],
     "modes": [
      "pied"
     ],
@@ -88565,6 +93107,16 @@
      "id": "ranzig"
     },
     "km": 8.2,
+    "points": [
+     {
+      "x": 54.08,
+      "y": 34.87
+     },
+     {
+      "x": 54.85,
+      "y": 35.55
+     }
+    ],
     "modes": [
      "pied"
     ],
@@ -88592,6 +93144,28 @@
      "id": "barsingdorf"
     },
     "km": 12.4,
+    "points": [
+     {
+      "x": 56.01,
+      "y": 35.06
+     },
+     {
+      "x": 57.33,
+      "y": 37.37
+     },
+     {
+      "x": 58.19,
+      "y": 37.65
+     },
+     {
+      "x": 59.02,
+      "y": 38.49
+     },
+     {
+      "x": 61.33,
+      "y": 38.36
+     }
+    ],
     "modes": [
      "pied"
     ],
@@ -88619,6 +93193,24 @@
      "id": "halberst"
     },
     "km": 10.6,
+    "points": [
+     {
+      "x": 62.18,
+      "y": 38.59
+     },
+     {
+      "x": 64.1,
+      "y": 39.36
+     },
+     {
+      "x": 66.21,
+      "y": 39.41
+     },
+     {
+      "x": 67.52,
+      "y": 39.83
+     }
+    ],
     "modes": [
      "pied"
     ],
@@ -88646,6 +93238,20 @@
      "id": "leche"
     },
     "km": 12.6,
+    "points": [
+     {
+      "x": 68.12,
+      "y": 38.75
+     },
+     {
+      "x": 70.83,
+      "y": 35.18
+     },
+     {
+      "x": 72.74,
+      "y": 34.87
+     }
+    ],
     "modes": [
      "pied"
     ],
@@ -88673,6 +93279,12 @@
      "id": "flechtben"
     },
     "km": 6.8,
+    "points": [
+     {
+      "x": 73.96,
+      "y": 33.83
+     }
+    ],
     "modes": [
      "pied"
     ],
@@ -88700,6 +93312,32 @@
      "id": "duderfurt"
     },
     "km": 12.4,
+    "points": [
+     {
+      "x": 73.08,
+      "y": 33.82
+     },
+     {
+      "x": 72.78,
+      "y": 32.51
+     },
+     {
+      "x": 72.04,
+      "y": 30.76
+     },
+     {
+      "x": 71.43,
+      "y": 29.86
+     },
+     {
+      "x": 70.72,
+      "y": 29.55
+     },
+     {
+      "x": 69.11,
+      "y": 29.44
+     }
+    ],
     "modes": [
      "pied"
     ],
@@ -88727,6 +93365,36 @@
      "id": "shenstedt"
     },
     "km": 16.7,
+    "points": [
+     {
+      "x": 69.91,
+      "y": 29.25
+     },
+     {
+      "x": 69.8,
+      "y": 27.44
+     },
+     {
+      "x": 70.01,
+      "y": 26.31
+     },
+     {
+      "x": 69.95,
+      "y": 25.81
+     },
+     {
+      "x": 68.95,
+      "y": 25.07
+     },
+     {
+      "x": 67.25,
+      "y": 25.06
+     },
+     {
+      "x": 66.64,
+      "y": 25.47
+     }
+    ],
     "modes": [
      "pied"
     ],
@@ -88754,6 +93422,36 @@
      "id": "manoir-steirlich"
     },
     "km": 15.5,
+    "points": [
+     {
+      "x": 65.03,
+      "y": 20.97
+     },
+     {
+      "x": 64.38,
+      "y": 19.36
+     },
+     {
+      "x": 64.11,
+      "y": 17.91
+     },
+     {
+      "x": 62.93,
+      "y": 15.93
+     },
+     {
+      "x": 62.62,
+      "y": 14.91
+     },
+     {
+      "x": 62.57,
+      "y": 14.19
+     },
+     {
+      "x": 63.2,
+      "y": 12.15
+     }
+    ],
     "modes": [
      "pied"
     ],
@@ -88781,6 +93479,24 @@
      "id": "sudenhager"
     },
     "km": 6.8,
+    "points": [
+     {
+      "x": 62.65,
+      "y": 10.95
+     },
+     {
+      "x": 62.1,
+      "y": 9.96
+     },
+     {
+      "x": 62,
+      "y": 8.94
+     },
+     {
+      "x": 61.56,
+      "y": 7.92
+     }
+    ],
     "modes": [
      "pied"
     ],
@@ -88808,6 +93524,16 @@
      "id": "gotheim"
     },
     "km": 8.5,
+    "points": [
+     {
+      "x": 67.5,
+      "y": 42.39
+     },
+     {
+      "x": 66.77,
+      "y": 45.59
+     }
+    ],
     "modes": [
      "pied"
     ],
@@ -88835,6 +93561,28 @@
      "id": "buchendorf"
     },
     "km": 15.1,
+    "points": [
+     {
+      "x": 66.61,
+      "y": 48.94
+     },
+     {
+      "x": 66.38,
+      "y": 50.25
+     },
+     {
+      "x": 65.67,
+      "y": 51.52
+     },
+     {
+      "x": 63.46,
+      "y": 54.1
+     },
+     {
+      "x": 61.55,
+      "y": 54.72
+     }
+    ],
     "modes": [
      "pied"
     ],
@@ -88862,6 +93610,28 @@
      "id": "buchendorf"
     },
     "km": 13.7,
+    "points": [
+     {
+      "x": 55.07,
+      "y": 51.78
+     },
+     {
+      "x": 55.76,
+      "y": 51.87
+     },
+     {
+      "x": 56.63,
+      "y": 52.75
+     },
+     {
+      "x": 58.88,
+      "y": 52.69
+     },
+     {
+      "x": 59.89,
+      "y": 53
+     }
+    ],
     "modes": [
      "pied"
     ],
@@ -88889,6 +93659,20 @@
      "id": "aschaffen"
     },
     "km": 11.9,
+    "points": [
+     {
+      "x": 62.31,
+      "y": 54.75
+     },
+     {
+      "x": 63.62,
+      "y": 54.3
+     },
+     {
+      "x": 66.13,
+      "y": 51.37
+     }
+    ],
     "modes": [
      "pied"
     ],
@@ -88916,6 +93700,16 @@
      "id": "aschaffen"
     },
     "km": 7.3,
+    "points": [
+     {
+      "x": 66.61,
+      "y": 48.94
+     },
+     {
+      "x": 66.23,
+      "y": 51.1
+     }
+    ],
     "modes": [
      "pied"
     ],
@@ -88943,6 +93737,12 @@
      "id": "hoxlar"
     },
     "km": 5.9,
+    "points": [
+     {
+      "x": 68.84,
+      "y": 52.13
+     }
+    ],
     "modes": [
      "pied"
     ],
@@ -88970,6 +93770,36 @@
      "id": "blitzhohe"
     },
     "km": 13.1,
+    "points": [
+     {
+      "x": 70.99,
+      "y": 51.58
+     },
+     {
+      "x": 71.31,
+      "y": 50.35
+     },
+     {
+      "x": 72.85,
+      "y": 49.73
+     },
+     {
+      "x": 73.11,
+      "y": 49.19
+     },
+     {
+      "x": 73.23,
+      "y": 48.31
+     },
+     {
+      "x": 74.47,
+      "y": 48.06
+     },
+     {
+      "x": 74.93,
+      "y": 47.01
+     }
+    ],
     "modes": [
      "pied"
     ],
@@ -88997,6 +93827,32 @@
      "id": "ebenefeld"
     },
     "km": 11.2,
+    "points": [
+     {
+      "x": 70.36,
+      "y": 52.45
+     },
+     {
+      "x": 70.83,
+      "y": 53.98
+     },
+     {
+      "x": 70.79,
+      "y": 54.57
+     },
+     {
+      "x": 69.15,
+      "y": 57.33
+     },
+     {
+      "x": 68.89,
+      "y": 58.78
+     },
+     {
+      "x": 68.3,
+      "y": 59.61
+     }
+    ],
     "modes": [
      "pied"
     ],
@@ -89024,6 +93880,32 @@
      "id": "dameblick"
     },
     "km": 14.6,
+    "points": [
+     {
+      "x": 67.2,
+      "y": 60.74
+     },
+     {
+      "x": 66.89,
+      "y": 61.47
+     },
+     {
+      "x": 66.81,
+      "y": 62.78
+     },
+     {
+      "x": 67.09,
+      "y": 63.94
+     },
+     {
+      "x": 68.21,
+      "y": 66.43
+     },
+     {
+      "x": 70.12,
+      "y": 69.18
+     }
+    ],
     "modes": [
      "pied"
     ],
@@ -89051,6 +93933,12 @@
      "id": "messingen"
     },
     "km": 8.3,
+    "points": [
+     {
+      "x": 55.12,
+      "y": 59.96
+     }
+    ],
     "modes": [
      "pied"
     ],
@@ -89078,6 +93966,28 @@
      "id": "halheim"
     },
     "km": 11.8,
+    "points": [
+     {
+      "x": 55.21,
+      "y": 56.75
+     },
+     {
+      "x": 56.15,
+      "y": 58.19
+     },
+     {
+      "x": 56.44,
+      "y": 59.31
+     },
+     {
+      "x": 57.63,
+      "y": 60.97
+     },
+     {
+      "x": 58,
+      "y": 61.21
+     }
+    ],
     "modes": [
      "pied"
     ],
@@ -89105,6 +94015,16 @@
      "id": "halheim"
     },
     "km": 8.2,
+    "points": [
+     {
+      "x": 57.29,
+      "y": 61.64
+     },
+     {
+      "x": 58.04,
+      "y": 61.28
+     }
+    ],
     "modes": [
      "pied"
     ],
@@ -89132,6 +94052,36 @@
      "id": "hugeldal"
     },
     "km": 17.5,
+    "points": [
+     {
+      "x": 51.81,
+      "y": 64.56
+     },
+     {
+      "x": 51.45,
+      "y": 64.46
+     },
+     {
+      "x": 50.75,
+      "y": 63.35
+     },
+     {
+      "x": 50.06,
+      "y": 63.31
+     },
+     {
+      "x": 49.5,
+      "y": 64.81
+     },
+     {
+      "x": 48.54,
+      "y": 66.55
+     },
+     {
+      "x": 48.14,
+      "y": 67.03
+     }
+    ],
     "modes": [
      "pied"
     ],
@@ -89159,6 +94109,12 @@
      "id": "grausee"
     },
     "km": 11.8,
+    "points": [
+     {
+      "x": 56,
+      "y": 65.57
+     }
+    ],
     "modes": [
      "pied"
     ],
@@ -89186,6 +94142,40 @@
      "id": "dameblick"
     },
     "km": 22.9,
+    "points": [
+     {
+      "x": 61.11,
+      "y": 61.2
+     },
+     {
+      "x": 61.94,
+      "y": 59.88
+     },
+     {
+      "x": 62.31,
+      "y": 59.71
+     },
+     {
+      "x": 63.37,
+      "y": 59.92
+     },
+     {
+      "x": 64.58,
+      "y": 60.55
+     },
+     {
+      "x": 67.35,
+      "y": 64.46
+     },
+     {
+      "x": 68.26,
+      "y": 66.5
+     },
+     {
+      "x": 70.07,
+      "y": 69.12
+     }
+    ],
     "modes": [
      "pied"
     ],
@@ -89213,6 +94203,20 @@
      "id": "einel"
     },
     "km": 9.5,
+    "points": [
+     {
+      "x": 70.88,
+      "y": 70.95
+     },
+     {
+      "x": 71.73,
+      "y": 72.85
+     },
+     {
+      "x": 73.07,
+      "y": 74.9
+     }
+    ],
     "modes": [
      "pied"
     ],
@@ -89240,6 +94244,12 @@
      "id": "graustadt"
     },
     "km": 6.6,
+    "points": [
+     {
+      "x": 74.64,
+      "y": 78.47
+     }
+    ],
     "modes": [
      "pied"
     ],
@@ -89267,6 +94277,20 @@
      "id": "traisburg"
     },
     "km": 11.4,
+    "points": [
+     {
+      "x": 57.37,
+      "y": 74.46
+     },
+     {
+      "x": 58.69,
+      "y": 77.23
+     },
+     {
+      "x": 58.72,
+      "y": 79.27
+     }
+    ],
     "modes": [
      "pied"
     ],
@@ -89294,6 +94318,36 @@
      "id": "graushaben"
     },
     "km": 12.1,
+    "points": [
+     {
+      "x": 58.53,
+      "y": 82.55
+     },
+     {
+      "x": 59.08,
+      "y": 84.15
+     },
+     {
+      "x": 58.76,
+      "y": 85.61
+     },
+     {
+      "x": 59.31,
+      "y": 86.77
+     },
+     {
+      "x": 59.34,
+      "y": 87.65
+     },
+     {
+      "x": 59.03,
+      "y": 88.96
+     },
+     {
+      "x": 58.99,
+      "y": 90.12
+     }
+    ],
     "modes": [
      "pied"
     ],
@@ -89321,6 +94375,96 @@
      "id": "graustadt"
     },
     "km": 39.3,
+    "points": [
+     {
+      "x": 58.44,
+      "y": 91.55
+     },
+     {
+      "x": 59.06,
+      "y": 92.02
+     },
+     {
+      "x": 59.76,
+      "y": 93.77
+     },
+     {
+      "x": 60.1,
+      "y": 94.11
+     },
+     {
+      "x": 60.6,
+      "y": 94.08
+     },
+     {
+      "x": 61.41,
+      "y": 93.59
+     },
+     {
+      "x": 62.51,
+      "y": 93.53
+     },
+     {
+      "x": 63.52,
+      "y": 92.87
+     },
+     {
+      "x": 65.13,
+      "y": 92.71
+     },
+     {
+      "x": 65.51,
+      "y": 92.27
+     },
+     {
+      "x": 66.09,
+      "y": 90.67
+     },
+     {
+      "x": 66.31,
+      "y": 88.7
+     },
+     {
+      "x": 66.88,
+      "y": 88.24
+     },
+     {
+      "x": 68.64,
+      "y": 85.67
+     },
+     {
+      "x": 70.45,
+      "y": 83.9
+     },
+     {
+      "x": 71.24,
+      "y": 82.71
+     },
+     {
+      "x": 71.8,
+      "y": 82.47
+     },
+     {
+      "x": 72.58,
+      "y": 81.56
+     },
+     {
+      "x": 73.36,
+      "y": 81.46
+     },
+     {
+      "x": 74.22,
+      "y": 80.63
+     },
+     {
+      "x": 75.12,
+      "y": 80.45
+     },
+     {
+      "x": 75.35,
+      "y": 80.63
+     }
+    ],
     "modes": [
      "pied"
     ],
@@ -89348,6 +94492,40 @@
      "id": "bamenz"
     },
     "km": 17.9,
+    "points": [
+     {
+      "x": 57.26,
+      "y": 80.28
+     },
+     {
+      "x": 54.35,
+      "y": 80.56
+     },
+     {
+      "x": 53.44,
+      "y": 80.34
+     },
+     {
+      "x": 52.54,
+      "y": 80.84
+     },
+     {
+      "x": 51.43,
+      "y": 80.83
+     },
+     {
+      "x": 51.03,
+      "y": 80.59
+     },
+     {
+      "x": 50.64,
+      "y": 79.45
+     },
+     {
+      "x": 50.37,
+      "y": 79.13
+     }
+    ],
     "modes": [
      "pied"
     ],
@@ -89375,6 +94553,12 @@
      "id": "grunwacht"
     },
     "km": 5.2,
+    "points": [
+     {
+      "x": 47.1,
+      "y": 78.83
+     }
+    ],
     "modes": [
      "pied"
     ],
@@ -89402,6 +94586,20 @@
      "id": "tour-hohewacht"
     },
     "km": 3.7,
+    "points": [
+     {
+      "x": 46.2,
+      "y": 79.43
+     },
+     {
+      "x": 45.91,
+      "y": 79.58
+     },
+     {
+      "x": 45.62,
+      "y": 80.89
+     }
+    ],
     "modes": [
      "pied"
     ],
@@ -89429,6 +94627,28 @@
      "id": "elssen"
     },
     "km": 9.5,
+    "points": [
+     {
+      "x": 45.49,
+      "y": 79.06
+     },
+     {
+      "x": 45.02,
+      "y": 77.75
+     },
+     {
+      "x": 44.37,
+      "y": 77.07
+     },
+     {
+      "x": 43.93,
+      "y": 76.03
+     },
+     {
+      "x": 42.97,
+      "y": 76.98
+     }
+    ],
     "modes": [
      "pied"
     ],
@@ -89456,6 +94676,16 @@
      "id": "tour-des-vents"
     },
     "km": 3.3,
+    "points": [
+     {
+      "x": 42.29,
+      "y": 76.2
+     },
+     {
+      "x": 41.61,
+      "y": 75.19
+     }
+    ],
     "modes": [
      "pied"
     ],
@@ -89483,6 +94713,36 @@
      "id": "flussberg"
     },
     "km": 19.1,
+    "points": [
+     {
+      "x": 53.67,
+      "y": 54.12
+     },
+     {
+      "x": 52.5,
+      "y": 53.91
+     },
+     {
+      "x": 51.73,
+      "y": 53.12
+     },
+     {
+      "x": 49.13,
+      "y": 53.1
+     },
+     {
+      "x": 48.17,
+      "y": 53.75
+     },
+     {
+      "x": 47.68,
+      "y": 54.6
+     },
+     {
+      "x": 47.11,
+      "y": 56.42
+     }
+    ],
     "modes": [
      "pied"
     ],
@@ -89510,6 +94770,68 @@
      "id": "veloren"
     },
     "km": 22,
+    "points": [
+     {
+      "x": 47.14,
+      "y": 56.87
+     },
+     {
+      "x": 46.87,
+      "y": 56.62
+     },
+     {
+      "x": 45.46,
+      "y": 56.54
+     },
+     {
+      "x": 45.06,
+      "y": 56.21
+     },
+     {
+      "x": 44.78,
+      "y": 55.69
+     },
+     {
+      "x": 44.5,
+      "y": 53.94
+     },
+     {
+      "x": 44.15,
+      "y": 53.31
+     },
+     {
+      "x": 43.71,
+      "y": 53.44
+     },
+     {
+      "x": 43.66,
+      "y": 54.57
+     },
+     {
+      "x": 43.49,
+      "y": 54.85
+     },
+     {
+      "x": 42.19,
+      "y": 54.69
+     },
+     {
+      "x": 40.98,
+      "y": 52.89
+     },
+     {
+      "x": 39.97,
+      "y": 52.61
+     },
+     {
+      "x": 39.37,
+      "y": 51.94
+     },
+     {
+      "x": 38.67,
+      "y": 51.61
+     }
+    ],
     "modes": [
      "pied"
     ],
@@ -89537,6 +94859,16 @@
      "id": "neufaljung"
     },
     "km": 4,
+    "points": [
+     {
+      "x": 37.33,
+      "y": 49.55
+     },
+     {
+      "x": 36.59,
+      "y": 49.71
+     }
+    ],
     "modes": [
      "pied"
     ],
@@ -89564,6 +94896,48 @@
      "id": "alteberg"
     },
     "km": 16.3,
+    "points": [
+     {
+      "x": 47.14,
+      "y": 56.87
+     },
+     {
+      "x": 46.77,
+      "y": 56.58
+     },
+     {
+      "x": 45.21,
+      "y": 56.88
+     },
+     {
+      "x": 44.15,
+      "y": 57.71
+     },
+     {
+      "x": 43.28,
+      "y": 58.82
+     },
+     {
+      "x": 42.13,
+      "y": 59.06
+     },
+     {
+      "x": 41.67,
+      "y": 58.14
+     },
+     {
+      "x": 40.58,
+      "y": 58.17
+     },
+     {
+      "x": 40.25,
+      "y": 58.62
+     },
+     {
+      "x": 40.18,
+      "y": 59.31
+     }
+    ],
     "modes": [
      "pied"
     ],
@@ -89591,6 +94965,44 @@
      "id": "mine-de-roche-noire"
     },
     "km": 18.9,
+    "points": [
+     {
+      "x": 40.44,
+      "y": 59.16
+     },
+     {
+      "x": 40.07,
+      "y": 58.67
+     },
+     {
+      "x": 38.57,
+      "y": 58.65
+     },
+     {
+      "x": 37.7,
+      "y": 59.47
+     },
+     {
+      "x": 37.11,
+      "y": 59.51
+     },
+     {
+      "x": 36.46,
+      "y": 59.3
+     },
+     {
+      "x": 35.59,
+      "y": 58.42
+     },
+     {
+      "x": 33.12,
+      "y": 58.41
+     },
+     {
+      "x": 32.69,
+      "y": 58.01
+     }
+    ],
     "modes": [
      "pied"
     ],
@@ -89618,6 +95030,24 @@
      "id": "oberteufel"
     },
     "km": 8.1,
+    "points": [
+     {
+      "x": 46.86,
+      "y": 57.51
+     },
+     {
+      "x": 46.6,
+      "y": 58.32
+     },
+     {
+      "x": 46.57,
+      "y": 60.5
+     },
+     {
+      "x": 46.22,
+      "y": 63.84
+     }
+    ],
     "modes": [
      "pied"
     ],
@@ -89645,6 +95075,20 @@
      "id": "schluesselschloss"
     },
     "km": 14.1,
+    "points": [
+     {
+      "x": 45.77,
+      "y": 64.31
+     },
+     {
+      "x": 42.26,
+      "y": 67.74
+     },
+     {
+      "x": 40.04,
+      "y": 68.33
+     }
+    ],
     "modes": [
      "pied"
     ],
@@ -89672,6 +95116,16 @@
      "id": "tallerhoff"
     },
     "km": 5.5,
+    "points": [
+     {
+      "x": 38.64,
+      "y": 69.16
+     },
+     {
+      "x": 37.43,
+      "y": 69.79
+     }
+    ],
     "modes": [
      "pied"
     ],
@@ -89699,6 +95153,32 @@
      "id": "comptoir-azgaraz-est"
     },
     "km": 16.1,
+    "points": [
+     {
+      "x": 36.48,
+      "y": 75.24
+     },
+     {
+      "x": 36.13,
+      "y": 76.55
+     },
+     {
+      "x": 36.36,
+      "y": 77.71
+     },
+     {
+      "x": 35.99,
+      "y": 79.09
+     },
+     {
+      "x": 34.78,
+      "y": 81.09
+     },
+     {
+      "x": 33.47,
+      "y": 81.38
+     }
+    ],
     "modes": [
      "pied"
     ],
@@ -89726,6 +95206,44 @@
      "id": "temple-du-loup-gris"
     },
     "km": 18.4,
+    "points": [
+     {
+      "x": 36.43,
+      "y": 71.89
+     },
+     {
+      "x": 35.7,
+      "y": 72.95
+     },
+     {
+      "x": 33.64,
+      "y": 73.58
+     },
+     {
+      "x": 32.47,
+      "y": 75.18
+     },
+     {
+      "x": 31.6,
+      "y": 75.43
+     },
+     {
+      "x": 30.64,
+      "y": 76.5
+     },
+     {
+      "x": 28.94,
+      "y": 76.47
+     },
+     {
+      "x": 28.07,
+      "y": 75.56
+     },
+     {
+      "x": 27.28,
+      "y": 75.22
+     }
+    ],
     "modes": [
      "pied"
     ],
@@ -89753,6 +95271,28 @@
      "id": "ecole-de-blanc"
     },
     "km": 9,
+    "points": [
+     {
+      "x": 28.26,
+      "y": 75.6
+     },
+     {
+      "x": 28.84,
+      "y": 75.7
+     },
+     {
+      "x": 29.23,
+      "y": 76.14
+     },
+     {
+      "x": 29.38,
+      "y": 76.67
+     },
+     {
+      "x": 29.1,
+      "y": 77.49
+     }
+    ],
     "modes": [
      "pied"
     ],
@@ -89780,6 +95320,20 @@
      "id": "teuquelle"
     },
     "km": 11.5,
+    "points": [
+     {
+      "x": 27,
+      "y": 72.79
+     },
+     {
+      "x": 25.46,
+      "y": 70.54
+     },
+     {
+      "x": 23.75,
+      "y": 70.31
+     }
+    ],
     "modes": [
      "pied"
     ],
@@ -89807,6 +95361,40 @@
      "id": "graumarkschlosse"
     },
     "km": 21.4,
+    "points": [
+     {
+      "x": 22.11,
+      "y": 71
+     },
+     {
+      "x": 22.18,
+      "y": 70.33
+     },
+     {
+      "x": 21.38,
+      "y": 69.93
+     },
+     {
+      "x": 20.07,
+      "y": 67.59
+     },
+     {
+      "x": 18.41,
+      "y": 65.39
+     },
+     {
+      "x": 15.44,
+      "y": 65.22
+     },
+     {
+      "x": 14.92,
+      "y": 64.47
+     },
+     {
+      "x": 13.28,
+      "y": 63.48
+     }
+    ],
     "modes": [
      "pied"
     ],
@@ -90114,11 +95702,24 @@
      "id": "buchendorf"
     },
     "km": 11.9,
+    "points": [
+     {
+      "x": 59.69,
+      "y": 56.84
+     },
+     {
+      "x": 61.19,
+      "y": 56.14
+     }
+    ],
     "modes": [
      "barge-fluviale"
     ],
     "voie": {
      "id": "fluvial"
+    },
+    "aval": {
+     "id": "buchendorf"
     },
     "peage": {
      "id": "peage-fluvial"
@@ -90126,6 +95727,9 @@
     "provenances": {
      "km": {
       "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 24 l.26), MyEdO/game#7553"
+     },
+     "courant": {
+      "maison": "La Teufel descend des montagnes vers Ubersreik, puis au nord vers le Reik par Auerswald (LDB 53 l.9), MyEdO/game#6977"
      }
     },
     "ambush": {
@@ -90147,11 +95751,32 @@
      "id": "aschaffen"
     },
     "km": 11.9,
+    "points": [
+     {
+      "x": 61.87,
+      "y": 55.82
+     },
+     {
+      "x": 63.12,
+      "y": 55.27
+     },
+     {
+      "x": 65.94,
+      "y": 52.54
+     },
+     {
+      "x": 66.38,
+      "y": 51.66
+     }
+    ],
     "modes": [
      "barge-fluviale"
     ],
     "voie": {
      "id": "fluvial"
+    },
+    "aval": {
+     "id": "aschaffen"
     },
     "peage": {
      "id": "peage-fluvial"
@@ -90159,6 +95784,9 @@
     "provenances": {
      "km": {
       "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 24 l.26), MyEdO/game#7553"
+     },
+     "courant": {
+      "maison": "La Teufel descend des montagnes vers Ubersreik, puis au nord vers le Reik par Auerswald (LDB 53 l.9), MyEdO/game#6977"
      }
     },
     "ambush": {
@@ -90180,11 +95808,24 @@
      "id": "halberst"
     },
     "km": 15.6,
+    "points": [
+     {
+      "x": 66.59,
+      "y": 51.22
+     },
+     {
+      "x": 68.12,
+      "y": 40.04
+     }
+    ],
     "modes": [
      "barge-fluviale"
     ],
     "voie": {
      "id": "fluvial"
+    },
+    "aval": {
+     "id": "halberst"
     },
     "peage": {
      "id": "peage-fluvial"
@@ -90192,6 +95833,9 @@
     "provenances": {
      "km": {
       "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 24 l.26), MyEdO/game#7553"
+     },
+     "courant": {
+      "maison": "La Teufel descend des montagnes vers Ubersreik, puis au nord vers le Reik par Auerswald (LDB 53 l.9), MyEdO/game#6977"
      }
     },
     "ambush": {
@@ -90213,11 +95857,28 @@
      "id": "flechtben"
     },
     "km": 22,
+    "points": [
+     {
+      "x": 68.12,
+      "y": 40.04
+     },
+     {
+      "x": 69.5,
+      "y": 37.7
+     },
+     {
+      "x": 76.25,
+      "y": 32.84
+     }
+    ],
     "modes": [
      "barge-fluviale"
     ],
     "voie": {
      "id": "fluvial"
+    },
+    "aval": {
+     "id": "flechtben"
     },
     "peage": {
      "id": "peage-fluvial"
@@ -90225,6 +95886,9 @@
     "provenances": {
      "km": {
       "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 24 l.26), MyEdO/game#7553"
+     },
+     "courant": {
+      "maison": "La Teufel descend des montagnes vers Ubersreik, puis au nord vers le Reik par Auerswald (LDB 53 l.9), MyEdO/game#6977"
      }
     },
     "ambush": {
@@ -90246,11 +95910,32 @@
      "id": "flussberg"
     },
     "km": 17.1,
+    "points": [
+     {
+      "x": 53.62,
+      "y": 54.59
+     },
+     {
+      "x": 50,
+      "y": 53.81
+     },
+     {
+      "x": 48.44,
+      "y": 54.39
+     },
+     {
+      "x": 47.38,
+      "y": 55.86
+     }
+    ],
     "modes": [
      "barge-fluviale"
     ],
     "voie": {
      "id": "fluvial"
+    },
+    "aval": {
+     "id": "teubrucke"
     },
     "peage": {
      "id": "peage-fluvial"
@@ -90258,6 +95943,9 @@
     "provenances": {
      "km": {
       "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 24 l.26), MyEdO/game#7553"
+     },
+     "courant": {
+      "maison": "La Teufel descend des montagnes vers Ubersreik, puis au nord vers le Reik par Auerswald (LDB 53 l.9), MyEdO/game#6977"
      }
     },
     "ambush": {
@@ -90279,11 +95967,36 @@
      "id": "alteberg"
     },
     "km": 17.1,
+    "points": [
+     {
+      "x": 45.94,
+      "y": 57.42
+     },
+     {
+      "x": 44.5,
+      "y": 58.59
+     },
+     {
+      "x": 43.75,
+      "y": 60.74
+     },
+     {
+      "x": 42.5,
+      "y": 62.21
+     },
+     {
+      "x": 41.75,
+      "y": 61.04
+     }
+    ],
     "modes": [
      "barge-fluviale"
     ],
     "voie": {
      "id": "fluvial"
+    },
+    "aval": {
+     "id": "flussberg"
     },
     "peage": {
      "id": "peage-fluvial"
@@ -90291,6 +96004,9 @@
     "provenances": {
      "km": {
       "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 24 l.26), MyEdO/game#7553"
+     },
+     "courant": {
+      "maison": "L’Elster descend de la mine de Roche Noire à Flussberg, où elle rejoint la Teufel (AU2 53 l.25), MyEdO/game#6977"
      }
     },
     "ambush": {
@@ -90312,11 +96028,40 @@
      "id": "mine-de-roche-noire"
     },
     "km": 17.8,
+    "points": [
+     {
+      "x": 39.84,
+      "y": 59.57
+     },
+     {
+      "x": 38.75,
+      "y": 60.06
+     },
+     {
+      "x": 37.19,
+      "y": 59.08
+     },
+     {
+      "x": 35,
+      "y": 60.06
+     },
+     {
+      "x": 34.06,
+      "y": 58.4
+     },
+     {
+      "x": 32.62,
+      "y": 57.81
+     }
+    ],
     "modes": [
      "barge-fluviale"
     ],
     "voie": {
      "id": "fluvial"
+    },
+    "aval": {
+     "id": "alteberg"
     },
     "peage": {
      "id": "peage-fluvial"
@@ -90324,6 +96069,9 @@
     "provenances": {
      "km": {
       "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 24 l.26), MyEdO/game#7553"
+     },
+     "courant": {
+      "maison": "L’Elster descend de la mine de Roche Noire à Flussberg, où elle rejoint la Teufel (AU2 53 l.25), MyEdO/game#6977"
      }
     },
     "ambush": {
@@ -90345,18 +96093,28 @@
      "id": "grauner"
     },
     "km": 17.4,
+    "points": [
+     {
+      "x": 64.1,
+      "y": 74.87
+     }
+    ],
     "modes": [
      "barge-fluviale"
     ],
     "voie": {
      "id": "fluvial"
     },
+    "sansCourant": true,
     "peage": {
      "id": "peage-fluvial"
     },
     "provenances": {
      "km": {
       "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 24 l.26), MyEdO/game#7553"
+     },
+     "courant": {
+      "maison": "Le canal de la Dame grise : un canal n’a pas de courant (LDB 53 l.13), MyEdO/game#6977"
      }
     },
     "ambush": {
@@ -90378,18 +96136,48 @@
      "id": "graustadt"
     },
     "km": 24,
+    "points": [
+     {
+      "x": 64.1,
+      "y": 74.87
+     },
+     {
+      "x": 64.81,
+      "y": 78.12
+     },
+     {
+      "x": 65.44,
+      "y": 78.81
+     },
+     {
+      "x": 72.5,
+      "y": 78.81
+     },
+     {
+      "x": 74.69,
+      "y": 80.08
+     },
+     {
+      "x": 74.77,
+      "y": 80.59
+     }
+    ],
     "modes": [
      "barge-fluviale"
     ],
     "voie": {
      "id": "fluvial"
     },
+    "sansCourant": true,
     "peage": {
      "id": "peage-fluvial"
     },
     "provenances": {
      "km": {
       "maison": "mesuré le long du tracé relevé sur la carte du duché des aides de jeu de la Boîte d’initiation, à l’échelle des distances du texte (AU1 24 l.26), MyEdO/game#7553"
+     },
+     "courant": {
+      "maison": "Le canal de la Dame grise : un canal n’a pas de courant (LDB 53 l.13), MyEdO/game#6977"
      }
     },
     "ambush": {
@@ -133885,7 +139673,14 @@
       "x": 21,
       "y": 42.5
      }
-    ]
+    ],
+    "savoir": "ubersreik",
+    "provenanceDuSavoir": {
+     "source": {
+      "book": "boite-guide-d-ubersreik",
+      "page": 55
+     }
+    }
    }
   ],
   "depart": {

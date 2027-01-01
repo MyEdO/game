@@ -9,8 +9,7 @@ import { garanti } from '../../../src/lib/garanti';
 import { stockageEnMemoire } from '../../../src/lib/stockage.testkit';
 import { exporterLaSauvegarde, paquetDuJeu, type SaveGame } from '../../../src/noyau';
 import { ouvrirLeBanc, type Banc } from '../../../src/noyau/banc.testkit';
-import { poserLaCampagne } from '../../../src/noyau/campagne.testkit';
-import { campagneDuJeu } from '../../../src/noyau/campagneLivree';
+import { poserLaCampagneLivree } from '../../../src/noyau/campagne.testkit';
 import { acheterAuMarche, trouverLAcheteur, validerLeLotDeDes } from '../../../src/noyau/cargaison.testkit';
 import { bulkCargoRefs } from '../../../src/noyau/carriers';
 import { draineCascade, draineCascadeDifferee } from '../../../src/noyau/cascade.testkit';
@@ -18,7 +17,7 @@ import { refusDuChoix } from '../../../src/noyau/choixDeFenetre';
 import { avecLaPosition } from '../../../src/noyau/compagnies';
 import { refusDeBatir } from '../../../src/noyau/developpement';
 import { confirmerLeTestDuFlow, interludeAuLieu, pratiquer } from '../../../src/noyau/interlude.testkit';
-import { refusDeVenteALaHalle } from '../../../src/noyau/landMarketFlow';
+import { refusDeVenteALaHalle } from '../../../src/noyau/marcheTerrestre/vente';
 import { idsDeTest } from '../../../src/noyau/moteur.testkit';
 import { mondeEnVue } from '../../../src/noyau/carteEnVue';
 import { cadreDe } from '../../../src/noyau/worldMap';
@@ -49,7 +48,7 @@ const DU_DUCHE = CARTE.places.filter((p) => cadreDe(CARTE, { lieu: p.id }) === n
 function ouvrir(carriere: string): Banc {
   const banc = ouvrirLeBanc({ graine: 7, desFixes: true, etat: { profilsDeCompagnie: contenu.profilsDeCompagnie as never } });
   banc.actions.fixerLeGroupe([withBourseMoney(createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: carriere, label: 'Héros', seed: 1 }), { gold: 100, silver: 0, brass: 0 }, idsDeTest)]);
-  expect(poserLaCampagne(banc.getState, campagneDuJeu(ubersreik))).toBeNull();
+  expect(poserLaCampagneLivree(banc.getState, ubersreik)).toBeNull();
   banc.setState((s) => ({ compagnies: s.compagnies.filter((c) => c.id === s.compagnieDuGroupe) }));
   return banc;
 }
@@ -65,15 +64,17 @@ describe('la carte du duché', () => {
     page.dataset.theme = 'campagne';
     document.body.append(page);
     const lieux = () => new Set([...page.querySelectorAll<SVGGElement>('svg.carte-du-monde .lieu[data-lieu]')].map((g) => g.dataset.lieu!));
-    const sortie = () => page.querySelector<HTMLElement>('.vues-de-la-carte [data-jeu]');
+    const sortie = () => page.querySelector<HTMLElement>('.gs-carte-vive .gs-barre [data-jeu]');
     try {
+      history.replaceState(null, '', '?jeu');
       demarrer(page, stockageEnMemoire());
       page.querySelector<HTMLElement>('[data-id="observer"]')!.click();
       const voisins = CARTE.routes.flatMap((r) => [[r.a.id, r.b.id], [r.b.id, r.a.id]]).filter(([a, b]) => DE_LA_VILLE.some((p) => p.id === a) && DU_DUCHE.some((p) => p.id === b)).map(([, b]) => b);
-      expect([lieux(), sortie()?.ariaLabel], 'la ville et les bouts des routes qui en sortent').toEqual([new Set([...DE_LA_VILLE.map((p) => p.id), ...voisins]), 'Sortir d’Ubersreik']);
+      expect([lieux(), sortie()?.textContent?.trim()], 'la ville et les bouts des routes qui en sortent').toEqual([new Set([...DE_LA_VILLE.map((p) => p.id), ...voisins]), 'Sortir d’Ubersreik']);
       sortie()!.click();
       expect([lieux(), sortie()], 'le duché').toEqual([new Set([...DU_DUCHE.map((p) => p.id), VILLE.id]), null]);
     } finally {
+      history.replaceState(null, '', location.pathname);
       page.remove();
     }
   }, 120_000);

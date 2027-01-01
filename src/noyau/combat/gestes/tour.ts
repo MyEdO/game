@@ -1,5 +1,4 @@
 /** Les gestes du tour. */
-import { gardeParDefaut } from '../../combatManeuvers';
 import type { Get, Set } from '../../flowTypes';
 import type { FabriqueDuNoyau } from '../../machinerieDuNoyau';
 import { actorIn, inBattleId } from '../../monde/combatants';
@@ -11,15 +10,17 @@ import { catalogueDu } from '../../../engine/catalogueDu';
 import { advanceTurn, maybeRunEnemyTurn } from '../passageDuTour';
 import { barreDuGeste } from './porte';
 import { refuserGesteDuSiege } from '../../refusVisible';
-import { refusDeLOffreHorsDuTour } from '../../actionRegistry';
+import { refusDeLOffreHorsDuTour } from '../../verbesDeLaBarre';
 import { controlsCombatant, decidingSeat } from '../../netOwnership';
 import { entiteDAction, evDuGeste, journaliser, prolonger } from '../../combatLog';
 import { entreeDeGeste } from '../../../engine/journal';
 import { tickCombatAuto } from '../../combatAuto';
-import { actionDuVerbe, entreeDe, regle } from '../../../data/schemas/catalogue/catalogue';
-import { canTakeAction } from '../../../engine/conditions';
+import { actionDuVerbe, entreeDe } from '../../../data/schemas/catalogue/catalogue';
+import { canTakeAction } from '../../../engine/porteeDUnTest';
 import { markActed, marquerLActionJouee } from '../tourPilote';
 import { nomDe } from '../../../engine/nom';
+import { cleDeLaMeilleureDefense, competenceDeDefenseDe } from '../choixDeDefense';
+import type { IdDeCompetenceDeDefense } from '../../designations';
 import { entreeDeFait } from '../../../engine/faits';
 import { campSpend, spendableAdvantage } from '../advantagePool';
 import { EVT, bus } from '../../bus';
@@ -30,7 +31,8 @@ import { gacherLaVisee, gestesAuGreDe } from '../../visee';
 import { jetImmunise } from '../../rollFlowSpecs';
 import { touchActors } from '../../combatOrParty';
 import { corrompreParLaChance } from '../../corruptionFlow';
-import { libererLesPnjsHeberges, passerLeTestSansObjet } from '../../cascade';
+import { libererLesPnjsHeberges } from '../../cascade';
+import { passerLeTestSansObjet } from '../../piloteDeCascade';
 import { ouvrirLaRecuperation, refusDeJouerLeGesteOffert, refusDeSeRemettre, secourirLaCoque } from './offerts';
 import { garanti } from '../../../lib/garanti';
 import { minutesDePriere, rompreSesPrieres } from '../../effets/soins';
@@ -118,14 +120,17 @@ export function gestesDuTour(get: Get, set: Set) {
       tickCombatAuto(get, set);
       maybeRunEnemyTurn(get, set);
     },
-    prendreLaDefensive: (skillId?: string) => {
-      if (!regle('combat-sur-la-defensive', get().catalogue)) return; // règle optionnelle : Action « Sur la Défensive » désactivée (LDB 13 l.108-110)
+    // LDB 13 l.108-110 ; CRB 034 l.43-45
+    prendreLaDefensive: (competence?: IdDeCompetenceDeDefense) => {
       const battle = get().battle;
       if (!battle || battle.over || battle.acted) return;
       const active = activeCombatant(battle);
       if (!active) return;
       if (!canTakeAction(active, get().catalogue)) return; // Sonné : pas d'Action (LDB 16 l.125)
-      active.defensiveStance = skillId ?? gardeParDefaut(active, battle.combatants, get().catalogue);
+      const cle = competence ?? cleDeLaMeilleureDefense(active, get().catalogue);
+      const choisie = competenceDeDefenseDe(battle, active, cle, get().catalogue);
+      if (!choisie) return;
+      active.defensiveStance = choisie;
       marquerLActionJouee(get, set, active, 'defensive', 'defensive');
       bus.emit(EVT.SCENE_DIRTY);
     },

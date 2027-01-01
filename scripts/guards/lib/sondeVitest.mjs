@@ -2,7 +2,8 @@ import { readFileSync, statSync } from 'node:fs'
 import { resolve, isAbsolute } from 'node:path'
 import { analyserTexte, typescript } from './dialecte.mjs'
 import { canoniser, relatifSousRacine } from '../../docs/lib/chemin-mesure.mjs'
-import { depotDe, estIgnore } from './gitPorte.mjs'
+import { depotDe } from './gitPorte.mjs'
+import { estIgnore } from './git/images.mjs'
 import { estSuiteVitest } from './fichierVitest.mjs'
 
 export function contexteSonde({ dir, racineNpm } = {}) {

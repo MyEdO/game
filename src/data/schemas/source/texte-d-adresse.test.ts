@@ -3,17 +3,28 @@
 // (`scripts/source/derive-decoupes.mjs`). Les volets « dépôt » lisent les adresses stockées et le VRAI
 // `Source/` par la porte (`violationsDesLivres`) ; les forges et les verdicts lisent une fixture ou le corpus forgé.
 import { describe, it, expect } from 'vitest';
+import { type ChapitreParse, type DescRef, type Fragment, MIN_FRAGMENT } from './decoupe/bloc.ts';
+import { type Unite, aligner, joinNorm, memeTexte, normText, unitesDuTexte } from './decoupe/unites.ts';
 import {
-  type ChapitreParse, type DescRef, type Fragment, type Unite,
-  MIN_FRAGMENT, aligner, estErreur, fichierDuChapitre, fragmentBlocs, fragmentCellule, findAllRuns, findCells, joinNorm, memeTexte, normText, parseChapitre,
-  resoudreAdresse, tablesOf, unitesDe, unitesDuBloc, unitesDuTexte,
-} from './decoupe.ts';
+  estErreur,
+  fichierDuChapitre,
+  findAllRuns,
+  findCells,
+  fragmentBlocs,
+  fragmentCellule,
+  parseChapitre,
+  resoudreAdresse,
+  unitesDe,
+  unitesDuBloc,
+} from './decoupe/chapitre.ts';
+import { tablesOf } from './decoupe/tables-de-section.ts';
 import { adressesDuDepot } from '../../../../scripts/source/adresses.mjs';
 import type { LecteurDeLivres } from '../../../../scripts/source/lieux.mjs';
 import { CHAPITRE as CHAPITRE_FORGE, LIVRE as LIVRE_FORGE, corpusForge } from './corpusForge.testkit';
 import { violationsDesLivres } from '../../../../scripts/source/porteDuSource.mjs';
 // @ts-expect-error - dérivation ESM JS (pas de types) — même convention que `vitest.config.ts`
 import { PRESENTE_AU_LIVRE, contenueNonProposee, judge, verifier } from '../../../../scripts/source/derive-decoupes.mjs';
+import { cellRefFor } from './decoupe/chapitre';
 
 /** Le corpus forgé : `LIVRE_FORGE`, d'un seul chapitre de texte `CHAPITRE_FORGE`, lu par son lecteur. */
 const FORGE: LecteurDeLivres = corpusForge();
@@ -148,6 +159,12 @@ describe('2. aller-retour : chaque fragment et chaque adresse stockés repassent
     const res = resoudreAdresse(c, ref);
     if (estErreur(res)) return [`${res.error} : ${res.detail}`];
     const j = judge({ source: { book: ref.book, page }, desc: res.md }, lecteur);
+    const [part] = ref.parts;
+    if (j.verdict === 'CELLULE-AMBIGUE' && ref.parts.length === 1 && part.kind === 'cellule') {
+      // Des cases de même texte au même folio : aucune preuve ne les départage, l'adresse stockée est l'une d'elles.
+      const jumelles = findCells(c, normText(res.md)).filter((hit) => page !== undefined && hit.folios.includes(page));
+      if (jumelles.length > 1 && jumelles.some((hit) => JSON.stringify(cellRefFor(c, hit)) === JSON.stringify(part))) return [];
+    }
     if (!ADOPTABLES.includes(j.verdict)) return [`verdict ${j.verdict}${j.reason ? ` (${j.reason})` : ''}`];
     if (j.verification !== undefined) return [`verification : ${j.verification}`];
     const cj = chapitreDe(j.ref.ch);

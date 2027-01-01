@@ -18,7 +18,7 @@
  *    l'éteint (`eteindreRefus`) ou le compare (hôtes) ; son `nonce`, dérivé du refus affiché, ne sert qu'à la clé
  *    d'affichage qui ré-anime la bannière.
  */
-import type { RaisonDuRefus } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import type { Get, Set } from './flowTypes';
 import { refuserAuSiegeAgissant } from './netOwnership';
 
@@ -43,8 +43,3 @@ export function refuserGeste(get: Get, set: Set, raison: RaisonDuRefus): boolean
 
 export { refuserGeste as refuserGesteDuSiege };
 
-/** Éteint le refus `refus` — SI c'est toujours lui qui s'affiche (identité d'objet) : un refus survenu entre-temps a sa
- *  propre durée d'affichage, et la minuterie du précédent ne doit pas la couper. */
-export function eteindreRefus(get: Get, set: Set, refus: RefusIHM): void {
-  if (get().refus === refus) set({ refus: null });
-}

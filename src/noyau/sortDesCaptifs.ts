@@ -1,16 +1,19 @@
 /**
  * DÉCIDER DU SORT D'UN CAPTIF (MyEdO/game#7707) : ce qu'une compagnie fait d'un prisonnier qu'elle garde, sa rançon, son enrôlement, sa liberté ou la
- * justice, ou un échange contre un des siens ; et ce qu'elle fait pour les siens, payer leur rançon ou tenter l'évasion. LDB 09 l.124 ; DSLF 095 l.5-15
+ * justice, un échange contre un des siens, ou une fin de captivité de sa faction (`factions.captifs.voies`) ; et ce qu'elle fait pour les siens, payer leur rançon ou tenter l'évasion. LDB 09 l.124 ; DSLF 095 l.5-15
  */
-import type { CaptifARegler, Jeu } from './etat';
+import type { CaptifARegler } from './etatDesCompagnies';
+import type { Jeu } from './etat';
 import type { Get, Set as SetFn } from './flowTypes';
-import type { IdDeCaptif, IdDeCompagnie } from './designations';
+import type { Id } from '../data/schemas/grammaire/ref';
+import type { IdDActivite, IdDeCaptif, IdDeCompagnie } from './designations';
 import type { CatalogueDeLaPartie, FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { CascadeStep } from './pendings/cascade';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import type { IdDeLieu } from '../lib/idDeLieu';
-import type { RaisonDuRefus } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { DIFFICULTE_PAR_DEFAUT, type Combatant } from '../engine/types';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { derivedStake } from '../data/schemas/catalogue/enjeuDeCascade';
 import { dataLabel } from '../data/schemas/dataLabel';
@@ -22,11 +25,11 @@ import { presenceDuGuet, troupesDe } from '../engine/effectifs';
 import { avecLeDelit, sansMandat, type Casier } from '../engine/justice';
 import { testDeRegle } from '../engine/reglesChiffrees';
 import { testValue } from '../engine/skills';
-import { estJete } from '../engine/tests';
+import { cibleDe, cibleDuTest, estJete} from '../engine/tests';
 import { garanti } from '../lib/garanti';
-import { t } from '../i18n';
-import { captifDAilleurs, captifsEnJeu, laisserAuMonde, prixDuCaptif, toucherLaRancon, type Captif } from './captifs';
-import { oppositionDeLEtape } from './cascade';
+import { pluriel, t } from '../i18n';
+import { captifDAilleurs, captifsEnJeu, laisserAuMonde, prixDuCaptif, toucherLaRancon, voiesDeCaptivite, type Captif } from './captifs';
+import { oppositionDeLEtape, resoudreOppositionDeCascade } from './jetDeLEtape';
 import { cloturer, comptePorteursDeSuite, confierLaSuite, sequenceEnAttente } from './effets/suites';
 import { MAIN_RENDUE } from './effets/marche';
 import {
@@ -51,8 +54,10 @@ import {
   direLeSort,
   enrolerLeCaptif,
   factionGardienne,
+  finirLaCaptivite,
   payeurDe,
   racheterLeCaptif,
+  refusDeLaVoie,
   refusDePayer,
   REGLE_DES_PRISONNIERS,
   rendreLaLiberte,
@@ -65,6 +70,7 @@ import { juger } from './viesDesChefs';
 import { noterLEntente, partiesDe } from './ententes';
 import { placeById } from './worldMap';
 import { entrepris } from './gardesDuTest';
+import { jetsDesCentDes } from '../engine/probabilitesDeTest';
 
 type EnJeu = Jeu & CatalogueDeLaPartie;
 
@@ -111,6 +117,7 @@ export function refusDeDecider(s: EnJeu, compagnie: IdDeCompagnie, id: string, s
   switch (sort) {
     case 'rancon': return c.rancon !== undefined ? { motif: 'ranconDemandee' } : payeurDe(s, c, prixDuCaptif(s, c)) ? null : { motif: 'siensSansArgent' };
     case 'enrolement':
+      if (voiesDeCaptivite(s, compagnieParId(s, compagnie)?.faction)) return { motif: 'captifFidele' };
       if (c.detenu && !compagnieParId(s, c.detenu.compagnie)?.pilotage) return { motif: 'captifFidele' };
       if (essaiRecent(s, c.essai)) return { motif: 'essaiRecent' };
       return membresDebout(s, compagnie).length ? null : { motif: 'chefAbsent', compagnie: dataLabel(compagnieParId(s, compagnie)!.label) };
@@ -121,6 +128,22 @@ export function refusDeDecider(s: EnJeu, compagnie: IdDeCompagnie, id: string, s
       return presenceDuGuet(placeById(s.worldMap!, c.lieu), s.catalogue) === undefined ? { motif: 'lieuSansGuet' } : null;
     }
   }
+}
+
+/** La fin de captivité `activite` de la faction de la compagnie `compagnie` (`voiesDeCaptivite`) ; `undefined` : elle ne la mène pas. PUR. */
+const voieDe = (s: EnJeu, compagnie: IdDeCompagnie, activite: string) =>
+  voiesDeCaptivite(s, compagnieParId(s, compagnie)?.faction)?.voies.find((v) => v.id === activite);
+
+/** Ce qui refuse à la compagnie `compagnie` de finir la captivité du captif `id` par l'Activité `activite` : elle ne le garde pas, son sort est déjà laissé au monde, sa faction ne la
+ *  mène pas, ou son enchaînement (`refusDeLaVoie`) ; `null` : elle le fait. PUR. MyEdO/game#5215 */
+export function refusDeFinir(s: EnJeu, compagnie: IdDeCompagnie, id: string, activite: string): RaisonDuRefus | null {
+  const refus = compagnieQuiAgit(s, compagnie).refus;
+  if (refus) return refus;
+  const c = captifDe(s, id);
+  if (!c || !decideDuCaptif(s, compagnie, c)) return { motif: 'captifHorsDePortee' };
+  if (dejaRegle(s, compagnie, id)) return { motif: 'captifARegler' };
+  const voie = voieDe(s, compagnie, activite);
+  return voie ? refusDeLaVoie(s, compagnie, voie) : { motif: 'entiteAbsente', id: activite };
 }
 
 /** Ce qui refuse à la compagnie `compagnie` de rendre le captif `rendu` contre `recu` : elle ne garde pas l'un, l'autre n'est pas des siens, ou un joueur le garde ; ses gardiens
@@ -186,10 +209,17 @@ export function epreuveDEnrolement(s: EnJeu, compagnie: IdDeCompagnie, c: Captif
   return {
     refuser, base: testValue(oppose, { skill: refuser.skill }, undefined, cat),
     etape: garanti(monoStep({
-      id: `enrolement-${c.id}`, kind: 'enrolement', label: dataLabel(c.nom ?? t('tour.journal.prisonniers.hommes', { n: c.nombre })), difficulty: enroler.difficulty, stake: derivedStake(REGLE_DES_PRISONNIERS, cat),
+      id: `enrolement-${c.id}`, kind: 'enrolement', label: dataLabel(c.nom ?? t('tour.journal.prisonniers.hommes', { n: c.nombre, s: pluriel(c.nombre) })), difficulty: enroler.difficulty, stake: derivedStake(REGLE_DES_PRISONNIERS, cat),
       test: { skill: enroler.skill }, groupe: { membres: membresDebout(s, compagnie) }, meta: { captif: c.id, compagnies: [compagnie] },
     }, cat), c.id, 'Test d’enrôlement'),
   };
+}
+
+/** Les chances, en pour cent, que l'épreuve `epreuve` enrôle le captif : la part des paires de dés que gagne qui parle. PUR. LDB 12 l.160 ; CRB 024 l.81-83 */
+export function chanceDEnrolement({ etape, refuser, base }: ReturnType<typeof epreuveDEnrolement>, cat: Catalogue): number {
+  const siens = jetsDesCentDes(cibleDuTest(base, refuser.difficulty), cat).map((jet) => ({ ...jet, base }));
+  const gagnes = jetsDesCentDes(cibleDe({ ...etape, target: garanti(etape.target, etape.id, 'cible du Test d’enrôlement') }), cat).reduce((n, jet) => n + siens.filter((aT) => resoudreOppositionDeCascade(jet, { aT }, etape.base).winner === 'defenseur').length, 0);
+  return Math.round(gagnes / 100);
 }
 
 /** Ouvre l'enrôlement du captif `c` (`epreuveDEnrolement`), le Calme jeté d'abord. */
@@ -260,6 +290,10 @@ function reglerLeCaptif(get: Get, set: SetFn, compagnie: IdDeCompagnie, affaire:
     case 'enrolement':
       noterLEssai(get, set, c.id, affaire.essai);
       return affaire.hommes ? enrolerLeCaptif(get, set, c, compagnie, Math.min(affaire.hommes, c.nombre)) : undefined;
+    case 'voie': {
+      const voie = voieDe(get(), compagnie, affaire.activite);
+      return voie && refusDeLaVoie(get(), compagnie, voie) === null ? finirLaCaptivite(get, set, c, compagnie, voie) : undefined;
+    }
     case 'echange': {
       const contre = captifDe(get(), affaire.contre);
       if (contre) for (const x of [c, contre]) rendreLaLiberte(get, set, x, 'echanges');
@@ -293,6 +327,8 @@ export function creerActionsDesCaptifs(get: Get, set: SetFn) {
       (sort === 'enrolement' ? tenterDEnroler(get, set, compagnie, captifDe(get(), captif)!) : decider(get, set, compagnie, { captif, sort }))),
     echangerDesCaptifs: (compagnie: IdDeCompagnie, rendu: IdDeCaptif, recu: IdDeCaptif) => jouer(refusDEchanger(get(), compagnie, rendu, recu), () =>
       decider(get, set, compagnie, { captif: rendu, sort: 'echange', contre: recu })),
+    deciderDeLaCaptivite: (compagnie: IdDeCompagnie, captif: IdDeCaptif, activite: IdDActivite) => jouer(refusDeFinir(get(), compagnie, captif, activite), () =>
+      decider(get, set, compagnie, { captif, sort: 'voie', activite: activite as Id<'activity'> })),
     racheterLeSien: (compagnie: IdDeCompagnie, captif: IdDeCaptif) => jouer(refusDeRacheter(get(), compagnie, captif), () => {
       const c = captifDe(get(), captif);
       if (c?.lot) racheterLeCaptif(get, set, c, compagnie);

@@ -15,12 +15,15 @@ import { CARRIERE_DE_LA_RECRUE, ESPECE_DE_LA_RECRUE } from '../../hote/catalogue
 import {
   catalogueAVariantes, ESPECE, ESPECE_SANS_OFFRE, MUTATION, ORDINAIRE, PORTE, TAILLE, TAILLE_DU_TALENT, TALENT_DE_TAILLE,
 } from '../../hote/varianteDEspece.testkit';
-import {
-  buildHero, newDraft, stepIds, validateStep, variantesOffertes, withCareer, withSpecies, withVariante, type CreatorDraft,
-} from './brouillon';
+import { buildHero, stepIds, validateStep } from './choixDuBrouillon';
+import { newDraft, variantesOffertes, withCareer, withSpecies, withVariante, type CreatorDraft } from './tiragesDuBrouillon';
 import { brouillonAuxJets } from './remplir.testkit';
 import { ficheDeHerosDuBrouillon } from './ficheDuBrouillon';
 import { pagesDeCreation } from './vueDeLaCreation';
+import { careersForSpecies } from '../../data/schemas/catalogue/carrieresAleatoires';
+import { especeDuModele } from '../../engine/modeleDeProgression';
+import { variantesDeLEspece } from '../../engine/character';
+import { catalogueDuJeu5e } from '../banc.testkit';
 
 const cat = catalogueAVariantes(true);
 const sansLaRegle = catalogueAVariantes(false);
@@ -107,5 +110,32 @@ describe('la variante d’espèce à la création (#6003)', () => {
   it('la fiche d’une variante est refusée sous un catalogue sans la règle', () => {
     expect(refusDeLaFiche(ficheAVariante(), cat)).toBeUndefined();
     expect(refusDeLaFiche(ficheAVariante(), sansLaRegle)).toEqual({ motif: 'ficheVarianteNonOfferte', variante: ficheAVariante().variante!.facultatif });
+  });
+});
+
+describe('la fiche d’un héros 5e se relit sous son modèle (#6129)', () => {
+  const crb = catalogueDuJeu5e({ 'creation-peuples-du-bestiaire': true, 'facultatifs-a-la-creation': true });
+  const GOBELIN = 'gobelins';
+  const VENIN = cle({ id: 'venin' });
+  const gobelin = brouillonAuxJets(withVariante(withCareer(withSpecies(newDraft(4242, crb), GOBELIN), careersForSpecies(especeDuModele('5e', GOBELIN, crb)!, false, crb)[0].id), VENIN, crb), 'presentation', crb);
+  const fiche = partDeLaFiche(ficheDeHerosDuBrouillon(gobelin, undefined, crb));
+
+  it('prémisse : seul le profil du CRB offre la variante', () => {
+    const offertes = (modele: '4e' | '5e') => variantesDeLEspece(especeDuModele(modele, GOBELIN, crb)!, crb).map((p) => cle(p));
+    expect([offertes('4e').includes(VENIN), offertes('5e').includes(VENIN)]).toEqual([false, true]);
+  });
+
+  it('la fiche écrite du brouillon est admise et rend le même héros, à la même variante', () => {
+    expect(refusDeLaFiche(fiche, crb)).toBeUndefined();
+    const relu = heroDeFiche({ ...fiche, id: 'fiche', label: 'Fiche' }, fabriqueLocale('fiche'), crb);
+    const bati = buildHero(gobelin, fabriqueLocale('b'), undefined, crb);
+    const lu = (h: Combatant) => ({ ...mecanique(h), progression: h.progression, movement: h.movement, characteristics: h.characteristics, fate: h.fate });
+    expect(lu(relu)).toEqual(lu(bati));
+    expect([relu.progression, relu.liveTraits!.map(cle)]).toEqual(['5e', [VENIN]]);
+  });
+
+  it('la même fiche sans son modèle est lue sous le LDB, et refusée', () => {
+    const { progression: _progression, ...ldb } = fiche;
+    expect(refusDeLaFiche(ldb, crb)).toEqual({ motif: 'ficheVarianteNonOfferte', variante: VENIN });
   });
 });

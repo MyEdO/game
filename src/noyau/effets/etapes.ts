@@ -1,11 +1,11 @@
-import { consequencePerdue } from '../cascade';
+import { participantsDuJet } from '../jetDeGroupe';
+import { consequencePerdue } from '../piloteDeCascade';
 import { collectionDuCatalogue } from '../../data/schemas/catalogue/catalogue';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { effectTableDie, findEffectTableById, issueDeTable } from '../../data/schemas/catalogue/effectTables';
 import { findTableEntry } from '../../engine/tables';
 import type { Flow } from '../../data/schemas/defs-scenes/effets';
 import type { Jeu } from '../etat';
-import { garanti } from '../../lib/garanti';
 import { tableTotale } from '../../lib/tableTotale';
 import type { FragmentDeTables, PartDeTable } from '../tablesPosees';
 import type { Suite } from '../pendings/cloture';
@@ -22,22 +22,25 @@ import { flowDeLActivite } from '../verdictsDInterlude/cibles';
 import { periodeDuFlow } from '../verdictsDInterlude/periode';
 import { tablesDIntermedeDe } from '../verdictsDInterlude/tirage';
 import { activityById } from '../../engine/activities';
-import { issueDeLEtape } from '../combat/triggeredTest';
-import { echeanceTombee } from '../../engine/trauma';
+import { issueDeLEtape } from '../combat/jetDuTestDeclenche';
+import { echeanceTombee } from '../../engine/evolutionDesTraumas';
 import { dayIndex } from '../../engine/clock';
-import { participantsDuJet } from '../rollSeam';
 import { payerLePrix, prixDeLEtape, porteursDeLaCotisation } from '../bourseFlow';
 import { jouerLesOpsDuMonde } from '../opsDuMonde';
 import { appliquerLaBeteCedee, BETE_CEDEE } from '../opsDuTrajet';
 import type { ContexteDuMonde } from '../opsDuMonde';
 import { refuserGeste } from '../refusVisible';
 import type { CibleDeVolontaires } from '../../engine/flowCore';
-import { EMPTY_FLOW, optionDOffice, reecrireFlow } from '../../engine/flowCore';
-import { avecLesParticipants } from '../../engine/brancheDuTest';
-import type { TableStepDef } from '../cascade';
+import {
+  EMPTY_FLOW,
+  optionDOffice,
+} from '../../engine/flowCore';
+import { reecrireFlow} from '../../engine/marcheDuFlux';
+import type { TableStepDef } from '../tableDEtape';
 import { touchActors } from '../combatOrParty';
 import { ecrireActeur, porteurParId } from '../monde/combatants';
 import { coqueReprise, referentDeScene } from '../navireOps';
+import { garanti } from '../../lib/garanti';
 import { optionPrise } from '../noeudDeChoix';
 import type { OptionPortee } from '../noeudDeChoix';
 import { dataLabel } from '../../data/schemas/dataLabel';
@@ -73,6 +76,7 @@ import { ccDuPorteurDuFlow, serieDuVote } from './flux';
 import { ouvrirLaRecolte } from './appliquer';
 import { ouvrirLeTestDeChacun } from './testEtendu';
 import { entrepris } from '../gardesDuTest';
+import { avecLesParticipants } from '../../engine/brancheDuTest';
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
 export const GENRES_D_ETAPE = [...WATER_EXPOSURE_KINDS, MALADIE_DE_L_EAU, RECOLTE, CHASSE, 'operationsDe', 'operationsDuMondeDe', 'valeurLieeDe', 'possessionDe', 'effetDe', DE_DU_TEST_SOCIAL, 'choixDOp', 'chuteDe', CHUTE_RATTRAPEE, 'echeanceDe', 'choixDeFlux', 'testDeChacun', 'testOppose', 'volontaireDeFlux', MALADIE_DE_L_EQUIPAGE, BETE_CEDEE] as const;
@@ -94,7 +98,8 @@ function tablesDeLOperation(cat: Catalogue): ReadonlyMap<string, TableStepDef> {
         const rangee = findTableEntry(issue.entries, roll);
         // Le journal écrit la prose d'une rangée de voyage à son heure : le tirage la nomme.
         if (entree.kind === 'voyage' && rangee.label !== undefined) return [rangee.label];
-        return [(ctx && rangee.id !== undefined ? recitDeLaRangee(ctx.get(), rangee.id) : undefined) ?? rangee.desc ?? rangee.label ?? rangee.id];
+        const recit = ctx && recitDeLaRangee(ctx.get(), rangee.id);
+        return recit === undefined && rangee.desc !== undefined ? [] : [recit ?? rangee.label ?? rangee.id];
       },
       entryCategory: 'effectTableRows',
     });
@@ -167,7 +172,7 @@ export const TABLES = {
       const des = desDeLaGrappe(step, sctx);
       const heros = Array.isArray(step.meta?.mondeHeros) ? step.meta.mondeHeros.filter((x): x is string => typeof x === 'string') : [];
       const label = typeof step.meta?.mondeLabel === 'string' ? step.meta.mondeLabel : undefined;
-      const source = typeof step.meta?.mondeSource === 'string' ? step.meta.mondeSource : undefined;
+      const source = step.meta?.mondeSource;
       const porteur = typeof step.meta?.mondePorteur === 'string' ? step.meta.mondePorteur : undefined;
       const compagnie = step.meta?.mondeCompagnie;
       const cotisation = compagnie === undefined ? undefined : { compagnie };

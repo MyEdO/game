@@ -6,7 +6,6 @@ import { garanti } from '../../../src/lib/garanti';
 import { conditionCtxDe } from '../../../src/noyau/bourseFlow';
 import { draineCascade, poseSansEffet } from '../../../src/noyau/cascade.testkit';
 import { tenantDe } from '../../../src/engine/factions';
-import { evalCondition } from '../../../src/engine/flowCore';
 import { drainerCeQuiArrete } from '../../../src/tourAuSiege.testkit';
 import { partie } from '../skeggi';
 import {
@@ -25,6 +24,7 @@ import {
   unTour,
   type Raconte,
 } from './concession.testkit';
+import { evalCondition } from '../../../src/engine/conditionsDuFlux';
 
 describe('le port de la Concession', () => {
   const PORT = 'port-de-colonie';

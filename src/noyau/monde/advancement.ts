@@ -39,7 +39,7 @@ import {
   talentsAjoutesALaCarriere,
   talentsOuverts,
 } from '../../engine/talentEffects';
-import { collectionDuCatalogue, entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe, estPropose, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { careerLabelFor, displayLabelForSex, refLabel, sexeDuPorteur } from '../../data/schemas/catalogue/libelles';
 import { entreesDeNiveau, niveauDuPorteur, premierNiveau, type NiveauDeCarriere } from '../../data/schemas/catalogue/porteurs';
 import { careersForSpecies } from '../../data/schemas/catalogue/carrieresAleatoires';
@@ -58,9 +58,10 @@ import { paresseux } from '../../lib/paresseux';
 import { surFichesFigees } from '../../engine/fichesFigees';
 import type { Jeu } from '../etat';
 import type { GesteFermable } from '../actionsDuNoyau';
-import { gesteDAchatDuSort, offresDeTrait, type GesteDAchatDeProgression, type OffreDeTrait } from '../partyFlow';
+import { gesteDAchatDuSort } from '../partyFlow';
+import { offresDeTrait, type GesteDAchatDeProgression, type OffreDeTrait } from '../progressionDuHeros';
 import { refusDuChangementDeCarriere, savoirsDuHeros, type EtatDeChangement } from '../verdictsDInterlude/carriere';
-import type { RaisonDuRefus } from '../../engine/journal';
+import type { RaisonDuRefus } from '../../engine/raisonsDuRefus';
 import type { PlayerText } from '../../i18n/playerText';
 
 /** Chaque rangée achetable est le geste de son achat (`geste`) et son refus (`refus`), celui que rend le verbe. */
@@ -434,10 +435,10 @@ export function changementVers(s: EtatDAvancement, hero: Combatant, vue: Advance
   };
 }
 
-/** Les autres carrières offertes à l'espèce du héros (`careersForSpecies`) et à sa faction (`carriereDeLaFaction`), rangées par Classe, au rang (`rangDEntree`) et au coût de leur premier niveau. */
+/** Les autres carrières offertes à l'espèce du héros (`careersForSpecies`) et à sa faction (`carriereDeLaFaction`), d'un livre proposé (`estPropose`), rangées par Classe, au rang (`rangDEntree`) et au coût de leur premier niveau. */
 export function autresCarrieres(s: EtatDAvancement, hero: Combatant, vue: AdvancementView) {
   const cat = catalogueDu(s);
-  const carrieres = careersForSpecies(entreeDe('species', hero.species, cat), true, cat).filter((c) => carriereDeLaFaction(c, factionDe(hero)));
+  const carrieres = careersForSpecies(entreeDe('species', hero.species, cat), true, cat).filter((c) => carriereDeLaFaction(c, factionDe(hero)) && estPropose(c, cat));
   if (!vue.career) return [];
   return collectionDuCatalogue('classes', cat).flatMap((classe) => {
     const offres = carrieres.filter((c) => c.id !== vue.career && c.class.id === classe.id).map((c) => ({

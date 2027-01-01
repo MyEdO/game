@@ -6,7 +6,7 @@ import { texteDe } from '../../../src/lib/insecables.testkit';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import { combatOuvert } from '../../../hotes/pions/combatALEcran';
 import { cliquer, jouerAuClic, presserLaFenetre } from '../../../hotes/pions/ecranDeCombat.testkit';
-import { centre, pointer, poserLePointeurDeJsdom } from '../../../hotes/pions/editeurDuPlateau.testkit';
+import { centre, pointer, poserLePointeurDeJsdom } from '../../../hotes/pions/surfaceDEdition.testkit';
 import { poserLEcranDeJsdom } from '../../../hotes/pions/ecranDeJsdom.testkit';
 import { sousLaCadence } from '../../../src/hote/cadence.testkit';
 import { argumentsDuVerbe } from '../../../src/hote/geste';
@@ -14,15 +14,8 @@ import { VERBES } from '../../../src/hote/verbes.generated';
 import { reglerUnePreference } from '../../../src/hote/preferences';
 import { documentDeProjet, emptyNarratif, emptyScene, preferenceDef } from '../../../src/noyau';
 import { aiDriven } from '../../../src/noyau/netOwnership';
-import {
-  auProfil,
-  carrieresOuvertes,
-  especeDuPersonnage,
-  personnageDuProfil,
-  profilsDuBestiaire,
-  tirageDuHasard,
-  type SceneEntity,
-} from '../atelier';
+import { auProfil, carrieresOuvertes, especeDuPersonnage, personnageDuProfil, profilsDuBestiaire, type SceneEntity } from '../atelier';
+import { tirageDuHasard } from '../magie';
 import { mesurerLaRencontre, ouvrirLaRencontre } from '../combatDeRencontre';
 import { ecrireLeDocument, rencontreNeuve, type PnjGarde, type RencontreGardee } from '../mesPnj';
 import { cat, choisir, cles, garder, gardes, ouvrir, page, presser, recharger, rencontreComposee, rencontresGardees } from './page.testkit';
@@ -254,19 +247,19 @@ describe('la page Rencontres', () => {
       };
       const ecran = racine.querySelector<HTMLElement>('.combat')!;
       await jouerJusquALaMain();
-      ranger(6, 'Défensive');
-      expect(cases()[5]).toBe('Défensive');
+      ranger(6, 'Défensive (Esquive)');
+      expect(cases()[5]).toBe('Défensive (Esquive)');
       jouerAuClic(ecran, () => !combatOuvert());
       const barreDe = (x?: SceneEntity) => x?.combat?.barre?.rangs[5];
-      const rangee = { actionId: 'defensive', cle: 'defensive' };
+      const rangee = { actionId: 'defensive', cle: 'defense-esquive' };
       expect([barreDe(rencontresGardees()[0].scene.entities.find((x) => x.label === CARRIERE.label)), barreDe(gardes()[0].entite)]).toEqual([rangee, rangee]);
       expect(lignes(racine, 'groupe')).toEqual([['Carrière de test', 1]]);
       await jouerJusquALaMain();
-      expect(cases()[5]).toBe('Défensive');
+      expect(cases()[5]).toBe('Défensive (Esquive)');
       ranger(5, 'Course');
       quitter(ecran);
       await jouerJusquALaMain();
-      expect(cases().slice(4), 'le combat quitté les garde aussi').toEqual(['Course', 'Défensive']);
+      expect(cases().slice(4), 'le combat quitté les garde aussi').toEqual(['Course', 'Défensive (Esquive)']);
     }, 120_000);
   });
 
@@ -461,6 +454,7 @@ describe('« Jouer » en cadence manuelle', () => {
 });
 
 describe('la cadence du joueur', () => {
+  poserLEcranDeJsdom();
   sousLaCadence();
   const deQui = (aLaMain: { groupe: boolean; ennemis: boolean }) => {
     const r = duel();

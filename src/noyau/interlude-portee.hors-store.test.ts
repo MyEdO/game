@@ -8,7 +8,6 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { capterLesEntrees, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { avanceEtapeCascade, draineEtapes, jetSansEffet, tomberLesDes } from './cascade.testkit';
-import { emptyScene } from './monde/scene';
 import { createHero } from '../engine/character';
 import { bourseOf, withBourseMoney } from '../engine/bourse';
 import { toBrass } from '../engine/money';
@@ -20,11 +19,13 @@ import { fortuneMax } from '../engine/talentEffects';
 import { testValue } from '../engine/skills';
 import { hasCondition } from '../engine/conditions';
 import { applyOps } from '../engine/ops';
-import { applierDe, runCascadeImmediate } from './cascade';
+import { applierDe } from './cascade';
+import { runCascadeImmediate } from './piloteDeCascade';
 import { tablesPosees } from './tablesPosees';
 import type { CascadeStep } from './pendings/cascade';
 import { t } from '../i18n';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 /** Une graine dont le d100 de faillite passe l'Indice des fixtures. */
 const GRAINE_DU_DE_TENU = 3;

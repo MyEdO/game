@@ -8,6 +8,7 @@ import type { Scene } from '../../noyau/monde/scene';
 import type { Combatant, CharKey } from '../../engine/types';
 import { sexeSchema } from '../../data/schemas/grammaire/valeurs/apparence';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { poserLesBlessures } from '../../engine/characteristics';
 
 /**
  * « Magie en combat » : LA grande bataille magique, qui réunit le concile (toutes les familles curées),
@@ -115,7 +116,7 @@ function makeMagicParty(idNeuf: FabriqueDId, cat: Catalogue): Combatant[] {
   });
 
   const flagellant = makeFlagellant(idNeuf, 'pr-flagellant', 'Konrad le Flagellant', 'ulric', { sociabilite: 60, 'force-mentale': 56, 'capacite-de-combat': 60, force: 52, endurance: 50 }, { x: 6, y: 11 }, cat);
-  flagellant.wounds.current = Math.max(1, flagellant.wounds.max - 6); // un blessé au contact du Tueur, à soigner dès le premier Round
+  poserLesBlessures(flagellant, { ...flagellant.wounds, current: Math.max(1, flagellant.wounds.max - 6) }); // un blessé au contact du Tueur, à soigner dès le premier Round
 
   const grunni = herosDeScenario(idNeuf, 'tueur');
   grunni.pos = { x: 6, y: 12 };

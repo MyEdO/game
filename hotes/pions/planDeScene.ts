@@ -1,4 +1,4 @@
-/** La coupe de la couche éditée, vue de dessus comme dans la maquette editeur-scene. MyEdO/game#6789 */
+/** La coupe de la couche éditée, vue de dessus. MyEdO/game#6789 */
 import { calqueAffiche } from '../../src/hote/editeur/calques';
 import { surcoucheDeLEdition, terrainDeLEdition } from '../../src/hote/editeur/gestes';
 import { type RepereDeLEdition, type SorteDeZone } from '../../src/hote/editeur/zones';

@@ -3,9 +3,10 @@
  * envoie en ville ou sur les routes commettre leurs méfaits, en compagnies de l'IA (`Compagnie.pilotage.equipe`) : qui en
  * doit une, qui en a de trop, l'aller et le retour de ses hommes, et la part de son chef. DSLF 059 ; DSLF 099 ; DSLF 100
  */
+import type { z } from 'zod';
+import type { equipeDeRepaireSchema } from '../data/schemas/defs-scenes/reglages';
 import { entreeDe, regle } from '../data/schemas/catalogue/catalogue';
 import { dataLabel } from '../data/schemas/dataLabel';
-import type { Id } from '../data/schemas/grammaire/ref';
 import { cleDuNoeud, type RefDeLieu } from '../data/schemas/grammaire/lieu';
 import { bourseOf } from '../engine/bourse';
 import { compteDeLaMarque, marquesActives } from '../engine/croissances';
@@ -13,9 +14,9 @@ import { etablissementDe } from '../engine/factions';
 import { fromBrass, toBrass } from '../engine/money';
 import { garanti } from '../lib/garanti';
 import type { IdDeLieu } from '../lib/idDeLieu';
-import { creditBourse, faitsDuMouvement, payWithAllocation } from './bourseFlow';
+import { creditBourse, payWithAllocation } from './bourseFlow';
 import { changerLaCompagnie, effectifDeLaCompagnie, equipesDe, placeDuHeros } from './compagnies';
-import type { IdDeCompagnie, IdDeProfil } from './designations';
+import type { IdDeCompagnie } from './designations';
 import { biensTenus, niveauDe } from './developpement';
 import { tientSaBourse } from './lieutenants';
 import type { Compagnie, Jeu } from './etat';
@@ -23,9 +24,8 @@ import type { Get, Set } from './flowTypes';
 import { demarquer, marquer } from './marques';
 import { manquants } from './personnel';
 
-/** L'équipe qu'envoie une sorte de repaire : le poste où elle prend ses hommes, et le profil, le nom et la faction de sa
- *  compagnie ; `enVille` : elle ne quitte pas la ville de son repaire. */
-export interface EquipeDeRepaire { poste: string; profil: IdDeProfil; label: string; faction: Id<'faction'>; enVille?: true }
+/** L'équipe qu'envoie une sorte de repaire (`equipeDeRepaireSchema`). */
+export type EquipeDeRepaire = z.output<typeof equipeDeRepaireSchema>;
 
 /** L'équipe que chaque repaire tenu par un héros envoie à ce tour : une de plus tant qu'il en a moins que de niveaux et qu'il
  *  garde au moins autant d'hommes qu'il en donne. PUR. Valeurs maison */
@@ -80,9 +80,10 @@ export function remettreLesParts(get: Get, set: Set): void {
       return part > 0 && !h.dead && !tientSaBourse(get(), h) ? [[h.id, fromBrass(part)] as const] : [];
     }));
     const total = Object.values(debits).reduce((n, m) => n + toBrass(m), 0);
-    if (total === 0 || !payWithAllocation(get, set, { debits, motif: 'gages' })) continue;
-    creditBourse(get, set, heroId, fromBrass(total));
+    if (total === 0) continue;
     const { kind } = garanti(etablissementDe(get().worldMap, ref), cleDuNoeud(ref), 'repaire');
-    get().ecrireAuJournal(faitsDuMouvement(get(), { [heroId]: fromBrass(total) }, 1, { libelle: dataLabel(garanti(entreeDe('lieuxServices', kind.id, get().catalogue), kind.id, 'sorte du repaire').label) }));
+    const source = { libelle: dataLabel(garanti(entreeDe('lieuxServices', kind.id, get().catalogue), kind.id, 'sorte du repaire').label) };
+    const remis = payWithAllocation(get, set, { debits, motif: 'gages', source });
+    if (remis) get().ecrireAuJournal([...remis, ...creditBourse(get, set, heroId, fromBrass(total), source)]);
   }
 }

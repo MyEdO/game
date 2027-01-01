@@ -5,7 +5,8 @@ import { ref } from '../../grammaire/ref';
  */
 import { z } from 'zod';
 import { document } from '../../grammaire/document';
-import { executeesDe, triggeredEffectSchema, passifQuiSuspend } from '../../grammaire/mecanique/opsRecursives';
+import { triggeredEffectSchema } from '../../grammaire/mecanique/declarationsRecursives';
+import { passifQuiSuspend } from '../../grammaire/mecanique/opsRecursives';
 import { flowDuSymptomeSchema, perteLocaliseeSchema } from '../../grammaire/mecanique/usages';
 import { luSansStore, noeudTestFixe } from '../../grammaire/mecanique/tests';
 import { estOpDuCycleCertain } from '../../../../engine/opsDuCycleCertain';
@@ -14,6 +15,7 @@ import { difficultySchema } from '../../grammaire/valeurs/difficulte';
 import { dureeEnJoursSchema } from '../../grammaire/valeurs/durees';
 import { organeSchema } from '../../grammaire/valeurs/enums';
 import { hitLocationSchema } from '../../grammaire/valeurs/armure';
+import { opsExecutees } from '../../grammaire/mecanique/opsExecutees';
 
 export const file = 'symptoms.json';
 export const famille = 'entite';
@@ -43,7 +45,7 @@ const noeudDuCycle = noeudTestFixe(flowDuSymptomeSchema, { echecSeulServi: 'plat
 const onTickSchema = nommerChamps(z
   .strictObject({
     test: noeudDuCycle.optional(),
-    ops: executeesDe().optional(),
+    ops: opsExecutees().optional(),
     /** LDB 20 l.209 */
     difficultyBySeverity: nommerChamps(z
       .strictObject({
@@ -114,8 +116,6 @@ const doc = document(
     perteLocalisee: perteLocaliseeSchema.optional(),
     /** LDB 20 l.194 */
     persistance: luSansStore(flowDuSymptomeSchema).optional(),
-    /** CRB 039 l.211-215 ; CRB 097 l.15-17 */
-    groupeDeRemede: ref('groupeDeRemedes').optional(),
     /** CRB 039 l.153 */
     incision: incisionSchema.optional(),
   },
@@ -136,7 +136,6 @@ const doc = document(
     capabilities: { label: 'Capacités mécaniques (liste fermée)' },
     grantsManeuvers: { label: 'Manœuvres accordées', inverseCodex: true },
     aLaFin: { label: 'Test à la fin du symptôme', hint: 'Joué à l’entretien qui suit la guérison de la maladie qui le porte, ou le retrait de l’effet qui l’octroie ; la branche d’échec reçoit la Localisation des dés inversés' },
-    groupeDeRemede: { label: 'Groupe de remèdes', hint: 'Le groupe de symptômes de la règle des remèdes du commerce (`remedes-du-commerce`) qui fixe le prix et la Difficulté de son remède' },
     perteLocalisee: { label: 'Perte d’une Localisation', hint: 'Une Localisation tirée (ou imposée par la maladie), un Test par jour, perdue au-delà du Bonus d’Endurance en échecs' },
     persistance: { label: 'Persistance', hint: 'Un Test de Résistance clôt la Durée de la maladie : réussi, elle guérit ; raté, ces effets se jouent selon son DR, et la maladie prend fin si aucun ne la prolonge' },
     incision: { label: 'Incision', hint: 'Un soigneur au Talent Chirurgie incise le symptôme par un Test de Guérison : réussi, le symptôme cesse' },
@@ -145,14 +144,10 @@ const doc = document(
     codex: { keys: ['symptoms'] },
     edit: { dataset: 'symptoms' },
   },
-  // `groupeDeRemede` : univers de la source `remedes` (`grammaire/sourcesDeSpecs.ts`).
-  { exiges: ['desc'], variantes: 'completes', espace: { marqueurs: ['groupeDeRemede'] } },
+  { exiges: ['desc'], variantes: 'completes' },
 );
 
 export const schema = doc.schema;
 export const meta = doc.meta;
-/** #1816 ; #6165 */
-export const VARIANT_RESOLVED_FIELDS = doc.variantes;
 
 export const exposition = doc.exposition;
-export const cles = doc.cles;

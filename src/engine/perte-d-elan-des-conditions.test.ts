@@ -6,7 +6,8 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { catalogueAvec, sourceDuCoeur } from '../data/catalogueAvec.testkit';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
-import { setConditionGainedHook, type ReactionALEtat, poserLEtat } from './conditions';
+import { setConditionGainedHook, type ReactionALEtat } from './pionsDEtat';
+import { poserLEtat } from './poseDesEtats';
 import { combattantDeTest } from './combattantDeTest.testkit';
 import { elanDe } from './elan';
 import { elanFixe } from './elan.testkit';

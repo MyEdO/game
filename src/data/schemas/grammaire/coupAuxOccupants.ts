@@ -1,9 +1,10 @@
 /** Ce qu'un Critique de Structure fait à qui s'y tient ou s'y abrite. AA 77 l.24-35 */
 import { z } from 'zod';
 import { nommerChamps } from './meta';
-import { executeesDe, flowSchema } from './mecanique/opsRecursives';
+import { flowSchema } from './mecanique/declarationsRecursives';
 import { noeudTest } from './mecanique/tests';
 import { enumNomme } from './valeurs/enums';
+import { opsExecutees } from './mecanique/opsExecutees';
 
 /** Où se tient, au regard de la Structure frappée, qui la rangée atteint. AA 77 l.24-35 */
 export const placeSurLaStructureSchema = enumNomme({ dessus: 'Sur la Structure', couvert: 'Derrière la Structure, qui le couvre' });
@@ -13,7 +14,7 @@ export const placeSurLaStructureSchema = enumNomme({ dessus: 'Sur la Structure',
 export const coupAuxOccupantsSchema = nommerChamps(z.strictObject({
   places: z.array(placeSurLaStructureSchema).min(1),
   auHasard: z.literal(true).optional(),
-  ops: executeesDe().optional(),
+  ops: opsExecutees().optional(),
   test: noeudTest(flowSchema, { difficulteRequise: true, echecSeulServi: 'plat' }).optional(),
 }).refine((v) => !!v.ops?.length || !!v.test, { message: 'un coup aux occupants porte une conséquence certaine (`ops`), une épreuve (`test`), ou les deux.' }), {
   places: { label: 'places atteintes' },

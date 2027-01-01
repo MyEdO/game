@@ -136,7 +136,6 @@ export class Room {
       await this.state.storage.setAlarm(Date.now() + TTL_MS);
       return;
     }
-    this.closeAll(4000, 'Partie expirée.');
     await this.state.storage.deleteAll();
   }
 

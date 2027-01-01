@@ -10,11 +10,11 @@ import { elanDe } from '../engine/elan';
 import { elanFixe } from '../engine/elan.testkit';
 import { engage, setContact, areInContact } from '../engine/engagement';
 import type { Combatant, Weapon } from '../engine/types';
-import { emptyScene } from './monde/scene';
 import { firedWeapon } from './combat/arme';
-import { availableAttacks } from './combatManeuvers';
+import { availableAttacks, refusAuContact } from './effetsDeManoeuvre';
 import { imposerLesD100 } from './battleRng.testkit';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 const catalogueAuContact = (actif: boolean) => catalogueDeTest({ ...livreDe(catalogueDuBanc()), regles: { 'combat-longueur-arme': actif } });
 const CAT = catalogueAuContact(true);
@@ -71,6 +71,17 @@ describe('Au contact : l’option (LDB 62 l.174)', () => {
     banc.recomposer(catalogueAuContact(false));
     duel();
     expect(availableAttacks(banc.getState().scene, vif('h'), banc.getState().battle!, banc.getState().catalogue).some((o) => o.id === 'aucontact')).toBe(false);
+  });
+
+  it('règle OFF : le geste joué quand même est refusé en le disant, sans jet ni Action prise ; règle ON, il s’ouvre', () => {
+    for (const actif of [false, true]) {
+      banc.recomposer(catalogueAuContact(actif));
+      duel();
+      expect(refusAuContact(vif('h'), vif('e'), banc.getState().catalogue)?.motif).toBe(actif ? undefined : 'regleEteinte');
+      imposerLesD100(37);
+      banc.getState().ouvrirLAuContact('e');
+      expect([etape('auContact')?.actorId, banc.getState().battle!.acted]).toEqual([actif ? 'h' : undefined, false]);
+    }
   });
 });
 

@@ -2,20 +2,14 @@
  * LA FICHE DE HÉROS D'UN BROUILLON DE CRÉATION (MyEdO/game#5744) : la part mécanique (`ficheDeHerosSchema`) du héros que
  * le brouillon bâtit (`buildHero`), porté le long d'un parcours de carrière par les achats de progression du noyau.
  */
-import {
-  buildHero,
-  draftSpecies,
-  ID_D_APERCU,
-  withCareerTalentSpec,
-  withSortsParDefaut,
-  type CreatorDraft,
-  prisesDuBrouillon,
-} from './brouillon';
+import { buildHero, ID_D_APERCU } from './choixDuBrouillon';
+import { draftSpecies, type CreatorDraft, prisesDuBrouillon } from './tiragesDuBrouillon';
+import { withCareerTalentSpec, withSortsParDefaut } from './brouillon';
 import { poseDeLaVariante, talentDeLaTaille, type ReferenceDeVariante } from '../../engine/character';
 import { buildAdvancementView } from '../monde/advancement';
 import { divinitesDeLaCarriere, diviniteDuTalentDePriere, estUnTalentDePriere, HORS_COMBAT, porterAuNiveau, type SelectionDuJeu } from '../monde/planDuNiveau';
 import { sourceDeLaGraine } from '../rollSeam';
-import { simulerAchatsDeProgression } from '../partyFlow';
+import { simulerAchatsDeProgression } from '../progressionDuHeros';
 import { referenceDeLaPrise, type ReferenceDOption } from '../../engine/optionsDeCreation';
 import { prolongementManquant } from '../../engine/advancement';
 import { fabriqueLocale, type FabriqueDId } from '../../engine/fabriqueDId';
@@ -80,6 +74,7 @@ function ficheDuHeros(c: Combatant, carrieres: ParcoursDeCarriere['carrieres'], 
     return times ? [{ ...t, times }] : [];
   });
   const lu = parserSousCatalogue(ficheDeHerosSchema, {
+    ...(c.progression ? { progression: c.progression } : {}),
     species: { id: c.species },
     carrieres,
     initiales: tableTotale(CHAR_KEYS, (k) => caracInitiale(sansTraits, k, cat)),

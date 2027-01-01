@@ -7,13 +7,16 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { afterEach, describe, expect, it } from 'vitest';
 import { ouvrirLeBanc, surUnBancHorsTest, type Banc } from './banc.testkit';
-import { emptyScene, type Scene } from './monde/scene';
+import { type Scene } from './monde/scene';
 import { registerScene, resetSceneRegistry } from './monde/registreDesScenes';
 import { computeStateVisible } from './visionState';
 import { appliquerLInstantane, instantaneDeLaCoop } from './coop';
 import { initialNet, type EtatDeJeu } from './etat';
 import { createHero } from '../engine/character';
-import { testScene } from '../scenes/test-fixture';
+import { applyEffects } from './effets/effets';
+import { flowFromEffects } from './monde/flow';
+import { testScene } from '../scenes/scene.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 const MIDI = 12 * 60;
 const HEROS = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'A', seed: 7 });
@@ -125,5 +128,19 @@ describe('coop : parité hôte / invité', () => {
       return explore(banc, 'couloir');
     });
     expect(invite).toEqual(hote.explore);
+  });
+});
+
+describe('la transition joue les déclencheurs de l’arrivée quand elle les demande', () => {
+  const guet: Scene = { ...couloir('guet'), triggers: [{ id: 'accueil', rect: { x: 0, y: 0, w: 7, h: 1 }, flow: flowFromEffects([{ type: 'setFlag', flag: 'accueilli', value: true }]) }] };
+
+  it.each([[true, true], [undefined, undefined]] as const)('`arrivee` %s : le drapeau posé vaut %s', (arrivee, pose) => {
+    const banc = ouvrirLeBanc();
+    registerScene(guet, banc.getState().catalogue);
+    poser(banc, couloir('couloir'), { gameTime: MIDI });
+
+    applyEffects(banc.getState, banc.setState, [{ type: 'transition', scene: { id: 'guet' }, ...(arrivee && { arrivee }) }]);
+
+    expect([banc.getState().scene?.id, banc.getState().flags.accueilli]).toEqual(['guet', pose]);
   });
 });

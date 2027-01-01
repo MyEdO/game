@@ -6,9 +6,8 @@
 import { catalogueDu } from '../engine/catalogueDu';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { regle } from '../data/schemas/catalogue/catalogue';
-import type { Id } from '../data/schemas/grammaire/ref';
 import type { Combatant, ItemInstance } from '../engine/types';
-import type { RaisonDuRefus } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { francTireur } from '../engine/gages';
 import { groupesDe, groupMatch } from '../engine/groups';
 import { BANDAGES, estUnAnimal } from '../engine/healing';
@@ -38,11 +37,6 @@ import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 
 type EnJeu = Jeu & Partial<CatalogueDeLaPartie>;
 
-/** Les règles des lieutenants d'un jeu : combien au plus, combien dès la fondation, et les batailles à avoir survécu pour l'être ensuite ;
- *  `destin` : les Points de Destin que le chef et les lieutenants d'une bande de joueur gardent toujours (`destinDesGrades`) ;
- *  `talentDuChef` : le Talent que reçoit qui mène une bande (`talentDuChef`, `noyau/transitionDuJeu.ts`). */
-export interface ReglageDesLieutenants { readonly max: number; readonly fondation: number; readonly batailles: number; readonly destin?: number; readonly talentDuChef?: Id<'talent'> }
-
 /** Les lieutenants vivants de la compagnie `id`, dans l'ordre où elle les a nommés ; lié à un patron, un nommé n'en est plus un. PUR. */
 export function lieutenantsDe(s: EtatDesCompagnies, id: IdDeCompagnie): Combatant[] {
   const membres = effectifDeLaCompagnie(s, id);
@@ -69,20 +63,26 @@ export function rangsDeLaBande(s: EtatDesCompagnies & Partial<Pick<Jeu, 'reglage
   return (membre) => (membre === chef ? 'chef' : lieutenants.has(membre) ? 'lieutenant' : undefined);
 }
 
-/** `h` ne commande personne : un animal (`estUnAnimal`), une créature du Groupe `sans-raison`, ou un porteur du Trait Fabriqué ou Stupide.
- *  LDB 09 l.533 ; LDB 85 l.59, l.142, l.335 */
+/** `h` est-il sans raison : un animal (`estUnAnimal`), une créature du Groupe `sans-raison`, ou un porteur du Trait Fabriqué. PUR.
+ *  LDB 09 l.533 ; LDB 85 l.59, l.142 */
+export const sansRaison = (h: Combatant, cat: Catalogue): boolean =>
+  estUnAnimal(h, cat) || groupMatch('sans-raison', groupesDe(h, cat), cat) || isMindless(h.traits, cat);
+
+/** `h` ne commande personne : un franc-tireur, qui est sans raison (`sansRaison`), ou un porteur du Trait Stupide. LDB 85 l.335 */
 export const sansCommandement = (h: Combatant, cat: Catalogue): boolean =>
-  francTireur(h, cat) !== undefined || estUnAnimal(h, cat) || groupMatch('sans-raison', groupesDe(h, cat), cat) || isMindless(h.traits, cat) || isStupid(h.traits, cat);
+  francTireur(h, cat) !== undefined || sansRaison(h, cat) || isStupid(h.traits, cat);
 
 /** Ce qu'il faut de la partie pour savoir qui y a un rang et qui y tient sa bourse (`estHommeDeMain`, `tientSaBourse`). */
 export type EtatDesRangs = EtatDesCompagniesEtPlaces & Partial<Pick<Jeu, 'reglageDuTour'>> & Partial<CatalogueDeLaPartie>;
 
-/** Le membre `h` tient-il sa propre bourse, sous la règle `solde-des-hommes-de-main` : vivant, à gages (`Combatant.gages`), non détaché d'une
- *  autre compagnie, et capable de commander (`sansCommandement`), quel que soit son rang. PUR. CRB 101 l.17, l.22 ; MyEdO/game#7875 */
-export function tientSaBourse(s: EtatDesRangs, h: Combatant): boolean {
-  const cat = catalogueDu(s);
-  return !h.dead && h.gages !== undefined && h.gages.detacheDe === undefined && regle('solde-des-hommes-de-main', cat) && !sansCommandement(h, cat);
-}
+/** Le membre `h` est-il à la solde de sa bande, sous la règle `solde-des-hommes-de-main` : vivant, à gages (`Combatant.gages`), non détaché d'une
+ *  autre compagnie. PUR. CRB 101 l.17, l.22 ; MyEdO/game#7875 */
+export const estALaSolde = (s: EtatDesRangs, h: Combatant): boolean =>
+  !h.dead && h.gages !== undefined && h.gages.detacheDe === undefined && regle('solde-des-hommes-de-main', catalogueDu(s));
+
+/** Le membre `h` tient-il sa propre bourse : à la solde de sa bande (`estALaSolde`) et capable de commander (`sansCommandement`), quel que soit son
+ *  rang. PUR. MyEdO/game#7875 */
+export const tientSaBourse = (s: EtatDesRangs, h: Combatant): boolean => estALaSolde(s, h) && !sansCommandement(h, catalogueDu(s));
 
 /** Le membre `h` tient-il sa bourse (`tientSaBourse`) sans rang dans sa bande (`rangsDeLaBande`) : ce qu'il porte est alors à lui.
  *  PUR. CRB 101 l.17 ; MyEdO/game#7875 */

@@ -7,7 +7,7 @@
 import { describe, expect, it } from 'vitest';
 import { validateScene } from './validateScene';
 import type { Warning } from './validateScene/avis';
-import { emptyScene, type Scene, type SceneEntity, type WallSeg } from './monde/scene';
+import { type Scene, type SceneEntity, type WallSeg } from './monde/scene';
 import type { PorteurDeFiche } from '../engine/statblock';
 import { RefIrresoluble, spawnEnemy } from './monde/spawn';
 import { flowFromEffects } from './monde/flow';
@@ -19,6 +19,7 @@ import { vehiculeDuLivreDeTest } from './navireDuLivreDeTest.testkit';
 import type { MapPlace, WorldMap } from './worldMap';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { sourceDeLaGraine } from './rollSeam';
+import { emptyScene } from './monde/sceneNeuve';
 
 /** La coque sans ponts que la suite déclare (`vehiculeDuLivreDeTest`). */
 const COQUE = 'coque-du-livre-de-test';
@@ -356,4 +357,14 @@ it('un effet qui ne se joue pas en combat, à un déclencheur de camp ou à un �
   s.encounters = [{ id: 'enc', members: [], onVictory: quitter, auRound: [{ round: 2, flow: quitter }] }];
   expect(validateScene([s], undefined, undefined, CAT).filter((w) => w.level === 'error').map((w) => [w.scope, w.refId, w.message]))
     .toEqual([['trigger', 'combat', expect.stringContaining('ne se joue pas en combat')], ['encounter', 'enc', expect.stringContaining('Round 2')]]);
+});
+
+it('le Flow d’un effet déclenché (`effetsDeclenches`) vise son porteur sans être jugé comme un pas du marcheur de scène ; le même pas à nu l’est (#687)', () => {
+  const corrompre: Extract<Effect, { type: 'ops' }>['ops'] = [{ op: 'corruption', amount: 1 }];
+  const surSaCible = { kind: 'effet' as const, effet: { type: 'ops' as const, on: 'target' as const, ops: corrompre } };
+  const s = scene();
+  const rect = { x: 0, y: 0, w: 1, h: 1 };
+  s.triggers = [{ id: 'a-nu', rect, flow: surSaCible },
+    { id: 'declenche', rect, flow: flowFromEffects([{ type: 'ops', on: 'groupe', ops: [{ op: 'effetsDeclenches', effet: 'influence-du-lieu', sansEcheance: true, effects: [{ trigger: 'onHorloge', on: 'soi', tousLes: { minutes: 1 }, flow: surSaCible }] }] }]) }];
+  expect(validateScene([s], undefined, undefined, CAT).filter((w) => w.level === 'error' && w.scope === 'trigger').map((w) => w.refId)).toEqual(['a-nu']);
 });

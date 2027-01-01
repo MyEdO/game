@@ -3,6 +3,7 @@
  * l'incision d'un symptôme par un chirurgien, son échec et le Test quotidien qui le ramène. CRB 039 l.67, l.153 ;
  * CRB 020 l.141 ; CRB 038 l.31
  */
+import { actesDeSoin, raisonDeModeDeSoin } from '../engine/healing';
 import { imposerAuSoin, lancerLeSoin, reglerLeSoin, soinTenu, validerLeSoin } from './soin.testkit';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -10,7 +11,6 @@ import { avanceEtapeCascade, avanceJusquAuGenre } from './cascade.testkit';
 import { ABCES_DE_TEST, avecLesMaladiesASoigner, maladieDeclareeDeTest, PESTE_DE_TEST, PLAIE_DE_TEST } from '../engine/maladieASoigner.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { diseasePassiveOps } from '../engine/passifsDeMaladie';
-import { availableHealModes } from '../engine/healing';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { refusDeLActeALInfirmerie } from './acteDeSoin';
 import { garanti } from '../lib/garanti';
@@ -52,7 +52,7 @@ describe('une maladie qui dure jusqu’à sa guérison (CRB 039 l.67)', () => {
   });
   it('seule la maladie qui déclare son traitement s’offre à ce soin', () => {
     infirmerie(PESTE_DE_TEST, true);
-    expect(availableHealModes(patient(), g().catalogue)).toEqual(['incision']);
+    expect(actesDeSoin(g().catalogue).filter((m) => raisonDeModeDeSoin(patient(), m, g().catalogue) === null)).toEqual(['incision']);
   });
 });
 

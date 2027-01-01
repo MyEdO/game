@@ -7,12 +7,12 @@ import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import type { BattleState } from './etat';
+import type { BattleState } from './etatDeBataille';
 import { seedBattleRng } from './battleRng';
 import { avanceEtapeCascade, tirerLesLocalisations } from './cascade.testkit';
-import { emptyScene } from './monde/scene';
 import { catalogueDeCibleInconsciente } from './coupHorsBataille.testkit';
-import { rederivePassiveAttack, resolveMelee, type AttackResult } from '../engine/combat';
+import { resolveMelee } from '../engine/toucheResolue';
+import { type AttackResult } from '../engine/modeDeCombat';
 import { makeRNG } from '../engine/dice';
 import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { applyOps } from '../engine/ops';
@@ -24,6 +24,9 @@ import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTes
 import { critiquesDeNavireDe } from '../engine/journal.testkit';
 import { desDe } from '../engine/dice.testkit';
 import { attaquePosee } from './attaque.testkit';
+import { poserLInventaire } from '../engine/items/pose';
+import { rederivePassiveAttack } from '../engine/attaqueSansOpposition';
+import { emptyScene } from './monde/sceneNeuve';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -69,7 +72,7 @@ function premiereFrappe({ roll, cible: over = {}, pieces = [], arme = epee, rete
   applyOps(heros, opsDuHeros, { auteurId: null, idNeuf: idsDeTest });
   const cible = mk('ennemis', 'cible', { pos: { x: 1, y: 0 }, conditions: [{ id: 'surpris' }], ...over } as never); // LDB 16 l.135
   const voisin = mk('ennemis', 'voisin', { pos: { x: 0, y: 1 } } as never); // LDB 10 l.769
-  if (pieces.length) { cible.items = structuredClone(pieces); recomputeLoadout(cible); }
+  if (pieces.length) { poserLInventaire(cible, structuredClone(pieces)); recomputeLoadout(cible); }
   const battle = {
     combatants: [heros, cible, voisin], order: ['bretteur', 'cible', 'voisin'], baseOrder: ['bretteur', 'cible', 'voisin'],
     turn: 0, round: 1, action: null, selectedSpellId: null, reachable: new Map(),

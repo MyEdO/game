@@ -4,7 +4,9 @@ import { describe, it, expect } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc } from '../banc.testkit';
 import { scenario } from '../../scenes/test-scenarios/45-breche-au-canon';
 import { lancementDuScenario } from '../../scenes/test-scenarios/_shared';
-import { findSiegeEngineById, qualityInstance } from '../../data';
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
+import { entreeDe } from '../../data/schemas/catalogue/catalogue';
+import { qualityInstance } from '../../data/schemas/catalogue/objets';
 import { crewedTeamIndice } from '../../engine/qualities/dispatch';
 import { servingCrewPresent } from '../monde/shipPostes';
 import { areteDessinee } from '../monde/aretes';
@@ -12,7 +14,7 @@ import { cretesDesFacades } from '../monde/volume/creneaux';
 import { creerPartie, etatInitialDuJeu, activeCombatant, type Jeton, type Partie, type ResultatDeLAppel } from '../index';
 import type { WallSeg } from '../monde/scene';
 import { composerLeJeu } from '../../hote/catalogue';
-import { stepReady } from '../cascade';
+import { stepReady } from '../jetDeLEtape';
 import { draineEtapes } from '../cascade.testkit';
 
 const CAT = catalogueDuBanc();
@@ -25,7 +27,7 @@ const ROUNDS_MAX = 3;
 
 /** Effectif d'Équipe de la pièce `trappingId` (Qualité `arme-d-equipe`, AA 79 l.11-16). */
 const equipeDe = (trappingId: string): number =>
-  crewedTeamIndice({ qualities: findSiegeEngineById(trappingId)!.qualities.map(qualityInstance) });
+  crewedTeamIndice({ qualities: entreeDe('siegeEngines', trappingId, catalogueDuProcessus())!.qualities.map(qualityInstance) });
 
 const herse = (walls: readonly WallSeg[] | undefined): WallSeg[] => (walls ?? []).filter((w) => w.structure === 'porte-de-ville');
 

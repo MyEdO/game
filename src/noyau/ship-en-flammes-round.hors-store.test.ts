@@ -3,11 +3,11 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { createHero } from '../engine/character';
-import { poserLEtat } from '../engine/conditions';
+import { poserLEtat } from '../engine/poseDesEtats';
 import { vehicleCombatant } from '../engine/vehicle';
-import { findVehicleById } from '../data';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { seedBattleRng } from './battleRng';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { advanceTurn } from './combat/passageDuTour';
 
 let banc: Banc;
@@ -44,7 +44,7 @@ describe('En flammes (navire) — N États, N Blessures par Round, par le chemin
     banc.getState().lancerLaScene(testScene());
     banc.getState().lancerLeCombat('enc-mutants');
     const b = banc.getState().battle!;
-    const ship = vehicleCombatant(findVehicleById('diligence')!, 'navire')!;
+    const ship = vehicleCombatant(entreeDe('vehicles', 'diligence', catalogueDuProcessus())!, 'navire')!;
     poserLEtat(ship, 'en-flammes-navire', 2, catalogueDuProcessus(), { auteur: null });
     const others = b.order.filter((id) => b.combatants.some((c) => c.id === id && !c.dead));
     const order = ['navire', ...others];

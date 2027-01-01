@@ -22,8 +22,9 @@ const gabaritsSansConduit = memoParIdentite((cat: Catalogue): Gabarits => gabari
 
 /** Un meuble et ce qu'il arrête : son contour au relevé (m) et sa hauteur. */
 export interface MeubleDOffice extends MeubleDuPlan { contour: Point[]; haut: number }
-/** Une maison meublée d'office : sa place au relevé (m), et ses meubles, tirés à la première lecture. */
-export interface MaisonDOffice { emprise: string; boite: BoiteDuPlan; meubles: () => readonly MeubleDOffice[] }
+/** Une maison meublée d'office : sa place au relevé (m), et ses meubles, tirés à la première lecture, ou pièce par pièce avant elle :
+ *  `avancer` en meuble une de plus, et dit si toutes le sont. */
+export interface MaisonDOffice { emprise: string; boite: BoiteDuPlan; avancer: () => boolean; meubles: () => readonly MeubleDOffice[] }
 
 /** Les maisons de `scene` que personne n'a décrites, parmi celles du `bati`. */
 export function mobilierDOffice(scene: Scene, { batiments, vitres, conduits, portes }: Pick<BatiDUnMorceau, 'batiments' | 'vitres' | 'conduits' | 'portes'>, cat: Catalogue): MaisonDOffice[] {
@@ -41,13 +42,18 @@ export function mobilierDOffice(scene: Scene, { batiments, vitres, conduits, por
   return batiments.flatMap(({ emprises: [id, ...autres], plan }) => {
     const e = emprises.get(id), maison = e?.batisseur;
     if (!e || autres.length || decrites.has(id) || maison?.type !== 'maisonMarchande') return [];
-    let faits: readonly MeubleDOffice[] | undefined;
-    const meubler = () => {
+    const faits: MeubleDOffice[] = [];
+    let reste: (() => MeubleDuPlan[])[] | undefined;
+    const pieces = () => {
       const devant = (portesDe.get(id) ?? []).flatMap(({ x, z, nx, nz, cote, baseM = 0 }) => [-1, 0, 1].map((s) => ({ rue: cote >= 0, p: { x: x + s * nx * DEVANT_LA_PORTE_M, y: z + s * nz * DEVANT_LA_PORTE_M }, y: baseM })));
       const genes = { passages: [...boutsDesPassages(plan), ...devant], vitres: vitres.get(id) ?? [], conduits: conduitsDe.get(id) ?? [], rue: devant.filter((d) => d.rue).map(({ p }) => p) }, train = trainDOffice(maison, plan.planchers.length === 1, cat), comble = combleHabitable(e, scene);
-      return piecesAMeubler(plan).flatMap(({ plancher, piece, graine }) => meublerLaPiece(plan, plancher, piece.contour, train, gabarits, { ...genes, hauteurLibre: comble?.hauteurLibre }, graine('office')))
-        .map((m) => ({ ...m, contour: contourDuGabarit(gabarits[m.prop], m), haut: gabarits[m.prop].haut }));
+      return piecesAMeubler(plan).map(({ plancher, piece, graine }) => () => meublerLaPiece(plan, plancher, piece.contour, train, gabarits, { ...genes, hauteurLibre: comble?.hauteurLibre }, graine('office')));
     };
-    return [{ emprise: id, boite: boiteDe(plan.planchers.flatMap((c) => c.contour)), meubles: () => (faits ??= meubler()) }];
+    const avancer = () => {
+      reste ??= pieces();
+      for (const m of reste.shift()?.() ?? []) faits.push({ ...m, contour: contourDuGabarit(gabarits[m.prop], m), haut: gabarits[m.prop].haut });
+      return !reste.length;
+    };
+    return [{ emprise: id, boite: boiteDe(plan.planchers.flatMap((c) => c.contour)), avancer, meubles() { while (!avancer()); return faits; } }];
   });
 }

@@ -6,7 +6,7 @@
  * chaque membre (`suivreLePlanDuHeros`, ou ses seuls objets sans PX : `acheterLesObjetsDuPlan`). Une compagnie de départ naît à son effectif par la même porte
  * (`engagerLEffectifDeDepart`), comme les candidats qu'un lieu présente au groupe (`offrirDesRecrues`).
  */
-import type { RaisonDuRefus } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import type { Get, Set } from './flowTypes';
 import type { Jeu } from './etat';
 import { regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -34,30 +34,20 @@ import {
   membreParId,
   positionDuGroupe,
 } from './compagnies';
-import { jouerPourLIA } from './cascade';
+import { jouerPourLIA } from './piloteDeCascade';
 import { jouerLesOpsDuMonde } from './opsDuMonde';
 import { surfaceTientLaMain } from './modalArbiter';
 import { graineDuTirage } from './battleRng';
 import { WORLD_STEP_OWNER } from './pendings/cascade';
-import {
-  careerTalentOptions,
-  ilManqueUnDe,
-  newDraft,
-  probeHero,
-  recrueDeLaCarriere,
-  withCareer,
-  withFaction,
-  withCareerTalent,
-  withSortChoisi,
-  withSpecies,
-  type CreatorDraft,
-} from './creation/brouillon';
+import { careerTalentOptions, ilManqueUnDe, probeHero, withCareerTalent, withSortChoisi } from './creation/brouillon';
+import { newDraft, recrueDeLaCarriere, withCareer, withSpecies, type CreatorDraft } from './creation/tiragesDuBrouillon';
+import { withFaction } from './creation/choixDuBrouillon';
 import { refusDeLaPrise } from '../engine/careerSlots';
 import { planDe } from './monde/planDuNiveau';
 import { refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
 import { acheterLesObjetsDuPlan } from './delegationDuPlan';
 import { logerLaCompagnieASonLieu } from './lieuDeLaReserve';
-import { creerLaCompagnie, laisserPartirLeHeros, optionsDuMembre, refusComposition, type OptionsDeRecrutement } from './partyFlow';
+import { creerLaCompagnie, laisserPartirLeHeros, optionsDuMembre, refusComposition, type OptionsDeRecrutement } from './compositionDuGroupe';
 import { hommesAMobiliser, mobiliser, mobiliserLaTroupe } from './garde';
 
 /** Un tour de compagnie se joue-t-il sur `s` : hors combat, étal fermé, aucune fenêtre qui tienne la main hors l'écran du lieu, où le
@@ -115,7 +105,7 @@ export function engagementDeLaRecrue({ leverLeBrouillon, leverLeTirage }: Machin
     return { fiche: { ...r.fiche, ...(nom === null ? {} : { nom }) } };
   }
   const { apparence, ...neuf } = withFaction(newDraft(graine, cat), faction, cat);
-  const vierge: CreatorDraft = { ...neuf, pnj: r.important ? { important: true } : figurant ? { important: false } : {}, apparence: { ...apparence, ...r.apparence } };
+  const vierge: CreatorDraft = { ...neuf, deLaCampagne: true, pnj: r.important ? { important: true } : figurant ? { important: false } : {}, apparence: { ...apparence, ...r.apparence } };
   const carriere = carriereDeLaRecrue(r, cat);
   const doue = leverLeBrouillon(r.espece ? withCareer(withSpecies(vierge, r.espece, cat), carriere) : recrueDeLaCarriere(vierge, carriere), 'skills');
   if ('refus' in doue) return undefined;

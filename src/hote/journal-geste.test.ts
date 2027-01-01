@@ -3,7 +3,8 @@ import { describe, expect, it } from 'vitest';
 import type { Designe, GesteJoue } from '../noyau/index';
 import { FIRE_ARCS } from '../engine/types';
 import { fixtureText } from '../i18n/fixtureText';
-import { redigerLEntree, tonDeLEntree } from './journal';
+import { redigerLEntree } from './journal';
+import { tonDeLEntree } from './recitDuCoup';
 
 const H: Designe = { id: 'h', nom: 'Hans' };
 const F: Designe = { id: 'f', nom: 'Fritz' };
@@ -30,10 +31,11 @@ const GESTES: readonly GesteJoue[] = [
   { verbe: 'auContact', cible: F, choix: 'contact' }, { verbe: 'auContact', cible: F, choix: 'normal' }, { verbe: 'auContact', cible: F, choix: null },
   { verbe: 'agirEnPremier' }, { verbe: 'agirEnPremier', rapide: true }, { verbe: 'agirEnDernier' },
   { verbe: 'franchir', passage: 'escalade' }, { verbe: 'franchir', passage: 'rebord' }, { verbe: 'grimper', metres: 3, reste: 2 }, { verbe: 'grimper', metres: 3, reste: 0 },
+  { verbe: 'voler', suite: 'enLAir' }, { verbe: 'voler', suite: 'pose' }, { verbe: 'tomberDuCiel', metres: 4 },
   { verbe: 'virerDeBord', cap: 'NE' }, { verbe: 'avancer', cases: 2, cap: 'S' }, { verbe: 'secarter', cases: 2, cap: 'S' },
   { verbe: 'accepterLOffre', offre: fixtureText('Offre') }, { verbe: 'accepterLOffre', offre: fixtureText('Offre'), lieu: fixtureText('Échoppe') },
   ...(['sAsseoir', 'seLever', 'fouiller', 'monterLaTente', 'seMenager', 'continuerAPied', 'reprendreLaSelle', 'refuserLeTribut', 'abandonnerLaManche'] as const).map((verbe) => ({ verbe })),
-  { verbe: 'fouillerLeLieu', lieu: F, trouves: [O, P] }, { verbe: 'fouillerLeLieu', lieu: F, trouves: [] },
+  { verbe: 'fouillerLeLieu', lieu: F, trouves: [O, P] }, { verbe: 'fouillerLeLieu', lieu: F, trouves: [] }, { verbe: 'puiser', objet: O }, { verbe: 'emmener', qui: F }, { verbe: 'delivrer', qui: F }, { verbe: 'attacher', qui: F },
   { verbe: 'prendreLeNavire', navire: F }, { verbe: 'laisserLeVehicule', vehicule: F }, { verbe: 'reprendreLeVehicule', vehicule: F },
   { verbe: 'troquer', objet: O, contre: [P] }, { verbe: 'ranger', objet: O }, { verbe: 'ranger', objet: O, dans: P }, { verbe: 'verser', objet: O, dans: P },
   { verbe: 'sortir', objet: O }, { verbe: 'transmettre', objet: O, a: F },

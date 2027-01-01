@@ -4,8 +4,8 @@
  * elle (`refusDeLaCompagnie`). Lu par son pilote, son tour, ses affiches et l'écran du lieu.
  */
 import { nomDe } from '../engine/nom';
-import type { RaisonDuRefus } from '../engine/journal';
-import { travelActivitySpec, type ActivityDef } from '../engine/activities';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
+import { travelActivitySpec, type ActivityDef } from '../engine/equipageDEtape';
 import { catalogueDu } from '../engine/catalogueDu';
 import { ennemies, memeVille, relationsDe } from '../engine/factions';
 import { francTireur } from '../engine/gages';
@@ -21,6 +21,7 @@ import { dataLabel } from '../data/schemas/dataLabel';
 import { refCouvre } from '../data/schemas/grammaire/ref';
 import { garanti } from '../lib/garanti';
 import type { IdDeLieu } from '../lib/idDeLieu';
+import { campDe } from './camps';
 import { compagnieParId, effectifDeLaCompagnie, estUnLieuDeSaFaction, membresDebout, videeParLaMort } from './compagnies';
 import type { IdDeCompagnie } from './designations';
 import type { Compagnie, Jeu } from './etat';
@@ -35,7 +36,7 @@ export type PosteARecruter = { activite: ActivityDef['id'] } | { carriere: strin
 /** Un besoin : son poste, et la valeur au-dessous de laquelle nul ne le tient au gré de la compagnie. */
 export interface Besoin { poste: PosteARecruter; valeur?: number }
 
-type EtatDesBesoins = Parameters<typeof hommesAMobiliser>[0] & Pick<Jeu, 'detenus' | 'affiches' | 'ententes' | 'reputations' | 'accords' | 'profilsDeCompagnie' | 'tourDeCampagne'> & Partial<CatalogueDeLaPartie>;
+type EtatDesBesoins = Parameters<typeof hommesAMobiliser>[0] & Pick<Jeu, 'detenus' | 'affiches' | 'ententes' | 'reputations' | 'accords' | 'profilsDeCompagnie' | 'tourDeCampagne' | 'reglageDuTour'> & Partial<CatalogueDeLaPartie>;
 
 /** La clé du poste `p`, unique parmi les postes à recruter. */
 export const cleDuPosteARecruter = (p: PosteARecruter): string => ('activite' in p ? p.activite : `rangs/${p.carriere}`);
@@ -91,14 +92,14 @@ export const vivantsDe = (s: Pick<Jeu, 'party' | 'compagnies' | 'compagnieDuGrou
 
 /** La compagnie `compagnie` lève-t-elle une recrue sur `s` : pas si la mort l'a vidée (`videeParLaMort`) ; une compagnie
  *  d'une faction posée sur la carte (à un lieu, ou en marche par un trajet du tour) seulement à un lieu de sa faction
- *  (`estUnLieuDeSaFaction`) qui a un homme à lui donner (`hommesAMobiliser`) ; toute autre, toujours. MyEdO/game#5959 ;
- *  MyEdO/game#7672 */
+ *  (`estUnLieuDeSaFaction`), ou d'où qu'elle soit sortie de son camp (`campDe`), qui a un homme à lui donner (`hommesAMobiliser`) ; toute autre, toujours. MyEdO/game#5959 ;
+ *  MyEdO/game#7672 ; MyEdO/game#7875 */
 export function leveUneRecrue(s: EtatDesBesoins, compagnie: IdDeCompagnie): boolean {
   if (videeParLaMort(s, compagnie)) return false;
   const c = garanti(compagnieParId(s, compagnie), compagnie, 'compagnie qui lève');
   if (c.faction === undefined || c.franche) return true;
   if (!c.position) return !s.tourDeCampagne?.trajets[compagnie];
-  return estUnLieuDeSaFaction(s, c, c.position.lieu) && hommesAMobiliser(s, c) > 0;
+  return (campDe(s, c) !== undefined || estUnLieuDeSaFaction(s, c, c.position.lieu)) && hommesAMobiliser(s, c) > 0;
 }
 
 /** Les métiers que la compagnie `compagnie` cherche hors de ses rangs à son lieu, dans l'ordre de son profil : les recrues de

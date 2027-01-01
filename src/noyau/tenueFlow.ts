@@ -33,7 +33,7 @@ import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { ententePosee } from '../engine/entente';
 import { memeTenant, refusDeLaBande, tenantDe, tenantDesigne, type TenantsPoses } from '../engine/factions';
 import type { Combatant } from '../engine/types';
-import type { RaisonDuRefus } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { avecLaCompagnie, compagnieDeLOp, effectifDeLaCompagnie, refusDeLaCompagnieDeLOp } from './compagnies';
 import { batir } from './developpement';
 import { mettreAuTravail } from './garde';

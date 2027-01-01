@@ -5,14 +5,15 @@
 import { describe, expect, it } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { conditionDuTestSchema } from '../data/schemas/grammaire/mecanique/tests';
-import { gameOpSchema } from '../data/schemas/grammaire/mecanique/opsRecursives';
+import { gameOpSchema } from '../data/schemas/grammaire/mecanique/declarationsRecursives';
 import { jugerSousCatalogue } from '../data/schemas/catalogue/references';
 import { livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { buildActorView } from './actorView';
 import { combattantDeTest } from './combattantDeTest.testkit';
-import { combatTestPenalty, prochainesAttaquesConsommees } from './conditions';
+import { combatTestPenalty, prochainesAttaquesConsommees } from './porteeDUnTest';
 import { prochainsConsommes } from './prochainsModificateurs';
-import { avecLeContexteDEtat, evalCondition, type CompareSubject } from './flowCore';
+import { avecLeContexteDEtat } from './flowCore';
+import { evalCondition, type CompareSubject } from './conditionsDuFlux';
 import { idsDeTest } from './idsDeTest.testkit';
 import { applyOps } from './ops';
 import { incomingTestLines } from './ops/passifs';

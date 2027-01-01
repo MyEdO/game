@@ -3739,6 +3739,10 @@
     "etendue": "grande-province",
     "provenanceDeLEtendue": {
      "maison": "tout un pays, valeur d’adaptation"
+    },
+    "savoir": "Kislev",
+    "provenanceDuSavoir": {
+     "maison": "Erengrad est un port de Kislev."
     }
    }
   ],

@@ -18,7 +18,7 @@ const COMBATTRE = '.gs-conversation [data-reponse="eviter-les-guetteurs/combat"]
 const REJOUER = '.joueur-de-campagne .combat .main [data-id="rejouer"][data-jeu]';
 
 describe('« Rejouer le combat » dans Skeggi', () => {
-  sousLaCadence();
+  sousLaCadence('auto');
   poserLEcranDeJsdom();
   beforeEach(() => { vi.useFakeTimers(); });
   afterEach(() => { vi.useRealTimers(); });

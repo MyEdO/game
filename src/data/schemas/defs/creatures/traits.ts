@@ -23,7 +23,7 @@ import { document, exigerLesProvenances } from '../../grammaire/document';
 import { provenanceDeValeurSchema } from '../../grammaire/route';
 import { champsDAura, psychParTailleSchema, reussiteDOfficeSchema, substitutionDeCaracteristiqueSchema } from '../../grammaire/mecanique/valeursDOp';
 import { exigerLeRenduDuGeste, type EntreeAGeste } from '../../grammaire/mecanique/usages';
-import { mecaniqueDe, passifsDe } from '../../grammaire/mecanique/opsRecursives';
+import { mecaniqueDe, passifsDe } from '../../grammaire/mecanique/declarationsRecursives';
 import { porteLaCondition, REGIMES_DES_EFFETS_DECLENCHES } from '../../grammaire/mecanique/regimes';
 
 export const file = 'traits.json';
@@ -155,6 +155,8 @@ export const traitCapabilitiesSchema = nommerChamps(z.strictObject({
   fly: z.boolean().optional(),
   leap: z.boolean().optional(),
   stride: z.boolean().optional(),
+  /** LDB 85 l.134 ; CRB 115 l.100 */
+  traverseLesSolides: z.boolean().optional(),
   /** LDB 85 l.160-162 */
   autoClimb: z.boolean().optional(),
   /** Éthéré (LDB 85), Fouissement (ZI 14), Tunnelier. MyEdO/game#6075 */
@@ -244,6 +246,7 @@ export const traitCapabilitiesSchema = nommerChamps(z.strictObject({
   fly: { label: 'Vol' },
   leap: { label: 'Bond' },
   stride: { label: 'Foulée' },
+  traverseLesSolides: { label: 'Traverse les objets solides', hint: 'Ni mur, ni porte, ni décor n’arrête son déplacement ; il ne s’arrête pas dedans' },
   autoClimb: { label: 'Escalade automatique' },
   franchitLesMurs: { label: 'Franchit les murs', hint: 'Il passe sous une enceinte, ou au travers : elle ne l’arrête pas à l’assaut d’une place' },
   climbFullSpeed: { label: 'Escalade à pleine vitesse' },
@@ -270,7 +273,7 @@ const capaciteDeTraitSchema = enumNomme(tableTotale(traitCapabilitiesSchema.keyo
 
 /** Champs qu'une variante de `traits.json` peut republier (`variantOf`), lus sur l'entrée effective du catalogue composé
  *  (`entreeDe`, `collectionDuCatalogue`). #563 #1816 */
-export const VARIANT_RESOLVED_FIELDS = ['desc', 'descRef', 'source', 'capabilities', 'effects', 'grantsManeuvers', 'passive', 'aura', 'incompatible'] as const;
+const VARIANT_RESOLVED_FIELDS = ['desc', 'descRef', 'source', 'capabilities', 'effects', 'grantsManeuvers', 'passive', 'aura', 'incompatible'] as const;
 
 /** MyEdO/game#6609 */
 const provenancesExigees = exigerLesProvenances([['value', 'provenanceDeLaValeur', 'de la valeur du Trait']]);
@@ -427,6 +430,3 @@ const doc = document(
 export const schema = doc.schema;
 export const meta = doc.meta;
 export const exposition = doc.exposition;
-/** Clés top-level de l'entrée (enveloppe + champs), relevées AVANT le sceau — le nœud rendu par la
- *  fabrique n'a plus de `.shape`. Consommée par `src/data/variants-integrity.test.ts`. */
-export const cles = doc.cles;

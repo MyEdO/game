@@ -7,6 +7,7 @@
  * confirmation (`attaqueEnCours`), l'aperçu du premier clic, les cases peintes et les entités de l'exploration se
  * lisent ; le journal ne se recopie pas à la défaite (`defaite-dome.jsonl`) et respecte la largeur.
  */
+import { entreeDeNarration } from '../../src/engine/journal';
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -19,7 +20,6 @@ import {
   porteesDuTour,
   CLIC_DU_CHAMP,
   cleDuGeste,
-  entreeDeNarration,
   type EntreeDuJournal,
   type GesteDuJeu,
 } from '../../src/noyau/index';
@@ -28,13 +28,13 @@ import { nouvelEntete, ouvrirLaPartie } from '../../src/hote/partieDeTest';
 import type { Geste } from '../../src/hote/geste';
 import { casesAtteignables, projeter as projeterLaPartie } from '../../src/hote/projection';
 import { BORNES, borner, ligneDeCombattant, pageDeLaCarte, projeter, rendreLaCarte, rendreLaVue, rendreLeJournal, rendreLesCases } from './vue';
-import { etatInitialDuJeu } from '../../src/noyau/etat';
 import { fermerLaTable, partie, verbe } from './hote.testkit';
 import { t } from '../../src/i18n';
 import { catalogueDeLaPartie } from '../../src/hote/contenu';
 import { contenu as contenuDuCommun } from '../../src/scenes/fixtures/contenuDuCommun';
 import { fixtureText } from '../../src/i18n/fixtureText';
 import { attaqueEnCours } from '../../src/noyau/combat/attaqueEnCours';
+import { etatInitialDuJeu } from '../../src/noyau/etatInitial';
 
 const CATALOGUE = catalogueDeLaPartie([]);
 

@@ -5,11 +5,10 @@ import type { SansMarqueNonAffichable } from '../i18n/playerText';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { garanti } from '../lib/garanti';
-import { memoParIdentite } from '../lib/memoParIdentite';
 import type { LancerUnDe } from './dice';
 import { moyenneDuDe } from './dice';
 import { deDeLaTableTiree, findTableEntry } from './tables';
-import type { Season } from './travelStages';
+import type { Season } from './saisons';
 import type { PossessionLocation } from './possession';
 import { PA_PER_CO } from './money';
 
@@ -37,23 +36,13 @@ export function isEchangeable(entry: CargoEntry): entry is CargoDef {
 export const findCargoEntryById = (id: string, cat: Catalogue = catalogueDuProcessus()): CargoEntry | undefined =>
   entreeDe('cargoes', id, cat);
 
-/** Les MARCHANDISES de chaque voie, filtrées À LA SOURCE sur le champ d'exclusion : négoce, éditeur et
- *  Compendium n'y voient jamais un marqueur. */
-const marchandisesParVoie = memoParIdentite((cat: Catalogue): Readonly<Record<Voie, readonly CargoDef[]>> => {
-  const marchandises = collectionDuCatalogue('cargoes', cat).filter(isEchangeable);
-  return { mer: marchandises.filter((c) => c.voie === 'mer'), terre: marchandises.filter((c) => c.voie === 'terre') };
-});
-
-/** Les marchandises d'une voie, dans l'ordre du catalogue. */
-export const marchandisesDe = (voie: Voie, cat: Catalogue = catalogueDuProcessus()): readonly CargoDef[] =>
-  marchandisesParVoie(cat)[voie];
-
 /** Résout une MARCHANDISE, quelle que soit sa voie (les marqueurs ne sont ni achetables ni vendables). */
 export function findCargoById(id: string, cat: Catalogue = catalogueDuProcessus()): CargoDef | undefined {
   const entree = findCargoEntryById(id, cat);
   return entree && isEchangeable(entree) ? entree : undefined;
 }
 
+/** Le libellé de la cargaison `id` au catalogue `cat`. */
 export const nomDeLaCargaison = (id: string, cat: Catalogue): string => garanti(findCargoEntryById(id, cat), id, 'cargaison au catalogue').label;
 
 /** L'entrée désigne-t-elle une PLAQUE TOURNANTE du commerce ? Lit le CHAMP `tradeHub` du marqueur
@@ -271,16 +260,10 @@ export function loadCargo(c: CargoCarrier, lot: CargoLot): { carrier: CargoCarri
   return { carrier: { ...c, cargo: [...c.cargo, { ...lot, enc: loaded }] }, loaded };
 }
 
-/** DÉCHARGE `enc` points d'une cargaison du porteur (au fil des lots de cet id). PUR (nouveau porteur). */
-export function unloadCargo(c: CargoCarrier, cargoId: string, enc: number): { carrier: CargoCarrier; removed: number } {
-  const { lots, removed } = removeCargo(c.cargo, cargoId, enc);
-  return { carrier: { ...c, cargo: lots }, removed };
-}
-
 /** Deux porteurs sont-ils CO-LOCALISÉS (décision 5) ? L'un est embarqué sur l'autre, ou ils partagent le
  *  MÊME lieu : avec la même compagnie, au même Lieu, embarqués sur le même hôte. Un porteur n'est jamais
  *  co-localisé avec lui-même, ni un porteur qui n'est nulle part. Verdict UNIQUE du transfert d'objet
- *  (`noyau/partyFlow.ts`) et de cargaison (`transferCargo`). PUR. */
+ *  (`noyau/compositionDuGroupe.ts`) et de cargaison (`transferCargo`). PUR. */
 export function carriersColocated(a: PorteurLocalise, b: PorteurLocalise): boolean {
   const la = a.location;
   const lb = b.location;

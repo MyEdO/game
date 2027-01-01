@@ -1,0 +1,8 @@
+/* Le rang hors de combat de l'ancien kit, sur le portrait et le rang du kit. */
+.portrait .s{fill:var(--chevelure)}
+.portrait .c{fill:var(--creme)}
+.portrait.esquisse .s{fill:var(--sanguine-voile)}
+.rang .qui{min-width:0}
+/* le rang hors de combat (`classe: 'hors'`) : le portrait désaturé, le nom voilé */
+.rang.hors .portrait{filter:grayscale(1);opacity:.6}
+.rang.hors :is(.nom,.nom-propre){opacity:.6}

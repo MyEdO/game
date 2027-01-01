@@ -1,14 +1,14 @@
 /**
  * L'ÉLAN d'un combattant (`Combatant.advantage`) : sa seule porte. LDB 14 l.191-217 ; AA 84.
  */
-import type { Combatant } from './types';
-import type { FaitDAvantage } from './faits';
+import type { Combatant, EffectSource } from './types';
+import { entreeDeFait, type Applique, type FaitDAvantage } from './faits';
 import { campOf } from './relations';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { coeurDeLaPartie, entreeDe, regleActive, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { estDistrait } from './effetsActifs';
 import { afflictionsDe, isPsychAfflictionActive } from './psychology';
-import { bonus, effectiveChar } from './characteristics';
+import { bonusDe } from './characteristics';
 import type { Coeur } from './modeleDeProgression';
 import { traitCapability } from './traits/dispatch';
 import { t, type MsgKey } from '../i18n';
@@ -40,6 +40,7 @@ const inscrire = (c: Inscriptible, n: number): void => {
 export type ElanEnSelle = 'prive' | { partage: true; autre?: Combatant };
 /** Le lecteur de la selle, posé par le noyau (`brancherLeJeu`) ; sans lui, chacun a son élan. */
 let elanEnSelle: (c: Combatant) => ElanEnSelle | undefined = () => undefined;
+/** Pose le lecteur de `ElanEnSelle` ; `undefined` rend à chacun son élan. */
 export function poserLeLecteurDElanEnSelle(lire: ((c: Combatant) => ElanEnSelle | undefined) | undefined): void {
   elanEnSelle = lire ?? (() => undefined);
 }
@@ -66,10 +67,12 @@ const inscrireAuCouple = (c: Combatant, n: number): void => {
 /** Ce que `c` garde de l'élan que `auteur` lui fait perdre : le noyau le lit de ses voisins (`poserLeLecteurDElanGarde`) ;
  *  sans lui, rien. LDB 10 l.277 */
 let elanGarde: (c: Combatant, auteur: string) => number = () => 0;
+/** Pose le lecteur de l'élan gardé ; `undefined` n'en garde aucun. */
 export function poserLeLecteurDElanGarde(lire: ((c: Combatant, auteur: string) => number) | undefined): void {
   elanGarde = lire ?? (() => 0);
 }
 
+/** L'élan de valeur zéro. */
 export const ELAN_NUL: Elan = enElan(0);
 
 /** L'élan que porte `c`. */
@@ -83,16 +86,15 @@ export const elanLu = (v: unknown): Elan => (Number.isInteger(v) && (v as number
 const REGLES_DE_L_ELAN = {
   opposeDeMeleeGagne: ['4e', '5e'], // LDB 13 l.123 ; CRB 037 l.11
   opposeGagneParEsquive: ['4e'], // LDB 13 l.123 ; CRB 037 l.11
+  defenseContreUnTir: ['5e'], // LDB 13 l.125 ; CRB 037 l.11
   toucheSansOpposition: ['4e'], // LDB 13 l.125 ; LDB 15 l.66 ; LDB 14 l.207
   victoire: ['4e'], // LDB 14 l.205 ; AA 84 l.23
   charge: ['4e', '5e'], // LDB 15 l.37 ; CRB 035 l.41
   fuiteAdverse: ['4e'], // LDB 15 l.63
   fuiteAdversesEngages: ['5e'], // CRB 035 l.57
-  desengagementAdverseRate: ['4e'], // LDB 15 l.49
   desengagementAdversesRate: ['5e'], // CRB 035 l.51
-  desengagementReussi: ['4e'], // LDB 15 l.49
   sortDuMemeDomaine: ['4e'], // LDB 46 l.128
-  testOpposeGagne: ['4e'], // LDB 14 l.206
+  testOpposeGagne: ['4e'], // LDB 14 l.206 ; LDB 15 l.49
   contenu: ['4e', '5e'], // CRB 116 l.15
   completeSansPlafond: ['4e'], // MDG 82 l.11
   opposeDeMeleePerdu: ['4e'], // LDB 14 l.217
@@ -110,6 +112,7 @@ const REGLES_DE_L_ELAN = {
   desengagementParMomentum: ['5e'], // CRB 035 l.47
   desengagementParAvantageSuperieur: ['4e'], // LDB 15 l.47
   brisDEmpoignadeParAvantageSuperieur: ['4e'], // LDB 14 l.159 ; CRB 036 l.225
+  priseDuTentaculeParLAction: ['4e'], // LDB 85 l.405 ; CRB 115 l.316
   desengagementParAcrobaties: ['5e'], // CRB 035 l.49
   fuiteDuLDB: ['4e'], // LDB 15 l.59-68
   fuiteDuCRB: ['5e'], // CRB 035 l.57
@@ -141,6 +144,9 @@ export const uniteDElan = (cat: Catalogue): UniteDElan => UNITE_DU_COEUR[coeurDe
 /** Le fait d'élan de `c` : `valeur` signée, `total` après le fait, dans l'unité du cœur de `cat`. */
 export const faitDElan = (c: Combatant, valeur: number, total: number, cat: Catalogue, complete?: true): FaitDAvantage =>
   ({ genre: 'avantage', cible: c.id, camp: campOf(c), unite: uniteDElan(cat), valeur, total, ...(complete ? { complete } : {}) });
+
+/** L'entrée du journal du fait d'élan `f` de `c`, de l'entité `entite` s'il en vient ; aucune sans fait. */
+export const direLElan = (c: Combatant, f: FaitDAvantage | null, entite?: EffectSource): Applique => (f ? [entreeDeFait(c, f, entite && { entite })] : []);
 
 /** Les libellés qui nomment l'élan, par unité. */
 const LIBELLES_DE_L_ELAN = {
@@ -184,7 +190,7 @@ const PLAFOND_SANS_REGLE = 1;
 /** Le plafond d'élan de `c`, le plus haut des deux corps d'une réserve partagée en selle ; sans porteur à fiche, le plafond fixe. LDB 14 l.195-196 ; CRB 037 l.11 */
 export function plafondDElan(c: Combatant | undefined, cat: Catalogue = catalogueDuProcessus()): number {
   const corps = c && [c, partenaireDElan(c)].filter((x) => x !== undefined);
-  return corps && regleActive('combat-plafond-avantage-bi', cat) ? Math.max(...corps.map((x) => bonus(effectiveChar(x, 'initiative', cat)))) : regleActive('combat-plafond-avantage', cat) ?? PLAFOND_SANS_REGLE;
+  return corps && regleActive('combat-plafond-avantage-bi', cat) ? Math.max(...corps.map((x) => bonusDe(x, 'initiative', undefined, cat))) : regleActive('combat-plafond-avantage', cat) ?? PLAFOND_SANS_REGLE;
 }
 
 /** `porteur` peut-il gagner de l'élan : ni privé de tout gain par une dépense (`Combatant.sansGainDElan`) ou un Trait, ni distrait, ni sous une Psychologie active qui le lui refuse ; un camp sans
@@ -216,31 +222,37 @@ export function elanApresPerte<T extends Elan | number>(avant: T, n: number | 't
   return memeForme(Math.min(de, reste + (porteur && auteur !== null && reste < de ? elanGarde(porteur, auteur) : 0)));
 }
 
-/** `c` gagne `n` d'élan par la règle `regle`, sous son plafond (`plafondDElan`). LDB 14 l.196 */
-export function gagnerLElan(c: Combatant, n: number, regle: RegleDElan, cat: Catalogue = catalogueDuProcessus()): void {
-  inscrireAuCouple(c, elanApresGain(elanDe(c), n, plafondDElan(c, cat), regle, c, cat));
+/** Porte l'élan de `c` à `voulu` ; le fait de la variation RÉELLE, `null` sans elle. */
+function porterLElanA(c: Combatant, voulu: Parameters<typeof inscrireAuCouple>[1], cat: Catalogue, complete?: true): FaitDAvantage | null {
+  const avant = elanDe(c);
+  inscrireAuCouple(c, voulu);
+  const total = elanDe(c);
+  return total === avant ? null : faitDElan(c, total - avant, total, cat, complete);
+}
+
+/** `c` gagne `n` d'élan par la règle `regle`, sous son plafond (`plafondDElan`) ; le fait du gain RÉEL, `null` sans gain. LDB 14 l.196 */
+export function gagnerLElan(c: Combatant, n: number, regle: RegleDElan, cat: Catalogue = catalogueDuProcessus()): FaitDAvantage | null {
+  return porterLElanA(c, elanApresGain(elanDe(c), n, plafondDElan(c, cat), regle, c, cat), cat);
 }
 
 /** `c` perd `n` d'élan, ou tout, par la règle `regle` et du fait d'`auteur` ; le fait de la perte RÉELLE, `null` sans perte. LDB 14 l.217 */
 export function perdreLElan(c: Combatant, n: number | 'tout', regle: RegleDElan, cat: Catalogue = catalogueDuProcessus(), auteur: string | null = null): FaitDAvantage | null {
-  const avant = elanDe(c);
-  inscrireAuCouple(c, elanApresPerte(avant, n, regle, c, cat, auteur));
-  const total = elanDe(c);
-  return total === avant ? null : faitDElan(c, total - avant, total, cat);
+  return porterLElanA(c, elanApresPerte(elanDe(c), n, regle, c, cat, auteur), cat);
 }
 
-/** `c` perd ce qu'il garde de l'élan que lui donne la pièce qu'il sert (`elanDePoste`). DPG 34 l.407 */
-export function perdreLElanDePoste(c: Combatant, cat: Catalogue = catalogueDuProcessus()): void {
-  if (c.elanDePoste) perdreLElan(c, c.elanDePoste, 'contenu', cat);
+/** `c` perd ce qu'il garde de l'élan que lui donne la pièce qu'il sert (`elanDePoste`) ; le fait de la perte RÉELLE, `null` sans perte. DPG 34 l.407 */
+export function perdreLElanDePoste(c: Combatant, cat: Catalogue = catalogueDuProcessus()): FaitDAvantage | null {
+  const perte = c.elanDePoste ? perdreLElan(c, c.elanDePoste, 'contenu', cat) : null;
   delete c.elanDePoste;
+  return perte;
 }
 
 /** `c` porte au moins `n` d'élan, s'il peut en gagner (`peutGagnerLElan`) : sans plafond si `completeSansPlafond` joue,
- *  sous son plafond (`plafondDElan`) sinon. MDG 82 l.11 ; CRB 116 l.15 ; CRB 037 l.11 */
-export function completerLElan(c: Combatant, n: number, cat: Catalogue = catalogueDuProcessus()): void {
-  if (!peutGagnerLElan(c, cat)) return;
+ *  sous son plafond (`plafondDElan`) sinon ; le fait du gain RÉEL, `null` sans gain. MDG 82 l.11 ; CRB 116 l.15 ; CRB 037 l.11 */
+export function completerLElan(c: Combatant, n: number, cat: Catalogue = catalogueDuProcessus()): FaitDAvantage | null {
+  if (!peutGagnerLElan(c, cat)) return null;
   const voulu = regleDElanJoue('completeSansPlafond', cat) ? n : Math.min(n, plafondDElan(c, cat));
-  if (elanDe(c) < voulu) inscrireAuCouple(c, voulu);
+  return elanDe(c) < voulu ? porterLElanA(c, voulu, cat, true) : null;
 }
 
 /** L'issue d'un Test opposé pour l'un de ses deux auteurs. */

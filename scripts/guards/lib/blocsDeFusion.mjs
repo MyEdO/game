@@ -1,4 +1,4 @@
-// La sortie de `git merge-file -p --diff3` (`fusionDiff3`, `gitPorte.mjs`), lue en segments. PUR.
+// La sortie de `git merge-file -p --diff3` (`fusionDiff3`, `git/images.mjs`), lue en segments. PUR.
 
 /** Les lignes d'un texte, fin de ligne comprise. @param {string} texte */
 export const lignesDe = (texte) => texte.match(/[^\n]*\n|[^\n]+$/g) ?? []

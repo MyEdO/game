@@ -14,16 +14,8 @@ import { blessuresPosees } from './characteristics';
 import { formulaExpectation, type Formula } from './ops/formules';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { estNomDOpDuMonde, estNomDOpDuNavire, type NomDOpDesHerosVises, type NomDOpDuGroupe, type NomDOpDuNavire } from './famillesDOps';
-import {
-  opsContreUnAdversaire,
-  spellFlowFor,
-  spellEffectOps,
-  spellOps,
-  type Flow,
-  EMPTY_FLOW,
-  spellOpsVisees,
-  walkFlow,
-} from './flowCore';
+import { opsContreUnAdversaire } from './marcheDuFlux';
+import { spellFlowFor, spellEffectOps, spellOps, type Flow, EMPTY_FLOW, spellOpsVisees, walkFlow } from './flowCore';
 import { attaqueSaCible } from './magic';
 import type { Relation } from './relations';
 import { psychResolution } from './psychology';
@@ -57,6 +49,7 @@ const degradeLArme = (o: Extract<GameOp, { op: 'augmentWeapon' }>): boolean => o
 
 /** Les ops d'un COMBATTANT : toutes, hors celles du navire et du monde (`famillesDOps`), que rien ne joue sur lui en combat. */
 export type NomDOpDuCombattant = Exclude<GameOp['op'], NomDOpDuNavire | NomDOpDuGroupe | NomDOpDesHerosVises>;
+/** `o` s'applique-t-elle à un combattant, ni au navire ni au monde ? */
 export const estOpDuCombattant = (o: GameOp): o is Extract<GameOp, { op: NomDOpDuCombattant }> => !estNomDOpDuNavire(o.op) && !estNomDOpDuMonde(o.op);
 
 /** Ce qu'une op fait à qui la subit. `neutre` : ni un mal ni un bien par elle-même, ou selon ce qu'elle porte. */
@@ -97,8 +90,8 @@ const POLARITE_DES_OPS: { readonly [K in NomDOpDuCombattant]: Polarite | ((op: E
   aLAutreEnSelle: 'hostile', augmentationsPerdues: 'hostile', difficulteEnversLesFideles: 'hostile', perdreUnAcquis: 'hostile', retraitDiffere: 'hostile',
   plafondDActivites: 'neutre', disarm: 'neutre', handGate: 'neutre', ignoreAnimosity: 'neutre', tenirEnSelle: 'neutre', ralentirLaCharge: 'neutre', removeShipPoste: 'neutre', attackKeyword: 'neutre',
   crewTestMod: 'neutre', endTransform: 'neutre', statusMod: 'neutre', attrMod: 'neutre', critOnRoll: 'neutre', tempsSuspendu: 'neutre', teamCommander: 'neutre', weaponDamageMod: 'neutre',
-  weaponRollMod: 'neutre', narrative: 'neutre', corruptionExposure: 'neutre', poserLaSequelle: 'neutre', amputer: 'neutre', guerisonComplete: 'neutre', sinMod: 'neutre',
-  sbBonus: 'neutre', moveScale: 'neutre', maxWeaponHands: 'neutre', moveMod: 'neutre', light: 'neutre', altitude: 'neutre', visionNocturne: 'neutre', visionLointaine: 'neutre',
+  weaponRollMod: 'neutre', narrative: 'neutre', corruptionExposure: 'neutre', poserLaSequelle: 'neutre', amputer: 'neutre', guerisonComplete: 'neutre', sinMod: 'neutre', teinter: 'neutre',
+  moveScale: 'neutre', maxWeaponHands: 'neutre', moveMod: 'neutre', light: 'neutre', altitude: 'neutre', visionNocturne: 'neutre', visionLointaine: 'neutre',
   traverserLesObstacles: 'neutre', ralentitLAssaut: 'neutre', invisibleJusquAuTir: 'neutre', testInterdit: 'neutre', demasquerLeFaux: 'neutre', serrureDuGraveur: 'neutre', chatieLesProfanateurs: 'neutre', chain: 'neutre',
   teleport: 'neutre', rollMutation: 'neutre', money: 'neutre', rabaisDIntermede: 'neutre', revelerLeDefaut: 'neutre', taillerLObjet: 'neutre', confisquer: 'neutre', ecouler: 'neutre',
   dette: 'neutre', identiteDEmprunt: 'neutre', prixFeint: 'neutre', horsDuMonde: 'neutre', feuDuDecor: 'neutre', reveler: 'neutre', concevoir: 'neutre', jauge: 'neutre', avancerLaCoque: 'neutre', conduire: 'neutre', prendreLaSelle: 'neutre', remonterEnSurface: 'neutre', subirUnProbleme: 'hostile',
@@ -110,7 +103,8 @@ const POLARITE_DES_OPS: { readonly [K in NomDOpDuCombattant]: Polarite | ((op: E
   grantReverseToken: 'neutre', muerLaMaladie: 'neutre', summon: 'neutre', scheduleRespawn: 'neutre', polymorph: 'neutre', incomingAttackMod: 'neutre', incomingTestMod: 'neutre',
   incomingAdvantage: 'neutre', aggravateSymptom: 'neutre', attenuateSymptom: 'neutre', intoxicate: 'neutre', transform: 'neutre', rollTable: 'neutre', perRound: 'neutre', atExpiry: 'neutre',
   effetsDeclenches: 'neutre', aura: 'neutre', delayed: 'neutre', zone: 'neutre', effetDurable: 'neutre', rollThreshold: 'neutre',
-  charMod: (op, cat) => signe(montantSigne({ amount: op.mod }, cat)),
+  charMod: (op, cat) => signe(montantSigne({ amount: op.mod || (op.plus ?? 0) }, cat)),
+  bonusMod: (op) => signe(op.amount),
   testMod: (op, cat) => signe(montantSigne({ amount: op.amount }, cat)),
   ap: (op, cat) => signe(montantSigne({ amount: op.amount }, cat)),
   skillDRBonus: (op, cat) => signe(montantSigne({ amount: op.bonus }, cat)),
@@ -188,6 +182,7 @@ export function spellIsOffensive(spell: Pick<SpellData, 'missile'> & { effects?:
 export const sortAttaqueSaCible = (spell: Parameters<typeof spellIsOffensive>[0], cat: Catalogue): boolean =>
   spellIsOffensive({ ...spell, effects: spellFlowFor(spell.effects, 'target') }, cat);
 
+/** Le camp qu'un sort sert à viser. */
 export type SpellAffinity = 'ennemi' | 'allie' | 'tout';
 
 /** Côté qu'un sort VISE, DÉRIVÉ de ses effets modélisés (aucun champ manuel) : un sort qui déclare un effet pour

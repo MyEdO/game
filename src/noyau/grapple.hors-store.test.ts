@@ -4,25 +4,28 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, catalogueDuJeu5e, type Banc } from './banc.testkit';
 import { applyAttackResult } from './combat/toucheDuCoup';
 import { runEnemyAI } from './combat/tourDeLIA';
-import { availableAttacks } from './combatManeuvers';
+import { availableAttacks } from './effetsDeManoeuvre';
 import { createHero } from '../engine/character';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { areGrappling, setGrapple } from '../engine/grapple';
 import { elanDe } from '../engine/elan';
 import { elanFixe } from '../engine/elan.testkit';
 import { resetCadence, setCadence } from '../engine/cadence';
 import { willAutoResolve } from './combatAuto';
-import { emptyScene } from './monde/scene';
 import { imposerLesD100 } from './battleRng.testkit';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
-import { hasCondition, COND, projeterLesEtats } from '../engine/conditions';
+import { hasCondition, projeterLesEtats } from '../engine/conditions';
 import { reverseRoll } from '../engine/tests';
 import { unarmedWeapon } from '../engine/items/mainsNues';
-import type { AttackResult } from '../engine/combat';
+import type { AttackResult } from '../engine/modeDeCombat';
 import type { Combatant, Weapon } from '../engine/types';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { MANQUE_DE_TEST, TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { PASSE } from './laissezPasser.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
+import { COND } from '../engine/etatsNommes';
+import { emptyScene } from './monde/sceneNeuve';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -95,7 +98,7 @@ describe('Empoignade — store + funnel (LDB 14 l.157/159/167)', () => {
     activate(H, E);
     const e0 = live(E.id);
     e0.armour = { tete: 0, corps: 0, brasG: 0, brasD: 0, jambeG: 0, jambeD: 0 } as never;
-    e0.wounds = blessuresDeBase(20, 20, e0);
+    poserLesBlessures(e0, blessuresDeBase(20, 20, e0));
     const before = live(E.id).wounds.current;
     applyAttackResult(banc.getState, banc.setState, live(H.id), live(E.id), unarmedWeapon(), { ...hitRes }, { suite: { passe: PASSE } }); // pas de grapple
     expect(live(E.id).wounds.current).toBeLessThan(before); // Dégâts appliqués
@@ -265,6 +268,28 @@ describe('le tour d’un Empoigné, en étapes de la cascade', () => {
     draineCascade(g, 5, undefined, () => 'empetrer');
     expect(hasCondition(vif('e'), COND.empetre)).toBe(true);
     expect(faitsDepuis(depuis)).toMatchObject([{ sorte: 'fait', fait: { genre: 'etat', cible: 'e', id: COND.empetre, valeur: 1 }, source: EMPOIGNADE }]);
+  });
+
+  it('sous le cœur 5e, +3 DR : trois Empêtré posés, ou trois retirés (CRB 036 l.227-229)', () => {
+    const parDR = { every: 1, amount: 1, apresLePremier: true } as const;
+    const empetre = { id: { id: COND.empetre }, value: 1, valueParDR: parDR };
+    const source = { book: 'core-rulebook-5e', page: 167 };
+    banc.recomposer(catalogueDeTest({ ...livreDe(catalogueDuJeu5e()), coeur: '5e', 'grapple.json': {
+      id: 'grapple', type: 'grapple', label: 'Empoignade du banc', source, init: [{ op: 'condition', id: { id: COND.empetre }, value: 1, grapple: true }],
+      win: { degats: [{ op: 'wounds', amount: 1, ignoreTB: false, ignoreAP: true }], empetrer: [{ op: 'condition', ...empetre }], liberer: [{ op: 'removeCondition', ...empetre }], etrangler: [], dissoudre: [] },
+    } }));
+    const empetres = (id: string) => vif(id).conditions.find((c) => c.id === COND.empetre)?.value ?? 0;
+    lutte();
+    jeter(50, 20);
+    draineCascade(g, 5, undefined, () => 'empetrer');
+    expect(empetres('e')).toBe(3);
+    lutte();
+    imposerLesD100(50);
+    g().ouvrirLEmpoignade('e');
+    projeterLesEtats(vif('h'), [{ id: COND.empetre, value: 4, pionsLies: [1, 2, 3, 4].map((rang) => ({ rang, entrave: { sourceId: 'e' } })) }]);
+    avanceEtapeCascade(g, (x) => (x.kind === 'empoignade' ? 20 : undefined));
+    draineCascade(g, 5, undefined, () => 'liberer');
+    expect(empetres('h')).toBe(1);
   });
 
   it('Se libérer : un Empêtré de plus par DR', () => {

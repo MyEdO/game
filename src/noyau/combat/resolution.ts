@@ -1,5 +1,4 @@
 import type { RefDesignee } from '../../data/schemas/grammaire/ref';
-import { sansLesDR } from '../../engine/drDeLEchange';
 import { voileDuLieu } from '../meteoDuLieu';
 import { nomDe } from '../../engine/nom';
 import { nomEnVue } from '../visionDuGroupe';
@@ -7,40 +6,36 @@ import type { Jeu } from '../etat';
 import type { Get, Set as SetFn } from '../flowTypes';
 import type { AttaqueJetee, AttaqueDue, AttaqueEnCours } from '../pendings/attaque';
 import type { SuiteDeCoup } from '../pendings/coup';
-import { defenseSubOf, parryWeaponOf, porteeDuCoup } from './oppositionDuCoup';
+import { defenseSubOf, porteeDuCoup } from './oppositionDuCoup';
 import type { Combatant, HitLocation, Weapon } from '../../engine/types';
 import { t as tr } from '../../i18n';
 import { deDuJeteur } from '../testSansFenetre';
 import {
   resolveMelee,
   resolveRanged,
-  bestRangedDefense,
-  combatValue,
-  attackModifiers,
-  assertAttackWeapon,
   resolveStrayRangedHit,
-  toucheSansLaLigne,
-  resolveMeleePassive,
   coupAApplique,
   coupAuJet,
+  rateSurLocalisationAbsente,
+} from '../../engine/toucheResolue';
+import { combatValue, defaultParryWeapon } from '../../engine/modeDeCombat';
+import { attackModifiers, crowdMod, composeAttack, hydrateAttackTR, isHelplessTarget } from '../../engine/modificateursDAttaque';
+import {
+  assertAttackWeapon,
+  toucheSansLaLigne,
   localisationRelanceeDe,
   finishMelee,
   attaqueDeMeleeDOffice,
   defenseDOffice,
-  crowdMod,
-  composeAttack,
-  hydrateAttackTR,
-  defaultParryWeapon,
   localisationsAbsentes,
-  rateSurLocalisationAbsente,
   toucheAvecPrise,
   jetDAttaque,
   jeterLAttaque,
   tueDOffice,
   seDefend,
-  isHelplessTarget,
 } from '../../engine/combat';
-import type { AttackResult, RollBreakdown, LignesDeDefense, DerivationDeTouche, DesDuCoup } from '../../engine/combat';
+import type { AttackResult, RollBreakdown, LignesDeDefense, DerivationDeTouche } from '../../engine/modeDeCombat';
+import type { DesDuCoup } from '../../engine/combat';
 import { ligneDeRegle } from '../../engine/reglesChiffrees';
 import { chargeAdvantage, reachTiles } from '../../engine/engagement';
 import { regleDElanJoue } from '../../engine/elan';
@@ -56,30 +51,28 @@ import { dataLabel } from '../../data/schemas/dataLabel';
 import { isInanimate } from '../../engine/structures';
 import { auContactDeLaSerie, inBattleId } from '../monde/combatants';
 import { garanti } from '../../lib/garanti';
-import { COND, hasCondition, inattaquable, isOutOfAction, peutPrendrePourCible, issuesDuTest } from '../../engine/conditions';
-import { regimeDesBlessures } from '../../engine/regimeDesBlessures';
-import { campOf } from '../../engine/relations';
-import { isUnarmed } from '../../engine/items/arme';
+import { isOutOfAction } from '../../engine/poseDesEtats';
+import { peutPrendrePourCible, hasCondition, inattaquable } from '../../engine/conditions';
+import { issuesDuTest } from '../../engine/porteeDUnTest';
 import { relanceContre } from '../../engine/activeFlags';
 import { catalogueDu } from '../../engine/catalogueDu';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
-import type { Scene } from '../monde/scene';
-import { verticalTiles } from '../monde/relief';
 import { echelleDe, sceneMetresPerTile } from '../../geometry/grid';
 import { corpsQuiPorte, mouvementDeMarche, dmgProxyDuCoup, combatGeomOf, meleeWeaponInRange } from '../mount';
 import { motifDeSeparation } from '../monde/shipPostes';
 import { provenanceDuCoup } from '../planDeNavire';
 import { quiDefend } from '../conduiteDeCoque';
 import { seLargue } from '../../engine/weaponGroup';
-import { moveReachFor, enCourant, pathTo, tileKey } from '../monde/path';
+import { enCourant, pathTo, tileKey, reachable } from '../monde/path';
 import { moveEnv } from '../monde/combatGeometry';
 import { objetDuNarratif } from '../monde/resolveursDuNarratif';
 import { revealPurpose } from '../effets/journal';
 import { aiDriven, defenseSurfaced } from '../netOwnership';
 import { agitEnHeros } from '../sieges';
-import { surfaceOf, pushDie } from '../rollSeam';
+import { surfaceOf } from '../surfaceDesJets';
+import { pushDie } from '../etapesSansTest';
 import { rollLine } from '../ligneDeJet';
-import type { RaisonDuRefus } from '../../engine/journal';
+import type { RaisonDuRefus } from '../../engine/raisonsDuRefus';
 import { localisationAuPalier } from '../../engine/manoeuvreDuCoup';
 import type { AttackEnv } from './environnement';
 import type { JeuAvecCatalogue } from './arme';
@@ -96,7 +89,7 @@ import {
   paireDeLaDoubleFrappe,
   paireDesDeuxArmes,
 } from './arme';
-import { attackEnv, distanceDeLAttaque, defenseEnv, visibiliteDeLAttaque, feinteDuCoupEnAttente } from './environnement';
+import { attackEnv, distanceDeLAttaque, visibiliteDeLAttaque, feinteDuCoupEnAttente } from './environnement';
 import { defenseDeLaFenetre, modesDeDefenseDus } from './defense';
 import { withAttackerAt } from './meteo';
 import type { AttackPreview } from './apercu';
@@ -105,6 +98,15 @@ import { atteintsDuCoup } from './critique';
 import type { AttackPlan } from './deplacement';
 import { budgetDeCharge, bestAdjacentReachable, casesDuMouvement, displayedReach } from './deplacement';
 import { attaqueEnCours } from './attaqueEnCours';
+import { resolveMeleePassive } from '../../engine/attaqueSansOpposition';
+import { sansLesDR } from '../../engine/drDeLEchange';
+import { contexteEnMelee, defenseAuTir } from './choixDeDefense';
+import { regimeDesBlessures } from '../../engine/regimeDesBlessures';
+import { campOf } from '../../engine/relations';
+import { isUnarmed } from '../../engine/items/arme';
+import type { Scene } from '../monde/scene';
+import { verticalTiles } from '../monde/relief';
+import { COND } from '../../engine/etatsNommes';
 
 /** Ce que dit au joueur la cause `blocked` d'`attackEnv` qui empêche le coup de `arme` sur `cible`. */
 function refusDuTir(blocked: NonNullable<AttackEnv['blocked']>, arme: Weapon, cible: Combatant): RaisonDuRefus {
@@ -204,10 +206,9 @@ export function resolveAttack(
   if (weapon.type === 'distance') {
     const resolveTrapping = objetDuNarratif(s.campaignNarratif, cat);
     const dist = distanceDeLAttaque(s, attacker, target, weapon, cat);
-    // Les lignes de contexte de la défense que le jet lit, à l'arme avec laquelle il parera (`parryWeaponOf`), l'Esquive
-    // fût-elle la meilleure défense ; rendues pour que l'attente les fige.
-    const auTir = seLargue(weapon, cat) ? undefined : bestRangedDefense(resolveTrapping, attacker, target, weapon, dist, true, mpt, bouclierDuBinomeEnJeu(get(), target, cat), cat);
-    const lignesDeDefense = defenseEnv(s, target, attacker, parryWeaponOf(target, { parryWeaponUid: auTir?.parryWeapon?.uid }, cat));
+    // Les lignes de contexte de la défense que le jet lit, rendues pour que l'attente les fige.
+    const { meilleure, lignes: lignesDeDefense } = defenseAuTir(s, attacker, target, weapon, dist);
+    const auTir = seLargue(weapon, cat) ? undefined : meilleure;
     const modsDR = visibiliteDeLAttaque(get, attacker, weapon, dist * mpt, tirIndirect);
     const defense = dansLeTas ? undefined : defenseAutoDuTir(get, target, auTir, lignesDeDefense); // LDB 14 l.104
     const res = tirAvecSaRelance(target, dansSaFenetre, desDuCoup(get, jeter, target, !!defense), jeter, (des) =>
@@ -220,10 +221,11 @@ export function resolveAttack(
   // seul jet d'ATTAQUANT (`defense:'aucune'`) et l'interposition (`openSurfacedDefense`, chemin piloté) ou la
   // fenêtre réactive (`maybeOpenDefense`, chemin IA) opposera le jet de défense au jet figé.
   const defenseur = sansOpposition ? undefined : quiDefend(s, attacker, target);
-  const reponse = defenseur && defenseDeLaFenetre(s, attacker, defenseur, target, feinte);
+  const contre = contexteEnMelee(s, defenseur ?? target, attacker, weapon);
+  const { defenseEnv: lignesDeDefense } = contre;
+  const reponse = defenseur && defenseDeLaFenetre(s, defenseur, target, contre, feinte);
   const sub = defenseur && reponse && defenseSubOf(s, defenseur, reponse);
   const defense = reponse && defenseur && seDefend(defenseur, cat) && !defenseSurfaced(s, defenseur) ? reponse.mode : 'aucune';
-  const lignesDeDefense = defenseEnv(s, defenseur ?? target, attacker, defaultParryWeapon(defenseur ?? target, cat));
   return { res: resolveMelee(attacker, target, weapon, { ...desDuCoup(get, jeter, defenseur ?? target, defense !== 'aucune'), ...(dansSaFenetre ? {} : { relanceDAttaque: jeter }) }, { defense, ...(sub ? { sub } : {}), location, emplacement, cote: provenanceDuCoup(s, attacker, target).cote, env, defenseEnv: lignesDeDefense, dmgProxy, withhold, flankRear, bouclierDuBinome: bouclierDuBinomeEnJeu(get(), target, cat) }, cat), weapon, defenseEnv: lignesDeDefense };
 }
 
@@ -360,7 +362,7 @@ export function localisationAuPalierEnAttente(s: JeuAvecCatalogue): boolean {
  *  fenêtre réactive → `undefined`, comme une cible sans défense. Le camp ne décide de rien : un héros `aiControlled` n'est pas surfacé.
  *  Les lignes de contexte de la défense (`defenseEnv`) pèsent aussi sur la défense contre un tir. LDB 14 l.40-44 ;
  *  LDB 14 l.79, l.182 ; CRB 024 l.31 */
-function defenseAutoDuTir(get: Get, target: Combatant, best: ReturnType<typeof bestRangedDefense>, lignesDeDefense: LignesDeDefense): Parameters<typeof resolveRanged>[8] {
+function defenseAutoDuTir(get: Get, target: Combatant, best: ReturnType<typeof defenseAuTir>['meilleure'], lignesDeDefense: LignesDeDefense): Parameters<typeof resolveRanged>[8] {
   if (defenseSurfaced(get(), target) || isHelplessTarget(target, get().catalogue)) return undefined;
   return best && { ...best, defenseEnv: lignesDeDefense };
 }
@@ -371,6 +373,7 @@ function defenseAutoDuTir(get: Get, target: Combatant, best: ReturnType<typeof b
  *  LDB 10 l.763-769 ; LDB 14 l.78 ; LDB 14 l.114 ; LDB 16 l.113 ; LDB 16 l.125 */
 export function resolveDualSecond(
   get: Get,
+  set: SetFn,
   attacker: Combatant,
   target: Combatant,
   offWeapon: Weapon,
@@ -383,24 +386,23 @@ export function resolveDualSecond(
   // L'arme que lira l'application (`attackWeaponOf`) : munition et règles contextuelles de Groupe (LDB 62) comprises.
   const arme = enSecondeMain(firedWeapon(resolveTrapping, s.scene, attacker, target, offWeapon.uid, s.battle?.combatants, undefined, undefined, cat, false, voileDuLieu(s, attacker)));
   surprendreParLInvisible(get, attacker, target);
-  applyIncomingAdvantage(get, attacker, target, arme); // LDB 14 l.202 ; LDB 16 l.125
+  applyIncomingAdvantage(get, set, attacker, target, arme); // LDB 14 l.202 ; LDB 16 l.125
   const { env } = attackEnv(get, attacker, target, arme, {});
   const tenu = surfaceOf(get, attacker.id);
   const rejeter = deDuJeteur(get, attacker.id);
   if (arme.type === 'distance') {
     const mpt = sceneMetresPerTile(s.scene);
     const dist = distanceDeLAttaque(s, attacker, target, arme, cat);
-    // Les lignes de contexte de la défense que le jet lit, à l'arme avec laquelle il parera (`parryWeaponOf`), l'Esquive
-    // fût-elle la meilleure défense ; rendues pour que l'attente les fige.
-    const auTir = bestRangedDefense(resolveTrapping, attacker, target, arme, dist, true, mpt, bouclierDuBinomeEnJeu(get(), target, cat), cat);
-    const lignesDeDefense = defenseEnv(s, target, attacker, parryWeaponOf(target, { parryWeaponUid: auTir?.parryWeapon?.uid }, cat));
+    // Les lignes de contexte de la défense que le jet lit, rendues pour que l'attente les fige.
+    const { meilleure: auTir, lignes: lignesDeDefense } = defenseAuTir(s, attacker, target, arme, dist);
     const defense = defenseAutoDuTir(get, target, auTir, lignesDeDefense);
     const res = tirAvecSaRelance(target, tenu, desDuCoup(get, jet, target, !!defense), rejeter, (des) =>
       resolveRanged(resolveTrapping, attacker, target, arme, des, dist, opts?.location, env, defense, mpt, false, visibiliteDeLAttaque(get, attacker, arme, dist * mpt), provenanceDuCoup(s, attacker, target), cat));
     return { res, weapon: arme, defenseEnv: lignesDeDefense };
   }
   const defenseur = quiDefend(s, attacker, target);
-  const lignesDeDefense = defenseEnv(s, defenseur ?? target, attacker, defaultParryWeapon(defenseur ?? target, cat));
+  const contre = contexteEnMelee(s, defenseur ?? target, attacker, arme);
+  const { defenseEnv: lignesDeDefense } = contre;
   const avantLeJet = { kind: 'melee' as const, location: opts?.location, env, oppose: !!defenseur };
   const m = attackModifiers(attacker, target, arme, avantLeJet, cat);
   const valeur = combatValue(attacker, 'melee', arme, cat); // `TestResult.base` : départage du Test opposé (LDB 12 l.160), même grandeur que `rollMeleeAttacker`
@@ -415,7 +417,7 @@ export function resolveDualSecond(
   // MÊME composition que la cible montée ci-dessus (`mods`, plafond compris) : les deux branches la
   // reçoivent FIGÉE — la 2ᵉ frappe annonce la Difficulté qui a fait sa cible.
   const compo = composeAttack(attackModifiers(attacker, target, arme, { ...avantLeJet, solde: atk.soldeDAvantage }, cat), cat);
-  const reponse = !defenseur || !seDefend(defenseur, cat) || defenseSurfaced(s, defenseur) ? undefined : defenseDeLaFenetre(s, attacker, defenseur, target, undefined);
+  const reponse = !defenseur || !seDefend(defenseur, cat) || defenseSurfaced(s, defenseur) ? undefined : defenseDeLaFenetre(s, defenseur, target, contre, undefined);
   const sub = defenseur && reponse && defenseSubOf(s, defenseur, reponse);
   const provenance = { ...provenanceDuCoup(s, attacker, target), catalogue: cat };
   const res = !defenseur || !reponse
@@ -547,7 +549,7 @@ export function attackPlan(get: Get<JeuAvecCatalogue>, active: Combatant, target
     const echelle = echelleDe(scene);
     const env = enCourant(enMarche);
     const budget = budgetDeCharge(battle, active, target, echelle, cat);
-    const reach = moveReachFor(geom, scene, active.pos!, budget, env, cat);
+    const reach = reachable(scene, active.pos!, budget, env, cat);
     const dest = bestAdjacentReachable(reach, scene, geom, tgtGeom, cat);
     if (!dest) return { kind: 'bloque', reason: refusDeHauteur(scene, geom, tgtGeom, cat) ?? { motif: 'chargeHorsPortee' } };
     return { kind: 'charge', dest, path: pathTo(scene, active.pos!, dest, env, cat) ?? [], adv: chargeAdvantage(mouvementDeMarche(battle, active, get().catalogue), distanceAuSol(scene, { ...geom, pos: active.pos! }, { ...target, pos: target.pos! }, cat), budget, echelle) };

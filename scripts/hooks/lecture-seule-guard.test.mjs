@@ -22,7 +22,7 @@ import {
 import { ATTENTE_BARRIERE } from './barriere-outil.mjs'
 import { SURFACE_CLAUDE, aplatirHooks } from '../agents/compat-core.mjs'
 import { REGISTRE } from './registre.mjs'
-import { cheminsDe } from '../guards/lib/commandeShell.mjs'
+import { cheminsDe } from '../guards/lib/cibleDeCommande.mjs'
 import { estSuiteVitest } from '../guards/lib/fichierVitest.mjs'
 
 const RACINE = fileURLToPath(new URL('../../', import.meta.url))

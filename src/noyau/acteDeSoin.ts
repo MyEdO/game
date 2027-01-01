@@ -11,16 +11,17 @@ import { garanti } from '../lib/garanti';
 import { rollLine, type RollLineParts } from './ligneDeJet';
 import { type FlowStakeId, type SkillRef } from '../data';
 import { nomDe, nomOuAbsence } from '../engine/nom';
-import { sourcesDAvantage } from '../engine/conditions';
+import { sourcesDAvantage } from '../engine/porteeDUnTest';
 import { conditionsTenues } from './soldeDuJet';
 import type { NomDeDonnee, PlayerText } from '../i18n/playerText';
-import { cibleDe, probabiliteDeReussite } from '../engine/tests';
+import { cibleDe } from '../engine/tests';
+import { probabiliteDeReussite } from '../engine/probabilitesDeTest';
 import { maxBy } from '../engine/pick';
 import { entreeDe, regleActive, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { peutTenter, testValue, type SupportDetail } from '../engine/skills';
 import { catalogueDu } from '../engine/catalogueDu';
-import { testeurPrevu } from './rollSeam';
-import { bonus, effectiveChar } from '../engine/characteristics';
+import { testeurPrevu } from './jetDeGroupe';
+import { bonusDe } from '../engine/characteristics';
 import {
   acteDuBandage,
   actePanse,
@@ -49,7 +50,7 @@ import type { Flow } from '../engine/flowCore';
 import { extractionDe, surgeryTraumas, recoverableTraumas } from '../engine/trauma';
 import type { Money } from '../engine/money';
 import { refusDuMontant } from './bourseFlow';
-import type { RaisonDuRefus } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import type { PorteeDeCotisation } from '../data/schemas/grammaire/mecanique/valeursDOp';
 import type { Jeu } from './etat';
 import type { CascadeStep } from './pendings/cascade';
@@ -111,6 +112,8 @@ export interface MedicState {
     drCible: number;
     test: TestDeSoin;
     cumDR: number;
+    /** La dernière passe a rompu le Test étendu, qui ne garde rien (`test-etendu-rupture`) : l'opération se ferme. CRB 076 l.113 */
+    rompue?: true;
     /** Dernière passe appliquée. */
     last: { roll: number; sl: number };
   };
@@ -222,7 +225,7 @@ function soigneurDeLActe(s: EtatDesPatients & Pick<Jeu, 'medic'>, act: HealMode,
   const best = soigneurDuGroupe(s, libres, act, patient, m?.soigneurId, fourniture) ?? soigneurDuGroupe(s, libres, act, patient, m?.soigneurId);
   if (!best) return null;
   const { actor, remede } = best;
-  const soigneur = { id: actor.id, actor, label: nomDe(actor), intBonus: bonus(effectiveChar(actor, 'intelligence', catalogueDu(s))) };
+  const soigneur = { id: actor.id, actor, label: nomDe(actor), intBonus: bonusDe(actor, 'intelligence', undefined, catalogueDu(s)) };
   if (remede && remede.item.uid !== fourniture && !(remede.porteur.id === actor.id && testDeSoinDe(remede.flow))) return { ...soigneur, skill: testValue(actor, IDS_DU_TEST_DE_SOIN.dexterite, undefined, catalogueDu(s)), test: 'dexterite' };
   return { ...soigneur, skill: best.value, support: best.support, test: best.test, ...(remede ? { remede } : {}) };
 }

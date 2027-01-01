@@ -9,10 +9,11 @@ import { elanDe } from '../engine/elan';
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { initialNet, type BattleState } from './etat';
+import { initialNet } from './etat';
+import { type BattleState } from './etatDeBataille';
 import { openAttackCascade } from './combat/attaque';
 import { fenetreDeDefense } from './fenetreDeDefense';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { seedBattleRng } from './battleRng';
 import { avanceEtapeCascade } from './cascade.testkit';
 import { fenetreDAttaque } from './fenetreDAttaque';
@@ -22,7 +23,7 @@ import { itemFromTrappingById } from '../engine/items/gabarit';
 import { weaponFromItem } from '../engine/items/lots';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { blessuresSurLeProfil, blessuresDeBase, distraitDeTest } from '../engine/combattantDeTest.testkit';
-import type { AttackResult } from '../engine/combat';
+import type { AttackResult } from '../engine/modeDeCombat';
 import type { FaitApplique } from '../engine/faits';
 import type { Combatant, HitLocation, Weapon } from '../engine/types';
 import { MANQUE_DE_TEST, TOUCHE_DE_TEST } from '../engine/journal.testkit';
@@ -167,12 +168,12 @@ describe('la prévision d’attaque est ce que la validation applique', () => {
     expect(applique).toEqual(annonces(faits, false));
   });
 
-  it('le vainqueur Distrait ne gagne rien, mais son gain du Round est marqué (LDB 10 l.362)', () => {
+  it('le vainqueur Distrait ne gagne rien, et le Round le lui compte (LDB 10 l.362 ; LDB 14 l.217)', () => {
     poserLAttaque(hardi({ activeEffects: [distraitDeTest(1)] }), brute(), TOUCHE);
     const { faits, applique } = preverPuisValider();
     expect(faits.some((f) => f.genre === 'avantage' && f.cible === 'h1'), 'aucun Avantage gagné').toBe(false);
     expect(applique.avantage.h1).toBeUndefined();
-    expect(g().battle!.combatants.find((c) => c.id === 'h1')!.gainedAdvThisRound).toBe(true);
+    expect(g().battle!.combatants.find((c) => c.id === 'h1')!.gainedAdvThisRound).toBeFalsy();
   });
 });
 

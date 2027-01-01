@@ -9,17 +9,19 @@ import { poserLEcranDeJsdom } from '../../../hotes/pions/ecranDeJsdom.testkit';
 import { sousLaCadence } from '../../../src/hote/cadence.testkit';
 import { stockageEnMemoire } from '../../../src/lib/stockage.testkit';
 import { AUTO_SLOT, ecrireLaSauvegarde, lireLaSauvegarde } from '../../../src/hote/sauvegardes';
-import { changer } from '../../../src/noyau/bandesDeJoueurs.testkit';
+import { changer, neGarderQue } from '../../../src/noyau/bandesDeJoueurs.testkit';
 import { BOURSE_TRAPPING_ID } from '../../../src/engine/bourse';
 import { bourseDeLaCompagnie, toBrass, type Jeu as Partie } from '../../../src/noyau';
+import type { Apercu } from '../../../src/hote/elements';
 import type { Bande } from '../livre';
+import { IA_EN_LIGNE } from './bandes.testkit';
 import { RESUMEE } from './resumee.testkit';
 
 const { jeu: JEU, partie } = RESUMEE;
 type Page = ReturnType<typeof enBande>;
-/** La bande de la faction `faction`, entrée dans la cité avec `hommes` recrues, ou toutes celles que sa bourse paie, les moins chères d'abord ou du seul métier `metier`. */
-function enBande(faction: Bande, hommes: number | 'tout', metier?: string, stockage = stockageEnMemoire()) {
-  const p = pageDeLaFaction(RESUMEE, stockage);
+/** La bande de la faction `faction`, entrée dans la cité avec `hommes` recrues, ou toutes celles que sa bourse paie, les moins chères d'abord ou du seul métier `metier`, à la graine `graine`. */
+function enBande(faction: Bande, hommes: number | 'tout', metier?: string, stockage = stockageEnMemoire(), graine = 1) {
+  const p = pageDeLaFaction(RESUMEE, stockage, () => graine);
   p.choisir(faction);
   p.prendreUnChef();
   p.engager(hommes, metier);
@@ -34,6 +36,7 @@ function sansLeSou(faction: Bande, reste: (cout: number) => number): Page {
   const cout = ceQueLaSemaineCoute(neuve);
   presser('Escape');
   const o = partie.recharger(lireLaSauvegarde(stockage, duGroupe, AUTO_SLOT)!);
+  neGarderQue(o.partie, { factions: [faction], ...IA_EN_LIGNE });
   changer(o.partie, ({ party }) => ({ party: party.map((h, i) => ({ ...h, items: h.items!.map((o) => (o.trappingId === BOURSE_TRAPPING_ID ? { ...o, money: { gold: 0, silver: 0, brass: i ? 0 : reste(cout) } } : o)) })) }));
   ecrireLaSauvegarde(stockage, duGroupe, AUTO_SLOT, partie.sauver(o, '2026-01-01T00:00:00.000Z'));
   o.partie.fermer();
@@ -43,13 +46,13 @@ const dans = (sel: string) => `${EN_SCENE} ${sel}`;
 const presser = (key: string) => document.body.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
 const missions = (p: Page) => p.tous(dans(':is(.gs-mission, .gs-groupe > b)')).map((e) => e.textContent);
 const bourse = (s: Partie) => toBrass(bourseDeLaCompagnie(s, s.compagnieDuGroupe));
-/** La somme que dit `texte` à sa fin (« 3 CO 4/6 »), en sous. */
+/** La somme que montrent les pièces de `texte`, en sous. */
 const sousDuTexte = (texte: string): number => {
-  const [, co, p, s] = /(?:(\d+)\sCO\s?)?(?:(\d+)\/(\d+|–))?$/.exec(texte.trim())!;
-  return (Number(co ?? 0) * 20 + Number(p ?? 0)) * 12 + (s && s !== '–' ? Number(s) : 0);
+  return [[/(\d+) couronne/, 240], [/(\d+) pistole/, 12], [/(\d+) sou/, 1]].reduce((m, [mot, sous]) => m + Number((mot as RegExp).exec(texte)?.[1] ?? 0) * (sous as number), 0);
 };
-/** Ce que la page préremplie de la semaine, ouverte sur `p`, annonce qu'elle coûte, en sous. */
-const ceQueLaSemaineCoute = (p: Page): number => sousDuTexte(p.$(dans('.gs-bourse small'))!.textContent!.split(' · ')[0]);
+/** Ce que la bourse de la page de la semaine, ouverte sur `p`, annonce au survol qu'elle coûte, en sous. */
+const ceQueLaSemaineCoute = (p: Page): number => (JSON.parse(p.$(dans('.gs-bourse'))!.dataset.apercu!) as Apercu).lignes!.filter((l) => l.valeur.startsWith('−'))
+  .reduce((n, { valeur }) => n + sousDuTexte(valeur), 0);
 /** Les comptes du bilan : ce que la bourse tenait, ses mouvements, ce qu'il en reste, en sous. */
 const comptes = (p: Page) => p.tous(dans('.gs-comptes tr')).map((tr) => ({ nom: tr.querySelector('th')!.textContent!, sous: (tr.classList.contains('depense') ? -1 : 1) * sousDuTexte(tr.querySelector('td')!.textContent!) }));
 /** Joue ce qui demande le joueur jusqu'au bilan ; rend ce que ces fenêtres ont montré. */
@@ -102,8 +105,9 @@ describe('la semaine de la bande (MyEdO/game#7875)', () => {
     expect([apres.gameTime, apres.interlude, bourse(apres), apres.lignesAuJournal]).toEqual([avant.gameTime, avant.interlude, bourse(avant), avant.lignesAuJournal]);
   }, 120_000);
 
-  it('Entrée passe la semaine d’un trait, puis le bilan dit l’occupation de chacun, et ses comptes tombent juste ; une semaine de sortie mène au même bilan, qui dit ce que le quartier pris a rapporté et à qui', () => {
-    const p = enBande('clan-eshin', 3, 'coureur-nocturne');
+  it('Entrée passe la semaine d’un trait, puis le bilan dit l’occupation de chacun, et ses comptes tombent juste ; une semaine de sortie mène au même bilan', () => {
+    const p = enBande('clan-eshin', 3, 'coureur-nocturne', undefined, 3);
+    neGarderQue(vi.mocked(partie.ouvrir).mock.results.slice(-1)[0].value.partie, { factions: ['clan-eshin'], ...IA_EN_LIGNE });
     const avant = p.gardee()!;
     presser('r');
     expect(missions(p), 'nul sans mission').not.toContain('Se reposer');
@@ -123,14 +127,15 @@ describe('la semaine de la bande (MyEdO/game#7875)', () => {
     const apres = p.gardee()!;
     expect([apres.tourDeCampagne!.numero, bourse(apres)], 'un tour, sa bourse').toEqual([avant.tourDeCampagne!.numero + 1, reste.sous]);
     presser('c');
-    p.clic('.gs-quartier[data-quartier="porte-sud"]');
+    p.clic('.gs-quartier.offert:not(.sien, .garde)');
     presser('Enter');
-    expect(jusquAuBilan(p), 'le quartier pris a son écran, avant le bilan').toContain('La porte Sud est à vous');
-    expect(comptes(p).find((l) => l.nom === 'La porte Sud')!.sous, 'ce qu’il rapporte se lit aux comptes').toBeGreaterThan(0);
+    jusquAuBilan(p);
+    const [lundi2, ...suite2] = comptes(p), reste2 = suite2.pop()!;
+    expect([lundi2.sous, suite2.reduce((n, l) => n + l.sous, lundi2.sous), p.gardee()!.tourDeCampagne!.numero]).toEqual([reste.sous, reste2.sous, avant.tourDeCampagne!.numero + 2]);
     p.clic(dans('[data-bilan-lu]'));
   }, 240_000);
 
-  it('qui la bourse ne paie pas s’annonce avant la semaine, hors du compte des prêts, et le bilan dit son départ', () => {
+  it('qui la bourse ne paie pas s’annonce avant la semaine, hors du compte des prêts, et le bilan dit son départ, puis ce que son quartier rapporte', () => {
     const p = sansLeSou('bande-de-mordheim', () => 0);
     presser('r');
     const annonces = p.tous(dans('.gs-pret p')).map((e) => e.textContent!);
@@ -138,7 +143,8 @@ describe('la semaine de la bande (MyEdO/game#7875)', () => {
     expect([noms?.split(/, | et /).length, annonces.some((x) => x.startsWith('Il manque ')), annonces.some((x) => x.includes('se battre'))], 'le chef reste seul : nul autre à compter').toEqual([2, true, false]);
     presser('Enter');
     jusquAuBilan(p);
-    expect(p.tous(dans('.gs-suivi .gs-puces > *')).map((e) => e.textContent!).filter((x) => x.includes('impayé')).length).toBe(noms!.split(/, | et /).length);
+    expect(p.tous(dans('.gs-suivi li')).map((e) => e.textContent!).filter((x) => x.includes('impayé')).length).toBe(noms!.split(/, | et /).length);
+    expect(comptes(p).find((l) => l.nom === 'La porte Sud')?.sous).toBeGreaterThan(0);
   }, 120_000);
 
   it('un seul s’en va impayé : les prêts se comptent parmi ceux qui restent', () => {

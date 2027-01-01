@@ -1,3 +1,4 @@
+import { stepDetail } from '../libellesDeJet';
 import { entreeDe } from '../../data/schemas/catalogue/catalogue';
 import type { Effect, Flow } from '../../data/schemas/defs-scenes/effets';
 import type { Get, Set as SetFn } from '../flowTypes';
@@ -5,7 +6,6 @@ import { harvestSizeOf, harvestYield, testsDeConservation, testsDeRecolte } from
 import { harvestProfileFor } from '../recolteDeLaCreature';
 import { flowFromEffects } from '../monde/flow';
 import { EMPTY_FLOW, testFlow } from '../../engine/flowCore';
-import { stepDetail } from '../rollSeam';
 import { combatStakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
 import { garanti } from '../../lib/garanti';
 import { t } from '../../i18n';

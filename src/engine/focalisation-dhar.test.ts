@@ -3,7 +3,9 @@
 import { expect, it } from 'vitest';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
-import { contrecoupsDuSort, coutDuPasDeSurincantation, focusSkillFor, lignesDuTestDeMagie } from './magic';
+import { contrecoupsDuSort } from './canauxDeMagie';
+import { coutDuPasDeSurincantation, lignesDuTestDeMagie } from './testDeMagie';
+import { focusSkillFor } from './magic';
 import type { Combatant } from './types';
 
 const cat = catalogueDuProcessus();

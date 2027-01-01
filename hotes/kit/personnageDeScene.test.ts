@@ -4,7 +4,7 @@ import { fixtureText } from '../../src/i18n/fixtureText';
 import { ligne, type Choix } from '../../src/hote/elements';
 import { tableDuLivre } from '../../src/hote/texteDuLivre';
 import type { DessinsDeLHote } from './elements';
-import { aLaSuite } from './ficheDeScene';
+import { aLaSuite } from './elementsDeScene';
 import { personnageDeScene, type PersonnageEnScene, type VueDuPersonnage } from './personnageDeScene';
 
 const DESSINS = { icone: () => ({ trace: '' }), paysage: () => '', fond: () => '', portrait: () => '', figurine: (id: string) => `<svg data-qui="${id}"></svg>` } as unknown as DessinsDeLHote;
@@ -47,7 +47,7 @@ it('un choix se lit en segments, et en lignes, chacune sa raison, dès qu’une 
   const valeur = (id: string, refus: string | null) => ({ type: 'bouton', id, ton: 'neutre', focus: false, libelle: id, detail: null, presse: id === 'ferme', refus, jeu: { type: 'fenetreChoisir', args: [id] } });
   const lu = (refus: string | null) => {
     const choix = { type: 'choix', id: 'batiment', ton: 'neutre', libelle: 'Structure à bâtir', focus: false, refus: null, valeurs: [valeur('ferme', null), valeur('port', refus)] } as unknown as Choix;
-    const page = Object.assign(document.createElement('div'), { innerHTML: aLaSuite([choix]) });
+    const page = Object.assign(document.createElement('div'), { innerHTML: aLaSuite([choix], DESSINS) });
     return [page.querySelectorAll('.gs-modes > button').length, [...page.querySelectorAll<HTMLElement>('.gs-ligne')].map((b) => [b.textContent, b.getAttribute('aria-pressed'), b.getAttribute('aria-disabled'), b.dataset.bulle])];
   };
   expect(lu(null)).toEqual([2, []]);
@@ -55,6 +55,6 @@ it('un choix se lit en segments, et en lignes, chacune sa raison, dès qu’une 
 });
 
 it('une ligne du livre garde sa table et ses paragraphes au dossier (MyEdO/game#7801)', () => {
-  const page = Object.assign(document.createElement('div'), { innerHTML: aLaSuite([ligne('regle', fixtureText('Avant la table.\n\n| 1d10 | Effet |\n| --- | --- |\n| 1–5 | Rien |'))], tableDuLivre) });
+  const page = Object.assign(document.createElement('div'), { innerHTML: aLaSuite([ligne('regle', fixtureText('Avant la table.\n\n| 1d10 | Effet |\n| --- | --- |\n| 1–5 | Rien |'))], { ...DESSINS, table: tableDuLivre }) });
   expect([[...page.querySelectorAll('th, td')].map((c) => c.textContent), page.querySelector('p')!.textContent, page.textContent!.includes('|')]).toEqual([['1d10', 'Effet', '1–5', 'Rien'], 'Avant la table.', false]);
 });

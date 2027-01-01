@@ -126,6 +126,11 @@ function collectOps(flow: Flow): GameOp[] {
 }
 
 describe('humanize — registre JOUEUR', () => {
+  it('ce qu’un choix de scène note pour elle seule ne se dit pas', () => {
+    const drapeau: Flow = { kind: 'effet', effet: { type: 'setFlag', flag: 'porte-ouverte', value: true } } as Flow;
+    expect(humanizeFlowSentence(drapeau, AUCUN_ETAT, CAT)).toBe('');
+  });
+
   it('rend le rider du Domaine du Feu en phrase lisible (sans →, sans NON(, sans id brut)', () => {
     const feu = domains.find((d) => d.id === 'feu')!;
     const phrase = humanizeFlowSentence(feu.effects![0].flow as Flow, AUCUN_ETAT, CAT);

@@ -4,7 +4,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { PASSE } from './laissezPasser.testkit';
-import { JEU_DE_TEST_5E, catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
 import { applyCast } from './combat/resolutionDuSort';
 import { castTargetBlock, ciblesDeLIncantation } from './combat/incantation';
@@ -17,10 +17,9 @@ import { avecLaPosition } from './compagnies';
 import { faitsDuLieu } from './faitsDuLieu';
 import { entiteConnue } from './visionDuGroupe';
 import { poserLObjet, refusDeRamasserHorsCombat } from './objetsAuSol';
-import { emptyScene } from './monde/scene';
 import { casesDeLaZdE } from './monde/zones';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
-import { ouvrirLeRepos } from './restFlow';
+import { ouvrirLeRepos } from './ouvertureDuRepos';
 import { deDeCombat, franchirLeRound, lancerLeRoundDu } from './ouvertureDuTour.testkit';
 import { carteEcrite } from './worldMap';
 import { purgeClockEffects } from './entretien/horloge';
@@ -36,7 +35,9 @@ import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { trappingDuCatalogue } from '../engine/items/naissance';
 import { prendreEnMain } from '../engine/items/reception';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
-import { castBlockedBy, lignesDuTestDeMagie, type CastResult } from '../engine/magic';
+import { castBlockedBy } from '../engine/canauxDeMagie';
+import { lignesDuTestDeMagie } from '../engine/testDeMagie';
+import { type CastResult } from '../engine/magic';
 import { fixtureText } from '../i18n/fixtureText';
 import { skillDRBonus } from '../engine/drDuPorteur.testkit';
 import { apercoit } from '../engine/perception';
@@ -47,6 +48,8 @@ import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { objetsDuSort } from '../engine/objetsDuSort';
 import { drFixe } from '../engine/tests.testkit';
 import type { Combatant, ItemInstance } from '../engine/types';
+import { poserLInventaire } from '../engine/items/pose';
+import { emptyScene } from './monde/sceneNeuve';
 
 const jet = (over: Partial<CastResult> = {}): CastResult => ({ cast: true, roll: 42, target: 80, sl: drFixe(0), isCritical: false, isFumble: false, niRequired: 0, ...over });
 const objet = (id: string, over: Partial<ItemInstance> = {}): ItemInstance => ({ ...itemFromTrappingById(id, idsDeTest)!, uid: id, ...over });
@@ -57,7 +60,7 @@ const pion = (id: string, camp: Combatant['camp'], x: number, items: ItemInstanc
 };
 /** Le banc du cœur 5e, `tous` au groupe, ou en combat, la main au premier. */
 function ouvrir(tous: Combatant[], enCombat = false): Banc {
-  const banc = ouvrirLeBanc({ catalogue: catalogueDuJeu5e(), ...{ jeu: JEU_DE_TEST_5E }, desFixes: true });
+  const banc = ouvrirLeBanc({ catalogue: catalogueDuJeu5e(), desFixes: true });
   const order = tous.map((c) => c.id);
   banc.setState({
     mode: enCombat ? 'battle' : 'exploration', scene: { ...emptyScene('scene-test', 40, 11), metresPerTile: 1 }, gameTime: 720, journal: [], pendingCascade: null, partyPos: { x: 0, y: 5 },
@@ -72,7 +75,7 @@ const lu = (banc: Banc, id: string): Combatant => {
   const s = banc.getState();
   return (s.battle?.combatants ?? s.party).find((c) => c.id === id)!;
 };
-const biens = (banc: Banc, id: string): ItemInstance[] => lu(banc, id).items ?? [];
+const biens = (banc: Banc, id: string): readonly ItemInstance[] => lu(banc, id).items ?? [];
 /** Le Sort `id` du mage, son effet au choix `option` retenu. */
 const sort = (banc: Banc, id: string, option?: string) => effectiveSpellOf({ spellId: id, effetAuChoix: option } as Parameters<typeof effectiveSpellOf>[0], lu(banc, 'mage'), banc.getState().catalogue)!;
 /** `id` lancé par le mage sur `cible`, son effet `option`, l'objet `vise` ; l'étape de choix ouverte prend `choix`. */
@@ -483,13 +486,22 @@ describe('la magie des objets éteinte, le Contre-sort armé', () => {
     expect(jouer(3)).toEqual(['degrade', undefined]);
     expect(jouer(10)).toEqual(['degrade', true]);
   });
+  it('une lanterne reçue puis prise en main éclaire ; une ration prise en main ne s’emploie pas : LDB 74 l.43', () => {
+    const banc = ouvrir([pion('mage', 'groupe', 0)]);
+    const tenir = (id: string) => {
+      applyOps(lu(banc, 'mage'), [{ op: 'giveTrapping', objet: { id } }, { op: 'prendreEnMain' }] as GameOp[], { auteurId: null, catalogue: banc.getState().catalogue, idNeuf: idsDeTest });
+      return biens(banc, 'mage').find((i) => i.trappingId === id)?.equipped;
+    };
+    expect([tenir('lanterne'), !!tenir('ration')]).toEqual([true, false]);
+  });
   it('« Appât » attire à chaque Round qui rate son Calme vers celui qui tient l’objet, où qu’il soit passé : PDTC 27 l.15', () => {
     const jouer = (de: number, passe = false) => {
       const banc = ouvrir([pion('mage', 'groupe', 0, [objet('ration')]), pion('ami', 'groupe', 20), pion('e', 'ennemis', 9), pion('loup', 'ennemis', 5, [], { traits: [{ id: 'bestial' }] })], true);
       lancer(banc, 'mage', 'appat', { vise: 'ration' });
       if (passe) {
-        const [ration] = lu(banc, 'mage').items!.splice(0, 1);
-        lu(banc, 'ami').items = [ration];
+        const [ration, ...reste] = lu(banc, 'mage').items!;
+        poserLInventaire(lu(banc, 'mage'), reste);
+        poserLInventaire(lu(banc, 'ami'), [ration]);
       }
       deDeCombat(de);
       franchirLeRound(banc, ['e', 'mage', 'ami', 'loup']);

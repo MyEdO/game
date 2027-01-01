@@ -3,10 +3,12 @@ import { expect, it } from 'vitest';
 import { composer } from '../data/schemas/catalogue/catalogue';
 import { AUX_ARMES_DE_TEST, REGLES_DES_FLUX } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { blesseDeTest } from './combattantDeTest.testkit';
-import { basculerHorsDeCombat, loseWounds } from './conditions';
+import { basculerHorsDeCombat } from './poseDesEtats';
+import { loseWounds } from './conditions';
 import { aucunDe } from './dice.testkit';
 import { raisonDeModeDeSoin, resolveWoundsHeal } from './healing';
 import { carryOverState, compteursDeRencontreRemis, entreeEnRencontre } from './persistence';
+import { poserLesBlessures } from './characteristics';
 
 const livre = { 'reglesOptionnelles.json': REGLES_DES_FLUX };
 const cat = composer(livre, { coeur: '5e', regles: {} });
@@ -22,7 +24,7 @@ it('CRB 038 l.17 — une scène et un combat sans perte ne rendent pas le jet', 
 
 it('un patient à ses Blessures pleines n’a rien à traiter par l’acte des Blessures', () => {
   const c = patient();
-  c.wounds.current = c.wounds.max;
+  poserLesBlessures(c, { ...c.wounds, current: c.wounds.max });
   expect(raisonDeModeDeSoin(c, 'blessures', cat)).toEqual({ motif: 'rienATraiter', acte: 'blessures' });
 });
 
@@ -32,7 +34,7 @@ it('CRB 038 l.17 — un seul jet pour tous les coups, un nouveau après une chut
   loseWounds(c, 1, null, [], 'sans', cat);
   expect(raisonDeModeDeSoin(c, 'blessures', cat)).toBeNull();
   resolveWoundsHeal(c, 3, -1, false, auxDes(aucunDe, cat), 0, { test: 'guerison', bandages: false, roll: 61 }, cat);
-  basculerHorsDeCombat(c, null, () => { c.wounds.current--; }, cat);
+  basculerHorsDeCombat(c, null, () => poserLesBlessures(c, { ...c.wounds, current: c.wounds.current - 1 }), cat);
   expect(c.soinRencontreUtilise).toBe(true);
   const sorti = { ...h, ...carryOverState(c, [], cat) };
   expect(sorti.perteDePBDansLaRencontre).toBeUndefined();

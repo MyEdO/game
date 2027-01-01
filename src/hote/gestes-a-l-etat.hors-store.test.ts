@@ -21,14 +21,15 @@ import {
   type JeuDuNoyau,
   type Partie,
 } from '../noyau/index';
+import { noyauDe } from '../noyau/banc.testkit';
 import { auContact, heroDuDuel } from '../noyau/combatDeTest.testkit';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { fenetreADessiner, type ArgumentDuGeste } from './gestes';
-import { proprietaireDeLaFenetre } from './projection';
+import { proprietaireDeLaFenetre } from './formesDeLaProjection';
 import { t } from '../i18n';
 import { nouvelEntete, ouvrirLaPartie } from './partieDeTest';
 import { projeter, rendreLaVue } from '../../hotes/texte/vue';
-import { choixDePaieOuverts } from '../noyau/shipCrew';
+import { choixDePaieOuverts } from '../noyau/conseilDeBord';
 import { dayIndex, joursParSemaine } from '../engine/clock';
 import { jaugeDuMoral, payChoices } from '../engine/crewMorale';
 import { facteurDeLaJauge } from '../engine/jauges';
@@ -46,7 +47,7 @@ const CATALOGUE = catalogueDeLaPartie([]);
 function auDebutDuRound<T>(faire: (etat: JeuDuNoyau) => T): T {
   const { partie } = ouvrirLaPartie(CATALOGUE, contenuDuCommun, nouvelEntete(CATALOGUE, 'dome', { graine: 7 }), () => {});
   try {
-    return faire(partie.etat());
+    return faire(noyauDe(partie));
   } finally {
     partie.fermer();
   }

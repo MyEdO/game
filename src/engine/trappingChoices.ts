@@ -92,11 +92,6 @@ function emplacement(ref: BrancheDeDotation | ObjetMagiqueOffert, chemin: readon
   return undefined;
 }
 
-/** `ref` est-elle un emplacement de dotation (sinon une ref concrète) ? */
-export function estEmplacementDeDotation(ref: TrappingRef): boolean {
-  return emplacement(ref, []) !== undefined;
-}
-
 /** L'emplacement que porte la branche `j` d'un `{pick, of}`, s'il y en a un. */
 export function sousEmplacement(e: EmplacementABranches, j: number): EmplacementDeDotation | undefined {
   const branche = e.ref.of[j];

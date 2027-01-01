@@ -14,19 +14,21 @@ import { mountUp } from './mount';
 import { selectedAttackOption } from './combatManeuvers';
 import { refusDAttaque } from './targetingModes';
 import { createHero } from '../engine/character';
-import { poserLEtat, projeterLesEtats } from '../engine/conditions';
+import { poserLEtat } from '../engine/poseDesEtats';
+import { projeterLesEtats } from '../engine/conditions';
 import { disengageFrom, engage, isEngaged } from '../engine/engagement';
-import { testScene } from '../scenes/test-fixture';
-import type { AttackResult } from '../engine/combat';
+import { testScene } from '../scenes/scene.testkit';
+import type { AttackResult } from '../engine/modeDeCombat';
 import type { Combatant } from '../engine/types';
 import { reluDans } from './combatDeTest.testkit';
 import { chooseEnemyAction } from './monde/ai';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { emptyScene } from './monde/scene';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Weapon } from '../engine/types';
 import { draineCascade } from './cascade.testkit';
 import { PASSE } from './laissezPasser.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
+import { emptyScene } from './monde/sceneNeuve';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) }); });
@@ -198,6 +200,7 @@ describe('Le verrou de l’Engagement aux deux cœurs, l’Allonge au 5e (LDB 13
     const [m, r, h2, h1] = [mk('m', 'ennemis', 10, 10), mk('r', 'ennemis', 10, 10), mk('h2', 'groupe', 10, 11), mk('h1', 'groupe', 11, 10)];
     mountUp(r, m, []);
     engage(m, h1);
+    m.traits = [{ id: 'bestial' }]; // sans langage, elle ne dicte rien à qui la craint. LDB 85 l.57
     for (const h of [h1, h2]) h.psychState = [{ type: 'peur', sourceId: 'm', indice: 1 }] as never; // déjà intimidés : la frappe est le meilleur geste
     const b = arene(cat, [m, r, h2, h1]);
     runEnemyAI(b.getState, b.setState, 'm');
@@ -241,7 +244,7 @@ describe('Frappe Mortelle de Taille : une chaîne par Tour, nouée de touche en 
     heros.forEach((h, i) => {
       h.pos = [{ x: 9, y: 10 }, { x: 12, y: 10 }, { x: 10, y: 9 }][i];
       projeterLesEtats(h, [{ id: 'surpris', value: 1 }]);
-      h.wounds = blessuresDeBase(60, 60, h);
+      poserLesBlessures(h, blessuresDeBase(60, 60, h));
       h.armour = { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 };
     });
     aSonTour(ennemi);
@@ -297,7 +300,7 @@ describe('Frappe Mortelle de Taille : une chaîne par Tour, nouée de touche en 
     [h1, h2, h3, h4].forEach((h, i) => {
       h.pos = [{ x: 9, y: 10 }, { x: 11, y: 10 }, { x: 21, y: 10 }, { x: 19, y: 10 }][i];
       projeterLesEtats(h, [{ id: 'surpris', value: 1 }]);
-      h.wounds = blessuresDeBase(60, 60, h);
+      poserLesBlessures(h, blessuresDeBase(60, 60, h));
       h.armour = { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 };
     });
     aSonTour(g1);

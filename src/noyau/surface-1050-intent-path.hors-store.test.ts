@@ -14,7 +14,8 @@
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { initialNet, type BattleState } from './etat';
+import { initialNet } from './etat';
+import { type BattleState } from './etatDeBataille';
 import { initialFields } from './stateFields';
 import { appliquerLIntentionDUnSiege } from './intentionsDeSiege';
 import { seedBattleRng } from './battleRng';
@@ -24,7 +25,7 @@ import { cascadeDeTest, TESTE_DE_TEST } from './cascade.testkit';
 import { applyOups } from './combat/oups';
 import { fixtureText } from '../i18n/fixtureText';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
-import { cliquerSurLeCombattant } from './combatOrParty';
+import { cliquerSurLeCombattant } from './combatOrParty.testkit';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 import { drFixe } from '../engine/tests.testkit';
 import { oppositionEnCours, rangeeOpposee, validerLeSortOppose } from './oppositionAuSort.testkit';

@@ -1,5 +1,4 @@
 /** La cour du relais où l'on arrive, au crépuscule, derrière l'enceinte du lieu. MyEdO/game#4411, #5236. */
-import { sapins, tirage } from './dessinsDuTrajet';
 
 export type Enceinte = 'aucune' | 'palissade' | 'rempart';
 
@@ -26,9 +25,11 @@ export function decorDeLArrivee(enceinte: Enceinte): string {
 }
 
 /** Ciel du soir, cour et voitures à l’arrêt du dessin de voyage/voyage.js (#4411). */
-const collines = (y: number, amp: number, fill: string, seed = 1, w = 1707) => { const r = tirage(seed); let d = `M0 ${y}`; let x = 0; while (x < w) { const dx = 160 + r() * 240; d += `Q${x + dx / 2} ${y - amp * (0.4 + r())} ${x + dx} ${y - amp * r() * .4}`; x += dx; } return `<path d="${d}L${w} 780L0 780z" fill="${fill}"/>`; };
-const etoiles = (n: number, hmax = 420, seed = 7) => { const r = tirage(seed); let s = ''; for (let i = 0; i < n; i++) s += `<circle cx="${r() * 1707}" cy="${r() * hmax}" r="${0.4 + r() * 0.9}" opacity="${0.3 + r() * 0.6}"/>`; return `<g fill="#fff">${s}</g>`; };
-const nuages = (n: number, y0: number, y1: number, fill: string, seed = 5) => { const r = tirage(seed); let s = ''; for (let i = 0; i < n; i++) { const x = r() * 1707, y = y0 + r() * (y1 - y0), w = 120 + r() * 260; s += `<ellipse cx="${x}" cy="${y}" rx="${w}" ry="${5 + r() * 9}" opacity="${0.25 + r() * 0.4}"/>`; } return `<g fill="${fill}">${s}</g>`; };
+const rng = (seed: number) => () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
+const sapins = (x0: number, x1: number, y: number, h: number, fill: string, seed = 1, pas = 26) => { const r = rng(seed); let s = ''; for (let x = x0; x < x1; x += pas * (0.6 + r() * 0.8)) { const hh = h * (0.55 + r() * 0.6), w = hh * 0.36; s += `<path d="M${x} ${y - hh}l${w * .45} ${hh * .3}h-${w * .2}l${w * .5} ${hh * .3}h-${w * .25}l${w * .55} ${hh * .4}h-${w * 2.1}l${w * .55}-${hh * .4}h-${w * .25}l${w * .5}-${hh * .3}h-${w * .2}z"/>`; } return `<g fill="${fill}">${s}</g>`; };
+const collines = (y: number, amp: number, fill: string, seed = 1, w = 1707) => { const r = rng(seed); let d = `M0 ${y}`; let x = 0; while (x < w) { const dx = 160 + r() * 240; d += `Q${x + dx / 2} ${y - amp * (0.4 + r())} ${x + dx} ${y - amp * r() * .4}`; x += dx; } return `<path d="${d}L${w} 780L0 780z" fill="${fill}"/>`; };
+const etoiles = (n: number, hmax = 420, seed = 7) => { const r = rng(seed); let s = ''; for (let i = 0; i < n; i++) s += `<circle cx="${r() * 1707}" cy="${r() * hmax}" r="${0.4 + r() * 0.9}" opacity="${0.3 + r() * 0.6}"/>`; return `<g fill="#fff">${s}</g>`; };
+const nuages = (n: number, y0: number, y1: number, fill: string, seed = 5) => { const r = rng(seed); let s = ''; for (let i = 0; i < n; i++) { const x = r() * 1707, y = y0 + r() * (y1 - y0), w = 120 + r() * 260; s += `<ellipse cx="${x}" cy="${y}" rx="${w}" ry="${5 + r() * 9}" opacity="${0.25 + r() * 0.4}"/>`; } return `<g fill="${fill}">${s}</g>`; };
 const ciel = (horizon = 520) => { const c = ['#141a3f', '#3b3568', '#8a5f86', '#e9a063']; return `<defs><linearGradient id="ciel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c[0]}"/><stop offset=".45" stop-color="${c[1]}"/><stop offset=".8" stop-color="${c[2]}"/><stop offset="1" stop-color="${c[3]}"/></linearGradient><radialGradient id="halo"><stop offset="0" stop-color="#ffe0a0" stop-opacity=".95"/><stop offset=".25" stop-color="#ffc878" stop-opacity=".5"/><stop offset="1" stop-color="#ffb060" stop-opacity="0"/></radialGradient></defs><rect width="1707" height="${horizon + 20}" fill="url(#ciel)"/>`; };
 const diligence = (x: number, y: number, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})">
     <g fill="#07050a"><rect x="0" y="-150" width="200" height="118" rx="10"/><rect x="18" y="-172" width="44" height="24"/><rect x="74" y="-166" width="50" height="18"/><rect x="134" y="-178" width="34" height="30"/><path d="M-6 -152h212v10H-6z"/>
@@ -40,8 +41,8 @@ const diligence = (x: number, y: number, s = 1) => `<g transform="translate(${x}
 const cheval = (x: number, y: number, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})" fill="#07050a"><path d="M10 -70c20-14 70-12 96-4l22-30c8-10 22-8 26 2l10 22-14 8-12-8-10 30c-2 22-10 30-20 34l4 46h-10l-10-42H52l-12 42H30l6-48c-14-6-22-20-22-34L4 -40z"/><path d="M12 -68c-10 10-12 30-8 48l8-4c-2-14 2-26 8-34z"/><path d="M40 -30l-16 60h9l18-52zM104 -28l22 56h-9l-22-46z"/></g>`;
 const relais = (enceinte: Enceinte) => {
   const fen = (x: number, y: number, w = 22, h = 22, c = '#f1c56a') => `<g><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/><path d="M${x + w / 2} ${y}v${h}M${x} ${y + h / 2}h${w}" stroke="#1a1016" stroke-width="2"/></g>`;
-  const toits = (() => { const r = tirage(12); let s = ''; for (let x = -20; x < 1730; x += 60 + r() * 70) { const w = 70 + r() * 80, h = 60 + r() * 90, y = 500 - h; s += `<path d="M${x} 520V${y + 30}l${w / 2}-${30 + r() * 20} ${w / 2} ${30}V520z"/>`; if (r() > .5) s += `<rect x="${x + w * .6}" y="${y - 6}" width="10" height="30"/>`; } return s; })();
-  const lum = (() => { const r = tirage(31); let s = ''; for (let i = 0; i < 46; i++) { const x = r() * 1707, y = 420 + r() * 80; if (x > 430 && x < 1260) continue; s += `<rect x="${x}" y="${y}" width="9" height="12" fill="#d9a44e" opacity="${.5 + r() * .5}"/>`; } return s; })();
+  const toits = (() => { const r = rng(12); let s = ''; for (let x = -20; x < 1730; x += 60 + r() * 70) { const w = 70 + r() * 80, h = 60 + r() * 90, y = 500 - h; s += `<path d="M${x} 520V${y + 30}l${w / 2}-${30 + r() * 20} ${w / 2} ${30}V520z"/>`; if (r() > .5) s += `<rect x="${x + w * .6}" y="${y - 6}" width="10" height="30"/>`; } return s; })();
+  const lum = (() => { const r = rng(31); let s = ''; for (let i = 0; i < 46; i++) { const x = r() * 1707, y = 420 + r() * 80; if (x > 430 && x < 1260) continue; s += `<rect x="${x}" y="${y}" width="9" height="12" fill="#d9a44e" opacity="${.5 + r() * .5}"/>`; } return s; })();
   const ENCEINTES = {
     rempart: `<g fill="#2a2038">${toits}</g>${lum}
     <g fill="#1d1626"><rect x="0" y="430" width="1707" height="110"/><path d="M0 430h1707v-8H0z"/>${Array.from({ length: 44 }, (_, i) => `<rect x="${i * 40}" y="412" width="22" height="12"/>`).join('')}

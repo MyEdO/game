@@ -7,8 +7,9 @@ import type { Combatant, Weapon, ItemInstance } from '../../engine/types';
 import { journaliser } from '../combatLog';
 import { t as tr } from '../../i18n';
 import { entreeDeFait } from '../../engine/faits';
-import { belowMinRangeBand, armeDeMainPrincipale } from '../../engine/combat';
-import type { AttackResult } from '../../engine/combat';
+import { belowMinRangeBand } from '../../engine/toucheResolue';
+import { armeDeMainPrincipale } from '../../engine/combat';
+import type { AttackResult } from '../../engine/modeDeCombat';
 import { resolveQualities } from '../../engine/qualities/dispatch';
 import type { LaissezPasser } from '../../engine/actesReconnus';
 import type { OpsCtx } from '../../engine/ops/contexte';
@@ -18,7 +19,7 @@ import { touchActors } from '../combatOrParty';
 import { campOf } from '../../engine/relations';
 import { loadRegister, objetSourceDeLArme } from '../../engine/weaponLoad';
 import { porteeDeTir } from '../../engine/items/munitions';
-import { isOutOfAction } from '../../engine/conditions';
+import { isOutOfAction } from '../../engine/poseDesEtats';
 import { attaqueDeCle } from '../../engine/creatureAttacks';
 import type { CreatureAttack } from '../../engine/creatureAttacks';
 import { consumeActiveFlag, hasActiveFlag } from '../../engine/activeFlags';
@@ -46,11 +47,18 @@ import { confierLaSuite } from '../effets/suites';
 import { payerDeLaReserve } from '../effets/ops';
 import { MAIN_RENDUE } from '../effets/marche';
 import { destinEnAttente } from './hitModifiers';
-import { poserLeDelai, resolveManeuver, avantageDebite, offreDeManoeuvre } from '../combatManeuvers';
+import { poserLeDelai, avantageDebite, offreDeManoeuvre } from '../effetsDeManoeuvre';
+import { resolveManeuver } from '../combatManeuvers';
 import { pushChoice } from '../rollSeam';
 import type { EntreeDuJournal } from '../../engine/journal';
 import { estLeCoupDe } from './critique';
-import { applyOups, defenderFumbled } from './oups';
+import { applyOups, contexteDeLOups, OUPS, defenderFumbled } from './oups';
+import { regleActive } from '../../data/schemas/catalogue/catalogue';
+import { crochetDuSol } from '../objetsAuSol';
+import { laisseUnObjet } from '../../engine/items/lacher';
+import { fixeeALaMain } from '../../engine/items/naissance';
+import { applyOps } from '../../engine/ops';
+import { bus, EVT } from '../bus';
 import { checkBattleOver } from './finDeCombat';
 import { attackerFumbled } from './focalisation';
 import { servirLeTir, suivreLaManoeuvreOfferte } from './gratuites';
@@ -71,8 +79,24 @@ export function ecrireLaMaladresse(get: Get, set: SetFn, porteur: Combatant, arm
   if (apresCoup && !apresCoup.suivant.maladresseDecidee && proposerDAnnulerLaMaladresse(get, set, porteur, arme, { ...apresCoup.suivant, depuis: apresCoup.temps, maladresseDecidee: true })) return true;
   const deLAlea = maladresseDeLAlea(get(), porteur);
   if (deLAlea) jouerSurChacun(get, set, [porteur], { kind: 'effet', effet: { type: 'ops', on: 'target', ops: deLAlea.ops } }, deLAlea.source); // ADE II 29 l.209
-  if (estATirer(maladresse) && maladresse.tableau === 'oups' && maladresseAuPassage(get, set, porteur)) return false;
+  if (estATirer(maladresse) && maladresse.tableau === 'oups' && (maladresseAuPassage(get, set, porteur) || (!maladresse.nomme && armeLacheeParMaladresse(get, set, porteur, arme)))) return false;
   return applyOups(get, set, porteur, arme, maladresse, new Map(), suivant) === MAIN_RENDUE;
+}
+
+/** Sous le réglage `arme-lachee`, `porteur` lâche au sol l'arme `arme` de sa Maladresse (op `disarm`) ; `false` hors du
+ *  réglage, ou sans arme qui laisse un objet à ramasser (`laisseUnObjet`) ni que la main fixe (`fixeeALaMain`) : le Tableau
+ *  se tire. CRB 036 l.80 ; ADE II 12 l.93 */
+function armeLacheeParMaladresse(get: Get, set: SetFn, porteur: Combatant, arme: Weapon): boolean {
+  const cat = get().catalogue;
+  if (regleActive('combat-maladresse', cat) !== 'arme-lachee') return false;
+  const sol = crochetDuSol(get, set);
+  const tenue = porteur.weapons.find((w) => w.uid !== undefined && w.uid === arme.uid);
+  if (!porteur.pos || !tenue || !laisseUnObjet(porteur, tenue) || fixeeALaMain(porteur, tenue, sol.resolveTrapping, cat)) return false;
+  const faits = applyOps(porteur, [{ op: 'disarm' }], { ...contexteDeLOups(get().forgerUnId, cat), armeVisee: tenue, ...sol });
+  journaliser(get, set, faits, 'information', { actorId: porteur.id, entite: OUPS });
+  set(touchActors(get()));
+  bus.emit(EVT.SCENE_DIRTY);
+  return true;
 }
 
 /** La Qualité connue et chargée de `objet` qui annule une Maladresse ou un raté. DPG 34 l.383 */
@@ -184,5 +208,5 @@ export function jouerLaManoeuvreSansTest(get: Get, set: SetFn, passe: LaissezPas
 /** Le crochet d'`applyOps` qui JOUE l'op `oups` (`OpsCtx.onOups`) : la Maladresse de `cible` à l'arme de sa main principale, au
  *  d100 du Test manqué. HEPG 30 l.17 ; LDB 14 l.19 */
 export function crochetDeLOups(get: Get, set: SetFn): Required<Pick<OpsCtx, 'onOups'>> {
-  return { onOups: (cible, jetDuTest) => { ecrireLaMaladresse(get, set, cible, armeDeMainPrincipale(cible, get().catalogue), { tableau: 'oups', jetDuTest }); return []; } };
+  return { onOups: (cible, jetDuTest) => { ecrireLaMaladresse(get, set, cible, armeDeMainPrincipale(cible, get().catalogue), { tableau: 'oups', jetDuTest, nomme: true }); return []; } };
 }

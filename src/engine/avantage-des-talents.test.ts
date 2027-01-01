@@ -9,14 +9,15 @@ import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { acquerirTalent, refusDeLaPrise } from './acquisitionTalents';
 import { combattantDeTest } from './combattantDeTest.testkit';
-import { sourcesDAvantage, type SujetDAvantage } from './conditions';
+import { sourcesDAvantage, type SujetDAvantage } from './porteeDUnTest';
 import { drDuPorteur } from './apportsDeLaFiche';
 import { caracDeProfil } from './characteristics';
 import {
   effectiveTalents,
   ligneTestsEnVigueur,
 } from './talentsPossedes';
-import { avecSource, cibleDuTest, jeterLeDe, probabiliteDeReussite } from './tests';
+import { avecSource, cibleDuTest, jeterLeDe } from './tests';
+import { probabiliteDeReussite } from './probabilitesDeTest';
 import { sommeDesModificateursDR, type Combatant, type LigneDeSource } from './types';
 import { talentTestSLBonus } from './drDuPorteur.testkit';
 
@@ -91,7 +92,7 @@ describe('le match d’un Talent qui donne l’Avantage (CRB 021)', () => {
     expect(sourcesDAvantage(c, sujet, () => false, cat)).toEqual([]);
     const { toute, reussite } = drDuPorteur(c, { teste: sujet }, false, {}, cat);
     expect([talentTestSLBonus(c, sujet, () => false, cat), sommeDesModificateursDR([...toute, ...reussite])]).toEqual([dr, dr]);
-    expect(ligneTestsEnVigueur(entreeDe('talents', 'au-dr', cat)!, cat)).toEqual(dr ? def.test : null);
+    expect(ligneTestsEnVigueur(entreeDe('talents', 'au-dr', cat)!, cat)).toEqual(dr ? def.test : undefined);
   });
 });
 

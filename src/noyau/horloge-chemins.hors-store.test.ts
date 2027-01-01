@@ -10,12 +10,12 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { applyEffects } from './effets/effets';
 import { flowFromEffects } from './monde/flow';
-import { emptyScene, type Scene } from './monde/scene';
+import { type Scene } from './monde/scene';
 import type { WorldMap } from './worldMap';
 import { seedBattleRng } from './battleRng';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { createHero, skillCharacteristicById } from '../engine/character';
-import { creditBourse } from './bourseFlow';
+import { verserEnBourse } from './bourse.testkit';
 import { buildScene } from './mapSpec';
 import { fixtureText } from '../i18n/fixtureText';
 import { campaignStart, MINUTES_PER_DAY, minutesUntilNext } from '../engine/clock';
@@ -28,6 +28,7 @@ import { draineCascade, draineEtapes } from './cascade.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { avecLaPosition } from './compagnies';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -102,7 +103,7 @@ describe('l’horloge des chemins réels tire l’échéancier (#668)', () => {
     get().fixerLeGroupe([gunnar, passager]);
     get().chargerLeProjet({ scenes: [quai('quai-a'), quai('quai-b')], entryId: 'quai-a', worldMap: reik, projet: null });
     set({ travelPlan: null, pendingRest: null, pendingCascade: null, travelRecap: null, journal: [], flags: {}, scheduledEffects: [] });
-    creditBourse(get, set, gunnar.id, { gold: 500, silver: 0, brass: 0 });
+    verserEnBourse(get, set, gunnar.id, { gold: 500, silver: 0, brass: 0 });
     const t0 = armeLEcheance();
     get().partirEnVoyage('r-reik', 'barge-fluviale', { cadence: 'jourParJour' });
     const exposes = draineEtapes(get, 80, (etape) => (etape.kind === 'contagion' ? 1 : undefined))

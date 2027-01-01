@@ -3,28 +3,39 @@
  * lancé, choisi ou relu, et le plafond de DR d'un Test réussi.
  * LDB 10 l.19 ; LDB 40 l.57 ; CRB 024 l.58-63 ; CRB 065 l.44 ; CRB 076 l.91
  */
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { etapeDuSoinDe, lancerLeSoin, soinTenu } from './soin.testkit';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import { resolveMelee } from '../engine/combat';
+import { resolveMelee } from '../engine/toucheResolue';
 import { applyOps } from '../engine/ops';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { deFixe, desDe } from '../engine/dice.testkit';
 import { EMPTY_FLOW, type FlowTest } from '../engine/flowCore';
-import { castingBaseValue, castingValue, castLandProbability, focalisationValue, incantationArcane, resolveCasting } from '../engine/magic';
+import { castingBaseValue, castingValue, focalisationValue, incantationArcane } from '../engine/canauxDeMagie';
+import { castLandProbability, resolveCasting } from '../engine/testDeMagie';
 import { testValue } from '../engine/skills';
-import { findMutationById, spells } from '../data';
+import { spells } from '../data';
 import { drFixe } from '../engine/tests.testkit';
 import { cibleBrute, cibleDe, cibleDuTest, evaluateTest, forcedTR, evaluerLeDeChoisi, estJete, jeterLeDe, type JetDeTest } from '../engine/tests';
 import type { Combatant } from '../engine/types';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { JEU_DE_TEST, JEU_DE_TEST_5E, mettreLeMJ, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
-import { avecLaSeconde, avecLaSecondeInversee, drDuJetDeCascade, issueEntiere, jetDeLEtape, jeterLEtape, rollBatchParticipant, secondReadOf } from './cascade';
+import {
+  avecLaSeconde,
+  avecLaSecondeInversee,
+  drDuJetDeCascade,
+  issueEntiere,
+  jetDeLEtape,
+  jeterLEtape,
+  rollBatchParticipant,
+  secondReadOf,
+} from './jetDeLEtape';
 import { resolveFlowTest } from './combat/triggeredTest';
 import { donnerUnTourNeuf, heroFaceAUnEnnemi, MELEE } from './combatDeTest.testkit';
 import { resolveInlineFlowTest } from './testSansFenetre';
@@ -60,7 +71,7 @@ const TALENT_AU_DR: Talent = {
 };
 const TALENT_A_L_AVANTAGE: Talent = { ...TALENT_AU_DR, id: 'a-l-avantage', label: 'a-l-avantage', test: { matches: [{ skill: { id: 'escalade' }, donne: 'avantage' }] } };
 const TALENT_HORS_COMBAT: Talent = { ...TALENT_AU_DR, id: 'hors-combat', label: 'hors-combat', test: { matches: [{ skill: { id: 'escalade' }, when: { kind: 'not', of: { kind: 'roundDeCombat' } } }] } };
-const TALENT_SANS_MALUS: Talent = { ...TALENT_AU_DR, id: 'sans-malus', label: 'sans-malus', test: null, combat: { sansMalusParSeance: true } };
+const TALENT_SANS_MALUS: Talent = { ...TALENT_AU_DR, id: 'sans-malus', label: 'sans-malus', combat: { sansMalusParSeance: true } };
 const CATALOGUES: Record<Coeur, Catalogue> = {
   '4e': catalogueAvec({ 'talents.json': [TALENT_AU_DR, TALENT_HORS_COMBAT, TALENT_SANS_MALUS] }, JEU_DE_TEST.composition),
   '5e': catalogueAvec({ 'talents.json': [TALENT_AU_DR, TALENT_A_L_AVANTAGE, TALENT_HORS_COMBAT, TALENT_SANS_MALUS] }, JEU_DE_TEST_5E.composition),
@@ -360,7 +371,7 @@ describe.each(['4e', '5e'] as const)('au cœur %s, le lancement lit les modifica
   });
 
   it('la mutation « Langue pendante » pèse sur l’incantation, et l’aperçu nomme sa ligne', () => {
-    const pendante = structuredClone(findMutationById('langue-pendante')!);
+    const pendante = structuredClone(entreeDe('mutations', 'langue-pendante', catalogueDuProcessus())!);
     const c = mage({ mutations: [{ ...pendante, roll: 1 }] as never });
     const nu = valeurs(mage());
     expect(valeurs(c)).toEqual({ ...nu, langue: nu.langue.map((v) => v - 10) });
@@ -396,6 +407,7 @@ describe.each(['4e', '5e'] as const)('au cœur %s, le `skillMod` que porte chaqu
   ] as const)('%s/%s', (jeu, id, attendu) => {
     expect(ecarts(entreeDe(jeu, id, cat)!)).toEqual({ ...attendu, 'survie-en-exterieur': 0 });
   });
+
 });
 
 describe('la Désorientation : −1 DR à tout Test d’Agilité, de Dextérité ou d’Intelligence (Lustria 79 l.140)', () => {

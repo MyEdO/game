@@ -1,6 +1,6 @@
 import type { FabriqueDId } from '../../engine/fabriqueDId';
 import type { Combatant } from '../../engine/types';
-import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { t } from '../../i18n';
 import { buildScene } from '../../noyau/mapSpec';
 import { flowFromEffects } from '../../noyau/monde/flow';
@@ -12,6 +12,7 @@ import type { TestScenario } from './_shared';
  * « Les familiers » (VDM 12 l.137-173, VDM 13 l.15-26 ; ADE3 68-70). Aucune bête n'est posée d'avance : le dialogue donne le
  * chat, l'intermède et le combat ; les Rituels font naître les familiers.
  */
+
 function groupe(idNeuf: FabriqueDId, cat: Catalogue): Combatant[] {
   const creatrice = lanceuse(idNeuf, 'liese', 'Liese (Feu)', 'feu', ['creer-un-familier'], cat);
   boostSkill(creatrice, { id: 'recherche' }, 'intelligence', 40, cat);
@@ -32,7 +33,7 @@ const construireScene = (cat: Catalogue): Scene => buildScene({
   startMessage: { texte:
     'Parlez à Griet : elle donne un chat doué à Hedda, ouvre un intermède de trois semaines et mène au combat. ' +
     'Pendant l’intermède : Liese accomplit le Rituel « Créer un familier », puis « Améliorer un familier » ; Hedda dresse le chat. ' +
-    `Après l’intermède : fiche de Hedda, onglet « ${t('sheet.tab.magie')} », Rituel « Lien spirituel ». Vos familiers se battent à vos côtés.` },
+    `Après l’intermède : fiche de Hedda, onglet « ${t('ecran.statbloc.sorts')} », Rituel « Lien spirituel ». Vos familiers se battent à vos côtés.` },
   entities: [
     { id: 'griet', kind: 'personnage', creature: { id: 'humain' }, label: 'Griet', pos: { x: 4, y: 3 }, appearance: { species: 'humains-reiklander' }, dialogueId: { id: 'dlg-griet' } },
   ],

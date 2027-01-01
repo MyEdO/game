@@ -9,7 +9,6 @@ import { journalDepuis, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { lesDesA } from './battleRng.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { setRule } from '../engine/policy';
-import { emptyScene } from './monde/scene';
 import { testValue } from '../engine/skills';
 import { entreeDeFait, faitDArgent, faitDeChargement, faitDePrix } from '../engine/faits';
 import { findCargoById } from '../engine/cargo';
@@ -23,12 +22,15 @@ import { nomDe } from '../engine/nom';
 import { fixtureText } from '../i18n/fixtureText';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
-import { ouvrirMarchandage, prixDuMarchandage } from './merchantFlow';
-import { creditBourse, drainGroup, partyMoneyTotal, payFromGroup } from './bourseFlow';
+import { ouvrirMarchandage, prixDuMarchandage } from './inspectionDeLEtal';
+import { drainGroup, partyMoneyTotal, payFromGroup } from './bourseFlow';
+import { SOURCE_DE_TEST, verserEnBourse } from './bourse.testkit';
 import { devisDAchatEnPort } from './portFlow';
-import { devisDAchatDeCargaison, vendreALaHalle } from './landMarketFlow';
+import { devisDAchatDeCargaison } from './marcheTerrestre/achat';
+import { vendreALaHalle } from './marcheTerrestre/vente';
 import { emptyNarratif } from './monde/campaignNarratif';
-import { documentDeProjet, parseProject, type WorldMap } from './worldMap';
+import { documentDeProjet, parseProject } from './documentDeProjet';
+import { type WorldMap } from './worldMap';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import {
   acheterAuMarche,
@@ -47,6 +49,7 @@ import {
 } from './cargaison.testkit';
 import { draineCascadeDifferee } from './cascade.testkit';
 import type { Combatant, SkillInstance } from '../engine/types';
+import { emptyScene } from './monde/sceneNeuve';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); setRule('test-bandes-auto', 'off'); });
@@ -185,7 +188,7 @@ describe('Négoce de cargaison — un prix marchandé n’a qu’une voix, son f
 });
 
 describe('Négoce de cargaison à la halle — la vente rend ses biens, puis son argent (MSRC 40 l.130-156)', () => {
-  /** MUTATION : créditer sans allocation, aucun argent (`decisionDeVenteALaHalle`, landMarketFlow.ts). I-L6.1 (#6869) */
+  /** MUTATION : créditer sans allocation, aucun argent (`decisionDeVenteALaHalle`, marcheTerrestre/vente.ts). I-L6.1 (#6869) */
   it('C10-b — vente à la halle : le chargement sorti du convoi, puis l’argent de chaque héros crédité par tête', () => {
     const H = marchandeur(45);
     const [, autre] = tousLesHerosDeScenario(idsDeTest);
@@ -230,7 +233,7 @@ describe('Négoce de cargaison — l’achat refusé faute de bourse dit le prix
   for (const marche of MARCHES) {
     it(`${marche.nom} : Marchandage perdu, la bourse un écu sous le prix plein — exactement un fait de prix, +10 % à l’achat`, () => {
       marche.poser(marchandeur(45));
-      payFromGroup(get, set, fromBrass(toBrass(partyMoneyTotal(get)) - (marche.plein() - PA_PER_CO)), { motif: 'perte' });
+      payFromGroup(get, set, fromBrass(toBrass(partyMoneyTotal(get)) - (marche.plein() - PA_PER_CO)), { motif: 'perte', source: SOURCE_DE_TEST });
       const j0 = get().lignesAuJournal;
       marche.acheter();
       poserLeDeDuMarchandeur(get, 100);
@@ -262,7 +265,7 @@ describe('Billet marchandé — son prix n’a qu’une voix, le paiement du pas
   it('la validation n’écrit aucun prix ; le départ paie le billet marchandé, dit une fois', () => {
     const H = marchandeur();
     auDepartDuBillet([H]);
-    creditBourse(get, set, H.id, { gold: 50, silver: 0, brass: 0 });
+    verserEnBourse(get, set, H.id, { gold: 50, silver: 0, brass: 0 });
     lesDesA(1, 95, () => ouvrirMarchandage(get, set, { kind: 'billet', compagnie: get().compagnieDuGroupe, routeId: 'r', vehicule: 'diligence', depuis: lieuDeTest('A'), titre: fixtureText('Billet') }, { label: fixtureText('Vendeur'), valeur: 45 }, get().party));
     expect(validerLeMarchandage(get, reprendre, 5).filter((e) => e.sorte === 'fait' || e.sorte === 'mefiance')).toEqual([]);
     const j0 = get().lignesAuJournal;
@@ -281,9 +284,9 @@ describe('Passage payé — un fait d’argent par part débitée, à la source 
   it('deux héros, le premier ne couvre pas le billet : le journal du départ dit EXACTEMENT chaque part, puis le départ', () => {
     const [A, B] = tousLesHerosDeScenario(idsDeTest);
     auDepartDuBillet([A, B]);
-    drainGroup(get, set, partyMoneyTotal(get));
-    creditBourse(get, set, A.id, fromBrass(10));
-    creditBourse(get, set, B.id, { gold: 1, silver: 0, brass: 0 });
+    drainGroup(get, set, partyMoneyTotal(get), SOURCE_DE_TEST);
+    verserEnBourse(get, set, A.id, fromBrass(10));
+    verserEnBourse(get, set, B.id, { gold: 1, silver: 0, brass: 0 });
     const j0 = get().lignesAuJournal;
     get().partirEnVoyage('r', 'diligence');
     const source = { libelle: t('tour.journal.passage') };

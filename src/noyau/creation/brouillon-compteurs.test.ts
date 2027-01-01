@@ -4,28 +4,9 @@
  * d'espèce d'une Compétence désignée (LDB 06 l.168).
  */
 import { describe, it, expect } from 'vitest';
-import {
-  newDraft,
-  withSpecies,
-  withCareer,
-  avecLeJetDeCarriere,
-  caracteristiquesARelancer,
-  gainDuProchainJet,
-  gainDeLaMethode,
-  repartition,
-  bornesDuCompteur,
-  withCompteur,
-  valeurDuCompteur,
-  etapeDeRang,
-  stepIds,
-  speciesSkillTier,
-  speciesSkillRefs,
-  withSpeciesSkillTier,
-  careerSkillEntries,
-  careerCharKeys,
-  validateStep,
-  refusDuSousEcran,
-} from './brouillon';
+import { newDraft, withSpecies, withCareer, avecLeJetDeCarriere, gainDuProchainJet, careerCharKeys } from './tiragesDuBrouillon';
+import { caracteristiquesARelancer, gainDeLaMethode, speciesSkillTier, speciesSkillRefs, withSpeciesSkillTier, careerSkillEntries } from './brouillon';
+import { repartition, bornesDuCompteur, withCompteur, valeurDuCompteur, validateStep, refusDuSousEcran } from './choixDuBrouillon';
 import { memeSpecialisation } from '../../data/schemas/grammaire/ref';
 import { avecLesFaces, brouillonAuxJets } from './remplir.testkit';
 import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -96,12 +77,6 @@ describe('PX offerts par les gestes de l’assistant', () => {
 });
 
 describe('état de l’assistant', () => {
-  it('le rang d’étape au-delà de la dernière rend la dernière', () => {
-    const d = newDraft(1, cat);
-    expect(etapeDeRang(d, 0, cat)).toBe('species');
-    expect(etapeDeRang(d, 99, cat)).toBe('presentation');
-    expect(etapeDeRang(d, stepIds(d, cat).length - 1, cat)).toBe('presentation');
-  });
 
   it('sous-écran de l’étape 5 soldé', () => {
     const d = { ...brouillonAuxJets(newDraft(4242, cat), 'skills', cat), skillAdvances: {} };

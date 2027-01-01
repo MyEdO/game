@@ -1,4 +1,4 @@
-import { poserLEtat } from '../engine/conditions';
+import { poserLEtat } from '../engine/poseDesEtats';
 import type { Banc } from './banc.testkit';
 
 /** Pose sur la coque du trajet du banc l'État `id`, à `pions`, d'auteur `auteur` (le péril qui l'a causé), par la porte de pose ;

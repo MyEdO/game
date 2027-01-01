@@ -3,9 +3,10 @@
  * jouée d'office par ses `voyageurs` au départ du trajet, là où se joue le Test d'orientation d'une route tracée. Son Flow dit qui peut
  * planifier, les Tests et les relances gagnées (op `freeReroll`). DSLF 115 l.17-35
  */
+import { coutureStep } from './etapesSansTest';
+import type { ActivityDef } from '../engine/equipageDEtape';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { dataLabel } from '../data/schemas/dataLabel';
-import type { ActivityDef } from '../engine/activities';
 import { garanti } from '../lib/garanti';
 import type { VoyageursDuTrajet } from './compagnies';
 import { jouerLeFlowDeLaCompagnie } from './effets/effets';
@@ -14,7 +15,6 @@ import type { Get } from './flowTypes';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { milieuxDeLEtape } from './milieuxDeLaCarte';
 import { joueSesRencontresDuJour, referentDesVoyageurs } from './rencontresDeVoyage';
-import { coutureStep } from './rollSeam';
 import type { BuiltCascadeStep } from './stepBrand';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { enPleineNature, metaDesVoyageurs, trajetDEtape, voyageursDuMeta } from './voyageursDuTrajet';

@@ -7,7 +7,8 @@ import { reprendreLesTirsRapides, runPreemptShots } from './tirsPreventifs';
 import { activeCombatant } from './arme';
 import { armerLaSuite, redeciderLeTour, reprendreLaSuite, runEnemyAI, servirLaFrappePilotee } from './tourDeLIA';
 import { beatHold } from '../combatDirector';
-import { COND, causeDeLaMortLente, inDeathCondition, isOutOfAction, sourceDeLEtat } from '../../engine/conditions';
+import { causeDeLaMortLente, inDeathCondition } from '../../engine/conditions';
+import { isOutOfAction, sourceDeLEtat } from '../../engine/poseDesEtats';
 import { drainerLesGratuites } from './attaque';
 import { inBattleId } from '../monde/combatants';
 import { donneUneActionImmediate, ecoulerLeTour, effacerLesTelegraphes, etatDeTourNeuf, ordreDuRound, sauterLeTour, suspendreLaLimiteDuRound } from './tour';
@@ -21,6 +22,7 @@ import { checkBattleOver, constaterLesMisesHorsDeCombat } from './finDeCombat';
 import { ramenerAuLanceur } from '../summonFlow';
 import { ouvrirLeDeplacementDesVortex } from './vortex';
 import { proposerLaPoursuite } from '../poursuiteDuDesengage';
+import { deciderDuVol } from './vol';
 import { OUPS, ouvrirLeTour, publierLaTransition } from './oups';
 import { ev, evDuGeste, evLines, journaliser, prolonger } from '../combatLog';
 import { nomDe } from '../../engine/nom';
@@ -33,7 +35,7 @@ import { avancerLesCoquesLancees } from '../conduiteDeCoque';
 import { TIME_COST } from '../../engine/timeCost';
 import { entreeDeJalon } from '../../engine/journal';
 import { regleActive } from '../../data/schemas/catalogue/catalogue';
-import { bornerLaSequenceOuverte, confierLaBorne } from '../cascade';
+import { bornerLaSequenceOuverte, confierLaBorne } from '../sequenceOuverte';
 import { ouvrirLaPhaseDInitiative, ouvrirLeDepartage } from './initiativeDeCombat';
 import type { PendingCascade } from '../pendings/cascade';
 import { combatOrder } from '../combatSetup';
@@ -45,7 +47,7 @@ import { t as tr } from '../../i18n';
 import { ouvrirLaFenetreDuDestin } from './hitModifiers';
 import type { Combatant } from '../../engine/types';
 import { groupAdvantage } from '../../engine/advantagePool';
-import { elanDe, partenaireDElan, perdreLElan, porteLaReserve } from '../../engine/elan';
+import { direLElan, partenaireDElan, perdreLElan, porteLaReserve } from '../../engine/elan';
 import { passerLeRoundDesInfluences } from '../../engine/influence';
 import { decayEngagement, isEngagedWith } from '../../engine/engagement';
 import { crochetsDeBlessure } from './perteHorsCoup';
@@ -53,7 +55,8 @@ import { decayZones, zonesEnJeu } from '../monde/zones';
 import { changerLesZones } from '../effets/echeances';
 import { passerLeTourEnPriere } from '../effets/soins';
 import { accorderLesSols } from './coup';
-import { type Jeu, tourEnCoursDe } from '../etat';
+import { type Jeu } from '../etat';
+import { tourEnCoursDe } from '../etatDeBataille';
 import { cadenceAutoCombat } from '../../engine/cadence';
 import { MAIN_RENDUE, jouerFlowEntier } from '../effets/marche';
 import { programmer } from '../plateforme';
@@ -64,6 +67,8 @@ import { collectHeroRoundEndUpkeep } from './roundHooks';
 import { etapesDesProlongations } from './prolongations';
 import { collectRoundEndPsych, combatPsychBands, passeDePsy } from './psychologie';
 import { openSequence } from '../rollSeam';
+import { refermer } from '../stateFields';
+import { COND } from '../../engine/etatsNommes';
 
 
 /** Reprend le tour de l'IA suspendu par une fenêtre (défense, incantation, Destin…) : il se POURSUIT sur son budget
@@ -109,6 +114,7 @@ export function advanceTurn(get: Get, set: SetFn) {
   // La Charge ne vaut que pour le tour où elle a lieu (Cornes LDB 85, Épuisante LDB 62 l.317) :
   // consommée au passage au combattant suivant (filet de sécurité, l'IA la consomme aussi en chemin).
   const prevActive = inBattleId(battle, battle.order[battle.turn]);
+  if (prevActive && aiDriven(get(), prevActive) && !isOutOfAction(prevActive, get().catalogue)) deciderDuVol(get, prevActive);
   if (prevActive) effacerLesTelegraphes(get, set, prevActive.id); // les télégraphes de l'acteur sortant appartiennent au tour qui s'achève
   // Dernière porte d'irrévocabilité du déplacement (`noteApproachMove`) :
   // passer la main fige ce qui a été parcouru → les approches en attente sont dues (LDB 21 l.27).
@@ -163,7 +169,7 @@ function ouvrirLActionImmediate(get: Get, set: SetFn): boolean {
   }
   const [{ acteur, rang }] = file;
   set({ battle: { ...battle, tourEnCours: undefined, actionsImmediates: { reprise, file: file.map(({ entree }) => entree) } } });
-  publierLaTransition(set, { kind: 'tour', turn: rang, acted: false, reserveTenue: undefined, engageAuDebutDuTour: undefined, ...mouvementDonne(scene, battle, acteur, catalogue) });
+  publierLaTransition(set, { kind: 'tour', turn: rang, acted: false, reserveTenue: undefined, engageAuDebutDuTour: undefined, partiEnVol: undefined, ...mouvementDonne(scene, battle, acteur, catalogue) });
   journaliser(get, set, [], 'detail', { extra: [evDuGeste('detail', { id: acteur.id, nom: nomDe(acteur) }, { verbe: 'joue', entite: { kind: 'action', id: 'action-de-plus' } })] });
   bus.emit(EVT.SCENE_DIRTY);
   maybeRunEnemyTurn(get, set);
@@ -341,8 +347,12 @@ export function resolveRoundBoundary(get: Get, set: SetFn): void {
   for (const c of battle.combatants) {
     if (porteLaReserve(c)) {
       const corps = [c, partenaireDElan(c)].filter((x) => x !== undefined);
-      if (!groupAdvantage(catalogue) && !isOutOfAction(c, catalogue) && elanDe(c) > 0 && !corps.some((x) => x.gainedAdvThisRound)) perdreLElan(c, 1, 'finDeRound', catalogue);
-      if (!corps.some((x) => x.meleeThisRound?.length)) perdreLElan(c, 'tout', 'pauseDuCombat', catalogue);
+      const dits = [
+        ...(!groupAdvantage(catalogue) && !isOutOfAction(c, catalogue) && !corps.some((x) => x.gainedAdvThisRound) ? direLElan(c, perdreLElan(c, 1, 'finDeRound', catalogue)) : []),
+        ...(corps.some((x) => x.meleeThisRound?.length) ? [] : direLElan(c, perdreLElan(c, 'tout', 'pauseDuCombat', catalogue))),
+      ];
+      const vivante = garanti(get().battle, undefined, 'combat en fin de Round');
+      vivante.log = prolonger(get(), vivante.log, evLines(dits, 'detail', c.id));
     }
     passerLeRoundDesInfluences(c); // LDB 09 l.108, l.219
     c.partDeSort = undefined;
@@ -421,7 +431,7 @@ export function enterRoundStartPause(get: Get, set: SetFn): void {
   // tout le groupe) ; le Round 1 garde sa pause (ready-check de la coop), comme le mode manuel/Rapide chaque Round.
   const enchaine = get().net.mode === 'local' ? cadenceAutoCombat() : !(b.handRaisedBy?.length);
   if (b.round > 1 && enchaine) {
-    set({ battle: reset, pendingRoundStart: null });
+    set({ battle: reset, ...refermer('pendingRoundStart') });
     lancerLeRound(get, set);
     return;
   }
@@ -434,7 +444,7 @@ export function enterRoundStartPause(get: Get, set: SetFn): void {
  *  boucle qu'un tir suspend reprend au combat (`reprendreLesTirsRapides`). Corps de `fenetreValider('debutDuRound')`, joué
  *  aussi par l'enchaînement des Rounds sans pause. */
 export function lancerLeRound(get: Get, set: SetFn): void {
-  set({ pendingRoundStart: null, preemptAiming: null });
+  set(refermer('pendingRoundStart', 'preemptAiming'));
   jouerFlowEntier(runPreemptShots(get, set) ? MAIN_RENDUE : undefined);
 }
 

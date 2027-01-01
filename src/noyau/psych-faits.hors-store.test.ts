@@ -8,7 +8,7 @@ import { runCombatHooks } from './combatHooks';
 import { openRoundEndCascade } from './combat/passageDuTour';
 import { openScriptedPsych } from './encounterPsychFlow';
 import { createHero } from '../engine/character';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { faitsDe } from '../engine/faits';
 import { ciblePsy } from '../engine/psych/ciblage';
 import { nomDe } from '../engine/nom';

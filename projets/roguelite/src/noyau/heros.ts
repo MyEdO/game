@@ -20,7 +20,6 @@ import {
   type PorteurDeSexe,
   type RefDesignee,
   buildHero,
-  designationDeCompetence,
   equiperDuPlan,
   fabriqueLocale,
   ficheDuCombattant,
@@ -179,19 +178,6 @@ export function brouillonDeLaRecrue(partie: Pick<Partie, 'leverLeTirage' | 'etat
   return d;
 }
 
-/** Le profil d'essai d'une recrue, avant son recrutement par une compagnie. */
-export function nouvelleRecrue(partie: Pick<Partie, 'leverLeTirage' | 'leverUneRecrue' | 'etat'>, graine: number, carriere: string, espece: string, identite: Identite, utile: (ref: RefDesignee) => boolean): Combatant {
-  const d = partie.leverUneRecrue(() => brouillonDeLaRecrue(partie, graine, carriere, espece, identite, utile));
-  let c = lireLaRecrue(d, graine, carriere);
-  const designations = identite.designations ?? [];
-  for (const { id, spec, niveau } of designations.filter((x) => x.niveau > 1)) {
-    const r = designationDeCompetence(c, niveau, { id, spec });
-    if ('refus' in r) throw new Error(`Désignation ${id} (${spec}) au niveau ${niveau} de ${carriere} : ${humanizeRefus(r.refus)}`);
-    c = r.heros;
-  }
-  return c;
-}
-
 /** Aperçu de création, sous le plan de carrière `plan`, pour résoudre les branches de dotation du profil. */
 export const lireLaRecrue = (brouillon: CreatorDraft, graine: number, plan: string): Combatant => ({ ...buildHero(brouillon, fabriqueLocale(`r${graine}`)), planDeCarriere: plan });
 
@@ -217,7 +203,6 @@ export function especeDeLaRecrue(partie: Pick<Partie, 'leverLeBrouillon' | 'etat
 
 /** Valeur courante d'une Caractéristique, Augmentations et effets compris ; `null` sans elle. */
 export const carac = (c: Combatant, k: CharKey): number | null => ficheDuCombattant(c, () => undefined).caracteristiques.find((x) => x.cle === k)!.valeur;
-
 
 /** Libellé de la carrière d'un porteur (`careers.json`), à la forme de son sexe. */
 export const nomDeCarriere = (c: { career?: string } & PorteurDeSexe): string => careerLabelFor(c);

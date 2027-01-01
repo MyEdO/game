@@ -15,7 +15,7 @@ import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { choixDeSorts } from '../engine/sortsDuPnj';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { especesOffertes, newDraft } from './creation/brouillon';
+import { especesOffertes, newDraft } from './creation/tiragesDuBrouillon';
 import type { Livre } from '../data/schemas/catalogue/composition';
 
 const CHOISIE = 'carriere-choisie-de-fixture';

@@ -3,12 +3,13 @@
  * (MyEdO/game#1701). EDO 79 l.11 ; MCLB 57 l.15
  */
 import { describe, expect, it } from 'vitest';
-import { creatureToCombatant, statblockDeLaCreature, statblockToCombatant, type SpawnExtras } from './spawn';
+import { creatureToCombatant, statblockDeLaCreature, statblockToCombatant } from './spawn';
+import { type SpawnExtras } from './variantesDuProfil';
 import { catalogueAvec, sourceDuCoeur } from '../../data/catalogueAvec.testkit';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import type { CreatureData } from '../../data/schemas/creatures.types';
 import { effectiveChar } from '../../engine/characteristics';
-import { attackTestOf } from '../../engine/combat';
+import { attackTestOf } from '../../engine/modeDeCombat';
 import { effectiveMovement } from '../../engine/encumbrance';
 import { apportsDesTalents } from '../../engine/talentsPossedes';
 import { testValue } from '../../engine/skills';
@@ -24,7 +25,7 @@ const COEURS = ['4e', '5e'] as const;
 
 const catalogue = (coeur: (typeof COEURS)[number]): Catalogue => {
   const source = sourceDuCoeur(coeur);
-  const talent = (id: string, max: number, passive: object[]) => ({ id, type: 'talents', label: id, source, max, test: null, passive });
+  const talent = (id: string, max: number, passive: object[]) => ({ id, type: 'talents', label: id, source, max, passive });
   return catalogueAvec({
     'talents.json': [
       talent(FORCE, 3, [{ op: 'charMod', characteristic: 'force', mod: 5 }]),

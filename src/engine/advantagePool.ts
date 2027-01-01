@@ -48,6 +48,7 @@ export type ThreatTier = 'dangereuse' | 'tresDangereuse' | 'extreme';
 /** Ce que chaque circonstance du départ donne. AA 84 l.51-63 */
 const avantageInitial = (cat: Catalogue) => garanti(entreeDe('regles', 'avantage-initial', cat)?.avantageInitial, 'avantage-initial', 'Avantages du départ');
 
+/** Les circonstances qui donnent une réserve d'Avantage au début d'un combat. AA 84 */
 export interface InitialAdvantageCircumstances {
   /** Manœuvrabilité (monté, araignées dans les arbres…). AA 84 l.54. */
   maneuverability?: CampDeLaRencontre;

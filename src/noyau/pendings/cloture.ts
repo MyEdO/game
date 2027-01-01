@@ -1,3 +1,4 @@
+import type { MerchantStocks } from '../etalDuMarchand';
 import type { SuiteDeDeterioration } from '../../engine/deterioration';
 import type { CompositionDActivite } from '../verdictsDInterlude/composition';
 import type { IdDeLieu } from '../../lib/idDeLieu';
@@ -5,10 +6,10 @@ import type { IdDeCompagnie, IdDeMembre, IdDeHeros } from '../designations';
 import type { Difficulty, HitLocation, Weapon, EffectSource, ItemInstance } from '../../engine/types';
 import type { DiceSpec, FacesDeNaissance } from '../../engine/dice';
 import type { LaissezPasser } from '../../engine/actesReconnus';
-import type { RaisonDuRefus } from '../../engine/journal';
-import type { MerchantStocks } from '../merchantFlow';
+import type { RaisonDuRefus } from '../../engine/raisonsDuRefus';
 import type { VerdictDePoursuite } from '../../engine/pursuit';
-import type { BatailleRendue, SuiteDeBataille } from '../massBattleFlow';
+import type { BatailleRendue } from '../massBattleFlow';
+import type { SuiteDeBataille } from '../chocDeBataille';
 import type { JetPourToucher } from '../../engine/items/armure';
 import type { Pt } from '../monde/path';
 import type { FormuleLiee } from '../../engine/ops/formules';
@@ -31,7 +32,7 @@ import type { NaissanceEnCours, RituelEnCours } from './incantation';
 import type { FileDeFrappes } from './fuite';
 import type { IssueDuCoupDeFuite, FreeAttackFreeze, FrappesDeManoeuvre } from './gels';
 import type { CascadeStepMeta } from './etape';
-import type { PendingCascade, SequenceDuPilote, CascadeStep } from './cascade';
+import type { PendingCascade, SequenceDuPilote } from './cascade';
 import type { PendingMiscastStep } from './incident';
 import type { QueueDuCoup, ToucheDeManoeuvre } from './suiteDuCoup';
 
@@ -91,6 +92,8 @@ export type Cloture =
   /** La fin du trajet de la compagnie `compagnie` du tour, après la fin de sa dernière Étape (`tourDeCampagne/pistes.ts`).
    *  EDOC 052 l.43 ; EDOC 055 l.11 ; MyEdO/game#7127 */
   | { verbe: 'finirLeTrajet'; compagnie: string }
+  /** Les rencontres et les prises des lieux du tour, ses bandes rentrées défendre les leurs (`tourDeCampagne/bataille.ts`). MyEdO/game#5215 */
+  | { verbe: 'denouerLesLieux' }
   /** Les affaires suivantes du tour après la fouille du vainqueur d'une rencontre de lieu, puis ses bras de fer et sa
    *  clôture (`tourDeCampagne/bataille.ts`). MyEdO/game#5274 */
   | { verbe: 'reprendreApresLeLieu' }
@@ -166,13 +169,13 @@ export type Cloture =
   | { verbe: 'jeterLActiviteConfiee'; id: string; effet: Extract<Effect, { type: 'confierUneActivite' }>; heroId: string; label: string; malus?: number; faces: FacesDeNaissance }
   /** L'entrée du groupe dans l'embuscade `then`, sa bande tirée au flux `flux` et aux faces `faces` (`travelFlow.ts`).
    *  MyEdO/game#7502 ; #7589 */
-  | { verbe: 'entrerDansLEmbuscade'; then: import('../travelFlow').EmbuscadeDeRoute & { route: string }; flux: string; faces: FacesDeNaissance }
+  | { verbe: 'entrerDansLEmbuscade'; then: import('../devisDeTrajet').EmbuscadeDeRoute & { route: string }; flux: string; faces: FacesDeNaissance }
   /** L'attaque de la compagnie `compagnie` en marche au tour sur la route `route`, `surpris` ou non, sa bande tirée au flux `flux` et aux faces
    *  `faces` (`tourDeCampagne/assaillants.ts`). MyEdO/game#7134 */
   | { verbe: 'lancerLesAssaillants'; compagnie: IdDeCompagnie; route: string; flux: string; surpris: boolean; faces: FacesDeNaissance }
   /** L'entrée du héros `id` né de la fiche de créature `fiche` aux faces `faces`, recruté par le siège `siege`
    *  (`partyFlow.recruterLeHeros`). #7589 */
-  | { verbe: 'accueillirLaRecrue'; id: string; fiche: import('../creation/engagement').FicheDeCreature; compagnie?: IdDeCompagnie; options: import('../partyFlow').OptionsDeRecrutement; siege: number; faces: FacesDeNaissance }
+  | { verbe: 'accueillirLaRecrue'; id: string; fiche: import('../creation/engagement').FicheDeCreature; compagnie?: IdDeCompagnie; options: import('../compositionDuGroupe').OptionsDeRecrutement; siege: number; faces: FacesDeNaissance }
   /** Ce qui suit une passe de l'opération, ses Blessures subies (`medicFlow.suivreLaPasse`). LDB 12 l.172 ; RM 31 l.33 */
   | { verbe: 'suivreLaPasse'; minutes: number }
   /** L'opération armée après le Round de sa passe (`medicFlow.poursuivreLOperation`, LDB 12 l.172). */
@@ -191,6 +194,8 @@ export type Cloture =
   | { verbe: 'ouvrirLInvocation'; casterId: string; op: import('../summonFlow').Summon; opts: import('../../engine/types').PorteeDInvocation }
   /** Le dénouement de la poursuite d'un trajet : `flow` se joue à chaque poursuivi rejoint, son porteur. LSS 35 l.77 */
   | { verbe: 'subirLeRattrapage'; flow: Flow; label: string; verdict: VerdictDePoursuite }
+  /** Le dénouement de la poursuite d'une scène : le dialogue `rejoints`, ou `semes`, s'y ouvre. EDO 44 l.69 */
+  | { verbe: 'direLaPoursuite'; rejoints: string; semes: string; verdict: VerdictDePoursuite }
   /** Le dénouement de la poursuite d'un trajet dont la route `route` a son embuscade : elle s'ouvre aux poursuivis
    *  rejoints, et leurs poursuivants (`bande`) y tiennent la place de l'adversaire. LSS 35 l.77 */
   | { verbe: 'rejoindreLEmbuscade'; route: string; bande: Bande; verdict: VerdictDePoursuite }
@@ -206,7 +211,7 @@ export type Cloture =
   /** La Fuite de `moverId` devant `foeId`, qui a choisi de le frapper ou d'y renoncer (`poursuiteDuCombat.ts`). AA 83 l.123 */
   | { verbe: 'jouerLaFuite'; moverId: string; foeId: string; issue: IssueDuCoupDeFuite }
   | {
-    verbe: 'reprendreLaNuit'; p: import('../restFlow').PendingRest; nightsLeft: number;
+    verbe: 'reprendreLaNuit'; p: import('../chambresDuRepos').PendingRest; nightsLeft: number;
     extraContagion: import('../contagion').ContagionSpec[]; reprise?: import('../restFlow').RepriseDeLaNuitReglee;
   }
   | { verbe: 'reprendreLeRepos'; reprise: import('./repos').RepriseDuRepos }
@@ -254,6 +259,8 @@ export type Cloture =
   | { verbe: 'reprendreLePilote'; sequence: SequenceDuPilote }
   /** Teardown de fin de combat : reprise de la bataille de masse puis de la séquence parquée. */
   | { verbe: 'teardownDeVictoire'; kills: number; batailleDeMasse: boolean }
+  /** Teardown du combat que le groupe n'a pas gagné : reprise de la séquence parquée, puis l'anéantissement de la partie de campagne. */
+  | { verbe: 'teardownDuRepli' }
   /** Reste d'un lot d'Effets d'auteur, rejoué par le walker de SCÈNE (`runFlow`). */
   | { verbe: 'reprendreFlow'; flow: Flow; label?: string; porteur?: PorteurDuFlow; issue?: IssueDeTest }
   /** L'Activité que compose le héros `heroId`, reprise une fois lié le prix `prix` de son tuteur, ou joué ce que sa carrière place
@@ -274,7 +281,7 @@ export type Cloture =
   /** Les jours `duree` d'un travail fini au chantier, au moins un, passés une fois liés (`voyageEnMer/perils.ts`).
    *  MDG 79 l.173 ; MDG 56 l.37, l.97 */
   | { verbe: 'passerLesTravaux'; duree: FormuleLiee; label: string }
-  /** La suite de la chaîne de Conduite d'attelage du jour, après les dés d'un Problème de véhicule (`travelFlow.ts`).
+  /** La suite de la chaîne de Conduite d'attelage du jour, après les dés d'un Problème de véhicule (`avanceeDuTrajet.ts`).
    *  EDOC 044 l.85-105 */
   | { verbe: 'cloreLePasDeCourse'; journee: { km: number; hours: number } }
   /** Le jour du véhicule à machine continue derrière un incident (`machineEnRoute.ts`). EW 17 */
@@ -306,7 +313,7 @@ export type Cloture =
    *  et qui attend (`combat/toucheDuCoup.applyAttackResult`). */
   | { verbe: 'apresCoup'; queue: QueueDuCoup }
   /** Fin de la touche d'une manœuvre dont un dé fait attendre les effets, `avant` : les Blessures et l'État Empêtré de la
-   *  cible avant eux (`combatManeuvers.ts`). LDB 85 l.170 */
+   *  cible avant eux (`effetsDeManoeuvre.ts`). LDB 85 l.170 */
   | { verbe: 'acheverLaManoeuvre'; touche: ToucheDeManoeuvre; avant: { pb: number; empetre: number } }
   /** Les Blessures que la coque a perdues depuis `avant` comptent comme Usure (`voyageEnMer/perils.ts`). MDG 79 l.79 */
   | { verbe: 'compterLUsure'; avant: number }
@@ -338,12 +345,6 @@ export interface OpsCtxPorte {
  * l'ordre de la confidence (`effets/suites.confierLaSuite`, `jouerLesClotures`).
  */
 export type Suite = Cloture[];
-
-/** Le RÉFÉRENT des Formules d'une étape : celui de son contexte porté (étape mono), sinon `casterId`
- *  (bande). */
-export function referentDeLEtape(step: Pick<CascadeStep, 'meta'>): string | undefined {
-  return step.meta?.opsDeCtx?.casterId ?? (typeof step.meta?.casterId === 'string' ? step.meta.casterId : undefined);
-}
 
 export type IdentitesDuChoix = { sceneId: string | null; ids: string[] };
 
@@ -396,5 +397,5 @@ export interface DesarmementEnSuspens {
 /** Le geste qu'une étape retient et rejoue par son verbe : celui du joueur, ou un commit de clic de la machinerie. */
 export interface GesteRetenu {
   verbe: keyof import('../actionsDuNoyau').ActionsDuNoyau | keyof import('../machinerieDuNoyau').MachinerieDuNoyau;
-  args: import('../etat').ValeurJson[];
+  args: import('../etatDesCompagnies').ValeurJson[];
 }

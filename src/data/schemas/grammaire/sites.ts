@@ -12,7 +12,8 @@ import {
   nommerChamps,
 } from './meta';
 import { META_PROSE, proseAdressable, type ContexteProse } from './prose';
-import { affinerAvecCatalogues, ref, refs } from './ref';
+import { ref, refs } from './ref';
+import { affinerAvecCatalogues } from './raffinement';
 import { LIEUX_DE_LA_CARTE } from './route';
 import { formuleSansActeurSchema } from './valeurs/formules';
 import { maisonSchema } from './valeurs/source';
@@ -72,6 +73,7 @@ export const siteDuLieuSchema = nommerChamps(affinerAvecCatalogues(z.strictObjec
   table: ref('tableDeSites').optional(),
   repli: ref(LIEUX_DE_LA_CARTE).optional(),
   surPiste: z.boolean().optional(),
+  richesse: z.number().int().min(1).optional(),
 }), (lire) => {
   const cat = lire.catalogueLu('sites.json');
   return (site, ctx) => {
@@ -85,6 +87,7 @@ export const siteDuLieuSchema = nommerChamps(affinerAvecCatalogues(z.strictObjec
   table: { label: 'Table tirée', hint: 'La table où le dé choisit un site sans rangée connue.' },
   repli: { label: 'Lieu de repli après une défaite' },
   surPiste: { label: 'Sur la piste d’une autre expédition' },
+  richesse: { label: 'Richesse', hint: 'Les exemplaires de plus que ramasse qui fouille, à une table à main de dés' },
 });
 
 /** Les créatures qui tiennent un site ou poursuivent la compagnie, et leur nombre. Lustria 84 l.44-51, Lustria 85 l.27-51 ;

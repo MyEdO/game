@@ -7,7 +7,7 @@ import { idDe, jugerSousCatalogue, recordDIds, refOuSpec, refs } from '../../src
 import donnees from './aides.json';
 
 const identite = { id: z.string().min(1), label: z.string().min(1) };
-const competenceSchema = refOuSpec('skill');
+const competenceSchema = refOuSpec('skill', undefined, 'specOuChoixFacultatifs');
 
 /** Un modèle de carrière : les Caractéristiques, Compétences et Talents qu'il fait progresser, ses Traits facultatifs,
  *  ses possessions du catalogue et celles qu'il nomme hors du catalogue, sa bourse de `des` d10 de pièces. */

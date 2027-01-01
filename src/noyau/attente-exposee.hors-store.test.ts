@@ -9,7 +9,7 @@ import { exposureFailureRank } from '../engine/exposure';
 import { catalogueDuBanc, ouvrirLeBanc } from './banc.testkit';
 import { draineEtapes } from './cascade.testkit';
 import { TEMPERATURES_DE_TEST, TEMPS_DE_TEST } from './meteoDuLieu.testkit';
-import { emptyScene } from './monde/scene';
+import { emptyScene } from './monde/sceneNeuve';
 
 const { regles: _regles, ...base } = livreDe(catalogueDuBanc());
 const documents = {

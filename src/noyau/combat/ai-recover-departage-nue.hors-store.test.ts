@@ -1,3 +1,4 @@
+import { opposedTest } from '../../engine/testOppose.testkit';
 import { doctrines } from '../../data';
 import { elanFixe } from '../../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
@@ -7,7 +8,7 @@ import { entiteDeLaLigne } from '../combatLog';
 import { seedBattleRng } from '../battleRng';
 import { resolveRecoverTest } from './recover';
 import { makeRNG } from '../../engine/dice';
-import { opposedTest, REPLIS_DEUX_CIBLES } from '../../engine/tests';
+import { REPLIS_DEUX_CIBLES } from '../../engine/testOppose';
 import { JET_DE_TEST } from '../../engine/tests.testkit';
 import { REGLES_DU_COMBAT } from '../../engine/armesDeTest.testkit';
 import { catalogueDeTest, livreDe, REGLES_DE_MAGIE, TABLES_DE_SURINCANTATION, type LivreDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -34,6 +35,9 @@ const catalogue = catalogueDeTest({
   }, {
     id: 'magie-vdm-incantation', type: 'reglesOptionnelles', label: 'Incantation révisée', citation: 'VDM 10 l.5-7',
     group: 'Magie', kind: 'flag', default: false,
+  }, {
+    id: 'combat-plafond-avantage-bi', type: 'reglesOptionnelles', label: 'Plafond d’Avantage en BI', citation: 'LDB 14 l.195',
+    group: 'Combat', kind: 'flag', default: true,
   }],
   'regles.json': REGLES_DE_MAGIE,
   'surincantation.json': TABLES_DE_SURINCANTATION,

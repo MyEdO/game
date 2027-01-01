@@ -1,6 +1,6 @@
 import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
-import { relative, resolve, sep } from 'node:path';
+import { dirname, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vitest/config';
 import { BaseSequencer, type TestSpecification } from 'vitest/node';
@@ -18,6 +18,7 @@ import {
   JEUNE_ESPACE_MO,
   VARIABLE_PARTIE,
 } from './scripts/test/partition.mjs';
+import { exportsEnValeurs } from './scripts/test/exportsEnValeurs.mjs';
 import { forksRenouveles } from './scripts/test/ouvriers.mjs';
 import { ARMEMENT_DU_SOURCE, envDeRendu } from './scripts/guards/lib/serrureDesProjets.mjs';
 
@@ -39,6 +40,15 @@ class LourdsDAbord extends BaseSequencer {
 export default defineConfig({
   plugins: [
     {
+      // L'écran de combat chargé sous `?page=N` est celui d'une autre page : les modules qui tiennent son état le sont aussi.
+      name: 'une-page-par-ecran-de-combat',
+      enforce: 'pre',
+      resolveId(source: string, importateur?: string) {
+        const page = importateur?.match(/\?page=\w+$/)?.[0];
+        return page && /^\.\/(?:cadreDuCombat|figurinesDuCombat|animationDuCoup)$/.test(source) ? `${resolve(dirname(importateur!), source)}.ts${page}` : undefined;
+      },
+    },
+    {
       name: 'registry-gen',
       buildStart() {
         // Une partie de la suite suit un `npm ci`, qui vient d'écrire ces cibles ; le job `docs` les vérifie. #5041
@@ -54,6 +64,7 @@ export default defineConfig({
       },
     },
     proseSource(),
+    exportsEnValeurs(),
   ],
   resolve: {
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },

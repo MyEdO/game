@@ -13,10 +13,10 @@ import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { runCombatHooks, type CombatHookCtx } from '../combatHooks';
 import { poserBattleRng, seedBattleRng } from '../battleRng';
 import { deDeLaPartie, desEnSuite } from '../../engine/dice.testkit';
-import { hasCondition, COND } from '../../engine/conditions';
+import { hasCondition } from '../../engine/conditions';
 import { engage } from '../../engine/engagement';
 import type { Combatant } from '../../engine/types';
-import type { BattleState } from '../etat';
+import type { BattleState } from '../etatDeBataille';
 import { campDuJet, type EntreeDuJournal } from '../../engine/journal';
 import { faitsDe } from '../../engine/faits';
 import { nomDe } from '../../engine/nom';
@@ -25,6 +25,7 @@ import { ciblePsy } from '../../engine/psych/ciblage';
 import { TABLES, tirerLesVents } from './roundHooks';
 import { draineEtapes } from '../cascade.testkit';
 import { REGLES_D_INCANTATION } from '../../engine/catalogueIncantation.testkit';
+import { COND } from '../../engine/etatsNommes';
 
 const source = { book: 'livre-de-base', page: 168 } as const;
 const idMaitrise = 'maitrise-du-temoin-de-round';
@@ -46,6 +47,7 @@ const catalogueDeRound = (regles: LivreDeTest['regles'] = {}, documents: LivreDe
     { id: 'resistance', type: 'skills', label: 'Résistance', characteristic: 'endurance', acces: 'base', source },
     { id: 'perception', type: 'skills', label: 'Perception', characteristic: 'initiative', acces: 'base', source },
   ],
+
   'surincantation.json': TABLES_DE_SURINCANTATION,
   'regles.json': [...REGLES_DE_MAGIE, {
     id: 'superiorite-numerique', type: 'regles', label: 'Supériorité numérique', desc: '', source,
@@ -58,7 +60,7 @@ const catalogueDeRound = (regles: LivreDeTest['regles'] = {}, documents: LivreDe
       { id: 'encercle', label: 'Encerclé', dr: 2, famille: 'circonstance' },
     ] }],
   }],
-  'talents.json': [{ id: 'seconde-vue', type: 'talents', label: 'Seconde Vue', max: 1, test: null, source }],
+  'talents.json': [{ id: 'seconde-vue', type: 'talents', label: 'Seconde Vue', max: 1, combat: { voitLesVents: true }, source }],
   'stakes.json': ['vents-tourbillonnants-table', 'vents-reperes', 'combat-fatigue'].map((id) => ({
     id, type: 'stakes', label: 'Vents du témoin', cascade: 'combat', template: 'Les Vents du témoin.', form: 'descripteur', entryFromSource: true, source,
   })),
@@ -150,6 +152,7 @@ describe('roundHooks — se-fatiguer (combat-se-fatiguer, LDB 16 l.97)', () => {
     expect(dits, 'le jet de Résistance, et rien d’autre').toEqual([
       { sorte: 'jet', camp: campDuJet(nomDe(c), { teste: { skill: { id: 'resistance' } }, difficulte: 'intermediaire' }, { roll: 20, target: 40, success: true, sl: 2 }), reussi: true },
     ]);
+
   });
 });
 
@@ -197,7 +200,7 @@ describe('roundHooks — Surnombre (LDB 14 l.108, LDB 10 l.761)', () => {
     const sansMaitrise = catalogueDeBase;
     const avecMaitrise = catalogueDeRound({}, {
       'talents.json': [{
-        id: idMaitrise, type: 'talents', label: 'Maîtrise du témoin', max: 1, test: null,
+        id: idMaitrise, type: 'talents', label: 'Maîtrise du témoin', max: 1,
         source, combat: { outnumberCount: ['defense'] },
       }],
     });
@@ -299,7 +302,7 @@ it('dissipe au round suivant selon la Mort Subite du catalogue de la bataille', 
   const retrait = (cible: string) => ({ genre: 'presence', cible, camp: 'ennemis', raison: 'finDInvocation', valeur: -1 });
   const maintenue = {
     combattants: ['lanceur', 'liee'], ordre: ['lanceur', 'liee'], ordreDeBase: ['lanceur', 'liee'],
-    retraits: [retrait('echue')], attribution: null,
+    retraits: [retrait('echue')], attribution: 'blessant',
   };
   expect([jouer(sansMortSubite), jouer(avecMortSubite), jouer(sansMortSubite)]).toEqual([
     maintenue, {

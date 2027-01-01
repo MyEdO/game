@@ -3,7 +3,7 @@
  * rien contre un tir ; sa Taille et sa Terreur, lues à sa coque. EW 19 l.112-126 ; EDOC 047 l.5 ; #7491
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { AttackResult } from '../engine/combat';
+import type { AttackResult } from '../engine/modeDeCombat';
 import { fearSourceFor } from '../engine/psychology';
 import type { Weapon } from '../engine/types';
 import { zonesDeLEtat } from '../hote/ecran.testkit';
@@ -12,7 +12,7 @@ import { lesDesA } from './battleRng.testkit';
 import { draineCascade } from './cascade.testkit';
 import { MELEE } from './combatDeTest.testkit';
 import { previewAttack } from './combat/apercu';
-import { cliquerSurLeCombattant } from './combatOrParty';
+import { cliquerSurLeCombattant } from './combatOrParty.testkit';
 import { apaiser, corpsDuBanc, homme, lancerLEngin, tourDe, type Mise, poserLesEngins } from './enginQuiEperonne.testkit';
 import { appliquerLIntentionDUnSiege } from './intentionsDeSiege';
 import { jouerLeTourDeLIA } from './ouvertureDuTour.testkit';
@@ -131,6 +131,7 @@ describe('la fenêtre du conducteur', () => {
     corpsDuBanc(banc, 'p1').weapons = [MELEE];
     corpsDuBanc(banc, 'p1').skills = [];
     corpsDuBanc(banc, 'p1').characteristics.agilite = 1;
+    corpsDuBanc(banc, 'p1').traits = [{ id: 'bestial' }]; // sans langage, il ne dicte rien à qui le craint. LDB 85 l.57
     corpsDuBanc(banc, 'h0').psychState = [{ type: 'peur', sourceId: 'p1', calmeDR: 0 }]; // déjà sous sa Peur : reste la frappe
     lesDesA(5, 35, () => { jouerLeTourDeLIA(banc, 'h0', 'p1'); });
     return banc;

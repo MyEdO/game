@@ -31,7 +31,7 @@ script au nom différent du doc est entre parenthèses.
 | Question RAW | `docs/raw/00-index.md`, puis `Source/` pour **citer** |
 | Guide des règles pour la table | `scripts/docs/guide/` (`guide:construire`) |
 | Détail d'un livre source | `docs/sources-vf.md` |
-| Dessiner ou valider un écran | `.claude/rules/maquettes.md` |
+| Faire un écran ou un outil | `docs/ecrans.md`, `.claude/rules/maquettes.md` |
 | Jouer le noyau sans navigateur | `docs/hote-texte.md` (`docs:hote-texte`) |
 | Signalement d’un joueur, fichier ou texte | `scripts/recette/signalement.ts` |
 | Passif, corruption | `docs/systeme-passifs.md` (`docs:passifs`) |
@@ -46,6 +46,7 @@ script au nom différent du doc est entre parenthèses.
 | Sort, Prière, Bénédiction, Miracle, Rituel | `docs/ajouter-un-sort.md` (`docs:sort`) |
 | Ajouter une icône, remplacer un emoji | `docs/ajouter-une-icone.md` (`docs:icones`) |
 | Mécanique d'une entité (trait, talent, qualité…) | `docs/ajouter-une-mecanique.md` (`docs:mecanique`) |
+| Cinématique, dialogue animé, geste d’une figurine | skill `animer-une-scene` |
 | Rendu du monde, ambiance et modèles | `.claude/rules/rendu-du-monde.md` et `docs/architecture.md` |
 | Relation inverse / index / auto-liage du Codex | `docs/codex-relations.md` |
 | Qui lit ce champ JSON avant de le renommer ? | `docs/consommateurs-de-champs.md` (`docs:field-consumers`) |
@@ -64,8 +65,8 @@ script au nom différent du doc est entre parenthèses.
    `npm run docs:check`.
 2. **Tout le contenu de campagne est éditable** (schéma de Scène unique) : aucune scène « en dur ».
 3. **Le moteur (`src/engine`) reste pur et testé.** Le noyau et les hôtes en dépendent.
-4. **Interface en français.** Suivre la maquette validée, les primitives et le thème partagés.
-   Vérifier un écran dans sa page, à côté de sa maquette (`.claude/rules/maquettes.md`).
+4. **Interface en français.** Composer tout écran selon `docs/ecrans.md`.
+   Le vérifier construit, dans sa page (`.claude/rules/maquettes.md`).
 5. **Aucune retranscription des textes sources dans les `.json`** : toute prose est un copié/collé
    VERBATIM, en Markdown, jamais en HTML ni reformulée ; rendue par l’hôte. Garde :
    `src/data/no-html-in-prose.test.ts`. Campagne : skill `adapter-une-campagne` (fiche `user-doctrine-regle-5-campagne-repliques-et-narration-maison`).
@@ -124,7 +125,7 @@ Régime de push, `package-lock` : `docs/reprise-apres-pause.md`.
 src/engine/   règles WFRP4 PURES + testées (types, tests/DR, combat, ops.ts = GameOp, magic…)
 src/noyau/    orchestration sans hôte (cascade, combat/, rollFlow…) ; monde/ (scene.ts = SCHÉMA)
 src/hote/     commun aux hôtes du noyau (projection, sauvegardes, coop, réglages)
-hotes/        affichages : pions/ (web 2D), immersion/ (3D), kit/, texte/ (MCP) ; godot/ (outillage des modèles 3D, maquettes)
+hotes/        affichages : pions/ (web 2D), immersion/ (3D), kit/, texte/ (MCP) ; godot/ (outillage des modèles 3D)
 projets/      un dossier par projet (jeu ou outil), sa zone de COUCHES
 src/data/     base APP-OWNED (JSON commité, rien à régénérer après un clone) + exceptions manuscrites sourcées
 src/scenes/   scénarios et fixtures du commun

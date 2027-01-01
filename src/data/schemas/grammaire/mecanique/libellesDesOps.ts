@@ -1,5 +1,5 @@
 import type { Regimes } from './regimes';
-import type { DeclarationsDOps } from './opsRecursives';
+import type { DeclarationsDOps } from './declarationsRecursives';
 
 // ============================================================================
 // FAMILLE MÉCANIQUE — tout nœud qui compose un `GameOp`, construit par `mecaniqueDe(regimes)`.
@@ -119,7 +119,7 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   ventsSurLesSorts: 'Vents Tourbillonnants sur les Sorts lancés alentour',
   blessuresContreDR: 'Blessures perdues contre des DR à un Sort échoué',
   incomingSpellDRMod: 'Modif. au DR des Sorts qui l’affectent (par point/Indice)',
-  sbBonus: '+Bonus de Force aux Dégâts',
+  bonusMod: 'Bonus de Caractéristique',
   endPsych: 'Fin d’un état psychologique',
   beginPsych: 'Entrée dans un état psychologique',
   exposeDisease: 'Exposer à une Maladie (Test de Contraction)',
@@ -160,6 +160,7 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   corruption: 'Points de Corruption',
   retirerLIvresse: 'Retirer l’ivresse',
   sinMod: 'Points de Péché (±)',
+  teinter: 'Changer une couleur de l’apparence',
   penitenceAchevee: 'Pénitence achevée',
   augmentationsPerdues: 'Augmentations d’une Compétence perdues',
   difficulteEnversLesFideles: 'Difficulté envers les fidèles de son dieu',

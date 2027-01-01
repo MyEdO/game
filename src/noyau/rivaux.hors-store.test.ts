@@ -18,8 +18,8 @@ import { rivalDeLEntreprise } from './rivaux';
 import { OFFRE_QUI_MET_AU_TRAVAIL } from './worldMap';
 import { cleDuNoeud } from '../data/schemas/grammaire/lieu';
 import { bibliothequeDe, composer, type Composition } from '../data/schemas/catalogue/catalogue';
-import { combatTestPenaltyParts } from '../engine/conditions';
-import { evalCondition } from '../engine/flowCore';
+import { combatTestPenaltyParts } from '../engine/porteeDUnTest';
+import { evalCondition } from '../engine/conditionsDuFlux';
 import { garanti } from '../lib/garanti';
 
 const NOUVELLE_CONCURRENCE = 15;

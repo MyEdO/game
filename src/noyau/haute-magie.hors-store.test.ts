@@ -16,7 +16,9 @@ import { combattantDeTest, FICHE_DE_TEST, type SurchargeDeCombattant } from '../
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { domainWindDR } from '../engine/domainAttributes';
 import { domaineDuLancement, domainesDuLancement, eligibleTalent, focalisationDuDomaine, spellCost } from '../engine/grimoire';
-import { castOvercastSurplus, castBlockedBy, prendUnComposant, soutenuPartners, type CastResult } from '../engine/magic';
+import { castOvercastSurplus, soutenuPartners } from '../engine/testDeMagie';
+import { castBlockedBy, prendUnComposant } from '../engine/canauxDeMagie';
+import { type CastResult } from '../engine/magic';
 import { rollMiscast } from '../engine/miscast';
 import { incomingTestLines } from '../engine/ops/passifs';
 import { franchiseDuSurmenage, surmenageEncouru } from '../engine/surmenage';

@@ -12,8 +12,7 @@ import { buildOverspeedSteps } from './voyageEnMer/allure';
 import { rangeeDeVoyage } from '../engine/travelTables';
 import { rangeesDeVoyage } from '../engine/travelTables.testkit';
 import { modificateurDeDifficulte } from '../engine/types';
-import { effectiveChar } from '../engine/characteristics';
-import { emptyScene } from './monde/scene';
+import { effectiveChar, poserLesBlessures } from '../engine/characteristics';
 import type { WorldMap } from './worldMap';
 import type { CascadeStep } from './pendings/cascade';
 import { navigationDuNavire } from './shipCrew';
@@ -29,7 +28,8 @@ import { sansReperage } from '../engine/seaPerils.testkit';
 import { nomDe } from '../engine/nom';
 import { hullShipSize, shipSizeOfLength } from '../engine/coque';
 import { overspeedRow } from '../engine/seaNavigation';
-import { hasCondition, sourceDeLEtat } from '../engine/conditions';
+import { hasCondition } from '../engine/conditions';
+import { sourceDeLEtat } from '../engine/poseDesEtats';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import type { GenreDeCascade } from './tablesPosees';
 import { ligneDe } from '../engine/modLine.testkit';
@@ -51,6 +51,7 @@ import {
   equipage,
   poserLeBancDeMer,
 } from '../voyageEnMer.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 poserLeBancDeMer();
 
@@ -538,7 +539,7 @@ describe('Survitesse — « Ça va lâcher, capitaine ! » (#443, MDG 62 l.11-32
 
   it('applier mer-survitesse : échec du Test de Résistance → Dégâts de coque = damage + X (X = DR négatifs), routés par damageVesselHull (#296)', () => {
     const plan = planWithSea();
-    plan.vehicle!.wounds.current = plan.vehicle!.wounds.max;
+    poserLesBlessures(plan.vehicle!, { ...plan.vehicle!.wounds, current: plan.vehicle!.wounds.max });
     const before = plan.vehicle!.wounds.current;
     apply('mer-survitesse', -5, false, { overspeedDamage: 1 }); // ligne M+5 : 1+X, X=5 → 6, moins le BE 4 de la coque
     expect(get().travelPlan!.vehicle!.wounds.current).toBe(before - 2);
@@ -547,7 +548,7 @@ describe('Survitesse — « Ça va lâcher, capitaine ! » (#443, MDG 62 l.11-32
 
   it('applier mer-survitesse : succès → aucun Dégât', () => {
     const plan = planWithSea();
-    plan.vehicle!.wounds.current = plan.vehicle!.wounds.max;
+    poserLesBlessures(plan.vehicle!, { ...plan.vehicle!.wounds, current: plan.vehicle!.wounds.max });
     const before = plan.vehicle!.wounds.current;
     expect(apply('mer-survitesse', 3, true, { overspeedDamage: 1 })).toBeUndefined();
     expect(get().travelPlan!.vehicle!.wounds.current).toBe(before);

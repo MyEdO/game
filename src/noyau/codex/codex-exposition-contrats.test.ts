@@ -28,11 +28,11 @@ describe('exposition Codex — contrats de la dérivation (#1472)', () => {
     const parFichier = new Map(SCHEMA_DEFS.map((d) => [d.file, d]));
     const fautifs: string[] = [];
     for (const cle of CODEX.map((c) => c.key)) {
-      for (const [fichier, exempt] of Object.entries(EXEMPTS)) {
+      for (const fichier of Object.keys(EXEMPTS)) {
         const def = parFichier.get(fichier);
         const edit = def?.exposition?.edit;
         const routes = edit && 'niche' in edit ? Object.keys(edit.niche.categories) : [];
-        if (routes.includes(cle)) fautifs.push(`${fichier} : exempté (${exempt.kind}) mais route la catégorie « ${cle} »`);
+        if (routes.includes(cle)) fautifs.push(`${fichier} : exempté mais route la catégorie « ${cle} »`);
       }
     }
     const exemptsAvecCles = Object.keys(EXEMPTS).filter((f) => {

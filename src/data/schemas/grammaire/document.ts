@@ -18,8 +18,8 @@ import { idDIconeSchema } from './valeurs/enums';
 import { maisonSchema, sourceRefSchema, secondarySourceRefSchema } from './valeurs/source';
 import { variantOf, type variantWhenSchema } from './valeurs/variantes';
 import { type GenreDeFragment } from './valeurs/prose';
-import { defDe, descendre, enfantsDe, ouverts, pasDeDonnee } from './descente';
-import { noyauEnum, nommerChamps, metaDesChamps, type MetaChamp, type MetaDesChamps } from './meta';
+import { ouverts, pasDeDonnee } from './descente';
+import { nommerChamps, metaDesChamps, type MetaChamp, type MetaDesChamps } from './meta';
 import { exigeSource } from './sans-livre';
 import { marquerProduit } from './interne/produits';
 import { champsProse, refineAdapteDe, refineProse, type PorteurDeProse } from './prose';
@@ -35,9 +35,14 @@ export type FamilleDocument = 'entite' | 'config' | 'record';
 export const CLES_ENVELOPPE = ['id', 'type', 'label', 'labelF', 'desc', 'descRef', 'source', 'alsoIn', 'variants', 'maison', 'icon', 'accord'] as const;
 export type CleEnveloppe = (typeof CLES_ENVELOPPE)[number];
 
+/** Le NOM d'une entrée : ce que toute variante peut republier, quand son livre renomme l'entrée. L'`id` ne change
+ *  jamais. #7361 */
+export const CLES_DU_NOM = ['label', 'labelF', 'accord'] as const;
+type CleDuNom = (typeof CLES_DU_NOM)[number];
+
 /** Clés hors d'une variante COMPLÈTE (`options.variantes: 'completes'`) : l'identité et l'affichage neutre de
  *  l'entrée, sa marque (`champsDeMarque`) et son rendu de geste comprises. #6165 */
-const CLES_NEUTRES_D_UNE_VARIANTE = ['id', 'type', 'label', 'labelF', 'icon', 'accord', 'variants', 'rendu', ...Object.keys(champsDeMarque) as (keyof typeof champsDeMarque)[]] as const;
+const CLES_NEUTRES_D_UNE_VARIANTE = [...CLES_DU_NOM, 'id', 'type', 'icon', 'variants', 'rendu', ...Object.keys(champsDeMarque) as (keyof typeof champsDeMarque)[]] as const;
 type CleNeutreDUneVariante = (typeof CLES_NEUTRES_D_UNE_VARIANTE)[number];
 
 /**
@@ -233,13 +238,13 @@ type SortieAffinee<O extends OptionsDocument, E> = O extends { readonly affinerE
 type SurLesClesDe<T, K extends PropertyKey> = T extends unknown ? { [P in keyof T as P extends K ? P : never]: T[P] } : never;
 
 /** Les `variants` que la fabrique compose depuis `options.variantes` (`variantOf`) : chaque variante, les champs
- *  déclarés de l'entrée `E` en partiel, et sa garde `when` ; une variante COMPLÈTE déclare chaque champ `C` du def hors
- *  affichage neutre, `null` disant l'absence. Rien sans `options.variantes`. */
+ *  déclarés de l'entrée `E` et son nom (`CLES_DU_NOM`) en partiel, et sa garde `when` ; une variante COMPLÈTE déclare chaque champ `C` du def hors
+ *  affichage neutre, `null` disant l'absence d'un champ facultatif (#7362). Rien sans `options.variantes`. */
 type VariantesDuDocument<E, C, O extends OptionsDocument> = O extends { readonly variantes: 'completes' }
-  ? { variants?: ({ [K in Exclude<keyof C, CleNeutreDUneVariante> & keyof E]-?: Exclude<E[K], undefined> | null }
-    & Partial<Pick<E, Exclude<CleEnveloppe, CleNeutreDUneVariante> & keyof E>> & { when: z.output<typeof variantWhenSchema> })[] }
+  ? { variants?: ({ [K in Exclude<keyof C, CleNeutreDUneVariante> & keyof E]-?: undefined extends E[K] ? Exclude<E[K], undefined> | null : Exclude<E[K], null> }
+    & Partial<Pick<E, (CleDuNom | Exclude<CleEnveloppe, CleNeutreDUneVariante>) & keyof E>> & { when: z.output<typeof variantWhenSchema> })[] }
   : O extends { readonly variantes: readonly (infer K extends string)[] }
-    ? { variants?: ({ [P in K & keyof E]?: E[P] | (P extends ChampsNullables<O> ? null : never) } & { when: z.output<typeof variantWhenSchema> })[] }
+    ? { variants?: ({ [P in (K | CleDuNom) & keyof E]?: (undefined extends E[P] ? E[P] : Exclude<E[P], null>) | (P extends ChampsNullables<O> ? null : never) } & { when: z.output<typeof variantWhenSchema> })[] }
     : unknown;
 
 /** Les champs qu'`options.nullables` nomme ; aucun sans elle. */
@@ -277,12 +282,13 @@ export type DocumentARangees<L> = EnveloppeDocument & { entries: L[] };
 
 /**
  * Ce que le CODEX expose de ce document : les clés de catégorie sous lesquelles le joueur le trouve
- * (`src/noyau/codex/registry.ts`), ou une EXEMPTION motivée. Déclarée au handle ; la DÉRIVATION des
+ * (`src/noyau/codex/registry.ts`), ou une EXEMPTION motivée,
+ * réservée à un vocabulaire interne à l'application : une exposition due se fait, elle ne s'exempte pas. Déclarée au handle ; la DÉRIVATION des
  * tables du Codex à partir de ces déclarations vit dans `src/data/schemas/exposition-derivee.ts` (#1472).
  */
 export type ExpositionCodex =
   | { readonly keys: readonly string[] }
-  | { readonly exempt: { readonly kind: 'vocabulaire-app-interne' | 'dette'; readonly raison: string; readonly ticket?: string } };
+  | { readonly exempt: { readonly raison: string } };
 
 type ExpositionEditHorsNiche =
   | { readonly dataset: string }
@@ -342,9 +348,7 @@ export interface OptionsDocument {
   /**
    * Le document porte un DÉ DE TIRAGE : la fabrique pose `die` (`deDeTirageSchema`) avec sa
    * méta FR (`META_CHARGE`), requis — ou porté par les seuls cas qui le nomment dans
-   * `espace.chargeParDiscriminant` (`refusDeCharge`), ou `'facultatif'`. Sans cette déclaration, `die` n'existe pas sur le document — le poser à tous
-   * ferait de `die` une clé DÉCLARÉE JAMAIS OBSERVÉE sur les documents qui n'en ont pas (inventaire
-   * `STRUCTURES_DEFAUT`, `scripts/guards/lib/inventaireDeDette.mts`). Exige `rangee`.
+   * `espace.chargeParDiscriminant` (`refusDeCharge`), ou `'facultatif'`. Sans cette déclaration, `die` n'existe pas sur le document. Exige `rangee`.
    */
   readonly deDeTirage?: boolean | 'facultatif';
   /**
@@ -452,13 +456,6 @@ export interface DocumentHandle<T extends string, S = unknown, E = unknown> {
    * Le nœud est MARQUÉ de son document : `documentDeLEntreePartielle(entreePartielle) === schema`.
    */
   readonly entreePartielle: z.ZodType<unknown>;
-  /**
-   * Clés top-level de l'entrée (enveloppe + champs, plus la CHARGE posée par la fabrique),
-   * relevées AVANT le sceau.
-   * Consommateur mesuré : `variants-integrity.test.ts` (`SHAPE_BY_FILE`, où les TROIS defs à
-   * variantes lisent `cles`).
-   */
-  readonly cles: readonly string[];
   /** `type` du document, écrit dans le JSON et vérifié au parse. */
   readonly type: T;
   readonly famille: FamilleDocument;
@@ -466,8 +463,6 @@ export interface DocumentHandle<T extends string, S = unknown, E = unknown> {
   readonly meta: Readonly<Record<string, MetaChamp>>;
   /** Exposition Codex / éditeur, déclarée par le def. */
   readonly exposition: Exposition;
-  /** Champs qu'une variante réglée republie (`variantOf`, #563/#564) — vide = aucune variante admise. */
-  readonly variantes: readonly string[];
   /**
    * Clés d'ENVELOPPE que ce document rend REQUISES (`options.exiges`) — la DÉCLARATION, lisible.
    * Le handle la publie ; le registre généré, lui, n'importe que les quatre exports plats
@@ -515,16 +510,6 @@ function enveloppe(type: string, { idDocument, exiges = [], fragmentsAdmis, prov
   };
 }
 
-/**
- * Options d'un champ ÉNUMÉRÉ — les valeurs de son noyau d'enum, `undefined` si le champ n'est pas
- * énuméré. COMPOSE le déroulé unique du dépôt (`noyauEnum`, `grammaire/meta.ts`), celui-là même dont la
- * lecture des libellés d'un enum nommé (`valeursDe`, #1694) tire son noyau.
- */
-export function optionsEnum(noeud: z.ZodType): readonly string[] | undefined {
-  const noyau = noyauEnum(noeud);
-  return noyau ? Object.values(defDe(noyau)!.entries as Record<string, string>) : undefined;
-}
-
 function poseExposition(type: string, declaration: DeclarationExposition): Exposition {
   const e = declaration.edit as { dataset?: string; object?: string; niche?: { categories?: Readonly<Record<string, unknown>> }; none?: string };
   if (e.niche) {
@@ -555,7 +540,7 @@ const DOCUMENT_DE_L_ENTREE_PARTIELLE = new WeakMap<object, z.ZodType<unknown>>()
  * Le `schema` du document dont `noeud` est l'entrée PARTIELLE (`DocumentHandle.entreePartielle`),
  * `undefined` sinon. Lu à la co-descente (`coDescendre`, `grammaire/descente.ts`) : une entrée
  * partielle EMBARQUÉE dans un autre document y retrouve son document par l'identité de `schema`
- * (`clesPortees`, `scripts/docs/lib/structures-scan.mts`).
+ * (`clesJamaisPortees`, `scripts/docs/lib/entrees-des-documents.mts`).
  */
 export const documentDeLEntreePartielle = (noeud: unknown): z.ZodType<unknown> | undefined =>
   noeud !== null && typeof noeud === 'object' ? DOCUMENT_DE_L_ENTREE_PARTIELLE.get(noeud) : undefined;
@@ -568,21 +553,6 @@ export const exigeProvenanceExclusive = (schema: z.ZodType | undefined): boolean
 
 /** Le nœud porte-t-il, à travers ses enveloppes transparentes (`ouverts`), une entrée partielle marquée ? */
 const porteUneEntreePartielle = (noeud: unknown): boolean => ouverts([noeud]).some((n) => documentDeLEntreePartielle(n) !== undefined);
-
-/**
- * Les ADRESSES des entrées partielles EMBARQUÉES sous `racines` (#2206), en notation
- * `scripts/source/adresses.mjs` générique (`narratif.presetsPnj[].profil`), triées.
- */
-export function adressesDesEntreesEmbarquees(racines: readonly unknown[]): string[] {
-  const out = new Set<string>();
-  descendre(racines, ({ noeud, path }) => {
-    for (const e of enfantsDe(noeud)) {
-      if (e.segment === '' || e.segment.startsWith('|') || e.segment.startsWith('&')) continue;
-      if (porteUneEntreePartielle(e.noeud)) out.add((path + e.segment).replace(/\|\d+|&\d/g, '').replace(/^\./, ''));
-    }
-  });
-  return [...out].sort();
-}
 
 /**
  * `refineAdapteDe` du nœud `schema`, étendu aux entrées partielles qu'il EMBARQUE : une clé dont
@@ -743,13 +713,15 @@ export function document<T extends string, F extends FamilleDocument, C extends 
   const chargeDeRangees: z.ZodRawShape = rangee
     ? { ...(deDeTirage ? { die: deParDiscriminant || deDeTirage === 'facultatif' ? deDeTirageSchema.optional() : deDeTirageSchema } : {}), entries: rangeesDeCharge(z.array(rangeeChargee!), espaceDesRangees) }
     : {};
+  // Les rangées d'une variante remplacent celles du document, dont l'espace de noms garde seul les ids.
+  const chargeDUneVariante: z.ZodRawShape = rangee ? { ...chargeDeRangees, entries: rangeesDeCharge(z.array(rangeeChargee!)) } : {};
   for (const k of declarees) {
     if (!(k in entree.shape) && !(k in chargeDeRangees)) {
       throw new Error(`document('${type}') : « ${k} » est déclaré republiable par une variante, mais n'est pas un champ du document.`);
     }
   }
   const complet = declarees.length
-    ? marquerProduit(z.strictObject({ ...entree.shape, variants: z.array(variantOf(nommerChamps(z.strictObject({ ...entree.shape, ...chargeDeRangees }), { ...nomsEntree, ...tableTotale(rangee ? clesPosees : [], (k) => META_CHARGE[k]) }), declarees, exigees, completes ? ['maison'] : nullables)).optional() }) as z.ZodObject<z.ZodRawShape>, 'document', 'variantes', champsDuDef)
+    ? marquerProduit(z.strictObject({ ...entree.shape, variants: z.array(variantOf(nommerChamps(z.strictObject({ ...entree.shape, ...chargeDUneVariante }), { ...nomsEntree, ...tableTotale(rangee ? clesPosees : [], (k) => META_CHARGE[k]) }), [...CLES_DU_NOM, ...declarees], exigees, completes ? ['maison'] : nullables)).optional() }) as z.ZodObject<z.ZodRawShape>, 'document', 'variantes', champsDuDef)
     : entree;
   // SCEAU : `.pipe` rend un `ZodPipe` — ni `.extend` ni `.shape` AU RUNTIME, `safeParse`/`z.infer` et le
   // refus `strict` intacts (sous zod, `.superRefine`/`.check`/`.refine`/`.brand` rendent,
@@ -854,12 +826,10 @@ export function document<T extends string, F extends FamilleDocument, C extends 
     entree: entreeScellee as z.ZodType<EntreeDuDocument<T, F, C, O>>,
     entreeEmbarquee: entreeEmbarquee as z.ZodType<EntreeDuDocument<T, F, C, O>>,
     entreePartielle,
-    cles: clesEntree,
     type,
     famille,
     meta: metaPubliee,
     exposition,
-    variantes: declarees,
     exiges: [...exiges],
   };
 }

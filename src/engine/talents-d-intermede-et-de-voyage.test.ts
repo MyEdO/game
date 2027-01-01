@@ -21,7 +21,7 @@ import {
   parcoursManquant, talentViseLOuvrage, voiesDeGainParTalent,
 } from './combatFeatures/dispatch';
 import { combattantDeTest } from './combattantDeTest.testkit';
-import { evalCondition, type ConditionCtx } from './flowCore';
+import { evalCondition, type ConditionCtx } from './conditionsDuFlux';
 import { maxEncumbrance } from './items/charge';
 import type { Coeur } from './modeleDeProgression';
 import { toBrass, type Status } from './money';
@@ -29,8 +29,8 @@ import { modificateursDeStatut } from './skills';
 import { coteDesStatuts, statutPourLInterlocuteur } from './social';
 import { competenceEnCarriere } from './talentEffects';
 import { getTestPolicy } from './testPolicy';
-import { extendedTestSteps } from './tests';
 import type { Combatant } from './types';
+import { extendedTestSteps } from './testEtendu';
 
 type Talent = NonNullable<LivreDeTest['talents.json']>[number];
 type Combat = NonNullable<Talent['combat']>;
@@ -40,7 +40,7 @@ const [AVEC, SANS] = [idDeFixture('career', 'carriere-au-parcours'), idDeFixture
 const COEURS = ['4e', '5e'] as const;
 const CLASSE = collectionDuCatalogue('classes', catalogueAvec({}))[0].id;
 
-const talent = (id: string, champs: Partial<Talent>, coeur: Coeur): Talent => ({ id, type: 'talents', label: id, source: sourceDuCoeur(coeur), max: 3, test: null, ...champs });
+const talent = (id: string, champs: Partial<Talent>, coeur: Coeur): Talent => ({ id, type: 'talents', label: id, source: sourceDuCoeur(coeur), max: 3, ...champs });
 /** Le catalogue du cœur `coeur` où `TALENT` porte `combat`, `AUTRE` `autre`, et où la seule Carrière `AVEC` donne `TALENT`, à son deuxième niveau. */
 const livre = (combat: Combat, { coeur = '5e', autre, plus = {} }: { coeur?: Coeur; autre?: Combat; plus?: Partial<Talent> } = {}): Catalogue => catalogueAvec({
   'talents.json': [talent(TALENT, { combat, ...plus }, coeur), talent(AUTRE, autre ? { combat: autre } : {}, coeur)],

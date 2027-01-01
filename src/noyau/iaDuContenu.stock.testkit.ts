@@ -2,6 +2,7 @@
  * LE STOCK DU CONTENU QUE L'IA NE SERT PAS (#5042), par cœur, trié ; il ne peut que baisser (`ia-se-sert-des-*.hors-store.test.ts`).
  */
 import type { Coeur } from '../engine/modeleDeProgression';
+import type { NonServie } from './iaDuContenu.testkit';
 
 /** Pourquoi l'IA ne sert pas une entrée : elle n'a pas d'effet en combat, ou n'apporte rien à un camp que l'IA mène tout entier
  *  (`horsCombat`), elle coûte au camp du lanceur du banc plus qu'elle ne lui rend (`aSesDepens`), elle n'est pas une décision mais une commande de l'écran (`interface`), les situations qui l'ouvrent à l'autre
@@ -9,12 +10,12 @@ import type { Coeur } from '../engine/modeleDeProgression';
  *  catalogue n'en porte que le texte (`sansDonnee`). Une entrée ouverte que l'IA ne retient pas n'a pas de raison : elle se pèse. */
 type Raison = 'horsCombat' | 'aSesDepens' | 'interface' | 'autreCoeur' | 'situationAbsente' | 'sansDonnee';
 /** Les raisons qui disent l'entrée jamais offerte avec un effet. */
-export const RAISONS_D_ABSENCE: readonly Raison[] = ['autreCoeur', 'situationAbsente', 'sansDonnee'];
+const RAISONS_D_ABSENCE: readonly Raison[] = ['autreCoeur', 'situationAbsente', 'sansDonnee'];
 /** Une famille de contenu : les sorts, les manœuvres, les sorts et objets qui offrent un geste, les gestes de la barre. */
 export type Famille = 'sorts' | 'manoeuvres' | 'gestesOfferts' | 'gestes';
 
 /** Le contenu non servi aux règles par défaut. */
-export const STOCK: Record<Coeur, Record<Famille, Record<string, Raison>>> = {
+const STOCK: Record<Coeur, Record<Famille, Record<string, Raison>>> = {
   '4e': {
     sorts: {
       'abondance-de-rhya': 'horsCombat',
@@ -177,6 +178,7 @@ export const STOCK: Record<Coeur, Record<Famille, Record<string, Raison>>> = {
     manoeuvres: {
       'attaque-de-passage': 'situationAbsente',
       'defense-de-leitdorf': 'situationAbsente',
+      'forme-humaine-du-felin': 'horsCombat',
       'forme-humaine-ulric': 'horsCombat',
       'jet-du-lance-vapeur': 'situationAbsente',
       'manoeuvre-complexe': 'situationAbsente',
@@ -231,6 +233,7 @@ export const STOCK: Record<Coeur, Record<Famille, Record<string, Raison>>> = {
       'evacuation-de-l-energie': 'horsCombat',
       'fin-balayage': 'interface',
       'fin-de-tour': 'interface',
+      'fin-de-vol': 'interface',
       'geste-offert-de-mouvement': 'sansDonnee',
       'incantation-gratuite': 'autreCoeur',
       'manoeuvre-de-l-appareil': 'situationAbsente',
@@ -246,6 +249,7 @@ export const STOCK: Record<Coeur, Record<Famille, Record<string, Raison>>> = {
       'renoncement-zone': 'interface',
       'retour-zone': 'interface',
       'sangle-tranchee': 'situationAbsente',
+      'sauvetage-d-un-noye': 'autreCoeur',
       'secours-a-la-coque': 'situationAbsente',
       'service-poste-a-bord': 'situationAbsente',
       'sur-place': 'interface',
@@ -423,6 +427,7 @@ export const STOCK: Record<Coeur, Record<Famille, Record<string, Raison>>> = {
     manoeuvres: {
       'attaque-de-passage': 'situationAbsente',
       'defense-de-leitdorf': 'situationAbsente',
+      'forme-humaine-du-felin': 'horsCombat',
       'forme-humaine-ulric': 'horsCombat',
       'jet-du-lance-vapeur': 'situationAbsente',
       'manoeuvre-complexe': 'situationAbsente',
@@ -488,6 +493,7 @@ export const STOCK: Record<Coeur, Record<Famille, Record<string, Raison>>> = {
       'evacuation-de-l-energie': 'horsCombat',
       'fin-balayage': 'interface',
       'fin-de-tour': 'interface',
+      'fin-de-vol': 'interface',
       'geste-offert-de-mouvement': 'sansDonnee',
       'manoeuvre-de-l-appareil': 'situationAbsente',
       pause: 'interface',
@@ -497,6 +503,9 @@ export const STOCK: Record<Coeur, Record<Famille, Record<string, Raison>>> = {
       'prendre-de-l-altitude': 'situationAbsente',
       'prise-de-station': 'horsCombat',
       remontee: 'situationAbsente',
+      'ordre-a-l-animal': 'autreCoeur',
+      'ordre-de-fuir': 'autreCoeur',
+      'ordre-de-lacher': 'autreCoeur',
       'renoncement-frappe': 'interface',
       'renoncement-zone': 'interface',
       'renverser-l-avantage': 'autreCoeur',
@@ -515,4 +524,30 @@ export const STOCK: Record<Coeur, Record<Famille, Record<string, Raison>>> = {
 export const sansInteret = (coeur: Coeur, id: string): boolean => {
   const raison = STOCK[coeur].sorts[id];
   return raison !== undefined && !RAISONS_D_ABSENCE.includes(raison);
+};
+
+/** L'écart d'un relevé à son stock : ce que l'IA ne sert pas sans y figurer, ce qui y figure alors qu'elle le sert ou qu'il
+ *  n'est plus au catalogue, et ce qu'il dit absent alors que le relevé l'a vu offert. `ACCORD` : aucun. */
+export interface EcartAuStock { ignoresHorsDuStock: string[]; auStockMaisServis: string[]; absentsMaisOfferts: string[] }
+export const ACCORD: EcartAuStock = { ignoresHorsDuStock: [], auStockMaisServis: [], absentsMaisOfferts: [] };
+
+/** Les entrées `nonServis` de la `famille` que le stock du `coeur` ne porte pas. */
+const nonServisHorsDuStock = (nonServis: readonly NonServie[], coeur: Coeur, famille: Famille): string[] =>
+  nonServis.filter(({ id }) => horsDuStock(coeur)(famille, id)).map(({ id, offerte }) => `${id}${offerte ? '' : ' (jamais offert)'}`);
+
+/** L'écart de `nonServis` au stock du `coeur`, dont `retenu` choisit les entrées que le relevé juge. */
+export const ecartsAuStock = (nonServis: readonly NonServie[], coeur: Coeur, famille: Famille, retenu: (id: string) => boolean = () => true): EcartAuStock => ({
+  ignoresHorsDuStock: nonServisHorsDuStock(nonServis, coeur, famille),
+  auStockMaisServis: Object.keys(STOCK[coeur][famille]).filter((id) => retenu(id) && !nonServis.some((x) => x.id === id)),
+  absentsMaisOfferts: nonServis.flatMap(({ id, offerte }) => { const raison = STOCK[coeur][famille][id]; return offerte && raison && RAISONS_D_ABSENCE.includes(raison) ? [`${id} (${raison})`] : []; }),
+});
+
+/** Le stock du `coeur` ne porte-t-il pas l'entrée `id` de la `famille` ? */
+export const horsDuStock = (coeur: Coeur) => (famille: Famille, id: string): boolean => !(id in STOCK[coeur][famille]);
+
+/** L'entrée `id` de la `famille` est-elle au stock des deux cœurs pour un même motif, que les nombres du cœur ne décident pas : son
+ *  relevé en 4e vaut-il pour la 5e ? */
+export const jugeeEn4e = (coeur: Coeur, famille: Famille, id: string): boolean => {
+  const motif = STOCK['4e'][famille][id];
+  return coeur === '5e' && motif !== undefined && motif !== 'aSesDepens' && motif === STOCK['5e'][famille][id];
 };

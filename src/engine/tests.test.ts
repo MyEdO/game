@@ -1,20 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { JET_DE_TEST } from './tests.testkit';
-import {
-  evaluateTest,
-  maxForcedRoll,
-  bestForcedRoll,
-  rollTest,
-  jeterLeCombine,
-  type JetDeTest,
-  slTier,
-  isImpressiveSuccess,
-  isImpressiveFailure,
-  isAstoundingSuccess,
-  isAstoundingFailure,
-  assistBonus,
-  cibleDuTest,
-} from './tests';
+import { evaluateTest, maxForcedRoll, bestForcedRoll, rollTest, jeterLeCombine, type JetDeTest, assistBonus, cibleDuTest } from './tests';
+import { slTier, isImpressiveSuccess, isImpressiveFailure, isAstoundingSuccess, isAstoundingFailure } from './paliersDeTest';
 import { getTestPolicy, type TestPolicy } from './testPolicy';
 import type { RNG } from './dice';
 import type { Composition } from '../data/schemas/catalogue/catalogue';

@@ -15,6 +15,7 @@ const CHAMPS_IMPRIMES = ['reach', 'range', 'onHitEffects', 'minRangeM', 'munitio
 
 type ChampsDuProfilDObjet = Pick<GabaritDObjet, 'trappingId' | 'qualities' | 'damage' | 'manieAussi' | 'defaultAmmo' | (typeof CHAMPS_IMPRIMES)[number]>;
 
+/** Le second maniement d'un objet (`manieAussi`) : celui de sa fiche en vigueur quand une variante le change, sinon le sien. */
 export function maniementDuProfil(
   it: Pick<ChampsDuProfilDObjet, 'manieAussi'>,
   duCoeur: TrappingData | undefined,
@@ -54,6 +55,7 @@ export function objetAuProfilEffectif<T extends ChampsDuProfilDObjet>(it: T, cat
   };
 }
 
+/** Ce que le profil d'une arme portée lit d'elle et des Traits qui l'ajustent. */
 export type ProfilDArmePorte = Pick<Weapon, 'damage' | 'range' | 'traitsConferes'> & {
   ajustements?: TraitInstance['profilDArme'];
 };

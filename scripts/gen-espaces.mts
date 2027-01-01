@@ -18,7 +18,7 @@
  * spécialisations prend pour univers ou pool, ou qu'un type de `TYPES` (`grammaire/ref.ts`) prend pour
  * espace (#2968 P-art), a son espace — celui qui ne donne à une source que ses libellés porte exactement les
  * ids de son univers —, la SOUS-LISTE MARQUÉE (`?!champ,…`) qu'une
- * source prend pour univers ou pool a la sienne, et le catalogue de spécialisations de chaque
+ * source prend pour univers ou pool a la sienne, les ids que CITENT des références (suite à pas `[]`, `idsCites`) aussi, et le catalogue de spécialisations de chaque
  * entrée OUVERTE son espace de LIBELLÉS. Les ids de chaque clé sont ceux d'`idsDeLEspace`, le calcul
  * que le catalogue du processus fait sur les racines vivantes (`src/data/catalogueDuProcessus.ts`), dans l'ORDRE DE LA
  * DONNÉE. Aucune validation n'y lit l'index : un espace neuf et son premier désignateur entrent dans
@@ -46,6 +46,7 @@ import {
   pasDeLaSuite,
   pasParId,
   suiteAvecPas,
+  suiteCitante,
   suivreLeChemin,
   valeurDuDiscriminant,
   type PasResolu,
@@ -70,6 +71,9 @@ export const TABLE_VIDE = 'export const IDS_PAR_ESPACE: Readonly<Record<string, 
 export function indexChargeable(texte: string): boolean {
   return /^export const IDS_PAR_ESPACE\b/m.test(texte) && !/^(<{7}|={7}|>{7})( |$)/m.test(texte);
 }
+
+/** L'espace `cle` est-il celui des ids CITÉS par des références (`idsCites`) ? */
+const estCitant = (cle: string): boolean => suiteCitante(lireCleDEspace(cle).niche ?? '');
 
 /** Les éléments d'une collection-LISTE marquée, avec leur clé. */
 function elementsCles(c: CollectionDeFichier): [Record<string, unknown>, string][] {
@@ -239,6 +243,7 @@ export async function indexDesIds(): Promise<{ table: Map<string, readonly strin
     const ids = idsDeLEspace(cle, lire);
     if (!ids) throw new Error(`gen-espaces: « ${cle} » n'est aucun espace de son document.`);
     if (cle.includes('?') && !ids.length) throw new Error(`gen-espaces: ${cle} : filtre qu'aucun élément ne retient.`);
+    if (estCitant(cle) && !ids.length) throw new Error(`gen-espaces: ${cle} : chemin où aucune référence ne cite d'id.`);
     table.set(cle, ids);
   };
   const sources = SOURCES_AU_CATALOGUE;
@@ -249,7 +254,7 @@ export async function indexDesIds(): Promise<{ table: Map<string, readonly strin
     for (const cle of [source.univers, source.pool ?? source.univers]) {
       if (table.has(cle)) continue;
       const filtre = lireCleDEspace(cle).filtre;
-      if (!filtre?.horsMarqueurs && !filtre?.unDesMarqueurs && !filtre?.tous) throw new Error(`gen-espaces: SOURCES_DE_SPECS.${nom} : « ${cle} » n'est aucun espace mesuré.`);
+      if (!estCitant(cle) && !filtre?.horsMarqueurs && !filtre?.unDesMarqueurs && !filtre?.tous) throw new Error(`gen-espaces: SOURCES_DE_SPECS.${nom} : « ${cle} » n'est aucun espace mesuré.`);
       poser(cle);
     }
     if (!idsDeLEspace(cleDesLibellesDeLaSource(source), lire)?.length) throw new Error(`gen-espaces: SOURCES_DE_SPECS.${nom} : son libellé ne se lit sur aucun élément de son univers.`);
@@ -418,12 +423,12 @@ async function rendu(): Promise<{ textes: Map<string, string>; table: Map<string
     `} as const satisfies Readonly<Record<string, DatasetDeCategorie>>;\n\n` +
     `/** Une catégorie Codex dont la collection est une liste d'entrées { id, label }. */\n` +
     `export type CategorieADataset = keyof typeof DATASETS_DES_CATEGORIES;\n\n` +
-    `/** DATASET de chaque catégorie Codex dont la collection est une liste d'entrées { id, label } : sa clé (index\n` +
-    ` *  vivant, \`indexParId\`), son fichier (\`RACINES_VIVANTES\`) et le chemin de sa collection dans sa racine\n` +
+    `/** DATASET de chaque catégorie Codex dont la collection est une liste d'entrées { id, label } : sa clé, son\n` +
+    ` *  fichier (\`RACINES_VIVANTES\`) et le chemin de sa collection dans sa racine\n` +
     ` *  (\`suivreLeChemin\`) — la porte \`entreeDeCategorie\` (\`src/data/index.ts\`). */\n` +
     `export const DATASET_DE_LA_CATEGORIE: Readonly<Record<string, DatasetDeCategorie>> = DATASETS_DES_CATEGORIES;\n\n` +
     `/** DATASET DE CHAQUE ESPACE dont la collection est celle d'une clé de dataset (\`cleNichee\` de son fichier et\n` +
-    ` *  de sa suite \`DATASET_SUITE_DERIVE\`) : sa clé (index vivant, \`indexParId\`) et le chemin de sa collection\n` +
+    ` *  de sa suite \`DATASET_SUITE_DERIVE\`) : sa clé et le chemin de sa collection\n` +
     ` *  dans la racine — lus par le libellé d'une source de spécialisations (\`SPEC_SOURCES\`) et par l'espace\n` +
     ` *  d'un type (\`datasetDeLEspaceDuType\`, \`src/data/schemas/catalogue/choix.ts\`). */\n` +
     `export const DATASET_DE_L_ESPACE: Readonly<Record<string, DatasetDeCategorie>> = {\n` +

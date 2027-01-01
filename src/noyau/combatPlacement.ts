@@ -3,11 +3,18 @@
  * petits, retrait d'entités, traversée de zones, et la prévision du recul d'une arme Perturbante. La géométrie
  * qu'ils lisent vit dans `combatGeometry.ts`.
  */
-import type { BattleState, Jeu } from './etat';
+import { surfaceDAtterrissage } from './monde/escalade';
+import type { BattleState } from './etatDeBataille';
+import type { Jeu } from './etat';
 import type { Get, Set as SetFn } from './flowTypes';
 import { echelleDesDeplacementsSubis } from '../engine/trauma';
 import type { Combatant } from '../engine/types';
-import { Scene, hauteurDe, heightAt, sansLesEntites, surfaceDAtterrissage } from './monde/scene';
+import {
+  Scene,
+  hauteurDe,
+  heightAt,
+} from './monde/scene';
+import { sansLesEntites } from './monde/sceneDeLaPartie';
 import { terrainEntree } from './monde/terrain';
 import { jouerLesDeclencheursDuCombat } from './effets/declencheurs';
 import { entreesDeLEmission } from './effets/journal';
@@ -16,15 +23,8 @@ import { ouvrirChute } from './effets/ops';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { mouvementDeVol } from '../engine/encumbrance';
 import { gradeBetween } from './monde/relief';
-import {
-  Pt,
-  pushAway,
-  sensDepuis,
-  coteTenu,
-  footFits,
-  pointDeCase,
-  tientEn,
-} from './monde/path';
+import { Pt, coteTenu, footFits, pointDeCase, tientEn } from './monde/path';
+import { pushAway, sensDepuis } from './monde/projection';
 import { echelleDe, sceneMetresPerTile } from '../geometry/grid';
 import { casesDansLaPorteeSansPlancher, chebyshev, distanceEntre } from '../engine/grid';
 import {
@@ -38,7 +38,8 @@ import { acteursEnJeu, actorIn, corpsDuCouple, corpsEntraines, estSuspendu, inBa
 import { emitCombatEvent } from './combatEvents';
 import { sizeGap } from '../engine/size';
 import { catalogueDu } from '../engine/catalogueDu';
-import { finDEffet, isOutOfAction, removeActiveEffects } from '../engine/conditions';
+import { finDEffet, removeActiveEffects } from '../engine/conditions';
+import { isOutOfAction } from '../engine/poseDesEtats';
 import { chuteDe, type OpsCtx } from '../engine/ops/contexte';
 import { requiredTerrains } from '../engine/ops/passifs';
 import type { Applique } from '../engine/faits';
@@ -68,7 +69,7 @@ import {
   seChevauchent,
 } from './monde/combatGeometry';
 import { trajetSubi } from './monde/lineOfSight';
-import { jouerLaPriseDeZone } from './combat/triggeredTest';
+import { jouerLaPriseDeZone } from './combat/testsSubis';
 import { franchirLesAuras } from './combat/entreeDansLAura';
 import { signalerLesMatieres } from './metauxEtGemmes';
 import { toucherQuiEntre } from './combat/vortex';
@@ -97,7 +98,7 @@ export function reculPerturbant(etat: { scene: Scene | null; battle: BattleState
   return { ...recul, bloque: recul.chute === undefined && recul.pushed < cases };
 }
 
-const rayonDe = (scene: Scene, c: Combatant, cat: Catalogue) => rayonDuCorps(c, sceneMetresPerTile(scene), cat);
+export const rayonDe = (scene: Scene, c: Combatant, cat: Catalogue) => rayonDuCorps(c, sceneMetresPerTile(scene), cat);
 /** `mover` dégage-t-il de son chemin `c`, de Taille strictement inférieure ? LDB 85 l.373-374 */
 const degageDeSonChemin = (mover: Combatant, c: Combatant, cat: Catalogue): boolean => sizeGap(c.size, mover.size, cat) < 0;
 
@@ -412,11 +413,12 @@ export function tomberOuSePoser(get: Get, set: SetFn, c: Combatant, metres: numb
 /** Chacun de `corps`, à sa place `pos`, perd le sol que lui donnait la scène `avant` : il tombe de la hauteur perdue, ou s'immerge
  *  dans le terrain infranchissable qui la remplace. LDB 15 l.80 ; MSRC 53 l.7-9 ; VDM 27 l.78 */
 export function subirLaPerteDuSol(get: Get, set: SetFn, avant: Scene, corps: readonly { c: Combatant; pos: Pt }[]): void {
-  const { scene, catalogue: cat } = get();
+  const { scene, battle, catalogue: cat } = get();
   if (!scene) return;
   const immerges: Combatant[] = [];
   for (const { c, pos } of corps) {
     if (c.dead) continue;
+    if (battle && c.pos) placeCombatant(c, scene, c.pos, cat, battle);
     const perte = hauteurDe(avant, pos) - hauteurDe(scene, pos), sol = terrainSousLeCorps(scene, pos, cat);
     if (perte > 0) tomberOuSePoser(get, set, c, perte);
     if (sol !== terrainSousLeCorps(avant, pos, cat) && !terrainEntree(sol, cat)?.walkable && !requiredTerrains(c, cat, () => largeurDeLEtendue(scene, pos)).includes(sol)) immerges.push(c);

@@ -5,12 +5,15 @@
  * fiche, quelle que soit la porte par laquelle la partie le rencontre (#1882), et ce que la partie écrit sur elle se garde
  * (`ficheDuPnjDeScene`, #2333).
  */
+import { liveMorphRef } from '../../engine/formeDEmprunt';
 import { nomDe, nomDuCorps } from '../../engine/nom';
 import { catalogueDu } from '../../engine/catalogueDu';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
-import { collectionDuCatalogue, entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
 import { porteLesDetails } from '../../data/schemas/catalogue/creation';
 import type { Combatant } from '../../engine/types';
+import { memoParIdentiteEtDeps } from '../../lib/memoParIdentite';
+import { memoByRef } from './sceneMemo';
 import type { TrappingResolver } from '../../data/schemas/trappings.types';
 import type { EntityAppearance } from '../../engine/authoringAppearance';
 import { idDuCorps, type AuMoinsUnPorteurDeFiche, type Scene, type SceneEntity } from './scene';
@@ -20,10 +23,12 @@ import { parcoursDe } from '../../engine/pnjDeCarriere';
 import { nomDePreset, objetDuNarratif, presetDuNarratif, resolvePresetCreature, type ResolveurDePreset } from './resolveursDuNarratif';
 import type { NomDIndividu } from '../../engine/psych/ciblage';
 import type { SansMarqueNonAffichable } from '../../i18n/playerText';
-import type { FicheDePnjGardee, Jeu } from '../etat';
+import type { FicheDePnjGardee } from '../etatDesCompagnies';
+import type { Jeu } from '../etat';
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
 import { poserLAccueil, type AccueilDuGroupe } from './accueil';
 import { actorIn, inBattleId, rencontreEngagee } from './combatants';
+import { sceneDuRegistre } from './registreDesScenes';
 import { ficheSousLaGardee } from '../../engine/persistence';
 import { typeNonNomme } from '../../data/schemas/defs-scenes/scene';
 import { idsDesActeurs } from './acteurDeScene';
@@ -191,6 +196,14 @@ export function pnjAuProfil(profil: string, id: string, cat: Catalogue = catalog
 /** La créature `ref` du catalogue, montrée hors de toute scène sous l'id `id`. */
 export const creatureMontree = (ref: string, id: string, cat: Catalogue): Combatant => spawnEnemy({ ref }, id, { x: 0, y: 0 }, sourceSansDe, undefined, cat);
 
+const formesMontrees = memoParIdentiteEtDeps<EntreeDuDataset<'creatures'>, Combatant>(memoByRef);
+
+/** Le corps que montre `c` : celui de la créature dont une métamorphose lui donne la forme (`liveMorphRef`), sinon le sien. LDB 48 l.23 */
+export const corpsMontre = (c: Combatant, cat: Catalogue): Combatant => {
+  const forme = entreeDe('creatures', liveMorphRef(c), cat);
+  return forme ? formesMontrees(forme, [cat], () => creatureMontree(forme.id, forme.id, cat)) : c;
+};
+
 /** UN PNJ SANS ENTITÉ DE SCÈNE, nommé par un preset du narratif (#671) — le vendeur d'un billet
  *  marchandé (`billetFlow`), la cible d'une intrigue (`intrigueFlow`) : sa fiche est celle du preset, aux dés de `des`,
  *  sous son libellé. `undefined` si le preset ne se résout pas. */
@@ -281,6 +294,16 @@ export function ficheDuPnjDeScene(s: EtatDesFichesDePnj, id: string, accueil: Ac
   const fiche = embarquer(gardee ? ficheSousLaGardee(derivee, gardee, cat) : derivee, ent, s.party);
   poserLAccueil(fiche, accueil, cat);
   return fiche;
+}
+
+/** L'id sous lequel un écran montre le PNJ `entite` de la scène `scene` du registre, sans y entrer. */
+const PNJ_DU_REGISTRE = 'registre/';
+export const idDuPnjDuRegistre = (scene: string, entite: string): string => `${PNJ_DU_REGISTRE}${scene}/${entite}`;
+/** Le PNJ qu'un tel id montre (`idDuPnjDuRegistre`), `undefined` à tout autre. */
+export function pnjDuRegistre(s: EtatDesFichesDePnj, id: string): Combatant | undefined {
+  if (!id.startsWith(PNJ_DU_REGISTRE)) return undefined;
+  const [, scene, entite] = id.split('/');
+  return ficheDuPnjDeScene({ ...s, scene: sceneDuRegistre(scene) ?? null }, entite, null);
 }
 
 /** La fiche du PNJ de scène `ent` (`ficheDuPnjDeScene`) ; lève `FicheAbsente` s'il n'en porte aucune de résoluble

@@ -1,12 +1,13 @@
 import { describe, it, expect } from 'vitest';
 import { JET_DE_TEST, drFixe, verdictFixe } from './tests.testkit';
 import { makeRNG } from './dice';
-import { rollTest, extendedTestStep, type TestResult } from './tests';
+import { rollTest, type TestResult } from './tests';
 import { getTestPolicy } from './testPolicy';
 import {
   findTavernGameById, resolveTavernRound, TAVERN_FAST_RULE, TAVERN_TEST_DIFFICULTY, tavernFastRegime,
 } from './tavernGame';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { extendedTestStep } from './testEtendu';
 
 const sourceNadj = { book: 'nuits-agitees-et-dures-journees', page: 92 } as const;
 const catalogue = catalogueDeTest({

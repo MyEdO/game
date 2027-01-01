@@ -19,7 +19,7 @@ import { reglerLAttaque } from './attaqueEnCours';
 import { etapeDAttaqueCourante } from '../etapeDAttaque';
 import { garanti } from '../../lib/garanti';
 import { inBattleId, porteurParId } from '../monde/combatants';
-import { isOutOfAction } from '../../engine/conditions';
+import { isOutOfAction } from '../../engine/poseDesEtats';
 import { coupGratuit, dualStrikeTargets, refusDuJetNul, resolveAttack, victimeDuCoup } from './resolution';
 import { applyTalentFreeAttack, frapperDeLaSecondeParLaMachine, runCleaveChain } from './suiteDuCoup';
 import { jouerLApresCoup, tirerDeLaVolee } from './apresLeCoup';
@@ -34,7 +34,8 @@ import { renoncerAuLancement } from './lancement';
 import { dirigerVers, dissiperLeVortex, lancerVers } from './vortex';
 import type { CascadeStep } from '../pendings/cascade';
 import type { Cloture, Suite } from '../pendings/cloture';
-import { sourceAuxFaces, surfaceOf } from '../rollSeam';
+import { sourceAuxFaces } from '../rollSeam';
+import { surfaceOf } from '../surfaceDesJets';
 import { coupEnCours, maybeOpenDefense, ouvrirLaRelanceDuCoup, refuserLeCoup } from './defense';
 import { t as tr } from '../../i18n';
 import { applyIncomingAdvantage, refusDuDetourne, surprendreParLInvisible } from './arme';
@@ -151,7 +152,7 @@ export function porterLeCoup(get: Get, set: SetFn, coup: CoupAPorter): SignalDeS
   }
   if (!resolu) {
     surprendreParLInvisible(get, attaquant, cible);
-    applyIncomingAdvantage(get, attaquant, cible, arme); // LDB 14 l.202 ; LDB 16 l.125
+    applyIncomingAdvantage(get, set, attaquant, cible, arme); // LDB 14 l.202 ; LDB 16 l.125
   }
   const r = resolu ?? resolveAttack(get, attaquant, cible, arme, deDuJeteur(get, attaquant.id), undefined, fromCharge, undefined, tirImmobile, undefined, undefined, feinte, sansOpposition, coupGratuit(suite));
   if (!r) return null;
@@ -184,7 +185,7 @@ export function doAttack(get: Get, set: SetFn, passe: LaissezPasser, attacker: C
   }
   // Coup PRINCIPAL : ses gratuites `onHit` (LDB 10 l.72) suivent la touche, comme celles du héros (`coupAuJet.resoudreLeCoup`).
   const suite: SuiteDeCoup = { passe, gratuitesALaTouche: true, ...(enchainement ? { enchainement } : {}) };
-  const feinte = arme.type === 'melee' ? feinteDeLIA(get().battle, attacker, target, get().catalogue) : undefined; // CRB 021 l.262
+  const feinte = arme.type === 'melee' ? feinteDeLIA(get(), attacker, target, arme) : undefined; // CRB 021 l.262
   // Tir ennemi : annoncé dans le journal de COMBAT (battle.log → fil + tiroir) DÈS la décision (#12d).
   if (arme.type === 'distance') {
     if (get().battle) journaliser(get, set, [], 'information', { extra: [evDuGeste('tir', { id: attacker.id, nom: nomDe(attacker) }, { verbe: 'joue', entite: { kind: 'action', id: 'attaque' }, cible: { id: target.id, nom: nomDe(target) } })] });

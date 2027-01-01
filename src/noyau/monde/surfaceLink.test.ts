@@ -1,7 +1,9 @@
 import { describe, it, expect } from 'vitest';
-import { emptyScene, surfaceLink, heightAt, type Scene } from './scene';
+import { heightAt, type Scene } from './scene';
+import { surfaceLink } from './escalade';
 import type { Terrain } from '../../data/schemas/defs-scenes/scene';
-import { gradeBetween, isWalkableGrade, verticalTiles, metricToLift, STEP_MAX_M, METRES_PER_LEVEL } from './relief';
+import { gradeBetween, verticalTiles, STEP_MAX_M } from './relief';
+import { emptyScene } from './sceneNeuve';
 
 // RELIEF — auto-connexion des surfaces par la HAUTEUR MÉTRIQUE (modèle unifié : aucun escalier ni
 // élévation cosmétique). `surfaceLink(scene, a, b)` classe le lien vertical entre deux cases
@@ -34,11 +36,6 @@ describe('gradeBetween — classement flat/ramp/cliff par |Δhauteur| (STEP_MAX_
     expect(gradeBetween(0, STEP_MAX_M + 0.5)).toBe('cliff'); // 1.5 m
     expect(gradeBetween(0, 4)).toBe('cliff'); // un étage de mur (4 m)
     expect(gradeBetween(4, 0)).toBe('cliff'); // dénivelé négatif, même verdict
-  });
-  it('isWalkableGrade : flat/ramp marchables, cliff non', () => {
-    expect(isWalkableGrade('flat')).toBe(true);
-    expect(isWalkableGrade('ramp')).toBe(true);
-    expect(isWalkableGrade('cliff')).toBe(false);
   });
 });
 
@@ -100,11 +97,5 @@ describe('conversions métriques (relief.ts)', () => {
     expect(verticalTiles(0, 4, 2)).toBe(2); // 4 m ÷ 2 m/case = 2 cases
     expect(verticalTiles(0, 4, 10)).toBe(0.4); // échelle MER : 4 m ÷ 10 m/case
     expect(verticalTiles(3, 3, 2)).toBe(0); // même altitude → aucune séparation verticale
-  });
-  it('metricToLift = mètres ÷ METRES_PER_LEVEL (pont mètres → projection iso)', () => {
-    expect(METRES_PER_LEVEL).toBe(4);
-    expect(metricToLift(4)).toBe(1); // un « niveau » écran = 4 m
-    expect(metricToLift(8)).toBe(2);
-    expect(metricToLift(0)).toBe(0);
   });
 });

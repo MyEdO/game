@@ -21,6 +21,7 @@ import type { Mutation } from './corruption';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { poserLInventaire } from './items/pose';
 
 const SOURCE = { book: 'livre-de-base', page: 294 };
 const CAT = catalogueDeTest({
@@ -29,6 +30,10 @@ const CAT = catalogueDeTest({
     availability: null, qualities: [], price: null, source: SOURCE, unarmed: true,
     damage: { plusBF: true, flat: 0 },
   }],
+  'weaponGroups.json': [
+    { id: 'deux-mains', type: 'weaponGroups', label: 'Deux-mains', icon: 'objet/arme', kind: 'weapon', combat: 'melee', deuxMains: true, source: SOURCE },
+    { id: 'machine-de-guerre', type: 'weaponGroups', label: 'Machine de guerre', icon: 'objet/canon', kind: 'weapon', combat: 'distance', meleeParLaForce: true, source: SOURCE },
+  ],
   'qualities.json': [
     {
       id: 'leger', type: 'qualities', label: 'Léger', polarite: 'atout', subType: 'objet',
@@ -56,7 +61,7 @@ const CAT = catalogueDeTest({
     },
   ],
   'talents.json': [{
-    id: 'maniement-de-deux-armes', type: 'talents', label: 'Maniement de deux armes', max: 2, test: null,
+    id: 'maniement-de-deux-armes', type: 'talents', label: 'Maniement de deux armes', max: 2,
     combat: { attackModes: ['dual-wield'] }, source: SOURCE,
   }],
 });
@@ -381,7 +386,7 @@ describe('items — recomputeLoadout / encombrement', () => {
     } as unknown as Combatant;
     recomputeLoadout(c, CAT);
     expect(c.weapons.map((w) => w.label)).not.toContain('Espadon'); // pas d'arme à 2 mains avec une main amputée
-    c.items!.push(item({ trappingId: 'merveille-d-ingenierie', label: "Merveille d'ingénierie", subType: 'protheses', equipped: true }));
+    poserLInventaire(c, [...c.items!, item({ trappingId: 'merveille-d-ingenierie', label: "Merveille d'ingénierie", subType: 'protheses', equipped: true })]);
     recomputeLoadout(c, CAT);
     expect(c.weapons.map((w) => w.label)).toContain('Espadon'); // prothèse portée → arme à 2 mains de nouveau utilisable
   });
@@ -779,6 +784,10 @@ describe('porteeDeTir — la Portée de l’arme aux mains de SON tireur', () =>
 
   it('arme de jet {bf: 3}, Force 40 (BF 4) → 12 m', () => {
     expect(porteeDeTir(resoudreObjet, tireur([]), arme({ bf: 3 }), CAT)).toBe(12);
+  });
+  it.each([[0, 4], [2, 6]])('une Portée au Bonus de Force Mentale suit un Bonus accru de %i : %i m', (amount, portee) => {
+    const c = { ...tireur([]), activeEffects: [{ label: 'x', bonus: 0, duration: { scale: 'permanent' as const }, passive: [{ op: 'bonusMod' as const, characteristic: 'force-mentale' as const, amount }] }] };
+    expect(porteeDeTir(resoudreObjet, c, { ...arme(1), porteeDuBonus: 'force-mentale' }, CAT)).toBe(portee);
   });
 });
 

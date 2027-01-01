@@ -24,11 +24,12 @@ import {
   sortiesDeLaCreation,
   validationsDeLaCreation,
 } from './creation/creationEnCours';
-import { choixDuMarchand, creerActionsDuMarchand, sortiesDuMarchand, validationsDuMarchand } from './merchantFlow';
+import { choixDuMarchand, creerActionsDuMarchand, sortiesDuMarchand, validationsDuMarchand } from './inspectionDeLEtal';
 import { choixDuButin, creerActionsDIssueDeCombat, sortiesDIssueDeCombat } from './issueDeCombat';
-import { choixDuRepos, creerActionsDuRepos, sortiesDuRepos, validationsDuRepos } from './restFlow';
+import { choixDuRepos, creerActionsDuRepos, sortiesDuRepos, validationsDuRepos } from './ouvertureDuRepos';
 import { choixDInterlude, validationsDInterlude } from './interlude/choix';
-import { choixDeLaBataille, creerActionsDeBatailleDeMasse, sortiesDeBatailleDeMasse, validationsDeBatailleDeMasse } from './massBattleFlow';
+import { choixDeLaBataille, validationsDeBatailleDeMasse } from './chocDeBataille';
+import { creerActionsDeBatailleDeMasse, sortiesDeBatailleDeMasse } from './massBattleFlow';
 import { choixDesMarches } from './cargaison';
 import { choixDuLieu, creerActionsDuLieu, sortiesDuLieu } from './lieuFlow';
 import { creerActionsDesSecours } from './secours';
@@ -37,20 +38,19 @@ import { choixDesPreparatifs, creerActionsDesPreparatifs, sortiesDesPreparatifs,
 import { type SortiesDeFenetre, creerSortieDeFenetre } from './sortieDeFenetre';
 import { sortiesDuChapitre, validationsDuChapitre } from './chapitreRecap';
 import { creerActionsDeTaverne, sortiesDeLaTaverne } from './tavernFlow';
-import { creerActionsDuVoyage, sortiesDuVoyage, validationsDuVoyage } from './travelFlow';
+import { creerActionsDuVoyage, sortiesDuVoyage, validationsDuVoyage } from './avanceeDuTrajet';
 import { creerActionsDuPort, sortiesDuPort } from './portFlow';
 import { creerActionsDuMarcheTerrestre, sortiesDuMarcheTerrestre } from './landMarketFlow';
 import { type ValidationsDeFenetre, creerValidationDeFenetre } from './validationDeFenetre';
 import type { JeuDuNoyau, MachinerieDuNoyau } from './machinerieDuNoyau';
 import type { ActionsDuNoyau } from './actionsDuNoyau';
 import { creerChoixDeFenetre } from './choixDeFenetre';
-import { creerVerbesDeLaBarre } from './actionRegistry';
+import { creerVerbesDeLaBarre } from './verbesDeLaBarre';
 import { creerActionsDOrientation } from './orientation';
 import { creerActionsDeManoeuvre } from './shipManeuver';
 import { creerActionsDEntreeEnScene } from './entreeEnScene';
 import { creerActionsDInterlude } from './interlude/cloture';
 import { creerActionsDesFaveurs } from './favorFlow';
-import { creerActionsDuGroupe } from './partyFlow';
 import { creerActionsDeLEchangeDePiece } from './echangeDePiece';
 import { creerActionsDuNavireDeCampagne } from './navireDeCampagne';
 import { creerActionsDesPossessions } from './possessionsFlow';
@@ -79,6 +79,7 @@ import { creerActionsDeLaGarde } from './garde';
 import { creerActionsDesChefsDePoste } from './chefsDePoste';
 import { creerActionsDuConseil } from './siegerEnVille';
 import { creerActionsDuSiege } from './siegesDuTour';
+import { creerActionsDuCoffre } from './affairesDuCoffre';
 import { creerActionsDesCaptifs } from './sortDesCaptifs';
 import { creerActionsDesChefs } from './chefs';
 import { creerActionsDesAccords } from './accords';
@@ -88,6 +89,7 @@ import { creerActionsDesSites } from './sites';
 import { creerActionsDesPostesDeVoyage } from './rolesDeMarche';
 import { creerActionsDuBillet } from './billetFlow';
 import { creerActionsDeLaPlongee } from './plongee';
+import { creerActionsDuGroupe } from './actionsDuGroupe';
 
 /** Le corps de la clôture de chaque flux, que seul `jetValider(flux)` appelle : un flux sans clôture ne compile pas. */
 function cloturesDuJet(get: Get, set: SetDesClesReservees): CloturesDuJet {
@@ -235,6 +237,7 @@ export function creerActionsDuNoyau(get: Get<JeuDuNoyau>, set: SetDesClesReserve
     ...creerActionsDuConseil(get, set),
     ...creerActionsDuSiege(get, set),
     ...creerActionsDesCaptifs(get, set),
+    ...creerActionsDuCoffre(get, set),
     ...creerActionsDesChefs(get, set),
     ...creerActionsDesAccords(get, set),
     ...creerActionsDeLaSolde(get, set),

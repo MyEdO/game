@@ -2,8 +2,10 @@ import type { Combatant, ItemInstance, Weapon, WeaponLoadout, Main } from '../ty
 import { applyEnchants } from '../weaponDamage';
 import { partieDuBrasInutilisable } from '../bras';
 import { cannotWieldTwoHanded, handAmputated } from '../trauma';
+import { mainsDesContenants } from './contenants';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { porteLeMarqueur } from '../../data/schemas/catalogue/marqueurs';
 import { groupeDeSiege, qualityInstance } from '../../data/schemas/catalogue/objets';
 import {
   bouclierQuiAFrappe,
@@ -48,12 +50,10 @@ export function activeLoadout(c: Combatant): WeaponLoadout | null {
   return c.loadouts.find((l) => l.id === c.activeLoadoutId) ?? c.loadouts[0];
 }
 
-/** Résolution ALTERNATIVE d'attaque DÉRIVÉE (ADE II 29 l.124 : « Toutes les machines de guerre...
- *  utilisent... Projectiles [Machine de guerre], à l'exception du bélier, qui utilise Force ») — la SEULE
- *  arme de MÊLÉE du Groupe `machine-de-guerre` est le bélier : aucun id en dur, dérivé du Groupe + du type
- *  (comme le décompte d'équipage dérive du Groupe). Lu par `combatValue` (`Weapon.resolveChar`). */
-function warMachineResolveChar(it: Pick<ItemInstance, 'kind' | 'weaponGroup'>): 'force' | undefined {
-  return it.weaponGroup === 'machine-de-guerre' && it.kind === 'melee' ? 'force' : undefined;
+/** Caractéristique qui remplace la Compétence pour manier `it` : la Force, à une arme de mêlée d'un Groupe
+ *  `meleeParLaForce`. Lu par `combatValue` (`Weapon.resolveChar`). ADE II 29 l.124 */
+function warMachineResolveChar(it: Pick<ItemInstance, 'kind' | 'weaponGroup'>, cat: Catalogue): 'force' | undefined {
+  return it.kind === 'melee' && !!it.weaponGroup && porteLeMarqueur('weaponGroup', 'meleeParLaForce', it.weaponGroup, cat) ? 'force' : undefined;
 }
 
 /** Machine de guerre nécessitant une ÉQUIPE (ADE II 29 l.124, capacité `posteServi` ; Groupe d'engins de siège) :
@@ -102,13 +102,21 @@ function projeterLArmeDeLObjet(
     qualities: it.qualities, subType: it.subType, weaponGroup: it.weaponGroup, defaultAmmo: it.defaultAmmo,
     reload: indiceDeRecharge(it, cat), damageTaken: it.damageTaken,
     ...(it.teinte ? { teinte: it.teinte } : {}), apparence: it.apparence, hands: weaponHands(it, ctx, cat), hand, uid,
-    mountSide: it.mountSide, resolveChar: warMachineResolveChar(it),
+    mountSide: it.mountSide, resolveChar: warMachineResolveChar(it, cat),
   });
   return applyEnchants(appliquerProfilDuTrait(arme, profil, cat, objet), it.enchants ?? []);
 }
 
-/** Le set attribue sa case principale à la seule main restante. LDB 18 l.261 */
+/** Les cases qu'un set de `c` peut garnir : ses mains valides (`mainsValides`), la secondaire puis la principale cédées aux
+ *  contenants qu'il porte à la main (`mainsDesContenants`). LDB 64 l.31-33 ; CRB 088 l.35-37 */
 export function casesDeMain(c: Combatant, cat: Catalogue = catalogueDuProcessus()): Record<Main, boolean> {
+  const { main, secondaire } = mainsValides(c, cat);
+  const libres = Number(main) + Number(secondaire) - mainsDesContenants(c, cat);
+  return { main: main && libres > 0, secondaire: secondaire && libres > Number(main) };
+}
+
+/** Le set attribue sa case principale à la seule main restante. LDB 18 l.261 */
+function mainsValides(c: Combatant, cat: Catalogue): Record<Main, boolean> {
   // En cas de perte localisée, l'autre emplacement garde sa main réelle. CRB 038 l.260+280
   const main = partieDuBrasInutilisable(c, 'main');
   const secondairePerdue = partieDuBrasInutilisable(c, 'secondaire');
@@ -133,6 +141,10 @@ export function deuxMainsUtilisables(c: Combatant, cat: Catalogue = catalogueDuP
 export const estUnProfilAjoute = (w: Weapon, armes: readonly Weapon[]): boolean =>
   w.derivedFromItem !== undefined && armes.some((a) => a.uid === w.derivedFromItem);
 
+/** L'arme de `armes` que l'on tient pour frapper du profil `w` : celle dont il dérive, sinon `w`. AA 62 l.11 ; CRB 086 l.64 */
+export const armeTenueDe = (w: Weapon, armes: readonly Weapon[]): Weapon =>
+  (w.derivedFromItem === undefined ? undefined : armes.find((a) => a.uid === w.derivedFromItem)) ?? w;
+
 /** Les profils que les Qualités de l'arme tenue `w` lui ajoutent : l'arme lancée, puis le tir sans Dégâts. DPG 34 l.39, l.91 */
 export function profilsAjoutes(w: Weapon, cat: Catalogue): Weapon[] {
   return resolveQualities(w, cat).flatMap((q): Weapon[] => {
@@ -152,6 +164,7 @@ export function profilsAjoutes(w: Weapon, cat: Catalogue): Weapon[] {
   });
 }
 
+/** Le préfixe des ids de set d'équipement. */
 export const PREFIXE_DE_SET = 'lo';
 
 /** Id d'un set d'armes neuf de `c` : libre parmi les ids de SES sets (`nextEntityId`). PUR. */
@@ -182,6 +195,7 @@ export function loadoutDelete(c: Combatant, id: string): void {
   if (c.activeLoadoutId === id) c.activeLoadoutId = c.loadouts[0]?.id;
 }
 
+/** Rend actif le set d'équipement `id` de `c`, s'il le porte. */
 export function loadoutSetActive(c: Combatant, id: string): void {
   if (c.loadouts?.some((l) => l.id === id)) c.activeLoadoutId = id;
 }

@@ -12,7 +12,7 @@ import { lacherLaTenue } from '../engine/items/lacher';
 import { loadWeapon, unloadWeapon } from '../engine/items/munitions';
 import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { unitesDuTrapping } from '../engine/items/inventaire';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { scenario as duelNaval } from '../scenes/test-scenarios/duel-naval';
 import { donnerUnTourNeuf, ouvrirLeCombat } from './combatDeTest.testkit';
 import { draineCascade } from './cascade.testkit';
@@ -21,7 +21,8 @@ import { applyShipPostes, rechargeDuTour } from './monde/shipPostes';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import type { Combatant, Weapon } from '../engine/types';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
-import { COND, poserLEtat, retirerLEtat, stacks } from '../engine/conditions';
+import { stacks } from '../engine/pionsDEtat';
+import { poserLEtat, retirerLEtat } from '../engine/poseDesEtats';
 import { setEngaged } from '../engine/engagement';
 import { echelleDe } from '../geometry/grid';
 import { distanceEntre } from '../engine/grid';
@@ -30,7 +31,7 @@ import { applyCast } from './combat/resolutionDuSort';
 import { runEnemyAI } from './combat/tourDeLIA';
 import { buildAiInput } from './combat/vueIA';
 import { setCadence } from '../engine/cadence';
-import { offresDeLActif } from './actionRegistry';
+import { offresDeLActif } from './verbesDeLaBarre';
 import { consumeAiRanking, setAiTrace } from './monde/ai/candidats';
 import { decisionNotee } from './monde/ai';
 import { BANDAGES } from '../engine/healing';
@@ -50,6 +51,9 @@ import { campGain } from './combat/advantagePool';
 import type { ActionId, EtatData } from '../data';
 import { collectionDuCatalogue, composer, entreeDe } from '../data/schemas/catalogue/catalogue';
 import { defenseEnCours } from './combat/oppositionDuCoup';
+import { poserLesBlessures } from '../engine/characteristics';
+import { poserLInventaire } from '../engine/items/pose';
+import { COND } from '../engine/etatsNommes';
 
 const EPEE = { uid: 'epee', label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [], hands: 1, hand: 'main' } as unknown as Weapon;
 const BATON = { uid: 'baton', label: 'Bâton', type: 'melee', damage: { plusBF: false, flat: 1 }, qualities: [], hands: 1, hand: 'main' } as unknown as Weapon;
@@ -72,8 +76,8 @@ const CAT = catalogueAvec({
     { id: BOND, type: 'traits', label: 'Bond de test', source: { book: 'livre-de-base', page: 341 }, grantsManeuvers: [{ id: BOND }] } as never],
 });
 const ICI = { x: 10, y: 10 };
-/** L'adversaire que l'Intimidation n'atteint plus. */
-const DEJA_CRAINTIF: Partial<Combatant> = { psychState: [{ type: 'peur', sourceId: 'soigneur', indice: 1 }] as never };
+/** L'acteur a cessé d'effrayer ce Round : Intimider lui est fermé, et nul effrayé ne reçoit ses ordres. LDB 09 l.287 */
+const INTIMIDER_FERME: Partial<Combatant> = { influencesDeRencontre: { intimider: 'sansIncidence' } };
 /** L'adversaire que le Charme et l'Intimidation n'atteignent guère. */
 const IMPASSIBLE: Partial<Combatant> = { skills: [{ id: 'calme', advances: 70 }] as never };
 
@@ -88,7 +92,7 @@ describe('Les gestes de l’IA (#5042)', () => {
 
   const fiche = (id: string, camp: 'groupe' | 'ennemis', x: number, aussi: Partial<Combatant> = {}, blessures?: number, ref = 'humain'): Combatant => {
     const c = Object.assign(spawnEnemy({ ref }, id, { x, y: ICI.y }, sourceDeLaGraine, undefined, cat), { camp, weapons: [EPEE], talents: [], pos: { x, y: ICI.y } }, aussi);
-    if (blessures !== undefined) c.wounds.current = blessures;
+    if (blessures !== undefined) poserLesBlessures(c, { ...c.wounds, current: blessures });
     return c;
   };
   const soigneur = (aussi: Partial<Combatant> = {}): Combatant =>
@@ -180,8 +184,8 @@ describe('Les gestes de l’IA (#5042)', () => {
   });
 
   it('l’allié à peine égratigné, le même soigneur frappe', () => {
-    bataille(soigneur({ weapons: [EPEE] }), fiche('allie', 'ennemis', ICI.x - 1), fiche('heros', 'groupe', ICI.x + 1, { ...DEJA_CRAINTIF, ...IMPASSIBLE }));
-    vif('allie').wounds.current -= 1;
+    bataille(soigneur({ weapons: [EPEE], ...INTIMIDER_FERME }), fiche('allie', 'ennemis', ICI.x - 1), fiche('heros', 'groupe', ICI.x + 1, IMPASSIBLE));
+    poserLesBlessures(vif('allie'), { ...vif('allie').wounds, current: vif('allie').wounds.current - 1 });
     setEngaged(vif('soigneur'), vif('heros'));
     deDeCombat(5);
     jouer('soigneur');
@@ -258,23 +262,23 @@ describe('Les gestes de l’IA (#5042)', () => {
     ['loin de tomber, un des siens agit : il frappe', 1, 12, {}, false],
     ['au bord de tomber mais loin de tout : il approche', 6, 1, {}, false],
   ] as const)('au bâton face à l’épée, %s (LDB 13 l.108-110)', (_cas, ecart, blessures, sien, garde) => {
-    const heros = fiche('heros', 'groupe', ICI.x + ecart, { ...DEJA_CRAINTIF, ...IMPASSIBLE });
-    bataille(fiche('soigneur', 'ennemis', ICI.x, { weapons: [BATON], skills: [] }, blessures), ...(sien ? [fiche('allie', 'ennemis', ICI.x + ecart + 1, sien as Partial<Combatant>)] : []), heros);
+    const heros = fiche('heros', 'groupe', ICI.x + ecart, IMPASSIBLE);
+    bataille(fiche('soigneur', 'ennemis', ICI.x, { weapons: [BATON], skills: [], ...INTIMIDER_FERME }, blessures), ...(sien ? [fiche('allie', 'ennemis', ICI.x + ecart + 1, sien as Partial<Combatant>)] : []), heros);
     if (ecart === 1) setEngaged(vif('soigneur'), vif('heros'));
     expect(voulu('soigneur') === 'defensive').toBe(garde);
   });
 
   it.each([['au bord de tomber', 1, true], ['loin de tomber', 12, false]] as const)('au cœur 5e, %s, un des siens agit : il prend la Défensive ou frappe (CRB 034 l.43)', (_cas, blessures, garde) => {
     banc.recomposer(composer(BIBLIOTHEQUE, { regles: {}, coeur: '5e' }));
-    bataille(fiche('soigneur', 'ennemis', ICI.x, { weapons: [BATON], skills: [] }, blessures), fiche('allie', 'ennemis', ICI.x + 2), fiche('heros', 'groupe', ICI.x + 1, { ...DEJA_CRAINTIF, ...IMPASSIBLE }));
+    bataille(fiche('soigneur', 'ennemis', ICI.x, { weapons: [BATON], skills: [], ...INTIMIDER_FERME }, blessures), fiche('allie', 'ennemis', ICI.x + 2), fiche('heros', 'groupe', ICI.x + 1, IMPASSIBLE));
     setEngaged(vif('soigneur'), vif('heros'));
     expect(voulu('soigneur') === 'defensive').toBe(garde);
   });
 
   it('en selle, sa monture sans tour à elle n’est pas un des siens qui agit : aucune défensive (LDB 14 l.180)', () => {
     enSelle(0, 1);
-    Object.assign(vif('cavalier'), { weapons: [BATON], wounds: { ...vif('cavalier').wounds, current: 1 } });
-    Object.assign(vif('heros'), { psychState: [{ type: 'peur', sourceId: 'cavalier', indice: 1 }], ...IMPASSIBLE });
+    Object.assign(vif('cavalier'), { ...INTIMIDER_FERME, weapons: [BATON], wounds: { ...vif('cavalier').wounds, current: 1 } });
+    Object.assign(vif('heros'), IMPASSIBLE);
     setEngaged(vif('cavalier'), vif('heros'));
     expect(voulu('cavalier')).not.toBe('defensive');
   });
@@ -292,7 +296,7 @@ describe('Les gestes de l’IA (#5042)', () => {
   it('au tir presque impossible, il vise (LDB 14 l.61)', () => {
     const { characteristics } = fiche('modele', 'groupe', ICI.x);
     const ARC = { uid: 'arc', label: 'Arc', type: 'distance', damage: { plusBF: false, flat: 9 }, range: 22, qualities: [], hands: 2, hand: 'main' } as unknown as Weapon;
-    bataille(fiche('tireur', 'ennemis', ICI.x, { weapons: [ARC], characteristics: { ...characteristics, 'capacite-de-tir': 12 } }), fiche('heros', 'groupe', ICI.x + 11, { ...IMPASSIBLE, weapons: [], psychState: [{ type: 'peur', sourceId: 'tireur', indice: 1 }] as never }));
+    bataille(fiche('tireur', 'ennemis', ICI.x, { ...INTIMIDER_FERME, weapons: [ARC], characteristics: { ...characteristics, 'capacite-de-tir': 12 } }), fiche('heros', 'groupe', ICI.x + 11, { ...IMPASSIBLE, weapons: [] }));
     deDeCombat(5);
     jouer('tireur');
     expect(aJoue('visee', 'tireur')).toBe(true);
@@ -308,9 +312,9 @@ describe('Les gestes de l’IA (#5042)', () => {
   });
 
   it.each([['à sa dernière Blessure, il l’asperge', 1, true], ['encore vaillante, il frappe', undefined, false]] as const)('la Créature marine hors de l’eau, %s (MDG 82 l.19 ; LDB 18 l.344)', (_cas, blessures, asperge) => {
-    const porteur = fiche('porteur', 'ennemis', ICI.x);
-    porteur.items = [{ ...itemFromTrappingById('outre-a-eau', idsDeTest, undefined, undefined, cat)!, uid: 'outre' }];
-    bataille(porteur, fiche('anguille', 'ennemis', ICI.x - 1, {}, blessures, 'anguille-macheprise'), fiche('heros', 'groupe', ICI.x + 1, { psychState: [{ type: 'peur', sourceId: 'porteur', indice: 1 }] as never }));
+    const porteur = fiche('porteur', 'ennemis', ICI.x, INTIMIDER_FERME);
+    poserLInventaire(porteur, [{ ...itemFromTrappingById('outre-a-eau', idsDeTest, undefined, undefined, cat)!, uid: 'outre' }]);
+    bataille(porteur, fiche('anguille', 'ennemis', ICI.x - 1, {}, blessures, 'anguille-macheprise'), fiche('heros', 'groupe', ICI.x + 1));
     placeCombatant(vif('anguille'), banc.getState().scene!, { x: ICI.x - 1, y: ICI.y }, cat);
     setEngaged(vif('porteur'), vif('heros'));
     deDeCombat(5);
@@ -319,7 +323,7 @@ describe('Les gestes de l’IA (#5042)', () => {
   });
 
   it('un geste ne se rejoue pas dans le tour, refusé ou non, et le tour frappe encore', () => {
-    bataille(soigneur({ weapons: [EPEE] }), fiche('blesse', 'ennemis', ICI.x - 1, {}, 1), fiche('heros', 'groupe', ICI.x + 1, DEJA_CRAINTIF));
+    bataille(soigneur({ weapons: [EPEE], ...INTIMIDER_FERME }), fiche('blesse', 'ennemis', ICI.x - 1, {}, 1), fiche('heros', 'groupe', ICI.x + 1));
     setEngaged(vif('soigneur'), vif('heros'));
     // Le geste refusé au jeu, l'offre encore ouverte.
     const vrai = banc.getState().ouvrirLaGuerison;
@@ -341,8 +345,8 @@ describe('Les gestes de l’IA (#5042)', () => {
 
   it.each([['dresser', 'emprise-sur-les-animaux'], ['emprise-sur-les-animaux', 'dresser']])('face au chien que son bâton n’entame guère, il choisit %s quand %s est fermé (LDB 09 l.204, l.217-219)', (action, ferme) => {
     const { characteristics } = fiche('modele', 'groupe', ICI.x);
-    bataille(soigneur({ skills: [action === 'dresser' ? { id: 'dressage', spec: 'chien', advances: 60 } : { id: action, advances: 60 }] as never, influencesDeRencontre: { [ferme]: 'sansIncidence', charmer: 'sansIncidence' } }),
-      fiche('chien', 'groupe', ICI.x + 1, { characteristics: { ...characteristics, 'capacite-de-combat': 70, force: 70, endurance: 60, 'force-mentale': 10 }, aiControlled: true, ...(action === 'dresser' ? {} : DEJA_CRAINTIF) }, undefined, 'chien'));
+    bataille(soigneur({ skills: [action === 'dresser' ? { id: 'dressage', spec: 'chien', advances: 60 } : { id: action, advances: 60 }] as never, influencesDeRencontre: { [ferme]: 'sansIncidence', charmer: 'sansIncidence', ...(action === 'dresser' ? {} : INTIMIDER_FERME.influencesDeRencontre) } }),
+      fiche('chien', 'groupe', ICI.x + 1, { characteristics: { ...characteristics, 'capacite-de-combat': 70, force: 70, endurance: 60, 'force-mentale': 10 }, aiControlled: true }, undefined, 'chien'));
     setEngaged(vif('soigneur'), vif('chien'));
     deDeCombat(5);
     jouer('soigneur');
@@ -350,9 +354,9 @@ describe('Les gestes de l’IA (#5042)', () => {
   });
 
   it('un geste gratuit refusé ne perd pas le tour : il frappe', () => {
-    const buveur = fiche('buveur', 'ennemis', ICI.x, {}, 3);
-    buveur.items = [{ ...itemFromTrappingById(POTION, idsDeTest, undefined, undefined, cat)!, uid: 'potion' }];
-    bataille(buveur, fiche('heros', 'groupe', ICI.x + 1, { psychState: [{ type: 'peur', sourceId: 'buveur', indice: 1 }] as never }));
+    const buveur = fiche('buveur', 'ennemis', ICI.x, INTIMIDER_FERME, 3);
+    poserLInventaire(buveur, [{ ...itemFromTrappingById(POTION, idsDeTest, undefined, undefined, cat)!, uid: 'potion' }]);
+    bataille(buveur, fiche('heros', 'groupe', ICI.x + 1));
     setEngaged(vif('buveur'), vif('heros'));
     let refus = 0;
     banc.setState({ utiliserLObjet: () => { refus++; } });
@@ -394,7 +398,7 @@ describe('Les gestes de l’IA (#5042)', () => {
     };
     const joues = () => banc.getState().battle!.log.flatMap((l) => (l.actorId === 'porteur' ? [entiteDeLaLigne(l)?.id] : []));
     const porteur = (aussi: Partial<Combatant>, ecart: number, blessures?: number): void => {
-      bataille(fiche('porteur', 'ennemis', ICI.x, { skills: [{ id: 'athletisme', advances: 40 }] as never, ...aussi }, blessures), fiche('heros', 'groupe', ICI.x + ecart, { psychState: [{ type: 'peur', sourceId: 'porteur', indice: 1 }] as never }));
+      bataille(fiche('porteur', 'ennemis', ICI.x, { skills: [{ id: 'athletisme', advances: 40 }] as never, ...INTIMIDER_FERME, ...aussi }, blessures), fiche('heros', 'groupe', ICI.x + ecart));
       if (ecart === 1) setEngaged(vif('porteur'), vif('heros'));
       deDeCombat(5);
       jouer('porteur');
@@ -450,7 +454,7 @@ describe('Les gestes de l’IA (#5042)', () => {
   it.each([['ouverte, elle se ferme', true], ['fermée, elle le reste', false]])('la visière %s devant l’épée (ADE3 25 l.34)', (_cas, ouverte) => {
     const casque = collectionDuCatalogue('trappings', cat).find((o) => o.categorie === 'armor' && o.qualities?.some((q) => q.id === 'visiere'))!;
     const porteur = soigneur({ weapons: [EPEE] });
-    porteur.items = [{ ...itemFromTrappingById(casque.id, idsDeTest, undefined, undefined, cat)!, equipped: true, ...(ouverte ? { visiereOuverte: true as const } : {}) }];
+    poserLInventaire(porteur, [{ ...itemFromTrappingById(casque.id, idsDeTest, undefined, undefined, cat)!, equipped: true, ...(ouverte ? { visiereOuverte: true as const } : {}) }]);
     recomputeLoadout(porteur, cat);
     bataille(porteur, fiche('heros', 'groupe', ICI.x + 1));
     setEngaged(vif('soigneur'), vif('heros'));
@@ -466,9 +470,9 @@ describe('Les gestes de l’IA (#5042)', () => {
   });
 
   it('désarmé sur sa monture sans tour à elle, il la fait attaquer (AA 67 l.29-38)', () => {
-    const cavalier = soigneur({ weapons: [], skills: [] });
+    const cavalier = soigneur({ weapons: [], skills: [], ...INTIMIDER_FERME });
     const monture = fiche('monture', 'ennemis', ICI.x, { mountable: true, traits: [{ id: 'nerveux' }] as never });
-    bataille(cavalier, monture, fiche('heros', 'groupe', ICI.x + 1, { ...DEJA_CRAINTIF, ...IMPASSIBLE }));
+    bataille(cavalier, monture, fiche('heros', 'groupe', ICI.x + 1, IMPASSIBLE));
     mountUp(vif('soigneur'), vif('monture'), [], cat);
     for (const id of ['soigneur', 'monture']) setEngaged(vif(id), vif('heros'));
     expect(offre('soigneur', 'diriger-la-monture'), 'prémisse : la barre l’offre').toBe(true);
@@ -598,7 +602,7 @@ describe('Les gestes de l’IA (#5042)', () => {
   it('l’archer prend la meilleure flèche, et ne décharge pas l’arbalète prête (LDB 62 l.333)', () => {
     const tireur = (arme: string, traits: readonly string[]): void => {
       const c = fiche('tireur', 'groupe', ICI.x, { aiControlled: true });
-      c.items = [arme, ...traits].map((id) => ({ ...itemFromTrappingById(id, idsDeTest, undefined, undefined, cat)!, uid: id, equipped: true }));
+      poserLInventaire(c, [arme, ...traits].map((id) => ({ ...itemFromTrappingById(id, idsDeTest, undefined, undefined, cat)!, uid: id, equipped: true })));
       c.loadouts = [{ id: 'set', main: arme }];
       c.activeLoadoutId = 'set';
       recomputeLoadout(c, cat);
@@ -607,7 +611,7 @@ describe('Les gestes de l’IA (#5042)', () => {
     tireur('arc', ['fleche', 'fleche-elfique']);
     expect(gestesNotes('tireur')).toContain('munition');
     tireur('arbalete', ['carreau']);
-    vif('tireur').items!.push({ ...vif('tireur').items!.find((o) => o.uid === 'carreau')!, uid: 'carreau-lourd', damage: { plusBF: false, flat: 4 } });
+    poserLInventaire(vif('tireur'), [...vif('tireur').items!, { ...vif('tireur').items!.find((o) => o.uid === 'carreau')!, uid: 'carreau-lourd', damage: { plusBF: false, flat: 4 } }]);
     expect(gestesNotes('tireur'), 'prémisse : vide, elle prend un meilleur carreau').toContain('munition');
     loadWeapon((id) => entreeDe('trappings', id, cat), vif('tireur'), vif('tireur').weapons[0], undefined, cat);
     expect(gestesNotes('tireur')).not.toContain('munition');
@@ -650,7 +654,7 @@ describe('Les gestes de l’IA (#5042)', () => {
   it('désarmé, au contact ou avant d’approcher, il reprend l’arme tombée à ses pieds et la tient ; armé d’aussi bien, il l’y laisse (CRB 036 l.80)', () => {
     const lachee = (reste: readonly string[], ecart = 1): void => {
       const c = fiche('desarme', 'ennemis', ICI.x, { traits: [] });
-      c.items = ['epee', ...reste].map((id, i) => ({ ...itemFromTrappingById(id, idsDeTest, undefined, undefined, cat)!, uid: `arme-${i}`, equipped: true }));
+      poserLInventaire(c, ['epee', ...reste].map((id, i) => ({ ...itemFromTrappingById(id, idsDeTest, undefined, undefined, cat)!, uid: `arme-${i}`, equipped: true })));
       c.loadouts = [{ id: 'set', main: 'arme-0' }];
       c.activeLoadoutId = 'set';
       recomputeLoadout(c, cat);
@@ -675,7 +679,7 @@ describe('Les gestes de l’IA (#5042)', () => {
   it('l’arme projetée hors de portée, il va la reprendre et la tient ; le choix d’aussi bien en main, il approche (LDB 10 l.306)', () => {
     const projetee = (reste: readonly string[]): void => {
       const c = fiche('desarme', 'ennemis', ICI.x, { traits: [] });
-      c.items = ['epee', ...reste].map((id, i) => ({ ...itemFromTrappingById(id, idsDeTest, undefined, undefined, cat)!, uid: `arme-${i}`, equipped: true }));
+      poserLInventaire(c, ['epee', ...reste].map((id, i) => ({ ...itemFromTrappingById(id, idsDeTest, undefined, undefined, cat)!, uid: `arme-${i}`, equipped: true })));
       c.loadouts = [{ id: 'set', main: 'arme-0' }];
       c.activeLoadoutId = 'set';
       recomputeLoadout(c, cat);

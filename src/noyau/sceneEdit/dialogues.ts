@@ -1,11 +1,10 @@
 import { dialoguesDeLaScene } from '../monde/scene';
-import type { Scene, Dialogue, DialogueChoice } from '../monde/scene';
+import type { Scene, Dialogue } from '../monde/scene';
 import { nextEntityId } from '../../lib/entityId';
 import { sceneSchema } from '../../data/schemas/defs-scenes/scene';
 import { sitesDeLaPortee } from '../../data/schemas/grammaire/collection-cle';
 import { DIALOGUES_DE_LA_SCENE } from '../../data/schemas/defs-scenes/communs';
 import { refusDId } from '../narratifEdit';
-import { noeudNeuf } from '../sceneEditLecture';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { jugerSousCatalogue } from '../../data/schemas/catalogue/references';
 import { reecritSites } from './racine';
@@ -40,12 +39,6 @@ export function renameDialogue(scene: Scene, from: string, to: string, cat: Cata
   return { ...copie, dialogues: copie.dialogues.map((d) => (d.id === from ? { ...d, id: next } : d)) };
 }
 
-/** Ajoute au dialogue son nœud neuf (`noeudNeuf`). */
-export function addDialogueNode(dialogue: Dialogue): { dialogue: Dialogue; id: string } {
-  const noeud = noeudNeuf(dialogue);
-  return { dialogue: { ...dialogue, nodes: [...dialogue.nodes, noeud] }, id: noeud.id };
-}
-
 /** Renomme le nœud `from` et le PROPAGE au départ et à chaque `next`, la boucle du nœud sur lui-même
  *  comprise. Refusé (dialogue inchangé) pour un id vide ou déjà porté par un autre nœud. `dialogueSchema`
  *  (portée `nodes`). */
@@ -64,17 +57,3 @@ export function renameDialogueNode(dialogue: Dialogue, from: string, to: string)
   };
 }
 
-/** Supprime le nœud `id` et COUPE chaque `next` qui le visait : le choix mène à la fin
- *  (`dialogueChoiceSchema.next` facultatif). Refusé (dialogue inchangé) pour le nœud de départ, que
- *  `dialogueSchema.start` exige. Une reprise qui le visait s'en va avec lui. */
-export function removeDialogueNode(dialogue: Dialogue, id: string): Dialogue {
-  if (dialogue.start.id === id || !dialogue.nodes.some((n) => n.id === id)) return dialogue;
-  const coupe = (c: DialogueChoice): DialogueChoice => {
-    if (c.next?.id !== id) return c;
-    const { next: _coupe, ...reste } = c;
-    return reste;
-  };
-  const { reprises, ...reste } = dialogue;
-  const gardees = reprises?.filter((r) => r.noeud.id !== id);
-  return { ...reste, ...(gardees?.length ? { reprises: gardees } : {}), nodes: dialogue.nodes.filter((n) => n.id !== id).map((n) => ({ ...n, choix: n.choix.map(coupe) })) };
-}

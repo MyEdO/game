@@ -15,7 +15,8 @@ import { activeCombatant } from '../arme';
 import { estNavire } from '../../../engine/coque';
 import { estUnAeronef } from '../../../engine/airNavigation';
 import { entreeDeManoeuvre } from '../../shipManeuver';
-import { canTakeAction, isOutOfAction } from '../../../engine/conditions';
+import { canTakeAction } from '../../../engine/porteeDUnTest';
+import { isOutOfAction } from '../../../engine/poseDesEtats';
 import { estAmarree } from '../../grappins';
 import { nomDe } from '../../../engine/nom';
 import { ouvrirLaManoeuvre } from '../manoeuvreDuNavire';
@@ -118,9 +119,9 @@ export function gestesDEquipage(get: Get, set: Set) {
       const poste = active.mannedPoste;
       if (!poste) return;
       const { catalogue, scene } = get();
-      leaveChef(active, poste, battle.combatants, catalogue);
+      const perdu = leaveChef(active, poste, battle.combatants, catalogue);
       recomputeLoadout(active, catalogue);
-      set({ battle: { ...battle, ...(poste.station ? { ...prendreToutLeMouvement(battle, active, echelleDe(scene), catalogue), reachable: new Map() } : {}), action: null, log: prolonger(get(), battle.log, [evDuGeste('detail', { id: active.id, nom: nomDe(active) }, { verbe: 'quitterLaPiece', piece: objetTenu(poste.item) }, { kind: 'action', id: poste.station ? 'abandon-poste-a-bord' : 'abandon-poste' })]) } });
+      set({ battle: { ...battle, ...(poste.station ? { ...prendreToutLeMouvement(battle, active, echelleDe(scene), catalogue), reachable: new Map() } : {}), action: null, log: prolonger(get(), battle.log, [evDuGeste('detail', { id: active.id, nom: nomDe(active) }, { verbe: 'quitterLaPiece', piece: objetTenu(poste.item) }, { kind: 'action', id: poste.station ? 'abandon-poste-a-bord' : 'abandon-poste' }), ...evLines(perdu, 'detail', active.id)]) } });
       bus.emit(EVT.SCENE_DIRTY);
     },
     // ADE II 29 l.124, l.149 ; LDB 13 l.79, l.106.
@@ -144,7 +145,7 @@ export function gestesDEquipage(get: Get, set: Set) {
       if (!battle || battle.over || battle.acted) return;
       const active = activeCombatant(battle);
       if (!active || isOutOfAction(active, get().catalogue) || !canTakeAction(active, get().catalogue) || !hasCommandTeam(active, get().catalogue)) return;
-      const chiefs = teamCommandTargets(get().scene, active, battle.combatants);
+      const chiefs = teamCommandTargets(get().scene, active, battle.combatants, get().catalogue);
       if (!chiefs.length) return;
       const onSuccess: Flow = { kind: 'sequence', etapes: ceuxQuiEntendent(get, active, chiefs).map((c) => lierAuChef(c, active)) };
       const b = markActed(get, set);

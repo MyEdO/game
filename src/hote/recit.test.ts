@@ -7,9 +7,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { ouvrirLeBanc, type Banc } from '../noyau/banc.testkit';
 import { checkBattleOver } from '../noyau/combat/finDeCombat';
-import { emptyScene } from '../noyau/monde/scene';
 import { combattantDeTest, type SurchargeDeCombattant } from '../engine/combattantDeTest.testkit';
-import { COND } from '../engine/conditions';
 import type { Combatant, Trauma } from '../engine/types';
 import { datasetArray, setDataset } from '../data/overrides';
 import { fixtureText } from '../i18n/fixtureText';
@@ -17,6 +15,8 @@ import type { Jeu } from '../noyau/index';
 import { recitDeLIssue, type IssueDuCombat } from './combat';
 import { recitDeLaFenetre, recitEnScene, type ZonesDuRecit } from './recit';
 import type { Element } from './elements';
+import { COND } from '../engine/etatsNommes';
+import { emptyScene } from '../noyau/monde/sceneNeuve';
 
 /** Une Blessure critique de test, posée dans une table par le registre lu à l'appel. */
 const CRITIQUE = 'critique-de-test';
@@ -87,7 +87,7 @@ describe('recitDeLaFenetre : la victoire', () => {
   it('titre, pertes, vaincus, butin et geste : chaque zone contient exactement ce que la fenêtre offre', () => {
     const banc = victoire({ xp: { kurt: 20, berta: 20, lotte: 20 }, gold: { gold: 0, silver: 14, brass: 6 } });
     const r = recitDeLaFenetre(banc.getState())!;
-    expect(titreDe(r)).toEqual([['Victoire', 'reussite', ['20 PX pour chaque membre', '14/6 répartis entre les bourses']]]);
+    expect(titreDe(r)).toEqual([['Victoire', 'reussite', ['20 PX pour chaque membre', '14 pistoles 6 sous répartis entre les bourses']]]);
     expect(textes(r['recit.pertes'])).toEqual([
       ['kurt', [['Mort', 'echec']]],
       ['berta', [['Nez cassé', 'echec'], ['Main/bras amputé', 'echec']]],

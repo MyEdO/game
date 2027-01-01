@@ -8,20 +8,20 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { applierDe } from './cascade';
 import { draineCascade } from './cascade.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
-import { emptyScene } from './monde/scene';
-import { bandeTriggeredTest } from './combat/triggeredTest';
+import { bandeTriggeredTest } from './combat/testsSubis';
 import { t } from '../i18n';
 import { hullShipSize } from '../engine/shipBuild';
 import { hasCondition } from '../engine/conditions';
 import { faitsDe } from '../engine/faits';
 import { garanti } from '../lib/garanti';
 import { vehicleCombatant } from '../engine/vehicle';
-import { findVehicleById } from '../data';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import type { Combatant } from '../engine/types';
 import type { CascadeStep } from './pendings/cascade';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { texteRedige } from '../hote/journal.testkit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -49,7 +49,7 @@ const set: Banc['setState'] = (e) => banc.setState(e);
 /** Le patrouilleur : 25 m → Taille MOYENNE (MDG 55 l.21) — 2d10 m au gréement, 25 m au nid-de-pie.
  *  Le nid-de-pie est une AMÉLIORATION d'instance (MDG 56 l.103), posée sur la coque du trajet. */
 function coqueMoyenne(): Combatant {
-  const c = vehicleCombatant(findVehicleById('bateau-de-patrouille')!)!;
+  const c = vehicleCombatant(entreeDe('vehicles', 'bateau-de-patrouille', catalogueDuProcessus())!)!;
   return { ...c, upgrades: [{ id: 'nid-de-pie' }] };
 }
 

@@ -18,7 +18,7 @@ import { emptyNarratif } from '../monde/campaignNarratif';
 import type { Scene } from '../monde/scene';
 import { addTrigger } from '../sceneEdit/entrees';
 import { avecLaValeurDuPorteur } from '../sceneEdit/porteurs';
-import { choixDuChamp } from '../sceneEditLecture';
+import { choixDuChamp } from '../porteursDuProjet';
 import { catalogueDeTest, type LivreDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { avecLaValeur } from '../edition/formulaire';
 import { champsOfferts, choixDuNoeud, bornesDuNoeud, formeAuPoint } from './editFields';
@@ -49,7 +49,7 @@ const CAT = catalogueDeTest({
     { ...COMPETENCE, id: 'crochetage', label: 'Crochetage de la suite' },
   ],
   'talents.json': [
-    { id: 'resistance', type: 'talents', label: 'Résistance de la suite', max: 1, test: null, specs: [{ id: 'chaos', label: 'Chaos de la suite' }], source: SOURCE },
+    { id: 'resistance', type: 'talents', label: 'Résistance de la suite', max: 1, specs: [{ id: 'chaos', label: 'Chaos de la suite' }], source: SOURCE },
     LINGUISTIQUE,
   ],
   'careers.json': [{ id: 'soldat', type: 'careers', label: 'Soldat de la suite', class: { id: 'guerriers' }, source: SOURCE }],

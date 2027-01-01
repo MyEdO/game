@@ -9,10 +9,10 @@ import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps'
 import type { OpsCtx } from '../../engine/ops/contexte';
 import type { IssuesSelonLaTaille } from '../../engine/size';
 import type { TestResult, CeQueTeste } from '../../engine/tests';
-import type { RollMask } from '../../engine/combat';
+import type { RollMask } from '../../engine/modeDeCombat';
 import type { ManoeuvreComposee } from '../../engine/creatureAttacks';
 import type { IssueDeTest } from '../../engine/issueDeTest';
-import type { IncantationDuProjectile } from '../../engine/magic';
+import type { IncantationDuProjectile } from '../../engine/testDeMagie';
 import type { PlayerText } from '../../i18n/playerText';
 import type { IncantationEnCours } from './incantation';
 import type { AttaqueDue } from './attaque';
@@ -163,6 +163,8 @@ export interface FreeAttackFreeze {
   /** L'attaque répond à l'État que l'acteur vient de gagner : son choix est toujours une étape, qui se joue après le coup
    *  en cours, et l'acteur la porte même hors de combat, à chaque gain. DPG 21 l.97, l.99 */
   auGain?: true;
+  /** Qui frappe ne gagne ni ne perd d'élan au Test opposé qui décide l'attaque. EW 18 l.37 */
+  sansElan?: true;
 }
 /** Les frappes qu'accorde une manœuvre : leur clé d'imputation, et leur désignation. #7491 */
 export type FrappesDeManoeuvre = Pick<FreeAttackFreeze, 'key' | 'designee'>;

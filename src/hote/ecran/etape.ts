@@ -21,18 +21,8 @@ import { avecSigne } from '../../lib/avecSigne';
 import { listeEt, pluriel, t } from '../../i18n';
 import { garanti } from '../../lib/garanti';
 import { libelleDeLaSource } from '../desAuJournal';
-import {
-  RESERVES,
-  libelleDeLObjetPossede,
-  libelleDuTraumatisme,
-  texteAuSiege,
-  seLitAuSiege,
-  redigerSansRattache,
-  texteDeDuree,
-  texteDeLEstimation,
-  texteDesQualites,
-  tonDeLEntree,
-} from '../journal';
+import { RESERVES, libelleDeLObjetPossede, texteAuSiege, seLitAuSiege, redigerSansRattache } from '../journal';
+import { libelleDuTraumatisme, texteDeDuree, texteDeLEstimation, texteDesQualites, tonDeLEntree } from '../recitDuCoup';
 import { ligne, puce, puceDElan, puceDeStatut, entite } from '../elements';
 import type { Element, Puce, Ton } from '../elements';
 import { LIBELLE_DE_PRIVATION } from './finDuCombat';
@@ -136,6 +126,7 @@ export function puceDuFait(etat: Jeu, cle: string, f: FaitVisible, i: number, to
     case 'mortSuspendue': return puce(`${cle}/mortSuspendue/${i}`, t('ecran.mortSuspendue'), null, null, ton);
     case 'presence': return puce(`${cle}/presence/${f.raison}/${i}`, t(`ecran.presence.${f.raison}`), null, null, ton);
     case 'reserve': return puce(`${cle}/reserve/${f.champ}/${i}`, t(RESERVES[f.champ].libelle), avecSigne(f.valeur), null, ton);
+    case 'teinte': return puce(`${cle}/teinte/${i}`, t('ecran.teinte'), refLabel('materials', f.couleur), null, ton);
     case 'peche': return puce(`${cle}/peche/${i}`, t('ecran.fiche.pointsDePeche'), avecSigne(f.valeur), null, ton);
     case 'px': return puce(`${cle}/px/${i}`, t('ecran.experience'), avecSigne(f.valeur), null, ton);
     case 'activites': return puce(`${cle}/activites/${i}`, t('ecran.activites'), avecSigne(f.valeur), null, ton);
@@ -144,7 +135,7 @@ export function puceDuFait(etat: Jeu, cle: string, f: FaitVisible, i: number, to
     case 'depot': return puce(`${cle}/depot/${f.depot}/${i}`, t(`interlude.genre.${f.depot}`),
       f.valeur === 0 ? t('ecran.depot.solde') : avecSigne(f.valeur * f.montant, (v) => formatMoney(fromBrass(v))), null, ton);
     case 'effet': {
-      if ('effetActif' in f) return puce(`${cle}/effet/actif/${i}`, libelleDeLaSource(f.effetActif), f.valeur === 0 ? texteDeDuree(f.duree) : avecSigne(f.valeur), null, ton);
+      if ('effetActif' in f) return puce(`${cle}/effet/actif/${i}`, libelleDeLaSource(f.effetActif), f.duree ? texteDeDuree(f.duree) : avecSigne(f.valeur), null, ton);
       const rangee = opRow(f.op);
       if (f.valeur === -1) return puce(`${cle}/effet/${f.op.op}/${i}`, rangee.t === 'ref' ? rangee.show : humanizeLevee(f.op), avecSigne(f.valeur), null, ton);
       const arme = f.arme?.nom ?? null;

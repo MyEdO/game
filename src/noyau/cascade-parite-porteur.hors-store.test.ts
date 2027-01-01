@@ -3,7 +3,7 @@
  * comme la table d'un HÉROS.
  *
  * L'invariant : la surface d'une étape se décide au SOCLE, sur le prédicat de surface des jets
- * (`rollSeam.surfaceOf`), jamais sur l'identité de son porteur. Une branche « spéciale monde » (ou
+ * (`surfaceDesJets.surfaceOf`), jamais sur l'identité de son porteur. Une branche « spéciale monde » (ou
  * « spéciale héros ») rouvrirait la classe de défauts #1426 : un dé qu'un siège possède et ne voit
  * jamais, ou une séquence qui bloque sur une table que personne ne joue.
  *
@@ -20,7 +20,10 @@
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { monoStep, worldStep, surfaceDeLEtape, surfaceOf, tableStep, displayStep } from './rollSeam';
+import { monoStep } from './rollSeam';
+import { worldStep, displayStep } from './etapesSansTest';
+import { surfaceDeLEtape, surfaceOf } from './surfaceDesJets';
+import { tableStep } from './etapesATable';
 import { actorIn } from './monde/combatants';
 import { canFixDie, seatInfluences } from './netOwnership';
 import { WORLD_STEP_OWNER } from './pendings/cascade';
@@ -35,7 +38,9 @@ import type { CascadeStep } from './pendings/cascade';
 import type { GenreDEtape, GenreDeCascade } from './tablesPosees';
 import type { Ecrit } from './proprietaireDuJeu';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { startCascade, pushStep, suspendActiveCascade, resumeSuspendedCascade, stepReady } from './cascade';
+import { startCascade, pushStep, suspendActiveCascade } from './cascade';
+import { resumeSuspendedCascade } from './piloteDeCascade';
+import { stepReady } from './jetDeLEtape';
 import { stepInteraction } from './interactionDEtape';
 import { fermeturesDuFlux } from './verbesOuverts';
 import { seedBattleRng, battleRng } from './battleRng';
@@ -112,10 +117,10 @@ describe('#1426 — parité de PORTEUR : le pilote de cascade ne connaît pas «
    * `porteurId === WORLD_STEP_OWNER` dans `surfaceOf` remet la résolution du siège du monde hors du
    * module de possession (`netOwnership`), et rouvre deux tables de vérité.
    */
-  it('FORME — `porteurDe` et `rollSeam.surfaceOf` RÉSOLVENT un id, ils ne le COMPARENT pas', () => {
+  it('FORME — `porteurDe` et `surfaceDesJets.surfaceOf` RÉSOLVENT un id, ils ne le COMPARENT pas', () => {
     const cas = [
       { corps: corpsDe(join('src', 'noyau', 'cascade.ts'), 'function porteurDe'), nom: 'cascade.porteurDe' },
-      { corps: corpsDe(join('src', 'noyau', 'rollSeam.ts'), 'export function surfaceOf'), nom: 'rollSeam.surfaceOf' },
+      { corps: corpsDe(join('src', 'noyau', 'surfaceDesJets.ts'), 'export function surfaceOf'), nom: 'surfaceDesJets.surfaceOf' },
     ];
     for (const { corps, nom } of cas) {
       expect(corps, `${nom} : un marqueur de TYPE de porteur y est une branche par type`).not.toMatch(/worldOwner/);

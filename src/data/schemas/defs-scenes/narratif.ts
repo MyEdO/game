@@ -17,7 +17,8 @@ import { ambitionSchema, clotureSchema, etapeDAmbitionSchema, identiteSchema, ou
 import { couvreSchema, entreeDeFicheSchema } from './communs';
 import { listeCle } from '../grammaire/collection-cle';
 import { refuserLesAmbitionsFautives } from '../grammaire/ambition';
-import { affinerAvecCatalogues, ref, type LecturesDuRaffinement } from '../grammaire/ref';
+import { ref } from '../grammaire/ref';
+import { affinerAvecCatalogues, type LecturesDuRaffinement } from '../grammaire/raffinement';
 import { champAdapteDe, proseNommee, META_ADAPTE_DE } from '../grammaire/prose';
 import { entreePartielle as creatureEntreePartielle } from '../defs/creatures/creatures';
 import { entreeEmbarquee as trappingEntree } from '../defs/objets/trappings';
@@ -32,6 +33,7 @@ import { exclusiviteAdapteDe, refuserSansProvenance } from '../grammaire/documen
 import { fautesDeSites, sitesDuNarratif } from './refs-narratives';
 import type { FormeDEtatKind } from './formes-d-etat';
 import { origineSchema } from './origine';
+import { LIEUX_DU_PROJET } from '../grammaire/route';
 
 export const CHAMPS_DE_POSSESSION_RESERVES_AU_CATALOGUE = ['variants', 'qualitesAuChoix', 'preparation', 'preparations', 'incidentDeTir', 'sousLaFlottaison', 'traverse'] as const;
 
@@ -63,8 +65,10 @@ export const indiceSchema = nommerChamps(z.strictObject({
   refs: z.array(z.string()).optional(),
   /** L'Ambition que cet indice révèle : elle ne se choisit pas tant qu'il est caché (`emplacementsDAmbition`). MyEdO/game#7312 */
   ambitionId: z.string().optional(),
+  /** Le lieu de la carte où cet indice envoie, dit au carnet. #4277 */
+  mene: ref(LIEUX_DU_PROJET).optional(),
   couvre: couvreSchema.optional(),
-}), { id: { label: "identifiant" , texte: { regime: "technique"} }, affaireId: { label: "affaire" , texte: { regime: "technique"} }, kind: { label: "type"  }, titre: { label: "titre" , texte: { regime: "designation"} }, stades: { label: "stades" }, refs: { label: "renvois" , texte: { regime: "technique"} }, ambitionId: { label: "Ambition révélée" , texte: { regime: "technique"} }, couvre: { label: "entrées couvertes" , texte: { regime: "technique"} } });
+}), { id: { label: "identifiant" , texte: { regime: "technique"} }, affaireId: { label: "affaire" , texte: { regime: "technique"} }, kind: { label: "type"  }, titre: { label: "titre" , texte: { regime: "designation"} }, stades: { label: "stades" }, refs: { label: "renvois" , texte: { regime: "technique"} }, ambitionId: { label: "Ambition révélée" , texte: { regime: "technique"} }, mene: { label: "mène à" , texte: { regime: "technique"} }, couvre: { label: "entrées couvertes" , texte: { regime: "technique"} } });
 
 /** Une affaire (fil d'enquête) de la campagne. */
 export const affaireSchema = nommerChamps(z.strictObject({
@@ -72,7 +76,6 @@ export const affaireSchema = nommerChamps(z.strictObject({
   titre: z.string(),
   desc: z.string().optional(),
 }), { id: { label: "identifiant" , texte: { regime: "technique"} }, titre: { label: "titre" , texte: { regime: "designation"} }, desc: { label: "texte" , texte: { regime: "atelier",usage: "description de l’affaire réservée à l’atelier"} } });
-
 
 /** La créature globale que surcharge un preset : `ref('creature')`, sortie élargie (patron `couvertureSchema`,
  *  `./scene.ts`) : `PresetPnj` est lu par l'éditeur du narratif et par l'authoring TS des scénarios. */
@@ -206,7 +209,7 @@ const raffineNarratif = (lire: LecturesDuRaffinement) => {
       for (const champ of CHAMPS_DE_POSSESSION_RESERVES_AU_CATALOGUE) {
         if (objet[champ] !== undefined) faute(['objets', i, champ], 'Ce champ est réservé aux possessions du catalogue global.');
       }
-      if (objet.consumable) verifierEnjeux(objet.consumable, ['objets', i, 'consumable']);
+      if (objet.consumable && 'kind' in objet.consumable) verifierEnjeux(objet.consumable, ['objets', i, 'consumable']);
       objet.effects?.forEach((effet, rang) => verifierEnjeux(effet.flow as z.output<typeof flowDeConsommableSchema>, ['objets', i, 'effects', rang, 'flow']));
     });
 
@@ -258,7 +261,6 @@ nommerNoeud(clotureSchema, { element: 'fin' });
 export type IndiceStade = z.infer<typeof indiceStadeSchema>;
 export type DocumentNarratif = z.infer<typeof documentNarratifSchema>;
 export type Indice = z.infer<typeof indiceSchema>;
-export type Affaire = z.infer<typeof affaireSchema>;
 export type PresetPnj = z.infer<typeof presetPnjSchema>;
 export type EtatNarratif = z.infer<typeof etatNarratifSchema>;
 export type Ambition = z.infer<typeof ambitionSchema>;

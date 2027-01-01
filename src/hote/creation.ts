@@ -51,7 +51,8 @@ import { compteEnLettres, deElide, enTete, listeEt, pluriel, t, type MsgKey } fr
 import { memeJsonCanonique } from '../lib/jsonCanonique.mjs';
 import { parLibelle } from '../lib/ordre.mjs';
 import { RESERVES } from './journal';
-import { profilDeLaFiche, reservesDuPorteur, talentsDeLaFiche } from './fiche';
+import { profilDeLaFiche, reservesDuPorteur } from './enTeteDeLaFiche';
+import { talentsDeLaFiche } from './pagesDeLaFiche';
 import { apercuDuRenvoyable } from './ficheDePnj';
 import {
   entite,
@@ -241,7 +242,9 @@ const LIBELLE_DE_LA_PAGE: Readonly<Record<Extract<Rubrique<'choix'>['sujet'], { 
   sexe: 'crea.vue.sexe',
   motivation: 'crea.vue.motivation',
   choixYeux: 'crea.vue.choisirYeux',
+  choixCheveux: 'crea.vue.choisirCheveux',
   reglerLAge: 'crea.vue.reglerLAge',
+  reglerLaTaille: 'crea.vue.reglerLaTaille',
   choixSecondeCouleur: 'crea.vue.secondeCouleurDesYeux',
 };
 

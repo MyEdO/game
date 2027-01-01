@@ -4,6 +4,7 @@
  * est un lecteur du noyau, ou un champ de l'état lu tel quel (provenance : `scripts/docs/build-hote-texte.mjs`). Doc
  * généré : `npm run docs:hote-texte`.
  */
+import { libelleDAltitude } from '../../src/hote/etatsEnPuces';
 import {
   CHAR_KEYS,
   effectiveChar,
@@ -75,24 +76,22 @@ import { VERBES } from '../../src/hote/verbes.generated';
 import { parametresDuGeste } from '../../src/hote/gestes';
 import { libelleDuStupefiant } from '../../src/hote/desAuJournal';
 import { texteAuJournal, texteDuSujetDeRumeur, detailDeLEntree, verdictDuTirage } from '../../src/hote/journal';
-import { elementsDeLaFoi } from '../../src/hote/fiche';
+import { elementsDeLaFoi } from '../../src/hote/pagesDeLaFiche';
 import { libelleDuMode } from '../../src/hote/ecran/carte';
 import { detailDeLAccueil } from '../../src/hote/ecran/lieu';
 import { avecCout } from '../../src/hote/elements';
-import { libelleDAltitude } from '../../src/hote/etatsEnPuces';
+import { apercuDe, projeter as projeterAuxBornes, type CaseAtteignable } from '../../src/hote/projection';
+import { combattantsTries } from '../../src/hote/figurinesEnVue';
 import {
-  apercuDe,
-  combattantsTries,
-  projeter as projeterAuxBornes,
   type Apercu,
   type BornesDeLaProjection,
-  type CaseAtteignable,
   type CombattantProjete,
   type EtatPourLaProjection,
   type OffreEnVue,
   type Projection,
   type ProprietaireDeLaFenetre,
-} from '../../src/hote/projection';
+} from '../../src/hote/formesDeLaProjection';
+import { libelleDeLaValeur } from '../../src/hote/proseDeRangee';
 import { refusDeRendreLaVisite } from '../../src/hote/tour';
 import type { IdDeLieu } from '../../src/lib/idDeLieu';
 import { avecSigne } from '../../src/lib/avecSigne';
@@ -100,7 +99,7 @@ import { coupeAuMot } from '../../src/lib/coupeAuMot.mjs';
 import { appelEcrit, RENDRE_LA_VISITE } from './outils';
 
 /** Les bornes de chaque sortie (#2898, M2) : toute ligne tient en `largeur` caractères ; chaque commande a son nombre
- *  de lignes au plus, donc ses caractères au plus (`caracteresAuPlus`) ;
+ *  de lignes au plus, donc ses caractères au plus ;
  *  chaque liste de la vue a son nombre d'éléments au plus, le reste se dit « +N ». */
 export const BORNES = {
   largeur: 160,
@@ -124,9 +123,6 @@ export const BORNES = {
 } as const;
 
 export type Commande = keyof typeof BORNES.lignes;
-
-/** Les caractères au plus d'une sortie texte : ses lignes au plus, chacune à la largeur, avec sa fin de ligne. */
-export const caracteresAuPlus = (commande: Commande): number => BORNES.lignes[commande] * (BORNES.largeur + 1);
 
 /** Une sortie texte bornée : un saut de ligne interne coupe une ligne en deux, chaque ligne est coupée au mot à la largeur
  *  (`coupeAuMot`), et au-delà du nombre de lignes de la commande, la dernière dit combien il en manque. */
@@ -198,7 +194,7 @@ export function projeter(etat: EtatPourLaProjection, pas: number, journal: numbe
   const cles = new Set(fenetre.etape.choix);
   const choixNommes = etape?.options
     ?.filter(({ key }) => cles.has(key))
-    .map(({ key, label, refus, detail }) => ({ key, label: `${label}${refus ? ` · fermé : ${humanizeRefus(refus, catalogueDu(etat))}` : ''}`, ...(detail ? { detail } : {}) }));
+    .map(({ key, label, rangee, refus, detail }) => ({ key, label: `${libelleDeLaValeur({ libelle: label, rangee })}${refus ? ` · fermé : ${humanizeRefus(refus, catalogueDu(etat))}` : ''}`, ...(detail ? { detail } : {}) }));
   return { ...projection, fenetre: { ...fenetre, question: etape?.label, choixNommes } };
 }
 
@@ -288,7 +284,6 @@ function lignesDeFenetre(f: FenetreTexte): string[] {
     ...ligneDeVerbes(f), ...(f.selection ? lignesDeSelection(f.selection) : []),
   ];
 }
-
 
 /** L'objet qu'une conséquence nomme : l'arme ou l'armure, avec son issue ; le bien entré ou sorti. */
 function texteDeLObjet(d: Extract<NonNullable<ConsequenceEnVue['detail']>, { objet: unknown }>): string {
@@ -700,7 +695,7 @@ function lignesDeLIntrigue(i: IntrigueEnVue): string[] {
 export function rendreLeCarnet(etat: Jeu & Partial<CatalogueDeLaPartie>, depuis?: number): string[] {
   const { affaires, rumeurs, objectifs, choix, jauges } = carnetEnVue(etat);
   const lignes = [
-    ...affaires.flatMap((a) => [`affaire ${a.titre} (${a.id})`, ...a.indices.map((i) => `  indice ${i.titre} (${i.id})${i.epingle ? ' · épinglé' : ''}${i.ecarte ? ' · écarté' : ''}`)]),
+    ...affaires.flatMap((a) => [`affaire ${a.titre} (${a.id})`, ...a.indices.map((i) => `  indice ${i.titre} (${i.id})${i.epingle ? ' · épinglé' : ''}${i.ecarte ? ' · écarté' : ''}${i.mene ? ` · mène à ${i.mene.nom} (${i.mene.id})` : ''}`)]),
     ...rumeurs.map((r) => r.genre !== 'prix' ? `rumeur · jour ${r.jour}${r.neeA ? ` · ${r.neeA.nom}` : ''} : ${texteDuSujetDeRumeur(r.sujet)}` : `rumeur ${r.lieu.nom} · jour ${r.jour}${r.biens.length ? ` · ${r.biens.map((b) => b.nom).join(', ')}` : ''} : ${r.texte}`),
     ...objectifs.flatMap((o) => o.nature === 'objectif'
       ? [`objectif ${o.objectif.nom} (${o.objectif.id})${o.porteur ? ` · ${o.porteur.nom}` : ''}${o.secret ? ' · secret' : ''}${o.poseur ? ` · poseur ${o.poseur.nom}` : ''}${o.echeance === undefined ? '' : ` · échéance jour ${o.echeance}`}${o.montantAuSolde === undefined ? '' : ` · ${formatMoney(fromBrass(o.montantAuSolde))}`} · ${o.etat}`, ...(o.intrigue ? lignesDeLIntrigue(o.intrigue) : [])]

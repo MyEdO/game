@@ -17,10 +17,14 @@ import type { NarratifBlock } from '../data/schemas/defs-scenes/narratif';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import type { CampaignDoc, CampaignVessel } from './etat';
 import type { Get, Set } from './flowTypes';
+import { garanti } from '../lib/garanti';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import { lieuDuGroupe } from './worldMap';
 import { jouerLeDeplacement } from './lieuFlow';
-import { creditBourse } from './bourseFlow';
+import {
+  patchDuCredit,
+  soloPayer,
+} from './bourseFlow';
 import { jaugesNeuves } from '../engine/jauges';
 import { exigerUnProjetJouable } from './validateScene';
 import { refusDeLancerLeCombat } from './effets/refus';
@@ -48,6 +52,12 @@ export interface ContenuDeScenario {
   vessel?: Omit<CampaignVessel, 'escale' | 'uid' | 'jauges'>;
 }
 
+/** Les scènes d'un scénario qui s'ouvre sur `depart` : la sienne, et les autres que ses transitions atteignent. */
+export const scenesDepuis = (scenes: readonly Scene[], depart: string): Pick<ContenuDeScenario, 'scene' | 'extraScenes'> => {
+  const [siennes, autres] = [scenes.filter((s) => s.id === depart), scenes.filter((s) => s.id !== depart)];
+  return { scene: garanti(siennes[0], depart, 'scène de départ'), extraScenes: autres };
+};
+
 /** Le contenu construit, plus ce que le lancement règle : l'identité du document de projet lancé, la bourse du meneur, le combat direct et les semaines d'interlude ouvertes avant la
  *  bataille de masse (ADE II 28 l.9). */
 export interface LancementDeScenario extends ContenuDeScenario {
@@ -64,7 +74,7 @@ export interface LancementDeScenario extends ContenuDeScenario {
 /** Le lancement du projet `projet` joué par le groupe `party`, sa scène `entree` à l'entrée, sous l'identité
  *  `identite` (`LancementDeScenario.projet`) : constructeur UNIQUE du lancement d'un paquet de scènes, celui d'une
  *  campagne lancée (`campagneDuJeu`, lancée par un hôte) comme celui de l'essai d'une scène éditée
- *  (`essaiDeLaScene`, `edition/session.ts`). */
+ *  (`essaiDeLaScene`, `edition/enregistrement.ts`). */
 export function lancementDuProjet(projet: Pick<CampaignDoc, 'scenes' | 'worldMap'> & { narratif?: NarratifBlock }, party: Combatant[], entree: string, identite: CampaignDoc['projet']): LancementDeScenario {
   const scene = projet.scenes.find((s) => s.id === entree);
   if (!scene) throw new Error(`lancementDuProjet : scène d’entrée « ${entree} » absente (${projet.scenes.map((s) => s.id).join(', ')})`);
@@ -107,7 +117,8 @@ export function poserLeLancement(get: Get, l: LancementDeScenario): void {
 export function demarrerLeLancement(get: Get, set: Set, l: LancementDeScenario): void {
   // Bourse et navire APRÈS le reset que pose le chargement de la scène.
   const lead = get().party[0];
-  if (l.bourse && lead) creditBourse(get, set, lead.id, l.bourse);
+  const { bourse } = l;
+  if (bourse && lead) set((s) => patchDuCredit(s, get().forgerUnId, soloPayer(lead.id, bourse), get().catalogue));
   // Les jauges et les vivres de la cale partent du lancement. MDG 74 l.13, MDG 76 l.5
   const { gameTime: now, catalogue } = get();
   if (l.vessel) prendreLaMer(get, set, {

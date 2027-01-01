@@ -5,7 +5,7 @@ import type { ClotureApplier } from '../tablesPosees';
 import type { PendingCascade } from '../pendings/cascade';
 import type { CascadeStepMeta } from '../pendings/etape';
 import type { Cloture, Suite } from '../pendings/cloture';
-import { idDeLaDernierePoussee, etapesDeLaFenetre, annoterEtapeDeLaFenetre, confierALaSequenceDeLaFenetre, idDeLEtapeEnValidation } from '../cascade';
+import { idDeLaDernierePoussee, etapesDeLaFenetre, annoterEtapeDeLaFenetre, confierALaSequenceDeLaFenetre, idDeLEtapeEnValidation } from '../sequenceOuverte';
 import { garanti } from '../../lib/garanti';
 import { gesteOuvert } from './gesteHorsCascade';
 import type { SignalDeSuite } from './marche';

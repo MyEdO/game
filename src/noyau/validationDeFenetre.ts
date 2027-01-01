@@ -18,15 +18,15 @@ import {
   type FenetreAValider,
 } from './modalArbiter';
 import { refuserGesteDuSiege } from './refusVisible';
-import type { FermetureDuJet, RaisonDuRefus } from '../engine/journal';
+import type { FermetureDuJet, RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { fermetureDuQuorum, jouerOuMarquer, refusDuGeste } from './sortieDeFenetre';
 import { acteDeLInfirmerie } from './acteDeSoin';
-import { noteDAubergeCouverte } from './restFlow';
+import { noteDAubergeCouverte } from './ouvertureDuRepos';
 import { semaineAReprendre } from './choixDeFenetre';
 import { activitesDuNavireEnResolution } from './seaActivities';
 import { interludeDrawPending } from './verdictsDInterlude/etat';
 import { obligationDeRevenus } from './verdictsDInterlude/revenus';
-import { fermetureDuRoundSuivant } from './massBattleFlow';
+import { fermetureDuRoundSuivant } from './chocDeBataille';
 
 /** Le verbe qui valide une fenêtre (`ActionsDuNoyau.fenetreValider`). */
 export const VERBE_DE_VALIDATION = 'fenetreValider' as const satisfies keyof Pick<ActionsDuNoyau, 'fenetreValider'>;

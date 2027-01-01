@@ -22,7 +22,7 @@ import { avecLaPosition } from './compagnies';
 import { lancerLeGesteOffert } from './consumableFlow';
 import { moveEnv } from './monde/combatGeometry';
 import { decorVise } from './monde/decorVise';
-import { emptyScene, leFeuBrule, type Scene, type SceneEntity } from './monde/scene';
+import { leFeuBrule, type Scene, type SceneEntity } from './monde/scene';
 import { reachable } from './monde/path';
 import { discTiles, sceneApresLeCombat, zonesEnJeu } from './monde/zones';
 import { echelleDe } from '../geometry/grid';
@@ -30,15 +30,21 @@ import { mountMovement } from './mount';
 import { ouvrirLeTourSuivant } from './ouvertureDuTour.testkit';
 import { constaterLesMisesHorsDeCombat } from './combat/finDeCombat';
 import { presencesRevelees } from './revelation';
-import { fireTriggers, type TriggerCtx } from './triggeredEffects';
+import { fireTriggers } from './declenchement';
+import { type TriggerCtx } from './triggeredEffects';
 import { yeuxDe } from './visionState';
 import { carteEcrite } from './worldMap';
 import { entreeDe, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { effectiveChar } from '../engine/characteristics';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { gestesDesEffets } from '../engine/gesteOffert';
-import { drDesEffets, drPassifs, hasCondition, inattaquable, poserLEtat, retirerLesPions, stacks, testStatePenaltyParts } from '../engine/conditions';
+import { drDesEffets, drPassifs, testStatePenaltyParts } from '../engine/porteeDUnTest';
+import {
+  hasCondition,
+  inattaquable,
+} from '../engine/conditions';
 import { isSpellActive } from '../engine/dispel';
+import { stacks } from '../engine/pionsDEtat';
 import { severiteDuPorteur } from '../engine/critical';
 import { effectiveMovement } from '../engine/encumbrance';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -60,6 +66,8 @@ import type { Combatant } from '../engine/types';
 import { texteAuJournal } from '../hote/journal';
 import { expositionsDues } from './corruptionFlow';
 import { PASSE } from './laissezPasser.testkit';
+import { emptyScene } from './monde/sceneNeuve';
+import { poserLEtat, retirerLesPions } from '../engine/poseDesEtats';
 
 const cat4 = catalogueDuBanc();
 type Coeur = '4e' | '5e';
@@ -594,17 +602,17 @@ describe('Incantateur hasardeux (VDM 96 l.75-95)', () => {
   });
 });
 
-describe('L’Épée ardente de Rhuin (LDB 48 l.272 ; VDM 63 l.137)', () => {
+describe('L’Épée ardente de Rhuin (LDB 48 l.272 ; VDM 63 l.137 ; CRB 071 l.195)', () => {
   const armee = (id: string): Combatant => {
     const c = mage({ items: [{ ...itemFromTrappingById(id, idsDeTest)!, equipped: true }] });
     recomputeLoadout(c, cat4);
     return c;
   };
-  const enchantee = (b: Banc) => lu(b, 'mage').weapons.filter((w) => w.qualities.some((q) => q.id === 'magique')).map((w) => ({ damage: w.damage, percutante: w.qualities.some((q) => q.id === 'percutante') }));
-  it.each(COEURS)('l’épée tenue frappe à Dégâts 6, Percutante, le temps du Sort (%s)', (c) => {
+  const enchantee = (b: Banc) => lu(b, 'mage').weapons.filter((w) => w.qualities.some((q) => q.id === 'magique')).map((w) => ({ damage: w.damage, qualites: w.qualities.map((q) => q.id) }));
+  it.each([['4e', 'percutante'], ['5e', 'devastatrice']] as const)('l’épée tenue frappe à Dégâts 6, magique, le temps du Sort (%s, %s)', (c, qualite) => {
     const b = ouvrir(c, [armee('epee'), loin()]);
     lancer(b, 'l-epee-ardente-de-rhuin');
-    expect(enchantee(b)).toEqual([{ damage: { plusBF: true, flat: 6 }, percutante: true }]);
+    expect(enchantee(b)).toEqual([{ damage: { plusBF: true, flat: 6 }, qualites: expect.arrayContaining(['magique', qualite]) }]);
     for (let round = 0; round < FM / 10; round++) finDuRound(b);
     expect(enchantee(b)).toEqual([]);
   });

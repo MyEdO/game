@@ -2,11 +2,12 @@
  * LA VISÉE — qui la perd (`gacherLaVisee`, `estUneDefense`) et qui elle vise (`ciblesDeLaVisee`), selon la fiche `viser`
  * (`regles.json`) de l'édition de la partie. Le bonus qu'elle donne est au moteur (`viseLaCible`).
  */
-import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { ESQUIVE } from '../engine/combat';
+import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { ESQUIVE } from '../engine/modeDeCombat';
 import { peutPrendrePourCible } from '../engine/conditions';
 import { buildActorView } from '../engine/actorView';
-import { evalCondition, walkFlow, type Flow } from '../engine/flowCore';
+import { evalCondition } from '../engine/conditionsDuFlux';
+import { walkFlow, type Flow } from '../engine/flowCore';
 import { valeurSansTirage } from '../engine/formule';
 import {
   gestesDesEffets,
@@ -17,7 +18,7 @@ import { shipOfCrew } from './monde/shipPostes';
 import type { JetDeTest } from '../engine/tests';
 import type { Combatant } from '../engine/types';
 import { echelleDe, sceneMetresPerTile } from '../geometry/grid';
-import type { BattleState } from './etat';
+import type { BattleState } from './etatDeBataille';
 import { inBattleId } from './monde/combatants';
 import { cibleDegagee, distanceDeCombat, makeLosMemo, pointDeVueDe, type VoileDeVue } from './monde/lineOfSight';
 import { flammesNuesDe } from './monde/vision';
@@ -25,8 +26,8 @@ import { discTiles } from './monde/zones';
 import { feuxDuDecor } from './feuDuDecor';
 import { sourcesEnVue } from './monde/porteurs';
 import { decorVise, largeurDeLaFlammeM } from './monde/decorVise';
+import { faitsDuLieu, type EtatDuLieu } from './faitsDuLieu';
 import { auContact } from './monde/footprint';
-import type { Pt } from './monde/path';
 import { structuresDressees } from './monde/structuresDeLaScene';
 import { gesteDeReparation } from '../engine/reparationDesStructures';
 import type { Scene } from './monde/scene';
@@ -77,16 +78,30 @@ function porteeDuGeste(flow: Flow, porteur: Combatant, contact: number, cat: Cat
   return portee;
 }
 
-/** Les gestes que `c` joue à son gré : ceux que lui offrent ses effets, ceux que les effets de la coque qui le porte offrent à l'équipage, et
- *  la réparation de chaque Structure à son contact (`gesteDeReparation`), au combat comme hors combat. MSRC 10 l.113 ; MDG 11 l.31 ; AA 77 l.38-41 */
-export function gestesAuGreDe({ battle, scene, partyPos }: { battle: BattleState | null; scene: Scene | null; partyPos?: Pt | null }, c: Combatant, cat: Catalogue): GesteOffertPorte[] {
-  const coque = battle && shipOfCrew(battle.combatants, c.id);
+/** Les gestes que les règles offrent à tout combattant (`regles.geste`), dont la Condition tient là où se tient `c`. CRB 027 l.31 */
+function gestesDesRegles(s: EtatDuLieu, c: Combatant, cat: Catalogue): GesteOffertPorte[] {
+  const vue = buildActorView(c, cat);
+  return collectionDuCatalogue('regles', cat).flatMap(({ id, label, geste }): GesteOffertPorte[] => {
+    if (!geste) return [];
+    const { when, ...gesteOffert } = geste;
+    if (!evalCondition(when, { flags: {}, gameTime: s.gameTime, target: vue, caster: vue, faitsDuLieu: () => faitsDuLieu(() => s).duCorps(c) }, cat)) return [];
+    return [{ id: `regles/${id}`, ref: { category: 'regles', id }, effet: { label, source: { kind: 'regle', id }, bonus: 0, duration: { scale: 'permanent' }, gesteOffert } }];
+  });
+}
+
+/** Les gestes que `c` joue à son gré : ceux que lui offrent ses effets, ceux que les effets de la coque qui le porte offrent à
+ *  l'équipage, la réparation de chaque Structure à son contact (`gesteDeReparation`), au combat comme hors combat, et, au combat, ceux
+ *  des règles (`gestesDesRegles`). MSRC 10 l.113 ; MDG 11 l.31 ; AA 77 l.38-41 ; CRB 027 l.31 */
+export function gestesAuGreDe(s: EtatDuLieu, c: Combatant, cat: Catalogue): GesteOffertPorte[] {
+  const { battle, scene, partyPos } = s;
+  const coque = shipOfCrew(battle?.combatants ?? [], c.id);
   const pos = battle ? c.pos : partyPos ?? undefined;
   const structures = !pos || !scene ? [] : battle ? battle.combatants : structuresDressees(scene, cat);
   return [
     ...gestesDesEffets(c, cat),
     ...(coque ? gestesDesEffets(coque, cat).map((g) => ({ ...g, coque })) : []),
-    ...structures.filter((s) => s.structureEdge && (s.structureEdge.z ?? 0) === (pos?.z ?? 0) && auContact(scene, { ...c, pos }, s, cat)).flatMap((s) => gesteDeReparation(s, c, !!battle, cat)),
+    ...structures.filter((x) => x.structureEdge && (x.structureEdge.z ?? 0) === (pos?.z ?? 0) && auContact(scene, { ...c, pos }, x, cat)).flatMap((x) => gesteDeReparation(x, c, !!battle, cat)),
+    ...(battle ? gestesDesRegles(s, c, cat) : []),
   ];
 }
 

@@ -29,8 +29,9 @@ import { itemFromGive } from './items/don';
 import { avecLaQualite, qualityInstance } from '../data/schemas/catalogue/objets';
 import type { TrappingResolver } from '../data/schemas/trappings.types';
 import { chargeLArme } from './items/munitions';
-import { type SequelleNeuve, dechirureFractureFicheId, traumaAvecConvalescence } from './trauma';
-import { bonus, effectiveChar } from './characteristics';
+import { type SequelleNeuve } from './trauma';
+import { dechirureFractureFicheId, traumaAvecConvalescence } from './evolutionDesTraumas';
+import { bonusDe } from './characteristics';
 import { degatsDeChute } from './movement';
 import { mainDuBras } from './localisations';
 import { armeDeLaMain } from './items/armesDuPorteur';
@@ -46,7 +47,7 @@ import { tirerLeSort } from './lecture';
 import { tableDeMutationTiree, tablesDeCiblesDe } from './corruption';
 import { mutationById, mutationTablePlayerLabel, tirerLaMutation } from '../data/schemas/catalogue/mutations';
 import { garanti } from '../lib/garanti';
-import { deitySkills, priestCult } from './magic';
+import { deitySkills, priestCult } from './canauxDeMagie';
 import { sortsAOublier } from './sortsDuPnj';
 import { deDuFacteur, etatDeLaJauge, facteurDeLaJauge, jaugeDuCatalogue, tientLaJauge } from './jauges';
 import { deDuTableauDIvresse, tireLeTableau } from './drunkenness';
@@ -80,7 +81,7 @@ interface TableDeLOp { tableId: string; mod: number; diviseur?: number; enjeu: C
  * (`libelle`), dans quelle unité se lit leur total (`unite` — « m », affichage pur), et si l'auteur de l'effet le pose
  * plutôt que la cible ne le subit (`posee`).
  *
- * C'est la même forme qu'une déclaration d'étape à dé nu (`noyau/rollSeam.DieStepSpec`) privée de ce
+ * C'est la même forme qu'une déclaration d'étape à dé nu (`noyau/etapesSansTest.DieStepSpec`) privée de ce
  * que seul l'applier sait (le porteur, la séquence d'accueil) : le moteur ne connaît ni sièges ni
  * fenêtres, il dit le dé.
  */
@@ -196,6 +197,7 @@ export function hauteurDeChute(o: Extract<GameOp, { op: 'fall' }>, target: Comba
 }
 
 type OpDeTirage = Extract<GameOp, { op: 'rollTable' }>;
+/** Ce qu'un tirage sur table lit du contexte de son lot d'ops. */
 export type ContexteDuTirage = Pick<OpsCtx, 'issue' | 'overcastDurationSteps' | 'chosenTableRolls' | 'catalogue'>;
 
 /** Nombre de tirages de l’op, tirage de base et suppléments selon les étapes retenues. */
@@ -402,7 +404,7 @@ export function munitionDesQualites(
 /** La fracture que pose l'op, son dé de convalescence encore dû. RM 48 l.273 */
 export function fractureDeLOp(o: Extract<GameOp, { op: 'fracturer' }>, target: Combatant, ctx: OpsCtx): SequelleNeuve {
   const [lieu, cat] = [ctx.location ?? 'corps', catalogueDu(ctx)];
-  return traumaAvecConvalescence(dechirureFractureFicheId('fracture', o.gravite, lieu), bonus(effectiveChar(target, 'endurance', cat)), lieu, cat);
+  return traumaAvecConvalescence(dechirureFractureFicheId('fracture', o.gravite, lieu), bonusDe(target, 'endurance', undefined, cat), lieu, cat);
 }
 
 /** Les dés qu'une op déclare en propre, hors ceux de ses formules (`desDesFormules`) : `demandesDeDes` les annonce à la porte,

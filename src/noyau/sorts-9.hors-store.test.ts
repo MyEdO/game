@@ -14,21 +14,25 @@ import { effectiveSpellOf } from './combat/surincantation';
 import { etatDeTourNeuf } from './combat/tour';
 import { combatConditionCtx } from './combat/flowEval';
 import { avecLaPosition } from './compagnies';
-import { emptyScene, type Scene } from './monde/scene';
+import { type Scene } from './monde/scene';
 import { discTiles } from './monde/zones';
-import { ventSurLaCoque } from './shipCrew';
-import { fireTriggers } from './triggeredEffects';
+import { ventSurLaCoque } from './conseilDeBord';
+import { fireTriggers } from './declenchement';
 import { carteEcrite } from './worldMap';
 import { boireLEauDuBord, litresParTonneau } from '../engine/seaNavigation';
 import { campOf } from '../engine/relations';
 import { minutesDeCalendrier } from '../engine/clock';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { drDesEffets, drDesEtats, drPassifs, hasCondition, stacks } from '../engine/conditions';
+import { drDesEffets, drDesEtats, drPassifs } from '../engine/porteeDUnTest';
+import { hasCondition } from '../engine/conditions';
+import { stacks } from '../engine/pionsDEtat';
 import { skillDRBonus } from '../engine/drDuPorteur.testkit';
-import { evalCondition } from '../engine/flowCore';
+import { evalCondition } from '../engine/conditionsDuFlux';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
-import { castBlockedBy, lignesDuTestDeMagie, testDuLancement, type CastResult } from '../engine/magic';
+import { castBlockedBy, testDuLancement } from '../engine/canauxDeMagie';
+import { lignesDuTestDeMagie } from '../engine/testDeMagie';
+import { type CastResult } from '../engine/magic';
 import { drDuPorteur } from '../engine/apportsDeLaFiche';
 import { degatsReduits } from '../engine/mitigation';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
@@ -38,9 +42,10 @@ import { scoreDHumeur } from '../engine/seaVoyage';
 import { testValue } from '../engine/skills';
 import { tempsSuspendu } from '../engine/suspension';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
-import { resolveMeleePassive } from '../engine/combat';
 import type { Combatant } from '../engine/types';
 import { PASSE } from './laissezPasser.testkit';
+import { resolveMeleePassive } from '../engine/attaqueSansOpposition';
+import { emptyScene } from './monde/sceneNeuve';
 
 type Coeur = '4e' | '5e';
 const COEURS: Coeur[] = ['4e', '5e'];
@@ -317,10 +322,10 @@ describe('les navires', () => {
   });
   it('Malédiction de la mer : 2 Dégâts de plus aux coups que reçoit l’équipage impie, à bord seulement', () => {
     const marin = (id: string, x: number, groupes: string[]) => pion(id, 'ennemis', x, { groups: groupes as never });
-    const b = enMer({}, marin('gob', 9, ['peau-verte']), marin('pie', 9, ['humain']), marin('aterre', 25, ['peau-verte']));
+    const b = enMer({}, marin('gob', 9, ['gobelins-et-snotlings', 'peau-verte']), marin('snot', 9, ['gobelins-et-snotlings', 'snotlings', 'peau-verte']), marin('pie', 9, ['humain']), marin('aterre', 25, ['gobelins-et-snotlings', 'peau-verte']));
     lancer(b, 'malediction-de-la-mer', { sur: ['nef'] });
     const subis = (id: string) => degatsReduits(lu(b, id), 10, { types: [], magique: false, provenance: 'melee' }, cat(b)).degats;
-    expect(['gob', 'pie', 'aterre'].map(subis)).toEqual([12, 10, 10]);
+    expect(['gob', 'snot', 'pie', 'aterre'].map(subis)).toEqual([12, 10, 10, 10]); // MDG 50 l.49
   });
   it('Bénédiction de l’albatros : la coque ne naufrage plus, et l’albatros vole au camp du prêtre', () => {
     const b = enMer();

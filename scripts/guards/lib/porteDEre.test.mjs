@@ -12,6 +12,7 @@ import * as porteActuelle from './plageStock.mjs'
 import { PORTE_DE_PLAGE } from './plageStock.mjs'
 import { RACINE } from './bindingsVivants.mjs'
 import * as stocksActuels from './stocksNominatifs.mjs'
+import { entreesNominatives } from './sitesNominatifs.mjs'
 import { fermetureSurDisque, groupesParEre, jugeDeLEre } from './porteDEre.mjs'
 import { lancesDeGit, sousCommande } from '../../test/gitDeBanc.mjs'
 
@@ -119,9 +120,9 @@ test('#2503 ère chargée par HOOKS : servie sous les URL du dépôt, ses racine
   const bindingsDeLEre = await charger('scripts/guards/lib/bindingsVivants.mjs')
   assert.notEqual(stocksDeLEre, stocksActuels, 'une autre instance du module')
   assert.equal(bindingsDeLEre.RACINE, RACINE)
-  const cles = (lib) => lib.entreesNominatives(SUITE_QUI_FORGE.source, SUITE_QUI_FORGE.chemin).map((e) => e.cle)
-  assert.deepEqual(cles(stocksDeLEre), cles(stocksActuels))
-  assert.deepEqual(cles(stocksDeLEre), ['src/c.ts'])
+  const cles = (lire) => lire(SUITE_QUI_FORGE.source, SUITE_QUI_FORGE.chemin).map((e) => e.cle)
+  assert.deepEqual(cles(stocksDeLEre.entreesNominatives), cles(entreesNominatives))
+  assert.deepEqual(cles(stocksDeLEre.entreesNominatives), ['src/c.ts'])
   await assert.rejects(charger('scripts/guards/lib/absent-de-l-ere.mjs'), new RegExp(`absent-de-l-ere\\.mjs\` absent de l'arbre de l'ère ${ERE_ANCIENNE.slice(0, 9)}`))
 })
 

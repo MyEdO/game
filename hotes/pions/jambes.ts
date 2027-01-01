@@ -1,5 +1,6 @@
 /** LES JAMBES D'UNE FIGURINE DE FACE : celle de chaque côté et ce qui les relie, séparés dans leur dessin commun. MyEdO/game#7981 */
-import { aplati, boite, pointsDe, type Point } from './aplat';
+import { aplati, boite, pointsDe } from './aplat';
+import type { Point } from '../kit/animation/trace';
 import { n } from './trace';
 
 type Cubique = readonly [Point, Point, Point, Point];

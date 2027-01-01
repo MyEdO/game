@@ -1,3 +1,4 @@
+import { estUnMarqueurNarratif } from './marqueursNarratifs';
 import { fortuneMax, valeurDeLaReserve, varierLaReserve, varierLIndice } from './talentEffects';
 import { chanceInterdite } from './skills';
 import { effetsAgissants } from './suspension';
@@ -12,20 +13,12 @@ import { passifsDesObjetsPortes } from './passifsDObjet';
 import { valeurSansTirage } from './formule';
 import { entreeDeFait, type Applique, type FaitDeReserve } from './faits';
 import { campOf, estUnHeros } from './relations';
-import {
-  applyZeroWounds,
-  basculerHorsDeCombat,
-  COND,
-  viderLesBlessures,
-  poserInconscientSiAbsent,
-  purgerLesEtats,
-  sortirDeLaRencontre,
-  rentrerDansLaRencontre,
-} from './conditions';
-import { estUnMarqueurNarratif } from './marqueursNarratifs';
+import { applyZeroWounds, viderLesBlessures, poserInconscientSiAbsent, purgerLesEtats, sortirDeLaRencontre, rentrerDansLaRencontre } from './conditions';
+import { basculerHorsDeCombat } from './poseDesEtats';
 import { applyHealWounds } from './healing';
 import { caracDeProfil, solderLesPertes } from './characteristics';
 import { garanti } from '../lib/garanti';
+import { COND } from './etatsNommes';
 
 /** Les Points de Chance que chaque objet porté donne à `c` (`attrMod` de Chance passif), par uid. DPG 34 l.207 ; EERC 075 l.15 */
 function chanceDesObjets(c: Combatant, cat: Catalogue): Map<string, number> {
@@ -86,6 +79,7 @@ export type FateSaveSource = z.output<typeof momentDuDestinSchema>;
 
 /** Options du sacrifice, dont le geste est codé : `survivre` LDB 17 l.31, `eviter` LDB 17 l.32. */
 const OPTIONS_DU_DESTIN = ['survivre', 'eviter'] as const;
+/** Une façon de dépenser un point de Destin, parmi `OPTIONS_DU_DESTIN`. */
 export type FateSaveOption = (typeof OPTIONS_DU_DESTIN)[number];
 
 /** L'option de la donnée qui déclare un moment est l'une de celles dont le geste est codé : sinon la donnée est fausse. */
@@ -105,7 +99,7 @@ export function fateSaveOptions(source: FateSaveSource, cat: Catalogue): readonl
 
 /** L'entité que la cause d'une mort désigne : la maladie nommée, ou la source de l'effet. */
 export const entiteDeLaCause = (cause: CauseDuDeces): EffectSource | undefined =>
-  (cause.genre === 'maladie' && cause.maladieId ? { kind: 'maladie', id: cause.maladieId } : cause.genre === 'effet' ? cause.source : undefined);
+  (cause.genre === 'maladie' && cause.maladieId ? { kind: 'maladie', id: cause.maladieId } : cause.genre === 'effet' || cause.genre === 'captivite' ? cause.source : undefined);
 
 /** LDB 18 l.34 ; CRB 038 l.92 ; `auteur` : celui qui met `c` hors de combat (`basculerHorsDeCombat`), #5347 ; le fait de la
  *  mort est émis dans `a`. */
@@ -155,7 +149,7 @@ export const sortDeLaCause = (cause: CauseDuDeces | undefined): EffectSource | u
 /** `survivre` : LDB 17 l.31 ; LDB 16 l.74, l.105, l.109 ; LDB 18 l.34-36 ; arbitrage #5693. `enRencontre` : résolu par
  *  l'appelant ; `auteur` : celui de l'Inconscient et de la sortie ; émis dans `a`, dans l'ordre : le Point de Destin
  *  sacrifié, la sortie des États, les Blessures rendues, l'Inconscient posé, le retrait de la rencontre. `survie` : ce que
- *  le Destin laisse à la place, sans sortie de la rencontre ; la maladie qui en est la `cause` en est retardée. LRCC 23 l.301 ;
+ *  le Destin laisse à la place, sans sortie de la rencontre ni Inconscient tant qu'il reste des Blessures ; la maladie qui en est la `cause` en est retardée. LRCC 23 l.301 ;
  *  LRCC 65 l.84 */
 export function survivreParLeDestin(
   c: Combatant, cause: CauseDuDeces, auteur: string | null, enRencontre: boolean, a: Applique, cat: Catalogue = catalogueDuProcessus(), survie?: NonNullable<Combatant['mortEnSuspens']>['survie'],
@@ -170,9 +164,11 @@ export function survivreParLeDestin(
   a.push(...sacrifice.map((fait) => entreeDeFait(c, fait)));
   if (cause.genre === 'maladie' && cause.maladieId) retarderParLeDestin(c, cause.maladieId, cat);
   if (survie) {
-    const rendu = survie.value - caracDeProfil(c, survie.characteristic, cat);
-    c.characteristics[survie.characteristic] += rendu;
-    solderLesPertes(c, survie.characteristic, rendu);
+    if (survie.characteristic !== undefined && survie.value !== undefined) {
+      const rendu = survie.value - caracDeProfil(c, survie.characteristic, cat);
+      c.characteristics[survie.characteristic] += rendu;
+      solderLesPertes(c, survie.characteristic, rendu);
+    }
     viderLesBlessures(c, auteur, a, cat, undefined, survie.blessures);
     applyZeroWounds(c, auteur, a, cat);
     return true;

@@ -14,8 +14,8 @@ import { initialNet } from '../etat';
 import { appliquerLIntentionDUnSiege } from '../intentionsDeSiege';
 import { refusDuChoix } from '../choixDeFenetre';
 import { chargerLaSave, snapshotSave } from '../persistance/save';
+import { apresLeGeste, type GesteDuBrouillon } from './pagesDeLaCreation';
 import {
-  apresLeGeste,
   brouillonDeLaPartie,
   cleDuGesteDeCreation,
   gestesOfferts,
@@ -23,38 +23,23 @@ import {
   porteurDuBrouillon,
   refusDeLaPage,
   rubriquesDeLaPage,
-  type GesteDuBrouillon,
 } from './vueDeLaCreation';
 import { creationDuSiege } from './creationEnCours';
 import { fermerLeSiege } from '../sieges';
 import { brouillonComplet, engage } from './engagement.testkit';
-import { testScene } from '../../scenes/test-fixture';
+import { testScene } from '../../scenes/scene.testkit';
 import { GENRE_DU_HEROS } from '../../lib/idDeHerosDuRoster';
 import { idsDeTest, rosterDeTest } from '../../engine/idsDeTest.testkit';
 import { avecLeNom, brouillonAuxJets } from './remplir.testkit';
-import type { RaisonDuRefus } from '../../engine/journal';
+import type { RaisonDuRefus } from '../../engine/raisonsDuRefus';
 import { draineCascade } from '../cascade.testkit';
 import { resetDesFixes, setDesFixes } from '../../engine/fixedDie';
 import { tableTotale } from '../../lib/tableTotale';
 import { findTableEntry } from '../../engine/tables';
 import { randomSpeciesTable, rangeeDuSigneAuJet, signeAuJet } from '../../engine/creation';
-import {
-  buildHero,
-  carrieresOffertes,
-  charRollPairs,
-  desDesDotations,
-  draftStatus,
-  draftWealth,
-  especesOffertes,
-  ilManqueUnDe,
-  refusDesJets,
-  speciesTalentRandomDrawn,
-  tiragesDeTalentAFaire,
-  withCareer,
-  withSexe,
-  withSpecies,
-  type CreatorDraft,
-} from './brouillon';
+import { buildHero, refusDesJets, withSexe } from './choixDuBrouillon';
+import { carrieresOffertes, especesOffertes, withCareer, withSpecies, type CreatorDraft } from './tiragesDuBrouillon';
+import { charRollPairs, desDesDotations, draftStatus, draftWealth, ilManqueUnDe, speciesTalentRandomDrawn, tiragesDeTalentAFaire } from './brouillon';
 import { engagement } from './engagement';
 import { rosterExport, rosterImport } from '../persistance/roster';
 import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -513,10 +498,10 @@ describe('la création en cours, slot de la partie (#6048)', () => {
       expect(physique(catalogueDuBanc(), [['5d10', 30]], undefined, vers(allume)).height).toBe(175);
     });
 
-    it('l’homme-bête, aux mêmes dés, ne la porte pas ; la création du livre de base 5e non plus', () => {
+    it('l’homme-bête, aux mêmes dés, ne la porte pas ; la création du livre de base 5e ne tire pas la taille (CRB 006 l.21)', () => {
       expect(physique(sous({ [REGLE]: true, 'creation-peuples-du-bestiaire': true }), [['5d10', 30]], 'gors').height).toBe(175);
-      const cinquieme = physique(sous({ [REGLE]: true, 'creation-5e': true }), [['5d10', 30]]);
-      expect([cinquieme.procedure, cinquieme.height]).toEqual(['5e', 175]);
+      const cinquieme = aLIdentite('humains-reiklander', 'M', sous({ [REGLE]: true, 'creation-5e': true }));
+      expect([cinquieme.brouillon().procedure, cinquieme.offerts('tirerLePhysique')]).toEqual(['5e', []]);
     });
 
     it('un jet de trop, ou un dé en plus qu’aucun 10 n’appelle, se refuse', () => {

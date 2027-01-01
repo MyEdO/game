@@ -6,13 +6,14 @@
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect } from 'vitest';
-import { conditionGating, poserLEtat } from '../engine/conditions';
+import { conditionGating } from '../engine/porteeDUnTest';
+import { poserLEtat } from '../engine/poseDesEtats';
 import { effectiveMovement } from '../engine/encumbrance';
 import { refusDeCharge, refusDeCourse, refusRampe } from './refusDuTour';
 import { nomDe } from '../engine/nom';
-import type { RaisonDuRefus } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import type { Combatant } from '../engine/types';
-import type { BattleState } from './etat';
+import type { BattleState } from './etatDeBataille';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { catalogueDuBanc } from './banc.testkit';
@@ -71,5 +72,20 @@ describe('Rampant : aucune Action de Course (MSRC 52 l.41)', () => {
     const { c, battle } = porteur(4, []);
     c.traits = [{ id: 'rampant' }];
     expect([refusDeCourse(null, battle, c, CAT), refusDeCharge(null, battle, c, CAT)]).toEqual([{ motif: 'cannotRun' }, null]);
+  });
+});
+
+describe('Neige et blizzard : aucun mouvement plus rapide que la marche (EDOC 052 l.39)', () => {
+  it('le temps que subit le porteur ferme la Course et la Charge ; la pluie les laisse', () => {
+    const { c, battle } = porteur(4, []);
+    const verdicts = (temps: NonNullable<NonNullable<typeof c.ciel>['temps']>) => {
+      c.ciel = { temps };
+      return [refusDeCourse(null, battle, c, CAT), refusDeCharge(null, battle, c, CAT)];
+    };
+    for (const id of ['neige', 'blizzard'] as const) {
+      const refus = { motif: 'marcheSeulement', temps: refLabel('weatherConditions', { id }, undefined, CAT) };
+      expect(verdicts(id)).toEqual([refus, refus]);
+    }
+    expect(verdicts('pluie')).toEqual([null, null]);
   });
 });

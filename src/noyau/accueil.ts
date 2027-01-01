@@ -1,13 +1,13 @@
 /** L'accueil du groupe dans l'établissement de sa scène, et ce que refusent ses gens à qui ils haïssent. GMB 33 l.19-43 ;
  *  LDB 21 l.39 ; #7489 */
+import { conditionGating } from '../engine/porteeDUnTest';
 import type { Combatant } from '../engine/types';
 import { findEffectTableById } from '../data/schemas/catalogue/effectTables';
 import { refLabel, sourceRefLabel } from '../data/schemas/catalogue/libelles';
-import type { RaisonDuRefus } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { catalogueDu } from '../engine/catalogueDu';
-import { conditionGating } from '../engine/conditions';
+import { evalCondition } from '../engine/conditionsDuFlux';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
-import { evalCondition } from '../engine/flowCore';
 import { groupesDe } from '../engine/groups';
 import { nomDe } from '../engine/nom';
 import { maxBy } from '../engine/pick';

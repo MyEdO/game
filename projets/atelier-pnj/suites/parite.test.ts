@@ -2,23 +2,22 @@
 /** La parité de l'Atelier des PNJ avec sa v1, onglets Profil, Caractéristiques, Talents et traits : le nom fixé de la
  *  page au combat, l'apparence tirée dans l'encadré, la grille des Caractéristiques et les Blessures calculées, les
  *  Augm. d'une Compétence hors statbloc, les talents de carrière pris d'une puce ou tous. MyEdO/game#5815 */
+import { levelsForCareer } from '../../../src/data/schemas/catalogue/porteurs';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { entreeDe, levelsForCareer, libelleDuStatut, refKey } from '../../../src/noyau';
+import { entreeDe, libelleDuStatut, refKey } from '../../../src/noyau';
 import {
   accrocheDuProfil,
   auRangDuTalent,
-  auxTraitsPrecises,
-  avecLeTrait,
   especesDuProfil,
   libelleDe,
   personnageDuProfil,
-  sortsDuPersonnage,
   specialisationLibre,
   specialisationsDe,
-  traitsAProposer,
   type SceneEntity,
   catalogue,
 } from '../atelier';
+import { auxTraitsPrecises, avecLeTrait, traitsAProposer } from '../traits';
+import { sortsDuPersonnage } from '../magie';
 import { ouvrirLaRencontre } from '../combatDeRencontre';
 import {
   choisir,
@@ -452,7 +451,7 @@ describe('Profil, identité et sources des Modif.', () => {
     const mutation = cles(racine, 'ajouterTenu', 'mutation').find((id) => entreeDe('mutations', id, catalogue())?.passive?.some((o) => o.op === 'charMod'))!;
     choisir(racine, 'ajouterTenu', mutation, { sorte: 'mutation' });
     presser(racine, 'onglet', 'caracteristiques');
-    expect(racine.querySelector('.sources-des-modif')!.textContent).toContain(libelleDe('mutations', mutation));
+    expect(racine.querySelector('.grille > p')!.textContent).toContain(libelleDe('mutations', mutation));
   });
 });
 

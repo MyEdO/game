@@ -20,7 +20,6 @@ export const villeDoc = document(
   {
     codex: {
       exempt: {
-        kind: 'vocabulaire-app-interne',
         raison: 'relevé d’une ville (conteneur d’application : scène, emprises, quais, pontons, décors) — le Codex expose des fiches de règle ; les modèles de bâtiment et les décors qu’une ville emploie y sont exposés par leurs propres documents.',
       },
     },

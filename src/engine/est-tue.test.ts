@@ -3,7 +3,9 @@ import { describe, expect, it } from 'vitest';
 import { composer, type Composition } from '../data/schemas/catalogue/catalogue';
 import { AUX_ARMES_DE_TEST, REGLES_DES_FLUX, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { blesseDeTest, FICHE_DE_TEST, type SurchargeDeCombattant } from './combattantDeTest.testkit';
-import { COND, estTue, isOutOfAction, loseWounds, poserLEtat } from './conditions';
+import { loseWounds} from './conditions';
+import { COND } from './etatsNommes';
+import { estTue, isOutOfAction, poserLEtat } from './poseDesEtats';
 
 const source = { book: 'livre-de-base', page: 1 };
 const livre = {
@@ -11,7 +13,7 @@ const livre = {
   'etats.json': ['a-terre', 'inconscient', 'hemorragique'].map((id) => ({
     id, type: 'etats' as const, label: id, nonCumulable: id !== 'hemorragique', marqueCouleur: '#6a6a90', source,
   })),
-  'talents.json': [{ id: 'protection', type: 'talents', label: 'Protection de test', max: 1, test: null, source, combat: { exclutMortSubite: true } }],
+  'talents.json': [{ id: 'protection', type: 'talents', label: 'Protection de test', max: 1, source, combat: { exclutMortSubite: true } }],
   'traits.json': [{ id: 'renvoye', type: 'traits', label: 'Renvoyé de test', source, capabilities: { horsDeCombatAZero: true } }],
 } satisfies LivreDeTest;
 const composition = (coeur: '4e' | '5e', aa: boolean, regles: Composition['regles'] = {}) =>

@@ -3,6 +3,7 @@
  * § 3.6) : le tenant et les factions présentes d'un nœud de la carte, ce qu'une faction pense d'une autre, et le tenant
  * que désigne une op du monde ou une Condition de campagne. PURES : le noyau leur passe la vue du monde (`MondeEnLecture`).
  */
+import type { ConditionCtx } from './conditionsDuFlux';
 import type { EnvironnementDeScene } from '../data/schemas/grammaire/valeurs/enums';
 import type { Sexe } from '../data/schemas/grammaire/valeurs/apparence';
 import { cleDuNoeud, type RefDeLieu } from '../data/schemas/grammaire/lieu';
@@ -14,9 +15,8 @@ import type { StatusTier } from './money';
 import type { IdDEtablissement, IdDeLieu } from '../lib/idDeLieu';
 import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { francTireur } from './gages';
-import type { RaisonDuRefus } from './journal';
+import type { RaisonDuRefus } from './raisonsDuRefus';
 import type { Combatant } from './types';
-import type { ConditionCtx } from './flowCore';
 import { catalogueDu } from './catalogueDu';
 import { attitudeSousAccord, type AccordConclu, type PartieDAccord } from './accords';
 import { attitudeDuScore, gravite } from './entente';
@@ -26,6 +26,7 @@ import type { LieuAGuet } from './effectifs';
 import type { VueDesFaveurs } from './favor';
 import type { RefDeContact } from './contacts';
 import type { IntrigueEnLecture } from './intrigues';
+import { parId } from '../lib/memoParIdentite';
 
 /** Ce que porte un nœud de la carte de l'état : son tenant d'auteur et les factions déclarées présentes. */
 export interface NoeudTenu {
@@ -92,6 +93,8 @@ export interface MondeEnLecture extends VueDuRavitaillement, VueDesFaveurs {
   readonly detenteursDuGrief: (faction: Id<'faction'>) => readonly string[];
   /** Le nombre des membres vivants de toutes les compagnies de la faction, groupe engagé et réserves compris. */
   readonly membresVivants: (faction: Id<'faction'>) => number;
+  /** Les exemplaires d'un objet au coffre de toutes les compagnies de la faction ; sans elle, de la compagnie évaluée. MyEdO/game#5215 */
+  readonly auCoffre: (objet: Id<'trapping'>, faction?: Id<'faction'>) => number;
   /** La valeur de la bande que forment toutes les compagnies de la faction (`valeurDeLaBande`, noyau). */
   readonly valeurDeLaFaction: (faction: Id<'faction'>) => number;
   /** Les natures dont répondent les lots que le groupe transporte (`lotsIllicites`, `noyau/carriers.ts`) ; aucune pour une
@@ -114,7 +117,7 @@ export interface MondeEnLecture extends VueDuRavitaillement, VueDesFaveurs {
   /** Le trajet du groupe en route ; absent hors trajet. */
   readonly trajet?: TrajetEnLecture;
   /** Les spécialisations de Savoir que déclarent les régions où se tient la compagnie évaluée, à un lieu ou en route
-   *  (`savoirsDuLieu`, `noyau/worldMap.ts`). EDOC 050 l.9 ; EDOC 055 l.15 */
+   *  (`savoirsDuLieu`, `noyau/worldMap.ts`). LDB 08 l.140 ; EDOC 050 l.9, EDOC 053 l.37, EDOC 055 l.15 */
   readonly savoirs: () => readonly string[];
 }
 
@@ -202,7 +205,7 @@ export interface MeceneDuLieu { readonly faveur: string }
 
 /** Le nœud que désigne `ref` sur la carte `carte` (le lieu, ou l'un de ses établissements) ; `undefined` : il n'y est pas. */
 export function noeudDe(carte: CarteTenue | null, ref: RefDeLieu): NoeudTenu | undefined {
-  return ref.etablissement === undefined ? carte?.places.find((p) => p.id === ref.lieu) : etablissementDe(carte, ref);
+  return ref.etablissement === undefined ? carte ? parId(carte.places, ref.lieu) : undefined : etablissementDe(carte, ref);
 }
 
 /** Les nœuds du lieu `lieu` : le lieu, puis chacun de ses établissements. MyEdO/game#7129 */
@@ -214,7 +217,8 @@ export function noeudsDuLieu(lieu: { readonly id: IdDeLieu; readonly services?: 
 export function etablissementDe<E extends { readonly id: IdDEtablissement }>(
   carte: { readonly places: readonly { readonly id: IdDeLieu; readonly services?: readonly E[] }[] } | null, ref: RefDeLieu,
 ): E | undefined {
-  return ref.etablissement === undefined ? undefined : carte?.places.find((p) => p.id === ref.lieu)?.services?.find((sv) => sv.id === ref.etablissement);
+  const services = ref.etablissement === undefined || !carte ? undefined : parId(carte.places, ref.lieu)?.services;
+  return services && parId(services, ref.etablissement!);
 }
 
 /** Les factions présentes au nœud `ref`, le nœud seul : celles qu'il déclare (`presences`), puis celles des compagnies

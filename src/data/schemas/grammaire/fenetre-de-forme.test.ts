@@ -6,7 +6,9 @@ import { z } from 'zod';
 import { catalogueDeTest } from '../catalogue/catalogueDeTest.testkit';
 import { idsDeLaSousListe } from '../catalogue/ids';
 import { jugerSousCatalogue } from '../catalogue/references';
-import { aLaFormeDe, affinerAvecCatalogues, recordDIds, type Id } from './ref';
+import { aLaFormeDe } from './formes';
+import { type Id, recordDIds } from './ref';
+import { affinerAvecCatalogues } from './raffinement';
 
 const SOURCE = { book: 'livre-de-la-fenetre', page: 1 };
 const GROUPE = 'groupe-du-temoin-de-fenetre' as Id<'weaponGroup'>;

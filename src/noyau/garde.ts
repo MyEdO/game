@@ -4,9 +4,11 @@
  * compagnie de défense (`Compagnie.garde`), que son issue rend au lieu. Une levée ou une recrue de la faction tenante prend
  * un homme à la garnison (`MembreDeLaReserve.homme`), qui y rentre quand sa compagnie se dissout.
  */
+import { lieuxParDistance } from './mesureDesRoutes';
 import type { Combatant } from '../engine/types';
 import { entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import type { ChefDePoste, Compagnie, Jeu, LotDePrisonniers, MembreDeLaReserve } from './etat';
+import type { ChefDePoste, LotDePrisonniers, MembreDeLaReserve } from './etatDesCompagnies';
+import type { Compagnie, Jeu } from './etat';
 import { enceinteDuLieu } from './constructionsDuLieu';
 import { refusDuTravailAuLieu } from './recoltes';
 import type { Get, Set } from './flowTypes';
@@ -15,7 +17,7 @@ import type { IdDeLieu } from '../lib/idDeLieu';
 import type { Id } from '../data/schemas/grammaire/ref';
 import type { EffectifDuLieu } from '../data/schemas/grammaire/effectif';
 import type { GabaritApplique } from '../data/schemas/grammaire/gabaritDeCreature';
-import type { RaisonDuRefus } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import {
   apresLesPertes,
   auxPostes,
@@ -40,7 +42,7 @@ import { dataLabel } from '../data/schemas/dataLabel';
 import { conditionCtxDe } from './bourseFlow';
 import { refuserGeste } from './refusVisible';
 import { catalogueDu } from '../engine/catalogueDu';
-import { currentSeason } from '../engine/travelStages';
+import { currentSeason } from '../engine/saisons';
 import type { CatalogueDeLaPartie, FabriqueDuNoyau } from './machinerieDuNoyau';
 import { garanti } from '../lib/garanti';
 import { t } from '../i18n';
@@ -60,12 +62,11 @@ import {
   tenantDeLaCompagnie,
   type EtatDesCompagniesEtPlaces,
 } from './compagnies';
-import { jouerPourLIA } from './cascade';
+import { jouerPourLIA } from './piloteDeCascade';
 import { WORLD_STEP_OWNER } from './pendings/cascade';
 import { ecrireActeur } from './monde/combatants';
 import { spawnEnemy } from './monde/spawn';
 import { sourceDeLaGraine } from './rollSeam';
-import { lieuxParDistance } from './mesureDesRoutes';
 import { designeLeLieu, ecrireLaCarte, placeById, type MapPlace } from './worldMap';
 import { ecrireAuLieu, estEnferme } from './etatsDesLieux';
 import { applyVesselCrewLoss } from './shipCrew';

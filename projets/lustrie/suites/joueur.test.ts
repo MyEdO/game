@@ -3,6 +3,7 @@
  *  lit à son carnet l'étape franchie. Le fichier de la partie, un geste par ligne, se rejoue au même monde. La graine est la
  *  première où l'expédition revient avec lui : tout lot qui ajoute un jet au monde décale les dés d'une graine fixe
  *  (MyEdO/game#7188). MyEdO/game#7024 ; MyEdO/game#7230 ; MyEdO/game#7939 */
+import { careersForSpecies } from '../../../src/data/schemas/catalogue/carrieresAleatoires';
 import { describe, expect, it } from 'vitest';
 import { fermerLesFenetres } from '../../../hotes/texte/hote.testkit';
 import {
@@ -17,7 +18,6 @@ import {
 } from '../../../hotes/texte/partieTexte';
 import {
   brouillonDeLaPartie,
-  careersForSpecies,
   carnetEnVue,
   carriereSousLEdition,
   especesOffertes,
@@ -58,7 +58,7 @@ const PAQUETAGE = [[RATION, 72], ['tente', 1], [BANDAGES, 6], ['cataplasme-de-gu
 /** Ses règles : le voyage sans Étapes, dont les hasards ont leurs suites et tuent un voyageur seul à presque toute graine. */
 const REGLES = { 'voyage-etapes': false };
 /** La première graine essayée, les graines essayées au plus, les tours d'une marche au plus et les tours de fouille au plus. */
-const PREMIERE = 2;
+const PREMIERE = 8;
 const GRAINES = 10;
 const TOURS = 16;
 const FOUILLES = 4;

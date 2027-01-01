@@ -4,7 +4,8 @@
  */
 import { describe, expect, it } from 'vitest';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { hasCondition, stacks } from '../engine/conditions';
+import { hasCondition } from '../engine/conditions';
+import { stacks } from '../engine/pionsDEtat';
 import { TIME_COST } from '../engine/timeCost';
 import type { Combatant } from '../engine/types';
 import { capterLesEntrees, catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';

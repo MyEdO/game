@@ -1,7 +1,7 @@
 /** LES ARMES ET LES BOUCLIERS D'UN PION : ce qu'un hôte peint d'une chose portée (MyEdO/game#6442). */
 import { dessinDeLArme, dessinDuBouclier, rangementDe } from '../noyau/index';
 import type { DessinDeLArme, DessinDuBouclier, PorteeDeComposition } from '../noyau/index';
-import type { TeteDessinee } from './projection';
+import type { TeteDessinee } from './figurinesEnVue';
 
 /** Une chose portée d'une portée. */
 type ChosePortee = PorteeDeComposition['portees'][number];

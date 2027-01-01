@@ -13,7 +13,8 @@ import { corruptionThreshold } from './corruption';
 import type { Coeur } from './modeleDeProgression';
 import { restoreFortune } from './fortune';
 import { applyRecoveryDay } from './rest';
-import { avecSource, cibleDuTest, drCompte, evaluateTest, moduleParLeSolde, resolveOpposed, sommeDesDRComptes } from './tests';
+import { avecSource, cibleDuTest, drCompte, evaluateTest, moduleParLeSolde, sommeDesDRComptes } from './tests';
+import { resolveOpposed } from './testOppose';
 import { getTestPolicy } from './testPolicy';
 import { drFixe } from './tests.testkit';
 import type { Combatant, LigneDeSource } from './types';
@@ -23,7 +24,7 @@ type Combat = NonNullable<NonNullable<LivreDeTest['talents.json']>[number]['comb
 const TALENT = 'talent-de-fixture';
 const COEURS = ['4e', '5e'] as const;
 const livre = (combat: Combat, coeur: Coeur = '5e'): Catalogue => catalogueAvec({
-  'talents.json': [{ id: TALENT, type: 'talents', label: TALENT, source: sourceDuCoeur(coeur), max: 3, test: null, combat }],
+  'talents.json': [{ id: TALENT, type: 'talents', label: TALENT, source: sourceDuCoeur(coeur), max: 3, combat }],
 }, { regles: {}, coeur });
 const porteur = (times: number, over: Parameters<typeof combattantDeTest>[0] = {}): Combatant => combattantDeTest({
   id: 'porteur', camp: 'groupe', characteristics: { endurance: 40, 'force-mentale': 30 }, talents: times ? [{ talentId: TALENT, times }] : [], ...over,

@@ -2,6 +2,7 @@
  * LES TABLES DE LA PLEINE NATURE DU LIVRE, jouées par un groupe en chemin hors des routes (MyEdO/game#5701) : le dé du jour, la
  * table du terrain dessiné, la rangée tirée et ses effets, jusqu'aux sites où elle mène. DSLF 113 l.5-57 ; DSLF 114 l.7-75
  */
+import { finishCombatEnd } from './combat/victoire';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { avanceEtapeCascade, naitreDOffice, renonceApres, type ChoisitCle, type PoseDe } from './cascade.testkit';
@@ -14,7 +15,7 @@ import { itemFromTrappingById } from '../engine/items/gabarit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { campaignStart, MINUTES_PER_DAY } from '../engine/clock';
 import { contractDisease } from '../engine/disease';
-import { stacks } from '../engine/conditions';
+import { stacks } from '../engine/pionsDEtat';
 import { setCadence } from '../engine/cadence';
 import type { CharKey, Combatant } from '../engine/types';
 import { spawnEnemy } from './monde/spawn';
@@ -22,15 +23,15 @@ import { bourseDeLaCotisation } from './bourseFlow';
 import { toBrass } from '../engine/money';
 import { garanti } from '../lib/garanti';
 import { garderPourLaVictoire } from './travelFlow';
-import { finishCombatEnd } from './combat/finDeCombat';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { findEffectTableById } from '../data/schemas/catalogue/effectTables';
 import { sourceDeLaGraine } from './rollSeam';
 import type { CascadeStep } from './pendings/cascade';
 import { jeterAuRound, poserLeDR, testEtendu } from './testEtendu.testkit';
 import type { Possession } from '../engine/possession';
-import { emptyScene, type Scene } from './monde/scene';
+import { type Scene } from './monde/scene';
 import { carteEcrite, type WorldMap } from './worldMap';
+import { emptyScene } from './monde/sceneNeuve';
 
 const TERRAINS = { 'rencontres-en-pays-decouvert': 'prairie', 'rencontres-en-montagne': 'montagne', 'rencontres-en-foret-profonde': 'foret', 'rencontres-en-marais': 'marais' } as const;
 type TableDuLivre = keyof typeof TERRAINS;

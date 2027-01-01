@@ -8,13 +8,14 @@
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { initialNet, type BattleState } from './etat';
+import { initialNet } from './etat';
+import { type BattleState } from './etatDeBataille';
 import { initialFields } from './stateFields';
 import { appliquerLIntentionDUnSiege } from './intentionsDeSiege';
 import { intentAllowedFor } from './netOwnership';
 import { startCascade } from './cascade';
 import { fenetreDeDetermination } from './determinationDuJet';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { isPsychImmune } from '../engine/psychology';
 import type { Combatant } from '../engine/types';

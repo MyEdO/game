@@ -4,12 +4,13 @@
  * (`reclamerAuTour`) : payés par les bourses qui les couvrent, sinon manqués, au palier de la table de leurs impayés.
  * ADE3 07 l.13-29
  */
+import { dataLabel } from '../data/schemas/dataLabel';
 import type { Get, Set } from './flowTypes';
 import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { IdDeHeros } from './designations';
 import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
-import type { EntreeDuJournal } from '../engine/journal';
+import type { EntreeDuJournal, SourceDuFait } from '../engine/journal';
 import type { Combatant } from '../engine/types';
 import type { GesteDeJustice } from './justiceDuTour';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
@@ -34,6 +35,7 @@ import { findEffectTableById } from '../data/schemas/catalogue/effectTables';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { fromBrass, fromBrassParCle, toBrass } from '../engine/money';
 import { garanti } from '../lib/garanti';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { t } from '../i18n';
 import { debitsDesPorteurs, payWithAllocation, porteursDeLaCotisation, soloPayer } from './bourseFlow';
 import { compagnieDeLaPlace, estDetenu, herosPlaces, membreParId, placeDuHeros } from './compagnies';
@@ -118,6 +120,13 @@ function ecrireLaCreance(get: Get, set: Set, v: CreanceVisee, surLEntreprise: (e
   else set((s: Jeu) => ecrireActeur(s, v.pret, (h) => ({ ...h, activeEffects: effetsAuPret(h, surLePret) })));
 }
 
+/** Ce qui vide les bourses à l'intérêt de `v` : la sorte de l'Entreprise endettée, ou le prêt. PUR. */
+function sourceDeLInteret(s: Jeu & CatalogueDeLaPartie, v: CreanceVisee): SourceDuFait {
+  if ('pret' in v) return { libelle: t('ecran.pret') };
+  const sorte = sorteDeLEntreprise(s, v.entreprise);
+  return { libelle: dataLabel(garanti(entreeDe('lieuxServices', sorte, catalogueDu(s)), sorte, 'sorte de l’Entreprise').label) };
+}
+
 /** Règle les intérêts `interets` (`interetsDus`) : chacun payé, sa créance libérée de sa majoration, le paiement investi dans
  *  l'Entreprise, ou manqué, un impayé de plus ; le refus levé. Rend les entrées du journal qui les disent, et les impayés dont se
  *  joue le palier, parmi `heros`. ADE3 07 l.19, l.23, l.27-29 ; ADE3 12 l.19 */
@@ -126,18 +135,21 @@ export function reglerLesInterets(get: Get, set: Set, interets: readonly Interet
   const impayes: Impaye[] = [];
   const cat = catalogueDu(get());
   for (const i of interets) {
-    const debits = i.debits && payWithAllocation(get, set, { debits: fromBrassParCle(i.debits), motif: 'interlude' }) ? i.debits : null;
+    const paye = i.debits && payWithAllocation(get, set, { debits: fromBrassParCle(i.debits), motif: 'interlude', source: sourceDeLInteret(get(), i) });
+    const debits = paye ? i.debits : null;
     ecrireLaCreance(get, set, i, (e) => entrepriseApresLInteret(e, debits, impayesDeLExemple(TABLE_DES_IMPAYES, cat)), (p) => creanceApresLEcheance(p, debits !== null, impayesDeLExemple(TABLE_DES_IMPAYES_D_UN_PRET, cat)));
     const manques = creanceLue(get(), i)?.impayes ?? 0;
     const { montant, creancier } = i;
     if ('pret' in i) {
       const h = garanti(membreParId(get(), i.pret), i.pret, 'emprunteur');
       lignes.push(entreeDeFait(h, faitDuPret(h, debits ? { geste: 'interetPaye', valeur: montant, creancier } : { geste: 'interetManque', valeur: montant, creancier, impayes: manques })));
-      if (!debits) impayes.push({ heroId: i.pret });
+      if (paye) lignes.push(...paye);
+      else impayes.push({ heroId: i.pret });
       continue;
     }
     lignes.push(entreeDeDonnee({ category: 'lieuxServices', id: sorteDeLEntreprise(get(), i.entreprise) }, debits
       ? { nature: 'interetPaye', montant, creancier } : { nature: 'interetManque', montant, creancier, impayes: manques }));
+    if (paye) lignes.push(...paye);
     const heroId = debits ? undefined : porteurDuPalier(get(), i.entreprise, heros);
     if (heroId !== undefined) impayes.push({ heroId, entreprise: cleDuNoeud(i.entreprise) });
   }

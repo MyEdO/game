@@ -2,7 +2,7 @@ import { describe, it, expect, afterEach } from 'vitest';
 import { resetDesFixes, setDesFixes } from '../engine/fixedDie';
 import { ouvrirLeBanc, capterLesEntrees, type Banc } from './banc.testkit';
 import { heroFaceAUnEnnemi } from './combatDeTest.testkit';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { t } from '../i18n';
 import { runFlow } from './effets/effets';
 import { EMPTY_FLOW, testFlow } from '../engine/flowCore';

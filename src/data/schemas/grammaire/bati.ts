@@ -36,7 +36,7 @@ import { ESCALIER_D_ESTACADE } from '../../../lib/escalierDEstacade';
 
 /**
  * PLAGE de pente d'une toiture, en DEGRÉS — source UNIQUE des deux portes qui la tiennent : le PARSE
- * (`sceneRoofDefaultsSchema` et `roofDefaultsSchema`, `defs-scenes/scene.ts` : une pente authorée hors plage est
+ * (`sceneRoofDefaultsSchema` et `roofDefaultsSchema`, `defs-scenes/architecture.ts` : une pente authorée hors plage est
  * refusée nommément) et la VALIDATION d'une masse matérialisée (`validateScene.ts`, qui SIGNALE au
  * lieu de refuser : une masse dérivée tient sa pente de `fittedPitchDeg`, rabattue par la portée).
  * Deux littéraux séparés laisseraient les deux portes diverger sans le dire.
@@ -52,7 +52,7 @@ export const penteDeToitSchema = z.number().min(PENTE_TOIT_DEG.min).max(PENTE_TO
 export const penteDEmpriseSchema = nommerChamps(z.strictObject(etendueMesureeSchema.shape).superRefine(bornesDuDomaine(PENTE_TOIT_DEG)), { min: { label: 'Minimum', neuve: PENTE_TOIT_DEG.min }, max: { label: 'Maximum', neuve: PENTE_TOIT_DEG.max } });
 
 /** TYPE de bâtiment d'un corps architectural ou d'une emprise : `ref('building')`, sortie élargie comme `couvertureSchema`
- *  (`defs-scenes/scene.ts`) : l'éditeur et l'authoring TS des scénarios la lisent. */
+ *  (`defs-scenes/architecture.ts`) : l'éditeur et l'authoring TS des scénarios la lisent. */
 export const typeDeBatimentSchema: z.ZodType<{ id: string }, { id: string }> = ref('building');
 
 /** Nom du fichier d'image d'une enseigne suspendue. */

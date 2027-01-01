@@ -3,14 +3,14 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { effetDArgentDuGroupe, flowFromEffects } from './monde/flow';
 import { createHero } from '../engine/character';
-import { testScene } from '../scenes/test-fixture';
-import { emptyScene } from './monde/scene';
+import { testScene } from '../scenes/scene.testkit';
 import { advanceTurn } from './combat/passageDuTour';
 import { campaignStart, MINUTES_PER_DAY } from '../engine/clock';
 import { TIME_COST } from '../engine/timeCost';
 import { applyEffects } from './effets/effets';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { banc, poserLeBancDeJeu } from './boucleDeJeu.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 poserLeBancDeJeu();
 
@@ -88,6 +88,12 @@ describe('Effet setTime — forcer l’heure du jour (jour/nuit via trigger, #T1
     applyEffects(banc.getState, banc.setState, [{ type: 'setTime', heure: 2 }]);
     expect(banc.getState().gameTime).toBe(dayAt(23) + 3 * 60);
   });
+  it('setTime `dans` 60 minutes → une heure plus tard, à toute heure', () => {
+    const avant = banc.getState().gameTime;
+    applyEffects(banc.getState, banc.setState, [{ type: 'setTime', dans: 60 }]);
+    expect(banc.getState().gameTime - avant).toBe(60);
+  });
+
   it('setTime sur la phase déjà courante → no-op (temps ne recule jamais)', () => {
     banc.setState({ gameTime: dayAt(22) }); // déjà au début de 'nuit'
     applyEffects(banc.getState, banc.setState, [{ type: 'setTime', phase: 'nuit' }]);

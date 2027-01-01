@@ -29,12 +29,13 @@ import { modeleDe } from '../../engine/modeleDeProgression';
 import { t } from '../../i18n';
 import type { Get, Set } from '../flowTypes';
 import { dataLabel } from '../../data/schemas/dataLabel';
-import { choiceStep, dieStep } from '../rollSeam';
+import { choiceStep} from '../rollSeam';
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
 import { entreeDeDonnee } from '../../engine/journal';
 import { INTERLUDE_PURPOSE } from './budget';
 import { jouerLEvenement } from './evenement';
 import { EXPLOITATION } from './tables';
+import { dieStep } from '../etapesSansTest';
 
 /** Étape à TABLE de l'Événement d'UN héros (dé à poser), sur la table `tableId`. Le dé NATUREL est celui du lookup : c'est
  *  ce que `perHero.evenement` persiste, avec la table. */
@@ -50,7 +51,7 @@ export function eventStep(hero: Combatant, tableId: string, cat: Catalogue | und
 
 /** L'étape de l'Événement de `hero` dans l'état `s`, jugée à son rang : le choix de sa table quand plus d'une s'offre
  *  (`tablesOffertes`, la sienne par défaut), sinon le tirage sur la sienne. ADE3 09 l.5 */
-function etapeDeLEvenement(hero: Combatant, s: Jeu & Partial<CatalogueDeLaPartie>): CascadeStep {
+export function etapeDeLEvenement(hero: Combatant, s: Jeu & Partial<CatalogueDeLaPartie>): CascadeStep {
   const [sienne, ...autres] = tablesOffertes(hero, s);
   const choix = autres.length ? choiceStep({
     id: `interlude-table-${hero.id}`, kind: 'tableDEvenement', actorId: hero.id, icon: 'navigation/des',

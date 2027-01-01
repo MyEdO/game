@@ -3,14 +3,15 @@ import { describe, expect, it } from 'vitest';
 import { composer } from '../data/schemas/catalogue/catalogue';
 import { AUX_ARMES_DE_TEST, REGLES_DES_FLUX, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { penaliteDeMainSecondaire } from '../engine/combat';
-import { avecSequelles, permanentAmputations } from '../engine/trauma';
+import { penaliteDeMainSecondaire } from '../engine/modeDeCombat';
+import { avecSequelles } from '../engine/trauma';
+import { permanentAmputations } from '../engine/evolutionDesTraumas';
 import { montantDe, type Trauma } from '../engine/types';
 import { ouvrirLeBanc } from './banc.testkit';
 import { entrainementDeLaMain } from './depenseDePx';
 import { nomDe } from '../engine/nom';
 import { buildAdvancementView } from './monde/advancement';
-import { simulerAchatsDeProgression, type GesteDAchatDeProgression } from './partyFlow';
+import { simulerAchatsDeProgression, type GesteDAchatDeProgression } from './progressionDuHeros';
 import { chargerLaSave, exporterLaSauvegarde, lireSave, snapshotSave } from './persistance/save';
 import { TAILLES_DU_BANC } from '../engine/tailles.testkit';
 
@@ -32,7 +33,7 @@ function catalogue(coeur: '4e' | '5e', aa = false, perLevel = 0) {
       })),
     }],
     'talents.json': [{
-      id: ambidextre, type: 'talents', label: 'Talent de test', max: 1, test: null, source,
+      id: ambidextre, type: 'talents', label: 'Talent de test', max: 1, source,
       combat: { offHandPenalty: { perLevel, zeroAt: perLevel ? 2 : 1 } },
     }],
     'traumas.json': [

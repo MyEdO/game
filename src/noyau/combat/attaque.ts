@@ -1,7 +1,9 @@
 import type { PlayerText } from '../../i18n/playerText';
+import { dataLabel } from '../../data/schemas/dataLabel';
 import type { RefDesignee } from '../../data/schemas/grammaire/ref';
 import type { IconId } from '../../data/schemas/icons';
-import type { Jeu, BattleState } from '../etat';
+import type { Jeu } from '../etat';
+import type { BattleState } from '../etatDeBataille';
 import type { MembreEmbarque } from '../registresDuBord';
 import type { Get, PatchDeFlux, Set as SetFn } from '../flowTypes';
 import type { AttaqueDue } from '../pendings/attaque';
@@ -14,7 +16,7 @@ import { brasDeLaMain } from '../../engine/localisations';
 import { entiteDAction, journaliser } from '../combatLog';
 import { t as tr } from '../../i18n';
 import type { Applique } from '../../engine/faits';
-import type { AttackResult } from '../../engine/combat';
+import type { AttackResult } from '../../engine/modeDeCombat';
 import { attackHandGate } from '../../engine/combat';
 import { detourneDe, reachTiles } from '../../engine/engagement';
 import { cibleImposee, gratuitesDArmeRestantes, hasFreeWeaponAttack } from '../refusDuTour';
@@ -24,7 +26,7 @@ import type { LaissezPasser } from '../../engine/actesReconnus';
 import { agressionDe, enfreint, franchirLaPorte } from '../infraction';
 import { applyOps } from '../../engine/ops';
 import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
-import { effectiveChar, bonus } from '../../engine/characteristics';
+import { bonusDe } from '../../engine/characteristics';
 import { ouvrirLesNaissancesPuis } from '../naissances';
 import { porteurDuPoste } from '../registresDuBord';
 import { actorIn, inBattleId, porteurParId } from '../monde/combatants';
@@ -33,7 +35,10 @@ import { garanti } from '../../lib/garanti';
 import { isWeaponActive } from '../../engine/weaponLoad';
 import { auService } from '../../engine/items/postes';
 import { crochetDuSol } from '../objetsAuSol';
-import { estTue, isOutOfAction, peutPrendrePourCible } from '../../engine/conditions';
+import { isOutOfAction, estTue } from '../../engine/poseDesEtats';
+import {
+  peutPrendrePourCible,
+} from '../../engine/conditions';
 import { sortieDeRencontre } from '../../engine/persistence';
 import { catalogueDu } from '../../engine/catalogueDu';
 import { regle } from '../../data/schemas/catalogue/catalogue';
@@ -55,10 +60,13 @@ import { MAIN_RENDUE } from '../effets/marche';
 import type { SignalDeSuite } from '../effets/marche';
 import { aiDriven } from '../netOwnership';
 import { tenuParUnHumain } from '../sieges';
-import { laisserTomberLesEtapes, pushStep, purposeDeLaCascadeEnCours } from '../cascade';
+import { laisserTomberLesEtapes } from '../piloteDeCascade';
+import { pushStep } from '../cascade';
+import { purposeDeLaCascadeEnCours } from '../sequenceOuverte';
 import { chargeDuCoup } from '../etapeDAttaque';
 import { declarerSurLOffre, frappeSuivante, offreEnAttente } from './attaqueEnCours';
-import { displayStep, monoStep, idDansLaSequence, openSequence, pushDie, ouvrirLEtape } from '../rollSeam';
+import { displayStep, pushDie } from '../etapesSansTest';
+import { monoStep, idDansLaSequence, openSequence, ouvrirLEtape } from '../rollSeam';
 import type { BuiltCascadeStep } from '../stepBrand';
 import type { EntreeDuJournal } from '../../engine/journal';
 import { withArmedStance } from './defense';
@@ -66,13 +74,15 @@ import { etapeDeProtection } from './protection';
 import { attackWeaponOf, firedWeapon, refusDuDetourne, activeCombatant } from './arme';
 import { ciblesDeLaDoubleFrappe, resolveDualSecond } from './resolution';
 import { atteintsDeLAttaque } from './critique';
-import { constaterLesMisesHorsDeCombat, ouvrirLaFinDeRencontre } from './finDeCombat';
+import { constaterLesMisesHorsDeCombat } from './finDeCombat';
+import { ouvrirLaFinDeRencontre } from './contagionsDeFin';
 import { changerDePiece } from './pieces';
 import { servirLeTir, faireAttaquerLaMonture } from './gratuites';
 import { distanceDeLAttaque } from './environnement';
 import type { JeuAvecCatalogue } from './arme';
 import { jouerSousLePiloteIA, jouerLOffre, offreDuGeste, frappePiloteeEnAttente } from './tourPilote';
 import { aiCreatureFreeAttacks } from './vueIA';
+import { refermer } from '../stateFields';
 
 /**
  * OUVRE l'Action d'attaque `pa` (geste d'attaque, Tir rapide, Pilonnage) : le Test que la cible d'un Tir rapide exige avant un acte
@@ -157,13 +167,13 @@ export function frapperDeLaSeconde(get: Get, set: SetFn, targetId: string): void
   const target = inBattleId(battle, targetId);
   if (!attacker || !target) return;
   const off = attacker.weapons.find((w) => w.uid === ds.offWeaponUid);
-  if (!off) { fermerLEnchainement(get, set, { pendingDualStrike: null }); return; }
+  if (!off) { fermerLEnchainement(get, set, refermer('pendingDualStrike')); return; }
   if (!ciblesDeLaDoubleFrappe(get()).some((t) => t.id === targetId)) return;
   const frappe: AttaqueDue = { attackerId: attacker.id, targetId, location: null, result: null, weaponUid: off.uid, dualSecond: true };
   const passe = franchirLaPorte(get, set, attacker, atteintsDeLAttaque(get, frappe).map(agressionDe), { verbe: 'frapperDeLaSecondeArme', args: [targetId] }, { enchaine: true });
   if (!passe) return;
   // 2ᵉ frappe : jet IMPOSÉ + pénalité main 2nde + nouveau jet de défense (LDB 10 l.763-769).
-  const { res, defenseEnv } = resolveDualSecond(get, attacker, target, off, ds.jet);
+  const { res, defenseEnv } = resolveDualSecond(get, set, attacker, target, off, ds.jet);
   // Elle se déclare avec les lignes de défense que son jet a lues.
   declarerSurLOffre(get, set, { attackerId: attacker.id, targetId, location: res.location ?? null, result: res, defenseEnv, passe, dualSecond: true, weaponUid: off.uid });
 }
@@ -214,20 +224,22 @@ export const armeDuCoupInstantane = (get: Get, attaquant: Combatant, cible: Comb
 /** La cible de la série d'attaques subies : un héros du groupe, ou le `membre` du bord tiré. */
 export type CibleDeLaSerie = { heros: Combatant } | { membre: MembreEmbarque };
 
-/** OUVRE à la porte le dé `nombre` de l'op `attaquesSubies` sur la `cible` (patron `ouvrirChute`) : l'op voyage dans le
- *  `meta` de l'étape ; le héros est son `actorId`, le membre du bord est porté par le monde
+/** OUVRE à la porte le dé `nombre` de l'op `attaquesSubies` sur la `cible` (patron `ouvrirChute`), ou l'étape sans dé d'une
+ *  attaque seule : l'op voyage dans le `meta` de l'étape ; le héros est son `actorId`, le membre du bord est porté par le monde
  *  (`worldOwner`) et voyage dans le `meta`. L'applier `nombreDAttaquesSubies` ouvre la série au dé tombé.
  *  MDG 79 l.65, l.69 */
 export function ouvrirLeNombreDAttaquesSubies(set: SetFn, op: Extract<GameOp, { op: 'attaquesSubies' }>, cible: CibleDeLaSerie): void {
-  pushDie(set, {
+  const attaquesSubies: [typeof op] = [op];
+  const etape = {
     id: `nombreDAttaquesSubies-${'heros' in cible ? cible.heros.id : 'equipage'}`,
-    kind: 'nombreDAttaquesSubies',
-    label: tr('step.nombreDAttaquesSubies'),
-    icon: 'action/attaquer',
-    spec: op.count.dice,
-    ...('heros' in cible ? { actorId: cible.heros.id } : { worldOwner: true }),
-    meta: { differeLaSuite: true, attaquesSubies: [op], ...('membre' in cible ? { membreDuBord: cible.membre } : {}) },
-  }, revealPurpose('sequence', false));
+    kind: 'nombreDAttaquesSubies' as const,
+    icon: 'action/attaquer' as const,
+    ...('heros' in cible ? { actorId: cible.heros.id } : { worldOwner: true as const }),
+    meta: { differeLaSuite: true as const, attaquesSubies, ...('membre' in cible ? { membreDuBord: cible.membre } : {}) },
+  };
+  const purpose = revealPurpose('sequence', false);
+  if (op.count) pushDie(set, { ...etape, label: tr('step.nombreDAttaquesSubies'), spec: op.count.dice }, purpose);
+  else pushStep(set, displayStep({ ...etape, label: tr('step.attaqueSubie', { assaillant: dataLabel(op.assaillant.statblock.label) }) }), purpose);
 }
 
 /** Ouvre la SÉRIE D'ATTAQUES SUBIES de `op` sur la `cible`, hors bataille : l'assaillant naît de son statbloc
@@ -314,7 +326,7 @@ export function cleaveTargets(s: EtatDeLaMeteo & Pick<Jeu, 'campaignNarratif'> &
 export function ciblesDuBalayage(s: JeuAvecCatalogue): Combatant[] {
   const pc = s.pendingCleave;
   const attaquant = pc && s.battle ? inBattleId(s.battle, pc.attackerId) : undefined;
-  if (!pc || !s.battle || !attaquant || pc.count >= bonus(effectiveChar(attaquant, 'capacite-de-combat', catalogueDu(s)))) return [];
+  if (!pc || !s.battle || !attaquant || pc.count >= bonusDe(attaquant, 'capacite-de-combat', undefined, catalogueDu(s))) return [];
   return cleaveTargets({ ...s, battle: s.battle }, attaquant, pc.hitIds);
 }
 
@@ -363,7 +375,7 @@ export function maybeHeroCleave(get: Get, set: SetFn, attacker: Combatant, targe
   const hitIds = pc ? [...new Set([...pc.hitIds, target.id])] : [target.id];
   if (enAction && estTue(target, get().catalogue, res) && target.pos) placerSurLaCaseLiberee(get, set, attacker, target.pos);
   const battle = get().battle!;
-  const bcc = bonus(effectiveChar(attacker, 'capacite-de-combat', get().catalogue));
+  const bcc = bonusDe(attacker, 'capacite-de-combat', undefined, get().catalogue);
   const remaining = cleaveTargets({ ...get(), battle }, attacker, hitIds);
   // Frappe Mortelle : la poursuite EXIGE d'avoir tué la cible enchaînée (LDB 14 l.9) ; la Taille enchaîne sur une touche.
   const fmStop = wasChain && !(fm ? estTue(target, get().catalogue, res) : res.hit);
@@ -374,7 +386,7 @@ export function maybeHeroCleave(get: Get, set: SetFn, attacker: Combatant, targe
     set({ pendingCleave: { attackerId: attacker.id, hitIds, count, fm, ...(portee ? { restitution: portee } : {}) }, battle: { ...battle } });
     return true;
   }
-  set({ pendingCleave: null, battle: { ...battle } });
+  set({ ...refermer('pendingCleave'), battle: { ...battle } });
   return false;
 }
 

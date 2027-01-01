@@ -2,7 +2,8 @@
 import { z } from 'zod';
 import { document } from '../../grammaire/document';
 import { couvertureDeclareeDuDe, type TableTiree } from '../../grammaire/couverture-table';
-import { affinerAvecCatalogues } from '../../grammaire/ref';
+import { mainDeFouilleSchema } from '../../grammaire/mainDeFouille';
+import { affinerAvecCatalogues } from '../../grammaire/raffinement';
 import { modificateursDuSiteSchema, rangeeDeSiteSchema } from '../../grammaire/sites';
 import { estLivreExtrait } from '../../source/livre-extrait';
 import { entreeDe } from '../../catalogue/catalogue';
@@ -40,8 +41,8 @@ const rangeesUniques = (dataset: z.ZodType<unknown>) => dataset.superRefine((val
 const doc = document(
   'sites',
   famille,
-  { borneHauteOuverte: z.boolean().optional(), modificateurs: modificateursDuSiteSchema.optional() },
-  { borneHauteOuverte: { label: 'Borne haute ouverte' }, modificateurs: { label: 'Modificateurs du dé', hint: 'Ce que la préparation de la compagnie ajoute au dé, chaque ligne une fois, quand sa Condition est vraie' } },
+  { borneHauteOuverte: z.boolean().optional(), main: mainDeFouilleSchema.optional(), modificateurs: modificateursDuSiteSchema.optional() },
+  { borneHauteOuverte: { label: 'Borne haute ouverte' }, main: { label: 'Main de dés', hint: 'Un dé par fouilleur au lieu d’un seul' }, modificateurs: { label: 'Modificateurs du dé', hint: 'Ce que la préparation de la compagnie ajoute au dé, chaque ligne une fois, quand sa Condition est vraie' } },
   {
     // La vue `rangeesDeSite` : les rangées de chaque table (`rangeesDesSites`, `src/data/schemas/catalogue/sites.ts`), une fiche chacune.
     codex: { keys: ['tablesDeSites', 'rangeesDeSite'] },

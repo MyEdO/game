@@ -12,7 +12,7 @@ import { join } from 'node:path'
 import { executer } from '../docs/build-all.mjs'
 import { copierDocsFrais, preuveValide } from '../docs/lib/fraicheur-docs.mjs'
 import { envDeDepotForge, instanceDeDepot } from '../guards/lib/depotGabarit.mjs'
-import { ECRIT_LU } from '../gates/toutes.mjs'
+import { ECRIT_LU } from '../gates/ecrit-lu.mjs'
 import {
   ATTENTE_DU_CONSOMMATEUR_MS, EQUIPEMENTS, EQUIPEMENTS_DU_CONTENEUR, GESTES_DU_CHANTIER, argumentsDe, attendreLeConsommateur, creerChantier, equipementsDesPrerequis,
   main, nomValide, ouvrirChantier, refusDeCreation, relancerChantier, resumeDeChantier,
@@ -369,7 +369,7 @@ describe('equipementsDesPrerequis', () => {
 })
 
 // Le sous-projet `server/` a ses PROPRES dépendances, et `server:typecheck` les déclare en prérequis
-// (`prerequis` d'`ECRIT_LU`, scripts/gates/toutes.mjs) : un chantier équipé de la seule racine rend
+// (`prerequis` d'`ECRIT_LU`, scripts/gates/ecrit-lu.mjs) : un chantier équipé de la seule racine rend
 // cette gate ROUGE après la série entière (mesuré le 2026-09-14, 3ᵉ train réel). L'ordre est le
 // sujet : `npm --prefix server ci` ne peut pas précéder le `npm ci` de la racine.
 test('équipement : npm ci à la RACINE puis dans server/, puis docs:build, dans cet ordre, tous DANS le worktree', () => {

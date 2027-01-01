@@ -7,7 +7,7 @@ import { nommerChamps } from './meta';
 import { enumNomme, equipeSchema, palierDuJetSchema } from './valeurs/enums';
 import { bandeDeDR } from './valeurs/plages';
 import { REGIMES_DES_HEROS_VISES, REGIMES_DU_MONDE } from './mecanique/regimes';
-import { executeesDe, mecaniqueDe } from './mecanique/opsRecursives';
+import { mecaniqueDe } from './mecanique/declarationsRecursives';
 import { stageOutcomeSchema } from './mecanique/valeursDOp';
 import { testFixeSchema } from './mecanique/tests';
 import { ref, refs } from './ref';
@@ -16,6 +16,7 @@ import { ref, refs } from './ref';
 export const epreuveSousLEtatSchema = nommerChamps(z.strictObject({ etat: ref('etat'), test: testFixeSchema }), {
   etat: { label: 'État' }, test: { label: 'Test' },
 });
+import { executeesDe } from './mecanique/opsPorteuses';
 
 export const battleOutcomeTargetSchema = enumNomme({
   might: 'Puissance courante',

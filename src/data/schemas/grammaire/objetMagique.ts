@@ -3,10 +3,11 @@ import { z } from 'zod';
 import { nommerChamps } from './meta';
 import { marquerProduit } from './interne/produits';
 import { listeSansCle } from './liste-sans-cle';
-import { mecaniqueDe, passifsDe } from './mecanique/opsRecursives';
+import { mecaniqueDe, passifsDe } from './mecanique/declarationsRecursives';
 import { REGIMES_DES_EFFETS_DECLENCHES } from './mecanique/regimes';
 import { ref, refs } from './ref';
 import { qualityRefSchema } from './reference';
+import { RACINE_D_APPARENCE } from './sousListes';
 import { charKeySchema } from './valeurs/profil';
 import { critTableSchema } from './valeurs/plages';
 import { diceSpecSchema } from './valeurs/des';
@@ -122,6 +123,8 @@ export const clauseDObjetDe = <C,>(capacites: z.ZodType<C>) => marquerProduit(no
   /** Celui de l'instance (`ItemInstance.kind`) ; `trapping` : VDM 78 l.29-35 */
   type: trappingCategorieSchema.optional(),
   groupes: refs('weaponGroup', { min: 1 }).optional(),
+  /** DPG 23 l.105 */
+  formes: refs('apparence', { min: 1, sousListe: RACINE_D_APPARENCE }).optional(),
   exemplaires: z.number().int().positive().optional(),
   exemplairesMax: z.number().int().positive().optional(),
   /** VDM 77 l.27-28 */
@@ -131,10 +134,11 @@ export const clauseDObjetDe = <C,>(capacites: z.ZodType<C>) => marquerProduit(no
   capabilities: capacites.optional(),
   ...donsDeLaQualite(),
   remove: refs('quality', { min: 1 }).optional(),
-}).refine((c) => c.type !== undefined || c.groupes !== undefined || c.exemplaires !== undefined || c.etat !== undefined, { message: 'Une clause nomme le type, les Groupes ou l’état de son objet, ou les exemplaires qu’elle demande.' })
+}).refine((c) => c.type !== undefined || c.groupes !== undefined || c.formes !== undefined || c.exemplaires !== undefined || c.etat !== undefined, { message: 'Une clause nomme le type, les Groupes, les formes ou l’état de son objet, ou les exemplaires qu’elle demande.' })
   .refine((c) => c.exemplairesMax === undefined || (c.exemplaires !== undefined && c.exemplaires <= c.exemplairesMax), { path: ['exemplairesMax'], message: 'Une clause bornée en exemplaires nomme aussi son minimum, qui ne la dépasse pas.' }), {
   type: { label: 'Type d’objet' },
   groupes: { label: 'Groupes de l’objet' },
+  formes: { label: 'Formes de l’objet' },
   exemplaires: { label: 'Exemplaires au moins', hint: 'La clause joue une seule fois, dès que l’objet a ce nombre d’exemplaires de la Qualité' },
   exemplairesMax: { label: 'Exemplaires au plus', hint: 'Au-delà de ce nombre d’exemplaires, la clause ne joue plus' },
   etat: { label: 'État de l’objet' },

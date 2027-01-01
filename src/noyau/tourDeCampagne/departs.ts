@@ -1,18 +1,19 @@
 import type { Get, Set } from '../flowTypes';
 import type { IdDeCompagnie, IdDeProfil } from '../designations';
 import type { IdDeLieu } from '../../lib/idDeLieu';
-import type { RaisonDuRefus } from '../../engine/journal';
+import type { RaisonDuRefus } from '../../engine/raisonsDuRefus';
 import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
 import type { Id } from '../../data/schemas/grammaire/ref';
 import { refusDuProfil } from '../profilsDeCompagnie';
 import type { ProfilsDeCompagnie } from '../profilsDeCompagnie';
-import { especesAdmises, newDraft } from '../creation/brouillon';
+import { especesAdmises, newDraft } from '../creation/tiragesDuBrouillon';
 import type { Livre } from '../../data/schemas/catalogue/composition';
 import type { CompagnieDeDepart, MapPlace, WorldMap } from '../worldMap';
 import { nomLibre } from '../../lib/numerote';
 import { jouerLesOpsDuMonde } from '../opsDuMonde';
-import { creerLaCompagnie, sorteDe } from '../partyFlow';
-import type { OptionsDeCreationDeCompagnie } from '../partyFlow';
+import { creerLaCompagnie } from '../compositionDuGroupe';
+import { sorteDe } from '../partyFlow';
+import type { OptionsDeCreationDeCompagnie } from '../compositionDuGroupe';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import type { Ambition } from '../../data/schemas/defs-scenes/narratif';
@@ -51,7 +52,7 @@ export function refusDesCompagniesDeDepart(
   for (const [rang, id] of humaines.entries()) {
     if (humaines.indexOf(id) !== rang) return { motif: 'factionDejaPrise', faction: { id } };
     if (!departDeLaFaction(departsDe(carte), id)) return { motif: 'factionSansDepart', faction: { id } };
-    if (!especesAdmises({ ...newDraft(0, cat), faction: id }, cat).length) return { motif: 'factionSansEspece', faction: { id } };
+    if (!especesAdmises({ ...newDraft(0, cat), faction: id, deLaCampagne: true }, cat).length) return { motif: 'factionSansEspece', faction: { id } };
   }
   return null;
 }

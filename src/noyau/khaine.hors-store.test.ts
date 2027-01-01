@@ -13,7 +13,7 @@ import { applyOps } from '../engine/ops';
 import { sortieDeRencontre } from '../engine/persistence';
 import { isFrenzyCapable } from '../engine/psychology';
 import { varierLaReserve } from '../engine/talentEffects';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 
 const RITUEL = 'priere-rituelle-a-khaine';
 

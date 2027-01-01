@@ -5,17 +5,18 @@
  */
 import { CADENCE_DEFAULT, CADENCE_MODES, cadence } from '../engine/cadence';
 import { OPTIONAL_RULES } from '../engine/policy';
-import { etatIdsConnus } from '../engine/conditions';
+import { etatIdsConnus } from '../engine/pionsDEtat';
 import { hash32 } from '../lib/hash';
 import { tableTotale } from '../lib/tableTotale';
-import { etatInitialDuJeu, type BattleState, type EtatDeJeu } from './etat';
+import { type EtatDeJeu } from './etat';
+import { type BattleState } from './etatDeBataille';
 import { activeCombatant } from './combat/arme';
 import { teleportationEnTete } from './combat/crochets';
-import { mountOf } from './mount';
+import { laFuiteCourt, mountOf, tourDeCourse } from './mount';
 import { preparerPoussee } from './pousseeDeCombat';
 import { moveEnv } from './monde/combatGeometry';
 import { servantsALeurPiece } from './monde/shipPostes';
-import { fleeReachable, moveReachFor, PorteeLibre, type Pt } from './monde/path';
+import { enCourant, reachable, fleeReachable, PorteeLibre, type Pt } from './monde/path';
 import { reposerPaquetDeCampagne } from './monde/registreDesScenes';
 import { reposerLaSceneDuBord } from './voyageEnMer/bord';
 import { catalogueDu } from '../engine/catalogueDu';
@@ -24,6 +25,7 @@ import { coeurDeLaPartie, type Catalogue } from '../data/schemas/catalogue/catal
 import { snapshotSave, packHouseRules, unpackHouseRules } from './persistance/save';
 import { FORMAT_SAVE } from './persistance/formats.generated';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
+import { etatInitialDuJeu } from './etatInitial';
 
 /** Le `build` comparé au `hello` (#1463 LD.1) : le FORMAT de l'état (`FORMAT_SAVE`) et l'empreinte des registres
  *  nommés par l'instantané (règles optionnelles, États connus, cadence de table). Deux clients qui divergent
@@ -69,8 +71,9 @@ function porteeRecue(etat: EtatDeJeu & { battle: BattleState }, { entrees, range
   if (battle.action === 'teleportation') return teleportationEnTete({ ...etat, scene, catalogue: cat }, cat).reachable;
   if (battle.action === 'poussee') return preparerPoussee(battle, scene, actif, cat)?.reachable ?? new Map();
   if (range === undefined) return new Map(entrees);
-  const corps = mountOf(battle, actif) ?? actif, env = moveEnv(scene, battle, corps, cat);
-  return fuiDevant ? fleeReachable(scene, actif.pos, fuiDevant, range, env, cat) : moveReachFor(corps, scene, actif.pos, range, env, cat);
+  const corps = mountOf(battle, actif) ?? actif, milieu = moveEnv(scene, battle, corps, cat);
+  const env = (fuiDevant ? laFuiteCourt(cat) : tourDeCourse(battle)) ? enCourant(milieu) : milieu;
+  return fuiDevant ? fleeReachable(scene, actif.pos, fuiDevant, range, env, cat) : reachable(scene, actif.pos, range, env, cat);
 }
 
 /** Un instantané appliqué : l'état de jeu de l'invité, et ce que sa couture en tire pour son interface. */

@@ -3,7 +3,8 @@
  * interactif (`test`, `choix`) se joue ENTIER dans une seule passe, jamais deux fois pour une même cible.
  */
 import { describe, it, expect } from 'vitest';
-import { aUnePasseDuLanceur, spellFlowFor, type Condition } from './flowCore';
+import { aUnePasseDuLanceur } from './marcheDuFlux';
+import { spellFlowFor, type Condition } from './flowCore';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 
 const feuille = (on: 'target' | 'caster', text: string): Flow => ({ kind: 'effet', effet: { type: 'ops', on, ops: [{ op: 'narrative', texte: text }] } });

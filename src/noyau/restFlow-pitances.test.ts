@@ -3,7 +3,8 @@ import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { couchagesDeLAubergeDeScene } from './worldMap';
-import { foodOptions, nourrituresDeTroupe, type RestPlaces } from './restFlow';
+import { foodOptions, nourrituresDeTroupe } from './restFlow';
+import { type RestPlaces } from './chambresDuRepos';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 
 const source = { book: 'livre-du-banc', page: 1 } as const;

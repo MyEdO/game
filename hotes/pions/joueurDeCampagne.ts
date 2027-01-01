@@ -14,10 +14,10 @@ import {
 } from './joueurDeCampagne/seance';
 import type { LancementDePartie } from '../../src/hote/joueurDeCampagne';
 import { suivreLeGuide } from './guide';
-import { finirLaSemaineZero } from './joueurDeCampagne/semaineZero';
+import { choisirLaFaction, finirLaSemaineZero } from './joueurDeCampagne/semaineZero';
 import { dessinsDeLaPage, type installerLaPage } from './page';
 import { figurantDId } from '../../src/hote/figurants';
-import { combattantDeLEcran } from '../../src/hote/projection';
+import { combattantDeLEcran } from '../../src/hote/figurinesEnVue';
 import { monterLaGestion } from './pageDeGestion';
 import { monterLeVoile } from './voile';
 import { monterLEcranDeScene } from './ecranDeScene';
@@ -55,20 +55,18 @@ function ouvrirLaSeance(jeu: Campagne, section: HTMLElement, lancement: Lancemen
     : tenue.bandeDeLaSemaine.get(id) ?? chargerLeRoster(tenue.roster ?? null, etat(tenue).catalogue).find((e) => e.hero.id === id)?.hero);
   const dessins = dessinsDeLaPage(() => etat(tenue), horsPartie);
   const { afficher, brancher, combat } = monterLaGestion(section, dessins, vie, jeu.poser);
-  const barre = document.createElement('header');
-  section.prepend(barre);
   const route = document.createElement('div');
   section.append(route);
   const scene = document.createElement('div');
   section.prepend(scene);
   const voile = monterLeVoile(section);
   const seance: Seance = Object.assign(tenue, {
-    section, controle, vie, dessins, horsPartie, afficher, brancher, combat, barre, route, voile,
+    section, controle, vie, dessins, horsPartie, afficher, brancher, combat, route, voile,
     grandeScene: monterLEcranDeScene(scene, dessins, { cliquer: (cible, id) => marcher(seance, cible, id), vie }),
   });
   brancherLaSeance(seance);
   const { guide } = jeu.campagne;
-  if (guide && !tableEnLigne) suivreLeGuide(guide, { stockage: jeu.stockage, dessins, vie, semaineZero: () => !!seance.semaineZero?.enCours, passer: () => { finirLaSemaineZero(seance, true); rendre(seance); } });
+  if (guide) suivreLeGuide(guide, { stockage: jeu.stockage, dessins, vie, tu: () => !!tableEnLigne && !!section.hidden, semaineZero: () => !!seance.semaineZero?.enCours, enCombat: combatOuvert, passer: () => { finirLaSemaineZero(seance, true); rendre(seance); } });
   const { joueur, reprise } = seance;
   tenter(seance, () => { if (tableEnLigne && reprise && (tableEnLigne.sorte ?? 'semaine') === 'semaine' && joueur.avancement() !== 'enCampagne' && joueur.lieu()) joueur.entrer((c) => poserLeCoup(seance, c)); });
   return {
@@ -85,6 +83,7 @@ function ouvrirLaSeance(jeu: Campagne, section: HTMLElement, lancement: Lancemen
       afficher({ type: 'repos', refus: null });
       section.hidden = true;
     },
+    vivreLaSemaineZero: (faction: string, aLaTable: () => void) => tenter(seance, () => choisirLaFaction(seance, faction, aLaTable)),
     entrer: () => tenter(seance, () => seance.joueur.commencer((c) => poserLeCoup(seance, c))),
     resoudre: () => resoudre(seance),
     finAilleurs: () => seance.joueur.finAilleurs(),
@@ -121,7 +120,7 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
     if (!reprise) return ouvrir({ depart, graine: graine() });
     const accueil = document.createElement('div');
     section.append(accueil);
-    poserLEcran(accueil, monterLeGabarit('annonce', {
+    poserLEcran(accueil, monterLeGabarit('annonceDeScene', {
       titre: 'Partie joueur', texte: 'La partie joueur est distincte de votre observation. Un nouveau départ remplacera sa sauvegarde.',
       reponses: [{ nom: 'Reprendre', attrs: 'data-reprendre' }, { nom: 'Nouvelle partie à ' + nom, attrs: 'data-nouvelle' }, { nom: 'Retour à la carte', attrs: 'data-observer' }],
     }, dessinsDeLaPage(() => { throw new Error('annonce : aucune partie'); })));
@@ -137,5 +136,11 @@ export function joueurDeCampagne(campagne: PartieDeCampagne, jeu: JeuQuiRelitSes
     lancer: (section: HTMLElement, depart: string | undefined, reprise: ReturnType<PartieDeCampagne['sauver']> | null, retour: Retour, sortie: Sortie = SORTIES.titre) => { ouvrirLaSeance(contexte, section, reprise ? { depart, reprise } : { depart, graine: graine() }, retour, sortie); },
     /** Ouvre sous `section` la partie `lancement` d'un joueur à la table `table`. MyEdO/game#5325 */
     enLigne: (section: HTMLElement, lancement: LancementDePartie, table: TableDeLaSession) => ouvrirLaSeance(contexte, section, lancement, () => {}, SORTIES.enLigne, table),
+    /** Ouvre sous `section` la semaine 0 de la faction `faction`, qu'un joueur vit seul avant de rejoindre la table par `retour`. MyEdO/game#5215 */
+    semaineZero(section: HTMLElement, faction: string, retour: () => void) {
+      const session = ouvrirLaSeance(contexte, section, { graine: graine() }, retour, SORTIES.enLigne);
+      session.vivreLaSemaineZero(faction, retour);
+      return session;
+    },
   };
 }

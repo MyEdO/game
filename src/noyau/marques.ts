@@ -7,7 +7,8 @@ import type { Get, Set } from './flowTypes';
 import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { catalogueDu } from '../engine/catalogueDu';
-import { entreeDeDonnee, type EntreeDuJournal, type RaisonDuRefus } from '../engine/journal';
+import { entreeDeDonnee, type EntreeDuJournal } from '../engine/journal';
+import { type RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { cleDeDe, type DemandeDe } from '../engine/faitsDOp';
 import type { FormuleLiee } from '../engine/ops/formules';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
@@ -17,7 +18,7 @@ import { compteDeLaMarque, effectifsEnPlace, estALOeuvre, marqueDeLaSorte, marqu
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import type { MarqueDeSorte } from '../data/schemas/grammaire/etablissement';
 import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
-import type { ActivityDef } from '../engine/activities';
+import type { ActivityDef } from '../engine/equipageDEtape';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { garanti } from '../lib/garanti';
 import { memeJsonCanonique } from '../lib/jsonCanonique.mjs';

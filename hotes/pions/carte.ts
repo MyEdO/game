@@ -1,6 +1,6 @@
 /**
  * LA CARTE DU MONDE DES PIONS (MyEdO/game#5584) : le plan mis en page de la carte de la partie (`Projection.monde`,
- * `src/hote/projection.ts`) dessiné en deux `<svg>` superposés, cadrés sur une fenêtre de son emprise. Le sol
+ * `src/hote/formesDeLaProjection.ts`) dessiné en deux `<svg>` superposés, cadrés sur une fenêtre de son emprise. Le sol
  * (`dessinerLeSol`), le même à tous les niveaux de zoom : le décor du plan (`DecorDuPlan`), ses fragments tels que le
  * noyau les compose, son sol d'abord, ses poses à l'échelle de la carte, et chaque route en ligne brisée par son tracé
  * (`RouteDuPlan.trace`).
@@ -13,18 +13,13 @@
  * MyEdO/game#5652, MyEdO/game#5728
  */
 import { motifsDesPlans } from '../../src/hote/elements';
-import {
-  etiquetteAuNiveau,
-  HERALDIQUE_DE_LA_CARTE,
-  marqueAuNiveau,
-  teinteDeLEcu,
-  type Projection,
-} from '../../src/hote/projection';
+import { type Projection } from '../../src/hote/formesDeLaProjection';
 import {
   flecheDeSortie, groupeDuDecor, joue, lieuDesigne, pointsAuCadre, poseDuSymbole, refDesMotifs, symbolesDesMotifs, type MotifsDuProjet,
 } from '../kit/elements';
 import { emblemeEtire } from '../kit/ecu';
 import { apercuDe, esc, type Apercu } from '../kit/kit';
+import { etiquetteAuNiveau, HERALDIQUE_DE_LA_CARTE, marqueAuNiveau, teinteDeLEcu } from '../../src/hote/pionsDeLaCarte';
 
 /** Le plan mis en page que la projection porte. */
 export type MondeAMontrer = NonNullable<Projection['monde']>;

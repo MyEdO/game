@@ -8,12 +8,13 @@ import { remplacerLesEntrees, sourceDuCoeur } from '../data/catalogueAvec.testki
 import { composer, livreAugmente, type Catalogue, type Composition } from '../data/schemas/catalogue/catalogue';
 import { resetCadence, setCadence } from '../engine/cadence';
 import { chebyshev } from '../engine/grid';
-import { COND, hasCondition, poserLEtat } from '../engine/conditions';
+import { hasCondition } from '../engine/conditions';
+import { poserLEtat } from '../engine/poseDesEtats';
 import { blessuresDeBase, blessuresSurLeProfil, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
 import { elanFixe } from '../engine/elan.testkit';
 import type { Coeur } from '../engine/modeleDeProgression';
 import type { Combatant, Weapon } from '../engine/types';
-import { offresDeLActif } from './actionRegistry';
+import { offresDeLActif } from './verbesDeLaBarre';
 import { JEU_DE_TEST_5E, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
@@ -23,16 +24,20 @@ import { runEnemyAI } from './combat/tourDeLIA';
 import { buildAiInput } from './combat/vueIA';
 import { completeFlee } from './combat/finDeCombat';
 import { computeMoveReach } from './combat/deplacement';
-import { emptyScene } from './monde/scene';
-import { mountUp, mouvementDuTour, movementRemaining, refusDuMouvement } from './mount';
+import { mountUp, mouvementDuTour, movementRemaining, refusDuMouvement, testDuCavalier } from './mount';
 import { siegeDe } from './sieges';
 import { esquiver, prendreLaVoie } from './rompreLeContact.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
+import { COND } from '../engine/etatsNommes';
+import { emptyScene } from './monde/sceneNeuve';
+import { testDeRegle } from '../engine/reglesChiffrees';
+import { placeCombatant } from './monde/spawn';
 
 const QUAND_5E = { when: { coeur: '5e' }, source: sourceDuCoeur('5e') } as const;
 const FUYARD = 'fuyard-de-fixture';
 const TENACE = 'tenace-de-fixture';
 const COUVREUR = 'couvreur-de-fixture';
-const talent = (id: string, combat: object) => ({ id, type: 'talents', label: id, desc: 'Texte.', source: sourceDuCoeur('4e'), max: 1, test: null, variants: [{ ...QUAND_5E, combat }] });
+const talent = (id: string, combat: object) => ({ id, type: 'talents', label: id, desc: 'Texte.', source: sourceDuCoeur('4e'), max: 1, variants: [{ ...QUAND_5E, combat }] });
 /** Des fiches de fixture, de forme libre. */
 const fiches = (...f: ({ id: string } & Record<string, unknown>)[]) => f;
 const LIVRE = {
@@ -210,6 +215,21 @@ describe('La poursuite de qui se Désengage (CRB 021 l.510)', () => {
     expect(c.b().log.filter((l) => l.entree.sorte === 'geste' && l.entree.geste.verbe === 'poursuivre')).toHaveLength(de === 1 ? 2 : 0);
   });
 
+  it('dans l’eau, la poursuite se teste à la Natation et se nage, deux cases du Mouvement pour une (CRB 032 l.47)', () => {
+    const nage = { skills: [{ id: 'natation', characteristic: 'force', advances: 10 }] };
+    const c = melee('groupe', { p: { movement: 8, ...nage }, a: nage });
+    const riviere = emptyScene('riviere', 60, 21);
+    riviere.layers[0].tiles = riviere.layers[0].tiles.map(() => 'eau');
+    c.banc.setState({ scene: riviere });
+    for (const x of c.b().combatants) placeCombatant(x, riviere, x.pos!, c.cat);
+    partir(c, 28);
+    expect(c.ici('p').pos, 'huit cases nagées').toMatchObject({ x: 28 });
+    imposerLesD100(1);
+    advanceTurn(c.banc.getState, c.banc.setState);
+    expect(c.ici('a').pos, 'quatre des huit cases de son Mouvement').toMatchObject({ x: 23 });
+    expect(testDuCavalier(c.b(), c.ici('a'), testDeRegle('desengagement', 'poursuivre', c.cat), c.cat).skill?.id).toBe('natation');
+  });
+
   it('deux porteurs tenus par des sièges après le Tour d’une IA : chacun choisit, l’un poursuit, l’autre reste, et un seul Tour s’ouvre', () => {
     const c = melee('ennemis', { p: { weapons: [ARC], ...contre('a', 'z') } });
     c.b().acted = true;
@@ -309,7 +329,7 @@ describe('La poursuite de qui se Désengage (CRB 021 l.510)', () => {
     c.b().combatants.push(C('groupe', 'k', 50, 10));
     c.banc.setState((s) => ({ net: { ...s.net, gmSeat: 0 } }));
     partir(c);
-    c.ici('p').wounds.current = 0;
+    poserLesBlessures(c.ici('p'), { ...c.ici('p').wounds, current: 0 });
     poserLEtat(c.ici('p'), COND.hemorragique, 1, c.cat, { auteur: null });
     expect(tours(c, () => {
       advanceTurn(c.banc.getState, c.banc.setState);

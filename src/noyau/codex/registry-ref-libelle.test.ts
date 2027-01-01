@@ -1,7 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import { CODEX } from './registry';
 import type { CodexRow, CodexSection } from './fiche';
-import { specLabel } from '../../data';
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
+import { specLabel } from '../../data/schemas/catalogue/libelles';
 
 /**
  * Contrat (#2820) : une rangée `t:'ref'` du Codex nomme sa cible par le LIBELLÉ de la fiche Codex de même
@@ -24,7 +25,7 @@ describe('libellé des rangées de référence du Codex', () => {
     const fautives = rangees.flatMap(({ porteur, r }) => {
       const libelle = fiches.get(r.category)?.get(r.id);
       const spec = libelle !== undefined && r.label.startsWith(`${libelle} (`) && r.label.endsWith(')') ? r.label.slice(libelle.length + 2, -1) : undefined;
-      const juste = r.label !== r.id && (r.label === libelle || (spec !== undefined && specLabel(r.category, r.id, spec) === spec));
+      const juste = r.label !== r.id && (r.label === libelle || (spec !== undefined && specLabel(r.category, r.id, spec, catalogueDuProcessus()) === spec));
       return juste ? [] : [`${porteur} → ${r.category}/${r.id} : « ${r.label} » au lieu de « ${libelle ?? '(aucune fiche)'} »`];
     });
     expect(fautives).toEqual([]);

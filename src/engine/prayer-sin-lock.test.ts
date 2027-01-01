@@ -1,13 +1,13 @@
 import { describe, it, expect } from 'vitest';
-import { prayerSinLock, priestCult, type SpellLike } from './magic';
+import { prayerSinLock, priestCult, type SpellLike } from './canauxDeMagie';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { combattantDeTest } from './combattantDeTest.testkit';
 
-/** Les verrous de Péché d'un culte (`GodData.sinLocks`). MDG 53 l.5 */
+/** Les verrous de Péché d'un culte (`sinLocks` de `godsDef`). MDG 53 l.5 */
 const VERROUILLE = 'culte-a-verrous-de-test';
 const OUVERT = 'culte-sans-verrou-de-test';
 const source = { book: 'livre-de-base', page: 1 };
-const talent = (id: 'beni' | 'invocation') => ({ id, type: 'talents' as const, label: `Talent de test ${id}`, source, max: null, test: null, combat: { castingKind: id }, specsSource: 'cultMiracles' as const });
+const talent = (id: 'beni' | 'invocation') => ({ id, type: 'talents' as const, label: `Talent de test ${id}`, source, max: null, combat: { castingKind: id }, specsSource: 'cultMiracles' as const });
 const culte = { type: 'gods' as const, blessings: [], miracles: [], associatedSkills: ['priere' as const] };
 const CAT = catalogueDeTest({
   'talents.json': [talent('beni'), talent('invocation')],

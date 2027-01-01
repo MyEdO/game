@@ -2,56 +2,46 @@
  * Chapitre 1 (EDO 06 à EDO 12) sur le paquet RÉEL, joué du portail de La Diligence à la croisée des chemins : la soirée, la
  * partie de cartes, la poursuite, le matin et la route sous la pluie. #685
  */
-import { COND, stacks } from '../../../src/engine/conditions';
+import { stacks } from '../../../src/engine/pionsDEtat';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { withBourseMoney } from '../../../src/engine/bourse';
 import type { Weapon } from '../../../src/engine/types';
-import { toBrass } from '../../../src/engine/money';
 import { garanti } from '../../../src/lib/garanti';
-import { ouvrirLeBanc, type Banc } from '../../../src/noyau/banc.testkit';
-import { poserLaCampagne } from '../../../src/noyau/campagne.testkit';
-import { campagneDuJeu, paquetDuJeu } from '../../../src/noyau/campagneLivree';
-import { partyMoneyTotal } from '../../../src/noyau/bourseFlow';
 import { avanceEtapeCascade, draineCascade, naitreDOffice } from '../../../src/noyau/cascade.testkit';
 import { MELEE } from '../../../src/noyau/combatDeTest.testkit';
 import { frapper } from '../../../src/noyau/coupHorsBataille.testkit';
-import { reponsesDuNoeud } from '../../../src/noyau/dialogue';
-import { poserLeGroupe } from '../../../src/noyau/marcheDuGroupe';
-import { createHero, idsDeTest } from '../../../src/noyau/moteur.testkit';
+import { idsDeTest } from '../../../src/noyau/moteur.testkit';
 import { franchirLeRound, lancerLeRoundDu } from '../../../src/noyau/ouvertureDuTour.testkit';
 import { diligenceCampaign } from '../campagnes';
+import { COND } from '../../../src/engine/etatsNommes';
+import {
+  agir,
+  aller,
+  banc,
+  dialogue,
+  duo,
+  entite,
+  get,
+  jouerLaCampagne,
+  lancer,
+  objectifs,
+  offertes,
+  parler,
+  repondre,
+  sous,
+  suivre,
+} from '../../../src/noyau/campagneJouee.testkit';
 
-const paquet = paquetDuJeu(diligenceCampaign);
+jouerLaCampagne(diligenceCampaign);
+
 const AUBERGE = 'la-diligence';
 const CROISEE = 'croisee-des-chemins';
 
-let banc: Banc;
-const get = () => banc.getState();
-const heros = (label: string, seed: number, careerId: string) => withBourseMoney({ ...createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId, label, seed }), id: `h-${seed}` }, { gold: 2, silver: 0, brass: 0 }, idsDeTest);
-const aller = (x: number, y: number) => expect(poserLeGroupe(banc.getState, banc.setState, { x, y }), `case ${x},${y}`).toBe(true);
-const dialogue = () => get().dialogue?.dialogue.id;
 const noeud = () => get().dialogue?.nodeId;
-const offertes = () => reponsesDuNoeud(get()).map((r) => r.id as string);
-/** Choisit la réponse `id` ; chaque Test qu'elle ouvre reçoit le dé suivant de `des`, le dernier valant pour la suite. */
-function repondre(id: string, ...des: number[]): void {
-  expect(offertes(), `« ${dialogue()} › ${noeud()} »`).toContain(id);
-  get().fenetreChoisir('dialogue', 'reponse', id);
-  for (let i = 0; i < 20 && get().pendingCascade; i++) avanceEtapeCascade(banc.getState, () => des[Math.min(i, des.length - 1)] ?? 1);
-  for (let i = 0; i < 3 && get().pendingLoot; i++) get().fenetreFermer('butin');
-}
-const suivre = (...ids: string[]) => ids.forEach((id) => repondre(id));
-const parler = (id: string) => { get().jouerAction(id, 'parler'); expect(get().refus, id).toBeFalsy(); };
-const agir = (id: string, action: string) => { get().jouerAction(id, action); };
-const entite = (id: string) => get().scene!.entities.find((e) => e.id === id);
-const objectifs = () => get().objectives.map((o) => o.id);
-const bourse = () => toBrass(partyMoneyTotal(banc.getState));
 const blessures = () => get().party.map((h) => h.wounds.current);
 
 function arriver(carriere = 'voleur'): void {
-  banc = ouvrirLeBanc({ desFixes: false });
-  get().fixerLeGroupe([heros('Un', 1, carriere), heros('Deux', 2, 'soldat')]);
-  expect(poserLaCampagne(banc.getState, campagneDuJeu(diligenceCampaign), paquet.scenes[0].id)).toBeNull();
-  get().fenetreValider('ouverture');
+  lancer(duo(carriere).map((h) => withBourseMoney(h, { gold: 2, silver: 0, brass: 0 }, idsDeTest)));
   aller(25, 9);
 }
 /** Du portail à la table : la voiture est passée, le groupe a mangé, Phillipe s'approche. */
@@ -89,16 +79,16 @@ describe('l’arrivée à La Diligence (EDO 09 l.7-21)', () => {
     aller(21, 18);
     expect(dialogue()).toBe('edo-ch1-accueil');
     suivre('suite', 'asseoir');
-    const avant = bourse();
+    const avant = sous();
     repondre('soupe');
-    expect(bourse()).toBe(avant - 12);
+    expect(sous()).toBe(avant - 12);
     expect(dialogue()).toBe('edo-ch1-phillipe');
   });
 
   it('la voiture des Lignes du Rochet cache son bois pourri (l.87) et ne part que le lendemain', () => {
     suivre('ecarter', 'fin');
     aller(23, 30);
-    agir('diligence-cour-diligence', 'monter-a-bord');
+    get().jouerAction('diligence-cour-diligence', 'monter-a-bord');
     expect(JSON.stringify(get().refus)).toMatch(/demain matin/);
     agir('diligence-cour-diligence', 'examiner');
     for (let i = 0; i < 9 && get().pendingCascade; i++) avanceEtapeCascade(banc.getState, () => 1);
@@ -125,34 +115,34 @@ describe('l’Impératrice Écarlate (EDO 09 l.123-163)', () => {
   beforeEach(() => aTable());
 
   it('Phillipe perd exprès deux mains ; la troisième se gagne au Pari, et l’on peut s’arrêter là', () => {
-    const avant = bourse();
+    const avant = sous();
     suivre('jouer', 'suite');
-    expect(bourse()).toBe(avant + 24);
+    expect(sous()).toBe(avant + 24);
     repondre('jouer', 1);
     expect(dialogue()).toBe('edo-ch1-main-gagnee');
-    expect(bourse()).toBe(avant + 24 + 24 + 48);
+    expect(sous()).toBe(avant + 24 + 24 + 48);
     suivre('arreter', 'fin');
     expect(entite('phillipe')).toBeUndefined();
   });
 
   it('perdre deux fois, c’est sa mise en moins et un Phillipe ravi (l.220)', () => {
-    const avant = bourse();
+    const avant = sous();
     suivre('jouer', 'suite');
     repondre('jouer', 99);
     expect(dialogue()).toBe('edo-ch1-main-perdue');
     repondre('jouer', 99);
     expect(dialogue()).toBe('edo-ch1-phillipe-gagne');
-    expect(bourse()).toBe(avant + 48 - 48 - 96);
+    expect(sous()).toBe(avant + 48 - 48 - 96);
   });
 
   const triche = () => { suivre('jouer', 'suite'); repondre('jouer', 1); repondre('jouer', 1); };
 
   it('qui voit le cinquième as peut se taire et reprendre sa mise', () => {
-    const avant = bourse();
+    const avant = sous();
     triche();
     expect(dialogue()).toBe('edo-ch1-cinquieme-as');
     suivre('taire', 'fin');
-    expect(bourse()).toBe(avant + 96);
+    expect(sous()).toBe(avant + 96);
     expect(entite('phillipe')).toBeUndefined();
   });
 
@@ -171,7 +161,7 @@ describe('l’Impératrice Écarlate (EDO 09 l.123-163)', () => {
     expect(get().battle?.combatants.some((c) => c.id === 'phillipe')).toBe(true);
     naitreDOffice(banc.getState);
     lancerLeRoundDu(banc);
-    const argent = bourse();
+    const argent = sous();
     const COUP: Weapon = { ...MELEE, damage: { plusBF: false, flat: 11 } };
     for (let i = 0; i < 6 && !get().battle!.over; i++) {
       frapper(banc, garanti(get().battle!.combatants.find((c) => c.id === 'h-2'), 'h-2', 'combattant'), garanti(get().battle!.combatants.find((c) => c.id === 'phillipe'), 'phillipe', 'combattant'), [31, 99], COUP);
@@ -181,7 +171,7 @@ describe('l’Impératrice Écarlate (EDO 09 l.123-163)', () => {
     expect(get().battle!.over?.groupe).toBe('victoire');
     get().fenetreFermer('victoire');
     expect(dialogue()).toBe('edo-ch1-phillipe-pris');
-    expect(bourse()).toBe(argent + 96);
+    expect(sous()).toBe(argent + 96);
     suivre('poches', 'relacher', 'fin');
     expect(entite('phillipe')).toBeUndefined();
   });
@@ -252,7 +242,7 @@ describe('le matin et la route sous la pluie (EDO 10 l.5-94)', () => {
     aller(23, 30);
     agir('diligence-cour-diligence', 'monter-a-bord');
     suivre('attendre', 'sans-argent', 'malles');
-    expect(bourse()).toBe(192);
+    expect(sous()).toBe(192);
     suivre('partir');
     expect(get().flags['edo-ch1-depart']).toBe(true);
   });
@@ -281,6 +271,7 @@ describe('la croisée des chemins (EDO 10 l.64-94)', () => {
   it('rester sur le toit mène à l’éclaircie, puis à la borne et au Gîte des Cinq Frères', () => {
     expect(dialogue()).toBe('edo-ch1-au-pas');
     suivre('presser', 'laisser', 'toit', 'suite', 'fin');
+    expect(dialogue()).toBe('edoc-emmaretta-apercue'); repondre('fin');
     expect(dialogue()).toBeUndefined();
     aller(25, 11);
     agir('borne', 'lire');

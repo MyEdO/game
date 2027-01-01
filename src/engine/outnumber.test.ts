@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { outnumberMod, crowdMod } from './combat';
+import { outnumberMod, crowdMod } from './modificateursDAttaque';
 import { ligneDeRegle } from './reglesChiffrees';
 
 /** Surnombre en mêlée — LDB « Difficulté de Combat » (14 - Critiques et Maladresses.md l.85/92) :

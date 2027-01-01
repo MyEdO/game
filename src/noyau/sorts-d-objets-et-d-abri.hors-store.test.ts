@@ -19,9 +19,10 @@ import { chargerLaSave, exporterLaSauvegarde, lireSave, snapshotSave } from './p
 import type { Banc } from './banc.testkit';
 import { findTrappingById } from '../data';
 import { ID_DE_LA_COMPAGNIE_DU_GROUPE } from './compagnies';
-import { optionsDeTroc, sellRefusal } from './merchantFlow';
+import { sellRefusal } from './merchantFlow';
 import { idDeLIncantation } from './incantation.testkit';
 import { incantationEnCours } from './etapeDIncantation';
+import { optionsDeTroc } from './troc';
 
 const objet = (id: string, plus: Partial<ItemInstance> = {}): ItemInstance => ({ ...itemFromTrappingById(id, idsDeTest)!, uid: id, ...plus });
 const porteur = (...items: ItemInstance[]): Partial<Combatant> => ({ items });
@@ -180,7 +181,7 @@ describe('Croissance vitale (VDM 39 l.106)', () => {
 });
 
 describe('Abri de Rhya (LDB 43 l.9)', () => {
-  it('abrite son lanceur des intempéries jusqu’au matin, et un individu de plus par prise', () => {
+  it('abrite son lanceur des intempéries sans terme, et un individu de plus par prise', () => {
     const abrites = (...designes: string[]) => {
       const { banc, qui } = auCombat({ id: 'a', x: 3, camp: 'groupe' }, { id: 'b', x: 1, camp: 'groupe' });
       jeter({ banc, qui }, 'abri-de-rhya');
@@ -189,7 +190,7 @@ describe('Abri de Rhya (LDB 43 l.9)', () => {
         banc.getState().jetRegler('cascade', 'ciblesSupplementaires', designes, idDeLIncantation(banc.getState()));
       }
       valider(banc);
-      expect(qui('l').activeEffects?.find((e) => e.weatherImmune)?.duration).toMatchObject({ scale: 'clock' });
+      expect(qui('l').activeEffects?.find((e) => e.weatherImmune)?.duration).toEqual({ scale: 'permanent' });
       return ['l', 'a', 'b'].filter((id) => isWeatherWarded(qui(id), 'froid', banc.getState().catalogue));
     };
     expect([abrites(), abrites('a'), abrites('a', 'b')]).toEqual([['l'], ['l', 'a'], ['l', 'a', 'b']]);

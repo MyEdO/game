@@ -13,11 +13,10 @@ import {
   catalogueDeTest,
   MAINS_NUES_DE_TEST,
   REGLES_DE_MAGIE,
-  REGLES_DES_FLUX,
   TABLES_DE_SURINCANTATION,
   type LivreDeTest,
 } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import { ETATS_DU_COMBAT, LOCALISATION_DU_COMBAT } from '../engine/armesDeTest.testkit';
+import { ETATS_DU_COMBAT, LOCALISATION_DU_COMBAT, REGLES_DU_COMBAT } from '../engine/armesDeTest.testkit';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { LIVRE_DES_COMPETENCES } from '../engine/competencesDeTest.testkit';
@@ -30,7 +29,8 @@ import { campOf } from '../engine/relations';
 import { nomDe } from '../engine/nom';
 import { drFixe } from '../engine/tests.testkit';
 import { effectRef, type ActiveEffect, type Combatant } from '../engine/types';
-import { evaluateMissile, type CastResult } from '../engine/magic';
+import { evaluateMissile } from '../engine/testDeMagie';
+import { type CastResult } from '../engine/magic';
 import type { SpellData } from '../data';
 import { useSpellComponent } from './combat/gratuites';
 import { applyEffects } from './effets/effets';
@@ -68,7 +68,7 @@ const sort = (id: string, champs: Partial<Sort> = {}): Sort => ({
 });
 const projectile = (id: string, champs: Partial<Sort>): Sort =>
   sort(id, { duration: { kind: 'instant' }, missile: true, effects: RIEN, ...champs });
-const talent = (id: string, combat: object) => ({ id, type: 'talents', label: id, max: 1, test: null, source: SOURCE, combat }) as never;
+const talent = (id: string, combat: object) => ({ id, type: 'talents', label: id, max: 1, source: SOURCE, combat }) as never;
 const drapeau = (id: string, ref: string) => ({ type: 'reglesOptionnelles', id, label: id, citation: ref, group: 'Magie', kind: 'flag', default: false }) as never;
 const enjeu = (id: string, cascade: 'combat' | 'flux') => ({ id, type: 'stakes', label: id, cascade, template: 'Enjeu de test.', form: 'descripteur', source: SOURCE }) as never;
 
@@ -81,7 +81,7 @@ const SOUFFLE = {
 
 const CAT = catalogueDeTest({
   'reglesOptionnelles.json': [
-    ...REGLES_DES_FLUX, drapeau('magie-vdm-incantation', 'VDM 10 l.5-7'), drapeau('magie-sorcellerie', 'LDB 49 l.5'), drapeau('magie-vdm-environnementale', 'VDM 85 l.16'), drapeau('magie-tenue-du-vent', 'LDB 46 l.153'),
+    ...REGLES_DU_COMBAT, drapeau('magie-vdm-incantation', 'VDM 10 l.5-7'), drapeau('magie-sorcellerie', 'LDB 49 l.5'), drapeau('magie-vdm-environnementale', 'VDM 85 l.16'), drapeau('magie-tenue-du-vent', 'LDB 46 l.153'),
     drapeau('combat-plafond-avantage-bi', 'LDB 14 l.195'),
     { type: 'reglesOptionnelles', id: 'combat-plafond-avantage', label: 'Plafond d’Avantage', citation: 'LDB 14 l.196', group: 'Combat', kind: 'param', default: 10, min: 1, max: 20 },
     { type: 'reglesOptionnelles', id: 'priere-repetee-peche', label: 'Péché d’une Prière répétée', citation: 'LDB 41 l.17', maison: 'fixture', group: 'Prières', kind: 'param', default: 1, min: 0, max: 3 }],

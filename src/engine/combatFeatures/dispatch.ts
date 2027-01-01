@@ -122,6 +122,10 @@ export function attackModesFor(c: Combatant, cat: Catalogue = catalogueDuProcess
   return out;
 }
 
+/** `c` sait-il se battre une arme dans chaque main ? LDB 10 l.763-769 ; CRB 021 l.230-232 */
+export const manieDeuxArmes = (c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean =>
+  secondeArmeSansMomentum(c, cat) || attackModesFor(c, cat).includes('dual-wield');
+
 /** Les circonstances d'une attaque que lisent les Dégâts en plus (`degatsEnPlus`) et la Localisation visée
  *  (`localisationVisee`) : la Charge, la visée, et le solde d'Avantage du jet au-dessus de zéro. */
 export type CirconstancesDuCoup = Partial<Record<'charge' | 'visee' | 'avantage', boolean>>;
@@ -226,10 +230,17 @@ export function talentInitiativeBonus(c: Combatant, cat: Catalogue = catalogueDu
 export const tirRapideDe = (c: Combatant, cat: Catalogue = catalogueDuProcessus()): CombatFeatureCtx | undefined =>
   featuresOf(c, cat).find(({ def }) => def.strikeFirstRanged)?.ctx;
 
-/** Tir rapide (LDB 10) : pré-emption d'initiative gratuite avec une arme à distance CHARGÉE. */
-export function canPreemptRanged(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
-  if (!tirRapideDe(c, cat)) return false;
-  return c.weapons.some((w) => w.type === 'distance' && weaponLoaded(c, w));
+/** Ce qui borne le Tir rapide de `c` à une attaque unique avant le Round (`attaqueAvantLeRound`) ; sans borne, `undefined`.
+ *  CRB 021 l.254 */
+export const attaqueAvantLeRoundDe = (c: Combatant, cat: Catalogue): CombatFeature['attaqueAvantLeRound'] =>
+  featuresOf(c, cat).find(({ def }) => def.attaqueAvantLeRound)?.def.attaqueAvantLeRound;
+
+/** Les armes dont `c` peut faire un Tir rapide : à distance et chargées, à l'Atout que borne `attaqueAvantLeRound`.
+ *  LDB 11 l.103 ; CRB 021 l.254 */
+export function armesDuTirRapide(c: Combatant, cat: Catalogue = catalogueDuProcessus()): Weapon[] {
+  if (!tirRapideDe(c, cat)) return [];
+  const qualite = attaqueAvantLeRoundDe(c, cat)?.quality.id;
+  return c.weapons.filter((w) => w.type === 'distance' && weaponLoaded(c, w) && (qualite === undefined || hasQuality(w, qualite, cat)));
 }
 
 /** LDB 10 l.994 ; LDB 10 l.62 */
@@ -250,6 +261,7 @@ export function actionsDeRecharge(porteur: Combatant, arme: Weapon, present: num
 export function runMovementBonus(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
   return featuresOf(c, cat).some(({ def }) => def.runBonus) ? 1 : 0;
 }
+/** Le bonus de Mouvement à la fuite que donnent les capacités de combat de `c`. */
 export function fleeMovementBonus(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
   return featuresOf(c, cat).some(({ def }) => def.fleeBonus) ? 1 : 0;
 }
@@ -354,8 +366,6 @@ export function outnumberCountBonus(c: Combatant, camp: NonNullable<CombatFeatur
   return levelSum(c, (d) => !!d.outnumberCount?.includes(camp), cat);
 }
 
-
-
 /** Poids d'un combattant au décompte de domination de fin de Round (AA 84 l.43) : 1, ou 2 pour un porteur
  *  de Coude-à-coude en mode « Avantage de groupe » (AA 86 l.43, « compte comme deux combattants »). */
 export function advantageTransferWeight(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
@@ -447,11 +457,6 @@ export const avantagesGardes = (c: Combatant, cat: Catalogue): number => levelSu
 /** `c` transmet-il le Momentum au rang, et le reçoit-il. CRB 021 l.228 */
 export function transmetLElanAuRang(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
   return featuresOf(c, cat).some(({ def }) => def.transmetLElanAuRang);
-}
-
-/** Cœur vaillant (LDB 10) : récupération du Brisé même Engagé. */
-export function hasBraveheart(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return featuresOf(c, cat).some(({ def }) => def.braveheart);
 }
 
 /** Le porteur entre-t-il en Frénésie sans Test (`frenesieMaitrisee`). CRB 021 l.59 */

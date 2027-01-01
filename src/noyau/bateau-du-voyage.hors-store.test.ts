@@ -5,11 +5,12 @@
  *
  * Carte et scènes CONSTRUITES, banc de l'expédition (`bancDeLExpedition.testkit.ts`) ; bateaux, tables et profil de voyage de fixture.
  */
+import { laisserPartirLeHeros } from './compositionDuGroupe';
+import { travelActivitySpec } from '../engine/equipageDEtape';
+import { evalCondition } from '../engine/conditionsDuFlux';
 import { describe, expect, it } from 'vitest';
 import type { Possession } from '../engine/possession';
 import type { Condition } from '../engine/flowCore';
-import { evalCondition } from '../engine/flowCore';
-import { travelActivitySpec } from '../engine/activities';
 import { activitesDeVoyage } from '../engine/postesDEtape';
 import { issue } from '../engine/tests.testkit';
 import { regionDeTest } from '../engine/lieuDeTest.testkit';
@@ -23,7 +24,6 @@ import { auSiege } from '../hote/geste.testkit';
 import { ouvrirLaRencontre, rendreLaRencontreJouee } from '../hote/tour';
 import { espionnerLesEtapes, jeuAccompagne, lancer, poserLeBancDeLExpedition, resoudreLeTour, rouverte } from '../bancDeLExpedition.testkit';
 import { bateauArrete, bateauDeLaCompagnie, passifsDuBateau, refusDeNaviguer, repareEnRoute, type BateauPossede } from './bateauDuVoyage';
-import { laisserPartirLeHeros } from './partyFlow';
 import { membreParId } from './compagnies';
 import { appliquerIssueActivite } from './activityIssue';
 import { ouvrirLeBanc } from './banc.testkit';
@@ -103,7 +103,7 @@ function carteDuFleuve(profilDuFleuve: string, habitees = false, modes?: readonl
     ...carte,
     places: carte.places.map((p) => (habitees && p.id === RUINES ? { ...p, site: undefined, taille: 1 } : p)),
     regions: [{ id: REGION, label: 'Le fleuve', profilDeVoyage: { id: profilDuFleuve as never }, provenanceDuProfilDeVoyage: { maison: 'Banc du bateau.' } }],
-    routes: carte.routes.map((r) => ({ ...r, km: 8, voie: { id: 'fluvial' as const }, region: { id: REGION }, ...(modes ? { modes: [...modes] as never } : {}) })),
+    routes: carte.routes.map((r) => ({ ...r, km: 8, voie: { id: 'fluvial' as const }, sansCourant: true as const, provenances: { ...r.provenances, courant: { maison: 'Eau morte de fixture' } }, region: { id: REGION }, ...(modes ? { modes: [...modes] as never } : {}) })),
   };
 }
 

@@ -3437,5 +3437,62 @@
       "page": 117,
       "note": "DSLF 113 l.33"
     }
+  },
+  {
+    "id": "verole-des-goules",
+    "type": "maladies",
+    "label": "Vérole des goules",
+    "descRef": {
+      "book": "aventures-a-ubersreik-3",
+      "ch": "26",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "ghoulpox",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 4,
+          "sum": "1f7da30995b4ab46"
+        }
+      ]
+    },
+    "source": {
+      "book": "aventures-a-ubersreik-3",
+      "page": 101,
+      "note": "AU3 26 l.23-33"
+    },
+    "contractDifficulty": "accessible",
+    "incubation": {
+      "dice": {
+        "n": 0,
+        "sides": 0
+      },
+      "unite": "hours"
+    },
+    "duration": {
+      "dice": {
+        "n": 1,
+        "sides": 10,
+        "plus": 3
+      },
+      "unite": "days"
+    },
+    "symptoms": [
+      {
+        "symptom": "toxine"
+      },
+      {
+        "symptom": "touxEternuements"
+      },
+      {
+        "symptom": "persistant"
+      },
+      {
+        "symptom": "malaise"
+      },
+      {
+        "symptom": "demangeaisons"
+      }
+    ]
   }
 ]

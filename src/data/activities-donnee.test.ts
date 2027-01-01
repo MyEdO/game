@@ -6,22 +6,15 @@
  * d'offre — dépense donc ce créneau contre rien : ou l'entrée porte son issue, ou elle porte sa dette `blocked`, que
  * `activitiesFor` retire de tous les catalogues jouables (#735).
  */
-import { describe, it, expect } from 'vitest';
-import {
-  activitiesFor,
-  type ActivityContext,
-  type ActivityDef,
-  voiesDeclarees,
-} from '../engine/activities';
+import { entreeDe } from './schemas/catalogue/catalogue';
+import { profilsDeVoyage } from './collections';
 import { STAGE_OUTCOME_AGG } from '../engine/postesDEtape';
+import { describe, it, expect } from 'vitest';
+import { activitiesFor, type ActivityContext } from '../engine/activities';
+import { type ActivityDef, voiesDeclarees } from '../engine/equipageDEtape';
 import { walkFlow } from '../engine/flowCore';
 import type { SLTier } from '../engine/tests';
-import {
-  ACTIVITIES,
-  byId,
-  profilsDeVoyage,
-  regles,
-} from './index';
+import { ACTIVITIES, regles } from './index';
 import { rangeesDesSites } from './schemas/catalogue/sites';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
 
@@ -69,7 +62,7 @@ describe('catalogue d’Activités livré', () => {
 
   it('toute compétence référencée (`tests[].skill.id`) résout dans le catalogue de Compétences', () => {
     for (const a of ACTIVITIES) {
-      for (const o of voiesDeclarees(a).map((v) => v.test)) if (o.skill) expect(byId('skill', o.skill.id), `${a.id} → ${o.skill.id}`).toBeTruthy();
+      for (const o of voiesDeclarees(a).map((v) => v.test)) if (o.skill) expect(entreeDe('skills', o.skill.id, catalogueDuProcessus()), `${a.id} → ${o.skill.id}`).toBeTruthy();
     }
   });
 

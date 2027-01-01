@@ -5,14 +5,15 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { dispoPctAvailabilitySchema, type Settlement } from '../data/schemas/grammaire/valeurs/enums';
 import { dataLabel } from '../data/schemas/dataLabel';
-import type { RaisonDuRefus } from './journal';
+import type { RaisonDuRefus } from './raisonsDuRefus';
 import { garanti } from '../lib/garanti';
-import type { Season } from './travelStages';
+import type { Season } from './saisons';
 import { memoParIdentite } from '../lib/memoParIdentite';
 
 /** `deRoute` : l'article est une fourniture qu'un voyage consomme chaque jour, ration ou Bandage. */
 export interface CatalogItem { id: string; label: string; availability: Availability | null; deRoute?: boolean }
 interface JetDeDisponibilite { roll: number; target: number }
+/** Une ligne d'étal : l'article, sa quantité en stock et le jet de Disponibilité qui l'y a mis. */
 export interface StockLine { id: string; label: string; qty: number; test?: JetDeDisponibilite }
 /** Résultat négatif conservé avec l’article et sa Disponibilité effective au moment du jet. */
 export interface EchecDeDisponibilite extends JetDeDisponibilite { id: string; availability: TestedAvailability }
@@ -73,6 +74,7 @@ export function isTradable(av: unknown): av is Availability {
   return typeof av === 'string' && (AVAILABILITIES as readonly string[]).includes(av);
 }
 
+/** La Disponibilité `av` se joue-t-elle sur un pourcentage ? */
 export function estDisponibiliteTestee(av: unknown): av is TestedAvailability {
   return dispoPctAvailabilitySchema.safeParse(av).success;
 }
@@ -87,6 +89,7 @@ export type DeDuStock = 'disponibilite' | 'quantite';
 /** Le dé `de` qui décide `quoi` de l'article `article` du stock. */
 export type LancerDuStock = (de: DiceSpec, article: Pick<CatalogItem, 'id' | 'label'>, quoi: DeDuStock) => number;
 
+/** Le stock d'un article de Disponibilité `av` dans le lieu `settlement`, ses dés tirés par `lancer`. */
 export function rollAvailability(av: Availability, settlement: Settlement, lancer: (de: DiceSpec, quoi: DeDuStock) => number, pctBonus = 0, cat: Catalogue = catalogueDuProcessus()): { inStock: boolean; qty: number; test?: JetDeDisponibilite } {
   const enStock = () => tirerLaQuantiteEnStock(av, settlement, (de) => lancer(de, 'quantite'), cat);
   if (av === 'commune') return { inStock: true, qty: enStock() };
@@ -107,10 +110,6 @@ export function availabilitySearchBonus(opts: { diligent?: boolean; coherentCare
 /** La Disponibilité `av` décalée de `crans` dans l'échelle, bornée à ses extrêmes ; négatif, plus courante. */
 export const disponibiliteDecalee = (av: Availability, crans: number): Availability =>
   AVAILABILITIES[Math.max(0, Math.min(AVAILABILITIES.length - 1, AVAILABILITIES.indexOf(av) + crans))];
-
-/** LDB 59 l.60-62 */
-export const availabilityAfterHalvings = (av: Availability, halvings: number): Availability =>
-  disponibiliteDecalee(av, -Math.max(0, Math.floor(halvings)));
 
 /** LDB 59 l.60 */
 export function priceAfterHalvings(baseBrass: number, halvings: number): number {

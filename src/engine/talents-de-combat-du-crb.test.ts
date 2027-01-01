@@ -8,10 +8,12 @@ import { describe, expect, it } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import { attackModifiers, defenseTargetMods, type AttackModOpts } from './combat';
+import { attackModifiers, defenseTargetMods, type AttackModOpts } from './modificateursDAttaque';
 import { defautsIgnoresDe, reglesIgnorees, talentDamageBonus, type CirconstancesDuCoup } from './combatFeatures/dispatch';
 import { combattantDeTest } from './combattantDeTest.testkit';
-import { poserLEtat, stacks, sourcesDAvantage } from './conditions';
+import { poserLEtat } from './poseDesEtats';
+import { stacks } from './pionsDEtat';
+import { sourcesDAvantage } from './porteeDUnTest';
 import { jeuDeCritique, resolveCritique } from './critical';
 import { ignoredArmourAP } from './items/armure';
 import type { Coeur } from './modeleDeProgression';
@@ -28,7 +30,7 @@ const TALENT = 'talent-de-fixture';
 const COEURS = ['4e', '5e'] as const;
 /** Le catalogue au cœur `coeur` où le Talent de fixture porte `combat`. */
 const livre = (combat: Combat, coeur: Coeur = '5e', reste: Partial<Talent> = {}): Catalogue => catalogueAvec({
-  'talents.json': [{ id: TALENT, type: 'talents', label: TALENT, source: { book: coeur === '5e' ? 'core-rulebook-5e' : 'livre-de-base', page: 1 }, max: 3, test: null, combat, ...reste }],
+  'talents.json': [{ id: TALENT, type: 'talents', label: TALENT, source: { book: coeur === '5e' ? 'core-rulebook-5e' : 'livre-de-base', page: 1 }, max: 3, combat, ...reste }],
 }, { regles: {}, coeur });
 const porteur = (over: Parameters<typeof combattantDeTest>[0] = {}, times = 1): Combatant =>
   combattantDeTest({ id: 'porteur', camp: 'groupe', size: 'moyenne', talents: [{ talentId: TALENT, times }], ...over });

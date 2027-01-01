@@ -9,6 +9,8 @@
  * (`garderLeCompendium`, `src/compendium-field-editability-guard.test.ts`) exige que chacun de ses chemins soit
  * crédité par une écriture jouée, aux règles de #841 (`cheminsCreditesJoues`, `scripts/guards/lib/editabiliteDesChamps.mjs`).
  */
+import { paquetDisqueDuJeu } from './noyau/campagneLivree';
+import { collectionDuCatalogue } from './data/schemas/catalogue/catalogue';
 import { isDeepStrictEqual } from 'node:util';
 import { afterAll, beforeAll, expect, it } from 'vitest';
 import {
@@ -26,13 +28,11 @@ import {
   estChampDAdresse,
   formulaireDeLAtelier,
   ouvrirLeCompendium,
-  paquetDisqueDuJeu,
   type GesteDuCompendium,
   type Segment,
   type SessionDuCompendium,
 } from './noyau/index';
 import {
-  admetLAbsence,
   champsDeclares,
   elementDuNoeud,
   estTransparent,
@@ -40,6 +40,7 @@ import {
   identiteFigee,
   identiteTenue,
   recordDuNoeud,
+  absenceDuNoeud,
 } from './noyau/codex/editFields';
 import { codexLookupById } from './noyau/codex/registry';
 import { CLE_D_IDENTITE } from './noyau/codex/session';
@@ -67,7 +68,7 @@ import { noeudDeLEntree, noeudsDesEntrees } from './data/schemas/validate';
 import { porteesOuvertes } from './data/schemas/grammaire/collection-cle';
 import { coDescendre, defDe, noeudsAuChemin, ouverts } from './data/schemas/grammaire/descente';
 import { adressesDe } from './noyau/edition/adresseDeProse';
-import { datasetArray, resetData } from './data/overrides';
+import { resetData } from './data/overrides';
 import { enregistrerEntree } from './data/atelierDuCodex';
 import { editableDataset, editableObjectDataset, entreesDeLaCategorie, objetDeLaCategorie } from './data/schemas/catalogue/atelier';
 import { bibliothequeDe } from './data/schemas/catalogue/catalogue';
@@ -104,7 +105,7 @@ function jouer(s: SessionDuCompendium, geste: GesteDuCompendium): SessionDuCompe
 
 /** Les zones du Compendium hors de son atelier, que le jeu de ses offres ne lit pas. */
 const ZONES_SANS_ATELIER: Omit<ZonesDuCompendium, 'compendium.atelier'> = {
-  'compendium.historique': [], 'compendium.familles': [], 'compendium.categories': [], 'compendium.recherche': [], 'compendium.liste': [], 'compendium.fiche': [], 'compendium.etat': [],
+  'compendium.historique': [], 'compendium.familles': [], 'compendium.categories': [], 'compendium.recherche': [], 'compendium.liste': [], 'compendium.fiche': [], 'compendium.epinglee': [], 'compendium.gestes': [], 'compendium.etat': [],
 };
 
 /** Les éléments de l'atelier de chaque session (`atelierDuCompendium`), seule zone que lit le jeu de ses offres, retenus par préfixes d'id rendus (`zonesRetenues`). */
@@ -641,8 +642,8 @@ function mesurerLaCategorie(categorie: string): MesureDeLaCategorie {
 /** Pose à la base vivante les entrées sans lesquelles une référence n'a rien à offrir : une seconde table de tirage
  *  d'espèce, une jauge de personnage. */
 function poserLesEntreesDuBanc(): void {
-  const [table] = datasetArray('talentsAleatoires');
-  const [jauge] = datasetArray('jauges').filter((j) => j.facteurs.length > 0);
+  const [table] = collectionDuCatalogue('talentsAleatoires', catalogueDuProcessus());
+  const [jauge] = collectionDuCatalogue('jauges', catalogueDuProcessus()).filter((j) => j.facteurs.length > 0);
   const poser = (ds: Parameters<typeof enregistrerEntree>[0], entree: Parameters<typeof enregistrerEntree>[1]): void => {
     const ajout = enregistrerEntree(ds, entree, -1, [], catalogueDuProcessus());
     if (!ajout.ok) throw new Error(ajout.erreurs.join('\n'));
@@ -679,4 +680,10 @@ export function garderLeCompendium(): void {
       expect({ orphelins: orphelinsDe(m), pannes: m.pannes }, `entrées jouées : ${m.jouees.join(', ')}`).toEqual({ orphelins: [], pannes: [] });
     });
   }
+}
+
+/** Le NŒUD du champ admet-il l'absence ? `undefined` quand l'appelant ne tient pas de nœud. */
+function admetLAbsence(noeud: unknown): boolean | undefined {
+  const absence = absenceDuNoeud(noeud);
+  return absence === undefined ? undefined : absence !== false;
 }

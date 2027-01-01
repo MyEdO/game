@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { emptyScene, isWalkable, type Scene, type SceneEntity } from '../scene';
+import { isWalkable, type Scene, type SceneEntity } from '../scene';
 import { sceneMetresPerTile } from '../../../geometry/grid';
 import { seatSlotsOf, seatIsOccupiable, type ResolvedSeatSlot } from '../seating';
 import { ancreDuDecor } from '../footprint';
@@ -9,6 +9,7 @@ import { buildPropVolumes } from './propVolumes';
 import { chebyshev } from '../../../engine/grid';
 import { catalogueDeTest, livreDe } from '../../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { catalogueDuBanc } from '../../banc.testkit';
+import { emptyScene } from '../sceneNeuve';
 
 const CAT = catalogueDeTest(livreDe(catalogueDuBanc()));
 

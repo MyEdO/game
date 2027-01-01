@@ -35,7 +35,7 @@ describe('les runes et leurs formes au Codex', () => {
   const source = { book: 'guide-des-nains', page: 1 };
   const objet = (id: string, champs: object = {}) => ({ id, type: 'trappings', label: id, accord: 'féminin', categorie: 'trapping', subType: null, qualities: [], price: null, availability: null, source, ...champs });
   const runique = catalogueAvec({
-    'trappings.json': [objet('support-fx'), objet('voisin-fx'), objet('etendu-fx'), objet('enclume-fx', { modsDOuvrage: [{ skill: { id: 'forgeage-de-runes' }, value: 20 }] })],
+    'trappings.json': [objet('support-fx'), objet('voisin-fx', { consumable: { id: 'support-fx' } }), objet('etendu-fx'), objet('enclume-fx', { modsDOuvrage: [{ skill: { id: 'forgeage-de-runes' }, value: 20 }] })],
     'artefacts.json': [{ id: 'forme-fx', type: 'artefacts', label: 'Forme fx', accord: 'feminin', source, maison: 'raison-fx', runique: {
       supports: { groupes: ['escrime'], matiere: 'metal', objets: ['support-fx'] }, voisins: { objets: ['voisin-fx'] }, malusDesVoisins: -20, etendueA: ['etendu-fx'], radiusM: 6, supportsAuRayonDouble: ['support-fx'],
     } }],
@@ -46,6 +46,10 @@ describe('les runes et leurs formes au Codex', () => {
   const vue = (categorie: string, id: string) => categoryByKey(categorie, bibliothequeDe(runique), runique)!.items.find((i) => i.id === id)!;
   const faits = (categorie: string, id: string) => Object.fromEntries((vue(categorie, id).meta ?? []).map((f) => [f.label, f.value]));
   const montres = (categorie: string, id: string) => Object.fromEntries((vue(categorie, id).sections ?? []).map((s) => [s.title, s.rows.map((r) => ('show' in r ? r.show : texte(r)))]));
+
+  it('un objet aux effets d’un autre le nomme', () => {
+    expect(montres('trappings', 'voisin-fx')['Mêmes effets que']).toEqual([expect.stringContaining('support-fx')]);
+  });
 
   it('une rune dit ses DR, ou qu’elle ne se grave pas, et si elle est maîtresse', () => {
     expect(['rune-fx', 'reine-fx', 'trouvee-fx'].map((id) => [faits('qualities', id)['DR pour la graver'], faits('qualities', id)['Rune maîtresse']]))

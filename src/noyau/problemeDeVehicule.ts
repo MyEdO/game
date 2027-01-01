@@ -4,10 +4,12 @@
  * jeu d'un coup à plusieurs victimes, qu'un Critique de coque partage (`critiqueDeNavire.ts`). EDOC 044 l.72-105 ;
  * SWC 05 l.67, l.91-95, l.159-174
  */
+import { enjeuDuTirage } from './rangeesDeTable';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { etatAZeroTenu } from '../engine/shipBuild';
-import { hasCondition, isOutOfAction, retirerLEtat, tickDurations } from '../engine/conditions';
+import { hasCondition, tickDurations } from '../engine/conditions';
+import { isOutOfAction, retirerLEtat } from '../engine/poseDesEtats';
 import { estVoieTerrestre, isVehicle, seDeplace } from '../engine/coque';
 import { spellOps, type FlowTestNode } from '../engine/flowCore';
 import { entreeDeConsequencePerdue, entreeDeDonnee, type EntreeDuJournal } from '../engine/journal';
@@ -22,8 +24,9 @@ import { rangeeDeVoyage, TABLES_DE_VOYAGE } from '../engine/travelTables';
 import type { Combatant, Difficulty } from '../engine/types';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
-import { accueilDuMonde, pushStep } from './cascade';
-import { bandeTriggeredTest } from './combat/triggeredTest';
+import { accueilDuMonde } from './sequenceOuverte';
+import { pushStep } from './cascade';
+import { bandeTriggeredTest } from './combat/testsSubis';
 import { MAIN_RENDUE } from './effets/marche';
 import { cloturer, comptePorteursDeSuite, confierLaSuite } from './effets/suites';
 import { ctxRepris, jouerDesOps, porterOpsCtx } from './effets/ops';
@@ -36,10 +39,9 @@ import { actorIn, inBattleId, porteurParId } from './monde/combatants';
 import { garderLaCoque } from './monde/coqueDeCampagne';
 import { vehiculeDeBord } from './monde/shipPostes';
 import type { Cloture } from './pendings/cloture';
-import { enjeuDuTirage } from './rangeesDeTable';
-import { tableStep } from './rollSeam';
+import { tableStep } from './etapesATable';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
-import type { TravelPlan } from './travelFlow';
+import type { TravelPlan } from './devisDeTrajet';
 
 const VEHICULE_ENDOMMAGE = 'vehicule-endommage';
 const VEHICULE_FORCE = 'vehicule-force';
@@ -67,6 +69,7 @@ export function userLesDelais(vehicule: Combatant, cat: Catalogue): { journal: E
   const { journal, echus } = tickDurations(vehicule, cat);
   return { journal, probleme: echus.flatMap(({ flowAtExpiry }) => spellOps(flowAtExpiry, 'target')).flatMap((o) => (o.op === 'subirUnProbleme' && o.id ? [o.id.id] : []))[0] };
 }
+
 
 /** Ce que teste le conducteur d'un attelage forcé. EDOC 044 l.48 */
 export const CONDUITE_D_ATTELAGE = { skill: { id: 'conduite-d-attelage' } } as const satisfies TestDesigne;

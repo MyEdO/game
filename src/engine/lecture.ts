@@ -3,13 +3,14 @@
  * et ce que son usage lui fait. ADE II 21 l.416-422, l.463-465 ; VDM 74 l.9-17. Et son écriture en cours de partie
  * (`TrappingData.ecriture`) : VDM 74 l.19-27
  */
+import { modificateurAuChoix, objetJoueAuJet } from './porteeDUnTest';
 import type { Combatant, Difficulty, ItemInstance } from './types';
 import type { Condition, Flow } from './flowCore';
-import { avecLArgument } from './flowCore';
-import type { RaisonDuRefus } from './journal';
+import { avecLArgument } from './marcheDuFlux';
+import type { RaisonDuRefus } from './raisonsDuRefus';
 import type { TrappingData } from '../data/schemas/trappings.types';
 import type { SortTire, SortTireDeRangee } from '../data/schemas/grammaire/valeurs/objets';
-import { collectionDuCatalogue, entreeDe, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe, estPropose, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { effectTableDie, findEffectTableById } from '../data/schemas/catalogue/effectTables';
 import { garanti } from '../lib/garanti';
 import type { DiceSpec } from './dice';
@@ -21,8 +22,7 @@ import { ficheDObjetPorte } from './items/naissance';
 import { modeleSu } from './items/connaissance';
 import { sertLeMetier } from './items/gabarit';
 import { type TrappingResolver } from '../data/schemas/trappings.types';
-import { composantLie, hasTalent } from './magic';
-import { modificateurAuChoix, objetJoueAuJet } from './conditions';
+import { hasTalent, composantLie } from './canauxDeMagie';
 import type { JetDeTest } from './tests';
 import { mainsLibres } from './items/lots';
 import { resteAApprendre } from './items/connaissance';
@@ -178,10 +178,12 @@ export function refusDEcrire(c: Combatant, { talent, outil, test: { skill } }: N
 }
 
 /** Les Sorts de `tire` au Niveau d'Incantation le plus proche de `ni` sans le dépasser, au plus bas quand tous le dépassent ;
- *  jamais un Rituel. ADE II 21 l.400 */
+ *  jamais un Rituel ; ceux d'un livre écarté (`estPropose`) seulement quand aucun autre ne s'y tire. ADE II 21 l.400 */
 export function sortsAuNi(tire: Pick<SortTireDeRangee, 'famille' | 'domain'>, ni: number, cat: Catalogue): EntreeDuDataset<'spells'>[] {
-  const sorts = collectionDuCatalogue('spells', cat).flatMap((s) => (s.famille === tire.famille && s.cn !== null && !s.isRitual && sortDeLEdition(s, cat)
+  const tous = collectionDuCatalogue('spells', cat).flatMap((s) => (s.famille === tire.famille && s.cn !== null && !s.isRitual && sortDeLEdition(s, cat)
     && (tire.domain ? s.domain?.id === tire.domain.id : s.famille !== 'arcane' || !!s.commun) ? [{ s, cn: s.cn }] : []));
+  const proposes = tous.filter(({ s }) => estPropose(s, cat));
+  const sorts = proposes.length ? proposes : tous;
   const atteints = sorts.filter(({ cn }) => cn <= ni);
   const retenu = atteints.length ? Math.max(...atteints.map(({ cn }) => cn)) : Math.min(...sorts.map(({ cn }) => cn));
   return sorts.filter(({ cn }) => cn === retenu).map(({ s }) => s);

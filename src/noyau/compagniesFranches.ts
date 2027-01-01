@@ -2,12 +2,13 @@
  * LOUER UNE COMPAGNIE FRANCHE, ET LA MENER (MyEdO/game#7860) : la compagnie d'un joueur l'engage avec son capitaine et ses hommes ; le groupe qu'elle emploie en prend
  * la tête, son capitaine mort ou défié ; et ce que ses contrats deviennent à la clôture du tour, l'ordinateur engageant à son tour. AA 19 l.11, AA 21 l.5 ; AU2 55 l.83
  */
+import { lieuxParDistance } from './mesureDesRoutes';
 import type { Compagnie, Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
 import type { IdDeCompagnie } from './designations';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { CascadeStep } from './pendings/cascade';
-import type { RaisonDuRefus } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import type { Id } from '../data/schemas/grammaire/ref';
 import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
 import { derivedStake } from '../data/schemas/catalogue/enjeuDeCascade';
@@ -19,14 +20,14 @@ import { nomDe } from '../engine/nom';
 import { testDeRegle } from '../engine/reglesChiffrees';
 import { peutTenter, testValue } from '../engine/skills';
 import { getTestPolicy } from '../engine/testPolicy';
-import { cibleDuTesteur } from '../engine/conditions';
-import { drDesCentDes, probabiliteDeReussite } from '../engine/tests';
+import { cibleDuTesteur } from '../engine/porteeDUnTest';
+import { drDesCentDes, probabiliteDeReussite } from '../engine/probabilitesDeTest';
 import type { Combatant } from '../engine/types';
 import { estimeDuChef, estRival, loyauteDuChef } from '../engine/vieDeChef';
 import { garanti } from '../lib/garanti';
 import { accordEntre, conclure, deLaCompagnie, deLaFaction, semainesDepuis, traite } from './accords';
 import { payerLesGages, refusDuMontant } from './bourseFlow';
-import { issueOpposee } from './cascade';
+import { issueOpposee } from './jetDeLEtape';
 import { campDAccueil } from './chefs';
 import { avecLaCompagnie, compagnieAuLieu, compagnieParId, employeurDuGroupe, herosDuGroupeEmployes, membresDebout } from './compagnies';
 import { quitterLaCompagnie } from './compagnieRejointe';
@@ -46,7 +47,6 @@ import {
 import { refuserGeste } from './refusVisible';
 import { monoStep, openSequence } from './rollSeam';
 import { chefDeLaCompagnie, factionDuPoste } from './viesDesChefs';
-import { lieuxParDistance } from './mesureDesRoutes';
 import { t } from '../i18n';
 
 type EnJeu = Jeu & CatalogueDeLaPartie;

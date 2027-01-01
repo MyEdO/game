@@ -1,12 +1,14 @@
 /**
  * Conserver les apparences (règle optionnelle `conserver-les-apparences`) : les vraies dépenses d'un héros tiennent son
  * rang, une semaine sous le seuil s'offre à compléter, une semaine manquée coûte un Point de Standing perçu, une
- * semaine tenue le rend. LDB 08 l.93-101 ; LDB 57 l.36 ; LDB 59 l.11 ; LDB 23 l.15-17 ; EDO 84 l.13-22
+ * semaine tenue le rend. LDB 08 l.93-101 ; LDB 57 l.36 ; LDB 59 l.11 ; LDB 23 l.15-17 ; EDO 84 l.13-22 ; GMB 33 l.31-33
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { draineEtapes } from './cascade.testkit';
+import { draineCascade, draineEtapes } from './cascade.testkit';
+import { brouillonAuxJets } from './creation/remplir.testkit';
+import { auxDesDuPlan } from './creation/engagement';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { carriereAuStatut } from './carriereAuStatut.testkit';
@@ -14,12 +16,15 @@ import { MINUTES_PER_DAY } from '../engine/clock';
 import { formatMoney, fromBrass, toBrass, type StatusTier } from '../engine/money';
 import { bourseOf } from '../engine/bourse';
 import { actorStatus } from '../engine/social';
-import { coutDUnJour, pointsPerdus } from '../engine/trainDeVie';
-import { creditBourse, debitBourse, distributeCredit, payFromGroup, payWithAllocation, partyMoneyTotal } from './bourseFlow';
+import { coutDUnJour, effetsApresLaSemaine, pointsPerdus } from '../engine/trainDeVie';
+import { poserLaCarriere } from '../engine/advancement';
+import { debitBourse, payFromGroup, payWithAllocation, partyMoneyTotal } from './bourseFlow';
+import { SOURCE_DE_TEST, verserEnBourse } from './bourse.testkit';
 import { runDailyUpkeep } from './upkeep';
-import { sleepParty, partsDuRepos } from './restFlow';
-import { resumeSuspendedCascade, suspendActiveCascade } from './cascade';
-import { emptyScene } from './monde/scene';
+import { sleepParty } from './restFlow';
+import { partsDuRepos } from './chambresDuRepos';
+import { resumeSuspendedCascade } from './piloteDeCascade';
+import { suspendActiveCascade } from './cascade';
 import { fixtureText } from '../i18n/fixtureText';
 import { snapshotSave, exporterLaSauvegarde, lireSave, chargerLaSave } from './persistance/save';
 import type { JeuDeRegles } from '../engine/policy';
@@ -29,6 +34,8 @@ import type { Coeur } from '../engine/modeleDeProgression';
 import { faitsDe } from '../engine/faits';
 import { composerLeJeu } from '../hote/catalogue';
 import { nomDe } from '../engine/nom';
+import { emptyScene } from './monde/sceneNeuve';
+import { newDraft, withCareer, withSpecies } from './creation/tiragesDuBrouillon';
 
 const PISTOLE = 12;
 const REGLE: JeuDeRegles = { 'conserver-les-apparences': true };
@@ -48,7 +55,7 @@ function banc(party: Combatant[], regles: JeuDeRegles = REGLE, coeur: Coeur = '4
 }
 
 const jours = (b: Banc, n: number) => b.getState().avancerLeTemps(n * MINUTES_PER_DAY);
-const achat = (b: Banc, id: string, brass: number) => payWithAllocation(b.getState, b.setState, { debits: { [id]: fromBrass(brass) }, motif: 'achat' });
+const achat = (b: Banc, id: string, brass: number) => payWithAllocation(b.getState, b.setState, { debits: { [id]: fromBrass(brass) }, motif: 'achat', source: SOURCE_DE_TEST });
 const offres = (b: Banc): CascadeStep[] => (b.getState().pendingCascade?.participants ?? []).filter((e) => e.kind === 'reglementDuTrainDeVie');
 const heroDe = (b: Banc, id: string) => b.getState().party.find((h) => h.id === id)!;
 const regler = (b: Banc, cle: 'completer' | 'renoncer') => draineEtapes(b.getState, 20, undefined, (e) => (e.kind === 'reglementDuTrainDeVie' ? cle : undefined));
@@ -56,7 +63,7 @@ const regler = (b: Banc, cle: 'completer' | 'renoncer') => draineEtapes(b.getSta
 describe('conserver les apparences — règle éteinte, comptes tenus (LDB 59 l.11)', () => {
   it('règle éteinte : aucun compte, aucune offre, aucun effet', () => {
     const b = banc([heros('a', 'argent', 4)], {});
-    creditBourse(b.getState, b.setState, 'a', fromBrass(100 * PISTOLE));
+    verserEnBourse(b.getState, b.setState, 'a', fromBrass(100 * PISTOLE));
     achat(b, 'a', PISTOLE);
     jours(b, 9);
     expect(heroDe(b, 'a').trainDeVie).toBeUndefined();
@@ -75,7 +82,7 @@ describe('conserver les apparences — règle éteinte, comptes tenus (LDB 59 l.
 describe('conserver les apparences — la semaine de 8 jours (LDB 57 l.36, EDO 84 l.13-22)', () => {
   it('Argent 4, 8 jours, 16 pistoles dépensées au marchand : semaine tenue, aucune offre', () => {
     const b = banc([heros('a', 'argent', 4)]);
-    creditBourse(b.getState, b.setState, 'a', fromBrass(100 * PISTOLE));
+    verserEnBourse(b.getState, b.setState, 'a', fromBrass(100 * PISTOLE));
     achat(b, 'a', 16 * PISTOLE);
     jours(b, 8);
     expect(offres(b)).toEqual([]);
@@ -84,7 +91,7 @@ describe('conserver les apparences — la semaine de 8 jours (LDB 57 l.36, EDO 8
 
   it('Argent 4, 5 pistoles : offre de 11 pistoles ; « Compléter » débite 11 et tient, sans compter pour la semaine suivante', () => {
     const b = banc([heros('a', 'argent', 4)]);
-    creditBourse(b.getState, b.setState, 'a', fromBrass(100 * PISTOLE));
+    verserEnBourse(b.getState, b.setState, 'a', fromBrass(100 * PISTOLE));
     achat(b, 'a', 5 * PISTOLE);
     jours(b, 8);
     const [offre] = offres(b);
@@ -101,7 +108,7 @@ describe('conserver les apparences — la semaine de 8 jours (LDB 57 l.36, EDO 8
 
   it('« Renoncer » : Standing perçu −1 et son fait au journal', () => {
     const b = banc([heros('a', 'argent', 4)]);
-    creditBourse(b.getState, b.setState, 'a', fromBrass(100 * PISTOLE));
+    verserEnBourse(b.getState, b.setState, 'a', fromBrass(100 * PISTOLE));
     achat(b, 'a', 5 * PISTOLE);
     jours(b, 8);
     b.setState({ journal: [] });
@@ -113,7 +120,7 @@ describe('conserver les apparences — la semaine de 8 jours (LDB 57 l.36, EDO 8
 
   it('bourse insuffisante : « Compléter » porte son refus, et la semaine reste à trancher', () => {
     const b = banc([heros('a', 'argent', 4)]);
-    creditBourse(b.getState, b.setState, 'a', fromBrass(5 * PISTOLE));
+    verserEnBourse(b.getState, b.setState, 'a', fromBrass(5 * PISTOLE));
     achat(b, 'a', 5 * PISTOLE);
     jours(b, 8);
     const [offre] = offres(b);
@@ -136,7 +143,7 @@ describe('conserver les apparences — le temps qui passe', () => {
 
   it('arrivée de voyage qui franchit la semaine, achat avant l’entretien : la dépense entre dans la semaine jugée', () => {
     const b = banc([heros('a', 'argent', 4)]);
-    creditBourse(b.getState, b.setState, 'a', fromBrass(100 * PISTOLE));
+    verserEnBourse(b.getState, b.setState, 'a', fromBrass(100 * PISTOLE));
     b.getState().avancerLHorloge(8 * MINUTES_PER_DAY);
     achat(b, 'a', 16 * PISTOLE);
     runDailyUpkeep(b.getState, b.setState, { onDeferTest: () => {}, onContagion: () => {}, onCamp: () => {} });
@@ -145,7 +152,7 @@ describe('conserver les apparences — le temps qui passe', () => {
 
   it('semaine mêlée (3 jours d’interlude puis 5 hors) : le seuil porte sur 5 jours ; semaine franchie dans l’interlude : non jugée', () => {
     const b = banc([heros('a', 'argent', 4)]);
-    creditBourse(b.getState, b.setState, 'a', fromBrass(100 * PISTOLE));
+    verserEnBourse(b.getState, b.setState, 'a', fromBrass(100 * PISTOLE));
     b.setState({ gameTime: 2 * MINUTES_PER_DAY });
     runDailyUpkeep(b.getState, b.setState, { fedDaily: 'offert', onDeferTest: () => {}, onContagion: () => {}, onCamp: () => {} });
     achat(b, 'a', 10 * PISTOLE);
@@ -160,7 +167,7 @@ describe('conserver les apparences — le temps qui passe', () => {
 
   it('semaine vécue hors interlude, l’interlude commençant le jour qui la suit : la semaine est jugée sur son dernier jour', () => {
     const b = banc([heros('a', 'argent', 4)]);
-    creditBourse(b.getState, b.setState, 'a', fromBrass(100 * PISTOLE));
+    verserEnBourse(b.getState, b.setState, 'a', fromBrass(100 * PISTOLE));
     achat(b, 'a', 16 * PISTOLE);
     jours(b, 15);
     b.setState({ gameTime: 16 * MINUTES_PER_DAY });
@@ -170,7 +177,7 @@ describe('conserver les apparences — le temps qui passe', () => {
 
   it('semaine finie dans l’interlude, le jour qui la suit hors interlude : non jugée', () => {
     const b = banc([heros('a', 'argent', 4)]);
-    creditBourse(b.getState, b.setState, 'a', fromBrass(100 * PISTOLE));
+    verserEnBourse(b.getState, b.setState, 'a', fromBrass(100 * PISTOLE));
     achat(b, 'a', 16 * PISTOLE);
     jours(b, 12);
     b.setState({ gameTime: 15 * MINUTES_PER_DAY });
@@ -205,7 +212,7 @@ describe('conserver les apparences — qui dépense pour qui (LDB 57 l.30-36)', 
   it('auberge payée par un seul héros pour le groupe : chaque héros compte sa part (`partsDuRepos`)', () => {
     const b = banc([heros('a', 'argent', 4), heros('b', 'argent', 4)]);
     b.setState({ scene: emptyScene('scene-test', 10, 10), pendingRest: null });
-    creditBourse(b.getState, b.setState, 'a', fromBrass(100 * PISTOLE));
+    verserEnBourse(b.getState, b.setState, 'a', fromBrass(100 * PISTOLE));
     b.getState().offrirLeRepos({ lieu: { nom: fixtureText('Ici') }, places: { auberge: true, camp: true } });
     const parts = partsDuRepos(b.getState().pendingRest!, b.getState().party);
     const avant = toBrass(partyMoneyTotal(b.getState));
@@ -216,23 +223,21 @@ describe('conserver les apparences — qui dépense pour qui (LDB 57 l.30-36)', 
     for (const id of ['a', 'b']) expect(heroDe(b, id).trainDeVie?.depense).toBe(toBrass(parts[id]!));
   });
 
-  it('soins remboursés : la dépense est décomptée du patient', () => {
+  it('soins : la dépense compte au patient, pas au payeur', () => {
     const b = banc([heros('a', 'argent', 4), heros('b', 'argent', 4)]);
-    creditBourse(b.getState, b.setState, 'a', fromBrass(100 * PISTOLE));
-    const soins = { motif: 'soins' as const, beneficiaires: { b: fromBrass(3 * PISTOLE) } };
+    verserEnBourse(b.getState, b.setState, 'a', fromBrass(100 * PISTOLE));
+    const soins = { motif: 'soins' as const, source: SOURCE_DE_TEST, beneficiaires: { b: fromBrass(3 * PISTOLE) } };
     payFromGroup(b.getState, b.setState, fromBrass(3 * PISTOLE), soins);
     expect(heroDe(b, 'b').trainDeVie?.depense).toBe(3 * PISTOLE);
     expect(heroDe(b, 'a').trainDeVie).toBeUndefined();
-    distributeCredit(b.getState, b.setState, fromBrass(3 * PISTOLE), undefined, soins);
-    expect(heroDe(b, 'b').trainDeVie?.depense).toBe(0);
   });
 
   it('motifs hors train de vie (cargaison, mise de jeu, service) : ne comptent pas', () => {
     const b = banc([heros('a', 'argent', 4)]);
-    creditBourse(b.getState, b.setState, 'a', fromBrass(100 * PISTOLE));
-    payFromGroup(b.getState, b.setState, fromBrass(PISTOLE), { motif: 'cargaison' });
-    debitBourse(b.getState, b.setState, 'a', fromBrass(PISTOLE), { motif: 'jeuDeTaverne' });
-    payFromGroup(b.getState, b.setState, fromBrass(PISTOLE), { motif: 'service' });
+    verserEnBourse(b.getState, b.setState, 'a', fromBrass(100 * PISTOLE));
+    payFromGroup(b.getState, b.setState, fromBrass(PISTOLE), { motif: 'cargaison', source: SOURCE_DE_TEST });
+    debitBourse(b.getState, b.setState, 'a', fromBrass(PISTOLE), { motif: 'jeuDeTaverne', source: SOURCE_DE_TEST });
+    payFromGroup(b.getState, b.setState, fromBrass(PISTOLE), { motif: 'service', source: SOURCE_DE_TEST });
     expect(heroDe(b, 'a').trainDeVie).toBeUndefined();
   });
 });
@@ -243,7 +248,7 @@ describe('conserver les apparences — chaque dépense datée de son jour (LDB 5
     const b = banc([heros('a', 'argent', 4)]);
     b.setState({ gameTime: 12 * 60, lastUpkeepDay: 0, lastNightDay: 0 });
     const cout = coutDUnJour(heroDe(b, 'a'), b.getState().catalogue);
-    creditBourse(b.getState, b.setState, 'a', fromBrass(jours * cout));
+    verserEnBourse(b.getState, b.setState, 'a', fromBrass(jours * cout));
     sleepParty(b.getState, b.setState, 12, { fedDaily: 'paye' });
     return { b, cout };
   }
@@ -262,7 +267,7 @@ describe('conserver les apparences — chaque dépense datée de son jour (LDB 5
   it.each(['4e', '5e'] as const)('[%s] 3 nuits d’auberge payées d’avance depuis le jour 6 : chaque nuit compte au jour qu’elle ouvre, une fois', (coeur) => {
     const b = banc([{ ...heros('a', 'argent', 4), trainDeVie: { semaine: 0, jours: 6, depense: 0 } }], REGLE, coeur);
     b.setState({ scene: emptyScene('scene-test', 10, 10), pendingRest: null, gameTime: 6 * MINUTES_PER_DAY + 20 * 60, lastUpkeepDay: 6, lastNightDay: 6 });
-    creditBourse(b.getState, b.setState, 'a', fromBrass(100 * PISTOLE));
+    verserEnBourse(b.getState, b.setState, 'a', fromBrass(100 * PISTOLE));
     b.getState().offrirLeRepos({ lieu: { nom: fixtureText('Ici') }, places: { auberge: true, camp: true } });
     b.setState({ pendingRest: { ...b.getState().pendingRest!, jours: 3 } });
     const nuit = toBrass(partsDuRepos({ ...b.getState().pendingRest!, jours: 1 }, b.getState().party).a!);
@@ -281,7 +286,7 @@ describe('conserver les apparences — chaque dépense datée de son jour (LDB 5
   it('nuit d’auberge commencée à 2 h du jour 7, sans jour franchi : elle compte à la semaine ouverte', () => {
     const b = banc([{ ...heros('a', 'argent', 4), trainDeVie: { semaine: 0, jours: 7, depense: 0 } }]);
     b.setState({ scene: emptyScene('scene-test', 10, 10), pendingRest: null, gameTime: 7 * MINUTES_PER_DAY + 2 * 60, lastUpkeepDay: 7, lastNightDay: 6 });
-    creditBourse(b.getState, b.setState, 'a', fromBrass(100 * PISTOLE));
+    verserEnBourse(b.getState, b.setState, 'a', fromBrass(100 * PISTOLE));
     b.getState().offrirLeRepos({ lieu: { nom: fixtureText('Ici') }, places: { auberge: true, camp: true } });
     const nuit = toBrass(partsDuRepos(b.getState().pendingRest!, b.getState().party).a!);
     b.getState().fenetreValider('repos');
@@ -295,7 +300,7 @@ describe('conserver les apparences — chaque dépense datée de son jour (LDB 5
 describe('conserver les apparences — le Standing perçu (LDB 08 l.97-101)', () => {
   it('semaine tenue après une perte : le Standing est rendu', () => {
     const b = banc([heros('a', 'argent', 4)]);
-    creditBourse(b.getState, b.setState, 'a', fromBrass(100 * PISTOLE));
+    verserEnBourse(b.getState, b.setState, 'a', fromBrass(100 * PISTOLE));
     jours(b, 8);
     regler(b, 'renoncer');
     expect(actorStatus(heroDe(b, 'a'))).toEqual({ tier: 'argent', standing: 3 });
@@ -310,7 +315,7 @@ describe('conserver les apparences — le Standing perçu (LDB 08 l.97-101)', ()
 
   it('semaine manquée en attente, semaine suivante tenue, puis « Renoncer » : la perte s’applique avant le regain', () => {
     const b = banc([heros('a', 'argent', 4)]);
-    creditBourse(b.getState, b.setState, 'a', fromBrass(100 * PISTOLE));
+    verserEnBourse(b.getState, b.setState, 'a', fromBrass(100 * PISTOLE));
     jours(b, 8);
     suspendActiveCascade(b.getState, b.setState);
     achat(b, 'a', 16 * PISTOLE);
@@ -352,7 +357,7 @@ describe('conserver les apparences — le Standing perçu (LDB 08 l.97-101)', ()
 describe('conserver les apparences — sauvegarde', () => {
   it('au milieu d’une semaine, et avec une dette en attente : le compte et la dette survivent', () => {
     const b = banc([heros('a', 'argent', 4)]);
-    creditBourse(b.getState, b.setState, 'a', fromBrass(100 * PISTOLE));
+    verserEnBourse(b.getState, b.setState, 'a', fromBrass(100 * PISTOLE));
     jours(b, 8);
     achat(b, 'a', 3 * PISTOLE);
     const compte = heroDe(b, 'a').trainDeVie;
@@ -360,5 +365,51 @@ describe('conserver les apparences — sauvegarde', () => {
     const lue = lireSave(exporterLaSauvegarde(snapshotSave(b.getState(), 'x')), null);
     if (typeof lue === 'string') throw new Error(lue);
     expect(chargerLaSave(lue).etat.party[0].trainDeVie).toEqual(compte);
+  });
+});
+
+describe('un nouveau Statut, peu à peu (GMB 33 l.31-33)', () => {
+  const PEU_A_PEU: JeuDeRegles = { ...REGLE, 'statut-peu-a-peu': true };
+  /** Le héros au Statut `de`, entré dans une Carrière au Statut `vers` sous les règles `regles`. */
+  function entre(de: [StatusTier, number], vers: [StatusTier, number], regles: JeuDeRegles, coeur: Coeur = '4e') {
+    const cat = composerLeJeu({ regles, coeur }), h = heros('a', ...de), { career, careerLevel } = carriereAuStatut(...vers);
+    poserLaCarriere(h, career, careerLevel, cat);
+    return { h, cat, statut: () => actorStatus(h, cat) };
+  }
+
+  it('le héros garde son Statut, et monte d’un Point par semaine tenue jusqu’à celui de sa Carrière', () => {
+    const { h, cat, statut } = entre(['argent', 4], ['or', 1], PEU_A_PEU);
+    const vus = [statut()];
+    for (let i = 0; i < 3; i++) { h.activeEffects = effetsApresLaSemaine(h, true, cat) ?? h.activeEffects; vus.push(statut()); }
+    expect(vus).toEqual([{ tier: 'argent', standing: 4 }, { tier: 'argent', standing: 5 }, { tier: 'or', standing: 1 }, { tier: 'or', standing: 1 }]);
+  });
+
+  it('une Carrière de moindre Statut le borne aussitôt', () => {
+    expect(entre(['or', 1], ['argent', 2], PEU_A_PEU).statut()).toEqual({ tier: 'argent', standing: 2 });
+  });
+
+  it('la redescente faute de Revenus ne reprend que ce qui dépasse le Niveau rendu', () => {
+    const cat = composerLeJeu({ regles: PEU_A_PEU, coeur: '4e' }), h = combattantDeTest({ id: 'a', label: 'a', camp: 'groupe', career: 'noble', careerLevel: 2 });
+    poserLaCarriere(h, 'noble', 3, cat);
+    const b = ouvrirLeBanc({ catalogue: cat }), avant = actorStatus(h, cat);
+    b.setState({ party: [h] });
+    b.getState().ouvrirLInterlude(1);
+    draineCascade(b.getState);
+    b.getState().fenetreValider('interlude');
+    expect(heroDe(b, 'a').careerLevel).toBe(2);
+    expect(actorStatus(heroDe(b, 'a'), cat)).toEqual(avant);
+  });
+
+  it('un héros recruté au Niveau 3 entre au Statut de ce Niveau', () => {
+    const b = ouvrirLeBanc({ catalogue: composerLeJeu({ regles: PEU_A_PEU, coeur: '4e' }) }), cat = b.getState().catalogue;
+    const brouillon = brouillonAuxJets(withCareer(withSpecies({ ...newDraft(4242, cat), procedure: '4e' }, 'humains-reiklander'), 'noble'), 'presentation', cat);
+    b.getState().recruterLeHeros(auxDesDuPlan({ brouillon, id: 'n3', niveau: 3 }, 'n3', b.getState().leverLeTirage, cat));
+    const h = heroDe(b, 'n3');
+    expect(h.careerLevel).toBe(3);
+    expect(pointsPerdus(h)).toBe(0);
+  });
+
+  it.each([['règle éteinte', REGLE, '4e'], ['« Conserver les apparences » éteinte', { 'statut-peu-a-peu': true }, '4e'], ['règle absente du cœur 5e', REGLE, '5e']] as const)('%s : le Statut de la Carrière vaut dès le changement', (_, regles, coeur) => {
+    expect(entre(['argent', 4], ['or', 1], regles, coeur).statut()).toEqual({ tier: 'or', standing: 1 });
   });
 });

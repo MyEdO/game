@@ -8,9 +8,11 @@
  * L'engin que meut sa réserve (`vehicles.json › marche`) suit le tracé de son conducteur (`suivreLeTrace`), un pas par point, ou
  * court tout droit de toute sa réserve (`direction` de l'op). EW 17 l.20 ; EW 18 l.31-35
  */
+import { sansLesEntites } from './monde/sceneDeLaPartie';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../engine/catalogueDu';
-import { cannotDefend, isOutOfAction, retirerLEtat } from '../engine/conditions';
+import { cannotDefend } from '../engine/porteeDUnTest';
+import { isOutOfAction, retirerLEtat } from '../engine/poseDesEtats';
 import { defenseDuVehicule, isVehicle, metresParPoint, seDeplace, voieEnVigueur } from '../engine/coque';
 import { EMPTY_FLOW, flowFromEffects, testFlow } from '../engine/flowCore';
 import { caracDuCombattant, valeurSansTirage } from '../engine/formule';
@@ -49,13 +51,14 @@ import { payerDeLaReserve } from './effets/ops';
 import { evDuGeste, journaliser } from './combatLog';
 import { touchActors } from './combatOrParty';
 import { removeEntities } from './combatPlacement';
-import { piloteQuiSOppose } from './airVoyageFlow';
-import type { BattleState, Jeu } from './etat';
+import { piloteQuiSOppose } from './altitudeDuVol';
+import type { BattleState } from './etatDeBataille';
+import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { Get, Set } from './flowTypes';
 import { auContact, entiteFootTiles, footprintN, footprintTiles } from './monde/footprint';
 import { tileKey, type Pt } from './monde/path';
-import { sansLesEntites, setStructureDown, type Scene } from './monde/scene';
+import { setStructureDown, type Scene } from './monde/scene';
 import { inBattleId } from './monde/combatants';
 import {
   bordDe,
@@ -69,7 +72,8 @@ import { terrainEntree } from './monde/terrain';
 import { corpsQuiPorte } from './mount';
 import { capEnCombat, provenanceDesNavires } from './planDeNavire';
 import { auPasEnCombat, vehiculeHorsDUsage } from './problemeDeVehicule';
-import { idDansLaSequence, jouerLaSequence, monoStep, pushChoice, surfaceOf } from './rollSeam';
+import { idDansLaSequence, jouerLaSequence, monoStep, pushChoice } from './rollSeam';
+import { surfaceOf } from './surfaceDesJets';
 import { refuserGeste } from './refusVisible';
 import { laCoqueTient, porterLaCoque, viragesAdmis } from './shipManeuver';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
@@ -465,7 +469,7 @@ function subirLEperonnage(get: Get, set: Set, coque: Combatant, corps: Combatant
   const choc = flowFromEffects<Effect>([{ type: 'ops', on: 'caster', ops: [{ op: 'grantFreeAttack', weapon: 'choc', when: 'immediate' }] }]);
   const conduite = garanti(defenseDuVehicule(coque, cat), coque.id, 'défense de l’engin qui éperonne').skill.id;
   runCombatFlow(
-    { get, set, target: corps, caster: coque, label, opsCtx: { label, source, jetDeLAuteur: { ...jet, teste: { skill: { id: conduite } } } }, freeAttack: { targetId: corps.id, cap: 1, key: `${EPERONNER}:${corps.id}` } },
+    { get, set, target: corps, caster: coque, label, opsCtx: { label, source, jetDeLAuteur: { ...jet, teste: { skill: { id: conduite } } } }, freeAttack: { targetId: corps.id, cap: 1, key: `${EPERONNER}:${corps.id}`, sansElan: true } },
     cannotDefend(corps, cat) ? choc : testFlow<Effect>({
       ...testDeRegle(EPERONNER, 'esquiver', cat),
       opposed: { attacker: garanti(entreeDe('skills', conduite, cat), conduite, 'Compétence de conduite').characteristic, attackerSkill: { id: conduite }, ...(jet.forcee ? { attackerLabel: t('eperonnage.sansTest') } : {}) },

@@ -7,19 +7,22 @@
 import { describe, it, expect, beforeEach, onTestFinished } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { JeuDuNoyau } from './machinerieDuNoyau';
-import type { BattleState, Jeu } from './etat';
+import type { BattleState } from './etatDeBataille';
+import type { Jeu } from './etat';
 import type { BatchParticipant, CascadeStep } from './pendings/cascade';
 import type { Combatant } from '../engine/types';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { castSpell, ouvrirLIncantation } from './combat/incantation';
 import { pousserLeContreSort } from './combat/contreSort';
 import { entreesDuContreSort } from './combatDeTest.testkit';
-import { rollBatchParticipant, stepOpposedFreeze, passerDevant } from './cascade';
+import { rollBatchParticipant, stepOpposedFreeze } from './jetDeLEtape';
+import { passerDevant } from './piloteDeCascade';
 import { pushBand } from './rollSeam';
 import { battleRng, seedBattleRng } from './battleRng';
 import { sortDeTest, poserLesSorts } from './sortDeTest.testkit';
-import { castTestDRModsInconditionnels, castTestDRModsSurReussite, castTestOf, castingValue, incantationArcane } from '../engine/magic';
+import { castTestDRModsInconditionnels, castTestDRModsSurReussite, castTestOf } from '../engine/testDeMagie';
+import { castingValue, incantationArcane } from '../engine/canauxDeMagie';
 import { cibleDe, cibleDuTest, evaluateTest } from '../engine/tests';
 import { TESTE_DE_TEST } from './cascade.testkit';
 import { drFixe } from '../engine/tests.testkit';
@@ -43,9 +46,12 @@ import { nomDe } from '../engine/nom';
 import { resetDesFixes, setDesFixes } from '../engine/fixedDie';
 import { lesDesA } from './battleRng.testkit';
 import { tableTotale } from '../lib/tableTotale';
-import { COND, testStatePenalty, projeterLesEtats } from '../engine/conditions';
+import { testStatePenalty } from '../engine/porteeDUnTest';
+import { projeterLesEtats } from '../engine/conditions';
 import { idDeLIncantation } from './incantation.testkit';
 import { incantationEnCours, reglerLIncantation } from './etapeDIncantation';
+import { poserLInventaire } from '../engine/items/pose';
+import { COND } from '../engine/etatsNommes';
 
 const SORT = sortDeTest('sort-contre-sort-en-etapes', { label: 'Fléchette de test', cn: 2 });
 poserLesSorts(SORT);
@@ -65,7 +71,7 @@ const catalogueDeLaSuite = () => catalogueAvec({
     qualities: [], price: null, source: { book: 'archives-de-l-empire-2', page: 66 }, passive: [{ op: 'testMod', amount: 3, unite: 'dr', contexte: 'dissipation' }],
   }],
   'talents.json': [
-    { id: ARCANES, type: 'talents', label: 'Magie des Arcanes de test', max: 1, test: null, specsSource: 'arcaneDomains',
+    { id: ARCANES, type: 'talents', label: 'Magie des Arcanes de test', max: 1, specsSource: 'arcaneDomains',
       source: { book: 'livre-de-base', page: 140 }, combat: { castingKind: 'arcane' } },
     { id: TALENT_LIE, type: 'talents', label: 'Talent lié à Langue (Magick) de test', max: 1,
       test: { raw: 'Langue (Magick) quand vous faites une Incantation', matches: [{ skill: { id: 'langue', spec: 'magick' } }] },
@@ -118,7 +124,8 @@ function declarer(choix: string): void {
   g().jetValider('cascade');
 }
 
-const derniereEntree = () => { const log = g().battle!.log; return log[log.length - 1]; };
+/** La dernière ligne du journal, hors l'élan que gagne ou perd un camp du Test opposé. */
+const derniereEntree = () => [...g().battle!.log].reverse().find(({ entree }) => !(entree.sorte === 'fait' && entree.fait.genre === 'avantage'));
 const bandeDuContreSort = (): CascadeStep => g().pendingCascade!.participants.find((st) => st.kind === 'contre-sort')!;
 
 describe('#6586 — Contre-sort en étapes : le cas canonique', () => {
@@ -154,6 +161,16 @@ describe('#6586 — Contre-sort en étapes : le cas canonique', () => {
     g().jetValider('cascade');
     expect(incantationEnCours(g())!.result).toMatchObject({ dispelled: true, cast: false });
     expect(derniereEntree()).toMatchObject({ kind: 'sort', actorId: 'ilyanwe', targetId: 'chamane' });
+  });
+
+  it('la posture défensive tenue sur Langue (Magick) compte à la rangée, une autre Compétence non (LDB 13 l.108-110 ; LDB 46 l.159)', () => {
+    const cible = (defensiveStance?: Combatant['defensiveStance']): number => {
+      ouvrir({ ...lanceur('ilyanwe', 'groupe', 40, 10), ...(defensiveStance ? { defensiveStance } : {}) }, { roll: 50, target: 50, sl: 0 });
+      declarer('solo');
+      return bandeDuContreSort().participants![0].target!;
+    };
+    const [sans, esquive, langue] = [cible(), cible({ id: 'esquive' }), cible({ id: 'langue', spec: 'magick' })];
+    expect([esquive - sans, langue - sans]).toEqual([0, 20]);
   });
 
   it('« Contrer seul » qui échoue : l’incantation prend le DR du Test opposé', () => {
@@ -402,7 +419,7 @@ describe('#6586 — Contre-sort en étapes : trois voies du jet, un DR (#948)', 
    *  sa rangée après la voie `voie`. */
   function rangeeApres(voie: (id: string) => void): { sl?: number; roll?: number; target: number } {
     const ilyanwe = lanceur('ilyanwe', 'groupe', 40, 21, undefined, [{ talentId: TALENT_LIE, times: 1 }]);
-    ilyanwe.items = [{ uid: 'plastron', kind: 'armor', label: fixtureText('Plastron'), equipped: true, pa: 2, locs: ['corps'], qualities: [], enc: 0 }];
+    poserLInventaire(ilyanwe, [{ uid: 'plastron', kind: 'armor', label: fixtureText('Plastron'), equipped: true, pa: 2, locs: ['corps'], qualities: [], enc: 0 }]);
     ilyanwe.resilience = 1;
     incantationFigee([lanceur('chamane', 'ennemis', 30, 10), ilyanwe, lanceur('berta', 'groupe', 20, 0)], 'chamane', 'berta', { roll: 50, target: 50, sl: 0 });
     contrer(['ilyanwe']);
@@ -416,7 +433,7 @@ describe('#6586 — Contre-sort en étapes : trois voies du jet, un DR (#948)', 
   it('un objet porté ajoute ses DR au jet du Contre-sort (ADE II 21 l.477)', () => {
     const drDuTalisman = (porte: boolean): number => {
       const ilyanwe = lanceur('ilyanwe', 'groupe', 40, 21);
-      ilyanwe.items = [{ ...itemFromTrappingById(TALISMAN, idsDeTest, undefined, undefined, g().catalogue)!, equipped: porte }];
+      poserLInventaire(ilyanwe, [{ ...itemFromTrappingById(TALISMAN, idsDeTest, undefined, undefined, g().catalogue)!, equipped: porte }]);
       incantationFigee([lanceur('chamane', 'ennemis', 30, 10), ilyanwe], 'chamane', 'ilyanwe', { roll: 50, target: 50, sl: 0 });
       contrer(['ilyanwe']);
       declarer('solo');

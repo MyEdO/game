@@ -4,22 +4,20 @@ import type { Jeu } from '../etat';
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
 import type { Cible } from '../../engine/tests';
 import type { Combatant, LigneDeSource } from '../../engine/types';
-import type { FermetureDuJet } from '../../engine/journal';
+import type { FermetureDuJet } from '../../engine/raisonsDuRefus';
 import type { CascadeStep } from '../pendings/cascade';
 import type { ChoixNomme } from '../reglages';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { groupAdvantage } from '../../engine/advantagePool';
-import { entreeDeFait } from '../../engine/faits';
 import { rangeeDeRegle } from '../../engine/reglesChiffrees';
 import { t } from '../../i18n';
 import { garanti } from '../../lib/garanti';
 import { catalogueDu } from '../../engine/catalogueDu';
 import { stepInteraction } from '../interactionDEtape';
 import { activeCombatant } from './arme';
-import { journaliser } from '../combatLog';
 import { libelleDuReglage } from '../libelles';
 import { gesteDuReglage } from '../reglages';
-import { campSpend, spendableAdvantage } from './advantagePool';
+import { campSpend, direAuJournal, spendableAdvantage } from './advantagePool';
 
 const REGLE = 'depenses-d-avantage';
 const RANGEE = 'effort-supplementaire';
@@ -50,7 +48,7 @@ export const sousEffort = (cible: Pick<Cible, 'sources'>): boolean => cible.sour
 export function payerLEffort(get: Get, set: Set, porteur: Combatant, avantage: number): void {
   const prix = campSpend(get, porteur, avantage);
   porteur.sansGainDElan ??= 'test';
-  if (prix) journaliser(get, set, [entreeDeFait(porteur, prix, { entite: { kind: 'regle', id: REGLE } })], 'detail', { actorId: porteur.id });
+  direAuJournal(get, set, porteur, prix, { kind: 'regle', id: REGLE });
 }
 
 /** L'étape courante que l'actif peut aider d'un Effort, et ce que sa réserve lui offre : son propre Test, à son Tour, dé non jeté, en mode

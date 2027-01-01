@@ -8,7 +8,6 @@ import { spawnEnemy } from './monde/spawn';
 import { pickActiveModalKey } from './modalArbiter';
 import { avanceEtapeCascade } from './cascade.testkit';
 import { seedBattleRng } from './battleRng';
-import { parseQualityInstance } from '../data/refFormatLivre';
 import type { Weapon } from '../engine/types';
 import { FLOWS } from './rollFlowSpecs';
 import { VERBES_DE_JET } from './flowVerbs';
@@ -47,7 +46,7 @@ function setup(seed: number, { destabilisante = true } = {}) {
   tireur.pos = { x: 3, y: 8 }; autre.pos = { x: 3, y: 10 };
   const ours = spawnEnemy({ ref: 'ours' }, 'spawn-ours', { x: 4, y: 8 }, sourceDeLaGraine);
   if (destabilisante) {
-    const destab = parseQualityInstance('Déstabilisante');
+    const destab = { id: 'destabilisante' };
     if (!destab) throw new Error('qualité Déstabilisante introuvable');
     ours.weapons = ours.weapons.map((w: Weapon, i: number) => (i === 0 ? { ...w, qualities: [...(w.qualities ?? []), destab] } : w));
   }
@@ -126,9 +125,9 @@ describe('#1765 — une étape hôte de défense n’est prête que sa défense 
   });
 
   it('hors de l’étape de défense, ses gestes sont refusés (`sansJet`) : la fenêtre ne se joue que depuis son étape', () => {
-    // Graine 2, arme sans Déstabilisante : le coup touche, la Déviation se valide, et la défense du maillon
+    // Graine 14, arme sans Déstabilisante : le coup touche, la Déviation se valide, et la défense du maillon
     // suivant est posée quand le curseur est sur l'étape `critique`.
-    const { tireur, ours } = setup(2, { destabilisante: false });
+    const { tireur, ours } = setup(14, { destabilisante: false });
     expect(ouvrirLaDefense(g, banc.setState, ours, tireur, ours.weapons[0], { passe: PASSE }, ours.chargedThisTurn)).toBe(true);
     g().jetLancer('cascade', idDeLaDefense(g()));
     expect(defenseEnCours(g())?.result?.hit).toBe(true);

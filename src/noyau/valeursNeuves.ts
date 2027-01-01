@@ -24,8 +24,8 @@ import {
 } from '../data/schemas/catalogue/semences';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { tableTotale } from '../lib/tableTotale';
-import type { Effect } from '../data/schemas/defs-scenes/effets';
-import { OP_DEFS, triggeredEffectSchema } from '../data/schemas/grammaire/mecanique/opsRecursives';
+import { OP_DEFS } from '../data/schemas/grammaire/mecanique/opsRecursives';
+import { triggeredEffectSchema } from '../data/schemas/grammaire/mecanique/declarationsRecursives';
 import { testFixeDEquipageSchema } from '../data/schemas/grammaire/mecanique/tests';
 import { classeDeProduit } from '../data/schemas/grammaire/produits';
 import { declarationDEnfants, ouverts } from '../data/schemas/grammaire/descente';
@@ -35,7 +35,6 @@ import { estObjet } from '../lib/objet.mjs';
 import type { Condition } from '../engine/flowCore';
 import { terrainsElectifs } from './monde/terrain';
 import { memoByRefDeps } from './monde/sceneMemo';
-import { EFFECT_HANDLERS } from './effets/effets';
 import {
   admetUneListe,
   ariteDuNoeud,
@@ -54,7 +53,6 @@ import {
   type VarianteDuNoeud,
 } from './codex/editFields';
 
-
 /** Règles optionnelles NUMÉRIQUES (`kind: 'param'`) — seules éligibles au terme `{rule}` d'une Formula
  *  (une règle-interrupteur ou un mode n'a pas de valeur à résoudre). Dérivée du registre, jamais listée. */
 const parametresDuCatalogue = memoParIdentite((cat: Catalogue) => collectionDuCatalogue('reglesOptionnelles', cat).filter((r) => r.kind === 'param'));
@@ -66,14 +64,14 @@ export const paramsDeRegle = (cat: Catalogue = catalogueDuProcessus()) => parame
 export type FormulaShape =
   | 'lit' | 'bonus' | 'char' | 'dice' | 'times' | 'rolled' | 'indice' | 'pions' | 'ecartAvantage'
   | 'blessuresInfligees' | 'degatsDuCoup' | 'blessuresMax' | 'blessuresRestantes' | 'misHorsDeCombat' | 'tailleDuNavire' | 'valeurCargaison' | 'bareme' | 'dr' | 'tire' | 'regle' | 'minimum' | 'tranches' | 'somme' | 'peche'
-  | 'corruption' | 'mutations' | 'dosesDuJour' | 'paPortes' | 'paDuBouclier' | 'mouvement' | 'cransDeTaille' | 'niveauDeTalent' | 'tailleDuLieu' | 'presents' | 'mise' | 'standing' | 'etat' | 'surLaCible' | 'reserve';
+  | 'corruption' | 'mutations' | 'dosesDuJour' | 'paPortes' | 'paDuBouclier' | 'mouvement' | 'cransDeTaille' | 'competence' | 'niveauDeTalent' | 'tailleDuLieu' | 'presents' | 'mise' | 'standing' | 'etat' | 'surLaCible' | 'reserve';
 
 /** Forme d'une `Formula` objet, par la clé qui la porte. */
 export const FORME_DE_CLE: Readonly<Record<string, FormulaShape>> = {
   bonusOf: 'bonus', charOf: 'char', dice: 'dice', times: 'times', rolled: 'rolled', indiceOf: 'indice',
   stacks: 'pions', engagedAdvantageGap: 'ecartAvantage', woundsDealt: 'blessuresInfligees', degatsDuCoup: 'degatsDuCoup', blessuresMax: 'blessuresMax', blessuresRestantes: 'blessuresRestantes', misHorsDeCombat: 'misHorsDeCombat',
   tailleDuNavire: 'tailleDuNavire', valeurCargaison: 'valeurCargaison', bareme: 'bareme', dr: 'dr', tire: 'tire',
-  rule: 'regle', reserve: 'reserve', minimum: 'minimum', parTranche: 'tranches', sum: 'somme', sinPoints: 'peche', corruption: 'corruption', mutations: 'mutations', dosesDuJour: 'dosesDuJour', paPortes: 'paPortes', paDuBouclier: 'paDuBouclier', movement: 'mouvement', cransSousLaTaille: 'cransDeTaille', niveauDuTalent: 'niveauDeTalent', tailleDuLieu: 'tailleDuLieu', presents: 'presents', mise: 'mise', standing: 'standing', etat: 'etat', surLaCible: 'surLaCible',
+  rule: 'regle', reserve: 'reserve', minimum: 'minimum', parTranche: 'tranches', sum: 'somme', sinPoints: 'peche', corruption: 'corruption', mutations: 'mutations', dosesDuJour: 'dosesDuJour', paPortes: 'paPortes', paDuBouclier: 'paDuBouclier', movement: 'mouvement', cransSousLaTaille: 'cransDeTaille', skillOf: 'competence', niveauDuTalent: 'niveauDeTalent', tailleDuLieu: 'tailleDuLieu', presents: 'presents', mise: 'mise', standing: 'standing', etat: 'etat', surLaCible: 'surLaCible',
 };
 
 /** Termes CONSTANTS : leur forme est leur valeur, sans champ à saisir. */
@@ -117,6 +115,7 @@ export function formulaForShape(s: FormulaShape, current: FormuleAuPeche | undef
     case 'dosesDuJour': return { dosesDuJour: { id: collectionDuCatalogue('trappings', cat)[0]?.id ?? '' } };
     case 'presents': return { presents: { radiusM: 10 } };
     case 'cransDeTaille': return { cransSousLaTaille: 'monstrueuse' };
+    case 'competence': return { skillOf: { id: collectionDuCatalogue('skills', cat)[0]?.id ?? '' } };
     case 'niveauDeTalent': return { niveauDuTalent: { id: collectionDuCatalogue('talents', cat)[0]?.id ?? '' } };
     // La valeur liée DÉFINIE tire la formule courante (« Vous perdez 2d10 membres d'équipage », MDG 79 l.164).
     case 'tire': return { tire: 'valeur', de: enveloppe };
@@ -168,7 +167,7 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'removeCondition': return { op: 'removeCondition' };
     case 'endPsych': return opPsy.fin('');
     case 'beginPsych': return opPsy.pose('');
-    case 'sbBonus': return { op: 'sbBonus', amount: 1 };
+    case 'bonusMod': return { op: 'bonusMod', characteristic: 'force', amount: 1 };
     case 'castingNumberMod': return { op: 'castingNumberMod', modificateur: { delta: -1, min: 0, source: { book: '', page: 1 } } };
     case 'multiplieLesSorts': return { op: 'multiplieLesSorts', axe: 'portee', facteur: 2 };
     case 'magieSure': return { op: 'magieSure', contre: 'interruption' };
@@ -191,6 +190,7 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'retirerLIvresse': return { op: 'retirerLIvresse' };
     case 'consacrerLeCorps': return { op: 'consacrerLeCorps', domain: { id: '' } };
     case 'sinMod': return { op: 'sinMod', amount: 1 };
+    case 'teinter': return { op: 'teinter', slot: 'cheveux', couleur: { id: '' } };
     case 'penitenceAchevee': return { op: 'penitenceAchevee' };
     case 'augmentationsPerdues': return { op: 'augmentationsPerdues', skill: { id: '' } };
     case 'difficulteEnversLesFideles': return { op: 'difficulteEnversLesFideles', difficulty: 'tresDifficile' };
@@ -549,11 +549,6 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
       return brouillon;
     }
   }
-}
-
-/** Effet par défaut d'un type — délégué à la FABRIQUE du registre (`EFFECT_HANDLERS[t].make`). */
-export function newEffect(type: Effect['type'], cat: Catalogue = catalogueDuProcessus()): Effect {
-  return EFFECT_HANDLERS[type].make(cat);
 }
 
 /** La valeur NEUVE du nœud de schéma `noeud` : d'un champ à choix, sa première valeur (`choixDuNoeud`) ; d'un objet,

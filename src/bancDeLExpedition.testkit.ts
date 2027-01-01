@@ -20,7 +20,8 @@ import { avecLesTables } from './noyau/noyau.testkit';
 import { tablesDuJeu } from './noyau/tablesDuJeu';
 import { lancementDuProjet } from './noyau/lancementDeScenario';
 import { emptyNarratif } from './noyau/monde/campaignNarratif';
-import { lireSave, snapshotSave, type SaveGame } from './noyau/persistance/save';
+import { lireSave, snapshotSave } from './noyau/persistance/save';
+import { type SaveGame } from './noyau/persistance/formeDeLaSave';
 import { placesOffertes } from './noyau/creation/engagement';
 import { engage, metierDeLEngage } from './noyau/creation/engagement.testkit';
 import { COMPTOIR, FOUILLES, RANGEES, poserLaTableDesSites, poserLesRangees } from './noyau/sites.testkit';
@@ -52,7 +53,7 @@ const BATAILLE = {
  *  MyEdO/game#7127 */
 export function poserLeBancDeLExpedition(
   livre: Readonly<Record<string, readonly unknown[]>> = {},
-  { gardes = true, changer = (documents) => documents }: { gardes?: boolean; changer?: (documents: Record<string, unknown>) => Record<string, unknown> } = {},
+  { gardes = true, factions = [], changer = (documents) => documents }: { gardes?: boolean; factions?: readonly unknown[]; changer?: (documents: Record<string, unknown>) => Record<string, unknown> } = {},
 ): void {
   poserLaTableDesSites(gardes);
   poserLesRangees((rangees) => rangees.map((r) => {
@@ -63,7 +64,7 @@ export function poserLeBancDeLExpedition(
   let bibliotheque: ReturnType<typeof bibliothequeDeLHote>;
   beforeAll(() => {
     bibliotheque = bibliothequeDeLHote();
-    remplacerLaBibliotheque(changer({ ...BIBLIOTHEQUE, 'factions.json': FACTIONS_DU_BANC, 'mass-battle.json': BATAILLE, ...livreAugmente(BIBLIOTHEQUE, livre) }));
+    remplacerLaBibliotheque(changer({ ...BIBLIOTHEQUE, 'factions.json': [...FACTIONS_DU_BANC, ...factions], 'mass-battle.json': BATAILLE, ...livreAugmente(BIBLIOTHEQUE, livre) }));
   });
   afterAll(() => remplacerLaBibliotheque(bibliotheque));
 }

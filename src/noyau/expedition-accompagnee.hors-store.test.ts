@@ -16,13 +16,14 @@ import type { ResultatDeLAppel } from './index';
 import { ouvrirLaRencontre, rendreLaRencontreJouee } from '../hote/tour';
 import { jouerLeCombat } from '../hote/combat';
 import { choisirSansJoueur, jouerLesGestesAttendus } from '../hote/rencontre';
-import { projeter, PROJECTION_SANS_BORNE } from '../hote/projection';
+import { projeter } from '../hote/projection';
+import { PROJECTION_SANS_BORNE } from '../hote/formesDeLaProjection';
 import { joursParSemaine, MINUTES_PER_DAY } from '../engine/clock';
 import { GUILDE, LIGUE } from '../engine/factionsDeTest.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { tenantDe } from '../engine/factions';
 import type { FaitDuTour } from '../engine/journal';
-import { evalCondition } from '../engine/flowCore';
+import { evalCondition } from '../engine/conditionsDuFlux';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { poserLeDataset } from '../data/datasetDeTest.testkit';
 import { buildScene } from './mapSpec';
@@ -47,6 +48,7 @@ import { defricheurs, jeuAccompagne, lancer, leFait, objets, poserLeBancDeLExped
 import { COMBAT_DE_ROUTE, REGLAGE, jouerLesOps, poserSous } from './tourDeCampagne.testkit';
 import { avecSesReprises, draineLeTour } from '../tourAuSiege.testkit';
 import type { WorldMap } from './worldMap';
+import { refermer } from './stateFields';
 
 /** La garde, assez faible pour tomber sous les deux livres de règles : ces cas jugent ce que sa défaite ouvre. */
 const LIVRE_DE_LA_GARDE = livreDeLaBete({ endurance: 10, B: 1 });
@@ -582,7 +584,7 @@ describe('l’expédition qu’un siège accompagne se joue en scène, une seule
         draineCascade(() => d.partie.etat());
         envoyerAuSiege(d, 'affronterLaGarde', FOUILLES.poursuite);
         const battle = d.partie.etat().battle!;
-        garanti(jeuBranche(), 'jeu', 'partie branchée').set({ battle: { ...battle, over: { groupe: over } }, pendingCascade: null });
+        garanti(jeuBranche(), 'jeu', 'partie branchée').set({ battle: { ...battle, over: { groupe: over } }, ...refermer('pendingCascade') });
         envoyerAuSiege(d, 'fenetreFermer', over);
         expect(poursuitesEnVue(d.partie.etat()).map((p) => p.activite)).toEqual(restent);
         return null;

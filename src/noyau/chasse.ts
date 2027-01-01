@@ -21,8 +21,9 @@ import type { TestDe } from '../engine/ruleRefs';
 import { avecLeDelit, rangDeGravite, sansMandat } from '../engine/justice';
 import { testDeRegle } from '../engine/reglesChiffrees';
 import { catalogueDu } from '../engine/catalogueDu';
-import { reecrireFlow } from '../engine/flowCore';
-import { attackTestOf, combatValue } from '../engine/combat';
+import { groupePoursuivant } from '../engine/weaponGroup';
+import { reecrireFlow } from '../engine/marcheDuFlux';
+import { attackTestOf, combatValue } from '../engine/modeDeCombat';
 import { testValue, type TestDesigne } from '../engine/skills';
 import { formatMoney, fromBrass } from '../engine/money';
 import { nomDe } from '../engine/nom';
@@ -34,7 +35,7 @@ import { derivedStake } from '../data/schemas/catalogue/enjeuDeCascade';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { garanti } from '../lib/garanti';
 import { t } from '../i18n';
-import { issueOpposee } from './cascade';
+import { issueOpposee } from './jetDeLEtape';
 import { cloturer, comptePorteursDeSuite } from './effets/suites';
 import { entreesDeLEmission } from './effets/journal';
 import { MAIN_RENDUE } from './effets/marche';
@@ -56,7 +57,8 @@ import { jouerLaRangee } from './rangeesDeTable';
 import { tenuParUnSiege } from './coureurs';
 import { valeursDeLaPoursuite } from '../engine/pursuit';
 import { ouvrirLaPoursuite } from './pursuitFlow';
-import { choiceStep, displayStep, monoStep, openSequence } from './rollSeam';
+import { choiceStep, monoStep, openSequence } from './rollSeam';
+import { displayStep } from './etapesSansTest';
 import { jetSurfaced } from './sieges';
 import { designeLeLieu } from './worldMap';
 
@@ -192,10 +194,10 @@ function refuser(get: Get, set: SetFn, c: Chasse, chasseur: IdDeCompagnie): void
   journaliser(get, c, chasseur, { issue: 'refus' });
 }
 
-/** Le Test du chasseur `h` à la poursuite : Projectiles (Entraves), sous l'arme de ce Groupe qu'il porte, quand il y vaut mieux
- *  que le Test de Mouvement de la règle. DSLF 104 l.19 (maison) */
+/** Le Test du chasseur `h` à la poursuite : celui de l'arme qu'il porte d'un Groupe qui y sert (`groupePoursuivant`), quand il
+ *  y vaut mieux que le Test de Mouvement de la règle. DSLF 104 l.19 (maison) */
 function testDuChasseur(h: Combatant, cat: Catalogue): TestDesigne | undefined {
-  const entrave = h.weapons.find((w) => groupeDeLArme(w, cat) === 'entraves');
+  const entrave = h.weapons.find((w) => groupePoursuivant(groupeDeLArme(w, cat), cat));
   return entrave && combatValue(h, 'distance', entrave, cat) > testValue(h, testDeRegle('poursuite', 'a-pied', cat), undefined, cat)
     ? attackTestOf(h, entrave, 'distance', { cat }) : undefined;
 }

@@ -1,9 +1,9 @@
 import { describe, it, expect } from 'vitest';
 import { footprintChebyshev } from './footprint';
 import { distanceDeCombat } from './lineOfSight';
-import { emptyScene } from './scene';
 import type { Combatant } from '../../engine/types';
 import type { SizeCategory } from '../../engine/size';
+import { emptyScene } from './sceneNeuve';
 
 /**
  * DISTANCE DE COMBAT VERTICALE — `distanceDeCombat(scene, a, b)` = max(distance horizontale d'empreinte,

@@ -6,24 +6,26 @@ import { describe, expect, it } from 'vitest';
 import { catalogueAvec } from '../../data/catalogueAvec.testkit';
 import type { SpellData } from '../../data';
 import type { LivreDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
-import type { AttackResult } from '../../engine/combat';
+import type { AttackResult } from '../../engine/modeDeCombat';
 import { combattantDeTest } from '../../engine/combattantDeTest.testkit';
 import { hasCondition } from '../../engine/conditions';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { itemFromTrappingById } from '../../engine/items/gabarit';
 import { recomputeLoadout } from '../../engine/items/armesDuPorteur';
 import { TOUCHE_DE_TEST } from '../../engine/journal.testkit';
-import { evaluateMissile, type CastResult } from '../../engine/magic';
+import { evaluateMissile } from '../../engine/testDeMagie';
+import { type CastResult } from '../../engine/magic';
 import { drFixe } from '../../engine/tests.testkit';
 import type { Combatant, Weapon } from '../../engine/types';
 import { ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { avanceEtapeCascade } from '../cascade.testkit';
 import { applyAttackResult } from './toucheDuCoup';
 import { applyCast } from './resolutionDuSort';
-import type { BattleState } from '../etat';
-import { emptyScene } from '../monde/scene';
+import type { BattleState } from '../etatDeBataille';
 import { sortDeTest } from '../sortDeTest.testkit';
 import { PASSE } from '../laissezPasser.testkit';
+import { poserLInventaire } from '../../engine/items/pose';
+import { emptyScene } from '../monde/sceneNeuve';
 
 type Objet = NonNullable<LivreDeTest['trappings.json']>[number];
 const source = { book: 'livre-du-banc', page: 1 };
@@ -51,7 +53,7 @@ const touche = (woundsLost: number): AttackResult => ({
 /** Un héros à 30 Blessures porteur de `trappingId`, face à un ennemi, en combat. */
 function combat(trappingId: string): { banc: Banc; ennemi: Combatant; porteur: () => Combatant } {
   const h = combattantDeTest({ id: 'h', label: 'Hans', camp: 'groupe', fate: 0, pos: { x: 1, y: 0 }, wounds: { max: 30, current: 30 } as Combatant['wounds'] });
-  h.items = [{ ...itemFromTrappingById(trappingId, idsDeTest, undefined, undefined, catalogue)!, uid: trappingId, equipped: true }];
+  poserLInventaire(h, [{ ...itemFromTrappingById(trappingId, idsDeTest, undefined, undefined, catalogue)!, uid: trappingId, equipped: true }]);
   recomputeLoadout(h, catalogue);
   const ennemi = combattantDeTest({ id: 'e', label: 'Orque', camp: 'ennemis', fate: 0, pos: { x: 0, y: 0 } });
   const order = ['h', 'e'];

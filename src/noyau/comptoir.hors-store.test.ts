@@ -9,14 +9,16 @@ import { unitIdsOfKind } from '../engine/articles';
 import { bourseBrass, withBourseMoney } from '../engine/bourse';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { groupsFor } from '../engine/groups';
 import { totalEncumbrance } from '../engine/items/charge';
 import { fromBrass, toBrass } from '../engine/money';
+import { garanti } from '../lib/garanti';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
 import { essaisDeLArticle, objetAuComptoir, uniteAuComptoir } from './comptoirEnVue';
 import { ID_DE_LA_COMPAGNIE_DU_GROUPE } from './compagnies';
 import { interludeEnVue } from './interludeEnVue';
-import { lignesDAchat, type MerchantState } from './merchantFlow';
+import { lignesDAchat, type MerchantState, destinatairesDesAchats } from './etalDuMarchand';
 
 const FUSIL = 'long-fusil-d-hochland';
 const etal = (stock: MerchantState['stock']): MerchantState => ({
@@ -48,6 +50,13 @@ describe('un achat nommé', () => {
     expect(lui(banc, 'bern').loadouts!.some((l) => l.main === epee.uid)).toBe(true);
     expect(lui(banc, 'anna').items!.find((i) => i.trappingId === 'heaume-ouvert')!.equipped).toBe(true);
     expect(banc.getState().merchant!.stock).toEqual([{ id: 'epee', qty: 1 }, { id: 'heaume-ouvert', qty: 0 }]);
+  });
+
+  it('ne se destine pas à un animal de la bande', () => {
+    const banc = comptoir([{ id: 'heaume-ouvert', qty: 1 }]);
+    banc.setState((s) => ({ party: [...s.party, { ...membre('fidele'), groups: groupsFor({ creature: garanti(entreeDe('creatures', 'chien', banc.getState().catalogue), 'chien', 'créature') }, banc.getState().catalogue) }] }));
+    const s = banc.getState();
+    expect(destinatairesDesAchats(s, s.merchant!, s.catalogue).map((h) => h.id)).toEqual(['anna', 'bern']);
   });
 
   it('sans destinataire, reste à répartir', () => {

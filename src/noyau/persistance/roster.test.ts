@@ -8,7 +8,8 @@ import { ecrireLeRoster, idDeRosterDuHeros, lireLeRoster, rosterAvecLeHeros, ros
 import { FORMAT_EXPORT_HEROS, FORMAT_ROSTER } from './formats.generated';
 import { ciblePsy } from '../../engine/psych/ciblage';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
-import { buildHero, newDraft, withCareer, withSpecies } from '../creation/brouillon';
+import { buildHero } from '../creation/choixDuBrouillon';
+import { newDraft, withCareer, withSpecies } from '../creation/tiragesDuBrouillon';
 import { avecLePhysique, brouillonAuxJets } from '../creation/remplir.testkit';
 import { brouillonComplet } from '../creation/engagement.testkit';
 

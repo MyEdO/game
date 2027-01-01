@@ -26,14 +26,9 @@ import type { Get, Set as SetFn } from './flowTypes';
 import type { Combatant, EffectSource, ItemInstance, Weapon, HitLocation } from '../engine/types';
 import { catalogueDu } from '../engine/catalogueDu';
 import { estNavire, isVehicle } from '../engine/coque';
-import {
-  degatsAuDR,
-  enJet,
-  rangeBandId,
-  woundsFromHit,
-  coupSansJet,
-  colonnesDeLaGarde,
-} from '../engine/combat';
+import { degatsAuDR, enJet, coupSansJet } from '../engine/toucheResolue';
+import { rangeBandId } from '../engine/modificateursDAttaque';
+import { woundsFromHit } from '../engine/combat';
 import { immuniteAuCoup } from '../engine/immunites';
 import {
   estJete,
@@ -46,7 +41,7 @@ import { carreDeLaDistanceAuSegment } from '../geometry/contour';
 import { debordDuCorps, rayonDuCorps } from './monde/footprint';
 import { memeNiveau } from './monde/espaceDeLaScene';
 import { reactionDe } from './combatManeuvers';
-import { resoudreOppositionDeCascade } from './cascade';
+import { resoudreOppositionDeCascade } from './jetDeLEtape';
 import { conditionsTenues } from './soldeDuJet';
 import { touchActors } from './combatOrParty';
 import { actorIn, inBattleId } from './monde/combatants';
@@ -64,7 +59,7 @@ import { porteeEnCases, rayonDuDisque } from '../engine/grid';
 import type { Scene } from './monde/scene';
 import { cibleDegagee, makeLosMemo, pointDeVueDe } from './monde/lineOfSight';
 import { type IssueDeTest } from '../engine/issueDeTest';
-import { isOutOfAction } from '../engine/conditions';
+import { isOutOfAction } from '../engine/poseDesEtats';
 import { crochetsDeBlessure } from './combat/perteHorsCoup';
 import { tableDeLaCoque } from '../engine/shipBuild';
 import { findTableEntry, tableOuverte } from '../engine/tables';
@@ -74,7 +69,7 @@ import { combatantsWithinRadius } from './monde/combatGeometry';
 import { stationTenue } from './monde/shipPostes';
 import type { LaissezPasser } from '../engine/actesReconnus';
 import { voileDuLieu } from './meteoDuLieu';
-import { jouerLAgression } from './triggeredEffects';
+import { jouerLAgression } from './declenchement';
 import { discTiles } from './monde/zones';
 import { detruireLesHordes } from './combat/vortex';
 import type { Pt } from './monde/path';
@@ -186,14 +181,12 @@ function prendreDansLeJet(get: Get, set: SetFn, hit: AreaHit, prises: readonly C
   const cat = get().catalogue;
   const { attacker, weapon } = hit;
   const adverse = { aT: attaque, attackerName: nomDe(attacker), attackerLabel: dataLabel(weapon.label) };
-  const reactions = prises.filter(({ id }) => !compares.has(id)).map((cible) => ({ cible, reaction: reactionDe(cible, 'esquive', cat, get().battle?.combatants ?? []) }));
-  const porteurs = reactions.flatMap(({ cible, reaction }) => (reaction ? [{ actor: cible, test: reaction.teste }] : []));
-  if (porteurs.length) {
-    const whenHolds = conditionsTenues(get());
+  const reactions = prises.filter(({ id }) => !compares.has(id)).map((cible) => ({ cible, reaction: reactionDe(get(), attacker, cible, 'esquive') }));
+  const rows = reactions.flatMap(({ cible, reaction }) => (reaction ? [{ id: cible.id, result: null, enDefense: true as const, label: reaction.libelle, teste: reaction.teste, ...reaction.ligne }] : []));
+  if (rows.length) {
     pushBand(get, set, (index) => ({
       id: `esquiveDuJet-${attacker.id}-${index}`, kind: 'esquiveDuJet', label: adverse.attackerLabel,
-      stake: combatStakeRef('esquive-du-jet', {}, cat), difficulty: 'intermediaire',
-      porteurs: porteurs.map(({ actor, test }) => ({ actor, ligne: { test, whenHolds, combat: { kind: 'test' }, ...colonnesDeLaGarde(actor, test, cat) } })),
+      stake: combatStakeRef('esquive-du-jet', {}, cat), rows,
       meta: {
         opposed: { ...adverse, attackerId: attacker.id },
         esquiveDuJet: { attaquantId: attacker.id, arme: structuredClone(weapon), jet: hit.jet, location: hit.location, qualite, issue: hit.issue },

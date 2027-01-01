@@ -1,4 +1,5 @@
 /** Les effets et leurs tests en mots. */
+import type { PhenomenonScope } from '../../../data/schemas/catalogue/arcanePhenomena';
 import {
   type CoutDuChoix,
   type PartDeLEntreprise,
@@ -12,7 +13,8 @@ import { INDICE_TEMPLATE } from '../../../engine/indiceDeLInstance';
 import { accorder, deElide, enTete, pluriel, t } from '../../../i18n';
 import { libelleDElan } from '../../../engine/elan';
 import { type Flow, libelleEffet } from '../../../data/schemas/defs-scenes/effets';
-import { type EffectOp, type FlowTest, avecLArgument, optionDOffice } from '../../../engine/flowCore';
+import { type EffectOp, type FlowTest, optionDOffice } from '../../../engine/flowCore';
+import { avecLArgument } from '../../../engine/marcheDuFlux';
 import { catalogueDuProcessus } from '../../../data/catalogueDuProcessus';
 import { groupesLabel, refLabel, testSkillLabel } from '../../../data/schemas/catalogue/libelles';
 import { avecSigne } from '../../../lib/avecSigne';
@@ -20,7 +22,6 @@ import { CHAR_LABELS, DIFFICULTE_PAR_DEFAUT, type Difficulty, libelleDeDifficult
 import type { PassifDInversion } from '../../../data/schemas/grammaire/mecanique/typesDesOps';
 import { libelleDeValeur } from '../../../data/schemas/grammaire/meta';
 import { contexteDeTestSchema } from '../../../data/schemas/grammaire/valeurs/enums';
-import type { PhenomenonScope } from '../../../data/arcanePhenomena';
 import type { CastingNumberMod, CastingNumberScope } from '../../../engine/castingNumber';
 import { assertNever, deFormule, humanizeFormula, montantEnMonnaie, plural } from './nombres';
 import type { EtatDeclare } from '../../../data/schemas/defs-scenes/formes-d-etat';
@@ -122,7 +123,7 @@ export function difficulteDuJet({ difficulty, difficultyBy, ou }: Pick<FlowTest,
 }
 
 /** Ce qu'un nœud `test` ajoute au nom de son Test : sa Difficulté (`difficulteDuJet`), l'auteur qui le jette (`jeteur`) et la valeur
- *  qu'il compte (`valeur`), la monture qui le peut (`parLaMonture`), ceux du bord qui le font (`parLeBord`), la valeur de son adversaire et ce que porte son opposition, le DR
+ *  qu'il compte (`valeur`), la monture qui le peut (`parLaMonture`), ceux du bord qui le font (`parLeBord`), la valeur de son adversaire, qui s'oppose (`face`) et ce que porte son opposition, le DR
  *  exigé (`requireSL`), l'Incantation à battre (`contre`), le dé qu'il vaut sans jet (`deImpose`) et l'État dont
  *  chaque pion le refait (`parPion`). #7491 ; TOS 28 l.107 */
 export const precisionsDuJet = (test: Pick<FlowTest, 'difficulty' | 'difficultyBy' | 'ou' | 'jeteur' | 'parLaMonture' | 'parLeBord' | 'value' | 'opposed' | 'drRequis' | 'contre' | 'deImpose' | 'parPion'>, etats: readonly EtatDeclare[], cat: Catalogue): string => {
@@ -134,6 +135,7 @@ export const precisionsDuJet = (test: Pick<FlowTest, 'difficulty' | 'difficultyB
     parLeBord ? t('codex.flow.jetDuBord') : '',
     valeur ? t('codex.flow.jetDeValeur', { n: valeur }) : '',
     opposed?.value ? t('codex.flow.jetContreValeur', { n: opposed.value }) : '',
+    opposed?.face ? t(`codex.flow.jetFace.${opposed.face}`) : '',
     requireSL ? t('codex.flow.jetAuDR', { n: requireSL }) : '',
     contre ? t('codex.flow.contreLIncantation') : '',
     opposed?.drDeLAttaquant !== undefined ? t('codex.flow.drDeLAttaquant', { n: humanizeFormula(opposed.drDeLAttaquant, cat) }) : '',
@@ -168,7 +170,7 @@ export function humanizeFlow(f: Flow, etats: readonly EtatDeclare[], cat: Catalo
     case 'effet': {
       const e = f.effet;
       if (e.type === 'ops') return `${e.ops.map((op) => humanizeOp(op, cat)).filter(Boolean).join(' ; ')}${dureeDeLaFeuille(e, cat)}`;
-      return libelleEffet(e.type);
+      return e.type === 'setFlag' ? '' : libelleEffet(e.type);
     }
     case 'sequence': return f.etapes.map((s) => humanizeFlow(s, etats, cat)).filter(Boolean).join(' ; ');
     case 'si': {

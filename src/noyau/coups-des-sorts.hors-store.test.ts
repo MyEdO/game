@@ -19,16 +19,16 @@ import { lesDesA } from './battleRng.testkit';
 import { draineCascade } from './cascade.testkit';
 import { castCommitZone } from './combat/lancement';
 import { checkBattleOver, constaterLesMisesHorsDeCombat } from './combat/finDeCombat';
-import { cliquerSurLeCombattant } from './combatOrParty';
+import { cliquerSurLeCombattant } from './combatOrParty.testkit';
 import { actionDePlusOfferte } from './endTurnGuard';
-import type { BattleState } from './etat';
+import type { BattleState } from './etatDeBataille';
 import { mountMovement } from './mount';
-import { expectedSpellOutput } from './monde/aiSpellValue';
+import { expectedSpellOutput } from './monde/pesees';
 import { actorIn } from './monde/combatants';
-import { emptyScene } from './monde/scene';
 import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
 import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';
 import { incantationEnCours } from './etapeDIncantation';
+import { emptyScene } from './monde/sceneNeuve';
 
 const DR = 7;
 const BFM = 4;
@@ -248,5 +248,14 @@ describe('Mourir d’une Caractéristique à 0 (LRCC 23 l.301)', () => {
     const c = qui('cible');
     expect([!!c.dead, c.characteristics.endurance]).toEqual(attendu);
     if (!c.dead) expect([c.fate, c.wounds.current, !!c.outOfRencontre]).toEqual([0, 0, false]);
+  });
+
+  it('sans Caractéristique, il ne reste que les Blessures dites, et l’on est debout (EDO 51 l.52)', () => {
+    const { banc, qui } = auCombat({ id: 'cible', x: 5, plus: { camp: 'groupe', fate: 1 } }), { endurance } = qui('cible').characteristics;
+    jouer(banc, qui('cible'), { op: 'kill', survie: { blessures: 1 } });
+    checkBattleOver(banc.getState, banc.setState);
+    banc.getState().fenetreChoisir('destin', 'issue', 'survivre');
+    const c = qui('cible');
+    expect([!!c.dead, c.fate, c.wounds.current, c.characteristics.endurance, c.conditions]).toEqual([false, 0, 1, endurance, []]);
   });
 });

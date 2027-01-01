@@ -4,21 +4,27 @@
  * (`compagnieDuGroupe`). Un héros n'a qu'une place : `party`, une réserve ou une geôle (`placeDuHeros`).
  */
 import type { Combatant } from '../engine/types';
-import type { Designe, RaisonDuRefus } from '../engine/journal';
+import { sansMaterielDeCamp } from '../engine/exposure';
+import type { Designe } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import type { Possession } from '../engine/possession';
-import type { Compagnie, Detenu, Jeu, MembreDeLaReserve, Objective, PorteurDObjectif, EtatObserve } from './etat';
+import type { Compagnie, Jeu, EtatObserve } from './etat';
+import type { Detenu, MembreDeLaReserve } from './etatDesCompagnies';
+import type { Objective, PorteurDObjectif } from './etatDeBataille';
 import type { Set } from './flowTypes';
 import type { IdDeCompagnie, IdDeHerosPlace } from './designations';
 import { PARTICIPANT_LOCAL, type IdParticipantDeCampagne } from './participantsDeCampagne';
 import { cleDuNoeud, type RefDeLieu } from '../data/schemas/grammaire/lieu';
 import type { Id } from '../data/schemas/grammaire/ref';
+import type { TrappingRef } from '../data/schemas/grammaire/reference';
 import type { IdDeLieu } from '../lib/idDeLieu';
+import type { TailleDeMenace } from './profilsDeCompagnie';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { isNamed } from '../data/schemas/catalogue/porteurs';
 import { lieuDeLaFaction, noeudDe, relationsDe, tenantDe } from '../engine/factions';
 import { nombreDHommes } from '../engine/effectifs';
 import type { Tenant } from '../data/schemas/grammaire/faction';
-import { isOutOfAction } from '../engine/conditions';
+import { isOutOfAction } from '../engine/poseDesEtats';
 import { refusDeRecuperation } from '../engine/rest';
 import { catalogueDu } from '../engine/catalogueDu';
 import { conscienceDe } from '../engine/gages';
@@ -62,6 +68,11 @@ export interface CampsDeLaRencontre {
 /** La compagnie d'id `id` de `s`. */
 export const compagnieParId = (s: Pick<Jeu, 'compagnies'>, id: IdDeCompagnie): Compagnie | undefined =>
   s.compagnies.find((c) => c.id === id);
+
+/** Le sac de couchage qu'apporte la recrue `h` d'une compagnie de l'IA, au cœur où qui dort dehors sans rien s'épuise
+ *  (`campSchema`) : aucun sous un autre cœur, ni à qui a déjà son couchage. Valeur maison MyEdO/game#6362. CRB 030 l.31 */
+export const couchageDeLaRecrue = (s: Pick<Jeu, 'compagnies'>, id: IdDeCompagnie, h: Combatant, cat: Catalogue): TrappingRef[] =>
+  (compagnieParId(s, id)?.pilotage !== undefined && entreeDe('regles', 'camper', cat)?.camp?.materielCompense && sansMaterielDeCamp([h]).length ? [{ id: 'sac-de-couchage' }] : []);
 
 /** Ce qui retient tout geste au tour de campagne : un combat, ou une rencontre révélée ; `null` : rien. PUR. */
 export const refusDuTourRetenu = (s: Pick<Jeu, 'battle' | 'tourDeCampagne'>): RaisonDuRefus | null =>
@@ -222,6 +233,10 @@ export function leveeAuPlafond(s: Jeu, faction: Id<'faction'>): boolean {
  *  Lu par le repli du tour de campagne. LDB 18 l.336 ; MyEdO/game#6112 */
 export const membresARefaire = (s: EtatDesCompagnies & { readonly catalogue?: Catalogue }, id: IdDeCompagnie): Combatant[] =>
   effectifDeLaCompagnie(s, id).filter((h) => !h.dead && isOutOfAction(h, catalogueDu(s)) && refusDeRecuperation(h, catalogueDu(s)) === 'prive');
+
+/** La taille de la menace qu'est la compagnie `c` (`ProfilDeCompagnie.menace`), `undefined` : elle n'en est pas une. PUR. MyEdO/game#5215 */
+export const menaceDe = (s: Pick<Jeu, 'profilsDeCompagnie'>, c: Compagnie | undefined): TailleDeMenace | undefined =>
+  (c?.pilotage ? s.profilsDeCompagnie[c.pilotage.profil]?.menace : undefined);
 
 /** La compagnie `id` a-t-elle un des siens prisonnier de guerre : elle l'attend. PUR. MyEdO/game#7707 */
 export const aDesCaptifs = (s: Pick<Jeu, 'detenus'>, id: IdDeCompagnie): boolean => s.detenus.some((d) => estDetention(d) && d.captif !== undefined && d.compagnie === id && !d.heros.dead);
@@ -478,6 +493,12 @@ export const hommesDeMainDe = (s: EtatDesPlaces, patron: string): Combatant[] =>
 /** La compagnie d'une place : celle de la réserve, celle d'où vient un détenu, celle du groupe pour un engagé. */
 export const compagnieDeLaPlace = (s: Pick<Jeu, 'compagnieDuGroupe'>, place: PlaceDuHeros): IdDeCompagnie =>
   (place.ou === 'groupe' ? s.compagnieDuGroupe : place.compagnie);
+
+/** Le combattant `id` est-il d'une menace (`menaceDe`). PUR. MyEdO/game#5215 */
+export function estDUneMenace(s: EtatDesPlaces & Pick<Jeu, 'compagnieDuGroupe' | 'profilsDeCompagnie'>, id: string): boolean {
+  const place = placeDuHeros(s, id);
+  return place !== undefined && menaceDe(s, compagnieParId(s, compagnieDeLaPlace(s, place))) !== undefined;
+}
 
 /** La compagnie qui tient le héros d'une place : celle d'où il est détaché (`Combatant.gages`), sinon celle de sa place
  *  (`compagnieDeLaPlace`). Lue par la tenue de l'IA (`compagnieTenante`), le siège (`siegeDe`) et le surfaçage

@@ -10,7 +10,8 @@ import { catalogueAvec, sourceDuCoeur } from '../data/catalogueAvec.testkit';
 import { idDeFixture } from '../data/idDeFixture.testkit';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import { attackModifiers, rangedDefenseModes } from './combat';
+import { attackModifiers } from './modificateursDAttaque';
+import { rangedDefenseModes } from './toucheResolue';
 import { combattantDeTest } from './combattantDeTest.testkit';
 import { isOffHandEligible } from './items/maniement';
 import { bonusDOpposition, qualityDamageStep } from './qualities/dispatch';
@@ -45,7 +46,7 @@ const FIXTURES: Omit<LivreDeTest, 'regles'> = {
     qualite(DEVASTATRICE, { passive: [{ op: 'weaponDamageMod', mode: 'maxUnits' }] }),
   ],
   'talents.json': [{
-    id: FRAPPE, type: 'talents', label: FRAPPE, max: 1, test: null, desc: 'Talent de fixture.', specs: [], source: sourceDuCoeur('4e'),
+    id: FRAPPE, type: 'talents', label: FRAPPE, max: 1, desc: 'Talent de fixture.', specs: [], source: sourceDuCoeur('4e'),
     combat: { ignoreCalledShotHead: [idDeFixture('quality', ASSOMMANTE)] },
   }],
 };

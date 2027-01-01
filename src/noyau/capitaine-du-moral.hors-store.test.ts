@@ -2,14 +2,14 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { deDeLaPartie, deFixe } from '../engine/dice.testkit';
-import { combatTestPenaltyParts, drPassifs } from '../engine/conditions';
+import { combatTestPenaltyParts, drPassifs } from '../engine/porteeDUnTest';
 import type { Combatant } from '../engine/types';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import { propulsionsDuNavire } from '../engine/shipBuild';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
-import { patchDeLaMiseEnReserve } from './partyFlow';
+import { patchDeLaMiseEnReserve } from './compositionDuGroupe';
 import { shipDefaultRoles } from './shipCrew';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { poserBattleRng } from './battleRng';

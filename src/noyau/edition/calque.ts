@@ -8,7 +8,7 @@
 import { z } from 'zod';
 import '../../lib/zodEnFrancais';
 import type { Scene } from '../monde/scene';
-import { CADRE, auCadre } from '../worldMap';
+import { CADRE, auCadre } from '../routesDuPlan';
 import { FORMAT_CALQUES } from '../persistance/formats.generated';
 import { advanceCalibration, nearestNode, pointDeLImage, type CalibPoint, type CalibProgress } from './calage';
 

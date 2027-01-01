@@ -8,7 +8,7 @@ import { combattantDeTest } from '../../src/engine/combattantDeTest.testkit';
 import { ouvrirLeBanc } from '../../src/noyau/banc.testkit';
 import { rendreLaFiche } from './vue';
 
-const talent = (id: string, passive: object[]) => ({ id, type: 'talents', label: id, source: sourceDuCoeur('4e'), max: 1, test: null, passive });
+const talent = (id: string, passive: object[]) => ({ id, type: 'talents', label: id, source: sourceDuCoeur('4e'), max: 1, passive });
 const cat = catalogueAvec({ 'talents.json': [talent('vif-de-test', [{ op: 'charMod', characteristic: 'initiative', mod: 5 }]), talent('pied-de-test', [{ op: 'moveMod', mod: 1 }])] as never });
 
 it('compte les Talents du porteur au profil et au Mouvement', () => {

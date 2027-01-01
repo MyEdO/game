@@ -1,26 +1,17 @@
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../engine/catalogueDu';
 import { apportsDeLaFiche, type ApportsDuPorteur, type JetDUneFiche, type PartieDuPorteur } from '../engine/apportsDeLaFiche';
-import {
-  jetteDeuxFois,
-  isOutOfAction,
-} from '../engine/conditions';
-import { evalCondition } from '../engine/flowCore';
-import { castInfo, castInfoIsPrayer } from '../engine/magic';
+import { jetteDeuxFois } from '../engine/porteeDUnTest';
+import { isOutOfAction } from '../engine/poseDesEtats';
+import { evalCondition } from '../engine/conditionsDuFlux';
+import { castInfo, castInfoIsPrayer } from '../engine/canauxDeMagie';
 import { effectivelyHostile } from '../engine/relations';
 import { soldeDuTest, sourceDuPassif } from '../engine/reverseToken';
 import { contexteDuTesteur, possesses, type TestDesigne } from '../engine/skills';
 import { prochainTestDOffice } from '../engine/issueDeSeance';
 import type { JugeDesConditions } from '../engine/talentsPossedes';
-import {
-  probabiliteDeReussite,
-  seuilModule,
-  type CadreDuTest,
-  type Cible,
-  type JetDeTest,
-  type LectureDuPorteur,
-  type ModulationDuJet,
-} from '../engine/tests';
+import { probabiliteDeReussite, seuilModule, type ModulationDuJet } from '../engine/probabilitesDeTest';
+import { type CadreDuTest, type Cible, type JetDeTest, type LectureDuPorteur } from '../engine/tests';
 import { passiveMods } from '../engine/trauma';
 import type { Combatant, LigneDeSource, ReverseQuery } from '../engine/types';
 import { accueilDuGroupe } from './accueil';

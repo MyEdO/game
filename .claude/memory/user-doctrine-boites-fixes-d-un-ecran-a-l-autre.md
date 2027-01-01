@@ -1,6 +1,6 @@
 ---
 name: user-doctrine-boites-fixes-d-un-ecran-a-l-autre
-description: "Arbitrage utilisateur ; porteur : .claude/rules/ecrans-de-combat.md, hotes/godot/cibles/propositions/dispositions.md, hotes/godot/cibles/propositions/sources/rendu.js"
+description: "Arbitrage utilisateur ; porteur : .claude/rules/ecrans-de-combat.md"
 metadata:
   type: user
 ---
@@ -10,4 +10,4 @@ metadata:
 **Verbatim (2026-11-19)**, même revue (#4411) : « Rien de pire que des boites qui bougent d un écran à l autre, ce n est pas acceptable »
 **Verbatim (2026-11-19)**, carte de décision du bas d'écran, option choisie : « Bandeau 152 + fenêtre 212 »
 
-Porteur : `.claude/rules/ecrans-de-combat.md`, `hotes/godot/cibles/propositions/dispositions.md`, `hotes/godot/cibles/propositions/sources/rendu.js`
+Porteur : `.claude/rules/ecrans-de-combat.md`

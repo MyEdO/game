@@ -6,7 +6,7 @@ import { entityKindSchema } from '../../data/schemas/grammaire/entiteDeScene';
 import { aUnRoleEnJeu } from '../monde/usable';
 import { libelleDeValeur } from '../../data/schemas/grammaire/meta';
 import type { EntityTool, Sel } from '../sceneEditLecture';
-import { effectZoneArea, effectZoneRect, entityAt, selPos, selRect, ficheDePersonnage } from '../sceneEditLecture';
+import { effectZoneArea, effectZoneRect, entityAt, selRect, ficheDePersonnage } from '../sceneEditLecture';
 import { entreeDe } from '../../data/schemas/catalogue/catalogue';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
@@ -35,7 +35,6 @@ export function borneALaCarte(scene: Scene, p: Pt, jouable: boolean): Pt {
   const r = jouable ? rectJouable(scene) : { x: 0, y: 0, ...scene.dimensions };
   return { x: r.x + clamp(Math.floor(p.x) - r.x, r.w), y: r.y + clamp(Math.floor(p.y) - r.y, r.h) };
 }
-
 
 /** Déplace la sélection vers `to` (entité et point d'entrée bornés par `borneALaCarte`, le reste à la carte). Scene inchangée si sélection invalide. */
 export function moveSel(scene: Scene, sel: Sel, to: Pt, cat: Catalogue = catalogueDuProcessus()): Scene {
@@ -93,12 +92,6 @@ export function moveSel(scene: Scene, sel: Sel, to: Pt, cat: Catalogue = catalog
       }),
     };
   return scene;
-}
-
-/** Décale la sélection de (dx, dy) depuis son ancrage (`selPos`), plafonnée comme `moveSel`. */
-export function nudgeSel(scene: Scene, sel: Sel, dx: number, dy: number, cat: Catalogue = catalogueDuProcessus()): Scene {
-  const p = selPos(scene, sel);
-  return p ? moveSel(scene, sel, { x: p.x + dx, y: p.y + dy }, cat) : scene;
 }
 
 /** Redimensionne le rect de la sélection (trigger/zone repos) : coin NW fixe, coin SE = `to` (≥ NW, clampé). */

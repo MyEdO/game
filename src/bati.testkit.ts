@@ -1,3 +1,4 @@
+/** Les maisons des essais. */
 import { catalogueDuProcessus } from './data/catalogueDuProcessus';
 import { sceneMetresPerTile } from './geometry/grid';
 import { scenarioDeVille } from './scenes/villes/ville';

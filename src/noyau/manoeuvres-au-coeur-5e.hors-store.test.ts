@@ -6,15 +6,15 @@ import { describe, it, expect, afterEach, vi } from 'vitest';
 import { ouvrirLeBanc, JEU_DE_TEST_5E, type Banc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
 import { MELEE, donnerUnTourNeuf, reluDans } from './combatDeTest.testkit';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { apprendre, combatDeLElan, herosDeLElan, DUEL_5E, catalogueDuDuel, FEINTE, INTUITION, RANG } from './elanDuDuel.testkit';
 import { advanceTurn } from './combat/passageDuTour';
 import { runEnemyAI } from './combat/tourDeLIA';
-import { finalizeBattle } from './combat/finDeCombat';
-import { resolveDistraire } from './combatManeuvers';
+import { finalizeBattle } from './combat/victoire';
+import { resolveDistraire } from './battement';
 import { departLibre } from './combat/desengagement';
-import { offresDeLActif } from './actionRegistry';
-import { cliquerSurLeCombattant } from './combatOrParty';
+import { offresDeLActif } from './verbesDeLaBarre';
+import { cliquerSurLeCombattant } from './combatOrParty.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
 import { campGain } from './combat/advantagePool';
 import { avantageDuTest } from '../engine/reverseToken';
@@ -36,7 +36,7 @@ import { idDeLAttaque, lancerLAttaque } from './attaque.testkit';
 /** Le Talent de Distraire de la fixture : sa forme du LDB, et sa variante du cœur 5e. LDB 10 l.362 ; CRB 021 l.199 */
 const DISTRAIRE = 'distraire-de-la-fixture';
 const TALENT_DISTRAIRE = {
-  id: DISTRAIRE, type: 'talents', label: 'Distraire de la fixture', desc: 'Texte.', source: { book: 'livre-de-base', page: 1 }, max: 1, test: null,
+  id: DISTRAIRE, type: 'talents', label: 'Distraire de la fixture', desc: 'Texte.', source: { book: 'livre-de-base', page: 1 }, max: 1,
   combat: { distraire: { tests: [{ id: 'athletisme' }], contre: { id: 'calme' } } },
   effects: [{ trigger: 'onDistraction', on: 'victime', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'effetDurable', effet: 'distrait', durationRounds: 2, finDeRencontre: true }] } } }],
   variants: [{
@@ -160,7 +160,7 @@ describe('Distract, Feint et Drilled au cœur 5e', () => {
       expect(offre(H, 'distraire')?.gate.ok, 'à 3 cases').toBe(false);
     });
 
-    it('au cœur 4e, la forme du LDB : Athlétisme contre Calme, l’effet jusqu’à la fin du prochain Round, l’Avantage gardé (LDB 10 l.362)', () => {
+    it('au cœur 4e, la forme du LDB : Athlétisme contre Calme, l’effet jusqu’à la fin du prochain Round, l’Avantage au vainqueur (LDB 10 l.362 ; LDB 14 l.206, l.217)', () => {
       const { H: [H], E: [E] } = combat([herosDeLElan()], 1, DISTRAIRE_4E);
       apprendre(vif(H), DISTRAIRE);
       poserLElan(vif(E), 1);
@@ -170,11 +170,11 @@ describe('Distract, Feint et Drilled au cœur 5e', () => {
       expect([etape()?.teste, etape()?.meta?.opposed?.test], 'Athlétisme contre Calme').toEqual([{ skill: { id: 'athletisme' } }, { skill: { id: 'calme' } }]);
       banc.getState().jetLancer('cascade', etape()!.id);
       banc.getState().jetValider('cascade');
-      expect([distrait(E)?.duration, distrait(E)?.source, elanDe(vif(E))]).toEqual([{ scale: 'rounds', left: 2 }, { kind: 'talent', id: DISTRAIRE }, 1]);
+      expect([distrait(E)?.duration, distrait(E)?.source, elanDe(vif(E))]).toEqual([{ scale: 'rounds', left: 2 }, { kind: 'talent', id: DISTRAIRE }, 0]);
     });
 
-    it('au cœur 4e sous l’Avantage de groupe, l’op `spendAdvantage` d’un Talent déclenché par le Distraire vide la réserve du camp de la cible (AA 84 l.29)', () => {
-      const depense = { id: 'depense-de-test', type: 'talents', label: 'Dépense de test', source: { book: 'livre-de-base', page: 1 }, max: 1, test: null,
+    it('au cœur 4e sous l’Avantage de groupe, l’op `spendAdvantage` d’un Talent déclenché par le Distraire vide la réserve du camp de la cible (AA 84 l.24, l.29)', () => {
+      const depense = { id: 'depense-de-test', type: 'talents', label: 'Dépense de test', source: { book: 'livre-de-base', page: 1 }, max: 1,
         effects: [{ trigger: 'onDistraction', on: 'victime', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'spendAdvantage' }] } } }] };
       const cat = catalogueDuDistraire({ regles: { 'combat-aa-avantage-groupe': true } }, depense);
       const { H: [H], E: [E] } = combat([herosDeLElan()], 1, cat);
@@ -182,7 +182,7 @@ describe('Distract, Feint et Drilled au cœur 5e', () => {
       apprendre(vif(H), depense.id);
       banc.setState({ battle: { ...banc.getState().battle!, advantagePools: { groupe: 1, ennemis: 2 } } });
       distraire(E, true);
-      expect([!!distrait(E), banc.getState().battle!.advantagePools]).toEqual([true, { groupe: 1, ennemis: 0 }]);
+      expect([!!distrait(E), banc.getState().battle!.advantagePools]).toEqual([true, { groupe: 2, ennemis: 0 }]);
     });
 
     it('au cœur 4e, le héros distrait sort du combat sans l’effet (LDB 10 l.362)', () => {

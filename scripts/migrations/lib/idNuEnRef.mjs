@@ -17,7 +17,7 @@
  * catalogue, cible renommée sans destination ou à plusieurs, clé de destination déjà posée, compte de gestes ≠
  * `cardinal` ou ≠ `parPorteur`.
  * FORMATAGE : `serializeDataset` (`src/data/schemas/serialize.ts`) ; un projet (`type: 'projet'`), la forme
- * dépôt de `texteDuDepot` (`src/noyau/worldMap.ts`).
+ * dépôt de `texteDuDepot` (`src/noyau/documentDeProjet.ts`).
  */
 /**
  * @typedef {{ collection: string, ouvreur?: string }} CibleLocale

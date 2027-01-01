@@ -11,10 +11,10 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { siegesRequis, quorumAtteint, withActingSeat } from './netOwnership';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import type { BattleState } from './etat';
-import { emptyScene } from './monde/scene';
+import type { BattleState } from './etatDeBataille';
 import { createHero } from '../engine/character';
 import type { Combatant } from '../engine/types';
+import { emptyScene } from './monde/sceneNeuve';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });

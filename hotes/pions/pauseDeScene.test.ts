@@ -32,7 +32,7 @@ function pause(page: PageDeLaPause, { ecrits = [], aJour = true, refus = null }:
   document.body.replaceChildren(place);
   const reprendre = vi.fn(), fermer = vi.fn(() => ouverte!.clore()), aLaPage = vi.fn();
   document.body.addEventListener('click', aLaPage);
-  const garde = gardeDeLaPartie(stockage, JEU, { refus, aJour, auJourLeJour: false, sauver: () => sauver('2026-12-27T01:00:00.000Z'), reprendre });
+  const garde = gardeDeLaPartie(stockage, JEU, { refus, aJour, auJourLeJour: false, catalogue: partie.etat().catalogue, sauver: () => sauver('2026-12-27T01:00:00.000Z'), reprendre });
   ouverte = ouvrirLaPauseDeScene(place, page, {
     menu: () => ({ partie: { sous: 'Le camp', niveau: null, bourse: null, garde, reglesDuJeu: {}, catalogue: partie.etat().catalogue, sortie: { nom: 'Partir', touche: 'T', attrs: 'data-jeu=\'{"quitter":true}\'', precision: null } }, raccourcis: [], reglages: () => reglagesEnScene(stockage, JEU, null) }),
     dessins, fermer, regler: (r) => { jouerUnReglage(stockage, JEU, r, null); },
@@ -50,7 +50,7 @@ describe('le menu de la partie en scène', () => {
     expect([lue(1)?.savedAt, lue(2)?.savedAt]).toEqual(['2026-12-21T20:00:00.000Z', '2026-12-27T01:00:00.000Z']);
     expect(place.querySelector('.gs-demande')).toBeNull();
     expect(place.querySelector<HTMLElement>('[data-sauvegarde][aria-pressed="true"]')!.dataset.sauvegarde).toBe('2');
-    expect(texte()).toContain('C’est gardé');
+    expect(texte()).toContain('Partie sauvegardée');
   });
 
   it('ses places prises, demande une fois avant de remplacer la plus ancienne ; Échap n’en touche aucune', () => {
@@ -95,7 +95,7 @@ describe('le menu de la partie en scène', () => {
 
   it('tient « Signaler un problème » dans sa liste et laisse à la page ce qui la quitte', () => {
     const { place, presser, aLaPage } = pause('menu');
-    expect([...place.querySelectorAll('.gs-au-menu b')].map((b) => b.textContent)).toEqual(['Garder ce moment', 'Options', 'Signaler un problème', 'Partir']);
+    expect([...place.querySelectorAll('.gs-au-menu b')].map((b) => b.textContent)).toEqual(['Sauvegarder', 'Options', 'Signaler un problème', 'Partir']);
     presser('[data-pause="options"]');
     expect(aLaPage).not.toHaveBeenCalled();
     ouverte!.clore();

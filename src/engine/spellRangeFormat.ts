@@ -8,7 +8,7 @@ import { formatDice } from './dice';
 import { CHAR_LABELS } from './types';
 import type { SpellRange, SpellTarget } from './spellRange';
 import type { SpellDuration } from './spellDuration';
-import { deElide, t } from '../i18n';
+import { t, deElide } from '../i18n';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { ouListe, refLabel } from '../data/schemas/catalogue/libelles';
@@ -33,11 +33,15 @@ function unitWord(f: Formula, unit: 'm' | 'km'): string {
   return unit === 'km' ? (sing ? t('spellFmt.km') : t('spellFmt.kms')) : (sing ? t('spellFmt.m') : t('spellFmt.ms'));
 }
 
+/** La mesure que la Surincantation n'étend pas porte sa mention. CRB 070 l.555 */
+const auMaximum = (mesure: string, maximum?: true): string => (maximum ? t('spellFmt.maximum', { mesure }) : mesure);
+
+/** La portée d'un sort, en texte. */
 export function formatSpellRange(r: SpellRange): string {
   switch (r.kind) {
     case 'self': return t('spellFmt.self');
     case 'touch': return t('spellFmt.touch');
-    case 'distance': return t('spellFmt.distance', { n: fmtMeasure(r.value), unit: unitWord(r.value, r.unite) });
+    case 'distance': return auMaximum(t('spellFmt.distance', { n: fmtMeasure(r.value), unit: unitWord(r.value, r.unite) }), r.maximum);
     case 'special': return r.texte;
   }
 }
@@ -51,14 +55,12 @@ function formatZdE(zde: Extract<SpellTarget, { kind: 'area' }>): string {
   }
 }
 
+/** La cible d'un sort, en texte. */
 export function formatSpellTarget(t2: SpellTarget): string {
   switch (t2.kind) {
     case 'self': return t('spellFmt.self');
-    case 'count': {
-      const cibles = t2.n === 1 ? t('spellFmt.oneTarget') : t('spellFmt.targets', { n: fmtMeasure(t2.n) });
-      return t2.maximum ? t('spellFmt.maximum', { cibles }) : cibles;
-    }
-    case 'area': return formatZdE(t2);
+    case 'count': return auMaximum(t2.n === 1 ? t('spellFmt.oneTarget') : t('spellFmt.targets', { n: fmtMeasure(t2.n) }), t2.maximum);
+    case 'area': return auMaximum(formatZdE(t2), t2.maximum);
     case 'navire': return t('spellFmt.navire');
     case 'decor': return t2.quoi.map((q) => t(`spellFmt.${q}`)).join(', ');
     case 'bete': case 'special': return t2.texte;
@@ -85,6 +87,7 @@ function mesureDeLaDuree({ value, de }: Extract<SpellDuration, { kind: 'clock' }
   return value === 1 ? formatDice(de) : t('spellFmt.parPoint', { n: fmtMeasure(value), de: formatDice(de) });
 }
 
+/** La durée d'un sort, en texte. */
 export function formatSpellDuration(d: SpellDuration, cat: Catalogue = catalogueDuProcessus()): string {
   switch (d.kind) {
     case 'instant': return t('spellFmt.instant');

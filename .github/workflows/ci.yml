@@ -79,7 +79,7 @@ concurrency:
 # gate (`CI_SEULEMENT_DE_GATE`, `actions/setup-python`), teste
 # `!contains(steps.prologue.outputs.sautees, ' <gate> ')` ; les autres steps conditionnés testent
 # `steps.prologue.outputs.produit != 'false'` ; un output vide, absent ou en erreur fait JOUER. Une gate
-# saute quand chaque fichier du push est hors de ce qu'elle LIT (`ECRIT_LU`, scripts/gates/toutes.mjs) :
+# saute quand chaque fichier du push est hors de ce qu'elle LIT (`ECRIT_LU`, scripts/gates/ecrit-lu.mjs) :
 # documentaire quand son `lit` ne chevauche aucun chemin documentaire, dans un dossier de zone hors de
 # `src/` quand elle déclare ses `zones` et ne le lit pas ; `scripts/gates/classerPush.test.mjs` confronte
 # cette DÉCISION à cette MESURE, dans les deux sens.
@@ -104,7 +104,6 @@ jobs:
     permissions:
       actions: read
       contents: read
-      issues: read
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
@@ -121,8 +120,6 @@ jobs:
           fetch-depth: 0
       - id: prologue
         uses: ./.github/actions/prologue
-      - if: ${{ !cancelled() && steps.prologue.outcome == 'success' }}
-        run: node scripts/guards/ouvertures-des-projets.mjs
       - if: ${{ steps.prologue.outputs.produit != 'false' && !cancelled() && steps.prologue.outcome == 'success' }}
         uses: ./.github/actions/caches-3d
       - if: ${{ steps.prologue.outputs.produit != 'false' && !cancelled() && steps.prologue.outcome == 'success' }}
@@ -245,7 +242,6 @@ jobs:
     permissions:
       actions: read
       contents: read
-      issues: read
     steps:
       - id: depot
         uses: actions/checkout@v7
@@ -260,10 +256,6 @@ jobs:
           fetch-depth: 0
       - id: prologue
         uses: ./.github/actions/prologue
-      - if: ${{ !cancelled() && steps.prologue.outcome == 'success' }}
-        run: node scripts/guards/ouvertures-des-projets.mjs
-        env:
-          GH_TOKEN: ${{ github.token }}
       - if: ${{ !contains(steps.prologue.outputs.sautees, ' test:agents ') && !cancelled() && steps.prologue.outcome == 'success' }}
         run: npm run test:agents
       - if: ${{ !contains(steps.prologue.outputs.sautees, ' deps:unused ') && !cancelled() && steps.prologue.outcome == 'success' }}

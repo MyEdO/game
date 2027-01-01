@@ -4,35 +4,23 @@
  */
 import type { TestEtendu } from './pendings/testEtendu';
 import type { BatchParticipant, CascadeStep } from './pendings/cascade';
-import {
-  cibleDuTest,
-  extendedTestStep,
-  extendedTestSteps,
-  isDoubleRoll,
-  issueModulee,
-  type ModulationDuJet,
-  estJete,
-} from '../engine/tests';
+import { cibleDuTest, isDoubleRoll, estJete } from '../engine/tests';
+import { issueModulee, type ModulationDuJet } from '../engine/probabilitesDeTest';
 import { garanti } from '../lib/garanti';
 import { modulationDeLaFiche } from '../engine/apportsDeLaFiche';
 import { capaciteSurLaCompetence, reloadDRBonus } from '../engine/combatFeatures/dispatch';
 import {
   auDomaineDeFocalisation,
-  critiqueEtMaladresseDeFocalisation,
   dispelOwnSpellDR,
-  focalisationPour,
   focalisationTestee,
-  focalisationValue,
   focusCriticalDR,
   consumeMalepierre,
-  drDuJetDeFocalisation,
-  modulateurDuTestDeMagie,
   niSansFocalisation,
   auVentDuLieu,
   type CastTestModsContext,
-  type FocusResult,
-  type SpellLike,
 } from '../engine/magic';
+import { critiqueEtMaladresseDeFocalisation, drDuJetDeFocalisation, modulateurDuTestDeMagie, type FocusResult } from '../engine/testDeMagie';
+import { focalisationPour, focalisationValue, type SpellLike } from '../engine/canauxDeMagie';
 import { surFichesFigees } from '../engine/fichesFigees';
 import { cibleSoutenue } from '../engine/skills';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -40,7 +28,8 @@ import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { getTestPolicy } from '../engine/testPolicy';
 import { politiqueDIncantation } from '../engine/politiqueDIncantation';
 import { sommeDesModificateursDR, type Combatant, type Weapon } from '../engine/types';
-import { drDesEffets } from '../engine/conditions';
+import { drDesEffets } from '../engine/porteeDUnTest';
+import { extendedTestStep, extendedTestSteps } from '../engine/testEtendu';
 
 /** Le progrès du Test étendu que joue l'étape `step` après son Round, `null` tant qu'une de ses rangées n'est pas jetée : les
  *  DR du meneur et de ses aidants s'ajoutent au total partagé ; une cible nulle est un Test simple, qu'une réussite clôt.
@@ -56,7 +45,7 @@ export function progresDuRound(
   if (!jets.length || jets.length < rangees.length) return null;
   if (!drCible) {
     const cloture = jets.findIndex((r) => r.success);
-    return { total, done: cloture >= 0, echoue: false, ...(cloture < 0 ? {} : { cloture }) };
+    return { total, done: cloture >= 0, repart: false, echoue: false, ...(cloture < 0 ? {} : { cloture }) };
   }
   return extendedTestSteps(total, jets, drCible, getTestPolicy(cat));
 }

@@ -2,7 +2,7 @@
  *  trouve la place de se poser. MyEdO/game#7460, MyEdO/game#7480 */
 import { describe, expect, it } from 'vitest';
 import { chebyshev } from '../../../src/engine/grid';
-import { parseProject } from '../../../src/noyau/worldMap';
+import { parseProject } from '../../../src/noyau/documentDeProjet';
 import { reachableCells } from '../../../src/noyau/mapQC';
 import { scenePlanDefects } from '../../../src/noyau/planDefects';
 import { dansLaZoneJouable, type Scene } from '../../../src/noyau/monde/scene';

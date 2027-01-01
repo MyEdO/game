@@ -8,7 +8,7 @@ import { describe, it, expect, afterEach, vi } from 'vitest';
 import { resetCadence, setCadence } from '../engine/cadence';
 import { willAutoResolve } from './combatAuto';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { apprendre, avecLesConditions, catalogueDuDuel, combatDeLElan, herosDeLElan, DUEL_5E } from './elanDuDuel.testkit';
 import { idDeFixture } from '../data/idDeFixture.testkit';
 import { poserLElan } from '../engine/elan';
@@ -18,14 +18,17 @@ import { combatAdvanceBlocked } from './combatGate';
 import { tientLeTour } from './monde/combatants';
 import { deDeCombat } from './ouvertureDuTour.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
+import { bus, EVT } from './bus';
 import { applyOps } from '../engine/ops';
-import { poserLEtat, stacks, COND } from '../engine/conditions';
+import { poserLEtat } from '../engine/poseDesEtats';
+import { stacks } from '../engine/pionsDEtat';
 import { indiceDePeur, sousPeur } from '../engine/psychology';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { offresDeLActif } from './actionRegistry';
+import { offresDeLActif } from './verbesDeLaBarre';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Combatant } from '../engine/types';
 import { idDuTest, testOuvert } from './testDeScene.testkit';
+import { COND } from '../engine/etatsNommes';
 
 afterEach(() => { vi.restoreAllMocks(); });
 
@@ -38,7 +41,7 @@ const APTE = { kind: 'not', of: { kind: 'any', of: [
   { kind: 'has', who: 'target', what: 'psych', ref: { id: 'peur' } },
 ] } };
 const TALENT_CHEF = {
-  id: CHEF, type: 'talents', label: 'Chef de la fixture', desc: 'Texte.', source: { book: 'livre-de-base', page: 1 }, max: 1, test: null,
+  id: CHEF, type: 'talents', label: 'Chef de la fixture', desc: 'Texte.', source: { book: 'livre-de-base', page: 1 }, max: 1,
   variants: [{ when: { coeur: '5e' }, source: { book: 'core-rulebook-5e', page: 1 }, chefDeGuerre: { kind: 'resiste', resiste: { id: 'peur' }, valideSi: APTE } }],
 };
 const CHEF_5E = avecLesConditions(catalogueDuDuel({ regles: {}, coeur: '5e' }, { talents: [TALENT_CHEF] }), ['empoisonne', 'sonne']);
@@ -146,18 +149,19 @@ describe('Commandement et Intimidation en combat au cœur 5e', () => {
       expect(peurs(E)).toEqual([[H.id, 1 + Math.max(0, ecart - 1)]]);
     });
 
-    it('raté : aucune Peur', () => {
-      const { H: [H], E: [E] } = combat([herosDeLElan()], 1);
+    it('raté : aucune Peur, et c’est la cible qui tient bon, au-dessus d’elle', () => {
+      const { E: [E] } = combat([herosDeLElan()], 1), dits: unknown[] = [], fin = bus.on(EVT.ANIM_FLOAT, ({ to, kind }) => { dits.push([to, kind]); });
       imposerLesD100(1, 96);
       banc.getState().tenterDIntimider('intimider', E.id);
       const etape = banc.getState().pendingCascade!.participants.find((s) => s.kind === 'intimider')!;
       banc.getState().jetLancer('cascade', etape.id);
       banc.getState().jetValider('cascade');
+      fin();
       expect(peurs(E)).toEqual([]);
-      void H;
+      expect(dits).toEqual([[E.id, 'defense']]);
     });
 
-    /** MUTATION : `ouvrirLEtape` sur le choix de `startIntimider` (`noyau/combatManeuvers.ts`) — rouge. */
+    /** MUTATION : `ouvrirLEtape` sur le choix de `startIntimider` (`noyau/influenceAuCombat.ts`) — rouge. */
     it('en cadence Rapide, le choix de la cible attend le joueur (#7103)', () => {
       combat([herosDeLElan()], 2);
       try {

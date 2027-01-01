@@ -3,19 +3,9 @@
 import type { Get, Set as SetFn } from '../flowTypes';
 import { voileDuLieu } from '../meteoDuLieu';
 import type { Combatant, Weapon } from '../../engine/types';
-import {
-  type AttackResult,
-  attackTestOf,
-  coupAApplique,
-  coupApplique,
-  coupSansDefense,
-  degatsAuDR,
-  jetPourToucherDe,
-  jugerLaLocalisation,
-  localisationsAbsentes,
-  rateSurLocalisationAbsente,
-  toucheATrancher,
-} from '../../engine/combat';
+import { type AttackResult, attackTestOf } from '../../engine/modeDeCombat';
+import { coupAApplique, coupApplique, coupSansDefense, degatsAuDR, rateSurLocalisationAbsente } from '../../engine/toucheResolue';
+import { jetPourToucherDe, jugerLaLocalisation, localisationsAbsentes, toucheATrancher } from '../../engine/combat';
 import {
   type ApplicationDuCoup,
   delierLeHorsDeCombat,
@@ -25,10 +15,10 @@ import {
   issueDeLaDefense,
   jouerLInfluence,
   journaliserLeCoup,
-  leverLEffetDeLAction,
   leverParLaTrahison,
   rebondir,
   suiteSurLaVictime,
+  cesserDEffrayer,
 } from './coup';
 import { MAIN_RENDUE, type SignalDeSuite, jouerFlowEntier } from '../effets/marche';
 import { comptePorteursDeSuite, confierLaSuite } from '../effets/suites';
@@ -42,21 +32,18 @@ import { jouerLApresCoup } from './apresLeCoup';
 import { type EntreeDuCoup, type EntreeDuJournal, entreeDeGeste, entreeDeSansObjet } from '../../engine/journal';
 import { jeuDeCritique } from '../../engine/critical';
 import { ECHEC_SANS_JET, isDoubleRoll } from '../../engine/tests';
-import { COND, auteursDeSaVulnerabilite, isOutOfAction, poserLEtat, retirerLEtat, viderLesBlessures } from '../../engine/conditions';
+import { auteursDeSaVulnerabilite, viderLesBlessures } from '../../engine/conditions';
+import { isOutOfAction, poserLEtat, retirerLEtat } from '../../engine/poseDesEtats';
+import { type ApplicationDesCritiques, entamerLArmure, opposantDuCoup, planifierLesCritiques, pousserLaNouvelleLocalisation } from './deroulementDesCritiques';
 import {
-  type ApplicationDesCritiques,
   acquerirLesEtapesDuCoup,
-  entamerLArmure,
   exploser,
   finalizeHeroDeath,
   gagnerParLesDeuxArmes,
   instantaneAvantLeCoup,
   jouerLAvantageDuCoup,
   marquerLeCoup,
-  opposantDuCoup,
   plaieSurDegats,
-  planifierLesCritiques,
-  pousserLaNouvelleLocalisation,
   pousserLeTestDAmorti,
   releverLesEtapesDuCoup,
   viseeDuCoup,
@@ -77,13 +64,15 @@ import { isInanimate } from '../../engine/structures';
 import { engage, markAttacked } from '../../engine/engagement';
 import { gacherLaVisee } from '../visee';
 import { type Applique, entreeDeFait } from '../../engine/faits';
-import type { BattleState, Jeu } from '../etat';
+import type { BattleState } from '../etatDeBataille';
+import type { Jeu } from '../etat';
 import { avecLesCapsDuGeste } from '../orientation';
 import { EVT, bus } from '../bus';
 import { compterLaSurchauffe, creatureAttackKind, servirLeTir } from './gratuites';
 import { markActed } from './tourPilote';
 import { attackerFumbled, checkFocusInterruption, emettreLaTouche, encaisserLAire, issuesDuCoup } from './focalisation';
-import { faitsDeLArmeAdverse, jouerLAgression, jouerLIssueDuTest, jouerLesDelitsDuCoup } from '../triggeredEffects';
+import { faitsDeLArmeAdverse} from '../triggeredEffects';
+import { jouerLAgression, jouerLIssueDuTest, jouerLesDelitsDuCoup } from '../declenchement';
 import { checkBattleOver } from './finDeCombat';
 import { incidentDuCoup } from './passive';
 import { laisserTomber } from '../../engine/items/lacher';
@@ -97,7 +86,7 @@ import { echelleDe } from '../../geometry/grid';
 import { type Catalogue, entreeDe } from '../../data/schemas/catalogue/catalogue';
 import { loadRegister, objetSourceDeLArme, reloadProgressOf } from '../../engine/weaponLoad';
 import { setReloadProgress } from '../../engine/items/munitions';
-import { bestDefenseMode, refusDeLaPiece } from '../combatManeuvers';
+import { refusDeLaPiece } from '../effetsDeManoeuvre';
 import { horsDuTirEnSelle, mountOf } from '../mount';
 import { emitCombatEvent } from '../combatEvents';
 import { drainPendingLog, enfilerAuJournal } from '../effets/journal';
@@ -118,6 +107,8 @@ import type { LaissezPasser } from '../../engine/actesReconnus';
 import type { Pt } from '../monde/path';
 import type { SouffleAuPoint } from '../pendings/cloture';
 import { distanceDeCombat } from '../monde/lineOfSight';
+import { COND } from '../../engine/etatsNommes';
+import { bestDefenseMode, contexteEnMelee } from './choixDeDefense';
 
 
 /**
@@ -204,12 +195,12 @@ function jouerLesModificateurs(get: Get, set: SetFn, attacker: Combatant, target
   });
 }
 
-/** L'attaque engage les deux corps au contact, jamais un objet inanimé ni par l'éperonnage, et se marque au Round. LDB 13 l.169-175 ;
+/** L'attaque engage les deux corps au contact, jamais un objet inanimé ni par l'éperonnage, et se marque au Round ; rend ce que ce lien fait perdre (`engage`). LDB 13 l.169-175 ;
  *  EW 18 l.39 ; LDB 85 l.383 */
-function engagerParLeCoup(attacker: Combatant, target: Combatant, weapon: Weapon, suite: SuiteDeCoup): void {
-  if (isInanimate(target)) return;
-  if (weapon.type === 'melee' && !suite.eperonnage) engage(attacker, target);
+function engagerParLeCoup(attacker: Combatant, target: Combatant, weapon: Weapon, suite: SuiteDeCoup): Applique {
+  if (isInanimate(target)) return [];
   markAttacked(attacker, target);
+  return weapon.type === 'melee' && !suite.eperonnage ? engage(attacker, target) : [];
 }
 
 /** La touche tue sa cible sans Blessure à compter (`AttackResult.autoKill`). LDB 16 l.113 ; LDB 17 l.29 ; LDB 43 l.281 */
@@ -217,9 +208,9 @@ function tuerDOffice(get: Get, set: SetFn, attacker: Combatant, target: Combatan
   gacherLaVisee(get().battle, attacker, 'action', get().catalogue);
   attacker.pointage = undefined;
   const vulnerable = auteursDeSaVulnerabilite(target, get().catalogue);
-  engagerParLeCoup(attacker, target, weapon, suite);
-  const surpris = retirerLEtat(target, COND.surpris, 1, get().catalogue); // LDB 16 l.139 ; LDB 85 l.43
+  const surpris: Applique = [...engagerParLeCoup(attacker, target, weapon, suite), ...retirerLEtat(target, COND.surpris, 1, get().catalogue)]; // LDB 16 l.139 ; LDB 85 l.43
   const avantLeCoup = instantaneAvantLeCoup(target);
+  const coup = coupSansDefense(attacker, target); // nommé tant que la victime voit qui la frappe
   const mort: Applique = [];
   marquerLeCoup(target, attacker, weapon);
   viderLesBlessures(target, attacker.id, mort, get().catalogue);
@@ -231,7 +222,7 @@ function tuerDOffice(get: Get, set: SetFn, attacker: Combatant, target: Combatan
   bus.emit(EVT.ANIM_ATTACK, { from: attacker.id, to: target.id, result: res, kind: 'melee', defense: 'aucune', weapon, parryWeapon: res.parryWeapon, creatureAttack: creatureAttackKind(weapon), coup: coupApplique(res) });
   const b = get().battle ? markActed(get, set) : null; // scellé AVANT la copie du journal (le déclencheur y pousse ses lignes)
   const log = [
-    ev('attaque', coupSansDefense(attacker, target), attacker.id, target.id),
+    ev('attaque', coup, attacker.id, target.id),
     ...evLines(surpris, 'information', target.id), ...evLines(mort, 'mort', target.id), ...evLines(delies, 'information', target.id),
     ...evLines(encaisserLAire(get, set, suite.passe, attacker, target, weapon, { ...res, damage: degatsDuTir }, suite.depense), 'tir', attacker.id, target.id),
     ...evLines(jouerLAgression(get, set, suite.passe, attacker, target), 'etat', attacker.id),
@@ -278,14 +269,13 @@ function interrompreParLaBlessure(cible: Combatant, cat: Catalogue): void {
 /** Le coup crédite l'attaquant plus tard : la suite le diffère, ou il vient de l'éperonnage. EW 18 l.39 */
 const avantageDiffere = (suite: SuiteDeCoup): boolean => !!(suite.deferAttackerAdvantage || suite.eperonnage);
 
-/** Le coup consomme la visée et la pénalité de Maladresse de l'attaquant, sauf la frappe passive, jouée sur un Test de défense.
+/** Le coup consomme la visée de l'attaquant, sauf la frappe passive, jouée sur un Test de défense.
  *  LDB 10 l.1033 ; LDB 85 l.71 ; LDB 14 l.61 ; CRB 036 l.175 */
 function employerLaVisee(get: Get, attacker: Combatant, suite: SuiteDeCoup): void {
   const declare = suite.enchainement;
   if ((declare?.mode === 'defenseVisee' ? declare.queue.suite.enchainement : declare)?.mode === 'apresCoup') return;
   gacherLaVisee(get().battle, attacker, 'action', get().catalogue);
   attacker.pointage = undefined;
-  attacker.nextActionPenalty = undefined;
 }
 
 /** L'attaquant qui perd l'échange sur un double réussi place tout de même un Critique. LDB 14 l.3 ; LDB 13 l.183 ; CRB 036 l.72-74 */
@@ -302,7 +292,8 @@ function critiqueMalgreLaDefaite(get: Get, set: SetFn, attacker: Combatant, targ
 function montrerLeCoup(get: Get, set: SetFn, attacker: Combatant, target: Combatant, weapon: Weapon, res: AttackResult, coup: EntreeDuCoup): void {
   const { battle, catalogue: cat } = get();
   const kind = weapon.type === 'distance' ? 'distance' : 'melee';
-  const defense = kind === 'distance' || isInanimate(target) ? 'aucune' : bestDefenseMode(target, cat);
+  const jouee = res.defenderDetail?.mode;
+  const defense = kind === 'distance' || isInanimate(target) ? 'aucune' : jouee && jouee !== 'substituee' ? jouee : bestDefenseMode(target, cat, contexteEnMelee(get(), target, attacker, weapon));
   if (attacker.pos && target.pos) {
     const tournee = kind === 'distance' && battle && horsDuTirEnSelle(get(), battle, attacker, target, weapon, cat) ? mountOf(battle, attacker) : undefined;
     set((s: Jeu) => avecLesCapsDuGeste(s, [...(tournee ? [[tournee, target] as const] : []), [attacker, target], [target, attacker]]));
@@ -324,7 +315,7 @@ function signalerLeCoup(get: Get, set: SetFn, coup: {
   const { joueLAction, leveSurEchec } = entreeDe('skills', res.defenderDetail?.competenceSubstituee?.id, cat)?.combatSubstitute ?? {};
   if (battle && joueLAction) {
     log.push(...evLines(jouerLInfluence(get, battle, opposant, joueLAction.id, [attacker], res.advantageTo === 'defenseur' ? 'gagne' : res.hit ? 'perdu' : 'statuQuo'), 'etat', opposant.id));
-  } else if (res.hit && leveSurEchec) log.push(...evLines(leverLEffetDeLAction(get, opposant, leveSurEchec.id), 'peur', opposant.id));
+  } else if (battle && res.hit && leveSurEchec) log.push(...evLines(cesserDEffrayer(get, battle, opposant, leveSurEchec.id), 'peur', opposant.id));
   const deLAttaquant = () => ({
     get, set, battle, self: attacker, weapon, res, ...(objetDuCoup ? { objet: objetDuCoup } : {}), ...(firedAmmo ? { munition: firedAmmo } : {}), sink: auJournal(target.id),
     triggerCtx: { victim: target, weapon, woundsDealt: res.woundsLost, issue: issues.attaquant, location: res.location, attackKind: creatureAttackKind(weapon), attackType: weapon.type },
@@ -391,8 +382,7 @@ function appliquerLaTouche(
   const { plan, compte: coupCompte } = planifie;
   const battle = get().battle;
   employerLaVisee(get, attacker, suite);
-  engagerParLeCoup(attacker, target, weapon, suite);
-  const critLog: EntreeDuJournal[] = retirerLEtat(target, COND.surpris, 1, get().catalogue); // LDB 16 l.139 ; LDB 85 l.43
+  const critLog: EntreeDuJournal[] = [...engagerParLeCoup(attacker, target, weapon, suite), ...retirerLEtat(target, COND.surpris, 1, get().catalogue)]; // LDB 16 l.139 ; LDB 85 l.43
   const avantLeCoup = instantaneAvantLeCoup(target); // LDB 17 l.32 — avant Renversement, Empoignade et Blessures
   const suspendreSesEtapes = releverLesEtapesDuCoup(get, set, target.id, avantLeCoup);
   const opposant = opposantDuCoup(get(), target, res);

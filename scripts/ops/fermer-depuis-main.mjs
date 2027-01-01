@@ -18,7 +18,8 @@
 // Le geste GitHub appartient à l'orchestrateur et à la CI, jamais à un agent.
 import { fileURLToPath } from 'node:url'
 import { coursesCi } from '../guards/lib/coursesCi.mjs'
-import { depotDe, parentsDe, shaDe } from '../guards/lib/gitPorte.mjs'
+import { depotDe } from '../guards/lib/gitPorte.mjs'
+import { parentsDe, shaDe } from '../guards/lib/git/histoire.mjs'
 import { natureDuSolde, raisonDeFermeture } from '../guards/lib/nature.mjs'
 import {
   WORKFLOW_FERMETURES, avertissementIntraitable, avertissementRapportee, avertissementRouvert, baseDeLaPlage,

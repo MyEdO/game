@@ -1,7 +1,7 @@
 /** La barre au pied de la scène : les gestes que le projet y montre, dans l'ordre où il les déclare, les autres sous « Menu ». MyEdO/game#7801 */
 import { t } from '../../../src/i18n';
 import { COMMANDES, type IdDeCommande, type MotsDesCommandes } from '../../kit/commandes';
-import { OUVRIR_LE_MENU } from '../../kit/ouverture';
+import { OUVRIR_LE_MENU } from '../../kit/rondDuMenu';
 import type { GroupeDeScene, OutilDeScene } from '../../kit/piecesDeScene';
 
 /** Un geste de la scène, ou plusieurs rangés sous un seul nom, à la commande dont il tient. */

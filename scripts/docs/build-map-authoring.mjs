@@ -39,8 +39,9 @@ function rendu() {
   const MAPSPEC = 'src/noyau/mapSpec.ts'
   const MAPQC = 'src/noyau/mapQC.ts'
   const SCENES = 'src/scenes'
-  /** Où vivent les parents d'interface hérités par `mapSpec.ts` (`WallSpec extends WallOverlay`) et le
-   *  schéma zod d'où ces parents tirent leurs champs. */
+  /** Où vivent les parents d'interface hérités par `mapSpec.ts` (`WallSpec extends WallOverlay`), le type qu'ils
+   *  restreignent et le schéma zod d'où ces parents tirent leurs champs. */
+  const HABILLAGE = 'src/noyau/monde/habillageDesMurs.ts'
   const SCENE = 'src/noyau/monde/scene.ts'
   const SCENE_SCHEMA = 'src/data/schemas/defs-scenes/scene.ts'
 
@@ -51,7 +52,8 @@ function rendu() {
 
   if (!existsSync(MAPSPEC)) abandon(`${MAPSPEC} introuvable (déplacé/supprimé ?)`)
   const { text: SRC, sf: SF } = loadSource(MAPSPEC)
-  for (const f of [SCENE, SCENE_SCHEMA]) if (!existsSync(f)) abandon(`${f} introuvable (déplacé/supprimé ?) — les champs HÉRITÉS y sont lus`)
+  for (const f of [HABILLAGE, SCENE, SCENE_SCHEMA]) if (!existsSync(f)) abandon(`${f} introuvable (déplacé/supprimé ?) — les champs HÉRITÉS y sont lus`)
+  const { sf: SF_HABILLAGE } = loadSource(HABILLAGE)
   const { sf: SF_SCENE } = loadSource(SCENE)
 
   /** Aplati un fragment de type pour une cellule de table Markdown. */
@@ -202,18 +204,18 @@ function rendu() {
   /** Champs d'un `Pick<Cible, clés>` : les clés viennent du tableau `as const` cité (ex.
    *  `WALL_OVERLAY_KEYS`), leurs type et JSDoc du schéma zod dont `Cible` est inférée
    *  (`export type Cible = z.infer<typeof cibleSchema>`) — jamais d'énumération recopiée ici. */
-  function champsPick(sfScene, alias) {
+  function champsPick(alias) {
     const t = alias.type
-    if (!ts.isTypeReferenceNode(t) || t.typeName.getText(sfScene) !== 'Pick' || t.typeArguments?.length !== 2) {
-      abandon(`parent « ${alias.name.text} » de ${SCENE} : seul \`Pick<Cible, clés>\` est résolu (forme changée ?)`)
+    if (!ts.isTypeReferenceNode(t) || t.typeName.getText(SF_HABILLAGE) !== 'Pick' || t.typeArguments?.length !== 2) {
+      abandon(`parent « ${alias.name.text} » de ${HABILLAGE} : seul \`Pick<Cible, clés>\` est résolu (forme changée ?)`)
     }
-    const nomCles = (t.typeArguments[1].getText(sfScene).match(/typeof\s+([A-Za-z0-9_$]+)/) ?? [])[1]
+    const nomCles = (t.typeArguments[1].getText(SF_HABILLAGE).match(/typeof\s+([A-Za-z0-9_$]+)/) ?? [])[1]
     if (!nomCles) abandon(`parent « ${alias.name.text} » : clés du \`Pick\` non dérivées d'un \`typeof <const>\``)
-    const cles = clesConst(sfScene, nomCles)
-    if (!cles?.length) abandon(`constante \`${nomCles}\` (clés de « ${alias.name.text} ») illisible dans ${SCENE}`)
+    const cles = clesConst(SF_HABILLAGE, nomCles)
+    if (!cles?.length) abandon(`constante \`${nomCles}\` (clés de « ${alias.name.text} ») illisible dans ${HABILLAGE}`)
 
-    const cible = t.typeArguments[0].getText(sfScene)
-    const nomSchema = schemaInfere(sfScene, cible)
+    const cible = t.typeArguments[0].getText(SF_HABILLAGE)
+    const nomSchema = schemaInfere(SF_SCENE, cible)
     if (!nomSchema) abandon(`« ${cible} » (cible du \`Pick\` de « ${alias.name.text} ») n'est plus un \`z.infer<typeof …Schema>\` dans ${SCENE}`)
     const props = proprietesZod(nomSchema)
     return cles.map((cle) => {
@@ -224,7 +226,7 @@ function rendu() {
   }
 
   /** Champs HÉRITÉS par `extends` : parent déclaré dans le fichier lu (interface → récursion) ou dans
-   *  `src/noyau/monde/scene.ts` (alias `Pick<…>` → `champsPick`). Chaque ligne dit de QUI elle est héritée. */
+   *  `src/noyau/monde/habillageDesMurs.ts` (alias `Pick<…>` → `champsPick`). Chaque ligne dit de QUI elle est héritée. */
   function champsHerites(decl) {
     const rows = []
     for (const clause of decl.heritageClauses ?? []) {
@@ -234,7 +236,7 @@ function rendu() {
         const locale = interfaceDe(SF, parent)
         const herites = locale
           ? champsInterface(parent)
-          : champsPick(SF_SCENE, aliasDe(SF_SCENE, parent) ?? abandon(`parent « ${parent} » introuvable dans ${MAPSPEC} ni ${SCENE}`))
+          : champsPick(aliasDe(SF_HABILLAGE, parent) ?? abandon(`parent « ${parent} » introuvable dans ${MAPSPEC} ni ${HABILLAGE}`))
         for (const c of herites) rows.push({ ...c, role: `Hérité de \`${parent}\` — ${c.role ?? '—'}` })
       }
     }
@@ -428,7 +430,7 @@ function rendu() {
 
 **Périmètre mesuré / angles morts** — sont LUS par AST à \`${MAPSPEC}\` : les ${MAP_FIELDS.length}
 champs de \`MapSpec\` (nom, type, 1re phrase de JSDoc), ceux de \`WallSpec\` (${WALL_FIELDS.length}, héritage
-\`extends\` SUIVI : un parent hors du fichier est résolu à \`${SCENE}\`, et un parent \`Pick<Cible, clés>\`
+\`extends\` SUIVI : un parent hors du fichier est résolu à \`${HABILLAGE}\`, et un parent \`Pick<Cible, clés>\`
 tire ses clés du tableau \`as const\` cité et leurs type/JSDoc du schéma zod qui les déclare (${FICHIERS_DE_SCHEMAS.map((f) => `\`${f}\``).join(', ')})),
 \`CellRecipe\` (${CELL_FIELDS.length}) et \`EncounterSpec\` (${ENC_FIELDS.length}), les
 ${BIND.rows.length} formes de \`BindSpec\` et les ${RELIEF.rows.length} de \`ReliefSpec\`, et les ${ETAPES}

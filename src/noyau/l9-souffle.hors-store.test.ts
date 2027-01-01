@@ -65,7 +65,7 @@ const SORTS = [sort('flot-de-test', 'flot-de-test'), sort('poison-de-test', 'poi
 const SOUFFLE = {
   id: 'souffle', type: 'maneuvers', label: 'Souffle', kind: 'souffle', activation: 'free', coutEnAvantage: 2, stat: 'capacite-de-tir', defense: 'esquive',
   ciblage: 'zone', range: { bonusOf: 'endurance', plus: 20 }, blast: { bonusOf: 'force' }, magic: true, source, rendu,
-  effects: [{ trigger: 'onHit', on: 'victime', flow: ops([{ op: 'wounds', amount: { indiceOf: true }, ignoreTB: false, ignoreAP: false }]) }],
+  effects: [{ trigger: 'onHit', on: 'victime', flow: ops([{ op: 'wounds', amount: { indiceOf: true }, ignoreTB: false, ignoreAP: false, min: 1, parDR: { every: 1, amount: 1 } }]) }],
 };
 /** TT 10 l.169, à la forme de sa donnée. */
 const VOMI = {
@@ -158,7 +158,7 @@ describe('Sort Souffle — Projectile magique délivré par l’attaque de Souff
     expect(perdues('t1')).toBe(6 + 3 + 4 - 3);
   });
 
-  /** MUTATION : `margin` du Test opposé au lieu de `marge` (`acheverLaManoeuvre`, `noyau/combatManeuvers.ts`) — rouge. */
+  /** MUTATION : `margin` du Test opposé au lieu de `marge` (`acheverLaManoeuvre`, `noyau/effetsDeManoeuvre.ts`) — rouge. */
   it.each([[4, 3], [3, 0]])('%i DR contre un NI de 1 : l’attribut du Domaine lit la marge de l’Incantation, +%i Blessures (TOS 28 l.5)', (dr, enPlus) => {
     incanter(combat('groupe', [victime('t1', 'ennemis', 5)]), 'souffle-a-attribut', relu('t1'), dr, 1);
     expect(perdues('t1')).toBe(6 + dr + 4 - 3 + enPlus);

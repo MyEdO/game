@@ -5,9 +5,9 @@
  *
  * Sites, dans l'ordre du document :
  *  - scène : `when` des déclencheurs, des choix de dialogue et des évènements de Round (`auRound`) ; chaque RACINE de Flow (`racinesDeFlow` :
- *    déclencheurs, actions d'entité, choix de dialogue, `onVictory`, évènements de Round) et l'arbre entier par `walkFlow` —
+ *    déclencheurs, actions d'entité, choix de dialogue, `onVictory`, `onDefeat`, évènements de Round) et l'arbre entier par `walkFlow` —
  *    `condition` des `si`, `when` et `difficultyBy[].when` des `test`, feuilles `effet`, leur `when`, les `when` des
- *    cadres de leur `intrigue`, et les Flows qu'elles PORTENT (`carriedFlows`) ; `crossTest` des zones d'effet ;
+ *    cadres de leur `intrigue`, et les Flows qu'elles PORTENT (`carriedFlows`) ; `crossTest` et `roundTest` des zones d'effet ;
  *  - carte du monde : `when` des lieux, de leurs établissements, des offres de ceux-ci, des routes et de leurs péripéties, Flow des offres
  *    et de ce que rapporte un lieu, Effects des péripéties de route ;
  *  - narratif : `when` de chaque fin de campagne, `quand` des étapes d'Ambition.
@@ -15,7 +15,8 @@
  * PORTEUR (la liste à clé du document et l'id de l'élément — portée d'une faute de `validateScene`). La
  * forme n'est pas vérifiée : le document peut être brut (avant `normalizeScene`).
  */
-import { carriedFlows, isFlowNode, racinesDeFlow, walkFlow, type CheminDeFlow, type Flow, type GenreDeRacineDeFlow } from '../../../engine/flowCore';
+import { carriedFlows, isFlowNode, walkFlow, type CheminDeFlow, type Flow } from '../../../engine/flowCore';
+import { racinesDeFlow, type GenreDeRacineDeFlow } from '../../../engine/marcheDuFlux';
 import { estObjet } from '../../../lib/objet.mjs';
 
 type Chemin = readonly (string | number)[];
@@ -49,7 +50,8 @@ export interface SitesDuPaquet {
   readonly effets: SiteDEffet[];
 }
 
-/** Ce que l'énumérateur lit d'un paquet. */
+/** Ce que l'énumérateur lit d'un paquet.
+ *  @internal */
 export interface PaquetASites {
   readonly scenes: readonly unknown[];
   readonly worldMap?: unknown;
@@ -137,7 +139,7 @@ export function sitesDeLaScene(scene: unknown, chemin: Chemin = []): SitesDuPaqu
     if (isFlowNode(r.flow)) sitesDeFlow(r.flow, [...chemin, ...r.chemin], { lieu: `${nom} › ${NOM_DE_RACINE[r.porteur.genre]} ${r.porteur.id}`, porteur: { liste: LISTE_DE_RACINE[r.porteur.genre], id: r.porteur.id } }, out);
   liste(sc.effectZones).forEach((z, i) => {
     const id = idDe(objet(z));
-    sitesDeTest(objet(z).crossTest, [...chemin, 'effectZones', i, 'crossTest'], { lieu: `${nom} › zone ${id}`, porteur: { liste: 'effectZones', id } }, out);
+    for (const champ of ['crossTest', 'roundTest']) sitesDeTest(objet(z)[champ], [...chemin, 'effectZones', i, champ], { lieu: `${nom} › zone ${id}`, porteur: { liste: 'effectZones', id } }, out);
   });
   return out;
 }
@@ -197,16 +199,6 @@ export function sitesDuNarratifDuPaquet(narratif: unknown, chemin: Chemin = []):
     if (isFlowNode(o.flow)) sitesDeFlow(o.flow, [...ici, 'flow'], ou, out);
   });
   return out;
-}
-
-/** TOUS les sites d'un paquet, dans l'ordre du document. */
-export function sitesDuPaquet(p: PaquetASites): SitesDuPaquet {
-  const parts = [
-    ...p.scenes.map((s, i) => sitesDeLaScene(s, ['scenes', i])),
-    sitesDeLaCarte(p.worldMap, ['worldMap']),
-    sitesDuNarratifDuPaquet(p.narratif, ['narratif']),
-  ];
-  return { conditions: parts.flatMap((x) => x.conditions), effets: parts.flatMap((x) => x.effets) };
 }
 
 /** Chaque nœud d'une Condition (elle-même et ses sous-Conditions `all`/`any`/`not`), avec son chemin. */

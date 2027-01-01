@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { jugerSousCatalogue } from '../data/schemas/catalogue/references';
-import { passifsDe } from '../data/schemas/grammaire/mecanique/opsRecursives';
+import { passifsDe } from '../data/schemas/grammaire/mecanique/declarationsRecursives';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import { attackModifiers } from './combat';
+import { attackModifiers } from './modificateursDAttaque';
 import { combattantDeTest } from './combattantDeTest.testkit';
 import { LIVRE_DES_COMPETENCES } from './competencesDeTest.testkit';
-import { drDesEffets, drPassifs } from './conditions';
+import { drDesEffets, drPassifs } from './porteeDUnTest';
 import { effectiveChar } from './characteristics';
 import { effectiveMovement } from './encumbrance';
 import { idsDeTest } from './idsDeTest.testkit';
@@ -25,7 +25,7 @@ const CAT = catalogueDeTest({ ...LIVRE_DES_COMPETENCES, 'spells.json': [sort('so
 const CAT_5E = catalogueDeTest({ ...livreDe(CAT), coeur: '5e', 'traits.json': [{ id: 'trait-a', type: 'traits', label: 'Trait A', source }] });
 
 const TALENT = 'talent-de-fixture';
-const CAT_ENTIER = catalogueAvec({ 'talents.json': [{ id: TALENT, type: 'talents', label: 'Talent de fixture', source, max: 3, test: null }] });
+const CAT_ENTIER = catalogueAvec({ 'talents.json': [{ id: TALENT, type: 'talents', label: 'Talent de fixture', source, max: 3 }] });
 
 const hero = (p: Parameters<typeof combattantDeTest>[0] = {}): Combatant =>
   combattantDeTest({ id: 'h', label: 'H', characteristics: { force: 40, endurance: 40, sociabilite: 40, initiative: 40 }, ...p });

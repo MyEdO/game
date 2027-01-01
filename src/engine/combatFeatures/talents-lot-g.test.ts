@@ -13,22 +13,23 @@ import {
   talentRangedAPIgnore,
   sniperRangeAdjust,
   talentInitiativeBonus,
-  canPreemptRanged,
+  armesDuTirRapide,
   reloadDRBonus,
   runMovementBonus,
   fleeMovementBonus,
   shieldAdvantageLevel,
   contreSurDefenseGagnee,
   outnumberCountBonus,
-  hasBraveheart,
   pionsIgnores,
   talentFearIndice,
   talentReverseFailed,
   offHandPenalty,
   sourceDeLaCapacite,
+  featureLevel,
 } from './dispatch';
-import { talentSpellDRMod } from '../magic';
-import { attackModifiers, woundsFromHit } from '../combat';
+import { talentSpellDRMod } from '../testDeMagie';
+import { attackModifiers } from '../modificateursDAttaque';
+import { woundsFromHit } from '../combat';
 import { slugId } from '../../data/schemas/slug';
 import type { Combatant, Weapon } from '../types';
 import { ligneDeValeur, refDeRegle } from '../reglesChiffrees';
@@ -105,8 +106,8 @@ describe('initiative / économie d’action (LDB 10)', () => {
     expect(talentInitiativeBonus(mk([{ name: 'Combat instinctif', times: 2 }]))).toBe(20);
     // L'état de charge vit sur l'ARME : c'est ELLE qui est chargée ou non (LDB 62 l.333).
     const tir = (loaded: boolean) => mk([{ name: 'Tir rapide', times: 1 }], { weapons: [w({ type: 'distance', reload: 1, loaded })] });
-    expect(canPreemptRanged(tir(true))).toBe(true);
-    expect(canPreemptRanged(tir(false))).toBe(false);
+    expect(armesDuTirRapide(tir(true))).toHaveLength(1);
+    expect(armesDuTirRapide(tir(false))).toEqual([]);
   });
   it('Rechargement rapide (toutes) / Artilleur (Poudre noire seulement)', () => {
     const c = mk([{ name: 'Rechargement rapide', times: 1 }, { name: 'Artilleur', times: 2 }]);
@@ -138,7 +139,7 @@ describe('défense / récupération (LDB 10)', () => {
   // (Mâchoires d'acier est un effet `onGainCondition`
   //  data-driven — couvert par les tests de la brique `noyau/combat/triggeredTest`.)
   it('Cœur vaillant / Résistance à la Magie (talent) / Effrayant', () => {
-    expect(hasBraveheart(mk([{ name: 'Cœur vaillant', times: 1 }]))).toBe(true);
+    expect((featureLevel(mk([{ name: 'Cœur vaillant', times: 1 }]), 'braveheart', catalogueDuProcessus()) > 0)).toBe(true);
     expect(talentSpellDRMod(mk([{ name: 'Résistance à la Magie', times: 2 }]))).toBe(-4); // −2 par point (LDB 10 l.1022)
     expect(talentFearIndice(mk([{ name: 'Effrayant', times: 2 }]))).toBe(2);
   });

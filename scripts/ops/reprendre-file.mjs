@@ -2,7 +2,7 @@ import { appendFileSync, readFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 import { DEPOT, appelGhRunner, pagesRest, poserCommentaire } from '../guards/lib/ticketsGh.mjs'
 import { numerosCites } from '../guards/lib/fermetures.mjs'
-import { TRONC, estShaComplet } from '../guards/lib/gitPorte.mjs'
+import { TRONC, estShaComplet } from '../guards/lib/git/reperes.mjs'
 import { PORTE, SUITE } from '../gates/workflowsDuDepot.mjs'
 import { estPrDuTrain, etatFileDePr } from '../guards/lib/fusionPr.mjs'
 import {

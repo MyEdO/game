@@ -9,6 +9,7 @@
  */
 import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { refLabel } from '../data/schemas/catalogue/libelles';
 import { catalogueDu } from '../engine/catalogueDu';
 import { dayIndex, joursParSemaine, semainesCompletes } from '../engine/clock';
 import {
@@ -26,7 +27,7 @@ import type { Combatant } from '../engine/types';
 import { nomDe } from '../engine/nom';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
-import { faitsDesGagesPayes, payerLesGagesDuHeros } from './bourseFlow';
+import { payerLesGagesDuHeros } from './bourseFlow';
 import { porteursDuPot, type EtatDesRangs } from './lieutenants';
 import {
   compagnieDeLaPlace,
@@ -41,12 +42,15 @@ import { jouerFlowEntier } from './effets/marche';
 import type { CombatHook } from './combatHooks';
 import type { JeuDuNoyau } from './machinerieDuNoyau';
 import type { IdDeCompagnie } from './designations';
-import type { BattleState, Jeu } from './etat';
+import type { BattleState } from './etatDeBataille';
+import type { Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { ecrireActeur, meneurDeboutDuMonde } from './monde/combatants';
-import { laisserPartirLeSalarie, transfererLeReserviste } from './partyFlow';
-import { composeRollLabel, idDansLaSequence, monoStep, openRoll, ouvrirLEtape, type RollRequest } from './rollSeam';
+import { laisserPartirLeSalarie, transfererLeReserviste } from './compositionDuGroupe';
+import { composeRollLabel } from './libellesDeJet';
+import { idDansLaSequence, monoStep, openRoll, ouvrirLEtape } from './rollSeam';
+import { type RollRequest } from './jetMonte';
 import { conditionsTenues } from './soldeDuJet';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { entrepris } from './gardesDuTest';
@@ -87,11 +91,16 @@ export function joursSurLesSacs(membres: readonly Combatant[], cat: Catalogue): 
 
 /** Ce que la bourse commune de la compagnie du groupe de `s` perd en une semaine quand le tour paie ses repas (`repasPayes`) : ceux de ses
  *  vivants (`coutDUnJour`), aux jours que leurs sacs ne tiennent pas (`joursSurLesSacs`), et les gages de qui tient la sienne (`porteursDuPot`) ; `null` ailleurs. PUR. LDB 57 l.36 ; LDB 75 l.5 ; MyEdO/game#7875 */
-export function coutDeLaSemaine(s: EtatDesRangs & Pick<Jeu, 'reglageDuTour'>): Money | null {
+export function fraisDeLaSemaine(s: EtatDesRangs & Pick<Jeu, 'reglageDuTour'>): { repas: Money; gages: Money } | null {
   if (!repasPayes(s)) return null;
   const cat = catalogueDu(s), membres = membresDeLaCompagnieDuGroupe(s), pot = porteursDuPot(s, membres);
   const repas = membres.filter((h) => !h.dead).reduce((somme, h) => somme + coutDUnJour(h, cat), 0) * Math.max(0, joursParSemaine(cat) - joursSurLesSacs(membres, cat));
-  return fromBrass(repas + sommeDesGages(membres.filter((h) => !pot.includes(h)), cat));
+  return { repas: fromBrass(repas), gages: fromBrass(sommeDesGages(membres.filter((h) => !pot.includes(h)), cat)) };
+}
+/** La somme de ces frais (`fraisDeLaSemaine`). PUR. */
+export function coutDeLaSemaine(s: Parameters<typeof fraisDeLaSemaine>[0]): Money | null {
+  const frais = fraisDeLaSemaine(s);
+  return frais && fromBrass(toBrass(frais.repas) + toBrass(frais.gages));
 }
 
 /** Le franc-tireur `h` sans renouvellement (`FrancTireur`) est-il au terme de son service : sa compagnie s'est battue
@@ -144,8 +153,8 @@ export function reglerLesGages(get: Get, set: Set, jour: number): { entree: Entr
     const compagnie = compagnieDeLaPlace(get(), place), duGroupe = get().compagnieDuGroupe;
     const dire = (...entrees: EntreeDuJournal[]) => faits.push(...entrees.map((entree) => ({ entree, compagnie: gages.detacheDe === duGroupe ? duGroupe : compagnie })));
     const montant = fromBrass(toBrass(semaineDeGages(place.heros, get().catalogue)) * semaines);
-    const debits = auTermeDeSonService(get(), place.heros) ? null : payerLesGagesDuHeros(get, set, compagnie, id, montant);
-    if (!debits) {
+    const paye = auTermeDeSonService(get(), place.heros) ? null : payerLesGagesDuHeros(get, set, compagnie, id, montant);
+    if (!paye) {
       const origine = gages.detacheDe;
       if (origine === undefined) dire(laisserPartirLeSalarie(get, set, place.heros, 'impaye'));
       else if (transfererLeReserviste(get, set, id, origine, false) === null) dire(entreeDeFait(place.heros, faitDeGages(place.heros, 0, 'impaye')));
@@ -153,7 +162,7 @@ export function reglerLesGages(get: Get, set: Set, jour: number): { entree: Entr
     }
     const { dangereuse: _payee, ...contrat } = gages;
     set((s) => ecrireActeur(s, id, (h) => ({ ...h, gages: { ...contrat, payeeJusqua: semaine } })));
-    dire(...faitsDesGagesPayes(get(), debits, place.heros, montant));
+    dire(...paye);
   }
   return faits;
 }
@@ -209,12 +218,11 @@ const travailEnRencontre: CombatHook = {
       const employeur = employeurEnRencontre(get(), battle, compagnieDeLaPlace(get(), place));
       if (!employeur) bacler(get, set, h.id);
       else if (bacle.ordre) {
-        const ordre = t('gages.ordre', { name: nomDe(h) });
         const etape = monoStep({
-          id: idDansLaSequence(get, ORDRE_A_L_ENGAGE, 'test'), kind: ORDRE_A_L_ENGAGE, label: composeRollLabel(employeur, ordre, COMMANDEMENT, cat), actor: employeur,
+          id: idDansLaSequence(get, ORDRE_A_L_ENGAGE, 'test'), kind: ORDRE_A_L_ENGAGE, label: composeRollLabel(undefined, t('gages.ordre', { name: nomDe(h) }), {}, cat), actor: employeur,
           difficulty: bacle.ordre, ligne: { test: COMMANDEMENT, whenHolds: conditionsTenues(get()) }, stake: combatStakeRef('travail-bacle', undefined, cat), meta: { choiceTargetId: h.id },
         }, cat);
-        if (etape) ouvrirLEtape(get, set, etape, ordre);
+        if (etape) ouvrirLEtape(get, set, etape, refLabel('skills', COMMANDEMENT.skill, undefined, cat));
       }
     }
   },

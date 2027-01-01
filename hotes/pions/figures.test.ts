@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { teteDessineePortee, type CombattantProjete } from '../../src/hote/projection';
+import { teteDessineePortee } from '../../src/hote/figurinesEnVue';
+import { type CombattantProjete } from '../../src/hote/formesDeLaProjection';
 import { poserLeDataset } from '../../src/data/datasetDeTest.testkit';
 import type { Id } from '../../src/data/schemas/grammaire/ref';
 import { buste, DEGRADES_DES_FIGURINES, figurine, hauteurDeLaFigurine, teteDeLaFigurine } from './figures';
@@ -9,7 +10,14 @@ import { assombrir } from './trace';
 import { tableTotale } from '../../src/lib/tableTotale';
 import { catalogueDuProcessus } from '../../src/data/catalogueDuProcessus';
 import { collectionDuCatalogue } from '../../src/data/schemas/catalogue/catalogue';
-import { dessinDeLArme, dessinDeLaCoiffure, dessinDeLaTete, dessinDuCorps, gardeRobe, type LigneDeGardeRobe } from '../../src/noyau/index';
+import {
+  dessinDeLArme,
+  dessinDeLaCoiffure,
+  dessinDeLaTete,
+  dessinDuCorps,
+  gardeRobe,
+} from '../../src/noyau/index';
+import type { LigneDeGardeRobe } from '../../src/noyau/apparence/gardeRobe';
 
 type Apparence = Pick<CombattantProjete, 'portee' | 'forme'>;
 type Portee = NonNullable<Apparence['portee']>;

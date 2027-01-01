@@ -1,5 +1,6 @@
 import { nomDe } from '../../engine/nom';
-import type { Jeu, BattleState } from '../etat';
+import type { Jeu } from '../etat';
+import type { BattleState } from '../etatDeBataille';
 import type { Get, Set as SetFn } from '../flowTypes';
 import type { Combatant, Weapon, WeaponLoadout, ShipPoste, ItemInstance } from '../../engine/types';
 import { ev, evDuGeste, evLines, journaliser, prolonger } from '../combatLog';
@@ -10,18 +11,18 @@ import { distanceDeCombat } from '../monde/lineOfSight';
 import { voileDuLieu } from '../meteoDuLieu';
 import { bestAttackEV } from '../monde/aiSpellValue';
 import { maxBy } from '../../engine/pick';
-import { jouerLePort } from '../triggeredEffects';
+import { jouerLePort } from '../declenchement';
 import { portDe } from '../../engine/actesReconnus';
 import type { LaissezPasser } from '../../engine/actesReconnus';
 import { enfreint } from '../infraction';
 import { garanti } from '../../lib/garanti';
 import { touchActors } from '../combatOrParty';
 import { campOf } from '../../engine/relations';
-import { recomputeLoadout, armesDuSet, setCompatibleAvecSangle } from '../../engine/items/armesDuPorteur';
+import { recomputeLoadout, armesDuSet, estUneVraieArme, setCompatibleAvecSangle } from '../../engine/items/armesDuPorteur';
 import { loadoutSetActive, loadoutVide } from '../../engine/items/lots';
 import { isUnarmed } from '../../engine/items/arme';
 import { objetTenu } from '../../engine/items/gabarit';
-import { isOutOfAction } from '../../engine/conditions';
+import { isOutOfAction } from '../../engine/poseDesEtats';
 import { serveAtPoste, tenirLaPiece } from '../monde/shipPostes';
 import { isFrenzied } from '../../engine/psychology';
 import { bus, EVT } from '../bus';
@@ -52,8 +53,8 @@ export function servirLaPiece(get: Get, set: SetFn, passe: LaissezPasser, c: Com
 
 /** `c`, admis (`passe`), prend en main la pièce `uid` dont il est premier servant (`tenirLaPiece`), et l'acte se joue (`jouerLePort`). LDB 13 l.106 ; DPG 29 l.40 ; LDB 40 l.25-31 */
 export function changerDePiece(get: Get, set: SetFn, passe: LaissezPasser, c: Combatant, uid: string | undefined): void {
-  const poste = tenirLaPiece(passe, c, uid, garanti(get().battle, c.id, 'combat de la pièce tenue').combatants, get().catalogue);
-  if (poste) journaliser(get, set, jouerLePort(get, set, passe, c, [poste.item]), 'etat', { actorId: c.id });
+  const tenue = tenirLaPiece(passe, c, uid, garanti(get().battle, c.id, 'combat de la pièce tenue').combatants, get().catalogue);
+  if (tenue) journaliser(get, set, [...tenue.perdu, ...jouerLePort(get, set, passe, c, [tenue.poste.item])], 'etat', { actorId: c.id });
 }
 
 /** `c` prend son set `loadoutId`, tenu de lui (`refusDePrendreLaPanoplie`) : ses armes re-dérivées et, en combat, le geste au
@@ -73,14 +74,16 @@ export function tenirLaPanoplie(get: Get, set: SetFn, passe: LaissezPasser, c: C
   const lo = garanti(c.loadouts?.find((l) => l.id === loadoutId), loadoutId, 'set d’armes pris en main');
   const auJournal = (evs: CombatEvent[]): void => set((s: Jeu) => ({ battle: { ...s.battle!, log: prolonger(s, s.battle!.log, evs) } }));
   set({ battle: { ...battle, loadoutSwapped: true } });
-  auJournal([evDuGeste('detail', { id: c.id, nom: nomDe(c) }, { verbe: 'degainer', armes: armesDuSet(c, lo, cat).map(objetTenu) }, { kind: 'action', id: 'panoplie' }), ...evLines(lignes, 'etat', c.id)]);
+  /** Un set vide laisse en main l'arme de sa fiche. */
+  const duSet = armesDuSet(c, lo, cat);
+  auJournal([evDuGeste('detail', { id: c.id, nom: nomDe(c) }, { verbe: 'degainer', armes: (duSet.length ? duSet : c.weapons.filter(estUneVraieArme)).map(objetTenu) }, { kind: 'action', id: 'panoplie' }), ...evLines(lignes, 'etat', c.id)]);
   for (const weapon of c.weapons.filter((w) => w.uid && !tenues.has(w.uid))) {
     emitCombatEvent('onDegaine', { get, set, battle: get().battle, self: c, sink: (entree) => auJournal([ev('detail', entree, c.id)]), triggerCtx: { weapon } });
   }
 }
 
 /** Le set d'armes que l'IA veut en main (`prendreLaPanoplie`), s'il n'y est pas, sous le plafond du Tour (`refusSetDejaChange`), hors ceux que son dieu réprouve (`enfreint`) : le
- *  meilleur de son genre, celui en main à valeur égale ; le genre est celui de la première arme que le set donne, les mains nues
+ *  meilleur de son genre, à valeur égale une arme avant les mains nues, puis celui en main ; le genre est celui de la première arme que le set donne, les mains nues
  *  comprises, et sa valeur, le coup espéré sur l'adversaire le plus proche moins celui qu'il laisse recevoir. Entre un set de tir et
  *  un set de mêlée, la mêlée au contact, en Frénésie ou quand la porte du joueur refuse l'arme de tir pour une raison que recharger
  *  ne lève pas (`refusDeLArmeSansCible`), ou quand il retient son tir sur tous ceux qu'il a en vue (`tirRetenu`), le tir sinon.
@@ -97,11 +100,12 @@ export function panoplieDeLIA(get: Get, enemy: Combatant, battle: BattleState): 
     recomputeLoadout(clone, cat);
     return clone;
   };
+  const estDesarme = (porteur: Combatant): boolean => porteur.weapons.every(isUnarmed);
   const tenus = new Set(enemy.weapons.map((w) => w.uid));
   const port = (id: string) => [portDe(objetsPrisEnMain(enemy, id, tenus))];
   const prises = sets.filter((lo) => setCompatibleAvecSangle(enemy, lo, cat) && !enfreint(enemy, port(lo.id), gameTime, cat))
-    .sort((a, b) => Number(b.id === enemy.activeLoadoutId) - Number(a.id === enemy.activeLoadoutId))
-    .map((lo) => ({ id: lo.id, porteur: enMain(lo) }));
+    .map((lo) => ({ id: lo.id, porteur: enMain(lo) }))
+    .sort((a, b) => Number(estDesarme(a.porteur)) - Number(estDesarme(b.porteur)) || Number(b.id === enemy.activeLoadoutId) - Number(a.id === enemy.activeLoadoutId));
   const meilleure = (genre: Weapon['type']) => maxBy(prises.filter(({ porteur }) => porteur.weapons[0]?.type === genre), ({ porteur }) =>
     bestAttackEV(porteur, proche, cat) - bestAttackEV(proche, porteur, cat))?.item;
   const [tir, melee] = [meilleure('distance'), meilleure('melee')];

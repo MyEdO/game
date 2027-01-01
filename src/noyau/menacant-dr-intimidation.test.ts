@@ -8,12 +8,13 @@
  * verrouille les deux versants : le bonus RÉEL par le canal canonique, et l'absence de doublon.
  */
 import { describe, it, expect } from 'vitest';
-import { talentsFromBook } from './monde/spawn';
-import { findCreatureById } from '../data/index';
+import { talentsFromBook } from './monde/variantesDuProfil';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import type { Combatant } from '../engine/types';
 import { skillDRBonus, talentTestSLBonus } from '../engine/drDuPorteur.testkit';
 
-const caledair = findCreatureById('caledair-la-faux-de-feu');
+const caledair = entreeDe('creatures', 'caledair-la-faux-de-feu', catalogueDuProcessus());
 
 /** Combattant minimal porteur des Talents AUTHORÉS de la créature (chemin réel `talentsFromBook`). */
 const withTalents = (talents: ReturnType<typeof talentsFromBook>): Combatant =>

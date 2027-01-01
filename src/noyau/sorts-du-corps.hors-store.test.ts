@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { PASSE } from './laissezPasser.testkit';
 import type { Banc } from './banc.testkit';
 import { imposerLesD100, lesDesA } from './battleRng.testkit';
-import { jouerPourLIA } from './cascade';
+import { jouerPourLIA } from './piloteDeCascade';
 import { draineCascade } from './cascade.testkit';
 import { applyLeafOps } from './effets/ops';
 import { advanceTurn } from './combat/passageDuTour';
@@ -29,19 +29,21 @@ import { alliesAPorteeDeVoix } from './monde/commandTeam';
 import { fenetreDIncantation } from './fenetreDIncantation';
 import { auCombat, incanter, valider } from './optionsDeSurincantation.testkit';
 import { jet, pion, mage, loin, ouvrir, lu, cat, jouer, lancer, finDuRound, tourDe } from './sortsJoues.testkit';
-import { fireTriggers } from './triggeredEffects';
+import { fireTriggers } from './declenchement';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
-import { attackModifiers, ligneDeLocalisationVisee } from '../engine/combat';
-import { psychDRAdjust } from '../engine/psych/drDuCoup';
+import { attackModifiers, ligneDeLocalisationVisee} from '../engine/modificateursDAttaque';
 import { elanFixe } from '../engine/elan.testkit';
 import { MANQUE_DE_TEST, TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { armeDeTest } from '../engine/objetsDeTest.testkit';
 import { sommeDesModificateursDR } from '../engine/types';
-import { effectiveChar } from '../engine/characteristics';
+import { effectiveChar, poserLesBlessures } from '../engine/characteristics';
 import { effectivePsychTraits, sourceCombattant, vise } from '../engine/psychology';
 import { spendableAdvantage } from './combat/advantagePool';
-import { poserLEtat, purgerLesEtats, removeActiveEffects, stacks, testStatePenaltyParts } from '../engine/conditions';
-import { jouerLesFinsDEffet } from './combat/triggeredTest';
+import { poserLEtat } from '../engine/poseDesEtats';
+import { purgerLesEtats, removeActiveEffects } from '../engine/conditions';
+import { stacks } from '../engine/pionsDEtat';
+import { testStatePenaltyParts } from '../engine/porteeDUnTest';
+import { jouerLesFinsDEffet } from './combat/testsSubis';
 import { ouvrirLesReperages } from './combat/turnHooks';
 import { gestesDesEffets } from '../engine/gesteOffert';
 import { areGrappling, setGrapple } from '../engine/grapple';
@@ -51,10 +53,11 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { nuitDuDormeur } from '../engine/rest';
 import { removeSurgicalTrauma } from '../engine/trauma';
 import type { Combatant, Weapon } from '../engine/types';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { idDeLIncantation } from './incantation.testkit';
 import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
 import type { SpellData } from '../data';
+import { psychDRAdjust } from '../engine/psych/drDuCoup';
 
 /** Un soin magique d'une Blessure critique, immédiat. LDB 43 l.97 */
 const SOIN_CRITIQUE = sortDeTest('soin-critique', { effects: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'cureCriticalWound', count: 1 }] } } } as Partial<SpellData>);
@@ -174,6 +177,18 @@ describe('Corps de feu, contre l’étreinte ou les tentacules d’une créature
   });
 });
 
+const SOIN_DIFFERE = sortDeTest('soin-differe', {
+  target: { kind: 'count', value: 1 },
+  effects: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'delayed', afterMinutes: { bonusOf: 'sociabilite' }, interruptible: 'soin', ops: [{ op: 'heal', amount: { bonusOf: 'sociabilite' }, parDR: { every: 2, amount: 1 } }] }] } },
+} as never);
+const ETOURDIR = sortDeTest('etourdir', {
+  target: { kind: 'count', value: 1 },
+  effects: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'sonne' }, carried: true, jusquALaFinDuProchainTour: true }] } },
+} as never);
+poserLesSorts(SOIN_DIFFERE, ETOURDIR);
+
+const attendre = (b: Banc, minutes: number) => { b.getState().avancerLHorloge(minutes); jouer(b); };
+
 describe('Regard lubrique (PDTC 27 l.63)', () => {
   const ARC = { label: 'Arc', type: 'distance', damage: { flat: 0 }, qualities: [] } as unknown as Weapon, EPEE = { label: 'Épée', type: 'melee', damage: { flat: 0 }, qualities: [] } as unknown as Weapon;
   const malus = (b: Banc, cible: string, arme = ARC) => (ligneDeLocalisationVisee(lu(b, 'mage'), lu(b, cible), arme, 'bras-gauche', undefined, cat(b)) as { value: number } | undefined)?.value ?? 0;
@@ -261,7 +276,6 @@ describe('Caresse de Rhya (LDB 43 l.11)', () => {
     lancer(b, 'caresse-de-rhya', { sur: ['e'], choix });
     return b;
   };
-  const attendre = (b: Banc, minutes: number) => { b.getState().avancerLHorloge(minutes); jouer(b); };
   const perdre = (b: Banc, id: string) => { applyOps(lu(b, id), [{ op: 'wounds', amount: 1, ignoreTB: true, ignoreAP: true }], { catalogue: cat(b), auteurId: null, idNeuf: b.getState().forgerUnId }); };
   it('au bout de 10 minutes, pas avant, le soin se fait', () => {
     const b = soigner('blessures');
@@ -567,7 +581,7 @@ describe('Trahison de Tzeentch au cœur 5e (CRB 074 l.91)', () => {
 
 describe('Vaincre les impies au cœur 5e (CRB 067 l.358)', () => {
   it('un tel ennemi tué, la Haine vaut +2 DR contre eux et rien contre un homme, jusqu’au terme du Miracle', () => {
-    const vert = { groups: ['peau-verte'] } as never;
+    const vert = { groups: ['orcs', 'peau-verte'] } as never;
     const b = ouvrir('5e', [mage(), pion('orc', 'ennemis', 6, { ...vert as object, wounds: blessuresDeBase(1) }), pion('gob', 'ennemis', 7, vert), pion('homme', 'ennemis', 8), loin()]);
     lancer(b, 'vaincre-les-impies', { sur: ['mage'] });
     const dr = (id: string) => sommeDesModificateursDR(psychDRAdjust(lu(b, 'mage'), lu(b, id), cat(b))) + sommeDesModificateursDR(attackModifiers(lu(b, 'mage'), lu(b, id), armeDeTest('epee'), { kind: 'melee' }, cat(b)).modsDR);
@@ -639,7 +653,7 @@ describe('Frappe rapide (AA 40 l.63)', () => {
 describe('Trollboyaux (ADE II 13 l.107)', () => {
   const guerir = (de: number, plus: Partial<Combatant> = {}) => {
     const b = ouvrir('4e', [mage(), pion('cible', 'groupe', 6, plus), loin()]);
-    lu(b, 'cible').wounds.current = 20;
+    poserLesBlessures(lu(b, 'cible'), { ...lu(b, 'cible').wounds, current: 20 });
     lancer(b, 'trollboyaux', { sur: ['cible'] });
     const avant = lu(b, 'cible').mutations?.length ?? 0;
     applyLeafOps(b.getState, b.setState, lu(b, 'cible'), { type: 'ops', ops: [{ op: 'heal', amount: 2 }] } as never, { catalogue: cat(b), auteurId: 'mage', idNeuf: b.getState().forgerUnId });
@@ -748,5 +762,41 @@ describe('Torpeur soporifique (AU2 24 l.102)', () => {
     incanter(combat, 'torpeur-soporifique', 'e');
     lesDesA(de, de, () => { valider(combat.banc); draineCascade(combat.banc.getState, 40); });
     expect([stacks(combat.qui('e'), 'extenue'), stacks(combat.qui('e'), 'a-terre')]).toEqual([n, n ? 1 : 0]);
+  });
+});
+
+describe('un soin différé se compte au lanceur et au DR de son lancer (LDB 43 l.20 ; CRB 067 l.245)', () => {
+  const soin = (dr: number) => {
+    const b = ouvrir('4e', [mage({ characteristics: { 'force-mentale': 40, sociabilite: 60 } } as never), pion('e', 'groupe', 6, { wounds: { ...blessuresDeBase(60), current: 20 }, characteristics: { 'force-mentale': 40, sociabilite: 10 } } as never)], false);
+    lancer(b, SOIN_DIFFERE.id, { sur: ['e'], dr });
+    return b;
+  };
+  it('le délai et le soin lisent la Sociabilité du lanceur', () => {
+    const b = soin(0);
+    attendre(b, 5);
+    expect(lu(b, 'e').wounds.current).toBe(20);
+    attendre(b, 1);
+    expect(lu(b, 'e').wounds.current).toBe(26);
+  });
+  it('les DR du lancer grossissent le soin', () => {
+    const b = soin(4);
+    attendre(b, 6);
+    expect(lu(b, 'e').wounds.current).toBe(28);
+  });
+});
+
+describe('un Sort qui dure jusqu’à la fin du prochain Tour de son lanceur (CRB 070 l.347)', () => {
+  it('lancé à son Tour, il passe ce Tour et finit au suivant', () => {
+    const b = ouvrir('5e', [mage(), pion('e', 'ennemis', 6), loin()]);
+    const porteurs: string[] = [];
+    lancer(b, ETOURDIR.id, { sur: ['e'] });
+    for (let i = 0; i < 5; i++) {
+      const { round, order, turn } = b.getState().battle!;
+      if (lu(b, 'e').activeEffects?.some((x) => x.source?.id === ETOURDIR.id)) porteurs.push(`${round} ${order[turn]}`);
+      advanceTurn(b.getState, b.setState);
+      jouer(b);
+      if (b.getState().pendingRoundStart) b.getState().fenetreValider('debutDuRound');
+    }
+    expect(porteurs).toEqual(['1 mage', '1 e', '1 loin', '2 mage']);
   });
 });

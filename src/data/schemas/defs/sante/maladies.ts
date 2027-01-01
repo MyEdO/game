@@ -5,10 +5,11 @@ import { document } from '../../grammaire/document';
 import { flowDuSymptomeSchema } from '../../grammaire/mecanique/usages';
 import { conditionSchema, hasConditionSchema } from '../../grammaire/mecanique/conditions';
 import { noeudTestFixe } from '../../grammaire/mecanique/tests';
-import { mecaniqueDe, passifsDe } from '../../grammaire/mecanique/opsRecursives';
+import { mecaniqueDe, passifsDe } from '../../grammaire/mecanique/declarationsRecursives';
 import { REGIMES_DES_EFFETS_DECLENCHES } from '../../grammaire/mecanique/regimes';
 import { sujetDuJetSchema, type SujetDuJet } from '../../grammaire/mecanique/valeursDOp';
-import { idDe, raffinementDeCatalogue, ref } from '../../grammaire/ref';
+import { idDe, ref } from '../../grammaire/ref';
+import { raffinementDeCatalogue } from '../../grammaire/raffinement';
 import { entreeDe } from '../../catalogue/catalogue';
 import { delaiDeMaladieSchema } from '../../grammaire/valeurs/des';
 import { difficultySchema } from '../../grammaire/valeurs/difficulte';
@@ -189,11 +190,8 @@ const doc = document(
 
 export const schema = doc.schema;
 export const meta = doc.meta;
-/** #1816 ; #6165 */
-export const VARIANT_RESOLVED_FIELDS = doc.variantes;
 
 export const exposition = doc.exposition;
-export const cles = doc.cles;
 export type DiseaseTime = z.infer<typeof delaiDeMaladieSchema>;
 export type DureeDeMaladie = z.infer<typeof dureeDeMaladieSchema>;
 /** Instance de symptôme, par `z.input` : l'état d'une maladie portée (`Disease.symptoms`) porte des ids nus. */

@@ -1,6 +1,6 @@
+import type { CodexTarget } from '../../engine/ruleRefs';
 import type { Ciel } from '../../engine/ciel';
 import type { AttaqueDue } from './attaque';
-import type { ChocDeNavires } from '../../engine/collision';
 import type { IdDeLieu } from '../../lib/idDeLieu';
 import type { IdDeCompagnie, IdDeVoie } from '../designations';
 import type { IconId } from '../../data/schemas/icons';
@@ -10,8 +10,9 @@ import type { Status } from '../../engine/money';
 import type { LaissezPasser } from '../../engine/actesReconnus';
 import type { ActeReconnu } from '../../engine/flowCore';
 import type { SaisonDeMeteo, Weather } from '../../engine/travelStages';
-import type { RefusNonTentable, RaisonDuRefus } from '../../engine/journal';
-import type { AttackComposition, RollBreakdown } from '../../engine/combat';
+import type { RefusNonTentable, RaisonDuRefus } from '../../engine/raisonsDuRefus';
+import type { AttackComposition } from '../../engine/modificateursDAttaque';
+import type { RollBreakdown } from '../../engine/modeDeCombat';
 import type { Scene } from '../monde/scene';
 import type { Effect, Flow } from '../../data/schemas/defs-scenes/effets';
 import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
@@ -19,7 +20,7 @@ import type { EchecSansJet, CeQueTeste } from '../../engine/tests';
 import type { ModLine } from '../../engine/combat';
 import type { IssueDeTest } from '../../engine/issueDeTest';
 import type { StakeRef } from '../../data';
-import type { CiblesAcquises, TypeAcquis } from '../../engine/psychology';
+import type { CiblesAcquises, TypeAcquis } from '../../engine/psych/ciblesAcquises';
 import type { CiblePsy } from '../../engine/psych/ciblage';
 import type { RecapLine } from '../recapLine';
 import type { FaitApplique } from '../../engine/faits';
@@ -68,6 +69,7 @@ import type { PorteurDuFlow } from './dialogue';
 import type { RepartitionEnCours } from './butin';
 import type { SeuilVerdict, CascadeRoll, CascadeTableDecl, CascadeDeDecl, CascadeStep, CascadeSecondRead, BatchParticipant, CascadeAggregate } from './cascade';
 import type { CandidatDuTest } from './test';
+import type { ChocDeNavires } from '../../engine/collision';
 
 /** Le jet `detail` que `qui` a déjà fait. */
 export interface JetSubi { qui: string; detail: RollBreakdown }
@@ -143,7 +145,7 @@ export interface CascadeStepMeta {
     | import('../reparationEnRoute').GesteDeReparation
     | import('../corruptionDesRegions').RegionEprouvee
     | IdentitesDuChoix
-    | import('../combatManeuvers').IntimidationEngagee
+    | import('../influenceAuCombat').IntimidationEngagee
     | IssueDeTest
     | JetSubi
     | import('../../engine/rest').JourneeVecue
@@ -400,6 +402,8 @@ export interface CascadeStepMeta {
   ensevelis?: string[];
   /** La bande, par son camp, dont l'étape de déroute teste le chef. MSRC 43 l.72-74 */
   bande?: import('../../engine/relations').Camp;
+  /** L'État que l'échec de ce Test donne à chacun de ses hommes. EDO 36 l.27 */
+  etatDeLEchec?: string;
   /** Ce qui a admis le geste dont l'étape jette le Test ou choisit l'issue. LDB 40 l.25-31 */
   passe?: LaissezPasser;
   /** Le geste que retient l'étape `infraction`, et ce que persister consent (`cleDuConsentement`). LDB 40 l.25-31 */
@@ -448,7 +452,7 @@ export interface CascadeStepMeta {
   /** Le Contact d'un héros dont l'étape tire l'évolution (`evolutionDuContact`). DSLF 053 l.9 */
   contact?: import('../../engine/contacts').RefDeContact;
   /** Les compagnies du camp dont l'étape jette le Test : un camp d'un bras de fer du tour (`tourDeCampagne/`).
-   *  MyEdO/game#7191 ; ou la bande qui choisit à un croisement (`noyau/croisement.ts`), et celles qui viennent d'y vaincre côte à côte. MyEdO/game#7875 */
+   *  MyEdO/game#7191 ; ou la bande qui choisit à un croisement (`noyau/croisement.ts`) ou devant ses lieux envahis (`tourDeCampagne/defense.ts`), et celles qui viennent d'y vaincre côte à côte. MyEdO/game#7875 */
   compagnies?: string[];
   allies?: string[];
   /** Le Round de bataille dont l'étape jette le Test de Puissance (`ouvrirLeRound`, `tourDeCampagne/bataille.ts`). ADE II 29 l.15 */
@@ -525,6 +529,8 @@ export interface CascadeStepMeta {
   /** L'objet et la cuvée en jeu de cette op (`ContexteDuMonde.objet`, `cuvee`). VDM 75 l.280-282 */
   mondeObjet?: import('./dialogue').ObjetEnJeu;
   mondeCuvee?: import('../../engine/brassage').Cuvee;
+  /** Ce qui a tiré les ops du monde dont l'étape jette le dé (`ContexteDuMonde.source`). */
+  mondeSource?: EffectSource;
   /** L'effet de scène que l'étape `effetDe` rejoue, son dé tombé (`effets/feuille.ouvrirLeDeDeLEffet`). MDG 79 l.65, l.84 ; LDB 25 l.22 */
   effetATirer?: [import('../effets/equipage').EffetATirer];
   /** L'op `attaquesSubies` dont l'étape `nombreDAttaquesSubies` tire le dé `nombre` (`combat/attaque.ouvrirLeNombreDAttaquesSubies`),
@@ -658,7 +664,7 @@ export interface CascadeStepMeta {
   /** Le jet de surmenage que le lanceur peut relancer (`surmenageARelancer`). HEPG 40 l.13 */
   jetDuSurmenage?: number;
   /** L'intimidation que le Test de l'opposant attend (applier `defenseDIntimidation`). LDB 09 l.273 ; CRB 037 l.33 */
-  intimidation?: import('../combatManeuvers').IntimidationEngagee;
+  intimidation?: import('../influenceAuCombat').IntimidationEngagee;
   /** Contexte d'une DÉFENSE de manœuvre de zone (applier `defenseDeManoeuvre`) : l'attaquant + la manœuvre +
    *  l'indice/l'Avantage. Le jet d'attaquant FIGÉ voyage à côté dans `opposed.aT`. */
   defenseDeManoeuvre?: ManeuverDefenseFreeze;
@@ -670,7 +676,7 @@ export interface CascadeStepMeta {
    *  il DIFFÈRE du combattant qui jette (`hero`) — le LANCEUR d'un effet posé par un tiers (zone de
    *  Sort, Trait déclenché d'un attaquant). Id sérialisable : la bande (`testDeclencheEnBande`) le résout
    *  (`actorIn`, combat OU groupe) → `applyTriggeredTestBranch` ; l'étape mono le porte dans `opsDeCtx`
-   *  seulement. Lu par `referentDeLEtape`. Absent ⇒ référent = `hero` lui-même (Mâchoires/Contrôle de
+   *  seulement. Absent ⇒ référent = `hero` lui-même (Mâchoires/Contrôle de
    *  la Frénésie : effet auto-porté). */
   casterId?: string;
   /** COQUE dont le Critique a ouvert cette bande (coup à l'ÉQUIPAGE, `MDG 70`) : les ops de la branche
@@ -711,7 +717,7 @@ export type LectureDuDe =
  *
  * Étend `RollParticipant` : une étape MONO est le jet d'un porteur, avec les mêmes drapeaux d'influence
  * qu'une rangée, SAUF `interactive` (#1262 V2 L4) : un slot d'étape est passif quand son jet est POSÉ et que
- * son porteur n'est pas SURFACÉ (`rollSeam.surfaceOf`), définition DÉRIVÉE que nul producteur ne déclare. La
+ * son porteur n'est pas SURFACÉ (`surfaceDesJets.surfaceOf`), définition DÉRIVÉE que nul producteur ne déclare. La
  * surface d'une étape se décide par sa POSSESSION (`modalArbiter`) et son INTERACTION (`stepInteraction`).
  * Les RANGÉES gardent le leur (`BatchParticipant`, homonyme mais autre champ : il dit qui JOUE, et
  * c'est `surfaceRow` qui le pose).
@@ -753,7 +759,7 @@ interface CascadeStepCore extends Omit<RollParticipant, 'interactive'> {
   worldOwner?: boolean;
   /** Le nom de ce qui jette au siège MONDE sans fiche : un navire (MDG 54 l.59), une armée (ADE II 29 l.11), un artisan. */
   porteurDuMonde?: string;
-  /** Étape de COUTURE (`rollSeam.coutureStep`) : aucun appel de la partie ne rend la main dessus
+  /** Étape de COUTURE (`etapesSansTest.coutureStep`) : aucun appel de la partie ne rend la main dessus
    *  (`cascade.franchirLesEtapesSansSiege`). MyEdO/game#7557 */
   couture?: true;
   /** Les membres qui peuvent jeter le Test de groupe de l'étape, quand plus d'un peut y participer, le porteur `actorId`
@@ -807,7 +813,7 @@ interface CascadeStepCore extends Omit<RollParticipant, 'interactive'> {
    *  encore mis en jeu). Une étape POURVUE d'un `stake` dérive sa règle du dataset — jamais ici. */
   stakeRule?: { category: string; id: string };
   /** Niveau de Compétence NU du Test (`skillBaseValue`, `LDB 09 l.17`) — affichage ET grandeur du
-   *  départage à DR égal (`LDB 12 l.160`, `engine/tests.openValues`). CONTRAT UNIQUE : tout producteur
+   *  départage à DR égal (`LDB 12 l.160`, `engine/testOppose.openValues`). CONTRAT UNIQUE : tout producteur
    *  d'étape (porte du seam `rollSeam.buildMonoStep` comme flux qui bâtit ses étapes à la main) y pose
    *  la NUE par l'accesseur, jamais une valeur fondue ni une soustraction ; les modificateurs — États,
    *  Encombrement, passifs, SOUTIEN (`soutienMod`) — vivent en lignes NOMMÉES de `mods`, et la
@@ -906,7 +912,7 @@ interface CascadeStepCore extends Omit<RollParticipant, 'interactive'> {
   /** Étape de CHOIX « piège-lame » (folding P3b) : contexte du Test opposé ; l'applier appelle
    *  `resolveBladeTrap(step.piegeLame, chosen === 'piege')`. */
   piegeLame?: PendingBladeTrap;
-  /** Étape de CHOIX « deux jets, en garder un » (`rollSeam.gardeDeDeuxJets`) : l'étape doublée et ses deux jets
+  /** Étape de CHOIX « deux jets, en garder un » (`etapesATable.gardeDeDeuxJets`) : l'étape doublée et ses deux jets
    *  tirés au montage ; l'applier insère l'étape doublée au jet gardé (`chosen`). MSRC 61 l.181 */
   deuxJets?: PendingDeuxJets;
   /** Étape de REPRISE « fuite » (LDB 15 l.68) : le coup dans le dos a SUSPENDU son application (choix
@@ -917,7 +923,7 @@ interface CascadeStepCore extends Omit<RollParticipant, 'interactive'> {
    *  — type psy + source + cible + Indice — face à laquelle les héros appelés à l'entrée de scène sont
    *  les RANGÉES (`participants`, `aggregate:'none'`). L'applier 'psychologieDeRencontre' pose le `psychState`
    *  RANGÉE PAR RANGÉE ; Détermination (LDB 17 l.59) jouée par rangée (`BatchParticipant.immune`). */
-  psychologieDeRencontre?: { kind: string; sourceId: string; sourceName: PlayerText; indice: number; cible?: CiblePsy };
+  psychologieDeRencontre?: { kind: string; sourceId: string; sourceName: PlayerText; indice: number; cible?: CiblePsy } & Pick<Extract<Effect, { type: 'inflictPsychology' }>, 'difficulty' | 'echec'>;
   /** DÉCLARATION d'une BANDE de Psychologie EN COMBAT (LDB 21) : l'entrée de règle mise en jeu — type
    *  psy + source + cause + cible + Indice — face à laquelle les héros appelés sont les RANGÉES
    *  (`participants`, `aggregate:'none'`), et le Round que sa passe concerne (`round`, repère de
@@ -929,8 +935,9 @@ interface CascadeStepCore extends Omit<RollParticipant, 'interactive'> {
   /** Étape « choix » : options présentées au joueur (l'option retenue pilote la conséquence). Leur
    *  `label` est du TEXTE JOUEUR marqué (#1318 V8a₁), comme celui de l'étape qui les porte. `refus` =
    *  la CAUSE d'indisponibilité de CETTE option (coût d'Avantage hors de portée…), rendue au survol/
-   *  focus/tap par `OptionChooser`/`GatedAction` — jamais en texte inline (arbitrage 2026-08-24). `exige` = le Test que l'option coûte. */
-  options?: { key: string; label: PlayerText; detail?: string; exige?: string; refus?: RaisonDuRefus }[];
+   *  focus/tap par `OptionChooser`/`GatedAction` — jamais en texte inline (arbitrage 2026-08-24). `exige` = le Test que l'option coûte.
+   *  `rangee` = la fiche de Codex dont la prose suit le libellé. MyEdO/game#6769 */
+  options?: { key: string; label: PlayerText; rangee?: CodexTarget; detail?: string; exige?: string; refus?: RaisonDuRefus }[];
   /** Option retenue (clé) — analogue de `result` pour une étape « choix ». */
   chosen?: string;
   /** Clé consommée par `runCascadeImmediate` (résolution immédiate) SEUL — SANS elle, une cascade

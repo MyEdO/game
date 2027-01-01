@@ -4,7 +4,7 @@
 // et par la garde référentielle de chaque projet (#2290).
 //
 // Module PUR, sans import : chargé tel quel par Node nu (retrait de types natif) comme par vitest. Il lit
-// la FORME d'un projet (`ProjectDoc`, `src/noyau/worldMap.ts`) par un type structurel réduit aux porteurs.
+// la FORME d'un projet (`ProjectDoc`, `src/noyau/documentDeProjet.ts`) par un type structurel réduit aux porteurs.
 
 /** Les porteurs de `couvre`, dans l'ordre de lecture. */
 export const KINDS_DE_PORTEUR = ['presetPnj', 'indice', 'scene', 'entite', 'zoneDEffet', 'declencheur', 'dialogue', 'rencontre', 'lieu', 'route'] as const;
@@ -98,14 +98,3 @@ export function couverturesDuProjet(projet: ProjetLu): CouverturesDuProjet {
 export const nommerPorteur = ({ kind, id, sceneId }: Porteur): string =>
   `${LIBELLES_DE_PORTEUR[kind]} \`${id}\`${sceneId === undefined ? '' : ` (scène \`${sceneId}\`)`}`;
 
-/** Les fautes RÉFÉRENTIELLES d'un paquet, une phrase chacune : un `couvre` ou un `ecartes[].entree` qui ne
- *  résout à aucune entrée de `entreesConnues`, une entrée à la fois couverte et écartée. Une entrée NON
- *  couverte n'est jamais une faute. PUR. */
-export function fautesDeReference(paquet: string, lu: CouverturesDuProjet, entreesConnues: ReadonlySet<string>): string[] {
-  const couvertes = new Set(lu.couvertures.map((c) => c.entree));
-  return [
-    ...lu.couvertures.filter((c) => !entreesConnues.has(c.entree)).map((c) => `${paquet} : ${nommerPorteur(c.porteur)} couvre « ${c.entree} », absente des fiches commitées`),
-    ...lu.ecartes.filter((e) => !entreesConnues.has(e.entree)).map((e) => `${paquet} : écart « ${e.entree} », absente des fiches commitées`),
-    ...lu.ecartes.filter((e) => couvertes.has(e.entree)).map((e) => `${paquet} : « ${e.entree} » à la fois couverte et écartée`),
-  ];
-}

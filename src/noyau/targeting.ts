@@ -6,34 +6,34 @@
  * courant ; les corps d'affordance/candidats vivent dans `targetingModes.ts` (source unique).
  */
 import { Combatant } from '../engine/types';
-import { isOutOfAction } from '../engine/conditions';
+import { isOutOfAction } from '../engine/poseDesEtats';
 import { isEngin } from '../engine/structures';
 import { EN_DECA_M } from './monde/footprint';
 import { distanceDeCombat } from './monde/lineOfSight';
 import type { Jeu } from './etat';
 import type { Get } from './flowTypes';
 import { selectedAttackOption } from './combatManeuvers';
-import { currentTargetingMode, teleporteDe, type HoverTargeting, type TilePreview } from './targetingModes';
+import { currentTargetingMode, teleporteDe } from './targetingModes';
+import { type HoverTargeting } from './apercusDuCiblage';
 import { controlsCombatant } from './netOwnership';
 import { inBattleId } from './monde/combatants';
-import { canPreemptRanged } from '../engine/combatFeatures/dispatch';
-import { abordsDuCorps, arretSurLeChemin, marcheLibre, tileFromKey, tileKey, type Pt } from './monde/path';
-import { mouvementDeVol } from '../engine/encumbrance';
+import { abordsDuCorps, arretSurLeChemin, marcheLibre, tileFromKey, tileKey, type Pt, droitAuBut, enCourant } from './monde/path';
 import { distanceEntre, porteeEnCases } from '../engine/grid';
 import { catalogueDu } from '../engine/catalogueDu';
 import { cordeDuDisque, eventail } from '../geometry/contour';
 import { echelleDe, sceneMetresPerTile, type Echelle } from '../geometry/grid';
 import { attackPlan } from './combat/resolution';
 import { computeRunReach } from './combat/deplacement';
-import { zoneSousLeCurseur } from './combat/incantation';
+import { zoneSousLeCurseur } from './combat/poseDuSort';
 import { type JeuAvecCatalogue } from './combat/arme';
 import { porteesDuTour } from './localIntent';
-import { combatGeomOf, mountOf } from './mount';
-import { doitFuir } from './refusDuTour';
+import { combatGeomOf, mountOf, tourDeCourse } from './mount';
+import { doitFuir, refusDeTirerAvantLeRound } from './refusDuTour';
 import { campOf } from '../engine/relations';
 import { moveEnv } from './monde/combatGeometry';
 import { espaceDeLaScene, type CheminsLibres, type CorpsEnPlace, type MarcheDansLEspace } from './monde/espaceDeLaScene';
 import { contourDeLaPart, type PartDeZone } from './monde/zones';
+import { surFichesFigees } from '../engine/fichesFigees';
 
 /**
  * Évalue le survol de `target` par le héros `active` selon le MODE de ciblage courant
@@ -60,47 +60,36 @@ export function cursorActor(get: () => Jeu): Combatant | undefined {
   return undefined;
 }
 
-/** Les tireurs au Tir rapide, arme à distance chargée, pas encore tiré ce Round : pendant la pause, ceux que le siège LOCAL
- *  contrôle et peut déclarer ; ensuite, ceux du rang en cours (`BattleState.tirsRapides`). Source UNIQUE de l'éligibilité
- *  (frise/badge, clavier, manette). LDB 11 l.97-103 */
-export function preemptShooterIds(get: () => Jeu): string[] {
-  const s = get();
-  const battle = s.battle;
+/** Les tireurs qui sont au temps des Tirs rapides : pendant la pause, tous ceux que contrôle le siège LOCAL ; ensuite, ceux du
+ *  rang en cours (`BattleState.tirsRapides`). LDB 11 l.97-103 */
+export function tireursAppeles(s: Jeu): Combatant[] {
+  const { battle } = s;
   if (!battle || battle.over) return [];
   const pause = !!s.pendingRoundStart && !s.preemptAiming;
-  return (pause ? battle.order : (battle.tirsRapides ?? []).flatMap((t) => (t.auRang ? [t.id] : []))).filter((id) => {
-    const c = inBattleId(battle, id);
-    return !!c && (!pause || controlsCombatant(s, c)) && canPreemptRanged(c) && !c.loseNextAction;
-  });
+  return (pause ? battle.order : (battle.tirsRapides ?? []).flatMap((t) => (t.auRang ? [t.id] : [])))
+    .flatMap((id) => inBattleId(battle, id) ?? []).filter((c) => !pause || controlsCombatant(s, c));
 }
 
-/** Combattants que le TIREUR courant (actif OU visée Tir rapide armée) peut cibler au survol selon le mode
+/** Ceux de ces tireurs que rien n'empêche de tirer (`refusDeTirerAvantLeRound`) : pendant la pause, ceux qui peuvent se déclarer.
+ *  Source UNIQUE de l'éligibilité (frise/badge, clavier, manette). LDB 11 l.97-103 */
+export function preemptShooterIds(get: () => JeuAvecCatalogue): string[] {
+  const s = get();
+  return tireursAppeles(s).filter((c) => !refusDeTirerAvantLeRound(s.battle!, c, catalogueDu(s))).map((c) => c.id);
+}
+
+/** Combattants que le TIREUR courant (actif OU visée Tir rapide armée) peut cibler selon le mode
  *  courant — `candidates` du mode s'il en fournit (soin/surincantation/cleave/dual), sinon ceux dont
- *  l'affordance est 'ok' (le clic aboutira) — triés du PLUS PROCHE au plus loin. Base du ciblage clavier (Tab). */
+ *  l'affordance est 'ok' (le clic aboutira) — triés du PLUS PROCHE au plus loin. */
 export function validTargets(get: () => Jeu): Combatant[] {
   const battle = get().battle;
   if (!battle || battle.over) return [];
   const active = cursorActor(get);
   if (!active?.pos) return [];
   const mode = currentTargetingMode(get);
-  const cands = mode.candidates
+  const cands = surFichesFigees(battle.combatants, () => (mode.candidates
     ? mode.candidates(get, active)
-    : battle.combatants.filter((c) => c.id !== active.id && c.pos && !isOutOfAction(c) && hoverTargeting(get, active, c).kind === 'ok');
+    : battle.combatants.filter((c) => c.id !== active.id && c.pos && hoverTargeting(get, active, c).kind === 'ok')));
   return [...cands].sort((a, b) => distanceDeCombat(get().scene, active, a) - distanceDeCombat(get().scene, active, b));
-}
-
-/** Aperçu du mode-CASE courant (Pousser/Téléportation/pose de zone) à `pt` — MÊME registre que le clic
- *  (`tileValidAt`/`tilePreview` du mode courant, #198) : réticule + direction/coût au survol souris ET
- *  au déplacement du curseur clavier (`combatCursor.tile`, appelant commun). null hors mode-case ou
- *  tuile invalide (le mode ATTAQUE/CAST/HEAL/BATTERY, sans `tileValidAt`, retombe toujours à null ici —
- *  ces modes gardent l'aperçu de DÉPLACEMENT normal, `resolveMovement`). */
-export function tilePreviewAt(get: () => Jeu, pt: Pt): TilePreview | null {
-  const battle = get().battle;
-  const active = cursorActor(get);
-  if (!battle || battle.over || !active) return null;
-  const mode = currentTargetingMode(get);
-  if (!mode.tileValidAt || !mode.tilePreview || !mode.tileValidAt(get, active, pt)) return null;
-  return mode.tilePreview(get, active, pt);
 }
 
 // ── Le sol d'une scène au déplacement libre, au tour du joueur (MyEdO/game#7456) ──
@@ -189,8 +178,8 @@ export function solDuTour(get: Get<JeuAvecCatalogue>, monTour: boolean): SolDuTo
   if (!monTour || !battle || scene?.deplacement !== 'libre' || !actif?.pos) return null;
   const cat = catalogueDu(get()), echelle = echelleDe(scene), mpt = sceneMetresPerTile(scene), espace = espaceDeLaScene(scene, cat);
   const mobile = battle.action === 'teleportation' ? teleporteDe(get()) ?? actif : actif, corps = mountOf(battle, mobile) ?? mobile;
-  const depart = mobile.pos!, env = moveEnv(scene, battle, corps, cat), rayonM = env.rayonM!, marche = marcheLibre(scene, env, cat);
-  const enLigneDroite = battle.action === 'teleportation' || mouvementDeVol(corps, cat) !== null;
+  const depart = mobile.pos!, env = tourDeCourse(battle) ? enCourant(moveEnv(scene, battle, corps, cat)) : moveEnv(scene, battle, corps, cat), enElan = enCourant(env), rayonM = env.rayonM!, marche = marcheLibre(scene, env, cat);
+  const enLigneDroite = battle.action === 'teleportation' || env.traverse?.airs === 'vol';
   const portees = porteesDuTour(get, monTour), enDeca = porteeEnCases(EN_DECA_M, echelle);
   const budgetDe = (portee: ReadonlyMap<string, number>) => (portee.size > 1 ? Math.max(...portee.values()) + enDeca : 0);
   const budgets = Object.values(portees).map(budgetDe);
@@ -212,7 +201,7 @@ export function solDuTour(get: Get<JeuAvecCatalogue>, monTour: boolean): SolDuTo
     return espace.coteDe({ ...p, z }) === null ? null : { ...p, z };
   }
   function cheminVers(but: Pt): CheminVise | null {
-    const droit = enLigneDroite ? [depart, but] : chemins.vers(but) ?? auLoin.vers(but);
+    const droit = enLigneDroite || droitAuBut(scene!, depart, but, portees.marche.has(cleDe(but)) ? env : enElan, cat) !== undefined ? [depart, but] : chemins.vers(but) ?? auLoin.vers(but);
     if (!droit || droit.length < 2) return null;
     const cout = droit.slice(1).reduce((s, p, i) => s + distanceEntre(echelle, droit[i], p), 0), cle = cleDe(but);
     const permise = portees.course.size ? portees.course : portees.marche;

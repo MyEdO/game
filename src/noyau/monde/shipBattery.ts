@@ -4,7 +4,7 @@ import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import type { Combatant, ShipPoste, FireArc } from '../../engine/types';
 import { piecesServies } from '../../engine/volley';
 import { seLargue } from '../../engine/weaponGroup';
-import type { BattleState } from '../etat';
+import type { BattleState } from '../etatDeBataille';
 import { inBattleId } from './combatants';
 import { isMerScene, type Scene } from './scene';
 

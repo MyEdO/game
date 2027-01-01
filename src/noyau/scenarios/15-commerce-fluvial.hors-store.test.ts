@@ -9,6 +9,7 @@ import { testScenarios } from '../../scenes/test-scenarios/index';
 import { seedBattleRng } from '../../noyau/battleRng';
 import { fromBrass, toBrass } from '../../engine/money';
 import { distributeCredit, drainGroup, partyMoneyTotal, payFromGroup } from '../../noyau/bourseFlow';
+import { SOURCE_DE_TEST } from '../../noyau/bourse.testkit';
 import { riverNavigation } from '../../data';
 import { reparationTemporaireTient } from '../voyageEnMer/reparationTemporaire';
 import { setVesselHull } from '../voyageEnMer/coque';
@@ -113,7 +114,7 @@ describe('Scénario Commerce fluvial — boucle acheter → barge → revendre a
 
   it('achète une cargaison à Grünburg, descend le Reik avec la cargaison en cale et la revend plus cher à Altdorf', () => {
     // Bourse large pour garantir l'achat du LOT PLEIN (pas de surcoût de lot partiel, MSRC 40 l.128).
-    distributeCredit(get, banc.setState, { gold: 200000, silver: 0, brass: 0 });
+    distributeCredit(get, banc.setState, { gold: 200000, silver: 0, brass: 0 }, SOURCE_DE_TEST);
     expect(get().scene?.id).toBe('quai-grunburg');
 
     // ── ACHAT à Grünburg (R 2) ──
@@ -287,7 +288,7 @@ describe('Scénario Commerce fluvial — réparation permanente à la cale sèch
       minutes: apresGroupe.minutes + 4 * 60,
     });
 
-    seedBattleRng(7);
+    seedBattleRng(1); // du vent : en calme plat, la barge dérive vers Altdorf. MSRC 28 l.22
     get().partirEnVoyage(ROUTE, 'barge-fluviale', { cadence: 'jourParJour' });
     expect(get().travelPlan?.vehicle?.navireDeCampagneUid).toBe(uid);
     expect(get().vessel?.escale).toBeUndefined();
@@ -307,7 +308,7 @@ describe('Scénario Commerce fluvial — réparation permanente à la cale sèch
     const max = get().vessel!.wounds!.max;
     setVesselHull(get, banc.setState, max, max);
     banc.setState({ vessel: { ...get().vessel!, conditions: [{ id: 'reparation-temporaire', value: 1 }] } });
-    drainGroup(get, banc.setState, partyMoneyTotal(get));
+    drainGroup(get, banc.setState, partyMoneyTotal(get), SOURCE_DE_TEST);
     const avant = etatDeLaReparation();
     expect(avant.cuivre).toBe(0);
 
@@ -327,9 +328,9 @@ describe('Scénario Commerce fluvial — réparation permanente à la cale sèch
     arriverAAltdorf();
     const avant = etatDeLaReparation();
     const coutAnnonce = toBrass({ gold: 2, silver: 0, brass: 0 });
-    expect(payFromGroup(get, banc.setState, fromBrass(avant.cuivre - coutAnnonce), { motif: 'perte' })).not.toBeNull();
+    expect(payFromGroup(get, banc.setState, fromBrass(avant.cuivre - coutAnnonce), { motif: 'perte', source: SOURCE_DE_TEST })).not.toBeNull();
     jouerLOffre('reparerLeNavire');
-    distributeCredit(get, banc.setState, { gold: 10, silver: 0, brass: 0 });
+    distributeCredit(get, banc.setState, { gold: 10, silver: 0, brass: 0 }, SOURCE_DE_TEST);
     const cuivreAvantTravaux = toBrass(partyMoneyTotal(get));
 
     reussirLaReparation(9, 4);
@@ -348,7 +349,7 @@ describe('Scénario Commerce fluvial — réparation permanente à la cale sèch
     jouerLOffre('reparerLeNavire');
     expect(draineCascade(get, 2, (etape) => etape.kind === TEST ? 25 : 9)).toEqual([TEST, DEGATS]);
 
-    if (garderLeCalfatage) drainGroup(get, banc.setState, partyMoneyTotal(get));
+    if (garderLeCalfatage) drainGroup(get, banc.setState, partyMoneyTotal(get), SOURCE_DE_TEST);
     else {
       const { max } = get().vessel!.wounds!;
       setVesselHull(get, banc.setState, max, max);
@@ -390,7 +391,7 @@ describe('Scénario Commerce fluvial — réparation permanente à la cale sèch
 describe('Scénario Commerce fluvial — descente commandée sans fenêtre (#2545)', () => {
   beforeEach(launch);
 
-  /** Descend jusqu'à l'arrivée en dormant aux haltes et en FORÇANT chaque barrage (MSRC 31 l.11) :
+  /** Descend jusqu'à l'arrivée en dormant aux haltes et en FORÇANT chaque barrage que le bélier entame (MSRC 31 l.11) :
    *  rend chaque fenêtre de JET rencontrée ; les décisions tranchées s'accumulent dans `decisions`. */
   function descendre(cadence: VoyageCadence, decisions: string[] = []): string[] {
     drainCascade(); // l'entrée de scène du lanceur (affichage, aucun jet)
@@ -401,7 +402,7 @@ describe('Scénario Commerce fluvial — descente commandée sans fenêtre (#254
       const cur = p?.participants[p.cursor];
       if (p && cur?.options && cur.chosen == null) {
         decisions.push(cur.kind);
-        avanceEtapeCascade(get, undefined, () => 'forcer');
+        avanceEtapeCascade(get, undefined, ({ options }) => options?.find((o) => o.key === 'forcer' && !o.refus)?.key ?? 'deblayer'); // EDO 80 l.17
         continue;
       }
       if (p) { fenetres.push(p.purpose); break; }
@@ -417,8 +418,8 @@ describe('Scénario Commerce fluvial — descente commandée sans fenêtre (#254
       : { ...r, riverPerils: (r.riverPerils ?? []).map((pe) => (pe.perilId === 'barrage' ? { ...pe, chance: 100 } : pe)) })) } });
   }
 
-  it('graine 5, sous ordres, barrage posé : aucune fenêtre de jour ni d’Exposition jusqu’à Altdorf, chaque jet au journal', () => {
-    seedBattleRng(5);
+  it('graine 6, sous ordres, barrage posé : aucune fenêtre de jour ni d’Exposition jusqu’à Altdorf, chaque jet au journal', () => {
+    seedBattleRng(6);
     barragePose();
     // Le journal du store est plafonné : chaque ligne se capte à son puits (`ecrireAuJournal`), le temps de la descente.
     const puits = get().ecrireAuJournal;

@@ -5727,5 +5727,53 @@
       "page": 99,
       "note": "EERC 109 l.5-64"
     }
+  },
+  {
+    "id": "echecs-de-terreur",
+    "type": "jauges",
+    "label": "Terreurs subies",
+    "porteur": "personnage",
+    "base": 0,
+    "facteurs": [
+      {
+        "id": "terreur-ratee",
+        "label": "Un Test de Terreur raté pendant le final",
+        "effet": {
+          "sign": 1,
+          "dice": {
+            "n": 0,
+            "sides": 10,
+            "plus": 1
+          }
+        },
+        "source": {
+          "book": "ennemi-dans-l-ombre",
+          "page": 109,
+          "note": "EDO 69 l.139"
+        }
+      },
+      {
+        "id": "calme-retrouve",
+        "label": "Un Test de Calme réussi, et chaque DR obtenu en plus",
+        "effet": {
+          "sign": -1,
+          "dice": {
+            "n": 0,
+            "sides": 10,
+            "plus": 1
+          }
+        },
+        "source": {
+          "book": "ennemi-dans-l-ombre",
+          "page": 109,
+          "note": "EDO 69 l.139"
+        }
+      }
+    ],
+    "source": {
+      "book": "ennemi-dans-l-ombre",
+      "page": 109,
+      "note": "EDO 69 l.139 — le nombre de Tests de Terreur auquel échoue chaque Personnage"
+    }
   }
 ]

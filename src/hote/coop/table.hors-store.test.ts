@@ -15,7 +15,8 @@ import { compagnieParId } from '../../noyau/compagnies';
 import { engage } from '../../noyau/creation/engagement.testkit';
 import { lancementDuProjet } from '../../noyau/lancementDeScenario';
 import { emptyNarratif } from '../../noyau/monde/campaignNarratif';
-import { lireSave, snapshotSave, type SaveGame } from '../../noyau/persistance/save';
+import { lireSave, snapshotSave } from '../../noyau/persistance/save';
+import { type SaveGame } from '../../noyau/persistance/formeDeLaSave';
 import { bandesDesJoueurs } from '../../noyau/sieges';
 import { B, C, CONQUERANTS, D, E, ENTREES, JEU, LIEUX, carte, jouerLesOps, poserSous, sceneDu } from '../../noyau/tourDeCampagne.testkit';
 import { bibliothequeDeLHote, composerLeJeu, remplacerLaBibliotheque } from '../catalogue';
@@ -115,7 +116,7 @@ async function heberger(comprimer = compressionFactice.comprimer) {
       },
       rendre,
       attendu: (siege) => attendues.get(siege) ?? null,
-      dit: () => ({ coeur: '5e', moment: o.partie.etat().tourDeCampagne!.numero }),
+      dit: () => ({ coeur: '5e', niveau: null, moment: o.partie.etat().tourDeCampagne!.numero }),
       partieTropGrosse: (siege) => { tropGrosses.push(siege); },
       recevoirLaTable: ({ places }) => { table = places; },
       recevoirLaPartie: (partie) => { chezLHote.parties.push(partie); },
@@ -484,6 +485,19 @@ describe('une campagne à bandes en ligne', () => {
     expect(table().slice(1)).toEqual([{ siege: 1, nom: 'Anna', etat: 'choisit' }, { siege: 2, nom: 'Carl', faction: GUILDE, etat: 'pret' }]);
   });
 
+  it('un siège qui joue sa semaine 0 se dit à tous, jusqu’à ce qu’il en revienne ou se rassoie', async () => {
+    const { salon, relais, table, joueurs: { anna } } = await aTrois();
+    anna.salon.direLaSemaineZero(true);
+    salon.direLaSemaineZero(true);
+    await livrer();
+    expect(table().map((p) => p.etat).slice(0, 2)).toEqual(['apprend', 'apprend']);
+    salon.direLaSemaineZero(false);
+    relais.couper(1);
+    relais.asseoir(1, 'Anna', 'resume');
+    await livrer();
+    expect(table().map((p) => p.etat)).not.toContain('apprend');
+  });
+
   it('une partie trop grosse pour le relay se dit à l’hôte, et la session continue', async () => {
     let trop = true;
     const { salon, avis, tropGrosses, joueurs: { anna, carl } } = await aTrois(async (texte) => (trop && texte.includes('"kind":"partie"') ? 'z'.repeat(1_000_001) : `z:${texte}`));
@@ -509,8 +523,9 @@ describe('les messages de la table sur le fil', () => {
     { kind: 'vue', id: 'R/1', data: { battle: null } },
     { kind: 'monde', save, participant: 2 },
     { kind: 'partie-close', id: 'R/1' },
-    { kind: 'table', coeur: '4e', moment: 'factions', places: [{ siege: 0, nom: 'Marc', etat: 'choisit' }, { siege: 1, nom: 'Anna', faction: 'f', etat: 'absent' }] },
-    { kind: 'table', coeur: '5e', moment: 6, places: [] },
+    { kind: 'semaineZero', enCours: true },
+    { kind: 'table', coeur: '4e', niveau: 'facile', moment: 'factions', places: [{ siege: 0, nom: 'Marc', etat: 'choisit' }, { siege: 1, nom: 'Anna', faction: 'f', etat: 'absent' }] },
+    { kind: 'table', coeur: '5e', niveau: null, moment: 6, places: [] },
   ])('$kind : aller-retour', (m) => expect(parseMessage(serializeMessage(m))).toEqual(m));
 
   it.each([
@@ -518,8 +533,8 @@ describe('les messages de la table sur le fil', () => {
     { kind: 'partie', id: 'R/1', sorte: 'duel', save }, { kind: 'vue', id: 'R/1' }, { kind: 'vue', data: {} }, { kind: 'partie', id: 1, sorte: 'semaine', save }, { kind: 'partie', id: 'R/1', sorte: 'semaine', save: 'x' },
     { kind: 'rendue', id: 'R/1' }, { kind: 'rendue', save }, { kind: 'rendue', id: 'R/1', save, issue: 'nulle' }, { kind: 'rendue', id: 'R/1', save, issue: 'impasse' },
     { kind: 'monde', save }, { kind: 'monde', participant: 1 }, { kind: 'monde', save, participant: '1' },
-    { kind: 'partie-close' },
-    { kind: 'table', coeur: '5e', moment: 1 }, { kind: 'table', moment: 1, places: [] }, { kind: 'table', coeur: '6e', moment: 1, places: [] }, { kind: 'table', coeur: '5e', moment: '6', places: [] }, { kind: 'table', coeur: '5e', moment: 1, places: [null] }, { kind: 'table', coeur: '5e', moment: 1, places: [{ siege: 0, nom: 'Marc', etat: 'dort' }] },
-    { kind: 'table', coeur: '5e', moment: 1, places: [{ siege: '0', nom: 'Marc', etat: 'pret' }] }, { kind: 'table', coeur: '5e', moment: 1, places: [{ siege: 0, nom: 'Marc', etat: 'pret', faction: 3 }] },
+    { kind: 'partie-close' }, { kind: 'semaineZero' }, { kind: 'table', coeur: '5e', moment: 1, places: [] },
+    { kind: 'table', coeur: '5e', niveau: null, moment: 1 }, { kind: 'table', niveau: null, moment: 1, places: [] }, { kind: 'table', coeur: '6e', niveau: null, moment: 1, places: [] }, { kind: 'table', coeur: '5e', niveau: null, moment: '6', places: [] }, { kind: 'table', coeur: '5e', niveau: null, moment: 1, places: [null] }, { kind: 'table', coeur: '5e', niveau: null, moment: 1, places: [{ siege: 0, nom: 'Marc', etat: 'dort' }] },
+    { kind: 'table', coeur: '5e', niveau: null, moment: 1, places: [{ siege: '0', nom: 'Marc', etat: 'pret' }] }, { kind: 'table', coeur: '5e', niveau: null, moment: 1, places: [{ siege: 0, nom: 'Marc', etat: 'pret', faction: 3 }] },
   ])('malformé : %j', (m) => expect(parseMessage(JSON.stringify(m))).toBeNull());
 });

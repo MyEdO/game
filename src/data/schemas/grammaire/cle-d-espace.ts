@@ -9,6 +9,9 @@
  * TOUS (`qualities.json?rune.dr&rune.majeure`). Les filtres sont les paramètres `espace` de la marque de la collection
  * (`grammaire/collection-cle.ts`) ; la table `IDS_PAR_ESPACE` (`_ids.generated.ts`) est keyée ici.
  *
+ * Une suite nichée à pas `[]` désigne des ids CITÉS (`idsCites`) : ceux que portent les références à ce chemin
+ * (`regles.json#[remedes-du-commerce].groupesDeSymptomes[].symptomes`).
+ *
  * Deux formes de plus : `vocabulaire:<nom>`, l'espace d'un VOCABULAIRE du moteur
  * (`grammaire/vocabulaires.ts`), qui n'est aucun document ; et le suffixe `!libellés`, l'espace des
  * LIBELLÉS des éléments d'un espace (`!libellés=champ,…` : lus aux champs nommés, le premier non vide).
@@ -124,6 +127,17 @@ export function pasParId(suite: string): PasResolu[] {
   });
 }
 
+/** La suite `suite` désigne-t-elle des ids CITÉS (`idsCites`) : porte-t-elle un pas `[]` ? */
+export const suiteCitante = (suite: string): boolean => pasDeLaSuite(suite).some((pas) => 'rang' in pas);
+
+/** Les ids que CITENT les références de `racine` au chemin de `suite`, sans doublon, dans l'ordre de la donnée : `[]` y passe par
+ *  chaque élément d'une liste, `[clé]` par celui dont l'`id` vaut la clé ; une référence s'y écrit en id ou en `{ id }`. */
+export function idsCites(racine: unknown, suite: string): string[] {
+  const elements = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
+  const atteints = pasDeLaSuite(suite).reduce<unknown[]>((points, pas) => points.flatMap((v) => ('rang' in pas ? elements(v) : [suivreLeChemin(v, ['cle' in pas ? { cle: pas.cle, par: 'id' } : pas])])), [racine]);
+  return [...new Set(atteints.flatMap((v) => (Array.isArray(v) ? v as unknown[] : [v])).map((v) => (estObjet(v) ? v.id : v)).filter((id): id is string => typeof id === 'string'))];
+}
+
 /** `prefixe` est-elle la suite d'un point sur le chemin de `suite` (`''`, `suite` elle-même, ou suivie
  *  d'un pas `.champ` ou `[…]`) ? */
 export function estPrefixeDeSuite(prefixe: string, suite: string): boolean {
@@ -171,12 +185,6 @@ const graphieDuFiltre = (filtre: FiltreSimple): string => {
  *  de la sous-liste. */
 export function cleFiltree(base: string, filtre: FiltreDEspace): string {
   return `${base}?${filtresSimples(filtre).map(graphieDuFiltre).join(JOINT_DES_FILTRES)}`;
-}
-
-/** La clé d'une lecture : l'inverse de `lireCleDEspace`. */
-export function cleDeLaLecture(lue: CleLue): string {
-  const cle = lue.filtre ? cleFiltree(baseDe(lue), lue.filtre) : baseDe(lue);
-  return lue.libelles ? cleDesLibelles(cle, lue.libelles) : cle;
 }
 
 /** Les marqueurs d'un filtre de sous-liste (après `?!`) ou d'union, séparés par `separateur` : chacun non vide, sans `=`. */
@@ -288,8 +296,7 @@ export function libellesDeCollection(marque: MarqueDeCollection, valeur: unknown
   return [...libelles];
 }
 
-/** La CARTE d'un record marqué dans sa valeur : la valeur elle-même, ou son champ `sous`. Lue par
- *  `idsDeCollection` et le scan des strates (`scripts/docs/lib/structures-scan.mts`). */
+/** La CARTE d'un record marqué dans sa valeur : la valeur elle-même, ou son champ `sous`. */
 export function carteDuRecord(marque: Extract<MarqueDeCollection, { forme: 'record' }>, valeur: unknown): unknown {
   return marque.sous === undefined ? valeur : estObjet(valeur) ? valeur[marque.sous] : undefined;
 }

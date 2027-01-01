@@ -6,7 +6,7 @@ import { blocageDeLivraison } from '../../grammaire/valeurs/enums';
 import { foyerDeRegleSchema } from '../../grammaire/valeurs/enjeu';
 import { modeDeToucheSchema } from '../../grammaire/valeurs/combat';
 import { ref } from '../../grammaire/ref';
-import { flowSchema } from '../../grammaire/mecanique/opsRecursives';
+import { flowSchema } from '../../grammaire/mecanique/declarationsRecursives';
 import { noeudTest } from '../../grammaire/mecanique/tests';
 import { champsDeMarqueFacultative, META_DE_LA_MARQUE } from '../../grammaire/marque';
 import { nommerChamps } from '../../grammaire/meta';
@@ -38,7 +38,7 @@ const surfaceSchema = z.enum([
   'bandeau-de-phase', 'interlude', 'pastille-etat', 'pastille-entite', 'frise', 'geste-secondaire',
 ]);
 
-/** Les PRÉDICATS d'offre qu'une action nomme (`gate`), implémentés par `ACTION_GATES` (`src/noyau/actionRegistry.ts`). */
+/** Les PRÉDICATS d'offre qu'une action nomme (`gate`), implémentés par `ACTION_GATES` (`src/noyau/gestesOfferts.ts`). */
 export const GATES_D_ACTION = [
   'toujours', 'hors-verrou-d-etat', 'peut-agir', 'peut-agir-hors-empoignade', 'action-libre', 'action-de-plus-offerte', 'action-a-acheter', 'avantage-de-groupe', 'avantage-suffisant', 'adversaire-au-contact', 'action-libre-hors-frenesie', 'action-libre-hors-frenesie-fantassin',
   'mouvement-intact', 'mouvement-restant-fantassin', 'deplacement-annulable', 'charge-possible', 'mouvement-restant', 'desengagement',
@@ -49,15 +49,15 @@ export const GATES_D_ACTION = [
   'arme-de-repousse', 'engage', 'battement-connu', 'distraire-connu', 'frenesie-possible', 'equipe-a-aider', 'monte', 'monture-dans-l-etat', 'monture-a-diriger', 'poste-servi', 'poste-a-bord-servi', 'place-a-bord',
   'a-la-barre', 'appareil-au-sol', 'appareil-en-vol', 'altitude-a-prendre', 'altitude-a-perdre', 'appareil-a-manoeuvrer', 'coque-qui-plonge', 'plongee-ouverte', 'coque-en-plongee', 'bord-en-flammes', 'navire', 'vehicule', 'pause-de-round', 'reserve-a-evacuer', 'mouvement-non-entame',
   'momentum-transmissible', 'battement-de-lame-connu', 'adversaire-a-battre', 'porte-bouclier-du-crb', 'reaction-de-bouclier-disponible',
-  'desarmement-connu', 'coup-bas-connu', 'a-mains-nues', 'renversement-connu', 'adversaire-a-renverser', 'desarmer-connu', 'adversaire-a-desarmer', 'adversaire-a-intimider', 'dressage-en-combat', 'animal-a-dresser', 'emprise-en-combat', 'animal-a-influencer', 'charme-en-combat', 'adversaire-a-charmer', 'influence-ouverte', 'rang-a-transmettre', 'manoeuvre-ouverte', 'casque-a-visiere', 'rune-a-reveiller',
-  'plateau-a-quitter', 'sortie-possible', 'passage-a-ramper', 'gouffre-a-sauter', 'saut-possible',
+  'desarmement-connu', 'coup-bas-connu', 'a-mains-nues', 'renversement-connu', 'adversaire-a-renverser', 'desarmer-connu', 'adversaire-a-desarmer', 'adversaire-a-intimider', 'dressage-en-combat', 'animal-a-dresser', 'emprise-en-combat', 'animal-a-influencer', 'charme-en-combat', 'adversaire-a-charmer', 'ordre-en-combat', 'adversaire-aux-ordres', 'influence-ouverte', 'rang-a-transmettre', 'manoeuvre-ouverte', 'casque-a-visiere', 'rune-a-reveiller',
+  'plateau-a-quitter', 'sortie-possible', 'passage-a-ramper', 'vol-a-tenir', 'vol-a-finir', 'au-sol', 'gouffre-a-sauter', 'saut-possible',
 ] as const;
 export type GateDAction = (typeof GATES_D_ACTION)[number];
 
 /** Les SÉLECTEURS de candidats qu'une action nomme (`candidates`), implémentés par `ACTION_CANDIDATES`. */
 export const SELECTEURS_D_ACTION = [
-  'montures-adjacentes', 'stations-a-prendre', 'pieces-servables', 'pieces-a-bord', 'piece-poussable', 'cibles-soin', 'cibles-aspersion', 'inconscients-a-achever', 'sorts-dissipables',
-  'sorts-a-dissiper', 'competences-avantage', 'competences-de-garde', 'attaques-de-trait', 'attaques-de-zone', 'sorts-du-heros', 'sorts-en-action-gratuite', 'sorts-sans-test', 'parchemins', 'runes-a-frapper', 'etats-retirables', 'gestes-offerts', 'gestes-offerts-de-mouvement', 'gestes-offerts-gratuits', 'etats-de-la-coque',
+  'montures-adjacentes', 'stations-a-prendre', 'pieces-servables', 'pieces-a-bord', 'piece-poussable', 'cibles-soin', 'cibles-aspersion', 'cibles-noyees', 'inconscients-a-achever', 'sorts-dissipables',
+  'sorts-a-dissiper', 'competences-avantage', 'competences-de-defense', 'attaques-de-trait', 'attaques-de-zone', 'sorts-du-heros', 'sorts-en-action-gratuite', 'sorts-sans-test', 'parchemins', 'runes-a-frapper', 'etats-retirables', 'gestes-offerts', 'gestes-offerts-de-mouvement', 'gestes-offerts-gratuits', 'etats-de-la-coque',
   'consommables', 'objets-portes', 'armes-a-distance', 'armes-a-recharge', 'armes-qui-entravent', 'runes-a-reveiller', 'munitions-compatibles', 'manoeuvres-sur-soi',
   'manoeuvres-sur-soi-gratuites', 'sets-d-armes', 'objets-au-sol', 'allies-a-portee-de-voix', 'allies-sans-bouclier-adjacents', 'cibles-de-la-monture',
 ] as const;
@@ -67,8 +67,8 @@ export type SelecteurDAction = (typeof SELECTEURS_D_ACTION)[number];
  *  (`VerbesDeLaBarre`, `src/noyau/actionsDuNoyau.ts`), puis les entrées hors de la barre. */
 export const RUNS_D_ACTION = [
   'armerLIntention', 'armerLeMode', 'armerLAttaque', 'lancerLAttaqueDeZone', 'prendreLaVisee', 'rechargerLArme', 'mettreFinALEntrave',
-  'approvisionnerLArme', 'basculerLeModeDeTouche', 'basculerLaPosture', 'aspergerDEau', 'achever', 'prendreLaDefensive', 'prendreLActionDePlus', 'acheterUneAction', 'rompreLEngagement',
-  'quitterLeCombat', 'gagnerLAvantage', 'seRemettre', 'jouerLeGesteOffert', 'seRelever', 'seMettreATerre', 'faireUnBattement', 'tenterDeDistraire', 'tenterDeDesarmer', 'tenterUnCoup', 'entrerEnFrenesie',
+  'approvisionnerLArme', 'basculerLeModeDeTouche', 'basculerLaPosture', 'aspergerDEau', 'secourirUnNoye', 'achever', 'prendreLaDefensive', 'prendreLActionDePlus', 'acheterUneAction', 'rompreLEngagement',
+  'quitterLeCombat', 'gagnerLAvantage', 'seRemettre', 'jouerLeGesteOffert', 'seRelever', 'seMettreATerre', 'basculerLeVol', 'faireUnBattement', 'tenterDeDistraire', 'tenterDeDesarmer', 'tenterUnCoup', 'entrerEnFrenesie',
   'manoeuvrerSurSoi', 'monterEnSelle', 'mettrePiedATerre', 'calmerLaMonture', 'dirigerLaMonture', 'prendreLaStation', 'servirLePoste', 'quitterLePoste', 'pousserLEngin', 'aiderLEquipe',
   'transmettreLeMomentum', 'encourager', 'tenterDIntimider', 'transmettreLeMomentumAuRang', 'transmettreLaProtection', 'manoeuvrerLeNavire', 'decoller', 'sePoser', 'plonger', 'remonter', 'prendreDeLAltitude', 'perdreDeLAltitude', 'eteindreLaCoque', 'desarmerLaPiece', 'chanterLaChanson', 'annulerLeDeplacement', 'terminerLeTour',
   'utiliserLObjet', 'poserLObjet', 'ramasserLObjet', 'incanterLeSort', 'incanterEnActionGratuite', 'focaliserLeSort', 'dissiperLeSort', 'prendreLaPanoplie', 'basculerLaVisiere', 'reveillerLaRune',
@@ -105,13 +105,13 @@ const encouragementSchema = nommerChamps(z.strictObject({ bonus: z.number().int(
 
 const champs = {
   surface: surfaceSchema,
-  /** Id de PRÉDICAT enregistré dans `ACTION_GATES` (`src/noyau/actionRegistry.ts`), ou LISTE d'ids :
+  /** Id de PRÉDICAT enregistré dans `ACTION_GATES` (`src/noyau/gestesOfferts.ts`), ou LISTE d'ids :
    *  ils se composent alors par l'ET séquentiel d'`actionGate` (toutes passent, sinon la première
    *  raison refusée est rendue). Une condition de plus sur une action = un id de plus ici. */
   gate: z.union([z.enum(GATES_D_ACTION), z.array(z.enum(GATES_D_ACTION)).min(2)]),
   /** Id de SÉLECTEUR impur enregistré dans `ACTION_CANDIDATES` (liste des cibles/objets offerts). */
   candidates: z.enum(SELECTEURS_D_ACTION).optional(),
-  /** Id de l'ENTRÉE d'`ENTREES_PAR_RUN` (`src/noyau/actionRegistry.ts`) : le verbe qui joue l'offre et ses arguments,
+  /** Id de l'ENTRÉE d'`ENTREES_PAR_RUN` (`src/noyau/verbesDeLaBarre.ts`) : le verbe qui joue l'offre et ses arguments,
    *  résolu au chargement du registre. Absent = `blocked`. */
   run: z.enum(RUNS_D_ACTION).optional(),
   /** Id de `TargetingMode` (`src/noyau/targetingModes.ts`) armé par cette action. */
@@ -169,7 +169,7 @@ type EntreeAction = { id: string } & z.output<z.ZodObject<typeof champs>>;
 
 /** Champs qu'une variante de `actions.json` peut republier (`variantOf`), lus sur l'entrée effective du catalogue composé
  *  (`entreeDe`). LDB 13 l.106 ; #1816 */
-export const VARIANT_RESOLVED_FIELDS = ['label', 'source', 'maison', 'gate', 'coutAction', 'coutDuCavalier'] as const;
+export const VARIANT_RESOLVED_FIELDS = ['source', 'maison', 'gate', 'coutAction', 'coutDuCavalier'] as const;
 
 const doc = document(
   'actions',
@@ -280,6 +280,5 @@ const doc = document(
 
 export const schema = doc.schema;
 export const meta = doc.meta;
-export const cles = doc.cles;
 
 export const exposition = doc.exposition;

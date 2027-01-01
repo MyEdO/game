@@ -5,22 +5,25 @@
  * `infraction.ts` (ce que le dieu d'un combattant lui interdit), `mount.ts` (`mountMovement`, `mountOf`, `sansTourPropre`, l'Action de la monture), `monde/combatants.ts` (`inBattleId`), `combat/surnombre.ts`
  * (`bouclierDuBinome`), `monde/porteurs.ts` et `monde/lineOfSight.ts` (qui est en vue, à quelle distance).
  */
+import { isPrayerFamily } from '../engine/combatFeatures/types';
+import { casterTalents } from '../engine/grimoire';
+import { attaqueImposee, toursImposes } from '../engine/tourImpose';
 import { vehiculeDeBord } from './monde/shipPostes';
 import { sourceDuCodex, type Combatant, type EffectSource } from '../engine/types';
 import { opsDuPorteur, passiveMods } from '../engine/trauma';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
-import type { BattleState, Jeu } from './etat';
+import type { BattleState } from './etatDeBataille';
+import type { Jeu } from './etat';
 import { type Scene } from './monde/scene';
 import { echelleDe } from '../geometry/grid';
-import { detourneDe } from '../engine/engagement';
-import { conditionGating, isActionLocked, isOutOfAction, refusVerrouDAction } from '../engine/conditions';
-import { attaqueImposee, toursImposes } from '../engine/tourImpose';
+import { detourneDe, isEngaged } from '../engine/engagement';
+import { conditionGating } from '../engine/porteeDUnTest';
+import { isActionLocked, refusVerrouDAction } from '../engine/conditions';
+import { isOutOfAction } from '../engine/poseDesEtats';
 import { isInanimate } from '../engine/structures';
-import { estSaProie, isFrenzied } from '../engine/psychology';
+import { isFrenzied, estSaProie } from '../engine/psychology';
 import { campOf } from '../engine/relations';
-import { casterTalents } from '../engine/grimoire';
-import { isPrayerFamily } from '../engine/combatFeatures/types';
 import type { PorteeDAssaut } from '../data/schemas/grammaire/valeurs/enums';
 import { sourcesEnVue } from './monde/porteurs';
 import { distanceDeCombat, type VoileDeVue } from './monde/lineOfSight';
@@ -28,8 +31,8 @@ import { hasCapability } from '../engine/capabilities';
 import { hasNoRun } from '../engine/traits/dispatch';
 import { adversairesEngages, bouclierDuBinome } from './combat/surnombre';
 import { isVehicle } from '../engine/coque';
-import { castInfoIsPrayer, prayerForActionBy, type SpellLike } from '../engine/magic';
-import { niDIncantationLibre } from '../engine/combatFeatures/dispatch';
+import { castInfoIsPrayer, prayerForActionBy, type SpellLike } from '../engine/canauxDeMagie';
+import { niDIncantationLibre, armesDuTirRapide, attaqueAvantLeRoundDe } from '../engine/combatFeatures/dispatch';
 import { spendableAdvantage } from './combat/advantagePool';
 import {
   mountMovement,
@@ -37,11 +40,14 @@ import {
   sansTourPropre,
   actionDeLaMonturePrise,
   courtSansAction,
+  refusEnVol,
 } from './mount';
 import { corpsDuCouple, inBattleId } from './monde/combatants';
 import { nomDe } from '../engine/nom';
+import { degreDuCiel } from '../engine/ciel';
+import { weatherMovementWalkOnly } from '../engine/travelStages';
 import { agressionDe, enfreint } from './infraction';
-import type { RaisonDuRefus } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { dataLabel } from '../data/schemas/dataLabel';
 
 /** Ce que l'action `def` prend à `c` dans l'économie du Tour : `coutDuCavalier` à qui est monté, sinon `coutAction`.
@@ -142,18 +148,36 @@ export function sourcesDesGratuitesDArme(c: Combatant, cat: Catalogue): EffectSo
   });
 }
 
+/** La clé d'imputation (`freeAttacksThisRound`) d'un Tir rapide qui prend l'unique attaque du Round. */
+export const TIR_RAPIDE = 'tir-rapide';
+
+/** `c` a pris avant le premier tour l'unique attaque de son Round (`attaqueAvantLeRound`). CRB 021 l.254 */
+export const refusAttaqueDuRound = (c: Combatant): RaisonDuRefus | null =>
+  (c.freeAttacksThisRound?.[TIR_RAPIDE] ? { motif: 'attaqueDuRoundPrise', qui: nomDe(c) } : null);
+
+/** Pourquoi `c` ne fait pas de Tir rapide dans `battle`, `null` s'il le peut : hors d'état d'agir, son Action à venir déjà
+ *  prise, sans arme qui le permette (`armesDuTirRapide`) ; sous `attaqueAvantLeRound`, Engagé. Verdict UNIQUE de l'offre, du geste et de l'IA. LDB 11 l.103 ; CRB 021 l.254 */
+export function refusDeTirerAvantLeRound(battle: BattleState, c: Combatant, cat: Catalogue): RaisonDuRefus | null {
+  const etat = refusHorsDEtatDAgir(c, cat);
+  if (etat) return etat;
+  if (c.loseNextAction) return { motif: 'actionSpent' };
+  if (!armesDuTirRapide(c, cat).length) return { motif: 'tirRapideSansArme', qui: nomDe(c) };
+  return attaqueAvantLeRoundDe(c, cat) && isEngaged(c, battle.combatants, cat) ? { motif: 'alreadyEngaged' } : null;
+}
+
 /** Celles de ces sources que `c` n'a pas encore jouées ce Round (compteur partagé `freeAttacksThisTurn['arme']`), la prochaine en
  *  tête. */
 export const gratuitesDArmeRestantes = (c: Combatant, cat: Catalogue): EffectSource[] =>
   sourcesDesGratuitesDArme(c, cat).slice(c.freeAttacksThisTurn?.['arme'] ?? 0);
 
 /** Une attaque d'Arme GRATUITE est-elle ENCORE disponible ce Round ? */
-export const hasFreeWeaponAttack = (c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean => gratuitesDArmeRestantes(c, cat).length > 0;
+export const hasFreeWeaponAttack = (c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean =>
+  !refusAttaqueDuRound(c) && gratuitesDArmeRestantes(c, cat).length > 0;
 
-/** Aucune attaque d'Arme jouable : ni l'Action du Tour (`refusActionIndisponible`), ni une attaque d'Arme gratuite qui
+/** Aucune attaque d'Arme jouable : l'unique attaque du Round prise (`refusAttaqueDuRound`), ou ni l'Action du Tour (`refusActionIndisponible`), ni une attaque d'Arme gratuite qui
  *  reste (`hasFreeWeaponAttack`). LDB 13 l.14 ; LDB 21 l.33 */
 export function refusSansFrappeDArme(battle: Pick<BattleState, 'acted'>, c: Combatant, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
-  return hasFreeWeaponAttack(c, cat) ? null : refusActionIndisponible(battle, c, cat);
+  return refusAttaqueDuRound(c) ?? (hasFreeWeaponAttack(c, cat) ? null : refusActionIndisponible(battle, c, cat));
 }
 
 /** L'Action du Tour n'est pas à prendre : dépensée, ou le porteur hors d'état d'agir. LDB 13 l.14 ; LDB 16 l.125 */
@@ -258,6 +282,12 @@ export function refusSansCourse(roster: readonly Combatant[], c: Combatant, cat:
   return hasNoRun((monture ?? c).traits, cat) || (monture && hasCapability(monture, 'monturePasPressee', cat)) ? { motif: 'cannotRun' } : null;
 }
 
+/** Le temps que `c` subit ne laisse que marcher : ni Course, ni Charge à sa distance. EDOC 052 l.39, l.80 */
+function refusSousLeTemps(c: Combatant, cat: Catalogue): RaisonDuRefus | null {
+  const temps = c.ciel?.temps;
+  return temps !== undefined && weatherMovementWalkOnly(temps, cat) ? { motif: 'marcheSeulement', temps: dataLabel(degreDuCiel('temps', temps, cat).label) } : null;
+}
+
 /** Le porteur est en binôme au bouclier (`bouclierDuBinome`) : ni Course ni Fuite volontaires, sauf fuite forcée par un
  *  État (`isActionLocked`, LDB 16 l.52). ZI 44 l.55 ; #4202 */
 export function refusDuBinome(scene: Scene | null, battle: Pick<BattleState, 'combatants'>, c: Combatant, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
@@ -269,7 +299,7 @@ export function refusDuBinome(scene: Scene | null, battle: Pick<BattleState, 'co
 /** Ce que la Course exige du PORTEUR (LDB 15 l.41 ; Brisé : LDB 16 l.52), et du corps qui court, sa monture s'il est
  *  monté, hors de l'économie du Tour ; `gratuite` : elle ne prend pas l'Action qu'une Prière imposée retient. */
 function refusDeCourseDuPorteur(battle: BattleState, c: Combatant, gratuite: boolean, cat: Catalogue): RaisonDuRefus | null {
-  return refusCoque(c) ?? refusDuMouvementImpose(battle, c, cat) ?? refusHorsDEtatDAgir(c, cat) ?? (gratuite ? null : refusPriereImposee(c)) ?? refusABord(battle.combatants, c, cat) ?? refusEngage(battle.combatants, c) ?? refusRampe(c, cat) ?? refusSansCourse(battle.combatants, c, cat);
+  return refusCoque(c) ?? refusDuMouvementImpose(battle, c, cat) ?? refusHorsDEtatDAgir(c, cat) ?? (gratuite ? null : refusPriereImposee(c)) ?? refusABord(battle.combatants, c, cat) ?? refusEngage(battle.combatants, c) ?? refusRampe(c, cat) ?? refusSousLeTemps(c, cat) ?? refusSansCourse(battle.combatants, c, cat);
 }
 
 /** Une Course gratuite a déjà été courue ce Tour : une seule par Tour (`maison`, action `course`). CRB 034 l.39 */
@@ -291,16 +321,16 @@ export function refusDeDirigerLaMonture(battle: BattleState, c: Combatant, cat: 
   return refusDeLActionDeLaMonture(battle, c) ?? refusHorsDEtatDAgir(monture, cat) ?? refusVerrouDAction(monture, cat);
 }
 
-/** Verdict de la Course (LDB 15 l.41 ; AA 67 l.13-15 ; CRB 035 l.37 ; CRB 036 l.239), lu par le gate `course-possible`, `ouvrirLaCourse` et `computeRunReach`. */
+/** Verdict de la Course (LDB 15 l.41 ; LDB 85 l.435 ; EDOC 052 l.39 ; AA 67 l.13-15 ; CRB 035 l.37 ; CRB 036 l.239), lu par le gate `course-possible`, `ouvrirLaCourse` et `computeRunReach`. */
 export function refusDeCourse(scene: Scene | null, battle: BattleState, c: Combatant, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
   const gratuite = courseGratuite(c, cat);
-  return refusCourseCourue(battle) ?? (gratuite || courtSansAction(battle, c, cat) ? null : refusActionDepensee(battle)) ?? refusDeLActionDeLaMonture(battle, c)
+  return refusEnVol(battle, c) ?? refusCourseCourue(battle) ?? (gratuite || courtSansAction(battle, c, cat) ? null : refusActionDepensee(battle)) ?? refusDeLActionDeLaMonture(battle, c)
     ?? refusDeCourseDuPorteur(battle, c, gratuite, cat) ?? refusDuBinome(scene, battle, c, cat) ?? refusSansMouvement(scene, battle, c, cat);
 }
 
-/** Verdict de la Charge (LDB 15 l.35-37), une attaque de mêlée que `conditionGating` peut interdire, lu par le gate `charge-possible`, `computeChargeReach` et `attackPlan`. */
+/** Verdict de la Charge (LDB 15 l.35-37 ; EDOC 052 l.39), une attaque de mêlée que `conditionGating` peut interdire, lu par le gate `charge-possible`, `computeChargeReach` et `attackPlan`. */
 export function refusDeCharge(scene: Scene | null, battle: BattleState, c: Combatant, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
-  return refusABord(battle.combatants, c, cat) ?? refusEngage(battle.combatants, c) ?? refusRampe(c, cat) ?? refusHorsDEtatDAgir(c, cat) ?? refusDAttaquer(c, 'melee', cat) ?? refusDuMouvementImpose(battle, c, cat) ?? refusSansFrappeDArme(battle, c, cat) ?? refusPriereImposee(c) ?? refusSansMouvementIntact(scene, battle, c, cat)
+  return refusABord(battle.combatants, c, cat) ?? refusEngage(battle.combatants, c) ?? refusRampe(c, cat) ?? refusSousLeTemps(c, cat) ?? refusHorsDEtatDAgir(c, cat) ?? refusDAttaquer(c, 'melee', cat) ?? refusDuMouvementImpose(battle, c, cat) ?? refusSansFrappeDArme(battle, c, cat) ?? refusPriereImposee(c) ?? refusSansMouvementIntact(scene, battle, c, cat)
     ?? (doitFuir(battle, c, cat) ? { motif: 'montureEmportee', qui: nomDe(c) } : null);
 }
 

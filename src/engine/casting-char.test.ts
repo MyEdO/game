@@ -1,10 +1,11 @@
 import { elanFixe } from './elan.testkit';
 import { describe, it, expect } from 'vitest';
-import { castingValue, incantationArcane } from './magic';
-import { COND, testStatePenalty } from './conditions';
+import { castingValue, incantationArcane } from './canauxDeMagie';
+import { testStatePenalty } from './porteeDUnTest';
 import { effectiveSkillCharKey, testValue } from './skills';
 import type { Combatant, CharKey } from './types';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
+import { COND } from './etatsNommes';
 
 /** Combatant minimal : Int 30 ≠ E 40 → la valeur de Test révèle quelle Caractéristique a servi. */
 function mk(opts: Partial<Combatant> = {}): Combatant {

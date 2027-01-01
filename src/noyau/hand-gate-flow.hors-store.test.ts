@@ -11,7 +11,6 @@ import { seedBattleRng } from './battleRng';
 import { etapeDuGenre } from './cargaison.testkit';
 import { avanceEtapeCascade } from './cascade.testkit';
 import { deDeCombat } from './ouvertureDuTour.testkit';
-import { emptyScene } from './monde/scene';
 import type { Combatant, ItemInstance, Weapon } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { faitsDe } from '../engine/faits';
@@ -19,6 +18,7 @@ import { issuesDesTestsDe } from '../engine/journal.testkit';
 import { defenseEnCours } from './combat/oppositionDuCoup';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 import { fixtureText } from '../i18n/fixtureText';
+import { emptyScene } from './monde/sceneNeuve';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -150,7 +150,7 @@ describe('attaque déclarée de la machine : la même étape, jouée d’office'
   });
 });
 
-// Le tireur porte un ARC (Recharge 0) : l'état de charge vit sur l'ARME, et `canPreemptRanged`
+// Le tireur porte un ARC (Recharge 0) : l'état de charge vit sur l'ARME, et `armesDuTirRapide`
 // (« arme à distance CHARGÉE », LDB 10) répond OUI pour une arme SANS cycle de charge — elle est prête par
 // nature (rien à recharger, LDB 62 l.333) : la fixture n'a rien à poser.
 describe('Tir rapide de la machine : la même étape avant le tir', () => {

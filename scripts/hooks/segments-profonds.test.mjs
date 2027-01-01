@@ -25,15 +25,13 @@ import {
   texteDuSegment,
   sansRedirections,
   affectationsDEnvironnement,
-  versCheminNatif,
   scriptsNpm,
   citeArgument,
-  ciblesDeRedirection,
-  commandeDeLecture,
-  argumentChaine,
-  cibleDeLaCommande,
-  gitSubcommand,
 } from '../guards/lib/commandeShell.mjs'
+import { versCheminNatif, ciblesDeRedirection, cibleDeLaCommande } from '../guards/lib/cibleDeCommande.mjs'
+import { commandeDeLecture } from '../guards/lib/commandeDeLecture.mjs'
+import { gitSubcommand } from '../guards/lib/commandeGit.mjs'
+import { argumentChaine } from '../guards/lib/enrobeursDeCommande.mjs'
 import { numerosFermes } from '../guards/lib/fermetures.mjs'
 import { decisionCumulee } from '../guards/lib/contratGarde.mjs'
 import { lancerHook } from '../guards/lib/lancerHook.mjs'

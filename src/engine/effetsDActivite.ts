@@ -1,7 +1,7 @@
 /** Ce que le Flow d'une Activité d'interlude joue : les Effets qu'il porte et le Test que sa composition nomme. PUR. */
 import type { SujetAComposer } from '../data/schemas/grammaire/mecanique/tests';
-import type { ActivityDef } from './activities';
 import { walkFlow } from './flowCore';
+import type { ActivityDef } from './equipageDEtape';
 
 type FlowDActivite = NonNullable<ActivityDef['flow']>;
 type EffetDActivite = Extract<FlowDActivite, { kind: 'effet' }>['effet'];

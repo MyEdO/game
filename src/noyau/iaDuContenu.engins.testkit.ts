@@ -3,7 +3,7 @@
  */
 import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
-import { poserLEtat } from '../engine/conditions';
+import { poserLEtat } from '../engine/poseDesEtats';
 import { hydraterLesPostes } from '../engine/items/postes';
 import { jaugesTenues } from '../engine/jauges';
 import type { Combatant } from '../engine/types';

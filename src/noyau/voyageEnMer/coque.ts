@@ -1,10 +1,10 @@
+import { shipboardSouls } from '../registresDuBord';
 import { chargeDuNavireDeCampagne, nomDuNavire } from '../carriers';
 import { estLeNavireDeCampagne, garderLaCoque, lierLaCoqueDeCampagne, reserveDeLaCoque } from '../monde/coqueDeCampagne';
 import type { CombattantDeRencontreOuTrajet } from '../monde/coqueDeCampagne';
-import type { TravelPlan } from '../travelFlow';
+import type { TravelPlan } from '../devisDeTrajet';
 import { WORLD_STEP_OWNER } from '../pendings/cascade';
-import { porteursABord } from '../shipCrew';
-import { shipboardSouls } from '../registresDuBord';
+import { porteursABord } from '../conseilDeBord';
 import { entreeDe } from '../../data/schemas/catalogue/catalogue';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../../engine/catalogueDu';
@@ -13,8 +13,9 @@ import { vehicleCombatant } from '../../engine/vehicle';
 import type { OpsCtx } from '../../engine/ops/contexte';
 import { damageHull, healHull } from '../monde/shipDamage';
 import type { LotDeCoque } from '../monde/shipDamage';
-import { hasCondition, poserLEtat, retirerLEtat } from '../../engine/conditions';
-import { blessuresPosees } from '../../engine/characteristics';
+import { hasCondition } from '../../engine/conditions';
+import { poserLEtat, retirerLEtat } from '../../engine/poseDesEtats';
+import { blessuresPosees, poserLesBlessures } from '../../engine/characteristics';
 import { etatDeLaJauge, facteurDeLaJauge, noterLeFacteur, oublierLesFacteurs } from '../../engine/jauges';
 import { facteursDuConstat, jaugeDuMoral } from '../../engine/crewMorale';
 import { mangerLaCale, noterLeRepas } from '../../engine/provisions';
@@ -35,8 +36,7 @@ import { navireIntact, sommeDesModificateurs } from '../../engine/seaVoyage';
 
 /** Notifie les abonnés d'une mutation IN-PLACE d'un membre de `party` (héros/`diseases`) — les
  *  appliers de maladie de mer (Scorbut, Mal de mer, Tonneau d'eau) mutent `hero` par référence
- *  puis appellent CECI pour faire recopier l'array (`set-scan-guard.test.ts` : SOURCE UNIQUE au
- *  lieu d'un `set({ party: [...get().party] })` littéral dupliqué à chaque applier). */
+ *  puis appellent CECI pour faire recopier l'array. */
 export function touchParty(get: Get, set: Set): void {
   set({ party: [...get().party] });
 }
@@ -77,7 +77,7 @@ export function consumeCrewProvisions(get: Get, set: Set, days: number): EntreeD
  *  `finalizeBattle` sur `vessel.wounds` doit se propager à la coque de trajet, sinon le prochain
  *  `persistHullWounds` l'écraserait avec sa valeur PRÉ-combat périmée — c'est le bug caché du #296). */
 export function syncHullWoundsFromVessel(hull: Combatant, vessel: Pick<CampaignVessel, 'wounds'>, cat: Catalogue): void {
-  if (vessel.wounds) hull.wounds = blessuresPosees(hull, vessel.wounds.max, Math.min(vessel.wounds.current, vessel.wounds.max), cat);
+  if (vessel.wounds) poserLesBlessures(hull, blessuresPosees(hull, vessel.wounds.max, Math.min(vessel.wounds.current, vessel.wounds.max), cat));
 }
 
 /** MDG 69 l.15, MDG 70 l.41, l.58-66 ; MSRC 30 l.13 ; DPG 30 l.117 ; SYL 09 l.137 */

@@ -1,3 +1,6 @@
+import { crochetDuPhenomene } from '../magieDuLieu';
+import { crochetDuSortDetourne } from '../combat/sortDetourne';
+import { lierLesTirages } from '../../engine/tiragesDeFlow';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import type { Effect } from '../../data/schemas/defs-scenes/effets';
 import type { Jeu } from '../etat';
@@ -29,23 +32,26 @@ import { emitCombatEvent } from '../combatEvents';
 import { crochetDePoussee } from '../combat/poussee';
 import { crochetDImparfaite } from '../combat/contrecoupDuSort';
 import { crochetDuCavalier, crochetDeTeleportation, crochetsDInvocation, crochetDeLaFrayeur } from '../combat/crochets';
-import { crochetDeZoneDeplacee } from '../combat/incantation';
+import { crochetDeZoneDeplacee } from '../combat/poseDuSort';
 import { crochetDeZone } from '../combat/coup';
 import { crochetDeLOups } from '../combat/passive';
-import { ouvrirLesContagions } from '../combat/finDeCombat';
+import { ouvrirLesContagions } from '../combat/contagionsDeFin';
 import { crochetsDeBlessure } from '../combat/perteHorsCoup';
 import { crochetDuTourPerdu } from '../mount';
 import { reporterALaProchaineAventure } from '../opsDIntermede';
-import { jouerLesFinsDEffet } from '../combat/triggeredTest';
+import { jouerLesFinsDEffet } from '../combat/testsSubis';
 import { jouerLesOpsDuMonde } from '../opsDuMonde';
 import type { ContexteDuMonde } from '../opsDuMonde';
 import type { EffectOp } from '../../engine/flowCore';
 import { leafOpsCtx } from '../../engine/flowCore';
-import { lierLesTirages } from '../../engine/tiragesDeFlow';
-import { pushStep, accueilDuMonde, ouvrirAuSlotLibre } from '../cascade';
-import { gardeDeDeuxJets, choiceStep, pushDie, tableStep } from '../rollSeam';
+import { pushStep } from '../cascade';
+import { accueilDuMonde } from '../sequenceOuverte';
+import { ouvrirAuSlotLibre } from '../piloteDeCascade';
+import { gardeDeDeuxJets, tableStep } from '../etapesATable';
+import { choiceStep } from '../rollSeam';
+import { pushDie } from '../etapesSansTest';
 import { refLabel } from '../../data/schemas/catalogue/libelles';
-import { isOutOfAction } from '../../engine/conditions';
+import { isOutOfAction } from '../../engine/poseDesEtats';
 import { touchActors } from '../combatOrParty';
 import { actorIn, coqueParId, porteurParId } from '../monde/combatants';
 import { referentDeScene, referentDuHeros } from '../navireOps';
@@ -57,10 +63,8 @@ import { crochetDuDecorAgrandi } from '../decorAgrandi';
 import { crochetDeLaPorte } from '../porteDuDecor';
 import { crochetDeRevelation } from '../revelation';
 import { crochetDeLEtatDuLieu } from '../etatsPosesDesLieux';
-import { crochetDuPhenomene } from '../magieDuLieu';
 import { crochetDeLaConception } from '../enfants';
 import { crochetDuRetraitDuJeu } from '../retraitDuJeu';
-import { crochetDuSortDetourne } from '../combat/sortDetourne';
 import { crochetDuCiel } from '../meteoDuLieu';
 import { journaliser } from '../combatLog';
 import { tenuParUnHumain } from '../sieges';
@@ -75,6 +79,8 @@ import { comptePorteursDeSuite } from './suites';
 import { drainPendingLog, enfilerAuJournal, revealPurpose } from './journal';
 import { scheduleDelayedOps } from './echeances';
 import { rattraperLaChute, jouerLaChute } from './chute';
+import { deSansFenetre } from '../testSansFenetre';
+import { desDuMJMontres } from '../etalLotFlow';
 
 /** Applique les ops d'UNE feuille EffectOp à `c` — SOURCE UNIQUE des exécuteurs d'EffectOp (handler de
  *  scène `ops`, `runCombatFlow`, runner de consommable) : pendant un interlude, celles « pendant la prochaine aventure »
@@ -104,7 +110,7 @@ export function applyLeafOps(get: Get, set: SetFn, visee: Combatant, feuille: Ef
   const maintenant = reporterALaProchaineAventure(get, set, visee.id, e.ops, ctx);
   const avant = comptePorteursDeSuite(get());
   const { reste: rest, lignes: duMonde } = jouerLesOpsDuMonde(get, set, maintenant, {
-    label: ctx.label, referent: () => visee, heros: () => [visee.id], surObjet: ctx.objet !== undefined, ...(ctx.issue !== undefined ? { issue: ctx.issue } : {}),
+    label: ctx.label, referent: () => visee, heros: () => [visee.id], surObjet: ctx.objet !== undefined, ...(ctx.source !== undefined ? { source: ctx.source } : {}), ...(ctx.issue !== undefined ? { issue: ctx.issue } : {}),
   });
   const lignes = [...duMonde];
   const c = apresLesOpsDuMonde(get, visee, maintenant);
@@ -382,15 +388,16 @@ function referentDeLaReprise(get: Get, reprise: ClotureALier): Combatant | Refer
  * chaque terme `{dice}` d'une définition est un dé de MONDE, sous la clé `cleDeDe(rang, nom)` ; la valeur est la formule
  * évaluée sur ces dés (`valeurAuxDes`) contre le référent de la reprise. Tous tombés (`des`) ou aucun demandé : la clôture
  * liée. Sinon le premier manquant s'ouvre (`pousserUnDeDuMonde`), libellé par `reprise.label` ou du titre d'un Flow, porteur de `reprise`, et
- * `MAIN_RENDUE`. MDG 79 l.164-166
+ * `MAIN_RENDUE`. Un dé que le meneur seul lit tombe aussitôt, sans fenêtre, sauf quand ses dés se montrent (`desDuMJMontres`). MDG 79 l.164-166
  */
 export function lierLaSuite<C extends ClotureALier>(get: Get, set: SetFn, reprise: C, des?: ReadonlyMap<string, number>, groupe?: string): C | typeof MAIN_RENDUE {
   let manque: DemandeDe | undefined;
-  const lie = lierLesTirages(reprise, (de, nom) => Math.round(valeurAuxDes(de, referentDeLaReprise(get, reprise), (spec, rang) => {
+  const lie = lierLesTirages(reprise, (de, nom, auMJ) => Math.round(valeurAuxDes(de, referentDeLaReprise(get, reprise), (spec, rang) => {
     const cle = cleDeDe(rang, nom);
     const pose = des?.get(cle);
     if (pose !== undefined) return pose;
-    manque ??= { cle, spec, libelle: t('eff.valeurLiee.de', { label: dataLabel(reprise.label, t('eff.titreDeFlux')) }) };
+    if (auMJ && !desDuMJMontres(get())) return deSansFenetre(spec);
+    manque ??= { cle, spec, libelle: t('eff.valeurLiee.de', { label: dataLabel(reprise.label, t('eff.titreDeFlux')) }), ...(auMJ ? { auMJ } : {}) };
     return 0;
   }, get().catalogue)));
   if (!manque) return lie;

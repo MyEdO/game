@@ -7,7 +7,7 @@ import { resolveRoundBoundary, advanceTurn } from './combat/passageDuTour';
 import { counterspellCandidates, contreSortAttendu } from './combat/contreSort';
 import { createHero } from '../engine/character';
 import { acquerirTalent } from '../engine/careerSlots';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import type { Combatant } from '../engine/types';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { entreesDuContreSort, reluDans } from './combatDeTest.testkit';
@@ -15,6 +15,7 @@ import { drFixe } from '../engine/tests.testkit';
 import { voileDuLieu } from './meteoDuLieu';
 import { incantationEnCours } from './etapeDIncantation';
 import { jeterLIncantation } from './incantation.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) }); });
@@ -136,7 +137,7 @@ describe('Contre-sort (Dissipation, LDB 46 l.159)', () => {
   it('IA : le Sort ennemi SUSPEND le tour ; résoudre la réaction rend la main', () => {
     banc.getState().ensemencerLeTirage(3);
     const { H, E } = setup();
-    H.wounds = blessuresDeBase(99, 99, H); // survit au Carreau : le sujet est la suspension
+    poserLesBlessures(H, blessuresDeBase(99, 99, H)); // survit au Carreau : le sujet est la suspension
     banc.setState({
       battle: { ...banc.getState().battle!, order: [H.id, E.id], turn: 0, action: null, movementUsed: 0, movedPreAction: false, acted: false },
       pendingRoundStart: null,

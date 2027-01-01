@@ -2,7 +2,7 @@
  *  LDB 40 l.25-31 ; MyEdO/game#7680 */
 import { describe, expect, it } from 'vitest';
 import { MINUTES_PER_DAY } from '../engine/clock';
-import { poserLEtat } from '../engine/conditions';
+import { poserLEtat } from '../engine/poseDesEtats';
 import { catalogueDu } from '../engine/catalogueDu';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items/gabarit';
@@ -13,7 +13,7 @@ import { catalogueDuBanc, ouvrirLeBanc } from '../noyau/banc.testkit';
 import { auContact, heroDuDuel } from '../noyau/combatDeTest.testkit';
 import { attackPlan } from '../noyau/combat/resolution';
 import { bancDeLInterlude } from '../noyau/interlude.testkit';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { choiceStep, openSequence } from '../noyau/rollSeam';
 import { zonesDeLEcran } from './ecran/ensemble';
 import type { Bouton, Element, Entite } from './elements';

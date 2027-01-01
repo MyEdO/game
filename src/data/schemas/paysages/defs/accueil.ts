@@ -4,9 +4,7 @@ import { seedStream } from '../../../../lib/hash';
 
 /**
  * L'image de l'accueil (#3935) : la compagnie de dos sur la crête, Altdorf au couchant, la comète à deux queues. Les
- * tracés sont ceux de sa maquette (`hotes/godot/cibles/propositions/sources/accueil-et-systeme/accueil.js`, et les
- * outils qu'elle charge, `gestes.js`, `lieux-et-nuit/commun.js`, `accueil-et-systeme/systeme.js`), tirés aux mêmes
- * graines, dans le cadre de la maquette (`W` × `H`) porté au cadre commun des couches.
+ * tracés se dessinent dans leur cadre (`W` × `H`), porté au cadre commun des couches.
  */
 const ID = 'accueil-couchant';
 const [W, H] = [1707, 780];

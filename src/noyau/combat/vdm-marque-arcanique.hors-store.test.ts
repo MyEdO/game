@@ -1,3 +1,10 @@
+import { poserLInventaire } from '../../engine/items/pose';
+import { openRestNight } from '../ouvertureDuRepos';
+import { emptyScene } from '../monde/sceneNeuve';
+import { fireTriggers, jouerLIssueDuTest } from '../declenchement';
+import { stacks } from '../../engine/pionsDEtat';
+import { pionsRetirables, poserLEtat } from '../../engine/poseDesEtats';
+import { combatTestPenalty, drPassifs, lignesDuTesteur } from '../../engine/porteeDUnTest';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from '../banc.testkit';
@@ -7,14 +14,17 @@ import { lesDesA } from '../battleRng.testkit';
 import { draineCascade } from '../cascade.testkit';
 import { createHero } from '../../engine/character';
 import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
-import { hasTalent, testDuLancement } from '../../engine/magic';
+import { hasTalent, testDuLancement } from '../../engine/canauxDeMagie';
 import { effectiveTalents } from '../../engine/talentEffects';
-import { testScene } from '../../scenes/test-fixture';
 import { DIFFICULTE_PAR_DEFAUT, sommeDesModificateursDR, type Combatant } from '../../engine/types';
+import { testScene } from '../../scenes/scene.testkit';
 import { blessuresDeBase } from '../../engine/combattantDeTest.testkit';
 import { skillDRBonus, talentTestSLBonus } from '../../engine/drDuPorteur.testkit';
-import { bonus } from '../../engine/characteristics';
-import { combatTestPenalty, drPassifs, hasCondition, lignesDuTesteur, pionsRetirables, poserLEtat, stacks } from '../../engine/conditions';
+import {
+  poserLesBlessures,
+  bonus,
+} from '../../engine/characteristics';
+import { hasCondition } from '../../engine/conditions';
 import { miscastRowSource } from '../../engine/miscast';
 import { tirerAuDe } from '../../engine/miscast.testkit';
 import { issueDeTest } from '../../engine/issueDeTest';
@@ -24,7 +34,6 @@ import { woundsFromHit } from '../../engine/woundsCalc';
 import { applyExposureFailure, exposureCoatMods, isWeatherWarded } from '../../engine/exposure';
 import { toDate } from '../../engine/clock';
 import { applySurprise } from './protection';
-import { fireTriggers, jouerLIssueDuTest } from '../triggeredEffects';
 import { fireWakeTriggers } from '../clockHooks';
 import { cascadeDuTest, idDuTest, testOuvert } from '../testDeScene.testkit';
 import { lieuDeTest } from '../../engine/lieuDeTest.testkit';
@@ -34,9 +43,8 @@ import { offresDesGestesOfferts } from './gestes/offerts';
 import { sceneLightSources } from '../visionState';
 import { sceneMetresPerTile } from '../../geometry/grid';
 import { withinVoice } from '../monde/commandTeam';
-import { emptyScene, type Scene } from '../monde/scene';
+import { type Scene } from '../monde/scene';
 import { ficheDuPnjDeScene } from '../monde/sceneNpc';
-import { openRestNight } from '../restFlow';
 import type { Pt } from '../monde/path';
 import { poserLeGroupe } from '../marcheDuGroupe';
 import { constaterDeces } from '../../engine/fortune';
@@ -44,6 +52,7 @@ import { constaterLesMisesHorsDeCombat } from './finDeCombat';
 import { emitCombatEvent } from '../combatEvents';
 import { menerLeCouple } from './crochets';
 import { menerAuBout } from './approche';
+import { contexteEnMelee } from './choixDeDefense';
 import { defenseDeLaFenetre } from './defense';
 import { fenetreDeDefense } from '../fenetreDeDefense';
 import { jouerLaDefense, ouvrirLaDefense, reglerLaReaction } from '../defenseReactive.testkit';
@@ -79,7 +88,7 @@ describe('Marque Arcanique — le Talent marqué est RÉELLEMENT possédé', () 
     banc.abandonner();
     const b = banc.getState().battle!;
     const H = b.combatants.find((c) => c.camp === 'groupe')!;
-    H.wounds = blessuresDeBase(400, 400, H);
+    poserLesBlessures(H, blessuresDeBase(400, 400, H));
     banc.setState({ battle: { ...b }, pendingCascade: null, pendingLogQueue: [] });
     return H;
   }
@@ -337,7 +346,7 @@ describe('Marque Arcanique — le Talent marqué est RÉELLEMENT possédé', () 
 
   it('Poilu : mal vêtu, aucun malus au Test d’Exposition au froid, qui se joue (VDM 67 l.23)', () => {
     const H = setup(), { catalogue } = banc.getState();
-    H.items = [];
+    poserLInventaire(H, []);
     expect(exposureCoatMods(live(H.id), 'froid', catalogue)).toHaveLength(1);
     marquer(H, 'bete', 5);
     expect(exposureCoatMods(live(H.id), 'froid', catalogue)).toEqual([]);
@@ -631,7 +640,8 @@ describe('Marque Arcanique — le Talent marqué est RÉELLEMENT possédé', () 
       marquer(H, 'bete', 1);
       const { battle } = banc.getState();
       const pnj = { ...live(H.id), id: 'pnj-marque', camp: 'ennemis' as const, characteristics: { ...live(H.id).characteristics, 'force-mentale': fm } };
-      return defenseDeLaFenetre(banc.getState(), { ...battle!.combatants.find((c) => c.camp !== 'groupe')!, creatureId }, pnj, pnj, undefined).competenceSubstituee;
+      const attaquant = { ...battle!.combatants.find((c) => c.camp !== 'groupe')!, creatureId };
+      return defenseDeLaFenetre(banc.getState(), pnj, pnj, contexteEnMelee(banc.getState(), pnj, attaquant, attaquant.weapons.find((w) => w.type === 'melee')), undefined).competenceSubstituee;
     };
     expect([doffice('loup', 95), doffice('loup', 1), doffice('mutant', 95)]).toEqual([{ characteristic: 'force-mentale' }, undefined, undefined]);
   });
@@ -704,7 +714,7 @@ describe('Marque Arcanique — le Talent marqué est RÉELLEMENT possédé', () 
       const H = setup();
       marquer(H, 'mort', 9);
       const E = banc.getState().battle!.combatants.find((c) => c.camp !== 'groupe')!;
-      live(H.id).wounds.current = 10;
+      poserLesBlessures(live(H.id), { ...live(H.id).wounds, current: 10 });
       if (taille) live(E.id).size = taille as never;
       if (trait) live(E.id).traits = [...(live(E.id).traits ?? []), { id: trait } as never];
       poserLEtat(live(E.id), etat, 1, banc.getState().catalogue, { source: { entite: { kind: 'sort', id: SORT, lancer: { parId: parId ?? H.id, dr: 1 } } } });

@@ -1,13 +1,15 @@
 import { elanFixe } from './elan.testkit';
 import { describe, it, expect } from 'vitest';
 import { isPersistentCondition, carryOverState, entreeEnRencontre, sortieDeRencontre } from './persistence';
-import { finDEffet, releaseConditionLocks } from './conditions';
+import { finDEffet } from './conditions';
+import { releaseConditionLocks } from './poseDesEtats';
 import type { Applique } from './faits';
 import type { Condition } from './flowCore';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDuBanc } from '../noyau/banc.testkit';
-import { dechirureFractureFicheId, avecSequelles } from './trauma';
+import { dechirureFractureFicheId } from './evolutionDesTraumas';
+import { avecSequelles } from './trauma';
 import { traumaAuxDes, type Convalescence } from './trauma.testkit';
 import type { HitLocation } from './types';
 const tk = (k: 'dechirure' | 'fracture', s: 'mineur' | 'majeur', loc: HitLocation, convalescence: Convalescence = { be: 3, d10: 5 }) => traumaAuxDes(dechirureFractureFicheId(k, s, loc), convalescence, loc, cat);
@@ -87,6 +89,13 @@ describe('persistence — carryOverState', () => {
     poser([{ op: 'ap', amount: 2 }], 3);
     expect(c.activeEffects!.map((e) => e.duration.scale), 'prémisse : quatre effets posés').toEqual(['rounds', 'tours', 'tours', 'rounds']);
     expect(carryOverState(c, [], cat).activeEffects?.map((e) => [e.apAll, e.duration])).toEqual([[2, { scale: 'rounds', left: 3 }]]);
+  });
+  it('un effet lié à une aire du champ de bataille finit avec la rencontre (LDB 46 l.122 ; HEPG 46 l.243)', () => {
+    const c = baseCombatant({ activeEffects: [] });
+    const aire = { x: 3, y: 3, altitude: 0, rayon: 2 };
+    applyOps(c, [{ op: 'effetDurable', effet: 'brumes-tournoyantes', dansLAire: true }, { op: 'effetDurable', effet: 'distrait' }], { catalogue: cat, auteurId: 'x', idNeuf: idsDeTest, defaultDurationRounds: 4, aire });
+    expect(c.activeEffects!.map((e) => !!e.aire), 'prémisse : un seul des deux tient à l’aire').toEqual([true, false]);
+    expect(carryOverState(c, [], cat).activeEffects?.map((e) => e.effectId)).toEqual(['distrait']);
   });
   it('dit la fin des effets que la fin de la rencontre retire (CRB 021 l.63 ; #6994)', () => {
     const c = baseCombatant({ activeEffects: [] });

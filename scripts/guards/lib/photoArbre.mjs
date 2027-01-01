@@ -1,4 +1,5 @@
-import { depotDe, etatDeLArbre } from './gitPorte.mjs'
+import { depotDe } from './gitPorte.mjs'
+import { etatDeLArbre } from './git/images.mjs'
 import { exigerLaPorte, sceauDeLaPhoto } from './serrureDesProjets.mjs'
 import { createHash } from 'node:crypto'
 import { lstatSync, readFileSync, readlinkSync } from 'node:fs'

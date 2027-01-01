@@ -2,14 +2,18 @@
  * PRENDRE, GARDER ET RENDRE DES PRISONNIERS DE GUERRE (MyEdO/game#7707) : les vaincus laissés à terre pris par qui l'emporte, leur garde et
  * leur pain à la clôture du tour, ce que l'IA en fait, et leur retour chez les leurs. Règle maison `prisonniers-de-guerre`. LDB 18 l.44-46 ; ADE II 29 l.15
  */
-import type { CaptifARegler, Compagnie, Jeu } from './etat';
+import { laisserPartirLeHeros } from './compositionDuGroupe';
+import type { CaptifARegler } from './etatDesCompagnies';
+import type { Compagnie, Jeu } from './etat';
 import type { Get, Set as SetFn } from './flowTypes';
 import type { IdDeCompagnie } from './designations';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import { groupeVoitLaGarde } from './renseignement';
-import type { RaisonDuRefus, SortDesPrisonniers } from '../engine/journal';
+import type { RaisonDuRefus, SortDesPrisonniers } from '../engine/raisonsDuRefus';
 import type { Combatant, EffectSource } from '../engine/types';
+import type { Id } from '../data/schemas/grammaire/ref';
+import { regle } from '../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../engine/catalogueDu';
 import { dayIndex, minutesParSemaine } from '../engine/clock';
 import { apresLesPertes, manquantsEntre, nombreDHommes, reunis, troupesDe } from '../engine/effectifs';
@@ -17,13 +21,13 @@ import { tenantDe } from '../engine/factions';
 import { fromBrass } from '../engine/money';
 import { actorStatus } from '../engine/social';
 import { garanti } from '../lib/garanti';
-import { encaisserLePaiement, faitsDuMouvement, payeursDeLAmende, payFromGroup, refusDuMontant, tresorierDeLaCompagnie } from './bourseFlow';
+import { payeursDeLAmende, payFromGroup, refusDuMontant, tresorierDeLaCompagnie, creditBourse } from './bourseFlow';
 import { puiser, tresorDe, type Bourse } from './bourseDuLieu';
 import {
   captifDAilleurs,
+  captifsParGarde,
   captifsEnJeu,
   chezLesSiens,
-  captivite,
   conduiteEnvers,
   connaitLesPrisonniers,
   gardiensDe,
@@ -31,7 +35,9 @@ import {
   nourrir,
   prixDuCaptif,
   toucherLaRancon,
+  voiesDeCaptivite,
   type Captif,
+  type VoieDeCaptivite,
 } from './captifs';
 import { posteDuHeros } from './chefsDePoste';
 import { laRegie } from './constructionsDuLieu';
@@ -44,16 +50,24 @@ import {
   hommesDebout,
   auLoinEnEclaireur,
   membresDebout,
+  membreParId,
   partieDUneBande,
   reserveDuHeros,
 } from './compagnies';
 import { commandeLeLieu, ecrireLesPrisonniers, engagerEnFiche, factionDuTenant, rejoindreUnLieu, rendreLaGarde, reprendreSonPoste } from './garde';
-import { laisserPartirLeHeros } from './partyFlow';
 import { attendusParLaJustice } from './justiceDuTour';
 import { capturer, ecrireLeDetenu, jouerLOpDeLaJustice, liberer, payerLAmende, remettreALaCompagnie } from './justiceFlow';
 import { chefDeLaCompagnie, constater, leChef, type RefDeChef } from './viesDesChefs';
 import { gouvernementEnPlace, villeDe } from './villes';
 import { designeLeLieu } from './worldMap';
+import { constaterDeces } from '../engine/fortune';
+import { chefDeBande, receveursDuButin, sansRaison } from './lieutenants';
+import { repartirLeButin } from './affairesDesMorts';
+import { butinDesVaincus, livrerLeButin, verserLesBourses } from './effets/butin';
+import { refusDOuvrirLeFlow, runFlow } from './effets/effets';
+import { jouerFlowEntier } from './effets/marche';
+import { dataLabel } from '../data/schemas/dataLabel';
+import { ecrireLePorteur } from './monde/combatants';
 import { t } from '../i18n';
 
 type EnJeu = Jeu & Partial<CatalogueDeLaPartie>;
@@ -61,13 +75,16 @@ type EnJeu = Jeu & Partial<CatalogueDeLaPartie>;
 /** La règle des prisonniers, enjeu de leurs Tests et source de leurs Tests nommés. */
 export const REGLE_DES_PRISONNIERS = { kind: 'regle', id: 'prisonniers-de-guerre' } as const satisfies EffectSource;
 
+/** Les semaines au bout desquelles l'IA règle le sort d'un captif que nul ne rachète (`captivite-semaines`). PUR. */
+export const semainesDeCaptivite = (s: Partial<CatalogueDeLaPartie>): number => regle('captivite-semaines', catalogueDu(s));
+
 /** Écrit au journal du tour le sort `sort` de `hommes` prisonniers du captif `c`. */
-export function direLeSort(get: Get, sort: SortDesPrisonniers, c: Pick<Captif, 'lieu' | 'gardien' | 'nom'>, hommes: number, montant?: number): void {
+export function direLeSort(get: Get, sort: SortDesPrisonniers, c: Pick<Captif, 'lieu' | 'gardien' | 'nom'>, hommes: number, montant?: number, voie?: Id<'activity'>): void {
   const s = get();
   if (!s.tourDeCampagne) return;
   s.ecrireAuJournal({ sorte: 'tour', fait: {
     genre: 'prisonniers', numero: s.tourDeCampagne.numero, sort, lieu: designeLeLieu(s.worldMap, c.lieu), hommes,
-    ...(c.nom === undefined ? {} : { nom: c.nom }), ...(c.gardien === undefined ? {} : { par: designeLaCompagnie(s, c.gardien) }), ...(montant === undefined ? {} : { montant }),
+    ...(c.nom === undefined ? {} : { nom: c.nom }), ...(c.gardien === undefined ? {} : { par: designeLaCompagnie(s, c.gardien) }), ...(montant === undefined ? {} : { montant }), ...(voie === undefined ? {} : { voie }),
   } });
 }
 
@@ -85,7 +102,7 @@ export function epargneAuxPertes(s: EnJeu, h: Combatant, adverse: readonly IdDeC
 }
 
 /** Les vaincus pris à l'issue d'une rencontre : le premier du camp `vainqueurs` qui fait des prisonniers (`preneurDuCamp`), ou son lieu si c'est sa garde, prend chaque membre
- *  vivant du camp `vaincus` resté à terre, hors de ceux qui ont fui (`enfuis`), de ceux qu'attend la justice (`attendusParLaJustice`), et d'une garde, qui se rend avec son lieu
+ *  vivant du camp `vaincus` resté à terre, hors de ceux qui ont fui (`enfuis`), de ceux qu'attend la justice (`attendusParLaJustice`), de qui est sans raison (`sansRaison`), et d'une garde, qui se rend avec son lieu
  *  (`rendreLaGarde`). Les captifs que tenait le camp vaincu sont délivrés. */
 export function capturerLesVaincus(get: Get, set: SetFn, vainqueurs: readonly IdDeCompagnie[], vaincus: readonly IdDeCompagnie[], enfuis: ReadonlySet<string>): void {
   delivrerLesCaptifsDe(get, set, vaincus);
@@ -97,7 +114,7 @@ export function capturerLesVaincus(get: Get, set: SetFn, vainqueurs: readonly Id
     if (c.garde || !connaitLesPrisonniers(get(), c)) continue;
     const debout = new Set(membresDebout(get(), id).map((h) => h.id));
     for (const h of effectifDeLaCompagnie(get(), id)) {
-      if (h.dead || debout.has(h.id) || auLoinEnEclaireur(get(), id, h.id) || enfuis.has(h.id) || attendus.has(h.id) || !capturer(get, set, h.id, preneur.garde ? undefined : preneur.id)) continue;
+      if (h.dead || sansRaison(h, catalogueDu(get())) || debout.has(h.id) || auLoinEnEclaireur(get(), id, h.id) || enfuis.has(h.id) || attendus.has(h.id) || !capturer(get, set, h.id, preneur.garde ? undefined : preneur.id)) continue;
       direLeSort(get, 'pris', leCaptif(get(), h.id), 1);
     }
   }
@@ -180,9 +197,9 @@ export function racheterLeCaptif(get: Get, set: SetFn, c: Captif, compagnie: IdD
     payerLAmende(get, set, c.id);
     return !get().detenus.some((d) => d.heros.id === c.id);
   }
-  const debits = payFromGroup(get, set, fromBrass(c.rancon), { motif: 'amende' }, { compagnie });
-  if (!debits) return false;
-  get().ecrireAuJournal(faitsDuMouvement(get(), debits, -1, { libelle: t('bourse.source.rancon') }));
+  const paye = payFromGroup(get, set, fromBrass(c.rancon), { motif: 'amende', source: { libelle: t('bourse.source.rancon') } }, { compagnie });
+  if (!paye) return false;
+  get().ecrireAuJournal(paye.faits);
   const rachat = { captif: c.id, sort: 'rachat', montant: c.rancon } as const;
   if (captifDAilleurs(get(), c)) laisserAuMonde(set, compagnie, rachat);
   else acheverLeRachat(get, set, compagnie, rachat);
@@ -194,7 +211,7 @@ export function acheverLeRachat(get: Get, set: SetFn, compagnie: IdDeCompagnie, 
   const c = captifsEnJeu(get()).find((x) => x.id === captif);
   if (!c) {
     const tresorier = tresorierDeLaCompagnie(get(), compagnie);
-    if (tresorier) get().ecrireAuJournal(encaisserLePaiement(get, set, {}, { id: tresorier.id, montant: fromBrass(montant) }, { libelle: t('bourse.source.rancon') }), compagnie);
+    if (tresorier) get().ecrireAuJournal(creditBourse(get, set, tresorier.id, fromBrass(montant), { libelle: t('bourse.source.rancon') }), compagnie);
     return;
   }
   toucherLaRancon(get, set, c, montant);
@@ -238,8 +255,8 @@ export const auxMainsDeLIA = (s: EnJeu, { lieu, gardien }: Captif): boolean => (
 /** La faction qui garde le captif `c`. PUR. */
 export const factionGardienne = (s: EnJeu, { lieu, gardien }: Captif) => (gardien !== undefined ? compagnieParId(s, gardien)?.faction : factionDuTenant(s, lieu));
 
-/** La clôture des prisonniers d'un tour parti à la minute `debut` : chacun suit sa compagnie gardienne ; ceux dont les leurs ont repris le lieu sont délivrés ; un homme en garde quelques-uns
- *  (`parGarde`), ceux de trop s'évadent ; ceux que leur garde ne nourrit pas (`nourrir`) s'évadent ; puis les leurs paient, et l'IA règle le sort des siens
+/** La clôture des prisonniers d'un tour parti à la minute `debut` : chacun suit sa compagnie gardienne ; ceux dont les leurs ont repris le lieu sont délivrés ; un homme n'en garde
+ *  que `captifsParGarde`, ceux de trop s'évadent ; ceux que leur garde ne nourrit pas (`nourrir`) s'évadent ; puis les leurs paient, et l'IA règle le sort des siens
  *  (`reglerLesSorts`). */
 export function garderLesPrisonniers(get: Get, set: SetFn, debut: number): void {
   const { trajets } = get().tourDeCampagne!;
@@ -252,7 +269,7 @@ export function garderLesPrisonniers(get: Get, set: SetFn, debut: number): void 
   const gardes = new Map(captifsEnJeu(get()).map(({ lieu, gardien }) => [gardien ?? lieu, { lieu, gardien }] as const));
   const sousGarde = (cle: string) => captifsEnJeu(get()).filter((c) => (c.gardien ?? c.lieu) === cle);
   for (const [cle, garde] of gardes) {
-    let places = gardiensDe(get(), garde) * captivite(catalogueDu(get())).parGarde;
+    let places = gardiensDe(get(), garde) * captifsParGarde(get());
     for (const c of sousGarde(cle)) {
       const gardes = Math.min(places, c.nombre);
       places -= gardes;
@@ -284,12 +301,47 @@ export function payeurDe(s: EnJeu, c: Captif, montant: number): { compagnie: Com
   return c.faction !== undefined && laRegie(s) && tresorDe(s, c.faction) >= montant ? { faction: c.faction } : undefined;
 }
 
+/** Ce qui refuse à la compagnie `compagnie` l'Activité `voie` : celui de son enchaînement sous son chef (`refusDOuvrirLeFlow`) ; `null` : elle se mène. PUR. MyEdO/game#5215 */
+export const refusDeLaVoie = (s: Jeu & CatalogueDeLaPartie, compagnie: IdDeCompagnie | undefined, { flow }: Pick<VoieDeCaptivite, 'flow'>): RaisonDuRefus | null =>
+  (flow && compagnie !== undefined ? refusDOuvrirLeFlow(s, flow, chefDeBande(s, compagnie)?.id) : null);
+
+/** La fin de captivité que l'IA mène d'un captif que garde `c` et que nul ne rachète ; `undefined` : aucune. PUR. MyEdO/game#5215 */
+export function voieDeLIA(s: EnJeu, c: Captif): VoieDeCaptivite | undefined {
+  const fins = voiesDeCaptivite(s, factionGardienne(s, c));
+  return fins?.renvoie ? undefined : fins?.voies[0];
+}
+
+/** Finit la captivité de `c` par l'Activité `voie`, fait `voie` au journal : en fiche, il est perdu pour les siens, ce qu'il portait à la compagnie `compagnie` qui le gardait ; un lot
+ *  s'éteint ; puis l'enchaînement de l'Activité se joue sous le chef de cette compagnie, une fois par homme. MyEdO/game#5215 */
+export function finirLaCaptivite(get: Get, set: SetFn, c: Captif, compagnie: IdDeCompagnie | undefined, voie: VoieDeCaptivite): void {
+  direLeSort(get, 'voie', c, c.nombre, undefined, voie.id);
+  if (c.detenu) {
+    liberer(get, set, c.detenu);
+    set(ecrireLePorteur(get(), [c.id], (h) => {
+      const perdu = structuredClone(h);
+      constaterDeces(perdu, { genre: 'captivite', source: { kind: 'activite', id: voie.id } }, null, [], catalogueDu(get()));
+      return perdu;
+    }));
+    if (compagnie !== undefined) depouillerLeCaptif(get, set, c.id, compagnie);
+  } else retirerDuLot(get, set, c, c.nombre);
+  const chef = compagnie === undefined ? undefined : chefDeBande(get(), compagnie);
+  if (!chef || !voie.flow) return;
+  jouerFlowEntier(runFlow(get, set, { kind: 'sequence', etapes: Array.from({ length: c.nombre }, () => voie.flow!) }, dataLabel(voie.label), { heroId: chef.id }));
+}
+
+/** La Bourse et les possessions du captif perdu `id` à la compagnie `compagnie`. MyEdO/game#5215 */
+function depouillerLeCaptif(get: Get, set: SetFn, id: string, compagnie: IdDeCompagnie): void {
+  const captif = garanti(membreParId(get(), id), id, 'captif perdu'), bande = effectifDeLaCompagnie(get(), compagnie);
+  verserLesBourses(get, set, [captif], compagnie);
+  const depouilles = butinDesVaincus([captif], get().forgerUnId, catalogueDu(get()));
+  livrerLeButin(get, set, depouilles, repartirLeButin(get(), depouilles, receveursDuButin(get(), bande.filter((h) => !h.dead), bande)));
+}
+
 /** Ce que l'IA fait des captifs, chacun à son tour : les compagnies qu'elle mène rachètent les leurs, à défaut une ville ou le trésor de leur faction (`payeurDe`) ; deux de ses
- *  gardiens qui se tiennent chacun un des leurs les échangent ; au bout des semaines d'attente (`captivite`), elle enrôle si c'est la conduite de sa faction (`conduiteEnvers`) et
- *  qu'il n'est pas à un joueur, dans sa compagnie, à défaut parmi les hommes du lieu, vend (`vendreLeCaptif`), ou relâche ; et elle demande rançon des nouveaux, sauf à les vendre. */
+ *  gardiens qui se tiennent chacun un des leurs les échangent ; au bout de `semainesDeCaptivite`, elle enrôle si c'est la conduite de sa faction (`conduiteEnvers`) et
+ *  qu'il n'est pas à un joueur, dans sa compagnie, à défaut parmi les hommes du lieu, mène la première fin de captivité de sa faction (`voieDeLIA`) si elle l'admet, vend (`vendreLeCaptif`), ou relâche ; et elle demande rançon des nouveaux, sauf à les vendre. */
 function reglerLesSorts(get: Get, set: SetFn): void {
-  const cat = catalogueDu(get());
-  const delai = captivite(cat).semaines * minutesParSemaine(cat);
+  const delai = semainesDeCaptivite(get()) * minutesParSemaine(catalogueDu(get()));
   for (const { id } of captifsEnJeu(get())) {
     const s = get();
     const c = captifsEnJeu(s).find((x) => x.id === id);
@@ -311,13 +363,15 @@ function reglerLesSorts(get: Get, set: SetFn): void {
     else if (s.gameTime - c.depuis >= delai) {
       const aUnJoueur = sienne !== undefined && estDUnJoueur(sienne);
       const recrute = conduite === 'enrolement' && !aUnJoueur;
+      const voie = voieDeLIA(s, c);
       const compagnie = c.gardien ?? s.compagnies.find((x) => x.pilotage && x.faction === faction && x.position?.lieu === c.lieu)?.id;
       if (conduite === 'vente') vendreLeCaptif(get, set, c, aUnJoueur);
       else if (recrute && compagnie !== undefined) enrolerLeCaptif(get, set, c, compagnie, c.nombre);
       else if (recrute && c.lot) {
         direLeSort(get, 'enroles', c, c.nombre);
         rejoindreUnLieu(get, set, faction, c.lieu, retirerDuLot(get, set, c, c.nombre));
-      } else rendreLaLiberte(get, set, c, 'relaches');
+      } else if (voie && refusDeLaVoie(s, compagnie, voie) === null) finirLaCaptivite(get, set, c, compagnie, voie);
+      else rendreLaLiberte(get, set, c, 'relaches');
     } else if (c.rancon === undefined && conduite !== undefined && conduite !== 'vente') demanderLaRancon(get, set, c);
   }
 }

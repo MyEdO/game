@@ -26,12 +26,12 @@ export const REGLES_DU_BANC: readonly RegleDuBanc[] = [
   { id: 'creer-un-personnage', type: 'regles', label: 'Créer un personnage', desc, source, creationDUnPersonnage: {
     '4e': {
       especeTiree: { px: 20 }, premiereCarriere: { px: 50 }, troisCarrieres: { px: 25 }, jetsGardes: { px: 50 }, jetsReassignes: { px: 25 }, signeAstral: { px: 25 },
-      jetsDeCarriere: 3, augmentationsDeCarriere: 5, destinDesPremiersTirages: 0, bourse: { bronze: 0, argent: 0, or: 0 },
+      jetsDeCarriere: 3, augmentationsDeCarriere: 5, destinDesPremiersTirages: 0, bourse: { gold: 0, silver: 0, brass: 0 },
       points: { total: 100, min: 4, max: 18 }, competencesDEspece: { plus5: 3, plus3: 3 }, competencesDeCarriere: { quota: 40, plafond: 10, pas: 1 },
     },
     '5e': {
       especeTiree: { fortune: 1 }, premiereCarriere: { dotations: 2 }, troisCarrieres: { dotations: 1 }, jetsGardes: { bonusDeCarriere: 6 }, jetsReassignes: { bonusDeCarriere: 3 },
-      jetsDeCarriere: 3, augmentationsDeCarriere: 0, destinDesPremiersTirages: 1, bourse: { bronze: 20, argent: 10, or: 2 },
+      jetsDeCarriere: 3, augmentationsDeCarriere: 0, destinDesPremiersTirages: 1, bourse: { gold: 2, silver: 10, brass: 20 },
       points: { total: 100, min: 4, max: 16 }, competencesDEspece: { plus5: 5, plus3: 0 }, competencesDeCarriere: { quota: 40, plafond: 15, pas: 5 },
     },
   } },

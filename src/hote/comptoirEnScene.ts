@@ -18,6 +18,7 @@ import {
   entreeDe,
   essaisDeLArticle,
   essaisDuBien,
+  estUneRarete,
   argentEnMots,
   fromBrass,
   groupeDeLObjet,
@@ -56,7 +57,7 @@ import {
   type SensDuPrix,
   qualitesSues,
 } from '../noyau/index';
-import { bibliothequeDe } from '../data/schemas/catalogue/catalogue';
+import { documentsDe } from '../data/schemas/catalogue/catalogue';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import { metierDAcheteurSchema } from '../data/schemas/grammaire/offreDuMarchand';
 import { accorder, enTete, listeEt, nomEtNombre, t, type MsgKey } from '../i18n';
@@ -83,13 +84,11 @@ export interface VueAuComptoir { nom: string; tenue: boolean; regard: Partial<Re
 /** Une chose au rayon ; `apercu` : ce qu'en dit le livre ; `mention` : ce qui la distingue de ce qui se prend en rayon ; `pale` : elle n'est pas à prendre. */
 export interface TuileAuComptoir { id: string; nom: string; precision: string | null; prix: Money | null; mention: string | null; tenue: boolean; pale: boolean; apercu?: Apercu; jeu?: JeuDeLHote }
 export interface RayonAuComptoir { nom: string; tuiles: TuileAuComptoir[] }
-/** Un Atout ou un Défaut d'une chose, et ce qu'en dit le livre. */
-export interface QualiteAuComptoir { nom: string; apercu: Apercu | undefined }
 /** Un chiffre d'un membre, l'objet en main ; `ecart` : ce qu'il y gagne ou y perd sur ce qu'il a, « 0 » quand rien ne change, `null` sans rien à comparer. */
 export interface ChiffreDuMembre { valeur: string; nom: string; ecart: string | null; ton: 'mieux' | 'mal' | null }
 export interface MembreAuComptoir { id: string; nom: string; porte: string | null; charge: ChargeDuMembre; chiffres: ChiffreDuMembre[]; tenu: boolean; combien: number; jeu: JeuDeLHote | null; refus: string | null }
-/** Un geste d'un mot, et ce qu'il coûte ou ce qui l'empêche ; `regard` : il change seulement ce que la page montre. */
-export interface GesteAuComptoir { touche?: string; nom: string; precision: string | null; jeu?: JeuDeLHote; regard?: Partial<RegardAuComptoir>; refus: string | null; tenu?: boolean }
+/** Un geste d'un mot, ce qui s'en dit ou ce qui l'empêche, et le `prix` qu'il paie ou rapporte ; `regard` : il change seulement ce que la page montre. */
+export interface GesteAuComptoir { touche?: string; nom: string; precision: string | null; prix?: Money | null; jeu?: JeuDeLHote; regard?: Partial<RegardAuComptoir>; refus: string | null; tenu?: boolean }
 export interface LigneAuComptoir { nom: string; precision: string; montant: Money | null; gestes: { nom: string; signe: string; jeu: JeuDeLHote }[] }
 /** Un choix à plusieurs valeurs. */
 export interface ChoixAuComptoir { nom: string; valeurs: GesteAuComptoir[] }
@@ -108,7 +107,7 @@ export interface ComptoirEnScene {
   /** Ce qui se dit d'un rayon sans rien à montrer. */
   vide: string | null;
   /** `contrat` : ce qu'une commande engage, avant les membres. */
-  choisi: { cle: string; nom: string; /** Ce qu'une phrase en dit, `null` : rien. */ faits: string | null; /** Ses effets et ses mesures. */ mesures: Pastille[]; /** Le texte du livre d'une chose que ses chiffres ne disent pas. */ texte?: string; qualites: QualiteAuComptoir[]; contrat?: ContratAuComptoir; membres: { titre: string; liste: MembreAuComptoir[] } | null; gestes: GesteAuComptoir[] } | null;
+  choisi: { cle: string; nom: string; /** Ce qu'une phrase en dit, `null` : rien. */ faits: string | null; /** Ses effets, ses mesures, ses Atouts et ses Défauts. */ mesures: Pastille[]; /** Le texte du livre d'une chose que ses chiffres ne disent pas. */ texte?: string; contrat?: ContratAuComptoir; membres: { titre: string; liste: MembreAuComptoir[] } | null; gestes: GesteAuComptoir[] } | null;
   /** Le panier, le lot, ou ce qui reste à donner. */
   lignes: { titre: string; liste: LigneAuComptoir[]; choix: ChoixAuComptoir[]; vider: JeuDeLHote | null } | null;
   /** Les commandes passées, qui attendent leur livraison. */
@@ -143,8 +142,11 @@ const partiesDe = ({ locs = [] }: Objet): string => listeEt((['tete', 'corps', '
 const degatsDe = (it: Objet): string | null => (it.damage && !('aucun' in it.damage) ? damageString(it.damage).replace(/^\+(?=BF)/, '') : null);
 /** Les Dégâts de `it` dits en toutes lettres : ce que la Force y met, puis ce que l'arme ajoute. */
 const degatsEnMots = (it: Objet): string => (it.damage && 'plusBF' in it.damage && it.damage.plusBF ? t('ecran.comptoir.degatsDeForce', { plat: it.damage.flat ? ` ${avecSigne(it.damage.flat)}` : '' }) : degatsDe(it)!);
-const auLivre = (collection: 'qualities' | 'spells', id: string, nom: string, cat: Catalogue): QualiteAuComptoir => ({ nom, apercu: apercuDuRenvoyable(renvoyable(collection, id, nom, cat), cat) });
-const qualitesDe = (it: Objet, cat: Catalogue): QualiteAuComptoir[] => qualitesSues(it).map((q) => auLivre('qualities', q.id, refLabelSousCatalogue('qualities', q, undefined, cat), cat));
+const auLivre = (collection: 'qualities' | 'spells', id: string, nom: string, cat: Catalogue): { apercu: Apercu | undefined } => ({ apercu: apercuDuRenvoyable(renvoyable(collection, id, nom, cat), cat) });
+const qualitesDe = (it: Objet, cat: Catalogue): Pastille[] => qualitesSues(it).map((q) => {
+  const nom = refLabelSousCatalogue('qualities', q, undefined, cat), mal = entreeDe('qualities', q.id, cat)?.polarite === 'defaut';
+  return { nom, ...auLivre('qualities', q.id, nom, cat), ...(mal ? { icone: 'interface/attention', mal } : { icone: 'interface/etoile' }) };
+});
 
 /** Ce qu'une chose dit d'elle sous son nom, au rayon. */
 function enBref({ objet: it, sorte }: ObjetAuComptoir): string {
@@ -155,18 +157,18 @@ function enBref({ objet: it, sorte }: ObjetAuComptoir): string {
   return [...(portee ? [portee] : []), ...(degatsDe(it) ? [degatsDe(it)!] : []), ...(it.hands === 2 && !portee ? [t('ecran.comptoir.deuxMains')] : []), ...lot].join(', ');
 }
 
-const encombrementDe = ({ enc }: Objet): Pastille => ({ nom: t('ecran.bien.encombrement'), valeur: String(enc) });
+const encombrementDe = ({ enc }: Objet): Pastille => ({ icone: 'objet/sac', nom: t('ecran.bien.encombrement'), valeur: String(enc) });
 
-/** Ce qu'une chose dit d'elle une fois choisie : ce qu'elle donne à qui l'a sur lui, ou à qui la porte quand elle se porte (`isWearable`), puis ses mesures. MyEdO/game#5215 */
+/** Ce qu'une chose dit d'elle une fois choisie : ce qu'elle donne à qui l'a sur lui, ou à qui la porte quand elle se porte (`isWearable`), puis ses mesures, ses Atouts et ses Défauts. MyEdO/game#5215 */
 function enDetail({ objet: it, sorte, groupe }: Omit<ObjetAuComptoir, 'manie'>, cat: Catalogue): Pastille[] {
-  const effets = passifsDeLaFiche(it).map((op) => humanizeOp(op, cat)).join(', '), portee = t('ecran.fiche.portee');
+  const portee = { icone: 'action/viser', nom: t('ecran.fiche.portee') };
   return [
-    ...(effets ? [{ icone: 'interface/etoile', nom: t(isWearable(it, cat) ? 'ecran.comptoir.effetPorte' : 'ecran.comptoir.effetPossede'), valeur: effets }] : []),
-    ...(sorte === 'armure' ? [...(groupe ? [{ nom: groupe.nom }] : []), { nom: t('ecran.bande.armure'), valeur: t('ecran.comptoir.protege', { pa: it.pa ?? 0, ou: partiesDe(it) }) }] : []),
-    ...(degatsDe(it) && sorte !== 'bouclier' ? [{ nom: t('ecran.comptoir.nomDesDegats'), valeur: degatsEnMots(it) }] : []),
-    ...(typeof it.range === 'number' ? [{ nom: portee, valeur: rangeSpecLabel(it.range)! }] : it.range ? [{ nom: portee, valeur: t('ecran.comptoir.porteeDuBras', { n: it.range.bf }) }] : it.reach ? [{ nom: t('ecran.comptoir.allonge'), valeur: it.reach.toLowerCase() }] : []),
-    ...(it.hands === 2 ? [{ nom: enTete(t('ecran.comptoir.deuxMains')) }] : []),
-    encombrementDe(it),
+    ...passifsDeLaFiche(it).map((op) => ({ icone: 'interface/etoile', nom: enTete(humanizeOp(op, cat)), dit: t(isWearable(it, cat) ? 'ecran.comptoir.effetPorte' : 'ecran.comptoir.effetPossede') })),
+    ...(sorte === 'armure' ? [{ icone: 'objet/bouclier', nom: t('ecran.comptoir.protege', { ou: partiesDe(it) }), valeur: String(it.pa ?? 0), ...(groupe && { dit: groupe.nom }) }] : []),
+    ...(degatsDe(it) && sorte !== 'bouclier' ? [{ icone: 'action/attaquer', nom: t('ecran.comptoir.nomDesDegats'), valeur: degatsEnMots(it) }] : []),
+    ...(typeof it.range === 'number' ? [{ ...portee, valeur: rangeSpecLabel(it.range)! }] : it.range ? [{ ...portee, valeur: t('ecran.comptoir.porteeDuBras', { n: it.range.bf }) }] : it.reach ? [{ icone: 'melee/au-contact', nom: t('ecran.comptoir.allonge'), valeur: it.reach.toLowerCase() }] : []),
+    ...(it.hands === 2 ? [{ icone: 'objet/main', nom: enTete(t('ecran.comptoir.deuxMains')) }] : []),
+    encombrementDe(it), ...qualitesDe(it, cat),
   ];
 }
 
@@ -270,7 +272,9 @@ const TROUVAILLES_DITES = 3;
 function acheter(s: Partie, m: Marchand, regard: RegardAuComptoir, cat: Catalogue): Page {
   const vue = garanti(marchandEnVue(s, cat), m.entityId, 'échoppe ouverte');
   const parFamille = vue.etal.map((f) => ({ ...f, articles: f.articles.map((a) => ({ ...a, chose: objetAuComptoir(s, m, a.id, cat) })) }));
-  const montre = (a: (typeof parFamille)[number]['articles'][number]) => regard.tout || a.chose?.manie !== false;
+  type Article = (typeof parFamille)[number]['articles'][number];
+  const montre = (a: Article) => regard.tout || a.chose?.manie !== false;
+  const inconnu = (a: Article) => a.chose?.objet.identified === false;
   const famille = parFamille.find((f) => f.id === regard.onglet) ?? parFamille.find((f) => f.articles.some(montre)) ?? parFamille[0];
   const articles = (famille?.articles ?? []).filter((a) => montre(a) || a.auPanier > 0).sort((a, b) => toBrass(a.prix ?? fromBrass(0)) - toBrass(b.prix ?? fromBrass(0)) || a.nom.localeCompare(b.nom));
   const choisi = articles.find((a) => a.id === regard.choisi) ?? articles.find((a) => !a.surCommande && !a.recoursDeGuilde) ?? articles[0];
@@ -285,7 +289,8 @@ function acheter(s: Partie, m: Marchand, regard: RegardAuComptoir, cat: Catalogu
   const arrivages = recherche ? s.merchantStocks[m.entityId]?.arrivages : undefined;
   const rayons = enRayons(articles, rayonDe, (a) => ({
       id: a.id, nom: a.nom, precision: a.chose ? enBref(a.chose) || null : null, prix: a.prix, tenue: a.id === choisi?.id, pale: false,
-      mention: a.surCommande ? t(a.surCommande === 'epuise' ? 'ecran.comptoir.epuise' : 'ecran.comptoir.surCommande') : a.recoursDeGuilde ? t('ecran.comptoir.parLaGuilde') : arrivages?.includes(a.id) ? t('ecran.comptoir.trouve') : null,
+      mention: a.surCommande ? t(a.surCommande === 'epuise' ? 'ecran.comptoir.epuise' : 'ecran.comptoir.surCommande') : a.recoursDeGuilde ? t('ecran.comptoir.parLaGuilde')
+        : inconnu(a) ? t('ecran.comptoir.magiqueInconnue') : estUneRarete(m, a.id, cat) ? t('ecran.comptoir.rarete') : arrivages?.includes(a.id) ? t('ecran.comptoir.trouve') : null,
   }), parZone ? ZONES.map(duRayon) : []);
   const plein = m.cart.length > 0;
   const unite = choisi && !choisi.chose ? uniteAuComptoir(choisi.id, cat) : null;
@@ -312,8 +317,9 @@ function acheter(s: Partie, m: Marchand, regard: RegardAuComptoir, cat: Catalogu
     vide: articles.length ? null : t(famille ? 'ecran.comptoir.rienAManier' : 'ecran.comptoir.etalVide'),
     choisi: choisi ? {
       cle: choisi.id, nom: choisi.nom,
-      faits: choisi.surCommande ? t('ecran.comptoir.delai') : null, mesures: choisi.chose ? enDetail(choisi.chose, cat) : unite ? mesuresDeLUnite(unite, cat) : [], qualites: choisi.chose ? qualitesDe(choisi.chose.objet, cat) : unite?.nature === 'engin' ? qualitesDe(unite.piece, cat) : [],
-      ...(choisi.chose?.sorte === 'autre' && choisi.chose.objet.trappingId ? { texte: entreeDe('trappings', choisi.chose.objet.trappingId, cat)?.desc } : {}),
+      faits: choisi.surCommande ? t('ecran.comptoir.delai') : inconnu(choisi) ? t('ecran.comptoir.magiqueSansGarantie') : null,
+      mesures: choisi.chose && !inconnu(choisi) ? enDetail(choisi.chose, cat) : unite ? mesuresDeLUnite(unite, cat) : [],
+      ...(choisi.chose?.sorte === 'autre' && choisi.chose.objet.trappingId && !inconnu(choisi) ? { texte: entreeDe('trappings', choisi.chose.objet.trappingId, cat)?.desc } : {}),
       membres: essais.length ? {
         titre: t('ecran.comptoir.pourQui'),
         liste: essais.map((e) => ({
@@ -346,13 +352,13 @@ function acheter(s: Partie, m: Marchand, regard: RegardAuComptoir, cat: Catalogu
     ],
     ...(donner ?? (plein ? {
       annonce: [...conclu, ...semaineDe(commandants), ...(resteApres(s, devis.total) ? [resteApres(s, devis.total)!] : [])].join(' ') || null,
-      suite: { touche: 'Entrée', nom: t('ecran.comptoir.payer', { prix: argentEnMots(devis.total) }), precision: null, jeu: choix('payer', true), refus: humanizeRefus(devis.payer.refus, cat) },
+      suite: { touche: 'Entrée', nom: t('ecran.comptoir.payer'), precision: null, prix: devis.total, jeu: choix('payer', true), refus: humanizeRefus(devis.payer.refus, cat) },
     } : choisi ? {
       annonce: [...conclu, ...(choisi.surCommande && servi && !servi.refus ? semaineDe([servi.id]) : []), ...(prixDuChoisi && resteApres(s, prixDuChoisi) ? [resteApres(s, prixDuChoisi)!] : [])].join(' ') || null,
       suite: choisi.recoursDeGuilde
         ? { touche: 'Entrée', nom: t('ecran.comptoir.demanderALaGuilde'), precision: null, jeu: choix('ajouterAuPanier', choisi.id), refus: humanizeRefus(choisi.ajouter.refus, cat) }
         : {
-          touche: 'Entrée', precision: null, nom: t(choisi.surCommande ? 'ecran.comptoir.commander' : 'ecran.comptoir.acheter', { prix: prixDuChoisi ? argentEnMots(prixDuChoisi) : '' }),
+          touche: 'Entrée', precision: null, nom: t(choisi.surCommande ? 'ecran.comptoir.commander' : 'ecran.comptoir.acheter'), prix: prixDuChoisi,
           jeu: { suite: [...auPanier, choix('payer', true)] }, refus: refusDuChoisi,
         },
     } : { annonce: null, suite: null })),
@@ -406,8 +412,7 @@ function vendre(s: Partie, m: Marchand, regard: RegardAuComptoir, cat: Catalogue
       faits: objet ? [...(cours ? [t('ecran.echoppe.cours', { objet: cours.objet, part: cours.part })] : []),
         ...(preferences && preferences.ici > 1 ? [t('ecran.comptoir.recherche', { n: preferences.ici })] : []),
         ...(preferences?.ailleurs.length ? [t('ecran.comptoir.mieuxAilleurs', { preneurs: listeEt(preferences.ailleurs.map((p) => t('ecran.comptoir.preneur', { preneur: libelleDeValeur(metierDAcheteurSchema, p.acheteur), n: p.facteur }))) })] : [])].join('. ') || null : etatDeLUnite(s, choisi.p.uid),
-      mesures: objet ? [encombrementDe(objet), abime ? { nom: t('ecran.comptoir.abime'), mal: true } : { nom: t('ecran.comptoir.enBonEtat') }] : [],
-      qualites: objet ? qualitesDe(objet, cat) : [],
+      mesures: objet ? [abime ? { icone: 'interface/attention', nom: t('ecran.comptoir.abime'), mal: true } : { icone: 'interface/fait', nom: t('ecran.comptoir.enBonEtat') }, encombrementDe(objet), ...qualitesDe(objet, cat)] : [],
       membres: objet && essais.length ? { titre: t('ecran.comptoir.quelquUn'), liste: essais.map((e) => ({ ...membre(e, { sorte: 'autre', groupe: groupeDeLObjet(objet, cat) }, cat), porte: e.porte && t(`ecran.comptoir.porte.${e.porte.accord}`, { nom: minuscule(e.porte.nom) }), tenu: false, combien: 0, jeu: null, refus: null })) } : null,
       gestes: [
         ...(choisi.p.refus ? [] : [{ nom: t(choisi.p.auLot ? 'ecran.comptoir.sortirDuLot' : 'ecran.comptoir.mettreAuLot'), precision: null, jeu: choix(choisi.p.auLot ? 'retirerDeLaVente' : 'ajouterALaVente', choisi.p.uid), refus: null }]),
@@ -432,8 +437,8 @@ function vendre(s: Partie, m: Marchand, regard: RegardAuComptoir, cat: Catalogue
         jeu: { suite: libres.flatMap((b) => b.p.uids.map((uid) => choix('ajouterALaVente', uid))) } },
     ],
     annonce: apres && [prixConvenu(m, 'vente', cat) ?? t('ecran.comptoir.partDuNeuf', { part: partDuNeuf }), apres].join(' '),
-    suite: plein ? { touche: 'Entrée', nom: t('ecran.comptoir.vendreLeLot', { prix: argentEnMots(vue.vente.total) }), precision: null, jeu: choix('vendre', true), refus: humanizeRefus(vue.vente.vendre.refus, cat) }
-      : choisi ? { touche: 'Entrée', nom: t('ecran.comptoir.vendre', { prix: total ? argentEnMots(total) : '' }), precision: null, jeu: { suite: [choix('ajouterALaVente', choisi.p.uid), choix('vendre', true)] }, refus: humanizeRefus(choisi.p.refus, cat) } : null,
+    suite: plein ? { touche: 'Entrée', nom: t('ecran.comptoir.vendreLeLot'), precision: null, prix: vue.vente.total, jeu: choix('vendre', true), refus: humanizeRefus(vue.vente.vendre.refus, cat) }
+      : choisi ? { touche: 'Entrée', nom: t('ecran.comptoir.vendre'), precision: null, prix: total, jeu: { suite: [choix('ajouterALaVente', choisi.p.uid), choix('vendre', true)] }, refus: humanizeRefus(choisi.p.refus, cat) } : null,
   };
 }
 
@@ -447,9 +452,9 @@ function reparer(s: Partie, m: Marchand, regard: RegardAuComptoir, cat: Catalogu
   });
   return {
     onglets: [], rayons: { liste: rayons, cote: false }, vide: travaux.length ? null : t('ecran.comptoir.rienAReparer'),
-    choisi: choisi ? { cle: choisi.cle, nom: itemLabel(choisi.item, cat), faits: t(choisi.pour ? 'ecran.comptoir.ajustee' : choisi.aRabais ? 'ecran.comptoir.rafistolee' : 'ecran.comptoir.remiseANeuf', { nom: nomDuMembre(s, choisi.hero) }), mesures: [], qualites: qualitesDe(choisi.item, cat), membres: null, gestes: [] } : null,
+    choisi: choisi ? { cle: choisi.cle, nom: itemLabel(choisi.item, cat), faits: t(choisi.pour ? 'ecran.comptoir.ajustee' : choisi.aRabais ? 'ecran.comptoir.rafistolee' : 'ecran.comptoir.remiseANeuf', { nom: nomDuMembre(s, choisi.hero) }), mesures: qualitesDe(choisi.item, cat), membres: null, gestes: [] } : null,
     lignes: null, gestes: [], annonce: choisi ? resteApres(s, choisi.prix) : null,
-    suite: choisi ? { touche: 'Entrée', nom: t(choisi.pour ? 'ecran.comptoir.ajuster' : 'ecran.comptoir.reparer', { prix: argentEnMots(choisi.prix) }), precision: null, jeu: choix('reparer', choisi.cle), refus: humanizeRefus(choisi.refus, cat) } : null,
+    suite: choisi ? { touche: 'Entrée', nom: t(choisi.pour ? 'ecran.comptoir.ajuster' : 'ecran.comptoir.reparer'), precision: null, prix: choisi.prix, jeu: choix('reparer', choisi.cle), refus: humanizeRefus(choisi.refus, cat) } : null,
   };
 }
 
@@ -466,7 +471,7 @@ function troquer(s: Partie, cat: Catalogue): Page {
       { nom: t('ecran.comptoir.vousCedez'), tuiles: ceder.valeurs.filter((v) => v.refus === null || v.valeur === ceder.courant).map((v) => tuile('trocCeder', v, v.valeur === ceder.courant)) },
       { nom: t('ecran.comptoir.vousPrenez'), tuiles: prendre.valeurs.filter((v) => v.refus === null || v.valeur === prendre.courant).map((v) => tuile('trocRecevoir', v, v.valeur === prendre.courant)) },
     ] : [] },
-    choisi: { cle: 'troc', nom: t('ecran.comptoir.echange'), faits: t('ecran.comptoir.sansArgent'), mesures: [], qualites: [], membres: null, gestes: [] },
+    choisi: { cle: 'troc', nom: t('ecran.comptoir.echange'), faits: t('ecran.comptoir.sansArgent'), mesures: [], membres: null, gestes: [] },
     lignes: { titre: t('ecran.comptoir.leMarche'), choix: [], vider: null, liste: [
       { nom: cede ?? t('ecran.comptoir.choisirCede'), precision: cede ? t('ecran.comptoir.vousCedez') : '', montant: null, gestes: [] },
       { nom: pris ? nomEtNombre({ nom: pris, nombre: n }) : t('ecran.comptoir.choisirPris'), precision: pris ? t('ecran.comptoir.vousPrenez') : '', montant: null,
@@ -521,7 +526,7 @@ function magique(s: Partie, m: Marchand, regard: RegardAuComptoir, cat: Catalogu
   const servi = essais.find((e) => e.id === m.destinataire && !e.refus) ?? premierServi(essais, cat);
   const nomDeLaPiece = (c: NonNullable<typeof choisi>) => (vue.objet ? itemLabel(vue.objet, cat) : c.trapping.label);
   const collection = suivant && COLLECTION_DE[suivant.axe];
-  const texteDe = (id: string) => (collection ? codexLookupById(collection, id, bibliothequeDe(cat), cat)?.desc : undefined);
+  const texteDe = (id: string) => (collection ? codexLookupById(collection, id, documentsDe(cat), cat)?.desc : undefined);
   const retenus = pris && suivant ? suivant.valeurs.filter((v) => (suivant.axe === 'pieceCapacite' ? vue.composition.atouts.includes(v.valeur as string) : v.valeur === suivant.courant)) : [];
   const poser = (v: { valeur: unknown }): JeuDeLHote | undefined => {
     if (suivant!.axe !== 'pieceCapacite') return choix(suivant!.axe, v.valeur);
@@ -533,7 +538,7 @@ function magique(s: Partie, m: Marchand, regard: RegardAuComptoir, cat: Catalogu
   const auRayon = (nom: string, tuile: TuileAuComptoir) => rayons.set(nom, [...(rayons.get(nom) ?? []), tuile]);
   if (pris && suivant) for (const v of suivant.valeurs) {
     auRayon(suivant.axe === 'pieceSort' ? domaineDe(v.valeur as string) : t(`ecran.comptoir.piece.rayon.${suivant.axe}`), { id: String(v.valeur), nom: enTete(v.nom), precision: regard.plusieurs || suivant.axe !== 'pieceCapacite' ? v.refus : null, prix: null, mention: null, tenue: retenus.includes(v), pale: regard.plusieurs && !!v.refus,
-      ...(collection ? { apercu: auLivre(collection, String(v.valeur), enTete(v.nom), cat).apercu } : {}), jeu: poser(v) });
+      ...(collection ? { ...auLivre(collection, String(v.valeur), enTete(v.nom), cat) } : {}), jeu: poser(v) });
   } else for (const o of duGenre) {
     auRayon(o.chose.groupe?.nom ?? o.genre.label, { id: o.trapping.id, nom: o.trapping.label, precision: enBref(o.chose) || null, prix: o.prix === undefined ? null : fromBrass(o.prix), mention: null, tenue: o === choisi, pale: false });
   }
@@ -544,7 +549,7 @@ function magique(s: Partie, m: Marchand, regard: RegardAuComptoir, cat: Catalogu
     vide: rayons.size ? null : t('ecran.comptoir.rienAManier'),
     choisi: choisi ? {
       cle: `${choisi.trapping.id}/${retenus.map((r) => r.valeur).join('+')}`, nom: nomDeLaPiece(choisi),
-      faits: retenus.flatMap((r) => texteDe(String(r.valeur)) ?? []).join(' ') || null, mesures: vue.objet && suivant ? [] : enDetail(vue.objet ? { ...choisi.chose, objet: vue.objet } : choisi.chose, cat), qualites: qualitesDe(vue.objet ?? choisi.chose.objet, cat),
+      faits: retenus.flatMap((r) => texteDe(String(r.valeur)) ?? []).join(' ') || null, mesures: vue.objet && suivant ? qualitesDe(vue.objet, cat) : enDetail(vue.objet ? { ...choisi.chose, objet: vue.objet } : choisi.chose, cat),
       ...(vue.objet ? { contrat: contratDe(s, vue, servi) } : {}),
       membres: essais.length ? {
         titre: t('ecran.comptoir.pourQui'),
@@ -559,7 +564,7 @@ function magique(s: Partie, m: Marchand, regard: RegardAuComptoir, cat: Catalogu
     ] : [voirToutLEtal(regard, genre?.id ?? null)],
     annonce: vue.objet ? reste ?? null : t('ecran.comptoir.piece.neuve'),
     suite: !choisi ? null : pris || !suivant ? {
-      touche: 'Entrée', precision: null, nom: servi?.prix ? t('ecran.comptoir.commander', { prix: argentEnMots(servi.prix) }) : t('verbe.marchand.commanderLaPiece'),
+      touche: 'Entrée', precision: null, nom: t(servi?.prix ? 'ecran.comptoir.commander' : 'verbe.marchand.commanderLaPiece'), prix: servi?.prix,
       jeu: { suite: [...(pris ? [] : [choix('pieceOuvrage', choisi.trapping.id)]), ...(servi ? [choix('destinataire', servi.id)] : []), choix('commanderLaPiece', true)] },
       refus: humanizeRefus(servi?.refus ?? (vue.refus?.motif === 'commandeSansNom' ? null : vue.refus), cat),
     } : { touche: 'Entrée', nom: t(`ecran.comptoir.piece.choisir.${suivant.axe}`), precision: null, jeu: choix('pieceOuvrage', choisi.trapping.id), refus: null },

@@ -1,14 +1,17 @@
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, afterEach } from 'vitest';
 import { aiOvercastPlan } from './combat/incantation';
 import { overcastTargetCandidates } from './combat/ciblesDeSurincantation';
 import { chooseEnemyAction } from './monde/ai';
 import type { EnemyTurnInput, CastableSpell } from './monde/ai/contrat';
-import { opValue, spellActionValue, type SpellPlacement } from './monde/aiSpellValue';
+import { opValue } from './monde/aiSpellValue';
+import { spellActionValue } from './monde/valeurDUneManoeuvre';
+import { type SpellPlacement } from './monde/pesees';
 import { creatureToCombatant } from './monde/spawn';
-import { emptyScene } from './monde/scene';
 import { chebyshev } from '../engine/grid';
-import { findCreatureById, type SpellData, findSpellById } from '../data';
+import { type SpellData, findSpellById } from '../data';
 import { reglerLaPartie, retablirLaPartie } from './reglesDeLaPartie.testkit';
 import type { Combatant, Weapon } from '../engine/types';
 import type { CastResult } from '../engine/magic';
@@ -16,11 +19,12 @@ import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTes
 import { idDeFixture } from '../data/idDeFixture.testkit';
 import { drFixe } from '../engine/tests.testkit';
 import { sourceDeLaGraine } from './rollSeam';
+import { emptyScene } from './monde/sceneNeuve';
 
 /**
  * IA — ÉVALUATEUR DE SORT op-driven (remplace `aiBestMissile`/`aiFocusPlan`/`aiAreaSpell`, supprimés).
  * Aucun planner par-catégorie : la valeur d'un sort = Σ valeur de ses `GameOp` (`opValue`/
- * `spellActionValue`, src/noyau/monde/aiSpellValue.ts) × fiabilité × opposition. `chooseEnemyAction` reçoit
+ * `spellActionValue`, src/noyau/monde/valeurDUneManoeuvre.ts) × fiabilité × opposition. `chooseEnemyAction` reçoit
  * `spells: CastableSpell[]` et en dérive des décisions `cast`/`castArea`/`focus`. `aiOvercastPlan` : Surincantation
  * du lanceur conduit par le moteur (LDB 47 l.13-17, l.28 ; LDB 41 l.21-27 ; LDB 42 l.9-13).
  */
@@ -327,7 +331,7 @@ const jetDuCarreau = (cast: boolean, sl: number): CastResult =>
   ({ cast, sl: drFixe(sl), niRequired: findSpellById('carreau')!.cn!, roll: 50, target: 60, isCritical: false, isFumble: false });
 
 describe('aiOvercastPlan — Surincantation automatique de l’IA (LDB 47 l.28-31)', () => {
-  const eusapia = () => creatureToCombatant(findCreatureById('eusapia-balacanon')!, 'e1', sourceDeLaGraine, { x: 0, y: 0 });
+  const eusapia = () => creatureToCombatant(entreeDe('creatures', 'eusapia-balacanon', catalogueDuProcessus())!, 'e1', sourceDeLaGraine, { x: 0, y: 0 });
   const carreau = findSpellById('carreau')!; // NI 4, Portée (Force Mentale) mètres → FM 53 → 26 cases
 
   it('surplus de 4 DR au-dessus du NI → 2 cibles supplémentaires, les plus proches À PORTÉE', () => {
@@ -372,7 +376,7 @@ describe('aiOvercastPlan — Surincantation automatique de l’IA (LDB 47 l.28-3
 // ════════════════════════════════════════════════════════════════════════════════════════════════
 describe('aiOvercastPlan — axe Dégâts (VDM 10 l.198, option `magie-vdm-incantation`)', () => {
   afterEach(() => retablirLaPartie('magie-vdm-incantation'));
-  const eusapia = () => creatureToCombatant(findCreatureById('eusapia-balacanon')!, 'e1', sourceDeLaGraine, { x: 0, y: 0 });
+  const eusapia = () => creatureToCombatant(entreeDe('creatures', 'eusapia-balacanon', catalogueDuProcessus())!, 'e1', sourceDeLaGraine, { x: 0, y: 0 });
   const carreau = findSpellById('carreau')!; // NI 4, Projectile magique
 
   it('option ON, aucune cible neuve à portée → le reliquat ENTIER rejoint l’axe Dégâts (jamais gaspillé)', () => {

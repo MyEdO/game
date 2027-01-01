@@ -1,4 +1,5 @@
 /** La descente du Reik au banc : l'équipage de barge, la carte à deux quais et le groupe amarré à Grünburg. MSRC 07 */
+import { verserEnBourse } from './bourse.testkit';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { createHero, skillCharacteristicById } from '../engine/character';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -6,7 +7,6 @@ import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import type { Combatant, SkillInstance } from '../engine/types';
 import type { Banc } from './banc.testkit';
 import { seedBattleRng } from './battleRng';
-import { creditBourse } from './bourseFlow';
 import { buildScene } from './mapSpec';
 import type { MapRoute, MapRouteTrace, WorldMap } from './worldMap';
 
@@ -21,7 +21,7 @@ export function aguerrir(c: Combatant, skillId: string, advances: number, spec?:
 export function equipageDeBarge(withSavoir = false): Combatant[] {
   const gunnar = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'batelier', label: 'Gunnar', seed: 11, id: 'r-gunnar' });
   aguerrir(gunnar, 'ramer', 50);
-  aguerrir(gunnar, 'voile', 45, 'chaland');
+  aguerrir(gunnar, 'voile', 35, 'chaland');
   aguerrir(gunnar, 'metier', 40, 'construction-de-bateaux');
   const otto = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'garde', label: 'Otto', seed: 12, id: 'r-otto' });
   const lise = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'erudit', label: 'Lise', seed: 13, id: 'r-lise' });
@@ -31,7 +31,7 @@ export function equipageDeBarge(withSavoir = false): Combatant[] {
 }
 
 const route = (km: number, extra: Partial<MapRouteTrace> = {}): MapRoute => ({
-  id: 'r-reik', a: { id: lieuDeTest('A') }, b: { id: lieuDeTest('B') }, km, modes: ['barge-fluviale', 'pied'], voie: { id: 'fluvial' }, inns: true, perilDie: 0, ...extra,
+  id: 'r-reik', a: { id: lieuDeTest('A') }, b: { id: lieuDeTest('B') }, km, modes: ['barge-fluviale', 'pied'], voie: { id: 'fluvial' }, aval: { id: lieuDeTest('B') }, courantNegligeable: true, inns: true, perilDie: 0, ...extra,
 });
 
 export function riverMap(km: number, extra: Partial<MapRouteTrace> = {}): WorldMap {
@@ -63,5 +63,5 @@ export function mettreAQuai(banc: Banc, ...[avecSavoir = false, km = 45, trace =
   jeu.fixerLeGroupe(equipageDeBarge(avecSavoir));
   jeu.chargerLeProjet({ scenes: [quai('quai-a', 'Grünburg'), quai('quai-b', 'Altdorf')], entryId: 'quai-a', worldMap: riverMap(km, trace), projet: null });
   banc.setState({ travelPlan: null, pendingRest: null, pendingCascade: null, travelRecap: null, journal: [] });
-  creditBourse(banc.getState, banc.setState, banc.getState().party[0].id, { gold: 500, silver: 0, brass: 0 });
+  verserEnBourse(banc.getState, banc.setState, banc.getState().party[0].id, { gold: 500, silver: 0, brass: 0 });
 }

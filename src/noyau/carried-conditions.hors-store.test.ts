@@ -21,21 +21,29 @@ import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import type { BattleState } from './etat';
+import type { BattleState } from './etatDeBataille';
 import { applyCast } from './combat/resolutionDuSort';
 import { runCombatHooks } from './combatHooks';
 import { effectSourcesOf } from './triggeredEffects';
 import { seedBattleRng } from './battleRng';
-import { emptyScene } from './monde/scene';
-import { evaluateMissile, type CastResult } from '../engine/magic';
+import { evaluateMissile } from '../engine/testDeMagie';
+import { type CastResult } from '../engine/magic';
 import { findTrappingById, findSpellById } from '../data';
 import { overcastDurationParts, overcastSourceOf } from '../engine/overcast';
-import { stacks, derivedStacks, syncDerivedConditions, fenetreDetermination, poserLEtat, retirerLEtat, projeterLesEtats } from '../engine/conditions';
+import { stacks } from '../engine/pionsDEtat';
+import {
+  ecoulerLeTourDe,
+  derivedStacks,
+  syncDerivedConditions,
+  fenetreDetermination,
+  projeterLesEtats,
+} from '../engine/conditions';
+import { poserLEtat, retirerLEtat } from '../engine/poseDesEtats';
 import { dissipateSpell } from '../engine/dispel';
 import { suspendSource } from '../engine/suspension';
 import { passiveMods } from '../engine/trauma';
 import { applyOps } from '../engine/ops';
-import { gameOpSchema, mecaniqueDe } from '../data/schemas/grammaire/mecanique/opsRecursives';
+import { gameOpSchema, mecaniqueDe } from '../data/schemas/grammaire/mecanique/declarationsRecursives';
 import { CHAMPS_EXCLUS_DE_CARRIED } from '../data/schemas/grammaire/mecanique/valeursDOp';
 import { versDisque } from '../data/schemas/grammaire/prose';
 import { entree as spellEntreeSchema } from '../data/schemas/defs/magie/spells';
@@ -49,6 +57,7 @@ import { jetDe } from '../engine/journal.testkit';
 import { faitsDe } from '../engine/faits';
 import { drFixe } from '../engine/tests.testkit';
 import { PASSE } from './laissezPasser.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 const CHAMON = 'transmutation-de-chamon';
 const ETATS = ['aveugle', 'assourdi', 'sonne'] as const;
@@ -397,5 +406,30 @@ describe('Durée au DR du lancer (LRCC 23 l.459-467)', () => {
     applyCast(banc.getState, banc.setState, PASSE, mage, [cible], auDR('hurlement-du-loup'), aDR3(), false);
     const invoque = banc.getState().battle!.combatants.find((c) => c.summon);
     expect(invoque?.summon?.expiresAtRound, 'round 1 + 6 Rounds').toBe(7);
+  });
+});
+
+describe('un État porté jusqu’à la fin du prochain Tour de son auteur (CRB 070 l.347)', () => {
+  const OP = { op: 'condition', id: { id: 'sonne' }, carried: true, jusquALaFinDuProchainTour: true } as const;
+  const sonner = (tourDeLAuteur: boolean) => {
+    const c = mk('ennemis', 'E9');
+    applyOps(c, [OP], { catalogue: catalogueDuProcessus(), auteurId: 'M', tourDeLAuteur, idNeuf: idsDeTest });
+    return c;
+  };
+  const finsDeTour = (c: Combatant, par: string, n: number) => Array.from({ length: n }, () => { ecoulerLeTourDe(c, par, 'fin'); return stacks(c, 'sonne'); });
+  it('posé au Tour de l’auteur, il passe ce Tour et finit au suivant', () => {
+    const c = sonner(true);
+    expect(stacks(c, 'sonne')).toBe(1);
+    expect(finsDeTour(c, 'M', 2)).toEqual([1, 0]);
+  });
+  it('posé hors de son Tour, il finit au premier ; les Tours du porteur ne le comptent pas', () => {
+    const c = sonner(false);
+    expect(finsDeTour(c, 'E9', 2)).toEqual([1, 1]);
+    expect(finsDeTour(c, 'M', 1)).toEqual([0]);
+  });
+  it('la grammaire refuse l’échéance sans « carried », et deux échéances', () => {
+    const { carried: _porte, ...sansPorteur } = OP;
+    const juge = (op: object) => parserSousCatalogue(gameOpSchema, op, catalogueDuProcessus()).success;
+    expect([juge(OP), juge(sansPorteur), juge({ ...OP, durationRounds: 1 })]).toEqual([true, false, false]);
   });
 });

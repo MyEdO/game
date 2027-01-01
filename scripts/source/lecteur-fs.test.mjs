@@ -41,7 +41,7 @@ test('#3120 — un chapitre se liste, se lit et se résout à sa racine depuis u
   const racine = corpus()
   try {
     const vu = armé(racine, `
-      const { adresseDe } = await import(${url('../../src/data/schemas/source/decoupe.ts')})
+      const { adresseDe } = await import(${url('../../src/data/schemas/source/decoupe/chapitre.ts')})
       const { resoudreProse } = await import(${url('./resoudre.mjs')})
       const parse = lecteur.lireChapitre(BOOK, '01', undefined, RACINE)
       const descRef = adresseDe({ book: BOOK, ch: '01' }, parse, { section: parse.sections.find((s) => s.blocks.length) })

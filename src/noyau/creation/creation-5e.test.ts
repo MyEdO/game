@@ -15,13 +15,37 @@ import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogue
 import { catalogueDuBanc } from '../banc.testkit';
 import type { CharKey, Combatant } from '../../engine/types';
 import {
-  newDraft, stepIds, especesOffertes, draftSpecies, avecLeJetDEspece, avecLeJetDeCarriere, caracteristiquesARelancer, withSpecies, withCareer,
-  desDesDotations, dotationsDuBrouillon, withCharMode, withCompteur, withDotationDuNiveauSuivant, withSpeciesSkillTier, gainDEspece, gainDeCarriere, gainDeLaMethode, ohFickleFate,
-  bornesDuCompteur, repartition, careerSkillEntries, careerCharKeys, validateStep, buildHero, draftWealth, draftChars, speciesSkillRefs, historiqueDuHeros,
+  newDraft,
+  especesOffertes,
+  draftSpecies,
+  avecLeJetDEspece,
+  avecLeJetDeCarriere,
+  withSpecies,
+  withCareer,
+  dotationsDuBrouillon,
+  withDotationDuNiveauSuivant,
+  gainDEspece,
+  gainDeCarriere,
+  careerCharKeys,
+  historiqueDuHeros,
   type CreatorDraft,
+} from './tiragesDuBrouillon';
+import { stepIds, withCompteur, bornesDuCompteur, repartition, validateStep, buildHero } from './choixDuBrouillon';
+import {
+  caracteristiquesARelancer,
+  desDesDotations,
+  withCharMode,
+  withSpeciesSkillTier,
+  gainDeLaMethode,
+  ohFickleFate,
+  careerSkillEntries,
+  draftWealth,
+  draftChars,
+  speciesSkillRefs,
 } from './brouillon';
 import { avecLesFaces, avecLesJets, brouillonAuxJets } from './remplir.testkit';
-import { apresLeGeste, rubriquesDeLaPage } from './vueDeLaCreation';
+import { apresLeGeste } from './pagesDeLaCreation';
+import { rubriquesDeLaPage } from './vueDeLaCreation';
 
 const livre = livreDe(catalogueDuBanc());
 const catDeBase = catalogueDeTest(livre);

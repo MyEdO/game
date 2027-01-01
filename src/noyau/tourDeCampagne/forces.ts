@@ -6,12 +6,13 @@ import { BUTS_DE_CAMPAGNE } from '../../engine/journal';
 import type { ButDeCampagne } from '../../engine/journal';
 import { cranEntre, memeVille, relationsDe } from '../../engine/factions';
 import { compagnieParId, effectifDeLaCompagnie, enLice, herosPlaces, estUnLieuDeSaFaction, hommesDebout, membresARefaire } from '../compagnies';
+import { arcsDesRoutes, distancesDepuis, otherEnd } from '../routesDuPlan';
 import { kmDeLaRoute } from '../mesureDesRoutes';
-import { arcsDesRoutes, distancesDepuis, otherEnd, placeById, villeDuLieu } from '../worldMap';
+import { placeById, villeDuLieu } from '../worldMap';
 import type { MapRoute } from '../worldMap';
 import { nourrieAuLieu, retenueAuTravail, sansLeSou } from '../travailDesCompagnies';
 import { conditionCtxDe, prixHorsChoix } from '../bourseFlow';
-import { vitesseAPied } from '../travelFlow';
+import { vitesseAPied } from '../devisDeTrajet';
 import { toBrass } from '../../engine/money';
 import { walkFlow } from '../../engine/flowCore';
 import { gabaritDObjet } from '../../engine/items/gabarit';
@@ -59,6 +60,7 @@ import {
   missionFinie,
   conduiteDuQuand,
   BUTS_DU_CAMP,
+  hommesFaceA,
   rapportDeForces,
   VALEURS,
 } from './conduite';
@@ -73,13 +75,13 @@ import { seFouilleALaBataille } from './visite';
 /** Les hommes hostiles à une compagnie, lieu par lieu : ceux des compagnies, et ceux des gardes (`forcesHostiles`). */
 export interface ForcesHostiles { readonly compagnies: ReadonlyMap<IdDeLieu, number>; readonly gardes: ReadonlyMap<IdDeLieu, number> }
 
-/** La force hostile de chaque lieu pour la compagnie `c`. `compagnies` : les membres debout (`membresDebout`) des compagnies en lice
+/** La force hostile de chaque lieu pour la compagnie `c`. `compagnies` : les hommes (`hommesFaceA`) des compagnies en lice
  *  (`enLice`) qui se trouvent à ce lieu, ou y marchent (le bout de la route de leur trajet, `TrajetDuTour.vers`), et qui
  *  s'y battent avec elle (`seBattent`). Un lieu absent n'en a aucune. À un lieu qui en a une s'ajoutent les membres
  *  debout des compagnies en lice qui s'y trouvent ou y marchent, qui ne s'y battent pas avec `c`, et qui se rallient
  *  (`seRallie`) aux compagnies hostiles du lieu contre `c`. `gardes` : les hommes qu'elle sait (`gardesSues`) à chaque lieu dont la garde (`enseigneDeLaGarde`)
  *  s'y battrait avec elle, qui n'en sortent pas. Des compagnies, celles que `c` voit, et celles dont elle se souvient où elle les a vues (`regardDe`, MyEdO/game#7875). PUR. MyEdO/game#5956 ; MyEdO/game#7129 ; MyEdO/game#7191 ; MyEdO/game#7672 */
-export function forcesHostiles(s: Jeu, c: Compagnie): ForcesHostiles {
+export function forcesHostiles(s: Jeu & CatalogueDeLaPartie, c: Compagnie): ForcesHostiles {
   const battent = seBattent(s);
   const { trajets } = s.tourDeCampagne!;
   const regard = regardDe(s, c);
@@ -87,7 +89,7 @@ export function forcesHostiles(s: Jeu, c: Compagnie): ForcesHostiles {
     if (x.id === c.id) return [];
     const r = regard(x);
     if (!r.vue) return r.souvenir && r.souvenir.effectif > 0 && !r.partie ? [{ h: x, debout: r.souvenir.effectif, lieux: new Set([r.souvenir.lieu]) }] : [];
-    return enLice(s, x) ? [{ h: x, debout: hommesDebout(s, x.id), lieux: new Set([x.position?.lieu, trajets[x.id]?.vers.lieu].filter((l): l is IdDeLieu => l !== undefined)) }] : [];
+    return enLice(s, x) ? [{ h: x, debout: hommesFaceA(s, c, x), lieux: new Set([x.position?.lieu, trajets[x.id]?.vers.lieu].filter((l): l is IdDeLieu => l !== undefined)) }] : [];
   });
   const forces = new Map<IdDeLieu, number>();
   const adverses = new Map<IdDeLieu, Compagnie[]>();
@@ -226,7 +228,7 @@ const CANDIDATS: Record<ButDeCampagne, (s: Jeu & CatalogueDeLaPartie, c: Compagn
  *  menace comprises (`CANDIDATS`). Un repli n'entre dans aucun lieu
  *  à compagnie hostile (`forcesHostiles`), de compagnie ou de garde, ni en chemin ni au bout ; le mode du premier pas est celui de `faconDeLIA`. Le
  *  motif gardé de la compagnie (`Compagnie.pilotage.motif`) entre au choix comme le candidat déjà choisi : à poids positif,
- *  sa cible encore candidate de son but et autre que son lieu, il est son motif, hors de `patrouiller`, qui cède à tout but plus utile (MyEdO/game#6335). Son expédition visitée
+ *  sa cible encore candidate de son but et autre que son lieu, il est son motif, hors de `patrouiller`, qui cède à tout but plus utile (MyEdO/game#6335) ; d'un camp, la sortie finit avec le tour et le choix se refait (MyEdO/game#5215). Son expédition visitée
  *  (`Compagnie.pilotage.expedition`) la replie comme une vaincue, son site sorti de ses candidats. L'équipe attachée à une ville (`attacheDeLEquipe`) n'a de candidats que là. Levée pour un grief au
  *  motif actif (`lieuxDuGrief`), ses candidats de `chasser` et de `conquerir` ne sont que les lieux qu'il vise ; sans
  *  motif actif, elle rentre : repliée comme une vaincue, son lieu gardé, et sans repli ni abri, tenir. Tenir
@@ -317,7 +319,7 @@ function choisirLOrdre(monde: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie, quit
       : lus.filter((l) => rapportDeForces(s, c!, forces, l) >= ordres.rapportMin! || (but === 'conquerir' && affamable(l)));
   };
   const choisir = ({ distance, lieux }: Chemins, buts: Partial<Record<ButDeCampagne, number>>, visees: Visees = () => undefined, recours = false) => {
-    if (garde && garde.but !== 'patrouiller' && (buts[garde.but] ?? 0) > 0 && garde.cible.lieu !== depart && candidats(garde.but, lieux, visees, recours).includes(garde.cible.lieu)) return { motif: garde };
+    if (garde && !portee && garde.but !== 'patrouiller' && (buts[garde.but] ?? 0) > 0 && garde.cible.lieu !== depart && candidats(garde.but, lieux, visees, recours).includes(garde.cible.lieu)) return { motif: garde };
     let meilleur: { utilite: number; motif: MotifDeLIA } | undefined;
     for (const but of BUTS_DE_CAMPAGNE) {
       const poids = buts[but] ?? 0;

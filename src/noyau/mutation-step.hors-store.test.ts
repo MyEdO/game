@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { capterLesEntrees, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { applyMutation, gainCorruption } from './corruptionFlow';
 import { bonus, effectiveChar } from '../engine/characteristics';
-import { rollTableStep, tableStepDef } from './cascade';
+import { rollTableStep, tableStepDef } from './tableDEtape';
 import { stepInteraction } from './interactionDEtape';
 import { seedBattleRng, battleRng } from './battleRng';
 import { makeRNG, d100 } from '../engine/dice';

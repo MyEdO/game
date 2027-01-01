@@ -11,9 +11,17 @@
 import { elanFixe } from './elan.testkit';
 import { describe, it, expect } from 'vitest';
 import {
-  evaluateMissile, applyFullPower, spellDRModFor, spellSLFor, spellLandsOn, sousLeNi, traitSpellDRMod, talentSpellDRMod,
-  zoneTalentSpellDRMod, type CastResult,
-} from './magic';
+  evaluateMissile,
+  applyFullPower,
+  spellDRModFor,
+  spellSLFor,
+  spellLandsOn,
+  sousLeNi,
+  traitSpellDRMod,
+  talentSpellDRMod,
+  zoneTalentSpellDRMod,
+} from './testDeMagie';
+import { type CastResult } from './magic';
 import type { Combatant } from './types';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 import { catalogueDeTest, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -33,7 +41,6 @@ const catalogueDIncantation = (regles: LivreDeTest['regles'] = {}) => catalogueD
     label: 'Résistance à la Magie',
     type: 'talents',
     max: { bonusOf: 'endurance' },
-    test: null,
     source: { book: 'livre-de-base', page: 144 },
     passive: [{ op: 'incomingSpellDRMod', amount: -2 }],
   }],
@@ -189,7 +196,7 @@ describe('Bâton de nightelm (HEPG 09 l.184)', () => {
     const cat = catalogueDeTest({
       ...LIVRE_D_INCANTATION,
       'talents.json': [{
-        id: 'resistance-au-chaos-de-test', label: 'Résistance au Chaos', type: 'talents', max: 1, test: null,
+        id: 'resistance-au-chaos-de-test', label: 'Résistance au Chaos', type: 'talents', max: 1,
         source: { book: 'livre-de-base', page: 144 },
         passive: [{ op: 'incomingSpellDRMod', amount: -2, familles: ['chaos'] }],
       }],

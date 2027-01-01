@@ -2,7 +2,6 @@
 // Consommée par `src/data/prose-inline-contrat.test.ts` (contrat bidirectionnel contre le stock
 // `PROSE_INLINE_TOLEREE` de `src/data/schemas/grammaire/prose-inline.ts`) et par le CLI
 // `scripts/source/mesurer-prose-inline.mjs` (table type/compte, avec laquelle le stock se peuple).
-// Patron mesure-en-lib du dépôt (`structures-scan.mts`, `folioIntegrity.mjs`).
 //
 // MASQUE, mot à mot : « nœud portant un `desc` chaîne non vide dont la source EFFECTIVE — son
 // `source.book` propre, sinon le `source.book` de l'ancêtre le plus proche qui en porte un —
@@ -12,8 +11,8 @@
 //
 // PÉRIMÈTRE — des racines de documents DONNÉES EN DESCRIPTEURS. Défaut de la mesure, le commun
 // (`RACINES_DU_COMMUN`) : `src/data/*.json` (non récursif, le motif de `RACINE_DES_DONNEES`,
-// `scripts/docs/lib/structures-scan.mts`) et son contenu (`CORPUS_DU_COMMUN`). Le greffon de prose transforme
-// aussi les projets livrés (`RACINES_PROSE`, `PROJETS_LIVRES`).
+// `scripts/docs/lib/documents-de-donnee.mts`) et son contenu (`CORPUS_DU_COMMUN`). Le greffon de prose transforme
+// aussi les projets livrés et leurs compositions (`RACINES_PROSE`).
 //
 // CLÉ — le `type` du DOCUMENT racine du fichier (`type` de la racine objet, ou de son premier
 // élément quand la racine est une liste), à défaut le nom de base du fichier. C'est la clé que le
@@ -22,7 +21,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { listerArbre } from './lister.mjs';
-import { PROJETS_LIVRES } from './projetsLivres.mjs';
+import { PROJETS_LIVRES, COMPOSITIONS_DES_PROJETS } from './projetsLivres.mjs';
 import { porteDeTousLesProjets } from './porteDesProjets.mjs';
 import { CORPUS_DU_COMMUN } from './paquetsDuCommun.mjs';
 import { REGISTRE_LIVRES, estLivreExtrait } from '../../raw/_lib.mjs';
@@ -39,8 +38,8 @@ const DONNEES = Object.freeze({ dossier: 'src/data', suffixe: '.json', recursif:
 /** Les racines du COMMUN : ses données et son contenu, défaut de `mesurerProseInline`. */
 const RACINES_DU_COMMUN = Object.freeze([DONNEES, CORPUS_DU_COMMUN]);
 
-/** Les documents que le greffon de prose transforme (`estDocumentDeProse`) : les données et les projets livrés. */
-export const RACINES_PROSE = Object.freeze([DONNEES, PROJETS_LIVRES]);
+/** Les documents que le greffon de prose transforme (`estDocumentDeProse`) : les données, les projets livrés et leurs compositions. */
+export const RACINES_PROSE = Object.freeze([DONNEES, PROJETS_LIVRES, COMPOSITIONS_DES_PROJETS]);
 
 /**
  * Le fichier `chemin` est-il un DOCUMENT de l'une des `RACINES_PROSE` ? Jugé sur le chemin à partir du

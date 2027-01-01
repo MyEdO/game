@@ -10,29 +10,28 @@
  * `noyau/monde/auras.ts`).
  */
 import { campOf } from '../../engine/relations';
-import { combatValue, type ModLine } from '../../engine/combat';
+import { combatValue } from '../../engine/modeDeCombat';
+import { type ModLine } from '../../engine/combat';
 import { RULE_REF } from '../../engine/ruleRefs';
 import { hasCommandTeam } from '../../engine/combatFeatures/dispatch';
-import {
-  cibleDuTesteur,
-  isOutOfAction,
-  stacks,
-  effetActif,
-} from '../../engine/conditions';
+import { cibleDuTesteur } from '../../engine/porteeDUnTest';
+import { isOutOfAction } from '../../engine/poseDesEtats';
+import { stacks } from '../../engine/pionsDEtat';
+import { effetActif } from '../../engine/conditions';
 import { opSansObjet } from '../../engine/ops/sansObjet';
 import { isInanimate } from '../../engine/structures';
 import { rule } from '../../engine/policy';
 import { sansVoix, sonParvient } from '../../engine/voix';
 import { distanceEntre } from '../../engine/grid';
-import { evalCondition } from '../../engine/flowCore';
+import { evalCondition } from '../../engine/conditionsDuFlux';
 import { opsDuPorteur } from '../../engine/trauma';
 import { effectiveTalents } from '../../engine/talentsPossedes';
 import { skillBaseValue, type SujetContextualise, type TestDesigne } from '../../engine/skills';
 import { maxBy } from '../../engine/pick';
 import { getTestPolicy } from '../../engine/testPolicy';
-import { probabiliteDeReussite } from '../../engine/tests';
+import { probabiliteDeReussite } from '../../engine/probabilitesDeTest';
 import { DIFFICULTE_PAR_DEFAUT, type Combatant, type Difficulty, type LigneDeDR, type Weapon } from '../../engine/types';
-import type { BattleState } from '../etat';
+import type { BattleState } from '../etatDeBataille';
 import { sourcesEnVue } from './porteurs';
 import { cibleDegagee, makeLosMemo, pointDeVueDe, type VoileDeVue } from './lineOfSight';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
@@ -42,9 +41,7 @@ import { combatConditionCtx } from '../combat/flowEval';
 import { rollLine } from '../ligneDeJet';
 import { type Scene } from './scene';
 import { echelleDe, sceneMetresPerTile } from '../../geometry/grid';
-
-/** id du Défaut « Arme d'équipe » (registre de qualités) — même littéral que `engine/crewedWeapon`. */
-const ARME_D_EQUIPE = 'arme-d-equipe';
+import { crewedTeamIndice } from '../../engine/qualities/dispatch';
 
 /** Portée de voix de commandement EFFECTIVE, en mètres (règle `combat-portee-voix-m`). */
 export function voiceCommandRangeM(): number {
@@ -59,11 +56,10 @@ export function withinVoice(scene: Scene | null, a: Combatant, b: Combatant): bo
   return distanceEntre(echelleDe(scene), a.pos, b.pos) * sceneMetresPerTile(scene) <= voiceCommandRangeM() * Math.max(1, ...facteurs) * Math.min(1, ...facteurs) && (facteurs.some((f) => f >= 1) || sonParvient(a, b));
 }
 
-/** Le combattant SERT-il une Arme d'équipe (chef de pièce d'une arme au Défaut `arme-d-equipe`) ? On lit la
+/** Le combattant SERT-il une Arme d'équipe (chef de pièce d'une arme au Défaut `crewedTeam`) ? On lit la
  *  pièce SERVIE (`mannedPoste.item`), source de vérité de l'équipement — pas l'arme déjà dégradée au tir. */
-export function servesTeamWeapon(c: Combatant): boolean {
-  const item = c.mannedPoste?.item;
-  return !!item && (item.qualities ?? []).some((q) => q.id === ARME_D_EQUIPE);
+export function servesTeamWeapon(c: Combatant, cat: Catalogue): boolean {
+  return crewedTeamIndice(c.mannedPoste?.item, cat) > 0;
 }
 
 /** Les alliés que `chef` commande MAINTENANT : un autre combattant de SON camp, pas un objet inanimé (`isInanimate`), encore en
@@ -96,13 +92,13 @@ export function alliesAEncourager(scene: Scene | null, chef: Combatant, combatan
 
 /** Chefs de pièce QUE `commander` peut diriger MAINTENANT : un allié à portée de voix (`alliesAPorteeDeVoix`) servant une
  *  Arme d'équipe. SOURCE UNIQUE de l'éligibilité de l'affordance du joueur. PURE. */
-export function teamCommandTargets(scene: Scene | null, commander: Combatant, combatants: Combatant[]): Combatant[] {
-  return alliesAPorteeDeVoix(scene, commander, combatants).filter(servesTeamWeapon);
+export function teamCommandTargets(scene: Scene | null, commander: Combatant, combatants: Combatant[], cat: Catalogue = catalogueDuProcessus()): Combatant[] {
+  return alliesAPorteeDeVoix(scene, commander, combatants).filter((c) => servesTeamWeapon(c, cat));
 }
 
 /** `commander` peut-il lancer l'action « Diriger l'équipe » ? (porte le Talent ET ≥ 1 chef dirigeable à portée). */
-export function canAidTeam(scene: Scene | null, commander: Combatant, combatants: Combatant[]): boolean {
-  return hasCommandTeam(commander) && teamCommandTargets(scene, commander, combatants).length > 0;
+export function canAidTeam(scene: Scene | null, commander: Combatant, combatants: Combatant[], cat: Catalogue = catalogueDuProcessus()): boolean {
+  return hasCommandTeam(commander, cat) && teamCommandTargets(scene, commander, combatants, cat).length > 0;
 }
 
 /** Une capacité de chef que lit le lien `commandePar` : qui la porte, et si le chef la tient encore pour `commande`. */

@@ -4,19 +4,19 @@
  */
 import { regle } from '../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../engine/catalogueDu';
-import type { RaisonDuRefus } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { nomDe } from '../engine/nom';
-import { isOutOfAction } from '../engine/conditions';
+import { isOutOfAction } from '../engine/poseDesEtats';
 import { isVehicle } from '../engine/coque';
 import { CAMPS_ADVERSES } from '../engine/relations';
 import type { Combatant } from '../engine/types';
 import { garanti } from '../lib/garanti';
+import { campsPresents } from './blocs';
 import type { IdDeCombattantAPlacer } from './designations';
 import type { Jeu } from './etat';
 import type { Get, Set as SetFn } from './flowTypes';
 import type { CatalogueDeLaPartie, FabriqueDuNoyau } from './machinerieDuNoyau';
-import { campsPresents } from './blocs';
-import { bordsDuDeploiement } from './monde/bordsDuPlateau';
+import { placesDuCamp } from './monde/bordsDuPlateau';
 import { casesDuRect, occupied, tientDebout } from './monde/combatGeometry';
 import { inBattleId } from './monde/combatants';
 import { coteEntier, footprintTiles } from './monde/footprint';
@@ -35,20 +35,21 @@ const sePlace = (c: Combatant, tous: readonly Combatant[]): boolean =>
   !!c.pos && c.camp !== 'neutre' && !isOutOfAction(c) && !isVehicle(c) && !c.mountId && !c.riderId && !tous.some((x) => x.crewIds?.includes(c.id));
 
 /** Ceux que le siège qui décide place encore à leur bord ; aucun hors du déploiement. PUR. */
-export const combattantsAPlacer = (s: Jeu): string[] =>
-  (estOuvert(s) ? s.battle!.combatants.filter((c) => sePlace(c, s.battle!.combatants) && controlsCombatant(s, c)).map((c) => c.id) : []);
+export function combattantsAPlacer(s: Jeu): string[] {
+  return estOuvert(s) ? s.battle!.combatants.filter((c) => sePlace(c, s.battle!.combatants) && controlsCombatant(s, c)).map((c) => c.id) : [];
+}
 
-/** Où `id` peut se placer : les cases libres de la bande de son camp où tient son corps. PUR. */
+/** Où `id` peut se placer : les cases libres des places de son camp (`placesDuCamp`) où tient son corps. PUR. */
 export function casesDuDeploiement(s: EnJeu, id: string): Pt[] {
   const { battle, scene } = s;
   const c = inBattleId(battle, id);
   if (!battle || !scene || !c?.pos || !combattantsAPlacer(s).includes(id)) return [];
   const cat = catalogueDu(s), n = coteEntier(c), z = c.pos.z ?? 0;
   const enc = garanti(scene.encounters.find((e) => e.adversaire && e.siege === battle.siege), scene.id, 'rencontre à camps');
-  const { bord: bande } = bordsDuDeploiement(scene, enc, campsPresents(battle).length, cat, regle('deploiement-profondeur-cases', cat))[CAMPS_ADVERSES.findIndex((camp) => camp === c.camp)];
+  const bandes = placesDuCamp(scene, enc, garanti(CAMPS_ADVERSES.find((camp) => camp === c.camp), id, 'camp du combattant'), campsPresents(battle).length, battle.scenario?.encercle, cat, regle('deploiement-profondeur-cases', cat));
   const debout = tientDebout(scene, c.pos, occupied(scene, battle, c, cat), cat);
-  return casesDuRect(bande).map((p) => ({ ...p, z }))
-    .filter((p) => footprintTiles(p, n).every((t) => t.x < bande.x + bande.w && t.y < bande.y + bande.h && debout(t.x, t.y, z)));
+  return bandes.flatMap((bande) => casesDuRect(bande).map((p) => ({ ...p, z }))
+    .filter((p) => footprintTiles(p, n).every((t) => t.x < bande.x + bande.w && t.y < bande.y + bande.h && debout(t.x, t.y, z))));
 }
 
 /** Ce qui empêche de placer `id` en `vers` ; `null` : il s'y place. PUR. */
@@ -67,7 +68,7 @@ export function creerActionsDuDeploiement(get: Get, set: SetFn) {
       set({ battle: { ...battle, combatants: battle.combatants.map((x) => {
         if (x.id !== aPlacerId) return x;
         const place = { ...x };
-        placeCombatant(place, s.scene, vers, catalogueDu(s));
+        placeCombatant(place, s.scene, vers, catalogueDu(s), battle);
         return place;
       }) } });
       get().orienterLesCombattants();

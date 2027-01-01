@@ -3,6 +3,7 @@
  * les modes à liste exposent les bonnes `candidates` (soin = alliés soignables ; Surincantation =
  * overcastTargetCandidates ; attaque = ennemis via l'affordance par défaut).
  */
+import { cliquerSurLeCombattant } from './combatOrParty.testkit';
 import { etapeDuGenre } from './cargaison.testkit';
 import { BLESSURES_DU_BANC } from '../engine/tailles.testkit';
 import { poserLElan } from '../engine/elan';
@@ -10,12 +11,9 @@ import { CORPS_A_CORPS, ETATS_DU_COMBAT, REGLES_DU_COMBAT } from '../engine/arme
 import { LIVRE_DES_COMPETENCES } from '../engine/competencesDeTest.testkit';
 import { combattantDeTest, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { currentTargetingMode, TILE_MODES, TARGETING_MODES } from './targetingModes';
-import { combatantClickActs, intentionDuClicDeCase, jouerLeClicDeCase, cliquerSurLeCombattant } from './combatOrParty';
-import { tilePreviewAt } from './targeting';
+import { currentTargetingMode, TILE_MODES } from './targetingModes';
 import { flyReachable } from './monde/path';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { emptyScene } from './monde/scene';
 import { LIVRE_D_AMBIANCE } from './monde/ambianceCatalogue.testkit';
 import { LIVRE_DE_SCENE, LIVRE_DU_PERSONNAGE } from './monde/sceneCatalogue.testkit';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
@@ -26,6 +24,9 @@ import type { ActiveEffect, Combatant, Weapon } from '../engine/types';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 import { incantationEnCours } from './etapeDIncantation';
 import { incantationPosee } from './incantation.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
+import { poserLInventaire } from '../engine/items/pose';
+import { emptyScene } from './monde/sceneNeuve';
 
 const SOURCE = { book: 'livre-de-base', page: 1 } as const;
 const TAILLES = { minuscule: 1, tresPetite: 1, petite: 1, moyenne: 1, grande: 2, enorme: 2, monstrueuse: 3 };
@@ -104,10 +105,9 @@ function combat(over: Record<string, unknown> = {}) {
   return { hero, ally, e1, e2 };
 }
 
-/** Le clic d'une SURFACE réelle sur la case de `c` (curseur clavier/manette, clic-sol) : le geste du noyau
- *  (`jouerLeClicDeCase`, la porte `combatantClickActs` comprise), confirmé. */
+/** Le clic du champ sur `c`, confirmé. */
 function cliqueSaCase(c: Combatant) {
-  jouerLeClicDeCase(banc.getState, { ...c.pos! }, true);
+  cliquerSurLeCombattant(banc.getState, c.id, { confirm: true });
 }
 
 describe('currentTargetingMode — aiguilleur unique', () => {
@@ -164,7 +164,7 @@ describe('candidates des modes à liste', () => {
 
   it('soin : candidates = alliés que CE soigneur peut soigner (un allié blessé adjacent)', () => {
     const { hero, ally } = combat({ action: 'soins' });
-    ally.wounds.current = Math.max(0, ally.wounds.max - 4); // soignable
+    poserLesBlessures(ally, { ...ally.wounds, current: Math.max(0, ally.wounds.max - 4) }); // soignable
     hero.skills = [...hero.skills.filter((sk) => sk.id !== 'guerison'), { id: 'guerison', advances: 10, characteristic: 'intelligence' } as never];
     banc.setState({ battle: { ...banc.getState().battle! } });
     const mode = currentTargetingMode(banc.getState);
@@ -174,9 +174,9 @@ describe('candidates des modes à liste', () => {
   });
   it('soin : un soigneur sans Guérison ni Bandages n’a aucune candidate (LDB 09 ; LDB 74 l.41)', () => {
     const { hero, ally } = combat({ action: 'soins' });
-    ally.wounds.current = Math.max(0, ally.wounds.max - 4);
+    poserLesBlessures(ally, { ...ally.wounds, current: Math.max(0, ally.wounds.max - 4) });
     hero.skills = hero.skills.filter((sk) => sk.id !== 'guerison');
-    hero.items = hero.items?.filter((it) => it.trappingId !== 'bandages');
+    poserLInventaire(hero, hero.items!.filter((it) => it.trappingId !== 'bandages'));
     banc.setState({ battle: { ...banc.getState().battle! } });
     expect(currentTargetingMode(banc.getState).candidates!(banc.getState, hero)).toEqual([]);
   });
@@ -309,12 +309,6 @@ describe('TILE_MODES — garde structurelle : aperçu non-vide sur une tuile val
     expect(pv!.label).toBeTruthy();
   });
 
-  it('tilePreviewAt (sélecteur au survol, #198) : non-vide en mode PUSH sur une case atteignable, null en mode neutre (ATTACK n’a pas de tileValidAt)', () => {
-    combat({ action: 'poussee', reachable: new Map([['8,6', 1]]) });
-    expect(tilePreviewAt(banc.getState, { x: 8, y: 6 })).not.toBeNull();
-    combat({ action: null }); // mode neutre → attaque implicite, pas un mode-case
-    expect(tilePreviewAt(banc.getState, { x: 7, y: 6 })).toBeNull();
-  });
 });
 
 /**
@@ -390,25 +384,6 @@ describe('téléportation — les cases se lisent à la clé de `flyReachable`, 
 });
 
 /**
- * LA PORTE DE CLIC (`combatantClickActs`, partagée carte/curseur/frise) ne filtre que le HORS-SUJET :
- * une cible `invalid` PASSE, pour que le commit prononce son refus. Deux garde-fous structurels.
- */
-describe('porte de clic — elle laisse passer l’infaisable pour qu’il soit DIT', () => {
-  beforeEach(() => { banc.setState({ battle: null, party: [], refus: null }); });
-
-  it('AUCUN mode à `candidates` ne se passe d’affordance (sinon sa cible invalide ne serait jamais jugée)', () => {
-    const sansAffordance = TARGETING_MODES.filter((m) => m.candidates && !m.affordance).map((m) => m.id);
-    expect(sansAffordance, 'un mode à candidates SANS affordance fermerait le clic sur ses non-candidats').toEqual([]);
-  });
-
-  it('sa PROPRE case ne commet rien (mode neutre) : aucun geste, aucun refus', () => {
-    const { hero } = combat();
-    expect(intentionDuClicDeCase(banc.getState, { ...hero.pos! }), 'se cliquer soi-même n’est pas un geste').toBeNull();
-    expect(banc.getState().refus).toBeNull();
-  });
-});
-
-/**
  * MODE DISSIPATION (LDB 46 l.161-165) — la cible du clic est le PORTEUR du Sort, jamais un adversaire
  * à frapper (spec HUD §1d). Le SORT reste un paramètre : commit direct quand le porteur n'en porte
  * qu'un, élection du porteur (panneau-paramètre de la console) quand il en porte plusieurs.
@@ -455,9 +430,6 @@ describe('DISPEL_MODE — le clic-token élit le PORTEUR, il n’attaque jamais'
     const mode = currentTargetingMode(banc.getState);
     expect(mode.affordance!(banc.getState, hero, e2), 'invalide = le survol n’affiche rien').toMatchObject({ kind: 'invalid', reason: 'sans-sort-dissipable' });
     expect(mode.affordance!(banc.getState, hero, e1)).toMatchObject({ kind: 'ok', title: 'Dissiper' });
-    // Le clic passe par la PORTE partagée des 3 surfaces (carte/curseur/frise) : elle doit LAISSER
-    // PASSER une cible invalide, sinon le commit ne prononce jamais son refus.
-    expect(combatantClickActs(banc.getState, e2), 'la porte de clic ferme la cible : le refus ne se dirait jamais').toBe(true);
     cliqueSaCase(e2);
     expect(banc.getState().refus?.raison).toEqual({ motif: 'sansSortDissipable' });
     expect(banc.getState().dispelCarrierId).toBeNull();

@@ -1,7 +1,7 @@
 /** LA PUISSANCE des deux camps d'une rencontre du tour : celle qui la résout sans combat (`bataille.ts`), et que lit d'avance qui s'y engage (`prevision.ts`). ADE II 08 */
+import type { ActorView } from '../../engine/conditionsDuFlux';
 import type { Jeu } from '../etat';
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
-import type { ActorView } from '../../engine/flowCore';
 import { buildActorView } from '../../engine/actorView';
 import { catalogueDu } from '../../engine/catalogueDu';
 import { puissancesDeDepart } from '../../engine/massBattle';

@@ -5,17 +5,7 @@ import { refKey } from '../../../src/noyau';
 import type { Aide } from '../aides';
 import {
   aidesDeCreation,
-  aFaireEnMagie,
-  bourseDuPersonnage,
-  dieuDuPersonnage,
-  dieux,
-  domaineDuPersonnage,
   entreesDuCodex,
-  domainesDesArcanes,
-  possessionsDuPersonnage,
-  refusDeTirerLaBourse,
-  sortsDuPersonnage,
-  sortsEcrits,
   accrocheDuProfil,
   divinitesOffertes,
   diviniteDuSuivi,
@@ -36,21 +26,20 @@ import {
   specialisationsDe,
   niveauxDeLaCarriere,
   possessionsDuCatalogue,
-  gabaritsOfferts,
-  gabaritsDuPersonnage,
   talentsDeCarriereDe,
   talentsDeCarriereNonPris,
   talentsDuCatalogue,
   talentsDuPersonnage,
-  traitsAProposer,
-  traitsDAuteur,
   traitsDuCatalogue,
   catalogue,
-  type PossessionDuPersonnage,
   type Choix,
   type Parcours,
   type Statbloc,
 } from '../atelier';
+import { aFaireEnMagie, dieuDuPersonnage, dieux, domaineDuPersonnage, domainesDesArcanes, sortsDuPersonnage, sortsEcrits } from '../magie';
+import { bourseDuPersonnage, possessionsDuPersonnage, refusDeTirerLaBourse, type PossessionDuPersonnage } from '../possessions';
+import { gabaritsOfferts, gabaritsDuPersonnage } from '../gabarits';
+import { traitsAProposer, traitsDAuteur } from '../traits';
 import { SORTES_DE_PIECES, faitsDuSort } from '../../../src/hote/ficheDePnj';
 import { arbre, arbreDesProfils, AUCUN_PROFIL, cleDAide, faitsDuCodex, parGroupe, parSousTitre, type CleDuCodex } from '../listes';
 import type { Cadenas } from '../mesPnj';
@@ -81,7 +70,7 @@ const COLONNES_DES_POSSESSIONS: Record<string, readonly string[]> = {
 const AUTRES_OBJETS = 'Autres objets';
 
 /** Le libellé de chaque pièce de la bourse, sous son champ. MyEdO/game#5816 */
-const PIECES_DE_LA_BOURSE: Record<(typeof SORTES_DE_PIECES)[number][0], [abrege: string, nom: string]> = { or: ['CO', 'Couronnes d’or'], argent: ['pa', 'Pistoles d’argent'], cuivre: ['s', 'Sous de cuivre'] };
+const PIECES_DE_LA_BOURSE: Record<(typeof SORTES_DE_PIECES)[number][0], string> = { or: 'Couronnes d’or', argent: 'Pistoles d’argent', cuivre: 'Sous de cuivre' };
 
 /** La clé d'une possession dans ses attributs : son objet du catalogue, sinon son texte. */
 export const cleDePossession = (p: Pick<PossessionDuPersonnage, 'id' | 'texte'>): string => (p.id ? `id:${p.id}` : `texte:${p.texte}`);
@@ -300,10 +289,8 @@ function possessions(e: Atelier): DonneesDuCatalogue<'possessions'> {
 
 function bourse(e: Atelier): DonneesDuCatalogue<'bourse'> {
   const { ecrite, fiche } = bourseDuPersonnage(e.ent);
-  const pieces = SORTES_DE_PIECES.map(([sorte, cle]) => {
-    const [abr, nom] = PIECES_DE_LA_BOURSE[sorte];
-    return { sorte, cle, abr, nom, valeur: ecrite ? String(ecrite[cle]) : '', attente: String(fiche[cle]) };
-  });
+  const pieces = SORTES_DE_PIECES.map(([sorte, cle]) =>
+    ({ sorte, cle, nom: PIECES_DE_LA_BOURSE[sorte], valeur: ecrite ? String(ecrite[cle]) : '', attente: String(fiche[cle]) }));
   return [pieces, refusDeTirerLaBourse(e.ent)];
 }
 

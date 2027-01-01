@@ -13,38 +13,37 @@
  *    d'Exposition sur TOUS les postes tenus, ceux de l'Activité supplémentaire compris (`campDuTrajet`).
  *    EDOC 052 l.43, EDOC 053 l.5, l.7, EDOC 054 l.16
  */
-import { maxBy } from '../engine/pick';
+import { toBrass, priceToMoney } from '../engine/money';
+import type { LigneDeDR } from '../engine/difficultes';
 import {
-  specsAuTest,
-  type TravelActivitySpec,
-  travelActivitySpec,
-  travelActivitySpecs,
-  activityById,
-  voiesDuGibier,
-  voiesSousUneTente,
-  type ActivityDef,
-  type TravelActivityResult,
-  type StageOutcome,
-} from '../engine/activities';
-import {
-  activitesDeVoyage,
+  abriTrouve,
   aggregateActivityOutcomes,
   chasseAvecDesBetes,
   defaultTravelRole,
-  fourrageDe,
   guetVeille,
-  issueDuBilan,
   meilleureActivite,
-  prixDeLAbsence,
-  posteEpingle,
-  STAGE_OUTCOME_AGG,
   type DrARepartir,
   type StagePosting,
+  activitesDeVoyage,
+  posteEpingle,
   type JetDEtendu,
-  abriTrouve,
   activitesDuPoste,
+  STAGE_OUTCOME_AGG,
+  issueDuBilan,
+  fourrageDe,
+  prixDeLAbsence,
 } from '../engine/postesDEtape';
-import type { RefDesignee } from '../data/schemas/grammaire/ref';
+import { maxBy } from '../engine/pick';
+import {
+  travelActivitySpec,
+  travelActivitySpecs,
+  type TravelActivitySpec,
+  type ActivityDef,
+  type TravelActivityResult,
+  type StageOutcome,
+  voiesSousUneTente,
+} from '../engine/equipageDEtape';
+import { specsAuTest, activityById, voiesDuGibier } from '../engine/activities';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { stageEncounterCategory } from '../engine/travelEncounter';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
@@ -63,12 +62,19 @@ import {
   type HealMode,
 } from '../engine/healing';
 import { bonusDe } from '../engine/characteristics';
-import { pionsRetirables, removeActiveEffects, retirerLEtat, stacks } from '../engine/conditions';
+import { pionsRetirables, retirerLEtat } from '../engine/poseDesEtats';
+import { removeActiveEffects } from '../engine/conditions';
+import { stacks } from '../engine/pionsDEtat';
 import type { Applique } from '../engine/faits';
-import { extendedTestSteps, isDoubleRoll } from '../engine/tests';
+import { isDoubleRoll } from '../engine/tests';
 import { getTestPolicy } from '../engine/testPolicy';
 import { appliquerIssueActivite, applyOpsDeLActivite, voiesDeLActivite } from './activityIssue';
-import { rangeeDuPorteur, coutureStep, displayStep, bandStep, choiceStep, idDansLaSequence, pousseSi, type PorteurAVoies } from './rollSeam';
+import { rangeeDuPorteur, bandStep, pousseSi, type PorteurAVoies } from './bandes';
+import { coutureStep, displayStep } from './etapesSansTest';
+import {
+  choiceStep,
+  idDansLaSequence,
+} from './rollSeam';
 import { type BuiltCascadeStep } from './stepBrand';
 import { recapDe } from './recapLine';
 import { entreeDeGeste, entreeDeSansObjet } from '../engine/journal';
@@ -85,9 +91,8 @@ import {
 } from '../engine/travelStages';
 import { issueDeMarge, issueDeTest } from '../engine/issueDeTest';
 import { degreDuCiel, lignesDuCiel, refDuDegre, severiteDExposition } from '../engine/ciel';
-import { abriterDeLExposition, libellesDeLEchecDExposition, partyHasTent, quitterLAbriDeLEtape } from '../engine/exposure';
+import { abriterDeLExposition, libellesDeLEchecDExposition, quitterLAbriDeLEtape, abritesParLaTente } from '../engine/exposure';
 import { aCourtDeVivres, donnerLesRations, estNourriParLeFourrage, isStarving, nourrirParLeFourrage } from '../engine/provisions';
-import { priceToMoney, toBrass } from '../engine/money';
 import { dayIndex } from '../engine/clock';
 import { cloreLEtapeDeRepos } from '../engine/rest';
 import { isRation, retirerLesUnites, unitesDeLObjet } from '../engine/items/inventaire';
@@ -96,29 +101,27 @@ import { deferredUpkeepSteps } from './restFlow';
 import { nourrisDuJour } from './entretien/journee';
 import { testDeFaim } from './entretien/tests';
 import { cranDuSoutien, effectiveSkillCharKey, soutienDe, type SupportDetail, type TestDesigne } from '../engine/skills';
-import { DIFFICULTE_PAR_DEFAUT, type Combatant, type LigneDeDR } from '../engine/types';
+import { DIFFICULTE_PAR_DEFAUT, type Combatant } from '../engine/types';
 import type { ModLine } from '../engine/combat';
+import { metaDuPoste, posteDuMeta } from './metaDuPoste';
 import { abimesDuBateau } from './bateauDuVoyage';
 import { perdreLEtapeDuBateauArrete, reparateurs } from './reparateursDuBateau';
-import type { CascadeStepMeta } from './pendings/etape';
 import type { BatchParticipant } from './pendings/cascade';
 import type { Get, Set } from './flowTypes';
 import type { Jeu } from './etat';
-import { denouerLaRangee, pushStep, purposeDeLaCascadeEnCours } from './cascade';
+import { denouerLaRangee, pushStep } from './cascade';
+import { purposeDeLaCascadeEnCours } from './sequenceOuverte';
 import { ouvertParSaRegle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { exposureWaveBand, nightBands } from './nightBands';
 import { garanti } from '../lib/garanti';
 import { dataLabel } from '../data/schemas/dataLabel';
-import {
-  stepDetail,
-} from './rollSeam';
+import { stepDetail } from './libellesDeJet';
 import { betesHorsRencontre, porteurParId } from './monde/combatants';
 import { touchActors } from './combatOrParty';
 import { effectifDesVoyageurs, type VoyageursDuTrajet } from './compagnies';
 import { tenuParUnHumain } from './sieges';
 import {
   ecrireLEtatDEtape,
-  enPleineNature,
   joursANourrir,
   marcheursDe,
   metaDesVoyageurs,
@@ -126,6 +129,7 @@ import {
   trajetDEtape,
   voyageursDuMeta,
   type TrajetDEtape,
+  enPleineNature,
   profilDuTrajet,
 } from './voyageursDuTrajet';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
@@ -137,6 +141,7 @@ import { entendreUneRumeur } from './rumeursFlow';
 import { referentDesVoyageurs, rencontreDeLEtape, tablesDEtape } from './rencontresDeVoyage';
 import { lieuDeLaRoute } from '../engine/modeleDeProgression';
 import { entrepris } from './gardesDuTest';
+import { extendedTestSteps } from '../engine/testEtendu';
 
 /** L'Étape en cours (posée par `buildStageSteps`, lue par les appliers et par chaque jour de l'Étape, remplacée par
  *  l'Étape suivante). Résultats de poste ACCUMULÉS (agrégés par le pas `etapeBilan`) + drapeaux. */
@@ -201,26 +206,6 @@ export function campDu(s: Jeu & { catalogue: Catalogue }, voyageurs: VoyageursDu
 export function resultatsJuges({ results, auCamp = results.length }: Pick<StageContext, 'results' | 'auCamp'>): TravelActivityResult[] {
   const duCamp = results.slice(auCamp);
   return [...results.slice(0, auCamp).filter((r) => !duCamp.some((c) => c.actorId === r.actorId && c.activityId === r.activityId)), ...duCamp];
-}
-
-/** Reconstruit une réf de compétence libre depuis le meta sérialisé d'une étape. */
-function freeSkillFromMeta(meta?: CascadeStepMeta): RefDesignee | undefined {
-  const id = meta?.freeSkillId;
-  return typeof id === 'string' ? { id, spec: typeof meta?.freeSkillSpec === 'string' ? meta.freeSkillSpec : undefined } : undefined;
-}
-
-/** Le meta d'une étape ou d'une rangée qui tient le poste `posting` : son Activité, sa compétence libre et son gibier. */
-function metaDuPoste(posting: StagePosting): CascadeStepMeta {
-  const meta: CascadeStepMeta = { activityId: posting.activityId };
-  if (posting.freeSkill?.id) { meta.freeSkillId = posting.freeSkill.id; if (posting.freeSkill.spec) meta.freeSkillSpec = posting.freeSkill.spec; }
-  if (posting.gibier !== undefined) meta.gibier = posting.gibier;
-  return meta;
-}
-
-/** Le poste que tient l'étape ou la rangée de meta `meta` (`metaDuPoste`). */
-function posteDuMeta(meta?: CascadeStepMeta): StagePosting | undefined {
-  const freeSkill = freeSkillFromMeta(meta);
-  return typeof meta?.activityId === 'string' ? { activityId: meta.activityId, ...(freeSkill ? { freeSkill } : {}), ...(typeof meta.gibier === 'string' ? { gibier: meta.gibier } : {}) } : undefined;
 }
 
 /** Modificateur météo au Test d'une Activité — DONNÉE (`ActivityDef.weatherMod`, plus d'`id` en dur) :
@@ -358,7 +343,7 @@ export function bandeDePostes(get: Get, voyageurs: VoyageursDuTrajet, postes: re
   const batchParts: [BatchParticipant[], BatchParticipant[]] = [[], []];
   const milieux = plan ? milieuxDeLEtape(get(), plan.routeId, cat, voyageurs === 'groupe' ? undefined : voyageurs.compagnie) : [];
   const subi = abriTrouve(stage.results) ? undefined : weather;
-  const sousTente = partyHasTent(effectifDesVoyageurs(get(), voyageurs));
+  const sousTente = abritesParLaTente(effectifDesVoyageurs(get(), voyageurs));
   const enRoute = stage.results.slice(0, stage.auCamp ?? 0);
   const drAuCamp = plan && enPleineNature(get().worldMap, plan.routeId, plan.contourne, cat)?.activites?.drAuCamp;
   const deuxFois: LigneDeDR[] = drAuCamp === undefined ? [] : [{ label: t('tp.enRouteEtAuCamp'), dr: drAuCamp, famille: 'jet', ref: { category: 'reglesOptionnelles', id: 'voyage-en-pleine-nature' } }];
@@ -371,7 +356,7 @@ export function bandeDePostes(get: Get, voyageurs: VoyageursDuTrajet, postes: re
       const pMod = lignesDuCiel({ temps: subi }, { ck: effectiveSkillCharKey(hero, test, undefined, cat) }, cat).reduce((n, l) => n + l.value, 0);
       return stageActivityMods(weather, wMod, pMod, cat) ?? [];
     };
-    const specs = travelActivitySpecs(hero, def, { mods: duTemps, stages, freeSkill: posting.freeSkill, voies: voiesDuGibier(def, posting.gibier, cat) ?? voiesSousUneTente(def, sousTente) }, cat);
+    const specs = travelActivitySpecs(hero, def, { mods: duTemps, stages, freeSkill: posting.freeSkill, voies: voiesDuGibier(def, posting.gibier, cat) ?? voiesSousUneTente(def, sousTente.includes(hero.id)) }, cat);
     return specs.length ? [{ hero, posting, def, spec: specs[0], specs, bande: rang ? 1 as const : 0 as const, jumelee: poste.jumeau !== undefined }] : []; // poste non tenu (`postingTenu`, EDOC 053 l.46)
   }));
   const soutiens = soutienDesBetes(get(), voyageurs, tenus.flatMap(({ hero, posting, def, spec }) =>
@@ -495,16 +480,16 @@ export function etapeDeLEpreuve({ catalogue: cat }: { catalogue: Catalogue }, vo
 
 type RefTemperature = NonNullable<ReturnType<typeof degreDuCiel<'temps'>>['temperature']>;
 
-/** Le Test d'EXPOSITION des `heros` sous la `temperature`, à l'adresse `id`, l'abri du groupe fourni ou non (`abri`, `null` hors
+/** Le Test d'EXPOSITION des `heros` sous la `temperature`, à l'adresse `id`, l'abri du groupe donné aux `abrites` (`null` hors
  *  d'une Étape) : la fabrique commune, sur la route d'Étape ; rien sans température qui expose.
  *  EDOC 052 l.43 ; LDB 18 l.324-332 */
 function expositionDeLEtape(
-  heros: readonly Combatant[], temperature: RefTemperature | undefined, abri: boolean | null, id: string, cat: Catalogue,
+  heros: readonly Combatant[], temperature: RefTemperature | undefined, abrites: readonly string[] | null, id: string, cat: Catalogue,
 ): ReturnType<typeof exposureWaveBand> {
   const def = temperature && degreDuCiel('temperature', temperature.id, cat);
   if (!temperature || !def?.exposure) return { bande: [], applique: [] };
   return exposureWaveBand(heros, {
-    route: 'etapeExposition', id, volet: def.exposure, difficulte: def.difficulty ?? DIFFICULTE_PAR_DEFAUT, vagues: 1, etape: abri === null ? null : { abri },
+    route: 'etapeExposition', id, volet: def.exposure, difficulte: def.difficulty ?? DIFFICULTE_PAR_DEFAUT, vagues: 1, etape: abrites && { abrites },
     temperature: temperature.id, stake: stakeRef('voyage', 'voyage-exposition', { values: { chars: libellesDeLEchecDExposition(def.exposure, 1, cat) } }, cat),
   }, cat);
 }
@@ -520,7 +505,7 @@ export function buildExposureSteps(
   if (!def || !!def.aLOuverture !== (moment === 'ouverture') || !ouvertParSaRegle(def, cat)) return { bande: [], applique: [] };
   const effectif = effectifDesVoyageurs(state, voyageurs);
   const heros = stage.livingIds.flatMap((id) => effectif.filter((h) => h.id === id && !h.dead));
-  return expositionDeLEtape(heros, temperature, partyHasTent(effectif), `etapeExposition${suffixeDEtape(stage.index)}`, cat);
+  return expositionDeLEtape(heros, temperature, abritesParLaTente(effectif), `etapeExposition${suffixeDEtape(stage.index)}`, cat);
 }
 
 /** Ouvre, dans la séquence en cours, le Test d'EXPOSITION des héros vivants des `heros` qui cherchent hors du camp, sans
@@ -531,11 +516,12 @@ export function ouvrirLeTestDExposition(get: Get, set: Set, heros: readonly stri
   const stage = duLieu ? undefined : garanti(trajetDEtape(get(), 'groupe')?.stage, 'testDExposition', 'Étape terrestre en cours');
   if (stage && (dispenseParLePleinAir(stage) || severiteDExposition({ temps: stage.weather }, cat) === 'clement')) return [];
   const chercheurs = heros.flatMap((id) => porteurParId(get(), id) ?? []).filter((x) => !x.dead);
-  const { bande, applique } = expositionDeLEtape(chercheurs, duLieu ?? (stage && degreDuCiel('temps', stage.weather, cat).temperature), stage ? false : null, idDansLaSequence(get, 'etapeExposition'), cat);
+  const { bande, applique } = expositionDeLEtape(chercheurs, duLieu ?? (stage && degreDuCiel('temps', stage.weather, cat).temperature), stage ? [] : null, idDansLaSequence(get, 'etapeExposition'), cat);
   if (applique.length) get().ecrireAuJournal(applique);
   for (const st of bande) pushStep(set, st, purposeDeLaCascadeEnCours);
   return [];
 }
+
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
 export const GENRES_D_ETAPE = [
@@ -704,7 +690,7 @@ export function solderLeBilan(get: Get, set: Set, voyageurs: VoyageursDuTrajet, 
   const cartes: Applique = [];
   for (const carte of bilan.cartes) {
     // ACHEVÉ : progression FIGÉE à la cible, `buildStageSteps` n'ouvre plus de jet (F1).
-    const cumul = carte.done ? carte.cible : carte.echoue ? 0 : carte.total; // CRB 076 l.113
+    const cumul = carte.done ? carte.cible : carte.total;
     ecrireLEtatDEtape(set, voyageurs, (e) => ({ ...e, extendedProgress: { ...e.extendedProgress, [carte.id]: cumul }, ...(carte.moindreDR === undefined ? {} : { moindreDR: { ...e.moindreDR, [carte.id]: carte.moindreDR } }), ...(carte.auteur === undefined ? {} : { auteurs: { ...e.auteurs, [carte.id]: carte.auteur } }) }));
     const acheve = carte.acheveur ? appliquerLAchevement(get, set, carte.acheveur, carte.cible, carte.moindreDR ?? 0) : [];
     const activite = { sorte: 'etendu', test: 'activite', objet: carte.objet, cumul, cible: carte.cible } as const;
@@ -862,6 +848,7 @@ export const TABLES = {
       const id = `etape-rencontre${suffixeDEtape(plan.stage?.index)}`;
       pousseSi(solde.insert, rencontreDeLEtape(get, voyageurs, profil, tables, id, inverse));
       return solde;
+
     },
     etapePosteCamp: (get, set, step, campeur) => {
       if (!campeur || !step.chosen) return;

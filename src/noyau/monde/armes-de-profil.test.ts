@@ -1,8 +1,12 @@
+import { entreeDe } from '../../data/schemas/catalogue/catalogue';
+import { armesChoisissables } from '../../data/schemas/catalogue/objets';
 import { describe, expect, it } from 'vitest';
 
-import { armesChoisissables, findCreatureById, findTrappingById } from '../../data';
+import { findTrappingById } from '../../data';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
-import { attackModifiers, combatBaseValue, resolveMelee } from '../../engine/combat';
+import { attackModifiers } from '../../engine/modificateursDAttaque';
+import { combatBaseValue } from '../../engine/modeDeCombat';
+import { resolveMelee } from '../../engine/toucheResolue';
 import { blessuresDeBase, combattantDeTest } from '../../engine/combattantDeTest.testkit';
 import { desEnSuite, desDe } from '../../engine/dice.testkit';
 import { meleeReachRank, reachTiles } from '../../engine/engagement';
@@ -272,21 +276,21 @@ describe('Armes de catalogue des statblocs (#4382)', () => {
   });
 
   it('le joker exclut les armes sans Dégâts de catalogue et réserve les Griffes de rat au clan Eshin (LRCC 21 l.95)', () => {
-    const armes = armesChoisissables();
+    const armes = armesChoisissables(catalogueDuProcessus());
     expect(armes.find(({ id }) => id === 'griffes-de-poing')).toMatchObject({ reserveeA: 'clan-eshin' });
     expect(armesSansDegatsDeCatalogue.some(([, id]) => armes.some((arme) => arme.id === id))).toBe(false);
 
     const [joker] = emplacementsDeDotation([{ wildcard: 'arme' }], catalogueDuProcessus());
-    const eshin = porteurDuProfil(findCreatureById('coureur-nocturne')!);
-    const skaven = porteurDuProfil(findCreatureById('skaven')!);
+    const eshin = porteurDuProfil(entreeDe('creatures', 'coureur-nocturne', catalogueDuProcessus())!);
+    const skaven = porteurDuProfil(entreeDe('creatures', 'skaven', catalogueDuProcessus())!);
     expect(valeursDeLEmplacement(joker, eshin)).toContain('griffes-de-poing');
     expect(valeursDeLEmplacement(joker, skaven)).not.toContain('griffes-de-poing');
   });
 
   it('l’Étoile de jet à malepierre et le Fumigène sont réservés au clan Eshin (LRCC 21 l.258, l.259)', () => {
     const [joker] = emplacementsDeDotation([{ wildcard: 'arme' }], catalogueDuProcessus());
-    const eshin = porteurDuProfil(findCreatureById('coureur-nocturne')!);
-    const skaven = porteurDuProfil(findCreatureById('skaven')!);
+    const eshin = porteurDuProfil(entreeDe('creatures', 'coureur-nocturne', catalogueDuProcessus())!);
+    const skaven = porteurDuProfil(entreeDe('creatures', 'skaven', catalogueDuProcessus())!);
     expect(valeursDeLEmplacement(joker, eshin)).toContain('etoile-de-malepierre');
     expect(valeursDeLEmplacement(joker, skaven)).not.toContain('etoile-de-malepierre');
     expect(findTrappingById('bombe-fumigene')!.reserveeA).toEqual({ id: 'clan-eshin' });

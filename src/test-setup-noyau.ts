@@ -20,7 +20,7 @@ import { resetSceneRegistry, scenesDuRegistre } from './noyau/monde/registreDesS
 import { partagerLesJugements } from './hote/jugementsPartages';
 import { jugementsDuPartage, partageSurDisque } from './hote/partageSurDisque.testkit';
 import { remettreLesSingletons } from './singletons.testkit';
-import { resetIssueDuTest } from './noyau/triggeredEffects';
+import { resetIssueDuTest } from './noyau/declenchement';
 import { messagePartage, partagesDeLEtat } from './scenes/partage.testkit';
 
 const jugements = partageSurDisque('jugements');

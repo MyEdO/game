@@ -2,6 +2,7 @@
  * Les Sorts des Skavens du Compagnon, joués tels que la donnée les livre, leur Niveau d'Incantation ramené à 2 : la forme de skaven et
  * son rachat au Destin, la horde de rats, les étoiles imprégnées, le vêtement souillé, la putréfaction. LRCC 23
  */
+import { deplacerLesZones } from './combat/poseDuSort';
 import { describe, expect, it } from 'vitest';
 import { poserLeDataset } from '../data/datasetDeTest.testkit';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -10,7 +11,7 @@ import { blessuresDeBase, combattantDeTest, type SurchargeDeCombattant } from '.
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { applyOps } from '../engine/ops';
-import { recevoirLObjet } from '../engine/items/reception';
+import { rangerLesObjets } from '../engine/items/reception';
 import { requiredTerrains } from '../engine/ops/passifs';
 import { gestesDesEffets } from '../engine/gesteOffert';
 import { liveMorphRef } from '../engine/formeDEmprunt';
@@ -19,7 +20,6 @@ import type { Combatant } from '../engine/types';
 import { garanti } from '../lib/garanti';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineEtapes } from './cascade.testkit';
-import { deplacerLesZones } from './combat/incantation';
 import { toucherQuiEntre } from './combat/vortex';
 import { emettreLeDeplacement } from './combatPlacement';
 import { incanterEnCombat, ouvrirLeCombatDeSorts } from './incantationEnCombat.testkit';
@@ -174,7 +174,7 @@ describe('Étoiles imprégnées de malepierre (LRCC 23 l.449)', () => {
     const impregnees = acteur('lanceur').items!.filter((i) => i.enchants?.length);
     expect(impregnees).toHaveLength(4);
     const cible = acteur('cible');
-    recevoirLObjet(cible, structuredClone(impregnees[1]));
+    rangerLesObjets(cible, [structuredClone(impregnees[1])]);
     expect(cible.items!.flatMap((i) => i.enchants ?? [])).toEqual([]);
   });
 });

@@ -9,8 +9,9 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { spyApplier } from './cascade.testkit';
-import { openRoll, type RollRequest } from './rollSeam';
-import { humanControlled } from './netOwnership';
+import { openRoll } from './rollSeam';
+import { type RollRequest } from './jetMonte';
+import { pilotedByHuman } from './netOwnership';
 import { jetSurfaced } from './sieges';
 import type { Combatant } from '../engine/types';
 import { avecLesTables, cleDeFixture } from './noyau.testkit';
@@ -58,7 +59,7 @@ describe('#1262 — le jet du héros d’un AUTRE siège se surface (jamais roul
     hoteAvecHerosDInvite();
     const s = banc.getState();
     const h = s.party[0];
-    expect(humanControlled(s, h), 'affordance locale : l’hôte ne pilote pas le héros de l’invité').toBe(false);
+    expect(pilotedByHuman(s, h), 'affordance locale : l’hôte ne pilote pas le héros de l’invité').toBe(false);
     expect(jetSurfaced(s, h), 'surface : ce héros a un joueur, son jet doit remonter').toBe(true);
   });
 

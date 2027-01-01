@@ -4,7 +4,8 @@ import { zonesDeLEcran } from '../../src/hote/ecran/ensemble';
 import type { CreationOuverte, Jeu, PanneauDeLHote } from '../../src/hote/elements';
 import { fenetreADessiner } from '../../src/hote/gestes';
 import { jouerLeJeu, refusDesResultats, type PartieDeLHote } from '../../src/hote/jouerLeJeu';
-import { PROJECTION_SANS_BORNE, projeter } from '../../src/hote/projection';
+import { PROJECTION_SANS_BORNE } from '../../src/hote/formesDeLaProjection';
+import { projeter } from '../../src/hote/projection';
 import { NOM_DE_VERBE } from '../../src/hote/verbes.generated';
 import { jsonCanonique } from '../../src/lib/jsonCanonique.mjs';
 import { dessinsDeLaPage, VIE_DE_LA_PAGE, type installerLaPage } from './page';
@@ -78,7 +79,7 @@ export function creationDAtelier(conteneur: HTMLElement, poserLaVue: ReturnType<
   etape.addEventListener('click', (e) => { regarde = (e.target as Element).closest<HTMLElement>('[data-detail]')?.dataset.detail ?? regarde; }, { capture: true });
   etape.addEventListener('click', (e) => { if ((e.target as Element).closest('[data-detail]:not([data-jeu], [aria-disabled])')) rendre(); });
   addEventListener('keydown', (e) => {
-    if (!menee || presserDevant(devant, e) || e.defaultPrevented || devant.querySelector('.vue')!.childElementCount || (e.target as Element | null)?.closest?.('input, textarea, select')) return;
+    if (!menee || !conteneur.isConnected || presserDevant(devant, e) || e.defaultPrevented || devant.querySelector('.vue')!.childElementCount || (e.target as Element | null)?.closest?.('input, textarea, select')) return;
     const touche = nomDeLaTouche(e);
     if (touche === 'Entrée' && repondAEntree(etape)) return;
     const geste = gesteALaTouche(etape, touche);

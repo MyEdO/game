@@ -22,7 +22,8 @@ import { conscienceEnSilence, conscienceTiree } from './conscience';
 import { entrepriseDe, etablissementsDEntreprise, nombreDInvestisseurs } from './entreprises';
 import type { Get, Set } from './flowTypes';
 import { congedier, ecrireLesMarques, marquer, pertesDepuis } from './marques';
-import { dieStep, idDansLaSequence, ouvrirLEtape } from './rollSeam';
+import { dieStep } from './etapesSansTest';
+import { idDansLaSequence, ouvrirLEtape } from './rollSeam';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 
 /** Le premier des gens de l'établissement `ref` dont la Conscience professionnelle reste à tirer ; `undefined` : aucun,

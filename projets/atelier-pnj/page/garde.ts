@@ -10,7 +10,6 @@ import {
   aLIdentifiant,
   auNomFixe,
   diviniteDuSuivi,
-  suiviALaDivinite,
   etapeFermee,
   faconPJ,
   fauteLisible,
@@ -24,6 +23,7 @@ import {
   type BrouillonSuivi,
   type SceneEntity,
 } from '../atelier';
+import { suiviALaDivinite } from '../magie';
 import { DESCRIPTIONS_D_OFFICE } from '../../../src/hote/ficheDePnj';
 import { cleDAide } from '../listes';
 import {

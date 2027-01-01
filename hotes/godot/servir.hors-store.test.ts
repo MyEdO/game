@@ -228,6 +228,22 @@ describe('servir, les données du Compendium (#4020)', () => {
     expect((await fetch(`${url}donnees/`, { method: 'PUT', body: '{}' })).status).toBe(405);
   });
 
+  it('la composition d’un projet livré se lit prose matérialisée, s’écrit sous l’empreinte du disque, et une autre reçoit 404 (#5218)', async () => {
+    const dossier = join(dossierDesProjetsLivres(depot), 'un-livre');
+    const cible = join(dossier, 'composition.json');
+    mkdirSync(dossier, { recursive: true });
+    writeFileSync(join(dossier, 'essai-projet.json'), JSON.stringify({ id: 'essai' }));
+    writeFileSync(cible, JSON.stringify({ livre: { 'talents.json': [{ id: 'terreur', descRef: adresseForgee('Terreur') }] } }));
+    const adresse = `${url}donnees/projets/un-livre/composition.json`;
+    const lue = await (await fetch(adresse)).json() as { livre: Record<string, { desc?: string }[]> };
+    expect(lue.livre['talents.json'][0].desc).toBeTruthy();
+    const ecrireLeLivre = (texte: string, avant: number) => fetch(adresse, { method: 'PUT', body: texte, headers: { 'If-Match': String(avant) } });
+    expect((await ecrireLeLivre('{"livre":{}}', 0)).status).toBe(409);
+    expect((await ecrireLeLivre('{"livre":{}}', hash32(readFileSync(cible, 'utf8')))).status).toBe(200);
+    expect(readFileSync(cible, 'utf8')).toBe('{"livre":{}}');
+    expect((await fetch(`${url}donnees/projets/absent/composition.json`)).status).toBe(404);
+  });
+
   it('un dépôt sans la liste des fichiers de l’atelier rend 500 et sa raison, sans attendre', async () => {
     const s = await servir({ web, depot: join(racine, 'sans-atelier') });
     serveurs.push(s);
@@ -268,7 +284,7 @@ describe('servir, les villes de l’Atelier', () => {
     const route = 'villes/bourg/habitants';
     const adresse = url + route;
     const poste = { x: 1, z: 2, lacet: 30, poste: true, solM: 4 };
-    const horaires = (position = poste) => [{ debut: 0, fin: 480, tournee: ['auberge', position] }];
+    const horaires = (position = poste) => [{ debut: 0, fin: 480, tournee: ['auberge', position] }, { evenement: 'ronde' }];
     const fiche = { id: 'a', nom: 'A', modele: 'homme', pieces: ['robe', 'bottes'], coiffure: { id: 'barbe-courte' }, horaires: horaires(), repliques: ['Bonjour'] };
     const voisin = { ...fiche, id: 'b' };
     const initial = [{ ...fiche, emploi: 'guet' }, voisin];

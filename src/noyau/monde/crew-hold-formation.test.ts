@@ -5,9 +5,9 @@ import { crewPosteOf } from './shipPostes';
 import { chooseEnemyAction } from './ai';
 import type { EnemyTurnInput } from './ai/contrat';
 import { hydratePoste } from '../../engine/items/postes';
-import { emptyScene } from './scene';
 import type { Combatant, ShipPoste } from '../../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../../engine/combattantDeTest.testkit';
+import { emptyScene } from './sceneNeuve';
 
 /**
  * #196 — un servant PNJ (`ai: true`) membre du crew d'un poste d'engin de siège ACTIF (bélier, batterie de

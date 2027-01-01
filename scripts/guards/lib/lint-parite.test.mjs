@@ -163,8 +163,8 @@ test('options sensibles, globals readonly et directives nommées gardent leurs e
 
 test('les murs mordent dans leur portée et passent leurs témoins neutres ou exemptés', () => {
   const cas = [
-    ['projets/roguelite/parite-rendu.ts','import { rendre } from "../../hotes/pions/renduDAventure";','murs/purete-imports',1],
-    ['projets/roguelite/parite-rendu.test.ts','import { rendre } from "../../hotes/pions/renduDAventure";','murs/purete-imports',0],
+    ['projets/roguelite/parite-rendu.ts','import { rendre } from "../../hotes/ancien/renduDAventure";','murs/purete-imports',1],
+    ['projets/roguelite/parite-rendu.test.ts','import { rendre } from "../../hotes/ancien/renduDAventure";','murs/purete-imports',0],
     ['projets/chroniques/parite-navigateur.ts','const racine: HTMLElement = document.body;','murs/balisage-projet',1],
     ['projets/chroniques/parite-navigateur-global.ts','const racine = window.document.body;','murs/navigateur-projet',1],
     ['projets/ubersreik/parite-attribut.ts','el.setAttribute("class", "bouton"); el.textContent = t;','murs/dom-projet',2],
@@ -500,7 +500,7 @@ test('murs/interne : la pose brute du clavier ne s’importe que sous src/ui/cla
   }
 })
 
-test('murs/porte-du-groupe : `candidatsDuGroupe` ne s’importe que dans src/noyau/rollSeam.ts et les tests', () => {
+test('murs/porte-du-groupe : `candidatsDuGroupe` ne s’importe que dans src/noyau/jetDeGroupe.ts et les tests', () => {
   const REGLE='murs/porte-du-groupe'
   const cas = [
     ['src/noyau/parite-porte.ts',"import { candidatsDuGroupe } from '../engine/testDeGroupe';\nexport const c=candidatsDuGroupe;",1],
@@ -509,7 +509,7 @@ test('murs/porte-du-groupe : `candidatsDuGroupe` ne s’importe que dans src/noy
     ['src/noyau/parite-porte-espace.ts',"import * as g from '../engine/testDeGroupe';\nexport const c=g.candidatsDuGroupe;",1],
     ['src/noyau/parite-porte-relai.ts',"export { candidatsDuGroupe } from '../engine/testDeGroupe';",1],
     ['hotes/texte/parite-porte.ts',"import { candidatsDuGroupe } from '../../src/engine/testDeGroupe';\nexport const c=candidatsDuGroupe;",1],
-    ['src/noyau/rollSeam.ts',"import { candidatsDuGroupe } from '../engine/testDeGroupe';\nexport const c=candidatsDuGroupe;",0],
+    ['src/noyau/jetDeGroupe.ts',"import { candidatsDuGroupe } from '../engine/testDeGroupe';\nexport const c=candidatsDuGroupe;",0],
     ['src/engine/parite-porte.test.ts',"import { candidatsDuGroupe } from './testDeGroupe';\nexport const c=candidatsDuGroupe;",0],
     ['src/noyau/parite-porte-neutre.ts',"import { testValue } from '../engine/skills';\nexport const c=testValue;",0],
   ]
@@ -581,7 +581,7 @@ test('murs/resolveur-par-libelle : un test ou un script ne nomme aucun résolveu
     ['src/state/parite-resolveur-alias.test.ts',"import { skillIdByLabel } from '@/data';\nexport const s=skillIdByLabel('x');",1],
     ['src/state/parite-resolveur-renomme.test.ts',"import { traitIdByLabel as t } from '../data';\nexport const s=t('x');",1],
     ['src/state/parite-resolveur-espace.test.ts',"import * as data from '../data'; export const s=data.traitIdByLabel('x');",1],
-    ['src/state/parite-resolveur-relai.testkit.ts',"export { qualityIdByLabel } from '../data';",1],
+    ['src/state/parite-resolveur-relai.testkit.ts',"export { talentIdByLabel } from '../data';",1],
     ['src/data/parite-resolveur.test.ts',"import { specIdByLabel } from './index';\nexport const s=specIdByLabel('x', 'y');",1],
     ['scripts/parite-resolveur.mjs',"import { talentIdByLabel } from '../src/data/index.ts';\nexport const s=talentIdByLabel('x');",1],
     ['scripts/parite-resolveur-espace.mjs',"import * as data from '../src/data/index.ts'; export const s=data.specDeRefByLabel('x');",1],

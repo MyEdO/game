@@ -9,34 +9,37 @@
  *
  * Restauration `afterEach` par le seam lui-même : aucun test ne touche un dataset autrement.
  */
+import { marchandisesDe } from '../engine/cargo.testkit';
+import { tableStepIds } from './tableDEtape.testkit';
+import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
+import { mutationTableIds, mutationTablePlayerLabel, mutationTableRows, type MutationTable } from '../data/schemas/catalogue/mutations';
+import { resolveStake } from '../data/schemas/catalogue/enjeuDeCascade';
+import { charAbr } from '../data/schemas/catalogue/libelles';
 import { axesTires, rangeesDuCiel } from '../engine/ciel';
 import { tableDeLAxe } from './tirageDuCiel';
 import { idDeFixture } from '../data/idDeFixture.testkit';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import {
-  traits, trappings, characteristics, etats, weather, vehicles,
-  findTraitById, findTrappingById, charAbr,
-} from '../data/index';
+import { traits, trappings, characteristics, etats, weather, vehicles, findTraitById, findTrappingById } from '../data/index';
 import { parseTraitInstance } from '../data/refFormatLivre';
 import { travelVehicles, travelModeLabels } from '../engine/travel';
-import { traumaById, consolidateAmputations, avecSequelles } from '../engine/trauma';
+import { traumaById, consolidateAmputations } from '../engine/evolutionDesTraumas';
+import { avecSequelles } from '../engine/trauma';
 import type { Combatant } from '../engine/types';
-import { mutationTableIds, mutationTablePlayerLabel, mutationTableRows, type MutationTable } from '../data/mutations';
 import { miscastRowAt } from '../engine/miscast';
 import { tirerAuDe } from '../engine/miscast.testkit';
 import { tableTotale } from '../lib/tableTotale';
-import { tableStepDef, tableStepIds } from './cascade';
+import { tableStepDef } from './tableDEtape';
 // La FAMILLE des Tableaux de Corruption s'enregistre au chargement de son module : on l'importe par
 // ce qu'on en LIT (l'id de table d'une nature + un alignement), jamais par un import d'effet de bord.
 import { mutationTableIdFor } from '../engine/corruption';
-import { setDataset, datasetArray, setObjectDataset, datasetObject, type ObjectDatasetKey } from '../data/overrides';
-import { marchandisesDe, findCargoById, rollSeasonalCargo, cargoBasePrice, type CargoDef } from '../engine/cargo';
+import { datasetArray, setDataset, setObjectDataset, type ObjectDatasetKey } from '../data/overrides';
+import { findCargoById, rollSeasonalCargo, cargoBasePrice, type CargoDef } from '../engine/cargo';
 import { coutDeLAugmentation } from '../engine/advancement';
 import { createHero } from '../engine/character';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { shipSizeOfLength } from '../engine/shipBuild';
+import { shipSizeOfLength } from '../engine/coque';
 import {
   riverForces, riverWindEffect, navBaseDifficulty, tackDifficulty, driftPctOfSpeed, navPenaltyMods,
   capsizeRightDifficulty, capsizeRightCumulative,
@@ -48,7 +51,7 @@ import { minCargoEnc, partialSurchargePct, rollMerchantSkill, rollWineQuality } 
 import { rollAvailability, barterRatio, colonneDeLaTaille } from '../engine/disponibilite';
 import { dawnMinute, duskMinute, isTravelDaylight, daysPerYear } from '../engine/clock';
 import { TABLES_DE_VOYAGE } from '../engine/travelTables';
-import { STAKES, flowStakeRef, combatStakeRef, resolveStake, seaShanties, maladies } from '../data/index';
+import { STAKES, flowStakeRef, combatStakeRef, seaShanties, maladies } from '../data/index';
 import { traitLabelById } from '../engine/traits/dispatch';
 import { versionDuDataset } from '../data/versionDataset';
 import type { EntreeVivante } from '../data/schemas/datasets';
@@ -68,10 +71,11 @@ const IMPARFAITES_LIVREES = [...datasetArray('imparfaites')];
 const LISTES_LIVREES = tableTotale(
   ['cargoes', 'cargaisonsAleatoires', 'vents', 'advancementCosts', 'shipHullSizes', 'calendarPhases', 'calendarMonths', 'calendarIntercalary', 'stakes', 'effectTables'] as const,
   (k) => structuredClone(datasetArray(k)),
-) as { [K in 'cargoes' | 'cargaisonsAleatoires' | 'vents' | 'advancementCosts' | 'shipHullSizes' | 'calendarPhases' | 'calendarMonths' | 'calendarIntercalary' | 'stakes' | 'effectTables']: ReturnType<typeof datasetArray<K>> };
-const OBJETS_LIVRES = tableTotale(
-  ['riverNavigation', 'seaNavigation', 'disponibilite', 'seaCargo', 'landCargo'] as const, (k) => structuredClone(datasetObject(k)),
-) as { [K in 'riverNavigation' | 'seaNavigation' | 'disponibilite' | 'seaCargo' | 'landCargo']: ReturnType<typeof datasetObject<K>> };
+) as { [K in 'cargoes' | 'cargaisonsAleatoires' | 'vents' | 'advancementCosts' | 'shipHullSizes' | 'calendarPhases' | 'calendarMonths' | 'calendarIntercalary' | 'stakes' | 'effectTables']: ReturnType<typeof collectionDuCatalogue<K>> };
+const OBJETS_LIVRES = structuredClone({
+  riverNavigation: catalogueDuProcessus()['river-navigation.json'], seaNavigation: catalogueDuProcessus()['sea-navigation.json'],
+  disponibilite: catalogueDuProcessus()['disponibilite.json'], seaCargo: catalogueDuProcessus()['sea-cargo.json'], landCargo: catalogueDuProcessus()['land-cargo.json'],
+});
 
 /** Le banc de la partie branchée, que chaque écriture au seam recompose (`recomposerSurLaBase`). */
 let banc: Banc;
@@ -114,10 +118,10 @@ describe('#1692 — une édition au seam est SERVIE aux lecteurs', () => {
   });
 
   it('une Caractéristique dont l’ABRÉVIATION change : l’écran la lit à la donnée', () => {
-    expect(charAbr('capacite-de-combat')).toBe('CC');
+    expect(charAbr('capacite-de-combat', catalogueDuProcessus())).toBe('CC');
     setDataset('characteristics', characteristics.map((c) => (c.id === 'capacite-de-combat' ? { ...c, abr: 'ZZ' } : c)));
     banc.recomposerSurLaBase();
-    expect(charAbr('capacite-de-combat')).toBe('ZZ');
+    expect(charAbr('capacite-de-combat', catalogueDuProcessus())).toBe('ZZ');
   });
 
   it('une saison RETIRÉE de `weather` quitte le REGISTRE des tables d’étape, pour tout lecteur', () => {
@@ -146,9 +150,9 @@ describe('#1692 — une édition au seam est SERVIE aux lecteurs', () => {
     // les lignes d'étape, le libellé et le registre des tables tirables sur l'état d'AVANT.
     const tables = datasetArray('mutationTables');
     const physique = tables.find((t) => t.id === 'physique')!;
-    const avant = mutationTableRows('physique')[0];
-    expect(mutationTablePlayerLabel('physique')).toBe('Tableau de Corruption physique');
-    const idsAvant = mutationTableIds().length;
+    const avant = mutationTableRows('physique', catalogueDuProcessus())[0];
+    expect(mutationTablePlayerLabel('physique', catalogueDuProcessus())).toBe('Tableau de Corruption physique');
+    const idsAvant = mutationTableIds(catalogueDuProcessus()).length;
 
     const neuve: EntreeVivante<MutationTable> = { ...physique, id: 'table-neuve-qc', label: 'Table neuve QC' };
     setDataset('mutationTables', [
@@ -159,11 +163,11 @@ describe('#1692 — une édition au seam est SERVIE aux lecteurs', () => {
     ]);
     banc.recomposerSurLaBase();
 
-    expect(mutationTableRows('physique')[0].max, 'la fourchette éditée n’atteint pas les lignes d’étape').toBe(99);
-    expect(mutationTableRows('physique')[0].max).not.toBe(avant.max);
-    expect(mutationTablePlayerLabel('physique')).toBe('Physique révisée QC');
-    expect(mutationTableIds()).toContain('table-neuve-qc');
-    expect(mutationTableIds().length).toBe(idsAvant + 1);
+    expect(mutationTableRows('physique', catalogueDuProcessus())[0].max, 'la fourchette éditée n’atteint pas les lignes d’étape').toBe(99);
+    expect(mutationTableRows('physique', catalogueDuProcessus())[0].max).not.toBe(avant.max);
+    expect(mutationTablePlayerLabel('physique', catalogueDuProcessus())).toBe('Physique révisée QC');
+    expect(mutationTableIds(catalogueDuProcessus())).toContain('table-neuve-qc');
+    expect(mutationTableIds(catalogueDuProcessus()).length).toBe(idsAvant + 1);
     // Et le REGISTRE des tables tirables suit : la table neuve est jouable, pour tout lecteur.
     expect(tableStepDef('table-neuve-qc')).toBeDefined();
     expect(tableStepIds()).toContain('table-neuve-qc');
@@ -288,7 +292,7 @@ describe('#1692 — les vues DÉRIVÉES d’un dataset suivent son édition', ()
   });
 
   it('la fiche de Navigation fluviale ÉDITÉE : forces de vent, leurs effets et scalaires servis NEUFS', () => {
-    const fiche = structuredClone(datasetObject('riverNavigation'));
+    const fiche = structuredClone(catalogueDuProcessus()['river-navigation.json']);
     const [calme, second] = fiche.windForces.entries;
     const avantEdition = catalogueDuProcessus();
     // MSRC 28 l.13-17
@@ -345,7 +349,7 @@ describe('#1692 — les vues DÉRIVÉES d’un dataset suivent son édition', ()
   });
 
   it('la mise à jour du vent de mer ÉDITÉE : `sectionDuVent` sert le seuil et le nombre de tirages NEUFS', () => {
-    const fiche = structuredClone(datasetObject('seaNavigation'));
+    const fiche = structuredClone(catalogueDuProcessus()['sea-navigation.json']);
     expect(sectionDuVent(catalogueDuProcessus())).toMatchObject({ windTickThreshold: 1, windTicksPerDay: 4 });
     setObjectDataset('seaNavigation', { ...fiche, vent: { ...fiche.vent, windTickThreshold: 2, windTicksPerDay: 1 } });
     banc.recomposerSurLaBase();
@@ -353,7 +357,7 @@ describe('#1692 — les vues DÉRIVÉES d’un dataset suivent son édition', ()
   });
 
   it('la fiche Disponibilité & Troc ÉDITÉE : `rollAvailability`, `barterRatio` et `colonneDeLaTaille` la lisent', () => {
-    const fiche = structuredClone(datasetObject('disponibilite'));
+    const fiche = structuredClone(catalogueDuProcessus()['disponibilite.json']);
     expect(rollAvailability('limitee', 'village', auxDes(deFixe(1))).test!.target).toBe(30);
     expect(barterRatio('commune', 'exotique')).toEqual({ give: 8, get: 1 });
     expect(colonneDeLaTaille(2)).toBe('village');
@@ -397,7 +401,7 @@ describe('#1692 — les vues DÉRIVÉES d’un dataset suivent son édition', ()
 
   it('un enjeu de modale ÉDITÉ : la catégorie d’ENTRÉE déclarée suit `stakes`', () => {
     const chanson = seaShanties[0].id;
-    const ref = () => resolveStake(flowStakeRef('chanson-de-marin-test', { entryId: chanson })).rule;
+    const ref = () => resolveStake(flowStakeRef('chanson-de-marin-test', { entryId: chanson }), catalogueDuProcessus()).rule;
     expect(ref()).toEqual({ category: 'seaShanties', id: chanson });
     setDataset('stakes', STAKES.map((e) => (e.id === 'chanson-de-marin-test' ? { ...e, entryCategory: undefined } : e)));
     banc.recomposerSurLaBase();
@@ -406,7 +410,7 @@ describe('#1692 — les vues DÉRIVÉES d’un dataset suivent son édition', ()
 
   it('un enjeu de combat ÉDITÉ : la catégorie d’ENTRÉE déclarée suit `stakes`', () => {
     const maladie = maladies[0].id;
-    const ref = () => resolveStake(combatStakeRef('combat-fin-maladie', { entryId: maladie })).rule;
+    const ref = () => resolveStake(combatStakeRef('combat-fin-maladie', { entryId: maladie }), catalogueDuProcessus()).rule;
     expect(ref()).toEqual({ category: 'maladies', id: maladie });
     setDataset('stakes', STAKES.map((e) => (e.id === 'combat-fin-maladie' ? { ...e, entryCategory: undefined } : e)));
     banc.recomposerSurLaBase();
@@ -427,7 +431,7 @@ describe('#1692 — les vues DÉRIVÉES d’un dataset suivent son édition', ()
     const metal = findCargoById('metal')!;
     const lireLesPrix = () => [cargoBasePrice(metal, 'automne', auxDes(rng)), rollWineQuality(auxDes(rng)).price];
     const avant = lireLesPrix();
-    const fiche = structuredClone(datasetObject('landCargo'));
+    const fiche = structuredClone(catalogueDuProcessus()['land-cargo.json']);
     setObjectDataset('landCargo', {
       ...fiche, prixDuLivre: { ...fiche.prixDuLivre, encParPrix: fiche.prixDuLivre.encParPrix / 2 },
     });
@@ -441,7 +445,7 @@ describe('#1692 — les vues DÉRIVÉES d’un dataset suivent son édition', ()
     const vin = findCargoById('vin')!;
     const lireLesPrix = () => [cargoBasePrice(bois, 'ete', auxDes(rng)), cargoBasePrice(vin, 'ete', auxDes(rng))];
     const avant = lireLesPrix();
-    const fiche = structuredClone(datasetObject('seaCargo'));
+    const fiche = structuredClone(catalogueDuProcessus()['sea-cargo.json']);
     setObjectDataset('seaCargo', {
       ...fiche, prixDuLivre: { ...fiche.prixDuLivre, encParPrix: fiche.prixDuLivre.encParPrix * 2 },
     });
@@ -450,7 +454,7 @@ describe('#1692 — les vues DÉRIVÉES d’un dataset suivent son édition', ()
   });
 
   it('les règles de négoce maritime ÉDITÉES (#3433) : plafond de surcharge et bandes du Prix d’offre servis NEUFS', () => {
-    const fiche = structuredClone(datasetObject('seaCargo'));
+    const fiche = structuredClone(catalogueDuProcessus()['sea-cargo.json']);
     const port = { taille: 1, richesse: 1, production: [] };
     expect(overloadMaxEnc(100, 'mer')).toBe(fiche.surcharge.pctPlafond);
     expect(offerPricePct(port, 'x')).toBe(100 + fiche.vente.prixDOffre.find((b) => b.min === 2)!.pct);
@@ -465,7 +469,7 @@ describe('#1692 — les vues DÉRIVÉES d’un dataset suivent son édition', ()
   });
 
   it('les règles de négoce terrestre ÉDITÉES (#3433) : lot minimal, surcoût partiel et dés du marchand servis NEUFS', () => {
-    const fiche = structuredClone(datasetObject('landCargo'));
+    const fiche = structuredClone(catalogueDuProcessus()['land-cargo.json']);
     const { d10, plus } = fiche.achat.competenceDuMarchand;
     expect(rollMerchantSkill(auxDes(deFixe(1)))).toBe(d10 + plus);
     setObjectDataset('landCargo', { ...fiche, achat: { ...fiche.achat, encMin: 20, pctSurcoutPartiel: 15, competenceDuMarchand: { d10: d10 + 1, plus } } });

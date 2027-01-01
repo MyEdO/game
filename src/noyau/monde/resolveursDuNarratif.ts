@@ -14,7 +14,7 @@ import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
 import { trappingDesObjetsPuisDuCatalogue } from '../../data/schemas/catalogue/objets';
 import { trappingsInstanciables } from '../../data/schemas/catalogue/trappingsInstanciables';
-import { dansLaSousListe } from '../../data/schemas/grammaire/ref';
+import { dansLaSousListe } from '../../data/schemas/grammaire/lectures-d-ids';
 import { INSTANCIABLE_PAR_ID } from '../../data/schemas/grammaire/sousListes';
 import { memoParIdentiteEtDeps } from '../../lib/memoParIdentite';
 

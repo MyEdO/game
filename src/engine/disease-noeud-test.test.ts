@@ -6,7 +6,7 @@ import type { Difficulty } from './types';
 import { MINUTES_PER_DAY } from './clock';
 import { contractDisease, symptomOnTick } from './disease';
 import { catalogueDu } from './catalogueDu';
-import { flowSchema, mecaniqueDe, passifsDe, type gameOpSchema } from '../data/schemas/grammaire/mecanique/opsRecursives';
+import { flowSchema, mecaniqueDe, passifsDe, type gameOpSchema } from '../data/schemas/grammaire/mecanique/declarationsRecursives';
 import { noeudTestFixe } from '../data/schemas/grammaire/mecanique/tests';
 import { schema as schemaDesSymptomes } from '../data/schemas/defs/sante/symptoms';
 import { schema as schemaDesMaladies } from '../data/schemas/defs/sante/maladies';
@@ -112,7 +112,7 @@ describe('schéma des nœuds de cycle de maladie', () => {
   });
   it('la suspension de Talents sans durée ne s’écrit qu’au passif d’un symptôme (CRB 039 l.187)', () => {
     const flair = idDeFixtureSousCatalogue('talent', 'flair-du-banc', undefined, vide);
-    const avecTalent = catalogueDeTest({ ...livreDe(cat), 'talents.json': [{ id: flair, type: 'talents', label: 'Flair du banc', max: 1, test: null, desc: '', source: ldb }] });
+    const avecTalent = catalogueDeTest({ ...livreDe(cat), 'talents.json': [{ id: flair, type: 'talents', label: 'Flair du banc', max: 1, desc: '', source: ldb }] });
     const suspension = { op: 'suppressTalents', talents: [{ id: flair }] };
     expect([
       parserSousCatalogue(schemaDesSymptomes, [{ ...symptome, passive: [suspension] }], avecTalent).success,

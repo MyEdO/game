@@ -8,7 +8,7 @@ import { catalogueDuBanc, ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { bus, EVT, type ChargeDAttaque } from '../bus';
 import { buildAiInput } from '../combat/vueIA';
 import { runEnemyAI } from '../combat/tourDeLIA';
-import type { BattleState } from '../etat';
+import type { BattleState } from '../etatDeBataille';
 import { chooseEnemyAction } from '../monde/ai';
 import { distanceDeContact } from '../monde/footprint';
 import { leaveChef, serveAtPoste, translaterFormation } from '../monde/shipPostes';

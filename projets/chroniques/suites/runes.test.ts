@@ -2,8 +2,7 @@
  *  scène du lieu, la forge qui n'y doit rien, et le chef de la garnison seul armé de runes. DPG 26 l.41-43 ; DPG 32 l.77 ; DPG 33 l.7, l.37 ; LSS 23 l.17-29 */
 import { describe, expect, it } from 'vitest';
 import { ouvrirLeBanc, type Banc } from '../../../src/noyau/banc.testkit';
-import { poserLaCampagne } from '../../../src/noyau/campagne.testkit';
-import { campagneDuJeu } from '../../../src/noyau/campagneLivree';
+import { poserLaCampagneLivree } from '../../../src/noyau/campagne.testkit';
 import { draineCascade } from '../../../src/noyau/cascade.testkit';
 import { avecLaPosition } from '../../../src/noyau/compagnies';
 import { outiller, pratiquer, tirerSansEffet, activiteOuverte, issueDActivite, idDeLActivite } from '../../../src/noyau/interlude.testkit';
@@ -12,7 +11,7 @@ import { spawnEnemy } from '../../../src/noyau/monde/spawn';
 import { sourceSansDe } from '../../../src/noyau/rollSeam';
 import { idsDeTest } from '../../../src/noyau/moteur.testkit';
 import { paquetDuJeu } from '../../../src/noyau';
-import { cleDuTalentAApprendre } from '../../../src/engine/activities';
+import { cleDuTalentAApprendre } from '../../../src/engine/apprentissage';
 import { bourseOf, withBourseMoney } from '../../../src/engine/bourse';
 import { createHero } from '../../../src/engine/character';
 import { itemFromTrappingById } from '../../../src/engine/items/gabarit';
@@ -40,7 +39,7 @@ const graveur = (): Combatant => {
 function auxAchats(lieu: string, party: Combatant[]): Banc {
   const banc = ouvrirLeBanc({ graine: 7, desFixes: true, etat: { profilsDeCompagnie: contenu.profilsDeCompagnie as never } });
   banc.actions.fixerLeGroupe([heros('humains-reiklander', 'soldat', 'Meneur'), ...party]);
-  expect(poserLaCampagne(banc.getState, campagneDuJeu(chroniques))).toBeNull();
+  expect(poserLaCampagneLivree(banc.getState, chroniques)).toBeNull();
   banc.setState((s) => ({ compagnies: s.compagnies.filter((c) => c.id === s.compagnieDuGroupe) }));
   banc.setState((s) => ({ ...avecLaPosition(s, { lieu: lieuDeTest(lieu) }), screen: 'interlude' }));
   banc.actions.ouvrirLInterlude(3);

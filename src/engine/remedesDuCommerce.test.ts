@@ -8,11 +8,13 @@ import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, idDeFixtureSousCatalogue, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import type { TrappingRef } from '../data/schemas/grammaire/reference';
 import { adresseDeCreation } from './adresseDeCreation';
-import { cleDeDose, consommableDe, doseDejaPrise, prendreLaDose } from './consumables';
+import { cleDeDose, consommableDe, doseDejaPrise, prendreLaDose, usageDe } from './consumables';
 import { desDuTest } from './dice.testkit';
-import { avecLArgument, type Flow } from './flowCore';
+import { avecLArgument } from './marcheDuFlux';
+import { type Flow } from './flowCore';
 import { inventaireTire } from './inventaire.testkit';
 import { prixListeDeLObjet } from './items/inventaire';
+import { trappingDuCatalogue } from './items/naissance';
 import { sujetDeLObjet } from './remedesDuCommerce';
 import { emplacementsDeDotation, resolveTrappingChoices, valeursDeLEmplacement } from './trappingChoices';
 
@@ -20,10 +22,11 @@ const CRB = { book: 'livre-coeur-5e-de-test', page: 182 } as const;
 const vide = catalogueDeTest({});
 const REMEDE = idDeFixtureSousCatalogue('trapping', 'remede-de-test', undefined, vide);
 const HERBORISTE = idDeFixtureSousCatalogue('career', 'herboriste-de-test', undefined, vide);
-const LEGER = idDeFixtureSousCatalogue('groupeDeRemedes', 'groupe-leger', undefined, vide);
-const LOURD = idDeFixtureSousCatalogue('groupeDeRemedes', 'groupe-lourd', undefined, vide);
-const FIEVRE = 'fievre-de-test';
-const MALAISE = 'malaise-de-test';
+const HORS_GROUPE = idDeFixtureSousCatalogue('trapping', 'objet-hors-groupe', undefined, vide);
+const LEGER = 'groupe-leger';
+const LOURD = 'groupe-lourd';
+const FIEVRE = idDeFixtureSousCatalogue('symptome', 'fievre-de-test', undefined, vide);
+const MALAISE = idDeFixtureSousCatalogue('symptome', 'malaise-de-test', undefined, vide);
 const sansGroupe = { type: 'symptoms', id: 'quinte-de-test', label: 'Quinte de test', source: CRB } as const;
 type Objet = NonNullable<LivreDeTest['trappings.json']>[number];
 const remede: Objet = {
@@ -46,13 +49,13 @@ const livre = (coeur: '4e' | '5e'): Catalogue => catalogueDeTest({
   'regles.json': [{
     id: 'remedes-du-commerce', type: 'regles', label: 'Remèdes de test', desc: 'Remèdes de fixture.', source: CRB,
     groupesDeSymptomes: [
-      { id: LEGER, price: { gold: 0, silver: 2, brass: 0 }, difficulty: 'accessible' },
-      { id: LOURD, price: { gold: 0, silver: 3, brass: 0 }, difficulty: 'complexe' },
+      { id: LEGER, symptomes: [MALAISE], objets: [{ id: REMEDE, price: { gold: 0, silver: 2, brass: 0 }, difficulty: 'accessible' }] },
+      { id: LOURD, symptomes: [FIEVRE], objets: [{ id: REMEDE, price: { gold: 0, silver: 3, brass: 0 }, difficulty: 'complexe' }] },
     ],
   }],
   'symptoms.json': [
-    { type: 'symptoms', id: MALAISE, label: 'Malaise de test', source: CRB, groupeDeRemede: { id: LEGER } },
-    { type: 'symptoms', id: FIEVRE, label: 'Fièvre de test', source: CRB, groupeDeRemede: { id: LOURD } },
+    { type: 'symptoms', id: MALAISE, label: 'Malaise de test', source: CRB },
+    { type: 'symptoms', id: FIEVRE, label: 'Fièvre de test', source: CRB },
     sansGroupe,
   ],
   'trappings.json': [remede],
@@ -74,7 +77,7 @@ const opsDeLaReussite = (flow: Flow | undefined) => {
 
 describe('avecLArgument : l’argument d’une instance dans ses gabarits', () => {
   it('pose le symptôme de l’argument et la Difficulté résolue ; sans argument, l’op au gabarit s’omet', () => {
-    const flow = entreeDe('trappings', REMEDE, cat5e)!.consumable!;
+    const flow = usageDe(entreeDe('trappings', REMEDE, cat5e), trappingDuCatalogue(cat5e))!.consumable;
     const pose = avecLArgument(flow, { arg: FIEVRE, difficulty: 'complexe' });
     expect(testDe(pose)?.test).toMatchObject({ skill: { id: 'resistance' }, difficulty: 'complexe' });
     expect(opsDeLaReussite(pose)).toEqual([{ op: 'suppressSymptom', symptom: { id: FIEVRE } }]);
@@ -93,7 +96,8 @@ describe('le remède au symptôme de sa spécialisation (CRB 097 l.37 ; CRB 039 
 
   it('le sujet n’est fixé que par un symptôme groupé sous une règle offerte', () => {
     const t = entreeDe('trappings', REMEDE, cat5e);
-    expect(sujetDeLObjet(t, FIEVRE, cat5e)?.id).toBe(LOURD);
+    expect(sujetDeLObjet(t, FIEVRE, cat5e)?.difficulty).toBe('complexe');
+    expect(sujetDeLObjet({ id: HORS_GROUPE }, FIEVRE, cat5e)).toBeUndefined();
     expect(sujetDeLObjet(t, sansGroupe.id, cat5e)).toBeUndefined();
     expect(sujetDeLObjet(t, undefined, cat5e)).toBeUndefined();
     expect(sujetDeLObjet(entreeDe('trappings', REMEDE, cat4e), FIEVRE, cat4e)).toBeUndefined();

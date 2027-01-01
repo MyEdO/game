@@ -3,7 +3,8 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { skillModSum, cannotWieldTwoHanded, amputationCombatPenalty } from '../engine/trauma';
+import { skillModSum, cannotWieldTwoHanded } from '../engine/trauma';
+import { amputationCombatPenalty } from '../engine/evolutionDesTraumas';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 
@@ -97,7 +98,7 @@ describe('entrainerLaProthese — rachat PX en 2 paliers de la Fausse jambe (LDB
    *  la pénalité entière pour 400 PX ». 4 paliers DÉCLARÉS (`TrappingData.prosthesisTraining`). */
   it('Crochet : chaque tranche de 100 PX rachète 5 points de la pénalité de main perdue', () => {
     const crochet: ItemInstance = { ...itemFromTrappingById('crochet', idsDeTest)!, uid: 'cr', equipped: true };
-    const main = { uid: 't0', label: 'Main', traumaId: 'main-bras-ampute', location: 'brasD' as const, ops: [{ op: 'maxWeaponHands' as const, hands: 1 }] };
+    const main = { uid: 't0', label: 'Main', traumaId: 'main-bras-ampute', location: 'brasD' as const, prosthesis: [{ id: 'crochet', cancels: 'deuxMains' as const }], ops: [{ op: 'maxWeaponHands' as const, hands: 1 }] };
     const arme = { label: 'Épée', hands: 1, hand: 'main' } as never;
     const h = hero({ id: 'a', xp: 500, traumas: [main], items: [crochet] });
     banc.setState({ party: [h] });
@@ -112,7 +113,7 @@ describe('entrainerLaProthese — rachat PX en 2 paliers de la Fausse jambe (LDB
   it('Crochet : les 4 tranches (400 PX) retirent la pénalité ENTIÈRE et rétablissent les armes à deux mains', () => {
     const crochet: ItemInstance = { ...itemFromTrappingById('crochet', idsDeTest)!, uid: 'cr', equipped: true };
     const arme = { label: 'Épée', hands: 1, hand: 'main' } as never;
-    const h = hero({ id: 'a', xp: 500, traumas: [{ uid: 't1', label: 'Main', traumaId: 'main-bras-ampute', location: 'brasD', ops: [{ op: 'maxWeaponHands' as const, hands: 1 }] }], items: [crochet] });
+    const h = hero({ id: 'a', xp: 500, traumas: [{ uid: 't1', label: 'Main', traumaId: 'main-bras-ampute', location: 'brasD', prosthesis: [{ id: 'crochet', cancels: 'deuxMains' as const }], ops: [{ op: 'maxWeaponHands' as const, hands: 1 }] }], items: [crochet] });
     banc.setState({ party: [h] });
     expect(cannotWieldTwoHanded(banc.getState().party[0])).toBe(true); // avant : pas d'arme à 2 mains
     for (let i = 0; i < 4; i++) banc.getState().entrainerLaProthese('cr');

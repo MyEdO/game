@@ -2,29 +2,25 @@
  * Les POSTES d'une Étape de voyage, calculs PURS : le poste que tient un héros, l'issue agrégée de ceux d'une Étape, et qui tient d'office
  * quoi, en route comme au camp. EDOC 053 l.5 ; DSLF 116 l.5-13 ; DSLF 118 l.23
  */
+import { testsDeLActivite, type ActivityDef, type TravelActivityResult, travelActivitySpec, activiteTenue, refusCandidatActivite } from './equipageDEtape';
+import type { StageOutcome } from './equipageDEtape';
+import { drDesEffets } from './porteeDUnTest';
+import { seuilModule } from './probabilitesDeTest';
 import { type Combatant, sommeDesModificateursDR } from './types';
 import type { Flow } from './flowCore';
 import { bestSkilledOption, contexteDesEtats } from './skills';
 import { maxBy } from './pick';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
-import { cibleDuTest, seuilModule } from './tests';
+import { cibleDuTest } from './tests';
 import { getTestPolicy } from './testPolicy';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { drDesEffets } from './conditions';
 import { drDuPorteur } from './apportsDeLaFiche';
 import { forageYield, type Fourrage, type ProfilDeVoyage, type Weather } from './travelStages';
 import { degreDuCiel } from './ciel';
 import { garanti } from '../lib/garanti';
 import {
-  type StageOutcome,
-  testsDeLActivite,
-  type ActivityDef,
   activityById,
-  type TravelActivityResult,
-  travelActivitySpec,
-  activiteTenue,
-  refusCandidatActivite,
   activitiesFor,
 } from './activities';
 

@@ -2,6 +2,7 @@
  * #4987 — un document que le temps d'un appelant ouvre tient la main : ce que cet appelant enchaîne attend sa fermeture, et se
  * joue une fois. L'horloge le dit (`avancerLeTemps` rend `MAIN_RENDUE`), et rien ne le recouvre.
  */
+import { emptyScene } from './monde/sceneNeuve';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { texteRedige } from '../hote/journal.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
@@ -12,7 +13,7 @@ import { DOCUMENT_PROGRAMME, programmerUnDocument } from './documentProgramme.te
 import { MAIN_RENDUE } from './effets/marche';
 import { applyEffects } from './effets/effets';
 import { flowFromEffects } from './monde/flow';
-import { emptyScene, type Dialogue } from './monde/scene';
+import { type Dialogue } from './monde/scene';
 import { jouerLaRangee } from './rangeesDeTable';
 
 let banc: Banc;

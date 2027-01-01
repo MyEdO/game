@@ -8,7 +8,9 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync 
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { envDeDepotForge, instanceDeDepot } from '../guards/lib/depotGabarit.mjs'
-import { GitIndisponible, classer, depotDe, retirerWorktree, worktreesDe } from '../guards/lib/gitPorte.mjs'
+import { GitIndisponible, classer } from '../guards/lib/git/verdict.mjs'
+import { depotDe, worktreesDe } from '../guards/lib/gitPorte.mjs'
+import { retirerWorktree } from '../guards/lib/git/ecriture.mjs'
 import {
   CLASSES, GESTES_DE_L_INVENTAIRE, GESTES_DE_LA_PURGE, arbresTenus, classerWorktree, comptesParClasse, dossiersNonInscrits, indetermineesDe, inventaire as inventaireReel, ligneDeGeste, ligneDInventaire, main, pertesDeLElagage, raisonDe, purger as purgerReel,
 } from './worktrees.mjs'

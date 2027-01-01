@@ -3,17 +3,17 @@
  * qu'il lui fait vivre avant de fonder sa bande (`Prologue`), et les niveaux de difficulté entre lesquels il choisit ensuite, conseillé
  * (`conseiller`). Le jeu en écrit les mots.
  */
+import type { z } from 'zod';
+import type { bulleSchema, niveauDeDifficulteSchema } from '../data/schemas/defs-scenes/reglages';
 import { ficheDEntite, sourceDeLaGraine, type Livre, type RecrueDuProfil, type SceneEntity } from '../noyau';
 import type { PartieDeCampagne } from './partieDeCampagne';
-import { apparenceDuCombattant } from './projection';
+import { apparenceDuCombattant } from './figurinesEnVue';
 
-/** Ce que le guide dit devant `cible`, le sélecteur de ce qu'il montre, la première fois qu'il est à l'écran ; un passage entre `**` ressort.
- *  `serie` : la suite de bulles où elle tient son rang ; `quand` : pendant le `Prologue` seulement, ou jamais pendant lui. */
-export interface Bulle { id: string; cible: string; texte: string; serie?: string; quand?: 'semaineZero' | 'ensuite' }
+/** Ce que le guide dit devant ce qu'il montre (`bulleSchema`). */
+export type Bulle = z.output<typeof bulleSchema>;
 
-/** Un niveau de difficulté que le joueur peut choisir (`JeuOuvert.niveaux`) : sa gravure, et ce qu'il change, un nom et sa valeur, `auDepart` : seulement pour une bande qui se
- *  fonde. */
-export interface NiveauAChoisir { id: string; nom: string; gravure: string; change: readonly { nom: string; valeur: string; auDepart?: true }[] }
+/** Un niveau de difficulté que le joueur peut choisir (`niveauDeDifficulteSchema`). */
+export type NiveauAChoisir = Pick<z.output<typeof niveauDeDifficulteSchema>, 'id' | 'nom' | 'gravure' | 'change'>;
 
 /** Comment la semaine 0 a fini : le quartier pris ou non, et combien des hommes prêtés y sont restés. */
 export interface IssueDeLaSemaineZero { pris: boolean; morts: number }

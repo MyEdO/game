@@ -8,7 +8,7 @@ import type { Get, Set } from './flowTypes';
 import type { IdDeHerosPlace, IdDeCompagnie } from './designations';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import { groupeVoitLaGarde } from './renseignement';
-import type { RaisonDuRefus } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau';
 import { paysDuLieu } from './paysDuLieu';
 import { peutRecruter } from './regieDesLieux';

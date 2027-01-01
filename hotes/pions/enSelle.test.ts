@@ -1,6 +1,6 @@
+import { dessinDuCorpsPorte } from '../../src/hote/figurinesEnVue';
 import { describe, expect, it } from 'vitest';
 import { pionDeCarriere } from '../../src/hote/galerieDesPions';
-import { dessinDuCorpsPorte } from '../../src/hote/projection';
 import { gardeRobe } from '../../src/noyau/index';
 import type { Id } from '../../src/data/schemas/grammaire/ref';
 import { aplati, boite, pointsDe } from './aplat';

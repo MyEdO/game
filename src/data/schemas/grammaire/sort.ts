@@ -11,7 +11,7 @@ import { maisonSchema } from './valeurs/source';
 import { spellDurationSchema, valeurSpecialeDeSortSchema } from './valeurs/plages';
 import { conditionSchema, type Condition } from './mecanique/conditions';
 import { effetDeclencheDeManoeuvreSchema } from './mecanique/usages';
-import { executeesDe, flowSchema, mecaniqueDe } from './mecanique/opsRecursives';
+import { flowSchema, mecaniqueDe } from './mecanique/declarationsRecursives';
 import { flowTestSchema } from './mecanique/tests';
 import { REGIMES_DES_EFFETS_DECLENCHES } from './mecanique/regimes';
 import { refuserLesLecturesDuDR } from './mecanique/valeursDOp';
@@ -22,23 +22,16 @@ import { CIBLE_D_APPARTENANCE } from './sousListes';
 import { marquerProduit } from './interne/produits';
 import { choixDuLancement } from '../../../engine/spellRange';
 import { estOpABord } from '../../../engine/famillesDOps';
-import {
-  attendUnArgument,
-  carriedFlows,
-  conditionAttendUnArgument,
-  isEffectOp,
-  isFlowNode,
-  opsRetenues,
-  walkConditionLeaves,
-  walkFlow,
-  type Flow,
-} from '../../../engine/flowCore';
+import { attendUnArgument, conditionAttendUnArgument } from '../../../engine/marcheDuFlux';
+import { carriedFlows, isEffectOp, isFlowNode, opsRetenues, walkConditionLeaves, walkFlow, type Flow } from '../../../engine/flowCore';
+import { opsExecutees } from './mecanique/opsExecutees';
+import { executeesDe } from './mecanique/opsPorteuses';
 
 /** Portée d'un Sort (`SpellRange` en dérive, `engine/spellRange.ts`). */
 export const spellRangeSchema = z.discriminatedUnion('kind', [
   nommerChamps(z.strictObject({ kind: z.literal('self') }), { kind: { label: 'Type' } }, { label: 'Vous' }),
   nommerChamps(z.strictObject({ kind: z.literal('touch') }), { kind: { label: 'Type' } }, { label: 'Contact' }),
-  nommerChamps(z.strictObject({ kind: z.literal('distance'), value: formuleSansTirageSchema, unite: z.enum(['m', 'km']) }), { kind: { label: 'Type' }, value: { label: 'Valeur' }, unite: { label: 'Unité' } }, { label: 'Distance' }),
+  nommerChamps(z.strictObject({ kind: z.literal('distance'), value: formuleSansTirageSchema, unite: z.enum(['m', 'km']), maximum: z.literal(true).optional() }), { kind: { label: 'Type' }, value: { label: 'Valeur' }, unite: { label: 'Unité' }, maximum: { label: 'Maximum', hint: 'La Surincantation n’allonge pas la portée' } }, { label: 'Distance' }),
   valeurSpecialeDeSortSchema,
 ]);
 
@@ -60,6 +53,7 @@ export const spellTargetSchema = z.discriminatedUnion('kind', [
      *  effective (LRCC 23 l.381) ; `ligne-longueur`, `metres` = longueur et `largeurM` requise (LRCC 23 l.191, l.195). */
     span: enumNomme({ radius: 'rayon', diameter: 'diamètre', 'ligne-largeur': 'ligne, largeur nommée', 'ligne-longueur': 'ligne, longueur nommée' }),
     metres: formuleSansTirageSchema,
+    maximum: z.literal(true).optional(),
     /** Largeur en mètres d'une ligne `ligne-longueur`, refusée ailleurs. LRCC 23 l.195 */
     largeurM: formuleSansTirageSchema.optional(),
     anchor: z.literal('target').optional(),
@@ -91,6 +85,7 @@ export const spellTargetSchema = z.discriminatedUnion('kind', [
     kind: { label: 'Type' },
     span: { label: 'Envergure' },
     metres: { label: 'Mètres' },
+    maximum: { label: 'Maximum', hint: 'La Surincantation n’agrandit pas la zone' },
     largeurM: { label: 'Largeur en mètres' },
     anchor: { label: 'Ancre sur la cible' },
     excludesCaster: { label: 'Lanceur exclu' },
@@ -379,7 +374,7 @@ const seLitSurLeLanceur = (f: Condition): boolean => {
  *  toute autre Surincantation du lancer. TOS 28 l.5 ; TT 11 l.124 */
 const groupeDeSurincantationSchema = nommerChamps(z.strictObject({
   when: conditionSchema.optional(),
-  price: executeesDe().optional(),
+  price: opsExecutees().optional(),
   echelle: z.literal(true).optional(),
   marge: z.number().int().min(1).optional(),
   siDegats: z.literal(true).optional(),

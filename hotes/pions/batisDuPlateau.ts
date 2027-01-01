@@ -123,7 +123,13 @@ const regardDuPlateau = (metresParCase: number): Projection => {
   const dims = { w: 0, h: 0 }, { cx: ox, cy: oy } = tileCenter(0, 0, dims);
   return (x, y, hM) => { const { cx, cy } = tileCenter(x, y, dims); return [cx - ox, cy - oy - (hM * HAUTEUR_D_ARETE) / metresParCase]; };
 };
-const dessinees = new Map<string, DessinDeBati>();
+/** Les maisons déjà dessinées, par clé. */
+type MaisonsDessinees = Pick<Map<string, DessinDeBati>, 'get' | 'set'>;
+let dessinees: MaisonsDessinees = new Map();
+/** Retient les maisons dessinées dans `ou` : les workers d'un lancement de la suite s'y partagent les leurs (`partageSurDisque`). MyEdO/game#8108 @internal */
+export function retenirLesMaisons(ou: MaisonsDessinees): void {
+  dessinees = ou;
+}
 /** Le dessin de la maison `bati`, autour de son ancre : celui que la page sert (`maisonsServies.json`, que `maisons-servies.mjs`
  *  emplit à sa construction), sinon fait une fois. */
 export function dessinDuBati(bati: MaisonSeule): DessinDeBati {

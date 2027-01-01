@@ -11,7 +11,7 @@ import { jouerLeTourDeLIA } from './ouvertureDuTour.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import { reglerLaPartie, retablirLaPartie } from './reglesDeLaPartie.testkit';
-import { offresDeLActif } from './actionRegistry';
+import { offresDeLActif } from './verbesDeLaBarre';
 import { fenetreDeLEffort } from './combat/effort';
 import { buildAiInput } from './combat/vueIA';
 import { offresNotees } from './gestesDeLIA';
@@ -21,11 +21,12 @@ import { engage } from '../engine/engagement';
 import { faitsDe } from '../engine/faits';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items/gabarit';
-import { attackModifiers } from '../engine/combat';
+import { attackModifiers } from '../engine/modificateursDAttaque';
 import { declarerLaCharge } from './combat/gratuites';
 import { fenetreADessiner } from '../hote/gestes';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import type { Combatant } from '../engine/types';
+import { poserLInventaire } from '../engine/items/pose';
 
 const OPTION = 'combat-aa-avantage-groupe';
 const DEPENSES = ['battre', 'coup-tordu', 'action-supplementaire'];
@@ -99,14 +100,14 @@ describe('Coup tordu (AA 84 l.34)', () => {
 
   it('gagné : +1 Avantage, et l’État choisi parmi ceux que ses objets permettent', () => {
     const { H, E } = duel(2);
-    vif(H).items = [itemFromTrappingById('corde', idsDeTest, undefined, undefined, g().catalogue)!];
+    poserLInventaire(vif(H), [itemFromTrappingById('corde', idsDeTest, undefined, undefined, g().catalogue)!]);
     expect(jouer(E, 'empetre')).toEqual(['aveugle', 'empetre', 'aucun']);
     expect([reserves().groupe, porte(E, 'empetre'), porte(E, 'aveugle')]).toEqual([2, true, false]);
   });
 
   it('le même État ne s’inflige pas deux fois au même adversaire', () => {
     const { H, E } = duel(3);
-    vif(H).items = [];
+    poserLInventaire(vif(H), []);
     expect(jouer(E, 'aveugle')).toEqual(['aveugle', 'aucun']);
     expect(porte(E, 'aveugle')).toBe(true);
     banc.setState({ battle: { ...g().battle!, acted: false } });
@@ -115,7 +116,7 @@ describe('Coup tordu (AA 84 l.34)', () => {
 
   it('l’État qu’un autre a infligé reste au choix : le refus porte sur son auteur', () => {
     const { H, E } = duel(3);
-    vif(H).items = [];
+    Object.assign(vif(H), { items: [] });
     jouer(E, 'aveugle');
     for (const e of vif(E).activeEffects ?? []) if (e.auteurId) e.auteurId = 'un-allie';
     banc.setState({ battle: { ...g().battle!, acted: false } });
@@ -124,7 +125,7 @@ describe('Coup tordu (AA 84 l.34)', () => {
 
   it('sans réponse, l’État le plus dur pour l’adversaire, sous la règle de l’action', () => {
     const { H, E } = duel(2);
-    vif(H).items = [itemFromTrappingById('corde', idsDeTest, undefined, undefined, g().catalogue)!];
+    Object.assign(vif(H), { items: [itemFromTrappingById('corde', idsDeTest, undefined, undefined, g().catalogue)!] });
     imposerLesD100(99, 1);
     g().tenterUnCoup('coup-tordu', E.id);
     avanceEtapeCascade(g);
@@ -272,9 +273,9 @@ describe('l’IA (#7952)', () => {
       const input = buildAiInput(vif(H), g);
       return offresNotees({ get: g, moi: vif(H), input, decision: decisionNotee(input) }).find(({ offre: o }) => o.actionId === 'coup-tordu')?.gain ?? 0;
     };
-    vif(H).items = [];
+    Object.assign(vif(H), { items: [] });
     const aMainsNues = note();
-    vif(H).items = [itemFromTrappingById('corde', idsDeTest, undefined, undefined, g().catalogue)!];
+    Object.assign(vif(H), { items: [itemFromTrappingById('corde', idsDeTest, undefined, undefined, g().catalogue)!] });
     expect(note()).toBeGreaterThan(aMainsNues);
   });
 

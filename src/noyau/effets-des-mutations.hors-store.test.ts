@@ -1,13 +1,16 @@
 /**
  * Ce que joue une mutation au fil du jeu : le lieu et la solitude, l'échec d'un Test de Force Mentale, le réveil, la Frénésie, l'État
  * Brisé, la Corruption reçue ou provoquée, la saleté, la lumière, la fuite, le regard, le Sort sans Test.
- * LDB 19 l.126-158 ; EDOC 084 l.36-176. #8033
+ * LDB 19 l.126-158 ; CRB 043 l.129 ; EDOC 084 l.36-176. #8033, #8068
  * Fixtures : une mutation par effet, chacune de la forme que la donnée porte.
  */
+import { ouvrirLaFinDeRencontre } from './combat/contagionsDeFin';
+import { finalizeBattle } from './combat/victoire';
+import { acheverLesEffetsSansEtat } from './combat/testsSubis';
+import { stacks } from '../engine/pionsDEtat';
 import { describe, expect, it } from 'vitest';
 import { poserLeDataset } from '../data/datasetDeTest.testkit';
 import { attachMutation, type Mutation } from '../engine/corruption';
-import { stacks } from '../engine/conditions';
 import { dayIndex, MINUTES_PER_DAY } from '../engine/clock';
 import { activeSymptoms } from '../engine/passifsDeMaladie';
 import { traitsPortes } from '../engine/talentsPossedes';
@@ -16,11 +19,11 @@ import { testValue } from '../engine/skills';
 import type { Combatant } from '../engine/types';
 import type { Flow } from '../engine/flowCore';
 import type { Banc } from './banc.testkit';
+import { lesDesA } from './battleRng.testkit';
 import { avanceEtapeCascade, avanceJusquAuGenre } from './cascade.testkit';
-import { acheverLesEffetsSansEtat, runCombatFlow } from './combat/triggeredTest';
+import { runCombatFlow } from './combat/triggeredTest';
 import { refusDeFuir } from './combat/desengagement';
 import { fireWakeTriggers } from './clockHooks';
-import { finalizeBattle, ouvrirLaFinDeRencontre } from './combat/finDeCombat';
 import { applyMutation } from './corruptionFlow';
 import { effectiveMovement } from '../engine/encumbrance';
 import { perceivedTiles, sceneLightSources } from './visionState';
@@ -35,6 +38,7 @@ const recente = (trigger: string) => ({ trigger, on: 'soi', flow: ops({ op: 'eff
 const sous = (...effets: string[]) => ({ kind: 'not', of: { kind: 'any', of: effets.map((effet) => ({ kind: 'has', who: 'target', what: 'effet', effet })) } });
 const EFFETS = {
   morale: [aLEchec({ op: 'condition', id: { id: 'brise' }, value: 1 })],
+  moralDePeur: [{ trigger: 'onOwnTestFailed', on: 'soi', psychType: 'peur', flow: ops({ op: 'condition', id: { id: 'brise' }, value: 1 }) }],
   animal: [aLEchec({ op: 'grantTrait', trait: { id: 'bestial' }, durationHours: D10 })],
   malaise: [aLEchec({ op: 'grantSymptom', symptom: { id: 'malaise' }, durationHours: D10 })],
   reves: [{ trigger: 'onWake', on: 'soi', flow: ops({ op: 'condition', id: { id: 'extenue' }, value: 1, durationHours: 2 }) }],
@@ -115,6 +119,25 @@ describe('Un Test de Force Mentale raté (LDB 19 l.158 ; EDOC 084 l.156, l.170, 
     expect(traits(lu(b, 'm'), b)).toContain('bestial');
     const malade = rate('malaise', 'calme', 97, enCombat);
     expect(activeSymptoms(lu(malade, 'm')).map((s) => s.inst.symptom)).toContain('malaise');
+  });
+});
+
+describe('Un Test de Peur raté (CRB 043 l.129)', () => {
+  it.each([['raté', 97], ['réussi', 3]] as const)('%s, devant qui l’inspire, en combat', (_issue, de) => {
+    const brises = [mutant(mutation('moralDePeur')), mutant(mutation('sans-effet'))].map((c) => {
+      const b = ouvrir('5e', [c, pion('effroi', 'ennemis', 7, { causesPeur: 1 } as Partial<Combatant>)]);
+      lesDesA(de, de, () => finDuRound(b));
+      return stacks(lu(b, 'm'), 'brise');
+    });
+    expect(brises[0] - brises[1]).toBe(de === 97 ? 1 : 0);
+  });
+
+  it('ni l’échec d’un autre Test de Calme', () => {
+    const b = ouvrir('5e', [mutant(mutation('moralDePeur')), loin()]);
+    runCombatFlow({ get: b.getState, set: b.setState, target: lu(b, 'm'), caster: lu(b, 'm'), label: 'Fixture' },
+      { kind: 'test', test: { skill: { id: 'calme' }, difficulty: 'intermediaire' }, reussite: { kind: 'sequence', etapes: [] }, echec: { kind: 'sequence', etapes: [] } } as unknown as Flow);
+    jouer(b, { de: 97 });
+    expect(stacks(lu(b, 'm'), 'brise')).toBe(0);
   });
 });
 

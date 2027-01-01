@@ -21,7 +21,7 @@ import type { Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
 import type { Combatant, Difficulty, EffectSource } from '../engine/types';
 import { zoneCovers, zonesEnJeu } from './monde/zones';
-import { bonus, effectiveChar } from '../engine/characteristics';
+import { bonusDe } from '../engine/characteristics';
 import { attacherLaMutation } from '../engine/items/usure';
 import { sortirDeLaRencontre } from '../engine/conditions';
 import {
@@ -64,7 +64,9 @@ import { careerLabelFor, libelleDeSpecSource, refLabel } from '../data/schemas/c
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { deDeLaTableTiree, findTableEntry } from '../engine/tables';
-import { accueilDuMonde, etapesDeLaFenetre, pushStep, type TableStepDef } from './cascade';
+import { accueilDuMonde, etapesDeLaFenetre } from './sequenceOuverte';
+import { pushStep } from './cascade';
+import { type TableStepDef } from './tableDEtape';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { touchActors } from './combatOrParty';
 import { acteursEnJeu, autresDuLien, groupeEnJeu, inBattleId, porteurParId, possessionEnJeu } from './monde/combatants';
@@ -83,27 +85,17 @@ import { nomDe } from '../engine/nom';
 import { pushReveal } from './effets/journal';
 import { emitCombatEvent } from './combatEvents';
 import { libelleDeLEntite } from './codex/mots/noms';
-import { jouerLeGainDeCorruption } from './triggeredEffects';
+import { jouerLeGainDeCorruption } from './declenchement';
 import { checkPartyWiped } from './partyWipe';
 import { bandeDeFinDeCombat, bandesReunies, combatEndBands, combatEndRowMeta } from './combatEndBands';
 import { journaliser } from './combatLog';
 import { tenuParUnHumain } from './sieges';
 import { inversionsPassives } from '../engine/reverseToken';
-import {
-  choiceStep,
-  gardeDeDeuxJets,
-  jouerLaSequence,
-  monoStep,
-  plusHaut,
-  surfaceDesEtapes,
-  surfaceRow,
-  tableStep,
-  stepDetail,
-  stepPrecision,
-  worldStep,
-  type DeuxJets,
-  type TableSpec,
-} from './rollSeam';
+import { choiceStep, jouerLaSequence, monoStep } from './rollSeam';
+import { gardeDeDeuxJets, plusHaut, tableStep, type DeuxJets, type TableSpec } from './etapesATable';
+import { surfaceDesEtapes, surfaceRow } from './surfaceDesJets';
+import { stepDetail, stepPrecision } from './libellesDeJet';
+import { worldStep } from './etapesSansTest';
 import { lanceDeuxFois } from '../engine/combatFeatures/dispatch';
 import type { CareerData } from '../data';
 import { type BuiltCascadeStep } from './stepBrand';
@@ -592,7 +584,7 @@ export function applyMutation(get: Get, set: Set, hero: Combatant, suite: SuiteD
   // `corruptionThresholdExceeded` sur la Corruption DÉJÀ débitée — sinon il rouvrirait un Test de seuil (et une 2ᵉ
   // mutation) que la séquence en cours exclut.
   const avant = hero.corruption ?? 0;
-  hero.corruption = Math.max(0, avant - bonus(effectiveChar(hero, 'force-mentale', cat)));
+  hero.corruption = Math.max(0, avant - bonusDe(hero, 'force-mentale', undefined, cat));
   const debit = hero.corruption === avant ? [] : [entreeDeFait(hero, { genre: 'corruption', cible: hero.id, camp: campOf(hero), valeur: hero.corruption - avant, total: hero.corruption })];
   if (imposee) {
     const venue = suiteDeLaMutation(get, set, hero, mutationOfRow(imposee, undefined, cat), { heroId: hero.id, ...suite, ligne: { id: imposee } }, []);

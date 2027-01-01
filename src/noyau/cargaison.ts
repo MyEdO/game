@@ -6,7 +6,7 @@
  * dit aussi ce qu'un hôte en lit : les porteurs qui chargent un achat, le devis d'une offre, ce qui ferme la vente et le
  * bradage d'un lot (`marcheEnVue`).
  */
-import type { RaisonDuRefus } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import type { Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
 import type { IdDeCargaison, IdDePorteurDeCargaison, IdDOffreDeCargaison } from './designations';
@@ -21,16 +21,9 @@ import {
   vendreAuPort,
   type PortOffer,
 } from './portFlow';
-import {
-  acheterALaHalle,
-  devisDAchatDeCargaison,
-  devisDeVenteALaHalle,
-  jeterALaHalle,
-  refusDeBradageALaHalle,
-  refusDeVenteALaHalle,
-  vendreALaHalle,
-  type LandOffer,
-} from './landMarketFlow';
+import { acheterALaHalle, devisDAchatDeCargaison } from './marcheTerrestre/achat';
+import { devisDeVenteALaHalle, jeterALaHalle, refusDeBradageALaHalle, refusDeVenteALaHalle, vendreALaHalle } from './marcheTerrestre/vente';
+import { type LandOffer } from './marcheTerrestre/etat';
 import { bulkCarriers, naviresAuPort, primaryCargoCarrier, vueDuMarche } from './carriers';
 import { prixDeCargaisonLocale } from './negoceDeCargaison';
 import { partialSurchargePct } from '../engine/landCargo';
@@ -121,12 +114,12 @@ const HALLE: FormuleDeMarche = {
       refus: d.refus };
   },
   refusDuPorteur: () => null,
-  devisDeVente: devisDeVenteALaHalle,
-  refusDeVente: refusDeVenteALaHalle,
-  refusDeBradage: refusDeBradageALaHalle,
+  devisDeVente: (...a) => devisDeVenteALaHalle(...a),
+  refusDeVente: (...a) => refusDeVenteALaHalle(...a),
+  refusDeBradage: (...a) => refusDeBradageALaHalle(...a),
   brouillon: (s) => s.landMarket?.achat,
   poser: (get, set, achat) => set({ landMarket: avecLAchat(garanti(get().landMarket, 'halle', 'halle ouverte'), achat) }),
-  acheter: acheterALaHalle, vendre: vendreALaHalle, jeter: jeterALaHalle,
+  acheter: (...a) => acheterALaHalle(...a), vendre: (...a) => vendreALaHalle(...a), jeter: (...a) => jeterALaHalle(...a),
 };
 
 /** La formule de chaque fenêtre de marché. */

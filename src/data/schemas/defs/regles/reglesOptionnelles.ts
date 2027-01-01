@@ -5,7 +5,7 @@ import { bornesSchema, ecartDeCoPresenceDesBornes } from '../../grammaire/valeur
 import { coeurSchema, enumNomme, idDIconeSchema } from '../../grammaire/valeurs/enums';
 import { ruleValueSchema } from '../../grammaire/valeurs/variantes';
 import { document } from '../../grammaire/document';
-import { triggeredEffectSchema } from '../../grammaire/mecanique/opsRecursives';
+import { triggeredEffectSchema } from '../../grammaire/mecanique/declarationsRecursives';
 import { estObjet } from '../../../../lib/objet.mjs';
 import { ecartDeValeur, type FormeDeControle } from '../../grammaire/formeDeControle';
 
@@ -13,7 +13,7 @@ export const file = 'reglesOptionnelles.json';
 export const famille = 'entite';
 
 /** CRB 038 l.96-98 ; AA 45 l.43-45. Les variantes décrivent le réglage sans changer sa valeur stockée. */
-export const VARIANT_RESOLVED_FIELDS = ['label', 'citation', 'source', 'hint', 'libelles'] as const;
+export const VARIANT_RESOLVED_FIELDS = ['citation', 'source', 'hint', 'libelles'] as const;
 
 /** La forme que déclare l'entrée brute `entry`, ce qui lui manque pour en déclarer une (un `mode` propose au moins
  *  deux valeurs, un `param` déclare ses bornes), ou `undefined` sans `kind` connu. */
@@ -72,8 +72,9 @@ const doc = document(
     reprojetteEquipement: z.boolean().optional(),
     coeur: coeurSchema.optional(),
     offreBlessures: enumNomme({ supplement: 'Supplément de blessures disponible', crb: 'Blessures du livre de base 5e en vigueur' }).optional(),
-    /** Joués sur chaque personnage joueur tant que la règle est active (`sourcesDesRegles`). GMB 23 l.23 */
+    /** Joués sur chaque personnage joueur, ou sur tout combattant (`chezTous`), tant que la règle est active (`sourcesDesRegles`). GMB 23 l.23 */
     effects: z.array(triggeredEffectSchema).optional(),
+    chezTous: z.literal(true).optional(),
     action: nommerChamps(z
       .strictObject({
         when: ruleValueSchema,
@@ -107,6 +108,7 @@ const doc = document(
     offreBlessures: { label: 'Disponibilité selon les règles de blessures' },
     coeur: { label: 'Cœur de règles', hint: 'Le cœur de partie sous lequel la règle est offerte ; vide = sous les deux' },
     effects: { label: 'Effets déclenchés', hint: 'Sur chaque personnage joueur, tant que la règle est active' },
+    chezTous: { label: 'Sur tout combattant', hint: 'Les effets déclenchés valent aussi pour qui n’est pas un personnage joueur' },
     action: { label: 'Action liée', hint: 'Proposée sous la rangée quand la condition de déclenchement est remplie' },
   },
   {
@@ -146,6 +148,5 @@ const doc = document(
 
 export const schema = doc.schema;
 export const meta = doc.meta;
-export const cles = doc.cles;
 
 export const exposition = doc.exposition;

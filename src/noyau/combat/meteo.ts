@@ -1,11 +1,11 @@
 import { degreDuCiel, severiteDExposition, temperatureDuCiel } from '../../engine/ciel';
 import type { Id } from '../../data/schemas/grammaire/ref';
-import type { BattleState } from '../etat';
+import type { BattleState } from '../etatDeBataille';
 import type { Get, Set as SetFn } from '../flowTypes';
 import type { Combatant, Weapon, Difficulty, ShipPoste, ItemInstance } from '../../engine/types';
 import { DIFFICULTE_PAR_DEFAUT } from '../../engine/types';
 import { ev, prolonger } from '../combatLog';
-import { enJet } from '../../engine/combat';
+import { enJet } from '../../engine/toucheResolue';
 import { groupeDeLArme } from '../../data/schemas/catalogue/objets';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { chambrePleine, loadRegister, objetSourceDeLArme } from '../../engine/weaponLoad';
@@ -22,7 +22,7 @@ import {
   weatherPowderUseless,
   weatherLightningNervous,
 } from '../../engine/travelStages';
-import { exposureShelterFromTent, exposureTestCount } from '../../engine/exposure';
+import { abritesDeLExposition, exposureTestCount } from '../../engine/exposure';
 import type { ExposureKind, ExposureSeverity } from '../../engine/exposure';
 import { groupeAPoudre } from '../../engine/weaponGroup';
 import { inBattleId } from '../monde/combatants';
@@ -36,20 +36,20 @@ export function nuitDispenseeParPleinAir(get: Get<JeuAvecCatalogue>): boolean {
   return jourDeVoyageActif(get().travelPlan)?.pleinAir === true;
 }
 
-/** L'Exposition de la nuit du groupe : sévérité, volet et Difficulté de la température du lieu (`meteoDuLieu`), la Tente qui
- *  l'abrite et le nombre de Tests qu'elle laisse ; en mer, la journée les a joués (`jouerLaTemperatureDuJour`).
- *  #2533 c.6071899887 ; LDB 18 l.326 ; MDG 63 l.43-65 */
+/** L'Exposition de la nuit du groupe : sévérité, volet et Difficulté de la température du lieu (`meteoDuLieu`), ceux que ses
+ *  tentes abritent (`abritesDeLExposition`) et le nombre de Tests de qui l'est ou non ; en mer, la journée les a joués
+ *  (`jouerLaTemperatureDuJour`). #2533 c.6071899887 ; LDB 18 l.326 ; MDG 63 l.43-65 */
 export function expositionDeLaNuit(get: Get<JeuAvecCatalogue>): {
-  severite: ExposureSeverity; tente: boolean; tests: number; temperature?: { id: Id<'temperature'>; volet: ExposureKind; difficulte: Difficulty };
+  severite: ExposureSeverity; abrites: string[]; tests: (abrite: boolean) => number; temperature?: { id: Id<'temperature'>; volet: ExposureKind; difficulte: Difficulty };
 } {
   const catalogue = catalogueDu(get());
-  const tente = exposureShelterFromTent(get().party, catalogue);
+  const abrites = abritesDeLExposition(get().party, catalogue);
   const id = get().travelPlan?.sea || nuitDispenseeParPleinAir(get) ? undefined : temperatureDuCiel(meteoDuLieu(get()), catalogue);
   const severite = severiteDExposition({ temperature: id }, catalogue);
-  if (!id || severite === 'clement') return { severite, tente, tests: 0 };
+  if (!id || severite === 'clement') return { severite, abrites, tests: () => 0 };
   const def = degreDuCiel('temperature', id, catalogue);
   return {
-    severite, tente, tests: exposureTestCount(severite, tente, catalogue),
+    severite, abrites, tests: (abrite) => exposureTestCount(severite, abrite, catalogue),
     temperature: def.exposure && { id, volet: def.exposure, difficulte: def.difficulty ?? DIFFICULTE_PAR_DEFAUT },
   };
 }

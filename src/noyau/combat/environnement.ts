@@ -6,8 +6,9 @@ import type { Combatant, Weapon, CoverClass, LigneDeDR, LigneDeModificateur } fr
 import { effectRef } from '../../engine/types';
 import { libelleDeLEntite } from '../codex/mots/noms';
 import { ligneDAttaqueDuCiel, lignesDeVisibilite } from '../../engine/ciel';
-import { rangeBandName, belowMinRangeBand, crowdMod } from '../../engine/combat';
-import type { LignesDeDefense } from '../../engine/combat';
+import { rangeBandName, belowMinRangeBand } from '../../engine/toucheResolue';
+import { crowdMod } from '../../engine/modificateursDAttaque';
+import type { LignesDeDefense } from '../../engine/modeDeCombat';
 import { ligneDeRegle, ligneParSeuil } from '../../engine/reglesChiffrees';
 import { isEngaged, meleeReachRank } from '../../engine/engagement';
 import { grappleEnvMod } from '../../engine/grapple';
@@ -29,7 +30,8 @@ import { porteeDeTir } from '../../engine/items/munitions';
 import { REACH_IDS } from '../../engine/items/arme';
 import { mouvementDeVol } from '../../engine/encumbrance';
 import { lignesDeLaVisee } from './tirIndirect';
-import { isOutOfAction, hasCondition } from '../../engine/conditions';
+import { isOutOfAction } from '../../engine/poseDesEtats';
+import { hasCondition } from '../../engine/conditions';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { catalogueDu } from '../../engine/catalogueDu';
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
@@ -81,7 +83,7 @@ import { objetDuNarratif } from '../monde/resolveursDuNarratif';
 import { teamCommandMod } from '../monde/commandTeam';
 import { agitEnHeros } from '../sieges';
 import { feinteOfferte } from '../combatManeuvers';
-import type { RaisonDuRefus } from '../../engine/journal';
+import type { RaisonDuRefus } from '../../engine/raisonsDuRefus';
 import { tempsSuspendu } from '../../engine/suspension';
 import { refusDuDetourne, refusDeLArmeSansCible, engagesDuTirDansLaMelee, crowdEligible, hauteurDeLargage, attackWeaponOf } from './arme';
 import type { JeuAvecCatalogue } from './arme';
@@ -309,14 +311,14 @@ export function defenseEnv(s: JeuAvecCatalogue, defenseur: Combatant, attaquant:
   ];
   if (!attaquant) return { parade: [], esquive };
   const enBataille = s.battle && withAttackerAt(s.battle, attaquant);
-  const eclairage = eclairagePourLePorteur({ ...s, battle: enBataille ?? null }, defenseur, caseDuDefenseur, attaquant.pos ?? caseDuDefenseur, cat);
+  const eclairage = s.scene && eclairagePourLePorteur({ ...s, battle: enBataille ?? null }, defenseur, caseDuDefenseur, attaquant.pos ?? caseDuDefenseur, cat);
   const noir = !apercoit(defenseur, attaquant, cat, 'net')
     ? [ligneDeRegle('cible-dissimulee', 'invisible', { canal: 'melee' }, cat)] // VDM 75 l.447
     : eclairage === 'noir'
     ? (['combat-rapproche-dans-le-noir', 'obscurite'] as const).map((cle) => ligneDeRegle('cible-dissimulee', cle, { canal: 'melee' }, cat))
     : [];
   const rang = meleeReachRank(armeDeParade);
-  const clos = rang !== null && rang > REACH_IDS.indexOf('moyenne') && !reglesIgnorees(defenseur, armeDeParade, cat).has('espace-clos') && estUnEspaceClos(s.scene!, caseDuDefenseur, cat)
+  const clos = rang !== null && rang > REACH_IDS.indexOf('moyenne') && !reglesIgnorees(defenseur, armeDeParade, cat).has('espace-clos') && s.scene && estUnEspaceClos(s.scene, caseDuDefenseur, cat)
     ? [ligneDeRegle('espace-clos', 'parade-allonge-superieure', { canal: 'melee' }, cat)]
     : [];
   const plusGrand = attaquant.swarm || defenseur.swarm ? null : ligneParSeuil('defense-contre-les-grosses-creatures', sizeGap(attaquant.size, defenseur.size, cat), cat);

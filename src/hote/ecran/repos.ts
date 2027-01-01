@@ -1,7 +1,7 @@
 import { fragmentDeRecuperation, formatMoney, LIBELLES_DE_CHAMBRE, TITRE_DE_LA_NUIT, humanizeRefus } from '../../noyau/index';
 import type { Catalogue, IconId } from '../../noyau/index';
 import { t } from '../../i18n';
-import type { Projection } from '../projection';
+import type { Projection } from '../formesDeLaProjection';
 import { ligne, puce } from '../elements';
 import type { Bouton, Choix, Element } from '../elements';
 import { scene, paysageDeLaHalte } from './voyage';
@@ -54,7 +54,7 @@ const DESSIN_DE_L_OFFRE: Record<NonNullable<Repos['offres']>[number]['id'], Icon
 
 /** La nuit à régler (`Projection.repos`) : la tête de sa scène (`scene` : le paysage de la halte, le temps sous le ciel de
  *  nuit, la nuit et son lieu), le temps qu'il fait (en alerte quand il expose), puis la note, en alerte quand les bourses ne la couvrent
- *  pas ; la nuit de chaque dormeur est sur sa carte (`surLesCartes`). */
+ *  pas ; la nuit de chaque dormeur est sur sa carte (`nuitDesDormeurs`). */
 export function nuitDuRepos(p: Projection, cle: string, navire: string | undefined, cat: Catalogue): Element[] {
   const r = p.repos;
   if (!r) return [];

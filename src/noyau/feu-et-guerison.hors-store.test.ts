@@ -5,13 +5,16 @@
  */
 import { describe, expect, it } from 'vitest';
 import { blesseDeTest, combattantDeTest, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
-import type { AttackResult } from '../engine/combat';
+import type { AttackResult } from '../engine/modeDeCombat';
 import { blessuresDeFeu } from '../engine/characteristics';
-import { loseWounds, soinDeDetermination, stacks } from '../engine/conditions';
+import { loseWounds } from '../engine/conditions';
+import { soinDeDetermination } from '../engine/poseDesEtats';
+import { stacks } from '../engine/pionsDEtat';
 import { applyHealWounds, cappedHealAmount, isHealable, raisonDeModeDeSoin, soinBloqueAZero } from '../engine/healing';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { evaluateMissile, type CastResult } from '../engine/magic';
+import { evaluateMissile } from '../engine/testDeMagie';
+import { type CastResult } from '../engine/magic';
 import { applyOps } from '../engine/ops';
 import { opSansObjet } from '../engine/ops/sansObjet';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
@@ -33,17 +36,19 @@ import { frapperLeMarin } from './combat/toucheSansJet';
 import { applyCriticalToTarget } from './combat/critique';
 import { refusDuPatient } from './acteDeSoin';
 import { crochetsDeBlessure } from './combat/perteHorsCoup';
-import { emptyScene } from './monde/scene';
 import { PASSE } from './laissezPasser.testkit';
 import { jeuDeCritique, resolveCritique } from '../engine/critical';
+import { emptyScene } from './monde/sceneNeuve';
 
 const trait = (id: string, champs: object) => ({ id, type: 'traits', label: id, source: sourceDuCoeur('4e'), ...champs });
-const FAROUCHE = trait('farouche-de-test', { effects: [{ trigger: 'onWoundLoss', on: 'soi', flow: {
+const FAROUCHE_EFFET = { trigger: 'onWoundLoss', on: 'soi', flow: {
   kind: 'si', condition: { kind: 'any', of: [{ kind: 'typeDesDegats', is: { id: 'feu' } }, { kind: 'typeDesDegats', is: { id: 'magie-flamboyante' } }] },
   alors: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'brise' } }] } },
-} }] });
+} };
+const FAROUCHE = trait('farouche-de-test', { effects: [FAROUCHE_EFFET] });
+const TOUCHE_PAR_LE_FEU = trait('touche-par-le-feu-de-test', { effects: [{ ...FAROUCHE_EFFET, trigger: 'onHitTaken' }] });
 const ASSOIFFE = trait('assoiffe-de-test', { capabilities: { seuleGuerison: { manoeuvre: { id: 'morsure' }, saufDe: ['repousse-de-test'] } } });
-const TRAITS = [FAROUCHE, ASSOIFFE, trait('repousse-de-test', {})];
+const TRAITS = [FAROUCHE, TOUCHE_PAR_LE_FEU, ASSOIFFE, trait('repousse-de-test', {})];
 
 const TRAIT_DE_FEU = { ...garanti((BIBLIOTHEQUE['spells.json'] as { id: string }[]).find((s) => s.id === 'carreau'), 'carreau', 'Sort'), id: 'trait-de-feu', label: 'Trait de feu', domain: { id: 'feu' } };
 
@@ -85,6 +90,12 @@ describe.each(['4e', '5e'] as const)('au cœur %s', (coeur) => {
     const { banc, cible, attaquant, cat, lu } = duel('farouche-de-test');
     applyAttackResult(banc.getState, banc.setState, attaquant, cible, lame(true), { ...coup(0), damage: 1 }, { suite: { passe: PASSE } });
     expect([blessuresDeFeu(lu()), stacks(lu(), 'brise', cat)]).toEqual([0, 0]);
+  });
+
+  it.each([[true, 1], [false, 0]] as const)('un coup (de feu : %s) sans Blessure brise %i fois qui craint d’être touché', (deFeu, brise) => {
+    const { banc, cible, attaquant, cat, lu } = duel('touche-par-le-feu-de-test');
+    applyAttackResult(banc.getState, banc.setState, attaquant, cible, lame(deFeu), { ...coup(0), damage: 1 }, { suite: { passe: PASSE } });
+    expect([blessuresDeFeu(lu()), stacks(lu(), 'brise', cat)]).toEqual([0, brise]);
   });
 
   it.each([['trait-de-feu', true], ['carreau', false]] as const)('le Projectile magique %s (de feu : %s)', (id, deFeu) => {

@@ -1,7 +1,7 @@
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import { cascadeDeTest } from './cascade.testkit';
-import { etapeEnAttente } from './cascade';
+import { etapeEnAttente } from './sequenceOuverte';
 import { avecLIncantation } from './etapeDIncantation';
 import type { Jeu } from './etat';
 import type { CascadeStep, PendingCascade } from './pendings/cascade';

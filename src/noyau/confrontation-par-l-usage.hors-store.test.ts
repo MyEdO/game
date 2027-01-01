@@ -7,9 +7,10 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { poserLeDataset } from '../data/datasetDeTest.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { conditionGating } from '../engine/conditions';
+import { conditionGating } from '../engine/porteeDUnTest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items/gabarit';
+import { poserLInventaire } from '../engine/items/pose';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { applyOps } from '../engine/ops';
 import { ciblePsy } from '../engine/psych/ciblage';
@@ -17,7 +18,7 @@ import { parsePsychTraits } from '../engine/psych/registry';
 import type { Combatant } from '../engine/types';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { heroFaceAUnEnnemi, reluDans } from './combatDeTest.testkit';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 
 const source = { book: 'LDB', page: 0 };
 const MANIE = 'manie-de-test', DU_PREMIER = 'premier-de-test', DU_SECOND = 'second-de-test', FIOLE = 'fiole-de-test';
@@ -58,7 +59,7 @@ function maniaque(calme: number, manies = true): void {
     id: 'h', label: 'Hans', camp: 'groupe', traits, ...parsePsychTraits(traits, g().catalogue), talents: manies ? [{ talentId: MANIE, spec: DU_SECOND, times: 1 }] : [],
   });
   h.characteristics = { ...h.characteristics, 'force-mentale': calme };
-  h.items = [1, 2].map((n) => ({ ...itemFromTrappingById(FIOLE as never, idsDeTest)!, uid: `fiole-${n}` }));
+  poserLInventaire(h, [1, 2].map((n) => ({ ...itemFromTrappingById(FIOLE as never, idsDeTest)!, uid: `fiole-${n}` })));
   banc.setState({ party: [h], gameTime: 8 * 60, lastUpkeepDay: 0, journal: [], pendingCascade: null });
 }
 const jouerLeTest = (): void => { g().jetLancer('cascadeEnBande', 'h'); g().jetValider('cascade'); };

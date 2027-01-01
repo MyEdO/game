@@ -1,11 +1,12 @@
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
-import type { BattleState } from './etat';
+import type { BattleState } from './etatDeBataille';
 import { draineCascade } from './cascade.testkit';
 import { applyAttackResult } from './combat/toucheDuCoup';
 import { applyCoupCritiqueSec } from './combat/critiquesDuCoup';
-import { instantaneAvantLeCoup, faitsAuJet } from './combat/critique';
+import { instantaneAvantLeCoup } from './combat/critique';
+import { faitsAuJet } from './combat/deroulementDesCritiques';
 import { attackEnv } from './combat/environnement';
 import { engagesDuTirDansLaMelee } from './combat/arme';
 import { seedBattleRng } from './battleRng';
@@ -13,10 +14,9 @@ import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeT
 import { catalogueDeCibleInconsciente } from './coupHorsBataille.testkit';
 import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import type { Combatant, Weapon } from '../engine/types';
-import type { AttackResult } from '../engine/combat';
-import { resolveMelee } from '../engine/combat';
+import type { AttackResult } from '../engine/modeDeCombat';
+import { resolveMelee } from '../engine/toucheResolue';
 import { makeRNG } from '../engine/dice';
-import { emptyScene } from './monde/scene';
 import { ligneDe } from '../engine/modLine.testkit';
 import { refDeRegle } from '../engine/reglesChiffrees';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
@@ -24,6 +24,7 @@ import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { desDe } from '../engine/dice.testkit';
 import { PASSE } from './laissezPasser.testkit';
 import { MAIN_RENDUE } from './effets/marche';
+import { emptyScene } from './monde/sceneNeuve';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -62,12 +63,12 @@ function setBattle(combatants: Combatant[]): BattleState {
 
 // ── Règle 1 : « Sur la Défensive » (combat-sur-la-defensive, LDB 13 l.108-110) ──
 describe('combat-sur-la-defensive — Action « Sur la Défensive » (LDB 13 l.108-110)', () => {
-  it('défaut (true) : prendreLaDefensive garde sa meilleure défense et consomme l’Action', () => {
+  it('défaut (true) : prendreLaDefensive tient la Compétence de la meilleure défense et consomme l’Action', () => {
     const h = hero({});
     setBattle([h, enemy({})]);
     banc.getState().prendreLaDefensive();
     const st = banc.getState().battle!;
-    expect(st.combatants.find((c) => c.id === 'h1')!.defensiveStance).toBe('corps-a-corps');
+    expect(st.combatants.find((c) => c.id === 'h1')!.defensiveStance).toEqual({ id: 'corps-a-corps', spec: 'bagarre' });
     expect(st.acted).toBe(true);
   });
 

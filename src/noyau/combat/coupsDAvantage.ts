@@ -11,7 +11,7 @@ import { entreeDe, type Catalogue, type EntreeDuDataset } from '../../data/schem
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { estJete } from '../../engine/tests';
 import { resoudreFlowTest } from '../../engine/decisionDuTest';
-import { entreeDeFait } from '../../engine/faits';
+import { direLElan } from '../../engine/elan';
 import { engagesDe } from '../../engine/engagement';
 import { nomDe } from '../../engine/nom';
 import { campOf } from '../../engine/relations';
@@ -23,12 +23,14 @@ import { touchActors } from '../combatOrParty';
 import { faitsDuLieu } from '../faitsDuLieu';
 import { designeGaranti } from '../ligneDeJet';
 import { duelDeLEtape, inBattleId } from '../monde/combatants';
-import { idDansLaSequence, monoStep, openChoice, ouvrirLEtape, participantsDuJet } from '../rollSeam';
+import { idDansLaSequence, monoStep, openChoice, ouvrirLEtape } from '../rollSeam';
+import { participantsDuJet } from '../jetDeGroupe';
 import { conditionsTenues } from '../soldeDuJet';
 import { campSpend } from './advantagePool';
 import { payerLesActions } from './etapes';
 import { combatConditionCtx } from './flowEval';
-import { applyTriggeredTestBranch, issueDeLEtape, rollFrozenOpposedAttacker, sujetDeLOpposition, withDerivedStake } from './triggeredTest';
+import { issueDeLEtape, rollFrozenOpposedAttacker, sujetDeLOpposition, withDerivedStake  } from './jetDuTestDeclenche';
+import { applyTriggeredTestBranch } from './triggeredTest';
 
 type Action = EntreeDuDataset<'actions'>;
 
@@ -106,7 +108,7 @@ export const TABLES = {
       const source: EffectSource = { kind: 'action', id: def.id };
       const prix = campSpend(get, mover, cout);
       const applique: Applique = [
-        ...(prix ? [entreeDeFait(mover, prix, { entite: source })] : []),
+        ...direLElan(mover, prix, source),
         ...payerLesActions(get, set, [mover.id, ...participantsDuJet(step)], step.meta?.source),
       ];
       if (!step.result.statuQuo) applique.push(...applyTriggeredTestBranch(foe, issueDeLEtape(step, step.result, cat), { onSuccess: echec, onFail: reussite }, { get, set, opsCtx: { caster: mover, source } }));

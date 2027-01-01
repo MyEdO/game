@@ -4,6 +4,7 @@
  * le meneur propose la moitié du lot ou renonce. L'opposition du marchand est figée à l'ouverture, avant le choix ; la
  * cadence Rapide laisse le choix au joueur et joue le Test choisi, l'Auto tranche au défaut (MyEdO/game#7103). MSRC 40 l.124, l.142, l.154 ; MDG 81 l.29, l.55, l.78
  */
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { marchandeurDuGroupe } from './negoceDeCargaison';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -17,11 +18,12 @@ import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { setRule } from '../engine/policy';
 import { resetCadence, setCadence } from '../engine/cadence';
 import { partyMoneyTotal, payFromGroup } from './bourseFlow';
-import { carrierById, lotDeCargaison } from './carriers';
+import { SOURCE_DE_TEST } from './bourse.testkit';
+import { lotDeCargaison, partyCarriers } from './carriers';
 import { modalOwnerOf } from './modalArbiter';
 import { willAutoResolve } from './combatAuto';
 import { devisDAchatEnPort } from './portFlow';
-import { devisDAchatDeCargaison } from './landMarketFlow';
+import { devisDAchatDeCargaison } from './marcheTerrestre/achat';
 import { sellOfferPct } from '../engine/landCargo';
 import { offerPricePct } from '../engine/seaVoyage';
 import { fromBrass, PA_PER_CO, toBrass, toMoney } from '../engine/money';
@@ -81,7 +83,7 @@ const LIEUX: Lieu[] = [
     recette: (s, pct) => Math.round(20 * 10 * (sellOfferPct(s.landMarket!.market) / 100) * (1 + pct / 100) * PA_PER_CO),
     achat: { offre: 'vin-eau-de-vie', porteur: CONVOI_DE_TEST, enc: 10 },
     prixPlein: (s) => toBrass(fromBrass(devisDAchatDeCargaison(s, CONVOI_DE_TEST, 'vin-eau-de-vie', 10).estimationGold * PA_PER_CO)),
-    charge: (s) => (carrierById(s, CONVOI_DE_TEST)?.cargo ?? []).filter((l) => l.uid !== 'lot-2').reduce((n, l) => n + l.enc, 0),
+    charge: (s) => (partyCarriers(s, catalogueDuProcessus()).find((c) => c.id === CONVOI_DE_TEST)?.cargo ?? []).filter((l) => l.uid !== 'lot-2').reduce((n, l) => n + l.enc, 0),
     acheteurRare: () => set({ landMarket: { ...get().landMarket!, market: { ...get().landMarket!.market, taille: 4 } } }),
   },
 ];
@@ -273,7 +275,7 @@ for (const lieu of LIEUX) {
     it('une bourse entre le plancher et le prix plein marchande d’office : le Test, sans choix', () => {
       lieu.poser([marchandeur()]);
       const plein = lieu.prixPlein(get());
-      payFromGroup(get, set, fromBrass(bourse() - (plein - PA_PER_CO)), { motif: 'perte' });
+      payFromGroup(get, set, fromBrass(bourse() - (plein - PA_PER_CO)), { motif: 'perte', source: SOURCE_DE_TEST });
       expect(bourse(), 'un écu sous le prix plein').toBe(plein - PA_PER_CO);
       acheterAuMarche(get, lieu.fenetre, lieu.achat.porteur, lieu.achat.offre, lieu.achat.enc);
       expect(etapeCourante(get).kind).toBe(lieu.achatMarchandage);

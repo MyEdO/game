@@ -7,10 +7,9 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { herosDeScenario } from '../scenes/test-scenarios/_heros';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { resolveRoundBoundary } from './combat/passageDuTour';
-import { zoneSousLeCurseur } from './combat/incantation';
-import type { BattleState } from './etat';
+import { zoneSousLeCurseur } from './combat/poseDuSort';
+import type { BattleState } from './etatDeBataille';
 import { fenetreDIncantation } from './fenetreDIncantation';
-import { emptyScene } from './monde/scene';
 import { spawnEnemy } from './monde/spawn';
 import { zoneCovers } from './monde/zones';
 import type { Pt } from './monde/path';
@@ -18,13 +17,15 @@ import { composerLeJeu } from '../hote/catalogue';
 import { sourceDeLaGraine } from './rollSeam';
 import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';
 import { incantationEnCours } from './etapeDIncantation';
+import { poserLesBlessures } from '../engine/characteristics';
+import { emptyScene } from './monde/sceneNeuve';
 
 const foret = findSpellById('foret-d-epines')!;
 const feu = findSpellById('grands-feux-d-u-zhul')!;
 const pha = findSpellById('protection-de-pha')!;
 
 const point: EntreeVivante<SpellData> = {
-  ...foret, id: 'epreuve-ancrage-point', label: 'Zone sur un point', cn: 0, variants: undefined,
+  ...foret, id: 'epreuve-ancrage-point', label: 'Zone sur un point', cn: 0, variants: undefined, conditionDeLancement: undefined,
   duration: { kind: 'rounds', value: 2 },
 };
 const cible: EntreeVivante<SpellData> = {
@@ -56,7 +57,7 @@ function ouvrir(sort: Pick<EntreeVivante<SpellData>, 'id'>, { dissipation = fals
   allie.id = 'allie';
   allie.pos = { x: 4, y: 5, z: 1 };
   const ennemi = spawnEnemy({ ref: 'humain' }, 'ennemi', { ...bord }, sourceDeLaGraine);
-  ennemi.wounds = blessuresDeBase(45, 45, ennemi);
+  poserLesBlessures(ennemi, blessuresDeBase(45, 45, ennemi));
   ennemi.skills = dissipation ? [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 100 }] : [];
   const sousLeBord = spawnEnemy({ ref: 'humain' }, 'ennemi-en-bas', { ...bord, z: 0 }, sourceDeLaGraine);
   sousLeBord.skills = [];

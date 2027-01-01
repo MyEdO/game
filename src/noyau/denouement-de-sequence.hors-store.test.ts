@@ -2,8 +2,15 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { initialNet } from './etat';
-import { choiceStep, coutureStep, displayStep } from './rollSeam';
-import { franchirLesEtapesSansSiege, pushStep, runCascadeImmediate, startCascade } from './cascade';
+import {
+  choiceStep,
+} from './rollSeam';
+import { displayStep, coutureStep } from './etapesSansTest';
+import {
+  pushStep,
+  startCascade,
+} from './cascade';
+import { runCascadeImmediate, franchirLesEtapesSansSiege } from './piloteDeCascade';
 import { avecLesTables, cleDeFixture } from './noyau.testkit';
 import { tablesDuJeu } from './tablesDuJeu';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
@@ -13,7 +20,7 @@ import * as travelFlow from './travelFlow';
 import { confierLaSuite } from './effets/suites';
 import * as passageDuTour from './combat/passageDuTour';
 import { heroFaceAUnEnnemi } from './combatDeTest.testkit';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import type { PendingCascade } from './pendings/cascade';
 import type { Cloture } from './pendings/cloture';
 import type { GenreDeCascade } from './tablesPosees';

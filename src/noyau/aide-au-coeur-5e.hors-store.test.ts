@@ -6,7 +6,7 @@
  */
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, afterEach, vi } from 'vitest';
-import { testeurPrevu } from './rollSeam';
+import { testeurPrevu } from './jetDeGroupe';
 import { garanti } from '../lib/garanti';
 import { ouvrirLeBanc, catalogueDuBanc, catalogueDuJeu5e, JEU_DE_TEST_5E } from './banc.testkit';
 import { catalogueAvec, sourceDuCoeur } from '../data/catalogueAvec.testkit';

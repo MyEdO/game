@@ -9,7 +9,7 @@ import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe, type LivreDeTest } 
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { removeActiveEffects } from '../engine/conditions';
 import { detachMutation } from '../engine/corruption';
-import { effectiveArmourAt } from '../engine/characteristics';
+import { effectiveArmourAt, poserLesBlessures } from '../engine/characteristics';
 import { deFixe } from '../engine/dice.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items/gabarit';
@@ -21,16 +21,17 @@ import { decharger, estCharge, type PouvoirRechargeable } from '../engine/rechar
 import type { Combatant, ItemInstance } from '../engine/types';
 import { garanti } from '../lib/garanti';
 import { tableTotale } from '../lib/tableTotale';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { avanceEtapeCascade } from './cascade.testkit';
-import { finalizeBattle } from './combat/finDeCombat';
+import { finalizeBattle } from './combat/victoire';
 import { gestesDeLObjet } from './gestesDeLObjet';
 import { lotDeLObjet, patchDuTransfert } from './monde/carrier';
 import { ecrireLePorteur, inBattleId, laBeteEnJeu, porteurParId } from './monde/combatants';
 import { projeterLaBete, spawnEnemy } from './monde/spawn';
 import { possessionsEnVue } from './possessionsEnVue';
 import { sourceDeLaGraine } from './rollSeam';
+import { poserLInventaire } from '../engine/items/pose';
 
 type Bete = Possession & { nature: 'bete' };
 
@@ -134,7 +135,7 @@ describe('les objets d’une bête possédée (#6267)', () => {
     const c = rencontrer(uid);
     expect(pa(c), 'prémisse : sa barde la protège').toBe(3);
     appliquer(c, [{ op: 'damageWornGear' }]);
-    c.items = c.items!.filter((i) => i.trappingId !== LAME);
+    poserLInventaire(c, c.items!.filter((i) => i.trappingId !== LAME));
     finir();
     expect([pa(auRepos(uid)), ids(auRepos(uid).items)]).toEqual([2, [BARDE, TRAITS_DE_JET]]);
     const suivante = rencontrer(uid);
@@ -315,7 +316,7 @@ describe('les mutations et la Corruption d’une bête possédée (#6268)', () =
     const uid = acquerir(DOTEE);
     const c = rencontrer(uid);
     const avant = c.wounds.max;
-    c.wounds = { ...c.wounds, current: 5 };
+    poserLesBlessures(c, { ...c.wounds, current: 5 });
     appliquer(c, [{ op: 'rollMutation', table: { id: table }, duration: 'permanent' } as unknown as GameOp]);
     const { current, max } = c.wounds;
     expect(mutations(c), 'prémisse').toEqual([mutation]);

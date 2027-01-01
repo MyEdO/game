@@ -9,7 +9,8 @@ import { ouvrirLeBanc, catalogueDuBanc, catalogueDuJeu5e, JEU_DE_TEST_5E, type B
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { avecSource, cibleDuTest, jeterLeDe, type JetDeTest } from '../engine/tests';
 import { getTestPolicy } from '../engine/testPolicy';
-import { advantageModLine, attackTestOf, defenseTestOf } from '../engine/combat';
+import { advantageModLine } from '../engine/modificateursDAttaque';
+import { attackTestOf, defenseTestOf } from '../engine/modeDeCombat';
 import { elanDe, poserLElan } from '../engine/elan';
 import { elanFixe } from '../engine/elan.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
@@ -18,8 +19,9 @@ import { draineCascade } from './cascade.testkit';
 import { openSequenceRound, setSequenceChargeUtile } from './sequenceCore';
 import { donnerUnTourNeuf, heroDuDuel, MELEE, ouvrirLeCombat } from './combatDeTest.testkit';
 import { designeGaranti } from './ligneDeJet';
-import { HABITUE, TAVERN_ROUND_KIND } from './tavernFlow';
-import { testScene } from '../scenes/test-fixture';
+import { HABITUE } from './taverne/partie';
+import { TAVERN_ROUND_KIND } from './taverne/genres';
+import { testScene } from '../scenes/scene.testkit';
 import { setRule } from '../engine/policy';
 import { campGain } from './combat/advantagePool';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -168,9 +170,9 @@ describe('Au Contact donne et retire l’élan de l’Opposé de Corps à corps 
     }
   });
 
-  it('cœur 5e : le vainqueur gagne le Momentum, le perdant le perd (CRB 037 l.11, l.17)', () => {
+  it('cœur 5e : la règle n’y est pas, le geste est refusé et l’élan ne bouge pas (CRB 086 l.45-47)', () => {
     const cat = catalogueAvec({}, { regles, coeur: '5e' });
-    expect(apresAuContact(cat, 'reussite', [0, 1]), 'le héros l’emporte').toEqual([1, 0]);
-    expect(apresAuContact(cat, 'echec', [1, 0]), 'l’ennemi l’emporte').toEqual([0, 1]);
+    expect(apresAuContact(cat, 'reussite', [0, 1])).toEqual([0, 1]);
+    expect(apresAuContact(cat, 'echec', [1, 0])).toEqual([1, 0]);
   });
 });

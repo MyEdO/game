@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { catalogueAvec, sourceDuCoeur } from '../../data/catalogueAvec.testkit';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import type { LivreDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
-import type { AttackResult } from '../../engine/combat';
+import type { AttackResult } from '../../engine/modeDeCombat';
 import { hasCondition } from '../../engine/conditions';
 import { blessuresDeBase, combattantDeTest, FICHE_DE_TEST } from '../../engine/combattantDeTest.testkit';
 import { issueDuCoupDeTest } from '../../engine/journal.testkit';
@@ -11,8 +11,8 @@ import type { Combatant, HitLocation, Weapon } from '../../engine/types';
 import { ouvrirLeBanc, SANS_DEROUTE, type Banc } from '../banc.testkit';
 import { seedBattleRng } from '../battleRng';
 import { applyAttackResult } from './toucheDuCoup';
-import { emptyScene } from '../monde/scene';
 import { PASSE } from '../laissezPasser.testkit';
+import { emptyScene } from '../monde/sceneNeuve';
 
 const ASSOMMANTE = 'assommante-de-fixture';
 const FIXTURES: Omit<LivreDeTest, 'regles'> = {

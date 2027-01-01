@@ -8,22 +8,22 @@ import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import { deDeCombat } from './ouvertureDuTour.testkit';
-import { emptyScene } from './monde/scene';
 import { engage } from '../engine/engagement';
 import { chebyshev } from '../engine/grid';
 import type { Combatant } from '../engine/types';
 import { runEnemyAI } from './combat/tourDeLIA';
-import { cliquerSurLeCombattant } from './combatOrParty';
+import { cliquerSurLeCombattant } from './combatOrParty.testkit';
 import { texteRedige } from '../hote/journal.testkit';
 import { campDuJet } from '../engine/journal';
 import { nomDe } from '../engine/nom';
 import { applyOps } from '../engine/ops';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { FLOWS } from './rollFlowSpecs';
-import { jouerPourLIA } from './cascade';
+import { jouerPourLIA } from './piloteDeCascade';
 import { avanceEtapeCascade } from './cascade.testkit';
 import { defenseEnCours } from './combat/oppositionDuCoup';
 import { attaqueEnCours } from './combat/attaqueEnCours';
+import { emptyScene } from './monde/sceneNeuve';
 
 const TALENT = 'battement-de-la-fixture';
 const SOURCE = { book: 'livre-de-base', page: 1 };
@@ -33,7 +33,7 @@ function catalogueDuBattement() {
   return catalogueDeTest({
     ...base,
     'talents.json': [...(base['talents.json'] ?? []), {
-      id: TALENT, type: 'talents', label: 'Battement de la fixture', desc: 'Texte.', source: SOURCE, max: 1, test: null, combat: { battement: true },
+      id: TALENT, type: 'talents', label: 'Battement de la fixture', desc: 'Texte.', source: SOURCE, max: 1, combat: { battement: true },
     }] as never,
     'actions.json': [...(base['actions.json'] ?? []).filter((a) => a.id !== 'battement'), {
       id: 'battement', type: 'actions', label: 'Battement', surface: 'situation', gate: ['battement-connu', 'action-libre-hors-frenesie', 'battement-cible-eligible'],
@@ -129,7 +129,7 @@ describe('Battement, étape de la cascade (LDB 10 l.103)', () => {
     expect(etape('battement')?.meta?.adversaire).toBe('e2');
   });
 
-  /** MUTATION : `ouvrirLEtape` sur le choix de `ouvrirLaManoeuvre` (`noyau/combatManeuvers.ts`) — rouge. */
+  /** MUTATION : `ouvrirLEtape` sur le choix de `ouvrirLaManoeuvre` (`noyau/battement.ts`) — rouge. */
   it('en cadence Rapide, le choix de l’adversaire attend le joueur, son Test se joue d’office (#7103)', () => {
     bataille(heros(), ennemi('e1', 3), ennemi('e2', 1));
     try {

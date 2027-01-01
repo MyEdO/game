@@ -7,7 +7,8 @@ import { carreDeLaDistanceAuSegment, contourDuCouloir, contourDuNiveau } from '.
 import type { Jeu } from '../../src/hote/elements';
 import { refusDeValeurDit, type ElementDuFormulaire } from '../../src/hote/formulaire';
 import type { FormulaireDuTrace, OperationsDuTrace } from '../../src/hote/traceDeVille';
-import { brancherLesElements, dessinerLesElements } from '../kit/elements';
+import { brancherLesElements } from '../kit/elements';
+import { aLaSuite } from '../kit/elementsDeScene';
 import { esc } from '../kit/kit';
 import { auMillieme } from '../../src/lib/auMillieme';
 import { avecSigne } from '../../src/lib/avecSigne';
@@ -65,22 +66,22 @@ export const VOLET_DE_L_INTERIEUR = (outil: (id: OutilDInterieur, texte: string)
   <div class="ae-ligne"><button type="button" data-cloisonner>Cloisonner les niveaux d’une pièce</button></div>
   <div class="ae-ligne"><button type="button" data-meubler>Meubler les niveaux vides</button><button type="button" data-ranger>Ranger ce qui gêne</button></div>
   <div class="ae-ligne"><button type="button" data-vider>Vider la maison</button></div>
-  <fieldset class="ae-formulaire" data-pose-facade>
+  <fieldset class="ae-formulaire gs-chrome" data-pose-facade>
     <legend>Fixation en façade</legend>
     <label class="ae-modele">Côté<input data-cote-facade type="number" step="1" min="0" value="0" required></label>
     <label class="ae-modele">Décalage depuis le milieu (m)<input data-decalage-facade type="number" step="any" value="0" required></label>
     <label class="ae-modele">Surélévation du modèle (m)<input data-surelevation-facade type="number" min="0" step="any" value="0" required></label>
     <button type="button" data-fixer-facade>Fixer en façade</button>
   </fieldset>
-  <fieldset class="ae-formulaire" data-choix-de-l-escalier></fieldset>
+  <fieldset class="ae-formulaire gs-chrome" data-choix-de-l-escalier></fieldset>
   <button data-fixer-les-volees>Reprendre l’escalier calculé</button>
   <ul class="ae-signalements" data-signalements aria-live="polite"></ul>
   <ol class="ae-ajouts" data-dedans></ol>
-  <fieldset class="ae-formulaire" data-formulaire-du-dedans></fieldset>
+  <fieldset class="ae-formulaire gs-chrome" data-formulaire-du-dedans></fieldset>
   <div data-cap-du-meuble hidden><label class="ae-modele">Cap (degrés)<input type="number" step="any" data-lacet></label>
     <div class="ae-ligne"><button type="button" data-quart-de-tour>Quart de tour</button></div></div>
   <label class="ae-modele" data-hauteur-fixation hidden>Surélévation du modèle (m)<input data-surelevation-meuble type="number" min="0" step="any" required></label>
-  <fieldset class="ae-formulaire" data-lumiere-du-meuble hidden>
+  <fieldset class="ae-formulaire gs-chrome" data-lumiere-du-meuble hidden>
     <legend>Lumière</legend>
     <label class="ae-modele">Ton<select data-ton-du-meuble></select></label>
     <label class="ae-modele">Rayon (m, 0 pour éteindre)<input type="number" step="any" min="0" data-rayon-du-meuble></label>
@@ -88,7 +89,7 @@ export const VOLET_DE_L_INTERIEUR = (outil: (id: OutilDInterieur, texte: string)
   <div data-remplacement hidden><label class="ae-modele"><input type="checkbox" data-semblables> Tous ses semblables du secteur</label>
     <button type="button" data-remplacer>Remplacer par le décor à poser</button></div>
   <button data-retirer-du-dedans hidden>Retirer</button>
-  <details><summary>Bâtiment : cave, cloisons, locaux</summary><fieldset class="ae-formulaire" data-formulaire-du-batiment></fieldset></details>
+  <details><summary>Bâtiment : cave, cloisons, locaux</summary><fieldset class="ae-formulaire gs-chrome" data-formulaire-du-batiment></fieldset></details>
 </details>`;
 
 interface OptionsDInterieur {
@@ -97,7 +98,7 @@ interface OptionsDInterieur {
   catalogue: Parameters<FormulaireDuTrace['formulaireDeBatiment']>[1];
   trace: Pick<OperationsDuTrace, 'interieurDuTrace' | 'memeDedans' | 'dansLeContour' | 'contourDuMeuble' | 'fixerEnFacade' | 'cloisonnerLesNiveaux' | 'meublerLesNiveauxVides' | 'rangerLesMeubles' | 'poseAdossee' | 'poseDuMeuble' | 'poserLeMeuble' | 'remplacerLesMeubles' | 'retirerLeMeuble'>;
   formulaire: Pick<FormulaireDuTrace, 'formulaireDeBatiment' | 'ecritureDeBatiment'>;
-  dessins: Parameters<typeof dessinerLesElements>[1];
+  dessins: Parameters<typeof aLaSuite>[1];
   emprises(): Emprise[];
   batiments(): readonly Batiment[];
   /** Pose `suite` à la place du bâtiment `b`, ou le retire. */
@@ -434,8 +435,8 @@ export function monterLInterieur(options: OptionsDInterieur) {
     const ici = `valeur/${ouverte?.liste}/${rang}/`;
     const siens = objet ? elementsDuTrace(b.id, f, () => [ici]).filter((el) => el.id.startsWith(ici) && !TRACE.test(el.id)) : [];
     elements = [...general, ...siens];
-    formulaireDuBatiment.innerHTML = dessinerLesElements(general, options.dessins);
-    formulaireOuvert.innerHTML = dessinerLesElements(siens, options.dessins);
+    formulaireDuBatiment.innerHTML = aLaSuite(general, options.dessins);
+    formulaireOuvert.innerHTML = aLaSuite(siens, options.dessins);
     const meuble = meubleOuvert(b);
     retirer.hidden = !objet && !meuble;
     chercher('[data-remplacement]').hidden = !meuble;

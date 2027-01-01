@@ -2,8 +2,9 @@
  * La porte rend le statbloc copié d'un profil du bestiaire, qui rend la fiche du personnage de ce profil (MyEdO/game#5762,
  * MyEdO/game#5766), et les niveaux d'une carrière, sous un catalogue passé (MyEdO/game#5756).
  */
+import { levelsForCareer } from '../data/schemas/catalogue/porteurs';
 import { describe, expect, it } from 'vitest';
-import { entreeDe, ficheDuCombattant, levelsForCareer, statblockDeLaCreature } from './index';
+import { entreeDe, ficheDuCombattant, statblockDeLaCreature } from './index';
 import { ficheDuPersonnage } from './monde/sceneNpc';
 import type { SceneEntity } from './monde/scene';
 import { customStatblockSchema } from '../data/schemas/defs-scenes/communs';
@@ -57,7 +58,7 @@ describe('le statbloc copié d’un profil du bestiaire rend la fiche du personn
     { id: 'mutation-de-la-fixture', type: 'mutations', label: 'Mutation de la fixture', desc: '', kind: 'physique', source,
       passive: [{ op: 'charMod', characteristic: 'endurance', mod: 5 }, { op: 'moveMod', mod: -1 }] }]);
   poserLeDataset('talents', (livre) => [...livre,
-    { id: 'talent-de-blessures-de-la-fixture', type: 'talents', label: 'Talent de blessures', max: 1, test: null, desc: '', specs: [], source,
+    { id: 'talent-de-blessures-de-la-fixture', type: 'talents', label: 'Talent de blessures', max: 1, desc: '', specs: [], source,
       passive: [{ op: 'attrMod', attr: 'wounds', mod: { bonusOf: 'endurance' } }] }]);
   poserLeDataset('skills', (livre) => [...livre,
     { id: 'competence-de-force-de-la-fixture', type: 'skills', label: 'Compétence de Force', characteristic: 'force', acces: 'base', specs: [], desc: '', source },

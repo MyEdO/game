@@ -2,13 +2,18 @@ import { elanFixe } from '../../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { seedBattleRng, battleRng } from '../battleRng';
 import {
-  simpleTriggeredTestStep, simpleBatchTestStep, frozenOpposedBatchStep, rollFrozenOpposedAttacker, withDerivedStake, type TestAEnjeu,
-} from './triggeredTest';
+  simpleTriggeredTestStep,
+  simpleBatchTestStep,
+  frozenOpposedBatchStep,
+  rollFrozenOpposedAttacker,
+  withDerivedStake,
+  type TestAEnjeu,
+} from './jetDuTestDeclenche';
 import { combatConditionCtx } from './flowEval';
 import { inexplique } from '../cascade.testkit';
 import { EMPTY_FLOW } from '../../engine/flowCore';
-import { rollStep } from '../rollSeam';
-import { combatTestPenalty } from '../../engine/conditions';
+import { rollStep } from '../jetMonte';
+import { combatTestPenalty } from '../../engine/porteeDUnTest';
 import { testValue, rawCombatTestBase, skillBaseValue } from '../../engine/skills';
 import { clampTarget, evaluateTest, rollTest, cibleDuTest, DIFFICULTY_LADDER, poserLaLectureDuPorteur } from '../../engine/tests';
 import { JET_DE_TEST } from '../../engine/tests.testkit';
@@ -22,7 +27,7 @@ import { blessuresSurLeProfil, blessuresDeBase } from '../../engine/combattantDe
 
 /**
  * LIGNE des étapes produites par le canal `testDeclenche` (#1153 L3) — les quatre producteurs de ce
- * module montent leur ligne par le MONTEUR CANONIQUE (`rollSeam.rollStep`). Deux grandeurs jugées
+ * module montent leur ligne par le MONTEUR CANONIQUE (`jetMonte.rollStep`). Deux grandeurs jugées
  * ensemble, aucune relue du site :
  *  1. la CIBLE, RECALCULÉE ICI depuis les jumelles du moteur — canal COMBAT pour les Tests SIMPLES
  *     (`rawCombatTestBase` + `combatTestPenalty`), convention HORS COMBAT pour les Tests OPPOSÉS

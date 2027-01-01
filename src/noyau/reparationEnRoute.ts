@@ -6,6 +6,7 @@
  * étendu quand le temps presse (`etapeDeLOuvrage`). Chaque dé est à la porte. EER 014 l.115 ; DPG 28 l.25 ; MDG 70 l.41 ;
  * EDOC 044 l.72-105, EDOC 047 l.42-46 ; EW 17 l.24-36 ; EW 19 l.135-139 ; #7421 #7491
  */
+import { membreDuBord, membresExposes, porteurDuPoste, shipboardSouls } from './registresDuBord';
 import { cielSubiPar } from './meteoDuLieu';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
@@ -15,10 +16,10 @@ import { catalogueDu } from '../engine/catalogueDu';
 import { formatDice } from '../engine/dice';
 import { prisesDesObjets, retirerLesUnites, unitesDuTrapping } from '../engine/items/inventaire';
 import { formatMoney, toMoney, type Money } from '../engine/money';
-import { retirerLEtat } from '../engine/conditions';
+import { retirerLEtat } from '../engine/poseDesEtats';
 import type { Possession } from '../engine/possession';
 import { refLabel } from '../data/schemas/catalogue/libelles';
-import { faitsDuMouvement, payFromGroup, porteursDeLaCotisation, refusDesPorteurs } from './bourseFlow';
+import { payFromGroup, porteursDeLaCotisation, refusDesPorteurs } from './bourseFlow';
 import { coqueTenue, ecrireLeRegistre, garderLaCoqueTenue, garderLeVehicule, perdreLeRafistolage, soignerLaCoque, vehiculeAPortee } from './coqueTenue';
 import { METIER, reparateurs, refusDuReparateur, repare } from './voyageEnMer/reparationDuGroupe';
 import { artisanDe, atelierDuGroupe, minutesDeLaReparation } from './voyageEnMer/reparationPermanente';
@@ -26,7 +27,8 @@ import type { Applique } from '../engine/faits';
 import { materielDeBord } from '../engine/feuDeCoque';
 import { jaugeDuCatalogue } from '../engine/jauges';
 import { applyOps } from '../engine/ops';
-import { entreeDeCompte, entreeDeGeste, entreeDeRefus, type EntreeDuJournal, type RaisonDuRefus, type SourceDuFait } from '../engine/journal';
+import { entreeDeCompte, entreeDeGeste, entreeDeRefus, type EntreeDuJournal, type SourceDuFait } from '../engine/journal';
+import { type RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { nomDe } from '../engine/nom';
 import { reparationsDeLaCoque } from '../engine/shipBuild';
 import {
@@ -41,7 +43,8 @@ import { DIFFICULTE_PAR_DEFAUT, libelleDeDifficulte, type Combatant, type LigneD
 import type { PlayerText } from '../i18n/playerText';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
-import { accueilDuMonde, pushStep } from './cascade';
+import { accueilDuMonde } from './sequenceOuverte';
+import { pushStep } from './cascade';
 import { MAIN_RENDUE } from './effets/marche';
 import type { Jeu, PosteDuBord } from './etat';
 import type { Get, Set } from './flowTypes';
@@ -60,26 +63,21 @@ import { type Suite } from './pendings/cloture';
 import { progresDeLEtape } from './progresEtendu';
 import { refusAQuai } from './portFlow';
 import { refuserGeste } from './refusVisible';
+import { type BandeAnnulable, buildBand } from './bandes';
 import {
-  type BandeAnnulable,
-  buildBand,
   choiceStep,
-  coutureStep,
-  dieStep,
-  groupeDUnSeul,
   idDansLaSequence,
   monoStep,
   openSequence,
-  participantsDuJet,
   sourceDeLaGraine,
-  testeurPrevu,
 } from './rollSeam';
+import { dieStep, coutureStep } from './etapesSansTest';
+import { groupeDUnSeul, participantsDuJet, testeurPrevu } from './jetDeGroupe';
 import { noteSeaLine } from './voyageEnMer/journal';
 import { fixerLesCritiquesDeLaCoque } from './voyageEnMer/coque';
 import { perdreLeTempsDuTrajet } from './voyageEnMer/jour';
 import { poursuivreApresLaReparation } from './voyageEnMer/journee';
 import { navigationDuNavire, estUnGrandNavire, shipCrewAssignments } from './shipCrew';
-import { membreDuBord, membresExposes, porteurDuPoste, shipboardSouls } from './registresDuBord';
 import { reparationMaritime } from '../engine/seaNavigation';
 import { SERVICE_CITE } from './worldMap';
 import { payerLesActions } from './combat/etapes';
@@ -331,8 +329,8 @@ function eprouverLAvarie(get: Get, set: Set, { test: { minutes, skill, character
 
 /** Le groupe paie `prix` à l'artisan ; `fait` : ses bourses l'ont couvert. EDOC 047 l.42-46 */
 function payerLArtisan(get: Get, set: Set, prix: Money): { fait: boolean; faits: Applique } {
-  const debits = payFromGroup(get, set, prix, { motif: 'navire' });
-  return debits ? { fait: true, faits: faitsDuMouvement(get(), debits, -1, { libelle: t('step.reparationDuVehicule') }) }
+  const paye = payFromGroup(get, set, prix, { motif: 'navire', source: { libelle: t('step.reparationDuVehicule') } });
+  return paye ? { fait: true, faits: paye.faits }
     : { fait: false, faits: [entreeDeRefus({ motif: 'bourseInsuffisante', cout: prix })] };
 }
 
@@ -758,8 +756,8 @@ export const TABLES = {
       const { done, total, echoue } = cible === undefined ? { done: result.success, total: 0, echoue: false }
         : progresDeLEtape(result, coque.reparationsEnCours?.[cle]?.dr ?? 0, cible, get().catalogue);
       const objet = nomDuCritique(cle, get().catalogue);
-      if (!done && cible !== undefined) noterLOuvrage(get, set, coque, cle, { dr: echoue ? 0 : total });
-      const avance: Applique = cible === undefined ? [] : [{ sorte: 'etendu', test: 'reparation', objet, cumul: echoue ? 0 : total, cible, ...(echoue ? { echoue: true } : {}) }];
+      if (!done && cible !== undefined) noterLOuvrage(get, set, coque, cle, { dr: total });
+      const avance: Applique = cible === undefined ? [] : [{ sorte: 'etendu', test: 'reparation', objet, cumul: total, cible, ...(echoue ? { echoue: true } : {}) }];
       if (step.meta?.auRound && !done) return { applique: [] };
       const applique = done ? [...avance, ...reparerLeCritique(get, set, coque, cle, { id: chef.id, nom: nomDe(chef) })] : avance;
       if (get().battle) return { applique: [...applique, ...payerLesActions(get, set, auteurs, step.meta?.source)] };

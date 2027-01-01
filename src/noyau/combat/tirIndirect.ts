@@ -1,12 +1,12 @@
 import type { Combatant, LigneDeModificateur, Weapon } from '../../engine/types';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
-import type { BattleState } from '../etat';
+import type { BattleState } from '../etatDeBataille';
 import { pointDeVueDe, type PointDeVue } from '../monde/lineOfSight';
 import { t } from '../../i18n';
 import { campOf } from '../../engine/relations';
 import { qualiteACapacite } from '../../engine/qualities/dispatch';
 import { ligneDeRegle, refDeRegle } from '../../engine/reglesChiffrees';
-import { attackTestOf } from '../../engine/combat';
+import { attackTestOf } from '../../engine/modeDeCombat';
 import { aidantsEligibles, peutTenter, soutienDe } from '../../engine/skills';
 
 /** Les observateurs du tir de `tireur` sur `cible` : ses alliés en état d'agir qui la voient (`voitLaCible`), hors des

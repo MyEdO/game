@@ -2,17 +2,19 @@
  * LES ARMES DESSINÉES, lues sur l'état (#2948) : les candidats d'apparence d'une arme tenue ou rangée, la main que
  * lui donne la seule attribution des mains, et les armes qu'une entité de scène déclare.
  */
+import { entreeDe } from './schemas/catalogue/catalogue';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
-import { armeDeDessin, armesDEntite, armesDuCombattant } from '../noyau/equipementDessine';
+import { armesDEntite, armesDuCombattant } from '../noyau/equipementDessine';
 import { apparencesCandidates, deciderApparencesDesArmes } from '../engine/items/apparence';
+import { isShieldItem } from '../engine/items/arme';
 import { emptyArmour } from '../engine/items/charge';
 import { hydratePoste } from '../engine/items/postes';
 import { itemFromGive } from '../engine/items/don';
 import { loadoutSetActive, loadoutSetSlot, weaponFromItem } from '../engine/items/lots';
-import { recomputeLoadout } from '../engine/items/armesDuPorteur';
+import { recomputeLoadout, mainsDesArmes } from '../engine/items/armesDuPorteur';
 import { spawnEnemy } from '../noyau/monde/spawn';
-import { creatures, findCreatureById, findTrappingById } from './index';
+import { creatures, findTrappingById } from './index';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
 import { setDataset } from './overrides';
 import type { Combatant, ItemInstance, Weapon } from '../engine/types';
@@ -42,10 +44,10 @@ describe('apparences d’objets des porteurs sans instance (#2948)', () => {
   it('le dessin conserve le bouclier né dans la campagne après édition de sa fiche', () => {
     const { objet, hero, narratif } = porteurDObjetDeCampagne(idsDeTest, 'hache_naine', { shield: true }, catalogueDuProcessus());
     expect(findTrappingById(objet.id)).toBeUndefined();
-    expect(armeDeDessin(armesDuCombattant(hero, catalogueDuProcessus()).tenues[0].arme, undefined, catalogueDuProcessus()).bouclier).toBe(true);
+    expect(isShieldItem(armesDuCombattant(hero, catalogueDuProcessus()).tenues[0].arme)).toBe(true);
     const apresEdition = objetDuNarratif({ ...narratif, objets: [{ ...objet, shield: undefined }] }, catalogueDuProcessus());
     expect(itemFromGive({ trappingId: objet.id }, idsDeTest, undefined, apresEdition, undefined, catalogueDuProcessus()).shield).toBeUndefined();
-    expect(armeDeDessin(armesDuCombattant(hero, catalogueDuProcessus()).tenues[0].arme, undefined, catalogueDuProcessus()).bouclier).toBe(true);
+    expect(isShieldItem(armesDuCombattant(hero, catalogueDuProcessus()).tenues[0].arme)).toBe(true);
   });
 
   it('le dessin conserve la forme racine née malgré une édition de shape et des formes proposées', () => {
@@ -59,7 +61,7 @@ describe('apparences d’objets des porteurs sans instance (#2948)', () => {
 
   it('sans choix d’auteur, les armes du trait sans clé apparence', () => {
     const armes = armesDEntite(findTrappingById, undefined, { traits }, catalogueDuProcessus());
-    expect(armes.map((w) => armeDeDessin(w, undefined, catalogueDuProcessus()))).toEqual(renderWeaponsFromTraits(traits, undefined, catalogueDuProcessus()).map((w) => armeDeDessin(w, undefined, catalogueDuProcessus())));
+    expect(armes.map((w) => apparencesCandidates(w, catalogueDuProcessus()))).toEqual(renderWeaponsFromTraits(traits, undefined, catalogueDuProcessus()).map((w) => apparencesCandidates(w, catalogueDuProcessus())));
     for (const arme of armes) expect(arme).not.toHaveProperty('appearance');
   });
 
@@ -77,7 +79,7 @@ describe('apparences d’objets des porteurs sans instance (#2948)', () => {
 
   it('le bouclier déclaré porte la variante choisie, puis sa racine', () => {
     const [bouclier] = armesDEntite(findTrappingById, undefined, { inventaire: { bouclier: false }, apparencesObjets: { bouclier: { id: 'bouclier_pointes' } } }, catalogueDuProcessus());
-    expect(armeDeDessin(bouclier, undefined, catalogueDuProcessus())).toMatchObject({ candidats: ['bouclier_pointes', 'rond'], bouclier: true });
+    expect([apparencesCandidates(bouclier, catalogueDuProcessus()), isShieldItem(bouclier)]).toEqual([['bouclier_pointes', 'rond'], true]);
   });
 
   it('le record porte son choix et la surcharge gagne par trapping', () => {
@@ -129,7 +131,7 @@ describe('armes dessinées — mains et candidats (#2948)', () => {
     const deuxMains = weaponFromItem(porte('zweihander'), undefined, undefined, undefined, catalogueDuProcessus());
     const autre = weaponFromItem(porte('dague'), undefined, undefined, undefined, catalogueDuProcessus());
     const dessin = armesDuCombattant(porteur({ weapons: [deuxMains, autre] }), catalogueDuProcessus());
-    expect(dessin.tenues.map((t) => [armeDeDessin(t.arme, undefined, catalogueDuProcessus()).candidats, t.hand, armeDeDessin(t.arme, undefined, catalogueDuProcessus()).hands])).toEqual([[['zweihander'], 'main', 2]]);
+    expect(dessin.tenues.map((t) => [apparencesCandidates(t.arme, catalogueDuProcessus()), t.hand, mainsDesArmes([t.arme], {}, catalogueDuProcessus()).tenues[0].mains])).toEqual([[['zweihander'], 'main', 2]]);
     expect(candidatsDe(dessin.rangees)).toEqual([['dague']]);
     const trois = armesDuCombattant(porteur({ weapons: [weaponFromItem(porte('arme-simple'), undefined, undefined, undefined, catalogueDuProcessus()), autre, weaponFromItem(porte('hache-de-lancer'), undefined, undefined, undefined, catalogueDuProcessus())] }), catalogueDuProcessus());
     expect(trois.tenues.map((t) => t.hand)).toEqual(['main']);
@@ -152,7 +154,7 @@ describe('armes dessinées — mains et candidats (#2948)', () => {
   });
 
   it('ignore une apparence non admise sur l’arme projetée', () => {
-    expect(armeDeDessin({ ...weaponFromItem(porte('arme-simple'), undefined, undefined, undefined, catalogueDuProcessus()), apparence: 'zweihander' }, undefined, catalogueDuProcessus()).candidats).toEqual(['epee']);
+    expect(apparencesCandidates({ ...weaponFromItem(porte('arme-simple'), undefined, undefined, undefined, catalogueDuProcessus()), apparence: 'zweihander' }, catalogueDuProcessus())).toEqual(['epee']);
   });
 });
 
@@ -163,8 +165,8 @@ describe('armes dessinées — armes rangées (#2948)', () => {
     recomputeLoadout(c, catalogueDuProcessus());
     return c;
   };
-  const tenues = (c: Combatant) => armesDuCombattant(c, catalogueDuProcessus()).tenues.map(({ arme }) => [arme.subType ?? arme.type, armeDeDessin(arme, undefined, catalogueDuProcessus()).bouclier]);
-  const rangees = (c: Combatant) => armesDuCombattant(c, catalogueDuProcessus()).rangees.map((w) => [w.subType ?? w.type, armeDeDessin(w, undefined, catalogueDuProcessus()).bouclier]);
+  const tenues = (c: Combatant) => armesDuCombattant(c, catalogueDuProcessus()).tenues.map(({ arme }) => [arme.subType ?? arme.type, isShieldItem(arme)]);
+  const rangees = (c: Combatant) => armesDuCombattant(c, catalogueDuProcessus()).rangees.map((w) => [w.subType ?? w.type, isShieldItem(w)]);
 
   it('deux sets : l’épée et le bouclier tenus, l’arc rangé ; le set change, les rôles s’inversent', () => {
     const c = heros('arme-simple', 'bouclier', 'arc');
@@ -183,8 +185,8 @@ describe('armes dessinées — armes rangées (#2948)', () => {
     loadoutSetSlot(c, lo.id, 'secondaire', 'dague', catalogueDuProcessus());
     recomputeLoadout(c, catalogueDuProcessus());
     const { tenues: tenus, rangees: ranges } = armesDuCombattant(c, catalogueDuProcessus());
-    expect(tenus.map(({ arme }) => [arme.subType, armeDeDessin(arme, undefined, catalogueDuProcessus()).hands])).toEqual([['deux-mains', 2]]);
-    expect(ranges.map((w) => [w.subType, armeDeDessin(w, undefined, catalogueDuProcessus()).hands])).toEqual([['base', 1]]);
+    expect(tenus.map(({ arme }) => [arme.subType, mainsDesArmes([arme], {}, catalogueDuProcessus()).tenues[0].mains])).toEqual([['deux-mains', 2]]);
+    expect(ranges.map((w) => [w.subType, mainsDesArmes([w], {}, catalogueDuProcessus()).tenues[0].mains])).toEqual([['base', 1]]);
   });
 
   it('une baliste équipée (AA 78 l.45) n’entre dans aucun set : ni tenue, ni rangée', () => {
@@ -204,6 +206,6 @@ describe('armes dessinées — armes rangées (#2948)', () => {
   });
 
   it('un statbloc sans set n’a aucune arme rangée', () => {
-    expect(armesDuCombattant(spawnEnemy({ presetCreature: findCreatureById('orc')!, presetId: 'orc' }, 'orc-3', { x: 0, y: 0 }, sourceDeLaGraine), catalogueDuProcessus()).rangees).toEqual([]);
+    expect(armesDuCombattant(spawnEnemy({ presetCreature: entreeDe('creatures', 'orc', catalogueDuProcessus())!, presetId: 'orc' }, 'orc-3', { x: 0, y: 0 }, sourceDeLaGraine), catalogueDuProcessus()).rangees).toEqual([]);
   });
 });

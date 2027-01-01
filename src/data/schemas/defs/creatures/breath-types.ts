@@ -6,20 +6,23 @@
 import { z } from 'zod';
 import { document } from '../../grammaire/document';
 import { idDe, ref } from '../../grammaire/ref';
-import { flowSchema } from '../../grammaire/mecanique/opsRecursives';
+import { flowSchema } from '../../grammaire/mecanique/declarationsRecursives';
 import { noeudTest } from '../../grammaire/mecanique/tests';
 import { armourBypassSchema } from '../../grammaire/mecanique/valeursDOp';
+import { formulaSchema } from '../../grammaire/valeurs/formules';
 
 export const file = 'breath-types.json';
 export const famille = 'entite';
 
 /** Champs qu'une variante de `breath-types.json` republie. CRB 115 l.41-50 ; #7377 */
-export const VARIANT_RESOLVED_FIELDS = ['source', 'bypass', 'etat', 'trancheDeBlessures', 'suffocation', 'effects'] as const;
+export const VARIANT_RESOLVED_FIELDS = ['source', 'damage', 'bypass', 'etat', 'trancheDeBlessures', 'suffocation', 'effects'] as const;
 
 const doc = document(
   'breath-types',
   famille,
   {
+    /** CRB 115 l.43-47 */
+    damage: formulaSchema.optional(),
     /** LDB 85 l.326-328 */
     bypass: armourBypassSchema.optional(),
     /** LDB 85 l.324, l.326-328 */
@@ -43,6 +46,7 @@ const doc = document(
     rendu: ref('rendu'),
   },
   {
+    damage: { label: 'Dégâts', hint: 'Les Dégâts d’un Souffle de ce Type dont le Trait ne porte aucun Indice' },
     bypass: { label: 'PA ignorés', hint: 'Les Points d’Armure de la cible que le Souffle ignore : un nombre, ou une matière' },
     etat: { label: 'État infligé', hint: 'L’État que gagnent les cibles touchées' },
     trancheDeBlessures: { label: 'Tranche de Blessures', hint: 'Les cibles gagnent l’État pour chaque tranche de ce nombre de Blessures subies (minimum 1)' },
@@ -58,7 +62,6 @@ const doc = document(
   {
     codex: {
       exempt: {
-        kind: 'vocabulaire-app-interne',
         raison:
           'Type de Souffle : paramètre du Trait Souffle, dont la fiche porte la règle de chaque Type (LDB 85 l.322-329) — aucune fiche autonome.',
       },
@@ -72,4 +75,3 @@ export const schema = doc.schema;
 export const meta = doc.meta;
 
 export const exposition = doc.exposition;
-export const cles = doc.cles;

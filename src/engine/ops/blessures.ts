@@ -20,7 +20,9 @@ import { paIgnoresParLaTouche } from '../items/armure';
 import { membrePerdu } from '../bras';
 import { woundsFromHit } from '../woundsCalc';
 import { type Applique, faitDeChute, faitDeMartyr, nomDeSource, sourceDuLot } from '../faits';
-import { effectiveArmourAt } from '../characteristics';
+import {
+  effectiveArmourAt,
+} from '../characteristics';
 import { LOCALISATIONS_DE_COUP, membreDeLAttaque } from '../localisations';
 import { bypassedAP } from '../armourBypass';
 import { degatsAttenues, estDeFeu, paContreLesTypes, typesDuSort } from '../typesDeDegats';
@@ -29,24 +31,19 @@ import { isStructure } from '../structures';
 import { consommerLAmorti } from './passifs';
 import { blessuresDExposition, releverBlessuresDExposition } from '../passifsDePrivation';
 import { applyHealWounds, soinMagiqueOperant } from '../healing';
+import { LEG, type SequelleNeuve, abregerLaFracture, plaieDAmputation, poserDesSequellesPassageres, poserLesSequelles, opsDuPorteur } from '../trauma';
 import {
-  LEG,
-  type SequelleNeuve,
-  abregerLaFracture,
   consolidateAmputations,
   cureCriticalWounds,
   echeanceTombee,
   estPlaieAmputation,
   guerirLaSequelle,
-  opsDuPorteur,
   permanentAmputations,
-  plaieDAmputation,
-  poserDesSequellesPassageres,
-  poserLesSequelles,
   receiveMedicalAid,
   traumaById,
-} from '../trauma';
-import { loseWounds, releaseConditionLocks } from '../conditions';
+} from '../evolutionDesTraumas';
+import { loseWounds } from '../conditions';
+import { releaseConditionLocks } from '../poseDesEtats';
 import { causeDuDecesDe, constaterDeces, fateSaveOrDie, minutesDuCorpsPerdu, releverDesMorts } from '../fortune';
 import { ouvrageAAmeliorer, ouvrageAmeliore } from '../activities';
 import { leverLesPertesLocalisees } from '../disease';

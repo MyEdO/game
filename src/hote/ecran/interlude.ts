@@ -16,9 +16,9 @@ import {
 } from '../../noyau/index';
 import type { Catalogue, LieuDInterlude, Jeu } from '../../noyau/index';
 import { pluriel, t } from '../../i18n';
-import type { Projection } from '../projection';
+import type { Projection } from '../formesDeLaProjection';
 import { apercuDuRenvoyable } from '../ficheDePnj';
-import { trahison } from '../fiche';
+import { trahison } from '../pagesDeLaFiche';
 import { avecCout, CHOIX_EN_BOUTONS, jauge, ligne, puce, boutonDeGeste, boutonDuNoyau, formulaireDuNoyau, puceDeBourse, saisieDeValeurs } from '../elements';
 import type { Bouton, Choix, Element, Entite, Formulaire, LieuDuGeste } from '../elements';
 import { domaineSurPlace } from './carte';

@@ -3,7 +3,14 @@ import { describe, expect, it } from 'vitest';
 import { composer, type Composition } from '../data/schemas/catalogue/catalogue';
 import { AUX_ARMES_DE_TEST, REGLES_DES_FLUX, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { blesseDeTest, FICHE_DE_TEST, type SurchargeDeCombattant } from './combattantDeTest.testkit';
-import { applyZeroWounds, hasCondition, isOutOfAction, loseWounds, sourceDeLEtat, tickDeath, usesSuddenDeath, projeterLesEtats } from './conditions';
+import {
+  applyZeroWounds,
+  hasCondition,
+  loseWounds,
+  projeterLesEtats,
+  tickDeath,
+} from './conditions';
+import { isOutOfAction, sourceDeLEtat, usesSuddenDeath, basculerHorsDeCombat } from './poseDesEtats';
 import { faitsDe, type Applique } from './faits';
 
 const source = { book: 'livre-de-base', page: 1 };
@@ -13,8 +20,8 @@ const livre = {
     id, type: 'etats' as const, label: id, nonCumulable: id !== 'hemorragique', marqueCouleur: '#6a6a90', source,
   })),
   'talents.json': [
-    { id: 'protection', type: 'talents', label: 'Protection de test', max: 1, test: null, source, combat: { exclutMortSubite: true } },
-    { id: 'chanceux', type: 'talents', label: 'Sans protection', max: 1, test: null, source },
+    { id: 'protection', type: 'talents', label: 'Protection de test', max: 1, source, combat: { exclutMortSubite: true } },
+    { id: 'chanceux', type: 'talents', label: 'Sans protection', max: 1, source },
   ],
 } satisfies LivreDeTest;
 
@@ -52,6 +59,14 @@ describe.each([
     projeterLesEtats(h, [...h.conditions, { id: 'hemorragique', value: 1 }]);
     loseWounds(h, 3, 'e', [], null, cat);
     expect([h.wounds.current, hasCondition(h, 'inconscient', cat)]).toEqual([0, saignement]);
+  });
+
+  it('qui s’évanouit d’être resté à zéro garde l’auteur de sa chute', () => {
+    const cat = catalogue(coeur, aa);
+    const h = heros();
+    loseWounds(h, 3, 'e', [], null, cat);
+    basculerHorsDeCombat(h, null, () => projeterLesEtats(h, [...h.conditions, { id: 'inconscient', value: 1 }]), cat);
+    expect([isOutOfAction(h, cat), h.misHorsDeCombatPar]).toEqual([true, 'e']);
   });
 
   it('le figurant sort dès zéro sous le CRB ou Aux Armes, le LDB attend le dépassement ; l’auteur de la perte est retenu dès zéro (#5578)', () => {

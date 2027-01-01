@@ -18,7 +18,8 @@ import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testk
 import { terrainDeTest } from './monde/sceneCatalogue.testkit';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { desEnSuite } from '../engine/dice.testkit';
-import { attackModifiers, type RollBreakdown } from '../engine/combat';
+import { attackModifiers } from '../engine/modificateursDAttaque';
+import { type RollBreakdown } from '../engine/modeDeCombat';
 import { refDeRegle } from '../engine/reglesChiffrees';
 import { composer, type Catalogue, type Composition } from '../data/schemas/catalogue/catalogue';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
@@ -120,7 +121,7 @@ describe('eclairageDeLaCase — la primitive (catalogue de fixture)', () => {
 const avecPorteurs = (composition: Composition) => catalogueAvec({
   'terrains.json': [terrainDeTest('pelouse-du-banc')],
   'traits.json': [{ id: 'yeux-du-banc', type: 'traits', label: 'Yeux du banc', source: { book: 'livre-de-base', page: 1 }, passive: [{ op: 'grantTalent', talent: { id: 'nyctalope-du-banc' } }] }],
-  'talents.json': [{ id: 'nyctalope-du-banc', type: 'talents', label: 'Nyctalope du banc', source: { book: 'livre-de-base', page: 1 }, max: 1, test: null, specs: [], passive: [{ op: 'visionNocturne', rangeM: 20, extensionM: 20 }] }],
+  'talents.json': [{ id: 'nyctalope-du-banc', type: 'talents', label: 'Nyctalope du banc', source: { book: 'livre-de-base', page: 1 }, max: 1, specs: [], passive: [{ op: 'visionNocturne', rangeM: 20, extensionM: 20 }] }],
 }, composition);
 const CAT_4E = avecPorteurs({ regles: {} });
 const CAT_5E = avecPorteurs({ regles: {}, coeur: '5e' });
@@ -172,7 +173,7 @@ describe('l’éclairage de la cible à l’attaque, par la production, aux deux
 
   it('la lanterne en main éclaire la cible de son halo : plus aucune ligne dans les ténèbres (LDB 74 l.58)', () => {
     const lanterne = { uid: 'l', trappingId: 'lanterne-du-banc', equipped: true, passive: [{ op: 'light' as const, radiusM: 20 }] };
-    const porteur = mk('t', 5, { camp: 'groupe', weapons: [ARC], items: [lanterne] as Combatant['items'] });
+    const porteur = mk('t', 5, { camp: 'groupe', weapons: [ARC], items: [lanterne] as unknown as Combatant['items'] });
     const { env } = attackEnv(etat(CAT_4E, [porteur, cibleAuContact], scene('tenebres')), porteur, cibleAuContact, EPEE);
     expect(env.filter((l) => l.ref?.id === 'cible-dissimulee')).toEqual([]);
   });

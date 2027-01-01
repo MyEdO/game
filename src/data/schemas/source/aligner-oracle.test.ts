@@ -6,11 +6,10 @@
 // `judge` compris, lu par son lecteur (#5573 : jamais le `Source/` vivant) ; les forges `Fs` et `Fb`
 // (11, 12) sont des INVARIANTS du corpus, joués par la porte du Source.
 import { describe, it, expect } from 'vitest';
-import {
-  type Alignement, type ChapitreParse, type Section, type Unite,
-  aligner, estDeContenu, estErreur, estLigneDeTable, estSeparateur, fragmentBlocs, parseChapitre, parseTable, unitesDe, unitesDuBloc,
-  unitesDuTexte,
-} from './decoupe.ts';
+import { type Alignement, type Unite, aligner, estDeContenu, unitesDuTexte } from './decoupe/unites.ts';
+import { type ChapitreParse, type Section, estLigneDeTable } from './decoupe/bloc.ts';
+import { estErreur, fragmentBlocs, parseChapitre, unitesDe, unitesDuBloc } from './decoupe/chapitre.ts';
+import { estSeparateur, parseTable } from './decoupe/table.ts';
 // @ts-expect-error - dérivation ESM JS (pas de types) — même convention que `vitest.config.ts`
 import { PRESENTE_AU_LIVRE, contenueNonProposee, judge } from '../../../../scripts/source/derive-decoupes.mjs';
 import type { LecteurDeLivres } from '../../../../scripts/source/lieux.mjs';

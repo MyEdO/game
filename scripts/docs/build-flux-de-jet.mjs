@@ -231,8 +231,8 @@ Pour ajouter une étape de Test, un choix ou une conséquence :
    \`requireSL\` le seuil de DR exigé. Modèles : \`etapeDeFrenesie\` (\`${site('src/noyau/combat/etapes.ts', 'etapeDeFrenesie').site}\`) et l'étape
    \`liberation\` du verbe \`seRemettre\` (\`${site('src/noyau/combat/gestes/tour.ts', 'seRemettre').site}\`).
 2. **L'opposition** se fige à l'ouverture dans \`meta.opposed\` (\`OpposedFreeze\`, \`${site('src/noyau/pendings/gels.ts', 'OpposedFreeze').site}\`),
-   \`defenderMustWin\` compris quand le jeteur doit l'emporter. \`oppositionDeLEtape\` (\`${site('src/noyau/cascade.ts', 'oppositionDeLEtape').site}\`) la
-   résout contre le jet de l'étape par \`resoudreOppositionDeCascade\` (\`${site('src/noyau/cascade.ts', 'resoudreOppositionDeCascade').site}\`). Modèle :
+   \`defenderMustWin\` compris quand le jeteur doit l'emporter. \`oppositionDeLEtape\` (\`${site('src/noyau/jetDeLEtape.ts', 'oppositionDeLEtape').site}\`) la
+   résout contre le jet de l'étape par \`resoudreOppositionDeCascade\` (\`${site('src/noyau/jetDeLEtape.ts', 'resoudreOppositionDeCascade').site}\`). Modèle :
    l'étape \`liberation\` de \`seRemettre\`.
 3. **Un Test « de X ou de Y »** est une étape de groupe : \`monoStep\` avec \`groupe\` et \`test\` à plusieurs voies
    (\`VoieDuTest\`, \`${site('src/engine/skills.ts', 'VoieDuTest').site}\`). Les joueurs en règlent la voie par le réglage \`cascade.voie\`
@@ -245,7 +245,7 @@ Pour ajouter une étape de Test, un choix ou une conséquence :
    \`pushMono\`, \`pushChoice\` et \`pushBand\` (\`${site('src/noyau/rollSeam.ts', 'pushBand').site}\`) posent le but \`combat\` en dur : ils
    servent seulement à ajouter une étape à une cascade de combat en cours.
 6. **La conséquence** est un applier keyé par le genre de l'étape : le genre se déclare à \`GENRES_D_ETAPE\`
-   (\`${site('src/noyau/combat/registre.ts', 'GENRES_D_ETAPE').site}\`) et son corps à \`TABLES.appliers\` (\`${site('src/noyau/combat/registre.ts', 'TABLES').site}\`) du module ; la cascade
+   (\`${site('src/noyau/avanceeDuTrajet.ts', 'GENRES_D_ETAPE').site}\`) et son corps à \`TABLES.appliers\` (\`${site('src/noyau/combat/registre.ts', 'TABLES').site}\`) du module ; la cascade
    l'appelle par genre (\`applierDe\`, \`${site('src/noyau/cascade.ts', 'applierDe').site}\`). Modèle : \`appliquerLaFrenesie\`
    (\`${site('src/noyau/combat/etapes.ts', 'appliquerLaFrenesie').site}\`).
 7. **Un réglage de l'étape** (la voie, les participants, l'issue…) se déclare à plat sous \`REGLAGES_DU_JET.cascade\`,
@@ -274,7 +274,7 @@ jet du flux tombe d'abord puis il est forcé ; aucune modale ne compose ce geste
 Un Test opposé résout l'opposition entre les deux jets. Vérifier au Source quelles influences sont ouvertes,
 puis laisser le flux exposer les côtés surfaçables. Dans un flux à opposant préjeté, conserver son jet figé
 et réévaluer l'opposition après chaque influence sur le jet actif : \`opposedCascadeRoll\` et
-\`drDuJetDeCascade\` (\`src/noyau/cascade.ts\`).
+\`drDuJetDeCascade\` (\`src/noyau/jetDeLEtape.ts\`).
 
 ## 4. Projection et gestes des hôtes
 
@@ -283,7 +283,7 @@ Le noyau fournit l'ouverture et le refus des gestes par \`fermeturesDeLaFenetre\
 chaque hôte rend (\`fenetre.gestes\`) :
 la disponibilité des verbes reste dans le noyau. Pour une évolution de la projection, vérifier le parcours
 par les gestes de l'hôte. Pour une recette d'écran, suivre la
-[règle des maquettes](../.claude/rules/maquettes.md).
+[règle des écrans](../.claude/rules/maquettes.md).
 
 ### Libellés
 

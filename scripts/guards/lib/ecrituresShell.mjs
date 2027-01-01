@@ -1,17 +1,7 @@
-import {
-  affectationPowerShell,
-  basenameExecutable,
-  CHANGEMENTS_DE_REPERTOIRE,
-  cheminsDe,
-  cibleDeLaCommande,
-  ciblesDeRedirectionAvecProvenance,
-  gitSubcommand,
-  jetonNu,
-  pipelinesDeJetons,
-  sansRedirections,
-  texteDuSegment,
-  versCheminNatif,
-} from './commandeShell.mjs'
+import { affectationPowerShell, pipelinesDeJetons, sansRedirections, texteDuSegment } from './commandeShell.mjs'
+import { CHANGEMENTS_DE_REPERTOIRE, cheminsDe, cibleDeLaCommande, ciblesDeRedirectionAvecProvenance, versCheminNatif } from './cibleDeCommande.mjs'
+import { gitSubcommand } from './commandeGit.mjs'
+import { basenameExecutable, jetonNu } from './enrobeursDeCommande.mjs'
 import { readFileSync } from 'node:fs'
 import { VARIABLES_AMORCEES, ciblesDEcritureJS, repertoireTemporaire } from './ecrituresFichiers.mjs'
 

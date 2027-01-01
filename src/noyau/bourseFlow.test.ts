@@ -16,17 +16,18 @@ import {
   drainGroup,
   faitsDuMouvement,
 } from './bourseFlow';
+import { SOURCE_DE_TEST } from './bourse.testkit';
 import { entreeDeFait } from '../engine/faits';
 import { campOf } from '../engine/relations';
 import { bourseInstanceOf, ensureBourse, bourseOf } from '../engine/bourse';
-import { evalCondition } from '../engine/flowCore';
+import { evalCondition } from '../engine/conditionsDuFlux';
 import type { Combatant } from '../engine/types';
 import type { JeuDuNoyau } from './machinerieDuNoyau';
 import type { Get, Set } from './flowTypes';
 import { subtract, type Money } from '../engine/money';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
-import { etatInitialDuJeu } from './etat';
 import { fixtureText } from '../i18n/fixtureText';
+import { etatInitialDuJeu } from './etatInitial';
 
 const { compagnies, compagnieDuGroupe, detenus } = etatInitialDuJeu();
 
@@ -56,6 +57,9 @@ function makeHero(id: string): Combatant {
 
 const M = (gold: number, silver: number, brass: number): Money => ({ gold, silver, brass });
 
+/** Le fait d'argent de `valeur` sous de cuivre à la bourse de `heros`. */
+const argentDe = (heros: Combatant, valeur: number) => entreeDeFait(heros, { genre: 'argent', cible: heros.id, camp: campOf(heros), valeur }, SOURCE_DE_TEST);
+
 describe('bourseFlow — bourse PERSONNELLE par héros (#531 SOCLE POSSESSIONS §8)', () => {
   it('un héros neuf n’a pas de Bourse ; bourseOf renvoie 0', () => {
     const hero = makeHero('h1');
@@ -77,7 +81,7 @@ describe('bourseFlow — bourse PERSONNELLE par héros (#531 SOCLE POSSESSIONS �
   it('creditBourse crédite la Bourse d’UN héros (crée l’instance au passage)', () => {
     const hero = makeHero('h1');
     const { get, set } = makeHarness([hero]);
-    creditBourse(get, set, 'h1', M(0, 5, 0));
+    expect(creditBourse(get, set, 'h1', M(0, 5, 0), SOURCE_DE_TEST)).toEqual([argentDe(get().party[0], 60)]);
     expect(bourseInstanceOf(get().party[0])?.label).toBe('Bourse de la partie');
     expect(bourseOf(get().party[0])).toEqual(M(0, 5, 0));
   });
@@ -86,9 +90,9 @@ describe('bourseFlow — bourse PERSONNELLE par héros (#531 SOCLE POSSESSIONS �
     const hero = ensureBourse(makeHero('h1'), idsDeTest, CAT);
     bourseInstanceOf(hero)!.money = M(0, 5, 0);
     const { get, set } = makeHarness([hero]);
-    expect(debitBourse(get, set, 'h1', M(0, 3, 0), { motif: 'achat' })).toBe(true);
+    expect(debitBourse(get, set, 'h1', M(0, 3, 0), { motif: 'achat', source: SOURCE_DE_TEST })).toEqual([argentDe(get().party[0], -36)]);
     expect(bourseOf(get().party[0])).toEqual(M(0, 2, 0));
-    expect(debitBourse(get, set, 'h1', M(0, 10, 0), { motif: 'achat' })).toBe(false);
+    expect(debitBourse(get, set, 'h1', M(0, 10, 0), { motif: 'achat', source: SOURCE_DE_TEST })).toBeNull();
     expect(bourseOf(get().party[0])).toEqual(M(0, 2, 0)); // inchangé
   });
 
@@ -105,12 +109,13 @@ describe('bourseFlow — bourse PERSONNELLE par héros (#531 SOCLE POSSESSIONS �
       const a = ensureBourse(makeHero('a'), idsDeTest, CAT); bourseInstanceOf(a)!.money = M(0, 10, 0);
       const b = ensureBourse(makeHero('b'), idsDeTest, CAT); bourseInstanceOf(b)!.money = M(0, 20, 0);
       const { get, set } = makeHarness([a, b]);
-      const ok = payWithAllocation(get, set, {
+      const faits = payWithAllocation(get, set, {
         debits: { a: M(0, 5, 0), b: M(0, 10, 0) },
         motif: 'achat',
+        source: SOURCE_DE_TEST,
         beneficiaires: { a: M(0, 15, 0) },
       });
-      expect(ok).toBe(true);
+      expect(faits).toEqual([argentDe(get().party[0], -60), argentDe(get().party[1], -120)]);
       expect(bourseOf(get().party[0])).toEqual(M(0, 5, 0));
       expect(bourseOf(get().party[1])).toEqual(M(0, 10, 0));
     });
@@ -119,8 +124,8 @@ describe('bourseFlow — bourse PERSONNELLE par héros (#531 SOCLE POSSESSIONS �
       const a = ensureBourse(makeHero('a'), idsDeTest, CAT); bourseInstanceOf(a)!.money = M(0, 10, 0);
       const b = ensureBourse(makeHero('b'), idsDeTest, CAT); bourseInstanceOf(b)!.money = M(0, 2, 0);
       const { get, set } = makeHarness([a, b]);
-      const ok = payWithAllocation(get, set, { debits: { a: M(0, 5, 0), b: M(0, 10, 0) }, motif: 'achat' });
-      expect(ok).toBe(false);
+      const faits = payWithAllocation(get, set, { debits: { a: M(0, 5, 0), b: M(0, 10, 0) }, motif: 'achat', source: SOURCE_DE_TEST });
+      expect(faits).toBeNull();
       expect(bourseOf(get().party[0])).toEqual(M(0, 10, 0)); // A INTACT malgré sa solvabilité
       expect(bourseOf(get().party[1])).toEqual(M(0, 2, 0));
     });
@@ -134,8 +139,11 @@ describe('bourseFlow — bourse PERSONNELLE par héros (#531 SOCLE POSSESSIONS �
       const { get, set } = makeHarness([a, b, c]);
       const before = partyMoneyTotal(get); // 96 sc = M(0,8,0)
       const cost = M(0, 6, 0);              // 72 sc
-      const debits = payFromGroup(get, set, cost, { motif: 'passage' });
-      expect(debits, 'l’allocation débitée, payeur par payeur').toEqual({ a: M(0, 4, 0), c: M(0, 2, 0) });
+      const paye = payFromGroup(get, set, cost, { motif: 'passage', source: SOURCE_DE_TEST });
+      expect(paye, 'l’allocation débitée, payeur par payeur').toEqual({
+        sommes: { a: M(0, 4, 0), c: M(0, 2, 0) },
+        faits: [argentDe(get().party[0], -48), argentDe(get().party[2], -24)],
+      });
       // 24 sc par tête ; la part de b, sans le sou, est couverte par a.
       expect(bourseOf(get().party[0])).toEqual(M(0, 1, 0)); // a : 60 − 48 = 12 sc
       expect(bourseOf(get().party[1])).toEqual(M(0, 0, 0)); // b (jamais de bourse créée)
@@ -151,7 +159,7 @@ describe('bourseFlow — bourse PERSONNELLE par héros (#531 SOCLE POSSESSIONS �
       const heros = ['a', 'b'].map((id) => { const h = ensureBourse(makeHero(id), idsDeTest, CAT); bourseInstanceOf(h)!.money = M(0, 5, 0); return h; });
       const { get, set } = makeHarness(heros);
       const cout = Object.values(beneficiaires).reduce((n, m) => n + m.silver, 0);
-      expect(payFromGroup(get, set, M(0, cout, 0), { motif: 'soins', beneficiaires })).toEqual(paye);
+      expect(payFromGroup(get, set, M(0, cout, 0), { motif: 'soins', beneficiaires, source: SOURCE_DE_TEST })?.sommes).toEqual(paye);
     });
 
     it('total insuffisant → null, AUCUNE bourse débitée', () => {
@@ -159,8 +167,8 @@ describe('bourseFlow — bourse PERSONNELLE par héros (#531 SOCLE POSSESSIONS �
       const b = makeHero('b');                                                        // 0 sc
       const c = ensureBourse(makeHero('c'), idsDeTest, CAT); bourseInstanceOf(c)!.money = M(0, 1, 0); // 12 sc
       const { get, set } = makeHarness([a, b, c]);                                    // total 36 sc
-      const debits = payFromGroup(get, set, M(0, 5, 0), { motif: 'cargaison' });    // 60 sc > 36
-      expect(debits).toBeNull();
+      const paye = payFromGroup(get, set, M(0, 5, 0), { motif: 'cargaison', source: SOURCE_DE_TEST });    // 60 sc > 36
+      expect(paye).toBeNull();
       expect(bourseOf(get().party[0])).toEqual(M(0, 2, 0)); // intact
       expect(bourseOf(get().party[1])).toEqual(M(0, 0, 0));
       expect(bourseOf(get().party[2])).toEqual(M(0, 1, 0)); // intact
@@ -171,7 +179,7 @@ describe('bourseFlow — bourse PERSONNELLE par héros (#531 SOCLE POSSESSIONS �
     it('3 héros, 10 sous : chacun 3, le doyen (1er) prend le reste (1)', () => {
       const heroes = [makeHero('a'), makeHero('b'), makeHero('c')];
       const { get, set } = makeHarness(heroes);
-      distributeCredit(get, set, M(0, 0, 10));
+      expect(distributeCredit(get, set, M(0, 0, 10), SOURCE_DE_TEST)).toEqual([4, 3, 3].map((sous, i) => argentDe(get().party[i], sous)));
       expect(bourseOf(get().party[0])).toEqual(M(0, 0, 4)); // doyen : 3 + reste 1
       expect(bourseOf(get().party[1])).toEqual(M(0, 0, 3));
       expect(bourseOf(get().party[2])).toEqual(M(0, 0, 3));
@@ -180,7 +188,7 @@ describe('bourseFlow — bourse PERSONNELLE par héros (#531 SOCLE POSSESSIONS �
     it('allocation explicite : répartit exactement comme fourni', () => {
       const heroes = [makeHero('a'), makeHero('b')];
       const { get, set } = makeHarness(heroes);
-      distributeCredit(get, set, M(0, 0, 0), soloPayer('b', M(1, 0, 0)));
+      distributeCredit(get, set, M(0, 0, 0), SOURCE_DE_TEST, soloPayer('b', M(1, 0, 0)));
       expect(bourseOf(get().party[0])).toEqual(M(0, 0, 0));
       expect(bourseOf(get().party[1])).toEqual(M(1, 0, 0));
     });
@@ -218,7 +226,7 @@ describe('bourseFlow — bourse PERSONNELLE par héros (#531 SOCLE POSSESSIONS �
       const a = ensureBourse(makeHero('a'), idsDeTest, CAT); bourseInstanceOf(a)!.money = M(0, 2, 0); // 24 sc
       const b = ensureBourse(makeHero('b'), idsDeTest, CAT); bourseInstanceOf(b)!.money = M(0, 1, 0); // 12 sc
       const { get, set } = makeHarness([a, b]); // total 36 sc
-      drainGroup(get, set, M(0, 5, 0)); // 60 sc > 36
+      expect(drainGroup(get, set, M(0, 5, 0), SOURCE_DE_TEST)).toEqual([argentDe(get().party[0], -24), argentDe(get().party[1], -12)]); // 60 sc > 36
       expect(bourseOf(get().party[0])).toEqual(M(0, 0, 0));
       expect(bourseOf(get().party[1])).toEqual(M(0, 0, 0));
     });
@@ -227,7 +235,7 @@ describe('bourseFlow — bourse PERSONNELLE par héros (#531 SOCLE POSSESSIONS �
       const a = ensureBourse(makeHero('a'), idsDeTest, CAT); bourseInstanceOf(a)!.money = M(0, 5, 0); // 60 sc
       const b = ensureBourse(makeHero('b'), idsDeTest, CAT); bourseInstanceOf(b)!.money = M(0, 3, 0); // 36 sc
       const { get, set } = makeHarness([a, b]);
-      drainGroup(get, set, M(0, 6, 0)); // 72 sc
+      expect(drainGroup(get, set, M(0, 6, 0), SOURCE_DE_TEST)).toEqual([argentDe(get().party[0], -36), argentDe(get().party[1], -36)]); // 72 sc
       expect(bourseOf(get().party[0])).toEqual(M(0, 2, 0)); // 60 − 36 = 24 sc
       expect(bourseOf(get().party[1])).toEqual(M(0, 0, 0));
     });

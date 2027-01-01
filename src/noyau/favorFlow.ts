@@ -3,7 +3,8 @@
  * Faveur due au mécène d'une colonie se pose par l'op `faveurAcquise` à `mecene` (`courtiserUnMecene`), et la rompre
  * efface le mécène. LDB 23 l.118, l.137-149 ; LDB 22 l.10-12 ; Lustria 86 l.38
  */
-import type { EntreeDuJournal, RaisonDuRefus } from '../engine/journal';
+import type { EntreeDuJournal } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { entreeDeFait } from '../engine/faits';
 import { campOf } from '../engine/relations';
 import { premierNiveau } from '../data/schemas/catalogue/porteurs';
@@ -19,6 +20,7 @@ import { refusDAcquitterUneFaveur } from './verdictsDInterlude/composition';
 import { modeleDe } from '../engine/modeleDeProgression';
 import { actorStatus } from '../engine/social';
 import { conclureLActiviteDeLEdition } from './interlude/pratique';
+import { enGardantSonStatut } from '../engine/trainDeVie';
 import { noterALInterlude } from './opsDIntermede';
 import { nomDe, nomOuAbsence } from '../engine/nom';
 import { ecrireAuLieu } from './etatsDesLieux';
@@ -138,7 +140,7 @@ export function breakFavor(get: Get, set: Set, heroId: string, favorId: string):
     return void get().ecrireAuJournal({ ...rompue, statut: actorStatus(h, get().catalogue) });
   }
   const avant = h.careerLevel ?? 1;
-  if (rule('faveur-rumeur-se-repand')) h.careerLevel = Math.max((premierNiveau(h.career ?? '', get().catalogue)?.niveau ?? 1) - 1, avant - 1);
+  if (rule('faveur-rumeur-se-repand')) enGardantSonStatut(h, () => { h.careerLevel = Math.max((premierNiveau(h.career ?? '', get().catalogue)?.niveau ?? 1) - 1, avant - 1); }, get().catalogue);
   set(touchActors(get()));
   get().ecrireAuJournal(rompue);
   const niveau = h.careerLevel ?? 1;

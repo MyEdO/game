@@ -1,6 +1,5 @@
 /** Les catégories du Codex : la route, la mer, le calendrier et la bataille de masse. */
 
-import { AXES_DU_CIEL, cielPose, libelleDuCiel, ligneDAttaqueDuCiel } from '../../../engine/ciel';
 import {
   type Catalogue,
   type EntreeDuDataset,
@@ -10,6 +9,7 @@ import {
   libelleDe,
   regle,
 } from '../../../data/schemas/catalogue/catalogue';
+import { AXES_DU_CIEL, cielPose, libelleDuCiel, ligneDAttaqueDuCiel } from '../../../engine/ciel';
 import {
   type CodexCategorySpec,
   type CodexRow,
@@ -46,8 +46,8 @@ import { timePhrase } from '../mots/conditions';
 import { file as fichierBataille } from '../../../data/schemas/defs/combat/mass-battle';
 import { progressionModeSchema } from '../../../data/schemas/defs/mer/naval-progression';
 import { file as fichierNavigationMaritime } from '../../../data/schemas/defs/mer/sea-navigation';
+import { composeRollLabel } from '../../libellesDeJet';
 import { directionDeLaRoseSchema } from '../../../data/schemas/grammaire/ventDeNavigation';
-import { composeRollLabel } from '../../rollSeam';
 import { file as fichierPerilsMaritimes } from '../../../data/schemas/defs/mer/sea-perils';
 import { axeDuCielSchema, saisonSchema, windAspectSchema } from '../../../data/schemas/grammaire/valeurs/meteo';
 import { file as fichierCommerceMaritime } from '../../../data/schemas/defs/commerce/sea-cargo';

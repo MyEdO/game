@@ -1,3 +1,5 @@
+import type { AIcone } from '../../src/hote/icones';
+
 /** Les commandes de la grande scène : la touche, l'icône et le nom de son outil, et ce qu'elle fait, que l'hôte pose et que le manuel dit. MyEdO/game#7827 */
 export const COMMANDES = {
   agir: { touche: 'A', icone: 'interface/jouer', nom: 'Agir', usage: 'faire ce que l’affaire en cours demande' },
@@ -17,14 +19,15 @@ export const COMMANDES = {
   noms: { touche: 'V', icone: 'interface/oeil', nom: 'Noms', usage: 'montrer ou cacher tous les noms autour de vous' },
   lieu: { touche: 'E', icone: 'scenario/village', nom: 'Ce que le lieu offre', usage: 'dans une campagne à la semaine, ce que le lieu offre sans personne pour le tenir : entrer, fouiller, recruter ; F, G, H, K et B pour les suivants' },
   quartiers: { touche: 'L', icone: 'repos/chez-soi', nom: 'Vos quartiers', usage: 'dans une campagne à la semaine, passer dans un quartier que vous tenez, sans y perdre la semaine' },
-  interlude: { touche: 'R', icone: 'repos/campement', nom: 'Rester au camp cette semaine', usage: 'dans une campagne à la semaine, passer la semaine au camp, chacun à ses affaires' },
+  interlude: { touche: 'R', icone: 'repos/campement', nom: 'Rester au camp', usage: 'dans une campagne à la semaine, passer la semaine au camp, chacun à ses affaires' },
+  reserve: { touche: 'X', icone: 'objet/sac', nom: 'Réserve', usage: 'dans une campagne à la semaine, voir ce que votre bande a mis de côté, et s’en servir' },
   journee: { touche: 'N', icone: 'temps/heure', nom: 'Passer la journée', usage: 'dans une campagne au jour, laisser passer un jour sur place' },
   tenir: { touche: 'U', icone: 'scenario/siege', nom: 'Tenir le lieu', usage: 'commander les hommes, les travaux et les chefs du lieu où vous êtes' },
   gouverner: { touche: 'Y', icone: 'interface/balance', nom: 'Gouverner', usage: 'siéger au conseil de la ville où vous êtes' },
   garder: { touche: 'O', icone: 'interface/verrou', nom: 'Prisonniers', usage: 'décider du sort de ceux que vous gardez, et reprendre les vôtres' },
   table: { touche: 'T', icone: 'navigation/en-ligne', nom: 'Retour à la table', usage: 'en ligne, voir où en est chaque joueur' },
   menu: { touche: 'Échap', icone: 'interface/reglages', nom: 'Menu', usage: 'fermer ce qui est ouvert, puis ouvrir le menu' },
-} as const satisfies Readonly<Record<string, { touche: string; icone?: string; nom: string; usage: string }>>;
+} as const satisfies Readonly<Record<string, AIcone & { touche: string; nom: string; usage: string }>>;
 
 /** Les touches de ce que le lieu offre au pied de la scène, dans l'ordre. MyEdO/game#7875 */
 export const TOUCHES_DU_LIEU = `${COMMANDES.lieu.touche}FGHKB`;

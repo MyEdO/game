@@ -6,7 +6,7 @@ import { chooseEnemyAction } from './monde/ai';
 import { hasCondition } from '../engine/conditions';
 import { chebyshev } from '../engine/grid';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
-import { cliquerSurLeCombattant } from './combatOrParty';
+import { cliquerSurLeCombattant } from './combatOrParty.testkit';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 
 let banc: Banc;

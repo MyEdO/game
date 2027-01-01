@@ -7,13 +7,14 @@ import { openRoundEndCascade } from './combat/passageDuTour';
 import { FLOWS } from './rollFlowSpecs';
 import { jete, drFixe, verdictFixe } from '../engine/tests.testkit';
 import { createHero } from '../engine/character';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import type { Combatant } from '../engine/types';
 import type { BatchParticipant, CascadeStep } from './pendings/cascade';
-import { COND, poserLEtat } from '../engine/conditions';
+import { poserLEtat } from '../engine/poseDesEtats';
 import { modalOwnerOf } from './modalArbiter';
 import { ligneDe } from '../engine/modLine.testkit';
 import { ciblePsy } from '../engine/psych/ciblage';
+import { COND } from '../engine/etatsNommes';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) }); });

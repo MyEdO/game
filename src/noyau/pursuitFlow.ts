@@ -45,7 +45,9 @@ import {
   type JeuLu,
 } from './coureurs';
 import { jouerLesClotures } from './effets/suites';
-import { ouvrirLaPoursuiteComplexe, regleDeLaCourse, type DepartDuPlateau } from './poursuiteComplexe';
+import type { DepartDuPlateau } from './courseEnPoints';
+import { ouvrirLaPoursuiteComplexe } from './poursuiteComplexe';
+import { regleDeLaCourse } from './etapesDeLaPoursuite';
 import { ouvrirLaCourseDObstacles } from './poursuiteParObstacles';
 import { nomDe } from '../engine/nom';
 import type { Get, Set } from './flowTypes';
@@ -55,7 +57,9 @@ import { refLabel, testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { ficheDuVivant } from './monde/spawn';
 import type { LivingRef } from '../engine/possession';
 import { jetSurfaced } from './sieges';
-import { bandStep, bandRowOfStep, choiceStep, dieStep, makeBandFactory } from './rollSeam';
+import { bandStep } from './bandes';
+import { choiceStep } from './rollSeam';
+import { dieStep } from './etapesSansTest';
 import { type BuiltCascadeStep } from './stepBrand';
 import {
   pursuitOutcome,
@@ -79,14 +83,15 @@ import { avecSigne } from '../lib/avecSigne';
 import { startSequence, sequenceScoreOf } from './sequenceCore';
 import { SEQUENCE_MAX_ROUNDS, type SequenceRound, type SequenceState, type SequenceVerdict, type MancheClose } from './sequenceContract';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
-import type { CascadeStep } from './pendings/cascade';
 import type { Jeu } from './etat';
 import { t } from '../i18n';
 import { dataLabel } from '../data/schemas/dataLabel';
-import { stepDetail, stepManche, stepPrecision, idDansLaSequence } from './rollSeam';
+import { stepDetail, stepManche, stepPrecision } from './libellesDeJet';
+import { idDansLaSequence } from './rollSeam';
 import type { PlayerText } from '../i18n/playerText';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
-import { entreeDeCompte, entreeDeGeste, entreeDeJalon, entreeDeRefus, type Designe, type EntreeDuJournal, type RaisonDuRefus } from '../engine/journal';
+import { entreeDeCompte, entreeDeGeste, entreeDeJalon, entreeDeRefus, type Designe, type EntreeDuJournal } from '../engine/journal';
+import { type RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { garanti } from '../lib/garanti';
 
 /** Spécification d'auteur d'une poursuite (posée par l'Effet `startPursuit`). */
@@ -108,6 +113,8 @@ export interface PursuitSpec {
   suite?: SuiteDePoursuite;
   /** Les ops que subit chaque héros rejoint, sans rencontre. Salzenmund 65 l.66 */
   rattrapes?: GameOp[];
+  /** Les dialogues qu'ouvre son issue, les poursuivis rejoints ou les poursuivants semés, sans rencontre. EDO 44 l.69 */
+  recit?: { rejoints: string; semes: string };
   /** Politique du camp PNJ pour les trois décisions de l.94 — valeurs maison, éditables par scène. */
   policy?: PursuitPolicy;
 }
@@ -253,7 +260,7 @@ export function startGroundPursuit(get: Get, set: Set, spec: PursuitSpec, heros:
   const [fuyards, poursuivants] = spec.partyRole === 'pursuing' ? [adversaires, groupe] : [groupe, adversaires];
   ouvrirLaPoursuite(get, set, {
     fuyards, poursuivants, fiches, distance: spec.distance, escapeAt: spec.escapeAt, skill: spec.skill, policy: spec.policy,
-    suite: spec.suite ?? (spec.encounter ? { verbe: 'ouvrirLaRencontre', encounter: spec.encounter } : spec.rattrapes ? { verbe: 'subirLeRattrapage', flow: { kind: 'effet', effet: { type: 'ops', on: 'heros', ops: spec.rattrapes } }, label: refLabel('regles', { id: 'poursuite' }, undefined, s.catalogue) } : undefined),
+    suite: spec.suite ?? (spec.encounter ? { verbe: 'ouvrirLaRencontre', encounter: spec.encounter } : spec.recit ? { verbe: 'direLaPoursuite', ...spec.recit } : spec.rattrapes ? { verbe: 'subirLeRattrapage', flow: { kind: 'effet', effet: { type: 'ops', on: 'heros', ops: spec.rattrapes } }, label: refLabel('regles', { id: 'poursuite' }, undefined, s.catalogue) } : undefined),
   });
 }
 
@@ -388,38 +395,6 @@ function choixDuMeneur(get: Get, p: PursuitPayload): BuiltCascadeStep | undefine
     defaultChoice: 'personne', stakeRule: { category: 'regles', id: 'poursuite' },
   });
 }
-
-/** Rang de manche d'une étape MONO de poursuite (`pursuit-<manche>-<coureur>`), `null` si l'étape n'en
- *  est pas une (autre kind, bande déjà formée, pas de porteur ni de cible). */
-function monoPursuitRound(step: CascadeStep): string | null {
-  if (step.kind !== PURSUIT_MOVE_KIND || step.participants || typeof step.actorId !== 'string' || step.target == null) return null;
-  // La manche est une DONNÉE de l'étape (`meta.round`), jamais un rang parsé dans son id (#1852).
-  return String(step.meta?.round ?? 0);
-}
-
-/**
- * FABRIQUE de bandification des étapes MONO de manche — SOURCE UNIQUE de la conversion : une manche
- * où chaque coureur porterait SA propre étape redevient UNE bande par manche, sans quoi son applier —
- * qui exige des RANGÉES — l'abandonnerait, et la clôture comparerait une manche SANS aucun DR de
- * groupe. Les étapes hors périmètre traversent INTACTES, à leur place (MÊME référence : l'appelant
- * peut comparer pour savoir si rien n'a bougé).
- *
- * DÉCLARATION au socle (`makeBandFactory`, #1262 V2) : la manche restaurée sort MINTÉE comme la manche
- * vive (`pursuitRoundBand`) — même clé de regroupement, même possession posée par `bandStep`. Avant ce
- * mint, une manche venue d'une save n'en portait AUCUNE : l'arbitre rendait la fenêtre au siège du monde
- * et l'invité ne voyait pas la manche où se tient son Test (classe #1268).
- */
-export const pursuitBands = makeBandFactory<BuiltCascadeStep>({
-  passe: (step) => (monoPursuitRound(step) == null ? step : null),
-  cle: (step) => monoPursuitRound(step)!,
-  rangee: bandRowOfStep,
-  situation: (step) => ({
-    id: `pursuit-${monoPursuitRound(step)}`, kind: PURSUIT_MOVE_KIND, icon: step.icon,
-    label: stepManche(String(monoPursuitRound(step)), step.rollLabel ? dataLabel(step.rollLabel) : t('step.pursuitMouvement')),
-    stake: garanti(step.stake, step.id, 'enjeu de la manche'),
-    meta: { round: Number(monoPursuitRound(step)) },
-  }),
-});
 
 /** Les deux camps de la manche, DR totaux compris (Test, et bonus de vitesse l.105-108 quand la manche se court, l.117). */
 function campsOf(get: Get, p: PursuitPayload, done: MancheClose): { fleeing: PursuitRunner[]; pursuers: PursuitRunner[] } {
@@ -595,6 +570,7 @@ export const TABLES = {
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
   clotures: {
     subirLeRattrapage: (get, set, { flow, label, verdict }) => jouerLesClotures(get, set, poursuivisRejoints(verdict).map((heroId) => ({ verbe: 'reprendreFlow', flow, label, porteur: { heroId } }))),
+    direLaPoursuite: (get, set, { rejoints, semes, verdict }) => jouerLesClotures(get, set, [{ verbe: 'reprendreFlow', flow: { kind: 'effet', effet: { type: 'startDialogue', dialogue: { id: poursuivisRejoints(verdict).length ? rejoints : semes } } } }]),
     ouvrirLaRencontre: (get, _set, { encounter, verdict }) => { if (poursuivisRejoints(verdict).length) get().lancerLeCombat(encounter, undefined, { poursuite: verdict, ...(verdict.rejoints ? {} : { noSurprise: true }) }); },
   },
   sequences: {

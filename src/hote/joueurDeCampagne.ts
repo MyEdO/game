@@ -111,7 +111,8 @@ import { mettreAJourLeRoster, type RosterDuJeu } from './roster';
 import { aDesDesNeufs, sauvegardable } from './sauvegardes';
 import { departEnScene } from './enScene';
 import { redigerLEntree } from './journal';
-import { projeter, PROJECTION_SANS_BORNE } from './projection';
+import { projeter } from './projection';
+import { PROJECTION_SANS_BORNE } from './formesDeLaProjection';
 import { NOM_DE_VERBE } from './verbes.generated';
 import type { BataillesEnFond, TravailCede } from './bataillesEnFond';
 import { affaireEnAttente, bataillesAuLoin, jouerAuLoin, ouvrirLaRencontre, remettreLeRapport, rendreLeRapport } from './tour';
@@ -218,12 +219,12 @@ const VERBES_DE_L_EFFECTIF: ReadonlySet<string> = new Set([NOM_DE_VERBE.renvoyer
 
 /** Le lancement d'une partie joueur : le lieu d'où elle part (`depart`, absent : celui de la compagnie de sa faction), le niveau de
  *  difficulté où elle s'ouvre (`niveau`, absent : celui de la sauvegarde, sinon le jeu tel quel), et la
- *  sauvegarde qu'elle reprend, ou la graine, les règles maison, le cœur de règles et les factions à des joueurs d'une partie neuve, la sienne
+ *  sauvegarde qu'elle reprend, ou la graine, les règles maison, les livres écartés, le cœur de règles et les factions à des joueurs d'une partie neuve, la sienne
  *  en tête, les hommes que sa semaine 0 lui a prêtés, qui se présentent parmi ses premières recrues, et le `monde` anéanti dont elle compose
  *  la suite (`essaiDeLaSuite`), devant lequel se lisent ses origines. */
 export type LancementDePartie = { depart?: string; niveau?: string } & (
   | { reprise: ReturnType<PartieDeCampagne['sauver']> }
-  | { reprise?: undefined; graine: number; regles?: Composition['regles']; coeur?: Coeur; factions?: readonly string[]; pretes?: readonly HommePrete[]; monde?: ReturnType<PartieDeLHote['partie']['etat']> }
+  | { reprise?: undefined; graine: number; regles?: Composition['regles']; livresEcartes?: Composition['livresEcartes']; coeur?: Coeur; factions?: readonly string[]; pretes?: readonly HommePrete[]; monde?: ReturnType<PartieDeLHote['partie']['etat']> }
 );
 
 /** La partie joueur de `campagne` au `lancement`, ses héros gardés au roster `roster` de son jeu, s'il en garde, les batailles que
@@ -232,7 +233,7 @@ export function ouvrirLaPartieJoueur(campagne: PartieDeCampagne, lancement: Lanc
   const persister = roster && ((heros: Combatant, cat: Catalogue) => mettreAJourLeRoster(roster, cat, heros));
   const { niveau } = lancement;
   const ouverte = lancement.reprise ? campagne.recharger(niveau === undefined ? lancement.reprise : { ...lancement.reprise, data: { ...lancement.reprise.data, niveau } }, persister)
-    : campagne.ouvrir(lancement.graine, { regles: lancement.regles, coeur: lancement.coeur, humaines: lancement.factions, niveau, persisterLeHeros: persister });
+    : campagne.ouvrir(lancement.graine, { regles: lancement.regles, livresEcartes: lancement.livresEcartes, coeur: lancement.coeur, humaines: lancement.factions, niveau, persisterLeHeros: persister });
   const o: PartieDeLHote = { ...ouverte, lignes: 0, jour: null, ...(roster ? { roster: { de: roster, avis: null } } : {}) };
   // Comme au premier tour de la carte, solder les jets des compagnies initiales avant tout recrutement.
   if (!lancement.reprise) jouerLesGestesAttendus(o, [], {}, () => null);

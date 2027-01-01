@@ -6,11 +6,10 @@ import { describe, expect, it } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import type { LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { combattantDeTest } from './combattantDeTest.testkit';
-import { sourcesDAvantage } from './conditions';
+import { sourcesDAvantage } from './porteeDUnTest';
 import { talentQuiDispense } from './talentsPossedes';
-import {
-  avecSource, bumpSL, cibleBrute, cibleDuTest, evaluateTest, jetPose, moduleParLeSolde, probabiliteDeReussite, reussiteForcee, type Cible,
-} from './tests';
+import { avecSource, bumpSL, cibleBrute, cibleDuTest, evaluateTest, jetPose, moduleParLeSolde, reussiteForcee, type Cible } from './tests';
+import { probabiliteDeReussite } from './probabilitesDeTest';
 import { getTestPolicy } from './testPolicy';
 import { JET_DE_TEST } from './tests.testkit';
 import { DIFFICULTE_PAR_DEFAUT, type Difficulty, type LigneDeSource } from './types';

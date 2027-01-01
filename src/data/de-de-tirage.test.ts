@@ -13,10 +13,11 @@ import { META_CHARGE, tableTiree } from './schemas/grammaire/document';
 import { deDeTirageDe } from './schemas/rangees';
 import type { DiceSpec } from '../engine/dice';
 import { estObjet } from '../lib/objet.mjs';
-import { type Season } from '../engine/travelStages';
-import { massBattleHazardsDie, starSubDie, weather } from './index';
+import type { Season } from '../engine/saisons';
+import { weather } from './index';
 import type * as obsessions from './schemas/defs/personnages/obsessions';
 import type * as miscast from './schemas/defs/magie/miscast';
+import { deDeLaTableTiree } from '../engine/tables';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
 import { BIBLIOTHEQUE } from './_racines-vivantes.generated';
 import { catalogueDeTest } from './schemas/catalogue/catalogueDeTest.testkit';
@@ -234,8 +235,8 @@ describe('dé de tirage — en donnée, lu par le lecteur (#1667)', () => {
 
   it('les tables à dé hors fabrique portent le dé imprimé par le livre, tel que leur lecteur le tire', () => {
     expect(collectionDuCatalogue('critiquesDeCoque', catalogueDuProcessus()).flatMap((d) => (d.die ? [d.die] : [])), 'critiques-de-coque (MDG 70 l.41 ; MDG 56 l.129 ; MSRC 39 l.252 ; EW 17 l.9)').toEqual([...Array(5).fill({ n: 1, sides: 10 }), ...Array(3).fill({ n: 1, sides: 100 })]);
-    expect(starSubDie(), 'stars.json › sub (ADE II 18 l.36)').toEqual({ n: 1, sides: 10 });
-    expect(massBattleHazardsDie(), 'mass-battle.json › hazards (ADE II 29 l.202)').toEqual({ n: 1, sides: 10 });
+    expect(deDeLaTableTiree(catalogueDuProcessus()['stars.json'].sub), 'stars.json › sub (ADE II 18 l.36)').toEqual({ n: 1, sides: 10 });
+    expect(deDeLaTableTiree(catalogueDuProcessus()['mass-battle.json'].hazards), 'mass-battle.json › hazards (ADE II 29 l.202)').toEqual({ n: 1, sides: 10 });
     expect(deDuTableauDeCouleur('yeux', catalogueDeTest(BIBLIOTHEQUE)), 'eyes.json › tirage (LDB 06 l.428)').toEqual({ n: 2, sides: 10 });
     expect(deDuTableauDeCouleur('cheveux', catalogueDeTest(BIBLIOTHEQUE)), 'hairs.json › tirage (LDB 06 l.442)').toEqual({ n: 2, sides: 10 });
   });

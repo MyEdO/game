@@ -4,7 +4,7 @@ import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import type { CascadeStep } from './pendings/cascade';
-import { dieStep } from './rollSeam';
+import { dieStep } from './etapesSansTest';
 import type { BuiltCascadeStep } from './stepBrand';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 

@@ -5,7 +5,7 @@
  * seul corps. LDB 04-05 ; CRB 005-016
  */
 import type { CleDeProgression } from '../../engine/modeleDeProgression';
-import type { StatusTier } from '../../engine/money';
+import type { Money } from '../../engine/money';
 import type { Combatant } from '../../engine/types';
 import { valeursDeLaCreation, type BaremeDeCarriere, type QuotasDEspece } from '../../engine/character';
 import type { BornesDesPoints } from '../../engine/creation';
@@ -54,8 +54,10 @@ export interface ProcedureDeCreation {
   /** Destin gagné quand l'espèce, la carrière et les Caractéristiques gardent leur premier tirage, ces dernières par
    *  l'une des `methodes`. */
   ohFickleFate: { destin: number; methodes: readonly MethodeTenue[] };
-  /** Pièces fixes de la richesse de départ, par Échelon. */
-  richesse: Readonly<Record<StatusTier, number>>;
+  /** L'âge et l'apparence : tirés aux tables de la race, ou choisis par le joueur. */
+  physique: 'tire' | 'choisi';
+  /** Pièces fixes de la richesse de départ, dans la monnaie de chaque Échelon. */
+  richesse: Readonly<Money>;
 }
 
 const bornes = ({ min, max }: BornesDesPoints): BornesDesPoints => ({ min, max });
@@ -81,6 +83,7 @@ export const proceduresDeCreation = memoParIdentite((cat: Catalogue): Readonly<R
       competencesDeCarriere: { ...quatre.competencesDeCarriere, plafondAvecLEspece: false }, // LDB 06 l.219
       reservesDeLEspece: true, // LDB 06 l.110
       ohFickleFate: { destin: quatre.destinDesPremiersTirages, methodes: ['tire'] },
+      physique: 'tire', // LDB 06 l.385-452
       richesse: quatre.bourse, // LDB 06 l.262
     },
     '5e': {
@@ -101,6 +104,7 @@ export const proceduresDeCreation = memoParIdentite((cat: Catalogue): Readonly<R
       competencesDeCarriere: { ...cinq.competencesDeCarriere, plafondAvecLEspece: true }, // CRB 015 l.7, l.12, l.29
       reservesDeLEspece: true, // CRB 006 l.27
       ohFickleFate: { destin: cinq.destinDesPremiersTirages, methodes: ['tire'] }, // CRB 016 l.69 ; CRB 014 l.5
+      physique: 'choisi', // CRB 006 l.21
       richesse: cinq.bourse, // CRB 016 l.15-21
     },
   };

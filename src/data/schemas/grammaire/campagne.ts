@@ -27,7 +27,7 @@ import type { ButDeCampagne } from '../../../engine/journal';
  * Kinds de `Condition` réellement ÉVALUABLES avec le contexte de la CARTE (`condCtx`,
  * `src/noyau/bourseFlow.ts` : `flags`, `etats`, `gameTime`, `party`, `money`, `monde`). Les autres kinds lisent
  * `target`/`caster`/`sl`/`location`/état de combat — absents ici, et `evalCondition`
- * (`src/engine/flowCore.ts`) les rend alors FAUX : un lieu disparaîtrait de la carte, ou un trajet
+ * (`src/engine/conditionsDuFlux.ts`) les rend alors FAUX : un lieu disparaîtrait de la carte, ou un trajet
  * se fermerait, EN SILENCE et sans qu'aucune donnée ne soit fautive. Le sous-ensemble se vérifie
  * kind par kind dans `evalCondition` ; tout kind non listé est REFUSÉ à l'authoring (fail-fast).
  * Exporté : les panneaux de carte du studio en DÉRIVENT l'offre de leur `ConditionEditor`
@@ -36,7 +36,7 @@ import type { ButDeCampagne } from '../../../engine/journal';
 export const CONDITION_KINDS_CARTE: ReadonlySet<Condition['kind']> = new Set<Condition['kind']>([
   'always', 'flag', 'etat', 'time', 'hasItem', 'money', 'partyDead',
   'skill', 'talent', 'sorts', 'career', 'classeDeCarriere', 'species', 'race', 'motivation', 'status', 'effetDurable', 'casier', 'contact', 'expertConnu', 'soutien', 'penitenceAFaire',
-  'tenant', 'dirigeant', 'presente', 'attitude', 'position', 'etablissements', 'croissance', 'ravitaillement', 'contenanceAFlot', 'bateau', 'interlude', 'mecene', 'blocus', 'ruineAnnoncee', 'terreTenue', 'jungle', 'presenceDuGuet', 'agglomeration', 'lotsIllicites', 'grief', 'factionDuGroupe', 'lieuxTenus', 'membresVivants', 'abattu', 'faveurDue', 'gereUneEntreprise', 'intrigue', 'jaugeDeCampagne', 'regle',
+  'tenant', 'dirigeant', 'presente', 'attitude', 'position', 'etablissements', 'croissance', 'ravitaillement', 'contenanceAFlot', 'bateau', 'interlude', 'mecene', 'blocus', 'ruineAnnoncee', 'terreTenue', 'jungle', 'presenceDuGuet', 'agglomeration', 'lotsIllicites', 'grief', 'factionDuGroupe', 'lieuxTenus', 'membresVivants', 'coffre', 'abattu', 'faveurDue', 'gereUneEntreprise', 'intrigue', 'jaugeDeCampagne', 'regle',
   'all', 'any', 'not',
 ]);
 

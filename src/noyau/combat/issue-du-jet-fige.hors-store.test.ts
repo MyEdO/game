@@ -6,7 +6,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { catalogueAvec } from '../../data/catalogueAvec.testkit';
 import { idDeFixture } from '../../data/idDeFixture.testkit';
 import { combattantDeTest, blessuresDeBase } from '../../engine/combattantDeTest.testkit';
-import { stacks } from '../../engine/conditions';
+import { stacks } from '../../engine/pionsDEtat';
 import { engage } from '../../engine/engagement';
 import type { Combatant } from '../../engine/types';
 import { ouvrirLeBanc, SANS_DEROUTE, type Banc } from '../banc.testkit';
@@ -14,14 +14,14 @@ import { imposerLesD100, lesDesA } from '../battleRng.testkit';
 import { draineEtapes } from '../cascade.testkit';
 import { MELEE, reluDans } from '../combatDeTest.testkit';
 import { startGrapple } from './incantation';
-import { emptyScene } from '../monde/scene';
 import { PASSE } from '../laissezPasser.testkit';
 import { etapeTenue, prendreLaVoie } from '../rompreLeContact.testkit';
+import { emptyScene } from '../monde/sceneNeuve';
 
 const ELAN = 'elan-de-fixture';
 const CAT = catalogueAvec({
   'talents.json': [{
-    id: ELAN, type: 'talents', label: 'Élan de fixture', max: 1, test: null, desc: '', specs: [], source: { book: 'livre-de-base', page: 1 },
+    id: ELAN, type: 'talents', label: 'Élan de fixture', max: 1, desc: '', specs: [], source: { book: 'livre-de-base', page: 1 },
     effects: [{ trigger: 'onOwnTestPassed', on: 'soi', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'hemorragique' }, value: 1 }] } } }],
   }],
 }, { coeur: '4e', regles: { ...SANS_DEROUTE, 'combat-longueur-arme': true } });

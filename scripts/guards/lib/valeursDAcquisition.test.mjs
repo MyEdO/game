@@ -5,7 +5,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { analyserTexte } from './dialecte.mjs'
 import { resolveImport, sitesDeModule } from './importGraph.mjs'
-import { valeursDAcquisition } from './racinesBalayees.mjs'
+import { valeursDAcquisition } from './racines/acquisition.mjs'
 import { tableTotale } from '../../../src/lib/tableTotale.ts'
 
 const F = '/forge'

@@ -2,10 +2,13 @@
  * Ce que porte une mutation, lu par les coutures génériques : Localisations tirées, armure et Allonge, Mouvement, Exposition,
  * cicatrices, coups détournés, Tests. LDB 19 l.122-163 ; EDOC 084 l.15-187. #8033
  */
+import { traumaById } from './evolutionDesTraumas';
+import { testDuLancement } from './canauxDeMagie';
+import { stacks } from './pionsDEtat';
+import { combatTestPenaltyParts, drPassifs } from './porteeDUnTest';
 import { describe, expect, it } from 'vitest';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { combattantDeTest, type SurchargeDeCombattant } from './combattantDeTest.testkit';
-import { combatTestPenaltyParts, stacks } from './conditions';
 import { charModLines } from './characteristics';
 import { attachMutation, localisationsDeLaMutation, tablesDeCiblesDe, type Mutation } from './corruption';
 import { effectiveMovement } from './encumbrance';
@@ -18,10 +21,9 @@ import { itemFromTrappingById } from './items/gabarit';
 import { fixeeALaMain } from './items/naissance';
 import { attacherLaMutation } from './items/usure';
 import { localisationTouchee } from './localisationDuCoup';
-import { testDuLancement } from './magic';
 import { incomingTestLines } from './ops/passifs';
 import { testValue } from './skills';
-import { echelleDeMouvement, poserLesSequelles, traumaById } from './trauma';
+import { echelleDeMouvement, poserLesSequelles } from './trauma';
 import type { Combatant, HitLocation } from './types';
 
 const cat = catalogueDuProcessus();
@@ -163,6 +165,12 @@ describe('Ses Tests et ceux qu’on fait contre lui', () => {
     const cruel = porteur({ kind: 'mentale', passive: [{ op: 'testMod', amount: 10, contexte: 'blesser' }, { op: 'testMod', amount: -10, saufContexte: 'blesser' }] });
     const au = (ctx: Parameters<typeof combatTestPenaltyParts>[1]) => total(combatTestPenaltyParts(cruel, ctx, cat));
     expect([au({ attaque: 'melee' }), au({ contexte: 'incantationBlessante' }), au({ contexte: 'incantation' }), au({ skill: { id: 'charme' } })]).toEqual([10, 10, -10, -10]);
+  });
+
+  it('+1 DR pour blesser autrui, −1 DR à tout autre Test (CRB 043 l.134)', () => {
+    const cruel = porteur({ kind: 'mentale', passive: [{ op: 'testMod', amount: 1, unite: 'dr', contexte: 'blesser' }, { op: 'testMod', amount: -1, unite: 'dr', saufContexte: 'blesser' }] });
+    const au = (ctx: Parameters<typeof drPassifs>[1]) => drPassifs(cruel, ctx, cat).reduce((n, l) => n + l.dr, 0);
+    expect([au({ attaque: 'melee' }), au({ contexte: 'incantationBlessante' }), au({ contexte: 'incantation' }), au({ skill: { id: 'charme' } })]).toEqual([1, 1, -1, -1]);
   });
 
   it('une Prière qui blesse en est, une autre non (LDB 19 l.163)', () => {

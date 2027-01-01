@@ -12,7 +12,7 @@ import { designeLeLieu } from '../worldMap';
 import { estJete } from '../../engine/tests';
 import { garanti } from '../../lib/garanti';
 import { cloturer, confierLaSuite, sequenceEnAttente } from '../effets/suites';
-import { issueOpposee, jetDeLOpposition } from '../cascade';
+import { issueOpposee, jetDeLOpposition } from '../jetDeLEtape';
 import { jugerLeTour } from '../justiceDuTour';
 import { applyOpsDuTour } from '../opsDuTour';
 import { chasserLeTour, jugerLaChasse, jugerLaTraque } from '../chasse';
@@ -58,8 +58,10 @@ import {
   REGLE_DE_L_ESCARMOUCHE,
   cloreApresLesRixes,
   reprendreApresLeLieu,
+  denouerLesLieux,
   chefAdverse,
 } from './bataille';
+import { jugerLaDefense } from './defense';
 import { poserLesCompagniesDeDepart, CACHETTE, leverDesCompagnies, cachettes } from './levees';
 import { refusDOrdonner, marcheOrdonnee, prendLeTour } from './ordres';
 import { franchirLEntree } from '../entree';
@@ -124,7 +126,7 @@ export function creerActionsDuTourDeCampagne(get: Get, set: Set) {
 }
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
-export const GENRES_D_ETAPE = ['escarmoucheDeRencontre', 'brasDeFer', 'croisement', 'solde', 'traque', 'embuscade', 'pistage', 'opsDuTour', CACHETTE, PRENDRE, DEFIER] as const;
+export const GENRES_D_ETAPE = ['escarmoucheDeRencontre', 'brasDeFer', 'croisement', 'defenseDuLieu', 'solde', 'traque', 'embuscade', 'pistage', 'opsDuTour', CACHETTE, PRENDRE, DEFIER] as const;
 
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
 export const TABLES = {
@@ -207,6 +209,8 @@ export const TABLES = {
       denouerLeCroisement(get, set, lieu, choisis, step.meta?.allies);
       return undefined;
     },
+    /** Le choix d'une bande dont on envahit un lieu (`defendreLesLieux`). MyEdO/game#5215 */
+    defenseDuLieu: (get, set, step) => jugerLaDefense(get, set, step),
     /** Le Test qui retient la troupe impayée d'une compagnie (`retenirLaTroupe`), ou la garnison d'un lieu (`retenirLaGarnison`). ADE II 27 l.42 ; MyEdO/game#7672 */
     solde: entrepris((get, set, step) => (step.meta?.lieu === undefined ? retenirLaTroupe(get, set, step) : retenirLaGarnison(get, set, step.meta.lieu, step))),
     /** Un acte d'une chasse du tour (`chasserLeTour`), son fuyard à un lieu voisin (`fuirAuLieuVoisin`). MyEdO/game#7467 */
@@ -239,6 +243,8 @@ export const TABLES = {
     lancerLesAssaillants: lancerLaBandeDeLaRoute,
     /** Le départ du tour (`lancerLeTour`) — verbe de CLÔTURE (#1508) : tant qu'une séquence attend, il s'y confie. MyEdO/game#5325 */
     lancerLeTour: (get, set, fin) => (sequenceEnAttente(get()) ? confierLaSuite(set, [fin]) : lancerLeTour(get, set)),
+    /** Les lieux du tour après leur défense (`denouerLesLieux`) — verbe de CLÔTURE (#1508) : tant qu'une séquence attend, il s'y confie. MyEdO/game#5215 */
+    denouerLesLieux: (get, set, fin) => (sequenceEnAttente(get()) ? confierLaSuite(set, [fin]) : denouerLesLieux(get, set)),
     /** Les rixes du tour, puis sa clôture (`cloreApresLesRixes`) — verbe de CLÔTURE (#1508). MyEdO/game#7194 */
     cloreApresLesRixes: (get, set, { morts }) => cloreApresLesRixes(get, set, morts),
     /** La clôture du tour après ses bras de fer (`cloreApresLesBrasDeFer`) et sa justice (`jugerLeTour`) — verbe de

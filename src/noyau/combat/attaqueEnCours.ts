@@ -3,7 +3,7 @@
  * et l'offre de frappe suivante, sur laquelle une frappe se déclare (#5636).
  */
 import { garanti } from '../../lib/garanti';
-import { etapeEnAttente } from '../cascade';
+import { etapeEnAttente } from '../sequenceOuverte';
 import { attaqueDeLEtape, avecLAttaque, chargeDuCoup, offreDeFrappe } from '../etapeDAttaque';
 import type { Jeu } from '../etat';
 import type { Get, Set as SetFn } from '../flowTypes';

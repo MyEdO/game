@@ -13,7 +13,8 @@ import { ACTIVITE_NI_MODS } from '../engine/grimoire';
 import { contexteDeNaissanceDObjet } from '../engine/items/naissance';
 import { inventaireDesDotations, recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { itemFromTrappingById, itemFromTrappingRef } from '../engine/items/gabarit';
-import { castingNumberOf, lignesDuTestDeMagie, niSansFocalisation, type CastTestKind } from '../engine/magic';
+import { castingNumberOf, niSansFocalisation, type CastTestKind } from '../engine/magic';
+import { lignesDuTestDeMagie } from '../engine/testDeMagie';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { fromBrass } from '../engine/money';
 import { withBourseMoney } from '../engine/bourse';
@@ -24,7 +25,7 @@ import { catalogueDuBanc, catalogueDuJeu5e, ditParLeGeste, ouvrirLeBanc } from '
 import { ID_DE_LA_COMPAGNIE_DU_GROUPE } from './compagnies';
 import { gestesDeLObjet } from './gestesDeLObjet';
 import { niDuSortPour } from './fenetreDIncantation';
-import type { MerchantState } from './merchantFlow';
+import type { MerchantState } from './etalDuMarchand';
 import { sortDeTest } from './sortDeTest.testkit';
 import { corruptionsDues } from './corruptionDue.testkit';
 
@@ -58,7 +59,7 @@ const catalogueDeLaRobe = (fond: Catalogue): Catalogue => {
     ...livre, coeur,
     'domains.json': [...(livre['domains.json'] ?? []), domaine(A), domaine(B), domaine(SOMBRE, { dark: true, windModifiers: undefined })],
     'spells.json': [...(livre['spells.json'] ?? []), SORT_A, SORT_SOMBRE, PRIERE, ...Object.values(SORTS_A_NI)] as never,
-    'talents.json': [...(livre['talents.json'] ?? []), { id: ARCANES, type: 'talents', label: ARCANES, max: 1, test: null, specsSource: 'arcaneDomains', source, combat: { castingKind: 'arcane' } }],
+    'talents.json': [...(livre['talents.json'] ?? []), { id: ARCANES, type: 'talents', label: ARCANES, max: 1, specsSource: 'arcaneDomains', source, combat: { castingKind: 'arcane' } }],
     'trappings.json': [...(livre['trappings.json'] ?? []), {
       id: ROBE, type: 'trappings', label: 'Robe témoin', accord: 'feminin', categorie: 'trapping', subType: { id: 'vetements-et-accessoires' }, qualities: [],
       availability: 'commune', price: { gold: 0, silver: 0, brass: 12 }, enc: 1, specsSource: 'arcaneDomains', passive: [{ op: 'skillDRBonus', skill: { id: 'focalisation' }, bonus: 2 }],

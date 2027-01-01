@@ -13,7 +13,7 @@ const HOOK = fileURLToPath(new URL('../../git-hooks/pre-commit.mjs', import.meta
 /** Un diff de gros renommage : 500 chemins longs, posés par GABARIT sur un segment. */
 const diffDeGrosRenommage = () => {
   const src = 'src'
-  return Array.from({ length: 500 }, (_, i) => `${src}/engine/sous-systeme/module-au-nom-de-chapitre-tres-tres-long-${i}.ts`)
+  return Array.from({ length: 500 }, (_, i) => `${src}/engine/sous-systeme/module-au-decoupe-tres-tres-long-${i}.ts`)
 }
 
 test('paquets : quand le consommateur EXIGE les chemins, aucun paquet ne dépasse le plafond', () => {

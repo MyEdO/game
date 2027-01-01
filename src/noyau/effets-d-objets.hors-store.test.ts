@@ -131,7 +131,7 @@ describe('la malepierre gardée une semaine depuis qu’on l’a prise (LDB 19 l
   });
 
   /** Donne au héros l'éclat `uid`, ou l'en défait. */
-  const objets = (banc: Banc, changer: (items: ItemInstance[]) => ItemInstance[]) =>
+  const objets = (banc: Banc, changer: (items: readonly ItemInstance[]) => readonly ItemInstance[]) =>
     banc.setState({ party: banc.getState().party.map((h) => (h.id === 'a' ? { ...h, items: changer(h.items ?? []) } : h)) });
 
   it('prise la veille au soir d’une semaine neuve : rien à minuit, le Test une semaine après', () => {

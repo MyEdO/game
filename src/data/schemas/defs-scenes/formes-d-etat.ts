@@ -41,10 +41,6 @@ export interface EtatDeclare {
   readonly forme: { readonly kind: FormeDEtatKind; readonly valeurs?: readonly { readonly id: string; readonly label: string }[] };
 }
 
-/** Les états de `etats` dont la forme admet l'usage `usage`. */
-export const etatsAdmettant = <E extends EtatDeclare>(etats: readonly E[] | undefined, usage: UsageDEtat): E[] =>
-  (etats ?? []).filter((e) => FORMES_D_ETAT[e.forme.kind].usages.includes(usage));
-
 /** Les valeurs DÉCLARÉES d'un état (aucune si sa forme n'en déclare pas). */
 export const valeursDeclarees = (etat: EtatDeclare | undefined): readonly { readonly id: string; readonly label: string }[] =>
   (etat && FORMES_D_ETAT[etat.forme.kind].valeursDeclarees ? etat.forme.valeurs ?? [] : []);

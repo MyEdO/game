@@ -16,7 +16,7 @@ import {
 } from './tests';
 import { meilleurTestDe, refusNePeutTenter } from './skills';
 import { findTableEntry, tableOuverte } from './tables';
-import type { RefusNonTentable } from './journal';
+import type { RefusNonTentable } from './raisonsDuRefus';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
 import { priceToMoney, toBrass } from './money';
@@ -131,6 +131,7 @@ export const drSansBras = (cat: Catalogue): number => capToSuccesMinime(manqueDe
  *  Succès Minime ») : le plafond est le HAUT de la bande, 1 DR (arbitrage utilisateur [entériné 2026-08-03], #1019).
  *  SOURCE UNIQUE : aucun `total > 0 ? 0` en dur ailleurs. PUR. */
 export const SUCCES_MINIME_CAP = 1;
+/** Le total de DR `total`, ramené au plafond `SUCCES_MINIME_CAP`. */
 export function capToSuccesMinime(total: number): number { return Math.min(SUCCES_MINIME_CAP, total); }
 
 /**

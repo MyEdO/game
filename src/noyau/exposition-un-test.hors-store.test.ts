@@ -8,7 +8,6 @@ import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { capterLesEntrees, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineEtapes } from './cascade.testkit';
 import { applyEffects } from './effets/effets';
-import { emptyScene } from './monde/scene';
 import { fixtureText } from '../i18n/fixtureText';
 import { t } from '../i18n';
 import { applyOps } from '../engine/ops';
@@ -19,19 +18,20 @@ import type { FaitApplique } from '../engine/faits';
 import { nomDe } from '../engine/nom';
 import { idDeFixture } from '../data/idDeFixture.testkit';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import type { Combatant, Difficulty } from '../engine/types';
+import type { Combatant, Difficulty, ItemInstance } from '../engine/types';
 import { dayIndex, MINUTES_PER_DAY } from '../engine/clock';
 import { entreeDe, regle } from '../data/schemas/catalogue/catalogue';
-import { currentSeason } from '../engine/travelStages';
+import { currentSeason } from '../engine/saisons';
 import { contractDisease } from '../engine/disease';
 import { enJours } from '../engine/maladie.testkit';
 import { catalogueSousLesTempsDeTest, MALADIE_DE_TEST } from './meteoDuLieu.testkit';
-import { stacks } from '../engine/conditions';
+import { stacks } from '../engine/pionsDEtat';
 import { reglerLaPartie, retablirLaPartie } from './reglesDeLaPartie.testkit';
 import type { CascadeStep } from './pendings/cascade';
 import { buildExposureSteps, type StageContext } from './travelPostes';
 import { openSequence } from './rollSeam';
 import type { Weather } from '../engine/travelStages';
+import { emptyScene } from './monde/sceneNeuve';
 
 let banc: Banc;
 const get = () => banc.getState();
@@ -324,11 +324,11 @@ describe('le manteau manquant : la même ligne nommée sur chaque route', () => 
   });
 });
 
-/** Un objet porté qui donne la capacité `capacite` : un manteau (`weatherProtection`) ou une tente (`isShelter`). */
-const objet = (uid: string, capacite: 'weatherProtection' | 'isShelter') =>
-  ({ uid, trappingId: idDeFixture('trapping', uid), label: uid, kind: 'misc', qualities: [], equipped: true, enc: 1, capabilities: { [capacite]: true } }) as never;
-const manteau = (uid: string) => objet(`manteau-${uid}`, 'weatherProtection');
-const tente = objet('tente-de-test', 'isShelter');
+/** Un objet porté qui donne les `capabilities` : un manteau (`weatherProtection`) ou une tente (`placesDAbri`). */
+const objet = (uid: string, capabilities: NonNullable<ItemInstance['capabilities']>) =>
+  ({ uid, trappingId: idDeFixture('trapping', uid), label: uid, kind: 'misc', qualities: [], equipped: true, enc: 1, capabilities }) as never;
+const manteau = (uid: string) => objet(`manteau-${uid}`, { weatherProtection: true });
+const tente = objet('tente-de-test', { placesDAbri: 4 });
 const equipe = (id: string, items: never[]): Combatant => ({ ...heros(id), items });
 
 /** L'Étape de rang `index` sous le temps `temps`, à la saison `season`, que tiennent les héros du groupe. */
@@ -380,6 +380,14 @@ describe('l’équipement qui protège d’une température, en donnée de son e
     expect(rangees(finDEtape(etapeSous('pluie-diluvienne'), 1))).toEqual([['a', 'intermediaire'], ['b', 'complexe']]);
     banc.setState({ party: [equipe('a', [manteau('a')]), heros('b')] });
     expect(rangees(finDEtape(etapeSous('pluie-diluvienne'), 1))).toEqual([['a', 'complexe'], ['b', 'difficile']]);
+  });
+
+  it('la tente abrite autant de voyageurs qu’elle a de places, dans l’ordre du groupe : le suivant fait son Test. LDB 74 l.62', () => {
+    const uneTente = (places: number) => [equipe('a', [objet('petite', { placesDAbri: places }), manteau('a')]), equipe('b', [manteau('b')]), equipe('c', [manteau('c')])];
+    banc.setState({ party: uneTente(2) });
+    expect(rangees(finDEtape(etapeSous('pluie'), 1)).map(([id]) => id)).toEqual(['c']);
+    banc.setState({ party: uneTente(3) });
+    expect(finDEtape(etapeSous('pluie'), 1)).toEqual([]);
   });
 
   it('deux Étapes de Pluie, deux échecs : rang 1, puis rang 2', () => {

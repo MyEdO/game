@@ -20,10 +20,11 @@
 import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { composer, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { IdsParEspace } from '../data/schemas/_ids.generated';
-import type { Coeur } from './modeleDeProgression';
+import type { Coeur, LieuDuJour } from './modeleDeProgression';
 import { garanti } from '../lib/garanti';
 import { saisonSchema } from '../data/schemas/grammaire/valeurs/meteo';
-import type { ProfilDeVoyage, SaisonDeMeteo, Season } from './travelStages';
+import type { ProfilDeVoyage, SaisonDeMeteo } from './travelStages';
+import type { Season } from './saisons';
 import type { DiceSpec } from './dice';
 
 const VIDE = catalogueDeTest({});
@@ -99,7 +100,7 @@ export const PERIPETIE_ATTAQUE: RangeeDEtape = {
 };
 /** Une table du jour d'un modèle de progression (`ModeleDeProgression.voyage.tablesDuJour`), posée en fixture sous son id :
  *  sa seule rangée `rangee`, sur tout son d10, à son lieu `lieu`. */
-export interface TableDuJourDeFixture { id: IdsParEspace['tables.json']; lieu?: 'route' | 'riviere'; rangee: RangeeDEtape }
+export interface TableDuJourDeFixture { id: IdsParEspace['tables.json']; lieu?: LieuDuJour; rangee: RangeeDEtape }
 
 /** Le catalogue `cat` sous le cœur `coeur`, les tables du jour `tables` posées en fixture à la place des siennes.
  *  LDB 51 l.208 ; CRB 076 l.183 */
@@ -203,7 +204,7 @@ export const LIVRE_DE_LA_CARTE = {
   profil: {
     type: 'profils-de-voyage', id: ORIENTATION_A_LA_CARTE, label: 'Orientation à la carte', source, saisons, modificateurs: [],
     orientation: {
-      kind: 'test', test: { skill: { id: 'orientation' }, ou: [{ skill: { id: 'savoir' }, duTrajet: true }], difficulty: 'intermediaire', difficultyBy: [{ when: { kind: 'hasItem', objet: { id: CARTE_DE_FIXTURE }, duTrajet: true }, difficulty: 'accessible' }] },
+      kind: 'test', test: { skill: { id: 'orientation' }, ou: [{ skill: { id: 'savoir' }, duLieu: true }], difficulty: 'intermediaire', difficultyBy: [{ when: { kind: 'hasItem', objet: { id: CARTE_DE_FIXTURE }, duTrajet: true }, difficulty: 'accessible' }] },
       reussite: { kind: 'effet', effet: { type: 'ops', on: 'groupe', ops: [{ op: 'etapes', n: -1 }] } },
       echec: { kind: 'sequence', etapes: [] },
     },

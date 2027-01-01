@@ -9,16 +9,19 @@ import { findSpellById } from '../data';
 import { catalogueAvec, sourceDuCoeur } from '../data/catalogueAvec.testkit';
 import type { Flow } from '../engine/flowCore';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { bonus, effectiveChar } from '../engine/characteristics';
-import { coupSansJet } from '../engine/combat';
-import { COND, drDesEffets, hasCondition, inattaquable, loseWounds, peutPrendrePourCible, stacks } from '../engine/conditions';
+import { bonus, effectiveChar, poserLesBlessures } from '../engine/characteristics';
+import { coupSansJet } from '../engine/toucheResolue';
+import { stacks } from '../engine/pionsDEtat';
+import { drDesEffets } from '../engine/porteeDUnTest';
+import { hasCondition, inattaquable, loseWounds, peutPrendrePourCible } from '../engine/conditions';
 import { elanDe, poserLElan } from '../engine/elan';
 import { elanFixe } from '../engine/elan.testkit';
 import { effectiveMovement } from '../engine/encumbrance';
 import { areGrappling } from '../engine/grapple';
 import { drFixe } from '../engine/tests.testkit';
 import { issueDeMarge } from '../engine/issueDeTest';
-import { evaluateMissile, type CastResult } from '../engine/magic';
+import { evaluateMissile } from '../engine/testDeMagie';
+import { type CastResult } from '../engine/magic';
 import { applyOps } from '../engine/ops';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { OpsCtx } from '../engine/ops/contexte';
@@ -42,13 +45,13 @@ import { ciblesDuBalayage, cleaveTargets } from './combat/attaque';
 import { leverLeSort } from './combat/etapes';
 import { ATTACK_MODE } from './targetingModes';
 import { runCombatHooks } from './combatHooks';
-import { combatantClickActs, touchActors } from './combatOrParty';
+import { touchActors } from './combatOrParty';
+import { hoverTargeting } from './targeting';
 import { humanizeOp } from './codex/humanize';
-import type { BattleState } from './etat';
+import type { BattleState } from './etatDeBataille';
 import { adversairesDe } from './monde/ai/frappe';
 import { chooseEnemyAction } from './monde/ai';
 import { opValue } from './monde/aiSpellValue';
-import { emptyScene } from './monde/scene';
 import { discTiles } from './monde/zones';
 import { applySummon, jouerLesAppelsEnAttente, purgeExpiredSummons, type SummonOpts } from './summonFlow';
 import { itemFromTrappingById } from '../engine/items/gabarit';
@@ -56,6 +59,9 @@ import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { PASSE } from './laissezPasser.testkit';
 import { attaqueEnCours } from './combat/attaqueEnCours';
+import { poserLInventaire } from '../engine/items/pose';
+import { COND } from '../engine/etatsNommes';
+import { emptyScene } from './monde/sceneNeuve';
 
 type OpDInvocation = Extract<GameOp, { op: 'summon' }>;
 const source = sourceDuCoeur('4e');
@@ -434,7 +440,7 @@ describe('l’invocation de la scène au combat et retour (LDB 46 l.96, l.163)',
     applySummon(g, banc.setState, lu('lanceur'), { creature: { id: CREATURE }, count: 1 }, { jusqua, spellId: HEURE.id, label: 'heure' });
     applySummon(g, banc.setState, lu('lanceur'), { creature: { id: CREATURE }, count: 1 }, { rounds: 9, spellId: SORT_DE_ZONE.id, label: 'rounds' });
     const [horloge] = invoques();
-    horloge.wounds.current = 7;
+    poserLesBlessures(horloge, { ...horloge.wounds, current: 7 });
     finir();
     expect(posees().map((e) => e.id)).toEqual([horloge.id]);
     expect(g().fichesDesPnj.filter((f) => f.fiche.summon).map((f) => [f.fiche.wounds.current, f.fiche.summon!.expiresAtTime])).toEqual([[7, jusqua]]);
@@ -550,15 +556,15 @@ describe('les capacités de la créature (VDM 57 l.199)', () => {
     const viseParLIA = () => adversairesDe({ enemy: heros, heroes: [cible], catalogue: CAT }).length;
     const balaye = () => cleaveTargets({ ...g(), battle: g().battle! }, heros, []).length;
     const offensif = { ...SORT_DE_ZONE, target: { kind: 'count', n: 1 }, effects: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'wounds', amount: 3 }] } } } as never as SpellData;
-    const clic = () => combatantClickActs(g, cible);
-    const vu = () => [viseParLIA(), balaye(), castTargetBlock(g, heros, offensif, cible)?.reason, clic()];
+    const survol = () => hoverTargeting(g, heros, cible).kind !== 'none';
+    const vu = () => [viseParLIA(), balaye(), castTargetBlock(g, heros, offensif, cible)?.reason, survol()];
     expect(vu()).toEqual([1, 1, undefined, true]);
     cible.traits = [{ id: 'hors-d-atteinte-du-banc' }] as never;
     expect(vu()).toEqual([0, 0, 'cible-invalide', false]);
     expect(castTargetBlock(g, heros, offensif, cible)?.refus).toEqual({ motif: 'cibleInattaquable', qui: nomDe(cible), sort: { id: offensif.id } });
     cible.traits = [];
     applyOps(cible, [{ op: 'tempsSuspendu' }], { idNeuf: g().forgerUnId, auteurId: null, catalogue: CAT, defaultDurationRounds: 2 });
-    expect(combatantClickActs(g, cible), 'le clic passe, pour que le refus se dise').toBe(true);
+    expect(survol(), 'la cible se survole, pour que le refus se dise').toBe(true);
     expect(ATTACK_MODE.affordance(g, heros, cible)).toEqual({ kind: 'invalid', reason: 'cibleInattaquable' });
     expect(refusDeLApercu(previewAttack(g, heros, cible), cible), 'le refus dit sa raison, non la Ligne de Vue').toEqual({ motif: 'cibleInattaquable', qui: nomDe(cible) });
     expect(ciblesDuBalayage({ ...g(), pendingCleave: { attackerId: 'lanceur', hitIds: [], count: 0 } } as never)).toEqual([]);
@@ -654,10 +660,10 @@ describe('la prise à l’arrivée (VDM 69 l.266-274 ; VDM 27 l.228-230)', () =>
   it('dissoudre : 1 PA de cuir à chaque Localisation, le métal intact ; bourse et sac dissous, leur contenu à terre (VDM 69 l.269)', () => {
     const ver = lancer(), cible = lu('cible');
     const objet = (id: string, over: object = {}) => ({ ...itemFromTrappingById(id, idsDeTest, undefined, undefined, CAT)!, uid: id, ...over });
-    cible.items = [
+    poserLInventaire(cible, [
       objet('justaucorps-de-cuir', { equipped: true }), objet('jambieres-en-cuir', { equipped: true }), objet('heaume', { equipped: true }),
       objet('sac-a-dos'), objet('bourse'), objet('grand-sac'), objet('corde', { inside: 'sac-a-dos' }), objet('pelle', { inside: 'grand-sac' }),
-    ];
+    ]);
     recomputeLoadout(cible, CAT);
     const avant = { ...cible.armour };
     expect([avant.corps, avant.jambeG, avant.jambeD, avant.tete > 0]).toEqual([1, 1, 1, true]);
@@ -677,6 +683,7 @@ describe('la prise à l’arrivée (VDM 69 l.266-274 ; VDM 27 l.228-230)', () =>
     expect(passer()).toBe(1);
     lu('cible').camp = 'groupe'; ver.camp = 'ennemis';
     poserLElan(lu('cible'), 2);
+    lu('cible').prisesDepuisSonTour = undefined; // elle commence son tour Empoignée. LDB 14 l.159
     const battle = g().battle!;
     banc.setState({ battle: { ...battle, turn: battle.order.indexOf('cible'), acted: false, action: null } });
     g().ouvrirLEmpoignade(ver.id);

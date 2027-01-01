@@ -12,8 +12,19 @@ import { espaceDeLaScene } from './espaceDeLaScene';
 import { apparenceDArete } from './facades';
 import type { PorteDuBati } from './bati/portesDuBati';
 import {
-  isWalkable, leFeuBrule, porteBatieOuverte, porteEnJeu, structureIsDown, verrousDe, verrousDeLArete, wallIsOpen, type PorteurDeVerrous, type Scene, type SceneEntity, type WallSeg,
+  isWalkable,
+  leFeuBrule,
+  porteEnJeu,
+  structureIsDown,
+  verrousDe,
+  verrousDeLArete,
+  wallIsOpen,
+  type PorteurDeVerrous,
+  type Scene,
+  type SceneEntity,
+  type WallSeg,
 } from './scene';
+import { porteBatieOuverte } from './gestesDePorte';
 import { sceneMetresPerTile } from '../../geometry/grid';
 import { idDeLaStructure } from '../../engine/structures';
 import { garanti } from '../../lib/garanti';
@@ -72,6 +83,11 @@ export const montrerLEntite = (scene: Scene, id: string): Scene => ({
     const { hiddenUntilCombat: _, ...combat } = e.combat;
     return { ...e, combat };
   }),
+});
+
+/** `scene` où l'entité `id` se tient hors de vue. PUR. */
+export const cacherLEntite = (scene: Scene, id: string): Scene => ({
+  ...scene, entities: scene.entities.map((e) => (e.id === id ? { ...e, combat: { ...e.combat, hiddenUntilCombat: true } } : e)),
 });
 
 /** `scene` hors du décor `id` et de ce qu'il porte. */

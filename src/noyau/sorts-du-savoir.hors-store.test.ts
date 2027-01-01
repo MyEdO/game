@@ -28,7 +28,8 @@ import { detourneDe } from '../engine/engagement';
 import { apercoit } from '../engine/perception';
 import { sansVoix } from '../engine/voix';
 import { testValue } from '../engine/skills';
-import { COND, stacks, tenuSansDefense } from '../engine/conditions';
+import { stacks } from '../engine/pionsDEtat';
+import { tenuSansDefense } from '../engine/porteeDUnTest';
 import { semble } from '../engine/trauma';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { itemFromTrappingById } from '../engine/items/gabarit';
@@ -40,7 +41,7 @@ import { etatDeTourNeuf } from './combat/tour';
 import { castTargetSightBlocked } from './combat/deplacement';
 import { castTargetBlock, objetsQueViseLeSort } from './combat/incantation';
 import { offresDesGestesOfferts } from './combat/gestes/offerts';
-import { jouerLIssueDuTest } from './triggeredEffects';
+import { jouerLIssueDuTest } from './declenchement';
 import { poserLeGroupe } from './marcheDuGroupe';
 import { porteMasquee, type Scene, type SceneEntity } from './monde/scene';
 import { objetsPerdus } from './objetsAuSol';
@@ -50,6 +51,7 @@ import { ouvrageDObjet } from './interlude.testkit';
 import { registerScene, resetSceneRegistry } from './monde/registreDesScenes';
 import { purgeClockEffects } from './entretien/horloge';
 import { carteEcrite, lieuDuGroupe } from './worldMap';
+import { COND } from '../engine/etatsNommes';
 
 const SECONDE_VUE = { characteristics: { initiative: 60 }, talents: [{ talentId: 'seconde-vue', times: 1 }] } as unknown as Partial<Combatant>;
 /** Mène `id` en ligne droite jusqu'à la colonne `x`, chaque dé à `de`. */

@@ -1,6 +1,7 @@
+import { voiesDuTestDeFlux } from '../../engine/voiesDuTest';
+import { chasseAvecDesBetes } from '../../engine/postesDEtape';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import type { Flow } from '../../data/schemas/defs-scenes/effets';
-import type { SujetDuJet } from '../../data/schemas/grammaire/mecanique/valeursDOp';
 import type { EtatDeJeu, Jeu } from '../etat';
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
 import type { Get, Set as SetFn } from '../flowTypes';
@@ -25,22 +26,19 @@ import { cielSubiPar } from '../meteoDuLieu';
 import { ouSeTient } from '../worldMap';
 import { betesDeChasse } from '../recolte';
 import { activityById } from '../../engine/activities';
-import { modDeLAtelier } from '../entreprises';
-import { seFaitALAtelier } from '../verdictsDInterlude/ouvrages';
-import { voiesDuTest } from '../verdictsDInterlude/voiesDuTest';
-import { chasseAvecDesBetes } from '../../engine/postesDEtape';
-import { lignesDuJeteur, withDerivedStake } from '../combat/triggeredTest';
+import { lignesDuJeteur, withDerivedStake } from '../combat/jetDuTestDeclenche';
 import { ccDuTesteur } from '../bourseFlow';
 import { caseDuRegard, eclairagePourLePorteur } from '../visionState';
 import { ligneDeRegle } from '../../engine/reglesChiffrees';
 import type { Pt } from '../monde/path';
-import type { FlowTest, ConditionCtx } from '../../engine/flowCore';
+import type { FlowTest } from '../../engine/flowCore';
+import type { ConditionCtx } from '../../engine/conditionsDuFlux';
 import { tirerEnSecret } from '../testSansFenetre';
-import { candidatsDuTest, etapeDuJeuDeGroupe, idDansLaSequence, openSequence } from '../rollSeam';
+import { candidatsDuTest } from '../jetDeGroupe';
+import { etapeDuJeuDeGroupe, idDansLaSequence, openSequence } from '../rollSeam';
 import { testSkillLabel } from '../../data/schemas/catalogue/libelles';
 import { dataLabel } from '../../data/schemas/dataLabel';
-import { regleDeLEnjeu } from '../../data';
-import { stakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
+import { regleDeLEnjeu, stakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
 import type { StakeRef } from '../../data';
 import { entreeDe } from '../../data/schemas/catalogue/catalogue';
 import { lignesDuTestALObjet, lignesDuTestRateALObjet } from '../../engine/qualities/dispatch';
@@ -53,10 +51,13 @@ import { entreeDuJetCache } from '../../engine/journal';
 import { conditionsTenues } from '../soldeDuJet';
 import { deDeReactionAuStatut, deDuCapricieux } from '../../data/schemas/catalogue/social';
 import { lignesDuStatut, reactionAuStatutActive } from './feuille';
-import { voiesDuTestDeFlux } from '../../engine/voiesDuTest';
 import { soutiensPossibles } from './testEtendu';
 import { adjacentAuMeneur, effectifDuFlow } from './environnement';
 import { comptePorteursDeSuite, confierLaSuite } from './suites';
+import type { SujetDuJet } from '../../data/schemas/grammaire/mecanique/valeursDOp';
+import { modDeLAtelier } from '../entreprises';
+import { seFaitALAtelier } from '../verdictsDInterlude/ouvrages';
+import { voiesDuTest } from '../verdictsDInterlude/voiesDuTest';
 
 /** Les lignes du Test à la vue des cases `regarde` pour `acteur`, qui les regarde de sa case (`caseDuRegard`) : aucune
  *  case éclairée pour lui (`eclairagePourLePorteur`), la cible est dans le noir, à la rangée en vigueur. CRB 024 l.31 ; LSS 38 l.43 */
@@ -72,7 +73,7 @@ function humeurCapricieuse(de: number | undefined, cat: Catalogue): LigneDeDR[] 
   const dr = de === undefined ? 0 : drDuCapricieux(de, cat);
   if (!dr) return [];
   const { label } = garanti(entreeDe('stakes', 'capricieux', cat), 'capricieux', 'enjeu de l’humeur capricieuse');
-  return [{ label, dr, famille: 'jet', ref: regleDeLEnjeu(stakeRef('flux', 'capricieux', undefined, cat)) }];
+  return [{ label, dr, famille: 'jet', ref: regleDeLEnjeu(stakeRef('flux', 'capricieux', undefined, cat), cat) }];
 }
 
 /** Le PNJ à qui la scène parle (`entiteInterlocutrice`), sur sa fiche. */

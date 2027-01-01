@@ -65,7 +65,7 @@ const cat = catalogueDeTest({
     { id: 'taille', type: 'traits', label: 'Taille', specsSource: 'sizes', source },
     { id: 'dresse-monture', type: 'traits', label: 'Dressé (Monture)', capabilities: { monture: true }, source },
   ],
-  'talents.json': [{ id: 'petit', type: 'talents', label: 'Petit', max: 1, test: null, specs: [], size: 'petite', source }],
+  'talents.json': [{ id: 'petit', type: 'talents', label: 'Petit', max: 1, specs: [], size: 'petite', source }],
   'sizes.json': {
     id: 'sizes', type: 'sizes', value: {}, provenanceDeLaValeur: { maison: 'fixture' }, label: 'Barèmes de test', source,
     blessures: BLESSURES_DU_BANC, cranCRB: { minuscule: 0, tresPetite: 0, petite: 1, moyenne: 1, grande: 2, enorme: 3, monstrueuse: 4 },
@@ -181,13 +181,13 @@ describe('possessionLabel — label d’instance sinon libellé du catalogue (do
 describe('possessionTotalEnc — scénario-étalon TERRESTRE (§5, T1-c2, #616)', () => {
   const charrette: Possession = {
     uid: 'pos-charrette', ownerId: 'h1', location: { kind: 'au-lieu', ref: { lieu: lieuDeTest('ecurie') } },
-    items: [{ uid: 'it-1', trappingId: 'lanterne', enc: 2 }] as Possession['items'],
+    items: [{ uid: 'it-1', trappingId: 'lanterne', enc: 2 }] as unknown as Possession['items'],
     nature: 'vehicule', vehicleId: CHARRETTE,
     cargo: [{ uid: 'lot-1', cargoId: 'grain', enc: 15, basePriceGold: 3 }],
   };
   const muleChargee: Possession = {
     uid: 'pos-mule', ownerId: 'h1', location: { kind: 'avec-son-proprietaire' },
-    items: [{ uid: 'it-2', trappingId: 'sac-de-couchage', enc: 1 }] as Possession['items'],
+    items: [{ uid: 'it-2', trappingId: 'sac-de-couchage', enc: 1 }] as unknown as Possession['items'],
     nature: 'bete', ref: { id: BAT },
     cargo: [{ uid: 'lot-2', cargoId: 'vin', enc: 4, basePriceGold: 8 }],
   };
@@ -237,13 +237,13 @@ describe('possessionTotalEnc — Taille d’un statbloc CUSTOM à bord (MDG 54 l
 describe('possessionLoadEnc — charge PORTÉE, EXCLUT le poids propre (#620 Lot 2, bug utilisateur : bête vide affichait son corps)', () => {
   const charrette: Possession = {
     uid: 'pos-charrette', ownerId: 'h1', location: { kind: 'au-lieu', ref: { lieu: lieuDeTest('ecurie') } },
-    items: [{ uid: 'it-1', trappingId: 'lanterne', enc: 2 }] as Possession['items'],
+    items: [{ uid: 'it-1', trappingId: 'lanterne', enc: 2 }] as unknown as Possession['items'],
     nature: 'vehicule', vehicleId: CHARRETTE,
     cargo: [{ uid: 'lot-3', cargoId: 'grain', enc: 15, basePriceGold: 3 }],
   };
   const muleChargee: Possession = {
     uid: 'pos-mule', ownerId: 'h1', location: { kind: 'avec-son-proprietaire' },
-    items: [{ uid: 'it-2', trappingId: 'sac-de-couchage', enc: 1 }] as Possession['items'],
+    items: [{ uid: 'it-2', trappingId: 'sac-de-couchage', enc: 1 }] as unknown as Possession['items'],
     nature: 'bete', ref: { id: BAT },
     cargo: [{ uid: 'lot-4', cargoId: 'vin', enc: 4, basePriceGold: 8 }],
   };

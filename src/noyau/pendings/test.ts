@@ -1,8 +1,13 @@
-import type { Difficulty, EffectSource, LigneDeDR, TestDAgir } from '../../engine/types';
+import type {
+  Difficulty,
+  EffectSource,
+  LigneDeDR,
+  TestDAgir,
+} from '../../engine/types';
 import type { CascadeStep } from './cascade';
 import type { IdDeCompagnie } from '../designations';
 import type { EscaladeEnAttente } from '../monde/climbMove';
-import type { ModeDeMarche } from '../merchantFlow';
+import type { ModeDeMarche } from '../etalDuMarchand';
 import type { Flow } from '../../data/schemas/defs-scenes/effets';
 import type { OpsCtxGele } from '../../engine/ops/contexte';
 import type { CibleMesuree } from '../../engine/tests';
@@ -33,7 +38,7 @@ type FicheDuCandidat = {
   teste?: TestDesigne;
 };
 
-/** Un membre qui peut jeter un Test de groupe, tel que la porte (`rollSeam.candidatsDuTest`) l'a précalculé : sa chance
+/** Un membre qui peut jeter un Test de groupe, tel que la porte (`jetDeGroupe.candidatsDuTest`) l'a précalculé : sa chance
  *  et sa valeur seule, ses aidants éligibles, sa ligne à chaque cran de Soutien et, au Test étendu, celle de chaque aidant
  *  qui jette avec lui. Les participants que les joueurs retiennent (réglage `participants`) en composent le jet sans
  *  recalcul (`composerLeJet`). LDB 12 l.187-200 ; CRB 076 l.115 ; #6561 */
@@ -60,10 +65,9 @@ export interface TestDeScene {
   /** Le héros qui porte le Flow du Test (`runFlow`) et sa rangée : ses branches se jouent portées par lui. */
   porteur?: PorteurDuFlow;
   /** Test SUBI (`routeTriggeredTest`) : ses branches parlent `target`/`caster` et se jouent par `reprendreTestSubi`, sur le
-   *  jeteur. Du SÉRIALISABLE seul : `casterId` = le lanceur quand il DIFFÈRE du sujet ; `label` et `source`, champs
-   *  d'`OPS_CTX_GELES` (`engine/ops/contexte.ts`). Un contexte par référence (`OPS_CTX_PAR_REFERENCE` : `hull`, `crew`) passe par
-   *  `bandeTriggeredTest`, qui le tient au site. */
-  subi?: Pick<OpsCtxGele, 'critiqueId' | 'regenerable' | 'origineDuCoup' | 'location' | 'franchissement'> & { casterId?: string; label?: string; source?: EffectSource; auteurId?: string | null; drDIncantation?: number; drDOption?: number };
+   *  jeteur. Le contexte gelé de l'effet (`gelerOpsCtx`), `casterId` = le lanceur quand il DIFFÈRE du sujet. Un contexte par
+   *  référence (`OPS_CTX_PAR_REFERENCE` : `hull`, `crew`) passe par `bandeTriggeredTest`, qui le tient au site. */
+  subi?: Partial<OpsCtxGele> & { casterId?: string };
   /** Action de COMBAT « cumuler l'Avantage » : sur RÉUSSITE, +1 Avantage au combattant `combatantId`, plafonné à `cap` ;
    *  l'Action est consommée, réussi ou non. LDB 09 l.303-306 */
   combatAdvantage?: { combatantId: string; cap: number };

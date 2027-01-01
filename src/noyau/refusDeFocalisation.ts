@@ -2,8 +2,9 @@
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { aUnNi } from '../engine/grimoire';
-import type { RaisonDuRefus } from '../engine/journal';
-import { auDomaineDeFocalisation, canauxDuSort, castBlockedBy, focusSkillFor, isArcaneSpell, reserveDUnAutreVent, type SpellLike } from '../engine/magic';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
+import { auDomaineDeFocalisation, focusSkillFor, reserveDUnAutreVent } from '../engine/magic';
+import { canauxDuSort, castBlockedBy, isArcaneSpell, type SpellLike } from '../engine/canauxDeMagie';
 import { nomDe } from '../engine/nom';
 import type { Combatant } from '../engine/types';
 

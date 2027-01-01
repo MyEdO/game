@@ -11,7 +11,7 @@ import { resolveRecoverTest } from './combat/recover';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
 import { heroDuDuel } from './combatDeTest.testkit';
 import { frapper, horsBataille } from './coupHorsBataille.testkit';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { armeDeTest } from '../engine/objetsDeTest.testkit';
 import { hasCondition } from '../engine/conditions';
 import { nomDe } from '../engine/nom';

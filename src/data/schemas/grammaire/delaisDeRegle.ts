@@ -2,6 +2,7 @@
  * LES VALEURS D'UNE RÈGLE (`regles.json`) : les durées, les parts et les seuils que le moteur lit dans sa fiche, du livre ou de son arbitrage (`maison`).
  * LDB 23 l.5 ; LDB 54 l.84-86 ; AA 21 l.5, l.261-263 ; ADE II 27 l.42, ADE II 28 l.21, l.46 ; DSLF 086 l.11 ; MDG 75 l.29 ; EERC 100 l.63 ; MSRC 40 l.269
  */
+import { moneySchema } from './valeurs/monnaie';
 import { z } from 'zod';
 import { listeSansCle } from './liste-sans-cle';
 import { nommerChamps } from './meta';
@@ -69,11 +70,9 @@ export const delaisDuContratSchema = nommerChamps(z.strictObject({ contratSemain
 });
 
 /** DSLF 086 l.11 ; LDB 08 l.115-119 */
-export const captiviteSchema = nommerChamps(z.strictObject({ semaines: duree, ranconSemaines: duree, ranconDOrSemaines: duree, parGarde: nombreNonNul }), {
-  semaines: { label: 'Attente d’une rançon (semaines)', hint: 'Les semaines au bout desquelles une faction règle le sort d’un captif que nul ne rachète' },
+export const captiviteSchema = nommerChamps(z.strictObject({ ranconSemaines: duree, ranconDOrSemaines: duree }), {
   ranconSemaines: { label: 'Rançon (semaines de revenu)', hint: 'Les semaines de revenu que vaut un captif' },
   ranconDOrSemaines: { label: 'Rançon d’un Statut d’Or (semaines de revenu)' },
-  parGarde: { label: 'Captifs par garde', hint: 'Les captifs que garde un homme ; ceux de trop s’échappent' },
 });
 
 /** MDG 75 l.29 */
@@ -238,7 +237,7 @@ const gainDeCreation = nommerChamps(z.strictObject({ px: nombre.optional(), fort
 const creationDUneEdition = nommerChamps(z.strictObject({
   especeTiree: gainDeCreation, premiereCarriere: gainDeCreation, troisCarrieres: gainDeCreation, jetsGardes: gainDeCreation, jetsReassignes: gainDeCreation, signeAstral: gainDeCreation.optional(),
   jetsDeCarriere: nombreNonNul, augmentationsDeCarriere: nombre, destinDesPremiersTirages: nombre,
-  bourse: nommerChamps(z.strictObject({ bronze: nombre, argent: nombre, or: nombre }), { bronze: { label: 'Bronze (sous)' }, argent: { label: 'Argent (pistoles)' }, or: { label: 'Or (couronnes)' } }),
+  bourse: moneySchema,
   points: nommerChamps(z.strictObject({ total: nombreNonNul, min: nombre, max: nombreNonNul }), { total: { label: 'À répartir' }, min: { label: 'Au moins par Caractéristique' }, max: { label: 'Au plus par Caractéristique' } }),
   competencesDEspece: nommerChamps(z.strictObject({ plus5: nombre, plus3: nombre }), { plus5: { label: 'Compétences à +5' }, plus3: { label: 'Compétences à +3' } }),
   competencesDeCarriere: nommerChamps(z.strictObject({ quota: nombreNonNul, plafond: nombreNonNul, pas: nombreNonNul }), { quota: { label: 'Points à répartir' }, plafond: { label: 'Au plus par Compétence' }, pas: { label: 'Points d’une Augmentation' } }),

@@ -4,6 +4,7 @@
  * Lu par la coquille web (`ui/RollShell`) et par les hôtes du noyau (`hote/gestes.ts`) : aucun ne date un verbe
  * « avant » ou « après » le jet de lui-même.
  */
+import { fermetureDeToutResoudre } from './rollFlowSpecs';
 import type { Jeu } from './etat';
 import { fenetreDuJeu, TOUT_RESOUDRE, type FenetreDuJeu } from './combatAuto';
 import { estVerbeDeFenetre, verbeDeJetDe, viseUneRangee, type FlowKey, type RollVerb } from './flowVerbs';
@@ -13,9 +14,9 @@ import { fermetureDeLaValidation } from './validationDeFenetre';
 import { fenetreDeDetermination } from './determinationDuJet';
 import { fenetreDesSoinsDuRound } from './medicFlow';
 import { combattantsAPlacer } from './deploiement';
-import { FLOWS, fermetureDeToutResoudre, fermetureDuReglage } from './rollFlowSpecs';
-import type { FermetureDuJet } from '../engine/journal';
-import type { VerdictDuJet } from '../engine/tests';
+import { FLOWS, fermetureDuReglage } from './rollFlowSpecs';
+import type { FermetureDuJet } from '../engine/raisonsDuRefus';
+import type { VerdictDuJet } from '../engine/paliersDeTest';
 import type { FermeturesDuJet } from './fluxDeJet/fermetures';
 import { declarationDuReglageNomme, estFluxRegle, type ReglageDuJet } from './reglagesDuJet';
 
@@ -36,6 +37,7 @@ function verbeDuCycle(flux: FlowKey, g: GesteDuJeu): { verbe: RollVerb; enFenetr
   const deJet = verbeDeJetDe(g.verbe);
   return deJet && g.flux === flux ? { verbe: deJet, enFenetre: estVerbeDeFenetre(deJet) } : null;
 }
+
 
 /** Les fermetures des gestes qu'une fenêtre juge elle-même, par l'identité de chacun (`cleDuGeste`). */
 type FermeturesPropres = (s: Jeu) => Partial<Record<string, FermetureDuJet | null>> | null;

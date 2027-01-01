@@ -22,9 +22,9 @@ import { violationsDuLecteur } from '../../scripts/source/porteDuSource.mjs';
 import { avecLivresForges } from '../../scripts/raw/lib/livreForge.testkit.mjs';
 // @ts-expect-error - registre ESM JS (pas de types) — même convention que `vitest.config.ts`
 import { livreExtraitDe } from '../../scripts/source/registre-livres.mjs';
-import { fichierDuChapitre } from './schemas/source/decoupe';
+import { fichierDuChapitre } from './schemas/source/decoupe/chapitre';
 import { STAKES, ACTIVITIES, etats } from './index';
-import { STAKE_FORMS, type StakeForm } from '../engine/types';
+import { STAKE_FORMS } from '../engine/types';
 import { coupeAuMot } from '../lib/coupeAuMot.mjs';
 
 /** Lignes du fichier de CHAPITRE cité par une note (`<sigle> <ch> l.<n>` → le fichier du chapitre `<ch>`), au lecteur
@@ -95,9 +95,9 @@ describe('stakes — la FORME de chaque enjeu est déclarée et tenue (#1117 L0b
   it('le stock d’assemblages de la NUIT est NOMMÉ et borné', () => {
     // Chaque `descripteur` de nuit est un choix motivé, pas un repli.
     // `contagion` sert toute maladie transmise : LDB 20 l.200 ne vaut que pour la Toux ; MSR 53 l.21 ; EDO 81 l.13 ; #6326.
-    // CRB 037 l.55-67, CRB 038 l.13+31 et CRB 039 l.173-175, l.179-181, l.197, l.201 ; SYL 16 l.72. Les enjeux de la VO résument les paliers et les effets en français.
+    // CRB 030 l.25, l.31, CRB 037 l.55-67, CRB 038 l.13+31 et CRB 039 l.173-175, l.179-181, l.197, l.201 ; SYL 16 l.72. Les enjeux de la VO résument les paliers et les effets en français.
     expect(formesDesEnjeux().filter((e) => e.cascade === 'nuit' && e.form === 'descripteur').map((e) => e.nom).sort())
-      .toEqual(['cauchemar', 'contagion', 'exposition-nocturne › 5e', 'extenue-tenace', 'faim › 5e', 'infection-plaie', 'localisation-de-maladie › 5e', 'maladie-fin-de-symptome › 5e', 'maladie-perte-localisee › 5e', 'maladie-test-quotidien', 'plaie-ouverte', 'protection-du-soignant › 5e', 'recuperation › 5e', 'risque-de-maladie', 'soif › 5e']);
+      .toEqual(['abri-de-fortune › 5e', 'cauchemar', 'contagion', 'cueillette', 'exposition-nocturne › 5e', 'extenue-tenace', 'faim › 5e', 'infection-plaie', 'localisation-de-maladie › 5e', 'maladie-fin-de-symptome › 5e', 'maladie-perte-localisee › 5e', 'maladie-test-quotidien', 'plaie-ouverte', 'protection-du-soignant › 5e', 'recuperation › 5e', 'risque-de-maladie', 'soif › 5e']);
   });
 
   it('FAIL-CLOSED : un fragment fabriqué ou à cheval sur deux lignes est DÉTECTÉ', () => {
@@ -133,7 +133,7 @@ describe('activities — la FORME de chaque enjeu d’Activité est déclarée e
   const avecEnjeu = ACTIVITIES.filter((a) => a.stake);
 
   it('toute Activité qui porte un enjeu DÉCLARE sa forme', () => {
-    const sans = avecEnjeu.filter((a) => !STAKE_FORMS.includes(a.stakeForm as StakeForm)).map((a) => a.id);
+    const sans = avecEnjeu.filter((a) => !STAKE_FORMS.includes(a.stakeForm as (typeof STAKE_FORMS)[number])).map((a) => a.id);
     expect(sans, 'un assemblage qui ne dit pas ce qu’il est').toEqual([]);
   });
 

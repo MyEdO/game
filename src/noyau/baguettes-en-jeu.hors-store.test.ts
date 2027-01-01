@@ -7,7 +7,8 @@ import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.te
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { recomputeLoadout } from '../engine/items/armesDuPorteur';
-import { issueDuJetDIncantation, type SpellLike } from '../engine/magic';
+import { issueDuJetDIncantation } from '../engine/testDeMagie';
+import { type SpellLike } from '../engine/canauxDeMagie';
 import type { ActiveEffect, Combatant, ItemInstance } from '../engine/types';
 import { SORT_COMMUN } from '../engine/ventsDeTest.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -16,7 +17,7 @@ import { imposerLesD100 } from './battleRng.testkit';
 import { draineCascade } from './cascade.testkit';
 import { applyMiscast } from './combat/contrecoupDuSort';
 import { libelleDuLancement } from './combat/apercu';
-import { ventsAnnonces, windsMagicModOf } from './combatOrParty';
+import { ventsAnnonces, ventsSubis } from './combatOrParty';
 import { fenetreDIncantation } from './fenetreDIncantation';
 import { jetsEnVue } from './jetsEnVue';
 import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';
@@ -97,7 +98,7 @@ describe('ignorer les Vents défavorables', () => {
   const effet = { label: 'Vents', bonus: 0, duration: { scale: 'rounds', left: 3 }, effectId: EFFET, source: { kind: 'objet', id: 'des-vents' } } as unknown as ActiveEffect;
   const vents = (mod: number) => ({ roll: 1, mod, connusDe: ['groupe' as const, 'ennemis' as const] });
   const SORTILEGE = { ...SORT_COMMUN, famille: 'arcane' } as SpellLike;
-  const mods = (c: Combatant, sort = SORTILEGE) => [-30, 10].map((m) => windsMagicModOf(vents(m), c, sort));
+  const mods = (c: Combatant, sort = SORTILEGE) => [-30, 10].map((m) => (ventsSubis(vents(m), c, sort)?.mod ?? 0));
 
   it('l’usage pose l’effet et décharge l’objet', () => {
     lanceur('des-vents');

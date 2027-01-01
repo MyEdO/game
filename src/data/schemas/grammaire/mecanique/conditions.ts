@@ -20,16 +20,18 @@ import { combatFeatureSchema } from '../valeurs/combat';
 import { moneySchema } from '../valeurs/monnaie';
 import { ouReserve, drLuSchema } from '../valeurs/plages';
 import { ruleValueSchema } from '../valeurs/variantes';
-import { formuleSansTirageSchema } from '../valeurs/formules';
+import { formuleSansTirageSchema, formulaSchema } from '../valeurs/formules';
 import { graviteSchema } from '../justice';
 import { refuserLePalierInconnu } from '../jauge';
 import { relationDuContactSchema, serviceDuContactSchema } from '../contacts';
 import { relationSchema } from '../faction';
-import { idDeLieuSchema, refDeLieuSchema, tailleDuLieuSchema } from '../lieu';
+import { refDeLieuSchema, tailleDuLieuSchema } from '../lieu';
 import { listeSansCle } from '../liste-sans-cle';
 import { marquerProduit } from '../interne/produits';
-import { idDe, raffinementDeCatalogue, ref, refs, refOuSpec } from '../ref';
-import type { PorteeLocale, RefDesignee, RegimeDePorteur } from '../ref';
+import { idDe, ref, type RefDesignee, refOuSpec, refs, type RegimeDePorteur } from '../ref';
+import { raffinementDeCatalogue } from '../raffinement';
+import type { PorteeLocale } from '../ref';
+import { LIEUX_DU_PROJET } from '../route';
 import { CIBLE_D_APPARTENANCE } from '../sousListes';
 import { kindsHors, sujetsNonGarantis, CONDITIONS_RESERVEES } from './regimes';
 import {
@@ -54,6 +56,7 @@ import {
 } from './valeursDOp';
 import type { ConditionReservee, RegimeDeCondition } from './regimes';
 import type { RegimeDuChamp } from './typesDesOps';
+import { saisonSchema } from '../valeurs/meteo';
 
 /** La `Condition` évaluée au contexte qui ne nourrit que les kinds `admis` : l'algèbre complète, tout autre kind REFUSÉ
  *  à l'authoring (`evalCondition` le rendrait FAUX en silence), son refus dit par `refus(kinds hors de l'ensemble)`. */
@@ -95,7 +98,7 @@ export const actorRefSchema = enumNomme(LIBELLES_D_ACTEUR);
 
 /** Cible d'une feuille `ops` nommée par une chaîne (`EffectOp.on`, `engine/flowCore.ts`) : celles d'une scène
  *  (`CIBLES_D_EFFET_DE_SCENE`, `noyau/effets/cibles.ts`), puis l'acteur du déclenché. */
-export const cibleDeFeuilleSchema = enumNomme({ groupe: 'Tout le groupe', porteurs: 'Le groupe, sa compagnie et ses bêtes', heros: 'Un héros', navire: 'Le navire', membreAuHasard: 'Un membre du bord au hasard', participants: 'Les héros qui ont participé au Test', compagnonsTemoins: 'Les compagnons qui en sont témoins', ciblesDuSort: 'La cible du Sort', target: LIBELLES_D_ACTEUR.target, caster: LIBELLES_D_ACTEUR.caster });
+export const cibleDeFeuilleSchema = enumNomme({ groupe: 'Tout le groupe', porteurs: 'Le groupe, sa compagnie et ses bêtes', heros: 'Un héros', navire: 'Le navire', membreAuHasard: 'Un membre du bord au hasard', combattants: 'Tous ceux qui se battent', combattantAuHasard: 'Un combattant au hasard, de tout camp', participants: 'Les héros qui ont participé au Test', compagnonsTemoins: 'Les compagnons qui en sont témoins', ciblesDuSort: 'La cible du Sort', target: LIBELLES_D_ACTEUR.target, caster: LIBELLES_D_ACTEUR.caster });
 
 /** Les zones d'effet de la scène, que désignent l'objectif d'une rencontre et la Condition `lieuTenu`. MyEdO/game#5215 */
 export const ZONES_DE_LA_SCENE = { collection: 'effectZones', catalogue: 'zones d’effet de la scène' } as const satisfies PorteeLocale;
@@ -118,7 +121,7 @@ export const actorFieldSchema = enumNomme({ woundsCurrent: 'PB courants', wounds
  *  au module : sous le `lazy` de `conditionSchema`, ses cinq sites rendaient 1 475 nœuds jumeaux. */
 export const partyWhoSchema = enumNomme({ any: 'un héros au moins', majorite: 'plus de la moitié du groupe', all: 'tout le groupe' });
 
-/** SÉLECTEUR de héros (`PartySelector`, `engine/flowCore.ts`) : le quantificateur, ou le héros que désigne
+/** SÉLECTEUR de héros (`PartySelector`, `engine/conditionsDuFlux.ts`) : le quantificateur, ou le héros que désigne
  *  un état de campagne de forme `heros` (`{ etat }`). */
 export const partySelectorSchema = z.union([
   variante('Quantificateur du groupe', partyWhoSchema),
@@ -198,10 +201,12 @@ const compareSubjectSchema = z.union([
   nommerChamps(z.strictObject({ who: actorRefSchema, ecart: ecartDeStatutSchema }), { who: { label: "acteur" }, ecart: { label: "écart de Statut avec l’autre acteur" } }),
   nommerChamps(z.strictObject({ who: actorRefSchema, ecartAvecLeLieu: z.literal('echelon') }), { who: { label: "acteur" }, ecartAvecLeLieu: { label: "écart d’Échelon avec l’établissement où se tient le groupe" } }),
   nommerChamps(z.strictObject({ who: actorRefSchema, jauge: ref('jauge') }), { who: { label: "acteur" }, jauge: { label: "score de la jauge", hint: "D’un navire : celle du bord où il se tient" } }),
+  variante('Dé tiré', nommerChamps(z.strictObject({ tire: z.string().min(1), de: z.lazy(() => formulaSchema).optional(), auMJ: z.literal(true).optional() }), { tire: { label: 'valeur liée', texte: { regime: 'technique' } }, de: { label: 'tirage', hint: 'Absent : le tirage que le même enchaînement a défini sous ce nom' }, auMJ: { label: 'lu du meneur seul', hint: 'Le dé tombe sans fenêtre ni annonce aux joueurs' } })),
+  nommerNoeud(z.number(), { label: 'nombre' }),
 ]);
 /** La valeur d'une Caractéristique (ou de son Bonus) d'un acteur, à son `facteur`. */
 const valeurDeCaracteristiqueSchema = nommerChamps(z.strictObject({ who: actorRefSchema, characteristic: charKeySchema, bonus: z.boolean().optional(), facteur: z.number().optional() }), { who: { label: "acteur"  }, characteristic: { label: "caractéristique" }, bonus: { label: "bonus" }, facteur: { label: "facteur" } });
-/** `CompareSubject & { facteur?: number }` (`engine/flowCore.ts`) : l'UNION des branches de `CompareSubject`, chacune
+/** `CompareSubject & { facteur?: number }` (`engine/conditionsDuFlux.ts`) : l'UNION des branches de `CompareSubject`, chacune
  *  portant son `facteur`, car un `z.intersection` d'une union de `strictObject` refuse les clés propres à chaque branche. */
 const compareValueSchema = z.union([
   nommerNoeud(z.number(), { label: 'nombre' }),
@@ -243,7 +248,7 @@ const conditionDeCarriereSchema = ref(idDe('career', undefined, { nue: true }), 
   who: nommerNoeud(partySelectorSchema.optional(), { nom: 'acteur' }),
 });
 
-/** `{ kind: 'species' }` — un héros du groupe est de l'Espèce (`flowCore.ts`, `evalCondition`). */
+/** `{ kind: 'species' }` — un héros du groupe est de l'Espèce (`conditionsDuFlux.ts`, `evalCondition`). */
 const conditionDEspeceSchema = ref(idDe('species', undefined, { nue: true }), {
   kind: nommerNoeud(z.literal('species'), { nom: 'type' }),
   who: nommerNoeud(partySelectorSchema.optional(), { nom: 'acteur' }),
@@ -328,6 +333,9 @@ export const conditionRespectDesExigencesSchema = marquerProduit(nommerChamps(z.
 }), { kind: { label: 'type' }, dieu: { label: 'dieu' }, jours: { label: 'jours consécutifs' } }, { typeNomme: 'ConditionRespectDesExigences' }), 'conditionDe', 'condition.respectDesExigences');
 export type ConditionRespectDesExigences = z.output<typeof conditionRespectDesExigencesSchema>;
 
+/** Les lieux que la Condition `agglomeration` écarte, une seule feuille pour toutes ses algèbres. */
+const lieuxExclusSchema = refs(LIEUX_DU_PROJET).min(1);
+
 /** Les branches de Condition composent leurs opérandes et un renvoi vers la même algèbre. */
 function branchesDeCondition<R>(renvoi: z.ZodType<R>, admises: readonly ConditionReservee[], regimeDuTalent: RegimeDePorteur) {
   const reservee = <T extends z.ZodType>(kind: ConditionReservee, branche: T) => {
@@ -384,13 +392,15 @@ function branchesDeCondition<R>(renvoi: z.ZodType<R>, admises: readonly Conditio
     variante('Statut du groupe ≥', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('status'), atLeast: statutSchema, who: partySelectorSchema.optional(), carriere: enumNomme({ entree: 'au Statut d’entrée de sa carrière' }).optional() }), { kind: { label: "type"  }, atLeast: { label: "minimum" }, who: { label: "acteur"  }, carriere: { label: "Statut lu" } }), 'conditionDe', 'condition.status')),
     variante('Valeur du porteur (comparaison)', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('compare'), subject: compareSubjectSchema, op: compareOpSchema, value: compareValueSchema }).superRefine((o, ctx) => {
       // La Taille de deux acteurs se compare en cran, jamais en catégorie absolue. LDB 85 l.342-354 ; CRB 115 l.206-216
-      const champDe = (c: object): unknown => ('field' in c ? c.field : undefined);
-      const valeur = typeof o.value === 'object' ? champDe(o.value) : undefined;
+      const champDe = (c: object | number): unknown => (typeof c === 'object' && 'field' in c ? c.field : undefined);
+      const valeur = champDe(o.value);
       if (valeur === 'size') ctx.addIssue({ code: 'custom', path: ['value', 'field'], message: 'compare : la Taille d’un autre acteur se lit en « cranDeTaille », des deux côtés.' });
       if ((champDe(o.subject) === 'cranDeTaille') !== (valeur === 'cranDeTaille')) ctx.addIssue({ code: 'custom', path: ['value'], message: 'compare : « cranDeTaille » se compare au « cranDeTaille » d’un autre acteur, jamais à un littéral ni à un autre champ.' });
-      if (('ecart' in o.subject || 'ecartAvecLeLieu' in o.subject) && typeof o.value !== 'number') ctx.addIssue({ code: 'custom', path: ['value'], message: 'compare : un écart de Statut se compare à un nombre.' });
+      if (typeof o.subject === 'object' && ('ecart' in o.subject || 'ecartAvecLeLieu' in o.subject) && typeof o.value !== 'number') ctx.addIssue({ code: 'custom', path: ['value'], message: 'compare : un écart de Statut se compare à un nombre.' });
     }), { kind: { label: "type"  }, subject: { label: "sujet" }, op: { label: "opération"  }, value: { label: "valeur" } }), 'conditionDe', 'condition.compare')),
     variante('Marge (DR)', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('slThreshold'), op: compareOpSchema, value: z.union([nommerNoeud(z.number(), { label: 'nombre' }), valeurDeCaracteristiqueSchema, variante('Palier', palierDuJetSchema)]), de: drLuSchema.optional() }), { kind: { label: "type"  }, op: { label: "opération"  }, value: { label: "valeur" }, de: { label: "DR lu" } }), 'conditionDe', 'condition.slThreshold')),
+    // CRB 024 l.41-45
+    variante('Réussite du Test', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('testReussi'), critique: z.literal(true).optional() }), { kind: { label: "type" }, critique: { label: "Critique, sur un double" } }), 'conditionDe', 'condition.testReussi')),
     variante('Maladresse du Test', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('maladresse') }), { kind: { label: "type"  } }), 'conditionDe', 'condition.maladresse')),
     // VDM 49 l.29
     variante('Le Test est un double', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('double') }), { kind: { label: "type" } }), 'conditionDe', 'condition.double')),
@@ -415,6 +425,8 @@ function branchesDeCondition<R>(renvoi: z.ZodType<R>, admises: readonly Conditio
     variante('Terrain sous le corps', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('terrain'), who: actorRefSchema, est: refs('terrain', { min: 1 }) }), { kind: { label: "type" }, who: { label: "acteur" }, est: { label: "terrains", texte: { regime: "technique" } } }), 'conditionDe', 'condition.terrain')),
     // LDB 43 l.115
     variante('En plein air', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('pleinAir') }), { kind: { label: "type" } }), 'conditionDe', 'condition.pleinAir')),
+    // CRB 031 l.41-46
+    variante('Saison du calendrier', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('saison'), parmi: z.array(saisonSchema).min(1) }), { kind: { label: "type" }, parmi: { label: "saisons" } }), 'conditionDe', 'condition.saison')),
     // VDM 49 l.22
     variante('Dans la brume, le brouillard, la fumée ou une vapeur', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('dansLaBrume') }), { kind: { label: "type" } }), 'conditionDe', 'condition.dansLaBrume')),
     // LDB 19 l.155 ; EDOC 084 l.174-176
@@ -434,7 +446,7 @@ function branchesDeCondition<R>(renvoi: z.ZodType<R>, admises: readonly Conditio
       .refine((c) => (c.vers === 'decor') === (c.decors !== undefined) && (c.vers !== 'decor' || (c.auContact && !c.who)), { path: ['decors'], message: '« decors » nomme les décors à portée de main : écrire « vers: decor » et « auContact ».' })
       .refine((c) => !c.auContact || (c.vers !== 'point' && c.feuMaxM === undefined && !c.who), { path: ['auContact'], message: '« auContact » se dit d’un décor, d’un feu du décor ou du lanceur : écrire « vers: decor », « vers: feu » ou « vers: caster », sans « feuMaxM » ni « who ».' }), { auContact: { label: "à portée de main", hint: "Un décor, un feu du décor ou le lanceur, où qu’il se tourne" }, decors: { label: 'décors', texte: { regime: 'technique' } }, who: { label: "qui regarde", hint: "Vide : la cible" }, feuMaxM: { label: "largeur de la flamme au plus (m)", hint: "Vide : tous les feux" }, kind: { label: "type" }, vers: { label: "regardé" } }), 'conditionDe', 'condition.regarde')),
     variante('En espace clos', reservee('enEspaceClos', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('enEspaceClos') }), { kind: { label: "type"  } }), 'conditionDe', 'condition.enEspaceClos'))),
-    variante('Engagé avec un ennemi', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('engaged'), auDebutDuTour: z.literal(true).optional() }), { kind: { label: "type"  }, auDebutDuTour: { label: 'au début de son Tour', hint: 'Lu par la seule ouverture d’une manœuvre' } }), 'conditionDe', 'condition.engaged')),
+    variante('Engagé avec un ennemi', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('engaged'), auDebutDuTour: z.literal(true).optional(), allie: z.literal(true).optional(), parAuMoins: z.number().int().min(2).optional() }).refine((c) => [c.auDebutDuTour, c.allie, c.parAuMoins].filter((x) => x !== undefined).length <= 1, { path: ['auDebutDuTour'], message: 'L’Engagement se juge au début de son Tour, chez un allié ou au nombre des adversaires, un seul des trois.' }), { kind: { label: "type"  }, auDebutDuTour: { label: 'au début de son Tour', hint: 'Lu par la seule ouverture d’une manœuvre' }, allie: { label: 'un allié', hint: 'Un autre de son camp l’est, et non lui' }, parAuMoins: { label: 'par au moins', hint: 'Le nombre d’adversaires qui l’Engagent' } }), 'conditionDe', 'condition.engaged')),
     variante('A bougé ou agi ce tour', reservee('aBougeOuAgi', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('aBougeOuAgi') }), { kind: { label: "type"  } }), 'conditionDe', 'condition.aBougeOuAgi'))),
     variante('Le Momentum en jeu à la pose de l’État', reservee('elanEnJeu', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('elanEnJeu') }), { kind: { label: "type"  } }), 'conditionDe', 'condition.elanEnJeu'))),
     // Sans `etat` : l'événement est causé par ce sort, de ce lanceur ; avec : la cible porte un pion de l'État dû à lui. EDOC 104 l.52
@@ -467,6 +479,8 @@ function branchesDeCondition<R>(renvoi: z.ZodType<R>, admises: readonly Conditio
     variante('Zone tenue par un camp', reservee('lieuTenu', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('lieuTenu'), camp: campSchema, zone: ref(ZONES_DE_LA_SCENE), rounds: z.number().int().min(1) }), { kind: { label: "type" }, camp: { label: "camp" }, zone: { label: "zone", texte: { regime: "technique" } }, rounds: { label: "Rounds de suite" } }), 'conditionDe', 'condition.lieuTenu'))),
     // `connues` : le porteur tient le Savoir d'une région de son lieu ou de sa route. CRB 021 l.452, l.530, l.732
     variante('Sur les eaux', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('surLesEaux'), voie: ref('voieDeDeplacement').optional(), connues: z.literal(true).optional() }), { kind: { label: "type" }, voie: { label: "voie", hint: "Absente : toutes les eaux" }, connues: { label: "connues du porteur", hint: "Il a le Savoir de la région" } }), 'conditionDe', 'condition.surLesEaux')),
+    // MyEdO/game#5215
+    variante('Distance à l’allié le plus proche', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('nearestAlly'), op: compareOpSchema, value: z.number() }), { kind: { label: "type"  }, op: { label: "opération"  }, value: { label: "valeur" } }), 'conditionDe', 'condition.nearestAlly')),
     variante('Distance à l’ennemi le plus proche', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('nearestFoe'), op: compareOpSchema, value: z.number() }), { kind: { label: "type"  }, op: { label: "opération"  }, value: { label: "valeur" } }), 'conditionDe', 'condition.nearestFoe')),
     variante('Capacité de combat', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('capability'), who: actorRefSchema, id: capaciteDeCombatSchema, op: compareOpSchema.optional(), value: z.number().optional() }), { kind: { label: "type"  }, who: { label: "acteur"  }, id: { label: "capacité" }, op: { label: "opération"  }, value: { label: "valeur" } }), 'conditionDe', 'condition.capability')),
     variante('Camp / relation', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('relation'), who: actorRefSchema, is: relationOrCampSchema }), { kind: { label: "type"  }, who: { label: "acteur"  }, is: { label: "valeur attendue"  } }), 'conditionDe', 'condition.relation')),
@@ -568,7 +582,7 @@ function branchesDeCondition<R>(renvoi: z.ZodType<R>, admises: readonly Conditio
     // Salzenmund 69 l.35-46 ; Salzenmund 71 l.49 ; MyEdO/game#7473
     variante('Le groupe transporte une cargaison illicite', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('lotsIllicites'), nature: ref('natureDeContrebande').optional(), couverts: z.literal(true).optional() }), { kind: { label: "type" }, nature: { label: "de cette nature ou pire" }, couverts: { label: "cachée sous autant de marchandises licites" } }), 'conditionDe', 'condition.lotsIllicites')),
     // VDM 67 l.21
-    variante('Un lieu habité', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('agglomeration'), lieu: refDeLieuSchema.optional(), tailleMin: tailleDuLieuSchema.optional(), saufLieux: z.array(idDeLieuSchema).min(1).optional() }), { kind: { label: "type" }, lieu: { label: "lieu" }, tailleMin: { label: "de Taille au moins" }, saufLieux: { label: "sauf ces lieux", texte: { regime: "technique" } } }), 'conditionDe', 'condition.agglomeration')),
+    variante('Un lieu habité', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('agglomeration'), lieu: refDeLieuSchema.optional(), tailleMin: tailleDuLieuSchema.optional(), saufLieux: lieuxExclusSchema.optional() }), { kind: { label: "type" }, lieu: { label: "lieu" }, tailleMin: { label: "de Taille au moins" }, saufLieux: { label: "sauf ces lieux", texte: { regime: "technique" } } }), 'conditionDe', 'condition.agglomeration')),
     // Lustria 87 l.15
     variante('La ruine d’un lieu est annoncée', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('ruineAnnoncee'), lieu: refDeLieuSchema.optional() }), { kind: { label: "type" }, lieu: { label: "lieu" } }), 'conditionDe', 'condition.ruineAnnoncee')),
     // Lustria 87 l.91
@@ -581,6 +595,8 @@ function branchesDeCondition<R>(renvoi: z.ZodType<R>, admises: readonly Conditio
     variante('Lieux tenus par une faction', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('lieuxTenus'), faction: ref('faction').optional(), min: z.number().int().min(1).optional(), enTete: z.literal(true).optional() }).refine((c) => (c.min === undefined) !== (c.enTete === undefined), { message: 'lieuxTenus : exactement l’un de `min` et `enTete`.' }), { kind: { label: "type" }, faction: { label: "faction" }, min: { label: "minimum" }, enTete: { label: "en tête des factions" } }), 'conditionDe', 'condition.lieuxTenus')),
     // `faction` absente : celle de la compagnie du groupe ; `rivales` : toutes les autres. MyEdO/game#7430 ; MyEdO/game#5325
     variante('Membres vivants d’une faction ≥', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('membresVivants'), faction: ref('faction').optional(), rivales: z.literal(true).optional(), min: z.number().int().min(1) }).refine((c) => c.faction === undefined || c.rivales === undefined, { message: 'membresVivants : `faction` ou `rivales`, pas les deux.' }), { kind: { label: "type" }, faction: { label: "faction" }, rivales: { label: "des autres factions" }, min: { label: "minimum" } }), 'conditionDe', 'condition.membresVivants')),
+    // `faction` absente : la compagnie évaluée. MyEdO/game#5215
+    variante('Réserve d’une faction ≥', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('coffre'), objet: ref('trapping'), faction: ref('faction').optional(), min: z.number().int().min(1) }), { kind: { label: "type" }, objet: { label: "objet" }, faction: { label: "faction" }, min: { label: "minimum" } }), 'conditionDe', 'condition.coffre')),
     variante('Valeur d’une règle optionnelle', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('regle'), rule: ref('regleOptionnelle'), value: ruleValueSchema }), { kind: { label: "type" }, rule: { label: "règle" }, value: { label: "valeur", texte: { regime: "technique" } } }), 'conditionDe', 'condition.regle')),
     variante('TOUS (ET)', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('all'), of: listeSansCle(z.array(renvoi)) }), { kind: { label: "type"  }, of: { label: "contenu" } }), 'conditionDe', 'condition.all')),
     variante('AU MOINS UN (OU)', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('any'), of: listeSansCle(z.array(renvoi)) }), { kind: { label: "type"  }, of: { label: "contenu" } }), 'conditionDe', 'condition.any')),

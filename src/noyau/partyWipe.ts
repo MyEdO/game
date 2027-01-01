@@ -13,7 +13,7 @@
  * rencontre). Là où le temps se mène sans héros debout (`tempsSansHerosDebout`), l'évanoui qui se réveillera tient encore le
  * groupe (`perduSansReveil`).
  */
-import { isOutOfAction } from '../engine/conditions';
+import { isOutOfAction } from '../engine/poseDesEtats';
 import { refusDeRecuperation } from '../engine/rest';
 import type { Combatant } from '../engine/types';
 import { regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -27,10 +27,11 @@ import { attendSonDestin } from './combat/hitModifiers';
 import type { Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
 import { rencontreEngagee } from './monde/combatants';
-import { emporterLesSortants } from './partyFlow';
+import { emporterLesSortants } from './compositionDuGroupe';
 import { attendreUnAbsent } from './retraitDuJeu';
 import type { PendingCascade } from './pendings/cascade';
 import { bandesDesJoueurs } from './sieges';
+import { resetFields } from './stateFields';
 
 /** Le groupe est-il anéanti HORS COMBAT ? Si oui, présente la défaite (drapeau `partyWiped`) et purge
  *  les flux suspendus (voyage, repos, cascades, Tests d'équipage) — jamais un écran de défaite SOUS une
@@ -58,14 +59,9 @@ export function checkPartyWiped(get: Get, set: Set): boolean {
     // l'issue juste : le groupe est anéanti, il n'y a plus personne à qui appliquer une suite. La
     // VICTOIRE, elle, ne purge pas — elle reprend par la couture universelle (`resumeSuspendedCascade`,
     // sortie de la victoire, `sortiesDIssueDeCombat`).
-    pendingRest: null,
-    pendingCascade: null,
-    suspendedCascades: [],
-    sequence: null,
+    ...resetFields('aneantissement'),
     travelPlan: null,
     travelRecap: null,
-    pendingSeaActivities: null,
-    pendingShoreLeave: null,
   });
   return true;
 }

@@ -6,12 +6,11 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { creerPartie, etatInitialDuJeu, type EntreesDeLaPartie, type EtatDeJeu, type Partie } from './index';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
-import { emptyScene } from './monde/scene';
 import type { CampaignVessel } from './etat';
 import type { WorldMap } from './worldMap';
 import { findCargoById, type CargoDef } from '../engine/cargo';
-import { currentSeason } from '../engine/travelStages';
-import { devisDAchatDeCargaison } from './landMarketFlow';
+import { currentSeason } from '../engine/saisons';
+import { devisDAchatDeCargaison } from './marcheTerrestre/achat';
 import { devisDAchatEnPort } from './portFlow';
 import { composerLeJeu } from '../hote/catalogue';
 import { withBourseMoney } from '../engine/bourse';
@@ -27,6 +26,7 @@ import { marcheEnVue } from './marcheEnVue';
 import { lieuDeTest, regionDeTest } from '../engine/lieuDeTest.testkit';
 import { avecLaPosition } from './compagnies';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 const entrees: EntreesDeLaPartie = { graine: 3, catalogue: composerLeJeu({ regles: {} }), cadence: 'manuel', desFixes: false, persisterLeHeros: () => {} };
 

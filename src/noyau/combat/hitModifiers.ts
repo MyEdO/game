@@ -37,7 +37,8 @@ import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
 import { catalogueDu } from '../../engine/catalogueDu';
 import type { Combatant, Weapon, HitLocation, ItemInstance } from '../../engine/types';
 import type { TraitList } from '../../engine/statEntry';
-import { armeDeLaParadeOuDeLaMain, jetPourToucherDe, toucheAvecPrise, type AttackResult, type CampsDuCoup, type SuiteDuMode } from '../../engine/combat';
+import { armeDeLaParadeOuDeLaMain, jetPourToucherDe, toucheAvecPrise } from '../../engine/combat';
+import { type AttackResult, type CampsDuCoup, type SuiteDuMode } from '../../engine/modeDeCombat';
 import { fateSaveOptions } from '../../engine/fortune';
 import { sizeGap } from '../../engine/size';
 import { crochetsDeBlessure } from './perteHorsCoup';
@@ -53,16 +54,14 @@ import { tablesPosees } from '../tablesPosees';
 import {
   canPushback,
 } from '../../engine/qualities/dispatch';
-import {
-  isOutOfAction,
-} from '../../engine/conditions';
 import { isMagicallyAsleep } from '../../engine/sommeil';
+import { isOutOfAction } from '../../engine/poseDesEtats';
 import { blessuresARendre, rendreLesBlessures } from '../../engine/reportDesBlessures';
 import type { Applique } from '../../engine/faits';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import type { DiceSpec } from '../../engine/dice';
 import type { SpellData } from '../../data';
-import { blessuresDuProjectile, isDispellableSpell, sourceDesDegatsDuSort } from '../../engine/magic';
+import { blessuresDuProjectile, isDispellableSpell, sourceDesDegatsDuSort } from '../../engine/testDeMagie';
 import { sortAttaqueSaCible } from '../../engine/polariteDesOps';
 import {
   amortiParTestDe,
@@ -93,7 +92,7 @@ import { nomDe } from '../../engine/nom';
 import { t } from '../../i18n';
 import { garanti } from '../../lib/garanti';
 import { drDuDesarmement } from '../../engine/combatFeatures/dispatch';
-import { pushDie } from '../rollSeam';
+import { pushDie } from '../etapesSansTest';
 import { revealPurpose } from '../effets/journal';
 import type { SauvegardeSuite } from '../pendings/coup';
 import { objetDuNarratif } from '../monde/resolveursDuNarratif';
@@ -575,7 +574,7 @@ export function toucheAuJet(
   return { res: mode ? { ...fin.res, issue: mode.issue } : fin.res, suspendu: fin.suspendu, encaisses };
 }
 
-/** Modifiers posés (diagnostic / garde-fou de test). */
+/** Modifiers posés (diagnostic / garde-fou de test). @internal */
 export function hitModifiers(): readonly HitModifier[] {
   return modifiersPoses();
 }

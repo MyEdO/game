@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // MyEdO/game#5742
 import { describe, expect, it } from 'vitest';
-import { dessinsDeLaPage, installerLaPage, racineDeLaPage, uneFois } from './page';
+import { dessinsDeLaPage, installerLaPage, racineDeLaPage } from './page';
 import { buste } from './figures';
 import { partieDuScenario } from './partie.testkit';
 import { ligneDeListe } from '../kit/listes';
@@ -9,23 +9,12 @@ import { defile } from '../kit/pages';
 import { listeAChoisir } from '../kit/saisies';
 import { ouvrirLeBanc } from '../../src/noyau/banc.testkit';
 import { poserLesPretires } from '../../src/noyau/creation/pretireDeTest.testkit';
-import { apparenceEnVue } from '../../src/hote/projection';
+import { apparenceEnVue } from '../../src/hote/figurinesEnVue';
 import { seMontreParLeMonde } from '../../src/noyau/planDeNavire';
 import { zonesDeLaPartie } from '../../src/hote/groupe';
 import type { Portrait } from '../../src/hote/elements';
 
 describe('la page de l’hôte 2D', () => {
-  it('ce qui se joue une fois se rejoue après un échec, jamais après une réussite (MyEdO/game#7810)', () => {
-    const essais: string[] = [];
-    const ouvrir = uneFois(() => {
-      essais.push(essais.length ? 'ouverte' : 'coupure');
-      if (essais.length === 1) throw new Error('coupure');
-    });
-    expect(ouvrir).toThrow('coupure');
-    ouvrir();
-    ouvrir();
-    expect(essais).toEqual(['coupure', 'ouverte']);
-  });
 
   it('trouve le conteneur du thème sans connaître le nom du projet (#5236)', () => {
     const racine = document.createElement('main');

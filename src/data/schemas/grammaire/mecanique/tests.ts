@@ -1,5 +1,5 @@
 import { ARG_TEMPLATE } from '../../../../engine/indiceDeLInstance';
-import { nommerChamps, metaDesChamps, variante } from '../meta';
+import { nommerChamps, metaDesChamps, nommerNoeud, variante } from '../meta';
 import type { MetaDesChamps } from '../meta';
 import { z } from 'zod';
 import { estObjet } from '../../../../lib/objet.mjs';
@@ -7,7 +7,8 @@ import { proseNommee } from '../prose';
 import { ptSchema } from '../../defs-scenes/communs';
 import { listeSansCle } from '../liste-sans-cle';
 import { marquerProduit } from '../interne/produits';
-import { categorieAPool, trousDeLEnjeu } from '../../catalogue/enjeux';
+import { listeCle } from '../collection-cle';
+import { categorieAPool, categorieDeLEntreeDeLEnjeu, DOCUMENTS_DES_POOLS, estDansLePool, trousDeLEnjeu } from '../../catalogue/enjeux';
 import type { Flow, FlowTestNode } from '../../../../engine/flowCore';
 import { charKeySchema } from '../valeurs/profil';
 import { cibleEtendueSchema, ouReserve } from '../valeurs/plages';
@@ -20,7 +21,8 @@ import { maisonSchema } from '../valeurs/source';
 import { moneySchema } from '../valeurs/monnaie';
 import { statutSchema } from '../valeurs/recolte';
 import { refuserLaFourchette, traitInstanceSchema } from '../reference';
-import { affinerAvecCatalogues, idDe, ref, refs, refOuSpec, specFermeeDe } from '../ref';
+import { idDe, ref, refOuSpec, refs, specFermeeDe } from '../ref';
+import { affinerAvecCatalogues } from '../raffinement';
 import { CHAMPS_D_ECHEANCE, META_D_ECHEANCE } from '../modsDuPorteur';
 import { CIBLE_D_APPARTENANCE, DECLARABLE_PAR_UN_PORTEUR } from '../sousListes';
 import {
@@ -80,6 +82,10 @@ export const attenuationSubieSchema = z.discriminatedUnion('mode', [
   /** VDM 27 l.242 */
   variante('Le DR seul', nommerChamps(z.strictObject({
     ...champsDeLAttenuation, mode: z.literal('drSeul'), ...champContre,
+  }), { ...metaDeLAttenuation, ...metaDuContre })),
+  /** EDO 44 l.21 */
+  variante('Sans le DR', nommerChamps(z.strictObject({
+    ...champsDeLAttenuation, mode: z.literal('sansDR'), ...champContre,
   }), { ...metaDeLAttenuation, ...metaDuContre })),
   /** VDM 31 l.26 */
   variante('Sans la Blessure minimale', nommerChamps(z.strictObject({
@@ -175,17 +181,28 @@ export const peurInfligeeSchema = nommerChamps(z.strictObject({
   maison: { label: 'Valeur maison', texte: { regime: 'technique' } },
 });
 
-/** Un groupe de Symptômes que la règle nomme pour ses remèdes : le prix d'un remède du commerce qui soigne l'un d'eux et la
- *  Difficulté du Test d'Endurance qui le fait agir ; chaque symptôme désigne son groupe (`symptoms.groupeDeRemede`).
- *  CRB 039 l.207-215 ; CRB 097 l.15-17 */
+/** L'ordre qu'une Compétence dicte à qui a peur de son porteur (`combatSubstitute`, rôle d'attaque), et ce que l'obéir fait.
+ *  LDB 09 l.207, l.287 */
+export const ordreAuxEffrayesSchema = nommerChamps(z.strictObject({
+  skill: ref('skill'),
+  aUnAnimal: z.literal(true).optional(),
+  effet: enumNomme({ lacherLArme: 'Lâcher son arme', fuir: 'Fuir, Brisé' }),
+}), {
+  skill: { label: 'Compétence' },
+  aUnAnimal: { label: 'À un seul animal', hint: 'La Compétence se joue à la Spécialisation qui couvre l’animal, contre sa Force Mentale' },
+  effet: { label: 'Ce que fait qui obéit' },
+});
+
+/** Un groupe de Symptômes que la règle nomme pour ses remèdes, et chaque objet dont la spécialisation en désigne un : la Difficulté
+ *  du Test qui l'emploie, et son prix s'il se vend. CRB 031 l.58-64 ; CRB 039 l.207-215 ; CRB 097 l.15-17 */
 export const groupeDeSymptomesSchema = nommerChamps(z.strictObject({
   id: z.string(),
-  price: moneySchema,
-  difficulty: difficultySchema,
+  symptomes: refs('symptome', { min: 1 }),
+  objets: listeCle(ref('trapping', { difficulty: nommerNoeud(difficultySchema, { nom: 'difficulté' }), price: nommerNoeud(moneySchema.optional(), { nom: 'prix' }) }), 'id', { min: { taille: 1, message: 'un groupe de symptômes a au moins un objet à son Test' } }),
 }), {
   id: { label: 'Identifiant', texte: { regime: 'technique' } },
-  price: { label: 'Prix d’un remède' },
-  difficulty: { label: 'Difficulté du remède' },
+  symptomes: { label: 'Symptômes soignés' },
+  objets: { label: 'Objets', hint: 'Remèdes et ingrédients de ce groupe : la Difficulté du Test qui les emploie, leur prix' },
 });
 
 /** `CatalogStake` (`src/data/index.ts`) — RÉFÉRENCE d'enjeu vers un DATASET, à sa forme AUTHORÉE : la
@@ -201,12 +218,14 @@ export const catalogStakeSchema = nommerChamps(affinerAvecCatalogues(z.strictObj
     entryCategory: z.string().optional(),
   }), { dataset: { label: "registre"  }, kind: { label: "type" , texte: { regime: "technique"} }, entryId: { label: "entrée" , texte: { regime: "technique"} }, entryCategory: { label: "catégorie d’entrée" , texte: { regime: "technique"} } }),
 }), (lire) => {
-  const cat = lire.catalogueLu('stakes.json', 'weather.json', 'activity', 'psychology', 'maneuver');
+  const cat = lire.catalogueLu('stakes.json', ...DOCUMENTS_DES_POOLS);
   return ({ key }, ctx) => {
     const trous = trousDeLEnjeu(key, cat());
     const cle = `${key.dataset}/${key.kind}${key.entryId ? `/${key.entryId}` : ''}`;
     if (key.entryCategory !== undefined && !categorieAPool(key.entryCategory))
       ctx.addIssue({ code: 'custom', path: ['key', 'entryCategory'], message: `la catégorie d’entrée « ${key.entryCategory} » de l’enjeu « ${cle} » n’a aucun pool` });
+    if (key.entryId !== undefined && !estDansLePool(categorieDeLEntreeDeLEnjeu(key, cat()) ?? '', key.entryId, cat()))
+      ctx.addIssue({ code: 'custom', path: ['key', 'entryId'], message: `« ${key.entryId} » n’est l’entrée d’aucun pool de l’enjeu « ${cle} »` });
     if (!trous) ctx.addIssue({ code: 'custom', path: ['key'], message: `aucune entrée d’enjeu « ${cle} »` });
     else if (trous.length) ctx.addIssue({ code: 'custom', path: ['key'], message: `l’entrée d’enjeu « ${cle} » a des trous que seul le moteur remplit (${trous.join(', ')}) : un document ne peut pas la viser` });
   };
@@ -334,19 +353,23 @@ const champsDeLOpposition = {
   attackerContexte: contexteDeTestSchema.optional(),
 };
 const metaDeLOpposition: MetaDesChamps<typeof champsDeLOpposition> = { attackerContexte: { label: "contexte du Test de l’attaquant" }, attacker: { label: "attaquant"  }, attackerSkill: { label: "Compétence de l’attaquant" , texte: { regime: "technique"} }, attackerLabel: { label: "nom de l’attaquant" , texte: { regime: "technique"} }, defenderMustWin: { label: "le défenseur doit l’emporter" }, value: { label: "valeur de l’attaquant", hint: "Absente : celle de sa fiche" } };
-const opposeSchema = nommerChamps(z.strictObject(champsDeLOpposition), metaDeLOpposition);
+/** Qui s'oppose au jeteur, au combat, à la place de l'auteur du Flow : le meilleur de ses adversaires encore debout. CRB 027 l.31 */
+const champsDeQuiSOppose = { face: enumNomme({ adversaires: 'Le meilleur de ses adversaires' }).optional() };
+const metaDeQuiSOppose: MetaDesChamps<typeof champsDeQuiSOppose> = { face: { label: "face à", hint: "Vide : l’auteur de l’effet" } };
+const opposeSchema = nommerChamps(z.strictObject({ ...champsDeLOpposition, ...champsDeQuiSOppose }), { ...metaDeLOpposition, ...metaDeQuiSOppose });
 
 /** Test OPPOSÉ d'un Sort : `drDeLAttaquant`, les DR que l'attaquant ajoute au sien ; `drCible`, le total de DR nets qu'un camp
  *  doit atteindre, l'opposition rejouée Round après Round ; `auMJ` : seul le siège MJ en lit les dés et les DR. LDB 49 l.72 ; LDB 12 l.160-174 ; PDTC 27 l.303 ; LDB 43 l.299 */
 const opposeDeSortSchema = nommerChamps(z.strictObject({
   ...champsDeLOpposition,
+  ...champsDeQuiSOppose,
   drDeLAttaquant: formuleAuDRSchema.optional(),
   drBonusDeLAttaquant: enumNomme({ choc: 'ceux du choc des Améliorations de son véhicule' }).optional(),
   auMJ: z.literal(true).optional(),
   ...cibleEtendueSchema.partial().shape,
 }).superRefine(({ drCible }, ctx) => {
   if (drCible !== undefined && (!Number.isInteger(drCible) || drCible < 1)) ctx.addIssue({ code: 'custom', path: ['drCible'], message: 'le DR à atteindre d’un Test opposé étendu est un entier d’au moins 1.' });
-}), { ...metaDeLOpposition, drDeLAttaquant: { label: "DR ajoutés à l’attaquant", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, drBonusDeLAttaquant: { label: "DR ajoutés au jet gardé de l’auteur" }, auMJ: { label: 'lu du seul MJ', hint: 'Les joueurs n’apprennent que l’issue' }, ...metaDesChamps(cibleEtendueSchema, { exigees: true }) });
+}), { ...metaDeLOpposition, ...metaDeQuiSOppose, drDeLAttaquant: { label: "DR ajoutés à l’attaquant", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, drBonusDeLAttaquant: { label: "DR ajoutés au jet gardé de l’auteur" }, auMJ: { label: 'lu du seul MJ', hint: 'Les joueurs n’apprennent que l’issue' }, ...metaDesChamps(cibleEtendueSchema, { exigees: true }) });
 
 /** Test OPPOSÉ hors combat : `adversaire`, la créature dont la fiche jette pour l'autre camp, sous ses `modificateurs`.
  *  DSLF 060 */
@@ -444,12 +467,12 @@ function testDeDonnee<E extends z.ZodType, A extends z.core.$ZodShape, O extends
 }
 
 /** Les modificateurs de situation que portent le Test de flux et le Test de scène. */
-const champsDeSituation = {
+export const champsDeSituation = {
   modificateurs: z.array(modificateurDuTestSchema).min(1).optional(),
   /** Le jeteur se défend du danger, il n'entreprend pas : nulle garde devant lui (`gardesDuTest.entrepris`). VDM 75 l.211 */
   subi: z.literal(true).optional(),
 };
-const metaDeSituation: MetaDesChamps<typeof champsDeSituation> = { modificateurs: { label: "modificateurs de situation" }, subi: { label: "subi", hint: "Le héros se défend d’un danger ; vide : il l’entreprend" } };
+export const metaDeSituation: MetaDesChamps<typeof champsDeSituation> = { modificateurs: { label: "modificateurs de situation" }, subi: { label: "subi", hint: "Le héros se défend d’un danger ; vide : il l’entreprend" } };
 
 /** Un sujet qui nomme sa Compétence OU sa Caractéristique, jamais les deux : la voie que le jeteur prend se désigne
  *  sans perte (`TestDesigne`, `engine/skills.ts`). */
@@ -478,32 +501,41 @@ export const testAuChoixSchema = nommerChamps(z.strictObject({ ...sujetDuJetSche
 });
 export type TestAuChoix = z.output<typeof testAuChoixSchema>;
 
+/** Le Savoir du lieu : la Compétence nue du sujet se spécialise par les régions où l'on se tient. LDB 08 l.140 ; EDOC 050 l.9 */
+const duLieuSchema = z.literal(true);
+const LIBELLE_DU_LIEU = 'Savoir du lieu où l’on se tient';
+/** Un sujet `duLieu` est une Compétence nue : sans spécialisation, sans Caractéristique. */
+function exigeUneCompetenceNue(v: { skill?: unknown; characteristic?: unknown; duLieu?: unknown }, ctx: z.RefinementCtx): void {
+  if (v.duLieu && (v.skill === undefined || (v.skill as { spec?: string }).spec !== undefined || v.characteristic !== undefined))
+    ctx.addIssue({ code: 'custom', path: ['duLieu'], message: '`duLieu` : le sujet est une Compétence nue (`skill` sans `spec`, sans `characteristic`), que le lieu spécialise.' });
+}
+
 /** Une voie d'un Test « de X ou de Y », jouée à la décision du Test : un sujet, à sa Difficulté propre ou, sans elle, à celle
- *  du Test, ou (`duTrajet`) une Compétence nue que le Test déplie en une voie par spécialisation de la lignée du trajet
- *  (`MondeEnLecture.savoirs`). EDOC 050 l.9, EDOC 053 l.37 ; CRB 040 l.5 ; Lustria 83 l.117 */
+ *  du Test, ou (`duLieu`) une Compétence nue que le Test déplie en une voie par Savoir des régions où l'on se tient
+ *  (`MondeEnLecture.savoirs`). LDB 08 l.140 ; EDOC 050 l.9, EDOC 053 l.37 ; CRB 040 l.5 ; Lustria 83 l.117 */
 export const voieDuTestSchema = nommerChamps(z.strictObject({
   ...jetSchema.shape,
-  duTrajet: z.literal(true).optional(),
+  duLieu: duLieuSchema.optional(),
 }).superRefine((v, ctx) => {
   nommeSaVoie(v, ctx);
-  if (v.duTrajet && (v.skill === undefined || v.skill.spec !== undefined || v.characteristic !== undefined))
-    ctx.addIssue({ code: 'custom', path: ['duTrajet'], message: '`duTrajet` : la voie est une Compétence nue (`skill` sans `spec`, sans `characteristic`), que le trajet spécialise.' });
-}), { ...metaDesChamps(jetSchema, { exigees: true }), duTrajet: { label: 'Savoir du lieu traversé' } });
+  exigeUneCompetenceNue(v, ctx);
+}), { ...metaDesChamps(jetSchema, { exigees: true }), duLieu: { label: LIBELLE_DU_LIEU } });
 
-/** Les voies au choix des Tests de flux du monde et de scène, du Test d'un consommable et du Test de scène : le Test se jette sur l'une, que les joueurs
+/** Le Savoir du lieu (`duLieu`), et les voies au choix, des Tests de flux du monde et de scène, du Test d'un consommable et du Test de scène : le Test se jette sur l'une, que les joueurs
  *  retiennent (réglage `voie`), la plus sûre présélectionnée (`candidatsDuTest`). EDOC 050 l.9 ;
  *  ZI 46 l.64 ; LDB 12 l.195 */
-const champsDesVoies = { ou: z.array(voieDuTestSchema).min(1).optional() };
-const metaDesVoies: MetaDesChamps<typeof champsDesVoies> = { ou: { label: 'ou un Test de' } };
+const champsDesVoies = { duLieu: duLieuSchema.optional(), ou: z.array(voieDuTestSchema).min(1).optional() };
+const metaDesVoies: MetaDesChamps<typeof champsDesVoies> = { duLieu: { label: LIBELLE_DU_LIEU }, ou: { label: 'ou un Test de' } };
 
-/** Les champs qu'un Test à voies (`ou`) exclut : chacun fixe ce que tous jettent, ou ce qui s'y oppose. */
+/** Les champs qu'un Test à voies (`ou`, `duLieu`) exclut : chacun fixe ce que tous jettent, ou ce qui s'y oppose. */
 const CHAMPS_SANS_VOIES = ['crewTestType', 'vsStatus', 'vsGroups', 'opposed'] as const;
 
-/** Le Test « de X ou de Y » (`ou`) : sans aucun champ de `CHAMPS_SANS_VOIES`, son sujet désigné comme une voie. */
+/** Le Test à voies (`ou`, `duLieu`) : sans aucun champ de `CHAMPS_SANS_VOIES`, son sujet désigné comme une voie. */
 function borneLesVoies(v: Readonly<Record<string, unknown>>, ctx: z.RefinementCtx): void {
-  if (v.ou === undefined) return;
+  exigeUneCompetenceNue(v, ctx);
+  if (v.ou === undefined && v.duLieu === undefined) return;
   for (const champ of CHAMPS_SANS_VOIES)
-    if (v[champ] !== undefined) ctx.addIssue({ code: 'custom', path: [champ], message: `Test « de X ou de Y » : \`ou\` exclut \`${champ}\`.` });
+    if (v[champ] !== undefined) ctx.addIssue({ code: 'custom', path: [champ], message: `Test à voies : \`ou\` et \`duLieu\` excluent \`${champ}\`.` });
   designeUneVoie(v, ctx);
 }
 
@@ -562,7 +594,7 @@ export const metaDuDRAjoute: MetaDesChamps<typeof champsDuDRAjoute> = { drAjoute
 
 /** Ce que le Test de flux ajoute au Test de donnée : sa décision (`decisionDuTestSchema`), que `resoudreFlowTest` lit
  *  seule, ses modificateurs de situation, et les marqueurs `argDifficulty` (LDB 85 l.423-425) et `argGroup`, le Groupe qui
- *  le tente (ADE II 21 l.265, l.268), que `avecLArgument` (`engine/flowCore.ts`) remplace AVANT elle. */
+ *  le tente (ADE II 21 l.265, l.268), que `avecLArgument` (`engine/marcheDuFlux.ts`) remplace AVANT elle. */
 const ajoutDuTestDeFlux = {
   ...decisionDuTestSchema.shape, ...champsDeSituation, argDifficulty: z.boolean().optional(), argGroup: z.literal(true).optional(),
   ...champsDuDRAjoute,
@@ -573,7 +605,7 @@ const ajoutDuTestDeFlux = {
 const metaDeLAjoutDuTestDeFlux: MetaDesChamps<typeof ajoutDuTestDeFlux> = { ...metaDesChamps(decisionDuTestSchema, { exigees: true }), ...metaDeSituation, argDifficulty: { label: "difficulté de l’argument" }, argGroup: { label: "Groupe de l’argument" }, ...metaDuDRAjoute, doses: { label: "doses" } };
 
 /** Le Test opposé au jet d'Incantation du Sort qui l'impose, déjà tiré : le DR qu'il faut battre (`contreLIncantation`,
- *  `engine/flowCore.ts`). CRB 071 l.527, l.535 */
+ *  `engine/marcheDuFlux.ts`). CRB 071 l.527, l.535 */
 const ajoutDuTestDeSort = { ...ajoutDuTestDeFlux, contre: enumNomme({ incantation: 'le Test d’Incantation' }).optional() };
 const metaDeLAjoutDuTestDeSort: MetaDesChamps<typeof ajoutDuTestDeSort> = { ...metaDeLAjoutDuTestDeFlux, contre: { label: 'opposé à' } };
 
@@ -612,9 +644,10 @@ export const flowTestAJeteurSchema = testDeDonnee(
 );
 
 /** Le Test que chaque héros fait (`chacun`), et qui il tranche : tous réussissent, un seul suffit, chacun pour soi, sa
- *  branche portée par lui, tous encore, la branche jouée au DR du nombre de réussites, ou l'échec porté par le premier qui échoue. EDOC 054 l.48 ;
- *  Lustria 83 l.114-127 ; LSS 35 l.77 ; DSLF 114 l.73 */
-const chacunSchema = enumNomme({ tous: 'réussi si tous réussissent', unSuffit: 'réussi si un seul réussit', pourSoi: 'chacun pour soi', compter: 'réussi si tous réussissent, la suite au nombre de réussites', premierEchec: 'réussi si tous réussissent, l’échec au premier qui échoue' });
+ *  branche portée par lui, tous encore, la branche jouée au DR du nombre de réussites, l'échec porté par le premier qui échoue, ou le seul
+ *  qui a le moins de chances le fait pour tous. EDOC 054 l.48 ;
+ *  Lustria 83 l.114-127 ; LSS 35 l.77 ; DSLF 114 l.73 ; EDO, page 103 */
+const chacunSchema = enumNomme({ tous: 'réussi si tous réussissent', unSuffit: 'réussi si un seul réussit', pourSoi: 'chacun pour soi', compter: 'réussi si tous réussissent, la suite au nombre de réussites', premierEchec: 'réussi si tous réussissent, l’échec au premier qui échoue', lePlusFaible: 'fait pour tous par le moins doué' });
 const champsDuTestDeChacun = { chacun: chacunSchema.optional() };
 const metaDuTestDeChacun: MetaDesChamps<typeof champsDuTestDeChacun> = { chacun: { label: 'chaque héros fait le Test' } };
 /** Les champs qu'un Test que chaque héros fait (`chacun`) exclut : le jeteur choisi et ce que lui seul regarde. */
@@ -819,6 +852,7 @@ export function noeudTestFixe<B extends z.ZodType>(branche: B, options: Pick<Opt
 }
 
 export const PARTICIPANTS_HORS_DU_TEST = 'cible « participants » hors de la branche d’un Test : elle vise les héros qui ont participé au Test dont elle est la réussite ou l’échec (pas un Test d’équipage ni un Test que chaque héros fait).';
+
 
 /** Le nœud `test` de `noeudTest`, sur le Test `test` : de flux, fixe, ou de scène. */
 export function noeudDeTest<T extends z.ZodType, B extends z.ZodType>(test: T, branche: B, options: OptionsNoeudTest) {

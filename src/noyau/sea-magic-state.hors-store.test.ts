@@ -10,7 +10,7 @@ import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
-import { cibleDuTest, evaluateTest, extendedTestStep } from '../engine/tests';
+import { cibleDuTest, evaluateTest } from '../engine/tests';
 import { getTestPolicy } from '../engine/testPolicy';
 import { draineEtLit } from './cascade.testkit';
 import { texteRedige } from '../hote/journal.testkit';
@@ -21,6 +21,7 @@ import { applyCounterspellOutcome } from './combat/contreSort';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
 import { idDeLIncantation, incantationPosee, jeterLIncantation } from './incantation.testkit';
 import { incantationEnCours } from './etapeDIncantation';
+import { extendedTestStep } from '../engine/testEtendu';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });

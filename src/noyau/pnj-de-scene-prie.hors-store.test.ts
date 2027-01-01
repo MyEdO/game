@@ -9,7 +9,7 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
 import { applyEffects } from './effets/effets';
 import { groupeDeScenario } from '../scenes/test-scenarios/_heros';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { poserLeDataset } from '../data/datasetDeTest.testkit';
 import { BENEDICTION, COLERE, CRITIQUES, PRIERE, SOEUR, blesse, poserLaPrierePnj, profilDeStatbloc, sansPriere } from './pnjPriant.testkit';
 import { chargerLaSave, exporterLaSauvegarde, lireSave, refusDeSauvegarde, snapshotSave } from './persistance/save';

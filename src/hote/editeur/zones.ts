@@ -73,7 +73,7 @@ import type { Bouton, Choix, Formulaire, Ligne, Plan } from '../elements';
  * étape `null` ou absente laissée au hasard, refusé en `validation` hors de ce qu'il offre. Un tirage qui ne s'admet pas se
  * refuse en `regle`, avec sa raison (`refusDuTirage`). MyEdO/game#7489
  *
- * Un formulaire tiré du schéma (`formulaireDe`, `src/noyau/sceneEditLecture.ts`, décrit par `inferFields`) se joue `{
+ * Un formulaire tiré du schéma (`formulaireDe`, `src/noyau/porteursDuProjet.ts`, décrit par `inferFields`) se joue `{
  * type: 'valeur', args: [porteur, chemin, valeur?] }`, en `{ geste: 'valeur', porteur, chemin, valeur }`
  * (`gesteDuFormulaire`), refusé en `validation` si aucun formulaire des zones ne porte ce porteur et ce chemin, ni
  * aucune valeur d'un de leurs choix ce geste même ; `porteur` est `{ sorte, id }`, une sorte de porteur de formulaire
@@ -370,8 +370,7 @@ export interface ZonesDeLEditeur {
    *
    * La carte du monde ouverte, sans sélection : `identifier`, le formulaire qui change son identifiant, refusé comme
    * celui d'une scène ; le formulaire tiré du schéma de son porteur singulier (`{ sorte: 'carte',
-   * id }`), puis celui des réglages du projet (`{ sorte: 'projet', id: 'projet' }`), ses axes actifs parmi ceux du
-   * catalogue, absents valant le socle, puis `carte/retirer`, « Retirer du projet », `{ geste: 'supprimer' }`, qui retire
+   * id }`), puis `carte/retirer`, « Retirer du projet », `{ geste: 'supprimer' }`, qui retire
    * la carte du projet sur un cran et rouvre la scène. D'un lieu : `lieu/plan`, « Plan du lieu », pressé quand son plan
    * est ouvert, qui l'ouvre ou le ferme (`{ geste: 'planDuLieu', lieu }`, `lieu` nul pour le fermer) ; le plan ouvert
    * est celui du lieu sélectionné, que « Annuler » et « Rétablir » gardent tant qu'il est au cran rendu, et sélectionner
@@ -425,7 +424,7 @@ export interface ZonesDeLEditeur {
    * entrée des fiches que l'hôte sert qu'il ne couvre pas (`SessionDEdition.entreesDeFiche`), à couvrir ;
    *
    * d'une zone d'effet encore, le formulaire tiré du schéma de son Test de traversée (`crossTest`), de ses effets à
-   * la traversée (`onCross`), du sens où elle les joue (`franchit`), à chaque Round (`perRound`), de qui elle concerne (`qui`)
+   * la traversée (`onCross`), du sens où elle les joue (`franchit`), à chaque Round (`perRound`) et de leur Test (`roundTest`), de qui elle concerne (`qui`)
    * et, quand elle barre le passage, du sens où elle le fait (`barriere.deuxSens`), du Test qui la franchit et de ce que
    * joue sa réussite ou son échec (`barriere.test`, `barriere.reussite`, `barriere.echec`), d'un déclencheur, celui de sa condition d'entrée (`when`)
    * et de son flux (`flow`), chaque élément d'id `valeur/<chemin>`, un élément de liste sous le rang de son chemin : un objet
@@ -479,7 +478,7 @@ export interface ZonesDeLEditeur {
    *
    * d'un étage : sa couche, les pièces de sa couche qu'il révèle, chacune pressée si elle l'est ;
    *
-   * d'une façade : son apparence en liste (`FACADE_APPEARANCE_IDS`), son étage parmi ceux du corps, chacun de ses
+   * d'une façade : son apparence en liste (`FACADE_DEFS`), son étage parmi ceux du corps, chacun de ses
    * ornements (sa sorte en liste, `SORTES_D_ORNEMENT` ; sa position le long de l'arête à la réglette, au pas de 5 %,
    * dans `POSITION_D_ORNEMENT`, ou son défaut ; son décor en liste, celui de sa sorte ou l'un du catalogue ; le
    * retirer), en ajouter un, refusé sans arête, et les pièces de son étage qu'elle révèle ;

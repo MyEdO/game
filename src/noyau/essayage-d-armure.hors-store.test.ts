@@ -5,12 +5,11 @@
 import { describe, expect, it } from 'vitest';
 import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc } from './banc.testkit';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
-import { rollTableStep, tableStepDef } from './cascade';
+import { rollTableStep, tableStepDef } from './tableDEtape';
 import { runFlow } from './effets/effets';
 import { checkBattleOver } from './combat/finDeCombat';
 import { gestesDeLObjet } from './gestesDeLObjet';
 import { reserveDuHeros } from './compagnies';
-import { emptyScene } from './monde/scene';
 import { battle as batailleDeTest } from './pionsEtages.testkit';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { withBourseMoney } from '../engine/bourse';
@@ -29,6 +28,7 @@ import type { Possession } from '../engine/possession';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { garanti } from '../lib/garanti';
 import { validerLeLotDeDes } from './cargaison.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 const CAT = catalogueDuBanc();
 const ADE3 = catalogueDuBanc({ 'armures-ade3': true });

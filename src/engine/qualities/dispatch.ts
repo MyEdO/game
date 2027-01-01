@@ -23,7 +23,7 @@ import {
   type LigneDeDR,
   type LigneDeSource,
 } from '../types';
-import type { DefenseMode } from '../combat';
+import type { DefenseMode } from '../modeDeCombat';
 import type { QualityId } from './ids';
 import type { QualityDef } from './types';
 import type { TrappingTypeId } from '../../data/schemas/trappings.types';
@@ -36,7 +36,7 @@ import { entreeDe, entreeDuCoeurDe, type Catalogue, type EntreeDuDataset } from 
 import { critTableKeyFor } from '../../data/schemas/catalogue/criticals';
 import { genreDArtefactDe, groupeDeLArme, objetOuvre, qualityInstance, supportRunique } from '../../data/schemas/catalogue/objets';
 import type { QualityRef } from '../../data/schemas/grammaire/reference';
-import type { RaisonDuRefus } from '../journal';
+import type { RaisonDuRefus } from '../raisonsDuRefus';
 import type { GameOp, OpPassive } from '../../data/schemas/grammaire/mecanique/typesDesOps';
 import { loadRegister, weaponLoaded } from '../weaponLoad';
 import { versionDeLInstance, type SizeCategory } from '../size';
@@ -44,7 +44,8 @@ import { garanti } from '../../lib/garanti';
 import { refKey } from '../careerSlots';
 import { groupMatch } from '../groups';
 import { viseParLePassif, type CoupPorte } from '../enversDuPassif';
-import { avecLArgument, flowFromEffects, spellEffectOps, type ArgumentDInstance } from '../flowCore';
+import { avecLArgument, type ArgumentDInstance } from '../marcheDuFlux';
+import { flowFromEffects, spellEffectOps } from '../flowCore';
 
 type QualityData = EntreeDuDataset<'qualities'>;
 type GriefDeQualite = NonNullable<QualityData['grief']>;
@@ -64,6 +65,8 @@ export type QualityCarrier = { qualities: QualityInstance[]; weaponGroup?: strin
   magieEndormie?: ItemInstance['magieEndormie']
   /** Le type d'arme de l'objet : `type` d'une `Weapon`, `kind` d'un `ItemInstance`, lus par `selonLObjet`. */
   type?: string; kind?: string;
+  /** La forme de l'arme, à défaut celle de sa fiche (`trappingId`), lue par `selonLObjet`. */
+  shape?: Weapon['shape'];
   /** L'état de l'objet (`ItemInstance.etat`), lu par `selonLObjet`. */
   etat?: { id: string };
   /** L'id du catalogue de l'objet, dont se lit la forme d'une rune. */
@@ -266,8 +269,9 @@ function clausesALObjet(q: QualityData | undefined, w: QualityCarrier, cat: Cata
   const genre = w.kind ?? w.type;
   const type = genre && CATEGORIES[genre as ItemInstance['kind']];
   const groupe = groupeDeLArme(w, cat);
+  const forme = w.shape?.id ?? entreeDe('trappings', w.trappingId, cat)?.shape?.id;
   return q.selonLObjet.filter((c) => (c.exemplaires === undefined || exemplaires >= c.exemplaires) && (c.exemplairesMax === undefined || exemplaires <= c.exemplairesMax) && (c.type === undefined || c.type === type) && (c.groupes === undefined || c.groupes.some((g) => g === groupe))
-    && (c.etat === undefined || c.etat.id === w.etat?.id) && (c.domain === undefined || c.domain.id === arg));
+    && (c.formes === undefined || c.formes.some((f) => f === forme)) && (c.etat === undefined || c.etat.id === w.etat?.id) && (c.domain === undefined || c.domain.id === arg));
 }
 
 /** Ce qui empêche l'objet `w` de recevoir la Qualité `id`, ou `null` : son Groupe l'exclut, ou une de ses Qualités, ou les
@@ -651,6 +655,7 @@ type Bouclier = QualityCarrier & Pick<ItemInstance, 'shield'>;
 const sangleDe = (objet: Bouclier, cat: Catalogue) =>
   objet.shield ? qualiteACapacite(objet, 'paDeBouclier', cat)?.qualite.caps?.sangle : undefined;
 
+/** Le bouclier porte-t-il une sangle ? */
 export const peutSeSangler = (objet: Bouclier, cat: Catalogue): boolean => !!sangleDe(objet, cat);
 
 /** CRB 087 l.38 */
@@ -746,6 +751,7 @@ export function estUnObjetMagique(w: QualityCarrier | undefined, cat: Catalogue 
   return resolveQualities(w, cat).some((r) => r.caps?.objetMagique);
 }
 
+/** Ce que les Qualités lisent d'un coup pour en régler les Dégâts. */
 export interface DamageStepCtx {
   /** DR-pour-dégâts de base (DR du Test d'attaque, Atouts de DR compris). */
   effDR: number;
@@ -756,6 +762,7 @@ export interface DamageStepCtx {
   /** Le coup porté, que jugent les Dégâts qui visent une cible (`envers`). DPG 34 l.53, l.59 */
   coup?: CoupPorte;
 }
+/** Les Dégâts d'un coup, une fois ses Qualités jouées. */
 export interface DamageStep {
   /** DR-dégâts effectif (Dévastatrice : max(DR, unités)). */
   dmgDR: number;

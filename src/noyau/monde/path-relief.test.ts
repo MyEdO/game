@@ -4,8 +4,10 @@
  */
 import { describe, expect, it } from 'vitest';
 import type { Terrain } from '../../data/schemas/defs-scenes/scene';
-import { pullToward, pushAway, tileKey, walkNeighbors, type Pt } from './path';
-import { emptyScene, type Scene } from './scene';
+import { tileKey, walkNeighbors, type Pt } from './path';
+import { pullToward, pushAway } from './projection';
+import { type Scene } from './scene';
+import { emptyScene } from './sceneNeuve';
 
 const libre = { blocked: new Set<string>() };
 const EST = { gx: 1, gy: 0 }, OUEST = { gx: -1, gy: 0 }, SUD_EST = { gx: 1, gy: 1 };
@@ -85,6 +87,10 @@ describe('la projection d’un corps par-dessus un bord', () => {
     expect(pushAway(s, EST, { x: 0, y: 0 }, 3, libre)).toEqual({
       dest: { x: 3, y: 0, z: 2 }, pushed: 3, heurte: null, chemin: [{ x: 1, y: 0 }, { x: 2, y: 0 }, { x: 3, y: 0, z: 2 }],
     });
+  });
+
+  it('dans l’eau, le corps projeté y glisse (LDB 09 l.372)', () => {
+    expect(pushAway(relief(['~~~']), EST, { x: 0, y: 0 }, 2, libre)).toMatchObject({ dest: { x: 2, y: 0 }, pushed: 2, heurte: null });
   });
 
   it.each<[string, Scene, Pt, 'obstacle' | null]>([

@@ -7,20 +7,24 @@ import { aiCreatureFreeAttacks } from './combat/vueIA';
 import { resolveRoundBoundary } from './combat/passageDuTour';
 import type { Combatant } from '../engine/types';
 import { createHero } from '../engine/character';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 
 import { areGrappling, empoigner, membreDeLaPrise } from '../engine/grapple';
 import { setCadence } from '../engine/cadence';
 import { draineCascade, jouerLaFrappe } from './cascade.testkit';
-import { cliquerSurLeCombattant } from './combatOrParty';
-import { jouerPourLIA } from './cascade';
+import { jouerPourLIA } from './piloteDeCascade';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { catalogueDeTest, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { reluDans } from './combatDeTest.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
 import { idDeFixture } from '../data/idDeFixture.testkit';
-import { isOutOfAction, projeterLesEtats, stacks } from '../engine/conditions';
+import { isOutOfAction } from '../engine/poseDesEtats';
+import { projeterLesEtats } from '../engine/conditions';
+import { stacks } from '../engine/pionsDEtat';
 import { defenseEnCours } from './combat/oppositionDuCoup';
+import { poserLesBlessures } from '../engine/characteristics';
+import { poserLInventaire } from '../engine/items/pose';
+import { cliquerSurLeCombattant } from './combatOrParty.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) }); });
@@ -41,7 +45,7 @@ describe('aiCreatureFreeAttacks — attaques gratuites de créature (RAW)', () =
     enemies.slice(1).forEach((e) => (e.dead = true));
     const E = enemies[0];
     H.pos = { x: 10, y: 10 }; H.size = 'moyenne';
-    H.wounds = blessuresDeBase(50, 50, H);
+    poserLesBlessures(H, blessuresDeBase(50, 50, H));
     H.armour = { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 };
     projeterLesEtats(H, [{ id: 'surpris', value: 1 }]); // Surpris → ne se défend pas → résolution instantanée
     E.pos = { x: 11, y: 10 }; E.size = 'enorme';
@@ -170,7 +174,8 @@ describe('aiCreatureFreeAttacks — attaques gratuites de créature (RAW)', () =
     const { H, E } = setup();
     E.traits = [{ id: 'vomissement', value: 0 }]; poserLElan(E, 3); E.characteristics['capacite-de-tir'] = 85; E.characteristics.endurance = 40; // BE 4 → BE+4 Dégâts
     H.characteristics.agilite = 1; H.skills = H.skills.filter((s) => s.id !== 'esquive');
-    H.items = [{ uid: 'jaque', name: 'Jaque de cuir', subType: 'cuir-bouilli', kind: 'armor', equipped: true, locs: ['corps'], pa: 2, enc: 1, qualities: [] } as never];
+
+    poserLInventaire(H, [{ uid: 'jaque', name: 'Jaque de cuir', subType: 'cuir-bouilli', kind: 'armor', equipped: true, locs: ['corps'], pa: 2, enc: 1, qualities: [] } as never]);
     const before = H.wounds.current;
     aiCreatureFreeAttacks(banc.getState, E);
     const h = banc.getState().battle!.combatants.find((c) => c.id === H.id)!;
@@ -263,7 +268,7 @@ describe('aiCreatureFreeAttacks — attaques gratuites de créature (RAW)', () =
     const { H, E } = setup();
     H.traits = [{ id: 'tentacules', count: 2, value: 9 }]; H.characteristics['capacite-de-combat'] = 95;
     projeterLesEtats(H, []);
-    E.traits = []; E.size = 'moyenne'; E.wounds = blessuresDeBase(200, 200, E); projeterLesEtats(E, [{ id: 'surpris', value: 1 }]);
+    E.traits = []; E.size = 'moyenne'; poserLesBlessures(E, blessuresDeBase(200, 200, E)); projeterLesEtats(E, [{ id: 'surpris', value: 1 }]);
     const b = banc.getState().battle!;
     banc.setState({ battle: { ...b, turn: b.order.indexOf(H.id) } });
     const vif = (id: string) => banc.getState().battle!.combatants.find((c) => c.id === id)!;
@@ -280,7 +285,7 @@ describe('aiCreatureFreeAttacks — attaques gratuites de créature (RAW)', () =
     banc.getState().ensemencerLeTirage(2);
     const { H, E } = setup();
     E.traits = [{ id: 'morsure', value: 14 }, { id: 'constricteur' }, { id: 'vampirique' }]; poserLElan(E, 1);
-    E.wounds = blessuresDeBase(40, 10, E); // blessé → peut se soigner
+    poserLesBlessures(E, blessuresDeBase(40, 10, E)); // blessé → peut se soigner
     aiCreatureFreeAttacks(banc.getState, E);
     const st = banc.getState();
     const hLive = st.battle!.combatants.find((c) => c.id === H.id)!;
@@ -367,7 +372,7 @@ describe('aiCreatureFreeAttacks — attaques gratuites de créature (RAW)', () =
     H.pos = { x: 14, y: 10 }; H.size = 'moyenne';
     H.characteristics.agilite = 1; H.skills = H.skills.filter((s) => s.id !== 'esquive');
     H.characteristics.endurance = 99; H.armour = { ...H.armour, corps: 5 }; // BE 9 + PA ≥ Indice 1 + DR de la touche
-    H.wounds = blessuresDeBase(50, 50, H);
+    poserLesBlessures(H, blessuresDeBase(50, 50, H));
     const before = H.wounds.current;
     aiCreatureFreeAttacks(banc.getState, E);
     const hLive = banc.getState().battle!.combatants.find((c) => c.id === H.id)!;
@@ -381,7 +386,7 @@ describe('aiCreatureFreeAttacks — attaques gratuites de créature (RAW)', () =
     E.traits = [{ id: 'tentacules', count: 1, value: 9 }]; poserLElan(E, 0);
     E.characteristics.force = 90; // Force écrasante
     H.characteristics.force = 1; // la proie perd le Test opposé de Force
-    H.wounds = blessuresDeBase(50, 50, H);
+    poserLesBlessures(H, blessuresDeBase(50, 50, H));
     empoigner(E, H, 'tentacules'); // prise de son Tentacule, établie au tour précédent
     const before = H.wounds.current;
     const suspended = aiCreatureFreeAttacks(banc.getState, E);
@@ -399,7 +404,7 @@ describe('aiCreatureFreeAttacks — attaques gratuites de créature (RAW)', () =
     const { H, E } = setup();
     E.traits = [{ id: 'tentacules', count: 1, value: 4 }]; poserLElan(E, 0);
     E.size = 'moyenne';
-    H.wounds = blessuresDeBase(300, 300, H);
+    poserLesBlessures(H, blessuresDeBase(300, 300, H));
     projeterLesEtats(H, []); // la proie se défendrait d'une frappe : toute frappe ouvrirait sa défense
     empoigner(E, H, 'tentacules');
     expect(aiCreatureFreeAttacks(banc.getState, E), 'aucune défense ouverte').toBe(false);
@@ -414,8 +419,9 @@ describe('aiCreatureFreeAttacks — attaques gratuites de créature (RAW)', () =
   it('gratuite qui met la créature hors de combat par le Critique de la Parade adverse : son tour finit, la file s’arrête', () => {
     const { H, E } = setup();
     E.traits = [{ id: 'morsure', value: 14 }]; poserLElan(E, 5); E.important = true;
-    E.characteristics['capacite-de-combat'] = 30; E.wounds = blessuresDeBase(40, 40, E);
+    E.characteristics['capacite-de-combat'] = 30; poserLesBlessures(E, blessuresDeBase(40, 40, E));
     projeterLesEtats(H, []); H.aiControlled = true; // l'IA défend le héros, comme en rencontre jouée
+    H.characteristics.agilite = 1; H.characteristics['capacite-de-combat'] = 60; // il pare : seule la Parade cause le Critique
     const T = banc.getState().battle!.combatants.find((c) => c.camp === 'ennemis' && c.id !== E.id)!;
     T.dead = false; T.pos = { x: 30, y: 30 }; // un allié debout : la mise hors de combat de E ne clôt pas le combat
     imposerLesD100(95, 11, 54, 95, 99, 99, 99, 99, 99, 99);

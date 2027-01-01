@@ -5,7 +5,7 @@ import { LIVRE_DES_EMPREINTES } from './sceneRulesCatalogue.testkit';
 import { occupied } from './combatGeometry';
 import { displaceSmaller } from '../combatPlacement';
 import { occupiesTile, footprintN } from './footprint';
-import type { BattleState } from '../etat';
+import type { BattleState } from '../etatDeBataille';
 import type { Scene } from './scene';
 import type { Combatant } from '../../engine/types';
 import type { SizeCategory } from '../../engine/size';

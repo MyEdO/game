@@ -15,13 +15,13 @@ import {
   tomberLesDes,
 } from './cascade.testkit';
 import { franchirLeTour, openRoundEndCascade } from './combat/passageDuTour';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
 import { seedBattleRng } from './battleRng';
 import { createHero } from '../engine/character';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { applyOps } from '../engine/ops';
-import { COND, projeterLesEtats } from '../engine/conditions';
+import { projeterLesEtats } from '../engine/conditions';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { nomDe } from '../engine/nom';
 import { entreeDeFait, faitDArgent } from '../engine/faits';
@@ -31,7 +31,7 @@ import { redigerLEntree } from '../hote/journal';
 import { FIN, estUneFinDEffet } from '../engine/journal.testkit';
 import { garanti } from '../lib/garanti';
 import type { EntreeDuJournal } from '../engine/journal';
-import type { BattleState } from './etat';
+import type { BattleState } from './etatDeBataille';
 import type { Combatant } from '../engine/types';
 import type { Flow } from '../engine/flowCore';
 import { withBourseMoney } from '../engine/bourse';
@@ -51,6 +51,7 @@ import type { CascadeStepMeta } from './pendings/etape';
 import { fixtureText } from '../i18n/fixtureText';
 import { t } from '../i18n';
 import { jetSeul, jouerLeRound, testEtendu } from './testEtendu.testkit';
+import { COND } from '../engine/etatsNommes';
 
 let banc: Banc;
 const g = () => banc.getState();
@@ -158,6 +159,20 @@ describe('C1-e — la passe de soin dit son cumul, et sa rupture ferme l’opér
     expect(etendus(g().journal)).toEqual([{ sorte: 'etendu', test: 'reeducation', porteur: 'Doc', objet: 'Patient', cumul: 0, cible: 6, echoue: true, deFixe: true }]);
     expect(g().journal.filter((e) => e.sorte === 'chirurgie')).toEqual([]);
     expect(g().medic?.surgery).toBeUndefined();
+  });
+
+  it('cœur 5e, sous la règle « L’acquis reste » : la passe qui rompt laisse l’opération ouverte à son cumul d’avant', () => {
+    const patient = combattantDeTest({ camp: 'groupe', id: 'p', label: 'Patient', wounds: blessuresDeBase(24), traumas: [{ uid: 'epaule', location: 'brasD', label: 'Épaule de test', drCible: 20 }] });
+    infirmerie(catalogue({ regles: { 'test-etendu-rupture': 'acquis' }, coeur: '5e' }), patient);
+    passe('reeducation', () => 45);
+    const acquis = 3;
+    const medic = garanti(g().medic, 'p', 'infirmerie');
+    banc.setState({ medic: { ...medic, surgery: { ...garanti(medic.surgery, 'p', 'opération ouverte'), cumDR: acquis } } });
+    passe('reeducation', () => 100);
+    const rompue = etendus(g().journal).slice(-1);
+    expect(rompue).toMatchObject([{ test: 'reeducation', cumul: acquis, echoue: true }]);
+    expect(redigerLEntree(rompue[0])).toContain(`repart de ${acquis}`);
+    expect(g().medic?.surgery?.cumDR).toBe(acquis);
   });
 });
 

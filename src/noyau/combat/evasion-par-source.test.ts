@@ -4,19 +4,13 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { blessuresDeBase, combattantDeTest } from '../../engine/combattantDeTest.testkit';
-import {
-  difficulteDeLEtat,
-  echoirPionsLies,
-  poserLEtat,
-  retirerLEtat,
-  sourceDeLEtat,
-  stacks,
-  tickDurations,
-  type ModalitesDePose,
-} from '../../engine/conditions';
+import { difficulteDeLEtat, stacks } from '../../engine/pionsDEtat';
+import { echoirPionsLies, poserLEtat, retirerLEtat, sourceDeLEtat, type ModalitesDePose } from '../../engine/poseDesEtats';
+import { tickDurations } from '../../engine/conditions';
 import type { Combatant } from '../../engine/types';
 import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { appliquerLaRecuperation, resolveRecoverTest } from './recover';
+import { poserLesBlessures } from '../../engine/characteristics';
 
 const COEURS: [string, () => Catalogue, number][] = [['4e', () => catalogueDuBanc(), 2], ['5e', () => catalogueDuJeu5e(), 3]];
 
@@ -101,7 +95,7 @@ describe.each(COEURS)('cœur %s', (_coeur, catalogue, drPourTrois) => {
   it('un filet barbelé à côté d’une poigne : son seuil d’abord, l’échec ajoute un pion du filet, et l’un parti l’autre tient', () => {
     const ours = fort('ours', 70);
     const c = combattantDeTest({ id: 'p' });
-    c.wounds = blessuresDeBase(30);
+    poserLesBlessures(c, blessuresDeBase(30));
     empetrer(c, 'gobelin', 1, { escapeThreshold: 3, entangleOnFail: true, struggleDamage: 9 });
     empetrer(c, 'ours', 1);
     const avant = c.wounds.current;

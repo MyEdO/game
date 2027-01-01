@@ -13,12 +13,13 @@ import { buildAiInput } from './combat/vueIA';
 import { castTargetBlock } from './combat/incantation';
 import { decayZones } from './monde/zones';
 import { poserLesSorts, sortDeTest } from './sortDeTest.testkit';
-import { emptyScene } from './monde/scene';
-import { expectedSpellOutput, spellActionValue } from './monde/aiSpellValue';
+import { expectedSpellOutput } from './monde/pesees';
+import { spellActionValue } from './monde/valeurDUneManoeuvre';
 import type { IncantationEnCours } from './pendings/incantation';
-import { evaluateMissile, type CastResult } from '../engine/magic';
+import { evaluateMissile } from '../engine/testDeMagie';
+import { type CastResult } from '../engine/magic';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { poserLEtat } from '../engine/conditions';
+import { poserLEtat } from '../engine/poseDesEtats';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { objetsVisables } from '../engine/items/usure';
@@ -29,6 +30,9 @@ import type { Combatant } from '../engine/types';
 import type { SpellData } from '../data';
 import { PASSE } from './laissezPasser.testkit';
 import { incantationPosee } from './incantation.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
+import { poserLInventaire } from '../engine/items/pose';
+import { emptyScene } from './monde/sceneNeuve';
 
 const FM = { bonusOf: 'force-mentale' } as const;
 const rien: SpellData['effects'] = { kind: 'sequence', etapes: [] };
@@ -160,7 +164,7 @@ describe.each(COEURS)('rebonds (`chain`), cœur %s', (coeur) => {
     appliquer(debout, ['a'], CHAINE_A_ZERO);
     expect(perdues(debout, 'b')).toBe(0);
     const tous = trois();
-    tous[1].wounds = blessuresDeBase(60, 1);
+    poserLesBlessures(tous[1], blessuresDeBase(60, 1));
     const banc = combat(coeur, tous);
     appliquer(banc, ['a'], CHAINE_A_ZERO);
     expect(perdues(banc, 'b')).toBeGreaterThan(0);
@@ -247,7 +251,7 @@ describe('`localisationAuChoix` : CRB 071 l.65', () => {
 describe('`cibleObjet` : LDB 48 l.421 ; CRB 071 l.444', () => {
   const equipe = (banc: Banc, id: string, ...objets: string[]): void => {
     const c = relu(banc, id);
-    c.items = objets.map((o) => ({ ...itemFromTrappingById(o, idsDeTest)!, equipped: true }));
+    poserLInventaire(c, objets.map((o) => ({ ...itemFromTrappingById(o, idsDeTest)!, equipped: true })));
     recomputeLoadout(c, banc.getState().catalogue);
   };
   it('un objet tenu est lâché et détruit, sans touche', () => {
@@ -276,14 +280,14 @@ describe('`cibleObjet` : LDB 48 l.421 ; CRB 071 l.444', () => {
     const banc = combat('5e', [pion('mage', 'groupe', 0), pion('a', 'ennemis', 2)]);
     const c = relu(banc, 'a');
     const plastron = itemFromTrappingById('plastron', idsDeTest)!;
-    c.items = ([['corps'], ['brasG', 'brasD'], ['corps', 'brasG', 'brasD']] as const).map((locs, i) => ({ ...plastron, uid: `p${i}`, locs: [...locs], equipped: true }));
+    poserLInventaire(c, ([['corps'], ['brasG', 'brasD'], ['corps', 'brasG', 'brasD']] as const).map((locs, i) => ({ ...plastron, uid: `p${i}`, locs: [...locs], equipped: true })));
     recomputeLoadout(c, banc.getState().catalogue);
     expect(objetsVisables(c, vise, banc.getState().catalogue).map((o) => o.uid)).toHaveLength(offerts);
   });
   it('une cible dont la seule pièce couvre deux parties est refusée au 5e', () => {
     const banc = combat('5e', [pion('mage', 'groupe', 0), pion('a', 'ennemis', 2)]);
     const c = relu(banc, 'a');
-    c.items = [{ ...itemFromTrappingById('plastron', idsDeTest)!, locs: ['corps', 'brasG'], equipped: true }];
+    poserLInventaire(c, [{ ...itemFromTrappingById('plastron', idsDeTest)!, locs: ['corps', 'brasG'], equipped: true }]);
     recomputeLoadout(c, banc.getState().catalogue);
     expect(castTargetBlock(banc.getState, relu(banc, 'mage'), sort(banc, CREUSET), c)).toMatchObject({ refus: { motif: 'sansObjetVise' } });
   });

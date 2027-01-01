@@ -7,12 +7,12 @@ import { poserLeDataset } from '../../data/datasetDeTest.testkit';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { TOUTES_LES_OPS } from '../../data/schemas/grammaire/toutesLesOps.testkit';
 import { parserSousCatalogue } from '../../data/schemas/catalogue/references';
-import { combatValue } from '../../engine/combat';
+import { combatValue } from '../../engine/modeDeCombat';
 import { appliquerProfilDuTrait } from '../../engine/items/profilEffectif';
 import type { FlowTest } from '../../engine/flowCore';
 import { TIME_COST } from '../../engine/timeCost';
 import type { Combatant, Weapon } from '../../engine/types';
-import { testScene } from '../../scenes/test-fixture';
+import { testScene } from '../../scenes/scene.testkit';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from '../banc.testkit';
 import { lesDesA } from '../battleRng.testkit';
 import { draineCascade } from '../cascade.testkit';
@@ -23,7 +23,9 @@ import { previewAttack } from './apercu';
 import { chooseEnemyAction } from '../monde/ai';
 import { jouerLeTourDeLIA } from '../ouvertureDuTour.testkit';
 import { combatConditionCtx } from './flowEval';
-import { lignesDuJeteur } from './triggeredTest';
+import { lignesDuJeteur } from './jetDuTestDeclenche';
+import { poserLesBlessures } from '../../engine/characteristics';
+import { poserLInventaire } from '../../engine/items/pose';
 
 const source = { book: 'LDB', page: 0 };
 const REVENANT = { id: 'revenant-de-test', type: 'traits', label: 'Revenant de test', source, effects: [{ trigger: 'onDeath', on: 'soi', flow: { kind: 'effet', effet: {
@@ -50,7 +52,7 @@ it('une reconstitution en Rounds rend un revenant à ses Blessures tirées, sans
   E.traits = [{ id: 'revenant-de-test' }];
   lesDesA(5, 99, () => {
     E.dead = true;
-    E.wounds.current = 0;
+    poserLesBlessures(E, { ...E.wounds, current: 0 });
     constaterLesMisesHorsDeCombat(banc.getState, banc.setState);
     draineCascade(banc.getState);
   });
@@ -74,7 +76,7 @@ it('la valeur imprimée d’une arme de Trait se lit à l’attaque, à l’aper
 
 it('l’équipement du jeteur pèse au Test d’Exposition de son volet seul', () => {
   const test = (contexte?: FlowTest['contexte']): FlowTest => ({ skill: { id: 'resistance' }, ...(contexte ? { contexte } : {}) });
-  H.items = [{ uid: 'fourrure', trappingId: 'peau-de-phoque', label: 'Fourrure', kind: 'misc', qualities: [], equipped: true, enc: 1, capabilities: { drContreLeFroid: 2 } }] as never;
+  poserLInventaire(H, [{ uid: 'fourrure', trappingId: 'peau-de-phoque', label: 'Fourrure', kind: 'misc', qualities: [], equipped: true, enc: 1, capabilities: { drContreLeFroid: 2 } }] as never);
   const dr = (contexte?: FlowTest['contexte']) => lignesDuJeteur(test(contexte), H, combatConditionCtx(H, { caster: H, catalogue: g().catalogue }), g().catalogue).surLeDR.map((l) => l.dr);
   expect([dr('froid'), dr('chaleur').includes(2), dr()]).toEqual([[2], false, []]);
 });

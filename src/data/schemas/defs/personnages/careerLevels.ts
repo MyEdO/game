@@ -7,7 +7,8 @@ import { avancement, rangDeLEmplacement } from '../../grammaire/avancement';
 import { document } from '../../grammaire/document';
 import { champsDAcces, refuserLAccesMuet } from '../../grammaire/acces';
 import { remplacerLesChamps } from '../../../../engine/variantes';
-import { raffinementDeCatalogue, ref, refOuSpec, refs, type RefASpecialisation } from '../../grammaire/ref';
+import { ref, type RefASpecialisation, refOuSpec, refs } from '../../grammaire/ref';
+import { raffinementDeCatalogue } from '../../grammaire/raffinement';
 
 export const file = 'careerLevels.json';
 export const famille = 'entite';
@@ -162,7 +163,7 @@ const doc = document(
   },
   // LDB 07 l.26 ; LDB 07 l.41-43 ; LDB 07 l.82.
   {
-    variantes: ['label', 'labelF', 'skills', 'gain', 'talents', 'trappings', 'possessionsRequises', 'characteristics', 'statut', 'source'],
+    variantes: ['skills', 'gain', 'talents', 'trappings', 'possessionsRequises', 'characteristics', 'statut', 'source'],
     affinerEntree: (entree) =>
       entree.superRefine((v, ctx) => {
         refuserLAccesMuet(v as Parameters<typeof refuserLAccesMuet>[0], ctx, 'un Niveau');
@@ -188,7 +189,5 @@ const doc = document(
 export const schema = doc.schema;
 export const meta = doc.meta;
 
-export const VARIANT_RESOLVED_FIELDS = doc.variantes;
 
 export const exposition = doc.exposition;
-export const cles = doc.cles;

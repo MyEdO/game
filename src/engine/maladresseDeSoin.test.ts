@@ -5,6 +5,7 @@ import { REGLES_DES_FLUX, type LivreDeTest } from '../data/schemas/catalogue/cat
 import { blesseDeTest } from './combattantDeTest.testkit';
 import { aucunDe } from './dice.testkit';
 import { resolveSoinDEtat, resolveWoundsHeal } from './healing';
+import { poserLesBlessures } from './characteristics';
 
 const livre = {
   'reglesOptionnelles.json': REGLES_DES_FLUX,
@@ -41,7 +42,7 @@ describe.each(['guerison', 'soin-aux-animaux'] as const)('CRB 038 l.17+19+23+27 
 
   it('un double réussi annonce seulement les PB rendus après plafond', () => {
     const c = blesseDeTest(6, { conditions: [{ id: 'munition-logee', value: 1 }] });
-    c.wounds.current = c.wounds.max - 2;
+    poserLesBlessures(c, { ...c.wounds, current: c.wounds.max - 2 });
     const r = resolveWoundsHeal(c, 4, 2, true, auxDes(aucunDe, cat), 0, { test, bandages: false, roll: 11 }, cat);
     expect(r.healed).toBe(1);
   });

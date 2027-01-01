@@ -10,8 +10,9 @@ import { getTestPolicy } from '../../engine/testPolicy';
 import { porteurParId } from '../monde/combatants';
 import { touchActors } from '../combatOrParty';
 import { lacherLaTenue } from '../../engine/items/lacher';
+import { armeTenueDe } from '../../engine/items/lots';
 import { crochetDuSol } from '../objetsAuSol';
-import { isOutOfAction } from '../../engine/conditions';
+import { isOutOfAction } from '../../engine/poseDesEtats';
 import { desDeBrisDeLame } from '../../engine/oups';
 import { bus, EVT } from '../bus';
 import { MAIN_RENDUE } from '../effets/marche';
@@ -37,8 +38,9 @@ export function applyBladeTrap(get: Get, set: SetFn, defender: Combatant, bt: Bl
   const { catalogue, forgerUnId } = etat;
   const attacker = porteurParId(etat, bt.attackerId);
   if (!attacker || isOutOfAction(attacker, catalogue)) return undefined;
-  const drop = attacker.weapons.find((w) => w.uid === bt.weaponUid);
-  if (!drop) return undefined;
+  const lame = attacker.weapons.find((w) => w.uid === bt.weaponUid);
+  if (!lame) return undefined;
+  const drop = armeTenueDe(lame, attacker.weapons);
   const a: Applique = [];
   let brisee = false;
   if (bt.mode.regime === 'arrachement' ? bt.mode.brisure : net >= getTestPolicy(catalogue).paliers.stupefiant) {

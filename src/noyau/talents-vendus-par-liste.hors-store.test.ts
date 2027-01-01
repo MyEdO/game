@@ -7,12 +7,12 @@ import { poserLeDataset } from '../data/datasetDeTest.testkit';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { schema } from '../data/schemas/defs/personnages/talents';
-import { learnOptionOf } from '../engine/activities';
+import { learnOptionOf } from '../engine/apprentissage';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { talentsAjoutesALaCarriere } from '../engine/talentEffects';
 import type { Combatant } from '../engine/types';
 import { projeter } from '../hote/projection';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { herosDeScenario } from '../scenes/test-scenarios/_heros';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { combatReduit } from './combatDeTest.testkit';
@@ -24,7 +24,7 @@ import { HORS_COMBAT, planDuNiveau } from './monde/planDuNiveau';
 const SOURCE = { book: 'livre-de-base', page: 0 };
 const DANSES = ['danse-une', 'danse-deux', 'danse-trois'];
 const VOISINE = 'danse-voisine';
-const talent = (id: string, plus: object = {}) => ({ id, type: 'talents', label: id, max: 1, test: null, source: SOURCE, ...plus });
+const talent = (id: string, plus: object = {}) => ({ id, type: 'talents', label: id, max: 1, source: SOURCE, ...plus });
 const ouvrir = (ids: string[], pxParConnu: number, inclus: number) => ({ op: 'ouvrirDesTalents', talents: ids.map((id) => ({ id })), pxParConnu, inclus });
 poserLeDataset('maneuvers', (livre) => [...livre, {
   id: 'figure-de-danse', type: 'maneuvers', label: 'Figure', kind: 'technique', activation: 'free', coutEnAvantage: 0, ciblage: 'soi',

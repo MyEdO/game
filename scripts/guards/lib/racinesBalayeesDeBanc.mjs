@@ -5,7 +5,10 @@ import { writeFileSync, rmSync } from 'node:fs'
 import { instanceDeDepot } from './depotGabarit.mjs'
 import { balayagesNonResolus, perimetreDuDepot } from '../../test/perimetre.mjs'
 import { analyserTexte } from './dialecte.mjs'
-import { certifierLecture, clesDeLEvaluateur, evaluateurDuDepot, evaluerLotDuDepot, lectureDeModule, encoderLecture } from './racinesBalayees.mjs'
+import { certifierLecture, encoderLecture } from './racines/encodage.mjs'
+import { clesDeLEvaluateur, evaluateurDuDepot } from './racinesBalayees.mjs'
+import { evaluerLotDuDepot } from './racines/lot.mjs'
+import { lectureDeModule } from './racines/expressions.mjs'
 
 export const tableauCreux = () => Object.assign(Array(2), { 1: 1 })
 

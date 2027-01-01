@@ -7,13 +7,13 @@
 import { describe, expect, it } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { catalogueDuDestin } from './destin.testkit';
-import type { BattleState } from './etat';
+import type { BattleState } from './etatDeBataille';
 import { applyCast } from './combat/resolutionDuSort';
 import { finalizeHeroDeath, instantaneAvantLeCoup } from './combat/critique';
 import { avanceEtapeCascade, draineCascade, poseSurDeNonTombe } from './cascade.testkit';
 import { sortDeTest } from './sortDeTest.testkit';
-import { emptyScene } from './monde/scene';
-import { evaluateMissile, type CastResult } from '../engine/magic';
+import { evaluateMissile } from '../engine/testDeMagie';
+import { type CastResult } from '../engine/magic';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { drFixe } from '../engine/tests.testkit';
 import { resetCadence, setCadence } from '../engine/cadence';
@@ -26,6 +26,8 @@ import { findSpellById, type SpellData } from '../data';
 import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { PASSE } from './laissezPasser.testkit';
 import { corruptionDue, corruptionsDues } from './corruptionDue.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
+import { emptyScene } from './monde/sceneNeuve';
 
 /** Trait de sauvegarde de fixture « 1d10 ≥ Indice » ; un Indice de 11 ne sauve jamais. LDB 85 l.98 */
 const SAUVEGARDE = idDeFixture('trait', 'sauvegarde-du-destin');
@@ -195,7 +197,7 @@ describe('cœur 4e : LDB 17 l.29-32', () => {
     const h = vivant(banc, 'h1');
     lancer(banc, mage, [h], CORRUPTEUR);
     expect(corruptionsDues(banc.getState()).map((d) => d.niveau), 'chemin : l’Exposition du premier Projectile due').toEqual(['mineure']);
-    h.wounds.current = 12;
+    poserLesBlessures(h, { ...h.wounds, current: 12 });
     lancer(banc, mage, [h], { ...CORRUPTEUR, damage: 40 });
     while (banc.getState().pendingCascade && !banc.getState().pendingFateSave) avanceEtapeCascade(banc.getState, poseSurDeNonTombe(100), () => 'subir');
     expect(banc.getState().pendingFateSave, 'chemin : la mort du second').toMatchObject({ source: 'hit' });

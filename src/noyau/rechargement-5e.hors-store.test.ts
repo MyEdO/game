@@ -14,14 +14,14 @@ import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { actionsDeRecharge } from '../engine/combatFeatures/dispatch';
 import { loadRegister, reloadProgressOf, weaponLoaded } from '../engine/weaponLoad';
 import { redigerLEntree } from '../hote/journal';
-import { emptyScene } from './monde/scene';
 import { blessuresDeBase, blessuresSurLeProfil, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
-import type { AttackResult } from '../engine/combat';
+import type { AttackResult } from '../engine/modeDeCombat';
 import type { EntreeDuJournal } from '../engine/journal';
-import type { BattleState } from './etat';
+import type { BattleState } from './etatDeBataille';
 import type { Combatant, ItemInstance, ShipPoste, Weapon } from '../engine/types';
 import { PASSE } from './laissezPasser.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 /** Le talent de fixture qui réduit la Recharge (`reduitLaRecharge`). */
 const TALENT_RR = 'talent-de-test-recharge-reduite';
@@ -29,7 +29,7 @@ const TALENT_RR = 'talent-de-test-recharge-reduite';
 /** Le catalogue du jeu des tests sous `composition`, augmenté du talent de fixture `TALENT_RR`. */
 function catalogueAvecLeTalent(composition: Parameters<typeof composer>[1]): Catalogue {
   const bib = bibliothequeDe(catalogueDuJeu5e());
-  const talent = { id: TALENT_RR, type: 'talents', label: 'Recharge réduite (test)', max: 1, test: null, desc: 'Fixture.', specs: [], source: { book: 'livre-de-base', page: 0 }, combat: { reduitLaRecharge: true } };
+  const talent = { id: TALENT_RR, type: 'talents', label: 'Recharge réduite (test)', max: 1, desc: 'Fixture.', specs: [], source: { book: 'livre-de-base', page: 0 }, combat: { reduitLaRecharge: true } };
   return composer({ ...bib, 'talents.json': [...(bib['talents.json'] as unknown[]), talent] }, composition);
 }
 const CAT_5E = catalogueAvecLeTalent(JEU_DE_TEST_5E.composition);

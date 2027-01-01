@@ -12,14 +12,11 @@ import {
   buildAdvancementView,
   catalogueDu,
   changementVers,
-  coutDeLaSemaine,
   entreeDe,
   expeditionAFinancer,
   fenetreDuJeu,
   flowFromEffects,
-  formatMoney,
-  fromBrass,
-  gagesDuGroupe,
+  argentEnMots,
   humanizeRefus,
   interludeEnVue,
   joursParSemaine,
@@ -32,18 +29,15 @@ import {
   precisionsDuParticipant,
   porteurParId,
   refusDeRecuperation,
-  repasPayes,
   seDonneDOffice,
   snapshotSave,
   stepInteraction,
   suitDOffice,
-  toBrass,
   toDate,
   ACTIVITE_KIND,
   type Catalogue,
   type FenetreDuJeu,
   type InterludeEnVue,
-  type Money,
   type RaisonDuRefus,
   refusDeLInterlude,
 } from '../noyau/index';
@@ -59,7 +53,7 @@ import { redigerLEntree, seLitAuSiege } from './journal';
 import { compositionDeLInterlude, depotDeLInterlude, echeancesDeLInterlude } from './ecran/interlude';
 import { chargeDuMembre } from './charge';
 import { avecCout, type Element, type Jeu } from './elements';
-import { bandeEnScene, groupeEnScene, pretsDuGroupe, type MembreDeLaBande } from './enScene';
+import { bandeEnScene, bourseDeLaBande, groupeEnScene, pretsDuGroupe, type MembreDeLaBande } from './enScene';
 import { jouerLeJeu, jouerLeResultat, lignesSuivantes, type CoupJoue, type PartieDeLHote } from './jouerLeJeu';
 import { auNiveau, rouvrirLaSauvegarde } from './partie';
 import type { PartieDeCampagne } from './partieDeCampagne';
@@ -96,9 +90,6 @@ export interface SemaineEnVue {
   titre: string;
   dates: string;
   vivres: number | null;
-  argent: Money;
-  /** Ce que coûte la semaine, en mots, et ce qu'il restera ensuite ; `null` : rien. */
-  cout: { prix: string; reste: string | null } | null;
   meneurs: MembreEnSemaine[];
   /** Les hommes de main, ensemble quand leur mission est la même. */
   groupes: MembreEnSemaine[][];
@@ -167,9 +158,6 @@ export function jouerSansLeJoueur(o: PartieDeLHote, panneau: CoupJoue['panneau']
   }
 }
 
-/** Ce que coûte la semaine à la bande : ses repas quand le tour les paie, et ses gages. LDB 57 l.36 ; LDB 75 l.5 */
-const coutDe = (s: Partie): Money => coutDeLaSemaine(s) ?? gagesDuGroupe(s);
-
 /** Les maux de `membres` : ce que la semaine rend aux blessés, ce qui empêche les autres de guérir, et les séquelles d'un membre seul. PUR. LDB 18 l.294 ; CRB 038 l.13 */
 function mauxDe(s: Partie, membres: readonly NonNullable<ReturnType<typeof porteurParId>>[], cat: ReturnType<typeof catalogueDu>): ChoixDeLaSemaine['maux'] {
   const blesses = membres.filter((h) => h.wounds.current < h.wounds.max);
@@ -194,14 +182,14 @@ function survenuDe(s: Partie): string[] {
 
 /** Les alertes de la semaine : la bourse qui ne paie pas la semaine, ceux qui la quittent, qui garde un objet qui corrompt. */
 function alertesDe(s: Partie, membres: readonly MembreDeLaBande[], partants: readonly string[]): string[] {
-  const manque = toBrass(coutDe(s)) - toBrass(groupeEnScene(s).argent);
+  const manque = bourseDeLaBande(s).fin?.manque;
   const exposes = new Map<string, string[]>();
   for (const { id, nom } of membres) {
     const objet = objetQuiExpose(s, porteurParId(s, id)!);
     if (objet) exposes.set(objet, [...exposes.get(objet) ?? [], nom]);
   }
   return [
-    ...(manque > 0 ? [t('ecran.semaine.impayable', { manque: formatMoney(fromBrass(manque)) })] : []),
+    ...(manque ? [t('ecran.semaine.impayable', { manque: argentEnMots(manque) })] : []),
     ...(partants.length ? [t('ecran.semaine.partants', { noms: listeEt(partants), nb: partants.length })] : []),
     ...[...exposes].map(([objet, noms]) => t('ecran.semaine.corrompt', { noms: listeEt(noms), nb: noms.length, objet })),
   ];
@@ -391,14 +379,14 @@ export function preparerLaSemaine(o: PartieDeLHote, campagne: Pick<PartieDeCampa
       const toutes = communes(composees), autres = premier ? directes(premier) : [];
       const enAvant = [...communes(() => autres.filter((f) => f.nom === null).flatMap((f) => f.missions)), ...toutes.filter((m) => m.effet !== null && !gagnePain(m.id, cat)).sort((a, b) => Number(estDIci(b.id)) - Number(estDIci(a.id)))];
       const restent = apercu!.partie.etat(), restants = new Set(bandeEnScene(restent).map((m) => m.id));
-      const groupe = groupeEnScene(s), cout = coutDe(s);
+      const groupe = groupeEnScene(s);
       const manque = membres.find((m) => m.mission?.manque);
       const planifie = s.reglageDuTour?.planDOffice && choisis.some((h) => porteurParId(s, h.id)?.career);
       const suivi = choisis.every((h) => suitDOffice(porteurParId(s, h.id)!));
       return {
         ...enTete(s, v.semaines * joursParSemaine(cat)),
-        vivres: groupe.vivres, argent: groupe.argent, cout: toBrass(cout) > 0 ? { prix: t(repasPayes(s) ? 'ecran.enScene.gagesDeLaSemaine' : 'ecran.semaine.gages', { prix: formatMoney(cout) }), reste: toBrass(groupe.argent) >= toBrass(cout) ? t('ecran.semaine.restera', { reste: formatMoney(fromBrass(toBrass(groupe.argent) - toBrass(cout))) }) : null } : null,
-        meneurs, groupes: [...new Set(hommes.map((m) => m.mission?.id))].map((id) => hommes.filter((m) => m.mission?.id === id)), prets: pretsDuGroupe(s).filter((h) => membres.some((m) => m.id === h.id)).length, alertes: [...survenuDe(s), ...alertesDe(s, membres, [...bande.values()].filter((m) => !restants.has(m.id)).map((m) => m.nom)), ...(v.gaspille ? [t('ecran.semaine.gaspille', { montant: formatMoney(v.gaspille) })] : []), ...echeancesDeLInterlude(v).map((e) => e.texte)], commencee: !!s.interlude,
+        vivres: groupe.vivres, 
+        meneurs, groupes: [...new Set(hommes.map((m) => m.mission?.id))].map((id) => hommes.filter((m) => m.mission?.id === id)), prets: pretsDuGroupe(s).filter((h) => membres.some((m) => m.id === h.id)).length, alertes: [...survenuDe(s), ...alertesDe(s, membres, [...bande.values()].filter((m) => !restants.has(m.id)).map((m) => m.nom)), ...(v.gaspille ? [t('ecran.semaine.gaspille', { montant: argentEnMots(v.gaspille) })] : []), ...echeancesDeLInterlude(v).map((e) => e.texte)], commencee: !!s.interlude,
         depots: v.depots.map((d) => ({ id: d.uid, nom: libelleDuDepot(d), effet: t('ecran.semaine.retirer'), issues: [], refus: humanizeRefus(d.refus, cat), jeu: gesteDe(d.geste), tenue: retraits.has(cle(gesteDe(d.geste))) })),
         choix: {
           maux: mauxDe(s, choisis.map((h) => porteurParId(s, h.id)!), cat),

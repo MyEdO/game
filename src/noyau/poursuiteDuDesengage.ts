@@ -6,7 +6,8 @@
  */
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { dataLabel } from '../data/schemas/dataLabel';
-import { isActionLocked, isOutOfAction } from '../engine/conditions';
+import { isActionLocked } from '../engine/conditions';
+import { isOutOfAction } from '../engine/poseDesEtats';
 import { poursuitQuiSeDesengage } from '../engine/combatFeatures/dispatch';
 import { entreeDeGeste } from '../engine/journal';
 import { nomDe } from '../engine/nom';
@@ -26,12 +27,13 @@ import { corpsDuCouple, inBattleId } from './monde/combatants';
 import { moveEnv } from './monde/combatGeometry';
 import { auContact } from './monde/footprint';
 import { distanceDeCombat } from './monde/lineOfSight';
-import { moveReachFor, porteeFiltree, tileFromKey, type Pt } from './monde/path';
+import { reachable, porteeFiltree, tileFromKey, type Pt } from './monde/path';
 import { poseEn } from './monde/poseDuCorps';
 import { combatGeomOf, desengagerLeCouple, mountMovement, testDuCavalier } from './mount';
 import { refusSansMouvement } from './refusDuTour';
 import { CONTEXTE_DE_LA_COURSE } from './coureurs';
-import { choiceStep, idDansLaSequence, monoStep, openSequence, surfaceDuChoix } from './rollSeam';
+import { choiceStep, idDansLaSequence, monoStep, openSequence } from './rollSeam';
+import { surfaceDuChoix } from './surfaceDesJets';
 import type { BuiltCascadeStep } from './stepBrand';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 
@@ -49,7 +51,7 @@ function cheminDePoursuite(get: Get, c: Combatant, parti: Combatant): Pt[] | nul
   const corps = combatGeomOf(battle, c);
   const cible = combatGeomOf(battle, parti);
   if (auContact(scene, corps, cible, cat)) return null;
-  const reach = porteeFiltree(moveReachFor(corps, scene, c.pos, mountMovement(battle, c, echelleDe(scene), cat), moveEnv(scene, battle, corps, cat), cat),
+  const reach = porteeFiltree(reachable(scene, c.pos, mountMovement(battle, c, echelleDe(scene), cat), moveEnv(scene, battle, corps, cat), cat),
     (k) => !fearedSourcesTowards(get, battle, c, tileFromKey(k)).length && !eloigneDeSaCibleImposee(get, c, tileFromKey(k)));
   const distance = (p: Pt) => distanceDeCombat(scene, poseEn(scene, corps, p, cat), cible, cat);
   const auPlusPres = () => {
@@ -57,7 +59,7 @@ function cheminDePoursuite(get: Get, c: Combatant, parti: Combatant): Pt[] | nul
     return case_ && case_.reste < distance(corps.pos!) ? case_.p : null;
   };
   const vers = bestAdjacentReachable(reach, scene, corps, cible, cat) ?? auPlusPres();
-  return vers && cheminDuDeplacement(scene, battle, c, c.pos, vers, cat);
+  return vers && cheminDuDeplacement(scene, battle, c, c.pos, vers, cat, { enCourse: false });
 }
 
 /** L'étape du Test de `c` qui poursuit `parti`, sur Chevaucher en selle (`testDuCavalier`). CRB 021 l.510 */

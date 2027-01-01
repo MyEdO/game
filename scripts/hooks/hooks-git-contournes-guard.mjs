@@ -13,7 +13,8 @@
 // `git push --no-verify` : #2184. Filet de bonne foi par classes, le fail-closed est #2184 (évaluation
 // d'ingénierie game-34, 2026-10-07).
 import { OUTILS_SHELL, commandeDe, verdictDe } from '../guards/lib/contratGarde.mjs'
-import { REFUS_SATURE, gitSubcommand, nouveauBudget, segmentsProfonds } from '../guards/lib/commandeShell.mjs'
+import { REFUS_SATURE, nouveauBudget, segmentsProfonds } from '../guards/lib/commandeShell.mjs'
+import { gitSubcommand } from '../guards/lib/commandeGit.mjs'
 
 /** Sous-commandes git dont `--no-verify` saute `commit-msg`. */
 const SOUS_COMMANDES_VERIFIEES = new Set(['commit', 'merge', 'pull'])

@@ -13,10 +13,11 @@ import type { MiscastSeverity } from '../../../../engine/miscast';
 import { cleDeTableDuDomaineSchema } from './domains';
 import { autourDuLanceurSchema, dureeDeRangeeSchema, sortAuHasardSchema } from '../../grammaire/mecanique/usages';
 import { conditionSchema, conditionAuxKinds } from '../../grammaire/mecanique/conditions';
-import { executeesDe, opDeContrecoupSchema, opsAuPecheSchema } from '../../grammaire/mecanique/opsRecursives';
+import { opDeContrecoupSchema, opsAuPecheSchema } from '../../grammaire/mecanique/opsRecursives';
 import { refuserLaZoneSansTerme } from '../../grammaire/mecanique/fabrique';
 import { portesSansDuree } from '../../grammaire/mecanique/regimes';
 import { testFixeSchema, porteurDeTestFixe } from '../../grammaire/mecanique/tests';
+import { executeesDe } from '../../grammaire/mecanique/opsPorteuses';
 
 export const file = 'miscast.json';
 export const famille = 'entite';
@@ -161,7 +162,5 @@ const doc = document(
 
 export const schema = doc.schema;
 export const meta = doc.meta;
-export const VARIANT_RESOLVED_FIELDS = doc.variantes;
-export const cles = doc.cles;
 
 export const exposition = doc.exposition;

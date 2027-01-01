@@ -4,13 +4,12 @@
  */
 import { describe, it, expect } from 'vitest';
 import { ouvrirLeBanc } from './banc.testkit';
-import type { BattleState } from './etat';
+import type { BattleState } from './etatDeBataille';
 import { draineEtapes } from './cascade.testkit';
 import { humanizeOp } from './codex/humanize';
 import { applyAttackResult } from './combat/toucheDuCoup';
 import { opValue } from './monde/aiSpellValue';
-import { emptyScene } from './monde/scene';
-import { gameOpSchema } from '../data/schemas/grammaire/mecanique/opsRecursives';
+import { gameOpSchema } from '../data/schemas/grammaire/mecanique/declarationsRecursives';
 import { blessuresDeBase, combattantDeTest, type SurchargeDeCombattant } from '../engine/combattantDeTest.testkit';
 import { endOfRound, reposerLesEffetsActifs } from '../engine/conditions';
 import { deFixe } from '../engine/dice.testkit';
@@ -25,6 +24,7 @@ import { jugerSousCatalogue } from '../data/schemas/catalogue/references';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { PASSE } from './laissezPasser.testkit';
 import { opsAuxDes } from '../engine/opsAuxDes.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 const CAT = catalogueDuProcessus();
 const DEMONIAQUE = { id: 'demoniaque' } as const;

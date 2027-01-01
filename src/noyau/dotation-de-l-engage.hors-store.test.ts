@@ -18,12 +18,12 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { battleRng, seedBattleRng } from './battleRng';
 import { BETE_DE_FIXTURE, LIVRE_DE_LA_BETE } from './betesDeFixture.testkit';
 import { avanceEtapeCascade, draineEtapes } from './cascade.testkit';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { effectifDeLaCompagnie } from './compagnies';
 import { engage } from './creation/engagement.testkit';
 import { PRETIRE_DE_TEST, poserLesPretires } from './creation/pretireDeTest.testkit';
 import { influencesLocally } from './netOwnership';
-import { refusDeLancer, refusDeRenvoyer } from './partyFlow';
+import { refusDeLancer, refusDeRenvoyer } from './compositionDuGroupe';
 import type { ProfilDeCompagnie } from './profilsDeCompagnie';
 import type { Livre } from '../data/schemas/catalogue/composition';
 

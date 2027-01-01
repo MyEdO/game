@@ -1,8 +1,7 @@
 // @vitest-environment jsdom
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { apercuDe } from './kit';
-import { mention } from './listes';
-import { gloserAvec, installerLesSurvols } from './survols';
+import { gloserAvec, gloserUneFois, installerLesSurvols } from './survols';
 
 /** La bulle et l'aperçu que ce fichier pose, les derniers de la page (`isolate: false` la partage entre fichiers). */
 let bulle: HTMLElement;
@@ -64,9 +63,9 @@ describe('les survols du kit', () => {
     expect([choisie, pressee, marquee, [apercu.hidden, bulle.hidden, bulle.textContent]]).toEqual([[true, true], [true, true], [true, true], [true, false, 'Trop cher']]);
     survoler(`<button aria-pressed="false"${a}>Épée</button>`);
     expect(apercu.hidden, 'non pressée, l’aperçu se pose').toBe(false);
-    survoler(mention({ genre: 'talent', nom: 'Seconde vue', choisie: true, apercu: { nom: 'Seconde vue' } }));
+    survoler(`<span class="choisie"${apercuDe({ nom: 'Seconde vue' })}>Seconde vue</span>`);
     expect(apercu.hidden, 'la mention choisie ne pose pas le sien').toBe(true);
-    survoler(mention({ genre: 'talent', nom: 'Seconde vue', refus: 'Maxi atteint', apercu: { nom: 'Seconde vue' } }));
+    survoler(`<span data-bulle="Maxi atteint"${apercuDe({ nom: 'Seconde vue' })}>Seconde vue</span>`);
     expect([apercu.hidden, apercu.querySelector('.pied')?.textContent], 'la mention refusée pose le sien, son refus au pied').toEqual([false, 'Maxi atteint']);
   });
 
@@ -181,10 +180,10 @@ describe('les survols du kit', () => {
 
   it('un texte glosé reste une seule pièce de la boîte flexible qui le porte', () => {
     const racine = document.createElement('div');
-    racine.innerHTML = '<b style="display:flex"><i></i>900 CO chacun</b><p>900 CO chacun</p>';
+    racine.innerHTML = '<b style="display:flex"><i></i>900 PX chacun</b><p>900 PX chacun</p>';
     document.body.append(racine);
-    gloserAvec({ CO: 'Couronnes d’or' })(racine);
-    expect([...racine.children].map((e) => [...e.childNodes].map((n) => n.textContent))).toEqual([['', '900\u00a0CO chacun'], ['900\u00a0', 'CO', ' chacun']]);
+    gloserAvec({ PX: 'Points d’Expérience' })(racine);
+    expect([...racine.children].map((e) => [...e.childNodes].map((n) => n.textContent))).toEqual([['', '900\u00a0PX chacun'], ['900\u00a0', 'PX', ' chacun']]);
   });
 
   it('la ponctuation haute et les guillemets d’un texte, d’une bulle et d’un aperçu ne quittent pas leur mot ; une saisie garde les siens', () => {
@@ -198,13 +197,20 @@ describe('les survols du kit', () => {
     expect(apercu.querySelector('.corps-apercu > p.prose')?.textContent).toBe('Dégâts\u00a0: +4');
   });
 
-  it('un nombre ne quitte pas la monnaie qu’il compte en toutes lettres (#7951)', () => {
+  it('une somme devient ses pièces, le nom sous chacune (#7951, #5215)', () => {
     survoler('<span data-bulle="9 couronnes 1 pistole 9 sous, 2 soupes">Bourse</span>');
-    expect(bulle.textContent).toBe('9\u00a0couronnes 1\u00a0pistole 9\u00a0sous, 2 soupes');
+    expect(bulle.textContent).toBe('9 couronnes1 pistole9 sous, 2 soupes');
   });
 
-  it('un nombre ne quitte pas son unité, ni « CO » la somme qui la suit (#7160)', () => {
-    survoler('<span data-bulle="Barge · 3 CO 8 sc, 12 km, 4 j">Barge</span>');
-    expect(bulle.textContent).toBe('Barge · 3\u00a0CO\u00a08\u00a0sc, 12\u00a0km, 4\u00a0j');
+  it('un nombre ne quitte pas son unité (#7160)', () => {
+    survoler('<span data-bulle="Barge · 12 km, 4 j">Barge</span>');
+    expect(bulle.textContent).toBe('Barge · 12\u00a0km, 4\u00a0j');
   });
+});
+
+it('une ligne déjà glosée reprend sa glose, sans la refaire', () => {
+  const faire = vi.fn((ligne: HTMLElement) => { ligne.innerHTML = `<b>${ligne.innerHTML}</b>`; }), gloser = gloserUneFois(faire);
+  const rendues = ['Paré', 'Touché', 'Paré'].map((texte) => { const ligne = document.createElement('p'); ligne.textContent = texte; gloser(ligne); return ligne.innerHTML; });
+  expect(rendues).toEqual(['<b>Paré</b>', '<b>Touché</b>', '<b>Paré</b>']);
+  expect(faire).toHaveBeenCalledTimes(2);
 });

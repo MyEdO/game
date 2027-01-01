@@ -70,7 +70,7 @@ import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
-import { proprietaireDeLaFenetre, type EtatPourLaProjection, type ProprietaireDeLaFenetre } from './projection';
+import { proprietaireDeLaFenetre, type EtatPourLaProjection, type ProprietaireDeLaFenetre } from './formesDeLaProjection';
 import { CHOIX_EN_BOUTONS, type Valeur } from './elements';
 import type { Forme, ParametreDeVerbe } from './formes';
 import { parametresDeLAxe } from './geste';
@@ -311,9 +311,7 @@ export function fenetreADessiner(etat: EtatPourLaProjection): FenetreADessiner |
   const { reglages: lus, regle } = reglagesDeLaFenetre(etat, fenetre);
   const reglages = new Map<string, Reglage[]>();
   for (const r of lus) reglages.set(cleDuGeste(r.geste), [...(reglages.get(cleDuGeste(r.geste)) ?? []), r]);
-  // En route, chacun jette sur sa carte.
-  const offerts = fenetre.gestes.filter((g) => !(g.toutes && g.flux === 'cascadeEnBande' && voyageEnVue(etat)));
-  const deLaBande = offerts.find((g) => g.toutes && g.flux === 'cascadeEnBande');
+  const deLaBande = fenetre.gestes.find((g) => g.toutes && g.flux === 'cascadeEnBande');
   const deLaRangee = (f: FenetreDuJeu, seules: readonly GesteDuJeu[], due: boolean): GesteDeLaFenetre[] => {
     const fermetures = fermeturesDeLaFenetre(etat, f);
     const attendu = !due ? null : deLaBande ? cleDuGeste(deLaBande) : gesteAttendu(f.drive, fermetures);
@@ -343,7 +341,7 @@ export function fenetreADessiner(etat: EtatPourLaProjection): FenetreADessiner |
   };
   const influences = fenetre.gestes.filter(influenceUneRangee);
   const gestes = [
-    ...deLaRangee(fenetre, offerts, true),
+    ...deLaRangee(fenetre, fenetre.gestes, true),
     ...(fenetre.autres ?? []).flatMap((pid) => deLaRangee({ ...fenetre, pid }, influences, false).filter((g) => g.ouvert && !g.raison)),
   ];
   const pc = fenetre.etape || fenetre.cle === 'cascade' ? etat.pendingCascade : null;

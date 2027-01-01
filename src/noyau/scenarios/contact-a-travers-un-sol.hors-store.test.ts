@@ -7,7 +7,7 @@ import { distanceDeContact, footprintChebyshev } from '../monde/footprint';
 import { distanceDeCombat } from '../monde/lineOfSight';
 import { positionPosee } from '../monde/poseDuCorps';
 import { STEP_MAX_M } from '../monde/relief';
-import { emptyScene, heightAt, plafondDe, setTileCollapsed, tileAt, type Scene } from '../monde/scene';
+import { heightAt, plafondDe, setTileCollapsed, tileAt, type Scene } from '../monde/scene';
 import { addLayer, paintTiles } from '../sceneEdit/terrain';
 import { paintHeight } from '../sceneEdit/murs';
 import { advanceTurn } from '../combat/passageDuTour';
@@ -16,7 +16,7 @@ import { attackEnv } from '../combat/environnement';
 import { attackPlan } from '../combat/resolution';
 import { buildAiInput } from '../combat/vueIA';
 import { collapseStructure } from '../combat/critiqueDeStructure';
-import { cliquerSurLeCombattant } from '../combatOrParty';
+import { cliquerSurLeCombattant } from '../combatOrParty.testkit';
 import { hoverTargeting } from '../targeting';
 import { effectifAuContactParmi } from '../combat/surnombre';
 import { ligneDeRegle, refDeRegle } from '../../engine/reglesChiffrees';
@@ -27,6 +27,8 @@ import type { Combatant } from '../../engine/types';
 import { defenseEnCours } from '../combat/oppositionDuCoup';
 import { attaqueEnCours } from '../combat/attaqueEnCours';
 import { lancerLAttaque } from '../attaque.testkit';
+import { poserLesBlessures } from '../../engine/characteristics';
+import { emptyScene } from '../monde/sceneNeuve';
 
 /**
  * #4090 : deux combattants que sépare un sol plein ne sont pas au contact. LDB 13 l.114 ; LDB 15 l.12 ; LDB 14 l.67.
@@ -145,7 +147,7 @@ describe('#4090 — la barge d’embuscade-fluviale : sa cale sous son pont', ()
   it('le soin de combat ne s’offre pas à l’allié blessé en cale sous le soigneur du pont, il s’offre à l’allié du même pont', () => {
     const { H, T, poser } = duel('embuscade-fluviale', 'enc-fluvial', 'groupe');
     const H2 = T!;
-    H2.wounds = { ...H2.wounds, current: 1 };
+    poserLesBlessures(H2, { ...H2.wounds, current: 1 });
     banc.setState({ battle: { ...banc.getState().battle!, action: 'soins' } });
     poser(H, { x: 5, y: 11, z: 1 });
     poser(H2, { x: 5, y: 11, z: 0 });
@@ -192,6 +194,7 @@ describe('#4090 — embuscade-fluviale : le Surnombre ne compte que des Personna
     if (D) poser(D, { x: 5, y: 1, z: 0 });
     E.aiControlled = true;
     H.psychState = [{ type: 'peur', sourceId: E.id }];
+    H.characteristics = { ...H.characteristics, 'force-mentale': 95 }; // nul ordre ne vaut la frappe. LDB 09 l.287
     banc.setState({ battle: { ...banc.getState().battle!, order: [H.id, E.id], turn: 0, deroute: undefined } });
     return { H, E, B, D };
   }

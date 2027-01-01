@@ -2,20 +2,21 @@ import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
-import type { BattleState } from './etat';
+import type { BattleState } from './etatDeBataille';
 import { openAttackCascade } from './combat/attaque';
 import { ouvrirLaDefense, idDeLaDefense } from './defenseReactive.testkit';
 import { seedBattleRng } from './battleRng';
 import { draineCascade } from './cascade.testkit';
 import { createHero } from '../engine/character';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import type { Combatant, HitLocation, Weapon } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
-import { cliquerSurLeCombattant } from './combatOrParty';
+import { cliquerSurLeCombattant } from './combatOrParty.testkit';
 import { PASSE } from './laissezPasser.testkit';
 import { defenseEnCours } from './combat/oppositionDuCoup';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 import { idDeLAttaque, lancerLAttaque } from './attaque.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
 import { fixtureText } from '../i18n/fixtureText';
 
 let banc: Banc;
@@ -70,7 +71,7 @@ describe('Localisation relancée — choix forcé puis +1 DR (T3)', () => {
     H.resilience = 1;
     H.fortune = 2;
     E.pos = { x: 11, y: 10 };
-    E.wounds = blessuresDeBase(30, 0, E);
+    poserLesBlessures(E, blessuresDeBase(30, 0, E));
     E.talents = [{ talentId: 'chanceux', times: 1 }] as never; // AA 45 l.45
     banc.setState({ battle: { ...b, turn: b.order.indexOf(H.id), movementUsed: 0, movedPreAction: false, acted: false } });
     cliquerSurLeCombattant(banc.getState, E.id, { confirm: true });

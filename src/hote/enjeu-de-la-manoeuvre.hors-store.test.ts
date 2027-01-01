@@ -7,11 +7,11 @@ import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE } from '../noyau/banc.testk
 import { openAttackCascade } from '../noyau/combat/attaque';
 import { heroFaceAUnEnnemi } from '../noyau/combatDeTest.testkit';
 import type { AttaqueDue } from '../noyau/pendings/attaque';
-import { testScene } from '../scenes/test-fixture';
 import { zonesDeLEcran } from './ecran/ensemble';
 import { fenetreDuCombat } from './fenetreDeCombat';
 import { fenetreADessiner } from './gestes';
 import { projeter } from './projection';
+import { testScene } from '../scenes/scene.testkit';
 
 const ENJEU = 'Enjeu de la queue.';
 const SOURCE = { book: 'LDB', page: 0 };

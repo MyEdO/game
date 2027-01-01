@@ -5,7 +5,7 @@
  * les objets abîmés de la compagnie s'y réparent (`faireReparer`).
  * MyEdO/game#5214 ; MyEdO/game#5601 ; MyEdO/game#5602
  */
-import type { RaisonDuRefus } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { fromBrass, toBrass } from '../engine/money';
 import { refKey } from '../engine/careerSlots';
 import { isRepairable } from '../engine/repair';
@@ -14,7 +14,8 @@ import type { Jeu } from './etat';
 import type { Get } from './flowTypes';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { IdDeCompagnie } from './designations';
-import { coutDeReparation, etalsDuLieu, objetsAReparer, type EtalDuLieu } from './merchantFlow';
+import { coutDeReparation, objetsAReparer } from './inspectionDeLEtal';
+import { etalsDuLieu, type EtalDuLieu } from './merchantFlow';
 import { cotisationDeLaCompagnie, refusDuMontant } from './bourseFlow';
 import { effectifDeLaCompagnie, membreParId } from './compagnies';
 import { tientSaBourse } from './lieutenants';

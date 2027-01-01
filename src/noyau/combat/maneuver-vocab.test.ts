@@ -11,7 +11,7 @@ import { describe, it, expect } from 'vitest';
 import { resolveFormula } from '../../engine/formule';
 import { applyOps } from '../../engine/ops';
 import type { Flow } from '../../data/schemas/defs-scenes/effets';
-import { evalCondition } from '../../engine/flowCore';
+import { evalCondition } from '../../engine/conditionsDuFlux';
 import { runPureFlowLines } from './flowEval';
 import type { Combatant } from '../../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../../engine/combattantDeTest.testkit';

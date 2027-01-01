@@ -501,6 +501,19 @@
     }
   },
   {
+    "id": "humain-sans-tete",
+    "type": "raceAppearance",
+    "label": "Humain sans tête",
+    "gabarit": {
+      "id": "moyen"
+    },
+    "couleurs": {
+      "peau": {
+        "id": "peau-claire"
+      }
+    }
+  },
+  {
     "id": "minotaure",
     "type": "raceAppearance",
     "label": "Minotaure",

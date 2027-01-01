@@ -21,7 +21,7 @@ import { applyOps } from '../engine/ops';
 import { cureDiseases } from '../engine/rest';
 import { calculerLesTestsDExposition } from './expositionAMaladie';
 import { preparerLEntretienQuotidien } from './horloge';
-import { ouvrirLesContagions } from './combat/finDeCombat';
+import { ouvrirLesContagions } from './combat/contagionsDeFin';
 import { arena } from './mapSpec';
 import { registerScene } from './monde/registreDesScenes';
 import type { SceneEntity } from './monde/scene';
@@ -80,7 +80,7 @@ const livre: Livre = {
     { type: 'symptoms', id: CRACHATS, label: 'Crachats du banc', source, capabilities: { contagious: true } },
     {
       type: 'symptoms', id: PUSTULES, label: 'Pustules du banc', source, aLaFin: fin('calme'),
-      variants: [{ when: { coeur: '5e' }, source: source5e, passive: null, passiveBySeverity: null, passiveParOrgane: null, effects: null, onTick: null, aLaFin: fin('resistance'), perteLocalisee: null, persistance: null, visiblePassive: null, visibleLocations: null, capabilities: null, groupeDeRemede: null, incision: null, grantsManeuvers: null }],
+      variants: [{ when: { coeur: '5e' }, source: source5e, passive: null, passiveBySeverity: null, passiveParOrgane: null, effects: null, onTick: null, aLaFin: fin('resistance'), perteLocalisee: null, persistance: null, visiblePassive: null, visibleLocations: null, capabilities: null, incision: null, grantsManeuvers: null }],
     },
   ],
   'maladies.json': [

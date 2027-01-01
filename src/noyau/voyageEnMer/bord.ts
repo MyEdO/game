@@ -3,6 +3,7 @@
  * lieu de ce qui s'y joue, rencontres comprises (`abordage.ts`). Un navire à ponts flotte sur l'eau, chacun sur ses ponts ;
  * tout autre pose le plancher de son pont. MDG 56 l.91 ; MDG 77 l.11-20
  */
+import type { BattleState } from '../etatDeBataille';
 import { rectangleDesPonts, estUnNavireAPonts } from '../../data/schemas/catalogue/poseDesPonts';
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { memoParIdentite } from '../../lib/memoParIdentite';
@@ -36,7 +37,7 @@ import {
 } from '../registresDuBord';
 import { freeTilesNear } from '../summonFlow';
 import type { Combatant } from '../../engine/types';
-import type { BattleState, CampaignVessel, Jeu, PosteDuBord } from '../etat';
+import type { CampaignVessel, Jeu, PosteDuBord } from '../etat';
 import type { Get, Set as SetFn } from '../flowTypes';
 
 /** Les cases d'eau autour des navires d'une scène de bord. */

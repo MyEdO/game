@@ -4,11 +4,12 @@
  * Exténué pendant elle ; celui qui recueille des informations apprend une rumeur de marché (MSRC 40 l.176), gardée par sa
  * compagnie.
  */
+import { stacks } from '../engine/pionsDEtat';
 import { beforeEach, describe, expect, it, onTestFinished } from 'vitest';
 import { campaignStart, dawnMinute, MINUTES_PER_DAY } from '../engine/clock';
 import { bonus, effectiveChar } from '../engine/characteristics';
 import { blesseDeTest, combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { poserLEtat, retirerLEtat, stacks } from '../engine/conditions';
+import { poserLEtat, retirerLEtat } from '../engine/poseDesEtats';
 import { resetDesFixes, setDesFixes } from '../engine/fixedDie';
 import { entreeDeSansObjet } from '../engine/journal';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -24,8 +25,9 @@ import { catalogueDuBanc, ouvrirLeBanc } from './banc.testkit';
 import { lesDesA } from './battleRng.testkit';
 import { draineEtapes } from './cascade.testkit';
 import { emptyNarratif } from './monde/campaignNarratif';
-import { emptyScene } from './monde/scene';
-import { documentDeProjet, parseProject, type WorldMap } from './worldMap';
+import { documentDeProjet, parseProject } from './documentDeProjet';
+import { type WorldMap } from './worldMap';
+import { emptyScene } from './monde/sceneNeuve';
 
 const JOUR = 7;
 const cat = catalogueDuBanc();

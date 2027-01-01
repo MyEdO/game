@@ -11,10 +11,12 @@
  * franchissement de Round une fois sa durée écoulée, ou si le lanceur tombe (`despawnIfCasterDown`,
  * minions morts-vivants liés au sorcier).
  */
+import { evalCondition } from '../engine/conditionsDuFlux';
 import type { Combatant, PorteeDInvocation } from '../engine/types';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import type { PorteurDeFiche } from '../engine/statblock';
-import type { BattleState, Jeu } from './etat';
+import type { BattleState } from './etatDeBataille';
+import type { Jeu } from './etat';
 import type { Get, Set as SetFn } from './flowTypes';
 import type { Cloture } from './pendings/cloture';
 import type { ScheduledRespawn } from './pendings/echeances';
@@ -29,7 +31,7 @@ import { detientLAutoriteDuJeu } from './netOwnership';
 import { buildEncounter, idDeLEnnemi } from './monde/encounterAuthoring';
 import { corpsDuPorteur, ficheDuPnjDeScene, registreAvecLesFiches } from './monde/sceneNpc';
 import { milieuDeLaZone, sceneZonesToBattle, zonesEnJeu, type BattleZone } from './monde/zones';
-import { idDeLEtapeEnValidation } from './cascade';
+import { idDeLEtapeEnValidation } from './sequenceOuverte';
 import { gesteOuvert } from './effets/gesteHorsCascade';
 import { cloturer, sequenceEnAttente } from './effets/suites';
 import { MAIN_RENDUE } from './effets/marche';
@@ -41,11 +43,15 @@ import { touchActors } from './combatOrParty';
 import { ecrireLesZones, garderLesFichesDesPnj, removeEntities, retirerDeSaScene } from './combatPlacement';
 import { placeZoneFromOp } from './combat/coup';
 import { magieDuLieu, sceneDuLieu } from './magieDuLieu';
-import { deDuFigurant, naitreAuxTraits, placerLeCouple } from './monde/spawn';
+import { deDuFigurant, naitreAuxTraits, placeCombatant, placerLeCouple } from './monde/spawn';
 import { bus, EVT } from './bus';
 import { addEntity } from './sceneEdit/entites';
 import { posesOctroyees } from '../engine/traitOctroye';
-import { effectiveChar, prendreLesAcquis } from '../engine/characteristics';
+import {
+  effectiveChar,
+  poserLesBlessures,
+  prendreLesAcquis,
+} from '../engine/characteristics';
 import { effectiveMovement } from '../engine/encumbrance';
 import { testValue } from '../engine/skills';
 import { areGrappling, peutEtreEmpoigne } from '../engine/grapple';
@@ -66,7 +72,8 @@ import { phenomenesOuverts } from '../engine/magicEnvironment';
 import { fichesDuGroupe } from '../engine/optionsDuChoix';
 import { slBonus, valeurAuDR, valeurSansTirage, resolveFormula } from '../engine/formule';
 import { effetAgissant, suspendSource } from '../engine/suspension';
-import { isOutOfAction, poserLEtat, sortirDeLaRencontre } from '../engine/conditions';
+import { isOutOfAction, poserLEtat } from '../engine/poseDesEtats';
+import { sortirDeLaRencontre } from '../engine/conditions';
 import { chebyshev, distanceEntre, porteeEnCases, enUnites } from '../engine/grid';
 import { echelleDe, echelleDuFait, sceneMetresPerTile } from '../geometry/grid';
 import { mirrorPools } from '../engine/advantagePool';
@@ -87,7 +94,7 @@ import { aguerrirLesRecrues } from './marques';
 import { sourdsALAppel } from './personnel';
 import { faitsDuLieu } from './faitsDuLieu';
 import { combatConditionCtx } from './combat/flowEval';
-import { evalCondition, spellOps } from '../engine/flowCore';
+import { spellOps } from '../engine/flowCore';
 import { isFromSpell } from '../engine/dispel';
 import { sourceDuLancer } from '../noyau/combat/critique';
 
@@ -311,7 +318,7 @@ function convoquer(get: Get, set: SetFn, caster: Combatant, summon: Invocation, 
     if (summon.acquis) prendreLesAcquis(c, caster);
     if (summon.perceptionDe) c.skills = [...(c.skills ?? []).filter((s) => !refCouvre(PERCEPTION, s)), { ...PERCEPTION, characteristic: 'initiative', advances: testValue(caster, { skill: summon.perceptionDe }, undefined, cat) - effectiveChar(c, 'initiative', cat) }];
     for (const t of traits) grantTrait(c, t, undefined, cat);
-    if ('blessures' in summon && summon.blessures !== undefined) c.wounds.current = Math.min(c.wounds.max, summon.blessures);
+    if ('blessures' in summon && summon.blessures !== undefined) poserLesBlessures(c, { ...c.wounds, current: Math.min(c.wounds.max, summon.blessures) });
     if (summon.envers) c.psychState = [...(c.psychState ?? []), { type: summon.envers.id, cible: ciblePsy.individu(caster.id), active: true }];
     return c;
   };
@@ -321,7 +328,7 @@ function convoquer(get: Get, set: SetFn, caster: Combatant, summon: Invocation, 
   const fin = opts.jusqua ?? (round === undefined && opts.rounds != null ? gameTime + opts.rounds * TIME_COST.combatRound : undefined);
   const venus = freeTilesNear(scene, presents, proie?.pos ?? centre, nes.ids.length, premier, cat, undefined, vise && !proie ? 0 : undefined).map((pos, i) => {
     const c = i === 0 ? premier : invoquer(i);
-    c.pos = pos;
+    placeCombatant(c, scene, pos, cat, presents);
     if (defunt && i === 0) return c;
     const laisse = borne && {
       metres: valeurSansTirage(borne.metres, caster, cat), ...(borne.autour === 'lanceur' ? {} : { centre: feu ? { ...feu.pos } : pos }),
@@ -446,10 +453,9 @@ function rejoindreLaRencontre(get: Get, set: SetFn, caster: Combatant, summon: I
   for (const c of venus) {
     if (defunt && c.id === defunt.id) battle.combatants[battle.combatants.indexOf(defunt)] = c;
     else inscrireEnBataille(battle, c, caster.id);
-    if (summon.engage && visee && !isOutOfAction(visee, cat)) engage(c, visee);
+    if (summon.engage && visee && !isOutOfAction(visee, cat)) prises.push(...engage(c, visee));
     if (!proie) continue;
-    engage(c, proie);
-    prises.push(...applyOps(proie, reglesDEmpoignade(cat).init, { idNeuf: forgerUnId, caster: c, auteurId: c.id, source: GRAPPLE_SOURCE, catalogue: cat })); // LDB 14 l.157
+    prises.push(...engage(c, proie), ...applyOps(proie, reglesDEmpoignade(cat).init, { idNeuf: forgerUnId, caster: c, auteurId: c.id, source: GRAPPLE_SOURCE, catalogue: cat })); // LDB 14 l.157
   }
   if (venus.length) set({ battle: { ...battle } });
   return [...dire(), ...prises];

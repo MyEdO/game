@@ -10,7 +10,7 @@ import { runEnemyAI } from './combat/tourDeLIA';
 import { chooseEnemyAction } from './monde/ai';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { createHero } from '../engine/character';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { mountMovement } from './mount';
 import { reachable, tileFromKey } from './monde/path';
 import { avanceEtapeCascade } from './cascade.testkit';
@@ -20,7 +20,7 @@ import { sceneMetresPerTile } from '../geometry/grid';
 import { chebyshev } from '../engine/grid';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { seedBattleRng } from './battleRng';
-import { isOutOfAction, poserLEtat } from '../engine/conditions';
+import { isOutOfAction, poserLEtat } from '../engine/poseDesEtats';
 import { blessuresSurLeProfil, blessuresDeBase, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
 import { setCadence } from '../engine/cadence';
 import { ciblePsy } from '../engine/psych/ciblage';
@@ -167,13 +167,13 @@ function heroAuTour(vol: number | null): Combatant {
   return H;
 }
 
-describe('le Vol porte le Déplacement, pas la Course ni la Charge (LDB 85 l.433 ; LDB 15 l.18-31)', () => {
-  it('Vol 20, M 4 : les budgets de Course et de Charge sont ceux de M 4 ; le Déplacement, celui du Vol', () => {
+describe('le Vol porte le Déplacement et la Charge, pas la Course (LDB 85 l.433 ; LDB 15 l.18-31)', () => {
+  it('Vol 20, M 4 : le budget de Course est celui de M 4 ; ceux de la Charge et du Déplacement, ceux du Vol', () => {
     const marcheur = heroAuTour(null);
     const mpt = sceneMetresPerTile(g().scene);
-    const aPied = { charge: budgetDeCharge(g().battle!, marcheur, null, mpt), course: budgetDeCourse(g().battle!, marcheur, mpt) };
+    const course = budgetDeCourse(g().battle!, marcheur, mpt);
     const volant = heroAuTour(20);
-    expect({ charge: budgetDeCharge(g().battle!, volant, null, mpt), course: budgetDeCourse(g().battle!, volant, mpt) }).toEqual(aPied);
+    expect({ charge: budgetDeCharge(g().battle!, volant, null, mpt), course: budgetDeCourse(g().battle!, volant, mpt) }).toEqual({ charge: 20 / mpt, course });
     expect(mountMovement(g().battle!, volant, mpt), 'Vol 20 m : 10 cases de Déplacement').toBe(20 / mpt);
   });
 

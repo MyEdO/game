@@ -10,12 +10,12 @@ import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { bourseOf } from '../engine/bourse';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { poserLEtat } from '../engine/conditions';
+import { poserLEtat } from '../engine/poseDesEtats';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { issuesOffertes } from '../engine/issueDeSeance';
 import { itemFromTrappingById } from '../engine/items/gabarit';
-import type { RaisonDuRefus } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import type { Coeur } from '../engine/modeleDeProgression';
 import { toBrass, fromBrass } from '../engine/money';
 import { jeterLeTest, cibleDuTest } from '../engine/tests';
@@ -26,13 +26,13 @@ import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import type { Combatant, Difficulty } from '../engine/types';
 import { garanti } from '../lib/garanti';
 import { zonesDeLEtat } from '../hote/ecran.testkit';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { battleRng } from './battleRng';
 import { imposerLesD100 } from './battleRng.testkit';
 import { catalogueDuBanc, ditParLeGeste, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { reluDans } from './combatDeTest.testkit';
 import { applyEffects, runFlow } from './effets/effets';
-import { cliquerSurLeCombattant } from './combatOrParty';
+import { cliquerSurLeCombattant } from './combatOrParty.testkit';
 import { catalogueDuDuel, combatDeLElan, herosDeLElan } from './elanDuDuel.testkit';
 import { initialNet, type Jeu } from './etat';
 import { jouerLeTourDeLIA } from './ouvertureDuTour.testkit';
@@ -47,6 +47,7 @@ import { idDuTest, testOuvert } from './testDeScene.testkit';
 import { defenseEnCours } from './combat/oppositionDuCoup';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 import { idDeLAttaque, lancerLAttaque } from './attaque.testkit';
+import { poserLInventaire } from '../engine/items/pose';
 
 type Talent = NonNullable<LivreDeTest['talents.json']>[number];
 type Objet = NonNullable<LivreDeTest['trappings.json']>[number];
@@ -55,7 +56,7 @@ const TALENT = 'talent-de-seance-de-fixture';
 const SPEC = 'maladie';
 const COEURS = ['4e', '5e'] as const;
 const catAvec = (combat: NonNullable<Talent['combat']>, coeur: Coeur = '5e', reste: Partial<Talent> = {}, objets: Objet[] = []): Catalogue => catalogueAvec({
-  'talents.json': [{ id: TALENT, type: 'talents', label: 'Talent de séance', source: sourceDuCoeur(coeur), max: 3, test: null, ...(Object.keys(combat).length ? { combat } : {}), ...reste }],
+  'talents.json': [{ id: TALENT, type: 'talents', label: 'Talent de séance', source: sourceDuCoeur(coeur), max: 3, ...(Object.keys(combat).length ? { combat } : {}), ...reste }],
   ...(objets.length ? { 'trappings.json': objets } : {}),
 }, { regles: {}, coeur });
 const REUSSITE_AVANT = { op: 'issueDeSeance', issues: ['reussite'], moment: 'avantLeJet', menaceDeLInstance: true } satisfies NonNullable<Talent['passive']>[number];
@@ -155,7 +156,7 @@ describe('le Test sans modificateur négatif (CRB 021 l.652)', () => {
   describe('à l’attaque, dont les modificateurs de DR se comptent après le dé', () => {
     const attaque = (leve: boolean) => {
       const b = ouvrirLeBanc({ catalogue: catalogueDuDuel({ regles: {}, coeur: '5e' }, { talents: [
-        { id: TALENT, type: 'talents', label: TALENT, desc: '', source: sourceDuCoeur('5e'), max: 1, test: null, combat: SANS_MALUS }] }) });
+        { id: TALENT, type: 'talents', label: TALENT, desc: '', source: sourceDuCoeur('5e'), max: 1, combat: SANS_MALUS }] }) });
       b.getState().ensemencerLeTirage(3);
       const { H: [H], E: [E] } = combatDeLElan(b, testScene(), [herosDeLElan()], 1);
       reluDans(b.getState, H).talents = [{ talentId: TALENT, times: 1 }];
@@ -277,7 +278,7 @@ describe('un porteur qu’aucun siège ne tient use de ses Talents de lui-même'
 
   it('en combat, l’attaquant du moteur la prend à sa première attaque qui pèse, et garde l’usage pris', () => {
     const b = ouvrirLeBanc({ catalogue: catalogueDuDuel({ regles: {}, coeur: '5e' }, { talents: [
-      { id: TALENT, type: 'talents', label: TALENT, desc: '', source: sourceDuCoeur('5e'), max: 1, test: null, combat: SANS_MALUS }] }) });
+      { id: TALENT, type: 'talents', label: TALENT, desc: '', source: sourceDuCoeur('5e'), max: 1, combat: SANS_MALUS }] }) });
     b.getState().ensemencerLeTirage(3);
     const { H: [H], E: [E] } = combatDeLElan(b, testScene(), [herosDeLElan()], 1);
     const e = reluDans(b.getState, E);
@@ -306,7 +307,7 @@ describe('l’objet prévu (CRB 021 l.740 ; LDB 10)', () => {
   const prevoyance = (coeur: Coeur) => catAvec({ objetPrevu: { encMax: 0, parSeance: 1, ...(coeur === '5e' ? { puisChance: 1 } : {}), disponibilites: ['commune'], maison: 'Fixture.' } }, coeur, {}, OBJETS);
   const riche = (sous: number, over: Parameters<typeof combattantDeTest>[0] = {}): Combatant => {
     const h = heros(over);
-    h.items = [{ ...garanti(itemFromTrappingById('bourse', idsDeTest, undefined, undefined, catalogueDuBanc()), 'bourse', 'Bourse'), money: fromBrass(sous) }];
+    poserLInventaire(h, [{ ...garanti(itemFromTrappingById('bourse', idsDeTest, undefined, undefined, catalogueDuBanc()), 'bourse', 'Bourse'), money: fromBrass(sous) }]);
     return h;
   };
   const tirer = (b: Banc, id = FLASQUE): RaisonDuRefus | null => ditParLeGeste(b, () => b.getState().prendreDansSesPoches('H', id)).refus;

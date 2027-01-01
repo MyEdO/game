@@ -10,7 +10,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import type { Combatant } from '../engine/types';
 import type { RNG } from '../engine/dice';
 import { createHero } from '../engine/character';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { Scene } from './monde/scene';
 import {
@@ -21,10 +21,11 @@ import {
   type BattleZone,
 } from './monde/zones';
 import { occupied } from './monde/combatGeometry';
-import type { BattleState } from './etat';
+import type { BattleState } from './etatDeBataille';
 import { deFixe } from '../engine/dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { spellEffectOps } from '../engine/flowCore';
+import { gestesDesEffets } from '../engine/gesteOffert';
 import {
   passerUnRoundDansLesZones,
   traverserLesZones,
@@ -58,6 +59,16 @@ describe('zoneAreaTiles — rect plein / disque de Chebyshev', () => {
   });
 });
 
+describe('l’État d’où viennent les effets d’une zone (EDO 32 l.89)', () => {
+  it('qui échoue à son Test de Round reçoit l’État, et le geste qu’elle offre en porte la fiche', () => {
+    const [zone] = sceneZonesToBattle([{ id: 'fumee', label: 'La fumée', area: { kind: 'rect', x: 5, y: 5, w: 1, h: 1 }, etat: { id: 'extenue' },
+      perRound: [{ op: 'gesteOffert', sansEcheance: true, flow: { kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'removeCondition', id: { id: 'extenue' }, value: 1 }] } } }] }]);
+    const c = mk();
+    passerUnRoundDansLesZones([zone], [c], rng);
+    expect(gestesDesEffets(c, catalogueDuProcessus()).map((g) => g.id)).toEqual(['etats/extenue']);
+  });
+});
+
 describe('sceneZonesToBattle — zones authorées → BattleZone PERMANENTES', () => {
   it('porte tiles + onCross/perRound + permanent', () => {
     const [z] = sceneZonesToBattle([
@@ -69,6 +80,13 @@ describe('sceneZonesToBattle — zones authorées → BattleZone PERMANENTES', (
     expect(z.duration).toEqual({ scale: 'permanent' });
     expect(z.tiles).toEqual([{ x: 4, y: 4 }]);
     expect(spellEffectOps(z.onCross)[0]).toMatchObject({ op: 'wounds', amount: 7 });
+  });
+  // EDO 32 l.89
+  it('le Test de chaque Round (`roundTest`) décide de `perRound` : son échec seul le joue', () => {
+    const [z] = sceneZonesToBattle([
+      { id: 'fumee', label: 'Fumée', area: { kind: 'rect', x: 4, y: 4, w: 1, h: 1 }, roundTest: { skill: { id: 'resistance' }, difficulty: 'intermediaire' }, perRound: [{ op: 'condition', id: { id: 'extenue' } }] },
+    ]);
+    expect(z.perRound).toMatchObject({ kind: 'test', test: { skill: { id: 'resistance' } }, reussite: { etapes: [] }, echec: { effet: { ops: [{ op: 'condition' }] } } });
   });
   it('liste absente → []', () => {
     expect(sceneZonesToBattle(undefined)).toEqual([]);

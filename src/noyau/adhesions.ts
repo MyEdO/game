@@ -9,7 +9,6 @@ import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { catalogueDu } from '../engine/catalogueDu';
 import { rangDuMois } from '../engine/clock';
-import { entreeDeFait, faitDArgent } from '../engine/faits';
 import { entreeDeDonnee, type EntreeDuJournal } from '../engine/journal';
 import { etablissementDe, etablissementsDeLAdhesion, etablissementsDesSiens, memeVille, type MondeEnLecture } from '../engine/factions';
 import { niveauDeLEtablissement, niveauPour } from '../engine/croissances';
@@ -126,11 +125,11 @@ export function quotasDeCloture(s: EtatDesConditions & Pick<Jeu, 'worldMap'>, di
 export function reglerLesQuotas(get: Get, set: Set, quotas: readonly QuotaDeCloture[]): EntreeDuJournal[] {
   return quotas.flatMap(({ heroId, etablissement, montant, paye }) => {
     const hero = garanti(get().party.find((h) => h.id === heroId), heroId, 'membre qui doit son quota');
-    const regle = paye && debitBourse(get, set, heroId, fromBrass(montant), { motif: 'interlude' });
+    const regle = paye ? debitBourse(get, set, heroId, fromBrass(montant), { motif: 'interlude', source: { libelle: t('bourse.source.quota') } }) : null;
     if (regle) quotaAJour(get, set, heroId, [etablissement]);
     const sorte = garanti(etablissementDe(get().worldMap, etablissement), etablissement.lieu, 'établissement du membre').kind.id;
-    return [entreeDeDonnee({ category: 'lieuxServices', id: sorte }, { nature: 'quota', nom: nomDe(hero), montant, paye: regle }),
-      ...(regle ? [entreeDeFait(hero, faitDArgent(hero, -montant), { libelle: t('bourse.source.quota') })] : [])];
+    return [entreeDeDonnee({ category: 'lieuxServices', id: sorte }, { nature: 'quota', nom: nomDe(hero), montant, paye: regle !== null }),
+      ...(regle ?? [])];
   });
 }
 

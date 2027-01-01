@@ -1,10 +1,11 @@
 import type { Combatant, ItemInstance, Weapon, WeaponDamageSpec, QualityInstance, ShipPoste, AuthoredShipPoste } from '../types';
-import { bonus, bonusDeForce, effectiveChar } from '../characteristics';
+import { bonusDe, bonusDeForce } from '../characteristics';
 import { effectiveWeaponRange } from '../weaponDamage';
 import { groupeAPoudre, groupeLance } from '../weaponGroup';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe } from '../../data/schemas/catalogue/catalogue';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { porteLeMarqueur } from '../../data/schemas/catalogue/marqueurs';
 import { groupeDeSiege, qualityInstance } from '../../data/schemas/catalogue/objets';
 import type { TrappingResolver } from '../../data/schemas/trappings.types';
 import { t } from '../../i18n';
@@ -16,25 +17,29 @@ import { memoParIdentite } from '../../lib/memoParIdentite';
 import { loadRegister, chambrePleine, weaponLoaded } from '../weaponLoad';
 import type { WeaponLoadState } from '../weaponLoad';
 import { dataLabel } from '../../data/schemas/dataLabel';
+import { entreeDeFait, faitDePossession, objetPossede } from '../faits';
+import type { Applique } from '../faits';
+import type { SourceDuFait } from '../journal';
 import { estUnHeros } from '../relations';
 import { profilDuPorteur } from '../statblock';
 import { ficheDObjetPorte } from './naissance';
+import { poserLInventaire } from './pose';
 import { gabaritDObjet, instanceDuGabarit } from './gabarit';
 import { objetAuProfilEffectif } from './profilEffectif';
 
 /** Famille générique de munitions. LDB 14 l.140 ; LDB 62 l.74-76, l.99, l.101, l.106-129. */
 export function ammoFamily(subType: string | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): string {
   const s = subType ?? ''; // `subType` = id de Groupe
-  if (groupeLance(s, cat) || s === 'entraves') return '';
+  if (groupeLance(s, cat) || porteLeMarqueur('weaponGroup', 'sansMunition', s, cat)) return '';
   if (groupeAPoudre(s, cat)) return 'poudre-ingenierie';
   // AA 78 l.17 ; MDG 57 l.45-59
-  if (groupeDeSiege(s, cat) || s === 'munition-de-siege') return 'artillerie';
+  if (groupeDeSiege(s, cat) || porteLeMarqueur('weaponGroup', 'munitionDeSiege', s, cat)) return 'artillerie';
   return s;
 }
 
 /** Libellé JOUEUR de la munition attendue par une arme à distance (hint d'achat/chargement quand le
  *  carquois du tireur ET le coffre du poste sont vides) : la munition REPRÉSENTATIVE de l'ARME
- *  (`defaultAmmo`, résolu par id) si connue, sinon celle de la famille générique (`ammoFamily`) —
+ *  (`defaultAmmo`, résolu par id) si connue, sinon celle de son Groupe (`GroupeDArme.nomDesMunitions`), sinon celle de la famille générique (`ammoFamily`) —
  *  `armes-de-siege` seul ne discrimine pas pierrier/canon/baliste/mortier (MDG 57 l.45-59), d'où le
  *  besoin du `defaultAmmo` par arme. Affichage FR pur (aide de saisie), jamais un id de logique. */
 export function ammoFamilyLabel(
@@ -47,13 +52,12 @@ export function ammoFamilyLabel(
     const label = resolveTrapping(defaultAmmo)?.label;
     if (label) return dataLabel(label);
   }
+  const groupe = entreeDe('weaponGroups', subType, cat);
+  if (groupe?.kind === 'weapon' && groupe.nomDesMunitions) return dataLabel(groupe.nomDesMunitions);
   let cle: MsgKey;
   switch (ammoFamily(subType, cat)) {
     case 'artillerie': cle = 'ammo.artillerie'; break;
     case 'poudre-ingenierie': cle = 'ammo.poudreIngenierie'; break;
-    case 'arc': cle = 'ammo.arc'; break;
-    case 'arbalete': cle = 'ammo.arbalete'; break;
-    case 'fronde': cle = 'ammo.fronde'; break;
     default: cle = 'ammo.generic';
   }
   // eslint-disable-next-line murs/marques -- #6853 : minteur de `NomDeDonnee` — le libellé de la famille de munition.
@@ -198,7 +202,7 @@ const profilSousLaMunition = (w: Weapon, munition: Pick<ItemInstance, 'qualities
 /** Portée de TIR de l'arme `w` aux mains de `c` (mètres) : sa munition chargée (`loadedAmmo`) et le BF
  *  courant du tireur (paresseux). SOURCE UNIQUE des sites de combat (bandes, gates, IA, rendu). LDB 62. */
 export function porteeDeTir(resolveTrapping: TrappingResolver, c: Combatant, w: Weapon, cat: Catalogue = catalogueDuProcessus()): number | null {
-  if (w.porteeDuBonus) return bonus(effectiveChar(c, w.porteeDuBonus, cat));
+  if (w.porteeDuBonus) return bonusDe(c, w.porteeDuBonus, undefined, cat);
   const munition = munitionDuCoup(resolveTrapping, c, w, cat);
   return effectiveWeaponRange(munition ? profilSousLaMunition(w, munition) : w, munition?.ammoRangeMod, () => bonusDeForce(c, cat));
 }
@@ -239,16 +243,19 @@ export function acheverLaRecharge(resolveTrapping: TrappingResolver, c: Combatan
 }
 
 /** Un coup resté en chambre : `weapon` de `c` garde sa charge, un tir de plus que son chargeur entamé, et la `munition` qu'il
- *  a décomptée revient là où elle vivait, tirée au coup suivant. Mute en place. DPG 27 l.17 */
+ *  a décomptée revient là où elle vivait, tirée au coup suivant ; revenue à `c`, son fait `possession` se dit dans `a`, sous `source`. Mute en place. DPG 27 l.17 */
 export function garderLeCoup(
-  resolveTrapping: TrappingResolver, c: Combatant, weapon: Weapon, munition: ItemInstance | undefined, cat: Catalogue = catalogueDuProcessus(),
+  resolveTrapping: TrappingResolver, c: Combatant, weapon: Weapon, munition: ItemInstance | undefined, a: Applique, source: SourceDuFait, cat: Catalogue = catalogueDuProcessus(),
 ): void {
   const restants = loadRegister(c, weapon).chambered ?? 0;
   if (munition) {
     const pile = munitionsDisponibles(c, weapon).find((i) => i.uid === munition.uid);
-    if (pile) pile.qty = (pile.qty ?? 0) + (munition.qty ?? 1);
-    else if (c.mannedPoste?.item.uid === weapon.uid) c.mannedPoste!.ammo = [...(c.mannedPoste!.ammo ?? []), { ...munition }];
-    else c.items = [...(c.items ?? []), { ...munition }];
+    const poste = c.mannedPoste?.item.uid === weapon.uid ? c.mannedPoste : undefined;
+    const n = munition.qty ?? 1;
+    if (pile) pile.qty = (pile.qty ?? 0) + n;
+    else if (poste) poste.ammo = [...(poste.ammo ?? []), { ...munition }];
+    else poserLInventaire(c, [...(c.items ?? []), { ...munition }]);
+    if (!poste?.ammo?.some((i) => i.uid === munition.uid)) a.push(entreeDeFait(c, faitDePossession(c, objetPossede(munition, cat), n), source));
   }
   loadWeapon(resolveTrapping, c, weapon, undefined, cat);
   const reg = loadRegister(c, weapon, 'ecriture');

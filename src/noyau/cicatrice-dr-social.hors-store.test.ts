@@ -10,7 +10,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { seedBattleRng } from './battleRng';
 import { testValue } from '../engine/skills';
-import { traumaById } from '../engine/trauma';
+import { traumaById } from '../engine/evolutionDesTraumas';
 import { bonus, effectiveChar } from '../engine/characteristics';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import type { Combatant } from '../engine/types';

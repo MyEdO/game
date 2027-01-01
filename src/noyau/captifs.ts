@@ -2,13 +2,14 @@
  * LES CAPTIFS DE GUERRE, LUS (MyEdO/game#7707) : ceux que tient la partie, en fiche (`Detenu.captif`) ou en nombre à un lieu
  * (`EtatDesPostes.prisonniers`), qui les garde, qui les nourrit et touche leur rançon, et ce qu'ils valent.
  */
-import type { CaptifARegler, Compagnie, Detenu, EtatDesPostes, Jeu, LotDePrisonniers } from './etat';
+import type { CaptifARegler, Detenu, LotDePrisonniers } from './etatDesCompagnies';
+import type { Compagnie, EtatDesPostes, Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
 import type { IdDeCompagnie } from './designations';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import type { Id } from '../data/schemas/grammaire/ref';
-import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { type Catalogue, entreeDe, regle } from '../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../engine/catalogueDu';
 import { nombreDHommes, troupesDe } from '../engine/effectifs';
 import { enPieces, gainDeStatut, priceToMoney, toBrass, type Status } from '../engine/money';
@@ -63,6 +64,16 @@ export const captifsEnJeu = (s: Pick<Jeu, 'detenus' | 'postesDesLieux' | 'compag
 /** Ce que la faction `faction` fait de ses captifs (`factions.captifs`) ; `undefined` : elle n'en fait pas. PUR. */
 export const conduiteEnvers = (s: Partial<CatalogueDeLaPartie>, faction: Id<'faction'> | undefined) => entreeDe('factions', faction, catalogueDu(s))?.captifs;
 
+/** Les Activités qui finissent la captivité chez la faction `faction` (`factions.captifs.voies`), et si l'IA `renvoie` plutôt ; `undefined` : elle n'en a pas. PUR. MyEdO/game#5215 */
+export function voiesDeCaptivite(s: Partial<CatalogueDeLaPartie>, faction: Id<'faction'> | undefined) {
+  const conduite = conduiteEnvers(s, faction);
+  if (typeof conduite !== 'object') return undefined;
+  return { voies: conduite.voies.map((id) => garanti(entreeDe('activities', id, catalogueDu(s)), id, 'Activité de fin de captivité')), renvoie: conduite.renvoie === true };
+}
+
+/** Une fin de captivité (`voiesDeCaptivite`). */
+export type VoieDeCaptivite = NonNullable<ReturnType<typeof voiesDeCaptivite>>['voies'][number];
+
 /** La compagnie `c` fait-elle des prisonniers, et se laisse-t-elle prendre : celle d'un joueur, ou d'une faction qui en a une conduite. PUR. */
 export const connaitLesPrisonniers = (s: Partial<CatalogueDeLaPartie>, c: Compagnie): boolean => estDUnJoueur(c) || conduiteEnvers(s, c.faction) !== undefined;
 
@@ -70,12 +81,15 @@ export const connaitLesPrisonniers = (s: Partial<CatalogueDeLaPartie>, c: Compag
 const sertLeTenant = (s: EnJeu, lieu: IdDeLieu, c: Compagnie): boolean =>
   tenantEnPersonne(s, lieu, c) || (c.faction !== undefined && c.faction === factionDuTenant(s, lieu));
 
+/** Les captifs que garde un homme (`captifs-par-garde`). PUR. */
+export const captifsParGarde = (s: Partial<CatalogueDeLaPartie>): number => regle('captifs-par-garde', catalogueDu(s));
+
 /** Les hommes qui gardent les captifs de `g` : ceux debout de la compagnie gardienne ; sinon la garnison et le Guet du lieu, et ceux des compagnies de
  *  son tenant qui s'y tiennent, hors de ceux qui gardent déjà les leurs. PUR. */
 export function gardiensDe(s: EnJeu, { lieu, gardien }: Garde): number {
   if (gardien !== undefined) return hommesDebout(s, gardien);
-  const effectif = placeById(s.worldMap!, lieu)?.effectif, captifs = captifsEnJeu(s), { parGarde } = captivite(catalogueDu(s));
-  const occupes = (id: IdDeCompagnie) => Math.ceil(captifs.reduce((n, c) => n + (c.gardien === id ? c.nombre : 0), 0) / parGarde);
+  const effectif = placeById(s.worldMap!, lieu)?.effectif, captifs = captifsEnJeu(s);
+  const occupes = (id: IdDeCompagnie) => Math.ceil(captifs.reduce((n, c) => n + (c.gardien === id ? c.nombre : 0), 0) / captifsParGarde(s));
   return nombreDHommes(effectif, 'garnison') + nombreDHommes(effectif, 'guet')
     + s.compagnies.reduce((n, c) => n + (c.position?.lieu === lieu && sertLeTenant(s, lieu, c) ? Math.max(0, hommesDebout(s, c.id) - occupes(c.id)) : 0), 0);
 }
@@ -130,8 +144,8 @@ export function toucherLaRancon(get: Get, set: Set, g: Garde, montant: number): 
   verser(get, set, bourse, montant, t('bourse.source.rancon'));
 }
 
-/** Les semaines d'attente d'une rançon, celles de revenu que vaut un captif, selon l'Échelon de son Statut, et les captifs que garde un homme. Donnée maison. DSLF 086 l.11 */
-export const captivite = (cat: Catalogue) => garanti(entreeDe('regles', 'prisonniers-de-guerre', cat)?.captivite, 'prisonniers-de-guerre', 'captivité et rançon');
+/** Les semaines de revenu que vaut un captif, selon l'Échelon de son Statut. Donnée maison. DSLF 086 l.11 */
+const captivite = (cat: Catalogue) => garanti(entreeDe('regles', 'prisonniers-de-guerre', cat)?.captivite, 'prisonniers-de-guerre', 'captivité et rançon');
 
 /** Ce que vaut un homme du Statut `statut`, en sous : tant de semaines de son revenu moyen. PUR. LDB 08 l.116-118 */
 function prixDuStatut({ tier, standing }: Status, cat: Catalogue): number {

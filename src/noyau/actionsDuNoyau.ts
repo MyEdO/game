@@ -1,22 +1,23 @@
 import type { UsageDuPrisme } from './prismeDePouvoir';
-import type { RaisonDuRefus } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import type { CharKey, Difficulty, Main, RangRapide } from '../engine/types';
-import type { GenreDeDepot } from '../engine/activities';
+import type { GenreDeDepot } from '../engine/apprentissage';
 import type { BattleActionMode } from '../data/schemas/defs/combat/actions';
 import type { ModeDeTouche } from '../data/schemas/grammaire/valeurs/combat';
-import type { ShootingStanceKey, ValeurJson } from './etat';
+import type { ShootingStanceKey } from './etatDeBataille';
+import type { ValeurJson } from './etatDesCompagnies';
 import type { OptionDeDetermination } from './combat/determination';
 import type { OptionsDuClic } from './targetingModes';
 import type { IndiceAffiché } from './monde/clues';
-import type { CreatorDraft } from './creation/brouillon';
+import type { CreatorDraft } from './creation/tiragesDuBrouillon';
 import type { EntreeDeLEngagement, HerosEngage, RemplacantEngage } from './creation/engagement';
-import type { OptionsDeCreationDeCompagnie, OptionsDeRecrutement } from './partyFlow';
+import type { OptionsDeCreationDeCompagnie, OptionsDeRecrutement } from './compositionDuGroupe';
 import type { VerbesDeJet } from './rollFlowSpecs';
 import type { IdParticipantDeCampagne } from './participantsDeCampagne';
 import type { VerbeDeReglage } from './reglagesDuJet';
 import type { VerbeDeChoix } from './choixDesFenetres';
 import type * as tavernFlow from './tavernFlow';
-import type { ModeDEvaluation } from './merchantFlow';
+import type { ModeDEvaluation } from './inspectionDeLEtal';
 import type { MoyenDOuverture } from './monde/moyensDOuverture';
 import type { Pt } from './monde/path';
 import type { GesteDeplacant } from './aretes';
@@ -83,6 +84,7 @@ import type {
   IdDeTraitNaval,
   IdDeVehicule,
   IdDeCompetence,
+  IdDeCompetenceDeDefense,
   IdDAttaque,
   IdDeManoeuvre,
   IdDObjetRamassable,
@@ -107,6 +109,7 @@ import type {
 import type { FenetreAValider, FenetreQuiSeFerme } from './modalArbiter';
 import type { RefDesignee, TexteLibre } from '../data/schemas/grammaire/ref';
 import type { IdDeLieu, IdDeRegion } from '../lib/idDeLieu';
+import type { ReglageDeLampe } from '../data/schemas/grammaire/valeurs/objets';
 import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
 
 /** Ce qu'un verbe reçoit sans le désigner, parce que le geste le crée : le brouillon d'un héros et l'id que son roster
@@ -118,7 +121,7 @@ export type IndiceDePlacement = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
 export type PasRelatif = 'avant' | 'arriere' | 'gauche' | 'droite';
 
 /** Les gestes de la BARRE de l'actif (#3610) : chacun est le verbe qu'une offre du registre déclare (`ENTREES_PAR_RUN`,
- *  `actionRegistry.ts`), et nul autre geste ne le joue. Le refus de son geste le juge (`refusDuGeste`), dont l'offre
+ *  `verbesDeLaBarre.ts`), et nul autre geste ne le joue. Le refus de son geste le juge (`refusDuGeste`), dont l'offre
  *  est la projection : refusé, et dit, hors de l'entrée qui l'admet ; l'intention que cette offre arme s'arme chez l'émetteur. */
 export interface VerbesDeLaBarre {
   /** Arme l'intention de l'offre `intentionId` (`ActionDef.intent`) : sa portée se peint, le clic du champ la commet. */
@@ -151,8 +154,11 @@ export interface VerbesDeLaBarre {
   aspergerDEau: (cibleId?: IdDeCombattant) => void;
   /** Tue sans jet l'Inconscient `cibleId` (`armeDuCoupDeGrace`), pour l'Action. LDB 18 l.36 ; AA 46 l.9 ; CRB 036 l.185 */
   achever: (cibleId: IdDeCombattant) => void;
-  /** « Sur la défensive » : utilise l'Action pour +20 en défense jusqu'au prochain tour. */
-  prendreLaDefensive: (skillId?: IdDeCompetence) => void;
+  /** Secourir un allié au contact qui se noie (`secourirLeNoye`). CRB 032 l.49 */
+  secourirUnNoye: (cibleId: IdDeCombattant) => void;
+  /** « Sur la défensive » sur la Compétence `competence` (`competencesDeDefense`), sans elle celle de la meilleure défense.
+   *  LDB 13 l.108-110 ; CRB 034 l.43-45 */
+  prendreLaDefensive: (competence?: IdDeCompetenceDeDefense) => void;
   /** L'Action de plus que l'actif tient d'un passif (`actionDePlusOfferte`), son Action prise. ADE II 21 l.236 */
   prendreLActionDePlus: () => void;
   /** Une Action de plus, achetée à la réserve d'Avantage du camp, une fois par Tour (`refusDAcheterUneAction`). AA 84 l.37 */
@@ -169,6 +175,8 @@ export interface VerbesDeLaBarre {
   seRelever: () => void;
   /** L'actif se met À Terre au bord du passage où il ne tient pas debout. LSS 38 l.15, l.25 */
   seMettreATerre: () => void;
+  /** Finir son Mouvement en l'air, ou se poser. LDB 85 l.433 ; CRB 115 l.108 */
+  basculerLeVol: () => void;
   /** Battement `foeId` (`ouvrirLaManoeuvre`) ; absent, l'adversaire se choisit parmi les éligibles (`battementFoes`).
    *  LDB 10 l.103 ; AA 86 l.17 */
   faireUnBattement: (foeId?: IdDeCombattant) => void;
@@ -363,7 +371,7 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   mettreEnReserve: (heroId: IdDeHeros) => void;
   changerDeCompagnie: (herosPlaceId: IdDeHerosPlace, compagnie: IdDeCompagnie, options?: OptionsDeRecrutement) => void;
   /** Lie un héros placé au patron dont il devient l'Homme de main, ou l'en délie (`null`) ; refusé et dit par
-   *  `refusDAffecterAuPatron` (`noyau/partyFlow.ts`). LDB 75 l.11 */
+   *  `refusDAffecterAuPatron` (`noyau/affectationAuPatron.ts`). LDB 75 l.11 */
   affecterAuPatron: (herosPlaceId: IdDeHerosPlace, patronId: IdDeHerosPlace | null) => void;
   /** Nomme un membre lieutenant de sa compagnie, ou l'en révoque ; refusé et dit par `refusDeNommer`, `refusDeRevoquer`
    *  (`noyau/lieutenantsFlow.ts`). MyEdO/game#7875 */
@@ -402,6 +410,8 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   /** Ouvre ou ferme la visière du casque `uid` de son porteur : en combat, au prix de l'Action de l'actif qui le porte
    *  (`visiere` de `actions.json`). ADE3 25 l.34 */
   basculerLaVisiere: (uid: IdDObjet) => void;
+  /** Règle les obturateurs de la lampe `uid` de son porteur : ouverts, dirigés vers son cap, ou fermés. LDB 74 l.56 ; CRB 100 l.60 */
+  reglerLaLampe: (uid: IdDObjet, reglage: ReglageDeLampe) => void;
   /** Réveille contre 1 point de Chance la rune capricieuse `rune` de l'objet `uid`, que `porteurId` porte ou sert, jusqu'à la fin du
    *  combat : à la pause de son premier Round, puis au Tour du porteur. DPG 33 l.60 */
   reveillerLaRune: (porteurId: IdDeCombattant, uid: IdDObjet, rune: IdDeRuneDormante) => void;
@@ -547,7 +557,7 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   /** Évaluation (LDB 59 l.41) : Test d'Évaluation (Int) ; un succès révèle l'objet + estime son prix.
    *  `mode:'detection'` = Détection d'artefact (LDB 10 l.334) : Intuition au toucher, une tentative par détecteur.
    *  L'objet est porté (`IdDObjet`) ou une ligne d'un butin encore en fenêtre (`IdDeLigneDeButin`) ; chaque refus est
-   *  dit (`refusDEvaluation`, `merchantFlow.ts`). */
+   *  dit (`refusDEvaluation`, `inspectionDeLEtal.ts`). */
   evaluerLObjet: (aEvaluer: IdDObjet | IdDeLigneDeButin, mode?: ModeDEvaluation) => void;
   /** Un héros du groupe répare lui-même l'arme ou l'armure `uid` d'un membre ou d'une possession de sa compagnie : en entier, à
    *  ses heures, ou par un Test étendu d'une heure par Round (`reparationParUnHeros`) ; `ajuster` : il ajuste au héros qui la
@@ -611,6 +621,12 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   deciderDuCaptif: (compagnie: IdDeCompagnie, captif: IdDeCaptif, sort: import('./sortDesCaptifs').SortDUnCaptif) => void;
   /** Elle rend le captif `rendu` contre `recu`, un des siens que garde l'IA. Refus DIT (`refusDEchanger`). MyEdO/game#7707 */
   echangerDesCaptifs: (compagnie: IdDeCompagnie, rendu: IdDeCaptif, recu: IdDeCaptif) => void;
+  /** Elle finit la captivité du captif `captif` par l'Activité `activite` de sa faction. Refus DIT (`refusDeFinir`). MyEdO/game#5215 */
+  deciderDeLaCaptivite: (compagnie: IdDeCompagnie, captif: IdDeCaptif, activite: IdDActivite) => void;
+  /** La compagnie `compagnie` vend `nombre` exemplaires de `objet` de son coffre (noyau/affairesDuCoffre). Refus DIT (`refusDeVendreDuCoffre`). MyEdO/game#5215 */
+  vendreDuCoffre: (compagnie: IdDeCompagnie, objet: IdDObjetDuCatalogue, nombre: number) => void;
+  /** Elle s'en sert par l'Activité `activite` de sa faction (`factions.usages`). Refus DIT (`refusDUtiliser`). MyEdO/game#5215 */
+  utiliserLeCoffre: (compagnie: IdDeCompagnie, activite: IdDActivite) => void;
   /** Elle paie la rançon, ou l'amende, du sien `captif`. Refus DIT (`refusDeRacheter`). DSLF 090 l.9 ; MyEdO/game#7707 */
   racheterLeSien: (compagnie: IdDeCompagnie, captif: IdDeCaptif) => void;
   /** Le détenu `captif` de la compagnie `compagnie` tente l'évasion au tour de campagne. Refus DIT (`refusDeSEvader`). DSLF 095 ; MyEdO/game#7707 */
@@ -645,7 +661,7 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   /** Un autre héros prend la suite du groupe anéanti, en reprenant ce que sa compagnie tenait (`reprendre`) ou de rien (`refusDePrendreLaSuite`). MyEdO/game#7026 */
   prendreLaSuite: (heros: RemplacantEngage, reprendre: boolean) => void;
   /** Ouvre la fenêtre du départ par la route `route` en `modeDeVoyage`, jusqu'au lieu `vers` au-delà d'elle s'il est donné, à l'allure ou au rythme forcé de `conduite` (`Jeu.preparation`). MyEdO/game#5602 */
-  ouvrirLesPreparatifs: (route: IdDeRoute, modeDeVoyage: IdDeModeDeVoyage, vers?: IdDeLieu, conduite?: import('./travelFlow').ConduiteDuDepart) => void;
+  ouvrirLesPreparatifs: (route: IdDeRoute, modeDeVoyage: IdDeModeDeVoyage, vers?: IdDeLieu, conduite?: import('./devisDeTrajet').ConduiteDuDepart) => void;
   /** Montre la carte au cadre `cadre` (`Jeu.cadreDeLaCarte`) : le plan de la ville à plan (`Region.plan`) d'id `cadre`,
    *  `null` : la carte du monde ; tout autre id ne change rien. MyEdO/game#4277 */
   changerDeCadre: (cadre: IdDeRegion | null) => void;
@@ -658,7 +674,7 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   /** « Marchander » le billet de `routeId` en `modeDeVoyage` depuis le lieu courant (`billetFlow`). */
   marchanderLeBillet: (routeId: IdDeRoute, modeDeVoyage: IdDeModeDeVoyage, compagnie?: IdDeCompagnie) => void;
   /** Démarre un voyage depuis le lieu courant le long d'une route (mode + classe + allure). */
-  partirEnVoyage: (routeId: IdDeRoute, modeDeVoyage: IdDeModeDeVoyage, opts?: import('./travelFlow').OptionsDeDepart) => void;
+  partirEnVoyage: (routeId: IdDeRoute, modeDeVoyage: IdDeModeDeVoyage, opts?: import('./devisDeTrajet').OptionsDeDepart) => void;
   /** Reprend un voyage interrompu par une péripétie. */
   reprendreLeVoyage: () => void;
   /** Pose la CADENCE des ordres de la traversée en cours (couche `voyageCadence`), en valeur absolue :

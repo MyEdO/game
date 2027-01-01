@@ -2,11 +2,12 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { elanFixe } from './elan.testkit';
 import { describe, it, expect } from 'vitest';
 import { testValue, skillBaseValue, testValueParts, testValueSplit } from './skills';
-import { COND, poserLEtat } from './conditions';
+import { poserLEtat } from './poseDesEtats';
 import { ligneDe } from './modLine.testkit';
 import { refDeRegle } from './reglesChiffrees';
 import { refLabel } from '../data';
 import type { Combatant, SkillInstance } from './types';
+import { COND } from './etatsNommes';
 
 /**
  * GARDE du décomposeur d'AFFICHAGE (#1178) : `testValueSplit` est la porte unique par laquelle les

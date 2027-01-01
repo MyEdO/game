@@ -9,7 +9,7 @@ import { chargeDmgProxy, mountedAttackMods, mountedDodgeMods, mountMovement, mou
 import { optionsDeLaFrappe } from './monde/ai/frappe';
 import { expectedDamage } from './monde/aiSpellValue';
 import { combatOrder } from './combatSetup';
-import type { BattleState } from './etat';
+import type { BattleState } from './etatDeBataille';
 import { ouvrirLeBanc, JEU_DE_TEST_5E } from './banc.testkit';
 import type { Combatant, LigneDeModificateur, LigneDeSource, Weapon } from '../engine/types';
 import type { SizeCategory } from '../engine/size';
@@ -28,7 +28,7 @@ const TRAIT_OMBRAGEUX = 'ombrageux-du-banc';
 /** Les porteurs de la suite : un Talent qui ignore `esquive-montee`, un Trait `montureDeGuerre`, un Trait `skittishMount`
  *  que sa variante 5e retire. */
 const PORTEURS = {
-  'talents.json': [{ id: TALENT_ACROBATE, type: 'talents', label: 'Acrobate du banc', source, max: 1, test: null, specs: [], combat: { reglesIgnorees: ['esquive-montee'] } }],
+  'talents.json': [{ id: TALENT_ACROBATE, type: 'talents', label: 'Acrobate du banc', source, max: 1, specs: [], combat: { reglesIgnorees: ['esquive-montee'] } }],
   'traits.json': [
     { id: TRAIT_DE_GUERRE, type: 'traits', label: 'Guerre du banc', source, capabilities: { montureDeGuerre: true } },
     { id: TRAIT_OMBRAGEUX, type: 'traits', label: 'Ombrageux du banc', source, capabilities: { skittishMount: true },

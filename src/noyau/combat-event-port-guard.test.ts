@@ -5,7 +5,7 @@ import { estFichierVitest, estKitDeTest } from '../../scripts/guards/lib/fichier
 
 /**
  * QUARANTAINE D'IMPORT du bus d'événements de combat (#316 — « le bus est l'UNIQUE porte »).
- * `fireTriggers` (dispatcher de DONNÉES, `triggeredEffects.ts`) et `runCombatHooks` (dispatcher de
+ * `fireTriggers` (dispatcher de DONNÉES, `declenchement.ts`) et `runCombatHooks` (dispatcher de
  * MACHINERIE, `combatHooks.ts`) ne peuvent être IMPORTÉS que par :
  *   - `combatEvents.ts` : l'UNIQUE porte (`emitCombatEvent`) ;
  *   - les modules BUS-OWNED `combat/roundHooks.ts` / `combat/turnHooks.ts` : leurs boucles internes
@@ -23,7 +23,7 @@ const SCAN_DIRS = ['src'];
 /** Importeurs AUTORISÉS de `fireTriggers`/`runCombatHooks` (chemins POSIX relatifs à la racine). */
 const WHITELIST = new Set<string>([
   'src/noyau/combatEvents.ts', // l'unique porte
-  'src/noyau/triggeredEffects.ts', // définit fireTriggers
+  'src/noyau/declenchement.ts', // définit fireTriggers
   'src/noyau/combatHooks.ts', // définit runCombatHooks
   'src/noyau/combat/roundHooks.ts', // bus-owned : boucles de cycle onRoundEnd/onRoundStart
   'src/noyau/combat/turnHooks.ts', // bus-owned : boucles de cycle onTurnStart/onTurnEnd

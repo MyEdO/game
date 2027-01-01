@@ -41,7 +41,7 @@ faite de gens qui marchent, ceux d'un lieu sont ses effectifs (fiche `user-doctr
    `worldMap.places[].scene` doit pointer un id du tableau `scenes` ; deux routes entre les mêmes lieux
    sont permises (seul `id` est une clé) et le moteur ne force PAS le sens : nommer `-aller`/`-retour`.
 5. **Validé par ce qui le lit, AUCUN test nominatif sur le paquet livré.** `parseProject`
-   (`src/noyau/worldMap.ts`) refuse un document mal formé. `projets/jeu-de-role/suites/bundled-projects.test.ts` prend tout paquet livré (`listerProjetsLivres()`)
+   (`src/noyau/documentDeProjet.ts`) refuse un document mal formé. `projets/jeu-de-role/suites/bundled-projects.test.ts` prend tout paquet livré (`listerProjetsLivres()`)
    au GLOB : `parseProject` sans lever, identité valide, apparence et nom résolus, aucune `error` de
    `validateScene` (`src/noyau/validateScene.ts`), prose sourcée confrontée au `Source/` à l'octet, refus
    du jargon technique dans un texte joueur. Un changement de forme réécrit les paquets commités dans le MÊME

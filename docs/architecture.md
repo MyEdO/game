@@ -123,12 +123,12 @@ déclare les seules zones du dépôt.
 | `noyau` | orchestration pure : (état, intention) → (état, journal, événements) ; modèle du monde (`noyau/monde/`) ; outils d'auteur purs que lisent le contenu et l'éditeur ; modèles-vues que tout hôte dessine | `engine`, `data`, `schemas`, feuilles |
 | `scenes` | contenu de campagne | `noyau`, `data`, `schemas`, `engine`, feuilles |
 | `hote` | module commun aux hôtes du noyau, et leurs services d'hôte : entropie, stockage web | la porte du noyau, `scenes`, feuilles |
-| `texte` (`hotes/texte/`), `godot` (`hotes/godot/`) | affichage : hôte texte (MCP) ; outillage des modèles 3D et maquettes | les droits de `hote`, et `hote` ; `godot`, de plus, le kit (`kit`) |
+| `texte` (`hotes/texte/`), `godot` (`hotes/godot/`) | affichage : hôte texte (MCP) ; outillage des modèles 3D | les droits de `hote`, et `hote` |
 | `pions` (`hotes/pions/`) | affichage : la carte tactique d'une page web, ses cases, arêtes et décors connus, les pions d'un combat et son seul écran, figé ou joué au clic, les écrans de gestion d'une bande, et la carte du monde, au kit commun | `hote`, le kit (`kit`), les feuilles et `immersion` par `hotes/immersion/immersion.ts` |
-| `immersion` (`hotes/immersion/`) | rendu 3D de la carte avec `three` (#7142), ses dialogues d’habitants au kit commun | `noyau` par `src/noyau/index.ts`, le kit (`kit`) et les feuilles, comme `pions` et `godot` |
-| `kit` (`hotes/kit/`) | affichage : le kit d'interface web commun, ses jetons, ses primitives et ses polices, lu par `pions`, `immersion` et les maquettes (`godot`) | `hote` en type seul |
-| `roguelite` (`projets/roguelite/`) | projet : le roguelite | les droits d'un projet (`DROITS_D_UN_PROJET`), l'affichage `pions` et les ouvertures déclarées dans `COUCHES` |
-| `jeu-de-role` (`projets/jeu-de-role/`) | projet : le jeu de rôle | les droits d'un projet, les affichages `pions` et `godot` (ses maquettes) et les ouvertures déclarées dans `COUCHES` |
+| `immersion` (`hotes/immersion/`) | rendu 3D de la carte avec `three` (#7142), ses dialogues d’habitants au kit commun | `noyau` par `src/noyau/index.ts`, le kit (`kit`) et les feuilles, comme `pions` |
+| `kit` (`hotes/kit/`) | affichage : le kit d'interface web commun, ses jetons, ses primitives et ses polices, lu par `pions` et `immersion` | `hote` en type seul |
+| `roguelite` (`projets/roguelite/`) | projet : le roguelite | les droits d'un projet (`DROITS_D_UN_PROJET`), l'affichage `pions` |
+| `jeu-de-role` (`projets/jeu-de-role/`) | projet : le jeu de rôle | les droits d'un projet, l'affichage `pions` |
 | `malepierre` (`projets/malepierre/`) | projet : malepierre | les droits d'un projet (`DROITS_D_UN_PROJET`), l'affichage `pions` |
 | `chroniques` (`projets/chroniques/`) | projet : chroniques | les droits d'un projet (`DROITS_D_UN_PROJET`), l'affichage `pions` |
 | `atelier-pnj` (`projets/atelier-pnj/`) | projet : l'Atelier des PNJ | les droits d'un projet (`DROITS_D_UN_PROJET`), l'affichage `pions` |
@@ -144,12 +144,9 @@ déclare les seules zones du dépôt.
   (`fermeParLeProjet` : son dossier est sous `projets/`). Sa ligne se construit
   avec `ligneDeProjet(dossier, { affichages, outillage })`. Le constructeur applique les droits communs d'un
   projet (ceux des affichages, sans `scenes`) et ajoute les affichages déclarés sous `hotes/`. L’outillage désigne
-  les modules hors des zones qu'il lit. Les ouvertures historiques se lisent dans `COUCHES`.
-  Chacune donne le droit d'importer la zone et retire sa porte. En CI, `scripts/guards/ouvertures-des-projets.mjs` vérifie
-  que ces ouvertures ne font que décroître et que chacune renvoie à un ticket ouvert (#5198).
+  les modules hors des zones qu'il lit. Il n'accepte rien d'autre (#5007).
 - **Un hôte du noyau ne nomme aucun verbe** (`src/hote/derive-du-noyau.hors-store.test.ts`) : la garde juge
-  chaque zone de `HOTES_DU_NOYAU`, projets compris, sauf celle dont la ligne ouvre le noyau hors de sa porte
-  (`COUCHES[zone].ouvertures.noyau`). Une zone entre dans le périmètre de la garde au retrait de cette ouverture.
+  chaque zone de `HOTES_DU_NOYAU`, projets compris.
 
 - **Le noyau ne lit de l'hôte que ce que l'hôte lui fournit** (mur `murs/sans-hote`) : la graine du RNG de
   bataille, la cadence, le catalogue de la partie (règles maison comprises), l'appel différé (`programmer`, `src/noyau/plateforme.ts`), le héros
@@ -220,14 +217,14 @@ dossier listé (`listerEntrees`) entrent dans la clôture jusqu'au point fixe ; 
 un chargeur que la lecture ne suit pas (renommé, déstructuré, atteint par un espace, ou qui fuit) sont rouges. Ces murs lisent le
 code. La configuration unique de Vitest prépare le noyau par `src/test-setup-noyau.ts`.
 `murs/suite-jouee` refuse une suite absente de cette configuration (`racinesDeLaSuite.mjs`).
-`murs/reexportation` refuse, en production de `src/noyau/`, `src/scenes/` et `src/hote/` (`ZONES_SANS_REEXPORTATION`), toute réexportation hors des surfaces
-du noyau (`SURFACES_DU_NOYAU`) ; `murs/quarantaine` refuse, aux fichiers que la config nomme, tout arc vers une cible de ses `cibles`
+`murs/reexportation` refuse, en production de `src/noyau/`, `src/scenes/` et `src/hote/` (`ZONES_SANS_REEXPORTATION`), toute réexportation hors de
+`MODULES_QUI_REEXPORTENT` ; `murs/quarantaine` refuse, aux fichiers que la config nomme, tout arc vers une cible de ses `cibles`
 (le batch générique de cascade et le domaine naval, #328). Banc : `src/eslint-ordre-total-et-purete.test.ts`. Les outils qui lisent le code des zones en dérivent :
 les murs d'oxlint, le périmètre des gardes et les lectures des gates (`RACINES_PRESENTES`, les racines que l'arbre
 porte) ; `tsconfig.json` et `knip.json`, du JSON, ont pour témoin `src/racines-des-zones-json-guard.test.ts`.
 
 Hôtes du noyau (#2898, #2928, #4903 H3) : une zone bâtie sur les droits d'un hôte ou d'un projet, dont la ligne
-importe chaque zone des droits d'un projet (`HOTES_DU_NOYAU`) ; un hôte lit le noyau par ses portes (`SURFACES_DU_NOYAU`) : `src/noyau/index.ts`, et le vocabulaire des modèles 3D `src/noyau/vocabulaireDesModeles.ts` qu'elle réexporte (#5187). Le module commun `hote` (`src/hote/`) importe la porte du noyau, `scenes`, les
+importe chaque zone des droits d'un projet (`HOTES_DU_NOYAU`) ; un hôte lit le noyau par ses portes (`SURFACES_DU_NOYAU`) : `src/noyau/index.ts`, et le vocabulaire des modèles 3D `src/noyau/vocabulaireDesModeles.ts` qu'elle réexporte (#5187). Elle réexporte aussi celui des règles, `src/noyau/vocabulaireDesRegles.ts`, qui n'est pas une porte. Le module commun `hote` (`src/hote/`) importe la porte du noyau, `scenes`, les
 feuilles, et `data` et `schemas`, dont il compose le catalogue d'une partie (#5081) ; un affichage (`texte`, `godot`) a les
 droits d'un hôte plus `hote`, lus d'une seule constante de `COUCHES` (`DROITS_DES_HOTES`) ; `pions` lit `hote`, le kit (`kit`), les feuilles
 et la porte d’`immersion`, sans accès direct au noyau. Les affichages vivent sous `hotes/` (#4903),
@@ -284,7 +281,7 @@ src/data/                   NOTRE base APP-OWNED (JSON commité) + index.ts (acc
                             l'écriture (`bumperDataset`, module FEUILLE
                             `versionDataset.ts`) — l'identité du tableau ne bougeant jamais, cette version
                             est le SEUL témoin qu'un lecteur indexé peut consulter. Tout index de niveau
-                            module se bâtit donc par `indexParId`/`indexParChamp`/`memoParVersion`
+                            module se bâtit donc par `memoParVersion`
                             (#1692) ; deux gardes structurelles le tiennent : `index-vivant-guard.test.ts`
                             (aucun index figé à l'import sur un dataset du seam) et
                             `seam-ecriture-guard.test.ts` (aucun `push`/`splice` hors `overrides.ts`)
@@ -313,8 +310,9 @@ src/data/                   NOTRE base APP-OWNED (JSON commité) + index.ts (acc
                               rendu ; `Grade`, lien vertical lu par le noyau pour le déplacement),
                               `structureAppearance.types.ts` (`WALL_PARTS`),
                               `ambiance.types.ts` (`Visibility`)
-    source/                     Parseur de DÉCOUPE des chapitres de `Source/` (`decoupe.ts` : sections,
-                                blocs, folios, empreinte `sumOf`, résolution d'une adresse `DescRef`) +
+    source/                     Parseur de DÉCOUPE des chapitres de `Source/` (`decoupe/chapitre.ts` : sections,
+                                folios, résolution d'une adresse `DescRef` ; `bloc.ts` : blocs ;
+                                `unites.ts` : empreinte `sumOf` ; `table.ts`, `tables-de-section.ts`) +
                                 `normalize.ts` (normalisation de citation, source unique partagée avec
                                 `scripts/raw/_lib.mjs`). Module PUR : chargé tel quel par Node nu
                                 (`scripts/source/*.mjs`) et par vitest — d'où les imports internes à
@@ -329,7 +327,7 @@ src/data/                   NOTRE base APP-OWNED (JSON commité) + index.ts (acc
   hash.ts                     Hachage déterministe partagé (`hash32` FNV-1a, `seedStream`) : empreinte
                               de découpe et flux de graines.
 scripts/source/             Le côté NODE de la chaîne d'adressage de prose — entrées/sorties seulement,
-                            le parsing vit dans `src/data/schemas/source/decoupe.ts` (PUR). `lecteur-fs.mjs` rend
+                            le parsing vit dans `src/data/schemas/source/decoupe/chapitre.ts` (PUR). `lecteur-fs.mjs` rend
                             le chemin d'un chapitre (`cheminChapitre`), le lit et le mémorise, résolu à la
                             racine du dépôt d'où que le processus soit lancé ; `resoudre.mjs` porte les deux
                             portes FAIL-CLOSED (`resoudreProse` pour UNE entrée, `materialiser` pour une
@@ -369,7 +367,7 @@ scripts/web/                Construction de la page web d'un projet (`construire
                             écran (`complements.mjs`, `complement/`), le poids du démarrage borné (#7810),
                             lue par l'exception `outillage` de la ligne de `COUCHES` du projet ; le site
                             des pages du dépôt (`construire-le-site.mjs`, accueil sous `accueil/`, #5804 ; chaque
-                            page de `PAGES` nomme le script qui la construit, projet, guide des règles, planche du kit, galerie des pions ou planche avant/après, #5971 ;
+                            page de `PAGES` nomme le script qui la construit, projet, guide des règles, planche du kit, galerie des pions, studio d'animation, cinématiques ou planche avant/après, #5971 ;
                             les sons d'effet du registre une fois sous `sons/`, tirés par la voie des fichiers
                             épinglés, #5792 ; l'image de chaque plateau de combat une fois sous `images-des-plateaux/` ;
                             le bâti d'Ubersreik relevé et dessiné d'avance, un fichier par quartier et par vue,
@@ -403,12 +401,11 @@ src/lib/                     Couche NEUTRE, feuille de `COUCHES`, en amont de to
 src/geometry/                Géométrie/simulation PURE, feuille de `COUCHES` (#161 : `state` en a
                             besoin pour SA PROPRE logique — curseur de combat, IA —
                             pas seulement le rendu ; zéro dépendance framework). `iso.ts` : projection
-                            isométrique (Dims, tileCenter, rotTile…) — `noyau/monde/iso.ts` la ré-importe pour
+                            isométrique (Dims, tileCenter, depth…) — `noyau/monde/iso.ts` la ré-importe pour
                             ses dérivés qui ont besoin du MONDE (WALL_H_M/isoPxToM, via noyau/monde/relief).
                             `dir8.ts` : Dir8 (8 caps grille) et son sous-ensemble cardinal Dir4 +
                             géométrie associée : rotateDir8, DIR8_DELTA, facingToward (#161, #2884 : la
-                            géométrie de cap grille n'est ni du rendu ni du monde ; `data`, `noyau`, `ui` et
-                            `gameIso` l'importent, ce dernier pour l'orientation écran).
+                            géométrie de cap grille n'est ni du rendu ni du monde).
 src/engine/                 Règles WFRP4, PUR + testé, sans hôte (mur `murs/sans-hote`,
                             `oxlint.config.mjs`) : ni entropie, ni horloge murale, ni service du
                             navigateur ; un tirage prend le `RNG` que l'appelant nomme, une quantité
@@ -417,7 +414,8 @@ src/engine/                 Règles WFRP4, PUR + testé, sans hôte (mur `murs/s
   authoringAppearance.ts      types d'APPARENCE (`EntityAppearance` authorée, `Appearance` résolue,
                               `EspeceDApparence`) : portés par le
                               Combatant (#187, #2884)
-  tests.ts                    Tests & Degrés de Réussite (DR), tests opposés.
+  tests.ts                    Tests & Degrés de Réussite (DR) ; testOppose.ts (Test opposé, départage), paliersDeTest.ts
+                              (paliers d'issue, Test étendu), probabilitesDeTest.ts (chances, sans dé).
                               **INVARIANT — `base` = le Niveau de Compétence NU (Caractéristique +
                               Augmentations, LDB 09 l.17), PARTOUT.** Tout modificateur (Avantage,
                               États, Soutien, ward, Difficulté…) voyage dans le `modifier`/la cible,
@@ -465,10 +463,6 @@ src/engine/                 Règles WFRP4, PUR + testé, sans hôte (mur `murs/s
   grimoire.ts                 apprentissage/mémorisation des sorts (coûts par Talent) + lecture au livre
   travel.ts                   voyage RAW (#T2) : vitesses km/h, 6 h/jour, marche forcée, coûts diligence/barge
   provisions.ts               rations & Faim (LDB 18 l.335-340) : consommation/jour, Tests, malus, Brouet ; lots datés de la cale (MDG 76 l.5)
-  axes.ts                      axes de forces/faiblesses (#409, mécanique MAISON) : axisScore/axesProfile/
-                                partyCoverage/dominantAxes depuis `data/axes.json` (`derivation` en ids de
-                                skills/talents) — SOURCE UNIQUE du mini-radar, du rail de composition (#417)
-                                et des « rôles » de carte (`heroRoles`, `ui/CharCard.tsx`, réconcilié dessus)
 src/noyau/                  ORCHESTRATION du jeu, sans hôte : la fermeture d'import de chaque module
                             n'atteint que `engine`, `data` et les feuilles ; `state` lui est fermé, même
                             pour un type (`COUCHES`). Modules : `etat.ts` (le type de l'état du jeu,
@@ -488,7 +482,7 @@ src/noyau/                  ORCHESTRATION du jeu, sans hôte : la fermeture d'im
                             (`battleRng.ts`) naît de la graine fixe `GRAINE_INITIALE_DE_BATAILLE`, que
                             l’hôte ré-ensemence (`seedBattleRng`). Les ACTIONS de jeu (`ActionsDuNoyau`) naissent de fabriques
                             `(get, set) => actions`, une par concept, rangées dans le module du concept
-                            (`gestesDuCombat`, `creerActionsDuMarchand` de `merchantFlow.ts`…) ou dans
+                            (`gestesDuCombat`, `creerActionsDuMarchand` de `inspectionDeLEtal.ts`…) ou dans
                             un module propre : `entreeEnScene.ts` (partie neuve, changement de scène,
                             `EVT.ARRIVEE_EN_SCENE`), `marcheDuGroupe.ts` (pas, saut, porte),
                             `interactionsDExploration.ts` (offres, assise, fouille), `conversation.ts`,
@@ -501,19 +495,17 @@ src/noyau/                  ORCHESTRATION du jeu, sans hôte : la fermeture d'im
                             rend `{ issue, evenements, journal }` (`recevoir` y joint `neuve` et `autreScene`),
                             et `abonner` suit chaque écriture. `lancementDeScenario.ts` (#2898) : le lancement d'un
                             scénario de test et sa séquence unique, jouée par la partie.
-                            `index.ts` : la SURFACE du noyau pour un hôte ; elle et `vocabulaireDesModeles.ts` sont ses seules réexportations admises
+                            `index.ts` : la SURFACE du noyau pour un hôte ; elle, `vocabulaireDesModeles.ts` et `vocabulaireDesRegles.ts` sont ses seules réexportations admises
                             (`murs/reexportation`). Ailleurs, chaque importeur nomme le module qui déclare.
                             `npm test` joue les suites du noyau, des scénarios et des hôtes. Les imports
                             des suites et bancs suivent les murs décrits dans la section Couches.
   pendings/                 types Pending*
   combatLog.ts                CombatEvent/CombatEventKind + CombatTone/toneOf/isImportantEvent/
-                              lastEventTone (#161 : cadence des beats, `gameIso/combatNarration` les
-                              réutilise pour l'icône/la coloration par camp, hors du périmètre `state`)
+                              lastEventTone (#161 : cadence des beats)
   mesureDesRoutes.ts        la longueur du tracé d'une route à l'échelle de sa carte, et la distance que son trajet en tire (`kmDeLaRoute`)
-  worldMap.ts               SCHÉMA DE CARTE DU MONDE (#T2) : lieux/routes au niveau projet + format projet
-                            (`ProjectDoc`, porte `parseProject` : `projetSchema` SEUL contrôle de forme, aucun
-                            numéro de version, toute autre forme REFUSÉE — #2404 ; `activeAxes?: string[]` #409 — axes de forces/faiblesses ACTIFS de
-                            la campagne, conservés comme ids facultatifs de `data/axes.json`).
+  worldMap.ts               SCHÉMA DE CARTE DU MONDE (#T2) : lieux/routes au niveau projet
+  documentDeProjet.ts       format projet (`ProjectDoc`, porte `parseProject` : `projetSchema` SEUL contrôle de forme, aucun
+                            numéro de version, toute autre forme REFUSÉE — #2404).
                             DONNÉES DE LIEU (#343) : le nœud `MapPlace` est LA source des services d'un lieu —
                             `port` (schéma riche + catalogue `naval-ports.json`), `market` (LandMarketProfile) et
                             `services[]`, ses ÉTABLISSEMENTS (#4277) : `id` STABLE unique dans le lieu, `kind` =
@@ -538,7 +530,8 @@ src/noyau/                  ORCHESTRATION du jeu, sans hôte : la fermeture d'im
   combat/                     flux de combat tour par tour (IA, attaques, effets, fin de combat), un module
                               par sujet : registre.ts (tables posées au jeu), derouleDuTour.ts, tourPilote.ts,
                               attaque.ts, defense.ts, resolution.ts, coup.ts, critique.ts, deplacement.ts,
-                              incantation.ts, lancer.ts, surincantation.ts, psychologie.ts, finDeCombat.ts…
+                              incantation.ts, etapesDuMage.ts, dissipation.ts, lancer.ts, apresLeLancer.ts,
+                              surincantation.ts, psychologie.ts, finDeCombat.ts…
                               Chaque importeur nomme le module qui déclare ce qu'il lit. Hors du dossier :
                               monde/combatGeometry.ts (géométrie pure),
                               combatPlacement.ts (gestes de placement qui écrivent la bataille),
@@ -584,11 +577,10 @@ src/noyau/                  ORCHESTRATION du jeu, sans hôte : la fermeture d'im
                             `sourcesPsyEnVue` : ces combattants et l'étiquette de la scène, `etiquetteDeScene`), et les modules qui
                             ne lisent ni ne posent d'état de combat ni de flux : IA (`ai.ts`), apparition
                             (`spawn.ts`), navires (`ship*.ts`), narratif de
-                            campagne, pièces, vision, authoring ASCII (`asciiMap.ts`, et son export inverse `sceneToAscii.ts`).
-  monde/scene.ts            SCÈNE : fonctions PURES (tuiles, murs, portes, relief) + 41 types exportés,
-                            dont 24 `z.infer` des schémas de `data/schemas/defs-scenes/`. Restent 17
-                            MANUSCRITS : `Scene`, `SceneDeLaPartie` (la scène et ce que la partie y change),
-                            `SolPose`, `BatimentDeplace`, `PorteurDeVerrous`, `SceneEntity`, `SceneDuVolume` (la scène vue par son
+                            campagne, pièces, vision, authoring ASCII (`asciiMap.ts`).
+  monde/scene.ts            SCÈNE : fonctions PURES (tuiles, murs, portes, relief) + 35 types exportés,
+                            dont 23 `z.infer` des schémas de `data/schemas/defs-scenes/`. Restent 12
+                            MANUSCRITS : `Scene`, `PorteurDeVerrous`, `SceneEntity`, `SceneDuVolume` (la scène vue par son
                             volume, tirée de `CHAMPS_DU_VOLUME`), `SceneDesToits`, `SceneDuBati` et
                             `SceneDesCouronnes` (la scène vue par ses nappes de toit, par les ornements de
                             son bâti et par ses couronnes, tirées de `CHAMPS_DES_TOITS`, `CHAMPS_DU_BATI`
@@ -597,22 +589,24 @@ src/noyau/                  ORCHESTRATION du jeu, sans hôte : la fermeture d'im
                             `PORTEURS_DU_TYPE`), `ActionAuthoree` (geste authoré d'une instance de décor),
                             `SceneEffectZone` (corps du document), `Layer` (l'infer du schéma dont `tiles`
                             est ÉLARGI à l'alias de terrain de `defs-scenes/scene.ts` : `idDe('terrain')`
-                            brande l'id qu'il rend, et l'authoring TS n'est pas parsé), `WallOverlay` (ce
-                            qu'un char de légende d'arête ÉCRIT sur une arête : `structure`/`appearance`),
-                            `Atterrissage` (où l'on atterrit en quittant une surface,
-                            `surfaceDAtterrissage`), `CellSide` (alias primitif). Comptes
+                            brande l'id qu'il rend, et l'authoring TS n'est pas parsé), `CellSide` (alias
+                            primitif). Comptes
                             et liste GATÉS par `src/scene-field-editability-guard.test.ts`.
                             Les types que la donnée lit vivent avec leurs schémas : l'union `Effect` et
                             ses deux annotations du `z.lazy` (`DelayedEffect`, `PetitePriere`) dans
                             `defs-scenes/effets.ts` ; `Terrain`, `ReliefDefaults` et `SceneRoofDefaults`
-                            dans `defs-scenes/scene.ts`.
+                            dans `defs-scenes/architecture.ts`.
                             `CellSide` = l'ARÊTE d'une case (quel bord porte un mur) ; le CAP, lui, vit
                             au foyer des caps (`geometry/dir8.ts`)
+  monde/sceneDeLaPartie.ts    La scène et ce que la partie y change : sols posés, bâtiments déplacés, repos
+  monde/escalade.ts           Une arête qu'on franchit : cote de son pied, chute, où l'on atterrit (`surfaceDAtterrissage`)
+  monde/gestesDePorte.ts, vueDesAretes.ts, habillageDesMurs.ts   Une arête : sa porte et son verrou, ce qu'elle
+                              laisse voir, ce qu'un char de légende d'arête y ÉCRIT (`WallOverlay`)
   monde/seating.ts            ASSISE — source UNIQUE des places assises d'une Scène : `seatSlotsOf`
                               (places déclarées par le TYPE de décor → abord EFFECTIF, jamais partagé
                               avec une autre place de la scène), `seatIsOccupiable`/`seatPoseOf`,
                               `assignSeat`/`releaseSeat` et l'élagage (`pruneSeatAssignments`,
-                              `releaseUnavailableSeats`). PUR : aucun store, aucun rendu, aucun `gameIso`
+                              `releaseUnavailableSeats`). PUR : aucun store, aucun rendu
   monde/espaceDeLaScene.ts    ESPACE CONTINU d'une scène (#7456) : où un corps d'un rayon donné tient et par où il passe,
                               dedans et dehors, sans case, sur le bâti que la 3D dessine (`deposerLeBati`) ; `Pt.z` y
                               est l'étage, fractionnaire sur une volée ; une vis de tour lie ses paliers sans
@@ -647,7 +641,7 @@ src/noyau/                  ORCHESTRATION du jeu, sans hôte : la fermeture d'im
                             (la session d'édition et son réducteur `editer` sur l'union des gestes) ; l'éditeur web
                             appelle le pointeur et l'historique.
   creation/                 BROUILLON DE CRÉATION de personnage (LDB 04/05), sans écran : `brouillon.ts` (état pur :
-                            tirages figés, bonus PX, validation, `buildHero`, lecture du jet d’espèce, parmi celles
+                            tirages figés, bonus PX, validation), `choixDuBrouillon.ts` (`buildHero`, lecture du jet d’espèce, parmi celles
                             qui offrent une carrière), `defauts.ts` (`remplirJusquAuTirage`), `creationEnCours.ts`
                             (création d’un siège et levée d’un générateur, tirages par la porte). `vueDeLaCreation.ts` met les
                             gestes et leurs refus dans les rubriques. Le parcours direct peut élargir les choix aux
@@ -657,10 +651,8 @@ src/noyau/                  ORCHESTRATION du jeu, sans hôte : la fermeture d'im
                             plans de carrière, doctrines et factions, Cible d'un Trait psychologique hors de ses Groupes, Trait
                             retiré entier —, #1463 LD.1), `roster.ts` (le roster `RosterStocke` et l'export
                             `ExportDeHeros` : lecture contrôlée et élaguée, écriture, mise à jour d'une entrée,
-                            export/import d'un héros), `bibliotheque.ts` (l'entrée de la bibliothèque de campagnes
-                            `savedProjectSchema` : relecture prouvée, refusée ou indésignable, ce qu'une écriture en
-                            garde, nom d'affichage, campagne lancée d'une entrée), `save.ts` (la sauvegarde : `SaveGame`, dont le `data` est
-                            `EtatDeJeu` moins `HORS_SAVE`, jamais l'état d'affichage d'un hôte ; `snapshotSave`, la
+                            export/import d'un héros), `formeDeLaSave.ts` (la sauvegarde : `SaveGame`, dont le `data` est
+                            `EtatDeJeu` moins `HORS_SAVE`, jamais l'état d'affichage d'un hôte), `save.ts` (`snapshotSave`, la
                             forme texte `lireSave` (la save, au format du contenu de projet du jeu qui lit, ou la
                             cause de son refus, `ObsoleteCause`) avec `exporterLaSauvegarde`,
                             `chargerLaSave` qui rend l'état de jeu à ouvrir élagué sous le catalogue de la partie qui la
@@ -717,11 +709,7 @@ src/hote/                   COMMUN AUX HÔTES du noyau (#2928) : ce qu'un hôte 
                             lister ; une save illisible ou d'un format refusé est rejetée et retirée à la lecture,
                             son retrait cumulé dans le témoin, que `prendreLesRetraitsDeSauvegardes` consomme pour
                             le message au joueur), `temoin.ts` (le témoin persisté d'un chargement : cumul au témoin déjà posé, prise unique ;
-                            la relecture et l'union des retraits sont à `noyau/persistance/elagage.ts`), `bibliotheque.ts`
-                            (`ouvrirLaBibliotheque` : la procédure de la bibliothèque de campagnes sur les ports `Base`
-                            et `Stockage` de l'hôte, relus à chaque appel, sous les réglages de l'hôte (borne du miroir
-                            par entrée, causes d'un stockage indisponible) ; la poignée porte le cache, les tombes en
-                            attente et les refus au geste), `coop/` (la coop sur le `Transport` que l'hôte fournit :
+                            la relecture et l'union des retraits sont à `noyau/persistance/elagage.ts`), `coop/` (la coop sur le `Transport` que l'hôte fournit :
                             `protocol.ts`, les messages et leur validation, `session.ts`, `HostSession`/`GuestSession`
                             hôte-autoritaires, l'instantané pour seul état diffusé, scènes de la campagne comprises
                             (`campaignDoc`, `appliquerLInstantane`). `salon.ts` lit les arguments des intentions
@@ -751,8 +739,8 @@ hotes/texte/                HÔTE TEXTE du noyau (#2898, zone `texte`) : une par
 hotes/pions/                LE PLATEAU DES PIONS ET SES ÉCRANS (#5200, #5220, zone `pions`) : la carte tactique d'une
                             page web et les écrans qui la montrent, au kit commun, sans le noyau (`hote`, `kit` et les
                             feuilles). `plateau.ts` (`dessinerLePlateau` : le terrain connu, `terrainEnVue` de
-                            `src/hote/projection.ts`, en cases isométriques, chacune à la couche que le regard
-                            `tactique` du noyau montre au-dessus de chaque pion (`masqueDuRegard`) et levée à sa
+                            `src/hote/projection.ts`, en cases isométriques, chacune à sa couche la plus
+                            haute hors du couvercle de chaque pion (`couvercleDuGroupe`) et levée à sa
                             hauteur, les toits que `buildRoofs` ne lève pas, chaque pan découpé par case et couvert de
                             la tuile de sa matière, un mur couvert monté jusqu'à sa hauteur, les flancs d'un bloc
                             de pierre appareillés des assises de l'apparence de la crête qu'il maçonne ou de celle que
@@ -773,10 +761,10 @@ hotes/pions/                LE PLATEAU DES PIONS ET SES ÉCRANS (#5200, #5220, z
                             (`PropData.svg`, repère `decor`) se dessine tel quel, et chaque source de lumière posée
                             (`TerrainEnVue.lueurs`) étend sa flaque sur les cases, sous ce qui s'y dresse ;
                             `terrainDeLaScene` projette une scène entière hors de toute partie, pour un fond),
-                            `figures.ts` (les figurines), `ecranDeCombat.ts`
+                            `figures.ts` (les figurines), `animationDuCoup.ts`
                             (`poserLePas` : les pions d'un `Pas` de `src/hote/combat.ts` à leurs cases, à terre hors
-                            de combat, avec leur nom en bulle, leur jauge de Blessures et leur marque d'actif ;
-                            `ouvrirLeCombat` : UN SEUL ÉCRAN DE COMBAT (#6036), cartouche, ordre du round,
+                            de combat, avec leur nom en bulle, leur jauge de Blessures et leur marque d'actif), `ecranDeCombat.ts`
+                            (`ouvrirLeCombat` : UN SEUL ÉCRAN DE COMBAT (#6036), cartouche, ordre du round,
                             vitesse, coupure et réglages du son (`son.ts`, #6000), coups, annonces, effets, journal, ce qu'il surcharge des défauts de l'hôte,
                             icônes, glossaire et stockage des préférences (`CombatDuProjet`), sa file de pas à deux sources : figée,
                             l'`IssueDuCombat` d'un combat déjà joué, close par sa bannière et sa suite
@@ -786,119 +774,48 @@ hotes/pions/                LE PLATEAU DES PIONS ET SES ÉCRANS (#5200, #5220, z
                             lui-même ses clics, qui ne remontent pas à la page), `mainDuJoueur.ts` (`poserLaMain`,
                             `retirerLaMain` : sur le dernier pas posé de la source vivante, les cases atteignables et
                             les combattants désignés portant leur `Jeu`, les zones de la fenêtre et du tour),
-                            `cadence.ts` (`dessinerLaCadence`, `brancherLaCadence` : le choix de la cadence de combat,
-                            dessiné et joué par les réglages communs, dans l'en-tête de l'écran de combat en source vivante comme sur la page
-                            d'un projet hors combat), `carte.ts` (`dessinerLaCarte` : la carte du monde, aux symboles du kit), `page.ts` (#5236 : les
+                            `carte.ts` (`dessinerLaCarte` : la carte du monde, aux symboles du kit), `page.ts` (#5236 : les
                             affichages que les pages des projets partagent par défaut, qu'un projet surcharge ou
                             n'emploie pas : `dessinsDeLaPage`, les `DessinsDeLHote` d'une page, l'icône du registre
                             et les symboles des plans (`dessinDeLIcone` de `src/hote/icones.ts`, `motifsDesPlans` de `src/hote/elements.ts`),
                             le portrait d'un combattant au buste de son pion, trouvé par son id dans la partie que
                             le projet donne à lire (`combattantDeLEcran`) ; `gloserLeLivre`, le glossaire des abréviations du livre, ici et
                             non au kit, qui n'écrit aucun libellé ; `installerLaPage`, les survols de la page et ce qui
-                            pose chaque vue rendue, son glossaire et sa scène à la hauteur d'un gabarit,
-                            `ajusterLaScene`), `pions.css` (assemblé selon le thème de la page).
-hotes/kit/                  LE KIT D'INTERFACE WEB COMMUN (#5220, zone `kit`) : sans aucun import hors des types de `hote`, l'union du kit du
-                            roguelite et de celui des maquettes. `jetons.css` (la tête du kit, sa seule source :
-                            polices, jetons de teinte, remise à zéro, matières), `ronds.css` (les ronds : disque, bouton rond, médaillon, sceau, réserves),
-                            `plaques.css` (la plaque, l'action de coin et la carte, en bouton), `titres.css` (le ruban, le titre, le nom, le sous-titre, la rubrique),
-                            `cadres.css` (le cadre de chêne ferré, ses ferrures et ses clous, le cartouche),
-                            `lignes.css` (la ligne libellé-valeur et sa mesure, la note, l'étiquette, le filet, la
-                            puce, la ligne de liste, le séparateur), `jauges.css` (la jauge, le rang de pas, la réglette,
-                            les segments), `portraits.css` (le portrait à ses camps et ses tailles, le rang),
-                            `pages.css` (le défilé, la colonne d'un panneau, la bannière d'issue), `onglets.css`
-                            (les onglets et les signets, en boutons), `bourses.css` (qui paie, la rangée des bourses),
-                            `saisies.css` (le champ de texte), `bulles.css` (l'aperçu et la bulle),
-                            `kit.css` (qui les importe, puis les pièces, né du kit des maquettes), `page.css` (le kit dans une page web libre, lu après
-                            `kit.css` : pièces en flux, case d'objet,
-                            carton, survols). Les primitives, en chaînes HTML dont chaque racine porte
-                            `data-primitive` : `kit.ts` (matières, pictogramme, cadre et ruban, plaque, action de coin, rond et ses
-                            gestes, médaillon, jauge, portrait, onglets et signets, case d'objet, carton, aperçu et bulle),
-                            `textes.ts`, `listes.ts`, `marques.ts`, `figures.ts` (cartouche, rang, carte de choix,
-                            bourses), `saisies.ts`, `pages.ts` (défilement, colonne, issue, et la place de chaque part) ; `elements.ts` (#5236 :
-                            `dessinerLesElements`, chaque `Element` de `src/hote/elements.ts` en primitives du kit, sur
-                            les dessins que le projet donne, `DessinsDeLHote` et `MotifsDuProjet` ; `brancherLesElements`,
-                            `jeuDuClic`, `jeuDuCurseur`, `appelDuFormulaire` : le `Jeu` que joue un clic ou un réglage ;
-                            `carteDeLEntite` : une `Entite` en carte du kit, son premier bouton pour geste, ses autres
-                            boutons à sa suite ; `rangDeLEntite` : une `Entite` au rang du kit, tous ses boutons au bout
-                            du rang), `gabarits.ts` (`GABARITS`, les tables sérialisables des écrans : `lieu`, `combat`,
-                            `fenetreDeCombat`, `hameau`, `voyage`, `gestion`,
-                            `faction` (`faction.ts`), `fondation` (`fondation.ts`), `table` (`tableEnLigne.ts`),
-                            `recit` et `edition`, l'outil d'édition sur `ZonesDeLEditeur`, sans titre, et `atelier`, un outil à barre,
-                            liste et fiche sur sa vue en données (`atelier.ts`, `VueDeLAtelier`), à taille réelle ; chaque cadre
-                            à son rôle de `CADRES`, son ruban (vide, aucun), son `fond` (celui de `cadreA`) et les zones de
-                            `ZonesDeLEcran`, `ZonesDuSalon`, `ZonesDuRecit` et `ZonesDeLEditeur` qu'il porte,
-                            chaque entité d'un cadre à son rang, son contenu en liste qui défile ou, cadre `rangee`, dans
-                            la rangée du kit (`.gestes`, `page.css`), puis les zones de son socle, chaque entité en carte ;
-                            `monterLeGabarit`, leur seul interprète, qui rend l'écran plein par `ecran` et son titre, s'il
-                            en a un, par `cartoucheAuTitre` d'`ecran.ts`, que le roguelite pose aussi, et la plaque (`plaque`) du geste
-                            qui fait avancer l'écran, que le projet décrit par son id, son libellé et son refus, en `actionDeCoin`, et la croix `fermer` si l'appelant a de quoi fermer l'écran, lieu compris).
-                            Il rend un `EcranMonte`, seule chaîne que `poserLEcran` (`pose.ts`) accepte : la pose
-                            remplace zone par zone et garde clic, frappe, focus et défilement ; `poserLesCouches`, `poserLeDialogue` et
+                            pose chaque vue rendue, son glossaire), `pions.css` (assemblé selon le thème de la page).
+hotes/kit/                  LE KIT D'INTERFACE WEB COMMUN (#5220, zone `kit`) : sans aucun import hors des types de `hote`. Tout écran d'un
+                            jeu ou d'un outil se compose de ses pièces en scène (`*DeScene.ts`, classes `gs-…`) ; quelle page, quel
+                            écran déjà fait et quelle pièce prendre : [faire un écran](ecrans.md). `piecesDeScene.ts` porte les
+                            pièces, `grandeScene.ts` le lieu en plein écran, ses gens, ses sorties et la conversation, montés par
+                            `hotes/pions/ecranDeScene.ts` ; ce qui s'ouvre de la scène prend sa matière (`fenetresDeScene.css`), et
+                            ses touches sont celles de `commandes.ts`, que le manuel lit. `argent.ts` montre toute somme par ses
+                            pièces. Un écran entre à la table `Gabarits` (`gabarits.ts`), que `monterLeGabarit` seul interprète ;
+                            il rend un `EcranMonte`, seule chaîne que `poserLEcran` (`pose.ts`) accepte : la pose remplace zone par
+                            zone et garde clic, frappe, focus et défilement ; `poserLesCouches`, `poserLeDialogue` et
                             `poserLImpression` posent le reste d'une page. Le mur `murs/dom-projet` (`oxlint.config.mjs`) refuse à
-                            `hotes/pions` d'écrire son HTML, hors les fichiers qu'il nomme.
-                            `ecran.css` porte aussi l'écran à surface (`.ecran-a-surface`, `.surface-de-l-ecran`) : une
-                            surface vivante plein écran, sœur de l'écran plein `lieu` qui la couvre et jamais dans sa scène
-                            fixe, que la carte des pions monte (`hotes/pions/ecranDeLaCarte.ts`) ; les effets peints à l'encre : `peinture.ts` (les outils du pinceau et du lavis),
+                            `hotes/pions` d'écrire son HTML, hors les fichiers qu'il nomme. `elements.ts` tient les dessins que
+                            l'hôte donne (`DessinsDeLHote`, `MotifsDuProjet`) et le `Jeu` que joue un clic ou un réglage
+                            (`brancherLesElements`, `jeuDuClic`, `jeuDuCurseur`, `appelDuFormulaire`). `jetons.css` est la tête du
+                            kit, sa seule source : polices, jetons de teinte, remise à zéro, matières.
+                            Les effets peints à l'encre : `peinture.ts` (les outils du pinceau et du lavis),
                             `effets.ts` (les visuels et projectiles des rendus, leur calque), `etats.ts` (la marque
-                            de chaque État, posée en boucle sur son porteur, `poserLesMarques`) ; `sons.ts` (#5792, le
-                            lecteur de sons de toute page web, qui lit chaque son sous le dossier `sons/` du site) ; leur pictogramme est le
-                            dessin d'une icône de `src/data/schemas/icons` (`DessinDIcone`), que l'hôte passe et que
-                            `picto` peint au trait de la primitive quand c'est un tracé nu, leur
-                            buste celui que le projet rend, ou l'un de `bustes.ts` (`BUSTES`, ceux de la planche et
-                            des maquettes). `survols.ts` (la bulle, l'aperçu et le glossaire au
-                            survol), `polices/` (les fichiers et leurs licences). `planche.ts` compose chaque
-                            primitive à ses tailles et ses états, sur bois et sur parchemin, aux icônes que l'appelant lui
+                            de chaque État, posée en boucle sur son porteur, `poserLesMarques`) ; `animation/` (#7981, le studio :
+                            une figurine lue en pièces, ses postures, ses gestes, ses assauts et la `Scene` qui les joue ; skill `animer-une-scene`), que
+                            `hotes/pions/acteurs.ts` branche sur les figurines et les pages `animation/` et `cinematiques/`, et `hotes/pions/figurants.ts` sur les pions du combat à deux bras, tournés de trois quarts par `animation/tourner.ts` ; `sons.ts` (#5792, le
+                            lecteur de sons de toute page web, qui lit chaque son sous le dossier `sons/` du site) ; `survols.ts`
+                            (la bulle, l'aperçu et le glossaire au survol), `polices/` (les fichiers et leurs licences).
+                            `planche.ts` compose chaque pièce à ses tailles et ses états, aux icônes que l'appelant lui
                             donne (sa page `index.html`, montée par `hotes/pions/plancheDuKit.ts`, construite par
-                            `construire.mjs` sous `dist/kit/`, publiée sous `kit/` du site des pages). Le [guide du kit](plans/5236/README.md) recense les configurations web et leurs recettes. Un projet web déclare son titre et son thème
-                            à `construireUnePage` (`scripts/web/construire-une-page.mjs`). Elle produit le document et
-                            sert `kit.css`, ses polices et `pions.css` selon le thème (`themes/`, campagne dans `pions/`).
-                            La matière des primitives se choisit (`hotes/kit/themes.ts`) : bois, ou matière unie claire ou sombre
-                            (`themes/uni.css`), posée à la racine du document par `installerLaPage` et
-                            choisie aux options de chaque page (`choisirLeTheme`, `hotes/pions/page.ts`).
-                            La grande scène (`grandeScene.ts`, montée par `hotes/pions/ecranDeScene.ts`) montre le lieu en plein
-                            écran, ses gens, ses sorties et la conversation ; ce qui s'ouvre d'elle prend sa matière
-                            (`fenetresDeScene.css`), et ses touches sont celles de `commandes.ts`, que le manuel lit.
-                            La vue de gestion (`hotes/pions/pageDeGestion.ts`) monte le gabarit de gestion ou le panneau et
-                            transmet les gestes à la partie du groupe d'une campagne (`joueurDeCampagne.ts`), à la table d'une
-                            partie en ligne (`enLigne.ts`, #5325) ou à la colonie.
-                            `hotes/pions/editeurDuPlateau.ts` monte le gabarit d'édition sur une scène ou une carte.
-                            En campagne, le kit compose la barre, les volets, les couches du plan et l'inspecteur.
-                            La vue de dessus (`planDeScene.ts`) montre la couche active, la carte (`carteDEdition.ts`)
-                            affiche les lieux et les distances. Le placement de rencontre montre
-                            le plateau et les figurines du combat (`pionPose`, `fondDeGroupe.ts`).
-                            Les cadres se renouvellent sans perdre la surface. Les planches de référence passent par
-                            `hotes/kit/fichier.ts` et restent dans le stockage local du navigateur via `calquesDEdition.ts`.
-                            Pour une rencontre, l'Atelier demande une session `placementDePersonnages`. Le noyau limite
-                            les gestes aux personnages. L'hôte ajoute le nom de la rencontre, son terrain, « Retour » et
-                            « Jouer » (`pageDAtelier.ts`).
-                            La page d'aventure (`hotes/pions/pageDAventure.ts`) garde la position du panorama, pose
-                            les aperçus du livre (`bulles.ts`), cadre le groupe sur son plateau (`fondDeGroupe.ts`)
-                            et transmet les gestes du carton ouvert ou de la page.
-                            L'hôte monte le socle (`ecranDAventure.ts`), les membres (`piecesDAventure.ts`), la fiche
-                            (`ficheDAventure.ts`), les services (`servicesDeCompagnie.ts`), les lieux et les récits
-                            (`lieuxDAventure.ts`, `recitDAventure.ts`). `lieuDAventure` choisit les cadres de la fiche, du
-                            carton, du service ou du carnet sur le panorama du hameau ou le fond du voyage. Les gravures et le décor du hameau sont dans
-                            `vignettesDAventure.ts` et `panoramaDuHameau.ts`. Le projet choisit la gravure et les paliers.
-                            L'Atelier déclare ses données de saisie (`saisieDAtelier.ts`), ses listes (`catalogueDAtelier.ts`)
-                            et ses dialogues (`dialoguesDAtelier.ts`). Les sélecteurs et les événements de la page sont
-                            interprétés par `gestesDAtelier.ts` qui fournit au projet les valeurs et la ligne touchée.
-                            La création pas à pas s'y ouvre dans une partie jetable, par la page des jeux de gestion
-                            (`creationDAtelier.ts`, `monterLaGestion`), et rend son brouillon au projet.
-                            Les fiches de PNJ et du catalogue (`hotes/pions/ficheDePnj.ts`) rendent le profil et les
-                            sections. Le texte, le Markdown et la vue imprimée lisent les mêmes données de la fiche
-                            (`src/hote/ficheDePnj.ts`). L'Atelier (`hotes/pions/pageDAtelier.ts`) affiche l'encadré en
-                            Alegreya (`hotes/pions/ficheDePnj.css`), dans la matière du kit ; `hotes/kit/themes/atelier.css` place
-                            ses pièces. L'impression et la copie Word emportent la charte Georgia de la v1 (`7ce0a72a6`, `SBI`) par
-                            `hotes/kit/encadreImprime.ts`, dont l'encadré lit aussi les teintes (`PAPIER`). À 196 mm de large, au-delà
-                            de 60 % des 283 mm utiles, la fiche passe en paysage sur deux colonnes. La recette
-                            `node scripts/recette/impression-atelier.mjs` joue la page et écrit ses PDF dans `dist/impression-atelier/`.
-                            Les maquettes chargent le kit
-                            en paquet (`hotes/godot/cibles/propositions/sources/paquet-du-kit.ts`, sous
-                            `globalThis.Kit`, #5236), y lisent les textures et la table des cadres (`CADRES` d'`ecran.ts`) et l'interprète des gabarits (`monterLeGabarit`), et leur `gestes.css`
-                            importe les feuilles que `kit.css` importe.
+                            `construire.mjs` sous `dist/kit/`, publiée sous `kit/` du site des pages). Un projet web déclare son
+                            titre et son thème à `construireUnePage` (`scripts/web/construire-une-page.mjs`), qui produit le
+                            document et sert ses feuilles, ses polices et `pions.css` selon le thème ; `installerLaPage` pose les
+                            survols de la page. L'Atelier (`hotes/pions/pageDAtelier.ts`) monte la même fiche en scène et la même
+                            création que les jeux ; l'impression et la copie Word emportent leur propre charte par
+                            `hotes/kit/encadreImprime.ts`, que joue `node scripts/recette/impression-atelier.mjs`.
+hotes/ancien/               Les écrans que Grisefosse (`projets/roguelite`) et l'éditeur de campagne
+                            (`editeur/`) gardent en attendant leur passage aux pièces en scène : fermé à tout autre projet
+                            (`PROJETS_A_L_ANCIEN_KIT`, `COUCHES`) et à toute autre page (`construireUnePage`). Rien n'y entre.
 hotes/godot/                OUTILLAGE DES MODÈLES 3D : modèles, textures et sons (`projet/`), leurs outils (`asset/`), le serveur du
-                            poste (`servir.mjs` : l'Atelier des villes, l'éditeur et le Compendium lisent et écrivent par lui), les
-                            maquettes (`cibles/`). Aucun hôte n'y vit (fiche `user-doctrine-godot-abandonne-pour-l-hote-web`).
+                            poste (`servir.mjs` : l'Atelier des villes, l'éditeur et le Compendium lisent et écrivent par lui). Aucun hôte n'y vit (fiche `user-doctrine-godot-abandonne-pour-l-hote-web`).
   asset/                    le contrat d'asset d'un modèle 3D (lecteur GLB, manifeste, import par `importer.mjs`) ;
                             le manifeste d'élément du schéma 3 et sa validation contre la base et la donnée du jeu (`asset/element.ts`) ;
                             les GLB vivent dans les Releases `modeles-3d-<c>`, nommés par leur SHA-256 dont `<c>` est le premier caractère (#4823), que la provenance
@@ -907,12 +824,11 @@ hotes/godot/                OUTILLAGE DES MODÈLES 3D : modèles, textures et so
                             (`asset/transfert.ts`, `npm run godot:transfert`) les y verse au push
                             (`.github/workflows/transfert.yml`, `epingles.mjs`), puis s'efface.
 src/scenes/                 Scénarios de test et fixtures du commun (`fixtures/` : le paquet de test, `contenuDuCommun.ts`).
-                            + test-fixture.ts (fabrique de scène neutre `testScene()` + rencontre `enc-mutants` des tests de combat)
+                            + scene.testkit.ts (fabrique de scène neutre `testScene()` + rencontre `enc-mutants` des tests de combat)
 projets/jeu-de-role/        Le jeu de rôle (`.claude/rules/jeu-de-role.md`, #4936) : `contenu.ts` (son `ContenuDUnJeu`),
                             `campagnes/<x>/<x>-projet.json` (les paquets, et le
                             `generate.mjs` voisin de ceux qui en ont un), `scenarios/`, `dossiers/<ABBR>/<NN>.json`
-                            (fiches de dossier de chapitre), `cadrages/`, `cibles/maquettes/` (ses écrans de
-                            maquette, rendus avec ceux du commun, `ecransDesMaquettes`, #5022), `suites/`. L'Arène est l'octet du `build()` de
+                            (fiches de dossier de chapitre), `cadrages/`, `suites/`. L'Arène est l'octet du `build()` de
                             `campagnes/arene/generate.mjs` (`projets/jeu-de-role/suites/generateurs-byte-stables.test.ts`),
                             une édition à l'éditeur est écrasée au prochain `generate`, ou refusée par cette garde.
                             L'Arène déroge ainsi à `user-doctrine-campagne-jamais-generee-par-script` : dette, épique #665.
@@ -1021,7 +937,7 @@ Deux restrictions posées en 0cd24a01 (#232/#91) sans ticket au moment du commit
   résolution d'un bloc du jour (`jouerLaJournee` commandée, dans `travelFlow.runTravelDays`,
   `riverVoyageFlow.resolveRiverDay` et, avec `seaDayAllRoutine`, dans `voyageEnMer/journee.jouerLesEtapesDuJour`,
   appelée par `runSeaDay`) ET la porte d'un jet sous ordres
-  (`rollSeam.surfaceDesTenus`, via `resoluSousOrdres`). En coop, la cadence reste JOUR-PAR-JOUR quels que
+  (`surfaceDesJets.surfaceDesTenus`, via `resoluSousOrdres`). En coop, la cadence reste JOUR-PAR-JOUR quels que
   soient les ordres : chaque jet de route ouvre la fenêtre de son porteur. Raison technique : la résolution
   immédiate est un bloc synchrone HÔTE-SEUL qui ne passe par AUCUN owner/intent du registre de modales
   (`modalArbiter.ts`) — elle piloterait donc silencieusement les Tests de routine des postes tenus par des
@@ -1085,5 +1001,4 @@ Deux restrictions posées en 0cd24a01 (#232/#91) sans ticket au moment du commit
 ## Direction visuelle & apparence
 
 Le noyau fournit la géométrie du monde (`src/noyau/monde/volume/`). L’hôte compose la scène
-et résout les ressources visuelles par identifiant. Un même monde sert les vues du jeu. Les maquettes
-validées guident le rendu. Voir `.claude/rules/maquettes.md` et `.claude/rules/rendu-du-monde.md`.
+et résout les ressources visuelles par identifiant. Un même monde sert les vues du jeu. Voir `.claude/rules/maquettes.md` et `.claude/rules/rendu-du-monde.md`.

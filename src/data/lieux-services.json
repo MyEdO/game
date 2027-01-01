@@ -9510,7 +9510,7 @@
                     "op": "grantCareerSkill",
                     "skill": {
                       "id": "signes-secrets",
-                      "spec": "guilde"
+                      "spec": "mineur"
                     }
                   },
                   {

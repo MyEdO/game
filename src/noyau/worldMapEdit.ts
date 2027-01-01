@@ -22,7 +22,6 @@ import {
   placeServices,
   sceneAubergeOffer,
   SERVICE_CITE,
-  UNITES_DU_PLAN_DE_CARTE,
   noeudsDuCadre,
   cadreDe,
   type MapPlace,
@@ -36,6 +35,7 @@ import {
   type RoutePeril,
   type WorldMap,
 } from './worldMap';
+import { UNITES_DU_PLAN_DE_CARTE } from './routesDuPlan';
 import type { Scene } from './monde/scene';
 import type { Acces } from '../data/schemas/grammaire/acces';
 import type { CollectionDuDecor, DecorDeCarte, PoseDeCarte, TraceDeCarte, ZoneDeCarte } from '../data/schemas/grammaire/decor';
@@ -285,13 +285,6 @@ export const couchageAjoute = (lieu: MapPlace, id: string, couchage: CouchageDAu
 /** Le patch du lieu `lieu` où son établissement `id` ne vend plus le couchage `couchage` (`surLesCouchages`). #4277 */
 export const couchageRetire = (lieu: MapPlace, id: string, couchage: CouchageDAuberge['id'], cat: Catalogue = catalogueDuProcessus()): PatchDeLieu | undefined => surLesCouchages(lieu, id, { retirer: couchage }, cat);
 
-/** Coche ou décoche `mode` sur la route `id`. */
-export function basculerMode(map: WorldMap, id: string, mode: TravelMode): WorldMap {
-  const r = map.routes.find((x) => x.id === id);
-  if (!r) return map;
-  return majRoute(map, id, { modes: r.modes.includes(mode) ? r.modes.filter((x) => x !== mode) : [...r.modes, mode] });
-}
-
 /** La position `pos` aux bornes de la carte (`dansLesBornes`), décalée vers la droite tant qu'elle chevauche un nœud du
  *  cadre `cadre` de la carte `map` (`noeudsDuCadre`, symboles de ville compris) hors des nœuds d'id `sauf` : de la borne
  *  droite, elle repart de la borne gauche, et s'arrête après un tour de la ligne. MyEdO/game#4277 */
@@ -537,27 +530,22 @@ export function deplacerLeSymboleDeVille(map: WorldMap, id: string, pos: Pos): W
   return surLaRegion(map, id, (r) => (r.plan ? { ...r, plan: { ...r.plan, pos: dansLesBornes(pos) } } : r));
 }
 
-/** Retire la région `id` : les lieux et les routes qui la désignent n'ont plus de région, ses sous-régions passent à
- *  sa région parente, ou n'en ont plus ; la liste vidée retirée. MyEdO/game#5490 */
+/** Retire la région `id` : les lieux, les routes et les sous-régions qui la désignent passent à sa région parente, ou n'en
+ *  ont plus ; la liste vidée retirée. MyEdO/game#5490 MyEdO/game#4277 */
 export function supprimerRegion(map: WorldMap, id: string): WorldMap {
   const region = map.regions?.find((r) => r.id === id);
   if (!region) return map;
-  const sansRegion = <N extends { region?: { id: string } }>(n: N): N => {
-    if (n.region?.id !== id) return n;
-    const { region: _region, ...sans } = n;
-    return sans as N;
-  };
-  const rattachee = (r: Region): Region => {
-    if (r.parent?.id !== id) return r;
-    const { parent: _parent, ...sans } = r;
-    return region.parent ? { ...sans, parent: region.parent } : sans;
+  const parente = <C extends 'region' | 'parent'>(cle: C) => <N extends { [K in C]?: Region['parent'] }>(n: N): N => {
+    if (n[cle]?.id !== id) return n;
+    const { [cle]: _retiree, ...sans } = n;
+    return (region.parent ? { ...n, [cle]: region.parent } : sans) as N;
   };
   const { regions: _regions, ...carte } = map;
-  const regions = map.regions!.filter((r) => r.id !== id).map(rattachee);
+  const regions = map.regions!.filter((r) => r.id !== id).map(parente('parent'));
   return {
     ...carte,
-    places: map.places.map(sansRegion),
-    routes: map.routes.map(sansRegion),
+    places: map.places.map(parente('region')),
+    routes: map.routes.map(parente('region')),
     ...(regions.length ? { regions } : {}),
   };
 }

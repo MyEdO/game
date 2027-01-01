@@ -15,7 +15,9 @@ import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.te
 import { cibleDuTest } from '../engine/tests';
 import { deFixe, desEnSuite, desDe } from '../engine/dice.testkit';
 import { EMPTY_FLOW } from '../engine/flowCore';
-import { attackModifiers, resolveMelee, type RollBreakdown } from '../engine/combat';
+import { attackModifiers } from '../engine/modificateursDAttaque';
+import { resolveMelee } from '../engine/toucheResolue';
+import { type RollBreakdown } from '../engine/modeDeCombat';
 import type { Catalogue, Composition } from '../data/schemas/catalogue/catalogue';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { terrainDeTest } from './monde/sceneCatalogue.testkit';
@@ -35,7 +37,7 @@ const source = { book: 'livre-de-base', page: 1 };
 /** Les porteurs de la suite, déclarés en fixture : quatre sols (un mur, une dalle, un sol de boue, un sol profond) et
  *  deux Talents qui ignorent une règle chiffrée (`reglesIgnorees`). */
 const talentDeTest = (id: string, regle: 'espace-clos' | 'taille-cible-au-tir') =>
-  ({ id, type: 'talents' as const, label: id, source, max: 1, test: null, specs: [], combat: { reglesIgnorees: [regle] } });
+  ({ id, type: 'talents' as const, label: id, source, max: 1, specs: [], combat: { reglesIgnorees: [regle] } });
 const avecPorteurs = (composition: Composition) => catalogueAvec({
   'terrains.json': [
     terrainDeTest('muraille-du-banc', { walkable: false, opaque: true }),

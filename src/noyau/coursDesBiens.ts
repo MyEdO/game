@@ -1,12 +1,17 @@
 /** Les biens à cours : ce que paie leur marché selon les unités vendues dans la semaine. MyEdO/game#5215 */
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
+import type { Id } from '../data/schemas/grammaire/ref';
+import { catalogueDu } from '../engine/catalogueDu';
 import { semaineCourante } from '../engine/gages';
 import { unitesDeLObjet } from '../engine/items/inventaire';
 import { ficheDObjetPorte } from '../engine/items/naissance';
+import { toBrass } from '../engine/money';
 import type { TrappingData, TrappingResolver } from '../data/schemas/trappings.types';
 import { compagnieParId, effectifDeLaCompagnie } from './compagnies';
 import type { IdDeCompagnie } from './designations';
 import type { Compagnie, Jeu } from './etat';
-import type { MerchantState } from './merchantFlow';
+import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
+import type { MerchantState } from './etalDuMarchand';
 
 /** Le marché à cours de la fiche `t` (`TrappingData.valeurDeRevente`) ; `undefined` : elle se vend sans cours. */
 const coursDeLaFiche = (t: TrappingData | undefined) => (typeof t?.valeurDeRevente === 'object' ? t.valeurDeRevente.cours : undefined);
@@ -36,8 +41,18 @@ export function partDuCours(s: Jeu, m: Pick<MerchantState, 'compagnie' | 'sellCa
   if (!cours) return 100;
   const panier = (m.sellCart ?? []).map((c) => c.uid);
   const avant = new Set(panier.includes(uid) ? panier.slice(0, panier.indexOf(uid)) : panier);
-  const rang = (ventesDeLaSemaine(s, m.compagnie)[cours.marche] ?? 0) + (exemplairesParMarche(s, avant, m.compagnie, resolveTrapping)[cours.marche] ?? 0);
-  return Array.from({ length: unites }, (_, i) => cours.parts[Math.min(rang + i, cours.parts.length - 1)]).reduce((n, part) => n + part, 0) / unites;
+  return partAuRang(cours, (ventesDeLaSemaine(s, m.compagnie)[cours.marche] ?? 0) + (exemplairesParMarche(s, avant, m.compagnie, resolveTrapping)[cours.marche] ?? 0), unites);
+}
+
+/** La part de leur valeur que paie le marché `cours` pour `unites`, la première vendue au rang `rang` de la semaine. PUR. */
+const partAuRang = ({ parts }: NonNullable<ReturnType<typeof coursDeLaFiche>>, rang: number, unites: number): number =>
+  Array.from({ length: unites }, (_, i) => parts[Math.min(rang + i, parts.length - 1)]).reduce((n, part) => n + part, 0) / unites;
+
+/** Ce que rapportent, en sous, `n` exemplaires de `objet` que la compagnie `id` vend de son coffre : au cours de leur marché, sans lui à leur prix ; `null` : sans prix. PUR. */
+export function prixDesExemplaires(s: Jeu & Partial<CatalogueDeLaPartie>, id: IdDeCompagnie, objet: Id<'trapping'>, n: number): number | null {
+  const t = entreeDe('trappings', objet, catalogueDu(s)), cours = coursDeLaFiche(t);
+  if (!t?.price || typeof t.price !== 'object') return null;
+  return Math.round(toBrass(t.price) * n * (cours ? partAuRang(cours, ventesDeLaSemaine(s, id)[cours.marche] ?? 0, n) : 100) / 100);
 }
 
 /** Le cours du prochain exemplaire de chaque marché dont la compagnie de la visite `m` porte un objet : cet objet, le
@@ -55,7 +70,18 @@ export function coursDuProchain(s: Jeu, m: Pick<MerchantState, 'compagnie' | 'se
 
 /** Les ventes de la semaine de la compagnie `id`, les unités à cours des objets `uids` comprises ; `undefined` : aucune. */
 export function ventesAvec(s: Jeu, id: IdDeCompagnie, uids: ReadonlySet<string>, resolveTrapping: TrappingResolver): Compagnie['ventes'] {
-  const vendues = Object.entries(exemplairesParMarche(s, uids, id, resolveTrapping));
+  return ventesPlus(s, id, exemplairesParMarche(s, uids, id, resolveTrapping));
+}
+
+/** Celles où `n` exemplaires de `objet` sortis de son coffre sont compris ; `undefined` : il n'est pas à cours. */
+export function ventesDuCoffre(s: Jeu & Partial<CatalogueDeLaPartie>, id: IdDeCompagnie, objet: Id<'trapping'>, n: number): Compagnie['ventes'] {
+  const cours = coursDeLaFiche(entreeDe('trappings', objet, catalogueDu(s)));
+  return ventesPlus(s, id, cours ? { [cours.marche]: n } : {});
+}
+
+/** Les ventes de la semaine de la compagnie `id`, les unités `nombres` par marché comprises. */
+function ventesPlus(s: Jeu, id: IdDeCompagnie, nombres: Readonly<Record<string, number>>): Compagnie['ventes'] {
+  const vendues = Object.entries(nombres);
   if (!vendues.length) return undefined;
   const avant = ventesDeLaSemaine(s, id);
   return { semaine: semaineCourante(s), nombres: { ...avant, ...Object.fromEntries(vendues.map(([marche, n]) => [marche, (avant[marche] ?? 0) + n])) } };

@@ -14,7 +14,7 @@ import { affaireEnAttente } from '../hote/tour';
 import { GUILDE, LIGUE } from '../engine/factionsDeTest.testkit';
 import { poserLObservateurDesJets } from '../engine/tests';
 import { nombreDHommes, presenceDuGuet } from '../engine/effectifs';
-import { currentSeason } from '../engine/travelStages';
+import { currentSeason } from '../engine/saisons';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { tableTotale } from '../lib/tableTotale';
 import { lireSave, refusDeSauvegarde, snapshotSave } from './persistance/save';

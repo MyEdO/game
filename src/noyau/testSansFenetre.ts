@@ -1,8 +1,8 @@
 import type { Combatant, Difficulty } from '../engine/types';
 import type { Get, Set as SetFn } from './flowTypes';
 import { contexteDesEtats, rawCombatTestBase } from '../engine/skills';
-import { cibleDuTesteur, combatTestPenalty } from '../engine/conditions';
-import { avecLeContexteDEtat, contreLIncantation } from '../engine/flowCore';
+import { cibleDuTesteur, combatTestPenalty } from '../engine/porteeDUnTest';
+import { avecLeContexteDEtat } from '../engine/flowCore';
 import { resoudreFlowTest } from '../engine/decisionDuTest';
 import type { OpsCtx } from '../engine/ops/contexte';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
@@ -14,8 +14,8 @@ import {
   type DiceSpec,
 } from '../engine/dice';
 import { getTestPolicy } from '../engine/testPolicy';
+import { resolveOpposed } from '../engine/testOppose';
 import {
-  resolveOpposed,
   rollTest,
   type CeQueTeste,
   type JetDeTest,
@@ -33,12 +33,15 @@ import { issueDeTest } from '../engine/issueDeTest';
 import { garanti } from '../lib/garanti';
 import { battleRng } from './battleRng';
 import { catalogueDu } from '../engine/catalogueDu';
-import { refusePorte, surfaceDuJet, surfaceOf } from './rollSeam';
-import { jouerLIssueDuTest } from './triggeredEffects';
-import { apportsAuJetBrut, applyTriggeredTestBranch, brancheDuWalkerDeCombat, entreeDuTestDeclenche } from './combat/triggeredTest';
+import { refusePorte } from './jetMonte';
+import { surfaceDuJet, surfaceOf } from './surfaceDesJets';
+import { jouerLIssueDuTest } from './declenchement';
+import { apportsAuJetBrut, brancheDuWalkerDeCombat, entreeDuTestDeclenche } from './combat/jetDuTestDeclenche';
+import { applyTriggeredTestBranch } from './combat/triggeredTest';
 import { combatConditionCtx, runPureFlowLines } from './combat/flowEval';
 import { designeGaranti } from './ligneDeJet';
 import { faitsDuLieu } from './faitsDuLieu';
+import { contreLIncantation } from '../engine/contreLIncantation';
 
 /** Le nœud `test` RACINE du Flow d'un effet déclenché que personne ne tient : `c` le subit, sa branche a `porteur` pour auteur. Un
  *  porteur surfacé est refusé (`refusePorte`) ; un `test` enfoui, aussi : il exige un routeur (`routeTriggeredTest`). #5676 */

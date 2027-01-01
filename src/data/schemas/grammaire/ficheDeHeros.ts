@@ -5,7 +5,8 @@
  * `FicheDeHeros` par `partDeLaFiche`. EDOC 145 l.376
  */
 import { z } from 'zod';
-import { affinerAvecCatalogues, idDe, recordDIds, ref, refOuSpec, refs } from './ref';
+import { idDe, recordDIds, ref, refOuSpec, refs } from './ref';
+import { affinerAvecCatalogues } from './raffinement';
 import { charKeySchema } from './valeurs/profil';
 import { type CountSpec } from './valeurs/incantation';
 import { nommerChamps, nommerNoeud } from './meta';
@@ -24,6 +25,8 @@ const DESIGNATION = { nom: 'id et spécialisation', de: (r: { id: string; spec?:
 
 /** Le personnage de scène compose ce nœud ; le prétiré en compose les champs à la racine de son entrée. */
 export const ficheDeHerosSchema = nommerChamps(z.strictObject({
+  /** `Combatant.progression`, sous lequel l'espèce se lit (`especeDeLaFiche`). #6129 */
+  progression: z.literal('5e').optional(),
   species: ref('species'),
   /** Chaque carrière au Niveau atteint, la dernière actuelle (`ParcoursDeCarriere`, `engine/pnjDeCarriere.ts`). */
   carrieres: affinerAvecCatalogues(recordDIds('career', nommerNoeud(entier(1), { nom: 'niveau' })), (lire) => {
@@ -58,6 +61,7 @@ export const ficheDeHerosSchema = nommerChamps(z.strictObject({
     mutation: nommerNoeud(idDe('mutation').optional(), { nom: 'mutation' }),
   }), 'id').optional(),
 }), {
+  progression: { label: 'Modèle de progression', hint: '5e : espèce et progression du CRB ; absent : celles du LDB' },
   options: { label: 'Options de création', hint: 'Chaque option prise, à sa rangée et à la mutation tombée' },
   species: { label: 'Espèce', hint: 'Espèce imprimée sur la fiche' },
   carrieres: { label: 'Parcours de carrière', hint: 'Chaque carrière au Niveau atteint ; la dernière est la carrière actuelle' },
@@ -86,12 +90,13 @@ export const quantiteImprimee = (count: CountSpec | undefined): number => (count
 
 /** Ce qu'une fiche de héros porte hors de sa part mécanique : son identité. */
 export type IdentiteDeLaFiche = Omit<FicheDeHeros, keyof PartDeLaFiche>;
-type PartDeLaFiche = Pick<FicheDeHeros, 'speciesId' | 'parcours' | 'initiales' | 'charAdvances' | 'skills' | 'talents' | 'trappings' | 'spells' | 'sortsParDomaine' | 'fate' | 'resilience' | 'variante' | 'options'>;
+type PartDeLaFiche = Pick<FicheDeHeros, 'progression' | 'speciesId' | 'parcours' | 'initiales' | 'charAdvances' | 'skills' | 'talents' | 'trappings' | 'spells' | 'sortsParDomaine' | 'fate' | 'resilience' | 'variante' | 'options'>;
 
 /** La part mécanique de la fiche de héros `d` (`ficheDeHerosSchema`) : ses possessions à compte fixe ou texte, sans dé
  *  (`possessionsAuxDes` porte les autres). */
 export function partDeLaFiche(d: FicheDeHerosEcrite): PartDeLaFiche {
   return {
+    ...(d.progression ? { progression: d.progression } : {}),
     speciesId: d.species.id,
     parcours: { carrieres: d.carrieres },
     initiales: d.initiales,

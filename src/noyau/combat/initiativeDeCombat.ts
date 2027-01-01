@@ -6,8 +6,12 @@
  * LDB 13 l.31, l.35-43 ; LDB 12 l.160 ; CRB 033 l.29 ; CRB 021 l.141 ; CRB 086 l.224
  */
 import type { PlayerText } from '../../i18n/playerText';
-import { asTest, buildBand, choiceStep, dieStep, gardeDeDeuxJets, jouerLaSequence, pousseSi, type BandPorteur, type DieStepSpec } from '../rollSeam';
-import { confierLaBorne, franchirLeTirageDOuverture } from '../cascade';
+import { asTest, buildBand, pousseSi, type BandPorteur } from '../bandes';
+import { choiceStep, jouerLaSequence } from '../rollSeam';
+import { dieStep, type DieStepSpec } from '../etapesSansTest';
+import { gardeDeDeuxJets } from '../etapesATable';
+import { confierLaBorne } from '../sequenceOuverte';
+import { franchirLeTirageDOuverture } from '../piloteDeCascade';
 import { comptePorteursDeSuite } from '../effets/suites';
 import type { BuiltCascadeStep } from '../stepBrand';
 import type { BatchParticipant, PendingCascade } from '../pendings/cascade';
@@ -21,7 +25,8 @@ import { isMerScene } from '../monde/scene';
 import { batailleEnCours } from '../objectifDeBataille';
 import { rentrerDansLOrdre } from './tour';
 import { lanceDeuxFois } from '../../engine/combatFeatures/dispatch';
-import { estJete, resolveOpposed } from '../../engine/tests';
+import { estJete } from '../../engine/tests';
+import { resolveOpposed } from '../../engine/testOppose';
 import { getTestPolicy } from '../../engine/testPolicy';
 import { RULE_REF } from '../../engine/ruleRefs';
 import { DIFFICULTE_PAR_DEFAUT, type Combatant } from '../../engine/types';

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
-import { rendre } from '../../../../hotes/pions/renduDAventure';
+import { rendre } from '../../../../hotes/ancien/renduDAventure';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { gesteDeTalent, installerLesBulles } from '../../../../hotes/pions/aventure.testkit';
+import { gesteDeTalent, installerLesBulles } from '../../../../hotes/ancien/aventure.testkit';
 import { achat } from './pieces';
 import { entreeDe } from '../../../../src/data/schemas/catalogue/catalogue';
 import { JEU_DU_ROGUELITE } from '../noyau';

@@ -14,10 +14,11 @@ import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { withBourseMoney, bourseOf } from '../engine/bourse';
 import { fromBrass, toBrass } from '../engine/money';
-import { cleDEntrainement, entrainementOptions, type ActivityDef, type EntrainementOption } from '../engine/activities';
+import { cleDEntrainement, entrainementOptions, type EntrainementOption } from '../engine/apprentissage';
+import { type ActivityDef } from '../engine/equipageDEtape';
 import { chargerLaSave, snapshotSave } from './persistance/save';
 import { pratiquer, tirerSansEffet, activiteOuverte, issueDActivite } from './interlude.testkit';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { garanti } from '../lib/garanti';
 import type { CleDeProgression } from '../engine/modeleDeProgression';
 import type { ModificateurDIntermede } from './opsDIntermede';
@@ -44,7 +45,7 @@ poserLeDataset('activities', (livre) => [
   activite(ENTRAINER_4E, source4e, ENTRAINEMENT),
   activite(ENTRAINER_5E, source5e, ENTRAINEMENT),
 ]);
-poserLeDataset('talents', (livre) => [...livre, { id: TALENT, type: 'talents', label: 'Talent du tuteur', max: 3, test: null, specs: [], source: source4e }]);
+poserLeDataset('talents', (livre) => [...livre, { id: TALENT, type: 'talents', label: 'Talent du tuteur', max: 3, specs: [], source: source4e }]);
 poserLeDataset('skills', (livre) => [
   ...livre,
   { id: COMPETENCE, type: 'skills', label: 'Compétence du tuteur', characteristic: 'intelligence', acces: 'base', specs: [], source: source4e },

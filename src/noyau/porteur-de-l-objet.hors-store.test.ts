@@ -14,8 +14,8 @@ import type { Possession } from '../engine/possession';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
-import { creditBourse } from './bourseFlow';
-import { emptyScene, type Scene } from './monde/scene';
+import { verserEnBourse } from './bourse.testkit';
+import { type Scene } from './monde/scene';
 import { resetSceneRegistry } from './monde/registreDesScenes';
 import type { WorldMap } from './worldMap';
 import { initialNet } from './etat';
@@ -26,6 +26,7 @@ import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { lesDesA } from './battleRng.testkit';
 import { etapeDuGenre } from './cargaison.testkit';
 import { incantationPosee } from './incantation.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 let banc: Banc;
 const g = () => banc.getState();
@@ -109,7 +110,7 @@ describe('chaque verbe d’objet joue sur le porteur lu dans l’état, jamais s
   it('marchand.reparer : aux frais du porteur', () => {
     const maille = (uid: string) => objet({ uid, trappingId: 'chemise-de-mailles', label: 'Chemise de mailles', kind: 'armor', pa: 3, locs: ['corps'], usure: { corps: 2 }, enc: 1, equipped: true } as Partial<ItemInstance>);
     banc.setState({ party: [heros('a', { items: [maille('ma')] }), heros('b', { items: [maille('mb')] })], scene: marchand() });
-    creditBourse(g, banc.setState, 'b', { gold: 5, silver: 0, brass: 0 });
+    verserEnBourse(g, banc.setState, 'b', { gold: 5, silver: 0, brass: 0 });
     g().ouvrirLeMarchand('pnj');
     g().fenetreChoisir('marchand', 'reparer', 'mb');
     expect([objetDe('a', 'ma'), objetDe('b', 'mb')].map((o) => degatsSubis(o!))).toEqual([2, 0]);
@@ -148,7 +149,7 @@ describe('un objet que personne ne porte : chaque verbe le refuse et le dit', ()
 describe('marchand.reparer : chaque refus est dit', () => {
   const avec = (it: ItemInstance, ouvrir = true) => {
     banc.setState({ party: [heros('a', { items: [it] })], scene: marchand() });
-    creditBourse(g, banc.setState, 'a', { gold: 5, silver: 0, brass: 0 });
+    verserEnBourse(g, banc.setState, 'a', { gold: 5, silver: 0, brass: 0 });
     if (ouvrir) g().ouvrirLeMarchand('pnj');
     g().fenetreChoisir('marchand', 'reparer', it.uid);
   };

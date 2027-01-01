@@ -1,8 +1,7 @@
 import { describe, it, expect } from 'vitest';
-import { reverseGroups, bookContents, labelIndex, tokenizeLinks } from './relations';
+import { reverseGroups, bookContents, tokenizeLinks } from './relations';
 import { categoryByKey } from './registry';
 import { datasetArray, setDataset } from '../../data/overrides';
-import { replier } from '../../lib/ordre.mjs';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { idDeFixture } from '../../data/idDeFixture.testkit';
 import { lignesDeTest } from '../../data/carriereDeTest.testkit';
@@ -169,7 +168,7 @@ describe('relations — graphe inverse id-based', () => {
 describe('auto-liage du vocabulaire de la bibliothèque', () => {
   const source = { book: 'livre-de-test-auto-liage', page: 1 };
   const competence = { type: 'skills', acces: 'base', characteristic: 'force', desc: 'Compétence de test.', source } as const;
-  const talent = { type: 'talents', max: null, test: null, source } as const;
+  const talent = { type: 'talents', max: null, source } as const;
   const trait = { type: 'traits', desc: 'Trait de test.', source } as const;
   const bibliotheque = {
     [fichierDesCompetences]: [
@@ -209,13 +208,6 @@ describe('auto-liage du vocabulaire de la bibliothèque', () => {
       { category: 'maneuvers', id: 'double-de-test', label: 'Enroulement', text: 'Enroulement' },
     ]);
     expect(mentions('Du vocabulaire inconnu.')).toEqual(['Du vocabulaire inconnu.']);
-  });
-
-  it('indexe un libellé unique et écarte les collisions et les libellés courts', () => {
-    const idx = labelIndex(bibliotheque, cat);
-    expect(idx.get(replier('Épure'))).toEqual({ category: 'skills', label: 'Épure' });
-    expect(idx.has(replier('Accord'))).toBe(false);
-    expect(idx.has(replier('Fil'))).toBe(false);
   });
 
   it('respecte la casse et les accents du libellé entier dès le début de phrase', () => {
@@ -263,7 +255,7 @@ describe('auto-liage du vocabulaire de la bibliothèque', () => {
   });
 });
 
-it('renommer une créature par setDataset reconstruit le graphe inverse et l’index des libellés du processus', () => {
+it('renommer une créature par setDataset reconstruit le graphe inverse du processus', () => {
   const traitId = idDeFixture('trait', 'trait-de-test-fraicheur');
   const source = { book: 'livre-de-test-fraicheur', page: 1 };
   const trait = { id: traitId, type: 'traits', label: 'Trait de fraîcheur', desc: 'Trait de test.', source } as const;
@@ -279,13 +271,11 @@ it('renommer une créature par setDataset reconstruit le graphe inverse et l’i
     setDataset('traits', [...traitsAvant, trait]);
     setDataset('creatures', [...creaturesAvant, creature]);
     expect(groupHas(reverseGroups('traits', traitId), 'creatures', creature.label)).toBe(true);
-    expect(labelIndex().get(replier(creature.label))?.label).toBe(creature.label);
 
     setDataset('creatures', [...creaturesAvant, { ...creature, label: renommee }]);
     const groupes = reverseGroups('traits', traitId);
     expect(groupHas(groupes, 'creatures', renommee)).toBe(true);
     expect(groupHas(groupes, 'creatures', creature.label)).toBe(false);
-    expect(labelIndex().get(replier(renommee))?.label).toBe(renommee);
   } finally {
     setDataset('creatures', creaturesAvant);
     setDataset('traits', traitsAvant);

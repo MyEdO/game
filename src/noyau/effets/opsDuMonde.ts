@@ -1,16 +1,17 @@
+import { garanti } from '../../lib/garanti';
+import { type MembreEmbarque, shipboardSouls } from '../registresDuBord';
+import { tousLesGensDuBord } from '../registresDuBord';
 import type { PorteeDeCotisation } from '../../data/schemas/grammaire/mecanique/valeursDOp';
 import type { Jeu } from '../etat';
 import type { Combatant } from '../../engine/types';
 import { estOpDeLaBourseDuGroupe, estOpDuMonde, estOpDuPaiementEnObjets } from '../../engine/famillesDOps';
 import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
-import { shipboardSouls, tousLesGensDuBord, type MembreEmbarque } from '../registresDuBord';
 import { MINUTES_PER_DAY } from '../../engine/clock';
 import { membresDeLaCotisation } from '../bourseFlow';
 import { jouerLesOpsDuMonde } from '../opsDuMonde';
 import type { EffectOp } from '../../engine/flowCore';
 import { bateauVise, referentDeScene } from '../navireOps';
 import { marcheursDe } from '../voyageursDuTrajet';
-import { garanti } from '../../lib/garanti';
 import { membreParId, porteurDuFlow } from '../compagnies';
 import type { EffectEnv } from './environnement';
 

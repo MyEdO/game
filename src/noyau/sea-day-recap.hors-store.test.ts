@@ -8,7 +8,6 @@ import { battleRng, seedBattleRng } from './battleRng';
 import { avanceEtapeCascade } from './cascade.testkit';
 import { checkBattleOver } from './combat/finDeCombat';
 import { avecRencontres } from './monde/encounterAuthoring';
-import { emptyScene } from './monde/scene';
 import { runSeaDay } from './voyageEnMer/journee';
 import type { WorldMap } from './worldMap';
 import { entreeDeMaladie } from '../engine/journal.testkit';
@@ -16,6 +15,7 @@ import type { EntreeDuJournal } from '../engine/journal';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { planEnMer, tenirLeConseil } from './aubeDeVoyage.testkit';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 const carte: WorldMap = {
   id: 'carte-test', label: 'Traversée',

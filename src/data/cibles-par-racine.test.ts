@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { listerDossier } from '../../scripts/guards/lib/lister.mjs';
-import { CIBLES_PAR_RACINE, genreDeCible, type RacineDeCatalogue } from '../noyau/effets/cibles';
+import { CIBLES_PAR_RACINE, genreDeCible } from '../noyau/effets/cibles';
 import type { EffectOp } from '../engine/flowCore';
 
 /**
@@ -17,6 +17,8 @@ const DATA = __dirname;
 
 /** Les tables de Marques des Domaines (`tables.arcaneMark`) : `rollTable` impose le Test de leur rangée (`onTestImpose`). VDM 25 l.29 */
 const TABLES_DE_MARQUES = new Set<unknown>((JSON.parse(readFileSync(join(DATA, 'domains.json'), 'utf8')) as { tables?: { arcaneMark?: string } }[]).map((d) => d.tables?.arcaneMark));
+
+type RacineDeCatalogue = Exclude<keyof typeof CIBLES_PAR_RACINE, 'scene'>;
 
 /** Le champ porteur, et l'entrée quand elle en décide (`selon`) → sa racine. L'ordre compte : le plus spécifique d'abord. */
 const RACINE_PAR_CHAMP: readonly { racine: RacineDeCatalogue; champ: RegExp; fichier?: string; selon?: (entree: { id?: unknown; nature?: unknown }) => boolean }[] = [
@@ -34,7 +36,7 @@ const RACINE_PAR_CHAMP: readonly { racine: RacineDeCatalogue; champ: RegExp; fic
   { racine: 'sort', champ: /^(\.variants\[\d+\])?(\.surincantation\[\d+\]\.options\[\d+\](\.epreuve)?)?\.((voisins\.)?effects|echec|(valeursDuSort\.)?target\.(structures|enChemin\.etapes\[\d+\](\.echec)?)|ritual\.(sacrifice|chaqueRound|sortes\[\d+\]\.effects))[.[]/, fichier: 'spells.json' },
   { racine: 'declenche', champ: /^(\.variants\[\d+\])?\.target\.entreLesCibles\.flow[.[]/, fichier: 'spells.json' },
   { racine: 'critique', champ: /^\.entries\[\d+\]\.(test|amputation\.flow|escalation\.(onNextCritWhileCondition\.test|perRound\.testAuCumul))[.[]/, fichier: 'criticals.json' },
-  { racine: 'declenche', champ: /^(\.(variants|selonLObjet)\[\d+\]|\.(faveurDuPacte|pression))?\.(effects|declenches|onHitEffects)\[\d+\]\.flow[.[]/ },
+  { racine: 'declenche', champ: /^(\.(variants|selonLObjet)\[\d+\]|\.(faveurDuPacte|pression|derivedWeapon))?\.(effects|declenches|onHitEffects)\[\d+\]\.flow[.[]/ },
   { racine: 'declenche', champ: /^\.passive\[\d+\]\.flow[.[]/ },
   { racine: 'declenche', champ: /^\.selonLObjet\[\d+\]\.capabilities\.projection\.effects[.[]/, fichier: 'qualities.json' },
   { racine: 'declenche', champ: /^\.aLEcheance[.[]/, fichier: 'etats.json' },
@@ -44,7 +46,7 @@ const RACINE_PAR_CHAMP: readonly { racine: RacineDeCatalogue; champ: RegExp; fic
   { racine: 'declenche', champ: /^(\.variants\[\d+\])?\.entries\[\d+\]\.ops\[\d+\]\.(flow|perRound)[.[]/, fichier: 'miscast.json' },
   { racine: 'declenche', champ: /^\.entries\[\d+\]\.ops\[\d+\]\.flow[.[]/, fichier: 'tables.json' },
   { racine: 'declenche', champ: /^(\.variants\[\d+\])?\.degatsDeChute\.auDelaDuBE\.test[.[]/, fichier: 'regles.json' },
-  { racine: 'declenche', champ: /^\.(integrite\.(eboulement|effondrement)\.flow|tenebres\.course)[.[]/, fichier: 'regles.json' },
+  { racine: 'declenche', champ: /^\.(integrite\.(eboulement|effondrement)\.flow|tenebres\.course|geste\.flow)[.[]/, fichier: 'regles.json' },
   { racine: 'declenche', champ: /^\.entries\[\d+\]\.mount\.siForcee\.price[.[]/, fichier: 'tables.json' },
   { racine: 'declenche', champ: /^\.surmenage\.(temporaire|definitif|marque)[.[]/, fichier: 'domains.json' },
   { racine: 'declenche', champ: /^(\.variants\[\d+\])?\.surincantation\[\d+\]\.options\[\d+\]\.attribut\[\d+\]\.flow[.[]/, fichier: 'spells.json' },

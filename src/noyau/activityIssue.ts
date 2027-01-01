@@ -7,12 +7,9 @@
 import {
   activityById,
   applyTravelActivityResult,
-  travelActivitySpec,
   type SpecAuTest,
-  type ActivityDef,
-  type TravelActivityResult,
-  type TravelActivitySpec,
 } from '../engine/activities';
+import { travelActivitySpec, type ActivityDef, type TravelActivityResult, type TravelActivitySpec } from '../engine/equipageDEtape';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { OpsCtx } from '../engine/ops/contexte';
 import { dayIndex } from '../engine/clock';

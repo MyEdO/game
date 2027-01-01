@@ -9,6 +9,7 @@
  * Chaque texte vient du catalogue (`t()`) et des lecteurs du noyau ; l'hôte n'écrit aucun libellé, et le joueur ne lit
  * aucun id.
  */
+import { etatsEnPuces } from '../etatsEnPuces';
 import {
   lieuDuGroupe,
   facesDuDe,
@@ -50,9 +51,10 @@ import {
 import type { FaitDuTour, Catalogue, CombatEvent, EntreeDuJournal, Jeu, LigneDuJournal } from '../../noyau/index';
 import { t } from '../../i18n';
 import { garanti } from '../../lib/garanti';
+import { proseDe } from '../proseDeRangee';
 import { texteDeLaGeole } from '../geole';
-import { combattantDeLEcran } from '../projection';
-import type { Projection } from '../projection';
+import { combattantDeLEcran } from '../figurinesEnVue';
+import type { Projection } from '../formesDeLaProjection';
 import type { FenetreADessiner } from '../gestes';
 import { deEnBref } from '../desAuJournal';
 import { detailDeLEntree, texteAuJournal, redigerSansRattache } from '../journal';
@@ -61,18 +63,18 @@ import { bord } from '../bord';
 import { zonesDuChapitre } from '../chapitre';
 import { zonesDeLaCreation } from '../creation';
 import { sensDeLaDate } from '../ficheDePnj';
-import { boutonDeFiche, reservesDuPorteur, zonesDeLaFiche } from '../fiche';
-import { etatsEnPuces } from '../etatsEnPuces';
+import { boutonDeFiche, reservesDuPorteur } from '../enTeteDeLaFiche';
+import { zonesDeLaFiche } from '../fiche';
 import type { ContenuDUnJeu } from '../contenu';
 import { zonesDeLaPartie } from '../groupe';
 import type { RosterMontre } from '../roster';
 import { elementsDesGestes, idDuGeste, jauge, ligne, puce, entite, puceDeBourse, rangeesPosables } from '../elements';
 import type { Bouton, Choix, Element, Entite, FicheOuverte, RangeePosable, Ligne, PanneauDeLHote, Portrait, Ton } from '../elements';
-import { fermetureDuCompendium, zonesDeConsultation } from '../compendium';
+import { zonesDuPanneauDuCompendium } from '../compendium';
 import type { ZonesDeLEcran } from './zones';
 import { auSiege, refaire, choixPortes } from './siege';
-import { rapidesDuCombat, gestesDesCartes, influenceExpliquee, zonesDuTour, actifDuCombat, apercuDe, offresDuCombat } from './tour';
-import { surLesCartes, corpsDeLaFenetre, estDuGroupe } from './fenetreDeJet';
+import { rapidesDuCombat, influenceExpliquee, zonesDuTour, actifDuCombat, apercuDe, offresDuCombat } from './tour';
+import { nuitDesDormeurs, jetsDeLaFenetre, corpsDeLaFenetre, estDuGroupe } from './fenetreDeJet';
 import { voieDe } from './voyage';
 import { infirmerie } from './infirmerie';
 import { avisDuCombat } from './finDuCombat';
@@ -82,11 +84,10 @@ import { proseDeLaRangee } from './etape';
 /** Chaque héros du groupe, ou le temps qu'une compagnie l'emploie, chacun de ceux qu'elle emploie (`employeurDuGroupe`),
  *  ceux que l'IA tient (`compagnieTenante`) après les autres, puis ses retenus (`retenusDuGroupe`), en carte (`heros/`) : son portrait, son nom, sa carrière en ligne s'il en a une, ses Blessures
  *  en jauge, le bouton qui ouvre sa fiche, pressé quand elle est ouverte, qui la ferme alors, ses États en puces, ou sa mort, puis
- *  ce que la fenêtre dit de lui (`surLesCartes`) et les gestes qui le désignent (`gestesDesCartes`), `gestes` ; en `alerte` quand l'un d'eux a le
- *  focus : c'est à lui d'agir ; `aComposer`, le bouton qui le renvoie,
+ *  sa nuit à la halte (`nuitDesDormeurs`) ; `aComposer`, le bouton qui le renvoie,
  *  refusé par `refusDeRenvoyer`, puis, sous le roster `roster` de l'hôte (`null` : sans), celui qui ouvre la création
  *  sur lui, refusé par `refusDOuvrirLaCreation` ; `bourses`, chacun porte la sienne. */
-function herosDuGroupe(etat: Jeu & { readonly catalogue?: Catalogue }, roster: RosterMontre | null, ouverte: FicheOuverte | null, gestes: Map<string, (Bouton | Choix)[]>, parHeros: Map<string, Element[]>, bourses: boolean, aComposer: boolean): Entite[] {
+function herosDuGroupe(etat: Jeu & { readonly catalogue?: Catalogue }, roster: RosterMontre | null, ouverte: FicheOuverte | null, parHeros: Map<string, Element[]>, bourses: boolean, aComposer: boolean): Entite[] {
   const employeur = employeurDuGroupe(etat);
   const heros = employeur ? herosDuGroupeEmployes(etat, employeur.id) : etat.party;
   const [auSiegeMeme, tenusParLIA] = [heros.filter((h) => !compagnieTenante(etat, h.id)), heros.filter((h) => compagnieTenante(etat, h.id))];
@@ -96,7 +97,7 @@ function herosDuGroupe(etat: Jeu & { readonly catalogue?: Catalogue }, roster: R
     const presse = ouverte?.porteur === h.id;
     return {
       ...(bourses && { bourse: puceDeBourse(totalDesBourses([h])) }),
-      type: 'entite', id: `heros/${h.id}`, ton: (gestes.get(h.id) ?? []).some((g) => g.focus) ? 'alerte' : 'neutre', nom: f.nom,
+      type: 'entite', id: `heros/${h.id}`, ton: 'neutre', nom: f.nom,
       elements: [
         { type: 'portrait', id: 'portrait', combattant: h.id },
         ...(f.carriere === null ? [] : [ligne('carriere', f.carriere.libelle)]),
@@ -105,7 +106,6 @@ function herosDuGroupe(etat: Jeu & { readonly catalogue?: Catalogue }, roster: R
         ...(h.dead ? [puce('mort', t('ecran.mort'), null, null, 'alerte')] : etatsEnPuces(garanti(porteurDeLaFiche(etat, h.id), h.id, 'héros du groupe'), catalogueDu(etat))),
         ...(captifs.has(h.id) ? [ligne('geole', texteDeLaGeole(etat, captifs.get(h.id)!), 'alerte')] : []),
         ...(parHeros.get(h.id) ?? []),
-        ...(gestes.get(h.id) ?? []),
         ...(!aComposer ? [] : [{ type: 'bouton', id: `renvoyer/${h.id}`, libelle: t('ecran.groupe.renvoyer'), jeu: intentionDeRenvoi(h.id), presse: false, focus: false, detail: null, touche: null, refus: humanizeRefus(refusDeRenvoyer(etat, h.id), catalogueDu(etat)) } satisfies Bouton]),
         ...(!aComposer || !roster ? [] : [{ type: 'bouton', id: `modifier/${h.id}`, libelle: t('party.hero.edit'), jeu: { creation: { geste: 'ouvrir', args: [h.id] } }, presse: false, focus: false, detail: null, touche: null, refus: humanizeRefus(refusDOuvrirLaCreation(etat, { heroId: h.id }), catalogueDu(etat)) } satisfies Bouton]),
       ],
@@ -145,7 +145,7 @@ function testeursEnVue<E extends Element>(etat: Jeu, e: E): E {
 const choixDeLaRangee = (rangees: readonly RangeePosable[]): Choix[] => (rangees.length ? [{
   type: 'liste', id: 'rangees', ton: 'neutre', libelle: t('ecran.jet.choisirLaRangee'), focus: false, refus: null,
   valeurs: rangees.map((r) => ({
-    type: 'bouton', id: `rangees/${r.id}`, libelle: r.libelle, jeu: r.jeu, presse: false, focus: false, detail: fourchette(r.min, r.max, facesDuDe(r.de)), touche: null, refus: null,
+    type: 'bouton', id: `rangees/${r.id}`, libelle: proseDe(r.dit), jeu: r.jeu, presse: false, focus: false, detail: fourchette(r.min, r.max, facesDuDe(r.de)), touche: null, refus: null,
   })),
 }] : []);
 
@@ -161,13 +161,13 @@ function zonesSansLeSiege(etat: Jeu & { readonly catalogue?: Catalogue }, p: Pro
   const { proprietaire, etape: etapeDuJeu } = tenue ?? {};
   const parElement = new Map(gestesDeLaFenetre.map((g) => [idDuGeste(g), g]));
   const relanceSansPrix = (rangee: string | undefined) => relanceGratuiteDeLaFenetre(etat, tenue && rangee ? { ...tenue, pid: rangee } : tenue);
-  const { restants: gestes, parHeros: gestesSurLesCartes } = gestesDesCartes(etat, p, elementsDesGestes(gestesDeLaFenetre).map((e) => influenceExpliquee(e, parElement.get(e.id), relanceSansPrix, porteurParId(etat, parElement.get(e.id)?.rangee ?? proprietaire ?? ''), cat)), (id) => parElement.get(id)?.rangee);
-  const { restants: jetsRestants, parHeros: jetsSurLesCartes } = surLesCartes(etat, p);
+  const porteurDuGeste = (rangee: string | undefined) => porteurParId(etat, rangee ?? tenue?.pid ?? '') ?? porteurParId(etat, proprietaire ?? '');
+  const gestes = elementsDesGestes(gestesDeLaFenetre).map((e) => influenceExpliquee(e, parElement.get(e.id), relanceSansPrix, porteurDuGeste(parElement.get(e.id)?.rangee), cat));
   const semaine = fenetre?.disposition === 'activitesEnMer';
   const embarque = !!p.voyage && voieDe(p.voyage.voie, cat).procedure !== 'route';
   const aBord = semaine || embarque ? bord(etat, semaine, p.voyage ? p.voyage.journees.length + 1 : null) : [];
   const enPanneau = semaine || fenetre?.disposition === 'voyage';
-  const corps = fenetre ? [...corpsDeLaFenetre(etat, p, jetsRestants, enPanneau ? undefined : aBord[0]), ...(enPanneau ? aBord : [])] : [];
+  const corps = fenetre ? [...corpsDeLaFenetre(etat, p, jetsDeLaFenetre(etat, p), enPanneau ? undefined : aBord[0]), ...(enPanneau ? aBord : [])] : [];
   const portes = choixPortes(corps);
   const reglages = new Set(gestesDeLaFenetre.filter((g) => g.reglage).map(idDuGeste));
   const ditParSonJet = corps.some((e) => e.type === 'jet' && e.combattant !== null && e.combattant === proprietaire);
@@ -200,13 +200,10 @@ function zonesSansLeSiege(etat: Jeu & { readonly catalogue?: Catalogue }, p: Pro
     ...zonesDuDialogue(p, fenetre !== null, cat),
     ...zonesDuCarnet(etat),
     ...zonesDuChapitre(etat, tenue?.cle),
-    'groupe.heros': c ? [] : herosDuGroupe(etat, roster, fiche, gestesSurLesCartes, jetsSurLesCartes, !!p.carte, !fenetre && !partieEnCours(etat)),
+    'groupe.heros': c ? [] : herosDuGroupe(etat, roster, fiche, nuitDesDormeurs(etat, p), !!p.carte, !fenetre && !partieEnCours(etat)),
     ...zonesDeLaFiche(etat, fiche),
     ...zonesDeLaCreation(etat, panneau && 'creation' in panneau ? panneau.creation : null, rangees),
-    ...(panneau && 'compendium' in panneau ? {
-      ...zonesDeConsultation(panneau.compendium.session),
-      'compendium.gestes': fermetureDuCompendium('fermer'),
-    } : {}),
+    ...(panneau && 'compendium' in panneau ? zonesDuPanneauDuCompendium(panneau.compendium.session) : {}),
     ...zonesDeLaPartie(etat, roster, campagnes),
   };
 }
@@ -266,6 +263,9 @@ function deQuiNeSeLitPas(etat: Jeu, l: LigneDuJournal): boolean {
   return !qui || (isInanimate(qui) && !isVehicle(qui));
 }
 
+/** L'entrée `e` dit-elle une prose de donnée ou de campagne ? */
+const estUneProse = (e: EntreeDuJournal): boolean => e.sorte === 'narration' || (e.sorte === 'donnee' && e.detail?.nature === 'prose');
+
 /** Les lignes que le journal ajoute, numérotées à la suite des `avant` lignes déjà écrites : une par événement, son
  *  ton dit ce qu'il pèse ; les sous-lignes d'un événement (`detail`) vont au détail de la ligne qui les précède dans
  *  l'appel, montré à la demande, comme les tirages d'une entrée (`detailDeLEntree`) et les chiffres d'un dé dit en bref (`deEnBref`) ; le début d'un round, à son rang
@@ -291,6 +291,7 @@ export function lignesDuJournal(etat: Jeu & { readonly catalogue?: Catalogue }, 
     return [...lignes, ...date, {
       ...ligne(id, bref ?? texte, l.de === 'journal' ? 'neutre' : tonDeLEvenement(etat, l.evenement), bref === null ? proseDeLaRangee(entree) ?? detailDeLEntree(entree) : texte),
       ...(horsDuRecit(etat, entree) ? { horsRecit: true as const } : {}),
+      ...(estUneProse(entree) ? { markdown: true as const } : {}),
     }];
   }, []);
   return { lignes, jour };

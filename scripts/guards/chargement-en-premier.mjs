@@ -26,7 +26,9 @@ import { availableParallelism, tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { COUCHES, dossierDe } from './lib/couches.mjs'
-import { TRAVAIL, depotDe, listerImage } from './lib/gitPorte.mjs'
+import { TRAVAIL } from './lib/git/reperes.mjs'
+import { depotDe } from './lib/gitPorte.mjs'
+import { listerImage } from './lib/git/images.mjs'
 import { porteDeTousLesProjets } from './lib/porteDesProjets.mjs'
 import { spawnBorne } from './lib/processusBorne.mjs'
 import { MARQUE_DES_SEULS, MARQUE_DE_VERDICT } from './lib/chargementDUnModule.mjs'
@@ -49,7 +51,7 @@ const borneDEnsemble = (n) => 90_000 + 250 * n
 const TRAVAILLEUR = fileURLToPath(new URL('./lib/chargementDUnModule.mjs', import.meta.url))
 
 /** Le worker charge tous les scripts des zones de `src`. Hors de `src`, un affichage mêle
- *  ses modules TypeScript à des pilotes CLI et des maquettes JavaScript exécutés dans
+ *  ses modules TypeScript à des pilotes CLI exécutés dans
  *  leur propre environnement. Seuls ses modules TypeScript sont des entrées de ce worker.
  *  Instruments, kits et déclarations sont hors du chargement. */
 export const estModuleACharger = (rel) =>

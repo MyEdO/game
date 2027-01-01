@@ -14,18 +14,20 @@ import { critiqueLu } from '../engine/shipCritical.testkit';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { vehiculeDuLivreDeTest } from './navireDuLivreDeTest.testkit';
-import { emptyScene } from './monde/scene';
 import { avecLaPosition } from './compagnies';
-import { baseHoursPerDay, refusDeDepart } from './travelFlow';
+import { baseHoursPerDay } from './devisDeTrajet';
+import { refusDeDepart } from './travelFlow';
 import { mDeCroisiere, refusDAppareiller } from './voyageEnMer/croisiere';
-import { propulsionEnJeu } from './shipCrew';
+import { propulsionEnJeu } from './conseilDeBord';
 import { shipManeuverParams } from './shipManeuver';
 import { voyageEnVue } from './voyageEnVue';
 import { seedBattleRng } from './battleRng';
 import type { MapRoute, WorldMap } from './worldMap';
-import { buildRiverDayCascade, buildRiverPlan, continueRiverDayAfterCascade } from './riverVoyageFlow';
+import { buildRiverDayCascade, continueRiverDayAfterCascade } from './riverVoyageFlow';
+import { buildRiverPlan } from './etatDeLaDescente';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
 import { garanti } from '../lib/garanti';
+import { emptyScene } from './monde/sceneNeuve';
 
 const NACELLE = 'nacelle-de-fixture';
 const CANAL = 'canal-de-fixture';
@@ -147,7 +149,7 @@ describe('un véhicule à voie et propulsions inédites', () => {
 describe('au fleuve, la descente suit la propulsion en vigueur', () => {
   /** La journée de descente de la pirogue sous `criticals`, sa cascade close sans jet. */
   const journee = (criticals: string[]) => {
-    const route = { id: 'r2', a: { id: lieuDeTest('A') }, b: { id: lieuDeTest('B') }, km: 5000, modes: [PIROGUE], voie: { id: RIVIERE }, inns: true, perilDie: 0 } as unknown as MapRoute;
+    const route = { id: 'r2', a: { id: lieuDeTest('A') }, b: { id: lieuDeTest('B') }, km: 5000, modes: [PIROGUE], voie: { id: RIVIERE }, aval: { id: lieuDeTest('B') }, courantNegligeable: true, inns: true, perilDie: 0 } as unknown as MapRoute;
     banc.setState({
       party: get().party.map((h, i) => (i ? h : { ...h, skills: [
         ...h.skills.filter((s) => s.id !== 'escalade' && s.id !== 'athletisme'),

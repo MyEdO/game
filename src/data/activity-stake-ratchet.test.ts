@@ -6,16 +6,15 @@
  *  - une Activité qui LANCE porte son enjeu ;
  *  - une Activité SANS Test n'en porte AUCUN (pas de zone d'enjeu muette au pied du volet).
  */
+import { texteDeLEnjeu } from './schemas/catalogue/enjeux';
 import { EMPTY_FLOW } from '../engine/flowCore';
+import { resolveStake } from './schemas/catalogue/enjeuDeCascade';
 import { describe, it, expect } from 'vitest';
 import { activityRolls } from '../engine/activities';
 import { ACTIVITIES } from './index';
 import { rangeesDesSites } from './schemas/catalogue/sites';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
-import {
-  resolveStake, activityStakeRef, hasActivityStake,
-  regles, skills, symptoms, etats, talents, qualities, spells, characteristics, psychologies,
-} from './index';
+import { activityStakeRef, regles, skills, symptoms, etats, talents, qualities, spells, characteristics, psychologies } from './index';
 
 /** Les Activités dont une règle porte les Tests : l'issue qu'elle désigne, et la règle. ADE II 21 l.102-115 */
 const ISSUES_DE_REGLE = new Map(regles.flatMap((r) => (r.creationDArtefact ? [[r.creationDArtefact.produitFini.id as string, r.id] as const] : [])));
@@ -44,7 +43,7 @@ describe('une Activité à JET dit son ENJEU (#1117 L3)', () => {
     };
     const morts: string[] = [];
     for (const a of ACTIVITIES.filter((x) => x.stake)) {
-      const r = resolveStake(activityStakeRef(a.id));
+      const r = resolveStake(activityStakeRef(a.id), catalogueDuProcessus());
       expect(r.text, `${a.id} : enjeu vide`).not.toBe('');
       const rule = r.rule!;
       if (!(FOYERS[rule.category] ?? []).some((x) => x.id === rule.id)) morts.push(`${a.id} → ${rule.category}:${rule.id}`);
@@ -70,8 +69,8 @@ describe('une Activité à JET dit son ENJEU (#1117 L3)', () => {
   });
 
   it('FAIL-CLOSED : la porte refuse une Activité sans enjeu et un id inconnu', () => {
-    expect(hasActivityStake('recuperer')).toBe(false); // Activité SANS Test (EDOC 053 l.50)
-    expect(hasActivityStake('revenus')).toBe(true);
+    expect(!!texteDeLEnjeu({ dataset: 'activite', kind: 'recuperer' }, catalogueDuProcessus())).toBe(false); // Activité SANS Test (EDOC 053 l.50)
+    expect(!!texteDeLEnjeu({ dataset: 'activite', kind: 'revenus' }, catalogueDuProcessus())).toBe(true);
     expect(() => activityStakeRef('recuperer')).toThrow(/aucune entrée d'enjeu/);
     expect(() => activityStakeRef('id-qui-n-existe-pas')).toThrow(/aucune entrée d'enjeu/);
   });
@@ -94,7 +93,7 @@ it('le catalogue fournit des issues ordonnées, le lecteur texte conserve chacun
     if (!a.stake || a.stakeForm !== 'descripteur') continue;
     expect(Array.isArray(a.stake), a.id).toBe(true);
     if (typeof a.stake === 'string') continue;
-    expect(resolveStake(activityStakeRef(a.id)).text, a.id).toBe(
+    expect(resolveStake(activityStakeRef(a.id), catalogueDuProcessus()).text, a.id).toBe(
       a.stake.map(({ titre, effet }) => titre ? titre + ' : ' + effet : effet).join('\n'));
   }
 });

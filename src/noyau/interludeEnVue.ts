@@ -7,21 +7,23 @@
  * banque et leur retrait. Lecteur PUR de données : coûts, bourses et montants en nombres et en `Money`, que l'hôte
  * compose (`Projection.interlude`).
  */
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { effetDeLActivite } from '../engine/effetsDActivite';
-import type { RaisonDuRefus } from '../engine/journal';
+import { surFichesFigees } from '../engine/fichesFigees';
 import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { catalogueDu } from '../engine/catalogueDu';
 import type { GesteDuNoyau } from './actionsDuNoyau';
 import type { Combatant } from '../engine/types';
-import { bankPayout, type GenreDeDepot } from '../engine/activities';
+import { bankPayout, type GenreDeDepot } from '../engine/apprentissage';
 import { activitesDeLaBete } from '../engine/traits/dispatch';
 import { bourseOf } from '../engine/bourse';
 import { formatMoney, fromBrass, PA_PER_SC, toBrass, type Money } from '../engine/money';
 import { echoppesDInterlude } from './interlude/evenement';
 import { interludeCatalog } from './interlude/catalogue';
 import { type BankDeposit } from './interlude/etat';
-import { armyMight, refusDePrepaDeBataille } from './massBattleFlow';
+import { armyMight } from './chocDeBataille';
+import { refusDePrepaDeBataille } from './massBattleFlow';
 import { activiteDeLEdition, activiteDuVerbe } from './verdictsDInterlude/accueil';
 import { devisDeCloture } from './verdictsDInterlude/cloture';
 import { devisDeDepot } from './verdictsDInterlude/banque';
@@ -32,7 +34,8 @@ import { refusDeCommande } from './verdictsDInterlude/commande';
 import { refusDeRetrait } from './verdictsDInterlude/apprentissage';
 import { articlesACommander } from './verdictsDInterlude/inventions';
 import { type EtatDInterlude } from './verdictsDInterlude/etat';
-import { COUTS_DE_L_INTERLUDE, reglageDuChoixDeFenetre, type CoutDeLaValeur } from './choixDeFenetre';
+import { COUTS_DE_L_INTERLUDE, reglageDuChoixDeFenetre } from './choixDeFenetre';
+import { type CoutDeLaValeur } from './vocabulaireDesChoix';
 import { CHOIX_DES_FENETRES, VERBE_DE_CHOIX, type AxeDe } from './choixDesFenetres';
 import { fenetreDuJeu } from './combatAuto';
 import { refusDeDecisionDeGroupe } from './netOwnership';
@@ -256,11 +259,11 @@ function participantEnVue(s: Jeu & Partial<CatalogueDeLaPartie>, itl: InterludeO
   const familier = h !== maitre, bete = familier || activitesDeLaBete(h, cat) !== undefined;
   const offertes = familier ? (st.modificateurs ?? []).filter((m) => m.op === 'activiteOfferte').length : 0;
   const composee = st.composition?.activite ? entreeDe('activities', st.composition.activite, cat) : undefined;
-  return {
+  return surFichesFigees(s.party, () => ({
     id: h.id, nom: garanti(nomEnVue(s, h.id), h.id, 'héros de l’interlude'), restantes: st.left + offertes, recues: st.granted + (familier ? offertes + (st.activitesPrises ?? []).length : 0), px: h.xp ?? 0, bourse: bourseOf(maitre), evenement: st.evenement ? evenementDe(st.evenement.tableId, st.evenement.roll, cat) : null,
     composee: composee ? { id: composee.id, libelle: composee.label, icone: composee.icon, enjeu: composee.stake ? texteDesIssues(composee.stake) : null } : null,
     composition: compositionDuHeros(s, h, AXES_DE_COMPOSITION), pratiquer: pratiqueDuHeros(s, h), activites: bete ? [] : activitesDuHeros(s, h), depot: bete || estDetenu(s, h.id) || !regleActive('operations-bancaires', cat) ? null : depotDuHeros(s, h),
-  };
+  }));
 }
 
 /** Le participant `id` de l'interlude ouvert ; `null` hors interlude, ou s'il n'y pratique pas. */
@@ -271,8 +274,11 @@ export function participantDeLInterlude(s: Jeu & Partial<CatalogueDeLaPartie>, i
 
 /** La pratique de l'Activité que compose le participant `id` (`null` : il n'en compose aucune) et, tant qu'elle est fermée, les choix qui la précisent. LDB 23 l.5 */
 export function precisionsDuParticipant(s: Jeu & Partial<CatalogueDeLaPartie>, id: string): { pratiquer: GesteDInterlude | null; choix: ChoixDInterlude[] } {
-  const h = garanti(porteurParId(s, id), id, 'participant de l’interlude'), pratiquer = pratiqueDuHeros(s, h);
-  return { pratiquer, choix: pratiquer?.refus ? compositionDuHeros(s, h, AXES_DE_PRECISION) : [] };
+  const h = garanti(porteurParId(s, id), id, 'participant de l’interlude');
+  return surFichesFigees(s.party, () => {
+    const pratiquer = pratiqueDuHeros(s, h);
+    return { pratiquer, choix: pratiquer?.refus ? compositionDuHeros(s, h, AXES_DE_PRECISION) : [] };
+  });
 }
 
 /** L'interlude qui tient la main (`fenetreDuJeu`) ; `null` hors interlude, ou quand une autre fenêtre tient la main (le

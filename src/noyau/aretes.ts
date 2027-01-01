@@ -19,7 +19,8 @@
  * réponse que la navigation d'exploration (`exploreNav.ts`) ; aucun contrôleur, aucun accès.
  */
 import { t, type MsgKey } from '../i18n';
-import { escaladeDuPas, heightAt, edgeOf, isWalkable, type Scene, type WallSide } from './monde/scene';
+import { escaladeDuPas } from './monde/escalade';
+import { heightAt, edgeOf, isWalkable, type Scene, type WallSide } from './monde/scene';
 import { memoByRef, memoByRefDeps } from './monde/sceneMemo';
 import { aretesA, cleArete } from './monde/wallIndex';
 import { mouvementDeLEnjambee, mouvementDEscalade, planFranchissement, type CorpsQuiTombe } from './fallMove';

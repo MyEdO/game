@@ -6,7 +6,7 @@ import { fenetreADessiner } from '../hote/gestes';
 import { appliquerLIntentionDUnSiege } from './intentionsDeSiege';
 import { TOUT_RESOUDRE } from './combatAuto';
 import { cleDuGeste, modalOwnerOf } from './modalArbiter';
-import type { RaisonDuRefus } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { garanti } from '../lib/garanti';
 import { frapperLaPorte, porteFrappee } from './porteAEnfoncer.testkit';
 import { herosDeScenario } from '../scenes/test-scenarios/_heros';
@@ -101,6 +101,17 @@ describe('Enfoncer une porte à plusieurs (objet BE/B, jets indépendants)', () 
     // Coups faibles (comme Gerhardt : DR −2 + BF 4 = 2 < BE 8 → 0).
     frapperLaPorte(banc, -2);
     expect(porteFrappee(banc.getState())).toMatchObject({ doorB: 5, rangees: [{ result: null }, { result: null }] }); // 0 dégât → Blessures inchangées, nouveau Round
+  });
+
+  it('un objet à tant de Rounds n’est plus frappé au-delà, et garde son drapeau baissé s’il tient (NDS 06 l.133)', () => {
+    const [a, b] = heroes();
+    const frapperEnUnRound = (dr: number) => {
+      banc.setState({ flags: {} });
+      banc.getState().enfoncerLaPorte({ label: 'Statue', doorBE: 5, doorB: 5, rounds: 1, heroIds: [a.id, b.id], flag: 'brisee' });
+      frapperLaPorte(banc, dr);
+      return [porteFrappee(banc.getState()), !!banc.getState().flags.brisee];
+    };
+    expect([frapperEnUnRound(1), frapperEnUnRound(6)]).toEqual([[null, false], [null, true]]);
   });
 
   it('Résilience garantit un coup ; chaque héros dépense SES propres ressources', () => {

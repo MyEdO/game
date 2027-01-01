@@ -1,3 +1,5 @@
+import { seNavigue } from '../bateauDuVoyage';
+import { etapesDuJour } from '../etapesDuJour';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { cielSubiPar } from '../meteoDuLieu';
 import type { Get, Set } from '../flowTypes';
@@ -13,22 +15,14 @@ import { reclame } from '../griefs';
 import { compagnieParId, enLice, hommesDebout, membresDebout } from '../compagnies';
 import { estTenueParUnSiege } from '../sieges';
 import { joueSesRencontresDuJour, rencontresDuJour } from '../rencontresDeVoyage';
-import {
-  designeLaRoute,
-  designeLeLieu,
-  enVille,
-  routeEnMer,
-  type MapRoute,
-} from '../worldMap';
-import { seNavigue } from '../bateauDuVoyage';
-import { baseHoursPerDay } from '../travelFlow';
-import { etapesDuJour } from '../etapesDuJour';
+import { designeLaRoute, designeLeLieu, enVille, type MapRoute, routeEnMer } from '../worldMap';
+import { baseHoursPerDay } from '../devisDeTrajet';
 import { fatigueSesVoyageurs, marcheursDe, minuteDeMarche, seuilDEtape, seuilPasse, trajetDEtape, tranchesFinissantEntre } from '../voyageursDuTrajet';
 import type { TrancheDeMarche } from '../voyageursDuTrajet';
 import { garanti } from '../../lib/garanti';
 import { applyTravelFatigue, heuresMarchees, partFaite } from '../../engine/travel';
 import { idDansLaSequence, openSequence } from '../rollSeam';
-import { etapeDeMarcheForcee } from '../restFlow';
+import { etapeDeMarcheForcee } from '../camp';
 import { nightBands } from '../nightBands';
 import { touchActors } from '../combatOrParty';
 import { sequenceEnAttente } from '../effets/suites';
@@ -274,6 +268,7 @@ function croisement(a: TrajetDuTour, b: TrajetDuTour, fin: number): number | nul
 export const finDuTour = (s: Jeu & Partial<CatalogueDeLaPartie>): number => s.tourDeCampagne!.debut + dureeDuTour(s.reglageDuTour!, catalogueDu(s));
 
 
+
 /** Les tranches non jugées (rang au moins `tranchesJugees`) du trajet de la compagnie `id` au tour de `s`, dans un
  *  mode qui fatigue (`fatigueSesVoyageurs`) ou à rencontres du jour (`joueSesRencontresDuJour`), qui finissent dans ]`debut`, `fin`] ; aucune sans trajet. PUR. */
 function tranchesAJuger(s: Jeu & Partial<CatalogueDeLaPartie>, id: IdDeCompagnie, debut: number, fin: number): TrancheDeMarche[] {
@@ -295,8 +290,8 @@ export function jugerLaMarche(get: Get, set: Set, id: IdDeCompagnie): void {
   const base = baseHoursPerDay(s.worldMap);
   const trajet = s.tourDeCampagne!.trajets[id]!;
   const route = joueSesRencontresDuJour(s, { compagnie: id }) ? s.worldMap?.routes.find((r) => r.id === trajet.route) : undefined;
-  for (const { heures } of tranches) {
-    const rencontres = route ? rencontresDuJour(get, { compagnie: id }, route, idDansLaSequence(get, 'route-peripetie', 'test')) : [];
+  for (const { rang, heures } of tranches) {
+    const rencontres = route ? rencontresDuJour(get, { compagnie: id }, rang, route, idDansLaSequence(get, 'route-peripetie', 'test')) : [];
     if (rencontres.length) openSequence(get, set, { title: t('tf.titreDuJour'), purpose: 'test', steps: rencontres });
     const { catalogue } = get();
     if (!fatigueSesVoyageurs(trajet.mode, catalogue)) continue;

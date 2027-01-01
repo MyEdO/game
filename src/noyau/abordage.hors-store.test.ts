@@ -24,7 +24,7 @@ import { sceneEnJeu } from './lisiere';
 import { pontsAuContact, provenanceDesNavires, type PoseDemandee } from './planDeNavire';
 import { deplacerLeNavire } from './monde/sceneInstance';
 import { aretesA } from './monde/wallIndex';
-import { climbTraverseFor, reachable, tileKey, type Pt } from './monde/path';
+import { reachable, traverseeDe, tileKey, type Pt } from './monde/path';
 import { casesDeLArete, setStructureDown, structureIsDown, type Scene, type SceneEntity } from './monde/scene';
 import { mouvementDeLaChute, planFranchissement } from './fallMove';
 import { sceneMetresPerTile } from '../geometry/grid';
@@ -38,7 +38,7 @@ import { attackEnv } from './combat/environnement';
 import { runEnemyAI } from './combat/tourDeLIA';
 import type { Get } from './flowTypes';
 import { montantDe, type Combatant, type Weapon } from '../engine/types';
-import { COND, poserLEtat } from '../engine/conditions';
+import { poserLEtat } from '../engine/poseDesEtats';
 import { decorBoiteDeTest } from './monde/sceneCatalogue.testkit';
 import { idDeFixture } from '../data/idDeFixture.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
@@ -48,6 +48,7 @@ import { resetSceneRegistry } from './monde/registreDesScenes';
 import { createHero } from '../engine/character';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { sauverLeBanc, chargerSurLeBanc } from './persistance/save.testkit';
+import { COND } from '../engine/etatsNommes';
 
 /** Une barge du livre de test au pont principal à 1,95 m, plus d'un pas au-dessus de celui de `BARGE` (0,8 m). */
 const HAUTE = 'barge-haute-du-livre-de-test';
@@ -348,7 +349,7 @@ describe('un pont bas de la couche 0 contre un pont haut de la couche 1, 1,95 m 
   });
 
   it('un Grimpant passe d’un pas normal (LDB 85 l.160-162)', () => {
-    const traverse = climbTraverseFor([{ id: 'grimpant' }], CAT);
+    const traverse = traverseeDe({ traits: [{ id: 'grimpant' }] } as Combatant, false, CAT);
     expect(reachable(scene, BAS0, 1, { blocked: new Set(), traverse }, CAT).get('7,6,1')).toBe(1);
     expect(reachable(scene, HAUT, 1, { blocked: new Set(), traverse }, CAT).get(tileKey(BAS0.x, BAS0.y, BAS0.z))).toBe(1);
     expect(reachable(scene, BAS0, 1, { blocked: new Set() }, CAT).has('7,6,1')).toBe(false);
@@ -410,7 +411,7 @@ describe.each([
   });
 
   it('un Grimpant passe d’un pas normal (LDB 85 l.160-162)', () => {
-    const traverse = climbTraverseFor([{ id: 'grimpant' }], CAT);
+    const traverse = traverseeDe({ traits: [{ id: 'grimpant' }] } as Combatant, false, CAT);
     expect(reachable(scene, BAS, 1, { blocked: new Set(), traverse }, CAT).get('7,6,1')).toBe(1);
     expect(reachable(scene, HAUT, 1, { blocked: new Set(), traverse }, CAT).get('7,5,1')).toBe(1);
     expect(reachable(scene, BAS, 1, { blocked: new Set() }, CAT).has('7,6,1')).toBe(false);

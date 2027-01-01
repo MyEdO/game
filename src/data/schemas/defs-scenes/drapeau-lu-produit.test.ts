@@ -7,7 +7,7 @@
  * ABSOLUE : aucun stock, aucune exemption — la garde NOMME ses sites.
  */
 import { describe, it, expect } from 'vitest';
-import { parseProject } from '../../../noyau/worldMap';
+import { parseProject } from '../../../noyau/documentDeProjet';
 import paquetDeTest from '../../../scenes/fixtures/paquet-de-test.json';
 import { declaresNonProduits, lusSansProducteur } from './lectureEtProduction.testkit';
 import type { PaquetASites } from './sites-de-paquet';
@@ -77,6 +77,12 @@ describe('#2219 · #2539 — chaque site lecteur est lu, chaque site producteur 
     const p = jouet();
     actionDe(p).etapes.push({ kind: 'effet', effet: { type: 'designerHeros', etat: 'sosie' } }, { kind: 'effet', effet: { type: 'poserEtat', etat: 'issue', value: 'v' } });
     expect(lusSansProducteur(p).filter((l) => / : (état|valeur) /.test(l))).toEqual([]);
+  });
+
+  it('`forceDoor` produit le drapeau de l’objet qui cède', () => {
+    const p = jouet();
+    actionDe(p).etapes.push({ kind: 'effet', effet: { type: 'forceDoor', label: 'La porte', doorBE: 5, doorB: 5, flag: 'porte' } });
+    expect(lusSansProducteur(p).filter((l) => l.endsWith('drapeau porte'))).toEqual([]);
   });
 
   it('une valeur comparée que nul `poserEtat` ne pose est nommée, même si l’état est produit', () => {

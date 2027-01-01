@@ -12,6 +12,7 @@ import {
   coeurDeLaPartie,
   collectionDuCatalogue,
   entreeDe,
+  estPropose,
   entreeDeLEdition,
   regle,
   type Catalogue,
@@ -29,7 +30,7 @@ import { groupesDe, groupMatch } from './groups';
 import { sortsDisponibles, sortsOublies, sortsOuverts } from './sortsDuPnj';
 import { activeLoadout, deuxMainsUtilisables } from './items/lots';
 import { canauxDuDomaine } from './items/gabarit';
-import type { RaisonDuRefus } from './journal';
+import type { RaisonDuRefus } from './raisonsDuRefus';
 import { carrieresAtteintes } from './advancement';
 import { slotCovers, talentSlotsUpTo } from './careerSlots';
 import { entreesDeNiveau } from '../data/schemas/catalogue/porteurs';
@@ -46,6 +47,7 @@ type Apprentissage = NonNullable<NonNullable<EntreeDuDataset<'talents'>['combat'
 /** Un nombre, ou le Bonus d'une Caractéristique du lanceur, au moins 1. LDB 10 l.679-685, l.711 */
 export type NombreOuBonus = Apprentissage['offerts'];
 
+/** Un Talent qui fait de son porteur un lanceur de sorts, avec sa famille de lancement. */
 export interface CasterTalent {
   kind: CastingKind;
   /** Domaine (Feu, Ombres, Nécromancie…) ou Culte (Sigmar…), si spécialisé. */
@@ -459,6 +461,7 @@ export interface ApprentissageDuSort { domaine?: string; maitre?: MaitreDesSorts
  *  n'apprend que de son `maitre`, ou rien quand elle est à zéro. VDM 82 l.104, l.110 */
 export type VerdictApprentissage = 'dejaConnu' | 'nonEligible' | 'horsDuMaitre' | 'eligible';
 
+/** Le verdict de `c` devant le Sort `spell` (`VerdictApprentissage`). */
 export function verdictApprentissage(c: Combatant, spell: SpellData, cat: Catalogue = catalogueDuProcessus(), { domaine, maitre }: ApprentissageDuSort = {}): VerdictApprentissage {
   const offerts = domainesOuRetenir(c, spell, cat);
   if (c.spells?.includes(spell.id) && (domaine === undefined || !offerts.length || domainesRetenus(c, spell.id).includes(domaine))) return 'dejaConnu';
@@ -538,9 +541,9 @@ export function prixSansTalent(c: Combatant, spell: SpellData, connus: readonly 
 export interface SortApprenable { spell: SpellData; domaine?: string; cost: number }
 
 /** Tous les sorts apprenables MAINTENANT par le héros, une fois par Domaine où il peut les retenir, de son `maitre` s'il
- *  les tient de lui, avec leur coût. */
+ *  les tient de lui, avec leur coût ; aucun d'un livre écarté (`estPropose`). */
 export function learnableSpells(c: Combatant, cat: Catalogue = catalogueDuProcessus(), maitre?: MaitreDesSorts): SortApprenable[] {
-  return surFichesFigees([c], () => collectionDuCatalogue('spells', cat).flatMap((spell) => {
+  return surFichesFigees([c], () => collectionDuCatalogue('spells', cat).filter((spell) => estPropose(spell, cat)).flatMap((spell) => {
     const domaines = domainesOuRetenir(c, spell, cat);
     return (domaines.length ? domaines : [undefined]).flatMap((domaine) => {
       const cost = spellCost(c, spell, cat, { domaine, maitre });
@@ -558,9 +561,10 @@ export const carriedGrimoire = (c: Combatant, sortId: string): ItemInstance | un
 /** Le nombre de Sorts qu'un grimoire contient. VDM 76 l.21 */
 const combienDeSorts = (cat: Catalogue): number => garanti(entreeDe('regles', 'lecture-au-grimoire', cat)?.sortsDuGrimoire, 'lecture-au-grimoire', 'Sorts d’un grimoire');
 
-/** Les Sorts du Domaine `domaine` qu'un grimoire peut contenir : d'Arcane à NI imprimé, hors Rituel. VDM 10 l.23 */
+/** Les Sorts du Domaine `domaine` qu'un grimoire peut contenir : d'Arcane à NI imprimé, hors Rituel, d'un livre proposé
+ *  (`estPropose`). VDM 10 l.23 */
 const sortsDeGrimoire = (domaine: string, cat: Catalogue): string[] => collectionDuCatalogue('spells', cat)
-  .filter((sp) => sp.famille === 'arcane' && !sp.ritual && sp.cn != null && arcaneDomainsOf(sp, cat)?.includes(domaine)).map((sp) => sp.id);
+  .filter((sp) => sp.famille === 'arcane' && !sp.ritual && sp.cn != null && estPropose(sp, cat) && arcaneDomainsOf(sp, cat)?.includes(domaine)).map((sp) => sp.id);
 
 /** Les jets qui écrivent un grimoire. VDM 76 l.21-29 */
 export type ChampDuGrimoire = 'grimoire' | 'rituel' | 'domaine' | `ecrit${number}`;
@@ -590,7 +594,7 @@ function sortsTires(domaine: string, lancer: LancerDuGrimoire, cat: Catalogue): 
 /** Le contenu d'un grimoire sans auteur connu : un Rituel (`grimoire-rituel-pourcent`), sinon des Sorts d'un Domaine à
  *  Vent ; `undefined` tant qu'un jet manque. VDM 76 l.21-29 ; VDM 10 l.23 */
 function contenuDeGrimoire(lancer: LancerDuGrimoire, cat: Catalogue): string[] | undefined {
-  const rituels = collectionDuCatalogue('spells', cat).filter((sp) => sp.ritual && sp.cn != null).map((sp) => sp.id);
+  const rituels = collectionDuCatalogue('spells', cat).filter((sp) => sp.ritual && sp.cn != null && estPropose(sp, cat)).map((sp) => sp.id);
   const jet = lancer('grimoire', { n: 1, sides: 100 });
   if (jet === undefined) return undefined;
   if (jet <= regle('grimoire-rituel-pourcent', cat) && rituels.length) {

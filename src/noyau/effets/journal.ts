@@ -4,11 +4,14 @@ import type { CascadeTableDone, PendingCascade } from '../pendings/cascade';
 import type { RevealEntry } from '../pendings/critique';
 import { revealToStep } from '../revealStep';
 import type { FaitApplique } from '../../engine/faits';
-import { pushStep, sequenceDuPiloteAContexteHorsCombat, sequenceDuPiloteImmediat, ouvrirAuSlotLibre } from '../cascade';
+import { pushStep, sequenceDuPiloteAContexteHorsCombat } from '../cascade';
+import { sequenceDuPiloteImmediat } from '../sequenceOuverte';
+import { ouvrirAuSlotLibre } from '../piloteDeCascade';
 import type { BuiltCascadeStep } from '../stepBrand';
 import { ev } from '../combatLog';
 import type { CombatEvent } from '../combatLog';
 import type { EntreeDuJournal } from '../../engine/journal';
+import { refermer } from '../stateFields';
 
 // Effets de scène/campagne (`Effect[]`) appliqués par le store : le grand `applyEffects`
 // (setFlag/journal/dons/transitions/tests/soins…) + la brique de butin ATTRIBUABLE
@@ -63,7 +66,7 @@ export function pushReveal(
 export function drainPendingLog(get: Get, set: SetFn): CombatEvent[] {
   const q = get().pendingLogQueue;
   if (!q.length) return [];
-  set({ pendingLogQueue: [] });
+  set(refermer('pendingLogQueue'));
   return q.map((e) => ev('detail', e.entree, e.cid));
 }
 

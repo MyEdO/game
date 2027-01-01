@@ -5,10 +5,11 @@
  */
 import { describe, expect, it } from 'vitest';
 import { emptyNarratif } from '../monde/campaignNarratif';
-import { emptyScene } from '../monde/scene';
 import { emptyWorldMap, type WorldMap } from '../worldMap';
-import { cadreDeLaSession, editer, ouvrirLEdition, projetEdite, type GesteDEdition, type SessionDEdition } from './session';
-import { choixDuChamp, formeDuPorteur, type ProjetDEdition } from '../sceneEditLecture';
+import { cadreDeLaSession, ouvrirLEdition, projetEdite, type GesteDEdition, type SessionDEdition } from './session';
+import { editer } from './gestes';
+import { choixDuChamp, formeDuPorteur } from '../porteursDuProjet';
+import { type ProjetDEdition } from '../sceneEditLecture';
 import { COTE_D_UNE_VILLE } from '../worldMapEdit';
 import { lieuDeTest, regionDeTest } from '../../engine/lieuDeTest.testkit';
 import { planDuCadre } from '../carteEnVue';
@@ -17,6 +18,7 @@ import { outilDuDecor } from './pointeur';
 import { GUILDE, bibliothequeAvecLesFactions } from '../../engine/factionsDeTest.testkit';
 import { FORET, PRAIRIE, bibliothequeAvecLesMilieux } from '../../engine/milieuxDeTest.testkit';
 import { EMPIRE, JUNGLE, avecLesProfils } from '../../engine/profilsDeVoyageDeTest.testkit';
+import { emptyScene } from '../monde/sceneNeuve';
 
 const jouer = (s: SessionDEdition, ...gestes: GesteDEdition[]) => gestes.reduce(editer, s);
 
@@ -111,11 +113,15 @@ describe('les régions de la carte à l’éditeur (MyEdO/game#5490)', () => {
     ]);
   });
 
-  it('« Retirer le contour » le retire, la région gardée ; supprimer la région efface la région des lieux et des routes', () => {
+  it('« Retirer le contour » le retire, la région gardée ; supprimer la région rend ses lieux et ses routes à sa parente, puis à aucune', () => {
     const sansContour = jouer(POSEE, { geste: 'selectionner', porteur: { sorte: 'region', id: 'region-1' } }, valeur('region', 'region-1', ['contour']));
     expect(carte(sansContour).regions![1]).toEqual({ id: 'region-1', label: 'Nouvelle région', parent: { id: 'region-0' }, tenant: { faction: { id: GUILDE } } });
     const retiree = jouer(sansContour, { geste: 'supprimer' });
-    expect([carte(retiree).regions, carte(retiree).places, carte(retiree).routes, retiree.sel]).toEqual([[{ id: 'region-0', label: 'Nouvelle région' }], CARTE.places, CARTE.routes, null]);
+    const province = { region: { id: 'region-0' } }, [x, y] = CARTE.places;
+    expect([carte(retiree).regions, carte(retiree).places, carte(retiree).routes, retiree.sel])
+      .toEqual([[{ id: 'region-0', label: 'Nouvelle région' }], [{ ...x, ...province }, y], CARTE.routes.map((r) => ({ ...r, ...province })), null]);
+    const videe = jouer(retiree, { geste: 'selectionner', porteur: { sorte: 'region', id: 'region-0' } }, { geste: 'supprimer' });
+    expect([carte(videe).regions, carte(videe).places, carte(videe).routes]).toEqual([undefined, CARTE.places, CARTE.routes]);
   });
 
   it('l’inspecteur pose les milieux d’une région et leur provenance, les modifie et les retire (MyEdO/game#5491)', () => {

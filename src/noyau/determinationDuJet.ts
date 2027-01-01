@@ -6,7 +6,7 @@
  * `reglages.ts`).
  */
 import { choixDu } from './noeudDeChoix';
-import type { RaisonDuRefus } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import type { Jeu } from './etat';
 import type { BatchParticipant, CascadeStep } from './pendings/cascade';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
@@ -17,7 +17,8 @@ import type { IdDeCombattant } from './designations';
 import { fenetreDuJeu } from './combatAuto';
 import { bandeCourante, testDeSceneDe } from './rollFlowSpecs';
 import { actorIn } from './monde/combatants';
-import { poseDeterminationCanceller, refusDeDetermination } from '../engine/conditions';
+import { poseDeterminationCanceller } from '../engine/conditions';
+import { refusDeDetermination } from '../engine/porteeDUnTest';
 import { passifsPosesSur } from '../engine/suspension';
 import { testValue } from '../engine/skills';
 import { avecModificateur, cibleDe, clampTarget, contexteDuJet, sansCibleMesuree } from '../engine/tests';
@@ -87,7 +88,7 @@ export function testEtenduSansCritiques(s: Jeu & Partial<CatalogueDeLaPartie>, p
   if (!teste || 'puissance' in teste || target === undefined) return null;
   const cat = catalogueDu(s);
   const libre = structuredClone(porteur);
-  poseDeterminationCanceller(libre, { scale: 'rounds', left: 1 }, porteur.label, [], cat);
+  poseDeterminationCanceller(libre, [], cat);
   const cible = cibleDe({ ...ligne, target });
   const jet: JetDUneFiche = { teste, ...contexteDuJet(ligne) };
   const lue = (c: Combatant) => ({ valeur: testValue(c, teste, undefined, cat), dr: apportsDuPorteur(s, jet, c, cible).dr });

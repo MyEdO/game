@@ -2,6 +2,7 @@
  * Au déplacement libre (#7456), la Ligne de Vue, le couvert, les zones, la Dispersion et ce que le groupe voit se lisent au
  * bâti, en formes exactes. LDB 13 l.114 ; LDB 14 l.72-86, l.140-149 ; LDB 48 l.284 ; LDB 85 l.331
  */
+import { positionPosee } from './monde/poseDuCorps';
 import { describe, expect, it } from 'vitest';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
@@ -13,14 +14,14 @@ import { MANQUE_DE_TEST } from '../engine/journal.testkit';
 import { scatter } from '../engine/scatter';
 import type { Combatant } from '../engine/types';
 import { echelleDe } from '../geometry/grid';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { ouvrirLeBanc } from './banc.testkit';
 import { seedBattleRng } from './battleRng';
 import { bus, EVT } from './bus';
 import { draineEtapes, poseSurDeNonTombe } from './cascade.testkit';
 import { applyAttackResult } from './combat/toucheDuCoup';
 import { applyZoneCrossings } from './combatPlacement';
-import type { BattleState } from './etat';
+import type { BattleState } from './etatDeBataille';
 import { moveEnv } from './monde/combatGeometry';
 import { bornesDeLaScene, espaceDeLaScene, pointDeChute } from './monde/espaceDeLaScene';
 import {
@@ -32,13 +33,14 @@ import {
   smokeZone,
 } from './monde/lineOfSight';
 import { baieDeLaPorte, cat, en, M, maison, villeDe } from '../scenes/fixtures/villeDEssai.testkit';
-import { basculerLaPorteBatie, emptyScene, type Scene, type SceneEntity } from './monde/scene';
-import { positionPosee } from './monde/poseDuCorps';
+import { basculerLaPorteBatie } from './monde/gestesDePorte';
+import { type Scene, type SceneEntity } from './monde/scene';
 import { casesCouvrent, casesDeLaZdE, clampZoneTiles, discTiles, wallTiles, zoneTraversee, type BattleZone } from './monde/zones';
 import { connaissanceDuGroupe, corpsEnVue } from './visionDuGroupe';
 import { surLOccupant, traverseeGardee } from './monde/zones.testkit';
 import { computeStateVisible, exploreAvec, type VisionInput } from './visionState';
 import { PASSE } from './laissezPasser.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 const libre = (s: Scene): Scene => ({ ...s, deplacement: 'libre', encounters: testScene().encounters });
 const bati = (...args: Parameters<typeof villeDe>) => libre(villeDe(...args));
@@ -243,7 +245,7 @@ describe('ce que voit le groupe', () => {
   const scene = bati([maison('m', M_10_20)]);
   const heros = (p: Lieu) => pose(scene, p, { id: 'h', camp: 'groupe' }), ennemi = pose(scene, en(15, 18), { id: 'e', camp: 'ennemis' });
   const etat = (p: Lieu, over: Partial<VisionInput> = {}) => ({
-    catalogue: cat, scene, battle: { combatants: [heros(p), ennemi], zones: [] } as unknown as BattleState, party: [heros(p)], meneurChoisi: null,
+    catalogue: cat, scene, battle: { combatants: [heros(p), ennemi], zones: [] } as unknown as BattleState, party: [heros(p)], meneurChoisi: null, facing: {},
     partyPos: en(p.x, p.y), gameTime: 12 * 60, lightLevel: 1, explored: {}, ...over,
   }) as VisionInput & { explored: Record<string, string[]> };
 

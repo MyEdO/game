@@ -10,7 +10,6 @@ import { makeRNG, type DiceSpec, type RNG } from './dice';
 import { opsAuxFaces } from './opsAuxDes.testkit';
 import { applyOps } from './ops';
 import { applyActiveEffect } from './effetsActifs';
-import { isValidFormula, formulaExpectation, type Formula } from './ops/formules';
 import { opSansObjet } from './ops/sansObjet';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { groupMatch, groupesDe } from './groups';
@@ -22,14 +21,10 @@ import { isUnarmed } from './items/arme';
 import { itemFromTrappingById } from './items/gabarit';
 import { itemFromGive } from './items/don';
 import { loadoutSetSlot } from './items/lots';
-import { effectiveChar, blessuresPosees } from './characteristics';
-import { blessuresDeBase, blessuresSurLeProfil, combattantDeTest, FICHE_DE_TEST } from './combattantDeTest.testkit';
+import { effectiveChar, blessuresPosees, poserLesBlessures } from './characteristics';
+import { blessuresDeBase, combattantDeTest } from './combattantDeTest.testkit';
 import { spellOps } from './flowCore';
-import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { catalogueDeTest, idDeFixtureSousCatalogue, REGLES_DES_FLUX, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import { jugerSousCatalogue } from '../data/schemas/catalogue/references';
-import { idDe } from '../data/schemas/grammaire/ref';
-import { RACINE_D_APPARENCE } from '../data/schemas/grammaire/sousListes';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { deFixe, desEnSuite } from './dice.testkit';
 import { opPsy } from './psych/opsPsy';
 import { ciblePsy } from './psych/ciblage';
@@ -37,288 +32,24 @@ import { entreeDeNarration } from './journal';
 import { faitsDe } from './faits';
 import { finDEffet } from './conditions';
 import { nomDe } from './nom';
-import { LIVRE_DE_LA_PSYCHOLOGIE } from './psychologieDeTest.testkit';
 import { issueDeMarge } from './issueDeTest';
 import { fixtureText } from '../i18n/fixtureText';
 import { opsAuxDes } from './opsAuxDes.testkit';
-import { valeurAuxDes, resolveFormula } from './formule';
-
-const source = { book: 'livre-de-base', page: 1 };
-const vide = catalogueDeTest({});
-const objet = (id: string) => idDeFixtureSousCatalogue('trapping', id, undefined, vide);
-const lame = objet('lame-des-ops');
-const armeDeuxMains = objet('arme-a-deux-mains-des-ops');
-const armeFixee = objet('arme-fixee-des-ops');
-const armeDerivee = objet('prothese-des-ops');
-const gantelet = objet('gantelet-des-ops');
-const provision = objet('provision-des-ops');
-const racineDeLame = { id: 'forme-de-la-lame-des-ops', type: 'apparences', label: 'Forme de la lame' } as const;
-const formeDeLame = jugerSousCatalogue(catalogueDeTest({ 'apparences.json': [racineDeLame] }),
-  () => idDe('apparence', RACINE_D_APPARENCE).parse(racineDeLame.id));
-const traitAccorde = idDeFixtureSousCatalogue('trait', 'trait-des-ops', undefined, vide);
-const traitDeGroupe = idDeFixtureSousCatalogue('trait', 'trait-du-groupe-des-ops', undefined, vide);
-const benediction = 'benediction-des-ops';
-const invocation = 'invocation-des-ops';
-
-type ObjetDeTest = NonNullable<LivreDeTest['trappings.json']>[number];
-const arme = (id: string, label: string, options: Partial<ObjetDeTest> = {}): ObjetDeTest => ({
-  id, label, type: 'trappings', accord: 'masculin', categorie: 'melee', subType: null, availability: null, price: null, qualities: [],
-  damage: { flat: 2, plusBF: true }, source, ...options,
-});
-const priereDeTest = (id: string, famille: 'beni' | 'invocation', mod: number): NonNullable<LivreDeTest['spells.json']>[number] => ({
-  id, type: 'spells', label: id, ecole: 'Prières de test', subType: null, famille, cn: null, range: null, target: null, duration: null, source,
-  effects: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'charMod', characteristic: 'capacite-de-combat', mod }] } },
-});
-const cat = catalogueDeTest({
-  ...LIVRE_DE_LA_PSYCHOLOGIE,
-  'groups.json': [...LIVRE_DE_LA_PSYCHOLOGIE['groups.json'],
-    { id: 'mort-vivant', type: 'groups', label: 'Mort-vivant du test' },
-    { id: 'demon', type: 'groups', label: 'Démon du test' },
-  ],
-  'etats.json': [
-    ...LIVRE_DE_LA_PSYCHOLOGIE['etats.json'],
-    ...['hemorragique', 'extenue', 'a-terre', 'inconscient', 'en-flammes', 'munition-logee'].map((id) => ({
-      id, type: 'etats' as const, label: id, marqueCouleur: '#808080', source,
-      ...(id === 'a-terre' || id === 'inconscient' ? { nonCumulable: true } : {}),
-      ...(id === 'munition-logee' && { blessureRetenueParPion: true as const }),
-    })),
-  ],
-  'traits.json': [
-    ...LIVRE_DE_LA_PSYCHOLOGIE['traits.json'],
-    { id: traitAccorde, type: 'traits', label: 'Trait à accorder', source },
-    { id: traitDeGroupe, type: 'traits', label: 'Trait qui accorde le groupe', source, capabilities: { grantGroups: ['demon'] } },
-    { id: 'nerveux', type: 'traits', label: 'Trait de la rangée', source },
-  ],
-  'apparences.json': [racineDeLame],
-  'trappings.json': [
-    arme(lame, 'Lame de test', { shape: { id: formeDeLame } }),
-    arme(armeDeuxMains, 'Arme à deux mains de test', { hands: 2 }),
-    arme(armeFixee, 'Arme fixée de test', { capabilities: { disarmImmune: true } }),
-    arme(armeDerivee, 'Prothèse de test', {
-      categorie: 'trapping', damage: null,
-      derivedWeapon: { label: 'Arme issue de la prothèse', type: 'melee', damage: { plusBF: false, flat: 1 }, reach: 'Très courte', qualities: [], hands: 1 },
-    }),
-    arme(gantelet, 'Gantelet de test', { capabilities: { preventForcedDrop: true } }),
-    arme(provision, 'Provision de test', { categorie: 'trapping', damage: null }),
-    arme('mains-nues', 'Mains nues de test', { unarmed: true, damage: { flat: 0, plusBF: true } }),
-    arme('fleche', 'Flèche de test', { categorie: 'ammunition', packSize: 12, damage: null }),
-  ],
-  'qualities.json': [{
-    id: 'perforante', type: 'qualities', label: 'Atout de perforation', polarite: 'atout', subType: 'arme', source,
-    passive: [{ op: 'armourPierce', amount: 2, bypass: 'nonMetal' }],
-  }],
-  'regles.json': [{
-    id: 'retenue-du-gantelet-verrouille', type: 'regles', label: 'Retenue de test', desc: '', source,
-    rangees: [{ id: 'retenue', label: 'Retenue de test', famille: 'circonstance', value: -15 }], roundsDeRetenue: 2,
-  }],
-  'spells.json': [priereDeTest(benediction, 'beni', 7), priereDeTest(invocation, 'invocation', 13)],
-});
-
-function hero(p: Partial<Combatant> = {}): Combatant {
-  return blessuresSurLeProfil({
-    id: 'h', label: 'Cobaye', camp: 'groupe',
-    characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 45, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 38, sociabilite: 30 },
-    wounds: blessuresDeBase(12, 10), advantage: elanFixe(0), conditions: [], movement: 4,
-    weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
-    skills: [], talents: [],
-    ...p,
-  }) as Combatant;
-}
-
-describe('immunité psychologique sous le catalogue de l’opération', () => {
-  it('partage le verdict entre l’aperçu et l’application sous deux catalogues opposés', () => {
-    const immunite = 'veille-immunisante-du-temoin';
-    const choc = 'choc-du-temoin';
-    const source = { book: 'livre-de-base' as const, page: 21 };
-    const catalogue = (psychImmune: boolean) => catalogueDeTest({
-      'psychology.json': [
-        { id: immunite, type: 'psychology', marqueCouleur: '#c0301e', rendu: null, label: 'Veille immunisante du témoin', source, psychImmune },
-        { id: choc, type: 'psychology', marqueCouleur: '#c0301e', rendu: null, label: 'Choc du témoin', targets: ['individu'], source },
-      ],
-    });
-    const avec = catalogue(true);
-    const sans = catalogue(false);
-    expect(entreeDe('psychologies', immunite, cat)).toBeUndefined();
-    expect(entreeDe('psychologies', choc, cat)).toBeUndefined();
-
-    const op: Extract<GameOp, { op: 'beginPsych' }> = {
-      op: 'beginPsych',
-      psychType: { id: idDeFixtureSousCatalogue('psychology', choc, undefined, avec) },
-      target: { personnage: 'interlocuteur-du-temoin' },
-    };
-    const jouer = (cat: Catalogue) => {
-      const cible = hero({ psychState: [{ type: immunite }] });
-      const contexte = { catalogue: cat, auteurId: null, idNeuf: idsDeTest, label: 'Épreuve' };
-      const refus = opSansObjet(cible, op, contexte);
-      const journal = faitsDe(applyOps(cible, [op], contexte));
-      return { refus, journal, etats: cible.psychState?.map(({ type }) => type) };
-    };
-    const a = jouer(avec);
-    expect(a.refus).toEqual({ op: 'beginPsych', psych: op.psychType.id, immunisePar: immunite });
-    expect(a.journal).toEqual([]);
-    expect(a.etats).toEqual([immunite]);
-
-    const b = jouer(sans);
-    expect(b.refus).toBeNull();
-    expect(b.journal).toMatchObject([{ genre: 'psychologie', id: choc, valeur: 1 }]);
-    expect(b.etats).toEqual([immunite, choc]);
-    expect(jouer(avec)).toEqual(a);
-  });
-});
-
-describe('corruptionExposure ramenée à rien par l’abri : le fait de Corruption écarté par une protection (LDB 19 l.29 ; VDM 33 l.39)', () => {
-  const ABRI = [{ label: 'Abri', bonus: 0, duration: { scale: 'permanent' }, corruptionEase: 5 }] as Combatant['activeEffects'];
-  const exposer = (c: Combatant) => applyOps(c, [{ op: 'corruptionExposure', niveau: 'mineure', nature: 'physique' }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest });
-
-  it('qui reçoit la Corruption : exactement le fait écarté, aucune ligne, la Corruption inchangée', () => {
-    const c = hero({ activeEffects: ABRI, corruption: 2 });
-    expect(exposer(c)).toEqual([{ sorte: 'fait', nom: 'Cobaye', fait: { genre: 'corruption', cible: 'h', camp: 'groupe', valeur: 0, contre: 'protection' } }]);
-    expect(c.corruption).toBe(2);
-  });
-
-  it('qui ne reçoit pas la Corruption : rien n’est dit', () => {
-    expect(exposer(combattantDeTest({ camp: 'ennemis', porteurDeFiche: FICHE_DE_TEST, activeEffects: ABRI }))).toEqual([]);
-  });
-});
-
-describe('formules des opérations sous le catalogue de la partie', () => {
-  it('emploie la même règle pour estimer la durée et la poser dans un effet actif', () => {
-    const regle = 'test-largeur-bandes-auto';
-    const catalogue = (valeur: number) => catalogueDeTest({
-      'reglesOptionnelles.json': REGLES_DES_FLUX,
-      regles: { [regle]: valeur },
-    });
-    const duree = { rule: regle } satisfies Formula;
-    const jouer = (catalogue: Catalogue) => {
-      const cible = hero();
-      applyOps(cible, [{ op: 'charMod', characteristic: 'force', mod: 10, durationRounds: duree }],
-        { catalogue, auteurId: null, idNeuf: idsDeTest });
-      return { estimee: formulaExpectation(duree, cible, catalogue), posee: cible.activeEffects?.[0]?.duration };
-    };
-    const a = catalogue(2);
-    const b = catalogue(7);
-    expect(jouer(a)).toEqual({ estimee: 2, posee: { scale: 'rounds', left: 2 } });
-    expect(jouer(b)).toEqual({ estimee: 7, posee: { scale: 'rounds', left: 7 } });
-    expect(jouer(a)).toEqual({ estimee: 2, posee: { scale: 'rounds', left: 2 } });
-  });
-});
-
-describe('amputation sous le catalogue de l’opération', () => {
-  it('pose la séquelle que le catalogue de l’op déclare, avec sa plaie', () => {
-    const source = { book: 'livre-de-base' as const, page: 180 };
-    const catalogue = catalogueDeTest({
-      'traumas.json': [
-        { id: 'amputation-plaie', type: 'traumas', label: 'Plaie du témoin', desc: 'Plaie du témoin.', needsSurgery: true, amputation: true, source },
-        { id: 'moignon-du-temoin', type: 'traumas', label: 'Moignon du témoin', desc: 'Moignon du témoin.', amputation: true, source },
-      ],
-    });
-    const moignon = idDeFixtureSousCatalogue('trauma', 'moignon-du-temoin', undefined, catalogue);
-    expect(entreeDe('traumas', moignon, cat)).toBeUndefined();
-    const c = hero();
-    applyOps(c, [{ op: 'amputer', sequels: [moignon], localisation: 'brasD' }], { catalogue, auteurId: null, idNeuf: idsDeTest });
-    expect(c.traumas?.map((t) => [t.traumaId, t.label, t.location])).toEqual([
-      ['amputation-plaie', 'Plaie du témoin', 'brasD'],
-      ['moignon-du-temoin', 'Moignon du témoin', 'brasD'],
-    ]);
-  });
-});
-
-describe('resolveFormula', () => {
-  it('littéral, (Bonus de X), (X) pleine ; un dé qui n’est pas tombé à la porte lève (#7587)', () => {
-    const c = hero(); // FM 38 → BFM 3 ; E 45 → BE 4
-    expect(resolveFormula(7, c, undefined, undefined, undefined, undefined, undefined, undefined, cat)).toBe(7);
-    expect(resolveFormula({ bonusOf: 'force-mentale' }, c, undefined, undefined, undefined, undefined, undefined, undefined, cat)).toBe(3);
-    expect(resolveFormula({ bonusOf: 'endurance' }, c, undefined, undefined, undefined, undefined, undefined, undefined, cat)).toBe(4);
-    expect(resolveFormula({ charOf: 'force-mentale' }, c, undefined, undefined, undefined, undefined, undefined, undefined, cat)).toBe(38);
-    expect(() => resolveFormula({ dice: { n: 1, sides: 10, plus: 2 } }, c, undefined, undefined, undefined, undefined, undefined, undefined, cat)).toThrow(/dé 1d10\+2 non tombé/);
-  });
-
-  it('(Bonus de X) se résout contre la caractéristique EFFECTIVE (buffs compris)', () => {
-    const c = hero({ activeEffects: [{ label: 'Buff', characteristic: 'force-mentale', bonus: 10, duration: { scale: 'rounds', left: 3 } }] });
-    expect(resolveFormula({ bonusOf: 'force-mentale' }, c, undefined, undefined, undefined, undefined, undefined, undefined, cat)).toBe(4); // 38+10 → 48 → bonus 4
-  });
-});
-
-describe('`{minimum, of}` — la borne basse est un terme de la formule (AA 46 l.45, LDB 18 l.110)', () => {
-  /** « inutilisable pour 1d10 – (Bonus d'Endurance) Rounds (minimum de 1) ». */
-  const CHOC_AU_BRAS: Formula = { minimum: 1, of: { sum: [{ dice: { n: 1, sides: 10 } }, { times: { of: { bonusOf: 'endurance' }, facteur: -1 } }] } };
-
-  it('BE 10 : la borne mord — 1 Round, jamais 0 ni négatif', () => {
-    const c = hero({ characteristics: { ...hero().characteristics, endurance: 100 } }); // BE 10
-    expect(valeurAuxDes(CHOC_AU_BRAS, c, () => 1, cat)).toBe(1); // 1 − 10 = −9 → 1
-    expect(valeurAuxDes(CHOC_AU_BRAS, c, () => 10, cat)).toBe(1); // 10 − 10 = 0 → 1
-  });
-
-  it('BE 4 : la borne ne touche pas une durée déjà au-dessus', () => {
-    const c = hero(); // E 45 → BE 4
-    expect(valeurAuxDes(CHOC_AU_BRAS, c, () => 10, cat)).toBe(6); // 10 − 4
-    expect(valeurAuxDes(CHOC_AU_BRAS, c, () => 5, cat)).toBe(1); // 5 − 4 = 1 : la borne n’ajoute rien
-  });
-
-  it('`isValidFormula` accepte la borne, refuse une borne non numérique ou un `of` absent', () => {
-    expect(isValidFormula(CHOC_AU_BRAS)).toBe(true);
-    expect(isValidFormula({ minimum: 'x', of: 3 })).toBe(false);
-    expect(isValidFormula({ minimum: 1 })).toBe(false);
-  });
-
-  it('`formulaExpectation` n’est jamais sous la borne', () => {
-    const c = hero({ characteristics: { ...hero().characteristics, endurance: 100 } });
-    expect(formulaExpectation(CHOC_AU_BRAS, c, cat)).toBe(1); // E[1d10] 5,5 − 10 = −4,5 → 1
-    expect(formulaExpectation({ minimum: 1, of: 7 }, c, cat)).toBe(7);
-  });
-});
-
-/** LDB 85 l.324 */
-describe('`{parTranche, of}` — le nombre de tranches entières d’une valeur', () => {
-  it('compte les tranches entières, borné par `{minimum}` quand la règle le dit', () => {
-    const c = hero();
-    expect(resolveFormula({ parTranche: 5, of: 15 }, c, undefined, undefined, undefined, undefined, undefined, undefined, cat)).toBe(3);
-    expect(resolveFormula({ parTranche: 5, of: 14 }, c, undefined, undefined, undefined, undefined, undefined, undefined, cat)).toBe(2);
-    expect(resolveFormula({ minimum: 1, of: { parTranche: 5, of: 4 } }, c, undefined, undefined, undefined, undefined, undefined, undefined, cat)).toBe(1);
-    expect(formulaExpectation({ parTranche: 5, of: 12 }, c, cat)).toBe(2);
-  });
-  it('lit les Blessures infligées du contexte', () => {
-    const c = hero();
-    expect(resolveFormula({ parTranche: 5, of: { woundsDealt: true } }, c, undefined, undefined, undefined, undefined, 11, undefined, cat)).toBe(2);
-  });
-  it('`isValidFormula` refuse une tranche nulle, négative ou non entière', () => {
-    expect(isValidFormula({ parTranche: 5, of: 3 })).toBe(true);
-    expect(isValidFormula({ parTranche: 0, of: 3 })).toBe(false);
-    expect(isValidFormula({ parTranche: -5, of: 3 })).toBe(false);
-    expect(isValidFormula({ parTranche: 2.5, of: 3 })).toBe(false);
-    expect(isValidFormula({ parTranche: 5 })).toBe(false);
-  });
-});
-
-describe('AUCUN plancher de durée au moteur — toute échelle rend ce que la formule dit', () => {
-  it('horloge d’une op (`durationMinutes`/`durationHours`) : l’échéance est `now`, pas `now + 1`', () => {
-    const c = hero();
-    applyOps(c, [{ op: 'charMod', characteristic: 'agilite', mod: -10, durationMinutes: 0 }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, label: 'Écorce', now: 100 });
-    expect(c.activeEffects![0].duration).toEqual({ scale: 'clock', until: 100 });
-  });
-
-  it('État posé par une op `condition` : 0 Round et échéance nue, en Rounds comme à l’horloge', () => {
-    const rounds = hero();
-    applyOps(rounds, [{ op: 'condition', id: { id: 'sonne' }, durationRounds: 0 }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, label: 'Sort' });
-    expect(rounds.conditions[0]).toMatchObject({ id: 'sonne', pionsLies: [{ rang: 1, roundsLeft: 0 }] });
-
-    const horloge = hero();
-    applyOps(horloge, [{ op: 'condition', id: { id: 'sonne' }, durationMinutes: 0 }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, label: 'Sort', now: 100 });
-    expect(horloge.conditions[0]).toMatchObject({ id: 'sonne', pionsLies: [{ rang: 1, jusquA: 100 }] });
-  });
-
-  it('`castPenalty` : Rounds, minutes, heures et jours rendent la formule nue', () => {
-    const c = hero();
-    applyOps(c, [{ op: 'castPenalty', mod: -10, rounds: 0 }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, label: 'Contrecoup' });
-    expect(c.castPenalties![0].roundsLeft).toBe(0);
-    applyOps(c, [{ op: 'castPenalty', mod: -10, minutes: 0 }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, label: 'Contrecoup', now: 100 });
-    expect(c.castPenalties![1].untilTime).toBe(100);
-    applyOps(c, [{ op: 'castPenalty', mod: -10, heures: 0 }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, label: 'Contrecoup', now: 100 });
-    expect(c.castPenalties![2].untilTime).toBe(100);
-    applyOps(c, [{ op: 'castPenalty', mod: -10, jours: 0 }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest, label: 'Contrecoup', now: 100 });
-    expect(c.castPenalties![3].untilTime).toBe(100);
-  });
-});
+import {
+  armeDerivee,
+  armeDeuxMains,
+  armeFixee,
+  benediction,
+  cat,
+  formeDeLame,
+  gantelet,
+  hero,
+  invocation,
+  lame,
+  provision,
+  traitAccorde,
+  traitDeGroupe,
+} from './ops.testkit';
 
 describe("op:'wounds' mode COUP D'ARME (S1) — délègue à woundsFromHit (qualités/armure/localisation)", () => {
   const sword = (qualities: { id: string; value?: number }[] = []): Weapon =>
@@ -901,7 +632,7 @@ describe('applyActiveEffect — pose réelle (applyOps charMod) puis effectiveCh
 
   it('buff de F/E/FM recale les Blessures max (LDB 06 l.682)', () => {
     const c = hero();
-    c.wounds = blessuresPosees(c, undefined, undefined, cat);
+    poserLesBlessures(c, blessuresPosees(c, undefined, undefined, cat));
     expect(c.wounds.max).toBe(14); // 3 + 2×4 + 3
     applyActiveEffect(c, { label: 'Vigueur', characteristic: 'endurance', bonus: 10, duration: { scale: 'rounds', left: 6 } }, [], cat);
     expect(c.wounds.max).toBe(16); // E 45→55 : BE 4→5 → +2 PB (2×BE)
@@ -966,11 +697,8 @@ describe("op:'corruptionExposure' — Test d'Exposition (LDB 19 l.29)", () => {
     expect(seen).toEqual([[c, 'mineure', 'physique']]);
     expect(lines).toEqual([entreeDeNarration(fixtureText('ouvert'))]);
   });
-  it('sans crochet (moteur pur) : le Test dû est dit par le jalon `corruption`, au niveau, sans être joué', () => {
-    const c = hero();
-    const lines = applyOps(c, [{ op: 'corruptionExposure', niveau: 'moderee', nature: 'physique' }], { catalogue: cat, auteurId: null, idNeuf: idsDeTest });
-    expect(lines).toEqual([{ sorte: 'jalon', jalon: { flux: 'corruption', moment: 'ouverture', porteur: { id: c.id, nom: nomDe(c) }, test: 'exposition', niveau: 'moderee' } }]);
-    expect(c.corruption ?? 0).toBe(0);
+  it('sans crochet : l’op lève au lieu de taire le Test', () => {
+    expect(() => entreesDe(hero(), [{ op: 'corruptionExposure', niveau: 'moderee', nature: 'physique' }])).toThrow('porte du Test d’Exposition');
   });
 });
 

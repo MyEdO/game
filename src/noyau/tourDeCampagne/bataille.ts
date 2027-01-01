@@ -1,3 +1,5 @@
+import { campDuSiege, puissancesDeLaRencontre, campAuComplice } from './puissance';
+import { quitterLesBateauxPerdus } from '../finDuTrajet';
 import type { Get, PatchDeFlux, Set } from '../flowTypes';
 import type { Compagnie, Jeu } from '../etat';
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
@@ -26,7 +28,6 @@ import { avecLaBande, memoireAvec, memoireDeLaCompagnie, minuteriesNeuves, parPa
 import { pourLeLecteur, sansLesNoms } from '../visionDuGroupe';
 import { journalAvec, vueParLaCompagnie } from '../journal';
 import type { JournalTenu } from '../journal';
-import { quitterLesBateauxPerdus } from '../finDuTrajet';
 import { metaDesVoyageurs } from '../voyageursDuTrajet';
 import { libelleDuTeste, monoStep, openSequence } from '../rollSeam';
 import { touchActors } from '../combatOrParty';
@@ -36,8 +37,8 @@ import { referentDesVoyageurs } from '../rencontresDeVoyage';
 import { cloturer, comptePorteursDeSuite, confierLaSuite, sequenceEnAttente } from '../effets/suites';
 import { MAIN_RENDUE } from '../effets/marche';
 import { partagerLesSacs } from '../partageDesSacs';
+import { laisserPartirLeHeros } from '../compositionDuGroupe';
 import { passerLesPossessions } from '../affairesDesMorts';
-import { laisserPartirLeHeros } from '../partyFlow';
 import { recompenserLaCompagnie } from '../piloteDesCompagnies';
 import { mettreAuxFers } from '../justiceFlow';
 import { remplirAuCombat } from '../chasse';
@@ -61,7 +62,7 @@ import { capturerLesVaincus, epargneAuxPertes, preneurDuCamp } from '../prisonni
 import { lignesDeLaSolde } from '../soldeDesTroupes';
 import { battleOutcome } from '../../engine/massBattle';
 import type { IssueDeLaBataille } from '../../engine/massBattle';
-import type { SuiteDeBataille } from '../massBattleFlow';
+import type { SuiteDeBataille } from '../chocDeBataille';
 import { poserInconscientSiAbsent, saigneAuRound } from '../../engine/conditions';
 import { fateSaveOrDie, survivreParLeDestin } from '../../engine/fortune';
 import { derivedStake } from '../../data/schemas/catalogue/enjeuDeCascade';
@@ -90,12 +91,9 @@ import {
 } from './croisements';
 import { poserLesRencontres, fouillerSansCombat, ouvrirLesCroisements, cloreApresLesBrasDeFer } from './deroule';
 import {
+  acheverLesVaincus,
   prendreLesLieuxSansCombat,
-  issuesFaceAFace,
-  partageDeLIssue,
-  type PartageDeLIssue,
-  vaincreAuLieu,
-  vainqueursEtVaincus,
+  prendreLesArtefacts,
   restituer,
   apresLEmbuscade,
   apresLaRencontreEnChemin,
@@ -104,14 +102,19 @@ import {
   plateauDeLaRencontre,
   compagniesDe,
   gardes,
+  issuesFaceAFace,
+  partageDeLIssue,
+  vaincreAuLieu,
+  vainqueursEtVaincus,
+  type PartageDeLIssue,
 } from './rencontre';
-import { campAuComplice, campDuSiege, puissancesDeLaRencontre } from './puissance';
 import { rentrerAuxCamps, cederLaPlace } from './cloture';
 import { poserLesAssaillants, retirerLesAssaillants } from './assaillants';
 import type { CampsDuTour, IssuesDuTour, RencontreDuTour, ReglageDuTour } from './etat';
 import type { RapportDeRencontre } from './rencontre';
 import { fouillesDeLIssue, ouvrirLaFouille, suitUneBataille, visiteAuxDesDuMonde } from './visite';
 import { aUnMembreDebout } from './presence';
+import { defendreLesLieux } from './defense';
 
 /** Étape 3, le pas du temps du tour : tant qu'une séquence est ouverte, au slot ou parquée, le pas lui confie sa suite
  *  (`confierLaSuite`, clôture `reprendreLeTour`, avec les morts d'avant son pas) et rend la main, sans juger, avancer
@@ -123,7 +126,7 @@ import { aUnMembreDebout } from './presence';
  *  elle peut l'être (`resumerLaRencontre`), dont l'issue de la dernière reprend le pas (`suivreLIssue`) ; une embuscade échue (`embuscadesDuTour`) ouvre sa séquence (`tomberDansLEmbuscade`) ; avant la fin du tour, le temps avance au prochain pas
  *  (`minuteDuProchainPas`), et si cette avance ouvre une suite, le pas suivant lui est confié (`confierLaSuite`, clôture
  *  `reprendreLeTour`, avec les morts d'avant son pas) ; à la fin du tour, les morts de son temps depuis `morts`, puis sa
- *  clôture (`cloreLeTempsDuTour`). Le groupe arrivé avant elle, le pas s'arrête et lui rend la main (`TourDeCampagne.mainRendue`).
+ *  clôture (`defendreLesLieux`). Le groupe arrivé avant elle, le pas s'arrête et lui rend la main (`TourDeCampagne.mainRendue`).
  *  L'avance se joue par reprises (`parReprise`). plan § 3.13, § 3.17 ; MyEdO/game#5982 ; MyEdO/game#7827 */
 export function reprendreLeTour(get: Get, set: Set, morts: ReadonlySet<string> = mortsDesCompagnies(get())): void {
   const suite = (): void => confierLaSuite(set, [{ verbe: 'reprendreLeTour', morts: [...morts] }]);
@@ -172,7 +175,7 @@ export function reprendreLeTour(get: Get, set: Set, morts: ReadonlySet<string> =
     const pas = minuteDuProchainPas(get());
     if (get().gameTime >= pas) {
       journaliserLesMorts(get, morts);
-      return cloreLeTempsDuTour(get, set);
+      return defendreLesLieux(get, set);
     }
     const avant = comptePorteursDeSuite(get());
     return parReprise(get, avanceAvecEntretien(get, set, pas - get().gameTime), () => (comptePorteursDeSuite(get()) > avant ? suite() : reprendreLeTour(get, set, morts)));
@@ -184,11 +187,11 @@ export function reprendreLeTour(get: Get, set: Set, morts: ReadonlySet<string> =
 const apresLaDerniereAffaire = (get: Get, set: Set): void =>
   (get().gameTime < finDuTour(get()) ? reprendreLeTour(get, set) : cloreApresLesBrasDeFer(get, set));
 
-/** Étapes 5 et 6, clôture du temps du tour, ses arrivées faites (`arriverALaMinute`) : les rencontres de lieu révélées
+/** Étapes 5 et 6, clôture du temps du tour, ses arrivées faites (`arriverALaMinute`) et ses bandes rentrées défendre (`defendreLesLieux`) : les rencontres de lieu révélées
  *  (`rencontresDuMonde`, `poserLesRencontres`), hors des lieux où des bandes choisissent d'abord (`ReglageDuTour.croisement`, `ouvrirLesCroisements`), la prise sans combat (`prendreLesLieuxSansCombat`), la fouille des bandes sorties sans combat (`fouillerSansCombat`), puis la première
  *  affaire résumée si elle peut l'être (`resumerLaRencontre`), et sans rencontre, les bras de fer puis la clôture du
  *  tour (`cloreApresLesBrasDeFer`). */
-function cloreLeTempsDuTour(get: Get, set: Set): void {
+export function denouerLesLieux(get: Get, set: Set): void {
   const croises = get().reglageDuTour!.croisement ? (get().worldMap?.places ?? []).flatMap((p) => (croisementAuLieu(get(), p.id) ? [p.id] : [])) : [];
   poserLesRencontres(get, set, rencontresDuMonde(get()).filter((r) => !croises.includes(r.lieu.lieu)));
   prendreLesLieuxSansCombat(get, set, croises);
@@ -325,12 +328,12 @@ function payerLeCombat(get: Get, set: Set, { camps }: Extract<RencontreDuTour, {
 }
 
 /** La suite des issues `issues` des camps de la première rencontre en attente `rencontre` de `get`, jouée (`rendreLaRencontre`) ou
- *  résumée (`resumerLaRencontre`, qui en donne la règle `cause`) : son fait `issue`, ses morts depuis `avant`
+ *  résumée (`resumerLaRencontre`, qui en donne la règle `cause`) : son fait `issue`, les menaces vaincues achevées (`acheverLesVaincus`), ses morts depuis `avant`
  *  (`journaliserLesMorts`), les PX d'un combat joué à tous les camps (`payerLeCombat`), ceux de chaque camp vainqueur contre les vaincus (`palierDeVictoire` aux valeurs d'`avant`, `recompenserLaCompagnie` ;
  *  aucun à une impasse), les hommes des lieux aguerris, hors d'une fuite (`aguerrirLesSurvivants`), les mandats que ses vainqueurs remplissent (`remplirAuCombat`), sauf contre ceux qui ont fui (`enfuis`, et tout membre debout d'un camp en fuite), ce que
  *  leurs chefs en retiennent (`jugerLaRencontre`), et la suite d'une rencontre en chemin (`apresLaRencontreEnChemin`).
  *  Plusieurs camps sont encore en lice (`campsEncoreEnLice`) : les vaincus quittent la place (`vaincreAuLieu`), et la rencontre reste en tête, entre ces seuls camps (`disputerEncore`).
- *  Un seul, ou aucun : la restitution des objets réclamés (`restituer`), avant toute dissolution, la détrousse d'une embuscade (`apresLEmbuscade`), les vaincus pris (`capturerLesVaincus`), la rencontre retirée, la prise du lieu d'une rencontre de lieu et
+ *  Un seul, ou aucun : la restitution des objets réclamés (`restituer`), avant toute dissolution, la détrousse d'une embuscade (`apresLEmbuscade`), les vaincus pris (`capturerLesVaincus`), leurs artefacts (`prendreLesArtefacts`), la rencontre retirée, la prise du lieu d'une rencontre de lieu et
  *  le repli de ses vaincus (`apresLaRencontreDeLieu` ; aucune prise sur une route), les fouilles qu'elle ouvre à
  *  ses camps (`ouvrirLaFouille`), le choix de celles que seule l'alliance a mises du même camp vainqueur (`ouvrirLesCroisements`, MyEdO/game#7875). Puis la suivante résumée si elle peut l'être (`resumerLaRencontre`), ce que sa victoire vaut à la compagnie assaillie (`RencontreDuTour.victoire`), et quand aucune
  *  n'attend plus, la reprise du pas après une rencontre en chemin (`reprendreLeTour`), celle du tour après une
@@ -349,6 +352,7 @@ export function suivreLIssue(get: Get, set: Set, rencontre: Extract<RencontreDuT
     genre: 'issue', numero, ...designeOu(get(), rencontre), vainqueurs: deCetteIssue && designees(deCetteIssue.vainqueurs), ...(second && deCetteIssue ? resteEnLice(get(), rencontre, deCetteIssue.vaincus) : {}),
     origine: rencontre.fait, ...(engages.length ? { engages } : {}), ...(fouilles ? { fouilles: designees(fouilles) } : {}), ...(cause ? { cause: { entite: cause } } : {}),
   });
+  if (deCetteIssue) acheverLesVaincus(get, set, deCetteIssue.vaincus);
   journaliserLesMorts(get, avant.morts);
   if (!cause) payerLeCombat(get, set, rencontre, avant);
   if (!rencontre.auxPrises) compterLaBataille(get, set, avant.idsDebout.flat());
@@ -375,6 +379,7 @@ export function suivreLIssue(get: Get, set: Set, rencontre: Extract<RencontreDuT
   }
   if (!rencontre.auxPrises) rencontre.camps.forEach((camp, rang) => noterEntreLesCamps(get, set, camp, rencontre.camps.filter((_, i) => i !== rang).flat(), 'hommesCombattus'));
   if (alaFin) capturerLesVaincus(get, set, alaFin.vainqueurs, alaFin.vaincus, new Set(enfuis));
+  if (alaFin) prendreLesArtefacts(get, set, alaFin, enfuis);
   if (!('lieu' in rencontre)) apresLaRencontreEnChemin(get, set, rencontre, deCetteIssue?.vaincus ?? []);
   if (deCetteIssue && second) {
     if ('lieu' in rencontre) vaincreAuLieu(get, set, deCetteIssue.vainqueurs, deCetteIssue.vaincus);
@@ -400,6 +405,7 @@ export function suivreLIssue(get: Get, set: Set, rencontre: Extract<RencontreDuT
 
 /** Ce que la solde (`lignesDeLaSolde`) et la faim (`lignesDeLaFaim`) ajoutent aux Tests de Puissance du camp `ids`. PUR. ADE II 27 l.42 */
 const lignesDesTroupes = (s: Jeu, ids: readonly IdDeCompagnie[]): ModLine[] => [...lignesDeLaSolde(s, ids), ...lignesDeLaFaim(s, ids)];
+
 
 /** Les Rounds de bataille de la rencontre `r` : ceux d'un siège (`campDuSiege`), un seul sinon. PUR. ADE II 29 l.15 */
 export const roundsDeLaRencontre = (s: Jeu & Partial<CatalogueDeLaPartie>, r: Extract<RencontreDuTour, { camps: unknown }>): number => (campDuSiege(s, r) === undefined ? 1 : valeursDeLEscarmouche(catalogueDu(s)).roundsDUnSiege);

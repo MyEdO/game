@@ -9,7 +9,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { idDeFixture } from '../data/idDeFixture.testkit';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
-import type { AttackResult } from '../engine/combat';
+import type { AttackResult } from '../engine/modeDeCombat';
 import { blessuresDeBase, blessuresSurLeProfil, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
 import { elanDe, poserLElan } from '../engine/elan';
 import { elanFixe } from '../engine/elan.testkit';
@@ -22,12 +22,12 @@ import { bus, EVT, type ChargeDAttaque } from './bus';
 import { applyAttackResult } from './combat/toucheDuCoup';
 import { buildAiInput } from './combat/vueIA';
 import { fenetreDAttaque } from './fenetreDAttaque';
-import { emptyScene } from './monde/scene';
 import { PASSE } from './laissezPasser.testkit';
 import { defenseEnCours } from './combat/oppositionDuCoup';
 import { idDeLaDefense } from './defenseReactive.testkit';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 import { attaquePosee, idDeLAttaque, lancerLAttaque } from './attaque.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 const SOURCE = { book: 'core-rulebook-5e', page: 167 } as const;
 const PARADE = 'parade-de-fixture';
@@ -40,9 +40,9 @@ const FIXTURES = {
     { id: TIR_AU_CONTACT, type: 'qualities', label: 'Tir au contact de fixture', polarite: 'atout', subType: 'arme', desc: '', source: SOURCE, capabilities: { canFireWhileEngaged: true } },
   ],
   'talents.json': [
-    { id: DEUX_ARMES, type: 'talents', label: 'Deux armes de fixture', max: 1, test: null, desc: '', specs: [], source: SOURCE, combat: { secondeArmeSansMomentum: true } },
+    { id: DEUX_ARMES, type: 'talents', label: 'Deux armes de fixture', max: 1, desc: '', specs: [], source: SOURCE, combat: { secondeArmeSansMomentum: true } },
     // Une attaque gratuite à la touche, achetée au Momentum (le patron d'Assaut féroce).
-    { id: ASSAUT, type: 'talents', label: 'Assaut de fixture', max: 1, test: null, desc: '', specs: [], source: SOURCE,
+    { id: ASSAUT, type: 'talents', label: 'Assaut de fixture', max: 1, desc: '', specs: [], source: SOURCE,
       effects: [{ trigger: 'onHit', on: 'soi', attackType: 'melee', flow: {
         kind: 'si', condition: { kind: 'compare', subject: { who: 'caster', field: 'advantage' }, op: '>=', value: 1 },
         alors: { kind: 'choix', invite: 'Assaut', icon: 'action/attaque-gratuite', options: [{ id: 'oui', label: 'Oui', flow: { kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'grantFreeAttack', weapon: 'held', when: 'immediate', coutEnAvantage: 1 }] } } }, { id: 'non', label: 'Non' }] },

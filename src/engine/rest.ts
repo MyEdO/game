@@ -18,45 +18,39 @@
  */
 import { effectRef, Combatant, UpkeepDeferTest, type Difficulty } from './types';
 import type { IssueDeTest } from './issueDeTest';
-import { effectiveChar, bonus } from './characteristics';
+import { bonusDe } from './characteristics';
 import { type TestDesigne } from './skills';
-import {
-  retirerLEtat,
-  reprendreConnaissance,
-  stacks,
-  hasCondition,
-  syncDerivedConditions,
-  derivedStacks,
-  COND,
-  TEST_DES_CAUCHEMARS,
-  perteSansCritique,
-} from './conditions';
+import { retirerLEtat, reprendreConnaissance } from './poseDesEtats';
+import { stacks } from './pionsDEtat';
+import { hasCondition, syncDerivedConditions, derivedStacks, TEST_DES_CAUCHEMARS, perteSansCritique } from './conditions';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { OpsCtx } from './ops/contexte';
 import { type Applique } from './faits';
 import {
   activeSymptoms,
   contractDiseaseOnce,
-  cycleDeFiche,
-  cycleDuSymptome,
   diseaseBlesseCount,
-  applyDiseasePersist,
   entreeDeDureeDeMaladie,
   guerison,
   idsDuNoeud,
-  journeeDesMaladies,
   maladieDeclaree,
-  poserLeTemps,
   dureJusquALaMort,
-  rejouerLAttente,
-  repondreParLeDestin,
   sansEcheance,
-  vivreLesMaladies,
-  type CycleDeFiche,
   type Disease,
   type OuvreurDeTemps,
   type TempsDu,
 } from './disease';
+import {
+  cycleDeFiche,
+  cycleDuSymptome,
+  applyDiseasePersist,
+  journeeDesMaladies,
+  poserLeTemps,
+  rejouerLAttente,
+  repondreParLeDestin,
+  vivreLesMaladies,
+  type CycleDeFiche,
+} from './cycleDesMaladies';
 import { regagnerLesCaracteristiques } from './pertesDeCaracteristique';
 import { dawnMinute, MINUTES_PER_DAY } from './clock';
 import { isDeprived } from './provisions';
@@ -72,6 +66,7 @@ import { nomDe } from './nom';
 import { passifsPosesSur, tempsSuspendu } from './suspension';
 import { garanti } from '../lib/garanti';
 import { entreeDeSansObjet, type EntreeDuJournal, type SourceDuFait } from './journal';
+import { COND } from './etatsNommes';
 
 /** Le Test de récupération de la nuit, tel que le jet d'office, l'étape de cascade et le Test différé d'un PNJ gardé le
  *  lisent : son enjeu de nuit, son libellé, la compétence testée et sa Difficulté, que le remède de la journée `jour` de `c`
@@ -109,7 +104,7 @@ function entreeSansRecuperation(c: Combatant, cat: Catalogue): EntreeDuJournal |
 /** Le cycle des maladies de la fiche `c` (`cycleDeFiche`), à son Bonus d'Endurance. */
 const cycleDe = (c: Combatant, defer: UpkeepDeferTest, peutDeclarer: CycleDeFiche['peutDeclarer'], cat: Catalogue,
   perdre: NonNullable<OpsCtx['onPerteHorsCoup']>): CycleDeFiche =>
-  cycleDeFiche(c, defer, () => bonus(effectiveChar(c, 'endurance', cat)), peutDeclarer, cat, perdre);
+  cycleDeFiche(c, defer, () => bonusDe(c, 'endurance', undefined, cat), peutDeclarer, cat, perdre);
 
 /** Le temps de `depuis` à `jusqua`, en minutes d'horloge, vécu par les maladies de la fiche `c` (`vivreLesMaladies`), Tests de fin
  *  différés à `defer`, puis ses États portés réconciliés et le Test de chaque fin de symptôme due (`finsDeSymptome`) différé.
@@ -334,7 +329,7 @@ export function applyRecoveryDay(
   jour: JourDeRecuperation = { journeesDeRepos: 0 },
 ): void {
   if (c.dead || c.outOfRencontre || tempsSuspendu(c) || unstable(c, cat)) return; // ADE3 47 l.57
-  const be = bonus(effectiveChar(c, 'endurance', cat));
+  const be = bonusDe(c, 'endurance', undefined, cat);
   // CRB 038 l.13. La clôture ne joue aucun des effets du sommeil (CRB 042 l.93-95).
   if (jour.blessuresARecuperer !== undefined) return rendreLesBlessures(c, recoveryRoll, be, a, cat, jour);
   a.push(...regagnerLesCaracteristiques(c, (regain) => (regain.parJourDeRepos ?? 0) * jour.journeesDeRepos));

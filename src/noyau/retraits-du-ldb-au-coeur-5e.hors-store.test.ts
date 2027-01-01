@@ -16,19 +16,19 @@ import { fermeturesDuFlux } from './verbesOuverts';
 import { canActFirst } from './turnEconomy';
 import { gainCorruption } from './corruptionFlow';
 import { actorInfluenceView, fermetureDeLaRelance, fermetureDeLaResilience, fermetureDuBonus, fermetureDuPacte } from './fluxDeJet/fermetures';
-import { offresDeLActif } from './actionRegistry';
+import { offresDeLActif } from './verbesDeLaBarre';
 import { raisonRefusDetermination, fenetreDetermination, syncDerivedConditions, derivedStacks } from '../engine/conditions';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
 import { depense, remplacerLesEntrees, reserve, sourceDuCoeur } from '../data/catalogueAvec.testkit';
 import { composer, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
-import { emptyScene } from './monde/scene';
-import type { BattleState } from './etat';
+import type { BattleState } from './etatDeBataille';
 import type { Combatant } from '../engine/types';
 import type { Coeur } from '../engine/modeleDeProgression';
 import { corruptionDue, poserLeDeDeCorruption, reniementDu } from './corruptionDue.testkit';
 import { idDuTest, testOuvert } from './testDeScene.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 const CHANCE_5E = [depense('relancer', '5e', { surEchecSeulement: false })];
 const RESERVES = [

@@ -7,32 +7,29 @@ import { describe, it, expect } from 'vitest';
 import { applyAttackResult } from './combat/toucheDuCoup';
 import { runEnemyAI } from './combat/tourDeLIA';
 import { attackEnv } from './combat/environnement';
+import { contexteEnMelee } from './combat/choixDeDefense';
 import { resolveAttack } from './combat/resolution';
 import { defenseDeMelee } from './combatManeuvers';
 import { poserBattleRng, seedBattleRng } from './battleRng';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import type { BattleState } from './etat';
+import type { BattleState } from './etatDeBataille';
 import type { Scene } from './monde/scene';
 import { moveEnv } from './monde/combatGeometry';
-import { moveReachFor } from './monde/path';
+import { reachable } from './monde/path';
 import { terrainDeTest } from './monde/sceneCatalogue.testkit';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { desEnSuite } from '../engine/dice.testkit';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
-import {
-  applyZeroWounds,
-  hasCondition,
-  poserLEtat,
-  raisonVerrouEtat,
-  retirerLEtat,
-  testStatePenalty,
-} from '../engine/conditions';
+import { applyZeroWounds, hasCondition } from '../engine/conditions';
+import { poserLEtat, raisonVerrouEtat, retirerLEtat } from '../engine/poseDesEtats';
+import { testStatePenalty } from '../engine/porteeDUnTest';
 import { effectiveMovement } from '../engine/encumbrance';
-import { attackModifiers } from '../engine/combat';
+import { attackModifiers } from '../engine/modificateursDAttaque';
 import type { Combatant, Weapon } from '../engine/types';
 import type { EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { jeterLeD100 } from './battleRng.testkit';
 import { PASSE } from './laissezPasser.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
 
 const source = { book: 'livre-de-base', page: 1 };
 const A_TERRE = 'a-terre';
@@ -41,7 +38,7 @@ const sousRegle = (id: string) => ({ id: id as EntreeDuDataset<'regles'>['id'] }
  *  rampe), qui exemptent le Groupe `fouisseurs-du-banc`, sur deux sols et un mur. */
 const CAT = catalogueAvec({
   'groups.json': [{ id: 'fouisseurs-du-banc', type: 'groups', label: 'Fouisseurs', source }],
-  'talents.json': [{ id: 'aguerri-du-banc', type: 'talents', label: 'Aguerri', source, max: 1, test: null, specs: [], combat: { reglesIgnorees: ['espace-clos'] } }],
+  'talents.json': [{ id: 'aguerri-du-banc', type: 'talents', label: 'Aguerri', source, max: 1, specs: [], combat: { reglesIgnorees: ['espace-clos'] } }],
   'regles.json': [
     { id: 'ordinaire-du-banc', type: 'regles', label: 'Ordinaire', desc: 'Fixture.', source },
     {
@@ -92,7 +89,7 @@ function ouvrir(sol: string, ...combattants: Combatant[]): { banc: Banc; de: (id
   return { banc, battle: lire, de: (id) => lire().combatants.find((c) => c.id === id)! };
 }
 const cases = (b: BattleState, c: Combatant, sol: string) => {
-  const portee = moveReachFor(c, couloir(sol), c.pos!, 8, moveEnv(couloir(sol), b, c, CAT), CAT);
+  const portee = reachable(couloir(sol), c.pos!, 8, moveEnv(couloir(sol), b, c, CAT), CAT);
   return [...portee.keys()].map((k) => Number(k.split(',')[0])).filter((x) => x !== c.pos!.x).sort((a, z) => a - z);
 };
 
@@ -157,7 +154,7 @@ describe('entrer dans un passage trop bas (LSS 38 l.15, l.25)', () => {
     }
     retirerLEtat(de('f'), A_TERRE, 'tous', CAT);
     poserLEtat(de('f'), A_TERRE, 1, CAT, { source: { entite: { kind: 'regle', id: 'boyau-du-banc' } } });
-    de('f').wounds.current = 0;
+    poserLesBlessures(de('f'), { ...de('f').wounds, current: 0 });
     applyZeroWounds(de('f'), null, [], CAT);
     banc.setState({ battle: { ...battle() } });
     expect(allure('f'), 'à 0 Blessure, il est À Terre d’une autre cause').toBe(pleine / 2);
@@ -169,7 +166,7 @@ describe('se battre dans un passage (LSS 38 l.17, l.23, l.27)', () => {
     const { banc, de } = ouvrir('.gg.', mk('a', 1, { weapons: [LANCE] }), mk('d', 2, { camp: 'ennemis', ...VIF }), mk('t', 3, { camp: 'ennemis', ...VIF }), mk('x', 2, { camp: 'ennemis', ...VIF, talents: [{ talentId: 'aguerri-du-banc', times: 1 }] }));
     const clos = (w: Weapon) => attackModifiers(de('a'), de('d'), w, { kind: 'melee', env: attackEnv(banc.getState, de('a'), de('d'), w).env }, CAT).mods.filter((m) => m.ref?.id === 'espace-clos').map((m) => 'value' in m && m.value);
     expect([clos(LANCE), clos(EPEE)]).toEqual([[-20], []]);
-    const defense = (id: string) => { const { mode, modes } = defenseDeMelee(de(id), undefined, CAT, []); return [mode, modes]; };
+    const defense = (id: string) => { const { mode, modes } = defenseDeMelee(de(id), undefined, CAT, contexteEnMelee(banc.getState(), de(id), de('a'), LANCE), []); return [mode, modes]; };
     expect([defense('d'), defense('t'), defense('x')]).toEqual([['parade', ['parade']], ['esquive', undefined], ['esquive', undefined]]);
   });
 

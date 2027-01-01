@@ -85,7 +85,6 @@ const CLES: Record<string, string> = {
   "cargaisonsAleatoires": '15b1ab79bf407e8a',
   "tablesDeSites": 'fd2d7c170b5438dd',
   "rangeesDeSite": '72598e897c12cd55',
-  "axes": 'c5ccf60afbeb7d87',
   "trappings": 'd9e8aa7d2011471d',
   "siegeEngines": 'd9e8aa7d2011471d',
   "weaponGroups": '0efad77909a216b4',
@@ -98,6 +97,7 @@ const CLES: Record<string, string> = {
   "symptoms": '57a6bfb12a966af1',
   "mutations": '5dfb90ebe01e267e',
   "materials": '5e54bf1063ade837',
+  "merchants": 'bffa89ce70568233',
   "mutationNature": '0efad77909a216b4',
   "mutationTables": '15b1ab79bf407e8a',
   "effectTableRows": '772e102c284d7627',
@@ -255,7 +255,6 @@ const FORME: Record<string, string> = {
   "cargaisonsAleatoires": 'id label sections source sub',
   "tablesDeSites": 'id label maison sections source sub',
   "rangeesDeSite": 'desc group id label maison sections source sub',
-  "axes": 'desc id label maison meta sections',
   "trappings": 'desc id label maison meta sections source sub',
   "siegeEngines": 'desc id label maison meta sections source sub',
   "weaponGroups": 'id label maison sections source sub',
@@ -268,6 +267,7 @@ const FORME: Record<string, string> = {
   "symptoms": 'desc id label maison sections source',
   "mutations": 'desc group id label maison meta sections source sub',
   "materials": 'group id label meta sub',
+  "merchants": 'id label maison meta sections source',
   "mutationNature": 'id label maison sections source sub',
   "mutationTables": 'id label sections source sub',
   "effectTableRows": 'desc group id label maison meta sections source sub',
@@ -417,7 +417,6 @@ const PARTIELS: string[] = [
   "cargoes.json#0",
   // Les statuts tirés (#7473) : la fiche unique de la contrebande les expose, une autre catégorie porte l'id de l'un d'eux.
   "contrebande.json#1",
-  "merchants.json#0",
   "river-navigation.json#0",
   "sea-perils.json#0",
   "sea-perils.json#1",
@@ -517,7 +516,7 @@ describe('Codex — défaut d’enveloppe (#1467 L1b)', () => {
   });
 
   it('le vocabulaire interne déclaré au def ne constitue pas une dette de provenance', () => {
-    expect([...PARTIELS, ...ORPHELINS].filter((cle) => EXEMPTS[cle.split('#')[0]]?.kind === 'vocabulaire-app-interne')).toEqual([]);
+    expect([...PARTIELS, ...ORPHELINS].filter((cle) => cle.split('#')[0] in EXEMPTS)).toEqual([]);
   });
 
   it('PROVENANCE : un item dont la donnée porte source/desc les porte au Codex — et l’angle mort du mapping est gelé', () => {
@@ -526,7 +525,7 @@ describe('Codex — défaut d’enveloppe (#1467 L1b)', () => {
     const partiels: string[] = [];
     const orphelins: string[] = [];
     for (const f of DATASETS) {
-      if (EXEMPTS[f]?.kind === 'vocabulaire-app-interne') continue;
+      if (f in EXEMPTS) continue;
       for (const [n, arr] of tableauxIdentifies(JSON.parse(readFileSync(join(DATA_DIR, f), 'utf8'))).entries()) {
         const ids = arr.map((e) => e.id as string);
         let etat: 'total' | 'partiel' | 'orphelin' = 'orphelin';

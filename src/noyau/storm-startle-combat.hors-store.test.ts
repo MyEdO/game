@@ -2,10 +2,12 @@ import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { startleOnStormAtCombatStart } from './combat/meteo';
-import { stacks, hasCondition, COND } from '../engine/conditions';
+import { stacks } from '../engine/pionsDEtat';
+import { hasCondition } from '../engine/conditions';
 import type { Combatant } from '../engine/types';
-import type { BattleState } from './etat';
+import type { BattleState } from './etatDeBataille';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { COND } from '../engine/etatsNommes';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });

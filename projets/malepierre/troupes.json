@@ -1,0 +1,1622 @@
+{
+ "maison": "Effectifs, métiers, buts, menaces et trésors des bandes de Mordheim : valeurs d’adaptation, MyEdO/game#5215 ; les noms des morts, MyEdO/game#7875",
+ "recompense": {
+  "bareme": "survie"
+ },
+ "marche": {
+  "portee": 30,
+  "heuresParJour": 8,
+  "seuilDeRepli": 0.5
+ },
+ "francs": [
+  {
+   "id": "gladiateur-a-louer",
+   "carrieres": {
+    "gladiateur": 2
+   },
+   "talentsDeCarriere": {
+    "gladiateur": [
+     {
+      "id": "combat-deloyal"
+     },
+     {
+      "id": "maniement-de-deux-armes"
+     }
+    ]
+   },
+   "competencesDeCarriere": {
+    "gladiateur": [
+     {
+      "id": "corps-a-corps",
+      "spec": "fleau"
+     }
+    ]
+   }
+  },
+  {
+   "id": "ogre-a-louer",
+   "carrieres": {
+    "mangeur-d-hommes": 1
+   }
+  },
+  {
+   "id": "halfling-a-louer",
+   "carrieres": {
+    "chasseur": 2
+   }
+  },
+  {
+   "id": "mage-a-louer",
+   "carrieres": {
+    "sorcier-dissident": 2
+   },
+   "talentsDeCarriere": {
+    "sorcier-dissident": [
+     {
+      "id": "magie-mineure"
+     },
+     {
+      "id": "seconde-vue"
+     }
+    ]
+   }
+  },
+  {
+   "id": "chevalier-solitaire",
+   "carrieres": {
+    "chevalier": 1
+   }
+  },
+  {
+   "id": "eclaireur-elfe",
+   "carrieres": {
+    "eclaireur": 2
+   }
+  },
+  {
+   "id": "tueur-de-trolls-a-louer",
+   "carrieres": {
+    "tueur": 1
+   },
+   "talentsDeCarriere": {
+    "tueur": [
+     {
+      "id": "maniement-de-deux-armes"
+     }
+    ]
+   }
+  },
+  {
+   "id": "geolier-a-louer",
+   "carrieres": {
+    "ranconneur": 2
+   }
+  },
+  {
+   "id": "aenur",
+   "carrieres": {
+    "duelliste": 2
+   }
+  },
+  {
+   "id": "johann-le-surin",
+   "carrieres": {
+    "ranconneur": 1
+   }
+  },
+  {
+   "id": "bertha-bestraufrung",
+   "carrieres": {
+    "pretre-guerrier": 4
+   },
+   "talentsDeCarriere": {
+    "pretre-guerrier": [
+     {
+      "id": "beni",
+      "spec": "sigmar"
+     },
+     {
+      "id": "invocation",
+      "spec": "sigmar"
+     },
+     {
+      "id": "maniement-de-deux-armes"
+     },
+     {
+      "id": "coeur-vaillant"
+     },
+     {
+      "id": "haine-sacree"
+     }
+    ]
+   },
+   "dotationsDeCarriere": {
+    "dotation:0": "marteau-de-sigmar",
+    "dotation:5": "marteau-de-sigmar"
+   }
+  },
+  {
+   "id": "veskit",
+   "carrieres": {
+    "assassin": 1
+   }
+  },
+  {
+   "id": "luthor",
+   "carrieres": {
+    "duelliste": 2
+   }
+  },
+  {
+   "id": "vieux-prospecteur",
+   "carrieres": {
+    "mineur": 2
+   }
+  },
+  {
+   "id": "pilleur-de-tombes-a-louer",
+   "carrieres": {
+    "pilleur-de-tombes": 2
+   }
+  },
+  {
+   "id": "garde-noir-a-louer",
+   "carrieres": {
+    "garde": 2
+   }
+  },
+  {
+   "id": "barde-a-louer",
+   "carrieres": {
+    "artiste": 2
+   }
+  },
+  {
+   "id": "tireur-d-elite-tileen",
+   "carrieres": {
+    "archer": 2
+   }
+  },
+  {
+   "id": "voleur-a-louer",
+   "carrieres": {
+    "voleur": 2
+   }
+  },
+  {
+   "id": "pyromane-a-louer",
+   "carrieres": {
+    "ingenieur": 1
+   }
+  },
+  {
+   "id": "marquand",
+   "carrieres": {
+    "spadassin": 3
+   }
+  },
+  {
+   "id": "ulli",
+   "carrieres": {
+    "soldat": 2
+   }
+  },
+  {
+   "id": "nicodemus",
+   "carrieres": {
+    "sorcier-dissident": 3
+   },
+   "talentsDeCarriere": {
+    "sorcier-dissident": [
+     {
+      "id": "magie-mineure"
+     },
+     {
+      "id": "seconde-vue"
+     }
+    ]
+   }
+  },
+  {
+   "id": "comtesse-marianna",
+   "carrieres": {
+    "spadassin": 3
+   }
+  }
+ ],
+ "bandes": [
+  {
+   "id": "bande-de-mordheim",
+   "buts": {
+    "conquerir": 1,
+    "commercer": 0.5,
+    "defendre": 0.4,
+    "explorer": 0.2
+   },
+   "francs": [
+    "chevalier-solitaire",
+    "ogre-a-louer"
+   ],
+   "recrues": [
+    {
+     "carriere": "soldat",
+     "plan": "capitaine-mercenaire",
+     "chef": true,
+     "couronnes": 17,
+     "apparence": {
+      "tenue": "habit-de-capitaine-mercenaire",
+      "apparencesObjets": {
+       "arme-simple": {
+        "id": "epee"
+       }
+      }
+     }
+    },
+    {
+     "carriere": "soldat",
+     "plan": "soldat",
+     "apparence": {
+      "apparencesObjets": {
+       "arme-simple": {
+        "id": "hache"
+       }
+      }
+     }
+    },
+    {
+     "carriere": "spadassin",
+     "plan": "spadassin",
+     "apparence": {
+      "apparencesObjets": {
+       "arme-simple": {
+        "id": "masse"
+       }
+      }
+     }
+    },
+    {
+     "carriere": "arquebusier",
+     "plan": "arquebusier",
+     "apparence": {
+      "apparencesObjets": {
+       "arme-simple": {
+        "id": "epee"
+       }
+      }
+     }
+    },
+    {
+     "carriere": "soldat",
+     "plan": "soldat",
+     "espece": "nains",
+     "apparence": {
+      "apparencesObjets": {
+       "arme-simple": {
+        "id": "hache"
+       }
+      }
+     }
+    },
+    {
+     "carriere": "voleur",
+     "plan": "voleur",
+     "espece": "halflings",
+     "apparence": {
+      "apparencesObjets": {
+       "arme-simple": {
+        "id": "epee"
+       }
+      }
+     }
+    },
+    {
+     "carriere": "eclaireur",
+     "plan": "eclaireur",
+     "espece": "elfes-sylvains",
+     "apparence": {
+      "apparencesObjets": {
+       "arme-simple": {
+        "id": "demi_lance"
+       }
+      }
+     }
+    },
+    {
+     "carriere": "soldat",
+     "plan": "soldat",
+     "apparence": {
+      "apparencesObjets": {
+       "arme-simple": {
+        "id": "epee"
+       }
+      }
+     }
+    },
+    {
+     "carriere": "soldat",
+     "plan": "soldat",
+     "apparence": {
+      "apparencesObjets": {
+       "arme-simple": {
+        "id": "hache"
+       }
+      }
+     }
+    },
+    {
+     "carriere": "spadassin",
+     "plan": "spadassin",
+     "apparence": {
+      "apparencesObjets": {
+       "arme-simple": {
+        "id": "masse"
+       }
+      }
+     }
+    },
+    {
+     "carriere": "spadassin",
+     "plan": "spadassin",
+     "apparence": {
+      "apparencesObjets": {
+       "arme-simple": {
+        "id": "epee"
+       }
+      }
+     }
+    },
+    {
+     "carriere": "arquebusier",
+     "plan": "arquebusier",
+     "apparence": {
+      "apparencesObjets": {
+       "arme-simple": {
+        "id": "hache"
+       }
+      }
+     }
+    },
+    {
+     "carriere": "arquebusier",
+     "plan": "arquebusier",
+     "apparence": {
+      "apparencesObjets": {
+       "arme-simple": {
+        "id": "epee"
+       }
+      }
+     }
+    },
+    {
+     "carriere": "voleur",
+     "plan": "voleur",
+     "apparence": {
+      "apparencesObjets": {
+       "arme-simple": {
+        "id": "demi_lance"
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "mercenaires-de-marienburg",
+   "buts": {
+    "conquerir": 0.8,
+    "commercer": 0.8,
+    "servir": 0.4,
+    "explorer": 0.2
+   },
+   "francs": [
+    "eclaireur-elfe",
+    "tueur-de-trolls-a-louer"
+   ],
+   "recrues": [
+    {
+     "carriere": "soldat",
+     "plan": "capitaine-mercenaire",
+     "chef": true,
+     "couronnes": 24,
+     "apparence": {
+      "tenue": "habit-de-capitaine-mercenaire",
+      "apparencesObjets": {
+       "arme-simple": {
+        "id": "epee"
+       }
+      }
+     }
+    },
+    {
+     "count": 2,
+     "carriere": "soldat",
+     "plan": "soldat",
+     "apparence": {
+      "apparencesObjets": {
+       "arme-simple": {
+        "id": "demi_lance"
+       }
+      }
+     }
+    },
+    {
+     "carriere": "duelliste",
+     "plan": "duelliste",
+     "apparence": {
+      "apparencesObjets": {
+       "arme-simple": {
+        "id": "epee"
+       }
+      }
+     }
+    },
+    {
+     "carriere": "spadassin",
+     "plan": "spadassin",
+     "apparence": {
+      "apparencesObjets": {
+       "arme-simple": {
+        "id": "masse"
+       }
+      }
+     }
+    },
+    {
+     "carriere": "spadassin",
+     "plan": "spadassin",
+     "apparence": {
+      "apparencesObjets": {
+       "arme-simple": {
+        "id": "epee"
+       }
+      }
+     }
+    },
+    {
+     "carriere": "arquebusier",
+     "plan": "arquebusier",
+     "apparence": {
+      "apparencesObjets": {
+       "arme-simple": {
+        "id": "epee"
+       }
+      }
+     }
+    },
+    {
+     "carriere": "soldat",
+     "plan": "soldat",
+     "apparence": {
+      "apparencesObjets": {
+       "arme-simple": {
+        "id": "epee"
+       }
+      }
+     }
+    },
+    {
+     "carriere": "soldat",
+     "plan": "soldat",
+     "apparence": {
+      "apparencesObjets": {
+       "arme-simple": {
+        "id": "demi_lance"
+       }
+      }
+     }
+    },
+    {
+     "carriere": "duelliste",
+     "plan": "duelliste",
+     "apparence": {
+      "apparencesObjets": {
+       "arme-simple": {
+        "id": "demi_lance"
+       }
+      }
+     }
+    },
+    {
+     "carriere": "spadassin",
+     "plan": "spadassin",
+     "apparence": {
+      "apparencesObjets": {
+       "arme-simple": {
+        "id": "epee"
+       }
+      }
+     }
+    },
+    {
+     "carriere": "spadassin",
+     "plan": "spadassin",
+     "apparence": {
+      "apparencesObjets": {
+       "arme-simple": {
+        "id": "masse"
+       }
+      }
+     }
+    },
+    {
+     "count": 2,
+     "carriere": "arquebusier",
+     "plan": "arquebusier",
+     "apparence": {
+      "apparencesObjets": {
+       "arme-simple": {
+        "id": "epee"
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "soeurs-de-sigmar",
+   "buts": {
+    "conquerir": 1,
+    "defendre": 0.5,
+    "chasser": 0.3,
+    "explorer": 0.2
+   },
+   "francs": [
+    "gladiateur-a-louer"
+   ],
+   "recrues": [
+    {
+     "carriere": "pretre-guerrier",
+     "plan": "matriarche-des-soeurs-de-sigmar",
+     "chef": true,
+     "couronnes": 15,
+     "apparence": {
+      "tenue": "habit-de-matriarche-de-sigmar",
+      "apparencesObjets": {
+       "arme-simple": {
+        "id": "marteau_guerre"
+       }
+      }
+     }
+    },
+    {
+     "carriere": "pretre-guerrier",
+     "plan": "superieure-des-soeurs-de-sigmar",
+     "apparence": {
+      "apparencesObjets": {
+       "arme-simple": {
+        "id": "masse"
+       }
+      }
+     }
+    },
+    {
+     "carriere": "pretre-guerrier",
+     "plan": "superieure-des-soeurs-de-sigmar",
+     "apparence": {
+      "apparencesObjets": {
+       "arme-simple": {
+        "id": "marteau_guerre"
+       }
+      }
+     }
+    },
+    {
+     "carriere": "pretre-guerrier",
+     "plan": "superieure-des-soeurs-de-sigmar",
+     "apparence": {
+      "tenue": "habit-de-soeur-de-sigmar-a-capuche",
+      "apparencesObjets": {
+       "arme-simple": {
+        "id": "masse"
+       }
+      }
+     }
+    },
+    {
+     "carriere": "nonne",
+     "plan": "nonne-de-sigmar",
+     "apparence": {
+      "apparencesObjets": {
+       "arme-simple": {
+        "id": "marteau_guerre"
+       }
+      }
+     }
+    },
+    {
+     "carriere": "nonne",
+     "plan": "nonne-de-sigmar",
+     "apparence": {
+      "tenue": "habit-de-nonne-de-sigmar-au-voile-clair",
+      "apparencesObjets": {
+       "arme-simple": {
+        "id": "masse"
+       }
+      }
+     }
+    },
+    {
+     "carriere": "nonne",
+     "plan": "augure-des-soeurs-de-sigmar",
+     "apparence": {
+      "tenue": "habit-d-augure-de-sigmar",
+      "apparencesObjets": {
+       "arme-simple": {
+        "id": "marteau_guerre"
+       }
+      }
+     }
+    },
+    {
+     "carriere": "nonne",
+     "plan": "nonne-de-sigmar",
+     "apparence": {
+      "apparencesObjets": {
+       "arme-simple": {
+        "id": "masse"
+       }
+      }
+     }
+    },
+    {
+     "carriere": "nonne",
+     "plan": "nonne-de-sigmar",
+     "apparence": {
+      "tenue": "habit-de-nonne-de-sigmar-au-voile-clair",
+      "apparencesObjets": {
+       "arme-simple": {
+        "id": "marteau_guerre"
+       }
+      }
+     }
+    },
+    {
+     "carriere": "nonne",
+     "plan": "nonne-de-sigmar",
+     "apparence": {
+      "apparencesObjets": {
+       "arme-simple": {
+        "id": "masse"
+       }
+      }
+     }
+    },
+    {
+     "carriere": "nonne",
+     "plan": "nonne-de-sigmar",
+     "apparence": {
+      "tenue": "habit-de-nonne-de-sigmar-au-voile-clair",
+      "apparencesObjets": {
+       "arme-simple": {
+        "id": "marteau_guerre"
+       }
+      }
+     }
+    },
+    {
+     "carriere": "nonne",
+     "plan": "nonne-de-sigmar",
+     "apparence": {
+      "apparencesObjets": {
+       "arme-simple": {
+        "id": "masse"
+       }
+      }
+     }
+    },
+    {
+     "carriere": "nonne",
+     "plan": "nonne-de-sigmar",
+     "apparence": {
+      "tenue": "habit-de-nonne-de-sigmar-au-voile-clair",
+      "apparencesObjets": {
+       "arme-simple": {
+        "id": "marteau_guerre"
+       }
+      }
+     }
+    },
+    {
+     "carriere": "nonne",
+     "plan": "nonne-de-sigmar",
+     "apparence": {
+      "apparencesObjets": {
+       "arme-simple": {
+        "id": "masse"
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "repurgateurs",
+   "buts": {
+    "chasser": 1,
+    "conquerir": 0.3,
+    "explorer": 0.2
+   },
+   "francs": [
+    "chevalier-solitaire"
+   ],
+   "recrues": [
+    {
+     "carriere": "repurgateur",
+     "plan": "capitaine-repurgateur",
+     "chef": true,
+     "couronnes": 15,
+     "apparence": {
+      "tenue": "habit-de-capitaine-repurgateur",
+      "apparencesObjets": {
+       "arme-simple": {
+        "id": "epee"
+       }
+      }
+     }
+    },
+    {
+     "carriere": "repurgateur",
+     "plan": "repurgateur",
+     "apparence": {
+      "apparencesObjets": {
+       "arme-simple": {
+        "id": "epee"
+       }
+      }
+     }
+    },
+    {
+     "carriere": "pretre-guerrier",
+     "plan": "pretre-guerrier-de-sigmar",
+     "apparence": {
+      "apparencesObjets": {
+       "arme-simple": {
+        "id": "marteau_guerre"
+       }
+      }
+     }
+    },
+    {
+     "carriere": "flagellant",
+     "plan": "flagellant",
+     "apparence": {
+      "apparencesObjets": {
+       "arme-simple": {
+        "id": "epee"
+       }
+      }
+     }
+    },
+    {
+     "creature": "fanatique-religieux",
+     "carrieres": {
+      "fanatique-religieux": 1
+     }
+    },
+    {
+     "count": 2,
+     "creature": "chien-de-chasse",
+     "carrieres": {
+      "chien-de-chasse": 1
+     }
+    },
+    {
+     "carriere": "repurgateur",
+     "plan": "repurgateur",
+     "apparence": {
+      "apparencesObjets": {
+       "arme-simple": {
+        "id": "epee"
+       }
+      }
+     }
+    },
+    {
+     "carriere": "flagellant",
+     "plan": "flagellant",
+     "apparence": {
+      "apparencesObjets": {
+       "arme-simple": {
+        "id": "marteau_guerre"
+       }
+      }
+     }
+    },
+    {
+     "carriere": "flagellant",
+     "plan": "flagellant",
+     "apparence": {
+      "apparencesObjets": {
+       "arme-simple": {
+        "id": "epee"
+       }
+      }
+     }
+    },
+    {
+     "creature": "fanatique-religieux",
+     "carrieres": {
+      "fanatique-religieux": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "culte-des-possedes",
+   "buts": {
+    "conquerir": 1,
+    "commercer": 0.5,
+    "explorer": 0.2
+   },
+   "francs": [
+    "mage-a-louer"
+   ],
+   "recrues": [
+    {
+     "creature": "sorcier-du-chaos",
+     "carrieres": {
+      "sorcier-du-chaos": 1
+     }
+    },
+    {
+     "creature": "possede",
+     "carrieres": {
+      "possede": 1
+     }
+    },
+    {
+     "creature": "mutant",
+     "carrieres": {
+      "mutant": 1
+     }
+    },
+    {
+     "count": 2,
+     "creature": "ame-damnee",
+     "carrieres": {
+      "ame-damnee": 1
+     }
+    },
+    {
+     "creature": "cultiste-du-chaos",
+     "carrieres": {
+      "cultiste-du-chaos": 1
+     }
+    },
+    {
+     "creature": "mutant",
+     "carrieres": {
+      "mutant": 1
+     }
+    },
+    {
+     "count": 3,
+     "creature": "gor",
+     "carrieres": {
+      "gor": 1
+     }
+    },
+    {
+     "creature": "possede",
+     "carrieres": {
+      "possede": 1
+     }
+    },
+    {
+     "count": 3,
+     "creature": "cultiste-du-chaos",
+     "carrieres": {
+      "cultiste-du-chaos": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "clan-eshin",
+   "buts": {
+    "conquerir": 1,
+    "explorer": 0.2
+   },
+   "francs": [
+    "mage-a-louer"
+   ],
+   "recrues": [
+    {
+     "creature": "assassin",
+     "chef": true,
+     "carrieres": {
+      "assassin": 1
+     }
+    },
+    {
+     "creature": "sorcier-eshin",
+     "carrieres": {
+      "sorcier-eshin": 1
+     }
+    },
+    {
+     "creature": "coureur-nocturne",
+     "carrieres": {
+      "coureur-nocturne": 1
+     }
+    },
+    {
+     "creature": "vermine-de-choc",
+     "carrieres": {
+      "vermine-de-choc": 1
+     }
+    },
+    {
+     "creature": "skaven",
+     "carrieres": {
+      "skaven": 1
+     }
+    },
+    {
+     "creature": "jeune-skaven",
+     "carrieres": {
+      "jeune-skaven": 1
+     }
+    },
+    {
+     "creature": "rat-geant",
+     "carrieres": {
+      "rat-geant": 1
+     }
+    },
+    {
+     "creature": "coureur-d-egouts",
+     "carrieres": {
+      "coureur-d-egouts": 1
+     }
+    },
+    {
+     "creature": "coureur-nocturne",
+     "carrieres": {
+      "coureur-nocturne": 1
+     }
+    },
+    {
+     "creature": "vermine-de-choc",
+     "carrieres": {
+      "vermine-de-choc": 1
+     }
+    },
+    {
+     "count": 3,
+     "creature": "skaven",
+     "carrieres": {
+      "skaven": 1
+     }
+    },
+    {
+     "count": 3,
+     "creature": "jeune-skaven",
+     "carrieres": {
+      "jeune-skaven": 1
+     }
+    },
+    {
+     "count": 2,
+     "creature": "rat-geant",
+     "carrieres": {
+      "rat-geant": 1
+     }
+    },
+    {
+     "creature": "rat-ogre",
+     "carrieres": {
+      "rat-ogre": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "morts-vivants",
+   "buts": {
+    "conquerir": 1,
+    "defendre": 0.5,
+    "explorer": 0.2
+   },
+   "francs": [
+    "pilleur-de-tombes-a-louer"
+   ],
+   "recrues": [
+    {
+     "creature": "vampire",
+     "chef": true,
+     "carrieres": {
+      "vampire": 1
+     }
+    },
+    {
+     "creature": "necromancien",
+     "carrieres": {
+      "necromancien": 1
+     }
+    },
+    {
+     "creature": "goule-de-crypte",
+     "carrieres": {
+      "goule-de-crypte": 1
+     }
+    },
+    {
+     "creature": "rebut",
+     "carrieres": {
+      "rebut": 1
+     }
+    },
+    {
+     "count": 2,
+     "creature": "zombie",
+     "carrieres": {
+      "zombie": 1
+     }
+    },
+    {
+     "creature": "loup-funeste",
+     "carrieres": {
+      "loup-funeste": 1
+     }
+    },
+    {
+     "creature": "rebut",
+     "carrieres": {
+      "rebut": 1
+     }
+    },
+    {
+     "count": 2,
+     "creature": "goule-de-crypte",
+     "carrieres": {
+      "goule-de-crypte": 1
+     }
+    },
+    {
+     "count": 2,
+     "creature": "zombie",
+     "carrieres": {
+      "zombie": 1
+     }
+    },
+    {
+     "count": 2,
+     "creature": "loup-funeste",
+     "carrieres": {
+      "loup-funeste": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "peaux-vertes",
+   "buts": {
+    "conquerir": 1,
+    "chasser": 0.5,
+    "explorer": 0.2
+   },
+   "francs": [
+    "ogre-a-louer"
+   ],
+   "recrues": [
+    {
+     "creature": "chef-orc-sauvage",
+     "chef": true,
+     "carrieres": {
+      "chef-orc-sauvage": 1
+     }
+    },
+    {
+     "creature": "chamane-orc-sauvage",
+     "carrieres": {
+      "chamane-orc-sauvage": 1
+     }
+    },
+    {
+     "creature": "costaud-orc",
+     "carrieres": {
+      "costaud-orc": 1
+     }
+    },
+    {
+     "count": 3,
+     "creature": "gobelin",
+     "carrieres": {
+      "gobelin": 1
+     }
+    },
+    {
+     "creature": "squig",
+     "carrieres": {
+      "squig": 1
+     }
+    },
+    {
+     "creature": "costaud-orc",
+     "carrieres": {
+      "costaud-orc": 1
+     }
+    },
+    {
+     "count": 3,
+     "creature": "guerrier-orc",
+     "carrieres": {
+      "guerrier-orc": 1
+     }
+    },
+    {
+     "count": 2,
+     "creature": "archer-orc",
+     "carrieres": {
+      "archer-orc": 1
+     }
+    },
+    {
+     "count": 3,
+     "creature": "gobelin",
+     "carrieres": {
+      "gobelin": 1
+     }
+    },
+    {
+     "count": 2,
+     "creature": "squig",
+     "carrieres": {
+      "squig": 1
+     }
+    },
+    {
+     "creature": "troll",
+     "carrieres": {
+      "troll": 1
+     }
+    }
+   ]
+  }
+ ],
+ "menaces": [
+  {
+   "id": "choses-du-bois-mort",
+   "taille": 3,
+   "recrues": [
+    {
+     "creature": "choses-du-bois-mort",
+     "nom": "Celle qui Craque",
+     "porte": [
+      {
+       "id": "egorgeuse"
+      }
+     ]
+    },
+    {
+     "creature": "choses-du-bois-mort",
+     "nom": "Racine-Grise"
+    },
+    {
+     "creature": "choses-du-bois-mort",
+     "nom": "Œil d’Écorce"
+    },
+    {
+     "creature": "choses-du-bois-mort",
+     "nom": "La Souche"
+    },
+    {
+     "creature": "choses-du-bois-mort",
+     "nom": "Mère des Ronces"
+    },
+    {
+     "creature": "choses-du-bois-mort",
+     "nom": "Longue-Branche"
+    }
+   ]
+  },
+  {
+   "id": "morts-sans-repos",
+   "taille": 2,
+   "recrues": [
+    {
+     "creature": "chevalier-mort-vivant-revenant",
+     "nom": "Le Chevalier sans Repos",
+     "porte": [
+      {
+       "id": "anneau-de-protection",
+       "spec": "humain"
+      }
+     ]
+    },
+    {
+     "count": 2,
+     "creature": "loup-funeste"
+    },
+    {
+     "creature": "squelette",
+     "nom": "Cliquetis"
+    },
+    {
+     "creature": "squelette",
+     "nom": "Vieil-Os"
+    },
+    {
+     "creature": "squelette",
+     "nom": "Trois-Côtes"
+    },
+    {
+     "creature": "squelette",
+     "nom": "Mâchoire-Pendante"
+    },
+    {
+     "count": 4,
+     "creature": "zombie"
+    }
+   ]
+  },
+  {
+   "id": "courtisans-mutes",
+   "taille": 2,
+   "recrues": [
+    {
+     "creature": "mutant-homme-araignee",
+     "nom": "La Dame aux Huit Mains",
+     "porte": [
+      {
+       "id": "couronne-de-commandement"
+      }
+     ]
+    },
+    {
+     "count": 10,
+     "creature": "mutant"
+    }
+   ]
+  },
+  {
+   "id": "forcats-evades",
+   "taille": 1,
+   "recrues": [
+    {
+     "creature": "ogre",
+     "nom": "L’Enchaîné",
+     "porte": [
+      {
+       "id": "anneau-de-coups"
+      }
+     ]
+    },
+    {
+     "count": 8,
+     "carriere": "hors-la-loi",
+     "plan": "hors-la-loi"
+    }
+   ]
+  },
+  {
+   "id": "gladiateurs-mutes",
+   "taille": 1,
+   "recrues": [
+    {
+     "creature": "minotaure",
+     "nom": "Cornes-Noires",
+     "porte": [
+      {
+       "id": "massue-brise-tibias"
+      }
+     ]
+    },
+    {
+     "count": 4,
+     "carriere": "gladiateur",
+     "plan": "gladiateur"
+    },
+    {
+     "count": 2,
+     "creature": "mutant"
+    }
+   ]
+  },
+  {
+   "id": "la-bete",
+   "taille": 3,
+   "recrues": [
+    {
+     "creature": "chimere",
+     "nom": "La Bête",
+     "porte": [
+      {
+       "id": "amulette-d-opale"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "candidats": [
+  {
+   "id": "recrues-d-essen",
+   "recrues": [
+    {
+     "carriere": "soldat",
+     "plan": "soldat",
+     "espece": "humains-reiklander"
+    },
+    {
+     "carriere": "chasseur",
+     "plan": "chasseur",
+     "espece": "humains-reiklander"
+    },
+    {
+     "carriere": "medecin",
+     "plan": "medecin",
+     "espece": "humains-reiklander"
+    },
+    {
+     "carriere": "voleur",
+     "plan": "voleur",
+     "espece": "humains-reiklander"
+    },
+    {
+     "carriere": "duelliste",
+     "plan": "duelliste",
+     "espece": "humains-reiklander"
+    },
+    {
+     "carriere": "eclaireur",
+     "plan": "eclaireur",
+     "espece": "humains-reiklander"
+    }
+   ]
+  },
+  {
+   "id": "rodeurs",
+   "recrues": [
+    {
+     "count": 2,
+     "carriere": "mendiant",
+     "espece": "humains-reiklander"
+    }
+   ]
+  },
+  {
+   "id": "recrues-hors-la-loi",
+   "recrues": [
+    {
+     "count": 4,
+     "carriere": "hors-la-loi",
+     "plan": "hors-la-loi",
+     "espece": "humains-reiklander"
+    }
+   ]
+  },
+  {
+   "id": "recrues-des-geoles",
+   "recrues": [
+    {
+     "count": 4,
+     "carriere": "hors-la-loi",
+     "plan": "hors-la-loi",
+     "espece": "humains-reiklander"
+    },
+    {
+     "franc": "geolier-a-louer"
+    }
+   ]
+  },
+  {
+   "id": "recrues-du-quartier-nain",
+   "recrues": [
+    {
+     "franc": "tueur-de-trolls-a-louer"
+    }
+   ]
+  },
+  {
+   "id": "recrues-des-baraquements",
+   "recrues": [
+    {
+     "franc": "ogre-a-louer"
+    }
+   ]
+  },
+  {
+   "id": "recrues-de-la-bibliotheque",
+   "recrues": [
+    {
+     "franc": "mage-a-louer"
+    }
+   ]
+  },
+  {
+   "id": "recrues-des-marchands",
+   "recrues": [
+    {
+     "franc": "eclaireur-elfe"
+    }
+   ]
+  },
+  {
+   "id": "recrues-du-petit-moot",
+   "recrues": [
+    {
+     "carriere": "voleur",
+     "plan": "voleur",
+     "espece": "halflings"
+    },
+    {
+     "carriere": "eclaireur",
+     "plan": "eclaireur",
+     "espece": "halflings"
+    },
+    {
+     "carriere": "herboriste",
+     "plan": "herboriste",
+     "espece": "halflings"
+    },
+    {
+     "carriere": "milicien",
+     "plan": "milicien",
+     "espece": "halflings"
+    },
+    {
+     "franc": "halfling-a-louer"
+    }
+   ]
+  },
+  {
+   "id": "recrues-de-l-amphitheatre",
+   "recrues": [
+    {
+     "count": 3,
+     "carriere": "gladiateur",
+     "plan": "gladiateur",
+     "espece": "humains-reiklander"
+    },
+    {
+     "franc": "gladiateur-a-louer"
+    }
+   ]
+  },
+  {
+   "id": "recrues-de-la-porte-sud",
+   "recrues": [
+    {
+     "count": 2,
+     "carriere": "soldat",
+     "plan": "soldat",
+     "espece": "humains-reiklander"
+    },
+    {
+     "count": 2,
+     "carriere": "spadassin",
+     "plan": "spadassin",
+     "espece": "humains-reiklander"
+    }
+   ]
+  },
+  {
+   "id": "recrues-du-palais",
+   "recrues": [
+    {
+     "franc": "chevalier-solitaire"
+    }
+   ]
+  },
+  {
+   "id": "aenur",
+   "recrues": [
+    {
+     "franc": "aenur"
+    }
+   ]
+  },
+  {
+   "id": "johann-le-surin",
+   "recrues": [
+    {
+     "franc": "johann-le-surin"
+    }
+   ]
+  },
+  {
+   "id": "bertha-bestraufrung",
+   "recrues": [
+    {
+     "franc": "bertha-bestraufrung"
+    }
+   ]
+  },
+  {
+   "id": "veskit",
+   "recrues": [
+    {
+     "franc": "veskit"
+    }
+   ]
+  },
+  {
+   "id": "luthor",
+   "recrues": [
+    {
+     "franc": "luthor"
+    }
+   ]
+  },
+  {
+   "id": "recrues-de-la-porte-de-la-riviere",
+   "recrues": [
+    {
+     "franc": "vieux-prospecteur"
+    },
+    {
+     "franc": "pilleur-de-tombes-a-louer"
+    }
+   ]
+  },
+  {
+   "id": "recrues-des-jardins",
+   "recrues": [
+    {
+     "franc": "garde-noir-a-louer"
+    }
+   ]
+  },
+  {
+   "id": "recrues-du-quartier-riche",
+   "recrues": [
+    {
+     "franc": "barde-a-louer"
+    }
+   ]
+  },
+  {
+   "id": "recrues-de-la-porte-est",
+   "recrues": [
+    {
+     "franc": "tireur-d-elite-tileen"
+    }
+   ]
+  },
+  {
+   "id": "recrues-des-receleurs",
+   "recrues": [
+    {
+     "franc": "voleur-a-louer"
+    }
+   ]
+  },
+  {
+   "id": "recrues-des-artisans",
+   "recrues": [
+    {
+     "franc": "pyromane-a-louer"
+    }
+   ]
+  },
+  {
+   "id": "ulli-et-marquand",
+   "recrues": [
+    {
+     "franc": "marquand"
+    },
+    {
+     "franc": "ulli"
+    }
+   ]
+  },
+  {
+   "id": "nicodemus",
+   "recrues": [
+    {
+     "franc": "nicodemus"
+    }
+   ]
+  },
+  {
+   "id": "comtesse-marianna",
+   "recrues": [
+    {
+     "franc": "comtesse-marianna"
+    }
+   ]
+  }
+ ]
+}

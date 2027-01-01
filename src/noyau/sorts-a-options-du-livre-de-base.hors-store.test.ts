@@ -6,13 +6,14 @@
 import { describe, expect, it } from 'vitest';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { stacks } from '../engine/conditions';
+import { stacks } from '../engine/pionsDEtat';
 import { contractDisease } from '../engine/disease';
 import { skillDRBonus } from '../engine/drDuPorteur.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { objetsAPrix } from '../engine/items/inventaire';
-import { castInfo, castPenaltyLine, castPenaltyMod, castingValue, focalisationValue, priereFeraitPecher, type CastResult } from '../engine/magic';
+import { castInfo, castPenaltyLines, castPenaltyMod, castingValue, focalisationValue } from '../engine/canauxDeMagie';
+import { priereFeraitPecher, type CastResult } from '../engine/magic';
 import { liveMorphRef } from '../engine/formeDEmprunt';
 import { tailleCourante } from '../engine/size';
 import { actorStatus } from '../engine/social';
@@ -22,9 +23,8 @@ import { drFixe } from '../engine/tests.testkit';
 import { draineCascade } from './cascade.testkit';
 import { aiOvercastPlan } from './combat/incantation';
 import { castCommitZone } from './combat/lancement';
-import { finalizeBattle } from './combat/finDeCombat';
+import { finalizeBattle } from './combat/victoire';
 import { fenetreDIncantation, refusDesOptionsDeSurincantation } from './fenetreDIncantation';
-import { emptyScene } from './monde/scene';
 import {
   auCombat,
   capacite,
@@ -47,6 +47,7 @@ import {
 } from './optionsDeSurincantation.testkit';
 import { idDeLIncantation } from './incantation.testkit';
 import { incantationEnCours } from './etapeDIncantation';
+import { emptyScene } from './monde/sceneNeuve';
 
 /** Une maladie contractée et déclarée, neuve à chaque appel. */
 const malade = (): Partial<Combatant> => ({ diseases: [contractDisease('fievre-du-rongeur', { incubation: 'instant' })!] });
@@ -140,7 +141,8 @@ describe('Chaque prise joue la clause', () => {
     jeter({ banc, qui }, 'couronne-de-flammes');
     valider(banc);
     expect(valeurs().map((v, i) => v - avant[i])).toEqual([10, 0, 10, 0]);
-    expect([castPenaltyMod(qui('l'), 'langue', undefined, CAT), castPenaltyLine(qui('l'), 'langue', undefined, CAT)]).toEqual([0, null]);
+    expect([castPenaltyMod(qui('l'), 'langue', undefined, CAT), castPenaltyLines(qui('l'), 'langue', undefined, CAT)]).toEqual([0, []]);
+    expect(castPenaltyLines(qui('l'), 'focalisation', undefined, CAT, 'feu')).toMatchObject([{ value: 10, ref: { category: 'spells', id: 'couronne-de-flammes' } }]);
     qui('l').talents = [{ talentId: 'magie-des-arcanes', spec: 'feu', times: 1 }];
     expect(castPenaltyMod(qui('l'), 'langue', 'carreau', CAT), 'un Sort commun se lance avec le Vent du lanceur').toBe(10);
   });
@@ -271,6 +273,7 @@ describe('Chaque prise joue la clause', () => {
       jeter({ banc, qui }, id);
       prendre(banc, id, ...options);
       castCommitZone(banc.getState, banc.setState, { x: 6, y: 4 });
+      draineCascade(banc.getState);
       const venus = banc.getState().battle!.combatants.filter((c) => c.summon && c.id.startsWith('summon-'));
       expect(venus.every((c) => stacks(c, 'a-terre') === 1)).toBe(true);
       expect(dits(banc)).not.toContain('en jeu avec l');

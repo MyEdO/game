@@ -3,13 +3,14 @@ import { describe, it, expect } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc } from './banc.testkit';
 import { applyAttackResult } from './combat/toucheDuCoup';
 import { createHero } from '../engine/character';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import type { AttackResult } from '../engine/combat';
+import type { AttackResult } from '../engine/modeDeCombat';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { nomDe } from '../engine/nom';
 import { PASSE } from './laissezPasser.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
 
 const SYMPTOME = 'nausee-du-banc';
 
@@ -32,7 +33,7 @@ describe('Nausée : l’Esquive ratée pose le Sonné, dit par son fait à la so
     const b = banc.getState().battle!;
     const H = b.combatants.find((c) => c.camp === 'groupe')!;
     const E = b.combatants.find((c) => c.camp === 'ennemis')!;
-    H.wounds = blessuresDeBase(20, 20, H);
+    poserLesBlessures(H, blessuresDeBase(20, 20, H));
     H.diseases = [{ id: 'maladie-du-banc', phase: 'active', minutesLeft: 100, durationMinutes: 100, symptoms: [{ symptom: SYMPTOME }] }];
     banc.setState({ battle: { ...b } });
     const esquiveRatee: AttackResult = {
@@ -59,7 +60,7 @@ describe('Nausée : l’Esquive ratée pose le Sonné, dit par son fait à la so
     const b = banc.getState().battle!;
     const H = b.combatants.find((c) => c.camp === 'groupe')!;
     const E = b.combatants.find((c) => c.camp === 'ennemis')!;
-    H.wounds = blessuresDeBase(20, 20, H);
+    poserLesBlessures(H, blessuresDeBase(20, 20, H));
     H.diseases = [{ id: 'maladie-du-banc', phase: 'active', minutesLeft: 100, durationMinutes: 100, symptoms: [{ symptom: SYMPTOME }] }];
     banc.setState({ battle: { ...b } });
     const esquiveRatee: AttackResult = {

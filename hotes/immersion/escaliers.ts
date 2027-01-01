@@ -316,6 +316,19 @@ export function suivreLesEscaliers(racine: HTMLElement, camera: PerspectiveCamer
   indiquer();
   return {
     avancer, indiquer, emprunter,
+    /** Rend à l'œil posé en hauteur l'étage de la maison où il se tient ; vrai s'il en est un. */
+    reprendre() {
+      const de = ici();
+      for (const c of cages) for (let niveau = 1; niveau < c.niveaux; niveau++) {
+        if (Math.abs(coteDuPalier(c, niveau) - (camera.position.y - oeilM)) >= ENJAMBEE_M || !dansLaPiece(c, niveau, de, de)) continue;
+        etage = niveau;
+        maison = c;
+        indiquer();
+        return true;
+      }
+      return false;
+    },
+    enVolee: () => !!volee,
     auRez: () => !volee && !etage,
     sol: () => maison && coteDuPalier(maison, etage) + oeilM,
     libre(vers: Point) {

@@ -1,16 +1,8 @@
 import { elanFixe } from './elan.testkit';
 import { findTrappingById } from '../data';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import {
-  resolveMeleePassive,
-  rederivePassiveAttack,
-  weaponInflictsFlames,
-  causeDuCoupCritique,
-  resolveRanged,
-  finishRanged,
-  resolveStrayRangedHit,
-  woundsAtCritLocation,
-} from './combat';
+import { weaponInflictsFlames, causeDuCoupCritique, woundsAtCritLocation } from './combat';
+import { resolveRanged, finishRanged, resolveStrayRangedHit } from './toucheResolue';
 import { critiquesDuCoup, relanceLaLocalisation } from './critical';
 import { setRule, resetRule } from './policy';
 import { evaluateTest, cibleDuTest, cibleDuJetDeCombat } from './tests';
@@ -19,6 +11,7 @@ import type { TriggeredEffect } from './flowCore';
 import { deFixe, desDe } from './dice.testkit';
 import { blessuresDeBase, blessuresSurLeProfil } from './combattantDeTest.testkit';
 import { tirDOrigine } from './tests.testkit';
+import { resolveMeleePassive, rederivePassiveAttack } from './attaqueSansOpposition';
 
 /**
  * « Retenir vos coups » — LDB 18 l.30 en 'ldb' ; Aux Armes (`Source/WH - V4 - Aux Armes/07 - MISES A JOUR DE L'ETAT HEMORRAGIQUE.md` l.59-61) :

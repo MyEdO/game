@@ -54,7 +54,7 @@ import {
 import { traitLisible } from '../../../engine/traits/dispatch';
 import { libelleDeLOption } from '../../../engine/gabaritsDeCreature';
 import { CHAR_KEYS, CHAR_LABELS, COUVERT_DIFFICULTES, type CharKey, libelleDeDifficulte, montantAffiche } from '../../../engine/types';
-import { SIZE_LABEL, woundsForSize } from '../../../engine/size';
+import { woundsForSize } from '../../../engine/size';
 import { catalogueDuProcessus } from '../../../data/catalogueDuProcessus';
 import { isNamed, tailleDuProfil } from '../../../data/schemas/catalogue/porteurs';
 import { bonus } from '../../../engine/characteristics';
@@ -190,7 +190,7 @@ const gabaritDeCreatureAuCodex = (g: GabaritDeCreature, cat: Catalogue): Pick<Fi
         title: tr('codex.fiche.creaturesAdmises'), layout: 'list',
         rows: [
           { t: 'kv', k: tr('codex.fiche.traits'), v: g.admet.traits.map((id) => refLabelAuCatalogue('traits', { id }, undefined, cat)).join(', ') },
-          { t: 'kv', k: tr('codex.fiche.tailleMaximale'), v: SIZE_LABEL[g.admet.tailleMax] },
+          { t: 'kv', k: tr('codex.fiche.tailleMaximale'), v: libelleDeValeur(sizeCategorySchema, g.admet.tailleMax) },
         ],
       } : null,
       chips(tr('codex.fiche.gabaritsExclusifs'), memeGroupe.map((x) => idRefRow('creatureTemplates', x.id, undefined, undefined, cat))),
@@ -242,7 +242,7 @@ export const CATEGORIES_MONDE = {
                   { t: 'kv', k: tr('codex.fiche.rarete'), v: libelleDeValeur(harvestRaritySchema, recolte.rarity) },
                   { t: 'kv', k: tr('codex.fiche.dangerosite'), v: libelleDeValeur(harvestDangerSchema, recolte.danger) },
                   { t: 'kv', k: tr('codex.fiche.valeur1EncConserve'), v: formatMoney(costPerEnc(recolte, cat)) },
-                  ...(c.harvest?.uses ? [{ t: 'text' as const, text: c.harvest.uses, porteur: { chemin: 'harvest.uses' } }] : []),
+                  ...(c.harvest?.uses ? [{ t: 'text' as const, text: c.harvest.uses }] : []),
                 ],
               }
             : null,
@@ -754,7 +754,7 @@ export const CATEGORIES_MONDE = {
         }] : []),
         ...(r.passage ? sectionsDuPassage(r.passage, cat) : []),
         ...(r.integrite ? sectionsDeLIntegrite(r.integrite, cat) : []),
-        ...sectionsDesFlows(fichierRegles, r, ['faveurDuPacte', 'tenebres', 'degatsDeChute'], cat),
+        ...sectionsDesFlows(fichierRegles, r, ['geste', 'faveurDuPacte', 'tenebres', 'degatsDeChute'], cat),
       ];
       return depuisEnveloppe(r, sections(...blocs).length ? { sections: () => sections(...blocs) } : undefined, cat);
     }),
@@ -767,8 +767,8 @@ function sectionsDuPassage({ debout, rampant, occupants }: Passage, cat: Catalog
     {
       title: tr('codex.fiche.taille'), layout: 'list',
       rows: [
-        { t: 'kv', k: tr('codex.fiche.passageDebout'), v: SIZE_LABEL[debout] },
-        ...(rampant ? [{ t: 'kv' as const, k: tr('codex.fiche.passageRampant'), v: SIZE_LABEL[rampant] }] : []),
+        { t: 'kv', k: tr('codex.fiche.passageDebout'), v: libelleDeValeur(sizeCategorySchema, debout) },
+        ...(rampant ? [{ t: 'kv' as const, k: tr('codex.fiche.passageRampant'), v: libelleDeValeur(sizeCategorySchema, rampant) }] : []),
       ],
     },
     ...occupants.map(({ when: si, passive, maladresse }): CodexSection => ({

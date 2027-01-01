@@ -21,13 +21,14 @@
  * s'accordent.
  */
 import type { IconId } from '../data/schemas/icons';
-import type { EntreeDuJournal, RaisonDuRefus } from '../engine/journal';
+import type { EntreeDuJournal } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import type { Get, Set } from './flowTypes';
 import type { Jeu } from './etat';
 import type { PendingCascade } from './pendings/cascade';
 import type { BuiltCascadeStep } from './stepBrand';
-import type { CharKey, EffectSource } from '../engine/types';
-import type { DepartageDeSequence, ScoreDeSequence } from '../engine/sequenceVocab';
+import type { EffectSource } from '../engine/types';
+import type { BonusDeManche, DepartageDeSequence, ScoreDeSequence } from '../engine/sequenceVocab';
 import type { PlayerText } from '../i18n/playerText';
 import type {
   SequencePhases, SequencePotRules, SequenceRoundOps, SequenceTableRow, SequenceSide, SequenceVolleyRules,
@@ -75,7 +76,7 @@ export interface SequenceParams {
   /** (3bis) Bonus de Caractéristique AJOUTÉ au DR de chaque manche (Bras de fer NADJ 57 l.7,
    *  Alvatafl NADJ 56 l.7, Bête NADJ 58 l.9) — la Caractéristique est nommée, le Bonus est son chiffre des
    *  dizaines (`engine/characteristics.bonus`). */
-  drBonus?: CharKey;
+  drBonus?: BonusDeManche;
   /** (4) Effets par manche. */
   rounds?: SequenceRoundOps;
   /** L'entité dont la séquence joue les effets par manche (`rounds`), leur source. */
@@ -168,6 +169,8 @@ export interface SequenceRoundActors {
   perdants?: readonly string[];
   /** Tous les porteurs de la manche — `attrition` s'applique à ceux dont l'intervalle échoit. */
   tous?: readonly string[];
+  /** Les porteurs qui ont raté le Test de la manche au DR de `rounds.echec`, ou pire. EDO 43 l.156 */
+  enEchec?: readonly string[];
   /** Les porteurs dont le Test de Corps à corps de la manche est raté (`testDeCorpsACorpsRate`). CRB 037 l.17 */
   corpsACorpsRates?: readonly string[];
 }
@@ -199,6 +202,8 @@ export interface SequenceDef<P = unknown> {
    *  `seq.manche` y est la DERNIÈRE manche JOUÉE : un abandon entre deux Tests rend la manche ouverte
    *  et non jouée (`abandonSequence`). */
   denouer?: (get: Get, set: Set, seq: SequenceState<P>, issue: string) => void;
+  /** L'issue que donne la chute d'un porteur sous les effets de la manche. EDO 43 l.156 */
+  chute?: (get: Get, seq: SequenceState<P>) => string | undefined;
   /** ABANDON que la séquence OFFRE au joueur — libellé court, info-bulle, et l'ISSUE que `denouer`
    *  joue. Absent : la séquence ne s'abandonne pas. */
   abandon?: (seq: SequenceState<P>, manche: SequenceAbandonCtx) => SequenceAbandon;

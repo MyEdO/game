@@ -38,7 +38,7 @@ import { coteDeCoqueSchema, departDuFeuSchema } from '../../../data/schemas/gram
 import { avecSigne } from '../../../lib/avecSigne';
 import { formatDice, formatEffetSigne } from '../../../engine/dice';
 import { type DeDeTable, bandeAuDe, deDeLaTableTiree, facesDuDe, fourchette, tableOuverte } from '../../../engine/tables';
-import { groupeDeRemedeDe, libelleDuGroupeDeRemedes } from '../../../engine/remedesDuCommerce';
+import { groupeDeRemedeDe } from '../../../engine/remedesDuCommerce';
 import { palierDuCoupSchema, surLAttaqueSchema } from '../../../data/schemas/grammaire/manoeuvreDuCoup';
 import { libelleDuChamp } from '../editFields';
 import { type Flow, type FlowTestNode, spellOps, walkFlow } from '../../../engine/flowCore';
@@ -124,13 +124,13 @@ function sectionDuSouffle(souffle: EntreeDuDataset<'tablesDeCoque'>['souffle'], 
   };
 }
 
-/** Le groupe de remèdes d'un symptôme : son nom, le prix et la Difficulté de son remède (`groupeDeRemedeDe`).
- *  CRB 039 l.211-215 ; CRB 097 l.15-17 */
+/** Les remèdes d'un symptôme et leurs ingrédients (`groupeDeRemedeDe`) : le prix de chacun et la Difficulté du Test qui l'emploie.
+ *  CRB 031 l.58-64 ; CRB 039 l.211-215 ; CRB 097 l.15-17 */
 const remedeDuSymptomeSection = (symptomId: string, cat: Catalogue): CodexSection | null => {
   const g = groupeDeRemedeDe(symptomId, cat);
   return g ? {
     title: tr('codex.fiche.groupeDeRemedes'), layout: 'list',
-    rows: [{ t: 'kv', k: libelleDuGroupeDeRemedes(g, cat), v: join(priceLabel(g.price) ?? undefined, libelleDeDifficulte(g.difficulty, coeurDeLaPartie(cat))) ?? '' }],
+    rows: g.objets.map((o): CodexRow => ({ t: 'kv', k: refLabelAuCatalogue('trappings', o, undefined, cat), v: join(priceLabel(o.price) ?? undefined, libelleDeDifficulte(o.difficulty, coeurDeLaPartie(cat))) ?? '' })),
   } : null;
 };
 

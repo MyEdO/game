@@ -15,10 +15,11 @@ import { hasTrait } from '../../engine/traits/dispatch';
 import { effectiveMovement } from '../../engine/encumbrance';
 import { metresParPointDeMouvement } from '../../engine/movement';
 import { bonusContreLesDegats } from '../../engine/mitigation';
-import { COND, hasCondition } from '../../engine/conditions';
+import { hasCondition } from '../../engine/conditions';
 import { estPeriodeDHorloge } from '../../engine/clock';
-import { weaponSkillId } from '../../engine/combat';
-import { focalisationTestee, testDuLancement } from '../../engine/magic';
+import { weaponSkillId } from '../../engine/modeDeCombat';
+import { focalisationTestee } from '../../engine/magic';
+import { testDuLancement } from '../../engine/canauxDeMagie';
 import { PSY } from '../../engine/psych/registry';
 import { groupMatch, groupesDe } from '../../engine/groups';
 import { psychResolution, psychTest, sansPeurVs, sourceCombattant } from '../../engine/psychology';
@@ -38,6 +39,7 @@ import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps'
 import { opIsBeneficial, type NomDOpDuCombattant } from '../../engine/polariteDesOps';
 import { DIFFICULTE_PAR_DEFAUT, type Combatant, type Difficulty } from '../../engine/types';
 import type { RefDesignee } from '../../data/schemas/grammaire/ref';
+import { COND } from '../../engine/etatsNommes';
 import { voiesDuTestAuChoix } from '../../engine/voiesDuTest';
 
 /** Un point de Mouvement gagné ou perdu pendant un Round : une cible atteinte un Round plus tôt tous les quelques points. */
@@ -282,6 +284,7 @@ function coupsAttenues(op: OpDe<'mitigateIncoming'>, m: Mesurage): number {
     : op.mode === 'plafond' ? Math.max(0, recu - op.blessures) : op.mode === 'blessures' ? Math.min(recu, m.attendu({ dice: op.dice }))
       : op.mode === 'sauvegarde' ? recu * Math.max(0, Math.min(1, (11 - m.attendu(op.trait.value as Formula)) / 10))
         : op.mode === 'drSeul' ? recu * PART_DUNE_TOUCHE
+        : op.mode === 'sansDR' ? recu * (1 - PART_DUNE_TOUCHE)
         : op.mode === 'sansPlancher' ? Math.min(recu, 1)
           : Math.min(recu, m.attendu(op.amount) * PART_DUNE_TOUCHE * (op.test ? m.reussite(op.test, m.sujet, op.test.difficulty) : 1));
   const ciblee = op.mode === 'diviser' ? !viseUnDesGroupes(m.adverse, [op.groupe.id], m.cat) : 'contre' in op && !!op.contre;
@@ -343,7 +346,7 @@ export const MESURE_DES_OPS: { readonly [K in NomDOpDuCombattant]: MesureDOp<K> 
   removeTrait: 'fiche', traitSuspendu: 'fiche', grantTalent: 'fiche', suppressTalents: 'fiche',
   removePsychTrait: 'fiche', ignoreStatePenalties: 'fiche', topUpAdvantage: 'fiche',
   incomingAttackMod: 'fiche', incomingAdvantage: 'fiche', polymorph: 'fiche', transform: 'fiche', endTransform: 'fiche', attrMod: 'fiche',
-  sbBonus: 'fiche', vent: 'fiche', moveMod: 'fiche', moveScale: 'fiche', maxWeaponHands: 'fiche', handGate: 'fiche', detruireLObjet: 'fiche', objetPerdu: 'fiche',
+  bonusMod: 'fiche', vent: 'fiche', moveMod: 'fiche', moveScale: 'fiche', maxWeaponHands: 'fiche', handGate: 'fiche', detruireLObjet: 'fiche', objetPerdu: 'fiche',
   damageWornGear: 'fiche', armourPierce: 'fiche', weaponDamageMod: 'fiche', weaponRollMod: 'fiche', attackKeyword: 'fiche',
   ranimer: 'fiche', suspendreLObjet: 'fiche', multiplieLesBlessures: 'fiche', sansDefense: 'fiche', esquiveInterdite: 'fiche', restriction: 'fiche', senseLoss: 'fiche',
   charDamage: 'fiche', copierCaracteristique: 'fiche', amputer: 'fiche', fall: 'fiche', contractDisease: 'fiche', grantSymptom: 'fiche',
@@ -360,7 +363,7 @@ export const MESURE_DES_OPS: { readonly [K in NomDOpDuCombattant]: MesureDOp<K> 
   poserLEtatDuLieu: 'horsCombat', meteoImposee: 'horsCombat', poserLEtatDeLObjet: 'horsCombat', prendreEnMain: 'horsCombat', ouvrageEnCours: 'horsCombat', penitenceAchevee: 'horsCombat', prolongerLEffet: 'horsCombat', sensDeLaMagie: 'horsCombat', reduceDiseaseDays: 'horsCombat', remedeDeMaladie: 'horsCombat',
   empriseDeLOccupant: 'horsCombat', sortDeLOccupant: 'horsCombat', regainDeFortune: 'horsCombat', fortuneCorruptrice: 'horsCombat', exposeDisease: 'horsCombat',
   plafondDActivites: 'horsCombat', ignoreAnimosity: 'horsCombat', tenirEnSelle: 'horsCombat', ralentirLaCharge: 'horsCombat', removeShipPoste: 'horsCombat', crewTestMod: 'horsCombat',
-  statusMod: 'horsCombat', narrative: 'horsCombat', visionLointaine: 'horsCombat',
+  statusMod: 'horsCombat', narrative: 'horsCombat', teinter: 'horsCombat', visionLointaine: 'horsCombat',
   demasquerLeFaux: 'horsCombat', serrureDuGraveur: 'horsCombat',
   chatieLesProfanateurs: 'horsCombat', chain: 'horsCombat', money: 'horsCombat', rabaisDIntermede: 'horsCombat', revelerLeDefaut: 'horsCombat', taillerLObjet: 'horsCombat', confisquer: 'horsCombat',
   ecouler: 'horsCombat', dette: 'horsCombat', identiteDEmprunt: 'horsCombat', prixFeint: 'horsCombat', horsDuMonde: 'horsCombat', feuDuDecor: 'horsCombat', reveler: 'horsCombat',

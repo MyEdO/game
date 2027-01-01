@@ -5,10 +5,11 @@ import {
   livreDe,
 } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { vitesseDeDescente, buildRiverDayCascade, runRiverDays } from './riverVoyageFlow';
+import { vitesseDeDescente } from './etatDeLaDescente';
+import { buildRiverDayCascade, runRiverDays } from './riverVoyageFlow';
 import { hasCondition } from '../engine/conditions';
 import { appliquerEnChaine } from './cascade.testkit';
-import { baseHoursPerDay } from './travelFlow';
+import { baseHoursPerDay } from './devisDeTrajet';
 import { applyEffects } from './effets/effets';
 import type { CascadeStep } from './pendings/cascade';
 import { deFixe, deMin } from '../engine/dice.testkit';

@@ -4,10 +4,10 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { previewAttack } from './combat/apercu';
 import { createHero } from '../engine/character';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { lignesDe } from '../engine/modLine.testkit';
 import type { Combatant, ModLine, Weapon } from '../engine/types';
-import type { TravelPlan } from './travelFlow';
+import type { TravelPlan } from './devisDeTrajet';
 import { rangeeDuRole } from './equipageEnCombat.testkit';
 
 let banc: Banc;

@@ -4,9 +4,9 @@
  * LDB 21 l.33 ; RM 48 l.257-259
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { findSpellById, spells, type SpellData } from '../data';
-import { bonusDe } from '../engine/characteristics';
+import { bonusDe, poserLesBlessures } from '../engine/characteristics';
 import { toucheParLIncantation, type CastResult } from '../engine/magic';
 import { hasCondition } from '../engine/conditions';
 import { campOf } from '../engine/relations';
@@ -18,7 +18,8 @@ import { applyOps } from '../engine/ops';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { Combatant } from '../engine/types';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
-import { actionGate, offresDeLActif } from './actionRegistry';
+import { actionGate } from './actionRegistry';
+import { offresDeLActif } from './verbesDeLaBarre';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { imposerLesD100, jeterLeD100 } from './battleRng.testkit';
 import { draineCascade } from './cascade.testkit';
@@ -32,7 +33,8 @@ import { cleaveTargets } from './combat/attaque';
 import { firedAttackBlock } from './combat/environnement';
 import { resolveAttack } from './combat/resolution';
 import { jouerLInfluence } from './combat/coup';
-import { ciblesDeManoeuvre, freeAttackTargetOk, refusDeCibleDeManoeuvre } from './combatManeuvers';
+import { ciblesDeManoeuvre, refusDeCibleDeManoeuvre } from './combatManeuvers';
+import { freeAttackTargetOk } from './effetsDeManoeuvre';
 import { voileDuLieu } from './meteoDuLieu';
 import { combatAdvanceBlocked } from './combatGate';
 import { DUEL_4E, DUEL_5E, MORSURE, combatDeLElan, herosDeLElan } from './elanDuDuel.testkit';
@@ -273,7 +275,7 @@ describe('Emprise sur les animaux en combat', () => {
       vif(bete).psychState = [{ type: 'frenesie' }] as never;
       expect(cibleImposee(banc.getState(), () => voileDuLieu(banc.getState(), vif(bete)), vif(bete), banc.getState().catalogue)?.id).toBe(A.id);
       vif(A).dead = true;
-      vif(A).wounds.current = 0;
+      poserLesBlessures(vif(A), { ...vif(A).wounds, current: 0 });
       expect(cibleImposee(banc.getState(), () => voileDuLieu(banc.getState(), vif(bete)), vif(bete), banc.getState().catalogue)).toBeNull();
       expect(tourDeLIA(bete)).toEqual([]);
       void H;
@@ -286,14 +288,14 @@ describe('Emprise sur les animaux en combat', () => {
       markAttacked(vif(demon), vif(A2));
       expect(firedAttackBlock(banc.getState, vif(demon), vif(H2))).toMatchObject({ motif: 'detourneDeLaCible' });
       vif(A2).dead = true;
-      vif(A2).wounds.current = 0;
+      poserLesBlessures(vif(A2), { ...vif(A2).wounds, current: 0 });
       expect(estDetourne(demon, H2)).toBe(false);
       void [H, A, bete];
       const { H: [H3, A3], E: [animal] } = combat([herosDeLElan(), herosDeLElan('A')], 1);
       detourner(animal, H3);
       markAttacked(vif(animal), vif(A3));
       vif(A3).dead = true;
-      vif(A3).wounds.current = 0;
+      poserLesBlessures(vif(A3), { ...vif(A3).wounds, current: 0 });
       expect(estDetourne(animal, H3)).toBe(true);
     });
   });

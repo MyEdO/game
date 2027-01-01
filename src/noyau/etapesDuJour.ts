@@ -2,6 +2,11 @@
  * Les ÉTAPES de voyage qu'un jour ouvre ou clôt : la Météo de chacune, ses postes, son camp et sa fin, pour le groupe comme pour une compagnie
  * du tour. EDOC 048 l.9, EDOC 052 l.5, l.43 ; DSLF 116 l.5 ; MyEdO/game#7127
  */
+import type { TravelPlan } from './devisDeTrajet';
+import { pousseSi } from './bandes';
+import { tableStep, tableStepDone, type TableSpec } from './etapesATable';
+import { coutureStep } from './etapesSansTest';
+import { lireEnTable } from './tableDEtape';
 import { quitterLAbriDeLEtape } from '../engine/exposure';
 import { garanti } from '../lib/garanti';
 import { touchActors } from './combatOrParty';
@@ -25,8 +30,6 @@ import {
 } from './travelPostes';
 import { suffixeDEtape } from './etapesDuTrajet';
 import { ouvrirLeCamp } from './campDuTrajet';
-import { lireEnTable } from './cascade';
-import { coutureStep, tableStep, tableStepDone, type TableSpec, pousseSi } from './rollSeam';
 import { evenementDuTerrain } from './rencontresDeVoyage';
 import { etapeDePlanification } from './planificationDuVoyage';
 import { t } from '../i18n';
@@ -47,7 +50,6 @@ import type { BuiltCascadeStep } from './stepBrand';
 import type { Get } from './flowTypes';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { entreeDeDonnee } from '../engine/journal';
-import type { TravelPlan } from './travelFlow';
 
 export const STAGE_WEATHER_KIND = 'etape-meteo';
 

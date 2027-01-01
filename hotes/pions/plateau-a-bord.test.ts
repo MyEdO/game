@@ -1,36 +1,34 @@
 // @vitest-environment jsdom
 /**
- * Le plateau des pions sur une scène à navire (MyEdO/game#6461) : chaque case à la couche que le regard `tactique` du
- * noyau montre (`masqueDuRegard`, MyEdO/game#6476), le pont d'une barge et l'eau à la fois quand le groupe est à bord ; un pion posé à la
+ * Le plateau des pions sur une scène à navire (MyEdO/game#6461) : chaque case à la couche la plus haute hors du
+ * couvercle du groupe (`couvercleDuGroupe`, MyEdO/game#6476), le pont d'une barge et l'eau à la fois quand le groupe est à bord ; un pion posé à la
  * hauteur de sa case, rangé à la profondeur de sa case au sol ; les cases jouables clefées à leur couche
  * (`cleDeLaCase`) ; la coque d'un navire dessiné posée sous ses ponts, peinte devant ce qui est derrière eux, son pion
  * réduit à son jeton, à sa place dans l'ordre du tour et le rang des héros ; une coque terrestre gardant son pion ; les
  * arêtes de ses ponts dessinées.
  */
+import { seMontreParLeMonde } from '../../src/noyau/planDeNavire';
+import { catalogueDuProcessus } from '../../src/data/catalogueDuProcessus';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { structureAppearances, terrains } from '../../src/data';
+import { terrains } from '../../src/data';
 import { poserLeDataset } from '../../src/data/datasetDeTest.testkit';
 import { coqueDesPonts } from '../../src/data/schemas/grammaire/carte-ascii';
 import { cadreDeLaCoque, cadreDeLEmpreinte } from '../../src/data/schemas/grammaire/svg';
 import { blessuresDeBase } from '../../src/engine/combattantDeTest.testkit';
 import { sousLaCadence } from '../../src/hote/cadence.testkit';
-import {
-  casesAtteignables,
-  cleDeLaCase,
-  plateauEnVue,
-  PROJECTION_SANS_BORNE,
-  projeter,
-  terrainEnVue,
-  type TerrainEnVue,
-} from '../../src/hote/projection';
-import { provenanceDesNavires, seMontreParLeMonde, tileFromKey } from '../../src/noyau/index';
+import { casesAtteignables, projeter, terrainEnVue } from '../../src/hote/projection';
+import { cleDeLaCase, plateauEnVue } from '../../src/hote/figurinesEnVue';
+import { PROJECTION_SANS_BORNE, type TerrainEnVue } from '../../src/hote/formesDeLaProjection';
+import { provenanceDesNavires, tileFromKey } from '../../src/noyau/index';
 import { edgeKey } from '../../src/noyau/monde/facades';
 import { poserLEcranDeJsdom } from './ecranDeJsdom.testkit';
 import type { DessinsDeLHote } from '../kit/elements';
-import { ouvrirLeCombat, poserLePas } from './ecranDeCombat';
+import { ouvrirLeCombat } from './ecranDeCombat';
+import { poserLePas } from './animationDuCoup';
 import { avancerJusquALaMain, presserLaFenetre } from './ecranDeCombat.testkit';
 import { partieDuScenario } from './partie.testkit';
-import { dessinerLePlateau, ECHELLE_DES_FIGURINES, placeDuPion } from './plateau';
+import { dessinerLePlateau, placeDuPion } from './plateau';
+import { ECHELLE_DES_FIGURINES } from './piecesDuPlateau';
 import { pasDe, terrainDeTest } from './plateau.testkit';
 import { VIE_DE_LA_PAGE } from './page';
 
@@ -71,7 +69,7 @@ describe('le plateau d’une scène à barge, le groupe à bord (MyEdO/game#6461
       const { aretes } = provenanceDesNavires(etat.scene!);
       const nues = new Set(etat.scene!.walls!.filter((w) => aretes.has(edgeKey(w)) && !w.structure && !w.appearance).map(edgeKey));
       const aBord = terrainEnVue(etat).aretes.filter((a) => nues.has(a.cle));
-      const { dessins } = structureAppearances.find((a) => a.id === terrains.find((t) => t.coqueDeNavire)!.appareil!.id)!;
+      const { dessins } = catalogueDuProcessus()['structureAppearance.json'].find((a) => a.id === terrains.find((t) => t.coqueDeNavire)!.appareil!.id)!;
       const murs = aBord.filter((a) => a.piece === 'mur');
       expect(murs.length, 'une cloison des ponts au plateau').toBeGreaterThan(0);
       for (const a of murs) expect(a.dessin?.piece === dessins!.mur, a.cle).toBe(true);
@@ -209,10 +207,9 @@ describe('l’embuscade fluviale sur l’écran de combat des pions (MyEdO/game#
       const barge = plateauEnVue(etat).find((c) => seMontreParLeMonde(etat.scene, c.id) && c.camp === 'groupe')!;
       expect(barge, 'la barge du groupe au plateau du pas').toBeDefined();
       jetonSansFigure(racine.querySelector(`.plateau .pion[data-id="${barge.id}"]`));
-      const rang = racine.querySelector(`.chrome-du-combat #ordre [data-entite][data-id="ordre/${barge.id}"]`);
+      const rang = racine.querySelector(`.chrome-du-combat .gs-ordre [data-entite][data-id="ordre/${barge.id}"]`);
       expect(rang?.getAttribute('data-ton'), 'la barge au rang des héros de l’ordre du tour').not.toBe('echec');
-      expect(rang?.querySelector('.qui > :first-child')?.textContent).toBe(barge.nom);
-      expect(rang?.querySelector('.pv')?.textContent).toBe(barge.pb.join(' / '));
+      expect(rang?.getAttribute('data-bulle')).toBe(`${barge.nom} · ${barge.pb.join(' / ')}`);
     } finally {
       o.partie.fermer();
     }

@@ -15,7 +15,7 @@ import {
   type MondeEnLecture,
 } from './factions';
 import { cleDuNoeud } from '../data/schemas/grammaire/lieu';
-import { evalCondition, type ConditionCtx } from './flowCore';
+import { evalCondition, type ConditionCtx } from './conditionsDuFlux';
 import type { Condition } from '../data/schemas/grammaire/mecanique/conditions';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { conditionCondCtxSchema } from '../data/schemas/grammaire/campagne';
@@ -40,7 +40,7 @@ const CARTE: CarteTenue = {
   }],
 };
 
-const MONDE: MondeEnLecture = { evaluee: { porteurs: [], bourse: {}, lieuxDits: [] }, worldMap: CARTE, compagnies: [], tenants: { [cleDuNoeud({ lieu: BOURG, etablissement: AUBERGE })]: { heros: { id: 'hero-1' } } }, ententes: {}, reputations: {}, accords: [], cat: catalogueDesFactions(), compagnieDuGroupe: 'compagnie-1', positionDuGroupe: null, ravitaillementApporte: {}, colonie: () => [], mecenes: {}, enInterlude: false, rangeesTirees: [], contenanceAFlot: 0, blocus: {}, ruinesAnnoncees: {}, jungle: {}, pays: () => ({ richesse: 0, habitants: 100, price: 0 }), intrigues: [], jauges: {}, faveurs: [], continentDe: () => undefined, terreTenue: () => false, entreprises: {}, detenteursDuGrief: () => [], membresVivants: () => 0, valeurDeLaFaction: () => 0, naturesIllicites: () => [], cargaisonCouverte: () => false, villeDuLieu: () => undefined, savoirs: () => [] };
+const MONDE: MondeEnLecture = { evaluee: { porteurs: [], bourse: {}, lieuxDits: [] }, worldMap: CARTE, compagnies: [], auCoffre: () => 0, tenants: { [cleDuNoeud({ lieu: BOURG, etablissement: AUBERGE })]: { heros: { id: 'hero-1' } } }, ententes: {}, reputations: {}, accords: [], cat: catalogueDesFactions(), compagnieDuGroupe: 'compagnie-1', positionDuGroupe: null, ravitaillementApporte: {}, colonie: () => [], mecenes: {}, enInterlude: false, rangeesTirees: [], contenanceAFlot: 0, blocus: {}, ruinesAnnoncees: {}, jungle: {}, pays: () => ({ richesse: 0, habitants: 100, price: 0 }), intrigues: [], jauges: {}, faveurs: [], continentDe: () => undefined, terreTenue: () => false, entreprises: {}, detenteursDuGrief: () => [], membresVivants: () => 0, valeurDeLaFaction: () => 0, naturesIllicites: () => [], cargaisonCouverte: () => false, villeDuLieu: () => undefined, savoirs: () => [] };
 
 describe('`factionsPresentes` — les présences déclarées du nœud désigné, lui seul', () => {
   it('le lieu rend ses présences, l’établissement les siennes', () => {

@@ -8,7 +8,7 @@ import { ouvrirLeBanc } from './banc.testkit';
 import { initialNet } from './etat';
 import { engage } from './creation/engagement.testkit';
 import { withActingSeat } from './netOwnership';
-import { refusDeLancer, refusDeRecruter } from './partyFlow';
+import { refusDeLancer, refusDeRecruter } from './compositionDuGroupe';
 import { emplacementsDuGroupe } from './sieges';
 import { snapshotSave } from './persistance/save';
 import { ouvrirAuGroupe } from '../hote/partie';

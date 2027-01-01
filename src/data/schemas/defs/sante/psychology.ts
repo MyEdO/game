@@ -5,7 +5,7 @@ import { document } from '../../grammaire/document';
 import { combatDePsychologieSchema } from '../../grammaire/valeurs/combat';
 import { enumNomme, gatingDeStatutSchema, varianteDeCibleSchema } from '../../grammaire/valeurs/enums';
 import { enjeuParIssueSchema, stakeFormSchema } from '../../grammaire/valeurs/enjeu';
-import { mecaniqueDe, passifsDe } from '../../grammaire/mecanique/opsRecursives';
+import { mecaniqueDe, passifsDe } from '../../grammaire/mecanique/declarationsRecursives';
 import { REGIMES_DES_EFFETS_DECLENCHES } from '../../grammaire/mecanique/regimes';
 import { socialEnversLaCibleSchema } from '../../grammaire/mecanique/valeursDOp';
 import { testFixeSchema } from '../../grammaire/mecanique/tests';
@@ -149,8 +149,5 @@ const doc = document(
 
 export const schema = doc.schema;
 export const meta = doc.meta;
-/** #1816 ; #6165 */
-export const VARIANT_RESOLVED_FIELDS = doc.variantes;
 
 export const exposition = doc.exposition;
-export const cles = doc.cles;

@@ -1,27 +1,24 @@
 import { atelierDuHeros, materielDuBrassage, voieDeBrassage } from '../../engine/brassage';
+import { testsDeLActivite } from '../../engine/equipageDEtape';
 import type { PorteurDuFlow } from '../pendings/dialogue';
+import { aggregateBatchRolls } from '../agregatDeBande';
 import { herosDeLInterlude } from '../compagnies';
 import { touchActors } from '../combatOrParty';
 import { garanti } from '../../lib/garanti';
 import { ECHEC_SANS_JET, estJete } from '../../engine/tests';
-import { aggregateBatchRolls } from '../agregatDeBande';
 import { drainPendingLog } from '../effets/journal';
 import { jouerDesOps } from '../effets/ops';
-import { chantierDe, cumulerLOuvrage, depenserDesActivites } from '../opsDIntermede';
-import type { Cloture } from '../pendings/cloture';
+import { chantierDe, cumulerLOuvrage, depenserDesActivites} from '../opsDIntermede';
+import type { Cloture} from '../pendings/cloture';
 import type { Flow } from '../../data/schemas/defs-scenes/effets';
 import type { CascadeApplier } from '../cascade';
-import { modDeLAtelier } from '../entreprises';
+import { modDeLAtelier} from '../entreprises';
 import { refuseSi } from '../verrousDeFiche';
 import { progresDeLaSeance } from '../progresEtendu';
 import { refusDeConfirmerLActivite } from '../verdictsDInterlude/confirmation';
-import { soutienDInterlude } from '../verdictsDInterlude/voiesDuTest';
-import {
-  activityById,
-  matchOutcomes,
-  testsDeLActivite,
-} from '../../engine/activities';
-import type { ActivityDef } from '../../engine/activities';
+import { soutienDInterlude} from '../verdictsDInterlude/voiesDuTest';
+import { activityById, matchOutcomes} from '../../engine/activities';
+import type { ActivityDef} from '../../engine/equipageDEtape';
 import { entreeSansObjet, reussiteSansObjet } from '../../engine/ops/sansObjet';
 import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
 import { issueDeTest } from '../../engine/issueDeTest';
@@ -29,8 +26,8 @@ import type { IssueDeTest } from '../../engine/issueDeTest';
 import type { Combatant, EffectSource } from '../../engine/types';
 import type { Get, Set } from '../flowTypes';
 import { dataLabel } from '../../data/schemas/dataLabel';
-import { bandRowOfStep } from '../rollSeam';
-import { entreeDeNarration } from '../../engine/journal';
+import { bandRowOfStep } from '../bandes';
+import { entreeDeNarration} from '../../engine/journal';
 import type { EntreeDuJournal } from '../../engine/journal';
 import { paireDeLArtefact, etapesDuProduitFini, seanceDeLOuvrage } from './ouvrages';
 import type { ActiviteJetee } from './activite';

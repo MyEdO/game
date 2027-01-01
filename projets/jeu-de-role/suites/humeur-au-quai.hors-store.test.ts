@@ -4,10 +4,10 @@ import { idsDeTest } from '../../../src/noyau/moteur.testkit';
 import { ouvrirLeBanc, type Banc } from '../../../src/noyau/banc.testkit';
 import { tousLesHerosDeScenario } from '../../../src/scenes/test-scenarios/_heros';
 import { campagnes } from '../campagnes';
-import { poserLaCampagne } from '../../../src/noyau/campagne.testkit';
-import { campagneDuJeu, paquetDuJeu } from '../../../src/noyau/campagneLivree';
+import { poserLaCampagneLivree } from '../../../src/noyau/campagne.testkit';
+import { paquetDuJeu } from '../../../src/noyau/campagneLivree';
 import { draineCascade } from '../../../src/noyau/cascade.testkit';
-import { creditBourse } from '../../../src/noyau/bourseFlow';
+import { verserEnBourse } from '../../../src/noyau/bourse.testkit';
 import { ouvrirDialogue } from '../../../src/noyau/dialogue';
 import { texteRedige } from '../../../src/hote/journal.testkit';
 import { moralDeTest } from '../../../src/engine/moralDeTest.testkit';
@@ -18,7 +18,7 @@ let banc: Banc;
 const redige = () => banc.getState().journal.map(texteRedige).join('\n');
 beforeEach(() => {
   banc = ouvrirLeBanc({ etat: { party: tousLesHerosDeScenario(idsDeTest).slice(0, 1) } });
-  expect(poserLaCampagne(banc.getState, campagneDuJeu(LOUP), quai.id)).toBeNull();
+  expect(poserLaCampagneLivree(banc.getState, LOUP, quai.id)).toBeNull();
 });
 
 const get = () => banc.getState();
@@ -31,7 +31,7 @@ const offrir = (reponse: string): void => {
 const score = () => get().vessel!.jauges?.['humeur-de-manann']?.score ?? 0;
 
 it('une offrande déplace l’Humeur ; la même une seconde fois ne change rien, et le journal le dit', () => {
-  creditBourse(get, banc.setState, get().party[0].id, { gold: 200, silver: 0, brass: 0 });
+  verserEnBourse(get, banc.setState, get().party[0].id, { gold: 200, silver: 0, brass: 0 });
   banc.setState({ vessel: { uid: 'navire-1', vehicleId: 'cogue', label: 'Le Grimm', jauges: moralDeTest() } });
   offrir('faire-sacrifice-moyen');
   const apres = score();

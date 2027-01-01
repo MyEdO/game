@@ -6,11 +6,24 @@ import { elanFixe } from './elan.testkit';
 import { describe, it, expect } from 'vitest';
 import type { Combatant } from './types';
 import {
-  castingNumberOf, niSansFocalisation, reserveDeFocalisation, focalisationAboutie, evaluateCasting,
-  castOvercastBudget, incantationFocaliseeEchouee, rederiveCastSL, castLandProbability, type CastResult,
-  critiqueEtMaladresseDeFocalisation, tableDeMaladresseDeFocalisation, reserveDUnAutreVent, reserveAEvacuer,
+  castingNumberOf,
+  niSansFocalisation,
+  reserveDeFocalisation,
+  focalisationAboutie,
+  incantationFocaliseeEchouee,
+  type CastResult,
+  reserveDUnAutreVent,
+  reserveAEvacuer,
   focalisationRompueParLeTour,
 } from './magic';
+import {
+  evaluateCasting,
+  castOvercastBudget,
+  rederiveCastSL,
+  castLandProbability,
+  critiqueEtMaladresseDeFocalisation,
+  tableDeMaladresseDeFocalisation,
+} from './testDeMagie';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { catalogueDesVents, DOMAINE_A, DOMAINE_B, SORT_A, SORT_A_BIS, SORT_B, SORT_COMMUN } from './ventsDeTest.testkit';

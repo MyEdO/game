@@ -15,7 +15,6 @@ import { resolveManeuver } from './combatManeuvers';
 import { butinDesVaincus, livrerLeButin } from './effets/butin';
 import { subirLesCritiques } from './critiqueDeNavire.testkit';
 import { gestesDeLObjet } from './gestesDeLObjet';
-import { emptyScene } from './monde/scene';
 import { spawnEnemy } from './monde/spawn';
 import { sourceDeLaGraine } from './rollSeam';
 import { battle as batailleDeTest } from './pionsEtages.testkit';
@@ -24,9 +23,12 @@ import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { toucheAuJetPose, woundsAtCritLocation, type AttackResult } from '../engine/combat';
-import { bonus } from '../engine/characteristics';
-import { evaluateMissile, type CastResult } from '../engine/magic';
+import { toucheAuJetPose } from '../engine/toucheResolue';
+import { woundsAtCritLocation } from '../engine/combat';
+import { type AttackResult } from '../engine/modeDeCombat';
+import { bonus, poserLesBlessures } from '../engine/characteristics';
+import { evaluateMissile } from '../engine/testDeMagie';
+import { type CastResult } from '../engine/magic';
 import { drFixe } from '../engine/tests.testkit';
 import { cibleDuJetDeCombat, evaluateTest } from '../engine/tests';
 import { resolveCritique } from '../engine/critical';
@@ -49,6 +51,8 @@ import { garanti } from '../lib/garanti';
 import { PASSE } from './laissezPasser.testkit';
 import { elanDe } from '../engine/elan';
 import { porteurParId } from './monde/combatants';
+import { poserLInventaire } from '../engine/items/pose';
+import { emptyScene } from './monde/sceneNeuve';
 
 const ADE3 = catalogueDuBanc({ 'armures-ade3': true, 'combat-deviation-critique': true });
 const ETEINTE = catalogueDuBanc();
@@ -134,7 +138,7 @@ describe('le bassinet contre un tir de face (ADE3 27 l.15)', () => {
       const f = bataille([porte('bassinet')], { cap });
       const { battle } = f.s();
       const marin = f.lu();
-      marin.wounds = blessuresDeBase(40);
+      poserLesBlessures(marin, blessuresDeBase(40));
       const nav = { ...spawnEnemy({ vehicule: 'cogue' }, 'nav', { x: 5, y: 5 }, sourceDeLaGraine), crewIds: ['h'] };
       f.banc.setState({ battle: { ...battle!, combatants: [...battle!.combatants, nav] } });
       const jet = { label: 'CT', base: 60, modifier: 0, difficulty: 'intermediaire' as const, ...evaluateTest(40, cibleDuJetDeCombat(60)) };
@@ -231,9 +235,9 @@ describe('le dé de l’armet (ADE3 27 l.21-28)', () => {
 
   it('la Déviation annule le Critique même quand le dé épargne le casque (LDB 63 l.30)', () => {
     const f = bataille([]);
-    f.e.items = [porte('armet')];
+    poserLInventaire(f.e, [porte('armet')]);
     recomputeLoadout(f.e, ADE3);
-    f.e.wounds = blessuresDeBase(10);
+    poserLesBlessures(f.e, blessuresDeBase(10));
     const res = {
       hit: true, attackerRoll: 22, netSL: 1, location: 'tete', critLocation: 'tete', damage: 4, woundsLost: 1, critical: true, advantageTo: 'attaquant', defenderDefeated: false,
       issue: TOUCHE_DE_TEST,
@@ -249,9 +253,9 @@ describe('le dé de l’armet (ADE3 27 l.21-28)', () => {
     const f = bataille(cible === 'h' ? [casque] : []);
     const de_ = (id: string) => f.s().battle!.combatants.find((c) => c.id === id)!;
     const c = de_(cible);
-    c.items = [casque];
+    poserLInventaire(c, [casque]);
     recomputeLoadout(c, ADE3);
-    c.wounds = blessuresDeBase(pb);
+    poserLesBlessures(c, blessuresDeBase(pb));
     const res = {
       hit: true, attackerRoll: 22, netSL: 1, location: 'tete', critLocation: 'tete', damage: degats, woundsLost: degats - bonus(c.characteristics.endurance) - pa, critical: true,
       advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST,

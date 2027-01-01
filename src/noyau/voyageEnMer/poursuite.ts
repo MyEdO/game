@@ -1,21 +1,19 @@
-import { nomDuNavire } from '../carriers';
-import { ouvrirLeRepos } from '../restFlow';
-import type { TravelRecapDay } from '../travelFlow';
 import { shipboardSouls } from '../registresDuBord';
+import { nomDuNavire } from '../carriers';
+import { ouvrirLeRepos } from '../ouvertureDuRepos';
+import type { TravelRecapDay } from '../devisDeTrajet';
 import { entreeDe, regle } from '../../data/schemas/catalogue/catalogue';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { stakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
 import { metresParPoint, voieEnVigueur } from '../../engine/coque';
 import { propulsionsDuNavire } from '../../engine/shipBuild';
-import { isDoubleRoll, extendedTestStep, estJete } from '../../engine/tests';
+import { isDoubleRoll, estJete } from '../../engine/tests';
 import { getTestPolicy } from '../../engine/testPolicy';
 import { refusPersonneNePeutTenter } from '../../engine/skills';
 import type { TestDesigne } from '../../engine/skills';
 import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
 import { sectionDuVent, windAdjustedM } from '../../engine/navigationAuVent';
-import { vehicleCombatant } from '../../engine/vehicle';
-import { effetDuVentDuJour } from '../shipCrew';
-import { ecartDeLaManche, echappementAuLarge, voileSansProfil, voilesSansVent } from '../../engine/seaNavigation';
+import { voilesSansVent, ecartDeLaManche, voileSansProfil, echappementAuLarge } from '../../engine/seaNavigation';
 import { pursuitOutcome } from '../../engine/pursuit';
 import { findWhirlpool } from '../../engine/seaPerils';
 import type { RefDesignee } from '../../data/schemas/grammaire/ref';
@@ -23,7 +21,9 @@ import { drSansBras } from '../../engine/crewMorale';
 import type { Combatant } from '../../engine/types';
 import type { CascadeStep } from '../pendings/cascade';
 import type { Get, Set } from '../flowTypes';
-import { composeRollLabel, monoStep, choiceStep, openChoice, testeurPrevu, idDansLaSequence } from '../rollSeam';
+import { composeRollLabel } from '../libellesDeJet';
+import { monoStep, choiceStep, openChoice, idDansLaSequence } from '../rollSeam';
+import { testeurPrevu } from '../jetDeGroupe';
 import type { BuiltCascadeStep } from '../stepBrand';
 import { ouvrirLesCritiques, rompreAuTestManque } from '../critiqueDeNavire';
 import { dataLabel } from '../../data/schemas/dataLabel';
@@ -40,6 +40,9 @@ import { startChaseBoarding } from './abordage';
 import { damageVesselHull } from './coque';
 import type { SeaBoarding } from './etat';
 import { navireIntact } from '../../engine/seaVoyage';
+import { vehicleCombatant } from '../../engine/vehicle';
+import { effetDuVentDuJour } from '../shipCrew';
+import { extendedTestStep } from '../../engine/testEtendu';
 
 /** La Progression du jour laisse au joueur le choix ouvert par MDG 73 l.9 (« vous POUVEZ effectuer un
  *  Test d'équipage AU LIEU d'un Test de Navigation ») : aucune des deux voies ne se prend en silence.
@@ -151,11 +154,10 @@ export function jouerLaMancheDeTourbillon(get: Get, set: Set, issue: { success: 
   if (c?.kind !== 'tourbillon') return [];
   const w = findWhirlpool(c.whirlpoolId, get().catalogue)!;
   // LDB 12 l.174 ; MDG 67 l.69, l.74-78 ; CRB 076 l.113 ; #6162 (maison)
-  const { total, done, echoue } = extendedTestStep(c.progress, { success: issue.success, sl: issue.sl + w.manDR, isDouble: issue.isDouble }, c.need, getTestPolicy(get().catalogue));
-  const progress = echoue ? 0 : total;
+  const { total: progress, done, echoue } = extendedTestStep(c.progress, { success: issue.success, sl: issue.sl + w.manDR, isDouble: issue.isDouble }, c.need, getTestPolicy(get().catalogue));
   const faits = damageVesselHull(get, set, plan!.vehicle!, w.ic, { label: w.label });
   const evasion = { sorte: 'etendu', test: 'evasion', objet: dataLabel(w.label), cible: c.need } as const;
-  const j: EntreeDuJournal[] = [echoue ? { ...evasion, cumul: 0, echoue: true } : { ...evasion, cumul: progress }, ...faits];
+  const j: EntreeDuJournal[] = [{ ...evasion, cumul: progress, ...(echoue ? { echoue: true } : {}) }, ...faits];
   if (done) patchSea(get, set, { crisis: undefined });
   else patchSea(get, set, { crisis: { ...c, progress } });
   noteSeaLine(get, set, j);

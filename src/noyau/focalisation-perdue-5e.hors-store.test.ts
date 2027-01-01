@@ -2,6 +2,7 @@
  * La Focalisation gagnée, perdue, gardée et relevée au cœur 5e, sur des tables et des règles de fixture : CRB 070 l.43,
  * l.59, l.63, l.65, l.127-129, l.184, l.193.
  */
+import { TIME_COST } from '../engine/timeCost';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { applyMiscast } from './combat/contrecoupDuSort';
@@ -16,9 +17,7 @@ import { catalogueDeTest, livreDe, REGLES_DE_MAGIE, type LivreDeTest } from '../
 import { catalogueDesVents, DOMAINE_A, SORT_A, SORT_COMMUN } from '../engine/ventsDeTest.testkit';
 import { blessuresDeBase, combattantDeTest, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
 import { MELEE } from './combatDeTest.testkit';
-import { emptyScene } from './monde/scene';
-import { TIME_COST } from '../engine/timeCost';
-import type { BattleState } from './etat';
+import type { BattleState } from './etatDeBataille';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Combatant } from '../engine/types';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
@@ -27,6 +26,7 @@ import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { ouvrirChute } from './effets/ops';
 import type { CascadeStep } from './pendings/cascade';
 import { incantationEnCours } from './etapeDIncantation';
+import { emptyScene } from './monde/sceneNeuve';
 
 const DU_LDB = { book: 'livre-de-base', page: 237 } as const;
 const DU_CRB = { book: 'core-rulebook-5e', page: 236 } as const;
@@ -52,7 +52,7 @@ const REGLES: Regle[] = [
   { id: 'garde-de-la-focalisation', type: 'regles', label: 'Garde', desc: 'Garde de fixture.', source: DU_CRB, tests: [testDe('garder', 'resistance', 'accessible', DU_CRB)] },
 ];
 /** Le Talent de Magie des Arcanes qui ouvre le Sort du mage. */
-const TALENT_ARCANE = { id: 'arcane-de-test', type: 'talents', label: 'Arcane de test', source: DU_CRB, max: null, test: null, combat: { castingKind: 'arcane' } } as unknown as NonNullable<LivreDeTest['talents.json']>[number];
+const TALENT_ARCANE = { id: 'arcane-de-test', type: 'talents', label: 'Arcane de test', source: DU_CRB, max: null, combat: { castingKind: 'arcane' } } as unknown as NonNullable<LivreDeTest['talents.json']>[number];
 type SortDeTest = NonNullable<LivreDeTest['spells.json']>[number];
 /** Une touche qui inflige des Dégâts et un État. */
 const SORT_QUI_FRAPPE: SortDeTest = { ...SORT_COMMUN, id: 'sort-qui-frappe-de-test', label: 'Sort qui frappe', cn: 0, missile: true,

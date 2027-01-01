@@ -8,7 +8,7 @@ import type { Combatant } from '../engine/types';
 import { entreeDe, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { sceneMetresPerTile } from '../geometry/grid';
-import { routeTriggeredTest } from './combat/triggeredTest';
+import { routeTriggeredTest } from './combat/testsSubis';
 import { drainPendingLog } from './effets/journal';
 import { journaliser } from './combatLog';
 import type { EtatObserve, Jeu } from './etat';
@@ -46,6 +46,6 @@ export function passifsDuSeulPorteur(s: EtatObserve & Partial<CatalogueDeLaParti
   const portees = surLeTerrain(s).flatMap((c) =>
     combatantLights({ ...c, pos: caseDuRegard(s, c) }, sceneMetresPerTile(scene)).map((source) => ({ source, id: c.id })));
   const [seule] = portees;
-  if (portees.length !== 1 || seule.source.dirigee) return new Map();
+  if (portees.length !== 1 || seule.source.faisceau) return new Map();
   return new Map([[seule.id, structuredClone(regle.tenebres.seulPorteur).map((op) => ({ op, src: { category: 'regles', id: regle.id }, label: regle.label }))]]);
 }

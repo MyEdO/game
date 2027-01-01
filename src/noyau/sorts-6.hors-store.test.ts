@@ -5,7 +5,7 @@
 import { describe, expect, it } from 'vitest';
 import { JEU_DE_TEST_5E, SANS_DEROUTE, catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
-import { jouerLesFinsDEffet } from './combat/triggeredTest';
+import { jouerLesFinsDEffet } from './combat/testsSubis';
 import { donnerUnTourNeuf } from './combatDeTest.testkit';
 import { advanceTurn } from './combat/passageDuTour';
 import { applyCast } from './combat/resolutionDuSort';
@@ -18,24 +18,27 @@ import { combatConditionCtx } from './combat/flowEval';
 import { avecLaPosition } from './compagnies';
 import { faitsDuLieu } from './faitsDuLieu';
 import { moveEnv, occupied } from './monde/combatGeometry';
-import { emptyScene, type Scene } from './monde/scene';
+import { type Scene } from './monde/scene';
 import { discTiles } from './monde/zones';
 import { ouvrirLeTourSuivant } from './ouvertureDuTour.testkit';
 import { reachable } from './monde/path';
 import { presencesRevelees } from './revelation';
-import { ventSurLaCoque } from './shipCrew';
+import { ventSurLaCoque } from './conseilDeBord';
 import { shipManeuverParams } from './shipManeuver';
-import { fireTriggers, jouerLAgression } from './triggeredEffects';
+import { fireTriggers, jouerLAgression } from './declenchement';
 import { emettreLeDeplacement } from './combatPlacement';
 import { isWeatherWarded } from '../engine/exposure';
 import { yeuxDe } from './visionState';
 import { carteEcrite } from './worldMap';
-import { effectiveChar } from '../engine/characteristics';
-import { composeAttack, compositionDuCoupDansLeDos, rederivePassiveAttack } from '../engine/combat';
+import { effectiveChar, poserLesBlessures } from '../engine/characteristics';
+import { composeAttack } from '../engine/modificateursDAttaque';
+import { compositionDuCoupDansLeDos } from '../engine/combat';
 import { armeDeTest } from '../engine/objetsDeTest.testkit';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { hasCondition, issuesDuTest, removeActiveEffects, stacks } from '../engine/conditions';
-import { evalCondition } from '../engine/flowCore';
+import { hasCondition, removeActiveEffects } from '../engine/conditions';
+import { issuesDuTest } from '../engine/porteeDUnTest';
+import { stacks } from '../engine/pionsDEtat';
+import { evalCondition } from '../engine/conditionsDuFlux';
 import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items/gabarit';
@@ -56,6 +59,8 @@ import { texteAuJournal } from '../hote/journal';
 import { PASSE } from './laissezPasser.testkit';
 import { incantationPosee } from './incantation.testkit';
 import { evaluateTest, cibleDuTest } from '../engine/tests';
+import { rederivePassiveAttack } from '../engine/attaqueSansOpposition';
+import { emptyScene } from './monde/sceneNeuve';
 
 type Coeur = '4e' | '5e';
 const COEURS: Coeur[] = ['4e', '5e'];
@@ -214,7 +219,7 @@ describe('Morr', () => {
     expect(['h', 'sain', 'e'].map((x) => refus(b, 'main-de-morr', x))).toEqual([undefined, 'conditionDeLancement', 'conditionDeLancement']);
     lancer(b, 'main-de-morr', { sur: ['h'] });
     expect([hasCondition(lu(b, 'h'), 'inconscient'), tempsSuspendu(lu(b, 'h'))]).toEqual([true, true]);
-    lu(b, 'h').wounds.current = 3;
+    poserLesBlessures(lu(b, 'h'), { ...lu(b, 'h').wounds, current: 3 });
     finDuRound(b);
     expect([hasCondition(lu(b, 'h'), 'inconscient'), tempsSuspendu(lu(b, 'h'))]).toEqual([false, false]);
   });
@@ -483,10 +488,13 @@ describe('Morr et ses morts', () => {
 });
 
 describe('l’abri que l’on quitte', () => {
-  it('Abri de Rhya protège des intempéries tant que l’on campe là, et finit au départ (LDB 43 l.9)', () => {
-    const b = ouvrir('4e', [mage(), pion('h', 'groupe', 6)], { ambiance: 'exterieur' }, false);
+  it.each(['4e', '5e'] as const)('%s : Abri de Rhya protège des intempéries tant que l’on campe là, deux jours s’il le faut, et finit au départ (LDB 43 l.9 ; CRB 067 l.229)', (coeur) => {
+    const b = ouvrir(coeur, [mage(), pion('h', 'groupe', 6)], { ambiance: 'exterieur' }, false);
     lancer(b, 'abri-de-rhya', { sur: ['mage', 'h'] });
     const abrites = () => ['mage', 'h'].map((x) => isWeatherWarded(lu(b, x), 'froid', cat(b)));
+    expect(abrites()).toEqual([true, true]);
+    b.getState().avancerLHorloge(2 * 1440);
+    draineCascade(b.getState, 40);
     expect(abrites()).toEqual([true, true]);
     emettreLeDeplacement(b.getState, b.setState, lu(b, 'mage'));
     expect(abrites()).toEqual([false, false]);

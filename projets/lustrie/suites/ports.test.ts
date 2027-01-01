@@ -8,7 +8,8 @@ import { flowFromEffects } from '../../../src/noyau';
 import { marcheEnVue } from '../../../src/noyau/marcheEnVue';
 import { refusDuPort } from '../../../src/noyau/portFlow';
 import { trajetsDepuis } from '../../../src/noyau/carteEnVue';
-import { lieuDuGroupe, visiblePlaces } from '../../../src/noyau/worldMap';
+import { lieuDuGroupe } from '../../../src/noyau/worldMap';
+import { visiblePlaces } from '../../../src/noyau/routesDuPlan';
 import { refusDOrdonner } from '../../../src/noyau/tourDeCampagne/ordres';
 import { conditionCtxDe } from '../../../src/noyau/bourseFlow';
 import { draineLeTour, drainerCeQuiArrete } from '../../../src/tourAuSiege.testkit';
@@ -25,7 +26,8 @@ const SOLDE = (OFFRE.flow.kind === 'sequence' ? OFFRE.flow.etapes : []).flatMap(
 
 describe('les ports du sud', () => {
   it('Torgeir les fait connaître, son knarr y mène en cinq jours, et la ville s’ouvre au péage payé, pour huit jours', () => avec(partie.prets[0].id, (j, s) => {
-    const { parler, clore } = conteur(j, s, 'envie_riche');
+    const { flow, parler, clore } = conteur(j, s, 'envie_riche');
+    flow({ type: 'ops', on: 'groupe', ops: [{ op: 'giveTrapping', objet: { id: 'ration' }, count: 30 }] } as never);
     const connus = () => visiblePlaces(s().worldMap!, conditionCtxDe(s())).map((p) => p.id);
     const sabineVend = () => { parler(QUAI, 'sabine'); return enScene(s())!.conversation!.reponses.length > 1; };
     expect(connus()).not.toContain('port-reaver');

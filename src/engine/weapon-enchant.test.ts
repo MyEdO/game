@@ -12,7 +12,8 @@ import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { endOfRound } from './conditions';
 import { runPureFlowLines } from '../noyau/combat/flowEval';
 import type { Combatant, ItemInstance, Weapon } from './types';
-import { reecrireFlow, type FlowTest, type TriggeredEffect, type Flow } from './flowCore';
+import { reecrireFlow } from './marcheDuFlux';
+import { type FlowTest, type TriggeredEffect, type Flow } from './flowCore';
 import { resoudreFlowTest } from './decisionDuTest';
 import { easeDifficulty } from './tests';
 import { TAILLES_DOSEES } from './tailles.testkit';
@@ -224,7 +225,7 @@ it('un Talent qui altère les armes chiffre la sévérité de ses Critiques sur 
   const cat = catalogueDeTest({
     'trappings.json': [MAINS_NUES_DE_TEST],
     'talents.json': [{
-      id: 'main-funeste-de-test', label: 'Main funeste', type: 'talents', max: 1, test: null,
+      id: 'main-funeste-de-test', label: 'Main funeste', type: 'talents', max: 1,
       source: { book: 'livre-de-base', page: 144 },
       passive: [{ op: 'augmentWeapon', severiteDesCritiques: { bonusOf: 'sociabilite' } }],
     }],

@@ -39,10 +39,11 @@ import { deDeLaTableTiree, findTableEntry, tableOuverte, type DeDeTable } from '
 import { progressionMovement } from './shipNavigation';
 import type { Combatant, Difficulty } from './types';
 import { estSousLeCiel, libelleDuCiel, type CielDeMer } from './ciel';
-import { testValue } from './skills';
+import { hasSkillAdvance, testValue } from './skills';
 
 type FicheDeNavigation = Catalogue['sea-navigation.json'];
 
+/** Le document de navigation maritime du catalogue `cat`. */
 export const navigationMaritime = (cat: Catalogue): FicheDeNavigation =>
   garanti(cat['sea-navigation.json'], 'sea-navigation', 'document sea-navigation.json');
 
@@ -87,9 +88,8 @@ export const reparationMaritime = (cat: Catalogue): FicheDeNavigation['reparatio
  *  de Compétence » (36 → +3). 0 si la Compétence n'est pas ACQUISE (le bonus récompense une formation,
  *  pas une Int nue — un score sans avance ne « possède » pas la Compétence). PUR. */
 export function savoirOceansBonus(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
-  const adv = (c.skills ?? []).find((s) => s.id === 'savoir' && s.spec === 'oceans')?.advances ?? 0;
-  if (adv <= 0) return 0;
-  return Math.floor(testValue(c, { skill: { id: 'savoir', spec: 'oceans' } }, undefined, cat) / 10);
+  const skill = { id: 'savoir', spec: 'oceans' } as const;
+  return hasSkillAdvance(c, skill, cat) ? Math.floor(testValue(c, { skill }, undefined, cat) / 10) : 0;
 }
 
 // ── Forcer le rythme & Épuisement (MDG 61 l.58-72) ─────────────────────────────────────────────────────
@@ -107,6 +107,7 @@ export function exhaustionDifficulty(forced: boolean, cat: Catalogue = catalogue
 
 // ── Vitesses maximum — « Ça va lâcher, capitaine ! » (MDG 62 l.11-32) ─────────────────────────────────
 
+/** Ce que coûte une vitesse au-delà de celle de conception. MDG 62 l.11-32 */
 export type OverspeedRow = Pick<FicheDeNavigation['vitesseMax']['table'][number], 'difficulty' | 'per' | 'damage'>;
 
 /** Ligne du tableau « Ça va lâcher, capitaine ! » pour une vitesse de `m` quand le M de conception est
@@ -127,6 +128,7 @@ export function overspeedDamage(baseDamage: number, sl: number): number {
 
 // ── Salissures (MDG 62 l.34-49) ───────────────────────────────────────────────────────────────────────
 
+/** Un niveau de salissures de la coque, avec ses effets. */
 export type FoulingLevel = Omit<FicheDeNavigation['salissures']['niveaux'][number], 'source'>;
 
 /** Effets du niveau de Salissures courant (0 = coque propre → tout à 0). PUR. */
@@ -150,8 +152,10 @@ export function weeklyFoulingLevel(level: number, success: boolean, cat: Catalog
 
 // ── Orientation : Repères & Changement de cap (MDG 64 l.3-27) ────────────────────────────────────────
 
+/** La tenue du cap que donne un Test d'orientation. */
 export type OrientationOutcome = FicheDeNavigation['orientation']['reperes'][number]['tenueDuCap'];
 
+/** Le résultat d'un Test d'orientation en mer. */
 export interface OrientationResult {
   outcome: OrientationOutcome;
   desc: string;

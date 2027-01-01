@@ -8,21 +8,22 @@ import { ARME_INTROUVABLE, mountUp } from './mount';
 import { attackWeaponOf } from './combat/arme';
 import { openAttackCascade } from './combat/attaque';
 import { fenetreDAttaque } from './fenetreDAttaque';
-import type { TravelPlan } from './travelFlow';
-import { etatInitialDuJeu } from './etat';
+import type { TravelPlan } from './devisDeTrajet';
 import type { AttaqueDue } from './pendings/attaque';
-import type { RollBreakdown } from '../engine/combat';
+import type { RollBreakdown } from '../engine/modeDeCombat';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { JeuDuNoyau } from './machinerieDuNoyau';
-import { previewAttack, previewDefense, outOfSightTargetIds } from './combat/apercu';
+import { previewAttack, previewDefense } from './combat/apercu';
 import { defenseEnv } from './combat/environnement';
 import { firedWeapon } from './combat/arme';
 import { resolveAttack, attackPlan, resolveDualSecond } from './combat/resolution';
-import { attackModifiers, bestRangedDefense, combatBaseValue, combatValue, combineMods, type ModLine } from '../engine/combat';
+import { attackModifiers, combineMods } from '../engine/modificateursDAttaque';
+import { combatBaseValue, combatValue } from '../engine/modeDeCombat';
+import { type ModLine } from '../engine/combat';
 import { clampTarget, evaluateTest, reverseRoll, cibleDuTest } from '../engine/tests';
 import { applyOps } from '../engine/ops';
 import { volatileCharLines } from '../engine/characteristics';
-import { dechirureFractureFicheId } from '../engine/trauma';
+import { dechirureFractureFicheId } from '../engine/evolutionDesTraumas';
 import { traumaAuxDes } from '../engine/trauma.testkit';
 import { inexplique } from './cascade.testkit';
 import { seedBattleRng } from './battleRng';
@@ -41,6 +42,8 @@ import { jeterLeD100 } from './battleRng.testkit';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 import { attaquePosee, idDeLAttaque, lancerLAttaque } from './attaque.testkit';
 import { fixtureText } from '../i18n/fixtureText';
+import { etatInitialDuJeu } from './etatInitial';
+import { bestRangedDefense } from '../engine/meilleureDefense';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -244,24 +247,6 @@ describe('previewAttack — parité aperçu ↔ résolution (R4)', () => {
     expect(previewAttack(get, a, b).blocked).toBe('ligneDeVue');
   });
 
-  it('outOfSightTargetIds (grisage hors-LdV) : ennemi derrière un mur grisé au tir, pas en mêlée, pas les morts', () => {
-    const s = scene();
-    (s.layers[0].tiles as string[])[3] = 'mur'; // mur sur la ligne y=0 entre x=0 et x=6
-    const archer = combatant({ id: 'A', pos: { x: 0, y: 0 }, weapons: [{ label: 'Arc', type: 'distance', damage: { plusBF: false, flat: 8 }, range: 60, qualities: [] }] as never });
-    const hidden = combatant({ id: 'E1', camp: 'ennemis', pos: { x: 6, y: 0 } }); // derrière le mur
-    const seen = combatant({ id: 'E2', camp: 'ennemis', pos: { x: 0, y: 5 } }); // ligne dégagée
-    const deadHidden = combatant({ id: 'E3', camp: 'ennemis', pos: { x: 6, y: 1 }, dead: true });
-    const mk = (cs: Combatant[], order: string[]) =>
-      (() => ({ suspendedCascades: [], scene: s, battle: { combatants: cs, order, turn: 0, movementUsed: 0 }, facing: {}, gameTime: 12 * 60, ecrireAuJournal: () => {}, net: NET_LOCAL, party: [], compagnies: [], detenus: [], possessions: [] })) as unknown as () => JeuDuNoyau;
-    const ids = outOfSightTargetIds(mk([archer, hidden, seen, deadHidden], ['A', 'E1', 'E2', 'E3']));
-    expect(ids.has('E1')).toBe(true);
-    expect(ids.has('E2')).toBe(false);
-    expect(ids.has('E3')).toBe(false);
-    // En mêlée la LdV ne bloque pas le ciblage → aucun grisage.
-    const swordsman = combatant({ id: 'A', pos: { x: 0, y: 0 } });
-    expect(outOfSightTargetIds(mk([swordsman, hidden, seen], ['A', 'E1', 'E2'])).size).toBe(0);
-  });
-
   it('décomposition : target = base NUE + Σ mods (somme BRUTE — le plafond a sa propre ligne)', () => {
     const a = combatant({ id: 'A', advantage: elanFixe(1)});
     const b = combatant({ id: 'B', camp: 'ennemis', pos: { x: 1, y: 0 } });
@@ -415,7 +400,7 @@ describe('resolveDualSecond — la 2ᵉ frappe vise la cible que le moteur jette
     const b = combatant({ id: 'B', camp: 'ennemis', pos: { x: 1, y: 0 }, weapons: [] as never });
     const off = a.weapons[1];
     seedBattleRng(7);
-    const res = resolveDualSecond(mkGet([a, b]), a, b, off, 30).res;
+    const res = resolveDualSecond(mkGet([a, b]), () => undefined, a, b, off, 30).res;
     const avant = cibleNonEcretee(a, 'melee', off, attackModifiers(a, b, off, { kind: 'melee' }).mods);
     expect(avant, 'la fixture franchit la borne').toBe(110);
     expect(res.attackerDetail!.target, 'la 2ᵉ frappe est bornée comme les autres jets').toBe(99);
@@ -424,7 +409,7 @@ describe('resolveDualSecond — la 2ᵉ frappe vise la cible que le moteur jette
   it('MODS AU JET : la 2ᵉ frappe subit la somme ENTIÈRE des pénalités du jeteur (−40)', () => {
     // État Aveuglé ×2 (−20, `LDB 16`) + Maladresse du Round précédent (`LDB 14 l.26` ; −20 en fixture) : deux
     // modificateurs du JETEUR, hors table des Difficultés de Combat — rien à plafonner (l.48/93).
-    const a = combatant({ id: 'A', characteristics: { ...combatant({}).characteristics, 'capacite-de-combat': 80 }, conditions: [{ id: 'aveugle', value: 2 }] as never, nextActionPenalty: -20, weapons: [
+    const a = combatant({ id: 'A', characteristics: { ...combatant({}).characteristics, 'capacite-de-combat': 80 }, conditions: [{ id: 'aveugle', value: 2 }] as never, activeEffects: [{ label: 'Maladresse', testMod: -20, duration: { scale: 'tours', par: 'A', left: 1 } }] as never, weapons: [
       { label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, reach: 'Moyenne', qualities: [], hand: 'main', hands: 1, uid: 'm' },
       { label: 'Dague', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, reach: 'Très courte', qualities: [], hand: 'secondaire', hands: 1, uid: 'o' },
     ] as never } as never);
@@ -439,7 +424,7 @@ describe('resolveDualSecond — la 2ᵉ frappe vise la cible que le moteur jette
     expect(combineMods(mods), 'aucun plafond ne mord sur des mods au jet').toBe(-40);
 
     seedBattleRng(7);
-    const res = resolveDualSecond(mkGet([a, b]), a, b, off, 30).res;
+    const res = resolveDualSecond(mkGet([a, b]), () => undefined, a, b, off, 30).res;
     expect(res.attackerDetail!.target).toBe(combatValue(a, 'melee', off) - 60);
   });
 });
@@ -471,7 +456,7 @@ describe('attackPlan — gate PRÉ-clic du tir (parité avec le refus de sort)',
 /**
  * PARITÉ PRÉ/POST-JET de la Difficulté (#1153 L4) — la ligne RÉSOLUE dit la MÊME chose que le
  * pré-jet : même Difficulté (texte ET modificateur), mêmes chips, même cible. Avant ce lot, le
- * post-jet (`bd`, `engine/combat.ts`) recevait les modificateurs BRUTS : la Difficulté disparaissait
+ * post-jet (`bd`, `engine/modificateursDAttaque.ts`) recevait les modificateurs BRUTS : la Difficulté disparaissait
  * de la ligne au moment du résultat et les circonstances y ressortaient en chips — deux écrans pour
  * un seul jet. Le tir MOBILE à courte portée est choisi parce que sa combinaison ne tombe sur AUCUN
  * cran de l'échelle : c'est le régime « Combinée » qui doit traverser le jet intact.
@@ -836,7 +821,6 @@ describe('ATTAQUE NATURELLE : le gel du jet ne la transforme pas en arme tenue (
     expect(attackWeaponOf(findTrappingById, banc.getState().scene, battle, a, b, gele).type, 'le gel ne prime jamais sur l’attaque naturelle').toBe('melee');
   });
 });
-
 
 describe('Visibilité maritime du tir joué (MDG 63 l.74-83)', () => {
   const arc = { label: 'Arc', type: 'distance', subType: 'arc', damage: { plusBF: false, flat: 6 }, range: 20, qualities: [], uid: 'arc-mer' } as const;

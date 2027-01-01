@@ -4,13 +4,13 @@
  * MDG 67 l.55-78 ; MDG 11 l.41-58 ; MDG 50 l.9-13
  */
 import { type Combatant, type LigneDeDR } from '../../engine/types';
-import { isOutOfAction } from '../../engine/conditions';
+import { isOutOfAction } from '../../engine/poseDesEtats';
 import { EMPTY_FLOW, type Flow } from '../../engine/flowCore';
-import { estNavire } from '../../engine/coque';
+import { estNavire} from '../../engine/coque';
 import { casesDansLaPortee } from '../../engine/grid';
 import { metresParPointDeMouvement } from '../../engine/movement';
 import { findWhirlpool, type WhirlpoolDef } from '../../engine/seaPerils';
-import { ECHEC_SANS_JET, estJete, extendedTestStep, isDoubleRoll } from '../../engine/tests';
+import { ECHEC_SANS_JET, estJete, isDoubleRoll } from '../../engine/tests';
 import { getTestPolicy } from '../../engine/testPolicy';
 import { lignesDeLaBarre } from '../../engine/shipCritical';
 import { refusPersonneNePeutTenter } from '../../engine/skills';
@@ -38,10 +38,11 @@ import { aLaBarre, drDuNavireALaManoeuvre } from '../shipManeuver';
 import { idDansLaSequence, jouerLaSequence, monoStep } from '../rollSeam';
 import { inBattleId } from '../monde/combatants';
 import { changerLaZone } from './vortex';
-import { routeTriggeredTest } from './triggeredTest';
+import { routeTriggeredTest } from './testsSubis';
 import { t } from '../../i18n';
 import type { Get, Set as SetFn } from '../flowTypes';
 import type { FragmentDeTables, PartDeTable } from '../tablesPosees';
+import { extendedTestStep } from '../../engine/testEtendu';
 
 type ZoneTourbillon = BattleZone & Required<Pick<BattleZone, 'id' | 'tourbillon'>>;
 const estTourbillon = (z: BattleZone): z is ZoneTourbillon => z.id !== undefined && z.tourbillon !== undefined;
@@ -133,8 +134,8 @@ function denouer(get: Get, set: SetFn, kind: typeof EVASION | typeof MANOEUVRE, 
     const { drCible } = w.evasion;
     const { total, done, echoue } = extendedTestStep(zone.retenus?.[hullId] ?? 0, jet, drCible, getTestPolicy(cat));
     const evasion = { sorte: 'etendu', test: 'evasion', objet: dataLabel(w.label), cible: drCible } as const;
-    journaliser(get, set, [echoue ? { ...evasion, cumul: 0, echoue: true } : { ...evasion, cumul: total }], 'deplacement', { actorId: hullId });
-    retenir(get, set, zoneId, hullId, done ? undefined : echoue ? 0 : total);
+    journaliser(get, set, [{ ...evasion, cumul: total, ...(echoue ? { echoue: true } : {}) }], 'deplacement', { actorId: hullId });
+    retenir(get, set, zoneId, hullId, done ? undefined : total);
     return;
   }
   if (jet.success) return;

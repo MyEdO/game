@@ -3,9 +3,10 @@
 import { refusDInteragir } from './accueil';
 import { catalogueDu } from '../engine/catalogueDu';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { entreeDeGeste, type RaisonDuRefus } from '../engine/journal';
+import { entreeDeGeste, type SourceDuFait } from '../engine/journal';
+import { type RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { dataLabel } from '../data/schemas/dataLabel';
-import type { ActionGate } from './actionRegistry';
+import type { ActionGate } from './gestesOfferts';
 import {
   actionsAuthorees,
   actionsDe,
@@ -44,7 +45,8 @@ import type { NomDeDonnee } from '../i18n/playerText';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import type { PorteurDuFlow } from './pendings/dialogue';
 import type { Suite } from './pendings/cloture';
-import { EMPTY_FLOW, flowEffects, reecrireFlow, refusDAcces, walkFlow, type FlowTest } from '../engine/flowCore';
+import { EMPTY_FLOW, flowEffects, refusDAcces, walkFlow, type FlowTest } from '../engine/flowCore';
+import { reecrireFlow } from '../engine/marcheDuFlux';
 import { peutTenter, refusNePeutTenter, refusPersonneNePeutTenter } from '../engine/skills';
 import { removeEntity } from './combatPlacement';
 import { cheminsDuGroupe, corpsSolideEn, exploreMovePlan, exploreSeatPlan, type ExploreMovePlan } from './monde/exploreNav';
@@ -81,6 +83,9 @@ import type { Pt } from './monde/path';
 import { ouvrirParMoyen } from './verrous';
 import { estMoyenDOuverture } from './monde/moyensDOuverture';
 import { sourceDeLaGraine } from './rollSeam';
+import { provenanceDesNavires } from './planDeNavire';
+import { casesDuDecor } from './monde/decorVise';
+import { tileFromKey } from './monde/path';
 
 type JeuDExploration = Jeu & Partial<CatalogueDeLaPartie>;
 
@@ -329,10 +334,12 @@ export function conclureLaPrise(get: Get, set: Set, prise: PriseDOffre, pct: num
   const { offre, flow } = offreAuNegoce(prise.offre, prise.flow, pct);
   const acteur = preneur ? garanti(membreParId(get(), preneur.heroId), preneur.heroId, 'preneur de l’offre')
     : compagnie === undefined ? undefined : membresDeLaCotisation(get(), { compagnie }).find((h) => !h.dead);
-  const refus: RaisonDuRefus | null = prise.debits
-    ? (payWithAllocation(get, set, { debits: fromBrassParCle(prise.debits), motif: 'service' }) ? null : { motif: 'apportsHorsBourse' })
-    : offre.price ? payerLePrix(get, set, prixHorsChoix(get(), offre.price, acteur?.id), preneur?.activite === undefined ? { libelle: dataLabel(nom ?? libelle) } : { entite: { kind: 'activite', id: preneur.activite } }) : null;
+  const source: SourceDuFait = preneur?.activite === undefined ? { libelle: dataLabel(nom ?? libelle) } : { entite: { kind: 'activite', id: preneur.activite } };
+  const apports = prise.debits && payWithAllocation(get, set, { debits: fromBrassParCle(prise.debits), motif: 'service', source });
+  const refus: RaisonDuRefus | null = apports === null ? { motif: 'apportsHorsBourse' }
+    : !apports && offre.price ? payerLePrix(get, set, prixHorsChoix(get(), offre.price, acteur?.id), source) : null;
   if (refus) return void refuserGeste(get, set, refus);
+  if (apports) get().ecrireAuJournal(apports);
   const ouvreUneFenetre = !acteur && !offre.price && flow.kind === 'effet' && flow.effet.type === 'ouvrirLEtablissement';
   if (!ouvreUneFenetre) get().ecrireAuJournal(entreeDeGeste(acteur ? { id: acteur.id, nom: nomDe(acteur) } : null, {
     verbe: 'accepterLOffre', offre: dataLabel(libelle), ...(nom ? { lieu: dataLabel(nom) } : {}),
@@ -374,13 +381,19 @@ function decouverteDesOffres(s: JeuDExploration) {
 }
 
 /** Ce que le groupe connaît de sa scène et qui lui offre un geste (`estUtilisable`), à portée ou non, hors embuscade :
- *  chaque porteur à sa case, son genre et son nom à l'écran. Le clic du champ y mène (`cliquerLaCase`). PUR. MyEdO/game#7827 */
-export function porteursEnVue(s: JeuDExploration): { id: string; genre: SceneEntity['kind']; nom: string | undefined; pos: Pt }[] {
+ *  chaque porteur à sa case, son genre, son nom à l'écran et les cases où le pointer : son empreinte, ou sa seule case
+ *  quand c'est le navire qui porte le groupe. Le clic du champ y mène (`cliquerLaCase`). PUR. MyEdO/game#7827 */
+export function porteursEnVue(s: JeuDExploration): { id: string; genre: SceneEntity['kind']; nom: string | undefined; pos: Pt; cases: Pt[] }[] {
   const { scene } = s;
   if (!scene || s.battle) return [];
-  const cat = catalogueDu(s);
+  const cat = catalogueDu(s), { cases, flottaison } = provenanceDesNavires(scene, cat);
+  const navires = [...new Map([...flottaison, ...cases])];
   return scene.entities.filter((ent) => !enEmbuscade(ent) && entiteConnue(s, ent) && estUtilisable(scene, ent, s, cat))
-    .map((ent) => ({ id: ent.id, genre: ent.kind, nom: nomDEntite(ent, presetDuNarratif(s.campaignNarratif), sourceDeLaGraine, cat), pos: { ...ent.pos, z: ent.z ?? 0 } }));
+    .map((ent) => {
+      const pos = { ...ent.pos, z: ent.z ?? 0 }, coque = navires.flatMap(([cle, id]) => (id === ent.id ? [tileFromKey(cle)] : []));
+      const aBord = coque.some((c) => c.x === s.partyPos.x && c.y === s.partyPos.y);
+      return { id: ent.id, genre: ent.kind, nom: nomDEntite(ent, presetDuNarratif(s.campaignNarratif), sourceDeLaGraine, cat), pos, cases: aBord ? [pos] : coque.length ? coque : casesDuDecor(scene, ent, cat) };
+    });
 }
 
 /** Les offres d'exploration du champ et ce qui ferme leur jeu. */
@@ -417,9 +430,8 @@ export function offresDeCommerceDeScene(s: JeuDExploration): { id: string; libel
 }
 
 /**
- * Ce que joue un clic d'EXPLORATION sur la case `tuile`, où l'hôte a résolu l'entité `entiteId` sous son pointeur
- * (`stage/geste.ts:entiteDuGeste`) : l'homologue hors combat d'`intentionDuClicDeCase` (`combatOrParty.ts`). Chaque
- * variante nomme les verbes que l'hôte joue : `interagir` → `interagirAvecLEntite` ; `jouer` → `jouerAction` ; `rejoindre`
+ * Ce que joue un clic d'EXPLORATION sur la case `tuile`, où l'hôte a résolu l'entité `entiteId` sous son pointeur.
+ * Chaque variante nomme les verbes que l'hôte joue : `interagir` → `interagirAvecLEntite` ; `jouer` → `jouerAction` ; `rejoindre`
  * → `poserLInteraction(pending)` puis la marche du `plan` ; `marcher` → la marche du `plan` ; `refus` → `refuserGeste` :
  * le figurant qui n'a rien à dire, le décor sans usage, la case qu'aucun chemin n'atteint (et son étage dans une scène
  * à plusieurs couches) ; `annuler` (la case du groupe)

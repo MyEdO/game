@@ -31,7 +31,7 @@ import { allureEnduranceHours, mountedSpeedKmh, type PartyMount } from '../engin
 import { drSansBras, undercrewPenalty } from '../engine/crewMorale';
 import { multDesRumeurs, TABLES_DE_RUMEURS } from '../engine/landCargo';
 import { prixDeLaConstruction, sortesABatir } from '../engine/constructions';
-import { activeDiseaseTestMod } from '../engine/disease';
+import { diseaseTestModLines } from '../engine/disease';
 import { isDrunk, porteurDIvresse } from '../engine/drunkenness';
 import { issueDeMarge } from '../engine/issueDeTest';
 import { cleDeDe } from '../engine/faitsDOp';
@@ -43,7 +43,7 @@ import { reparationParUnHeros } from '../engine/repair';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { deblocageDuModele } from '../engine/items/mecanisme';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
-import { corpsDuRenvoi } from './combat/critique';
+import { corpsDuRenvoi } from './combat/deroulementDesCritiques';
 import { tableTotale } from '../lib/tableTotale';
 import { etapeDuVentVariable, TABLES as TABLES_DU_VENT } from './ventVariable';
 import { navigationFluviale } from '../engine/riverNavigation';
@@ -57,10 +57,12 @@ import { statblockToCombatant } from './monde/spawn';
 import { sourceDeLaGraine } from './rollSeam';
 import { BARGE, bargeDuLivreDeTest } from './navireDuLivreDeTest.testkit';
 import { jeterLesPlanches } from './voyageEnMer/bord';
-import { bornesDuCompteur, jetsDeCarriereRestants, newDraft, pointsARepartir } from './creation/brouillon';
+import { pointsARepartir    } from './creation/brouillon';
+import { newDraft, jetsDeCarriereRestants } from './creation/tiragesDuBrouillon';
+import { bornesDuCompteur } from './creation/choixDuBrouillon';
 import { procedureDe } from './creation/procedure';
 import { exigenceDuNiveau } from './monde/planDuNiveau';
-import { offresDeTrait } from './partyFlow';
+import { offresDeTrait } from './progressionDuHeros';
 import { avanceDeRupture, valeursDeLaPoursuite } from '../engine/pursuit';
 import { ligneAuDR, ligneDeRegle } from '../engine/reglesChiffrees';
 import { suivants } from '../engine/vieDeChef';
@@ -80,7 +82,7 @@ import { lesDesA } from './battleRng.testkit';
 import { planEnMer } from './aubeDeVoyage.testkit';
 import { ouvrirLeBanc } from './banc.testkit';
 import { plafondDuTresor } from './bourseDuLieu';
-import { captifsEnJeu, captivite, prixDuCaptif } from './captifs';
+import { captifsEnJeu, prixDuCaptif } from './captifs';
 import { carteDeMer } from './carteDeMer.testkit';
 import { deciderLesConstructions } from './chantierDuLieu';
 import { hommesDeLAppel, prixDuChef } from './chefs';
@@ -101,7 +103,7 @@ import { garderLesPrisonniers } from './prisonniers';
 import { gagesOffertsAuPoste, sonderLeLieu, suivreLesAffiches } from './recrutement';
 import { estEngorge } from './refugies';
 import { chargesDeLaFaction } from './regieDesLieux';
-import { emptyScene } from './monde/scene';
+import { emptyScene } from './monde/sceneNeuve';
 import { auditoireDe, etapeDeLaVoix, refusDeProposer, tenirLesSieges } from './siegerEnVille';
 import { suiteDesImpayes } from './soldeDesTroupes';
 import { recettes, villeDe } from './villes';
@@ -115,18 +117,20 @@ import { menerLaDiplomatie } from './diplomatieDeLIA';
 import { eclaireurDeLIA, rentrerLesEclaireurs } from './eclaireurs';
 import { crochetDeLaConception } from './enfants';
 import { partsDuGain } from './bourseFlow';
-import { devisDeTrajet } from './travelFlow';
-import { COND, poserLEtat } from '../engine/conditions';
+import { devisDeTrajet } from './devisDeTrajet';
+import { poserLEtat } from '../engine/poseDesEtats';
+import { COND } from '../engine/etatsNommes';
 import { auSiege } from '../hote/geste.testkit';
 import { remettreLesParts } from './equipes';
 import { gardeDuLieu, mobiliserLaTroupe } from './garde';
 import { buildScene } from './mapSpec';
-import { baissesDePrixMax } from './merchantFlow';
+import { baissesDePrixMax } from './troc';
 import { bordsDuDeploiement, departsDesCamps } from './monde/bordsDuPlateau';
 import { nouvellesDuMonde } from './nouvelles';
 import { adversaireDeCourse } from './pursuit.testkit';
 import { ouvrirLaPoursuite, pursuitOf } from './pursuitFlow';
-import { appariementEnChambres, prixDuCouchage, risquesDesCouchages } from './restFlow';
+import { risquesDesCouchages } from './ouvertureDuRepos';
+import { prixDuCouchage, appariementEnChambres } from './chambresDuRepos';
 import { sourceSansDe } from './rollSeam';
 import { quartIndex } from './shipCrew';
 import { difficulteAuDessusDuStatut } from './tenirLesComptes';
@@ -233,7 +237,7 @@ describe('une valeur changée au catalogue change le jeu', () => {
       const compagnies = [{ ...LOUEE, effectif: { garnison: [{ id: 'soldat', count: 3 }] }, franche: { capitaine: 'c', depuis: 0 }, reserve: [{ heros: heros('c', 40, []), lieu: null }] }];
       return toBrass(prixDuChef({ ...s, compagnies } as never, { compagnie: LOUEE.id as never }));
     })), fiche('loyaute-des-chefs', { semainesPourDebaucher: 8 }), 1, 2],
-    ['la rançon', proportion((catalogue) => prixDuCaptif({ catalogue }, { lot: { hommes: garnison(1) } } as never)), fiche('prisonniers-de-guerre', { captivite: { ...captivite(TEL_QUEL), ranconSemaines: 8, ranconDOrSemaines: 24 } }), 1, 2],
+    ['la rançon', proportion((catalogue) => prixDuCaptif({ catalogue }, { lot: { hommes: garnison(1) } } as never)), fiche('prisonniers-de-guerre', { captivite: { ranconSemaines: 8, ranconDOrSemaines: 24 } }), 1, 2],
     ['le mois du scorbut', (cat) => avantLeProchainMoisSansFrais([{ porteur: { regimeDeBord: { joursSansVivreFrais: 5, joursDeSoupe: 0 } } }] as never, 0, cat) / MINUTES_PER_DAY, fiche('maladies-a-bord', { scorbut: { joursDuMois: 10, joursDeSoupe: 5 } }), 25, 5],
     ['les délits récents d’un lieu', (catalogue) => delitsRecents({ catalogue, tourDeCampagne: { numero: 9 }, faitsDuTour: [5, 6, 9].map((numero) => ({ fait: { genre: 'delit', numero, lieu: { id: A } } })) } as never, A), sous({ 'guet-en-eveil-tours': 1 }), 2, 1],
     ['l’argent gardé au départ', enPartie((_s, s) => epargneDuGroupe({ ...s, party: [withBourseMoney(heros('h', 40, []), fromBrass(900), idsDeTest)], compagnieDuGroupe: 'groupe', compagnies: [{ id: 'groupe' }] } as never)), sous({ 'epargne-de-depart-sous': 600 }), 240, 600],
@@ -248,7 +252,7 @@ describe('une valeur changée au catalogue change le jeu', () => {
       const t = tenu({ ...s, postesDesLieux: { [D]: { prisonniers: [{ id: 'lot', faction: { id: LIGUE }, depuis: s.gameTime, hommes: garnison(60) }] } } });
       garderLesPrisonniers(t.get, t.set, s.gameTime);
       return captifsEnJeu(t.lire())[0].nombre;
-    }), fiche('prisonniers-de-guerre', { captivite: { ...captivite(TEL_QUEL), parGarde: 3 } }), 50, 30],
+    }), sous({ 'captifs-par-garde': 3 }), 50, 30],
     ['l’appel à un chef ami', enPartie((s) => hommesDeLAppel(s, { lieu: D, poste: 'garnison' })), fiche('loyaute-des-chefs', { appelDUnChef: { donnesPct: 50, gardesPct: 50 } }), 2, 5],
     ['le poids d’un défenseur', enPartie((s, { compagnieDuGroupe }) => poidsDerriereLesMurs(s, [compagnieDuGroupe], D)), fiche('escarmouche-hors-scene', { valeursDeLEscarmouche: { poidsDUnDefenseur: 3, hommesAuPlateau: 12, saisonsDeLaMilice: ['ete'], roundsDUnSiege: 5 } }), 2, 3],
     ['les saisons de la milice', (cat) => (['ete', 'hiver'] as const).map((x) => nombreDHommes(effectifEnArmes(milice(5), x, cat))), fiche('escarmouche-hors-scene', { valeursDeLEscarmouche: { poidsDUnDefenseur: 2, hommesAuPlateau: 12, saisonsDeLaMilice: ['ete'], roundsDUnSiege: 5 } }), [5, 5], [5, 0]],
@@ -707,7 +711,7 @@ describe('un nombre du livre changé au catalogue change le jeu (MyEdO/game#8135
     ['le prix d’une rumeur (MSRC 40 l.176)', (cat) => TABLES_DE_RUMEURS.map((table) => multDesRumeurs(table, cat)), refaite('land-cargo.json', undefined, () => ({ foisLePrixDesRumeurs: 3 })), [2, 1], [3, 1]],
     ['le prix d’une rumeur de contrebande (Salzenmund 71 l.81)', (cat) => TABLES_DE_RUMEURS.map((table) => multDesRumeurs(table, cat)), refaite('contrebande.json', undefined, () => ({ foisLePrixDesRumeurs: 1.5 })), [2, 1], [2, 1.5]],
     ['le Bois importé (Lustria 86 l.36)', (cat) => prixDeLaConstruction(sortesABatir(cat).find((x) => x.id === 'fortification')!, cat), refaite('cargoes.json', 'bois-mer', () => ({ importOr: 3 })), 80 * 240, 240 * 240],
-    ['la période des vers du Reik (MSRC 55 l.72)', (cat) => activeDiseaseTestMod(infecte, 'courante-galopante', cat), refaite('maladies.json', 'vers-du-reik', () => ({ infectionPeriodeJours: 20 })), -10, -15],
+    ['la période des vers du Reik (MSRC 55 l.72)', (cat) => diseaseTestModLines(infecte, 'courante-galopante', cat).mods.reduce((n, m) => n + m.value, 0), refaite('maladies.json', 'vers-du-reik', () => ({ infectionPeriodeJours: 20 })), -10, -15],
     ['l’échec qui enivre (CRB 028 l.212)', (cat) => [isDrunk(buveur(-4, cat)), isDrunk(buveur(-5, cat))], variante5e('drunkenness.json', undefined, { echecQuiEnivre: -4 }), [false, true], [true, true], SOUS_5E],
     ['les heures après le dernier verre (CRB 028 l.214)', (cat) => porteurDIvresse(buveur(-5, cat))?.duration, variante5e('drunkenness.json', undefined, { heuresApresBoire: 5 }), { scale: 'clock', until: 120 }, { scale: 'clock', until: 300 }, SOUS_5E],
     ['la retenue du gantelet (AA 55 l.15)', roundsDeRetenue, refaite('regles.json', 'retenue-du-gantelet-verrouille', () => ({ roundsDeRetenue: 4 })), 2, 4],
@@ -727,8 +731,8 @@ describe('un nombre du livre changé au catalogue change le jeu (MyEdO/game#8135
     ['la distance d’une arme désarmée (LDB 10 l.306)', (cat) => distancesDuDesarmement(talentueux('desarmer'), cat), dansLeChamp('talents.json', 'desarmer', 'combat', { volDeLArmeDesarmee: { n: 2, sides: 3 } }), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], [2, 3, 4, 5, 6]],
     ['la poussée du Porte-bouclier (AA 86 l.79)', (cat) => casesDeLaPoussee(metresDeLaPoussee(talentueux('porte-bouclier'), cat)!, null), dansLesVariantes('talents.json', 'porte-bouclier', 'combat', { advantageDefenseReaction: { avantage: 2, metres: 8 } }, GROUPE), 1, 4, composer(BASE, GROUPE)],
     ['la distance de dispersion (LDB 14 l.149)', distanceDeDispersion, refaite('dispersion.json', undefined, () => ({ distance: { n: 1, sides: 6 } })), { n: 2, sides: 10 }, { n: 1, sides: 6 }],
-    ['les jets de carrière, les Augmentations de carrière et la bourse (LDB 05 l.210-212 ; LDB 06 l.143, l.262)', (cat) => { const p = procedure('4e')(cat); return [p.carriere.jets, p.caracteristiques.augmentationsDeCarriere, p.richesse]; }, creation('4e', { jetsDeCarriere: 4, augmentationsDeCarriere: 7, bourse: { bronze: 1, argent: 2, or: 3 } }), [3, 5, { bronze: 0, argent: 0, or: 0 }], [4, 7, { bronze: 1, argent: 2, or: 3 }]],
-    ['les mêmes en 5e (CRB 013 l.11-13 ; CRB 016 l.19-21)', (cat) => { const p = procedure('5e')(cat); return [p.carriere.jets, p.caracteristiques.augmentationsDeCarriere, p.richesse]; }, creation('5e', { jetsDeCarriere: 4, augmentationsDeCarriere: 7, bourse: { bronze: 1, argent: 2, or: 3 } }), [3, 0, { bronze: 20, argent: 10, or: 2 }], [4, 7, { bronze: 1, argent: 2, or: 3 }]],
+    ['les jets de carrière, les Augmentations de carrière et la bourse (LDB 05 l.210-212 ; LDB 06 l.143, l.262)', (cat) => { const p = procedure('4e')(cat); return [p.carriere.jets, p.caracteristiques.augmentationsDeCarriere, p.richesse]; }, creation('4e', { jetsDeCarriere: 4, augmentationsDeCarriere: 7, bourse: { gold: 3, silver: 2, brass: 1 } }), [3, 5, { gold: 0, silver: 0, brass: 0 }], [4, 7, { gold: 3, silver: 2, brass: 1 }]],
+    ['les mêmes en 5e (CRB 013 l.11-13 ; CRB 016 l.19-21)', (cat) => { const p = procedure('5e')(cat); return [p.carriere.jets, p.caracteristiques.augmentationsDeCarriere, p.richesse]; }, creation('5e', { jetsDeCarriere: 4, augmentationsDeCarriere: 7, bourse: { gold: 3, silver: 2, brass: 1 } }), [3, 0, { gold: 2, silver: 10, brass: 20 }], [4, 7, { gold: 3, silver: 2, brass: 1 }]],
     ['les jets de carrière qui restent à faire (LDB 05 l.210-212)', (cat) => jetsDeCarriereRestants({ procedure: '4e', careerRolls: [1, 2] } as never, cat), creation('4e', { jetsDeCarriere: 4 }), 1, 2],
     ['les litres d’un tonneau d’eau (MDG 76 l.9)', (cat) => tonneauxDuBord({ waterLitres: 290 }, cat), refaite('sea-navigation.json', undefined, (f) => ({ longsVoyages: { ...(f.longsVoyages as object), litresParTonneau: 290 } })), 2, 1],
     ['le dé des bascules du vent (MSRC 28 l.5)', desDuVent, refaite('river-navigation.json', undefined, () => ({ windTickDie: { n: 1, sides: 8 } })), [{ n: 4, sides: 10 }, { n: 2, sides: 10 }, 5], [{ n: 4, sides: 8 }, { n: 2, sides: 8 }, 4]],

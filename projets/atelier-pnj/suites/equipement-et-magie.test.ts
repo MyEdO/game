@@ -2,8 +2,10 @@
 /** Les onglets Équipement et Magie de l'atelier : possessions par Catégorie à leur nombre, objet libre, bourse
  *  saisie ou tirée par le noyau, Domaine et Dieu, réserves de sorts. Chaque geste écrit l'entité, et l'encadré montre la
  *  fiche que le noyau rend pour elle. MyEdO/game#5816 */
+import { careersForSpecies } from '../../../src/data/schemas/catalogue/carrieresAleatoires';
+import { levelsForCareer } from '../../../src/data/schemas/catalogue/porteurs';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { careersForSpecies, entreeDe, especesOffertes, levelsForCareer, newDraft, type SceneEntity } from '../../../src/noyau';
+import { entreeDe, especesOffertes, newDraft, type SceneEntity } from '../../../src/noyau';
 import { t } from '../../../src/i18n';
 import { entreesDuCodex, personnageDuProfil, profilsDuBestiaire } from '../atelier';
 import { faitsDuCodex } from '../listes';
@@ -110,9 +112,9 @@ describe('Bourse', () => {
     const racine = page(undefined, () => GRAINE_DE_LA_BOURSE);
     choisir(racine, 'profil', profilDEspece);
     presser(racine, 'onglet', 'equipement');
-    expect(racine.querySelector<HTMLButtonElement>('[data-a="tirerBourse"]')!.disabled).toBe(true);
+    expect(racine.querySelector('.bourse-du-pnj .gs-outil')!.getAttribute('aria-disabled')).toBe('true');
     saisir(racine, 'bourse', 'gold', '1');
-    expect(pagesDeLaFiche(racine).possessions.querySelector('.gs-avoirs b')!.textContent).toMatch(/^1\s*CO/);
+    expect(pagesDeLaFiche(racine).possessions.querySelector('.gs-avoirs b')!.textContent).toMatch(/^1\s*couronne/);
     presser(racine, 'mode', 'carriere');
     presser(racine, 'onglet', 'equipement');
     presser(racine, 'tirerBourse');

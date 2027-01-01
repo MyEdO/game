@@ -4,7 +4,6 @@ import { garanti } from '../../lib/garanti';
 import type { EtatDeclare } from '../../data/schemas/defs-scenes/formes-d-etat';
 import type { LIBELLE_DE_FAMILLE } from './registry';
 import type { SourceRef } from '../../data/schemas/grammaire/valeurs/source';
-import type { PorteurDeRangee } from './porteur';
 import {
   type AdvancementRef,
   advancementLabel,
@@ -62,7 +61,7 @@ export type CodexRow =
   /** Prose en rangée. `porteur` (cf. `PorteurDeRangee`) = le champ d'où sort `text`, VERBATIM
    *  (notation `scripts/source/adresses.mjs`) — `CodexRowView` le complète et le passe à `<Prose>`.
    *  ABSENT = texte SYNTHÉTISÉ ou DÉCORÉ : aucune mention n'y est liée (#1392 Lot E). */
-  | { t: 'text'; text: string; porteur?: PorteurDeRangee }
+  | { t: 'text'; text: string }
   | { t: 'kv'; k: string; v: string; kref?: { category: string; id: string; label: string } }
   /** Lien vers une autre fiche. `id` = identité STABLE de la cible (navigation) ; `label` reste la clé
    *  de résolution (base, affichage/repli) ; `show` = libellé affiché, qui PORTE les Indices

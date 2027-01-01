@@ -1,24 +1,20 @@
 /** Les gestes de magie, et le refus d'une incantation. */
 import { type Catalogue, type EntreeDuDataset, entreeDe } from '../../../data/schemas/catalogue/catalogue';
-import type { BattleState, Jeu } from '../../etat';
+import type { Jeu  } from '../../etat';
+import type { BattleState } from '../../etatDeBataille';
 import type { CatalogueDeLaPartie, FabriqueDuNoyau } from '../../machinerieDuNoyau';
 import type { Combatant } from '../../../engine/types';
-import type { EntreeDuJournal, RaisonDuRefus } from '../../../engine/journal';
+import type { EntreeDuJournal } from '../../../engine/journal';
+import type { RaisonDuRefus } from '../../../engine/raisonsDuRefus';
 import { catalogueDu } from '../../../engine/catalogueDu';
 import { refusDuTourDe, refuseParSonEntree } from './porte';
 import { nomDe } from '../../../engine/nom';
 import { refusActionDepensee, refusDeMagieDuTour, refusHorsDEtatDAgir } from '../../refusDuTour';
-import {
-  castSpell,
-  castZoneSpell,
-  etapeDeFocalisation,
-  refusDIncanter,
-  refusDeLaCibleNommee,
-  refusDuLancer,
-  refusDuSupport,
-  sortsDissipables,
-} from '../incantation';
-import { attaqueSaCible, castBlockedBy, castInfoIsPrayer, incantationArcane, knowsCastingSkill, peutDissiper, reserveAEvacuer } from '../../../engine/magic';
+import { castSpell, castZoneSpell, refusDIncanter, refusDeLaCibleNommee, refusDuLancer, refusDuSupport, sortsDissipables } from '../incantation';
+import { etapeDeFocalisation } from '../etapesDuMage';
+import { attaqueSaCible, knowsCastingSkill, reserveAEvacuer } from '../../../engine/magic';
+import { castBlockedBy, castInfoIsPrayer, incantationArcane } from '../../../engine/canauxDeMagie';
+import { peutDissiper } from '../../../engine/testDeMagie';
 import { ouvrirLeRituel, refusDuRituel } from '../../rituelFlow';
 import { portesDuMobile } from '../../marcheDuGroupe';
 import { idDeLaStructure } from '../../../engine/structures';

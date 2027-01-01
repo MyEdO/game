@@ -18,6 +18,7 @@ type RiverNavigationData = Catalogue['river-navigation.json'];
 /** Cellule d'EFFET DU VENT (MSRC 28 l.13-17). */
 export type RiverWindEffect = RiverNavigationData['windForces']['entries'][number]['effet'][RiverWindDirId];
 
+/** Le document de navigation fluviale du catalogue `cat`. */
 export const navigationFluviale = (cat: Catalogue) => garanti(cat['river-navigation.json'], 'river-navigation.json', 'document river-navigation.json');
 
 /** MSRC 28 l.5-17 */
@@ -76,12 +77,19 @@ export function ralentissementSansVoile(issue: { success: boolean; sl: number },
   return issue.sl <= echecSpectaculaire.maxDR ? echecSpectaculaire.pct : echecPct;
 }
 
-/** Le pourcentage de sa vitesse normale auquel un bateau dérive ; hors de contrôle, celui du vent `duVent` s'y ajoute.
- *  MSRC 28 l.22, l.25 */
-export const pourcentageDeDerive = (cat: Catalogue, duVent = 0): number => Math.max(0, driftPctOfSpeed(cat) + duVent);
+/** Le sens d'un trajet dans le courant de son eau. */
+export type SensDuCourant = 'aval' | 'amont';
 
-/** Les kilomètres d'une dérive au pourcentage `pourcentageDeDerive`. MSRC 28 l.22, l.25 */
-export const riverDriftKm = (baseKmPerDay: number, cat: Catalogue, duVent = 0): number => baseKmPerDay * (pourcentageDeDerive(cat, duVent) / 100);
+/** Le pourcentage de sa vitesse normale auquel un bateau dérive, négatif quand il s'éloigne du but : vers l'aval, au courant de son
+ *  eau, le vent `duVent` d'un bateau hors de contrôle en plus, sans qu'il remonte le courant ; au vent seul sur une eau sans courant.
+ *  MSRC 28 l.22, l.25 */
+export function pourcentageDeDerive(sens: SensDuCourant | undefined, cat: Catalogue, duVent = 0): number {
+  const auCourant = driftPctOfSpeed(cat);
+  return sens === 'aval' ? Math.max(0, auCourant + duVent) : sens === 'amont' ? Math.min(0, duVent - auCourant) : duVent;
+}
+
+/** Les kilomètres vers le but d'une dérive au pourcentage `pourcentageDeDerive`. MSRC 28 l.22, l.25 */
+export const riverDriftKm = (kmParJour: number, sens: SensDuCourant | undefined, cat: Catalogue, duVent = 0): number => kmParJour * (pourcentageDeDerive(sens, cat, duVent) / 100);
 
 /** Le malus de Navigation d'un bateau à la dérive ; hors de contrôle, le sien le remplace, valeur maison (MyEdO/game#6880).
  *  MSRC 28 l.22, l.25 */
@@ -112,9 +120,12 @@ export function holeSinkMinutes(hullEndurance: number): number {
 
 // ── Dangers (MSRC 31 l.3-33, MSRC 32 l.3-17) ──────────────────────────────────────────────────────────────────────────
 
+/** Un péril fluvial du catalogue. */
 export type RiverPerilDef = EntreeDuDataset<'riverPerils'>;
+/** La sorte d'un péril fluvial. */
 export type RiverPerilKind = RiverPerilDef['kind'];
 
+/** Le péril fluvial `id` du catalogue `cat`. */
 export const findRiverPeril = (id: string, cat: Catalogue): RiverPerilDef | undefined => entreeDe('riverPerils', id, cat);
 
 /** Les heures que prend à la main le déblaiement de `enc` Points d'Encombrement, au débit `encPerHour`, au moins une.

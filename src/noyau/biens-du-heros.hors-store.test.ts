@@ -17,10 +17,11 @@ import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { tenantDe } from '../engine/factions';
 import { resetSceneRegistry } from './monde/registreDesScenes';
-import { emptyScene, type Scene } from './monde/scene';
+import { type Scene } from './monde/scene';
 import { chargerLaSave, lireSave, snapshotSave } from './persistance/save';
 import type { MentionDuPorteur } from '../engine/types';
 import type { WorldMap } from './worldMap';
+import { emptyScene } from './monde/sceneNeuve';
 
 const BASE = catalogueAvec({ 'lieux-services.json': [{ id: 'maison-de-test', type: 'lieux-services', label: 'Maison de test' }] });
 const ID_DE_SORTE = idDeFixtureSousCatalogue('serviceDeLieu', 'maison-de-test', undefined, BASE);

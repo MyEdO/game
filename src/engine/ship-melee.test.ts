@@ -4,13 +4,14 @@ import { BLESSURES_DU_BANC, sousLesTaillesDuCoup } from './tailles.testkit';
 import { describe, it, expect } from 'vitest';
 import { meleeVsHullBE, isArtilleryWeapon, hullHitAdjust } from './shipMelee';
 import { hullShipSize } from './shipBuild';
-import { rederivePassiveAttack, woundsFromHit } from './combat';
+import { woundsFromHit } from './combat';
 import type { Combatant, Weapon } from './types';
 import type { SizeCategory } from './size';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 import { drFixe, verdictFixe } from './tests.testkit';
 import { RANGEES_DE_REGLE } from './ruleRefs';
 import { catalogueDeTest, livreDe, NAVIGATION_DE_TEST, REGLES_DES_FLUX, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { rederivePassiveAttack } from './attaqueSansOpposition';
 
 const source = { book: 'livre-de-test', page: 1 };
 const navire = (id: string, longueurM: number, voie: 'maritime' | 'terrestre' = 'maritime'): NonNullable<LivreDeTest['vehicles.json']>[number] => ({

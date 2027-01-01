@@ -1,3 +1,4 @@
+import type { opJaugeDe } from './opJauge';
 import type { z } from 'zod';
 import type { EffectOp, Flow } from '../../../../engine/flowCore';
 import type { modDesActivitesSchema, modDesBlessuresPassifSchema, modDeMouvementPassifSchema } from '../modsDuPorteur';
@@ -9,22 +10,12 @@ import type {
   ciblePsyExecutee,
   posePsyExecutee,
   FORMES_DE_LA_JAUGE_DU_GROUPE,
-  opJaugeDe,
   suspensionDeTalentsPassiveSchema,
   CoutDuChoix,
 } from './valeursDOp';
-import type {
-  DeclarationsDOps,
-  LienDesHerosVises,
-  LienDuNavire,
-  PASSIFS_D_OP,
-  FLOW_D_OP,
-  FLOW_DE_SCENE_D_OP,
-  DECLENCHE_D_OP,
-  DECLENCHE_D_UN_EFFET_ACTIF,
-  DeclarationsDuNavire,
-  effetDOperations,
-} from './opsRecursives';
+import type { DeclarationsDOps, DeclarationsDuNavire } from './declarationsRecursives';
+import type { effetDOperations } from './feuilleDOperations';
+import type { LienDesHerosVises, LienDuNavire, PASSIFS_D_OP, FLOW_D_OP, FLOW_DE_SCENE_D_OP, DECLENCHE_D_OP, DECLENCHE_D_UN_EFFET_ACTIF } from './renvoisDesOps';
 import type { LienRecursif, conditionSchema } from './conditions';
 import type { Regimes, NomsDesClasses, OpsRefusees, REGIMES_DE_SCENE, REGIMES_DE_MANOEUVRE, REGIMES_DES_EFFETS_DECLENCHES } from './regimes';
 import type { OpAQuantiteFigee, QUANTITES_FIGEES, ArbreDeFlow, NoeudsCommuns, DeclarationAuRegime, NoeudsDe, effetDeclencheSur } from './fabrique';

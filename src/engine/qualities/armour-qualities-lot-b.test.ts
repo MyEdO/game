@@ -3,7 +3,7 @@ import { describe, it, expect } from 'vitest';
 import * as armure from '../items/armure';
 import { recomputeLoadout } from '../items/armesDuPorteur';
 import { itemFromTrappingById } from '../items/gabarit';
-import { critiqueIgnore } from '../combat';
+import { critiqueIgnore } from '../toucheResolue';
 import type { Combatant, HitLocation, ItemInstance } from '../types';
 import { blessuresDeBase, blessuresSurLeProfil } from '../combattantDeTest.testkit';
 import { idsDeTest } from '../idsDeTest.testkit';

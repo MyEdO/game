@@ -95,7 +95,7 @@ interface VolatileEntry { label: string; value: number; ref?: CibleEnVue; pool?:
 /** Contributions VOLATILES étiquetées RETENUES pour une Caractéristique — source UNIQUE de
  *  `effectiveChar` (leur Σ) et de `volatileCharLines` (leur affichage, issue #202). Un pool ne garde que
  *  son meilleur bonus et sa pire pénalité (`effectPool`) ; le reste — effets hors pool, passifs
- *  volatils (traumatisme, faim, effet…, `traumaCharPenaltiesLabeled`) — est retenu en entier. Sépare la BASE
+ *  volatils (traumatisme, faim, effet…, `volatilsDeCarac`) — est retenu en entier. Sépare la BASE
  *  (permanente : `characteristics` + `passiveCharSum`) des contributions volatiles ; l'Agilité y ajoute son malus
  *  d'Encombrement, hors pool (`chargeSurLAgilite`). `mods` : `passiveMods(c, cat)`. */
 function volatileCharEntries(c: Combatant, key: CharKey, retenu: (e: ActiveEffect) => boolean, cat: Catalogue, mods: readonly PassiveMod[]): VolatileEntry[] {
@@ -178,23 +178,17 @@ export function caracteristiquesEffectives(c: Combatant, cat: Catalogue): Record
   return tableTotale(CHAR_KEYS, (k) => charRetenue(c, k, () => true, cat, mods));
 }
 
-/** Part PASSIVE du Bonus de Force de `c` : Σ des passifs `sbBonus`. LDB 21 l.33 */
-export function bonusPassifDeForce(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
-  return sommeSbBonus(passiveMods(c, cat));
+/** Part PASSIVE du Bonus de la Caractéristique `k` de `c` : Σ des passifs `bonusMod`. LDB 21 l.33 ; LDB 48 l.733 ; CRB 071 l.305 */
+export function bonusPassif(c: Combatant, k: CharKey, cat: Catalogue = catalogueDuProcessus()): number {
+  return sommeBonusMod(passiveMods(c, cat), k);
 }
 
-/** `bonusPassifDeForce` repliée sur la liste `mods` déjà collectée pour le porteur (`passiveMods`). */
-function sommeSbBonus(mods: readonly PassiveMod[]): number {
-  return mods.reduce((n, m) => n + (m.op.op === 'sbBonus' ? m.op.amount : 0), 0);
+/** `bonusPassif` repliée sur la liste `mods` déjà collectée pour le porteur (`passiveMods`). */
+function sommeBonusMod(mods: readonly PassiveMod[], k: CharKey): number {
+  return mods.reduce((n, m) => n + (m.op.op === 'bonusMod' && m.op.characteristic === k ? m.op.amount : 0), 0);
 }
 
-/** Bonus de la Caractéristique `k` de valeur `valeur`, plus `passifDeForce()` pour la Force (`bonusDe`). LDB 21 l.33 */
-function bonusAvecPassifDeForce(k: CharKey, valeur: number, passifDeForce: () => number): number {
-  return bonus(valeur) + (k === 'force' ? passifDeForce() : 0);
-}
-
-/** Bonus de la Caractéristique `k` de `c`, lue par `lire` (défaut : `effectiveChar`) ; la Force y ajoute sa
- *  part passive (`bonusPassifDeForce`). SOURCE UNIQUE de tout lecteur d'un Bonus de Caractéristique d'un
+/** Bonus de la Caractéristique `k` de `c`, lue par `lire` (défaut : `effectiveChar`), et sa part passive (`bonusPassif`). SOURCE UNIQUE de tout lecteur d'un Bonus de Caractéristique d'un
  *  combattant. LDB 21 l.33 */
 export function bonusDe(
   c: Combatant,
@@ -202,7 +196,8 @@ export function bonusDe(
   lire: ((k: CharKey) => number) | undefined = undefined,
   cat: Catalogue = catalogueDuProcessus(),
 ): number {
-  return bonusAvecPassifDeForce(k, lire ? lire(k) : effectiveChar(c, k, cat), () => bonusPassifDeForce(c, cat));
+  const mods = passiveMods(c, cat);
+  return bonus(lire ? lire(k) : charRetenue(c, k, () => true, cat, mods)) + sommeBonusMod(mods, k);
 }
 
 /** Bonus de Force de `c` (`bonusDe`) : Dégâts, Portée `{bf}`, fiche, IA. LDB 21 l.33 */
@@ -213,7 +208,7 @@ export function bonusDeForce(c: Combatant, cat: Catalogue = catalogueDuProcessus
 /** Le Bonus de Force de `c` tel que les Dégâts d'une arme le lisent (`effectiveWeaponDamage`) : total, et
  *  part passive pour un Indice qui inclut déjà le BF. LDB 21 l.33 ; LDB 85 l.35 */
 export function forceDuPorteur(c: Combatant, cat: Catalogue = catalogueDuProcessus()): { bf: number; passif: number } {
-  return { bf: bonusDeForce(c, cat), passif: bonusPassifDeForce(c, cat) };
+  return { bf: bonusDeForce(c, cat), passif: bonusPassif(c, 'force', cat) };
 }
 
 /** Caractéristique qui entre dans le recalcul des Blessures max : sans les effets `blessuresAuTotal` (#3060).
@@ -273,7 +268,7 @@ function blessuresDesBonus(b: (k: CharKey) => number, size: SizeCategory, traits
 function partsDesBlessures(c: Combatant, cat: Catalogue): { derive: number; facteur: number; plats: number } {
   const mods = passiveMods(c, cat);
   const lire = (k: CharKey): number => charDesBlessures(c, k, cat, mods);
-  const bonusDuPorteur = (k: CharKey): number => bonusAvecPassifDeForce(k, lire(k), () => sommeSbBonus(mods));
+  const bonusDuPorteur = (k: CharKey): number => bonus(lire(k)) + sommeBonusMod(mods, k);
   const effets = effetsAgissants(c).reduce((s, e) => s + (e.attrMods?.wounds ?? 0), 0);
   return {
     derive: blessuresDesBonus(bonusDuPorteur, tailleCourante(c), c.traits, cat),
@@ -317,6 +312,11 @@ export function blessuresReconciliees(c: Combatant, cat: Catalogue = catalogueDu
   return pose(max, Math.max(0, max - perdues), w.ecart, Math.max(0, perdues - max), w.deFeu);
 }
 
+/** Écrit `blessures` sur `c`, sans fait : une naissance, la reprise d'une fiche gardée, un soin annulé avant d'être dit. MyEdO/game#6884 */
+export function poserLesBlessures(c: Pick<Combatant, 'wounds'>, blessures: Combatant['wounds']): void {
+  (c as { wounds: Combatant['wounds'] }).wounds = blessures;
+}
+
 /** Les Blessures perdues de `c` que le feu lui a prises (`Combatant.wounds.deFeu`), bornées à celles qui lui manquent.
  *  LDB 85 l.298 ; CRB 115 l.202 */
 export const blessuresDeFeu = (c: Pick<Combatant, 'wounds'>): number => Math.min(c.wounds.deFeu ?? 0, Math.max(0, c.wounds.max - c.wounds.current));
@@ -327,7 +327,7 @@ export function bornerLesBlessuresDeFeu(c: Combatant): void {
   if (c.wounds.deFeu === undefined) return;
   const { deFeu: _, ...reste } = c.wounds;
   const n = blessuresDeFeu(c);
-  c.wounds = n ? { ...reste, deFeu: n } : reste;
+  poserLesBlessures(c, n ? { ...reste, deFeu: n } : reste);
 }
 
 /** Blessures d'un porteur NÉ, son profil en main : au maximum dérivé (`ecart` 0), ou à `maximum` imprimé

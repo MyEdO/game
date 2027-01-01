@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { composer } from '../data/schemas/catalogue/catalogue';
 import { REGLES_DE_FAIM_ET_SOIF, REGLES_DE_GUERISON, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { blesseDeTest, combattantDeTest } from './combattantDeTest.testkit';
-import { d10, makeRNG } from './dice';
+import { makeRNG } from './dice';
 import { applyExposureFailure, perilDExposition } from './exposure';
 import { perteSansCritique } from './conditions';
 import { LIVRE_D_EXPOSITION } from './expositionDeTest.testkit';
@@ -39,7 +39,7 @@ const FRUGAL = 'frugal-du-banc';
 const catalogue = (coeur: Coeur, regles: Regles = [...LIVRE_D_EXPOSITION['regles.json'], ...REGLES_DE_FAIM_ET_SOIF]) => composer({
   ...LIVRE_D_EXPOSITION,
   'regles.json': [...regles, ...REGLES_DE_GUERISON],
-  'talents.json': [{ id: FRUGAL, type: 'talents', label: 'Frugal du banc', source, max: 1, test: null, specs: [], passive: [{ op: 'subsisterAvecPeu' }] }],
+  'talents.json': [{ id: FRUGAL, type: 'talents', label: 'Frugal du banc', source, max: 1, specs: [], passive: [{ op: 'subsisterAvecPeu' }] }],
 }, { coeur, regles: {} });
 
 type Cat = ReturnType<typeof catalogue>;
@@ -50,11 +50,11 @@ const rng = () => makeRNG(1);
  *  du Test suivant de soif. */
 function privations(cat: Cat) {
   const gele = heros();
-  applyExposureFailure(gele, 1, d10(rng()), 'froid', 0, cat, perteSansCritique(cat));
+  applyExposureFailure(gele, 1, rng().int(1, 10), 'froid', 0, cat, perteSansCritique(cat));
   const affame = heros();
   const faim = faitsDe(testDePrivation(affame, 'faim', false, rng(), cat).log).find((f) => f.genre === 'privation');
   const transi = blesseDeTest(1, { camp: 'groupe' });
-  applyExposureFailure(transi, 3, d10(rng()), 'froid', 0, cat, perteSansCritique(cat));
+  applyExposureFailure(transi, 3, rng().int(1, 10), 'froid', 0, cat, perteSansCritique(cat));
   const assoiffe = blesseDeTest(1, { camp: 'groupe', thirst: { days: 1, tests: 1, failures: 1 } });
   testDePrivation(assoiffe, 'soif', false, rng(), cat);
   return {

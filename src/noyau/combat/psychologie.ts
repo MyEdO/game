@@ -3,7 +3,7 @@ import type { Id } from '../../data/schemas/grammaire/ref';
 import { nomDe } from '../../engine/nom';
 import type { IconId } from '../../data/schemas/icons';
 import type { PlayerText } from '../../i18n/playerText';
-import type { BattleState } from '../etat';
+import type { BattleState } from '../etatDeBataille';
 import type { Get, Set as SetFn } from '../flowTypes';
 import type { CascadeStep, BatchParticipant } from '../pendings/cascade';
 import type { Combatant } from '../../engine/types';
@@ -20,7 +20,8 @@ import { nomDIndividu } from '../monde/sceneNpc';
 import { garanti } from '../../lib/garanti';
 import { touchActors } from '../combatOrParty';
 import { campOf } from '../../engine/relations';
-import { isOutOfAction } from '../../engine/conditions';
+import { isInanimate } from '../../engine/structures';
+import { isOutOfAction } from '../../engine/poseDesEtats';
 import { issueDeTest } from '../../engine/issueDeTest';
 import { entreeDe } from '../../data/schemas/catalogue/catalogue';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
@@ -62,9 +63,14 @@ import type { CiblePsy } from '../../engine/psych/ciblage';
 import { voileDuLieu } from '../meteoDuLieu';
 import { objetDuNarratif } from '../monde/resolveursDuNarratif';
 import { valeurDuChefDeGuerre } from '../monde/commandTeam';
-import { drDuJetDeCascade, traceDeLaRangee, marquerLeChefDeGuerre } from '../cascade';
+import { drDuJetDeCascade, traceDeLaRangee } from '../jetDeLEtape';
+import { marquerLeChefDeGuerre } from '../cascade';
 import { inversionDOffice } from '../../engine/reverseToken';
-import { rollStep, surfaceRow, openSequence, makeBandFactory, stepPsych, stepSansPeur } from '../rollSeam';
+import { rollStep } from '../jetMonte';
+import { surfaceRow } from '../surfaceDesJets';
+import { openSequence } from '../rollSeam';
+import { makeBandFactory } from '../bandes';
+import { stepPsych, stepSansPeur } from '../libellesDeJet';
 import type { EntreeDuJournal } from '../../engine/journal';
 import { recapDe } from '../recapLine';
 import { tempsSuspendu } from '../../engine/suspension';
@@ -108,7 +114,7 @@ export const peursDApproche = (battle: BattleState, c: Combatant, cat: Catalogue
 function lecturePsy(get: Get, c: Combatant): { battle: BattleState; sources: SourceEnVue[]; neuves: SourceNeuve[] } | null {
   const battle = get().battle;
   const scene = get().scene;
-  if (!battle || !scene || !c.pos || tempsSuspendu(c)) return null;
+  if (!battle || !scene || !c.pos || isInanimate(c) || tempsSuspendu(c)) return null;
   const { campaignNarratif, catalogue: cat } = get();
   const immunise = isPsychImmune(c, avantageDesEngages(battle, c), cat);
   const sources = sourcesPsyEnVue(battle, scene, voileDuLieu(get(), c), c, (v) => !isOutOfAction(v, cat), objetDuNarratif(campaignNarratif, cat), cat) // LDB 85 l.264-266
@@ -358,7 +364,7 @@ function resoudreEnLigne(get: Get, set: SetFn, c: Combatant, decl: CombatPsychDe
     : null;
   const r = inv && estJete(jet) ? { ...jet, ...inv } : jet;
   if (inv?.success) marquerLeChefDeGuerre(get, set, c.id, row.teste);
-  const trace = traceDeLaRangee(get, { ...row, result: r });
+  const trace = traceDeLaRangee(get(), { ...row, result: r });
   journaliserPsy(get, set, c, decl.kind, [...(trace ? [trace] : []), ...recapDe(resolveCombatPsychRow(get, set, c, decl, psychRowMeta(row), r, false)).map((l) => l.entree)]);
 }
 

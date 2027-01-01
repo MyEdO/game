@@ -4,13 +4,12 @@ import { donnerUnTourNeuf } from './combatDeTest.testkit';
 import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
-import type { BattleState } from './etat';
+import type { BattleState } from './etatDeBataille';
 import { avanceEtapeCascade, draineCascade, jouerLaMaladresse, TESTE_DE_TEST } from './cascade.testkit';
 import { flowFromEffects, testFlow } from './monde/flow';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import { createHero } from '../engine/character';
-import { testScene } from '../scenes/test-fixture';
-import { emptyScene } from './monde/scene';
+import { testScene } from '../scenes/scene.testkit';
 import type { Combatant, ItemInstance, Weapon } from '../engine/types';
 import { CAP_GROUPE, capDuGroupe } from './monde/combatants';
 import { esquiver, etapeTenue, prendreLaVoie, voiesOffertes } from './rompreLeContact.testkit';
@@ -19,13 +18,13 @@ import { advanceTurn } from './combat/passageDuTour';
 import { applyOups } from './combat/oups';
 import { computeMoveReach } from './combat/deplacement';
 import { seedBattleRng } from './battleRng';
-import type { AttackResult } from '../engine/combat';
+import type { AttackResult } from '../engine/modeDeCombat';
 import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import { MAIN_RENDUE } from './effets/marche';
 import { runFlow } from './effets/effets';
 import { faitsDe } from '../engine/faits';
 import { combattantDeTest, blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
-import { cliquerSurLeCombattant } from './combatOrParty';
+import { cliquerSurLeCombattant } from './combatOrParty.testkit';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { PASSE } from './laissezPasser.testkit';
@@ -35,6 +34,8 @@ import { defensePosee } from './defenseReactive.testkit';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 import { attaquePosee } from './attaque.testkit';
 import { banc, poserLeBancDeJeu } from './boucleDeJeu.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
+import { emptyScene } from './monde/sceneNeuve';
 
 poserLeBancDeJeu();
 
@@ -321,7 +322,7 @@ describe('Maladresse, Déviation et États au banc', () => {
     banc.abandonner();
     const b = banc.getState().battle!;
     const h = b.combatants.find((c) => c.camp === 'groupe')!;
-    h.wounds.current = 10;
+    poserLesBlessures(h, { ...h.wounds, current: 10 });
     applyOups(banc.getState, banc.setState, h, h.weapons[0], { tableau: 'oups', jetDuTest: 33 });
     jouerLaMaladresse(banc.getState, 11);
     const after = banc.getState().battle!.combatants.find((c) => c.id === h.id)!;
@@ -578,7 +579,7 @@ describe('Désengagement et contact au banc (LDB 15 l.35-68)', () => {
   it('Désengagement — Fuir : +1 Avantage à l’adversaire, son coup, puis le Test du fuyard, qui part et peut courir (LDB 15 l.59-68)', () => {
     const { H, E, lu, b } = heroEngage(1, { seed: 5 });
     E.characteristics['capacite-de-combat'] = 90;
-    H.wounds = blessuresDeBase(40, 40, H);
+    poserLesBlessures(H, blessuresDeBase(40, 40, H));
     const avant = elanDe(E);
     banc.getState().rompreLEngagement();
     prendreLaVoie(banc.getState, 'fuir');

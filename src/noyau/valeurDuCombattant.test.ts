@@ -44,7 +44,7 @@ const VELOCE = fixture('trait', 'veloce-de-test');
 const REFERENCE = 'reference-de-test';
 
 const trait = (id: Trait['id'], o: Partial<Trait> = {}): Trait => ({ id, type: 'traits', label: id, desc: 'Trait de test.', source, ...o });
-const talent = (id: Talent['id'], o: Partial<Talent> = {}): Talent => ({ id, type: 'talents', label: id, max: 1, test: null, specs: [], source, ...o });
+const talent = (id: Talent['id'], o: Partial<Talent> = {}): Talent => ({ id, type: 'talents', label: id, max: 1, specs: [], source, ...o });
 
 const caracteristique = (id: Caracteristique['id'], compteALaValeur: boolean): Caracteristique => ({
   id, type: 'characteristics', label: id, abr: id, nature: 'roll', desc: 'Caractéristique de test.', source,

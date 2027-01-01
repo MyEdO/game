@@ -5,8 +5,8 @@ import { runEnemyAI } from './tourDeLIA';
 import { poserLeSiegeMJ } from '../sieges';
 import { createHero } from '../../engine/character';
 import { seedBattleRng } from '../battleRng';
-import { testScene } from '../../scenes/test-fixture';
-import { humanControlled, aiDriven } from '../netOwnership';
+import { testScene } from '../../scenes/scene.testkit';
+import { pilotedByHuman, aiDriven } from '../netOwnership';
 
 /**
  * Bac-à-sable MJ × exécution DIFFÉRÉE (#918 phase 2a). `maybeRunEnemyTurn` (`combat/passageDuTour.ts`) évalue
@@ -42,11 +42,11 @@ describe('IA × siège MJ pris après planification — runEnemyAI rend la main 
     return { H, E };
   }
 
-  it('siège MJ + cadence manuelle : l’ennemi est humanControlled et N’EST PLUS aiDriven', () => {
+  it('siège MJ + cadence manuelle : l’ennemi est pilotedByHuman et N’EST PLUS aiDriven', () => {
     const { E } = setup();
     prendreLeSiegeMJ(0);
     const s = banc.getState();
-    expect(humanControlled(s, E)).toBe(true);
+    expect(pilotedByHuman(s, E)).toBe(true);
     expect(aiDriven(s, E)).toBe(false);
   });
 

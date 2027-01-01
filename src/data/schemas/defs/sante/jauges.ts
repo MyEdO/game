@@ -15,7 +15,7 @@ import {
   sujetDuConstat,
   type ConstatDeJauge,
 } from '../../grammaire/jauge';
-import { mecaniqueDe } from '../../grammaire/mecanique/opsRecursives';
+import { mecaniqueDe } from '../../grammaire/mecanique/declarationsRecursives';
 import { REGIMES_DES_EFFETS_DECLENCHES } from '../../grammaire/mecanique/regimes';
 import { flowPorteUneOp, isFlowNode, type EffectOp, type Flow } from '../../../../engine/flowCore';
 import { palierDeJaugeSchema } from '../../grammaire/palierDeJauge';

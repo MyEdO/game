@@ -12,7 +12,7 @@ import {
   selonLOrdreDesGroupes,
 } from './groups';
 import { targetedTrigger, targetCausedSourcesFor, targetCausedTrigger, sourceCombattant, idDeSource } from './psychology';
-import { poserLEtat, retirerLEtat } from './conditions';
+import { poserLEtat, retirerLEtat } from './poseDesEtats';
 import { combattantDeTest, profilDeTest } from './combattantDeTest.testkit';
 import { schema as groupsSchema } from '../data/schemas/defs/creatures/groups';
 import { ciblePsy } from './psych/ciblage';
@@ -60,7 +60,7 @@ const creature = (id: string, champs: Partial<Pick<CreatureData, 'grantGroups' |
 });
 
 const talent = (id: string, o: Partial<NonNullable<LivreDeTest['talents.json']>[number]> = {}): NonNullable<LivreDeTest['talents.json']>[number] =>
-  ({ id, type: 'talents', label: id, max: 1, test: null, source, ...o });
+  ({ id, type: 'talents', label: id, max: 1, source, ...o });
 
 const trait = (id: string, o: Partial<NonNullable<LivreDeTest['traits.json']>[number]> = {}): NonNullable<LivreDeTest['traits.json']>[number] =>
   ({ id, type: 'traits', label: id, desc: 'Trait de test.', source, ...o });

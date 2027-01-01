@@ -1,7 +1,8 @@
 /** Les Tests que doit l'entretien, montés au moment dû et remis à qui les ouvre. */
 import type { Ciel } from '../../engine/ciel';
 import type { Combatant, ContexteDeTest, Difficulty, TestIds, UpkeepDeferTest } from '../../engine/types';
-import { type LigneMontee, openSequence, rollStep } from '../rollSeam';
+import { type LigneMontee, rollStep } from '../jetMonte';
+import { openSequence } from '../rollSeam';
 import type { Jeu } from '../etat';
 import { trajetDEtape, voyageursDuHeros } from '../voyageursDuTrajet';
 import { cielSubiPar } from '../meteoDuLieu';
@@ -21,9 +22,9 @@ import { estMembreHorsGroupe } from '../monde/combatants';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { nightBands } from '../nightBands';
 import { deferredUpkeepSteps } from '../restFlow';
-import { compteurDeSequence } from '../cascade';
+import { compteurDeSequence } from '../sequenceOuverte';
 import { type ContagionSpec, etapesDeContagion } from '../contagion';
-import { aggravationDeLInfection, infectionsActives } from '../../engine/disease';
+import { aggravationDeLInfection, infectionsActives } from '../../engine/cycleDesMaladies';
 import { plaiesOuvertesActives } from '../../engine/plaiesOuvertes';
 
 

@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { varierLaJaugeDuNavire, drPlatsDEquipage, shipCrewAssignments, shipMoraleScore, shipDefaultRoles, crewTestContributors } from './shipCrew';
 import { lierLaCoqueDeCampagne } from './monde/coqueDeCampagne';
-import { traumaById } from '../engine/trauma';
+import { traumaById } from '../engine/evolutionDesTraumas';
 import type { Combatant, SkillInstance } from '../engine/types';
 import type { Get } from './flowTypes';
 import { propulsionsDuNavire } from '../engine/shipBuild';

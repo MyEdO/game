@@ -4,15 +4,16 @@
  * Garde : `refusDArgDeTrait` (`schemas/grammaire/reference.ts`), portée par `traitInstanceSchema` (Trait
  * posé au statbloc comme `grantTrait.trait`).
  */
+import { tirerLaFourchette } from '../engine/statEntry.testkit';
 import { describe, it, expect } from 'vitest';
 import { creatures } from './index';
 import { wardSaves } from '../engine/traits/dispatch';
-import { tirerLaFourchette, traitsDuPorteur } from '../engine/statEntry';
+import { traitsDuPorteur } from '../engine/statEntry';
 import { porteurDuProfil } from '../noyau/monde/spawn';
 import { traitInstanceSchema, refusDArgDeTrait } from './schemas/grammaire/reference';
 import { marqueurDeLaForme } from './schemas/catalogue/marqueurs';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
-import { gameOpSchema } from './schemas/grammaire/mecanique/opsRecursives';
+import { gameOpSchema } from './schemas/grammaire/mecanique/declarationsRecursives';
 import { parserSousCatalogue } from './schemas/catalogue/references';
 
 describe('Démoniaque (Indice) — la sauvegarde de chaque démon de la donnée', () => {

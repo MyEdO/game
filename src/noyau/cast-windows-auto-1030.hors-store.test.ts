@@ -7,7 +7,7 @@ import { tickCombatAuto } from './combatAuto';
 import { seedBattleRng } from './battleRng';
 import { setCadence } from '../engine/cadence';
 import { createHero } from '../engine/character';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import type { Combatant } from '../engine/types';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { reluDans } from './combatDeTest.testkit';
@@ -16,6 +16,7 @@ import { oppositionEnCours, rangeeOpposee, validerLeSortOppose } from './opposit
 import { drFixe } from '../engine/tests.testkit';
 import { incantationEnCours } from './etapeDIncantation';
 import { jeterLIncantation } from './incantation.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) }); });
@@ -49,7 +50,7 @@ function setup(spells: string[], n = 1, magick = true) {
     E.dispelledThisRound = undefined;
   });
   H.pos = { x: 10, y: 10 };
-  H.wounds = blessuresDeBase(99, 99, H);
+  poserLesBlessures(H, blessuresDeBase(99, 99, H));
   banc.setState({
     battle: { ...b }, pendingCascade: null,
     net: { ...banc.getState().net, ...NET0, gmSeat: 0 } as Jeu['net'],

@@ -2,17 +2,18 @@
  * Le jeu à lanceurs, joué sur le jeu de fixture `TORCHON_DE_FIXTURE` : le tour d'un lanceur contre un danseur tiré au
  * sort, le barème lu sur le DR net, la sanction du raté et le balayage final. NADJ 64 l.5-7
  */
-import { stacks } from '../engine/conditions';
+import { stacks } from '../engine/pionsDEtat';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { effetDIvresseDeTest } from '../engine/ivresseDeTest.testkit';
-import { alcoholFailures } from '../engine/drunkenness';
+import { alcoholFailures } from '../engine/passifsDIvresse';
 import { seedBattleRng } from './battleRng';
 import { findTavernGameById } from '../engine/tavernGame';
 import { sequenceTableRow } from './sequenceCore';
 import { tavernParams } from './tavernFlow';
 import { testValue } from '../engine/skills';
-import { evaluateTest, resolveOpposed, type TestResult, cibleDuTest } from '../engine/tests';
+import { evaluateTest, type TestResult, cibleDuTest } from '../engine/tests';
+import { resolveOpposed } from '../engine/testOppose';
 import { schema } from '../data/schemas/defs/lieux/tavernGames';
 import type { Combatant } from '../engine/types';
 import type { JeuDuNoyau } from './machinerieDuNoyau';
@@ -172,7 +173,7 @@ describe('Le torchon trempé (NADJ 64 l.5-7)', () => {
     const entree = { ...TORCHON_DE_FIXTURE, table };
     const parse = parserSousCatalogue(schema, versDisque([entree]), catalogue);
     expect(parse.error?.issues).toContainEqual(expect.objectContaining({ path: [0, 'table'], message: `« ${TORCHON_DE_FIXTURE.id} » : la rangée 3 est la DERNIÈRE et porte un plafond (8) : sa borne haute reste OUVERTE (\`max: null\`).` }));
-    expect(parserSousCatalogue(schema, versDisque([{ ...entree, roundShape: undefined }]), catalogue).success).toBe(true);
+    expect(parserSousCatalogue(schema, versDisque([{ ...entree, roundShape: undefined }]), catalogue).success, 'tout jeu à barème, EDO 43 l.156').toBe(false);
   });
 
   it('le barème est lu par le SOCLE sur le DR net, rangée par rangée', () => {

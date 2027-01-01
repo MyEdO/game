@@ -7,7 +7,8 @@ import { resolveAttack } from './combat/resolution';
 import { seedBattleRng } from './battleRng';
 import { Scene } from './monde/scene';
 import { Combatant } from '../engine/types';
-import type { ModLine, RollBreakdown } from '../engine/combat';
+import type { ModLine } from '../engine/combat';
+import type { RollBreakdown } from '../engine/modeDeCombat';
 import { ligneDe } from '../engine/modLine.testkit';
 import { refDeRegle } from '../engine/reglesChiffrees';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
@@ -82,7 +83,7 @@ describe('resolveAttack — gate Ligne de Vue + Couvert (LDB 13 l.114 / 14)', ()
     const s = scene(7);
     const a = shooter();
     const b = target({ pos: { x: 6, y: 0 } });
-    const get = (() => ({ scene: s, battle: { combatants: [a, b], movementUsed: 99 }, net: initialNet(), suspendedCascades: [], ecrireAuJournal: () => {}, catalogue: catalogueDuProcessus() })) as unknown as () => JeuDuNoyau;
+    const get = (() => ({ scene: s, battle: { combatants: [a, b], movementUsed: 99 }, facing: {}, net: initialNet(), suspendedCascades: [], ecrireAuJournal: () => {}, catalogue: catalogueDuProcessus() })) as unknown as () => JeuDuNoyau;
     const r = resolveAttack(get, a, b, firedWeapon(findTrappingById, get().scene, a, b, undefined, get().battle?.combatants), jeterLeD100);
     expect(ligneDe(nomme(r!.res.attackerDetail!), TIR_EN_BOUGEANT)?.value).toBe(-10);
   });

@@ -16,12 +16,15 @@ import {
   testFixeDEquipageSchema,
   testFixeSchema,
 } from './mecanique/tests';
-import { extendedTestSchema, mecaniqueDe, OP_DEFS } from './mecanique/opsRecursives';
+import {
+  extendedTestSchema,
+  OP_DEFS,
+} from './mecanique/opsRecursives';
+import { mecaniqueDe } from './mecanique/declarationsRecursives';
 import { jetSchema } from './mecanique/valeursDOp';
 import { REGIMES_DE_SCENE } from './mecanique/regimes';
 import { sceneEffectZoneSchema } from '../defs-scenes/scene';
 import { coDescendre, enfantsDe } from './descente';
-import { CHAMPS_DE_DECISION, type ChampDeDecision } from '../../../engine/flowCore';
 import { DEFS_DE_DOCUMENT, noeudDeLEntree, noeudObjet, validateDataset } from '../validate';
 import { etats } from '../../index';
 import tavernGames from '../../tavernGames.json';
@@ -54,11 +57,10 @@ describe('jetSchema — une forme, trois porteurs', () => {
   });
 });
 
-describe('decisionDuTestSchema — une décision, deux porteurs', () => {
-  it('la décision porte exactement `CHAMPS_DE_DECISION`', () => {
-    expect(Object.keys(decisionDuTestSchema.shape).sort()).toEqual([...CHAMPS_DE_DECISION].sort());
-  });
+type ChampDeDecision = keyof typeof decisionDuTestSchema.shape;
+const CHAMPS_DE_DECISION = Object.keys(decisionDuTestSchema.shape) as ChampDeDecision[];
 
+describe('decisionDuTestSchema — une décision, deux porteurs', () => {
   it('le Test étendu exige le même sujet que le Test de flux (LDB 12 l.7, l.172-174)', () => {
     const effet = { type: 'extendedTest', label: 'Test étendu', difficulty: 'intermediaire', drCible: 5 };
     expect(parserSousCatalogue(extendedTestSchema, { ...effet, skill: { id: 'crochetage' } }, catalogueDuProcessus()).success).toBe(true);
@@ -116,7 +118,7 @@ const PORTEURS_FIXES = DEFS_DE_DOCUMENT.flatMap((def) => {
 const auChemin = (donnee: unknown, chemin: readonly (string | number)[]): unknown => chemin.reduce<unknown>((v, pas) => Reflect.get(Object(v), pas), donnee);
 
 describe('testFixeSchema — aucun champ de décision', () => {
-  it('un Test fixe minimal refuse chaque champ de `CHAMPS_DE_DECISION` que le Test de flux accepte', () => {
+  it('un Test fixe minimal refuse chaque champ de `decisionDuTestSchema` que le Test de flux accepte', () => {
     expect(parserSousCatalogue(testFixeSchema, TEST_MINIMAL, catalogueDuProcessus()).success).toBe(true);
     for (const cle of CHAMPS_DE_DECISION) {
       const avec = { ...TEST_MINIMAL, [cle]: DECISION_VALIDE[cle] };
@@ -177,15 +179,16 @@ describe.each(['argDifficulty', 'argGroup'])('%s — au seul Test de flux', (mar
 
 describe('`ou` — le Test « de X ou de Y » du Test de scène ; EDOC 050 l.9', () => {
   const cat = catalogueDuProcessus();
-  const OU = { skill: { id: 'orientation' }, difficulty: 'intermediaire', ou: [{ skill: { id: 'savoir' }, duTrajet: true }] };
+  const OU = { skill: { id: 'orientation' }, difficulty: 'intermediaire', ou: [{ skill: { id: 'savoir' }, duLieu: true }] };
   const messages = (schema: Parameters<typeof parserSousCatalogue>[0], test: object): string[] => {
     const r = parserSousCatalogue(schema, test, cat);
     return r.success ? [] : r.error.issues.map((i) => i.message);
   };
   const SCHEMAS = [['le Test de flux de scène', flowTestDeSceneSchema], ['le Test de scène', testDeSceneSchema]] as const;
 
-  it.each(SCHEMAS)('%s admet le Savoir du lieu en voie', (_, schema) => {
+  it.each(SCHEMAS)('%s admet le Savoir du lieu, seul ou en voie', (_, schema) => {
     expect(messages(schema, OU)).toEqual([]);
+    expect(messages(schema, { skill: { id: 'savoir' }, difficulty: 'intermediaire', duLieu: true })).toEqual([]);
   });
 
   it('seuls le Test de flux de scène et le Test de scène portent `ou`', () => {
@@ -199,7 +202,7 @@ describe('`ou` — le Test « de X ou de Y » du Test de scène ; EDOC 050 l.9',
   });
 
   it('une voie porte sa Difficulté propre, le Test fait par un seul ou par chaque héros ; CRB 040 l.5 ; Lustria 83 l.117', () => {
-    const VOIE = { ...OU, ou: [{ skill: { id: 'savoir' }, duTrajet: true, difficulty: 'accessible' }] };
+    const VOIE = { ...OU, ou: [{ skill: { id: 'savoir' }, duLieu: true, difficulty: 'accessible' }] };
     expect(messages(flowTestDeSceneSchema, { ...VOIE, chacun: 'pourSoi' })).toEqual([]);
     expect(messages(flowTestDeSceneSchema, VOIE)).toEqual([]);
   });
@@ -209,16 +212,18 @@ describe('`ou` — le Test « de X ou de Y » du Test de scène ; EDOC 050 l.9',
     ['vsStatus', testDeSceneSchema, { vsStatus: { tier: 'argent', standing: 2 } }],
     ['vsGroups', testDeSceneSchema, { vsGroups: ['elfe'] }],
     ['opposed', testDeSceneSchema, { opposed: { attacker: 'force', adversaire: { id: 'homme-du-guet' } } }],
-  ] as const)('`ou` exclut `%s`', (cle, schema, ajout) => {
-    expect(messages(schema, { ...OU, ...ajout })).toContain(`Test « de X ou de Y » : \`ou\` exclut \`${cle}\`.`);
+  ] as const)('`ou` et `duLieu` excluent `%s`', (cle, schema, ajout) => {
+    for (const voies of [OU, { skill: { id: 'savoir' }, difficulty: 'intermediaire', duLieu: true }])
+      expect(messages(schema, { ...voies, ...ajout })).toContain(`Test à voies : \`ou\` et \`duLieu\` excluent \`${cle}\`.`);
   });
 
   it.each([
-    ['une Compétence spécialisée', { skill: { id: 'savoir', spec: 'reikland' }, duTrajet: true }],
-    ['une voie sans Compétence', { duTrajet: true }],
-    ['une Caractéristique', { skill: { id: 'savoir' }, characteristic: 'intelligence', duTrajet: true }],
-  ])('`duTrajet` sur %s est refusé : le gabarit est une Compétence nue', (_, voie) => {
-    expect(messages(testDeSceneSchema, { ...OU, ou: [voie] }).some((m) => m.startsWith('`duTrajet`'))).toBe(true);
+    ['une Compétence spécialisée', { skill: { id: 'savoir', spec: 'reikland' }, duLieu: true }],
+    ['une voie sans Compétence', { duLieu: true }],
+    ['une Caractéristique', { skill: { id: 'savoir' }, characteristic: 'intelligence', duLieu: true }],
+  ])('`duLieu` sur %s est refusé : le gabarit est une Compétence nue', (_, voie) => {
+    expect(messages(testDeSceneSchema, { ...OU, ou: [voie] }).some((m) => m.startsWith('`duLieu`'))).toBe(true);
+    expect(messages(testDeSceneSchema, { difficulty: 'intermediaire', ...voie }).some((m) => m.startsWith('`duLieu`'))).toBe(true);
   });
 });
 

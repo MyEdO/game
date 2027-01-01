@@ -7,11 +7,9 @@
 import { elanFixe } from './elan.testkit';
 import { describe, it, expect } from 'vitest';
 import type { Combatant, ItemInstance } from './types';
-import {
-  castingValue, armourCastDRPenalty, resolveCasting, focusSkillFor,
-  incantationArcane, incantationCritique,
-  focalisationValue, castingBaseValue, effectiveSpellRangeTiles,
-} from './magic';
+import { castingValue, armourCastDRPenalty, incantationArcane, focalisationValue, castingBaseValue } from './canauxDeMagie';
+import { resolveCasting, incantationCritique } from './testDeMagie';
+import { focusSkillFor, effectiveSpellRangeTiles } from './magic';
 import { resolveFocus } from './focalisation.testkit';
 import { makeRNG, d100 } from './dice';
 import { deSelonLaPlage } from './dice.testkit';
@@ -37,8 +35,8 @@ const catalogueDIncantation = (regles: LivreDeTest['regles'] = {}, coeur?: Livre
     { id: 'focalisation', type: 'skills', label: 'Focalisation', desc: 'Compétence de test.', source: SOURCE, acces: 'avancee', characteristic: 'force-mentale' },
   ],
   'talents.json': [
-    { id: 'magie-des-arcanes', type: 'talents', label: 'Talent d’Arcane de test', source: SOURCE, max: null, test: null, combat: { castingKind: 'arcane' } },
-    { id: 'magie-du-chaos', type: 'talents', label: 'Talent du Chaos de test', source: SOURCE, max: null, test: null, combat: { castingKind: 'chaos' } },
+    { id: 'magie-des-arcanes', type: 'talents', label: 'Talent d’Arcane de test', source: SOURCE, max: null, combat: { castingKind: 'arcane' } },
+    { id: 'magie-du-chaos', type: 'talents', label: 'Talent du Chaos de test', source: SOURCE, max: null, combat: { castingKind: 'chaos' } },
   ],
   'spells.json': [
     { id: SORT_DU_TEST, famille: 'arcane' as const },

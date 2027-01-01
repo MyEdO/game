@@ -3,14 +3,15 @@
  * l'équipement et le lancement d'un scénario laissent la source des ids d'objet et de héros là où ils l'ont trouvée ;
  * l'arme re-dérivée d'une source garde son uid, que le choix d'arme d'une attaque en attente désigne.
  */
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { mutationById } from '../data/schemas/catalogue/mutations';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, expect, it } from 'vitest';
 import { attacherLaMutation } from '../engine/items/usure';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { recomputeLoadout } from '../engine/items/armesDuPorteur';
-import { mutationById } from '../data/mutations';
 import { herosDeScenario } from '../scenes/test-scenarios/_heros';
-import { apercuDuHeros } from './creation/brouillon';
+import { apercuDuHeros } from './creation/choixDuBrouillon';
 import { brouillonComplet } from './creation/engagement.testkit';
 import { rubriquesDeLaPage } from './creation/vueDeLaCreation';
 import { pickAttackWeaponList } from './mount';
@@ -19,6 +20,7 @@ import { nouvelEntete } from '../hote/partieDeTest';
 import { ouvrirLeBanc } from './banc.testkit';
 import { contenu as contenuDuCommun } from '../scenes/fixtures/contenuDuCommun';
 import { catalogueDeLaPartie } from '../hote/contenu';
+import { poserLInventaire } from '../engine/items/pose';
 
 const CATALOGUE = catalogueDeLaPartie([]);
 
@@ -41,7 +43,7 @@ describe('une lecture ne forge aucun id (#2907)', () => {
 
   it('la recomposition de l’équipement d’un porteur d’arme naturelle (`recomputeLoadout`)', () => {
     const c = herosDeScenario(idsDeTest, 'soldat');
-    attacherLaMutation(c, mutationById('griffes')!, [], []);
+    attacherLaMutation(c, mutationById('griffes', catalogueDuProcessus())!, [], []);
     recomputeLoadout(c);
     expect(c.weapons.some((w) => w.natural)).toBe(true);
     expect(idsConsommesPar(() => recomputeLoadout(c))).toBe(0);
@@ -68,7 +70,7 @@ describe('une lecture ne forge aucun id (#2907)', () => {
 describe('l’arme re-dérivée garde son uid (#2907)', () => {
   it('l’arme naturelle choisie par uid se retrouve après `recomputeLoadout`', () => {
     const c = herosDeScenario(idsDeTest, 'soldat');
-    attacherLaMutation(c, mutationById('griffes')!, [], []);
+    attacherLaMutation(c, mutationById('griffes', catalogueDuProcessus())!, [], []);
     recomputeLoadout(c);
     const choisie = c.weapons.find((w) => w.natural)!;
     recomputeLoadout(c);
@@ -78,7 +80,7 @@ describe('l’arme re-dérivée garde son uid (#2907)', () => {
   it('l’arme dérivée d’un objet porté (Crochet, LDB 73) a un uid propre, stable, retrouvé après `recomputeLoadout`', () => {
     const c = herosDeScenario(idsDeTest, 'soldat');
     const crochet = { ...itemFromTrappingById('crochet', idsDeTest)!, equipped: true };
-    c.items = [...(c.items ?? []), crochet];
+    poserLInventaire(c, [...(c.items ?? []), crochet]);
     recomputeLoadout(c);
     const derivee = c.weapons.find((w) => w.derivedFromItem === crochet.uid)!;
     expect(derivee.uid).toBeDefined();

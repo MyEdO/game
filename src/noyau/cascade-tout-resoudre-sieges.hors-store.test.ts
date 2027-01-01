@@ -7,7 +7,8 @@
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { initialNet, type BattleState } from './etat';
+import { initialNet } from './etat';
+import { type BattleState } from './etatDeBataille';
 import { initialFields } from './stateFields';
 import { appliquerLIntentionDUnSiege } from './intentionsDeSiege';
 import { startCascade } from './cascade';
@@ -17,7 +18,7 @@ import { tickCombatAuto, TOUT_RESOUDRE } from './combatAuto';
 import { setCadence } from '../engine/cadence';
 import { cleDuGeste } from './modalArbiter';
 import { fermeturesDeLaFenetre, fermeturesDuFlux } from './verbesOuverts';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import type { Combatant } from '../engine/types';
 import type { BatchParticipant, CascadeStep } from './pendings/cascade';

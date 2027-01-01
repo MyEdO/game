@@ -7,7 +7,8 @@
  * `onHorloge` : `avancerLHorloge` (`horloge.ts`) relève les échéances de son pas (`echeancesDuPas`) et
  * les joue une à une (`jouerLEcheance`). `onWake` : `runDailyUpkeep` l'émet au réveil des dormeurs.
  */
-import { applyTriggeredEffects, effectSourcesOf, fireTriggers, type TriggerSource } from './triggeredEffects';
+import { applyTriggeredEffects, fireTriggers } from './declenchement';
+import { effectSourcesOf, type TriggerSource } from './triggeredEffects';
 import { combatConditionCtx } from './combat/flowEval';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { acteursEnJeu, apresLeReport, porteurParId } from './monde/combatants';

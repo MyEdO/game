@@ -3,22 +3,16 @@ import { afterEach, beforeEach, expect, it } from 'vitest';
 import { bibliothequeDe, composer, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { combattantDeTest } from './combattantDeTest.testkit';
-import {
-  COND,
-  echoirLesEffets,
-  echuAHorloge,
-  isConditionLocked,
-  peutEntrerEnFrenesie,
-  reposerLesEffetsActifs,
-  soinDeDetermination,
-  tickDurations,
-  poserLEtat,
-} from './conditions';
+import { echoirLesEffets, echuAHorloge, reposerLesEffetsActifs, tickDurations } from './conditions';
+import { isConditionLocked, soinDeDetermination, poserLEtat } from './poseDesEtats';
+import { peutEntrerEnFrenesie } from './porteeDUnTest';
 import { grantTrait } from './grantedTraits';
 import { brancherLeCatalogue, catalogueBranche } from './policy';
 import { LIVRE_DE_LA_PSYCHOLOGIE } from './psychologieDeTest.testkit';
 import type { TraitInstance } from './statEntry';
 import type { ActiveEffect, Combatant } from './types';
+import { poserLesBlessures } from './characteristics';
+import { COND } from './etatsNommes';
 
 const groupe = 'groupe-du-verrou';
 const etatAvecVerrou = 'verrou-de-type-test';
@@ -100,7 +94,7 @@ it('évalue indépendamment le verrou déclaré par le type d’État', () => {
 it('plafonne le soin de Détermination en lisant la munition logée sous le même catalogue', () => {
   const soin = (cat: Catalogue) => {
     const porteur = combattantDeTest({ camp: 'groupe' });
-    porteur.wounds.current = 8;
+    poserLesBlessures(porteur, { ...porteur.wounds, current: 8 });
     expect(porteur.wounds.max).toBe(12);
     poserLEtat(porteur, 'munition-logee', 1, cat);
     return soinDeDetermination(porteur, COND.aTerre, cat);

@@ -3,11 +3,11 @@
  * (`shieldReactionCost`) pour repousser un adversaire, ou, au cœur 5e, pour prêter les PA de son bouclier à un allié
  * adjacent qui n'en tient pas. AA 86 l.79 ; CRB 021 l.592
  */
-import type { Combatant, Weapon } from '../../engine/types';
+import type { Combatant, EffectSource, Weapon } from '../../engine/types';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import type { Scene } from '../monde/scene';
-import type { BattleState } from '../etat';
-import type { Get } from '../flowTypes';
+import type { BattleState } from '../etatDeBataille';
+import type { Get, Set as SetFn } from '../flowTypes';
 import type { ReactionDeBouclier } from '../pendings/test';
 import { bouclierPorte } from '../../engine/items/lots';
 import { regleDElanJoue, type RegleDElan } from '../../engine/elan';
@@ -15,7 +15,7 @@ import { shieldReactionCost } from '../../engine/combatFeatures/dispatch';
 import { echelleDe } from '../../geometry/grid';
 import { enUnites } from '../../engine/grid';
 import { alliesAuContactParmi } from './surnombre';
-import { avantageDuCoup, campSpend, etatDAvantage } from './advantagePool';
+import { avantageDuCoup, campSpend, direAuJournal, etatDAvantage } from './advantagePool';
 
 /** Une poussée de `metres` à l'échelle de `scene`, une case au moins sur une grille. AA 86 l.79 ; CRB 021 l.592, l.616 */
 export const casesDeLaPoussee = (metres: number, scene: Scene | null): number => enUnites(metres, echelleDe(scene), (n) => Math.max(1, Math.round(n)));
@@ -55,9 +55,9 @@ export function pousseeAuBouclierPayable(
   return prixDeLaReaction(apres.attaquant, attaquant, bouclierPorte(attaquant, cat), 'porteBouclierApresOpposeGagne', cat) !== null;
 }
 
-/** `c` paie sa réaction `cout` : il le perd, et la réaction de ce Round est employée. AA 86 l.79 ; CRB 021 l.592 */
-export function payerLaReaction(get: Get, c: Combatant, cout: number): void {
-  campSpend(get, c, cout);
+/** `c` paie sa réaction `cout`, que nomme `entite` : il le perd, au journal, et la réaction de ce Round est employée. AA 86 l.79 ; CRB 021 l.592 */
+export function payerLaReaction(get: Get, set: SetFn, c: Combatant, cout: number, entite?: EffectSource): void {
+  direAuJournal(get, set, c, campSpend(get, c, cout), entite);
   c.usedShieldReactionRound = true;
 }
 

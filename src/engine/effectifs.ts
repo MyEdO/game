@@ -6,7 +6,7 @@ import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { EffectifDuLieu } from '../data/schemas/grammaire/effectif';
 import { garanti } from '../lib/garanti';
 import { tableTotale } from '../lib/tableTotale';
-import type { Season } from './travelStages';
+import type { Season } from './saisons';
 
 /** Le poste d'un homme de l'effectif d'un lieu. */
 export type PosteDuLieu = keyof EffectifDuLieu;

@@ -2,7 +2,8 @@ import { describe, it, expect } from 'vitest';
 import { catalogueDeTest, NAVIGATION_DE_TEST } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { CHARRETTE_A_PONT, CHARRETTE_SOLIDE, LIVRE_DES_REGLES_DE_SCENE } from './sceneRulesCatalogue.testkit';
 import { sceneIsDark, entityBlockedAt } from './sceneRules';
-import { Scene, SceneEntity, emptyScene, isWalkable } from './scene';
+import { Scene, SceneEntity, isWalkable } from './scene';
+import { emptyScene } from './sceneNeuve';
 
 const CAT = catalogueDeTest(LIVRE_DES_REGLES_DE_SCENE);
 

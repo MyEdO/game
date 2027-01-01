@@ -1,6 +1,8 @@
 /**
  * Attributs de Domaine (LDB 48, intros des 8 Couleurs — L14). Citations dans domainAttributes.ts.
  */
+import { metalAPAt } from './armourBypass';
+import { lierLesTirages } from './tiragesDeFlow';
 import { elanFixe } from './elan.testkit';
 import { BLESSURES_DU_BANC } from './tailles.testkit';
 import { idsDeTest } from './idsDeTest.testkit';
@@ -8,8 +10,6 @@ import { describe, it, expect } from 'vitest';
 import { sommeDesModificateursDR, type Combatant, type ItemInstance } from './types';
 import type { RNG } from './dice';
 import {
-  hasArcaneTalent,
-  metalAPAt,
   domainMissileMods,
   flowDuDomaine,
   domainSeaFocalisationDR,
@@ -20,25 +20,21 @@ import {
   domainWindDR,
   effetsDesAttributs,
 } from './domainAttributes';
-import {
-  resolveCasting,
-  castLandProbability,
-  castTestDRModsInconditionnels,
-} from './magic';
+import { resolveCasting, castLandProbability, castTestDRModsInconditionnels } from './testDeMagie';
 import { resolveFocus } from './focalisation.testkit';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, REGLES_DES_FLUX, type LivreDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { LIVRE_D_INCANTATION } from './catalogueIncantation.testkit';
-import { evaluateMissile } from './magic';
-import { hasCondition, stacks } from './conditions';
+import { evaluateMissile } from './testDeMagie';
+import { hasCondition } from './conditions';
+import { stacks } from './pionsDEtat';
 import { runPureFlowLines } from '../noyau/combat/flowEval';
-import { applyTriggeredEffects } from '../noyau/triggeredEffects';
+import { applyTriggeredEffects } from '../noyau/declenchement';
 import type { Get } from '../noyau/flowTypes';
 import { aucunDe, desEnSuite } from './dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase, combattantDeTest } from './combattantDeTest.testkit';
 import { charDRBonusOf } from './ops/passifs';
 import { opsAuxDes } from './opsAuxDes.testkit';
-import { lierLesTirages } from './tiragesDeFlow';
 import { valeurAuxDes } from './formule';
 import type { Applique } from './faits';
 import { d100 } from './dice';
@@ -163,21 +159,6 @@ const mail = (pa: number): ItemInstance => ({
 const leather = (pa: number): ItemInstance => ({
   uid: 'l1', name: 'Armure de cuir souple', subType: 'cuir-souple', kind: 'armor', pa, locs: ['corps'], equipped: true, qualities: [],
 } as unknown as ItemInstance);
-
-describe('hasArcaneTalent', () => {
-  it('talent Magie des Arcanes (X) détecté', () => {
-    const c = mk({ talents: [{ talentId: 'magie-des-arcanes', spec: 'feu', times: 1 }] as Combatant['talents'] });
-    const catalogue = catalogueDeTest({
-      ...LIVRE_D_INCANTATION,
-      'talents.json': [{
-        id: 'magie-des-arcanes', label: 'Magie des Arcanes du banc', type: 'talents',
-        source: { book: 'livre-de-base', page: 140 }, max: 1, test: null, combat: { castingKind: 'arcane' },
-      }],
-    });
-    expect(hasArcaneTalent(c, 'feu', catalogue)).toBe(true);
-    expect(hasArcaneTalent(c, 'cieux', catalogue)).toBe(false);
-  });
-});
 
 describe('Métal / Cieux / Ombres — mitigation des Projectiles (LDB 48 l.397/106/586)', () => {
   it('Métal : ignore les PA métalliques ET les ajoute en Dégâts', () => {

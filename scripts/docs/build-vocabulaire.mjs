@@ -11,7 +11,8 @@ import { loadSource, readSchemaUnionMembers, renderFields } from './lib/jsdocUni
 import { lancerDepuisCLI } from './lib/ecriture-derives.mjs'
 import { mesurerCanaux } from './lib/canauxMecaniques.mjs'
 import { estObjet } from '../../src/lib/objet.mjs'
-import { CHAMPS_A_CHOIX, CHAMPS_RESERVES, OP_DEFS } from '../../src/data/schemas/grammaire/mecanique/opsRecursives.ts'
+import { CHAMPS_A_CHOIX, CHAMPS_RESERVES } from '../../src/data/schemas/grammaire/mecanique/declarationsRecursives.ts'
+import { OP_DEFS } from '../../src/data/schemas/grammaire/mecanique/opsRecursives.ts'
 import { CONDITIONS_RESERVEES, REGIMES_DU_MONDE } from '../../src/data/schemas/grammaire/mecanique/regimes.ts'
 import { conditionSchema } from '../../src/data/schemas/grammaire/mecanique/conditions.ts'
 import { effetsDeSortSchema } from '../../src/data/schemas/grammaire/sort.ts'
@@ -94,7 +95,7 @@ function rendu() {
     ['Tests : modificateur, DR, relance, inversion, gate', /modificateur de test|modificateur au test|\bDR\b|relanc|inversion|\bgate\b|tests? (?:du|de la|d'|li[ée]s|par)|tous les tests|^(?:reussiteDOffice|assistance|maladresseIgnoree|incomingTestMod|testInterdit|imposeLeDe|issueDuTest|deuxJets|testEtenduDeChacun)\b/i],
     ['Traits de créature : octroyer, retirer', /\btraits?\b/i],
     ['Voyage par Étapes : nombre d’Étapes, Activités de voyage, embuscade de la route, monture en fuite, retard du trajet, événement dû, porte et Test étendu en chemin, bête cédée, gain de la victoire', /^(?:evenementDu|enfoncerEnRoute|testEtenduEnRoute|cederUneBete|aLaVictoireEnRoute)\b|[ée]tapes du trajet|activit[ée] de voyage|embuscade de la route|monture (?:en fuite|retrouv[ée]e|perdue)|exposition \(voyage\)|retard du trajet/i],
-    ['Transformation, métamorphose, forme alternative', /m[ée]tamorphose|transformation|forme bestiale|forme alternative/i],
+    ['Transformation, métamorphose, forme alternative, couleur prise', /^teinter\b|m[ée]tamorphose|transformation|forme bestiale|forme alternative/i],
     ['Tour de jeu : gagner ou perdre son Action, son Mouvement', /^(?:actionSupplementaire|restriction|tourImpose|testDAgir|gesteOffert|fermerLeGesteOffert|retirerDuJeu)\b|perd(?:re| sa prochaine) (?:action|mouvement)|test par action|gate d'action|perte de tour/i],
     ['Enfants : consentir, concevoir', /^concevoir\b/i],
     ['Invocation, créatures, bestiaire, reconstitution', /invocation|invoque|cr[ée]atures?\b|bestiaire|reconstitution|ré-invocation|^(?:detourneDeLAuteur|allegeance|donnerUnOrdre)\b/i],
@@ -395,7 +396,7 @@ function rendu() {
   out += sectionDeSchema(
     'EffectTrigger — les déclencheurs d\'effet',
     'effectTriggerSchema', 'Déclencheur',
-    'Valeurs du champ `trigger` d\'un `TriggeredEffect`, dispatchées par `fireTriggers` (`src/noyau/triggeredEffects.ts`).',
+    'Valeurs du champ `trigger` d\'un `TriggeredEffect`, dispatchées par `fireTriggers` (`src/noyau/declenchement.ts`).',
   )
   out += sectionDeSchema(
     'EffectTargeting — la ou les cibles d\'un effet déclenché',

@@ -1,11 +1,11 @@
 /** Les discriminants du catalogue donnent tous une Condition que sa famille peut parser. */
+import { CONDITION_TOUJOURS, recastSousCatalogue } from '../catalogue/valeursNeuves';
 import { describe, expect, expectTypeOf, it } from 'vitest';
 import type { z } from 'zod';
 import type { Condition } from '../../../engine/flowCore';
-import { CONDITION_TOUJOURS, recast } from '../../valeursNeuves';
 import { CONDITIONS_RESERVEES } from './mecanique/regimes';
 import { conditionSchema, hasConditionSchema, hasWhatSchema } from './mecanique/conditions';
-import { mecaniqueDe } from './mecanique/opsRecursives';
+import { mecaniqueDe } from './mecanique/declarationsRecursives';
 import { defDe, enfantsDe, ouverts, valeursAdmises } from './descente';
 import { idsDe, idsDeLaSousListe } from '../catalogue/ids';
 import { effetDurableSchema } from './valeurs/enums';
@@ -33,7 +33,7 @@ function kindsDuSchema(schema: unknown): string[] {
 }
 
 function temoinsDe(kind: Condition['kind']): Condition[] {
-  const condition = recast(CONDITION_TOUJOURS, kind);
+  const condition = recastSousCatalogue(CONDITION_TOUJOURS, kind, catalogueDuProcessus())!;
   switch (condition.kind) {
     case 'flag': return [{ ...condition, expr: 'sonde' }];
     case 'etat': return [{ ...condition, etat: 'sonde' }];

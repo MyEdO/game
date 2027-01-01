@@ -27,7 +27,7 @@ Le noyau résout chaque effet au catalogue ; l'hôte 2D dessine et joue ce qu'il
   action durable) : sa marque (`champsDeMarque`, `grammaire/marque.ts` : `marqueCouleur`, `marqueVisuel` de marque ou de lumière, `marqueSon` en boucle), lue sur le combattant par
   `marquesDuCombattant`, nommée par l'hôte (`texteDeLaMarque`).
   Une météo : ses valeurs (nombre, vitesse, sens, taille, teinte, opacité, couches de brume) et son `son` en boucle
-  (`ambiance.json › iso.weather`), que le noyau rend par regard (`meteoDuRegard`, `src/noyau/monde/meteo.ts`).
+  (`ambiance.json › iso.weather`), que le noyau rend (`fxDuLieu`, `chuteDuCiel`, `src/noyau/monde/meteo.ts`).
 - Une musique : une définition `music: true` du registre (`src/data/schemas/sons/defs/`) ; le noyau la choisit
   (`musiqueDeLaPartie`), la scène peut l'imposer (`music.combat`, `music.ambient`).
 - Un JSON édité à la main se réécrit par `serializeDataset` (`src/data/schemas/serialize.ts`) : le test de round-trip
@@ -48,7 +48,7 @@ Le noyau résout chaque effet au catalogue ; l'hôte 2D dessine et joue ce qu'il
 
 ## 3. Le visuel, s'il est neuf
 Le vocabulaire est fermé au schéma et à l'hôte, à étendre ensemble :
-- hôte 2D : une entrée de `VISUELS` ou de `PROJECTILES` (`hotes/kit/effets.ts`), ou de `MARQUES` pour la marque d'un
+- hôte 2D : une entrée de `VISUELS` ou de `PROJECTILES` (`hotes/kit/effets.ts`, `visuelsDuSort.ts`, `visuelsDeLImpact.ts`), ou de `MARQUES` pour la marque d'un
   État (`hotes/kit/etats.ts`), peinte à l'encre, au pinceau et au lavis, jamais en pixel art ; la teinte d'un visuel ou
   d'un projectile à la planche du kit (`TEINTES`, `hotes/kit/planche.ts`), celle d'une marque à son État
   (`marqueCouleur`). L'écran de combat des pions (`hotes/pions/ecranDeCombat.ts`) ne peint que les phases et

@@ -15,13 +15,14 @@ import { distanceDeCombat } from './lineOfSight';
 import { catalogueDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import type { PropData } from '../../data/schemas/props.types';
 import { entityBlockedAt } from './sceneRules';
-import { emptyScene, type Scene, type SceneEntity } from './scene';
+import { type Scene, type SceneEntity } from './scene';
 import { sceneMetresPerTile } from '../../geometry/grid';
 import { chebyshev } from '../../engine/grid';
 import { facingToward, secteurDe } from '../../geometry/dir8';
 import type { Combatant } from '../../engine/types';
 import type { SizeCategory } from '../../engine/size';
 import { LIVRE_DE_SCENE } from './sceneCatalogue.testkit';
+import { emptyScene } from './sceneNeuve';
 
 const C = (x: number, y: number, size?: SizeCategory): Combatant => ({ pos: { x, y }, size }) as unknown as Combatant;
 

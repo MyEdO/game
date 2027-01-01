@@ -102,6 +102,5 @@ export const gouvernementSchema = nommerChamps(ouvrirPortees(z.strictObject({
 });
 
 export type ThemesPeses = z.output<typeof themesPesesSchema>;
-export type ThemeDeVille = z.output<typeof themeDeVilleSchema>;
 export type Siege = z.output<typeof siegeSchema>;
 export type Gouvernement = z.output<typeof gouvernementSchema>;

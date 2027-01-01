@@ -6,7 +6,7 @@
 import { describe, it, expect } from 'vitest';
 import { ouvrirLeBanc, JEU_DE_TEST_5E } from './banc.testkit';
 import { combatReduit, heroDuDuel, MELEE, reluDans } from './combatDeTest.testkit';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { advanceTurn } from './combat/passageDuTour';
 import { applyAttackResult } from './combat/toucheDuCoup';
 import { ouvrirLaDefense, idDeLaDefense } from './defenseReactive.testkit';
@@ -16,7 +16,7 @@ import { setEngaged } from '../engine/engagement';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { bouclierDeFixture, QUALITE_SHIELD_FX } from '../engine/bouclierDuCrb.testkit';
 import { MANQUE_DE_TEST } from '../engine/journal.testkit';
-import type { AttackResult } from '../engine/combat';
+import type { AttackResult } from '../engine/modeDeCombat';
 import type { Combatant, Weapon } from '../engine/types';
 import { PASSE } from './laissezPasser.testkit';
 import { defenseEnCours } from './combat/oppositionDuCoup';

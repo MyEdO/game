@@ -14,7 +14,7 @@ import { foulingEffects, prixDuCarenage, reparationMaritime } from '../../engine
 import { modificateursAuCarenage } from '../../engine/seaVoyage';
 import { ameliorationsPosees, navalTraitsDe, shipHasNavalTrait, vesselNavalTraits, contenanceDuNavire } from '../../engine/navalTraits';
 import { toMoney, toBrass } from '../../engine/money';
-import { conditionCtxDe, faitsDuMouvement, payFromGroup, refusDesPorteurs, porteursDeLaCotisation } from '../bourseFlow';
+import { conditionCtxDe, payFromGroup, refusDesPorteurs, porteursDeLaCotisation } from '../bourseFlow';
 import { aRemplacer, traitsPrives } from '../../engine/critiquesAuRegistre';
 import type { Combatant } from '../../engine/types';
 import type { Get, Set } from '../flowTypes';
@@ -28,7 +28,8 @@ import { t } from '../../i18n';
 import type { PlayerText } from '../../i18n/playerText';
 import { garanti } from '../../lib/garanti';
 import { navireVise } from '../navireOps';
-import type { EntreeDuJournal, RaisonDuRefus } from '../../engine/journal';
+import type { EntreeDuJournal } from '../../engine/journal';
+import type { RaisonDuRefus } from '../../engine/raisonsDuRefus';
 import { entreeDeFait, faitDAmelioration, faitDeJauge } from '../../engine/faits';
 import { blessuresDeCoqueARestaurer } from './croisiere';
 import { reparationTemporaireTient } from './reparationTemporaire';
@@ -110,13 +111,13 @@ export function portCareenVessel(get: Get, set: Set): EntreeDuJournal[] {
   const devis = devisDeChantier(vessel, refusDeGesteAQuai(get()), get().party, porteursDeLaCotisation(get()), get().catalogue);
   if (devis.refusCarenage) { refuserGeste(get, set, devis.refusCarenage); return []; }
   const cost = toMoney({ gold: devis.carenageGold });
-  const debits = devis.carenageGold > 0 ? garanti(payFromGroup(get, set, cost, { motif: 'navire' }), vessel.vehicleId, 'débit du carénage que le devis couvre') : {};
+  const source = { libelle: t('fleuve.caleSeche') };
+  const paye = devis.carenageGold > 0 ? garanti(payFromGroup(get, set, cost, { motif: 'navire', source }), vessel.vehicleId, 'débit du carénage que le devis couvre').faits : [];
   set({ vessel: { ...vessel, fouling: { ...vessel.fouling, niveau: 0 }, modificateurs: (vessel.modificateurs ?? []).filter((m) => m.jusqua !== 'carenage') } }); // MDG 79 l.72
   const coque = garanti(navireVise(get())?.coque, vessel.vehicleId, 'coque du navire caréné');
-  const source = { libelle: t('fleuve.caleSeche') };
   return [
     ...(devis.foulLevel > 0 ? [entreeDeFait(coque, faitDeJauge(coque, 'salissures', -devis.foulLevel, 0), source)] : []),
-    ...faitsDuMouvement(get(), debits, -1, source),
+    ...paye,
   ];
 }
 
@@ -231,11 +232,11 @@ export function poseParLeGroupe(s: Jeu, p: VehiculePossede, traitId: string, cat
 /** L'Amélioration `traitId` posée au véhicule possédé `p` pour `gold` CO : le prix payé, la réf rejoint `upgrades` ; ce que le journal en dit. EW 20 */
 function poserAuVehicule(get: Get, set: Set, p: VehiculePossede, traitId: string, gold: number, label: PlayerText): EntreeDuJournal[] {
   const cat = get().catalogue;
-  const debits = garanti(payFromGroup(get, set, toMoney({ gold }), { motif: 'achat' }), traitId, 'débit de l’Amélioration que le devis couvre');
+  const paye = garanti(payFromGroup(get, set, toMoney({ gold }), { motif: 'achat', source: { libelle: label } }), traitId, 'débit de l’Amélioration que le devis couvre');
   const equipe = equiperLeVehicule(p, unePoseDePlus(p.upgrades, traitId, 1, cat), cat);
   set({ possessions: get().possessions.map((x) => (x.uid === p.uid ? equipe : x)) });
   const coque = garanti(coqueDuVehicule(p, cat), p.uid, 'coque du véhicule amélioré');
-  return [entreeDeFait(coque, faitDAmelioration(coque, { id: traitId, nom: label }, 1)), ...faitsDuMouvement(get(), debits, -1, { libelle: label })];
+  return [entreeDeFait(coque, faitDAmelioration(coque, { id: traitId, nom: label }, 1)), ...paye.faits];
 }
 
 /** Équipe le véhicule possédé `uid` de l'Amélioration `traitId` : à l'atelier, posée au prix de l'artisan, puis ses jours passent ; `parLeGroupe`, au
@@ -286,7 +287,7 @@ export function installerLAmelioration(get: Get, set: Set, traitId: string, unit
   if (devis.refus !== null) { refuserGeste(get, set, devis.refus); return; }
   const navire = garanti(vessel, 'vessel', 'navire du devis d’Amélioration');
   const { gold, label } = devis;
-  const debits = garanti(payFromGroup(get, set, toMoney({ gold }), { motif: 'navire' }), traitId, 'débit de l’Amélioration que le devis couvre');
+  const paye = garanti(payFromGroup(get, set, toMoney({ gold }), { motif: 'navire', source: { libelle: label } }), traitId, 'débit de l’Amélioration que le devis couvre');
   const cles = navire.criticals ?? [];
   const restent = cles.filter((cle) => !traitsPrives([cle], s.catalogue).has(traitId));
   const possede = navalTraitsDe(navire.vehicleId, navire.upgrades, undefined, s.catalogue).some(({ id }) => id === traitId);
@@ -296,7 +297,7 @@ export function installerLAmelioration(get: Get, set: Set, traitId: string, unit
   get().ecrireAuJournal([
     ...leves,
     entreeDeFait(coque, faitDAmelioration(coque, { id: traitId, nom: label }, units)),
-    ...faitsDuMouvement(get(), debits, -1, { libelle: label }),
+    ...paye.faits,
   ]);
   ouvrirLesTravaux(get, set, devis.duree, label);
 }

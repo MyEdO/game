@@ -23,7 +23,7 @@ export function effectTargets(s: Jeu, target: 'groupe' | 'heros', heroId?: strin
 /**
  * VOCABULAIRE DE CIBLAGE d'un Effet de SCÈNE : une scène vise le GROUPE, UN héros désigné par son
  * `heroId` (`on` absent = `groupe`), ou le NAVIRE de campagne (`noyau/navireOps.ts`). `target`/`caster` sont ceux du DÉCLENCHÉ — cible et lanceur résolus
- * par sa porte (`routeTriggeredTest`, `combat/triggeredTest.ts`) —, que le marcheur de scène ne connaît
+ * par sa porte (`routeTriggeredTest`, `combat/testsSubis.ts`) —, que le marcheur de scène ne connaît
  * pas. SOURCE UNIQUE de la LEVÉE du handler `ops`, de sa VALIDATION (`refs`, lue par `validateScene`)
  * et de l'entrée `scene` de `CIBLES_PAR_RACINE`.
  * Les participants se résolvent par cuisson (`avecLesParticipants`) dans la branche d'un Test, à son placement prouvé à la racine
@@ -36,7 +36,10 @@ export const CIBLES_D_EFFET_DE_SCENE = [
   { on: 'navire', label: libelleDeValeur(cibleDeFeuilleSchema, 'navire') },
   { on: 'role', label: 'Un rôle d’équipage' },
   { on: 'membreAuHasard', label: libelleDeValeur(cibleDeFeuilleSchema, 'membreAuHasard') },
+  { on: 'combattants', label: libelleDeValeur(cibleDeFeuilleSchema, 'combattants') },
+  { on: 'combattantAuHasard', label: libelleDeValeur(cibleDeFeuilleSchema, 'combattantAuHasard') },
   { on: 'volontaires', label: 'Les héros volontaires' },
+
   { on: 'participants', label: libelleDeValeur(cibleDeFeuilleSchema, 'participants') },
 ] as const;
 export type CibleDEffetDeScene = (typeof CIBLES_D_EFFET_DE_SCENE)[number]['on'];
@@ -73,13 +76,14 @@ export const genreDeCible = (on: EffectOp['on']): string | undefined => (typeof 
  *    d'Exposition d'une température de `weather.json` (`appliquerLEchecDExposition`, `echecDExposition.ts`), celle d'un
  *    temps de `weather.json` (`etapeSuiteDuTemps`, `travelPostes.ts`),
  *    celle d'une bande d'issue de `activities.json` (`appliquerLeProduitFini`, `interlude/ouvrages.ts`), et la fin de Round et
- *    le Test de la troupe d'un facteur de `mass-battle.json` (`jouerPourLesHeros`, `massBattleFlow.ts`) — le
+ *    le Test de la troupe d'un facteur de `mass-battle.json` (`jouerPourLesHeros`, `chocDeBataille.ts`) — le
  *    marcheur de scène, donc sa table ;
  *  - `offre` : `conclureLaPrise` (`interactionsDExploration.ts`) sur le `flow` d'une entrée d'offre de `activities.json`
  *    (`pratiquer`, `interlude/`) et sur celui d'une offre de sorte d'établissement de `lieux-services.json`
  *    (`prendreLOffre`, `lieuFlow.ts`), prises par la même queue, et `runFlow` sur la `suiteDesRevenus` d'une carrière
  *    (`appliquerLActivite`, `interlude/resolution.ts`) — le marcheur de scène sous son porteur
  *    (`makeEffectEnv`).
+ * @internal
  */
 export const CIBLES_PAR_RACINE = {
   scene: CIBLES_D_EFFET_DE_SCENE,
@@ -92,8 +96,6 @@ export const CIBLES_PAR_RACINE = {
   consequenceDeRangee: CIBLES_D_EFFET_DE_SCENE,
   offre: CIBLES_D_EFFET_DE_SCENE,
 } as const;
-export type RacineDEffet = keyof typeof CIBLES_PAR_RACINE;
-export type RacineDeCatalogue = Exclude<RacineDEffet, 'scene'>;
 
 /** `on` (défaut `groupe`) appartient-il au vocabulaire de scène ? Garde de type : le handler narrowe
  *  dessus avant d'appeler `env.targets`. */

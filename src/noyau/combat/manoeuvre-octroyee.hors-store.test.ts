@@ -13,15 +13,16 @@ import { traitsPortes } from '../../engine/talentsPossedes';
 import { isFrenzyCapable } from '../../engine/psychology';
 import type { Combatant } from '../../engine/types';
 import { projeter } from '../../hote/projection';
-import { testScene } from '../../scenes/test-fixture';
+import { testScene } from '../../scenes/scene.testkit';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from '../banc.testkit';
 import { heroFaceAUnEnnemi, reluDans } from '../combatDeTest.testkit';
 import { fileDesGratuites } from './gratuites';
-import { availableAttacks } from '../combatManeuvers';
-import { cliquerSurLeCombattant } from '../combatOrParty';
+import { availableAttacks } from '../effetsDeManoeuvre';
+import { cliquerSurLeCombattant } from '../combatOrParty.testkit';
 import { humanizeRefus } from '../codex/refus';
 import { attaqueEnCours } from './attaqueEnCours';
 import { lancerLAttaque } from '../attaque.testkit';
+import { poserLInventaire } from '../../engine/items/pose';
 
 const SOURCE = { book: 'LDB', page: 0 };
 const ARME = 'lame-de-test';
@@ -54,7 +55,7 @@ poserLeDataset('traits', (livre) => [...livre, ...[
   trait('cri-de-test', ['cri-de-test']),
   trait('fureur-de-test', [], { capabilities: { frenzyCapable: true } }),
 ]] as never);
-poserLeDataset('talents', (livre) => [...livre, { id: 'ecole-de-test', type: 'talents', label: 'École', max: 1, test: null, confereTrait: { id: 'figure-de-test' }, source: SOURCE }] as never);
+poserLeDataset('talents', (livre) => [...livre, { id: 'ecole-de-test', type: 'talents', label: 'École', max: 1, confereTrait: { id: 'figure-de-test' }, source: SOURCE }] as never);
 poserLeDataset('trappings', (livre) => {
   const modele = livre.find((x) => x.categorie === 'melee' && x.damage)!;
   const lame = (id: string, label: string, traits: string[]) => ({ ...modele, id, label, passive: traits.map((t) => ({ op: 'grantTrait', trait: { id: t } })) });
@@ -77,7 +78,7 @@ beforeEach(() => {
 /** Donne à `c` la lame et le bâton de fixture, chacun dans son set, la lame en main. */
 function armer(c: Combatant): void {
   const [lame, baton] = [ARME, 'baton-de-test'].map((id) => itemFromTrappingById(id, idsDeTest)!);
-  c.items = [lame, baton];
+  poserLInventaire(c, [lame, baton]);
   c.loadouts = [{ id: 'lame', main: lame.uid }, { id: 'baton', main: baton.uid }] as never;
   c.activeLoadoutId = 'lame';
   recomputeLoadout(c);

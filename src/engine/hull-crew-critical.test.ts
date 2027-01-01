@@ -6,11 +6,15 @@ import { appliquerCritiqueDeNavire, exposedCrew } from './shipCritical';
 import { critiqueLu } from './shipCritical.testkit';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { vehicleCombatant } from './vehicle';
-import { findVehicleById } from '../data';
-import { stacks, usesSuddenDeath, isOutOfAction, applyZeroWounds, tickDeath, hasCondition, COND, poserLEtat } from './conditions';
+
+import { stacks } from './pionsDEtat';
+import { usesSuddenDeath, isOutOfAction, poserLEtat } from './poseDesEtats';
+import { applyZeroWounds, tickDeath, hasCondition } from './conditions';
 import type { Combatant } from './types';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 import { faitsDe } from './faits';
+import { poserLesBlessures } from './characteristics';
+import { COND } from './etatsNommes';
 
 /** Marin minimal (Combattant de personnage) — assez pour les Éclats (`applyOps`). */
 const sailor = (id: string, over: Partial<Combatant> = {}): Combatant => (blessuresSurLeProfil({
@@ -19,7 +23,7 @@ const sailor = (id: string, over: Partial<Combatant> = {}): Combatant => (blessu
   armour: { corps: 0 }, wounds: blessuresDeBase(13), advantage: elanFixe(0), ...over,
 })) as unknown as Combatant;
 
-const hull = () => vehicleCombatant(findVehicleById('cogue')!)!; // rig 'voile'
+const hull = () => vehicleCombatant(entreeDe('vehicles', 'cogue', catalogueDuProcessus())!)!; // rig 'voile'
 
 /** La rangée 8 de la Coque (Éclats 6, Voie d'eau) appliquée à `ship` et `crew`. */
 const voieDEau = (ship: Combatant, crew: Combatant[]) => appliquerCritiqueDeNavire(ship, crew, critiqueLu('navire', 'coque', 8), idsDeTest, null, { shrapnelHit: entreeDe('tablesDeCoque', 'navire', catalogueDuProcessus())!.shrapnelHit });
@@ -51,7 +55,7 @@ describe('Coque — à 0 PB reste en jeu, ne sort que coulée (ni figurant, ni I
   });
   it('à 0 PB → toujours en jeu, sans État À Terre ni Inconscient ni horloge de LDB 18 l.15', () => {
     const s = hull();
-    s.wounds.current = 0;
+    poserLesBlessures(s, { ...s.wounds, current: 0 });
     applyZeroWounds(s, null, []);
     expect(hasCondition(s, COND.aTerre)).toBe(false);
     expect(isOutOfAction(s)).toBe(false);
@@ -61,7 +65,7 @@ describe('Coque — à 0 PB reste en jeu, ne sort que coulée (ni figurant, ni I
   });
   it('coulée (État naufrage, MDG 70 l.23) → hors de combat', () => {
     const s = hull();
-    s.wounds.current = 0;
+    poserLesBlessures(s, { ...s.wounds, current: 0 });
     poserLEtat(s, 'naufrage', 1, catalogueDuProcessus(), { auteur: null });
     expect(isOutOfAction(s)).toBe(true);
   });

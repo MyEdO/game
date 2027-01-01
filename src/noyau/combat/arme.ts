@@ -1,25 +1,20 @@
 import { traitsPortes } from '../../engine/talentsPossedes';
 import { voileDuLieu } from '../meteoDuLieu';
 import { nomDe } from '../../engine/nom';
-import type { Jeu, BattleState } from '../etat';
-import type { Get } from '../flowTypes';
+import type { Jeu } from '../etat';
+import type { BattleState } from '../etatDeBataille';
+import type { Get, Set as SetFn } from '../flowTypes';
 import type { GardeDeSeverite } from '../pendings/critique';
 import type { AttaqueDue, AttaqueEnCours } from '../pendings/attaque';
 import type { Combatant, HitLocation, Weapon } from '../../engine/types';
 import { ev, prolonger } from '../combatLog';
-import {
-  manieSansAugmentation,
-  tirInterdit,
-  viseLaCible,
-  canFireWhileEngaged,
-  freeAttackWeapon,
-  armeALaBandeDuTir,
-  rangeBandId,
-  paireTenue,
-} from '../../engine/combat';
+import { manieSansAugmentation, tirInterdit } from '../../engine/modeDeCombat';
+import { viseLaCible, rangeBandId, paireTenue } from '../../engine/modificateursDAttaque';
+import { canFireWhileEngaged, freeAttackWeapon } from '../../engine/combat';
+import { armeALaBandeDuTir } from '../../engine/toucheResolue';
 import { rangeeDeRegle } from '../../engine/reglesChiffrees';
 import { engagesDe, isEngaged, detourneDe, areInContact, seraAverti } from '../../engine/engagement';
-import { campGain } from './advantagePool';
+import { campGain, direAuJournal } from './advantagePool';
 import { impossibleHorsDeSaTaille } from '../../engine/size';
 import { refusDAttaquer } from '../refusDuTour';
 import { effectifAuContactParmi } from './surnombre';
@@ -33,6 +28,7 @@ import {
   atoutsRelevesDe,
   defautsIgnoresDe,
   prixDuTourbillon,
+  armesDuTirRapide,
 } from '../../engine/combatFeatures/dispatch';
 import { applyOps } from '../../engine/ops';
 import { dataLabel } from '../../data/schemas/dataLabel';
@@ -41,7 +37,7 @@ import type { file as fichierDesActions } from '../../data/schemas/defs/combat/a
 import { isInanimate, ramVsNonDoor } from '../../engine/structures';
 import { inBattleId } from '../monde/combatants';
 import { garanti } from '../../lib/garanti';
-import { apercoit, demasquer } from '../../engine/perception';
+import { apercoit, demasquer, nEstQueTapi } from '../../engine/perception';
 import { bandeDe, campOf, relationBetween } from '../../engine/relations';
 import { assautDuCamp } from '../blocs';
 import { loadRegister, weaponLoaded, objetSourceDeLArme } from '../../engine/weaponLoad';
@@ -49,7 +45,8 @@ import { auService } from '../../engine/items/postes';
 import { weaponWithAmmo, loadedAmmo, munitionDuCoup, porteeDeTir, libelleMunitionRequise, munitionQuiManque } from '../../engine/items/munitions';
 import type { TrappingResolver } from '../../data/schemas/trappings.types';
 import { itemCapability } from '../../engine/capabilities';
-import { isOutOfAction, incomingAdvantage, COND, armeTientUnPion } from '../../engine/conditions';
+import { isOutOfAction, armeTientUnPion } from '../../engine/poseDesEtats';
+import { incomingAdvantage } from '../../engine/porteeDUnTest';
 import { armeDesTentacules, attaqueNaturelle } from '../../engine/creatureAttacks';
 import { capacitesDeLArmureA } from '../../engine/pieceDArmure';
 import { peutDepenserLaChance } from '../../engine/fortune';
@@ -74,12 +71,15 @@ import { maniementRetenu, seLargue } from '../../engine/weaponGroup';
 import type { Pt } from '../monde/path';
 import { objetDuNarratif } from '../monde/resolveursDuNarratif';
 import { memoireDeLInvisible } from './turnHooks';
-import { refusDeLaPiece } from '../combatManeuvers';
+import { refusDeLaPiece } from '../effetsDeManoeuvre';
 import { appliquerAtoutOptionnel } from '../../engine/atoutsOptionnels';
-import type { RaisonDuRefus } from '../../engine/journal';
+import type { RaisonDuRefus } from '../../engine/raisonsDuRefus';
 import { armeDeLaManoeuvre, manoeuvresAccordees } from '../../engine/manoeuvreDuCoup';
 import type { firedAttackBlock } from './environnement';
 import { attaqueEnCours } from './attaqueEnCours';
+import { COND } from '../../engine/etatsNommes';
+import { armeTenueDe } from '../../engine/items/lots';
+import { isUnarmed } from '../../engine/items/arme';
 
  // alias : `t` est un identifiant local très fréquent ici (cibles/jets)
 
@@ -134,15 +134,12 @@ export function activeCombatant(battle: BattleState): Combatant | undefined {
 /** L'Avantage que l'État du défenseur accorde à l'assaillant, lu en DONNÉES (`incomingAdvantage` →
  *  `passive` `incomingAdvantage`, kind `etat`), jamais par le nom de l'État. Le gain profite au jet en cours puis
  *  persiste : à appeler une seule fois par attaque, avant le 1er jet, pas sur une relance. LDB 14 l.202 ; LDB 16 l.125 */
-export function applyIncomingAdvantage(get: Get, attacker: Combatant, target: Combatant, weapon: Weapon): void {
+export function applyIncomingAdvantage(get: Get, set: SetFn, attacker: Combatant, target: Combatant, weapon: Weapon): void {
   const adv = incomingAdvantage(target, weapon.type, get().catalogue);
-  if (adv > 0) {
-    campGain(get, attacker, adv, 'contenu');
-    attacker.gainedAdvThisRound = true;
-  }
+  if (adv > 0) direAuJournal(get, set, attacker, campGain(get, attacker, adv, 'contenu'));
 }
 
-/** Le coup d'un invisible que `target` n'aperçoit pas : elle est Surprise, et sait qu'on l'attaque (effet
+/** Le coup d'un invisible que `target` n'aperçoit pas : elle est Surprise, et sait qu'on l'attaque, sauf d'un corps caché (effet
  *  `memoireDeLInvisible`, qui ouvre son Test de repérage des Rounds suivants) ; celui d'un leurre le démasque à ses yeux (`demasquer`). À appeler avant le premier dé du coup. VDM 75 l.447 */
 export function surprendreParLInvisible(get: Get, attacker: Combatant, target: Combatant): void {
   const { battle, catalogue: cat, forgerUnId } = get();
@@ -150,8 +147,10 @@ export function surprendreParLInvisible(get: Get, attacker: Combatant, target: C
   demasquer(target, attacker);
   // Un leurre laisse voir le corps : seul l'invisible échappe à `apercoit`.
   if (apercoit(target, attacker, cat)) return;
-  const source = { kind: 'regle', id: 'adversaire-invisible' } as const;
+  const tapi = nEstQueTapi(attacker, cat);
+  const source = { kind: 'regle', id: tapi ? 'se-cacher' : 'adversaire-invisible' } as const;
   battle.log = prolonger(get(), battle.log, applyOps(target, [{ op: 'condition', id: { id: COND.surpris }, value: 1 }], { idNeuf: forgerUnId, caster: attacker, auteurId: null, catalogue: cat, source }).map((e) => ev('etat', e, target.id)));
+  if (tapi) return;
   const memoire = memoireDeLInvisible(attacker.id);
   if (target.activeEffects?.some((e) => e.effectId?.startsWith(memoire))) return;
   target.activeEffects = [...(target.activeEffects ?? []), {
@@ -330,6 +329,11 @@ export function refusDuDetourne(get: Get<JeuAvecCatalogue>, attaquant: Combatant
     ? { motif: 'detourneDeLaCible', qui: nomDe(attaquant), cible: nomDe(cible), ...(seraAverti(attaquant, cible) ? { averti: true } : {}) } : null;
 }
 
+/** Les armes que `c` peut choisir pour le coup `pa` : celles du Tir rapide (`armesDuTirRapide`), sinon toutes celles qu'il
+ *  tient. LDB 11 l.103 ; CRB 021 l.254 */
+export const armesDuCoup = (c: Combatant, pa: Pick<AttaqueEnCours, 'interrupt'>, cat: Catalogue): Weapon[] =>
+  (pa.interrupt ? armesDuTirRapide(c, cat) : c.weapons).filter((w) => !isUnarmed(w) && !!w.uid);
+
 /** Les deux armes de `c` (`paireTenue`), chacune prête (`refusDeLArmeSansCible`) ; `undefined` sans paire.
  *  LDB 10 l.763-769 ; LDB 14 l.136 ; CRB 036 l.209 */
 export function paireDesDeuxArmes(get: Get<JeuAvecCatalogue>, c: Combatant): { principale: Weapon; secondaire: Weapon } | undefined {
@@ -359,7 +363,8 @@ export function refusDeLArmeSansCible(get: Get<JeuAvecCatalogue>, active: Combat
     return { motif: 'equipeTropReduite', ...tir };
   const interdite = refusDAttaquer(active, w.type === 'distance' ? 'distance' : 'melee', catalogueDu(get()));
   if (interdite) return interdite;
-  if (w.uid != null && armeTientUnPion(b?.combatants ?? [], w.uid))
+  const { uid } = armeTenueDe(w, active.weapons);
+  if (uid != null && armeTientUnPion(b?.combatants ?? [], uid))
     return { motif: 'armeQuiEntrave', ...tir };
   if (impossibleHorsDeSaTaille(w, active.size, catalogueDu(get()))) // ADE II 12 l.108
     return { motif: 'armeHorsDeSaTaille', ...tir };

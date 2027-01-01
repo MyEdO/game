@@ -3,17 +3,17 @@
 import { describe, expect, it } from 'vitest';
 import { ouvrirLeBanc } from './banc.testkit';
 import { contexteDeChangement } from './depenseDePx';
-import { designationDeCompetence } from './partyFlow';
+import { designationDeCompetence } from './progressionDuHeros';
 import { devisDeCloture } from './verdictsDInterlude/cloture';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { lignesDeTest } from '../data/carriereDeTest.testkit';
 import { ligneDuHeros } from '../data/schemas/catalogue/porteurs';
 import { changeCareer, contexteDeCarriere, niveauAcheve, type AdvanceResult } from '../engine/advancement';
-import { entrainementOptions, learnableTalents } from '../engine/activities';
+import { entrainementOptions, learnableTalents } from '../engine/apprentissage';
 import { competenceDeGain, designateSlot, designationsFor, parseRefKey, refKey } from '../engine/careerSlots';
 import { createHero } from '../engine/character';
 import { combattantDeTest, profilDeTest, type SurchargeDeCombattant } from '../engine/combattantDeTest.testkit';
-import { evalCondition } from '../engine/flowCore';
+import { evalCondition } from '../engine/conditionsDuFlux';
 import { heroDeFiche, type FicheDeHeros } from '../engine/heroDeFiche';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { porterAuParcours, refusDuParcours, type ParcoursDeCarriere } from '../engine/pnjDeCarriere';
@@ -47,7 +47,7 @@ const CAT = catalogueAvec({
     ...n, skills: [], talents: [{ id: talentDe(n.id) }], ...CONTENU[n.id], ...(n.id === `${suite}-3` ? { augmentationsDeCaracteristique: 5 } : {}),
   })),
   'skills.json': NOMS.map((n) => ({ id: `ligne-${n}`, type: 'skills', label: `Compétence ${n}`, characteristic: 'intelligence', acces: 'base', specs: [], source: SOURCE })),
-  'talents.json': niveaux.map((n) => ({ id: talentDe(n.id), type: 'talents', label: talentDe(n.id), max: 1, test: null, specs: [], source: SOURCE })),
+  'talents.json': niveaux.map((n) => ({ id: talentDe(n.id), type: 'talents', label: talentDe(n.id), max: 1, specs: [], source: SOURCE })),
 } as never);
 
 const HUMAIN = 'humains-reiklander';

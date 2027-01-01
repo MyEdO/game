@@ -1,14 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { ouvrirLeBanc } from '../../../src/noyau/banc.testkit';
-import { poserLaCampagne } from '../../../src/noyau/campagne.testkit';
-import { campagneDuJeu } from '../../../src/noyau/campagneLivree';
+import { poserLaCampagneLivree } from '../../../src/noyau/campagne.testkit';
 import { avanceEtapeCascade, naitreDOffice } from '../../../src/noyau/cascade.testkit';
 import { subirLesCritiques } from '../../../src/noyau/critiqueDeNavire.testkit';
 import { poserLeGroupe } from '../../../src/noyau/marcheDuGroupe';
 import { idsDeTest } from '../../../src/noyau/moteur.testkit';
 import { franchirLeRound, lancerLeRoundDu } from '../../../src/noyau/ouvertureDuTour.testkit';
 import { voieSansProtection } from '../../../src/engine/advancement';
-import { isOutOfAction } from '../../../src/engine/conditions';
+import { isOutOfAction } from '../../../src/engine/poseDesEtats';
 import { campOf } from '../../../src/engine/relations';
 import { garanti } from '../../../src/lib/garanti';
 import { groupeVitrineDeScenario } from '../../../src/scenes/test-scenarios/_heros';
@@ -26,7 +25,7 @@ describe('le butin des vaincus des rencontres livrées (#7468)', () => {
     const banc = ouvrirLeBanc();
     const { getState: s } = banc;
     s().fixerLeGroupe(groupeVitrineDeScenario(idsDeTest));
-    expect(poserLaCampagne(s, campagneDuJeu(areneCampaign), 'arene-exp-foret')).toBeNull();
+    expect(poserLaCampagneLivree(s, areneCampaign, 'arene-exp-foret')).toBeNull();
     poserLeGroupe(s, banc.setState, { x: 26, y: 10 });
     const { combatants, butinDesVaincus } = s().battle!;
     expect(butinDesVaincus).toBe(true);
@@ -37,7 +36,7 @@ describe('le butin des vaincus des rencontres livrées (#7468)', () => {
     const banc = ouvrirLeBanc({ desFixes: true });
     const { getState: s } = banc;
     s().fixerLeGroupe(groupeVitrineDeScenario(idsDeTest));
-    expect(poserLaCampagne(s, campagneDuJeu(garanti(campagnes.find((c) => c.id === campagne), campagne, 'campagne livrée')), sceneId)).toBeNull();
+    expect(poserLaCampagneLivree(s, garanti(campagnes.find((c) => c.id === campagne), campagne, 'campagne livrée'), sceneId)).toBeNull();
     naitreDOffice(s);
     s().lancerLeCombat(s().scene!.encounters[0].id, undefined, { noSurprise: true });
 

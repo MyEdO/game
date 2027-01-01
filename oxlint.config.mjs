@@ -3,8 +3,9 @@ import globals from 'globals';
 import { readFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { COUTURE_DES_LIBELLES } from './scripts/guards/lib/facesDAffichage.mjs';
 import { collectLabelEntityResolvers } from './scripts/guards/lib/labelLogic.mjs';
-import { RACINES_DES_ZONES, SURFACES_DU_NOYAU, ZONES_SANS_REEXPORTATION, dossierDe } from './scripts/guards/lib/couches.mjs';
+import { MODULES_QUI_REEXPORTENT, RACINES_DES_ZONES, ZONES_SANS_REEXPORTATION, dossierDe } from './scripts/guards/lib/couches.mjs';
 import { DOSSIERS_DE_CODE_DE_MOD } from './scripts/guards/lib/horsDesZones.mjs';
 import { litteralPourGlob } from './scripts/guards/lib/lister.mjs';
 import { marquesDOrigine } from './scripts/guards/lib/marques.mjs';
@@ -13,9 +14,9 @@ import { SKILLS, racinesDeMods } from './scripts/mods/racines.mjs';
 const RACINE = fileURLToPath(new URL('.', import.meta.url));
 
 /** Les fichiers de `hotes/pions` qui écrivent encore leur HTML sans la pose du kit (MyEdO/game#7507). */
-const PAGES_QUI_ECRIVENT_LEUR_HTML = ['atelierEmprises', 'atelierEmprises/*', 'atelierInterieur', 'avantApres', 'carteDEdition', 'climatDeVisite',
-  'ecranDeCombat', 'ecranDeLaCarte', 'ecranDeLaCarte/*', 'editeurDuPlateau', 'immersion', 'mainDuJoueur', 'page',
-  'pageDAtelierDeVille', 'pageDAventure', 'pause', 'planDeScene', 'plateau', 'plateaux', 'sceneDEdition', 'surfaceDEdition',
+const PAGES_QUI_ECRIVENT_LEUR_HTML = ['atelierEmprises', 'atelierEmprises/*', 'atelierInterieur', 'climatDeVisite',
+  'animationDuCoup', 'ecranDeCombat', 'figurinesDuCombat', 'ecranDeLaCarte', 'ecranDeLaCarte/*', 'immersion', 'mainDuJoueur', 'page',
+  'pageDAtelierDeVille', 'planDeScene', 'plateaux', 'sceneDEdition', 'surfaceDEdition',
   'visiteDeVille'];
 
 const NOMS_DES_MARQUES = marquesDOrigine();
@@ -114,7 +115,7 @@ const VERROU_REFUS_EN_PHRASE = [
   `TSTypeAliasDeclaration > TSUnionType:has(> TSTypeReference[typeName.name="RaisonDuRefus"]) > ${PHRASE}`,
 ].map((selector) => ({
   selector,
-  message: 'Refus porté en phrase (#6853) : le champ `refus`, `raison` ou `reason`, ou l’alias d’une raison, se type `RaisonDuRefus` (`src/engine/journal.ts`), que l’hôte rédige au bord.',
+  message: 'Refus porté en phrase (#6853) : le champ `refus`, `raison` ou `reason`, ou l’alias d’une raison, se type `RaisonDuRefus` (`src/engine/raisonsDuRefus.ts`), que l’hôte rédige au bord.',
 }));
 const REMEDE_CONSOLE = 'rendre l’information VISIBLE, la nommer en `aria-label`/`aria-describedby`, ou la confier au popover `CodexRef` (verbatim de la donnée)';
 const VERROU_CONSOLE = [{
@@ -272,8 +273,8 @@ const ECHAP_ALIAS = [
 const DEFINITION_ECHAP = 'Program > ExportNamedDeclaration > VariableDeclaration[kind="const"] > VariableDeclarator[id.name="CODE_ECHAP"]';
 const ECHAP_GABARIT = { selector: 'TemplateElement[value.cooked="Escape"]', message: MSG_ECHAP };
 /** Les fichiers que cette config LIT au chargement, hors imports : ils entrent dans sa fermeture (`fermetureDeConfig`). */
-export const LECTURES_DE_CONFIG = Object.freeze(['src/data/index.ts']);
-const RESOLVEURS_PAR_LIBELLE = [...collectLabelEntityResolvers(readFileSync(join(RACINE, LECTURES_DE_CONFIG[0]), 'utf8'))];
+export const LECTURES_DE_CONFIG = Object.freeze([...COUTURE_DES_LIBELLES]);
+const RESOLVEURS_PAR_LIBELLE = LECTURES_DE_CONFIG.flatMap((rel) => [...collectLabelEntityResolvers(readFileSync(join(RACINE, rel), 'utf8'))]);
 const MSG_RESOLVEUR_PAR_LIBELLE = `Libellé en logique (#1463, #2995) : ${RESOLVEURS_PAR_LIBELLE.map((n) => `\`${n}\``).join(', ')} retrouvent une entrée ou son id par son LIBELLÉ, couture de SAISIE de \`src/data/index.ts\`. Un test ou un script nomme l’entrée par son id (\`findSpellById\`, \`findTalentById\`, \`find((x) => x.id === …)\`) ; une saisie « format livre » s’éprouve par son parseur (\`refFormatLivre\`, \`parseQualityInstance\`).`;
 const NOMS_RESOLVEURS_PAR_LIBELLE = `/^(${RESOLVEURS_PAR_LIBELLE.join('|')})$/`;
 const VERROU_RESOLVEUR_PAR_LIBELLE = [
@@ -283,10 +284,10 @@ const VERROU_RESOLVEUR_PAR_LIBELLE = [
   ...cles('key', NOMS_RESOLVEURS_PAR_LIBELLE).map((c) => `ObjectPattern > Property${c}`),
 ].map((selector) => ({ selector, message: MSG_RESOLVEUR_PAR_LIBELLE }));
 const MSG_ECHAP_IMPORT = 'Échap (#1476, #2724) : `CODE_ECHAP` ne s’importe que sous `src/state/clavier` et `src/ui/clavier` — une surface qui se ferme à Échap s’empile (`useDismissLayer`/`useModalA11y`) et la porte de la pile la congédie ; le remap d’un raccourci passe par `useRemapDeTouche`.';
-const MSG_PORTE_DU_GROUPE = 'Porte du Test de groupe (#6561) : `candidatsDuGroupe` ne s’importe que dans `src/noyau/rollSeam.ts` — qui jette un Test du groupe se désigne par `candidatsDuTest` (le régime de groupe de `monoStep`), ou, pour un camp sans siège (`campSansSiege`), se prend par `testeurDOffice` ; une prévision passe par `testeurPrevu`.';
+const MSG_PORTE_DU_GROUPE = 'Porte du Test de groupe (#6561) : `candidatsDuGroupe` ne s’importe que dans `src/noyau/jetDeGroupe.ts` — qui jette un Test du groupe se désigne par `candidatsDuTest` (le régime de groupe de `monoStep`), ou, pour un camp sans siège (`campSansSiege`), se prend par `testeurDOffice` ; une prévision passe par `testeurPrevu`.';
 // #1474
 const MSG_PORTE_DU_JET = 'Porte des dés (#1474) : un dé se tire, et une cible se compose, dans les seuls fichiers de `PORTE_DU_JET`. Un flux DÉCLARE son jet (`openRoll`, `monoStep`, `bandStep`, `tableStep`, `dieStep`) ou le confie à `src/noyau/testSansFenetre.ts`.';
-const PORTE_DU_JET = ['rollSeam', 'testSansFenetre', 'cascade', 'fluxDeJet/depenses', 'etalLotFlow', 'combat/triggeredTest', 'generateur', 'battleRng', 'proprietaireDuJeu', 'ligneDeJet', 'index'].map((nom) => `src/noyau/${nom}.ts`);
+const PORTE_DU_JET = ['rollSeam', 'etapesSansTest', 'etapesATable', 'testSansFenetre', 'cascade', 'jetDeLEtape', 'tableDEtape', 'fluxDeJet/depenses', 'etalLotFlow', 'combat/triggeredTest', 'combat/jetDuTestDeclenche', 'generateur', 'battleRng', 'proprietaireDuJeu', 'ligneDeJet', 'index', 'vocabulaireDesRegles'].map((nom) => `src/noyau/${nom}.ts`);
 const GESTES_DU_JET = ['rollTest', 'opposedTest', 'd100', 'd10', 'roll', 'rollDice', 'tirerUn', 'makeRNG', 'fluxDerive', 'fluxDeCreation', 'battleRng', 'createHero', 'tirerLaFourchette', 'modificateurDeDifficulte'];
 const MODULES_DU_JET = '(^|/)(dice|tests|battleRng|character|statEntry|types|noyau|index)$';
 const SCELLEURS = ['rollFlowSpecs', 'combat/jetDAttaque', 'combat/jetDIncantation'].map((nom) => `src/noyau/${nom}.ts`);
@@ -710,26 +711,26 @@ const BLOCS_LINT = [
   {
     // #2817 D2
     files: ZONES_SANS_REEXPORTATION.map((z) => `${dossierDe(z)}/**`),
-    excludeFiles: [...SURFACES_DU_NOYAU, '**/*.test.*', '**/*.bench.*', '**/*.testkit.*', '**/*.d.ts'],
+    excludeFiles: [...MODULES_QUI_REEXPORTENT, '**/*.test.*', '**/*.bench.*', '**/*.testkit.*', '**/*.d.ts'],
     rules: { 'murs/reexportation': 'error' },
   },
   {
     // #6853 — hors du banc : la surface des hôtes, les levées au lancement, un choix d'éditeur, les fautes d'auteur.
     files: ['src/noyau/**'],
     excludeFiles: ['**/*.test.*', '**/*.testkit.*', 'src/noyau/index.ts', 'src/noyau/lancementDeScenario.ts',
-      'src/noyau/sceneEditLecture.ts', 'src/noyau/validateScene/pose.ts', 'src/noyau/effets/**'],
+      'src/noyau/sceneEditLecture.ts', 'src/noyau/champsDuPersonnage.ts', 'src/noyau/champsDuLieu.ts', 'src/noyau/porteursDuProjet.ts', 'src/noyau/validateScene/pose.ts', 'src/noyau/effets/**'],
     rules: { 'murs/quarantaine': ['error', REFUS_REDIGE] },
   },
   {
     // #6853 — hors du banc : les gestes de l'éditeur et du Codex, qui parlent à l'auteur ; la justification d'un champ non reporté.
     files: ['src/noyau/**', 'src/engine/**'],
     excludeFiles: ['**/*.test.*', '**/*.testkit.*', 'src/noyau/edition/**', 'src/noyau/codex/editFields.ts', 'src/noyau/codex/session.ts',
-      'src/noyau/sceneEditLecture.ts', 'src/noyau/stairFlight.ts', 'src/engine/persistence.ts'],
+      'src/noyau/sceneEditLecture.ts', 'src/noyau/champsDuPersonnage.ts', 'src/noyau/champsDuLieu.ts', 'src/noyau/porteursDuProjet.ts', 'src/noyau/stairFlight.ts', 'src/engine/persistence.ts'],
     rules: { 'murs/refus-en-phrase': ['error', ...VERROU_REFUS_EN_PHRASE] },
   },
   {
     // #328
-    files: ['src/noyau/cascade.ts', 'src/noyau/pendings/**'],
+    files: ['src/noyau/{cascade,jetDeLEtape,piloteDeCascade,sequenceOuverte,tableDEtape}.ts', 'src/noyau/pendings/**'],
     rules: {
       'murs/quarantaine': ['error', {
         cibles: ['**/*{shipCrew,shipManeuver,crewMorale,crew-roles}*', '**/*{shipCrew,shipManeuver,crewMorale,crew-roles}*/**'],
@@ -769,7 +770,7 @@ const BLOCS_LINT = [
   {
     // #6561
     files: ['src/**', 'hotes/**', 'projets/**', 'server/**'],
-    excludeFiles: ['src/noyau/rollSeam.ts', '**/*.test.*', '**/*.testkit.*'],
+    excludeFiles: ['src/noyau/jetDeGroupe.ts', '**/*.test.*', '**/*.testkit.*'],
     rules: { 'murs/porte-du-groupe': ['error', { patterns: [{ regex: '(^|/)testDeGroupe(\\.[cm]?[jt]s)?$', message: MSG_PORTE_DU_GROUPE }] }] },
   },
   {

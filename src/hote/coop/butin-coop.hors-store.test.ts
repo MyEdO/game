@@ -13,7 +13,7 @@ import { applyEffects } from '../../noyau/effets/effets';
 import { checkBattleOver } from '../../noyau/combat/finDeCombat';
 import { poserLeCombat } from '../../noyau/combatOrParty.testkit';
 import { appliquerLInstantane } from '../../noyau/coop';
-import { etatInitialDuJeu, type Jeu } from '../../noyau/etat';
+import { type Jeu } from '../../noyau/etat';
 import { appliquerLIntentionDUnSiege } from '../../noyau/intentionsDeSiege';
 import { flowFromEffects } from '../../noyau/monde/flow';
 import type { Ecrit } from '../../noyau/proprietaireDuJeu';
@@ -24,8 +24,9 @@ import { parseMessage } from './protocol';
 import { FakeSocket, portsDuTest, roomOuverte, stockageEnMap } from './relay.testkit';
 import { creerLeSalon, type PortsDuSalon } from './salon';
 import { composerLeJeu } from '../catalogue';
-import type { RaisonDuRefus } from '../../engine/journal';
+import type { RaisonDuRefus } from '../../engine/raisonsDuRefus';
 import { humanizeRefus } from '../../noyau/codex/refus';
+import { etatInitialDuJeu } from '../../noyau/etatInitial';
 
 function salonDuBanc(socket: FakeSocket, abonner: PortsDuSalon['abonner'] = () => () => {}) {
   return creerLeSalon({

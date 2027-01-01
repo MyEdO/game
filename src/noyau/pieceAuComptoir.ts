@@ -3,16 +3,18 @@
  * l'Activité (`activiteDOuvrage`), ce qui s'y compose, ce qu'il coûte, ses délais, ce que devient le produit fini et à quelles chances,
  * puis la commande passée. ADE II 21 l.79-115 ; CRB 048 l.121-123
  */
-import { composantsACommander, creationDArtefact, matchOutcomes, objetDeLOuvrage, porteUnSort, type ActivityDef, type OutcomeBand } from '../engine/activities';
+import { composantsACommander, creationDArtefact, matchOutcomes, objetDeLOuvrage, porteUnSort, type OutcomeBand } from '../engine/activities';
+import { type ActivityDef } from '../engine/equipageDEtape';
 import type { FavorLevel } from '../engine/favor';
 import type { SourceDeDes } from '../engine/dice';
 import { walkFlow } from '../engine/flowCore';
 import { issueDeTest } from '../engine/issueDeTest';
-import type { RaisonDuRefus } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { fromBrass, type Money } from '../engine/money';
 import { saitForger } from '../engine/qualities/craftEconomy';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
-import { cibleDe, ECHEC_SANS_JET, jetsDesCentDes } from '../engine/tests';
+import { cibleDe, ECHEC_SANS_JET } from '../engine/tests';
+import { jetsDesCentDes } from '../engine/probabilitesDeTest';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { collectionDuCatalogue, entreeDe, regle, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { genreDArtefactDe, trappingsEnVente } from '../data/schemas/catalogue/objets';
@@ -24,15 +26,8 @@ import type { Jeu } from './etat';
 import type { Get, Set as Ecrire } from './flowTypes';
 import { conclureLaPrise } from './interactionsDExploration';
 import { etapesDeLaCommande } from './interlude/ouvrages';
-import {
-  contexteDAchat,
-  destinatairesDesAchats,
-  payerALEchoppe,
-  refusDeLaBourseDAchat,
-  refusDuCommanditaire,
-  vendALEtal,
-  type MerchantState,
-} from './merchantFlow';
+import { contexteDAchat, destinatairesDesAchats, refusDeLaBourseDAchat, refusDuCommanditaire, vendALEtal, type MerchantState } from './etalDuMarchand';
+import { payerALEchoppe } from './merchantFlow';
 import { semainesDeCreation } from './opsDIntermede';
 import { refuserGeste } from './refusVisible';
 import { facesMoyennes, sourceAuxFaces } from './rollSeam';

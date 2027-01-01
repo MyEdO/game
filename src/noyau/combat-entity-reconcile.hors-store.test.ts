@@ -2,20 +2,22 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
-import { checkBattleOver, finishCombatEnd } from './combat/finDeCombat';
+import { checkBattleOver } from './combat/finDeCombat';
+import { finishCombatEnd } from './combat/victoire';
 import { removeEntities } from './combatPlacement';
 import { seatPoseOf, seatSlotsOf } from './monde/seating';
 import { createHero } from '../engine/character';
 import { inanimateCombatant } from '../engine/inanimate';
 import { isInanimate } from '../engine/structures';
 import { vehicleCombatant } from '../engine/vehicle';
-import { poserLEtat } from '../engine/conditions';
+import { poserLEtat } from '../engine/poseDesEtats';
 import type { Combatant } from '../engine/types';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { NAVIRE_A_PORTE, navireAPorteDuLivreDeTest, vehiculeDuLivreDeTest } from './navireDuLivreDeTest.testkit';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
-import { reliefEtToitureDeTest, testScene } from '../scenes/test-fixture';
+import { reliefEtToitureDeTest, testScene } from '../scenes/scene.testkit';
 import { type Scene, type SceneEntity } from './monde/scene';
+import { poserLesBlessures } from '../engine/characteristics';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -182,6 +184,16 @@ describe('checkBattleOver — un camp sans personne en action est vaincu, quel q
     expect([fuyard.exitReason, coque.exitReason], 'une seule passe : la fuite, puis la prise').toEqual(['fuite', 'prise']);
     draineCascade(banc.getState);
     expect(banc.getState().battle!.over?.groupe).toBe('victoire');
+  });
+
+  it.each([[1, 'repousse'], [0, undefined]] as const)('woundsThreshold sur une créature à %s Blessure : sortie du combat, %s (EDO 33 l.20)', (blessures, sortie) => {
+    startFixtureCombat();
+    const b = banc.getState().battle!;
+    const cible = b.combatants.find((c) => c.camp === 'ennemis')!;
+    poserLesBlessures(cible, { ...cible.wounds, current: blessures });
+    banc.setState({ battle: { ...b, victoryCondition: { type: 'woundsThreshold', targetId: { id: cible.id }, atOrBelowPercent: 35 } } });
+    constater();
+    expect(cible.exitReason).toBe(sortie);
   });
 
   describe('woundsThreshold sur une coque à équipage (MDG 79 l.58)', () => {

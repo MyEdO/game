@@ -4,10 +4,10 @@
  */
 import { describe, it, expect, beforeEach } from 'vitest';
 import { applyEffects } from './effets/effets';
-import { emptyScene } from './monde/scene';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
 import { bus, EVT } from './bus';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 let banc: Banc;
 beforeEach(() => {
@@ -28,6 +28,13 @@ describe('Effet moveEntity (#701)', () => {
     applyEffects(banc.getState, banc.setState, [{ type: 'moveEntity', id: { id: 'pnj' }, to: { x: 5, y: 6 } }] as Effect[]);
     const ent = banc.getState().scene!.entities.find((e) => e.id === 'pnj')!;
     expect(ent.pos).toEqual({ x: 5, y: 6 });
+  });
+
+  it('`cache` la sort de vue, et le prochain `to` la remet en scène (EDO 58 l.211)', () => {
+    applyEffects(banc.getState, banc.setState, [{ type: 'moveEntity', id: { id: 'pnj' }, cache: true }] as Effect[]);
+    expect(banc.getState().scene!.entities.find((e) => e.id === 'pnj')!.combat?.hiddenUntilCombat).toBe(true);
+    applyEffects(banc.getState, banc.setState, [{ type: 'moveEntity', id: { id: 'pnj' }, to: { x: 5, y: 6 } }] as Effect[]);
+    expect(banc.getState().scene!.entities.find((e) => e.id === 'pnj')!.combat?.hiddenUntilCombat).toBeUndefined();
   });
 
   it('une entité cachée jusqu’au combat se montre dès qu’elle entre en scène (#686)', () => {

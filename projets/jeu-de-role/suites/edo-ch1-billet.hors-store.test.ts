@@ -4,6 +4,7 @@
  * EDO 09 l.67, LDB 51 l.178, LDB 10 l.814
  * Arbitrage #2547 (2026-10-09).
  */
+import { devisDeTrajet } from '../../../src/noyau/devisDeTrajet';
 import {
   idsDeTest,
   prixParPassager,
@@ -18,19 +19,21 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { imposerLesD100 } from '../../../src/noyau/battleRng.testkit';
 import { ouvrirLeBanc, type Banc } from '../../../src/noyau/banc.testkit';
 import { diligenceCampaign } from '../campagnes';
-import { poserLaCampagne } from '../../../src/noyau/campagne.testkit';
-import { campagneDuJeu, paquetDisqueDuJeu, paquetDuJeu } from '../../../src/noyau/campagneLivree';
+import { carteDuPaquet, refusDeLaPorte } from './carteDuPaquet.testkit';
+import { poserLaCampagneLivree } from '../../../src/noyau/campagne.testkit';
+import { paquetDuJeu } from '../../../src/noyau/campagneLivree';
 import { groupeVitrineDeScenario } from '../../../src/scenes/test-scenarios/_heros';
-import { creditBourse, partyMoneyTotal } from '../../../src/noyau/bourseFlow';
+import { partyMoneyTotal } from '../../../src/noyau/bourseFlow';
+import { verserEnBourse } from '../../../src/noyau/bourse.testkit';
 import { toBrass } from '../../../src/noyau/index';
 import { billetApresDepart, offreDePassage } from '../../../src/noyau/billetFlow';
-import { cleDeBillet, parseProject, ProjetRefuse, type ProjectDoc } from '../../../src/noyau/worldMap';
+import { cleDeBillet } from '../../../src/noyau/worldMap';
+import type { ProjectDoc } from '../../../src/noyau/documentDeProjet';
 import { pnjAuPreset } from '../../../src/noyau/monde/sceneNpc';
 import { draineCascade } from '../../../src/noyau/cascade.testkit';
 import { etapeDuGenre } from '../../../src/noyau/cargaison.testkit';
 import { presetDuNarratif } from '../../../src/noyau/monde/resolveursDuNarratif';
 import { lieuDeTest } from '../../../src/engine/lieuDeTest.testkit';
-import { devisDeTrajet } from '../../../src/noyau/travelFlow';
 import { nomDe } from '../../../src/engine/nom';
 import { membreParId, positionDuGroupe } from '../../../src/noyau/compagnies';
 import { sourceSansDe } from '../../../src/noyau/rollSeam';
@@ -56,8 +59,8 @@ const BOURSE_DE_FIXTURE = { gold: 0, silver: 3, brass: 4 };
 function aBord(): void {
   const groupe = groupeVitrineDeScenario(idsDeTest);
   banc.setState({ party: groupe });
-  expect(poserLaCampagne(banc.getState, campagneDuJeu(diligenceCampaign), paquet.scenes[0].id)).toBeNull();
-  for (const h of groupe) creditBourse(get, banc.setState, h.id, BOURSE_DE_FIXTURE);
+  expect(poserLaCampagneLivree(banc.getState, diligenceCampaign, paquet.scenes[0].id)).toBeNull();
+  for (const h of groupe) verserEnBourse(get, banc.setState, h.id, BOURSE_DE_FIXTURE);
   get().fenetreValider('ouverture');
   banc.setState({ flags: { ...get().flags, 'edo-ch1-depart': true } });
 }
@@ -279,49 +282,46 @@ describe('(e) tronçon sans billet d’auteur : tarif au km (LDB 51 l.178)', () 
 });
 
 describe('(f) validation du billet au chargement', () => {
-  const doc = (): ProjectDoc => paquetDisqueDuJeu(diligenceCampaign) as unknown as ProjectDoc;
+  const doc = () => carteDuPaquet(diligenceCampaign);
   const billet = (d: ProjectDoc) => d.worldMap!.routes.find((r) => r.id === T1)!.billets!.diligence!;
-  const refus = (d: ProjectDoc): string => {
-    try { parseProject(d); return ''; } catch (e) { if (e instanceof ProjetRefuse) return e.message; throw e; }
-  };
 
-  it('le paquet committé passe la porte', () => {
-    expect(refus(doc())).toBe('');
+  it('la carte du paquet commité passe la porte', () => {
+    expect(refusDeLaPorte(doc())).toBe('');
   });
   it('une suite NON contiguë est refusée', () => {
     const d = doc();
     billet(d).suite = [T3];
-    expect(refus(d)).toMatch(/pas contiguë/);
+    expect(refusDeLaPorte(d)).toMatch(/pas contiguë/);
   });
   it('une route que la suite d’un billet couvre déjà, dans le même sens, ne porte pas son propre billet', () => {
     const d = doc();
     const t2 = d.worldMap!.routes.find((r) => r.id === T2)!;
     t2.billets = { diligence: { price: { exterieur: 10 }, maison: 'second billet' } };
-    expect(refus(d)).toMatch(/par deux billets/);
+    expect(refusDeLaPorte(d)).toMatch(/par deux billets/);
     delete t2.from;
     t2.billets.diligence!.depuis = { id: lieuDeTest('auberge-des-sept-rayons') };
-    expect(refus(d), 'le sens inverse est un autre tronçon').toBe('');
+    expect(refusDeLaPorte(d), 'le sens inverse est un autre tronçon').toBe('');
   });
   it('une suite vers une route inconnue est refusée', () => {
     const d = doc();
     billet(d).suite = ['route-fantome'];
-    expect(refus(d)).toMatch(/« route-fantome » est absent du catalogue des routes de la carte/);
+    expect(refusDeLaPorte(d)).toMatch(/« route-fantome » est absent du catalogue des routes de la carte/);
   });
   it('« depuis » exigé sur une route à double sens', () => {
     const d = doc();
     delete d.worldMap!.routes.find((r) => r.id === T1)!.from;
-    expect(refus(d)).toMatch(/double sens/);
+    expect(refusDeLaPorte(d)).toMatch(/double sens/);
     billet(d).depuis = { id: lieuDeTest('la-diligence') };
-    expect(refus(d)).toBe('');
+    expect(refusDeLaPorte(d)).toBe('');
   });
   it('un vendeur qui n’est pas un preset du narratif est refusé', () => {
     const d = doc();
     billet(d).marchandage!.presetId = 'pnj-fantome';
-    expect(refus(d)).toMatch(/preset de PNJ inconnu/);
+    expect(refusDeLaPorte(d)).toMatch(/preset de PNJ inconnu/);
   });
   it('une classe que le véhicule n’a pas est refusée', () => {
     const d = doc();
     billet(d).price = { ...billet(d).price, cabine: 10 };
-    expect(refus(d)).toMatch(/classe « cabine » inconnue/);
+    expect(refusDeLaPorte(d)).toMatch(/classe « cabine » inconnue/);
   });
 });

@@ -24,7 +24,7 @@ import { auServiceOuvert, type CompteDuDomaine, type DomaineEnScene, type Figure
 import { boutonDuNoyau, choix, entite, ligne, puce, type Bouton } from './elements';
 import { figurant } from './figurants';
 import { chantierDebout, figurantsDe, habitants, sousDuLieu } from './lieuTenu';
-import { combattantDeLEcran } from './projection';
+import { combattantDeLEcran } from './figurinesEnVue';
 
 type Partie = Jeu & { readonly catalogue?: Catalogue };
 type Ville = NonNullable<ReturnType<typeof villeEnVue>>;

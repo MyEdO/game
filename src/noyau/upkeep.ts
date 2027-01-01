@@ -47,7 +47,7 @@ import { MINUTES_PER_DAY, aubeApresNuits, dayIndex } from '../engine/clock';
 import type { Combatant } from '../engine/types';
 import { lieuALaBorne } from './lieuDeLaReserve';
 import { dater, debiterLesCarnets, paieLaNote, persister } from './entretien/carnets';
-import { contagionsDesCouchages, etapesDuCamp } from './restFlow';
+import { contagionsDesCouchages } from './ouvertureDuRepos';
 import { type LigneDEntretien, ecrireLesLignes, lignesDEntretien } from './entretien/lignes';
 import { nuitDuDormeur } from '../engine/rest';
 import { differe } from './entretien/tests';
@@ -67,7 +67,8 @@ import type { fichesGardees } from './monde/sceneNpc';
 import type { Applique } from '../engine/faits';
 import { toBrass } from '../engine/money';
 import { garderSousLeursScenes, purgeClockEffects, reprendreLesDissipations } from './entretien/horloge';
-import { reposerLesBlesses, tickCampaignVesselWeek } from './shipCrew';
+import { reposerLesBlesses } from './shipCrew';
+import { tickCampaignVesselWeek } from './conseilDeBord';
 import { WORLD_STEP_OWNER } from './pendings/cascade';
 import { reglerLesGages } from './gages';
 import { suivreLesAffiches } from './recrutement';
@@ -82,6 +83,7 @@ import { compteOuvert, compterLaDepense, trainDeVieCompte } from '../engine/trai
 import { eprouverLaRegion } from './maladiesDeRegion';
 import { EVT, bus } from './bus';
 import { compagnieParId } from './compagnies';
+import { etapesDuCampDe } from './nuitAuCamp';
 import { estEnMer } from './worldMap';
 
 /** Ce que la nuit qui finit à l'aube du jour `d` fait à chaque dormeur, et le camp de chaque compagnie. LDB 18 l.294 */
@@ -135,7 +137,7 @@ const camper = (ent: Entretien, d: number, aube: number): void => {
       if (campeurs.length) ent.opts.onCamp(campeurs, d);
     } else if (campeurs.length) {
       openSequence(ent.get, ent.set, { title: t('step.campement'), icon: 'repos/campement', purpose: 'upkeep',
-        steps: nightBands(etapesDuCamp(campeurs, { day: d, difficulte: regle('campement-difficulte', ent.cat) }, ent.get(), ent.cat)) });
+        steps: nightBands(etapesDuCampDe(ent.get, compagnie, campeurs, d)) });
     }
   }
 };
@@ -210,7 +212,7 @@ const vivreLeJour = (ent: Entretien, d: number): void => {
  *  nuit payée de sa bourse, sinon il quitte l'établissement (`sejourClos`, MyEdO/game#5906), hors des jours d'une semaine
  *  où il travaille (`Compagnie.travail`), puis les Revenus des semaines travaillées (`payerLeTravail`) ; un membre non logé d'une
  *  compagnie au monde (`compagnieAuMonde`) dort où elle se tient (MyEdO/game#5585), le groupe engagé compris sous un tour
- *  de campagne, hors combat, sa dernière aube dormie posée en `lastNightDay` (MyEdO/game#7163) ; il y campe, les Tests du camp après sa nuit (`etapesDuCamp`,
+ *  de campagne, hors combat, sa dernière aube dormie posée en `lastNightDay` (MyEdO/game#7163) ; il y campe, les Tests du camp après sa nuit (`etapesDuCampDe`,
  *  MyEdO/game#5803, MyEdO/game#6112) : joués d'office dans l'itération de l'aube pour une autre compagnie que celle du groupe, remis à `onCamp` pour
  *  la sienne (MyEdO/game#5859). Les Tests vont à `onDeferTest`, les
  *  Contractions des couchages pris à `onContagion` ; ceux d'un membre hors du groupe s'ouvrent à leur instant (`differe`, `contracte`).

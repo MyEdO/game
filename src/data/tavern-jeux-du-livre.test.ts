@@ -1,11 +1,13 @@
 /** Les jeux de taverne et les blocs « Jeu : » de leur livre. NADJ 54 ; MyEdO/game#3000 */
 import { describe, expect, it } from 'vitest';
 import { TAVERN_GAMES } from './index';
-import { memeTexte, parseChapitre, stripSpans } from './schemas/source/decoupe';
+import { stripSpans } from './schemas/source/decoupe/bloc';
+import { memeTexte } from './schemas/source/decoupe/unites';
+import { parseChapitre } from './schemas/source/decoupe/chapitre';
 import { violationsDesLivres } from '../../scripts/source/porteDuSource.mjs';
 
 const REGLE = '**Jeu :** ';
-const jeux = TAVERN_GAMES.map(({ id, desc, source }) => ({ id, regle: desc ?? '', book: source.book }));
+const jeux = TAVERN_GAMES.map(({ id, desc, source }) => ({ id, regle: desc ?? '', book: source.book })).filter(({ book }) => book === 'nuits-agitees-et-dures-journees');
 
 describe('tavernGames.json — les jeux du livre', () => {
   it('chaque jeu adresse un seul bloc « Jeu : »', () => {

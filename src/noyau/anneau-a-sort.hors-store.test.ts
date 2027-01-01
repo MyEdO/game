@@ -1,5 +1,6 @@
 /** L'objet qui lance son Sort sans Test, anneau, livre ou parchemin impie : son issue à +0 DR, sa recharge, ses Expositions.
  *  ADE II 21 l.416, l.457-465 ; LDB 46 l.104, l.159 ; SHP 06 l.23 ; LRCC 21 l.334, l.342 ; MyEdO/game#742, #5934 */
+import { draineEtapes } from './cascade.testkit';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
@@ -7,30 +8,29 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { DOMAINE_B, SORT_COMMUN } from '../engine/ventsDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { tirerLeSort } from '../engine/lecture';
-import { castTestOf } from '../engine/magic';
+import { castTestOf } from '../engine/testDeMagie';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { nomDe } from '../engine/nom';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { effectiveSpellOf } from './combat/surincantation';
-import { isDispellableCast } from './combat/contreSort';
+import { isDispellableCast } from './combat/dissipation';
+import type { BattleState } from './etatDeBataille';
 import { supportDuSort } from './combat/incantation';
-import type { BattleState } from './etat';
 import { fenetreDIncantation } from './fenetreDIncantation';
 import { gestesDeLObjet } from './gestesDeLObjet';
 import { jetsEnVue } from './jetsEnVue';
-import { emptyScene } from './monde/scene';
 import { sourceDeLaGraine } from './rollSeam';
 import { spawnEnemy } from './monde/spawn';
 import { FLOWS } from './rollFlowSpecs';
 import { fermeturesDuFlux } from './verbesOuverts';
 import { opsAuxDes } from '../engine/opsAuxDes.testkit';
 import { makeRNG } from '../engine/dice';
-import { draineEtapes } from './cascade.testkit';
 import { corruptionDue } from './corruptionDue.testkit';
 import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';
 import { incantationEnCours } from './etapeDIncantation';
+import { emptyScene } from './monde/sceneNeuve';
 
 const LIVRE = { book: 'livre-de-base', page: 1 } as const;
 const NOIR = { ...DOMAINE_B, id: 'domaine-noir-de-test' };

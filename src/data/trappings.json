@@ -3918,7 +3918,7 @@
         "source": {
           "book": "core-rulebook-5e",
           "page": 303,
-          "note": "CRB 086 l.183"
+          "note": "CRB 086 l.183, l.64"
         },
         "qualities": [
           {
@@ -3936,6 +3936,27 @@
         },
         "range": {
           "bf": 1
+        },
+        "derivedWeapon": {
+          "label": "au contact",
+          "type": "melee",
+          "damage": {
+            "aucun": true
+          },
+          "reach": "Courte",
+          "qualities": [
+            {
+              "id": "defensive"
+            },
+            {
+              "id": "immobilisante-fixe",
+              "value": 50
+            }
+          ],
+          "subType": {
+            "id": "base"
+          },
+          "hands": 1
         }
       }
     ]
@@ -4975,7 +4996,7 @@
             "id": "inoffensive"
           }
         ],
-        "availability": null,
+        "availability": "ND",
         "damage": {
           "plusBF": true,
           "flat": 1
@@ -6603,6 +6624,7 @@
         "when": {
           "coeur": "5e"
         },
+        "label": "Coiffe de cuir",
         "source": {
           "book": "core-rulebook-5e",
           "page": 307,
@@ -8314,6 +8336,7 @@
     "container": {
       "capacity": 12
     },
+    "litres": 145,
     "price": {
       "gold": 0,
       "silver": 8,
@@ -8361,7 +8384,8 @@
       ]
     },
     "container": {
-      "capacity": 2
+      "capacity": 2,
+      "porte": "bandouliere"
     },
     "price": {
       "gold": 0,
@@ -8491,6 +8515,7 @@
     "container": {
       "capacity": 1
     },
+    "litres": 4.5,
     "price": {
       "gold": 0,
       "silver": 3,
@@ -8581,6 +8606,7 @@
         }
       ]
     },
+    "litres": 0.5,
     "price": {
       "gold": 0,
       "silver": 5,
@@ -8652,8 +8678,11 @@
       ]
     },
     "container": {
-      "capacity": 6
+      "capacity": 6,
+      "mains": 1,
+      "mainsPlein": 2
     },
+    "maison": "« nécessite une main pour être transporté » (LDB 64 ; CRB 088) : vide, le sac se plie et ne prend aucune main.",
     "price": {
       "gold": 0,
       "silver": 1,
@@ -8700,6 +8729,7 @@
     "container": {
       "capacity": 1
     },
+    "litres": 4.5,
     "price": {
       "gold": 0,
       "silver": 1,
@@ -8758,8 +8788,10 @@
       ]
     },
     "container": {
-      "capacity": 4
+      "capacity": 4,
+      "mains": 1
     },
+    "maison": "« nécessite une main pour être transporté » (LDB 64 ; CRB 088) : vide, le sac se plie et ne prend aucune main.",
     "price": {
       "gold": 0,
       "silver": 1,
@@ -8801,7 +8833,8 @@
       ]
     },
     "container": {
-      "capacity": 4
+      "capacity": 4,
+      "porte": "dos"
     },
     "price": {
       "gold": 0,
@@ -8864,6 +8897,7 @@
     "container": {
       "capacity": 4
     },
+    "litres": 45,
     "price": {
       "gold": 0,
       "silver": 3,
@@ -20252,7 +20286,20 @@
           "page": 315,
           "note": "CRB 098 l.26"
         },
-        "prosthesisTraining": []
+        "prosthesisTraining": [
+          {
+            "px": 100,
+            "reduitDR": 1,
+            "label": "racheter 1 DR de la pénalité"
+          },
+          {
+            "px": 100,
+            "reduitDR": 1,
+            "grants": "all",
+            "label": "retirer la pénalité entière"
+          }
+        ],
+        "maison": "Le livre donne un Désavantage aux Tests à deux mains de qui a perdu une main (CRB 038 l.280), et le crochet y rachète une pénalité de −2 DR (CRB 098 l.26). Lecture : la pénalité de −2 DR remplace le Désavantage tant que le crochet est porté ; rachetée entière, elle rend aussi l’usage des armes à deux mains, dont les Tests sont de ceux « involving two hands »."
       }
     ]
   },
@@ -20341,6 +20388,82 @@
     "price": {
       "gold": 0,
       "silver": 16,
+      "brass": 0
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 308
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 315,
+          "note": "CRB 098 l.22"
+        },
+        "prosthesisTraining": [
+          {
+            "px": 50,
+            "grants": "movement",
+            "label": "récupérer le dernier Point de Mouvement perdu"
+          },
+          {
+            "px": 100,
+            "grants": "all",
+            "label": "réapprendre à utiliser Esquive"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "faux-pied",
+    "type": "trappings",
+    "label": "Faux pied",
+    "accord": "masculin",
+    "prosthesisTraining": [
+      {
+        "px": 100,
+        "grants": "movement",
+        "label": "récupérer le dernier Point de Mouvement perdu"
+      },
+      {
+        "px": 200,
+        "grants": "all",
+        "label": "réapprendre à utiliser Esquive"
+      }
+    ],
+    "categorie": "trapping",
+    "subType": {
+      "id": "protheses"
+    },
+    "enc": 2,
+    "availability": "limitee",
+    "reach": null,
+    "localisation": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "73",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "protheses",
+          "secOcc": 1,
+          "b0": 5,
+          "b1": 5,
+          "sum": "fdfc5bae23febe13"
+        }
+      ]
+    },
+    "price": {
+      "gold": 0,
+      "silver": 8,
       "brass": 0
     },
     "source": {
@@ -20774,6 +20897,7 @@
       "id": "possessions-diverses"
     },
     "enc": 0,
+    "packSize": 12,
     "availability": "commune",
     "reach": null,
     "localisation": null,
@@ -21081,7 +21205,12 @@
       "book": "livre-de-base",
       "page": 308
     },
-    "matiere": "metal"
+    "matiere": "metal",
+    "capabilities": {
+      "accrocheAvec": {
+        "id": "corde"
+      }
+    }
   },
   {
     "id": "clef-des-secrets",
@@ -21148,6 +21277,86 @@
     }
   },
   {
+    "id": "petit-instrument",
+    "type": "trappings",
+    "label": "Petit instrument",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "enc": 0,
+    "availability": "rare",
+    "reach": null,
+    "localisation": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "74",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "possessions-diverses",
+          "secOcc": 1,
+          "b0": 5,
+          "b1": 5,
+          "sum": "d488b7263eff7abb"
+        }
+      ]
+    },
+    "price": {
+      "gold": 1,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 308
+    }
+  },
+  {
+    "id": "grand-instrument",
+    "type": "trappings",
+    "label": "Grand instrument",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "enc": 2,
+    "availability": "rare",
+    "reach": null,
+    "localisation": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "74",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "possessions-diverses",
+          "secOcc": 1,
+          "b0": 5,
+          "b1": 5,
+          "sum": "d488b7263eff7abb"
+        }
+      ]
+    },
+    "price": {
+      "gold": 4,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 308
+    }
+  },
+  {
     "id": "porte-bougie",
     "type": "trappings",
     "label": "Porte-bougie",
@@ -21187,6 +21396,15 @@
     "pa": null,
     "damage": null,
     "qualities": [],
+    "passive": [
+      {
+        "op": "light",
+        "radiusM": 10,
+        "tone": {
+          "id": "chandelle"
+        }
+      }
+    ],
     "descRef": {
       "book": "livre-de-base",
       "ch": "74",
@@ -21209,7 +21427,29 @@
     "source": {
       "book": "livre-de-base",
       "page": 309
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "label": "Lampe Feinkopf",
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 316,
+          "note": "CRB 100 l.26, l.50"
+        },
+        "passive": [
+          {
+            "op": "light",
+            "radiusM": 2,
+            "tone": {
+              "id": "chandelle"
+            }
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "huile-de-lampe",
@@ -21265,6 +21505,7 @@
         "when": {
           "coeur": "5e"
         },
+        "label": "Huile de lampe",
         "source": {
           "book": "core-rulebook-5e",
           "page": 316,
@@ -21297,8 +21538,11 @@
         "tone": {
           "id": "lanterne"
         },
-        "dirigee": true,
-        "abritee": true
+        "abritee": true,
+        "faisceau": {
+          "radiusM": 30,
+          "arcDeg": 90
+        }
       }
     ],
     "descRef": {
@@ -21341,7 +21585,10 @@
             "tone": {
               "id": "lanterne"
             },
-            "dirigee": true
+            "faisceau": {
+              "radiusM": 20,
+              "arcDeg": 90
+            }
           }
         ]
       }
@@ -21517,7 +21764,30 @@
       "subType": {
         "id": "base"
       },
-      "hands": 1
+      "hands": 1,
+      "onHitEffects": [
+        {
+          "trigger": "onCrit",
+          "on": "victime",
+          "coupCritique": true,
+          "flow": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "condition",
+                  "id": {
+                    "id": "en-flammes"
+                  },
+                  "value": 1
+                }
+              ]
+            }
+          }
+        }
+      ]
     },
     "price": {
       "gold": 0,
@@ -21848,7 +22118,7 @@
     "label": "Tente",
     "accord": "feminin",
     "capabilities": {
-      "isShelter": true
+      "placesDAbri": 4
     },
     "categorie": "trapping",
     "subType": {
@@ -21896,6 +22166,126 @@
         },
         "price": {
           "gold": 3,
+          "silver": 0,
+          "brass": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "petite-tente",
+    "type": "trappings",
+    "label": "Petite tente",
+    "accord": "feminin",
+    "capabilities": {
+      "placesDAbri": 2
+    },
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "enc": 1,
+    "availability": "limitee",
+    "reach": null,
+    "localisation": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "74",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "possessions-diverses",
+          "secOcc": 1,
+          "b0": 11,
+          "b1": 11,
+          "sum": "7790c0004908ddd5"
+        }
+      ]
+    },
+    "price": {
+      "gold": 0,
+      "silver": 6,
+      "brass": 0
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 309
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 316,
+          "note": "CRB 100 l.40"
+        },
+        "price": {
+          "gold": 1,
+          "silver": 10,
+          "brass": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "grande-tente",
+    "type": "trappings",
+    "label": "Grande tente",
+    "accord": "feminin",
+    "capabilities": {
+      "placesDAbri": 8
+    },
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "enc": 4,
+    "availability": "limitee",
+    "reach": null,
+    "localisation": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "74",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "possessions-diverses",
+          "secOcc": 1,
+          "b0": 11,
+          "b1": 11,
+          "sum": "7790c0004908ddd5"
+        }
+      ]
+    },
+    "price": {
+      "gold": 1,
+      "silver": 4,
+      "brass": 0
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 309
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 316,
+          "note": "CRB 100 l.40"
+        },
+        "price": {
+          "gold": 6,
           "silver": 0,
           "brass": 0
         }
@@ -24055,6 +24445,9 @@
         "value": 4
       }
     ],
+    "derivedWeapon": {
+      "id": "grande-hache"
+    },
     "descRef": {
       "book": "aux-armes",
       "ch": "62",
@@ -24084,7 +24477,11 @@
     "rangement": {
       "id": "dos"
     },
-    "matiere": "metal"
+    "matiere": "metal",
+    "capabilities": {
+      "dechargeSurMaladresse": "porteur"
+    },
+    "maison": "« Une hache », d’une arme à deux mains, est la Grande hache. La décharge touche le Corps, au DR que donne le chiffre des unités du Test, comme la touche d’un allié (LDB 14 l.30)."
   },
   {
     "id": "hallebarde-arquebuse",
@@ -24118,6 +24515,9 @@
         "value": 4
       }
     ],
+    "derivedWeapon": {
+      "id": "hallebarde"
+    },
     "descRef": {
       "book": "aux-armes",
       "ch": "62",
@@ -24154,7 +24554,11 @@
         "quote": "Hallebarde-arquebuse"
       }
     ],
-    "matiere": "metal"
+    "matiere": "metal",
+    "capabilities": {
+      "dechargeSurMaladresse": "derriere"
+    },
+    "maison": "« Juste derrière » : au contact, à l’opposé du regard. La décharge touche la Localisation du Test, au DR que donne le chiffre de ses unités, comme la touche d’un allié (LDB 14 l.30)."
   },
   {
     "id": "haquebute",
@@ -28859,8 +29263,14 @@
             "mod": -20
           },
           {
-            "op": "narrative",
-            "texte": "Un flacon de bouclier de la forge confère 4 PA contre les Dégâts de feu de toutes sortes, y compris ceux d’origine magique"
+            "op": "mitigateIncoming",
+            "mode": "degats",
+            "amount": 4,
+            "contre": {
+              "types": [
+                "feu"
+              ]
+            }
           }
         ]
       }
@@ -37043,6 +37453,46 @@
                       "etapes": []
                     }
                   }
+                },
+                {
+                  "kind": "si",
+                  "condition": {
+                    "kind": "has",
+                    "who": "target",
+                    "what": "maladie",
+                    "ref": {
+                      "id": "verole-des-goules"
+                    }
+                  },
+                  "alors": {
+                    "kind": "test",
+                    "test": {
+                      "skill": {
+                        "id": "resistance"
+                      },
+                      "difficulty": "accessible",
+                      "label": "Panacea Universalis : Vérole des goules"
+                    },
+                    "reussite": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "cureDisease",
+                            "disease": {
+                              "id": "verole-des-goules"
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "echec": {
+                      "kind": "sequence",
+                      "etapes": []
+                    }
+                  }
                 }
               ]
             }
@@ -37136,6 +37586,34 @@
                     "id": "seconde-vue"
                   }
                 }
+              },
+              {
+                "op": "effetsDeclenches",
+                "effects": [
+                  {
+                    "trigger": "onBruit",
+                    "on": "soi",
+                    "flow": {
+                      "kind": "effet",
+                      "effet": {
+                        "type": "ops",
+                        "on": "target",
+                        "ops": [
+                          {
+                            "op": "effetDurable",
+                            "effet": "repere-au-bruit",
+                            "durationRounds": 1,
+                            "passive": [
+                              {
+                                "op": "revele"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
               }
             ]
           }
@@ -37866,14 +38344,14 @@
                 "bonus": 2
               },
               {
-                "op": "sbBonus",
+                "op": "bonusMod",
+                "characteristic": "force",
                 "amount": 2
               },
               {
-                "op": "mitigateIncoming",
-                "mode": "degats",
-                "amount": 2,
-                "surLeBonusDEndurance": true
+                "op": "bonusMod",
+                "characteristic": "endurance",
+                "amount": 2
               }
             ]
           }
@@ -39964,6 +40442,436 @@
         }
       }
     ],
+    "editionExclusive": true
+  },
+  {
+    "id": "remede-alchimique",
+    "type": "trappings",
+    "label": "Remède alchimique",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "herbes-et-potions"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "localisation": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": null,
+    "specsSource": "remedes",
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 154,
+      "note": "CRB 031 l.54, l.72-83"
+    },
+    "descRef": {
+      "book": "core-rulebook-5e",
+      "ch": "031",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "alchemical-remedies",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "d8704eca177ab7cb"
+        }
+      ]
+    },
+    "maison": "Un an se garde quatre cents jours, l’année impériale (CRB 031 l.54). Aucune table ne donne son prix : il ne s’achète pas, il se prépare. Une dose par jour, comme le remède du commerce (CRB 097 l.37).",
+    "joursDeGarde": 400,
+    "editionExclusive": true,
+    "dose": "jour",
+    "consumable": {
+      "id": "remede-d-herbes"
+    }
+  },
+  {
+    "id": "remede-d-herbes",
+    "type": "trappings",
+    "label": "Remède d’herbes",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "herbes-et-potions"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "localisation": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": null,
+    "specsSource": "remedes",
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 154,
+      "note": "CRB 031 l.50, l.72-83"
+    },
+    "descRef": {
+      "book": "core-rulebook-5e",
+      "ch": "031",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "herbal-remedies",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "02c52d8106ccf8b2"
+        }
+      ]
+    },
+    "maison": "Un mois se garde trente-trois jours, le plus long des mois impériaux (CRB 031 l.50). Aucune table ne donne son prix : il ne s’achète pas, il se prépare. Une dose par jour, comme le remède du commerce (CRB 097 l.37).",
+    "joursDeGarde": 33,
+    "editionExclusive": true,
+    "dose": "jour",
+    "consumable": {
+      "kind": "si",
+      "condition": {
+        "kind": "testReussi"
+      },
+      "alors": {
+        "kind": "si",
+        "condition": {
+          "kind": "any",
+          "of": [
+            {
+              "kind": "testReussi",
+              "critique": true
+            },
+            {
+              "kind": "slThreshold",
+              "op": ">=",
+              "value": 6
+            }
+          ]
+        },
+        "alors": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "ops": [
+              {
+                "op": "suppressSymptom",
+                "symptom": {
+                  "id": "$arg"
+                },
+                "durationDays": {
+                  "bonusOf": "endurance"
+                }
+              }
+            ]
+          }
+        },
+        "sinon": {
+          "kind": "si",
+          "condition": {
+            "kind": "slThreshold",
+            "op": ">=",
+            "value": 1
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "ops": [
+                {
+                  "op": "suppressSymptom",
+                  "symptom": {
+                    "id": "$arg"
+                  },
+                  "durationHours": 24
+                }
+              ]
+            }
+          },
+          "sinon": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "ops": [
+                {
+                  "op": "suppressSymptom",
+                  "symptom": {
+                    "id": "$arg"
+                  },
+                  "durationHours": 24
+                },
+                {
+                  "op": "narrative",
+                  "texte": "The Symptom is alleviated for 24 hours, but the patient suffers an undignified side effect, such as persistent hiccups or having their tongue turn green."
+                }
+              ]
+            }
+          }
+        }
+      },
+      "sinon": {
+        "kind": "si",
+        "condition": {
+          "kind": "any",
+          "of": [
+            {
+              "kind": "maladresse"
+            },
+            {
+              "kind": "slThreshold",
+              "op": "<=",
+              "value": -6
+            }
+          ]
+        },
+        "alors": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "ops": [
+              {
+                "op": "exposeDisease",
+                "disease": {
+                  "id": "courante-galopante"
+                }
+              }
+            ]
+          }
+        },
+        "sinon": {
+          "kind": "si",
+          "condition": {
+            "kind": "slThreshold",
+            "op": ">=",
+            "value": 0
+          },
+          "alors": {
+            "kind": "test",
+            "test": {
+              "skill": {
+                "id": "calme"
+              },
+              "difficulty": "accessible",
+              "label": "Croire au remède"
+            },
+            "reussite": {
+              "kind": "sequence",
+              "etapes": []
+            },
+            "echec": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "ops": [
+                  {
+                    "op": "suppressSymptom",
+                    "symptom": {
+                      "id": "$arg"
+                    },
+                    "durationHours": {
+                      "dice": {
+                        "n": 2,
+                        "sides": 10
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          "sinon": {
+            "kind": "sequence",
+            "etapes": []
+          }
+        }
+      }
+    }
+  },
+  {
+    "id": "ingredients-de-remede",
+    "type": "trappings",
+    "label": "Ingrédients de remède",
+    "accord": "masculinPluriel",
+    "categorie": "trapping",
+    "subType": {
+      "id": "herbes-et-potions"
+    },
+    "enc": 0,
+    "availability": "commune",
+    "reach": null,
+    "localisation": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": null,
+    "specsSource": "remedes",
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 153,
+      "note": "CRB 031 l.37, l.54-64"
+    },
+    "descRef": {
+      "book": "core-rulebook-5e",
+      "ch": "031",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "locating-ingredients",
+          "secOcc": 1,
+          "b0": 2,
+          "b1": 2,
+          "sum": "97df70c2278598d9"
+        }
+      ]
+    },
+    "maison": "Le livre ne dit pas le temps que prend le remède alchimique : quinze minutes, comme celui d’herbes (CRB 031 l.50). Leur Disponibilité, que le livre tait, est celle des remèdes (CRB 097 l.15-17). Un Test raté fait lui aussi une dose, celle que dit la table (CRB 031 l.72-83).",
+    "minutesDUsage": 15,
+    "consumable": {
+      "kind": "si",
+      "condition": {
+        "kind": "skill",
+        "id": "metier",
+        "spec": "apothicaire",
+        "who": "any"
+      },
+      "alors": {
+        "kind": "test",
+        "test": {
+          "skill": {
+            "id": "metier",
+            "spec": "apothicaire"
+          },
+          "argDifficulty": true
+        },
+        "reussite": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "ops": [
+              {
+                "op": "giveTrapping",
+                "objet": {
+                  "id": "remede-alchimique",
+                  "spec": "$arg"
+                },
+                "count": 0,
+                "parDR": {
+                  "every": 1,
+                  "amount": 1
+                }
+              }
+            ]
+          }
+        },
+        "echec": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "ops": [
+              {
+                "op": "giveTrapping",
+                "objet": {
+                  "id": "remede-alchimique",
+                  "spec": "$arg"
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "editionExclusive": true
+  },
+  {
+    "id": "herbes-a-remede",
+    "type": "trappings",
+    "label": "Herbes à remède",
+    "accord": "femininPluriel",
+    "categorie": "trapping",
+    "subType": {
+      "id": "herbes-et-potions"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "localisation": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": null,
+    "specsSource": "remedes",
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 153,
+      "note": "CRB 031 l.33-35, l.50-64"
+    },
+    "descRef": {
+      "book": "core-rulebook-5e",
+      "ch": "031",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "locating-ingredients",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "7f435e7aa3ad93d3"
+        }
+      ]
+    },
+    "maison": "Les herbes se cueillent ou s’achètent au prix de leur recherche (CRB 031 l.35) : l’Activité les réunit, aucun étal ne les vend. Un Test raté fait lui aussi une dose, celle que dit la table (CRB 031 l.72-83).",
+    "minutesDUsage": 15,
+    "consumable": {
+      "kind": "si",
+      "condition": {
+        "kind": "skill",
+        "id": "metier",
+        "spec": "herboriste",
+        "who": "any"
+      },
+      "alors": {
+        "kind": "test",
+        "test": {
+          "skill": {
+            "id": "metier",
+            "spec": "herboriste"
+          },
+          "argDifficulty": true
+        },
+        "reussite": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "ops": [
+              {
+                "op": "giveTrapping",
+                "objet": {
+                  "id": "remede-d-herbes",
+                  "spec": "$arg"
+                }
+              }
+            ]
+          }
+        },
+        "echec": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "ops": [
+              {
+                "op": "giveTrapping",
+                "objet": {
+                  "id": "remede-d-herbes",
+                  "spec": "$arg"
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
     "editionExclusive": true
   },
   {
@@ -60496,6 +61404,364 @@
       "book": "vents-de-la-magie",
       "page": 32,
       "note": "VDM 12 l.321"
+    }
+  },
+  {
+    "id": "schlaff",
+    "type": "trappings",
+    "label": "Schlaff",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "drogues-et-poisons"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "localisation": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": null,
+    "descRef": {
+      "book": "aventures-a-ubersreik-3",
+      "ch": "11",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "schlaff-poisoning",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 3,
+          "sum": "20759eb6ad5faae1"
+        }
+      ]
+    },
+    "source": {
+      "book": "aventures-a-ubersreik-3",
+      "page": 24,
+      "note": "AU3 11 l.189-197"
+    },
+    "consumable": {
+      "kind": "test",
+      "test": {
+        "characteristic": "endurance",
+        "skill": {
+          "id": "resistance"
+        },
+        "difficulty": "difficile",
+        "when": {
+          "kind": "not",
+          "of": {
+            "kind": "has",
+            "who": "target",
+            "what": "immunity",
+            "ref": {
+              "id": "poison"
+            }
+          }
+        },
+        "menace": "poison",
+        "label": "Schlaff"
+      },
+      "reussite": {
+        "kind": "sequence",
+        "etapes": []
+      },
+      "echec": {
+        "kind": "effet",
+        "effet": {
+          "type": "ops",
+          "ops": [
+            {
+              "op": "condition",
+              "id": {
+                "id": "extenue"
+              },
+              "value": 1
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "id": "kurts",
+    "type": "trappings",
+    "label": "Kurts",
+    "accord": "masculin",
+    "categorie": "trapping",
+    "subType": {
+      "id": "drogues-et-poisons"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "localisation": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": null,
+    "descRef": {
+      "book": "nuit-de-sang",
+      "ch": "06",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "kurts",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "3c5a0a1026f41d31"
+        }
+      ]
+    },
+    "source": {
+      "book": "nuit-de-sang",
+      "page": 7,
+      "note": "NDS 06 l.101-105"
+    },
+    "dose": "comptee",
+    "consumable": {
+      "kind": "test",
+      "test": {
+        "characteristic": "endurance",
+        "skill": {
+          "id": "resistance"
+        },
+        "difficulty": "intermediaire",
+        "when": {
+          "kind": "not",
+          "of": {
+            "kind": "has",
+            "who": "target",
+            "what": "immunity",
+            "ref": {
+              "id": "poison"
+            }
+          }
+        },
+        "menace": "poison",
+        "label": "Kurts"
+      },
+      "reussite": {
+        "kind": "si",
+        "condition": {
+          "kind": "compare",
+          "subject": {
+            "who": "target",
+            "dosesDuJour": {
+              "id": "kurts"
+            }
+          },
+          "op": ">=",
+          "value": 2
+        },
+        "alors": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "ops": [
+              {
+                "op": "delayed",
+                "afterMinutes": {
+                  "sum": [
+                    {
+                      "dice": {
+                        "n": 2,
+                        "sides": 10
+                      }
+                    },
+                    {
+                      "bonusOf": "endurance"
+                    }
+                  ]
+                },
+                "forHours": {
+                  "minimum": 1,
+                  "of": {
+                    "sum": [
+                      {
+                        "dice": {
+                          "n": 1,
+                          "sides": 10
+                        }
+                      },
+                      -1,
+                      {
+                        "times": {
+                          "of": {
+                            "dr": true
+                          },
+                          "facteur": -1
+                        }
+                      }
+                    ]
+                  }
+                },
+                "ops": [
+                  {
+                    "op": "condition",
+                    "id": {
+                      "id": "inconscient"
+                    },
+                    "carried": true
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "sinon": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "ops": [
+              {
+                "op": "delayed",
+                "afterMinutes": {
+                  "sum": [
+                    {
+                      "dice": {
+                        "n": 2,
+                        "sides": 10
+                      }
+                    },
+                    {
+                      "bonusOf": "endurance"
+                    }
+                  ]
+                },
+                "forHours": {
+                  "minimum": 1,
+                  "of": {
+                    "sum": [
+                      {
+                        "dice": {
+                          "n": 1,
+                          "sides": 10
+                        }
+                      },
+                      -1,
+                      {
+                        "times": {
+                          "of": {
+                            "dr": true
+                          },
+                          "facteur": -1
+                        }
+                      }
+                    ]
+                  }
+                },
+                "ops": [
+                  {
+                    "op": "condition",
+                    "id": {
+                      "id": "extenue"
+                    },
+                    "value": 1,
+                    "carried": true
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "echec": {
+        "kind": "si",
+        "condition": {
+          "kind": "compare",
+          "subject": {
+            "who": "target",
+            "dosesDuJour": {
+              "id": "kurts"
+            }
+          },
+          "op": ">=",
+          "value": 2
+        },
+        "alors": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "ops": [
+              {
+                "op": "delayed",
+                "afterMinutes": {
+                  "sum": [
+                    {
+                      "dice": {
+                        "n": 2,
+                        "sides": 10
+                      }
+                    },
+                    {
+                      "bonusOf": "endurance"
+                    }
+                  ]
+                },
+                "forHours": {
+                  "dice": {
+                    "n": 1,
+                    "sides": 10
+                  }
+                },
+                "ops": [
+                  {
+                    "op": "condition",
+                    "id": {
+                      "id": "inconscient"
+                    },
+                    "carried": true
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "sinon": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "ops": [
+              {
+                "op": "delayed",
+                "afterMinutes": {
+                  "sum": [
+                    {
+                      "dice": {
+                        "n": 2,
+                        "sides": 10
+                      }
+                    },
+                    {
+                      "bonusOf": "endurance"
+                    }
+                  ]
+                },
+                "forHours": {
+                  "dice": {
+                    "n": 1,
+                    "sides": 10
+                  }
+                },
+                "ops": [
+                  {
+                    "op": "condition",
+                    "id": {
+                      "id": "extenue"
+                    },
+                    "value": 1,
+                    "carried": true
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
     }
   }
 ]

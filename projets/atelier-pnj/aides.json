@@ -28,7 +28,8 @@
           "spec": "lancer"
         },
         {
-          "id": "discretion"
+          "id": "discretion",
+          "choix": true
         }
       ],
       "talents": [
@@ -126,7 +127,9 @@
         },
         {
           "id": "savoir",
-          "spec": "region"
+          "choix": {
+            "groupe": "region"
+          }
         },
         {
           "id": "chevaucher",
@@ -280,7 +283,9 @@
         },
         {
           "id": "savoir",
-          "spec": "region"
+          "choix": {
+            "groupe": "region"
+          }
         }
       ],
       "talents": [
@@ -475,7 +480,8 @@
           "id": "crochetage"
         },
         {
-          "id": "discretion"
+          "id": "discretion",
+          "choix": true
         }
       ],
       "talents": [

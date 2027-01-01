@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { draineCascade, draineEtapes, type PoseDe } from './cascade.testkit';
 import { changerLesZones } from './effets/echeances';
-import { jouerLesFinsDEffet } from './combat/triggeredTest';
+import { jouerLesFinsDEffet } from './combat/testsSubis';
 import { advanceTurn } from './combat/passageDuTour';
 import { applyCast } from './combat/resolutionDuSort';
 import { checkBattleOver } from './combat/finDeCombat';
@@ -16,7 +16,6 @@ import { crochetDeLaFrayeur } from './combat/crochets';
 import { effectiveSpellOf } from './combat/surincantation';
 import { fearedSourcesTowards } from './combat/deplacement';
 import { PASSE } from './laissezPasser.testkit';
-import { emptyScene } from './monde/scene';
 import { sourcePsyAuCombat } from './monde/porteurs';
 import { discTiles } from './monde/zones';
 import { sortDeTest } from './sortDeTest.testkit';
@@ -37,6 +36,8 @@ import { garanti } from '../lib/garanti';
 import { idDEtiquetteDeSort } from '../lib/entityId';
 import type { Coeur } from '../engine/modeleDeProgression';
 import type { Combatant, EffectSource } from '../engine/types';
+import { poserLInventaire } from '../engine/items/pose';
+import { emptyScene } from './monde/sceneNeuve';
 
 const peur = (indice: number) => ({ kind: 'effet', effet: { type: 'ops', on: 'target', ops: [opPsy.pose('peur', { indice })] } });
 /** VDM 51 l.136 */
@@ -168,7 +169,7 @@ describe('un Sort qui provoque la Peur en est la source, pas son lanceur (VDM 51
     combat('4e');
     lancer(['cible'], 0, { id: CENDRE.id });
     const lignes = g().battle!.log.map((l) => redigerLEntree(l.entree) ?? '');
-    const rangs = [/lance Cendre/, /subit 5 Blessures/, /Cible — Peur/].map((motif) => lignes.findIndex((l) => motif.test(l)));
+    const rangs = [/lance Cendre/, /subit 5 Blessures/, /Cible subit Peur/].map((motif) => lignes.findIndex((l) => motif.test(l)));
     expect(rangs, lignes.join('\n')).toEqual([...rangs].sort((a, b) => a - b));
     expect(rangs).not.toContain(-1);
   });
@@ -304,7 +305,7 @@ describe('la Peur d’un Sort se tient au milieu de sa zone, et finit avec elle 
     const parRound: [number, number][] = [];
     jouerJusquAu(3, (round) => parRound.push([round, peurs().length]));
     expect(parRound).toEqual([[2, 0], [3, 0]]);
-    expect(journal().filter((l) => /Peur.*Hantise/.test(l) && !/Cible — Peur/.test(l))).toHaveLength(1);
+    expect(journal().filter((l) => /Peur.*Hantise/.test(l) && !/Cible subit Peur/.test(l))).toHaveLength(1);
   });
 });
 
@@ -341,7 +342,7 @@ describe('qui voit la zone d’un Sort qui provoque la Peur l’éprouve à la f
     const parRound: number[][] = [];
     jouerJusquAu(5, () => parRound.push(peurs().map(([, , indice]) => indice as number)));
     expect(parRound).toEqual([[3], [3], [3]]);
-    expect(journal().filter((l) => /Cible — Peur/.test(l))).toHaveLength(1);
+    expect(journal().filter((l) => /Cible subit Peur/.test(l))).toHaveLength(1);
   });
 
   it('la Peur surmontée ne revient pas à la vue suivante', () => {
@@ -383,7 +384,7 @@ describe('la cible ne se garde que d’un Sort qui joue quelque chose sur elle a
   const couvrir = (coeur: Coeur, id: string, porte: Partial<Combatant>): [string | undefined, string[]] => {
     combat(coeur, { important: true, ...porte });
     const obsidienne = porte.fate ? [] : [{ ...itemFromTrappingById('pierre-d-obsidienne', idsDeTest, undefined, undefined, g().catalogue)!, equipped: true }];
-    relu('cible').items = obsidienne;
+    poserLInventaire(relu('cible'), obsidienne);
     recomputeLoadout(relu('cible'), g().catalogue);
     const sort = garanti(effectiveSpellOf({ spellId: id }, relu('auteur'), g().catalogue), id, 'sort');
     applyCast(banc.getState, banc.setState, PASSE, relu('auteur'), [relu('cible')], sort, { cast: true, roll: 10, target: 90, sl: drFixe(4), isCritical: false, isFumble: false }, false, undefined,

@@ -1,23 +1,23 @@
 import { describe, it, expect, vi } from 'vitest';
 import { faitsDe } from './faits';
+import { traumaById, dechirureFractureFicheId, consolidateAmputations, applyFractureEnd } from './evolutionDesTraumas';
 import {
-  traumaById,
-  dechirureFractureFicheId,
   echelleDeMouvement,
-  traumaCharPenalties,
-  consolidateAmputations,
   treatTrauma,
   hasTreatableTrauma,
   passiveTestMod,
   avecSequelles,
-  applyFractureEnd,
   type SequelleNeuve,
   skillModSum,
+  prosthesisMoveRestore,
+  volatilsDeCarac,
+  passiveMods,
 } from './trauma';
 import { traumaAuxDes, type Convalescence } from './trauma.testkit';
 import { effectiveChar } from './characteristics';
+import { sansEsquive } from './jambes';
 import { effectiveMovement } from './encumbrance';
-import { defenseValue } from './combat';
+import { defenseValue } from './modeDeCombat';
 import type { Combatant, ItemInstance, Trauma, HitLocation } from './types';
 import { combattantDeTest, blessuresDeBase } from './combattantDeTest.testkit';
 import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -37,7 +37,7 @@ const passifsDuTorse = [demiMouvement, { op: 'charMod', characteristic: 'force',
 const chargeNeutre = catalogueDeTest({
   'encumbranceTiers.json': [{
     id: 'charge-neutre-du-test', type: 'encumbranceTiers', label: 'Charge neutre', source,
-    tier: 0, movePenalty: 0, moveFloor: 0, agilityPenalty: 0, agilityFloor: null, travelFatigue: 0, extenueSupplementaire: 0, immobile: false,
+    tier: 0, movePenalty: 0, moveFloor: 0, agilityPenalty: 0, travelFatigue: 0, extenueSupplementaire: 0, immobile: false,
   }],
 });
 const membreLimite = idDeFixtureSousCatalogue('trauma', 'membre-limite-du-temoin', undefined, chargeNeutre);
@@ -172,6 +172,17 @@ describe('Prothèses — annulation de la séquelle d’amputation de jambe (LDB
     expect(echelleDeMouvement(c, cat).reduit).toBe(1);
     expect(skillModSum(c, { id: 'esquive' }, undefined, cat)).toBe(0); // entraînée → −20 Esquive levé
   });
+  it('une prothèse du seul pied rend le pied, jamais une jambe perdue (LDB 73 l.23 ; CRB 098 l.22)', () => {
+    const duPied = (partieDeJambe: 'pied' | 'jambe'): Trauma => ({ ...legSequela, partieDeJambe, prosthesis: [{ id: 'prothese-a-paliers-du-test', cancels: 'movement', partieDeJambe: 'pied' }] });
+    const reduit = (t: Trauma) => echelleDeMouvement(fullCombatant({ traumas: [t], items: [{ ...item('prothese-a-paliers-du-test'), prosthesisMoveTrained: true }] }), cat).reduit;
+    expect([reduit(duPied('pied')), reduit(duPied('jambe'))]).toEqual([1, 0.5]);
+    const restaure = (t: Trauma) => prosthesisMoveRestore(fullCombatant({ traumas: [t], items: [item('prothese-a-paliers-du-test')] }));
+    expect([restaure(duPied('pied')), restaure(duPied('jambe'))]).toEqual([1, 0]);
+  });
+  it('jambe perdue : plus d’Esquive, sauf prothèse maîtrisée ; pied perdu : l’Esquive reste (LDB 18 l.251-253 ; LDB 73 l.23)', () => {
+    const sans = (partieDeJambe: 'pied' | 'jambe', ...items: ItemInstance[]) => sansEsquive(fullCombatant({ traumas: [{ ...legSequela, partieDeJambe }], items }));
+    expect([sans('pied'), sans('jambe'), sans('jambe', { ...item('prothese-a-paliers-du-test'), prosthesisTrained: true })]).toEqual([false, true, false]);
+  });
   it('prothèse perdue (retirée des items) : la pénalité revient', () => {
     const c = fullCombatant({ traumas: [legSequela], items: [item('objet-etranger-du-test')] });
     expect(echelleDeMouvement(c, cat).reduit).toBe(0.5);
@@ -202,8 +213,8 @@ describe('Prothèses — annulation de la séquelle d’amputation de jambe (LDB
 
   it('Nez doré annule le −20 Sociabilité de l’amputation du nez (charPenalty, LDB 73)', () => {
     const nez: Trauma = { uid: 't1', label: 'Nez amputé', traumaId: 'sequelle-sociale-du-temoin', location: 'tete', ops: [{ op: 'charMod', characteristic: 'sociabilite', mod: -20 }], prosthesis: [{ id: 'prothese-sociale-du-test', cancels: 'all' }] };
-    expect(traumaCharPenalties(fullCombatant({ traumas: [nez], items: [] }), 'sociabilite', cat)).toEqual([-20]);
-    expect(traumaCharPenalties(fullCombatant({ traumas: [nez], items: [item('prothese-sociale-du-test')] }), 'sociabilite', cat)).toEqual([]);
+    expect(volatilsDeCarac(passiveMods(fullCombatant({ traumas: [nez], items: [] }), cat), 'sociabilite', cat).map((p) => p.mod)).toEqual([-20]);
+    expect(volatilsDeCarac(passiveMods(fullCombatant({ traumas: [nez], items: [item('prothese-sociale-du-test')] }), cat), 'sociabilite', cat).map((p) => p.mod)).toEqual([]);
   });
 });
 
@@ -336,7 +347,7 @@ describe('skillModSum — Surdité restreinte aux Tests auditifs (LDB 18 : "Test
   });
   it('pénalité sur les Tests d’Arme, d’Esquive, de Chevaucher et de Perception par la vue, sans toucher la Caractéristique (LDB 18 l.271)', () => {
     const c = fullCombatant({ traumas: avecSequelles([], [traumaById(visionReduite, 'tete', cat)]) });
-    expect(traumaCharPenalties(c, 'capacite-de-combat', cat)).toEqual([]);
+    expect(volatilsDeCarac(passiveMods(c, cat), 'capacite-de-combat', cat).map((p) => p.mod)).toEqual([]);
     expect(passiveTestMod(c, 'capacite-de-combat', {}, cat)).toBe(-11);
     expect(passiveTestMod(c, 'capacite-de-tir', {}, cat)).toBe(-11);
     expect(skillModSum(c, { id: 'esquive' }, undefined, cat)).toBe(-11);

@@ -32,7 +32,8 @@ import {
 import type { OpPassive } from '../../grammaire/mecanique/typesDesOps';
 import { runeSchema } from '../../grammaire/fabrication';
 import { particulariteDeBoissonSchema } from '../../grammaire/boisson';
-import { affinerAvecCatalogues, ref, refs } from '../../grammaire/ref';
+import { ref, refs } from '../../grammaire/ref';
+import { affinerAvecCatalogues } from '../../grammaire/raffinement';
 import { visiereSchema } from '../../grammaire/casque';
 import { diceSpecSchema } from '../../grammaire/valeurs/des';
 import { salveSchema } from '../../grammaire/salve';
@@ -41,7 +42,7 @@ import { entreeDe } from '../../catalogue/catalogue';
 
 export const file = 'qualities.json';
 export const famille = 'entite';
-export const VARIANT_RESOLVED_FIELDS = ['source', 'descRef', 'subType', 'capabilities', 'passive', 'effects'] as const;
+const VARIANT_RESOLVED_FIELDS = ['source', 'descRef', 'subType', 'capabilities', 'passive', 'effects'] as const;
 
 /** LDB 60, LDB 62–63 */
 export const qualityCapabilitiesSchema = nommerChamps(z.strictObject({
@@ -458,4 +459,3 @@ export const schema = doc.schema;
 export const meta = doc.meta;
 
 export const exposition = doc.exposition;
-export const cles = doc.cles;

@@ -13,22 +13,24 @@ import { depuisBase64 } from '../lib/base64';
 import { t } from '../i18n';
 import { combattantEnVue, connaissanceDuGroupe, entiteConnue, nomEnVue, pnjDeSceneEnVue, visionDuMonde } from './visionDuGroupe';
 import { effetsDeLAppel, type Effet } from './effetsDeLAppel';
-import { lumiereDeLaScene } from './lumiereDeLaScene';
 import { computeStateVisible } from './visionState';
 import { computeVisible } from './monde/vision';
-import { coupApplique, type AttackResult } from '../engine/combat';
+import { coupApplique } from '../engine/toucheResolue';
+import { type AttackResult } from '../engine/modeDeCombat';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import type { Combatant, Weapon } from '../engine/types';
-import { emptyScene, type Scene, type SceneEntity } from './monde/scene';
+import { type Scene, type SceneEntity } from './monde/scene';
 import { perimeterWallSegs } from './sceneEdit.testkit';
 import { casesDuDecor } from './monde/decorIndex';
 import { METRES_PER_LEVEL } from './monde/relief';
-import { buildRoofs, shelterField } from './monde/volume/toits';
+import { buildRoofs } from './monde/volume/geometrieDuToit';
+import { shelterField } from './monde/volume/abris';
 import type { Evenement } from './partie/appels';
 import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import type { Jeu } from './etat';
 import { AUCUN_VOYAGE } from './meteoDuLieu.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 let banc: Banc;
 beforeEach(() => {
@@ -267,6 +269,11 @@ describe('effetsDeLAppel — ce que le groupe voit, lu sur l’état d’après 
     expect(effets(marche(SOLDAT, [NON_VUE, VUE_LIBRE, { x: 16, y: 45, z: 0 }]))[0], 'un héros garde tout son chemin').toMatchObject({ cases: [NON_VUE, VUE_LIBRE, { x: 16, y: 45 }] });
   });
 
+  it('sans héros au groupe, un ennemi garde tout son chemin', () => {
+    banc.setState({ party: [] });
+    expect(effets(marche(GOBELIN, [NON_VUE, VUE_LIBRE]))[0]).toMatchObject({ quoi: 'deplacement', cases: [NON_VUE, VUE_LIBRE] });
+  });
+
   it('le chemin d’une grande créature se juge par son corps à chaque case : un ancrage non vu dont l’empreinte l’est se garde', () => {
     const hors = { x: 21, y: 36, z: 0 };
     const [a, b] = [{ x: 21, y: 37, z: 0 }, { x: 22, y: 37, z: 0 }];
@@ -275,28 +282,6 @@ describe('effetsDeLAppel — ce que le groupe voit, lu sur l’état d’après 
     expect([hors, a, b].map((c) => connue(cle(c))), 'témoin : aucun ancrage du chemin n’est vu').not.toContain('visible');
     expect(combattantEnVue(etat(), parId(GOBELIN)), 'témoin : son corps, ancré au bout, est en vue').toBe(true);
     expect(effets(marche(GOBELIN, [hors, a, b]))[0]).toMatchObject({ quoi: 'deplacement', qui: GOBELIN, cases: [{ ...a, metres: 0 }, b] });
-  });
-});
-
-describe('lumiereDeLaScene — les foyers tels que le groupe les voit', () => {
-  const sources = () => lumiereDeLaScene(avecScene(), 'tactique', banc.getState().catalogue).sources;
-  const torche = [{ light: { radiusM: 4 } }] as unknown as Combatant['activeEffects'];
-
-  it('la source portée d’un porteur hors de vue n’est pas servie ; celle d’un héros l’est', () => {
-    poserLesCombattants({ [GOBELIN]: { activeEffects: torche }, [SOLDAT]: { activeEffects: torche } });
-    expect(combattantEnVue(etat(), parId(GOBELIN)), 'témoin : le gobelin éclairé reste hors de vue').toBe(false);
-    expect(sources().map((s) => s.cle).filter((c) => c.startsWith('portee/'))).toEqual([`portee/${SOLDAT}`]);
-  });
-
-  it('une source posée sur une case non vue garde sa lampe, sans flamme ni son ; sur une case vue, les deux', () => {
-    const lampe = (id: string, c: Case): SceneEntity => ({ id, kind: 'prop', pos: { x: c.x, y: c.y }, light: { radiusM: 4 } }) as SceneEntity;
-    const scene = etat().scene!;
-    banc.setState({ scene: { ...scene, entities: [...scene.entities, lampe('lampe-vue', VUE_LIBRE), lampe('lampe-cachee', NON_VUE)] } });
-    const connue = connaissanceDuGroupe(etat());
-    expect([connue(cle(VUE_LIBRE)), connue(cle(NON_VUE))], 'témoin : la case de chaque lampe').toEqual(['visible', 'unknown']);
-    const [vue, cachee] = ['posee/lampe-vue', 'posee/lampe-cachee'].map((k) => sources().find((s) => s.cle === k));
-    expect(vue).toMatchObject({ visuel: 'feu', son: { id: 'crepitement' } });
-    expect(cachee, 'sa lampe, sans flamme ni son').toMatchObject({ x: NON_VUE.x, y: NON_VUE.y, energie: vue!.energie, rayonCases: vue!.rayonCases, visuel: null, son: null });
   });
 });
 
@@ -323,7 +308,7 @@ describe('visionDuMonde — le plan `toit` porte l’état du pied de chaque nap
   /** Les octets du masque, vu depuis `pos` (couche 0), de jour, avec `explored` en mémoire de carte. */
   const octets = (pos: { x: number; y: number }, explored: string[] = []) => {
     const sc = scene();
-    const vision = visionDuMonde({ catalogue: banc.getState().catalogue, scene: sc, battle: null, party: [], partyPos: pos, gameTime: 12 * 60, lightLevel: null, explored: { [sc.id]: explored } } as never);
+    const vision = visionDuMonde({ catalogue: banc.getState().catalogue, scene: sc, battle: null, party: [], facing: {}, partyPos: pos, gameTime: 12 * 60, lightLevel: null, explored: { [sc.id]: explored } } as never);
     const o = depuisBase64(vision.masque);
     return { o, plan: (rang: number, x: number, y: number) => o[(rang * H + y) * W + x] };
   };
@@ -361,8 +346,7 @@ describe('visionDuMonde — le plan `toit` porte l’état du pied de chaque nap
     expect(buildRoofs(sc, undefined, cat)[0]?.cell.z).toBe(1);
     expect(buildRoofs(sc, undefined, sansEtage)[0]?.cell.z).toBe(0);
     const colonne = `${CORPS.x},${CORPS.y}`;
-    expect(shelterField(sc, cat).get(colonne)?.topZ).toBe(1);
-    expect(shelterField(sc, sansEtage).get(colonne)?.topZ).toBe(0);
+    expect(shelterField(sc, cat).get(colonne)!).toBeGreaterThan(shelterField(sc, sansEtage).get(colonne)!);
   });
 
   it('hors d’une nappe, le plan `toit` porte l’état du plan `sol`', () => {
@@ -377,7 +361,7 @@ describe('visionDuMonde — le plan `toit` porte l’état du pied de chaque nap
     const loin = { x: W - 1, y: 0 };
     const sc = scene();
     const nuit = (explored: string[]) => {
-      const vision = visionDuMonde({ scene: sc, battle: null, party: [], partyPos: loin, gameTime: 0, lightLevel: null, explored: { [sc.id]: explored } } as never);
+      const vision = visionDuMonde({ scene: sc, battle: null, party: [], facing: {}, partyPos: loin, gameTime: 0, lightLevel: null, explored: { [sc.id]: explored } } as never);
       return depuisBase64(vision.masque)[(TOIT_Z1 * H + CORPS.y) * W + CORPS.x];
     };
     expect(nuit(['2,4,0'])).toBe(128);

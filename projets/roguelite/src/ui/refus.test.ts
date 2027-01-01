@@ -1,16 +1,18 @@
 // @vitest-environment jsdom
 import { texteDe } from '../../../../src/lib/insecables.testkit';
-import { rendre } from '../../../../hotes/pions/renduDAventure';
+import { mettreEnForme } from '../../../../hotes/kit/survols';
+import { rendre } from '../../../../hotes/ancien/renduDAventure';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { determinationDe, varierLaReserve } from '../../../../src/engine/talentEffects';
 import * as J from '../jeu';
 import { poserLaBourse, poserLesTrophees } from '../jeu/bourse.testkit';
 import { poserLeNiveau } from '../jeu/hameau.testkit';
 import { tombeDeTest } from '../../../../src/engine/combattantDeTest.testkit';
-import { installerLesBulles, texteDeLApercu } from '../../../../hotes/pions/aventure.testkit';
+import { installerLesBulles, texteDeLApercu } from '../../../../hotes/ancien/aventure.testkit';
 import { ecranDuHeros, type Onglet } from './fiche';
 import { ecranDeLExpedition, ecranDuHameau, type ChoixDeSalle } from './lieux';
 import { panneauDeService, type Emplacement, type Service } from './services';
+import { poserLesBlessures } from '../../../../src/engine/characteristics';
 
 beforeAll(installerLesBulles);
 
@@ -81,6 +83,14 @@ function ditAuSurvol(el: HTMLElement): string {
   return texteDe(bulle.hidden ? document.querySelector('.apercu-du-jeu .pied') : bulle) ?? '';
 }
 
+/** La raison `raison` telle que la bulle la montre, ses sommes en pièces. */
+function enPieces(raison: string): string {
+  const el = document.createElement('div');
+  el.textContent = raison;
+  mettreEnForme(el);
+  return texteDe(el)!;
+}
+
 /** Tout ce qu'un écran dit hors de la raison de ses gestes fermés : son texte, ses bulles et ses aperçus. */
 function ditAilleurs(hote: HTMLElement): string[] {
   const bulles = [...hote.querySelectorAll<HTMLElement>(`[data-bulle]:not(${FERMES})`)].map((el) => el.dataset.bulle!);
@@ -111,7 +121,7 @@ describe('chaque geste fermé dit sa raison une fois, au survol', () => {
       const raison = el.dataset.bulle;
       const geste = `${el.className} « ${el.textContent?.trim().slice(0, 40)} »`;
       expect(raison, geste).toBeTruthy();
-      expect(ditAuSurvol(el), geste).toBe(raison);
+      expect(ditAuSurvol(el), geste).toBe(enPieces(raison!));
       expect(ditAilleurs(hote).filter((d) => d.includes(raison!)), `${geste} : « ${raison} » redit`).toEqual([]);
     }
     hote.remove();
@@ -131,7 +141,7 @@ describe('entre deux salles, la Guérison refusée dit la raison du noyau au sur
     expect(survol(`.sacs [data-a="soigneur"][data-id="${soigneur.c.id}"]`)).toBe('Personne à soigner.');
 
     const blesse = groupe.find((h) => h !== soigneur)!;
-    blesse.c.wounds.current = 1;
+    poserLesBlessures(blesse.c, { ...blesse.c.wounds, current: 1 });
     hote.innerHTML = rendre(ecranDeLExpedition(e, '', null, '', { action: 'soigner', soigneur: soigneur.c.id }));
     const refuses = groupe.filter((h) => J.refusDuPatient(soigneur, h, e));
     expect(refuses.map((h) => h.c.id)).toEqual(groupe.filter((h) => h !== blesse).map((h) => h.c.id));

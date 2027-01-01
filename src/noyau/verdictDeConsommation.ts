@@ -2,12 +2,13 @@
  * LE VERDICT D'USAGE d'un consommable : ce qu'il poserait à qui le prend ou le reçoit, sa Dose, la Compétence de sa
  * préparation. PUR : le consommable pris (`utiliserLObjet`) et l'acte de soin `remede` le lisent ; `consumableFlow` le joue.
  */
-import type { RaisonDuRefus } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import type { Combatant, ItemInstance, EffectSource } from '../engine/types';
 import {
   USAGE_D_UNE_QUALITE,
   cleDeDose,
   doseDejaPrise,
+  minutesDeLUsage,
   seDepece,
   usagePayeDuMouvement,
   type PeriodeDeDose,
@@ -24,7 +25,8 @@ import { unitesDeLObjet } from '../engine/items/inventaire';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
-import { evalCondition, type Condition, type ConditionCtx, type FlowTest } from '../engine/flowCore';
+import { evalCondition, type ConditionCtx } from '../engine/conditionsDuFlux';
+import { type Condition, type FlowTest } from '../engine/flowCore';
 import { resoudreFlowTest } from '../engine/decisionDuTest';
 import { conditionCtxDe } from './bourseFlow';
 import { preparationSchema, type PreparationId } from '../data/schemas/grammaire/valeurs/enums';
@@ -122,12 +124,30 @@ function competenceManquante(f: Flow, cc: ConditionCtx): Extract<Condition, { ki
   return f.sinon ? competenceManquante(f.sinon, cc) : f.condition.kind === 'skill' ? f.condition : undefined;
 }
 
-/** Refus d'user de `item` sur `patient`, qui le prend ou le reçoit, dans son usage `vise` : quand il en a déjà pris sa dose dans
+/** Refus d'user de `item` dans son usage `vise`, sinon la première forme de sa fiche : au-delà de ses jours de garde, une forme
+ *  que l'état de son composant ne donne pas, ou qui s'est gardée trop longtemps ; de `item` qu'aucun composant ne date, celle
+ *  qu'aucun Métier ne prépare. ZI 47 l.15-33 ; CRB 031 l.50, l.54 */
+function refusDeLaForme(s: EtatDeConsommation, item: ItemInstance, vise: UsageVise | undefined): RaisonDuRefus | null {
+  const cat = catalogueDu(s);
+  const fiche = ficheDObjetPorte(item, objetDuNarratif(s.campaignNarratif, cat));
+  const seGarde = (jours: number, le: number): boolean => jours * MINUTES_PER_DAY > s.gameTime - le;
+  if (fiche?.joursDeGarde !== undefined && item.preparee && !seGarde(fiche.joursDeGarde, item.preparee.le)) return { motif: 'objetPerime', objet: dataLabel(item.label), jours: fiche.joursDeGarde };
+  const visee = preparationVisee(vise);
+  const forme = visee && formeDePreparation(visee, cat) ? visee : fiche?.preparation;
+  const regle = forme && fiche?.fabrication?.composant ? formeDePreparation(forme, cat) : undefined;
+  if (!forme || !regle) return null;
+  const garde = item.preparee?.etat ? seGarde(regle.jours[item.preparee.etat] ?? 0, item.preparee.le) : regle.voies !== undefined;
+  return garde ? null : { motif: 'preparationPerimee', objet: dataLabel(item.label), preparation: forme };
+}
+
+/** Refus d'user de `item` sur `patient`, qui le prend ou le reçoit, dans son usage `vise` : périmé (`refusDeLaForme`), quand il en a déjà pris sa dose dans
  *  la période en cours (LDB 72 l.22-30), quand la Compétence de sa préparation manque
  *  (`competenceManquante`), quand son Flow ne lui poserait rien (ses conditions jugées sur lui), ou quand
  *  son effet réussi n'aurait rien à lui changer (`reussiteSansObjet`, jugée avant le Test) : l'objet n'est pas
  *  perdu pour rien. LDB 72 l.24 */
 export function refusDUsageSur(s: EtatDeConsommation, patient: Combatant, item: ItemInstance, flow: Flow, vise?: UsageVise): RaisonDuRefus | null {
+  const perime = refusDeLaForme(s, item, vise);
+  if (perime) return perime;
   const dose = doseDe(s, item, vise);
   if (dose && doseDejaPrise(patient, dose.cle, dose.periode, dose.jour)) return { motif: 'doseDejaPrise', qui: nomDe(patient), objet: dataLabel(item.label), periode: dose.periode };
   const competence = competenceManquante(flow, drinkerCtx(s, patient));
@@ -140,27 +160,13 @@ export function refusDUsageSur(s: EtatDeConsommation, patient: Combatant, item: 
   return sansObjet && { motif: 'consommableSansObjet', qui: nomDe(patient), objet: dataLabel(item.label), sansObjet };
 }
 
-/** Refus de prendre `item` dans son usage `vise`, sinon la première forme de sa fiche : une forme que l'état de son
- *  composant ne donne pas, ou qui s'est gardée trop longtemps ; de `item` qu'aucun composant ne date, celle qu'aucun Métier
- *  ne prépare. ZI 47 l.15-33 */
-function refusDeLaForme(s: EtatDeConsommation, item: ItemInstance, vise: UsageVise | undefined): RaisonDuRefus | null {
-  const cat = catalogueDu(s);
-  const fiche = ficheDObjetPorte(item, objetDuNarratif(s.campaignNarratif, cat));
-  const visee = preparationVisee(vise);
-  const forme = visee && formeDePreparation(visee, cat) ? visee : fiche?.preparation;
-  const regle = forme && fiche?.fabrication?.composant ? formeDePreparation(forme, cat) : undefined;
-  if (!forme || !regle) return null;
-  const garde = item.preparee?.etat ? (regle.jours[item.preparee.etat] ?? 0) * MINUTES_PER_DAY > s.gameTime - item.preparee.le : regle.voies !== undefined;
-  return garde ? null : { motif: 'preparationPerimee', objet: dataLabel(item.label), preparation: forme };
-}
-
 /** Le nom de l'usage `vise` de l'objet `item` : sa préparation, ou l'objet dont la pièce récoltée tient lieu (`UsageVise`). */
 export const libelleDeLUsage = (vise: UsageVise, cat: Catalogue): string =>
   preparationVisee(vise) ? libelleDeValeur(preparationSchema, vise) : refLabel('trappings', { id: vise }, undefined, cat);
 
-/** Refus de prendre `item` par son porteur `hero` : hors du jeu (`refusHorsDuJeu`), hors combat son porteur mort ou Inconscient (`refusHorsDAction`), un gibier à dépecer en plein combat (`seDepece`), trop peu de pièces récoltées (`usageBrutDe`),
+/** Refus de prendre `item` par son porteur `hero` : hors du jeu (`refusHorsDuJeu`), hors combat son porteur mort ou Inconscient (`refusHorsDAction`), un gibier à dépecer (`seDepece`) ou un usage de plusieurs minutes (`minutesDeLUsage`) en plein combat, trop peu de pièces récoltées (`usageBrutDe`),
  *  un usage payé du Mouvement (`usagePayeDuMouvement`) hors combat ou sans le Mouvement entier,
- *  un objet ni porté, ni tenu, ni chargé (`refusDUsage`), une préparation périmée (`refusDeLaForme`), ou sans usage sur lui (`refusDUsageSur`). Verdict UNIQUE d'`utiliserLObjet` et de son offre (`gestesDeLObjet`), avant toute consommation. */
+ *  un objet ni porté, ni tenu, ni chargé (`refusDUsage`), périmé ou sans usage sur lui (`refusDUsageSur`). Verdict UNIQUE d'`utiliserLObjet` et de son offre (`gestesDeLObjet`), avant toute consommation. */
 export function refusDeConsommer(s: EtatDeConsommation & Pick<Jeu, 'scene'>, hero: Combatant, item: ItemInstance, flow: Flow, vise?: UsageVise): RaisonDuRefus | null {
   const horsDuJeu = refusHorsDuJeu(s, hero);
   if (horsDuJeu) return horsDuJeu;
@@ -168,6 +174,8 @@ export function refusDeConsommer(s: EtatDeConsommation & Pick<Jeu, 'scene'>, her
   const horsDEtat = s.battle ? null : refusHorsDAction(hero, catalogueDu(s));
   if (horsDEtat) return horsDEtat;
   if (s.battle && seDepece(item, resoudre)) return { motif: 'depecageEnCombat' };
+  const minutes = s.battle ? minutesDeLUsage(item, resoudre) : undefined;
+  if (minutes !== undefined) return { motif: 'usageTropLongEnCombat', objet: dataLabel(item.label), minutes };
   const brut = usageBrutDe(item, catalogueDu(s), vise);
   if (brut && item.spec && unitesDeLObjet(item) < brut.unites) return { motif: 'composantManquant', qui: nomDe(hero), objet: { id: brut.produit }, creatures: [item.spec], unites: brut.unites };
   if (usagePayeDuMouvement(item, resoudre)) {
@@ -177,5 +185,5 @@ export function refusDeConsommer(s: EtatDeConsommation & Pick<Jeu, 'scene'>, her
   const demande = usageDeLObjet(item, resoudre, catalogueDu(s), vise)?.usage.dosesParUsage ?? 1;
   const restent = dosesRestantes(item, resoudre);
   if (restent < demande) return { motif: 'dosesInsuffisantes', objet: dataLabel(item.label), restent, demande };
-  return refusDUsage(hero, item, s.gameTime, resoudre, catalogueDu(s)) ?? refusDeLaForme(s, item, vise) ?? refusDUsageSur(s, hero, item, flow, vise);
+  return refusDUsage(hero, item, s.gameTime, resoudre, catalogueDu(s)) ?? refusDUsageSur(s, hero, item, flow, vise);
 }

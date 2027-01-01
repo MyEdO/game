@@ -18,7 +18,7 @@ import type {
   SorteDeCreation,
 } from '../vueDAtelier';
 import { dessinsSansPartie, installerLaPage } from '../page';
-import type { SourceVivante } from '../ecranDeCombat';
+import type { SourceVivante } from '../figurinesDuCombat';
 import type { PlateauDuProjet } from '../../../src/hote/plateauxDesProjets';
 
 type Scene = PlateauDuProjet['scene'];

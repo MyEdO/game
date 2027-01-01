@@ -15,7 +15,7 @@ import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
 import { composer, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { effetDeclencheHorsSourcesSchema } from '../data/schemas/grammaire/mecanique/usages';
-import { flowSchema, triggeredEffectSchema } from '../data/schemas/grammaire/mecanique/opsRecursives';
+import { flowSchema, triggeredEffectSchema } from '../data/schemas/grammaire/mecanique/declarationsRecursives';
 import { fixtureText } from '../i18n/fixtureText';
 import { garanti } from '../lib/garanti';
 import { DECLENCHEURS_HORS_COMBAT } from '../engine/flowCore';
@@ -25,7 +25,7 @@ import { carryOverState } from '../engine/persistence';
 import { testValueParts } from '../engine/skills';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { herosDeScenario } from '../scenes/test-scenarios/_heros';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { actorIn } from './monde/combatants';
 import type { Combatant } from '../engine/types';
 

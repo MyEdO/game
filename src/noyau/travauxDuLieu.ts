@@ -16,7 +16,7 @@ import { dayIndex } from '../engine/clock';
 import { effectifEnArmes, nombreDHommes, troupesDe } from '../engine/effectifs';
 import { tenantDe } from '../engine/factions';
 import { jaugeDuCatalogue, jaugesDuPorteur, palierDeLaJauge } from '../engine/jauges';
-import { currentSeason } from '../engine/travelStages';
+import { currentSeason } from '../engine/saisons';
 import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
 import { garanti } from '../lib/garanti';
 import { apporterDuFret, ecrireAuLieu } from './etatsDesLieux';

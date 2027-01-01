@@ -7,6 +7,7 @@
 import type { IssuesDuJet } from '../data/schemas/catalogue/enjeux';
 import type { IdDeMotif } from '../data/schemas/motifs';
 import { garanti } from '../lib/garanti';
+import { libelleDeLaValeur } from './proseDeRangee';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import { favorLevelSchema } from '../data/schemas/grammaire/valeurs/recolte';
 import {
@@ -52,10 +53,11 @@ import type {
   SessionDuCompendium,
   UniteDElan,
 } from '../noyau/index';
+import type { Banniere } from './campDuCombattant';
 import { sensDeLaDate } from './ficheDePnj';
 import type { ArgumentDuGeste, GesteDeLaFenetre } from './gestes';
-import type { EtatPourLaProjection } from './projection';
-import type { AnySlot, SaveSlot } from './sauvegardes';
+import type { EtatPourLaProjection } from './formesDeLaProjection';
+import type { AnySlot } from './sauvegardes';
 import { jsonCanonique } from '../lib/jsonCanonique.mjs';
 import { t } from '../i18n';
 import { NOM_DE_VERBE } from './verbes.generated';
@@ -66,6 +68,10 @@ export const TONS_DU_THEME = ['reussite', 'echec', 'alerte'] as const;
 /** Le ton d'un élément : `neutre`, le style propre du contrôle ; une variation du thème (`TONS_DU_THEME`) ; `ferme`, la
  *  valeur lue d'un contrôle refusé, qui se montre fermée avec lui. */
 export type Ton = 'neutre' | (typeof TONS_DU_THEME)[number] | 'ferme';
+
+/** Une chose comptée : son ton, `neutre` pour celle qui reste à prendre ; et, quand la bataille oppose plus de deux camps, le camp
+ *  adverse `sien` qui la tient et l'écu de sa faction. */
+export interface Jeton { ton: Ton; sien?: Banniere['camp']; blason?: Blason }
 
 /** Une ligne de texte. `detail` : ce qu'elle tait, montré à la demande ; `touche` : la touche qu'elle imprime sans la
  *  jouer (la case libre d'un emplacement rapide). */
@@ -83,6 +89,12 @@ export interface Ligne {
   /** Le round, le rang de l'actif dans l'ordre du tour (`null` : avant le premier tour, ou l'actif hors de vue) et le
    *  nombre de tours de l'ordre, que le texte dit ensemble. */
   tour?: { round: number; tour: number | null; tours: number };
+  /** Le compte que le texte dit, un jeton par chose comptée. */
+  jetons?: Jeton[];
+  /** Le jeton du camp adverse que le compte concerne seul. */
+  de?: Jeton;
+  /** Ce qui reste de ce que le texte dit, et qui décroît. */
+  reste?: number;
   /** Le gain que le texte dit dans sa phrase, signé. */
   gain?: string;
   /** L'événement raconté que son texte dit : son titre, le dé qui l'a tiré. */
@@ -90,6 +102,8 @@ export interface Ligne {
   /** Ce que le récit du groupe tait : un fait du tour où ni lui ni son lieu n'ont part, l'ordre qu'il vient de donner, des
    *  tirages, ce qui arrive au membre d'une autre compagnie. MyEdO/game#7827 ; MyEdO/game#7875 */
   horsRecit?: true;
+  /** Le texte est la prose d'un livre ou d'une campagne, en Markdown. #6744 */
+  markdown?: true;
   /** Le code d'une partie en ligne, que le texte dit dans sa phrase. */
   code?: string;
   /** Le joueur d'un siège de la table en ligne, que le texte nomme avec son état. */
@@ -98,6 +112,8 @@ export interface Ligne {
   page?: Entite;
   /** l'entrée du catalogue qu'elle nomme, montrée au survol. */
   apercu?: Apercu;
+  /** L'icône de ce qu'elle nomme. */
+  icone?: string;
 }
 
 /** Un joueur à la table en ligne : son nom, ce qu'il y est (`qualite`), s'il est l'hôte, s'il est celui qui regarde, s'il se reconnecte, les héros
@@ -111,9 +127,9 @@ export const TOUCHES_RAPIDES = ['rapide_1', 'rapide_2', 'rapide_3', 'rapide_4', 
 export type Touche = (typeof TOUCHES_RAPIDES)[number] | 'fin_de_tour';
 
 /** Ce qu'une chose du catalogue montre au survol : son nom, ce qu'elle est, ses faits en ligne (ses chiffres, ses
- *  qualités) ou en table, chacun son nom et sa valeur (`lignes`), le premier paragraphe de son texte au livre (Markdown) et sa source au pied (`apercuDuTerme`,
+ *  qualités) ou en table, chacun son nom et sa valeur (`lignes`), en `perte` ce qui coûte, en `somme` le total, le premier paragraphe de son texte au livre (Markdown) et sa source au pied (`apercuDuTerme`,
  *  `src/hote/ficheDePnj.ts`). */
-export interface Apercu { nom: string; nature?: string; faits?: string; lignes?: readonly { nom: string; valeur: string }[]; texte?: string; pied?: string }
+export interface Apercu { nom: string; nature?: string; faits?: string; lignes?: readonly { nom: string; valeur: string; ton?: 'perte' | 'somme' }[]; texte?: string; pied?: string }
 
 /** Le lieu de la ville où se joue un geste de l'interlude (`Activité`, dépôt, commande), par son id : son nom, son dessin au
  *  registre des icônes, son `rang` parmi les lieux, du haut au bas de la carte, ce qu'on y fait (`quoi` ; absent : le nom de ce qui
@@ -267,30 +283,28 @@ export type GesteDeLaCreation = { geste: 'ouvrir'; args: [heroId?: string, origi
  *  l'exporter en fichier, chacune par l'id de son héros ; choisir un fichier d'export à importer (`importer`). */
 export type GesteDuRoster = { recruter: string } | { retirer: string } | { exporter: string } | { importer: true };
 
-/** Une entrée de l'accueil de l'hôte : le jeu au groupe à composer, son monde à observer sans groupe, les sauvegardes à reprendre, le salon à
+/** Une entrée de l'accueil de l'hôte : le jeu au groupe à composer, son monde à observer sans groupe, sa ville à visiter en 3D, les sauvegardes à reprendre, le salon à
  *  rejoindre, le combat d'un scénario de test, l'atelier, l'éditeur de carte, le Compendium. */
-export type EntreeDeLAccueil = 'jouer' | 'observer' | 'reprendre' | 'salon' | 'combat' | 'atelier' | 'editeur' | 'compendium';
+export type EntreeDeLAccueil = 'jouer' | 'observer' | 'visiter' | 'reprendre' | 'salon' | 'combat' | 'atelier' | 'editeur' | 'compendium';
 
 /** Ce qu'un joueur fait à la table d'une partie en ligne (`table.ts`) : choisir sa faction, ouvrir la fondation des bandes,
  *  revenir à la partie qu'il joue, retoucher sa bande fondée, entrer dans la cité, revoir la carte ou sa bande une fois ses
  *  ordres donnés, ou confier la bande d'un siège à l'ordinateur. */
-export type GesteDeLaTable = 'factions' | 'fonder' | 'reprendre' | 'retoucher' | 'entrer' | 'carte' | 'bande' | 'confier';
+export type GesteDeLaTable = 'factions' | 'semaineZero' | 'fonder' | 'reprendre' | 'retoucher' | 'entrer' | 'carte' | 'bande' | 'confier';
 
 /** L'intention qu'un geste joue : un verbe de la partie et ses arguments, celui d'une offre de l'actif compris
  *  (`Offre.geste`), une suite de verbes
  *  joués l'un après l'autre (un geste d'exploration : marcher jusqu'à une case, puis y agir), la fiche que l'hôte
  *  montre (`null` : aucune), qui ne touche pas la partie, un geste de la création d'un héros (`null` : l'abandonne), un
  *  geste de l'éditeur de carte (`editeur/`), avant toute partie, un geste du Compendium (`compendium.ts`, `null` :
- *  le ferme), l'id du scénario de test à démarrer
- *  (`scenarios.ts`), le groupe composé, l'id de la campagne du jeu à lancer, la partie à quitter, un geste sur le
+ *  le ferme), le groupe composé, l'id de la campagne du jeu à lancer, la partie à quitter, un geste sur le
  *  roster de l'hôte, le cœur de règles sous lequel rouvrir la partie neuve (`groupe.ts`), la faction pour
- *  laquelle la rouvrir (`groupe.ts`), le panneau des sauvegardes à ouvrir ou à fermer, l'emplacement à charger ou celui
- *  où sauvegarder (`sauvegardes.ts`), le panneau des réglages à ouvrir ou à fermer (`reglages.ts`), l'entrée de
+ *  laquelle la rouvrir (`groupe.ts`), l'emplacement à charger (`sauvegardes.ts`), le panneau des réglages à ouvrir ou à fermer (`reglages.ts`), l'entrée de
  *  l'accueil à suivre (`accueil.ts`), le panneau du salon à ouvrir ou à fermer, le salon à quitter (`salon.ts`), un geste à la
  *  table d'une partie en ligne et le siège qu'il vise, qui prend la suite du groupe anéanti (`heritier`, vrai : en reprenant ce que sa
  *  compagnie tenait), le combat
  *  rejoué hors de la partie à fermer, que l'hôte qui le rejoue ferme (`recitDeLIssue`), le combat fini à rejouer (`offreDeRejouer`). */
-export type Jeu = Appel | { suite: Appel[] } | { fiche: FicheOuverte | null } | { creation: GesteDeLaCreation | null } | { edition: GesteDEdition } | { compendium: GesteDuCompendium | null } | { scenario: string } | { lancer: string } | { quitter: true } | { roster: GesteDuRoster } | { coeur: Coeur } | { faction: string } | { sauvegardes: boolean } | { charger: AnySlot } | { sauvegarder: SaveSlot } | { reglages: boolean } | { accueil: EntreeDeLAccueil } | { salon: boolean | 'quitter' } | { table: GesteDeLaTable; siege?: number } | { heritier: boolean } | { finDuCombat: true } | { rejouerLeCombat: true };
+export type Jeu = Appel | { suite: Appel[] } | { fiche: FicheOuverte | null } | { creation: GesteDeLaCreation | null } | { edition: GesteDEdition } | { compendium: GesteDuCompendium | null } | { lancer: string } | { quitter: true } | { roster: GesteDuRoster } | { coeur: Coeur } | { niveau: string } | { faction: string } | { charger: AnySlot } | { reglages: boolean } | { accueil: EntreeDeLAccueil } | { salon: boolean | 'quitter' } | { table: GesteDeLaTable; siege?: number } | { heritier: boolean } | { finDuCombat: true } | { rejouerLeCombat: true };
 
 /**
  * Un geste d'un clic.
@@ -697,7 +711,7 @@ const valeurRecommandee = (g: GesteDeLaFenetre): ValeurDeLArgument | undefined =
  *  geste et la valeur sérialisée, ne dépend pas de son rang ni de son libellé. `focus` : la valeur qui le prend. */
 const valeursDuChoix = (g: GesteDeLaFenetre, a: ArgumentDuGeste, focus?: ValeurDeLArgument): Bouton[] =>
   (a.valeurs ?? []).map((v): Bouton => ({
-    type: 'bouton', id: `${g.cle}/${typeof v.valeur === 'object' && v.valeur !== null ? canoniqueDeLObjet(v.valeur) : jsonCanonique(v.valeur)}`, libelle: v.libelle, jeu: { type: g.verbe, args: argumentsAvec(g, a.nom, v.valeur) },
+    type: 'bouton', id: `${g.cle}/${typeof v.valeur === 'object' && v.valeur !== null ? canoniqueDeLObjet(v.valeur) : jsonCanonique(v.valeur)}`, libelle: libelleDeLaValeur(v), jeu: { type: g.verbe, args: argumentsAvec(g, a.nom, v.valeur) },
     presse: estPressee(a, v.valeur), focus: v === focus, detail: v.detail ?? (v.valeur === true ? a.note : null), touche: null, refus: v.refus ?? g.raison, ...(v.exige ? { exige: v.exige } : {}),
   }));
 
@@ -722,7 +736,7 @@ function saisie(id: string, a: ArgumentDuGeste): Saisie {
   switch (a.saisie) {
     case 'fixe': return { ...base, type: 'fixe', valeur: a.valeur };
     case 'choix':
-    case 'selection': return { ...dite, type: 'saisieChoix', attente: attenteDuChoix(dite.libelle), valeurs: (a.valeurs ?? []).map((v) => ({ libelle: v.libelle, ...(v.detail ? { detail: v.detail } : {}), valeur: v.valeur, presse: estPressee(a, v.valeur), refus: v.refus })) };
+    case 'selection': return { ...dite, type: 'saisieChoix', attente: attenteDuChoix(dite.libelle), valeurs: (a.valeurs ?? []).map((v) => ({ libelle: libelleDeLaValeur(v), ...(v.detail ? { detail: v.detail } : {}), valeur: v.valeur, presse: estPressee(a, v.valeur), refus: v.refus })) };
     case 'nombre': {
       const bornes = a.bornes ? { min: a.bornes.min, max: a.bornes.max, pas: a.bornes.pas ?? 1 } : SANS_BORNE;
       return { ...dite, type: 'saisieNombre', valeur: typeof a.valeur === 'number' ? a.valeur : Math.min(Math.max(0, bornes.min), bornes.max), ...bornes };
@@ -766,3 +780,6 @@ export function elementsDesGestes(gestes: readonly GesteDeLaFenetre[]): (Bouton 
     }
   });
 }
+
+/** Les éléments (ou les rangées) d'une zone, chacun à sa place : son id, unique dans sa zone. */
+export const places = <E extends { id: string }>(zone: readonly E[]): ReadonlyMap<string, E> => new Map(zone.map((e) => [e.id, e]));

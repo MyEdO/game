@@ -1,6 +1,6 @@
 /** Qui mène une barge et qui mène un aéronef : LDB 09 l.569 ; DPG 21 l.31-33 */
 import { describe, expect, it } from 'vitest';
-import { hasBatelier } from './riverVoyageFlow';
+import { hasBatelier } from './etatDeLaDescente';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { LIVRE_DES_COMPETENCES } from '../engine/competencesDeTest.testkit';
 import type { Combatant } from '../engine/types';

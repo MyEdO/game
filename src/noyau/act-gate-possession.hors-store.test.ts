@@ -1,6 +1,6 @@
 /**
  * #1262 V1 lot 1 — POSSESSION du gate d'Action par Round (op `testDAgir`, Racine de mandragore,
- * `LDB 71 l.35`). Sonde B du juge de design : le prédicat du site est `surfaceOf`, jamais `humanControlled`
+ * `LDB 71 l.35`). Sonde B du juge de design : le prédicat du site est `surfaceOf`, jamais `pilotedByHuman`
  * (affordance LOCALE — « qui a la main devant CET écran »). Chez l'hôte, le gate d'un héros possédé par
  * un INVITÉ ouvre sa fenêtre au siège du porteur : aucun d100 jeté en silence, aucun `out.loseMovement`
  * sans fenêtre — la décision « Action OU Mouvement » que le RAW lui laisse reste la sienne.
@@ -14,15 +14,16 @@ import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { fixtureText } from '../i18n/fixtureText';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { initialNet, type BattleState } from './etat';
+import { initialNet } from './etat';
+import { type BattleState } from './etatDeBataille';
 import { resolveActGates } from './combat/turnHooks';
 import { applierDe } from './cascade';
-import { surfaceOf } from './rollSeam';
+import { surfaceOf } from './surfaceDesJets';
 import { modalOwnerOf } from './modalArbiter';
-import { ownsLocal, humanControlled } from './netOwnership';
+import { ownsLocal, pilotedByHuman } from './netOwnership';
 import { seatOwns } from './sieges';
 import { seedBattleRng } from './battleRng';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import type { CascadeStep } from './pendings/cascade';
 import type { Combatant } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
@@ -78,9 +79,9 @@ describe('#1262 — sonde B : le gate d’Action d’un héros d’INVITÉ ne se
     // configuration où ils le font (en solo `ownsLocal` est vrai pour tous, donc ils coïncident).
     expect({
       ownsLocal: ownsLocal(g(), 'H1'),
-      humanControlled: humanControlled(g(), hero),
+      pilotedByHuman: pilotedByHuman(g(), hero),
       surfaceOf: surfaceOf(g, hero.id),
-    }).toEqual({ ownsLocal: false, humanControlled: false, surfaceOf: true });
+    }).toEqual({ ownsLocal: false, pilotedByHuman: false, surfaceOf: true });
 
     resolveActGates(g, banc.setState, hero);
     expect(jets(), 'le dé n’a pas été jeté en silence chez l’hôte').toEqual([]);

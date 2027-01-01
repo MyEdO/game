@@ -1,30 +1,10 @@
 import { avecSigne } from '../lib/avecSigne';
 import { elanFixe } from './elan.testkit';
 import { describe, it, expect } from 'vitest';
-import {
-  resolveMelee,
-  resolveRanged,
-  rangeBandId,
-  rangeBandName,
-  belowMinRangeBand,
-  attackModifiers,
-  hydrateAttackTR,
-  resolveStrayRangedHit,
-  defenseModifiers,
-  rollMeleeDefender,
-  finishMelee,
-  resolveMeleePassive,
-  freeAttackWeapon,
-  composeAttack,
-  compositionDuCoupDansLeDos,
-  rederivePassiveAttack,
-  frozenDifficulty,
-  REDERIVATIONS,
-  attackTestLabel,
-  type ModLine,
-  type RollBreakdown,
-} from './combat';
-import { psychDRAdjust } from './psych/drDuCoup';
+import { resolveMelee, resolveRanged, rangeBandName, belowMinRangeBand, resolveStrayRangedHit } from './toucheResolue';
+import { rangeBandId, attackModifiers, defenseModifiers, composeAttack, frozenDifficulty, REDERIVATIONS, hydrateAttackTR } from './modificateursDAttaque';
+import { rollMeleeDefender, finishMelee, freeAttackWeapon, compositionDuCoupDansLeDos, type ModLine} from './combat';
+import { attackTestLabel, type RollBreakdown } from './modeDeCombat';
 import { evaluateTest, hydrateTR, bumpSL, cibleDuTest, cibleDuJetDeCombat } from './tests';
 import { makeRNG, d100 } from './dice';
 import { desEnSuite, desDe } from './dice.testkit';
@@ -32,12 +12,14 @@ import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeT
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDuBanc } from '../noyau/banc.testkit';
 import { tirDOrigine, drFixe, verdictFixe } from './tests.testkit';
-import { sommeDesModificateursDR, Combatant, Weapon, modificateurDeDifficulte, type QualityInstance } from './types';
+import { Combatant, Weapon, modificateurDeDifficulte, type QualityInstance, sommeDesModificateursDR } from './types';
 import { attaqueNaturelle } from './creatureAttacks';
 import { ligneDeRegle, refDeRegle } from './reglesChiffrees';
 import { ligneDe } from './modLine.testkit';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { blessuresDeBase, blessuresSurLeProfil } from './combattantDeTest.testkit';
+import { resolveMeleePassive, rederivePassiveAttack } from './attaqueSansOpposition';
+import { psychDRAdjust } from './psych/drDuCoup';
 
 
 const cat = catalogueDeTest(livreDe(catalogueDuBanc()));

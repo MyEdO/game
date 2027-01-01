@@ -12,7 +12,8 @@ import type { Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { fermetureDe, type Fermeture } from './monde/decorVise';
-import { defaireLesVerrous, ouvrirLesPortesBaties, setStructureDown, verrouKey, verrousMis, verrouTenteKey, type Scene } from './monde/scene';
+import { defaireLesVerrous, setStructureDown, verrouKey, verrousMis, verrouTenteKey, type Scene } from './monde/scene';
+import { ouvrirLesPortesBaties } from './monde/gestesDePorte';
 import { aCrocheter, rangsDesCles, rangsDuGraveur, serrureDe, type MoyenDOuverture } from './monde/moyensDOuverture';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 
@@ -28,8 +29,11 @@ export function cederALaForce(get: Get, set: Set, cle: string): void {
     : 'batie' in tenu ? ouvrirLesPortesBaties(sans, [tenu.batie]) : sans);
 }
 
-/** La Structure qu'enfonce qui force `tenu` : celle de l'arête, sinon la plus solide de ses serrures. EDO 80 l.11-17 */
+/** Ce qu'enfonce qui force `tenu` : la solidité que porte l'un de ses verrous mis, sinon la Structure de l'arête, sinon la plus
+ *  solide de ses serrures. EDO 80 l.11-17 */
 function solidite(scene: Scene, ferme: Fermeture, cat: Catalogue): { BE: number; B: number } {
+  const dite = verrousMis(scene, ferme.p).find(({ verrou }) => verrou.solidite)?.verrou.solidite;
+  if (dite) return dite;
   const ids = 'arete' in ferme && ferme.arete.structure ? [ferme.arete.structure] : verrousMis(scene, ferme.p).map(({ verrou }) => garanti(serrureDe(verrou, cat).structure, ferme.p.cle, 'Structure de la serrure').id);
   return ids.map((id) => garanti(entreeDe('structures', id, cat), id, 'Structure enfoncée').char).reduce((a, b) => (b.BE + b.B > a.BE + a.B ? b : a));
 }

@@ -13,7 +13,7 @@ import {
   renvoyable,
   type Renvoyable,
 } from '../noyau';
-import { bibliothequeDe, entreeDe } from '../data/schemas/catalogue/catalogue';
+import { documentsDe, entreeDe } from '../data/schemas/catalogue/catalogue';
 import { avecSigne } from '../lib/avecSigne';
 import { valeurOuTiret } from '../lib/valeurOuTiret';
 import type { Apercu, Jeu as JeuDeLHote, Puce } from './elements';
@@ -38,7 +38,7 @@ const faitsDe = (x: CodexItem): string => [
 /** Le terme du Compendium du catalogue `cat` que désigne le renvoi `r` : sa nature (son sous-titre), ses faits, son
  *  texte, sa source ; rien sans renvoi. MyEdO/game#5817 */
 export function termeDuCodex(r: Renvoi | null, cat: Catalogue): Terme | undefined {
-  const x = r ? codexLookupById(r.categorie, r.id, bibliothequeDe(cat), cat) : undefined;
+  const x = r ? codexLookupById(r.categorie, r.id, documentsDe(cat), cat) : undefined;
   const faits = x && faitsDe(x);
   const valeurs = r?.categorie === 'regles' ? (x?.sections ?? []).flatMap((s) => s.rows.flatMap((l) => (l.t === 'kv' ? [{ nom: l.k, valeur: l.v }] : []))) : [];
   return x && { ...(valeurs.length ? { valeurs } : {}), ...(x.sub ? { nature: x.sub } : {}), ...(faits ? { faits } : {}), ...(x.desc ? { texte: x.desc } : {}), ...(x.source ? { source: `${x.source.book}${folioDe(x.source)}` } : {}) };

@@ -12,7 +12,7 @@
 // `execFileSync` de git de `node:child_process`, lus à liaison VIVE : un import nommé ou un espace de
 // noms. Il ne voit ni `execSync`, ni un `spawn` asynchrone, ni une ligne de commande `shell: true`,
 // ni une fonction capturée dans une constante avant le compte. Cela suffit : tout git des portes passe
-// par `lancer` (`gitPorte.mjs`), qui appelle `spawnSync` à liaison vive, et la garde `gitHorsHote`
+// par `lancer` (`git/commande.mjs`), qui appelle `spawnSync` à liaison vive, et la garde `gitHorsHote`
 // attrape le littéral `'git'` lancé hors de l'hôte et du banc.
 import { createRequire, syncBuiltinESMExports } from 'node:module'
 import { execFileSync, spawn, spawnSync } from 'node:child_process'

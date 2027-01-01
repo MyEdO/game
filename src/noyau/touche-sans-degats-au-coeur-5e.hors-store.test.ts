@@ -8,19 +8,20 @@ import { describe, it, expect, afterEach, vi } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
 import { MELEE, donnerUnTourNeuf, reluDans } from './combatDeTest.testkit';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { apprendre, combatDeLElan, herosDeLElan, DUEL_5E, DUEL_4E, catalogueDuDuel, BATTEMENT, DESARMER } from './elanDuDuel.testkit';
 import { advanceTurn } from './combat/passageDuTour';
 import { applyAttackResult } from './combat/toucheDuCoup';
-import { finalizeBattle } from './combat/finDeCombat';
+import { finalizeBattle } from './combat/victoire';
 import { ouvrirLaDefense, idDeLaDefense } from './defenseReactive.testkit';
-import { bestDefenseMode } from './combatManeuvers';
-import { offresDeLActif } from './actionRegistry';
+import { bestDefenseMode } from './combat/choixDeDefense';
+import { offresDeLActif } from './verbesDeLaBarre';
 import { fenetreDeDefense } from './fenetreDeDefense';
 import { jouerLeTourDeLIA } from './ouvertureDuTour.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
 import { battleRng } from './battleRng';
-import { armeDeMainPrincipale, rollMeleeAttacker, type AttackResult, type RollBreakdown } from '../engine/combat';
+import { armeDeMainPrincipale, rollMeleeAttacker } from '../engine/combat';
+import { type AttackResult, type RollBreakdown } from '../engine/modeDeCombat';
 import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { scatter } from '../engine/scatter';
 import { sceneMetresPerTile } from '../geometry/grid';
@@ -41,6 +42,7 @@ import { bouclierDeFixture, qualiteDeFixture, SHIELDSMAN_FX } from '../engine/bo
 import { d100 } from '../engine/dice';
 import { PASSE } from './laissezPasser.testkit';
 import { defenseEnCours } from './combat/oppositionDuCoup';
+import { poserLInventaire } from '../engine/items/pose';
 
 const BOUCLIER = bouclierDeFixture(2);
 
@@ -108,13 +110,13 @@ describe('La touche sans Dégâts au cœur 5e', () => {
     it('touche : sans Dégâts, l’adversaire battu n’oppose plus que l’Esquive, et le mode est consommé', () => {
       const { H: [H], E } = duel(DUEL_5E);
       apprendre(vif(H), BATTEMENT);
-      expect(bestDefenseMode(vif(E), DUEL_5E), 'prémisse : E pare').toBe('parade');
+      expect(bestDefenseMode(vif(E), DUEL_5E, {}), 'prémisse : E pare').toBe('parade');
       banc.getState().basculerLeModeDeTouche('battement');
       const blessures = vif(E).wounds.current;
       frapper(H, E, coup(true));
       expect(vif(E).wounds.current, 'pas de Dégâts').toBe(blessures);
       expect([battu(E), vif(H).modeDeTouche], 'battu, mode consommé').toEqual([true, undefined]);
-      expect(bestDefenseMode(vif(E), DUEL_5E), 'l’Esquive seule').toBe('esquive');
+      expect(bestDefenseMode(vif(E), DUEL_5E, {}), 'l’Esquive seule').toBe('esquive');
     });
 
     it('les Melee Attacks contre l’adversaire battu ont l’Advantage', () => {
@@ -406,10 +408,10 @@ describe('La touche sans Dégâts au cœur 5e', () => {
       placerLAllie(H, A);
       if (port === 'sanglé') {
         const porteur = vif(H);
-        porteur.items = [...(porteur.items ?? []), {
+        poserLInventaire(porteur, [...(porteur.items ?? []), {
           uid: 'bouclier-sangle', kind: 'melee', label: BOUCLIER.label, shield: true, equipped: true, enc: 2,
           qualities: BOUCLIER.qualities, damage: BOUCLIER.damage,
-        }];
+        }]);
         recomputeLoadout(porteur, DUEL_5E);
       }
       const pa = () => LOCALISATIONS_DE_COUP.map((loc) => effectiveArmourAt(vif(A), loc, DUEL_5E));
@@ -554,7 +556,7 @@ describe('La touche sans Dégâts au cœur 5e', () => {
 
     it.each([[false, 'sans le mode'], [true, 'au Désarmement, l’après-coup suspendu par la saisie puis repris']])(
       'une touche malgré la Parade réussie déclenche une fois `onToucheMalgreLaDefense` (%s : %s) (CRB 021 l.522)', (desarme) => {
-        const compteur = { id: 'compteur-de-test', type: 'talents', label: 'Compteur de test', source: { book: 'livre-de-base', page: 1 }, max: 1, test: null, rendu: null,
+        const compteur = { id: 'compteur-de-test', type: 'talents', label: 'Compteur de test', source: { book: 'livre-de-base', page: 1 }, max: 1, rendu: null,
           effects: [{ trigger: 'onToucheMalgreLaDefense', on: 'soi', flow: { kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'corruption', amount: 1 }] } } }] };
         const { H: [H], E } = duel(catalogueDuDuel(DUEL_5E.composition, { talents: [compteur] }));
         apprendre(vif(H), DESARMER);
@@ -660,8 +662,8 @@ describe('La touche sans Dégâts au cœur 5e', () => {
     it.each<[string, string[], Prep | undefined, string[]]>([
       ['le Désarmement contre un héros armé', [DESARMER], undefined, ['desarmement']],
       ['rien contre un héros désarmé', [DESARMER], (H) => { H.weapons = []; }, []],
-      ['rien au Battement en duel, même contre un héros qui pare : la Blessure vaut mieux', [BATTEMENT], (H) => { expect(bestDefenseMode(H, DUEL_5E), 'prémisse : H pare').toBe('parade'); }, []],
-      ['rien au Battement contre un héros qui ne pare pas', [BATTEMENT], (H) => { H.skills = [...H.skills.filter((sk) => sk.id !== 'esquive'), { id: 'esquive', advances: 60, characteristic: 'agilite' }]; expect(bestDefenseMode(H, DUEL_5E), 'prémisse : H esquive').toBe('esquive'); }, []],
+      ['rien au Battement en duel, même contre un héros qui pare : la Blessure vaut mieux', [BATTEMENT], (H) => { expect(bestDefenseMode(H, DUEL_5E, {}), 'prémisse : H pare').toBe('parade'); }, []],
+      ['rien au Battement contre un héros qui ne pare pas', [BATTEMENT], (H) => { H.skills = [...H.skills.filter((sk) => sk.id !== 'esquive'), { id: 'esquive', advances: 60, characteristic: 'agilite' }]; expect(bestDefenseMode(H, DUEL_5E, {}), 'prémisse : H esquive').toBe('esquive'); }, []],
       ['jamais la Repousse', [SHIELDSMAN_FX], (_H, E) => { E.weapons = [MELEE, BOUCLIER]; poserLElan(E, 1); expect(modesOfferts(E), 'prémisse : offerte').toEqual(['repousse']); }, []],
       ['le Désarmement avant le Battement quand les deux s’offrent', [DESARMER, BATTEMENT], (_H, E) => { expect(modesOfferts(E), 'prémisse : les deux offerts').toEqual(['battement', 'desarmement']); }, ['desarmement']],
     ])('%s', (_nom, talents, prep, armes) => {
@@ -675,7 +677,7 @@ describe('La touche sans Dégâts au cœur 5e', () => {
         A.weapons = [{ ...MELEE, damage: { plusBF: true, flat: 9 } }];
         E.weapons = [{ ...MELEE, damage: { plusBF: false, flat: 1 } }];
         setEngaged(A, H);
-        expect(bestDefenseMode(H, DUEL_5E), 'prémisse : H pare').toBe('parade');
+        expect(bestDefenseMode(H, DUEL_5E, {}), 'prémisse : H pare').toBe('parade');
       };
       expect(armesDeLIA([BATTEMENT], prep, [herosDeLElan(), allieAdjacent()])).toEqual([['battement'], 'battement']);
     });

@@ -10,6 +10,7 @@ import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.te
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { unarmedWeapon } from '../engine/items/mainsNues';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { issueDeMarge } from '../engine/issueDeTest';
 import { sortieDeRencontre } from '../engine/persistence';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { TIME_COST } from '../engine/timeCost';
@@ -23,7 +24,7 @@ import { FLOWS } from './rollFlowSpecs';
 import { gestesDeLObjet } from './gestesDeLObjet';
 import { applyAttackResult } from './combat/toucheDuCoup';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
-import type { AttackResult } from '../engine/combat';
+import type { AttackResult } from '../engine/modeDeCombat';
 import { PASSE } from './laissezPasser.testkit';
 
 type Objet = NonNullable<LivreDeTest['trappings.json']>[number];
@@ -168,6 +169,14 @@ describe.each(['4e', '5e'] as const)('le remède administré, cœur %s', (coeur)
     g().ouvrirLaGuerison('al'); remede('f'); jeter(5);
     const effets = (id: string) => (de(id).activeEffects ?? []).filter((e) => e.characteristic === 'dexterite').length;
     expect([effets('al'), effets('doc'), de('al').wounds.current, de('doc').items]).toEqual([1, 0, 6, []]);
+  });
+
+  it.each(['à l’infirmerie', 'en combat'] as const)('%s, deux remèdes d’issues différentes s’offrent tous deux, deux de même issue une seule fois (CRB 031 l.72-83)', (ou) => {
+    const prepare = (uid: string, marge: number): ItemInstance => ({ ...porte(BAUME, uid), preparee: { le: 0, issue: issueDeMarge(marge) } });
+    const groupe = [medecin(prepare('passable', 1), prepare('excellent', 7), prepare('excellent-aussi', 7)), heros('al', { pos: { x: 2, y: 1 }, wounds: blessuresDeBase(12, 5) })];
+    if (ou === 'en combat') { combat(...groupe); g().ouvrirLaGuerison('al'); } else infirmerie(...groupe);
+    remede('passable');
+    expect(fenetreDuSoin(g())!.fourniture!.options.map(({ valeur, refus }) => [valeur, refus])).toEqual([[null, expect.anything()], ['passable', null], ['excellent', null]]);
   });
 
   describe('un objet sans Test de soin, donné à un autre (MSRC 07 l.11)', () => {

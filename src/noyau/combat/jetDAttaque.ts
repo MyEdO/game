@@ -7,22 +7,12 @@ import { voileDuLieu } from '../meteoDuLieu';
 import type { TrappingResolver } from '../../data/schemas/trappings.types';
 import { relanceContre } from '../../engine/activeFlags';
 import { catalogueDu } from '../../engine/catalogueDu';
-import {
-  attaqueDuTest,
-  REDERIVATIONS,
-  jetDAttaque,
-  deAuChoixContre,
-  finishMelee,
-  finishRanged,
-  frozenDifficulty,
-  hydrateAttackTR,
-  paireTenue,
-  rederivePassiveAttack,
-  substitutionJetee,
-  type AttackResult,
-} from '../../engine/combat';
+import { REDERIVATIONS, frozenDifficulty, hydrateAttackTR, paireTenue } from '../../engine/modificateursDAttaque';
+import { jetDAttaque, deAuChoixContre, finishMelee} from '../../engine/combat';
+import { finishRanged } from '../../engine/toucheResolue';
+import { substitutionJetee, type AttackResult } from '../../engine/modeDeCombat';
 import { entreeDeFait } from '../../engine/faits';
-import type { RaisonDuRefus } from '../../engine/journal';
+import type { RaisonDuRefus } from '../../engine/raisonsDuRefus';
 import { nomDe } from '../../engine/nom';
 import { inversionsDeLArme } from '../../engine/qualities/dispatch';
 import { effetAgissant } from '../../engine/suspension';
@@ -32,11 +22,10 @@ import { bestForcedRoll, bumpSL, cibleDe, forcedTR, jeterLeDe, type JetDeTest, t
 import { sommeDesModificateursDR, type Combatant, type Weapon } from '../../engine/types';
 import { sceneMetresPerTile } from '../../geometry/grid';
 import { garanti } from '../../lib/garanti';
-import { defenseDuPilote } from '../airVoyageFlow';
+import { defenseDuPilote } from '../altitudeDuVol';
 import { bus, EVT } from '../bus';
-import { annulerLEtapeCourante } from '../cascade';
+import { annulerLEtapeCourante } from '../piloteDeCascade';
 import { ev, prolonger } from '../combatLog';
-import { bestDefenseMode } from '../combatManeuvers';
 import { attaqueDeLEtape, avecLAttaque } from '../etapeDAttaque';
 import type { Jeu } from '../etat';
 import { malusDeLaLigneDeCombat } from '../ligneDeJet';
@@ -56,6 +45,9 @@ import { plancherOpposeForce, porteeDuCoup } from './oppositionDuCoup';
 import { jeterLAttaqueEnAttente } from './resolution';
 import { bouclierDuBinomeEnDefense } from './surnombre';
 import { clearApproachMoves } from './tourPilote';
+import { rederivePassiveAttack, attaqueDuTest } from '../../engine/attaqueSansOpposition';
+import { placeCombatant } from '../monde/spawn';
+import { bestDefenseMode } from './choixDeDefense';
 
 /** Le jet que joue l'étape d'attaque courante : le cycle de l'attaque, sur l'attaque que l'étape porte (`meta.coup`). Son premier
  *  jet est métier (`lancerLAttaque`), sa clôture celle de l'étape (`jetDAttaque`, `clotureDeLaCascade.ts`). */
@@ -198,7 +190,7 @@ export const fluxDAttaque = (): RollFlowHandlers => makeRollFlow<AttaqueEnCours>
       const battle = get().battle;
       if (pa.result || !battle || !pa.chargeUndo) return;
       const u = pa.chargeUndo;
-      for (const c of battle.combatants) { const p = u.pos[c.id]; if (p) c.pos = { ...p }; } // restaure TOUS (un grand a pu en déplacer d'autres)
+      for (const c of battle.combatants) { const p = u.pos[c.id]; if (p) placeCombatant(c, get().scene, p, get().catalogue, battle); } // restaure TOUS (un grand a pu en déplacer d'autres)
       const attacker = inBattleId(battle, pa.attackerId);
       if (attacker) { attacker.gainedAdvThisRound = u.gainedAdvBefore; attacker.chargedThisTurn = u.chargedBefore; attacker.chargeAvecAvantage = u.avecAvantageBefore; delete attacker.elanDeCharge; attacker.aiming = u.visee; }
       const rendu = attacker && u.advGained ? campSpend(get, attacker, u.advGained) : null; // rend le +1 Avantage de la charge
@@ -245,7 +237,7 @@ export function rederiveAttack(resolveTrapping: TrappingResolver, s: Jeu & Parti
     // Mode et arme de parade viennent du jet du DÉFENSEUR (figés dans son détail), les lignes de contexte de la
     // défense de la résolution (`defenseEnv`) — jamais un défaut forgé.
     // LDB 18 l.30 ; AA 45 l.37
-    const mode = dd.mode ?? bestDefenseMode(target, cat);
+    const mode = dd.mode ?? bestDefenseMode(target, cat, { parryWeapon: r.parryWeapon, vsWeapon: weapon, defenseEnv: p.defenseEnv });
     // La Compétence substituée vient du jet de défense figé. LDB 09 l.207, l.287 ; DPG 28 l.23 ; EW 19 l.116
     const sub = r.opposant !== undefined ? defenseDuPilote({ ...s, catalogue: cat }, garanti(inBattleId(s.battle, r.opposant), r.opposant, 'pilote opposé'), target)
       : dd.competenceSubstituee && substitutionJetee(target, dd.competenceSubstituee, cat);

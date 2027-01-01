@@ -2,11 +2,12 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { checkTriggers } from './effets/declencheurs';
 import { flowFromEffects } from './monde/flow';
-import { emptyScene, type Scene, type Trigger } from './monde/scene';
+import { type Scene, type Trigger } from './monde/scene';
 import { LIVRE_DE_SCENE } from './monde/sceneCatalogue.testkit';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { texteRedige } from '../hote/journal.testkit';
 import { MOIS_DE_FIXTURE } from '../engine/profilsDeVoyageDeTest.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 const cat = catalogueDeTest({
   ...LIVRE_DE_SCENE,
@@ -83,5 +84,19 @@ describe('Trigger.rect.z — étage (#803)', () => {
 
   it('trigger à l’étage 1 + groupe au rez (z absent) → ne se déclenche PAS', () => {
     expect(run(upperTrigger, { x: 2, y: 2 })).not.toContain('ETAGE');
+  });
+});
+
+describe('deux déclencheurs, une page à la fois', () => {
+  const page = (id: string, once: boolean): Trigger => ({ id, rect: { x: 0, y: 0, w: 5, h: 5 }, once, flow: flowFromEffects([{ type: 'startDialogue', dialogue: { id } }]) });
+  const dialogue = (id: string) => ({ id, start: { id: 'n' }, nodes: [{ id: 'n', texte: id, choix: [{ id: 'fin', texte: 'Fin.' }] }] });
+
+  it('le second attend la fin du premier, et s’ouvre au pas suivant', () => {
+    const scene = { ...sceneWith(page('un', true)), triggers: [page('un', true), page('deux', true)], dialogues: [dialogue('un'), dialogue('deux')] } as unknown as Scene;
+    banc.setState({ scene, partyPos: { x: 2, y: 2 }, journal: [], flags: {}, dialogue: null });
+    const pas = () => { checkTriggers(banc.getState, banc.setState); return banc.getState().dialogue?.dialogue.id; };
+    expect(pas()).toBe('un');
+    banc.setState({ dialogue: null }); expect(pas()).toBe('deux');
+    banc.setState({ dialogue: null }); expect(pas()).toBeUndefined();
   });
 });

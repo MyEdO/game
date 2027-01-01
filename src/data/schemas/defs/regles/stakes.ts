@@ -53,7 +53,7 @@ const requisesParDiscriminant = {
 
 /** Champs qu'une variante de `stakes.json` peut republier (`variantOf`), lus sur l'entrée effective du catalogue composé
  *  (`texteDeLEnjeu`). #1816 */
-export const VARIANT_RESOLVED_FIELDS = ['label', 'template', 'form', 'source', 'rule'] as const;
+export const VARIANT_RESOLVED_FIELDS = ['template', 'form', 'source', 'rule'] as const;
 
 const doc = document(
   'stakes',
@@ -129,6 +129,5 @@ const doc = document(
 
 export const schema = doc.schema;
 export const meta = doc.meta;
-export const cles = doc.cles;
 
 export const exposition = doc.exposition;

@@ -2,17 +2,17 @@ import { CADRE, EMPRISE_ENTIERE, libelleDeDistance, formatMoney, humanizeRefus, 
 import type { Catalogue, ExpeditionEnVue, LieuDuPlan, LieuMisEnPage, PlanDeLaCarte, PlanMisEnPage, Jeu, TrajetEnVue } from '../../noyau/index';
 import { pluriel, t } from '../../i18n';
 import { garanti } from '../../lib/garanti';
-import { etiquetteAuNiveau, LARGEUR_DU_PION, marqueAuNiveau, piedsDesPions, resteDuTrajet, teintesDesFactions, teinteDeLEcu } from '../projection';
-import type { Projection } from '../projection';
+import type { Projection } from '../formesDeLaProjection';
 import { domainesDeLaPartie, lignesDesMenaces } from '../domaines';
 import type { DomaineEnVue } from '../domaines';
 import { epreuveDeRoute } from '../fiche';
 import { puce, boutonDeGeste } from '../elements';
 import type { Choix, Element, Entite, Plan, PionDuPlan, PointDuPlan, Ton } from '../elements';
+import { etiquetteAuNiveau, LARGEUR_DU_PION, marqueAuNiveau, piedsDesPions, resteDuTrajet, teintesDesFactions, teinteDeLEcu } from '../pionsDeLaCarte';
 
-/** Le nom du mode `m` d'un trajet, et l'allure de l'attelage qui le fait, la machine qu'on pousse ou le bateau de la compagnie. */
+/** Le nom du mode `m` d'un trajet, et l'allure de l'attelage qui le fait, la machine ou la rame qu'on pousse, ou le bateau de la compagnie. */
 export const nomDuMode = (m: TrajetEnVue['modes'][number]): string => {
-  const allure = m.allure === null ? m.rythme && t('ecran.bien.vapeurForcee') : allureLabel(m.allure);
+  const allure = m.allure === null ? m.rythme && t(m.kmh === null ? 'ecran.carte.rameForcee' : 'ecran.bien.vapeurForcee') : allureLabel(m.allure);
   if (m.aSoi) return t('ecran.carte.aSoi', { mode: m.mode.nom.toLowerCase() });
   return allure ? t('ecran.carte.allure', { mode: m.mode.nom, allure: allure.toLowerCase() }) : m.mode.nom;
 };

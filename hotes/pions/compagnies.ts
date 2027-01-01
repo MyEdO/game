@@ -8,16 +8,11 @@
  */
 import { ecu, poseDeLEmbleme, styleDeLaTeinte, type DessinsDeLaCarte, type MondeAMontrer } from './carte';
 import {
-  HERALDIQUE_DE_LA_CARTE,
-  LARGEUR_DU_PION,
-  piedsDesPions,
-  pointDeLEndroit,
   quandDuMonde,
-  resteDuTrajet,
-  teintesDesFactions,
-} from '../../src/hote/projection';
+} from '../../src/hote/formesDeLaProjection';
 import { pointeDeFleche } from '../kit/elements';
 import { apercuDe, esc, type Apercu } from '../kit/kit';
+import { HERALDIQUE_DE_LA_CARTE, LARGEUR_DU_PION, piedsDesPions, pointDeLEndroit, resteDuTrajet, teintesDesFactions } from '../../src/hote/pionsDeLaCarte';
 
 const { pion: PION } = HERALDIQUE_DE_LA_CARTE;
 

@@ -34,7 +34,7 @@ import type { RefASpecialisation } from '../data/schemas/grammaire/ref';
 import { garanti } from '../lib/garanti';
 import { t } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
-import type { RaisonDuRefus } from './journal';
+import type { RaisonDuRefus } from './raisonsDuRefus';
 import type { Coeur } from './modeleDeProgression';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 
@@ -54,7 +54,8 @@ export function randomSpeciesTable(
     die: deDeLaTableTiree(table),
     entries: table.entries.map(({ id, min, max }) => {
       const race = garanti(entreeDe('species', id, cat), id, 'espèce du Tableau des Races aléatoires').refChar.id;
-      return { min, max, ids: [id, ...especes.filter((s) => s.refChar.id === race && s.id !== id).map((s) => s.id)] };
+      const deLaRace = especes.filter((s) => s.refChar.id === race).map((s) => s.id);
+      return { min, max, ids: [...deLaRace.filter((s) => s === id), ...deLaRace.filter((s) => s !== id)] };
     }),
   };
 }

@@ -1,36 +1,37 @@
 /** Entrée en scène : partie neuve (`lancerLaScene`, `chargerLeProjet`), changement de scène (`quitterLaScene`) et entrée
  *  dans une scène construite en gardant le monde (`entrerDansLaScene`). */
-import { auxBatisDuLieu, registerScene, sceneAuteurDuRegistre, sceneDuRegistre, sceneOuLOnEntre } from './monde/registreDesScenes';
+import { registerScene, sceneAuteurDuRegistre, sceneDuRegistre, sceneOuLOnEntre, auxBatisDuLieu } from './monde/registreDesScenes';
 import { rectJouable, startOf, type Scene } from './monde/scene';
 import type { NarratifBlock } from '../data/schemas/defs-scenes/narratif';
 import { findFreeTile } from './monde/combatGeometry';
 import { spawnFacing } from './monde/exploreNav';
 import { meneurDuMonde, poserCapDuGroupe } from './monde/combatants';
 import { emettreLeDeplacement } from './combatPlacement';
-import { etatInitialDuJeu, type Jeu } from './etat';
+import { type Jeu } from './etat';
 import * as possessionsFlow from './possessionsFlow';
 import { bus, EVT } from './bus';
-import { entreeDeNarration, type RaisonDuRefus } from '../engine/journal';
+import { entreeDeNarration } from '../engine/journal';
+import { type RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { openEncounterPsych } from './encounterPsychFlow';
 import { poserLeGroupe } from './marcheDuGroupe';
 import { jouerFlowEntier } from './effets/marche';
 import { runFlow } from './effets/effets';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
-import type { PendingCascade } from './pendings/cascade';
 import { signalerLesMatieres } from './metauxEtGemmes';
 import { pushReveal } from './effets/journal';
 import { emptyNarratif } from './monde/campaignNarratif';
 import { garanti } from '../lib/garanti';
 import { refuserGeste } from './refusVisible';
-import { reprendreLePilote, suspendActiveCascade, dropSceneEntrySteps, dropBattleSequences, reprendreLaPileALArrivee, resumeSuspendedCascade } from './cascade';
-import { cloreLeCombatQuitte } from './combat/finDeCombat';
+import { reprendreLePilote, reprendreLaPileALArrivee, resumeSuspendedCascade } from './piloteDeCascade';
+import { suspendActiveCascade, dropSceneEntrySteps, dropBattleSequences } from './cascade';
+import { cloreLeCombatQuitte } from './combat/victoire';
 import { emmenerLesInvocations } from './summonFlow';
-import * as partyFlow from './partyFlow';
+import * as compositionDuGroupe from './compositionDuGroupe';
 import { premierJeuDuGroupe } from './succession';
 import { mutationDeLaScene } from './monde/sceneInstance';
 import { sceneApresLeCombat } from './monde/zones';
-import { resetFields } from './stateFields';
+import { resetFields, refermer } from './stateFields';
 import { campaignStart, dayIndex, MINUTES_PER_DAY, minutesUntilNext } from '../engine/clock';
 import { lieuDeLaScene } from './worldMap';
 import { refusDesCompagniesDeDepart } from './tourDeCampagne/departs';
@@ -48,8 +49,10 @@ import { entreDansUnInterieur, eprouverLEntree } from './entree';
 import type { FragmentDeTables } from './tablesPosees';
 import type { Pt } from './monde/path';
 import type { Applique } from '../engine/faits';
+import { etatInitialDuJeu } from './etatInitial';
 import { sansLesGensDuBord } from './voyageEnMer/bord';
 import { estLaSceneDuBord } from './registresDuBord';
+import { confierLaSuite } from './effets/suites';
 
 /** La BORNE hors combat des compteurs de rencontre (`compteursDeRencontreRemis`) : la scène quittée `sceneId` les remet
  *  aux héros du groupe, dont les effets bornés à elle sortent dans `sortis` (`horsDeLaScene`), et aux fiches gardées de ses
@@ -86,7 +89,7 @@ export function instancesALaSortie(instances: Jeu['sceneInstances'], quittee: Je
 function solderAvantLaPremiereScene(get: Get, set: SetDesClesReservees): void {
   if (get().scene) return;
   for (let c = get().pendingCascade; c; c = get().pendingCascade) {
-    set({ pendingCascade: null });
+    set(refermer('pendingCascade'));
     reprendreLePilote(get, set, { ...c, piloteImmediat: {} });
     resumeSuspendedCascade(get, set);
   }
@@ -115,10 +118,8 @@ function arriverEnScene(get: Get, set: Set, neuve: boolean): () => void {
 /** Joue ce que vaut au groupe son arrivée là où il se tient : le Flow `flow`, puis les déclencheurs de sa case. Une séquence
  *  ouverte ou parquée, dont l'accueil de la scène, passe devant : l'arrivée se joue à la clôture de la dernière. */
 export function jouerLArrivee(get: Get, set: Set, flow?: Flow): void {
-  const { pendingCascade, suspendedCascades: [derniere, ...parquees] } = get();
-  const avecLArrivee = (c: PendingCascade): PendingCascade => ({ ...c, apresSequence: [...(c.apresSequence ?? []), { verbe: 'jouerLArrivee', ...(flow ? { flow } : {}) }] });
-  if (derniere) return set({ suspendedCascades: [avecLArrivee(derniere), ...parquees] });
-  if (pendingCascade) return set({ pendingCascade: avecLArrivee(pendingCascade) });
+  const { pendingCascade, suspendedCascades } = get();
+  if (pendingCascade || suspendedCascades.length) return confierLaSuite(set, [{ verbe: 'jouerLArrivee', ...(flow ? { flow } : {}) }]);
   if (!flow) return void poserLeGroupe(get, set, get().partyPos);
   jouerFlowEntier(runFlow(get, set, flow));
   jouerLArrivee(get, set);
@@ -179,7 +180,7 @@ export function creerActionsDEntreeEnScene(get: Get, set: SetDesClesReservees) {
     // meneur à sa chaise au revisit — et l'assise des PNJ authorés, elle, s'y capture normalement.
     const poserLesInvocations = emmenerLesInvocations(get, set);
     const quittee = get().scene;
-    const leaving = partyFlow.releaseHeroSeats(quittee && get().battle ? sceneApresLeCombat(quittee, get().battle, get().gameTime) : quittee);
+    const leaving = compositionDuGroupe.releaseHeroSeats(quittee && get().battle ? sceneApresLeCombat(quittee, get().battle, get().gameTime) : quittee);
     const sceneInstances = instancesALaSortie(get().sceneInstances, leaving, get().worldMap, get().catalogue);
     // Le groupe est passé : l'assise superposée est élaguée au moment même où la scène entre en état
     // (meuble retiré par la mutation, slot disparu du catalogue, emplacement de héros que le groupe

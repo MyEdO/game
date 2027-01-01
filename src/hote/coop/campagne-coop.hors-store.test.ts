@@ -10,10 +10,11 @@ import { ouvrirLeBanc } from '../../noyau/banc.testkit';
 import { appliquerLIntentionDUnSiege } from '../../noyau/intentionsDeSiege';
 import { appliquerLInstantane, instantaneDeLaCoop } from '../../noyau/coop';
 import { tousLesHerosDeScenario } from '../../scenes/test-scenarios/_heros';
-import { etatInitialDuJeu, initialNet, type EtatDeJeu } from '../../noyau/etat';
+import { initialNet, type EtatDeJeu } from '../../noyau/etat';
 import { buildScene } from '../../noyau/mapSpec';
 import { resetSceneRegistry, sceneDuRegistre } from '../../noyau/monde/registreDesScenes';
 import { poserLaCampagne } from '../../noyau/campagne.testkit';
+import { etatInitialDuJeu } from '../../noyau/etatInitial';
 
 const DEPART = buildScene({ id: 'campagne-coop-depart', label: 'Départ', size: [2, 2] });
 const SUITE = buildScene({ id: 'campagne-coop-suite', label: 'Suite', size: [2, 2] });

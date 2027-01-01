@@ -1,11 +1,11 @@
 /** La Défaillance d'un organe pèse sur les seuls Tests de l'organe que nomme la maladie. LRCC 17 l.118-120 ; Lustria 79 l.146-158 ; #5934 */
+import { drPassifs, type EtatTestCtx } from './porteeDUnTest';
 import { describe, expect, it } from 'vitest';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { combattantDeTest } from './combattantDeTest.testkit';
 import { contractDiseaseOnce } from './disease';
 import { deFixe } from './dice.testkit';
 import { auxDes } from './maladie.testkit';
-import { drPassifs, type EtatTestCtx } from './conditions';
 
 const cat = catalogueDuProcessus();
 const dr = (malade: boolean, test: EtatTestCtx) => {

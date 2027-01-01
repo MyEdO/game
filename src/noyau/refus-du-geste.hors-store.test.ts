@@ -18,16 +18,18 @@ import { lancerLeScenario } from './lancementDeScenario';
 import { lancementDuScenario } from '../scenes/test-scenarios/_shared';
 import { testScenarios } from '../scenes/test-scenarios';
 import { advanceTurn } from './combat/passageDuTour';
-import { armeADistanceParDefaut, estVerbeDeLaBarre, etatDeLaBarre, offresDeLActif, refusDuGeste } from './actionRegistry';
+import { armeADistanceParDefaut } from './gestesOfferts';
+import { estVerbeDeLaBarre, offresDeLActif, refusDuGeste } from './verbesDeLaBarre';
+import { etatDeLaBarre } from './actionRegistry';
 import { seedBattleRng } from './battleRng';
 import { mountablesNear } from './mount';
 import { pieceADesamorcer, rechargeDuTour, servablePostes } from './monde/shipPostes';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { waterSprayCandidates } from '../engine/suffocation';
-import { battementFoes, distraireFoes } from './combatManeuvers';
+import { battementFoes, distraireFoes } from './battement';
 import type { Combatant } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
-import type { BattleState } from './etat';
+import type { BattleState } from './etatDeBataille';
 import type { JeuDuNoyau } from './machinerieDuNoyau';
 import type { GesteDuNoyau, VerbesDeLaBarre } from './actionsDuNoyau';
 import type { Scene } from './monde/scene';
@@ -56,7 +58,7 @@ function horsCandidat(a: Combatant, b: BattleState): GesteDuNoyau[] {
   const munition = (a.items ?? []).find((i) => i.kind === 'ammo')?.uid ?? X;
   const gestes: [string, unknown[]][] = [
     ['armerLAttaque', [X]], ['lancerLAttaqueDeZone', [X]], ['rechargerLArme', [X]], ['desarmerLaPiece', [X]], ['approvisionnerLArme', [X]],
-    ['approvisionnerLArme', [munition, X]], ['aspergerDEau', [X]], ['aspergerDEau', [autre]], ['achever', [X]], ['achever', [autre]], ['gagnerLAvantage', [X]],
+    ['approvisionnerLArme', [munition, X]], ['aspergerDEau', [X]], ['aspergerDEau', [autre]], ['secourirUnNoye', [X]], ['achever', [X]], ['achever', [autre]], ['gagnerLAvantage', [X]],
     ['faireUnBattement', [X]], ['tenterDeDistraire', [X]], ['manoeuvrerSurSoi', [X]], ['monterEnSelle', [X]],
     ['servirLePoste', [X]], ['prendreLaStation', [X, 'pont']], ['prendreLaStation', [autre, 'pont']], ['manoeuvrerLeNavire', [autre]],
     ['chanterLaChanson', [autre]], ['chanterLaChanson', [X]],

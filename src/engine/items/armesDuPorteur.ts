@@ -21,9 +21,10 @@ import { messageDApparenceDObjet } from '../../data/schemas/catalogue/apparences
 import type { EntityAppearance } from '../authoringAppearance';
 import { partiePerdue } from '../bras';
 import { brasDeLaMain, LOCALISATIONS_DE_COUP } from '../localisations';
-import { dansLaSousListe } from '../../data/schemas/grammaire/ref';
+import { dansLaSousListe } from '../../data/schemas/grammaire/lectures-d-ids';
 import { INSTANCIABLE_PAR_ID } from '../../data/schemas/grammaire/sousListes';
 import { bouclierSangle, estDefensive, maniementAvecSangle, peutSeSangler } from '../qualities/dispatch';
+import { qualitesDArtisanatDe } from '../qualities/craftEconomy';
 import { attackModesFor } from '../combatFeatures/dispatch';
 import { paDeLaPiece } from '../pieceDArmure';
 import { garanti } from '../../lib/garanti';
@@ -37,8 +38,9 @@ import type { TraitInstance } from '../statEntry';
 import { armeSuspendue } from '../suspension';
 import { armesDuProfil, profilDArmeDuTrait, uidDeLArmeDuTrait } from '../creatureEquip';
 import { synchroniserLesTraitsConferes } from '../traitsConferes';
-import { conditionGating, finDEffet, removeActiveEffects } from '../conditions';
-import type { RaisonDuRefus } from '../journal';
+import { conditionGating } from '../porteeDUnTest';
+import { finDEffet, removeActiveEffects } from '../conditions';
+import type { RaisonDuRefus } from '../raisonsDuRefus';
 import { nomDe } from '../nom';
 import { entreeDeFait } from '../faits';
 import type { Applique, OpAppliquee } from '../faits';
@@ -47,7 +49,7 @@ import { voieSansProtection } from '../advancement';
 import type { InventaireDAuteur } from '../../data/schemas/defs-scenes/scene';
 import type { ContexteDeNaissanceDObjet } from './naissance';
 import { trappingDuCoeurDuCatalogue, deciderALaNaissance, trappingDuCatalogue } from './naissance';
-import { fichePourLeGabarit, gabaritDuCatalogue, instanceDuGabarit, estPorte, gabaritDeLaRef } from './gabarit';
+import { fichePourLeGabarit, gabaritDObjet, gabaritDuCatalogue, instanceDuGabarit, estPorte, gabaritDeLaRef } from './gabarit';
 import type { GabaritDObjet } from './gabarit';
 import { seSuperpose, remplaceLArmure, isCapeItem, isWearable, sePorteAReception } from './port';
 import { estUnGanteletVerrouille, estUneRetenue, RETENUE, roundsDeRetenue } from './retenue';
@@ -66,6 +68,7 @@ import {
   estUnProfilAjoute,
   newLoadoutId,
   PREFIXE_DE_SET,
+  profilDArmeDuGabarit,
 } from './lots';
 import { mannedPosteWeapon } from './postes';
 import { contexteDuPorteur, weaponHands, mainsDuPorteur, maniementDeLaForme, isOffHandEligible } from './maniement';
@@ -115,7 +118,7 @@ export function objetsDeLInventaire(
 }
 
 /** Objets ÉQUIPÉS en conflit de port avec `it` : armure qui ne s'y superpose pas (`seSuperpose`), ou qu'une armure d'une
- *  pièce de l'un remplace chez l'autre, sur ≥1 localisation commune (pas deux justaucorps de cuir l'un sur l'autre), ou autre cape déjà portée. Équiper `it` doit
+ *  pièce de l'un remplace chez l'autre, sur ≥1 localisation commune (pas deux justaucorps de cuir l'un sur l'autre), autre cape déjà portée, ou autre contenant au même endroit du corps. Équiper `it` doit
  *  d'abord les retirer (échange façon jeu vidéo). */
 export function equipConflicts(
   c: Pick<Combatant, 'items'> & Partial<Pick<Combatant, 'loadouts'>>,
@@ -129,6 +132,7 @@ export function equipConflicts(
     );
   }
   if (isCapeItem(it)) return others.filter(isCapeItem);
+  if (it.container?.porte) return others.filter((o) => o.container?.porte === it.container!.porte);
   if (peutSeSangler(it, cat)) return others.filter((o) => peutSeSangler(o, cat));
   if (estUnGanteletVerrouille(it)) {
     const { tenus, portes } = ganteletsAuxMains(c, it, cat);
@@ -218,6 +222,7 @@ export function estUneVraieArme(w: Weapon): boolean {
 const tenueParSaForme = (w: Weapon, cat: Catalogue): boolean =>
   w.trappingId === undefined && w.shape !== undefined && maniementDeLaForme(w.shape.id, cat) === 'lourde2m';
 
+/** Une arme tenue : à sa main, de ses mains. */
 export type ArmeTenue = { arme: Weapon; hand: Main; mains: 1 | 2 };
 
 /** Les armes tenues, chacune à sa main, et le surplus, chacun dans l'ordre relatif de `weapons` : la seule attribution
@@ -386,12 +391,18 @@ export function setCompatibleAvecSangle(
   const sangle = bouclierSangle(c, cat);
   if (!sangle) return true;
   const futur = { ...lo };
-  const porteur = { ...c, loadouts: [futur] };
+  const porteur = { ...c, loadouts: [futur], ...(prise && { items: [...(c.items ?? []).filter((i) => i.uid !== prise.objet.uid), { ...prise.objet }] }) };
   if (prise) {
-    porteur.items = [...(c.items ?? []).filter((i) => i.uid !== prise.objet.uid), { ...prise.objet }];
     loadoutSetSlot(porteur, futur.id, prise.main, prise.objet.uid, cat);
   }
   return maniementAvecSangle({ ...porteur, weapons: armesDuSet(porteur, futur, cat) }, sangle, cat);
+}
+
+/** L'arme que l'objet `i` est aussi (`derivedWeapon`) : son profil propre, ou celui de l'arme du catalogue qu'il vaut. */
+export function armeDeriveeDe(i: Pick<ItemInstance, 'derivedWeapon'>, cat: Catalogue): Weapon | undefined {
+  const { derivedWeapon: derivee } = i;
+  if (!derivee || !('id' in derivee)) return derivee;
+  return profilDArmeDuGabarit(garanti(gabaritDObjet(derivee.id, undefined, undefined, cat), derivee.id, 'arme dérivée du catalogue'), cat);
 }
 
 /** Recalcule armes actives, PA des pièces et des mutations, et encombrement depuis leurs sources. #3684, #3693 */
@@ -427,13 +438,28 @@ export function recomputeLoadout(c: Combatant, cat: Catalogue = catalogueDuProce
   // Le SET ACTIF tient-il une arme ? (mesuré ICI : seules les armes issues des slots main/secondaire comptent —
   // les armes naturelles/dérivées/de poste ajoutées plus bas ne « désarment » ni n'« arment » un set.)
   const setHoldsWeapon = tientUneArme(weapons);
-  for (const w of [...weapons]) weapons.push(...profilsAjoutes(w, cat));
+  const tenues = new Map(weapons.map((w) => [w.uid, w]));
+  for (const w of tenues.values()) weapons.push(...profilsAjoutes(w, cat));
 
   // LDB 73 l.19 ; LDB 60 l.50
   const mainsPerdues = MAINS.filter((m) => c.traumas?.some((t) => t.location === brasDeLaMain(m) && partiePerdue(t, cat) === 'main'));
   for (const i of items) {
-    const dw = i.equipped && !i.destroyed ? i.derivedWeapon : undefined;
+    if (i.destroyed) continue;
+    const tenue = tenues.get(i.uid);
+    const dw = tenue || i.equipped ? armeDeriveeDe(i, cat) : undefined;
     if (!dw) continue;
+    // AA 62 l.11, l.40 ; CRB 086 l.64
+    if (tenue) {
+      weapons.push({
+        ...applyEnchants(dw, i.enchants ?? []),
+        uid: uidDArme(`${i.uid}-arme`, weapons),
+        label: `${tenue.label} (${dw.label})`, hands: tenue.hands, hand: tenue.hand, derivedFromItem: i.uid,
+        qualities: [...dw.qualities, ...qualitesDArtisanatDe(i, cat).map((q) => q.instance)], ...(i.sizeFor ? { sizeFor: i.sizeFor } : {}),
+        ...(i.damageTaken ? { damageTaken: i.damageTaken } : {}),
+        ...(i.trappingId ? { source: { kind: 'objet' as const, id: i.trappingId } } : {}),
+      });
+      continue;
+    }
     const remplacee = i.prosthesisTraining && mainsPerdues.shift();
     const objet: ItemInstance = {
       ...i, ...dw, trappingId: undefined, kind: dw.type, qualities: [...dw.qualities, ...i.qualities],
@@ -555,6 +581,13 @@ export function ensureDefaultLoadout(c: Combatant, cat: Catalogue = catalogueDuP
   }
 }
 
+/** Donne son set à chaque arme de `c` qu'aucun de ses sets ne tient. LDB 14 l.136 */
+export function panoplierChaqueArme(c: Combatant, cat: Catalogue): void {
+  for (const { uid } of c.items ?? []) {
+    if (objetDeSlot(c, uid, cat) && !c.loadouts?.some((set) => set.main === uid || set.secondaire === uid)) c.loadouts = [...c.loadouts ?? [], { id: newLoadoutId(c), main: uid }];
+  }
+}
+
 /** L'inventaire de dotations à compte résolu, sans tirage : une ref `{id}` à stats devient un objet ; son `n`
  *  donne la quantité d'une munition, sinon autant d'objets, comme l'achat (`merchantFlow`). `idNeuf` forge
  *  l'uid de chaque objet (#2907). */
@@ -582,10 +615,9 @@ export function inventaireDesDotations(
     for (let i = 1; i < (n ?? 1); i++) items.push(garanti(objet(), ref.id, 'unité de dotation'));
   }
   // LDB 63 l.58, l.72
-  const holder = { items } as Combatant; // equipConflicts lit c.items (équipés au fil de l'eau)
-  porterLesArmures(holder, items.filter(estUneArmureDuPorteur), cat);
+  porterLesArmures({ items }, items.filter(estUneArmureDuPorteur), cat);
   // LDB 61 l.21
-  for (const it of items) if (it.kind !== 'armor' && sePorteAReception(it) && !equipConflicts(holder, it, cat).length) it.equipped = true;
+  for (const it of items) if (it.kind !== 'armor' && sePorteAReception(it) && !equipConflicts({ items }, it, cat).length) it.equipped = true;
   return items;
 }
 
@@ -599,7 +631,7 @@ function porterLesArmures(tenant: Pick<Combatant, 'items'>, candidates: readonly
  *  fondues dans leur armure d'une pièce (`fondreLesArmures`), et les armures portées reportées (`porterLesArmures`) quand
  *  deux ne se superposent plus. Idempotente ; même référence quand rien ne change. LDB 63 l.58, l.72, l.93-101 ;
  *  ADE3 25 l.52-64 ; ADE3 26 l.5-33 */
-export function armuresSousLesRegles(items: ItemInstance[], cat: Catalogue = catalogueDuProcessus()): ItemInstance[] {
+export function armuresSousLesRegles(items: readonly ItemInstance[], cat: Catalogue = catalogueDuProcessus()): readonly ItemInstance[] {
   const auMonde = objetsAuMonde({ items });
   if (auMonde.length < items.length) {
     const sous = armuresSousLesRegles(auMonde, cat);

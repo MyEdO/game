@@ -7,13 +7,14 @@
  * au repère de la figurine, son point de tête et son sommet (#6433), seule une pièce
  * d'armure couvre des localisations, une tenue habille une carrière et un culte de manière unique (#3456, #5408).
  */
+import { ensembleDe } from '../../catalogue/garde-robe';
 import { describe, expect, it } from 'vitest';
 import { cleDHabille, schema, type HabilleDEnsemble, type TenueId } from './garde-robe';
 import { schema as schemaDesRaces } from './raceAppearance';
 import gardeRobeJson from '../../../garde-robe.json';
 import raceAppearanceJson from '../../../raceAppearance.json';
 import speciesJson from '../../../species.json';
-import { findCoiffureById, findEnsembleParHabille, findPieceById, findTeteById, gardeRobe } from '../../../index';
+import { gardeRobe } from '../../../index';
 import { parserSousCatalogue } from '../../catalogue/references';
 import { catalogueDeTest, type LivreDeTest } from '../../catalogue/catalogueDeTest.testkit';
 import { catalogueDuProcessus } from '../../../catalogueDuProcessus';
@@ -94,11 +95,11 @@ describe('garde-robe.json — têtes, coiffures, emplacements, pièces, ensemble
     expect(cleDHabille({ id: 'plastron', type: 'trapping' })).toBe(cleDHabille(couples[0]));
   });
 
-  it('`findEnsembleParHabille` résout tout ensemble par son `habille`, et rien d’un autre type au même id', () => {
+  it('`ensembleDe` résout tout ensemble par son `habille`, et rien d’un autre type au même id', () => {
     for (const e of gardeRobe) {
-      if (e.kind === 'ensemble') expect(findEnsembleParHabille(e.habille), e.id).toBe(e);
+      if (e.kind === 'ensemble') expect(ensembleDe(e.habille, catalogueDuProcessus()), e.id).toBe(e);
     }
-    expect(findEnsembleParHabille({ id: 'uniforme-de-soldat', type: 'trapping' })).toBeUndefined();
+    expect(ensembleDe({ id: 'uniforme-de-soldat', type: 'trapping' }, catalogueDuProcessus())).toBeUndefined();
   });
 
   it('seule une pièce d’armure couvre des localisations, sans en répéter aucune (#3456)', () => {
@@ -157,7 +158,7 @@ describe('garde-robe.json — têtes, coiffures, emplacements, pièces, ensemble
 
   it('une tête à l’id d’une race de rendu, dessinée, et une coiffure sans dessin parsent', () => {
     const doc = [
-      { id: 'race-de-test', type: 'garde-robe', label: 'Tête de test', kind: 'tete', svg: '<svg viewBox="-20 -30 40 40"></svg>', sommet: -10 },
+      { id: 'race-de-test', type: 'garde-robe', label: 'Tête de test', kind: 'tete', svg: '<svg viewBox="-20 -30 40 40"><path data-visage="oeil" d="M-4,-2h8"/></svg>', sommet: -10 },
       { id: 'coiffure-test', type: 'garde-robe', label: 'Coiffure de test', kind: 'coiffure' },
     ];
     const cat = catalogueDeTest({ 'raceAppearance.json': [
@@ -165,6 +166,11 @@ describe('garde-robe.json — têtes, coiffures, emplacements, pièces, ensemble
     ] });
     const r = parserSousCatalogue(schema, doc, cat);
     expect(r.success, r.success ? '' : r.error.issues.map((i) => i.message).join(' ')).toBe(true);
+  });
+
+  it('une tête vue de face qui ne marque pas ses yeux est refusée (#7981)', () => {
+    const { svg } = gardeRobeJson.find((e) => e.id === 'humain')!;
+    expect(refus(avec('humain', { svg: svg!.replace(/data-visage/g, 'data-autre') }))).toMatch(/« humain » ne marque pas ses yeux/);
   });
 
   it('chaque race de rendu livrée a sa tête dans la garde-robe', () => {
@@ -189,16 +195,6 @@ describe('garde-robe.json — têtes, coiffures, emplacements, pièces, ensemble
   it('une clé de charge sur une tête ou une coiffure est refusée', () => {
     expect(refus(avec('humain', { categorie: 'vetement' }))).toMatch(/« categorie » n’appartient qu’au\(x\) cas kind « piece » — refusée sur « humain » \(kind « tete »\)/);
     expect(refus(avec('crane-rase', { emplacement: { id: 'tete' } }))).toMatch(/« emplacement » n’appartient qu’au\(x\) cas kind « piece » — refusée sur « crane-rase » \(kind « coiffure »\)/);
-  });
-
-  it.each([
-    ['tete', findTeteById],
-    ['coiffure', findCoiffureById],
-  ] as const)('`find` de la nature « %s » résout toute ligne de sa nature sur elle-même et aucune autre ligne', (kind, find) => {
-    for (const e of gardeRobe) {
-      if (e.kind === kind) expect(find(e.id), e.id).toBe(e);
-      else expect(find(e.id), e.id).toBeUndefined();
-    }
   });
 
   it('un emblème sans dessin est refusé, comme un dessin sur une autre ligne', () => {
@@ -451,12 +447,5 @@ describe('garde-robe.json — têtes, coiffures, emplacements, pièces, ensemble
       expect(refus(avecTemoin(ARME, { factures: { brutale: { svg: svg('0 0 9 9') } } }))).toContain('l’arme « arme-temoin » porte le viewBox « 0 0 9 9 »');
       expect(parserSousCatalogue(schema, avecTemoin(ARME, { factures: { brutale: { svg: D_ARME } } }), catalogueDuProcessus()).success).toBe(true);
     });
-  });
-
-  it('`findPieceById` résout toute pièce sur elle-même et aucune autre ligne', () => {
-    for (const e of gardeRobe) {
-      if (e.kind === 'piece') expect(findPieceById(e.id), e.id).toBe(e);
-      else expect(findPieceById(e.id), e.id).toBeUndefined();
-    }
   });
 });

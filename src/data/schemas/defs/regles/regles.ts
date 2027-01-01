@@ -9,6 +9,7 @@
  * le livre (`rangees`) et les Tests qu'elle nomme (`tests`), que le moteur LIT
  * (`src/engine/reglesChiffrees.ts`) : #1173, commentaire 2.
  */
+import { gameOpSchema } from '../../grammaire/mecanique/declarationsRecursives';
 import { contrecoupSchema } from '../../grammaire/sort';
 import { z } from 'zod';
 import { metaDesChamps, nommerChamps } from '../../grammaire/meta';
@@ -50,6 +51,10 @@ import {
   valeursDuConseilSchema,
   valeursDuSiegeSchema,
 } from '../../grammaire/delaisDeRegle';
+import { courantSchema } from '../../grammaire/courant';
+import { nageSchema } from '../../grammaire/nage';
+import { mouvementForceSchema } from '../../grammaire/rame';
+import { sautAuMouvementSchema } from '../../grammaire/saut';
 import { passageSchema } from '../../grammaire/passage';
 import { tenebresSchema } from '../../grammaire/tenebres';
 import {
@@ -78,10 +83,18 @@ import { brassageDePotionSchema, preparationsSchema, runesNainesSchema } from '.
 import { baremeDArtisanatSchema } from '../../grammaire/ouvrage';
 import { reparationParUnHerosSchema, travauxSurStructureSchema } from '../../grammaire/reparation';
 import { recuperationDeMunitionSchema } from '../../grammaire/objetMagique';
-import { conditionDuTestSchema, testFixeAVoiesSchema, porteurDeTestFixe, peurInfligeeSchema, groupeDeSymptomesSchema } from '../../grammaire/mecanique/tests';
-import { executeesDe } from '../../grammaire/mecanique/opsRecursives';
+import {
+  conditionDuTestSchema,
+  testFixeAVoiesSchema,
+  porteurDeTestFixe,
+  peurInfligeeSchema,
+  ordreAuxEffrayesSchema,
+  groupeDeSymptomesSchema,
+} from '../../grammaire/mecanique/tests';
+import { executeesDe } from '../../grammaire/mecanique/opsPorteuses';
 import { conditionSurLaVue } from '../../grammaire/mecanique/conditions';
-import { sensDuJetonSchema, quantiteDuTestSchema, sautAuMouvementSchema } from '../../grammaire/mecanique/valeursDOp';
+import { gesteDeRegleSchema } from '../../grammaire/gesteDeRegle';
+import { campSchema, sensDuJetonSchema, quantiteDuTestSchema } from '../../grammaire/mecanique/valeursDOp';
 
 export const file = 'regles.json';
 export const famille = 'entite';
@@ -160,7 +173,7 @@ const testDeRegleSchema = nommerChamps(porteurDeTestFixe(z.strictObject({
   ...cibleEtendueSchema.partial().shape,
   structure: ref('structure').optional(),
   /** LDB 51 l.195 ; DSLF 116 l.7 */
-  echec: executeesDe().optional(),
+  echec: executeesDe(gameOpSchema).optional(),
 }).superRefine((t, ctx) => {
   if (t.siReticente && !t.test.opposed)
     ctx.addIssue({ code: 'custom', path: ['siReticente'], message: `test « ${t.id} » : seul un Test opposé dépend de la réticence de l’auditoire.` });
@@ -181,9 +194,9 @@ const testDeRegleSchema = nommerChamps(porteurDeTestFixe(z.strictObject({
 /** Champs qu'une variante de `regles.json` peut republier (`variantOf`), lus sur l'entrée effective du catalogue composé
  *  (`entreeDe`, `collectionDuCatalogue`) ; le vocabulaire des rangées se contrôle sur la fiche de base
  *  (`src/engine/reglesChiffrees.ts`). #1816 */
-export const VARIANT_RESOLVED_FIELDS = ['descRef', 'source', 'rangees', 'tests', 'chargeAvecLaTailleDeLaMonture', 'montureNonDresseeSansTour', 'cibleEngageeExigee', 'rechargeParTestEtendu', 'resultatChoisi', 'peurInfligee',
+const VARIANT_RESOLVED_FIELDS = ['descRef', 'source', 'rangees', 'tests', 'chargeAvecLaTailleDeLaMonture', 'montureNonDresseeSansTour', 'cibleEngageeExigee', 'rechargeParTestEtendu', 'resultatChoisi', 'peurInfligee',
   'momentDeLaRecuperation', 'soinDesAnimauxParSoinAuxAnimaux', 'maladresseDuSoin', 'plaiesOuvertes', 'augmentationExigee',
-  'penaliteDEchec', 'chuteSansCritique', 'reductionDeChute', 'degatsDeChute', 'sautAuMouvement', 'calmeDeLaMonture', 'plancherDuSoin', 'protegesDuSoin', 'soinAuRepos', 'opinionsExtremes', 'fourrage', 'obstaclesDePoursuite', 'courseComplexe', 'epreuvesDePoursuite', 'gains', 'allure', 'avantLeTir', 'perdueATout', 'cibleRetenue', 'defenseRenoncable',
+  'penaliteDEchec', 'chuteSansCritique', 'reductionDeChute', 'degatsDeChute', 'sautAuMouvement', 'nage', 'courant', 'desarconnement', 'calmeDeLaMonture', 'plancherDuSoin', 'protegesDuSoin', 'soinAuRepos', 'opinionsExtremes', 'fourrage', 'camp', 'obstaclesDePoursuite', 'courseComplexe', 'epreuvesDePoursuite', 'gains', 'allure', 'avantLeTir', 'perdueATout', 'cibleRetenue', 'defenseRenoncable',
   'puissanceTotale', 'forceIneluctableExigeLeNi', 'magieMineureSimple', 'composant', 'malepierreEpuisable', 'sansMalepierre', 'drApresContreSort',
   'niDuGrimoire', 'grimoireSurincante', 'influenceCorruptrice', 'contactDeLAllie', 'contactPar', 'enduranceDeLaFaim', 'table', 'plafond', 'reserve', 'perteDeFocalisation', 'etatInterrompt', 'drDeSonPropreSort', 'reparation', 'drParNiveau'] as const;
 
@@ -193,7 +206,7 @@ const doc = document(
   {
     rangees: listeCle(rangeeSchema, 'id').optional(),
     tests: listeCle(testDeRegleSchema, 'id').optional(),
-    groupesDeSymptomes: listeCle(groupeDeSymptomesSchema, 'id', { espace: {} }).optional(),
+    groupesDeSymptomes: listeCle(groupeDeSymptomesSchema, 'id').optional(),
     exclusDeCorruption: refs('creature', { min: 1 }).optional(),
     motifExclusionDeCorruption: maisonSchema.optional(),
     /** LDB 14 l.181 ; CRB 036 l.243 */
@@ -210,6 +223,10 @@ const doc = document(
     peurInfligee: peurInfligeeSchema.optional(),
     /** LDB 09 l.219 */
     ciblesDetournees: z.literal(true).optional(),
+    /** LDB 09 l.287 */
+    difficulteDeReprise: difficultySchema.optional(),
+    /** LDB 09 l.207, l.287 */
+    ordre: ordreAuxEffrayesSchema.optional(),
     /** LDB 18 l.294 ; CRB 038 l.13 */
     momentDeLaRecuperation: enumNomme({ apresLeSommeil: 'Après une nuit de sommeil', finDuJour: 'À la fin de chaque jour' }).optional(),
     /** CRB 038 l.27 */
@@ -235,7 +252,13 @@ const doc = document(
     chuteDuSautManque: z.number().int().positive().optional(),
     /** CRB 032 l.23, l.39 */
     sautAuMouvement: sautAuMouvementSchema.optional(),
-    /** AA 69 l.9, l.19-31 */
+    /** LDB 09 l.370-374 ; CRB 032 l.45-49 */
+    nage: nageSchema.optional(),
+    /** LDB 51 l.197 ; CRB 032 l.69 ; CRB 076 l.175 */
+    courant: courantSchema.optional(),
+    /** CRB 032 l.69 */
+    mouvementForce: mouvementForceSchema.optional(),
+    /** AA 69 l.9, l.19-31 ; CRB 032 l.53 */
     desarconnement: desarconnementSchema.optional(),
     /** EDOC 043 l.45-47 */
     traine: traineSchema.optional(),
@@ -384,6 +407,8 @@ const doc = document(
     planchesDAbordage: planchesDAbordageSchema.optional(),
     /** MyEdO/game#7801 */
     habitsDesVoix: habitsDesVoixSchema.optional(),
+    /** LDB 09 l.552 ; CRB 030 l.31 */
+    camp: campSchema.optional(),
     /** LSS 38 l.13-27 */
     passage: passageSchema.optional(),
     /** LSS 38 l.80-118 */
@@ -399,6 +424,8 @@ const doc = document(
       if (c.kind === 'legitimeDefense') ctx.addIssue({ code: 'custom', message: 'La Condition que la règle définit ne se lit pas elle-même.' });
     })).optional(),
     acteRuineux: echangeDActeRuineuxSchema.optional(),
+    /** CRB 027 l.31 ; LDB 13 l.53 */
+    geste: gesteDeRegleSchema.optional(),
     /** LDB 15 l.90-94 ; CRB 032 l.108-114 */
     obstaclesDePoursuite: ref('table', undefined, 'tiree').optional(),
     /** AA 83 l.3-48, AA 83 l.50-112 */
@@ -431,7 +458,7 @@ const doc = document(
   {
     rangees: { label: 'Valeurs chiffrées', hint: 'Les rangées que le livre chiffre, lues par le moteur' },
     tests: { label: 'Tests nommés', hint: 'Les Tests que la règle nomme, lus par le moteur' },
-    groupesDeSymptomes: { label: 'Groupes de symptômes', hint: 'Le prix et la Difficulté des remèdes de chaque groupe de symptômes' },
+    groupesDeSymptomes: { label: 'Groupes de symptômes', hint: 'Le prix et la Difficulté des remèdes et des ingrédients de chaque groupe de symptômes' },
     exclusDeCorruption: { label: 'Profils exclus de la Corruption personnelle' },
     motifExclusionDeCorruption: { label: 'Motif de l’exclusion maison', texte: { regime: 'technique' } },
     montureNonDresseeSansTour: { label: 'Monture non dressée sans tour', hint: 'Vrai : chevauchée, la monture sans dressage de guerre n’agit que dirigée par son cavalier' },
@@ -439,6 +466,8 @@ const doc = document(
     cibleEngageeExigee: { label: 'Cible engagée exigée', hint: 'Vrai : un attaquant Engagé ne frappe au Corps à corps qu’un de ses Engagés ; faux : toute cible à son Allonge' },
     resultatChoisi: { label: 'Résultat choisi', hint: 'Vrai : de corps à corps ou à bout portant, l’attaquant choisit le résultat de son jet contre une cible sans défense ; faux : le dé tiré réussit en Coup Critique, à toute portée' },
     peurInfligee: { label: 'Peur infligée', hint: 'L’Indice de la Peur que la règle fait subir, lu par le moteur' },
+    difficulteDeReprise: { label: 'Difficulté de la reprise', hint: 'La Difficulté de l’action tentée à nouveau, dans la même rencontre, par qui a cessé d’y faire peur' },
+    ordre: { label: 'Ordre dicté', hint: 'L’ordre que l’action dicte à qui a peur de son auteur' },
     ciblesDetournees: { label: 'Cibles détournées', hint: 'Les cibles de l’action n’attaquent plus son auteur jusqu’à la fin du Round' },
     rechargeParTestEtendu: { label: 'Rechargement par Test étendu', hint: 'Vrai : recharger est un Test étendu de Projectiles vers l’Indice de Recharge, interrompu par une blessure ; faux : autant d’Actions que l’Indice, sans Test' },
     momentDeLaRecuperation: { label: 'Moment de la récupération', hint: 'Quand se joue le Test de récupération des Blessures, lu par le calendrier' },
@@ -454,6 +483,9 @@ const doc = document(
     degatsDeChute: { label: 'Dégâts de chute', hint: 'Les Dégâts d’une chute, réduits par le seul Bonus d’Endurance, et ce qui suit une perte plus grande que lui' },
     chuteDuSautManque: { label: 'Chute du saut manqué (m)', hint: 'La hauteur dont tombe qui manque son saut vers un véhicule ou une monture en marche, ou perd sa selle à qui l’y rejoint' },
     sautAuMouvement: { label: 'Saut au Mouvement', hint: 'La distance que couvre le Test de saut réussi et sa Difficulté selon le Mouvement ; vide : un tiers du Mouvement sans Test' },
+    nage: { label: 'Nage', hint: 'Les eaux où l’on nage, ce que la nage y remplace et le sauvetage ; vide : l’eau n’est pas praticable' },
+    courant: { label: 'Courant d’une rivière', hint: 'Ce que l’eau donne et prend à la vitesse d’un bateau' },
+    mouvementForce: { label: 'Mouvement forcé', hint: 'Ce que le Test de rame ajoute au Mouvement de l’embarcation et ce qu’il coûte au rameur' },
     desarconnement: { label: 'Désarçonnement', hint: 'La hauteur dont tombe le cavalier, et les États qui le font tomber' },
     traine: { label: 'Traîné au sol', hint: 'Ce que subit le cavalier tombé le pied pris dans l’étrier' },
     lachePrise: { label: 'États qui font lâcher prise', hint: 'Qui en subit un sur une paroi ou une échelle tombe de la hauteur où il est' },
@@ -494,6 +526,7 @@ const doc = document(
     drParNiveau: { label: 'DR par Niveau de Talent', hint: 'Le DR qu’un Niveau de Talent ajoute au Test réussi que vise sa ligne « Tests » ; absent : aucun' },
     fourrage: { label: 'Rendement du fourrage', hint: 'Les personnes que nourrit le Test réussi, par méthode' },
     vivreDuFourrage: { label: 'Vivre rapporté', hint: 'Ce que rapporte le fourrage, une unité par personne nourrie' },
+    camp: { label: 'Nuit au camp', hint: 'Le Test de Survie en extérieur de qui dort dehors, et ce qu’il procure' },
     condition: { label: 'Condition définie', hint: 'Ce que vérifient la victime (cible) et l’auteur (lanceur) pour que la règle s’applique' },
     actesDeFoi: { label: 'Actes de foi', hint: 'La période où un commandement enfreint et une pénitence ne comptent qu’une fois, et les pénitences de tous les cultes' },
     integrite: { label: 'Intégrité du lieu', hint: 'Ce que risque un lieu fragile et ce qui suit, lu sur les scènes et les temps d’Étape qui désignent la règle' },
@@ -538,6 +571,7 @@ const doc = document(
     passage: { label: 'Passage étroit', hint: 'Les Tailles qui y tiennent et ce qu’y subit chaque occupant, lus sur les cases des terrains qui désignent la règle' },
     acteReconnu: { label: 'Acte reconnu', hint: 'Ce que rend un acte où le héros suit sa Motivation' },
     faveurDuPacte: { label: 'Faveur du Sombre Pacte', hint: 'Ce qu’un Sombre Pacte sur ces Compétences donne et coûte aux personnages de ces Groupes' },
+    geste: { label: 'Geste en combat', hint: 'Ce que tout combattant peut faire à son Tour, sous sa condition' },
     acteRuineux: { label: 'Acte ruineux', hint: 'Ce que le joueur peut prendre de plus, et sa Corruption, quand la Motivation est ruineuse' },
     reparation: { label: 'Réparation par un héros (arme)', hint: 'Ce qu’il faut à un héros pour réparer lui-même une arme ; vide : aucun héros ne la répare' },
     travauxSurStructure: { label: 'Réparer une Structure', hint: 'Le Test du Métier de sa matière, au calme et dans le feu du combat, et ce qu’il rend' },
@@ -587,4 +621,3 @@ export const meta = doc.meta;
 
 export const exposition = doc.exposition;
 
-export const cles = doc.cles;

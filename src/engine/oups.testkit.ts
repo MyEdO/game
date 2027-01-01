@@ -9,7 +9,7 @@ export const OUPS_DE_TEST = {
   entries: [
     { id: 'blessure-de-test', min: 1, max: 2, kind: 'selfWound', label: 'Blessure de test', source },
     { id: 'arme-de-test', min: 3, max: 4, kind: 'weaponDamageActLast', label: 'Arme de test', source },
-    { id: 'malus-de-test', min: 5, max: 6, kind: 'actionPenalty', mod: -7, label: 'Malus de test', source },
+    { id: 'malus-de-test', min: 5, max: 6, kind: 'actionPenalty', ops: [{ op: 'testMod', amount: -7, jusquALaFinDuProchainTour: true }], label: 'Malus de test', source },
     { id: 'mouvement-de-test', min: 7, max: 8, kind: 'loseMovement', label: 'Mouvement de test', source },
     { id: 'incident-de-test', kind: 'misfire', label: 'Incident de test', source },
   ],

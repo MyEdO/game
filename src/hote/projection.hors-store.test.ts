@@ -4,17 +4,10 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { refDeRegle } from '../engine/reglesChiffrees';
 import { describe, it, expect, onTestFinished, vi } from 'vitest';
 import { nouvelEntete, ouvrirLaPartie } from './partieDeTest';
-import {
-  champDuClic,
-  clicDuCombattant,
-  entitesConnues,
-  occupantsEnVue,
-  projeter,
-  PROJECTION_SANS_BORNE,
-  terrainEnVue,
-  type EtatPourLaProjection,
-} from './projection';
-import { emptyScene, type Scene } from '../noyau/monde/scene';
+import { apparenceDuCombattant, entitesConnues, combattantsTries } from './figurinesEnVue';
+import { champDuClic, clicDuCombattant, occupantsEnVue, projeter, terrainEnVue} from './projection';
+import { PROJECTION_SANS_BORNE, type EtatPourLaProjection } from './formesDeLaProjection';
+import { type Scene } from '../noyau/monde/scene';
 import { placeCombatant } from '../noyau/monde/spawn';
 import { armeDeTest } from '../engine/objetsDeTest.testkit';
 import { CLIC_DU_CHAMP } from '../noyau/index';
@@ -23,8 +16,10 @@ import { voileDuLieu } from '../noyau/meteoDuLieu';
 import { cibleImposee } from '../noyau/refusDuTour';
 import type { Combatant } from '../engine/types';
 import { createHero } from '../engine/character';
+import { applyOps } from '../engine/ops';
+import { idDeFixture } from '../data/idDeFixture.testkit';
 import { testValue } from '../engine/skills';
-import { COND, poserLEtat } from '../engine/conditions';
+import { poserLEtat } from '../engine/poseDesEtats';
 import { catalogueDuBanc, ouvrirLeBanc } from '../noyau/banc.testkit';
 import { donnerUnTourNeuf, heroDuDuel, ouvrirLeDuel } from '../noyau/combatDeTest.testkit';
 import { COUR, courDeFerme } from '../scenes/fixtures/plans.testkit';
@@ -45,12 +40,14 @@ import { interludeEnVue } from '../noyau/interludeEnVue';
 import { bancDeLInterlude } from '../noyau/interlude.testkit';
 import { dayPhase, toDate } from '../engine/clock';
 import { scenario as fluvial } from '../scenes/test-scenarios/15-commerce-fluvial';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { relaisCouvert } from '../scenes/fixtures/volumes.testkit';
 import { catalogueDeLaPartie } from './contenu';
 import { formeDuCombattant, porteeDuCombattant } from '../noyau/apparence/combattant';
 import { avecLaPosition } from '../noyau/compagnies';
 import { corruptionDue } from '../noyau/corruptionDue.testkit';
+import { COND } from '../engine/etatsNommes';
+import { emptyScene } from '../noyau/monde/sceneNeuve';
 
 const CAT = catalogueDuBanc();
 
@@ -326,9 +323,10 @@ describe('projection du temps, du voyage et de la carte', () => {
     const document = garanti(tables.filter((t) => t.kind === 'tiree').find((t) => t.nature === 'rencontre'), 'tables.json', 'table de rencontre');
     const rencontre = document.entries[0];
     const evenement = {
-      source: { table: document.id, id: garanti(rencontre.id, document.id, 'id de rangée') }, title: garanti(rencontre.label, document.id, 'libellé de rangée'),
+      source: { table: document.id, id: garanti(rencontre.id, document.id, 'id de rangée') },
       jet: { naturel: 5, effectif: 5 },
     };
+    const enVue = (de: { n: number; sides: number }) => ({ rangee: { category: 'effectTableRows', id: evenement.source.id }, jet: evenement.jet, de, deBord: false });
     const jour = { kmFrom: 0, kmTo: 4, hours: 2, lines: [], events: [evenement] };
     const plan = {
       routeId: route.id, fromPlaceId: route.a.id, toPlaceId: route.b.id, mode: 'pied', departAt: 0,
@@ -344,14 +342,14 @@ describe('projection du temps, du voyage et de la carte', () => {
       }));
       expect(catalogueDu({})).toBe(cat);
       banc.setState({ travelRecap: null, travelPlan: { ...plan, evenements: [evenement] } });
-      expect(projeter(banc.getState(), 0, 0, bornes).voyage?.evenements).toEqual([{ ...evenement, de }]);
+      expect(projeter(banc.getState(), 0, 0, bornes).voyage?.evenements).toEqual([enVue(de)]);
       banc.setState({ travelPlan: { ...plan, log: [jour] } });
-      expect(projeter(banc.getState(), 0, 0, bornes).voyage?.journees[0].evenements).toEqual([{ ...evenement, de }]);
+      expect(projeter(banc.getState(), 0, 0, bornes).voyage?.journees[0].evenements).toEqual([enVue(de)]);
       banc.setState({ travelPlan: null, travelRecap: {
         depart: route.a.id, arrivee: route.b.id, route: route.id, mode: 'pied', status: 'interrupted',
         km: kmDeLaRoute(null, route), kmDone: 4, days: [jour],
       } });
-      expect(projeter(banc.getState(), 0, 0, bornes).recit?.journees[0].evenements).toEqual([{ ...evenement, de }]);
+      expect(projeter(banc.getState(), 0, 0, bornes).recit?.journees[0].evenements).toEqual([enVue(de)]);
     }
   });
 
@@ -438,8 +436,31 @@ describe('le terrain en vue (`terrainEnVue`)', () => {
         const combatants = etat.battle!.combatants.map((c) => ({ ...c, pos: { x: c === premier ? 1 : 4, y: c === premier ? 1 : 3 } }));
         return terrainEnVue({ ...etat, scene, battle: { ...etat.battle!, combatants, victoryCondition: { type: 'tenirLesZones', zones: ['table'], auRound: 6, egalite: 'groupe' } } });
       };
-      expect(lieu('groupe').buts).toEqual([{ cases: [[1, 1, 0], [2, 1, 0]], camp: 'groupe', banniere: null, nom: 'La table' }]);
+      expect(lieu('groupe').buts).toEqual([{ cases: [[1, 1, 0], [2, 1, 0]], camp: 'groupe', banniere: null, nom: 'La table', objets: [] }]);
       expect(lieu('ennemis').buts.map((b) => b.camp)).toEqual(['ennemis']);
+    } finally {
+      partie.fermer();
+    }
+  });
+
+  it('montre un objet par lot resté au fond de l’eau, à sa place quand un autre en sort, et l’enseigne de qui porte ou est le but du scénario (MyEdO/game#5215)', () => {
+    const { partie } = ouvrirLaPartie(CATALOGUE, contenuDuCommun, nouvelEntete(CATALOGUE, 'salle-et-reduit', { graine: 7, cadence: 'auto' }), () => {});
+    try {
+      const etat = partie.etat(), { combatants } = etat.battle!;
+      const heros = combatants.find((c) => c.camp === 'groupe' && c.items?.length)!, ennemi = combatants.find((c) => c.camp === 'ennemis')!;
+      const [objet] = heros.items!, icone = expect.any(String);
+      const scene = { ...etat.scene!, effectZones: [{ id: 'bassin', label: 'Le bassin', area: { kind: 'rect' as const, x: 1, y: 1, w: 3, h: 1 } }] };
+      const sous = (scenario: object) => ({ ...etat, scene, battle: { ...etat.battle!, scenario: { label: 'x', annonce: {}, objets: [], exposes: [], ...scenario } as never } });
+      const auFond = (n: number) => terrainEnVue(sous({ fond: { lieu: 'bassin', lots: Array.from({ length: n }, () => [objet]) } })).buts[0].objets;
+      expect(auFond(3)).toHaveLength(3);
+      expect(new Set(auFond(3).map((o) => o.pos.join())).size).toBe(3);
+      expect(auFond(3).slice(1), 'en sortir un laisse les autres où ils sont').toEqual(auFond(2));
+      const insigne = (scenario: object, id: string) => combattantsTries(sous(scenario)).find((c) => c.id === id)!.insigne;
+      expect([insigne({ objets: [objet.uid] }, heros.id), insigne({ objets: [objet.uid] }, ennemi.id)]).toEqual([{ icone, nombre: 1, meneur: null }, null]);
+      const elle = { id: ennemi.id, itineraire: [], prime: [] };
+      const [libre, menee, liee] = [{}, { escorte: heros.id }, { lien: { camp: 'ennemis', autel: { x: 1, y: 1 }, auRound: 6, tient: true } }].map((p) => insigne({ personne: { ...elle, ...p } }, ennemi.id)!);
+      expect([libre.meneur, menee.meneur, liee.meneur, libre.icone === menee.icone, libre.icone === liee.icone]).toEqual([null, 'groupe', null, true, false]);
+      expect(terrainEnVue(sous({ personne: elle })).buts.map((b) => b.nom), 'son enseigne la dit, son nom ne se couche pas au sol').toEqual([null]);
     } finally {
       partie.fermer();
     }
@@ -507,5 +528,18 @@ describe('le couvert de l’aperçu (`combat.apercu.couvert`, #5217)', () => {
     } finally {
       banc.abandonner();
     }
+  });
+});
+
+describe('le corps que montre un combattant (`corpsMontre`, #6747)', () => {
+  it('prend la forme de la bête pendant la métamorphose, et reprend la sienne à sa fin. LDB 48 l.23', () => {
+    const heros = heroDuDuel();
+    const sien = apparenceDuCombattant(heros);
+    applyOps(heros, [{ op: 'polymorph', creatures: [idDeFixture('creature', 'loup')], remplace: ['force'] }], { idNeuf: idsDeTest, caster: heros, auteurId: heros.id, defaultDurationRounds: 6 });
+    const enLoup = apparenceDuCombattant(heros);
+    expect(enLoup).toMatchObject({ id: heros.id, portee: null, forme: { corps: { id: expect.any(String) } } });
+    expect(enLoup).not.toEqual(sien);
+    heros.activeEffects = [];
+    expect(apparenceDuCombattant(heros)).toEqual(sien);
   });
 });

@@ -3,7 +3,8 @@
  * un Flow dont l'issue dépend d'une Condition, d'un second jet ou d'un choix ne se résume PAS.
  */
 import { describe, it, expect } from 'vitest';
-import { certainFlowOps, EMPTY_FLOW, testFlow, type Flow } from './flowCore';
+import { certainFlowOps } from './marcheDuFlux';
+import { EMPTY_FLOW, testFlow, type Flow } from './flowCore';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 
 const OPS: GameOp[] = [{ op: 'condition', id: { id: 'sonne' }, value: 1 }];

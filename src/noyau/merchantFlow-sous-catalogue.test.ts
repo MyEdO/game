@@ -13,9 +13,11 @@ import { tableTotale } from '../lib/tableTotale';
 import { catalogEntryOf } from '../engine/articles';
 import { garanti } from '../lib/garanti';
 import { ID_DE_LA_COMPAGNIE_DU_GROUPE } from './compagnies';
-import { barterQuote, prixDAchat, sellGain, type MerchantState } from './merchantFlow';
+import { sellGain } from './merchantFlow';
+import { prixDAchat, type MerchantState } from './etalDuMarchand';
 import { catalogueDuBanc, ouvrirLeBanc } from './banc.testkit';
-import { emptyScene } from './monde/scene';
+import { barterQuote } from './troc';
+import { emptyScene } from './monde/sceneNeuve';
 
 const REGLES_DU_MARCHE: LivreDeTest['reglesOptionnelles.json'] = [
   { type: 'reglesOptionnelles', id: 'marchandage-gagne-pct', label: 'Marchandage gagné', citation: 'LDB 59 l.43', group: 'Marché', kind: 'param', default: 10, min: 0, max: 100 },

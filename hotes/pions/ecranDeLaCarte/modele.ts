@@ -1,38 +1,31 @@
 /** Ce que montre l'écran de la carte du monde, et ce qu'il tient ouvert. */
-import type { Consultation, Registre } from '../../kit/domaines';
-import type { DessinDIcone, GesteEnRond } from '../../kit/kit';
+import type { DessinsDeLHote } from '../../kit/elements';
+import type { MembreEnScene } from '../../kit/grandeScene';
+import type { GesteDeScene, OutilDeScene } from '../../kit/piecesDeScene';
+import type { Consultation, Registre } from '../../kit/registreDeScene';
 import type { DessinsDeLaCarte, MondeAMontrer, VueDeLaCarte } from '../carte';
 import type { RencontreAMarquer } from '../compagnies';
 
-/** Un panneau du projet, ouvert par son rond : son id, son nom, le dessin de son rond et son contenu (HTML du kit) ;
+/** Un panneau du projet, ouvert par son geste de la barre : son id, son nom, sa touche, l'icône de son geste et son contenu (HTML du kit,
+ *  un registre, ou chaque compagnie du plan) ;
  *  `aGauche` : il se tient à gauche de la carte, ouvert dès l'arrivée sur un grand écran, et la fiche qu'on y ouvre
- *  s'affiche au panneau de droite. MyEdO/game#7320 */
-export interface PanneauDeLaCarte { id: string; nom: string; icone: DessinDIcone; contenu: string | Registre; aGauche?: true }
+ *  s'affiche au panneau de droite ; `auPied` : il s'ouvre sur sa dernière ligne. MyEdO/game#7320 */
+export interface PanneauDeLaCarte { id: string; nom: string; touche: string; icone: string; contenu: string | Registre | { compagnies: true }; aGauche?: true; auPied?: true }
 
-/** Ce que le projet montre sur l'écran de la carte : le cartouche (son nom, sa ligne, son étiquette, le dessin de son
- *  médaillon), le
- *  plan et ses dessins, les rencontres à marquer, ses panneaux, son appel du coin (`fermee` : il ne se presse pas) et ce
- *  qui l'avertit (`null` : rien),
- *  les cartes de son socle (`socle`, HTML du kit ; sans elles, chaque compagnie du plan),
- *  et les dessins des gestes de l'écran (`DessinDIcone` : `interface/fermer`, `interface/zoom-avant`,
- *  `interface/zoom-arriere`, et celui qui centre la vue). */
+/** Ce que le projet montre sur l'écran de la carte : où l'on est (son nom, sa ligne, sa marque), le plan et ses dessins, les rencontres à marquer,
+ *  ses panneaux, ses gestes hors de la carte, et ce qui l'avertit (`null` : rien). */
 export interface EcranDeLaCarte {
-  titre: { nom: string; sous: string; marque?: string; icone: DessinDIcone };
+  titre: { nom: string; sous: string; marque?: string };
   monde: MondeAMontrer;
   motifs: DessinsDeLaCarte;
   rencontres: readonly RencontreAMarquer[];
   panneaux: readonly PanneauDeLaCarte[];
-  /** L'appel du coin ; absent : la carte se regarde. */
-  appel?: { libelle: string; attrs: string; icone: DessinDIcone; fermee: boolean };
-  /** le geste qui quitte la carte, au bout des ronds ; absent : aucun. */
-  sortie?: GesteEnRond;
-  /** Le geste local (`data-geste`) hors du jeu, avant sa sortie. */
-  aide?: GesteEnRond;
-  /** les autres vues que la page offre de ce que la carte montre, à côté du zoom. */
-  vues?: readonly GesteEnRond[];
+  /** Le grand geste ; absent : la carte se regarde. */
+  appel?: GesteDeScene;
+  gestes: readonly OutilDeScene[];
   avertissement: string | null;
-  socle?: string[];
-  icones: { fermer: DessinDIcone; zoomAvant: DessinDIcone; zoomArriere: DessinDIcone; centrer: DessinDIcone };
+  /** Le groupe au pied. */
+  equipe?: readonly MembreEnScene[];
 }
 
 /** Le choix du joueur : une compagnie, un lieu, ou un panneau du projet. */
@@ -42,6 +35,7 @@ export interface CarteOuverte {
   readonly racine: HTMLElement;
   readonly fond: HTMLElement;
   readonly hud: HTMLElement;
+  readonly dessins: DessinsDeLHote;
   readonly modele: () => EcranDeLaCarte;
   /** Le modèle montré, relu à chaque redessin. */
   m: EcranDeLaCarte;
@@ -57,8 +51,7 @@ export interface CarteOuverte {
   pose: string;
   /** L'échelle des noms (`echelleDuFond`). */
   echelle: number;
-  /** L'appui du pointeur tient-il la mini-carte, dont la vue le suit ; et la carte glisse-t-elle. */
-  surLaMiniCarte: boolean;
+  /** La carte glisse-t-elle sous le pointeur. */
   glisse: boolean;
   /** La vue que le dernier déplacement du pointeur demande, montrée à l'image suivante : une seule par image. */
   aMontrer: VueDeLaCarte | null;

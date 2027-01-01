@@ -23,12 +23,14 @@ export interface Contact {
 
 /** Le Contact que désigne sa sorte et son lieu. */
 export type RefDeContact = Pick<Contact, 'sorte' | 'lieu'>;
+/** Les deux références désignent-elles le même contact, par sa sorte et son lieu ? */
 export const memeContact = (a: RefDeContact, b: RefDeContact): boolean => a.sorte === b.sorte && a.lieu === b.lieu;
 
 const rangDuJet = (jet: number, cat: Catalogue): number =>
   garanti(entreeDe('regles', 'qualite-des-contacts', cat)?.seuilsDeQualite, 'qualite-des-contacts', 'seuils du D10').findIndex((s) => jet <= s);
 /** La qualité que donne le D10 `jet`. DSLF 052 l.13-18 */
 export const serviceDuJet = (jet: number, cat: Catalogue): ServiceDuContact => serviceDuContactSchema.options[rangDuJet(jet, cat)];
+/** La relation avec un contact que donne le jet `jet`, au rang de `rangDuJet`. */
 export const relationDuJet = (jet: number, cat: Catalogue): RelationDuContact => relationDuContactSchema.options[rangDuJet(jet, cat)];
 
 /** La valeur à `pas` crans de `v` dans `options`, bornée à ses extrémités. */

@@ -1,9 +1,10 @@
-import { rendre } from '../../../../hotes/pions/renduDAventure';
+import { equipementManquant } from '../../../../src/noyau/monde/planDuNiveau';
+import { rendre } from '../../../../hotes/ancien/renduDAventure';
+import { casesDuNiveau } from '../../../../src/engine/casesDeCarriere';
 import { describe, expect, it } from 'vitest';
 import * as J from '../jeu';
 import {
   articleDuCatalogue,
-  equipementManquant,
   formatMoney,
   libelleDeCarac,
   maniement,
@@ -11,10 +12,10 @@ import {
   toBrass, humanizeRefus,
 } from '../noyau';
 import { createHero } from '../../../../src/engine/character';
-import { casesDuNiveau, testValue } from '../../../../src/noyau';
+import { testValue } from '../../../../src/noyau';
 import { ecranDuHeros, progressionDuHeros } from './fiche';
 import { panneauDeService } from './services';
-import { refusEnBulle } from '../../../../hotes/pions/aventure.testkit';
+import { refusEnBulle } from '../../../../hotes/ancien/aventure.testkit';
 import { alchimiste4eAvecMetiers, heros4e, recrue5e } from '../jeu/recrue5e.testkit';
 import { poserLaBourse, poserLesTrophees } from '../jeu/bourse.testkit';
 import { cibleDuJetDeCombat, cibleDuTest } from '../../../../src/engine/tests';

@@ -19,20 +19,16 @@ import { cerne } from '../data/schemas/motifs/formes';
 import { croisement, dansLeContour, enveloppeConvexe } from '../geometry/contour';
 import { hash32, seedStream } from '../lib/hash';
 import { memoByRef } from './monde/sceneMemo';
+import { CADRE, RAYON_DU_LIEU, auCadre, distancesDepuis, enPosition } from './routesDuPlan';
 import { pointsPosesDeLaRoute } from './mesureDesRoutes';
 import {
-  CADRE,
-  RAYON_DU_LIEU,
-  auCadre,
   dansLaRegion,
-  distancesDepuis,
-  enPosition,
   lignee,
-  routeEnMer,
   type MapPlace,
-  type MapRoute,
   type Region,
   type WorldMap,
+  routeEnMer,
+  type MapRoute,
 } from './worldMap';
 
 /** Une pose du décor sur le plan : sa position dans le cadre (0..1 sur chaque axe), son symbole (clé `<motif>/<n>` de

@@ -1,5 +1,5 @@
 /** Les bras d'une figurine en segments : leurs plis nus, et leurs manches à chaque coupe. */
-import type { piecesDessineesPortees } from '../../src/hote/projection';
+import type { piecesDessineesPortees } from '../../src/hote/figurinesEnVue';
 import { assombrir, ENCRE, n, p, trait } from './trace';
 
 /** Un bras : son épaule, son coude et son poing, chacun avec son rayon. */
@@ -40,7 +40,7 @@ export function manche([epaule, coude, poing]: readonly [Jointure, Jointure, Joi
   return de('bras', p(haut, ENCRE, contour) + (emmanchure ? trait(`M${n(x - 0.35 * r)},${n(y - 0.94 * r)}L${hx},${hy}`, ENCRE, 1.6) : '')) + de('avant-bras', p(bas, ENCRE, contour))
     + de('bras', p(haut, ombre, '')) + de('avant-bras', p(bas, ombre, ''))
     + de('bras', p(segment(eclaire(epaule), eclaire(coude)), couleur, '')) + de('avant-bras', p(segment(eclaire(coude), eclaire(poing)), couleur, ''))
-    + (emmanchure ? de('bras', p(raccord, couleur, '') + trait(couture, ENCRE, 0.55)) : '');
+    + (emmanchure ? de('bras', `<g data-emmanchure="">${p(raccord, couleur, '')}${trait(couture, ENCRE, 0.55)}</g>`) : '');
 }
 
 /** Une manche à la coupe `coupe` (`coupeDesManches`), sur le bras de `manche` : bouffante, un ballon froncé au coude et un

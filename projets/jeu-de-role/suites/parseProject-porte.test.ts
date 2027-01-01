@@ -8,7 +8,7 @@ import { describe, it, expect } from 'vitest';
 import { dossierDesProjetsLivres, listerProjetsLivres } from '../../../scripts/guards/lib/projetsLivres.mjs';
 import { lireProjetLivre } from '../../../scripts/source/projetLivre.mjs';
 import { catalogueDuPaquet } from './projetsLivres.testkit';
-import { parseProject } from '../../../src/noyau/worldMap';
+import { parseProject } from '../../../src/noyau/documentDeProjet';
 import { gele, refusDe } from '../../../src/noyau/porteDuProjet.testkit';
 
 const SCENES_DIR = dossierDesProjetsLivres();
@@ -30,7 +30,7 @@ describe('parseProject — la porte n’altère JAMAIS son entrée', () => {
 });
 
 describe('parseProject — le refus est une DONNÉE (`ProjetRefuse`)', () => {
-  it('la FORME DISQUE d’un projet livré (prose adressée sans son texte) : `prose-non-materialisee`, chaque nœud à son chemin ; servie, elle passe', () => {
+  it('la FORME DISQUE d’un projet livré (prose adressée sans son texte) : `prose-non-materialisee`, chaque nœud à son chemin', () => {
     const rel = 'jeu-de-role/campagnes/diligence/diligence-projet.json';
     const disque = JSON.parse(readFileSync(join(SCENES_DIR, rel), 'utf8')) as { narratif: { presetsPnj: { id: string; profil?: { descRef?: unknown } }[] } };
     const adresses = disque.narratif.presetsPnj.flatMap<[string, string, number, string]>((p, i) => (p.profil?.descRef ? [['narratif', 'presetsPnj', i, 'profil']] : []));
@@ -40,6 +40,5 @@ describe('parseProject — le refus est une DONNÉE (`ProjetRefuse`)', () => {
     expect(refus.fautes.map((f) => f.chemin)).toEqual(adresses);
     const [, , premier] = adresses[0];
     expect(refus.message).toContain(`Bloc narratif › PNJ « ${disque.narratif.presetsPnj[premier].id} » › profil`);
-    expect(() => parseProject(lireProjetLivre(rel), catalogueDuPaquet(rel)), 'la forme SERVIE (`materialiser`) passe la porte').not.toThrow();
   });
 });

@@ -3,7 +3,7 @@
  * ses `passive`, `effects` et `consumable`.
  */
 import type { Combatant, ItemInstance } from './types';
-import type { ArgumentDInstance } from './flowCore';
+import type { ArgumentDInstance } from './marcheDuFlux';
 import type { TrappingData } from '../data/schemas/trappings.types';
 import { difficultySchema } from '../data/schemas/grammaire/valeurs/difficulte';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -15,7 +15,7 @@ import { sujetDeLObjet } from './remedesDuCommerce';
  *  prend celui du lancement (`domaine`), sinon le premier de son porteur (VDM 73 l.9). CRB 097 l.37 ; CRB 039 l.207-215 ;
  *  LSS 42 l.50 */
 export function argumentDeLObjet(
-  item: Pick<ItemInstance, 'spec'> & Partial<Pick<ItemInstance, 'uid'>>, fiche: Pick<TrappingData, 'specsSource'> | undefined, cat: Catalogue, porteur?: Combatant, domaine?: string,
+  item: Pick<ItemInstance, 'spec'> & Partial<Pick<ItemInstance, 'uid'>>, fiche: Pick<TrappingData, 'id' | 'specsSource'> | undefined, cat: Catalogue, porteur?: Combatant, domaine?: string,
 ): ArgumentDInstance {
   const difficulte = fiche?.specsSource === 'difficulties' ? difficultySchema.safeParse(item.spec).data : sujetDeLObjet(fiche, item.spec, cat)?.difficulty;
   const arg = item.spec ?? (fiche?.specsSource === 'arcaneDomains' && porteur ? domaine ?? domaineDuPorteur(porteur, cat) : undefined);

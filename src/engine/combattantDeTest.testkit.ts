@@ -6,10 +6,12 @@
  * combattant. Aucune lecture du corpus de données, hors les États que pose `tombeDeTest`.
  */
 import { ELAN_NUL } from './elan';
-import { CHAR_KEYS, LOCALISATIONS_DE_COUP, type ActiveEffect, type Characteristics, type Combatant } from './types';
+import { CHAR_KEYS, LOCALISATIONS_DE_COUP, type ActiveEffect, type Characteristics, type Combatant, type ItemInstance } from './types';
 import { EFFET_DISTRAIT } from './effetsActifs';
-import { blessuresPosees } from './characteristics';
+import { blessuresPosees, poserLesBlessures } from './characteristics';
 import { applyZeroWounds } from './conditions';
+import { rangerLesObjets } from './items/reception';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { tableTotale } from '../lib/tableTotale';
 import type { PorteurDeFiche } from './statblock';
 
@@ -63,13 +65,13 @@ export function blessuresDeBase(base: number, current: number = base, porteur: O
 /** `combattantDeTest` blessé : `restantes` Points de Blessure sur le maximum de sa naissance. */
 export function blesseDeTest(restantes: number, over: SurchargeDeCombattant = {}): Combatant {
   const c = combattantDeTest(over);
-  c.wounds = { ...c.wounds, current: restantes };
+  poserLesBlessures(c, { ...c.wounds, current: restantes });
   return c;
 }
 
 /** Le combattant `c` tombé à 0 Point de Blessure, ses États posés par `applyZeroWounds`. LDB 18 l.15 */
 export function tombeDeTest(c: Combatant): Combatant {
-  c.wounds.current = 0;
+  poserLesBlessures(c, { ...c.wounds, current: 0 });
   applyZeroWounds(c, null, []);
   return c;
 }
@@ -77,3 +79,10 @@ export function tombeDeTest(c: Combatant): Combatant {
 /** L'effet distrait que pose un Distraire du LDB gagné (`effetDurable` des `effects` du Talent `distraire`), `left` Rounds à
  *  courir, borné à la rencontre. LDB 10 l.362 */
 export const distraitDeTest = (left = 2): ActiveEffect => ({ label: 'Distrait', effectId: EFFET_DISTRAIT, bonus: 0, duration: { scale: 'rounds', left }, finDeRencontre: true });
+
+/** Un clone de `c`, l'objet `it` rangé dans son inventaire (`rangerLesObjets`). */
+export function avecObjet(c: Combatant, it: ItemInstance, cat?: Catalogue): Combatant {
+  const clone: Combatant = structuredClone(c);
+  rangerLesObjets(clone, [structuredClone(it)], cat);
+  return clone;
+}

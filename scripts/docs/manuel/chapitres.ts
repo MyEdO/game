@@ -4,6 +4,7 @@
  * ses conditions, ses prix, ses Tests et ce qui s'ensuit. Tout vient de la donnée : une réplique de plus au paquet est une
  * ligne de plus au manuel. PUR.
  */
+import { kmDeLaRoute } from '../../../src/noyau/mesureDesRoutes';
 import { COMMANDES, GESTES_DE_SCENE } from '../../../hotes/kit/commandes';
 import { contracter, enTete } from '../../../src/i18n';
 import { enListe } from '../../../src/lib/enListe';
@@ -15,8 +16,7 @@ import { humanizeFlow } from '../../../src/noyau/codex/mots/flux';
 import { composerLeJeu } from '../../../src/hote/catalogue';
 import type { ContenuDUnJeu } from '../../../src/hote/contenu';
 import { paquetDuJeu } from '../../../src/noyau';
-import { kmDeLaRoute } from '../../../src/noyau/mesureDesRoutes';
-import { type ProjectDoc } from '../../../src/noyau/worldMap';
+import type { ProjectDoc } from '../../../src/noyau/documentDeProjet';
 import { DIFFICULTE_PAR_DEFAUT, libelleDeDifficulte } from '../../../src/engine/types';
 
 export interface Chapitre { id: string; partie: 'joueur' | 'solution'; titre: string; corps: string }
@@ -83,7 +83,7 @@ export function chapitresDeLaCampagne({ scenes, worldMap, narratif }: Paquet, ca
   };
   for (const { reponse, dit, qui } of repliques) for (const e of effetsDe(reponse.flow)) if (e.type === 'setFlag') noter(e.flag, dit, qui);
   for (const o of narratif.origines ?? []) for (const e of effetsDe(o.flow)) if (e.type === 'setFlag') noter(e.flag, `l’origine « ${o.titre} »`, null);
-  for (const s of scenes) for (const c of s.encounters ?? []) for (const e of effetsDe(c.onVictory)) if (e.type === 'setFlag') noter(e.flag, `une victoire sur ${enListe((c.members ?? []).map((m) => ('entityId' in m && m.entityId ? nomDe(m.entityId.id) : 'l’adversaire')), 'et')}`, null);
+  for (const s of scenes) for (const c of s.encounters ?? []) for (const [suite, dit] of [[c.onVictory, 'une victoire'], [c.onDefeat, 'une défaite ou une fuite']] as const) for (const e of effetsDe(suite)) if (e.type === 'setFlag') noter(e.flag, `${dit} ${dit === 'une victoire' ? 'sur' : 'devant'} ${enListe((c.members ?? []).map((m) => ('entityId' in m && m.entityId ? nomDe(m.entityId.id) : 'l’adversaire')), 'et')}`, null);
 
   const laMarque = (marque: string, chez: string | null): string => {
     const [premiere, ...autres] = poses.get(marque) ?? [];

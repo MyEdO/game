@@ -4,7 +4,8 @@
  * (`setDataset('regles', …)`) et restaurée à l'identique. Un site qui écrit une valeur de la fiche du
  * jeu au lieu de lire le Test posé diffère d'elle, et rougit.
  */
-import { regles, type RegleData } from '../data';
+import { type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { regles } from '../data';
 import { setDataset } from '../data/overrides';
 import { TESTS_DE_REGLE } from './ruleRefs';
 import type { Difficulty } from './types';
@@ -23,6 +24,7 @@ export const FICHE_DE_TEST: { [R in Regle]: Record<Cle<R>, [string, Difficulty]>
   'juger-le-dressage': { juger: ['chevaucher', 'difficile'] },
   'diriger-la-monture': { diriger: ['dressage', 'difficile'] },
   'cavalerie-de-choc': { esquiver: ['athletisme', 'difficile'] },
+  'forcer-la-rame': { forcer: ['natation', 'difficile'] },
   saut: { 'avec-elan': ['natation', 'complexe'], 'sans-elan': ['perception', 'tresDifficile'] },
   desengagement: { poursuivre: ['escalade', 'tresDifficile'] },
   fuite: { 'touche-en-fuyant': ['intuition', 'tresDifficile'] },
@@ -71,7 +73,7 @@ export const FICHE_DE_TEST: { [R in Regle]: Record<Cle<R>, [string, Difficulty]>
 
 /** La fiche en vigueur au moment de la pose, rendue par `restaurerFiche` — lue À LA POSE, jamais à
  *  l'import : les fichiers de test partagent leurs modules (`isolate: false`). */
-let origine: RegleData[] | null = null;
+let origine: EntreeDuDataset<'regles'>[] | null = null;
 
 /** Le Test `cle` de `regle` dans la fiche du jeu : celle d'avant la pose, ou la fiche en vigueur. */
 export function testDuJeu<R extends Regle>(regle: R, cle: Cle<R>): [string, Difficulty] {

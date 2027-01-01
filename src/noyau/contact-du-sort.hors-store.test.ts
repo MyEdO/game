@@ -14,18 +14,18 @@ import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { recomputeLoadout } from '../engine/items/armesDuPorteur';
-import { castingBaseValue, incantationArcane } from '../engine/magic';
+import { castingBaseValue, incantationArcane } from '../engine/canauxDeMagie';
 import { drFixe } from '../engine/tests.testkit';
 import type { Combatant } from '../engine/types';
 import { garanti } from '../lib/garanti';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
-import { emptyScene } from './monde/scene';
 import { refusDuLancer } from './combat/incantation';
 import { deDeCombat } from './ouvertureDuTour.testkit';
 import type { CascadeStep } from './pendings/cascade';
 import type { IncantationEnCours } from './pendings/incantation';
 import { incantationPosee } from './incantation.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 const SOURCE = { book: 'livre-de-base', page: 1 };
 const sort = (id: string, champs: object) => ({

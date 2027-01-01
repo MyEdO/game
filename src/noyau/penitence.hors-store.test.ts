@@ -4,12 +4,12 @@ import { issueDeMarge } from '../engine/issueDeTest';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { battleRng } from './battleRng';
-import { liveTableDecl } from './cascade';
+import { liveTableDecl } from './tableDEtape';
 import { avanceEtapeCascade, cascadeDeTest, draineEtapes } from './cascade.testkit';
 import { applyAttackResult } from './combat/toucheDuCoup';
 import { checkBattleOver } from './combat/finDeCombat';
-import { jouerLActivite, jouerLIssueDuTest } from './triggeredEffects';
-import { emptyScene, type SceneEntity } from './monde/scene';
+import { jouerLActivite, jouerLIssueDuTest } from './declenchement';
+import { type SceneEntity } from './monde/scene';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { previsualiserLeTest } from './effets/branches';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -20,7 +20,7 @@ import { commandementsDe, gesteFerme, penitencesDe } from '../engine/magic';
 import { applyRecoveryDay } from '../engine/rest';
 import { rollLine } from './ligneDeJet';
 import { echeancesFranchies, MINUTES_PER_DAY } from '../engine/clock';
-import { resolveMelee } from '../engine/combat';
+import { resolveMelee } from '../engine/toucheResolue';
 import { effetsAPenitence, purgerLesEtats } from '../engine/conditions';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import { elanFixe } from '../engine/elan.testkit';
@@ -41,6 +41,8 @@ import { avecLaPosition } from './compagnies';
 import { pratiquer, tirerSansEffet, issueDActivite, idDeLActivite } from './interlude.testkit';
 import { PASSE } from './laissezPasser.testkit';
 import { desDe } from '../engine/dice.testkit';
+import { poserLesBlessures } from '../engine/characteristics';
+import { emptyScene } from './monde/sceneNeuve';
 
 const CAT = catalogueDuBanc();
 const [SEMAINE, SUIVANTE] = echeancesFranchies(0, 60 * MINUTES_PER_DAY, { semaines: 1 }, 0, CAT);
@@ -77,7 +79,7 @@ const h = () => (g().battle?.combatants ?? g().party).find((c) => c.id === 'h')!
 /** `h` tue `id` par le chemin du coup, au dé critique mortel. */
 function tuer(id: string): void {
   const [auteur, cible] = [h(), g().battle!.combatants.find((c) => c.id === id)!];
-  cible.wounds.current = 1;
+  poserLesBlessures(cible, { ...cible.wounds, current: 1 });
   const jet = resolveMelee(auteur, cible, auteur.weapons[0], desDe(battleRng()), {}, CAT);
   applyAttackResult(g, banc.setState, auteur, cible, auteur.weapons[0], { ...jet, hit: true, woundsLost: 12 }, { suite: { passe: PASSE } });
   for (let i = 0; i < 20; i++) {

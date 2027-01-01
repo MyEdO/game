@@ -5,11 +5,13 @@
  * LDB 18 l.324-336 ; EDOC 050 l.9, EDOC 052 l.9-43, EDOC 053 l.5, l.37 ; CRB 100 l.46 ; Lustria 83 l.17
  */
 import { degreDuCiel } from '../engine/ciel';
-import { refusCandidatActivite } from '../engine/activities';
+import { refusCandidatActivite } from '../engine/equipageDEtape';
 import { activitesDeVoyage } from '../engine/postesDEtape';
 import { itemCapability, type CapaciteDObjet } from '../engine/capabilities';
+import { placesDAbriDe } from '../engine/exposure';
 import { catalogueDu } from '../engine/catalogueDu';
-import { objetsQuiCouvrent, walkConditionLeaves, walkFlow, type Condition, type FlowTest } from '../engine/flowCore';
+import { objetsQuiCouvrent } from '../engine/conditionsDuFlux';
+import { walkConditionLeaves, walkFlow, type Condition, type FlowTest } from '../engine/flowCore';
 import { unitesDuTrapping } from '../engine/items/inventaire';
 import { BANDAGES } from '../engine/healing';
 import { plaiesOuvertesActives } from '../engine/plaiesOuvertes';
@@ -17,7 +19,7 @@ import { manquesDeVivres, rationsPour } from '../engine/provisions';
 import { ligneDeRegle } from '../engine/reglesChiffrees';
 import { type ProfilDeVoyage, type SaisonDeMeteo } from '../engine/travelStages';
 import type { Combatant, Difficulty } from '../engine/types';
-import { collectionDuCatalogue, ouvertParSaRegle, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, estPropose, ouvertParSaRegle, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { Jeu } from './etat';
 import { joursANourrir, marcheursDe, profilDuTrajet } from './voyageursDuTrajet';
@@ -67,8 +69,8 @@ export const idDuPreparatif = ({ sorte, activite, voies }: Pick<Preparatif, 'sor
   [sorte, activite ?? voies[0]?.map(({ id, sujets }) => [id, ...(sujets ?? [])].join('.')).join('.') ?? ''].join(':');
 
 type Trapping = ReturnType<typeof collectionDuCatalogue<'trappings'>>[number];
-/** L'objet `o` se vend-il, à un prix, sous les règles de la partie ? */
-const duCommerce = (o: Trapping, cat: Catalogue): boolean => typeof o.price === 'object' && o.price !== null && ouvertParSaRegle(o, cat);
+/** L'objet `o` se vend-il, à un prix, sous les règles et les livres de la partie ? */
+const duCommerce = (o: Trapping, cat: Catalogue): boolean => typeof o.price === 'object' && o.price !== null && ouvertParSaRegle(o, cat) && estPropose(o, cat);
 /** Les objets du commerce qui passent `garde`, une voie chacun. */
 const voiesDuCommerce = (cat: Catalogue, garde: (o: Trapping) => boolean): ObjetDuPreparatif[][] =>
   collectionDuCatalogue('trappings', cat).filter((o) => duCommerce(o, cat) && garde(o)).map((o) => [{ id: o.id }]);
@@ -92,6 +94,16 @@ function pourChacun(sorte: SorteDePreparatif, voies: Preparatif['voies'], voyage
 /** Un préparatif dont un seul porteur vaut pour tous, présent si l'un d'eux passe `tenu`. */
 const pourTous = (sorte: SorteDePreparatif, voies: Preparatif['voies'], voyageurs: readonly Combatant[], tenu: (h: Combatant) => boolean): Preparatif =>
   ({ sorte, voies, requis: 1, present: voyageurs.some(tenu) ? 1 : 0, duGroupe: true, manques: {} });
+
+/** Une tente de plus tant que les voyageurs n'y tiennent pas tous (`placesDAbri`) : celles qui logent qui reste dehors, à
+ *  défaut les plus grandes. LDB 74 l.62 ; CRB 100 l.62 */
+function abriPourTous(voyageurs: readonly Combatant[], cat: Catalogue): Preparatif {
+  const places = (o: Trapping): number => o.capabilities?.placesDAbri ?? 0;
+  const plusGrande = Math.max(...collectionDuCatalogue('trappings', cat).filter((o) => duCommerce(o, cat)).map(places));
+  const dehors = voyageurs.length - placesDAbriDe(voyageurs);
+  const voies = voiesDuCommerce(cat, (o) => places(o) > 0 && places(o) >= Math.min(dehors, plusGrande));
+  return { sorte: 'abri', voies, requis: 1, present: dehors > 0 ? 0 : 1, duGroupe: true, manques: {} };
+}
 
 const porteLaCapacite = (h: Combatant, cap: CapaciteDObjet): boolean => (h.items ?? []).some((i) => itemCapability(i, cap));
 
@@ -136,7 +148,7 @@ function contreLeTemps(voyageurs: readonly Combatant[], saisons: readonly Saison
   const capables = (cap: CapaciteDObjet) => voiesDuCommerce(cat, (o) => o.capabilities?.[cap] === true);
   return [
     ...capacites.map((cap) => pourChacun('vetement', capables(cap), voyageurs, (h) => porteLaCapacite(h, cap))),
-    ...(abri ? [pourTous('abri', capables('isShelter'), voyageurs, (h) => porteLaCapacite(h, 'isShelter'))] : []),
+    ...(abri ? [abriPourTous(voyageurs, cat)] : []),
     ...(couchage ? [pourChacun('couchage', capables('couchage'), voyageurs, (h) => porteLaCapacite(h, 'couchage'))] : []),
   ];
 }

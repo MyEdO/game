@@ -139,7 +139,7 @@
     "type": "primitives.manifest",
     "label": "extendedTestStep/EtenduAcheveParUnFait/redigerLEntree",
     "fichier": "src/engine/journal.ts",
-    "concept": "le cumul d'un Test étendu (LDB 12 l.174 ; CRB 076 l.111-113) : le pas commun `extendedTestStep` (`src/engine/tests.ts`), le progrès de chaque flux (`src/noyau/progresEtendu.ts`), l'entrée `etendu` du journal (`test`, `porteur` et `objet` figés par `nomDe`, `cumul` après le Round, `cible`, `echoue` à la rupture ; l'atteint se lit `cumul >= cible`), rédigée par le seul `texteDeLEtendu` (`src/hote/journal.ts`) ; un test dont un fait dit l'achèvement (`EtenduAcheveParUnFait`) ne le redit pas",
+    "concept": "le cumul d'un Test étendu (LDB 12 l.174 ; CRB 076 l.111-113) : le pas commun `extendedTestStep` (`src/engine/testEtendu.ts`), le progrès de chaque flux (`src/noyau/progresEtendu.ts`), l'entrée `etendu` du journal (`test`, `porteur` et `objet` figés par `nomDe`, `cumul` après le Round, `cible`, `echoue` à la rupture ; l'atteint se lit `cumul >= cible`), rédigée par le seul `texteDeLEtendu` (`src/hote/journal.ts`) ; un test dont un fait dit l'achèvement (`EtenduAcheveParUnFait`) ne le redit pas",
     "perimetre": "recharge, Peur, passe de chirurgie et de rééducation, Focalisation, dissipation",
     "verrou": "src/noyau/etendu-au-journal.hors-store.test.ts"
   },
@@ -234,15 +234,6 @@
     "verrou": "src/noyau/codex/bande-en-ligne-guard.test.ts (scripts/guards/lib/bandeEnLigne.mjs)"
   },
   {
-    "id": "baseTestMods",
-    "type": "primitives.manifest",
-    "label": "baseTestMods",
-    "fichier": "src/engine/combat.ts",
-    "concept": "modificateurs de combat bruts (Avantage×10 + État)",
-    "perimetre": "tout Test de combat",
-    "verrou": "—"
-  },
-  {
     "id": "actorIn",
     "type": "primitives.manifest",
     "label": "actorIn/acteursEnJeu/groupeEnJeu/apresLeReport/inBattleId/ecrireActeur/combattantsDeLaSerie",
@@ -282,7 +273,7 @@
     "id": "crediterLesPx",
     "type": "primitives.manifest",
     "label": "crediterLesPx",
-    "fichier": "src/noyau/partyFlow.ts",
+    "fichier": "src/noyau/progressionDuHeros.ts",
     "concept": "crédit de PX : chaque héros visé, vivant et sans patron, reçoit son montant lu sur lui, et chacun de ses Hommes de main vivants, comme chacune de ses bêtes nées en Personnage, vivantes et avec lui, la moitié arrondie à l'inférieur de chaque gain ; écriture par id, un fait `px` par porteur crédité",
     "perimetre": "op du monde `px` (feuille de scène, `onVictory`, rangée de table, roguelite), Ambitions (#4907)",
     "verrou": "hommes-de-main.hors-store.test.ts ; couture-de-retour.hors-store.test.ts"
@@ -336,7 +327,7 @@
     "id": "simulerAchatsDeProgression",
     "type": "primitives.manifest",
     "label": "simulerAchatsDeProgression/jouerAchatDeProgression",
-    "fichier": "src/noyau/partyFlow.ts",
+    "fichier": "src/noyau/progressionDuHeros.ts",
     "concept": "prévision des achats de Caractéristiques, Compétences, Talents, Traits de carrière, sorts et changements de carrière par les résolveurs de leurs verbes : héros après les achats réussis, Corruption d'un achat comprise, coûts unitaires et premier refus, l'achat qui franchirait le seuil de Corruption refusé ; leur jeu dans une partie (`jouerAchatDeProgression`, remise de PX du sort comprise), seule couture qui applique la Corruption d'un achat",
     "perimetre": "devis et aperçu des effets d'un achat de progression",
     "verrou": "src/noyau/gestes-hors-combat.hors-store.test.ts"
@@ -560,7 +551,7 @@
   {
     "id": "conceptDe",
     "type": "primitives.manifest",
-    "label": "conceptDe/noeudDuConcept/posesPerdues",
+    "label": "conceptDe/posesPerdues",
     "fichier": "src/data/schemas/grammaire/concepts.ts",
     "concept": "concept du lexique des structures POSÉ sur un nœud de la grammaire : pose de nœud par identité exacte (un clone n'est pas lu), ou pose de classe de produit de fabrique `(fabrique, rôle, clés d'extra)` lue par `classeDeProduit` ; table unique `interne/poses.ts`, source de `IdConceptPose`, écrivains `marquerConcept`/`marquerConceptDeClasse` derrière le mur `murs/interne`, qui lèvent sur une double pose ; `posesPerdues`, les concepts posés qu'aucun nœud des racines n'atteint",
     "perimetre": "lecture du concept d'un nœud de schéma hors de `grammaire/` (lexique des structures, #3012)",
@@ -597,7 +588,7 @@
     "id": "jugementDeSousListe",
     "type": "primitives.manifest",
     "label": "dansLaSousListe/idsDeLaSousListe/declarationDeFeuilleDId/refusDeLEntree",
-    "fichier": "src/data/schemas/grammaire/ref.ts",
+    "fichier": "src/data/schemas/grammaire/lectures-d-ids.ts",
     "concept": "une sous-liste de feuille `idDe` jugée partout par la même définition : sur l'ENTRÉE résolue (`dansLaSousListe`, `refusDeLEntree`, via `marqueurPorte`), en ids admis sous un catalogue (`idsDeLaSousListe`), en déclaration d'une feuille (`declarationDeFeuilleDId`) ; `idsDeLaSousListe` et `refusDeLEntree` se lisent sous `cat` requis (`schemas/catalogue/ids.ts`, `lecturesDesIds`)",
     "perimetre": "producteurs d'ids qui énumèrent une sous-liste (Sorts mineurs de la création), instanciation d'un trapping, sélecteurs du Codex et de l'éditeur",
     "verrou": "src/data/trappings-instanciables.test.ts, src/engine/petty-spells-sous-liste.test.ts"
@@ -732,7 +723,7 @@
     "id": "texteDUneAdresse",
     "type": "primitives.manifest",
     "label": "aligner/estDeContenu/unitesDe/unitesDeLAdresse/unitesDuBloc/unitesDuTexte/memeTexte/filDuChapitre/positionDuBloc/couvertureDe",
-    "fichier": "src/data/schemas/source/decoupe.ts",
+    "fichier": "src/data/schemas/source/decoupe/chapitre.ts",
     "concept": "décideur de texte d'une adresse de prose : filDuChapitre est le fil d'un chapitre (le titre de chaque section en gras à son ouverture, puis ses blocs) et positionDuBloc la position d'un bloc sur ce fil ; unitesDe, unitesDeLAdresse et unitesDuBloc produisent les unités que le rendu d'un fragment (un intervalle du fil, titres intermédiaires compris), d'une adresse (la tête d'un fragment qui en suit un autre précédée d'une ligne vide) ou d'un bloc assemble (celles d'un bloc mémoïsées et gelées, la bannière absorbée et la légende d'une table marquées habillage) ; couvertureDe dit les positions qu'un fragment cite (et la case d'une cellule), que lisent le verrou de chevauchement et l'éditeur ; unitesDuTexte prépare un texte libre (un paragraphe découpé comme un bloc, une ligne de titre markdown traduite en titre du fil), aligner décide texte libre contre rendu sur le CONTENU des deux côtés (estDeContenu : la séparatrice de table est de la syntaxe), un habillage consommé entier ou sauté (égalité = ajoute vide, partie stricte sinon, témoin nommé, localisation jamais bornée par un habillage), memeTexte compare une clé ou un rendu à un rendu",
     "perimetre": "toute comparaison de deux textes au sens de normText : judge et verifier (scripts/source/derive-decoupes.mjs), résolution de cellule, éditeur d'adresse",
     "verrou": "src/texte-normalise-guard.test.ts ; src/data/schemas/source/texte-d-adresse.test.ts ; src/data/schemas/source/aligner-oracle.test.ts"
@@ -741,7 +732,7 @@
     "id": "constructeursDAdresse",
     "type": "primitives.manifest",
     "label": "fragmentBlocs/intervalleDe/fragmentCellule/scelle/adresseDe/ouDe/ouDeLAdresse/MIN_FRAGMENT/MAX_FRAGMENTS",
-    "fichier": "src/data/schemas/source/decoupe.ts",
+    "fichier": "src/data/schemas/source/decoupe/chapitre.ts",
     "concept": "constructeurs d'une adresse de prose : fragmentBlocs et fragmentCellule bâtissent un fragment depuis un choix (section, bornes et section de fin d'un intervalle ; section, clé de ligne, colonne, table), intervalleDe l'intervalle du fil d'un bloc de départ à un bloc de fin, tous deux sous la forme canonique (une fin dans la section de départ ne s'écrit pas), scelle pose son empreinte au texte résolu (vide s'il ne résout pas), adresseDe adresse une section entière ou la légende et le bloc d'une table — le tableau entier —, et, sa fin posée, l'intervalle qu'elles ouvrent (erreur de résolution nommée sur une section sans bloc) ; ouDe et ouDeLAdresse désignent un fragment et une adresse ; MIN_FRAGMENT et MAX_FRAGMENTS sont les bornes uniques d'un fragment discriminant et d'un montage",
     "perimetre": "toute construction d'un fragment ou d'une adresse : éditeur d'adresse, renvois, chercheurs de judge, CLI de découpe, relocaliseur, migrations",
     "verrou": "src/construction-de-fragment-guard.test.ts ; src/data/schemas/source/decoupe.test.ts"
@@ -837,11 +828,20 @@
     "verrou": "src/noyau/monde/sceneMemo.test.ts"
   },
   {
+    "id": "cleDuRegard",
+    "type": "primitives.manifest",
+    "label": "cleDuRegard",
+    "fichier": "src/noyau/monde/cleDuRegard.ts",
+    "concept": "clé de mémo d'une scène aux yeux du regard, de la lumière et du tir : la même référence pour deux scènes que ne distinguent que leur récit, leurs places assises ou des entités qui n'arrêtent ni corps ni regard",
+    "perimetre": "tout mémo de vision, de lumière ou d'opacité tenu par une `Scene` (`buildOpaque`, `cacheeDepuis`, `champDeLumiere`, `computeStateVisibleAndLight`)",
+    "verrou": "src/noyau/monde/cleDuRegard.test.ts"
+  },
+  {
     "id": "memoParIdentite",
     "type": "primitives.manifest",
-    "label": "memoParIdentite/memoParIdentiteEtDeps/memoByDeps",
+    "label": "memoParIdentite/memoParIdentiteEtDeps/memoByDeps/parId",
     "fichier": "src/lib/memoParIdentite.ts",
-    "concept": "cœur de la mémoïsation par IDENTITÉ, sans version ni gel : `memoParIdentite` une valeur par référence de la clé, `memoByDeps` d'une variante par jeu de dépendances comparées par `===` position par position, dont le constructeur reçoit la variante précédente, `memoParIdentiteEtDeps` un `memoByDeps` par clé ; un `memoByDeps` nu qui lit un catalogue reçoit sa version en dépendance",
+    "concept": "cœur de la mémoïsation par IDENTITÉ, sans version ni gel : `memoParIdentite` une valeur par référence de la clé, `parId` l'élément d'un id dans une liste indexée une fois, `memoByDeps` d'une variante par jeu de dépendances comparées par `===` position par position, dont le constructeur reçoit la variante précédente, `memoParIdentiteEtDeps` un `memoByDeps` par clé ; un `memoByDeps` nu qui lit un catalogue reçoit sa version en dépendance",
     "perimetre": "tout calcul qui reprend sa variante précédente ; les lectures du catalogue passé en valeur (`src/data/schemas/catalogue/catalogue.ts`, `src/data/catalogueDuProcessus.ts`)",
     "verrou": "src/noyau/monde/sceneMemo.test.ts"
   },
@@ -857,9 +857,9 @@
   {
     "id": "catalogue",
     "type": "primitives.manifest",
-    "label": "composer/bibliothequeDe/entreeDe/collectionDuCatalogue/regle/ouvertParSaRegle/catalogueDeTest",
+    "label": "composer/bibliothequeDe/documentsDe/entreeDe/collectionDuCatalogue/regle/ouvertParSaRegle/catalogueDeTest",
     "fichier": "src/data/schemas/catalogue/catalogue.ts",
-    "concept": "le CATALOGUE passé en valeur (#5069) : `composer(bibliotheque, { regles })` rend une valeur neuve, entrées du livre de la composition ajoutées (`avecLeLivre`, dont `livreAugmente` rend les documents augmentés, seule fusion d'un livre de fixture dans une bibliothèque), entrées à variantes effectives sous les règles et le cœur de la composition (`entreeEffective`), sans retrait ; `bibliothequeDe(cat)` retrouve les documents auteur reçus par `composer`, sans le livre pour les lectures de publication du Codex ; `entreeDe(cle, id, cat)` lit une entrée par id sur une clé de dataset-liste, au type généré de sa collection (`CollectionDuDataset`), que rend entière `collectionDuCatalogue(cle, cat)`, seul lecteur d'une collection, vide quand `cat` ne porte pas son document ; `regle(id, cat)` le choix de la composition, sinon le défaut du registre de `cat` ; `ouvertParSaRegle(entree, cat)` le filtre d'offre ; `catalogueDeTest(livre)` (`catalogueDeTest.testkit.ts`) compose les seuls documents qu'une suite déclare, un document absent se lisant vide",
+    "concept": "le CATALOGUE passé en valeur (#5069) : `composer(bibliotheque, { regles })` rend une valeur neuve, entrées du livre de la composition ajoutées (`avecLeLivre`, dont `livreAugmente` rend les documents augmentés, seule fusion d'un livre de fixture dans une bibliothèque), entrées à variantes effectives sous les règles et le cœur de la composition (`entreeEffective`), sans retrait ; `bibliothequeDe(cat)` retrouve les documents auteur reçus par `composer`, sans le livre, pour recomposer ; `documentsDe(cat)` les rend livre compris, ceux que lisent le Codex, ses renvois et son atelier ; `entreeDe(cle, id, cat)` lit une entrée par id sur une clé de dataset-liste, au type généré de sa collection (`CollectionDuDataset`), que rend entière `collectionDuCatalogue(cle, cat)`, seul lecteur d'une collection, vide quand `cat` ne porte pas son document ; `regle(id, cat)` le choix de la composition, sinon le défaut du registre de `cat` ; `ouvertParSaRegle(entree, cat)` le filtre d'offre ; `catalogueDeTest(livre)` (`catalogueDeTest.testkit.ts`) compose les seuls documents qu'une suite déclare, un document absent se lisant vide",
     "perimetre": "toute règle qui lit la base en argument, et ses suites ; le pont vers la base vivante est `catalogueDuProcessus()` (`src/data/catalogueDuProcessus.ts`)",
     "verrou": "src/data/schemas/catalogue/catalogue.test.ts ; src/data/catalogueDuProcessus.test.ts ; src/noyau/codex/registre-en-valeur.test.ts"
   },
@@ -878,7 +878,7 @@
     "label": "jugerSousCatalogue",
     "fichier": "src/data/schemas/catalogue/references.ts",
     "concept": "un jugement qui n'est pas un parse, sous un catalogue passé (#5070) : la co-descente d'une valeur telle quelle, fautive ou non (`sitesDeLaPortee`, `reperesDuParse`), sous la même fenêtre `{ ids, cat }` que le parse (`sousLeCatalogue`, `grammaire/ref.ts`), dont `parserSousCatalogue` est l'instance qui juge un `safeParse` ; chaque id et chaque faute croisée qu'il lit se jugent contre `cat`",
-    "perimetre": "toute lecture hors parse qui descend un schéma à raffinements d'ids : les sites d'une portée locale que lisent les écrivains de l'éditeur (`sitesLocaux`, `src/noyau/narratifEdit.ts` ; `renameEncounter`, `renameDialogue`, `renameEffectZone`, `sitesVisantLaScene`, `src/noyau/sceneEdit/racine.ts`), sous le `cat` reçu en dernier paramètre, celui de la session d'édition (`SessionDEdition.catalogue`) ; les mesures de références (`reperesDuParse`, `mesureDuParse`) du Compendium (`indexDesReferences`, `src/data/schemas/catalogue/atelier.ts`), de la projection inverse (`projeterInversesCodex`, `src/noyau/codex/projectionInverse.ts`), des relations (`src/noyau/codex/relations.ts`) et des scripts de structures (`scripts/docs/lib/structures-scan.mts`, `slots-registre.mts`)",
+    "perimetre": "toute lecture hors parse qui descend un schéma à raffinements d'ids : les sites d'une portée locale que lisent les écrivains de l'éditeur (`sitesLocaux`, `src/noyau/narratifEdit.ts` ; `renameEncounter`, `renameDialogue`, `renameEffectZone`, `sitesVisantLaScene`, `src/noyau/sceneEdit/racine.ts`), sous le `cat` reçu en dernier paramètre, celui de la session d'édition (`SessionDEdition.catalogue`) ; les mesures de références (`reperesDuParse`, `mesureDuParse`) du Compendium (`indexDesReferences`, `src/data/schemas/catalogue/atelier.ts`), de la projection inverse (`projeterInversesCodex`, `src/noyau/codex/projectionInverse.ts`), des relations (`src/noyau/codex/relations.ts`) et des scripts de structures (`scripts/docs/lib/slots-registre.mts`)",
     "verrou": "src/noyau/narratifEdit.test.ts"
   },
   {
@@ -918,24 +918,6 @@
     "verrou": "regex.test.ts"
   },
   {
-    "id": "alternationDeRegex",
-    "type": "primitives.manifest",
-    "label": "alternationDeRegex",
-    "fichier": "src/lib/regex.ts",
-    "concept": "alternation de fragments de regex, ordre gardé",
-    "perimetre": "toute alternation dont un élément est un fragment de regex",
-    "verrou": "regex.test.ts"
-  },
-  {
-    "id": "espacesExtensibles",
-    "type": "primitives.manifest",
-    "label": "espacesExtensibles",
-    "fichier": "src/lib/regex.ts",
-    "concept": "chaque espace accepte une suite de blancs",
-    "perimetre": "toute chaîne échappée dont les espaces acceptent des blancs variables, seule ou en `parChaine` d'`alternationDe`",
-    "verrou": "regex.test.ts"
-  },
-  {
     "id": "tableTotale",
     "type": "primitives.manifest",
     "label": "tableTotale",
@@ -950,7 +932,7 @@
     "label": "avecSigne",
     "fichier": "src/lib/avecSigne.ts",
     "concept": "nombre signé tel qu'il se lit, le moins typographique, `+0` devant zéro ; la valeur absolue mise en mots par `ecrire` (une somme, un tirage) ; seule écriture du signe",
-    "perimetre": "toute couche, src/engine, scripts .mjs et paquet du kit des maquettes compris (#2940)",
+    "perimetre": "toute couche, src/engine, scripts .mjs compris (#2940)",
     "verrou": "lectures de canonUnique.mjs (ECRITURE_DU_SIGNE), avecSigne.test.ts"
   },
   {
@@ -965,20 +947,11 @@
   {
     "id": "porteDesComptes",
     "type": "primitives.manifest",
-    "label": "jugerLesComptes/refusDesComptes/verdictDesDetecteurs/baissesDuDetecteur/refusDesFauxPositifs/sitesDeDetteDOps/STRUCTURES_REDECLARATIONS/DETTE_OPS/FEUILLES_D_ID/SOUS_LA_PORTE/PORTEURS_SOUS_LA_PORTE",
+    "label": "jugerLesComptes/refusDesComptes/verdictDesDetecteurs/baissesDuDetecteur/refusDesFauxPositifs/sitesDeDetteDOps/DETTE_OPS/FEUILLES_D_ID/SOUS_LA_PORTE/PORTEURS_SOUS_LA_PORTE",
     "fichier": "scripts/guards/lib/corpusDesComptes.mts",
-    "concept": "porte des comptes : volet STRUCTURES_REDECLARATIONS mesuré sur l’AST des defs, volet de un par site mesuré au schéma seul (DETTE_OPS : `OPS_NON_TYPEES` et refs à plat de `OP_DEFS`), volet SOURCE_FORMAT et plancher FEUILLES_D_ID (un chemin de schéma de document `idDe` à la base qui ne l’est plus à la tête, valeurs closes comprises, ou dont une alternative admet une valeur libre, refusé sans ligne de message qui l’admette), images de commits ou de l’index mesurées sous les détecteurs des deux bornes ; hausse et naissance refusées ; baisses dues au détecteur couvertes exactement par des trailers FAUX-POSITIF nommant collection, site canonique, ordinal et preuve",
-    "perimetre": "évolution des redéclarations dans les defs, des feuilles idDe, des ops et du format du Source entre deux images Git",
+    "concept": "porte des comptes : volet de un par site mesuré au schéma seul (DETTE_OPS : `OPS_NON_TYPEES` et refs à plat de `OP_DEFS`), volet SOURCE_FORMAT et plancher FEUILLES_D_ID (un chemin de schéma de document `idDe` à la base qui ne l’est plus à la tête, valeurs closes comprises, ou dont une alternative admet une valeur libre, refusé sans ligne de message qui l’admette), images de commits ou de l’index mesurées sous les détecteurs des deux bornes ; hausse et naissance refusées ; baisses dues au détecteur couvertes exactement par des trailers FAUX-POSITIF nommant collection, site canonique, ordinal et preuve",
+    "perimetre": "évolution des feuilles idDe, des ops et du format du Source entre deux images Git",
     "verrou": "scripts/hooks/stocks-nominatifs.test.mjs"
-  },
-  {
-    "id": "inventaireDeDette",
-    "type": "primitives.manifest",
-    "label": "INVENTAIRE/inventaireDe/inventaireDeLaRacine/totauxDeLInventaire/rendreInventaire/clesDeclareesJamaisPortees/CLES_POSEES_INCONDITIONNELLEMENT/ANGLES_MORTS_DE_L_INVENTAIRE/SANS_LOT",
-    "fichier": "scripts/guards/lib/inventaireDeDette.mts",
-    "concept": "inventaire de la dette que la donnée révèle, HORS de la porte (ni stock, ni règle de plage, ni refus) : cases de référence en forme non cible ou sans slot (CASES_DE_REFERENCE, une ligne par case), formes de valeur historiques ou divergentes, orphelines, homonymes, divergences d’enveloppe hors `source` absente (STRUCTURES_ENVELOPPE) et clés déclarées jamais portées, une ligne par site avec sa cible, son lot déduit et ses occurrences indicatives ; totaux par collection et rendu Markdown avec ses angles morts déclarés",
-    "perimetre": "toute mesure de dette dont la donnée fait varier le compte : le résumé du job `comptes:plage`, `docs/structures-donnees.md` §7 et le rapport daté d’un audit de dette",
-    "verrou": "src/data/structures-contrat.test.ts"
   },
   {
     "id": "cheminsDeSchema",
@@ -1361,7 +1334,7 @@
   {
     "id": "armesDessinees",
     "type": "primitives.manifest",
-    "label": "armesDuCombattant/armesDEntite/equipementDAuteurDe/armeDeDessin/FormeDArme/emblemeDe",
+    "label": "armesDuCombattant/armesDEntite/equipementDAuteurDe/emblemeDe",
     "fichier": "src/noyau/equipementDessine.ts",
     "concept": "armes DESSINÉES d'un porteur, sans art, keyées par ids stables : les mains s'attribuent en UN lieu (`mainsDesArmes`) ; un combattant a ses armes tenues, chacune à sa main, puis rangées — objets des sets non tenus (`objetDeSlot`, `isWeaponActive`), puis le surplus des mains (`armesDuCombattant`, lues par `porteeDuCombattant`) ; une entité de scène déclare les siennes (`armesDEntite` sur `equipementDAuteurDe`), dont les choix `EntityAppearance.apparencesObjets`, keyés par trapping, passent par `deciderApparencesDesArmes` sous un TrappingResolver injecté ; une arme seule donne à lire sa forme (`armeDeDessin` : clés `CLES_ARME`, `candidats` par `apparencesCandidates` avec la racine en dernière entrée, `bouclier`, `hands` par `weaponHands`, sa main) ; l'emblème d'un porteur est celui de son apparence d'auteur, sinon de sa créature, sinon de la faction dont il est membre, sinon le symbole de son culte (`emblemeDe`)",
     "perimetre": "tout lecteur des armes d'un porteur : composition d'un combattant, éditeur d'apparences d'objets, rôles d'animation",
@@ -1382,7 +1355,7 @@
     "label": "apparencesCandidates/choisirApparenceDObjet/deciderApparencesDesArmes/racineDesCandidats/formeResolue/SourceDeForme",
     "fichier": "src/engine/items/apparence.ts",
     "concept": "forme racine mécanique `shape` copiée à la naissance ; `choisirApparenceDObjet` admet une décision explicite par `shape` et `formChoices` de la fiche résolue, puis écrit la même racine et l’apparence sur l’instance ; les CANDIDATS de l’objet porté lisent cette racine et la variante compatible, sans relire la fiche ; une arme naturelle ne publie aucun candidat ; `racineDesCandidats` lit la dernière entrée, que `formeResolue` rend (#2967)",
-    "perimetre": "tout lecteur d’une apparence ou de sa racine : dessin (`armeDeDessin`), icône d’inventaire, sélecteur Apparence de la fiche et admission par `poserLApparence` via `choisirApparenceDObjet`",
+    "perimetre": "tout lecteur d’une apparence ou de sa racine : dessin, icône d’inventaire, sélecteur Apparence de la fiche et admission par `poserLApparence` via `choisirApparenceDObjet`",
     "verrou": "src/engine/apparences-candidates.test.ts, src/noyau/partyFlow.test.ts, src/engine/creatureEquip.test.ts"
   },
   {
@@ -1479,7 +1452,7 @@
     "id": "ganteletRetient",
     "type": "primitives.manifest",
     "label": "ganteletRetient/lacherLaTenue",
-    "fichier": "src/engine/items/lacher.ts",
+    "fichier": "src/engine/items/armesDuPorteur.ts",
     "concept": "lâcher forcé d'un objet tenu face au gantelet verrouillé (AA 55 l.15) : mains couvertes (`ganteletsAuxMains` : tenu et porté exclusifs, au plus un gantelet par main ; tenu : sa main ; portés : main d'arme puis secondaire), retenue posée en effet actif à `testModHand` pour le Round entamé et le suivant au moins, prolongée par `lierLaRetenue` tant que dure sa cause (`tantQue` : séquelle du Critique jusqu'à l'Aide Médicale, main gatée de Main ensanglantée) ; au second évènement, l'objet tombe et la retenue part, valeur lue en donnée (`regles.json` `retenue-du-gantelet-verrouille`), second évènement pendant la retenue : l'objet tombe ; la retenue rend le fait `effet` de son op `testMod` ; le lâcher passe par `lacherLaTenue` (l'objet tombé au crochet `onLacher`, sinon mains nues), qui rend le fait d'objet `lachee`",
     "perimetre": "tout site qui fait lâcher l'objet tenu : op `disarm` (Critiques, Main ensanglantée par `glisseDeLaMain`, dont l'Action se poursuit si rien n'a glissé), Piège-lame (`applyBladeTrap`), bouclier du binôme en fuite forcée (`lacherLeBouclierDuBinome`)",
     "verrou": "src/noyau/locked-gauntlet.hors-store.test.ts"
@@ -1578,7 +1551,7 @@
     "id": "ciblesAcquises",
     "type": "primitives.manifest",
     "label": "CiblesAcquises/ciblesDAnimositeAcquise/ciblesDePhobieDuNoir/ciblesDeTrauma/TRAITS_DE_TRAUMA/traitAcquis/traitsPsyPossedes/TypeAcquis",
-    "fichier": "src/engine/psychology.ts",
+    "fichier": "src/engine/psych/ciblesAcquises.ts",
     "concept": "les Cibles d’un Trait psy acquis en cours de partie (ADE II 31 l.5, ADE II 32 l.5, règle `psycho-acquisition-optionnelle`) : les candidats et la Cible par défaut (`CiblesAcquises`) de l’Animosité qu’offre le tueur (`ciblesDAnimositeAcquise`, Races de l’appartenance du porteur et vue perçue du tueur) de la Phobie du noir qu’offrent les Terreurs subies (`ciblesDePhobieDuNoir`, `Combatant.terreursSubies`) et du Trait d’un Trauma (`ciblesDeTrauma`, les Groupes d’appartenance, sans défaut ; `TRAITS_DE_TRAUMA`, ADE II 33 l.7, LDB 21 l.93), et le Trait acquis envers la Cible retenue avec les Traits possédés qu’il remplace (`traitAcquis`, `traitsPsyPossedes` : fiche et suspensions d’un effet) — lectures révisables #3045",
     "perimetre": "Animosité sur un Destin dépensé, Phobie du noir sur une Terreur ratée, Trauma sur une Ambition anéantie",
     "verrou": "src/engine/animosite-acquise.test.ts, src/engine/phobie-du-noir.test.ts, src/engine/psychology.test.ts"

@@ -11,7 +11,8 @@
 import { describe, it, expect } from 'vitest';
 import { maxEncumbranceFactor } from './dispatch';
 import { maxEncumbrance } from '../items/charge';
-import { findCreatureById } from '../../data';
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
+import { entreeDe } from '../../data/schemas/catalogue/catalogue';
 import { bonus } from '../characteristics';
 import type { Combatant } from '../types';
 
@@ -35,7 +36,7 @@ describe('encumbranceFactor (ADE II 12 l.106) — facteur MULTIPLICATIF sur BF+B
   });
 
   it('#513 — un ogre RÉEL du registre (bestiaire) porte le Trait racial `ogre` : maxEnc = (BF+BE) × 2', () => {
-    const ogre = findCreatureById('ogre')!;
+    const ogre = entreeDe('creatures', 'ogre', catalogueDuProcessus())!;
     expect(ogre.traits.some((t) => t.id === 'ogre')).toBe(true);
     const c = { characteristics: ogre.char, talents: [], traits: ogre.traits } as unknown as Combatant;
     const bf = bonus(ogre.char.force ?? 0);
@@ -44,7 +45,7 @@ describe('encumbranceFactor (ADE II 12 l.106) — facteur MULTIPLICATIF sur BF+B
   });
 
   it('#513 — un NON-ogre (Trait racial absent) reste au facteur ×1', () => {
-    const humain = findCreatureById('humain')!;
+    const humain = entreeDe('creatures', 'humain', catalogueDuProcessus())!;
     expect(humain.traits.some((t) => t.id === 'ogre')).toBe(false);
     const c = { characteristics: humain.char, talents: [], traits: humain.traits } as unknown as Combatant;
     const bf = bonus(humain.char.force ?? 0);

@@ -3,7 +3,7 @@
  * de cargaison (MDG 81 l.29/78, MSRC 40 l.124/154 → WFJDR p.291 = LDB 59 l.43).
  */
 import type { TestDesigne } from './skills';
-import type { OpposedResult } from './tests';
+import type { OpposedResult } from './testOppose';
 import { getTestPolicy } from './testPolicy';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { regle, type Catalogue } from '../data/schemas/catalogue/catalogue';

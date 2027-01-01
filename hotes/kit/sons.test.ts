@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { describe, expect, it, onTestFinished } from 'vitest';
+import { describe, expect, it, onTestFinished, vi } from 'vitest';
 import { DOSSIER_DES_SONS, lecteurDeMusique, lecteurDeSons, type Son } from './sons';
 import { audioEnregistre } from './audioEnregistre.testkit';
 
@@ -61,6 +61,35 @@ describe('le lecteur de sons du kit (#5792)', () => {
     const { jouer } = lecteurDeMusique(() => 1);
     for (const m of [ville, { ...ville }, combat, ville, null]) jouer(m);
     expect(audio.lus.map((a) => [a.src, a.loop, a.joue])).toEqual(['a', 'c', 'b'].map((f) => [`${DOSSIER_DES_SONS}${f}-3825.mp3`, true, false]));
+  });
+
+  it('joue un effet par Web Audio quand la page en a un, sans élément `Audio` : lu une fois, réveillé par un geste, coupé au son près', async () => {
+    const sources: { buffer: unknown; loop: boolean; joue: boolean }[] = [], gains: { gain: { value: number }; connect: () => void }[] = [], lus: string[] = [];
+    let reveils = 0;
+    vi.resetModules();
+    vi.stubGlobal('AudioContext', class {
+      state = 'suspended';
+      destination = {};
+      resume = () => { reveils++; return Promise.resolve(); };
+      createGain = () => { const g = { gain: { value: 1 }, connect() {} }; gains.push(g); return g; };
+      createBufferSource = () => { const q = { buffer: null, loop: false, joue: false, connect() {}, start() { q.joue = true; }, stop() { q.joue = false; } }; sources.push(q); return q; };
+      decodeAudioData = (octets: unknown) => Promise.resolve(octets);
+    });
+    vi.stubGlobal('fetch', (chemin: string) => { lus.push(chemin); return Promise.resolve({ arrayBuffer: () => Promise.resolve(chemin) }); });
+    const audio = enregistrer();
+    onTestFinished(() => { vi.unstubAllGlobals(); vi.resetModules(); });
+    const neuf = (await import('./sons')).lecteurDeSons((son) => son.volume);
+    neuf.jouer(pas);
+    const arreter = neuf.boucler(pas);
+    await vi.waitFor(() => expect(sources.map((q) => q.joue)).toEqual([true, true]));
+    expect(lus).toEqual(pas.fichiers.slice(0, 2).map((f) => DOSSIER_DES_SONS + f));
+    expect([audio.lus.length, sources.map((q) => q.loop), gains.map((g) => g.gain.value)]).toEqual([0, [false, true], [0.6, 0.6]]);
+    document.dispatchEvent(new MouseEvent('click'));
+    expect(reveils).toBe(1);
+    arreter();
+    expect(sources.map((q) => q.joue)).toEqual([true, false]);
+    neuf.couper();
+    expect(sources[0].joue).toBe(false);
   });
 
   it('se tait sans erreur sans audio : aucun `Audio`, aucun Ogg Vorbis lisible (jsdom), lecture refusée par le navigateur', async () => {

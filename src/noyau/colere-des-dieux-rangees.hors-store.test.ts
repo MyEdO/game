@@ -12,8 +12,7 @@ import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { avanceEtapeCascade, draineEtapes, poseSurDeNonTombe } from './cascade.testkit';
 import { checkBattleOver, constaterLesMisesHorsDeCombat } from './combat/finDeCombat';
 import { TABLES } from './combat/registre';
-import { jouerLIssueDuTest } from './triggeredEffects';
-import { emptyScene } from './monde/scene';
+import { jouerLIssueDuTest } from './declenchement';
 import { applySummon } from './summonFlow';
 import { sceneAuxAdversaires } from './bandeDeRencontre';
 import { crochetsDeBlessure } from './combat/perteHorsCoup';
@@ -41,6 +40,7 @@ import { effectiveTalents } from '../engine/talentsPossedes';
 import { echelleDe } from '../geometry/grid';
 import { makeRNG } from '../engine/dice';
 import type { Combatant } from '../engine/types';
+import { emptyScene } from './monde/sceneNeuve';
 
 const CAT = catalogueDuBanc();
 const CARS = { 'capacite-de-combat': 40, 'capacite-de-tir': 40, force: 40, endurance: 40, initiative: 30, agilite: 40, dexterite: 30, intelligence: 30, 'force-mentale': 40, sociabilite: 40 };

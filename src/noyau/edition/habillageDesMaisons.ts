@@ -2,7 +2,7 @@
  *  qui se tient devant la porte. PUR. MyEdO/game#7949 */
 import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
 import { DRAPEAUX_DU_MOTIF } from '../../data/schemas/defs/scene/metiers-de-maison';
-import { encombrementDHabillage, estHabillageDeMur } from '../../data/schemas/grammaire/encombrementDesAjouts';
+import { encombrementDHabillage, estHabillageDeMur} from '../../data/schemas/grammaire/encombrementDesAjouts';
 import type { DecorPose } from '../../data/schemas/grammaire/entiteDeScene';
 import { carreDeLaDistanceAuSegment, dansLeContour } from '../../geometry/contour';
 import { boiteDe, indexDeBoites } from '../../geometry/indexDeBoites';
@@ -13,10 +13,10 @@ import type { RepereTrace } from '../monde/bati/tracerEmprise';
 import { cotesDe, type Point } from '../monde/batiment/plan';
 import { genreDansSonTrain } from '../monde/batiment/trainsDeVie';
 import { reperesDuReleve } from '../monde/reperesDuReleve';
-import type { Emprise } from '../monde/scene';
+import { type Emprise } from '../monde/scene';
 import { contourDuMeuble, hauteurDuDecor, poseAdossee, poserLeMeuble } from './meublesDuTrace';
-import { CELLULE, type MaisonMarchande, mursDuTrace, PAS_M } from './mursDuTrace';
 import { seGenent } from '../monde/batiment/mobilier';
+import { CELLULE, type MaisonMarchande, mursDuTrace, PAS_M } from './mursDuTrace';
 
 type IdDeDecor = NonNullable<DecorPose['decor']>['id'];
 type Metier = EntreeDuDataset<'metiersDeMaison'>;

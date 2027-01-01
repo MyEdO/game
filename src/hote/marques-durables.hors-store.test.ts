@@ -18,7 +18,7 @@ import { etapeDeFrenesie } from '../noyau/combat/etapes';
 import { ouvrirLEtape } from '../noyau/rollSeam';
 import { seedBattleRng } from '../noyau/battleRng';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import type { Combatant, Weapon } from '../engine/types';
 import { marquesEnVue } from './projection';
 import { texteDeLaMarque } from './journal';

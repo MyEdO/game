@@ -29,7 +29,8 @@ import type { Guide } from './guide';
 import type { HerosPret } from './herosPrets';
 import { refusDesResultats } from './jouerLeJeu';
 import { entreesDuJeu, ouvrirAuGroupe, rouvrirLaSauvegarde, type EntreesDeLEntete, type JeuOuvert, type PartieAuGroupe } from './partie';
-import { PROJECTION_SANS_BORNE, projeter, type Projection } from './projection';
+import { PROJECTION_SANS_BORNE, type Projection } from './formesDeLaProjection';
+import { projeter } from './projection';
 import {
   jouerLesGestesAttendus,
   choisirSansJoueur,
@@ -50,10 +51,11 @@ export interface OuvertureDuJeu {
   tour?: number;
 }
 
-/** Ce qu'une partie neuve prend de son lancement : les règles maison que le joueur a changées, le cœur de règles, les factions à des
+/** Ce qu'une partie neuve prend de son lancement : les règles maison que le joueur a changées, les livres qu'il a écartés (absents : ceux du jeu), le cœur de règles, les factions à des
  *  joueurs, le niveau et la garde de ses héros. */
 export interface OptionsDUneNeuve {
   regles?: Composition['regles'];
+  livresEcartes?: Composition['livresEcartes'];
   coeur?: Coeur;
   humaines?: readonly string[];
   niveau?: string;
@@ -70,7 +72,7 @@ export interface PartieDeCampagne {
   prets: readonly HerosPret[];
   /** Les Activités que la semaine d'une bande préfère pour chacun, la première qui lui est offerte l'emportant (`preparerLaSemaine`). MyEdO/game#7875 */
   semaine: readonly string[];
-  /** Une partie neuve aux dés de la graine `graine`, sous le cœur de règles `coeur` (absent : celui du jeu) et les règles maison `regles`
+  /** Une partie neuve aux dés de la graine `graine`, sous le cœur de règles `coeur` (absent : celui du jeu), sans proposer les livres `livresEcartes`, et les règles maison `regles`
    *  posées par-dessus celles du jeu, sur la carte du paquet, ses scènes et ses compagnies de départ, celles des factions `humaines` à des
    *  joueurs, au niveau `niveau` (`JeuOuvert.niveaux`), ouverte à l'écran de campagne au tour 1 ; `persisterLeHeros` garde ses héros hors
    *  de sa sauvegarde (absent : aucun). */
@@ -114,7 +116,7 @@ export function partieDeCampagne<L extends Livre>(campagne: BuiltinCampaign, con
     semaine,
     recrues: ouverture?.recrues,
     guide,
-    ouvrir: (graine, { regles = {}, coeur, humaines, niveau, persisterLeHeros = sansPersistance } = {}) => ouvrirLaCampagne(campagne, contenu, { ...entreesDuJeu(graine, regles, coeur), niveau }, persisterLeHeros, 0, ouverture, humaines),
+    ouvrir: (graine, { regles = {}, livresEcartes, coeur, humaines, niveau, persisterLeHeros = sansPersistance } = {}) => ouvrirLaCampagne(campagne, contenu, { ...entreesDuJeu(graine, regles, coeur, livresEcartes), niveau }, persisterLeHeros, 0, ouverture, humaines),
     jouerLOuverture(o) {
       if (!ouverture?.flow) return;
       jouerLesGestesAttendus(o, [], {}, () => null);

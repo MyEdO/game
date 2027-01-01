@@ -7,7 +7,7 @@ import { elanFixe } from '../../engine/elan.testkit';
 import { BLESSURES_DU_BANC } from '../../engine/tailles.testkit';
 import { describe, it, expect } from 'vitest';
 import { brancherLeCatalogue, catalogueBranche } from '../../engine/policy';
-import { attackModifiers } from '../../engine/combat';
+import { attackModifiers } from '../../engine/modificateursDAttaque';
 import { bibliothequeDe, composer, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
 import {
   catalogueDeTest,
@@ -16,17 +16,9 @@ import {
   REGLES_DE_MAGIE,
   TABLES_DE_SURINCANTATION,
 } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
-import {
-  cloneSousLesOps,
-  expectedDamage,
-  expectedSpellOutput,
-  issuesDeLaManoeuvre,
-  opValue,
-  oppositionDiscount,
-  spellActionValue,
-  spellTargetHarm,
-  type OpEvalCtx,
-} from './aiSpellValue';
+import { cloneSousLesOps, expectedSpellOutput, type OpEvalCtx } from './pesees';
+import { expectedDamage, issuesDeLaManoeuvre, opValue } from './aiSpellValue';
+import { oppositionDiscount, spellActionValue, spellTargetHarm } from './valeurDUneManoeuvre';
 import { blessuresDeLIncident, hitProbability } from './chanceDeToucher';
 import { OUPS_DE_TEST } from '../../engine/oups.testkit';
 import { spellIsOffensive } from '../../engine/polariteDesOps';
@@ -181,7 +173,7 @@ describe('spellActionValue — la valeur réelle de tout effet, sur une seule é
   });
   it('« Sur la défensive » baisse le coup attendu', () => {
     const coup = (cible: Combatant) => expectedDamage(arme('adverse', 'ennemis'), cible, MELEE, { kind: 'melee' }, CAT);
-    expect(coup({ ...allie(), defensiveStance: 'corps-a-corps' })).toBeLessThan(coup(allie()));
+    expect(coup({ ...allie(), defensiveStance: { id: 'corps-a-corps' } })).toBeLessThan(coup(allie()));
   });
   it('les effets d’un sort se jouent ensemble : toucher plus souvent et frapper plus fort valent plus que leur somme', () => {
     expect(valeur([FORCE, COMBAT], allie())).toBeGreaterThan(valeur([FORCE], allie()) + valeur([COMBAT], allie()));
@@ -195,7 +187,7 @@ describe('spellActionValue — la valeur réelle de tout effet, sur une seule é
     expect(valeur([mal], allie())).toBeLessThan(0);
   });
   it('un passif que l’effet fait porter compte sur la fiche', () => {
-    const passif = { op: 'tantQue', when: { kind: 'compare', subject: { who: 'target', characteristic: 'force' }, op: '>', value: 0 }, passive: [{ op: 'sbBonus', amount: 2 }] } satisfies GameOp;
+    const passif = { op: 'tantQue', when: { kind: 'compare', subject: { who: 'target', characteristic: 'force' }, op: '>', value: 0 }, passive: [{ op: 'bonusMod', characteristic: 'force', amount: 2 }] } satisfies GameOp;
     expect(valeur([passif], allie())).toBeGreaterThan(0);
   });
   it('une sauvegarde de Trait baisse le coup attendu', () => {

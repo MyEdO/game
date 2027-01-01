@@ -18,7 +18,6 @@ import type { CascadeStep } from './pendings/cascade';
 import { BOURSE, PRIX, auMercenaire, bourse, differe, drapeau, jouer, journal, participant, tirerSansEffet } from './interlude.testkit';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { validateScene } from './validateScene';
-import { emptyScene } from './monde/scene';
 import { flowFromEffects } from './monde/flow';
 import { EFFECT_HANDLERS } from './effets/effets';
 import { pnjSansCase } from './monde/spawn';
@@ -34,6 +33,7 @@ import { dataLabel } from '../data/schemas/dataLabel';
 import { ACTIVITIES } from '../data';
 import { activityById } from '../engine/activities';
 import type { ConfierUneActivite, FlowDeScene } from '../data/schemas/defs-scenes/effets';
+import { emptyScene } from './monde/sceneNeuve';
 
 const CAT = catalogueDuBanc();
 const VOLEUR: ConfierUneActivite['executant'] = { profil: { id: 'humain' }, carriere: { id: 'voleur' }, niveau: 1 };

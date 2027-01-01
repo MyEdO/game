@@ -14,10 +14,10 @@
  */
 import { describe, it, expect } from 'vitest';
 import { aretesA, wallIndexOf } from './wallIndex';
-import {
-  areteOcculteEntre, areteOcculte, edgeOf, structureAt, doorAt, climbAt,
-  type Scene, type WallSeg, type WallSide,
-} from './scene';
+import { areteOcculteEntre, areteOcculte } from './vueDesAretes';
+import { edgeOf, structureAt, type Scene, type WallSeg, type WallSide } from './scene';
+import { doorAt } from './gestesDePorte';
+import { climbAt } from './escalade';
 import { relaisCouvert } from '../../scenes/fixtures/volumes.testkit';
 import { catalogueDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { LIVRE_DE_SCENE, terrainDeTest } from './sceneCatalogue.testkit';

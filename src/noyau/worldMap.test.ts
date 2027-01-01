@@ -5,41 +5,36 @@
  * silence ni migré (#2404).
  */
 import { describe, it, expect } from 'vitest';
+import { parseProject, parseSceneDeProjet, documentDeProjet, projetVersDepot } from './documentDeProjet';
 import { kmDeLaRoute } from './mesureDesRoutes';
 import {
-  parseProject,
-  parseSceneDeProjet,
-  documentDeProjet,
-  projetVersDepot,
   resolvePortRef,
   portVersDepot,
   placeServices,
   marcheDuLieu,
   couchagesDeLAubergeDeScene,
-  produitsDuProfil,
   quaiDuGroupe,
   carteEcrite,
   dansLaRegion,
-  arcsDesRoutes,
-  distancesDepuis,
   ouSeTient,
   regionDe,
   type MapPlace,
   type MapRoute,
 } from './worldMap';
-import { findCargoEntryById } from '../engine/cargo';
+import { arcsDesRoutes, distancesDepuis } from './routesDuPlan';
 import { conditionCtx } from '../engine/flowCore';
 import { validateScene } from './validateScene';
-import { emptyScene, type Scene } from './monde/scene';
+import { type Scene } from './monde/scene';
 import { emptyNarratif } from './monde/campaignNarratif';
 import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe, NAVIGATION_DE_TEST, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { ID_DE_LA_COMPAGNIE_DU_GROUPE, avecLaPosition } from './compagnies';
-import { etatInitialDuJeu } from './etat';
 import type { IdDeLieu, IdDeRegion } from '../lib/idDeLieu';
 import { etablissementDeTest, lieuDeTest, regionDeTest } from '../engine/lieuDeTest.testkit';
 import { LIVRE_DE_SCENE, terrainDeTest } from './monde/sceneCatalogue.testkit';
 import { LIVRE_DES_SERVICES_DE_CARTE } from './worldMapCatalogue.testkit';
+import { etatInitialDuJeu } from './etatInitial';
+import { emptyScene } from './monde/sceneNeuve';
 
 const SOURCE = { book: 'carnet-de-la-cote', page: 7 };
 const VIDE = catalogueDeTest({});
@@ -643,10 +638,3 @@ describe('distancesDepuis — distances depuis un lieu sur un ensemble de routes
   });
 });
 
-describe('produitsDuProfil — colonne Produits d’un profil commercial (MDG 81 l.15)', () => {
-  it('le marqueur « commerce » nomme la plaque tournante ; seules les marchandises se listent', () => {
-    const { plaque, marchandises } = produitsDuProfil([PLAQUE, POISSON], CAT);
-    expect(plaque).toBeTruthy();
-    expect(marchandises).toEqual([findCargoEntryById(POISSON, CAT)!.label]);
-  });
-});

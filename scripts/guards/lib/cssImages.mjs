@@ -2,14 +2,18 @@
 // devient l'image `{ fichiers, manifeste, partagees, reutilises }` que mesure `cssCouches.mjs`, et le
 // CÔTÉ `{ manifeste, partagees, reutilises, lire }` qu'en lit la garde `RECLASSEMENT:`. Les imports
 // qui fixent `reutilises` sont ceux de `directImportsOf` (`importGraph.mjs`) sur le contenu entier des
-// modules que `git grep -l` (`fichiersDuGrep`, `gitPorte.mjs`) présélectionne (`motifDeCitation`), lus par lot
+// modules que `git grep -l` (`fichiersDuGrep`, `git/images.mjs`) présélectionne (`motifDeCitation`), lus par lot
 // (`lireEnLot`) et résolus contre l'arbre lu ; leurs spécificateurs NON RÉSOLUS se mémoïsent par contenu
 // (`memosDAnalyse.mjs`).
 import { readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { CHEMIN_TSCONFIG, aliasDe, estModule, globsDe, importsDirectsDesSites, pathspecsDeModules, specificateursDe } from './importGraph.mjs'
 import { analyserCorpus } from './dialecte.mjs'
-import { INDEX, SUIVI, TRAVAIL, ceQuiChange, depotDe, fichiersDuGrep, lireEnLot, listerImage, shaDe } from './gitPorte.mjs'
+import { INDEX, SUIVI, TRAVAIL } from './git/reperes.mjs'
+import { ceQuiChange } from './git/changements.mjs'
+import { depotDe } from './gitPorte.mjs'
+import { fichiersDuGrep, lireEnLot, listerImage } from './git/images.mjs'
+import { shaDe } from './git/histoire.mjs'
 import {
   CHEMIN_COUCHES, CHEMIN_MANIFESTE, RACINE_DES_MODULES, feuillesPartageesDe, fichiersReutilises,
   manifesteDe, modulesDePrimitive, ventiler,
@@ -126,7 +130,7 @@ export function imageCss(source, options) {
 }
 
 /**
- * Une source lue par git dans `cwd` : `arbre` = une ref, `INDEX`, `SUIVI` ou `TRAVAIL` (`gitPorte.mjs`),
+ * Une source lue par git dans `cwd` : `arbre` = une ref, `INDEX`, `SUIVI` ou `TRAVAIL` (`git/reperes.mjs`),
  * ces deux derniers lus sur le disque. `depot` (`depotDe`) est le dépôt de l'appelant ; par défaut
  * `depotDe(cwd)`, dont une indisponibilité LÈVE (`GitIndisponible`) : une image vide jugerait sur rien.
  * @param {{ cwd?: string, arbre: string, depot?: import('./gitPorte.mjs').Depot }} p

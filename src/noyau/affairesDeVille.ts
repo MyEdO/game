@@ -10,7 +10,7 @@ import type { Gouvernement } from '../data/schemas/grammaire/gouvernement';
 import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../engine/catalogueDu';
 import { dayIndex, MINUTES_PER_DAY } from '../engine/clock';
-import { currentSeason } from '../engine/travelStages';
+import { currentSeason } from '../engine/saisons';
 import { apresLesPertes, avecLesHommes, effectifEnArmes, nombreDHommes, troupesDe } from '../engine/effectifs';
 import { prixDeLaConstruction } from '../engine/constructions';
 import { gagesDesOuvriers, trancher } from '../engine/gouvernement';

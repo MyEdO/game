@@ -2,7 +2,7 @@ import { imposerAuSoin, lancerLeSoin, reglerLeSoin, validerLeSoin } from '../soi
 import { elanFixe } from '../../engine/elan.testkit';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from '../banc.testkit';
-import type { BattleState } from '../etat';
+import type { BattleState } from '../etatDeBataille';
 import { applyAttackResult } from './toucheDuCoup';
 import { applyOups } from './oups';
 import { poserBattleRng, seedBattleRng } from '../battleRng';
@@ -13,8 +13,7 @@ import { suffocationTick } from '../../engine/suffocation';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { deDeLaPartie, deSelonLaPlage } from '../../engine/dice.testkit';
 import type { Combatant, Weapon } from '../../engine/types';
-import type { AttackResult } from '../../engine/combat';
-import { emptyScene } from '../monde/scene';
+import type { AttackResult } from '../../engine/modeDeCombat';
 import { hasCondition } from '../../engine/conditions';
 import { blessuresDeBase, blessuresSurLeProfil, combattantDeTest } from '../../engine/combattantDeTest.testkit';
 import { donneeDe, faitDEtat, faitDePerte, TOUCHE_DE_TEST } from '../../engine/journal.testkit';
@@ -22,6 +21,8 @@ import { faitsDe } from '../../engine/faits';
 import { critEntryCodexCategory } from '../../engine/critical';
 import { faitsDuJournal } from '../combatLog.testkit';
 import { PASSE } from '../laissezPasser.testkit';
+import { poserLesBlessures } from '../../engine/characteristics';
+import { emptyScene } from '../monde/sceneNeuve';
 
 /** Une entrée du journal telle que l'hôte la rédige. */
 
@@ -104,7 +105,7 @@ describe('#4911 — les États posés à 0 Blessure sont dits', () => {
 
   it('suffocation : la perte, puis les faits d’État, puis le décompte de BE Rounds (LDB 18 l.344)', () => {
     const h = hardi();
-    h.wounds.current = 1;
+    poserLesBlessures(h, { ...h.wounds, current: 1 });
     h.activeEffects = [{ label: 'Ombres étrangleuses', bonus: 0, duration: { scale: 'rounds', left: 8 }, suffocates: true }];
     expect(suffocationTick(h).map(donneeDe)).toEqual([
       faitDePerte(h.id, 1, 'sans'),
@@ -116,7 +117,7 @@ describe('#4911 — les États posés à 0 Blessure sont dits', () => {
 
   it('suffocation au-dessus de 0 Blessure : la perte, puis l’Avantage qu’elle emporte (LDB 18 l.344 ; LDB 14 l.217)', () => {
     const h = hardi(3);
-    h.wounds.current = 5;
+    poserLesBlessures(h, { ...h.wounds, current: 5 });
     h.activeEffects = [{ label: 'Ombres étrangleuses', bonus: 0, duration: { scale: 'rounds', left: 8 }, suffocates: true }];
     expect(suffocationTick(h).map(donneeDe)).toEqual([
       { genre: 'blessures', cible: h.id, camp: 'groupe', valeur: -1, mitigation: 'sans' },
@@ -126,7 +127,7 @@ describe('#4911 — les États posés à 0 Blessure sont dits', () => {
 
   it('suffocation déjà à 0 Blessure : le fait d’Inconscient, puis le décompte (LDB 18 l.344)', () => {
     const h = hardi();
-    h.wounds.current = 0;
+    poserLesBlessures(h, { ...h.wounds, current: 0 });
     h.activeEffects = [{ label: 'Ombres étrangleuses', bonus: 0, duration: { scale: 'rounds', left: 8 }, suffocates: true }];
     expect(suffocationTick(h).map(donneeDe)).toEqual([faitDEtat(h.id, 'inconscient'), { genre: 'privation', cible: h.id, camp: 'groupe', besoin: 'air', valeur: 0, roundsAvantMort: 4 }]);
   });

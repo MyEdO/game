@@ -2,7 +2,7 @@
 
 import type { Get, Set as SetFn } from '../flowTypes';
 import type { Combatant } from '../../engine/types';
-import { type BattleState, type GesteDeSuite, tourEnCoursDe } from '../etat';
+import { type BattleState, type GesteDeSuite, tourEnCoursDe } from '../etatDeBataille';
 import { type AiCandTrace, consumeAiRanking } from '../monde/ai/candidats';
 import { objetDuNarratif } from '../monde/resolveursDuNarratif';
 import { type DecisionDeLIA, type EnemyAction, type EnemyTurnInput, nouveauMemoDeLaDecision } from '../monde/ai/contrat';
@@ -14,12 +14,14 @@ import { moveEnv } from '../monde/combatGeometry';
 import { resoudreFlowTest } from '../../engine/decisionDuTest';
 import { combatConditionCtx } from './flowEval';
 import { chanceDuTest } from '../monde/chanceDuTest';
+import { estDUneMenace } from '../compagnies';
 import { inBattleId } from '../monde/combatants';
 import { empoignerParLeGeste, enJeu, etatDuGeste, jouerLeGesteVoulu, jouerSousLePiloteIA, rienNaBouge, tourEnJeu, tourPasse } from './tourPilote';
 import { combatAdvanceBlocked } from '../combatGate';
 import { gesteVoulu } from '../gestesDeLIA';
 import { armerLaSuite, poursuivreApresLaFrappe } from './tourDeLIA';
-import { canTakeAction, stacks } from '../../engine/conditions';
+import { canTakeAction } from '../../engine/porteeDUnTest';
+import { stacks } from '../../engine/pionsDEtat';
 import { areGrappling } from '../../engine/grapple';
 import { executerPoussee } from '../pousseeDeCombat';
 import { posteDeLaBataille, rechargeDuTour } from '../monde/shipPostes';
@@ -31,7 +33,7 @@ import { casesParcourues, ciblesDeLaMonture, mountOf } from '../mount';
 import { buildAiInput } from './vueIA';
 import { eprouveUneBarriere, etapeSansBarriere, incantationLibreVoulue } from './derouleDuTour';
 import { AI_TURN_LOG, describeAiAction } from './journalIA';
-import { frappeDArmeJouable } from '../combatManeuvers';
+import { frappeDArmeJouable } from '../effetsDeManoeuvre';
 import { advanceTurn } from './passageDuTour';
 import { TEMPO } from '../monde/tempo';
 import { aiApproachPlan, budgetDeCharge, budgetDeCourse, cheminDuDeplacement } from './deplacement';
@@ -39,7 +41,8 @@ import { beatHold } from '../combatDirector';
 import { garanti } from '../../lib/garanti';
 import { ancreDeLaZdE, toucheApresSaPose } from '../../engine/spellRange';
 import { ancreDuLanceur } from './lancer';
-import { etapeDeFocalisation, poseAttendue } from './incantation';
+import { etapeDeFocalisation } from './etapesDuMage';
+import { poseAttendue } from './incantation';
 import { entreeDe } from '../../data/schemas/catalogue/catalogue';
 import { ouvrirLEtape } from '../rollSeam';
 import { t as tr } from '../../i18n';
@@ -232,7 +235,7 @@ function annoncerLaFrappe({ get, set, acteur }: DecisionDuTour, { targetId, weap
 
 /** Télégraphe d'un déplacement : le chemin et l'arrivée se montrent, puis le mouvement et sa suite se jouent après la tenue. */
 function annoncerLeDeplacement({ get, set, acteur, battle, geom, contourne }: DecisionDuTour, to: Pt, suite: Partial<Pick<Extract<GesteDeSuite, { kind: 'deplacer' }>, 'thenTargetId' | 'allure'>> = {}): void {
-  const path = cheminDuDeplacement(get().scene!, battle, geom, acteur.pos!, to, get().catalogue, { env: contourne, enCourse: suite.allure === 'course' });
+  const path = cheminDuDeplacement(get().scene!, battle, geom, acteur.pos!, to, get().catalogue, { env: contourne, enCourse: suite.allure === 'course' || undefined });
   const vers = (contourne && path && etapeSansBarriere(get, acteur, geom, path)) || to;
   set({ actorMove: { id: acteur.id, path: path ?? [{ ...acteur.pos! }, { ...to }] }, battle: { ...battle } });
   bus.emit(EVT.SCENE_DIRTY);
@@ -280,7 +283,7 @@ const siLAction = <A extends EnemyAction>(jouer: (d: DecisionDuTour, action: A) 
 /** Le jeu de chaque action décidée. Un geste d'avant l'action (`AVANT_L_ACTION`) resté sans effet passe le tour : l'acteur n'a pas
  *  d'autre action légale. */
 const ACTIONS_DU_TOUR: { readonly [K in GenreDAction]: (d: DecisionDuTour, action: ActionDe<K>) => void } = {
-  fin: passer,
+  fin: (d, action) => (d.input.env.enElan ? jouerLeDeplacement(d, action) : passer(d)),
   prier: passer,
   poussee: passer,
   servirLePoste: passer,
@@ -292,6 +295,7 @@ const ACTIONS_DU_TOUR: { readonly [K in GenreDAction]: (d: DecisionDuTour, actio
   incantationDeZone: siLAction((d, action) => armerLIncantation(d, action)),
   sortieDuCombat: (d) => {
     const { get, acteur } = d;
+    if (estDUneMenace(get(), acteur.id)) return passer(d);
     jouerSousLePiloteIA(get, acteur, (a) => a.quitterLeCombat());
     const battle = get().battle;
     if (!battle || inBattleId(battle, acteur.id)?.exitReason !== 'fuite') passer(d);
@@ -345,16 +349,18 @@ const ACTIONS_DU_TOUR: { readonly [K in GenreDAction]: (d: DecisionDuTour, actio
 const jouerLAction = <K extends GenreDAction>(d: DecisionDuTour, kind: K, action: ActionDe<K>): void => ACTIONS_DU_TOUR[kind](d, action);
 
 /** Le déplacement décidé : au contact au bout de l'approche, la Charge ouverte et la frappe jouable, c'est le geste d'attaque du
- *  joueur, Charge armée, dont le chemin et la Peur sont les siens ; sinon la marche ou la Course. LDB 15 l.35-41 */
-function jouerLeDeplacement(d: DecisionDuTour, action: ActionDe<'deplacement'>): void {
+ *  joueur, Charge armée, dont le chemin et la Peur sont les siens ; sinon la marche ou la Course. Qui ne marche vers personne ne joue que l'approche de son élan. LDB 15 l.35-41 ; LDB 85 l.63 */
+function jouerLeDeplacement(d: DecisionDuTour, action: ActionDe<'deplacement'> | ActionDe<'fin'>): void {
   const { get, set, acteur, battle, geom, contourne, input } = d;
   const scene = get().scene!;
   const { catalogue } = get();
-  if (action.fuite) lacherLeBouclierDuBinome(get, set, acteur); // ZI 44 l.55
+  const fuite = action.kind === 'deplacement' && action.fuite;
+  if (fuite) lacherLeBouclierDuBinome(get, set, acteur); // ZI 44 l.55
   const echelle = echelleDe(scene);
   const budgets = budgetsDAllure(scene, battle, acteur, { charge: budgetDeCharge(battle, acteur, null, echelle, catalogue), course: budgetDeCourse(battle, acteur, echelle, catalogue) }, catalogue);
   const { plan, allure, auContact } = aiApproachPlan(contourne ? { ...input, env: contourne, zonePosee: undefined } : input, action, budgets, (cible) => budgetDeCharge(battle, acteur, cible, echelle, catalogue), catalogue);
   const marche = plan.kind === 'deplacement' ? plan : action;
+  if (marche.kind === 'fin') return passer(d);
   const cible = inBattleId(battle, marche.thenTargetId);
   const refusee = !!cible && !!tourEnCoursDe(battle, acteur.id)?.ciblesRefusees?.includes(cible.id);
   const charge = (contourne || input.zones?.length) && auContact && cible ? attackPlan(get, acteur, cible) : undefined;
@@ -362,10 +368,12 @@ function jouerLeDeplacement(d: DecisionDuTour, action: ActionDe<'deplacement'>):
   const detourne = !!contourne && !!elan && eprouveUneBarriere(get, acteur, geom, elan);
   // La Charge arrive au plus court : elle ne se joue pas là où elle blesse plus que la place décidée.
   const blessante = !!elan?.length && malDuChemin(input, elan) > malDuChemin(input, cheminDuDeplacement(scene, battle, geom, acteur.pos!, marche.to, catalogue, { env: contourne, enCourse: true }) ?? [acteur.pos!, marche.to]);
-  if (blessante) return annoncerLeDeplacement(d, action.to, { thenTargetId: action.thenTargetId });
-  if (allure !== 'course' && auContact && !detourne && !action.fuite && !marche.versLeBut && cible && !refusee && !refusDeCharge(scene, battle, acteur, catalogue)) {
+  if (blessante && action.kind === 'fin') return passer(d);
+  if (blessante && action.kind === 'deplacement') return annoncerLeDeplacement(d, action.to, { thenTargetId: action.thenTargetId });
+  if (allure !== 'course' && auContact && !detourne && !fuite && !marche.versLeBut && cible && !refusee && !refusDeCharge(scene, battle, acteur, catalogue)) {
     armerLaSuite(get, set, acteur, { kind: 'frappe', cibleId: cible.id, charge: true }, TEMPO.aimTelegraph);
     return;
   }
+  if (action.kind === 'fin' && allure !== 'course') return passer(d);
   annoncerLeDeplacement(d, marche.to, { thenTargetId: marche.thenTargetId, allure: allure === 'course' ? 'course' : 'marche' });
 }

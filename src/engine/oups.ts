@@ -7,6 +7,7 @@ import { garanti } from '../lib/garanti';
 import { isDoubleRoll } from './tests';
 import type { Combatant, MinuterieDePiece, Weapon } from './types';
 import { groupeDeLArme } from '../data/schemas/catalogue/objets';
+import { porteLeMarqueur } from '../data/schemas/catalogue/marqueurs';
 import { groupeAPoudre } from './weaponGroup';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -21,23 +22,26 @@ import {
 } from '../data/schemas/catalogue/oups';
 import type { QualityCapabilities } from '../data/schemas/defs/objets/qualities';
 import { dangerousNine, resolveQualities, isUnbreakable, qualiteACapacite } from './qualities/dispatch';
-import { maxFingersLostForWeapon } from './trauma';
+import { maxFingersLostForWeapon } from './evolutionDesTraumas';
 import { solideSaveThreshold, sauvegardeImperdable } from './weaponDamage';
 import { lireSalveMisfire, TABLE_SALVE_MISFIRE } from './artilleryMisfire';
 import type { DemandeDe } from './faitsDOp';
+import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { SourceDeSauvegarde } from './traits/dispatch';
 import { t } from '../i18n';
 import { objetSourceDeLArme, type WeaponLoadState } from './weaponLoad';
 import { weaponIdentity } from './items/arme';
 
+/** La Maladresse résolue : sa rangée et ce qu'elle applique. */
 export interface OupsResolved {
   /** Sa rangée, dans la catégorie Codex `oups`, ou `issuesDIncidentDeTir` sous une table de l'Incident de Tir. */
   id: string;
   roll: number;
   kind: OupsKind | 'misfire';
   label: string;
-  /** Modificateur de l'Action suivante, lu sur la bande (`OupsEntry.mod`). */
-  mod?: number;
+  /** Ce que la bande fait subir : à l'Action du prochain Round, ou à la jambe tirée, dont l'absence dit une Déchirure
+   *  musculaire. LDB 14 l.26, l.29 ; CRB 036 l.88, l.91 */
+  ops?: GameOp[];
   /** Le jet du Test qui a causé cette Maladresse, quand `roll` est celui de sa table. LDB 14 l.30 ; CRB 036 l.92, l.102 */
   jetDuTest?: number;
   /** L'arme de cet Incident de Tir explose, touchant à ce DR ; absent, elle ne part pas ; `parSalve` : une touche par
@@ -57,10 +61,12 @@ type IssueDeRate = NonNullable<ReturnType<typeof ratesPropresDe>>['table']['entr
 /** La table que tire une Maladresse : le Tableau des Oups !, ou une de l'Incident de Tir. CRB 036 l.102 ; DPG 30 l.159 */
 export type TableauDeMaladresse = 'oups' | TableDIncident;
 
-/** Une Maladresse encore à tirer sur sa table, au jet du Test qui l'a causée. LDB 14 l.21-30 ; CRB 036 l.102 */
-export interface MaladresseATirer { tableau: TableauDeMaladresse; jetDuTest: number }
+/** Une Maladresse encore à tirer sur sa table, au jet du Test qui l'a causée ; `nomme` : la règle qui la cause nomme la table.
+ *  LDB 14 l.21-30 ; CRB 036 l.102 ; HEPG 30 l.17 */
+export interface MaladresseATirer { tableau: TableauDeMaladresse; jetDuTest: number; nomme?: true }
 /** Ce que joue une Maladresse : une table à tirer, ou son Incident de Tir déjà résolu (`incidentDeTir`). */
 export type Maladresse = MaladresseATirer | OupsResolved;
+/** La Maladresse attend-elle encore son tirage sur un tableau ? */
 export const estATirer = (m: Maladresse | null): m is MaladresseATirer => !!m && 'tableau' in m;
 
 /** Une Maladresse = jet d100 raté ET (double (11,22,…,99,00), OU — Doigts amputés, LDB 18 l.249 — chiffre
@@ -83,7 +89,7 @@ export function testMaladroit({ roll, success }: { roll: number; success: boolea
 /** LDB 14 l.34 ; LDB 85 l.249 ; LDB 62 l.176 ; AA 78 l.17, l.31 ; #4345 */
 export function armeAPoudre(w: Weapon, cat: Catalogue = catalogueDuProcessus()): boolean {
   const groupe = groupeDeLArme(w, cat);
-  return groupeAPoudre(groupe, cat) || groupe === 'explosifs' || resolveQualities(w, cat).some((r) => r.caps?.firearm);
+  return groupeAPoudre(groupe, cat) || (!!groupe && porteLeMarqueur('weaponGroup', 'explosive', groupe, cat)) || resolveQualities(w, cat).some((r) => r.caps?.firearm);
 }
 
 /** Ce qui cause l'Incident de Tir de l'arme selon ses qualités ; chaque tir l'emporte. ADE I 41 l.99 */
@@ -156,8 +162,8 @@ export function lireLesOups(die: number, { tableau, jetDuTest: jet }: Maladresse
     return { id, roll: die, kind: 'misfire', label, ...(degagement ? { degagement } : {}), ...(longFeu ? { longFeu } : {}), ...(rate ? { rate } : {}),
       ...(minuterie ? { minuterie: { rounds: minuterie, ...(explosion ? { explosion } : {}) } } : explosion ? { explosion } : {}) };
   }
-  const entry = findTableEntry(oupsTable(cat), die);
-  return { id: entry.id, roll: die, kind: entry.kind, label: entry.label, ...(entry.mod !== undefined ? { mod: entry.mod } : {}) };
+  const { id, kind, label, ops } = findTableEntry(oupsTable(cat), die);
+  return { id, roll: die, kind, label, ...(ops ? { ops } : {}) };
 }
 
 /** Le jet du Test qui a causé la Maladresse : celui qui touche, et dont le dé des unités donne le DR. LDB 14 l.30, l.34 ;

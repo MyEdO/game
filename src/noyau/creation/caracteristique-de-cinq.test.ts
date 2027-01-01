@@ -10,17 +10,9 @@ import { CHAR_KEYS, type CharKey } from '../../engine/types';
 import { createHero, fluxDeCreation } from '../../engine/character';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
-import {
-  buildHero,
-  carrieresOffertes,
-  charRollPairs,
-  draftChars,
-  newDraft,
-  withAssignment,
-  withCareer,
-  withCharMode,
-  withSpecies,
-} from './brouillon';
+import { buildHero } from './choixDuBrouillon';
+import { carrieresOffertes, newDraft, withCareer, withSpecies } from './tiragesDuBrouillon';
+import { charRollPairs, draftChars, withAssignment, withCharMode } from './brouillon';
 import { avecLesFaces, brouillonAuxJets } from './remplir.testkit';
 import { rubriquesDeLaPage } from './vueDeLaCreation';
 

@@ -10,7 +10,7 @@ import { codexLookupById } from './registry';
  * La fiche que NOMME une ligne sociale doit S'OUVRIR. Un `{category, id}` qui ne résout pas rend une
  * chip morte à l'écran — et le défaut ne se voit ni au type ni à l'arithmétique. La mesure porte sur
  * la porte RÉELLE du Codex (`codexLookupById`, le registre vivant), pour CHAQUE psychologie qui
- * déclare un `containedSocialMod` : ce sont exactement les entrées que `socialPsychLines` peut citer. La parité
+ * déclare un `containedSocialMod` : ce sont exactement les entrées que `modificateursSociauxPsy` peut citer. La parité
  * de la cible se joue au banc du noyau (`src/noyau/openskilltest-monteur-parity.hors-store.test.ts`).
  */
 describe('les fiches citées par les lignes sociales RÉSOLVENT au Codex (#1153 L2’ R3)', () => {

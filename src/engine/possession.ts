@@ -19,7 +19,6 @@ import type {
 import type { FacesDeNaissance } from './dice';
 import type { CargoLot } from './cargo';
 import { cargoTotalEnc } from './cargo';
-import { COND } from './conditions';
 import { nomDuCorps } from './nom';
 import { itemLabel } from './items/don';
 import { itemsEncumbrance } from './items/charge';
@@ -36,20 +35,22 @@ import type { TraitsDesignes } from './statEntry';
 import { traitCapability } from './traits/dispatch';
 import { contributionPsy, sansLeTraitPsy } from './grantedTraits';
 import type { PsychTrait } from './psychology';
-import type { RaisonDuRefus } from './journal';
+import type { RaisonDuRefus } from './raisonsDuRefus';
 import { entreeDe, libelleDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { estDotationDObjet } from '../data/schemas/catalogue/objets';
 import { tailleDuProfil } from '../data/schemas/catalogue/porteurs';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { COND } from './etatsNommes';
 
+/** Où se trouve une possession : avec son propriétaire, à un lieu, ou embarquée. */
 export type PossessionLocation =
   | { kind: 'avec-son-proprietaire' }
   | { kind: 'au-lieu'; ref: RefDeLieu }
   | { kind: 'embarquee'; hostUid: string };
 
 /** Réf du VIVANT — la même dualité que le spawn (`spawnEnemy` ref|statblock, `noyau/monde/spawn.ts`). */
-export type LivingRef = import('zod').z.infer<typeof import('../data/schemas/defs-scenes/effets').livingRefSchema>;
+export type LivingRef = import('zod').z.infer<typeof import('../data/schemas/defs-scenes/variantesDEffet').livingRefSchema>;
 
 /** L'Entreprise dont une possession ou un objet est le bien : la clé de nœud de son établissement (`cleDuNoeud`), et le
  *  niveau dont un aménagement l'a livré, qui l'emporte avec lui (sans lui, l'Entreprise seule). ADE3 06 l.42 ; ADE3 09 l.11, l.131 */
@@ -61,7 +62,7 @@ interface PossessionCommon {
   ownerId: string; // héros propriétaire — OBLIGATOIRE à l'acquisition ; succession si mort/retiré
   label?: string; // nom d'instance (« Marguerite »), affichage pur
   location: PossessionLocation;
-  items: ItemInstance[]; // LE système de sac unique — equipped/inside/contenants, primitives du héros
+  items: readonly ItemInstance[]; // LE système de sac unique — equipped/inside/contenants, primitives du héros
   cargo?: CargoLot[]; // vrac (tronc CargoCarrier)
   bien?: BienDEntreprise; // ADE3 06 l.42
   destroyed?: boolean; // perdue/morte — journal, filtrée partout
@@ -261,7 +262,7 @@ export const tientSonSac = (p: Possession, cat: Catalogue): boolean =>
 /** Les objets que la bête ou le serviteur `p` a sur lui, et qu'il prend en rencontre : tout le sac d'un serviteur, et d'une
  *  bête qui le tient (`tientSonSac`) ; sinon ceux qu'elle porte (`equipped`), que tient l'un de ses sets d'armes ou qui sont nés avec elle
  *  (`possessionDeDepart`), et le contenu de leurs contenants. Le reste de ses `items` est son chargement. #6267 ; #6536 */
-export function objetsSurElle(p: PossessionVivante, cat: Catalogue): ItemInstance[] {
+export function objetsSurElle(p: PossessionVivante, cat: Catalogue): readonly ItemInstance[] {
   if (p.nature === 'serviteur' || tientSonSac(p, cat)) return p.items;
   const enSet = new Set(p.corps?.loadouts?.flatMap((lo) => [lo.main, lo.secondaire]));
   const siens = new Set(p.items.filter((i) => i.equipped || enSet.has(i.uid) || i.possessionDeDepart === p.uid).map((i) => i.uid));
@@ -327,7 +328,7 @@ export function possessionLabel(p: Possession | PossessionInput, cat: Catalogue 
 }
 
 /** Les exemplaires de la possession `p` : ce qu'elle porte, et la pièce qu'est un engin. PUR. MyEdO/game#7464 */
-export const exemplairesDeLaPossession = (p: Possession): ItemInstance[] => (p.nature === 'engin' ? [p.exemplaire, ...p.items] : p.nature === 'vehicule' && p.pieces ? [...p.pieces.map(({ item }) => item), ...p.items] : p.items);
+export const exemplairesDeLaPossession = (p: Possession): readonly ItemInstance[] => (p.nature === 'engin' ? [p.exemplaire, ...p.items] : p.nature === 'vehicule' && p.pieces ? [...p.pieces.map(({ item }) => item), ...p.items] : p.items);
 
 /** L'id de catalogue d'une possession (créature, véhicule, engin), `undefined` pour un statbloc custom. PUR. */
 export function idDuCatalogue(p: Possession | PossessionInput): string | undefined {

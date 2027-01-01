@@ -8,18 +8,15 @@
  * Le moteur garde son contrat (`engine/conditions.ts`, « Absent ⇒ aucune réaction ») : c'est le noyau
  * qui garantit la pose, ici.
  */
+import { bonusAuChoixDuJet } from '../engine/lecture';
+import { consumerLObjet } from '../engine/items/usure';
+import { handleConditionGained, jouerLEtatPsychologique } from './combat/etatGagne';
 import { sousEffort } from './combat/effort';
 import type { Get, Set } from './flowTypes';
-import {
-  poserLaReactionPsychologique,
-  setConditionGainedHook,
-  setWoundsLostHook,
-  finDEffet,
-  prochainesAttaquesConsommees,
-  removeActiveEffects,
-} from '../engine/conditions';
+import { poserLaReactionPsychologique, setConditionGainedHook, setWoundsLostHook } from '../engine/pionsDEtat';
+import { finDEffet, removeActiveEffects } from '../engine/conditions';
+import { prochainesAttaquesConsommees } from '../engine/porteeDUnTest';
 import { consommerLesProchains, prochainsConsommes } from '../engine/prochainsModificateurs';
-import { bonusAuChoixDuJet } from '../engine/lecture';
 import type { Applique } from '../engine/faits';
 import { prochainTestDOffice } from '../engine/issueDeSeance';
 import type {
@@ -27,7 +24,6 @@ import type {
   Combatant,
   LigneDeSource,
 } from '../engine/types';
-import { consumerLObjet } from '../engine/items/usure';
 import { poserLeNommeur } from '../engine/nom';
 import { poserLeNommeurDeLieu } from '../engine/nomDeLieu';
 import { nomDuSujetDeCarte } from './worldMap';
@@ -61,14 +57,12 @@ import { batailleEntreJoueurs } from './sieges';
 import { nomEnVue, nomObserve } from './visionDuGroupe';
 import { factionDuMembre } from './compagnies';
 import { relanceAuDe } from './fluxDeJet/depenses';
-import { marquerLeChefDeGuerre, setClotureDeCascade } from './cascade';
+import { marquerLeChefDeGuerre } from './cascade';
+import { setClotureDeCascade } from './tableDEtape';
 import { dispatchCascadeDone } from './combat/clotureDeLaCascade';
-import {
-  handleWoundsLost,
-} from './combat/triggeredTest';
-import { handleConditionGained, jouerLEtatPsychologique } from './combat/etatGagne';
+import { handleWoundsLost } from './combat/testsSubis';
 import { interrompreParUnePerte } from './combat/focalisation';
-import { rateSurDouble } from '../engine/magic';
+import { rateSurDouble } from '../engine/canauxDeMagie';
 import { apportsDuPorteur, lireLePorteur, porteurDuJet } from './soldeDuJet';
 import { engagerLUsage, usageDeLIA } from './usagesDeSeanceDuJet';
 import { tenuParUnHumain } from './sieges';

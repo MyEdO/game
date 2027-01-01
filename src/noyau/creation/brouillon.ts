@@ -12,13 +12,11 @@
  * AGENTIVITÉ (#393, amendement « ossature enforcée » 2026-07-15) : aucun résultat aléatoire n'est au brouillon avant le
  * GESTE du joueur, et la validation d'étape EXIGE le geste d'un tirage qu'elle attend.
  */
-import type { RaisonDuRefus } from '../../engine/journal';
+import type { RaisonDuRefus } from '../../engine/raisonsDuRefus';
 import { choixDeSorts, sortsRetenus, type ChoixDeSorts } from '../../engine/sortsDuPnj';
-import { fabriqueLocale, type FabriqueDId } from '../../engine/fabriqueDId';
-import { tableTotale } from '../../lib/tableTotale';
-import { CharKey, CHAR_KEYS, Characteristics, Combatant, type EntrepriseDeDepart, type HeroDetails, type ReferenceDeCouleur } from '../../engine/types';
+import { CharKey, CHAR_KEYS, Characteristics, Combatant, type EntrepriseDeDepart } from '../../engine/types';
 import { garanti } from '../../lib/garanti';
-import { memoParIdentite, memoParIdentiteEtDeps } from '../../lib/memoParIdentite';
+import { memoParIdentiteEtDeps } from '../../lib/memoParIdentite';
 import {
   fromBrass,
   gainDeStatut,
@@ -26,32 +24,19 @@ import {
   type Money,
   type Status,
 } from '../../engine/money';
-import { evalCondition } from '../../engine/flowCore';
+import { evalCondition } from '../../engine/conditionsDuFlux';
 import { refusDeLEntrepriseDeDepart } from '../entreprises';
 import { niveauQuiSuit } from '../worldMap';
 import {
-  rangeesAdmissibles,
-  randomSpeciesTable,
-  type RangeeDeRaces,
   carriereAuJet,
-  varianteAuJet,
-  validatePointBuy,
   type PointsARepartir,
   richesseAuxFaces,
   type TirageDeRichesse,
-  type JetsDuPhysique,
-  desDuTrait,
-  seLanceUnAUn,
-  TRAITS_CHIFFRES,
-  traitsDuPhysique,
-  valeurDuJet,
   rangeeDuSigneAuJet,
   signeAuJet,
   appliquerLesOpsDeNaissance,
 } from '../../engine/creation';
-import { admetLEspece, admetLeSexe, carriereDeLaFaction } from '../../engine/factions';
 import {
-  heroDesChoix,
   resolveSpeciesTalentsDetail,
   type TalentDEspece,
   type TirageDeTalentAFaire,
@@ -66,29 +51,12 @@ import {
   variationDEspece,
   octroisDeNaissance,
   caracteristiquesDeLEspece,
-  variantesDeLEspece,
-  poseDeLaVariante,
-  type ReferenceDeVariante,
-  type ChoixDeCreation,
   type ReservesDeDepart,
   type CompetenceDeCarriere,
-  type QuotasDEspece,
 } from '../../engine/character';
-import {
-  ageAuJet, ageDesOptions, appliquerLesOptions, optionsOffertes, pointsSupplementaires, rangeesVecues, seuilDAcces, sujetDesOptions, tableDeMutation,
-  type OptionDeCreation, type PriseDOption, type RangeeDOption,
-} from '../../engine/optionsDeCreation';
+import { rangeesVecues, tableDeMutation, type OptionDeCreation, type RangeeDOption } from '../../engine/optionsDeCreation';
 import { adresseDeCreation, deFamille, tirageSous, type AdresseDeCreation } from '../../engine/adresseDeCreation';
-import {
-  dotationsDeLaClasse,
-  dotationsDesNiveaux,
-  emplacementsDeDotation,
-  emplacementTranche,
-  estEmplacementRacine,
-  porteurDeLEspece,
-  resolveTrappingChoices,
-  type PorteurDArme,
-} from '../../engine/trappingChoices';
+import { emplacementsDeDotation, emplacementTranche, estEmplacementRacine, resolveTrappingChoices } from '../../engine/trappingChoices';
 import {
   refKey,
   talentMaxReached,
@@ -97,278 +65,46 @@ import {
   interditALEspece,
   refusDeLaPrise,
   type PorteurDeTalents,
-  availableChars,
   skillSlots,
   talentSlots,
   statutOuRefus,
 } from '../../engine/careerSlots';
-import {
-  careersForSpecies,
-  offreDuJet,
-  varianteDe,
-  portionDeLaColonne,
-  tableDeCarrieres,
-} from '../../data/schemas/catalogue/carrieresAleatoires';
+import { offreDuJet } from '../../data/schemas/catalogue/carrieresAleatoires';
 import type { TrappingRef } from '../../data/schemas/grammaire/reference';
-import {
-  MODELES_DE_PROGRESSION,
-  especeDuModele,
-  modeleDe,
-  type CleDeProgression,
-  type EspeceDuModele,
-} from '../../engine/modeleDeProgression';
+import { MODELES_DE_PROGRESSION, modeleDe } from '../../engine/modeleDeProgression';
 import { procedureDe, type CharMode, type Gain, type MethodeTenue } from './procedure';
 import { nomDe } from '../../engine/nom';
 import { type RefDesignee, type RefASpecialisation, memeSpecialisation, refCouvre } from '../../data/schemas/grammaire/ref';
-import { dataLabel } from '../../data/schemas/dataLabel';
-import { advancementLabel, refLabel, trappingRefLabel, type AdvancementRef } from '../../data/schemas/catalogue/libelles';
-import { dotationsEchangeables } from '../../data/schemas/catalogue/echanges';
+import { trappingRefLabel, type AdvancementRef } from '../../data/schemas/catalogue/libelles';
 import { ligneDuHeros, type NiveauDeCarriere } from '../../data/schemas/catalogue/porteurs';
 import { estSpecialisable } from '../../data/schemas/catalogue/ids';
-import {
-  coeurDeLaPartie,
-  collectionDuCatalogue,
-  entreeDe,
-  ouvertParSaRegle,
-  regle,
-  regleActive,
-  type Catalogue,
-  type EntreeDuDataset,
-} from '../../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe, regle, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
-import { documentDeRace, starDie, tableDeTalents } from '../../data/schemas/catalogue/creation';
 import { findEffectTableById, rangeeDUneTable } from '../../data/schemas/catalogue/effectTables';
-import type { Appearance } from '../../engine/authoringAppearance';
 import type { TirageDeCaracteristique } from '../../engine/statblock';
-import { banqueDeNoms } from '../../engine/names';
 import { talentDeDestinee } from '../../engine/acquisitionTalents';
-import { plageNaturelle, totalDuDe, type DiceSpec } from '../../engine/dice';
-import { ecrireLesGrimoires } from '../../engine/grimoire';
+import { type DiceSpec } from '../../engine/dice';
 import { resoudreLesDotations } from '../../engine/items/dotations';
-import { deDeLaTableTiree, findTableEntry } from '../../engine/tables';
-import { cleDuTrait } from '../../engine/statEntry';
-import type { TraitPose } from '../../data/schemas/grammaire/reference';
-import { sexeSchema, type Sexe } from '../../data/schemas/grammaire/valeurs/apparence';
+import { findTableEntry } from '../../engine/tables';
+import {
+  avecLOption,
+  careerXp,
+  type CarriereVecue,
+  type CreatorDraft,
+  dotationsDuBrouillon,
+  draftLevel,
+  draftSpecies,
+  especeTireeGardee,
+  gainDEspece,
+  horsAdresses,
+  ligneDuBrouillon,
+  prisesDuBrouillon,
+  quotasDEspece,
+  sansAdresse,
+  speciesXp,
+  tirageDeCarriereGarde,
+} from './tiragesDuBrouillon';
 
-type SpeciesData = EntreeDuDataset<'species'>;
-type CareerData = EntreeDuDataset<'careers'>;
-/** Le jet de carrière puis son second lancer si une variante a été tirée. AA 10 l.5-9 ; VDM 14 l.17-19 */
-interface JetDeCarriere { roll: number; id: string; second?: { roll: number; id: string } }
-
-
-/** La Carrière d'une rangée vécue du brouillon : la choisie, le jet qui l'a tirée, et ses points par Compétence, sous les
- *  spécialisations de ses jokers. HEPG 20 l.9 */
-export interface CarriereVecue { careerId?: string; jet?: JetDeCarriere; skillAdvances: Record<string, number>; specChoices: Record<AdresseDeCreation, string> }
-/** L'état d'une option de création au brouillon : son jet d'accès, sa rangée choisie, la mutation tombée, et la Carrière
- *  de chaque rangée vécue, par id. HEPG 19 l.13, l.27 ; HEPG 20 l.9 */
-export interface OptionAuBrouillon { jet?: number; rangee?: string; mutation?: string; vecues?: Record<string, CarriereVecue> }
-
-/** Le brouillon = les choix de création (`ChoixDeCreation`, en ids) + l'état de l'assistant. */
-export interface CreatorDraft
-  extends Required<Pick<ChoixDeCreation, 'seed' | 'specChoices' | 'speciesTalentChoices' | 'randomSpecPicks' | 'skillAdvances' | 'sortsChoisis'>>,
-    Pick<ChoixDeCreation, 'careerTalent' | 'trappingChoices'>,
-    Pick<HeroDetails, 'age' | 'height' | 'yeux' | 'cheveux'> {
-  /** Clé de la procédure de création (`procedureDe`), posée à l'ouverture : celle de la règle `creation-5e` active,
-   *  sinon celle du cœur de la partie (`coeurDeLaPartie`). */
-  procedure: CleDeProgression;
-  /** Le brouillon crée un PNJ, important ou non (`Combatant.important`), `false` pour un figurant (`usesSuddenDeath`, MyEdO/game#5979) ;
-   *  absent, un Personnage Joueur. LDB 17 l.9 */
-  pnj?: { important?: boolean };
-  /** Les Espèces et les Carrières qu'admet l'origine choisie avant le personnage (`admisParLOrigine`), par id ; une liste
-   *  absente les admet toutes. MyEdO/game#7883 */
-  admis?: { especes?: string[]; carrieres?: string[] };
-  // 1) Espèce
-  /** `id` STABLE de l'espèce (`SpeciesData.id`) — ≠ libellé. */
-  speciesId: string;
-  /** Tirage d'espèce figé — le d100 désigne une BORNE (LDB 04 l.93-101) ; `ids` = toutes les espèces
-   *  de cette borne, parmi lesquelles le joueur choisit librement (bonus de PX conservé). Absent
-   *  tant que le d100 n'a pas été lancé. */
-  speciesRoll?: { roll: number; ids: string[] };
-  /** La recrue d'une carrière (`recrueDeLaCarriere`) : son générateur pose la carrière d'abord, et son espèce se tire parmi
-   *  celles qui l'offrent ; absent, le Tableau entier. CRB 006 l.9-17 ; CRB 013 l.7-9 */
-  especeParLaCarriere?: true;
-  /** La faction de la compagnie que le héros rejoint, dont il naît membre (`buildHero`) : seuls les espèces et le sexe
-   *  qu'elle admet s'offrent (`especesAdmises`, `sexesAdmis`). MyEdO/game#5215 */
-  faction?: string;
-  /** Le personnage prêt de la campagne que ce brouillon lève (`Combatant.personnage`). MyEdO/game#7026 */
-  personnage?: string;
-  // 2) Carrière
-  /** `id` STABLE de la carrière (`CareerData.id`) — ≠ libellé. */
-  careerId: string;
-  /** La Classe dont les carrières s'offrent (`withClasse`) ; `null`, celles de toutes ; absente, celle de la carrière choisie, ou toutes. */
-  classeOuverte?: string | null;
-  ignoreRestrictions: boolean;
-  /** Remplacer les Riverains par les CÔTIERS dans la table de tirage (MDG 39 l.9 : choix du joueur
-   *  AVANT de lancer les dés) ; verrouillé dès qu'un jet de carrière est tombé (`withCoastalSwap`). */
-  coastalSwap: boolean;
-  /** Jets de carrière figés, dans l'ordre : le premier, les deux de plus, puis les relances libres. Chacun porte son
-   *  second lancer s'il a été fait ; son offre se lit par `offreDuJet`. LDB 05 l.208-212 ; AA 10 l.5-9 */
-  careerRolls: JetDeCarriere[];
-  /** Dotations du Niveau 2 retenues au titre des jets de carrière gardés, par rang dans la liste du Niveau. CRB 013 l.11-15 */
-  dotationsDuNiveauSuivant: number[];
-  // 2bis) Options de création
-  /** L'état de chaque option de création, par id ; ce qui s'en tient se dérive (`prisesDuBrouillon`). */
-  options?: Record<string, OptionAuBrouillon>;
-  // 3) Caractéristiques
-  charMode: CharMode;
-  /** Les faces des d10 tombés des dix 2d10, deux par Caractéristique dans l'ordre de `CHAR_KEYS`
-   *  (`avecLaFaceDeCaracteristique`) : vide avant le geste « Tirer aux dés », vidé par la relance. LDB 06 l.21 */
-  charFaces: readonly number[];
-  /** Nombre de relances des dix 2d10 (0 = tirage initial ; >0 → bonus perdus, RAW LDB 06 l.25). */
-  charRerolls: number;
-  /** Réassignation : pour chaque Caractéristique, l'INDEX du jet (permutation de 0..9). */
-  assignment: Record<CharKey, number>;
-  /** Répartition manuelle de 100 Points (min 4 / max 18, LDB 06 l.25). */
-  pointBuy: Record<CharKey, number>;
-  /** Répartition sur les 3 Caractéristiques de carrière (`repartition(d, 'augmentation')`). LDB 06 l.143 ; CRB 014 l.11, l.15 */
-  charAdvancesAlloc: Partial<Record<CharKey, number>>;
-  fateSplit: { fate: number; resilience: number };
-  // 4) Compétences & Talents
-  /** Compétences d'espèce à +5 / +3 (LDB 06 l.168) — `ChoixDeCreation.speciesSkillAdvances`. */
-  speciesPlus5: RefDesignee[];
-  speciesPlus3: RefDesignee[];
-  /** Les jets tombés de chaque tirage des Talents d'espèce, un par rang de relance, sous son adresse
-   *  (`adresseDeCreation.especeTirage`, `avecLeJetDuTalent`). LDB 06 l.168 ; CRB 006 l.29 */
-  jetsDesTalents: Record<AdresseDeCreation, number[]>;
-  /** L'adresse et le rang de relance du Talent tiré abandonné pour chaque Compétence prise à sa place, par id
-   *  (`withTalentAbandonne`) ; ce qui s'en tient se dérive (`echangesTenus`). VDM 20 l.18 */
-  talentsAbandonnes?: Record<string, Pick<TirageDeTalentAFaire, 'adresse' | 'rang'>>;
-  // 5) Possessions
-  /** Les faces des d10 tombés de la bourse de départ, dans leur ordre (`draftWealth`), gardées au changement de carrière.
-   *  LDB 06 l.258-264 ; CRB 016 l.15-21 */
-  facesDeLaBourse: readonly number[];
-  /** L'Entreprise de départ choisie (`withEntrepriseDeDepart`), son apport débité de la bourse tirée (`richesseDeDepart`).
-   *  ADE3 06 l.20 */
-  entrepriseDeDepart?: EntrepriseDeDepart;
-  /** Le total naturel des dés de chaque dotation (`desDesDotations`), sous son adresse. LDB 06 l.236 */
-  jetsDesDotations?: Record<AdresseDeCreation, number>;
-  /** Les dés du plan de carrière qui porte le héros engagé au-delà de sa création (`jetsDuPlan`) : le porteur dont le plan
-   *  tire les flux, et le total naturel de chaque jet, par sa clé. #7589 */
-  desDuPlan?: { porteur: string; faces: Readonly<Record<string, number>> };
-  // 6) Détails
-  /** La race de la banque où le nom se tire et le rang tombé dans chacun de ses réservoirs (`banqueDeNoms`), dans leur
-   *  ordre (`avecLesRangsDuNom`) : absent avant le geste. LDB 06 l.274-317 */
-  jetsDuNom?: { race: string; rangs: readonly number[] };
-  /** Le jet de chaque trait du physique tombé (`avecLeJetDuPhysique`) : absent avant le geste, qui pose une liste vide à un
-   *  trait chiffré lancé un à un (`physiqueATirer`). LDB 06 l.385-452 */
-  jetsDuPhysique?: Partial<JetsDuPhysique>;
-  label: string;
-  /** La Motivation choisie, id de `motivations.json`, vide tant qu'aucune ne l'est. LDB 06 l.115-127 */
-  motivation: string;
-  // 3bis) Signe astral (ADE II 18 — étape optionnelle, gated par la règle creation-signes-astraux)
-  /** Signe astral choisi — `id` STABLE (≠ libellé) ; son `effet` est appliqué aux attributs de départ. */
-  star?: string;
-  /** Le signe TIRÉ (`id`, `avecLeJetDuSigne`). ADE II 18 l.9 */
-  starRoll?: string;
-  /** Le d100 tombé du signe tiré. ADE II 18 l.9 */
-  starRollValue?: number;
-  /** L'`id` de la rangée imprimée de l'ascendant et celle de chaque demeure céleste (`house`, id de `celestialHouses`).
-   *  ADE II 20 l.86-108 */
-  ascendant?: string;
-  dwellings?: { house: string; sign: string }[];
-  /** Le jet tombé de la prédiction de sa mort, à la table de son Talent (`destineeDuBrouillon`). LDB 10 l.313 ; CRB 021 l.203 */
-  jetDeLaDestinee?: number;
-  /** Apparence du héros d'un seul tenant ; l'espèce de rendu se dérive de `speciesId` (`createHero`). */
-  apparence: Omit<Appearance, 'species'>;
-  /** La variante d'espèce : absente tant qu'elle n'est pas tranchée, `null` pour aucune, sinon sa référence
-   *  (`poseDeLaVariante`). #6003 */
-  variante?: ReferenceDeVariante | null;
-}
-
-export function newDraft(seed: number, cat: Catalogue = catalogueDuProcessus()): CreatorDraft {
-  // Page blanche cérémonielle (arbitrage 2026-07-13) : aucune race/carrière pré-tirée — l'id vide
-  // signifie « non choisi », la fiche vivante démarre grisée et se remplit choix par choix.
-  return {
-    procedure: regleActive('creation-5e', cat) ? '5e' : coeurDeLaPartie(cat),
-    seed,
-    speciesId: '',
-    careerId: '',
-    ignoreRestrictions: false,
-    coastalSwap: false,
-    careerRolls: [],
-    dotationsDuNiveauSuivant: [],
-    charMode: 'tire',
-    charFaces: [],
-    charRerolls: 0,
-    assignment: tableTotale(CHAR_KEYS, (_k, indice) => indice),
-    pointBuy: tableTotale(CHAR_KEYS, () => 10),
-    charAdvancesAlloc: {},
-    fateSplit: { fate: 0, resilience: 0 },
-    speciesPlus5: [],
-    speciesPlus3: [],
-    speciesTalentChoices: {},
-    randomSpecPicks: {},
-    jetsDesTalents: {},
-    facesDeLaBourse: [],
-    specChoices: {},
-    skillAdvances: {},
-    sortsChoisis: [],
-    label: '',
-    motivation: '',
-    apparence: { sex: 'M' },
-  };
-}
-
-/** La Motivation du brouillon tirée de `hero`, vide quand son modèle ne l'ouvre pas (`ModeleDeProgression.motivation`). */
-export function historiqueDuHeros(hero: Combatant): Pick<CreatorDraft, 'motivation'> {
-  return { motivation: (modeleDe(hero).motivation && hero.motivation) || '' };
-}
-
-/**
- * Reconstruit un brouillon ÉDITABLE à partir d'un héros déjà construit, pour le rouvrir dans le
- * créateur. RECONSTRUCTION PARTIELLE (best-effort) : un `Combatant` ne retient PAS les tirages
- * figés ni les choix étape par étape (répartition des 40 Augmentations, talent de carrière choisi,
- * compétences d'espèce +5/+3, méthode de Caractéristiques, bonus de PX de création…). On récupère
- * ce qui est portable — espèce, carrière, identité, détails physiques, apparence — et on laisse le
- * reste aux défauts du créateur, à RE-VALIDER étape par étape. Préférer le `draft` sauvegardé du
- * roster quand il existe (round-trip sans perte) ; ce chemin est le repli (pré-tirés, imports,
- * héros d'avant cette fonctionnalité). */
-export function draftFromHero(hero: Combatant, seed: number, cat: Catalogue = catalogueDuProcessus()): CreatorDraft {
-  const d = newDraft(seed, cat);
-  // `Combatant.species` est l'id LDB (rules) ; `appearance.species` est un id d'APPARENCE → on
-  // reconstruit le brouillon depuis l'id rules, pas depuis l'apparence.
-  const speciesId = hero.species ?? d.speciesId;
-  const withSp = withSpecies(d, speciesId, cat);
-  const withCa = hero.career ? withCareer(withSp, hero.career) : withSp;
-  const { species: _espece, ...apparence } = hero.appearance ?? { species: undefined, ...d.apparence };
-  return {
-    ...withCa,
-    speciesId,
-    careerId: hero.career ?? withCa.careerId,
-    label: hero.label ?? '',
-    ...historiqueDuHeros(hero),
-    age: hero.details?.age,
-    height: hero.details?.height,
-    yeux: hero.details?.yeux,
-    cheveux: hero.details?.cheveux,
-    star: hero.star,
-    ascendant: hero.details?.ascendant,
-    dwellings: hero.details?.dwellings,
-    apparence,
-  };
-}
-
-/** Les espèces que la procédure du brouillon offre, ouvertes par leur règle (`ouvertParSaRegle`), de la création
- *  (`horsDeLaCreation`) et admises par l'origine choisie (`admis`), dans l'ordre de leur donnée. LDB 04 l.91 ; CRB 006 l.5 */
-export function especesOffertes(d: Pick<CreatorDraft, 'procedure' | 'admis'>, cat: Catalogue = catalogueDuProcessus()): SpeciesData[] {
-  const { especes } = d.admis ?? {};
-  const offertes = especesDeLaProcedure(d, cat);
-  return especes ? offertes.filter((e) => especes.includes(e.id)) : offertes;
-}
-function especesDeLaProcedure(d: Pick<CreatorDraft, 'procedure'>, cat: Catalogue): SpeciesData[] {
-  switch (MODELES_DE_PROGRESSION[d.procedure].especes.type) {
-    case 'ldb': return collectionDuCatalogue('species', cat).filter((e) => !e.horsDeLaCreation && ouvertParSaRegle(e, cat));
-    case 'crb': return collectionDuCatalogue('especesCrb', cat).flatMap((e) => especeDuModele(d.procedure, e.id, cat) ?? []).filter((e) => !e.horsDeLaCreation && ouvertParSaRegle(e, cat));
-  }
-}
-/** Les langues d'espèce du brouillon et leurs points. CRB 008 l.55 */
-export function languesDEspece(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): { refs: RefDesignee[]; points: number } {
-  const especes = MODELES_DE_PROGRESSION[d.procedure].especes;
-  switch (especes.type) {
-    case 'ldb': return { refs: [], points: 0 };
-    case 'crb': return { refs: entreeDe('especesCrb', d.speciesId, cat)?.langues ?? [], points: especes.pointsDesLangues };
-  }
-}
 /** Les réserves de départ du brouillon : celles de l'espèce (Destin, Résilience et leurs points supplémentaires ; ou
  *  Destin et Fortune du CRB), vides quand la procédure ne les donne pas (`reservesDeLEspece`), plus la Fortune d'une
  *  espèce tirée gardée et le Destin d'Oh Fickle Fate. LDB 06 l.110 ; LDB 17 l.9 ; CRB 006 l.7, l.27 ; CRB 016 l.69 */
@@ -392,364 +128,6 @@ export function reservesDeDepart(d: CreatorDraft, cat: Catalogue = catalogueDuPr
   return reserves;
 }
 
-/** Race du brouillon — `undefined` tant qu'aucune n'est choisie (page blanche, id vide). */
-export const draftSpecies = (d: Pick<CreatorDraft, 'procedure' | 'speciesId'>, cat: Catalogue = catalogueDuProcessus()): EspeceDuModele | undefined => (d.speciesId ? especeDuModele(d.procedure, d.speciesId, cat) : undefined);
-/** Les quotas de Compétences d'espèce du brouillon : ceux de sa procédure (LDB 06 l.168 ; CRB 008 l.59), plafonnés au
- *  nombre de Compétences de la liste de son espèce, les +5 d'abord. Plafond maison (lacune, règle voisine CRB 008 l.59),
- *  MyEdO/game#5216. */
-export function quotasDEspece(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): QuotasDEspece {
-  const { plus5, plus3 } = procedureDe(d, cat).competencesDEspece;
-  const n = draftSpecies(d, cat)?.skills.length ?? plus5 + plus3;
-  return { plus5: Math.min(plus5, n), plus3: Math.min(plus3, Math.max(0, n - plus5)) };
-}
-/** Porteur d'arme du brouillon : celui de sa race (`porteurDeLEspece`), sans Taille ni Groupe sans race (Moyenne,
- *  `effectiveSize`). */
-export const draftPorteur = (d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): PorteurDArme => {
-  const sp = draftSpecies(d, cat);
-  return sp ? porteurDeLEspece(sp, cat) : {};
-};
-/** Les Niveaux de la carrière du brouillon, tels que les offre son espèce (`ligneDuHeros`). */
-const ligneDuBrouillon = (d: CreatorDraft, cat: Catalogue): readonly NiveauDeCarriere[] => ligneDuHeros({ species: d.speciesId }, d.careerId, cat);
-/** Le niveau `niveau` de la carrière du brouillon, le premier par défaut. */
-export const draftLevel = (d: CreatorDraft, niveau = 1, cat: Catalogue = catalogueDuProcessus()): NiveauDeCarriere | undefined =>
-  ligneDuBrouillon(d, cat).find((l) => l.niveau === niveau);
-/** Caractéristiques de carrière du Niveau 1 (clés `CharKey` stables) sur lesquelles se répartissent
- *  les 5 Augmentations gratuites de création (LDB 06 l.143). La donnée EST déjà en `CharKey`
- *  (« CT », « F »… ; cf. le champ characteristics de NiveauDeCarriere). SOURCE UNIQUE
- *  partagée par la grille d'allocation et `validateStep` (plus de re-dérivation divergente). */
-export const careerCharKeys = (d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): CharKey[] => {
-  const niveau = draftLevel(d, 1, cat);
-  const sp = draftSpecies(d, cat);
-  const caracs = sp ? caracteristiquesDeLEspece(sp) : CHAR_KEYS;
-  return niveau ? availableChars([niveau], 1).filter((k) => caracs.includes(k)) : [];
-};
-
-// ── 1) Espèce ──
-
-/** Les espèces offertes au brouillon `d` (`especesOffertes`) que la faction qu'il rejoint admet (`admetLEspece`).
- *  MyEdO/game#5215 */
-export const especesAdmises = (d: Pick<CreatorDraft, 'procedure' | 'faction'>, cat: Catalogue = catalogueDuProcessus()): SpeciesData[] =>
-  especesOffertes(d, cat).filter((s) => admetLEspece(d.faction, s.id, cat));
-
-/** Les espèces admises du brouillon `d` (`especesAdmises`) qui offrent la carrière `carriere` (`carrieresOffertes`).
- *  CRB 006 l.5-17 ; CRB 013 l.7-9 */
-export function especesQuiOffrent(d: CreatorDraft, carriere: string, cat: Catalogue = catalogueDuProcessus()): SpeciesData[] {
-  return especesAdmises(d, cat).filter((s) => carrieresOffertes(withSpecies(d, s.id, cat), cat).some((c) => c.id === carriere));
-}
-
-/** `d`, la recrue de la carrière `carriere` : sa carrière posée d'abord, son espèce tirée parmi celles qui l'offrent
- *  (`rangeesDuTirageDEspece`). Le siège qui crée son héros tire le Tableau entier. LDB 04 l.91 ; CRB 013 l.7-9 */
-export const recrueDeLaCarriere = (d: CreatorDraft, carriere: string): CreatorDraft => ({ ...withCareer(d, carriere), especeParLaCarriere: true });
-
-/** L'espèce de `d` se tire-t-elle sur le Tableau des Races aléatoires entier : ni recrue d'une carrière
- *  (`especeParLaCarriere`), ni entrant d'une faction qui ferme une espèce offerte (`especesAdmises`). */
-export const tirageEntier = (d: CreatorDraft, cat: Catalogue): boolean =>
-  !d.especeParLaCarriere && especesAdmises(d, cat).length === especesOffertes(d, cat).length;
-
-/** Les rangées que tire l'espèce de `d` : le Tableau des Races aléatoires de ses espèces offertes ; hors du tirage entier
- *  (`tirageEntier`), restreint aux espèces que sa faction admet, et qui offrent sa carrière à la recrue d'une carrière
- *  (`rangeesAdmissibles`), vide si aucune.
- *  LDB 04 l.91 ; CRB 006 l.5-17 ; CRB 013 l.7-9 */
-export function rangeesDuTirageDEspece(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): RangeeDeRaces[] {
-  const offertes = especesOffertes(d, cat);
-  if (tirageEntier(d, cat)) return randomSpeciesTable(offertes, cat).entries;
-  const admises = d.especeParLaCarriere ? especesQuiOffrent(d, d.careerId, cat) : especesAdmises(d, cat);
-  return rangeesAdmissibles(offertes, new Set(admises.map((s) => s.id)), cat);
-}
-
-/** `d` au jet `jet` du tirage de son espèce (`rangeesDuTirageDEspece`) : la rangée atteinte, figée (`speciesRoll`), et
- *  son espèce nominale choisie, que le joueur peut changer pour une autre de la rangée. LDB 04 l.91 ; ADE I 15 l.228 */
-export function avecLeJetDEspece(d: CreatorDraft, jet: number, cat: Catalogue = catalogueDuProcessus()): CreatorDraft {
-  const { ids } = findTableEntry(rangeesDuTirageDEspece(d, cat), jet);
-  return withSpecies({ ...d, speciesRoll: { roll: jet, ids } }, ids[0], cat);
-}
-
-/** L'espèce choisie est-elle de la rangée tirée ? LDB 04 l.91 ; CRB 006 l.7 */
-const especeTireeGardee = (d: CreatorDraft): boolean => !!d.speciesRoll && d.speciesRoll.ids.includes(d.speciesId);
-/** Le gain du tirage d'espèce, tant que l'espèce choisie est de la rangée tirée. LDB 04 l.91 ; CRB 006 l.7 */
-export const gainDEspece = (d: CreatorDraft, cat: Catalogue): Gain => (especeTireeGardee(d) ? procedureDe(d, cat).especeAcceptee : {});
-export const speciesXp = (d: CreatorDraft, cat: Catalogue): number => gainDEspece(d, cat).px ?? 0;
-
-/** Choix par adresse (`adresseDeCreation`) privés des adresses que `ecartee` désigne (`deFamille`, `tirageSous`). */
-function horsAdresses<V>(parAdresse: Record<AdresseDeCreation, V>, ecartee: (cle: string) => boolean): Record<AdresseDeCreation, V> {
-  return Object.fromEntries(Object.entries(parAdresse).filter(([a]) => !ecartee(a)));
-}
-/** Choix par adresse privés de l'adresse `adresse`. */
-function sansAdresse<V>(parAdresse: Record<AdresseDeCreation, V>, adresse: AdresseDeCreation): Record<AdresseDeCreation, V> {
-  return Object.fromEntries(Object.entries(parAdresse).filter(([a]) => a !== adresse));
-}
-
-export function withSpecies(d: CreatorDraft, id: string, cat: Catalogue = catalogueDuProcessus()): CreatorDraft {
-  if (id === d.speciesId) return d;
-  // Changer d'espèce invalide les choix dépendants (compétences/talents d'espèce, carrière tirée, dotations offertes
-  // au porteur de l'espèce, `draftPorteur`, variante), les jets de ses Talents compris ; changer de race (`refChar`)
-  // invalide aussi le physique, ses jets et ceux du nom, tirés aux tables de la race ; le nom écrit reste.
-  const { variante: _variante, ...sansVariante } = sansLesRangees(d, cat);
-  const memeRace = draftSpecies(d, cat)?.refChar.id === draftSpecies({ ...d, speciesId: id }, cat)?.refChar.id;
-  return {
-    ...sansVariante,
-    speciesId: id,
-    classeOuverte: undefined,
-    speciesPlus5: [],
-    speciesPlus3: [],
-    speciesTalentChoices: {},
-    randomSpecPicks: {},
-    jetsDesTalents: {},
-    talentsAbandonnes: undefined,
-    specChoices: horsAdresses(d.specChoices, (a) => deFamille(a, 'espece', 'ajout', 'option')),
-    sortsChoisis: [],
-
-    careerRolls: [],
-    trappingChoices: {},
-    ...(!memeRace && { jetsDuNom: undefined, age: undefined, height: undefined, yeux: undefined, cheveux: undefined, jetsDuPhysique: undefined }),
-  };
-}
-
-// ── 1bis) Variante d'espèce ──
-/** Les variantes que l'espèce du brouillon offre (`variantesDeLEspece`) ; aucune sans espèce. #6003 */
-export function variantesOffertes(d: Pick<CreatorDraft, 'procedure' | 'speciesId'>, cat: Catalogue = catalogueDuProcessus()): TraitPose[] {
-  const sp = draftSpecies(d, cat);
-  return sp ? variantesDeLEspece(sp, cat) : [];
-}
-
-/** La variante offerte de clé `facultatif` (`cleDuTrait`) posée au brouillon, ou aucune (`null`) ; la mutation d'un Trait
- *  de mutation reste à tirer (étape de la création, `creationEnCours.ts`). Une clé hors de `variantesOffertes` rend le
- *  brouillon INCHANGÉ. LDB 85 l.245 ; #6003 ; #6048 */
-export function withVariante(d: CreatorDraft, facultatif: string | null, cat: Catalogue = catalogueDuProcessus()): CreatorDraft {
-  if (facultatif === null) return { ...d, variante: null };
-  return variantesOffertes(d, cat).some((o) => cleDuTrait(o) === facultatif) ? { ...d, variante: { facultatif } } : d;
-}
-
-/** La variante du brouillon remise à trancher, pendant que son tirage tombe (étape de la création, `creationEnCours.ts`).
- *  #6048 */
-export function varianteATirer(d: CreatorDraft): CreatorDraft {
-  const { variante: _variante, ...reste } = d;
-  return reste;
-}
-
-// ── 2) Carrière ──
-/** Le remplacement d'une portion de la colonne (MDG 39 l.9) s'offre-t-il à cette espèce ? Oui si une
- *  portion porte sa colonne. */
-export const coastalSwapAvailable = (d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): boolean => {
-  const col = draftSpecies(d, cat)?.refCareer?.id;
-  return col !== undefined && portionDeLaColonne(col, cat) !== undefined;
-};
-
-/** Les carrières de l'espèce du brouillon (`careersForSpecies`) : celles qui lui sont ouvertes, toutes celles qu'ouvre leur
- *  règle sans le filtre de race, hors celles qui en prolongent une autre (#7492) ou que sa faction ferme
- *  (`carriereDeLaFaction`) ; aucune sans espèce. */
-export function carrieresDeLEspece(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): CareerData[] {
-  const sp = draftSpecies(d, cat);
-  if (!sp) return [];
-  return careersForSpecies(sp, d.ignoreRestrictions, cat).filter((c) => !c.prolonge && carriereDeLaFaction(c, d.faction));
-}
-
-/** Les carrières offertes au choix du brouillon : celles de son espèce (`carrieresDeLEspece`) qu'admet l'origine choisie
- *  (`admis`). Le jet de carrière lit la table (`avecLeJetDeCarriere`). */
-export function carrieresOffertes(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): CareerData[] {
-  const { carrieres } = d.admis ?? {};
-  const siennes = carrieresDeLEspece(d, cat);
-  return carrieres ? siennes.filter((c) => carrieres.includes(c.id)) : siennes;
-}
-
-/** Bascule Riverains ↔ Côtiers (MDG 39 l.9 : « avant de lancer les dés ») — VERROUILLÉE dès qu'un
- *  jet existe (`careerRolls` non vide) : sans cette garde, cocher/décocher effaçait les jets et
- *  offrait une relance GRATUITE illimitée (contourne la limite RAW des 2 relances + l'économie de
- *  PX, #393 correctif utilisateur). Garde posée ICI (pas seulement côté UI désactivée) — aucun
- *  appelant ne peut la contourner. Se réactive seulement quand les jets sont vides (choix libre, ou
- *  un futur reset d'étape explicite). */
-export function withCoastalSwap(d: CreatorDraft, coastalSwap: boolean): CreatorDraft {
-  if (coastalSwap === d.coastalSwap) return d;
-  if (d.careerRolls.length > 0) return d;
-  return { ...d, coastalSwap, careerRolls: [] };
-}
-
-/** Lève ou rétablit le filtre des carrières par espèce (`carrieresOffertes`). */
-export function withIgnoreRestrictions(d: CreatorDraft, ignoreRestrictions: boolean): CreatorDraft {
-  return ignoreRestrictions === d.ignoreRestrictions ? d : { ...d, ignoreRestrictions };
-}
-
-/** Le brouillon `d` et son `jet` de carrière (`carriereAuJet`, sa colonne avec ou sans les Côtiers) : le premier engage
- *  sa carrière, les deux de plus s'offrent au choix, une relance libre engage la sienne. LDB 05 l.210-212 ; MDG 39 l.9 */
-export function avecLeJetDeCarriere(d: CreatorDraft, jet: number, cat: Catalogue = catalogueDuProcessus()): CreatorDraft {
-  const sp = garanti(draftSpecies(d, cat), d.seed, 'espèce du jet de carrière');
-  const r = carriereAuJet(sp, d.coastalSwap, jet, cat);
-  const careerRolls = [...d.careerRolls, r];
-  // LDB 05 l.211
-  if (careerRolls.length > 1 && careerRolls.length <= procedureDe(d, cat).carriere.jets) return { ...d, careerRolls };
-  // CRB 013 l.9-13
-  return withCareer({ ...d, careerRolls }, offreDuJet(sp, r, cat)[0]);
-}
-/** Les jets de carrière qui restent à faire pour que `d` choisisse parmi tous. LDB 05 l.211 ; CRB 013 l.11-13 */
-export const jetsDeCarriereRestants = (d: CreatorDraft, cat: Catalogue): number => Math.max(0, procedureDe(d, cat).carriere.jets - d.careerRolls.length);
-/** La variante de la carrière du jet `i` de `d` que son second lancer tirerait (`varianteDe`) : aucune si ce jet l'a
- *  déjà fait, ou si sa carrière n'en a pas pour l'espèce. AA 10 l.5-9 ; VDM 14 l.17-19 */
-export function varianteDuJet(d: CreatorDraft, i: number, cat: Catalogue = catalogueDuProcessus()) {
-  const sp = draftSpecies(d, cat);
-  const jet = d.careerRolls[i];
-  return sp && jet && !jet.second ? varianteDe(jet.id, sp, cat) : undefined;
-}
-/** Le brouillon `d` et le second lancer `jet` de son jet de carrière `i` (`varianteAuJet`) : il engage, sa carrière
- *  devient celle du brouillon ; aucun sans variante à tirer (`varianteDuJet`). AA 10 l.5-9 ; VDM 14 l.17-19 */
-export function avecLeSecondLancer(d: CreatorDraft, i: number, jet: number, cat: Catalogue = catalogueDuProcessus()): CreatorDraft {
-  const sp = draftSpecies(d, cat);
-  const variante = varianteDuJet(d, i, cat);
-  if (!sp || !variante) return d;
-  const tire = { ...d.careerRolls[i], second: varianteAuJet(variante, jet) };
-  return withCareer({ ...d, careerRolls: d.careerRolls.map((r, k) => (k === i ? tire : r)) }, offreDuJet(sp, tire, cat)[0]);
-}
-/** Le jet de carrière gardé qui vaut un gain : le premier, ou l'un des trois premiers ; `null` sinon. LDB 05 l.210-212 ;
- *  CRB 013 l.11-13 */
-function tirageDeCarriereGarde(d: CreatorDraft, cat: Catalogue): 'premier' | 'troisJets' | null {
-  const sp = draftSpecies(d, cat);
-  const n = d.careerRolls.length, { jets } = procedureDe(d, cat).carriere;
-  if (!sp || n > jets) return null;
-  // AA 24 l.25
-  const borne = entreeDe('careers', d.careerId, cat)?.talentALaPlaceDe;
-  const borneTenue = !borne || d.careerTalent?.id !== borne.id || poolDuJoker('talent', borne, cat).includes(d.careerTalent.spec ?? '');
-  const offert = d.careerRolls.some((r) => {
-    const offre = offreDuJet(sp, r, cat);
-    return offre[0] === d.careerId || (borneTenue && offre.includes(d.careerId));
-  });
-  if (n === 1 && offert) return 'premier';
-  if (n === jets && offert) return 'troisJets';
-  return null;
-}
-/** La carrière du brouillon, gardée à la place de celle que ses jets donnent et qui borne son culte
- *  (`talentALaPlaceDe`) ; `undefined` sinon. AA 24 l.25 */
-function culteDeLaSubstitution(d: CreatorDraft, cat: Catalogue): string | undefined {
-  const sp = draftSpecies(d, cat);
-  const tiree = !!sp && d.careerRolls.some((r) => offreDuJet(sp, r, cat)[0] === d.careerId);
-  return !tiree && tirageDeCarriereGarde(d, cat) && entreeDe('careers', d.careerId, cat)?.talentALaPlaceDe ? d.careerId ?? undefined : undefined;
-}
-/** Le gain du jet de carrière gardé. LDB 05 l.210-212 ; CRB 013 l.11-13 */
-export function gainDeCarriere(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): Gain {
-  const garde = tirageDeCarriereGarde(d, cat);
-  return garde ? procedureDe(d, cat).carriere[garde] : {};
-}
-export const careerXp = (d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): number => gainDeCarriere(d, cat).px ?? 0;
-/** Le gain qu'offre le prochain jet de carrière : le 1ᵉʳ, les deux de plus, puis aucun pour la relance libre.
- *  LDB 05 l.210-212 ; CRB 013 l.11-13 */
-export function gainDuProchainJet(d: CreatorDraft, cat: Catalogue): Gain {
-  const { carriere } = procedureDe(d, cat);
-  if (d.careerRolls.length >= carriere.jets) return {};
-  return carriere[d.careerRolls.length === 0 ? 'premier' : 'troisJets'];
-}
-
-/** Les dotations du Niveau 2 de la carrière du brouillon, au choix d'un jet de carrière gardé. CRB 013 l.11-13 */
-export const dotationsDuNiveauSuivantOffertes = (d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): readonly TrappingRef[] =>
-  ligneDuBrouillon(d, cat).find((l) => l.niveau === 2)?.trappings ?? [];
-/** Retient ou rend la dotation du Niveau 2 de rang `i` : retenue, elle se rend avec ses choix et ses totaux de dés, et ceux
- *  des dotations retenues après elle passent à leur nouvelle adresse (`adresseDeCreation.dotation`) ; sinon elle se
- *  retient tant que le gain du jet de carrière gardé a de la place — au-delà, le brouillon est INCHANGÉ. CRB 013 l.11-15 */
-export function withDotationDuNiveauSuivant(d: CreatorDraft, i: number, cat: Catalogue = catalogueDuProcessus()): CreatorDraft {
-  if (d.dotationsDuNiveauSuivant.includes(i)) {
-    const racines = dotationsDuBrouillon(d, cat).map((_ref, n) => adresseDeCreation.dotation([n]));
-    const rendue = racines.length - d.dotationsDuNiveauSuivant.length + d.dotationsDuNiveauSuivant.indexOf(i);
-    const readressees = <V>(parAdresse: Record<AdresseDeCreation, V>): Record<AdresseDeCreation, V> => Object.fromEntries(Object.entries(parAdresse).flatMap(([a, v]) => {
-      const n = racines.findIndex((r) => a === r || a.startsWith(`${r}.`));
-      if (n < 0 || n === rendue) return [];
-      return [[n < rendue ? a : racines[n - 1] + a.slice(racines[n].length), v]];
-    }));
-    return {
-      ...d,
-      dotationsDuNiveauSuivant: d.dotationsDuNiveauSuivant.filter((x) => x !== i),
-      trappingChoices: d.trappingChoices && readressees(d.trappingChoices),
-      jetsDesDotations: d.jetsDesDotations && readressees(d.jetsDesDotations),
-    };
-  }
-  if (!dotationsDuNiveauSuivantOffertes(d, cat)[i] || d.dotationsDuNiveauSuivant.length >= (gainDeCarriere(d, cat).dotations ?? 0)) return d;
-  return { ...d, dotationsDuNiveauSuivant: [...d.dotationsDuNiveauSuivant, i] };
-}
-/** Ouvre les carrières de la Classe `id`, `null` de toutes ; la carrière choisie le reste jusqu'à ce qu'une autre soit choisie. */
-export const withClasse = (d: CreatorDraft, id: string | null): CreatorDraft => ({ ...d, classeOuverte: id });
-export function withCareer(d: CreatorDraft, id: string): CreatorDraft {
-  if (id === d.careerId) return d.classeOuverte === undefined ? d : { ...d, classeOuverte: undefined };
-  return {
-    ...d,
-    careerId: id,
-    classeOuverte: undefined,
-    dotationsDuNiveauSuivant: [],
-    skillAdvances: {},
-    specChoices: horsAdresses(d.specChoices, (a) => deFamille(a, 'carriere', 'ajout')),
-    careerTalent: undefined,
-    sortsChoisis: [],
-    charAdvancesAlloc: {},
-    trappingChoices: {},
-    jetsDesDotations: undefined,
-    desDuPlan: undefined,
-  };
-}
-
-// ── 2bis) Options de création ──
-interface OptionDuBrouillon { readonly option: OptionDeCreation; readonly seuil: number | null }
-const optionsRetenues = memoParIdentite((_cat: Catalogue) => new Map<string, readonly OptionDuBrouillon[]>());
-/** Les options de création que le brouillon offre, dans l'ordre de leur donnée, chacune son seuil d'accès (`null` : elle
- *  se choisit) ; aucune sans espèce ; retenues par procédure, espèce et carrière. */
-export function optionsDuBrouillon(d: Pick<CreatorDraft, 'procedure' | 'speciesId' | 'careerId'>, cat: Catalogue = catalogueDuProcessus()): readonly OptionDuBrouillon[] {
-  if (!draftSpecies(d, cat) || !collectionDuCatalogue('optionsDeCreation', cat).length) return [];
-  const retenues = optionsRetenues(cat), cle = `${d.procedure}|${d.speciesId}|${d.careerId}`;
-  let offertes = retenues.get(cle);
-  if (!offertes) {
-    const sujet = sujetDesOptions(d, cat);
-    retenues.set(cle, offertes = optionsOffertes(sujet, cat).map((option) => ({ option, seuil: seuilDAcces(option, sujet, cat) })));
-  }
-  return offertes;
-}
-
-/** L'option de seuil `seuil` s'ouvre-t-elle à son état `etat` ? HEPG 19 l.13 */
-export const accesOuvert = (seuil: number | null, etat: OptionAuBrouillon | undefined): boolean => seuil === null || (etat?.jet !== undefined && etat.jet <= seuil);
-
-/** Les options que le brouillon tient : offertes, ouvertes, une rangée choisie. */
-export function prisesDuBrouillon(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): PriseDOption[] {
-  if (!Object.values(d.options ?? {}).some((o) => o.rangee)) return [];
-  return optionsDuBrouillon(d, cat).flatMap(({ option, seuil }) => {
-    const etat = d.options?.[option.id];
-    const rangee = option.rangees.find((r) => r.id === etat?.rangee);
-    return rangee && accesOuvert(seuil, etat) ? [{ option, rangee, ...(etat?.mutation && { mutation: etat.mutation }) }] : [];
-  });
-}
-
-/** L'état de l'option `id` du brouillon changé de `patch`. */
-const avecLOption = (d: CreatorDraft, id: string, patch: Partial<OptionAuBrouillon>): CreatorDraft => ({ ...d, options: { ...d.options, [id]: { ...d.options?.[id], ...patch } } });
-
-/** Le brouillon `d` au jet d'accès `jet` de l'option `id`. HEPG 19 l.13 */
-export const avecLeJetDAcces = (d: CreatorDraft, id: string, jet: number): CreatorDraft => avecLOption(d, id, { jet });
-/** Le brouillon `d` à la mutation tombée `mutation` de l'option `id`. HEPG 19 l.27 */
-export const avecLaMutationDOption = (d: CreatorDraft, id: string, mutation: string): CreatorDraft => avecLOption(d, id, { mutation });
-
-/** L'âge que les options prises de `d` ont posé se retire, avec son jet. */
-const sansLAgeDOption = (d: CreatorDraft, cat: Catalogue): CreatorDraft =>
-  (ageDesOptions(prisesDuBrouillon(d, cat)) ? { ...d, age: undefined, height: undefined, yeux: undefined, cheveux: undefined, jetsDuPhysique: undefined } : d);
-
-/** Le brouillon `d` sans aucune rangée choisie ni Carrière vécue : ce qui est tombé (jet d'accès, mutation) reste. */
-function sansLesRangees(d: CreatorDraft, cat: Catalogue): CreatorDraft {
-  if (!d.options) return d;
-  return { ...sansLAgeDOption(d, cat), options: Object.fromEntries(Object.entries(d.options).map(([id, { jet, mutation }]) => [id, { ...(jet !== undefined && { jet }), ...(mutation && { mutation }) }])) };
-}
-
-/** Prend la rangée `rangee` de l'option `id`, ou la rend (`null`) : l'âge et la répartition de Destin et de Résilience que
- *  l'ancienne tenait se vident, comme l'utilisation des Talents octroyés ; un âge sans dé part de sa borne basse. Une rangée que
- *  le brouillon n'offre pas le laisse INCHANGÉ. DPG 19 l.99 ; HEPG 20 l.9-26 */
-export function withOption(d: CreatorDraft, id: string, rangee: string | null, cat: Catalogue = catalogueDuProcessus()): CreatorDraft {
-  const offerte = optionsDuBrouillon(d, cat).find((o) => o.option.id === id);
-  if (!offerte || !accesOuvert(offerte.seuil, d.options?.[id]) || (rangee !== null && !offerte.option.rangees.some((r) => r.id === rangee))) return d;
-  if ((d.options?.[id]?.rangee ?? null) === rangee) return d;
-  const { rangee: _rangee, ...etat } = d.options?.[id] ?? {};
-  const pose: CreatorDraft = {
-    ...sansLAgeDOption(d, cat),
-    options: { ...d.options, [id]: { ...etat, ...(rangee !== null && { rangee }) } },
-    specChoices: horsAdresses(d.specChoices, (a) => deFamille(a, 'option')),
-  };
-  const age = ageDesOptions(prisesDuBrouillon(pose, cat));
-  const { total, quota } = repartition(pose, 'destin', cat);
-  return {
-    ...pose,
-    ...(age && { age: age.de ? undefined : age.min, height: undefined, yeux: undefined, cheveux: undefined, jetsDuPhysique: undefined }),
-    ...(total > quota && { fateSplit: { fate: 0, resilience: 0 } }),
-  };
-}
-
 /** Une rangée vécue du brouillon dont l'option donne des Augmentations : sa Carrière et le nombre de points qu'elle vaut.
  *  HEPG 20 l.9 */
 export interface RangeeVecue { option: OptionDeCreation; rangee: RangeeDOption; carriere: CarriereVecue; ligne: readonly NiveauDeCarriere[]; quota: number; parCompetence: number }
@@ -766,11 +144,11 @@ export function rangeesVecuesDuBrouillon(d: CreatorDraft, cat: Catalogue = catal
     });
   });
 }
-const rangeeVecue = (d: CreatorDraft, option: string, rangee: string, cat: Catalogue): RangeeVecue | undefined =>
+export const rangeeVecue = (d: CreatorDraft, option: string, rangee: string, cat: Catalogue): RangeeVecue | undefined =>
   rangeesVecuesDuBrouillon(d, cat).find((v) => v.option.id === option && v.rangee.id === rangee);
 
 /** La Carrière `carriere` de la rangée vécue `rangee` de l'option `option` écrite au brouillon. */
-const avecLaCarriereVecue = (d: CreatorDraft, option: string, rangee: string, carriere: CarriereVecue): CreatorDraft =>
+export const avecLaCarriereVecue = (d: CreatorDraft, option: string, rangee: string, carriere: CarriereVecue): CreatorDraft =>
   avecLOption(d, option, { vecues: { ...d.options?.[option]?.vecues, [rangee]: carriere } });
 
 /** Choisit la Carrière `id` de la rangée vécue `rangee` ; en changer vide ses points. HEPG 20 l.9 */
@@ -789,7 +167,7 @@ export function avecLeJetDeCarriereVecue(d: CreatorDraft, option: string, rangee
 export const competencesVecues = ({ carriere, ligne }: Pick<RangeeVecue, 'carriere' | 'ligne'>, cat: Catalogue = catalogueDuProcessus()): CompetenceDeCarriere[] =>
   competencesDeCarriere(ligne.find((l) => l.niveau === 1), { talents: [], skills: [] } as unknown as Combatant, carriere.specChoices, cat);
 /** Les points posés aux Compétences désignées des Carrières vécues du brouillon. HEPG 20 l.9 */
-const augmentationsVecues = (d: CreatorDraft, cat: Catalogue): { ref: RefDesignee; n: number }[] =>
+export const augmentationsVecues = (d: CreatorDraft, cat: Catalogue): { ref: RefDesignee; n: number }[] =>
   rangeesVecuesDuBrouillon(d, cat).flatMap((v) => competencesVecues(v, cat).flatMap((c) => {
     const n = v.carriere.skillAdvances[c.cle];
     return c.designee && n ? [{ ref: c.designee, n }] : [];
@@ -910,7 +288,7 @@ export const xpTotal = (d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()
 
 /** La répartition sur les Caractéristiques de carrière, ventilée vers les Augmentations ou la valeur de base selon la
  *  procédure. LDB 06 l.147 ; CRB 014 l.11, l.21 */
-function ventilation(d: CreatorDraft, cat: Catalogue): Record<'augmentations' | 'base', Partial<Record<CharKey, number>>> {
+export function ventilation(d: CreatorDraft, cat: Catalogue): Record<'augmentations' | 'base', Partial<Record<CharKey, number>>> {
   return { augmentations: {}, base: {}, [procedureDe(d, cat).caracteristiques.repartitionVers]: d.charAdvancesAlloc };
 }
 
@@ -992,7 +370,7 @@ function echangesTenus(d: CreatorDraft, tires: readonly TalentDEspece[], cat: Ca
 /** Les Talents d'espèce du brouillon (`resolveSpeciesTalentsDetail`) : ses choix, ses jets tombés (`jetsDesTalents`), et la
  *  relance d'un doublon que sa procédure impose (`talentEnDoublon`) ; ses `echanges` tenus, dont le Talent abandonné
  *  n'est ni acquis, ni un doublon, ni l'original d'un autre. LDB 06 l.168 ; CRB 006 l.29 ; VDM 20 l.18 */
-function talentsDEspece(d: CreatorDraft, cat: Catalogue): { talents: (TalentDEspece & { abandonne: boolean })[]; aTirer: TirageDeTalentAFaire[]; echanges: ReturnType<typeof echangesTenus> } {
+export function talentsDEspece(d: CreatorDraft, cat: Catalogue): { talents: (TalentDEspece & { abandonne: boolean })[]; aTirer: TirageDeTalentAFaire[]; echanges: ReturnType<typeof echangesTenus> } {
   const sp = draftSpecies(d, cat);
   if (!sp) return { talents: [], aTirer: [], echanges: [] };
   const { talents, aTirer } = resolveSpeciesTalentsDetail(sp, d, { jetTombe: (adresse, rang) => d.jetsDesTalents[adresse]?.[rang], relanceImposee: procedureDe(d, cat).talentEnDoublon === 'relanceImposee' }, cat);
@@ -1347,8 +725,8 @@ export function draftStatus(d: CreatorDraft, niveau = 1, cat: Catalogue = catalo
  *  fixe de la procédure compris ; `null` s'il en manque. LDB 06 l.258-264 ; CRB 016 l.15-21 */
 export function draftWealth(d: CreatorDraft, niveau = 1, cat: Catalogue = catalogueDuProcessus()): TirageDeRichesse | null {
   const statut = draftStatus(d, niveau, cat);
-  const { n } = gainDeStatut(statut.tier, statut.standing).de;
-  return d.facesDeLaBourse.length < n ? null : richesseAuxFaces(statut, d.facesDeLaBourse.slice(0, n), procedureDe(d, cat).richesse[statut.tier]);
+  const { de: { n }, unite } = gainDeStatut(statut.tier, statut.standing);
+  return d.facesDeLaBourse.length < n ? null : richesseAuxFaces(statut, d.facesDeLaBourse.slice(0, n), procedureDe(d, cat).richesse[unite]);
 }
 
 /** Il manque au brouillon `d` un dé de sa bourse au Statut du niveau `niveau` (`draftWealth`), ou celui d'une de ses
@@ -1372,28 +750,13 @@ export function richesseDeDepart(d: CreatorDraft, niveau = 1, cat: Catalogue = c
 /** Refus de l'Entreprise de départ `e` du brouillon `d` : un apport que sa bourse tirée ne couvre pas, le prérequis de son
  *  premier niveau que ne remplit pas son héros, puis le refus de l'Entreprise (`refusDeLEntrepriseDeDepart`). ADE3 06 l.20, l.24 ;
  *  ADE3 17 l.49 */
-function refusDeLEntrepriseDuBrouillon(d: CreatorDraft, e: EntrepriseDeDepart, cat: Catalogue): RaisonDuRefus | null {
+export function refusDeLEntrepriseDuBrouillon(d: CreatorDraft, e: EntrepriseDeDepart, cat: Catalogue): RaisonDuRefus | null {
   const prerequis = niveauQuiSuit({}, entreeDe('lieuxServices', e.sorte, cat)?.niveaux)?.prerequis;
   if (prerequis && !evalCondition(prerequis, { flags: {}, gameTime: 0, party: [probeHero(d, false, true, cat)] }, cat)) return { motif: 'prerequisNonRempli' };
   return e.apport > toBrass(garanti(draftWealth(d, 1, cat), d.careerId, 'bourse tombée').montant)
     ? { motif: 'apportHorsRichesse', cout: fromBrass(e.apport) }
     : refusDeLEntrepriseDeDepart(e, cat);
 }
-
-/** Les dotations du brouillon par leur source : celles de sa classe, de son Niveau 1, puis celles du Niveau 2 retenues
- *  (`dotationsDuNiveauSuivant`), échangeables selon sa race. DPG 20 l.31-43 ; LDB 06 l.236 ; CRB 013 l.11-13 ; CRB 016 l.9-11 */
-export function dotationsParSource(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): { source: 'classe' | 'niveau' | 'niveauSuivant'; refs: TrappingRef[] }[] {
-  const offertes = dotationsDuNiveauSuivantOffertes(d, cat);
-  const echangeables = (refs: readonly TrappingRef[]) => dotationsEchangeables(refs, { species: d.speciesId }, cat);
-  return [
-    { source: 'classe', refs: echangeables(dotationsDeLaClasse(d.careerId, cat)) },
-    { source: 'niveau', refs: echangeables(dotationsDesNiveaux(ligneDuBrouillon(d, cat), 1)) },
-    { source: 'niveauSuivant', refs: echangeables(d.dotationsDuNiveauSuivant.flatMap((i) => offertes[i] ?? [])) },
-  ];
-}
-
-/** Les dotations du brouillon, à plat (`dotationsParSource`) : la liste que `buildHero` dote. */
-export const dotationsDuBrouillon = (d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): TrappingRef[] => dotationsParSource(d, cat).flatMap((s) => s.refs);
 
 /** Les dotations à dés du brouillon, emplacements tranchés, chacune à son adresse (`resolveTrappingChoices`) avec les dés de
  *  son nombre, de sa valeur ou de sa somme. LDB 06 l.236 ; CRB 016 l.9-11 */
@@ -1414,411 +777,6 @@ export function unresolvedTrappingSlots(d: CreatorDraft, cat: Catalogue = catalo
     .map((e) => trappingRefLabel(e.ref, cat));
 }
 
-/** Option `v` de l'emplacement de dotation `adresse` (`ChoixDeDotation`) ; le total de chaque dotation à dés que ce choix
- *  retire ou fait naître (`desDesDotations`) se vide. */
-export function withTrappingChoice(d: CreatorDraft, adresse: AdresseDeCreation, v: number | string, cat: Catalogue = catalogueDuProcessus()): CreatorDraft {
-  const apres = { ...d, trappingChoices: { ...d.trappingChoices, [adresse]: v } };
-  if (!d.jetsDesDotations) return apres;
-  const avant = new Set<string>(desDesDotations(d, cat).map((x) => x.adresse));
-  const restent = new Set<string>(desDesDotations(apres, cat).map((x) => x.adresse).filter((a) => avant.has(a)));
-  return { ...apres, jetsDesDotations: horsAdresses(d.jetsDesDotations, (a) => !restent.has(a)) };
-}
-
-// ── 6) Détails ──
-/** Les champs d'état civil du brouillon, saisis par le joueur. */
-export type EtatCivil = Pick<CreatorDraft, 'label' | 'motivation' | 'age' | 'height' | 'yeux' | 'cheveux'>;
-/** Pose `patch` sur l'état civil ; une clé à `undefined` efface le trait facultatif. */
-export function withEtatCivil(d: CreatorDraft, patch: Partial<EtatCivil>): CreatorDraft {
-  return { ...d, ...patch };
-}
-
-/** LDB 06 l.387, l.400, l.426-438 */
-export function choixDesYeux(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): {
-  couleurs: ReferenceDeCouleur[];
-  premierePourUnePaire: ReferenceDeCouleur | undefined;
-} {
-  const colonne = draftSpecies(d, cat)?.refChar.id;
-  if (!colonne) return { couleurs: [], premierePourUnePaire: undefined };
-  const yeux = documentDeRace(colonne, cat).yeux;
-  const couleurs = yeux.entries.filter((rangee) => !rangee.choixLibre).map(({ id }) => ({ id, colonne }));
-  const actuelle = d.yeux?.[0];
-  const premierePourUnePaire = yeux.tirages === 2 && actuelle && 'id' in actuelle && actuelle.colonne === colonne
-    ? couleurs.find((c) => c.id === actuelle.id)
-    : undefined;
-  return { couleurs, premierePourUnePaire };
-}
-
-/** LDB 06 l.387 */
-export function withCouleurDesYeux(d: CreatorDraft, rang: 0 | 1, id: string | null, cat: Catalogue = catalogueDuProcessus()): CreatorDraft {
-  const { couleurs, premierePourUnePaire } = choixDesYeux(d, cat);
-  const couleur = couleurs.find((c) => c.id === id);
-  if (rang === 0) {
-    if (!couleur) return d;
-    const seconde = d.yeux?.[1];
-    return withEtatCivil(d, { yeux: seconde && seconde.colonne === couleur.colonne ? [couleur, seconde] : [couleur] });
-  }
-  if (!premierePourUnePaire || (id !== null && !couleur)) return d;
-  return withEtatCivil(d, { yeux: couleur ? [premierePourUnePaire, couleur] : [premierePourUnePaire] });
-}
-
-/** Les sexes offerts au brouillon `d` : ceux que la faction qu'il rejoint admet (`admetLeSexe`). MyEdO/game#5215 */
-export const sexesAdmis = (d: Pick<CreatorDraft, 'faction'>, cat: Catalogue = catalogueDuProcessus()): Sexe[] =>
-  sexeSchema.options.filter((s) => admetLeSexe(d.faction, s, cat));
-
-/** Sexe `sex` de l'apparence ; hors des sexes offerts (`sexesAdmis`), le brouillon est INCHANGÉ ; en changer vide les rangs
- *  du nom (`jetsDuNom`), dont la banque dépend, le nom écrit reste. LDB 06 l.305-317 */
-export function withSexe(d: CreatorDraft, sex: Sexe, cat: Catalogue = catalogueDuProcessus()): CreatorDraft {
-  if (!sexesAdmis(d, cat).includes(sex)) return d;
-  return { ...d, apparence: { ...d.apparence, sex }, jetsDuNom: sex === d.apparence.sex ? d.jetsDuNom : undefined };
-}
-
-/** `d` à destination de la faction `faction` (absente : aucune), au premier sexe qu'elle admet si le sien ne l'est pas
- *  (`sexesAdmis`). MyEdO/game#5215 */
-export function withFaction({ faction: _faction, ...sans }: CreatorDraft, faction: string | undefined, cat: Catalogue = catalogueDuProcessus()): CreatorDraft {
-  if (faction === undefined) return sans;
-  const d = { ...sans, faction }, admis = sexesAdmis(d, cat);
-  return admis.includes(d.apparence.sex) ? d : withSexe(d, admis[0], cat);
-}
-/** Sexe suivant des sexes offerts (`sexesAdmis`), en boucle. */
-export function withSexeSuivant(d: CreatorDraft): CreatorDraft {
-  const options = sexesAdmis(d);
-  return withSexe(d, options[(options.indexOf(d.apparence.sex) + 1) % options.length]);
-}
-/** Le brouillon `d` aux rangs `rangs` tombés dans la banque de noms de la race `race`, un réservoir d'un seul élément lu
- *  sans dé ; le nom s'écrit au dernier rang (`banqueDeNoms`). LDB 06 l.305-317 ; NADJ 51 l.55-72 ; ADE II 08 l.224-281 */
-export function avecLesRangsDuNom(d: CreatorDraft, race: string, rangs: readonly number[], cat: Catalogue = catalogueDuProcessus()): CreatorDraft {
-  const { reservoirs, nomAuxRangs } = garanti(banqueDeNoms(race, d.apparence.sex, cat), race, 'banque de noms');
-  const lus = [...rangs];
-  while (reservoirs[lus.length]?.length === 1) lus.push(1);
-  const pose = { ...d, jetsDuNom: { race, rangs: lus } };
-  return lus.length === reservoirs.length ? withEtatCivil(pose, { label: nomAuxRangs(lus) }) : pose;
-}
-/** Le brouillon `d` au nom à tirer dans la banque de la race de l'espèce, ou dans celle de son nom d'emprunt (`emprunt`,
- *  `nomDEmprunt` du document de race) ; sans espèce ni banque, le brouillon est INCHANGÉ. ADE II 08 l.226 */
-export function nomATirer(d: CreatorDraft, emprunt = false, cat: Catalogue = catalogueDuProcessus()): CreatorDraft {
-  const sp = draftSpecies(d, cat);
-  const race = sp && (emprunt ? documentDeRace(sp.refChar.id, cat).nomDEmprunt?.id : sp.refChar.id);
-  return race && banqueDeNoms(race, d.apparence.sex, cat) ? avecLesRangsDuNom(d, race, [], cat) : d;
-}
-
-/** Les jets du physique de l'espèce du brouillon `d`, dans leur ordre, chacun son trait et ses dés (`desDuTrait`, au jet
- *  déjà tombé) : l'âge, la taille, les yeux, les cheveux ; aucun sans espèce. L'âge d'une option prise se tire à ses dés, ou se
- *  saisit sans jet. LDB 06 l.385-452 ; HEPG 20 l.21-26 ; DPG 19 l.99 */
-export function desDuPhysique(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): { trait: keyof JetsDuPhysique; de: DiceSpec }[] {
-  const race = draftSpecies(d, cat)?.refChar.id;
-  if (!race) return [];
-  const age = ageDesOptions(prisesDuBrouillon(d, cat));
-  return (['age', 'height', 'yeux', 'cheveux'] as const).flatMap((trait) =>
-    (trait === 'age' && age ? (age.de ? [age.de] : []) : desDuTrait(trait, race, d.jetsDuPhysique?.[trait], cat)).map((de) => ({ trait, de })));
-}
-/** Le brouillon `d` au jet `jet` du trait `trait` de son physique, que le trait lit (`traitsDuPhysique`) ; un jet des yeux
- *  s'ajoute aux précédents, la face d'un trait chiffré lancé un à un aussi : il se lit à son dernier dé (`valeurDuJet`).
- *  LDB 06 l.385-452 */
-export function avecLeJetDuPhysique(d: CreatorDraft, trait: keyof JetsDuPhysique, jet: number, cat: Catalogue = catalogueDuProcessus()): CreatorDraft {
-  const race = garanti(draftSpecies(d, cat), d.speciesId, 'espèce du physique').refChar.id;
-  if (trait === 'yeux') {
-    const eyes = [...(d.jetsDuPhysique?.yeux ?? []), jet];
-    const [premiere, seconde] = eyes.map((j) => traitsDuPhysique.yeux.lire(race, j, cat));
-    return withEtatCivil({ ...d, jetsDuPhysique: { ...d.jetsDuPhysique, yeux: eyes } }, { yeux: seconde ? [premiere, seconde] : [premiere] });
-  }
-  if (trait === 'cheveux') return withEtatCivil({ ...d, jetsDuPhysique: { ...d.jetsDuPhysique, cheveux: jet } }, { cheveux: traitsDuPhysique.cheveux.lire(race, jet, cat) });
-  const avant = d.jetsDuPhysique?.[trait];
-  const tombe = typeof avant === 'object' ? [...avant, jet] : jet;
-  const age = trait === 'age' ? ageDesOptions(prisesDuBrouillon(d, cat)) : undefined;
-  return withEtatCivil({ ...d, jetsDuPhysique: { ...d.jetsDuPhysique, [trait]: tombe } }, { [trait]: age ? ageAuJet(age, jet) : valeurDuJet(trait, race, tombe, cat) });
-}
-/** L'âge `age` saisi dans la plage de l'option prise qui en exige un ; hors d'elle, ou sans option, le brouillon est INCHANGÉ. Son
- *  jet s'efface. HEPG 20 l.21-26 ; DPG 19 l.99 */
-export function withAge(d: CreatorDraft, age: number, cat: Catalogue = catalogueDuProcessus()): CreatorDraft {
-  const plage = ageDesOptions(prisesDuBrouillon(d, cat));
-  if (!plage || age === d.age || age < plage.min || age > plage.max) return d;
-  const { age: _jet, ...jets } = d.jetsDuPhysique ?? {};
-  return withEtatCivil({ ...d, ...(d.jetsDuPhysique && { jetsDuPhysique: jets }) }, { age });
-}
-/** Le brouillon `d` au physique à tirer : ses jets s'effacent, un trait sans dé se lit aussitôt, un trait chiffré que sa
- *  règle lance un à un sous la procédure du brouillon (`seLanceUnAUn`) attend ses faces dans une liste, qu'un changement
- *  de règle ne défait pas, sauf l'âge d'une option prise ; sans espèce, le brouillon est INCHANGÉ. LDB 06 l.385-452 */
-export function physiqueATirer(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): CreatorDraft {
-  const race = draftSpecies(d, cat)?.refChar.id;
-  if (!race) return d;
-  const ageDOption = ageDesOptions(prisesDuBrouillon(d, cat));
-  const unAUn = TRAITS_CHIFFRES.filter((trait) => (trait !== 'age' || !ageDOption) && seLanceUnAUn(trait, race, d.procedure, cat));
-  const vide = { ...d, jetsDuPhysique: unAUn.length ? tableTotale(unAUn, () => []) : undefined };
-  return desDuPhysique(vide, cat).filter(({ de }) => de.n === 0).reduce<CreatorDraft>((b, { trait }) => avecLeJetDuPhysique(b, trait, 0, cat), vide);
-}
-
-export type StepId = 'species' | 'variante' | 'career' | 'options' | 'chars' | 'star' | 'skills' | 'trappings' | 'details' | 'presentation';
-
-/** Étapes du créateur dans l'ordre — `star` insérée après `chars` quand la règle optionnelle ADE II
- *  `creation-signes-astraux` est active. SOURCE UNIQUE de l'ordre ET de la présence des étapes (le
- *  rendu et la validation en dérivent — plus d'index positionnel fragile). Étape 8 renommée
- *  « Présentation » (#393, arbitrage README maquettes : « le personnage se PRÉSENTE »). */
-export function stepIds(d: Pick<CreatorDraft, 'procedure' | 'speciesId' | 'careerId'>, cat: Catalogue = catalogueDuProcessus()): StepId[] {
-  const ids: StepId[] = ['species', 'career', 'chars', 'skills', 'trappings', 'details', 'presentation'];
-  if (procedureDe(d, cat).signeAstral && regle('creation-signes-astraux', cat)) ids.splice(3, 0, 'star');
-  if (optionsDuBrouillon(d, cat).length) ids.splice(2, 0, 'options');
-  // #6003
-  if (variantesOffertes(d, cat).length) ids.splice(1, 0, 'variante');
-  return ids;
-}
-
-/** L'étape de rang `i` de l'assistant du brouillon `d` ; au-delà de la dernière (la règle des signes astraux a retiré une
- *  étape), la dernière. */
-export function etapeDeRang(d: Pick<CreatorDraft, 'procedure' | 'speciesId' | 'careerId'>, i: number, cat: Catalogue = catalogueDuProcessus()): StepId {
-  const ids = stepIds(d, cat);
-  return ids[i] ?? garanti(ids[ids.length - 1], i, 'dernière étape de l’assistant');
-}
-
-// ── Validation par étape ──
-/** Contexte dérivé du brouillon, calculé UNE fois par validation et passé à l'étape. */
-interface StepCtx { d: CreatorDraft; sp: ReturnType<typeof draftSpecies>; level: ReturnType<typeof draftLevel>; cat: Catalogue }
-
-/**
- * Validateurs PAR étape — table TOTALE `Record<StepId, …>` : ajouter une étape à `StepId` force
- * son entrée ICI à la compilation. `star` et `presentation` n'imposent aucune saisie (`null`).
- */
-const STEP_VALIDATORS: Record<StepId, (c: StepCtx) => RaisonDuRefus | null> = {
-  species: ({ sp }) => (sp ? null : { motif: 'creationInachevee', reste: 'race' }),
-  variante: ({ d, sp, cat }) => {
-    if (d.variante === undefined) return { motif: 'creationInachevee', reste: 'variante' };
-    return d.variante && sp && !poseDeLaVariante(sp, d.variante, cat) ? { motif: 'creationInachevee', reste: 'mutation' } : null;
-  },
-  career: ({ d, sp, level, cat }) => {
-    if (!d.careerId) return { motif: 'creationInachevee', reste: 'carriere' };
-    // La carrière reste offerte au brouillon (`carrieresOffertes`) : changer d'espèce ou rétablir le filtre ne laisse pas
-    // passer une carrière hors liste.
-    if (sp && !carrieresOffertes(d, cat).some((c) => c.id === d.careerId)) return { motif: 'carriereHorsEspece' };
-    if (!level) return { motif: 'carriereSansNiveau1' };
-    const quota = gainDeCarriere(d, cat).dotations ?? 0;
-    if (d.dotationsDuNiveauSuivant.length > quota) return { motif: 'dotationsDuNiveauSuivant', n: quota, actuel: d.dotationsDuNiveauSuivant.length };
-    return null;
-  },
-  options: ({ d, cat }) => {
-    if (prisesDuBrouillon(d, cat).some((p) => mutationDOptionATirer(d, p.option.id, cat))) return { motif: 'creationInachevee', reste: 'mutation' };
-    const sansUtilisation = utilisationsOctroyees(d, cat).find((u) => deFamille(u.adresse, 'option') && !d.specChoices[u.adresse]);
-    if (sansUtilisation) return { motif: 'utilisationDuTalent', talent: { id: sansUtilisation.ref.id } };
-    return refusDesCarrieresVecues(d, cat);
-  },
-  chars: ({ d, sp, cat }) => {
-    if (!sp) return { motif: 'creationInachevee', reste: 'race' };
-    if (d.charMode !== 'repartition' && !caracteristiquesTirees(d)) return { motif: 'creationInachevee', reste: 'caracteristiques' };
-    if (d.charMode === 'repartition') {
-      const v = validatePointBuy(d.pointBuy as Record<CharKey, number>, procedureDe(d, cat).caracteristiques.points, pointsARepartir(d, cat));
-      if (!v.ok) return { motif: 'repartitionDesPoints', total: pointsARepartir(d, cat).total, raison: v.reason };
-    }
-    if (d.charMode === 'reassigne') {
-      const idx = CHAR_KEYS.map((k) => d.assignment[k]);
-      if (new Set(idx).size !== 10) return { motif: 'reassignationUnique' };
-    }
-    const augmentations = repartition(d, 'augmentation', cat);
-    if (procedureDe(d, cat).caracteristiques.quotaExact ? augmentations.total !== augmentations.quota : augmentations.total > augmentations.quota)
-      return { motif: procedureDe(d, cat).caracteristiques.quotaExact ? 'augmentationsDeCaracteristiques' : 'bonusDeCaracteristiques', n: augmentations.quota, actuel: augmentations.total };
-    const destin = repartition(d, 'destin', cat);
-    if (destin.total !== destin.quota) return { motif: 'destinEtResilience', n: destin.quota, actuel: destin.total };
-    return null;
-  },
-  star: ({ d, cat }) => {
-    const sansUtilisation = utilisationsOctroyees(d, cat).find((u) => deFamille(u.adresse, 'signe') && !d.specChoices[u.adresse]); // ADE II 18 l.26 ; LDB 09 l.40 ; LDB 10 l.17
-    return sansUtilisation ? { motif: 'utilisationDuTalent', talent: { id: sansUtilisation.ref.id } } : null;
-  },
-  skills: ({ d, sp, cat }) => {
-    if (!sp) return { motif: 'creationInachevee', reste: 'race' };
-    return refusDesCompetencesDeRace(d, cat) ?? refusDesTalentsDeRace(d, cat) ?? refusDesCompetencesDeCarriere(d, cat) ?? refusDuTalentDeCarriere(d, cat) ?? refusDesSortsAuChoix(d, cat);
-  },
-  trappings: ({ d, cat }) => {
-    if (ilManqueUnDe(d, 1, cat)) return { motif: 'creationInachevee', reste: 'bourse' };
-    const unresolved = unresolvedTrappingSlots(d, cat);
-    if (unresolved.length) return { motif: 'optionAChoisir', option: dataLabel(unresolved[0]!) };
-    return d.entrepriseDeDepart ? refusDeLEntrepriseDuBrouillon(d, d.entrepriseDeDepart, cat) : null;
-  },
-  details: ({ d, cat }) => {
-    if (!d.label.trim()) return { motif: 'creationInachevee', reste: 'nom' };
-    // HEPG 20 l.21-26 ; DPG 19 l.99
-    if (d.age === undefined && ageDesOptions(prisesDuBrouillon(d, cat))) return { motif: 'creationInachevee', reste: 'age' };
-    return null;
-  },
-  presentation: () => null,
-};
-
-export function validateStep(d: CreatorDraft, id: StepId, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
-  return STEP_VALIDATORS[id]({ d, sp: draftSpecies(d, cat), level: draftLevel(d, 1, cat), cat });
-}
-
-const D_100: DiceSpec = { n: 1, sides: 100 };
-
-/** Le refus d'un brouillon dont un jet gardé n'est pas un total naturel du dé qui l'a tiré ; `null` sinon. Un jet dont
- *  `cat` ne porte plus le dé pour `d` (espèce, variante, banque ou adresse absente) ne se juge pas. Le jet d'espèce d'une
- *  recrue (`especeParLaCarriere`), 1d(total) au total du moment du tirage, se juge au dé du Tableau, que ce total ne
- *  dépasse jamais (`rangeesAdmissibles`). LDB 04 l.91 ; LDB 05 l.208-212, LDB 06 l.21, l.168, l.236, l.258-264, l.305-317,
- *  LDB 06 l.385-452 ; AA 10 l.5-9 ; ADE II 18 l.9 ; #6048 */
-export function refusDesJets(d: CreatorDraft, cat: Catalogue): RaisonDuRefus | null {
-  const tombe = (jet: number | undefined, de: DiceSpec = { n: 1, sides: 0 }) => {
-    const { min, max } = plageNaturelle(de);
-    return Number.isInteger(jet) && jet! >= min && jet! <= max;
-  };
-  const sp = draftSpecies(d, cat);
-  const talents = (sp ? optionsDesTalentsDEspece(sp, d.speciesTalentChoices) : []).flatMap((option, i) => (option && 'table' in option
-    ? Array.from({ length: option.pick }, (_, j) => ({ jets: d.jetsDesTalents[adresseDeCreation.especeTirage(i, j)] ?? [], de: tableDeTalents(option.table, cat).die }))
-    : []));
-  const banque = d.jetsDuNom && banqueDeNoms(d.jetsDuNom.race, d.apparence.sex, cat);
-  // Le jet d'âge d'une option que `cat` ne tient plus ne se juge pas.
-  const tenues = new Set<string>(prisesDuBrouillon(d, cat).map((p) => p.option.id));
-  const ageOrphelin = Object.entries(d.options ?? {}).some(([id, o]) => o.rangee && !tenues.has(id));
-  const physique = d.jetsDuPhysique ? desDuPhysique(d, cat).filter((x) => x.trait !== 'age' || !ageOrphelin) : [];
-  const dansLeursDes = [...d.charFaces, ...d.facesDeLaBourse].every((face) => tombe(face, { n: 1, sides: 10 }))
-    && (!d.speciesRoll || tombe(d.speciesRoll.roll, randomSpeciesTable(especesOffertes(d, cat), cat).die))
-    && (!sp || d.careerRolls.every(({ id, roll, second }) => {
-      const variante = second && varianteDe(id, sp, cat);
-      return tombe(roll, tableDeCarrieres(sp.refCareer?.id, d.coastalSwap, cat).die) && (!variante || tombe(second.roll, deDeLaTableTiree(variante)));
-    }))
-    && (d.starRollValue === undefined || !collectionDuCatalogue('stars', cat).length || tombe(d.starRollValue, starDie(cat)))
-    && talents.every(({ jets, de }) => jets.every((jet) => tombe(jet, de)))
-    && desDesDotations(d, cat).every(({ adresse, de }) => d.jetsDesDotations?.[adresse] === undefined || tombe(d.jetsDesDotations[adresse], de))
-    && (!banque || d.jetsDuNom!.rangs.every((rang, i) => tombe(rang, { n: 1, sides: banque.reservoirs[i]?.length ?? 0 })))
-    && Object.values(d.options ?? {}).every(({ jet, vecues }) => (jet === undefined || tombe(jet, D_100))
-      && (!sp || Object.values(vecues ?? {}).every((v) => !v.jet || tombe(v.jet.roll, tableDeCarrieres(sp.refCareer?.id, d.coastalSwap, cat).die))))
-    && (d.jetDeLaDestinee === undefined || tombe(d.jetDeLaDestinee, D_100))
-    && (!physique.length || Object.entries(d.jetsDuPhysique ?? {}).every(([trait, jets]) => {
-      const des = physique.filter((x) => x.trait === trait);
-      if (!des.length) return true;
-      return [jets].flat().every((jet, i) => tombe(jet, des[i]?.de));
-    }));
-  return dansLeursDes ? null : { motif: 'personnageIllisible' };
-}
-
-/** Le refus des jets du brouillon `d` sous le catalogue `cat` (`refusDesJets`), sinon sa première étape invalide
- *  (`validateStep`) ; `null` s'il est complet. */
-export const refusDuBrouillon = (d: CreatorDraft, cat: Catalogue): RaisonDuRefus | null =>
-  refusDesJets(d, cat) ?? stepIds(d, cat).map((id) => validateStep(d, id, cat)).find((e) => e !== null) ?? null;
-
-// ── Construction finale ──
-/** Le héros que bâtit le brouillon `d`, sous l'id `id` (absent : un id neuf de `idNeuf`) ; `idNeuf` forge aussi les uids de
- *  ses objets (`heroDesChoix`). Une dotation à dés sans total (`jetsDesDotations`) n'est pas matérialisée. LDB 06 l.236 */
-export function buildHero(d: CreatorDraft, idNeuf: FabriqueDId, id: string | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): Combatant {
-  const sp = draftSpecies(d, cat);
-  if (!sp) throw new Error('Aucune race choisie');
-  const proc = procedureDe(d, cat);
-  const { pas } = proc.competencesDeCarriere;
-  const horsPas = Object.entries(d.skillAdvances).find(([, v]) => v % pas !== 0);
-  if (horsPas) throw new Error(`Compétence de carrière « ${horsPas[0]} » : ${horsPas[1]} points, hors du pas de ${pas} (CRB 014 l.21 ; CRB 015 l.7).`);
-  const { base, augmentations } = ventilation(d, cat);
-  const chars = draftChars(d, cat);
-  for (const [k, n] of Object.entries(base) as [CharKey, number][]) chars[k] += n;
-  const jets = d.jetsDesDotations ?? {};
-  const aTirer = new Set<string>(desDesDotations(d, cat).flatMap(({ adresse }) => (jets[adresse] === undefined ? [adresse] : [])));
-  const dotations = resolveTrappingChoices(dotationsDuBrouillon(d, cat), d.trappingChoices ?? {}, cat)
-    .filter(({ adresse }) => !aTirer.has(adresse))
-    .map(({ adresse, ref }) => resoudreLesDotations([ref], (de) => totalDuDe(de, jets[adresse])));
-  const prises = prisesDuBrouillon(d, cat);
-  const hero = heroDesChoix({
-    careerId: d.careerId,
-    espece: sp,
-    progression: proc.progression,
-    reserves: reservesDeDepart(d, cat),
-    langues: languesDEspece(d, cat),
-    options: prises,
-    augmentationsDonnees: [...augmentationsVecues(d, cat), ...talentsDEspece(d, cat).echanges.map(({ id, points }) => ({ ref: { id }, n: points }))],
-    dotationsDuNiveauSuivant: d.dotationsDuNiveauSuivant,
-    label: d.label.trim() || 'Aventurier',
-    characteristics: chars,
-    charAdvancesAlloc: augmentations,
-    careerTalent: d.careerTalent,
-    skillAdvances: d.skillAdvances,
-    speciesSkillAdvances: { plus5: d.speciesPlus5, plus3: d.speciesPlus3 },
-    speciesTalents: speciesTalentsAcquis(d, cat),
-    specChoices: d.specChoices,
-    starId: d.star,
-    xpBonus: xpTotal(d, cat),
-    dotations: { objets: dotations.flatMap((r) => r.objets), sommes: dotations.flatMap((r) => r.sommes), mentions: dotations.flatMap((r) => r.mentions) },
-    choixDeDotation: d.trappingChoices,
-    sortsChoisis: sortsRetenus(probeHero(d, true, true, cat), d.sortsChoisis, cat),
-
-    variante: d.variante ? garanti(poseDeLaVariante(sp, d.variante, cat), d.variante.facultatif, 'variante offerte') : undefined,
-    details: {
-      age: d.age,
-      height: d.height,
-      yeux: d.yeux,
-      cheveux: d.cheveux,
-      ascendant: d.ascendant,
-      dwellings: d.dwellings?.length ? d.dwellings : undefined,
-    },
-    motivation: modeleDe({ progression: proc.progression }).motivation ? entreeDe('motivations', d.motivation, cat)?.id : undefined,
-    apparence: d.apparence,
-    id,
-    idNeuf,
-  }, cat);
-  appliquerLesOptions(hero, prises, pointsDeLEspece(d, cat) === 0, idNeuf, cat);
-  if (d.star) hero.star = d.star;
-  const faction = entreeDe('factions', d.faction, cat);
-  if (faction) hero.faction = faction.id;
-  if (d.entrepriseDeDepart) hero.entrepriseDeDepart = d.entrepriseDeDepart;
-  if (d.personnage) hero.personnage = d.personnage;
-  ecrireLesGrimoires(hero, cat);
-  const destinee = destineeDuBrouillon(d, cat)?.rangee;
-  if (destinee) hero.destinee = { nature: 'table', rangee: destinee.id };
-  const culteBorne = culteDeLaSubstitution(d, cat);
-  if (culteBorne) hero.culteBorne = culteBorne;
-  return hero;
-}
-
-/** Id du héros d'un aperçu de création (`apercuDuHeros`). */
-export const ID_D_APERCU = 'preview';
-
-/** Le héros que le brouillon `d` bâtirait, pour un APERÇU (fiche vivante, page de présentation) : une lecture, qui
- *  n'entre jamais dans l'état. Il ne prend donc ni id de héros neuf ni uid d'objet à la source de l'état : ses objets
- *  tirent leurs uids d'une fabrique locale jetable. #2907 */
-export function apercuDuHeros(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): Combatant {
-  return buildHero(d, fabriqueLocale(ID_D_APERCU), ID_D_APERCU, cat);
-}
-
-/** Le total déjà alloué des 40 Augmentations de carrière. */
-export function careerAdvTotal(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): number {
-  return careerSkillEntries(d, cat).reduce((a, c) => a + (d.skillAdvances[c.cle] ?? 0), 0);
-}
-
-// ── Compteurs d'allocation (étapes 3 et 5) : valeur, bornes et écriture BORNÉE, lues par l'écran ET le geste ──
-/** Un compteur d'allocation : la Caractéristique `k` des 100 Points (LDB 06 l.25), ses Augmentations de carrière
- *  (LDB 06 l.143), Destin ou Résilience (LDB 06 l.110), les Augmentations de la Compétence de carrière `cle`
- *  (LDB 06 l.219), ou celles de la Compétence `cle` d'une rangée vécue (HEPG 20 l.9). */
-export type Compteur =
-  | { genre: 'points'; k: CharKey }
-  | { genre: 'augmentation'; k: CharKey }
-  | { genre: 'destin'; k: 'fate' | 'resilience' }
-  | { genre: 'competence'; cle: string }
-  | { genre: 'vecue'; option: string; rangee: string; cle: string };
-export type Repartition = Exclude<Compteur['genre'], 'vecue'>;
-
-/** Les Points supplémentaires de l'espèce du brouillon, avant ses options. LDB 06 l.110 */
-const pointsDeLEspece = (d: CreatorDraft, cat: Catalogue): number => (procedureDe(d, cat).reservesDeLEspece ? draftSpecies(d, cat)?.fate.extra ?? 0 : 0);
-
-/** Le total posé et le quota de la répartition `r` ; l'étape la valide quand ils sont égaux. */
-export function repartition(d: CreatorDraft, r: Repartition, cat: Catalogue = catalogueDuProcessus()): { total: number; quota: number } {
-  switch (r) {
-    case 'points': {
-      const { cles, total } = pointsARepartir(d, cat);
-      return { total: cles.reduce((a, k) => a + d.pointBuy[k], 0), quota: total };
-    }
-    case 'augmentation': {
-      const quota = procedureDe(d, cat).caracteristiques.augmentationsDeCarriere + (gainDesCaracteristiques(d, cat).bonusDeCarriere ?? 0);
-      return { total: Object.values(d.charAdvancesAlloc).reduce((a, b) => a + (b ?? 0), 0), quota: careerCharKeys(d, cat).length ? quota : 0 };
-    }
-    case 'destin':
-      return { total: d.fateSplit.fate + d.fateSplit.resilience, quota: pointsSupplementaires(pointsDeLEspece(d, cat), prisesDuBrouillon(d, cat)) };
-    case 'competence':
-      return { total: careerAdvTotal(d, cat), quota: procedureDe(d, cat).competencesDeCarriere.quota };
-  }
-}
-
-export function valeurDuCompteur(d: CreatorDraft, c: Compteur): number {
-  switch (c.genre) {
-    case 'points': return d.pointBuy[c.k];
-    case 'augmentation': return d.charAdvancesAlloc[c.k] ?? 0;
-    case 'destin': return d.fateSplit[c.k];
-    case 'competence': return d.skillAdvances[c.cle] ?? 0;
-    case 'vecue': return d.options?.[c.option]?.vecues?.[c.rangee]?.skillAdvances[c.cle] ?? 0;
-  }
-}
-
 /** Les points d'espèce de la Compétence de clé `cle` (`cleDeCompetence`) : +5, +3 ou 0. LDB 06 l.168 ; CRB 008 l.59 */
 function pointsDEspece(d: CreatorDraft, cle: string): number {
   const tenue = (r: RefDesignee) => refKey(r.id, r.spec) === cle;
@@ -1829,140 +787,4 @@ function pointsDEspece(d: CreatorDraft, cle: string): number {
 export function plafondDeLaCompetence(d: CreatorDraft, cle: string, cat: Catalogue): number {
   const { plafond, plafondAvecLEspece } = procedureDe(d, cat).competencesDeCarriere;
   return plafondAvecLEspece ? plafond - pointsDEspece(d, cle) : plafond;
-}
-/** Le pas du compteur `c` : celui du barème de carrière pour une Compétence, 1 sinon. CRB 015 l.7 */
-export const pasDuCompteur = (d: CreatorDraft, c: Compteur, cat: Catalogue): number => (c.genre === 'competence' || c.genre === 'vecue' ? procedureDe(d, cat).competencesDeCarriere.pas : 1);
-
-/** Les bornes du compteur `c` : les 100 Points dans les bornes de la procédure ; une Augmentation, Destin ou Résilience
- *  jusqu'à ce que reste de sa répartition, une Compétence de carrière au plus `plafondDeLaCompetence`. Une
- *  Caractéristique hors des Points (`pointsARepartir`) ou hors carrière (`careerCharKeys`) est bornée à 0. */
-export function bornesDuCompteur(d: CreatorDraft, c: Compteur, cat: Catalogue = catalogueDuProcessus()): { min: number; max: number } {
-  if (c.genre === 'points') return pointsARepartir(d, cat).cles.includes(c.k) ? procedureDe(d, cat).caracteristiques.points : { min: 0, max: 0 };
-  if (c.genre === 'augmentation' && !careerCharKeys(d, cat).includes(c.k)) return { min: 0, max: 0 };
-  const { total, quota } = repartitionDuCompteur(d, c, cat);
-  const plafond = plafondDuCompteur(d, c, cat);
-  return { min: 0, max: Math.min(plafond, valeurDuCompteur(d, c) + quota - total) };
-}
-
-/** Le total posé et le quota de la répartition que règle le compteur `c`. HEPG 20 l.9 */
-export function repartitionDuCompteur(d: CreatorDraft, c: Compteur, cat: Catalogue = catalogueDuProcessus()): { total: number; quota: number } {
-  if (c.genre !== 'vecue') return repartition(d, c.genre, cat);
-  const v = rangeeVecue(d, c.option, c.rangee, cat);
-  return v ? { total: totalVecu(v), quota: v.quota } : { total: 0, quota: 0 };
-}
-const totalVecu = ({ carriere }: RangeeVecue): number => Object.values(carriere.skillAdvances).reduce((a, n) => a + n, 0);
-
-/** Le plus que le compteur `c` porte, quoi qu'il reste de sa répartition. LDB 06 l.25, l.219 ; HEPG 20 l.9 */
-export function plafondDuCompteur(d: CreatorDraft, c: Compteur, cat: Catalogue = catalogueDuProcessus()): number {
-  switch (c.genre) {
-    case 'points': return bornesDuCompteur(d, c, cat).max;
-    case 'competence': return plafondDeLaCompetence(d, c.cle, cat);
-    case 'vecue': return rangeeVecue(d, c.option, c.rangee, cat)?.parCompetence ?? 0;
-    case 'augmentation': case 'destin': return repartition(d, c.genre, cat).quota;
-  }
-}
-
-/** Pose `v` au compteur `c` dans ses bornes (`bornesDuCompteur`) et à son pas (`pasDuCompteur`) ; une valeur hors bornes
- *  ou hors pas rend le brouillon INCHANGÉ, sauf une baisse vers le plancher. */
-export function withCompteur(d: CreatorDraft, c: Compteur, v: number, cat: Catalogue = catalogueDuProcessus()): CreatorDraft {
-  const { min, max } = bornesDuCompteur(d, c, cat);
-  if (v < min || v % pasDuCompteur(d, c, cat) !== 0 || (v > max && v > valeurDuCompteur(d, c))) return d;
-  switch (c.genre) {
-    case 'points': return { ...d, pointBuy: { ...d.pointBuy, [c.k]: v } };
-    case 'augmentation': return { ...d, charAdvancesAlloc: { ...d.charAdvancesAlloc, [c.k]: v } };
-    case 'destin': return { ...d, fateSplit: { ...d.fateSplit, [c.k]: v } };
-    case 'competence': return { ...d, skillAdvances: { ...d.skillAdvances, [c.cle]: v } };
-    case 'vecue': {
-      const { carriere } = garanti(rangeeVecue(d, c.option, c.rangee, cat), c.rangee, 'rangée vécue');
-      return avecLaCarriereVecue(d, c.option, c.rangee, { ...carriere, skillAdvances: { ...carriere.skillAdvances, [c.cle]: v } });
-    }
-  }
-}
-
-/** Le refus des rangées vécues : une Carrière offerte à chacune, ses points tous posés, chaque Compétence augmentée désignée.
- *  HEPG 20 l.9 */
-function refusDesCarrieresVecues(d: CreatorDraft, cat: Catalogue): RaisonDuRefus | null {
-  const { pas } = procedureDe(d, cat).competencesDeCarriere;
-  const vecues = rangeesVecuesDuBrouillon(d, cat);
-  const offertes = new Set<string>(vecues.length ? carrieresDeLEspece(d, cat).map((c) => c.id) : []);
-  for (const v of vecues) {
-    if (!v.carriere.careerId) return { motif: 'optionAChoisir', option: dataLabel(v.rangee.label) };
-    if (!offertes.has(v.carriere.careerId)) return { motif: 'carriereHorsEspece' };
-    const total = totalVecu(v);
-    if (total !== v.quota) return { motif: 'augmentationsDeCarriere', n: v.quota / pas, actuel: total / pas };
-    const sansSpec = competencesVecues(v, cat).find((c) => !c.designee && v.carriere.skillAdvances[c.cle]);
-    if (sansSpec) return { motif: 'specialisationAChoisir', competence: dataLabel(advancementLabel('skills', sansSpec.ref, cat)) };
-    const depassee = competencesVecues(v, cat).find((c) => (v.carriere.skillAdvances[c.cle] ?? 0) > v.parCompetence);
-    if (depassee) return { motif: 'maxAugmentationsParCompetence', max: v.parCompetence / pas, competence: refLabel('skills', depassee.designee ?? { id: depassee.ref.id }, undefined, cat) };
-  }
-  return null;
-}
-
-// ── Étape 5 « Compétences & Talents » — refus PAR SOUS-ÉCRAN (5a/5b/5c, charte Atelier), SOURCE UNIQUE. ──
-/** 5a — Compétences de race : quotas de la procédure posés, sans doublon, Spécialisations choisies (LDB 06 l.168). */
-function refusDesCompetencesDeRace(d: CreatorDraft, cat: Catalogue): RaisonDuRefus | null {
-  const { plus5, plus3 } = quotasDEspece(d, cat);
-  if (d.speciesPlus5.length !== plus5 || d.speciesPlus3.length !== plus3)
-    return { motif: 'competencesDEspece', plus5, plus3 };
-  const cles = [...d.speciesPlus5, ...d.speciesPlus3].map((r) => refKey(r.id, r.spec));
-  if (new Set(cles).size !== cles.length) return { motif: 'competenceDEspeceDouble' };
-  const sansSpec = [...d.speciesPlus5, ...d.speciesPlus3].find((r) => attendSaSpec(r, cat));
-  if (sansSpec) return { motif: 'specialisationAChoisir', competence: refLabel('skills', sansSpec, undefined, cat) };
-  return null;
-}
-/** Entrées d'espèce « A ou B » : un choix requis quand il y en a ; puis l'utilisation de chaque Talent d'espèce octroyé
- *  qui la laisse au choix (`utilisationsOctroyees`) ; enfin, un échange tenu contre un Talent tiré, refusé
- *  (`refusDeLEchange`). LDB 06 l.168 ; LDB 09 l.40 ; LDB 10 l.17-18 ; VDM 19 l.59 */
-function refusDesTalentsDeRace(d: CreatorDraft, cat: Catalogue): RaisonDuRefus | null {
-  const ouvert = speciesTalentChoiceEntries(d, cat).find((e) => d.speciesTalentChoices[e.adresse] == null);
-  if (ouvert) return { motif: 'optionAChoisir', option: dataLabel(advancementLabel('talents', ouvert.ref, cat)) };
-  const sansUtilisationOctroyee = utilisationsOctroyees(d, cat).find((u) => deFamille(u.adresse, 'espece') && !d.specChoices[u.adresse]);
-  if (sansUtilisationOctroyee) return { motif: 'utilisationDuTalent', talent: { id: sansUtilisationOctroyee.ref.id } };
-  if (tiragesDeTalentAFaire(d, cat).length) return { motif: 'creationInachevee', reste: 'talents' };
-  const [sansUtilisation] = tiragesSansUtilisation(d, cat);
-  if (sansUtilisation) return { motif: 'utilisationDuTalentTire', talent: { id: sansUtilisation.ref.id } };
-  for (const { id, adresse } of talentsDEspece(d, cat).echanges) {
-    const raison = refusDeLEchange(d, id, adresse, cat);
-    if (raison) return { motif: 'competencePrise', competence: { id }, raison };
-  }
-  return null;
-}
-/** 5b — les Augmentations de carrière réparties, à leur pas, au plus `plafondDeLaCompetence`, Spécialisations choisies.
- *  LDB 06 l.219 ; CRB 015 l.12, l.29 */
-function refusDesCompetencesDeCarriere(d: CreatorDraft, cat: Catalogue): RaisonDuRefus | null {
-  const prise = careerSkillEntries(d, cat).find((c) => c.ref.choix != null && c.designee?.spec != null && !c.libre(c.designee.spec));
-  if (prise?.designee) return { motif: 'competencePrise', competence: prise.designee, raison: { motif: 'takenByOther' } };
-  const { total, quota } = repartition(d, 'competence', cat);
-  const { plafond, pas } = procedureDe(d, cat).competencesDeCarriere;
-  if (total !== quota) return { motif: 'augmentationsDeCarriere', n: quota / pas, actuel: total / pas };
-  const porteur = probeHero(d, true, undefined, cat);
-  for (const c of careerSkillEntries(d, cat)) {
-    const adv = d.skillAdvances[c.cle] ?? 0;
-    const competence = c.designee ? refLabel('skills', c.designee, undefined, cat) : dataLabel(advancementLabel('skills', c.ref, cat));
-    if (adv < 0 || adv > plafondDeLaCompetence(d, c.cle, cat)) return { motif: 'maxAugmentationsParCompetence', max: plafond / pas, competence };
-    if (adv % pas !== 0) return { motif: 'augmentationsParPas', pas, competence };
-    if (adv > 0 && !c.designee) return { motif: 'specialisationAChoisir', competence };
-    const avec = adv > 0 && c.designee ? incompatibiliteDe(porteur, { type: 'skill', id: c.designee.id }, cat) : null;
-    if (avec && c.designee) return { motif: 'competencePrise', competence: c.designee, raison: { motif: 'incompatible', avec } };
-  }
-  return null;
-}
-/** Les sorts et les Prières au choix : exactement le quota de chaque liste (`choixDeSortsDuBrouillon`). */
-function refusDesSortsAuChoix(d: CreatorDraft, cat: Catalogue): RaisonDuRefus | null {
-  const liste = choixDeSortsDuBrouillon(d, cat).find((l) => l.retenus.length !== l.quota);
-  return liste ? { motif: 'sortsAChoisir', liste: liste.libelle, n: liste.quota, actuel: liste.retenus.length } : null;
-}
-
-/** Trois sous-écrans de l'étape 5 (charte Atelier, dock d'onglets « a/b/c »). */
-export type SkillsSub = 'race' | 'career' | 'talents';
-
-/** Le refus du sous-écran `sub` de l'étape 5 : le sien, et non le premier blocage de `validateStep('skills')` ; `null`
- *  quand il est soldé. */
-export function refusDuSousEcran(d: CreatorDraft, sub: SkillsSub, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
-  if (!draftSpecies(d, cat)) return { motif: 'creationInachevee', reste: 'race' };
-  switch (sub) {
-    case 'race': return refusDesCompetencesDeRace(d, cat);
-    case 'career': return refusDesCompetencesDeCarriere(d, cat);
-    case 'talents': return refusDesTalentsDeRace(d, cat) ?? refusDuTalentDeCarriere(d, cat) ?? refusDesSortsAuChoix(d, cat);
-  }
 }

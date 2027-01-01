@@ -7,7 +7,6 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { resetSceneRegistry } from './monde/registreDesScenes';
-import { emptyScene } from './monde/scene';
 import { couchagesDuType, resolvePortRef, type CouchageDAuberge, type WorldMap } from './worldMap';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { accueilDeLArrivee, lieuEnVue } from './lieuEnVue';
@@ -16,9 +15,10 @@ import { draineCascade } from './cascade.testkit';
 import { poserLeDataset } from '../data/datasetDeTest.testkit';
 import { idDeFixture } from '../data/idDeFixture.testkit';
 import { DESIGNATIONS } from './designations';
-import { refusDuRepos } from './restFlow';
+import { refusDuRepos } from './ouvertureDuRepos';
 import { refusDesRumeurs } from './innFlow';
 import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 const LITS_MITEUX = [{ id: 'commune', source: { book: 'livre-de-base', page: 302 } }] as const satisfies CouchageDAuberge[];
 

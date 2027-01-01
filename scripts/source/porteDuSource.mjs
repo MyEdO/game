@@ -9,7 +9,7 @@
 // `materialiserLeDocument` (le `transform` de `proseSource`, `scripts/source/prose-source-plugin.mjs` ;
 // `loadProjectMaps`, `scripts/map/registry.ts` ; `lireProjetLivre`, `scripts/source/projetLivre.mjs`).
 /**
- * @typedef {{ texte: string, parse: import('../../src/data/schemas/source/decoupe.ts').ChapitreParse }} ChapitreJuge
+ * @typedef {{ texte: string, parse: import('../../src/data/schemas/source/decoupe/bloc.ts').ChapitreParse }} ChapitreJuge
  * Un chapitre tel que le reçoit un invariant du corpus : son texte (fins de ligne au LF) et son parse.
  * @typedef {ChapitreJuge & { fichier: string }} ChapitreDuLivre
  * Un chapitre d'un livre tel que le reçoit un invariant de livre : le même, et le nom de base de son fichier.
@@ -18,7 +18,7 @@
  */
 import { readFileSync } from 'node:fs'
 import { basename, isAbsolute, relative, resolve, sep } from 'node:path'
-import { fichierDuChapitre, parseChapitre, prefixesDeChapitres } from '../../src/data/schemas/source/decoupe.ts'
+import { fichierDuChapitre, parseChapitre, prefixesDeChapitres } from '../../src/data/schemas/source/decoupe/chapitre.ts'
 import { RACINES_PROSE } from '../guards/lib/proseInline.mjs'
 import { listerDossier, parUnitesDeCode } from '../guards/lib/lister.mjs'
 import { porteDeTousLesProjets } from '../guards/lib/porteDesProjets.mjs'

@@ -1,0 +1,1298 @@
+{
+ "maison": "MyEdO/game#5215",
+ "tailleDuGroupe": 20,
+ "successeur": {
+  "id": "commandement"
+ },
+ "richesseDeDepart": {
+  "gold": 55,
+  "silver": 0,
+  "brass": 0
+ },
+ "ouverture": {
+  "jour": 7,
+  "joue": [
+   {
+    "scene": "bourg",
+    "declencheur": "ouverture"
+   }
+  ],
+  "chaqueSemaine": {
+   "scene": "quartier-fosse",
+   "declencheur": "attitude-des-sigmarites",
+   "pendant": {
+    "semaines": 24
+   }
+  },
+  "recrues": {
+   "etablissement": {
+    "id": "campement"
+   },
+   "offre": "recruter"
+  }
+ },
+ "semaine": [
+  "convalescence",
+  "avancement-de-carriere-5e",
+  "entrainement-au-combat-5e",
+  "entrainement-au-combat"
+ ],
+ "tour": {
+  "duree": {
+   "semaines": 1
+  },
+  "rencontre": "rencontre",
+  "rencontres": "jouees",
+  "giteEtCouvert": "payes",
+  "trajets": "locaux",
+  "vue": "voisins",
+  "defense": true,
+  "coffre": {
+   "objets": [
+    "malepierre-brute"
+   ],
+   "pillage": {
+    "bataille": 10,
+    "repaire": 50
+   }
+  },
+  "eclaireurs": true,
+  "pistage": true,
+  "planDOffice": true,
+  "sansLouage": true,
+  "sansEvenements": true,
+  "entretienDOffice": true,
+  "desDuMondeDOffice": true,
+  "depuisLeCamp": true,
+  "fouille": {
+   "vainqueur": 1,
+   "trouvaille": {
+    "bareme": "objectifMineur",
+    "value": 10
+   }
+  },
+  "survie": {
+   "bareme": "survie"
+  },
+  "prise": {
+   "bareme": "objectifMineur",
+   "value": 25
+  },
+  "combat": {
+   "antagoniste": {
+    "bareme": "antagoniste",
+    "value": 15
+   }
+  },
+  "victoire": [
+   {
+    "rapport": 0,
+    "px": {
+     "bareme": "objectifPrincipal",
+     "value": 75
+    }
+   },
+   {
+    "rapport": 1.25,
+    "px": {
+     "bareme": "objectifPrincipal",
+     "value": 90
+    }
+   },
+   {
+    "rapport": 1.5,
+    "px": {
+     "bareme": "objectifPrincipal",
+     "value": 100
+    }
+   }
+  ],
+  "levees": {
+   "repurgateurs": {
+    "profil": "repurgateurs",
+    "label": "Les répurgateurs",
+    "rythme": {
+     "semaines": 2
+    },
+    "plafond": 1
+   },
+   "clan-eshin": {
+    "profil": "clan-eshin",
+    "label": "Le clan Eshin",
+    "rythme": {
+     "semaines": 2
+    },
+    "plafond": 1
+   },
+   "culte-des-possedes": {
+    "profil": "culte-des-possedes",
+    "label": "Le Culte des Possédés",
+    "rythme": {
+     "semaines": 2
+    },
+    "plafond": 1
+   },
+   "mercenaires-de-marienburg": {
+    "profil": "mercenaires-de-marienburg",
+    "label": "Les mercenaires de Marienburg",
+    "rythme": {
+     "semaines": 2
+    },
+    "plafond": 1
+   },
+   "morts-vivants": {
+    "profil": "morts-vivants",
+    "label": "Les Morts-Vivants",
+    "rythme": {
+     "semaines": 2
+    },
+    "plafond": 1
+   },
+   "bande-de-mordheim": {
+    "profil": "bande-de-mordheim",
+    "label": "Les mercenaires de Mordheim",
+    "rythme": {
+     "semaines": 2
+    },
+    "plafond": 1
+   },
+   "soeurs-de-sigmar": {
+    "profil": "soeurs-de-sigmar",
+    "label": "Les Sœurs de Sigmar",
+    "rythme": {
+     "semaines": 2
+    },
+    "plafond": 1
+   },
+   "peaux-vertes": {
+    "profil": "peaux-vertes",
+    "label": "Les Peaux-vertes",
+    "rythme": {
+     "semaines": 2
+    },
+    "plafond": 1
+   }
+  },
+  "lieutenants": {
+   "max": 5,
+   "fondation": 2,
+   "batailles": 3,
+   "talentDuChef": "seigneur-de-guerre"
+  },
+  "croisement": {
+   "orgueil": {
+    "rapport": 0.5
+   },
+   "ambition": {
+    "rapport": 1,
+    "lieuAPrendre": true,
+    "front": true
+   },
+   "interet": {
+    "rapport": 1.5,
+    "allie": true,
+    "front": true
+   },
+   "devoir": {
+    "guerre": true,
+    "sien": true,
+    "front": true
+   }
+  },
+  "scenarios": [
+   {
+    "id": "escarmouche",
+    "label": "Escarmouche",
+    "situations": [
+     "tenu",
+     "libre",
+     "chemin"
+    ],
+    "poids": 2,
+    "annonce": {
+     "attaque": "Mettez la bande adverse hors de combat, ou en fuite.",
+     "defense": "Mettez la bande adverse hors de combat, ou en fuite."
+    }
+   },
+   {
+    "id": "jusqu-au-dernier",
+    "label": "Jusqu’au dernier",
+    "situations": [
+     "gardee"
+    ],
+    "poids": 1,
+    "annonce": {
+     "attaque": "Vos adversaires ne fuient pas et ne se rendent pas : abattez-les tous.",
+     "defense": "Vous ne fuyez pas : abattez tous les assaillants."
+    }
+   },
+   {
+    "id": "defense-du-butin",
+    "label": "Défense du butin",
+    "situations": [
+     "tenu"
+    ],
+    "poids": 1,
+    "fin": {
+     "genre": "lieux",
+     "combien": "un",
+     "auRound": 6
+    },
+    "annonce": {
+     "attaque": "Soyez les plus nombreux au lieu marqué à la fin du sixième Round.",
+     "defense": "À la fin du sixième Round, qu’ils ne soient pas plus nombreux que vous au lieu marqué."
+    }
+   },
+   {
+    "id": "occupation",
+    "label": "Occupation",
+    "situations": [
+     "tenu",
+     "libre"
+    ],
+    "poids": 1,
+    "fin": {
+     "genre": "lieux",
+     "combien": "tous",
+     "auRound": 6
+    },
+    "annonce": {
+     "attaque": "Tenez plus de lieux qu’eux à la fin du sixième Round : à égalité, ils gagnent.",
+     "defense": "Tenez autant de lieux qu’eux à la fin du sixième Round : à égalité, vous gagnez."
+    }
+   },
+   {
+    "id": "percee",
+    "label": "Percée",
+    "situations": [
+     "tenu"
+    ],
+    "poids": 1,
+    "fin": {
+     "genre": "bords",
+     "pour": "attaquant",
+     "count": 2
+    },
+    "annonce": {
+     "attaque": "Amenez des vôtres au bord de l’adversaire, marqué au sol : il en faut {nombre}.",
+     "defense": "Empêchez-les d’amener des leurs à votre bord : il leur en faut {nombre}."
+    }
+   },
+   {
+    "id": "combat-de-rue",
+    "label": "Combat de rue",
+    "situations": [
+     "chemin"
+    ],
+    "poids": 1,
+    "fin": {
+     "genre": "bords",
+     "pour": "tous",
+     "count": 2
+    },
+    "annonce": {
+     "attaque": "Soyez les premiers à atteindre le bord opposé au vôtre : il en faut {nombre}.",
+     "defense": "Soyez les premiers à atteindre le bord opposé au vôtre : il en faut {nombre}."
+    }
+   },
+   {
+    "id": "prospection",
+    "label": "Prospection",
+    "situations": [
+     "libre"
+    ],
+    "poids": 1,
+    "objets": {
+     "objet": "malepierre-brute",
+     "ou": "sol",
+     "count": [
+      3,
+      5
+     ],
+     "exposition": "moderee"
+    },
+    "annonce": {
+     "attaque": "Ramassez les éclats au sol, mettez-les en fuite : ce qui reste va au vainqueur.",
+     "defense": "Ramassez les éclats au sol, mettez-les en fuite : ce qui reste va au vainqueur."
+    }
+   },
+   {
+    "id": "rencontre-fortuite",
+    "label": "Rencontre fortuite",
+    "situations": [
+     "chemin"
+    ],
+    "poids": 1,
+    "objets": {
+     "objet": "malepierre-brute",
+     "ou": "porteurs",
+     "count": [
+      1,
+      3
+     ],
+     "exposition": "moderee"
+    },
+    "annonce": {
+     "attaque": "Mettez-les en fuite. Chaque bande porte des éclats : qui tombe lâche les siens.",
+     "defense": "Mettez-les en fuite. Chaque bande porte des éclats : qui tombe lâche les siens."
+    }
+   },
+   {
+    "id": "chasse-au-tresor",
+    "label": "Chasse au trésor",
+    "situations": [
+     "libre"
+    ],
+    "poids": 1,
+    "fin": {
+     "genre": "rapporter"
+    },
+    "objets": {
+     "objet": "coffre",
+     "ou": "cache",
+     "count": [
+      1,
+      1
+     ],
+     "contenu": [
+      {
+       "objet": "joyau",
+       "count": [
+        1,
+        6
+       ]
+      },
+      {
+       "objet": "malepierre-brute",
+       "count": [
+        0,
+        2
+       ]
+      }
+     ]
+    },
+    "annonce": {
+     "attaque": "Un coffre est caché dans un des lieux marqués : ramenez-le à votre bord.",
+     "defense": "Un coffre est caché dans un des lieux marqués : ramenez-le à votre bord."
+    }
+   },
+   {
+    "id": "attaque-surprise",
+    "label": "Attaque surprise",
+    "situations": [
+     "rentre",
+     "chemin"
+    ],
+    "poids": 1,
+    "reserve": {
+     "auRound": 2
+    },
+    "annonce": {
+     "attaque": "La moitié d’entre eux arrive au deuxième Round : mettez-les en fuite avant.",
+     "defense": "La moitié des vôtres arrive au deuxième Round : tenez bon, puis mettez-les en fuite."
+    }
+   },
+   {
+    "id": "bassin",
+    "label": "Le bassin",
+    "situations": [
+     "tenu",
+     "libre"
+    ],
+    "poids": 1,
+    "objets": {
+     "objet": "malepierre-brute",
+     "ou": "fond",
+     "count": [
+      4,
+      6
+     ],
+     "lieux": [
+      "lieu-bassin",
+      "lieu-fontaine-du-marche",
+      "lieu-fontaine-d-honneur",
+      "lieu-puits-du-cloitre",
+      "lieu-puits-du-moot"
+     ],
+     "exposition": "moderee"
+    },
+    "annonce": {
+     "attaque": "Finissez un Round dans l’eau, seul, pour en sortir un éclat ; le reste va au vainqueur.",
+     "defense": "Finissez un Round dans l’eau, seul, pour en sortir un éclat ; le reste va au vainqueur."
+    }
+   },
+   {
+    "id": "embuscade",
+    "label": "L’embuscade",
+    "situations": [
+     "tenu",
+     "chemin"
+    ],
+    "poids": 1,
+    "encercle": true,
+    "fin": {
+     "genre": "butin",
+     "auRound": 6
+    },
+    "objets": {
+     "objet": "malepierre-brute",
+     "ou": "convoi",
+     "count": [
+      4,
+      6
+     ],
+     "exposition": "moderee",
+     "lachesEnFuite": true
+    },
+    "annonce": {
+     "attaque": "Ils portent des éclats : tenez-en plus qu’eux à la fin du sixième Round.",
+     "defense": "Gardez au moins autant d’éclats qu’eux jusqu’à la fin du sixième Round."
+    }
+   },
+   {
+    "id": "petit-prince",
+    "label": "Le petit prince",
+    "situations": [
+     "tenu",
+     "libre"
+    ],
+    "poids": 1,
+    "fin": {
+     "genre": "ramener"
+    },
+    "personne": {
+     "preset": "fils-de-marchand",
+     "prime": [
+      {
+       "objet": "joyau",
+       "count": [
+        2,
+        4
+       ]
+      }
+     ]
+    },
+    "annonce": {
+     "attaque": "Un fils de marchand erre ici et suit qui le rejoint. Ramenez-le vivant à votre bord.",
+     "defense": "Un fils de marchand erre ici et suit qui le rejoint. Ramenez-le vivant à votre bord."
+    }
+   },
+   {
+    "id": "sacrifice",
+    "label": "Le sacrifice",
+    "situations": [
+     "tenu"
+    ],
+    "defenseurs": [
+     "culte-des-possedes"
+    ],
+    "poids": 3,
+    "fin": {
+     "genre": "ramener"
+    },
+    "personne": {
+     "preset": "promise-au-sacrifice",
+     "prime": [
+      {
+       "objet": "joyau",
+       "count": [
+        1,
+        3
+       ]
+      }
+     ],
+     "liee": {
+      "decor": "autel",
+      "aSesPieds": "cercle-runique",
+      "auRound": 6,
+      "offrande": {
+       "bareme": "survie"
+      }
+     }
+    },
+    "annonce": {
+     "attaque": "Délivrez la victime avant la fin du sixième Round, puis ramenez-la à votre bord.",
+     "defense": "Gardez la victime à l’autel jusqu’à la fin du sixième Round : elle mourra pour l’Ombre."
+    }
+   }
+  ],
+  "evenementsDeBataille": {
+   "chance": 35,
+   "auRound": [
+    2,
+    5
+   ],
+   "liste": [
+    {
+     "id": "seisme",
+     "poids": 3,
+     "annonce": {
+      "label": "Séisme",
+      "icone": "etat/a-terre",
+      "texte": "Le sol se dérobe. Des hommes tombent."
+     },
+     "flow": {
+      "kind": "sequence",
+      "etapes": [
+       {
+        "kind": "effet",
+        "effet": {
+         "type": "ops",
+         "on": "combattantAuHasard",
+         "ops": [
+          {
+           "op": "condition",
+           "id": {
+            "id": "a-terre"
+           }
+          }
+         ]
+        }
+       },
+       {
+        "kind": "effet",
+        "effet": {
+         "type": "ops",
+         "on": "combattantAuHasard",
+         "ops": [
+          {
+           "op": "condition",
+           "id": {
+            "id": "a-terre"
+           }
+          }
+         ]
+        }
+       },
+       {
+        "kind": "effet",
+        "effet": {
+         "type": "ops",
+         "on": "combattantAuHasard",
+         "ops": [
+          {
+           "op": "condition",
+           "id": {
+            "id": "a-terre"
+           }
+          }
+         ]
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": "eclair-de-malepierre",
+     "poids": 2,
+     "annonce": {
+      "label": "Éclair de malepierre",
+      "icone": "meteo/pluie-diluvienne",
+      "texte": "Un éclair vert tombe des nuées et frappe au hasard."
+     },
+     "flow": {
+      "kind": "effet",
+      "effet": {
+       "type": "ops",
+       "on": "combattantAuHasard",
+       "ops": [
+        {
+         "op": "wounds",
+         "amount": {
+          "dice": {
+           "n": 1,
+           "sides": 10,
+           "plus": 3
+          }
+         }
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "nuee-de-mouches",
+     "poids": 2,
+     "annonce": {
+      "label": "Nuée de mouches",
+      "icone": "creature/caudale",
+      "texte": "Des mouches par milliers. Tous frappent et tirent plus mal, deux Rounds."
+     },
+     "flow": {
+      "kind": "effet",
+      "effet": {
+       "type": "ops",
+       "on": "combattants",
+       "ops": [
+        {
+         "op": "testMod",
+         "amount": -10,
+         "characteristic": "capacite-de-combat",
+         "durationRounds": 2
+        },
+        {
+         "op": "testMod",
+         "amount": -10,
+         "characteristic": "capacite-de-tir",
+         "durationRounds": 2
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "brouillard",
+     "poids": 2,
+     "annonce": {
+      "label": "Brouillard",
+      "icone": "meteo/brume",
+      "texte": "Une brume épaisse monte des pavés. Tous tirent bien plus mal jusqu’au bout."
+     },
+     "flow": {
+      "kind": "effet",
+      "effet": {
+       "type": "ops",
+       "on": "combattants",
+       "ops": [
+        {
+         "op": "testMod",
+         "amount": -20,
+         "characteristic": "capacite-de-tir",
+         "durationRounds": 20
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "mains-de-pierre",
+     "poids": 2,
+     "annonce": {
+      "label": "Mains de pierre",
+      "icone": "etat/empetre",
+      "texte": "Des mains sortent des pavés et saisissent des chevilles."
+     },
+     "flow": {
+      "kind": "sequence",
+      "etapes": [
+       {
+        "kind": "effet",
+        "effet": {
+         "type": "ops",
+         "on": "combattantAuHasard",
+         "ops": [
+          {
+           "op": "condition",
+           "id": {
+            "id": "empetre"
+           }
+          }
+         ]
+        }
+       },
+       {
+        "kind": "effet",
+        "effet": {
+         "type": "ops",
+         "on": "combattantAuHasard",
+         "ops": [
+          {
+           "op": "condition",
+           "id": {
+            "id": "empetre"
+           }
+          }
+         ]
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": "murs-qui-hurlent",
+     "poids": 2,
+     "annonce": {
+      "label": "Les murs hurlent",
+      "icone": "creature/hurlement",
+      "texte": "Les murs poussent un cri. Plus personne n’entend, deux Rounds."
+     },
+     "flow": {
+      "kind": "effet",
+      "effet": {
+       "type": "ops",
+       "on": "combattants",
+       "ops": [
+        {
+         "op": "condition",
+         "id": {
+          "id": "assourdi"
+         },
+         "durationRounds": 2
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "pluie-de-poissons",
+     "poids": 1,
+     "annonce": {
+      "label": "Pluie de poissons",
+      "icone": "meteo/pluie",
+      "texte": "Il pleut des poissons. On glisse : tous avancent deux fois moins vite, un Round."
+     },
+     "flow": {
+      "kind": "effet",
+      "effet": {
+       "type": "ops",
+       "on": "combattants",
+       "ops": [
+        {
+         "op": "moveScale",
+         "num": 1,
+         "den": 2,
+         "durationRounds": 1
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "chuchotements",
+     "poids": 1,
+     "annonce": {
+      "label": "Chuchotements",
+      "icone": "creature/oeil-du-chaos",
+      "texte": "Une voix murmure à l’oreille d’un seul."
+     },
+     "flow": {
+      "kind": "effet",
+      "effet": {
+       "type": "ops",
+       "on": "combattantAuHasard",
+       "ops": [
+        {
+         "op": "corruptionExposure",
+         "niveau": "mineure",
+         "nature": "spirituelle"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "chiens-errants",
+     "poids": 2,
+     "annonce": {
+      "label": "Chiens errants",
+      "icone": "creature/morsure",
+      "texte": "Une meute affamée se jette sur l’un des camps."
+     },
+     "flow": {
+      "kind": "effet",
+      "effet": {
+       "type": "ops",
+       "on": "combattantAuHasard",
+       "ops": [
+        {
+         "op": "summon",
+         "creature": {
+          "id": "chien"
+         },
+         "count": {
+          "dice": {
+           "n": 1,
+           "sides": 3,
+           "plus": 1
+          }
+         },
+         "camp": "adverse",
+         "conduite": "soi",
+         "surLaCible": true,
+         "demeure": true
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "rats",
+     "poids": 2,
+     "annonce": {
+      "label": "Marée de rats",
+      "icone": "creature/morsure",
+      "texte": "Les rats sortent des caves et se jettent sur l’un des camps."
+     },
+     "flow": {
+      "kind": "effet",
+      "effet": {
+       "type": "ops",
+       "on": "combattantAuHasard",
+       "ops": [
+        {
+         "op": "summon",
+         "creature": {
+          "id": "nuee-de-rats"
+         },
+         "count": {
+          "dice": {
+           "n": 1,
+           "sides": 2
+          }
+         },
+         "camp": "adverse",
+         "conduite": "soi",
+         "surLaCible": true,
+         "demeure": true
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "morts-qui-marchent",
+     "poids": 2,
+     "annonce": {
+      "label": "Les morts se lèvent",
+      "icone": "creature/crane",
+      "texte": "Des morts sortent des ruines et marchent sur l’un des camps."
+     },
+     "flow": {
+      "kind": "effet",
+      "effet": {
+       "type": "ops",
+       "on": "combattantAuHasard",
+       "ops": [
+        {
+         "op": "summon",
+         "creature": {
+          "id": "zombie"
+         },
+         "count": {
+          "dice": {
+           "n": 1,
+           "sides": 2,
+           "plus": 1
+          }
+         },
+         "camp": "adverse",
+         "conduite": "soi",
+         "surLaCible": true,
+         "demeure": true
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "fanatiques",
+     "poids": 2,
+     "annonce": {
+      "label": "Fanatiques de la fin des temps",
+      "icone": "etat/en-flammes",
+      "texte": "Des fous se ruent sur l’un des camps."
+     },
+     "flow": {
+      "kind": "effet",
+      "effet": {
+       "type": "ops",
+       "on": "combattantAuHasard",
+       "ops": [
+        {
+         "op": "summon",
+         "creature": {
+          "id": "fanatique-religieux"
+         },
+         "count": {
+          "dice": {
+           "n": 1,
+           "sides": 2
+          }
+         },
+         "camp": "adverse",
+         "conduite": "soi",
+         "surLaCible": true,
+         "demeure": true
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "araignee",
+     "poids": 1,
+     "annonce": {
+      "label": "Une araignée géante",
+      "icone": "creature/etreinte",
+      "texte": "Elle tombe d’un toit sur l’un des camps."
+     },
+     "flow": {
+      "kind": "effet",
+      "effet": {
+       "type": "ops",
+       "on": "combattantAuHasard",
+       "ops": [
+        {
+         "op": "summon",
+         "creature": {
+          "id": "jeune-araignee-geante"
+         },
+         "count": 1,
+         "camp": "adverse",
+         "conduite": "soi",
+         "surLaCible": true,
+         "demeure": true
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "goules",
+     "poids": 1,
+     "annonce": {
+      "label": "Goules",
+      "icone": "creature/langue",
+      "texte": "L’odeur du sang les attire vers l’un des camps."
+     },
+     "flow": {
+      "kind": "effet",
+      "effet": {
+       "type": "ops",
+       "on": "combattantAuHasard",
+       "ops": [
+        {
+         "op": "summon",
+         "creature": {
+          "id": "goule"
+         },
+         "count": {
+          "dice": {
+           "n": 1,
+           "sides": 2
+          }
+         },
+         "camp": "adverse",
+         "conduite": "soi",
+         "surLaCible": true,
+         "demeure": true
+        }
+       ]
+      }
+     }
+    },
+    {
+     "id": "ogre-perdu",
+     "poids": 1,
+     "annonce": {
+      "label": "Un ogre affamé",
+      "icone": "creature/crane",
+      "texte": "Il n’a pas mangé depuis des jours. Il choisit un camp."
+     },
+     "flow": {
+      "kind": "effet",
+      "effet": {
+       "type": "ops",
+       "on": "combattantAuHasard",
+       "ops": [
+        {
+         "op": "summon",
+         "creature": {
+          "id": "ogre-a-louer"
+         },
+         "count": 1,
+         "camp": "adverse",
+         "conduite": "soi",
+         "surLaCible": true,
+         "demeure": true
+        }
+       ]
+      }
+     }
+    }
+   ]
+  }
+ },
+ "troupiers": [
+  "soldat",
+  "spadassin",
+  "voleur",
+  "nonne",
+  "flagellant",
+  "chien-de-chasse",
+  "cultiste-du-chaos",
+  "ame-damnee",
+  "mutant",
+  "skaven",
+  "jeune-skaven",
+  "rat-geant",
+  "rebut",
+  "zombie",
+  "loup-funeste",
+  "gobelin",
+  "guerrier-orc",
+  "archer-orc"
+ ],
+ "niveaux": [
+  {
+   "id": "decouverte",
+   "nom": "Découverte",
+   "gravure": "moment-camp",
+   "change": [
+    {
+     "nom": "Rivaux",
+     "valeur": "sans leur élite"
+    },
+    {
+     "nom": "Vos lieutenants",
+     "valeur": "blessés, jamais tués"
+    },
+    {
+     "nom": "Attaques contre vous",
+     "valeur": "après la semaine 3"
+    }
+   ],
+   "rivaux": {
+    "rangs": 4,
+    "troupiers": true
+   },
+   "tour": {
+    "repit": {
+     "tours": 3
+    },
+    "lieutenants": {
+     "destin": 1
+    }
+   }
+  },
+  {
+   "id": "aventure",
+   "nom": "Aventure",
+   "gravure": "moment-cite",
+   "change": [
+    {
+     "nom": "Rivaux",
+     "valeur": "au complet"
+    },
+    {
+     "nom": "Vos lieutenants",
+     "valeur": "peuvent mourir"
+    },
+    {
+     "nom": "Attaques contre vous",
+     "valeur": "à tout moment"
+    }
+   ],
+   "rivaux": {
+    "rangs": 7
+   }
+  },
+  {
+   "id": "cite-maudite",
+   "nom": "Cité maudite",
+   "gravure": "ruine-corrompue",
+   "change": [
+    {
+     "nom": "Rivaux",
+     "valeur": "plus nombreux"
+    },
+    {
+     "nom": "Vos lieutenants",
+     "valeur": "peuvent mourir"
+    },
+    {
+     "nom": "Bourse de départ",
+     "valeur": "réduite",
+     "auDepart": true
+    }
+   ],
+   "rivaux": {
+    "rangs": 9
+   },
+   "richesseDeDepart": {
+    "gold": 40,
+    "silver": 0,
+    "brass": 0
+   }
+  }
+ ],
+ "semaineZero": {
+  "pretes": 3,
+  "jamais": [
+   "pretre-guerrier",
+   "sorcier-eshin",
+   "necromancien",
+   "chamane-orc-sauvage",
+   "gobelin"
+  ],
+  "richesse": {
+   "gold": 5,
+   "silver": 0,
+   "brass": 0
+  },
+  "scenario": "escarmouche",
+  "adversaire": {
+   "label": "Les rôdeurs",
+   "profil": "rodeurs",
+   "faction": "forcats-evades"
+  }
+ },
+ "guide": {
+  "qui": {
+   "scene": "bourg",
+   "personnage": "hedda"
+  },
+  "conseils": {
+   "passee": {
+    "niveau": "aventure",
+    "dit": "Je ne vous ai pas vu vous battre. Si vous débutez, prenez Découverte. On en change quand on veut."
+   },
+   "aucunRevenu": {
+    "niveau": "decouverte",
+    "dit": "Personne n’est revenu. Mordheim ne pardonne pas, mais Découverte vous laissera le temps d’apprendre."
+   },
+   "manquee": {
+    "niveau": "decouverte",
+    "dit": "Mes gens ont reculé. Rien de grave, tout le monde y passe. Commencez par Découverte."
+   },
+   "unMort": {
+    "niveau": "decouverte",
+    "dit": "Le quartier est pris, mais un de mes gens n’en reviendra pas. Commencez par Découverte."
+   },
+   "desMorts": {
+    "niveau": "decouverte",
+    "dit": "Le quartier est pris, mais {morts} de mes gens n’en reviendront pas. Commencez par Découverte."
+   },
+   "sansPerte": {
+    "niveau": "aventure",
+    "dit": "Le quartier est pris et tout le monde est rentré. Vous êtes de taille pour l’Aventure ; si c’est votre première bande, Découverte pardonne davantage."
+   }
+  },
+  "bulles": [
+   {
+    "id": "envoyer",
+    "quand": "semaineZero",
+    "cible": ".gs-cite [data-id=\"sortir\"]:not([aria-disabled=\"true\"])",
+    "texte": "Je vous prête trois de mes gens. Deux rôdeurs tiennent ce quartier, pas plus : **envoyez-les**."
+   },
+   {
+    "id": "placer",
+    "serie": "combat",
+    "cible": "[data-id=\"fenetreValider@debutDuRound\"]",
+    "texte": "Chacun sur une case dorée, puis **engagez le combat**. Vous ne partez jamais au hasard."
+   },
+   {
+    "id": "deplacer",
+    "serie": "combat",
+    "cible": ".pion.camp-groupe.actif",
+    "texte": "C’est à lui de jouer. **Les cases dorées sont à sa portée** : touchez-en une, il y va."
+   },
+   {
+    "id": "charger",
+    "serie": "combat",
+    "cible": ".main [data-id=\"charge\"]:enabled",
+    "texte": "**Charger** porte le premier coup, avec un bonus. Touchez-le, puis l’ennemi. Trop loin ? Avancez d’abord."
+   },
+   {
+    "id": "attaquer",
+    "serie": "combat",
+    "cible": ".gs-fenetre:not(:has([data-id*=\"#reaction/\"])) .gs-chances",
+    "texte": "Avant de frapper, lisez **vos chances**, et ce que le coup peut faire. Puis lancez."
+   },
+   {
+    "id": "defendre",
+    "serie": "combat",
+    "cible": ".gs-puces:has([data-id*=\"#reaction/\"])",
+    "texte": "À lui de frapper. **Parer ou esquiver ?** Votre meilleure chance est déjà choisie."
+   },
+   {
+    "id": "fin-du-tour",
+    "serie": "combat",
+    "cible": ".main:has(#etat [data-jouee]) [data-id=\"fin-de-tour\"]",
+    "texte": "Plus rien à faire ? **Fin du tour**, et c’est au suivant, en haut de l’écran."
+   },
+   {
+    "id": "objectif",
+    "quand": "ensuite",
+    "cible": ".gs-objectif .gs-compteurs",
+    "texte": "Voici **ce qui donne la victoire**, et les Rounds qui restent. Touchez un symbole : il dit ce qu’il compte."
+   },
+   {
+    "id": "prise",
+    "cible": ".gs-moment .gs-corps:has(.gs-puces)",
+    "texte": "Le quartier est à vous. Voici ce qu’il **vous rapporte chaque semaine**."
+   },
+   {
+    "id": "chef",
+    "serie": "bande",
+    "cible": ".gs-fondation [data-id^=\"recruter/\"]",
+    "texte": "À vous de choisir le **chef** : il négocie, et tout le monde le suit. S’il meurt, un lieutenant prend sa place."
+   },
+   {
+    "id": "lieutenant",
+    "serie": "bande",
+    "cible": ".gs-chrome .gs-ligne[data-id=\"rang-de-bande/lieutenant\"]",
+    "texte": "Un **lieutenant** apprend aussi vite que le chef, et vous choisissez ses armes. Deux pour commencer, cinq au plus."
+   },
+   {
+    "id": "homme-de-main",
+    "serie": "bande",
+    "cible": ".gs-chrome .gs-ligne[data-id=\"rang-de-bande/homme\"]",
+    "texte": "Un **homme de main** apprend moitié moins et s’équipe seul. Après trois batailles, il peut passer lieutenant."
+   },
+   {
+    "id": "a-servi",
+    "cible": ".gs-fondation .gs-compagnon[data-regarde$=\"/a-servi\"]",
+    "texte": "Celui-là revient du quartier avec vous : il ne demande **pas d’avance**, seulement sa semaine."
+   },
+   {
+    "id": "bourse",
+    "cible": ".gs-fondation .gs-bourse",
+    "texte": "J’y ai mis **cinq couronnes** du butin. L’avance se paie à l’engagement, les gages chaque semaine."
+   },
+   {
+    "id": "semaine",
+    "cible": ".gs-de-la-semaine",
+    "texte": "Votre bande est prête. **Chaque semaine, vous choisissez** ici : la cité ou le camp."
+   },
+   {
+    "id": "blesse",
+    "cible": ".gs-bilan .gs-vecu .gs-mesure",
+    "texte": "Il est **blessé**. Au camp, une semaine de repos lui rend des Blessures ; mal en point, laissez-le hors du prochain combat."
+   },
+   {
+    "id": "fouille",
+    "cible": ".gs-moment .gs-main",
+    "texte": "La **fouille** : le chef et chaque lieutenant debout y jettent un dé. Deux faces pareilles, et vous trouvez mieux."
+   },
+   {
+    "id": "reserve",
+    "quand": "ensuite",
+    "cible": "[data-ouvrir=\"reserve\"]",
+    "texte": "Votre **Malepierre** dort ici. Gardez 75 éclats une semaine et la cité est à vous ; qui vous bat en emporte."
+   },
+   {
+    "id": "prisonniers",
+    "cible": "[data-domaine=\"garder\"]",
+    "texte": "Des **prisonniers** attendent, les vôtres ou les leurs. Rançon ou autre sort, tout se règle ici."
+   },
+   {
+    "id": "soldes",
+    "quand": "ensuite",
+    "cible": ".gs-bilan .gs-comptes .depense",
+    "texte": "Les **gages et les repas** sortent de votre bourse chaque semaine. Un homme impayé s’en va."
+   },
+   {
+    "id": "progresser",
+    "quand": "ensuite",
+    "cible": "[data-a-progresser]",
+    "texte": "Il a assez vu pour **progresser** : choisissez ce qu’il apprend."
+   },
+   {
+    "id": "nommer",
+    "cible": "[data-semaine-volet=\"nommer\"]",
+    "texte": "Une place de **lieutenant** est libre. Un homme de main qui a trois batailles derrière lui peut la prendre."
+   }
+  ]
+ }
+}

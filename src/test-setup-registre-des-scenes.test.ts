@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { registerScene, sceneDuRegistre } from './noyau/monde/registreDesScenes';
-import { emptyScene } from './noyau/monde/scene';
+import { emptyScene } from './noyau/monde/sceneNeuve';
 
 /**
  * CONTRAT de la sentinelle `resetSceneRegistry()` de l'`afterEach` global (`src/test-setup-noyau.ts`) —

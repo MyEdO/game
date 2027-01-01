@@ -1,6 +1,6 @@
 /**
  * Outillage d'AUTHORING de CAMPAGNE — helpers purs pour composer un projet (`ProjectDoc`, construit par
- * `documentDeProjet`, `src/noyau/worldMap.ts`, via `projectDoc()` ci-dessous)
+ * `documentDeProjet`, `src/noyau/documentDeProjet.ts`, via `projectDoc()` ci-dessous)
  * partagé par les générateurs `scripts/<dossier>/generate.mjs` (Arène, « Le Loup et la Saumure »,
  * « La Barge du sel »). Chaque générateur est le PROPRIÉTAIRE EXCLUSIF de son paquet
  * `projets/jeu-de-role/campagnes/<campagne>/<campagne>-projet.json` : l'artefact commité est l'octet de son `build()`
@@ -12,15 +12,17 @@
  * l'architecture, les murs, les couches et les rencontres passent par ce contrat. L'auteur écrit des IDS ; ce fichier ne fait
  * que les VALIDER exactement (fail-fast, doctrine « labels interdits »).
  */
-import { buildScene, documentDeProjet, effetDArgentDuGroupe, emptyNarratif, idDuCorps } from '../../../src/noyau/index.ts';
 import {
+  buildScene,
+  documentDeProjet,
+  effetDArgentDuGroupe,
+  emptyNarratif,
+  entreeDe,
   especeDApparenceSchema,
-  messageDEspeceInconnue,
-  messageDeTenueInconnue,
+  idDuCorps,
+  parserSousCatalogue,
   tenueFermeeSchema,
-} from '../../../src/data/schemas/grammaire/valeurs/objets.ts';
-import { parserSousCatalogue } from '../../../src/data/schemas/catalogue/references.ts';
-import { entreeDe } from '../../../src/data/schemas/catalogue/catalogue.ts';
+} from '../../../src/noyau/index.ts';
 import { composerLeJeu } from '../../../src/hote/catalogue.ts';
 import { estObjet } from '../../../src/lib/objet.mjs';
 
@@ -54,17 +56,21 @@ function spellId(id) {
   if (entreeDe('spells', id, CATALOGUE())) return id;
   throw new Error(`campagne : sort introuvable « ${id} » — attendu un id de spells.json (Compendium → Sorts).`);
 }
+/** La valeur `id` du champ `champ` d'une apparence, jugée par son `schema` ; refusée, le mot du schéma. */
+function valeurDApparence(schema, champ, id) {
+  const lu = parserSousCatalogue(schema, id, CATALOGUE());
+  if (lu.success) return id;
+  throw new Error(`campagne : appearance.${champ} — ${lu.error.issues.map((i) => i.message).join(' ')}`);
+}
 /** `appearance.species` : espèce d'apparence (`especeDApparenceSchema`), jugée sous le catalogue de l'outil. Valide →
  *  passe ; tout le reste → throw. */
 function speciesId(id) {
-  if (parserSousCatalogue(especeDApparenceSchema, id, CATALOGUE()).success) return id;
-  throw new Error(`campagne : appearance.species — ${messageDEspeceInconnue(id)}`);
+  return valeurDApparence(especeDApparenceSchema, 'species', id);
 }
 /** `appearance.tenue` : tenue qui se ferme sur la donnée (`tenueFermeeSchema`), jugée sous le catalogue de l'outil.
  *  Valide → passe ; tout le reste → throw (Compendium → Carrières). */
 function tenueId(id) {
-  if (parserSousCatalogue(tenueFermeeSchema, id, CATALOGUE()).success) return id;
-  throw new Error(`campagne : appearance.tenue — ${messageDeTenueInconnue(id)}`);
+  return valeurDApparence(tenueFermeeSchema, 'tenue', id);
 }
 /** `inventaire` d'entité de scène : chaque clé est un `trappingId` STABLE du catalogue. Valide → passe ; tout le
  *  reste → throw (chercher au Compendium → Objets). */
@@ -184,7 +190,7 @@ export function scene({ id, label, desc, ambiance = 'exterieur', meteo, music, s
 }
 
 /** Le document de projet d'un générateur : DÉLÈGUE au constructeur `documentDeProjet`
- *  (`src/noyau/worldMap.ts`), qui décide la forme et l'ordre des clés. Le `type` est POSÉ ICI : un
+ *  (`src/noyau/documentDeProjet.ts`), qui décide la forme et l'ordre des clés. Le `type` est POSÉ ICI : un
  *  document s'annonce, et son schéma l'exige — aucun générateur ne le retape. L'IDENTITÉ et la
  *  PROVENANCE (`source` ∨ `maison`) restent à l'appelant : elles nomment SA campagne et ne se devinent
  *  pas. `narratif` par défaut = bloc vide (`emptyNarratif()`, mêmes clés que `NarratifBlock`). */

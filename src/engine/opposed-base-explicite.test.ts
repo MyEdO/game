@@ -15,33 +15,27 @@
 import { elanFixe } from './elan.testkit';
 import { describe, it, expect } from 'vitest';
 import { JET_DE_TEST, drFixe, verdictFixe } from './tests.testkit';
-import { rollTest, resolveOpposed, opposedReasons, type TestResult } from './tests';
+import { rollTest, type TestResult } from './tests';
+import { resolveOpposed, opposedReasons } from './testOppose';
 import { makeRNG, d100 } from './dice';
-import {
-  combatBaseValue,
-  combatValue,
-  defenseBaseValue,
-  defenseValue,
-  rollMeleeAttacker,
-  rollMeleeDefender,
-  resolveMelee,
-  finishMelee,
-} from './combat';
+import { combatBaseValue, combatValue, defenseBaseValue, defenseValue } from './modeDeCombat';
+import { rollMeleeAttacker, rollMeleeDefender, finishMelee } from './combat';
+import { resolveMelee } from './toucheResolue';
 import { hydrateTR } from './tests';
-import { COND } from './conditions';
 import type { Characteristics, Combatant, ItemInstance, Weapon } from './types';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { catalogueDuBanc } from '../noyau/banc.testkit';
 import { desDe } from './dice.testkit';
+import { COND } from './etatsNommes';
 
 const source = { book: 'livre-de-base', page: 295 } as const;
 /** Les paliers 0 et 1 d'Encombrement de la suite (LDB 61 l.37-38). */
 const cat = catalogueDeTest({
   ...livreDe(catalogueDuBanc()),
   'encumbranceTiers.json': [
-    { id: 'palier-0', type: 'encumbranceTiers', label: 'Palier 0', tier: 0, movePenalty: 0, moveFloor: 0, agilityPenalty: 0, agilityFloor: null, travelFatigue: 0, extenueSupplementaire: 0, immobile: false, source },
-    { id: 'palier-1', type: 'encumbranceTiers', label: 'Palier 1', tier: 1, movePenalty: 1, moveFloor: 3, agilityPenalty: -10, agilityFloor: null, travelFatigue: 1, extenueSupplementaire: 0, immobile: false, source },
+    { id: 'palier-0', type: 'encumbranceTiers', label: 'Palier 0', tier: 0, movePenalty: 0, moveFloor: 0, agilityPenalty: 0, travelFatigue: 0, extenueSupplementaire: 0, immobile: false, source },
+    { id: 'palier-1', type: 'encumbranceTiers', label: 'Palier 1', tier: 1, movePenalty: 1, moveFloor: 3, agilityPenalty: -10, travelFatigue: 1, extenueSupplementaire: 0, immobile: false, source },
   ],
 });
 

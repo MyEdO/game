@@ -1,9 +1,9 @@
 /** Le catalogue de décor est intègre à CHAQUE échelle en usage dans les paquets livrés (#1509). */
+import { validatePropCatalog } from '../../../src/data/schemas/props.testkit';
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { cheminsDesProjetsLivres } from '../../../scripts/guards/lib/projetsLivres.mjs';
 import { props } from '../../../src/data';
-import { validatePropCatalog } from '../../../src/data/schemas/props.types';
 
 describe('props.json aux échelles des paquets livrés (#1509)', () => {
   const echelles = [...new Set(cheminsDesProjetsLivres().flatMap((rel) =>

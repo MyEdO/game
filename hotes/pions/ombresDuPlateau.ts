@@ -2,8 +2,8 @@
  * LES OMBRES PORTÉES DU PLATEAU (MyEdO/game#5217) : ce que chaque masse dressée couche sur les sols plus bas qu'elle, sous
  * une lumière unique qui vient de l'ouest, celle de ses flancs (`OMBRE_DU_FLANC`). Une masse est l'enveloppe de ses points.
  */
+import type { TerrainEnVue } from '../../src/hote/formesDeLaProjection';
 import { aireOrientee, coupeSelonLEcart, enveloppeConvexe, type Sommet } from '../../src/geometry/contour';
-import type { TerrainEnVue } from '../../src/hote/projection';
 
 /** Une masse : ses points, en cases continues et en mètres de haut. */
 export type Masse = readonly (readonly [x: number, y: number, hM: number])[];

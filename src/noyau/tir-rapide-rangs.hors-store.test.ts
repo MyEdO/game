@@ -1,23 +1,23 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
-import { isOutOfAction } from '../engine/conditions';
 import { createHero } from '../engine/character';
 import { setCadence } from '../engine/cadence';
 import type { Combatant, Weapon } from '../engine/types';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { seedBattleRng } from './battleRng';
 import { imposerLesD100 } from './battleRng.testkit';
-import { cliquerSurLeCombattant } from './combatOrParty';
 import { attaqueEnCours } from './combat/attaqueEnCours';
 import { advanceTurn } from './combat/passageDuTour';
 import { toursPerdusPosesSur } from './combatLog.testkit';
 import { idDeLAttaque, lancerLAttaque } from './attaque.testkit';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
-import type { BattleState } from './etat';
-import { emptyScene } from './monde/scene';
 import { fermeturesDeLaFenetre } from './verbesOuverts';
 import { initialFields } from './stateFields';
+import { isOutOfAction } from '../engine/poseDesEtats';
+import { cliquerSurLeCombattant } from './combatOrParty.testkit';
+import type { BattleState } from './etatDeBataille';
+import { emptyScene } from './monde/sceneNeuve';
 
 /** L'ordre des Tirs rapides : le niveau du Talent, camps confondus, puis l'égalité simultanée. LDB 11 l.103 */
 let banc: Banc;

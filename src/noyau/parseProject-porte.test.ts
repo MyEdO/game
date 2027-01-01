@@ -6,16 +6,16 @@
  * autre format est REFUSÉ, jamais migré.
  */
 import { describe, it, expect } from 'vitest';
-import { parseProject } from './worldMap';
-import { emptyScene } from './monde/scene';
+import { parseProject } from './documentDeProjet';
 import { emptyNarratif } from './monde/campaignNarratif';
 // @ts-expect-error - résolveur ESM JS (pas de types) — même convention que `vitest.config.ts`
 import { materialiser } from '../../scripts/source/resoudre.mjs';
 import { buildings } from '../data';
-import { fragmentBlocs, parseChapitre } from '../data/schemas/source/decoupe';
+import { fragmentBlocs, parseChapitre } from '../data/schemas/source/decoupe/chapitre';
 import paquetDeTest from '../scenes/fixtures/paquet-de-test.json';
 import { gele, refusDe } from './porteDuProjet.testkit';
 import { auChemin } from '../lib/objet.mjs';
+import { emptyScene } from './monde/sceneNeuve';
 
 /** Un document au format courant, à carte dont le port est par RÉFÉRENCE : la porte le résout. */
 function documentAPort(): Record<string, unknown> {
@@ -180,7 +180,7 @@ describe('parseProject — un document d’un AUTRE FORMAT est refusé, jamais m
 
 describe('parseProject — identité et corps d’architecture à la porte (#809, #1715)', () => {
   /**
-   * CONTRE-PREUVE de la PORTE d'identité (`parseProject`, `src/noyau/worldMap.ts`), sur une enveloppe
+   * CONTRE-PREUVE de la PORTE d'identité (`parseProject`, `src/noyau/documentDeProjet.ts`), sur une enveloppe
    * CONSTRUITE — aucun paquet livré n'en est le sujet. L'enveloppe est COMPLÈTE par ailleurs (`label`,
    * `versionContenu`, provenance, narratif) : seule l'identité manque, et le refus porte une faute au
    * chemin `id` — lue dans ses FAUTES, jamais dans le texte du rapport.

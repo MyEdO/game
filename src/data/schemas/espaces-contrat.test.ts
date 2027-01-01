@@ -8,6 +8,7 @@
  * document `entite`/`record` a son espace de racine, chaque source de spécialisations ses espaces, chaque
  * référence LOCALE l'objet qui ouvre sa portée.
  */
+import { cleDeLaLecture } from './grammaire/cle-d-espace.testkit';
 import { describe, it, expect } from 'vitest';
 import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
@@ -25,13 +26,13 @@ import { jugerSousCatalogue, lecteurDe, parserSousCatalogue } from './catalogue/
 import { SCHEMA_DEFS } from './_registry.generated';
 import { SCHEMA_DEFS_SCENES } from './_registry-scenes.generated';
 import '../index';
-import { dansLaSousListe, espacesDesignes, idDe, mesureDuParse, porteeDeLaFeuille, refOuSpec, TYPES } from './grammaire/ref';
+import { dansLaSousListe, espacesDesignes } from './grammaire/lectures-d-ids';
+import { idDe, mesureDuParse, porteeDeLaFeuille, refOuSpec, TYPES } from './grammaire/ref';
 import { collectionsDuDocument, listeCle, porteesOuvertes } from './grammaire/collection-cle';
 import { descendre, noeudsAuChemin } from './grammaire/descente';
 import {
   HORS_DE_LA_GRAPHIE,
   baseDe,
-  cleDeLaLecture,
   cleFiltree,
   cleDesLibelles,
   cleDesSpecs,

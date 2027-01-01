@@ -1,5 +1,5 @@
 /** Les mains des figurines, chacune au repère de sa main : le poing serré, la main ouverte, celle qui pince, et leurs os. */
-import type { piecesDessineesPortees } from '../../src/hote/projection';
+import type { piecesDessineesPortees } from '../../src/hote/figurinesEnVue';
 import { ENCRE, p } from './trace';
 
 /** Ce que prend une main libre de l'objet qu'elle tient. */

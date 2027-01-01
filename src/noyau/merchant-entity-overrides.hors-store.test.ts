@@ -1,16 +1,17 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
-import { creditBourse, partyMoneyTotal } from './bourseFlow';
+import { partyMoneyTotal } from './bourseFlow';
+import { verserEnBourse } from './bourse.testkit';
 import { toBrass, priceToMoney } from '../engine/money';
 import { statutLePlusHaut } from '../engine/statut.testkit';
 import { catalogEntryOf } from '../engine/articles';
 import { acheterAuPanier } from './marchand.testkit';
-import { prixDeLigne } from './merchantFlow';
+import { prixDeLigne } from './etalDuMarchand';
 import { orderBlockOf } from '../engine/activities';
 import { trappings } from '../data';
-import { emptyScene } from './monde/scene';
 import type { Combatant } from '../engine/types';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -71,7 +72,7 @@ describe('#93 — marketRule : override par-entité prime sur le catalogue', () 
   it('tenirComptes : override false prime — un achat dans les moyens du Statut est débité malgré le catalogue actif', () => {
     const { career, careerLevel, budget } = statutLePlusHaut();
     banc.setState({ party: [{ ...hero(), career, careerLevel }], scene: sceneWith({ tenirComptes: false }), journal: [] });
-    creditBourse(banc.getState, banc.setState, banc.getState().party[0].id, { gold: 100, silver: 0, brass: 0 });
+    verserEnBourse(banc.getState, banc.setState, banc.getState().party[0].id, { gold: 100, silver: 0, brass: 0 });
     banc.recomposer(catalogueDuBanc({ 'marche-tenir-comptes': true }));
     banc.getState().ouvrirLeMarchand('pnj');
     const ligne = banc.getState().merchant!.stock.find((l) => {
@@ -120,7 +121,7 @@ describe('Marché elfique (HEPG 09 l.5-19, l.99-120)', () => {
     const { m } = ouvrir();
     const epee = m.stock.find((l) => l.id === 'arme-simple');
     expect(epee?.qty).toBeGreaterThan(0);
-    creditBourse(banc.getState, banc.setState, 'h', co(100));
+    verserEnBourse(banc.getState, banc.setState, 'h', co(100));
     acheterAuPanier(banc.getState, 'arme-simple');
     expect(banc.getState().party[0].items!.find((i) => i.trappingId === 'arme-simple')?.qualities).toEqual(expect.arrayContaining([{ id: 'solide', value: 1 }, { id: 'raffine' }]));
   });

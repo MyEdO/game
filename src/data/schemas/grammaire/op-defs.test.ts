@@ -7,8 +7,9 @@ import { idsDeTest } from '../../../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import type { z } from 'zod';
 import { conditionSchema } from './mecanique/conditions';
-import { gameOpSchema, OP_DEFS, mecaniqueDe } from './mecanique/opsRecursives';
-import { REGIMES_DE_SCENE, REGIMES_DU_MONDE } from './mecanique/regimes';
+import { gameOpSchema, mecaniqueDe } from './mecanique/declarationsRecursives';
+import { OP_DEFS } from './mecanique/opsRecursives';
+import { OPS_A_CHEMIN_RESTREINT, REGIMES_DE_SCENE, REGIMES_DU_MONDE } from './mecanique/regimes';
 import { defDe, enfantsDe, ouverts, valeursAdmises } from './descente';
 import { TOUTES_LES_OPS } from './toutesLesOps.testkit';
 import { unionDuNoeud } from '../../../noyau/codex/editFields';
@@ -20,17 +21,16 @@ import {
   estNomDOpDifferee,
   estNomDOpDuMonde,
   estNomDOpDuNavire,
+  estNomDOpDuWalkerDeCombat,
   estNomDeMeteo,
 } from '../../../engine/famillesDOps';
 import { messageRecurrenceHorloge } from '../../../engine/ops/contexte';
 import type { GameOp } from './mecanique/typesDesOps';
-import {
-  SELF_REF,
-  opAvecLArgument,
-} from '../../../engine/flowCore';
+import { SELF_REF } from '../../../engine/flowCore';
+import { opAvecLArgument } from '../../../engine/marcheDuFlux';
 import { champsDOpASlot } from '../../../../scripts/docs/lib/slots-registre.mjs';
 import type { Combatant } from '../../../engine/types';
-import { conditionIds } from '../../index';
+import { collectionDuCatalogue } from '../catalogue/catalogue';
 import { versDisque } from './prose';
 import { validateDataset } from '../validate';
 import type { Catalogue } from '../catalogue/catalogue';
@@ -134,7 +134,7 @@ describe('OP_DEFS — payload strict par op, refus au site', () => {
   });
 
   it('une op `condition`/`removeCondition` qui nomme un État hors du registre est refusée AU CHAMP (#1463 LD.1)', () => {
-    const connu = conditionIds()[0];
+    const connu = collectionDuCatalogue('etats', catalogueDuProcessus()).map((e) => e.id)[0];
     expect(parserSousCatalogue(gameOpSchema, { op: 'condition', id: { id: connu }, onlyIfCondition: { id: connu }, unlessCondition: { id: connu } }, catalogueDuProcessus()).success).toBe(true);
     expect(parserSousCatalogue(gameOpSchema, { op: 'removeCondition', id: { id: connu } }, catalogueDuProcessus()).success).toBe(true);
     expect(parserSousCatalogue(gameOpSchema, { op: 'condition', id: { id: 'petrifie' } }, catalogueDuProcessus()).success, 'un marqueur narratif est un État connu').toBe(true);
@@ -152,7 +152,7 @@ describe('OP_DEFS — payload strict par op, refus au site', () => {
   });
 
   it('un `onlyGroups` de `condition` est jugé AU CHAMP : liste d’ids de Groupe connus (#1473)', () => {
-    for (const base of [{ op: 'condition', id: { id: conditionIds()[0] } }]) {
+    for (const base of [{ op: 'condition', id: { id: collectionDuCatalogue('etats', catalogueDuProcessus()).map((e) => e.id)[0] } }]) {
       expect(parserSousCatalogue(gameOpSchema, { ...base, onlyGroups: ['demon'] }, catalogueDuProcessus()).success, base.op).toBe(true);
       for (const [onlyGroups, chemin, message] of [
         [['groupe-fantome'], 'onlyGroups.0', '« groupe-fantome » est absent du catalogue des groupes (groups.json).'],
@@ -327,7 +327,7 @@ describe('OP_DEFS — payload strict par op, refus au site', () => {
     expect(parserSousCatalogue(gameOpSchema, { op: 'testMod', amount: -10, exceptSkills: [{ id: 'langue', spec: 'bretonnien' }] }, catalogueDuProcessus()).success).toBe(false);
   });
 
-  it('`testMod` : `domains` se borne au contexte `incantation`, `saufContexte` à un modificateur sans contexte (HEPG 16 l.42 ; TNP 23 l.27 ; LDB 19 l.163)', () => {
+  it('`testMod` : `domains` se borne au contexte `incantation`, `saufContexte` à un modificateur en pourcentage ou en DR sans contexte (HEPG 16 l.42 ; TNP 23 l.27 ; LDB 14 l.27 ; LDB 19 l.163)', () => {
     const admis = (champs: object) => parserSousCatalogue(gameOpSchema, { op: 'testMod', amount: -1, ...champs }, catalogueDuProcessus()).success;
     expect(admis({ unite: 'dr', contexte: 'incantation', domains: ['feu'] })).toBe(true);
     expect(admis({ unite: 'dr', saufContexte: 'incantation' })).toBe(true);
@@ -337,6 +337,7 @@ describe('OP_DEFS — payload strict par op, refus au site', () => {
     expect(admis({ unite: 'dr', contexte: 'course', saufContexte: 'incantation' }), 'les deux contextes').toBe(false);
     expect(admis({ contexte: 'incantation', domains: ['necromancie'] }), 'Incantation en pourcentage').toBe(true);
     expect(admis({ saufContexte: 'incantation' }), 'hors Incantation en pourcentage').toBe(true);
+    expect(admis({ unite: 'cran', saufContexte: 'incantation' }), 'hors Incantation en crans').toBe(false);
   });
 
   it('les CHAMPS D’OP À SLOT se lisent sur `OP_DEFS` : feuille `idDe` du champ, jamais celles d’une op imbriquée', () => {
@@ -364,7 +365,7 @@ describe('OP_DEFS — payload strict par op, refus au site', () => {
   it.each([
     { famille: 'fermée', regimes: {}, offertes: (op: string) => !estNomDAlteration(op) && !estNomDOpACrochet(op) && !estNomDOpDuMonde(op) && !deScene(op) && !surLObjetVise(op) },
     { famille: 'du monde', regimes: REGIMES_DU_MONDE, offertes: (op: string) => !estNomDAlteration(op) && !estNomDOpACrochet(op) && !deScene(op) && !surLObjetVise(op) },
-    { famille: 'de scène', regimes: REGIMES_DE_SCENE, offertes: (op: string) => estNomDOpDifferee(op) || (!estNomDAlteration(op) && !estNomDOpACrochet(op) && !surLObjetVise(op)) },
+    { famille: 'de scène', regimes: REGIMES_DE_SCENE, offertes: (op: string) => estNomDOpDifferee(op) || (estNomDOpDuWalkerDeCombat(op) && !OPS_A_CHEMIN_RESTREINT.opsDeConduite.estNom(op)) || (!estNomDAlteration(op) && !estNomDOpACrochet(op) && !surLObjetVise(op)) },
   ])('le parse de la famille $famille expose chaque charge stricte qu’elle admet sous son discriminant', ({ regimes, offertes }) => {
     const { gameOp, opDefs } = mecaniqueDe(regimes);
     const catalogue = unionDuNoeud(gameOp);

@@ -24,7 +24,7 @@ import {
 import { blasonDeLaFaction, type Blason, type Jeu as JeuDeLHote } from './elements';
 import { departEnScene, precisionsDuDepart } from './enScene';
 import type { Pastille } from './pastille';
-import { quandDuMonde } from './projection';
+import { quandDuMonde } from './formesDeLaProjection';
 import { tempsDuTour } from './bilanDeLaSemaine';
 
 type Partie = Jeu & { readonly catalogue?: Catalogue };
@@ -106,11 +106,8 @@ function lieuChoisi(s: Partie, monde: PlanMisEnPage, l: LieuMisEnPage, eclaireur
   const tenu = enPossession(s, l);
   return {
     id: l.id, titre: l.ici ? t('ecran.voyage.ouAller') : l.nom, aAlleger: (!l.ici && departEnScene(s, tenu.id)?.aAlleger) || null, gestes: gestesDuLieu(s, monde, l, eclaireur, cat),
-    tenant: l.ici ? null : tenu.sien ? t('ecran.cite.aVous') : l.taille ?? null, phrases: [],
-    atouts: l.ici ? [] : [
-      { titre: t('ecran.cite.gens'), liste: gensDuLieu(s, monde, { ...tenu, aPortee: false, eclaireur: eclaireur.eclaireur }, cat, ecuDe) },
-      { titre: t('ecran.cite.trouve'), liste: ouvertures(s, tenu.id, l.tenant?.nom, cat) },
-    ].filter((x) => x.liste.length),
+    sousTitre: l.ici ? null : l.taille ?? null, menaces: [], bataille: null,
+    lignes: l.ici ? [] : [...gensDuLieu(s, monde, { ...tenu, eclaireur: eclaireur.eclaireur }, cat, ecuDe), ...ouvertures(s, tenu.id, l.tenant?.nom, cat)],
   };
 }
 
@@ -139,7 +136,7 @@ export function carteEnScene(s: Partie, monde: PlanMisEnPage, choisi: string | n
       const [vers] = l.ici ? [] : destinationsDuNoeud(s, monde, l, voisins);
       const depart = vers === undefined ? null : departEnScene(s, vers);
       return {
-        id: l.id, nom: l.nom, x: l.x, y: l.y, etat: l.ici ? 'camp' : vers === undefined ? 'loin' : 'offert', sien: false, couleur: l.tenant?.couleur ?? null, signes: [],
+        id: l.id, nom: l.nom, x: l.x, y: l.y, etat: l.ici ? 'camp' : vers === undefined ? 'loin' : 'offert', sien: false, couleur: l.tenant?.couleur ?? null, gain: null, signes: [],
         bandes: l.ici ? [] : bandesDuLieu(s, monde, l, cat),
         dessous: l.ici ? t('ecran.voyage.ici') : depart && !depart.surLeChamp ? joursDits(depart.jours) : null,
       };

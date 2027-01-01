@@ -2,6 +2,7 @@
  * LES RÉFUGIÉS (MyEdO/game#7713) : les habitants qu'un pays en guerre chasse de chez eux, comptés dans la milice du lieu qui les abrite, par lieu
  * d'origine (`EtatDesPostes.refugies`) ; ils rentrent quand leur pays se relève. EERC 100 l.73 ; EERC 107 l.19-27
  */
+import { lieuxParDistance } from './mesureDesRoutes';
 import type { EtatDesPostes, Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
 import type { IdDeLieu } from '../lib/idDeLieu';
@@ -16,7 +17,6 @@ import { ecrireAuLieu, estEnferme } from './etatsDesLieux';
 import { ecrireLEffectif, factionDuTenant, hommesDuLieuEntier } from './garde';
 import { constaterAuLieu } from './humeurDesLieux';
 import { paysDuLieu } from './paysDuLieu';
-import { lieuxParDistance } from './mesureDesRoutes';
 import { designeLeLieu, placeById } from './worldMap';
 
 type EnJeu = Jeu & Partial<CatalogueDeLaPartie>;

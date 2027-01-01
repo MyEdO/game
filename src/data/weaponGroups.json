@@ -143,6 +143,7 @@
     "foundry": "twohanded",
     "icon": "objet/arme",
     "kind": "weapon",
+    "deuxMains": true,
     "combat": "melee",
     "rendu": {
       "id": "arme-blanche"
@@ -329,6 +330,7 @@
     "munitionsFoundry": "crossbow",
     "icon": "objet/arbalete",
     "kind": "weapon",
+    "nomDesMunitions": "Carreaux",
     "combat": "distance",
     "rendu": {
       "id": "arbalete"
@@ -371,6 +373,7 @@
     "munitionsFoundry": "bow",
     "icon": "action/tirer",
     "kind": "weapon",
+    "nomDesMunitions": "Flèches",
     "combat": "distance",
     "rendu": {
       "id": "arc"
@@ -395,6 +398,8 @@
     "munitionsFoundry": "entangling",
     "icon": "nautique/cordage",
     "kind": "weapon",
+    "sansMunition": true,
+    "poursuivante": true,
     "combat": "distance",
     "rendu": {
       "id": "entraves"
@@ -434,6 +439,7 @@
     "foundry": "explosives",
     "icon": "feu/explosif",
     "kind": "weapon",
+    "explosive": true,
     "combat": "distance",
     "rendu": {
       "id": "explosifs"
@@ -483,6 +489,7 @@
     "munitionsFoundry": "sling",
     "icon": "action/tirer",
     "kind": "weapon",
+    "nomDesMunitions": "Billes",
     "combat": "distance",
     "rendu": {
       "id": "fronde"
@@ -527,7 +534,7 @@
     },
     "metiers": [
       "charpentier",
-      "sulpteur-sur-bois"
+      "sculpteur-sur-bois"
     ]
   },
   {
@@ -1704,6 +1711,7 @@
     "label": "Munitions de siège",
     "icon": "objet/munition",
     "kind": "weapon",
+    "munitionDeSiege": true,
     "maison": "« Les Compétences Métier appropriées » (LDB 23 l.74) ne sont pas nommées : ce sont celles dont ces objets sont l’ouvrage.",
     "source": {
       "book": "aux-armes",
@@ -1722,6 +1730,7 @@
     "label": "Machine de guerre",
     "icon": "objet/canon",
     "kind": "weapon",
+    "meleeParLaForce": true,
     "combat": "distance",
     "maison": "« Les Compétences Métier appropriées » (LDB 23 l.74) ne sont pas nommées : ce sont celles dont ces objets sont l’ouvrage.",
     "source": {

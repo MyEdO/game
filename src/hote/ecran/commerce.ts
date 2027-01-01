@@ -1,7 +1,7 @@
 import { argentEnMots, formatMoney, catalogueDu, toBrass, renvoiDeLArticle, renvoyable, humanizeRefus } from '../../noyau/index';
 import type { Catalogue, Money, MarcheEnVue, Jeu } from '../../noyau/index';
 import { t } from '../../i18n';
-import type { Projection } from '../projection';
+import type { Projection } from '../formesDeLaProjection';
 import { apercuDuRenvoyable } from '../ficheDePnj';
 import { ligne, puce, boutonDeGeste, boutonDuNoyau, formulaireDuNoyau, puceDeBourse, saisieDeValeurs } from '../elements';
 import type { Element, Entite, Puce, Saisie } from '../elements';

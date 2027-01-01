@@ -17,7 +17,7 @@ import { seedBattleRng } from './battleRng';
 import { buildScene } from './mapSpec';
 import type { CharKey, Combatant, Difficulty } from '../engine/types';
 import type { WorldMap } from './worldMap';
-import { stacks } from '../engine/conditions';
+import { stacks } from '../engine/pionsDEtat';
 import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { avecLaPosition } from './compagnies';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';

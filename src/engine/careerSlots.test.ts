@@ -1,3 +1,4 @@
+import { talentMaxById } from './acquisitionTalents';
 import { elanFixe } from './elan.testkit';
 import { describe, it, expect } from 'vitest';
 import { Combatant } from './types';
@@ -10,7 +11,6 @@ import {
   designateSlot,
   designationsFor,
   freeSlotFor,
-  talentMaxById,
   refusDeLaPrise,
   heldArcaneDomains,
   arcaneDomainCap,
@@ -217,6 +217,11 @@ describe('un emplacement « (Au choix) » se désigne par une spécialisation (L
     expect(slotCovers(savoir, 'savoir', 'une-specialisation-creee', cat)).toBe(true);
     expect(slotCovers(savoir, 'savoir', 'Au choix', cat)).toBe(false);
   });
+  it('un emplacement à groupe est couvert par ses membres et par un texte libre, jamais par une spécialisation d’un autre genre ; LDB 08 l.140', () => {
+    const region = skillSlots(levelsForCareer('intendant', cat), 1, cat).find((s) => s.options.some((o) => o.optionId === 'savoir'))!;
+    expect(region.needsChoice).toBe(true);
+    expect(['reikland', 'une-region-inventee', 'histoire', 'region'].map((spec) => slotCovers(region, 'savoir', spec, cat))).toEqual([true, true, false, false]);
+  });
   it('un joker de Compétence au catalogue FERMÉ (`specsOpen` absent de l’entrée) n’est couvert que par son pool', () => {
     const cac = skillSlots(levelsForCareer('milicien', cat), 1, cat).find((s) => s.options.some((o) => o.optionId === 'corps-a-corps' && o.wildcard))!;
     expect(cac, 'Milicien N1 porte « Corps à corps (Au choix) »').toBeDefined();
@@ -374,7 +379,7 @@ describe('un emplacement « (Toutes) » couvre chaque spécialisation de son poo
     expect(savoir.entry).toBe('Savoir (Toutes)');
   });
   it('deux spécialisations distinctes sont l’une et l’autre de carrière', () => {
-    expect(inCareerStatus([savoir], {}, 'savoir', 'region', undefined, cat)).toBe('explicit');
+    expect(inCareerStatus([savoir], {}, 'savoir', 'reikland', undefined, cat)).toBe('explicit');
     expect(inCareerStatus([savoir], {}, 'savoir', 'remedes', undefined, cat)).toBe('explicit');
     const [une, autre] = wildcardSpecs(sens.options[0], 'talent', cat).slice(0, 2);
     expect(inCareerStatus([sens], {}, 'sens-aiguise', une, undefined, cat)).toBe('explicit');
@@ -394,7 +399,7 @@ describe('`slotCovers` et `wildcardSpecs` lisent le catalogue passé (#5256)', (
       { ...competence, id: 'cs-ouverte', label: 'Ouverte', specsOpen: true, specs: [{ id: 'cs-libellee', label: 'Libellée' }] },
       { ...competence, id: 'cs-source', label: 'À source', specsSource: 'weaponGroupsMelee' },
     ],
-    'talents.json': [{ id: 'cs-talent', type: 'talents', label: 'Talent', source, max: 1, test: null, specs: [{ id: 'cs-talent-neuve', label: 'Neuve' }] }],
+    'talents.json': [{ id: 'cs-talent', type: 'talents', label: 'Talent', source, max: 1, specs: [{ id: 'cs-talent-neuve', label: 'Neuve' }] }],
     'weaponGroups.json': [
       { id: 'cs-groupe-neuf', type: 'weaponGroups', label: 'Mêlée neuve', kind: 'weapon', combat: 'melee', rendu: { id: idDeFixture('rendu', 'arme-blanche') }, source },
       { id: 'cs-groupe-tir', type: 'weaponGroups', label: 'Tir', kind: 'weapon', combat: 'distance', rendu: { id: idDeFixture('rendu', 'arme-blanche') }, source },

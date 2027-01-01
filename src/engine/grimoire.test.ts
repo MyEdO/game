@@ -55,7 +55,7 @@ describe('casterTalents — extraction des specs', () => {
         passive: [{ op: 'grantTalent', talent: { id: 'affable', spec: 'feu' } }],
       }],
       'talents.json': [{
-        id: 'affable', type: 'talents', label: 'Talent de test', source, max: null, test: null,
+        id: 'affable', type: 'talents', label: 'Talent de test', source, max: null,
         combat: { castingKind: 'arcane' },
       }],
     });

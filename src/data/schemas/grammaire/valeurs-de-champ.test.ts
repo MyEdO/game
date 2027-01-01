@@ -13,71 +13,17 @@ import { describe, it, expect } from 'vitest';
 import { z } from 'zod';
 import { DEFS_DE_DOCUMENT } from '../validate';
 import { capaciteDeCombatSchema, domaineDuChaosSchema, hasWhatSchema } from './mecanique/conditions';
-import { OP_DEFS } from './mecanique/opsRecursives';
-import { descendre } from './descente';
-import { valeursDe } from './meta';
-import { IDS_PAR_ESPACE } from '../../_ids.generated';
 import { LIBELLES_DES_ICONES } from '../icons';
 import { LIBELLES_DES_COUCHES } from '../paysages';
 import { traitCapabilitiesSchema } from '../defs/creatures/traits';
-import { activityResolverSchema } from './issuesDActivite';
 import { capaciteDObjetSchema } from './valeurs/armes';
-import { GATES_D_ACTION, MODES_DE_CIBLAGE, PORTEES_D_INTENTION, RUNS_D_ACTION, SELECTEURS_D_ACTION } from '../defs/combat/actions';
-
-/** Les ids AUTHORÉS des deux racines, tels que `npm run gen` les relève — la référence qui dit d'un
- *  vocabulaire qu'il ÉNUMÈRE des entités plutôt qu'un univers de mots. */
-const IDS_CONNUS: ReadonlySet<string> = new Set(Object.values(IDS_PAR_ESPACE).flat());
-
-/** Les IDs des registres d’actions (#4056) et des résolveurs d’Activité gardent l’ordre de leurs options dans le schéma. */
-const VOCABULAIRES_DES_REGISTRES: ReadonlySet<string> = new Set(
-  [GATES_D_ACTION, SELECTEURS_D_ACTION, RUNS_D_ACTION, PORTEES_D_INTENTION, MODES_DE_CIBLAGE, activityResolverSchema.options].map((ids) => ids.join('|')),
-);
-
-/**
- * Un vocabulaire d'IDS ne se nomme JAMAIS : ses options sont les ids d'un dataset, dont le nom FR est
- * déjà porté par l'entrée référencée — le redéclarer en ferait une SECONDE vérité. Il se DÉRIVE (jamais
- * une liste tenue à la main) : toutes ses options sont des ids authorés (`IDS_PAR_ESPACE`,
- * émis par `npm run gen`), là où un vocabulaire de mots (`action`, `free`,
- * `charge`) n'en est aucun.
- */
-const estVocabulaireDIds = (options: readonly string[]): boolean => options.every((o) => IDS_CONNUS.has(o));
-
-/**
- * Compte de NŒUDS distincts (par identité) qui portent un vocabulaire : combien le NOMMENT, combien
- * restent MUETS. L'agrégation par OU d'origine BLANCHISSAIT les jumeaux : un seul nœud nommé suffisait
- * à déclarer le vocabulaire couvert, pendant que ses jumeaux `z.enum` rendaient un `select` ANONYME
- * qu'aucun stock ne suivait (mesuré #1694 : `physique|mentale`, 1 nommé pour 2 muets).
- */
-type CompteDeNoeuds = { nommes: number; muets: number };
-
-/** Vocabulaires ATTEINTS depuis des schémas donnés : clé = les options dans leur ordre. Jouable sur une
- *  COPIE du registre (contrôle positif), jamais seulement sur `DEFS_DE_DOCUMENT`. */
-function vocabulairesDe(schemas: readonly unknown[]): Map<string, CompteDeNoeuds> {
-  const vus = new Map<string, CompteDeNoeuds>();
-  descendre(schemas, ({ noeud, def }) => {
-    if (def.type !== 'enum') return;
-    const cle = Object.values(def.entries as Record<string, string>).join('|');
-    const compte = vus.get(cle) ?? { nommes: 0, muets: 0 };
-    if (valeursDe(noeud) !== undefined) compte.nommes += 1;
-    else compte.muets += 1;
-    vus.set(cle, compte);
-    return 'elaguer';
-  });
-  return vus;
-}
-
-/** Le registre des documents ET les payloads d'`OP_DEFS` : un payload d'op est lu par un raffinement de
- *  `gameOpSchema` (`grammaire/descente.ts › enfantsDe`), que la descente d'un document ne traverse pas. */
-const vocabulairesDuRegistre = (): Map<string, CompteDeNoeuds> =>
-  vocabulairesDe([...DEFS_DE_DOCUMENT.map((d) => d.schema), ...Object.values(OP_DEFS)]);
-
-/** Les vocabulaires qu'un `enumNomme` nomme DÉJÀ et qui gardent un jumeau MUET — doctrine
- *  « un enum = une const nommée au module qui le porte » (#1694). */
-const jumeauxMuets = (vocabulaires: Map<string, CompteDeNoeuds>): string[] =>
-  [...vocabulaires]
-    .filter(([, c]) => c.nommes >= 1 && c.muets > 0)
-    .map(([cle, c]) => `${cle} (${c.nommes} nommé(s), ${c.muets} muet(s))`)
-    .sort();
+import {
+  estVocabulaireDIds,
+  jumeauxMuets,
+  vocabulairesDe,
+  vocabulairesDuRegistre,
+  VOCABULAIRES_DES_REGISTRES,
+} from '../../../vocabulairesDeChamp.testkit';
 
 /** Les vocabulaires NOMMÉS, par leurs options — un par `enumNomme` atteint depuis le registre. */
 const NOMMES = [
@@ -179,7 +125,7 @@ const NOMMES = [
   // `refusDeLaDetteSchema` : ce qu'un débiteur refuse à son créancier. ADE3 07 l.23, l.29
   'interet|dette',
   // `effetDurableSchema` : les effets durables d'une op et d'une Condition `effetDurable`.
-  'dupe-aveugle|dupe-empetre|dupe-en-flammes|esprit-aneanti|esprit-brise|salete-affrontee|corruption-recente|vice-assouvi|en-manque|vice-au-grand-jour|acide-sur-l-armure|fievre-dessechante|accuse-de-sorcellerie|apparence-embellie|cri-bestial|bande-du-recherche|bourse-pleine|offrande-a-la-nature|bourse-vide|bete-en-fuite|animal-souffrant|battue|cape-enduite|bourbier-d-abattement|camp-menace|debout-sur-sa-pierre-de-serment|chasseur-aux-trousses|demangeaison-attenuee|distrait|cecite-divine|devotion-a-prouver|endolori|marque-du-mutin|travail-bacle|domaine-tire|sang-frais|gros-bras|receleur-indique|venin-qui-endort|vents-defavorables-ignores|mauvaise-humeur|menace-sur-la-route|nuits-hantees|poison-persistant|membres-geles|paumes-violettes|paleur-cadaverique|poudre-de-veine|reputation-entachee|reputation-redoree|souille|membre-de-guilde|sang-bouillant|indice-geologie|indice-savoir-local|indice-ragot|indice-seconde-vue|indice-temps|parmi-les-esprits|parle-aux-betes|ordre-a-vue|parle-aux-oiseaux|parle-aux-morts|parle-a-la-nature|toutes-les-langues|bonne-impression|bonnes-adresses|medisances|vole-sur-la-route|recommandation|gratitude-promise|souvenir-efface|style-de-combat|ferveur-rituelle|fureur-rituelle|songes-corrupteurs|purulence|sens-exacerbes|voile-d-ombre|masque-enchante|sceptre-qui-se-recharge|test-compromis|vie-de-crime|art-de-la-troupe|depart-ivre-mort|marchandage-d-office|lettre-de-l-edition|tente-par-un-appat|obsession-1|obsession-2|obsession-3|obsession-4|sans-ambition-courte|hors-de-son-corps|sans-trace|foule-acquise|oreille-d-une-foule|haine-redoublee|coup-furieux|localisation-frappee|frenesie-tenace|pieges-reperes|chair-de-troll|nuage-embrase|penitence-due|excommunie|chasse-par-son-dieu|hurlement-de-la-bete-surmonte|bave-gluante|champichaman|morsure-du-crane-pourpre|pris-de-panique|objets-magiques-reveles|releve-des-morts|egare-dans-un-mirage|mene-dans-un-mirage|egare-hors-des-routes|etape-cartographiee|route-eclairee|voyage-planifie|offrande-de-vaul|meditation-des-cadai|esprit-domine-le-corps|sanctuaire-ouvert|veille-des-flammes|oeil-de-la-tempete|sanctuaire-de-l-esprit|etude-de-hoeth|etude-recente|envoute|sourd-au-chant|sagesse-de-hoeth|brumes-tournoyantes|brume-effrayante|cadence-ecoutee|cadence-remarquee|augure-morrslieb|augure-morrslieb-inverse|augure-morr|augure-morr-inverse|augure-ulric|augure-ulric-inverse|augure-la-tour|augure-la-tour-inverse|augure-sigmar|augure-sigmar-inverse|augure-le-marteau-legendaire|augure-le-marteau-legendaire-inverse|augure-verena|augure-verena-inverse|augure-blitzbeil|augure-blitzbeil-inverse|augure-le-donjon|augure-le-donjon-inverse|augure-le-demon|augure-le-demon-inverse|pret|brule-par-la-pluie-toxique|fige-dans-sa-fourrure|yeux-pleins-de-cendres|expose-par-un-vetement-souille|stigmates-du-rat-cornu|beni-par-le-rat-cornu|tout-a-son-affaire|tournoiement-du-fanatique|reserve-d-eau-de-mer|malediction-decryptee|ennemis-ligues|bravoure-usurpee|lame-coincee|lame-arrachee|vacarme-maudit|puanteur-maudite|brulure-acide|blessee-au-service|exposition-froid|exposition-chaleur|grosses-gouttes|alopecie|zones-degarnies|changement-de-voix|changement-haut-en-couleur|goitre|verrues|mycose|voix-rauque|hallucinations|odeur-de-soufre|chevelure-abondante|cheveux-dans-la-bouche|pouvoir-concentre|fascination-du-chaos|cicatrices-qui-demangent|cicatrices-apaisees|crainte-des-morts-vivants',
+  'dupe-aveugle|dupe-empetre|dupe-en-flammes|animal-souffrant|esprit-aneanti|esprit-brise|salete-affrontee|corruption-recente|repere-au-bruit|vice-assouvi|en-manque|vice-au-grand-jour|acide-sur-l-armure|fievre-dessechante|accuse-de-sorcellerie|apparence-embellie|cri-bestial|bande-du-recherche|bourse-pleine|offrande-a-la-nature|bourse-vide|bete-en-fuite|animal-souffrant|battue|cape-enduite|bourbier-d-abattement|camp-menace|debout-sur-sa-pierre-de-serment|chasseur-aux-trousses|demangeaison-attenuee|distrait|cecite-divine|devotion-a-prouver|endolori|marque-du-mutin|travail-bacle|domaine-tire|sang-frais|gros-bras|receleur-indique|venin-qui-endort|vents-defavorables-ignores|mauvaise-humeur|menace-sur-la-route|nuits-hantees|poison-persistant|membres-geles|paumes-violettes|paleur-cadaverique|poudre-de-veine|reputation-entachee|reputation-redoree|souille|membre-de-guilde|sang-bouillant|indice-geologie|indice-savoir-local|indice-ragot|indice-seconde-vue|indice-temps|parmi-les-esprits|parle-aux-betes|ordre-a-vue|parle-aux-oiseaux|parle-aux-morts|parle-a-la-nature|toutes-les-langues|bonne-impression|bonnes-adresses|medisances|vole-sur-la-route|recommandation|gratitude-promise|souvenir-efface|style-de-combat|ferveur-rituelle|fureur-rituelle|songes-corrupteurs|purulence|sens-exacerbes|voile-d-ombre|masque-enchante|sceptre-qui-se-recharge|test-compromis|vie-de-crime|art-de-la-troupe|depart-ivre-mort|marchandage-d-office|lettre-de-l-edition|tente-par-un-appat|obsession-1|obsession-2|obsession-3|obsession-4|sans-ambition-courte|hors-de-son-corps|sans-trace|foule-acquise|oreille-d-une-foule|haine-redoublee|coup-furieux|localisation-frappee|frenesie-tenace|pieges-reperes|chair-de-troll|nuage-embrase|penitence-due|excommunie|chasse-par-son-dieu|hurlement-de-la-bete-surmonte|bave-gluante|champichaman|morsure-du-crane-pourpre|pris-de-panique|objets-magiques-reveles|releve-des-morts|egare-dans-un-mirage|mene-dans-un-mirage|egare-hors-des-routes|etape-cartographiee|route-eclairee|voyage-planifie|offrande-de-vaul|meditation-des-cadai|esprit-domine-le-corps|sanctuaire-ouvert|veille-des-flammes|oeil-de-la-tempete|sanctuaire-de-l-esprit|etude-de-hoeth|etude-recente|envoute|sourd-au-chant|sagesse-de-hoeth|dans-le-miasme|brumes-tournoyantes|brume-effrayante|cadence-ecoutee|cadence-remarquee|augure-morrslieb|augure-morrslieb-inverse|augure-morr|augure-morr-inverse|augure-ulric|augure-ulric-inverse|augure-la-tour|augure-la-tour-inverse|augure-sigmar|augure-sigmar-inverse|augure-le-marteau-legendaire|augure-le-marteau-legendaire-inverse|augure-verena|augure-verena-inverse|augure-blitzbeil|augure-blitzbeil-inverse|augure-le-donjon|augure-le-donjon-inverse|augure-le-demon|augure-le-demon-inverse|pret|brule-par-la-pluie-toxique|fige-dans-sa-fourrure|yeux-pleins-de-cendres|expose-par-un-vetement-souille|stigmates-du-rat-cornu|beni-par-le-rat-cornu|tout-a-son-affaire|tourne-autour|coups-retenus|tournoiement-du-fanatique|reserve-d-eau-de-mer|tapi|influence-du-lieu|asperge-d-alcool|aux-gages|fumee-avalee|affaires-saisies|malediction-decryptee|ennemis-ligues|bravoure-usurpee|lame-coincee|lame-arrachee|vacarme-maudit|puanteur-maudite|brulure-acide|blessee-au-service|exposition-froid|exposition-chaleur|grosses-gouttes|alopecie|zones-degarnies|changement-de-voix|changement-haut-en-couleur|goitre|verrues|mycose|voix-rauque|hallucinations|odeur-de-soufre|chevelure-abondante|cheveux-dans-la-bouche|pouvoir-concentre|fascination-du-chaos|cicatrices-qui-demangent|cicatrices-apaisees|crainte-des-morts-vivants|potion-de-force|meneurs-debout|puissance-de-l-idole|vision-des-morts',
   // `offreDEtablissementSchema.negoce` (#5480) : le sens du Marchandage d'une offre.
   'accords|mariages',
   'achat|vente',
@@ -211,6 +157,8 @@ const NOMMES = [
   'personne|auteur|lesDeux',
   // Condition `regarde.qui`. RM 48 l.299
   'adversaire',
+  // Qui s'oppose à la Discrétion de qui se cache en combat (`opposed.face`). LDB 13 l.53
+  'adversaires',
   // Condition `effetDurable.who` : la personne à qui l'on parle.
   'interlocuteur',
   // `rollTable.memoriser` (#5277, #6925) : la rangée tirée comme Destinée ou comme Marque arcanique du héros. VDM 10 l.239
@@ -228,7 +176,7 @@ const NOMMES = [
   'feu-proche|volcan-actif|ville-en-flammes|charnier|lieu-de-massacre|lieu-sans-mort|eau-abondante|milieu-sec|mois-sommerzeit|mois-vorgeheim|mois-ulriczeit|mois-vorhexen|tour|colline-elevee|sommet-de-montagne|en-vol|voyage-vers-equateur|metaux-abondants|temps-orageux|temps-brumeux|temps-ensoleille|brise-legere|ville|cite|pleine-nature|region-reculee|middenheim|assistance-chantee',
   'feu|flammeche|lueur',
   // `visuelDeMarqueSchema` (#5808, #5876) : la marque d'une entité qui dure, visuels de lumière compris (`grammaire/marque.ts`).
-  'feu|flammeche|lueur|etoiles|sommeil|effroi|sursaut|voile|bourdonnement|liens|souffle-court|saignement|bulles|rage|mire|garde|concentration',
+  'feu|flammeche|lueur|etoiles|sommeil|effroi|deroute|sursaut|voile|bourdonnement|liens|souffle-court|saignement|bulles|rage|mire|garde|concentration',
   'finDuTour|prochaineIncantation',
   // `windModifiers[].tests` (#3614) : les Tests qu'un modificateur de Vent porte (VDM 22-70).
   'incantation|focalisation|seconde-vue',
@@ -243,6 +191,8 @@ const NOMMES = [
   // `drLuSchema` (#5363, #6288) : le DR que lit une échelle « par +N DR » ou un palier. LRCC 23 l.235 ; LDB 47 l.17 ; CRB 070 l.77
   'incantation|lanceur',
   'incantation|option',
+  // `tavernGames.phases.drBonus` : le DR s'ajoute de la valeur de Mouvement du joueur.
+  'mouvement',
   // `coutDuGesteOffertSchema` : la part du tour d'un geste offert, hors l'Action. LDB 13 l.106
   'mouvement|gratuit',
   // Les réglages d'incantation de `regles.json` (#7377). LDB 46 ; VDM 10 ; CRB 070
@@ -268,6 +218,7 @@ const NOMMES = [
   'cimier|embleme',
   // `partieDuTroncSchema` (#6485) : la partie du tronc que redessine la coupe d'une pièce de la garde-robe à une allure (`allures{}.dessins`).
   'dos|ceintureDroite|ceintureGauche',
+  'dos|bandouliere',
   'dos|torse|jambes|epaules',
   // `partieDuCorpsSchema` (#6455) : la partie du corps que couvre chaque dessin d'une pièce de la garde-robe (`dessins`).
   'dos|torse|jambes|epaules|tete|main|monture',
@@ -340,6 +291,7 @@ const NOMMES = [
   'blessures|degats',
   'doigts|main|orteils|pied|dents|parole|nez|yeux|oreilles|cicatrice',
   'main|bras',
+  'pied',
   'pied|jambe',
   'appuis|appuisIndispensables|priseDouble|parole|menace|attrait',
   // `regles.allure` (#6790) : l'allure du Mouvement du tour. CRB 035 l.9
@@ -356,6 +308,7 @@ const NOMMES = [
   'base|avancee',
   // `givePossessionSchema.nature` (`effets.ts`) : la nature de la possession donnée, MDG 74 l.13 ; Lustria 88 l.33.
   'bete|serviteur|vehicule|navire',
+  'bete|vehicule-terrestre|navire|engin',
   'blessures|traumatisme|chirurgie|reeducation|infection|maladie|incision|aideMedicale',
   // `modificateur` (`reglesOptionnelles.ts`) : la lecture signée d'une règle chiffrée, bonus tel quel, malus en négatif.
   'bonus|malus',
@@ -475,11 +428,12 @@ const NOMMES = [
   'toujours|competenceAvancee',
   // `testType` d'un `skillDRBonus` : tous les Tests d'équipage (MDG 74 l.58, l.69).
   'tous',
-  'tous|unSuffit|pourSoi|compter|premierEchec',
+  'tous|unSuffit|pourSoi|compter|premierEchec|lePlusFaible',
   'tous|un|unOuChargement|attelageCompris',
   'intermedeOuTrahison|prochainRegain',
   'intermediaire|complexe|difficile|tresDifficile',
   'interruption|corruption',
+  'lacherLArme|fuir',
   'lame1m|escrime|lourde2m|hampe|lance_cav|fleau|parade|poings|arc|arbalete|arme_feu|fronde|jet|entraves|explosif|cornes',
   // `depuisSchema` (`dispersion.ts`) : l'origine du décalage d'une rangée de Dispersion, LDB 14 l.140-149.
   'lanceur|cible',
@@ -558,6 +512,7 @@ const NOMMES = [
   'humanoide|quadrupede|oiseau|serpent|araignee|centaure|tentacules|bipede|apode',
   // `jets` d'une table d'Incident de Tir (`grammaire/incidentDeTir.ts`) : les jets qui la tirent. DPG 27 l.11
   'pairs|doubles',
+  'palissade|rempart',
   // `amateurSchema` : la contrepartie d'un Test de Sociabilité qu'une fiche déclare (ACE 93 l.60-62).
   'amateurDArt|amateurDeTheatre',
   // `phenomene.voisin.sens` (#6925) : la pierre gardienne d'amont ou d'aval. VDM 12 l.68
@@ -633,7 +588,7 @@ const NOMMES = [
   'cloture|aventure|durable',
   'investisseurs',
   'invisible|illusion|fumee|vapeurMagique|tenebres',
-  'invisible|leurre|ordinaire|sansTache|secret',
+  'invisible|tapi|leurre|ordinaire|sansTache|secret',
   // `sourceInventee.jusqua`, `deLEntreprise.base` (#5481) : la borne d'une Source inventée et la base d'un prix lu sur
   // l'Entreprise ou l'établissement du héros (ADE3 10 l.31 ; ADE3 17 l.37 ; DSLF 060 l.15).
   'cloture|aventure',
@@ -712,6 +667,7 @@ const NOMMES = [
   'plusProche|lanceur|objet|point',
   // `armourBypassCategorieSchema` (`grammaire/valeurs/armure.ts`) : l'armure qu'une frappe ignore.
   'all|metal|nonMagic|nonMetal|magic|pointsFaibles',
+  'all|movement|deuxMains',
   // `matiereDArmureSchema` (#1463) : la matière d'une armure, Groupe d'une pièce (`weaponGroups.matiere`) et Trait Armure posé.
   'metal|leather|chaos|peau',
   // `coucheDArmureSchema` (#7468) : la couche d'une armure portée (`weaponGroups.rangDePort`, `weaponGroups.dessousAdmis`).
@@ -724,7 +680,7 @@ const NOMMES = [
   'eau/marais|eau/recif|eau/lac|eau/mer|eau/fleuve|relief/montagne|relief/colline|vegetation/sapin|vegetation/feuillu|vegetation/jungle|vegetation/bois-mort|ville/bati|ville/bati-de-bois|ville/place|ville/jardin|ville/arbres|ville/champs|ville/corbeaux|ville/bati-brule|ville/bati-de-cendre|ville/gravats|ville/monument|ville/terre-nue|ville/pave-de-cendre|ville/malepierre|ville/malepierre-vive|ville/eclats-de-malepierre|ville/brume-de-malepierre',
   'eau/riviere|ville/rue|ville/rempart|ville/chemin-de-ronde|ville/palissade|ville/pont|ville/quai|ville/rue-de-cendre|ville/lueur-de-malepierre|ville/veine-de-malepierre',
   'eau/marais|eau/recif|eau/lac|eau/mer|eau/fleuve|eau/riviere|relief/montagne|relief/colline|vegetation/sapin|vegetation/feuillu|vegetation/jungle|vegetation/bois-mort|ville/bati|ville/bati-de-bois|ville/place|ville/jardin|ville/arbres|ville/champs|ville/rue|ville/rempart|ville/chemin-de-ronde|ville/palissade|ville/pont|ville/quai|ville/corbeaux|ville/bati-brule|ville/bati-de-cendre|ville/gravats|ville/monument|ville/terre-nue|ville/pave-de-cendre|ville/rue-de-cendre|ville/malepierre|ville/malepierre-vive|ville/lueur-de-malepierre|ville/veine-de-malepierre|ville/eclats-de-malepierre|ville/brume-de-malepierre',
-  'eclair-de-bouche|canalisation|etincelles|poussiere|explosion|eclat-magique|halo|gerbe-de-flammes|nuage|onde|nappe-de-flammes|entaille|sillage|choc|foudre|eblouissement|poussiere-d-or|brume-rampante|griffes-d-ambre|ronces|suaires|bourbier|crocs-du-sol|dechirure|fureur|effroi|griffures|machoires|balayage|encorne|fouet|claquement|givre|petrification|secousse|dissipation',
+  'eclair-de-bouche|canalisation|etincelles|poussiere|explosion|eclat-magique|halo|gerbe-de-flammes|nuage|onde|nappe-de-flammes|entaille|perforation|sillage|choc|foudre|eblouissement|poussiere-d-or|brume-rampante|griffes-d-ambre|poing-de-la-waaagh|ronces|suaires|bourbier|crocs-du-sol|dechirure|fureur|harangue|effroi|deroute|griffures|machoires|balayage|encorne|fouet|claquement|givre|petrification|secousse|regain|dissipation',
   'poussiere-de-course|elan-de-charge|glissade',
   // `deitySkillPickSchema` (#1653) : les Compétences du dieu que frappe `deitySkillMod`, dialecte miscast compris.
   'all|random',
@@ -732,6 +688,7 @@ const NOMMES = [
   'fourreau|sac',
   // `faceDAreteSchema` (#700) : la face d'une arête d'où se découvre une porte secrète (`WallSeg.secret.face`).
   'portee|duree',
+  'porteur|derriere',
   'porteuse|voisine|les-deux',
   // `specsSourceDObjetSchema` : le registre que désigne la spécialisation d'un objet (`trappings.specsSource`). VDM 75 l.255 ; LDB 69 l.5-30 ; ADE II 21 l.466 ; ZI 46 l.25
   'arcaneDomains|sorts|potions|remedes|poisons|metiers|lieuxDeLaCarte|creaturesVisees|creatures|difficulties',
@@ -810,11 +767,12 @@ const NOMMES = [
   // `exigenceDeSortieSchema` : ce qu'une sortie d'État demande. EDOC 043 l.45-47
   'sourceALArret|lameAPortee',
   // `cibleDeFeuilleSchema` (#3606 M2e) : la cible d'une feuille `ops` nommée par une chaîne ; `porteurs`, Lustria 87 l.51.
-  'groupe|porteurs|heros|navire|membreAuHasard|participants|compagnonsTemoins|ciblesDuSort|target|caster',
+  'groupe|porteurs|heros|navire|membreAuHasard|combattants|combattantAuHasard|participants|compagnonsTemoins|ciblesDuSort|target|caster',
   // `payeurSchema` (`grammaire/mecanique/valeursDOp.ts`, #5468) : qui paie un prix.
   'groupe|heros|compagnie',
   // `campSchema` (#5210) : les camps d'une rencontre.
   'groupe|ennemis|camp-3|camp-4|camp-5|camp-6',
+  'groupe|ennemis|camp-3|camp-4|camp-5|camp-6|neutre',
   // `capaciteDeTraitSchema` (#4056) : une capacité de Trait, nommée par le libellé de son champ (`traits.suppressesCapabilities`).
   Object.keys(traitCapabilitiesSchema.shape).join('|'),
   // `capaciteDObjetSchema` (#4056) : une capacité d'objet, nommée par le libellé de son champ (`skills.tool.capability`).
@@ -953,12 +911,10 @@ const VOCABULAIRES_SANS_LIBELLES: string[] = [
   'action|mouvement|gratuit|aucun',
   'allyTestMod|firstRoundBonus|planningBonus',
   'all|blackpowder',
-  'all|movement',
   'armyMight',
   'arriere|cote|contraire',
   'auberge|maison|camp',
   'aucun|retard|quart-de-tour|demi-tour',
-  'bete|vehicule-terrestre|navire|engin',
   'bout-portant|courte|moyenne|longue|extreme',
   'brasPrincipal|random',
   'classe|relais|compagnie|peage|patrouille',

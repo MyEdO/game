@@ -19,12 +19,13 @@ import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { idDObjet } from '../data/schemas/catalogue/objets';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { catalogueDuJeu5e, ditParLeGeste, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { heroFaceAUnEnnemi } from './combatDeTest.testkit';
 import { gestesDeLObjet } from './gestesDeLObjet';
 import { touchActors } from './combatOrParty';
 import { idDuTest } from './testDeScene.testkit';
+import { poserLInventaire } from '../engine/items/pose';
 
 const source = { book: 'core-rulebook-5e', page: 183 } as const;
 type Objet = NonNullable<LivreDeTest['trappings.json']>[number];
@@ -111,7 +112,7 @@ const administrer = (banc: Banc, uid: string, roll: number) => {
 
 describe('estUnPoison : un Test à menace de poison, au boire, sur la lame ou différé', () => {
   it('retient le poison bu et l’enduit d’arme, jamais un autre consommable ni le solvant', () => {
-    expect([POISON, LENT, ENDUIT, SOMNIFERE, EAU, SOLVANT].map((id) => estUnPoison(resoudre(id)))).toEqual([true, true, true, true, false, false]);
+    expect([POISON, LENT, ENDUIT, SOMNIFERE, EAU, SOLVANT].map((id) => estUnPoison(resoudre(id), resoudre))).toEqual([true, true, true, true, false, false]);
   });
   it('le solvant attend son poison jusqu’à ce qu’une dose le spécialise', () => {
     expect([porte(SOLVANT, 's'), antidoteDe(POISON), porte(POISON, 'p')].map((i) => attendUnPoison(i, resoudre))).toEqual([true, false, false]);
@@ -236,7 +237,7 @@ describe('les voies du Test de l’antidote, chacune à sa Difficulté (CRB 040 
     const banc = ouvrirLeBanc({ catalogue: CAT });
     const { H } = heroFaceAUnEnnemi(banc, testScene());
     H.skills = heros().skills;
-    H.items = [antidoteDe(POISON)];
+    poserLInventaire(H, [antidoteDe(POISON)]);
     applyOps(H, [MALUS], { idNeuf: idsDeTest, auteurId: null, label: POISON, source: { kind: 'objet', id: POISON }, defaultUntilTime: 99_999, now: 0, catalogue: CAT });
     banc.setState(touchActors(banc.getState()));
     const soigne = () => banc.getState().battle!.combatants.find((x) => x.id === H.id)!;

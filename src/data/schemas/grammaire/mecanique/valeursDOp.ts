@@ -1,26 +1,24 @@
+import { facteurDeLaJaugeSchema, controleDuFacteurDeJauge } from '../jauge';
 import { ARG_TEMPLATE, INDICE_TEMPLATE } from '../../../../engine/indiceDeLInstance';
 import { CHAMP_DU_DR } from '../../../../engine/formule';
-import { nommerChamps, nommerNoeud, metaDesChamps, variante } from '../meta';
-import type { MetaDesChamps } from '../meta';
+import { nommerChamps, nommerNoeud, metaDesChamps, variante, type MetaDesChamps } from '../meta';
 import { z } from 'zod';
 import { estObjet } from '../../../../lib/objet.mjs';
 import { effetDurableSchema, familleDEnginSchema, tablesDeCiblesSchema, chaosAlignSchema, issueDuTestSchema, enumNomme } from '../valeurs/enums';
+import type { TableDeCibles } from '../valeurs/enums';
 import { armourBypassCategorieSchema, matiereDObjetSchema, matiereViseeSchema } from '../valeurs/armure';
 import { objetDonneSchema } from '../valeurs/objets';
 import { sexeSchema } from '../valeurs/apparence';
 import { charKeySchema } from '../valeurs/profil';
 import { momentDeLUsageSchema } from '../valeurs/carriere';
 import { difficultySchema } from '../valeurs/difficulte';
-import { effetSigneSchema } from '../valeurs/des';
 import { sinPointsSchema, formulaSchema, formuleNommee, formuleLieeSchema, formuleAuDRSchema, formuleSansTirageSchema } from '../valeurs/formules';
 import { ouReserve, drLuSchema, perSLSchema } from '../valeurs/plages';
-import type { TableDeCibles } from '../valeurs/enums';
 import { tenantDeFactionSchema } from '../faction';
-import { facteurDeLaJaugeSchema, controleDuFacteurDeJauge } from '../jauge';
 import { listeSansCle } from '../liste-sans-cle';
 import { marquerProduit } from '../interne/produits';
-import { collectionDuCatalogue, entreeDe } from '../../catalogue/catalogue';
-import type { Catalogue } from '../../catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe, type Catalogue } from '../../catalogue/catalogue';
+import { rangeesDeCritiqueDeCoque } from '../../catalogue/shipCriticals';
 import { sourcesDuCatalogue } from '../../../../engine/croissances';
 import { aUneHorloge, messageRecurrenceHorloge } from '../../../../engine/ops/contexte';
 import { opDemandeUnDe } from '../../../../engine/faitsDOp';
@@ -28,8 +26,9 @@ import { estOpQuiForge } from '../../../../engine/famillesDOps';
 import { NARRATIVE_MARKERS } from '../../../../engine/marqueursNarratifs';
 import { opsRetenues } from '../../../../engine/flowCore';
 import type { lireLesCiblesPsy } from '../reference';
-import { affinerAvecCatalogues, idDe, messageDeFormes, raffinementDeCatalogue, ref, refs, refOuSpec, tirageSurTable } from '../ref';
-import type { RegimeDePorteur, TypeEntite } from '../ref';
+import { idDe, ref, refOuSpec, refs, type RegimeDePorteur, type TypeEntite } from '../ref';
+import { affinerAvecCatalogues, raffinementDeCatalogue } from '../raffinement';
+import { tirageSurTable } from '../formes';
 import { CHAMPS_D_ECHEANCE, ECHEANCE_UNIQUE, META_D_ECHEANCE, metaDuModDeMouvement, uneSeuleEcheance } from '../modsDuPorteur';
 import { CIBLE_D_APPARTENANCE } from '../sousListes';
 import { PERSONNAGES_DE_LA_SCENE } from '../../defs-scenes/communs';
@@ -44,7 +43,7 @@ export const groupeDeLEffetSchema = ref(ouReserve(idDe('groupe', undefined, { nu
 export const META_DU_GROUPE_DE_L_EFFET = { label: 'Groupe que l’effet désigne', texte: { regime: 'technique' } } as const;
 export const REGIMES_DES_LISTES = new WeakMap<object, RegimeDeListe>();
 
-/** Le régime d'une liste d'ops, `undefined` hors de `passifsDe` et `executeesDe`. */
+/** Le régime d'une liste d'ops, `undefined` hors de `passifsDe` et `executeesDe`. @internal */
 export function regimeDeListe(noeud: unknown): RegimeDeListe | undefined {
   return typeof noeud === 'object' && noeud !== null ? REGIMES_DES_LISTES.get(noeud) : undefined;
 }
@@ -55,7 +54,7 @@ export const armourBypassSchema = z.union([z.number(), armourBypassCategorieSche
 export const paNonMetalliquesSchema = variante('Points non métalliques', nommerChamps(z.strictObject({ nonMetal: z.number().int().min(1) }), { nonMetal: { label: 'points de PA non métalliques' } }));
 export type ArmourBypass = z.infer<typeof armourBypassSchema> | z.infer<typeof paNonMetalliquesSchema>;
 
-/** `StageOutcome` (`src/engine/activities.ts`) : l'issue d'étape d'une Activité de voyage. EDOC 053 l.15-54 ;
+/** `StageOutcome` (`src/engine/equipageDEtape.ts`) : l'issue d'étape d'une Activité de voyage. EDOC 053 l.15-54 ;
  *  Lustria 83 l.72 ; DSLF 118 l.11, l.23 ; DSLF 119 l.33, l.39 */
 export const stageOutcomeSchema = enumNomme({
   suppressExposure: 'le groupe dispensé d’Exposition', gatherInfo: 'une rumeur recueillie', noSurprise: 'le groupe aux aguets', mapMade: 'une carte établie',
@@ -83,7 +82,7 @@ const METAS_DU_COUT = { en: { label: 'en' }, points: { label: 'points' } };
 /** Coût d'un nœud `choix`, que son décideur paie de l'Avantage de son camp, de sa Chance, de sa Détermination ou de son Destin. LDB 14 l.217 ; LDB 17 ; EDOC 103 l.78, EDOC 104 l.39 */
 export const coutChiffreSchema = nommerChamps(z.strictObject({ en: reserveDuChoixSchema, points: z.number() }), METAS_DU_COUT);
 export type CoutChiffre = z.output<typeof coutChiffreSchema>;
-/** Le même en donnée d'auteur, ses points pouvant être l'Indice de l'instance porteuse (`avecLArgument`, `engine/flowCore.ts`). */
+/** Le même en donnée d'auteur, ses points pouvant être l'Indice de l'instance porteuse (`avecLArgument`, `engine/marcheDuFlux.ts`). */
 export const coutDuChoixSchema = nommerChamps(z.strictObject({ en: reserveDuChoixSchema, points: ouReserve(coutChiffreSchema.shape.points, INDICE_TEMPLATE) }), METAS_DU_COUT);
 export type CoutDuChoix = z.output<typeof coutDuChoixSchema>;
 /** Prix d'une manœuvre ou du tir d'une pièce, pris à la réserve du véhicule. EW 16 l.17-31 ; EW 19 l.7 */
@@ -143,6 +142,10 @@ export function refusDeLaPoseDEtat(v: Readonly<Record<string, unknown>> & { id: 
       if (v[champ] == null) continue;
       ctx.addIssue({ code: 'custom', path: [champ], message: `État « ${id} » : « finDeRencontre » est une durée, EXCLUSIVE de « ${champ} ».` });
     }
+  }
+  if (v.jusquALaFinDuProchainTour === true) {
+    if (v.carried !== true) ctx.addIssue({ code: 'custom', path: ['jusquALaFinDuProchainTour'], message: `État « ${id} » : « jusquALaFinDuProchainTour » est l’échéance d’un État « carried ».` });
+    if (!uneSeuleEcheance(v as Parameters<typeof uneSeuleEcheance>[0])) ctx.addIssue({ code: 'custom', ...ECHEANCE_UNIQUE });
   }
   if (v.carried === true) {
     for (const champ of CHAMPS_EXCLUS_DE_CARRIED) {
@@ -237,25 +240,21 @@ export const cibleObjetSchema = nommerChamps(z.strictObject({
   nature: natureDObjetSchema.optional(),
   matiere: matiereViseeSchema.optional(),
   magique: z.boolean().optional(),
-  enEtat: ref('etatDObjet').optional(),
-  sousEffet: effetDurableSchema.optional(),
+  enEtat: ref('etatDObjet').optional(), sousEffet: effetDurableSchema.optional(),
   deValeur: z.literal(true).optional(),
   encMax: formuleAuDRSchema.optional(),
   unePartie: z.literal(true).optional(),
   count: enumNomme({ tous: 'tous' }).optional(),
-  sol: z.literal(true).optional(),
-  decor: z.literal(true).optional(),
+  sol: z.literal(true).optional(), decor: z.literal(true).optional(),
   groupe: ref('weaponGroup').optional(),
   facultatif: z.literal(true).optional(),
 }), {
-  dans: { label: 'Où' },
-  nature: { label: 'Nature' },
+  dans: { label: 'Où' }, nature: { label: 'Nature' },
   deValeur: { label: 'De valeur', hint: 'Seulement ce qui a un prix' },
   count: { label: 'Nombre', hint: 'Vide : un seul, au choix du lanceur' },
   matiere: { label: 'Matière' },
   magique: { label: 'Magique', hint: 'Oui : les objets magiques seuls ; non : jamais un objet magique ; vide : les deux' },
-  enEtat: { label: 'Dans l’état' },
-  sousEffet: { label: 'Sous l’effet durable' },
+  enEtat: { label: 'Dans l’état' }, sousEffet: { label: 'Sous l’effet durable' },
   encMax: { label: 'Encombrement maximal' },
   unePartie: { label: 'Une seule partie du corps', hint: 'Une armure visée ne couvre qu’une partie du corps' },
   sol: { label: 'Au sol aussi', hint: 'Le lanceur qui se prend pour cible vise aussi un objet posé au sol, à portée' },
@@ -286,23 +285,23 @@ export const quantiteDuTestSchema = nommerChamps(z.strictObject({ aLaReussite: z
   parDR: { label: 'Par DR', hint: 'La part que chaque DR accorde' },
 });
 
+/** La nuit au camp : la Difficulté de son Test selon la rudesse du temps, `clement` absent la laissant à la table, et, au
+ *  camp d'un seul lieu pour tous, les campeurs sans matériel que le Test compense. LDB 09 l.552 ; CRB 030 l.31 */
+export const campSchema = nommerChamps(z.strictObject({
+  difficulties: nommerChamps(z.strictObject({ clement: difficultySchema.optional(), difficile: difficultySchema, extreme: difficultySchema }), {
+    clement: { label: 'Temps clément', hint: 'Absent : la règle optionnelle « Camp : Difficulté du Test de Survie en extérieur »' },
+    difficile: { label: 'Temps difficile' },
+    extreme: { label: 'Temps extrême' },
+  }),
+  materielCompense: quantiteDuTestSchema.optional(),
+}), {
+  difficulties: { label: 'Difficulté', hint: 'La Difficulté du Test de Survie en extérieur selon la rudesse du temps' },
+  materielCompense: { label: 'Matériel compensé', hint: 'Un seul Test trouve l’abri de tous, et compense à tant de campeurs la tente ou le sac de couchage qui leur manque ; vide : chaque campeur fait son Test, qui abrite et nourrit une personne par DR' },
+});
+
 /** Le terrain d'un `testMod` que nomme l'argument de l'instance du Trait. CRB 115 l.292 */
 export const terrainDeLArgument = nommerChamps(z.strictObject({ choix: z.literal(true) }), {
   choix: { label: 'terrain de l’argument' },
-});
-
-/** La distance d'un saut au Mouvement : le Mouvement en mètres à la réussite, `parDR` au-delà, jusqu'à `plafond` fois le
- *  Mouvement ; et les Mouvements qui changent sa Difficulté d'un cran. CRB 032 l.23, l.39 */
-export const sautAuMouvementSchema = nommerChamps(z.strictObject({
-  parDR: perSLSchema,
-  plafond: z.number().int().min(1),
-  plusDurJusqua: z.number().int().nonnegative(),
-  plusFacileDes: z.number().int().positive(),
-}), {
-  parDR: { label: 'Par DR', hint: 'Les mètres que chaque DR ajoute au Mouvement' },
-  plafond: { label: 'Plafond', hint: 'La plus longue distance, en Mouvements' },
-  plusDurJusqua: { label: 'Plus difficile jusqu’à', hint: 'Le Mouvement jusqu’auquel le Test est plus difficile d’un cran' },
-  plusFacileDes: { label: 'Plus facile dès', hint: 'Le Mouvement à partir duquel le Test est plus facile d’un cran' },
 });
 
 /** Le retrait de l'État par un Test de soin, de soi ou d'autrui. LDB 09 l.261 ; LDB 16 l.76, l.107 ; LDB 62 l.248 ; LDB 74 l.41 ;
@@ -350,8 +349,7 @@ export const substitutionDeCaracteristiqueSchema = nommerChamps(z.strictObject({
   de: charKeySchema,
   par: charKeySchema,
 }), {
-  de: { label: 'Caractéristique remplacée' },
-  par: { label: 'Caractéristique testée' },
+  de: { label: 'Caractéristique remplacée' }, par: { label: 'Caractéristique testée' },
 });
 /** Les Caractéristiques dont le porteur réussit d'office tout Test, Compétences comprises (`reussiteDOfficeDe`), au DR `dr`
  *  (absent : +0). LDB 85 l.142 ; CRB 115 l.70 */
@@ -556,6 +554,12 @@ export function refuserLaRangeeInconnue(rangee: string, cat: Catalogue, ctx: z.R
   ctx.addIssue({ code: 'custom', path: ['rangee'], message: `« ${rangee} » n’est la rangée d’aucune table.` });
 }
 
+/** Refuse la rangée `rangee` de Critique qu'aucune table n'a à la localisation de coque `localisation`. */
+export function refuserLeCritiqueDeCoqueInconnu(localisation: string, rangee: string, cat: Catalogue, ctx: z.RefinementCtx, path: string[]): void {
+  if (rangeesDeCritiqueDeCoque(cat).some(({ document, rangee: r }) => document.localisation.id === localisation && r.id === rangee)) return;
+  ctx.addIssue({ code: 'custom', path, message: `« ${rangee} » n’est une rangée de Critique d’aucune table à la localisation « ${localisation} ».` });
+}
+
 /** Refuse la marque `marque` qu'aucune des `sortes` ne déclare (`lieux-services.json`, `marques`). */
 export function refuserLaMarqueInconnue(sortes: readonly string[], marque: string, cat: Catalogue, ctx: z.RefinementCtx, path: (string | number)[]): void {
   if (sortes.some((id) => entreeDe('lieuxServices', id, cat)?.marques?.some((m) => m.id === marque))) return;
@@ -705,6 +709,11 @@ export const META_DE_DUREE_D_OBJET = {
   durationDays: { label: 'durée en jours', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } },
 } as const;
 
+/** Ce que devient une lumière que ses obturateurs dirigent : sa portée et l'arc qu'elle éclaire. LDB 74 l.56 ; CRB 100 l.60 */
+export const faisceauDeLampeSchema = nommerChamps(z.strictObject({ radiusM: z.number().positive(), arcDeg: z.number().positive().max(360) }), {
+  radiusM: { label: 'Portée (m)' }, arcDeg: { label: 'Arc (degrés)' },
+});
+
 /** Le nombre de jets que sert un modificateur : sans valeur, chacun de sa portée. VDM 45 l.208 */
 const AU_PROCHAIN = { prochain: 'au seul prochain jet de sa portée' } as const;
 export const usageDeModificateurSchema = enumNomme(AU_PROCHAIN);
@@ -733,6 +742,7 @@ export const verifierLeModDeTest = z.superRefine<Record<string, unknown>>((o, ct
   if (o.domains && o.contexte !== 'incantation' && o.contexte !== 'dissipation') refuser('domains', '`domains` borne un `testMod` de contexte `incantation` ou `dissipation`');
   if (o.siVise && (o.contexte !== 'dissipation' || o.unite !== 'dr')) refuser('siVise', '`siVise` borne un `testMod` en DR de contexte `dissipation`');
   if (o.saufContexte && o.contexte) refuser('saufContexte', '`contexte` et `saufContexte` s’excluent');
+  if (o.saufContexte && o.unite !== undefined && o.unite !== 'dr') refuser('unite', '`saufContexte` borne un `testMod` en pourcentage ou en DR');
 });
 
 export const ciblePsyDeGroupe = ref(idDe('groupe', undefined, { nue: true }));
@@ -846,8 +856,10 @@ export const montantSansTirageSchema = nommerChamps(z.strictObject({ brass: form
  *  de toute la compagnie (`resoudreLePrix`). MyEdO/game#5468 */
 export const payeurSchema = enumNomme({ groupe: 'Groupe', heros: 'Héros', compagnie: 'Compagnie' });
 
+/** Un nombre d'unités d'un objet, que chaque champ borne à son sens. */
+export const nombreDUnitesSchema = z.number().int();
 /** `count` unités du trapping `objet`. */
-export const objetEnNombreSchema = nommerChamps(z.strictObject({ objet: objetDonneSchema, count: z.number().int().min(1) }), { objet: { label: 'objet' }, count: { label: 'nombre' } });
+export const objetEnNombreSchema = nommerChamps(z.strictObject({ objet: objetDonneSchema, count: nombreDUnitesSchema.min(1) }), { objet: { label: 'objet' }, count: { label: 'nombre' } });
 /** L'Encombrement que perd ou brûle un Round. */
 export const encParRoundSchema = z.number().int().min(1);
 /** `enc` points d'Encombrement de la marchandise `cargo`. */
@@ -898,7 +910,7 @@ export const prixDuChoixSchema = nommerChamps(z.strictObject({
   payeur: payeurSchema,
   potDeVin: z.union([
     nommerNoeud(z.literal(true), { label: 'au prix dit' }),
-    nommerNoeud(nommerChamps(z.strictObject({ rangee: z.string().min(1) }), { rangee: { label: 'intégrité du corrompu', texte: { regime: 'technique' } } }), { label: 'selon l’intégrité du corrompu' }),
+    nommerNoeud(nommerChamps(z.strictObject({ rangee: idDe('rangeeDIntegrite') }), { rangee: { label: 'intégrité du corrompu', texte: { regime: 'technique' } } }), { label: 'selon l’intégrité du corrompu' }),
   ]).optional(),
 }).refine((p) => p.montant !== undefined || p.objets !== undefined, { path: ['montant'], message: 'Un prix a un montant, des objets, ou les deux.' })
   .refine((p) => !p.montant || !('deLEntreprise' in p.montant) || p.payeur === 'heros', { path: ['payeur'], message: 'Un montant lu sur l’Entreprise exige le payeur `heros`.' })
@@ -912,7 +924,6 @@ export type PartDeLEntreprise = z.output<typeof montantDeLEntrepriseSchema>['deL
 /** Un prix, lié ou non (`FormuleLiee` ⊇ `FormuleSansTirage`), à montant en sous de cuivre. */
 export type Prix = Omit<PrixDuChoix, 'montant'> & { montant: Extract<MontantDuChoix, { brass: unknown }> };
 
-const nomDOpJauge = { op: z.literal('jauge') };
 export const nomDOpCargaison = { op: z.literal('cargaison') };
 export const nomDOpEquipage = { op: z.literal('equipage') };
 export const nomDOpPerilDeMer = { op: z.literal('perilDeMer') };
@@ -959,29 +970,7 @@ export const formuleOuIndice = ouReserve(formuleNommee, nommerNoeud(enumNomme({ 
 /** Un nombre, ou les Points de Péché du lanceur, liés à son lancer (`lierLePeche`, `engine/miscast.ts`). MDG 50 l.55 ; MDG 53 l.19 */
 export const nombreOuPecheSchema = z.union([nommerNoeud(z.number().int(), { label: 'nombre' }), sinPointsSchema]);
 
-/** La variation de l'op `jauge` : signée, ou `versZero`, contre le signe du score ; `moins` s'en retranche.
- *  MDG 50 l.55 ; MDG 53 l.26 */
-const variationDeJaugeSchema = nommerChamps(z.strictObject({
-  sign: z.union([...effetSigneSchema.shape.sign.options, enumNomme({ versZero: 'contre le signe du score' })]),
-  dice: effetSigneSchema.shape.dice,
-  moins: nombreOuPecheSchema.optional(),
-}), { sign: { label: 'signe' }, dice: { label: 'dés' }, moins: { label: 'retranché' } });
-
-/** L'op `jauge`, d'une jauge que tient `porteur`, de toute jauge sans lui. MDG 74 l.13-48 ; MDG 79 l.19-46 ; HEPG 09 l.143-150 */
-export const opJaugeDe = <P extends 'personnage' | undefined = undefined>(porteur?: P) => z.union([
-  variante('variation', marquerProduit(nommerChamps(z.strictObject({ ...nomDOpJauge, jauge: ref('jauge', undefined, porteur), delta: z.union([variante('Dés signés', variationDeJaugeSchema), formuleNommee]) }), { op: { label: "opération"  }, jauge: { label: "jauge" }, delta: { label: "variation" } }), 'opJaugeDe', 'variation')),
-  variante('score atteint', marquerProduit(nommerChamps(z.strictObject({ ...nomDOpJauge, jauge: ref('jauge', undefined, porteur), score: z.number().int(), tenue: z.literal(true).optional() }), { op: { label: "opération"  }, jauge: { label: "jauge" }, score: { label: "score atteint" }, tenue: { label: "tenu le temps de la feuille" } }), 'opJaugeDe', 'score')),
-  variante('facteur', marquerProduit(nommerChamps(z.strictObject({ ...nomDOpJauge, jauge: ref('jauge', undefined, porteur), facteur: facteurDeLaJaugeSchema }).check(controleDuFacteurDeJauge), { op: { label: "opération"  }, jauge: { label: "jauge" }, facteur: { label: "facteur" , texte: { regime: "technique"} } }), 'opJaugeDe', 'facteur')),
-], {
-  error: (iss) => {
-    const v = (iss.input ?? {}) as { delta?: unknown; facteur?: unknown; score?: unknown };
-    return [v.delta, v.facteur, v.score].filter((x) => x !== undefined).length !== 1
-      ? 'Jauge EXCLUSIVE : « delta » (variation tirée), « facteur » (facteur de la jauge) OU « score » (score atteint) — exactement un des trois.'
-      : messageDeFormes(iss);
-  },
-});
-
-const champsDeLaJaugeDuGroupe = { ...nomDOpJauge, groupe: z.literal(true), jauge: ref('jauge', undefined, 'campagne') }, metaDeLaJaugeDuGroupe = { op: { label: 'opération' }, groupe: { label: 'jauge du groupe' }, jauge: { label: 'jauge' } } as const;
+const champsDeLaJaugeDuGroupe = { op: z.literal('jauge'), groupe: z.literal(true), jauge: ref('jauge', undefined, 'campagne') }, metaDeLaJaugeDuGroupe = { op: { label: 'opération' }, groupe: { label: 'jauge du groupe' }, jauge: { label: 'jauge' } } as const;
 /** Les formes de `jauge` à `groupe`, op du MONDE (`estOpDeJaugeDeCampagne`), admise au régime `opsDuGroupe`. EER 007 l.226-240 ; MyEdO/game#7486 */
 export const FORMES_DE_LA_JAUGE_DU_GROUPE = [
   variante('variation, jauge du groupe', marquerProduit(nommerChamps(z.strictObject({ ...champsDeLaJaugeDuGroupe, delta: formuleNommee }), { ...metaDeLaJaugeDuGroupe, delta: { label: 'variation' } }), 'opJaugeDe', 'groupe.variation')),

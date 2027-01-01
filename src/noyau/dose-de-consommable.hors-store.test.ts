@@ -9,7 +9,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { ditParLeGeste, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { createHero } from '../engine/character';
-import { poserLEtat } from '../engine/conditions';
+import { poserLEtat } from '../engine/poseDesEtats';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { entreeEnRencontre, sortieDeRencontre } from '../engine/persistence';
@@ -19,12 +19,14 @@ import { desEnSuite } from '../engine/dice.testkit';
 import type { Combatant } from '../engine/types';
 import { gestesDeLObjet } from './gestesDeLObjet';
 import { applyCriticalToTarget } from './combat/critique';
+import { poserLesBlessures } from '../engine/characteristics';
+import { poserLInventaire } from '../engine/items/pose';
 
 /** Un banc dont le Vétéran porte deux doses du produit `trappingId` (uids `dose-1`, `dose-2`), sa fiche ajustée par
  *  `fiche`. */
 function avecDeuxDoses(trappingId: string, fiche: (h: Combatant) => void = () => {}): Banc {
   const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'Vétéran', seed: 1601 });
-  h.items = [...(h.items ?? []), ...['dose-1', 'dose-2'].map((uid) => ({ ...itemFromTrappingById(trappingId, idsDeTest)!, uid }))];
+  poserLInventaire(h, [...(h.items ?? []), ...['dose-1', 'dose-2'].map((uid) => ({ ...itemFromTrappingById(trappingId, idsDeTest)!, uid }))]);
   fiche(h);
   return ouvrirLeBanc({ graine: 7, etat: { party: [h] } });
 }
@@ -40,7 +42,7 @@ function retoucher(banc: Banc, f: (h: Combatant) => void): void {
   banc.setState({ party: [h] });
 }
 
-const grandBlesse = (h: Combatant) => { h.wounds = { ...h.wounds, current: 1 }; };
+const grandBlesse = (h: Combatant) => { poserLesBlessures(h, { ...h.wounds, current: 1 }); };
 
 describe('Dose — une par période et par buveur', () => {
   it('Potion de guérison : la seconde de la rencontre est refusée et dite, comme le geste de la fiche la ferme', () => {

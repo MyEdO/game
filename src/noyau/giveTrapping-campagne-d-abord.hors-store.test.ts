@@ -7,20 +7,18 @@ import { emptyNarratif } from './monde/campaignNarratif';
 import type { NarratifBlock } from '../data/schemas/defs-scenes/narratif';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
-import { giveTrappingSchema } from '../data/schemas/defs-scenes/effets';
+import { giveTrappingSchema } from '../data/schemas/defs-scenes/variantesDEffet';
 import { catalogueDeTest, REGLES_DE_GUERISON } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { jugerSousCatalogue } from '../data/schemas/catalogue/references';
 import { idDe } from '../data/schemas/grammaire/ref';
 import { objetDeCampagne } from '../scenes/fixtures/objetDeCampagne.testkit';
-import { testScene } from '../scenes/test-fixture';
-import { emptyScene } from './monde/scene';
+import { testScene } from '../scenes/scene.testkit';
 import { applyEffects } from './effets/effets';
-import { parseProject } from './worldMap';
+import { parseProject } from './documentDeProjet';
 import { gestesDeLObjet } from './gestesDeLObjet';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { resetSceneRegistry } from './monde/registreDesScenes';
-import { etatInitialDuJeu } from './etat';
 import { emitCombatEvent } from './combatEvents';
 import { applyZoneCrossings } from './combatPlacement';
 import { loadoutCreate, loadoutSetSlot } from '../engine/items/lots';
@@ -34,6 +32,8 @@ import { capterLesEntrees, catalogueDuBanc, ouvrirLeBanc, type Banc } from './ba
 import { LIVRE_D_AMBIANCE } from './monde/ambianceCatalogue.testkit';
 import { donneeDe } from '../engine/journal.testkit';
 import { idDuTest, testOuvert } from './testDeScene.testkit';
+import { etatInitialDuJeu } from './etatInitial';
+import { emptyScene } from './monde/sceneNeuve';
 
 const CAT = catalogueDuBanc();
 
@@ -366,8 +366,8 @@ describe('#2967 — flux des objets portés de campagne', () => {
     expect(trouver(dose.id)?.uid).toBe(usage.uid);
 
     const fluxSauve = banc.getState().campaignNarratif?.objets.find((o) => o.id === dose.id)?.consumable;
-    expect(fluxSauve?.kind).toBe('test');
-    const enjeuSauve = fluxSauve?.kind === 'test' ? fluxSauve.test.stake : undefined;
+    if (!fluxSauve || !('kind' in fluxSauve) || fluxSauve.kind !== 'test') throw new Error('Test de la dose sauvée absent');
+    const enjeuSauve = fluxSauve.test.stake;
     banc.getState().utiliserLObjet(usage.uid);
     expect(testOuvert(banc.getState())?.actorId).toBe('a');
     const cascade = banc.getState().pendingCascade;

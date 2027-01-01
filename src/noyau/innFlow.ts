@@ -23,7 +23,7 @@ import type { CascadeStepMeta } from './pendings/etape';
 import { refuserGeste } from './refusVisible';
 import { openPartyTest } from './rollSeam';
 import { aQuoiApprendre, entendreUneRumeur } from './rumeursFlow';
-import type { RaisonDuRefus } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { type Applique } from '../engine/faits';
 import { lieuDuGroupe } from './worldMap';

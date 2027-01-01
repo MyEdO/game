@@ -8,7 +8,7 @@ import { engage } from './creation/engagement.testkit';
 import { heros } from './herosDeRencontre.testkit';
 import { lireSave, snapshotSave } from './persistance/save';
 import { fromBrass, toBrass } from '../engine/money';
-import { devisDeTrajet } from './travelFlow';
+import { devisDeTrajet } from './devisDeTrajet';
 import { redigerLEntree } from '../hote/journal';
 import { garanti } from '../lib/garanti';
 import { tableTotale } from '../lib/tableTotale';
@@ -275,7 +275,7 @@ describe('les compagnies tenues par un siège (MyEdO/game#5221, lot B1)', () => 
 
 /** La chaîne X-Y de `carteDuChemin` (`km` km), sa route aux modes `modes`, au fil d'un fleuve si `fleuve`. */
 const carteAuxModes = (km: number, modes: readonly string[], fleuve = false): WorldMap =>
-  ({ ...carteDuChemin(km), routes: carteDuChemin(km).routes.map((r) => ({ ...r, modes: [...modes], ...(fleuve ? { voie: { id: 'fluvial' } } : {}) })) });
+  ({ ...carteDuChemin(km), routes: carteDuChemin(km).routes.map((r) => ({ ...r, modes: [...modes], ...(fleuve ? { voie: { id: 'fluvial' }, sansCourant: true as const, provenances: { ...r.provenances, courant: { maison: 'Eau morte de fixture.' } } } : {}) })) });
 
 /** Chaque membre de compagnie changé par la fonction que `parId` nomme pour son id, les autres tels quels. */
 const parMembre = (parId: Record<string, (h: Combatant) => Combatant>) => (h: Combatant): Combatant => (parId[h.id] ?? ((x: Combatant) => x))(h);

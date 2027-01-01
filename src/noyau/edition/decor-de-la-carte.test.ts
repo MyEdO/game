@@ -4,16 +4,18 @@
  */
 import { describe, expect, it } from 'vitest';
 import { emptyNarratif } from '../monde/campaignNarratif';
-import { emptyScene } from '../monde/scene';
 import { emptyWorldMap, type WorldMap } from '../worldMap';
-import { avertissementsDeLaSession, editer, ouvrirLEdition, projetEdite, type GesteDEdition, type SessionDEdition } from './session';
+import { avertissementsDeLaSession, ouvrirLEdition, projetEdite, type GesteDEdition, type SessionDEdition } from './session';
+import { editer } from './gestes';
 import { MOTIFS_DES_OUTILS, outilDuDecor, type OutilDuDecor } from './pointeur';
-import { FORMULAIRES, porteurDeLaSel, type ProjetDEdition } from '../sceneEditLecture';
+import { FORMULAIRES, porteurDeLaSel } from '../porteursDuProjet';
+import { type ProjetDEdition } from '../sceneEditLecture';
 import { FORET, bibliothequeAvecLesMilieux } from '../../engine/milieuxDeTest.testkit';
 import { NATURE_DES_MOTIFS, estDeNature, type IdDeMotif } from '../../data/schemas/motifs';
 import { hash32 } from '../../lib/hash';
 import { semerLaZone, type ZoneSemee } from '../decorDeCarte';
 import { lieuDeTest, regionDeTest } from '../../engine/lieuDeTest.testkit';
+import { emptyScene } from '../monde/sceneNeuve';
 
 const jouer = (s: SessionDEdition, ...gestes: GesteDEdition[]) => gestes.reduce(editer, s);
 

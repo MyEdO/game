@@ -1,19 +1,34 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, beforeEach, expect } from 'vitest';
+import { doorAt, porteNonSecrete, setDoorOpen, setDoorRevealed } from './monde/gestesDePorte';
 import {
-  doorAt, doorKey, emptyScene, porteAuteur, porteEnJeu, porteMasquee, porteNonSecrete, porteRevelee, secretAuteur, secretKey,
-  setDoorOpen, setDoorRevealed, wallBetween, wallIsOpen, type Scene, type WallSeg,
+  doorKey,
+  porteAuteur,
+  porteEnJeu,
+  porteMasquee,
+  porteRevelee,
+  secretAuteur,
+  secretKey,
+  wallBetween,
+  wallIsOpen,
+  type Scene,
+  type WallSeg,
+  croiseeOuverte,
+  verrousDeLArete,
+  verrousMis,
 } from './monde/scene';
 import { wallSegSchema } from '../data/schemas/grammaire/arete';
-import { setDoorSchema, type Effect } from '../data/schemas/defs-scenes/effets';
+import { setDoorSchema } from '../data/schemas/defs-scenes/variantesDEffet';
+import { type Effect } from '../data/schemas/defs-scenes/effets';
 import { roomPortals } from './monde/roomPortals';
 import { buildScene } from './mapSpec';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { applyEffects } from './effets/effets';
 import { createHero } from '../engine/character';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { emptyScene } from './monde/sceneNeuve';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -146,6 +161,32 @@ describe('porte secrète — effet `setDoor { revealed }`', () => {
     banc.setState({ scene: avant });
     applyEffects(banc.getState, banc.setState, [{ type: 'setDoor', x: 1, y: 1, side: 'E', open: true }] as Effect[]);
     expect(banc.getState().scene).toBe(avant);
+  });
+});
+
+describe('effet `setDoor` — les verrous et les volets que la scène manie', () => {
+  const poser = (...effets: object[]): Scene => { applyEffects(banc.getState, banc.setState, effets.map((e) => ({ type: 'setDoor', x: 1, y: 1, side: 'E', ...e })) as Effect[]); return banc.getState().scene!; };
+
+  it('ouvrir défait les verrous, fermer les laisse défaits, `verrouille` ferme et les remet', () => {
+    const TENUE: WallSeg = { x: 1, y: 1, side: 'E', door: true, closed: true, verrous: [{ genre: 'serrure', qualite: 'classique' }, { genre: 'loquet', qualite: 'loquet' }] };
+    const etat = (s: Scene) => [wallIsOpen(s, TENUE), verrousMis(s, verrousDeLArete(TENUE)).length];
+    banc.setState({ scene: deuxPieces(TENUE) });
+    expect(etat(banc.getState().scene!)).toEqual([false, 2]);
+    expect(etat(poser({ open: true }))).toEqual([true, 0]);
+    expect(etat(poser({ open: false }))).toEqual([false, 0]);
+    expect(etat(poser({ open: true }, { verrouille: true }))).toEqual([false, 2]);
+  });
+
+  it('`open` ouvre et ferme les volets d’une croisée', () => {
+    const CROISEE: WallSeg = { x: 1, y: 1, side: 'E', window: true, shuttered: true };
+    banc.setState({ scene: deuxPieces(CROISEE) });
+    expect(croiseeOuverte(poser({ open: true }), CROISEE)).toBe(true);
+    expect(croiseeOuverte(poser({ open: false }), CROISEE)).toBe(false);
+  });
+
+  it('une porte ne s’ouvre pas en se verrouillant', () => {
+    expect(setDoorSchema.safeParse({ type: 'setDoor', x: 0, y: 0, side: 'N', verrouille: true }).success).toBe(true);
+    expect(setDoorSchema.safeParse({ type: 'setDoor', x: 0, y: 0, side: 'N', open: true, verrouille: true }).success).toBe(false);
   });
 });
 

@@ -13,12 +13,13 @@ import { applyCast } from './combat/resolutionDuSort';
 import { buildAiInput } from './combat/vueIA';
 import { refusDuLancer } from './combat/incantation';
 import { gesteDIncantation } from './combat/gestes/magie';
-import type { BattleState } from './etat';
+import type { BattleState } from './etatDeBataille';
 import { decayZones } from './monde/zones';
-import { emptyScene, type Scene } from './monde/scene';
+import { type Scene } from './monde/scene';
 import { dispellableOnCarrier } from './targetingModes';
 import { PASSE } from './laissezPasser.testkit';
 import { incantationEnCours } from './etapeDIncantation';
+import { emptyScene } from './monde/sceneNeuve';
 
 const TORNADE = 'tornade-de-thorsen';
 const MUR = 'mur-de-feu';

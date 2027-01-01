@@ -1,17 +1,27 @@
 /** LDB 18 l.271, l.275 ; CRB 038 l.218-246+254-302. La fiche du banc porte des séquelles de test.
  * Le d100 passe par le même modulateur que celui de la table. */
+import { poserLInventaire } from '../engine/items/pose';
 import { expect, it } from 'vitest';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueAvec, sourceDuCoeur } from '../data/catalogueAvec.testkit';
-import { poserLEtat } from '../engine/conditions';
+import { poserLEtat } from '../engine/poseDesEtats';
 import { catalogueDuBanc, ouvrirLeBanc, JEU_DE_TEST_5E } from './banc.testkit';
 import { rollLine } from './ligneDeJet';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { avecSequelles, consolidateAmputations, permanentAmputations, tickTraumaRecovery, treatTrauma, type SequelleNeuve } from '../engine/trauma';
+import {
+  avecSequelles,
+  cannotWieldTwoHanded,
+  grantProsthesisTier,
+  handAmputated,
+  nextProsthesisTier,
+  treatTrauma,
+  type SequelleNeuve,
+} from '../engine/trauma';
+import { consolidateAmputations, permanentAmputations, tickTraumaRecovery } from '../engine/evolutionDesTraumas';
 import { verdictNaturel, cibleDe, cibleDuTest, jeterLeDe, type CeQueTeste } from '../engine/tests';
 import { getTestPolicy } from '../engine/testPolicy';
 import { atteinteDuSens, cibleSansVue, drDePrise } from '../engine/sequellesDuTest';
-import type { HitLocation, Weapon } from '../engine/types';
+import type { HitLocation, ItemInstance, Weapon } from '../engine/types';
 
 const cat = catalogueAvec({
   'etats.json': [{ id: 'salissure-du-test', type: 'etats', label: 'Salissure', nonCumulable: true, marqueCouleur: '#6a6a90',
@@ -30,6 +40,9 @@ function bancDe(...traumas: SequelleNeuve[]) {
   const jet = (teste: CeQueTeste, de = 42, seuil = cible) => jeterLeDe({ porteur: h.id, teste }, de, seuil, undefined, policy, cat);
   return { h, jet };
 }
+
+const prothese = (id: string, prosthesisTraining?: ItemInstance['prosthesisTraining']): ItemInstance =>
+  ({ uid: id, trappingId: id, label: id, equipped: true, ...(prosthesisTraining && { prosthesisTraining }) }) as ItemInstance;
 
 it('la déchirure majeure passe à la mi-durée de tous les Tests à ceux de la jambe', () => {
   const { h, jet } = bancDe(lesion('muscle', 'jambeG', { kind: 'dechirure', severity: 'majeur', recoveryTotal: 52, recoveryDays: 52 }));
@@ -82,13 +95,36 @@ it('les deux oreilles, les deux yeux et le nez portent chacun sur leur sens', ()
 
 it('un cache-œil porté ne rend pas la vue à qui a perdu les deux yeux (CRB 098 l.18)', () => {
   const { h } = bancDe(lesion('oeil-perdu', 'tete', { count: 2, prosthesis: [{ id: 'cache-oeil', cancels: 'all' }] }));
-  h.items = [{ uid: 'cache', trappingId: 'cache-oeil', label: 'Cache-œil', equipped: true } as never];
+  poserLInventaire(h, [{ uid: 'cache', trappingId: 'cache-oeil', label: 'Cache-œil', equipped: true } as never]);
   expect([atteinteDuSens(h, perception, 'vue', cat).length, cibleSansVue(h).length]).toEqual([1, 1]);
 });
 
 it('le nez l’emporte sur le bonus de cicatrice, sans double compte', () => {
   const { jet } = bancDe(lesion('nez-ampute'), lesion('cicatrice-spectaculaire'));
   expect([jet({ skill: { id: 'intimidation' } }).sl, jet({ skill: { id: 'charme' } }).sl]).toEqual([3, -1]);
+});
+
+it('le faux nez ne rend que la Sociabilité : l’odorat et la mine restent ceux d’un visage sans nez (CRB 098 l.24)', () => {
+  const { h, jet } = bancDe(lesion('nez-ampute', 'tete', { prosthesis: [{ id: 'nez-du-temoin', cancels: 'all' }] }));
+  poserLInventaire(h, [prothese('nez-du-temoin')]);
+  expect([jet({ skill: { id: 'intimidation' } }).sl, jet({ skill: { id: 'charme' } }).sl]).toEqual([3, 1]);
+  expect(atteinteDuSens(h, perception, 'odorat', cat)).toHaveLength(1);
+});
+
+it('une main perdue désavantage le Test des deux mains ; le crochet porté en fait −2 DR, rachetés DR par DR (CRB 038 l.280 ; CRB 098 l.26)', () => {
+  const { h, jet } = bancDe(lesion('main-bras-ampute', 'brasG', { ops: [{ op: 'maxWeaponHands', hands: 1 }], prosthesis: [{ id: 'crochet-du-temoin', cancels: 'deuxMains' }] }));
+  const escalade = () => { const r = jet({ skill: { id: 'escalade' } }, 16); return [r.roll, r.drDeSequelle]; };
+  expect(escalade()).toEqual([61, undefined]);
+  const crochet = prothese('crochet-du-temoin', [{ px: 100, label: 'Premier', reduitDR: 1 }, { px: 100, label: 'Second', reduitDR: 1, grants: 'all' }]);
+  poserLInventaire(h, [crochet]);
+  const releves = [escalade()];
+  for (let palier = nextProsthesisTier(crochet); palier; palier = nextProsthesisTier(crochet)) {
+    grantProsthesisTier(crochet, palier);
+    releves.push(escalade());
+  }
+  expect(releves).toEqual([[16, -2], [16, -1], [16, undefined]]);
+  expect(cannotWieldTwoHanded(h, cat)).toBe(false);
+  expect(handAmputated(h, 'secondaire', cat)).toBe(true);
 });
 
 it('les doigts ne grèvent que la prise qui les sollicite', () => {

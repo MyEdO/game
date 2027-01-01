@@ -18,14 +18,15 @@
  *  4. sinon (tous réussissent sans éclat) → aucune Rencontre (voyage calme).
  * Seuls les héros ayant réellement passé un Test comptent (Activités sans Test ignorées).
  */
-import type { TravelActivityResult } from './activities';
+import type { TravelActivityResult } from './equipageDEtape';
 import type { EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
-import { isImpressiveSuccess } from './tests';
+import { isImpressiveSuccess } from './paliersDeTest';
 import { getTestPolicy } from './testPolicy';
 
 /** La catégorie d'une table de rencontre d'Étape (`tables.json`, `categorie`). EDOC 054 l.7 */
 export type CategorieDeRencontre = NonNullable<EntreeDuDataset<'effectTables'>['categorie']>;
 
+/** La catégorie de rencontre d'une étape, d'après ses Activités testées ; `null` sans Test. */
 export function stageEncounterCategory(results: readonly TravelActivityResult[]): CategorieDeRencontre | null {
   const tested = results.filter((r) => r.roll != null);
   if (!tested.length) return null;

@@ -10,13 +10,15 @@ import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { bibliothequeDe, collectionDuCatalogue, entreeDe, fichierDuDataset, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { catalogueDu } from '../engine/catalogueDu';
-import { remedes, actionGate, creerVerbesDeLaBarre, offresDeLActif } from './actionRegistry';
+import { actionGate } from './actionRegistry';
+import { GATE_ETAT_PORTE } from './gestesOfferts';
+import { creerVerbesDeLaBarre, offresDeLActif } from './verbesDeLaBarre';
 import { gestesDuCombat } from './combat/gestes';
 import { TARGETING_MODES, CAST_MODE } from './targetingModes';
-import type { BattleState } from './etat';
-import { emptyScene } from './monde/scene';
+import type { BattleState } from './etatDeBataille';
 import { createHero } from '../engine/character';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 const CAT = catalogueDuBanc();
 const ACTIONS = collectionDuCatalogue('actions', CAT);
@@ -25,8 +27,9 @@ describe('registre des actions — cohérence interne', () => {
   // Un gate de remède LIT l'État que son entrée déclare : sans cette déclaration il lève (fail-fast).
   // La donnée ne peut donc pas naître dans la forme que le code refuse.
   it('toute entrée de remède déclare un État (l’id résout au parse dans `etats.json`)', () => {
-    expect(remedes(CAT).length, 'aucun remède au registre : la garde ne mesure rien').toBeGreaterThan(0);
-    const bad = remedes(CAT).filter((a) => a.rule?.type !== 'etat');
+    const remedes = ACTIONS.filter((a) => [a.gate].flat().includes(GATE_ETAT_PORTE));
+    expect(remedes.length, 'aucun remède au registre : la garde ne mesure rien').toBeGreaterThan(0);
+    const bad = remedes.filter((a) => a.rule?.type !== 'etat');
     expect(bad.map((a) => `${a.id} → ${a.rule ? `${a.rule.type}:${a.rule.id}` : '(aucun foyer)'}`), 'État non déclaré').toEqual([]);
   });
   it('tout mode de ciblage a une action PORTEUSE au registre (aucun mode sans surface)', () => {

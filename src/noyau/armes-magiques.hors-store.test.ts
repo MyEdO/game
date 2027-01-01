@@ -6,9 +6,9 @@ import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { bypassedAP } from '../engine/armourBypass';
 import { qualiteDeFixture } from '../engine/bouclierDuCrb.testkit';
 import { effectiveChar } from '../engine/characteristics';
-import { initiativeEnCombat } from '../engine/combat';
+import { initiativeEnCombat } from '../engine/modificateursDAttaque';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { combatTestPenalty } from '../engine/conditions';
+import { combatTestPenalty } from '../engine/porteeDUnTest';
 import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { gardeParFM } from '../engine/ops/contexte';
 import { fearSourceFor, isFrenzied, psychImmuneToFrom, sourceCombattant } from '../engine/psychology';
@@ -19,8 +19,8 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { etatDeTourNeuf } from './combat/tour';
 import { initiativeDue } from './combatSetup';
 import { wastesAction } from './endTurnGuard';
-import { emptyScene } from './monde/scene';
-import { fireTriggers } from './triggeredEffects';
+import { fireTriggers } from './declenchement';
+import { emptyScene } from './monde/sceneNeuve';
 
 const qualite = (id: string, champs: object) => ({ ...qualiteDeFixture(id, {}), subType: 'arme', ...champs });
 const ops = (...liste: object[]) => ({ kind: 'effet', effet: { type: 'ops', on: 'target', ops: liste } });
@@ -46,7 +46,7 @@ const auCoeur = (coeur: '4e' | '5e') => catalogueAvec({
     qualite('fleau-fx', { specsSource: 'groupesDAppartenance', passive: [{ op: 'multiplieLesBlessures', facteur: 2, envers: { id: '$arg' } }] }),
     qualite('plus-un-fx', { passive: [{ op: 'weaponDamageMod', flat: 1 }] }),
   ] as never,
-  'talents.json': [{ id: PEUR, type: 'talents', label: PEUR, max: null, test: null, specs: [], desc: 'Talent de fixture.', source: { book: 'livre-de-base', page: 1 }, combat: { causesFear: true } }] as never,
+  'talents.json': [{ id: PEUR, type: 'talents', label: PEUR, max: null, specs: [], desc: 'Talent de fixture.', source: { book: 'livre-de-base', page: 1 }, combat: { causesFear: true } }] as never,
 }, { regles: {}, coeur }); // ids de fixture hors de l'index des ids (`catalogueAvec`)
 const CAT_4E = auCoeur('4e');
 const CAT_5E = auCoeur('5e');

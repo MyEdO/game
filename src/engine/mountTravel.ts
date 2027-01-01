@@ -15,11 +15,12 @@ import { POLITIQUES_DU_COEUR, drDuPourcentage } from './politiqueDuCoeur';
 import { interditsDesSequelles, sequellesDeLaBete, type BeteAuxSequelles } from './travelTables';
 import { t, type MsgKey } from '../i18n';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { coeurDeLaPartie, collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, coeurDeLaPartie, collectionDuCatalogue, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { garanti } from '../lib/garanti';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import type { Id } from '../data/schemas/grammaire/ref';
 
+/** Une allure de monture. */
 export type Allure = 'pas' | 'trot' | 'galop';
 const ALLURE_KEY: Record<Allure, MsgKey> = { pas: 'mt.allurePas', trot: 'mt.allureTrot', galop: 'mt.allureGalop' };
 /** Libellé JOUEUR d'une allure. */
@@ -37,9 +38,7 @@ const montureParCreature = memoParIdentite((cat: Catalogue) =>
   new Map<string, MountProfile>(collectionDuCatalogue('montures', cat).flatMap((p) => p.creatureIds.map((c) => [c, p] as const))),
 );
 
-export function mountProfileById(id: string, cat: Catalogue = catalogueDuProcessus()): MountProfile | undefined {
-  return entreeDe('montures', id, cat);
-}
+/** Le profil de voyage de la monture que fournit la créature `creatureId`. */
 export function mountProfileForCreature(creatureId: string, cat: Catalogue = catalogueDuProcessus()): MountProfile | undefined {
   return montureParCreature(cat).get(creatureId);
 }

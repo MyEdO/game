@@ -17,7 +17,7 @@ import { ouvrirLesNaissancesPuis } from '../naissances';
 import type { ConfierUneActivite, Flow, SeFaireAider } from '../../data/schemas/defs-scenes/effets';
 import type { CascadeApplier } from '../cascade';
 import { conditionCtxDe, ccDuTesteur } from '../bourseFlow';
-import { lieuDuGroupe, tailleDuLieu } from '../worldMap';
+import { lieuDuGroupe, savoirsDuLieu, tailleDuLieu } from '../worldMap';
 import { EMPTY_FLOW } from '../../engine/flowCore';
 import { COMMANDEMENT } from '../gages';
 import { conscienceEnSilence, conscienceTiree } from '../conscience';
@@ -28,7 +28,7 @@ import { activitiesFor, activityById } from '../../engine/activities';
 import { issueDeTest } from '../../engine/issueDeTest';
 import { peutTenter, refusNePeutTenter } from '../../engine/skills';
 import { resoudreFlowTest } from '../../engine/decisionDuTest';
-import { surLeDRDuJeteur } from '../combat/triggeredTest';
+import { surLeDRDuJeteur } from '../combat/jetDuTestDeclenche';
 import { offertASonEdition, regle } from '../../data/schemas/catalogue/catalogue';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../../engine/catalogueDu';
@@ -44,12 +44,14 @@ import { t } from '../../i18n';
 import type { Get, Set } from '../flowTypes';
 import type { PlayerText } from '../../i18n/playerText';
 import { dataLabel } from '../../data/schemas/dataLabel';
-import { idDansLaSequence, monoStep, pushDie, sourceAuxFaces, sourceDeLaGraine, stepDetail, openRoll } from '../rollSeam';
+import { idDansLaSequence, monoStep, sourceAuxFaces, sourceDeLaGraine, openRoll } from '../rollSeam';
+import { pushDie } from '../etapesSansTest';
+import { stepDetail } from '../libellesDeJet';
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
 import { nomDe } from '../../engine/nom';
 import { refusDAccesDuPreneur } from '../interactionsDExploration';
 import { entreeDeDonnee, entreeDuJetCache } from '../../engine/journal';
-import type { RaisonDuRefus } from '../../engine/journal';
+import type { RaisonDuRefus } from '../../engine/raisonsDuRefus';
 import { CONSCIENCE_DE_L_EXECUTANT, ORDRE_A_L_EXECUTANT } from './tables';
 import { INTERLUDE_PURPOSE } from './budget';
 
@@ -64,9 +66,10 @@ export function etapeDeLEffetDiffere(hero: Combatant, { flow, label }: Extract<J
   };
 }
 
-/** Le PNJ `id` d'un exécutant payé, aux dés de `des`, à sa carrière sous l'édition de la partie, qui le nomme. MyEdO/game#7489 */
-export const executantDe = (executant: ConfierUneActivite['executant'], id: string, des: SourceDeDes, cat: Catalogue): Combatant =>
-  pnjSansCase(porteurDeLExecutant(executant, cat), id, metierDeLaPersonne(executant, undefined, cat), des, cat);
+/** Le PNJ `id` d'un exécutant payé, aux dés de `des`, à sa carrière sous l'édition de la partie, qui le nomme, les
+ *  Savoirs du lieu `savoirs` à la Compétence que son profil laisse à la région. MyEdO/game#7489 ; LDB 08 l.140 */
+export const executantDe = (executant: ConfierUneActivite['executant'], id: string, des: SourceDeDes, cat: Catalogue, savoirs: readonly string[]): Combatant =>
+  pnjSansCase(porteurDeLExecutant(executant, cat), id, metierDeLaPersonne(executant, undefined, cat), des, cat, savoirs.map((spec) => ({ id: 'savoir', spec })));
 
 /** Pourquoi l'employeur `heroId` ne confie pas l'Activité de `e` : absent du groupe, Activité hors de l'interlude ou de son
  *  édition (`offertASonEdition`), qui ne se confie pas (`fautesDeLActiviteConfiee`) ou qui lui est réservée, Test que l'exécutant ne peut tenter.
@@ -81,7 +84,7 @@ export function refusDeConfier(s: Jeu & Partial<CatalogueDeLaPartie>, heroId: st
   if (!ouverte || !confie || fautesDeLActiviteConfiee(e, cat).length) return { motif: 'activiteFermee', activite: dataLabel(def.label) };
   const acces = refusDAccesDuPreneur(s, def, h);
   if (acces) return acces;
-  const executant = executantDe(e.executant, def.id, sourceDeLaGraine, cat);
+  const executant = executantDe(e.executant, def.id, sourceDeLaGraine, cat, savoirsDuLieu(s));
   const { skill } = confie.test;
   return skill && !peutTenter(executant, { skill }, cat) ? refusNePeutTenter(executant, { skill }) : null;
 }
@@ -156,7 +159,7 @@ export function jeterLActiviteConfiee(get: Get, set: Set, { id, effet: { activit
   const ici = lieuDuGroupe(get());
   const flow = garanti(testConfie(flowDeLActivite({ ...def, flow: garanti(def.flow, def.id, 'Flow de l’Activité confiée') }, undefined, undefined, { ...(ici ? { taille: tailleDuLieu(ici, cc) } : {}), ...(cible ? { designee: nommerLaCible(get(), cible) } : {}) })), def.id, 'Test de l’Activité confiée');
   const { test } = flow;
-  const actor = executantDe(executant, `${id}-executant`, sourceAuxFaces(new Map(Object.entries(faces))).des, cat);
+  const actor = executantDe(executant, `${id}-executant`, sourceAuxFaces(new Map(Object.entries(faces))).des, cat, savoirsDuLieu(get()));
   const sien = ccDuTesteur(cc, actor, cat);
   const decision = resoudreFlowTest(test, { cc: sien, sujet: actor, catalogue: cat });
   const suite = (branche: Flow): Flow => structuredClone({ kind: 'sequence', etapes: [branche, ...(revers ? [revers] : [])] });

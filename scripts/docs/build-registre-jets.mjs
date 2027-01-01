@@ -20,7 +20,7 @@ const SEAM_CALLERS = [
   { name: 'makeRollFlow', file: 'src/noyau/rollFlowFactory.ts', role: 'La FABRIQUE de flux de jet : une spec (`resolve`/`reresolve`/`rollActor`…) devient un flux à modale.' },
   { name: 'FLOWS', file: 'src/noyau/rollFlowSpecs.ts', role: 'Le CATALOGUE des specs de flux montées par `makeRollFlow` — leur `resolve` scelle l’issue (`murs/issue-scellee`).' },
   { name: 'openSkillTest', file: 'src/noyau/effets/testDuFlux.ts', role: 'Ouvre l\'étape `testDeScene` d\'un nœud `test` de Flow AUTHORÉ (donnée : sorts, effets déclenchés, consommables).' },
-  { name: 'rollTableStep', file: 'src/noyau/cascade.ts', role: 'Étape de cascade « à table » : le dé est lu en table (d100 → fourchette), surfacé comme une étape.' },
+  { name: 'rollTableStep', file: 'src/noyau/tableDEtape.ts', role: 'Étape de cascade « à table » : le dé est lu en table (d100 → fourchette), surfacé comme une étape.' },
 ]
 
 /** Le corps rendu et les messages du lanceur, sans rien écrire. */
@@ -130,7 +130,7 @@ function rendu() {
     runSceneConsumableFlow: 'hôte du consommable bu HORS combat : modale restreinte au buveur.',
     runConsumable: 'remède administré : le Test de soin s\'est jeté dans la fenêtre du soin (`etapeDuSoin.ts`), sa branche se joue sur le patient.',
     runPureFlowLines: 'hôte PUR des effets déclenchés sans voie de jet : il LÈVE sur un nœud `test`, jamais de branche muette.',
-    resolveFlowTest: 'Test d’acteur en combat et hors combat. Le siège qui tient le porteur joue une étape influençable dans la séquence d’accueil. Les automates résolvent le Test directement.',
+    jouerLeTestDecide: 'ce que `resolveFlowTest` a décidé : Test d’acteur en combat et hors combat. Le siège qui tient le porteur joue une étape influençable dans la séquence d’accueil. Les automates résolvent le Test directement.',
     resolveInlineFlowTest: 'nœud `test` RACINE d\'un effet déclenché que personne ne tient : son dé tombe sur place, branche jouée par `runPureFlowLines`.',
     bandeTriggeredTest: 'MÊME porte, N TESTEURS (#1657) : une BANDE de N rangées pour les porteurs surfacés.',
     collectRoundEndTestSteps: 'Tests de FIN DE ROUND d\'un porteur surfacé : une étape influençable par source d\'effet.',

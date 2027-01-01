@@ -38,7 +38,8 @@ import { visiterLeSite } from './sites';
 import { ordreDeLIA } from './tourDeCampagne/forces';
 import { premierTour } from './tourDeCampagne/reglage';
 import { CONQUERANTS, REGLAGE } from './tourDeCampagne.testkit';
-import { visiblePlaces, type WorldMap } from './worldMap';
+import { visiblePlaces } from './routesDuPlan';
+import { type WorldMap } from './worldMap';
 
 poserLaTableDesSites();
 

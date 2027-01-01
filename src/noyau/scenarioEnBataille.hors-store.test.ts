@@ -4,7 +4,9 @@
  * bataille jouée à la graine.
  */
 import { describe, expect, it } from 'vitest';
-import { COND, poserLEtat, sortirDeLaRencontre } from '../engine/conditions';
+import { chebyshev } from '../engine/grid';
+import { poserLEtat } from '../engine/poseDesEtats';
+import { sortirDeLaRencontre } from '../engine/conditions';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { ouvrirLeBanc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
@@ -19,6 +21,9 @@ import { buildScene } from './mapSpec';
 import { pursuitOf } from './pursuitFlow';
 import type { Scene, VictoryCondition } from './monde/scene';
 import type { ObjetTire, PoseDuScenario } from './scenariosDeBataille';
+import { poserLesBlessures } from '../engine/characteristics';
+import { COND } from '../engine/etatsNommes';
+import type { PersonneEnBataille } from './etatDeBataille';
 
 const cat = catalogueDuProcessus();
 const [ECLAT, COFFRE, JOYAU] = ['malepierre-brute', 'coffre', 'joyau'];
@@ -26,27 +31,28 @@ const GROUPE = ['b1', 'b2', 'b3', 'b4'];
 const ADVERSES = ['c1', 'c2', 'c3', 'c4'];
 const lieu = (id: string, x: number) => ({ id, label: `Le ${id}`, area: { kind: 'rect' as const, x, y: 6, w: 2, h: 2 } });
 
-function plateau(victoryCondition?: VictoryCondition): Scene {
+function plateau(victoryCondition?: VictoryCondition, elle?: { x: number; y: number }): Scene {
   const s = buildScene({ id: 'plateau', label: 'Plateau', size: [24, 12], terrain: 'herbe', heroStart: [2, 2], ambientLight: 'jour', entryPoints: { adverse: [21, 2] }, encounters: [{ id: 'duel' }] });
-  return { ...s, effectZones: [lieu('puits', 8), lieu('etal', 14)], encounters: s.encounters.map((e) => ({ ...e, adversaire: { id: 'adverse' }, victoryCondition })) };
+  return { ...s, effectZones: [lieu('puits', 8), lieu('etal', 14)], entities: [...s.entities, ...(elle ? [{ id: 'elle', kind: 'personnage' as const, pos: elle, label: 'Elle', creature: { id: 'humain' } }] : [])],
+    encounters: s.encounters.map((e) => ({ ...e, adversaire: { id: 'adverse' }, victoryCondition, ...(elle ? { members: [{ entityId: { id: 'elle' }, camp: 'neutre' as const }] } : {}) })) };
 }
 
-/** Le combat des deux compagnies sous le scénario `pose`, passé son ouverture. */
-function ouverte(pose: Partial<PoseDuScenario>, victoryCondition?: VictoryCondition) {
+/** Le combat des deux compagnies sous le scénario `pose`, passé son ouverture ; `elle`, la case de sa personne. */
+function ouverte(pose: Partial<PoseDuScenario>, victoryCondition?: VictoryCondition, elle?: { x: number; y: number }) {
   const banc = ouvrirLeBanc({ etat: { tailleDuGroupe: 4 } });
   const get = banc.getState;
   const { candidats } = deuxCompagnies(get);
   for (const id of GROUPE) get().recruterLeHeros(engage(id));
   for (const id of ADVERSES) get().recruterLeHeros(engage(id), candidats);
-  get().lancerLaScene(plateau(victoryCondition));
-  get().lancerLeCombat('duel', undefined, { camps: { groupe: [{ compagnie: get().compagnieDuGroupe, membres: GROUPE }], adverses: [[{ compagnie: candidats, membres: ADVERSES }]] }, scenario: { label: 'Fixture', annonce: { groupe: 'Faites.', ennemis: 'Faites.' }, objets: [], aFouiller: [], ...pose } });
+  get().lancerLaScene(plateau(victoryCondition, elle));
+  get().lancerLeCombat('duel', undefined, { camps: { groupe: [{ compagnie: get().compagnieDuGroupe, membres: GROUPE }], adverses: [[{ compagnie: candidats, membres: ADVERSES }]] }, scenario: { label: 'Fixture', annonce: { groupe: 'Faites.', ennemis: 'Faites.' }, objets: [], aFouiller: [], aguerris: [], ...pose } });
   draineCascade(get);
   const de = (id: string) => get().battle!.combatants.find((c) => c.id === id)!;
   return {
     banc, get, de,
     porte: (id: string) => (de(id).items ?? []).filter((i) => i.trappingId === ECLAT || i.trappingId === COFFRE).map((i) => i.trappingId),
     auSol: () => Object.entries(get().objetsAuSol).map(([id, lot]) => ({ pos: get().scene!.entities.find((e) => e.id === id)!.pos, lot: lot.map((i) => i.trappingId) })),
-    tomber: (...ids: string[]) => { for (const id of ids) { de(id).wounds.current = 0; poserLEtat(de(id), COND.inconscient, 1, cat, { auteur: null }); } constaterLesMisesHorsDeCombat(get, banc.setState); },
+    tomber: (...ids: string[]) => { for (const id of ids) { poserLesBlessures(de(id), { ...de(id).wounds, current: 0 }); poserLEtat(de(id), COND.inconscient, 1, cat, { auteur: null }); } constaterLesMisesHorsDeCombat(get, banc.setState); },
     aller: (id: string, x: number, y: number) => { de(id).pos = { x, y }; constaterLesMisesHorsDeCombat(get, banc.setState); },
     /** Le tour de `id`, son Action entière, à ramasser le premier objet au sol : au geste du joueur, ou à la décision de l'IA. */
     ramasser: (id: string) => {
@@ -138,6 +144,18 @@ describe('les objets du scénario (MyEdO/game#5215)', () => {
   });
 });
 
+describe('une menace se bat jusqu’au dernier (MyEdO/game#5215)', () => {
+  it.each([[1, null], [undefined, 'victoire']] as const)('taille %s, trois des siens sur quatre à terre : %s', (menace, issue) => {
+    const { banc, tomber, juger } = ouverte({});
+    banc.setState((s) => ({
+      profilsDeCompagnie: { gardiens: { menace } as never },
+      compagnies: s.compagnies.map((c) => (c.id === s.compagnieDuGroupe ? c : { ...c, pilotage: { profil: 'gardiens' } as never })),
+    }));
+    tomber('c1', 'c2', 'c3');
+    expect(juger()).toBe(issue);
+  });
+});
+
 describe('la réserve d’un camp (MyEdO/game#5215)', () => {
   const RESERVE: Partial<PoseDuScenario> = { reserve: { camp: 'ennemis', membres: ['c3', 'c4'], auRound: 2 } };
   const enBataille = (get: ReturnType<typeof ouverte>['get'], ids: string[]) => ids.map((id) => get().battle!.combatants.some((c) => c.id === id));
@@ -173,6 +191,15 @@ describe('la réserve d’un camp (MyEdO/game#5215)', () => {
     expect([enBataille(get, GROUPE), de('b3').camp]).toEqual([[true, true, true, true], 'groupe']);
   });
 
+  it('un chef aguerri au lieu y commande mieux, sur le plateau dès l’ouverture, de la réserve à son entrée', () => {
+    const { get, juger, de } = ouverte({ ...RESERVE, aguerris: ['c1', 'c3'] });
+    const bonus = (id: string) => (de(id).activeEffects ?? []).flatMap((e) => e.passive ?? []).filter((o) => o.op === 'skillDRBonus');
+    expect([bonus('c1').length, bonus('c2').length]).toEqual([1, 0]);
+    get().battle!.round = 2;
+    juger();
+    expect([bonus('c3').length, bonus('c4').length]).toEqual([1, 0]);
+  });
+
   it('elle compte à l’effectif de la déroute ; la bande en fuite ne l’attend plus', () => {
     const { get, de, juger, banc } = ouverte(RESERVE);
     expect(get().battle!.bandes!.ennemis!.effectif).toEqual(ADVERSES);
@@ -190,9 +217,9 @@ describe('un camp anéanti ne gagne rien (MyEdO/game#5215)', () => {
     for (const egalite of ['groupe', 'ennemis'] as const) {
       const { get, banc, de } = ouverte({}, TENIR(egalite));
       get().fenetreValider('debutDuRound');
-      for (const id of ['b2', 'b3', 'b4']) { de(id).wounds.current = 0; poserLEtat(de(id), COND.inconscient, 1, cat, { auteur: null }); }
+      for (const id of ['b2', 'b3', 'b4']) { poserLesBlessures(de(id), { ...de(id).wounds, current: 0 }); poserLEtat(de(id), COND.inconscient, 1, cat, { auteur: null }); }
       const b1 = de('b1');
-      b1.wounds.current = 1;
+      poserLesBlessures(b1, { ...b1.wounds, current: 1 });
       b1.fate = 0;
       poserLEtat(b1, COND.hemorragique, 10, cat, { auteur: null });
       const b = get().battle!;
@@ -220,6 +247,98 @@ describe('un camp anéanti ne gagne rien (MyEdO/game#5215)', () => {
     for (const id of GROUPE) { de(id).pos = { x: 0, y: 2 + GROUPE.indexOf(id) }; sortirDeLaRencontre(de(id), 'fuite', null, [], cat); }
     checkBattleOver(get, banc.setState);
     expect([get().battle!.over, get().battle!.raison, pursuitOf(get())?.fuyards.map((f) => f.id)]).toEqual([null, undefined, GROUPE]);
+  });
+});
+
+describe('l’eau, le convoi et la personne du scénario (MyEdO/game#5215)', () => {
+  const eclats = (ou: ObjetTire['ou'], n: number) => Array.from({ length: n }, () => eclat(ou));
+  const finirLeRound = ({ get, banc }: ReturnType<typeof ouverte>) => {
+    get().fenetreValider('debutDuRound');
+    const b = get().battle!;
+    banc.setState({ battle: { ...b, turn: b.order.length - 1 } });
+    franchirLeTour(get, banc.setState);
+    draineCascade(get);
+  };
+
+  it('à la fin du Round, qui est dans l’eau sans personne à côté en sort un ; le reste va au vainqueur', () => {
+    const b = ouverte({ objets: eclats({ fond: 'puits' }, 3), exposition: 'moderee' });
+    b.aller('b1', 8, 6);
+    finirLeRound(b);
+    expect([b.porte('b1'), b.get().battle!.scenario!.fond?.lots.length, b.get().battle!.scenario!.exposes]).toEqual([[ECLAT], 2, ['b1']]);
+    b.aller('c1', 9, 7);
+    finirLeRound(b);
+    expect([b.porte('b1'), b.porte('c1'), b.get().battle!.scenario!.fond?.lots.length], 'un voisin les en empêche tous deux').toEqual([[ECLAT], [], 2]);
+    b.tomber(...ADVERSES);
+    expect([b.juger(), b.porte('b1'), b.auSol()]).toEqual(['victoire', [ECLAT, ECLAT, ECLAT], []]);
+  });
+
+  it('le fuyard du convoi lâche les siens', () => {
+    const b = ouverte({ objets: eclats({ porteur: 'b1' }, 2), lachesEnFuite: true });
+    b.semer('b1');
+    constaterLesMisesHorsDeCombat(b.get, b.banc.setState);
+    expect([b.porte('b1'), b.auSol().length]).toEqual([[], 2]);
+  });
+
+  /** La bataille ouverte sous la personne `p`, à la case (11, 6). */
+  const avecElle = (p: Partial<PersonneEnBataille> = {}, vc?: VictoryCondition) => ouverte({ personne: { id: 'elle', itineraire: [], prime: [JOYAU], ...p } }, vc, { x: 11, y: 6 });
+  const suit = (b: ReturnType<typeof ouverte>) => b.get().battle!.scenario!.personne!;
+  const jouerElle = ({ get, banc }: ReturnType<typeof ouverte>) => { draineCascade(get); get().fenetreValider('debutDuRound'); const b = get().battle!; banc.setState({ battle: { ...b, turn: b.order.indexOf('elle'), acted: false, movementUsed: 0, tourEnCours: undefined } }); runEnemyAI(get, banc.setState, 'elle'); };
+
+  it('la personne suit qui la rejoint, passe au camp qui a le plus des siens à son côté, et court auprès de son escorte', () => {
+    const b = avecElle();
+    expect(b.de('elle').camp).toBe('neutre');
+    b.aller('b1', 10, 6);
+    expect(suit(b).escorte).toBe('b1');
+    b.aller('c1', 12, 6);
+    expect(suit(b).escorte, 'à égalité, rien ne change').toBe('b1');
+    b.aller('c2', 12, 7);
+    expect(suit(b).escorte).toBe('c1');
+    b.tomber('c1');
+    expect(suit(b).escorte, 'l’escorte tombée ne la mène plus').toBeUndefined();
+    const menee = avecElle();
+    menee.aller('b1', 10, 6);
+    menee.aller('b1', 5, 6);
+    jouerElle(menee);
+    expect(chebyshev(menee.de('elle').pos!, { x: 5, y: 6 })).toBeLessThanOrEqual(1);
+  });
+
+  it('seule, elle marche vers le lieu suivant de son chemin ; attachée, elle ne bouge pas', () => {
+    const b = avecElle({ itineraire: ['etal', 'puits'] });
+    jouerElle(b);
+    expect([b.de('elle').pos!.x > 11, suit(b).itineraire]).toEqual([true, ['etal', 'puits']]);
+    b.aller('elle', 14, 6);
+    jouerElle(b);
+    expect([b.de('elle').pos!.x < 14, suit(b).itineraire]).toEqual([true, ['puits', 'etal']]);
+    const liee = avecElle({ lien: { camp: 'ennemis', autel: { x: 11, y: 5 }, auRound: 6, tient: true } });
+    jouerElle(liee);
+    expect(liee.de('elle').pos).toEqual({ x: 11, y: 6 });
+  });
+
+  it('attachée, seul l’adversaire de ses gardiens la délivre ; ramenée à l’autel, elle y est attachée de nouveau', () => {
+    const b = avecElle({ lien: { camp: 'ennemis', autel: { x: 11, y: 5 }, auRound: 6, tient: true } });
+    b.aller('c1', 12, 6);
+    expect([suit(b).lien!.tient, suit(b).escorte]).toEqual([true, undefined]);
+    b.aller('b1', 10, 6);
+    expect(suit(b).lien!.tient, 'le gardien est encore là').toBe(true);
+    b.aller('b2', 10, 7);
+    expect([suit(b).lien!.tient, suit(b).escorte]).toEqual([false, 'b1']);
+    b.tomber('b1', 'b2');
+    expect([suit(b).lien!.tient, suit(b).escorte]).toEqual([true, undefined]);
+  });
+
+  it('sa prime va au vainqueur si elle est debout ; à ses gardiens vainqueurs, les PX de sa mort', () => {
+    const joyaux = (b: ReturnType<typeof ouverte>, id: string) => (b.de(id).items ?? []).filter((i) => i.trappingId === JOYAU).length;
+    const libre = avecElle();
+    libre.tomber(...ADVERSES);
+    expect([libre.juger(), joyaux(libre, 'b1')]).toEqual(['victoire', 1]);
+    const morte = avecElle();
+    morte.tomber('elle', ...ADVERSES);
+    expect([morte.juger(), joyaux(morte, 'b1')]).toEqual(['victoire', 0]);
+    const px = (b: ReturnType<typeof ouverte>) => herosPlaces(b.get()).find((h) => h.id === 'c1')!.xp ?? 0;
+    const immolee = avecElle({ lien: { camp: 'ennemis', autel: { x: 11, y: 5 }, auRound: 6, tient: true, offrande: { bareme: 'bonus', value: 25 } } }, { type: 'reachZone', arrivees: [] });
+    const avant = px(immolee);
+    immolee.get().battle!.round = 7;
+    expect([immolee.juger(), immolee.get().battle!.raison, joyaux(immolee, 'c1'), px(immolee) > avant]).toEqual(['defaite', { genre: 'immolation' }, 0, true]);
   });
 });
 

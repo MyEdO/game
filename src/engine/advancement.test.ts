@@ -214,7 +214,7 @@ describe('Compléter / Changer de Carrière (LDB 07 l.111-140, LDB 07 l.144)', (
   const source = { book: 'livre-de-base' as const, page: 1 };
   const cat = catalogueAvec({
     'skills.json': LEVELS.flatMap((l) => l.skills as { id: string }[]).map(({ id }) => ({ id, type: 'skills' as const, label: id, characteristic: 'agilite' as const, acces: 'base' as const, specs: [], source })),
-    'talents.json': LEVELS.flatMap((l) => l.talents as { id: string }[]).map(({ id }) => ({ id, type: 'talents' as const, label: id, max: 1, test: null, specs: [], source })),
+    'talents.json': LEVELS.flatMap((l) => l.talents as { id: string }[]).map(({ id }) => ({ id, type: 'talents' as const, label: id, max: 1, specs: [], source })),
   });
   const completionOpts = (level: number) => ({
     skillSlots: skillSlots(LEVELS, level, cat),
@@ -279,7 +279,7 @@ describe('Compléter / Changer de Carrière (LDB 07 l.111-140, LDB 07 l.144)', (
     const h = completedHero(0);
     h.skills = [
       ...h.skills.slice(0, 7),
-      { id: 'savoir', spec: 'region', characteristic: 'intelligence', advances: 3 },
+      { id: 'savoir', spec: 'reikland', characteristic: 'intelligence', advances: 3 },
       { id: 'savoir', spec: 'remedes', characteristic: 'intelligence', advances: 4 },
     ] as Combatant['skills'];
     expect(isCareerLevelComplete(h, 1, opts, cat)).toBe(false);

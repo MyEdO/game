@@ -13,25 +13,26 @@ import { draineEtapes, naitreDOffice } from '../cascade.testkit';
 import { battleRng, poserBattleRng, seedBattleRng } from '../battleRng';
 import { catalogueAvec, sourceDuCoeur } from '../../data/catalogueAvec.testkit';
 import { combattantDeTest } from '../../engine/combattantDeTest.testkit';
-import { emptyScene } from '../monde/scene';
-import { testScene } from '../../scenes/test-fixture';
+import { testScene } from '../../scenes/scene.testkit';
 import { ordreDuRoundSuivant } from './tour';
 import { applyAttackResult } from './toucheDuCoup';
-import { resolveOpposed, type TestResult } from '../../engine/tests';
+import { resolveOpposed } from '../../engine/testOppose';
+import { type TestResult } from '../../engine/tests';
 import { getTestPolicy } from '../../engine/testPolicy';
 import { MANQUE_DE_TEST } from '../../engine/journal.testkit';
-import type { BattleState } from '../etat';
+import type { BattleState } from '../etatDeBataille';
 import type { CascadeStep } from '../pendings/cascade';
-import type { AttackResult } from '../../engine/combat';
+import type { AttackResult } from '../../engine/modeDeCombat';
 import type { Combatant, Weapon } from '../../engine/types';
 import { PASSE } from '../laissezPasser.testkit';
 import { faireEntrer, ouvrirLaPhaseDe, pnj } from './initiativeDeCombat.testkit';
+import { emptyScene } from '../monde/sceneNeuve';
 
 const REFLEXES = 'talent-reflexes-de-fixture';
 const VIF = 'talent-vif-de-fixture';
 const RIPOSTE = 'talent-riposte-de-fixture';
 const RAPIDE = 'qualite-rapide-de-fixture';
-const talent = (id: string, combat: object) => ({ id, type: 'talents', label: id, max: null, test: null, specs: [], desc: 'Talent de fixture.', source: sourceDuCoeur('5e'), combat });
+const talent = (id: string, combat: object) => ({ id, type: 'talents', label: id, max: null, specs: [], desc: 'Talent de fixture.', source: sourceDuCoeur('5e'), combat });
 const CAT = catalogueAvec({
   'talents.json': [talent(REFLEXES, { deuxJets: ['initiative'] }), talent(RIPOSTE, { counterOnDefenseWin: true }), { ...talent(VIF, {}), passive: [{ op: 'charMod', characteristic: 'initiative', mod: 5 }] }],
   'qualities.json': [{ id: RAPIDE, type: 'qualities', label: RAPIDE, polarite: 'atout', subType: 'arme', desc: 'Qualité de fixture.', source: sourceDuCoeur('5e'), passive: [{ op: 'weaponRollMod', phase: 'initiative', flatMod: 2 }] }],

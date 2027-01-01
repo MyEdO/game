@@ -15,7 +15,7 @@ export const SIGNATURES_DE_PRICE = [
   'dice', // prix TIRÉ
   'brass', // une valeur de monnaie en sous, fixe ou tirée
   'montant,payeur', 'montant,objets,payeur', 'objets,payeur', 'montant,payeur,potDeVin', // ce qu'un choix fait payer (`prixDuChoixSchema`)
-  'exterieur,interieur', 'a-bord', // le billet d'un trajet, par classe de voyage
+  'exterieur,interieur', 'a-bord', 'pont', // le billet d'un trajet, par classe de voyage
   'etapes,kind', // les suites qu'un choix impose, en Flow
 ];
 

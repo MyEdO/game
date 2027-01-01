@@ -11,8 +11,14 @@ import type { TravelMode } from '../engine/travel';
 import type { Combatant } from '../engine/types';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import type { Jeu } from './etat';
+import { otherEnd } from './routesDuPlan';
 import { kmDeLaRoute } from './mesureDesRoutes';
-import { otherEnd, placeById, villeDuLieu, type MapRoute, type WorldMap } from './worldMap';
+import {
+  placeById,
+  villeDuLieu,
+  type MapRoute,
+  type WorldMap,
+} from './worldMap';
 
 const milieu = (min = 0, max = min): number => (min + max) / 2;
 
@@ -23,12 +29,12 @@ function jambesDe(marcheurs: readonly Combatant[], possessions: Jeu['possessions
 }
 
 /** Les postes de péage de la route `route` : un tous les espacements moyens de sa sorte (`MapRoute.peage`), plus ses
- *  écluses ; sans espacement, ses seules écluses. Valeur maison entre les bornes du livre. EDOC 059 l.7 ; MSRC 23 l.13 ; MSR 40 l.5 */
+ *  écluses ; sans espacement, ses seules écluses, ou l'unique barrière qu'on y passe. Valeur maison entre les bornes du livre. EDOC 059 l.7 ; MSRC 23 l.13 ; MSR 40 l.5 */
 function postesDeLaRoute(carte: WorldMap | null, route: MapRoute, cat: Catalogue): number {
   const poste = route.peage && entreeDe('reseauRoutier', route.peage.id, cat);
   if (!poste) return 0;
-  const enChemin = poste.espacementKmMin === undefined ? 0 : Math.round(kmDeLaRoute(carte, route) / milieu(poste.espacementKmMin, poste.espacementKmMax));
-  return enChemin + (route.ecluses ?? 0);
+  if (poste.espacementKmMin === undefined) return route.ecluses ?? 1;
+  return Math.round(kmDeLaRoute(carte, route) / milieu(poste.espacementKmMin, poste.espacementKmMax)) + (route.ecluses ?? 0);
 }
 
 /** Ce que le trajet des `voyageurs` par `route` depuis `de` en `mode` coûte de péages et d'octrois, en sous de cuivre :

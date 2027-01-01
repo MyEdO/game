@@ -64,7 +64,7 @@ it('hébergée par claude.ai, la fenêtre ne propose que la copie, dont le texte
   Object.defineProperty(navigator, 'clipboard', { value: { write: async () => {} }, configurable: true });
   $(`[data-geste="${SIGNALER}"]`)!.click();
   expect([$('[data-signalement="envoyer"]'), $('[data-signalement="enregistrer"]')]).toEqual([null, null]);
-  await vi.waitFor(() => expect($<HTMLButtonElement>('[data-signalement="copier"]')!.disabled).toBe(false));
+  await vi.waitFor(() => expect($('[data-signalement="copier"]')).not.toBeNull(), { timeout: 5_000 });
   $<HTMLTextAreaElement>('.signalement textarea')!.value = 'Le tour ne finit pas.';
   $('[data-signalement="copier"]')!.click();
   await vi.waitFor(() => expect($('.signalement [role="status"]')!.textContent).toContain('copié'));

@@ -20,6 +20,7 @@ export const passeLesMurs = ({ traits, size }: { readonly traits?: Parameters<ty
 
 /** Les conditions de reddition, de la plus douce à la plus dure. EERC 102 l.45 */
 export const CONDITIONS_DE_REDDITION = ['libreSortie', 'prisonniers', 'pillage'] as const;
+/** Une condition de reddition d'une place, parmi `CONDITIONS_DE_REDDITION`. */
 export type ConditionDeReddition = (typeof CONDITIONS_DE_REDDITION)[number];
 
 /** Les vivres d'une place, tant qu'ils ne sont pas pleins ou qu'un siège l'enferme : ses rations, d'un homme et d'un jour ; ses jours

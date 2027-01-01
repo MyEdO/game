@@ -23,7 +23,7 @@ export const magie = {
   'focalisation.echec': '{name} échoue à focaliser {sort}.',
   'focalisation.perdue': '{name} perd les {dr} DR focalisés sur {sort}.',
   'focalisation.evacuee': '{name} évacue les {dr} DR focalisés sur {sort}.',
-  // L'issue critique d'un Round de Focalisation (`texteDeLaFocalisation`, `hote/journal.ts`). LDB 46 l.139 ; VDM 10 l.145
+  // L'issue critique d'un Round de Focalisation (`texteDeLaFocalisation`, `hote/recitDuCoup.ts`). LDB 46 l.139 ; VDM 10 l.145
   'focalisation.critique.lancable': '{name} — Focalisation CRITIQUE : {sort} est lançable au prochain Round (NI 0) !',
   'focalisation.critique.bonus': '{name} — Focalisation CRITIQUE : {sort} (+{dr} DR, plus le Bonus de Force Mentale).',
   // La ligne d'un marchand qui se méfie (entrée `mefiance`, `redigerLEntree`, `hote/journal.ts`). LDB 59 l.43.
@@ -113,7 +113,7 @@ export const magie = {
   'spellFmt.distance': '{n} {unit}',
   'spellFmt.oneTarget': '1 cible',
   'spellFmt.targets': '{n} cibles',
-  'spellFmt.maximum': '{cibles} (maximum)',
+  'spellFmt.maximum': '{mesure} (maximum)',
   'spellFmt.navire': '1 navire',
   'spellFmt.structure': '1 structure',
   'spellFmt.batiment': '1 bâtiment',

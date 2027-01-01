@@ -5,13 +5,14 @@
  * écartée dans le même paquet. Une entrée NON couverte n'est jamais une faute : un chapitre non adapté est un
  * état normal (`npm run jeu-de-role:docs` le mesure). Contrat de la lecture : `src/data/schemas/source/couvertures.test.ts`.
  */
+import { fautesDeReference } from '../../../src/data/schemas/source/couvertures.testkit';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, it, expect } from 'vitest';
 import { dossierDesProjetsLivres, listerProjetsLivres } from '../../../scripts/guards/lib/projetsLivres.mjs';
 import { chargerDossiers } from '../../../scripts/raw/lib/dossiers.mjs';
-import { couverturesDuProjet, fautesDeReference, type ProjetLu } from '../../../src/data/schemas/source/couvertures';
+import { couverturesDuProjet, type ProjetLu } from '../../../src/data/schemas/source/couvertures';
 
 /** Le disque suffit : `couvre` et `ecartes` ne sont pas de la prose adressée. */
 const PROJETS = listerProjetsLivres().map((rel) => [rel, JSON.parse(readFileSync(join(dossierDesProjetsLivres(), rel), 'utf8')) as ProjetLu] as const);

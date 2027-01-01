@@ -25,7 +25,7 @@ import { initialNet } from './etat';
 import { seatOwns } from './sieges';
 import { modalOwnerOf } from './modalArbiter';
 import { corruptionThreshold } from '../engine/corruption';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import type { Combatant } from '../engine/types';
 import { jetsEnVue } from './jetsEnVue';
 

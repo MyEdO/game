@@ -16,12 +16,18 @@ import { itemLabel } from '../../engine/items/don';
 import { type TrappingResolver } from '../../data/schemas/trappings.types';
 import { isWeaponActive } from '../../engine/weaponLoad';
 import { sourceCombattant, type SourceEnVue } from '../../engine/psychology';
-import type { BattleState } from '../etat';
+import type { BattleState } from '../etatDeBataille';
 import type { Scene } from './scene';
+import { memoByRefDeps } from './sceneMemo';
+import { cleDuRegard, type CleDuRegard } from './cleDuRegard';
 import type { Pt } from './path';
 import { etiquetteDeLaZone, milieuDeLaZone } from './zones';
-import { cibleDegagee, makeLosMemo, pointDeVueDe, type VoileDeVue } from './lineOfSight';
+import { cibleDegagee, makeLosMemo, pointDeVueDe, type LosMemo, type VoileDeVue } from './lineOfSight';
 import { inBattleId } from './combatants';
+
+/** Les Lignes de Vue d'un lieu (`cleDuRegard`) sous un voile et un catalogue : les passes de Psychologie d'un Round, qui jugent
+ *  chaque paire de combattants, lisent le même tracé. */
+const lignesDeVue = memoByRefDeps<CleDuRegard, LosMemo>();
 
 /** Les combattants en Ligne de Vue de `porteur` (lui exclu), qu'il aperçoit (`apercoit`), que `retenu` garde, jugé AVANT la Ligne de Vue :
  *  chaque lecteur dit lesquels comptent (un déclencheur écarte les hors d'action, la fin d'une affliction garde
@@ -33,7 +39,7 @@ export function* sourcesEnVue(
 ): Generator<Combatant, void, undefined> {
   if (!porteur.pos) return;
   const depuis = pointDeVueDe(porteur, porteur.pos);
-  const voit = makeLosMemo(scene, voile, cat).clear;
+  const voit = lignesDeVue(cleDuRegard(scene, cat), [JSON.stringify(voile), cat], () => makeLosMemo(scene, voile, cat)).clear;
   for (const s of battle.combatants) if (s.id !== porteur.id && s.pos && retenu(s) && apercoit(porteur, s, cat) && cibleDegagee(scene, depuis, s, voit, cat)) yield s;
 }
 

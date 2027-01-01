@@ -1,7 +1,7 @@
 import { elanFixe } from '../../../../src/engine/elan.testkit';
 import { describe, it, expect } from 'vitest';
 import { diligenceCampaign } from '../index';
-import { paquetDisqueDuJeu, paquetDuJeu, type Combatant } from '../../../../src/noyau/index';
+import { paquetDuJeu, type Combatant } from '../../../../src/noyau/index';
 import {
   blessuresDeBase,
   blessuresSurLeProfil,
@@ -9,12 +9,12 @@ import {
   travelPlanCalc,
   type Characteristics,
 } from '../../../../src/noyau/moteur.testkit';
-import { baseHoursPerDay } from '../../../../src/noyau/travelFlow';
+import { baseHoursPerDay } from '../../../../src/noyau/devisDeTrajet';
 import { dangersDeLaRoute, effectifMax, placeDeLAdversaire, tirerUneBande } from '../../../../src/noyau/bandeDeRencontre';
 import { sourceDeLaGraine } from '../../../../src/noyau/rollSeam';
 import { catalogueDuProcessus } from '../../../../src/data/catalogueDuProcessus';
 import { kmDeLaRoute } from '../../../../src/noyau/mesureDesRoutes';
-import { parseProject, ProjetRefuse, type ProjectDoc } from '../../../../src/noyau/worldMap';
+import { carteDuPaquet, refusDeLaPorte } from '../../suites/carteDuPaquet.testkit';
 
 /**
  * CALIBRATION DE DONNÉE de la route du chapitre 1 de jeu : le paquet de campagne RÉEL est chargé, et la
@@ -116,27 +116,24 @@ describe('chaque tronçon a son embuscade, et sa région la peuple (MyEdO/game#7
 });
 
 describe('provenance des valeurs de route, à la porte du chargement (#2533)', () => {
-  const doc = (): ProjectDoc => paquetDisqueDuJeu(diligenceCampaign) as unknown as ProjectDoc;
-  const refus = (d: ProjectDoc): string => {
-    try { parseProject(d); return ''; } catch (e) { if (e instanceof ProjetRefuse) return e.message; throw e; }
-  };
+  const doc = () => carteDuPaquet(diligenceCampaign);
 
-  it('le paquet committé passe la porte', () => {
-    expect(refus(doc())).toBe('');
+  it('la carte du paquet commité passe la porte', () => {
+    expect(refusDeLaPorte(doc())).toBe('');
   });
   it('un dé de péril posé sans provenance est refusé', () => {
     const d = doc();
     delete d.worldMap!.routes[0].provenances!.perilDie;
-    expect(refus(d)).toMatch(/provenance manquante.*du dé de péril/);
+    expect(refusDeLaPorte(d)).toMatch(/provenance manquante.*du dé de péril/);
   });
   it('une vitesse posée sans provenance est refusée', () => {
     const d = doc();
     delete d.worldMap!.routes[1].provenances!.speed;
-    expect(refus(d)).toMatch(/provenance manquante.*de la vitesse/);
+    expect(refusDeLaPorte(d)).toMatch(/provenance manquante.*de la vitesse/);
   });
   it('une provenance vide est refusée', () => {
     const d = doc();
     d.worldMap!.routes[2].provenances!.km = {};
-    expect(refus(d)).toMatch(/provenance manquante.*de la valeur/);
+    expect(refusDeLaPorte(d)).toMatch(/provenance manquante.*de la valeur/);
   });
 });

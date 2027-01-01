@@ -37,12 +37,11 @@ import type { PartieDeCampagne } from './partieDeCampagne';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
 import { GUILDE, LIGUE, LIVRE_DES_FACTIONS } from '../engine/factionsDeTest.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
-import { COND } from '../engine/conditions';
 import { tenantDe } from '../engine/factions';
 import { buildScene } from '../noyau/mapSpec';
 import { lancementDuProjet } from '../noyau/lancementDeScenario';
 import { engage } from '../noyau/creation/engagement.testkit';
-import { newDraft, withCareer, withSpecies } from '../noyau/creation/brouillon';
+import { newDraft, withCareer, withSpecies } from '../noyau/creation/tiragesDuBrouillon';
 import { brouillonAuxJets } from '../noyau/creation/remplir.testkit';
 import { emptyNarratif } from '../noyau/monde/campaignNarratif';
 import { lireSave, snapshotSave } from '../noyau/persistance/save';
@@ -73,6 +72,7 @@ import { coeurDeLaPartie, livreAugmente, type Catalogue } from '../data/schemas/
 import { A, B, COMBAT_DE_ROUTE, CONQUERANTS, D, E, ENTREES, JEU, LIEUX, REGLAGE, poserSous } from '../noyau/tourDeCampagne.testkit';
 import { avecSesReprises, resoudreAuSiege } from '../tourAuSiege.testkit';
 import { reniementAPoser } from '../noyau/corruptionDue.testkit';
+import { COND } from '../engine/etatsNommes';
 
 /** La scène du lieu `lieu` : la rencontre du réglage, son adversaire ancré au point d'entrée `adverse` ; `cote` cases de
  *  côté. */
@@ -847,7 +847,7 @@ describe('la rencontre du groupe, jouée par l’hôte (MyEdO/game#5221, plan du
 
 describe('le scénario d’une rencontre, à l’ouverture de sa partie dérivée (MyEdO/game#5215)', () => {
   const PERCEE: NonNullable<ReglageDuTour['scenarios']>[number] = {
-    id: 'percee', label: 'Percée de fixture', annonce: { attaque: 'Vous passez.', defense: 'Vous barrez.' }, situations: ['tenu', 'libre'], poids: 1, fin: { genre: 'bords', pour: 'attaquant', nombre: 2 },
+    id: 'percee', label: 'Percée de fixture', annonce: { attaque: 'Vous passez.', defense: 'Vous barrez.' }, situations: ['tenu', 'libre'], poids: 1, fin: { genre: 'bords', pour: 'attaquant', count: 2 },
   };
   /** Une graine où la bataille s'achève à l'arrivée, sans déroute. */
   const GRAINE_DE_LA_PERCEE = 2;
@@ -895,8 +895,9 @@ describe('le scénario d’une rencontre, à l’ouverture de sa partie dérivé
       expect(combatants.some((c) => membres.includes(c.id))).toBe(false);
       const { issue, pas } = jouerLeCombat(derivee, [derivee.lancement]);
       expect(issue).not.toBe('impasse');
-      const nomme = (texte: string) => pas.some((p) => p['combat.tour'].some((l) => l.id === 'objectif' && l.texte.startsWith(texte)));
-      expect(nomme('Surprise de fixture. ')).toBe(true);
+      const lignes = pas.flatMap((p) => p['combat.tour']);
+      expect(lignes.find((l) => l.id === 'objectif')?.texte).toBe('Surprise de fixture');
+      expect(lignes.find((l) => l.id === 'objectif/reserve')?.reste, 'elle entre au Round suivant').toBe(1);
     });
   });
 

@@ -10,50 +10,55 @@
  *    Accessible (+20) de la Compétence de carrière ; Bronze 2d10 sc × Standing, Argent 1d10 pa
  *    × Standing, Or 1 CO × Standing ; échec → moitié ; Échec Stupéfiant (−6) → rien.
  */
-import { poserLEtat, projeterLesEtats } from './conditions';
+import { catalogueAvec } from '../data/catalogueAvec.testkit';
+import {
+  posteEpingle,
+  stageAssignmentFromRoles,
+  aggregateActivityOutcomes,
+  defaultTravelRole,
+  seTenteAuSite,
+  cibleAtteinte,
+  pireConsequence,
+  activitesDeVoyage,
+  issueDuBilan,
+} from './postesDEtape';
+import { poserLEtat } from './poseDesEtats';
+import { projeterLesEtats } from './conditions';
 import { describe, it, expect } from 'vitest';
 import type { RNG } from './dice';
 import { toBrass, priceToMoney } from './money';
 import { AVAILABILITIES, type Combatant } from './types';
 import { parseRefKey } from './careerSlots';
 import {
-  statusIncomeMax,
   entrainementOptions,
   cleDEntrainement,
   libelleDEntrainement,
   bankWithdrawOutcome,
   seuilDePerteBancaire,
-  statusIncome,
-  activitiesFor,
-  applyTravelActivityResult,
-  type TravelActivitySpec,
-  type TravelActivityResult,
-  refusCandidatActivite,
-  matchOutcomes,
-  matchBattleOutcomes,
-  activityAvailableAt,
-  type ActivityDef,
-  craftSpecOf,
-  craftCatalog,
   cleDuTalentAApprendre,
   learnableTalents,
   learnOptionOf,
+  metiersAppris,
+} from './apprentissage';
+import {
+  statusIncome,
+  activitiesFor,
+  applyTravelActivityResult,
+  matchOutcomes,
+  matchBattleOutcomes,
+  activityAvailableAt,
+  craftSpecOf,
+  craftCatalog,
   orderBlockOf,
   orderCatalog,
-  metiersAppris,
+  statusIncomeMax,
 } from './activities';
 import {
-  activitesDeVoyage,
-  issueDuBilan,
-  pireConsequence,
-  aggregateActivityOutcomes,
-  defaultTravelRole,
-  posteEpingle,
-  stageAssignmentFromRoles,
-  seTenteAuSite,
-  cibleAtteinte,
-} from './postesDEtape';
-import { catalogueAvec } from '../data/catalogueAvec.testkit';
+  type TravelActivitySpec,
+  type TravelActivityResult,
+  refusCandidatActivite,
+  type ActivityDef,
+} from './equipageDEtape';
 import { schema as activitesSchema } from '../data/schemas/defs/regles/activities';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { collectionDuCatalogue, entreeDe, regle } from '../data/schemas/catalogue/catalogue';
@@ -80,7 +85,7 @@ type CompetenceDeTest = NonNullable<LivreDeTest['skills.json']>[number];
 const objet = (id: string, availability: ObjetDeTest['availability'], price: ObjetDeTest['price']): ObjetDeTest =>
   ({ id, type: 'trappings', label: `Objet ${id}`, accord: 'masculin', categorie: 'trapping', subType: null, availability, qualities: [], price, source });
 const talent = (id: string, extra: Partial<TalentDeTest> = {}): TalentDeTest =>
-  ({ id, type: 'talents', label: `Talent ${id}`, max: 3, test: null, specs: [], source, ...extra });
+  ({ id, type: 'talents', label: `Talent ${id}`, max: 3, specs: [], source, ...extra });
 const competence = (id: string, characteristic: CompetenceDeTest['characteristic'], acces: CompetenceDeTest['acces'], extra: Partial<CompetenceDeTest> = {}): CompetenceDeTest =>
   ({ id, type: 'skills', label: `Compétence ${id}`, characteristic, acces, specs: [], source, ...extra });
 const cible = (id: string, n: number): NonNullable<LivreDeTest['reglesOptionnelles.json']>[number] =>
@@ -535,9 +540,9 @@ describe('matchOutcomes — bandes `palier` et `jet`', () => {
 
 describe('activityAvailableAt — gate géographique `where`', () => {
   it('une Activité à `where` ne s’offre qu’à ses lieux ; sans `where`, partout', () => {
-    const situee = { where: ['lieu-a'] } as ActivityDef;
-    expect(activityAvailableAt(situee, 'lieu-a')).toBe(true);
-    expect(activityAvailableAt(situee, 'lieu-b')).toBe(false);
+    const situee = { where: ['altdorf'] } as ActivityDef;
+    expect(activityAvailableAt(situee, 'altdorf')).toBe(true);
+    expect(activityAvailableAt(situee, 'nuln')).toBe(false);
     expect(activityAvailableAt(situee, null)).toBe(false); // hors carte
     const partout = {} as ActivityDef;
     expect(activityAvailableAt(partout, null)).toBe(true);

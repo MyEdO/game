@@ -4,16 +4,16 @@ import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { sceneFearSources, openScriptedPsych } from './encounterPsychFlow';
 import { modalOwnerOf } from './modalArbiter';
 import { seatOwns } from './sieges';
-import { psychDRAdjust } from '../engine/psych/drDuCoup';
-import { stacks, projeterLesEtats } from '../engine/conditions';
-import { sommeDesModificateursDR, type Combatant } from '../engine/types';
+import { stacks } from '../engine/pionsDEtat';
+import { projeterLesEtats } from '../engine/conditions';
+import type { Combatant } from '../engine/types';
 import { createHero } from '../engine/character';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { LIVRE_DE_LA_PSYCHOLOGIE } from '../engine/psychologieDeTest.testkit';
 import { brancherLeCatalogue, catalogueBranche } from '../engine/policy';
 import { type Scene, type SceneEntity } from './monde/scene';
 import { LIVRE_DE_SCENE } from './monde/sceneCatalogue.testkit';
-import { reliefEtToitureDeTest } from '../scenes/test-fixture';
+import { reliefEtToitureDeTest } from '../scenes/scene.testkit';
 import { type CustomStatblock } from '../engine/statblock';
 import { emptyNarratif } from './monde/campaignNarratif';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
@@ -34,6 +34,10 @@ import { idDEtiquetteDObjet } from '../lib/entityId';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { faitsDe } from '../engine/faits';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
+import { poserLInventaire } from '../engine/items/pose';
+import { applyEffects } from './effets/effets';
+import { sommeDesModificateursDR } from '../engine/types';
+import { psychDRAdjust } from '../engine/psych/drDuCoup';
 
 const CAT = catalogueDuBanc();
 
@@ -426,6 +430,28 @@ describe('Terreur réussie : la Peur qui en découle est due à PLEIN Indice (LD
   });
 });
 
+describe('Terreur d’auteur : sa Difficulté propre et ce qu’elle ajoute à l’échec (EDO, pages 108 et 109)', () => {
+  /** La jauge des Terreurs subies après une Terreur d’Indice 4 à −30, réussie ou non. */
+  const apres = (reussi: boolean) => {
+    const h = timoreux('H');
+    banc.setState({ party: [h], pendingCascade: null, battle: null });
+    applyEffects(banc.getState, banc.setState, [{ type: 'inflictPsychology', kind: 'terreur', indice: 4, label: 'Un portail', difficulty: 'difficile', echec: [{ op: 'jauge', jauge: { id: 'echecs-de-terreur' }, delta: 1 }] } as never]);
+    const pc = banc.getState().pendingCascade!;
+    const [bande] = pc.participants;
+    const rangees = bande.participants!;
+    expect(rangees.map((r) => r.difficulty)).toEqual(['difficile']);
+    banc.setState({ pendingCascade: { ...pc, participants: [{ ...bande, participants: rangees.map((r) => ({ ...r, result: { roll: reussi ? 1 : 99, target: r.target, sl: drFixe(reussi ? 1 : -1), success: verdictFixe(reussi) } })) }] } });
+    banc.getState().jetValider('cascade');
+    const [hero] = banc.getState().party;
+    return { brises: stacks(hero, 'brise', CAT), jauge: hero.jauges?.['echecs-de-terreur']?.score };
+  };
+  it('un échec se compte, en plus de la règle ; une réussite ne compte rien', () => {
+    expect(apres(false)).toMatchObject({ jauge: 1 });
+    expect(apres(false).brises).toBeGreaterThan(0);
+    expect(apres(true)).toEqual({ brises: 0, jauge: undefined });
+  });
+});
+
 /**
  * COOP (#1262 V2 lot 3) — la bande de Psychologie de RENCONTRE ne déclarait AUCUNE possession : son
  * `modalOwnerOf` valait `undefined`, c'est-à-dire fenêtre à l'HÔTE SEUL (`netOwnership.ownsLocal`),
@@ -553,13 +579,13 @@ describe('encounterPsychFlow — l’objet porté comme source de rencontre (#30
       const compagnon = timoreux('Compagnon');
       const item = itemFromTrappingById(symbole.id, idsDeTest, objetDuNarratif(narratif, CAT), undefined, CAT)!;
       if (cas !== 'absent') {
-        (cas === 'à soi' ? h : compagnon).items = [{
+        poserLInventaire(cas === 'à soi' ? h : compagnon, [{
           ...item,
           equipped: cas !== 'non équipé',
           ...(cas === 'dans un sac' ? { inside: 'sac-de-test' } : {}),
           ...(cas === 'détruit' ? { destroyed: true } : {}),
           ...(cas === 'sans fiche' ? { trappingId: 'symbole-inconnu' } : {}),
-        }];
+        }]);
       }
       banc.setState({ party: [h, compagnon] });
       banc.getState().lancerLaScene(scene([]), narratif);
@@ -570,7 +596,7 @@ describe('encounterPsychFlow — l’objet porté comme source de rencontre (#30
   it('un compagnon qui montre son propre symbole déclenche le Test de l’autre héros', () => {
     const h = adversite();
     const compagnon = adversite();
-    compagnon.items = [{ ...itemFromTrappingById(symbole.id, idsDeTest, objetDuNarratif(narratif, CAT), undefined, CAT)!, equipped: true }];
+    poserLInventaire(compagnon, [{ ...itemFromTrappingById(symbole.id, idsDeTest, objetDuNarratif(narratif, CAT), undefined, CAT)!, equipped: true }]);
     banc.setState({ party: [h, compagnon] });
     banc.getState().lancerLaScene(scene([]), narratif);
     const bande = banc.getState().pendingCascade?.participants[0];
@@ -596,7 +622,7 @@ describe('Rencontre sous le catalogue de la partie', () => {
       return p;
     }),
     'talents.json': [{
-      id: 'sans-peur', type: 'talents', label: `Courage ${lettre}`, max: 1, test: null, specs: [],
+      id: 'sans-peur', type: 'talents', label: `Courage ${lettre}`, max: 1, specs: [],
       combat: { fearImmune: true }, source,
     }],
     'trappings.json': [{

@@ -73,6 +73,7 @@ const worldMap = {
       a: { id: 'bourg' },
       b: { id: 'foret' },
       km: 18,
+      points: [{ x: 28, y: 51 }, { x: 35, y: 49 }, { x: 41, y: 41 }, { x: 48, y: 37 }],
       modes: ['pied'],
       perils: [
         {
@@ -88,6 +89,7 @@ const worldMap = {
       a: { id: 'bourg' },
       b: { id: 'village' },
       km: 24,
+      points: [{ x: 25, y: 62 }, { x: 32, y: 66 }, { x: 36, y: 74 }, { x: 42, y: 77 }],
       modes: ['pied', 'diligence'],
       inns: true, // relais de diligence : la halte de nuit propose l'auberge (modale de Repos)
       region: TERRES,
@@ -106,6 +108,7 @@ const worldMap = {
       a: { id: 'foret' },
       b: { id: 'marais' },
       km: 14,
+      points: [{ x: 59, y: 36 }, { x: 58, y: 44 }, { x: 64, y: 51 }, { x: 67, y: 58 }],
       modes: ['pied'],
       perilDie: 7,
       provenances: { perilDie: { maison: "tourbière de l'Arène : seuil de démonstration (LDB 51 l.208 propose 8, au choix du MJ)" } },
@@ -124,6 +127,7 @@ const worldMap = {
       a: { id: 'village' },
       b: { id: 'marais' },
       km: 12,
+      points: [{ x: 54, y: 78 }, { x: 59, y: 71 }, { x: 65, y: 69 }],
       modes: ['pied'],
       ambush: { scene: { id: 'arene-route-embuscade' }, encounter: 'enc-embuscade' },
     },

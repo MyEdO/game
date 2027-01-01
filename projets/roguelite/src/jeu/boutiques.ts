@@ -2,6 +2,7 @@
  * La forge et l'hospice : équipement, potions et remèdes.
  */
 import {
+  manieDeuxArmes,
   refusDUsage,
   refusEmplacementDeMain,
   qualitesDesPieces,
@@ -47,11 +48,11 @@ import {
 
 import {
   ARMES_DE_LA_FORGE,
+  ARMES_DE_MAIN_SECONDAIRE,
   ARMURES_DE_LA_FORGE,
   ECHELLE_DES_PRIX,
   GROUPE_DES_REMEDES,
   GROUPES_SANS_COMPETENCE,
-  MAIN_SECONDAIRE,
   MUNITIONS,
   REMEDES_DE_L_HOSPICE,
   VIVRES_DU_DEPART,
@@ -71,7 +72,7 @@ const prixAuHameau = (id: string): Money => prixDAchat(id, ECHELLE_DES_PRIX)!;
 /** Où se tient une arme : une main du set de mêlée, ou le set de tir (une arme à distance). */
 export type Tenue = 'main' | 'secondaire' | 'tir';
 const enMainSecondaire = (a: ArticleDuCatalogue, id: string): boolean =>
-  !!a.bouclier || MAIN_SECONDAIRE.armes.has(id) || (MAIN_SECONDAIRE.groupes.has(a.groupe ?? '') && (a.mains ?? 1) === 1);
+  !!a.bouclier || ARMES_DE_MAIN_SECONDAIRE.has(id) || (a.opposeSansMainSecondaire === true && (a.mains ?? 1) === 1);
 const tenueDe = (a: ArticleDuCatalogue, id: string): Tenue => (enMainSecondaire(a, id) ? 'secondaire' : a.categorie === 'distance' ? 'tir' : 'main');
 /** Un objet en vente : ce que le catalogue en dit, son prix au hameau (`prixAuHameau`), et où il se tient (arme). */
 export interface Article extends ArticleDuCatalogue { id: string; prix: Money; tenue: Tenue }
@@ -212,9 +213,6 @@ function acheter(e: PartieDuRoguelite, h: Heros, ou: Echoppe, id: string, ceder:
   return { neuf: neuf(), ligne: r.journal[r.journal.length - 1] ?? '' };
 }
 
-/** Le héros sait-il se battre à deux armes (Talent Maniement de deux armes) ? Sinon, la main secondaire ne tient qu'un
- *  bouclier ou ce qu'il portait déjà. */
-export const manieDeuxArmes = (h: Heros): boolean => (h.c.talents ?? []).some((t) => t.talentId === 'maniement-de-deux-armes');
 const estUnBouclier = (armeId: string) => !!articleDuCatalogue(armeId).bouclier;
 
 /** Ce que la forge prépare pour mettre l'arme `armeId` en main du héros : son prix, le set et la main qui la tiendront,
@@ -222,7 +220,7 @@ const estUnBouclier = (armeId: string) => !!articleDuCatalogue(armeId).bouclier;
 function essaiDeLArme(e: PartieDuRoguelite, h: Heros, armeId: string) {
   if (!armesEnVente(e, h).some((a) => a.id === armeId)) return 'La forge ne la lui vend pas.';
   const { tenue, prix } = article(armeId);
-  if (tenue === 'secondaire' && !estUnBouclier(armeId) && !manieDeuxArmes(h)) return 'Une arme en main secondaire demande le Talent Maniement de deux armes.';
+  if (tenue === 'secondaire' && !estUnBouclier(armeId) && !manieDeuxArmes(h.c)) return 'Une arme en main secondaire demande le Talent Maniement de deux armes.';
   const { melee, tir } = sets(h);
   const lo = tenue === 'tir' ? tir : melee;
   // Hors du combat il garde en main son set de mêlée ; sans arme de mêlée, son set de tir.
@@ -269,7 +267,7 @@ export function acheterUneArme(e: PartieDuRoguelite, id: string, armeId: string,
  *  (`tenue`) ? Seulement pour qui manie deux armes, les deux tenables d'une main (`tenableEnMainSecondaire`). LDB 14 l.136 */
 function secondeArmeDeTir(h: Heros, tenue: string | undefined, neuve: ItemInstance): boolean {
   const principale = objetDe(h, tenue);
-  return !!principale && manieDeuxArmes(h) && tenableEnMainSecondaire(principale) && tenableEnMainSecondaire(neuve);
+  return !!principale && manieDeuxArmes(h.c) && tenableEnMainSecondaire(principale) && tenableEnMainSecondaire(neuve);
 }
 
 /** Une arme à une main libère la main secondaire : la dague ou le bouclier resté au sac y revient. */
@@ -319,7 +317,7 @@ export function prendreSesArmes(e: PartieDuRoguelite, h: Heros): void {
   const main = nommee?.uid ?? lo.main;
   const gestes: Geste[] = nommee ? [gesteDeLaMain(h.c.id, lo.id, 'main', nommee.uid)] : [];
   const secondaire = objetDe(h, lo.secondaire);
-  if (manieDeuxArmes(h) && !(secondaire?.trappingId && estUnBouclier(secondaire.trappingId))) {
+  if (manieDeuxArmes(h.c) && !(secondaire?.trappingId && estUnBouclier(secondaire.trappingId))) {
     const tenus = new Set((h.c.loadouts ?? []).flatMap((l) => (l.id === lo.id ? [main] : [l.main, l.secondaire])));
     const meilleure = items.filter((i) => i.kind === 'melee' && (i.hands ?? 1) === 1 && !tenus.has(i.uid)).sort((a, b) => degatsDe(b) - degatsDe(a))[0];
     if (meilleure && (!secondaire || secondaire.uid === main || degatsDe(meilleure) > degatsDe(secondaire))) gestes.push(gesteDeLaMain(h.c.id, lo.id, 'secondaire', meilleure.uid));

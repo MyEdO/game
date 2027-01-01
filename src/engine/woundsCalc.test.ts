@@ -8,7 +8,7 @@ import { applyOps } from './ops';
 import { idsDeTest } from './idsDeTest.testkit';
 import { blesseDeTest } from './combattantDeTest.testkit';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { immuniseALEtat } from './conditions';
+import { immuniseALEtat } from './poseDesEtats';
 import { LOCALISATIONS_DE_COUP } from './localisations';
 import { structureCombatant } from './structures';
 import type { Weapon, Combatant } from './types';
@@ -69,6 +69,16 @@ describe('woundsFromHit — Inoffensive (LDB 62 l.325)', () => {
 });
 
 /** L'Armure draconique de la donnée réelle. HEPG 09 l.80-85 */
+describe('Coups retenus : le DR n’ajoute aucun Dégât (EDO 44 l.21)', () => {
+  it('le DR du coup s’ôte des Dégâts de qui porte l’atténuation, d’elle seule', () => {
+    const arme = mkWeapon({ qualities: [] });
+    const retenu: Combatant = { ...target(0), activeEffects: [{ effetDurable: { id: 'coups-retenus' }, rounds: 12, passive: [{ op: 'mitigateIncoming', mode: 'sansDR' }] }] as never };
+    // BE 3, Dégâts 10 dont 4 de DR : 10-3=7, puis (10-4)-3=3 ; un DR négatif n'ôte rien.
+    const blessures = (c: Combatant, dr: number) => woundsFromHit(arme, c, 'corps', 10, 0, 1, undefined, cat, 0, dr);
+    expect([blessures(target(0), 4), blessures(retenu, 4), blessures(retenu, -2)]).toEqual([7, 3, 7]);
+  });
+});
+
 describe('Armure draconique (HEPG 09 l.80-85)', () => {
   const porteur = (...pieces: string[]): Combatant => {
     const c = blesseDeTest(40, { ...target(0), items: pieces.map((id) => ({ ...itemFromTrappingById(id, idsDeTest)!, equipped: true })) });

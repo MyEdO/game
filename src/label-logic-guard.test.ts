@@ -1,27 +1,36 @@
 import { ast, declarationQuiPorte } from '../scripts/guards/lib/dialecte.mjs';
+import { fileURLToPath } from 'node:url';
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import * as ts from 'typescript/ast';
 import {
-  scanLabelLogic, collectIdParamFunctions, scanLabelAsIdArg,
-  scanLabelLiteralCompare, scanCallResultLiteralCompare,
-  CORPUS_RACINE, estDansLeCorpus, RATCHET_EXCEPTIONS, ratchetShortKey,
-  collectLabelEntityResolvers, scanLabelResolverCalls,
+  scanLabelLogic,
+  collectIdParamFunctions,
+  scanLabelAsIdArg,
+  CORPUS_RACINE,
+  estDansLeCorpus,
+  RATCHET_EXCEPTIONS,
+  ratchetShortKey,
+  collectLabelEntityResolvers,
+  scanLabelResolverCalls,
   scanLabelKeyedIndex,
-  collectFacesDAffichage, scanFaceDAffichageIdentite, scanFaceDeDonneeString, scanLiantsLitterauxDesFaces,
-  contexteDeLaGarde, corpusDeLaGarde, scanLabelLogicFichier, scanLabelLogicCorpus,
+  contexteDeLaGarde,
+  corpusDeLaGarde,
+  scanLabelLogicFichier,
+  scanLabelLogicCorpus,
 } from '../scripts/guards/lib/labelLogic.mjs';
+import { scanLabelLiteralCompare, scanCallResultLiteralCompare } from '../scripts/guards/lib/litterauxDeLabel.mjs';
+import { COUTURE_DES_LIBELLES } from '../scripts/guards/lib/facesDAffichage.mjs';
 import { listerArbre } from '../scripts/guards/lib/lister.mjs';
 import { couvertureDuBalayage } from '../scripts/guards/lib/stock.mjs';
 import { detenteur } from './lib/detenteur.testkit';
-import { skillRefLabel, talentRefLabel, talents, qualities, qualityRefLabel } from './data';
+import { talents } from './data';
 import { catalogueDeTest, type LivreDeTest } from './data/schemas/catalogue/catalogueDeTest.testkit';
 import { bibliothequeDe, composer, entreeDeLEdition } from './data/schemas/catalogue/catalogue';
-import { talentRefLabel as talentRefLabelSous } from './data/schemas/catalogue/libelles';
+import { talentRefLabel as talentRefLabelSous, skillRefLabel, talentRefLabel } from './data/schemas/catalogue/libelles';
 import { catalogueDuProcessus } from './data/catalogueDuProcessus';
-import { parseSkillRef, parseTalentRef, parseTraitInstance, parseQuality, parseQualityInstance } from './data/refFormatLivre';
+import { parseSkillRef, parseTalentRef, parseTraitInstance } from './data/refFormatLivre';
 import { formatTrait } from './engine/traits/dispatch';
 import type { TraitInstance } from './engine/statEntry';
 import { traitInstanceSchema, type TraitPose } from './data/schemas/grammaire/reference';
@@ -35,7 +44,7 @@ import { parserSousCatalogue } from './data/schemas/catalogue/references';
  * fichier (`scanLabelLogicFichier`, TOUS les volets), appelée ici sur le corpus entier et par le hook
  * au stylo sur le fichier écrit. Le dossier d'un site ne décide RIEN ; son statut est l'un de deux :
  *  - COUTURE légitime, au site (`RATCHET_EXCEPTIONS`) — la couture de chargement et de saisie de
- *    `src/data/index.ts` et le parseur de saisie de l'éditeur, chacune jugée par sa DÉCLARATION
+ *    `src/data/recherche.ts` et le parseur de saisie de l'éditeur, chacune jugée par sa DÉCLARATION
  *    (« coutures légitimes » ci-dessous) ;
  *  - NU : la faute.
  * Les volets (formes détectées) sont décrits et contre-éprouvés un par un plus bas.
@@ -143,15 +152,15 @@ describe('coutures légitimes : chaque entrée de RATCHET_EXCEPTIONS est jugée 
 
   it('l’index, la façade de saisie et la grammaire pure portent les coutures', () => {
     const fichiers = new Set(Object.keys(RATCHET_EXCEPTIONS).map((k) => k.split('#')[0]));
-    expect([...fichiers].sort()).toEqual(['data/index.ts', 'data/refFormatLivre.ts', 'data/schemas/catalogue/refFormatLivre.ts']);
+    expect([...fichiers].sort()).toEqual(['data/recherche.ts', 'data/refFormatLivre.ts', 'data/schemas/catalogue/refFormatLivre.ts']);
   });
 
-  it('`data/index.ts` : chaque site est DANS un résolveur par libellé de #909, ou dans un index lu par lui SEUL', () => {
-    const texte = readFileSync(join(ROOT, 'src/data/index.ts'), 'utf8');
-    const sf = ast({ rel: 'src/data/index.ts', text: texte })!;
+  it('`data/recherche.ts` : chaque site est DANS un résolveur par libellé de #909, ou dans un index lu par lui SEUL', () => {
+    const texte = readFileSync(join(ROOT, 'src/data/recherche.ts'), 'utf8');
+    const sf = ast({ rel: 'src/data/recherche.ts', text: texte })!;
     const resolveurs = collectLabelEntityResolvers(texte);
-    const sites = coutures('data/index.ts');
-    expect(sites.length, 'aucune couture `data/index.ts` : le volet est devenu muet').toBeGreaterThan(0);
+    const sites = coutures('data/recherche.ts');
+    expect(sites.length, 'aucune couture `data/recherche.ts` : le volet est devenu muet').toBeGreaterThan(0);
     for (const cle of sites) {
       const decl = cle.split('#')[1];
       const lecteurs = new Set(texte.split('\n').flatMap((l, i) =>
@@ -159,15 +168,6 @@ describe('coutures légitimes : chaque entrée de RATCHET_EXCEPTIONS est jugée 
       const porteur = resolveurs.has(decl) ? decl : lecteurs.size === 1 ? [...lecteurs][0] : `${decl} (lu par ${[...lecteurs].join(', ')})`;
       expect(resolveurs.has(porteur), `${cle} : \`${porteur}\` n'est pas un résolveur par libellé de #909`).toBe(true);
     }
-  });
-
-  it('`qualityIdByLabel` : le site (c) de `data/index.ts` est la déclaration du résolveur libellé→id', () => {
-    const texte = readFileSync(join(ROOT, 'src/data/index.ts'), 'utf8');
-    const sf = ast({ rel: 'src/data/index.ts', text: texte })!;
-    const site = garde().sites.find((s) => s.rule === 'face-donnee-string' && s.rel === 'src/data/index.ts' && s.declaration === 'qualityIdByLabel');
-    expect(site?.statut).toBe('couture');
-    expect(declarationQuiPorte(sf, site!.line)).toBe('qualityIdByLabel');
-    expect(collectLabelEntityResolvers(texte).has('qualityIdByLabel')).toBe(true);
   });
 
   /** Ce que FAIT chaque parseur de saisie qui porte une couture : il relit le texte que l'affichage
@@ -186,7 +186,7 @@ describe('coutures légitimes : chaque entrée de RATCHET_EXCEPTIONS est jugée 
         { id: 'esquive', value: 48 },
         { id: 'corps-a-corps', spec: 'fleau', value: 50 },
         { id: 'savoir', choix: true as const, value: 30 },
-      ]) expect(parseSkillRef(skillRefLabel(ref), cat)).toEqual(ref);
+      ]) expect(parseSkillRef(skillRefLabel(ref, catalogueDuProcessus()), cat)).toEqual(ref);
     },
     parseTalentRef: () => {
       const cat = catalogueDuProcessus();
@@ -196,7 +196,7 @@ describe('coutures légitimes : chaque entrée de RATCHET_EXCEPTIONS est jugée 
         { id: 'maitrise-du-combat', times: 3 },
         { id: 'savoir-vivre', spec: 'mercenaires' },
         { id: 'destinee', prediction: 'Un pont brisé' },
-      ]) expect(parseTalentRef(talentRefLabel(ref), cat)).toEqual(ref);
+      ]) expect(parseTalentRef(talentRefLabel(ref, catalogueDuProcessus()), cat)).toEqual(ref);
       expect(talents.length).toBeGreaterThan(0);
       const faux = (['4e', '5e'] as const).flatMap((coeur) => {
         const sous = composer(bibliothequeDe(cat), { ...cat.composition, coeur });
@@ -223,24 +223,6 @@ describe('coutures légitimes : chaque entrée de RATCHET_EXCEPTIONS est jugée 
         { id: 'attaque-caudale', value: 12, confere: [{ id: 'venin' }] },
         { id: 'arme', value: 10, arg: 'Crocs', confere: [{ id: 'infecte' }] },
       ] as TraitPose[]) expect(parseTraitInstance(formatTrait(trait), cat)).toEqual(trait);
-    },
-    parseQuality: () => {
-      const cat = catalogueDuProcessus();
-      expect(parseQuality('Précise', cat)).toEqual({ id: 'precise' });
-      expect(parseQuality('Perforante', cat)).toEqual({ id: 'perforante' });
-      expect(parseQuality('précise', cat)?.id).toBe('precise');
-      expect(parseQuality('À ENROULEMENT', cat)?.id).toBe('a-enroulement');
-      expect(parseQuality('solide 5', cat)).toEqual({ id: 'solide', indice: 5 });
-      for (const texte of ['Tournoyante', 'Bidon 9', '', 'Précise lame', 'Pré']) expect(parseQuality(texte, cat)).toBeNull();
-      expect(parseQuality('Solide 2', cat)).toEqual({ id: 'solide', indice: 2 });
-    },
-    parseQualityInstance: () => {
-      const refs = qualities.map(({ id, indice }) => (indice ? { id, value: 2 } : { id }));
-      const faux = refs.filter((q) => JSON.stringify(parseQualityInstance(qualityRefLabel(q))) !== JSON.stringify(q))
-        .map((q) => `${q.id} → ${JSON.stringify(parseQualityInstance(qualityRefLabel(q)))}`);
-      expect(refs.length).toBeGreaterThan(0);
-      // #2998
-      expect(faux, faux.join('\n')).toEqual(['immobilisante-fixe → {"id":"immobilisante","value":2}']);
     },
   };
 
@@ -318,19 +300,6 @@ describe('coutures légitimes : chaque entrée de RATCHET_EXCEPTIONS est jugée 
     expect(parseSkillRef(saisie, catalogueDeTest(sansDomaine))).toEqual({ id: 'ecoute', spec: 'Lac bleu', value: 50 });
   });
 
-  it('résout le libellé homonyme sous chacun des catalogues', () => {
-    const atout = { type: 'qualities', polarite: 'atout', subType: 'arme', desc: 'Qualité de fixture.', source } as const;
-    const canonique = { ...atout, id: 'immobilisante', label: 'Immobilisante' };
-    const homonyme = { ...canonique, id: 'immobilisante-fixe' };
-    const ordreA = catalogueDeTest({ 'books.json': livres, 'qualities.json': [canonique, homonyme] });
-    const ordreB = catalogueDeTest({ 'books.json': livres, 'qualities.json': [homonyme, canonique] });
-    const fixeSeule = catalogueDeTest({ 'books.json': livres, 'qualities.json': [homonyme] });
-
-    expect(parseQuality('Immobilisante', ordreA)?.id).toBe('immobilisante');
-    expect(parseQuality('Immobilisante', ordreB)?.id).toBe('immobilisante');
-    expect(parseQuality('Immobilisante', fixeSeule)?.id).toBe('immobilisante-fixe');
-  });
-
   it('résout une même saisie au format livre dans le catalogue passé à chaque appel', () => {
     const catalogue = (suffixe: 'ambre' | 'jade') => catalogueDeTest({
       'books.json': livres,
@@ -340,7 +309,7 @@ describe('coutures légitimes : chaque entrée de RATCHET_EXCEPTIONS est jugée 
         specs: [{ id: `branche-${suffixe}`, label: 'Branche du témoin', pool: false }],
       }],
       'talents.json': [{
-        id: `talent-${suffixe}`, type: 'talents', label: 'Talent du témoin', source, max: 3, test: null,
+        id: `talent-${suffixe}`, type: 'talents', label: 'Talent du témoin', source, max: 3,
         specs: [{ id: `voie-${suffixe}`, label: 'Voie du témoin' }],
       }],
       'traits.json': [{
@@ -352,10 +321,6 @@ describe('coutures légitimes : chaque entrée de RATCHET_EXCEPTIONS est jugée 
         indice: { label: 'Indice' }, parLocalisation: true,
       }],
       'groups.json': [{ id: `groupe-${suffixe}`, type: 'groups', label: 'Cercle du témoin' }],
-      'qualities.json': [{
-        id: `qualite-${suffixe}`, type: 'qualities', label: 'Qualité du témoin', source,
-        desc: 'Qualité de fixture.', polarite: 'atout', subType: 'objet', indice: { label: 'Indice' },
-      }],
       'characteristics.json': [{
         id: suffixe === 'ambre' ? 'force' : 'agilite', type: 'characteristics', label: 'Caractéristique du témoin',
         desc: 'Caractéristique de fixture.', nature: 'roll', abr: 'X', source,
@@ -380,8 +345,6 @@ describe('coutures légitimes : chaque entrée de RATCHET_EXCEPTIONS est jugée 
         .toEqual({ id: `trait-${suffixe}`, arg: `groupe-${suffixe}` });
       expect(parseTraitInstance('Attaque du témoin +11 (Trait du témoin (Cercle du témoin))', cat))
         .toEqual({ id: 'frappe-parent', value: 11, confere: [{ id: `trait-${suffixe}`, arg: `groupe-${suffixe}` }] });
-      expect(parseQualityInstance('Qualité du témoin 2', cat))
-        .toEqual({ id: `qualite-${suffixe}`, value: 2 });
       expect(parseTraitInstance('Armure (BX +4)', cat))
         .toEqual({ id: 'armure', value: { sum: [{ bonusOf: suffixe === 'ambre' ? 'force' : 'agilite' }, 4] } });
       expect(parseTraitInstance('Armure (Coque) 2', cat)).toEqual({
@@ -396,8 +359,6 @@ describe('coutures légitimes : chaque entrée de RATCHET_EXCEPTIONS est jugée 
       parseSkillRef: ['parseSkillRef', 'specIdOf'],
       parseTalentRef: ['parseTalentRef', 'specIdOf'],
       parseTraitInstance: ['argDeTraitSaisi', 'idDeTraitSaisi'],
-      parseQuality: ['idDeQualiteSaisie'],
-      parseQualityInstance: ['idDeQualiteSaisie'],
     };
     const porteurs = [
       { fichier: 'data/refFormatLivre.ts', regle: 'label-entity-resolver-call', entrees: liaisons },
@@ -758,7 +719,7 @@ describe('garde-fou « logique par LIBELLÉ hors du champ label » (#142 LOT 7)'
 /**
  * Troisième volet (#1694 B3) : le sujet comparé à un libellé n'est pas toujours un CHAMP.
  * `rangeBandName(distanceTiles, rangeM, metresPerTile) === 'Bout portant'` décidait l'Esquive contre
- * un tir (`engine/combat.ts`, LDB 14 l.40) sur le TEXTE FR d'une bande de portée, alors que la même
+ * un tir (`engine/toucheResolue.ts`, LDB 14 l.40) sur le TEXTE FR d'une bande de portée, alors que la même
  * couture expose `rangeBandId(...) === 'bout-portant'`. Les deux volets ci-dessus étaient AVEUGLES à
  * cette forme — mesuré : sur la ligne isolée, `scanLabelLogic` et `scanLabelLiteralCompare` rendent
  * `[]`. Critère STRUCTUREL : égalité dont un côté est un APPEL et l'autre un littéral de FORME libellé.
@@ -815,7 +776,6 @@ describe('garde-fou « index keyé par un LIBELLÉ, construit dans le moteur » 
     expect(scanLabelKeyedIndex('fixture.ts', src)).toEqual([]);
   });
 
-
   it('scanLabelKeyedIndex : une CLÉ COMPOSITE bâtie par une chaîne de méthodes sur une paire par libellé est vue', () => {
     const src = [
       "export const IDX = new Map(xs.map((x) => [[x.label, x.kind].join(':'), x.id]));",
@@ -832,31 +792,29 @@ describe('garde-fou « index keyé par un LIBELLÉ, construit dans le moteur » 
 
 /**
  * Troisième volet (#909) : la comparaison `.label === label` d'un résolveur (`findCreature`,
- * `findSpell`…) vit DANS `src/data/index.ts`, seul fichier où la doctrine la tolère — les deux
+ * `findSpell`…) vit DANS la couture (`COUTURE_DES_LIBELLES`), seuls fichiers où la doctrine la tolère — les deux
  * premiers volets ne voient QUE cette comparaison textuelle, pas le fait d'INVOQUER un tel
  * résolveur hors de la couture. Reconnaissance : voir l’en-tête de `scanLabelResolverCalls`
  * (`labelLogic.mjs`) ; ses appels hors couture sont des fautes.
  */
 describe('garde-fou « appel à un résolveur d’entité par LIBELLÉ » (#909)', () => {
-  const RESOLVER_NAMES = collectLabelEntityResolvers(readFileSync(join(ROOT, 'src/data/index.ts'), 'utf8'));
+  const RESOLVER_NAMES = new Set(COUTURE_DES_LIBELLES.flatMap((rel) => [...collectLabelEntityResolvers(readFileSync(join(ROOT, rel), 'utf8'))]));
 
-  it('src/data/index.ts porte au moins un résolveur reconnu', () => {
+  it('la couture porte au moins un résolveur reconnu', () => {
     expect(RESOLVER_NAMES.size, 'aucun résolveur reconnu : le volet est devenu muet').toBeGreaterThan(0);
   });
 
-  it('collectLabelEntityResolvers : reconnaît les TROIS formes d’un résolveur par libellé (#909, #1924)', () => {
+  it('collectLabelEntityResolvers : reconnaît les formes d’un résolveur par libellé (#909, #1924)', () => {
     const src = [
       'export function findMachin(label: string): MachinData | undefined { return undefined; }',
       'export const findBidule = (label: string): BiduleData | undefined => undefined;',
       'export function machinIdByLabel(label: string): string { return label; }',
-      "const trucParLabel = indexParChamp('trucs', trucs, (t) => t.label);",
-      'export const findTruc: (label: string) => TrucData | undefined = trucParLabel;',
       // Contre-épreuves : paramètre `label` mais ni retour `XxxData` ni nom `…By…Label` —
       // et fonction NON exportée (résolveur privé, pas la surface publique du fichier).
       'export function charKeyOf(label: string): string { return label; }',
       'function privateFind(label: string): MachinData | undefined { return undefined; }',
     ].join('\n');
-    expect([...collectLabelEntityResolvers(src)].sort()).toEqual(['findBidule', 'findMachin', 'findTruc', 'machinIdByLabel']);
+    expect([...collectLabelEntityResolvers(src)].sort()).toEqual(['findBidule', 'findMachin', 'machinIdByLabel']);
   });
 
   it('scanLabelResolverCalls : reconnaît les appels directs, renommés ou qualifiés et respecte les portées', () => {
@@ -901,146 +859,4 @@ describe('garde-fou « appel à un résolveur d’entité par LIBELLÉ » (#909)
     ]);
   });
 
-});
-
-/**
- * FACE D'AFFICHAGE en position d'IDENTITÉ (#1988 §7) — une fonction exportée de `src/` au retour DÉCLARÉ
- * `PlayerText` rend un texte montré au joueur, qui change avec la langue : il ne sert ni de clé, ni
- * d'opérande de comparaison, ni d'argument de recherche (b). Une face de `src/data/**` qui lit `.label`
- * naît `PlayerText` (c), et ses liants vivent au catalogue (d). Cible 0 ; coutures AU SITE par
- * `RATCHET_EXCEPTIONS` (« coutures légitimes » ci-dessus).
- */
-describe('garde de FACE D’AFFICHAGE (#1988 §7)', () => {
-  const FACES = new Map([['trappingRefLabel', 'src/data/index.ts'], ['t', 'src/i18n/index.ts'], ['specLabel', 'src/data/index.ts']]);
-  const identite = (src: string, rel = 'src/ui/sonde.tsx') => scanFaceDAffichageIdentite(rel, src, FACES).map((f) => f.line);
-
-  it('les faces sont COLLECTÉES par leur type de retour, sur le corpus de la garde', () => {
-    const faces = collectFacesDAffichage(corpusDeLaGarde());
-    for (const f of ['t', 'dataLabel', 'refLabel', 'nomDe', 'trappingRefLabel', 'mutationTablePlayerLabel', 'specLabel', 'conditionLabel']) {
-      expect(faces.has(f), `la face \`${f}\` doit être COLLECTÉE par son type de retour`).toBe(true);
-    }
-  });
-
-  it('(b) chaque position d’identité est vue : clé calculée, index, égalité, `in`, `switch`, méthodes de clé', () => {
-    const src = [
-      'import { trappingRefLabel } from "../data";',
-      'export const a = { ...choices, [trappingRefLabel(ref)]: v };',
-      'export const b = choices[trappingRefLabel(ref)];',
-      'export const c = trappingRefLabel(ref) === x;',
-      'export const d = trappingRefLabel(ref) in choices;',
-      'switch (trappingRefLabel(ref)) { default: break; }',
-      'export const e = xs.includes(trappingRefLabel(ref));',
-      'export const f = m.get(trappingRefLabel(ref));',
-      'm.set(trappingRefLabel(ref), 1);',
-    ].join('\n');
-    expect(identite(src)).toEqual([2, 3, 4, 5, 6, 7, 8, 9]);
-  });
-
-  it('(b) un test de PRÉSENCE (`=== undefined`, `!= null`) n’est pas une identité ; le texte comparé à un autre l’est', () => {
-    const src = [
-      'import { trappingRefLabel } from "../data";',
-      'const need = trappingRefLabel(ref);',
-      'export const a = need !== undefined;',
-      'export const b = null != trappingRefLabel(ref);',
-      'export const c = need === x;',
-    ].join('\n');
-    expect(identite(src)).toEqual([5]);
-  });
-
-  it('(b) ALIAS suivi, import RENOMMÉ suivi ; nom de face MASQUÉ par une liaison locale ignoré', () => {
-    const src = [
-      'import { t as tr } from "../i18n";',
-      'const k = tr("ref.ou");',
-      'export const a = choices[k];',
-      'export const b = xs.find((t) => t === y);',
-      'export function c(t: string) { return m[t]; }',
-    ].join('\n');
-    expect(identite(src)).toEqual([3]);
-  });
-
-  it('(b) une méthode qui GARDE le texte reste la face : casse, blancs, forme Unicode, `String()`', () => {
-    const src = [
-      'import { trappingRefLabel } from "../data";',
-      'import { t } from "../i18n";',
-      'export const a = trappingRefLabel(r).toLowerCase() === y;',
-      'export const b = m[trappingRefLabel(r).trim()];',
-      'export const c = m[String(trappingRefLabel(r))];',
-      "export const d = x === t('k').normalize().toUpperCase();",
-    ].join('\n');
-    expect(identite(src)).toEqual([3, 4, 5, 6]);
-  });
-
-  it('(b) positions de PRÉDICAT : receveur de méthode de texte, argument de `RegExp#test`, paire d’une table', () => {
-    const src = [
-      'import { trappingRefLabel } from "../data";',
-      "export const e = trappingRefLabel(r).includes('x');",
-      "export const f = trappingRefLabel(r).startsWith('x');",
-      "export const g = trappingRefLabel(r).endsWith('x');",
-      'export const h = trappingRefLabel(r).match(/x/);',
-      'export const i = trappingRefLabel(r).search(/x/);',
-      'export const j = /x/.test(trappingRefLabel(r));',
-      'export const k = new Map(xs.map((x) => [trappingRefLabel(x), x]));',
-      'export const l = Object.fromEntries(xs.map((x) => [trappingRefLabel(x), 1]));',
-      "export const n = [trappingRefLabel(r), 'x'].join(' ');",
-    ].join('\n');
-    expect(identite(src)).toEqual([2, 3, 4, 5, 6, 7, 8, 9]);
-  });
-
-  it('(b) ALIAS par affectation (`let`) et TRANSITIF ; une ré-affectation à un id le libère', () => {
-    const src = [
-      'import { trappingRefLabel } from "../data";',
-      'let u; u = trappingRefLabel(r); export const n = m[u];',
-      'const v = trappingRefLabel(r); const w = v; export const o = m[w];',
-      "let q = trappingRefLabel(r); q = 'id'; export const p = m[q];",
-    ].join('\n');
-    expect(identite(src)).toEqual([2, 3]);
-  });
-
-  it('(b) HORS du volet : l’affichage, l’attribut JSX `key=`, et un appel de fonction non-face', () => {
-    const src = [
-      'import { trappingRefLabel } from "../data";',
-      'export const a = <li key={trappingRefLabel(ref)}>{trappingRefLabel(ref)}</li>;',
-      'export const b = `${trappingRefLabel(ref)} (3)`;',
-      'export const c = choices[refKey(id, spec)];',
-    ].join('\n');
-    expect(identite(src)).toEqual([]);
-  });
-
-  it('(c) une export de `src/data/**` qui lit `.label` et rend `string`, déclaré ou INFÉRÉ, est refusée ; `PlayerText`, un type déclaré, ou hors `data/` passe', () => {
-    const src = [
-      'export function a(id: string): string { return find(id)?.label ?? id; }',
-      'export const b = (id: string): string => find(id)?.label ?? id;',
-      'export function c(id: string): PlayerText { return dataLabel(find(id)?.label, id); }',
-      'export function d(id: string): string { return find(id)?.id ?? id; }',
-      'export function e(id: string) { return find(id)?.label ?? id; }',
-      'export const g = (id: string) => find(id)?.label;',
-      'export function h(label: string): SkillData | undefined { return xs.find((s) => s.label === label); }',
-    ].join('\n');
-    expect(scanFaceDeDonneeString('src/data/sonde.ts', src).map((f) => f.face)).toEqual(['a', 'b', 'e', 'g']);
-    expect(scanFaceDeDonneeString('src/ui/sonde.ts', src)).toEqual([]);
-  });
-
-  it('(d) liant littéral d’au moins deux lettres dans une face de `data/index.ts` ou `catalogue/libelles.ts` ; clé, id et opérande passent', () => {
-    const src = [
-      'export function a(xs: string[]): PlayerText { return dataLabel(xs.join(" ou ")); }',
-      'export function b(n: number): PlayerText { const s = `${n} parmi : x`; return dataLabel(s); }',
-      'export function c(r: R): PlayerText { return r.w === "arme" ? t("ref.armeAuChoix") : refLabel("skills", r); }',
-      'export function d(r: R): PlayerText { return "choice" in r ? t(`absent.${r.n}`) : dataLabel(r.l); }',
-      'export function e(r: R): string { return r.l + " ou "; }',
-      'function f(xs: string[]): PlayerText { return dataLabel(xs.join(" ou ")); }',
-    ].join('\n');
-    expect(scanLiantsLitterauxDesFaces('src/data/index.ts', src).map((f) => `${f.face}:${f.line}`)).toEqual(['a:1', 'b:2', 'f:6']);
-    expect(scanLiantsLitterauxDesFaces('src/data/schemas/catalogue/libelles.ts', src).map((f) => `${f.face}:${f.line}`)).toEqual(['a:1', 'b:2', 'f:6']);
-    expect(scanLiantsLitterauxDesFaces('src/data/autre.ts', src)).toEqual([]);
-  });
-
-  it('MUTATION (d) sur la face RÉELLE : réintroduire `\' ou \'` dans `trappingRefLabel` rougit', () => {
-    const rel = 'src/data/schemas/catalogue/libelles.ts';
-    const reel = readFileSync(join(ROOT, rel), 'utf8');
-    const site = "if ('pick' in ref) return libelleDuParmi(ref.pick, ref.of.map((option) => trappingRefLabel(option, cat)));";
-    expect(reel, 'le site de la mutation a bougé : re-pointer ce test').toContain(site);
-    expect(scanLiantsLitterauxDesFaces(rel, reel)).toEqual([]);
-    const mute = reel.replace(site, "if ('pick' in ref) return dataLabel(ref.of.map((option) => trappingRefLabel(option, cat)).join(' ou '));");
-    expect(scanLiantsLitterauxDesFaces(rel, mute).map((f) => f.face)).toEqual(['trappingRefLabel']);
-  });
 });

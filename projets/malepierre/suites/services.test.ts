@@ -13,9 +13,10 @@ import { idsDeTest } from '../../../src/engine/idsDeTest.testkit';
 import { fromBrass } from '../../../src/engine/money';
 import { battleRng } from '../../../src/noyau/battleRng';
 import { carriedFlows, walkFlow } from '../../../src/noyau/moteur.testkit';
+import { lesDesA } from '../../../src/noyau/battleRng.testkit';
 import { soinTenu } from '../../../src/noyau/soin.testkit';
 import { degatsSubis } from '../../../src/engine/repair';
-import { ficheDeLArticle } from '../../../src/noyau/merchantFlow';
+import { ficheDeLArticle } from '../../../src/noyau/etalDuMarchand';
 import { coutDeLActivite } from '../../../src/noyau/verdictsDInterlude/offre';
 import { refusDeLActivite } from '../../../src/noyau/verdictsDInterlude/apprentissage';
 import { validateScene } from '../../../src/noyau/validateScene';
@@ -185,7 +186,7 @@ describe('les services des quartiers de Mordheim (MyEdO/game#5215)', () => {
 
   it.each([['receleurs', 'receleur'], ['quais', 'comptoir']])('« %s », « %s » : la bande y vend son butin, le quartier tenu ; fermé sinon', (lieu, id) => {
     const ferme = auLieu(lieu, false);
-    expect(refusDesOffres(ferme, id)).toEqual([REFUS]);
+    expect(new Set(refusDesOffres(ferme, id))).toEqual(new Set([REFUS]));
     ferme.partie.fermer();
     const o = auLieu(lieu, true, [{ op: 'giveTrapping', objet: { id: 'joyau' } }] as GameOp[]);
     const joyau = () => o.partie.etat().party.flatMap((h) => h.items!).filter((i) => i.trappingId === 'joyau');
@@ -204,6 +205,8 @@ describe('les services des quartiers de Mordheim (MyEdO/game#5215)', () => {
     ['amphitheatre', 'recruteur', false, Array(3).fill('gladiateur'), ['gladiateur-a-louer']], ['porte-sud', 'recruteur', false, ['soldat', 'soldat', 'spadassin', 'spadassin'], []],
     ['palais', 'intendant', false, [], ['chevalier-solitaire']], ['quartier-nain', 'armurerie', false, [], ['tueur-de-trolls-a-louer']], ['baraquements', 'forge', false, [], ['ogre-a-louer']],
     ['bibliotheque', 'erudit', false, [], ['mage-a-louer']], ['marchands', 'magasin', false, [], ['eclaireur-elfe']],
+    ['porte-riviere', 'recruteur', false, [], ['vieux-prospecteur']], ['jardins', 'recruteur', false, [], ['garde-noir-a-louer']], ['quartier-riche', 'recruteur', false, [], ['barde-a-louer']],
+    ['porte-est', 'recruteur', false, [], ['tireur-d-elite-tileen']], ['receleurs', 'receleur', false, [], ['voleur-a-louer']], ['artisans', 'ateliers', false, [], ['pyromane-a-louer']],
   ] as const;
   const refusDeRecruter = (o: PartieDeLHote, service: string) => {
     const refus = vue(o).services.find((x) => x.id === service)!.gestes.find((g) => g.geste.args[1] === 'recruter')!.refus;
@@ -232,7 +235,7 @@ describe('les services des quartiers de Mordheim (MyEdO/game#5215)', () => {
     expect(refusDeRecruter(o, service)).toBe(refusDit(o, { motif: 'candidatsDejaLa' }));
     const [recrue] = venus;
     expect(recrue!.refus).toBeNull();
-    auSiege(o, recrue!.engagement.type, [...recrue!.engagement.args]);
+    lesDesA(1, 1, () => auSiege(o, recrue!.engagement.type, [...recrue!.engagement.args]));
     expect(placeDuHeros(o.partie.etat(), recrue!.id)).toMatchObject({ compagnie: o.partie.etat().compagnieDuGroupe, heros: { gages: {} } });
   });
 
@@ -244,7 +247,7 @@ describe('les services des quartiers de Mordheim (MyEdO/game#5215)', () => {
       relever(noeud.effet);
     }));
     relever(paquetDuJeu(malepierre));
-    expect(profils, 'une offre par lieu qui recrute, une chez elle par bande, une par personnage célèbre').toHaveLength(RECRUTEURS.length + IDS_DES_BANDES.length + 5);
+    expect(profils, 'une offre par lieu qui recrute, une chez elle par bande, une par personnage célèbre, Ulli et Marquand ensemble').toHaveLength(RECRUTEURS.length + IDS_DES_BANDES.length + 8);
     expect(IDS_DES_BANDES.filter((id) => !profils.includes(`recrues-${id}`))).toEqual([]);
     expect(profils.filter((id) => !(id in PROFILS))).toEqual([]);
   });

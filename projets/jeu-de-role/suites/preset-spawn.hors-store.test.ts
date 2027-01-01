@@ -2,15 +2,16 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { listerProjetsLivres } from '../../../scripts/guards/lib/projetsLivres.mjs';
 import { lireProjetLivre } from '../../../scripts/source/projetLivre.mjs';
-import { catalogueDuPaquet } from './projetsLivres.testkit';
+import { paquetsJuges } from './projetsLivres.testkit';
 import { ouvrirLeBanc, type Banc } from '../../../src/noyau/banc.testkit';
 import { presetDuNarratif, resolvePresetCreature } from '../../../src/noyau/monde/resolveursDuNarratif';
 import { creatureToCombatant } from '../../../src/noyau/monde/spawn';
-import { parseProject } from '../../../src/noyau/worldMap';
 import type { NarratifBlock } from '../../../src/data/schemas/defs-scenes/narratif';
 import { caracDeProfil } from '../../../src/engine/characteristics';
 import { CHAR_KEYS, type Combatant } from '../../../src/engine/types';
 import { sourceDeLaGraine } from '../../../src/noyau/rollSeam';
+import { apportsDesTalents } from '../../../src/engine/talentsPossedes';
+import { catalogueDuProcessus } from '../../../src/data/catalogueDuProcessus';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -20,7 +21,7 @@ const presetPnjById = (id: string) => presetDuNarratif(banc.getState().campaignN
 
 /** Lecture au Combatant d'une clé de `profil.char`, ses Talents compris comme à l'imprimé. EDO 79 l.11 */
 function auCombatant(c: Combatant, cle: string): unknown {
-  if (cle === 'M') return c.movement;
+  if (cle === 'M') return c.movement + apportsDesTalents(c.talents ?? [], catalogueDuProcessus()).mouvement;
   if (cle === 'B') return c.wounds.max;
   const carac = CHAR_KEYS.find((k) => k === cle);
   return carac && caracDeProfil(c, carac);
@@ -46,7 +47,7 @@ function ecartsAuCombatant(ou: string, preset: PresetLivre, c: Combatant): strin
 describe('presets des projets livrés — chaque profil se retrouve au Combatant spawné (#680)', () => {
   const projets = listerProjetsLivres().map((rel) => ({
     rel,
-    narratif: parseProject(lireProjetLivre(rel), catalogueDuPaquet(rel)).narratif,
+    narratif: paquetsJuges(lireProjetLivre)(rel).narratif,
   }));
 
   it('résolu, spawné sans lever, caractéristiques / M / B / Corruption du profil portés par le Combatant', () => {

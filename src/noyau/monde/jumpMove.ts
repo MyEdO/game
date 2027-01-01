@@ -1,10 +1,22 @@
-import { Scene, heightAt, isWalkable, surfaceDAtterrissage, type Atterrissage } from './scene';
+import { Scene, heightAt, isWalkable } from './scene';
+import { surfaceDAtterrissage, type Atterrissage } from './escalade';
 import { echelleDe, sceneMetresPerTile } from '../../geometry/grid';
 import type { Effect, Flow } from '../../data/schemas/defs-scenes/effets';
 import { flowFromEffects } from './flow';
 import { EMPTY_FLOW, testFlow } from '../../engine/flowCore';
-import { atterrissagesDeSaut, coteEn, coteTenu, footFits, pointDeCase, type MoveEnv, type Pt } from './path';
-import { difficulteDuSaut, drDuSaut, porteesDuSaut } from '../../engine/movement';
+import {
+  atterrissagesDeSaut,
+  footFits,
+  pointDeCase,
+  type MoveEnv,
+  type Pt,
+  coteEn,
+  coteTenu,
+} from './path';
+import { difficulteDuSaut, drDuSaut, porteesDuSaut, rattrapageDuSaut } from '../../engine/movement';
+import { peutTenter, skillBaseValue } from '../../engine/skills';
+import type { Combatant } from '../../engine/types';
+import { maxBy } from '../../engine/pick';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { combatStakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
 import { chebyshev } from '../../engine/grid';
@@ -22,6 +34,12 @@ export type JumpPlan =
 export interface SauteurDuCombat extends Pick<MoveEnv, 'foot' | 'footSerre'> {
   tombants: readonly string[];
   appuiAdmissible: (appui: Pt) => boolean;
+}
+
+/** Le compagnon le plus sûr pour rattraper le sauteur, parmi `aPortee`. CRB 032 l.21 */
+export function rattrapeurDuSaut(aPortee: readonly Combatant[], cat: Catalogue): string | undefined {
+  const test = rattrapageDuSaut(cat);
+  return test && maxBy(aPortee.filter((c) => peutTenter(c, test, cat)), (c) => skillBaseValue(c, test, cat))?.item.id;
 }
 
 /** Où tombe qui manque son saut `takeoff`→`landing` : sous la première case du gouffre (`surfaceDAtterrissage`), l'empreinte
@@ -50,9 +68,10 @@ function receptionDuSaut(scene: Scene, takeoff: Pt, landing: Pt, sauteur: Sauteu
  *  - au-delà → l'Effet `test` existant (Test de la fiche `saut`, au DR que demande la distance, `drDuSaut`) dont l'ÉCHEC
  *    déclenche `fall` sur la réception du gouffre (`receptionDuSaut`) ; sans surface → refus `aucune-surface`.
  * `runUpCases` = élan en ligne droite avant décollage, mesuré en mètres à l'échelle de la scène et comparé à `M` mètres :
- * Test `avec-elan` ou `sans-elan` de la fiche `saut`. `sauteur` absent : le groupe. LDB 15 l.76 ; CRB 032 l.21-23, l.39
+ * Test `avec-elan` ou `sans-elan` de la fiche `saut`. `sauteur` absent : le groupe. `rattrapeur` : qui le retient sur un
+ * échec à 0 DR (`rattrapageDuSaut`). LDB 15 l.76 ; CRB 032 l.21-23, l.39
  */
-export function planJump(scene: Scene, takeoff: Pt, landing: Pt, movement: number, runUpCases: number, cat: Catalogue, sauteur?: SauteurDuCombat): JumpPlan {
+export function planJump(scene: Scene, takeoff: Pt, landing: Pt, movement: number, runUpCases: number, cat: Catalogue, sauteur?: SauteurDuCombat, rattrapeur?: string): JumpPlan {
   const dist = chebyshev(landing, takeoff);
   if (dist <= porteesDuSaut(movement, echelleDe(scene), cat).libre) return { kind: 'free' };
   const sol = receptionDuSaut(scene, takeoff, landing, sauteur, cat);
@@ -67,7 +86,12 @@ export function planJump(scene: Scene, takeoff: Pt, landing: Pt, movement: numbe
   // La réussite ne fait rien (on a déjà franchi, optimiste) ; l'échec déclenche `fall` dans le gouffre.
   const stake = combatStakeRef('saut-test', { values: { metres } }, cat);
   const jete = { ...test, difficulty: difficulteDuSaut(test.difficulty, movement, cat), ...(requireSL ? { drRequis: requireSL } : {}), stake };
-  return { kind: 'test', flow: testFlow<Effect>(jete, EMPTY_FLOW, flowFromEffects(chutes)) as Extract<Flow, { kind: 'test' }> };
+  const chute = flowFromEffects(chutes), rattrapage = rattrapeur ? rattrapageDuSaut(cat) : undefined;
+  const echec: Flow = rattrapage ? {
+    kind: 'si', condition: { kind: 'slThreshold', op: '>=', value: 0 },
+    alors: testFlow<Effect>({ ...rattrapage, testeur: rattrapeur, stake: combatStakeRef('saut-rattrapage', { values: { metres } }, cat) }, EMPTY_FLOW, chute), sinon: chute,
+  } : chute;
+  return { kind: 'test', flow: testFlow<Effect>(jete, EMPTY_FLOW, echec) as Extract<Flow, { kind: 'test' }> };
 }
 
 /** Un saut de la scène : de la case `de` à la case `arrivee`, en `cases`. */
@@ -80,17 +104,17 @@ export interface SautDeLaScene {
 const sautsParScene = memoByRefDeps<Scene, Map<string, readonly SautDeLaScene[]>>();
 
 /** Les sauts de `scene` que la réussite du Test couvre (`porteesDuSaut`) pour un corps de Mouvement de saut `movement` et
- *  d'empreinte `corps`, de toute case où il se tient, occupants à part. Calculés une fois par scène et par corps. PUR.
- *  LDB 15 l.76 ; CRB 032 l.39 */
-export function sautsDeLaScene(scene: Scene, movement: number, corps: Pick<MoveEnv, 'foot' | 'footSerre'>, cat: Catalogue): readonly SautDeLaScene[] {
+ *  d'empreinte `foot`, `footSerre` et de traversée `traverse` (`traverseeDuSaut`), de toute case où il se tient, occupants à
+ *  part. Calculés une fois par scène et par corps. PUR. LDB 15 l.76 ; CRB 032 l.39 ; CRB 115 l.37 */
+export function sautsDeLaScene(scene: Scene, movement: number, { foot = 1, footSerre = foot, traverse }: Pick<MoveEnv, 'foot' | 'footSerre' | 'traverse'>, cat: Catalogue): readonly SautDeLaScene[] {
   const jump = porteesDuSaut(movement, echelleDe(scene), cat).reussi;
   if (jump < 2) return [];
   const parCorps = sautsParScene(scene, [cat], () => new Map());
-  const cle = `${movement}|${corps.foot}|${corps.footSerre}`;
+  const cle = `${movement}|${foot}|${footSerre}|${traverse?.airs ?? ''}`;
   const connus = parCorps.get(cle);
   if (connus) return connus;
-  const env = { ...corps, blocked: new Set<string>() };
-  const sauteur: SauteurDuCombat = { ...corps, tombants: [], appuiAdmissible: () => true };
+  const env = { foot, footSerre, traverse, blocked: new Set<string>() };
+  const sauteur: SauteurDuCombat = { foot, footSerre, tombants: [], appuiAdmissible: () => true };
   const trouves: SautDeLaScene[] = [];
   for (const { z } of scene.layers)
     for (let y = 0; y < scene.dimensions.h; y++)

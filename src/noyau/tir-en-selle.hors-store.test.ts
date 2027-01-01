@@ -2,7 +2,7 @@
 import { tirerEnPremier } from './tirRapide.testkit';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import type { Combatant, Weapon } from '../engine/types';
@@ -157,7 +157,7 @@ describe.each(COEURS)('Le tir en selle, au cœur %s (AA 67 l.25)', (_coeur, cata
   describe('le Tir rapide, hors de son tour (AA 67 l.25)', () => {
     /** Le couple attend, et seuls restent les adversaires `restent`. */
     const attendre = (camp: 'groupe' | 'ennemis', restent: Dir8[]) => {
-      selle(camp, { ...arc, uid: 'arc', loaded: true } as Weapon);
+      selle(camp, { ...pistolet('main'), uid: 'pistolet', qualities: [{ id: 'pistolet' }], loaded: true } as Weapon); // CRB 021 l.254
       cavalier.talents = [{ talentId: 'tir-rapide', times: 1 }];
       banc.setState((s) => {
         const combatants = s.battle!.combatants.filter((c) => c === cavalier || c === monture || restent.some((d) => c.id === `cible-${d}`));

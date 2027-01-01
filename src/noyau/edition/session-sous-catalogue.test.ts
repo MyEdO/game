@@ -9,23 +9,14 @@
  * l'une, à Trait de sorts, est posée au seam, une espèce déclarée dont l'une est le profil standard, et une créature du
  * seul catalogue dont une affaire du narratif prend l'id (`renommer`, `refusDeRenommer`).
  */
+import { ficheDeHerosDuPretire } from '../../data/schemas/catalogue/valeursNeuves';
 import { afterEach, describe, expect, it } from 'vitest';
-import {
-  avertissementsDeLaSession,
-  cadreDeLaSession,
-  editer,
-  essaiDeLaScene,
-  ouvrirLEdition,
-  projetDuDepot,
-  projetEdite,
-  refusDeLaValeur,
-  refusDuRenommage,
-  sceneEditee,
-  texteAEnregistrer,
-  type GesteDEdition,
-  type SessionDEdition,
-} from './session';
-import { choixDuChamp, entiteDeLaSelection, fichesDePersonnage, type ProjetDEdition } from '../sceneEditLecture';
+import { avertissementsDeLaSession, cadreDeLaSession, ouvrirLEdition, projetEdite, sceneEditee, type GesteDEdition, type SessionDEdition } from './session';
+import { editer } from './gestes';
+import { essaiDeLaScene, projetDuDepot, texteAEnregistrer } from './enregistrement';
+import { refusDeLaValeur, refusDuRenommage } from './tirages';
+import { choixDuChamp } from '../porteursDuProjet';
+import { entiteDeLaSelection, fichesDePersonnage, type ProjetDEdition } from '../sceneEditLecture';
 import { emptyNarratif } from '../monde/campaignNarratif';
 import { buildScene } from '../mapSpec';
 import type { Scene, SceneEntity } from '../monde/scene';
@@ -42,11 +33,10 @@ import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { idDeFixture } from '../../data/idDeFixture.testkit';
 import { NAVIRE, navire, navireDuLivreDeTest, vehiculeDuLivreDeTest } from '../navireDuLivreDeTest.testkit';
 import { FICHE_DE_HEROS_DE_TEST } from '../../data/schemas/grammaire/ficheDeHeros.testkit';
-import { levelsForCareer } from '../../data/index';
+import { levelsForCareer } from '../../data/schemas/catalogue/porteurs';
 import { libelleDuStatut } from '../../engine/money';
 import { cleDuTrait } from '../../engine/statEntry';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
-import { ficheDeHerosDuPretire } from '../../data/valeursNeuves';
 import {
   AUTRE_MUTATION_PHYSIQUE, catalogueAVariantes, ESPECE, ESPECE_SANS_OFFRE, MUTATION, MUTATION_DE_LA_SOUS_TABLE, MUTATION_PHYSIQUE, ORDINAIRE, PRETIRE_A_VARIANTES, TAILLE, TAILLE_DU_TALENT,
 } from '../../hote/varianteDEspece.testkit';
@@ -208,7 +198,7 @@ it('l’inspecteur offre l’ajout et le port d’une armure sous le seul catalo
   const source = { book: 'livre-de-base', page: 300 };
   const commun = {
     'creatures.json': [ficheDuPorteur],
-    'encumbranceTiers.json': [{ id: 'palier-0', type: 'encumbranceTiers', label: 'Palier 0', tier: 0, movePenalty: 0, moveFloor: 0, agilityPenalty: 0, agilityFloor: null, travelFatigue: 0, extenueSupplementaire: 0, immobile: false, source }],
+    'encumbranceTiers.json': [{ id: 'palier-0', type: 'encumbranceTiers', label: 'Palier 0', tier: 0, movePenalty: 0, moveFloor: 0, agilityPenalty: 0, travelFatigue: 0, extenueSupplementaire: 0, immobile: false, source }],
     'planDeBestiaire.json': [{ id: 'humain', type: 'planDeBestiaire', label: 'Humain de la fixture', omis: 'fixture', localisations: 'humanoide', source }],
     'trappings.json': [{
       id: 'mains-nues', type: 'trappings', label: 'Mains nues de la fixture', accord: 'femininPluriel', categorie: 'melee',
@@ -351,7 +341,7 @@ describe('les fiches qu’un personnage nomme se lisent sous le catalogue de la 
 
   it('la copie de la fiche en profil personnalisé se juge sous le catalogue de la session : son talent admis sous le catalogue qui le porte, refusé sous un catalogue sans lui', () => {
     const TALENT = 'talent-de-la-suite';
-    const talent: NonNullable<LivreDeTest['talents.json']>[number] = { id: TALENT, type: 'talents', label: TALENT, max: null, test: null, specs: [], source: { book: 'LDB', page: 1 } };
+    const talent: NonNullable<LivreDeTest['talents.json']>[number] = { id: TALENT, type: 'talents', label: TALENT, max: null, specs: [], source: { book: 'LDB', page: 1 } };
     const aTalent = { ...fiche(FICHE), talents: [{ id: TALENT }] };
     const refusDeLaCopie = (cat: Catalogue) => {
       const s = ouverteSous(cat, bassin(posee), 'f');
@@ -405,7 +395,7 @@ describe('les fiches qu’un personnage nomme se lisent sous le catalogue de la 
     const [id, niveau] = Object.entries(FICHE_DE_HEROS_DE_TEST.carrieres).slice(-1)[0];
     const s = ouverteSous(undefined, bassin({ id: 'h', kind: 'personnage', pos: { x: 1, y: 1 }, heros: FICHE_DE_HEROS_DE_TEST }), 'h');
     const statut = inspecteurDeLaSession(s).find((el) => el.id === 'profil/statut');
-    const atteint = levelsForCareer(id).find((l) => l.niveau === niveau)!;
+    const atteint = levelsForCareer(id, catalogueDuProcessus()).find((l) => l.niveau === niveau)!;
     expect(statut && 'texte' in statut ? statut.texte : undefined).toBe(t('ecran.editeur.profil.statut', { niveau: atteint.label, statut: libelleDuStatut(atteint.statut) }));
   });
 

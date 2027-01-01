@@ -7,7 +7,7 @@
  */
 import { describe, it, expect } from 'vitest';
 import { estUnHeros, followsCharacterRules } from '../../engine/relations';
-import { usesSuddenDeath } from '../../engine/conditions';
+import { usesSuddenDeath } from '../../engine/poseDesEtats';
 import { entreeEnRencontre } from '../../engine/persistence';
 import { inanimateCombatant } from '../../engine/inanimate';
 import { spawnEnemy } from './spawn';

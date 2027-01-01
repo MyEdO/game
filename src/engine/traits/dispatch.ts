@@ -9,7 +9,7 @@ import { isPrayerFamily } from '../combatFeatures/types';
 import { CHAR_KEYS, libelleDeDifficulte, type CharKey, type Combatant, type EffectSource } from '../types';
 import { TRAITS } from './registry';
 import { sizeGap, type SizeCategory } from '../size';
-import { isOptionalNote, type TraitList, type TraitsDesignes, type OptionalEntry } from '../statEntry';
+import { type TraitList, type TraitsDesignes } from '../statEntry';
 import { ARG_JOKER, type TraitPose } from '../../data/schemas/grammaire/reference';
 import { actorHasSkill } from '../skills';
 import { formaterIndiceRelatif, formaterParLocalisation } from '../classementDeTrait';
@@ -28,6 +28,7 @@ import { cibleDeLArg, libelleDeCible, type NomDIndividu } from '../psych/ciblage
 type TraitData = EntreeDuDataset<'traits'>;
 type SpecsSource = NonNullable<TraitData['specsSource']>;
 
+/** Le libellé du Trait `id` au catalogue `cat`. */
 export const traitLabelById = (id: string, cat: Catalogue = catalogueDuProcessus()): string => libelleDe('traits', id, cat);
 
 /** Résout l'ARGUMENT `arg` d'une instance de trait en LIBELLÉ d'affichage via le catalogue partagé
@@ -42,7 +43,7 @@ function resolveTraitArg(def: TraitData | undefined, arg: string, cat: Catalogue
   return listesHorsDesDomaines(def.id, cat).find((liste) => liste.id === cle)?.label ?? libelleDeSpecSource(source, cle, cat);
 }
 
-/** LDB 85 l.7, l.94, l.235 ; MCLB 39 l.18 ; ZI 15 l.19 ; MDG 88 l.56 */
+/** LDB 85 l.7, l.94, l.235 ; MCLB 39 l.18 ; ZI 15 l.19 ; MDG 88 l.56 @internal */
 export function formatTrait(t: TraitPose, cat: Catalogue = catalogueDuProcessus()): string {
   return formaterTrait(t, (_id, def, arg) => resolveTraitArg(def, arg, cat), cat);
 }
@@ -86,10 +87,6 @@ function formaterTrait(t: TraitPose, lireArg: (id: string, def: TraitData | unde
   // Attaques : « Nom +Dégâts (Type) [(portée)] (conférés) » ; autres : « Nom (Spec) Indice ».
   return isAttack ? `${head}${val}${rel}${arg}${range}${conferes}` : `${head}${arg}${rel}${val}${range}`;
 }
-
-/** LDB 76 l.45 */
-export const optionalLabels = (list: OptionalEntry[] | undefined, cat: Catalogue = catalogueDuProcessus()): string[] =>
-  (list ?? []).map((e) => isOptionalNote(e) ? e.label : traitLisible(e, undefined, cat));
 
 /** Nom du POOL d'une `specsSource` (le TYPE d'argument attendu, pas une valeur) — pour le squelette
  *  d'argument d'un trait (sous-titre du Codex). La carte porte des CLÉS de catalogue, résolues à
@@ -325,7 +322,6 @@ export function wardSaves(traits: TraitList | undefined, cat: Catalogue = catalo
 // Défense du champion (LDB 85) : capacité GÉNÉRIQUE `counterOnDefenseWin` (traits ET talents), lue par
 // `contreSurDefenseGagnee` (combatFeatures/dispatch), jamais un prédicat par-nom `hasChampionDefense`.
 
-
 /** AURAS de combat déclarées par les traits du porteur (Perturbant : −20 à BE m, LDB 85 l.262 ; toute
  *  future aura). GÉNÉRIQUE — lue par `aurasDuCombat` (`noyau/monde/auras.ts`), qui projette leurs `passive` sur les
  *  combattants à portée. Aucun trait nommé en dur. Le `traitId` ÉMETTEUR voyage avec l'aura : c'est
@@ -387,7 +383,6 @@ export function maneuverPaidByMovement(traits: TraitList | undefined, maneuverId
 export function isPainless(traits: TraitList | undefined, cat: Catalogue = catalogueDuProcessus()): boolean {
   return traitCapability(traits, 'painless', cat);
 }
-
 
 // ── Psychologie / IA ──────────────────────────────────────────────────────────────────────────────
 /** Belliqueux : capacité `psychImmuneIfAhead`, comparée à `foesMaxAdvantage`. LDB 85 l.51 */
@@ -461,6 +456,11 @@ export function flyMeters(traits: TraitList | undefined, cat: Catalogue = catalo
  *  `engine/movement.ts`). LDB 85 l.63 ; CRB 115 l.37 */
 export function hasLeap(traits: TraitList | undefined, cat: Catalogue = catalogueDuProcessus()): boolean {
   return (traits ?? []).some((t) => !!entreeDe('traits', t.id, cat)?.capabilities?.leap);
+}
+
+/** Éthéré : le corps passe au travers des murs, des portes et des décors. LDB 85 l.134 ; CRB 115 l.100 */
+export function traverseLesSolides(traits: TraitList | undefined, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return traitCapability(traits, 'traverseLesSolides', cat);
 }
 
 /** Trait Nuée (LDB 85 l.251-253) : SOURCE UNIQUE de la détection d'amas — pilote le gabarit « swarm » et le

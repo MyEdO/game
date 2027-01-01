@@ -1,3 +1,5 @@
+import { minutesParSemaine } from '../../engine/clock';
+import { lierLesTirages } from '../../engine/tiragesDeFlow';
 import { nomDe } from '../../engine/nom';
 import type { PlayerText } from '../../i18n/playerText';
 import type { Jeu } from '../etat';
@@ -11,40 +13,34 @@ import type { ContactDuSort } from '../pendings/incantation';
 import type { Combatant, HitLocation, AireDEffet } from '../../engine/types';
 import { localisationTouchee } from '../../engine/localisationDuCoup';
 import { t as tr } from '../../i18n';
-import { toucheAuJetPose } from '../../engine/combat';
-import type { AttackResult } from '../../engine/combat';
+import { toucheAuJetPose } from '../../engine/toucheResolue';
+import type { AttackResult } from '../../engine/modeDeCombat';
 import { campAdvantageHooks } from './advantagePool';
 import { encDeLObjet } from '../../engine/qualities/dispatch';
-import { riderDesAttributs } from '../triggeredEffects';
+import { riderDesAttributs } from '../declenchement';
 import { enfreint, faitsDuSort } from '../infraction';
 import { immuniseAuSort } from '../../engine/traits/dispatch';
 import {
   toucheParLIncantation,
-  prayerBannedOn,
-  evaluateMissile,
-  spellDRModFor,
-  spellSLFor,
-  sousLeNi,
   spellRangeTiles,
   durationClockMinutes,
-  castInfo,
-  castTestOf,
   zdeDiameterMeters,
   formeDeLaZdE,
   facteurDesSorts,
-  castInfoIsPrayer,
   formeDeLigne,
-  incantationCritique,
   niSansFocalisation,
 } from '../../engine/magic';
-import type { CastResult, MissileResult } from '../../engine/magic';
+import { prayerBannedOn, castInfo, castInfoIsPrayer } from '../../engine/canauxDeMagie';
+import { evaluateMissile, spellDRModFor, spellSLFor, sousLeNi, castTestOf, incantationCritique } from '../../engine/testDeMagie';
+import type { CastResult } from '../../engine/magic';
+import type { MissileResult } from '../../engine/testDeMagie';
 import { overcastSourceOf, overcastDurationParts, jetsSurLeTableauPermis, valeurSurincantee } from '../../engine/overcast';
 import { cleDeDe } from '../../engine/faitsDOp';
 import type { OptionDuLancement } from '../../engine/optionsDuLancement';
 import { caseOuSeTient } from '../visionState';
 import { valeurSansTirage, valeurAuDR, valeurAuxDes } from '../../engine/formule';
-import { certainFlowOps, spellFlowFor, spellOps } from '../../engine/flowCore';
-import { lierLesTirages } from '../../engine/tiragesDeFlow';
+import { certainFlowOps } from '../../engine/marcheDuFlux';
+import { spellFlowFor, spellOps } from '../../engine/flowCore';
 import type { FlowTest } from '../../engine/flowCore';
 import type { Duration } from '../../engine/duration';
 import { resoudreFlowTest } from '../../engine/decisionDuTest';
@@ -60,13 +56,13 @@ import type { TestResult } from '../../engine/tests';
 import { getTestPolicy } from '../../engine/testPolicy';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { isStructure, structureFaceCells } from '../../engine/structures';
-import { actorIn } from '../monde/combatants';
+import { actorIn, tientLeTour } from '../monde/combatants';
 import { choixDeCiblesDuSort, filtreDeCiblesDuSort } from '../reglagesDIncantation';
 import { garanti } from '../../lib/garanti';
 import { objetTenu } from '../../engine/items/gabarit';
 import { retirerLesUnites } from '../../engine/items/inventaire';
 import { crochetDuSol } from '../objetsAuSol';
-import { isOutOfAction } from '../../engine/conditions';
+import { isOutOfAction } from '../../engine/poseDesEtats';
 import { discTiles, entreeDeZone, inMapBounds, clampZoneTiles, casesDeLaZdE, casesCouvrent, solPose, zoneCovers, zonesEnJeu } from '../monde/zones';
 import type { BattleZone, PoseCouverte, PoseDeZone } from '../monde/zones';
 import { decorDeLaScene, plusGrandeDimensionM } from '../monde/decorVise';
@@ -74,7 +70,6 @@ import { relanceLaLocalisation } from '../../engine/critical';
 import { issueDeMarge } from '../../engine/issueDeTest';
 import type { IssueDeTest } from '../../engine/issueDeTest';
 import { TIME_COST } from '../../engine/timeCost';
-import { minutesParSemaine } from '../../engine/clock';
 import { catalogueDu } from '../../engine/catalogueDu';
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
@@ -92,10 +87,12 @@ import { bodyFootCellsByZ } from '../sceneEdit/toitures';
 import { invoquerLesVortex, obstaclesNus } from './vortex';
 import { combatantsWithinRadius } from '../monde/combatGeometry';
 import { drainPendingLog, revealPurpose } from '../effets/journal';
-import { runCombatFlow, reactionsALaPerte } from './triggeredTest';
+import { runCombatFlow } from './triggeredTest';
+import { reactionsALaPerte } from './testsSubis';
 import type { Flow } from '../../data/schemas/defs-scenes/effets';
 import { causeDuProjectile } from './compteDuCoupSuspendu';
-import { pushMono, pushDie } from '../rollSeam';
+import { pushMono } from '../rollSeam';
+import { pushDie } from '../etapesSansTest';
 import { entreeDEtapeDuSort, entreeDeGeste, entreeDeSansObjet } from '../../engine/journal';
 import type { EntreeDuJournal } from '../../engine/journal';
 import type { JeuAvecCatalogue, SpellData } from './arme';
@@ -258,7 +255,7 @@ export interface PasseDuLancer {
  *  et lancer garanti. `source` porte le lancer que lit `sortsActifs` (LDB 46 l.122). Les crochets de Corruption viennent de `applyLeafOps`. */
 export function ctxDuLancer(get: Get, set: SetFn, caster: Combatant, spell: SortJoue, p: PasseDuLancer): OpsCtx {
   return {
-    idNeuf: get().forgerUnId, caster, auteurId: caster.id, round: get().battle?.round, label: spell.label, now: get().gameTime, issue: p.issue ?? issueDeMarge(p.sl, p.maladresse), ...(p.critique ? { incantationCritique: true } : {}), drDIncantation: p.sl, drDOption: p.drDOption,
+    idNeuf: get().forgerUnId, caster, auteurId: caster.id, tourDeLAuteur: tientLeTour(get().battle, caster.id), round: get().battle?.round, label: spell.label, now: get().gameTime, issue: p.issue ?? issueDeMarge(p.sl, p.maladresse), ...(p.critique ? { incantationCritique: true } : {}), drDIncantation: p.sl, drDOption: p.drDOption,
     overcastDurationSteps: jetsSurLeTableauPermis(overcastSourceOf(spell), p.overcastDurationSteps ?? 0, get().catalogue), overcastDamageSteps: p.overcastDamageSteps, chosenTableRolls: p.chosenTableRolls,
     ...(p.jet === undefined ? {} : { jet: { roll: p.jet.roll, critical: false }, jetDeLAuteur: { ...p.jet, teste: { skill: castInfo(spell).skill } } }),
     ...p.duree,
@@ -453,7 +450,8 @@ export function mesuresDuRebond(get: Get, caster: Combatant, spell: SortJoue, ch
 }
 
 /** La cible du prochain rebond de `spell` : la plus proche de `prev`, de tout camp, ni touchée ni le lanceur, et que le dieu du
- *  lanceur ne protège pas (LDB 40 l.25-31) ; sur une ligne, la première qu'elle traverse au-delà de `prev`. LDB 47 l.338 ; LDB 48 l.43 ; CRB 070 l.467 */
+ *  lanceur ne protège pas (LDB 40 l.25-31) ; sur une ligne, la première qu'elle traverse au-delà de `prev`.
+ *  À distance égale, la première dans l'ordre du combat (`attaques-en-chaine › maison`). LDB 47 l.338 ; LDB 48 l.43 ; CRB 070 l.467 */
 export function prochainRebond(get: Get, caster: Combatant, prev: Combatant, touchees: readonly string[], mesures: MesuresDuRebond, spell: SortJoue): Combatant | undefined {
   const { battle, scene, gameTime, catalogue } = get();
   if (!battle || !prev.pos) return undefined;

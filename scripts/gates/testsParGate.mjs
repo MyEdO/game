@@ -15,7 +15,10 @@
 //
 // Une racine appartient à UNE gate : `couverture()` rend rouge, nominativement, tout test qu'aucune
 // racine ne prend (orphelin) ou que deux prennent (doublon) — garde `testsParGate.test.mjs`.
-import { GitIndisponible, TRAVAIL, depotDe, listerImage } from '../guards/lib/gitPorte.mjs'
+import { GitIndisponible } from '../guards/lib/git/verdict.mjs'
+import { TRAVAIL } from '../guards/lib/git/reperes.mjs'
+import { depotDe } from '../guards/lib/gitPorte.mjs'
+import { listerImage } from '../guards/lib/git/images.mjs'
 
 /** Le chemin POSIX relatif `rel` est-il un test `scripts/**` joué par `node --test` ? */
 export const estTestNode = (rel) => rel.startsWith('scripts/') && rel.endsWith('.test.mjs')
@@ -37,7 +40,7 @@ export const RACINES = Object.freeze({
     'scripts/mods',
   ]),
   'test:docs': Object.freeze(['scripts/docs']),
-  'test:recette': Object.freeze(['scripts/recette', 'scripts/maquettes', 'scripts/web']),
+  'test:recette': Object.freeze(['scripts/recette', 'scripts/web']),
   'test:raw': Object.freeze(['scripts/raw', 'scripts/source']),
   'test:ops': Object.freeze(['scripts/ops']),
   // `scripts/personnage-3d` : la déclaration d'une base 3D jugée contre la donnée réelle du dépôt (#3106).

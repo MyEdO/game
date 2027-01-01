@@ -4,7 +4,7 @@ import { voileDuLieu } from '../meteoDuLieu';
 import type { Combatant } from '../../engine/types';
 import { actorIn, apresLeReport, inBattleId, porteurParId } from '../monde/combatants';
 import { testerLAnimosite } from '../cibleAcquise';
-import { ciblesDAnimositeAcquise } from '../../engine/psychology';
+import { ciblesDAnimositeAcquise } from '../../engine/psych/ciblesAcquises';
 import type { ChoixDesFenetres, CorpsDesChoix } from '../choixDesFenetres';
 import { touchActors } from '../combatOrParty';
 import { confierAuGeste, jouerLesClotures } from '../effets/suites';
@@ -33,13 +33,13 @@ import { attaqueEnCours, reglerLAttaque } from './attaqueEnCours';
 import { lieuxVisables } from '../fenetreDAttaque';
 import { refuserGeste, refuserGesteDuSiege } from '../refusVisible';
 import { declarerLeTirRapide, viserAuRang } from './tirsPreventifs';
-import { attackWeaponOf, manoeuvreOfferte, paireDeLaDoubleFrappe } from './arme';
+import { armesDuCoup, attackWeaponOf, manoeuvreOfferte, paireDeLaDoubleFrappe } from './arme';
 import { objetDuNarratif } from '../monde/resolveursDuNarratif';
 import { atoutsAChoisir } from '../../engine/atoutsOptionnels';
 import { attackModesFor } from '../../engine/combatFeatures/dispatch';
 import { defenseEnv, tirImposeEnAttente } from './environnement';
 import { rederiveAttack } from './jetDAttaque';
-import { hydrateAttackTR } from '../../engine/combat';
+import { hydrateAttackTR } from '../../engine/modificateursDAttaque';
 import { localiserLeCritique } from './resolution';
 import type { CorpsDesReglages } from '../reglagesDuJet';
 import { fenetreDeDefense } from '../fenetreDeDefense';
@@ -49,7 +49,7 @@ import { catalogueDu } from '../../engine/catalogueDu';
 import { reactionsDuBouclier } from './porteBouclier';
 import type { JeuDuNoyau } from '../machinerieDuNoyau';
 import type { SoinDeclare, SoinPret } from '../pendings/soin';
-import type { RaisonDuRefus } from '../../engine/journal';
+import type { RaisonDuRefus } from '../../engine/raisonsDuRefus';
 import { parametresDuSoin, patientDuSoin, soinDeLActe, soinDeLEtape } from '../acteDeSoin';
 import { poserLeSoin } from '../etapeDuSoin';
 import { refusDeLaFourniture, refusDuModeDuSoin, refusDuSoigneur, refusDuTestDuSoin, soinDuTest, soinSousLActe, soinSousLaFourniture } from '../soin';
@@ -68,13 +68,9 @@ import {
   refusDuPasDeSurincantation,
 } from '../fenetreDIncantation';
 import { etapeDIncantationCourante, incantationCourante, incantationEnCours, reglerLIncantation } from '../etapeDIncantation';
-import {
-  centreDeLIA,
-  choixDuSortPermis,
-  ciblesDeLIncantation,
-  poserLeDomaineDeFocalisation,
-  surincantationRejugee,
-} from './incantation';
+import { centreDeLIA } from './poseDuSort';
+import { choixDuSortPermis, ciblesDeLIncantation, surincantationRejugee } from './incantation';
+import { poserLeDomaineDeFocalisation } from './etapesDuMage';
 import { capaciteDeCibles, candidatesDeLIncantation, spellSightOf } from './ciblesDeSurincantation';
 import { effectiveSpellOf, epreuveDue, overcastReset } from './surincantation';
 import { domainesEnAttente, estCapDePoussee, formesEnAttente, optionsDeSurincantationEnAttente } from '../reglagesDIncantation';
@@ -83,8 +79,14 @@ import { finirLIncantation, perdreDesBlessuresContreDR } from './jetDIncantation
 import { optionsPrises } from '../../engine/optionsDuLancement';
 import { abandonSequence, pasVersLAbandon } from '../sequenceCore';
 import { terminerLaCascade, validerLEtape } from './clotureDeLaCascade';
-import { passerDevant, pushStep, poserLaCourante, poserLaVoie, poserLesParticipants, setCascadeAmount, setCascadeChoice } from '../cascade';
-import { chansonsDuChanteur, etapeDeLaChanson } from '../shipCrew';
+import { passerDevant } from '../piloteDeCascade';
+import { poserLaCourante, setCascadeAmount, setCascadeChoice } from '../jetDeLEtape';
+import {
+  poserLaVoie,
+  poserLesParticipants,
+  pushStep,
+} from '../cascade';
+import { chansonsDuChanteur, etapeDeLaChanson } from '../conseilDeBord';
 import { poserLaChanson } from './chansonDeMarin';
 import { reglerLaDistance, reglerLeVirage } from './manoeuvreDuNavire';
 import { spendableAdvantage } from './advantagePool';
@@ -94,7 +96,7 @@ import { fermerLEnchainement } from './attaque';
 import { rendreLAction } from '../endTurnGuard';
 import type { SortiesDeFenetre } from '../sortieDeFenetre';
 import type { ValidationsDeFenetre } from '../validationDeFenetre';
-import { castAfterCrit } from '../../engine/magic';
+import { castAfterCrit } from '../../engine/testDeMagie';
 import { contreSortAttendu, pousserLeContreSort } from './contreSort';
 import { adversaireDuSortAcquis, eprouverLeSortAcquis } from './sortDetourne';
 import { ancreDuLanceur, deDuSortDu, pousserLEpreuve, pousserLeDeDuSort } from './lancer';
@@ -106,6 +108,7 @@ import { castCommitZone, renoncerAuLancement, resoudreLeSortDeZone } from './lan
 import { jouerLeLancer } from '../contactDuSort';
 import { jouerLeSortDeLOccupant } from './occupant';
 import type { CloturesDuJet } from '../rollFlowSpecs';
+import { refermer } from '../stateFields';
 
 /** L'Animosité que le héros qui vient de sacrifier son Destin peut acquérir envers le tueur `foeId`. ADE II 32 l.5 */
 function animositeDuDestin(get: Get, set: Set, hero: Combatant, foeId: string | undefined): void {
@@ -217,7 +220,7 @@ export function choixDuCombat(get: Get, set: Set): Pick<CorpsDesChoix, 'destin' 
     cibleDeMonture: {
       cible: (id) => {
         const pm = garanti(get().pendingMountTarget, id, 'cible de la case partagée');
-        set({ pendingMountTarget: null });
+        set(refermer('pendingMountTarget'));
         // L'intention du clic d'origine revient avec la relance (même raison que le gate de Peur).
         get().cliquerLeCombattant(id, { skipMountChoice: true, intentionId: pm.intentionId });
       },
@@ -268,8 +271,10 @@ function reglagesDeLAttaque(get: Get, set: Set) {
       reglerLAttaque(get, set, { location: vise?.location ?? null, emplacement: vise?.emplacement && { id: vise.emplacement, ...(vise.piece ? { piece: vise.piece.uid } : {}) } });
     },
     arme: (uid) => {
-      const pa = attaque();
-      if (!pa.suite) reglerLAttaque(get, set, armeRetenue(pa, uid ?? undefined));
+      const [pa, { battle, catalogue: cat }] = [attaque(), get()];
+      const attaquant = inBattleId(battle, pa.attackerId);
+      if (pa.suite || (uid && attaquant && !armesDuCoup(attaquant, pa, cat).some((w) => w.uid === uid))) return;
+      reglerLAttaque(get, set, armeRetenue(pa, uid ?? undefined));
     },
     atoutOptionnel: (id) => {
       const [pa, { battle, scene, catalogue: cat, campaignNarratif }] = [attaque(), get()];
@@ -282,7 +287,7 @@ function reglagesDeLAttaque(get: Get, set: Set) {
     },
     deuxArmes: (on) => {
       const pa = attaque();
-      if (pa.suite) return;
+      if (pa.suite || pa.interrupt) return;
       // LDB 10 l.763-769 : l'Action frappe de la main principale, la 2ᵉ frappe suit.
       const a = inBattleId(get().battle, pa.attackerId);
       const paire = a && attackModesFor(a, get().catalogue).includes('dual-wield') ? paireDeLaDoubleFrappe(get, a) : undefined;
@@ -544,23 +549,23 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'ca
 export function sortiesDuCombat(get: Get, set: Set) {
   return {
     cascade: () => terminerLaCascade(get, set),
-    cibleDeMonture: () => set({ pendingMountTarget: null }),
+    cibleDeMonture: () => set(refermer('pendingMountTarget')),
     /** REFERME le placeur de case du pilonnage SANS tirer : le pending tombe et l'option « Servir … »
      *  se désarme (l'attaque redevient celle de l'Arme) — l'état exact que laisse un re-clic sur la
      *  case d'attaque (`armerLAttaque`). Sortie de l'interlude `poseDeLaZone` quand la zone en cours
      *  vient du siège (`placingZoneOf` source `siege`), et point de fermeture unique de `poserLePointDImpact`.
      *  Aucun coût : rien n'a été jeté. */
-    viseeDeSiege: () => set((s) => ({ pendingSiegeAim: null, ...(s.battle && { battle: { ...s.battle, selectedAttack: undefined, preview: null } }) })),
+    viseeDeSiege: () => set((s) => ({ ...refermer('pendingSiegeAim'), ...(s.battle && { battle: { ...s.battle, selectedAttack: undefined, preview: null } }) })),
     /** La zone du Sort reste où elle est ; le geste est joué. LDB 48 l.100 */
-    zoneADeplacer: () => set({ pendingZoneADeplacer: null }),
+    zoneADeplacer: () => set(refermer('pendingZoneADeplacer')),
     /** Fin du balayage : la restitution que la chaîne portait, fermée avec l'offre de frappe suivante (`fermerLEnchainement`). */
     frappeMortelle: () => {
       const { battle, pendingCleave: pc } = get();
       if (attaqueEnCours(get())?.suite) return;
-      fermerLEnchainement(get, set, { pendingCleave: null, ...(battle && pc?.restitution ? { battle: rendreLAction(battle, pc.restitution.prevActed) } : {}) });
+      fermerLEnchainement(get, set, { ...refermer('pendingCleave'), ...(battle && pc?.restitution ? { battle: rendreLAction(battle, pc.restitution.prevActed) } : {}) });
     },
     /** Renoncer à la 2ᵉ frappe : pas de 2ᵉ attaque, pas d'Avantage. LDB 10 l.763-769 */
-    secondeFrappe: () => { if (!attaqueEnCours(get())?.suite) fermerLEnchainement(get, set, { pendingDualStrike: null }); },
+    secondeFrappe: () => { if (!attaqueEnCours(get())?.suite) fermerLEnchainement(get, set, refermer('pendingDualStrike')); },
   } satisfies Partial<SortiesDeFenetre>;
 }
 

@@ -23,7 +23,7 @@ type Talent = NonNullable<LivreDeTest['talents.json']>[number];
 const source = sourceDuCoeur('5e');
 const [TRICHE, LECTURE, FORCE] = ['triche-de-test', 'lecture-de-test', 'force-de-test'];
 const [CARTES, BRAS] = ['cartes-de-test', 'bras-de-test'];
-const talent = (id: string, combat: Talent['combat']): Talent => ({ id, type: 'talents', label: id, source, max: 2, test: null, combat });
+const talent = (id: string, combat: Talent['combat']): Talent => ({ id, type: 'talents', label: id, source, max: 2, combat });
 const CAT = catalogueAvec({
   'talents.json': [
     talent(TRICHE, { relanceAdverseSurDouble: [{ id: 'pari' }] }), talent(LECTURE, { doubleLeProgresEtendu: [{ id: 'recherche' }] }),
@@ -67,7 +67,7 @@ describe('relanceAdverseSurDouble', () => {
       expect(vainqueur(), choix).toBe(issue);
     }
   });
-  /** MUTATION : `cadenceAuto()` à la place de `cadenceAutoCombat()` dans `relancerLesAdverses` (`noyau/tavernFlow.ts`), ou `arret`
+  /** MUTATION : `cadenceAuto()` à la place de `cadenceAutoCombat()` dans `relancerLesAdverses` (`noyau/taverne/pot.ts`), ou `arret`
    *  ôté de `openSequenceRound` (`noyau/sequenceCore.ts`) — rouge. */
   it('en Rapide, le choix attend le joueur, qui peut garder ; en Auto, le défaut relance (#7854)', () => {
     const ouvrir = (cadence: 'rapide' | 'auto') => {

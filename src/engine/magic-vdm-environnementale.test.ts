@@ -13,17 +13,8 @@ import {
   findArcanePhenomenonById, type ArcaneData, type ArcanePhenomenon,
   type PhenomenonTest, type PhenomenonTestMod, type SaturationLevel,
 } from '../data/schemas/catalogue/arcanePhenomena';
-import {
-  castTestDRModsInconditionnels,
-  resolveCasting,
-  castLandProbability,
-  castTestDRModsSurReussite,
-  castingNumberOf,
-  focalisationAboutie,
-  niSansFocalisation,
-  reserveDeFocalisation,
-  rederiveCastSL,
-} from './magic';
+import { castTestDRModsInconditionnels, resolveCasting, castLandProbability, castTestDRModsSurReussite, rederiveCastSL } from './testDeMagie';
+import { castingNumberOf, focalisationAboutie, niSansFocalisation, reserveDeFocalisation } from './magic';
 import { resolveFocus } from './focalisation.testkit';
 import { sommeDesModificateursDR, type Combatant } from './types';
 import { makeRNG, type RNG, d100 } from './dice';
@@ -277,7 +268,7 @@ describe('Phénomènes arcaniques (folios 193-198)', () => {
     const avecTalent = catalogueDeTest({
       ...LIVRE_D_INCANTATION,
       'arcane-phenomena.json': TEMOIN,
-      'talents.json': [{ id, label: 'Magie du Chaos du banc', type: 'talents', max: 1, test: null, desc: '', source, combat: { castingKind: 'chaos' } }],
+      'talents.json': [{ id, label: 'Magie du Chaos du banc', type: 'talents', max: 1, desc: '', source, combat: { castingKind: 'chaos' } }],
       regles: { [RULE]: true },
     });
     expect(environmentTestDR(spell('vie'), 'incantation', 'toujours', env, profane, ON)).toBe(0);

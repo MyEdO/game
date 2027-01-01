@@ -1,4 +1,5 @@
 /** Les gestes de la carte. */
+import type { BattleState } from '../../etatDeBataille';
 import type { Get, Set } from '../../flowTypes';
 import type { FabriqueDuNoyau } from '../../machinerieDuNoyau';
 import type { Combatant } from '../../../engine/types';
@@ -12,19 +13,19 @@ import {
   raisonDuMouvementRefuse,
   segmentJoue,
   testDuCavalier,
+  enLAir,
 } from '../../mount';
 import { captureMoveSnapshot } from '../../monde/combatGeometry';
 import { echelleDe } from '../../../geometry/grid';
 import { menerLeCouple } from '../crochets';
 import { EVT, bus } from '../../bus';
 import type { SautDuTour } from '../../saut';
-import { tilesBetween } from '../../monde/lineOfSight';
 import { clearApproachMoves, markActed, sealApproachMoves } from '../tourPilote';
 import { openSkillTest } from '../../effets/testDuFlux';
 import { combatConditionCtx } from '../flowEval';
 import { faitsDuLieu } from '../../faitsDuLieu';
 import { type MovementBlockReason, refusDuPrudent, resolveMovement, retenuParLaPeur, sautVersLaCase, startAuContact } from '../deplacement';
-import type { RaisonDuRefus } from '../../../engine/journal';
+import type { RaisonDuRefus } from '../../../engine/raisonsDuRefus';
 import { nomDe } from '../../../engine/nom';
 import {
   cibleImposee,
@@ -47,9 +48,9 @@ import { risquerLaMontee } from '../../critiqueDeNavire';
 import { adversairesEngages } from '../surnombre';
 import { startDisengage } from '../../rompreLeContact';
 import { refuserGeste, refuserGesteDuSiege } from '../../refusVisible';
-import type { BattleState, Jeu } from '../../etat';
+import type { Jeu } from '../../etat';
 import { inBattleId } from '../../monde/combatants';
-import { auContactEligible, refusDEmpoignade } from '../../combatManeuvers';
+import { refusDEmpoignade, refusAuContact } from '../../effetsDeManoeuvre';
 import { agressionDe, franchirLaPorte } from '../../infraction';
 import { startGrapple } from '../incantation';
 import { type BattleClickOpts, type OptionsDuClic, currentTargetingMode } from '../../targetingModes';
@@ -57,7 +58,8 @@ import { ciblageALaCarte, incantationEnCours } from '../../etapeDIncantation';
 import { controlsCombatant } from '../../netOwnership';
 import { type Applique, entreeDeFait } from '../../../engine/faits';
 import { campOf } from '../../../engine/relations';
-import { COND, isActionLocked, isConditionLocked, isOutOfAction, retirerLEtat, sortirDeLaRencontre } from '../../../engine/conditions';
+import { isActionLocked, sortirDeLaRencontre } from '../../../engine/conditions';
+import { isConditionLocked, isOutOfAction, retirerLEtat } from '../../../engine/poseDesEtats';
 import { lacherLeBouclierDuBinome } from '../../objetsAuSol';
 import { etapeDeCourse } from '../etapes';
 import { ouvrirLEtape } from '../../rollSeam';
@@ -66,6 +68,10 @@ import { passageARamper, seMettreATerreAuPassage } from '../../monde/passages';
 import { refusDeQuitterLeCombat } from '../sortieDuCombat';
 import { checkBattleOver } from '../finDeCombat';
 import { advanceTurn } from '../passageDuTour';
+import { COND } from '../../../engine/etatsNommes';
+import { placeCombatant } from '../../monde/spawn';
+import { changerDeVol, refusDeChangerDeVol } from '../vol';
+import { tilesBetween } from '../../monde/path';
 
 /** Un segment du Mouvement de l'actif `c`, de `cout` cases (`menerLeCouple`). Mouvement décomposable : le joueur peut
  *  re-cliquer une case OU enchaîner une Action. Le PREMIER segment du Tour capture l'état positionnel d'avant, que
@@ -168,7 +174,8 @@ export function gestesDuChamp(get: Get, set: Set) {
       const refus = refusActionDepensee(battle) ?? refusHorsDEtatDAgir(active, get().catalogue) ?? refusDAttaquer(active, 'all', get().catalogue);
       if (refus) return void refuserGesteDuSiege(get, set, refus);
       const foe = inBattleId(battle, targetId);
-      if (!foe || !auContactEligible(active, foe)) return void refuserGesteDuSiege(get, set, { motif: 'sansCandidatDuContexte' });
+      const refusDuFoe: RaisonDuRefus | null = foe ? refusAuContact(active, foe, get().catalogue) : { motif: 'sansCandidatDuContexte' };
+      if (!foe || refusDuFoe) return void refuserGesteDuSiege(get, set, refusDuFoe ?? { motif: 'sansCandidatDuContexte' });
       const passe = franchirLaPorte(get, set, active, [agressionDe(foe)], { verbe: 'ouvrirLAuContact', args: [targetId] });
       if (passe) startAuContact(get, set, passe, active, foe);
     },
@@ -271,7 +278,7 @@ export function gestesDuChamp(get: Get, set: Set) {
         : [];
       for (const c of battle.combatants) {
         const p = snap.pos[c.id];
-        if (p) c.pos = { ...p }; // restaure TOUS (un grand a pu en déplacer d'autres sous son empreinte)
+        if (p) placeCombatant(c, get().scene, p, get().catalogue, battle); // restaure TOUS (un grand a pu en déplacer d'autres sous son empreinte)
         clearApproachMoves(c); // position d'avant restaurée : le déplacement n'a jamais eu lieu (LDB 21 l.27)
         // Défait le `loseNextMovement` posé par une poussée d'engin annulée (#199), et lève son fait.
         const pose = c.loseNextMovement;
@@ -358,6 +365,18 @@ export function gestesDuChamp(get: Get, set: Set) {
       if (!regle) return;
       const [tombe, ...suites] = seMettreATerreAuPassage(active, regle, catalogue);
       set({ battle: { ...battle, reachable: new Map(), log: prolonger(get(), battle.log, [evDAction('deplacement', 'mise-a-terre', tombe, active.id), ...evLines(suites, 'deplacement', active.id)]) } });
+      bus.emit(EVT.SCENE_DIRTY);
+    },
+    // LDB 85 l.433-435 ; CRB 115 l.108
+    basculerLeVol: () => {
+      const { battle, scene, catalogue } = get();
+      if (!battle || battle.over) return;
+      const active = activeCombatant(battle);
+      if (!active) return;
+      const enVol = !enLAir(battle, active), refus = refusDeChangerDeVol(battle, active, enVol, catalogue);
+      if (refus) return void refuserGesteDuSiege(get, set, refus);
+      const tour = changerDeVol(scene, battle, active, enVol, catalogue);
+      set({ battle: { ...battle, ...tour, log: prolonger(get(), battle.log, [evDuGeste('deplacement', { id: active.id, nom: nomDe(active) }, { verbe: 'voler', suite: enVol ? 'enLAir' : 'pose' }, entiteDAction(enVol ? 'rester-en-vol' : 'fin-de-vol'))]) } });
       bus.emit(EVT.SCENE_DIRTY);
     },
     /** Retire l'aperçu armé par un premier clic (`battle.preview`), celui que le second clic commettrait. */

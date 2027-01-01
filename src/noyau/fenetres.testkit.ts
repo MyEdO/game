@@ -8,7 +8,6 @@
 import { creerPartie, etatInitialDuJeu, type EntreesDeLaPartie } from './index';
 import { MODAL_DEFS, HORS_MODAL, type CleDeRegistre, type GesteDuJeu, type HorsModalDef, type ModalDef, type VerbesDeFenetre } from './modalArbiter';
 import {
-  CLES_DE_FENETRE,
   SURFACES_A_ISSUE,
   VERBES_D_INTERACTION,
   gestesDeLaFenetre,
@@ -47,6 +46,10 @@ export const fenetresDuJeu = (temoin: CascadeStep): readonly Fenetre[] => {
     { nom: 'cascade, étape-jet à issues', cle: CASCADE, gestes: issues.gestes, pid: !!issues.pid },
   ];
 };
+
+/** Les clés que `fenetreDuJeu` peut rendre : chaque modale (`MODAL_DEFS`), chaque situation hors modale (`HORS_MODAL`),
+ *  puis chaque surface partagée qui se valide ou se ferme (`SURFACES_A_ISSUE`). */
+export const CLES_DE_FENETRE: readonly CleDeRegistre[] = [...MODAL_DEFS.map((d) => d.key), ...HORS_MODAL.map((d) => d.key), ...SURFACES_A_ISSUE.map((d) => d.key)];
 
 /** Les fenêtres, sans rangée témoin : leurs clés et leurs gestes ne dépendent pas du `pid`. */
 const SANS_RANGEE = fenetresDuJeu({ id: 'etape', kind: cleDeFixture('note') });

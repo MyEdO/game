@@ -59,8 +59,5 @@ export const conceptDuNoeud = (noeud: unknown): IdConceptPose | undefined => (no
 export const conceptDeLaClasse = (produit: ProduitDeFabrique): IdConceptPose | undefined =>
   POSES_DE_CLASSE.get(cleDeClasse(produit.fabrique, produit.role, Object.keys(produit.clesDExtra)));
 
-/** Le nœud ou la classe où `id` est posé. */
+/** Le nœud ou la classe où `id` est posé. @internal */
 export const poseDuConcept = (id: IdConceptPose): Pose | undefined => POSE_DU_CONCEPT.get(id);
-
-/** Les concepts posés, dans l'ordre de leur pose. */
-export const conceptsPoses = (): IdConceptPose[] => [...POSE_DU_CONCEPT.keys()];

@@ -201,9 +201,9 @@ export const MOTS_DE_LA_DUREE = {
     mod: montantAffiche(o.unite === 'dr' ? { dr: o.amount ?? 0 } : { value: o.amount ?? 0 }), noms: (o.skills ?? []).map((s) => refLabel('skills', s, undefined, cat)).join(', '),
     contexte: o.contexte ? ` ${libelleDeValeur(contexteDeTestSchema, o.contexte)}` : '',
   })) + milieuDit(o),
-  sbBonus: (o, cat) => {
+  bonusMod: (o, cat) => {
     const { perte, n } = gainOuPerte(o.amount, cat);
-    return t(perte ? 'codex.op.bonusDeBF.perd' : 'codex.op.bonusDeBF', { n });
+    return t(perte ? 'codex.op.bonusMod.perd' : 'codex.op.bonusMod', { n, car: deElide(CHAR_LABELS[o.characteristic]) });
   },
   mitigateIncoming: (o, cat) => {
     const contre = porteeDeLAttenuation('contre' in o ? o.contre : undefined, cat);
@@ -212,7 +212,7 @@ export const MOTS_DE_LA_DUREE = {
       : o.mode === 'plafond' ? t('codex.op.attenuationSubie.plafond', { n: o.blessures })
       : o.mode === 'diviser' ? t('codex.op.attenuationSubie.creature', { n: o.par, nom: refLabel('groups', { id: o.groupe.id }, undefined, cat) })
       : o.mode === 'sauvegarde' ? t('codex.op.attenuationSubie.sauvegarde', { trait: formatWardSave({ ...D10_AU_MOINS, source: { kind: 'trait', id: o.trait.id }, indice: o.trait.value === undefined ? '?' : humanizeFormula(o.trait.value, cat) }, cat), contre })
-      : t(o.mode === 'drSeul' ? 'codex.op.attenuationSubie.drSeul' : o.mode === 'sansPlancher' ? 'codex.op.attenuationSubie.sansPlancher' : 'codex.op.attenuationSubie', { contre });
+      : t(o.mode === 'drSeul' || o.mode === 'sansDR' || o.mode === 'sansPlancher' ? `codex.op.attenuationSubie.${o.mode}` : 'codex.op.attenuationSubie', { contre });
   },
   immunitePsy: (o, cat) => t('codex.op.immunitePsy', { noms: o.psychTypes.map((id) => refLabel('psychologies', { id }, undefined, cat)).join(', ') }) + (o.groupe ? t('codex.op.immunitePsy.groupe', { groupe: refLabel('groups', o.groupe, undefined, cat) }) : ''),
   porteeDeVoix: (o, cat) => t(o.facteur < 1 ? 'codex.op.porteeDeVoix.basse' : 'codex.op.porteeDeVoix', { n: o.facteur < 1 ? Math.round(o.facteur * 100) : o.facteur })

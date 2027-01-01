@@ -10,21 +10,21 @@ import { readCorpus } from '../../scripts/guards/lib/sourceCorpus.mjs';
 
 /**
  * Garde-fou « un Test REMONTE à un humain vs se résout INLINE » — au CHOKE-POINT du prédicat, pas par
- * grep+whitelist. La décision de surfaçage suit QUI CONTRÔLE le camp, jamais le camp porté : trois
- * prédicats d'AFFORDANCE LOCALE vivent dans `netOwnership` (`humanControlled`/`pilotedByHuman`/
+ * grep+whitelist. La décision de surfaçage suit QUI CONTRÔLE le camp, jamais le camp porté : deux
+ * prédicats d'AFFORDANCE LOCALE vivent dans `netOwnership` (`pilotedByHuman`/
  * `aiDriven`) et un prédicat de SURFACE, seat-agnostique, vit dans `rollSeam` (`surfaceOf`, #1262 —
  * le porteur d'un AUTRE siège surface aussi). Quatre volets :
- *  (a) STATIQUE minimal : chaque site de surfaçage connu référence CELUI des quatre prédicats qu'il
+ *  (a) STATIQUE minimal : chaque site de surfaçage connu référence CELUI des trois prédicats qu'il
  *      déclare (table `SURFACING`) ;
  *  (b) BEHAVIORAL : un Test de combattant piloté-humain par contexte (défense, manœuvre, upkeep, psy,
  *      maladie/exposition, corruption, test déclenché) OUVRE un `pending*` influençable ;
  *  (c) FLIP LOCAL : poser le rôle MJ (`net.gmSeat`) fait REMONTER le Test déclenché d'un ennemi conduit
  *      (`actorId===enemyId`) ; le retirer (ou un héros `aiControlled`) le résout inline ;
- *  (d) GARDE-DU-GARDE : sous un stub qui re-silencie (`humanControlled → false`), le volet (b) DOIT échouer.
+ *  (d) GARDE-DU-GARDE : sous un stub qui re-silencie (`pilotedByHuman → false`), le volet (b) DOIT échouer.
  */
 
 // Ré-silençage RÉEL (volet d) : quand `silence` est vrai, on marque le combattant testé `aiControlled` —
-// `pilotedByHuman`/`humanControlled` renvoient alors false PAR LE PRÉDICAT (pas un mock).
+// `pilotedByHuman` renvoie alors false PAR LE PRÉDICAT (pas un mock).
 // Prouve que le plancher behavioral (b) DÉPEND du prédicat de contrôleur.
 let silence = false;
 
@@ -40,14 +40,16 @@ import { gainCorruption } from './corruptionFlow';
 import { createHero } from '../engine/character';
 import { buildWeapon } from '../engine/items/arme';
 import { seedBattleRng } from './battleRng';
-import { COND, poserLEtat, projeterLesEtats } from '../engine/conditions';
+import { poserLEtat } from '../engine/poseDesEtats';
+import { projeterLesEtats } from '../engine/conditions';
 
-import { testScene } from '../scenes/test-fixture';
+import { testScene } from '../scenes/scene.testkit';
 import { jeterLeD100 } from './battleRng.testkit';
 import { PASSE } from './laissezPasser.testkit';
 import { corruptionDue } from './corruptionDue.testkit';
 import { defenseEnCours } from './combat/oppositionDuCoup';
 import { attaquePosee } from './attaque.testkit';
+import { COND } from '../engine/etatsNommes';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -75,15 +77,15 @@ function stripComments(src: string): string {
     .map((l) => { const i = l.indexOf('//'); return i >= 0 ? l.slice(0, i) : l; })
     .join('\n');
 }
-const readCode = (f: string) => stripComments(readFileSync(join(DOSSIER, f), 'utf8'));
+const readCode = (...fichiers: string[]) => fichiers.map((f) => stripComments(readFileSync(join(DOSSIER, f), 'utf8'))).join('\n');
 const codeDuCombat = () => readCorpus(['src/noyau/combat']).map(({ text }) => stripComments(text)).join('\n');
 const SRC: Record<string, string> = {
   get combat() { return codeDuCombat(); },
-  combatManeuvers: readCode('../noyau/combatManeuvers.ts'),
+  combatManeuvers: readCode('../noyau/combatManeuvers.ts', '../noyau/effetsDeManoeuvre.ts', '../noyau/battement.ts'),
   prolongations: readCode('../noyau/combat/prolongations.ts'),
   roundHooks: readCode('../noyau/combat/roundHooks.ts'),
-  testDeclenche: readCode('../noyau/combat/triggeredTest.ts'),
-  triggeredEffects: readCode('../noyau/triggeredEffects.ts'),
+  testDeclenche: readCode('../noyau/combat/triggeredTest.ts', '../noyau/combat/jetDuTestDeclenche.ts', '../noyau/combat/choixDuFlux.ts', '../noyau/combat/testsSubis.ts'),
+  triggeredEffects: readCode('../noyau/triggeredEffects.ts', '../noyau/declenchement.ts'),
 };
 
 /** Corps `{ … }` équilibré d'une fonction nommée (déclaration `function`/`export function`). */
@@ -133,6 +135,7 @@ const SURFACING: { file: keyof typeof SRC; fn: string; pred: RegExp }[] = [
  *  distance) dans `noyau/combat/` — INVENTAIRE EXPLICITE. Toute nouvelle fonction qui roule une défense
  *  échoue la garde : la défense d'un défenseur SURFACÉ doit passer par une FENÊTRE. */
 const DEFENDER_ROLL_SITES = new Set([
+  'defenseAuTir',         // le choix lui-même, jamais un jet : ses appelants sont inventoriés ici
   'resolveAttack',        // repli non surfacé seulement (`defenseSurfaced` → undefined / defense:'none')
   'defenseAutoDuTir',     // repli non surfacé du tir, partagé par `resolveAttack` et `resolveDualSecond` (`defenseSurfaced` → undefined)
   'maybeOpenDefense',     // OUVRE la fenêtre (chemin instantané : IA, gratuites, balayage)
@@ -151,8 +154,8 @@ function enclosingFn(src: string, at: number): string {
 }
 
 describe('Défense JAMAIS roulée en silence — inventaire des rouleurs (#989)', () => {
-  it('aucun appel à `rollMeleeDefender`/`bestRangedDefense` hors des sites enregistrés', () => {
-    const offenders = [...SRC.combat.matchAll(/\b(rollMeleeDefender|bestRangedDefense)\s*\(/g)]
+  it('aucun appel à `rollMeleeDefender`/`bestRangedDefense`/`defenseAuTir` hors des sites enregistrés', () => {
+    const offenders = [...SRC.combat.matchAll(/\b(rollMeleeDefender|bestRangedDefense|defenseAuTir)\s*\(/g)]
       .map((m) => ({ fn: enclosingFn(SRC.combat, m.index!), call: m[1] }))
       .filter((x) => !DEFENDER_ROLL_SITES.has(x.fn));
     expect(offenders.map((o) => `${o.fn} → ${o.call}`)).toEqual([]);
@@ -201,10 +204,10 @@ function freshCombat() {
 /**
  * BEHAVIORAL FLOOR (partagé par b/d) : chaque contexte fait un Test d'un combattant piloté-humain et
  * DOIT ouvrir un `pending*`. `assert` = un `expect` qui LÈVE en cas de silence → le volet (d) l'attend.
- * L'ordre commence par un contexte gaté `humanControlled` (poison) : sous le stub, il échoue d'emblée.
+ * L'ordre commence par un contexte gaté `pilotedByHuman` (poison) : sous le stub, il échoue d'emblée.
  */
 function behavioralFloor(): void {
-  // 1) Upkeep de fin de Round (Empoisonné, RAW LDB 16) — gaté `humanControlled`.
+  // 1) Upkeep de fin de Round (Empoisonné, RAW LDB 16) — gaté `pilotedByHuman`.
   {
     seedBattleRng(3);
     const { H } = freshCombat();
@@ -212,7 +215,7 @@ function behavioralFloor(): void {
     openRoundEndCascade(get, set);
     expect(get().pendingCascade?.participants.some((s) => s.kind === 'testDeclenche' && s.actorId === H.id), 'upkeep Empoisonné doit REMONTER').toBeTruthy();
   }
-  // 2) Psychologie de fin de Round (Peur en Ligne de Vue, LDB 21) — gaté `humanControlled`.
+  // 2) Psychologie de fin de Round (Peur en Ligne de Vue, LDB 21) — gaté `pilotedByHuman`.
   {
     seedBattleRng(2);
     const { H, E } = freshCombat();
@@ -221,7 +224,7 @@ function behavioralFloor(): void {
     openRoundEndCascade(get, set);
     expect(get().pendingCascade?.participants.some((s) => s.kind === 'psychologieDeCombat' && s.participants?.some((p) => p.id === H.id)), 'Peur de fin de Round doit REMONTER').toBeTruthy();
   }
-  // 3) Exposition à la Corruption de fin de combat (LDB 19) — gaté `humanControlled`.
+  // 3) Exposition à la Corruption de fin de combat (LDB 19) — gaté `pilotedByHuman`.
   {
     seedBattleRng(4);
     const { H, E } = freshCombat();
@@ -229,7 +232,7 @@ function behavioralFloor(): void {
     openCombatEndCascade(get, set, { groupe: 'victoire', ennemis: 'defaite' });
     expect(get().pendingCascade?.participants.some((s) => s.kind === 'expositionALaCorruption' && s.actorId === H.id), 'exposition Corruption doit REMONTER').toBeTruthy();
   }
-  // 4) Test déclenché (Mâchoires d'acier onGainCondition, LDB 10) — gaté `humanControlled`.
+  // 4) Test déclenché (Mâchoires d'acier onGainCondition, LDB 10) — gaté `pilotedByHuman`.
   {
     seedBattleRng(7);
     const { H } = freshCombat();
@@ -298,7 +301,7 @@ describe('Surfaçage « remonte-à-un-humain » — flip local (c)', () => {
     const { E } = freshCombat();
     E.talents = [...(E.talents ?? []), { talentId: 'machoires-d-acier', times: 1 }];
     set({ net: { ...get().net, gmSeat: 0 } }); // rôle MJ posé sur le siège 0 (bac-à-sable) → conduit les ennemis
-    poserLEtat(E, COND.sonne, 2, catalogueDuProcessus()); // onGainCondition → routeTriggeredTest → resolveFlowTest → humanControlled(E)=true
+    poserLEtat(E, COND.sonne, 2, catalogueDuProcessus()); // onGainCondition → routeTriggeredTest → resolveFlowTest → pilotedByHuman(E)=true
     const c = get().pendingCascade;
     expect(c, 'l’ennemi assigné doit ouvrir une cascade').toBeTruthy();
     accepterMachoires();

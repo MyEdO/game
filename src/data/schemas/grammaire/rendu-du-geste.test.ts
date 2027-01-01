@@ -16,7 +16,7 @@ const CAT = catalogueAvec({ 'books.json': [{ id: livre, type: 'books', label: 'L
 const EFFETS = [{ trigger: 'onHit', on: 'victime', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'heal', amount: 1 }] } } }];
 
 /** Les champs propres à chaque dataset, hors du rendu. */
-const PROPRES: Record<string, Record<string, unknown>> = { traits: {}, talents: { max: null, test: null, specs: [] } };
+const PROPRES: Record<string, Record<string, unknown>> = { traits: {}, talents: { max: null, specs: [] } };
 
 const fautes = (schema: Schema, type: string, champs: Record<string, unknown>): string[] => {
   const entree = { id: 'entree-de-la-fixture-5876', type, label: 'Entrée', desc: 'Texte.', source: { book: livre, page: 1 }, ...PROPRES[type], ...champs };

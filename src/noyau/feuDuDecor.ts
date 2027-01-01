@@ -20,6 +20,7 @@ import { echelleDe } from '../geometry/grid';
 import { touchActors } from './combatOrParty';
 import { MAINS } from '../engine/types';
 import { decorInapercu } from './visionDuGroupe';
+import { trappingDuCatalogue } from '../engine/items/naissance';
 import { detruireLObjetVise } from '../engine/items/usure';
 import { loadoutSetSlot } from '../engine/items/lots';
 import { recomputeLoadout } from '../engine/items/armesDuPorteur';
@@ -72,7 +73,7 @@ export const feuxAuContact = (scene: Scene, centre: Parameters<typeof discTiles>
  *  LDB 19 l.23-75 ; LDB 48 l.294 */
 function influenceDe(it: ItemInstance, cat: Catalogue): ExposureLevel | undefined {
   const fiche = entreeDe('trappings', it.trappingId, cat);
-  const flows = [...[...(fiche?.effects ?? []), ...(fiche?.onHitEffects ?? []), ...qualitesDeLObjet(it, cat).flatMap((q) => q.effects)].map((e) => e.flow), ...usagesDe(fiche).map((u) => u.consumable)] as Flow[];
+  const flows = [...[...(fiche?.effects ?? []), ...(fiche?.onHitEffects ?? []), ...qualitesDeLObjet(it, cat).flatMap((q) => q.effects)].map((e) => e.flow), ...usagesDe(fiche, trappingDuCatalogue(cat)).map((u) => u.consumable)] as Flow[];
   return [...EXPOSURE_LADDER].reverse().find((degre) => flows.some((f) => flowPorteUneOp(f, (o) => o.op === 'corruptionExposure' && o.niveau === degre)));
 }
 

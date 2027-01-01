@@ -4,7 +4,7 @@
  * brèche entre deux planchers, la paroi qu'on escalade, les montants, et le décor en retrait des buts et des figurines.
  */
 import { describe, expect, it } from 'vitest';
-import type { CaseEnVue, TerrainEnVue } from '../../src/hote/projection';
+import type { CaseEnVue, TerrainEnVue } from '../../src/hote/formesDeLaProjection';
 import { terrainDeLaScene } from '../../src/hote/projection';
 import { emptyScene } from '../../src/noyau';
 import { dessinerLePlateau } from './plateau';
@@ -129,7 +129,7 @@ describe('le décor en retrait de ce qui se joue', () => {
   });
 
   it('laisse un but au sol, sous ce qui s’y dresse', () => {
-    const { vue } = plateau(1, [sol()], { decors: [decor([0, 0])], buts: [{ cases: [[0, 0, 0]], camp: null, banniere: null, nom: 'Puits' }] });
+    const { vue } = plateau(1, [sol()], { decors: [decor([0, 0])], buts: [{ cases: [[0, 0, 0]], camp: null, banniere: null, nom: 'Puits', objets: [] }] });
     expect(vue.querySelector('.but')!.compareDocumentPosition(vue.querySelector('.decor')!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(vue.querySelector('.decor')!.compareDocumentPosition(vue.querySelector('.nom-du-but')!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });

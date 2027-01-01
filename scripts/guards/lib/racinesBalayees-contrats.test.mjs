@@ -6,7 +6,8 @@ import { runInNewContext } from 'node:vm'
 import { readFileSync, writeFileSync, renameSync, rmSync } from 'node:fs'
 import { instanceDeDepot } from './depotGabarit.mjs'
 import { perimetreDuDepot } from '../../test/perimetre.mjs'
-import { evaluateurDuDepot, encoderLecture } from './racinesBalayees.mjs'
+import { evaluateurDuDepot } from './racinesBalayees.mjs'
+import { encoderLecture } from './racines/encodage.mjs'
 import {
   lire,
   evaluerLot,
@@ -21,6 +22,11 @@ import {
   depotDuConsommateur,
   retenuParChaqueTouche,
 } from './racinesBalayeesDeBanc.mjs'
+import { tableTotale } from '../../../src/lib/tableTotale.ts'
+
+/** Les modules RÉELS de l'hôte git que ces contrats lisent, chemin depuis `scripts/guards/lib/` ↦ texte. */
+const HOTE_GIT = tableTotale(['gitPorte.mjs', ...['commande', 'images', 'reperes', 'verdict'].map((m) => `git/${m}.mjs`)],
+  (f) => readFileSync(new URL(`./${f}`, import.meta.url), 'utf8'))
 
 // #2586
 test('image Git déclarée : nouveau producteur, alias et même sélecteur canonique', () => {
@@ -40,10 +46,9 @@ test('image Git déclarée : nouveau producteur, alias et même sélecteur canon
 
 // #2586
 test('hôte Git : lectures et retours gardent les options directes et aliasées', () => {
-  const source = readFileSync(new URL('./gitPorte.mjs', import.meta.url), 'utf8')
   for (const options of ['', ',{}', ",{env:{GIT_DIR:'hors'}}", ',opaque()']) {
-    const modules = { 'git.mjs': source,
-      'b.mjs': `import {depotDe,listerImage as liste} from './git.mjs';const h=depotDe(''${options});const alias=h;const a=liste(h,'HEAD','src/a');const b=liste(alias,'HEAD','src/a');readFileSync(a);readFileSync(b)` }
+    const modules = { ...HOTE_GIT,
+      'b.mjs': `import {depotDe} from './gitPorte.mjs';import {listerImage as liste} from './git/images.mjs';const h=depotDe(''${options});const alias=h;const a=liste(h,'HEAD','src/a');const b=liste(alias,'HEAD','src/a');readFileSync(a);readFileSync(b)` }
     const e = evaluateurDe(modules)
     const trace = e.tracer(() => e.sitesDe('b.mjs'))
     assert.deepEqual(e.tracer(() => e.sitesDe('b.mjs')), trace)
@@ -203,8 +208,7 @@ test('sélection réelle : tuple de paramètre importé', async () => {
 
 // #2586
 test('Git Source : poignée opaque, enfant, images, pathspecs et racine nullable', () => {
-  const source = readFileSync(new URL('./gitPorte.mjs', import.meta.url), 'utf8')
-  const modules = { 'git.mjs': source, 'b.mjs': "import {depotDe,listerImage,racineDe} from './git.mjs';export const a=listerImage(depotDe('.'),'HEAD','src');export const b=listerImage(depotDe('.'),'INDEX','docs');export const c=listerImage(depotDe('sous'),'HEAD','src');export const d=listerImage(opaque(),'HEAD','src');export const e=listerImage(depotDe('.'),opaque(),'src');export const f=listerImage(depotDe('.'),'HEAD',opaque());export const g=listerImage(depotDe('.'),'HEAD','../hors');export const r=racineDe(depotDe('sous'));export const p=depotDe('.',{env:opaque()})" }
+  const modules = { ...HOTE_GIT, 'b.mjs': "import {depotDe,racineDe} from './gitPorte.mjs';import {listerImage} from './git/images.mjs';export const a=listerImage(depotDe('.'),'HEAD','src');export const b=listerImage(depotDe('.'),'INDEX','docs');export const c=listerImage(depotDe('sous'),'HEAD','src');export const d=listerImage(opaque(),'HEAD','src');export const e=listerImage(depotDe('.'),opaque(),'src');export const f=listerImage(depotDe('.'),'HEAD',opaque());export const g=listerImage(depotDe('.'),'HEAD','../hors');export const r=racineDe(depotDe('sous'));export const p=depotDe('.',{env:opaque()})" }
   const e = evaluateurDe(modules)
   const lu = lire('b.mjs', modules['b.mjs'])
   const valeur = (nom) => e.valeurs(lu.exports[nom], { f: 'b.mjs', env: null })
@@ -456,12 +460,11 @@ test('contrat de retour : un contrat invalidé après cache chaud se voit, froid
 
 // #2586
 test('confier Source : retour normal nul, alias et requêtes froides-chaudes', () => {
-  const chemin = 'scripts/guards/lib/gitPorte.mjs'
-  const source = readFileSync(new URL('./gitPorte.mjs', import.meta.url), 'utf8')
+  const chemin = 'scripts/guards/lib/git/commande.mjs'
   const banc = 'scripts/confier.test.mjs'
   const modules = {
-    [chemin]: source + '\nexport {confier as confierPublic}\n',
-    'scripts/facade.mjs': "export {confierPublic as confierAlias} from './guards/lib/gitPorte.mjs'",
+    ...tableTotale(Object.keys(HOTE_GIT).map((f) => `scripts/guards/lib/${f}`), (f) => HOTE_GIT[f.slice('scripts/guards/lib/'.length)]),
+    'scripts/facade.mjs': "export {confier as confierAlias} from './guards/lib/git/commande.mjs'",
     [banc]: "import {depotDe} from './guards/lib/gitPorte.mjs'; import {confierAlias as transmettre} from './facade.mjs'; transmettre(depotDe('/depot', {enPanne:()=>readFileSync('src/rappel.md')}), 'src/cause.md'); export const retour=transmettre(depotDe('/depot', {enPanne:()=>{}}), 'src/cause.md'); readFileSync(retour)",
   }
   const e = evaluateurDe(modules)

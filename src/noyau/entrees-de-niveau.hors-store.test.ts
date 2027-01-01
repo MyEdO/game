@@ -5,7 +5,6 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { humanizeRefus } from './codex/refus';
 import { autresCarrieres, buildAdvancementView, changementVers, type CareerTarget } from './monde/advancement';
 import { exigenceDuNiveau, niveauSuivant, planDuNiveau } from './monde/planDuNiveau';
-import { emptyScene } from './monde/scene';
 import { valeurDuCombattant } from './valeurDuCombattant';
 import { activiteDuChangement } from './verdictsDInterlude/accueil';
 import { alternatifDeTest, lignesDeTest, niveauxDeTest } from '../data/carriereDeTest.testkit';
@@ -17,6 +16,7 @@ import { combattantDeTest, type SurchargeDeCombattant } from '../engine/combatta
 import { CHAR_KEYS, type Combatant } from '../engine/types';
 import { tableTotale } from '../lib/tableTotale';
 import { sourceDeLaGraine } from './rollSeam';
+import { emptyScene } from './monde/sceneNeuve';
 
 const { etude, suite, autre, variante, livre } = lignesDeTest();
 /** La seconde carrière avancée et le second alternatif : de la donnée seule. */
@@ -38,7 +38,7 @@ const CAT = catalogueAvec({
   'careers.json': [...livre['careers.json'].map((c) => ({ ...c, races: ['humain', 'nain'] })), { ...livre['careers.json'][0], id: seconde, label: seconde, races: ['humain'], prolonge: { id: autre } }],
   'careerLevels.json': niveaux.map((n) => ({ ...n, ...CONTENU[n.id] })),
   'skills.json': COMPETENCES.map(({ id }) => ({ id, type: 'skills', label: id, characteristic: 'intelligence', acces: 'base', specs: [], source: SOURCE })),
-  'talents.json': niveaux.map((n) => ({ id: talentDe(n.id), type: 'talents', label: talentDe(n.id), max: 1, test: null, specs: [], source: SOURCE })),
+  'talents.json': niveaux.map((n) => ({ id: talentDe(n.id), type: 'talents', label: talentDe(n.id), max: 1, specs: [], source: SOURCE })),
   'activities.json': (['niveau', 'carriere'] as const).map((porte) => ({ id: `entree-${porte}`, type: 'activities', label: porte, desc: 'Activité de test.', temps: { activites: 1 }, flow: { kind: 'effet', effet: { type: 'changerDeCarriere', porte } }, contexts: ['interlude'], source: sourceDuCoeur('5e') })),
 } as never);
 

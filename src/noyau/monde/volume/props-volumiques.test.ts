@@ -6,8 +6,7 @@ import { buildOperaFloorplan } from '../../../scenes/opera/floorplan';
 import { entreeDe } from '../../../data/schemas/catalogue/catalogue';
 import {
   AU_DESSUS_DES_TETES_M,
-  aretesNonAppariees,
-  CAP_IDENTITE_PROP,
+    CAP_IDENTITE_PROP,
   empreinteDeriveeDuProp,
   placesLocalesDuProp,
   PROP_CYLINDER_AXES,
@@ -37,6 +36,7 @@ import {
   sceneWith,
 } from './decorVolumique.testkit';
 import { parserSousCatalogue } from '../../../data/schemas/catalogue/references';
+import { aretesNonAppariees } from '../../../data/schemas/props.testkit';
 
 // LE DÉCOR VOLUMIQUE — les refs de `props.json` dont le corps MONDE est leur recette : son identité (recette + places),
 // son empreinte dérivée, sa population authorée et sa coquille. La vignette, l'émetteur et la cuisson se
@@ -217,7 +217,7 @@ describe('décor volumique — chaque recette du catalogue et son corps monde', 
       'feu-camp', 'brasero', 'chandelier', 'lampadaire', 'lanterne-de-poupe', 'marmite', 'foyer-de-forge',
       'barriere', 'cloture', 'palissade', 'balustrade-loge', 'bastingage', 'escalier-bois', 'escalier-loge',
       'gargouille', 'menhir', 'rocher', 'stalagmite', 'autel', 'arche-ruine', 'fontaine', 'puits',
-      'sarcophage', 'cercueil-ouvert', 'tombe', 'gibet', 'pilori', 'cage', 'cercle-runique', 'gravats',
+      'sarcophage', 'cercueil', 'cercueil-ouvert', 'tombe', 'gibet', 'pilori', 'cage', 'cercle-runique', 'gravats',
       'arbre', 'grand-chene', 'grand-hetre', 'tilleul', 'bouleau', 'pommier', 'saule', 'haie-de-buis', 'if-taille', 'buis-en-pot', 'massif-de-fleurs', 'hetre', 'orme', 'pin', 'arbre-mort', 'souche', 'buisson', 'champignon', 'roseaux', 'nenuphars', 'tas-foin', 'terrier',
       'cocon', 'toile', 'oeuf-dragon', 'cadavre', 'ossements', 'crane-monstre', 'trophee-cranes', 'mare-sang',
       'detritus', 'banniere-chaos', 'etendard', 'rack-lances', 'tas-or', 'bourse', 'cle', 'lettre', 'panneau',
@@ -394,6 +394,7 @@ describe('décor volumique — chaque recette du catalogue et son corps monde', 
     ...tableTotale(['porche-au-marteau', 'autel-au-marteau', 'banniere-des-cerfs', 'couchette-au-cerf', 'front-de-cellule'], () => ({ ns: [2, 1], eo: [1, 2] })),
     // #7949 — la forteresse Harataken et le domaine Karstadt, à Ubersreik.
     ...tableTotale(['siege-de-la-reine', 'livre-des-rancunes', 'vasque-de-braises', 'pateres-vides', 'banniere-des-harataki', 'gradins-des-reliques', 'pilastre-de-l-ancetre', 'chaise-de-banquet', 'fauteuil-de-hellin', 'grand-candelabre', 'portrait-de-famille', 'banniere-des-karstadt', 'coffre-fort-des-karstadt'], () => ({ ns: [1, 1], eo: [1, 1] })),
+    ...tableTotale(['candelabre-d-argent-eteint', 'echelle'], () => ({ ns: [1, 1], eo: [1, 1] })),
     ...tableTotale(['table-de-la-reine', 'vantaux-des-ancetres'], () => ({ ns: [2, 1], eo: [1, 2] })),
     ...tableTotale(['table-de-banquet'], () => ({ ns: [3, 1], eo: [1, 3] })),
     ...tableTotale(['table-sous-sa-nappe'], () => ({ ns: [2, 1], eo: [1, 2] })),

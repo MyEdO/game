@@ -12,7 +12,7 @@ import { nextEntityId } from '../../lib/entityId';
 import { ficheDEntite } from './sceneNpc';
 import { ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { createHero } from '../../engine/character';
-import { testScene } from '../../scenes/test-fixture';
+import { testScene } from '../../scenes/scene.testkit';
 import { chargerSurLeBanc, sansLaCleDeJeu, sauverLeBanc } from '../persistance/save.testkit';
 import { entreeDeNarration } from '../../engine/journal';
 import { texteRedige } from '../../hote/journal.testkit';

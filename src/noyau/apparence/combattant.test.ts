@@ -132,7 +132,7 @@ const cat = catalogueDeTest({
     { ...trappings, id: OBJET_PLASTRON, label: 'Plastron de test', categorie: 'armor', subType: { id: GROUPE_METAL as Id<'weaponGroup'> }, localisation: 'Corps' },
   ],
   'talents.json': [
-    { id: TALENT_DE_PRIERE, type: 'talents', label: 'Béni de test', combat: { castingKind: 'beni' }, source: SOURCE, test: null, max: 1 },
+    { id: TALENT_DE_PRIERE, type: 'talents', label: 'Béni de test', combat: { castingKind: 'beni' }, source: SOURCE, max: 1 },
   ],
   'gods.json': [
     { id: CULTE, type: 'gods', label: 'Dieu de test', desc: '', blessings: [], miracles: [], associatedSkills: ['priere'], source: SOURCE },
@@ -253,6 +253,17 @@ describe('porteeDuCombattant', () => {
     expect([points(), points(POINT_DU_COIFFANT)]).toEqual([['main', RANGEMENT], ['main', POINT_DU_COIFFANT]]);
   });
 
+  it('son métier donne sa forme à l’arme simple qu’il tient, sauf une forme qui tire : elle reste une arme de corps à corps (#7981)', () => {
+    const lame = { type: 'apparences', id: 'combattant-lame', label: 'Lame de test' } as const, masse = { ...lame, id: 'combattant-masse', label: 'Masse de test' }, tir = { ...lame, id: 'combattant-tir', label: 'Arc de test', maniement: 'arc' } as const;
+    const simple = { ...trappings, id: 'arme-simple', label: 'Arme simple de test', shape: { id: lame.id }, formChoices: [lame.id] } as const;
+    const apparences = (arme: string) => {
+      const metier = catalogueDeTest({ ...livreDe(cat), 'trappings.json': [...cat['trappings.json'], simple as never], 'apparences.json': [...cat['apparences.json'], lame, masse, tir], 'garde-robe.json': cat['garde-robe.json'].map((l) => (l.id === TENUE ? { ...l, arme: { id: arme } } : l)) as never });
+      const c = heros({ career: CARRIERE, weapons: [buildWeapon({ label: 'Arme simple', uid: 'simple', trappingId: simple.id, type: 'melee', hand: 'main', damage: { aucun: true }, shape: { id: lame.id } })] });
+      return porteeDuCombattant(c, metier)!.portees.filter((p) => p.cle.champ === 'apparence').map((p) => [p.cle.id, p.point]);
+    };
+    expect([apparences(masse.id), apparences(tir.id)]).toEqual([[[masse.id, 'main']], [[lame.id, 'main']]]);
+  });
+
   describe('l’arme générique d’un statbloc et les mains nues (#5409)', () => {
     const mainsNues = buildWeapon({ label: 'Mains nues', uid: 'mains-nues', unarmed: true, hand: 'main', damage: { aucun: true } });
     const generique = (uid: string, hand?: 'main' | 'secondaire') => buildWeapon({ label: 'Arme', uid, sizeless: true, ...(hand ? { hand } : {}), damage: { aucun: true }, shape: { id: FORME } });
@@ -301,6 +312,14 @@ describe('porteeDuCombattant', () => {
     expect(porteeDuCombattant({ ...candidat, creatureId: CREATURE }, avecCreature)!.palette).toEqual({ vet1: '#c8a07a' });
     expect(porteeDuCombattant({ ...candidat, creatureId: CREATURE, appearanceOverride: { couleurs: { vet1: { id: CHEVEUX } } } }, avecCreature)!.palette)
       .toEqual({ vet1: '#5a3a24' });
+  });
+
+  it('la tenue de métier que son auteur lui donne retire l’habit de sa créature', () => {
+    const creature = { ...cat['creatures.json'][0], appearance: { ...cat['creatures.json'][0].appearance, species: ESPECE_DE_RENDU, habit: { id: TENUE_DE_BASE } } };
+    const avec = catalogueDeTest({ ...livreDe(cat), 'creatures.json': [creature] });
+    const tenueDe = (appearanceOverride?: Combatant['appearanceOverride']) =>
+      porteeDuCombattant(combattantDeTest({ species: ESPECE_DE_RENDU, creatureId: CREATURE, appearanceOverride }), avec)!.portees.find((p) => p.par?.type === 'tenue')?.par?.id;
+    expect([tenueDe(), tenueDe({ tenue: CARRIERE }), tenueDe({ tenue: CARRIERE, habit: { id: TENUE_DU_CULTE } })]).toEqual([TENUE_DE_BASE, TENUE, TENUE_DU_CULTE]);
   });
 
   it('ne met la barbe de sa tenue ni à une femme ni au membre d’une race imberbe, et leur garde sa coiffure', () => {

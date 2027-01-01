@@ -10,7 +10,8 @@ import { recitDeLaFenetre } from '../../src/hote/recit';
 import { relireLaPartie, type JeuQuiRelitSesSauvegardes } from '../../src/hote/sauvegardes';
 import type { Stockage } from '../../src/lib/stockage';
 import { poserLesCouches } from '../kit/pose';
-import { ouvrirLeCombat, type SourceVivante } from './ecranDeCombat';
+import { ouvrirLeCombat } from './ecranDeCombat';
+import { type SourceVivante } from './figurinesDuCombat';
 import { gestesDuClic } from './gestesDuClic';
 import { dessinsDeLaPage } from './page';
 
@@ -53,7 +54,6 @@ export function ouvrirLeReflet({ campagne, jeu, envoyee: { id, save }, siege, se
     } },
     jetons, lignes: 0, jour: null,
   };
-  section.classList.toggle('en-scene', !!enScene);
   const { combat } = poserLesCouches(section, { combat: { classes: 'combat', cachee: true } });
   const { battle, gameTime } = etat();
   const controle = new AbortController();

@@ -3,11 +3,12 @@
  * stocké (format contrôlé, élagage `elaguerLePersiste`), son écriture sous `FORMAT_ROSTER`, la mise à jour d'une
  * entrée, et l'export/import d'un héros sous `FORMAT_EXPORT_HEROS`. La procédure sur un stockage : `hote/roster.ts`.
  */
-import type { RaisonDuRefus } from '../../engine/journal';
+import type { RaisonDuRefus } from '../../engine/raisonsDuRefus';
 import type { Combatant } from '../../engine/types';
 import type { IdDeHerosDuRoster } from '../../lib/idDeHerosDuRoster';
 import type { Money } from '../../engine/money';
-import { historiqueDuHeros, refusDuBrouillon, type CreatorDraft } from '../creation/brouillon';
+import { historiqueDuHeros, type CreatorDraft } from '../creation/tiragesDuBrouillon';
+import { refusDuBrouillon } from '../creation/choixDuBrouillon';
 import { refusDeLEdition } from '../creation/engagement';
 import { FORMAT_EXPORT_HEROS, FORMAT_ROSTER } from './formats.generated';
 import { elaguerLePersiste, rienDElague, type RetraitsDElagage } from './elagage';

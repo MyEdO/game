@@ -14,8 +14,8 @@ import { meteoDuLieu, tempeteDuLieu } from './meteoDuLieu';
 import { voyageSous } from './meteoDuLieu.testkit';
 import { testFlow } from './monde/flow';
 import { fxDuLieu } from './monde/meteo';
-import { emptyScene } from './monde/scene';
 import { testOuvert } from './testDeScene.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 /**
  * UN SEUL CIEL (#6655, #6383) : le même degré fait la même chose au jeu, que la scène l'écrive, que l'aube d'une Étape le tire

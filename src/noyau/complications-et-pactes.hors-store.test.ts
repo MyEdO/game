@@ -16,11 +16,11 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { avanceEtapeCascade, draineCascade, draineEtapes } from './cascade.testkit';
 import { applyCounterspellOutcome } from './combat/contreSort';
 import { refusDuLancer } from './combat/incantation';
-import { cliquerSurLeCombattant } from './combatOrParty';
+import { cliquerSurLeCombattant } from './combatOrParty.testkit';
 import { refusDesOptionsDeSurincantation } from './fenetreDIncantation';
-import { emptyScene } from './monde/scene';
 import { idDeLIncantation, jeterLIncantation } from './incantation.testkit';
 import { incantationEnCours } from './etapeDIncantation';
+import { emptyScene } from './monde/sceneNeuve';
 
 const ops = (on: 'target' | 'caster', ...liste: object[]) => ({ kind: 'effet', effet: { type: 'ops', on, ops: liste } });
 const COMPLICATION = { op: 'incantationImparfaite', gravite: 'complication' };
@@ -40,7 +40,7 @@ const PACTE = 'pacte-de-fixture';
 const lie = (spec: string) => ({ kind: 'has', who: 'caster', what: 'talent', ref: { id: PACTE, spec } });
 const auPacte = (spec: string, ...options: object[]) => ({ when: lie(spec), marge: 3, siDegats: true, options });
 const TALENT = {
-  id: PACTE, type: 'talents', label: 'Pacte', max: 4, test: null, specs: [{ id: 'a', label: 'A' }, { id: 'b', label: 'B' }, { id: 'c', label: 'C' }], source: { book: 'livre-de-base', page: 1 },
+  id: PACTE, type: 'talents', label: 'Pacte', max: 4, specs: [{ id: 'a', label: 'A' }, { id: 'b', label: 'B' }, { id: 'c', label: 'C' }], source: { book: 'livre-de-base', page: 1 },
   surincantation: { domain: { id: DOMAINE.id }, groupes: [
     { options: [{ id: 'garde', label: 'Garde', dr: 1, epargne: 1 }, { id: 'rempart', label: 'Rempart', dr: 1, epargne: 3 }] },
     auPacte('a',
@@ -73,7 +73,7 @@ const VENTEUSE = { id: RANGEE.id, min: 1, max: 100, label: 'Rangée', source: RA
 /** L'éclat fiché où se tient le lanceur. TOS 27 l.46 */
 const ECLAT = { id: RANGEE.id, min: 1, max: 100, label: 'Rangée', source: RANGEE.source, ops: [{ op: 'zone', shape: 'disc', radiusM: 8, durationRounds: 600, perRound: ops('target', { op: 'corruptionExposure', niveau: 'majeure', nature: 'physique' }) }] };
 /** Un Talent qui se déclenche à l'incantation résolue. LDB 46 */
-const TEMOIN = { id: 'temoin-de-fixture', type: 'talents', label: 'Témoin', max: 1, test: null, specs: [], source: { book: 'livre-de-base', page: 1 }, effects: [auSoi('onCastResolved', ops('target', { op: 'condition', id: { id: 'aveugle' } }))] };
+const TEMOIN = { id: 'temoin-de-fixture', type: 'talents', label: 'Témoin', max: 1, specs: [], source: { book: 'livre-de-base', page: 1 }, effects: [auSoi('onCastResolved', ops('target', { op: 'condition', id: { id: 'aveugle' } }))] };
 const cle = (id: string) => `talents:${PACTE}:${id}`;
 
 let banc: Banc;

@@ -8,13 +8,11 @@ import { collectionDuCatalogue, entreeDe } from '../../data/schemas/catalogue/ca
 import { idDObjet } from '../../data/schemas/catalogue/objets';
 import { graviteSchema } from '../../data/schemas/grammaire/justice';
 import { activityById } from '../../engine/activities';
-import type { ActivityDef } from '../../engine/activities';
 import { joursParSemaine } from '../../engine/clock';
 import type { Combatant } from '../../engine/types';
 import type { EntreeDuJournal, SourceDuFait } from '../../engine/journal';
 import { garanti } from '../../lib/garanti';
 import { tableTotale } from '../../lib/tableTotale';
-import { accueilDuMonde, ouvrirAuSlotLibre } from '../cascade';
 import { touchActors } from '../combatOrParty';
 import { resoudreLeDressage } from '../dressage';
 import { ouvrirLEvasion } from '../evasionFlow';
@@ -27,7 +25,7 @@ import { planifierLInvention, reparerLArmure } from '../interlude/ouvrages';
 import { mecenatPayout, toucherLesRevenus } from '../interlude/revenus';
 import { porteurParId } from '../monde/combatants';
 import { noterALInterlude } from '../opsDIntermede';
-import { entrerDansLaCarriere, jouerAchatDeProgression } from '../partyFlow';
+import { entrerDansLaCarriere} from '../partyFlow';
 import { ouvrirLeRituel } from '../rituelFlow';
 import type { CompositionDActivite } from '../verdictsDInterlude/composition';
 import type { CiblesChoisies } from '../verdictsDInterlude/cibles';
@@ -35,6 +33,10 @@ import type { EffectEnv } from './environnement';
 import type { EffectHandler, EffectRefIssue } from './contratDesEffets';
 import { sansRefus } from './refus';
 import type { EffectHandlerMap } from './semis';
+import type { ActivityDef } from '../../engine/equipageDEtape';
+import { accueilDuMonde } from '../sequenceOuverte';
+import { ouvrirAuSlotLibre } from '../piloteDeCascade';
+import { jouerAchatDeProgression } from '../progressionDuHeros';
 
 /** Ce que lit un Effet d'interlude : le héros qui pratique l'Activité, elle, ses choix, et leur provenance au journal. */
 interface Pratique { h: Combatant; def: ActivityDef; composition: CompositionDActivite; cibles: CiblesChoisies; source: SourceDuFait }

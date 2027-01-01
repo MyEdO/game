@@ -3,7 +3,7 @@
  * budget et plan, période et récompense, que le jeu déclare par id (`EtatDeJeu.profilsDeCompagnie`) et qu'une compagnie
  * désigne par son pilotage (`Compagnie.pilotage`) ; et le verdict qui le juge à l'ouverture de la partie.
  */
-import type { ActivityDef } from '../engine/activities';
+import type { ActivityDef } from '../engine/equipageDEtape';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { levelsForCareer } from '../data/schemas/catalogue/porteurs';
 import { etatDePolitique } from '../data/schemas/defs-scenes/formes-d-etat';
@@ -15,12 +15,13 @@ import { memoParIdentiteEtDeps } from '../lib/memoParIdentite';
 import { admetLEspece, refusDuFrancTireur } from '../engine/factions';
 import { refusDuTermeDeBareme, type TermeDeBareme } from '../engine/modeleDeProgression';
 import { refusDeLaFiche, refusDuBudget, type BudgetDEngagement, type FicheDeCreature } from './creation/engagement';
-import { especesQuiOffrent, newDraft } from './creation/brouillon';
+import { especesQuiOffrent, newDraft } from './creation/tiragesDuBrouillon';
 import { carriereSousLEdition } from '../data/schemas/catalogue/carrieresAleatoires';
 import type { IdDeProfil } from './designations';
 import type { WorldMap } from './worldMap';
 import type { Compagnie, Jeu } from './etat';
-import type { ButDeCampagne, RaisonDuRefus } from '../engine/journal';
+import type { ButDeCampagne } from '../engine/journal';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { allureRefusee } from './tourDeCampagne/ordres';
 import type { SorteDePreparatif } from './preparatifs';
 
@@ -62,6 +63,9 @@ export type RecrueDuProfil<L extends Livre = LivreVide> = (RecrueDeCarriere<L> |
  *  ne le tient à son gré (`valeur`, absente : quiconque peut le tenter). MyEdO/game#5602 */
 export interface PosteDuProfil { poste: ActivityDef['id']; valeur?: number }
 
+/** La taille d'une menace (`ProfilDeCompagnie.menace`). */
+export type TailleDeMenace = 1 | 2 | 3;
+
 /** Un profil de compagnie : la taille visée (`effectif`), les recrues dans l'ordre, la durée d'une période en minutes de
  *  jeu et la récompense d'une période, un terme du barème de l'édition. LDB 51 l.232-249 ; CRB 076 l.127-138 */
 export interface ProfilDeCompagnie<out L extends Livre = LivreVide> {
@@ -71,6 +75,9 @@ export interface ProfilDeCompagnie<out L extends Livre = LivreVide> {
   recompense: TermeDeBareme;
   /** Les recrues que la compagnie engage au plus à une période (`jouerLesToursDesCompagnies`) ; absent : une. MyEdO/game#5215 */
   renforts?: number;
+  /** Une menace, de cette taille, la plus petite d'abord : elle se bat jusqu'au dernier, ni fuite ni sortie du combat, son lieu ne se prend qu'à l'abattre tout entière
+   *  (`SituationDeBataille` `gardee`), et vaincue elle n'a plus un vivant (`acheverLesVaincus`) ; absent : une bande comme une autre. MyEdO/game#5215 */
+  menace?: TailleDeMenace;
   /** Les engins de siège avec lesquels la compagnie est posée ou levée (`poserUneCompagnie`, `noyau/tourDeCampagne/levees.ts`) ;
    *  absent : aucun. MyEdO/game#7632 */
   engins?: readonly IdDuJeu<'engin', L>[];
@@ -125,7 +132,7 @@ function jugerLaRecrue(r: RecrueDuProfil<Livre>, cat: Catalogue, faction: Id<'fa
   if (!entreeDe('careers', r.carriere, cat)) return { motif: 'carriereInconnue', id: r.carriere };
   if (r.espece !== undefined && !entreeDe('species', r.espece, cat)) return { motif: 'especeInconnue', id: r.espece };
   const carriere = carriereSousLEdition(r.carriere, cat) ?? r.carriere;
-  const offrent = especesQuiOffrent({ ...newDraft(0, cat), faction }, carriere, cat);
+  const offrent = especesQuiOffrent({ ...newDraft(0, cat), faction, deLaCampagne: true }, carriere, cat);
   if (faction !== undefined && r.espece !== undefined && !admetLEspece(faction, r.espece, cat)) return { motif: 'especeRefusee', faction: { id: faction }, espece: { id: r.espece } };
   if (faction !== undefined && offrent.length === 0) return { motif: 'aucuneEspeceAdmise', faction: { id: faction }, carriere: { id: r.carriere } };
   if (r.espece === undefined && offrent.length === 0) return { motif: 'aucuneEspece', carriere: { id: r.carriere } };

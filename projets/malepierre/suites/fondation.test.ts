@@ -21,25 +21,26 @@ import type { Composition } from '../../../src/data/schemas/catalogue/catalogue'
 import { metierDe } from '../../../src/data/schemas/catalogue/libelles';
 import { sousLaCadence } from '../../../src/hote/cadence.testkit';
 import type { Bouton, Entite, Jeu } from '../../../src/hote/elements';
-import { ficheEnBref } from '../../../src/hote/fiche';
+import { ficheEnBref } from '../../../src/hote/pagesDeLaFiche';
 import { zonesDeLaPartie } from '../../../src/hote/groupe';
 import { jouerLeJeu } from '../../../src/hote/jouerLeJeu';
 import { bataillesEnFond, repondreEnFond } from '../../../src/hote/bataillesEnFond';
+import { ouvrirAuDepartRetenu } from '../../../src/hote/departsRetenus.testkit';
 import { ouvrirLaPartieJoueur } from '../../../src/hote/joueurDeCampagne';
 import { bataillesAuLoin, type BatailleAuLoin } from '../../../src/hote/tour';
 import { jusquAuBout } from '../../../src/lib/jusquAuBout';
 import { NOM_DE_VERBE } from '../../../src/hote/verbes.generated';
 import { t } from '../../../src/i18n';
-import { OUVERTURE } from '../contenu';
 import { IDS_DES_BANDES, type Bande } from '../livre';
 import { JEU, partie } from '../partie';
 
+const CAMPAGNE = { ...partie, ouvrir: ouvrirAuDepartRetenu(partie) };
 const ouvertes: ReturnType<typeof ouvrirLaPartieJoueur>[] = [];
 afterEach(() => { for (const j of ouvertes.splice(0)) j.o.partie.fermer(); });
 
 /** La partie neuve de la bande `faction` à la graine `graine`, aux règles `regles`, et ce que sa page joue : chaque geste, sans refus, puis sa suite. */
 function fonder(faction: Bande, graine = 1, regles?: Composition['regles']) {
-  const joueur = ouvrirLaPartieJoueur(partie, { graine, factions: [faction], regles });
+  const joueur = ouvrirLaPartieJoueur(CAMPAGNE, { graine, factions: [faction], regles });
   ouvertes.push(joueur);
   const etat = () => joueur.o.partie.etat();
   const poser = (coup: ReturnType<typeof jouerLeJeu>) => expect(coup.resultats.flatMap((r) => r.refus ?? [])).toEqual([]);
@@ -60,7 +61,7 @@ describe('la fondation d’une bande (MyEdO/game#5215)', () => {
   sousLaCadence('auto');
 
   it('les huit factions à leur rang, chacune à son nom court, son propos, son écu et sa bande en portraits', () => {
-    const joueur = ouvrirLaPartieJoueur(partie, { graine: 1 });
+    const joueur = ouvrirLaPartieJoueur(CAMPAGNE, { graine: 1 });
     ouvertes.push(joueur);
     const etat = joueur.o.partie.etat();
     const rangs = new Map(etat.worldMap!.places.flatMap((p) => p.compagnies ?? []).flatMap((c) => (c.presentation ? [[`faction/${c.faction!.id}`, c.presentation]] : [])));
@@ -124,7 +125,7 @@ describe('la fondation d’une bande (MyEdO/game#5215)', () => {
   it('sans chef, l’offre des recrues se refuse et ne lève personne', () => {
     const { joueur, etat } = fonder('bande-de-mordheim');
     const { compagnies } = etat();
-    const { etablissement, offre } = OUVERTURE.recrues!;
+    const { etablissement, offre } = partie.recrues!;
     expect(() => jouerLeJeu(joueur.o, { type: NOM_DE_VERBE.prendreLOffre, args: [etablissement, offre] }, null)).toThrow(t('refus.groupeVide'));
     expect(candidatsOfferts(etat())).toEqual([]);
     expect(etat().compagnies).toEqual(compagnies);

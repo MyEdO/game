@@ -11,12 +11,13 @@ import { effortsOfferts, sourceDeLEffort } from './combat/effort';
 import { buildAiInput } from './combat/vueIA';
 import { minutesDePriere } from './effets/soins';
 import { actionDePlusOfferte, ouvrirLActionDePlus, refusDAcheterUneAction } from './endTurnGuard';
-import type { BattleState } from './etat';
+import type { BattleState } from './etatDeBataille';
 import type { Get } from './flowTypes';
 import { frappeDeLAction } from './frappeDeLaDecision';
 import { decisionNotee } from './monde/ai';
 import { adversairesDe } from './monde/ai/frappe';
-import { expectedDamage, prixALaReserve, valeurDUnAvantage } from './monde/aiSpellValue';
+import { expectedDamage } from './monde/aiSpellValue';
+import { prixALaReserve, valeurDUnAvantage } from './monde/valeurDUneManoeuvre';
 import { inBattleId } from './monde/combatants';
 
 /** L'Avantage que l'acteur met en Effort supplémentaire à sa frappe de `arme` sur `cible` : la dépense dont les Blessures espérées en plus

@@ -2,7 +2,10 @@
  * Les RÔLES DE MARCHE en vue : les postes d'Activité de voyage offerts à un héros, celui que chaque membre du groupe tient ou tiendrait d'office
  * sur la route, et le geste qui l'y affecte. EDOC 053 l.5, l.46 ; DSLF 116 l.13 ; MyEdO/game#7024
  */
-import { activitiesFor, activityById, competencesAPratiquer, refusCandidatActivite, type ActivityDef } from '../engine/activities';
+import { devisDeTrajet } from './devisDeTrajet';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
+import { competencesAPratiquer, refusCandidatActivite, type ActivityDef } from '../engine/equipageDEtape';
+import { activitiesFor, activityById } from '../engine/activities';
 import {
   activitesDeVoyage,
   activitesDuPoste,
@@ -15,9 +18,7 @@ import {
   postingTenu,
 } from '../engine/postesDEtape';
 import { refLabel } from '../data/schemas/catalogue/libelles';
-import type { RaisonDuRefus } from '../engine/journal';
 import { ouEnChemin } from './milieuxDeLaCarte';
-import { devisDeTrajet } from './travelFlow';
 import { gibierAuxSites, sitesAUneJournee } from './recolte';
 import { texteDesIssues } from '../data/schemas/catalogue/enjeux';
 import { t } from '../i18n';

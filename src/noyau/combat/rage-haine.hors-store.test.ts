@@ -15,16 +15,18 @@ import { degatsDeLaFrappe } from '../monde/ai/frappe';
 import { heroFaceAUnEnnemi, reluDans } from '../combatDeTest.testkit';
 import { deDeCombat, jouerLeTourDeLIA } from '../ouvertureDuTour.testkit';
 import { projeter } from '../../hote/projection';
-import { testScene } from '../../scenes/test-fixture';
+import { testScene } from '../../scenes/scene.testkit';
 import { isFrenzied } from '../../engine/psychology';
-import { psychDRAdjust } from '../../engine/psych/drDuCoup';
 import { engage } from '../../engine/engagement';
 import { ciblePsy } from '../../engine/psych/ciblage';
 import { setRule, resetRule } from '../../engine/policy';
 import { mirrorPools } from '../../engine/advantagePool';
-import { sommeDesModificateursDR, type Combatant } from '../../engine/types';
+import type { Combatant } from '../../engine/types';
 import { blessuresDeBase } from '../../engine/combattantDeTest.testkit';
 import { defenseEnCours } from './oppositionDuCoup';
+import { poserLesBlessures } from '../../engine/characteristics';
+import { sommeDesModificateursDR } from '../../engine/types';
+import { psychDRAdjust } from '../../engine/psych/drDuCoup';
 
 const GROUPE = 'engages-de-test';
 const pose = (type: string, cible?: string) => [{ trigger: 'onHit', on: 'soi', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [
@@ -186,7 +188,7 @@ describe('Rage : l’IA (#5042)', () => {
   it('« Rage : Frénésie » garde l’Action : l’IA la joue et porte l’Action plus l’attaque gratuite de Frénésie (LDB 21 l.33)', () => {
     const { H, E } = duel('E', 3);
     H.aiControlled = true;
-    H.wounds = blessuresDeBase(200, 200, H);
+    poserLesBlessures(H, blessuresDeBase(200, 200, H));
     E.psychState = [{ type: 'haine', cible: ciblePsy.groupe(GROUPE), active: true, lastTestRound: 1 }];
     banc.setState({ battle: { ...g().battle! } });
     expect(buildAiInput(E, g).manoeuvresSurSoiOffertes).toEqual([FRENESIE]);

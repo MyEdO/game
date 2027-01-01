@@ -13,7 +13,8 @@ import {
   table,
 } from './seance';
 import type { Jeu } from '../../../src/hote/elements';
-import { composer, consulter, laisser, marcher, ordonnerLeGroupe, prendreLePret, rouvrir, sortir } from './route';
+import { composer, laisser, marcher, ordonnerLeGroupe, prendreLePret, rouvrir, sortir } from './route';
+import { ouvrirLaPromenade } from './gestesDePromenade';
 import { rendre } from './rendu';
 import { composerLaSuite, entrerALaSuite, renoncerALaSuite } from './heritier';
 import { changerDeNiveau, choisirLaFaction, jouerAuNiveau, revenirAuxFactions, vivreLaSemaineZero } from './semaineZero';
@@ -30,7 +31,6 @@ import { garanti } from '../../../src/lib/garanti';
 import { jouerLeJeu, jouerLeReglage } from '../../../src/hote/jouerLeJeu';
 import { coeurARouvrir, factionARouvrir } from '../../../src/hote/groupe';
 import { combatOuvert } from '../combatALEcran';
-import { presenceAuPoste } from '../../../src/hote/domaines';
 import { laSemaineEnVue } from './compagnie';
 import { type SujetDeConversation, choixAborde, offresDuLieu } from '../../../src/hote/enScene';
 import { passagesDuMeneur } from '../../../src/hote/metierEnScene';
@@ -97,21 +97,7 @@ const jouerLeReglageDuMenu = (seance: Seance, reglage: Parameters<typeof jouerLe
 /** La page elle-même : la promenade, le départ, la fermeture. Rend `true` si le clic y a servi. */
 const cliquerLaPage = (seance: Seance, cible: Element): boolean => {
   if (cible.closest('[data-detail]:not([data-jeu], [aria-disabled])')) { rendre(seance); return true; }
-  if (cible.closest('[data-parcourir]') && seance.destination && seance.promenade && !seance.balade && !combatOuvert()) {
-    const lieu = seance.joueur.lieu();
-    if (!lieu) { return true; }
-    // Un marchand de la ville sert à l'écran du lieu, ouvert derrière la promenade.
-    poserLeCoup(seance, seance.joueur.ouvrirLeLieu(seance.panneau));
-    seance.section.hidden = true;
-    const controle = seance.promenade.ouvrir({ ...seance.destination, climat: seance.joueur.climat, service: (lieu, service) => consulter(seance, lieu, service), auPoste: presenceAuPoste(() => etat(seance)) }, () => {
-      seance.balade = undefined;
-      seance.section.hidden = false;
-      tenter(seance, () => {});
-      seance.section.querySelector<HTMLElement>('[data-parcourir]')?.focus();
-    });
-    seance.balade = { controle, lieu, marchand: false };
-    return true;
-  }
+  if (cible.closest('[data-parcourir]')) { ouvrirLaPromenade(seance, jouerLeGeste); return true; }
   if (cible.closest('[data-geste="continuer"]')) {
     seance.abandon = false;
     rendre(seance);
@@ -141,9 +127,9 @@ const cliquerLaPage = (seance: Seance, cible: Element): boolean => {
     rendre(seance);
     return true;
   }
-  const vise = cible.closest<HTMLElement>('.rang-des-ecus [data-a="presse"], [data-regarde]');
+  const vise = cible.closest<HTMLElement>('[data-regarde]');
   if (vise) {
-    seance.regardee = vise.dataset.regarde ?? vise.dataset.id;
+    seance.regardee = vise.dataset.regarde;
     rendre(seance);
     return true;
   }
@@ -288,6 +274,8 @@ const cliquerLeLieu = (seance: Seance, cible: Element): boolean => {
     seance.membre = charge;
     seance.renvoyer = false;
   }); return true; }
+  const deReserve = cible.closest<HTMLElement>('[data-geste-de-reserve]')?.dataset.gesteDeReserve;
+  if (deReserve) { tenter(seance, () => { seance.gesteDeReserve = deReserve; }); return true; }
   const page = cible.closest<HTMLElement>('[data-domaine]')?.dataset.domaine as PageDuDomaine | undefined;
   if (page) { tenter(seance, () => { seance.ouvert = 'domaine'; seance.domaine = { page, tenue: {} }; }); return true; }
   const regle = seance.ouvert === 'domaine' && seance.domaine && cible.closest<HTMLElement>('[data-commerce-service], [data-commerce-choisi], [data-commerce-voie]');
@@ -344,7 +332,7 @@ const cliquerLOrigine = (seance: Seance, cible: Element): boolean => {
     rendre(seance);
     return true;
   }
-  const pris = cible.closest<HTMLElement>('[data-pret]')?.dataset.pret;
+  const pris = cible.closest<HTMLElement>('[data-heros-pret]')?.dataset.herosPret;
   if (pris) { prendreLePret(seance, pris); return true; }
   return false;
 };
@@ -371,8 +359,6 @@ export function brancherLaSeance(seance: Seance) {
   seance.brancher((jeu) => jouerLeGeste(seance, jeu), (reglage) => jouerLeReglageDuMenu(seance, reglage));
   addEventListener('keydown', (e) => {
     if (!section.hidden && !combatOuvert()) presserDevant(section, e);
-    if (e.key !== 'Enter' || e.defaultPrevented || section.hidden || seance.route.hidden || (e.target as Element | null)?.closest?.('button, a, input, textarea, select, dialog, .pause')) return;
-    seance.route.querySelector<HTMLElement>('[data-touche="Entrée"]:enabled')?.click();
   }, { signal: vie });
   section.addEventListener('click', (e) => { seance.regarde = (e.target as Element).closest<HTMLElement>('[data-detail]')?.dataset.detail ?? seance.regarde; }, { capture: true });
   const clics = [cliquerLaPage, cliquerLaSemaine, cliquerLeRecit, cliquerLeLieu, cliquerLOrigine, cliquerLaRoute];

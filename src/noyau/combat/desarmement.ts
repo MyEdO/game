@@ -3,7 +3,8 @@
 import type { Get, Set as SetFn } from '../flowTypes';
 import type { DispersionDifferee } from '../pendings/cloture';
 import { porteurParId } from '../monde/combatants';
-import { faireErrer, faireTomberLeSouffle } from './finDeCombat';
+import { faireErrer } from './deplacementImpose';
+import { faireTomberLeSouffle } from './finDeCombat';
 import { bornesDeLaScene, pointDeChute } from '../monde/espaceDeLaScene';
 import { volDeLArmeDesarmee } from '../../engine/combatFeatures/dispatch';
 import { scatter } from '../../engine/scatter';
@@ -28,7 +29,7 @@ import type { Applique } from '../../engine/faits';
 import type { EntreeDuJournal } from '../../engine/journal';
 import { emitCombatEvent } from '../combatEvents';
 import { armesNeuves } from './pieces';
-import { jouerLePort } from '../triggeredEffects';
+import { jouerLePort } from '../declenchement';
 import { garanti } from '../../lib/garanti';
 import { touchActors } from '../combatOrParty';
 import { choixAverti, consentir, enfreint, franchirLaConscience } from '../infraction';

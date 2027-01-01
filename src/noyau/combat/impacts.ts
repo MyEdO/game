@@ -1,5 +1,6 @@
 /** Ce qui tombe du ciel : l'impact d'un tir indirect ou d'un objet lâché. */
 
+import { voiesDuTestAuChoix } from '../../engine/voiesDuTest';
 import type { Get, Set as SetFn } from '../flowTypes';
 import type { Pt } from '../monde/path';
 import type { FaitAccompli, LaissezPasser } from '../../engine/actesReconnus';
@@ -26,7 +27,7 @@ import { toucherLesCouverts } from './sortSurCible';
 import { detruireLesHordes } from './vortex';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { franchirLaPorte, sortSEnPrendA } from '../infraction';
-import { jouerLAgression } from '../triggeredEffects';
+import { jouerLAgression } from '../declenchement';
 import { touchActors } from '../combatOrParty';
 import { checkBattleOver } from './finDeCombat';
 import type { SignalDeSuite } from '../effets/marche';
@@ -35,7 +36,7 @@ import { coupNonParti } from './porterLeCoup';
 import type { BuiltCascadeStep } from '../stepBrand';
 import { garanti } from '../../lib/garanti';
 import { distanceDeDispersion } from '../../engine/scatter';
-import { isOutOfAction } from '../../engine/conditions';
+import { isOutOfAction } from '../../engine/poseDesEtats';
 import { choiceStep, idDansLaSequence, monoStep } from '../rollSeam';
 import { type Combatant } from '../../engine/types';
 import { stakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
@@ -46,7 +47,6 @@ import { valeurSansTirage } from '../../engine/formule';
 import { porteeEnCases } from '../../engine/grid';
 import { echelleDe } from '../../geometry/grid';
 import { confierLaSuiteDeLEtape } from './attaque';
-import { voiesDuTestAuChoix } from '../../engine/voiesDuTest';
 
 
 /** L'impact de la zone `zoneId` tombe à la case `point` : la zone part, le lancer figé touche chaque occupant de l'aire

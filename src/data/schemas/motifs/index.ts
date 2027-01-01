@@ -2,7 +2,6 @@ import { FAMILLES_DE_MOTIFS } from './_registry.generated';
 import type { IdDeMotifGenere, IdsDeMotifParNature } from '../motifs.generated';
 import type { MotifDeCarte, NatureDeMotif } from './types';
 
-export type { MotifDeCarte } from './types';
 
 /** L'id d'un motif de carte : union générée depuis les defs (`npm run gen`). */
 export type IdDeMotif = IdDeMotifGenere;

@@ -6,7 +6,8 @@
  * (`sellRefusal`), puis le lot (`devisDeVente`), son total et la vente (`marchand.vendre`). Prix en `Money`, ids du
  * marchand et des objets. Lecteur PUR, lu par la projection des hôtes (`hote/projection.ts`).
  */
-import type { RaisonDuRefus } from '../engine/journal';
+import { betesDuRayon, dressagesReconnus, refusDeJugerLeDressage } from './dressageAuMarche';
+import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import type { Jeu } from './etat';
 import type { GesteDuNoyau, GesteFermable } from './actionsDuNoyau';
 import { coursDuProchain } from './coursDesBiens';
@@ -21,19 +22,8 @@ import { type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { catalogEntryOf } from '../engine/articles';
 import { refLabel } from '../data/schemas/catalogue/libelles';
-import { betesDuRayon, dressagesReconnus, refusDeJugerLeDressage } from './dressageAuMarche';
-import {
-  ficheDeLArticle,
-  contexteDAchat,
-  devisDeVente,
-  devisDuPanier,
-  lignesDAchat,
-  sellGain,
-  sellRefusal,
-  unitesDeLEtal,
-  type LigneDAchat,
-  type MerchantState,
-} from './merchantFlow';
+import { ficheDeLArticle, contexteDAchat, devisDuPanier, lignesDAchat, type LigneDAchat, type MerchantState } from './etalDuMarchand';
+import { devisDeVente, sellGain, sellRefusal, unitesDeLEtal } from './merchantFlow';
 import { totalDesBourses } from './bourseFlow';
 import { fenetreDuJeu } from './combatAuto';
 import { VERBE_DE_CHOIX, type AxeDe, type ChoixDesFenetres } from './choixDesFenetres';

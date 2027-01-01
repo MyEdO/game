@@ -1,17 +1,16 @@
 /** #1853 sur les paquets livrés : une créature NÉE avec une mutation la porte comme celle qui l'a GAGNÉE en jeu
  *  (`src/noyau/spawnMutations.testkit.ts`). LDB 85 l.245 ; EDO 82 l.21-27. */
+import { mutationById } from '../../../src/data/schemas/catalogue/mutations';
 import { describe, expect, it } from 'vitest';
 import { listerProjetsLivres } from '../../../scripts/guards/lib/projetsLivres.mjs';
 import { lireProjetLivre } from '../../../scripts/source/projetLivre.mjs';
-import { catalogueDuPaquet } from './projetsLivres.testkit';
-import { parseProject } from '../../../src/noyau/worldMap';
-import { mutationById } from '../../../src/data/mutations';
+import { paquetsJuges } from './projetsLivres.testkit';
 import { catalogueDuProcessus } from '../../../src/data/catalogueDuProcessus';
 import { attacherLaMutation, effectiveChar, weaponFromTrait } from '../../../src/noyau/moteur.testkit';
 import { fautesDuPorteur, porteursDuPaquet } from '../../../src/noyau/spawnMutations.testkit';
 
 describe('mutations au spawn — garde de propriété sur les paquets livrés (#1853)', () => {
-  const porteurs = listerProjetsLivres().flatMap((rel) => porteursDuPaquet(rel, parseProject(lireProjetLivre(rel), catalogueDuPaquet(rel))));
+  const porteurs = listerProjetsLivres().flatMap((rel) => porteursDuPaquet(rel, paquetsJuges(lireProjetLivre)(rel)));
 
   it('chaque porteur : arg résolu, nombre = indice, acquisitions uniques et provenancées, armes, Blessures', () => {
     expect(porteurs.some((p) => p.ou.includes('-projet.json › preset')), 'aucun preset porteur : la propriété serait vraie à vide').toBe(true);
@@ -23,7 +22,7 @@ describe('mutations au spawn — garde de propriété sur les paquets livrés (#
     const c = knud.spawn();
     expect(effectiveChar(c, 'dexterite')).toBe(19);
     expect(effectiveChar(c, 'sociabilite')).toBe(20);
-    attacherLaMutation(c, mutationById('ecailles-epineuses-edoc')!, [], []);
+    attacherLaMutation(c, mutationById('ecailles-epineuses-edoc', catalogueDuProcessus())!, [], []);
     expect(effectiveChar(c, 'dexterite'), 'contre-épreuve : une seconde attache se verrait').toBe(9);
   });
   it('Mikael, Tête bestiale (Chien) : Morsure, arme Morsure, Sens aiguisé, Int 20 (EDO 19 ; EDO 11)', () => {

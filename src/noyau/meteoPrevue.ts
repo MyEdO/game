@@ -1,6 +1,10 @@
 /**
  * La MÉTÉO PRÉVUE : le temps des Étapes à venir, tombé d'avance pour qui l'a cherché. ISS 12 l.33-35 ; EDOC 052 l.5
  */
+import { suffixeDEtape } from './etapesDuTrajet';
+import { vitesseDuTrajet } from './meteoDuTrajet';
+import { pousseSi } from './bandes';
+import { tableStep, type TableSpec } from './etapesATable';
 import { garanti } from '../lib/garanti';
 import { porteurParId } from './monde/combatants';
 import type { Weather } from '../engine/travelStages';
@@ -8,8 +12,7 @@ import { saisonDeLaRoute } from './meteoDeLaRoute';
 import { jetDuCiel } from './tirageDuCiel';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { MINUTES_PER_DAY } from '../engine/clock';
-import { suffixeDEtape } from './etapesDuTrajet';
-import { tableStep, jouerLaSequence, type TableSpec, pousseSi } from './rollSeam';
+import { jouerLaSequence } from './rollSeam';
 import { t } from '../i18n';
 import { seuilDEtape } from './voyageursDuTrajet';
 import type { BuiltCascadeStep } from './stepBrand';
@@ -17,7 +20,6 @@ import type { Combatant } from '../engine/types';
 import type { Get, Set } from './flowTypes';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { STAGE_WEATHER_KIND, etapeDuTempsPrevu } from './etapesDuJour';
-import { vitesseDuTrajet } from './travelFlow';
 
 const METEO_PREVUE_KIND = 'meteoPrevue';
 

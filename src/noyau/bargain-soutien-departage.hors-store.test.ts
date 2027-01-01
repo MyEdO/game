@@ -4,20 +4,20 @@ import {
 } from './cargaison.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { lesDesA } from './battleRng.testkit';
-import { ouvrirMarchandage } from './merchantFlow';
+import { ouvrirMarchandage } from './inspectionDeLEtal';
 import { fixtureText } from '../i18n/fixtureText';
 import { catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
-import { oppositionDeLEtape } from './cascade';
+import { oppositionDeLEtape } from './jetDeLEtape';
 import { estJete } from '../engine/tests';
 import { garanti } from '../lib/garanti';
 import type { CascadeStep } from './pendings/cascade';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { seedBattleRng } from './battleRng';
 import { setRule } from '../engine/policy';
-import { creditBourse } from './bourseFlow';
-import { emptyScene } from './monde/scene';
-import { drDesCampsALAchat, sellChance, type PortProfile } from '../engine/seaVoyage';
-import { acheterALaHalle, vendreALaHalle } from './landMarketFlow';
+import { verserEnBourse } from './bourse.testkit';
+import { sellChance, type PortProfile, drDesCampsALAchat } from '../engine/seaVoyage';
+import { acheterALaHalle } from './marcheTerrestre/achat';
+import { vendreALaHalle } from './marcheTerrestre/vente';
 import { persistCarriersCargo } from './carriers';
 import { createHero } from '../engine/character';
 import { testValue } from '../engine/skills';
@@ -26,6 +26,7 @@ import type { Combatant, SkillInstance } from '../engine/types';
 import { cleDeBillet } from './worldMap';
 import { refDeRegle } from '../engine/reglesChiffrees';
 import { moralDeTest } from '../engine/moralDeTest.testkit';
+import { emptyScene } from './monde/sceneNeuve';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -70,7 +71,7 @@ function setupPort(party: Combatant[]): void {
     journal: [],
     pendingCascade: null,
   } as never);
-  if (party.length) creditBourse(get, set, party[0].id, { gold: 5000, silver: 0, brass: 0 });
+  if (party.length) verserEnBourse(get, set, party[0].id, { gold: 5000, silver: 0, brass: 0 });
 }
 
 /** Meneur à `nue` en Marchandage + un soutien éligible (≥ 1 Augmentation, LDB 12 l.195) plus faible. */
@@ -159,7 +160,7 @@ function setupLand(nue: number): Combatant {
     journal: [],
     pendingCascade: null,
   } as never);
-  creditBourse(get, set, leader.id, { gold: 5000, silver: 0, brass: 0 });
+  verserEnBourse(get, set, leader.id, { gold: 5000, silver: 0, brass: 0 });
   return leader;
 }
 

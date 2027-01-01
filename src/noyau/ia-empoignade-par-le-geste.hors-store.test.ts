@@ -13,14 +13,15 @@ import { composer } from '../data/schemas/catalogue/catalogue';
 import { texteRedige } from '../hote/journal.testkit';
 import { faitsDe } from '../engine/faits';
 import { combatReduit, heroDuDuel, heroFaceAUnEnnemi, reluDans } from './combatDeTest.testkit';
-import { jouerLeTourDeLIA } from './ouvertureDuTour.testkit';
+import { jouerLeTourDeLIA, ouvrirLeTourSuivant } from './ouvertureDuTour.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import { reglerLaPartie, retablirLaPartie } from './reglesDeLaPartie.testkit';
-import { testScene } from '../scenes/test-fixture';
-import { availableAttacks, OFFRE_D_EMPOIGNADE_PAR_TENTACULE } from './combatManeuvers';
+import { testScene } from '../scenes/scene.testkit';
+import { availableAttacks, OFFRE_D_EMPOIGNADE_PAR_TENTACULE } from './effetsDeManoeuvre';
 import { areGrappling, empoigner } from '../engine/grapple';
 import type { Combatant, Weapon } from '../engine/types';
+import { poserLesBlessures } from '../engine/characteristics';
 
 const ARC: Weapon = { label: 'Arc', type: 'distance', damage: { plusBF: false, flat: 7 }, range: 30, qualities: [] };
 
@@ -39,6 +40,7 @@ function lutte(tenant: 'H' | 'E', membre?: string): { H: Combatant; E: Combatant
   const { H, E } = heroFaceAUnEnnemi(banc, testScene());
   const [a, b] = tenant === 'H' ? [H, E] : [E, H];
   empoigner(a, b, membre);
+  a.prisesDepuisSonTour = b.prisesDepuisSonTour = undefined; // la prise date d'avant ce tour
   projeterLesEtats(b, [...b.conditions.filter((c) => c.id !== 'empetre'), { id: 'empetre', value: 1, pionsLies: [{ rang: 1, entrave: { sourceId: a.id } }] }]);
   poserLElan(H, 0); poserLElan(E, 0);
   banc.setState({ battle: { ...g().battle! } });
@@ -48,9 +50,10 @@ function lutte(tenant: 'H' | 'E', membre?: string): { H: Combatant; E: Combatant
 /** H tient la prise `E` par son Tentacule, à l'Avantage supérieur, plus fort qu'elle. */
 function priseDuTentacule(H: Combatant, E: Combatant, count = 1): void {
   empoigner(vif(H), vif(E), 'tentacules');
+  vif(H).prisesDepuisSonTour = undefined;
   vif(H).traits = [{ id: 'tentacules', count, value: 4 }];
   poserLElan(vif(H), 3); poserLElan(vif(E), 0);
-  vif(H).wounds.current = 30; vif(E).wounds.current = 30;
+  poserLesBlessures(vif(H), { ...vif(H).wounds, current: 30 }); poserLesBlessures(vif(E), { ...vif(E).wounds, current: 30 });
   vif(H).characteristics.force = 90; vif(E).characteristics.force = 5;
   banc.setState({ battle: { ...g().battle! } });
 }
@@ -92,7 +95,7 @@ describe('le geste du joueur', () => {
   it('à l’Avantage supérieur, le Test joué et gagné, le bris lui est fermé : ni offre ni fenêtre', () => {
     const { H, E } = lutte('E');
     poserLElan(vif(H), 2);
-    vif(H).wounds.current = 30; vif(E).wounds.current = 30;
+    poserLesBlessures(vif(H), { ...vif(H).wounds, current: 30 }); poserLesBlessures(vif(E), { ...vif(E).wounds, current: 30 });
     imposerLesD100(99, 10); // la Force de E figée à l'ouverture du Test, puis celle de H
     jouerLEmpoignade('grapple', E);
     avanceEtapeCascade(g, undefined, () => 'tester');
@@ -103,10 +106,20 @@ describe('le geste du joueur', () => {
     expect(g().pendingCascade).toBeNull();
   });
 
+  it.each([['ce tour', false], ['avant lui', true]])('à l’Avantage supérieur, l’Empoignade nouée %s : Briser s’ouvre %s (LDB 14 l.159)', (_quand, ouvert) => {
+    const { H, E } = lutte('E');
+    empoigner(vif(H), vif(E)); // la même prise, reprise pendant son tour
+    poserLElan(vif(H), 2);
+    if (ouvert) ouvrirLeTourSuivant(banc, E.id, H.id);
+    jouerLEmpoignade('grapple', E);
+    expect(!!etape('ouvertureDEmpoignade')?.options?.some((o) => o.key === 'briser')).toBe(ouvert);
+    expect(g().pendingCascade, 'fermé, seul le Test opposé reste').not.toBeNull();
+  });
+
   it('le vainqueur du Test opposé gagne +1 Avantage pour ce Round, le vaincu perd les siens', () => {
     const { H, E } = lutte('E');
     poserLElan(vif(E), 1);
-    vif(H).wounds.current = 30; vif(E).wounds.current = 30;
+    poserLesBlessures(vif(H), { ...vif(H).wounds, current: 30 }); poserLesBlessures(vif(E), { ...vif(E).wounds, current: 30 });
     imposerLesD100(99, 10); // la Force de E figée à l'ouverture, puis celle de H
     jouerLEmpoignade('grapple', E);
     draineCascade(g, 5);
@@ -185,7 +198,7 @@ describe('une prise se résout une fois par tour, par l’une ou l’autre porte
     vif(E1).id = 'tentacules';
     priseDuTentacule(H, E2);
     empoigner(vif(H), vif(E1));
-    poserLElan(vif(E1), 0); vif(E1).wounds.current = 30; vif(E1).characteristics.force = 5;
+    poserLElan(vif(E1), 0); poserLesBlessures(vif(E1), { ...vif(E1).wounds, current: 30 }); vif(E1).characteristics.force = 5;
     banc.setState({ battle: { ...g().battle! } });
     imposerLesD100(99, 10); // la Force de E1 figée à l'ouverture du Test, puis celle de H
     jouerLEmpoignade('grapple', E1);
@@ -244,7 +257,7 @@ describe('l’IA par ce geste', () => {
   it('de mêlée à l’Avantage supérieur, elle joue le Test, le gagne et reste Empoignée', () => {
     const { H, E } = lutte('E');
     poserLElan(vif(E), 3);
-    vif(H).wounds.current = 60;
+    poserLesBlessures(vif(H), { ...vif(H).wounds, current: 60 });
     imposerLesD100(99, 10); // la Force de H figée à l'ouverture du Test, puis celle de E
     const { armees, acted } = tourDeE(H, E);
     expect([armees[0], acted, areGrappling(vif(H), vif(E))]).toEqual(['grapple', true, true]);
@@ -262,6 +275,16 @@ describe('l’IA par ce geste', () => {
 
 describe('au cœur 5e', () => {
   beforeEach(() => { banc = ouvrirLeBanc({ catalogue: composer(BIBLIOTHEQUE, { regles: SANS_DEROUTE, coeur: '5e' }) }); });
+
+  it('la prise de son Tentacule ne se résout que par sa gratuite, jamais par l’Action (CRB 115 l.316)', () => {
+    const { H, E } = heroFaceAUnEnnemi(banc, testScene());
+    priseDuTentacule(H, E);
+    expect(offres(H)).not.toContain('grapple');
+    expect(offres(H)).toContain(OFFRE_D_EMPOIGNADE_PAR_TENTACULE);
+    vif(H).prisesParMembre = {};
+    banc.setState({ battle: { ...g().battle! } });
+    expect(offres(H), 'une prise à mains nues garde l’Action').toContain('grapple');
+  });
 
   it('le Test opposé de Force perdu ne donne aucun Élan, et le journal ne l’annonce pas (CRB 037 l.11)', () => {
     const { H, E } = lutte('E');

@@ -1,7 +1,8 @@
 import { expect, it } from 'vitest';
 import { composer } from '../data/schemas/catalogue/catalogue';
 import { combattantDeTest } from './combattantDeTest.testkit';
-import { avecSequelles, reinjuryBleed, removeSurgicalTrauma, stampCriticalEscalation, type SequelleNeuve } from './trauma';
+import { avecSequelles, reinjuryBleed, removeSurgicalTrauma, type SequelleNeuve } from './trauma';
+import { stampCriticalEscalation } from './evolutionDesTraumas';
 
 /** CRB 038 l.163+166+169+190 */
 it('la chirurgie ferme une seule plaie, l’absorption des Dégâts ne protège pas de la réouverture artérielle', () => {

@@ -1,4 +1,5 @@
-import { type Scene, type SceneDeLaPartie, type SceneEntity, isWalkable, tileAt } from './scene';
+import { type Scene, type SceneEntity, isWalkable, tileAt } from './scene';
+import { type SceneDeLaPartie } from './sceneDeLaPartie';
 import { echelleDe, sceneMetresPerTile } from '../../geometry/grid';
 import { memoByRefDeps } from './sceneMemo';
 import { aUnCorpsSolide, entityBlockedAt } from './sceneRules';
@@ -15,6 +16,7 @@ import { mouvementDeSaut, porteesDuSaut, slowestMovement } from '../../engine/mo
 import { planJump } from './jumpMove';
 import { niMortNiATerre } from './combatants';
 import { solsOuvertsA } from './combatGeometry';
+import { eauxOuvertes, eauxProfondes, saitNager } from '../../engine/nage';
 import { zonesEnJeu } from './zones';
 import type { Combatant } from '../../engine/types';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
@@ -137,23 +139,28 @@ export function mouvementDuGroupe(party: readonly Combatant[], cat: Catalogue): 
   return slowestMovement(party.filter(niMortNiATerre), (c) => mouvementDeSaut(c, cat));
 }
 
-/** Les sols (`solsOuvertsA`) où chacun des vivants de `party` tient, le groupe marchant d'un seul pas ; aucun : `undefined`. LDB 42 l.33 ; VDM 51 l.154 */
-export function solsDuGroupe(scene: Scene & Pick<SceneDeLaPartie, 'zonesPosees'>, party: readonly Combatant[], cat: Catalogue): PathOpts['swim'] {
-  const siens = party.filter((h) => !h.dead).map((h) => new Set(solsOuvertsA(h, scene, zonesEnJeu({ scene }), party, cat)));
+/** Les sols (`solsOuvertsA`) où chacun des vivants de `party` tient depuis `de`, le groupe marchant d'un seul pas, les eaux où il
+ *  nage (`saitNager`), où on le tire à terre ou qu’il doit quitter comprises ; aucun : `undefined`. LDB 09 l.372 ; CRB 032 l.47 ; LDB 42 l.33 ; VDM 51 l.154 */
+export function solsDuGroupe(scene: Scene & Pick<SceneDeLaPartie, 'zonesPosees'>, de: Pt, party: readonly Combatant[], cat: Catalogue): PathOpts['swim'] {
+  const eaux = eauxProfondes(cat), dansLEau = !!eaux?.has(tileAt(scene, de.x, de.y, de.z ?? 0, cat));
+  const siens = party.filter((h) => !h.dead).map((h) =>
+    new Set([...solsOuvertsA(h, scene, zonesEnJeu({ scene }), party, cat), ...(dansLEau || !niMortNiATerre(h) || saitNager(h, cat) ? eaux ?? [] : [])]));
   const terrainDe = (sol: string): string => { const { x, y, z } = tileFromKey(sol); return Number.isNaN(x) ? sol : tileAt(scene, x, y, z ?? 0, cat); };
   const communs = [...new Set(siens.flatMap((s) => [...s]))].filter((sol) => siens.every((s) => s.has(sol) || s.has(terrainDe(sol))));
   return communs.length ? new Set(communs) : undefined;
 }
 
 /**
- * OPTIONS DE CHEMIN du groupe hors combat — dérivation UNIQUE, consommée par l'aperçu de survol comme
+ * OPTIONS DE CHEMIN du groupe hors combat depuis `de` — dérivation UNIQUE, consommée par l'aperçu de survol comme
  * par le clic : la portée de saut découle du `mouvementDuGroupe`, et seul un saut qui a sa réception (`planJump`) se
  * prend en chemin ; ses sols ouverts sont ceux de tous (`solsDuGroupe`). PUR.
  */
-export function optionsDeCheminDuGroupe(scene: Scene, party: readonly Combatant[], cat: Catalogue): PathOpts {
-  const mouvement = mouvementDuGroupe(party, cat), swim = solsDuGroupe(scene, party, cat);
+export function optionsDeCheminDuGroupe(scene: Scene, de: Pt, party: readonly Combatant[], cat: Catalogue): PathOpts {
+  const mouvement = mouvementDuGroupe(party, cat), swim = solsDuGroupe(scene, de, party, cat);
+  // À chacun son élément : l'eau coûte à celui qui y nage. LDB 09 l.374 ; CRB 032 l.47
+  const nage = eauxOuvertes([], cat);
   return {
-    ...(swim ? { swim } : {}),
+    ...(swim ? { swim, ...(nage ? { nage } : {}) } : {}),
     blocked: new Set(), jump: porteesDuSaut(mouvement, echelleDe(scene), cat).max,
     sautPermis: (de, vers) => planJump(scene, de, vers, mouvement, 0, cat).kind !== 'none',
   };
@@ -169,7 +176,7 @@ const cheminsParScene = memoByRefDeps<Scene, CheminsDepuis>();
  */
 export function cheminsDuGroupe(scene: Scene, partyPos: Pt, party: readonly Combatant[], cat: Catalogue = catalogueDuProcessus()): CheminsDepuis {
   const mouvement = mouvementDuGroupe(party, cat);
-  const opts = optionsDeCheminDuGroupe(scene, party, cat);
+  const opts = optionsDeCheminDuGroupe(scene, partyPos, party, cat);
   return cheminsParScene(scene, [partyPos.x, partyPos.y, partyPos.z, mouvement, [...opts.swim ?? []].sort().join(), cat], () => {
     const { libre, reussi, max } = porteesDuSaut(mouvement, sceneMetresPerTile(scene), cat);
     const paliers = [...new Set([0, ...[libre, reussi, max].filter((cases) => cases > 1)])];
@@ -258,36 +265,6 @@ export function exploreMovePlan(
     && candidate.to.y === tile.y
     && (candidate.to.z ?? 0) === (tile.z ?? 0));
   return { dest, path, ...(portal ? { portalId: portal.id } : {}) };
-}
-
-/** Seuil d'alignement écran sous lequel un voisin n'est PLUS considéré comme
- *  « dans le sens poussé » (#792). En iso, la case voisine IDÉALE d'un cardinal (pas diagonal de
- *  grille) colle à ~0.89–1.0 ; les repêchages hors-axe (pas simple-axe de grille, quasi-perpendiculaires
- *  en vertical du fait du ratio 2:1 TW/TH) tombent à ~0.45 — c'est ce rabattement trompeur qui
- *  provoquait le zigzag/oscillation silencieux au clavier. 0.6 sépare les deux paliers mesurés
- *  (clusters 0.4472 et 0.8944 en losange iso par défaut) sans jamais mordre sur
- *  la 8-connectivité en champ libre (le voisin idéal de chaque cardinal reste toujours ≥ 0.89).
- */
-const ALIGN_MIN = 0.6;
-
-/** Case d'ARRIVÉE d'un PAS clavier en exploration : la surface voisine CONNECTÉE (`pasAutour` —
- *  même connectivité que le BFS : `flat`/`ramp`, arête non murée, z auto-dérivé) qui colle le mieux à la
- *  direction ÉCRAN poussée. L'`alignement` d'un voisin (normalisé, >0 ⇒ dans le sens poussé) est la
- *  projection d'écran de l'appelant (`stepPartyDir` : `screenStepDot`, partagée avec le curseur de
- *  combat). Gère rampes/tabliers sans aucune ambiguïté de z. Bloqué (`null`) si aucune surface voisine
- *  n'est SUFFISAMMENT alignée (seuil `ALIGN_MIN`) sur la direction poussée — on ne rabat plus vers un
- *  voisin fortement latéral (source du zigzag/oscillation #792). PUR. */
-export function exploreStepDest(scene: Scene, from: Pt, alignement: (voisin: Pt) => number, cat: Catalogue = catalogueDuProcessus()): Pt | null {
-  let best: Pt | null = null;
-  let bestDot = 0; // strictement positif : sinon aucune surface voisine ne part dans ce sens écran
-  for (const n of pasAutour(scene, from, cat)) {
-    const dot = alignement(n);
-    if (dot > bestDot) {
-      bestDot = dot;
-      best = n;
-    }
-  }
-  return bestDot >= ALIGN_MIN ? best : null;
 }
 
 /** Case d'ARRIVÉE d'un pas en vue SUBJECTIVE (POV) dans une direction MONDE `worldDir` (Dir8, ≠ écran :
