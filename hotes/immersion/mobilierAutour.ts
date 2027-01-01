@@ -26,7 +26,7 @@ export function meublerAutour(maisons: readonly MaisonDOffice[], decors: Pick<De
 }) {
   const index = indexDeBoites(maisons.map((m) => [m.boite, m] as const), CELLULE_M), meublees = new Set<MaisonDOffice>();
   const modeles = new Map<string, (MeubleCharge & { poses: readonly { decor: DecorPose; place: Matrix4 }[] }) | null>(), montres = new Set<string>(), flammes = bruler([]);
-  let dernier: Vector3 | undefined, coupe = 0, aRefaire = false, allumes: ReadonlyMap<MeubleDOffice, MeubleAllume> = new Map(), feux: readonly Feu[] = [];
+  let enTravaux: MaisonDOffice | undefined, dernier: Vector3 | undefined, coupe = 0, aRefaire = false, allumes: ReadonlyMap<MeubleDOffice, MeubleAllume> = new Map(), feux: readonly Feu[] = [];
   const modeleDe = (prop: string, vieilli: boolean) => {
     const cle = `${prop}|${vieilli}`;
     if (!modeles.has(cle)) {
@@ -59,17 +59,18 @@ export function meublerAutour(maisons: readonly MaisonDOffice[], decors: Pick<De
     feux: (): readonly Feu[] => feux,
     /** Montre les meubles à portée de l'œil, `dedansM` comme `suivreLaPortee`. */
     suivre(oeil: Vector3, dedansM = 0): void {
+      // Une image ne meuble qu'une pièce.
+      if (enTravaux) {
+        if (!enTravaux.avancer()) return changer();
+        meublees.add(enTravaux);
+        enTravaux = undefined;
+        aRefaire = true;
+      }
       if (dernier && !aRefaire && dedansM === coupe && oeil.distanceTo(dernier) < PAS_M) return;
       [dernier, coupe, aRefaire] = [oeil.clone(), dedansM, false];
       const portee = Math.max(PORTEE_M, dedansM), poses = new Map<string, Matrix4[]>(), brulent = new Map<MeubleDOffice, MeubleAllume>();
-      let meublee = false;
       for (const maison of new Set(autour({ x: oeil.x + origine.x, y: oeil.z + origine.z }, portee))) {
-        if (!meublees.has(maison)) {
-          // Une image ne meuble qu'une maison.
-          if (meublee) { aRefaire = true; continue; }
-          meublees.add(maison);
-          meublee = true;
-        }
+        if (!meublees.has(maison)) { enTravaux ??= maison; continue; }
         const altitude = altitudeDe(maison.emprise), vieilli = pauvre(maison.emprise);
         for (const m of maison.meubles()) {
           const ecart = Math.hypot(m.x - origine.x - oeil.x, m.sol + altitude - oeil.y, m.z - origine.z - oeil.z);
@@ -80,7 +81,7 @@ export function meublerAutour(maisons: readonly MaisonDOffice[], decors: Pick<De
           if (modele?.foyers.length) brulent.set(m, allume(m, modele, pose));
         }
       }
-      if (aRefaire) changer();
+      if (enTravaux) changer();
       const place = new Matrix4();
       for (const [cle, modele] of modeles) {
         const siennes = poses.get(cle) ?? [];
