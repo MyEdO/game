@@ -19,7 +19,8 @@
  *           cyclopéen fimir, VDM 97 folio 217, vs le Sort du Domaine de la Sorcellerie homonyme, LDB 49 l.64),
  *           telepathie (le Trait de créature, Lustria 62 folio 151, vs le Sort homonyme).
  *       • qualité↔sort : maudit (l'Atout d'objet porté par tout objet maudit, VDM 78 folio 170, vs le
- *           Sort du Domaine des Cieux homonyme, LDB 48 l.185, bouclier-magique (la capacité d'un bouclier, ADE II 21 l.389,
+ *           Sort du Domaine des Cieux homonyme, LDB 48 l.185, alarme-magique (la Particularité d'un grimoire, VDM 76 folio 166,
+ *           vs le Sort d'Arcane homonyme, HEPG 37 folio 82), bouclier-magique (la capacité d'un bouclier, ADE II 21 l.389,
  *           vs le Sort d'Arcane homonyme, LDB folio 243).
  *       • sort↔possession : un sort et l'objet homonyme (Carreau le sort vs le carreau) —
  *           broyeur-d-os, carreau, flechette, silence (l'arme de corps à corps « Silence » ZI folio 115 vs
@@ -86,7 +87,7 @@ const CATEGORIES: Record<string, { id: string }[]> = {
 
 /** Ensemble VOULU des ids partagés entre ≥ 2 catalogues (cf. familles documentées ci-dessus). */
 const KNOWN_CROSS = [
-  'aeskhaine', 'alambic', 'arme', 'barge-de-plaisance', 'beni', 'boeuf', 'bouclier-magique', 'bourse', 'brasero', 'broyeur-d-os', 'carreau', 'chaise', 'charrette', 'cheval', 'chien', 'chute', 'cochon', 'coffre',
+  'aeskhaine', 'alambic', 'alarme-magique', 'arme', 'barge-de-plaisance', 'beni', 'boeuf', 'bouclier-magique', 'bourse', 'brasero', 'broyeur-d-os', 'carreau', 'chaise', 'charrette', 'cheval', 'chien', 'chute', 'cochon', 'coffre',
   'cornes', 'corruption', 'effrayant', 'enclume-du-destin', 'epouvantail', 'escalade', 'etendard', 'etreinte-glaciale',
   'filet', 'flechette', 'frenesie', 'frisson-paralysant', 'fuite', 'girouette', 'grappin', 'haine', 'hamac', 'hurlement-de-la-bete-indomptable',
   'hurlement-fantomatique', 'infecte', 'langue-prehensile', 'magique', 'mal-de-mer', 'malveillance', 'marmite', 'maudit', 'mauvais-oeil',
