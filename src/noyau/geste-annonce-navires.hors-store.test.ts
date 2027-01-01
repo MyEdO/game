@@ -4,6 +4,7 @@
  * peut tenter faute de barreur se dit par son refus. MDG 61 l.13, MDG 66 l.23-43 ; MDG 39 l.36-38 ; MSRC 28 l.25, MSRC 31 l.11,
  * MSRC 31 l.19 ; LDB 09 l.30
  */
+import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { documentDeCritiques } from '../engine/shipCritical.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -39,13 +40,13 @@ const effet = { arriere: {}, cote: {}, contraire: { pourcentage: -25, risqueDeGr
 const catalogue = catalogueDeTest({
   ...NAVIGATION_DE_TEST,
   'reglesOptionnelles.json': REGLES_DES_FLUX,
-  'skills.json': [{ id: 'ramer', type: 'skills', label: 'Ramer', characteristic: 'force', acces: 'base', source: SOURCE }],
+  'skills.json': [{ id: 'perception', type: 'skills', label: 'Perception', characteristic: 'initiative', acces: 'base', source: SOURCE }, { id: 'ramer', type: 'skills', label: 'Ramer', characteristic: 'force', acces: 'base', source: SOURCE }],
   'vehicles.json': [
     { ...vehiculeDuLivreDeTest(NAVIRE), manoeuvre: 0, ship: { crew: 2, longueurM: 10, capacity: 100, traits: [] }, propulsions: [{ propulsion: { id: 'avirons' }, m: 3, crew: 2 }] },
     { ...vehiculeDuLivreDeTest(BARQUE), hull: { char: { endurance: 1, B: 1 }, bodyShape: 'vehicule', footprint: 1 }, voies: [{ voie: { id: 'fluvial' } }],
       manoeuvre: 0, ship: { crew: 1, longueurM: 5, capacity: 10, traits: [] }, propulsions: [{ propulsion: { id: 'avirons' }, m: 3, crew: 1 }, { propulsion: { id: 'voile' }, m: 3, crew: 1 }] },
   ],
-  'stakes.json': ['fleuve-navigation', 'fleuve-peril-detection', 'fleuve-preserver-greement'].map((id) => ({ id, type: 'stakes' as const, cascade: 'voyage' as const, label: id, template: 'Enjeu de fixture.', form: 'descripteur' as const, source: SOURCE })),
+  'stakes.json': ['fleuve-navigation', 'fleuve-peril-detection', 'fleuve-ecueil-evitement', 'fleuve-preserver-greement'].map((id) => ({ id, type: 'stakes' as const, cascade: 'voyage' as const, label: id, template: 'Enjeu de fixture.', form: 'descripteur' as const, source: SOURCE })),
   'etats.json': [{ id: 'hors-de-controle', type: 'etats', label: 'Hors de contrôle (fixture)', marqueCouleur: '#6a6a90', source: SOURCE }],
   'sea-shanties.json': [{ id: CHANSON, type: 'sea-shanties', label: 'Chanson (fixture)', desc: 'Chanson de fixture.', source: SOURCE }],
   'river-navigation.json': {
@@ -58,7 +59,7 @@ const catalogue = catalogueDeTest({
     ] },
     windTickThreshold: 1, windTicksPerDay: 4,
     driftPctOfSpeed: 25, driftNavPenalty: -10, navBaseDifficulty: 'intermediaire', tackDifficulty: 'accessible',
-    savoirVoiesFluvialesDR: 1, barreurSansVoile: { difficulty: 'intermediaire', echecPct: -20, echecSpectaculaire: { maxDR: -6, pct: -50 }, source: SOURCE }, surcharge: { pctPlafond: 150, seuilInclus: true, paliers: [], source: SOURCE }, capsize: { removeSailDifficulty: 'accessible', rightDifficulty: 'accessible', rightCumulativePenalty: -5, failCritLocation: { id: 'greement' }, source: SOURCE },
+    savoirVoiesFluvialesDR: 1, barreurSansVoile: { difficulty: 'intermediaire', echecPct: -20, echecSpectaculaire: { maxDR: -6, pct: -50 }, source: SOURCE }, nautonier: { petitBateau: { longueurAuPlus: 15, sous: 72 }, grandBateau: { sous: 720 }, imposteur: { chance: 0, table: { id: 'audience' }, value: 1 }, source: SOURCE, maison: 'Prix de la fixture' }, surcharge: { pctPlafond: 150, seuilInclus: true, paliers: [], source: SOURCE }, capsize: { removeSailDifficulty: 'accessible', rightDifficulty: 'accessible', rightCumulativePenalty: -5, failCritLocation: { id: 'greement' }, source: SOURCE },
     horsDeControle: { navPenalty: -20, source: SOURCE }, echouage: { hullDamage: 12, source: SOURCE },
     permanentRepairCarpenterPenalty: 0, permanentRepairGoldPerDamage: 1, permanentRepairWounds: tirage, permanentRepairHours: tirage,
     temporaryRepair: { woundsPerRepair: tirage, enduranceDifficulty: 'accessible', failDamage: tirage, source: SOURCE, maison: 'Durée de la fixture' },
@@ -165,14 +166,21 @@ describe('le fleuve sans barreur : les Tests non tentés se disent par leur refu
     ] });
   });
 
-  it('un péril à détecter, un barreur du groupe : son Test d’Agilité s’ouvre à la porte, la coque attend son issue (MSRC 31 l.19)', () => {
+  it('un péril à détecter, un barreur du groupe : un nautonier s’offre, puis, refusé, sa Perception et son Agilité, la coque attend leur issue (MSRC 31 l.17-19)', () => {
     surLaBarque('calme', 'arriere');
     const s = marin('s', 'Griet');
     banc.setState(({ travelPlan }) => ({ party: [s], travelPlan: { ...travelPlan, river: { ...travelPlan!.river, day: { timonier: s.id } } } as unknown as TravelPlan }));
-    const step = { id: 'river-peril-0', kind: 'fleuveTestDePeril' as const, label: fixtureText('Péril'), meta: { perilId: ROCHERS, chancePct: 100 } };
-    const issue = appliquerEnChaine(g, banc.setState, step as never, deMin);
-    expect(issue).toMatchObject({ applique: [], ouvertes: [{ kind: 'fleuveDetectionDePeril', actorId: s.id, teste: { characteristic: 'agilite' }, meta: { perilId: ROCHERS } }] });
+    const jouer = (step: unknown) => appliquerEnChaine(g, banc.setState, step as never, deMin);
+    const rate = { roll: 99, target: 30, sl: drFixe(-6), success: verdictFixe(false) };
+    const offre = jouer({ id: 'river-peril-0', kind: 'fleuveTestDePeril' as const, label: fixtureText('Péril'), meta: { perilId: ROCHERS, chancePct: 100 } });
+    expect(offre).toMatchObject({ applique: [], ouvertes: [{ kind: 'fleuveNautonier', actorId: s.id, meta: { perilId: ROCHERS } }] });
+    const reperage = jouer({ ...offre.ouvertes[0], chosen: 'seul' });
+    expect(reperage).toMatchObject({ applique: [], ouvertes: [{ kind: 'fleuveDetectionDePeril', actorId: s.id, teste: { skill: { id: 'perception' } }, meta: { perilId: ROCHERS } }] });
+    const evitement = jouer({ ...reperage.ouvertes[0], result: rate });
+    expect(evitement).toMatchObject({ applique: [], ouvertes: [{ kind: 'fleuveEvitementDEcueil', actorId: s.id, teste: { characteristic: 'agilite' }, meta: { perilId: ROCHERS } }] });
     expect(g().travelPlan!.vehicle!.wounds.current).toBe(30);
+    jouer({ ...evitement.ouvertes[0], result: rate });
+    expect(g().travelPlan!.vehicle!.wounds.current).toBe(29);
   });
 
   it('le barrage sans débris à dégager, déblayé à la main : le geste du groupe, nommé par son entrée de Codex (MSRC 31 l.11)', () => {

@@ -187,9 +187,9 @@ export type NomDOpDesHerosVises = (typeof OPS_DES_HEROS_VISES)[number];
 export const estNomDOpDesHerosVises = (op: string): boolean => (OPS_DES_HEROS_VISES as readonly string[]).includes(op);
 export const seJoueSurLesHerosVises = (o: GameOp): boolean => estNomDOpDesHerosVises(o.op);
 /** Les ops du TRAJET en cours jouées une fois pour le groupe : la Météo du prochain jet, l'événement dû, le nombre d'Étapes, les vivres gâtés,
- *  l'Activité de voyage supplémentaire, l'embuscade de la route, la poursuite, l'Intégrité du lieu, le péril du bateau, le jour de retard, la bête malade, la suite de la victoire, le Test étendu, la porte à enfoncer, la bête à céder et la monture en fuite, retrouvée ou
+ *  l'Activité de voyage supplémentaire, l'embuscade de la route, la poursuite, l'Intégrité du lieu, le péril du bateau, la cargaison cédée, le jour de retard, la bête malade, la suite de la victoire, le Test étendu, la porte à enfoncer, la bête à céder et la monture en fuite, retrouvée ou
  *  perdue. EDOC 050 l.9, EDOC 054 l.16, l.48, l.51, l.54 ; LDB 51 l.215 ; Lustria 83 l.119 ; LSS 35 l.65, l.77 ; SYL 09 l.137-139 ; DSLF 114 l.7-75 ; DSLF 118 l.48 */
-const OPS_DU_TRAJET_DU_GROUPE = ['meteoDuProchainJet', 'evenementDu', 'etapes', 'vivresGates', 'activiteDeVoyageSupplementaire', 'embuscadeDeRoute', 'poursuiteDeRoute', 'perilDuLieu', 'perilDuBateau', 'jourDeRetard', 'montureEnFuite', 'maladieDeBete', 'aLaVictoireEnRoute', 'testEtenduDeChacun', 'testEtenduEnRoute', 'enfoncerEnRoute', 'cederUneBete', 'montureRetrouvee', 'monturePerdue'] as const satisfies readonly GameOp['op'][];
+const OPS_DU_TRAJET_DU_GROUPE = ['meteoDuProchainJet', 'evenementDu', 'etapes', 'vivresGates', 'activiteDeVoyageSupplementaire', 'embuscadeDeRoute', 'poursuiteDeRoute', 'perilDuLieu', 'perilDuBateau', 'cederLaCargaison', 'jourDeRetard', 'montureEnFuite', 'maladieDeBete', 'aLaVictoireEnRoute', 'testEtenduDeChacun', 'testEtenduEnRoute', 'enfoncerEnRoute', 'cederUneBete', 'montureRetrouvee', 'monturePerdue'] as const satisfies readonly GameOp['op'][];
 /** Les ops du TRAJET en cours, jouées sans référent par `jouerLesOpsDuMonde` (`noyau/opsDuMonde.ts`), qui
  *  déclare le refus et le geste de chacune. */
 const OPS_DU_TRAJET = [...OPS_DU_TRAJET_DU_GROUPE, ...OPS_DU_TRAJET_DES_HEROS] as const satisfies readonly GameOp['op'][];

@@ -839,6 +839,23 @@
     "type": "stakes",
     "label": "Détection d’un péril",
     "cascade": "voyage",
+    "template": "Échec : l’écueil vu trop tard, un Test d’Agilité l’évite encore.",
+    "form": "descripteur",
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 31,
+      "note": "MSRC 31 l.19"
+    },
+    "rule": {
+      "id": "navigation-rochers",
+      "type": "regle"
+    }
+  },
+  {
+    "id": "fleuve-ecueil-evitement",
+    "type": "stakes",
+    "label": "Évitement d’un écueil",
+    "cascade": "voyage",
     "template": "Échec : {damage} Dégâts à la coque.",
     "form": "descripteur",
     "source": {
@@ -8295,6 +8312,40 @@
       "book": "mort-sur-le-reik-compagnon",
       "page": 59,
       "note": "MSRC 37 l.269-277"
+    }
+  },
+  {
+    "id": "etape-rencontre-faux-nautonier",
+    "type": "stakes",
+    "label": "Le faux nautonier",
+    "cascade": "voyage",
+    "template": "Échec : le bateau suit le nautonier.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 79,
+      "note": "MSRC 42 l.19-21"
+    }
+  },
+  {
+    "id": "etape-rencontre-balises-deplacees",
+    "type": "stakes",
+    "label": "Des balises sur l’eau",
+    "cascade": "voyage",
+    "template": "Échec : le bateau suit les balises.",
+    "form": "descripteur",
+    "rule": {
+      "id": "rencontres-de-voyage",
+      "type": "regle"
+    },
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 79,
+      "note": "MSRC 42 l.9-13"
     }
   },
   {

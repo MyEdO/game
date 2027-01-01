@@ -411,10 +411,10 @@ describe('fleuve — réparation temporaire d’une coque percée (MSRC 30 l.11-
     expect(testsDeReparation(sans?.insert ?? [])).toEqual([]);
   });
 
-  /** La détection ratée des rochers, chaque dé à sa face la plus basse : la coque heurtée s'ouvre. */
+  /** L'évitement raté des rochers, chaque dé à sa face la plus basse : la coque heurtée s'ouvre. */
   const percer = () => {
     set({ pendingCascade: null });
-    const { etapes } = appliquerEnChaine(get, set, etapeJouee('fleuveDetectionDePeril', { result: { roll: 99, target: 40, sl: drFixe(-5), success: verdictFixe(false) }, meta: { perilId: 'rochers' } }), deMin);
+    const { etapes } = appliquerEnChaine(get, set, etapeJouee('fleuveEvitementDEcueil', { result: { roll: 99, target: 40, sl: drFixe(-5), success: verdictFixe(false) }, meta: { perilId: 'rochers' } }), deMin);
     return [...etapes, ...(get().pendingCascade?.participants ?? [])];
   };
 

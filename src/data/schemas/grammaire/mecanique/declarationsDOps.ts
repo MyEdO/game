@@ -1537,8 +1537,15 @@ export const DECLARATIONS_D_OPS = {
    *  LSS 35 l.65 ; LSS 38 l.98-118 */
   perilDuLieu: nommerChamps(z.strictObject({ op: z.literal('perilDuLieu'), acte: acteDeRisqueSchema, plus: z.number().int().min(1).optional() }),
     { op: { label: "opération" }, acte: { label: "acte" }, plus: { label: "score ajouté" } }),
-  /** Le bateau de la descente en cours subit ce péril, survenu. SYL 09 l.137-139 */
-  perilDuBateau: nommerChamps(z.strictObject({ op: z.literal('perilDuBateau'), peril: ref('riverPeril') }), { op: { label: "opération" }, peril: { label: "péril", texte: { regime: "technique" } } }),
+  /** Le bateau de la descente en cours affronte le péril `peril`, survenu ; sans lui, l'écueil où menait le faux nautonier du jour
+   *  (`RiverDayContext.ecueil`). `abord` : derrière un faux nautonier, sans nautonier, ou jeté sur l'écueil. SYL 09 l.137-139 ; MSRC 42 l.9-21 */
+  perilDuBateau: nommerChamps(z.strictObject({
+    op: z.literal('perilDuBateau'), peril: ref('riverPeril').optional(),
+    abord: enumNomme({ imposteur: 'Derrière un faux nautonier', sansNautonier: 'Sans nautonier', heurte: 'Jeté sur l’écueil' }).optional(),
+  }).refine((o) => o.peril !== undefined || (o.abord !== undefined && o.abord !== 'imposteur'), { message: 'Sans péril, l’abord dit ce que devient l’écueil du jour' }),
+  { op: { label: "opération" }, peril: { label: "péril", hint: "Vide : l’écueil où menait le faux nautonier du jour", texte: { regime: "technique" } }, abord: { label: "abord" } }),
+  /** Le groupe abandonne toute sa cargaison, sur chacun de ses porteurs (`abandonnerLaCargaison`, `noyau/carriers.ts`). MSRC 42 l.15 */
+  cederLaCargaison: nommerChamps(z.strictObject({ op: z.literal('cederLaCargaison') }), { op: { label: "opération" } }),
   /** Le trajet en cours prend un jour de retard, ou `heures` : sur terre, l'horloge, l'Exposition et la contagion de ce temps
    *  de route ; sur le fleuve, des heures de la journée. LDB 51 l.215 ; MSRC 25 l.39 */
   jourDeRetard: nommerChamps(z.strictObject({ op: z.literal('jourDeRetard'), heures: z.number().int().min(1).optional() }), { op: { label: "opération" }, heures: { label: "heures perdues", hint: "Absentes : un jour entier" } }),

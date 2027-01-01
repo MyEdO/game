@@ -58,7 +58,8 @@ import { contenanceDuNavire } from '../engine/navalTraits';
 import { natureIllicite } from '../engine/contrebande';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { campOf } from '../engine/relations';
-import type { EntreeDuJournal, SourceDuFait, RaisonDuRefus } from '../engine/journal';
+import { entreeDeSansObjet, type EntreeDuJournal, type SourceDuFait, type RaisonDuRefus } from '../engine/journal';
+import { t } from '../i18n';
 import { navireVise } from './navireOps';
 import { effectifNominal } from './shipCrew';
 import { shipboardSouls } from './registresDuBord';
@@ -449,6 +450,17 @@ export function statuerSurLesLotsIllicites(get: Get, set: Set, o: Extract<GameOp
     const { cible } = cibleDuPorteur(s, p.porteurId);
     return [entreeDeFait(cible, { genre: 'effet', cible: cible.id, camp: campOf(cible), op: o, valeur: 1 }, source)];
   });
+}
+
+/** Le groupe abandonne toute la cargaison de ses porteurs de vrac, navire compris, chaque perte dite en fait de chargement ; sans
+ *  cargaison, le journal le dit. MSRC 42 l.15 */
+export function abandonnerLaCargaison(get: Get, set: Set, source: SourceDuFait | undefined): EntreeDuJournal[] {
+  const s = get();
+  const { patch, pertes } = reecrireLesCargaisons(s, bulkCarriers(s, catalogueDu(s)), (lots) =>
+    (lots.length ? { lots: [], pertes: lots.map(({ cargoId, enc }) => ({ cargoId, enc })) } : null));
+  if (!pertes.length) return [entreeDeSansObjet(t('store.leConvoi'), { motif: 'pillageSansCargaison' })];
+  set(patch);
+  return pertes.flatMap((p) => faitsDeCargaison(s, p.porteurId, p.pertes.map((l) => ({ ...l, enc: -l.enc })), p.reste, source));
 }
 
 /** Les lots du groupe, sur chacun de ses porteurs de vrac, sont passés au lieu `lieu` (`CargoLot.passe`). MyEdO/game#7473 */

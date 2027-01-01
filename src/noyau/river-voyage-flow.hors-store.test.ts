@@ -116,10 +116,10 @@ const savoirFluvial = (dr: number) => ({ label: refLabel('skills', { id: 'savoir
 
 const launch = (...trajet: TrajetDuBanc) => mettreAQuai(banc, ...trajet);
 
-/** La Détection ratée du péril `eaux-peu-profondes` par le premier héros : rend ce qui s'ensuit, dés du monde au plus bas. MSRC 31 l.25-27 */
-function rateLaDetection(): ReturnType<typeof appliquerEnChaine> {
+/** L'Évitement raté du péril `eaux-peu-profondes` par le premier héros : rend ce qui s'ensuit, dés du monde au plus bas. MSRC 31 l.25-27 */
+function rateLEvitement(): ReturnType<typeof appliquerEnChaine> {
   const detect = {
-    id: 'river-peril-0', kind: 'fleuveDetectionDePeril' as const, actorId: get().party[0].id, icon: 'nautique/louvoyage' as const, label: fixtureText('Détection'),
+    id: 'river-peril-0', kind: 'fleuveEvitementDEcueil' as const, actorId: get().party[0].id, icon: 'nautique/louvoyage' as const, label: fixtureText('Évitement'),
     result: { roll: 99, target: 30, sl: drFixe(-6), success: verdictFixe(false) }, meta: { perilId: 'eaux-peu-profondes' },
   };
   return appliquerEnChaine(get, set, detect, deMin);
@@ -733,7 +733,7 @@ it('l’évitement et les Dégâts d’échouage suivent le catalogue de la mêm
     const apresCollision = avant - (variante ? 3 * (6 - BE_DE_LA_BARGE) : 2 * (10 - BE_DE_LA_BARGE));
     expect(coque()).toBe(apresCollision);
     const echouage = (variante ? 7 : 12) - BE_DE_LA_BARGE;
-    expect(rateLaDetection().applique).toContainEqual(expect.objectContaining({
+    expect(rateLEvitement().applique).toContainEqual(expect.objectContaining({
       sorte: 'fait', source: { libelle: t('fleuve.sourceEchouage') }, fait: expect.objectContaining({ genre: 'blessures', valeur: -echouage }),
     }));
     expect(coque()).toBe(apresCollision - echouage);
@@ -859,7 +859,7 @@ describe('renflouage à l\'échouage (MSRC 29 l.55) — l\'Enc de la CARGAISON e
     ];
     set({ possessions, travelPlan: plan, journal: [] });
     seedBattleRng(7);
-    const issue = rateLaDetection();
+    const issue = rateLEvitement();
     return { applique: issue.applique, renflouage: issue.ouvertes.find((st) => st.kind === 'fleuveEchouageForce') };
   }
   /** Le malus de renflouage de l'Encombrement `enc` (bateau et cargaison). MSRC 29 l.55 */
@@ -2111,7 +2111,7 @@ describe('États du bateau fluvial : la coque du trajet en porte la seule vérit
     set({ party: get().party.map((h) => ({ ...h, aiControlled: true })), vessel: { uid: 'navire-1', vehicleId: 'barge-fluviale', jauges: moralDeTest(), cargo: lots } });
     seedBattleRng(8);
     const detect = {
-      id: 'river-peril-0', kind: 'fleuveDetectionDePeril' as const, actorId: get().party[0].id, icon: 'nautique/louvoyage' as const, label: fixtureText('Détection'),
+      id: 'river-peril-0', kind: 'fleuveEvitementDEcueil' as const, actorId: get().party[0].id, icon: 'nautique/louvoyage' as const, label: fixtureText('Évitement'),
       result: rate, meta: { perilId: 'rochers' },
     };
     const { applique } = appliquerEnChaine(get, set, detect, deMin);
