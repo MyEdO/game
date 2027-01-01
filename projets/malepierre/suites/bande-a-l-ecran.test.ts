@@ -5,12 +5,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { idsDeTest } from '../../../src/engine/idsDeTest.testkit';
 import { itemFromTrappingById } from '../../../src/engine/items/gabarit';
 import { campEnVue, mondeEnVue, type SaveGame } from '../../../src/noyau';
+import { mondeReduit } from '../../../src/noyau/bandesDeJoueurs.testkit';
 import { stockageEnMemoire } from '../../../src/lib/stockage.testkit';
 import type { Stockage } from '../../../src/lib/stockage';
 import { AUTO_SLOT, ecrireLaSauvegarde, lireLaSauvegarde } from '../../../src/hote/sauvegardes';
 import { sousLaCadence } from '../../../src/hote/cadence.testkit';
 import { AUX_ORDRES, EN_SCENE, menerALaScene, pageDeLaFaction } from '../../../hotes/pions/joueurDeCampagne.testkit';
 import { poserLEcranDeJsdom } from '../../../hotes/pions/ecranDeJsdom.testkit';
+import { ESHIN, IA_EN_LIGNE } from './bandes.testkit';
 import { RESUMEE } from './resumee.testkit';
 
 const JOUEUR = { ...RESUMEE.jeu, id: `${RESUMEE.jeu.id}-joueur` };
@@ -40,6 +42,8 @@ function retouchee(p: Page, changer: (save: SaveGame) => void): Page {
   ecrireLaSauvegarde(stockage, JOUEUR, AUTO_SLOT, save);
   return ouvrirLaPage(stockage);
 }
+/** Réduit à la bande du clan Eshin (`mondeReduit`) le monde de la sauvegarde `data`, où une semaine se joue. */
+const reduire = (data: SaveGame['data']) => void Object.assign(data, mondeReduit(data, { factions: [ESHIN], ...IA_EN_LIGNE }));
 /** Passe la semaine au camp. */
 function resterAuCamp(p: Page): void {
   presser('r');
@@ -53,7 +57,7 @@ describe('les décisions de la bande à l’écran (MyEdO/game#7875)', () => {
   afterEach(() => { vi.useRealTimers(); });
 
   it('la page de la bande dit le rang de chacun, en nomme un lieutenant et le lui retire ; au chef, elle n’offre ni l’un ni l’autre', () => {
-    const p = enVille();
+    const p = retouchee(enVille(), ({ data }) => reduire(data));
     const [chef, second] = p.gardee()!.party.map((h) => h.id);
     const RETIRER = '.gs-compagnie [data-jeu*="retirerLeLieutenant"]', NOMMER = '.gs-compagnie [data-jeu*="designerLeLieutenant"]';
     p.clic(`${EN_SCENE} [data-ouvrir="compagnie"]`);
@@ -225,7 +229,10 @@ describe('les décisions de la bande à l’écran (MyEdO/game#7875)', () => {
 
   it('sur la cité, le lieu où se voit une bande offre de la suivre : l’ordre joue la semaine, et la bande rentre (MyEdO/game#7875)', () => {
     const camp = enVille(), voisin = campEnVue(camp.gardee()!)!.lieux.find((l) => l.gestes.some((g) => g.ordre === 'sortir' && g.refus === null))!.id;
-    const p = retouchee(camp, ({ data }) => { data.compagnies = data.compagnies.map((c) => (c.faction === 'repurgateurs' ? { ...c, position: { lieu: voisin } } : c)); });
+    const p = retouchee(camp, ({ data }) => {
+      reduire(data);
+      data.compagnies = data.compagnies.map((c) => (c.faction === IA_EN_LIGNE.rivale ? { ...c, position: { lieu: voisin }, reserve: c.reserve.slice(0, 1) } : c));
+    });
     const proie = mondeEnVue(p.gardee()!)!.compagnies.find((c) => c.faction?.id === 'repurgateurs')!;
     expect(proie.piste).toMatchObject({ refus: null });
     const { compagnieDuGroupe: groupe, tourDeCampagne } = p.gardee()!;

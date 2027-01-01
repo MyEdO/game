@@ -1,12 +1,12 @@
 /**
  * LE SERVEUR MCP DE L'HÔTE TEXTE (#2898 lot D), en sous-processus, par le client du SDK : le lanceur
  * (`scripts/hote-texte.mjs`) annonce ses trois outils et ses instructions, joue une suite de gestes sur le combat d'arène
- * committé (`combat-dome.jsonl`) et l'écrit au fichier ; un second serveur, sur la même partie, se voit refuser la main
- * tant que le premier la tient, puis rejoue le fichier et rend la même vue. Un argument hors schéma est une erreur
+ * committé (`combat-dome.jsonl`) et l'écrit au fichier ; une partie qu'un autre processus tient lui est refusée, et s'ouvre une fois
+ * rendue ; la sienne, qu'il tient à son nom, rejouée de son fichier, rend la même vue, et se rend à sa fermeture. Un argument hors schéma est une erreur
  * d'outil, nommée. stdout ne porte que le protocole : le client échoue sur toute autre ligne.
  */
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
-import { copyFileSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -34,35 +34,41 @@ beforeAll(() => {
 afterAll(() => rmSync(dossier, { recursive: true, force: true }));
 
 describe('le serveur MCP de l’hôte texte', () => {
-  it('trois outils ; une suite de gestes s’écrit ; un second serveur attend la main, puis rejoue la même vue', { timeout: 240_000 }, async () => {
-    const [premier, second] = await Promise.all([serveur(), serveur()]);
+  it('trois outils ; une suite de gestes s’écrit ; une partie tenue par un autre processus attend la main ; son fichier rejoué rend la même vue', { timeout: 240_000 }, async () => {
+    const [partie, rejouee] = ['combat', 'rejouee'].map((nom) => ({ fichier: join(dossier, `${nom}.jsonl`), verrou: join(dossier, `${nom}.verrou`) }));
+    const client = await serveur();
     try {
-      expect((await premier.listTools()).tools.map((t) => t.name).sort()).toEqual(['jouer', 'lire', 'nouvelle']);
-      expect(premier.getInstructions()).toMatch(/\.hote-texte\/<nom>\.jsonl/);
+      expect((await client.listTools()).tools.map((t) => t.name).sort()).toEqual(['jouer', 'lire', 'nouvelle']);
+      expect(client.getInstructions()).toMatch(/\.hote-texte\/<nom>\.jsonl/);
 
-      const lignes = readFileSync(join(dossier, 'combat.jsonl'), 'utf8').trimEnd().split('\n').length;
-      const visee = await appeler(premier, 'jouer', { partie: 'combat', gestes: [{ verbe: 'armerLIntention', args: ['mouvement'] }] });
+      const lignes = readFileSync(partie.fichier, 'utf8').trimEnd().split('\n').length;
+      const visee = await appeler(client, 'jouer', { partie: 'combat', gestes: [{ verbe: 'armerLIntention', args: ['mouvement'] }] });
       expect(visee.isError, visee.content[0].text).toBeFalsy();
-      expect(readFileSync(join(dossier, 'combat.jsonl'), 'utf8').trimEnd().split('\n'), 'l’intention appliquée n’est pas écrite').toHaveLength(lignes + 1);
+      expect(readFileSync(partie.fichier, 'utf8').trimEnd().split('\n'), 'l’intention appliquée n’est pas écrite').toHaveLength(lignes + 1);
+      const { pid } = JSON.parse(readFileSync(partie.verrou, 'utf8')) as { pid: number };
+      expect([pid > 0, pid === process.pid], 'le serveur la tient à son nom').toEqual([true, false]);
 
-      const horsSchema = await appeler(premier, 'jouer', { partie: 'combat', gestes: [{ verbe: 'jetLancer', cible: 'x' }] });
+      const horsSchema = await appeler(client, 'jouer', { partie: 'combat', gestes: [{ verbe: 'jetLancer', cible: 'x' }] });
       expect(horsSchema.isError).toBe(true);
       expect(horsSchema.content[0].text).toMatch(/Input validation error/);
+      const jouee = await appeler(client, 'lire', { quoi: 'vue' });
 
-      const tenue = await appeler(second, 'lire', { quoi: 'vue', partie: 'combat' });
+      copyFileSync(partie.fichier, rejouee.fichier);
+      writeFileSync(rejouee.verrou, JSON.stringify({ pid: process.pid, date: new Date().toISOString() }));
+      const tenue = await appeler(client, 'lire', { quoi: 'vue', partie: 'rejouee' });
       expect(tenue.isError).toBe(true);
-      expect(tenue.content[0].text).toMatch(/^erreur permission : la partie combat est tenue par le processus \d+/);
-      const vuePremier = await appeler(premier, 'lire', { quoi: 'vue' });
-      await premier.close();
-      const vue = await appeler(second, 'lire', { quoi: 'vue', partie: 'combat' });
+      expect(tenue.content[0].text).toContain(`erreur permission : la partie rejouee est tenue par le processus ${process.pid}`);
+      rmSync(rejouee.verrou);
+      const vue = await appeler(client, 'lire', { quoi: 'vue', partie: 'rejouee' });
       expect(vue.isError, vue.content[0].text).toBeFalsy();
-      expect(vue.content[0].text, 'deux rejeux, deux vues').toBe(vuePremier.content[0].text);
+      expect(vue.content[0].text, 'deux rejeux, deux vues').toBe(jouee.content[0].text);
       expect(vue.structuredContent, 'le texte seul porte la réponse').toBeUndefined();
-      expect(vue.content[0].text, 'le second serveur ne voit pas l’intention armée').toMatch(/intention armée : mouvement/);
+      expect(vue.content[0].text, 'le fichier ne garde pas l’intention armée').toMatch(/intention armée : mouvement/);
       // Les tours de l'IA du Round 1 ne se jouent que par la reprise des jetons : sans elle, aucun Round 2.
       expect(vue.content[0].text, 'les jetons ne sont pas repris : le combat n’a pas avancé').toMatch(/^R2 /);
     } finally {
-      await Promise.all([premier.close(), second.close()]);
+      await client.close();
     }
+    expect([partie, rejouee].map(({ verrou }) => existsSync(verrou)), 'fermé, il rend la main').toEqual([false, false]);
   });
 });

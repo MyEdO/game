@@ -23,12 +23,12 @@ import { ordresDuSiege, siegesEnAttente } from '../../../src/noyau/tourDeCampagn
 import { type OrdreDeCampagne } from '../../../src/noyau/tourDeCampagne/etat';
 import { composerLeJeu } from '../../../src/hote/catalogue';
 import { sousLaCadence } from '../../../src/hote/cadence.testkit';
-import { combatParReprise, jouerLeCombat } from '../../../src/hote/combat';
+import { jouerLeCombat } from '../../../src/hote/combat';
 import { auSiege } from '../../../src/hote/geste.testkit';
 import type { PartieDeLHote } from '../../../src/hote/jouerLeJeu';
 import { lierAuChef } from '../../../src/hote/joueurDeCampagne';
 import { rouvrirLaSauvegarde, type PartieAuGroupe } from '../../../src/hote/partie';
-import { choisirSansJoueur, jouerLesGestesAttendus } from '../../../src/hote/rencontre';
+import { choisirSansJoueur, jouerLesGestesAttendus, rencontreParReprise } from '../../../src/hote/rencontre';
 import { jouerLeTourDeCampagne, ouvrirLaRencontre, rendreLeRapport } from '../../../src/hote/tour';
 import { REGLAGES } from '../contenu';
 import { COMPOSITION, type Bande } from '../livre';
@@ -401,8 +401,9 @@ describe('ce qu’une bande invitée fait en semaine ne change aucune clé qu’
   }, 240_000);
 });
 
-/** Un scénario par situation d'un lieu : tenu, libre, chemin ; `bataille-entre-joueurs` les joue tous. */
-const UN_PAR_SITUATION = ['defense-du-butin', 'prospection', 'combat-de-rue'];
+const EVENEMENTS = REGLAGES.tour.evenementsDeBataille!.liste;
+/** Un scénario par situation d'un lieu : tenu, libre, chemin ; `bataille-entre-joueurs` les joue tous. Au lieu libre, des créatures viennent se battre. */
+const UN_PAR_SITUATION = [['defense-du-butin'], ['prospection', EVENEMENTS.find((e) => JSON.stringify(e.flow).includes('"summon"'))!], ['combat-de-rue']] as const;
 
 describe('les scénarios de bataille traversent leur partie dérivée', () => {
   sousLaCadence('auto');
@@ -447,20 +448,27 @@ describe('les scénarios de bataille traversent leur partie dérivée', () => {
     auRepos(o);
     return { o, jeu, rivale, groupe: s.compagnieDuGroupe };
   };
+  /** Le jeu `jeu` où `evenement` survient à l'ouverture du premier Round de chaque bataille. */
+  const avecLEvenement = (jeu: ReturnType<typeof auCombat>['jeu'], evenement: (typeof EVENEMENTS)[number]) => ({ ...jeu, reglageDuTour: { ...jeu.reglageDuTour, evenementsDeBataille: { chance: 100, auRound: [1, 1] as const, liste: [evenement] } } });
 
-  it.each(UN_PAR_SITUATION)('« %s » : le corps et le sac de chaque membre, et ce que la bataille a posé, se retrouvent au monde, avant la suite du tour', (id) => {
+  it.each(UN_PAR_SITUATION)('« %s » : le corps et le sac de chaque membre, et ce que la bataille a posé, se retrouvent au monde, avant la suite du tour ; qui y est venu se battre n’y entre pas', (id, evenement?: (typeof EVENEMENTS)[number]) => {
     const { o, jeu, groupe } = auCombat(id);
     const [rencontre] = etat(o).tourDeCampagne!.rencontres;
     expect('camps' in rencontre && rencontre.camps.flat(), 'prémisse : la bande de l’hôte se bat').toContain(groupe);
-    const derivee = ouvrirLaRencontre(o, jeu);
+    const derivee = ouvrirLaRencontre(o, evenement ? avecLEvenement(jeu, evenement) : jeu);
     expect(etat(derivee).scene!.startMessage!.texte, 'prémisse : le scénario se joue').toContain(SCENARIOS.find((x) => x.id === id)!.label);
-    const { issue } = jouerLeCombat(derivee, [derivee.lancement]);
+    const releve = (s: EtatDeJeu) => tableTotale((rencontre as { camps: readonly string[][] }).camps.flat(), (c) => effectifDeLaCompagnie(s, c)
+      .map((h) => ({ id: h.id, mort: h.dead ?? false, blessures: h.wounds.current, sac: (h.items ?? []).map((i) => i.uid) })));
+    const membresDe = (s: EtatDeJeu) => Object.values(releve(s)).map((hs) => hs.map((h) => h.id).sort());
+    const engages = membresDe(etat(o));
+    const { issue, pas } = jouerLeCombat(derivee, [derivee.lancement]);
+    expect(['victoire', 'defaite', 'fuite']).toContain(issue);
+    if (evenement) expect(pas.flatMap((p) => p['journal.lignes'].map((l) => l.texte))).toContain(t('journal.jalon.combat.evenement', { nom: evenement.annonce.label, texte: evenement.annonce.texte }));
     jouerLesGestesAttendus(derivee, [], { choisir: choisirSansJoueur }, () => null);
     etat(derivee);
     const { get, set } = garanti(jeuBranche(), 'jeu', 'partie branchée');
     runFlow(get, set, { kind: 'effet', effet: { type: 'setFlag', flag: `vu-${id}`, value: true } as Effect }, 'Effet');
-    const releve = (s: EtatDeJeu) => tableTotale((rencontre as { camps: readonly string[][] }).camps.flat(), (c) => effectifDeLaCompagnie(s, c)
-      .map((h) => ({ id: h.id, mort: h.dead ?? false, blessures: h.wounds.current, sac: (h.items ?? []).map((i) => i.uid) })));
+    expect(membresDe(etat(derivee))).toEqual(engages);
     const [rendu, drapeaux] = [releve(etat(derivee)), { ...etat(derivee).flags }];
     const { marquerLesIdsPortes } = etat(o);
     const auMonde: unknown[] = [];
@@ -476,20 +484,16 @@ describe('les scénarios de bataille traversent leur partie dérivée', () => {
   }, 180_000);
 
   describe('un évènement survient dans la bataille (MyEdO/game#5215)', () => {
-    const EVENEMENTS = REGLAGES.tour.evenementsDeBataille!;
     let monde: ReturnType<typeof auCombat>;
     beforeAll(() => { monde = auCombat('prospection'); parties.pop(); }, 60_000);
     afterAll(() => monde.o.partie.fermer());
 
     /** La bataille où survient `evenement` à l’ouverture de son premier Round, ouverte. */
-    const ouverte = (evenement: (typeof EVENEMENTS.liste)[number]) => {
-      const { o, jeu } = monde;
-      return tenue(ouvrirLaRencontre(o, { ...jeu, reglageDuTour: { ...jeu.reglageDuTour, evenementsDeBataille: { chance: 100, auRound: [1, 1] as const, liste: [evenement] } } }));
-    };
+    const ouverte = (evenement: (typeof EVENEMENTS)[number]) => tenue(ouvrirLaRencontre(monde.o, avecLEvenement(monde.jeu, evenement)));
 
-    it.each(EVENEMENTS.liste.map((e) => [e.id, e] as const))('« %s » survient à son Round, sans rien bloquer', (_, evenement) => {
+    it.each(EVENEMENTS.map((e) => [e.id, e] as const))('« %s » survient à son Round, sans rien bloquer', (_, evenement) => {
       const derivee = ouverte(evenement), rounds: (number | undefined)[] = [];
-      for (const _pas of combatParReprise(derivee, [derivee.lancement], {})) {
+      for (const _reprise of rencontreParReprise(derivee, [derivee.lancement], { choisir: choisirSansJoueur })) {
         const b = etat(derivee).battle;
         if (b?.evenement) rounds.push(b.evenement.round);
         if (!b || b.round > 1) break;
@@ -497,16 +501,5 @@ describe('les scénarios de bataille traversent leur partie dérivée', () => {
       expect([...new Set(rounds)]).toEqual([1]);
       expect(etat(derivee).battle?.evenement).toMatchObject(evenement.annonce);
     }, 60_000);
-
-    it('des créatures venues se battre repartent avec la bataille : chaque bande n’y a que les siens', () => {
-      const evenement = EVENEMENTS.liste.find((e) => JSON.stringify(e.flow).includes('"summon"'))!, derivee = ouverte(evenement);
-      const [rencontre] = etat(monde.o).tourDeCampagne!.rencontres;
-      const { pas, issue } = jouerLeCombat(derivee, [derivee.lancement]);
-      expect(pas.flatMap((p) => p['journal.lignes'].map((l) => l.texte))).toContain(t('journal.jalon.combat.evenement', { nom: evenement.annonce.label, texte: evenement.annonce.texte }));
-      expect(['victoire', 'defaite', 'fuite']).toContain(issue);
-      jouerLesGestesAttendus(derivee, [], { choisir: choisirSansJoueur }, () => null);
-      const effectifs = (s: EtatDeJeu) => (rencontre as { camps: readonly string[][] }).camps.flat().map((c) => effectifDeLaCompagnie(s, c).map((h) => h.id).sort());
-      expect(effectifs(etat(derivee))).toEqual(effectifs(etat(monde.o)));
-    }, 180_000);
   });
 });
