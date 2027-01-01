@@ -233,7 +233,7 @@ const ICONE_DE_L_ENTREE: Readonly<Record<string, (id: string, cat: Catalogue) =>
   creatures: () => 'scenario/bestiaire',
   vehicles: (id, cat) => entreeDe('vehicles', id, cat)?.icon,
   siegeEngines: (id, cat) => entreeDe('weaponGroups', groupeDeLArme(entreeDe('siegeEngines', id, cat) ?? {}, cat), cat)?.icon,
-  trappings: (id, cat) => objetEnVue(id, cat).icone,
+  trappings: (id, cat) => iconeDeLObjet({ trappingId: id }, cat),
 };
 
 /** L'icône de l'entrée que `renvoi` désigne, aucune d'une catégorie qui ne se dessine pas. */
