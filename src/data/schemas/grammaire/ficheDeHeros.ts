@@ -9,7 +9,7 @@ import { affinerAvecCatalogues, idDe, recordDIds, ref, refOuSpec, refs } from '.
 import { charKeySchema } from './valeurs/profil';
 import { type CountSpec } from './valeurs/incantation';
 import { nommerChamps, nommerNoeud } from './meta';
-import { dotationDeCatalogueSchema, dotationDeTexteSchema, talentRefSchema } from './reference';
+import { dotationDeCatalogueSchema, dotationDeTexteSchema, listeDeDotations, talentRefSchema } from './reference';
 import { levelsForCareer } from '../catalogue/porteurs';
 import { listeCle } from './collection-cle';
 import { refKey } from '../../../engine/careerSlots';
@@ -42,7 +42,7 @@ export const ficheDeHerosSchema = nommerChamps(z.strictObject({
   charAdvances: z.partialRecord(charKeySchema, entier(1)),
   skills: listeCle(refOuSpec('skill', { advances: augmentations }), DESIGNATION),
   talents: listeCle(talentRefSchema, DESIGNATION),
-  trappings: listeSansCle(z.array(z.union([dotationDeCatalogueSchema, dotationDeTexteSchema]))),
+  trappings: listeSansCle(listeDeDotations(z.union([dotationDeCatalogueSchema, dotationDeTexteSchema]))),
   spells: refs('spell'),
   /** `Combatant.sortsParDomaine`. HEPG 35 l.27 */
   sortsParDomaine: recordDIds('domain', refs('spell', { min: 1 })).optional(),
@@ -102,7 +102,7 @@ export function partDeLaFiche(d: FicheDeHerosEcrite): PartDeLaFiche {
     charAdvances: d.charAdvances,
     skills: d.skills,
     talents: d.talents.map((t) => ({ ...t, times: t.times ?? 1 })),
-    trappings: d.trappings.filter((t) => !estTiree(t)).map((t) => ('texte' in t ? { texte: t.texte, qte: quantiteImprimee(t.count) } : { id: t.id, ...(t.spec ? { spec: t.spec } : {}), ...(t.qualities ? { qualities: t.qualities } : {}), qte: quantiteImprimee(t.count) })),
+    trappings: d.trappings.filter((t) => !estTiree(t)).map((t) => ('texte' in t ? { texte: t.texte, qte: quantiteImprimee(t.count) } : { id: t.id, ...(t.spec ? { spec: t.spec } : {}), ...(t.qualities ? { qualities: t.qualities } : {}), ...(t.place ? { place: t.place } : {}), qte: quantiteImprimee(t.count) })),
     spells: d.spells,
     ...(d.sortsParDomaine ? { sortsParDomaine: d.sortsParDomaine } : {}),
     fate: d.fate,

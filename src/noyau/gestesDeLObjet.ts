@@ -31,7 +31,7 @@ import { entreeDe, libelleDe, type EntreeDuDataset } from '../data/schemas/catal
 import { dataLabel } from '../data/schemas/dataLabel';
 import { armuresSansLeurDoublure, seMetEnUsage } from '../engine/items/port';
 import { emplacementsDeLArme, rangementDeLObjet } from './apparence/composition';
-import { canStow } from '../engine/items/rangement';
+import { canStow } from '../engine/items/contenants';
 import { itemLabel } from '../engine/items/don';
 import { modeleSu, resteAApprendre, telQueSu } from '../engine/items/connaissance';
 import { aDesObturateurs, refusDOter, refusDuMecanisme, visiereEstOuverte } from '../engine/items/mecanisme';

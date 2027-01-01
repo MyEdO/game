@@ -44,7 +44,8 @@ function prendreLaCarriere(c: Combatant, carriere: string, cat: Catalogue): Comb
 }
 
 /** Les possessions de `c` en dotations : un objet du catalogue par son id, sa précision et les Atouts que sa fiche ne
- *  porte pas, un objet hors catalogue par son libellé ; les dotations égales comptées ensemble (`unitesDeLObjet`). */
+ *  porte pas, à sa `place` dans un contenant du catalogue, un objet hors catalogue par son libellé ; les dotations égales
+ *  comptées ensemble (`unitesDeLObjet`), les contenants d'abord (`listeDeDotations`). */
 function possessionsDe(c: Combatant, cat: Catalogue): unknown[] {
   const attaches = (i: ItemInstance & { trappingId: string }) => {
     const reste = (entreeDe('trappings', i.trappingId, cat)?.qualities ?? []).map((q) => JSON.stringify(qualityInstance(q)));
@@ -56,10 +57,12 @@ function possessionsDe(c: Combatant, cat: Catalogue): unknown[] {
     });
   };
   const lignes = new Map<string, { dotation: object; n: number }>();
-  for (const i of c.items ?? []) {
+  const objets = c.items ?? [];
+  for (const i of [...objets.filter((o) => o.container), ...objets.filter((o) => !o.container)]) {
+    const contenant = i.inside && objets.find((o) => o.uid === i.inside)?.trappingId;
     const qualities = i.trappingId ? attaches({ ...i, trappingId: i.trappingId }) : [];
     const dotation = i.trappingId
-      ? { id: i.trappingId, ...(i.spec ? { spec: i.spec } : {}), ...(qualities.length ? { qualities } : {}) }
+      ? { id: i.trappingId, ...(i.spec ? { spec: i.spec } : {}), ...(qualities.length ? { qualities } : {}), ...(contenant ? { place: { id: contenant } } : {}) }
       : { texte: i.label };
     const cle = JSON.stringify(dotation);
     const ligne = lignes.get(cle) ?? { dotation, n: 0 };

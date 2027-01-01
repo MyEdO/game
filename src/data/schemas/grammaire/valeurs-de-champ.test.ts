@@ -83,6 +83,8 @@ const jumeauxMuets = (vocabulaires: Map<string, CompteDeNoeuds>): string[] =>
 const NOMMES = [
   // `uniteAchetableSchema` : les unités qu'un marchand vend et reprend. #619 ; #7899
   'bete|vehicule-terrestre|navire|engin',
+  // `placeDeDotationSchema` : la bête où naît un objet doté. LDB 08 l.1099
+  'creature',
   // `sujetAComposerSchema` : ce dont la composition d'une Activité tire les voies de son Test. LDB 23 l.5 ; ADE3 70 l.5
   'gain|talent|savoirs|arme|reparation|dressage',
   // `changerDeCarriereSchema.porte` : ce que l’Activité ouvre. CRB 048 l.45, l.72

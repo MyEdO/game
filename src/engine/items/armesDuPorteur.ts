@@ -48,7 +48,7 @@ import { voieSansProtection } from '../advancement';
 import type { InventaireDAuteur } from '../../data/schemas/defs-scenes/scene';
 import type { ContexteDeNaissanceDObjet } from './naissance';
 import { trappingDuCoeurDuCatalogue, deciderALaNaissance, trappingDuCatalogue } from './naissance';
-import { fichePourLeGabarit, gabaritDObjet, gabaritDuCatalogue, instanceDuGabarit, estPorte, gabaritDeLaRef } from './gabarit';
+import { fichePourLeGabarit, gabaritDObjet, gabaritDuCatalogue, instanceDuGabarit, estPorte, gabaritDeLaRef, objetsDuTrapping } from './gabarit';
 import type { GabaritDObjet } from './gabarit';
 import { seSuperpose, remplaceLArmure, isCapeItem, isWearable, sePorteAReception } from './port';
 import { estUnGanteletVerrouille, estUneRetenue, RETENUE, ROUNDS_DE_RETENUE } from './retenue';
@@ -76,6 +76,7 @@ import { objetAuProfilEffectif } from './profilEffectif';
 import { deciderApparencesDesArmes } from './apparence';
 import { wornArmourPoints, armureEnVigueur } from './armure';
 import { totalEncumbrance } from './charge';
+import { canStow } from './contenants';
 import type { DotationResolue } from './dotations';
 import { fondreLesArmures } from './fonte';
 import { refusDOter } from './mecanisme';
@@ -582,13 +583,15 @@ export function ensureDefaultLoadout(c: Combatant, cat: Catalogue = catalogueDuP
 
 /** L'inventaire de dotations à compte résolu, sans tirage : une ref `{id}` à stats devient un objet ; son `n`
  *  donne la quantité d'une munition, sinon autant d'objets, comme l'achat (`merchantFlow`). `idNeuf` forge
- *  l'uid de chaque objet (#2907). */
+ *  l'uid de chaque objet (#2907). Un objet dont la ref dit la `place` naît dans le dernier contenant de ce nom, de ce lot
+ *  sinon de `porteur`, s'il y tient (`canStow`), et n'est porté qu'hors de lui. LDB 06 l.238-252 ; LDB 64 */
 export function inventaireDesDotations(
   dotations: readonly DotationResolue[],
   idNeuf: FabriqueDId,
   contexte: ContexteDeNaissanceDObjet | undefined = undefined,
   resolveTrapping: TrappingResolver | undefined = undefined,
   cat: Catalogue = catalogueDuProcessus(),
+  porteur: Pick<Combatant, 'items'> = {},
 ): ItemInstance[] {
   const items: ItemInstance[] = [];
   for (const { ref, n, valeur } of dotations) {
@@ -596,21 +599,28 @@ export function inventaireDesDotations(
       const g = gabaritDeLaRef(ref, resolveTrapping, contexte, cat);
       return g ? { ...instanceDuGabarit(g, idNeuf('it')), ...(valeur ? { valeurDeMarche: { ...valeur } } : {}) } : null;
     };
+    const naitre = (it: ItemInstance): void => {
+      const tous = [...(porteur.items ?? []), ...items];
+      const contenants = ref.place && !('type' in ref.place) ? objetsDuTrapping({ items: tous }, ref.place.id) : [];
+      const contenant = contenants[contenants.length - 1];
+      if (contenant && canStow({ items: tous }, it, contenant.uid, cat)) it.inside = contenant.uid;
+      items.push(it);
+    };
     const it = objet();
     if (!it) continue;
     if (it.kind === 'ammo') {
       if (n != null) it.qty = n;
-      items.push(it);
+      naitre(it);
       continue;
     }
-    items.push(it);
-    for (let i = 1; i < (n ?? 1); i++) items.push(garanti(objet(), ref.id, 'unité de dotation'));
+    naitre(it);
+    for (let i = 1; i < (n ?? 1); i++) naitre(garanti(objet(), ref.id, 'unité de dotation'));
   }
   // LDB 63 l.58, l.72
   const holder = { items } as Combatant; // equipConflicts lit c.items (équipés au fil de l'eau)
-  porterLesArmures(holder, items.filter(estUneArmureDuPorteur), cat);
+  porterLesArmures(holder, items.filter((it) => !it.inside && estUneArmureDuPorteur(it)), cat);
   // LDB 61 l.21
-  for (const it of items) if (it.kind !== 'armor' && sePorteAReception(it) && !equipConflicts(holder, it, cat).length) it.equipped = true;
+  for (const it of items) if (it.kind !== 'armor' && !it.inside && sePorteAReception(it) && !equipConflicts(holder, it, cat).length) it.equipped = true;
   return items;
 }
 

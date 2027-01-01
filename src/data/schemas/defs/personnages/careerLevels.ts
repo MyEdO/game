@@ -2,7 +2,7 @@
 import { z } from 'zod';
 import { charKeySchema } from '../../grammaire/valeurs/profil';
 import { statutSchema } from '../../grammaire/valeurs/recolte';
-import { trappingRefSchema } from '../../grammaire/reference';
+import { listeDeDotations, trappingRefSchema } from '../../grammaire/reference';
 import { avancement, rangDeLEmplacement } from '../../grammaire/avancement';
 import { document } from '../../grammaire/document';
 import { champsDAcces, refuserLAccesMuet } from '../../grammaire/acces';
@@ -107,7 +107,7 @@ const doc = document(
     talents: z.array(avancement('talent')),
     /** Traits de créature ouverts à l'achat. ADE3 71 l.5 ; ADE3 72 l.23-47 */
     traits: refs('trait').optional(),
-    trappings: z.array(trappingRefSchema),
+    trappings: listeDeDotations(trappingRefSchema),
     /** DPG 20 l.25 */
     possessionsRequises: z.array(refs('trapping', { min: 1 })).min(1).optional(),
     characteristics: z.array(charKeySchema).optional(),
