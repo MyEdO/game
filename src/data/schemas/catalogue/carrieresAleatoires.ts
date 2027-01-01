@@ -109,7 +109,7 @@ const admiseAuTirage = (c: CareerData | undefined, sp: SpeciesData, cat: Catalog
 export function substitutionsDe(tiree: string, sp: SpeciesData, cat: Catalogue): string[] {
   const offertes = ((sp.refCareer && colonneDeCarrieres(sp.refCareer.id, cat).auChoix) ?? []).flatMap((choix) => {
     const c = choix.tiree.id === tiree ? entreeDe('careers', choix.offerte.id, cat) : undefined;
-    return c && ouvertParSaRegle(c, cat) && carriereSousLEdition(c.id, cat) !== undefined ? [c.id] : [];
+    return c && estPropose(c, cat) && ouvertParSaRegle(c, cat) && carriereSousLEdition(c.id, cat) !== undefined ? [c.id] : [];
   });
   return [...offertes, ...(remplacantes(cat).get(tiree) ?? [])
     .filter((c) => (c.especesALaPlaceDe?.some((e) => e === sp.id) ?? true)
