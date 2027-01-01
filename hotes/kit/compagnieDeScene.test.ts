@@ -49,16 +49,16 @@ describe('la page de la bande (MyEdO/game#7875)', () => {
     expect([rang.textContent, rang.dataset.bulle]).toEqual(['Chef', 'Il mène la bande.']);
   });
 
-  it('l’Encombrement de chacun sous ses Blessures : rouge quand il déborde, ce qu’il coûte en bulle, écrit au panneau de qui est choisi ; une troupe additionne et compte qui porte trop', () => {
+  it('ses Blessures, puis l’Encombrement de chacun : rouge quand il déborde, ce qu’il coûte en bulle, écrit au panneau de qui est choisi ; une troupe additionne et compte qui porte trop', () => {
     const lourd: MarcheurEnScene['charge'] = { porte: 14, limite: 9, cout: '−1 en Mouvement', bulle: '−1 en Mouvement', immobile: false };
     const membres = BANDE.map((m) => (['chef', 's2', 's4'].includes(m.id) ? { ...m, charge: lourd } : m));
-    const lus = (page: ParentNode, ou: string) => [...page.querySelectorAll<HTMLElement>(`${ou} .gs-mesure`)].map((e) => [e.querySelector('em')!.textContent, e.classList.contains('passee'), e.querySelector('small')?.textContent ?? null, e.dataset.bulle ?? null]);
+    const lus = (page: ParentNode, ou: string) => [...page.querySelectorAll<HTMLElement>(`${ou} .gs-mesure:has(> .gs-jauge)`)].map((e) => [e.querySelector('em')!.textContent, e.classList.contains('passee'), e.querySelector('small')?.textContent ?? null, e.dataset.bulle ?? null]);
     const page = lire({ membres });
     expect(lus(page, '.gs-rang')).toEqual([['14 / 9', true, null, '−1 en Mouvement'], ['3 / 9', false, null, LEGER.bulle]]);
     expect(lus(page, '.gs-troupes')).toEqual([['37 / 45', true, 'Deux surchargés', 's2 14 / 9 : −1 en Mouvement\ns4 14 / 9 : −1 en Mouvement'], ['6 / 18', false, null, null]]);
     expect(lus(page, '.gs-panneau'), 'et au panneau de qui est choisi').toEqual([['14 / 9', true, '−1 en Mouvement', '−1 en Mouvement']]);
     const troupe = lire({ membres, troupe: 'Skaven' });
-    expect([lus(troupe, '.gs-panneau').length, [...troupe.querySelectorAll('.gs-panneau .gs-ligne:has(.mal) > b')].map((e) => e.textContent)]).toEqual([1, ['s2', 's4']]);
+    expect([lus(troupe, '.gs-panneau > .gs-corps >').length, [...troupe.querySelectorAll('.gs-panneau .gs-essai:has(.passee) .gs-elu > b')].map((e) => e.textContent)]).toEqual([1, ['s2', 's4']]);
   });
 
   it('renvoyer se confirme : le geste n’est à presser qu’une fois demandé, et jamais refusé', () => {

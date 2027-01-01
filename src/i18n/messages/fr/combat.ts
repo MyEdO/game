@@ -7,6 +7,8 @@ export const combat = {
   'effet.determination.ivresse': 'Détermination (ivresse)',
   'effet.determination.conscience': 'Détermination (conscience)',
   // Localisations d'impact (LDB) — lu par `HIT_LOCATION_LABELS` (`engine/types.ts`) et par la table de classement d'un Trait (`engine/classementDeTrait.ts`).
+  'piege.chercher': 'Chercher un piège',
+  'piege.desarmer': 'Désarmer : {piege}',
   'hitloc.tete': 'Tête',
   'hitloc.brasG': 'Bras gauche',
   'hitloc.brasD': 'Bras droit',

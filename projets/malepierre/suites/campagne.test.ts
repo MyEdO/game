@@ -212,7 +212,7 @@ describe('la campagne de Mordheim (MyEdO/game#5215)', () => {
 
   it('trois bandes hostiles au même quartier : une bataille à trois camps sur son plateau, chacun la sienne, jouée jusqu’à ce qu’un seul prenne la place (MyEdO/game#5210)', () => {
     const BANDES = [BANDE, 'clan-eshin', 'peaux-vertes'];
-    const o = monde(tableTotale(BANDES, () => 'pont'), {}, { effectif: 3 });
+    const o = monde(tableTotale(BANDES, () => 'pont'), {}, { effectif: 2 });
     const { get, set } = garanti(jeuBranche(), 'jeu', 'partie branchée');
     for (const f of BANDES) ecrireLaVie(get, set, { compagnie: compagnie(o, f).id }, (vie) => ({ ...vie, caractere: 'ambition' }));
     const ids = BANDES.map((f) => compagnie(o, f).id);

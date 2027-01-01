@@ -14,7 +14,9 @@ import {
   chips,
   depuisEnveloppe,
   fact,
+  factNomme,
   facts,
+  intitule,
   ficheDeTableDeRefs,
   idRefRow,
   join,
@@ -91,10 +93,10 @@ const withReduced = (value: unknown, reduced: number | undefined): unknown =>
 
 /** Ce qu'il faut savoir du Sort `s` pour le lancer : les faits de sa fiche, dans son ordre. MyEdO/game#7945 */
 export const faitsDeLancement = (s: EntreeDuDataset<'spells'>, cat: Catalogue): Record<'ni' | 'portee' | 'cible' | 'duree', CodexFact | null> => ({
-  ni: fact('NI', s.parts ? s.parts.map((p) => `${p.cn} (${refLabelAuCatalogue('domains', p, undefined, cat)})`).join(', ') : withReduced(s.cn ?? (s.ritual?.cnFrom === undefined ? null : tr('codex.fiche.niDeLaCreature', { formule: humanizeFormula(s.ritual.cnFrom, cat) })), s.ritual?.reduced?.cn)),
-  portee: fact(tr('codex.fiche.portee'), s.range ? formatSpellRange(s.range) : null),
-  cible: fact(tr('codex.fiche.cible'), s.target ? formatSpellTarget(s.target) : null),
-  duree: fact(tr('codex.fiche.duree'), s.duration ? formatSpellDuration(s.duration, cat) : null),
+  ni: fact('codex.fiche.ni', s.parts ? s.parts.map((p) => `${p.cn} (${refLabelAuCatalogue('domains', p, undefined, cat)})`).join(', ') : withReduced(s.cn ?? (s.ritual?.cnFrom === undefined ? null : tr('codex.fiche.niDeLaCreature', { formule: humanizeFormula(s.ritual.cnFrom, cat) })), s.ritual?.reduced?.cn)),
+  portee: fact('codex.fiche.portee', s.range ? formatSpellRange(s.range) : null),
+  cible: fact('codex.fiche.cible', s.target ? formatSpellTarget(s.target) : null),
+  duree: fact('codex.fiche.duree', s.duration ? formatSpellDuration(s.duration, cat) : null),
 });
 
 type MiscastRowEntry = RangeeDe<typeof miscastDef>;
@@ -129,10 +131,10 @@ function miscastOpRow(o: GameOp | OpAuPeche, cat: Catalogue): CodexRow {
       const ignore = [o.ignoreTB ? tr('codex.fiche.leBonusDEndurance') : null, o.ignoreAP ? tr('codex.fiche.lesPa') : null].filter(Boolean);
       // CRB 042 l.41, l.53
       const drapeaux = `${o.jusquAZero ? tr('codex.fiche.jusquAZero') : ''}${o.critiqueAZero ? tr('codex.fiche.critiqueAZero') : ''}`;
-      return { t: 'kv', k: tr('codex.fiche.blessures'), v: `${miscastAmountLabel(o.amount)}${ignore.length ? tr('codex.fiche.ignorant', { v: ignore.join(tr('codex.fiche.et')) }) : ''}${o.localisationAuHasard ? tr('codex.op.blessures.localisationAuHasard') : ''}${drapeaux}` };
+      return { t: 'kv', ...intitule('codex.fiche.blessures'), v: `${miscastAmountLabel(o.amount)}${ignore.length ? tr('codex.fiche.ignorant', { v: ignore.join(tr('codex.fiche.et')) }) : ''}${o.localisationAuHasard ? tr('codex.op.blessures.localisationAuHasard') : ''}${drapeaux}` };
     }
     case 'corruption':
-      return { t: 'kv', k: tr('codex.fiche.corruption'), v: tr('codex.fiche.pointS', { v: humanizeFormula(o.amount as Formula, cat), compte: Number(o.amount) }) };
+      return { t: 'kv', ...intitule('codex.fiche.corruption'), v: tr('codex.fiche.pointS', { v: humanizeFormula(o.amount as Formula, cat), compte: Number(o.amount) }) };
     case 'reduceToZero':
       return { t: 'text', text: tr('codex.fiche.pointsDeBlessureReduitsA0') };
     case 'castPenalty': {
@@ -145,17 +147,17 @@ function miscastOpRow(o: GameOp | OpAuPeche, cat: Catalogue): CodexRow {
       const eff = effetDeContrecoup({ blocked: !!o.blocked, dissipation: !!o.dissipation, maxZeroDR: !!o.maxZeroDR, mod: o.mod as number | undefined, skill }, cat);
       return skillId
         ? { t: 'ref', category: 'skills', id: skillId, label: refLabelAuCatalogue('skills', skill!, undefined, cat), show: `${eff}${dur ? ` (${dur})` : ''}` }
-        : { t: 'kv', k: tr('codex.fiche.magie'), v: `${eff}${dur ? ` (${dur})` : ''}` };
+        : { t: 'kv', ...intitule('codex.fiche.magie'), v: `${eff}${dur ? ` (${dur})` : ''}` };
     }
     case 'deitySkillMod': {
       const dur = 'durationHours' in o ? tr('codex.fiche.heureS', { v: miscastAmountLabel(o.durationHours), compte: Number(o.durationHours) }) : tr('codex.fiche.jourS', { v: miscastAmountLabel(o.durationDays), compte: Number(o.durationDays) });
       const qui = o.pick === 'all' ? tr('codex.fiche.toutes') : tr('codex.fiche.uneTireeAuHasard');
-      return { t: 'kv', k: tr('codex.fiche.competencesAssocieesAuDieu'), v: `${o.unite === 'dr' ? montantAffiche({ dr: o.mod as number }) : (o.mod as number)} (${qui} ; ${dur})` };
+      return { t: 'kv', ...intitule('codex.fiche.competencesAssocieesAuDieu'), v: `${o.unite === 'dr' ? montantAffiche({ dr: o.mod as number }) : (o.mod as number)} (${qui} ; ${dur})` };
     }
     case 'deityBan':
-      return { t: 'kv', k: tr('codex.fiche.benedictionsEtMiraclesDuDieu'), v: tr('codex.fiche.echouentJourS', { v: miscastAmountLabel(o.durationDays), compte: Number(o.durationDays) }) };
+      return { t: 'kv', ...intitule('codex.fiche.benedictionsEtMiraclesDuDieu'), v: tr('codex.fiche.echouentJourS', { v: miscastAmountLabel(o.durationDays), compte: Number(o.durationDays) }) };
     case 'prayerForAction':
-      return { t: 'kv', k: tr('codex.fiche.action'), v: tr('codex.fiche.testDePriereImposeRoundS', { v: miscastAmountLabel(o.durationRounds), compte: Number(o.durationRounds) }) };
+      return { t: 'kv', ...intitule('codex.fiche.action'), v: tr('codex.fiche.testDePriereImposeRoundS', { v: miscastAmountLabel(o.durationRounds), compte: Number(o.durationRounds) }) };
     default:
       return { t: 'text', text: humanizeOp(o as GameOp, cat) };
   }
@@ -166,7 +168,7 @@ function miscastOpRow(o: GameOp | OpAuPeche, cat: Catalogue): CodexRow {
 function miscastTestSection(t: NonNullable<MiscastRowEntry['test']>, cat: Catalogue): CodexSection {
   const who = testSkillLabelAuCatalogue(t.test, cat) ?? tr('codex.fiche.test');
   const rows: CodexRow[] = [
-    { t: 'kv', k: tr('codex.fiche.test'), v: `${who} ${libelleDeDifficulte(t.test.difficulty!, coeurDeLaPartie(cat))}` },
+    { t: 'kv', ...intitule('codex.fiche.test'), v: `${who} ${libelleDeDifficulte(t.test.difficulty!, coeurDeLaPartie(cat))}` },
     { t: 'sub', label: tr('codex.fiche.echec') },
     ...t.echec.map((op) => miscastOpRow(op, cat)),
   ];
@@ -191,12 +193,12 @@ function miscastRowItem(rangee: MiscastRowEntry, table: EntreeDuDataset<'imparfa
   return depuisEnveloppe(e, {
     group: libelleDAuteur(table, cat),
     sub: bandeAuDe(deDeLaTableTiree(table), e.min, e.max),
-    meta: facts(relance ? fact(tr('codex.fiche.relance'), `${relance.fois ?? 1} × ${tr(visee ? LIBELLE_DE_GRAVITE[visee] : 'step.incantationImparfaite')}`) : null),
+    meta: facts(relance ? fact('codex.fiche.relance', `${relance.fois ?? 1} × ${tr(visee ? LIBELLE_DE_GRAVITE[visee] : 'step.incantationImparfaite')}`) : null),
     sections: () => sections(
       e.autour ? { title: tr('codex.fiche.autourDuLanceur'), layout: 'list', rows: [
         { t: 'text', text: tr(e.autour.centreCompris ? 'codex.fiche.rayonAutourCompris' : 'codex.fiche.rayonAutour', { m: humanizeFormula(e.autour.radiusM as Formula, cat) }) },
-        ...(e.autour.onlyGroups?.length ? [{ t: 'kv', k: tr('codex.fiche.groupesConcernes'), v: e.autour.onlyGroups.map((id) => refLabelAuCatalogue('groups', { id }, undefined, cat)).join(', ') } as CodexRow] : []),
-        ...(e.autour.parmi ? [{ t: 'kv', k: tr('codex.fiche.parmi'), v: humanizeCondition(e.autour.parmi, ETATS_DU_CODEX, false, cat) } as CodexRow] : []),
+        ...(e.autour.onlyGroups?.length ? [{ t: 'kv', ...intitule('codex.fiche.groupesConcernes'), v: e.autour.onlyGroups.map((id) => refLabelAuCatalogue('groups', { id }, undefined, cat)).join(', ') } as CodexRow] : []),
+        ...(e.autour.parmi ? [{ t: 'kv', ...intitule('codex.fiche.parmi'), v: humanizeCondition(e.autour.parmi, ETATS_DU_CODEX, false, cat) } as CodexRow] : []),
         ...(e.autour.auLanceur?.length ? [{ t: 'sub', label: tr('codex.fiche.auLanceur') } as CodexRow, ...e.autour.auLanceur.map((op) => miscastOpRow(op, cat))] : []),
         ...(e.autour.siPersonne?.length ? [{ t: 'sub', label: tr('codex.fiche.siPersonneAPortee') } as CodexRow, ...e.autour.siPersonne.map((op) => miscastOpRow(op, cat))] : []),
       ] } : null,
@@ -228,7 +230,7 @@ function testModRow(m: PhenomenonTestMod, cat: Catalogue): CodexRow {
 
 /** Une rangée de modificateur de Niveau d'Incantation (`CastingNumberMod`) → ligne Codex. */
 const niModRow = (m: CastingNumberMod, cat: Catalogue): CodexRow =>
-  ({ t: 'kv', k: tr('codex.fiche.niveauDIncantation'), v: humanizeNiMod(m, cat) });
+  ({ t: 'kv', ...intitule('codex.fiche.niveauDIncantation'), v: humanizeNiMod(m, cat) });
 
 /** La section des modificateurs de Niveau d'Incantation `mods`, `null` sans aucun. */
 const niModsSection = (mods: readonly CastingNumberMod[] | undefined, cat: Catalogue): CodexSection | null =>
@@ -243,7 +245,7 @@ function phenomenonSaturationFact(s: ArcanePhenomenon['saturation'], cat: Catalo
     s.niveaux ? tr('codex.fiche.niveauX', { levels: avecSigne(s.niveaux) }) : undefined,
     s.saufAvec ? tr('codex.fiche.saufAvec', { noms: s.saufAvec.map((id) => findArcanePhenomenonById(id, cat)?.label ?? id).join(', ') }) : undefined,
   ].filter(Boolean).join(' · ');
-  return fact(tr('codex.fiche.saturationEnvironnementale'), value || null);
+  return fact('codex.fiche.saturationEnvironnementale', value || null);
 }
 
 /** Rangées d'une table du chapitre (`ArcaneTable.entries`, plage d100/d10 → libellé), Domaine(s) liés
@@ -266,22 +268,22 @@ const mentionDesPAIgnores = (bypass: SortDuCodex['bypass']): string =>
 function faitsDeLaTouche(s: SortDuCodex, cat: Catalogue): (CodexFact | null)[] {
   const { missileContre, voisins, impactDiffere: impact, breathAttack: souffle } = s;
   return [
-    fact(tr('codex.fiche.projectileContre'), missileContre ? humanizeCondition(missileContre, ETATS_DU_CODEX, false, cat) : null),
-    fact(tr('codex.fiche.degatsContre'), s.degatsContre ? degatsContreDits(s.degatsContre, ETATS_DU_CODEX, cat) : null),
-    fact(tr('codex.fiche.autresCiblesDeLaZone'), voisins?.damage !== undefined ? tr('codex.fiche.degatsDrBfm', { v: `${voisins.damage} + `, v2: mentionDesPAIgnores(voisins.bypass), v3: '' }) : null),
-    fact(tr('codex.fiche.autresCiblesTouchees'), voisins?.parmi ? humanizeCondition(voisins.parmi, ETATS_DU_CODEX, false, cat) : null),
-    fact(tr('codex.fiche.localisationFrappee'), s.localisation ? locationLabel(s.localisation) : s.localisationAuChoix ? tr('codex.fiche.auChoixDuLanceur') : null),
-    fact(tr('codex.fiche.objetVise'), s.cibleObjet ? mentionDeLObjetVise(s.cibleObjet, cat) : null),
-    fact(tr('codex.fiche.contactDuSort'), s.contactALaMain ? tr('codex.fiche.aLaMain') : null),
-    fact(tr('codex.fiche.imparfaite'), s.imparfaite ? tr('codex.fiche.imparfaite.detail', { sort: refLabelAuCatalogue('spells', s.imparfaite, undefined, cat) }) : null),
-    fact(tr('codex.fiche.impactDiffere'), impact ? tr('codex.fiche.impactDiffere.detail', {
+    fact('codex.fiche.projectileContre', missileContre ? humanizeCondition(missileContre, ETATS_DU_CODEX, false, cat) : null),
+    fact('codex.fiche.degatsContre', s.degatsContre ? degatsContreDits(s.degatsContre, ETATS_DU_CODEX, cat) : null),
+    fact('codex.fiche.autresCiblesDeLaZone', voisins?.damage !== undefined ? tr('codex.fiche.degatsDrBfm', { v: `${voisins.damage} + `, v2: mentionDesPAIgnores(voisins.bypass), v3: '' }) : null),
+    fact('codex.fiche.autresCiblesTouchees', voisins?.parmi ? humanizeCondition(voisins.parmi, ETATS_DU_CODEX, false, cat) : null),
+    fact('codex.fiche.localisationFrappee', s.localisation ? locationLabel(s.localisation) : s.localisationAuChoix ? tr('codex.fiche.auChoixDuLanceur') : null),
+    fact('codex.fiche.objetVise', s.cibleObjet ? mentionDeLObjetVise(s.cibleObjet, cat) : null),
+    fact('codex.fiche.contactDuSort', s.contactALaMain ? tr('codex.fiche.aLaMain') : null),
+    fact('codex.fiche.imparfaite', s.imparfaite ? tr('codex.fiche.imparfaite.detail', { sort: refLabelAuCatalogue('spells', s.imparfaite, undefined, cat) }) : null),
+    fact('codex.fiche.impactDiffere', impact ? tr('codex.fiche.impactDiffere.detail', {
       rounds: impact.rounds,
       tests: voiesDuTestAuChoix(impact.test).map(({ test, difficulty }) => tr('codex.fiche.impactDiffere.test', { sujet: testSkillLabelAuCatalogue(test, cat) ?? tr('codex.fiche.jet'), difficulte: libelleDeDifficulte(difficulty, coeurDeLaPartie(cat)) })).join(' / '),
       choix: humanizeFormula(impact.metresParDR, cat),
       hasard: typeof impact.metresParDRNegatif === 'object' && 'sides' in impact.metresParDRNegatif ? formatDice(impact.metresParDRNegatif) : humanizeFormula(impact.metresParDRNegatif, cat),
     }) : null),
-    fact(tr('codex.fiche.degatsDuSouffle'), souffle ? humanizeFormula(souffle.indice, cat) : null),
-    ...(souffle?.types ?? []).map((l) => fact(refLabelAuCatalogue('breathTypes', l.type, undefined, cat), join(
+    fact('codex.fiche.degatsDuSouffle', souffle ? humanizeFormula(souffle.indice, cat) : null),
+    ...(souffle?.types ?? []).map((l) => factNomme(refLabelAuCatalogue('breathTypes', l.type, undefined, cat), join(
       l.damage === undefined ? tr('codex.fiche.sansDegats') : avecSigne(l.damage),
       [...l.domains.map((id) => refLabelAuCatalogue('domains', { id }, undefined, cat)), ...(l.dieux ?? []).map((id) => refLabelAuCatalogue('gods', { id }, undefined, cat))].join(', '),
     ))),
@@ -298,8 +300,8 @@ export const CATEGORIES_MAGIE = {
         ...[...d.saturationLevels].sort((a, b) => a.ordre - b.ordre).map((l) => depuisEnveloppe(l, {
           group: tr('codex.fiche.paliersDeSaturation'),
           meta: facts(
-            fact(tr('codex.fiche.effetsDeSaturation'), fourchette(l.effectsMin, l.effectsMax)),
-            fact(tr('codex.fiche.peutSeCorrompre'), l.corruption ? tr('codex.fiche.chanceDeCorruption', { v: l.corruption.chance, astre: refLabelAuCatalogue('astres', l.corruption.astre, undefined, cat) }) : null),
+            fact('codex.fiche.effetsDeSaturation', fourchette(l.effectsMin, l.effectsMax)),
+            fact('codex.fiche.peutSeCorrompre', l.corruption ? tr('codex.fiche.chanceDeCorruption', { v: l.corruption.chance, astre: refLabelAuCatalogue('astres', l.corruption.astre, undefined, cat) }) : null),
             l.gatedByRule ? { label: tr('codex.fiche.regleRequise'), value: refLabelAuCatalogue('reglesOptionnelles', l.gatedByRule, undefined, cat), kref: { category: 'reglesOptionnelles', id: l.gatedByRule.id, label: refLabelAuCatalogue('reglesOptionnelles', l.gatedByRule, undefined, cat) } } : null,
           ),
           sections: () => sections({ title: tr('codex.fiche.modificateursDeTest'), layout: 'list', rows: (l.testMods ?? []).map((m) => testModRow(m, cat)) }),
@@ -317,14 +319,14 @@ export const CATEGORIES_MAGIE = {
           group: tr('codex.fiche.phenomenesArcaniques'), sub: libelleDeValeur(phenomenonKindSchema, p.kind),
           meta: facts(
             phenomenonSaturationFact(p.saturation, cat),
-            fact(tr('codex.fiche.influenceMalfaisante'), p.influenceMalveillante ? 'oui (WFJDR 236)' : null),
-            fact(tr('codex.fiche.incantationCritique'), p.critOnTens ? tr('codex.fiche.deuxFoisPlusProbableDoubleOu') : null),
+            fact('codex.fiche.influenceMalfaisante', p.influenceMalveillante ? 'oui (WFJDR 236)' : null),
+            fact('codex.fiche.incantationCritique', p.critOnTens ? tr('codex.fiche.deuxFoisPlusProbableDoubleOu') : null),
             p.doubleLesInvocationsDe ? { label: tr('codex.fiche.invocationsDoublees'), value: refLabelAuCatalogue('traits', p.doubleLesInvocationsDe, undefined, cat), kref: { category: 'traits', id: p.doubleLesInvocationsDe.id, label: refLabelAuCatalogue('traits', p.doubleLesInvocationsDe, undefined, cat) } } : null,
             p.cancelsTraitId ? { label: tr('codex.fiche.annuleLeTrait'), value: refLabelAuCatalogue('traits', p.cancelsTraitId, undefined, cat), kref: { category: 'traits', id: p.cancelsTraitId.id, label: refLabelAuCatalogue('traits', p.cancelsTraitId, undefined, cat) } } : null,
-            p.controlFlux ? fact(tr('codex.fiche.controleDuFlux'), tr('codex.fiche.testDeFocalisation', { v: libelleDeDifficulte(p.controlFlux.difficulty, coeurDeLaPartie(cat)) ?? p.controlFlux.difficulty })) : null,
-            p.overcastPerSpell ? fact(tr('codex.fiche.surincantationParSort'), formatDice(p.overcastPerSpell.dice)) : null,
-            p.stonePropertySlots ? fact(tr('codex.fiche.proprietesDePierreGardienne'), String(p.stonePropertySlots.max)) : null,
-            p.draws ? fact(tr('codex.fiche.tirages'), String(p.draws)) : null,
+            p.controlFlux ? fact('codex.fiche.controleDuFlux', tr('codex.fiche.testDeFocalisation', { v: libelleDeDifficulte(p.controlFlux.difficulty, coeurDeLaPartie(cat)) ?? p.controlFlux.difficulty })) : null,
+            p.overcastPerSpell ? fact('codex.fiche.surincantationParSort', formatDice(p.overcastPerSpell.dice)) : null,
+            p.stonePropertySlots ? fact('codex.fiche.proprietesDePierreGardienne', String(p.stonePropertySlots.max)) : null,
+            p.draws ? fact('codex.fiche.tirages', String(p.draws)) : null,
             p.gatedByRule ? { label: tr('codex.fiche.regleRequise'), value: refLabelAuCatalogue('reglesOptionnelles', p.gatedByRule, undefined, cat), kref: { category: 'reglesOptionnelles', id: p.gatedByRule.id, label: refLabelAuCatalogue('reglesOptionnelles', p.gatedByRule, undefined, cat) } } : null,
           ),
           sections: () => sections(
@@ -355,7 +357,7 @@ export const CATEGORIES_MAGIE = {
       const fiche = ficheDeTableDeRefs(table, table, 'imparfaiteRows', cat);
       return {
         ...fiche,
-        meta: facts(fact(tr('codex.fiche.graviteDeLaTable'), table.gravite && libelleDeValeur(graviteDuTirageSchema, table.gravite))),
+        meta: facts(fact('codex.fiche.graviteDeLaTable', table.gravite && libelleDeValeur(graviteDuTirageSchema, table.gravite))),
         sections: () => sections(
           table.remplace ? {
             title: tr('codex.fiche.tablesRemplacees'), layout: 'list',
@@ -364,7 +366,7 @@ export const CATEGORIES_MAGIE = {
                 const remplacee = garanti(entreeDe('imparfaites', id, cat), id, 'table d’Incantation Imparfaite remplacée');
                 return { t: 'ref', category: 'imparfaites', id, label: remplacee.label, show: libelleDAuteur(remplacee, cat) };
               }),
-              { t: 'kv', k: tr('codex.fiche.quand'), v: humanizeCondition(table.remplace.when, ETATS_DU_CODEX, false, cat) },
+              { t: 'kv', ...intitule('codex.fiche.quand'), v: humanizeCondition(table.remplace.when, ETATS_DU_CODEX, false, cat) },
             ],
           } : null,
           ...(fiche.sections?.() ?? []),
@@ -382,11 +384,11 @@ export const CATEGORIES_MAGIE = {
     label: 'codex.fiche.domaines', genre: 'codex.genre.domaines', group: 'magie',
     build: (bibliotheque, cat) => collectionDuCatalogue('domains', cat).map((d) => depuisEnveloppe(d, {
       meta: facts(
-        fact(tr('codex.fiche.focalisation'), d.focalisation?.map((spec) => refLabelAuCatalogue('skills', { id: 'focalisation', spec }, undefined, cat)).join(', ')),
-        fact(tr('codex.fiche.armureIgnoree'), d.armureIgnoree?.map((m) => libelleDeValeur(matiereDArmureSchema, m)).join(', ')),
-        fact(tr('codex.fiche.projectile'), d.missile ? tr('codex.fiche.ignoreLesPa', { v: d.missile.bypass === 'metal' ? tr('codex.fiche.metalliques') : tr('codex.fiche.nonMagiques'), v2: d.missile.bonusFromBypass ? tr('codex.fiche.degats2') : '' }) : null),
-        fact(tr('codex.fiche.bonusDIncantation'), d.castBonus ? humanizeCastBonus(d.castBonus, cat) : null),
-        fact(tr('codex.fiche.postIncantation'), d.casterOps?.length ? tr('codex.fiche.opSAuLanceur', { length: d.casterOps.length }) : null),
+        fact('codex.fiche.focalisation', d.focalisation?.map((spec) => refLabelAuCatalogue('skills', { id: 'focalisation', spec }, undefined, cat)).join(', ')),
+        fact('codex.fiche.armureIgnoree', d.armureIgnoree?.map((m) => libelleDeValeur(matiereDArmureSchema, m)).join(', ')),
+        fact('codex.fiche.projectile', d.missile ? tr('codex.fiche.ignoreLesPa', { v: d.missile.bypass === 'metal' ? tr('codex.fiche.metalliques') : tr('codex.fiche.nonMagiques'), v2: d.missile.bonusFromBypass ? tr('codex.fiche.degats2') : '' }) : null),
+        fact('codex.fiche.bonusDIncantation', d.castBonus ? humanizeCastBonus(d.castBonus, cat) : null),
+        fact('codex.fiche.postIncantation', d.casterOps?.length ? tr('codex.fiche.opSAuLanceur', { length: d.casterOps.length }) : null),
       ),
       sections: () => sections(
         chips(tr('codex.fiche.tableDesImparfaites'), d.contrecoup?.imparfaites ? [idRefRow('imparfaites', d.contrecoup.imparfaites.table.id, undefined, undefined, cat)] : []),
@@ -405,16 +407,16 @@ export const CATEGORIES_MAGIE = {
       sub: join(...natureDuSort(s, cat)),
       meta: facts(
         lancement.ni,
-        fact(tr('codex.fiche.vents'), s.ventsDeMagie?.map((id) => refLabelAuCatalogue('domains', { id }, undefined, cat)).join(', ')),
-        fact(tr('codex.fiche.pxDApprentissage'), withReduced(s.ritual?.xp, s.ritual?.reduced?.xp)),
+        fact('codex.fiche.vents', s.ventsDeMagie?.map((id) => refLabelAuCatalogue('domains', { id }, undefined, cat)).join(', ')),
+        fact('codex.fiche.pxDApprentissage', withReduced(s.ritual?.xp, s.ritual?.reduced?.xp)),
         lancement.portee,
         lancement.cible,
         lancement.duree,
-        fact(tr('codex.fiche.avecUnBienDeLaCible'), s.avecUnBienDeLaCible ? join(formatSpellRange(s.avecUnBienDeLaCible.range), formatSpellDuration(s.avecUnBienDeLaCible.duration, cat)) : null),
-        fact(tr('codex.fiche.conditionDeLancement'), s.conditionDeLancement ? humanizeCondition(s.conditionDeLancement, [], false, cat) : null),
-        fact(tr('codex.fiche.usageUnique'), s.once ? tr(`codex.fiche.usageUnique.${s.once}`) : null),
-        fact(tr('codex.fiche.origineVO'), s.titreVO ? join(s.titreVO, s.livreVO ? refLabelAuCatalogue('books', s.livreVO, undefined, cat) : null) : null),
-        fact(tr('codex.fiche.projectile'), s.missile ? tr('codex.fiche.degatsDrBfm', { v: s.damage ? `${humanizeFormula(s.damage, cat)} + ` : '', v2: mentionDesPAIgnores(s.bypass), v3: `${s.bonusFromBypass ? tr('codex.fiche.paAjoutes') : ''}${s.ignoreBE ? tr('codex.fiche.ignoreBe') : ''}${s.damageParDR ? ` · ${humanizePerSL(s.damageParDR)}` : ''}${s.severiteDesCritiques ? ` · ${tr('codex.op.armeAugmentee.severite', { n: s.severiteDesCritiques })}` : ''}` }) : null),
+        fact('codex.fiche.avecUnBienDeLaCible', s.avecUnBienDeLaCible ? join(formatSpellRange(s.avecUnBienDeLaCible.range), formatSpellDuration(s.avecUnBienDeLaCible.duration, cat)) : null),
+        fact('codex.fiche.conditionDeLancement', s.conditionDeLancement ? humanizeCondition(s.conditionDeLancement, [], false, cat) : null),
+        fact('codex.fiche.usageUnique', s.once ? tr(`codex.fiche.usageUnique.${s.once}`) : null),
+        fact('codex.fiche.origineVO', s.titreVO ? join(s.titreVO, s.livreVO ? refLabelAuCatalogue('books', s.livreVO, undefined, cat) : null) : null),
+        fact('codex.fiche.projectile', s.missile ? tr('codex.fiche.degatsDrBfm', { v: s.damage ? `${humanizeFormula(s.damage, cat)} + ` : '', v2: mentionDesPAIgnores(s.bypass), v3: `${s.bonusFromBypass ? tr('codex.fiche.paAjoutes') : ''}${s.ignoreBE ? tr('codex.fiche.ignoreBe') : ''}${s.damageParDR ? ` · ${humanizePerSL(s.damageParDR)}` : ''}${s.severiteDesCritiques ? ` · ${tr('codex.op.armeAugmentee.severite', { n: s.severiteDesCritiques })}` : ''}` }) : null),
         ...faitsDeLaTouche(s, cat),
       ),
       sections: () => sections(
@@ -436,8 +438,8 @@ export const CATEGORIES_MAGIE = {
     build: (_bibliotheque, cat) => collectionDuCatalogue('gods', cat).map((c) => depuisEnveloppe(c, {
       sub: c.titre,
       meta: facts(
-        fact(tr('codex.fiche.commandements'), commandementsDe(c.id, cat).map((k) => `${k.label} (${tr('codex.fiche.peche', { n: k.peche })})`).join(' ; ')),
-        fact(tr('codex.fiche.penitences'), penitencesDe(c.id, cat).map((p) => p.label).join(' ; ')),
+        fact('codex.fiche.commandements', commandementsDe(c.id, cat).map((k) => `${k.label} (${tr('codex.fiche.peche', { n: k.peche })})`).join(' ; ')),
+        fact('codex.fiche.penitences', penitencesDe(c.id, cat).map((p) => p.label).join(' ; ')),
       ),
       sections: () => sections(
         chips(tr('codex.fiche.aspectDe'), c.aspectDe ? [idRefRow('gods', c.aspectDe.id, undefined, undefined, cat)] : []),
@@ -461,7 +463,7 @@ export const CATEGORIES_MAGIE = {
       const de = deDeTirageDe<typeof vents>(tableau);
       return rangeesDe<typeof vents>(tableau).map((e) => ({
         id: e.id, label: e.label, sub: bandeAuDe(de, e.min, e.max),
-        meta: facts(fact(tr('codex.fiche.modificateur'), avecSigne(e.mod))),
+        meta: facts(fact('codex.fiche.modificateur', avecSigne(e.mod))),
       }));
     },
   },

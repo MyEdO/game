@@ -33,6 +33,7 @@
  *
  * Sortes, Activités, table des impayés, règle du choix du créancier et héros DÉCLARÉS par la suite.
  */
+import { garanti } from '../lib/garanti';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { etablissementDeTest } from '../engine/lieuDeTest.testkit';
@@ -53,8 +54,16 @@ import { apportsActifs, sourcesAtteintes } from '../engine/croissances';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { snapshotSave, exporterLaSauvegarde, lireSave, chargerLaSave } from './persistance/save';
 import { brouillonComplet, engage } from './creation/engagement.testkit';
-import { draftWealth, richesseDeDepart, withEntrepriseDeDepart } from './creation/brouillon';
+import {
+  draftWealth,
+  richesseDeDepart,
+  withEntrepriseDeDepart,
+} from './creation/brouillon';
+import { apportsProposes, bourseDuBrouillon } from './creation/entrepriseDuBrouillon';
 import { validateStep } from './creation/choixDuBrouillon';
+import { apresLeGeste } from './creation/pagesDeLaCreation';
+import type { CreatorDraft } from './creation/tiragesDuBrouillon';
+import { rubriquesDeLaPage } from './creation/vueDeLaCreation';
 import type { RemplacantEngage } from './creation/engagement';
 import { resetSceneRegistry } from './monde/registreDesScenes';
 import type { EntrepriseDeDepart } from '../engine/types';
@@ -362,6 +371,34 @@ describe('l’Entreprise de départ, à l’Étape 5 de la création (ADE3 06 l.
   it('l’apport est débité de la richesse de départ ; sans Entreprise, rien', () => {
     const d = withEntrepriseDeDepart(brouillonComplet(), depart(BANDE, APPORT, PRETEUR));
     expect([toBrass(richesseDeDepart(d, 1, CAT)), toBrass(richesseDeDepart(withEntrepriseDeDepart(d, null), 1, CAT))]).toEqual([RICHESSE - APPORT, RICHESSE]);
+  });
+
+  const offre = (d: CreatorDraft, id: string) => {
+    const r = rubriquesDeLaPage(d, 'trappings', {}, CAT).find((x) => x.id === id);
+    return r?.genre === 'choix' ? r.options : undefined;
+  };
+  const jouer = (d: CreatorDraft, id: string, lue: (o: NonNullable<ReturnType<typeof offre>>[number]) => boolean) => apresLeGeste(d, garanti(garanti(offre(d, id), id, 'rubrique').find(lue), id, 'option').geste, CAT);
+  const fonde = (id: string) => (o: NonNullable<ReturnType<typeof offre>>[number]) => o.geste.geste === 'entrepriseDeDepart' && o.geste.args[0]?.sorte === sorte(id);
+
+  it('la page des possessions l’offre : aucune d’abord, la sorte, l’apport dans la bourse, le créancier du reste (MyEdO/game#6587)', () => {
+    const nue = brouillonComplet();
+    expect([garanti(offre(nue, 'entreprise'), 'entreprise', 'rubrique').filter((o) => o.choisie).map((o) => o.geste.args), offre(nue, 'apport'), offre(nue, 'creancier')]).toEqual([[[null]], undefined, undefined]);
+    expect(garanti(offre(nue, 'entreprise'), 'entreprise', 'rubrique').find(fonde(TAVERNE)), 'une sorte sans crédit ne se fonde pas').toBeUndefined();
+    expect(garanti(offre(nue, 'entreprise'), 'entreprise', 'rubrique').find(fonde(ENTREPRISE))?.refus).toEqual({ motif: 'apportMinimal', minimum: fromBrass(N1.minimum) });
+
+    const fondee = jouer(nue, 'entreprise', fonde(BANDE));
+    expect([fondee.entrepriseDeDepart, validateStep(fondee, 'trappings', CAT)]).toEqual([depart(BANDE, RICHESSE), { motif: 'choixAFaire', choix: 'creancier' }]);
+    const apports = garanti(offre(fondee, 'apport'), 'apport', 'rubrique').map((o) => (o.genre === 'montant' ? toBrass(o.montant) : NaN));
+    expect([apports[0], apports[apports.length - 1]]).toEqual([0, RICHESSE]);
+
+    const sobre = jouer(jouer(fondee, 'creancier', (o) => o.genre === 'creancier' && o.nom === PRETEUR), 'apport', (o) => o.genre === 'montant' && toBrass(o.montant) === 0);
+    expect([sobre.entrepriseDeDepart, validateStep(sobre, 'trappings', CAT), bourseDuBrouillon(sobre, CAT)]).toEqual([depart(BANDE, 0, PRETEUR), null, fromBrass(RICHESSE)]);
+    expect(jouer(sobre, 'entreprise', (o) => o.geste.args[0] === null).entrepriseDeDepart).toBeUndefined();
+  });
+
+  it('les apports proposés : le minimum, les dixièmes du coût, ce que la bourse en couvre (ADE3 06 l.24)', () => {
+    const niveau = { cout: 1200, credit: { minimum: 120, interet: 60 }, creanciers: [] };
+    expect([apportsProposes(niveau, 300), apportsProposes(niveau, 120), apportsProposes(niveau, 5000).slice(-2), apportsProposes(niveau, 100)]).toEqual([[120, 240, 300], [120], [1080, 1200], []]);
   });
 });
 

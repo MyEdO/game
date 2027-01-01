@@ -400,9 +400,9 @@ const rendreLHistoire = (seance: Seance, { s, disposition, monde, commerce, depa
     ], camp ? '' : affairesDuGroupe({ ambition: v.ambition, but: aChoisir ? null : v.but }, bourseDeLaBande(s), seance.dessins)),
     bourse: camp && bourseDeLaBande(s),
     choix: aChoisir ? { titre: t('ecran.enScene.pistes'), cartes: v.pistes.slice(0, PISTES_MONTREES).map((p, i) => ({ touche: String(i + 1), nom: p.titre, precision: p.texte, ou: p.ou, attrs: joue(p.jeu), designe: `data-piste="${esc(p.id)}"` })) } : !auPlan ? null : { cartes: [
-      { ...auPlan, gravure: GRAVURE_DU_CHOIX[camp?.revenir ? 'camp' : 'cite'], designe: 'data-entree' },
-      ...(camp?.quartiers && !camp.revenir ? [{ ...COMMANDES.quartiers, ...camp.quartiers, gravure: GRAVURE_DU_MOMENT.prise, attrs: `data-ouvrir="carte" data-quartier="${esc(camp.id)}"` }] : []),
-      ...(seance.auQuartierPris ? [] : [{ ...COMMANDES.interlude, ...(camp?.revenir ? { nom: t('ecran.cite.resterIci') } : {}), gravure: GRAVURE_DU_CHOIX.camp, attrs: 'data-interlude' }]),
+      { ...auPlan, gravure: [GRAVURE_DU_CHOIX[camp?.revenir ? 'camp' : 'cite']], designe: 'data-entree' },
+      ...(camp?.quartiers && !camp.revenir ? [{ ...COMMANDES.quartiers, ...camp.quartiers, gravure: [GRAVURE_DU_MOMENT.prise], attrs: `data-ouvrir="carte" data-quartier="${esc(camp.id)}"` }] : []),
+      ...(seance.auQuartierPris ? [] : [{ ...COMMANDES.interlude, ...(camp?.revenir ? { nom: t('ecran.cite.resterIci') } : {}), ...(camp ? { precision: t('ecran.cite.laSemainePasse') } : {}), gravure: [GRAVURE_DU_CHOIX[camp?.revenir ? 'cite' : 'camp']], attrs: 'data-interlude' }]),
     ] },
     mener: seance.visite ? { ...COMMANDES.agir, nom: REPARTIR, attrs: 'data-repartir', fermee: refusDeRepartir(seance), precisions: [] } : deSonLieu || auPlan || aChoisir ? null : depart?.aAlleger ? { ...COMMANDES.agir, ...alleger(depart.aAlleger), precisions: [depart.refus!] }
       : depart ? { ...COMMANDES.agir, nom: depart.geste, attrs: `data-partir="${esc(depart.lieu)}"`, fermee: depart.refus, precisions: precisionsDuDepart(depart) }

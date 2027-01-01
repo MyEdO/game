@@ -3840,7 +3840,15 @@
         "page": 37,
         "note": "LDB 06 l.280-291, l.391"
       }
-    ]
+    ],
+    "presentation": {
+      "rang": 1,
+      "gravure": "contree-reikland",
+      "propos": "Ils bâtissent, se querellent et recommencent. Nombreux, têtus, ambitieux : c’est leur Empire, et il craque de partout.",
+      "carriere": {
+        "id": "repurgateur"
+      }
+    }
   },
   {
     "id": "halfling",
@@ -5102,7 +5110,15 @@
         "page": 39,
         "note": "LDB 06 l.367-383, l.391"
       }
-    ]
+    ],
+    "presentation": {
+      "rang": 2,
+      "gravure": "contree-moot",
+      "propos": "Petits, gourmands, discrets, et bien plus solides qu’ils n’en ont l’air. Le Chaos lui-même glisse sur eux.",
+      "carriere": {
+        "id": "villageois"
+      }
+    }
   },
   {
     "id": "haut-elfe",
@@ -5899,6 +5915,14 @@
     "aides": {
       "nom": "Les elfes n'admettent généralement que des noms comprenant un prénom et une épithète lorsqu'ils arpentent le Reikland.\n\n**Prénoms elfiques**\n\nLes elfes utilisent un système assez incompréhensible pour les étrangers. L'elthàrin (la langue commune des hauts elfes et des elfes sylvains, qui compte de nombreux dialectes) est une langue qui repose sur plus que de simples syllabes pour véhiculer du sens.\n\n**Épithètes elfes**\n\nQuand ils voyagent en terres étrangères, les elfes se présentent en règle générale avec un prénom et une épithète plutôt que de tenter d'expliquer les concepts approfondis de parentèle, familles ou Maisons. Ces épithètes sont toujours traduites en reikspiel car elles sont ainsi plus faciles à prononcer et à comprendre pour les autres races. Chez les hauts elfes, les épithètes décrivent en général les traits de caractère et l'apparence physique, mais elles peuvent être plus obscures. Les épithètes des elfes sylvains font généralement référence au monde naturel tant aimé par les proches parents de la forêt.\n\n**Exemples hauts elfes :** Lande de braises, Feu naissant, Cœur d'écume, Cheveux d'or, Bruine d'argent, Présage magique\n\n**Exemples elfes sylvains :** Onde filante, Harceleur d'ombres, Façonneur d'arbre, Gardien du tissage, Bras de saule, Coureur de vent",
       "age": "Les elfes, eux, ne semblent pas vieillir du tout et sont réputés vivre un millier d'années ou plus."
+    },
+    "presentation": {
+      "rang": 4,
+      "gravure": "contree-ulthuan",
+      "propos": "Venus d’Ulthuan par la mer, vifs, savants et hautains. Ils ont vu naître l’Empire, et le verront sans doute finir.",
+      "carriere": {
+        "id": "mage"
+      }
     }
   },
   {
@@ -6291,7 +6315,15 @@
         "page": 38,
         "note": "LDB 06 l.333-363, l.391"
       }
-    ]
+    ],
+    "presentation": {
+      "rang": 5,
+      "gravure": "contree-loren",
+      "propos": "La forêt les cache et ils gardent la forêt. Leur flèche arrive avant leur voix.",
+      "carriere": {
+        "id": "eclaireur"
+      }
+    }
   },
   {
     "id": "nain",
@@ -9576,6 +9608,14 @@
     "aides": {
       "nom": "Les noms nains sont composés d'un prénom, d'un nom de famille et d'un nom de clan.\n\n**Prénoms nains**\n\nLes prénoms nains sont souvent courts et percutants comme le peuple qu'ils représentent, et le plus souvent attribués pour rendre hommage à des ancêtres importants, bien que les traditions des différents clans varient. Une autre pratique courante consiste à utiliser un nom de naissance en khazalid, la langue native des nains, pour décrire un trait caractéristique d'un nouveau-né.\n\n**Exemples de prénoms nains :** Alrik, Bronda, Dimzad, Fenna, Gottri, Gudrun, Snorri.\n\n**Exemples khazalid :** Baragaz (bouche de canon), Durak (dur), Galazil (cheveux d'or), Gnoldok (yeux sages), Nazril (chatoyant), Okri (artisan)\n\n**Noms de famille nains**\n\nLes noms de famille nains sont basés sur ceux des personnes qui les ont élevés, et les suffixes suivants sont les plus courants :\n\n**–sdottir:** fille de…\n\n**–snev:** neveu de…\n\n**–sniz:** nièce de…\n\n**–sson:** fils de…\n\n**Exemples :** Ariksson, Grunnasdottir, Skagsnev, Sovrissniz\n\nIl est courant, à mesure que les nains vieillissent et accomplissent leurs propres hauts faits, qu'ils adoptent un surnom en fonction de leur apparence physique, leurs prouesses ou leurs actes. Ils sont généralement accordés par consensus de clan, et il est considéré comme déshonorant d'attribuer un nom qui ne représente pas le véritable caractère d'un nain. Si un tel surnom est adopté, il remplace en général le nom de famille. Ainsi, Gerka Kardasdottir deviendrait Gerka Main noire si elle prenait le surnom « Main noire ». Parfois, un surnom est prononcé en khazalid, mais les nains traduisent généralement cela en reikspiel afin de mieux se faire comprendre.\n\n**Exemples :** Porte-hache, Main habile, Barbe fourchue, Tresse d'acier, Masse rouge, Poing de pierre\n\n**Nom de clan**\n\nPour finir, tous les nains portent un nom de clan (en supposant qu'ils n'aient pas abandonné la tradition naine, ce qui est souvent le cas de certains nains vivant dans l'Empire, en particulier les ingénieurs malhonnêtes). Le nom de clan provient toujours de l'ancêtre qui a fondé le clan, et souvent d'un surnom, généralement exprimé en khazalid. En pratique, les nains utilisent rarement leur nom de clan en dehors de la société naine.\n\n**Clans répandus dans le Reikland :** Ardrungan, Bryntok, Gazani, Gromheld, Harrazling, Unboki\n\n**Clans répandus dans les Montagnes Grises :** Dokkintroll, Ganvalgger, Kvitang, Thrungtak, Wyrgrinti, Zankonk",
       "age": "L'espérance de vie moyenne pour un humain est d'environ 60 ans, 120 pour les halflings, et plus de 200 pour un nain."
+    },
+    "presentation": {
+      "rang": 3,
+      "gravure": "contree-karak",
+      "propos": "Ils n’oublient ni une dette, ni une insulte. Leurs montagnes se vident, leur parole tient toujours.",
+      "carriere": {
+        "id": "tueur"
+      }
     }
   },
   {
@@ -9865,7 +9905,15 @@
         "note": "NADJ 51 l.112",
         "quote": "Les gnomes mesurent en moyenne 1,15 m, ce qui les rend à peine plus grands que les halflings, mais un peu plus petits que la plupart des nains."
       }
-    ]
+    ],
+    "presentation": {
+      "rang": 6,
+      "gravure": "contree-brumes",
+      "propos": "On les croit disparus, et cela leur convient. Ils vivent dans les brumes, entre un tour et un secret.",
+      "carriere": {
+        "id": "artiste"
+      }
+    }
   },
   {
     "id": "ogre",
@@ -10315,6 +10363,14 @@
       "nom": "De nombreux ogres impériaux portent des noms propres à l'Empire, qu'ils ont adoptés des noms typiques de l'Empire. N'hésitez pas à suivre les directives pour un nom humain (Reiklander) (**WFJDR** p. 37). Pour les Joueurs qui préfèrent opter pour un nom d'ogre traditionnel, reportez-vous aux deux tableaux suivants.\n\n### Générer des noms d'ogres\n\nTraditionnellement, les noms des ogres sont formés à partir d'un certain nombre de racines et de terminaisons communes. La première composante est inspirée de ce qui constitue le premier repas de l'enfant, tandis que la seconde varie selon la saison, le lieu de naissance, les actes notables des parents, etc.\n\n### Titres des ogres et noms de clan\n\nSi certains ogres accordent beaucoup d'importance à leur nom, pour la plupart, il s'agit simplement d'un son qui leur permet de se reconnaître. En revanche, les appellations et les titres obtenus au cours de leur vie sont bien plus importants.\n\nLes ogres adoptent souvent un titre ou se font appeler par le nom de leur tribu (à condition que ce nom puisse effrayer un ennemi et tant qu'ils y occupent une place d'importance). Les titres sont simples et grossiers, souvent autoproclamés pour refléter le passe-temps favori de l'ogre en question. Ainsi, plus d'un ogre se fera appeler « le désosseur » ou « le mangeur d'hommes ». Les noms de tribus sont un peu plus stables, bien qu'ils aient tendance à changer rapidement et à gagner des particules lorsqu'une tribu en consomme (littéralement) une autre.\n\n**Exemples :** Dents d'Or, Peaux de Fer, Ventres-Tonnerre, Gloutons Sanguinaires, Mordeurs d'Yeux, Défenseurs, Goinfres Costauds.\n\n### Grands Noms\n\nBien que la plupart des titres soient autoproclamés (à l'exception de certains sobriquets désobligeants accordés par un rival), certains actes notables peuvent valoir à un ogre un titre vraiment imposant, connu comme un Grand Nom.\n\nAucun rituel formel n'est impliqué dans son attribution, mais ce sujet est pris très au sérieux par les ogres. L'idée de revendiquer un Grand Nom sans l'avoir mérité est un véritable sacrilège : porter le nom, c'est avoir accompli l'acte qu'il prône.\n\nChaque fois qu'un ogre dépense ou gagne un Point de Destin, ou qu'il accomplit un véritable exploit, le MJ peut envisager de lui accorder un Grand Nom. Celui-ci est toujours octroyé par un autre ogre qui a été spectateur de l'acte ou en a entendu parler. En général, la nouvelle se répand rapidement. Il arrive que les mercenaires ogres rentrent chez eux après des années pour découvrir que leur tribu n'a jamais entendu parler de leurs exploits. Cependant, tous sont au courant qu'ils ont gagné un Grand Nom.\n\n### Exemples de Grands Noms\n\nBien qu'elle ne soit pas exhaustive, la liste ci-dessous détaille quelques Grands Noms connus et les exploits qu'il a fallu accomplir pour gagner le droit de les utiliser. Les MJ et les Joueurs peuvent choisir ensemble un Grand Nom approprié si un acte le justifie. Ces noms sont toujours directs et précis, à l'image des ogres eux-mêmes, et comportent rarement plus d'un mot.\n\nLes Grands Noms n'ont pas d'effet spécifique dans le jeu, mais ils fournissent généralement un bonus de +20 aux Tests d'Intimidation ou de Charme auprès des ogres.\n\n**Quêtegueule**\n\nVous avez voyagé loin à l'est et vu la Gueule de vos propres yeux. Elle vous a laissé une impression indélébile, si bien que vous arborez désormais un regard affamé qui ne disparaîtra jamais.\n\n**Démengorgé**\n\nVous avez en quelque sorte réussi à avaler un ennemi démoniaque avant qu'il ne soit banni dans les Royaumes du Chaos. Un fragment s'agite encore dans vos tripes, mais ses exigences sont faciles à ignorer.\n\n**Brisegéant**\n\nVous avez brisé les os d'un géant encore en vie (et probablement aspiré sa moelle dans la foulée).\n\n**Tournegoule**\n\nPar la force, la magie ou la chance, vous avez mis en pièces un fantôme ou un autre esprit, répandant les lambeaux de son essence dans les vents affamés.\n\n**Défilamort**\n\nVous avez survécu à un événement si périlleux et mortel que même la plupart des ogres s'accordent à dire que vous devriez être mort.\n\n**Longmarcheur**\n\nVous avez voyagé loin, même selon les normes des ogres les plus expérimentés dans le domaine.\n\n**Tulabête**\n\nVous avez tué à vous seul une bête d'une importance capitale, peut-être un dragon ou une autre créature terrifiante.\n\n**Pourfendeur**\n\nVous avez réalisé un incroyable tour de force, idéalement à mains nues ou en utilisant uniquement votre masse.",
       "age": "Bien que l'espérance de vie naturelle des ogres soit d'environ 120 ans, très peu d'entre eux meurent de vieillesse.",
       "taille": "En moyenne, les ogres mâles mesurent plus de 2,75 m et les femelles sont à peine plus petites. Il convient de préciser que culturellement, la taille ne signifie pas grand-chose pour un ogre. C'est le poids qui compte : plus il est lourd, mieux c'est."
+    },
+    "presentation": {
+      "rang": 7,
+      "gravure": "contree-steppe",
+      "propos": "Tout se mange, et le reste se cogne. On les engage pour leur bras, et l’on cache le garde-manger.",
+      "carriere": {
+        "id": "mangeur-d-hommes"
+      }
     }
   },
   {
@@ -10796,6 +10852,14 @@
           "max": 20
         }
       ]
+    },
+    "presentation": {
+      "rang": 8,
+      "gravure": "contree-steppe",
+      "propos": "Petit, lâche, malin, méchant. Il frappe dans le dos, et c’est une question de bon sens.",
+      "figures": [
+        "gobelin"
+      ]
     }
   },
   {
@@ -10927,6 +10991,14 @@
           "min": 18,
           "max": 20
         }
+      ]
+    },
+    "presentation": {
+      "rang": 9,
+      "gravure": "contree-steppe",
+      "propos": "La bagarre est une fête, et la guerre, la plus belle des bagarres. Le plus gros commande.",
+      "figures": [
+        "orc"
       ]
     }
   },
@@ -11075,6 +11147,14 @@
           "max": 20
         }
       ]
+    },
+    "presentation": {
+      "rang": 10,
+      "gravure": "contree-bois-noir",
+      "propos": "Né dans les bois, entre la corne et le sang. Il hait les murs, et tous ceux qui dorment derrière.",
+      "figures": [
+        "gor"
+      ]
     }
   },
   {
@@ -11198,6 +11278,14 @@
           "min": 18,
           "max": 20
         }
+      ]
+    },
+    "presentation": {
+      "rang": 11,
+      "gravure": "contree-ossuaire",
+      "propos": "La faim a mangé l’homme qu’elle était. Il reste un peu de mémoire, et beaucoup de dents.",
+      "figures": [
+        "goule"
       ]
     }
   },
@@ -11342,6 +11430,14 @@
           "min": 18,
           "max": 20
         }
+      ]
+    },
+    "presentation": {
+      "rang": 12,
+      "gravure": "contree-sous-terre",
+      "propos": "Sous chaque ville, il y en a une autre. Il y trahit, il y fuit, il y complote, vite, vite.",
+      "figures": [
+        "guerrier-des-clans"
       ]
     }
   },
@@ -11749,6 +11845,14 @@
         }
       ],
       "maison": "Couleurs des cheveux des hauts elfes (LDB 06 l.442-452), que le livre n’imprime pas pour un elfe noir."
+    },
+    "presentation": {
+      "rang": 13,
+      "gravure": "contree-naggaroth",
+      "propos": "Exilé, cruel, patient. Son peuple a fait de la rancune un royaume de glace.",
+      "figures": [
+        "elfe-noir"
+      ]
     }
   }
 ]

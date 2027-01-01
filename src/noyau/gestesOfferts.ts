@@ -127,6 +127,7 @@ import {
 import { refusDeChangerDeVol } from './combat/vol';
 import { secoursALaCoque } from './combat/secoursALaCoque';
 import { aLeSavoir } from './gestesDeTalent';
+import { peutChargerQuelquUn } from './targetingModes';
 
 export type ActionDef = EntreeDuDataset<'actions'>;
 export type ManeuverDef = EntreeDuDataset<'maneuvers'>;
@@ -308,6 +309,9 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
   },
   /** Charge — fiche `regles/charger` (`LDB 15 l.35-37`), foyer du verbatim au Codex. */
   'charge-possible': (ctx) => verdict(refusDeCharge(ctx.scene, ctx.battle, ctx.active, catalogueDu(ctx))),
+  /** Un adversaire à portée de charge (`peutChargerQuelquUn`). LDB 15 l.35-37 */
+  'cible-a-charger': (ctx) =>
+    (peutChargerQuelquUn(() => ({ ...lieuDuContexte(ctx), battle: ctx.battle, scene: ctx.scene, catalogue: catalogueDu(ctx) }), ctx.battle, ctx.active) ? ok : no({ motif: 'noChargeTarget' })),
   'mouvement-restant': (ctx) => verdict(refusDeMarcher(ctx.scene, ctx.battle, ctx.active, catalogueDu(ctx))),
   desengagement: desengagementGate,
   /** Quitter la rencontre par une issue du plateau (`refusDeQuitterLeCombat`). LDB 13 l.19 ; CRB 033 l.19 */

@@ -13,7 +13,7 @@ import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset }
 import { porteLesDetails } from '../../data/schemas/catalogue/creation';
 import type { Combatant } from '../../engine/types';
 import { memoParIdentiteEtDeps } from '../../lib/memoParIdentite';
-import { memoByRef } from './sceneMemo';
+import { memoByRef, memoByRefDeps } from './sceneMemo';
 import type { TrappingResolver } from '../../data/schemas/trappings.types';
 import type { EntityAppearance } from '../../engine/authoringAppearance';
 import { idDuCorps, type AuMoinsUnPorteurDeFiche, type Scene, type SceneEntity } from './scene';
@@ -194,8 +194,8 @@ export function pnjAuProfil(profil: string, id: string, cat: Catalogue = catalog
   return profilsStandardDe(collectionDuCatalogue('species', cat)).includes(profil) ? spawnEnemy({ ref: profil }, id, { x: 0, y: 0 }, sourceSansDe, undefined, cat) : undefined;
 }
 
-/** La créature `ref` du catalogue, montrée hors de toute scène sous l'id `id`. */
-export const creatureMontree = (ref: string, id: string, cat: Catalogue): Combatant => spawnEnemy({ ref }, id, { x: 0, y: 0 }, sourceSansDe, undefined, cat);
+/** La créature `ref` du catalogue, montrée hors de toute scène sous l'id `id`, aux faces de la graine de ce qu'elle tire au dé. */
+export const creatureMontree = (ref: string, id: string, cat: Catalogue): Combatant => spawnEnemy({ ref }, id, { x: 0, y: 0 }, sourceDeLaGraine, undefined, cat);
 
 const formesMontrees = memoParIdentiteEtDeps<EntreeDuDataset<'creatures'>, Combatant>(memoByRef);
 
@@ -279,6 +279,9 @@ function embarquer(coque: Combatant, ent: SceneEntity, groupe: readonly Combatan
   return coque;
 }
 
+/** La fiche de chaque entité, aux dés de sa graine, par narratif et catalogue : chaque lecteur en prend une copie. */
+const fichesDesEntites = memoByRefDeps<SceneEntity, Combatant | undefined>();
+
 /**
  * LA FICHE DU PNJ DE SCÈNE `id`, partout où la partie le lit : la fiche dérivée de son entité (`ficheDuPersonnage`) sous
  * sa fiche gardée (`ficheGardee`, `ficheSousLaGardee`), sa place sur la grille restant celle de l'entité, son équipage
@@ -289,7 +292,9 @@ export function ficheDuPnjDeScene(s: EtatDesFichesDePnj, id: string, accueil: Ac
   const cat = catalogueDu(s);
   if (estDuBord(id)) return ficheDeLEmbarque(s, id);
   const ent = s.scene?.entities.find((e) => e.id === id);
-  const derivee = ent && ficheDuPersonnage(ent, presetDuNarratif(s.campaignNarratif), sourceDeLaGraine, objetDuNarratif(s.campaignNarratif, cat), cat);
+  const retenue = ent && fichesDesEntites(ent, [s.campaignNarratif, cat], () =>
+    ficheDuPersonnage(ent, presetDuNarratif(s.campaignNarratif), sourceDeLaGraine, objetDuNarratif(s.campaignNarratif, cat), cat));
+  const derivee = retenue && structuredClone(retenue);
   if (!derivee) return undefined;
   const gardee = s.scene && ficheGardee(s, s.scene.id, id);
   const fiche = embarquer(gardee ? ficheSousLaGardee(derivee, gardee, cat) : derivee, ent, s.party);

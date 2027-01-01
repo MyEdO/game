@@ -116,7 +116,7 @@ function atoutsDuLieu({ apports, magie, ouvertures, ferme, aguerri, fouille, tre
         case 'objet': return [deLObjet(a.coffre ? 'convoite' : 'objet', a.objet, nomEtNombre({ nom: nomDe(a.objet), nombre: a.n }), [parSemaine, ...(a.objet === riche?.objet ? [riche.dit] : [])].join(', '))];
         case 'tirage': return a.objets.length ? [a.objets.every((o) => o.objet === a.objets[0].objet) ? deLObjet('objet', a.objets[0].objet, tirageEnMots(a.objets, cat), parSemaine)
           : gain('objet', iconeDeLObjet({ trappingId: a.objets[0].objet }, cat), t('ecran.cite.gain.hasard'), tirageEnMots(a.objets, cat))] : [];
-        case 'avantage': return [gain('avantage', 'interface/etoile', t('ecran.cite.gain.bande', { gain: a.ops.map((o) => humanizeOp('temporary' in o ? { ...o, temporary: undefined } : o, cat)).join(', ') }), parSemaine)];
+        case 'avantage': return [gain('avantage', 'interface/etoile', enTete(listeEt(a.ops.map((o) => humanizeOp('temporary' in o ? { ...o, temporary: undefined } : o, cat)))), parSemaine)];
         default: return [];
       }
     }), ...(ferme ? [] : ouvertures.map((o): GainDuLieu => {

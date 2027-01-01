@@ -227,16 +227,20 @@ export function montreLaFiche(racine: HTMLElement, ent: SceneEntity): void {
   const scores = de(combat, '.gs-scores > *').map(seul), reserves = scores.splice(1 + f.caracteristiques.length);
   expect(scores).toEqual([String(f.mouvement), ...f.caracteristiques.map((x) => valeurOuTiret(x.valeur))]);
   expect(reserves.every((x) => x === '0') && reserves.length, 'des réserves de Points toutes vides').toBeFalsy();
-  expect(texteDe(combat.querySelector('.gs-mesure em'))).toBe(`${f.blessures[0]} sur ${f.blessures[1]}`);
-  expect(de(combat, '.gs-tuiles .gs-tuile').map((l) => [texteDe(l.querySelector('b')), seul(l.children[1])]), 'chaque attaque et son Test').toEqual(f.armes.map((a) => [sansInsecables(a.libelle), String(a.valeur)]));
-  expect(de(combat, '[data-id^="competence/"]').map((l) => `${texteDe(l.querySelector('span'))} ${texteDe(l.querySelector('b'))}`).sort()).toEqual(f.competences.map((c) => sansInsecables(`${c.libelle} ${c.valeur}`)).sort());
-  const qualites = de(combat, ':is([data-id^="talent/"], [data-id^="trait/"], [data-id^="mutation/"])').map(seul);
+  expect(texteDe(combat.querySelector('.gs-mesure em'))).toBe(`${f.blessures[0]} / ${f.blessures[1]}`);
+  expect(de(combat, '.gs-tuiles .gs-tuile').map((l) => [texteDe(l.querySelector('b')), seul(l.querySelector('b')!.parentElement!.nextElementSibling)]), 'chaque attaque et son Test').toEqual(f.armes.map((a) => [sansInsecables(a.libelle), String(a.valeur)]));
+  // Une chose lue dit son nom, puis sa spécialité dans sa précision, avant sa Caractéristique.
+  const entiere = (nom: string | undefined, specialite: string | undefined) => (specialite ? `${nom} (${specialite})` : nom);
+  const precision = (l: Element) => texteDe(l.querySelector('small'))?.split(' · ') ?? [];
+  expect(de(combat, '[data-id^="competence/"]').map((l) => `${entiere(texteDe(l.querySelector('b')), precision(l).slice(0, -1).join(' · '))} ${texteDe(l.querySelector('em'))}`).sort()).toEqual(f.competences.map((c) => sansInsecables(`${c.libelle} ${c.valeur}`)).sort());
+  const qualites = de(combat, ':is([data-id^="talent/"], [data-id^="trait/"], [data-id^="mutation/"])').map((l) => entiere(texteDe(l.querySelector('b')), precision(l)[0]));
   expect(new Set(qualites).size, 'chacun une fois').toBe(qualites.length);
   const tus = noms([...f.talents, ...f.traits, ...f.mutations]).filter((n) => !qualites.includes(n));
   const nus = !f.possessions.some((p) => p.etat?.sorte === 'portee');
   expect(nus ? tus.filter((n) => n.startsWith('Armure')) : [], 'une armure naturelle que rien ne dit').toEqual([]);
   expect(tus, 'un Talent, un Trait ou une mutation que la fiche tait').toEqual(noms(f.traits.filter((x) => TRAITS_D_EQUIPEMENT.includes(x.renvoi?.id ?? ''))).filter((n) => tus.includes(n)));
-  for (const n of [...noms(f.possessions), ...f.mentions.map((m) => sansInsecables(m.titre))]) expect(texteDe(possessions)).toContain(n);
+  const portees = de(possessions, '.gs-chose').map((l) => entiere(texteDe(l.querySelector('b')), precision(l)[0]));
+  for (const n of [...noms(f.possessions), ...f.mentions.map((m) => sansInsecables(m.titre))]) expect([texteDe(possessions), ...portees].join('\n')).toContain(n);
   expect(!!sorts).toBe(f.sorts.length + f.prieres.length > 0);
   for (const n of noms([...f.sorts, ...f.prieres])) expect(texteDe(sorts)).toContain(n);
 }

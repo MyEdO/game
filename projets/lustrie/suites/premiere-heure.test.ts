@@ -2,7 +2,8 @@
 /** La première heure de la campagne de Skeggi, jouée par ses héros prêts (`herosPrets`) sur l'écran où l'on marche et
  *  parle (`enScene`) : ses origines selon l'Espèce et la Carrière, l'envie dite à la tour, l'affaire qui la fait connaître,
  *  le projet qu'elle nomme ; chacun s'aborde et chaque échoppe s'ouvre. MyEdO/game#7827 */
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { ouvrirAuDepartRetenu } from '../../../src/hote/departsRetenus.testkit';
 import { jouerLesGestesAttendus } from '../../../src/hote/rencontre';
 import { enScene } from '../../../src/hote/enScene';
 import { t } from '../../../src/i18n';
@@ -72,6 +73,8 @@ function prochaineTouche(page: HTMLElement): string | null {
 
 describe('la première heure à Skeggi', () => {
   poserLEcranDeJsdom();
+  const auDepart = ouvrirAuDepartRetenu(partie);
+  beforeEach(() => { vi.spyOn(partie, 'ouvrir').mockImplementation(auDepart); });
 
   it('chaque origine s’ouvre à un héros prêt et se ferme à un autre, sa raison dite, ou accueille chacun', () => {
     const vues = PRETS.map((p) => avec(p.id, (j) => j.origines().map(({ id }) => ({ id, refus: j.devantLOrigine(id).refus, pret: j.devantLOrigine(id, p).refus }))));

@@ -107,6 +107,20 @@ describe('le bilan de la semaine', () => {
     expect([...meneurs, ...hommes].map((c) => c.lignes)).toEqual([[`Événement : ${rangee.label}`, 'Occupations en moins : 1']]);
   });
 
+  it('l’occupation qui demande un Test dit si elle a réussi, d’après son dernier jet ; les jets venus après ses suites ne la jugent pas', () => {
+    const offre = (qui: string, de: string) => ({ sorte: 'geste', acteur: { id: qui, nom: de }, geste: { verbe: 'accepterLOffre', offre: 'Escorter un marchand' } }) as unknown as EntreeDuJournal;
+    const jet = (de: string, reussi: boolean) => ({ sorte: 'jet', camp: { nom: de }, reussi }) as unknown as EntreeDuJournal;
+    const reserve = fait({ genre: 'reserve', cible: 'mira', camp: 'groupe', champ: 'fortune', valeur: -1, reste: 1 } as never);
+    const paie = fait({ genre: 'argent', cible: 'mira', camp: 'groupe', valeur: 60 });
+    const lignes = (...suite: EntreeDuJournal[]) => {
+      const { meneurs, hommes } = bilan([offre('mira', nom), ...suite]);
+      return [...meneurs, ...hommes].flatMap((c) => c.lignes);
+    };
+    expect(lignes(jet(nom, false), reserve, jet(nom, true), paie, jet(nom, false))).toEqual(['Escorter un marchand : réussite']);
+    expect(lignes(jet(nom, false), offre('un-autre', 'Un autre'), jet('Un autre', true))).toEqual(['Escorter un marchand : échec']);
+    expect(lignes(jet('Un autre', true))).toEqual(['Escorter un marchand']);
+  });
+
   it('un quartier perdu nomme qui le prend, un quartier repris qui le perd', () => {
     const adverse = { id: 'la-guilde', nom: 'Guilde des marchands' };
     const { bande, ailleurs } = bilan([], (nous) => [

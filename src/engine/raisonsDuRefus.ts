@@ -38,7 +38,7 @@ export type RaisonDuRefusDePose = 'horsDeLaZone' | 'echouage' | 'occupee' | 'col
 export type FermetureDuJet =
   | 'sansJet' | 'nonOffert' | 'sansActeur' | 'rangeeTemoin' | 'jetImpose' | 'jetFige'
   | 'jetNonLance' | 'jetLance' | 'jetReussi' | 'jetRate' | 'dejaRelance' | 'dejaPris'
-  | 'sansChance' | 'chanceInterdite' | 'sansResilience' | 'sansDestin' | 'sansBaseDeChance' | 'reserveAuxHeros'
+  | 'sansChance' | 'chanceInterdite' | 'sansResilience' | 'sansDestin' | 'destinGarde' | 'sansBaseDeChance' | 'reserveAuxHeros'
   | 'deNonFixable' | 'desFixesInactifs' | 'usageDeSeancePris' | 'sansMalusALever' | 'sansVoieDInversion' | 'sansIssueOfferte'
   | 'choixCritiqueDu' | 'actionEngagee'
   | 'choixDu' | 'etapeHoteEnAttente' | 'horsSiege' | 'etapesDues' | 'etapesJouees' | 'soinEnCours' | 'paieDue' | 'halteDeVoyage' | 'herosADesigner'
@@ -332,7 +332,7 @@ export type RaisonDuRefus =
       | 'pasAMainsNues' | 'noMeleeSet' | 'noVisor' | 'sansObturateurs' | 'noMoveToUndo' | 'noPushbackWeapon' | 'noRangedWeapon' | 'noShantySinger' | 'nothingToReload' | 'noTrample'
       | 'pushUndercrew' | 'shantyQuartSung' | 'singleLoadout' | 'sousLEtat' | 'spellNotFocusable' | 'stateNoRecoverTest'
       | 'unableToAct' | 'actionSpent' | 'noExtraAction' | 'actionIntacte' | 'actionDejaAchetee' | 'avantageIndividuel' | 'aucunEngageABattre' | 'movementStarted' | 'noDistraire' | 'noDressageEnCombat' | 'noDresserTarget' | 'noEmpriseTarget' | 'noCharmerTarget' | 'aucunEffraye' | 'influencePerdue' | 'noFrenzy'
-      | 'noIntimiderTarget' | 'neCraintPlusCeRound' | 'noAimTarget' | 'noObservedTarget' | 'observationInterrompue' | 'noMomentum' | 'noPosteManned' | 'noRank' | 'noReserveToVent' | 'noShieldsman' | 'noTeamToAid' | 'notAVehicle'
+      | 'noIntimiderTarget' | 'neCraintPlusCeRound' | 'noAimTarget' | 'noObservedTarget' | 'observationInterrompue' | 'noChargeTarget' | 'noMomentum' | 'noPosteManned' | 'noRank' | 'noReserveToVent' | 'noShieldsman' | 'noTeamToAid' | 'notAVehicle'
       | 'notAVessel' | 'notAtHelm' | 'notEngaged' | 'notMounted' | 'notRoundStart' | 'mainTenue' | 'personneNAgit' | 'bouclierUtilise'
       | 'sansCandidat' | 'sansCandidatDuContexte' | 'sansEntree' | 'effetSansGesteOffert' | 'gesteHorsCombat' | 'gesteOffertJoue' | 'sansMalusDIvresse' | 'loadoutSwapped' | 'hullHasNoBody' | 'alreadyEngaged' | 'cannotMove'
       | 'prone' | 'cannotRun' | 'courseDejaCourue' | 'encercle' | 'grappleResolved' | 'frappeEnAttente' | 'formationBloquee' | 'sansSortDissipable' | 'horsDIssue' | 'retenuAuCombat' | 'esquiveInterdite' | 'aucunPassageBas' | 'accule' | 'aucunGouffre' }

@@ -428,7 +428,7 @@ export function texteDEtat(f: FaitDEtat, name: string, source: string | undefine
   if (f.verrouLeve) return t(f.valeur < 0 ? 'cond.lockReleased' : 'cond.lockLifted', { name, cond });
   const src = fragmentDeSource(source);
   if (f.valeur < 0) return t('op.etatRetire', { name, what: f.tous ? t('op.etatsTous') : t('op.etatsCertains', { n: -f.valeur }), cond, src });
-  if (d && 'parRound' in d) return t('op.etatParRound', { name, v: d.parRound, cond, src: fragmentDeSource(source) });
+  if (d && 'parRound' in d) return t('op.etatParRound', { name, v: d.parRound, cond, src });
   const v = f.valeur;
   if (d) return t('op.etatTemporaire', { name, v, cond, roundsTxt: texteDeDuree(d), src });
   return t('op.etat', { name, v, cond, src });

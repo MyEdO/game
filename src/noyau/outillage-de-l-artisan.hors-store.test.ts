@@ -15,6 +15,7 @@ import { catalogueAvec, sourceDuCoeur } from '../data/catalogueAvec.testkit';
 import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { etablissementDeTest, lieuDeTest, regionDeTest } from '../engine/lieuDeTest.testkit';
+import { creancierNeuf } from './entreprises.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { bourseOf, withBourseMoney } from '../engine/bourse';
 import { fromBrass, priceToMoney, toBrass } from '../engine/money';
@@ -89,7 +90,7 @@ const CAT = catalogueAvec({
   'lieux-services.json': [
     { id: FORGE, type: 'lieux-services', label: 'Forge de fixture', ateliers: [ATELIER] },
     {
-      id: ENTREPRISE, type: 'lieux-services', label: 'Atelier d’Entreprise de fixture', creanciers: [PRETEUR], niveaux: [
+      id: ENTREPRISE, type: 'lieux-services', label: 'Atelier d’Entreprise de fixture', creanciers: [creancierNeuf(PRETEUR)], niveaux: [
         niveau({
           atelier: { skills: ['art', 'metier'], mod: 20, materiauxOfferts: ['metier'] },
           sources: [{ id: SOURCE, label: 'Source de fixture', tests: [{ skill: { id: 'metier' } }, { skill: { id: 'charme' } }], statut: { tier: 'argent', standing: 2 } }],

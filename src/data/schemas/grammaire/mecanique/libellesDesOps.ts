@@ -183,6 +183,7 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   feuDuDecor: 'Feu du décor allumé, éteint, ou qui consume la corruption',
   agrandirLeDecor: 'Plante agrandie',
   porteDuDecor: 'Porte du décor déverrouillée ou refermée',
+  piegeAlentour: 'Pièges alentour cherchés ou désarmés',
   revelerLeDefaut: 'Défaut révélé d’une rune',
   taillerLObjet: 'Taille pour laquelle l’objet est fait',
   confisquer: 'Biens confisqués',

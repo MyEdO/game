@@ -34,6 +34,7 @@ import type { Get, Set as SetFn } from '../flowTypes';
 import { opsDuPorteur } from '../../engine/trauma';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
+import { destinGarde } from '../lieutenants';
 import { catalogueDu } from '../../engine/catalogueDu';
 import type { Combatant, Weapon, HitLocation, ItemInstance } from '../../engine/types';
 import { talentPassiveMods } from '../../engine/talentsPossedes';
@@ -240,11 +241,11 @@ export function toucheSauvee(res: AttackResult): AttackResult {
 }
 
 /** Le Destin de `cible` sur une attaque qui la touche, SITE UNIQUE de sa décision (coup, Projectile, sort, manœuvre) :
- *  `decision` déjà prise à sa fenêtre, `nie` ou `garde` ; sinon `offert` quand la cible en a et que le cœur l'offre
+ *  `decision` déjà prise à sa fenêtre, `nie` ou `garde` ; sinon `offert` quand la cible en a plus que le jeu ne lui en garde (`destinGarde`) et que le cœur l'offre
  *  avant les Dégâts. CRB 025 l.25 ; CRB 076 l.71 ; lecture #6166 du 2026-12-14 */
-export function destinAvantLesDegats(cible: Combatant, decision: AttackResult['destin'], cat: Catalogue): 'offert' | 'nie' | 'garde' {
+export function destinAvantLesDegats(s: Parameters<typeof destinGarde>[0] & Partial<CatalogueDeLaPartie>, cible: Combatant, decision: AttackResult['destin']): 'offert' | 'nie' | 'garde' {
   if (decision) return decision.nie ? 'nie' : 'garde';
-  return (cible.fate ?? 0) > 0 && fateSaveOptions('avantLesDegats', cat).includes('eviter') ? 'offert' : 'garde';
+  return (cible.fate ?? 0) > destinGarde(s, cible.id) && fateSaveOptions('avantLesDegats', catalogueDu(s)).includes('eviter') ? 'offert' : 'garde';
 }
 
 /** L'issue d'une attaque niée par le Destin de `cible` : tenue pour manquée. CRB 025 l.25 */
@@ -670,7 +671,7 @@ export const TABLES = {
       order: 20,
       toucher: ({ etat, attacker, target, res }) => {
         if (!res.destin && !estUnCoupRecu(res)) return { res };
-        const destin = destinAvantLesDegats(target, res.destin, catalogueDu(etat));
+        const destin = destinAvantLesDegats(etat, target, res.destin);
         if (destin === 'offert') return { res, destin: true };
         if (destin === 'garde') return { res };
         const sort = 'cible' in res.issue ? res.issue.sort : undefined;

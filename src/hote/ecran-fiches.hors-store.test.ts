@@ -50,6 +50,8 @@ import { poserLInventaire } from '../engine/items/pose';
 import { CATALOGUE } from './ecranDeTest.testkit';
 import { emptyScene } from '../noyau/monde/sceneNeuve';
 import { joue } from '../engine/effetsDActivite';
+import type { ActiveEffect } from '../engine/effetActif';
+import { EMPTY_FLOW } from '../engine/flowCore';
 
 describe('la conversation à l’écran (`Projection.conversation`, #4574)', () => {
   it('chaque réponse en bouton : son Test annoncé, son libellé, puis son coût ; l’orateur par son nom', () => {
@@ -232,6 +234,21 @@ describe('le tour du combat à l’écran (`combat.tour`, `combat.ordre`, `comba
     }
   });
 
+  it('un geste offert sans cible est un bouton à son nom et à son dessin, parmi ceux de sa part, jamais une liste à ouvrir', () => {
+    const { partie } = ouvrirLaPartie(CATALOGUE, contenuDuCommun, nouvelEntete(CATALOGUE, 'dome', { graine: 7 }), () => {});
+    try {
+      partie.envoyer({ type: 'fenetreValider', args: ['debutDuRound'] });
+      const b = partie.etat().battle!;
+      const offert: ActiveEffect = { label: fixtureText('Chercher'), bonus: 0, duration: { scale: 'permanent' }, source: { kind: 'regle', id: 'pieges' }, gesteOffert: { flow: EMPTY_FLOW } };
+      const etat: Jeu = { ...partie.etat(), battle: { ...b, combatants: b.combatants.map((c) => (c.id === b.order[b.turn] ? { ...c, activeEffects: [offert] } : c)) } };
+      const offres = zones(etat)['combat.offres'];
+      expect(offres.find((c) => c.id === 'offre/geste-offert')).toBeUndefined();
+      expect(offres.find((c) => c.id === 'economie/action')?.valeurs.filter((v) => v.id.startsWith('geste-offert/'))).toEqual([expect.objectContaining({ libelle: 'Chercher', place: 'gestes', refus: null, icone: expect.any(String) })]);
+    } finally {
+      partie.fermer();
+    }
+  });
+
   it('au tour d’un combattant que le siège ne pilote pas, les offres ne portent au plus que la fin du tour, fermée', () => {
     const { partie } = ouvrirLaPartie(CATALOGUE, contenuDuCommun, nouvelEntete(CATALOGUE, 'dome', { graine: 7 }), () => {});
     try {
@@ -294,8 +311,9 @@ describe('la fiche d’un sort au survol de sa case (`combat.rapides`, `Bouton.d
     const fait = (cle: Parameters<typeof t>[0], valeur: string) => `${t(cle)} : ${valeur}`;
     const cout = fait('codex.fiche.cout2', t('ecran.economie.action'));
     expect(cases.map((b) => b.detail), 'chaque case, au détail de son sort').toEqual([
-      ['Projectile de zone', cout, fait('codex.fiche.niveauDIncantation', '4'), fait('codex.fiche.portee', formatSpellRange(PROJECTILE_DE_ZONE.range!)),
-        fait('codex.fiche.cible', formatSpellTarget(PROJECTILE_DE_ZONE.target!)), fait('codex.fiche.duree', formatSpellDuration(PROJECTILE_DE_ZONE.duration!))].join('\n'),
+      ['Projectile de zone', cout, fait('codex.fiche.ni', '4'), fait('codex.fiche.portee', formatSpellRange(PROJECTILE_DE_ZONE.range!)),
+        fait('codex.fiche.cible', formatSpellTarget(PROJECTILE_DE_ZONE.target!)), fait('codex.fiche.duree', formatSpellDuration(PROJECTILE_DE_ZONE.duration!)),
+        fait('codex.fiche.projectile', t('codex.fiche.degatsDrBfm', { v: '', v2: '', v3: '' }))].join('\n'),
       ['Sort sans Niveau', cout, fait('codex.fiche.duree', formatSpellDuration(SANS_NI.duration!))].join('\n'),
     ]);
     expect(cases.map((b) => [b.page?.nom, ...(b.page?.elements ?? []).flatMap((e) => (e.type === 'puce' ? [`${e.libelle} : ${e.valeur}`] : []))].join('\n')), 'sa page, les mêmes faits')

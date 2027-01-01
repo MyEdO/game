@@ -385,6 +385,12 @@ export function refusDeLArmeSansCible(get: Get<JeuAvecCatalogue>, active: Combat
   return null;
 }
 
+/** Ce qui retient les armes de tir que tient `c` (`refusDeLArmeSansCible`), toutes refusées ; `null` s'il n'en tient aucune ou si l'une est prête. */
+export function refusDeSesTirs(get: Get<JeuAvecCatalogue>, c: Combatant): ReturnType<typeof refusDeLArmeSansCible> {
+  const refus = c.weapons.filter((w) => w.type === 'distance').map((w) => refusDeLArmeSansCible(get, c, w));
+  return refus.every((r) => r !== null) ? refus[0] ?? null : null;
+}
+
 /** La hauteur d'où `c` largue, à l'unité de la Portée de sa pièce. DPG 27 l.115 */
 export const hauteurDeLargage = (c: Pick<Combatant, 'altitude'>): number => (c.altitude ?? 0) / PIEDS_PAR_YARD;
 

@@ -5,6 +5,7 @@
  * leur exécuteur dans une partie (`suivreLePlan`). LDB 07 l.118-131 ; CRB 018 l.21-25 ; CRB 048 l.45 ;
  * MyEdO/game#5303 ; MyEdO/game#5600 ; MyEdO/game#5601
  */
+import { interditALEspece } from '../../engine/acquisitionTalents';
 import { poserLInventaire } from '../../engine/items/pose';
 import type { RaisonDuRefus } from '../../engine/raisonsDuRefus';
 import {
@@ -438,13 +439,16 @@ export const estUnTalentDePriere = (id: string, cat: Catalogue = catalogueDuProc
   isPrayerFamily(entreeDe('talents', id, cat)?.combat?.castingKind);
 
 /** Les dieux que la carrière `carriere` offre : les spécialisations de ses Talents de Prière « (Au choix) »
- *  (`estUnTalentDePriere`, `poolDuJoker`), tous Niveaux, que chacun d'eux prend (`diviniteDuTalentDePriere`), une fois.
- *  LDB 10 l.109 ; LDB 10 l.623 ; Lustria 35 l.103 */
-export function divinitesDeLaCarriere(carriere: string, cat: Catalogue = catalogueDuProcessus()): string[] {
+ *  (`estUnTalentDePriere`, `poolDuJoker`), tous Niveaux, que chacun d'eux prend (`diviniteDuTalentDePriere`), une fois,
+ *  sans celles que l'espèce `espece` s'interdit (`interditALEspece`). LDB 10 l.109 ; LDB 10 l.623 ; Lustria 35 l.103 */
+export function divinitesDeLaCarriere(carriere: string, espece: string, cat: Catalogue = catalogueDuProcessus()): string[] {
   const offres = levelsForCareer(carriere, cat).flatMap((l) => l.talents).flatMap((ref) => (
     'id' in ref && ref.choix != null && estUnTalentDePriere(ref.id, cat) ? [{ id: ref.id, dieux: poolDuJoker('talent', ref, cat) }] : []
   ));
-  return [...new Set(offres.flatMap(({ dieux }) => dieux))].filter((dieu) => offres.every(({ id, dieux }) => dieux.includes(diviniteDuTalentDePriere(id, dieu, cat))));
+  return [...new Set(offres.flatMap(({ dieux }) => dieux))].filter((dieu) => offres.every(({ id, dieux }) => {
+    const spec = diviniteDuTalentDePriere(id, dieu, cat);
+    return dieux.includes(spec) && !interditALEspece({ species: espece }, 'talent', { id, spec }, cat);
+  }));
 }
 
 /** La divinité que nomme le Talent de Prière `id` d'un fidèle de `divinite` : au Talent des Bénédictions (`castingKind`

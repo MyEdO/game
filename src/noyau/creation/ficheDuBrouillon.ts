@@ -131,7 +131,7 @@ export function diviniteDuTalentDeCarriere(d: CreatorDraft, cat: Catalogue = cat
  *  sélection (`selectionDeLaDivinite`), si ce Talent ne la nomme pas elle-même. Lève sur un dieu que la carrière n'offre pas. LDB 06 l.219 ; LDB 10 l.109 ; LDB 10 l.623 ;
  *  MyEdO/game#6622 */
 export function brouillonALaDivinite(d: CreatorDraft, dieu: string, cat: Catalogue = catalogueDuProcessus()): { brouillon: CreatorDraft; divinite?: string } {
-  if (!divinitesDeLaCarriere(d.careerId, cat).includes(dieu)) throw new Error(`Fiche du brouillon : ${dieu} n'est pas une divinité de ${d.careerId}`);
+  if (!divinitesDeLaCarriere(d.careerId, d.speciesId, cat).includes(dieu)) throw new Error(`Fiche du brouillon : ${dieu} n'est pas une divinité de ${d.careerId} pour ${d.speciesId}`);
   if (diviniteDuTalentDeCarriere(d, cat) === undefined) return { brouillon: d, divinite: dieu };
   const nommee = diviniteDuTalentDePriere(d.careerTalent!.id, dieu, cat);
   return { brouillon: withSortsParDefaut(withCareerTalentSpec(d, d.careerTalent!, nommee), cat), ...(nommee === dieu ? {} : { divinite: dieu }) };

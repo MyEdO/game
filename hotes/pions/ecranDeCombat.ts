@@ -95,7 +95,7 @@ import {
   poserLeZoom,
   tenirLaScene,
   menerLaVue,
-  flecherLesButs,
+  flecherLesReperes,
   pionActif,
   placerLeChamp,
   figureDe,
@@ -224,6 +224,11 @@ function brancherLesClics(ecran: HTMLElement, vie: AbortSignal) {
       return v?.rejouer?.();
     }
     if ('table' in jeu) return v?.aLaTable?.(jeu);
+    if ('piege' in jeu && v) {
+      const { poseur, sorte } = jeu.piege;
+      [v.tenu, v.piege] = [poseur, v.tenu === poseur && v.piege === sorte ? null : sorte];
+      return offrirLeDeploiement(v);
+    }
     if (v?.aRetenir.has(cleDuJeu(jeu)) && v.retenue !== cleDuJeu(jeu)) {
       v.retenue = cleDuJeu(jeu);
       return rattraper();
@@ -265,7 +270,7 @@ export function ouvrirLeCombat(ecran: HTMLElement, projet: CombatDuProjet): Ecra
     <header class="combat-tete"></header>
     <div class="annonce-du-coup" aria-live="polite"></div>
     <div class="champ-de-bataille"><div class="plateau-cadre"><div class="plateau"></div></div></div>
-    <div class="fleches-des-buts"></div>
+    <div class="fleches-des-reperes"></div>
     ${habit?.zoom.dessin ?? ''}
     <div class="chrome-du-combat"></div>
     ${vivante ? '<div class="main"></div><div class="attente-du-tour"></div>' : ''}
@@ -313,7 +318,7 @@ export function ouvrirLeCombat(ecran: HTMLElement, projet: CombatDuProjet): Ecra
     return planifier();
   }
   const releve = releveDuCombat(source.partie);
-  const v: Vivant = { ...source, enTrain: null, releve, clore: temoinDeLaRencontre(source.partie.partie.etat()), close: null, panneau: null, page: FICHE_NEUVE, refus: null, retenue: null, tenu: null, aRetenir: new Set(), barre: { actif: null, onglet: null, liste: null, garnie: null } };
+  const v: Vivant = { ...source, enTrain: null, releve, clore: temoinDeLaRencontre(source.partie.partie.etat()), close: null, panneau: null, page: FICHE_NEUVE, refus: null, retenue: null, tenu: null, piege: null, aRetenir: new Set(), barre: { actif: null, onglet: null, liste: null, garnie: null } };
   poserLEcranEnCours({ ...etat, i: -1, pas: releve.pas, fige: null, vivant: v });
   tenirLeCombat(ecran);
   poserLeRondDuMenu();
@@ -569,9 +574,9 @@ function suivreLeCurseur(champ: HTMLElement) {
     dernier = null;
     if (auSol() && !auDoigt(ev)) viserLeSol(null);
   });
-  // un combattant qui ne se vise pas laisse le clic à la cible qu'il recouvre
+  // un des siens qui ne se vise pas laisse le clic à la cible qu'il recouvre ; un adversaire dit pourquoi il ne se vise pas
   champ.addEventListener('click', (ev) => {
-    if (!(ev.target as Element).closest('.pion:not(.ciblable)') || !champ.querySelector('.pion.ciblable')) return;
+    if (!(ev.target as Element).closest('.pion.camp-groupe:not(.ciblable)') || !champ.querySelector('.pion.ciblable')) return;
     const recouverte = document.elementsFromPoint(ev.clientX, ev.clientY).find((el) => el.closest('.pion.ciblable'));
     if (!recouverte) return;
     ev.stopPropagation();
@@ -597,9 +602,11 @@ function suivreLeCurseur(champ: HTMLElement) {
 
 /** Offre au clic du plateau, le temps du déploiement (`deploiementEnVue`), ceux que le joueur place et les cases de celui qu'il tient. */
 function offrirLeDeploiement(v: Vivant) {
-  const enVue = deploiementEnVue(v.partie.partie.etat(), v.tenu);
-  v.tenu = enVue?.tenu ?? null;
+  const enVue = deploiementEnVue(v.partie.partie.etat(), v.tenu, v.piege);
+  [v.tenu, v.piege] = [enVue?.tenu ?? null, enVue?.piege ?? null];
   if (!enVue) return;
+  const arme = enVue.piege ? cleDuJeu({ piege: { poseur: enVue.tenu, sorte: enVue.piege } }) : null;
+  for (const el of $('.main').querySelectorAll<HTMLElement>('.gs-puces > [data-jeu]')) el.setAttribute('aria-pressed', String(el.dataset.jeu === arme));
   for (const el of $('.pions').querySelectorAll<HTMLElement>('.pion')) {
     el.classList.toggle('a-placer', enVue.siens.includes(el.dataset.id!));
     el.classList.toggle('en-main', el.dataset.id === enVue.tenu);
@@ -616,7 +623,7 @@ function offrirLeDeploiement(v: Vivant) {
 const LECTURE_MS = 900, PAR_SIGNE_MS = 14, LECTURE_MAX_MS = 4000;
 
 /** Joue le seul geste d'une pause que rien n'occupe (`.fenetre-nue`, `.gs-fenetre.nue`) quand nul autre siège ne l'attend ; celui d'une
- *  issue à lire (`.gs-fenetre.lue`), une fois lue et sans pointeur dessus. MyEdO/game#7827 ; MyEdO/game#7875 */
+ *  issue à lire (`.gs-fenetre.lue`), une fois lue et sans pointeur venu dessus : celui qui s'y trouvait à l'ouverture ne la retient pas. MyEdO/game#7827 ; MyEdO/game#7875 */
 function passerLaPauseNue() {
   const seul = scene?.querySelector<HTMLButtonElement>('.main :is(.fenetre-nue [data-jeu], .gs-fenetre:is(.nue, .lue) .gs-appel[data-jeu]):enabled');
   if (!seul || enCours!.vivant!.partie.partie.etat().net.mode !== 'local') return;
@@ -624,7 +631,10 @@ function passerLaPauseNue() {
   if (!issue) return void differer(jouer, 0);
   const lecture = Math.min(LECTURE_MAX_MS, LECTURE_MS + PAR_SIGNE_MS * issue.textContent!.trim().length) / vitesseDuCombat();
   issue.style.setProperty('--lecture', `${lecture}ms`);
-  const passer = () => { if (issue.matches(':hover')) differer(passer, LECTURE_MS); else jouer(); };
+  let venu = false;
+  issue.addEventListener('pointermove', (e) => { venu ||= e.movementX !== 0 || e.movementY !== 0; });
+  issue.addEventListener('pointerleave', () => { venu = false; });
+  const passer = () => { if (venu) differer(passer, LECTURE_MS); else jouer(); };
   differer(passer, lecture);
 }
 
@@ -654,6 +664,7 @@ function rattraper() {
     direLEcranPose();
     if ($('.plateau').querySelector('.pion.actif')) suivreLaMain(false, jeteurs);
     else cadrerLePlateau($('.plateau-cadre'), plateau!, zoom!, scene);
+    flecherLesReperes();
     passerLaPauseNue();
     return ajusterLeRecit();
   }
@@ -718,7 +729,7 @@ function poserLePasALEcran(p: Pas, anime = true) {
   const bouge = placeDeLActif(p) !== placeDeLActif(r.vus.pas);
   if (bouge) { const lui = pionActif(); r.regarde = false; if (anime && lui) decouvrir($('.pions'), lui, PREND_SON_TOUR_MS / vitesseDuCombat(), differer); }
   if (actif && bouge && !(joue && p.effets.some((e) => impactAuPlateau(e) || e.quoi === 'deplacement' && e.qui === p.actif && court(e, JOUES)))) garderLActifEnVue(anime);
-  flecherLesButs();
+  flecherLesReperes();
   $('.annonce-du-coup').replaceChildren();
   if (r.vivant) {
     const rang = p['combat.ordre'].find((e): e is Entite => e.type === 'entite' && e.id === `ordre/${p.actif}`);
@@ -889,7 +900,7 @@ function cliquer(ev: MouseEvent) {
   }
   const pris = cible.closest<HTMLElement>('.pion.a-placer')?.dataset.id;
   if (pris) {
-    r.vivant!.tenu = pris;
+    [r.vivant!.tenu, r.vivant!.piege] = [pris, null];
     return offrirLeDeploiement(r.vivant!);
   }
   const presse = cible.closest<HTMLElement>(':is(.main :is([data-piece="socle"], [data-piece="liste"]), .pastilles-entite) :is([data-a="onglet"], [data-element="choix"], [data-element="liste"]):not([aria-disabled="true"])');
@@ -905,16 +916,23 @@ function cliquer(ev: MouseEvent) {
   const rang = cible.closest<HTMLElement>('.main [data-a="garnir"]')?.dataset.id;
   if (rang) return garnir(r.vivant!.barre.garnie === rang ? null : rang);
   if (!cible.closest('.chrome-du-combat [data-element="entite"][data-id="journal"]')) return;
+  basculerLeJournal();
+}
+
+/** Ouvre le journal entier, ou le referme. */
+function basculerLeJournal() {
+  const r = enCours!;
   r.journalOuvert = !r.journalOuvert;
   poserLeChrome();
 }
 
-/** « Échap » : referme ce qui est posé par-dessus le combat, la demande de quitter, la pause, puis la liste ouverte ; désarme le
+/** « Échap » : referme ce qui est posé par-dessus le combat, la demande de quitter, la pause, le journal entier, puis la liste ouverte ; désarme le
  *  geste armé ; ferme l'issue lue ; sinon ouvre le menu. */
 function echapper() {
   const r = enCours!, v = r.vivant;
   if ($('.dialogues').firstChild) return demanderDeQuitter(false);
   if (r.pause !== null) return reprendreLeCombat();
+  if (r.journalOuvert) return basculerLeJournal();
   if (v && !v.enTrain && v.panneau) return jouerDansLaPartie(() => jouerLeJeu(v.partie, { fiche: null }, v.panneau, v.releve.relever));
   if (v && (v.barre.liste !== null || v.barre.garnie !== null)) return garnir(null);
   if (v && !v.enTrain && gesteArme(v)) return jouerDansLaPartie(() => suivreLeResultat(v, jouerLAppel(v.partie.partie, { type: 'desarmerLeMode', args: [] })));

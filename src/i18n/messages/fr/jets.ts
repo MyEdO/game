@@ -151,6 +151,7 @@ export const jets = {
   'valeur.refus.dette': 'Renier la dette',
   'valeur.source.carriere': 'Ma carrière',
   'valeur.ingredient.aucun': 'Aucun ingrédient',
+  'valeur.creancier': '{nom}, {qualite}',
   'valeur.ingredient': '{piece} ×{unites}, Difficulté : {difficulte}',
   'valeur.achat': 'L’achat',
   'valeur.vente': 'La vente',

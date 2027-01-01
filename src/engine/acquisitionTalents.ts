@@ -64,15 +64,20 @@ export function talentAcquisitions(
   return prises(hero, talentId, (t) => !parSpec || memeSpecialisation(t.spec, spec));
 }
 
-/** La Compétence ou le Talent `ref` est-il interdit à l'espèce de `porteur` : lui ou sa Spécialisation réservé à d'autres races (`fermeeALaRace`), ou
+/** Le dieu que sert le Talent de Prière `ref` ; aucun pour un autre Talent. LDB 10 l.105, l.619 */
+const dieuDuTalent = (ref: RefDesignee, cat: Catalogue): EntreeDuDataset<'gods'> | undefined =>
+  (isPrayerFamily(entreeDe('talents', ref.id, cat)?.combat?.castingKind) ? entreeDe('gods', ref.spec, cat) : undefined);
+
+/** La Compétence ou le Talent `ref` est-il interdit à l'espèce de `porteur` : lui, sa Spécialisation ou le dieu qu'il sert (`dieuDuTalent`) réservé à d'autres races (`fermeeALaRace`), ou
  *  de ceux qu'elle s'interdit (`SpeciesData.interdits`), sans Trait qui le lève ? DPG 21 l.5, l.37 ; VDM 83 l.81, l.173 ; VDM 13 l.24 ;
- *  Lustria 67 l.117 */
+ *  LDB 37 l.17 ; NADJ 52 l.19 ; Lustria 67 l.117 */
 export function interditALEspece(porteur: Pick<Combatant, 'species'> & { traits?: Combatant['traits'] }, quoi: 'skill' | 'talent', ref: RefDesignee, cat: Catalogue = catalogueDuProcessus()): boolean {
   const dataset = quoi === 'skill' ? 'skills' : 'talents';
   const entree = entreeDe(dataset, ref.id, cat);
   const interdits = entreeDe('species', porteur.species, cat)?.interdits;
   const leveParUnTrait = interdits?.leves?.some((l) => l.skills.some((r) => refCouvre(r, ref)) && porteur.traits?.some((t) => t.id === l.trait.id));
-  return fermeeALaRace(entree, porteur.species, cat) || fermeeALaRace(entree && entreesDeSpecs(entree, cat).find((s) => s.id === ref.spec), porteur.species, cat)
+  return fermeeALaRace(entree, porteur.species, cat) || (quoi === 'talent' && fermeeALaRace(dieuDuTalent(ref, cat), porteur.species, cat))
+    || fermeeALaRace(entree && entreesDeSpecs(entree, cat).find((s) => s.id === ref.spec), porteur.species, cat)
     || (!!interdits?.[dataset].some((r) => refCouvre(r, ref)) && !(quoi === 'skill' && leveParUnTrait));
 }
 

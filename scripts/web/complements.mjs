@@ -10,12 +10,14 @@ const COMPLETER = fileURLToPath(new URL('complement/completer.ts', import.meta.u
 const LONG = 40;
 /** Ce que la donnée dit d'elle-même, de toute longueur, part au complément : l'adresse au livre, la justification. */
 const JUSTIFICATIONS = new Set(['alsoIn', 'descRef', 'maison', 'note', 'provenanceDesMilieux']);
-/** Ce que la page ne lit qu'en dessinant un décor, en habillant ou en nommant un personnage ou en jouant une issue, de toute longueur, part au complément. */
-const A_LA_DEMANDE = new Set(['consequence', 'primitives', 'pieces', 'variantesPieces', 'couleurs', 'maleFirstNames', 'femaleFirstNames', 'lastNames', 'effects', 'flow', 'ops', 'skills', 'traits', 'trappings']);
+/** Ce que la page ne lit qu'en dessinant un décor, en habillant ou en nommant un personnage, en jouant une issue, en tirant sur une table ou en bâtissant une fiche, de toute longueur, part au complément. */
+const A_LA_DEMANDE = new Set(['consequence', 'primitives', 'pieces', 'variantesPieces', 'couleurs', 'maleFirstNames', 'femaleFirstNames', 'lastNames', 'effects', 'flow', 'ops', 'skills', 'traits', 'trappings', 'entries', 'talents', 'optionals', 'surincantation']);
 /** Ce qui nomme une entrée reste, de toute longueur : l'ouverture de la page le lit. */
 const NOMS = new Set(['id', 'label']);
 /** Une lame de la garde-robe reste entière : l'écran titre peint l'épée de la partie neuve (`navigation/nouvelle-partie`, `hotes/pions/objetsPeints.ts`). */
 const seLitAuTitre = (o) => o.port === 'lame';
+/** Les rangées d'une table de Critiques restent : l'ouverture de la page les indexe. */
+const INDEXEE = 'criticals';
 /** Sous ce nombre de caractères sortis, un dataset reste entier : une demande de plus coûterait davantage. */
 const PEU = 8_000;
 /** Ce que la donnée porte à la place d'une valeur sortie, le seul poids qu'elle y laisse. */
@@ -37,7 +39,7 @@ const corpsDe = (id) => CORPS.find(({ document }) => document.test(id))?.cles;
 export function sortir(donnee) {
   const valeurs = [];
   const visiter = (o, enListe) => {
-    const cles = enListe && !seLitAuTitre(o) ? Object.keys(o).filter((k) => o[k] !== null && (JUSTIFICATIONS.has(k) || A_LA_DEMANDE.has(k) || (typeof o[k] === 'string' && !NOMS.has(k) && o[k].length > LONG))) : [];
+    const cles = enListe && !seLitAuTitre(o) ? Object.keys(o).filter((k) => o[k] !== null && (JUSTIFICATIONS.has(k) || (A_LA_DEMANDE.has(k) && !(k === 'entries' && o.type === INDEXEE)) || (typeof o[k] === 'string' && !NOMS.has(k) && o[k].length > LONG))) : [];
     for (const cle of cles) {
       valeurs.push(o[cle]);
       o[cle] = MARQUE;

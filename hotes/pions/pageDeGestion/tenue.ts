@@ -60,8 +60,8 @@ export interface Gestion {
   /** Les nouvelles du carnet déjà dites, à leur clé, et celles que dit l'écran du lieu montré. */
   dites?: ReadonlySet<string>;
   neuves: NouvelleDuCarnet[];
-  /** Le Compendium montré, ce que la page en tient et l'entrée lue. */
-  codex?: { vue: Vue; tenue: TenueDuCompendium; lue: string };
+  /** Le Compendium montré, ce que la page en tient, l'entrée lue et ce qu'on y cherche. */
+  codex?: { vue: Vue; tenue: TenueDuCompendium; lue: string; cherchee: string };
 }
 
 /** Pose sur `racine` les couches de la page ; rien n'y est encore montré. */

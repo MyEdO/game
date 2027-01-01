@@ -26,6 +26,8 @@ const NOMMES = [
   'bete|vehicule-terrestre|navire|engin',
   // `placeDeDotationSchema` : la bête où naît un objet doté. LDB 08 l.1099
   'creature',
+  // `piegeAlentour.geste` : ce que l'on fait des pièges alentour. CRB 027 l.126-138
+  'chercher|desarmer',
   // `sujetAComposerSchema` : ce dont la composition d'une Activité tire les voies de son Test. LDB 23 l.5 ; ADE3 70 l.5
   'gain|talent|savoirs|arme|reparation|dressage',
   // `changerDeCarriereSchema.porte` : ce que l’Activité ouvre. CRB 048 l.45, l.72

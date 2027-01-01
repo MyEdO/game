@@ -54,6 +54,7 @@ import { travelModeLabels, travelVehicles, vehicleTravel } from '../engine/trave
 import { actionsDe, libelleDAction } from './monde/usable';
 import { creneauxDuHeros } from './progressionDuHeros';
 import { combattantsAPlacer } from './deploiement';
+import { sortesAPoser } from './pieges';
 import { actAfterIds, actFirstIds } from './turnEconomy';
 import { preemptShooterIds } from './targeting';
 import { BENCHED } from './shipCrew';
@@ -171,6 +172,8 @@ export type IdDeCombattantPromouvable = string;
 export type IdDuPredecesseur = string;
 /** Un combattant que le siège place encore au déploiement (`combattantsAPlacer`). */
 export type IdDeCombattantAPlacer = string;
+/** Une sorte de piège qu'un combattant à placer peut poser (`piegesAPoser`). */
+export type IdDeSorteDePiege = string;
 /** Un tireur que le choix `debutDuRound.viser` et `declencherLeTirPreventif` acceptent (`preemptShooterIds`, `targeting.ts`). */
 export type IdDeTireurRapide = string;
 /** Une chanson que le réglage `cascade.chanson` accepte (`chansonsDuChanteur`, `conseilDeBord.ts`). */
@@ -516,7 +519,7 @@ const lesOptionsDOuvrage = (s: JeuDesDesignations): { cle: string; nom: string }
   });
 };
 /** Les créanciers que suggèrent les sortes d'établissement du catalogue. ADE3 07 l.7 */
-const lesCreanciers = (s: JeuDesDesignations): string[] => sansDoublon(collectionDuCatalogue('lieuxServices', catalogueDu(s)).flatMap((sorte) => sorte.creanciers ?? []));
+const lesCreanciers = (s: JeuDesDesignations): string[] => sansDoublon(collectionDuCatalogue('lieuxServices', catalogueDu(s)).flatMap((sorte) => (sorte.creanciers ?? []).map((c) => c.nom)));
 /** Les Compétences que peuvent servir les ateliers qu'ouvrent les niveaux des sortes d'établissement du catalogue.
  *  ADE3 11 l.19 */
 const lesCompetencesDAtelier = (s: JeuDesDesignations): string[] => {
@@ -610,6 +613,7 @@ export const DESIGNATIONS = {
   IdDeCombattantPromouvable: { mot: 'id de combattant promouvable', lire: actFirstIds, nom: nomDeCombattant },
   IdDeCombattantAPlacer: { mot: 'id de combattant à placer', lire: combattantsAPlacer, nom: nomDeCombattant },
   IdDuPredecesseur: { mot: 'id de combattant qui joue avant', lire: actAfterIds, nom: nomDeCombattant },
+  IdDeSorteDePiege: { mot: 'id de sorte de piège', lire: (s) => ids(sortesAPoser(s)), nom: (s) => parLabel(sortesAPoser(s)) },
   IdDeTireurRapide: { mot: 'id de tireur rapide', lire: (s) => preemptShooterIds(() => s), nom: nomDeCombattant },
   IdDeChanson: { mot: 'id de chanson', lire: chansonsDuChanteur, nom: nomDeLEntree('seaShanties') },
   IdDeFormeConjuree: {

@@ -12,6 +12,14 @@ const F = 'fill="currentColor" stroke="none"';
 
 export const icons: IconFamily = [
   {
+    id: 'creature/griffes',
+    label: 'Griffes',
+    svg:
+      `<path ${F} d="M8.6 2.8 C9.2 9.2 7.4 15.4 3.2 20.6 C4.4 14.4 5.4 8.4 8.6 2.8 Z"/>` +
+      `<path ${F} d="M14.4 2.4 C15.2 9.8 13.2 16.4 8.8 21.8 C10 15 11 8.8 14.4 2.4 Z"/>` +
+      `<path ${F} d="M20.2 3.2 C20.8 9.8 18.8 15.8 14.6 20.8 C15.8 14.6 17 8.8 20.2 3.2 Z"/>`,
+  },
+  {
     id: 'creature/morsure',
     label: 'Morsure',
     svg:

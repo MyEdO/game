@@ -4,6 +4,7 @@
  * mêlée se rédige dans son ordre.
  */
 import { entreeDeNarration } from '../engine/journal';
+import type { EffectSource } from '../engine/types';
 import { DRUNK_CARACS } from '../engine/passifsDIvresse';
 import { describe, it, expect } from 'vitest';
 import { type EntreeDuJournal, type FaitApplique } from '../noyau/index';
@@ -37,10 +38,10 @@ poserLeDataset('maladies', (livre) => [...livre, ...MALADIES_DE_TEST]);
 const malusEgal = (n: number) => tableTotale(DRUNK_CARACS, () => n);
 
 const sur = { cible: 'h', camp: 'groupe' } as const;
-const fait = (f: FaitApplique, source?: string): EntreeDuJournal =>
-  ({ sorte: 'fait', fait: f, nom: fixtureText('Cobaye'), ...(source !== undefined ? { source: { libelle: fixtureText(source) } } : {}) });
+const fait = (f: FaitApplique, source?: string | EffectSource): EntreeDuJournal =>
+  ({ sorte: 'fait', fait: f, nom: fixtureText('Cobaye'), ...(source !== undefined ? { source: typeof source === 'string' ? { libelle: fixtureText(source) } : { entite: source } } : {}) });
 
-const PHRASES: [FaitApplique, string, string?][] = [
+const PHRASES: [FaitApplique, string, (string | EffectSource)?][] = [
   [{ genre: 'blessures', ...sur, valeur: -6 }, 'Cobaye subit 6 Blessures.'],
   [{ genre: 'blessures', ...sur, valeur: -3, mitigation: 'sans' }, 'Cobaye subit 3 Blessures, sans que l’armure ni l’Endurance n’y changent rien.'],
   [{ genre: 'blessures', ...sur, valeur: -3, mitigation: { pa: 'touches', be: 'deduit' } }, 'Cobaye subit 3 Blessures (PA, BE déduit).'],
@@ -62,6 +63,7 @@ const PHRASES: [FaitApplique, string, string?][] = [
   [{ genre: 'etat', ...sur, id: 'sonne', valeur: -1, porte: {} }, 'Cobaye perd l’État Sonné — un mal qu’il traîne ne le porte plus.'],
   [{ genre: 'etat', ...sur, id: 'extenue', valeur: -3, tous: true }, "Cobaye retire tout l'État Exténué."],
   [{ genre: 'etat', ...sur, id: 'extenue', valeur: -2 }, 'Cobaye retire 2 État Exténué.'],
+  [{ genre: 'etat', ...sur, id: 'extenue', valeur: -1 }, 'Cobaye retire 1 État Exténué.', { kind: 'etat', id: 'extenue' }],
   [{ genre: 'corruption', ...sur, valeur: -2, total: 3 }, 'Cobaye : -2 Points de Corruption (total 3).'],
   [{ genre: 'corruption', ...sur, valeur: 1, total: 3 }, 'Cobaye : +1 Point de Corruption (total 3).'],
   [{ genre: 'corruption', ...sur, valeur: 2, total: 4 }, 'Cobaye : +2 Points de Corruption (total 4).'],

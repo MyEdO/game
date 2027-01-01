@@ -3,23 +3,26 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { idDuMetier } from '../../../src/data/schemas/catalogue/libelles';
 import {
-  bourseDeLaCompagnie, candidatsOfferts, chefDeBande, effectifDeLaCompagnie, lieutenantsDe, placeDuHeros, toBrass, type Combatant,
+  bourseDeLaCompagnie, campOf, candidatsOfferts, casesDuDeploiement, chebyshev, chefDeBande, combattantEnVue, combattantsAPlacer, effectifDeLaCompagnie, lieutenantsDe, ordresDuSiege, placeDuHeros, startOf, toBrass,
+  type Combatant,
 } from '../../../src/noyau';
 import { enRepit } from '../../../src/noyau/tourDeCampagne/presence';
 import { changer } from '../../../src/noyau/bandesDeJoueurs.testkit';
 import { garanti } from '../../../src/lib/garanti';
+import { jusquAuBout } from '../../../src/lib/jusquAuBout';
 import { bilanDeLaSemaine, semaineNeuve } from '../../../src/hote/bilanDeLaSemaine';
 import { sousLaCadence } from '../../../src/hote/cadence.testkit';
 import type { Bouton, Jeu } from '../../../src/hote/elements';
 import { reglagesDuJeu } from '../../../src/hote/jeuDeCampagne';
 import { jouerLeJeu } from '../../../src/hote/jouerLeJeu';
 import { ouvrirLaPartieJoueur, type LancementDePartie } from '../../../src/hote/joueurDeCampagne';
+import { choisirSansJoueur, jouerLesGestesAttendus } from '../../../src/hote/rencontre';
 import { PROFILS, REGLAGES } from '../contenu';
 import { COMPOSITION, IDS_DES_BANDES, type Bande } from '../livre';
 import { JEU, partie } from '../partie';
 
 const GUIDE = partie.guide!;
-const { pretes: PRETES } = REGLAGES.semaineZero;
+const { pretes: PRETES, ecart: ECART } = REGLAGES.semaineZero;
 const ouvertes: ReturnType<typeof ouvrirLaPartieJoueur>[] = [];
 afterEach(() => { for (const j of ouvertes.splice(0)) j.o.partie.fermer(); });
 const ouvrir = (campagne: typeof partie, lancement: LancementDePartie) => {
@@ -33,7 +36,7 @@ function semaineZero(faction: Bande) {
   const { joueur, etat } = ouvrir(campagne, { graine: 1, factions: [faction] });
   const restes = joueur.preter(troupe);
   joueur.commencer(() => {});
-  return { etat, restes };
+  return { joueur, etat, restes };
 }
 /** La vraie partie de la bande `faction` au `lancement`, son premier chef prêt engagé. */
 function fondee(faction: Bande, lancement: { niveau?: string; pretes?: ReturnType<ReturnType<typeof semaineZero>['restes']> } = {}) {
@@ -97,6 +100,30 @@ describe('la semaine 0 (MyEdO/game#5215)', () => {
   });
 });
 
+describe('le premier combat de la semaine 0 (MyEdO/game#5215)', () => {
+  sousLaCadence('manuel');
+
+  it.each(IDS_DES_BANDES)('%s : les deux forçats partent à l’écart des réglages, en vue, hors du contact où que le joueur place les siens', (faction) => {
+    const { joueur, etat } = semaineZero(faction);
+    const { compagnie, offre } = ordresDuSiege(etat(), 0)[0], sortie = garanti(offre.find((x) => x.verbe === 'sortir'), faction, 'sortie au quartier');
+    jouerLeJeu(joueur.o, { type: 'ordonner', args: [compagnie, sortie] }, null);
+    jusquAuBout(joueur.tourSuivant(null));
+    joueur.sansDecision(null);
+    const affaire = joueur.affaire(null);
+    if (!affaire || !('joueurs' in affaire)) throw new Error(`${faction} : aucune rencontre au quartier`);
+    const { derivee } = affaire;
+    ouvertes.push({ ...joueur, o: derivee });
+    jouerLesGestesAttendus(derivee, [], { choisir: choisirSansJoueur }, (s) => (s.pendingRoundStart ? true : null));
+    const s = derivee.partie.etat(), scene = s.scene!;
+    const forcats = s.battle!.combatants.filter((c) => campOf(c) === 'ennemis');
+    expect(chebyshev(startOf(scene)!, scene.entryPoints!.adverse)).toBe(ECART);
+    expect(forcats.map((c) => combattantEnVue(s, c))).toEqual([true, true]);
+    const places = combattantsAPlacer(s).flatMap((id) => casesDuDeploiement(s, id));
+    expect(places).not.toEqual([]);
+    expect(Math.min(...places.flatMap((p) => forcats.map((c) => chebyshev(p, c.pos!))))).toBeGreaterThanOrEqual(4);
+  });
+});
+
 describe('les réglages du jeu (`reglages.json`, MyEdO/game#5215)', () => {
   it.each([
     ['un conseil vers un niveau absent', { guide: { ...REGLAGES.guide, conseils: { ...REGLAGES.guide.conseils, passee: { niveau: 'facile', dit: '…' } } } }, 'facile'],
@@ -139,12 +166,12 @@ describe('les niveaux de difficulté (MyEdO/game#5215)', () => {
     expect(reglage({ reprise, niveau: 'aventure' }).lieutenants).toEqual(REGLAGES.tour.lieutenants);
   });
 
-  it('à la Découverte, le lieu où se tient la bande est en répit trois semaines ; jamais à l’Aventure', () => {
+  it('à la Découverte, le lieu où se tient la bande est en répit trois semaines ; à l’Aventure, deux ; à la Cité maudite, jamais', () => {
     const enPaix = (niveau: string, numero: number) => {
       const { etat } = fondee('bande-de-mordheim', { niveau }), s = etat();
       const { lieu } = s.compagnies.find((c) => c.id === s.compagnieDuGroupe)!.position!;
       return enRepit({ ...s, tourDeCampagne: { ...s.tourDeCampagne!, numero } }, lieu);
     };
-    expect([enPaix('decouverte', 1), enPaix('decouverte', 3), enPaix('decouverte', 4), enPaix('aventure', 1)]).toEqual([true, true, false, false]);
+    expect([enPaix('decouverte', 1), enPaix('decouverte', 3), enPaix('decouverte', 4), enPaix('aventure', 2), enPaix('aventure', 3), enPaix('cite-maudite', 1)]).toEqual([true, true, false, true, false, false]);
   });
 });

@@ -731,7 +731,7 @@ export const OUVERTS_DU_CHOIX = {
     creancier: reglage('interlude', 'creancier', (s, pid, cat) => {
       const lu = financee(s, pid, cat);
       const etat = { ...s, catalogue: cat };
-      return lu ? lu.niveau.creanciers.map((nom) => ouverte(nom, nom, refusDeLaValeur(etat, lu.h.id, lu.c, 'creancier', nom))) : [];
+      return lu ? lu.niveau.creanciers.map(({ nom, qualite }) => ouverte(nom, t('valeur.creancier', { nom, qualite }), refusDeLaValeur(etat, lu.h.id, lu.c, 'creancier', nom))) : [];
     }, (s, pid, cat) => financee(s, pid, cat)?.c.creancier ?? null),
     // ADE3 11 l.19
     competence: reglage('interlude', 'competence', (s, pid, cat) => {

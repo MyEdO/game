@@ -3,6 +3,7 @@
     "id": "talent-aleatoire",
     "type": "talents",
     "label": "Talent aléatoire",
+    "icon": "navigation/des",
     "max": null,
     "specs": [],
     "codexOnly": true,
@@ -16,6 +17,7 @@
     "id": "acrobaties-equestres",
     "type": "talents",
     "label": "Acrobaties équestres",
+    "icon": "voyage/fer-a-cheval",
     "max": {
       "bonusOf": "agilite"
     },
@@ -94,6 +96,7 @@
     "id": "affable",
     "type": "talents",
     "label": "Affable",
+    "icon": "objet/pipe",
     "max": 1,
     "descRef": {
       "book": "livre-de-base",
@@ -152,6 +155,7 @@
     "id": "affinite-avec-les-animaux",
     "type": "talents",
     "label": "Affinité avec les animaux",
+    "icon": "objet/sifflet",
     "max": {
       "bonusOf": "force-mentale"
     },
@@ -217,6 +221,7 @@
     "id": "ambidextre",
     "type": "talents",
     "label": "Ambidextre",
+    "icon": "objet/gants",
     "max": 2,
     "descRef": {
       "book": "livre-de-base",
@@ -281,6 +286,7 @@
     "id": "ame-pure",
     "type": "talents",
     "label": "Âme pure",
+    "icon": "objet/bougie",
     "max": {
       "bonusOf": "force-mentale"
     },
@@ -350,6 +356,7 @@
     "id": "artilleur",
     "type": "talents",
     "label": "Artilleur",
+    "icon": "objet/canon",
     "max": {
       "bonusOf": "dexterite"
     },
@@ -449,6 +456,7 @@
     "id": "artiste",
     "type": "talents",
     "label": "Artiste",
+    "icon": "objet/pinceau",
     "max": {
       "bonusOf": "dexterite"
     },
@@ -546,6 +554,7 @@
     "id": "assaut-feroce",
     "type": "talents",
     "label": "Assaut féroce",
+    "icon": "objet/hache",
     "max": {
       "bonusOf": "agilite"
     },
@@ -722,6 +731,7 @@
     "id": "assistant-magique",
     "type": "talents",
     "label": "Assistant magique",
+    "icon": "objet/baton",
     "max": 1,
     "descRef": {
       "book": "vents-de-la-magie",
@@ -777,6 +787,7 @@
     "id": "attirant",
     "type": "talents",
     "label": "Attirant",
+    "icon": "objet/miroir",
     "max": {
       "bonusOf": "sociabilite"
     },
@@ -865,6 +876,7 @@
     "id": "baratiner",
     "type": "talents",
     "label": "Baratiner",
+    "icon": "navigation/en-ligne",
     "max": {
       "bonusOf": "sociabilite"
     },
@@ -931,6 +943,7 @@
     "id": "battement",
     "type": "talents",
     "label": "Battement",
+    "icon": "objet/arme",
     "max": {
       "bonusOf": "capacite-de-combat"
     },
@@ -1051,6 +1064,7 @@
     "id": "benediction-de-tzeentch",
     "type": "talents",
     "label": "Bénédiction de Tzeentch",
+    "icon": "creature/oeil-du-chaos",
     "max": 1,
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
@@ -1080,6 +1094,7 @@
     "id": "beni",
     "type": "talents",
     "label": "Béni",
+    "icon": "objet/reliquaire",
     "max": 1,
     "descRef": {
       "book": "livre-de-base",
@@ -1167,6 +1182,7 @@
     "id": "bon-marcheur",
     "type": "talents",
     "label": "Bon marcheur",
+    "icon": "voyage/a-pied",
     "max": {
       "bonusOf": "agilite"
     },
@@ -1242,6 +1258,7 @@
     "id": "bonnes-jambes",
     "type": "talents",
     "label": "Bonnes jambes",
+    "icon": "objet/jambieres",
     "max": {
       "bonusOf": "force"
     },
@@ -1325,6 +1342,7 @@
     "id": "bricoleur",
     "type": "talents",
     "label": "Bricoleur",
+    "icon": "objet/rouage",
     "max": {
       "bonusOf": "dexterite"
     },
@@ -1415,6 +1433,7 @@
     "id": "brouet",
     "type": "talents",
     "label": "Brouet",
+    "icon": "repos/marmite",
     "max": {
       "bonusOf": "endurance"
     },
@@ -1491,6 +1510,7 @@
     "id": "caid",
     "type": "talents",
     "label": "Caïd",
+    "icon": "melee/poing",
     "max": 1,
     "descRef": {
       "book": "livre-de-base",
@@ -1549,6 +1569,7 @@
     "id": "cavalier-emerite",
     "type": "talents",
     "label": "Cavalier émérite",
+    "icon": "voyage/en-selle",
     "max": {
       "bonusOf": "agilite"
     },
@@ -1679,6 +1700,7 @@
     "id": "chanceux",
     "type": "talents",
     "label": "Chanceux",
+    "icon": "ressource/chance",
     "max": {
       "bonusOf": "sociabilite"
     },
@@ -1743,6 +1765,7 @@
     "id": "charge-berserk",
     "type": "talents",
     "label": "Charge berserk",
+    "icon": "journal/charge",
     "max": {
       "bonusOf": "force"
     },
@@ -1827,6 +1850,7 @@
     "id": "chat-de-gouttiere",
     "type": "talents",
     "label": "Chat de gouttière",
+    "icon": "objet/grappin",
     "max": {
       "bonusOf": "initiative"
     },
@@ -1914,6 +1938,7 @@
     "id": "chirurgie",
     "type": "talents",
     "label": "Chirurgie",
+    "icon": "objet/scie",
     "max": {
       "bonusOf": "intelligence"
     },
@@ -2006,6 +2031,7 @@
     "id": "claquer-le-fouet",
     "type": "talents",
     "label": "Claquer le fouet",
+    "icon": "voyage/diligence",
     "max": {
       "bonusOf": "dexterite"
     },
@@ -2095,6 +2121,7 @@
     "id": "coeur-vaillant",
     "type": "talents",
     "label": "Cœur vaillant",
+    "icon": "objet/etendard",
     "max": {
       "bonusOf": "force-mentale"
     },
@@ -2177,6 +2204,7 @@
     "id": "combat-deloyal",
     "type": "talents",
     "label": "Combat déloyal",
+    "icon": "melee/coup-bas",
     "max": {
       "bonusOf": "capacite-de-combat"
     },
@@ -2257,6 +2285,7 @@
     "id": "combat-instinctif",
     "type": "talents",
     "label": "Combat instinctif",
+    "icon": "action/attaque-gratuite",
     "max": {
       "bonusOf": "initiative"
     },
@@ -2319,6 +2348,7 @@
     "id": "combattant-au-contact",
     "type": "talents",
     "label": "Combattant au contact",
+    "icon": "melee/au-contact",
     "max": {
       "bonusOf": "dexterite"
     },
@@ -2390,6 +2420,7 @@
     "id": "combattant-en-espace-clos",
     "type": "talents",
     "label": "Combattant en espace clos",
+    "icon": "objet/dague",
     "max": {
       "bonusOf": "agilite"
     },
@@ -2463,6 +2494,7 @@
     "id": "concocter",
     "type": "talents",
     "label": "Concocter",
+    "icon": "objet/alambic",
     "max": {
       "bonusOf": "intelligence"
     },
@@ -2606,6 +2638,7 @@
     "id": "contorsionniste",
     "type": "talents",
     "label": "Contorsionniste",
+    "icon": "action/se-liberer",
     "max": {
       "bonusOf": "agilite"
     },
@@ -2686,6 +2719,7 @@
     "id": "controle-de-la-frenesie",
     "type": "talents",
     "label": "Contrôle de la Frénésie",
+    "icon": "drapeau/frenesie",
     "max": {
       "bonusOf": "force-mentale"
     },
@@ -2814,6 +2848,7 @@
     "id": "cooperatif",
     "type": "talents",
     "label": "Coopératif",
+    "icon": "nautique/equipage",
     "max": {
       "bonusOf": "sociabilite"
     },
@@ -2934,6 +2969,7 @@
     "id": "commandant-d-equipe",
     "type": "talents",
     "label": "Commandant d'équipe",
+    "icon": "action/servir-l-engin",
     "max": {
       "bonusOf": "initiative"
     },
@@ -2984,6 +3020,7 @@
     "id": "costaud",
     "type": "talents",
     "label": "Costaud",
+    "icon": "objet/fleau",
     "max": {
       "bonusOf": "force"
     },
@@ -3056,6 +3093,7 @@
     "id": "coude-a-coude",
     "type": "talents",
     "label": "Coude-à-coude",
+    "icon": "objet/casque",
     "max": {
       "bonusOf": "capacite-de-combat"
     },
@@ -3165,6 +3203,7 @@
     "id": "coup-puissant",
     "type": "talents",
     "label": "Coup puissant",
+    "icon": "objet/hache",
     "max": {
       "bonusOf": "force"
     },
@@ -3240,6 +3279,7 @@
     "id": "criminel",
     "type": "talents",
     "label": "Criminel",
+    "icon": "objet/menottes",
     "max": null,
     "descRef": {
       "book": "livre-de-base",
@@ -3380,6 +3420,7 @@
     "id": "desarmer",
     "type": "talents",
     "label": "Désarmer",
+    "icon": "melee/desarmer",
     "max": {
       "bonusOf": "initiative"
     },
@@ -3546,6 +3587,7 @@
     "id": "destinee",
     "type": "talents",
     "label": "Destinée",
+    "icon": "objet/cristal",
     "editionExclusive": true,
     "max": 1,
     "descRef": {
@@ -3577,6 +3619,7 @@
     "id": "destinee-5e",
     "type": "talents",
     "label": "Destinée",
+    "icon": "objet/cristal",
     "editionExclusive": true,
     "max": 1,
     "descRef": {
@@ -3610,6 +3653,7 @@
     "id": "detection-d-artefact",
     "type": "talents",
     "label": "Détection d'artefact",
+    "icon": "scenario/tresor",
     "max": {
       "bonusOf": "initiative"
     },
@@ -3676,6 +3720,7 @@
     "id": "determine",
     "type": "talents",
     "label": "Déterminé",
+    "icon": "ressource/determination",
     "max": {
       "bonusOf": "force"
     },
@@ -3803,6 +3848,7 @@
     "id": "diction-instinctive",
     "type": "talents",
     "label": "Diction instinctive",
+    "icon": "action/incanter",
     "max": {
       "bonusOf": "initiative"
     },
@@ -3875,6 +3921,7 @@
     "id": "discret",
     "type": "talents",
     "label": "Discret",
+    "icon": "objet/cape",
     "max": {
       "bonusOf": "agilite"
     },
@@ -3958,6 +4005,7 @@
     "id": "distraire",
     "type": "talents",
     "label": "Distraire",
+    "icon": "action/distraire",
     "max": {
       "bonusOf": "agilite"
     },
@@ -4130,6 +4178,7 @@
     "id": "disciple-du-changement",
     "type": "talents",
     "label": "Disciple du changement",
+    "icon": "creature/oeil-du-chaos",
     "max": 1,
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
@@ -4156,6 +4205,7 @@
     "id": "doigts-de-fee",
     "type": "talents",
     "label": "Doigts de fée",
+    "icon": "objet/aiguille",
     "max": 1,
     "descRef": {
       "book": "livre-de-base",
@@ -4214,6 +4264,7 @@
     "id": "double-vie",
     "type": "talents",
     "label": "Double vie",
+    "icon": "objet/masque",
     "max": 1,
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
@@ -4240,6 +4291,7 @@
     "id": "doue-en-calcul",
     "type": "talents",
     "label": "Doué en calcul",
+    "icon": "objet/boulier",
     "max": {
       "bonusOf": "intelligence"
     },
@@ -4319,6 +4371,7 @@
     "id": "dur-a-cuire",
     "type": "talents",
     "label": "Dur à cuire",
+    "icon": "objet/armure",
     "max": {
       "bonusOf": "endurance"
     },
@@ -4382,6 +4435,7 @@
     "id": "effraction",
     "type": "talents",
     "label": "Effraction",
+    "icon": "objet/pied-de-biche",
     "max": {
       "bonusOf": "force"
     },
@@ -4462,6 +4516,7 @@
     "id": "effrayant",
     "type": "talents",
     "label": "Effrayant",
+    "icon": "drapeau/peur",
     "max": {
       "bonusOf": "force"
     },
@@ -4530,6 +4585,7 @@
     "id": "endurci",
     "type": "talents",
     "label": "Endurci",
+    "icon": "creature/crane",
     "max": {
       "bonusOf": "endurance"
     },
@@ -4601,6 +4657,7 @@
     "id": "empreint-d-aqshy",
     "type": "talents",
     "label": "Empreint d'Aqshy",
+    "icon": "etat/en-flammes",
     "max": 1,
     "test": {
       "raw": "Voir ci-dessous.",
@@ -4673,6 +4730,7 @@
     "id": "empreint-d-azyr",
     "type": "talents",
     "label": "Empreint d'Azyr",
+    "icon": "temps/nuit",
     "max": 1,
     "test": {
       "raw": "Voir ci-dessous.",
@@ -4752,6 +4810,7 @@
     "id": "empreint-d-ulgu",
     "type": "talents",
     "label": "Empreint d'Ulgu",
+    "icon": "meteo/brume",
     "max": 1,
     "test": {
       "raw": "Tout Test faisant appel à Discrétion",
@@ -4830,6 +4889,7 @@
     "id": "empreint-de-chamon",
     "type": "talents",
     "label": "Empreint de Chamon",
+    "icon": "objet/lingot",
     "max": 1,
     "test": {
       "raw": "Voir ci-dessous.",
@@ -4909,6 +4969,7 @@
     "id": "empreint-de-ghur",
     "type": "talents",
     "label": "Empreint de Ghur",
+    "icon": "creature/cornes",
     "max": 1,
     "test": {
       "raw": "Voir ci-dessous.",
@@ -5000,6 +5061,7 @@
     "id": "empreint-de-ghyran",
     "type": "talents",
     "label": "Empreint de Ghyran",
+    "icon": "ressource/vivres",
     "max": 1,
     "test": {
       "raw": "Voir ci-dessous.",
@@ -5115,6 +5177,7 @@
     "id": "empreint-de-hysh",
     "type": "talents",
     "label": "Empreint de Hysh",
+    "icon": "objet/bougie",
     "max": 1,
     "test": {
       "raw": "Voir ci-dessous.",
@@ -5194,6 +5257,7 @@
     "id": "empreint-de-magie",
     "type": "talents",
     "label": "Empreint de Magie",
+    "icon": "scenario/magie",
     "max": 1,
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
@@ -5236,6 +5300,7 @@
     "id": "empreint-de-shyish",
     "type": "talents",
     "label": "Empreint de Shyish",
+    "icon": "objet/sablier",
     "max": 1,
     "test": {
       "raw": "Voir ci-dessous.",
@@ -5315,6 +5380,7 @@
     "id": "empreint-de-la-magie",
     "type": "talents",
     "label": "Empreint de la Magie",
+    "icon": "scenario/magie",
     "max": 1,
     "descRef": {
       "book": "ennemi-dans-l-ombre-compagnon",
@@ -5342,6 +5408,7 @@
     "id": "ergoteur",
     "type": "talents",
     "label": "Ergoteur",
+    "icon": "interface/balance",
     "max": {
       "bonusOf": "sociabilite"
     },
@@ -5408,6 +5475,7 @@
     "id": "escroquer",
     "type": "talents",
     "label": "Escroquer",
+    "icon": "objet/cartes",
     "max": {
       "bonusOf": "intelligence"
     },
@@ -5486,6 +5554,7 @@
     "id": "exaltant",
     "type": "talents",
     "label": "Exaltant",
+    "icon": "scenario/opera",
     "max": {
       "bonusOf": "sociabilite"
     },
@@ -5584,6 +5653,7 @@
     "id": "faire-la-manche",
     "type": "talents",
     "label": "Faire la manche",
+    "icon": "objet/ecuelle",
     "max": {
       "bonusOf": "sociabilite"
     },
@@ -5660,6 +5730,7 @@
     "id": "feinte",
     "type": "talents",
     "label": "Feinte",
+    "icon": "action/roulade",
     "max": {
       "bonusOf": "capacite-de-combat"
     },
@@ -5732,6 +5803,7 @@
     "id": "ferveur-ardente",
     "type": "talents",
     "label": "Ferveur ardente",
+    "icon": "etat/en-flammes",
     "max": {
       "bonusOf": "sociabilite"
     },
@@ -5810,6 +5882,7 @@
     "id": "flagellant",
     "type": "talents",
     "label": "Flagellant",
+    "icon": "objet/fleau",
     "max": {
       "bonusOf": "endurance"
     },
@@ -5967,6 +6040,7 @@
     "id": "flairer-les-ennuis",
     "type": "talents",
     "label": "Flairer les ennuis",
+    "icon": "interface/attention",
     "max": {
       "bonusOf": "initiative"
     },
@@ -6052,6 +6126,7 @@
     "id": "frappe-assommante",
     "type": "talents",
     "label": "Frappe assommante",
+    "icon": "objet/fleau",
     "max": {
       "bonusOf": "capacite-de-combat"
     },
@@ -6133,6 +6208,7 @@
     "id": "frappe-blessante",
     "type": "talents",
     "label": "Frappe blessante",
+    "icon": "objet/dague",
     "max": {
       "bonusOf": "initiative"
     },
@@ -6225,6 +6301,7 @@
     "id": "frappe-precise",
     "type": "talents",
     "label": "Frappe précise",
+    "icon": "action/viser",
     "max": {
       "bonusOf": "initiative"
     },
@@ -6286,6 +6363,7 @@
     "id": "frappe-reactive",
     "type": "talents",
     "label": "Frappe réactive",
+    "icon": "action/attaque-gratuite",
     "max": {
       "bonusOf": "initiative"
     },
@@ -6448,6 +6526,7 @@
     "id": "frenesie",
     "type": "talents",
     "label": "Frénésie",
+    "icon": "drapeau/frenesie",
     "max": 1,
     "descRef": {
       "book": "livre-de-base",
@@ -6502,6 +6581,7 @@
     "id": "fuite",
     "type": "talents",
     "label": "Fuite !",
+    "icon": "melee/fuir",
     "max": {
       "bonusOf": "agilite"
     },
@@ -6623,6 +6703,7 @@
     "id": "grand-orateur",
     "type": "talents",
     "label": "Grand orateur",
+    "icon": "action/commander",
     "max": {
       "bonusOf": "sociabilite"
     },
@@ -6700,6 +6781,7 @@
     "id": "grimpeur",
     "type": "talents",
     "label": "Grimpeur",
+    "icon": "nautique/cordage",
     "max": {
       "bonusOf": "force"
     },
@@ -6777,6 +6859,7 @@
     "id": "guerrier-ne",
     "type": "talents",
     "label": "Guerrier né",
+    "icon": "objet/arme",
     "max": 1,
     "descRef": {
       "book": "livre-de-base",
@@ -6835,6 +6918,7 @@
     "id": "guide-fluvial",
     "type": "talents",
     "label": "Guide fluvial",
+    "icon": "objet/perche",
     "max": {
       "bonusOf": "initiative"
     },
@@ -6942,6 +7026,7 @@
     "id": "haine",
     "type": "talents",
     "label": "Haine",
+    "icon": "drapeau/hostilite",
     "max": {
       "bonusOf": "force-mentale"
     },
@@ -7014,6 +7099,7 @@
     "id": "haine-sacree",
     "type": "talents",
     "label": "Haine sacrée",
+    "icon": "drapeau/hostilite",
     "max": {
       "bonusOf": "sociabilite"
     },
@@ -7074,6 +7160,7 @@
     "id": "harmonisation-aethyrique",
     "type": "talents",
     "label": "Harmonisation aethyrique",
+    "icon": "drapeau/focalisation",
     "max": {
       "bonusOf": "initiative"
     },
@@ -7157,6 +7244,7 @@
     "id": "identite-secrete",
     "type": "talents",
     "label": "Identité secrète",
+    "icon": "objet/masque",
     "max": {
       "parSpecialisation": 1,
       "sum": [
@@ -7236,6 +7324,7 @@
     "id": "imitation",
     "type": "talents",
     "label": "Imitation",
+    "icon": "objet/poupee",
     "max": {
       "bonusOf": "initiative"
     },
@@ -7327,6 +7416,7 @@
     "id": "imperturbable",
     "type": "talents",
     "label": "Imperturbable",
+    "icon": "objet/pierre",
     "max": 1,
     "descRef": {
       "book": "livre-de-base",
@@ -7385,6 +7475,7 @@
     "id": "impitoyable",
     "type": "talents",
     "label": "Impitoyable",
+    "icon": "creature/crane",
     "max": {
       "bonusOf": "agilite"
     },
@@ -7479,6 +7570,7 @@
     "id": "inebranlable",
     "type": "talents",
     "label": "Inébranlable",
+    "icon": "voyage/ancre",
     "max": {
       "bonusOf": "force-mentale"
     },
@@ -7545,6 +7637,7 @@
     "id": "infatigable",
     "type": "talents",
     "label": "Infatigable",
+    "icon": "journal/rechargement",
     "max": {
       "bonusOf": "force"
     },
@@ -7627,6 +7720,7 @@
     "id": "insignifiant",
     "type": "talents",
     "label": "Insignifiant",
+    "icon": "outil-de-carte/personnage",
     "max": {
       "bonusOf": "sociabilite"
     },
@@ -7693,6 +7787,7 @@
     "id": "intrigant",
     "type": "talents",
     "label": "Intrigant",
+    "icon": "objet/cachet",
     "max": {
       "bonusOf": "intelligence"
     },
@@ -7773,6 +7868,7 @@
     "id": "invocation",
     "type": "talents",
     "label": "Invocation",
+    "icon": "objet/reliquaire",
     "max": 1,
     "descRef": {
       "book": "livre-de-base",
@@ -7875,6 +7971,7 @@
     "id": "lecture-rapide",
     "type": "talents",
     "label": "Lecture rapide",
+    "icon": "navigation/compendium",
     "max": {
       "bonusOf": "intelligence"
     },
@@ -7963,6 +8060,7 @@
     "id": "linguistique",
     "type": "talents",
     "label": "Linguistique",
+    "icon": "journal/dialogue",
     "max": {
       "bonusOf": "intelligence"
     },
@@ -8051,6 +8149,7 @@
     "id": "lire-ecrire",
     "type": "talents",
     "label": "Lire/Écrire",
+    "icon": "objet/plume",
     "max": 1,
     "descRef": {
       "book": "livre-de-base",
@@ -8102,6 +8201,7 @@
     "id": "lire-sur-les-levres",
     "type": "talents",
     "label": "Lire sur les lèvres",
+    "icon": "interface/rechercher",
     "max": {
       "bonusOf": "initiative"
     },
@@ -8168,6 +8268,7 @@
     "id": "loup-de-mer",
     "type": "talents",
     "label": "Loup de mer",
+    "icon": "voyage/navire-a-voile",
     "max": {
       "bonusOf": "agilite"
     },
@@ -8271,6 +8372,7 @@
     "id": "machoires-d-acier",
     "type": "talents",
     "label": "Mâchoires d'acier",
+    "icon": "creature/morsure",
     "max": {
       "bonusOf": "endurance"
     },
@@ -8406,6 +8508,7 @@
     "id": "mage-de-guerre",
     "type": "talents",
     "label": "Mage de guerre",
+    "icon": "action/incanter",
     "max": 1,
     "descRef": {
       "book": "livre-de-base",
@@ -8462,6 +8565,7 @@
     "id": "magie-des-arcanes",
     "type": "talents",
     "label": "Magie des Arcanes",
+    "icon": "action/incanter",
     "max": 1,
     "specsSource": "arcaneDomains",
     "grantGroups": [
@@ -8537,6 +8641,7 @@
     "id": "magie-du-chaos",
     "type": "talents",
     "label": "Magie du Chaos",
+    "icon": "creature/oeil-du-chaos",
     "max": "sortsDuDomaine",
     "specsSource": "cultChaos",
     "grantGroups": [
@@ -8720,6 +8825,7 @@
     "id": "magie-mineure",
     "type": "talents",
     "label": "Magie mineure",
+    "icon": "scenario/magie",
     "max": 1,
     "descRef": {
       "book": "livre-de-base",
@@ -8799,6 +8905,7 @@
     "id": "magnum-opus",
     "type": "talents",
     "label": "Magnum Opus",
+    "icon": "objet/pinceau",
     "max": null,
     "descRef": {
       "book": "livre-de-base",
@@ -8850,6 +8957,7 @@
     "id": "mains-agiles",
     "type": "talents",
     "label": "Mains agiles",
+    "icon": "objet/main",
     "max": {
       "bonusOf": "dexterite"
     },
@@ -8952,6 +9060,7 @@
     "id": "maitre-artisan",
     "type": "talents",
     "label": "Maître artisan",
+    "icon": "navigation/atelier",
     "max": {
       "bonusOf": "dexterite"
     },
@@ -9050,6 +9159,7 @@
     "id": "maitre-en-deguisement",
     "type": "talents",
     "label": "Maître en déguisement",
+    "icon": "objet/chapeau",
     "max": {
       "bonusOf": "sociabilite"
     },
@@ -9150,6 +9260,7 @@
     "id": "maitrise-des-des",
     "type": "talents",
     "label": "Maîtrise des dés",
+    "icon": "navigation/des",
     "max": {
       "bonusOf": "intelligence"
     },
@@ -9231,6 +9342,7 @@
     "id": "maitrise-du-combat",
     "type": "talents",
     "label": "Maîtrise du combat",
+    "icon": "objet/arme",
     "max": {
       "bonusOf": "agilite"
     },
@@ -9296,6 +9408,7 @@
     "id": "maniement-de-deux-armes",
     "type": "talents",
     "label": "Maniement de deux armes",
+    "icon": "action/attaquer",
     "max": {
       "bonusOf": "agilite"
     },
@@ -9400,6 +9513,7 @@
     "id": "marinier",
     "type": "talents",
     "label": "Marinier",
+    "icon": "nautique/vent",
     "max": {
       "bonusOf": "agilite"
     },
@@ -9503,6 +9617,7 @@
     "id": "menacant",
     "type": "talents",
     "label": "Menaçant",
+    "icon": "drapeau/hostilite",
     "max": {
       "bonusOf": "force"
     },
@@ -9577,6 +9692,7 @@
     "id": "menteur",
     "type": "talents",
     "label": "Menteur",
+    "icon": "creature/langue",
     "max": {
       "bonusOf": "sociabilite"
     },
@@ -9660,6 +9776,7 @@
     "id": "nageur-endurant",
     "type": "talents",
     "label": "Nageur endurant",
+    "icon": "nautique/natation",
     "max": {
       "bonusOf": "force"
     },
@@ -9742,6 +9859,7 @@
     "id": "nanti",
     "type": "talents",
     "label": "Nanti",
+    "icon": "ressource/bourse",
     "max": null,
     "descRef": {
       "book": "livre-de-base",
@@ -9818,6 +9936,7 @@
     "id": "negociateur",
     "type": "talents",
     "label": "Négociateur",
+    "icon": "marchand/marche-conclu",
     "max": {
       "bonusOf": "sociabilite"
     },
@@ -9896,6 +10015,7 @@
     "id": "noblesse",
     "type": "talents",
     "label": "Noblesse",
+    "icon": "objet/couronne",
     "max": 1,
     "test": {
       "raw": "N'importe quel Test influencé par votre Statut",
@@ -10075,6 +10195,7 @@
     "id": "noctambule",
     "type": "talents",
     "label": "Noctambule",
+    "icon": "temps/heure",
     "max": {
       "bonusOf": "endurance"
     },
@@ -10178,6 +10299,7 @@
     "id": "nomade",
     "type": "talents",
     "label": "Nomade",
+    "icon": "repos/campement",
     "max": {
       "bonusOf": "agilite"
     },
@@ -10254,6 +10376,7 @@
     "id": "numismate",
     "type": "talents",
     "label": "Numismate",
+    "icon": "ressource/bourse",
     "max": {
       "bonusOf": "initiative"
     },
@@ -10337,6 +10460,7 @@
     "id": "obstine",
     "type": "talents",
     "label": "Obstiné",
+    "icon": "objet/clou",
     "max": {
       "bonusOf": "force-mentale"
     },
@@ -10402,6 +10526,7 @@
     "id": "oeil-du-chasseur",
     "type": "talents",
     "label": "Œil du chasseur",
+    "icon": "action/viser",
     "max": {
       "bonusOf": "initiative"
     },
@@ -10561,6 +10686,7 @@
     "id": "orateur",
     "type": "talents",
     "label": "Orateur",
+    "icon": "action/commander",
     "max": {
       "bonusOf": "sociabilite"
     },
@@ -10644,6 +10770,7 @@
     "id": "oreille-absolue",
     "type": "talents",
     "label": "Oreille absolue",
+    "icon": "objet/luth",
     "max": {
       "bonusOf": "initiative"
     },
@@ -10755,6 +10882,7 @@
     "id": "pansement-de-fortune",
     "type": "talents",
     "label": "Pansement de fortune",
+    "icon": "objet/chiffon",
     "max": {
       "bonusOf": "intelligence"
     },
@@ -10844,6 +10972,7 @@
     "id": "pas-de-cote",
     "type": "talents",
     "label": "Pas de côté",
+    "icon": "melee/se-desengager",
     "max": {
       "bonusOf": "agilite"
     },
@@ -10913,6 +11042,7 @@
     "id": "pecheur",
     "type": "talents",
     "label": "Pêcheur",
+    "icon": "objet/canne-a-peche",
     "max": {
       "bonusOf": "initiative"
     },
@@ -11060,6 +11190,7 @@
     "id": "perception-de-la-magie",
     "type": "talents",
     "label": "Perception de la magie",
+    "icon": "scenario/magie",
     "max": {
       "bonusOf": "initiative"
     },
@@ -11154,6 +11285,7 @@
     "id": "perseverant",
     "type": "talents",
     "label": "Persévérant",
+    "icon": "ressource/determination",
     "max": {
       "bonusOf": "endurance"
     },
@@ -11255,6 +11387,7 @@
     "id": "perspicace",
     "type": "talents",
     "label": "Perspicace",
+    "icon": "objet/besicles",
     "max": 1,
     "descRef": {
       "book": "livre-de-base",
@@ -11313,6 +11446,7 @@
     "id": "petit",
     "type": "talents",
     "label": "Petit",
+    "icon": "objet/poupee",
     "max": 1,
     "descRef": {
       "book": "livre-de-base",
@@ -11353,6 +11487,7 @@
     "id": "pharmacologie",
     "type": "talents",
     "label": "Pharmacologie",
+    "icon": "objet/mortier",
     "max": {
       "bonusOf": "intelligence"
     },
@@ -11443,6 +11578,7 @@
     "id": "pied-marin",
     "type": "talents",
     "label": "Pied marin",
+    "icon": "objet/bottes",
     "max": {
       "bonusOf": "endurance"
     },
@@ -11532,6 +11668,7 @@
     "id": "pilote",
     "type": "talents",
     "label": "Pilote",
+    "icon": "action/tenir-la-barre",
     "max": {
       "bonusOf": "initiative"
     },
@@ -11634,6 +11771,7 @@
     "id": "porte-bouclier",
     "type": "talents",
     "label": "Porte-Bouclier",
+    "icon": "objet/bouclier",
     "max": {
       "bonusOf": "force"
     },
@@ -11747,6 +11885,7 @@
     "id": "presence-imposante",
     "type": "talents",
     "label": "Présence imposante",
+    "icon": "objet/couronne",
     "max": {
       "bonusOf": "sociabilite"
     },
@@ -11821,6 +11960,7 @@
     "id": "prevoyant",
     "type": "talents",
     "label": "Prévoyant",
+    "icon": "objet/longue-vue",
     "max": {
       "bonusOf": "initiative"
     },
@@ -11896,6 +12036,7 @@
     "id": "rancune-ancestrale",
     "type": "talents",
     "label": "Rancune ancestrale",
+    "icon": "navigation/journal",
     "max": {
       "parSpecialisation": 1,
       "sum": [
@@ -11935,6 +12076,7 @@
     "id": "rat-d-egout",
     "type": "talents",
     "label": "Rat d'égout",
+    "icon": "objet/lanterne",
     "max": {
       "bonusOf": "agilite"
     },
@@ -12012,6 +12154,7 @@
     "id": "rechargement-rapide",
     "type": "talents",
     "label": "Rechargement rapide",
+    "icon": "journal/rechargement",
     "max": {
       "bonusOf": "dexterite"
     },
@@ -12099,6 +12242,7 @@
     "id": "reflexes-foudroyants",
     "type": "talents",
     "label": "Réflexes foudroyants",
+    "icon": "journal/mouvement",
     "max": 1,
     "descRef": {
       "book": "livre-de-base",
@@ -12157,6 +12301,7 @@
     "id": "renversement",
     "type": "talents",
     "label": "Renversement",
+    "icon": "melee/pousser",
     "max": {
       "bonusOf": "capacite-de-combat"
     },
@@ -12279,6 +12424,7 @@
     "id": "resistance",
     "type": "talents",
     "label": "Résistance",
+    "icon": "melee/poing",
     "max": {
       "bonusOf": "endurance"
     },
@@ -12439,6 +12585,7 @@
     "id": "resistance-a-la-magie",
     "type": "talents",
     "label": "Résistance à la Magie",
+    "icon": "action/dissiper",
     "max": {
       "bonusOf": "endurance"
     },
@@ -12641,6 +12788,7 @@
     "id": "riposte",
     "type": "talents",
     "label": "Riposte",
+    "icon": "action/attaque-gratuite",
     "max": {
       "bonusOf": "agilite"
     },
@@ -12715,6 +12863,7 @@
     "id": "robuste",
     "type": "talents",
     "label": "Robuste",
+    "icon": "objet/bouclier",
     "max": {
       "bonusOf": "endurance"
     },
@@ -12775,6 +12924,7 @@
     "id": "sans-peur",
     "type": "talents",
     "label": "Sans peur",
+    "icon": "drapeau/peur",
     "max": {
       "bonusOf": "force-mentale"
     },
@@ -12856,6 +13006,7 @@
     "id": "saut-carpe",
     "type": "talents",
     "label": "Saut carpé",
+    "icon": "action/se-relever",
     "max": 1,
     "descRef": {
       "book": "livre-de-base",
@@ -13008,6 +13159,7 @@
     "id": "savant",
     "type": "talents",
     "label": "Savant",
+    "icon": "objet/ecritoire",
     "max": {
       "bonusOf": "intelligence"
     },
@@ -13087,6 +13239,7 @@
     "id": "savoir-vivre",
     "type": "talents",
     "label": "Savoir-vivre",
+    "icon": "objet/tenue",
     "max": {
       "bonusOf": "sociabilite"
     },
@@ -13426,6 +13579,7 @@
     "id": "seconde-vue",
     "type": "talents",
     "label": "Seconde vue",
+    "icon": "interface/etoile",
     "max": {
       "bonusOf": "initiative"
     },
@@ -13512,6 +13666,7 @@
     "id": "seigneur-de-guerre",
     "type": "talents",
     "label": "Seigneur de guerre",
+    "icon": "action/commander",
     "max": {
       "bonusOf": "sociabilite"
     },
@@ -13626,6 +13781,7 @@
     "id": "sens-aiguise",
     "type": "talents",
     "label": "Sens aiguisé",
+    "icon": "objet/longue-vue",
     "max": {
       "bonusOf": "initiative"
     },
@@ -13740,6 +13896,7 @@
     "id": "sens-de-l-orientation",
     "type": "talents",
     "label": "Sens de l'orientation",
+    "icon": "voyage/boussole",
     "max": {
       "bonusOf": "initiative"
     },
@@ -13814,6 +13971,7 @@
     "id": "sixieme-sens",
     "type": "talents",
     "label": "Sixième sens",
+    "icon": "objet/sphere-armillaire",
     "max": {
       "bonusOf": "initiative"
     },
@@ -13888,6 +14046,7 @@
     "id": "sociable",
     "type": "talents",
     "label": "Sociable",
+    "icon": "repos/chope",
     "max": {
       "bonusOf": "sociabilite"
     },
@@ -13973,6 +14132,7 @@
     "id": "sorcier",
     "type": "talents",
     "label": "Sorcier !",
+    "icon": "objet/chapeau",
     "max": {
       "bonusOf": "force-mentale"
     },
@@ -14078,6 +14238,7 @@
     "id": "souplesse-feline",
     "type": "talents",
     "label": "Souplesse féline",
+    "icon": "action/se-relever",
     "max": {
       "bonusOf": "agilite"
     },
@@ -14157,6 +14318,7 @@
     "id": "sprinter",
     "type": "talents",
     "label": "Sprinter",
+    "icon": "journal/mouvement",
     "max": {
       "bonusOf": "force"
     },
@@ -14244,6 +14406,7 @@
     "id": "studieux",
     "type": "talents",
     "label": "Studieux",
+    "icon": "objet/bougie",
     "max": {
       "bonusOf": "intelligence"
     },
@@ -14328,6 +14491,7 @@
     "id": "suborneur",
     "type": "talents",
     "label": "Suborneur",
+    "icon": "ressource/bourse",
     "max": {
       "bonusOf": "sociabilite"
     },
@@ -14423,6 +14587,7 @@
     "id": "tireur-d-elite",
     "type": "talents",
     "label": "Tireur d'élite",
+    "icon": "objet/arbalete",
     "max": 1,
     "descRef": {
       "book": "livre-de-base",
@@ -14485,6 +14650,7 @@
     "id": "tireur-de-precision",
     "type": "talents",
     "label": "Tireur de précision",
+    "icon": "action/viser",
     "max": 1,
     "descRef": {
       "book": "livre-de-base",
@@ -14543,6 +14709,7 @@
     "id": "tireur-embusque",
     "type": "talents",
     "label": "Tireur embusqué",
+    "icon": "scenario/embuscade",
     "max": 4,
     "test": {
       "raw": "Portée (Longue – Extrême)",
@@ -14610,6 +14777,7 @@
     "id": "tir-mortel",
     "type": "talents",
     "label": "Tir mortel",
+    "icon": "creature/crane",
     "max": 1,
     "descRef": {
       "book": "livre-de-base",
@@ -14674,6 +14842,7 @@
     "id": "tir-precis",
     "type": "talents",
     "label": "Tir précis",
+    "icon": "action/viser",
     "max": {
       "bonusOf": "capacite-de-tir"
     },
@@ -14749,6 +14918,7 @@
     "id": "tir-rapide",
     "type": "talents",
     "label": "Tir rapide",
+    "icon": "objet/arbalete",
     "max": {
       "bonusOf": "agilite"
     },
@@ -14826,6 +14996,7 @@
     "id": "tir-sur",
     "type": "talents",
     "label": "Tir sûr",
+    "icon": "objet/munition",
     "max": {
       "bonusOf": "initiative"
     },
@@ -14908,6 +15079,7 @@
     "id": "tour-des-souvenirs",
     "type": "talents",
     "label": "Tour des souvenirs",
+    "icon": "scenario/siege",
     "max": {
       "bonusOf": "intelligence"
     },
@@ -14972,6 +15144,7 @@
     "id": "trappeur",
     "type": "talents",
     "label": "Trappeur",
+    "icon": "objet/piege",
     "max": {
       "bonusOf": "initiative"
     },
@@ -15052,6 +15225,7 @@
     "id": "travailleur-qualifie",
     "type": "talents",
     "label": "Travailleur qualifié",
+    "icon": "voyage/reparer",
     "max": {
       "bonusOf": "dexterite"
     },
@@ -15132,6 +15306,7 @@
     "id": "tres-fort",
     "type": "talents",
     "label": "Très fort",
+    "icon": "objet/marteau",
     "max": 1,
     "descRef": {
       "book": "livre-de-base",
@@ -15190,6 +15365,7 @@
     "id": "tres-resistant",
     "type": "talents",
     "label": "Très résistant",
+    "icon": "objet/armure",
     "max": 1,
     "descRef": {
       "book": "livre-de-base",
@@ -15248,6 +15424,7 @@
     "id": "tricheur",
     "type": "talents",
     "label": "Tricheur",
+    "icon": "objet/cartes",
     "max": {
       "bonusOf": "intelligence"
     },
@@ -15321,6 +15498,7 @@
     "id": "tueur",
     "type": "talents",
     "label": "Tueur",
+    "icon": "objet/hache",
     "max": 1,
     "descRef": {
       "book": "livre-de-base",
@@ -15410,6 +15588,7 @@
     "id": "veloce",
     "type": "talents",
     "label": "Véloce",
+    "icon": "voyage/a-pied",
     "max": 1,
     "descRef": {
       "book": "livre-de-base",
@@ -15467,6 +15646,7 @@
     "id": "vigilance",
     "type": "talents",
     "label": "Vigilance",
+    "icon": "interface/oeil",
     "max": {
       "bonusOf": "initiative"
     },
@@ -15552,6 +15732,7 @@
     "id": "vision-nocturne",
     "type": "talents",
     "label": "Vision nocturne",
+    "icon": "objet/torche",
     "max": {
       "bonusOf": "initiative"
     },
@@ -15632,6 +15813,7 @@
     "id": "visions-sacrees",
     "type": "talents",
     "label": "Visions sacrées",
+    "icon": "objet/reliquaire",
     "max": {
       "bonusOf": "initiative"
     },
@@ -15698,6 +15880,7 @@
     "id": "vivacite",
     "type": "talents",
     "label": "Vivacité",
+    "icon": "ressource/mouvement",
     "max": 1,
     "descRef": {
       "book": "livre-de-base",
@@ -15756,6 +15939,7 @@
     "id": "volonte-de-fer",
     "type": "talents",
     "label": "Volonté de fer",
+    "icon": "objet/pince",
     "max": {
       "bonusOf": "force-mentale"
     },
@@ -15843,6 +16027,7 @@
     "id": "voyageur-aguerri",
     "type": "talents",
     "label": "Voyageur aguerri",
+    "icon": "objet/baton",
     "max": {
       "bonusOf": "intelligence"
     },
@@ -15931,6 +16116,7 @@
     "id": "massif",
     "type": "talents",
     "label": "Massif",
+    "icon": "objet/pierre",
     "max": 1,
     "descRef": {
       "book": "archives-de-l-empire-2",
@@ -15957,6 +16143,7 @@
     "id": "vice",
     "type": "talents",
     "label": "Vice",
+    "icon": "repos/chope",
     "max": {
       "bonusOf": "force-mentale"
     },
@@ -15999,6 +16186,7 @@
     "id": "sang-neuf",
     "type": "talents",
     "label": "Sang Neuf",
+    "icon": "journal/soin",
     "max": 1,
     "test": {
       "raw": "Tous les Tests de Sociabilité avec un autre Éonir",
@@ -16034,6 +16222,7 @@
     "id": "chanson-de-marin",
     "type": "talents",
     "label": "Chanson de marin",
+    "icon": "objet/luth",
     "max": {
       "parSpecialisation": 1,
       "sum": [
@@ -16080,6 +16269,7 @@
     "id": "commandant-emerite",
     "type": "talents",
     "label": "Commandant émérite",
+    "icon": "objet/insigne",
     "max": {
       "bonusOf": "sociabilite"
     },
@@ -16119,6 +16309,7 @@
     "id": "combat-caudal",
     "type": "talents",
     "label": "Combat caudal",
+    "icon": "creature/caudale",
     "max": 1,
     "test": {
       "raw": "Tout Test de Corps à corps impliquant une arme caudale",
@@ -16161,6 +16352,7 @@
     "id": "corruption-controlee",
     "type": "talents",
     "label": "Corruption contrôlée",
+    "icon": "creature/oeil-du-chaos",
     "max": 1,
     "test": {
       "raw": "Résistance pour éviter de contracter une mutation",
@@ -16199,6 +16391,7 @@
     "id": "sort-supplementaire",
     "type": "talents",
     "label": "Sort supplémentaire",
+    "icon": "navigation/compendium",
     "max": null,
     "descRef": {
       "book": "pouvoir-derriere-le-trone-compagnon",
@@ -16226,6 +16419,7 @@
     "id": "beni-d-isha",
     "type": "talents",
     "label": "Béni d'Isha",
+    "icon": "objet/reliquaire",
     "max": 1,
     "descRef": {
       "book": "guide-des-hauts-elfes",
@@ -16452,6 +16646,7 @@
     "id": "haute-magie",
     "type": "talents",
     "label": "Haute Magie",
+    "icon": "objet/cristal",
     "max": {
       "bonusOf": "intelligence"
     },
@@ -17474,6 +17669,7 @@
     "id": "assistant-animal",
     "type": "talents",
     "label": "Assistant animal",
+    "icon": "voyage/dresse",
     "max": 1,
     "descRef": {
       "book": "archives-de-l-empire-3",
@@ -17527,6 +17723,7 @@
     "id": "corruption-choisie",
     "type": "talents",
     "label": "Corruption choisie",
+    "icon": "creature/oeil-du-chaos",
     "max": null,
     "descRef": {
       "book": "mort-sur-le-reik-compagnon",
@@ -17558,6 +17755,7 @@
     "id": "magie-des-runes",
     "type": "talents",
     "label": "Magie des runes",
+    "icon": "magie/rune",
     "max": {
       "parSpecialisation": 1,
       "sum": [
@@ -17608,6 +17806,7 @@
     "id": "magie-des-runes-maitresses",
     "type": "talents",
     "label": "Magie des runes maîtresses",
+    "icon": "magie/rune",
     "max": {
       "parSpecialisation": 1,
       "sum": [
@@ -17655,6 +17854,7 @@
     "id": "feu-de-la-forge",
     "type": "talents",
     "label": "Feu de la forge",
+    "icon": "etat/en-flammes",
     "max": 1,
     "descRef": {
       "book": "guide-des-nains",
@@ -17707,6 +17907,7 @@
     "id": "defi-a-la-magie",
     "type": "talents",
     "label": "Défi à la magie",
+    "icon": "action/dissiper",
     "max": {
       "bonusOf": "force-mentale"
     },
@@ -17758,6 +17959,7 @@
     "id": "danse-de-l-epee",
     "type": "talents",
     "label": "Danse de l’épée",
+    "icon": "objet/arme",
     "max": 1,
     "descRef": {
       "book": "guide-des-hauts-elfes",
@@ -17823,6 +18025,7 @@
     "id": "envol-du-phenix",
     "type": "talents",
     "label": "Envol du Phénix",
+    "icon": "etat/en-flammes",
     "max": 1,
     "descRef": {
       "book": "guide-des-hauts-elfes",
@@ -17852,6 +18055,7 @@
     "id": "voie-du-soleil",
     "type": "talents",
     "label": "Voie du Soleil",
+    "icon": "objet/torche",
     "max": 1,
     "descRef": {
       "book": "guide-des-hauts-elfes",
@@ -17881,6 +18085,7 @@
     "id": "voie-du-givre",
     "type": "talents",
     "label": "Voie du Givre",
+    "icon": "objet/cristal",
     "max": 1,
     "descRef": {
       "book": "guide-des-hauts-elfes",
@@ -17910,6 +18115,7 @@
     "id": "voie-de-la-tempete",
     "type": "talents",
     "label": "Voie de la Tempête",
+    "icon": "meteo/pluie-diluvienne",
     "max": 1,
     "descRef": {
       "book": "guide-des-hauts-elfes",
@@ -17939,6 +18145,7 @@
     "id": "voie-de-la-pluie",
     "type": "talents",
     "label": "Voie de la Pluie",
+    "icon": "meteo/pluie",
     "max": 1,
     "descRef": {
       "book": "guide-des-hauts-elfes",
@@ -17968,6 +18175,7 @@
     "id": "ombres-de-loec",
     "type": "talents",
     "label": "Ombres de Loec",
+    "icon": "scenario/embuscade",
     "max": 1,
     "descRef": {
       "book": "guide-des-hauts-elfes",
@@ -17997,6 +18205,7 @@
     "id": "voie-du-faucon",
     "type": "talents",
     "label": "Voie du Faucon",
+    "icon": "voyage/dresse",
     "max": 1,
     "descRef": {
       "book": "guide-des-hauts-elfes",
@@ -18026,6 +18235,7 @@
     "id": "voie-des-eaux-vives",
     "type": "talents",
     "label": "Voie des Eaux vives",
+    "icon": "nautique/natation",
     "max": 1,
     "descRef": {
       "book": "guide-des-hauts-elfes",
@@ -18055,6 +18265,7 @@
     "id": "coup-final-du-maitre",
     "type": "talents",
     "label": "Coup final du Maître",
+    "icon": "action/attaquer",
     "max": 1,
     "descRef": {
       "book": "guide-des-hauts-elfes",
@@ -18084,6 +18295,7 @@
     "id": "dons-de-khaine",
     "type": "talents",
     "label": "Dons de Khaine",
+    "icon": "objet/dague",
     "max": 1,
     "descRef": {
       "book": "temple-of-spite",
@@ -18208,6 +18420,7 @@
     "id": "cri-de-guerre-de-khaine",
     "type": "talents",
     "label": "Cri de guerre de Khaine",
+    "icon": "creature/hurlement",
     "max": 1,
     "descRef": {
       "book": "temple-of-spite",
@@ -18237,6 +18450,7 @@
     "id": "danse-funeste-de-khaine",
     "type": "talents",
     "label": "Danse funeste de Khaine",
+    "icon": "journal/mort",
     "max": 1,
     "descRef": {
       "book": "temple-of-spite",
@@ -18292,6 +18506,7 @@
     "id": "dague-de-khaine",
     "type": "talents",
     "label": "Dague de Khaine",
+    "icon": "objet/dague",
     "max": 1,
     "descRef": {
       "book": "temple-of-spite",
@@ -18321,6 +18536,7 @@
     "id": "tourment-eternel-de-khaine",
     "type": "talents",
     "label": "Tourment éternel de Khaine",
+    "icon": "creature/crane",
     "max": 1,
     "descRef": {
       "book": "temple-of-spite",
@@ -18350,6 +18566,7 @@
     "id": "main-de-khaine",
     "type": "talents",
     "label": "Main de Khaine",
+    "icon": "objet/main",
     "max": 1,
     "descRef": {
       "book": "temple-of-spite",
@@ -18405,6 +18622,7 @@
     "id": "lame-cachee-de-khaine",
     "type": "talents",
     "label": "Lame cachée de Khaine",
+    "icon": "objet/dague",
     "max": 1,
     "descRef": {
       "book": "temple-of-spite",
@@ -18434,6 +18652,7 @@
     "id": "dard-de-khaine",
     "type": "talents",
     "label": "Dard de Khaine",
+    "icon": "objet/munition",
     "max": 1,
     "descRef": {
       "book": "temple-of-spite",
@@ -18463,6 +18682,7 @@
     "id": "toucher-de-khaine",
     "type": "talents",
     "label": "Toucher de Khaine",
+    "icon": "etat/empoisonne",
     "max": 1,
     "descRef": {
       "book": "temple-of-spite",
@@ -18518,6 +18738,7 @@
     "id": "pacte-d-ame",
     "type": "talents",
     "label": "Pacte d’âme",
+    "icon": "objet/anneau",
     "max": 4,
     "descRef": {
       "book": "temple-of-spite",
@@ -18849,6 +19070,7 @@
     "id": "benediction-de-lileath",
     "type": "talents",
     "label": "Bénédiction de Lileath",
+    "icon": "temps/nuit",
     "max": {
       "bonusOf": "initiative"
     },
@@ -18892,6 +19114,7 @@
     "id": "sang-d-aenarion",
     "type": "talents",
     "label": "Sang d’Aenarion",
+    "icon": "objet/couronne",
     "max": 1,
     "source": {
       "book": "guide-des-hauts-elfes",
@@ -19032,6 +19255,7 @@
     "id": "elfe-ancien",
     "type": "talents",
     "label": "Elfe ancien",
+    "icon": "objet/sablier",
     "max": 1,
     "source": {
       "book": "guide-des-hauts-elfes",
@@ -19266,6 +19490,7 @@
     "id": "cogneur",
     "type": "talents",
     "label": "Cogneur",
+    "icon": "melee/poing",
     "max": {
       "bonusOf": "force"
     },
@@ -19306,6 +19531,7 @@
     "id": "demolisseur",
     "type": "talents",
     "label": "Démolisseur",
+    "icon": "feu/explosif",
     "max": {
       "bonusOf": "force"
     },
@@ -19371,6 +19597,7 @@
     "id": "crache-dragon",
     "type": "talents",
     "label": "Crache-dragon",
+    "icon": "etat/en-flammes",
     "max": {
       "bonusOf": "capacite-de-tir"
     },
@@ -19402,6 +19629,7 @@
     "id": "retranchement",
     "type": "talents",
     "label": "Retranchement",
+    "icon": "objet/pelle",
     "max": {
       "bonusOf": "intelligence"
     },
@@ -19456,6 +19684,7 @@
     "id": "fin-glorieuse",
     "type": "talents",
     "label": "Fin glorieuse",
+    "icon": "journal/mort",
     "max": 1,
     "descRef": {
       "book": "guide-des-nains",
@@ -19559,6 +19788,7 @@
     "id": "harponneur",
     "type": "talents",
     "label": "Harponneur",
+    "icon": "objet/lance",
     "max": {
       "bonusOf": "capacite-de-tir"
     },
@@ -19598,6 +19828,7 @@
     "id": "garde-du-roi",
     "type": "talents",
     "label": "Garde du roi",
+    "icon": "objet/bouclier",
     "max": 3,
     "descRef": {
       "book": "guide-des-nains",
@@ -19640,6 +19871,7 @@
     "id": "courage-liquide",
     "type": "talents",
     "label": "Courage liquide",
+    "icon": "objet/flacon",
     "max": {
       "bonusOf": "endurance"
     },
@@ -19711,6 +19943,7 @@
     "id": "longue-memoire",
     "type": "talents",
     "label": "Longue mémoire",
+    "icon": "navigation/journal",
     "max": {
       "bonusOf": "intelligence"
     },
@@ -19751,6 +19984,7 @@
     "id": "meche-courte",
     "type": "talents",
     "label": "Mèche courte",
+    "icon": "feu/explosif",
     "max": {
       "bonusOf": "intelligence"
     },
@@ -19792,6 +20026,7 @@
     "id": "inepuisable",
     "type": "talents",
     "label": "Inépuisable",
+    "icon": "objet/sablier",
     "max": {
       "bonusOf": "endurance"
     },
@@ -19834,6 +20069,7 @@
     "id": "sapeur",
     "type": "talents",
     "label": "Sapeur",
+    "icon": "objet/pioche",
     "max": {
       "bonusOf": "agilite"
     },
@@ -19880,6 +20116,7 @@
     "id": "tourbillon-de-mort",
     "type": "talents",
     "label": "Tourbillon de mort",
+    "icon": "objet/hache",
     "max": 1,
     "descRef": {
       "book": "guide-des-nains",
@@ -19913,6 +20150,7 @@
     "id": "casse-cou",
     "type": "talents",
     "label": "Casse-cou",
+    "icon": "etat/a-terre",
     "max": {
       "bonusOf": "agilite"
     },
@@ -19961,6 +20199,7 @@
     "id": "l-esprit-domine-le-corps",
     "type": "talents",
     "label": "L’esprit domine le corps",
+    "icon": "ressource/determination",
     "max": 3,
     "descRef": {
       "book": "guide-des-hauts-elfes",
@@ -20246,6 +20485,7 @@
     "id": "meditation-des-cadai",
     "type": "talents",
     "label": "Méditation des Cadai",
+    "icon": "objet/bougie",
     "max": 1,
     "descRef": {
       "book": "guide-des-hauts-elfes",
@@ -20349,6 +20589,7 @@
     "id": "oeil-de-la-tempete",
     "type": "talents",
     "label": "Œil de la tempête",
+    "icon": "interface/oeil",
     "max": 3,
     "descRef": {
       "book": "guide-des-hauts-elfes",
@@ -20729,6 +20970,7 @@
     "id": "sanctuaire-de-l-esprit",
     "type": "talents",
     "label": "Sanctuaire de l’esprit",
+    "icon": "repos/chez-soi",
     "max": 3,
     "descRef": {
       "book": "guide-des-hauts-elfes",
@@ -21005,6 +21247,7 @@
     "id": "uranai-mal-degrossi",
     "type": "talents",
     "label": "Uranai mal dégrossi",
+    "icon": "objet/pierre",
     "max": 1,
     "descRef": {
       "book": "guide-des-hauts-elfes",
@@ -21043,6 +21286,7 @@
     "id": "arts-martiaux",
     "type": "talents",
     "label": "Arts martiaux",
+    "icon": "melee/poing",
     "max": {
       "parSpecialisation": 1,
       "sum": [

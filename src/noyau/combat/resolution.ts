@@ -569,9 +569,9 @@ export function attackPlan(get: Get<JeuAvecCatalogue>, active: Combatant, target
   // la modale — sinon « Lancer » fabrique un raté garanti qui consomme l'Action. Les gates de la résolution
   // restent (défense en profondeur). Le gate de RESSOURCE (Recharge/munition) est porté par `firedAttackBlock`
   // (concern orthogonal), rejoué par le clic ET le survol sur ce `{kind:'attack'}`.
-  const decisive = (opts?.weaponUid ? active.weapons.find((w) => w.uid === opts.weaponUid) : undefined)
+  const armeDecisive = () => (opts?.weaponUid ? active.weapons.find((w) => w.uid === opts.weaponUid) : undefined)
     ?? assertAttackWeapon(active.weapons, false, cat);
-  if (!opts?.forceMelee && decisive.type === 'distance') {
+  if (!opts?.forceMelee && armeDecisive().type === 'distance') {
     const refus = refusDeLApercu(previewAttack(get, active, target, undefined, { weaponUid: opts?.weaponUid }), target);
     return refus ? { kind: 'bloque', reason: refus } : { kind: 'attaque' };
   }

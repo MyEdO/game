@@ -2,13 +2,14 @@
  * UN JEU DE CAMPAGNE BÂTI DE SES RÉGLAGES (MyEdO/game#5215) : de son paquet, de sa composition et de son `reglages.json`
  * (`reglagesDeCampagneSchema`), ce qu'il déclare à sa partie, son ouverture, ses niveaux de difficulté, son guide et sa semaine 0.
  */
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Livre } from '../data/schemas/catalogue/composition';
 import { reglagesDeCampagneSchema, type ReglagesDeCampagne } from '../data/schemas/defs-scenes/reglages';
 import { rapportDeFautes, validateDocument } from '../data/schemas/validate';
 import { garanti } from '../lib/garanti';
 import {
-  campagneDuPaquet, campaignStart, flowFromEffects, joursParSemaine, MINUTES_PER_DAY, paquetDuJeu,
-  type BuiltinCampaign, type FlowDeScene, type ProfilsDeCompagnie, type RecrueDuProfil, type ReglageDuTour,
+  campagneDuPaquet, campaignStart, casesDuRect, chebyshev, flowFromEffects, joursParSemaine, lineOfSightCover, maxBy, MINUTES_PER_DAY, paquetDuJeu, rectJouable, startOf, tientDebout,
+  type BuiltinCampaign, type FlowDeScene, type ProfilsDeCompagnie, type RecrueDuProfil, type Scene,
 } from '../noyau/index';
 import { composerLeJeu } from './catalogue';
 import type { ContenuDUnJeu } from './contenu';
@@ -54,19 +55,15 @@ export interface ProjetDeCampagne<L extends Livre> {
   troupe(faction: string): readonly RecrueDuProfil<L>[];
 }
 
-/** Le tour `tour` tel que le niveau qui en déclare `change` le joue. PUR. */
-const tourAuNiveau = (tour: ReglageDuTour, change: NonNullable<Niveau['tour']>): ReglageDuTour =>
-  ({ ...tour, ...change, ...(tour.lieutenants && { lieutenants: { ...tour.lieutenants, ...change.lieutenants } }) } as ReglageDuTour);
-
 /** Ce que le jeu déclare à l'ouverture de sa partie. */
 export const contenuDuJeu = <L extends Livre>({ id, composition, campagne, reglages, profils, auNiveau }: ProjetDeCampagne<L>): ContenuDUnJeu<L> => ({
-  id, composition, campagnes: [campagne], scenarios: [],
+  id, composition, campagnes: [campagne], scenarios: [], cadence: reglages.cadence,
   tailleDuGroupe: reglages.tailleDuGroupe, formatDuContenu: null, offreLesPretires: false,
   successionDuPatron: reglages.successeur ? { skill: reglages.successeur } : null,
   richesseDeDepartDeCompagnie: reglages.richesseDeDepart, profilsDeCompagnie: profils, reglageDuTour: reglages.tour,
   niveaux: Object.fromEntries(reglages.niveaux.map(({ id: niveau, rivaux, tour, richesseDeDepart }) => [niveau, {
     ...(rivaux && { profilsDeCompagnie: { ...profils, ...auNiveau(rivaux) } }),
-    ...(tour && { reglageDuTour: tourAuNiveau(reglages.tour, tour) }),
+    ...(tour && { tour }),
     ...(richesseDeDepart && { richesseDeDepartDeCompagnie: richesseDeDepart }),
   }])),
 });
@@ -99,18 +96,29 @@ function quartierDe({ worldMap: carte }: DocumentDuPaquet, faction: string): Lie
   return garanti(carte.places.find((p) => p.id === porte), porte, 'quartier de la route');
 }
 
-/** Le paquet de la semaine 0 de `faction` : le lieu de départ de la carte, où attend la bande, son quartier, que tient l'adversaire des réglages, et la route de l'un à l'autre. */
-function paquetDeLaSemaineZero<L extends Livre>({ id, document, reglages: { semaineZero: { adversaire: { label, profil, faction: tenant } } } }: ProjetDeCampagne<L>, faction: string) {
+/** Où part l'adversaire, à `ecart` cases du départ de la scène `scene` : la case praticable en vue de ce départ, qui en a le plus d'autres autour d'elle. PUR. */
+function entreeEnVue(scene: Scene, ecart: number, cat: Catalogue): { x: number; y: number } {
+  const depart = garanti(startOf(scene), scene.id, 'départ du groupe'), debout = tientDebout(scene, depart, new Set(), cat);
+  const enVue = (p: { x: number; y: number }) => debout(p.x, p.y) && !lineOfSightCover(scene, depart, p, [], undefined, cat).blocked;
+  const candidates = casesDuRect(rectJouable(scene)).filter((p) => chebyshev(p, depart) === ecart && enVue(p));
+  return garanti(maxBy(candidates, ({ x, y }) => casesDuRect({ x: x - 1, y: y - 1, w: 3, h: 3 }).filter(enVue).length)?.item, scene.id, `case en vue à ${ecart} cases du départ`);
+}
+
+/** Le paquet de la semaine 0 de `faction` : le lieu de départ de la carte, où attend la bande, son quartier, que tient l'adversaire des réglages, parti en vue (`entreeEnVue`), et la route de l'un à l'autre. */
+function paquetDeLaSemaineZero<L extends Livre>({ id, document, campagne, composition, reglages: { semaineZero: { ecart, adversaire: { label, profil, faction: tenant } } } }: ProjetDeCampagne<L>, faction: string) {
   const { worldMap: carte, scenes, narratif, ...identite } = document;
   const quartier = quartierDe(document, faction);
   const depart = garanti(carte.places.find((p) => p.id === carte.depart.id), carte.depart.id, 'départ de la carte');
   const bande = garanti(carte.places.flatMap((p) => p.compagnies ?? []).find((c) => c.profil === faction), faction, 'compagnie de la faction');
   const { tenant: _tenant, services: _services, poi: _poi, ...nu } = quartier as LieuDuPaquet & Partial<Record<'tenant' | 'services' | 'poi', unknown>>;
   const [modele] = carte.routes;
+  const terrain = garanti(paquetDuJeu(campagne).scenes.find((s) => s.id === quartier.scene.id), quartier.scene.id, 'scène du quartier');
+  const { id: ancre } = garanti(terrain.encounters.find((e) => e.adversaire)?.adversaire, terrain.id, 'ancre de l’adversaire');
+  const entryPoints = { ...terrain.entryPoints, [ancre]: entreeEnVue(terrain, ecart, composerLeJeu(composition)) };
   return {
     ...identite, id: `${id}-semaine-0-${faction}`,
     narratif: Object.fromEntries(Object.entries(narratif).map(([cle, valeur]) => [cle, Array.isArray(valeur) ? [] : valeur])),
-    scenes: scenes.filter((s) => [depart.scene.id, quartier.scene.id, modele.ambush?.scene.id].includes(s.id)).map((s) => ({ ...s, triggers: [] })),
+    scenes: scenes.filter((s) => [depart.scene.id, quartier.scene.id, modele.ambush?.scene.id].includes(s.id)).map((s) => ({ ...s, ...(s.id === terrain.id && { entryPoints }), triggers: [] })),
     worldMap: {
       ...carte,
       regions: carte.regions.filter((r) => r.id === depart.region?.id || r.id === quartier.region?.id),
@@ -129,7 +137,8 @@ function prologueDuJeu<L extends Livre>(p: ProjetDeCampagne<L>, faction: string)
   const paquet = campagneDuPaquet(paquetDeLaSemaineZero(p, faction), `${p.id}-projet.json`, composerLeJeu(p.composition));
   const jeu: ContenuDUnJeu<L> = {
     ...contenuDuJeu(p), campagnes: [paquet], niveaux: undefined, tailleDuGroupe: semaineZero.pretes, successionDuPatron: null, richesseDeDepartDeCompagnie: semaineZero.richesse,
-    reglageDuTour: { ...tour, levees: undefined, lieutenants: undefined, evenementsDeBataille: undefined, scenarios: tour.scenarios!.filter((s) => s.id === semaineZero.scenario) },
+    cadence: semaineZero.cadence,
+    reglageDuTour: { ...tour, fondSelonLaCadence: undefined, levees: undefined, lieutenants: undefined, evenementsDeBataille: undefined, scenarios: tour.scenarios!.filter((s) => s.id === semaineZero.scenario) },
   };
   return {
     partie: partieDeCampagne(paquet, jeu, { ouverture: { date: ouvertureDuJeu(p).date - semaineDe(p), tour: 0 } }),

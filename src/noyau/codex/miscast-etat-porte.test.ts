@@ -40,8 +40,8 @@ describe('Codex — palier d’une rangée de miscast qui pose un État porté',
 describe('Codex — drapeaux d’une perte de Blessures (CRB 042 l.41, l.53)', () => {
   it('la perte dit qu’elle s’arrête à 0 Blessure, ou ouvre le Critique à 0 Blessure', () => {
     expect(rangee('perte-de-fixture')).toEqual([
-      { t: 'kv', k: 'Blessures', v: '2 (ignorant le Bonus d’Endurance), s’arrête à 0 Blessure' },
-      { t: 'kv', k: 'Blessures', v: '3, Critique à 0 Blessure' },
+      { t: 'kv', cle: 'codex.fiche.blessures', k: 'Blessures', v: '2 (ignorant le Bonus d’Endurance), s’arrête à 0 Blessure' },
+      { t: 'kv', cle: 'codex.fiche.blessures', k: 'Blessures', v: '3, Critique à 0 Blessure' },
     ]);
   });
 });

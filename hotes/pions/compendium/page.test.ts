@@ -57,6 +57,17 @@ describe('la page du Compendium jouée au clic (MyEdO/game#5004)', () => {
     expect(quitter()).toBe(true);
   }, 60_000);
 
+  it('la recherche suit la frappe sans quitter son champ', async () => {
+    const { page, $ } = ouvrir(false);
+    const champ = $('header input[type="search"]') as HTMLInputElement;
+    champ.focus();
+    champ.value = 'Embuscade';
+    champ.dispatchEvent(new Event('input', { bubbles: true }));
+    await new Promise((r) => setTimeout(r, 1000));
+    expect([$('.gs-au-sommaire h2')!.textContent, document.activeElement === $('header input[type="search"]')]).toEqual(['Résultats', true]);
+    expect(page.querySelector('.a-l-index')).toBeNull();
+  }, 60_000);
+
   it('un refus du dépôt se lit, l’atelier garde la saisie', async () => {
     const { page, $, ecrits, corriger } = ouvrir(true, 'le disque a changé');
     await corriger();

@@ -363,6 +363,7 @@ export const FILE_CONCEPTS = new Map([
   ['src/engine/tests.ts', 'Tests (jets de caractéristique)'],
   ['src/engine/testOppose.ts', 'Test opposé : le DR de chaque camp, le départage'],
   ['src/engine/probabilitesDeTest.ts', "Probabilités d'un Test, sans dé"],
+  ['src/engine/pieges.ts', "Les pièges qu’un combattant pose : les voir, les traverser, ce qu’ils font"],
   ['src/engine/paliersDeTest.ts', "Paliers d'issue d'un Test, Test étendu"],
   ['src/engine/tetesMultiples.ts', 'Créatures à plusieurs têtes'],
   ['src/engine/timeCost.ts', 'Coût en temps'],

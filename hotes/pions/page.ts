@@ -135,7 +135,7 @@ const GLOSSAIRE: Record<string, string> = {
 export const gloserLeLivre = gloserAvec(GLOSSAIRE);
 
 /** Pose le thème choisi, `theme` par défaut (`themeGarde`), les préférences que garde le stockage de la page (`chargerLesPreferences`) et les textures du kit
- *  (`poserLesTextures`), installe le temps de `vie` les survols de la page (`installerLesSurvols`), les tables du livre lues dans leur texte
+ *  (`poserLesTextures`), installe le temps de `vie` les survols de la page (`installerLesSurvols`, en scène hors du thème `bois`), les tables du livre lues dans leur texte
  *  (`tableDuLivre`), son signalement (`installerLeSignalement`) et ses listes à choisir (`installerLesListesAChoisir`) ; rend ce qui pose une vue rendue sous `racine` :
  *  ses abréviations du livre glosées (`gloserLeLivre`), ses lignes de liste
  *  pliées (`plierLesLignes`), ce qui ne défile qu'au besoin défilant s'il déborde (`defilerAuBesoin`), la ligne cochée de
@@ -146,7 +146,7 @@ export function installerLaPage(theme: ThemeDuKit = 'empire', vie = VIE_DE_LA_PA
   chargerLesPreferences(STOCKAGE_DE_LA_PAGE);
   poserLesTextures();
   document.body.insertAdjacentHTML('beforeend', DEGRADES_DES_FIGURINES);
-  installerLesSurvols({ table: tableDuLivre, vie });
+  installerLesSurvols({ table: tableDuLivre, dessins: theme === 'bois' ? undefined : dessinsSansPartie(), vie });
   installerLeSignalement(dessinsSansPartie());
   installerLesListesAChoisir();
   return (racine) => {
