@@ -56,6 +56,14 @@ it('le fichier enregistré se relit avec son message et ce que retient le fil de
   await vi.waitFor(() => expect($('.signalement [role="status"]')!.textContent).toContain('enregistré'));
 });
 
+it('un clic porté au document, sans pièce visée, ne lève rien', () => {
+  const levees: unknown[] = [], retenir = (e: ErrorEvent) => { levees.push(e.message); };
+  window.addEventListener('error', retenir);
+  document.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+  window.removeEventListener('error', retenir);
+  expect(levees).toEqual([]);
+});
+
 it('hébergée par claude.ai, la fenêtre ne propose que la copie, dont le texte se relit', async () => {
   $('[data-signalement="fermer"]')!.click();
   vi.stubGlobal('claude', { use: async () => null });
