@@ -16,6 +16,7 @@ import {
   avanceDeRupture,
   type CoureurSorti,
 } from '../engine/pursuit';
+import { nomDe } from '../engine/nom';
 import { adverseAuGroupe, bandeDe, campOf } from '../engine/relations';
 import { sousLesChamps } from '../engine/persistence';
 import type { Combatant } from '../engine/types';
@@ -31,6 +32,7 @@ import { confierLaSuite } from './effets/suites';
 import { plateauAQuitter, surUneIssue } from './combat/sortieDuCombat';
 import type { BattleState } from './etat';
 import type { Get, Set } from './flowTypes';
+import { cederAuxMurmures, entendLesMurmures, entendre } from './murmures';
 import { inBattleId } from './monde/combatants';
 import { corpsEnPlace, occupied, placesEnCercles } from './monde/combatGeometry';
 import { auContact, coteEntier, footprintTiles, rayonDuCorps } from './monde/footprint';
@@ -109,8 +111,11 @@ export const titreDeLaRegle = (id: 'fuite' | 'poursuite', cat: Catalogue) => dat
  *  LDB 15 l.88 ; CRB 032 l.79 */
 export function offrirLaPoursuite(get: Get, set: Set): boolean {
   const s = get();
-  const meneur = coureursDuCombat(s, 'adversaires')?.poursuivants.find((c) => jetSurfaced(s, c));
+  const tenus = coureursDuCombat(s, 'adversaires')?.poursuivants.filter((c) => jetSurfaced(s, c)) ?? [];
+  const tente = tenus.find((c) => entendLesMurmures(s, c));
+  const meneur = tente ?? tenus[0];
   if (!meneur) return false;
+  if (tente) entendre(tente);
   openSequence(get, set, {
     title: titreDeLaRegle('poursuite', s.catalogue), icon: 'voyage/a-pied', purpose: 'combat',
     steps: [garanti(choiceStep({
@@ -118,6 +123,7 @@ export function offrirLaPoursuite(get: Get, set: Set): boolean {
       options: [
         { key: 'poursuivre', label: t('opt.poursuite.poursuivre') },
         { key: 'laisserPartir', label: t('opt.poursuite.laisserPartir'), detail: t('opt.poursuite.laisserPartirDetail') },
+        ...(tente ? [{ key: 'murmures', label: t('opt.murmures.laisserFuir'), detail: t('opt.murmures.laisserFuirDetail', { nom: nomDe(tente) }) }] : []),
       ],
       defaultChoice: 'laisserPartir', stakeRule: { category: 'regles', id: 'poursuite' },
     }), 'poursuivre-les-fuyards', 'choix de la poursuite')],
@@ -259,12 +265,13 @@ export function passerLOccasion(get: Get, set: Set, c: Combatant | undefined): b
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
 export const TABLES = {
   appliers: {
-    poursuivreLesFuyards: (get, set, step) => {
+    poursuivreLesFuyards: (get, set, step, meneur) => {
       const { battle } = get();
       if (!battle) return;
       if (step.chosen === 'poursuivre') return void confierLaSuite(set, [{ verbe: 'poursuivreLesFuyards' }]);
       const partis = coureursDuCombat(get(), 'adversaires')?.proies ?? [];
       set({ battle: { ...battle, semes: [...(battle.semes ?? []), ...partis.map((c) => c.id)] } });
+      if (step.chosen === 'murmures' && meneur) return { applique: cederAuxMurmures(get, meneur) };
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
   clotures: { poursuivreLesFuyards: (get, set) => { poursuivreLesFuyards(get, set, 'adversaires'); }, reprendreLeCombat: (get, set, { verdict }) => reprendreLeCombat(get, set, verdict) },

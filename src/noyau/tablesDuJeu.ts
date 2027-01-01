@@ -65,6 +65,7 @@ import { TABLES as tourbillon } from './combat/tourbillon';
 import { TABLES as vortex } from './combat/vortex';
 import { TABLES as agonie } from './combat/agonie';
 import { TABLES as reponseAuCritique } from './combat/reponseAuCritique';
+import { TABLES as murmuresDuTir } from './combat/murmuresDuTir';
 import { TABLES as cibleAcquise } from './cibleAcquise';
 import { TABLES as hitModifiers } from './combat/hitModifiers';
 import { TABLES as combatFlow } from './combat/registre';
@@ -176,6 +177,7 @@ function assembler() {
   const appliers = disjointes('appliers',
     agonie.appliers,
     reponseAuCritique.appliers,
+    murmuresDuTir.appliers,
     testsDeScene.appliers,
     airVoyageFlow.appliers,
     pieceCoincee.appliers,

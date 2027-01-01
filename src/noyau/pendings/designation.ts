@@ -1,6 +1,7 @@
 import type { IdDeCompagnie } from '../designations';
 import type { FacesDeNaissance } from '../../engine/dice';
 import type { PorteurDeFiche } from '../../engine/statblock';
+import type { Weapon } from '../../engine/types';
 import type { Flow } from '../../data/schemas/defs-scenes/effets';
 import type { ChoixDeNaissance } from '../../engine/naissanceDuFamilier';
 import type { NaissanceEnCours } from './incantation';
@@ -40,6 +41,9 @@ export type SortGaranti = { casterId: string; targetId: string; spellId: string;
 
 /** L'engin que mène un Test de Conduite et ceux qu'il traverse, dans l'ordre de sa route. EW 18 l.37 */
 export interface EperonnageEnRoute { coqueId: string; corps: string[] }
+
+/** Le tir manqué que la voix offre à un des siens : son arme et son Test. LDB 19 l.102 */
+export interface TirManque { arme: Weapon; jet: number }
 
 /** Le décor qui surgit ailleurs, et les écarts en cases où il tient. VDM 51 l.165 */
 export interface ArriveeDuDecor { decorId: string; source: string; ecarts: [dx: number, dy: number][]; dx?: number }

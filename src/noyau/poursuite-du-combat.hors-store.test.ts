@@ -247,6 +247,27 @@ describe('mettre l’adversaire en fuite offre sa poursuite', () => {
     expect(banc.getState().battle).toMatchObject({ over: { groupe: 'victoire' }, semes: ennemis(banc).map((e) => e.id) });
   });
 
+  it('à un héros corrompu, la voix propose de les laisser s’échapper contre 1 Point de Corruption, une fois par jour (LDB 19 l.99-101)', () => {
+    const offerte = (corruption: number, catalogue = catalogueDuBanc(SANS_DEROUTE)) => {
+      const banc = rencontre(['h1', 'h2'], catalogue);
+      combattant(banc, 'h2').corruption = corruption;
+      mettreEnFuite(banc);
+      return banc;
+    };
+    const cles = (banc: Banc) => choixOffert(banc)?.options?.map((o) => o.key);
+    const banc = offerte(3);
+    expect([choixOffert(banc)?.actorId, cles(banc), cles(offerte(0))]).toEqual(['h2', ['poursuivre', 'laisserPartir', 'murmures'], ['poursuivre', 'laisserPartir']]);
+    expect(cles(offerte(3, catalogueDuBanc({ ...SANS_DEROUTE, 'sombres-murmures': false })))).toEqual(['poursuivre', 'laisserPartir']);
+    const [cede, tient] = ['murmures', 'laisserPartir'].map((choix) => {
+      const joue = offerte(3);
+      jouer(joue, [choix]);
+      expect(joue.getState().battle).toMatchObject({ over: { groupe: 'victoire' }, semes: ennemis(joue).map((e) => e.id) });
+      expect(combattant(joue, 'h2').premiersDuJour).toEqual(['sombres-murmures']);
+      return combattant(joue, 'h2').corruption!;
+    });
+    expect(tient - cede).toBe(1);
+  });
+
   it('la rencontre du tour garde ceux qui l’ont fuie, que son rapport rend au monde (MyEdO/game#7467)', () => {
     const banc = rencontre(['h1']);
     banc.setState({ tourDeCampagne: { numero: 1, trajets: {}, rencontres: [{ route: 'r', minute: 0, camps: [[], []], fait: 0 }] } } as never);

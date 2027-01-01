@@ -144,6 +144,31 @@
     }
   },
   {
+    "id": "sombres-murmures",
+    "type": "regles",
+    "label": "Sombres murmures",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "19",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "sombres-murmures",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 2,
+          "sum": "0df4c51808d05a5f"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 183,
+      "note": "LDB 19 l.99-105"
+    },
+    "maison": "Le livre laisse le MJ proposer la trahison quand il veut. Ici la voix parle d’elle-même aux trois occasions qu’il donne en exemple : un tir manqué, qui peut frapper un des siens à portée de l’arme comme le fait une Maladresse (LDB 14 l.30) ; un guet au camp, où l’on peut s’endormir ; des adversaires en fuite, qu’on peut laisser échapper. Elle ne parle qu’à un héros corrompu que tient un joueur, une fois par jour au plus."
+  },
+  {
     "id": "combat-deux-armes",
     "type": "regles",
     "label": "Combat à deux armes",

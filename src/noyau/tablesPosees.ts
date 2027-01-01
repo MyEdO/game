@@ -65,6 +65,7 @@ import type * as etalLotFlow from './etalLotFlow';
 import type * as combatManeuvers from './combatManeuvers';
 import type * as influenceAuCombat from './influenceAuCombat';
 import type * as coupsDAvantage from './combat/coupsDAvantage';
+import type * as murmuresDuTir from './combat/murmuresDuTir';
 import type * as testOppose from './combat/testOppose';
 import type * as protection from './combat/protection';
 import type * as clotureDeLaCascade from './combat/clotureDeLaCascade';
@@ -204,6 +205,7 @@ export type GenreDEtape =
   | (typeof combatManeuvers.GENRES_D_ETAPE)[number]
   | (typeof influenceAuCombat.GENRES_D_ETAPE)[number]
   | (typeof coupsDAvantage.GENRES_D_ETAPE)[number]
+  | (typeof murmuresDuTir.GENRES_D_ETAPE)[number]
   | (typeof testOppose.GENRES_D_ETAPE)[number]
   | (typeof protection.GENRES_D_ETAPE)[number]
   | (typeof combatArea.GENRES_D_ETAPE)[number]
