@@ -25,9 +25,11 @@ function droitePrise(champ: HTMLElement, scene: Element | null): number {
 export function basDegage(champ: HTMLElement, scene: Element | null): number {
   if (droiteCouverte(champ, scene)) return champ.clientHeight;
   const cadre = champ.getBoundingClientRect();
-  const rect = (s: string) => scene?.querySelector<HTMLElement>(s)?.getBoundingClientRect();
-  const main = rect(':is(.main, .attente-du-tour):has([data-piece="socle"], #jet)'), barre = rect(':is(.main, .attente-du-tour) :is([data-piece="socle"], #jet, .gs-fenetre > .gs-panneau)');
-  return champ.clientHeight - (main && main.top > cadre.top ? cadre.bottom - main.top : barre?.height ?? 0);
+  const mains = [...(scene?.querySelectorAll('.main, .attente-du-tour') ?? [])];
+  const rect = (piece: string) => mains.map((m) => m.querySelector(piece)).find((e) => e !== null);
+  const main = rect('[data-piece="socle"], #jet')?.closest(':is(.main, .attente-du-tour)')?.getBoundingClientRect(), barre = rect('[data-piece="socle"], #jet, .gs-fenetre > .gs-panneau')?.getBoundingClientRect();
+  const pose = main && main.top > cadre.top ? main : barre;
+  return pose?.height ? pose.top - cadre.top : champ.clientHeight;
 }
 
 /** La gauche du champ `champ` que l'ordre des tours couvre, quand il en tient la colonne. */
@@ -42,13 +44,18 @@ export interface Fenetre { champ: HTMLElement; cadre: HTMLElement; k: number; co
 interface Libre { gauche: number; droite: number; bas: number }
 /** Ce que la scène laisse voir du champ `champ` à cet instant ; rien d'un champ sans largeur. */
 export const libreDuChamp = (champ: HTMLElement, scene: Element | null): Libre => (champ.clientWidth ? { gauche: gaucheCouverte(champ, scene), droite: champ.clientWidth - droitePrise(champ, scene), bas: basDegage(champ, scene) } : { gauche: 0, droite: 0, bas: 0 });
-/** Où défile le champ pour montrer les pieds `pieds` au milieu de ce que la main en laisse voir : l'ensemble s'il y tient, à une demi-case de ses bords,
+/** L'emprise des pieds `pieds` tient-elle dans ce que la main laisse voir du champ, à une demi-case de ses bords ? */
+export function tientAuChamp({ k, libre: { gauche, droite, bas } }: Fenetre, pieds: readonly Point[]): boolean {
+  const { emprise: e } = ouvertureDuPlateau(pieds, { largeur: droite - gauche, hauteur: bas });
+  return (e.largeur - TW) * k <= droite - gauche && (e.hauteur - TH) * k <= bas;
+}
+/** Où défile le champ pour montrer les pieds `pieds` au milieu de ce que la main en laisse voir : l'ensemble s'il y tient (`tientAuChamp`),
  *  sinon les premiers ; `null` sans largeur. */
 export function defilementPour(f: Fenetre, pieds: readonly Point[]): { left: number; top: number } | null {
   const { champ, cadre, k, coin, libre: { gauche: couverte, droite, bas: hauteur } } = f, largeur = droite - couverte;
   if (!champ.clientWidth) return null;
   const { emprise: e } = ouvertureDuPlateau(pieds, { largeur, hauteur });
-  if (pieds.length > 1 && ((e.largeur - TW) * k > largeur || (e.hauteur - TH) * k > hauteur)) return defilementPour(f, pieds.slice(0, -1));
+  if (pieds.length > 1 && !tientAuChamp(f, pieds)) return defilementPour(f, pieds.slice(0, -1));
   return { left: cadre.offsetLeft + (e.x + e.largeur / 2 - coin.x) * k - couverte - largeur / 2, top: cadre.offsetTop + (e.y + e.hauteur / 2 - coin.y) * k - hauteur / 2 };
 }
 /** Où va la vue qui glisse, `null` quand elle est posée : un autre glissement la remplace. */
@@ -109,7 +116,8 @@ export function poserLeChampSousLOrdre(champ: HTMLElement, scene: Element | null
 
 /** Cadre le plateau `plateau` dans son cadre `cadrePlateau` au zoom `zoom` de son champ : à l'échelle de son ouverture
  *  dans le champ (`ouvertureDuPlateau`), fois le cran du joueur, et le champ défile jusqu'au milieu de l'emprise des
- *  pions, dans la part que la main (`basDegage`) et l'ordre (`gaucheCouverte`) laissent voir ; quand elle n'y tient pas, jusqu'au milieu de celle du groupe. */
+ *  pions, dans la part que la main (`basDegage`) et l'ordre (`gaucheCouverte`) laissent voir ; quand elle n'y tient pas, jusqu'au milieu de celle du groupe,
+ *  ou de ceux du groupe qui y tiennent autour de celui que le joueur place (`.en-main`), sinon du premier. */
 export function cadrerLePlateau(cadrePlateau: HTMLElement, { cadrage: { x, y }, recul }: SolDuCombat, zoom: ReturnType<typeof zoomDuChamp>, scene: Element | null): void {
   const champ = cadrePlateau.parentElement!, gauche = gaucheCouverte(champ, scene);
   const entier = { largeur: champ.clientWidth - gauche, hauteur: champ.clientHeight }, vu = { ...entier, hauteur: basDegage(champ, scene) }, bornes = { loin: recul.ouverture / ECHELLE_DES_FIGURINES, pres: PLUS_PRES };
@@ -117,7 +125,13 @@ export function cadrerLePlateau(cadrePlateau: HTMLElement, { cadrage: { x, y }, 
   const tous = ouvertureDuPlateau(pieds('.pion'), entier, bornes), groupe = pieds('.pion.camp-groupe');
   const k = zoom.cadrer(tous.k);
   const tient = tous.emprise.largeur * k <= vu.largeur && tous.emprise.hauteur * k <= vu.hauteur;
-  const { emprise } = tient || !groupe.length ? tous : ouvertureDuPlateau(groupe, vu, bornes);
+  const [centre] = [...pieds('.pion.camp-groupe.en-main'), ...groupe], ecart = ([px, py]: Point): number => Math.hypot(px - centre[0], py - centre[1]);
+  const proches = [...groupe].sort((a, b) => ecart(a) - ecart(b));
+  const reste = (n: number): ReturnType<typeof ouvertureDuPlateau> => {
+    const vue = ouvertureDuPlateau(proches.slice(0, n), vu, bornes);
+    return n > 1 && (vue.emprise.largeur * k > vu.largeur || vue.emprise.hauteur * k > vu.hauteur) ? reste(n - 1) : vue;
+  };
+  const { emprise } = tient || !groupe.length ? tous : reste(proches.length);
   champ.scrollLeft = cadrePlateau.offsetLeft + (emprise.x + emprise.largeur / 2 - x) * k - gauche - vu.largeur / 2;
   champ.scrollTop = cadrePlateau.offsetTop + (emprise.y + emprise.hauteur / 2 - y) * k - vu.hauteur / 2;
 }

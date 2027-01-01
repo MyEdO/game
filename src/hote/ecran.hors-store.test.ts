@@ -25,7 +25,7 @@ import { choiceStep, monoStep } from '../noyau/rollSeam';
 import { flowStakeRef } from '../data';
 import { estUneCle, t } from '../i18n';
 import { garanti } from '../lib/garanti';
-import type { Bouton, Entite } from './elements';
+import type { Bouton, Entite, Ligne } from './elements';
 import { catalogueDuBanc, ouvrirLeBanc } from '../noyau/banc.testkit';
 import { netDuTest } from '../noyau/contre-sort.testkit';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
@@ -269,12 +269,20 @@ describe('la fenêtre du Destin (`fenetre.corps`, `fenetre.gestes`)', () => {
     }
   });
 
-  it('avant les Dégâts, la fenêtre dit qui touche le héros et ce qu’il lui reste de Blessures (MyEdO/game#7976)', () => {
+  it('avant les Dégâts, la fenêtre dit qui touche le héros, ce que le coup lui prend et ce qu’il lui reste de Blessures (MyEdO/game#7976)', () => {
     const { partie } = ouvrirLaPartie(CATALOGUE, contenuDuCommun, nouvelEntete(CATALOGUE, 'dome', { graine: 7 }), () => {});
     try {
       const { combatants } = partie.etat().battle!;
       const [cible, assaillant] = (['heros', 'pnj'] as const).map((k) => combatants.find((c) => (c.camp === 'groupe') === (k === 'heros'))!);
-      const etat = { ...partie.etat(), pendingFateSave: { heroId: cible.id, source: 'avantLesDegats', touche: { mode: 'melee' }, cause: { genre: 'coup', assaillantId: assaillant.id } } } as unknown as Jeu;
+      const frappe = (woundsLost: number, mode: 'melee' | 'manoeuvre' = 'melee') => ({ ...partie.etat(), pendingFateSave: {
+        heroId: cible.id, source: 'avantLesDegats', touche: { mode, weapon: assaillant.weapons![0], res: { hit: true, attackRoll: 21, attackTarget: 50, location: 'corps', woundsLost } },
+        cause: { genre: 'coup', assaillantId: assaillant.id },
+      } }) as unknown as Jeu;
+      const etat = frappe(1);
+      const coute = (s: Jeu) => destinEnJeu(s, 'destin').find((e): e is Ligne => e.type === 'ligne')!.detail;
+      expect(coute(etat)).toBe(`−1 Blessure · il en reste ${cible.wounds.current - 1}`);
+      expect(coute(frappe(cible.wounds.current + 20)), 'sous zéro, le coup laisse aussi une Blessure critique').toBe(`−${cible.wounds.current + 20} Blessures · à terre · Blessure critique`);
+      expect(coute(frappe(1, 'manoeuvre')), 'une manœuvre n’a pas encore jeté ses Dégâts').toBe('Sans sacrifice, l’attaque porte.');
       expect(destinEnJeu(etat, 'destin')).toMatchObject([
         { id: 'destin/enjeu', texte: t('ecran.destin.avantLesDegats.melee', { assaillant: garanti(nomEnVue(etat, assaillant.id), assaillant.id, 'nom'), cible: garanti(nomEnVue(etat, cible.id), cible.id, 'nom') }) },
         { id: 'destin/blessures', valeur: `${cible.wounds.current} / ${cible.wounds.max}` },

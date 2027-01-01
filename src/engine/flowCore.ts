@@ -176,6 +176,13 @@ function verdictDeLaFaction(cond: Condition, ctx: ConditionCtx): boolean | undef
 /** L'accès `acces` est-il fermé à la faction du groupe, quoi qu'elle fasse ? PUR. MyEdO/game#7875 */
 export const fermeALaFaction = ({ when }: Pick<Offre, 'when'>, ctx: ConditionCtx): boolean => when !== undefined && verdictDeLaFaction(when, ctx) === false;
 
+/** La condition `cond` demande-t-elle une faction au groupe ? Une faction qu'elle écarte n'en demande aucune. */
+const demandeUneFaction = (cond: Condition): boolean =>
+  (cond.kind === 'all' || cond.kind === 'any' ? cond.of.some(demandeUneFaction) : cond.kind === 'factionDuGroupe');
+
+/** L'accès `acces` est-il propre à des factions ? PUR. MyEdO/game#7875 */
+export const propreAUneFaction = ({ when }: Pick<Offre, 'when'>): boolean => when !== undefined && demandeUneFaction(when);
+
 /** Construit le contexte d'évaluation depuis l'état de jeu (drapeaux/horloge/groupe/bourse) — source
  *  UNIQUE pour que tous les sites (triggers, `si`, choix de dialogue) lisent le MÊME état. */
 export function conditionCtx(s: { flags: Record<string, boolean>; gameTime: number; party?: ConditionCtx['party']; money?: Purse; etats?: Record<string, string>; activites?: Readonly<Record<string, number>>; devoirs?: Readonly<Record<string, true>> }): ConditionCtx {

@@ -30,6 +30,7 @@ export const verbe = {
   'verbe.reglerLaLampe': 'Régler les obturateurs d’une lampe',
   'verbe.reveillerLaRune': 'Réveiller une rune',
   'verbe.poserLeCombattant': 'Placer',
+  'verbe.poserUnPiege': 'Poser un piège',
   'verbe.depenserLaDetermination': 'Détermination',
   'verbe.ouvrirLeMedecin': 'Soigner',
   'verbe.cascadeTirage.lancer': 'Lancer le dé',

@@ -20,6 +20,7 @@ import type { JeuLu } from './fluxDeJet/contrat';
 import type { VerdictDuJet } from '../engine/paliersDeTest';
 import type { FermeturesDuJet } from './fluxDeJet/fermetures';
 import { declarationDuReglageNomme, estFluxRegle, type ReglageDuJet } from './reglagesDuJet';
+import { sortesAPoser } from './pieges';
 
 /** Ce qui ferme chaque verbe du cycle du flux `flux` sur le slot `pid` (`null` : ouvert) ; sans `pid`, un flux à
  *  plusieurs jets se juge en fenêtre. */
@@ -56,6 +57,7 @@ const FERMETURES_DES_VERBES: Partial<Record<string, FermeturesPropres>> = {
   debutDuRound: (s) => ({
     cliquerLaCase: s.preemptAiming ? null : 'nonOffert',
     poserLeCombattant: combattantsAPlacer(s).length ? null : 'nonOffert',
+    poserUnPiege: sortesAPoser(s).length ? null : 'nonOffert',
   }),
 } satisfies Partial<Record<CleDeRegistre, FermeturesPropres>>;
 

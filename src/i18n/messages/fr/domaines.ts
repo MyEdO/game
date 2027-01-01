@@ -10,7 +10,7 @@ type PrefixesDuDomaine = {
   tour: 'tour';
   crea: 'crea';
   jets: 'flow' | 'difficulty' | 'roll' | 'jet' | 'fenetre' | 'distance' | 'etendu' | 'valeur' | 'reglage' | 'opt' | 'seuil' | 'choix' | 'offre' | 'chance' | 'ligne' | 'instructionDestinee' | 'sansObjet' | 'absent' | 'casc' | 'cascade' | 'integrite' | 'sk' | 'consigne';
-  combat: 'prevision' | 'critique' | 'effet' | 'defense' | 'touche' | 'cf' | 'attaque' | 'turn' | 'souffle' | 'manv' | 'fx' | 'cs' | 'cible' | 'declaration' | 'hitloc' | 'fall' | 'formation' | 'vision' | 'if' | 'elan' | 'suff' | 'structCrit' | 'mbf' | 'sequence' | 'deroute' | 'ammo' | 'ws' | 'acost' | 'pastille' | 'pursuit' | 'eperonnage' | 'piece';
+  combat: 'prevision' | 'critique' | 'effet' | 'defense' | 'touche' | 'cf' | 'attaque' | 'turn' | 'souffle' | 'manv' | 'fx' | 'cs' | 'cible' | 'declaration' | 'hitloc' | 'fall' | 'formation' | 'vision' | 'if' | 'elan' | 'suff' | 'structCrit' | 'mbf' | 'sequence' | 'deroute' | 'ammo' | 'ws' | 'acost' | 'pastille' | 'piege' | 'pursuit' | 'eperonnage' | 'piece';
   magie: 'contreSort' | 'sort' | 'incantation' | 'focalisation' | 'rune' | 'spellFmt' | 'summon' | 'infraction' | 'fiasco';
   voyage: 'fleuve' | 'air' | 'trm' | 'tf' | 'wm' | 'recap' | 'prov' | 'exp' | 'chasse' | 'recolte' | 'mt' | 'ecrasement' | 'carte' | 'bete' | 'attelage';
   mer: 'sv' | 'vs' | 'crew' | 'shipCrit' | 'bord' | 'wreck' | 'port' | 'pont' | 'tp' | 'grappins' | 'plongee';

@@ -1,23 +1,28 @@
 /* Le choix du niveau (`niveauDeScene.ts`, MyEdO/game#5215), aux pièces de `piecesDeScene.css`. */
 .gs-ecran.gs-niveaux { grid-template-rows: auto minmax(0, 1fr) auto; background: rgba(var(--gs-fond), .72); }
 .gs-choix-du-niveau { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(26 * var(--u)); align-content: center; min-height: 0; overflow: auto; scrollbar-width: thin; padding: calc(8 * var(--u)); }
-.gs-chrome .gs-niveau { box-sizing: border-box; display: grid; grid-template-rows: auto auto minmax(0, 1fr); justify-items: start; padding: 0 calc(24 * var(--u)) calc(24 * var(--u)); background: rgb(var(--gs-fond)); border: calc(3 * var(--u)) solid var(--gs-rond); }
-.gs-niveau > .gs-gravure { position: relative; inset: auto; z-index: 0; justify-self: stretch; height: calc(236 * var(--u)); margin: 0 calc(-24 * var(--u)) calc(14 * var(--u)); animation: none; }
+.gs-chrome .gs-niveau { box-sizing: border-box; display: grid; grid-template-rows: auto auto minmax(0, 1fr); justify-items: center; padding: calc(12 * var(--u)) 0; text-shadow: 0 1px 8px rgb(var(--gs-contour)); }
+.gs-niveau > .gs-gravure { position: relative; inset: auto; z-index: 0; box-sizing: border-box; width: calc(330 * var(--u)); height: calc(330 * var(--u)); margin-bottom: calc(18 * var(--u)); overflow: hidden; border: max(4px, calc(8 * var(--u))) solid transparent; border-radius: 50%; background: var(--gs-medaillon); animation: none; filter: brightness(.7); transition: filter .2s; }
+.gs-niveau > .gs-gravure > svg { border-radius: 50%; }
 .gs-niveau > b { font: 500 calc(46 * var(--u))/1.05 "Grenze Gotisch", serif; }
-.gs-niveau > .gs-puces { flex-direction: column; align-items: flex-start; margin-top: calc(14 * var(--u)); }
-.gs-chrome .gs-niveau > .gs-puces > * { font-size: max(15px, calc(21 * var(--u))); }
-.gs-chrome .gs-niveau:hover { border-color: var(--gs-or); }
-.gs-chrome .gs-niveau[aria-pressed="true"] { border-color: var(--gs-precieux); box-shadow: 0 0 calc(40 * var(--u)) calc(-6 * var(--u)) var(--gs-precieux); }
+.gs-niveau > .gs-puces { flex-direction: column; align-items: center; margin-top: calc(14 * var(--u)); }
+.gs-niveau > .gs-puces > ::before { content: none; }
+.gs-chrome .gs-niveau > .gs-puces > * { white-space: normal; text-wrap: balance; font-size: max(15px, calc(21 * var(--u))); }
+.gs-niveau:hover > .gs-gravure { filter: none; }
+.gs-niveau[aria-pressed="true"] > .gs-gravure { filter: drop-shadow(0 0 calc(4 * var(--u)) var(--gs-or-vif)) drop-shadow(0 0 calc(24 * var(--u)) var(--gs-lueur)); }
+.gs-niveau[aria-pressed="true"] > b { color: var(--gs-or-vif); }
 .gs-pied-du-niveau { display: flex; justify-content: flex-end; align-items: center; gap: calc(26 * var(--u)); }
 .gs-pied-du-niveau > .gs-parole { flex: 1; max-width: calc(900 * var(--u)); }
 .gs-chrome .gs-pied-du-niveau > .gs-appel { flex: none; width: auto; min-width: calc(420 * var(--u)); margin-left: auto; }
 @media (max-width: 899px) and (orientation: portrait) {
   .gs-choix-du-niveau { grid-template-columns: none; align-content: start; }
-  .gs-chrome .gs-niveau { grid-template: auto 1fr / calc(150 * var(--u)) minmax(0, 1fr); column-gap: calc(18 * var(--u)); padding: 0 calc(16 * var(--u)) 0 0; }
-  .gs-niveau > .gs-gravure { grid-row: 1 / -1; height: auto; margin: 0; align-self: stretch; }
+  .gs-chrome .gs-niveau { grid-template: auto 1fr / calc(190 * var(--u)) minmax(0, 1fr); justify-items: start; column-gap: calc(24 * var(--u)); padding: 0 calc(8 * var(--u)); text-align: left; }
+  .gs-niveau > .gs-gravure { grid-row: 1 / -1; width: calc(190 * var(--u)); height: calc(190 * var(--u)); margin: 0; align-self: center; }
+  .gs-niveau > .gs-puces { align-items: flex-start; }
   .gs-niveau > b { margin-top: calc(12 * var(--u)); }
   .gs-niveau > .gs-puces { padding-bottom: calc(12 * var(--u)); }
-  .gs-chrome .gs-niveau > .gs-puces > * { padding: 1px 8px 2px; font-size: 14px; }
+  .gs-niveau > .gs-puces > ::before { content: none; }
+.gs-chrome .gs-niveau > .gs-puces > * { padding: 1px 0 2px; font-size: 13px; }
   .gs-choix-du-niveau { gap: calc(14 * var(--u)); }
   .gs-chrome .gs-pied-du-niveau .gs-parole { padding: 10px 12px; }
   .gs-chrome .gs-pied-du-niveau .gs-parole > p { font-size: 15px; }

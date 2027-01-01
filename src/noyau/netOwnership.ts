@@ -293,9 +293,14 @@ export const JET_FIGE = {
   }),
 };
 
-function cadenceDeTable(s: Pick<Jeu, 'net' | 'cadenceHote'>) {
+export function cadenceDeTable(s: Pick<Jeu, 'net' | 'cadenceHote'>) {
   return detientLAutoriteDuJeu(s) ? cadence() : (s.cadenceHote ?? CADENCE_DEFAULT);
 }
+
+/** Le jeu `s` joue-t-il ses jets de fond sans fenêtre : l'entretien (`ReglageDuTour.entretienDOffice`) ou le repérage (`reperageDOffice`), que Manuel redemande quand ils
+ *  suivent la cadence (`fondSelonLaCadence`) ? PUR. MyEdO/game#7875 */
+export const fondDOffice = (s: Pick<Jeu, 'net' | 'cadenceHote' | 'reglageDuTour'>, fond: 'entretienDOffice' | 'reperageDOffice'): boolean =>
+  !!s.reglageDuTour?.[fond] && !(s.reglageDuTour.fondSelonLaCadence && cadenceDeTable(s) === 'manuel');
 
 export function detientLAutoriteDuJeu(s: Pick<Jeu, 'net'>): boolean {
   return s.net.mode !== 'invite';
@@ -806,6 +811,7 @@ export const ROUTES: ReadonlyMap<string, Route> = buildRoutes(
     ['reglerLaLampe', PAR_PORTEUR_DE_L_OBJET],
     ['reveillerLaRune', PAR_ARG0],
     ['poserLeCombattant', PAR_ARG0],
+    ['poserUnPiege', PAR_ARG0],
     // Ce que possède un héros (#5287) : sa progression, son historique, ses faveurs et ses panoplies (le héros, 1ᵉʳ
     // argument), ses objets (leur porteur ; le donneur transmet) et ses possessions (leur propriétaire, `siegeDe` ;
     // l'embarquée décide de son embarquement, et la bête de son attelage, dont l'hôte ou le véhicule, 2ᵉ argument, est aussi le sujet), au siège de son propriétaire.

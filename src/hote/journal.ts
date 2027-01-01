@@ -331,7 +331,7 @@ function texteDuGeste(acteur: Designe | null, g: GesteJoue): string {
     case 'accepterLOffre': return g.lieu
       ? t('journal.geste.accepterLOffre.lieu', { name, offre: g.offre, lieu: g.lieu })
       : t('journal.geste.accepterLOffre', { name, offre: g.offre });
-    case 'sAsseoir': case 'seLever': case 'fouiller': case 'monterLaTente': case 'seMenager': case 'continuerAPied': case 'reprendreLaSelle': case 'repasserAuPas': case 'refuserLeTribut': case 'abandonnerLaManche': case 'effacerUneChouette': case 'refuserLeMarche': case 'renierLeMarche':
+    case 'sAsseoir': case 'seLever': case 'fouiller': case 'neRepererAucunPiege': case 'monterLaTente': case 'seMenager': case 'continuerAPied': case 'reprendreLaSelle': case 'repasserAuPas': case 'refuserLeTribut': case 'abandonnerLaManche': case 'effacerUneChouette': case 'refuserLeMarche': case 'renierLeMarche':
       return t(`journal.geste.${g.verbe}`, { name });
     case 'prendreLeNavire': case 'laisserLeNavire': case 'perdreLeNavire': return t(`journal.geste.${g.verbe}`, { name, navire: g.navire.nom });
     case 'armerLePoste': return t('journal.geste.armerLePoste', { name, piece: g.piece, navire: g.navire.nom });
@@ -339,6 +339,7 @@ function texteDuGeste(acteur: Designe | null, g: GesteJoue): string {
     case 'fouillerLeLieu': return g.trouves.length
       ? t('journal.geste.fouillerLeLieu', { name, lieu: enPhrase(g.lieu.nom), objets: listeEt(g.trouves.map((o) => o.nom)) })
       : t('journal.geste.fouillerLeLieu.rien', { name, lieu: enPhrase(g.lieu.nom) });
+    case 'repererLePiege': case 'declencherLePiege': case 'desarmerLePiege': return t(`journal.geste.${g.verbe}`, { name, piege: enPhrase(g.piege) });
     case 'puiser': return t('journal.geste.puiser', { name, objet: g.objet.nom });
     case 'emmener': case 'delivrer': case 'attacher': return t(`journal.geste.${g.verbe}`, { name, qui: g.qui.nom });
     case 'troquer': return t('journal.geste.troquer', { name, objet: g.objet.nom, contre: listeEt(g.contre.map((o) => o.nom)) });
@@ -785,7 +786,7 @@ function texteDuFait(f: FaitApplique, name: string, lot?: SourceDuFait): string 
     case 'avantage':
       if (f.valeur < 0) return f.total === 0 ? libelleDeLUnite('faitToutPerdu', { name }, f.unite) : libelleDeLUnite('faitPerdu', { name, n: -f.valeur, s: pluriel(-f.valeur), total: f.total }, f.unite);
       return f.complete ? libelleDeLUnite('faitComplete', { name, n: f.total }, f.unite) : libelleDeLUnite('faitGain', { name, n: f.valeur, s: pluriel(f.valeur) }, f.unite);
-    case 'etat': return texteDEtat(f, name, source);
+    case 'etat': return texteDEtat(f, name, lot?.entite?.kind === 'etat' && lot.entite.id === f.id ? undefined : source);
     case 'corruption':
       if ('contre' in f) return t('journal.corruption.ecartee', { name });
       return f.valeur <= 0

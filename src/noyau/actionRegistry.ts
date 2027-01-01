@@ -26,7 +26,9 @@ import { entityPickables } from './effets/butin';
 import { auContact } from './monde/footprint';
 import { effectSourcesOf } from './triggeredEffects';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
-import { currentTargetingMode } from './targetingModes';
+import {
+  currentTargetingMode,
+} from './targetingModes';
 import { armeTientUnPion, isOutOfAction } from '../engine/poseDesEtats';
 import { compatibleAmmo } from '../engine/items/munitions';
 import { nomDeLaPanoplie } from './libelles';

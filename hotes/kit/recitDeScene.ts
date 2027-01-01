@@ -27,7 +27,7 @@ const preneur = (p: PreneurEnScene, seul: boolean, d: DessinsDeLHote): string =>
 
 /** À qui va le lot : chacun de ceux qui le reçoivent, sa charge avant et après ; ce qui reste sur place. */
 const sort = ({ preneurs, laisses, nombre }: LotEnScene): string => [
-  ...preneurs.filter((p) => p.nombre > 0).map(({ nom, charge: { avant, apres, max } }) => `<b>${esc(nom)}</b> · <span class="gs-charge">${MOTS.charge} ${avant} → ${apres} / ${max}</span>`),
+  ...preneurs.filter((p) => p.nombre > 0).map(({ nom, charge: { avant, apres, max } }) => `<b>${esc(nom)}</b> · <span class="gs-charge${apres > max ? ' gs-laisse' : ''}">${MOTS.charge} ${avant} → ${apres} / ${max}</span>`),
   ...(laisses ? [`<span class="gs-laisse">${laisses < nombre ? `${laisses} ` : ''}${laisses > 1 ? MOTS.nombreux : MOTS.reste}</span>`] : []),
 ].map((x) => `<small>${x}</small>`).join('');
 

@@ -32,6 +32,7 @@ import {
   type De,
   type Jeteur,
 } from './tests';
+import { issuesDistinctes, partDesPaires, type IssuePesee } from './probabilitesDeTest';
 import { resolveOpposed, type OpposedResult, opposedReasons } from './testOppose';
 import { jeterDOffice } from './relanceTenue';
 import {
@@ -450,16 +451,51 @@ function drDeLaDefense(
   ];
 }
 
+/** Ce que le départage d'un coup lit de l'échange, hors des jets : qui se défend (`jeteur`), comment et de quoi. */
+export interface DefenseDuDepartage { jeteur: Combatant; mode: DefenseMode; parryWeapon: Weapon | undefined; bouclierDuBinome: Weapon | undefined }
+
+/** Le jet `atk` d'un coup et sa ligne, les DR de l'échange comptés (`drDeLAttaque`). */
+const attaqueComptee = (attacker: Combatant, defender: Combatant, weapon: Weapon, atk: TestResult, atkBd: RollBreakdown, cat: Catalogue) =>
+  avecLesDR(atk, atkBd, drDeLAttaque(attacker, defender, weapon, atkBd.success, cat), cat);
+
+/** Le jet `def` qui s'oppose à un coup et sa ligne, les DR de l'échange comptés (`drDeLaDefense`). */
+const defenseComptee = (attacker: Combatant, defender: Combatant, weapon: Weapon, d: DefenseDuDepartage, def: TestResult, defBd: RollBreakdown, cat: Catalogue) =>
+  avecLesDR(def, defBd, drDeLaDefense({ attacker, defender, weapon, ...d }, defBd.success, cat), cat);
+
 /** Le départage du Test opposé d'un coup, et la ligne de chaque camp au DR qui le décide. LDB 12 l.160 */
 function departagerLeCoup(
   attacker: Combatant, defender: Combatant, weapon: Weapon,
-  { atk, atkBd, def, defBd, jeteur, mode, parryWeapon, bouclierDuBinome }: { atk: TestResult; atkBd: RollBreakdown; def: TestResult; defBd: RollBreakdown; jeteur: Combatant; mode: DefenseMode; parryWeapon: Weapon | undefined; bouclierDuBinome: Weapon | undefined },
+  { atk, atkBd, def, defBd, ...d }: { atk: TestResult; atkBd: RollBreakdown; def: TestResult; defBd: RollBreakdown } & DefenseDuDepartage,
   cat: Catalogue,
 ): { opp: OpposedResult; atkLine: RollBreakdown; defLine: RollBreakdown } {
-  const [[attaque, atkLine], [defense, defLine]] = emporterLeResultatChoisi(
-    avecLesDR(atk, atkBd, drDeLAttaque(attacker, defender, weapon, atkBd.success, cat), cat),
-    avecLesDR(def, defBd, drDeLaDefense({ attacker, defender, jeteur, weapon, mode, parryWeapon, bouclierDuBinome }, defBd.success, cat), cat), cat);
+  return opposerLesCamps(attaqueComptee(attacker, defender, weapon, atk, atkBd, cat), defenseComptee(attacker, defender, weapon, d, def, defBd, cat), cat);
+}
+
+/** Le Test opposé de deux camps déjà comptés (`attaqueComptee`, `defenseComptee`). LDB 12 l.160 ; LDB 17 l.68 */
+function opposerLesCamps(a: ReturnType<typeof attaqueComptee>, d: ReturnType<typeof defenseComptee>, cat: Catalogue): { opp: OpposedResult; atkLine: RollBreakdown; defLine: RollBreakdown } {
+  const [[attaque, atkLine], [defense, defLine]] = emporterLeResultatChoisi(a, d, cat);
   return { opp: resolveOpposed(attaque, defense, getTestPolicy(cat)), atkLine, defLine };
+}
+
+/** Un camp d'un coup avant le départage : les issues de son jet, et les DR qu'il compte après son dé. */
+export interface CampDuCoup { readonly issues: readonly IssuePesee[]; readonly modsDR?: readonly LigneDeDR[] }
+
+/** La part (0 à 1) des dés où le coup `attaque` de `attacker` contre `defense` est emporté par chaque camp, sur toutes les paires
+ *  de dés et par le départage même du coup (`opposerLesCamps`). LDB 12 l.160 ; CRB 024 l.50-63, l.81-83 */
+export function chancesDuCoupOppose(
+  attacker: Combatant, defender: Combatant, weapon: Weapon, attaque: CampDuCoup, defense: CampDuCoup & DefenseDuDepartage, cat: Catalogue,
+): { attaquant: number; defenseur: number } {
+  const ligneDe = (t: TestResult, modsDR: readonly LigneDeDR[] | undefined): RollBreakdown =>
+    bd('', 0, t, { mods: [], difficulty: 'intermediaire', circCombined: 0, ...(modsDR?.length ? { modsDR: [...modsDR] } : {}) }, cat);
+  const camp = ({ issues, modsDR }: CampDuCoup, arme: Weapon | undefined, jeteur: Combatant, compter: (t: TestResult, ligne: RollBreakdown) => ReturnType<typeof attaqueComptee>) =>
+    issuesDistinctes(issues.map(({ jet, paires }) => {
+      const compte = compter(...sansEchecDeLArme(arme, jeteur, jet, ligneDe(jet, modsDR), cat));
+      return { jet: compte[0], paires, compte };
+    }));
+  const a = camp(attaque, weapon.type === 'melee' ? weapon : undefined, attacker, (t, l) => attaqueComptee(attacker, defender, weapon, t, l, cat));
+  const d = camp(defense, defense.mode === 'parade' ? defense.parryWeapon : undefined, defense.jeteur, (t, l) => defenseComptee(attacker, defender, weapon, defense, t, l, cat));
+  const part = (camp: 'attaquant' | 'defenseur') => partDesPaires(a, d, (x, y) => opposerLesCamps(x.compte, y.compte, cat).opp.winner === camp);
+  return { attaquant: part('attaquant'), defenseur: part('defenseur') };
 }
 
 /** Le jet d'attaque de l'échange `res` rejoué sans la ligne `ligne` (`rejeuSansLaLigne`), s'il touche alors `defender`, sa

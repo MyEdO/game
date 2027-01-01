@@ -6,16 +6,16 @@ import type { ZonesDeLEcran } from '../../src/hote/ecran/zones';
 import type { Bouton, Choix, Element, Entite, Formulaire, Puce } from '../../src/hote/elements';
 import { horsDeLaPartie } from './accueilDeScene';
 import { designe, gesteDuBouton, saisieALaPlace, type DessinsDeLHote } from './elements';
-import { aLaSuite, saisieDeScene } from './elementsDeScene';
-import { esc } from './kit';
+import { aLaSuite, choseDe, estDuProfil, profilDeScene, saisieDeScene } from './elementsDeScene';
+import { apercuDe, esc } from './kit';
 import { prose, type LecteurDeTable } from './pages';
 import {
-  appelDeScene, gesteDuBoutonDeScene, ligneDeScene, outilsDeScene, pageDeScene, panneauDeScene, pucesDeScene, rechercheDeScene, type GesteDeScene, type PuceDeScene,
+  appelDeScene, chosesDeScene, chosesLuesDeScene, gesteDuBoutonDeScene, ligneDeScene, outilsDeScene, pageDeScene, panneauDeScene, pucesDeScene, rechercheDeScene, type ChoseDeScene, type GesteDeScene, type PuceDeScene, type Regardee,
 } from './piecesDeScene';
 import { pluriel } from './textes';
 
 const MOTS = {
-  titre: 'Compendium', index: 'Index', resultats: 'Résultats', atelier: 'Atelier', replier: 'moins',
+  titre: 'Compendium', index: 'Index', resultats: 'Résultats', introuvable: 'Aucune entrée à ce nom', atelier: 'Atelier', replier: 'moins',
   rien: 'Choisissez une entrée de la liste.', absents: 'Ce que l’entrée ne porte pas', designee: 'Ces entrées la désignent : « Supprimer » est fermé',
 };
 
@@ -53,31 +53,33 @@ export function proseARenvois(texte: string, liens: readonly { texte: string; at
   });
 }
 
-/** Les éléments `els` de la fiche : ses puces en faits, un bouton `meta/` parmi eux en renvoi ; une ligne en paragraphe, sous elle quand elle porte
- *  un détail ; les autres boutons de suite en liste de renvois, leur `detail` au bout. */
-function corpsDeLEntree(els: readonly Element[]): string {
-  const blocs: string[] = [];
-  let faits: string[] = [], liens: string[] = [];
-  const clore = () => {
-    if (faits.length) blocs.push(`<dl class="gs-faits">${faits.join('')}</dl>`);
-    if (liens.length) blocs.push(`<ul class="gs-renvois">${liens.join('')}</ul>`);
-    faits = [];
-    liens = [];
-  };
-  const fait = (nom: string | undefined, valeur: string) => `<div>${nom ? `<dt>${esc(nom)}</dt>` : ''}${valeur ? `<dd>${valeur}</dd>` : ''}</div>`;
+/** Un fait de la fiche à son dessin ; celui qui désigne une entrée y mène. */
+const faitDe = (e: Puce | Bouton): ChoseDeScene => (e.type === 'puce' ? choseDe(e)
+  : { dessin: e.icone, nom: e.couple?.rubrique ?? e.libelle, valeur: e.couple?.valeur, attrs: gesteDuBouton(e), apercu: apercuDe(e.apercu) });
+/** Les entrées `bs` où la fiche mène : à leurs dessins quand toutes en ont un, sinon en liste de renvois ; leur `detail` au bout. */
+const menantA = (bs: readonly Bouton[], d: DessinsDeLHote): string => (bs.every((b) => b.icone)
+  ? chosesDeScene(bs.map((b) => ({ dessin: b.icone, nom: b.libelle, mot: b.detail ?? undefined, attrs: gesteDuBouton(b), apercu: apercuDe(b.apercu) })), d)
+  : `<ul class="gs-renvois">${bs.map((b) => `<li>${renvoi(b.libelle, gesteDuBouton(b))}${b.detail ? ` <em>${esc(b.detail)}</em>` : ''}</li>`).join('')}</ul>`);
+
+/** Les éléments `els` de la fiche, ceux d'une sorte ensemble : son profil en chiffres ; ses faits, un bouton à `couple` parmi eux ; ses mots, sans dessin ; une ligne en
+ *  paragraphe, sous elle quand elle porte un détail ; les autres boutons, où la fiche mène. */
+function corpsDeLEntree(els: readonly Element[], d: DessinsDeLHote): string {
+  const sorteDe = (e: Element): 'profil' | 'fait' | 'mot' | 'lien' | 'ligne' => (e.type === 'puce' ? (estDuProfil(e) ? 'profil' : e.icone ? 'fait' : 'mot') : e.type === 'bouton' ? (e.couple ? 'fait' : 'lien') : 'ligne');
+  const suites: Element[][] = [];
   for (const e of els) {
-    const estUnFait = e.type === 'puce' || (e.type === 'bouton' && e.id.startsWith('meta/'));
-    if (estUnFait ? liens.length : faits.length) clore();
-    if (e.type === 'puce') faits.push(fait(e.libelle, esc(e.valeur ?? '')));
-    else if (e.type === 'bouton' && estUnFait) faits.push(fait(e.couple?.rubrique, renvoi(e.couple?.valeur ?? e.libelle, gesteDuBouton(e))));
-    else if (e.type === 'bouton') liens.push(`<li>${renvoi(e.libelle, gesteDuBouton(e))}${e.detail ? ` <em>${esc(e.detail)}</em>` : ''}</li>`);
-    else if (e.type === 'ligne') {
-      clore();
-      blocs.push(e.detail ? `<h3>${esc(e.texte)}</h3>${prose([e.detail], esc(e.id))}` : prose([e.texte], esc(e.id)));
-    }
+    const derniere = suites[suites.length - 1] as Element[] | undefined;
+    if (derniere && sorteDe(derniere[0]) === sorteDe(e)) derniere.push(e);
+    else suites.push([e]);
   }
-  clore();
-  return blocs.join('');
+  return suites.map((suite) => {
+    switch (sorteDe(suite[0])) {
+      case 'profil': return profilDeScene(suite as Puce[]);
+      case 'fait': return chosesLuesDeScene((suite as (Puce | Bouton)[]).map(faitDe), d, { menent: true });
+      case 'mot': return pucesDeScene((suite as Puce[]).map((p) => ({ nom: p.libelle, valeur: p.valeur })));
+      case 'lien': return menantA(suite as Bouton[], d);
+      case 'ligne': return suite.map((e) => (e.type === 'ligne' ? (e.detail ? `<h3>${esc(e.texte)}</h3>${prose([e.detail], esc(e.id))}` : prose([e.texte], esc(e.id))) : '')).join('');
+    }
+  }).join('');
 }
 
 type Atelier = NonNullable<ZonesDeLEcran['compendium.atelier']>;
@@ -102,11 +104,17 @@ function formulaireDeLAtelier(els: Atelier, d: DessinsDeLHote): string {
 /** Le champ où chercher que porte le formulaire `f`, écrit à mesure, à sa `touche`. */
 function chercher(f: Formulaire, touche: string): string {
   const c = f.champs.find((x) => x.type === 'saisieTexte');
-  return c?.type === 'saisieTexte' ? `<form ${designe('formulaire', f.id)} data-verbe="${esc(f.verbe)}" data-a="ecrit">${saisieALaPlace(c, rechercheDeScene({ nom: f.libelle, valeur: c.valeur, attrs: '', touche }))}</form>` : '';
+  return c?.type === 'saisieTexte' ? `<form ${designe('formulaire', f.id)} data-verbe="${esc(f.verbe)}" data-a="ecrit" data-au-fil>${saisieALaPlace(c, rechercheDeScene({ nom: f.libelle, valeur: c.valeur, attrs: `data-champ="${esc(f.id)}"`, touche }))}</form>` : '';
+}
+
+/** Ce que cherche la recherche des zones `z`, vide sans elle. */
+export function termeCherche(z: Partial<ZonesDeLEcran>): string {
+  const c = (z['compendium.recherche'] ?? []).flatMap((e) => (e.type === 'formulaire' ? e.champs : [])).find((x) => x.type === 'saisieTexte');
+  return c?.type === 'saisieTexte' ? c.valeur.trim() : '';
 }
 
 /** Le Compendium : en tête, où l'on est, la recherche, l'historique, l'Index et l'atelier ; dessous la liste de la catégorie ou les résultats d'une
- *  recherche, l'entrée lue ou ouverte à l'atelier, ses renvois par groupe ; une entrée épinglée prend leur place à côté de l'entrée lue. Faute de catégorie consultée et de refus à dire, l'Index s'ouvre. */
+ *  recherche, l'entrée lue ou ouverte à l'atelier, ses renvois par groupe ; une entrée épinglée prend leur place à côté de l'entrée lue. Faute de catégorie consultée, de recherche et de refus à dire, l'Index s'ouvre. */
 export function compendiumDeScene({ zones: z, tenue }: VueDuCompendium, d: DessinsDeLHote): string {
   const zoneFamilles = z['compendium.familles'] ?? [], groupes = z['compendium.categories'] ?? [], cherche = z['compendium.recherche'] ?? [];
   const listes = z['compendium.liste'] ?? [], entites = z['compendium.fiche'] ?? [], epinglee = z['compendium.epinglee'] ?? [], gestes = z['compendium.gestes'] ?? [], atelier: Atelier = z['compendium.atelier'] ?? [];
@@ -119,15 +127,15 @@ export function compendiumDeScene({ zones: z, tenue }: VueDuCompendium, d: Dessi
   const trouves = valeursDe(resultats).length;
   const refus = (z['compendium.etat'] ?? []).map((l) => l.texte).join(' ') || null;
   const gesteDeLAtelier = (id: string) => atelier.find((e): e is Bouton => e.type === 'bouton' && e.id === id);
-  const auIndex = !!tenue.index || (!entrees && !resultats.length && !refus);
+  const cherchee = termeCherche(z), vaine = !!cherchee && !entrees && !resultats.length, auIndex = !!tenue.index || (!entrees && !cherchee && !refus);
 
   const fil = resultats.length ? `${pluriel(trouves, 'résultat')} dans ${pluriel(resultats.length, 'catégorie')}`
-    : [entrees?.famille ?? famille?.libelle, entrees?.libelle ?? categorie?.libelle].filter((x) => x !== undefined).join(' › ');
+    : vaine ? '' : [entrees?.famille ?? famille?.libelle, entrees?.libelle ?? categorie?.libelle].filter((x) => x !== undefined).join(' › ');
   const geste = (b: Bouton | undefined, touche?: string): GesteDeScene[] => (b ? [{ ...gesteDuBoutonDeScene(b), ...(touche ? { touche } : {}) }] : []);
   const recherche = cherche.find((e): e is Formulaire => e.type === 'formulaire');
   const modifier = gesteDeLAtelier('modifier');
   const enTete = {
-    classe: `gs-compendium${auIndex ? ' a-l-index' : ''}`, titre: MOTS.titre, refus,
+    classe: `gs-compendium${auIndex ? ' a-l-index' : cherchee ? ' en-recherche' : ''}`, titre: MOTS.titre, refus,
     sous: `<p>${esc(fil)}</p>${recherche ? chercher(recherche, 'F') : ''}`,
     outils: [
       ...(z['compendium.historique'] ?? []).flatMap((b) => geste(b)),
@@ -167,26 +175,25 @@ export function compendiumDeScene({ zones: z, tenue }: VueDuCompendium, d: Dessi
   const lettres = alphabetique ? [...new Set(noms.map(initiale))].sort((x, y) => x.localeCompare(y, 'fr')) : [];
   const rail = lettres.length > 1 ? `<nav class="gs-rail">${lettres.map((l) => `<button type="button" data-a="lettre" data-k="${esc(l)}"${tete && initiale(tete.nom) === l ? ' aria-current="true"' : ''}>${esc(l)}</button>`).join('')}</nav>` : '';
   const facettes = cherche.filter(estChoix);
-  const terme = recherche?.champs.find((c) => c.type === 'saisieTexte');
   const liste = panneauDeScene({
-    titre: resultats.length ? MOTS.resultats : entrees?.libelle ?? famille?.libelle, sousTitre: noms.length ? pluriel(noms.length, 'entrée') : null,
-    cle: JSON.stringify([entrees?.libelle, terme?.type === 'saisieTexte' ? terme.valeur : '', facettes.flatMap((c) => c.valeurs.filter((v) => v.presse).map((v) => v.id))]),
+    titre: resultats.length || vaine ? MOTS.resultats : entrees?.libelle ?? famille?.libelle, sousTitre: noms.length ? pluriel(noms.length, 'entrée') : vaine ? MOTS.introuvable : null,
+    cle: JSON.stringify([entrees?.libelle, cherchee, facettes.flatMap((c) => c.valeurs.filter((v) => v.presse).map((v) => v.id))]),
     corps: resultats.length ? resultats.map((c) => `<h3>${esc(c.libelle)} <em>${c.valeurs.length}</em></h3>${c.valeurs.map(entree).join('')}`).join('') : (entrees?.valeurs ?? []).map(entree).join(''),
   }, d);
 
   const renvois = entites.filter((e) => e.id.startsWith('renvoi/')), groupe = renvois.find((e) => e.id === tenue.onglet) ?? renvois[0] as Entite | undefined;
   const nomsDe = (e: Entite) => e.elements.filter((x): x is Bouton => x.type === 'bouton');
-  const sousTitreDe = (t: Entite) => [ouvert ? MOTS.atelier : texteDe(t, 'genre'), texteDe(t, 'source')].filter(Boolean).join(' · ');
-  const corpsLu = (t: Entite, es: readonly Entite[]) => corpsDeLEntree(t.elements.filter((x) => x.id !== 'genre' && x.id !== 'source')) + es.filter((e) => e !== t && !e.id.startsWith('renvoi/')).map((e) => (e.id === 'prose'
+  const regardee = (t: Entite): Regardee => ({ nom: t.nom, dessin: t.elements.find((x) => x.type === 'icone')?.icone, sous: (ouvert ? [MOTS.atelier, texteDe(t, 'source')] : [texteDe(t, 'genre'), texteDe(t, 'sub')]).filter(Boolean).join(' · ') });
+  const corpsLu = (t: Entite, es: readonly Entite[]) => corpsDeLEntree(t.elements.filter((x) => x.type !== 'icone' && !['genre', 'sub', 'source'].includes(x.id)), d) + es.filter((e) => e !== t && !e.id.startsWith('renvoi/')).map((e) => (e.id === 'prose'
     ? proseARenvois(texteDe(e, 'texte'), e.elements.flatMap((x) => (x.type === 'bouton' ? [{ texte: x.libelle, attrs: gesteDuBouton(x) }] : [])), d.table)
-    : `<h3>${esc(e.nom)}</h3>${corpsDeLEntree(e.elements)}`)).join('');
+    : `<h3>${esc(e.nom)}</h3>${corpsDeLEntree(e.elements, d)}`)).join('') + (texteDe(t, 'source') ? `<p class="gs-source">${esc(texteDe(t, 'source'))}</p>` : '');
   const pied = ouvert ? `${outilsDeScene(['abandonner', 'supprimer'].flatMap((id) => geste(gesteDeLAtelier(id))))}${geste(gesteDeLAtelier('enregistrer')).map((g) => appelDeScene(g)).join('')}` : '';
   const lue = !tete ? panneauDeScene({ corps: `<p>${MOTS.rien}</p>` }, d) : panneauDeScene({
-    titre: tete.nom, sousTitre: sousTitreDe(tete), cle: JSON.stringify([entrees?.libelle, tete.nom, texteDe(tete, 'source'), ouvert]), pied,
+    regardee: regardee(tete), cle: JSON.stringify([entrees?.libelle, tete.nom, texteDe(tete, 'source'), ouvert]), pied,
     corps: ouvert ? formulaireDeLAtelier(atelier, d) : corpsLu(tete, entites),
   }, d);
   const aCote = !teteEpinglee ? '' : panneauDeScene({
-    titre: teteEpinglee.nom, sousTitre: sousTitreDe(teteEpinglee), cle: JSON.stringify(['epinglee', teteEpinglee.nom]), pied: outilsDeScene(geste(gesteDeLaPage('detacher'))), corps: corpsLu(teteEpinglee, epinglee),
+    regardee: regardee(teteEpinglee), cle: JSON.stringify(['epinglee', teteEpinglee.nom]), pied: outilsDeScene(geste(gesteDeLaPage('detacher'))), corps: corpsLu(teteEpinglee, epinglee),
   }, d);
   const note = ouvert && gesteDeLAtelier('supprimer')?.refus ? MOTS.designee : texteDe(groupe, 'note');
   const quiYRenvoie = !groupe || teteEpinglee ? '' : panneauDeScene({

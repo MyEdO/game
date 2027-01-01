@@ -1,19 +1,21 @@
 /**
- * LA CRÉATION D'UN PERSONNAGE EN SCÈNE (MyEdO/game#7827 ; MyEdO/game#7875) : le personnage debout et ses étapes, chacune avec ce qu'elle a
- * retenu ; ce qui se choisit à l'étape ouverte ; à droite ce que dit le livre de ce qui est choisi ou regardé, et le geste qui avance.
+ * LA CRÉATION D'UN PERSONNAGE EN SCÈNE (MyEdO/game#7827 ; MyEdO/game#7875 ; MyEdO/game#6587) : la frise de ses étapes, chacune avec ce qu'elle a
+ * retenu ; à gauche ce que dit le livre de ce qui est choisi ou regardé, au milieu ce qui se choisit, puis le personnage debout devant le décor de son métier et le geste qui avance.
  * Elle lit les zones de la création (`zonesDeLaCreation`) dans l'ordre de `ETAPES_DE_LA_CREATION`. Chaînes HTML que dessinent
  * `piecesDeScene.css` et `grandeScene.css`.
  */
 import type { ZonesDeLaCreation } from '../../src/hote/creation';
 import type { Bouton, Element, Entite, Formulaire, Jet, Puce } from '../../src/hote/elements';
 import { dansLesPages, designe, elementDe, elementsDeLaPlace, gesteDeLaPuce, gesteDuBouton, joue, type DessinsDeLHote } from './elements';
-import { saisieDeScene } from './elementsDeScene';
+import { choseDe, estDuProfil, lectureDeScene, motsEtChoses, profilDeScene, reservesDeScene, saisieDeScene } from './elementsDeScene';
 import { apercuDe, esc } from './kit';
+import { aPrendre, carteDuChoix, choixDeScene, valeursPresentees, type Presentee } from './choixDeScene';
 import { ETAPES_DE_LA_CREATION, GAINS_D_UNE_ETAPE, type EtapeDeLaCreation, type PlaceDeLEtape } from './etapesDeLaCreation';
-import { enLigne, prose } from './pages';
+import { enLigne } from './pages';
 import {
-  appelDeScene, familleDeScene, fondDeLEmpire, jaugeDeScene, ligneDeScene, mesureDeScene, modesDeScene, pageDeScene, panneauDeScene, piedDeScene, pucesDeScene, scoresDeScene, tuileDeScene,
+  appelDeScene, carteDeScene, chosesDeScene, etapesDeScene, familleDeScene, fondDeLEmpire, gravureDeScene, jaugeDeScene, ligneDeScene, mesureDeScene, modesDeScene, outilsDeScene, pageDeScene, peinture, regardeeDeScene, rondDeScene, type ChoseDeScene, type GesteDeScene,
 } from './piecesDeScene';
+import { astreDeScene, figuresDebout, vitrineDeScene } from './vitrineDeScene';
 
 export interface VueDeLaCreation {
   zones: Pick<ZonesDeLaCreation, 'groupe.gestes' | 'creation.titre' | 'creation.corps' | 'creation.gestes'>;
@@ -25,18 +27,23 @@ export interface VueDeLaCreation {
 }
 
 /** Ce que le kit écrit lui-même à la création. */
-const MOTS = { quitter: 'Abandonner', laisser: 'Finir plus tard', perdu: 'Tout ce que vous avez choisi sera perdu : cliquez encore pour abandonner.', retenu: 'Votre personnage', px: 'PX', competences: 'Compétences', talents: 'Talents' };
-/** Les valeurs au plus d'un choix en segments, et les lettres au plus de chacune. */
-const SEGMENTS = 4, LETTRES = 22;
-/** Les valeurs au plus d'un compteur qui tient sur une demi-largeur. */
-const COURT = 2;
-/** Les lettres au plus d'une étape et de son gain sur une ligne. */
-const LETTRES_DE_L_ETAPE = 28;
-/** Les lettres au plus de ce que dit une puce. */
-const LETTRES_DE_LA_PUCE = 28;
+const MOTS = { quitter: 'Abandonner', laisser: 'Finir plus tard', perdu: 'Tout ce que vous avez choisi sera perdu : cliquez encore pour abandonner.', px: 'PX', competences: 'Compétences', talents: 'Talents', aChoisir: 'À choisir', reparti: 'Déjà réparti', garder: 'C’est décidé', revenir: 'Revenir', a: (palier: string) => `Compétences à ${palier}` };
+/** Les valeurs au plus d'un choix qui ne se replie pas, et les lettres au plus d'une valeur à la file. */
+const SEGMENTS = 4, LETTRES = 30;
+/** Les choses au plus qui se posent l'une ou l'autre. */
+const A_COMPARER = 4;
+/** Des valeurs en toutes lettres que l'étape étale au plus. */
+const A_ETALER = 12;
+
+/** Le personnage, debout à côté de ce qu'il choisit. */
+const DEBOUT = { debout: [{ x: 50, pied: 2, hauteur: 94, plan: 3 }], sol: [], fond: [] };
 
 type AvecValeurs = Extract<Element, { type: 'choix' | 'liste' }>;
 const aDesValeurs = (e: Element): e is AvecValeurs => e.type === 'choix' || e.type === 'liste';
+/** L'attribut qui montre l'écran de la valeur `v` d'un choix important. */
+const regarderLeChoix = (v: Presentee): string => `data-detail="${esc(v.id)}"`;
+/** Ce que contient la puce `e` quand elle est un bagage : ses objets, chacun sa page (`dansLesPages`). */
+const objetsDe = (e: Element): Puce[] => (e.type === 'puce' ? puces(dansLesPages([e])).filter((p) => p.icone && p.page) : []);
 const puces = (els: readonly Element[]): Puce[] => els.filter((e): e is Puce => e.type === 'puce');
 const h3 = (titre: string): string => `<h3>${esc(titre)}</h3>`;
 const pageDe = (e: Element): Entite | undefined => ('page' in e ? e.page : undefined);
@@ -52,112 +59,157 @@ const attrsDe = (b: Bouton, parent?: Element): string => `${joue(b.jeu)} ${regar
 
 /** Un choix dont chaque valeur est un nombre. */
 const estCompteur = (c: AvecValeurs): boolean => c.valeurs.length > 0 && c.valeurs.every((b) => /^[+−-]?\d+$/.test(b.libelle));
-/** Ce qu'il reste à répartir du compteur `c`, vide quand il n'en dit rien. */
+const faitSur = (nom: string, fait: number, sur: number): string => mesureDeScene({ nom, valeur: `${fait} / ${sur}`, barre: jaugeDeScene(fait, sur) });
+/** Ce qui est déjà réparti du compteur `c`, et ce qui est pris de chacun de ses paliers ; vide quand il n'en dit rien. */
 const aRepartir = (c: AvecValeurs): string => {
-  const j = elementDe(c.page?.elements ?? [], 'jauge', 'reste');
-  return j?.max ? mesureDeScene({ nom: j.libelle, valeur: `${j.courant} sur ${j.max}`, barre: jaugeDeScene(j.courant, j.max) }) : '';
+  const jauges = (c.page?.elements ?? []).filter((e) => e.type === 'jauge' && (e.id === 'reste' || e.id.startsWith('palier/')) && e.max);
+  return jauges.length ? `<div class="gs-a-repartir">${jauges.map((j) => (j.type === 'jauge' ? faitSur(j.id === 'reste' ? MOTS.reparti : MOTS.a(j.libelle), j.id === 'reste' ? j.max - j.courant : j.courant, j.max) : '')).join('')}</div>` : '';
 };
 
-/** Une valeur à la ligne : son nom, ce qu'elle vaut au dé et en gains. */
-function valeur(b: Bouton, parent: Element): string {
-  const plage = elementDe(b.page?.elements ?? [], 'puce', 'plage')?.valeur;
-  const marques = [plage, ...gains(b.page)].filter(Boolean).map((x) => `<em>${esc(x!)}</em>`).join('');
-  return ligneDeScene({ nom: b.page?.nom && gains(b.page).length ? b.page.nom : b.libelle, marques, precision: b.detail, tenue: b.presse, designe: designe('bouton', b.id), attrs: attrsDe(b, parent), fermee: b.refus });
+/** Le nom de la valeur `b`, et ce qu'elle vaut au dé et en gains. */
+const nomDe = (b: Bouton): string => (b.page?.nom && gains(b.page).length ? b.page.nom : b.libelle);
+const marquesDe = (b: Bouton): string[] => [elementDe(b.page?.elements ?? [], 'puce', 'plage')?.valeur, ...gains(b.page)].filter((x) => !!x).map((x) => x!);
+/** Une valeur à la ligne. */
+const valeur = (b: Bouton, parent: Element): string => ligneDeScene({
+  nom: nomDe(b), marques: marquesDe(b).map((x) => `<em>${esc(x)}</em>`).join(''), precision: b.detail, tenue: b.presse, designe: designe('bouton', b.id), attrs: attrsDe(b, parent), fermee: b.refus,
+});
+
+/** Un nombre à prendre : on passe de la valeur prise à la plus proche qui s'offre encore ; sa chose ouvre ce qu'il règle. */
+function nombre(c: AvecValeurs, regardee: boolean): ChoseDeScene {
+  const k = c.valeurs.findIndex((v) => v.presse), libre = (v: Bouton) => v.refus === null;
+  const avant = c.valeurs.slice(0, Math.max(0, k)).reverse().find(libre), suite = c.valeurs.slice(k + 1), apres = suite.find(libre);
+  const jouer = (v: Bouton | undefined): string | null => (v ? `${gesteDuBouton(v)} ${regarder(v, c)}` : null);
+  return {
+    designe: designe(c.type, c.id), dessin: c.icone, nom: c.page?.nom && /^(carac|augmentation)\//.test(c.id) ? c.page.nom : c.libelle, valeur: c.valeurs[k]?.libelle ?? '–', attrs: seLit(c.page) ? regarder(c) : undefined,
+    apercu: apercuDe(c.apercu ?? puces(c.page?.elements ?? []).find((p) => p.apercu)?.apercu), vu: regardee, dose: { pris: Math.max(0, k), crans: c.valeurs.length - 1, moins: jouer(avant), plus: jouer(apres), ferme: apres ? null : suite[0]?.refus },
+  };
 }
 
-/** Un nombre à prendre : son nom, qui ouvre ce qu'il règle, puis toutes ses valeurs, la sienne pleine. */
-function nombre(c: AvecValeurs, regardee: boolean): string {
-  const nom = c.page?.nom && c.id.startsWith('carac/') ? c.page.nom : c.libelle;
-  const apercu = apercuDe(c.apercu ?? puces(c.page?.elements ?? []).find((p) => p.apercu)?.apercu);
-  return `<div class="gs-compteur${regardee ? ' tenu' : ''}${c.valeurs.length <= COURT ? ' court' : ''}" ${designe(c.type, c.id)}>${seLit(c.page) ? `<button type="button" ${regarder(c)}${apercu}>${esc(nom)}</button>` : `<b${apercu}>${esc(nom)}</b>`}<span>${c.valeurs.map((v) =>
-    `<button type="button" aria-pressed="${v.presse}" ${gesteDuBouton(v)} ${regarder(v, c)}${v.refus ? ` data-bulle="${esc(v.refus)}"` : ''}>${esc(v.libelle)}</button>`).join('')}</span></div>`;
+/** Le décor de la valeur `v`, que sa page montre. */
+const decorDe = (v: Bouton): readonly string[] | undefined => elementDe(v.page?.elements ?? [], 'paysage', 'gravure')?.paysage;
+/** Le choix dont chaque valeur d'un autre ouvre l'écran, par l'id de cet autre (`EtapeDeLaCreation.ouvre`). */
+type Ouvre = Readonly<Record<string, AvecValeurs>>;
+/** Les valeurs de `c` qui ont leur décor, chacune une carte, son propos au survol ; celle qui mène à l'écran d'un autre choix, `ouvre`, y passe aussitôt, et la choisie nomme ce qui y est pris. */
+const enDecors = (c: AvecValeurs, ouvre: AvecValeurs | undefined, d: DessinsDeLHote): string => `<div class="gs-cartes-de-choix gs-decors">${c.valeurs.filter(decorDe).map((v) => carteDeScene({
+  nom: v.libelle, gravure: decorDe(v), dit: elementDe(v.page!.elements, 'ligne', 'propos')?.texte, precision: v.presse ? ouvre?.valeurs.find((x) => x.presse)?.libelle : undefined, tenue: v.presse, designe: designe('bouton', v.id),
+  attrs: ouvre ? `${joue(v.jeu)} data-detail="${esc(ouvre.id)}/0"` : attrsDe(v, c), fermee: v.refus,
+}, d)).join('')}</div>`;
+
+/** Le Talent que tire le dé et ce qui peut en tenir lieu : un seul choix, et le Talent y garde sa page. */
+function echangesFondus(els: readonly Element[]): Element[] {
+  const tire = (c: Element): Element | undefined => (c.id.startsWith('echange/') ? els.find((e) => e.id === `tire/${c.id.slice('echange/'.length)}`) : undefined);
+  const fondus = new Set(els.map(tire));
+  return els.filter((e) => !fondus.has(e)).map((e) => {
+    const de = tire(e), page = de && pageDe(de);
+    return page && aDesValeurs(e) ? { ...e, valeurs: e.valeurs.map((v, k) => (k ? v : { ...v, page })) } : e;
+  });
 }
 
-/** Un choix : quelques mots en segments, sinon, ou en `colonne`, une ligne par valeur ; une longue liste que `replie` range sous son nom. */
-function choix(c: AvecValeurs, replie: boolean, colonne: boolean): string {
-  const nus = !colonne && c.valeurs.length <= SEGMENTS && c.valeurs.every((v) => v.libelle.length <= LETTRES && !v.detail && v.refus === null && !seLit(v.page) && !gains(v.page).length);
-  if (nus) return `${h3(c.libelle)}${modesDeScene(c.valeurs.map((v) => ({ nom: v.libelle, attrs: `${designe('bouton', v.id)} ${attrsDe(v, c)}`, tenue: v.presse })))}`;
-  const lignes = c.valeurs.map((v) => valeur(v, c)).join('');
+/** Le titre du choix `c`, sauf s'il ne fait que nommer ses valeurs. */
+const titreDe = (c: AvecValeurs): string => (c.valeurs.every((v) => c.libelle.includes(v.libelle)) ? '' : c.libelle);
+
+/** Les spécialités de chaque entrée que `c` offre sous plus de `A_COMPARER` d'entre elles : un choix par entrée, à son nom, qui s'ouvre à sa page. */
+const specialitesDe = (c: AvecValeurs): AvecValeurs[] => {
+  const nommees = c.valeurs.filter((v) => elementDe(v.page?.elements ?? [], 'puce', 'specialisation'));
+  return [...new Set(nommees.map((v) => v.page!.nom))].map((nom) => nommees.filter((v) => v.page!.nom === nom)).filter((vs) => vs.length > A_COMPARER).map((vs) => ({
+    ...c, id: `${vs[0].id}/specialites`, libelle: vs[0].page!.nom, icone: vs[0].icone, page: vs.find((v) => v.presse)?.page ?? { ...vs[0].page!, elements: vs[0].page!.elements.filter((e) => e.id !== 'specialisation') }, valeurs: vs.map((v) => ({ ...v, libelle: elementDe(v.page!.elements, 'puce', 'specialisation')!.libelle })),
+  }));
+};
+/** La chose qui ouvre la page du choix `c`, `dessin` : ce qui y est pris, ou qu'il reste à prendre. */
+const quiOuvre = (c: AvecValeurs, dessin: string | undefined): ChoseDeScene => {
   const pris = c.valeurs.find((v) => v.presse);
-  return replie ? familleDeScene({ groupe: c.id, nom: pris ? `${c.libelle} : ${pris.libelle}` : c.libelle, combien: c.valeurs.filter((v) => v.refus === null).length, precision: null, lignes, ouverte: !pris }) : `${h3(c.libelle)}<div class="gs-lignes">${lignes}</div>`;
+  return { designe: designe('choix', c.id), dessin, nom: c.page?.nom ?? c.libelle, mot: pris?.libelle ?? MOTS.aChoisir, tenue: !!pris, attrs: `data-detail="${esc(c.id)}"`, fermee: c.valeurs.every((v) => v.refus !== null) ? c.valeurs[0].refus : null };
+};
+
+/** Un choix : des décors, des choses, quelques mots à la file, sinon une ligne par valeur ; une longue liste que `replie` range sous son nom ; `ouvre` : le choix dont chaque valeur mène à l'écran. */
+function choix(c: AvecValeurs, replie: boolean, ouvre: AvecValeurs | undefined, d: DessinsDeLHote, titre: string): string {
+  const aPart = valeursPresentees(c);
+  const enChose = (v: Bouton): ChoseDeScene => ({ dessin: v.icone, nom: v.libelle, tenue: v.presse, designe: designe('bouton', v.id), attrs: attrsDe(v, c), fermee: v.refus });
+  if (aPart.length) return h3(c.libelle) + `<div class="gs-cartes-de-choix">${aPart.map((s) => carteDuChoix(s, regarderLeChoix, d, aPrendre(c))).join('')}</div>` + chosesDeScene(c.valeurs.filter((v) => !v.presentation).map(enChose), d, { choisir: true });
+  if (c.valeurs.some(decorDe)) return h3(c.libelle) + enDecors(c, ouvre, d);
+  if (c.valeurs.every((v) => v.icone)) {
+    const entrees = specialitesDe(c), rangees = new Set(entrees.flatMap((e) => e.valeurs.map((v) => v.id)));
+    const choses = c.valeurs.flatMap((v) => { const e = entrees.find((x) => x.valeurs[0].id === v.id); return e ? [quiOuvre(e, e.icone)] : rangees.has(v.id) ? [] : [enChose(v)]; });
+    return (titre ? h3(titre) : '') + chosesDeScene(choses, d, { choisir: true, ou: choses.length <= A_COMPARER });
+  }
+  // Quelques mots chacune : elles se lisent à la file, ce que chacune vaut au dé et en gains à sa suite.
+  const courtes = c.valeurs.every((v) => nomDe(v).length <= LETTRES && !v.detail && v.refus === null);
+  const lignes = courtes ? modesDeScene(c.valeurs.map((v) => ({ nom: nomDe(v), marque: gains(v.page).join(' '), attrs: `${designe('bouton', v.id)} ${attrsDe(v, c)}`, tenue: v.presse }))) : `<div class="gs-lignes">${c.valeurs.map((v) => valeur(v, c)).join('')}</div>`;
+  const pris = c.valeurs.find((v) => v.presse);
+  return replie ? familleDeScene({ groupe: c.id, nom: pris ? `${c.libelle} : ${pris.libelle}` : c.libelle, combien: c.valeurs.filter((v) => v.refus === null).length, precision: null, lignes, ouverte: !pris }) : h3(c.libelle) + lignes;
 }
 
-/** Un geste de l'étape : ce qu'il fait et ce qu'il rapporte ; celui qui se tient reste allumé. */
-const geste = (b: Bouton): string => (b.refus !== null ? ligneDeScene({ nom: b.page?.nom ?? b.libelle, fermee: b.refus })
-  : tuileDeScene({ nom: b.page?.nom ?? b.libelle, precision: gains(b.page).join(', ') || b.detail, attrs: `${designe('bouton', b.id)} ${attrsDe(b)}`, tenue: b.presse }));
+/** Un geste de l'étape : ce qu'il fait et ce qu'il rapporte ; celui qui se tient reste pressé. */
+const geste = (b: Bouton, d: DessinsDeLHote): GesteDeScene => ({
+  nom: [b.page?.nom ?? b.libelle, gains(b.page).map((x) => `(${x})`).join(' ')].filter(Boolean).join(' '), signe: b.icone ? peinture(b.icone, d) : '', designe: `${designe('bouton', b.id)}${b.presse ? ' aria-pressed="true"' : ''}`, attrs: attrsDe(b), fermee: b.refus,
+});
 const jet = (j: Jet): string => ligneDeScene({ nom: j.libelle, precision: j.detail, marques: `<em>${esc(j.resultat ?? '')}</em>`, ...(seLit(j.page) ? { attrs: regarder(j) } : {}) });
 
-const estScore = (p: Puce): boolean => !p.id.startsWith('competence/') && p.libelle.length <= 4 && p.valeur !== null && /^[+−-]?\d+$/.test(p.valeur);
-/** Les attributs de la puce `p` quand elle se `presse` : ce qui l'ouvre à droite ; aucun quand rien ne s'y lit. */
-const attrsDeLaPuce = (p: Puce, presse: boolean): string | undefined => (presse && seLit(p.page) ? `${gesteDeLaPuce(p)} ${regarder(p)}` : undefined);
-/** Des puces ensemble : les chiffres en scores, un long mot sur sa ligne, le reste à la file. */
-function desPuces(ps: readonly Puce[], presse: boolean, regarde = ''): string {
-  const scores = ps.filter(estScore), longues = ps.filter((p) => (p.valeur ?? '').length > LETTRES_DE_LA_PUCE), autres = ps.filter((p) => !scores.includes(p) && !longues.includes(p));
-  return scoresDeScene(scores.map((p) => ({ valeur: p.valeur!, nom: p.libelle, mal: p.ton === 'alerte', bulle: p.detail ?? undefined, attrs: attrsDeLaPuce(p, presse), tenue: p.id === regarde })), scores.length > 10 ? 6 : 5)
-    + pucesDeScene(autres.map((p) => ({ nom: p.libelle, valeur: p.valeur, mal: p.ton === 'alerte' || p.ton === 'echec', attrs: attrsDeLaPuce(p, presse), apercu: apercuDe(p.apercu), tenue: p.id === regarde })))
-    + longues.map((p) => ligneDeScene({ nom: p.libelle, precision: p.valeur })).join('');
-}
+/** Des puces ensemble : le profil, les choses, chacune pressée pour s'ouvrir à gauche, puis les mots. */
+const desPuces = (ps: readonly Puce[], d: DessinsDeLHote, regarde: string): string => profilDeScene(ps.filter(estDuProfil), { avec: (p) => ({ attrs: seLit(p.page) ? `${gesteDeLaPuce(p)} ${regarder(p)}` : undefined, tenue: p.id === regarde }) }) + motsEtChoses(ps.filter((p) => !estDuProfil(p)), d, (p) => ({ attrs: seLit(p.page) ? `${gesteDeLaPuce(p)} ${regarder(p)}` : undefined, apercu: apercuDe(p.apercu), vu: p.id === regarde, tenue: false }));
 
 /** Ce que l'étape fait écrire, joué dès que c'est écrit. */
 const ecrit = (f: Formulaire): string => `<form class="gs-formulaire" ${designe('formulaire', f.id)} data-verbe="${esc(f.verbe)}" data-a="ecrit" data-au-fil>${f.champs.map(saisieDeScene).join('')}</form>`;
 
-/** Les éléments `els` à la suite, chacun à sa pièce, ceux d'une sorte ensemble ; ce qu'ils ont à répartir en commun une seule fois ; `suivent` : ceux qui dépendent du précédent ; en `colonne`, à l'étroit. */
-function aLaSuite(els: readonly Element[], regarde: string, suivent: ReadonlySet<Element>, colonne = false): string {
+/** Les éléments `els` à la suite, chacun à sa pièce, ceux d'une sorte ensemble ; ce qu'ils ont à répartir en commun une seule fois ; `suivent` : ceux qui dépendent du précédent ; `ouvre`, le choix dont chaque valeur de celui-là mène à l'écran. */
+function aLaSuite(els: readonly Element[], regarde: string, suivent: ReadonlySet<Element>, x: EtapeDeLaCreation, ouvre: Ouvre, d: DessinsDeLHote): string {
   const rendus: string[] = [];
+  let dernier = '';
   for (let k = 0; k < els.length;) {
     const e = els[k];
     const memes = els.slice(k).findIndex((x) => x.type !== e.type);
     const suite = memes < 0 ? els.slice(k) : els.slice(k, k + memes);
-    if (e.type === 'puce') { rendus.push(desPuces(puces(suite), true, regarde)); k += suite.length; continue; }
-    if (e.type === 'bouton') { rendus.push(`<div class="gs-gestes">${(suite as Bouton[]).map(geste).join('')}</div>`); k += suite.length; continue; }
-    if (aDesValeurs(e)) {
+    if (objetsDe(e).length) { rendus.push(h3((e as Puce).libelle) + chosesDeScene(objetsDe(e).map((p) => ({ ...choseDe(p), mot: p.valeur ?? undefined, valeur: null, attrs: regarder(p), vu: p.id === regarde })), d)); k += 1; continue; }
+    if (e.type === 'puce') { rendus.push(desPuces(puces(suite), d, regarde)); k += suite.length; continue; }
+    if (e.type === 'bouton') { rendus.push(outilsDeScene((suite as Bouton[]).map((b) => geste(b, d)))); k += suite.length; continue; }
+    const seul = aDesValeurs(e) ? dessinAPart(e, x) : undefined;
+    if (aDesValeurs(e) && seul) {
+      rendus.push(chosesDeScene([quiOuvre(e, seul)], d, { choisir: true }));
+    } else if (aDesValeurs(e)) {
       const deNombres = suite.filter(aDesValeurs).findIndex((c) => !estCompteur(c));
       const compteurs = suite.filter(aDesValeurs).slice(0, deNombres < 0 ? undefined : deNombres);
       if (compteurs.length) {
         const jauges = [...new Set(compteurs.map(aRepartir))].filter(Boolean);
-        rendus.push(jauges.length > 1 ? compteurs.map((c) => aRepartir(c) + nombre(c, c.id === regarde)).join('') : jauges.join('') + `<div class="gs-compteurs">${compteurs.map((c) => nombre(c, c.id === regarde)).join('')}</div>`);
+        const doses = (cs: readonly AvecValeurs[]) => chosesDeScene(cs.map((c) => nombre(c, c.id === regarde)), d, { choisir: true });
+        rendus.push(jauges.length > 1 ? compteurs.map((c) => aRepartir(c) + doses([c])).join('') : jauges.join('') + doses(compteurs));
         k += compteurs.length;
         continue;
       }
-      rendus.push(choix(e, suivent.has(e) && e.valeurs.length > SEGMENTS, colonne));
+      const titre = titreDe(e);
+      rendus.push(choix(e, suivent.has(e) && e.valeurs.length > SEGMENTS, ouvre[e.id], d, titre === dernier ? '' : titre));
+      if (e.valeurs.every((v) => v.icone)) dernier = titre;
     } else if (e.type === 'jet') rendus.push(jet(e));
     else if (e.type === 'ligne') rendus.push(`<p>${enLigne(e.texte)}</p>`);
     else if (e.type === 'formulaire') rendus.push(ecrit(e));
-    else if (e.type === 'entite') rendus.push(h3(e.nom) + aLaSuite(e.elements, regarde, suivent, colonne));
+    else if (e.type === 'entite') rendus.push(h3(e.nom) + aLaSuite(e.elements, regarde, suivent, x, ouvre, d));
     k += 1;
   }
   return rendus.join('');
 }
 
-/** Ce que dit la page `page`, à droite : ses chiffres, ses choses par rubrique, son texte ; ce qu'elle énumère s'y lit, et se choisit au milieu. */
-function detail(page: Entite, d: DessinsDeLHote): string {
-  const corps: string[] = [];
-  let file: Puce[] = [];
-  const vider = () => { corps.push(desPuces(file, false)); file = []; };
-  for (const e of page.elements) {
-    if (e.type === 'puce') { if (!e.id.startsWith('gain/') && e.id !== 'fait/reserves') file.push(e); continue; }
-    vider();
-    if (e.type === 'ligne' && e.id !== 'sous') corps.push(prose([e.texte], e.id, { table: d.table }));
-    else if (e.type === 'jauge' && e.max) corps.push(mesureDeScene({ nom: e.libelle, valeur: `${e.courant} sur ${e.max}`, barre: jaugeDeScene(e.courant, e.max) }));
-    else if (e.type === 'entite' && e.elements.length) corps.push(h3(e.nom) + desPuces(puces(e.elements), false));
-    else if (aDesValeurs(e)) corps.push(h3(e.libelle) + pucesDeScene(e.valeurs.map((v) => ({ nom: v.libelle, pale: v.refus !== null && !v.presse }))));
-    else if (e.type === 'fond') corps.push(`<div class="gs-ciel">${d.fond(e.fond)}</div>`);
-  }
-  vider();
-  return corps.join('');
+/** Ce que dit la page de la chose regardée, à gauche : son dessin ou son `image` en grand, son nom et son chiffre, d'où il vient, puis ce que le livre en dit ; ce qu'elle a à répartir ou rapporte se lit au milieu. */
+function detail(vu: Element, page: Entite, image: string | undefined, d: DessinsDeLHote): string {
+  const els = page.elements.filter((e) => !(e.type === 'puce' && (e.id.startsWith('gain/') || e.id === 'specialisation')) && !(e.type === 'jauge' && e.id.startsWith('palier/')) && !['reste', 'sous', 'valeur', 'icone', 'ciel'].includes(e.id));
+  const ciel = elementDe(page.elements, 'paysage', 'ciel'), dessin = elementDe(page.elements, 'icone', 'icone')?.icone ?? ('icone' in vu ? vu.icone : undefined), chiffre = elementDe(page.elements, 'puce', 'valeur')?.valeur, sous = [elementDe(page.elements, 'puce', 'specialisation')?.libelle, elementDe(page.elements, 'ligne', 'sous')?.texte].filter((x) => !!x).join(' · ');
+  return regardeeDeScene({ dessin, image: ciel ? astreDeScene(ciel.paysage.slice(1), d) : image, nom: page.nom, sous, chiffre }, d) + lectureDeScene(els, d);
 }
 
-/** Le personnage tel qu'il est : son état civil et son profil, ce que `corps` y ajoute, ses Compétences, ses Talents. */
-function personnage(porteur: Entite, corps: readonly Element[]): string {
-  const siennes = puces(porteur.elements).filter((p) => p.id !== 'px');
+/** Ce que dit déjà le titre du personnage : ce qu'il est, d'où il vient. */
+const DANS_SON_TITRE = ['carriere', 'classe', 'espece'];
+
+/** Le personnage tel qu'il est : son état civil et son profil, ce que `corps` y ajoute, sans ce que la page montre déjà `ailleurs` ; puis ses Compétences et ses Talents. */
+function personnage(porteur: Entite, { corps, ailleurs }: { corps: readonly Element[]; ailleurs: readonly Puce[] }, d: DessinsDeLHote): [profil: string, acquis: string] {
+  const montres = new Set(ailleurs.map((p) => p.libelle)), siennes = puces(porteur.elements).filter((p) => p.id !== 'px' && !montres.has(p.libelle));
   const de = (prefixe: string) => siennes.filter((p) => p.id.startsWith(prefixe));
-  const competences = de('competence/'), talents = de('talent/'), dits = new Set(siennes.map((p) => p.libelle));
-  return desPuces([...siennes.filter((p) => !competences.includes(p) && !talents.includes(p)), ...puces(corps).filter((p) => p.id !== 'nom' && p.id !== 'px' && !dits.has(p.libelle))], false)
-    + (competences.length ? h3(MOTS.competences) + desPuces(competences, false) : '') + (talents.length ? h3(MOTS.talents) + desPuces(talents, false) : '');
+  const competences = de('competence/'), talents = de('talent/'), reserves = de('reserve/'), profil = siennes.filter(estDuProfil), dits = new Set(siennes.map((p) => p.libelle));
+  const lire = (ps: readonly Puce[]) => lectureDeScene(ps, d);
+  return [profilDeScene(profil) + reservesDeScene(reserves, d)
+    + lire([...siennes.filter((p) => ![competences, talents, reserves, profil].some((ps) => ps.includes(p)) && !DANS_SON_TITRE.includes(p.id)), ...puces(corps).filter((p) => !['nom', 'px', ...DANS_SON_TITRE].includes(p.id) && !estDuProfil(p) && !dits.has(p.libelle))]),
+    (competences.length ? h3(MOTS.competences) + lire(competences) : '') + (talents.length ? h3(MOTS.talents) + lire(talents) : '')];
 }
 
 /** Les titres que `e` porte lui-même. */
-const titresDe = (e: Element): string[] => (aDesValeurs(e) ? [e.libelle] : e.type === 'formulaire' ? e.champs.flatMap((c) => ('libelle' in c && c.libelle ? [c.libelle] : [])) : []);
+const titresDe = (e: Element): string[] => (aDesValeurs(e) ? [titreDe(e)] : e.type === 'formulaire' ? e.champs.flatMap((c) => ('libelle' in c && c.libelle ? [c.libelle] : [])) : []);
 
 /** Une place de l'étape et ses éléments. */
 interface Rubrique { place: PlaceDeLEtape; els: readonly Element[] }
@@ -182,45 +234,86 @@ function rubriquesDe(x: EtapeDeLaCreation, corps: readonly Element[]): { rubriqu
   return { rubriques: nommes.filter((r) => r.els.length), suivent };
 }
 
+/** Le personnage `porteur` a-t-il un corps à montrer, sa carrière choisie ? */
+const aUnCorps = (porteur: Entite): boolean => !!elementDe(porteur.elements, 'puce', 'carriere');
+
+/** Ce que l'étape `b` a retenu, en image : qui il est né, qui il devient, sa constellation. */
+function imageDe(b: Bouton, porteur: Entite, d: DessinsDeLHote): string | undefined {
+  const acquis = elementDe(porteur.elements, 'entite', `acquis/${b.id}`)?.elements ?? [], qui = elementDe(acquis, 'portrait', 'incarne'), ciel = elementDe(acquis, 'paysage', 'ciel');
+  return qui ? rondDeScene(qui.combattant, undefined, d) : ciel ? astreDeScene(ciel.paysage.slice(1), d) : undefined;
+}
+
+/** Le dessin sous lequel le choix `c` s'ouvre à sa page : celui que l'étape `x` lui donne, le sien quand il a trop de valeurs pour s'étaler. */
+const dessinAPart = (c: AvecValeurs, x: EtapeDeLaCreation): string | undefined => x.aPart?.[c.id] ?? (!estCompteur(c) && c.valeurs.length > A_ETALER && c.valeurs.every((v) => !v.icone) ? c.icone : undefined);
+
+/** La page du choix `c`, seul : ses valeurs, et à gauche ce que dit le livre de celle qui est prise. */
+function choixSeul(c: AvecValeurs, { porteur, fil, refus, decor }: { porteur: Entite; fil: string; refus: string | null; decor?: readonly string[] }, d: DessinsDeLHote): string {
+  const pris = c.valeurs.find((v) => v.presse), ici = `data-detail="${esc(c.id)}"`, quitter = 'data-detail=""';
+  return pageDeScene({
+    classe: 'gs-vitrine gs-creation etal', titre: c.libelle, refus, outils: [{ nom: MOTS.revenir, touche: 'Échap', attrs: quitter }],
+    corps: (decor ? gravureDeScene(decor, d) : fondDeLEmpire(d)) + fil + vitrineDeScene({
+      figures: aUnCorps(porteur) ? figuresDebout([{ combattant: porteur.id }], DEBOUT, d) : '', etal: true,
+      lu: `<div class="gs-corps" data-cle="${esc(`${c.id}/${pris?.id ?? ''}`)}">${c.page ? detail(c, c.page, undefined, d) : pris ? `${regardeeDeScene({ nom: pris.libelle }, d)}${lectureDeScene([{ type: 'ligne', id: 'texte', ton: 'neutre', texte: pris.apercu?.texte ?? '', detail: null, touche: null }], d)}` : ''}</div>`,
+      appel: appelDeScene({ nom: MOTS.garder, touche: 'Entrée', attrs: quitter, fermee: pris ? null : MOTS.aChoisir }),
+      choses: `<div class="gs-corps gs-a-choisir" data-cle="${esc(c.id)}"><section>${modesDeScene(c.valeurs.map((v) => ({ nom: v.libelle, tenue: v.presse, attrs: `${gesteDuBouton(v)} ${ici}${apercuDe(v.apercu)}` })))}</section></div>`,
+    }, d),
+  });
+}
+
 export function creationDeScene({ zones: z, regarde, refus, seule }: VueDeLaCreation, d: DessinsDeLHote): string {
-  const [abandonner] = z['groupe.gestes'], porteur = abandonner.page!, etapes = z['creation.titre'][0].etapes!, corps = z['creation.corps'];
-  const rang = etapes.findIndex((b) => b.presse), ouverte = etapes[rang];
+  const [abandonner] = z['groupe.gestes'], porteur = abandonner.page!, etapes = z['creation.titre'][0].etapes!;
+  const rang = etapes.findIndex((b) => b.presse), ouverte = etapes[rang], suivante = etapes[rang + 1];
   const x = ETAPES_DE_LA_CREATION[ouverte.id as keyof typeof ETAPES_DE_LA_CREATION];
+  const gestes = z['creation.gestes'], avance = gestes[gestes.length - 1];
+  const reglages = (c: string) => elementsDeLaPlace({ zone: 'corps', ids: x.ecran?.[c] ?? [] }, { corps: z['creation.corps'] });
+  const tete = elementsDeLaPlace({ zone: 'corps', ids: x.enTete ?? [] }, { corps: z['creation.corps'] });
+  const enTete = tete.filter(aDesValeurs).map((c) => modesDeScene(c.valeurs.map((v) => ({ nom: v.libelle, attrs: gesteDuBouton(v), tenue: v.presse })))).join('');
+  const px = elementDe(porteur.elements, 'puce', 'px'), sonNom = `<p class="gs-son-nom"><b>${esc(porteur.nom)}</b>${px ? `<small>${esc(px.valeur ?? '0')} ${MOTS.px}</small>` : ''}</p>`;
+  const fil = etapesDeScene(etapes.map((b, k) => ({
+    nom: b.libelle, dessin: ETAPES_DE_LA_CREATION[b.id as keyof typeof ETAPES_DE_LA_CREATION].icone, image: imageDe(b, porteur, d), dit: k < rang ? elementDe(elementDe(porteur.elements, 'entite', `acquis/${b.id}`)?.elements ?? [], 'puce', 'valeur')?.libelle : undefined,
+    faite: k < rang, tenue: k === rang, ...(b.refus === null ? { attrs: `${designe('bouton', b.id)} ${joue(b.jeu)}` } : {}),
+  })), d);
+  const outils: GesteDeScene[] = [
+    ...tete.filter((e) => e.type === 'bouton').map((b) => geste(b, d)),
+    ...gestes.slice(0, -1).map((b) => ({ nom: b.libelle, designe: designe('bouton', b.id), attrs: joue(b.jeu), fermee: b.refus })),
+    { nom: seule ? MOTS.laisser : MOTS.quitter, touche: 'Échap', designe: designe('bouton', abandonner.id), attrs: `${joue(abandonner.jeu)}${rang > 0 && !seule ? ` data-confirme="${esc(MOTS.perdu)}"` : ''}` },
+  ];
+  // Le dé sans lequel l'étape ne finit pas tient la place du geste qui avance, tant qu'il n'est pas jeté.
+  const de = z['creation.corps'].find((e): e is Bouton => e.type === 'bouton' && e.focus);
+  const suite = de ? { ...geste(de, d), touche: 'Entrée' } : { nom: avance.libelle, touche: 'Entrée', designe: designe('bouton', avance.id), attrs: joue(avance.jeu), fermee: avance.refus, precision: suivante?.libelle };
+  for (const c of z['creation.corps'].filter(aDesValeurs)) {
+    const sortes = valeursPresentees(c), vue = sortes.flat().find((v) => v.id === regarde) ?? (x.dEmblee === c.id ? sortes[0].find((v) => v.presse) ?? sortes[0].find((v) => v.refus === null) ?? sortes[0][0] : undefined);
+    if (vue) {
+      const siens = reglages(c.id).filter(aDesValeurs), plusieurs = aPrendre(c);
+      return choixDeScene({
+        titre: ouverte.libelle, sous: sonNom,
+        allees: { regarder: regarderLeChoix, quitter: 'data-detail=""', engager: (v) => `${joue(v.jeu)} data-detail="${x.dEmblee === c.id || x.ecran?.[c.id] || plusieurs ? esc(v.id) : ''}"` },
+        sorte: sortes.find((s) => s.includes(vue))!, regardee: vue, heros: aUnCorps(porteur) ? porteur.id : null, refus,
+        enTete, etapes: fil, reglages: siens.length ? siens : null, plusieurs, ...(x.dEmblee === c.id ? { etape: { outils, suite } } : {}),
+      }, d);
+    }
+  }
+  const seul = z['creation.corps'].filter(aDesValeurs).flatMap((c) => [...(dessinAPart(c, x) ? [c] : []), ...specialitesDe(c)]).find((c) => c.id === regarde);
+  if (seul) return choixSeul(seul, { porteur, fil, refus, decor: elementDe(porteur.elements, 'paysage', 'gravure')?.paysage }, d);
+  const ouvre: Ouvre = Object.fromEntries(Object.entries(x.ouvre ?? {}).map(([de, a]) => [de, z['creation.corps'].find((e) => e.id === a) as AvecValeurs]));
+  const surLEcran = new Set<Element>([...tete.filter((e) => e.type !== 'jet'), ...(de ? [de] : []), ...Object.keys(x.ecran ?? {}).flatMap(reglages), ...Object.values(ouvre)]), corps = echangesFondus(z['creation.corps'].filter((e) => !surLEcran.has(e)));
   const { rubriques, suivent } = rubriquesDe(x, corps);
-  const rendre = ({ place, els }: Rubrique): string => `<section>${place.rubrique && !els.some((e) => titresDe(e).includes(place.rubrique!)) && !els.every((e) => e.type === 'bouton' || e.type === 'jet') ? h3(place.rubrique) : ''}${aLaSuite(els, regarde, suivent, !!place.cote)}</section>`;
-  const [cotes, autres] = [rubriques.filter((r) => r.place.cote), rubriques.filter((r) => !r.place.cote)];
-  const milieu = cotes.length
-    ? rubriques.flatMap((r) => (r === cotes[0] ? [`<div class="gs-colonnes">${cotes.map(rendre).join('')}</div>`] : autres.includes(r) ? [rendre(r)] : [])).join('')
-    : rubriques.map(rendre).join('');
+  const rendre = ({ place, els }: Rubrique, vue: string): string => `<section>${place.rubrique && place.rubrique !== ouverte.libelle && !els.some((e) => titresDe(e).includes(place.rubrique!)) && !els.every((e) => e.type === 'bouton' || e.type === 'jet' || (aDesValeurs(e) && !estCompteur(e) && !!titreDe(e))) ? h3(place.rubrique) : ''}${aLaSuite(els, vue, suivent, x, ouvre, d)}</section>`;
   const lisibles = [...corps, ...corps.flatMap((e) => (aDesValeurs(e) ? e.valeurs : [])), ...dansLesPages(corps)].filter((e) => seLit(pageDe(e)));
   const retenus = elementsDeLaPlace({ zone: 'corps', ids: x.regarde }, { corps }).flatMap((e): Element[] => (aDesValeurs(e) ? [...e.valeurs.filter((v) => v.presse), e] : [e]));
-  const vu = lisibles.find((e) => e.id === regarde) ?? retenus.find((e) => e.id === 'bagage') ?? retenus.find((e) => lisibles.includes(e) && pageDe(e)!.elements.some((l) => l.type === 'ligne'));
-  const page = vu && pageDe(vu);
-  const px = elementDe(porteur.elements, 'puce', 'px');
-  const gestes = z['creation.gestes'], avance = gestes[gestes.length - 1], suivante = etapes[rang + 1];
-  const acquis = (b: Bouton) => elementDe(porteur.elements, 'entite', `acquis/${b.id}`);
-  const etape = (b: Bouton): string => {
-    const valeur = elementDe(acquis(b)?.elements ?? [], 'puce', 'valeur')?.libelle, gagne = gains(acquis(b)), aCote = (b.libelle + gagne.join('')).length <= LETTRES_DE_L_ETAPE;
-    return ligneDeScene({
-      nom: b.libelle, precision: [valeur, ...(aCote ? [] : gagne)].filter(Boolean).join(' · ') || null, marques: aCote ? gagne.map((g) => `<em>${esc(g)}</em>`).join('') : '',
-      ...(b.refus === null ? { tenue: b.presse, designe: designe('bouton', b.id), attrs: joue(b.jeu) } : {}),
-    });
-  };
-  // À la fin, le personnage entier se lit d'un seul panneau.
+  const vu = lisibles.find((e) => e.id === regarde) ?? retenus.flatMap(objetsDe).find((p) => seLit(p.page)) ?? retenus.find((e) => lisibles.includes(e) && pageDe(e)!.elements.some((l) => l.type === 'ligne'));
+  const milieu = rubriques.filter((r) => !(de && r.place.apresLeDe)).map((r) => rendre(r, vu?.id ?? '')).join('');
+  // À la fin, le personnage entier se lit, ce qu'il a appris au milieu.
   const fini = !suivante && corps.every((e) => e.type === 'puce' && !seLit(e.page));
+  const [profil, appris] = personnage(porteur, { corps: fini ? corps : [], ailleurs: fini ? [] : puces(corps) }, d), decor = elementDe(porteur.elements, 'paysage', 'gravure')?.paysage;
   return pageDeScene({
-    classe: `gs-creation${seule ? ' gs-seule' : ''}`, titre: ouverte.libelle, refus,
-    sous: `<p>Étape ${rang + 1} sur ${etapes.length}</p>`,
-    outils: [
-      ...gestes.slice(0, -1).map((b) => ({ nom: b.libelle, designe: designe('bouton', b.id), attrs: joue(b.jeu), fermee: b.refus })),
-      { nom: seule ? MOTS.laisser : MOTS.quitter, touche: 'Échap', designe: designe('bouton', abandonner.id), attrs: `${joue(abandonner.jeu)}${rang > 0 && !seule ? ` data-confirme="${esc(MOTS.perdu)}"` : ''}` },
-    ],
-    corps: `${seule ? fondDeLEmpire(d) : ''}<div class="gs-heros">${elementDe(porteur.elements, 'puce', 'carriere') ? piedDeScene(porteur.id, undefined, d) : ''}<div class="gs-son-nom"><b>${esc(porteur.nom)}</b>${px && px.valeur !== '0' ? `<small>${esc(px.valeur ?? '0')} ${MOTS.px}</small>` : ''}</div>
-      <nav class="gs-etapes">${etapes.map(etape).join('')}</nav></div>
-      ${fini ? '' : panneauDeScene({ corps: milieu, cle: ouverte.id }, d)}
-      ${panneauDeScene({
-        titre: page?.nom ?? MOTS.retenu, sousTitre: page ? elementDe(page.elements, 'ligne', 'sous')?.texte : null, cle: `${ouverte.id}/${vu?.id ?? ''}`, corps: page ? detail(page, d) : personnage(porteur, fini ? corps : []),
-        pied: appelDeScene({ nom: avance.libelle, touche: 'Entrée', designe: designe('bouton', avance.id), attrs: joue(avance.jeu), fermee: avance.refus, precision: suivante?.libelle }),
-      }, d)}`,
+    classe: 'gs-vitrine gs-creation etal', titre: ouverte.libelle, refus, outils,
+    sous: sonNom + enTete,
+    corps: (decor ? gravureDeScene(decor, d) : fondDeLEmpire(d)) + fil + vitrineDeScene({
+      figures: aUnCorps(porteur) ? figuresDebout([{ combattant: porteur.id }], DEBOUT, d) : '',
+      lu: `<div class="gs-corps" data-cle="${esc(`${ouverte.id}/${vu?.id ?? (fini ? 'profil' : '')}`)}">${vu ? detail(vu, pageDe(vu)!, lisibles.some((e) => e.id === regarde) ? undefined : imageDe(ouverte, porteur, d), d) : `${regardeeDeScene({ nom: porteur.nom, ...(aUnCorps(porteur) ? { image: rondDeScene(porteur.id, undefined, d) } : {}), sous: DANS_SON_TITRE.flatMap((id) => elementDe(porteur.elements, 'puce', id)?.valeur ?? []).join(' · ') }, d)}${profil}${fini ? '' : appris}`}</div>`,
+      appel: appelDeScene(suite), etal: true,
+      choses: `<div class="gs-corps gs-a-choisir" data-cle="${esc(ouverte.id)}">${fini ? `<section>${appris}</section>` : milieu}</div>`,
+    }, d),
   });
 }

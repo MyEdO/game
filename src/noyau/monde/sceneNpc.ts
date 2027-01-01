@@ -193,8 +193,8 @@ export function pnjAuProfil(profil: string, id: string, cat: Catalogue = catalog
   return profilsStandardDe(collectionDuCatalogue('species', cat)).includes(profil) ? spawnEnemy({ ref: profil }, id, { x: 0, y: 0 }, sourceSansDe, undefined, cat) : undefined;
 }
 
-/** La créature `ref` du catalogue, montrée hors de toute scène sous l'id `id`. */
-export const creatureMontree = (ref: string, id: string, cat: Catalogue): Combatant => spawnEnemy({ ref }, id, { x: 0, y: 0 }, sourceSansDe, undefined, cat);
+/** La créature `ref` du catalogue, montrée hors de toute scène sous l'id `id`, aux faces de la graine de ce qu'elle tire au dé. */
+export const creatureMontree = (ref: string, id: string, cat: Catalogue): Combatant => spawnEnemy({ ref }, id, { x: 0, y: 0 }, sourceDeLaGraine, undefined, cat);
 
 const formesMontrees = memoParIdentiteEtDeps<EntreeDuDataset<'creatures'>, Combatant>(memoByRef);
 

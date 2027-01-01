@@ -81,6 +81,6 @@ it('seigneur d’Eilhart, bourg ouvert, le groupe y ordonne une palissade, la pa
   presser('[data-commerce-voie=fortification]');
   expect(lu('.gs-domaine .gs-panneau')).toContain('enceinte');
   presser('.gs-domaine .gs-appel[data-jeu*="faireBatir"]:enabled');
-  expect(lu('.gs-tenue'), 'le chantier est ouvert').toMatch(/Le chantierFortification.*Fini dans/u);
+  expect(lu('.gs-assemblee'), 'le chantier est ouvert').toMatch(/Le chantierFortification.*Fini dans/u);
   expect(reprise.querySelector('.gs-domaine [data-jeu*="faireBatir"]:enabled'), 'un chantier à la fois').toBeNull();
 }, 60000);

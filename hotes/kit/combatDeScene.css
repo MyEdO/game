@@ -62,6 +62,9 @@
 .gs-combat > :is(.gs-liste, .gs-chronique) .gs-corps :is(h3, p) { margin: 8px 18px 2px; font-size: 16px; line-height: 21px; }
 .gs-combat > .gs-liste .gs-corps > p { white-space: pre-line; }
 .gs-combat > .gs-chronique { right: 16px; top: 66px; bottom: 120px; width: 400px; }
+.gs-combat > .gs-chronique p > small { display: block; font-size: 14px; line-height: 18px; white-space: pre-line; color: var(--gs-os-2); }
+.gs-combat > .gs-chronique .gs-corps { display: flex; overflow: hidden; }
+.gs-combat > .gs-chronique .defile { flex: 1; overflow: hidden auto; scrollbar-width: thin; }
 .gs-combat > .gs-liste { left: 50%; bottom: 158px; width: 400px; max-height: calc(100% - 220px); transform: translateX(-50%); }
 .gs-combat .gs-liste .gs-ligne { align-items: center; text-align: left; min-height: 44px; padding: 6px 18px; font-size: 17px; }
 .gs-combat .gs-liste .gs-ligne > svg { margin-right: 12px; }
@@ -122,8 +125,9 @@
 .gs-console.adverse > #fin:has(> [aria-disabled="true"]) { display: none; }
 
 /* ce qui attend un geste, ou le refuse : au-dessus de la console */
-.gs-combat > :is(.gs-dit, .gs-refus) { position: absolute; z-index: 5; left: 50%; bottom: 158px; width: max-content; max-width: min(520px, 100% - 32px); box-sizing: border-box; padding: 7px 16px; transform: translateX(-50%); text-align: center; text-shadow: none; }
-.gs-combat:has(> .gs-liste) > :is(.gs-dit, .gs-refus) { display: none; }
+.gs-combat :is(.gs-dit, .gs-refus) { position: absolute; z-index: 5; left: 50%; bottom: 158px; width: max-content; max-width: min(520px, 100% - 32px); box-sizing: border-box; padding: 7px 16px; transform: translateX(-50%); text-align: center; text-shadow: none; }
+.gs-console > :is(.gs-dit, .gs-refus) { bottom: calc(100% - 28px); }
+.gs-combat:has(> .gs-liste) :is(.gs-dit, .gs-refus) { display: none; }
 /* ce qu'on vise se lit au bord, jamais sur ce qu'on vise, et ne prend aucun clic */
 .gs-combat > #apercu-cible { position: absolute; z-index: 4; left: 16px; top: 104px; text-shadow: none; width: 270px; }
 .gs-combat > #apercu-cible, .gs-combat > #apercu-cible * { pointer-events: none; }
@@ -165,7 +169,6 @@
   .gs-combat .gs-medaillon > .gs-touche { display: none; }
   .gs-combat > .gs-liste:has(.gs-autres) { width: auto; }
   .gs-combat > .gs-liste { left: 12px; right: 12px; bottom: 208px; width: auto; max-height: calc(100% - 320px); transform: none; }
-  .gs-combat > :is(.gs-dit, .gs-refus) { bottom: 240px; }
   .gs-combat > #apercu-cible { top: 142px; }
   .gs-combat:has(> .gs-liste) > #apercu-cible { display: none; }
 }
@@ -184,7 +187,6 @@
   .gs-combat .gs-objectif { top: 80px; }
   .gs-combat > .gs-liste:has(.gs-autres) { left: 12px; width: calc(100% - 88px); transform: none; }
   .gs-combat > .gs-liste { bottom: 92px; max-height: calc(100% - 110px); }
-  .gs-combat > :is(.gs-dit, .gs-refus) { bottom: 92px; }
 }
 
 /* le nom d'un but au sol : à la taille d'une plaque, le champ agrandi */

@@ -660,6 +660,7 @@
     "type": "careers",
     "label": "Chevaucheur de blaireau",
     "labelF": "Chevaucheuse de blaireau",
+    "nomCourt": "Chevaucheur",
     "class": {
       "id": "guerriers"
     },
@@ -2070,6 +2071,7 @@
     "type": "careers",
     "label": "Gardien de troupeaux de rhinox",
     "labelF": "Gardienne de troupeaux de rhinox",
+    "nomCourt": "Gardien de rhinox",
     "class": {
       "id": "ruraux"
     },
@@ -2352,6 +2354,7 @@
     "type": "careers",
     "label": "Chevalier du Soleil flamboyant",
     "labelF": "Chevalière du Soleil flamboyant",
+    "nomCourt": "Soleil flamboyant",
     "class": {
       "id": "guerriers"
     },
@@ -2374,6 +2377,7 @@
     "type": "careers",
     "label": "Chevalier du Loup Blanc",
     "labelF": "Chevalière du Loup Blanc",
+    "nomCourt": "Loup Blanc",
     "class": {
       "id": "guerriers"
     },
@@ -3005,6 +3009,7 @@
     "type": "careers",
     "label": "Prêtre marin de Manann",
     "labelF": "Prêtresse marine de Manann",
+    "nomCourt": "Prêtre marin",
     "class": {
       "id": "cotiers"
     },
@@ -7459,6 +7464,7 @@
     "id": "magus-du-culte-de-tzeentch",
     "type": "careers",
     "label": "Magus du culte de Tzeentch",
+    "nomCourt": "Magus de Tzeentch",
     "class": {
       "id": "lettres"
     },
@@ -7992,6 +7998,7 @@
     "type": "careers",
     "label": "Prêtre-forgeron de Vaul",
     "labelF": "Prêtresse-forgeronne de Vaul",
+    "nomCourt": "Prêtre de Vaul",
     "class": {
       "id": "lettres"
     },
@@ -8183,6 +8190,7 @@
     "type": "careers",
     "label": "Maître du savoir de Hoeth",
     "labelF": "Maîtresse du savoir de Hoeth",
+    "nomCourt": "Maître du savoir",
     "class": {
       "id": "lettres"
     },
@@ -8279,6 +8287,7 @@
     "type": "careers",
     "label": "Contrebandier terrestre",
     "labelF": "Contrebandière terrestre",
+    "nomCourt": "Contrebandier",
     "class": {
       "id": "riverains"
     },

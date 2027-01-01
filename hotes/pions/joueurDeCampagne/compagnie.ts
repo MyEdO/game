@@ -10,6 +10,7 @@ import { choseDOffice, choseDuPlan } from '../../kit/ficheDeScene';
 import { joue } from '../../kit/elements';
 import { COMMANDES } from '../../kit/commandes';
 import { enLettres } from '../../kit/enLettres';
+import { centrerCeQuiEstTenu } from '../../kit/listes';
 import { gesteDuBoutonDeScene } from '../../kit/piecesDeScene';
 import { voyageursEnScene } from '../../../src/hote/voyageurs';
 import type { VueDeLaSemaine } from '../../kit/semaineDeScene';
@@ -30,6 +31,7 @@ export const montrerLaFiche = (seance: Seance, s: ReturnType<typeof etat>, ouver
   seance.route.hidden = true;
   seance.afficher({ type: 'repos', refus: null });
   seance.grandeScene.enFond({ fiche: { zones, scene: ajouts, onglet: seance.onglet, objet, pressee, deroule: seance.deroule, refus: seance.refus } });
+  centrerCeQuiEstTenu(seance.section);
 };
 /** L'étape de la création que tient la page, le dé qu'elle jette devant elle. MyEdO/game#7875 */
 export const montrerLaCreation = (seance: Seance, s: ReturnType<typeof etat>, vue: ReturnType<typeof vueDeGestion>['zones'], duJet: ReturnType<typeof vueDeGestion>['duJet']): void => {
@@ -39,7 +41,7 @@ export const montrerLaCreation = (seance: Seance, s: ReturnType<typeof etat>, vu
   const origines = seance.joueur.origines();
   if (commencee(seance)) seance.grandeScene.enFond(ecran);
   else seance.grandeScene.montrerLeDepart(s, ecran, (origines.find((x) => x.id === seance.origine) ?? origines[0])?.scene ?? seance.joueur.sceneDuDepart());
-  seance.section.querySelector('.gs-etapes > .tenu')?.scrollIntoView?.({ block: 'nearest', inline: 'center' });
+  centrerCeQuiEstTenu(seance.section);
 };
 /** Le groupe qui se compose, devant le lieu d'où il part ; les dés d'un héros qui vient d'y entrer tiennent la main devant lui
  *  (MyEdO/game#7589). MyEdO/game#7801 */

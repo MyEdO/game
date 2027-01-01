@@ -62,6 +62,7 @@ import { creerActionsDuPlan } from './delegationDuPlan';
 import { creerActionsDesLieutenants } from './lieutenantsFlow';
 import { creerActionsDeLaPrime } from './prime';
 import { creerActionsDuDeploiement } from './deploiement';
+import { creerActionsDesPieges } from './pieges';
 import { creerActionsDeLaCharge } from './repartitionDeLaCharge';
 import { creerActionsDeLaProgression } from './progressionDOffice';
 import { creerActionsDeReparation } from './reparationFlow';
@@ -215,6 +216,7 @@ export function creerActionsDuNoyau(get: Get<JeuDuNoyau>, set: SetDesClesReserve
     ...creerActionsDesLieutenants(get, set),
     ...creerActionsDeLaPrime(get, set),
     ...creerActionsDuDeploiement(get, set),
+    ...creerActionsDesPieges(get, set),
     ...creerActionsDeLaCharge(get, set),
     ...creerActionsDeLaProgression(get, set),
     ...creerActionsDeReparation(get, set),

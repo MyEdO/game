@@ -22,6 +22,7 @@ import {
   compagnieDeLaPlace,
   compagnieParId,
   effectifDeLaCompagnie,
+  estDUnJoueur,
   placeDuHeros,
   type EtatDesCompagnies,
   type EtatDesCompagniesEtPlaces,
@@ -51,6 +52,13 @@ export function meneurParmi(membres: readonly Combatant[], lieutenants: readonly
 
 /** Le chef de la compagnie `id` (`meneurParmi`). PUR. */
 export const chefDeBande = (s: EtatDesCompagnies, id: IdDeCompagnie): Combatant | undefined => meneurParmi(effectifDeLaCompagnie(s, id), compagnieParId(s, id)?.lieutenants);
+
+/** Le Destin que le jeu garde à `id`, chef ou lieutenant d'une bande de joueur (`ReglageDesLieutenants.destin`) : il l'écarte de la mort, et aucun jet ne
+ *  s'achète avec lui ; 0 à tout autre. PUR. MyEdO/game#5215 */
+export function destinGarde(s: EtatDesCompagnies & Partial<Pick<Jeu, 'reglageDuTour'>>, id: string): number {
+  const garde = s.reglageDuTour?.lieutenants?.destin;
+  return garde && s.compagnies.some((c) => estDUnJoueur(c) && (chefDeBande(s, c.id)?.id === id || lieutenantsDe(s, c.id).some((h) => h.id === id))) ? garde : 0;
+}
 
 export type RangDuMembre = 'chef' | 'lieutenant';
 

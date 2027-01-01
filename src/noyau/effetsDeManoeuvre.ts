@@ -235,7 +235,7 @@ export function appliquerLaManoeuvreSurCible(get: Get, set: SetFn, touche: Touch
       return [];
     }
   }
-  const destin = destinAvantLesDegats(tgt, touche.destin, cat);
+  const destin = destinAvantLesDegats(get(), tgt, touche.destin);
   if (destin === 'offert') {
     ouvrirLaFenetreDuDestin(get, set, { heroId: tgt.id, source: 'avantLesDegats', touche: { mode: 'manoeuvre', touche }, cause: { genre: 'coup', assaillantId: attacker.id } });
     return [];
