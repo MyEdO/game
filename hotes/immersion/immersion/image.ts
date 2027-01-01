@@ -80,8 +80,6 @@ export const reglerLImage = (im: Immersion) => {
   im.rendu.outputColorSpace = SRGBColorSpace;
   im.rendu.toneMapping = COURBES[im.reglages.courbe];
   im.occultations = suivreLesOccultations(im.rendu, im.scene, im.camera, im.cellules);
-  const optique = im.reglages.controle ? undefined : lens(im.rendu, im.scene, im.camera, im.milieu.atmosphere, im.origine);
-  im.peindre = optique?.peindre ?? (() => im.rendu.render(im.scene, im.camera));
   const soleilA = (minute: number) => sceneSun(im.scene3d, minute, im.cat);
   if (!im.panorama) im.scene.add(new HemisphereLight(0xffffff, 0xffffff, ENERGIE_EN_THREE));
   else {
@@ -95,6 +93,8 @@ export const reglerLImage = (im: Immersion) => {
     im.feux = allumerLesFeux(im.scene, [...im.feuxDesRues, ...im.sourcesPosees].map(feuDe), im.mobilier?.feux);
     for (const m of im.refletantes) m.envMap = im.ciel.reflets;
   }
+  const optique = im.reglages.controle ? undefined : lens(im.rendu, im.scene, im.camera, im.milieu.atmosphere, im.origine);
+  im.peindre = optique?.peindre ?? (() => im.rendu.render(im.scene, im.camera));
   return optique?.programmes;
 };
 export const image = (im: Immersion, maintenant: number) => {

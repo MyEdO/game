@@ -7,6 +7,36 @@ import type { Emprise, Scene } from './scene';
 import { RAYON_DE_L_OEIL_M as HOMME_M } from './relief';
 import { cat, en, espace, M, maison, monter, villeDe } from '../../scenes/fixtures/villeDEssai.testkit';
 
+describe('la préparation du regard', () => {
+  const rue = () => villeDe([maison('m', [10, 10, 22, 20], [0])]);
+  const voir = (lieu: ReturnType<typeof espace>) => lieu.regard({ ...en(16, 8), h: 1.5 }, { ...en(16, 12), cotes: [1.5] });
+
+  it('reprend le calcul interrompu sur le même socle et lit la porte à chaque visée', () => {
+    const temoin = rue(), direct = espace(temoin), ferme = espace(temoin, () => false);
+    const vus = [voir(direct), voir(ferme)];
+    expect(vus.map((v) => v.blocked)).toEqual([false, true]);
+    const complet = [...espace(rue()).preparerLeRegard()].length;
+    const scene = rue(), ouvert = espace(scene), clos = espace(scene, () => false);
+    const debut = clos.preparerLeRegard();
+    expect(debut.next().done).toBe(false);
+    debut.return(undefined);
+    const suite = [...ouvert.preparerLeRegard()];
+    expect(suite.length).toBeGreaterThan(0);
+    expect(suite).toHaveLength(complet - 1);
+    expect([...clos.preparerLeRegard()]).toEqual([]);
+    expect([voir(ouvert), voir(clos), voir(ouvert)]).toEqual([...vus, vus[0]]);
+  });
+
+  it('termine la préparation partagée dès la première lecture synchrone', () => {
+    const scene = rue(), ouvert = espace(scene), clos = espace(scene, () => false);
+    const enCours = ouvert.preparerLeRegard();
+    expect(enCours.next().done).toBe(false);
+    expect(voir(clos).blocked).toBe(true);
+    expect(enCours.next().done).toBe(true);
+    expect(voir(ouvert).blocked).toBe(false);
+  });
+});
+
 describe('les chemins', () => {
   it('monte de la rue au deuxième étage d’une maison, et n’y monte plus la porte close', () => {
     const scene = monter(rueDu48), rue = { x: 29.7, y: 41, z: 0 };

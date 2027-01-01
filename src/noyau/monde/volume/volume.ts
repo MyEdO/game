@@ -52,6 +52,7 @@ import { spaceCellKey } from './architectureVisibility';
 import { aretesHorsDesNavires, provenanceDesNavires } from '../../planDeNavire';
 import { memoByRefDeps } from '../sceneMemo';
 import { memoByDeps } from '../../../lib/memoParIdentite';
+import { calculProgressif, type CalculProgressif } from './calculProgressif';
 import { mapLights } from '../vision';
 import type { Face } from './types';
 
@@ -412,11 +413,11 @@ const poser = (
   scene: Pick<Scene, 'dimensions' | 'layers'>,
   { cle, ref, facing, cell, ...a }: APoser,
   cat: Catalogue,
-): PoseAuVolume[] => {
+): PoseAuVolume | undefined => {
   const resolu = decorEnVolume(ref, facing, cat);
   const surLaCarte = caseSurLaCarte(scene, cell);
-  if (!resolu || !surLaCarte) return [];
-  return [{ pose: { cle: cle(surLaCarte), prop: resolu.prop.id, cap: resolu.cap, case: surLaCarte, ...a }, cell }];
+  if (!resolu || !surLaCarte) return;
+  return { pose: { cle: cle(surLaCarte), prop: resolu.prop.id, cap: resolu.cap, case: surLaCarte, ...a }, cell };
 };
 
 /** Le préfixe de la clé de pose (`PoseDeDecor.cle`) d'un ornement du bâti, par sa source. */
@@ -424,35 +425,56 @@ const PREFIXE_DE_CLE = { architecture: 'architecture', ornament: 'ornement', sou
 
 /** Les ornements du bâti de `scene` qui portent un cap (`ornementsDuBati`), posés (`poser`), chacun sur sa nappe
  *  porteuse s'il en a une. PUR. */
-const posesDuBati = (scene: SceneDuBati, cat: Catalogue): PoseAuVolume[] =>
-  ornementsDuBati(scene, cat).flatMap((o) => o.cap ? poser(scene, {
-    cle: () => `${PREFIXE_DE_CLE[o.source]}/${o.id}`, ref: o.prop, facing: o.cap, ...(o.biaisDeg ? { biaisDeg: o.biaisDeg } : {}),
-    ancre: o.ancre, piedM: o.solM + o.sureleveM, cell: o.case, ...(o.nappe ? { nappe: o.nappe } : {}),
-  }, cat) : []);
+function* posesDuBati(scene: SceneDuBati, cat: Catalogue) {
+  for (const o of ornementsDuBati(scene, cat)) {
+    if (!o.cap) continue;
+    const p = poser(scene, {
+      cle: () => `${PREFIXE_DE_CLE[o.source]}/${o.id}`, ref: o.prop, facing: o.cap, ...(o.biaisDeg ? { biaisDeg: o.biaisDeg } : {}),
+      ancre: o.ancre, piedM: o.solM + o.sureleveM, cell: o.case, ...(o.nappe ? { nappe: o.nappe } : {}),
+    }, cat);
+    if (p) yield p;
+  }
+}
 
 /** Les décors posés de `scene` vue par son volume (`couchesDuVolume` appliqué) : celui que son terrain pose sur chaque
  *  case de chaque couche (`decorDuTerrain`), case par case, puis chaque entité `prop`, dans l'ordre des entités, puis
  *  les ornements du bâti (`posesDuBati`). Un décor d'étage de `maisons` (`solDEtage`) tient à la plus haute couche. PUR. */
-function posesDuVolume(scene: Readonly<SceneDuVolume>, cat: Catalogue, maisons = scene.emprises): PoseAuVolume[] {
+function* posesDuVolume<T>(scene: Readonly<SceneDuVolume>, cat: Catalogue, retenir: (p: PoseAuVolume) => T, maisons = scene.emprises) {
   const { w, h } = scene.dimensions;
   const mpt = sceneMetresPerTile(scene);
   const luminaires = new Set(mapLights(scene, cat).map((source) => source.srcId));
-  const duTerrain = scene.layers.flatMap(({ z }) => Array.from({ length: w * h }, (_, i) => {
-    const [x, y] = [i % w, Math.floor(i / w)];
+  const poses: T[] = [];
+  for (const { z } of scene.layers) for (let i = 0; i < w * h; i++) {
+    const x = i % w, y = Math.floor(i / w);
     const decor = decorDuTerrain(tileAt(scene, x, y, z, cat), x, y, z, cat);
-    return decor ? poser(scene, {
-      cle: (c) => `terrain/${spaceCellKey(c.x, c.y, c.z)}`, ref: decor.prop, facing: decor.cap,
-      ancre: { x, y }, piedM: heightAt(scene, x, y, z), cell: { x, y, z },
-    }, cat) : [];
-  }).flat());
+    if (decor) {
+      const p = poser(scene, {
+        cle: (c) => `terrain/${spaceCellKey(c.x, c.y, c.z)}`, ref: decor.prop, facing: decor.cap,
+        ancre: { x, y }, piedM: heightAt(scene, x, y, z), cell: { x, y, z },
+      }, cat);
+      if (p) poses.push(retenir(p));
+    }
+    if ((i + 1) % 1024 === 0 || i + 1 === w * h) yield;
+  }
   const meublee = { ...scene, emprises: maisons }, plusHaute = Math.max(...scene.layers.map((l) => l.z));
-  const desEntites = scene.entities.flatMap((ent) => ent.kind === 'prop' ? poser(scene, {
-    cle: () => `entite/${ent.id}`, ref: ent.decor?.id, facing: ent.facing, ...(ent.biaisDeg ? { biaisDeg: ent.biaisDeg } : {}), ...(ent.echelle ? { echelle: ent.echelle } : {}),
-    ancre: ancreDuDecor(ent, mpt, cat), piedM: piedDuDecor(meublee, ent, cat), entId: ent.id,
-    cell: { ...ent.pos, z: solDEtage(meublee, ent, cat) === undefined ? ent.z ?? 0 : plusHaute },
-    ...(luminaires.has(ent.id) ? { luminaire: true as const } : {}),
-  }, cat) : []);
-  return [...duTerrain, ...desEntites, ...posesDuBati(scene, cat)];
+  let traites = 0;
+  for (const ent of scene.entities) {
+    if (ent.kind === 'prop') {
+      const p = poser(scene, {
+        cle: () => `entite/${ent.id}`, ref: ent.decor?.id, facing: ent.facing, ...(ent.biaisDeg ? { biaisDeg: ent.biaisDeg } : {}), ...(ent.echelle ? { echelle: ent.echelle } : {}),
+        ancre: ancreDuDecor(ent, mpt, cat), piedM: piedDuDecor(meublee, ent, cat), entId: ent.id,
+        cell: { ...ent.pos, z: solDEtage(meublee, ent, cat) === undefined ? ent.z ?? 0 : plusHaute },
+        ...(luminaires.has(ent.id) ? { luminaire: true as const } : {}),
+      }, cat);
+      if (p) poses.push(retenir(p));
+    }
+    if (++traites % 128 === 0) yield;
+  }
+  for (const p of posesDuBati(scene, cat)) {
+    poses.push(retenir(p));
+    if (++traites % 128 === 0) yield;
+  }
+  return poses;
 }
 
 /** Le décor `pose` posé, ses faces modelées par la recette de son type (`facesDuDecor`) à l'échelle `mpt`. */
@@ -559,7 +581,7 @@ export function volumeDepuis(
   const parCase = <T>(f: (x: number, y: number, z: number, i: number) => T) => new Map(scene.layers.map(({ z }) => [z, Array.from({ length: w * h }, (_, i) => f(i % w, Math.floor(i / w), z, i))]));
   const sols = parCase((x, y, z, i) =>
     avant && !aRefaire(x, y, z) ? avant.sols.get(z)![i] : floorFaces(scene, x, y, z, isOverhang(scene, x, y, z, cat), montants.get(z)!.get(`${x},${y}`) ?? [], cat));
-  const decors = posesDuVolume(scene, cat).filter(({ pose }) => !pose.nappe).map((p): DecorPose => {
+  const decors = calculProgressif(posesDuVolume(scene, cat, (p) => p)).lire().filter(({ pose }) => !pose.nappe).map((p): DecorPose => {
     const ancien = avant?.decors.get(p.pose.cle);
     return ancien && memeCase(ancien.cell, p.cell) && memePose(ancien.pose, p.pose) ? ancien : decorPose(p, mpt, cat);
   });
@@ -665,13 +687,20 @@ export function volumeDuMonde(
 /** Les décors posés de `scene` (`PoseDeDecor`), ceux dont le volume du monde (`volumeDuMonde`) pose les faces, dans
  *  son ordre (`posesDuVolume`), un décor d'étage au sol des `maisons` (`solDEtage`). Mémoïsés par scène, catalogue et
  *  maisons. PUR. */
-const posesRetenues = memoByRefDeps<Scene, PoseDeDecor[]>();
+const posesRetenues = memoByRefDeps<Scene, CalculProgressif<PoseDeDecor[]>>();
 
-export function posesDesDecors(scene: Scene, cat: Catalogue = catalogueDuProcessus(), maisons = scene.emprises): PoseDeDecor[] {
+function calculDesPoses(scene: Scene, cat: Catalogue, maisons = scene.emprises) {
   return posesRetenues(scene, [cat, maisons], () => {
     const vue = projectionDuVolume(scene);
-    return posesDuVolume({ ...vue, layers: couchesDuVolume(vue, cat) }, cat, maisons).map(({ pose }) => pose);
+    return calculProgressif(posesDuVolume({ ...vue, layers: couchesDuVolume(vue, cat) }, cat, ({ pose }) => pose, maisons));
   });
+}
+
+export const preparerLesPosesDesDecors = (scene: Scene, cat: Catalogue, maisons = scene.emprises) =>
+  calculDesPoses(scene, cat, maisons).preparer();
+
+export function posesDesDecors(scene: Scene, cat: Catalogue = catalogueDuProcessus(), maisons = scene.emprises): PoseDeDecor[] {
+  return calculDesPoses(scene, cat, maisons).lire();
 }
 
 /** Les dernières nappes de toit calculées, par le catalogue et les champs de la
