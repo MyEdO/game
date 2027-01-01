@@ -7,6 +7,8 @@ const TIRAGES = ['tirage', 'defaut', 'bourse', 'nom', 'physique'];
 /** Les compteurs à répartir que la suivante attend pleins : les Augmentations de carrière, Destin et Résilience. */
 const A_REPARTIR = (id: string) => id.startsWith('augmentation/') || id === 'destin';
 
+/** Ce qui ouvre l'écran d'un choix. */
+const QUI_OUVRENT = '.gs-cartes-de-choix [data-detail], [data-element="choix"][data-detail]';
 /** La création ouverte sous `racine` menée de sa page jusqu'à « Engager », au clic de ce que le parcours rend : à chaque
  *  page, chacun de ses tirages libres puis `apres` (la fenêtre qu'il ouvre menée), puis chaque choix sans valeur
  *  pressée à sa première valeur libre, à défaut un compteur à répartir d'un pas (`A_REPARTIR`, la valeur libre après la pressée), à
@@ -33,9 +35,9 @@ export function menerLaCreation(racine: HTMLElement, cliquer: (cible: HTMLElemen
       return jouee();
     };
     let el = regardee();
-    const cartes = tous('.gs-cartes-de-choix [data-detail]').length;
+    const cartes = tous(QUI_OUVRENT).length;
     for (let k = 0; !el && k < cartes; k++) {
-      cliquer(tous('.gs-cartes-de-choix [data-detail]')[k]);
+      cliquer(tous(QUI_OUVRENT)[k]);
       el = regardee();
       if (!el) revenir();
     }
