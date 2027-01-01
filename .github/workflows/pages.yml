@@ -9,9 +9,11 @@ on:
   push:
     branches: [main]
 
+# Une publication commencée va à son bout, la dernière poussée attend son tour : des fusions plus rapprochées que la durée
+# d'une construction laisseraient sinon le site en l'état.
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 permissions:
   contents: read

@@ -46,8 +46,8 @@ import type { Formula } from '../../engine/ops/formules';
 import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
 import { incomingTestLines } from '../../engine/ops/passifs';
 import { nomDeSource, sourceDuLot, type Applique } from '../../engine/faits';
-import { libelleDeDifficulte, sommeDesModificateursDR, type Combatant } from '../../engine/types';
-import { coeurDeLaPartie, type Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { sommeDesModificateursDR, type Combatant } from '../../engine/types';
+import { type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { prendreEpreuvesDuCumul } from '../../engine/evolutionDesTraumas';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { testSkillLabel } from '../../data/schemas/catalogue/libelles';
@@ -64,15 +64,11 @@ import {
   type ResteDuFlow,
   executerFlow,
   EMPTY_FLOW,
-  type ActeReconnu,
   avecLeContexteDEtat,
 } from '../../engine/flowCore';
 import { flowHasFreeAttack} from '../../engine/marcheDuFlux';
 import { issuesSelonLaTaille } from '../../engine/combat';
 import { mountOf } from '../mount';
-import { TEST_DE_PRIERE } from '../../engine/testDeMagie';
-import type { FaitAccompli } from '../../engine/actesReconnus';
-import { viseLeTest } from '../../engine/talentsPossedes';
 import { contexteDeQuiSOppose, jeteurDuTest, resoudreFlowTest } from '../../engine/decisionDuTest';
 import { avancerLaCoque, conduire, peutCourir } from '../conduiteDeCoque';
 import { subirUnProbleme } from '../problemeDeVehicule';
@@ -84,11 +80,10 @@ import type { FrappesDeManoeuvre, CumulsOpposes, OpposedFreeze } from '../pendin
 import type { CascadeStep } from '../pendings/cascade';
 import type { RepartitionEnCours } from '../pendings/butin';
 import { battleRng } from '../battleRng';
-import { flowMuet, humanizeFlow } from '../codex/mots/flux';
 import { applyLeafOps, porterOpsCtx, lierLaSuite, apresLesOpsDuMonde } from '../effets/ops';
 import { drainPendingLog, enfilerAuJournal } from '../effets/journal';
 import { jouerLesClotures, confierLaSuite, comptePorteursDeSuite } from '../effets/suites';
-import { offreAuDecideur, refusDeLaBranche, detailDeBranche } from '../effets/branches';
+import { offreAuDecideur, refusDeLaBranche } from '../effets/branches';
 import { jouerSurLeNavire } from '../effets/feuille';
 import { MAIN_RENDUE } from '../effets/marche';
 import { apaiserUnTourbillon } from './tourbillon';
@@ -133,7 +128,7 @@ import { autourDuVehicule, bordDe } from '../monde/shipPostes';
 import { echelleDe } from '../../geometry/grid';
 import { caracDuCombattant, resolveFormula, valeurSansTirage, type Referent } from '../../engine/formule';
 import { porteeEnCases } from '../../engine/grid';
-import { deElide, t } from '../../i18n';
+import { t } from '../../i18n';
 import { payerLePrix } from '../bourseFlow';
 import { accorderLAttaqueGratuite } from './suiteDuCoup';
 import { applyFocusInterruption } from './tirsPreventifs';
@@ -180,7 +175,9 @@ import {
   ciblesADesigner,
   designationDOffice,
   designerLesAdversaires,
+  detailDeLOffre,
   entameUneEmpoignadeTenue,
+  faitsDeLaGratuite,
   idsAutour,
   intituleDuRound,
   ligneDeDesignation,
@@ -255,27 +252,6 @@ export function applyTriggeredTestBranch(
   // La branche pure relaie le MÊME contexte : un effet actif y est posé ancré à sa source, comme partout
   // ailleurs (`condition` récurrente d'une rangée de Colère, `LDB 40 l.72`).
   return dansUnEvenement(() => runPureFlowLines(c, caster, branch, { ...oc, auteurId: auteurDuFlow(oc, caster), idNeuf: exec.get().forgerUnId, ...crochetsDeBlessure(exec.get, exec.set) }, faitsDuLieu(exec.get)), true);
-}
-
-/** Ce qu'une option offerte à `c`, celle qui décline (`decline`) ou une autre, engage : son effet `branche` en prose joueur (`detailDeBranche`), un Test
- *  sous `cc` avec sa Difficulté et la Colère qu'il risque ; pour l'offre d'un `acte`, ce qu'elle dépense de sa période.
- *  LDB 40 l.36, l.95 */
-export function detailDeLOffre(c: Combatant, decline: boolean, branche: Flow | undefined, cc: ConditionCtx, acte: ActeReconnu | undefined, cat: Catalogue): { detail?: string } {
-  if (branche?.kind !== 'test') return branche && !flowMuet(branche) ? detailDeBranche(branche, cat) : acte && decline ? { detail: t('offre.acte.non') } : {};
-  const { test } = branche;
-  const { difficulty } = resoudreFlowTest(test, { cc, sujet: c, catalogue: cat });
-  const dite = (f: Flow): string => (flowMuet(f) ? t('codex.flow.rien') : humanizeFlow(f, [], cat));
-  return { detail: [
-    t('offre.test', { sujet: deElide(testSkillLabel(test, cat) ?? t('codex.flow.unTest')), difficulte: libelleDeDifficulte(difficulty, coeurDeLaPartie(cat)), ok: dite(branche.reussite), ko: dite(branche.echec) }),
-    ...(viseLeTest(TEST_DE_PRIERE, test, cat) && c.sinPoints ? [t('offre.colere', { n: c.sinPoints })] : []),
-    ...(acte ? [t('offre.acte.oui')] : []),
-  ].join(' ') };
-}
-
-/** Ce qu'accomplirait l'effet `flow` d'une option sous `ctx` : l'attaque gratuite qu'il accorde. LDB 40 l.25-31 */
-export function faitsDeLaGratuite(ctx: Pick<ExecCtx, 'get' | 'freeAttack'>, flow: Flow | undefined): FaitAccompli[] {
-  const cible = ctx.freeAttack && 'targetId' in ctx.freeAttack && flow && flowHasFreeAttack(flow) ? inBattleId(ctx.get().battle, ctx.freeAttack.targetId) : undefined;
-  return cible ? [agressionDe(cible)] : [];
 }
 
 /** Dit, à l'appel, si la main a été rendue depuis ce relevé : une étape qui attend s'est ouverte. */
