@@ -14,6 +14,7 @@ import { refineProse } from '../data/schemas/grammaire/prose';
 import { noeudObjet, rapportDeFautes, validerFormeVivante } from '../data/schemas/validate';
 import { memoParIdentiteEtDeps } from '../lib/memoParIdentite';
 import { tableTotale } from '../lib/tableTotale';
+import { retenirLaFormeProuvee } from './validateScene/schema';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
@@ -66,6 +67,7 @@ export function paquetDisqueDuJeu(c: BuiltinCampaign): PaquetDuJeu & Record<stri
  *  (`paquetDuJeu`), l'`id` est celui de la campagne, l'entrée sa première scène. */
 export function campagneDuJeu(c: BuiltinCampaign): CampagneLancee {
   const doc = paquetDuJeu(c);
+  retenirLaFormeProuvee(doc, paquetCommite(c).cat ?? catalogueDuProcessus());
   return campagneDuDocument(doc, c.id, doc.scenes[0].id);
 }
 
