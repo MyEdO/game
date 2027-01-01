@@ -143,7 +143,7 @@ import { touchActors } from './combatOrParty';
 import { endShanty } from './finDuChant';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { engagesDe, isEngagedWith, resteEngageAuRoundSuivant } from '../engine/engagement';
-import { cranDeTaille } from '../engine/size';
+import { cranDeTaille, tailleCourante } from '../engine/size';
 import { effectiveSkillCharKey } from '../engine/skills';
 import { porteeEnCases } from '../engine/grid';
 import { effetsDesAttributs } from '../engine/domainAttributes';
@@ -637,11 +637,11 @@ function targetsFor(get: Get, actor: Combatant, { trigger, on, source }: Trigger
       const held = actor.grapplingWith ?? [];
       const capacity = Math.max(0, on.max - held.length);
       if (capacity === 0) return { cibles: [] };
-      const selfSize = cranDeTaille(actor.size, cat);
+      const selfSize = cranDeTaille(tailleCourante(actor), cat);
       const eligible = battle.combatants.filter((c) =>
         c.id !== actor.id && campOf(c) !== campOf(actor)
         && isEngagedWith(actor, c, cat) && !held.includes(c.id)
-        && (on.sizeAtMost !== 'soi' || cranDeTaille(c.size, cat) <= selfSize));
+        && (on.sizeAtMost !== 'soi' || cranDeTaille(tailleCourante(c), cat) <= selfSize));
       eligible.sort((a, b) => distanceDeCombat(get().scene, actor, a, cat) - distanceDeCombat(get().scene, actor, b, cat)); // les plus proches d'abord
       return { cibles: eligible.slice(0, capacity) };
     }

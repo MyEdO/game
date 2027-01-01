@@ -224,6 +224,8 @@ declare const marqueDuCompte: unique symbol;
 export interface CompteDesCritiques {
   critiques: readonly CritiqueDuCoup[];
   mortSubite: boolean;
+  /** Un Coup Critique que la Mort subite de son porteur écarte. LDB 18 l.44 */
+  critiqueEcarte?: true;
   relance: boolean;
   readonly blessures: number;
   readonly [marqueDuCompte]: true;
@@ -345,7 +347,8 @@ export function critiquesDuCoup(
   const jeu = jeuForce ?? jeuDeCritique(false, cat);
   if (usesSuddenDeath(c, cat)) {
     const seuilAtteint = jeu === 'crb' ? atteintZero(lost, current) : depasse(jeu, coup.touche, lost, current);
-    return compteNe([], R.depassement && jeu !== 'aa' && seuilAtteint, false, lost);
+    const compte = compteNe([], R.depassement && jeu !== 'aa' && seuilAtteint, false, lost);
+    return coup.coupCritique === null ? compte : { ...compte, critiqueEcarte: true };
   }
   const { surBlessures } = R;
   if (surBlessures && (!coup.touche || etatAZeroTenu(c, cat))) return compteNe([], false, false, lost);

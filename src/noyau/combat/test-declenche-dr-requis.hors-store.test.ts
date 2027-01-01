@@ -147,7 +147,8 @@ describe('Test opposé : la branche lit le DR net et la Maladresse du jet propre
     } else {
       resolveFlowTest({ get: banc.getState, set: banc.setState, target: porteur, caster: adverse, label: 'Opposé' }, { kind: 'test', test: OPPOSE, ...branches }, EMPTY_FLOW);
     }
-    if (voie !== 'sans fenêtre') expect(avanceEtapeCascade(banc.getState, () => sien)).toBe(voie === 'bande' ? 'testDeclencheEnBande' : 'testDeclenche');
+    if (voie === 'sans fenêtre') expect(avanceEtapeCascade(banc.getState, () => autre), 'le héros attaquant jette à sa fenêtre').toBe('adverseDuTestOppose');
+    else expect(avanceEtapeCascade(banc.getState, () => sien)).toBe(voie === 'bande' ? 'testDeclencheEnBande' : 'testDeclenche');
     return marque(porteur);
   }
 

@@ -58,7 +58,7 @@ import { designeGaranti } from './ligneDeJet';
 import { currentTargetingMode, teleporteDe } from './targetingModes';
 import { COND, armeTientUnPion, isOutOfAction, refusDeDetermination, raisonVerrouDe, raisonVerrouEtat, refusVerrouDAction } from '../engine/conditions';
 import { engagesDe } from '../engine/engagement';
-import { sizeGap } from '../engine/size';
+import { sizeGap, tailleCourante } from '../engine/size';
 import { armeDeMainPrincipale, tirInterdit } from '../engine/combat';
 import { passageARamper } from './monde/passages';
 import { desengagementSansAction, refusDEsquiveDeDesengagement } from './combat/desengagement';
@@ -605,7 +605,7 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
   'battement-de-lame-connu': (ctx) => (armeLeModeDeTouche(ctx.active, 'battement', catalogueDu(ctx)) ? ok : no({ motif: 'noBattement' })),
   /** Un adversaire Engagé qui n'est pas de Taille supérieure. CRB 021 l.63 ; CRB 115 l.204-215 */
   'adversaire-a-battre': (ctx) =>
-    (engagesDe(ctx.active, ctx.battle.combatants, catalogueDu(ctx)).some((f) => sizeGap(f.size, ctx.active.size, catalogueDu(ctx)) <= 0) ? ok : no({ motif: 'adversairesPlusGrands' })),
+    (engagesDe(ctx.active, ctx.battle.combatants, catalogueDu(ctx)).some((f) => sizeGap(tailleCourante(f), tailleCourante(ctx.active), catalogueDu(ctx)) <= 0) ? ok : no({ motif: 'adversairesPlusGrands' })),
   /** CRB 021 l.195 */
   'desarmement-connu': (ctx) => (armeLeModeDeTouche(ctx.active, 'desarmement', catalogueDu(ctx)) ? ok : no({ motif: 'noDesarmement' })),
   /** CRB 021 l.191 */

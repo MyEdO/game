@@ -39,7 +39,7 @@ import type { Combatant, Weapon, HitLocation, ItemInstance } from '../../engine/
 import type { TraitList } from '../../engine/statEntry';
 import { armeDeLaParadeOuDeLaMain, jetPourToucherDe, toucheAvecPrise, type AttackResult, type CampsDuCoup, type SuiteDuMode } from '../../engine/combat';
 import { fateSaveOptions } from '../../engine/fortune';
-import { sizeGap } from '../../engine/size';
+import { sizeGap, tailleCourante } from '../../engine/size';
 import { crochetsDeBlessure } from './perteHorsCoup';
 import { pousseeAuBouclierPayable } from './porteBouclier';
 import { renversementAPrendre } from './advantagePool';
@@ -393,7 +393,7 @@ function repousseAuBouclier({ attacker, target, res }: LectureDeTouche): ReturnT
 /** Beat Blade : la touche renonce à ses Dégâts, et son après-coup joue l'événement `onBattement` ; contre un adversaire
  *  de Taille supérieure, la touche garde ses Dégâts. CRB 021 l.63 ; CRB 115 l.204-215 */
 function battement({ etat, attacker, target }: LectureDeTouche): ReturnType<EffetDuMode> {
-  if (sizeGap(target.size, attacker.size, catalogueDu(etat)) > 0) return null;
+  if (sizeGap(tailleCourante(target), tailleCourante(attacker), catalogueDu(etat)) > 0) return null;
   return { issue: { genre: 'battement', attaquant: nomDe(attacker), cible: nomDe(target) }, ecrire: () => [], suite: 'battement' };
 }
 
@@ -404,7 +404,7 @@ export const DR_DU_DESARMEMENT = 4;
  *  cible l'arme tenue (`armeDeLaParadeOuDeLaMain`) ; contre un adversaire de Taille supérieure ou sans arme à perdre, la touche garde
  *  ses Dégâts. CRB 021 l.195 ; CRB 115 l.204-215 */
 function desarmement({ etat, attacker, target, res }: LectureDeTouche): ReturnType<EffetDuMode> {
-  if (res.netSL < DR_DU_DESARMEMENT || sizeGap(target.size, attacker.size, catalogueDu(etat)) > 0) return null;
+  if (res.netSL < DR_DU_DESARMEMENT || sizeGap(tailleCourante(target), tailleCourante(attacker), catalogueDu(etat)) > 0) return null;
   if (!armeDeLaParadeOuDeLaMain(target, res.parryWeapon, objetDuNarratif(etat.campaignNarratif, catalogueDu(etat)), catalogueDu(etat))) return null;
   return { issue: { genre: 'desarmement', attaquant: nomDe(attacker), cible: nomDe(target) }, ecrire: () => [], suite: 'desarmement' };
 }

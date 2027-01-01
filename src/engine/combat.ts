@@ -173,6 +173,7 @@ import {
   stepSize,
   forceOpposedOutcome,
   type IssuesSelonLaTaille,
+  tailleCourante,
 } from './size';
 import type { MitigationDesBlessures } from './faits';
 import type { ChiffresDuCoup, EntreeDuCoup } from './journal';
@@ -1088,7 +1089,7 @@ export function ligneDeLocalisationVisee(
   attacker: Combatant, target: Combatant | null, weapon: Weapon, lieu: string | undefined, solde: number | undefined, cat: Catalogue,
 ): LigneDeModificateur | null {
   if (weapon.critiqueChoisi || (target && weapon.type === 'melee' && estNavire(target, cat) && !defenseurImmobile(target, cat))) return null;
-  if (target && !isVehicle(target) && (sizeGap(target.size, attacker.size, cat) >= 2 || assautFausse(target, weapon.type, 'localisationAuChoix', cat))) return null;
+  if (target && !isVehicle(target) && (sizeGap(tailleCourante(target), tailleCourante(attacker), cat) >= 2 || assautFausse(target, weapon.type, 'localisationAuChoix', cat))) return null;
   if (lieu && target && isVehicle(target) && hullNavalTraits(target, cat).some(({ id }) => entreeDe('navalTraits', id, cat)?.viseeLevee?.id === lieu)) return null;
   const l = ligneDeRegle('viser-une-localisation', lieu ? 'localisation' : 'vehicule-en-marche', {
     ajuste: (mod) => penaliteDeLocalisationVisee(attacker, mod, weapon.type, lieu, weapon, circonstancesDe(attacker, target, solde, weapon), cat, target ?? undefined),
@@ -1175,7 +1176,7 @@ export function attackModifiers(
   }
   // Le plus petit, mêlée ET tir (LDB 85 l.366), sauf le tir sur une coque dont la Taille est déclarée (EW 19 l.118).
   // Une Nuée ignore TOUTES les règles de Taille (l.253).
-  if (target && !attacker.swarm && !target.swarm && !(opts.kind === 'distance' && target.size && isVehicle(target)) && sizeGap(attacker.size, target.size, cat) < 0) verser(out, ligneDeRegle('taille-modificateurs-en-combat', 'plus-petit', undefined, cat));
+  if (target && !attacker.swarm && !target.swarm && !(opts.kind === 'distance' && target.size && isVehicle(target)) && sizeGap(tailleCourante(attacker), tailleCourante(target), cat) < 0) verser(out, ligneDeRegle('taille-modificateurs-en-combat', 'plus-petit', undefined, cat));
   out.mods.push(...lignesDAttaqueDeLObjet(weapon, { attaquant: attacker, cible: target }, cat));
   if (getTestPolicy(cat).inversion === 'avantage') verser(out, ...inversionsDeLArme(weapon, 'attaque', { attaquant: attacker, cible: target }, cat));
   verser(out, ...lignesDuService(weapon, cat));
@@ -1204,11 +1205,11 @@ export function attackModifiers(
 /** La ligne de Taille de la cible d'un tir : celle de sa catégorie quand la fiche en vigueur la chiffre, sinon celle de
  *  sa Taille Monstrueuse ou comparée à celle du tireur. LDB 14 l.116-129 ; CRB 036 l.157 ; CRB 115 l.206-216 */
 function ligneDeTailleAuTir(attacker: Combatant, target: Combatant, cat: Catalogue): LigneDeModificateur | null {
-  const taille = effectiveSize(target.size);
+  const taille = tailleCourante(target);
   const absolue = ligneDeRegle('taille-cible-au-tir', taille, undefined, cat);
   if (absolue) return montantDe(absolue) ? absolue : null;
   if (taille === 'monstrueuse') return ligneDeRegle('taille-cible-au-tir', 'monstrueux', undefined, cat);
-  const ecart = sizeGap(target.size, attacker.size, cat);
+  const ecart = sizeGap(tailleCourante(target), tailleCourante(attacker), cat);
   return ecart > 0 ? ligneDeRegle('taille-cible-au-tir', 'plus-grand', undefined, cat)
     : ecart < 0 ? ligneDeRegle('taille-cible-au-tir', 'plus-petit', undefined, cat) : null;
 }
@@ -1584,7 +1585,7 @@ export const GRAPPLE_TEST_CTX: EtatTestCtx = { movement: true };
 /** Ce que la Taille impose au Test opposé de Force de `attaquant` contre `defenseur`, chacun compté de ses crans
  *  (`tailleEnForceOpposee`) ; `undefined` à Tailles égales. LDB 85 l.378 ; CRB 115 l.242 ; ZI 49 l.81 */
 export function issuesSelonLaTaille(attaquant: Combatant, defenseur: Combatant, cat: Catalogue): IssuesSelonLaTaille | undefined {
-  const [a, d] = [attaquant, defenseur].map((c) => stepSize(c.size, passiveMods(c, cat).reduce((n, { op }) => (op.op === 'tailleEnForceOpposee' ? n + op.crans : n), 0)));
+  const [a, d] = [attaquant, defenseur].map((c) => stepSize(tailleCourante(c), passiveMods(c, cat).reduce((n, { op }) => (op.op === 'tailleEnForceOpposee' ? n + op.crans : n), 0)));
   const issues: IssuesSelonLaTaille = { attaquant: forceOpposedOutcome(a, d, cat), defenseur: forceOpposedOutcome(d, a, cat) };
   return issues.attaquant === 'normal' && issues.defenseur === 'normal' ? undefined : issues;
 }
@@ -1807,7 +1808,7 @@ function combineOpposed(
   res.defenderDetail = defLine;
   res.parryWeapon = usedParry;
   Object.assign(res, opposant);
-  if (res.hit && frappeMortelleDeTaille({ size: dmgProxy?.size ?? attacker.size, swarm: attacker.swarm }, defender.size, cat)) res.cleave = true; // Frappe Mortelle (LDB 85 l.362/253) ; charge montée → Taille de la monture
+  if (res.hit && frappeMortelleDeTaille({ size: dmgProxy?.size ?? tailleCourante(attacker), swarm: attacker.swarm }, tailleCourante(defender), cat)) res.cleave = true; // Frappe Mortelle (LDB 85 l.362/253) ; charge montée → Taille de la monture
   return res;
 }
 
@@ -1871,7 +1872,7 @@ function passiveOutcome(
     issue: { genre: 'manque', attaquant: nomDe(attacker), cible: nomDe(defender) },
   };
   const res = applyHit(attacker, defender, weapon, ligne, dr, atk.isDouble && ligne.success, derivation, localisationDuCoup(attacker, weapon, location), dmgProxy, undefined, withhold);
-  if (kind === 'melee' && res.hit && frappeMortelleDeTaille({ size: dmgProxy?.size ?? attacker.size, swarm: attacker.swarm }, defender.size, cat)) res.cleave = true; // LDB 85 l.362/253 ; LDB 14 l.181
+  if (kind === 'melee' && res.hit && frappeMortelleDeTaille({ size: dmgProxy?.size ?? tailleCourante(attacker), swarm: attacker.swarm }, tailleCourante(defender), cat)) res.cleave = true; // LDB 85 l.362/253 ; LDB 14 l.181
   return res;
 }
 
@@ -2389,7 +2390,7 @@ export function compteDuCoup(
   const compte = critiquesDuCoup(cible, { ...coup, touche: true, relance: relancee !== undefined || aTirer, blessures }, undefined, cat);
   // CRB 038 l.57
   if (res.retenu && regimeDesBlessures(cat).regime === 'crb') {
-    return { compte: { ...compte, critiques: [] }, ...lieux, coupCritique: false };
+    return { compte: { ...compte, critiques: [], critiqueEcarte: undefined }, ...lieux, coupCritique: false };
   }
   // CRB 038 l.51-53 ; EDOC 084 l.51
   if (lieuDuDouble && localisationsAbsentes(cible, cat).has(lieuDuDouble)) {
@@ -2557,7 +2558,7 @@ function sansEchecDeLArme<L extends RollBreakdown>(w: Weapon | undefined, c: Com
  *  MDG 68 l.51 */
 export function partDeTailleDuCoup(attacker: Combatant, defender: Combatant, weapon: Weapon, coup: { sb: number; size: Combatant['size']; gratuite: boolean | undefined }, cat: Catalogue): PartDeTaille {
   if (attacker.swarm || defender.swarm || hullHitAdjust(coup.size, weapon, defender, cat)) return SANS_PART_DE_TAILLE;
-  return partDeTaille(coup.size, defender.size, { bf: coup.sb, normal: weapon.type === 'melee' && !coup.gratuite }, cat);
+  return partDeTaille(coup.size, tailleCourante(defender), { bf: coup.sb, normal: weapon.type === 'melee' && !coup.gratuite }, cat);
 }
 
 /** Un passif de `defender`, ou d'une zone qui le couvre, fait-il un Coup critique du coup que lui porte `attacker` au jet `roll`
@@ -2601,17 +2602,17 @@ function applyHit(
   const isCritical = (critical || empale || auPalier || critiqueSubi(attacker, defender, atkBd.roll, cat) || !!weapon.critiqueChoisi) && !withholding && !weapon.sansCritique; // LDB 18 l.30 ; AA 45 l.37 ; DPG 21 l.203
   // Éthéré (LDB 85 l.134) : « ne peut être blessée que par les Attaques magiques » — une attaque
   // non magique (créature non Magique/Démoniaque, arme non magique) passe au travers : 0 Blessure.
-  const dmgSize = dmgProxy?.size ?? attacker.size; // Taille servant aux règles de DÉGÂTS (Atouts conférés + ×N)
+  const dmgSize = dmgProxy?.size ?? tailleCourante(attacker); // Taille servant aux règles de DÉGÂTS (Atouts conférés + ×N)
   // MDG 68 l.41, l.49, l.51, l.53-72.
   const hullAdj = hullHitAdjust(dmgSize, weapon, defender, cat);
   const hullBlocked = !!hullAdj && 'blocked' in hullAdj;
   // AA 77 l.7
-  const beMult = structureEnduranceMult(weapon, defender, attacker.size, cat);
+  const beMult = structureEnduranceMult(weapon, defender, tailleCourante(attacker), cat);
   const siege = siegeMultiplier(weapon, defender, cat);
   const mitigation = mitigationDuCoup(weapon, defender, loc, attacker, cat);
   const touche: ToucheDuCoup = {
     genre: 'touche', attaquant: nomDe(attacker), cible: nomDe(defender), forme: defender.bodyShape, mitigation,
-    ...(beMult > 1 && mitigation.be === 'deduit' ? { structure: { be: bonus(effectiveChar(defender, 'endurance', cat)), mult: beMult, taille: effectiveSize(structureTaille(defender, cat)), tailleAttaquant: effectiveSize(attacker.size) } } : {}),
+    ...(beMult > 1 && mitigation.be === 'deduit' ? { structure: { be: bonus(effectiveChar(defender, 'endurance', cat)), mult: beMult, taille: effectiveSize(structureTaille(defender, cat)), tailleAttaquant: tailleCourante(attacker) } } : {}),
     ...(siege > 1 ? { siege } : {}),
     ...(hullBlocked ? { coque: hullAdj.blocked === 'petites-armes' ? 'petites-armes' as const : 'taille' as const } : {}),
     ...(immunite ? { immunite } : {}),

@@ -130,7 +130,7 @@ function etapeDuCoup(get: Get, id: ActionId, mover: Combatant, foe: Combatant): 
     ligne: { test }, difficulty: DIFFICULTE_PAR_DEFAUT, stake: stakeRef('flux', enjeu, undefined, cat),
     meta: { source: entiteDAction(id) },
     annulable: {},
-  }, { adversaire: foe, sujet: test, difficulty: DIFFICULTE_PAR_DEFAUT, issueDuFige: true });
+  }, { adversaire: foe, sujet: test, difficulty: DIFFICULTE_PAR_DEFAUT });
 }
 
 /** Ouvre le coup `id` de `mover` parmi les adversaires `candidats` (`adversairesDuCoup`) : l'étape de son Test contre le seul,

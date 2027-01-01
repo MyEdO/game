@@ -34,7 +34,7 @@ import { isVehicle } from './coque';
 import type { PlayerText } from '../i18n/playerText';
 import { ciblePsy, ciblePsyLue, estCibleType, identiteDeCiblage, selonCible, type CiblePsy } from './psych/ciblage';
 import { opPsy, traitsPsyProjetes } from './psych/opsPsy';
-import { SizeCategory, sizeGap } from './size';
+import { SizeCategory, sizeGap, tailleCourante } from './size';
 import { isInanimate } from './structures';
 import { COND, hasCondition, isOutOfAction, removeActiveEffects } from './conditions';
 import { attaqueImposee } from './tourImpose';
@@ -277,7 +277,7 @@ function psyInspiree(self: Combatant, s: SourcePsy, selfSizeForSize: SizeCategor
     // AA 86 l.25
     // LDB 85 l.383 ; EW 19 l.114
     const agressif = agressifEnvers(foe, self), coque = isVehicle(foe);
-    const size = agressif && !isInanimate(foe) ? peurTerreurFromSize(foe.size, selfSizeForSize ?? self.size, cat) : null;
+    const size = agressif && !isInanimate(foe) ? peurTerreurFromSize(tailleCourante(foe), selfSizeForSize ?? tailleCourante(self), cat) : null;
     if (size) cands.push(size);
     const inspire = foe.traits?.some((t) => traitSuspendu(foe, t.id)) ? parsePsychTraits(foe.traits.filter((t) => !traitSuspendu(foe, t.id)), cat) : foe;
     if (inspire.causesTerreur && (agressif || !coque)) cands.push({ kind: PSY.terreur, indice: inspire.causesTerreur });

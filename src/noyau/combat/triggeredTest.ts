@@ -175,6 +175,7 @@ import { refuserGeste } from '../refusVisible';
 import { agressionDe, choixAverti, consentir, enfreint, franchirLaConscience, sortSEnPrendA } from '../infraction';
 import {
   ancreDeLaCascade,
+  idDeLEtapeEnValidation,
   oppositionDeLEtape,
   pushStep,
   resoudreOppositionDeCascade,
@@ -198,6 +199,7 @@ import {
   pousseSi,
   groupeDUnSeul,
   type BandLigne,
+  type MonoSpec,
 } from '../rollSeam';
 import { choixDeploye, choixDu, coutChiffre, offreDesOptions, optionPrise, optionsOuvertes, ouiOuNon, type NoeudDeChoix } from '../noeudDeChoix';
 import { HORIZON_DE_BENEFICE, meilleureCible, meilleureOption, nombreDeDesignations } from '../monde/aiSpellValue';
@@ -630,6 +632,20 @@ export function rollFrozenOpposedAttacker(
 ): TestResult {
   const oppose: SujetContextualise = { ...sujet, contexte: sujet.contexte ?? 'oppose' };
   return figerLeJet(attacker, oppose, rollLine({ ...ligne, actor: attacker, test: oppose, difficulty, whenHolds }, cat), cat);
+}
+
+/** L'étape où `adversaire`, qu'un siège humain tient, jette son Test `jet` avant l'étape `etape` qui s'y oppose : elle la porte, et
+ *  l'`opposition` à laquelle ce jet manque (`meta.opposeEnAttente`), sous l'enjeu `stake`. LDB 12 l.160 */
+export function etapeDeLAdversaire(
+  etape: BuiltCascadeStep, adversaire: Combatant, { sujet, difficulty, ligne, whenHolds }: { sujet: SujetContextualise; difficulty: Difficulty; ligne: BandLigne; whenHolds: WhenHolds },
+  opposition: Omit<OpposedFreeze, 'aT'>, stake: MonoSpec['stake'], cat: Catalogue,
+): BuiltCascadeStep | undefined {
+  const { source, differeLaSuite } = etape.meta ?? {};
+  return monoStep({
+    id: `${etape.id}-adverse`, kind: 'adverseDuTestOppose', label: etape.label, icon: etape.icon, actor: adversaire, difficulty,
+    ligne: { ...ligne, test: { ...sujet, contexte: sujet.contexte ?? 'oppose' }, whenHolds }, stake,
+    meta: { ...(source ? { source } : {}), ...(differeLaSuite ? { differeLaSuite } : {}), opposeEnAttente: { etape, opposition: { ...opposition, issueDuFige: true } } },
+  }, cat);
 }
 
 /** Les DR que la donnée accorde à l'attaquant d'un Test opposé (`FlowTest.opposed.drDeLAttaquant`), en ligne nommée par l'entité
@@ -1236,6 +1252,7 @@ const FIN_DU_FLOW: ArretDeFlow<void> = { arret: undefined };
  *  - héros MANUEL → étape de cascade `testDeclenche` INFLUENÇABLE (Chance/Pacte/Résilience) ;
  *    on ne touche QUE `pendingCascade` (jamais `battle.log` depuis ce hook profond).
  *  - sinon (ennemi / cadence auto) → jet INLINE + branche + `after`, lignes → file différée.
+ *  - ATTAQUANT d'un Test opposé qu'un siège tient → sa fenêtre d'abord (`etapeDeLAdversaire`), puis l'étape du défenseur, tenu ou non ; jet d'office dans une séquence parquée.
  *
  * Test OPPOSÉ (`ft.opposed`, Assommante LDB 62 l.233) : l'ATTAQUANT (`ctx.caster`, le porteur) est
  * PRÉ-JETÉ et FIGÉ (`aT`) AVANT que le défenseur (`c`) ne jette — l'issue success/sl du défenseur vient
@@ -1308,16 +1325,25 @@ export function resolveFlowTest(ctx: ExecCtx, node: Extract<Flow, { kind: 'test'
   // UNIQUE de la situation (N défenseurs, un seul jet d'attaquant — LDB 13 l.67).
   const garde = opp && attacker && !ctx.opposedFreeze ? jetDeLAuteurOppose(oc, opposedAttackerFreeze(opp).test) : undefined;
   const duJetGarde = garde ? lignesDuJetGarde(opp!, attacker!, ctx.get().battle, cat) : [];
-  const jeterLAttaquant = (oppose: NonNullable<FlowTest['opposed']>, jeteur: Combatant): TestResult => {
+  const jetDeLAttaquant = (oppose: NonNullable<FlowTest['opposed']>, jeteur: Combatant): { jeteur: Combatant; sujet: SujetContextualise; ligne: BandLigne } => {
     const ligne = incomingTestLines(c, { ...sujetDeLOpposition(oppose), contexte: ft.contexte }, milieu, cat);
-    return rollFrozenOpposedAttacker(jeteur, { ...sujetDeLOpposition(oppose), ...contexteDeQuiSOppose(ft, cat), adversaire: c }, decision.declaree, whenHolds, cat, ligneDeLOpposition(oppose, { ...ligne, surLeDR: [...ligne.surLeDR, ...surLeDRDeLAttaquant(oppose, jeteur, oc, cat)] }));
+    return {
+      jeteur, sujet: { ...sujetDeLOpposition(oppose), ...contexteDeQuiSOppose(ft, cat), adversaire: c },
+      ligne: ligneDeLOpposition(oppose, { ...ligne, surLeDR: [...ligne.surLeDR, ...surLeDRDeLAttaquant(oppose, jeteur, oc, cat)] }),
+    };
   };
-  const aT: TestResult | undefined = opp && attacker
-    ? (ctx.opposedFreeze ?? (garde && (duJetGarde.length ? bumpSL(garde, sommeDesModificateursDR(duJetGarde), getTestPolicy(cat)) : garde)) ?? jeterLAttaquant(opp, attacker))
-    : undefined;
+  const aJeter = opp && attacker && !ctx.opposedFreeze && !garde ? jetDeLAttaquant(opp, attacker) : undefined;
+  // Le jet de l'attaquant qu'un siège tient attend sa fenêtre, et celui du défenseur l'attend, lui. LDB 12 l.160 ; LDB 17 l.17
+  // Dans une séquence que l'application en cours a parquée sous le combat qu'elle ouvre, cette fenêtre n'irait qu'à l'issue de ce combat : il se jette d'office.
+  const validee = idDeLEtapeEnValidation();
+  const parquee = validee !== null && ctx.get().suspendedCascades.some((p) => p.participants.some((st) => st.id === validee));
+  const enFenetre = aJeter && !parquee && surfaceOf(ctx.get, aJeter.jeteur.id) ? aJeter : undefined;
+  const aT: TestResult | undefined = !opp || !attacker || enFenetre ? undefined
+    : aJeter ? rollFrozenOpposedAttacker(aJeter.jeteur, aJeter.sujet, decision.declaree, whenHolds, cat, aJeter.ligne)
+    : ctx.opposedFreeze ?? (garde && duJetGarde.length ? bumpSL(garde, sommeDesModificateursDR(duJetGarde), getTestPolicy(cat)) : garde);
   const deImpose = ft.deImpose && evalCondition(ft.deImpose.when, cc, cat) ? ft.deImpose.de : undefined;
   const selonLaTaille = opp?.attacker === 'force' && ft.characteristic === 'force' && attacker ? issuesSelonLaTaille(attacker, c, cat) : undefined;
-  if (surface) {
+  if (surface || enFenetre) {
     // Porteur SURFACÉ (un siège humain QUELCONQUE le tient, cadence manuelle) : étape INFLUENÇABLE,
     // suspendue dans la cascade et routée à SON siège. Branche + `after` (et,
     // pour une réaction, le contexte sérialisable `freeAttack`/`piegeALame`) voyagent dans le meta → rejoués
@@ -1329,18 +1355,25 @@ export function resolveFlowTest(ctx: ExecCtx, node: Extract<Flow, { kind: 'test'
     // Le contexte d'ops PORTÉ (`porterOpsCtx`) voyage aussi dans le `meta` : la branche et la continuation
     // rejouées par l'applier gardent l'horloge, la source et le porteur du Flow (#1262 V2 L6d ; #1463).
     const extraMeta = { opsDeCtx: porterOpsCtx({ idNeuf: ctx.get().forgerUnId, ...oc, auteurId: auteurDuFlow(oc, oc.caster) }), ...(ctx.freeAttack ? { freeAttack: ctx.freeAttack } : {}), ...(ctx.piegeALame ? { piegeALame: ctx.piegeALame } : {}), ...(ctx.opsCtx?.issueTue ? { issueTue: true } : {}), ...(ft.jeteur || monture || declare.parLeBord ? { choiceTargetId: cible.id } : {}), ...(deImpose === undefined ? {} : { deImpose }) };
-    const step = aT && attacker
+    const opposition: Omit<OpposedFreeze, 'aT'> | undefined = opp && attacker && {
+      attackerId: attacker.id, attackerName: nomDe(attacker), ...opposedAttackerFreeze(opp), difficulty: decision.declaree, ...(duJetGarde.length ? { modsDR: duJetGarde } : {}), ...drAccordesALOpposition(ft, cc, cat),
+      ...(opp.defenderMustWin ? { defenderMustWin: true } : {}), ...(selonLaTaille ? { selonLaTaille } : {}), ...(opp.drCible ? { etendu: { noeud: { ...node, test: ft }, cumuls } } : {}),
+    };
+    const step = opposition && attacker
       ? monoStep({
         id: triggeredTestStepId(c, ft.label, skillLabel), kind: 'testDeclenche', icon: 'navigation/des', rollLabel: skillLabel,
         actor: c, ligne: { test: { ...decision.sujet, adversaire: attacker }, whenHolds, ...contreLePorteur }, label, difficulty,
         stake: ft.stake,
-        meta: { onSuccess: node.reussite, onFail: node.echec, after, opposed: { aT, attackerId: attacker.id, attackerName: nomDe(attacker), ...opposedAttackerFreeze(opp!), difficulty: decision.declaree, ...(duJetGarde.length ? { modsDR: duJetGarde } : {}), ...drAccordesALOpposition(ft, cc, cat), ...(opp!.defenderMustWin ? { defenderMustWin: true } : {}), ...(selonLaTaille ? { selonLaTaille } : {}), ...(opp!.drCible ? { etendu: { noeud: { ...node, test: ft }, cumuls } } : {}) }, ...extraMeta, differeLaSuite: true },
+        meta: { onSuccess: node.reussite, onFail: node.echec, after, ...(aT ? { opposed: { aT, ...opposition } } : {}), ...extraMeta, differeLaSuite: true },
         ...(ft.menace ? { menace: ft.menace } : {}),
       }, cat)
       : simpleTriggeredTestStep(c, ft, cc, { onSuccess: node.reussite, onFail: node.echec }, after, whenHolds, extraMeta, cat, ctx.get().battle, autres);
     // UNE INSTANCE = UN ID : deux Blessures critiques du même coup (LDB 18 l.17, l.53) appendent deux Tests
     // homonymes au même porteur ; l'INDEX d'append les distingue (patron `pushDeviationStep`).
-    if (step) pushStep(ctx.set, (index) => ({ ...step, id: `${step.id}-${index}` }), ancreDuDeclencheur);
+    if (step) pushStep(ctx.set, (index) => {
+      const etape = { ...step, id: `${step.id}-${index}` };
+      return enFenetre && opposition ? etapeDeLAdversaire(etape, enFenetre.jeteur, { ...enFenetre, difficulty: decision.declaree, whenHolds }, opposition, ft.stake, cat) : etape;
+    }, ancreDuDeclencheur);
     return;
   }
   // `exec` (get/set [+ freeAttack/piegeALame]) TOUJOURS fourni : une branche IMPURE (à hook : interruptFocus /

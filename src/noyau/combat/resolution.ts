@@ -7,7 +7,7 @@ import type { Jeu } from '../etat';
 import type { Get, Set as SetFn } from '../flowTypes';
 import type { AttaqueJetee, AttaqueDue, AttaqueEnCours } from '../pendings/attaque';
 import type { SuiteDeCoup, TirSansVictime } from '../pendings/coup';
-import { defenseSubOf, parryWeaponOf, porteeDuCoup } from './oppositionDuCoup';
+import { defenseSubOf, parryWeaponOf, porteeDuCoup, retientSesCoups } from './oppositionDuCoup';
 import type { Combatant, HitLocation, Weapon } from '../../engine/types';
 import { t as tr } from '../../i18n';
 import { deDuJeteur } from '../testSansFenetre';
@@ -192,7 +192,7 @@ export function resolveAttack(
   const s = get();
   const { battle, catalogue: cat } = s;
   const dansSaFenetre = attaqueEnCours(s)?.attackerId === attacker.id && surfaceOf(get, attacker.id);
-  const withhold = retenu || battle?.coupsRetenus;
+  const withhold = retientSesCoups(s, retenu);
   const mpt = sceneMetresPerTile(s.scene);
   if (refusDuDetourne(get, attacker, target)) return null; // LDB 09 l.219 ; RM 48 l.257
   // Restriction d'armes à distance de la rencontre (#471, `EncounterDef.banRanged`, NADJ 21 l.131) —
@@ -260,7 +260,7 @@ export function tirAuHasard(
   const rendre = (possibles: readonly Combatant[], atk: TestResult, incident: NonNullable<AttackResult['incidents']>[number]): TirAuHasard | null => (possibles.length ? {
     eligibles: center ? possibles.slice(0, 1) : possibles,
     touche: (victime) => ({
-      ...resolveStrayRangedHit(attacker, victime, weapon, atk, { fige: lieuDuCritique ?? res.critLocation, ...provenanceDuCoup(s, attacker, victime), catalogue: cat }, detail, withhold || battle.coupsRetenus, lieu),
+      ...resolveStrayRangedHit(attacker, victime, weapon, atk, { fige: lieuDuCritique ?? res.critLocation, ...provenanceDuCoup(s, attacker, victime), catalogue: cat }, detail, retientSesCoups(s, withhold), lieu),
       incidents: [incident],
       echangeVise: { ...res, cibleId: target.id },
     }),

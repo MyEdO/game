@@ -21,7 +21,7 @@ import { parUnBienDeLaCible } from '../../engine/magic';
 import { entreeDe, regleActive } from '../../data/schemas/catalogue/catalogue';
 import { groupAdvantage } from '../../engine/advantagePool';
 import { campSpend } from './advantagePool';
-import { sizeGap } from '../../engine/size';
+import { sizeGap, tailleCourante } from '../../engine/size';
 import { cibleImposee, refusHorsDeLaCibleImposee, courseGratuite, refusDeCharge, refusDeCourse, doitFuir, refusDeLaMontureEmportee } from '../refusDuTour';
 import type { mouvementImpose } from '../refusDuTour';
 import { adversairesEngages } from './surnombre';
@@ -439,7 +439,7 @@ export function poserLeBrise(fuyard: Combatant, broken: number, cat: Catalogue):
  *  LDB 15 l.49 ; LDB 62 l.174 */
 export function corpsACorpsOppose(foe: Combatant, cat: Catalogue): Parameters<typeof etapeOpposee>[2] {
   const { teste, ligne } = testDeCombatBrut(foe, 'melee', foe.weapons[0], cat);
-  return { adversaire: foe, sujet: teste, difficulty: 'intermediaire', ligne, issueDuFige: true };
+  return { adversaire: foe, sujet: teste, difficulty: 'intermediaire', ligne };
 }
 
 /** L'étape du Test opposé de Corps à corps d'Au contact de `mover` contre `foe` (`etapeOpposee`), que `mover` doit remporter.
@@ -481,7 +481,7 @@ export function etapeDEmpoignade(get: Get, passe: LaissezPasser, actor: Combatan
     annulable: {},
   }, {
     adversaire: foe, sujet: { characteristic: 'force' }, difficulty: 'intermediaire', ligne: ligneDeForceBrute(foe, GRAPPLE_TEST_CTX, cat),
-    issueDuFige: true, ...(selonLaTaille ? { selonLaTaille } : {}),
+    ...(selonLaTaille ? { selonLaTaille } : {}),
   });
 }
 
@@ -733,7 +733,7 @@ export function refusDuPrudent(get: Get<JeuAvecCatalogue>, c: Combatant, ordre: 
   if (!estPrudent(c)) return null;
   const s = get(), cat = catalogueDu(s);
   const blesse = (z: BattleZone): boolean => [z.onCross, z.perRound].some((flow) => flow && flowPorteUneOp(flow, opIsDamage));
-  const perilleux = 'saut' in ordre || ('cible' in ordre ? effetAgissant(c, 'allegeance')?.allegeance?.prudent === 'danger' && sizeGap(ordre.cible.size, c.size, cat) >= 2
+  const perilleux = 'saut' in ordre || ('cible' in ordre ? effetAgissant(c, 'allegeance')?.allegeance?.prudent === 'danger' && sizeGap(tailleCourante(ordre.cible), tailleCourante(c), cat) >= 2
     : zonesEnJeu(s).some((z) => blesse(z) && zoneTraversee(z, c, ordre.chemin, s.scene, cat)));
   return perilleux ? { motif: 'ordreTropDangereux', qui: nomDe(c) } : null;
 }

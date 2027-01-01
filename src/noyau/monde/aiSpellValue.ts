@@ -214,6 +214,7 @@ import {
   type OptionsDeLaFrappe,
 } from './chanceDeToucher';
 import { aisance, chanceAuContact, chanceDuTest, drsMedians, MED_DR, testAttendu, type DrsDesOps } from './chanceDuTest';
+import { tailleCourante } from '../../engine/size';
 
 type SpellData = EntreeDuDataset<'spells'>;
 type FlowDeSort = Flow<unknown>;
@@ -1258,7 +1259,7 @@ interface OpAttendue { op: GameOp; sujet: Combatant; cible: Combatant; defavorab
  *  moins. SWC 05 ; HEPG 30 ; TOS 29 */
 function valeurDesFrappes(op: Extract<GameOp, { op: 'grantFreeAttack' }>, auteur: Combatant, { sujet, cible }: Pick<OpAttendue, 'sujet' | 'cible'>, { combatants = [], aSonAction = () => true, choc }: Pick<OpEvalCtx, 'combatants' | 'aSonAction' | 'choc'>, cat: Catalogue): number {
   const bord = op.frappeurs || op.weapon === 'choc' ? bordDe(combatants, auteur, cat) : undefined;
-  if (op.weapon === 'choc') return bord && choc && effectivelyHostile(auteur, cible) ? finite(blessuresDUneTouche({ ...bord.vehicule, size: cible.size }, cible, choc, 0, cat), 0) : 0;
+  if (op.weapon === 'choc') return bord && choc && effectivelyHostile(auteur, cible) ? finite(blessuresDUneTouche({ ...bord.vehicule, size: tailleCourante(cible) }, cible, choc, 0, cat), 0) : 0;
   const frappeurs = (op.frappeurs ? ((op.frappeurs === 'attelage' ? bord?.betes : bord?.gens) ?? []).filter((c) => !isOutOfAction(c, cat)) : [sujet]).filter((c) => !op.sansAction || aSonAction(c));
   const riposte = !op.frappeurs && sujet.id !== auteur.id;
   const vise = riposte ? auteur : cible;
