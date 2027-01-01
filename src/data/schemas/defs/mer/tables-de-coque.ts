@@ -11,7 +11,7 @@ import { affinerAvecCatalogues } from '../../grammaire/raffinement';
 import { entreeDe } from '../../catalogue/catalogue';
 import { critiquesDeLaTable } from '../../catalogue/shipCriticals';
 import { feuDeCoqueSchema, souffleDeCoqueSchema, reparationsDeCoqueSchema, tablesDeChuteSchema, tirageDeCoqueSchema } from '../../grammaire/localisation';
-import { executeesDe } from '../../grammaire/mecanique/opsPorteuses';
+import { opsExecutees } from '../../grammaire/mecanique/opsExecutees';
 
 export const file = 'tables-de-coque.json';
 export const famille = 'entite';
@@ -40,7 +40,7 @@ const doc = document(
     /** EER 014 l.85-93 */
     souffle: souffleDeCoqueSchema.optional(),
     /** MDG 70 l.13-17 */
-    shrapnelHit: executeesDe().optional(),
+    shrapnelHit: opsExecutees().optional(),
     /** MDG 70 l.27-37 */
     tablesDeChute: tablesDeChuteSchema.optional(),
   },

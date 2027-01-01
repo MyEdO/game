@@ -91,7 +91,7 @@ import { estCardinal } from '../../../geometry/dir8';
 import { contourDuNiveau } from '../../../geometry/contour';
 import { sceneMetresPerTile } from '../../../geometry/grid';
 import { architectureBodySchema, architectureEdgeRefSchema, PIECES_DE_LA_SCENE, reliefDefaultsSchema, sceneRoofDefaultsSchema } from './architecture';
-import { executeesDe } from '../grammaire/mecanique/opsPorteuses';
+import { opsExecutees } from '../grammaire/mecanique/opsExecutees';
 
 /** Un terrain est un id de catalogue (cf. src/noyau/monde/terrain.ts). L'intersection vide garde l'alias
  *  VISIBLE au checker (type contextuel d'un littéral) sans rien refuser à `string` (#1789). */
@@ -557,7 +557,7 @@ export const encounterMemberSchema = nommerChamps(z.strictObject({
   /** La monture chevauchée au spawn (pré-monté), parmi les montures de la rencontre. */
   ridesEntityId: ref(MONTURES_DE_LA_RENCONTRE).optional(),
   /** Ce que le membre subit à l'ouverture de la rencontre (`applyOps`) : ses Blessures déjà perdues, ses États. EDO 14 l.17 ; EDO 16 l.9 ; EDO 19 l.33-54 */
-  ops: executeesDe().optional(),
+  ops: opsExecutees().optional(),
 }).superRefine((m, ctx) => {
   refuserLesDes(m.ops, ctx, 'ops');
   for (const n of lecturesDuDR(m.ops)) ctx.addIssue({ code: 'custom', path: ['ops'], message: `participant « ${m.entityId.id} » : aucun Test ne lui donne ce DR, écrire une valeur fixe à la place de ${JSON.stringify(n)}.` });
@@ -672,8 +672,8 @@ export const sceneEffectZoneSchema = nommerChamps(z.strictObject({
   tiles: z.array(ptSchema).optional(),
   blocksLoS: z.boolean().optional(),
   /** Payload `GameOp[]` — vocabulaire UNIQUE partagé avec les zones de Sort (`applyOps`). */
-  onCross: executeesDe().optional(),
-  perRound: executeesDe().optional(),
+  onCross: opsExecutees().optional(),
+  perRound: opsExecutees().optional(),
   crossTest: testDeSceneSansVoiesSchema.optional(),
   roundTest: testDeSceneSansVoiesSchema.optional(),
   franchit: franchissementDeZoneSchema.optional(),

@@ -6,7 +6,7 @@ import { document } from '../../grammaire/document';
 import { flowSchema } from '../../grammaire/mecanique/declarationsRecursives';
 import { drunkennessOutcomeSchema } from '../../grammaire/valeurs/enums';
 import { plageSchema } from '../../grammaire/valeurs/plages';
-import { executeesDe } from '../../grammaire/mecanique/opsPorteuses';
+import { opsExecutees } from '../../grammaire/mecanique/opsExecutees';
 
 export const file = 'drunkenness.json';
 export const famille = 'config';
@@ -17,7 +17,7 @@ export const rangee = nommerChamps(proseAdressable(z.strictObject({
   id: z.string(),
   label: z.string(),
   issue: drunkennessOutcomeSchema,
-  ops: executeesDe().optional(),
+  ops: opsExecutees().optional(),
 }), { type: 'drunkenness', exigeProse: false }), {
   ...metaDesChamps(plageSchema, { exigees: true }),
   id: { label: 'identifiant' },

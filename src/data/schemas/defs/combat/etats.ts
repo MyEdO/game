@@ -22,7 +22,7 @@ import { REGIMES_DES_EFFETS_DECLENCHES } from '../../grammaire/mecanique/regimes
 import { ref, refs } from '../../grammaire/ref';
 import { DECLARABLE_PAR_UN_PORTEUR } from '../../grammaire/sousListes';
 import { champsDeMarque, META_DE_LA_MARQUE } from '../../grammaire/marque';
-import { executeesDe } from '../../grammaire/mecanique/opsPorteuses';
+import { opsExecutees } from '../../grammaire/mecanique/opsExecutees';
 
 export const file = 'etats.json';
 export const famille = 'entite';
@@ -44,7 +44,7 @@ const recoverSchema = nommerChamps(z.strictObject({
   /** Rounds consacrés avant chaque Test. Absent : le Test se joue aussitôt. MDG 70 l.25 */
   rounds: z.number().int().min(1).optional(),
   /** MDG 56 l.135-154 ; MSRC 39 l.255-257 */
-  ensuite: executeesDe().optional(),
+  ensuite: opsExecutees().optional(),
   /** SWC 05 l.101 ; EDOC 044 l.103 ; EW 17 l.20 */
   stations: refs('station', { min: 1 }).optional(),
   exige: exigenceDeSortieSchema.optional(),
@@ -103,7 +103,7 @@ const doc = document(
     /** CRB 042 l.135 */
     heuresParDefaut: formulaSchema.optional(),
     /** LDB 16 l.58, l.78, l.109, l.119, l.129 ; AA 42 l.11. */
-    aLaSortie: executeesDe().optional(),
+    aLaSortie: opsExecutees().optional(),
     /** MDG 70 l.74 */
     sansVirage: z.literal(true).optional(),
     /** EDOC 044 l.99, l.103 */

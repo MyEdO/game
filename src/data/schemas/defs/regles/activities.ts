@@ -36,7 +36,7 @@ import { recordDIds, ref, refOuSpec, refs } from '../../grammaire/ref';
 import { campDEtapeSchema } from '../../grammaire/campDEtape';
 import { ouvrageDActiviteSchema, soinDeLAchevementSchema } from '../../grammaire/ouvrage';
 import { CONDITION_KINDS_CARTE, type ConditionCondCtx } from '../../grammaire/campagne';
-import { executeesDe } from '../../grammaire/mecanique/opsPorteuses';
+import { opsExecutees } from '../../grammaire/mecanique/opsExecutees';
 
 
 /** Les champs propres à l'entrée d'offre. */
@@ -112,7 +112,7 @@ const doc = document(
     /** LDB 12 l.170-185 */
     extended: nommerChamps(z.strictObject({ drPerStage: z.number().optional(), reussiteParEtape: z.literal(true).optional(),
       /** Un seul Test par trajet, réussi ou non, dont l'ouvrage s'achève à la dernière Étape. DSLF 119 l.25-27 */
-      parTrajet: z.literal(true).optional(), acheve: executeesDe().optional(),
+      parTrajet: z.literal(true).optional(), acheve: opsExecutees().optional(),
       /** Ce que vaut l'objet de l'achèvement, par Étape couverte, et son soin. DSLF 118 l.57 */
       valeurParEtape: moneyPartialSchema.optional(),
       soin: soinDeLAchevementSchema.optional(),
@@ -145,7 +145,7 @@ const doc = document(
     facteurAuCritique: z.number().int().min(2).optional(),
     /** DSLF 116 l.13 */
     jumelage: jumelageSchema.optional(),
-    reussite: executeesDe().optional(),
+    reussite: opsExecutees().optional(),
     issues: z.array(outcomeBandSchema).optional(),
     where: refs('location').optional(),
     minInvest: moneyPartialSchema.optional(),

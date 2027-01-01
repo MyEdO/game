@@ -8,7 +8,7 @@ import { ref, refs, type PorteeLocale } from './ref';
 import { diceSpecSchema } from './valeurs/des';
 import { difficultySchema } from './valeurs/difficulte';
 import { maisonSchema, sourceRefSchema } from './valeurs/source';
-import { executeesDe } from './mecanique/opsPorteuses';
+import { opsExecutees } from './mecanique/opsExecutees';
 
 const OBSTACLES = { collection: 'obstacles', catalogue: 'Obstacles de la poursuite' } as const satisfies PorteeLocale;
 
@@ -21,7 +21,7 @@ const voieSchema = nommerChamps(z.strictObject({ skill: ref('skill'), difficulty
 const epreuveSchema = nommerChamps(porteurDeTestFixe(z.strictObject({
   test: testFixeSchema,
   passant: ref('creature').optional(),
-  echec: executeesDe(),
+  echec: opsExecutees(),
 }), 'difficulty'), {
   test: { label: 'Test' },
   passant: { label: 'Passant', hint: 'Le figurant qui le jette ; absent : le coureur' },
@@ -45,9 +45,9 @@ const obstacleSchema = nommerChamps(z.strictObject({
   skill: ref('skill'),
   difficulty: difficultySchema,
   inapercu: difficultySchema.optional(),
-  echec: executeesDe(),
-  pireEchec: executeesDe().optional(),
-  siBlesse: executeesDe().optional(),
+  echec: opsExecutees(),
+  pireEchec: opsExecutees().optional(),
+  siBlesse: opsExecutees().optional(),
   epreuve: epreuveSchema.optional(),
   enlisement: enlisementSchema.optional(),
   casse: diceSpecSchema.optional(),
@@ -106,12 +106,12 @@ const epuisementSchema = z.array(nommerChamps(z.strictObject({ round: z.number()
 })).min(1);
 
 /** Déployer un Obstacle : le Test, les points perdus à l'échec, et l'Échec Impressionnant. AA 83 l.66 */
-const deployerSchema = nommerChamps(z.strictObject({ skill: ref('skill'), difficulty: difficultySchema, recul: z.number().int().positive(), pireEchec: executeesDe() }), {
+const deployerSchema = nommerChamps(z.strictObject({ skill: ref('skill'), difficulty: difficultySchema, recul: z.number().int().positive(), pireEchec: opsExecutees() }), {
   skill: { label: 'Compétence' }, difficulty: { label: 'Difficulté' }, recul: { label: 'Points perdus à l’échec' }, pireEchec: { label: 'À l’Échec Impressionnant' },
 });
 
 /** Ce qu'un échec à la Résistance ajoute à une bête forcée. EDOC 044 l.72 */
-const betesSchema = nommerChamps(z.strictObject({ pireEchec: executeesDe(), stupefiant: executeesDe() }), {
+const betesSchema = nommerChamps(z.strictObject({ pireEchec: opsExecutees(), stupefiant: opsExecutees() }), {
   pireEchec: { label: 'À l’Échec Impressionnant' }, stupefiant: { label: 'À l’Échec Stupéfiant' },
 });
 

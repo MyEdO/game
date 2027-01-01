@@ -5,7 +5,7 @@ import { schema } from './traumas';
 import { critEscalationSchema } from './criticals';
 import { parserSousCatalogue } from '../../catalogue/references';
 import { catalogueDeTest } from '../../catalogue/catalogueDeTest.testkit';
-import { executeesDe } from '../../grammaire/mecanique/opsPorteuses';
+import { opsExecutees } from '../../grammaire/mecanique/opsExecutees';
 
 const LIVRE = { id: 'livre-des-sequelles', type: 'books', label: 'Livre des séquelles', abbr: 'LDS', langue: null, folder: null } as const;
 const SOURCE = { book: LIVRE.id, page: 1 };
@@ -18,7 +18,7 @@ const escalade = (versTraumaId: string) => ({ ...SANS_KIND, id: 'sequelle-cumula
 
 /** Les références qui instancient une séquelle SANS convalescence (`traumaById`) refusent une fiche à `kind`. */
 const REFERENCES: [string, z.ZodType, (id: string) => unknown][] = [
-  ['op `amputer` › sequels', executeesDe(), (id) => [{ op: 'amputer', sequels: [id] }]],
+  ['op `amputer` › sequels', opsExecutees(), (id) => [{ op: 'amputer', sequels: [id] }]],
   ['escalade › perRound', critEscalationSchema, (id) => ({ perRound: { versTraumaId: id } })],
   ['escalade › apresDelai', critEscalationSchema, (id) => ({ apresDelai: { jours: 3, versTraumaId: id } })],
   ['escalade › onHealGrant.scar', critEscalationSchema, (id) => ({ onHealGrant: { scar: id, whenClear: [] } })],

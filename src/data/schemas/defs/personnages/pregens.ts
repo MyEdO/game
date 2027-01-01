@@ -1,5 +1,6 @@
 /** EDOC 145 l.376 ; MSRC 72 l.257 ; ZI 52 l.3 ; PDTP 01 l.3 */
 import { mecaniqueDe } from '../../grammaire/mecanique/declarationsRecursives';
+import { opsExecutees } from '../../grammaire/mecanique/opsExecutees';
 import { executeesDe } from '../../grammaire/mecanique/opsPorteuses';
 import { z } from 'zod';
 import { document } from '../../grammaire/document';
@@ -31,7 +32,7 @@ function secretDe<O extends z.ZodType>(ops: O) {
 /** EDOC 145 l.508-518 ; MSRC 72 l.383-393 ; PDTP 01 l.167-177 ; ZI 52 l.148-160 */
 const secretsSchema = nommerChamps(z.strictObject({
   /** Joué à la naissance de la fiche (`heroDuPretire`). */
-  grand: secretDe(executeesDe()).optional(),
+  grand: secretDe(opsExecutees()).optional(),
   auChoix: listeCle(secretDe(executeesDe(mecaniqueDe({ 'grantPsychTrait.envers': 'admis' }).gameOp)), 'id', { min: { taille: 1, message: 'Un prétiré à secrets en offre au moins un.' } }),
   somme: sommeSchema,
   /** L'id du secret dont la somme se prend dans la bourse d'un compagnon. EDOC 145 l.1296 */

@@ -111,7 +111,7 @@ import {
 } from './restFlow';
 import {
   ANIMAL_NEGLIGE_SUITE,
-  appliquerLaPrivationDeLaNuit,
+  denouerLaPrivationDeLaNuit,
   appliquerLExposition,
   opsDeLaSource,
   suitesPuisVague,
@@ -632,8 +632,8 @@ export const TABLES = {
       };
     })),
     'marche-forcee': bandeDeNuit((get, _set, _band, row, hero) => ({ applique: applyForcedMarch(hero, row.result!.success, get().catalogue) })), // LDB 51 l.195
-    faim: appliquerLaPrivationDeLaNuit('faim'),
-    soif: appliquerLaPrivationDeLaNuit('soif'),
+    faim: bandeDeNuit(denouerLaPrivationDeLaNuit('faim')),
+    soif: bandeDeNuit(denouerLaPrivationDeLaNuit('soif')),
     privationDe: (get, set, step, hero) => (step.de?.result && hero && !hero.dead ? appliquerLeDeDePrivation(get, set, step, hero) : undefined),
     // LDB 09 l.483 ; #253 ; #6849
     dessoulage: bandeDeNuit((get, _set, _band, row, hero) => ({ applique: dessouler(hero, get().gameTime, row.result!.sl, get().catalogue) })),

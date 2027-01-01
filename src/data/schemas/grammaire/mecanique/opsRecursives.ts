@@ -21,14 +21,15 @@ import { jetSchema } from './valeursDOp';
 import { REGIMES_DU_CONTRECOUP } from './familles';
 import type { GameOpAuteur } from './typesDesOps';
 import { DE_SCENE, FERMEE, gameOpSchema, mecaniqueDe, passifsDe } from './declarationsRecursives';
+import { opsExecutees } from './opsExecutees';
 import { executeesDe } from './opsPorteuses';
 
 /** Ce que retient le bord d'une zone de scène : qui veut entrer, et sous `deuxSens` qui veut sortir. LDB 48 l.385-391 */
 export const barriereDeSceneSchema = nommerChamps(z.strictObject({
   deuxSens: z.literal(true).optional(),
   test: z.lazy(() => testDeSceneSansVoiesSchema).optional(),
-  reussite: z.lazy(() => executeesDe()).optional(),
-  echec: z.lazy(() => executeesDe()).optional(),
+  reussite: z.lazy(() => opsExecutees()).optional(),
+  echec: z.lazy(() => opsExecutees()).optional(),
 }).refine((b) => (b.reussite === undefined && b.echec === undefined) || b.test !== undefined, { path: ['test'], message: '« reussite » et « echec » sont les branches du Test de la barrière : écrire « test ».' }), {
   deuxSens: { label: "retient aussi qui veut sortir" }, test: { label: "Test pour la franchir", hint: "Vide : infranchissable" }, reussite: { label: "si le Test réussit" }, echec: { label: "si le Test échoue", hint: "Il n’est pas passé" },
 });

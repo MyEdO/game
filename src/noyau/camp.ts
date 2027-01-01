@@ -10,7 +10,7 @@ import { issueDeTest } from '../engine/issueDeTest';
 import { testDeLInfection } from './entretien/tests';
 import { fixerLEcheanceDExposition, heaviestPossession, type ExposureKind } from '../engine/exposure';
 import { testDeRegle } from '../engine/reglesChiffrees';
-import { bandeDeNuit, nextExposureWave} from './nightBands';
+import { type NightRowApplier, bandeDeNuit, nextExposureWave } from './nightBands';
 import { monoStep, choiceStep } from './rollSeam';
 import { crochetsDeBlessure } from './combat/perteHorsCoup';
 import { type BuiltCascadeStep } from './stepBrand';
@@ -53,11 +53,11 @@ export const appliquerLExposition = bandeDeNuit((get, set, band, row, hero) => {
   return appliquerLEchecDExposition(get, set, hero, kind, band.meta?.temperature, issue, ecoulees);
 }, (get, _set, band, _ctx, suites) => suitesPuisVague(get, band, suites));
 
-/** L'applier de la bande de Faim ou de Soif : le Test réussi, ou l'échec et son dé (`appliquerLEchecDePrivation`). LDB 18 l.336-340 */
-export function appliquerLaPrivationDeLaNuit(besoin: Besoin) {
-  return bandeDeNuit((get, set, _band, row, hero) => (row.result!.success
-  ? { applique: appliquerLeTestDePrivation(hero, besoin, true, null, get().catalogue, crochetsDeBlessure(get, set).onPerteHorsCoup).log }
-  : appliquerLEchecDePrivation(get, set, hero, besoin)));
+/** La rangée de la bande de Faim ou de Soif : le Test réussi, ou l'échec et son dé (`appliquerLEchecDePrivation`). LDB 18 l.336-340 */
+export function denouerLaPrivationDeLaNuit(besoin: Besoin): NightRowApplier {
+  return (get, set, _band, row, hero) => (row.result!.success
+    ? { applique: appliquerLeTestDePrivation(hero, besoin, true, null, get().catalogue, crochetsDeBlessure(get, set).onPerteHorsCoup).log }
+    : appliquerLEchecDePrivation(get, set, hero, besoin));
 }
 
 /** Les étapes `suites` qu'ouvre un échec d'Exposition (délestage, dé de la défaillance), puis la vague suivante de `band` :

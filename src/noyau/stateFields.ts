@@ -4,7 +4,7 @@
  *
  * Les sites de reset (état initial `create()`, `quitterLaScene` = changement de scène,
  * `lancerLeCombat` = ouverture de combat, `checkPartyWiped` = groupe anéanti) lisent UN tableau, par deux dérivés : aucun site ne re-liste
- * un champ `pending*` à la main (garde : `src/noyau/set-scan-guard.test.ts`).
+ * un champ `pending*` à la main.
  *
  * - `initialFields()` : le bloc `{ champ: init }` complet — l'état `create()` le spread (forme à plat
  *   IDENTIQUE : `snapshotSave`/coop itèrent `Object.keys(etatInitialDuJeu())`, indépendant de l'ordre).

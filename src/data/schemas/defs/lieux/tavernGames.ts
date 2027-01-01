@@ -12,7 +12,7 @@ import { jetSchema, refuserLesDes, sujetDuJetSchema } from '../../grammaire/meca
 import { specialSchema } from '../../grammaire/jeu-de-taverne';
 import { idDe } from '../../grammaire/ref';
 import { EFFETS_DE_POT, LANCERS, SCORES_DE_SEQUENCE, type DepartageDeSequence, type SequenceTableRow } from '../../../../engine/sequenceVocab';
-import { executeesDe } from '../../grammaire/mecanique/opsPorteuses';
+import { opsExecutees } from '../../grammaire/mecanique/opsExecutees';
 
 export const file = 'tavernGames.json';
 export const famille = 'entite';
@@ -53,10 +53,10 @@ const doc = document(
     /** Effets PAR MANCHE en `GameOp[]` (Bras de fer l.34 : +1 Avantage au vainqueur du tour,
      *  +1 Exténué tous les (Bonus d'Endurance) tours) — `SequenceParams.rounds`. */
     roundOps: nommerChamps(z.strictObject({
-      winner: executeesDe().optional(),
-      attrition: executeesDe().optional(),
+      winner: opsExecutees().optional(),
+      attrition: opsExecutees().optional(),
       /** EDO 43 l.156 */
-      echec: nommerChamps(z.strictObject({ dr: z.number().int().max(0), ops: executeesDe() }), { dr: { label: 'DR, ou pire' }, ops: { label: 'Effets' } }).optional(),
+      echec: nommerChamps(z.strictObject({ dr: z.number().int().max(0), ops: opsExecutees() }), { dr: { label: 'DR, ou pire' }, ops: { label: 'Effets' } }).optional(),
       /** EDO 43 l.156 */
       effondrement: nommerChamps(z.strictObject({ etat: idDe('etat'), charBonus: charKeySchema }), { etat: { label: 'État' }, charBonus: { label: 'Bonus de Caractéristique' } }).optional(),
       attritionEvery: z.union([nommerNoeud(z.number(), { label: 'nombre' }), nommerChamps(z.strictObject({ charBonus: charKeySchema }), { charBonus: { label: 'Bonus de Caractéristique' } })]).optional(),
@@ -144,8 +144,8 @@ const doc = document(
       echecsParEcheance: z.number().optional(),
       effacementsParEcheance: z.number().optional(),
       test: testFixeSchema.optional(),
-      ops: executeesDe().optional(),
-      opsSurReussite: executeesDe().optional(),
+      ops: opsExecutees().optional(),
+      opsSurReussite: opsExecutees().optional(),
       markLoser: z.boolean().optional(),
       /** NADJ 61 l.7 */
       stopCondition: idDe('etat').optional(),
@@ -174,8 +174,8 @@ const doc = document(
       test: testFixeSchema,
       label: z.string().optional(),
       points: z.number().optional(),
-      ops: executeesDe().optional(),
-      opsSurReussite: executeesDe().optional(),
+      ops: opsExecutees().optional(),
+      opsSurReussite: opsExecutees().optional(),
       sobrietyPoints: z.number().optional(),
     }), 'difficulty'), {
       test: { label: 'Test' },

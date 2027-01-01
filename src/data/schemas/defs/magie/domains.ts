@@ -14,7 +14,7 @@ import { composantDuDomaineSchema } from '../../grammaire/incantation';
 import { idDe, ref, refOuSpec, refs } from '../../grammaire/ref';
 import { contrecoupSchema, foulePorteeSchema, surincantationHorsDuSortSchema, surmenageSchema, ventsAffaiblisSchema } from '../../grammaire/sort';
 import { CIBLE_D_APPARTENANCE, DECLARABLE_PAR_UN_PORTEUR } from '../../grammaire/sousListes';
-import { executeesDe } from '../../grammaire/mecanique/opsPorteuses';
+import { opsExecutees } from '../../grammaire/mecanique/opsExecutees';
 
 /** Clé de rôle d'une table déclarée par un Domaine (`tables`), visée par `domainTable` d'une rangée de miscast. VDM 10 l.239. */
 export const cleDeTableDuDomaineSchema = enumNomme({ arcaneMark: 'Marques Arcaniques' });
@@ -112,7 +112,7 @@ const doc = document(
 
     missile: nommerChamps(z.strictObject({ bypass: missileBypassSchema, bonusFromBypass: z.boolean().optional() }), { bypass: { label: 'armure ignorée' }, bonusFromBypass: { label: 'bonus tiré de l’armure ignorée' } }).optional(),
     /** Ops appliquées AU LANCEUR après une incantation réussie. */
-    casterOps: executeesDe().optional(),
+    casterOps: opsExecutees().optional(),
 
     /** LDB 48 l.201 ; TT 11 l.21-22 */
     castBonus: foulePorteeSchema.optional(),

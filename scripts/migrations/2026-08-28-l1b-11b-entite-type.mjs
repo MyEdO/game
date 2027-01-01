@@ -43,7 +43,6 @@ const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 /** Fichier de `src/data/` → `type` du document, tel que son def le déclare à `document()`. */
 const TYPES = {
   'advancementCosts.json': 'advancementCosts',
-  'axes.json': 'axes',
   'books.json': 'books',
   'calendarMonths.json': 'calendarMonths',
   'careers.json': 'careers',

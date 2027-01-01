@@ -58,7 +58,7 @@ import { wallSideSchema } from '../grammaire/arete';
 import { idDEtablissementSchema, refDeLieuSchema } from '../grammaire/lieu';
 import { waterAppliesToSchema } from '../defs/voyage/water-exposure';
 import type { ActeDuCorps } from '../../../engine/healing';
-import { executeesDe } from '../grammaire/mecanique/opsPorteuses';
+import { opsExecutees } from '../grammaire/mecanique/opsExecutees';
 
 // ── Vocabulaire des effets ──────────────────────────────────────────────────────────────────────
 
@@ -410,7 +410,7 @@ export const inflictPsychologySchema = nommerChamps(z.strictObject({
   target: effectTargetSchema.optional(),
   heroId: z.string().optional(),
   difficulty: difficultySchema.optional(),
-  echec: executeesDe().optional(),
+  echec: opsExecutees().optional(),
 }), {
   type: { label: "type" }, kind: { label: "type", texte: { regime: "technique" } }, indice: { label: "indice" }, label: { label: "libellé", texte: { regime: "designation" } },
   target: { label: "cible" }, heroId: { label: "héros", texte: { regime: "technique" } },
@@ -466,7 +466,7 @@ export const zoneBlastSchema = nommerChamps(z.strictObject({
   type: z.literal('zoneBlast'),
   center: cell2Schema,
   radius: z.number(),
-  ops: executeesDe(),
+  ops: opsExecutees(),
 }), { type: { label: "type"  }, center: { label: "centre" }, radius: { label: "rayon" }, ops: { label: "opérations" } });
 
 /** LDB 15 l.80-84 */
@@ -689,7 +689,7 @@ export const startPursuitSchema = nommerChamps(z.strictObject({
   skill: refOuSpec('skill'),
   foes: listeSansCle(z.array(livingRefSchema)),
   encounter: ref(RENCONTRES_DE_LA_SCENE).optional(),
-  rattrapes: executeesDe().optional(),
+  rattrapes: opsExecutees().optional(),
   /** Ce qui s'y dit à l'issue : les poursuivis rejoints, ou semant leurs poursuivants. EDO 44 l.69 */
   recit: nommerChamps(z.strictObject({ rejoints: ref(DIALOGUES_DE_LA_SCENE), semes: ref(DIALOGUES_DE_LA_SCENE) }), { rejoints: { label: 'les poursuivis rejoints', texte: { regime: 'technique' } }, semes: { label: 'les poursuivants semés', texte: { regime: 'technique' } } }).optional(),
   policy: pursuitPolicySchema.optional(),

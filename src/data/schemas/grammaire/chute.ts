@@ -5,12 +5,12 @@ import { ref } from './ref';
 import { diceSpecSchema } from './valeurs/des';
 import { flowSchema } from './mecanique/declarationsRecursives';
 import { noeudTestFixe } from './mecanique/tests';
-import { executeesDe } from './mecanique/opsPorteuses';
+import { opsExecutees } from './mecanique/opsExecutees';
 
 /** Ce que subit un tombant dont les Blessures dépassent le Bonus d'Endurance : une conséquence certaine (`ops`) ou un
  *  Test (`test`). LDB 15 l.84 ; CRB 037 l.45 */
 const auDelaDuBESchema = nommerChamps(z.strictObject({
-  ops: executeesDe().optional(),
+  ops: opsExecutees().optional(),
   test: noeudTestFixe(flowSchema).optional(),
 }).superRefine((v, ctx) => {
   if (!v.ops === !v.test) ctx.addIssue({ code: 'custom', message: 'exactement un de `ops` ou `test`.' });

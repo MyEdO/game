@@ -23,7 +23,7 @@ import { affinerAvecCatalogues } from '../../grammaire/raffinement';
 import { levelsForCareer } from '../../catalogue/porteurs';
 import { nommerNoeud } from '../../grammaire/meta';
 import { charKeySchema } from '../../grammaire/valeurs/profil';
-import { executeesDe } from '../../grammaire/mecanique/opsPorteuses';
+import { opsExecutees } from '../../grammaire/mecanique/opsExecutees';
 
 export const file = 'plans-de-carriere.json';
 export const famille = 'entite';
@@ -42,7 +42,7 @@ const doc = document(
     characteristics: parNiveau(charKeySchema),
     equipement: parNiveau(refOuSpec('trapping')),
     titre: z.string().min(1).optional(),
-    aLEngagement: executeesDe().optional(),
+    aLEngagement: opsExecutees().optional(),
     sansProtection: z.literal(true).optional(),
   },
   {

@@ -13,7 +13,7 @@ import { idDe, ref, refs } from './ref';
 import { hasConditionSchema } from './mecanique/conditions';
 import { porteurDeTestFixe, testFixeSchema } from './mecanique/tests';
 import { estOpDuCycleCertain, estTirageDuCycle } from '../../../engine/opsDuCycleCertain';
-import { executeesDe } from './mecanique/opsPorteuses';
+import { opsExecutees } from './mecanique/opsExecutees';
 
 /** Durée d'une maladie : un délai, ou jusqu'à son traitement. MSR 53 l.23 ; LDB 20 l.13 */
 export const dureeDeMaladieSchema = z.union([
@@ -93,7 +93,7 @@ export const prolongationSchema = nommerChamps(z.strictObject({
   fois: z.number().int().min(1),
   /** Un remède aux suites l'écarte (`remedeDeMaladie`). FOH 48 l.29 */
   evitable: z.literal(true).optional(),
-  ops: executeesDe(),
+  ops: opsExecutees(),
 }), {
   fois: { label: 'Prolongation', hint: 'La première suit la Durée initiale' },
   evitable: { label: 'Évitable', hint: 'Un remède aux suites l’épargne' },

@@ -9,7 +9,6 @@ import { marquerProduit } from '../interne/produits';
 import { messageDeFormes } from '../formes';
 import { nomDOpRollTable, nombreOuPecheSchema, brancheDeRollTable, diagnosticsDeCharge, REGIMES_DES_LISTES } from './valeursDOp';
 import { drAjouteSchema, exigerLaCouvertureDuDe, tableDeTirageReferencee } from './renvoisDesOps';
-import { gameOpSchema } from './declarationsRecursives';
 
 /** L'op `rollTable`, ses rangées en ligne d'ops `opDeRangee`. */
 export const rollTableDe = <O,>(opDeRangee: z.ZodType<O>) => z.union([
@@ -47,11 +46,7 @@ export const delayedDe = <O,>(opsDifferees: z.ZodType<O>) => marquerProduit(nomm
 
 /** Liste d'ops EXÉCUTÉE (`applyOps`, ou un interprète restreint : `appliquerLesOpsDeNaissance`, `applyOnFailInline`) : `auTotal` y
  *  marque, sous `applyOps`, les modificateurs de Caractéristique qu'elle porte (#3060). */
-export function executeesDe(): z.ZodArray<typeof gameOpSchema>;
-
-export function executeesDe<S extends z.ZodType>(op: S): z.ZodArray<S>;
-
-export function executeesDe(op: z.ZodType = gameOpSchema): z.ZodArray<z.ZodType> {
+export function executeesDe<S extends z.ZodType>(op: S): z.ZodArray<S> {
   const liste = listeSansCle(z.array(op));
   REGIMES_DES_LISTES.set(liste, 'executee');
   return liste;

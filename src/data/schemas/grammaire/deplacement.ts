@@ -24,7 +24,7 @@ import { plageSchema } from './valeurs/plages';
 import { tirageSchema } from './valeurs/des';
 import { coffreDePieceSchema, posteSideSchema } from './valeurs/plan';
 import { entreeDe } from '../catalogue/catalogue';
-import { executeesDe } from './mecanique/opsPorteuses';
+import { opsExecutees } from './mecanique/opsExecutees';
 
 /** Une voie d'un véhicule, et le Mouvement et la longueur qu'elle lui fixe. MSRC 32 l.21-31 ; MDG 59 l.9 */
 export const voieDuVehiculeSchema = nommerChamps(z.strictObject({
@@ -159,7 +159,7 @@ const { carburant: _carburant, pointe: _pointe, ...metaDeLaPropulsion } = metaDe
 export const profilDeTractionSchema = nommerChamps(
   z.strictObject({
     propulsion: profilDePropulsionSchema.shape.propulsion, betes: plageSchema, spec: profilDePropulsionSchema.shape.spec,
-    m: profilDePropulsionSchema.shape.m.optional(), crew: profilDePropulsionSchema.shape.crew.optional(), perte: executeesDe().optional(),
+    m: profilDePropulsionSchema.shape.m.optional(), crew: profilDePropulsionSchema.shape.crew.optional(), perte: opsExecutees().optional(),
   })
     .check(refuserLaSpecDeLaPropulsion)
     .refine(({ m, crew }) => (m === undefined) === (crew === undefined), { path: ['crew'], message: 'le Mouvement et l’équipage d’un navire vont ensemble' })

@@ -15,7 +15,7 @@ import { difficultySchema } from '../../grammaire/valeurs/difficulte';
 import { dureeEnJoursSchema } from '../../grammaire/valeurs/durees';
 import { organeSchema } from '../../grammaire/valeurs/enums';
 import { hitLocationSchema } from '../../grammaire/valeurs/armure';
-import { executeesDe } from '../../grammaire/mecanique/opsPorteuses';
+import { opsExecutees } from '../../grammaire/mecanique/opsExecutees';
 
 export const file = 'symptoms.json';
 export const famille = 'entite';
@@ -45,7 +45,7 @@ const noeudDuCycle = noeudTestFixe(flowDuSymptomeSchema, { echecSeulServi: 'plat
 const onTickSchema = nommerChamps(z
   .strictObject({
     test: noeudDuCycle.optional(),
-    ops: executeesDe().optional(),
+    ops: opsExecutees().optional(),
     /** LDB 20 l.209 */
     difficultyBySeverity: nommerChamps(z
       .strictObject({

@@ -34,6 +34,7 @@ import {
   remplacementDeTableSchema,
   tirageDuGroupeSchema,
 } from '../../grammaire/campagne';
+import { opsExecutees } from '../../grammaire/mecanique/opsExecutees';
 import { executeesDe } from '../../grammaire/mecanique/opsPorteuses';
 
 export const file = 'tables.json';
@@ -233,7 +234,7 @@ const formeDuVoyage = (entree: z.ZodType<unknown>) => entree.superRefine((valeur
 });
 
 /** Ce que subit le véhicule, joué d'office par `jouerDesOps`. */
-const opsDuVehicule = executeesDe();
+const opsDuVehicule = opsExecutees();
 
 /** Le renvoi d'une rangée de problème de véhicule nomme une autre rangée de sa table, qui n'en porte pas, et ses victimes ne
  *  demandent aucun dé : la table n'ouvre que le sien. EDOC 044 l.95, l.103 */
