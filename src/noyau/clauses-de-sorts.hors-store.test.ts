@@ -28,7 +28,7 @@ function perturber(camp: Combatant['camp'], fm: number, plus: Partial<Combatant>
 /** Le choix d'opposer, puis le jet du lanceur dans sa propre fenêtre. LDB 12 l.160 */
 const opposer = ({ banc }: ReturnType<typeof perturber>): void => {
   repondre(banc, 'opposer');
-  expect(banc.getState().pendingCascade?.participants.at(-1)?.actorId).toBe('l');
+  expect(banc.getState().pendingCascade?.participants.slice(-1)[0].actorId).toBe('l');
   avanceEtapeCascade(banc.getState, () => 50);
 };
 const imparfaite = ({ banc }: ReturnType<typeof perturber>) => /imparfaite/i.test(JSON.stringify([banc.getState().pendingCascade?.participants, dits(banc)]));
