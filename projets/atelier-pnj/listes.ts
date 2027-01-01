@@ -164,11 +164,11 @@ const caracteristique = (k: string): string => entreeDuCodex('characteristics', 
 export function ficheDeLAide(a: Aide): FicheDuCatalogue {
   const liste = (cle: 'talents' | 'traits' | 'trappings', ids: readonly string[] = []) => ids.map((id) => libelleDe(cle, id)).join(', ');
   const faits: [string, string][] = a.sorte === 'modele'
-    ? [['Caractéristiques', a.caracteristiques.map(caracteristique).join(', ')], ['Compétences', a.competences.map(competence).join(', ')], ['Talents', liste('talents', a.talents)],
+    ? [['Caractéristiques', a.characteristics.map(caracteristique).join(', ')], ['Compétences', a.skills.map(competence).join(', ')], ['Talents', liste('talents', a.talents)],
       ['Traits facultatifs', liste('traits', a.traitsFacultatifs)], ['Possessions', [liste('trappings', a.possessions), ...a.horsCatalogue].filter(Boolean).join(', ')], ['Bourse', t(`money.${a.bourse.piece}`, { n: `${a.bourse.des}d10`, s: 's' })]]
     : a.sorte === 'renfort'
       ? [['Caractéristiques', Object.entries(a.profil).filter(([, n]) => n).map(([k, n]) => `${caracteristique(k)} +${n}`).join(', ')], ['Arme', a.arme ? `+${a.arme}` : ''], ['Armure', a.armure ? `+${a.armure}` : ''], ['Traits', liste('traits', a.traits)], ['Talents', liste('talents', a.talents)]]
-      : [['Compétence', competence(a.competence)], ['Talent', libelleDe('talents', a.talent)]];
+      : [['Compétence', competence(a.skill)], ['Talent', libelleDe('talents', a.talent)]];
   const ref = REFERENCE_DES_AIDES;
   return {
     titre: a.label, faits: faits.filter(([, v]) => v), source: `${libelleDe('books', ref.book)} p.${ref.page}-${ref.pageFin}`,

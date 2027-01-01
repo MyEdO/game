@@ -32,12 +32,12 @@ const doc = document(
   famille,
   {
     gueuleDeBois: flowSchema,
-    caracteristiques: z.array(charKeySchema).min(1),
+    characteristics: z.array(charKeySchema).min(1),
     malusParEchec: z.number().int().negative(),
     echecsComptes: z.number().int().min(1),
   },
   {
-    caracteristiques: { label: 'Caractéristiques', hint: 'Celles que pénalise un Test de Résistance à l’alcool échoué' },
+    characteristics: { label: 'Caractéristiques', hint: 'Celles que pénalise un Test de Résistance à l’alcool échoué' },
     malusParEchec: { label: 'Malus par échec' },
     echecsComptes: { label: 'Échecs comptés', hint: 'Au-delà, le malus ne croît plus' },
     gueuleDeBois: { label: 'Gueule de bois', hint: 'Jouée sur le porteur à la fin de son Ivresse d’alcool' },

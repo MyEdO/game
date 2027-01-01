@@ -221,7 +221,7 @@ export function oppositionAuConseil(s: VilleEnJeu, lieu: IdDeLieu, g: Gouverneme
   if (testSansOpposition(heros, { skill, contexte }, conditionsTenues(s), catalogueDu(s))) return null;
   const teste: CeQueTeste = opposed.attackerSkill ? { skill: opposed.attackerSkill } : { characteristic: opposed.attacker };
   const { surLaCible } = incomingTestLines(heros, { ...teste, contexte }, s.scene?.environment, catalogueDu(s));
-  return { valeur: Math.max(0, valeursDuConseil(catalogueDu(s))[opposed.attackerSkill ? 'competence' : 'caracteristique'] + surLaCible.reduce((n, l) => n + l.value, 0)), test: teste };
+  return { valeur: Math.max(0, valeursDuConseil(catalogueDu(s))[opposed.attackerSkill ? 'valeurDeCompetence' : 'valeurDeCaracteristique'] + surLaCible.reduce((n, l) => n + l.value, 0)), test: teste };
 }
 
 /** Le Test du héros `heros` pour la persuasion `p`, contre le jet `aT` de `oppose` : d'un cran plus dur à chaque tentative qu'a essuyée la voix,

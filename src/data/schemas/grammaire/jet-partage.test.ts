@@ -83,8 +83,8 @@ describe('testEtenduSchema — un Test étendu, trois porteurs (LDB 12 l.172-174
     ['l’op du Test étendu de chacun', OP_DEFS.testEtenduDeChacun, []],
   ] as const)('%s en compose chaque champ', (_porteur, schema, facultatifs) => {
     for (const cle of Object.keys(testEtenduSchema.shape)) {
-      const sien = champ(schema, cle) as { def: { innerType?: unknown } } | undefined;
-      expect((facultatifs as readonly string[]).includes(cle) ? sien?.def.innerType : sien, cle).toBe(champ(testEtenduSchema, cle));
+      const sien = champ(schema, cle);
+      expect((facultatifs as readonly string[]).includes(cle) ? enfantsDe(sien)[0]?.noeud : sien, cle).toBe(champ(testEtenduSchema, cle));
     }
   });
 });

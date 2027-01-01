@@ -26,8 +26,8 @@ export function alcoholFailures(c: Combatant): number {
 export function drunkCharPenalties(c: Combatant, key: CharKey, cat: Catalogue): number[] {
   const echecs = alcoholFailures(c) + (porteurDIvresse(c)?.ivre?.ecarts?.[key] ?? 0);
   if (echecs <= 0) return [];
-  const { caracteristiques, malusParEchec, echecsComptes } = tableauDIvresse(cat);
-  return caracteristiques.includes(key) ? [malusParEchec * Math.min(echecsComptes, echecs)] : [];
+  const { characteristics, malusParEchec, echecsComptes } = tableauDIvresse(cat);
+  return characteristics.includes(key) ? [malusParEchec * Math.min(echecsComptes, echecs)] : [];
 }
 
 /** Le malus d'ivresse de chaque Caractéristique de `c` qui en subit un. LDB 09 l.473 ; LSS 42 l.67-71 */

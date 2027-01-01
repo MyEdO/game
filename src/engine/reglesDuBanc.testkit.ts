@@ -15,7 +15,7 @@ export const REGLES_DU_BANC: readonly RegleDuBanc[] = [
 /** LDB 66 l.5, l.28 ; TAV 18 l.29-31 */
 export const NUIT_DU_BANC: RegleDuBanc = {
   id: 'nuit-a-l-auberge', type: 'regles', label: 'Nuit à l’auberge', desc, source, nuitALAuberge: {
-    qualites: { pietre: { prixPct: 50, courantePct: 10 }, normale: { prixPct: 100, courantePct: 0 }, grande: { prixPct: 200, courantePct: 0 } },
+    qualities: { pietre: { prixPct: 50, courantePct: 10 }, normale: { prixPct: 100, courantePct: 0 }, grande: { prixPct: 200, courantePct: 0 } },
     chambres: { chambre: { lits: 2, prixPct: 100 }, grande: { lits: 4, prixPct: 200 }, belle: { lits: 2, prixPct: 200 } },
   },
 };

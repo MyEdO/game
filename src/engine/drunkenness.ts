@@ -126,7 +126,7 @@ function ecartsApres(avant: Partial<Record<CharKey, number>> | undefined, o: Ver
   const particularites = particularitesDe(o.boissons, cat);
   const poids = particularites.some((p) => p.malusDoubles) ? 2 : 1;
   const epargnees = new Set(particularites.flatMap((p) => p.epargne ?? []));
-  return Object.fromEntries(tableauDIvresse(cat).caracteristiques.flatMap((key) => {
+  return Object.fromEntries(tableauDIvresse(cat).characteristics.flatMap((key) => {
     const ecart = (avant?.[key] ?? 0) + (epargnees.has(key) ? 0 : poids) - 1;
     return ecart ? [[key, ecart]] : [];
   }));

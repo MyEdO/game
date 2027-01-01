@@ -4696,8 +4696,8 @@
         "tier": "argent",
         "standing": 3
       },
-      "caracteristique": 35,
-      "competence": 45,
+      "valeurDeCaracteristique": 35,
+      "valeurDeCompetence": 45,
       "tentatives": 4,
       "electionJours": 16,
       "propositionJours": 32,
@@ -17060,7 +17060,7 @@
       "note": "LDB 66 l.5, l.28 ; TAV 18 l.29-31"
     },
     "nuitALAuberge": {
-      "qualites": {
+      "qualities": {
         "pietre": {
           "prixPct": 50,
           "courantePct": 10

@@ -54,7 +54,7 @@ const GUEULE_5E: NonNullable<LivreDeTest['drunkenness.json']>['gueuleDeBois'] = 
 ] } };
 const TABLEAU: NonNullable<LivreDeTest['drunkenness.json']> = {
   id: 'ivresse', type: 'drunkenness', label: 'Ivresse du témoin', die: { n: 1, sides: 10 }, source: { book: 'livre-de-base' },
-  caracteristiques: ['capacite-de-combat', 'capacite-de-tir', 'agilite', 'dexterite', 'intelligence'], malusParEchec: -10, echecsComptes: 3,
+  characteristics: ['capacite-de-combat', 'capacite-de-tir', 'agilite', 'dexterite', 'intelligence'], malusParEchec: -10, echecsComptes: 3,
   gueuleDeBois: { kind: 'sequence', etapes: [] }, entries: RANGEES,
   variants: [{ when: { coeur: '5e' }, source: { book: 'core-rulebook-5e' }, gueuleDeBois: GUEULE_5E, entries: RANGEES }],
 };

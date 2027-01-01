@@ -102,13 +102,13 @@ export const eclaireursDuTourSchema = nommerChamps(z.strictObject({
 
 /** EERC 100 l.63 ; LDB 09 l.91 ; EDO 74 l.9 ; MSR 22 l.21 ; EERC 108 l.17-23 */
 export const valeursDuConseilSchema = nommerChamps(z.strictObject({
-  statutDuSeigneur: statutSchema, statutDuConseiller: statutSchema, statutDUnOuvrier: statutSchema, caracteristique: nombre, competence: nombre, tentatives: nombreNonNul, electionJours: duree, propositionJours: duree, humeurDeRenvoi: z.number().int(),
+  statutDuSeigneur: statutSchema, statutDuConseiller: statutSchema, statutDUnOuvrier: statutSchema, valeurDeCaracteristique: nombre, valeurDeCompetence: nombre, tentatives: nombreNonNul, electionJours: duree, propositionJours: duree, humeurDeRenvoi: z.number().int(),
 }), {
   statutDuSeigneur: { label: 'Statut d’un seigneur' },
   statutDuConseiller: { label: 'Statut d’un conseiller', hint: 'Celui qu’il faut aussi pour briguer un siège' },
   statutDUnOuvrier: { label: 'Statut d’un ouvrier des rues', hint: 'Celui qui fixe ce que la ville le paie par jour' },
-  caracteristique: { label: 'Caractéristiques d’un notable' },
-  competence: { label: 'Compétences d’un notable' },
+  valeurDeCaracteristique: { label: 'Caractéristiques d’un notable' },
+  valeurDeCompetence: { label: 'Compétences d’un notable' },
   tentatives: { label: 'Tentatives', hint: 'Celles au bout desquelles une voix est hostile, et n’écoute plus' },
   electionJours: { label: 'Élection d’un siège (jours)' },
   propositionJours: { label: 'Entre deux propositions (jours)', hint: 'Les jours qu’attend un élu avant de proposer une autre affaire' },
@@ -179,9 +179,9 @@ const chambreDAuberge = nommerChamps(z.strictObject({ lits: nombreNonNul, prixPc
 
 /** LDB 66 l.5, l.28 ; TAV 18 l.29-31 */
 export const nuitALAubergeSchema = nommerChamps(z.strictObject({
-  qualites: nommerChamps(z.strictObject({ pietre: qualiteDuSejour, normale: qualiteDuSejour, grande: qualiteDuSejour }), { pietre: { label: 'Piètre' }, normale: { label: 'Normale' }, grande: { label: 'Grande' } }),
+  qualities: nommerChamps(z.strictObject({ pietre: qualiteDuSejour, normale: qualiteDuSejour, grande: qualiteDuSejour }), { pietre: { label: 'Piètre' }, normale: { label: 'Normale' }, grande: { label: 'Grande' } }),
   chambres: nommerChamps(z.strictObject({ chambre: chambreDAuberge, grande: chambreDAuberge, belle: chambreDAuberge }), { chambre: { label: 'Chambre privée' }, grande: { label: 'Grande chambre' }, belle: { label: 'Belle chambre' } }),
 }), {
-  qualites: { label: 'Qualité du séjour' },
+  qualities: { label: 'Qualité du séjour' },
   chambres: { label: 'Chambres' },
 });

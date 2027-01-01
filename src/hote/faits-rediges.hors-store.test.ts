@@ -28,7 +28,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { tableTotale } from '../lib/tableTotale';
 
 /** Le même malus d'ivresse `n` à chaque Caractéristique que l'ivresse touche. LDB 09 l.473 */
-const malusEgal = (n: number) => tableTotale(tableauDIvresse(catalogueDuBanc()).caracteristiques, () => n);
+const malusEgal = (n: number) => tableTotale(tableauDIvresse(catalogueDuBanc()).characteristics, () => n);
 
 const sur = { cible: 'h', camp: 'groupe' } as const;
 const fait = (f: FaitApplique, source?: string): EntreeDuJournal =>

@@ -707,8 +707,8 @@ export function appliquerLesAides(ent: SceneEntity, base: Statbloc, choisies: Ai
   if (modele) {
     const niveau = choisies.modele!.niveau;
     const avances = 5 * niveau;
-    sb = auProfilGardantLesAvances(sb, augmente(sb.char, tableTotale(modele.caracteristiques, () => avances)));
-    for (const c of modele.competences) sb = aLaCompetence(sb, c, (a) => Math.max(a ?? 0, avances));
+    sb = auProfilGardantLesAvances(sb, augmente(sb.char, tableTotale(modele.characteristics, () => avances)));
+    for (const c of modele.skills) sb = aLaCompetence(sb, c, (a) => Math.max(a ?? 0, avances));
     const ici = auStatbloc(neuf, sb);
     avecTalents(modele.talents, (id) => Math.max(1, Math.min(niveau, maxiDuTalent(ici, id) ?? niveau)));
     const deja = new Set((ent.combat?.optionals ?? []).flatMap((o) => ('id' in o ? [o.id] : [])));
@@ -725,7 +725,7 @@ export function appliquerLesAides(ent: SceneEntity, base: Statbloc, choisies: Ai
   }
   const role = choisie('role');
   if (role) {
-    sb = aLaCompetence(sb, role.competence, (a) => (a ?? 0) + 20);
+    sb = aLaCompetence(sb, role.skill, (a) => (a ?? 0) + 20);
     avecTalents([role.talent], (id) => maxiDuTalent(auStatbloc(neuf, sb), id) ?? 1);
   }
   return { ent: auStatbloc(neuf, sb), ...(modele ? { modele } : {}) };

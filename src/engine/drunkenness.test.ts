@@ -54,7 +54,7 @@ const boisson = (id: string, particularite: Qualite['boisson']): Qualite => ({ i
 const LIVRE: LivreDeTest = {
   'drunkenness.json': {
     id: 'ivresse', type: 'drunkenness', label: 'Ivresse du témoin', die: { n: 1, sides: 10 }, source, gueuleDeBois: GUEULE_4E,
-    caracteristiques: [...CARACTERISTIQUES_TOUCHEES], malusParEchec: -10, echecsComptes: 3,
+    characteristics: [...CARACTERISTIQUES_TOUCHEES], malusParEchec: -10, echecsComptes: 3,
     entries: [hardiesse(15), VERTIGE, HARGNE],
     variants: [{ when: { coeur: '5e' }, source: { book: 'core-rulebook-5e' }, gueuleDeBois: GUEULE_5E, entries: [hardiesse(25), VERTIGE, HARGNE] }],
   },

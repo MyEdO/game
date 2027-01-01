@@ -13,7 +13,7 @@ const competenceSchema = refOuSpec('skill');
  *  ses possessions du catalogue et celles qu'il nomme hors du catalogue, sa bourse de `des` d10 de pièces. */
 const modeleSchema = z.strictObject({
   sorte: z.literal('modele'), ...identite,
-  caracteristiques: refs('characteristic'), competences: z.array(competenceSchema), talents: refs('talent'),
+  characteristics: refs('characteristic'), skills: z.array(competenceSchema), talents: refs('talent'),
   traitsFacultatifs: refs('trait'), possessions: refs('trapping'), horsCatalogue: z.array(z.string().min(1)),
   bourse: z.strictObject({ des: z.number().int().positive(), piece: z.enum(['gold', 'silver', 'brass']) }),
 });
@@ -23,7 +23,7 @@ const renfortSchema = z.strictObject({
   arme: z.number().int().optional(), armure: z.number().int().optional(), traits: refs('trait').optional(), talents: refs('talent').optional(),
 });
 /** Un rôle de bête : la Compétence qu'il renforce et le Talent qu'il donne à son maximum. */
-const roleSchema = z.strictObject({ sorte: z.literal('role'), ...identite, competence: competenceSchema, talent: idDe('talent') });
+const roleSchema = z.strictObject({ sorte: z.literal('role'), ...identite, skill: competenceSchema, talent: idDe('talent') });
 const aideSchema = z.discriminatedUnion('sorte', [modeleSchema, renfortSchema, roleSchema]);
 
 /** Une aide de création. */

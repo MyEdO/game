@@ -905,9 +905,9 @@ const SERVICES_DU_REPOS: Record<CouchageDuRepos['id'], { id: string; risqueDuRep
 export function prixDuCouchage(couchage: CouchageDuRepos, qualite: QualiteDeRepos, facteur = 1, cat: Catalogue = catalogueDuProcessus()): Money {
   if (couchage.price) return fromBrass(toBrass(toMoney(couchage.price)) * facteur);
   const chambre = enChambre(couchage.id);
-  const { qualites, chambres } = nuitALAuberge(cat);
+  const { qualities, chambres } = nuitALAuberge(cat);
   const prix = (serviceBrass(SERVICES_DU_REPOS[couchage.id].id, cat) * (chambre ? chambres[chambre].prixPct : 100)) / 100;
-  return fromBrass(Math.ceil((prix * qualites[qualite].prixPct * facteur) / 100));
+  return fromBrass(Math.ceil((prix * qualities[qualite].prixPct * facteur) / 100));
 }
 
 /** Le couchage `id` de la nuit `p`, `undefined` s'il n'y est pas offert. */
@@ -1203,7 +1203,7 @@ export function risquesDesCouchages(p: Pick<PendingRest, 'couchages' | 'quality'
 
 function risqueDuCouchage(c: CouchageDuRepos, qualite: QualiteDeRepos, cat: Catalogue): { maladie: string; pourcent: number }[] {
   if (c.risque) return [{ maladie: c.risque.disease.id, pourcent: c.risque.pct }];
-  const courante = SERVICES_DU_REPOS[c.id].risqueDuRepas ? nuitALAuberge(cat).qualites[qualite].courantePct : 0;
+  const courante = SERVICES_DU_REPOS[c.id].risqueDuRepas ? nuitALAuberge(cat).qualities[qualite].courantePct : 0;
   return courante > 0 ? [{ maladie: 'courante-galopante', pourcent: courante }] : [];
 }
 

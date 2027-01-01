@@ -9,13 +9,13 @@
       "sorte": "modele",
       "id": "assassin",
       "label": "Assassin",
-      "caracteristiques": [
+      "characteristics": [
         "capacite-de-combat",
         "initiative",
         "agilite",
         "dexterite"
       ],
-      "competences": [
+      "skills": [
         {
           "id": "escalade"
         },
@@ -60,13 +60,13 @@
       "sorte": "modele",
       "id": "chef",
       "label": "Chef",
-      "caracteristiques": [
+      "characteristics": [
         "capacite-de-combat",
         "endurance",
         "force-mentale",
         "sociabilite"
       ],
-      "competences": [
+      "skills": [
         {
           "id": "esquive"
         },
@@ -111,13 +111,13 @@
       "sorte": "modele",
       "id": "diplomate",
       "label": "Diplomate",
-      "caracteristiques": [
+      "characteristics": [
         "endurance",
         "initiative",
         "agilite",
         "sociabilite"
       ],
-      "competences": [
+      "skills": [
         {
           "id": "charme"
         },
@@ -163,13 +163,13 @@
       "sorte": "modele",
       "id": "fanatique",
       "label": "Fanatique",
-      "caracteristiques": [
+      "characteristics": [
         "capacite-de-combat",
         "force",
         "endurance",
         "force-mentale"
       ],
-      "competences": [
+      "skills": [
         {
           "id": "esquive"
         },
@@ -212,13 +212,13 @@
       "sorte": "modele",
       "id": "chasseur",
       "label": "Chasseur",
-      "caracteristiques": [
+      "characteristics": [
         "capacite-de-tir",
         "force",
         "endurance",
         "initiative"
       ],
-      "competences": [
+      "skills": [
         {
           "id": "survie-en-exterieur"
         },
@@ -262,13 +262,13 @@
       "sorte": "modele",
       "id": "marchand",
       "label": "Marchand",
-      "caracteristiques": [
+      "characteristics": [
         "initiative",
         "agilite",
         "intelligence",
         "sociabilite"
       ],
-      "competences": [
+      "skills": [
         {
           "id": "conduite-d-attelage"
         },
@@ -311,13 +311,13 @@
       "sorte": "modele",
       "id": "noble",
       "label": "Noble",
-      "caracteristiques": [
+      "characteristics": [
         "initiative",
         "intelligence",
         "force-mentale",
         "sociabilite"
       ],
-      "competences": [
+      "skills": [
         {
           "id": "ragot"
         },
@@ -361,13 +361,13 @@
       "sorte": "modele",
       "id": "medecin",
       "label": "Médecin",
-      "caracteristiques": [
+      "characteristics": [
         "dexterite",
         "intelligence",
         "force-mentale",
         "sociabilite"
       ],
-      "competences": [
+      "skills": [
         {
           "id": "guerison"
         },
@@ -409,13 +409,13 @@
       "sorte": "modele",
       "id": "pretre",
       "label": "Prêtre",
-      "caracteristiques": [
+      "characteristics": [
         "dexterite",
         "intelligence",
         "force-mentale",
         "sociabilite"
       ],
-      "competences": [
+      "skills": [
         {
           "id": "charme"
         },
@@ -457,13 +457,13 @@
       "sorte": "modele",
       "id": "voleur",
       "label": "Voleur",
-      "caracteristiques": [
+      "characteristics": [
         "force",
         "initiative",
         "agilite",
         "dexterite"
       ],
-      "competences": [
+      "skills": [
         {
           "id": "escalade"
         },
@@ -506,13 +506,13 @@
       "sorte": "modele",
       "id": "guerrier",
       "label": "Guerrier",
-      "caracteristiques": [
+      "characteristics": [
         "capacite-de-combat",
         "capacite-de-tir",
         "endurance",
         "initiative"
       ],
-      "competences": [
+      "skills": [
         {
           "id": "esquive"
         },
@@ -557,13 +557,13 @@
       "sorte": "modele",
       "id": "sorcier",
       "label": "Sorcier",
-      "caracteristiques": [
+      "characteristics": [
         "capacite-de-combat",
         "initiative",
         "intelligence",
         "force-mentale"
       ],
-      "competences": [
+      "skills": [
         {
           "id": "focalisation"
         },
@@ -670,7 +670,7 @@
       "sorte": "role",
       "id": "predateur",
       "label": "Prédateur",
-      "competence": {
+      "skill": {
         "id": "corps-a-corps",
         "spec": "bagarre"
       },
@@ -680,7 +680,7 @@
       "sorte": "role",
       "id": "proie",
       "label": "Proie",
-      "competence": {
+      "skill": {
         "id": "perception"
       },
       "talent": "fuite"

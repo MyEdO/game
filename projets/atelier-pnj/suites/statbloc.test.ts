@@ -118,10 +118,10 @@ describe('aides de création', () => {
     const ent = ecrite(racine);
     const depart = copie(arme.id);
     const sb = ent.statblock!;
-    for (const k of Object.keys(depart.char) as CharKey[]) expect(sb.char[k], k).toBe(plus(depart.char[k], aide.caracteristiques.includes(k) ? 10 : 0));
+    for (const k of Object.keys(depart.char) as CharKey[]) expect(sb.char[k], k).toBe(plus(depart.char[k], aide.characteristics.includes(k) ? 10 : 0));
     const avant = avances(depart);
     const apres = avances(sb);
-    for (const c of aide.competences) expect(apres[`${c.id}|${c.spec ?? ''}`], c.id).toBe(Math.max(avant[`${c.id}|${c.spec ?? ''}`] ?? 0, 10));
+    for (const c of aide.skills) expect(apres[`${c.id}|${c.spec ?? ''}`], c.id).toBe(Math.max(avant[`${c.id}|${c.spec ?? ''}`] ?? 0, 10));
     for (const id of aide.talents) expect(fois(sb, id), id).toBe(Math.max(fois(depart, id), Math.max(1, Math.min(2, maxi(ent, id) ?? 2))));
     expect(ent.creature).toEqual({ id: arme.id });
     expect(ent.combat?.optionals).toEqual(aide.traitsFacultatifs.map((id) => ({ id })));
@@ -159,7 +159,7 @@ describe('aides de création', () => {
     appliquer(racine, aide);
     const ent = ecrite(racine);
     const depart = copie(arme.id);
-    const cle = `${aide.competence.id}|${aide.competence.spec ?? ''}`;
+    const cle = `${aide.skill.id}|${aide.skill.spec ?? ''}`;
     expect(ent.creature).toEqual({ id: arme.id });
     expect(avances(ent.statblock!)[cle]).toBe((avances(depart)[cle] ?? 0) + 20);
     expect(fois(ent.statblock!, aide.talent)).toBe(Math.max(fois(depart, aide.talent), maxi(ent, aide.talent) ?? 1));
