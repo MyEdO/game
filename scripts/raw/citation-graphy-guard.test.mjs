@@ -541,11 +541,11 @@ test('(g) abréviation inconnue : détectée nominativement, abréviation connue
   )
 })
 
-test('(g) un livre écrit par son titre devant `NN l.X` est refusé ; un mot courant, un sigle et un livre sans sigle passent (#5089)', () => {
+test('(g) une fiche qui écrit un livre par son titre devant `NN l.X` est refusée ; un mot courant, un sigle et un livre sans sigle passent (#5089)', () => {
   const titre = BOOKS.find(([sigle]) => sigle === 'MCLB')[1].split('/')[1].split(' - ')[1].split(' ')[0]
   withTempSrcAndRawDir(
-    { 'x.ts': `// ${titre} 5 l.10\n// Bout portant 14 l.40, voir 12 l.3, d'${siglesDeCoeur()[0]} 14 l.4, Winds of Magic 07 l.30\n` },
     {},
+    { 'combat.md': `${titre} 5 l.10\nBout portant 14 l.40, voir 12 l.3, d'${siglesDeCoeur()[0]} 14 l.4, Winds of Magic 07 l.30\n` },
     (srcDir, rawDir) => {
       const v = scanUnknownAbbrViolations(srcDir, ['.ts'], rawDir)
       assert.deepEqual(v.map((x) => [x.row, x.abbr]), [[1, titre]])

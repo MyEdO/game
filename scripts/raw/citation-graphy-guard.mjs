@@ -229,9 +229,13 @@ export function detecteUnknownAbbr(ln) {
     const abbr = m[0].replace(/ \d+ [lp]\.\d+$/, '')
     if (!bookOf(abbr)) abbrs.push(abbr)
   }
-  if (AVEC_LIGNE_RE.test(ln)) for (const [, mot] of ln.matchAll(TITRE_RE())) if (!bookOf(mot.replace(/^[dl]?['’]/i, '')) && MOTS_DES_TITRES.has(motNu(mot))) abbrs.push(mot)
   return abbrs
 }
+
+/** (g) Les livres qu'une ligne de FICHE écrit par leur titre ; dans les citants, (m) lit la même réf. Pur. */
+export const detecteLivreParSonTitre = (ln) => (AVEC_LIGNE_RE.test(ln)
+  ? [...ln.matchAll(TITRE_RE())].map(([, mot]) => mot).filter((mot) => !bookOf(mot.replace(/^[dl]?['’]/i, '')) && MOTS_DES_TITRES.has(motNu(mot)))
+  : [])
 
 /** Le numéro que porte le nom de fichier du chapitre `ch` de `abbr`, par lecteur du Source. */
 const NUMEROS = new WeakMap()
@@ -384,7 +388,7 @@ function passeFiches(rawDir, lecteur = LECTEUR_DU_DISQUE) {
         for (let n = detecteChDot(ln); n > 0; n--) out.chDot.push({ fichier, row, text })
         for (let n = detecteBareFolio(ln); n > 0; n--) out.bareFolio.push({ fichier, row, text })
         for (let n = detecteBookNoChapter(ln); n > 0; n--) out.bookNoChapterSrc.push({ fichier, row, text })
-        for (const abbr of detecteUnknownAbbr(ln)) out.unknownAbbr.push({ fichier, row, abbr, text })
+        for (const abbr of [...detecteUnknownAbbr(ln), ...detecteLivreParSonTitre(ln)]) out.unknownAbbr.push({ fichier, row, abbr, text })
         for (const cite of detecteChapitresCites(ln)) out.chapitreCite.push({ fichier, row, ...cite })
         for (const { folios } of detecteMultiFolioSplit(ln, lecteur)) out.multiFolioSplit.push({ fichier, row, folios, text })
         for (const { abbr, ch, folio } of detecteChapterBoundary(ln, lecteur)) out.chapterBoundaryFolio.push({ fichier, row, abbr, ch, folio, text })

@@ -168,7 +168,7 @@ test('#7303 : un champ posé par une migration et retouché depuis passe son rej
   const racine = copieDuCorpus();
   t.after(() => efface(racine));
   const RETOUCHES = [
-    ['2026-11-10-1652-chantier.mjs', 'src/data/sea-events.json', (d) => { d.portEvents.entries.find((e) => e.id === 'constructeur-de-navires-itinerant').maison = 'Texte retouché.'; }],
+    ['2026-11-10-1652-chantier.mjs', 'src/data/sea-navigation.json', (d) => { d.reparation.maison = 'Texte retouché.'; }],
     ['2026-09-01-1463-gram-seuils-prix-offre.mjs', 'src/data/land-cargo.json', (d) => { d.vente.offreParRichesse[0].label = 'Retouché'; }],
     ['2026-08-23-specs-statbloc-hors-pool.mjs', 'src/data/skills.json', (d) => { d.find((e) => e.id === 'dressage').specs.find((e) => e.id === 'perroquet').pool = true; }],
   ];
