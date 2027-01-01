@@ -500,9 +500,10 @@ export interface OffreEnVue {
 }
 
 /** Un candidat d'une offre : son nom (`Offre.candidat`, sinon l'entité du champ qui le porte), l'entité qui le porte
- *  (`Offre.porteurId`), son contexte, le geste qui le joue (`Offre.geste`), son refus, et s'il est armé (`offreArmee`). */
+ *  (`Offre.porteurId`), son dessin (`Offre.icon`), son contexte, le geste qui le joue (`Offre.geste`), son refus, et s'il est armé (`offreArmee`). */
 export interface CandidatEnVue {
   nom: string;
+  icone: IconId;
   porteur?: string;
   ctx: Offre['args'];
   geste: GesteDuNoyau | null;
@@ -1236,7 +1237,7 @@ function offresEnVue(etat: Jeu, offres: readonly Offre[]): OffreEnVue[] {
     vue.armee ||= armee;
     if (Object.keys(o.args).length) {
       const nom = o.candidat ?? (o.porteurId === undefined ? undefined : nomEnVue(etat, o.porteurId));
-      vue.candidats.push({ nom: garanti(nom, o.actionId, 'nom du candidat de l’offre'), ...(o.porteurId === undefined ? {} : { porteur: o.porteurId }), ctx: o.args, geste: o.geste, refus, armee });
+      vue.candidats.push({ nom: garanti(nom, o.actionId, 'nom du candidat de l’offre'), icone: o.icon, ...(o.porteurId === undefined ? {} : { porteur: o.porteurId }), ctx: o.args, geste: o.geste, refus, armee });
     } else {
       vue.geste = o.geste;
       vue.porteur = o.porteurId;

@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
 import { composer, entreeDe } from '../data/schemas/catalogue/catalogue';
 import { itemFromTrappingById } from '../engine/items/gabarit';
+import type { OpsCtx } from '../engine/ops/contexte';
 import type { Combatant } from '../engine/types';
 import { idDeFixtureSousCatalogue } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import type { CampDeLaRencontre } from '../engine/relations';
@@ -16,7 +17,7 @@ import { deuxCompagnies } from './compagnies.testkit';
 import { engage } from './creation/engagement.testkit';
 import type { IdDeCombattantAPlacer, IdDeSorteDePiege } from './designations';
 import { buildScene } from './mapSpec';
-import { casesDuPiege, gestesDesPieges, leverLesPieges, piegesAPoser } from './pieges';
+import { casesDuPiege, crochetDesPieges, gestesDesPieges, leverLesPieges, piegesAPoser } from './pieges';
 
 const GROUPE = ['b1', 'b2'], ADVERSES = ['c1', 'c2'];
 const cat = composer(BIBLIOTHEQUE, { coeur: '5e', regles: {} }), PIEGEAGE = idDeFixtureSousCatalogue('skill', 'piegeage', undefined, cat);
@@ -106,6 +107,18 @@ describe('les pièges au combat', () => {
     lesDesA(5, 20, () => { applyZoneCrossings(get, banc.setState, c1, { x: 11, y: 5 }, [{ x: 10, y: 5 }, { x: 9, y: 5 }]); draineCascade(get); });
     expect(pieges()[0].piege!.connus).toEqual(['groupe', 'ennemis']);
     expect(de('c1').conditions.some((x) => x.id === 'empetre')).toBe(false);
+  });
+
+  it('qui cherche trouve à sa portée ce que son Test suffit à voir, et le dit quand il ne repère rien', () => {
+    const { get, banc, de, pieges } = engagee();
+    const chercher = (x: number, sl: number) => {
+      de('c1').pos = { x, y: 5, z: 0 };
+      return crochetDesPieges(get, banc.setState).onPiegeAlentour({ op: 'piegeAlentour', geste: 'chercher' }, de('c1'), { issue: { sl } } as OpsCtx).map((e) => e.sorte === 'geste' && e.geste.verbe);
+    };
+    expect(chercher(20, 9)).toEqual(['neRepererAucunPiege']);
+    expect(pieges()[0].piege!.connus).toEqual(['groupe']);
+    expect(chercher(11, 9)).toEqual(['repererLePiege']);
+    expect(pieges()[0].piege!.connus).toEqual(['groupe', 'ennemis']);
   });
 
   it('le camp d’en face peut chercher, le piégeur désarme le sien avec Avantage, et l’objet revient au sol', () => {

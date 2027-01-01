@@ -65,7 +65,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { testScene } from '../scenes/test-fixture';
 import { fixtureText } from '../i18n/fixtureText';
-import type { Combatant } from '../engine/types';
+import type { ActiveEffect, Combatant } from '../engine/types';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { poserLeDataset } from '../data/datasetDeTest.testkit';
 import { PROJECTILE_DE_ZONE, poserLesSorts, sortDeTest } from '../noyau/sortDeTest.testkit';
@@ -1019,6 +1019,21 @@ describe('le tour du combat à l’écran (`combat.tour`, `combat.ordre`, `comba
         .toEqual(portes.filter(([id]) => ONGLETS.includes(surface(id!)!)).map(([id]) => [id, surface(id!)]));
       expect(portes.find(([id]) => id === 'fin-de-tour'), 'la fin du tour, à sa place').toEqual(['fin-de-tour', 'fin']);
       expect(portes.filter(([, place]) => place === undefined), 'chaque offre a sa place').toEqual([]);
+    } finally {
+      partie.fermer();
+    }
+  });
+
+  it('un geste offert sans cible est un bouton à son nom et à son dessin, parmi ceux de sa part, jamais une liste à ouvrir', () => {
+    const { partie } = ouvrirLaPartie(CATALOGUE, contenuDuCommun, nouvelEntete(CATALOGUE, 'dome', { graine: 7 }), () => {});
+    try {
+      partie.envoyer({ type: 'fenetreValider', args: ['debutDuRound'] });
+      const b = partie.etat().battle!;
+      const offert: ActiveEffect = { label: fixtureText('Chercher'), bonus: 0, duration: { scale: 'permanent' }, source: { kind: 'regle', id: 'pieges' }, gesteOffert: { flow: EMPTY_FLOW } };
+      const etat: Jeu = { ...partie.etat(), battle: { ...b, combatants: b.combatants.map((c) => (c.id === b.order[b.turn] ? { ...c, activeEffects: [offert] } : c)) } };
+      const offres = zones(etat)['combat.offres'];
+      expect(offres.find((c) => c.id === 'offre/geste-offert')).toBeUndefined();
+      expect(offres.find((c) => c.id === 'economie/action')?.valeurs.filter((v) => v.id.startsWith('geste-offert/'))).toEqual([expect.objectContaining({ libelle: 'Chercher', place: 'gestes', refus: null, icone: expect.any(String) })]);
     } finally {
       partie.fermer();
     }

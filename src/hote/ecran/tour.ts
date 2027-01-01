@@ -315,7 +315,7 @@ function tourTenu(raison: string, sorties: Bouton[]): Choix {
  *  action, de son nom court (`nomDePastille`), ouvert sur une page au nom de son action (ce que la liste demande), en `alerte` quand l'un de ses candidats est armé, sous sa part, en liste au-delà de `CHOIX_EN_BOUTONS`
  *  candidats ouverts : chaque candidat ouvert un bouton qui le nomme et joue son geste, ouvert sur la page de son sort
  *  (`ficheDuSort`) ou de sa munition, son stock (`unitesDeLObjet`) en exemplaires comme un objet du héros (`nombre`) ; sans candidat ouvert, ni fermé d'un refus dit (`REFUS_DITS`), elle n'est
- *  pas projetée. Une offre sans geste, dont la case attend un paramètre que seule la console choisit, n'a pas de bouton.
+ *  pas projetée. Un geste offert sans cible est un bouton à lui, à son nom et à son dessin, parmi ceux de sa part. Une offre sans geste, dont la case attend un paramètre que seule la console choisit, n'a pas de bouton.
  *  Chaque offre porte la place de la barre où se dessine son action (`PLACE_DE_LA_SURFACE`), et celle
  *  du champ, ou chacun de ses candidats, l'entité qui la porte (`sur`).
  *  Hors de la barre ouverte, un combat en cours ne porte que les sorties du ciblage que la carte
@@ -350,8 +350,14 @@ export function offresDuCombat(etat: Jeu & { readonly catalogue?: Catalogue }, c
     const stock = nombre(unitesDeLObjet(munition));
     return { page: voletDuTerme(`munition/${munition.uid}`, r, iconeDeLObjet(munition, cat), cat, { parts: stock === null ? [] : [puce('nombre', stock, null)] }).page, detail: null };
   };
+  /** Le candidat `k` est-il un geste offert qui ne vise personne ? */
+  const seNommeSeul = (k: (typeof offres)[number]['candidats'][number]) => k.ctx.gesteOffertId !== undefined && k.ctx.targetId === undefined;
+  const seDit = (k: (typeof offres)[number]['candidats'][number]) => k.refus === null || REFUS_DITS.has(k.refus.motif);
+  const gestesNommes = (o: (typeof offres)[number]): Bouton[] => o.candidats.flatMap((k): Bouton[] => (k.geste && seNommeSeul(k) && seDit(k) ? [{
+    type: 'bouton', id: `${o.id}/${k.ctx.gesteOffertId}`, libelle: k.nom, jeu: jeuDe(k.geste), presse: k.armee, focus: false, detail: null, touche: null, refus: humanizeRefus(k.refus, cat), icone: k.icone, ...coutDe(o.economie), ...place(o),
+  }] : []));
   const parCandidat = (o: (typeof offres)[number]): Choix[] => {
-    const valeurs = o.candidats.flatMap((k): Bouton[] => (k.geste && (k.refus === null || REFUS_DITS.has(k.refus.motif)) ? [{
+    const valeurs = o.candidats.flatMap((k): Bouton[] => (k.geste && !seNommeSeul(k) && seDit(k) ? [{
       type: 'bouton', id: `${o.id}/${Object.values(k.ctx).join('/')}`, libelle: k.nom, jeu: jeuDe(k.geste), presse: k.armee, focus: false,
       touche: null, refus: humanizeRefus(k.refus, cat), ...pageDuCandidat(o, k),
       ...porteePar(o, k.porteur),
@@ -376,8 +382,9 @@ export function offresDuCombat(etat: Jeu & { readonly catalogue?: Catalogue }, c
   return [...new Set(offres.map((o) => o.economie))].flatMap((e): Choix[] => {
     const part = offres.filter((o) => o.economie === e);
     const uniques = part.filter((o) => !o.candidats.length && o.geste && (EMPLACEMENTS_FIXES.has(e) || o.refus === null || REFUS_DITS.has(o.refus.motif)));
+    const boutons = [...uniques.map(bouton), ...part.flatMap(gestesNommes)];
     return [
-      ...(uniques.length ? [partDuTour(e, uniques.map(bouton))] : []),
+      ...(boutons.length ? [partDuTour(e, boutons)] : []),
       ...part.filter((o) => o.candidats.length).flatMap((o) => (barre.forme === 'ouverte' && action(o).surface === 'selecteur-de-sets' ? [jeuxDArmes(o, barre.active)] : parCandidat(o))),
     ];
   });

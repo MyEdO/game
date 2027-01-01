@@ -233,7 +233,7 @@ export function crochetDesPieges(get: Get, set: SetFn): Required<Pick<OpsCtx, 'o
       const camp = campOf(cible), rayon = regle.fouilleM / sceneMetresPerTile(scene), echelle = echelleDe(scene), dr = issue?.sl ?? 0;
       const vus = zones.filter((z) => z.piege && !piegeConnuDe(z, camp) && z.tiles.some((p) => (p.z ?? 0) === (cible.pos!.z ?? 0) && distanceEntre(echelle, p, cible.pos!) <= rayon) && dr >= duretePourLaFouille(z.piege.reperage));
       if (vus.length) ecrireLesZones(get, set, zones.map((z) => (vus.includes(z) ? { ...z, piege: { ...z.piege!, connus: [...z.piege!.connus, camp] } } : z)));
-      return vus.map((z) => entreeDeGeste(qui, { verbe: 'repererLePiege', piege: dataLabel(z.label) }));
+      return vus.length ? vus.map((z) => entreeDeGeste(qui, { verbe: 'repererLePiege', piege: dataLabel(z.label) })) : [entreeDeGeste(qui, { verbe: 'neRepererAucunPiege' })];
     },
   };
 }

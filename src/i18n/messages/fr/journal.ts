@@ -326,6 +326,7 @@ export const journal = {
   'journal.geste.seLever': '{name} se lève.',
   'journal.geste.fouiller': '{name} fouille la pièce.',
   'journal.geste.repererLePiege': '{name} repère un piège : {piege}.',
+  'journal.geste.neRepererAucunPiege': '{name} ne repère aucun piège.',
   'journal.geste.declencherLePiege': '{name} déclenche un piège : {piege} !',
   'journal.geste.desarmerLePiege': '{name} désarme un piège : {piege}.',
   'journal.geste.fouillerLeLieu': '{name} fouille {lieu} et y trouve : {objets}.',
