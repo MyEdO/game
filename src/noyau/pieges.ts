@@ -41,7 +41,7 @@ import { casesDuRect, inRect, occupied, tientDebout } from './monde/combatGeomet
 import { inBattleId } from './monde/combatants';
 import { auContact } from './monde/footprint';
 import { tileKey, type Pt } from './monde/path';
-import { rectJouable, type Scene } from './monde/scene';
+import { porteEnJeu, rectJouable, type Scene } from './monde/scene';
 import { piegeConnuDe, type BattleZone } from './monde/zones';
 import { aiDriven, controlsCombatant } from './netOwnership';
 import { deposerAuSol } from './objetsAuSol';
@@ -76,7 +76,7 @@ export function piegesAPoser(s: EnJeu, id: string): SorteDePiege[] {
 }
 
 /** Y a-t-il une porte à l'une des arêtes de la case `p` ? */
-const auPiedDUnePorte = (scene: Scene, { x, y, z = 0 }: Pt): boolean => (scene.walls ?? []).some((w) => w.door && (w.z ?? 0) === z
+const auPiedDUnePorte = (scene: Scene, { x, y, z = 0 }: Pt): boolean => (scene.walls ?? []).some((w) => porteEnJeu(scene, w) && (w.z ?? 0) === z
   && ((w.x === x && w.y === y) || (w.side === 'N' ? w.x === x && w.y === y + 1 : w.side === 'E' && w.x === x - 1 && w.y === y)));
 
 /** Où `c` peut poser le piège `sorte` : les cases libres du plateau hors du bord adverse, sans autre piège des siens, au pied d'une porte s'il le veut. PUR. */
@@ -232,7 +232,8 @@ export function crochetDesPieges(get: Get, set: SetFn): Required<Pick<OpsCtx, 'o
         leverLePiege(get, set, z);
         return [entreeDeGeste(qui, { verbe: 'desarmerLePiege', piege: dataLabel(z.label) })];
       }
-      const camp = campOf(cible), rayon = regle.fouilleM / sceneMetresPerTile(scene), echelle = echelleDe(scene), dr = issue?.sl ?? 0;
+      const rayon = regle.fouilleM / sceneMetresPerTile(scene);
+      const camp = campOf(cible), echelle = echelleDe(scene), dr = issue?.sl ?? 0;
       const vus = zones.filter((z) => z.piege && !piegeConnuDe(z, camp) && z.tiles.some((p) => (p.z ?? 0) === (cible.pos!.z ?? 0) && distanceEntre(echelle, p, cible.pos!) <= rayon) && dr >= duretePourLaFouille(z.piege.reperage));
       if (vus.length) ecrireLesZones(get, set, zones.map((z) => (vus.includes(z) ? { ...z, piege: { ...z.piege!, connus: [...z.piege!.connus, camp] } } : z)));
       return vus.length ? vus.map((z) => entreeDeGeste(qui, { verbe: 'repererLePiege', piege: dataLabel(z.label) })) : [entreeDeGeste(qui, { verbe: 'neRepererAucunPiege' })];

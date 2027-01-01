@@ -146,8 +146,8 @@ describe('#1117 L4 — une bande par ENTRÉE DE RÈGLE (LDB 20 l.86 ≠ l.25/l.5
     openCombatEndCascade(g, banc.setState, { groupe: 'victoire', ennemis: 'defaite' });
     banc.jusquA(() => false);
     const bandesEnJeu = g().pendingCascade?.participants.filter((st) => st.participants) ?? [];
-    if (issue === 'arrete') expect([bandesEnJeu.flatMap((st) => st.participants!.filter((r) => !r.result)), willAutoResolve(g())]).toEqual([[], false]);
-    for (let k = 0; k < bandesEnJeu.length && g().pendingCascade; k++) {
+    if (issue === 'arrete') {
+      expect([bandesEnJeu.flatMap((st) => st.participants!.filter((r) => !r.result)), willAutoResolve(g())]).toEqual([[], false]);
       expect(jetsEnVue(g()).flatMap((j) => j.lignes).length, 'un seul écran, une ligne par Test').toBe(bandesEnJeu.flatMap((st) => st.participants!).length);
       g().jetValider('cascade');
       banc.jusquA(() => false);

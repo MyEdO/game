@@ -57,6 +57,7 @@ const PHRASES: [FaitApplique, string, string?][] = [
   [{ genre: 'etat', ...sur, id: 'sonne', valeur: -1, porte: {} }, 'Cobaye perd l’État Sonné — un mal qu’il traîne ne le porte plus.'],
   [{ genre: 'etat', ...sur, id: 'extenue', valeur: -3, tous: true }, "Cobaye retire tout l'État Exténué."],
   [{ genre: 'etat', ...sur, id: 'extenue', valeur: -2 }, 'Cobaye retire 2 État Exténué.'],
+  [{ genre: 'etat', ...sur, id: 'extenue', valeur: -1 }, 'Cobaye retire 1 État Exténué.', 'Exténué'],
   [{ genre: 'corruption', ...sur, valeur: -2, total: 3 }, 'Cobaye : -2 Points de Corruption (total 3).'],
   [{ genre: 'corruption', ...sur, valeur: 1, total: 3 }, 'Cobaye : +1 Point de Corruption (total 3).'],
   [{ genre: 'corruption', ...sur, valeur: 2, total: 4 }, 'Cobaye : +2 Points de Corruption (total 4).'],

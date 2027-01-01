@@ -423,7 +423,7 @@ export function texteDEtat(f: FaitDEtat, name: string, source: string | undefine
     return t('cond.derivedGain', { name, cond, src, duree: d && !('parRound' in d) ? ` (${texteDeDuree(d)})` : '' });
   }
   if (f.verrouLeve) return t('cond.lockReleased', { name, cond });
-  const src = fragmentDeSource(source);
+  const src = fragmentDeSource(source === cond ? undefined : source);
   if (f.valeur < 0) return t('op.etatRetire', { name, what: f.tous ? t('op.etatsTous') : t('op.etatsCertains', { n: -f.valeur }), cond, src });
   if (d && 'parRound' in d) return t('op.etatParRound', { name, v: d.parRound, cond, src: fragmentDeSource(source) });
   const v = f.valeur;

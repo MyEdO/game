@@ -43,7 +43,7 @@ function donnerLesPremiersSoins(get: Get, set: Set, ids: readonly IdDeCompagnie[
   const blesses = ids.flatMap((id) => (membresDebout(get(), id).length ? effectifDeLaCompagnie(get(), id) : [])).filter((h) => !h.dead).map((h) => h.id);
   set((s: Jeu) => ecrireActeur(s, blesses, (h) => {
     const soigne = structuredClone(h);
-    applyOps(soigne, [...ops], { idNeuf: forgerUnId, auteurId: null, now, catalogue });
+    applyOps(soigne, [...ops], { idNeuf: forgerUnId, auteurId: null, source: { kind: 'regle', id: 'guerison-des-blessures' }, now, catalogue });
     return soigne;
   }));
 }
