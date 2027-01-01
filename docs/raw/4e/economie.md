@@ -208,7 +208,7 @@ Les règles d'achat/vente sont **optionnelles** — le MJ peut simplement décla
 - Objet coûtant ≤ Statut du personnage (ex. Statut Argent 2 → ≤ 2 pistoles) : achat libre, autant de fois que nécessaire.
 - Objet au-delà du Statut : maximum **1 achat par jour**, avec un Test de **Marchandage** (difficulté fixée par le MJ selon le prix et le marché local).
 
-**Objet Exotique** (LDB 59 l.18-20) : uniquement via :
+**Objet Exotique** (LDB 59 l.21) : uniquement via :
 1. Décision du MJ (objet disponible localement)
 2. Commande auprès d'un artisan (Activité *Passer Commande*, LDB 23 p.199)
 3. Fabrication personnelle (Activité *Artisanat*, LDB 23 p.196)

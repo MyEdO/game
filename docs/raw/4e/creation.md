@@ -152,7 +152,7 @@ Si tu veux que les **ogres** soient jouables, la table devient : (ADE II 08 l.9)
 `ADE II 08 l.11-20` (folio 18) — race jouable sous la règle optionnelle `creation-ogre-jouable` (`ADE II 08 l.9`).
 La VF imprime la seule colonne Race (Humain, Halfling, Nain, Ogre, Haut elfe, Elfe sylvain) : la colonne 1d100
 est perdue. Bornes prises à la VO, nombres seuls (`Archives of the Empire - Vol II/04 - Grabbing a Bite- Ogre
-Player Characters.md` ADE II 07 l.94-97) : 01-89 / 90-93 / 94-97 / 98 / 99 / 00.
+Player Characters.md` l.94-97) : 01-89 / 90-93 / 94-97 / 98 / 99 / 00.
 
 ### Table maison avec le Gnome et l'Ogre
 
@@ -954,7 +954,7 @@ Les personnages originaires du **nord de l'Empire** (Middenheim, Middenland, Nor
 
 ### Tableau des Classes et Carrières — Origines nordiques (verbatim)
 
-`MCLB 53 l.13-46, MCLB 54 l.3-57, MCLB 55 l.3-23, MCLB 56 l.3-39`
+`MCLB 53 l.13-46, MCLB 54 l.19-52`
 
 | Classe | Carrière | Middenheimer | Middenlander | Nordlander |
 |--------|----------|--------------|--------------|------------|
@@ -1027,23 +1027,23 @@ Les personnages originaires du **nord de l'Empire** (Middenheim, Middenland, Nor
 
 ### Humains de Middenheim
 
-`MCLB 58 l.26-31`
+`MCLB 56 l.27-29`
 
 **Compétences :** Calme, Charme, Commandement, Corps à corps (Base), Divertissement, Évaluation, Marchandage, Métier (un au choix), Projectiles (Arc), Ragot, Savoir (Middenheim), Subornation.
 **Talents :** Destinée, Savoir-vivre (au choix) *ou* Infatigable, 3 Talents aléatoires.
 
-**Spécificité :** les Middenheimers ont toujours le Talent Destinée (accès à l'oratoire de Morr au Morrspark). `MCLB 58 l.3`
+**Spécificité :** les Middenheimers ont toujours le Talent Destinée (accès à l'oratoire de Morr au Morrspark). `MCLB 55 l.23`
 
 ### Humains du Middenland
 
-`MCLB 59 l.27-32`
+`MCLB 57 l.23-25`
 
 **Compétences :** Calme, Commandement, Corps à corps (Base), Évaluation, Intimidation, Langue (Wastelander), Marchandage, Projectiles (Arc), Ragot, Savoir (Middenland), Soin aux animaux, Survie en extérieur.
 **Talents :** Destinée *ou* Talent aléatoire supplémentaire, Menaçant *ou* Guerrier né, 3 Talents aléatoires.
 
 ### Humains du Nordland
 
-`MCLB 59 l.50-55`
+`MCLB 58 l.25-27`
 
 **Compétences :** Corps à corps (Base), Évaluation, Langue (Norse), Langue (Wastelander), Marchandage, Métier (un au choix), Natation, Projectiles (Arc), Ragot, Résistance à l'alcool, Savoir (Nordland), Voile.
 **Talents :** Destinée *ou* Talent aléatoire supplémentaire, Pêcheur *ou* Nomade, Cœur vaillant *ou* Très résistant, 2 Talents aléatoires.

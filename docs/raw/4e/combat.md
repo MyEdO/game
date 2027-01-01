@@ -5632,7 +5632,7 @@ Beaucoup d'armes de bagarre peuvent être bricolées à partir d'objets adéquat
 
 ### [AA 02] Armes de Parade (pénalité main secondaire) + Cape/Filet (Force d'entrave) + Tableau
 
-**Règle des Armes de Parade** : **toute arme à une main dotée de l'Atout *Défensive*** peut être utilisée avec **Corps à Corps (Parade)**. Quand vous utilisez Corps à Corps (Parade), vous pouvez vous opposer à une attaque **sans la pénalité habituelle de −20** liée à l'utilisation de la main secondaire (Combat à deux armes). (`AA 57 l.3-4`)
+**Règle des Armes de Parade** : **toute arme à une main dotée de l'Atout *Défensive*** peut être utilisée avec **Corps à Corps (Parade)**. Quand vous utilisez Corps à Corps (Parade), vous pouvez vous opposer à une attaque **sans la pénalité habituelle de −20** liée à l'utilisation de la main secondaire (Combat à deux armes). (`AA 57 l.5`)
 
 | Arme | Prix | Enc | Disponibilité | Allonge | Dégâts | Atouts et Défauts |
 |---|---|---|---|---|---|---|
@@ -6381,7 +6381,7 @@ Notes narratives de quelques Structures : la **barge moyenne** mesure ~20 m (voi
 
 #### Attaquer une Structure
 
-- Une Structure ne peut ni esquiver ni se déplacer : toute attaque **au corps à corps touche automatiquement**. `AA 77 l.3-4`
+- Une Structure ne peut ni esquiver ni se déplacer : toute attaque **au corps à corps touche automatiquement**. `AA 77 l.5`
 - Si la Structure est un **véhicule en mouvement**, ou si l'on vise un emplacement spécifique difficile à toucher, traiter l'attaque comme un **Tir ciblé à −20**. `AA 77 l.5`
 - Attaquer au corps à corps le **conducteur d'un véhicule en mouvement** = Test opposé de **Corps à Corps** ; le conducteur peut opposer sa Compétence **Conduite d'attelage** s'il le désire. `AA 77 l.5`
 - **Pénalité de Taille (armes inadaptées)** : épées/dagues ne sont pas conçues pour tailler une brèche dans un mur. Le MJ détermine la **Taille** de la Structure et compte son **Bonus d'Endurance une fois de plus par catégorie de Taille au-dessus de l'attaquant**. Exemple : un mur de pierre **Énorme** (BE 6) attaqué par un humain **Moyen** est traité avec un BE de **18** (6 × 3). **Les armes de siège ignorent cette restriction.** `AA 77 l.7`
@@ -7132,7 +7132,7 @@ Capable de retourner les situations les plus désastreuses à votre avantage. Si
 - `AA 86 l.67-71` — **Impitoyable** (Maxi 1 ; dépense d'Avantages pour une Retraite stratégique tombe à 1).
 - `AA 86 l.75-79` — **Porte-Bouclier** (Maxi Bonus de Force ; 1×/Round, 2 Avantages : Dégâts comme une Action OU poussée 2 m + fin d'Engagement).
 - `AA 86 l.81-85` — **Rechargement Rapide** (Maxi Bonus de Dextérité ; identique à Artilleur mais toute arme à distance).
-- `AA 86 l.89-92` — **Renversement** (Maxi Bonus de CC ; Test opposé CàC gagné → prendre 1 Avantage adverse au lieu de +1 ; aucun Dégât ce Tour).
+- `AA 86 l.89-93` — **Renversement** (Maxi Bonus de CC ; Test opposé CàC gagné → prendre 1 Avantage adverse au lieu de +1 ; aucun Dégât ce Tour).
 
 > « Recharger une arme à Poudre noire pendant un combat est également considéré comme une Action Évaluer pour vous. Vous gagnez +1 Avantage supplémentaire quand vous effectuez ce Test d'Évaluer. » — `AA 86 l.9`
 
@@ -7589,10 +7589,10 @@ Préparatifs avant la bataille, résolus par un Test de Compétence (max **3 Act
 | Activité | Test | Effet en cas de Succès |
 |---|---|---|
 | **Discours Inspirant** | Commandement (Difficulté = différence de Puissance entre armées, arrondie à la dizaine) | +10 au Test de Puissance pendant le **premier Round** de bataille [ADE II 28 l.13-15] |
-| **Planification** | Savoir (Guerre) (Difficulté selon différence de Puissance, terrain, plan) ; un aidant avec ≥1 Augmentation en Savoir (Guerre) | +10 à **tous** les Tests de Puissance toute la bataille ; **+20** sur Succès Stupéfiant (+6) [ADE II 28 l.23-24] |
-| **Repérage** | Chevaucher + Perception Intermédiaire (+0), combiné | Effectifs/distance/troupes + Puissance adverse révélés, **+10 à Planification** ; Échec Stupéfiant (−6) → poursuite/capture [ADE II 28 l.44-45] |
+| **Planification** | Savoir (Guerre) (Difficulté selon différence de Puissance, terrain, plan) ; un aidant avec ≥1 Augmentation en Savoir (Guerre) | +10 à **tous** les Tests de Puissance toute la bataille ; **+20** sur Succès Stupéfiant (+6) [ADE II 28 l.23-25] |
+| **Repérage** | Chevaucher + Perception Intermédiaire (+0), combiné | Effectifs/distance/troupes + Puissance adverse révélés, **+10 à Planification** ; Échec Stupéfiant (−6) → poursuite/capture [ADE II 28 l.44-46] |
 | **Infiltration** (après Planification réussie) | Discrétion + Perception (combiné), ou Divertissement (Interprétation) + Perception | **+20 à Planification** ; Échec → fuite forcée. Bien plus difficile si Race différente [ADE II 28 l.17-21] |
-| **Sabotage** (après Repérage réussi) | Discrétion ou Divertissement (Interprétation) | ennemi **−5 Puissance** ; **−10** sur Succès Stupéfiant (+6) ; Échec → fuite/combat [ADE II 28 l.48-49] |
+| **Sabotage** (après Repérage réussi) | Discrétion ou Divertissement (Interprétation) | ennemi **−5 Puissance** ; **−10** sur Succès Stupéfiant (+6) ; Échec → fuite/combat [ADE II 28 l.48-50] |
 | **Rassembler des Forces** | Test selon la méthode (mercenaires, mobilisation, charme/pot-de-vin/intimidation) | armée **+5 Puissance** ; **+10** sur Succès Stupéfiant (+6) ; **−10** sur Échec Stupéfiant (−6, mutinerie/désertion) [ADE II 28 l.38-40] |
 | **Autres Préparations** | au choix du MJ (Test + Difficulté + récompense + pénalité sur −6) | bonus de Puissance/Activité, ou ±Puissance [ADE II 28 l.52-54] |
 
@@ -8418,7 +8418,7 @@ Passages de combat repérés au survey mais hors des topics ci-dessus (à reclas
 - Gréement de course (MSRC) : « ce qui impose un malus de –10 à tous les Tests de **Navigation**, pour piloter le bateau. De plus, tous les coups infligés au gréement causent le double de Dégâts. » (`MSRC 39 l.135`)
 - `MSRC 43 l.68-74` (MSRC) — Une attaque pirate : 2 pirates par Personnage axé sur le combat + 1 par autre ; la moitié lance des grappins, l'autre tire pendant le rapprochement ; embarcations réunies en 4 Rounds, échappée si toutes les lignes sont coupées avant ; chaque corde BE 3, 8 Blessures (objet d'`EDO 80 l.13-17`) ; qui coupe une ligne est exposé aux tirs ; des grappins peuvent rester coincés dans la voile ou le gréement. Chaque pirate tué ou réduit à 0 Blessure, chaque magie contre eux : Test de Commandement du chef, Accessible (+20) avant l'abordage, Intermédiaire (+0) après, l'attaque cesse s'il est raté ; fuite automatique quand plus de la moitié des pirates montés à bord sont tués.
 - `NADJ 21 l.126-136` (NADJ) — Règles du Duel Judiciaire (jugement par combat) : 'premier sang' = première attaque causant >3 Blessures (coups moindres = estafilades) ; 'incapable de continuer' = réduit à 0 Blessure. Serment de véracité obligatoire, inspection des armes, arbitrage par prêtresse de Verena. Pas de projectiles (règle générale des lois locales). Armes au libre choix des champions. Suggestion topicId : 'duel-judiciaire-combat-honneur'.
-- `NADJ 40 l.21-29` (NADJ) — Griffes de Tigre (nouvelle arme) : même profil que la Dague mais utilisent Corps à corps (Bagarre) ; sur un Test réussi, les blessures semblent causées par un gros félin. Suggestion topicId : 'armes-melee-tables' (ou 'aa-armes-melee-tables' si le topic vise les nouvelles armes des suppléments).
+- `NADJ 40 l.20` (NADJ) — Griffes de Tigre (nouvelle arme) : même profil que la Dague mais utilisent Corps à corps (Bagarre) ; sur un Test réussi, les blessures semblent causées par un gros félin. Suggestion topicId : 'armes-melee-tables' (ou 'aa-armes-melee-tables' si le topic vise les nouvelles armes des suppléments).
 - `NADJ 51 l.53-55` (NADJ) — Nouveau Talent 'Empreint d'Ulgu' (max 1) : permet d'utiliser Focalisation (Ulgu) à la place de Discrétion pour tous les Tests qui y font appel. Toute incantation réussie de sort du Domaine des Ombres à moins de 8 mètres gagne +1 DR (bonus non cumulable). Suggestion topicId : 'aa-talents-combat' (talent non-combat mais affecte les jets de compétence).
 - `NADJ 57 l.7` (NADJ) — Bras de fer : Test opposé étendu de Force Intermédiaire (+0) ; ajouter Bonus de Force au nombre de DR à chaque tour ; le gagnant de chaque tour gagne +1 Avantage utilisable selon les règles normales d'Avantage ; premier à 10 DR remporte. Par tranche de BE tours sans vainqueur, les deux gagnent +1 État Exténué (récupérable après 5 minutes de repos). Suggestion topicId : 'avantage'.
 - `NADJ 14 l.114, l.181` (NADJ) — Si des armes sont dégainées ou que le combat dure plus de 2 Rounds, le propriétaire et le personnel interviennent, aidés de clients (NADJ 06 l.3). Si la bagarre atteint l'étage et y dure plus de 3 Rounds, trois gardes de la Gravin, désarmés et sans armure, se joignent au personnel et aux clients pour calmer la nuisance (l.70). Règle de gestion du combat en lieu public (intervention d'innocents). Suggestion topicId : 'resolution-attaque-melee-distance'.

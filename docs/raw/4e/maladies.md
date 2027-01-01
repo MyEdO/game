@@ -586,7 +586,7 @@ La créature est porteuse de la maladie *Type*. Les héros blessés doivent test
 
 ## Suppléments — EDO : Fièvre Cérébrale Pourpre + 2 symptômes + Contagieux
 
-**Sources RAW** : `EDO 80 l.21-23, EDO 81 l.3-68, EDO 82 l.3-54` (fichier `Source/Warhammer v4 - 1.0 L'ennemi dans l'Ombre/11 - APPENDICE 2 - Nouvelles regles.md`)
+**Sources RAW** : `EDO 81 l.3-68, EDO 82 l.59-61`
 
 ### Règle
 
@@ -643,7 +643,7 @@ La créature est porteuse de la maladie *Type*. Les héros blessés doivent test
 
 > « Cette section ajoute une nouvelle maladie et quelques symptômes supplémentaires pour faciliter vos créations personnelles. »
 
-### Fièvre Cérébrale Pourpre (`EDO 81 l.3-12`)
+### Fièvre Cérébrale Pourpre (`EDO 81 l.9-19`)
 
 > La fièvre cérébrale pourpre est une maladie redoutée. La tête gonfle jusqu'à atteindre une taille impressionnante et s'accompagne de fièvres et de délires. Le visage prend une couleur prune effrayante, les yeux sortent de leurs orbites et la langue gonfle jusqu'à ce que la bouche ne puisse plus la contenir. La mort survient généralement au bout d'une semaine.
 
@@ -657,7 +657,7 @@ La créature est porteuse de la maladie *Type*. Les héros blessés doivent test
 
 ---
 
-### Délire (`EDO 81 l.17-40`)
+### Délire (`EDO 81 l.25-38`)
 
 Faites un **Test de Force Mentale Intermédiaire (+0)** toutes les heures :
 
@@ -672,7 +672,7 @@ Faites un **Test de Force Mentale Intermédiaire (+0)** toutes les heures :
 
 ---
 
-### Gonflement (Localisation) (`EDO 81 l.42-68, EDO 82 l.3-4`)
+### Gonflement (Localisation) (`EDO 81 l.40-53, EDO 81 l.66-68`)
 
 Une partie du corps gonfle jusqu'à plusieurs fois sa taille normale, virant au rouge ou au violacé, devenant presque inutilisable.
 
@@ -701,7 +701,7 @@ Une partie du corps gonfle jusqu'à plusieurs fois sa taille normale, virant au 
 
 ## Suppléments — EDOC : maladies de l'exposition en voyage (Rhume commun, Pneumonie)
 
-**Sources RAW** : `EDOC 052 l.41-75` (fichier `Source/Warhammer v4 - 1.0 L'ennemi dans l'Ombre Compagnon/08 - CHAPITRE 5 - Voyager.md`)
+**Sources RAW** : `EDOC 052 l.41-75`
 
 ### Règle
 
@@ -780,7 +780,7 @@ compte des Rounds de combat, `LDB 16 l.97`). Le Test est donc roulé à chaque j
 
 ## Maladies et parasites aquatiques — MSRC 53-56
 
-**Sources RAW** : `MSRC 53 l.4-9, MSRC 54 l.3-55, MSRC 55 l.3-78, MSRC 56 l.3-17` (fichier `Source/Warhammer v4 - 2.0 Mort sur le Reik Compagnon/16 - CHAPITRE 14 - Maladies transmises par l'eau.md`)
+**Sources RAW** : `MSRC 53 l.4-9, MSRC 54 l.3-55, MSRC 55 l.3-78, MSRC 56 l.3-17`
 
 ### Règle
 
@@ -900,7 +900,7 @@ compte des Rounds de combat, `LDB 16 l.97`). Le Test est donc roulé à chaque j
 - **Ingestion involontaire** : échec à un Test de Natation → Test de **Force Mentale Intermédiaire (+0)** pour éviter d'avaler de l'eau.
 - **Immersion avec blessures ouvertes** : à la discrétion du MJ.
 
-### Tableau d'exposition 1 — Source d'eau (`MSRC 54 l.3-6`)
+### Tableau d'exposition 1 — Source d'eau (`MSRC 54 l.15-25`)
 
 *S'applique à l'ingestion et à l'immersion.*
 
@@ -926,7 +926,7 @@ compte des Rounds de combat, `LDB 16 l.97`). Le Test est donc roulé à chaque j
 | Par État Empêtré | −5 |
 | Inconscient | −20 |
 
-**Résolution** (`MSRC 54 l.8-41`) : Test de **Résistance Intermédiaire (+0)**, modifié par les deux tableaux ci-dessus (cumulables). En cas d'échec, lancer 1d100 + (+10 par DR négatif) sur le Tableau des maladies ci-dessous.
+**Résolution** (`MSRC 54 l.5, MSRC 54 l.41`) : Test de **Résistance Intermédiaire (+0)**, modifié par les deux tableaux ci-dessus (cumulables). En cas d'échec, lancer 1d100 + (+10 par DR négatif) sur le Tableau des maladies ci-dessous.
 
 ### Tableau des maladies transmissibles par l'eau (`MSRC 54 l.43-55`)
 
@@ -1795,7 +1795,7 @@ Source du choix : `LDB 20 l.33-35` (« Utiliser les maladies »).
 - `docs/raw/4e/combat.md § Traits de créature` — Infecté, Maladie (Type) (LDB 85)
 - `src/engine/disease.ts` — moteur pur
 - `src/data/maladies.json` — données app-owned (9 maladies LDB 20 + MSRC Colique/Vers de carie/Vers du Reik)
-- `Source/Warhammer v4 - 2.0 Mort sur le Reik Compagnon/16 - CHAPITRE 14 - Maladies transmises par l'eau.md` — maladies aquatiques + parasites + tableaux d'exposition
+- `Source/Warhammer v4 - 2.0 Mort sur le Reik Compagnon/53 - CHAPITRE 14 - Maladies transmises par l'eau.md` et ses trois fichiers suivants — maladies aquatiques + parasites + tableaux d'exposition
 - `Source/Warhammer v4 - 2.0 Mort sur le Reik Compagnon/10 - Herbes de l'Empire.md` — herbes médicinales (Gesundheit, Racine des Tombes, Rouille Mouchetée)
 
 ---
