@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { aireOrientee, contourDuCouloir, contourDuNiveau, dansLeContour, dansLeContourOuSonBord, enveloppeConvexe, eventail, resteSansConvexes } from './contour';
+import {
+  aireOrientee,
+  contourDuCouloir,
+  contourDuNiveau,
+  dansLeContour,
+  dansLeContourOuSonBord,
+  enveloppeConvexe,
+  eventail,
+  resteSansConvexes,
+} from './contour';
 
 const carre = (x: number, y: number, c: number) => [[x, y], [x + c, y], [x + c, y + c], [x, y + c]];
 const enPoints = (contour: readonly (readonly number[])[]) => contour.map(([x, y]) => ({ x, y }));
