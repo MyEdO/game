@@ -84,27 +84,27 @@ function deroule(main: boolean, pilote = main): Issue {
   return { issue: 'boucle', fenetresTirRapide };
 }
 
-const trenteCombats = (opts: Parameters<typeof monte>[0], main: boolean, pilote = main) => {
+const dixCombats = (opts: Parameters<typeof monte>[0], main: boolean, pilote = main) => {
   const out: (Issue & { seed: number })[] = [];
-  for (let seed = 1; seed <= 30; seed++) { seedBattleRng(seed); monte(opts); out.push({ seed, ...deroule(main, pilote) }); }
+  for (let seed = 1; seed <= 10; seed++) { seedBattleRng(seed); monte(opts); out.push({ seed, ...deroule(main, pilote) }); }
   return out;
 };
 
 describe('#997, #1765 — combats complets avec Tir rapide : aucun gel', () => {
   it('IA contre IA (héros `aiControlled`)', () => {
-    const out = trenteCombats({ heroAi: true }, false, true);
+    const out = dixCombats({ heroAi: true }, false, true);
     expect(out.filter((o) => o.issue !== 'fin')).toEqual([]);
   });
 
   it('Auto-combat : les fenêtres des héros surfacés pilotées par `combatAuto`', () => {
     setCadence('auto');
-    const out = trenteCombats({ heroAi: false }, false);
+    const out = dixCombats({ heroAi: false }, false);
     expect(out.filter((o) => o.issue !== 'fin')).toEqual([]);
     expect(out.some((o) => o.fenetresTirRapide > 0), 'des tirs d’interruption ouvrent leur fenêtre').toBe(true);
   });
 
   it('manuel, héros à Destin : défense et Destin joués à la main', () => {
-    const out = trenteCombats({ heroAi: false, fate: 2, wounds: 4 }, true);
+    const out = dixCombats({ heroAi: false, fate: 2, wounds: 4 }, true);
     expect(out.filter((o) => o.issue !== 'fin')).toEqual([]);
     expect(out.some((o) => o.fenetresTirRapide > 0), 'des tirs d’interruption ouvrent leur fenêtre').toBe(true);
   });

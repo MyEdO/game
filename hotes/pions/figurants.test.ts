@@ -29,7 +29,7 @@ import { poserLEtat } from './gestesDesPions';
 import { laisserLaPlace, placesDe } from './mesuresDesPions';
 
 const apparence = (id: string, creature: string) => figurineDe(id, { creature: { id: creature } } as Parameters<typeof figurineDe>[1]);
-const ORC = apparence('orc-essai', 'orc'), SANS_TROIS_QUARTS = apparence('loup-essai', 'loup');
+const ORC = apparence('orc-essai', 'orc'), GOULE = apparence('goule-essai', 'goule-de-crypte'), SANS_TROIS_QUARTS = apparence('loup-essai', 'loup');
 
 describe('les pions d’un combat joués par le studio (#7981)', () => {
   /** L'horloge que chaque animation de la page rend, et ses images à venir. */
@@ -214,6 +214,14 @@ describe('les pions d’un combat joués par le studio (#7981)', () => {
     expect(peint(el)).not.toEqual(peint(autre));
     eprouver(el, null, false, 1);
     expect(peint(el)).toEqual(peint(autre));
+  });
+
+  it('à mains nues, frappe sans arme à suivre', () => {
+    const nu = corpsAJouer(GOULE)!;
+    expect([nu.bras !== undefined, nu.arme], 'prémisse : des bras, et rien en main').toEqual([true, null]);
+    const [el, vers] = [poser(GOULE, 1), poser(ORC, -1)];
+    for (const dx of [60, 200]) for (let graine = 0; graine < 6; graine++) for (const pare of [false, true])
+      expect(() => frapper(el, vers, [dx, 0], 60, 700, graine, 1, { pare }), `${dx} ${graine}`).not.toThrow();
   });
 
   it('un coup à qui est loin touche où va son arme, jamais plus loin que lui', () => {

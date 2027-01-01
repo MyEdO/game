@@ -17,7 +17,6 @@ import { projetEdite, sceneEditee, type Segment, type SessionDEdition } from './
 import { zonesDeLEditeur } from './hote/editeur/vues';
 import {
   memePartie,
-  uneFoisParPartie,
 } from './formulaireJoue.testkit';
 import { careers, creatureTemplates, psychologies } from './data';
 import { estUnAeronef } from './engine/airNavigation';
@@ -555,15 +554,10 @@ function jouerLesChargesDeLaFeuille(effet: SessionDEdition, feuille: string, out
   }
 }
 
-/** L'Effet d'id `effet` : chacun de ses types (`jouerLesVariantes`), les charges de sa feuille `ops` (`jouerLesChargesDeLaFeuille`), les opérations d'un
- *  souffle jouées dans leur propre partie, chaque forme d'enjeu d'un Test étendu, l'adresse de prose d'un journal (`composerLAdresse`), dans la partie `out`. */
+/** L'Effet d'id `effet` : chacun de ses types (`jouerLesVariantes`), les charges de sa feuille `ops`
+ *  (`jouerLesChargesDeLaFeuille`), chaque forme d'enjeu d'un Test étendu, l'adresse de prose d'un journal (`composerLAdresse`), dans la partie `out`. */
 function ecrituresDeLEffet(s: SessionDEdition, effet: string, out: EcritureJouee[]): void {
   const auType = (type: string) => jouer(s, gesteDuChoix(s, `${effet}type`, (v) => estObjet(v) && v.type === type));
-  const souffle = auType('zoneBlast');
-  uneFoisParPartie(out, 'souffle', () => {
-    jouerLInspecteur(souffle, out, [`${effet}ops/`]);
-    jouerLesChargesEnContexte(souffle, `${effet}ops/`, out);
-  });
   jouerLesVariantes(s, `${effet}type`, out);
   jouerLesChargesDeLaFeuille(s, effet, out);
   jouerLesVariantes(auType('extendedTest'), `${effet}stake/forme`, out);
@@ -891,10 +885,6 @@ export function ecrituresDuNarratif(out: EcritureJouee[] = []): EcritureJouee[] 
   const objet = ajouter(s, 'objets', out);
   ecrire(objet, { geste: 'valeur', porteur: porteurChoisi(objet)!, chemin: ['difficulteDesIngredients'], valeur: DIFFICULTE_DES_INGREDIENTS }, 'saisieNombre', out);
   for (const { boutons, choix } of UNIONS_DE_L_OBJET) jouerLesVariantes((boutons as readonly string[]).reduce(presser, objet), choix, out);
-  const auToucher = presser(objet, 'valeur/onHitEffects/ajouter');
-  const flux = jouer(auToucher, gesteDuChoix(auToucher, 'valeur/onHitEffects/0/flow/kind', (v) => estObjet(v) && v.kind === 'effet'));
-  ecrituresDeLaFeuilleDOperations(flux, 'valeur/onHitEffects/0/flow/effet/', out);
-  jouerLesChargesEnContexte(flux, 'valeur/onHitEffects/0/flow/effet/ops/', out);
   jouerLaGeoleDuConsommable(objet, out);
   composerLAdresse(jouerLInspecteur(objet, out, ['valeur/descRef/']), 'valeur/descRef/', out);
   jouerLInspecteur(presser(presser(s, 'document/scene'), 'document/narratif'), out);

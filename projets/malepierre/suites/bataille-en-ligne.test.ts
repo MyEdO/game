@@ -57,7 +57,7 @@ const { fermerLesPages, joueur, tenirLesPages } = pagesEnLigne({
 type Joueur = ReturnType<typeof joueur>;
 
 let fondees: SaveGame;
-beforeAll(() => { fondees = troisBandesFondees(QUAND, neGarderQue); }, 240_000);
+beforeAll(() => { fondees = troisBandesFondees(QUAND, neGarderQue, 2); }, 240_000);
 
 /** `fondees`, les bandes des sièges `sieges` au même lieu, qui n'est le repaire d'aucune (`MapPlace.heberge`), la troisième ailleurs ; le nom de chacun des membres de chaque siège. */
 function auMemeLieu(sieges: readonly number[]): { save: SaveGame; membres: string[][] } {
@@ -182,8 +182,8 @@ describe('la bataille entre joueurs, chacun à son écran (MyEdO/game#6358)', ()
     await revenir();
     const roundDe = ([round]: ReturnType<typeof ou>) => round?.match(/^Round \d+/)?.[0];
     expect([anna.seBat(), roundDe(ou(anna)), carl.avis()]).toEqual([true, roundDe(fige), '']);
-    await faireJouer(battus, () => battus.some((j) => j.toursFinis() < 1));
-    expect(relais.recu[MARC].some((texte) => parseMessage(texte)!.kind === 'intent')).toBe(true);
+    relais.recu[MARC].length = 0;
+    await faireJouer(battus, () => battus.every((j) => j.toursFinis() < 1) || !relais.recu[MARC].some((texte) => parseMessage(texte)!.kind === 'intent'));
 
     relais.couper(ANNA);
     await livrer();

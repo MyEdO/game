@@ -3,12 +3,14 @@
  *  DSLF 105 l.21, l.43 */
 import { describe, expect, it } from 'vitest';
 import { ouvrirAuDepartRetenu } from '../../../src/hote/departsRetenus.testkit';
+import { changer } from '../../../src/noyau/bandesDeJoueurs.testkit';
 import { jouerLeTour, partie } from '../partie';
 
 describe('les primes de Chroniques (MyEdO/game#7467)', () => {
   it('un recherché se cache, son mandat affiché en un lieu à tableau d’annonces', () => {
     const o = ouvrirAuDepartRetenu(partie)(1);
     try {
+      changer(o.partie, ({ compagnies, compagnieDuGroupe }) => ({ compagnies: compagnies.filter((c) => c.id === compagnieDuGroupe || c.faction === 'brunner') }));
       const recherches = () => o.partie.etat().compagnies.filter((c) => c.faction === 'recherches');
       for (let jour = 0; jour < 8 && !recherches().length; jour++) jouerLeTour(o);
       const { places } = o.partie.etat().worldMap!;
