@@ -58,7 +58,7 @@ import {
 } from './negoceDeCargaison';
 import { toBrass, fromBrass, PA_PER_CO, auSou, enCo, priceToMoney, type Money } from '../engine/money';
 import {
-  payFromGroup, distributeCredit, conditionCtxDe, refusDuMontant, debitsDesPorteurs, faitsDuMouvement, mouvementDeLaBourseDuGroupe, partsDuGain,
+  payFromGroup, distributeCredit, conditionCtxDe, refusDuMontant, partsDeLaDepense, faitsDuMouvement, mouvementDeLaBourseDuGroupe, partsDuGain,
   porteursDeLaCotisation, type EtatDesConditions,
 } from './bourseFlow';
 import { remiseMaximaleDeMarchandage } from './merchantFlow';
@@ -355,7 +355,7 @@ function decisionDAchatAuPort(s: Jeu & Partial<CatalogueDeLaPartie>, a: AchatAuP
   const lignes = [
     ...entreesDuPrixTelQuel(issue),
     ...faitsDeCargaison(s, navire.uid, [{ cargoId: a.cargoId, enc }], cargoTotalEnc(navire.cargo ?? []) + enc, source),
-    ...faitsDuMouvement(s, debitsDesPorteurs(porteursDeLaCotisation(s), toBrass(prix)), -1, source),
+    ...faitsDuMouvement(s, partsDeLaDepense(s, porteursDeLaCotisation(s), prix, 'cargaison'), -1, source),
   ];
   const over = navire.uid === s.vessel?.uid ? surchargeDuNavireDeCampagne(s, cat, enc) : null;
   if (over?.palierId) lignes.push(entreeDeDonnee({ category: 'vehicles', id: navire.vehicleId }, { nature: 'caleSurchargee', palier: dataLabel(over.label), pct: over.ratioPct, m: over.mMod, dr: over.drDeManoeuvre }));
@@ -879,7 +879,7 @@ export function avitaillerLeNavire(get: Get, set: Set, quantites: QuantitesDeViv
 }
 
 export function sortiesDuPort(get: Get, set: Set) {
-  return { port: () => { const { port } = get(); set({ ...refermer('port'), ...(port && { etalsDuJour: rangerLEtal(get(), { cible: 'port', etal: { ...port, achat: undefined } }) }) }); } } satisfies Partial<SortiesDeFenetre>;
+  return { port: () => { const { port } = get(); set({ ...refermer('port', 'partsReglees'), ...(port && { etalsDuJour: rangerLEtal(get(), { cible: 'port', etal: { ...port, achat: undefined } }) }) }); } } satisfies Partial<SortiesDeFenetre>;
 }
 
 export function creerActionsDuPort(get: Get, set: Set) {

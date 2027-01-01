@@ -86,6 +86,8 @@ export const CLASSE_DES_ACTIONS_DU_NOYAU = {
   ouvrirLaCreation: 'invité',
   // Le lien d'un Homme de main à son patron (LDB 75 l.11) : le siège qui tient l'Homme de main (1ᵉʳ argument).
   affecterAuPatron: 'invité',
+  // La part d'un héros dans une dépense commune (MyEdO/game#3004) : le siège qui tient ce héros (2ᵉ argument).
+  reglerLaPart: 'invité',
   // Le rang d'un membre de la bande (MyEdO/game#7875) : le siège qui tient ce membre (1ᵉʳ argument).
   poserLeCombattant: 'invité', designerLeLieutenant: 'invité', retirerLeLieutenant: 'invité', fixerLaProgression: 'invité',
   // La fouille d'un site (Lustria 84 l.44) : le siège qui tient le héros qui fouille (1ᵉʳ argument).

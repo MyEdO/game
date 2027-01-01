@@ -12,7 +12,7 @@ import type { RaisonDuRefus } from '../engine/journal';
 import type { Jeu } from './etat';
 import type { GesteDuNoyau, GesteFermable } from './actionsDuNoyau';
 import { bourseOf } from '../engine/bourse';
-import { enCo, fromBrass, PA_PER_CO, toBrass, type Money } from '../engine/money';
+import { enCo, fromBrass, PA_PER_CO, type Money } from '../engine/money';
 import { carrierFreeEnc, findCargoById, nomDeLaCargaison, type CargoCarrier, type CargoLot } from '../engine/cargo';
 import { nomDe } from '../engine/nom';
 import { marchandeurPrevu } from './negoceDeCargaison';
@@ -23,7 +23,7 @@ import { placeById } from './worldMap';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { IconId } from '../data/schemas/icons';
-import { bulkCarriers, couvertureDe, estCouverte, planDeTransfert } from './carriers';
+import { bulkCarriers, couvertureDe, estCouverte, planDeTransfert, vueDuMarche } from './carriers';
 import {
   FORMULES_DES_MARCHES,
   achatDeLOffre,
@@ -33,7 +33,8 @@ import {
   type FormuleDeMarche,
   type VariationDeLAchat,
 } from './cargaison';
-import { debitsDesPorteurs, porteursDeLaCotisation, bourseDeLaCotisation } from './bourseFlow';
+import { partsDeLaDepense, porteursDeLaCotisation, bourseDeLaCotisation } from './bourseFlow';
+import type { MotifDeDepense } from '../engine/trainDeVie';
 import { refusDeChercherLaContrebande, refusDEvaluerLeVin } from './landMarketFlow';
 import { fenetreDuJeu } from './combatAuto';
 import { VERBE_DE_CHOIX, type AxeDe } from './choixDesFenetres';
@@ -102,9 +103,9 @@ export interface MarcheEnVue {
 /** Le choix `axe` du marché `fenetre`, à la valeur `valeur`. */
 const choix = (fenetre: FenetreDuMarche, axe: AxeDe<FenetreDuMarche>, valeur: string): GesteDuNoyau => ({ verbe: VERBE_DE_CHOIX, args: [fenetre, axe, valeur] });
 
-/** Ce que chaque héros du groupe paie de `montant`, et ce que tient sa bourse (`debitsDesPorteurs`). */
-export function partsDuGroupe(s: Jeu, montant: Money): PartDuGroupe[] {
-  const porteurs = porteursDeLaCotisation(s), debits = debitsDesPorteurs(porteurs, toBrass(montant));
+/** Ce que chaque héros du groupe paie de `montant` pour la dépense `depense`, et ce que tient sa bourse (`partsDeLaDepense`). */
+export function partsDuGroupe(s: Jeu, montant: Money, depense: MotifDeDepense): PartDuGroupe[] {
+  const porteurs = porteursDeLaCotisation(s), debits = partsDeLaDepense(s, porteurs, montant, depense);
   return porteurs.map((h) => ({ heros: h.id, nom: nomDe(h), part: debits[h.id] ?? fromBrass(0), bourse: bourseOf(h) }));
 }
 
@@ -126,7 +127,7 @@ function compteDeLAchat(s: Jeu, formule: FormuleDeMarche, cat: Catalogue): Compt
   });
   return {
     ...achat, enc, base: fromBrass(base), variations: pas, total: fromBrass(total), ...(drDesCamps ? { drDesCamps } : {}),
-    parts: partsDuGroupe(s, fromBrass(total)),
+    parts: partsDuGroupe(vueDuMarche(s), fromBrass(total), 'cargaison'),
   };
 }
 

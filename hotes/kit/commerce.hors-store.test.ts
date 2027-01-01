@@ -4,11 +4,11 @@ import { afterEach, expect, it } from 'vitest';
 import { withBourseMoney } from '../../src/engine/bourse';
 import { idsDeTest } from '../../src/engine/idsDeTest.testkit';
 import { lieuDeTest } from '../../src/engine/lieuDeTest.testkit';
-import { fromBrass } from '../../src/engine/money';
+import { fromBrass, toBrass } from '../../src/engine/money';
 import { effacerLesSurcharges, setRule } from '../../src/engine/policy';
 import { preparerAQuai, zonesDuCommerce, type TenueAuCommerce } from '../../src/hote/commerce';
 import { zonesDeLEcran } from '../../src/hote/ecran/ensemble';
-import type { Appel } from '../../src/hote/elements';
+import type { Appel, Entite } from '../../src/hote/elements';
 import { fenetreADessiner } from '../../src/hote/gestes';
 import { projeter } from '../../src/hote/projection';
 import { ouvrirLeBanc } from '../../src/noyau/banc.testkit';
@@ -23,6 +23,7 @@ import {
   poserLeDeDuMarchandeur,
 } from '../../src/noyau/cargaison.testkit';
 import { avecLaPosition } from '../../src/noyau/compagnies';
+import { marcheEnVue } from '../../src/noyau/marcheEnVue';
 import { emptyScene } from '../../src/noyau/monde/scene';
 import { tousLesHerosDeScenario } from '../../src/scenes/test-scenarios/_heros';
 import { commerce } from './commerce';
@@ -150,4 +151,49 @@ it('le port ouvre ses quatre services ; ce qui se prépare à quai se chiffre av
   expect(Object.values(tenue.vivres ?? {}).some((n) => (n ?? 0) > 0)).toBe(true);
   expect(total(tenue)).not.toEqual(total({}));
   expect(preparerAQuai({}, { type: 'avitaillerLeNavire', args: [] }), 'un verbe du jeu se joue dans la partie').toBeNull();
+});
+
+/** Les parts de la page du service `service` du commerce : chaque curseur, ce qu'il règle et ses bornes ; chaque puce, rien. */
+const partsReglables = (zones: ReturnType<ReturnType<typeof ouvrir>['zones']>, service = 0) => {
+  const { elements, page } = zones!['commerce.services']![service] as Entite;
+  const composee = elements.flatMap((e) => (e.type === 'entite' && e.page ? [e.page] : []));
+  return [...(page?.elements ?? []), ...composee.flatMap((e) => e.elements)].flatMap((e) => (!e.id.startsWith('part/') || e.id === 'part/total' ? []
+    : [[e.id.slice('part/'.length), e.type === 'curseur' ? [e.verbe, ...e.arguments, e.valeur, e.min, e.max, e.pas] : null]]));
+};
+
+it('la part de chaque héros que tient le siège se règle aux −/+ de sa bourse ; celle d’un autre siège se lit', () => {
+  const { getState, setState, zones, page, heros: [a, b] } = ouvrir('halle', 2);
+  setState((s) => ({ party: s.party.map((x) => withBourseMoney(x, fromBrass(x.id === a.id ? 1000 * 240 : 50), idsDeTest)) }));
+  getState().fenetreChoisir('marcheDeTerre', 'offre', zones()!['commerce.services']![0].elements[0].id.slice('offre/'.length));
+  getState().fenetreChoisir('marcheDeTerre', 'encombrement', 10);
+  const total = marcheEnVue(getState())!.achat!.total, sous = toBrass(total);
+  expect(partsReglables(zones())).toEqual([
+    [a.id, ['reglerLaPart', 'cargaison', a.id, sous - 50, 0, sous, 240]],
+    [b.id, ['reglerLaPart', 'cargaison', b.id, 50, 0, 50, 240]],
+  ]);
+  const moins = page().querySelectorAll<HTMLElement>('.bourses .case-bourse .moins-plus button:first-child')[1];
+  const clic = jeuDuClic(moins) as { type: 'reglerLaPart'; args: Parameters<ReturnType<typeof getState>['reglerLaPart']> };
+  getState()[clic.type](...clic.args);
+  expect(marcheEnVue(getState())!.achat!.parts.map((p) => toBrass(p.part)), 'la borne basse s’atteint d’un pas').toEqual([sous, 0]);
+
+  setState((s) => ({ net: { ...s.net, mode: 'hote', mySeat: 0, seatNames: { 0: 'Hôte', 1: 'Invitée' }, ownership: { [a.id]: 0, [b.id]: 1 } } }));
+  expect(partsReglables(zones()).map(([id, regle]) => [id, regle !== null])).toEqual([[a.id, true], [b.id, false]]);
+  setState((s) => ({ net: { ...s.net, mode: 'invite', mySeat: 1 } }));
+  expect(partsReglables(zones()).map(([id, regle]) => [id, regle !== null])).toEqual([[a.id, false], [b.id, true]]);
+});
+
+it('hors des bourses ou sous le Marchandage, la part ne se règle pas ; seul, un héros n’a rien à répartir', () => {
+  const offrir = ({ getState, zones }: ReturnType<typeof ouvrir>) => getState().fenetreChoisir('marcheDeTerre', 'offre', zones()!['commerce.services']![0].elements[0].id.slice('offre/'.length));
+  const regles = (o: ReturnType<typeof ouvrir>) => partsReglables(o.zones()).map(([, regle]) => regle);
+  const seul = ouvrir('halle');
+  offrir(seul);
+  expect(regles(seul)).toEqual([null]);
+  const pauvres = ouvrir('halle', 2);
+  pauvres.setState((s) => ({ party: s.party.map((x) => withBourseMoney(x, fromBrass(0), idsDeTest)) }));
+  offrir(pauvres);
+  expect(regles(pauvres)).toEqual([null, null]);
+  const marchande = ouvrir('halle', 2);
+  lesDesA(10, 100, () => acheterAuMarche(marchande.getState, 'marcheDeTerre', CONVOI_DE_TEST, 'vin-eau-de-vie', 10));
+  marchander(marchande.getState);
+  expect(regles(marchande)).toEqual([null, null]);
 });

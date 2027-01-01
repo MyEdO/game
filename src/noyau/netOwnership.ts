@@ -774,6 +774,8 @@ export const ROUTES: ReadonlyMap<string, Route> = buildRoutes(
     ['voterAuConseil', PAR_LE_HEROS_ARG1],
     ['briguerUnSiege', PAR_LE_HEROS_ARG1],
     ['proposerUneAffaire', PAR_LE_HEROS_ARG1],
+    // La part d'un héros (2ᵉ argument) dans une dépense commune : le siège qui le tient. MyEdO/game#3004
+    ['reglerLaPart', { rule: PAR_LE_HEROS_ARG1.rule, sujets: (_s, args) => [idArg(args[1])] }],
     // Le geste d'un héros du groupe hors combat : son Activité de marche (EDOC 053), sa mise à la table de jeu, sa fouille
     // d'un site (Lustria 84 l.44).
     ['affecterAuRang', PAR_ARG0],

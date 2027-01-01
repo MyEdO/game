@@ -66,11 +66,13 @@ export {
   fromBrass,
   libelleDuStatut,
   PA_PER_CO,
+  PA_PER_SC,
   spellMoney,
   toBrass,
   type Money,
   type Status,
 } from '../engine/money';
+export type { MotifDeDepense } from '../engine/trainDeVie';
 export { actorStatus } from '../engine/social';
 export { joursALaTable, rationCount } from '../engine/provisions';
 export { isPrayerFamily } from '../engine/combatFeatures/types';

@@ -41,6 +41,7 @@ import type { Money } from '../engine/money';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { garanti } from '../lib/garanti';
+import { refermer } from './stateFields';
 
 /** Ce qui fait varier le prix de base d'un achat : le prix régional des aliments, le lot partagé (MSRC 40 l.128), la remise de
  *  l'offre, le Marchandage déjà consigné. */
@@ -174,6 +175,7 @@ export function choixDesMarches(get: Get, set: Set) {
     return {
       offre: (offreId: IdDOffreDeCargaison) => {
         const s = get();
+        if (f.brouillon(s)?.offre !== offreId) set(refermer('partsReglees'));
         f.poser(get, set, achatDeLOffre(s, f, offreId, s.catalogue));
       },
       porteur: (porteur: IdDePorteurDeCargaison) => {
