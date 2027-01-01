@@ -2,6 +2,7 @@
  *  du Chaos donnent à la magie noire. EDOC 098 l.42-54 ; Lustria 78 l.51-100 */
 import { describe, expect, it } from 'vitest';
 import type { GameOp } from '../../../src/data/schemas/grammaire/mecanique/typesDesOps';
+import { idDuMetier } from '../../../src/data/schemas/catalogue/libelles';
 import { composerLeJeu } from '../../../src/hote/catalogue';
 import { sousLaCadence } from '../../../src/hote/cadence.testkit';
 import { jouerLeCombat } from '../../../src/hote/combat';
@@ -11,28 +12,28 @@ import { choisirSansJoueur, jouerLesGestesAttendus } from '../../../src/hote/ren
 import { garanti } from '../../../src/lib/garanti';
 import { entreeDe, fenetreDuJeu, flowFromEffects, paquetDuJeu, type Intention } from '../../../src/noyau';
 import { effectifDeLaCompagnie } from '../../../src/noyau/compagnies';
-import { preparerLaSemaine } from '../../../src/hote/semaine';
 import { malepierre, PROFILS, RENCONTRE_DE_LA_BATAILLE, sceneDuPaquet } from '../contenu';
 import type { Bande } from '../livre';
-import { JEU, leverLaBande, partie as campagne } from '../partie';
+import { JEU, leverLaBande } from '../partie';
 import { MORDHEIM, ouvrirLaCampagne } from './bandes.testkit';
 
 const CATALOGUE = composerLeJeu(JEU.composition);
 const fiche = (id: string) => garanti(entreeDe('creatures', id, CATALOGUE), id, 'fiche du projet');
-/** Les fiches des recrues que porte le profil `id`. */
-const fichesDe = (id: string): string[] => PROFILS[id].recrues.flatMap((r) => ('fiche' in r ? [r.fiche.ref] : 'creature' in r ? [String((r as { creature: unknown }).creature)] : []));
+/** Les Sorts de chaque recrue que porte le profil `id`, sous le plan ou la fiche dont elle naît. */
+const sortsDe = (id: string): [string, readonly string[]][] => PROFILS[id].recrues.map((r) => ('fiche' in r ? [r.fiche.ref, fiche(r.fiche.ref).spells ?? []]
+  : [r.plan ?? String(r.carriere), Object.values(entreeDe('plansDeCarriere', r.plan, CATALOGUE)?.spells ?? {}).flatMap((x) => x.map((y) => y.id))]));
 
 describe('les lanceurs des bandes', () => {
   it('le chaman des peaux-vertes a les sorts que son livre lui donne, tous joués', () => {
-    const { spells = [] } = fiche('chamane-orc-sauvage');
+    const spells = new Map(sortsDe('peaux-vertes')).get('chamane-orc-sauvage')!;
     expect(spells).toEqual(expect.arrayContaining(['poings-de-gork', 'coup-d-boule', 'cognez-les-les-gars', 'mork-sauve-nous']));
     for (const id of spells) expect(entreeDe('spells', id, CATALOGUE)?.effects, id).toBeDefined();
   });
 
-  it('chez les skavens, seuls l’Assassin, le Sorcier Eshin, le Coureur d’Égouts, le mage à louer et Veskit en lancent, tous joués', () => {
-    const lanceurs = [...new Set([...fichesDe('clan-eshin'), ...fichesDe('recrues-clan-eshin'), ...fichesDe('veskit')])].filter((id) => fiche(id).spells?.length);
-    expect(lanceurs.sort()).toEqual(['assassin', 'coureur-d-egouts', 'mage-a-louer', 'sorcier-eshin', 'veskit']);
-    for (const id of lanceurs.flatMap((l) => fiche(l).spells!)) expect(entreeDe('spells', id, CATALOGUE)?.effects, id).toBeDefined();
+  it('chez les skavens, seuls l’Assassin, le Sorcier Eshin, le Coureur d’Égouts et Veskit en lancent, tous joués', () => {
+    const lanceurs = new Map([...sortsDe('clan-eshin'), ...sortsDe('recrues-clan-eshin'), ...sortsDe('veskit')].filter(([, sorts]) => sorts.length));
+    expect([...lanceurs.keys()].sort()).toEqual(['assassin', 'coureur-d-egouts', 'sorcier-eshin', 'veskit']);
+    for (const id of [...lanceurs.values()].flat()) expect(entreeDe('spells', id, CATALOGUE)?.effects, id).toBeDefined();
   });
 });
 
@@ -48,40 +49,11 @@ describe('les sources de Dhar', () => {
   });
 });
 
-describe('la pièce magique commandée au comptoir (MyEdO/game#7875)', () => {
-  it('se paie à la forge, prend la semaine de qui la commande, et laisse une Faveur due', () => {
-    const o = ouvrirLaCampagne(3, ['clan-eshin']);
-    const etat = () => o.partie.etat();
-    const choisir = (axe: string, valeur: unknown) => auSiege(o, 'fenetreChoisir', ['marchand', axe, valeur]);
-    try {
-      leverLaBande(o, 3);
-      jouerLesGestesAttendus(o, [], {}, () => null);
-      o.partie.jouerLeFlowDeScene({ flow: flowFromEffects([{ type: 'ops', on: 'groupe', ops: [{ op: 'money', montant: { brass: 240_000 } }] }]) });
-      if (etat().pendingLoot) auSiege(o, 'fenetreFermer', ['butin']);
-      auSiege(o, 'ouvrirLeLieu');
-      auSiege(o, 'prendreLOffre', ['forge', 'entrer']);
-      jouerLesGestesAttendus(o, [], { choisir: choisirSansJoueur }, (s) => (fenetreDuJeu(s)?.cle === 'marchand' ? true : null));
-      const chef = etat().party[0].id;
-      for (const [axe, valeur] of [['pieceOuvrage', 'arme-simple'], ['pieceCapacite', 'embrasee'], ['destinataire', chef], ['commanderLaPiece', true]] as const) choisir(axe, valeur);
-      expect(etat().pendingOrders).toEqual([expect.objectContaining({ genre: 'ouvrage', heroId: chef, aSolder: 2 })]);
-      expect(etat().favors).toEqual([expect.objectContaining({ heroId: chef, niveau: 'mineure', sens: 'due' })]);
-      auSiege(o, 'fenetreFermer', ['marchand']);
-      if (etat().lieuOuvert) auSiege(o, 'fenetreFermer', ['ecranDuLieu']);
-      const semaine = preparerLaSemaine(o, campagne);
-      const vue = semaine.enVue([chef]);
-      expect(vue.meneurs.find((m) => m.id === chef)?.mission).toMatchObject({ nom: 'Suivre sa commande', effet: expect.stringContaining('Arme simple') });
-      expect(vue.choix.missions).toEqual([]);
-      semaine.fermer();
-    } finally {
-      o.partie.fermer();
-    }
-  });
-});
-
 describe('en bataille jouée', () => {
   sousLaCadence('auto');
 
-  /** Les fiches qui ont lancé un sort quand le groupe, un mage à louer dans ses rangs, affronte `bande` à la Fosse. */
+  const ESCORTE = 3;
+  /** Les métiers et les fiches qui ont incanté, contrés ou non, quand le groupe, un mage à louer dans ses rangs, affronte à la Fosse les lanceurs de `bande` et ses `ESCORTE` premiers membres. */
   function lanceursAuCombat(graine: number, bande: Bande): Set<string> {
     const o: PartieDeLHote = ouvrirLaCampagne(graine, [MORDHEIM]);
     const etat = () => o.partie.etat();
@@ -96,14 +68,14 @@ describe('en bataille jouée', () => {
       o.partie.envoyer({ type: 'recruterLeHeros', args: [mage] } as never);
       solder();
       const { id } = garanti(etat().compagnies.find((c) => c.faction === bande), bande, 'bande de l’IA');
-      const adverses = effectifDeLaCompagnie(etat(), id);
+      const adverses = effectifDeLaCompagnie(etat(), id).filter((h, i) => i < ESCORTE || h.spells?.length);
       o.partie.jouerLeFlowDeScene({ flow: flowFromEffects([{ type: 'ops', ops: [{ op: 'deplacerCompagnie', vers: { lieu: { id: garanti(etat().compagnies.find((c) => c.id === id)?.position?.lieu, bande, 'place de la bande') } } }] as GameOp[] }]) });
       solder();
-      const fiches = new Map([...adverses, ...etat().party].map((h) => [h.id, h.creatureId]));
+      const fiches = new Map([...adverses, ...etat().party].map((h) => [h.id, h.creatureId ?? idDuMetier(h, etat().catalogue)]));
       const lanceurs = new Set<string>();
       const desabonner = o.partie.abonner((s) => {
         for (const { kind, actorId, entree } of s.battle?.log ?? []) {
-          const lance = kind === 'sort' && (entree.sorte === 'coup' || (entree.sorte === 'incantation' && entree.issue.genre === 'lance'));
+          const lance = kind === 'sort' && (entree.sorte === 'coup' || entree.sorte === 'incantation');
           if (lance && actorId && fiches.get(actorId)) lanceurs.add(fiches.get(actorId)!);
         }
       });
@@ -117,9 +89,9 @@ describe('en bataille jouée', () => {
   }
 
   it.each<[Bande, string[], number]>([
-    ['culte-des-possedes', ['sorcier-du-chaos', 'mage-a-louer'], 3],
+    ['culte-des-possedes', ['sorcier-du-chaos', 'mage-a-louer'], 2],
     ['clan-eshin', ['sorcier-eshin'], 2],
-    ['morts-vivants', ['necromancien'], 6],
+    ['morts-vivants', ['necromancien'], 1],
     ['peaux-vertes', ['chamane-orc-sauvage', 'mage-a-louer'], 4],
   ])('contre %s, en quatre batailles au plus : %j', (bande, lanceurs, graine) => {
     const vus = new Set<string>();

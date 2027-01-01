@@ -77,6 +77,7 @@ import {
 import { itemCapability } from '../../engine/capabilities';
 import { estUnTraitDArmure } from '../../engine/armourBypass';
 import { lierLesComposants } from '../../engine/canauxDeMagie';
+import { poserLesSetsPermis } from '../../engine/magic';
 import { ecrireLesGrimoires } from '../../engine/grimoire';
 import { sortsSousSesGabarits } from '../../engine/sortsDuPnj';
 import { blessuresReconciliees, blessuresPosees, blessuresDUneCreatureType, poserLesBlessures } from '../../engine/characteristics';
@@ -721,7 +722,7 @@ export function spawnEnemy(
     equiperDeLInventaire(c, inventaire, resolveTrapping, trappings, profil?.traits ?? [], des, !!opts?.sansBourse, cat);
   }
   if (portes) {
-    panoplierChaqueArme(c, cat);
+    poserLesSetsPermis(c, panoplierChaqueArme, cat);
     recomputeLoadout(c, cat);
   }
   if (opts?.gardes) {

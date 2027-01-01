@@ -352,6 +352,8 @@ export const step = {
   'step.poursuite.terrain': 'Ce que le terrain réserve',
   'step.poursuite.gener': '{nom} mène la manche : gêner un adversaire ?',
   'step.poursuite.elan': '{nom} a franchi son Obstacle : poursuivre sans les siens ?',
+  'step.poursuite.elans': '{nombre} des vôtres ont franchi leur Obstacle : poursuivre sans les autres ?',
+  'step.poursuite.departs': '{nombre} des vôtres ont franchi leur Obstacle : partir sans les autres ?',
   'step.poursuite.depart': '{nom} a franchi son Obstacle : partir sans les siens ?',
   'step.course.manche': 'La course',
   'step.course.route': 'Ce que la route réserve',

@@ -1,13 +1,8 @@
 /**
- * STOCK des VOCABULAIRES encore sans libellés de valeurs (#1694) — banc À PART : la mesure part du seul
- * REGISTRE (`DEFS_DE_DOCUMENT`, et les payloads d'`OP_DEFS`), jamais d'un document synthétique bâti par
- * un autre banc.
- *
- * UNE descente, `descendre` (`grammaire/descente.ts`) — jamais une descente sœur. Le stock se tient
- * par VOCABULAIRE (le jeu ordonné des options), pas par nœud : plusieurs nœuds `z.enum` distincts
- * portent le même vocabulaire (mesure du 2026-09-23 : 223 nœuds pour 194 vocabulaires). Le COMPTE, lui,
- * se tient par NŒUD DISTINCT (`{ nommes, muets }`) : sans lui, un seul nœud nommé blanchissait ses
- * jumeaux `z.enum` muets, qui rendaient un `select` anonyme sans jamais paraître au stock.
+ * STOCK des VOCABULAIRES encore sans libellés de valeurs (#1694), mesuré du seul REGISTRE (`DEFS_DE_DOCUMENT`, et les
+ * payloads d'`OP_DEFS`) par UNE descente, `descendre` (`grammaire/descente.ts`). Le stock se tient par VOCABULAIRE (le jeu
+ * ordonné des options) : plusieurs nœuds `z.enum` distincts portent le même. Le COMPTE se tient par NŒUD DISTINCT
+ * (`{ nommes, muets }`) : sans lui, un seul nœud nommé blanchit ses jumeaux `z.enum` muets.
  */
 import { describe, it, expect } from 'vitest';
 import { z } from 'zod';
@@ -124,7 +119,7 @@ const NOMMES = [
   // `refusDeLaDetteSchema` : ce qu'un débiteur refuse à son créancier. ADE3 07 l.23, l.29
   'interet|dette',
   // `effetDurableSchema` : les effets durables d'une op et d'une Condition `effetDurable`.
-  'esprit-aneanti|esprit-brise|salete-affrontee|corruption-recente|repere-au-bruit|vice-assouvi|en-manque|vice-au-grand-jour|acide-sur-l-armure|fievre-dessechante|accuse-de-sorcellerie|apparence-embellie|cri-bestial|bande-du-recherche|bourse-pleine|offrande-a-la-nature|bourse-vide|bete-en-fuite|battue|cape-enduite|bourbier-d-abattement|camp-menace|debout-sur-sa-pierre-de-serment|chasseur-aux-trousses|demangeaison-attenuee|distrait|cecite-divine|devotion-a-prouver|endolori|marque-du-mutin|travail-bacle|domaine-tire|sang-frais|gros-bras|receleur-indique|venin-qui-endort|vents-defavorables-ignores|mauvaise-humeur|menace-sur-la-route|nuits-hantees|poison-persistant|membres-geles|paumes-violettes|paleur-cadaverique|poudre-de-veine|reputation-entachee|reputation-redoree|souille|membre-de-guilde|sang-bouillant|indice-geologie|indice-savoir-local|indice-ragot|indice-seconde-vue|indice-temps|parmi-les-esprits|parle-aux-betes|ordre-a-vue|parle-aux-oiseaux|parle-aux-morts|parle-a-la-nature|toutes-les-langues|bonne-impression|bonnes-adresses|medisances|vole-sur-la-route|recommandation|gratitude-promise|souvenir-efface|style-de-combat|ferveur-rituelle|fureur-rituelle|songes-corrupteurs|purulence|sens-exacerbes|voile-d-ombre|masque-enchante|sceptre-qui-se-recharge|test-compromis|vie-de-crime|art-de-la-troupe|depart-ivre-mort|marchandage-d-office|lettre-de-l-edition|tente-par-un-appat|obsession-1|obsession-2|obsession-3|obsession-4|sans-ambition-courte|hors-de-son-corps|sans-trace|foule-acquise|oreille-d-une-foule|haine-redoublee|coup-furieux|localisation-frappee|frenesie-tenace|pieges-reperes|chair-de-troll|nuage-embrase|penitence-due|excommunie|chasse-par-son-dieu|hurlement-de-la-bete-surmonte|bave-gluante|champichaman|morsure-du-crane-pourpre|pris-de-panique|objets-magiques-reveles|releve-des-morts|egare-dans-un-mirage|mene-dans-un-mirage|egare-hors-des-routes|etape-cartographiee|route-eclairee|voyage-planifie|offrande-de-vaul|meditation-des-cadai|esprit-domine-le-corps|sanctuaire-ouvert|veille-des-flammes|oeil-de-la-tempete|sanctuaire-de-l-esprit|etude-de-hoeth|etude-recente|envoute|sourd-au-chant|sagesse-de-hoeth|dans-le-miasme|brumes-tournoyantes|brume-effrayante|cadence-ecoutee|cadence-remarquee|augure-morrslieb|augure-morrslieb-inverse|augure-morr|augure-morr-inverse|augure-ulric|augure-ulric-inverse|augure-la-tour|augure-la-tour-inverse|augure-sigmar|augure-sigmar-inverse|augure-le-marteau-legendaire|augure-le-marteau-legendaire-inverse|augure-verena|augure-verena-inverse|augure-blitzbeil|augure-blitzbeil-inverse|augure-le-donjon|augure-le-donjon-inverse|augure-le-demon|augure-le-demon-inverse|pret|brule-par-la-pluie-toxique|fige-dans-sa-fourrure|yeux-pleins-de-cendres|expose-par-un-vetement-souille|stigmates-du-rat-cornu|beni-par-le-rat-cornu|tout-a-son-affaire|tourne-autour|coups-retenus|tournoiement-du-fanatique|reserve-d-eau-de-mer|tapi|influence-du-lieu|asperge-d-alcool|aux-gages|fumee-avalee|affaires-saisies|malediction-decryptee|ennemis-ligues|bravoure-usurpee|lame-coincee|lame-arrachee|vacarme-maudit|puanteur-maudite|brulure-acide|blessee-au-service|exposition-froid|exposition-chaleur|grosses-gouttes|alopecie|zones-degarnies|changement-de-voix|changement-haut-en-couleur|goitre|verrues|mycose|voix-rauque|hallucinations|odeur-de-soufre|chevelure-abondante|cheveux-dans-la-bouche|pouvoir-concentre|fascination-du-chaos|cicatrices-qui-demangent|cicatrices-apaisees|crainte-des-morts-vivants|potion-de-force|meneurs-debout|puissance-de-l-idole|vision-des-morts|cheville-tordue',
+  'esprit-aneanti|esprit-brise|salete-affrontee|corruption-recente|repere-au-bruit|enrage|possession-de-l-ombre|vice-assouvi|en-manque|vice-au-grand-jour|acide-sur-l-armure|fievre-dessechante|accuse-de-sorcellerie|apparence-embellie|cri-bestial|bande-du-recherche|bourse-pleine|offrande-a-la-nature|bourse-vide|bete-en-fuite|battue|cape-enduite|bourbier-d-abattement|camp-menace|debout-sur-sa-pierre-de-serment|chasseur-aux-trousses|demangeaison-attenuee|distrait|cecite-divine|devotion-a-prouver|endolori|marque-du-mutin|travail-bacle|domaine-tire|sang-frais|gros-bras|receleur-indique|venin-qui-endort|vents-defavorables-ignores|mauvaise-humeur|menace-sur-la-route|nuits-hantees|poison-persistant|membres-geles|paumes-violettes|paleur-cadaverique|poudre-de-veine|reputation-entachee|reputation-redoree|souille|membre-de-guilde|sang-bouillant|indice-geologie|indice-savoir-local|indice-ragot|indice-seconde-vue|indice-temps|parmi-les-esprits|parle-aux-betes|ordre-a-vue|parle-aux-oiseaux|parle-aux-morts|parle-a-la-nature|toutes-les-langues|bonne-impression|bonnes-adresses|medisances|vole-sur-la-route|recommandation|gratitude-promise|souvenir-efface|style-de-combat|ferveur-rituelle|fureur-rituelle|songes-corrupteurs|purulence|sens-exacerbes|voile-d-ombre|masque-enchante|sceptre-qui-se-recharge|test-compromis|vie-de-crime|art-de-la-troupe|depart-ivre-mort|marchandage-d-office|lettre-de-l-edition|tente-par-un-appat|obsession-1|obsession-2|obsession-3|obsession-4|sans-ambition-courte|hors-de-son-corps|sans-trace|foule-acquise|oreille-d-une-foule|haine-redoublee|coup-furieux|localisation-frappee|frenesie-tenace|pieges-reperes|chair-de-troll|nuage-embrase|penitence-due|excommunie|chasse-par-son-dieu|hurlement-de-la-bete-surmonte|bave-gluante|champichaman|morsure-du-crane-pourpre|pris-de-panique|objets-magiques-reveles|releve-des-morts|egare-dans-un-mirage|mene-dans-un-mirage|egare-hors-des-routes|etape-cartographiee|route-eclairee|voyage-planifie|offrande-de-vaul|meditation-des-cadai|esprit-domine-le-corps|sanctuaire-ouvert|veille-des-flammes|oeil-de-la-tempete|sanctuaire-de-l-esprit|etude-de-hoeth|etude-recente|envoute|sourd-au-chant|sagesse-de-hoeth|dans-le-miasme|brumes-tournoyantes|brume-effrayante|cadence-ecoutee|cadence-remarquee|augure-morrslieb|augure-morrslieb-inverse|augure-morr|augure-morr-inverse|augure-ulric|augure-ulric-inverse|augure-la-tour|augure-la-tour-inverse|augure-sigmar|augure-sigmar-inverse|augure-le-marteau-legendaire|augure-le-marteau-legendaire-inverse|augure-verena|augure-verena-inverse|augure-blitzbeil|augure-blitzbeil-inverse|augure-le-donjon|augure-le-donjon-inverse|augure-le-demon|augure-le-demon-inverse|pret|brule-par-la-pluie-toxique|fige-dans-sa-fourrure|yeux-pleins-de-cendres|expose-par-un-vetement-souille|stigmates-du-rat-cornu|beni-par-le-rat-cornu|tout-a-son-affaire|tourne-autour|coups-retenus|tournoiement-du-fanatique|reserve-d-eau-de-mer|tapi|influence-du-lieu|asperge-d-alcool|aux-gages|fumee-avalee|affaires-saisies|malediction-decryptee|ennemis-ligues|bravoure-usurpee|lame-coincee|lame-arrachee|vacarme-maudit|puanteur-maudite|brulure-acide|blessee-au-service|exposition-froid|exposition-chaleur|grosses-gouttes|alopecie|zones-degarnies|changement-de-voix|changement-haut-en-couleur|goitre|verrues|mycose|voix-rauque|hallucinations|odeur-de-soufre|chevelure-abondante|cheveux-dans-la-bouche|pouvoir-concentre|fascination-du-chaos|cicatrices-qui-demangent|cicatrices-apaisees|crainte-des-morts-vivants|potion-de-force|meneurs-debout|puissance-de-l-idole|vision-des-morts|cheville-tordue',
   // `offreDEtablissementSchema.negoce` (#5480) : le sens du Marchandage d'une offre.
   'accords|mariages',
   'achat|vente',
@@ -146,6 +141,8 @@ const NOMMES = [
   'tenues|laissees',
   'commerce|foi|humbles|ordre|defense|impot|etrangers',
   'election|nomination|fonction|rotation',
+  // `commandement` d'un plan de carrière : nommable lieutenant dès l'engagement, ou jamais. MyEdO/game#5215
+  'engagement|jamais',
   // `incidentDeBete.issue` (#6281) : ce que devient la bête sur un Échec, LDB 22 l.24, l.103.
   'perdue|morte',
   // `leaveVessel.devenir`. MSR 83 l.23-47
@@ -483,6 +480,7 @@ const NOMMES = [
   'ligne-de-force|pierre-gardienne|vortex|nexus|appui-arcanique|tempete|corruption|site',
   'melee|distance',
   'melee|distance|ammunition|armor|trapping',
+  'melee|distance|recharge',
   'metal|nonMagic',
   'might|startMight|allyTestMod|firstRoundBonus|planningBonus',
   'plus2|plus1|normal|minus1|half',
@@ -764,7 +762,7 @@ const NOMMES = [
   // `exigenceDeSortieSchema` : ce qu'une sortie d'État demande. EDOC 043 l.45-47
   'sourceALArret|lameAPortee',
   // `cibleDeFeuilleSchema` (#3606 M2e) : la cible d'une feuille `ops` nommée par une chaîne ; `porteurs`, Lustria 87 l.51.
-  'groupe|porteurs|heros|navire|membreAuHasard|combattants|combattantAuHasard|participants|compagnonsTemoins|ciblesDuSort|target|caster',
+  'groupe|porteurs|morts|captifs|heros|navire|membreAuHasard|combattants|combattantAuHasard|participants|compagnonsTemoins|ciblesDuSort|target|caster',
   // `payeurSchema` (`grammaire/mecanique/valeursDOp.ts`, #5468) : qui paie un prix.
   'groupe|heros|compagnie',
   // `campSchema` (#5210) : les camps d'une rencontre.

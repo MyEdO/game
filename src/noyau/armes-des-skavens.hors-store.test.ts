@@ -9,12 +9,14 @@ import { fixtureText } from '../i18n/fixtureText';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { findTrappingById } from '../data';
 import { MINUTES_PER_DAY } from '../engine/clock';
+import { hasTrait } from '../engine/traits/dispatch';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { porteeDeTir } from '../engine/items/munitions';
-import { montantDe, type Combatant, type ItemInstance } from '../engine/types';
+import { qualityArmourBypasses, reductionDArmure } from '../engine/qualities/dispatch';
+import { montantDe, type Combatant, type ItemInstance, type Weapon } from '../engine/types';
 import { aurasDuCombat } from './monde/auras';
 import { garanti } from '../lib/garanti';
 import { carteEcrite } from './worldMap';
@@ -24,12 +26,14 @@ import { incomingAttackLines } from '../engine/ops/passifs';
 import { composerLeJeu } from '../hote/catalogue';
 import { testScene } from '../scenes/scene.testkit';
 import { ouvrirLeBanc } from './banc.testkit';
+import { lesDesA } from './battleRng.testkit';
 import { corruptionsDues } from './corruptionDue.testkit';
 import { draineEtapes, jouerLaFrappe, type PoseDe } from './cascade.testkit';
-import { combatReduit, heroDuDuel } from './combatDeTest.testkit';
+import { combatReduit, heroDuDuel, reluDans } from './combatDeTest.testkit';
 import { firedWeapon } from './combat/arme';
 import { openAttackCascade } from './combat/attaque';
 import { firedAttackBlock } from './combat/environnement';
+import { stacks } from '../engine/pionsDEtat';
 
 type Livre = 'zi' | 'lrcc' | 'lrc';
 const jeu = (livre: Livre) => composerLeJeu({ regles: { 'profils-du-rat-cornu': livre } });
@@ -91,6 +95,21 @@ describe('Les profils des trois livres', () => {
     };
     expect(tiree('balle-et-poudre')).toEqual([72, { plusBF: false, flat: 6 }]);
     expect(tiree('poudre-et-balles-en-malepierre')).toEqual([110, { plusBF: false, flat: 12 }]);
+  });
+  it('une arme maleforgée perce comme une Perforante, et la Perforante maleforgée ignore deux PA de métal (LRCC 21 l.77)', () => {
+    const cat = jeu('zi'), perce = (...ids: string[]) => {
+      const w = { qualities: ids.map((id) => ({ id })) } as Pick<Weapon, 'qualities'> as Weapon;
+      return [reductionDArmure(w, cat), qualityArmourBypasses(w, cat)];
+    };
+    expect([perce('maleforgee'), perce('perforante', 'maleforgee')]).toEqual([[1, ['nonMetal']], [2, ['nonMetal', 'nonMetal']]]);
+  });
+  it('la lame suintante pose deux États Empoisonné par DR à qui elle blesse, rien à qui le poison ne fait rien (LRCC 21 l.81)', () => {
+    const suintante = (prepare?: Tir['prepare']) => {
+      const monde = tirer('epee', { jet: 1, distance: 1, prepare: (m) => { m.H[0].items![0].qualities = [{ id: 'suintante' }]; prepare?.(m); recomputeLoadout(m.H[0], jeu('zi')); } });
+      return etats(monde.relu(monde.cible)).filter((x) => x.startsWith('empoisonne'));
+    };
+    expect(suintante()).toEqual([expect.stringMatching(/^empoisonne:\d*[02468]$/)]);
+    expect(suintante(({ E }) => { E[0].traits = [{ id: 'immunite', arg: 'poison' }] as never; })).toEqual([]);
   });
   it('le mortier ne tire pas à moins de 20 m (LRCC 21 l.255)', () => {
     const refus = (distance: number) => {
@@ -247,4 +266,21 @@ describe('Ce qui touche', () => {
     };
     expect([exposes([]), exposes([{ id: 'mort-vivant' }])]).toEqual([[true, true], [true, false]]);
   });
+});
+
+describe('Le breuvage skaven (LRCC 21 l.308-321)', () => {
+  /** Ce que boit un héros humain, le tableau à `jet` : ses États, sa Haine, son Trait Frénésie, et s'il enrage. */
+  const boire = (jet: number) => {
+    const banc = ouvrirLeBanc({ cadence: 'manuel', catalogue: jeu('lrcc') }), g = banc.getState, cat = g().catalogue;
+    const { H } = combatReduit(banc, testScene(), [{ ...heroDuDuel(), items: [{ ...garanti(itemFromTrappingById('breuvage-skaven', idsDeTest, undefined, undefined, cat), 'breuvage-skaven', 'Breuvage'), uid: 'breuvage' }] }], 1);
+    lesDesA(5, jet, () => { expect(g().utiliserLObjet('breuvage')).not.toBe(false); draineEtapes(g); });
+    const lui = reluDans(g, H[0]), psy = (id: string) => !!lui.psychTraits?.some(({ type }) => type === id);
+    return { empoisonne: stacks(lui, 'empoisonne', cat), haine: psy('haine'), frenesie: hasTrait(lui.traits, 'frenesie', cat), enrage: !!lui.activeEffects?.some((e) => e.effectId === 'enrage') };
+  };
+
+  it.each([
+    [1, { empoisonne: 2, haine: false, frenesie: false, enrage: false }], [29, { empoisonne: 2, haine: false, frenesie: false, enrage: false }],
+    [30, { empoisonne: 0, haine: true, frenesie: false, enrage: false }], [60, { empoisonne: 0, haine: false, frenesie: true, enrage: false }],
+    [90, { empoisonne: 0, haine: false, frenesie: false, enrage: true }],
+  ])('sur %i au tableau', (jet, attendu) => expect(boire(jet)).toEqual(attendu));
 });

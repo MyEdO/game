@@ -63,7 +63,7 @@ export function opReroll<P extends PendingBase>(
   const jet = { ...jetTeste, relance: slot.rerolled };
   if (!actor || fermetureDeLaRelance(actorInfluenceView(actor, { fortune: chanceDisponible(actor, acteursEnJeu(get())) }, jet, cat), { rolled, failed, rerolled: slot.rerolled, relanceTenue: slot.relanceTenue, forcee: slot.forcee })) return;
   const offerte = relanceVautApres(jet?.relanceOfferte, failed) ? jet?.relanceOfferte : undefined;
-  const gratuite = offerte ? undefined : relanceDuJet(actor, jet, failed);
+  const gratuite = offerte ? undefined : relanceDuJet(actor, jet, failed, cat);
   // VDM 25 l.28
   const rejeter = offerte || gratuite ? reresolve : () => avecLaSourceDuPorteur(actor.id, (test) => issuesDuTest(actor, test, cat, 'relanceDeChance')[0] ?? null, reresolve);
   const premier = rejeter();
@@ -99,7 +99,7 @@ function relanceGratuiteDeLIA(get: Get, set: Set, jet: JetDeTest, rendu: TestRes
   const s = get();
   const c = jet.porteur === null || rendu.forcee ? null : porteurParId(s, jet.porteur);
   if (!c || tenuParUnHumain(s, c.id)) return undefined;
-  const gratuite = relanceDuJet(c, { teste: jet.teste, psych: jet.psych, domaine: jet.domaine, ...voyageDuJet(s, jet.porteur, jet), ...(jet.attaque ? { attaque: { manquee: true } } : {}) }, true);
+  const gratuite = relanceDuJet(c, { teste: jet.teste, psych: jet.psych, domaine: jet.domaine, ...voyageDuJet(s, jet.porteur, jet), ...(jet.attaque ? { attaque: { manquee: true } } : {}) }, true, s.catalogue);
   if (!gratuite || gratuite.effet.regimeDeRelance?.cout) return undefined;
   if (consommerLaRelance(gratuite.porteur, gratuite.effet)) journaliser(get, set, [finDEffet(gratuite.porteur, gratuite.effet)], 'information', { actorId: gratuite.porteur.id });
   const de = () => jeterLeD100(jet, cibleDe(rendu), battleRng(), s.catalogue).roll;

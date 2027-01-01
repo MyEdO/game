@@ -49,7 +49,7 @@ const lancer = (qui: string, s: SpellData, cibles: string[], centre?: { x: numbe
   applyCast(g, banc.setState, PASSE, lu(qui), cibles.map(lu), s, res, false, undefined, centre ? { pose: { centre, cases: discTiles(centre, 1), forme: { kind: 'disque', rayon: 1 } } } : {});
   donnerUnTourNeuf(banc, qui);
 };
-const offres = (qui = 'mage') => offresDeLActif({ active: lu(qui), battle: g().battle!, scene: g().scene, gameTime: g().gameTime, state: g() }).filter((o) => o.args.gesteOffertId);
+const offres = (qui = 'mage') => offresDeLActif({ active: lu(qui), battle: g().battle!, scene: g().scene, gameTime: g().gameTime, state: g() }).filter((o) => o.args.gesteOffertId?.startsWith('spells/'));
 const couverte = (x: number, y: number): boolean => g().battle!.zones![0].tiles.some((t) => t.x === x && t.y === y);
 
 beforeEach(() => {

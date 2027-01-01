@@ -53,7 +53,12 @@ import {
 } from '../../data/schemas/defs-scenes/worldmap';
 import { idDeLieuSchema, refDeLieuEtatSchema, type RefDeLieu } from '../../data/schemas/grammaire/lieu';
 import { nommerNoeud } from '../../data/schemas/grammaire/meta';
-import { idDe, refs, ref, recordDIds } from '../../data/schemas/grammaire/ref';
+import {
+  idDe,
+  refs,
+  ref,
+  recordDIds,
+} from '../../data/schemas/grammaire/ref';
 import { niveauDImpotSchema, soinDesRuesSchema } from '../../data/schemas/grammaire/affaire-de-ville';
 import { effectifDuLieuSchema, posteDuLieuSchema } from '../../data/schemas/grammaire/effectif';
 import { coeurSchema } from '../../data/schemas/grammaire/valeurs/enums';
@@ -581,7 +586,7 @@ const scenesAdmises = memoParIdentite((_cat: Catalogue) => new Map<number, strin
  *  en plus autre que 1 ou sur une sorte dont le niveau n'en apporte pas (`fauteDuRavitaillementEnPlus`), une Bénédiction d'établissement fautive (`fauteDeLaBenediction`), les séjours d'un membre de réserve par la leur (`lieuxDuMembreSchema`), un logement ou la
  *  position d'une compagnie qui ne désigne aucun nœud de la carte de l'état (`noeudDe`), son travail (`travailSchema`), ses ventes (`ventesSchema`), ses routes finies (`routesFiniesSchema`), ses captifs à régler (`captifsAReglerSchema`), ce qu'elle a vu des autres (`Compagnie.aVu`) hors de sa forme, daté à venir ou d'un lieu hors de cette carte, son camp (`Compagnie.camp`) hors de cette carte, le
  *  motif gardé de son pilotage (`Compagnie.pilotage.motif`) par sa forme ou par une cible hors de cette carte, sa
- *  défaite (`Compagnie.vaincue`), sa cachette (`Compagnie.cachee`) ou sa marque de candidats (`Compagnie.candidats`) autre que `true` ou hors de toute position, ses drapeaux (`Compagnie.flags`) ou son attente (`Compagnie.enAttente`) hors de leur forme, un participant
+ *  défaite (`Compagnie.vaincue`), sa cachette (`Compagnie.cachee`) ou sa marque de candidats (`Compagnie.candidats`) autre que `true` ou hors de toute position, le profil de leur offre (`Compagnie.offre`) sans elle, ses drapeaux (`Compagnie.flags`) ou son attente (`Compagnie.enAttente`) hors de leur forme, un participant
  *  (`Compagnie.participant`) inconnu de la campagne, une faction d'une compagnie, d'un
  *  tenant posé ou d'une attitude posée que le catalogue ne porte pas (`factions`), la tenue d'un lieu, d'un établissement ou
  *  d'une région de la carte de l'état par la porte de sa tenue (`tenueDuLieuSchema`, `tenueDuNoeudSchema`), une région
@@ -673,6 +678,7 @@ function scenesRefusees(data: DonneesDeSave, cat: Catalogue): boolean {
       || !billetSchema.safeParse(compagnie.billet).success || !marchandagesDeBilletSchema.safeParse(compagnie.marchandagesDeBillet).success
       || !parserSousCatalogue(refs('maladie').optional(), compagnie.maladiesDeLaRegion, cat).success) return true;
     if ([compagnie.vaincue, compagnie.cachee, compagnie.candidats].some((marque) => marque !== undefined && (marque !== true || !compagnie.position))) return true;
+    if (compagnie.offre !== undefined && !(compagnie.candidats && z.string().min(1).safeParse(compagnie.offre).success)) return true;
     if (compagnie.garde !== undefined && (compagnie.garde !== true || (!compagnie.position && !data.tourDeCampagne?.rencontres.some((r) => 'camps' in r && !('lieu' in r) && [...r.camps, ...r.vaincus ?? []].flat().includes(compagnie.id))))) return true;
     if (compagnie.assiege !== undefined && (!z.number().max(data.gameTime).safeParse(compagnie.assiege).success || !compagnie.position)) return true;
     if (!parserSousCatalogue(effectifDuLieuSchema.optional(), compagnie.effectif, cat).success || !soldeSchema.safeParse(compagnie.solde).success

@@ -60,6 +60,7 @@ import { creerActionsDInteraction } from './interactionsDExploration';
 import { creerActionsDeLObjetPrevu } from './objetPrevu';
 import { creerActionsDuPlan } from './delegationDuPlan';
 import { creerActionsDesLieutenants } from './lieutenantsFlow';
+import { creerActionsDeLaPrime } from './prime';
 import { creerActionsDuDeploiement } from './deploiement';
 import { creerActionsDeLaCharge } from './repartitionDeLaCharge';
 import { creerActionsDeLaProgression } from './progressionDOffice';
@@ -90,6 +91,7 @@ import { creerActionsDesPostesDeVoyage } from './rolesDeMarche';
 import { creerActionsDuBillet } from './billetFlow';
 import { creerActionsDeLaPlongee } from './plongee';
 import { creerActionsDuGroupe } from './actionsDuGroupe';
+import { creerActionsDeLOffre } from './offreDeRecrues';
 
 /** Le corps de la clôture de chaque flux, que seul `jetValider(flux)` appelle : un flux sans clôture ne compile pas. */
 function cloturesDuJet(get: Get, set: SetDesClesReservees): CloturesDuJet {
@@ -197,6 +199,7 @@ export function creerActionsDuNoyau(get: Get<JeuDuNoyau>, set: SetDesClesReserve
     ...creerActionsDeBatailleDeMasse(get, set),
     ...creerActionsDesFaveurs(get, set),
     ...creerActionsDuGroupe(get, set),
+    ...creerActionsDeLOffre(get, set),
     ...creerActionsDeLaCreation(get, set),
     ...creerSuiteDesBrouillons(get, set),
     ...creerLaLevee(get, set),
@@ -210,6 +213,7 @@ export function creerActionsDuNoyau(get: Get<JeuDuNoyau>, set: SetDesClesReserve
     ...creerActionsDeLObjetPrevu(get, set),
     ...creerActionsDuPlan(get, set),
     ...creerActionsDesLieutenants(get, set),
+    ...creerActionsDeLaPrime(get, set),
     ...creerActionsDuDeploiement(get, set),
     ...creerActionsDeLaCharge(get, set),
     ...creerActionsDeLaProgression(get, set),

@@ -32,7 +32,7 @@ import { compagnieDeLaPlace, compagnieParId, effectifDeLaCompagnie, placeDuHeros
 import type { CampsDeLaRencontre } from '../compagnies';
 import type { RaisonDuRefus } from '../../engine/raisonsDuRefus';
 import { choisirHeros, ciblesDuFlow } from './environnement';
-import type { EffectEnv } from './environnement';
+import type { CibleDuFlow, EffectEnv } from './environnement';
 import { porteeDeLOpDuMonde } from './opsDuMonde';
 import type { SpellData } from './contratDesEffets';
 import { isOutOfAction } from '../../engine/poseDesEtats';
@@ -70,12 +70,12 @@ export const refusSansHeros = (s: Jeu, porteurId: string | undefined, heroId: st
  *  compagnie se choisit explicitement pour un effet hors scène ; `porteurs`, les porteurs de la compagnie de la place du
  *  héros `heroId` (`porteursDeLaCompagnie`), celle du groupe sans place. MyEdO/game#5251 ; Lustria 87 l.51 ;
  *  MyEdO/game#7105 ; MyEdO/game#7127 */
-export function ciblesDesOperations(s: Jeu, on: 'groupe' | 'porteurs' | 'heros', e: EffectOp, heroId: string | undefined, cibles: EffectEnv['targets']): Combatant[] {
+export function ciblesDesOperations(s: Jeu, on: CibleDuFlow | 'porteurs', e: EffectOp, heroId: string | undefined, cibles: EffectEnv['targets']): Combatant[] {
   if (on === 'porteurs') {
     const place = heroId === undefined ? undefined : placeDuHeros(s, heroId);
     return porteursDeLaCompagnie(s, place ? compagnieDeLaPlace(s, place) : s.compagnieDuGroupe).filter((c) => !c.dead);
   }
-  if (e.portee === undefined || s.battle) return cibles(on, heroId);
+  if (e.portee === undefined || s.battle || on === 'morts' || on === 'captifs') return cibles(on, heroId);
   const vivants = membresDeLaCotisation(s, e.portee).filter((h) => !h.dead);
   if (on === 'groupe') return vivants;
   const id = heroId ?? vivants[0]?.id;
@@ -98,7 +98,7 @@ export function refusDesOps(s: Jeu & Partial<CatalogueDeLaPartie>, e: EffectOp, 
   if (on === 'navire') return bateauVise(s, porteurId) || navireVise(s) ? null : { motif: 'sansNavire' };
   if (typeof on === 'object' && 'role' in on) return marinsDuRole(ciblesDuFlow(s, porteurId, 'groupe'), on.role.id).length ? null : { motif: 'roleSansTitulaire', role: { id: on.role.id } };
   if (on === 'combattants' || on === 'combattantAuHasard') return refusSansCible(combattantsDebout(s));
-  return on === 'groupe' || on === 'porteurs' || on === 'heros' ? refusSansCible(ciblesDesOperations(s, on, e, e.heroId, (o, h) => ciblesDuFlow(s, porteurId, o, h))) : null;
+  return on === 'groupe' || on === 'porteurs' || on === 'heros' || on === 'morts' || on === 'captifs' ? refusSansCible(ciblesDesOperations(s, on, e, e.heroId, (o, h) => ciblesDuFlow(s, porteurId, o, h))) : null;
 }
 
 /** La rencontre `encounterId` de la scène courante. */

@@ -11,7 +11,6 @@ import { foisLeRevenu, potDeVinNegocie } from '../engine/persuasion';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { FabriqueDId } from '../engine/fabriqueDId';
 import type { Combatant, ItemInstance } from '../engine/types';
-import { francTireur } from '../engine/gages';
 import { estHommeDeMain, porteursDuPot, tientSaBourse, type EtatDesRangs, estALaSolde } from './lieutenants';
 import { giveTrappingLabel } from '../engine/items/don';
 import { prisesDesObjets, retirerLesUnites } from '../engine/items/inventaire';
@@ -118,13 +117,13 @@ export function membresDeLaCotisation(s: EtatDesCompagniesEtPlaces, cotisation?:
 }
 
 /** Les porteurs que la cotisation peut solliciter, dans leur ordre de prélèvement : ses membres
- *  (`membresDeLaCotisation`), d'une portée qui ne nomme pas ses héros, ceux qui portent le pot (`porteursDuPot`) sans les francs-tireurs (`francTireur`) ; pour les
+ *  (`membresDeLaCotisation`), d'une portée qui ne nomme pas ses héros, ceux qui portent le pot (`porteursDuPot`) ; pour les
  *  `objets` d'un prix, aussi chaque bête nommée qui tient son sac (`tientSonSac`). MyEdO/game#5251 ; MyEdO/game#5468 ;
  *  MyEdO/game#5215 ; #7465 ; MyEdO/game#7875 */
 export function porteursDeLaCotisation(s: EtatDesRangs, cotisation?: Cotisation): Combatant[];
 export function porteursDeLaCotisation(s: Jeu & Partial<CatalogueDeLaPartie>, cotisation: Cotisation | undefined, quoi: 'objets'): Combatant[];
 export function porteursDeLaCotisation(s: EtatDesRangs | (Jeu & Partial<CatalogueDeLaPartie>), cotisation?: Cotisation, quoi?: 'objets'): Combatant[] {
-  if (typeof cotisation !== 'object' || !('heros' in cotisation)) return porteursDuPot(s, membresDeLaCotisation(s, cotisation).filter((h) => !francTireur(h, catalogueDu(s))));
+  if (typeof cotisation !== 'object' || !('heros' in cotisation)) return porteursDuPot(s, membresDeLaCotisation(s, cotisation));
   if (!quoi) return membresDeLaCotisation(s, cotisation);
   const jeu = s as Jeu & Partial<CatalogueDeLaPartie>;
   return idsNommes(cotisation).flatMap((id) => {

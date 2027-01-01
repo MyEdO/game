@@ -25,10 +25,12 @@ describe('les affaires d’un invité (MyEdO/game#5325)', () => {
   /** Anna envoie sa bande au quartier que l'IA garde d'un seul homme, les ordres donnés chez chacun : le tour ouvre sa bataille. */
   const auCombatDAnna = async () => {
     const table = await enCite(ESHIN), { marc, anna } = table;
-    changer(monde(), ({ compagnies }) => ({ compagnies: compagnies.map((c) => (c.position?.lieu === IA_EN_LIGNE.garde ? { ...c, reserve: c.reserve.slice(0, 1) } : c)) }));
+    changer(monde(), ({ compagnies }) => ({ compagnies: compagnies.map((c) => (c.position?.lieu === IA_EN_LIGNE.garde ? { ...c, reserve: c.reserve.slice(-1) } : c)) }));
     for (const sel of [AUX_ORDRES, `.gs-quartier[data-quartier="${QUARTIER}"]`, '.gs-cite [data-id="sortir"]']) await anna.clic(sel);
     await marc.ordonner();
     await marc.mener();
+    // L'étoile de jet à malepierre de ses skavens les expose en chemin : son Test se lance chez elle.
+    await anna.mener();
     return table;
   };
 

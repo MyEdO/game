@@ -55,6 +55,8 @@ export function inCareerChar(careerChars: CharKey[], char: CharKey): boolean {
 /** « vos huit Compétences de départ » (LDB 06 l.219) ; « seules huit doivent être améliorées » d'un
  *  Niveau à dix Compétences (AA 10 l.30 ; VDM 14 l.37). LDB 07 l.124 */
 export const CAREER_SKILLS_ADVANCED = 8;
+/** Combien des `offertes` Compétences d'un Niveau l'achèvent : `CAREER_SKILLS_ADVANCED`, ou toutes celles d'une carrière maison plus courte. MyEdO/game#7875 */
+export const competencesAAmeliorer = (offertes: number): number => Math.min(CAREER_SKILLS_ADVANCED, offertes);
 
 /** Les tables de coût par modèle, telles que `findTableEntryIndex` les lit : la borne OUVERTE d'une dernière bande devient son infini
  *  (`tableOuverte`). Une table fermée n'a aucune bande au-delà de sa dernière. */
@@ -243,7 +245,7 @@ export function slotRef(slot: CareerSlot, designations: Record<string, string>):
 }
 
 /** Le Niveau de Carrière `level` est-il complété : Caractéristiques de carrière disponibles (hors inexistantes,
- *  `caracteristiqueInexistante`), `CAREER_SKILLS_ADVANCED`
+ *  `caracteristiqueInexistante`), `competencesAAmeliorer`
  *  Compétences disponibles (un emplacement « (Au choix) » par sa spec désignée) et un Talent du Niveau. LDB 07 l.124 */
 export function isCareerLevelComplete(
   hero: Combatant,
@@ -266,7 +268,7 @@ export function isCareerLevelComplete(
   const charKeys = opts.careerChars.filter((k) => !caracteristiqueInexistante(hero, k, cat));
   if (!charKeys.length || !charKeys.every((k) => (hero.charAdvances?.[k] ?? 0) >= req)) return false;
 
-  if (competencesDeCompletionValidees(hero, level, opts, cat) < CAREER_SKILLS_ADVANCED) return false;
+  if (competencesDeCompletionValidees(hero, level, opts, cat) < competencesAAmeliorer(opts.skillSlots.length)) return false;
 
   return tientUnTalentDuNiveau(hero, opts.talentSlots, opts.designations, cat);
 }

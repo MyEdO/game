@@ -221,7 +221,11 @@ export const OPS_DU_COUP = {
     regeneration: z.literal(true).optional(),
     /** Ses seules séquelles de cette fiche. PDTC 27 l.234 */
     sequelle: ref('trauma').optional(),
-  }), { op: { label: "opération" }, sequelle: { label: "la seule séquelle" }, count: { label: "nombre de Blessures critiques" }, countParDR: { label: "nombre par DR" }, regeneration: { label: "régénération", hint: 'Rend les membres perdus et ôte les États de la Blessure critique, sauf si le feu l’a causée' } }),
+    /** Opère d'abord les plaies qui attendent la Chirurgie. LDB 18 l.237 ; MyEdO/game#5215 */
+    chirurgie: z.literal(true).optional(),
+    /** Pose une prothèse, à laquelle il est rompu, au premier membre perdu qui en est privé. LDB 73 l.7-23 ; MyEdO/game#5215 */
+    prothese: z.literal(true).optional(),
+  }), { op: { label: "opération" }, chirurgie: { label: "chirurgie", hint: 'Opère d’abord les plaies qui attendent la Chirurgie' }, prothese: { label: "prothèse", hint: 'Pose une prothèse au premier membre perdu qui en est privé' }, sequelle: { label: "la seule séquelle" }, count: { label: "nombre de Blessures critiques" }, countParDR: { label: "nombre par DR" }, regeneration: { label: "régénération", hint: 'Rend les membres perdus et ôte les États de la Blessure critique, sauf si le feu l’a causée' } }),
   /** Ce qu'un Sort change à un ouvrage d'Artisanat en cours du porteur (`ouvrageAAmeliorer`), un ouvrage `sur` non magique ou
    *  magique, un Sort par ouvrage ; `rouvre` : un autre Sort s'y ajoute, à celui qui en a reçu un. HEPG 45 l.87-215 */
   ouvrageEnCours: marquerProduit(nommerChamps(z.strictObject({

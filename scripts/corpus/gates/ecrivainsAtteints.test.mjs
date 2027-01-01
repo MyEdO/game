@@ -387,6 +387,10 @@ const ATTENDU = {
     'scripts/guards/lib/superviserProcessus.mjs', 'scripts/test/verrou.mjs'],
 }
 
+// MyEdO/game#7875, ECRIT_LU (`scripts/gates/toutes.mjs`) : `films.mjs`, que `construire-une-page.mjs` lit, dépose les films d'une
+// page sous le `films/` de sa sortie `dist/<projet>/` (`ecritFerme`), que git ignore et qu'aucune gate ne lit.
+for (const attendus of Object.values(ATTENDU)) if (attendus.includes('scripts/web/construire-une-page.mjs')) attendus.push('scripts/web/films.mjs')
+
 for (const gate of GATES) ATTENDU[gate].push('scripts/guards/lib/controleEcritures.mjs')
 
 // #5544, ECRIT_LU (`ERE_HORS_ARBRE`, `scripts/gates/ecrit-lu.mjs`) : la porte d'une ère installe ses paquets sous

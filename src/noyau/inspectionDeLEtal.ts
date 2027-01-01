@@ -49,7 +49,7 @@ import { effetAgit } from '../engine/suspension';
 import { t, t as msg } from '../i18n';
 import { add as moneyAdd, fromBrass, toBrass, type Money } from '../engine/money';
 import { payFromGroup, partsDuGain, cotisationDeLaCompagnie, creditBourse, payerUnHerosDeLaCompagnie, refusDuMontant, type Cotisation } from './bourseFlow';
-import { refusDePrendreALHomme, tientSaBourse } from './lieutenants';
+import { refusDePrendreALHomme, tientSaBourse, estLeBienDeLHomme } from './lieutenants';
 import { piloteIAAgit } from './netOwnership';
 import { dayIndex, MINUTES_PER_DAY } from '../engine/clock';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -68,8 +68,7 @@ import type { BuiltCascadeStep } from './stepBrand';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { designeGaranti } from './ligneDeJet';
 import { ecrireActeur, porteurParId } from './monde/combatants';
-import { poserDansLeBrouillon } from './verdictsDInterlude/composition';
-import { commanderLaPiece, pieceEnCours } from './pieceAuComptoir';
+
 import { garanti } from '../lib/garanti';
 import type { CascadeRoll, CascadeStep } from './pendings/cascade';
 import type { ContrepartieDeMarchandage, OpposantDeMarchandage } from './pendings/test';
@@ -188,7 +187,7 @@ function inspecterDAbord(get: Get, set: Set, geste: 'vente' | 'troc'): boolean {
   return !!step;
 }
 
-/** Conclut la vente du panier (parité achat/`payerLesAchats`) : crédite le devis `devisDeVente` au porteur de chaque objet, ou en parts à la compagnie (`partsDuGain`) pour ce que porte un franc-tireur, et pour tout sous la règle `solde-des-hommes-de-main`, honore la négociation
+/** Conclut la vente du panier (parité achat/`payerLesAchats`) : crédite le devis `devisDeVente` au porteur de chaque objet, ou en parts à la compagnie (`partsDuGain`) pour ce que porte un franc-tireur, et pour tout sous la règle `solde-des-hommes-de-main`, hors le bien d'un homme de main (`estLeBienDeLHomme`), honore la négociation
  *  de vente, et compte à chaque porteur ce que son receleur a écoulé (`recelDuHeros`), à la compagnie ses exemplaires à cours (`Compagnie.ventes`). À l'étal d'une contrepartie (`contrepartieDeLEtal`), elle paie chaque gain de sa cotisation
  *  (`payerUnHerosDeLaCompagnie`), puis chaque instance vendue, seule, passe à son receveur (`patchDuTransfert`) ; sinon les
  *  objets sortent de leurs porteurs. MyEdO/game#7016 */
@@ -202,7 +201,8 @@ function vendreLeLot(get: Get, set: Set): void {
   const enCommun = regle('solde-des-hommes-de-main', cat);
   const unites = devis.unites.filter((u) => !u.refus);
   for (const l of [...vendues, ...unites]) {
-    const parts = enCommun || francTireur(l.hero, cat) ? partsDuGain(s, l.gain, cotisationDeLaCompagnie(s, m.compagnie, entiteDuMarchand(s, m)?.merchant?.portee)) : { [l.hero.id]: l.gain };
+    const enParts = francTireur(l.hero, cat) || (enCommun && !('it' in l && estLeBienDeLHomme(s, l.hero, l.it)));
+    const parts = enParts ? partsDuGain(s, l.gain, cotisationDeLaCompagnie(s, m.compagnie, entiteDuMarchand(s, m)?.merchant?.portee)) : { [l.hero.id]: l.gain };
     for (const [heroId, part] of Object.entries(parts)) if (toBrass(part) > 0) gainByHero[heroId] = moneyAdd(gainByHero[heroId] ?? fromBrass(0), part);
   }
   const source = { libelle: t('mf.vente') };
@@ -618,7 +618,6 @@ export function choixDuMarchand(get: Get, set: Set) {
     const b = m.troc ?? BROUILLON_DE_TROC_VIDE;
     return { troc: { ...b, ...patch(b) } };
   });
-  const pieceDe = (m: MerchantState) => garanti(pieceEnCours(get(), m, get().catalogue), m.entityId, 'pièce magique en cours').composition;
   return {
     marchand: {
       ajouterAuPanier: (id) => ajouterAuPanier(get, set, id),
@@ -651,14 +650,6 @@ export function choixDuMarchand(get: Get, set: Set) {
       },
       trocRecevoir: (id) => troc(() => ({ recu: id, quantite: 1 })),
       trocQuantite: (n) => troc(() => ({ quantite: n })),
-      pieceOuvrage: (id) => ecrire((m) => ({ piece: id === null ? undefined : poserDansLeBrouillon(pieceDe(m), 'ouvrage', id, get().catalogue) })),
-      pieceCapacite: (id) => ecrire((m) => {
-        const c = pieceDe(m);
-        return { piece: { ...c, atouts: c.atouts.includes(id) ? c.atouts.filter((x) => x !== id) : [...c.atouts, id] } };
-      }),
-      pieceSort: (id) => ecrire((m) => ({ piece: poserDansLeBrouillon(pieceDe(m), 'sort', id, get().catalogue) })),
-      pieceGroupe: (id) => ecrire((m) => ({ piece: poserDansLeBrouillon(pieceDe(m), 'groupe', id, get().catalogue) })),
-      commanderLaPiece: () => commanderLaPiece(get, set),
       troquer: () => { if (!inspecterDAbord(get, set, 'troc')) troquerLesObjets(get, set); },
     },
   } satisfies Partial<CorpsDesChoix>;

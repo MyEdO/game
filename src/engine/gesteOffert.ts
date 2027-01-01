@@ -13,6 +13,8 @@ import { memeSource } from './suspension';
 import type { IssueDeTest } from './issueDeTest';
 import { viseLeTest } from './talentsPossedes';
 import { getTestPolicy } from './testPolicy';
+import type { IconId } from '../data/schemas/icons';
+import { extendedTestStep } from './testEtendu';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { PassiveMod } from './ops/passifs';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -21,12 +23,12 @@ import { passifsAvecLesTraits, passiveMods } from './trauma';
 import { libelleDeLaCible } from '../data/schemas/catalogue/libelles';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { effectRef, sourceDuCodex, type ActiveEffect, type Combatant } from './types';
-import { extendedTestStep } from './testEtendu';
 
 /** Un geste porté : sa source (`ref`), l'id qui la désigne (`<catégorie>/<id>`), l'effet qui le porte et la minute de jeu où un
  *  geste résolu le laisse rejouer (`rouvre`) ; `de` : l'id de qui le lui offre par une zone ou une aura ;
+ *  `icon` : son dessin, s'il a le sien ; `ferme` : pourquoi il ne se joue pas là où se tient son porteur ;
  *  `coque` : la coque dont l'effet l'offre à son équipage, ou la Structure qui se répare (`gesteDeReparation`). VDM 39 l.150 ; MDG 11 l.31 ; AA 77 l.38-41 */
-export interface GesteOffertPorte { id: string; ref: CodexTarget; de?: string; effet: ActiveEffect & Required<Pick<ActiveEffect, 'gesteOffert'>>; rouvre?: number; coque?: Combatant }
+export interface GesteOffertPorte { id: string; ref: CodexTarget; de?: string; effet: ActiveEffect & Required<Pick<ActiveEffect, 'gesteOffert'>>; rouvre?: number; coque?: Combatant; icon?: IconId; ferme?: RaisonDuRefus }
 
 /** Le Flow `flow` d'un geste agit-il sur les cibles du Sort qui l'offre (`on: 'ciblesDuSort'`) ? LDB 49 l.43 */
 export const viseLesCiblesDuSort = (flow: Flow): boolean =>
@@ -129,7 +131,8 @@ export function consignerLeGesteGratuit(c: Pick<Combatant, 'activeEffects'>, ref
 export function refusDuGesteOffert(c: Combatant, portes: readonly GesteOffertPorte[], id: string | undefined, now: number, cat: Catalogue, round?: number): RaisonDuRefus | undefined {
   const porte = portes.find((r) => r.id === id);
   if (!porte) return { motif: 'effetSansGesteOffert' };
-  const { rouvre, effet: { gesteOffert: { flow, joueAuRound } } } = porte;
+  const { rouvre, ferme, effet: { gesteOffert: { flow, joueAuRound } } } = porte;
+  if (ferme) return ferme;
   if (rouvre !== undefined && rouvre > now) return { motif: 'gesteOffertFerme', rouvre };
   if (round !== undefined && joueAuRound === round) return { motif: 'gesteOffertJoue' };
   const interdit = flow.kind === 'test' && viseLeTest(TEST_DE_PRIERE, flow.test, cat) ? castBlockedBy(c, TEST_DE_PRIERE.skill.id, cat) : null;

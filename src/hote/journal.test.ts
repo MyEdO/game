@@ -10,6 +10,7 @@ import { rollMiscast, type TirageDeFiasco } from '../engine/miscast';
 import { tirerAuDe } from '../engine/miscast.testkit';
 import { critEntryCodexCategory, critTableRows, resolveCritique, type CritiqueDuCombattant } from '../engine/critical';
 import { critiqueDoc } from '../data/schemas/catalogue/criticals';
+import { documentDesOups } from '../data/schemas/catalogue/oups';
 import { garanti } from '../lib/garanti';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -627,4 +628,12 @@ describe('le journal rédige la Blessure critique d’un combattant (#4574)', ()
     const phrase: EntreeDuJournal = { sorte: 'critique', critique: 'Blessure critique (Corps) — Entaille.' };
     expect([rangee, phrase]).toHaveLength(2);
   });
+});
+
+it('une ligne tirée d’une table se lit sans son renvoi à une page du livre', () => {
+  const doc = documentDesOups(catalogueDuProcessus());
+  const renvoyee = garanti(doc.entries.find((r) => r.label.includes('(voir page')), 'oups', 'rangée qui renvoie à une page');
+  const lue = garanti(redigerLEntree(entreeDeDonnee({ category: 'oups', id: renvoyee.id })), renvoyee.id, 'texte');
+  expect(lue).not.toMatch(/voir page| {2}| \./);
+  expect(renvoyee.label.startsWith(lue.slice(0, 40))).toBe(true);
 });

@@ -297,7 +297,7 @@ describe('(iv) une chute de hauteur CONNUE ouvre AUSSI son dé (`chuteDe`)', () 
       party: [marin('blessé', { camp: 'groupe', wounds: { current: 190, max: 200 } } as Partial<Combatant>)],
     });
     runFlow(banc.getState, banc.setState, { kind: 'sequence', etapes: [
-      { kind: 'effet', effet: { type: 'fall', target: 'party', metres: 4 } },
+      { kind: 'effet', effet: { type: 'fall', target: 'groupe', metres: 4 } },
       { kind: 'effet', effet: { type: 'ops', on: 'groupe', ops: [{ op: 'heal', amount: 50 }] } },
     ] } as unknown as Flow);
     const st = banc.getState().pendingCascade!.participants[0];
@@ -328,7 +328,7 @@ describe('(v) ORDRE AUTHORÉ : ce qui suit une feuille à dé attend le dé, il 
 
   it('walker de SCÈNE (`runFlow`) : chute (−17) PUIS soin (+50, plafonné) → 200, jamais 183', () => {
     const flow = { kind: 'sequence', etapes: [
-      { kind: 'effet', effet: { type: 'fall', target: 'party', metres: 4 } },
+      { kind: 'effet', effet: { type: 'fall', target: 'groupe', metres: 4 } },
       { kind: 'effet', effet: { type: 'ops', on: 'groupe', ops: [{ op: 'heal', amount: 50 }] } },
     ] } as unknown as Flow;
     runFlow(banc.getState, banc.setState, flow);
@@ -364,7 +364,7 @@ describe('(v) ORDRE AUTHORÉ : ce qui suit une feuille à dé attend le dé, il 
   // aura produit, jamais sur celui d'avant le dé.
   it('walker de SCÈNE, nœud `if` : la branche attend le dé — 200, jamais 183', () => {
     const flow = { kind: 'sequence', etapes: [
-      { kind: 'effet', effet: { type: 'fall', target: 'party', metres: 4 } },
+      { kind: 'effet', effet: { type: 'fall', target: 'groupe', metres: 4 } },
       { kind: 'si', condition: { kind: 'always' }, alors: { kind: 'effet', effet: { type: 'ops', on: 'groupe', ops: [{ op: 'heal', amount: 50 }] } } },
     ] } as unknown as Flow;
     runFlow(banc.getState, banc.setState, flow);
@@ -377,7 +377,7 @@ describe('(v) ORDRE AUTHORÉ : ce qui suit une feuille à dé attend le dé, il 
 
   it('walker de SCÈNE, nœud `test` : la modale de jet ne s’ouvre qu’APRÈS le dé de chute', () => {
     const flow = { kind: 'sequence', etapes: [
-      { kind: 'effet', effet: { type: 'fall', target: 'party', metres: 4 } },
+      { kind: 'effet', effet: { type: 'fall', target: 'groupe', metres: 4 } },
       { kind: 'test', test: { skill: { id: 'escalade' }, difficulty: 'intermediaire' },
         reussite: { kind: 'sequence', etapes: [] }, echec: { kind: 'sequence', etapes: [] } },
     ] } as unknown as Flow;
@@ -537,7 +537,7 @@ describe('(x) CLÔTURE DU VERBE : ce que le site allait faire APRÈS son Flow at
   // son Flow.
   const marinBlesse = (id: string): Combatant =>
     marin(id, { camp: 'groupe', wounds: { current: 190, max: 200 } } as Partial<Combatant>);
-  const CHUTE: Flow = { kind: 'effet', effet: { type: 'fall', target: 'party', metres: 4 } } as unknown as Flow;
+  const CHUTE: Flow = { kind: 'effet', effet: { type: 'fall', target: 'groupe', metres: 4 } } as unknown as Flow;
   const DIT = (desc: string): Flow => ({ kind: 'effet', effet: { type: 'journal', desc } } as unknown as Flow);
   const dialogueDUnSaut = (): Dialogue => ({
     id: 'd-saut', start: { id: 'n1' },

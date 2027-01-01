@@ -51,7 +51,7 @@ const CARRIERE = poserLaCarriereDeTest('poste', [1, 2, 3, 4].map((standing) => (
 /** Les cœurs, chacun au Niveau de la carrière qui oblige aux devoirs du rang à l'interlude : 4e, les deux meilleurs
  *  Niveaux (LDB 23 l.33) ; 5e, le dernier (CRB 048 l.19). */
 const COEURS = [
-  { coeur: '4e', niveau: 3, progression: undefined },
+  { coeur: '4e', niveau: 4, progression: undefined },
   { coeur: '5e', niveau: 4, progression: '5e' },
 ] as const;
 type Coeur = (typeof COEURS)[number];

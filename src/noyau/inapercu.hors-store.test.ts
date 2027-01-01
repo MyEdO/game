@@ -1,5 +1,6 @@
 /** L'inaperçu en jeu : visé, vu, frappant, repéré (ops `inapercu`, `percer`, `revele`). LDB 46 l.124 ; LDB 48 l.623-635 ;
  *  VDM 27 l.185 ; VDM 75 l.447 */
+import { MINUTES_PER_DAY } from '../engine/clock';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { combattantsTries, plateauEnVue } from '../hote/figurinesEnVue';
 import { ordreEnVue } from '../hote/projection';
@@ -219,6 +220,14 @@ describe('le coup de l’invisible, et son repérage', () => {
     const etape = s().pendingCascade?.participants.find((p) => p.kind === 'reperage');
     expect(etape).toMatchObject({ actorId: 'h1', difficulty: 'complexe', teste: { characteristic: 'intelligence' }, result: null });
     expect(JSON.stringify(etape?.label)).not.toContain(lu(e1).label);
+  });
+  it.each([[1, true], [100, false]])('dans un jeu qui le joue d’office, le sien se jette sans fenêtre et se lit au journal (%i, MyEdO/game#7875)', (de, vu) => {
+    banc.setState({ reglageDuTour: { duree: MINUTES_PER_DAY, rencontre: 'rencontre', rencontres: 'jouees', reperageDOffice: true } });
+    poserSur(e1, INVISIBLE);
+    auTourDe('h1', e1, 1, de);
+    expect(s().pendingCascade).toBeNull();
+    expect(apercoit(lu('h1'), lu(e1), s().catalogue)).toBe(vu);
+    expect(s().battle!.log.flatMap(({ entree: e, actorId }) => (e.sorte === 'jet' && actorId === 'h1' ? [e.reussi] : []))).toEqual([vu]);
   });
   it('l’op `inapercu` offre son propre Test, contre le DR d’Incantation', () => {
     const cache = (dr: number) => {

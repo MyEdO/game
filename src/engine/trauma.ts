@@ -329,6 +329,10 @@ export function removeSurgicalTrauma(c: Combatant, uid: string, cat: Catalogue =
   return [entreeDeGuerison(c, t), ...(t.critiqueId ? solderLesCritiques(c, cat) : [])];
 }
 
+/** La prothèse du premier membre perdu de `c` qu'il ne porte pas ; `undefined` : aucun n'en attend. LDB 73 l.7-23 */
+export const protheseAPoser = (c: Combatant): string | undefined =>
+  (c.traumas ?? []).find((t) => t.prosthesis?.length && !t.prosthesis.some((p) => c.items?.some((i) => i.trappingId === p.id && i.equipped)))?.prosthesis![0].id;
+
 /** Le personnage a-t-il un trauma que la Compétence Guérison peut encore traiter ?
  *  Déchirure ou fracture dans sa fenêtre de pose (l.202), dont le jet unique (l.220) n'a pas été employé. */
 export function hasTreatableTrauma(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {

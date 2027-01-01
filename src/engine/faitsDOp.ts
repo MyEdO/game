@@ -45,6 +45,7 @@ import { acquisAPerdre, acquisDesigne, desDesAcquis } from './acquisPerdus';
 import { tablesDuTirage } from './traitOctroye';
 import { tirerLeSort } from './lecture';
 import { tableDeMutationTiree, tablesDeCiblesDe } from './corruption';
+import { tableDeLaPlaie } from './regeneration';
 import { mutationById, mutationTablePlayerLabel, tirerLaMutation } from '../data/schemas/catalogue/mutations';
 import { garanti } from '../lib/garanti';
 import { deitySkills, priestCult } from './canauxDeMagie';
@@ -429,7 +430,7 @@ const DES_DUNE_OP: { [K in keyof ChampsDOp]: (o: Extract<GameOp, { op: K }>, tar
   abregerLaFracture: (o, _target, ctx): DeDeclare<ChampsDOp['abregerLaFracture']>[] =>
     [{ champ: 'jours', spec: { ...o.dice, n: o.dice.n + slBonus(ctx, o.diceParDR) }, libelle: t('op.fractureAbregee.de'), unite: 'jours' }],
   // LRCC 23 l.301
-  cureCriticalWound: (o, target): DeDeclare<ChampsDOp['cureCriticalWound']>[] => (o.sequelle || o.regeneration ? [] : target.caracteristiquesPerdues ?? []).flatMap(({ characteristic, regain }, rang) => (regain.soinDeCritique
+  cureCriticalWound: (o, target): DeDeclare<ChampsDOp['cureCriticalWound']>[] => (o.sequelle || o.regeneration || o.count === 0 ? [] : target.caracteristiquesPerdues ?? []).flatMap(({ characteristic, regain }, rang) => (regain.soinDeCritique
     ? [{ champ: `regain.${rang}` as const, spec: regain.soinDeCritique, libelle: t('op.regainDeCaracteristique.de', { car: CHAR_LABELS[characteristic] }) }] : [])),
   // LDB 18 l.200
   fracturer: (o, target, ctx): DeDeclare<ChampsDOp['fracturer']>[] => {
@@ -521,9 +522,10 @@ const DES_DUNE_OP: { [K in keyof ChampsDOp]: (o: Extract<GameOp, { op: K }>, tar
   },
   // EDOC 103 l.15 ; EDOC 084 l.166, l.183 ; LDB 19 l.76-81
   rollMutation: (o, target, ctx, _avant, rang) => {
+    if (o.parmi) return [];
     const cat = catalogueDu(ctx);
     const des: DeDeclare[] = [];
-    const nommee = tableDeMutationTiree(target, o.table?.id, (table, spec) => {
+    const nommee = tableDeMutationTiree(target, tableDeLaPlaie(target, o), (table, spec) => {
       des.push({ champ: table, spec, libelle: t('step.dissolution'), table: { tableId: table, mod: 0, enjeu: combatStakeRef('mutation-nature', undefined, cat) } });
       return ctx.des?.get(cleDeDe(rang, table));
     }, cat);

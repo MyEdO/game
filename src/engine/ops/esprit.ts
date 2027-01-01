@@ -14,13 +14,14 @@ import { garanti } from '../../lib/garanti';
 import { dernierIndex, grantPsychTrait, memeTraitPsy, remplacerParLeTraitPsy } from '../grantedTraits';
 import { nomDeSource} from '../faits';
 import { slBonus } from '../formule';
+import { tableDeLaPlaie } from '../regeneration';
 import { recoitLaCorruption, tableDeMutationTiree, tablesDeCiblesDe } from '../corruption';
 import { MINUTES_PER_DAY, dayIndex } from '../clock';
 import { deitySkills, priestCult } from '../canauxDeMagie';
 import { refLabel as libelleDeRef } from '../../data/schemas/catalogue/libelles';
 import { applyExposureFailure, exposureFailureRank, retirerUnEchecDExposition } from '../exposure';
 import { ciblesTombees, desDeclaresDe } from '../faitsDOp';
-import { tirerLaMutation } from '../../data/schemas/catalogue/mutations';
+import { mutationById, tirerLaMutation } from '../../data/schemas/catalogue/mutations';
 import { attacherLaMutation } from '../items/usure';
 import { bandeDe, campOf } from '../relations';
 import { maxEncumbrance } from '../items/charge';
@@ -240,12 +241,17 @@ export const OPS_DE_L_ESPRIT = {
     for (const p of actives) emettre(target, { genre: 'psychologie', ...sur(target), id: p.type, valeur: -1 });
   },
   rollMutation: (o, { target, ctx, cat, sortie, dureeDuFait, lecteurDe }, rang) => {
+    if (o.parmi) {
+      if (ctx.onMutationAuChoix) return ctx.onMutationAuChoix(target, o.parmi);
+      attacherLaMutation(target, garanti(mutationById(o.parmi[0], cat), o.parmi[0], 'mutation au choix'), [], sortie, cat);
+      return;
+    }
     // EDOC 103 l.15 ; durée du ctx par défaut : l'ActiveEffect porteur la détache à l'expiration ;
     // permanente (`duration:'permanent'` ou ctx sans durée) : aucun porteur, hors `tantQuePsych`, que la rencontre n'outrepasse pas.
     const borne = o.tantQuePsych && { tantQuePsych: o.tantQuePsych.id, finDeRencontre: true as const };
     const dur = o.duration === 'permanent' || borne ? { scale: 'permanent' as const } : durationFromCtx(ctx);
     const lire = (champ: string): number => lecteurDe(rang, desDeclaresDe(o, target, ctx))(champ);
-    const table = garanti(tableDeMutationTiree(target, o.table?.id, lire, cat), o.op, 'table de la mutation');
+    const table = garanti(tableDeMutationTiree(target, tableDeLaPlaie(target, o), lire, cat), o.op, 'table de la mutation');
     const tiree = garanti(tirerLaMutation(table, lire, cat), table, 'mutation tirée');
     const m = attacherLaMutation(target, { ...tiree, ...(o.horsCompte && { horsCompte: o.horsCompte }) }, ciblesTombees(tablesDeCiblesDe(tiree), lire, cat), sortie, cat,
       dur.scale === 'permanent' ? undefined : dureeDuFait(dur).duree);

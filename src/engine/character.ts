@@ -33,7 +33,7 @@ import { resoudreLesDotations } from './items/dotations';
 import { attachMutation, tablesDeCiblesDe } from './corruption';
 import { doterLePorteur } from './bourse';
 import { groupsFor } from './groups';
-import { leDieuReprouveLePort } from './magic';
+import { poserLesSetsPermis } from './magic';
 import { choixDeSorts, sortsRetenus } from './sortsDuPnj';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { PriseDOption } from './optionsDeCreation';
@@ -759,8 +759,8 @@ function batirLeHeros(opts: ChoixDuHeros, source: SourceDeChoix | undefined, cat
 
   // LDB 10 l.711 ; ADE3 53 l.13 ; LRCC 23 l.37
   const sortsChoisis = opts.sortsChoisis ?? [];
-  const ouverts = choixDeSorts(heroSoFar, [], cat).flatMap((l) => l.offerts);
-  const horsListes = sortsChoisis.filter((id) => !ouverts.includes(id));
+  const listes = choixDeSorts(heroSoFar, [], cat);
+  const horsListes = sortsChoisis.filter((id) => { const sort = entreeDe('spells', id, cat); return !sort || !listes.some((l) => l.admet(sort)); });
   if (horsListes.length) throw new Error(`Sorts choisis « ${horsListes.join(', ')} » : hors des listes que les Talents du héros ouvrent (LDB 10 l.711 ; LRCC 23 l.37).`);
 
   // 5) Possessions de Classe et de carrière (LDB 06 l.236, l.256), nées à la Taille du héros (ADE II 12 l.106 ; #4091).
@@ -918,10 +918,7 @@ export function assemblerLeHeros(r: HerosResolu, cat: Catalogue = catalogueDuPro
     for (const domaine of sous.length ? sous : [undefined]) retenirLeSort(hero, sort, domaine, cat);
   }
 
-  // LDB 40 l.25-31
-  const permis: Combatant = { ...hero, items: hero.items?.filter((i) => !leDieuReprouveLePort(hero, i, cat)) };
-  ensureDefaultLoadout(permis, cat);
-  Object.assign(hero, { loadouts: permis.loadouts, activeLoadoutId: permis.activeLoadoutId });
+  poserLesSetsPermis(hero, ensureDefaultLoadout, cat);
   recomputeLoadout(hero, cat); // dérive weapons/armure/encombrement
   // LDB 85 l.245 ; #6003
   const idDeMutation = mutationsAtSpawn(variante, cat)[0]?.mutationId;

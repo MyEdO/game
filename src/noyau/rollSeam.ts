@@ -60,7 +60,7 @@ import { testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { catalogueDu } from '../engine/catalogueDu';
 import { t } from '../i18n';
 import { cibleDe, cibleMesuree, type CeQueTeste } from '../engine/tests';
-import type { DiceSpec, FacesDeNaissance } from '../engine/dice';
+import type { DiceSpec } from '../engine/dice';
 import { hashSeed, makeRNG, plageNaturelle, roll, type FluxDeDes, type SourceDeDes } from '../engine/dice';
 import { cleDeDe, type DemandeDe } from '../engine/faitsDOp';
 import { battleRng } from './battleRng';
@@ -744,13 +744,6 @@ export function sourceAuxFaces(faces: ReadonlyMap<string, number>): { des: Sourc
     return tombe ? face : jet.graine;
   });
   return { des, jets: () => [...demandes.values()] };
-}
-
-/** Les faces moyennes des dés que `naitre` demande à la source qu'il reçoit : la fiche d'un PNJ avant ses dés, sans sa chance. MyEdO/game#7875 */
-export function facesMoyennes(naitre: (des: SourceDeDes) => void): FacesDeNaissance {
-  const { des, jets } = sourceAuxFaces(new Map());
-  naitre(des);
-  return Object.fromEntries(jets().map(({ cle, spec: { n, sides } }) => [cle, Math.round((n * (sides + 1)) / 2)]));
 }
 
 /** La source `des` où l'individu d'id `id` garde les dés de l'identité `identite` : chaque clé qui nomme l'un se lit sous

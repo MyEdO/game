@@ -6,7 +6,7 @@ import { estObjet } from '../../../../lib/objet.mjs';
 import { effetDurableSchema, familleDEnginSchema, tablesDeCiblesSchema, chaosAlignSchema, issueDuTestSchema, enumNomme } from '../valeurs/enums';
 import type { TableDeCibles } from '../valeurs/enums';
 import { armourBypassCategorieSchema, matiereDObjetSchema, matiereViseeSchema } from '../valeurs/armure';
-import { objetDonneSchema } from '../valeurs/objets';
+import { objetDonneSchema, unitesSchema } from '../valeurs/objets';
 import { sexeSchema } from '../valeurs/apparence';
 import { charKeySchema } from '../valeurs/profil';
 import { momentDeLUsageSchema } from '../valeurs/carriere';
@@ -855,10 +855,8 @@ export const montantSansTirageSchema = nommerChamps(z.strictObject({ brass: form
  *  de toute la compagnie (`resoudreLePrix`). MyEdO/game#5468 */
 export const payeurSchema = enumNomme({ groupe: 'Groupe', heros: 'Héros', compagnie: 'Compagnie' });
 
-/** Un nombre d'unités d'un objet, que chaque champ borne à son sens. */
-export const nombreDUnitesSchema = z.number().int();
 /** `count` unités du trapping `objet`. */
-export const objetEnNombreSchema = nommerChamps(z.strictObject({ objet: objetDonneSchema, count: nombreDUnitesSchema.min(1) }), { objet: { label: 'objet' }, count: { label: 'nombre' } });
+export const objetEnNombreSchema = nommerChamps(z.strictObject({ objet: objetDonneSchema, count: unitesSchema }), { objet: { label: 'objet' }, count: { label: 'nombre' } });
 /** L'Encombrement que perd ou brûle un Round. */
 export const encParRoundSchema = z.number().int().min(1);
 /** `enc` points d'Encombrement de la marchandise `cargo`. */

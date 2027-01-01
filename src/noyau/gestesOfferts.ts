@@ -49,7 +49,7 @@ import { passageARamper } from './monde/passages';
 import { desengagementSansAction, refusDEsquiveDeDesengagement } from './combat/desengagement';
 import { adversairesEngages } from './combat/surnombre';
 import { plateauAQuitter, refusDeQuitterLeCombat } from './combat/sortieDuCombat';
-import { isFrenzied, isFrenzyCapable } from '../engine/psychology';
+import { isFrenzied } from '../engine/psychology';
 import { isVehicle} from '../engine/coque';
 import { peutAvancerLOuvrage } from './reparationEnRoute';
 import { gestesDExtinction } from '../engine/feuDeCoque';
@@ -61,13 +61,12 @@ import { casqueAVisiere } from '../engine/items/mecanisme';
 import { isUnarmed } from '../engine/items/arme';
 import { mannedPosteWeapon } from '../engine/items/postes';
 import { canPushback } from '../engine/qualities/dispatch';
-import { armeLeModeDeTouche, hasBattement, hasDesarmer, sourceDeLaCapacite } from '../engine/combatFeatures/dispatch';
 import { consommableDe, usageDeLObjet } from '../engine/consumables';
 import { refusDeLaRecuperation } from './combat/recover';
 import { refusDuGesteOffert } from '../engine/gesteOffert';
 import { subitLIvresse } from '../engine/passifsDIvresse';
 import { refusDeConsommer } from './verdictDeConsommation';
-import { adversairesADesarmer, battementFoes, distraireFoes, meilleurTestDuDistraire, alliesDuRang } from './battement';
+import { adversairesADesarmer, battementFoes, distraireFoes, alliesDuRang } from './battement';
 import { availableAttacks, refusDeLaManoeuvre } from './effetsDeManoeuvre';
 import { peutTenter, possesses, refusPersonneNePeutTenter } from '../engine/skills';
 import { canAidTeam } from './monde/commandTeam';
@@ -128,6 +127,7 @@ import {
 } from './influenceAuCombat';
 import { refusDeChangerDeVol } from './combat/vol';
 import { secoursALaCoque } from './combat/secoursALaCoque';
+import { aLeSavoir } from './gestesDeTalent';
 
 export type ActionDef = EntreeDuDataset<'actions'>;
 export type ManeuverDef = EntreeDuDataset<'maneuvers'>;
@@ -520,20 +520,20 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
       ? ok : no({ motif: 'noPushbackWeapon' });
   },
   /** CRB 021 l.63 */
-  'battement-de-lame-connu': (ctx) => (armeLeModeDeTouche(ctx.active, 'battement', catalogueDu(ctx)) ? ok : no({ motif: 'noBattement' })),
+  'battement-de-lame-connu': (ctx) => (aLeSavoir('battement-de-lame-connu', ctx.active, catalogueDu(ctx)) ? ok : no({ motif: 'noBattement' })),
   /** Un adversaire Engagé qui n'est pas de Taille supérieure. CRB 021 l.63 ; CRB 115 l.204-215 */
   'adversaire-a-battre': (ctx) =>
     (engagesDe(ctx.active, ctx.battle.combatants, catalogueDu(ctx)).some((f) => sizeGap(f.size, ctx.active.size, catalogueDu(ctx)) <= 0) ? ok : no({ motif: 'adversairesPlusGrands' })),
   /** CRB 021 l.195 */
-  'desarmement-connu': (ctx) => (armeLeModeDeTouche(ctx.active, 'desarmement', catalogueDu(ctx)) ? ok : no({ motif: 'noDesarmement' })),
+  'desarmement-connu': (ctx) => (aLeSavoir('desarmement-connu', ctx.active, catalogueDu(ctx)) ? ok : no({ motif: 'noDesarmement' })),
   /** CRB 021 l.191 */
-  'coup-bas-connu': (ctx) => (armeLeModeDeTouche(ctx.active, 'coupBas', catalogueDu(ctx)) ? ok : no({ motif: 'noCoupBas' })),
+  'coup-bas-connu': (ctx) => (aLeSavoir('coup-bas-connu', ctx.active, catalogueDu(ctx)) ? ok : no({ motif: 'noCoupBas' })),
   /** Les Mains nues sont l'arme de sa main principale. CRB 021 l.191 */
   'a-mains-nues': (ctx) => (isUnarmed(armeDeMainPrincipale(ctx.active, catalogueDu(ctx))) ? ok : no({ motif: 'pasAMainsNues' })),
-  'renversement-connu': (ctx) => (sourceDeLaCapacite(ctx.active, 'stealAdvantage', catalogueDu(ctx)) || sourceDeLaCapacite(ctx.active, 'stealOne', catalogueDu(ctx)) ? ok : no({ motif: 'noRenversement' })),
+  'renversement-connu': (ctx) => (aLeSavoir('renversement-connu', ctx.active, catalogueDu(ctx)) ? ok : no({ motif: 'noRenversement' })),
   'adversaire-a-renverser': (ctx) => (aUnAdversaireARenverser(ctx.battle, ctx.active, catalogueDu(ctx)) ? ok : no({ motif: 'aucunAvantageAPrendre' })),
   /** LDB 10 l.306 */
-  'desarmer-connu': (ctx) => (hasDesarmer(ctx.active, catalogueDu(ctx)) ? ok : no({ motif: 'noDesarmement' })),
+  'desarmer-connu': (ctx) => (aLeSavoir('desarmer-connu', ctx.active, catalogueDu(ctx)) ? ok : no({ motif: 'noDesarmement' })),
   /** Un adversaire à désarmer (`adversairesADesarmer`). LDB 10 l.306 ; CRB 021 l.195 ; CRB 115 l.204-215 */
   'adversaire-a-desarmer': (ctx) => adversairesADesarmer(ctx.active, ctx.battle.combatants, objetDuNarratif(ctx.campaignNarratif, catalogueDu(ctx)), catalogueDu(ctx))
     .some((f) => !ctx.args?.targetId || f.id === ctx.args.targetId) ? ok : no({ motif: 'aucuneArmeADesarmer' }),
@@ -572,9 +572,9 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
   'animal-a-influencer': (ctx) => animauxAInfluencer(ctx.battle, ctx.scene, voileDuContexte(ctx), ctx.active, catalogueDu(ctx))
     .some((f) => !ctx.args?.targetId || f.id === ctx.args.targetId) ? ok : no({ motif: 'noEmpriseTarget' }),
   engage: (ctx) => (adversairesEngages(ctx, catalogueDu(ctx)).length ? ok : no({ motif: 'notEngaged' })),
-  'battement-connu': (ctx) => (hasBattement(ctx.active, catalogueDu(ctx)) ? ok : no({ motif: 'noBattement' })),
-  'distraire-connu': (ctx) => (meilleurTestDuDistraire(ctx.active, catalogueDu(ctx)) ? ok : no({ motif: 'noDistraire' })),
-  'frenesie-possible': (ctx) => (isFrenzyCapable(ctx.active, catalogueDu(ctx)) && !isFrenzied(ctx.active) ? ok : no({ motif: 'noFrenzy' })),
+  'battement-connu': (ctx) => (aLeSavoir('battement-connu', ctx.active, catalogueDu(ctx)) ? ok : no({ motif: 'noBattement' })),
+  'distraire-connu': (ctx) => (aLeSavoir('distraire-connu', ctx.active, catalogueDu(ctx)) ? ok : no({ motif: 'noDistraire' })),
+  'frenesie-possible': (ctx) => (aLeSavoir('frenesie-possible', ctx.active, catalogueDu(ctx)) && !isFrenzied(ctx.active) ? ok : no({ motif: 'noFrenzy' })),
   'equipe-a-aider': (ctx) => (canAidTeam(ctx.scene, ctx.active, ctx.battle.combatants, catalogueDu(ctx)) ? ok : no({ motif: 'noTeamToAid' })),
   /** À descendre : en selle, ou à bord d'un véhicule sans ponts (`corpsQuiPorte`), hors d'une station `posee`. */
   monte: (ctx) => (corpsQuiPorte(ctx.battle.combatants, ctx.active) !== ctx.active && !stationTenue(ctx.battle.combatants, ctx.active, catalogueDu(ctx))?.posee ? ok : no({ motif: 'notMounted' })),

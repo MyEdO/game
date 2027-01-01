@@ -134,7 +134,7 @@ export const SECTIONS_DU_STATBLOC = {
 } as const;
 
 /** L'id d'un Talent de la fiche par son id et sa Spécialisation (`refKey`). */
-const idDuTalent = (r: { id: string; spec?: string }) => `talent/${refKey(r.id, r.spec)}`;
+export const idDuTalent = (r: { id: string; spec?: string }) => `talent/${refKey(r.id, r.spec)}`;
 /** Les Talents de `f` sous le catalogue `cat`, chacun en puce (`terme`, `idDuTalent`) et son nombre. */
 export const talentsDeLaFiche = (f: FicheDuPorteur, cat: Catalogue): Puce[] => f.talents.map((x) => terme(puce(idDuTalent(x), x.libelle, nombre(x.fois)), x, cat));
 
@@ -146,12 +146,13 @@ function attaquesParValeur(f: FicheDuPorteur, cat: Catalogue): Entite[] {
   return pageDesAttaques({ ...f, armes }, cat, (p) => p).elements.flatMap((a, i) => (a.type === 'entite' ? [{ ...a, elements: [terme(puce('arme', a.nom, null), armes[i], cat), ...a.elements] }] : []));
 }
 
-/** La fiche de `f` hors de l'écran de la fiche, sous le catalogue `cat` : son profil (`profilDeLaFiche`), chacune de ses Attaques, la meilleure d'abord (`attaquesParValeur`), ses Compétences par nom, ses Talents puis ses Traits ; chaque terme montre au survol ce qu'en dit le livre (`terme`). */
+/** La fiche de `f` hors de l'écran de la fiche, sous le catalogue `cat` : son profil (`profilDeLaFiche`), chacune de ses Attaques, la meilleure d'abord (`attaquesParValeur`), ses Compétences par nom, ses Talents, ses Mutations puis ses Traits ; chaque terme montre au survol ce qu'en dit le livre (`terme`). */
 export const ficheEnBref = (f: FicheDuPorteur, cat: Catalogue): Element[] => [
   ...profilDeLaFiche(f, cat),
   ...attaquesParValeur(f, cat),
   ...[...f.competences].sort((a, b) => parLibelle(a.libelle, b.libelle)).map((x, i) => terme(puce(`competence/${i}`, x.libelle, String(x.valeur)), x, cat)),
   ...talentsDeLaFiche(f, cat),
+  ...f.mutations.map((x, i) => terme(puce(`mutation/${i}`, x.libelle, null), x, cat)),
   ...f.traits.map((x, i) => terme(puce(`trait/${i}`, x.libelle, null), x, cat)),
   ...[...f.sorts, ...f.prieres].map((x, i) => terme(puce(`sort/${i}`, x.libelle, null), x, cat)),
 ];

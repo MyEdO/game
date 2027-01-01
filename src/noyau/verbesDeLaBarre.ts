@@ -424,7 +424,7 @@ function refusDeDesignation(def: ActionDef, lecture: LectureDuVerbe, ctx: Action
   if ((lecture.requis ?? []).some((cle) => args[cle] === undefined)) return { motif: 'sansCandidat' };
   const selecteur = def.candidates ? ACTION_CANDIDATES[def.candidates] : undefined;
   const porteur = def.candidates ? ACTION_PORTEURS[def.candidates] : undefined;
-  const candidats = selecteur ? selecteur(ctx) : [];
+  const candidats = selecteur ? selecteur({ ...ctx, def }) : [];
   const porteurs = porteur ? candidats.flatMap((c) => { const p = porteur(c, cat); return p ? [p] : []; }) : [];
   if (selecteur && !(porteur ? porteurs : candidats).length) return { motif: 'sansCandidat' };
   if (porteur && !porteurs.some((p) => designe(p.args, args))) return { motif: 'sansCandidatDuContexte' };
@@ -566,7 +566,7 @@ export function offresDeLActif(ctx: ActionSelectorCtx): Offre[] {
     const cost = actionCostLabel(economie), auSaut = (acte: string) => ditAvecSonSaut(acte, { ...contexte, args }, def);
     return {
       actionId: def.id, def, label: def.label, ...(p ? { porteurId: p.porteurId, candidat: p.label && auSaut(p.label) } : {}),
-      icon: def.icon, economie, cost: cost !== null && !p?.label ? auSaut(cost) : cost, args, gate: actionGate(def.id, { ...contexte, args }), geste: gesteSurLActif(etat, ctx.active, def, args),
+      icon: p?.icon ?? def.icon, economie, cost: cost !== null && !p?.label ? auSaut(cost) : cost, args, gate: actionGate(def.id, { ...contexte, args }), geste: gesteSurLActif(etat, ctx.active, def, args),
     };
   };
   return collectionDuCatalogue('actions', cat).flatMap((def): Offre[] => {
@@ -574,7 +574,7 @@ export function offresDeLActif(ctx: ActionSelectorCtx): Offre[] {
     if (!pertinente(def, contexte)) return [];
     const selecteur = def.candidates ? ACTION_CANDIDATES[def.candidates] : undefined;
     if (!selecteur) return [offre(def, {})];
-    const candidats = selecteur(contexte);
+    const candidats = selecteur({ ...contexte, def });
     const porteur = ACTION_PORTEURS[def.candidates!];
     if (!porteur) return candidats.length ? [offre(def, {})] : [];
     return candidats.flatMap((c) => {

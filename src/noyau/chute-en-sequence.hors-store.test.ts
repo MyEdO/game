@@ -55,7 +55,7 @@ describe('(xi) SÉQUENCE de cascade : un dé ouvert par un applier s’INSÈRE, 
 
   it('le péril suivant joue APRÈS le dé de chute du précédent (ordre authoré)', () => {
     monte([
-      { label: 'Éboulement', chance: 100, effects: [{ type: 'fall', target: 'party', metres: 4 }] },
+      { label: 'Éboulement', chance: 100, effects: [{ type: 'fall', target: 'groupe', metres: 4 }] },
       { label: 'Trouvaille', chance: 100, effects: [{ type: 'journal', desc: 'PERIL-2' }] },
     ], cleDeFixture('terre'));
     expect(draineCascade(banc.getState)).toEqual(['perilDeScene', 'chuteDe', 'perilDeScene']);
@@ -74,7 +74,7 @@ describe('(xi) SÉQUENCE de cascade : un dé ouvert par un applier s’INSÈRE, 
     // rien. L'insertion passe donc par le tableau que `commitStep` REND, seul chemin que les trois
     // pilotes partagent.
     monte([
-      { label: 'Éboulement', chance: 100, effects: [{ type: 'fall', target: 'party', metres: 4 }] },
+      { label: 'Éboulement', chance: 100, effects: [{ type: 'fall', target: 'groupe', metres: 4 }] },
       { label: 'Trouvaille', chance: 100, effects: [{ type: 'journal', desc: 'PERIL-2' }] },
     ], cleDeFixture('terre'));
     banc.getState().jetLancer('cascade');
@@ -92,7 +92,7 @@ describe('(xi) SÉQUENCE de cascade : un dé ouvert par un applier s’INSÈRE, 
     // devant le dé, et le dé restait pendant. La fenêtre reconnaît ce tableau par le `purpose` du pilote.
     seedBattleRng(3);
     const r = route([
-      { label: 'Éboulement', chance: 100, effects: [{ type: 'fall', target: 'party', metres: 4 }] },
+      { label: 'Éboulement', chance: 100, effects: [{ type: 'fall', target: 'groupe', metres: 4 }] },
       { label: 'Trouvaille', chance: 100, effects: [{ type: 'journal', desc: 'PERIL-2' }] },
     ]);
     banc.setState({
@@ -117,8 +117,8 @@ describe('(xi) SÉQUENCE de cascade : un dé ouvert par un applier s’INSÈRE, 
     // alors l'ancre (`purpose` inconnu hors du slot) et la poussée repartait à l'état du jeu, que le `set`
     // final de « Tout résoudre » écrase : même donnée, deux verdicts (pv 190 contre 165).
     const deuxChutes = [{ label: 'Éboulement', chance: 100, effects: [
-      { type: 'fall', target: 'party', metres: 4 },
-      { type: 'fall', target: 'party', metres: 6 },
+      { type: 'fall', target: 'groupe', metres: 4 },
+      { type: 'fall', target: 'groupe', metres: 6 },
       { type: 'journal', desc: 'FIN-DU-LOT' },
     ] }];
     const etatFinal = (): { pv: number; fin: string | undefined } => ({
@@ -158,7 +158,7 @@ describe('(xi) SÉQUENCE de cascade : un dé ouvert par un applier s’INSÈRE, 
     // couture de continuation lève au visage du joueur.
     monte([
       { label: 'Abordage', chance: 100, effects: [
-        { type: 'fall', target: 'party', metres: 4 },
+        { type: 'fall', target: 'groupe', metres: 4 },
         { type: 'transition', scene: { id: 'ailleurs' } },
       ] },
       { label: 'Jamais joué', chance: 100, effects: [{ type: 'journal', desc: 'PERIL-APRES-ARRET' }] },
@@ -181,7 +181,7 @@ describe('(xi) SÉQUENCE de cascade : un dé ouvert par un applier s’INSÈRE, 
     // au mauvais porteur. Le compteur (`PendingCascade.seq`) ne descend jamais.
     monte([
       { label: 'Abordage', chance: 100, effects: [
-        { type: 'fall', target: 'party', metres: 4 },
+        { type: 'fall', target: 'groupe', metres: 4 },
         { type: 'transition', scene: { id: 'ailleurs' } },
       ] },
       { label: 'Jamais joué', chance: 100, effects: [{ type: 'journal', desc: 'PERIL-APRES-ARRET' }] },
@@ -203,7 +203,7 @@ describe('(xi) SÉQUENCE de cascade : un dé ouvert par un applier s’INSÈRE, 
     // doit pas couper l'étape que l'application a glissée derrière elle — ce serait un dé en silence.
     monte([
       { label: 'Abordage', chance: 100, effects: [
-        { type: 'fall', target: 'party', metres: 4 },
+        { type: 'fall', target: 'groupe', metres: 4 },
         { type: 'transition', scene: { id: 'ailleurs' } },
       ] },
       { label: 'Jamais joué', chance: 100, effects: [{ type: 'journal', desc: 'PERIL-APRES-ARRET' }] },

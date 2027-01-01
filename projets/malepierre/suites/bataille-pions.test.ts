@@ -3,7 +3,10 @@
  *  dessiné selon son état. */
 import { describe, expect, it } from 'vitest';
 import { poserLePas } from '../../../hotes/pions/animationDuCoup';
+import { fermerLeCombat, ouvrirLeCombat } from '../../../hotes/pions/ecranDeCombat';
 import { gisant } from '../../../hotes/pions/pionCouche';
+import { poserLEcranDeJsdom } from '../../../hotes/pions/ecranDeJsdom.testkit';
+import { VIE_DE_LA_PAGE } from '../../../hotes/pions/page';
 import { livrerBataille } from '../bataille';
 import { sousLaCadence } from '../../../src/hote/cadence.testkit';
 import { deuxBandes } from './bandes.testkit';
@@ -11,6 +14,7 @@ import { pionsDu } from '../../../hotes/pions/mesuresDesPions';
 
 describe('la bataille des ruines posée pas à pas sur le plateau des pions', () => {
   sousLaCadence('auto');
+  poserLEcranDeJsdom();
 
   it('chaque pas montre exactement ses pions ; au dernier, chaque vaincu est dessiné gisant ou sorti selon son état', () => {
     const { o, adversaire } = deuxBandes(1, [3, 3]);
@@ -34,5 +38,15 @@ describe('la bataille des ruines posée pas à pas sur le plateau des pions', ()
       expect(c.horsCombat || gisant(c), `${c.id} reste dans la rencontre`).toBe(true);
       expect([dessin(c.id).contains('gisant'), dessin(c.id).contains('sorti')], c.id).toEqual([!c.sorti, c.sorti]);
     }
+    const ecran = document.createElement('div');
+    ecran.className = 'en-scene';
+    document.body.replaceChildren(ecran);
+    ouvrirLeCombat(ecran, { vie: VIE_DE_LA_PAGE, issue, suite: '', fin: () => {} });
+    const rangs = new Map(issue.pas[0]!.plateau.map((c) => [c.id, c.chevrons]));
+    const montres = [...ecran.querySelectorAll<HTMLElement>('.gs-ordre > .rang')].map((r) => [r.dataset.id!.split('/').pop(), Number(r.querySelector<HTMLElement>('.gs-chevrons')?.dataset.rang)]);
+    expect(montres.length).toBeGreaterThan(0);
+    expect(montres.filter(([, rang]) => !rang)).toEqual([]);
+    expect(montres, 'l’ordre du tour montre le rang de chacun').toEqual(montres.map(([id]) => [id, rangs.get(String(id))]));
+    fermerLeCombat();
   }, 60_000);
 });

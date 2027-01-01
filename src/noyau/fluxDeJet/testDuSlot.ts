@@ -147,12 +147,14 @@ export const jetPose = <P extends PendingBase, Slot extends PendingBase>(spec: R
 export const verdictImpose = <P extends PendingBase, Slot extends PendingBase>(spec: RollFlowSpec<P, Slot>, slot: Slot, s: Jeu): boolean => !!slot.decidee || (spec.rolled(slot, s) && spec.outcome(slot, s).echecImpose);
 /** Le jet du slot est imposé par le flux (`jetImpose`), ou son verdict (`verdictImpose`). */
 export const impose = <P extends PendingBase, Slot extends PendingBase>(spec: RollFlowSpec<P, Slot>, slot: Slot, s: Jeu): boolean => verdictImpose(spec, slot, s) || !!spec.jetImpose?.(slot);
-/** Le slot est-il le jet d'un porteur qu'aucun siège humain ne tient, montré au lanceur du Sort qui peut le faire relancer ? Ses
- *  propres dépenses restent fermées. LDB 48 l.195 */
-export const jetDUnTiers = <P extends PendingBase, Slot extends PendingBase>(spec: RollFlowSpec<P, Slot>, s: JeuLu, slot: Slot, p: P): boolean => {
+/** Le slot est-il le jet d'un porteur qu'aucun siège humain ne tient ? Sa Chance et ses pactes ne s'offrent à personne. LDB 17 l.23 */
+export const jetSansSiege = <P extends PendingBase, Slot extends PendingBase>(spec: RollFlowSpec<P, Slot>, s: JeuLu, slot: Slot, p: P): boolean => {
   const id = spec.actor(s, slot, p)?.id;
-  return id !== undefined && !tenuParUnHumain(s, id) && (!!slot.relanceImposee || !!payeurHumain(s, id));
+  return id !== undefined && !tenuParUnHumain(s, id);
 };
+/** Ce jet sans siège est-il montré au lanceur du Sort qui peut le faire relancer ? Toutes ses influences lui restent fermées. LDB 48 l.195 */
+export const jetDUnTiers = <P extends PendingBase, Slot extends PendingBase>(spec: RollFlowSpec<P, Slot>, s: JeuLu, slot: Slot, p: P): boolean =>
+  jetSansSiege(spec, s, slot, p) && (!!slot.relanceImposee || !!payeurHumain(s, spec.actor(s, slot, p)!.id));
 /** Le jet que le slot jettera, malus compris ; `null` : son dé n'est pas un Test. */
 export const jetAVenir = <P extends PendingBase, Slot extends PendingBase>(spec: RollFlowSpec<P, Slot>, s: JeuLu, slot: Slot, actor: Combatant, p: P, get: Get): JetDeTest | null => {
   const jet = jetDuDe(spec, s, slot, actor, p);

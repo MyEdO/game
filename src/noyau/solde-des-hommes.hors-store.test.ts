@@ -45,6 +45,7 @@ import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { crochetDuSol, deposerAuSol } from './objetsAuSol';
 import { refusDeSupprimerSet } from './progressionDuHeros';
 import { planEnVue } from './planEnVue';
+import { primeEnVue } from './prime';
 import { acheverLeRachat } from './prisonniers';
 import { noteDAubergeCouverte, ouvrirLeRepos } from './ouvertureDuRepos';
 import { restCost } from './chambresDuRepos';
@@ -57,7 +58,7 @@ const [MARCHAND] = DECLARES['merchants.json'];
 const ETAL = { ...DECLARES, 'merchants.json': [{ ...MARCHAND, categorie: { categories: ['trapping', 'melee'] }, curated: [ARTICLE, 'dague'] }] };
 const SOUS_LA_REGLE = catalogueAvec(ETAL as never, { ...composition, regles: { ...composition.regles, 'solde-des-hommes-de-main': true } });
 const SANS_LA_REGLE = catalogueAvec(ETAL as never);
-const RANGS = { ...REGLAGE, lieutenants: { max: 5, fondation: 1, batailles: 3 } } as EtatDeJeu['reglageDuTour'];
+const RANGS = { ...REGLAGE, lieutenants: { max: 5, niveau: 2 } } as EtatDeJeu['reglageDuTour'];
 
 /** Le chef `a1`, et à ses gages son lieutenant `a2`, ses hommes de main `a3` et `a4`, au Bourg où l'échoppe vend l'article du plan ; chacun `sous` sous. */
 function bande(sous = 1000, catalogue = SOUS_LA_REGLE): BancDuPlan {
@@ -65,12 +66,19 @@ function bande(sous = 1000, catalogue = SOUS_LA_REGLE): BancDuPlan {
   const { getState: g, setState } = lu.banc;
   setState({ tailleDuGroupe: 10, reglageDuTour: RANGS } as never);
   for (const id of ['a2', 'a3', 'a4']) g().recruterLeHeros(engage(id), undefined, { aGages: true });
+  setState((s) => ecrireActeur(s, ['a2'], (h) => ({ ...h, careerLevel: 2 })));
+  g().designerLeLieutenant('a2');
   const { planDeCarriere } = lu.heros('a1');
   setState((s) => ecrireActeur(s, ['a1', 'a2', 'a3', 'a4'], (h) => withBourseMoney({ ...h, career: 'soldat', careerLevel: 1, planDeCarriere }, fromBrass(sous), idsDeTest)));
   for (const id of ['a3', 'a4']) g().affecterAuPatron(id, 'a1');
   return lu;
 }
 const TOUS = ['a1', 'a2', 'a3', 'a4'];
+/** Le membre `id` au rang où il se nomme (`RANGS`), et nommé. */
+function nommer(lu: BancDuPlan, id: string): void {
+  lu.banc.setState((s) => ecrireActeur(s, [id], (h) => ({ ...h, careerLevel: 2 })));
+  lu.banc.getState().designerLeLieutenant(id);
+}
 const bourses = (lu: BancDuPlan) => TOUS.map(lu.bourse);
 const donner = (lu: BancDuPlan, id: string, trapping: string): ItemInstance => {
   const objet = itemFromTrappingById(trapping, idsDeTest, undefined, undefined, lu.banc.getState().catalogue)!;
@@ -151,7 +159,7 @@ describe('la bourse d’un homme de main (MyEdO/game#7875)', () => {
     const { getState: g } = lu.banc;
     const etat = () => [g().compagnies.find((c) => c.id === g().compagnieDuGroupe)!.lieutenants ?? [], bourses(lu), toBrass(partyMoneyTotal(g))];
     g().retirerLeLieutenant('a2');
-    g().designerLeLieutenant('a3');
+    nommer(lu, 'a3');
     expect(etat()).toEqual([['a3'], [1000, 1000, 1000, 1000], 1000]);
     g().retirerLeLieutenant('a3');
     expect(etat()).toEqual([[], [1000, 1000, 1000, 1000], 1000]);
@@ -173,7 +181,7 @@ describe('la bourse d’un homme de main (MyEdO/game#7875)', () => {
   it('le chef tombé, son lieutenant hérite, même engagé après un homme de main', () => {
     const lu = bande();
     lu.banc.getState().retirerLeLieutenant('a2');
-    lu.banc.getState().designerLeLieutenant('a4');
+    nommer(lu, 'a4');
     lu.banc.setState((s) => ecrireActeur(s, ['a1'], (h) => ({ ...h, dead: true })));
     lu.banc.getState().renvoyerLeHeros('a1');
     expect(['a2', 'a3', 'a4'].map(lu.bourse)).toEqual([1000, 1000, 2000]);
@@ -397,6 +405,36 @@ describe('un membre à gages s’équipe seul', () => {
       sEquiper(lu, 'a3');
       expect([lu.unites('a3'), toBrass(bourseOf(lu.heros('a3')))]).toEqual([unites, unites ? semaine(lu, 'a3') : sous]);
     }
+  });
+
+  it('son équipement de niveau acheté, il prend celui des niveaux suivants que l’étal vend et que sa bourse permet', () => {
+    const [cuir, maille] = ['plastron-de-cuir', 'cotte-de-mailles'];
+    const catalogue = catalogueAvec({
+      ...ETAL,
+      'plans-de-carriere.json': DECLARES['plans-de-carriere.json'].map((p) => ({ ...p, equipement: { 1: [{ id: cuir }], 3: [{ id: maille }] } })),
+      'merchants.json': [{ ...MARCHAND, categorie: { categories: ['armor'] }, curated: [cuir, maille] }],
+    } as never, SOUS_LA_REGLE.composition);
+    const armures = (sous: number) => {
+      const lu = bande(sous, catalogue);
+      sEquiper(lu, 'a3');
+      return [cuir, maille].map((id) => lu.heros('a3').items!.some((i) => i.trappingId === id && i.equipped));
+    };
+    expect([armures(240 * 20), armures(240 * 2)]).toEqual([[true, true], [true, false]]);
+  });
+
+  it('un homme de main vend à son profit l’arme de trop qui l’encombre ; celle que son plan attend plus tard, la légère et la corde restent ; un lieutenant ne vend rien', () => {
+    const attendue = catalogueAvec({ ...ETAL, 'plans-de-carriere.json': DECLARES['plans-de-carriere.json'].map((p) => ({ ...p, equipement: { 1: [{ id: ARTICLE }], 3: [{ id: 'hallebarde' }] } })) } as never, SOUS_LA_REGLE.composition);
+    const garde = (id: string, sac: readonly string[], catalogue = SOUS_LA_REGLE) => {
+      const lu = bande(0, catalogue);
+      const objets = sac.map((x) => donner(lu, id, x));
+      sEquiper(lu, id);
+      return { reste: objets.filter((o) => lu.heros(id).items!.some((i) => i.uid === o.uid)).map((o) => o.trappingId).sort(), bourses: bourses(lu).map((sous) => sous > 0), ouvert: lu.banc.getState().merchant };
+    };
+    const [seul, rien] = [[false, false, true, false], [false, false, false, false]];
+    expect(garde('a3', ['hallebarde', 'hallebarde', 'dague', 'corde'])).toEqual({ reste: ['corde', 'dague', 'hallebarde'], bourses: seul, ouvert: null });
+    expect(garde('a2', ['hallebarde', 'hallebarde', 'dague', 'corde'])).toEqual({ reste: ['corde', 'dague', 'hallebarde', 'hallebarde'], bourses: rien, ouvert: null });
+    expect(garde('a3', ['grande-hache', 'hallebarde']).reste).toHaveLength(1);
+    expect(garde('a3', ['grande-hache', 'hallebarde'], attendue).reste).toContain('hallebarde');
   });
 
   it('hors d’un étal, rien', () => {
@@ -680,5 +718,35 @@ describe('l’équipement de la bande ne va pas aux hommes de main', () => {
       devisDeTroc(g().merchant!, g(), { giveHeroId, giveArticle: 'ration', getStockId }, objetDuNarratif(g().campaignNarratif, g().catalogue), g().catalogue).refus?.motif;
     expect(verdict('a3', 'dague')).toBe('hommeDeMainSEquipe');
     for (const [id, article] of [['a1', 'dague'], ['a3', ARTICLE]]) expect(verdict(id, article)).not.toBe('hommeDeMainSEquipe');
+  });
+});
+
+describe('la prime d’un membre à gages', () => {
+  const vue = (lu: BancDuPlan, id: string) => primeEnVue(lu.banc.getState(), id, ARTICLE);
+  const enBourse = (lu: BancDuPlan, id: string, sous: number) => lu.banc.setState((s) => ecrireActeur(s, [id], (h) => withBourseMoney(h, fromBrass(sous), idsDeTest)));
+
+  it('ce qui lui manque, une semaine de vie gardée, sort du pot ; il achète et porte l’objet, et garde sa semaine', () => {
+    const lu = bande();
+    enBourse(lu, 'a3', 5);
+    const prime = vue(lu, 'a3')!, montant = toBrass(prime.montant), prix = toBrass(prime.vente.prix);
+    expect([montant, prime.refus]).toEqual([prix + semaine(lu, 'a3') - 5, null]);
+    lu.banc.getState().verserUnePrime('a3', ARTICLE);
+    expect([bourses(lu), lu.unites('a3'), lu.banc.getState().merchant]).toEqual([[1000 - montant, 1000, semaine(lu, 'a3'), 1000], 1, null]);
+  });
+
+  it('nulle pour qui paie seul, pour le chef, et pour ce que l’étal ne vend pas : le verbe la refuse, rien ne bouge', () => {
+    const lu = bande();
+    enBourse(lu, 'a3', 0);
+    expect([vue(lu, 'a4'), vue(lu, 'a1'), primeEnVue(lu.banc.getState(), 'a3', 'plastron-de-cuir')]).toEqual([null, null, null]);
+    lu.banc.getState().verserUnePrime('a4', ARTICLE);
+    expect([refus(lu), bourses(lu), TOUS.map(lu.unites)]).toMatchObject([{ motif: 'achatNonOffert' }, [1000, 1000, 0, 1000], [0, 0, 0, 0]]);
+  });
+
+  it('refusée quand le pot ne la couvre pas', () => {
+    const lu = bande();
+    for (const id of ['a1', 'a3']) enBourse(lu, id, 0);
+    expect(vue(lu, 'a3')!.refus).toMatchObject({ motif: 'bourseInsuffisante' });
+    lu.banc.getState().verserUnePrime('a3', ARTICLE);
+    expect([bourses(lu), lu.unites('a3')]).toEqual([[0, 1000, 0, 1000], 0]);
   });
 });

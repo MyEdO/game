@@ -42,7 +42,7 @@ import { opsExecutees } from '../../grammaire/mecanique/opsExecutees';
 /** Les champs propres à l'entrée d'offre. */
 const CHAMPS_D_OFFRE = ['flow', 'temps', 'price', 'armeAuChoix', 'enCommun', 'sites'] as const;
 /** Les champs que l'entrée d'offre partage avec l'entrée à résolveur, hors enveloppe. */
-const CHAMPS_PARTAGES = ['contexts', 'gatedByRule', 'service', 'blocked', 'consultationLibre', 'expert', 'rule', 'stake', 'stakeForm', 'when', 'refus', 'enGeole', 'pasApresLaBanque', 'where', 'designe', 'coeur', 'minInvest'] as const;
+const CHAMPS_PARTAGES = ['contexts', 'gatedByRule', 'service', 'blocked', 'consultationLibre', 'expert', 'rule', 'stake', 'stakeForm', 'when', 'refus', 'enGeole', 'pasApresLaBanque', 'once', 'where', 'designe', 'coeur', 'minInvest'] as const;
 const ADMIS_A_L_OFFRE: ReadonlySet<string> = new Set([...CLES_ENVELOPPE, 'variants', ...CHAMPS_PARTAGES, ...CHAMPS_D_OFFRE]);
 
 /** Le prix d'une Activité : sans tirage, ou lu sur l'établissement du héros qui la prend, ou sur ses revenus. DSLF 059 l.13 ;
@@ -212,6 +212,8 @@ const doc = document(
     enGeole: activiteEnGeoleSchema.optional(),
     /** Refusée à qui a fait une Opération bancaire pendant l'interlude. DSLF 040 l.17 */
     pasApresLaBanque: z.literal(true).optional(),
+    /** Un héros ne la prend qu'une fois par interlude. MyEdO/game#5215 */
+    once: z.literal(true).optional(),
     /** Où le lanceur accomplit son Rituel. VDM 13 l.11 */
     sites: listeCle(siteDActiviteSchema, 'id').optional(),
     /** Le héros choisit une arme de son sac, l'objet en jeu du Flow de l'entrée d'offre (`OpsCtx.objet`). ADE II 21 l.289 */
@@ -324,6 +326,7 @@ const doc = document(
       hint: 'Entité qui porte la règle derrière le jet ; absent, c’est l’Activité elle-même',
     },
     pasApresLaBanque: { label: 'Pas après la banque', hint: 'Présente : refusée à qui a fait une Opération bancaire pendant l’interlude' },
+    once: { label: 'Une fois par interlude', hint: 'Présente : un même héros ne la reprend pas pendant l’interlude' },
     enGeole: { label: 'En prison', hint: 'Présente : un détenu peut entreprendre l’Activité' },
     sites: { label: 'Sites', hint: 'Où accomplir le Rituel : s’offre celui qui remplit sa condition ou change son NI' },
     armeAuChoix: { label: 'Arme au choix', hint: 'Présent : le héros choisit une arme de son sac, que vise l’enchaînement' },

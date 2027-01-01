@@ -36,6 +36,7 @@ import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
 import { catalogueDu } from '../../engine/catalogueDu';
 import type { Combatant, Weapon, HitLocation, ItemInstance } from '../../engine/types';
+import { talentPassiveMods } from '../../engine/talentsPossedes';
 import type { TraitList } from '../../engine/statEntry';
 import { armeDeLaParadeOuDeLaMain, jetPourToucherDe, toucheAvecPrise } from '../../engine/combat';
 import { type AttackResult, type CampsDuCoup, type SuiteDuMode } from '../../engine/modeDeCombat';
@@ -317,12 +318,15 @@ export function organicProjectile(w: Weapon): boolean {
   return !!w.organicProjectile;
 }
 
-/** Les seuils des objets portés de `cible` qui font échouer sur elle le Sort hostile `sort` : une Prière n'est pas un
+/** Les seuils des objets portés et des Talents de `cible` qui font échouer sur elle le Sort hostile `sort` : une Prière n'est pas un
  *  Sort. ADE II 21 l.477 */
 export function seuilsContreLeSort(cible: Combatant, sort: SpellData, cat: Catalogue): SeuilDeSauvegarde[] {
   if (!sortAttaqueSaCible(sort, cat) || !isDispellableSpell(sort)) return [];
-  return passifsDesObjetsPortes(cible, cat).flatMap(({ src, ops }) => ops.flatMap((op) => (op.op === 'echecDuSortHostile'
-    ? [{ ...D100_AU_PLUS, indice: op.chance, source: { kind: src.kind, id: src.id }, dome: false }] : [])));
+  const passifs = [
+    ...passifsDesObjetsPortes(cible, cat).flatMap(({ src: { kind, id }, ops }) => ops.map((op) => ({ source: { kind, id }, op }))),
+    ...talentPassiveMods(cible, cat).flatMap(({ src, op }) => (src ? [{ source: { kind: 'talent' as const, id: src.id }, op }] : [])),
+  ];
+  return passifs.flatMap(({ source, op }) => (op.op === 'echecDuSortHostile' ? [{ ...D100_AU_PLUS, indice: op.chance, source, dome: false }] : []));
 }
 
 /** Les seuils des Traits que ses effets donnent à `cible` contre `source` (`traitsContre`), un par Trait, au meilleur Indice :

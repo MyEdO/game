@@ -76,12 +76,13 @@ import { ouvrirLaRecolte } from './appliquer';
 import { ouvrirLeTestDeChacun } from './testEtendu';
 import { entrepris } from '../gardesDuTest';
 import { avecLesParticipants } from '../../engine/brancheDuTest';
+import { memoParIdentite } from '../../lib/memoParIdentite';
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
 export const GENRES_D_ETAPE = [...WATER_EXPOSURE_KINDS, MALADIE_DE_L_EAU, RECOLTE, CHASSE, 'operationsDe', 'operationsDuMondeDe', 'valeurLieeDe', 'possessionDe', 'effetDe', DE_DU_TEST_SOCIAL, 'choixDOp', 'chuteDe', CHUTE_RATTRAPEE, 'echeanceDe', 'choixDeFlux', 'testDeChacun', 'testOppose', 'volontaireDeFlux', MALADIE_DE_L_EQUIPAGE, BETE_CEDEE] as const;
 
 /** Les tables tirées du catalogue, sauf celles d'intermède, que `interlude/` déclare (`tablesDIntermedeDe`). */
-function tablesDeLOperation(cat: Catalogue): ReadonlyMap<string, TableStepDef> {
+const tablesDeLOperation = memoParIdentite((cat: Catalogue): ReadonlyMap<string, TableStepDef> => {
   const tables = new Map<string, TableStepDef>();
   const dIntermede = new Set(tablesDIntermedeDe(cat));
   for (const entree of collectionDuCatalogue('effectTables', cat)) {
@@ -104,7 +105,7 @@ function tablesDeLOperation(cat: Catalogue): ReadonlyMap<string, TableStepDef> {
     });
   }
   return tables;
-}
+});
 
 /** Les issues de Test étendu que ce module déclare (table `issuesDeTestEtendu`). */
 export const ISSUES_DE_TEST_ETENDU = ['opsDuPorteur', 'suiteDuMeneur', 'testDeChacun'] as const;

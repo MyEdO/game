@@ -7,6 +7,7 @@ import {
   ligneDeScene,
   outilDeScene,
   piedDeScene,
+  prixDeScene,
   pucesDeScene,
   reglageDeScene,
   rondDeScene,
@@ -57,6 +58,14 @@ describe('les pièces d’un écran en scène (MyEdO/game#7875)', () => {
     [{ gold: 100, silver: 3, brass: 11 }, '100 couronnes3 pistoles11 sous'], [{ gold: 7, silver: 8, brass: 0 }, '7 couronnes8 pistoles'], [{ gold: 0, silver: 0, brass: 9 }, '9 sous'], [{ gold: 0, silver: 0, brass: 0 }, '0 sou'],
   ])('la bourse de %j dit « %s »', (argent, dit) => {
     expect(lire(bourseDeScene({ argent }, DESSINS)).querySelector('b')!.textContent).toBe(dit);
+  });
+
+  it('un prix pris à la réserve dit son nombre à côté de son image, et l’argent seulement s’il en faut', () => {
+    const reserve = [{ icone: 'objet/eclat' as never, nom: 'Malepierre brute', n: 4 }], rien = { gold: 0, silver: 0, brass: 0 };
+    const dit = (prix: typeof rien, r?: typeof reserve) => Object.assign(document.createElement('div'), { innerHTML: prixDeScene({ prix, reserve: r }, DESSINS) });
+    expect([dit(rien, reserve), dit({ ...rien, gold: 2 }, reserve), dit(rien)].map((x) => x.textContent)).toEqual(['4', '42 couronnes', '0 sou']);
+    const eclat = dit(rien, reserve).firstElementChild as HTMLElement;
+    expect([eclat.dataset.bulle ?? eclat.title, !!eclat.querySelector('path')]).toEqual(['Malepierre brute', true]);
   });
 
   it('une puce et un score se pressent quand ils jouent, se lisent sinon ; la tuile porte ses chiffres', () => {

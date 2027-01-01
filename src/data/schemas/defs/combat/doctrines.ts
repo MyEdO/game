@@ -53,10 +53,12 @@ const doc = document(
   {
     poids: poidsSchema,
     retreatBelow: z.number().gt(0).lt(1).optional(),
+    soutien: z.number().int().positive().optional(),
   },
   {
     poids: { label: 'Poids', hint: 'Le poids de chaque grandeur dans l’utilité d’une action' },
     retreatBelow: { label: 'Repli sous', hint: 'Fraction des Blessures sous laquelle un combattant non Bestial et non Engagé se replie ; absent : aucun repli' },
+    soutien: { label: 'Soutien', hint: 'Cases qui séparent au plus un combattant de qui le soutient quand il court vers l’adversaire ; absent : il y court seul' },
   },
   {
     codex: { keys: ['doctrines'] },

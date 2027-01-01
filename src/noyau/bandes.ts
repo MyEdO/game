@@ -71,6 +71,8 @@ export interface BandSpec extends Pick<CascadeStep, 'aLaMain' | 'candidats' | 'd
   contexte?: ContexteDeTest;
   /** Le DR exigé du Test des rangées (`CascadeStepCore.requireSL`). */
   requireSL?: number;
+  /** Les dés se lancent à la naissance de la bande, qui que soit le siège de chaque rangée. */
+  dOffice?: boolean;
   meta?: CascadeStepMeta;
 }
 
@@ -397,7 +399,7 @@ export type BandOpenSpec = BandRowsSpec & { title: PlayerText; purpose: PendingC
  * Rangée ORPHELINE (un `id` qu'aucun combattant ne porte, sans `porteurDuMonde`) : refusée. Surfacée, elle nommerait un
  * propriétaire fantôme ; en témoin, elle roulerait un dé pour personne.
  */
-function rowSurfacee(get: Get, r: Omit<BatchParticipant, 'interactive'>, cle: string, bande: Pick<BandSpec, 'meta' | 'aLaMain'>): BatchParticipant | undefined {
+function rowSurfacee(get: Get, r: Omit<BatchParticipant, 'interactive'>, cle: string, bande: Pick<BandSpec, 'meta' | 'aLaMain' | 'dOffice'>): BatchParticipant | undefined {
   if (!porteurParId(get(), r.id) && r.porteurDuMonde === undefined) {
     refusePorte(`bande « ${cle} » : rangée « ${r.id} » sans combattant — ni jet, ni propriétaire à lui donner. Rangée écartée.`);
     return undefined;

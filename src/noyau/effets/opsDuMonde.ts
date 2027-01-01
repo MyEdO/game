@@ -27,7 +27,7 @@ export function resoudreLesOpsDuMonde(env: EffectEnv, e: EffectOp): EffectOp | n
     label: e.label ?? env.label,
     referent: (o) => (cotisation && membresDeLaCotisation(env.get(), cotisation).find((h) => !h.dead)) ?? referentDeScene(env.get(), porteeDeLOpDuMonde(o))
       ?? (env.porteurId === undefined ? undefined : membreParId(env.get(), env.porteurId)),
-    heros: () => env.targets(e.on === 'heros' ? 'heros' : 'groupe', e.heroId).map((c) => c.id),
+    heros: () => env.targets(e.on === 'heros' || e.on === 'morts' || e.on === 'captifs' ? e.on : 'groupe', e.heroId).map((c) => c.id),
     ...(cotisation !== undefined ? { cotisation } : {}),
     ...(env.source !== undefined ? { source: env.source } : {}),
     ...(env.objet !== undefined ? { objet: env.objet } : {}),

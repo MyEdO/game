@@ -40,7 +40,7 @@ import { selfManeuversOf } from '../engine/creatureAttacks';
 import { estUneOuverture, ouvertureDuSoin } from './soin';
 import { campAuContact } from './monde/combatGeometry';
 import { hasWaterContainer, waterSprayCandidates } from '../engine/suffocation';
-import { alliesAPorteeDeVoix } from './monde/commandTeam';
+import { alliesAPorteeDeVoix, alliesAEncourager } from './monde/commandTeam';
 import { alliesSansBouclier } from './combat/porteBouclier';
 import { controlsCombatant } from './netOwnership';
 import { surfaceTientLaMain } from './modalArbiter';
@@ -73,6 +73,7 @@ import {
   armesARecharge,
   type ContexteDOffre,
   et,
+  etatDeclare,
   type ManeuverDef,
   no,
   voileDuContexte,
@@ -83,6 +84,8 @@ import { noyesASecourir } from './nage';
 import { armeDuCoupDeGrace } from './combat/resolution';
 import { type GesteAuChoix, type ManoeuvreSurSoi, type UsageOffert } from './porteursDAction';
 import { secoursALaCoque} from './combat/secoursALaCoque';
+import { regleDElanJoue } from '../engine/elan';
+import { activeLoadout } from '../engine/items/lots';
 
 /** Verdict d'offre d'une action, par son id — porte de lecture UNIQUE pour les surfaces.
  *  Le champ `gate` de l'entrée peut nommer PLUSIEURS prédicats : ils se composent par l'ET séquentiel
@@ -191,6 +194,11 @@ export const ACTION_CANDIDATES: Record<SelecteurDAction, (ctx: ActionSelectorCtx
     return battle.combatants.filter((c) => armeDuCoupDeGrace(() => s, active, c));
   },
   'allies-a-portee-de-voix': ({ active, battle, scene }) => alliesAPorteeDeVoix(scene, active, battle.combatants),
+  /** Ceux que l'encouragement touche. LDB 09 l.124 ; CRB 037 l.27 */
+  'allies-a-encourager': (ctx) => {
+    const cat = catalogueDuSelecteur(ctx);
+    return regleDElanJoue('commandementDuLDB', cat) ? alliesAPorteeDeVoix(ctx.scene, ctx.active, ctx.battle.combatants) : alliesAEncourager(ctx.scene, ctx.active, ctx.battle.combatants, etatDeclare(ctx.def), cat);
+  },
   'allies-sans-bouclier-adjacents': (ctx) => alliesSansBouclier(ctx.scene, ctx.battle, ctx.active, catalogueDuSelecteur(ctx)),
   /** Les adversaires que sa monture frappe (`ciblesDirigees`). AA 67 l.33-38 */
   'cibles-de-la-monture': (ctx) => ciblesDirigees(ctx.scene, ctx.battle, ctx.active, catalogueDuSelecteur(ctx)),
@@ -270,9 +278,9 @@ export const ACTION_CANDIDATES: Record<SelecteurDAction, (ctx: ActionSelectorCtx
    *  `activation` fixe la part du tour qu'elles prennent. */
   'manoeuvres-sur-soi': (ctx) => manoeuvresSurSoiJouables(ctx, 'action'),
   'manoeuvres-sur-soi-gratuites': (ctx) => manoeuvresSurSoiJouables(ctx, 'free'),
-  /** Les sets d'armes du porteur, chacun nommé par ses armes (`nomDeLaPanoplie`). */
+  /** Les sets d'armes que le porteur n'a pas en main, chacun nommé par ses armes (`nomDeLaPanoplie`). */
   'sets-d-armes': (ctx) =>
-    (ctx.active.loadouts ?? []).map((set) => ({ set, label: nomDeLaPanoplie(ctx.active, set, catalogueDuSelecteur(ctx)) })),
+    (ctx.active.loadouts ?? []).filter((set) => set.id !== activeLoadout(ctx.active)?.id).map((set) => ({ set, label: nomDeLaPanoplie(ctx.active, set, catalogueDuSelecteur(ctx)) })),
   'objets-au-sol': (ctx) => {
     const { active, state } = ctx;
     if (!state || !active.pos) return [];

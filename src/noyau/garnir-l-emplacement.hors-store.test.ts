@@ -13,6 +13,8 @@ import { sourceDeLaGraine } from './rollSeam';
 import { emptyScene } from './monde/sceneNeuve';
 
 const DEFENSIVE = cleEntree({ actionId: 'defensive', cle: 'defense-esquive' });
+/** « Sur la défensive » sur la Compétence dont le héros du banc se défend le mieux. */
+const MEILLEURE_DEFENSE = cleEntree({ actionId: 'defensive', cle: 'defense-corps-a-corps|bagarre' });
 const COURSE = cleEntree({ actionId: 'course', cle: 'course' });
 const FLECHETTE = cleEntree({ actionId: 'incantation', cle: 'sort-flechette' });
 const FOCALISER = cleEntree({ actionId: 'focalisation', cle: 'sort-flechette' });
@@ -67,13 +69,32 @@ describe('garnir un emplacement rapide', () => {
 
 describe('garnir un emplacement rapide hors combat (#7779)', () => {
   beforeEach(() => banc.setState({ mode: 'exploration', battle: null }));
-  const hero = () => banc.getState().party[0];
+  const hero = () => banc.getState().party[0], geste = (id: string) => ({ actionId: id, cle: id });
 
   it('montre la barre du combat à venir, offre ce que le héros possède et les actions de tous', () => {
-    expect(emplacementsRapides(banc.getState(), hero()).map((r) => r && [cleEntree(r.entree), r.refus, r.geste])).toEqual([[FLECHETTE, null, null], null, null, null, null, null]);
+    expect(emplacementsRapides(banc.getState(), hero()).map((r) => r && [cleEntree(r.entree), r.refus, r.geste])).toEqual([...[FLECHETTE, 'charge charge', MEILLEURE_DEFENSE, 'course course', 'desengagement desengagement'].map((id) => [id, null, null]), null]);
     const offertes = garnituresDe(banc.getState(), hero());
     expect(offertes.map((g) => g.id)).toEqual(expect.arrayContaining([FLECHETTE, DEFENSIVE, COURSE]));
     expect(offertes.filter((g) => g.refus !== null || g.def.candidates && !['incantation', 'defensive'].includes(g.def.id))).toEqual([]);
+  });
+
+  it('range d’avance la visée de qui tient une arme à distance, et ne remet pas un geste retiré', () => {
+    const arc = { ...hero(), spells: [], weapons: [{ ...hero().weapons[0], type: 'distance' as const }] };
+    expect(emplacementsRapides(banc.getState(), arc).map((r) => r?.entree.actionId)).toEqual(['visee', 'defensive', 'course', 'desengagement', undefined, undefined]);
+    banc.getState().garnirLEmplacement('h', 2, null);
+    expect(emplacementsRapides(banc.getState(), hero()).map((r) => r?.entree.actionId)).toEqual(['incantation', 'charge', undefined, 'course', 'desengagement', undefined]);
+  });
+
+  it('range d’avance le geste d’un talent, puis la charge, puis celui de chaque Compétence augmentée, devant ceux de tous', () => {
+    const rangsDe = (h: Combatant) => emplacementsRapides(banc.getState(), h).map((r) => r?.entree.actionId);
+    const talents = [{ talentId: 'frenesie', times: 1 }], soin = { id: 'guerison', characteristic: 'intelligence' as const };
+    expect(rangsDe({ ...hero(), spells: [], talents, skills: [{ ...soin, advances: 5 }] })).toEqual(['frenesie', 'charge', 'soins', 'defensive', 'course', 'desengagement']);
+    expect(rangsDe({ ...hero(), spells: [], skills: [{ ...soin, advances: 0 }] })).toEqual(['charge', 'defensive', 'course', 'desengagement', undefined, undefined]);
+  });
+
+  it('range une fois la recharge d’une arme et les ordres du Commandement', () => {
+    banc.setState({ party: [{ ...hero(), spells: [], weapons: [{ ...hero().weapons[0]!, type: 'distance' as const, reload: 1 }], skills: [{ id: 'commandement', characteristic: 'sociabilite', advances: 5 }] }] });
+    expect(emplacementsRapides(banc.getState(), hero()).map((r) => r?.label)).toEqual(['Viser', 'Recharger', 'Encourager', 'Transférer l’Avantage', 'Défensive (Corps à corps (Bagarre))', 'Course']);
   });
 
   it('désigne à tout hôte les garnitures du groupe, chacune une fois', () => {
@@ -88,7 +109,7 @@ describe('garnir un emplacement rapide hors combat (#7779)', () => {
     garnirLEmplacement('h', 2, FLECHETTE);
     garnirLEmplacement('h', 5, DEFENSIVE);
     garnirLEmplacement('h', 0, null);
-    expect(hero().barre!.rangs).toEqual({ 0: null, 2: { actionId: 'incantation', cle: 'sort-flechette' }, 5: { actionId: 'defensive', cle: 'defense-esquive' } });
+    expect(hero().barre!.rangs).toEqual({ 0: null, 1: geste('charge'), 2: { actionId: 'incantation', cle: 'sort-flechette' }, 3: geste('course'), 4: geste('desengagement'), 5: { actionId: 'defensive', cle: 'defense-esquive' } });
     expect(banc.getState().refus).toBeNull();
     expect(emplacementsRapides(banc.getState(), { ...hero(), spells: [] })[2]?.refus).toEqual({ motif: 'plusEnMain' });
     garnirLEmplacement('h', 1, FOCALISER);

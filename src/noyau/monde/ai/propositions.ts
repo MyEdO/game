@@ -9,11 +9,10 @@ import { cloneSousLesOps } from '../pesees';
 import { finite, hitProbability } from '../chanceDeToucher';
 import { opIsDamage, spellIsOffensive } from '../../../engine/polariteDesOps';
 import { type Flow, spellOps, spellOpsVisees } from '../../../engine/flowCore';
-import { gestesDesEffets } from '../../../engine/gesteOffert';
 import type { GameOp } from '../../../data/schemas/grammaire/mecanique/typesDesOps';
-import { garanti } from '../../../lib/garanti';
 import type { Choix, Tour } from './etapes';
 import {
+  valeurSurSoi,
   capacitesSurSoi,
   auSeulAuteur,
   surLesCiblesDuSort,
@@ -64,7 +63,7 @@ const malDuFlow = (ia: Tour, c: Combatant, flow: Flow, garde: (op: GameOp) => bo
  *  (`valeurDeLaManoeuvre`) et ce que ses invocations y gagnent. */
 function gainDuGeste(ia: Choix, flow: Flow, cible: Combatant | undefined): number {
   if (cible) return valeurDeLaManoeuvre({ coutEnAvantage: 0, effects: [{ on: 'victime', flow: auSeulAuteur(flow) }] }, ia.enemy, [cible], { ...ia.evaluationDuGeste, refEnemy: cible });
-  return valeurDeLaManoeuvre({ coutEnAvantage: 0, effects: [{ on: 'soi', flow }] }, ia.enemy, [ia.enemy], ia.evaluationDuGeste)
+  return valeurSurSoi(ia, flow, ia.refEnemy)
     + tourDesInvocations(ia, cloneSousLesOps(ia.enemy, spellOps(flow, 'caster'), undefined, ia.cat)) - tourDesInvocations(ia, ia.enemy);
 }
 /** L'utilité du geste `flow` sur les cibles du Sort qui l'offre, son Test à l'ennemi. LDB 49 l.43 */
@@ -73,12 +72,11 @@ const utiliteParLeSort = (ia: Choix, flow: Flow, cibles: readonly string[] | und
   const subi = surElle();
   return somme + (subi > 0 ? attackUtility(ia, c, { kind: 'spell', value: subi, blessures: () => surElle(true) }) : 0);
 }, 0);
-/** Les gestes offerts par ses effets (op `gesteOffert`) : ce que l'adversaire choisi en subit, compté comme un coup, et ce
+/** Les gestes à son gré (`gestesAuGreDe`) : ce que l'adversaire choisi en subit, compté comme un coup, et ce
  *  que l'ennemi y gagne. Celui qui lui prend l'Action sans gain mesuré ne se joue que faute de mieux. MSRC 10 l.113 ; VDM 33 l.165 */
 export function proposerLesGestesOfferts(ia: Choix): void {
-  for (const { gesteId, cibleId, zone } of ia.input.gestesOfferts ?? []) {
+  for (const { gesteId, geste: { flow, cout, cibles }, cibleId, zone } of ia.input.gestesOfferts ?? []) {
     if (zone && !zone.couverts.length) continue;
-    const { flow, cout, cibles } = garanti(gestesDesEffets(ia.enemy).find((g) => g.id === gesteId), gesteId, 'geste offert à l’ennemi').effet.gesteOffert;
     const cible = cibleId === undefined ? undefined : ia.adversaires.find((c) => c.id === cibleId);
     if (cibleId !== undefined && !cible) continue;
     const mal = cible ? malDuFlow(ia, cible, flow) : 0;

@@ -177,6 +177,11 @@ export const formeDeTeteSchema = enumNomme(LIBELLES_DES_FORMES_DE_TETE);
 export const formesDeTeteSchema = z.partialRecord(formeDeTeteSchema, z.number().min(0).max(1));
 export type FormesDeTete = z.infer<typeof formesDeTeteSchema>;
 
+/** Un nombre d'unités d'un objet, que chaque champ borne à son sens. */
+export const nombreDUnitesSchema = z.number().int();
+/** Au moins une unité d'un objet. */
+export const unitesSchema = nombreDUnitesSchema.min(1);
+
 /** Ce que ses obturateurs font d'une lampe à `faisceau` : ouverts, elle éclaire à la ronde. LDB 74 l.56 ; CRB 100 l.60 */
 export const reglageDeLampeSchema = enumNomme({ ouverte: 'Éclairer à la ronde', dirigee: 'Diriger sa lumière', obscurcie: 'L’obscurcir' });
 export type ReglageDeLampe = z.infer<typeof reglageDeLampeSchema>;

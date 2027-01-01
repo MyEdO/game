@@ -5,7 +5,7 @@
  */
 import { type PlayerText } from '../../i18n/playerText';
 import type { z } from 'zod';
-import { fabriqueLocale, idDuGenre, type FabriqueDId, type FabriqueDuRoster } from '../../engine/fabriqueDId';
+import { fabriqueLocale, idDuGenre, type FabriqueDId, type GenreDId, type FabriqueDuRoster } from '../../engine/fabriqueDId';
 import { GENRE_DU_HEROS, idDuPretire, type IdDeHerosDuRoster } from '../../lib/idDeHerosDuRoster';
 import { catalogueDu } from '../../engine/catalogueDu';
 import type { Combatant } from '../../engine/types';
@@ -32,9 +32,15 @@ import {
 } from '../compositionDuGroupe';
 import { refusDeLaCompagnie } from '../besoinsDeCompagnie';
 import { herosDeLaReserve, premiereCompagnieTenante, refusAutreLieu, refusDeLaTenue, sujetsDuTransfert } from '../compagnies';
-import { contratDe, francTireur } from '../../engine/gages';
+import { contratDe, francTireur, mutationsDuPlan } from '../../engine/gages';
+import { hashSeed } from '../../engine/dice';
+import { rangerSonVrac } from '../../engine/items/reception';
+import { panoplierChaqueArme } from '../../engine/items/armesDuPorteur';
+import { poserLesSetsPermis } from '../../engine/magic';
+import { attacherLaMutation } from '../../engine/items/usure';
+import { mutationById } from '../../data/schemas/catalogue/mutations';
 import { nomDe } from '../../engine/nom';
-import { buildHero, refusDuBrouillon } from './choixDuBrouillon';
+import { buildHero, refusDuBrouillon, avecLesRangsDuNom } from './choixDuBrouillon';
 import { draftLevel, type CreatorDraft } from './tiragesDuBrouillon';
 import { ilManqueUnDe, richesseDeDepart } from './brouillon';
 import { porterAuNiveau, porterParLeBudget } from '../monde/planDuNiveau';
@@ -50,7 +56,7 @@ import { spawnEnemy } from '../monde/spawn';
 import type { SceneEntity } from '../monde/scene';
 import type { DotationResolue } from '../../engine/items/dotations';
 import { individuDeRace } from '../monde/sceneNpc';
-import { generateName } from '../../engine/names';
+import { banqueDeNoms, generateName } from '../../engine/names';
 import type { RefDesignee } from '../../data/schemas/grammaire/ref';
 import type { ExpertConnu, executantSchema } from '../../data/schemas/grammaire/mecanique/valeursDOp';
 import type { Sexe } from '../../data/schemas/grammaire/valeurs/apparence';
@@ -66,7 +72,7 @@ import { garanti } from '../../lib/garanti';
 import { memoParIdentiteEtDeps } from '../../lib/memoParIdentite';
 import type { RaisonDuRefus } from '../../engine/raisonsDuRefus';
 import { cleDeProgression, type Coeur } from '../../engine/modeleDeProgression';
-import { sourceAuxFaces, sourceDeLaGraine, type JetDeSource } from '../rollSeam';
+import { sourceAuxFaces, sourceDeLaGraine, sourceSousIdentite, type JetDeSource } from '../rollSeam';
 import type { FacesDeNaissance, SourceDeDes } from '../../engine/dice';
 import type { TirageDuGenerateur } from '../../data/schemas/grammaire/generateur';
 import { tirerLePlan } from './vueDeLaCreation';
@@ -79,8 +85,8 @@ export type InitialisationDuRecrute = {
 };
 
 /** Le budget d'une recrue : les PX qu'elle dépense depuis sa création et l'argent qu'elle dépense dans l'ordre de son
- *  plan (`porterParLeBudget`). MyEdO/game#5601 */
-export interface BudgetDEngagement { px: number; argent: Money }
+ *  plan (`porterParLeBudget`) ; `naissance` : elle en naît, au niveau qu'il dit de sa carrière, au profil moyen de son espèce, armée de l'équipement que son plan attend au niveau où elle naît, ses PX dépensés tant qu'une étape de ce plan reste à sa portée. MyEdO/game#5601 ; MyEdO/game#5215 */
+export interface BudgetDEngagement { px: number; argent: Money; naissance?: number }
 
 /** Ce qui refuse le budget `b` : des PX ou des pièces non entiers ou négatifs ; `null` s'il est admis. MyEdO/game#5214 */
 export function refusDuBudget(b: BudgetDEngagement): RaisonDuRefus | null {
@@ -115,6 +121,9 @@ export interface FicheDeCreature extends Pick<Extract<PorteurDeFiche, { ref: str
 /** La personne qu'une offre propose d'engager : son profil, sa carrière et le Niveau qu'elle y a atteint. */
 export type PersonneAEngager = z.output<typeof executantSchema>;
 
+/** Qui un Effet engage au catalogue : une personne, ou une créature sans carrière. */
+export type EngageAuCatalogue = PersonneAEngager | (Pick<PersonneAEngager, 'profil'> & { carriere?: undefined });
+
 /** Le porteur de la fiche de la personne `p`, à sa carrière sous l'édition de `cat` (`carriereSousLEdition`), à défaut la
  *  sienne, que refuse `refusDeLaFiche`. ADE II 21 l.58, l.83 ; MyEdO/game#7489 */
 export const porteurDeLExecutant = (p: PersonneAEngager, cat: Catalogue): Pick<FicheDeCreature, 'ref' | 'parcours'> =>
@@ -122,9 +131,9 @@ export const porteurDeLExecutant = (p: PersonneAEngager, cat: Catalogue): Pick<F
 
 /** L'engagement de la personne `p` (`porteurDeLExecutant`), sous le sexe de l'individu de race qu'est son profil
  *  (`individuDeRace`). PUR. LDB 75 l.5-7 ; CRB 101 l.13 ; MyEdO/game#7489 */
-export function engagementDeLaPersonne(p: PersonneAEngager, cat: Catalogue): EngagementDUneFiche {
+export function engagementDeLaPersonne(p: EngageAuCatalogue, cat: Catalogue): EngagementDUneFiche {
   const sexe = individuDuProfil(p.profil.id, cat)?.sexe;
-  return { fiche: { ...porteurDeLExecutant(p, cat), ...(sexe && { sexe }) } };
+  return { fiche: { ...(p.carriere ? porteurDeLExecutant(p, cat) : { ref: p.profil.id }), ...(sexe && { sexe }) } };
 }
 
 /** L'engagement du personnage `ent` de la scène : sous le nom `nom`, le sien par défaut, à son sexe, au caractère que son auteur lui donne (`SceneEntity.tirage`) et à son parcours de carrière sous l'édition de
@@ -161,11 +170,25 @@ export function nomDeLaRecrue(f: Pick<FicheDeCreature, 'ref' | 'sexe' | 'nom'>, 
   const portes = new Set<string>(places.map((h) => nomDe(h)));
   if (f.nom !== undefined && !portes.has(f.nom)) return f.nom;
   if (!noms && !banque) return f.nom ?? null;
-  const prenom = (nom: string) => nom.split(' ')[0];
-  const prenoms = new Set([...portes].map(prenom)), mots = new Set([...portes].flatMap((nom) => nom.split(' ')));
   const essais = Array.from({ length: NOMS_ESSAYES }, (_, k) => (noms ? noms[(graine + k) % noms.length]
     : generateName(banque!, f.sexe ?? individu?.sexe ?? 'M', `${graine}/${k}`, sourceDeLaGraine, cat))).filter((nom) => nom !== null);
-  return essais.find((nom) => !nom.split(' ').some((mot) => mots.has(mot))) ?? essais.find((nom) => !prenoms.has(prenom(nom))) ?? essais.find((nom) => !portes.has(nom)) ?? essais[0] ?? null;
+  return lePlusLibre(essais, portes, (nom) => nom);
+}
+
+/** Parmi `essais`, celui dont le nom (`nomme`) ne partage aucun mot avec ceux de `portes`, à défaut le prénom, à défaut le nom entier, à défaut le premier ; `null` sans essai. PUR. */
+function lePlusLibre<T>(essais: readonly T[], portes: ReadonlySet<string>, nomme: (essai: T) => string): T | null {
+  const prenom = (nom: string) => nom.split(' ')[0];
+  const prenoms = new Set([...portes].map(prenom)), mots = new Set([...portes].flatMap((nom) => nom.split(' ')));
+  return essais.find((e) => !nomme(e).split(' ').some((mot) => mots.has(mot))) ?? essais.find((e) => !prenoms.has(prenom(nomme(e)))) ?? essais.find((e) => !portes.has(nomme(e))) ?? essais[0] ?? null;
+}
+
+/** Le brouillon `d` de la graine `graine`, son nom retiré à sa banque (`CreatorDraft.jetsDuNom`) si l'un des héros `places` le porte déjà. PUR. MyEdO/game#7875 */
+export function sousUnNomLibre(d: CreatorDraft, graine: number, places: readonly Combatant[], cat: Catalogue): CreatorDraft {
+  const nom = (e: CreatorDraft) => e.label;
+  const portes = new Set<string>(places.map((h) => nomDe(h))), race = d.jetsDuNom?.race, banque = race && portes.has(nom(d)) ? banqueDeNoms(race, d.apparence.sex, cat) : null;
+  if (!race || !banque) return d;
+  const essais = Array.from({ length: NOMS_ESSAYES }, (_, k) => avecLesRangsDuNom(d, race, banque.reservoirs.map((r, i) => 1 + (hashSeed(`nom/${graine}/${k}/${i}`) % r.length)), cat));
+  return lePlusLibre(essais, portes, nom) ?? d;
 }
 
 /** La personne `id` qu'engage la fiche `f`, aux dés de `des`, sous son nom et son sexe, sans l'argent que tire sa Richesse
@@ -181,7 +204,7 @@ export const gagesDeLEngagement = (e: EngagementDUneFiche, cat: Catalogue): Mone
   contratDe({ creatureId: e.fiche.ref }, statutTenu(carriereDeLEngagement(e, cat), cat), cat).semaine;
 
 /** Les gages d'une semaine de la personne `p` (`gagesDeLEngagement`). */
-export const gagesDeLaPersonne = (p: PersonneAEngager, cat: Catalogue): Money => gagesDeLEngagement(engagementDeLaPersonne(p, cat), cat);
+export const gagesDeLaPersonne = (p: EngageAuCatalogue, cat: Catalogue): Money => gagesDeLEngagement(engagementDeLaPersonne(p, cat), cat);
 
 /** Le métier de la personne `p`, de sexe `sexe` : le libellé de sa carrière sous l'édition de `cat`. */
 export const metierDeLaPersonne = (p: PersonneAEngager, sexe: Sexe | undefined, cat: Catalogue): PlayerText =>
@@ -254,7 +277,8 @@ function verdictDeLaForme(s: Pick<Jeu, 'battle' | 'net' | 'party' | 'compagnies'
   const refus = refusDuBrouillon(h.brouillon, cat);
   if (refus) return { refus };
   const carriere = { id: h.brouillon.careerId };
-  if (h.niveau !== undefined && !draftLevel(h.brouillon, h.niveau, cat)) return { refus: { motif: 'niveauHorsCarriere', carriere, niveau: h.niveau } };
+  const niveau = h.niveau ?? h.budget?.naissance;
+  if (niveau !== undefined && !draftLevel(h.brouillon, niveau, cat)) return { refus: { motif: 'niveauHorsCarriere', carriere, niveau } };
   if (h.niveau !== undefined && h.budget) return { refus: { motif: 'niveauEtBudget' } };
   const refusB = h.budget ? refusDuBudget(h.budget) : null;
   if (refusB) return { refus: refusB };
@@ -287,15 +311,17 @@ export function herosDeLEngagement(h: HerosABatir, idNeuf: FabriqueDId, cat: Cat
       ...(edition === '5e' ? { progression: edition } : {}),
     };
   }
-  return herosDuBrouillon(h, idNeuf, desDuPlanDe(h.brouillon).des, cat);
+  const { id, ...engagement } = h;
+  return auxIdsDe(essaiDe(engagement, cat), id, idNeuf);
 }
 
-/** Le héros que bâtirait l'engagement `h` s'il entrait aussitôt dans la partie `s`, aux ids de `idNeuf` : sa fiche sous l'id et
- *  aux faces qu'elle a déjà, sinon aux dés de l'id que la partie forgera. MyEdO/game#5215 */
-export const apercuDeLEngagement = (h: HerosEngage | HerosABatir, { catalogue, prochainId }: Pick<Jeu & CatalogueDeLaPartie, 'catalogue' | 'prochainId'>, idNeuf: FabriqueDId): Combatant =>
-  herosDeLEngagement('fiche' in h ? { id: idDuGenre(GENRE_DU_HEROS, prochainId), faces: {}, ...h } : h, idNeuf, catalogue);
+/** Le héros que bâtirait l'engagement `h` s'il entrait aussitôt dans la partie `s`, aux ids de `idNeuf`, absente : celle d'un
+ *  essai (`essaiDe`) : sa fiche sous l'id et aux faces qu'elle a déjà, sinon aux dés de l'id que la partie forgera. MyEdO/game#5215 */
+export const apercuDeLEngagement = (h: HerosEngage | HerosABatir, { catalogue, prochainId }: Pick<Jeu & CatalogueDeLaPartie, 'catalogue' | 'prochainId'>, idNeuf?: FabriqueDId): Combatant =>
+  ('brouillon' in h && !idNeuf ? essaiDe(h, catalogue).heros
+    : herosDeLEngagement('fiche' in h ? { id: idDuGenre(GENRE_DU_HEROS, prochainId), faces: {}, ...h } : h, idNeuf ?? fabriqueLocale('essai'), catalogue));
 
-/** Le héros du brouillon engagé `h`, aux ids de `idNeuf` : bâti sous son plan de carrière et ce qu'il donne à l'engagement (`aLEngagement`), ses dotations
+/** Le héros du brouillon engagé `h`, aux ids de `idNeuf` : bâti sous son plan de carrière et ce qu'il donne à l'engagement (`aLEngagement`), l'une des mutations qu'il propose (`mutationsDuPlan`) à sa graine, ses dotations
  *  d'initialisation remises et portées (`remettreEtPorter`), puis porté par son budget (`porterParLeBudget`) ou au
  *  niveau de son engagement (`porterAuNiveau`), au plein Statut de sa carrière (`auPleinStatut`) ; un PNJ (`CreatorDraft.pnj`) est désigné important, sinon il perd son Destin et sa
  *  Résilience (`pnjDeLEngagement`). Le plan se suit aux dés de `des`, aux flux du porteur du brouillon (`desDuPlan`).
@@ -306,16 +332,19 @@ function herosDuBrouillon(h: EngagementDuBrouillon, idNeuf: FabriqueDId, des: So
     const { label, aLEngagement } = garanti(entreeDe('plansDeCarriere', h.plan, cat), h.plan, 'plan de l’engagement');
     hero = { ...hero, planDeCarriere: h.plan };
     if (aLEngagement) applyOps(hero, aLEngagement, { idNeuf, auteurId: null, catalogue: cat, label: dataLabel(label), source: { kind: 'planDeCarriere', id: h.plan } });
+    const offertes = mutationsDuPlan(hero, cat);
+    if (offertes.length) attacherLaMutation(hero, garanti(mutationById(offertes[hashSeed(`mutation/${h.brouillon.seed}`) % offertes.length].id, cat), h.plan, 'mutation du plan'), [], null, cat);
   }
   for (const { niveau, ref } of h.initialisation?.designations ?? []) {
     const verdict = designationDeCompetence(hero, niveau, ref, cat);
     if ('heros' in verdict) hero = verdict.heros;
   }
   hero = remettreEtPorter(hero, h.initialisation?.dotations ?? [], idNeuf, cat);
-  const { id } = hero;
-  const aPorter = { ...hero, id: h.brouillon.desDuPlan?.porteur ?? id };
-  hero = { ...(h.budget ? porterParLeBudget(aPorter, h.budget, idNeuf, des, cat) : porterAuNiveau(aPorter, h.niveau ?? 1, idNeuf, des, cat)), id };
-  hero = auPleinStatut(hero);
+  const duPorteur = sourceSousIdentite(des, hero.id, h.brouillon.desDuPlan?.porteur ?? hero.id);
+  hero = h.budget ? porterParLeBudget(hero, h.budget, idNeuf, duPorteur, cat) : porterAuNiveau(hero, h.niveau ?? 1, idNeuf, duPorteur, cat);
+  hero = structuredClone(auPleinStatut(hero));
+  rangerSonVrac(hero, cat);
+  poserLesSetsPermis(hero, panoplierChaqueArme, cat);
   if (h.brouillon.pnj) hero = pnjDeLEngagement(hero, h.brouillon.pnj);
   if (h.tirages) hero = { ...hero, tirages: h.tirages };
   return h.idDeRoster ? { ...hero, idDeRoster: h.idDeRoster } : hero;
@@ -331,16 +360,30 @@ function pnjDeLEngagement(hero: Combatant, pnj: NonNullable<CreatorDraft['pnj']>
 /** La source des dés du plan de carrière du brouillon `d` (`desDuPlan`). */
 const desDuPlanDe = (d: CreatorDraft) => sourceAuxFaces(new Map(Object.entries(d.desDuPlan?.faces ?? {})));
 
-/** L'essai du héros de `h` sous `cat`, retenu par engagement : le Niveau qu'il atteint, lu sur une fabrique jetable (#2907),
- *  et les jets de son plan de carrière. */
+/** L'essai du héros de `h` sous `cat`, retenu par plan levé (`CreatorDraft.desDuPlan`), à défaut par engagement, tant que rien d'autre que
+ *  les dés de sa bourse n'y change : le héros, aux ids d'une fabrique jetable (#2907), et les jets de son plan de carrière. */
 function essaiDe(h: EngagementDuBrouillon, cat: Catalogue): EssaiDuHeros {
-  return essaiRetenu(h, [cat], () => {
-    const { des, jets } = desDuPlanDe(h.brouillon);
-    return { niveau: herosDuBrouillon(h, fabriqueLocale('essai'), des, cat).careerLevel ?? 1, jets: jets() };
+  const { brouillon: { facesDeLaBourse: _bourse, ...brouillon }, ...engagement } = h;
+  return essaiRetenu(brouillon.desDuPlan ?? h, [cat, ...Object.entries(brouillon).flat(), ...Object.entries(engagement).flat()], () => {
+    const { des, jets } = desDuPlanDe(h.brouillon), forges = new Map<string, GenreDId>(), jetable = fabriqueLocale('essai');
+    const heros = herosDuBrouillon(h, (genre) => { const id = jetable(genre); forges.set(id, genre); return id; }, des, cat);
+    return { heros, forges, jets: jets() };
   });
 }
-interface EssaiDuHeros { niveau: number; jets: (JetDeSource & { tombe: boolean })[] }
-const essaiRetenu = memoParIdentiteEtDeps<EngagementDuBrouillon, EssaiDuHeros>();
+/** `forges` : les ids jetables de l'essai, dans leur ordre. */
+interface EssaiDuHeros { heros: Combatant; forges: ReadonlyMap<string, GenreDId>; jets: (JetDeSource & { tombe: boolean })[] }
+
+/** Le héros de l'essai, sous l'id `id`, absent : un id neuf, et aux ids que forge `idNeuf` à la place des siens, dans leur ordre. PUR. */
+function auxIdsDe({ heros, forges }: EssaiDuHeros, id: string | undefined, idNeuf: FabriqueDId): Combatant {
+  const neufs = new Map([...forges].map(([jetable, genre]) => [jetable, jetable === heros.id && id !== undefined ? id : idNeuf(genre)]));
+  const copie = <T>(x: T): T => {
+    if (typeof x === 'string') return (neufs.get(x) ?? x) as T;
+    if (Array.isArray(x)) return x.map(copie) as T;
+    return typeof x === 'object' && x !== null ? Object.fromEntries(Object.entries(x).map(([cle, v]) => [neufs.get(cle) ?? cle, copie(v)])) as T : x;
+  };
+  return copie(heros);
+}
+const essaiRetenu = memoParIdentiteEtDeps<object, EssaiDuHeros>();
 
 /** Les jets que le plan de carrière demande pour porter le héros de `h` au niveau ou par le budget de son engagement, et
  *  que son brouillon n'a pas (`essaiDe`). #7589 */
@@ -352,14 +395,15 @@ export function jetsDuPlan(h: EngagementDuBrouillon, cat: Catalogue = catalogueD
 /** L'engagement `h`, les dés de son plan de carrière tombés par `lever` (`jetsDuPlan`), aux flux de `porteur`, l'id du héros
  *  qu'il bâtira. #7589 */
 export function auxDesDuPlan<H extends EngagementDuBrouillon>(h: H, porteur: string, lever: (d: CreatorDraft, tirage: GesteDuBrouillon) => CreatorDraft, cat: Catalogue = catalogueDuProcessus()): H {
-  const jets = jetsDuPlan({ ...h, brouillon: { ...h.brouillon, desDuPlan: { porteur, faces: {} } } }, cat);
-  return jets.length ? { ...h, brouillon: lever(h.brouillon, tirerLePlan(porteur, jets)) } : h;
+  const aLever = { ...h, brouillon: { ...h.brouillon, desDuPlan: { porteur, faces: {} } } };
+  const jets = jetsDuPlan(aLever, cat);
+  return jets.length ? { ...h, brouillon: lever(h.brouillon, tirerLePlan(porteur, jets)) } : aLever;
 }
 
 /** Le Niveau de carrière où entre le brouillon engagé `h` : celui que son budget atteint, lu d'un essai de son héros
  *  (`essaiDe`), ou celui de son engagement (absent : le premier). MyEdO/game#5601 */
 export function niveauDeLEngagement(h: EngagementDuBrouillon, cat: Catalogue = catalogueDuProcessus()): number {
-  return h.budget ? essaiDe(h, cat).niveau : h.niveau ?? 1;
+  return h.budget ? essaiDe(h, cat).heros.careerLevel ?? 1 : h.niveau ?? 1;
 }
 
 /** La carrière et le Niveau du héros que `h` bâtira, lus avant de le bâtir : la carrière actuelle du pré-tiré ou du

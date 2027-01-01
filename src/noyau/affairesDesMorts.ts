@@ -12,6 +12,7 @@ import { palierAtteint } from '../engine/encumbrance';
 import { armesDuSet, recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { compatibleAmmo } from '../engine/items/munitions';
 import { isShieldItem } from '../engine/items/arme';
+import { estUneArmureDuPorteur } from '../engine/items/dotations';
 import { itemsEncumbrance, maxEncumbrance, totalEncumbrance } from '../engine/items/charge';
 import { loadoutSetSlot } from '../engine/items/lots';
 import { setADeuxMains } from '../engine/items/maniement';
@@ -87,7 +88,7 @@ function essaiDArme(h: Combatant, it: ItemInstance, cat: Catalogue): Essai | nul
 
 /** L'essai de `it` pour `h` sous `cat`, une fois par référence, par sa sorte ; `null` pour ce qui ne se porte ni ne se tient au combat. */
 export const essaiDe = memoParIdentite((cat: Catalogue) => memoParIdentite((h: Combatant) => memoParIdentite((it: ItemInstance): Essai | null =>
-  (it.destroyed ? null : it.kind === 'armor' ? essaiDArmure(h, it, cat) : it.kind === 'melee' || it.kind === 'distance' ? essaiDArme(h, it, cat) : null))));
+  (it.destroyed ? null : estUneArmureDuPorteur(it) ? essaiDArmure(h, it, cat) : it.kind === 'melee' || it.kind === 'distance' ? essaiDArme(h, it, cat) : null))));
 
 /** L'objet `it` répond-il à l'objet `o` d'un préparatif : son trapping, et l'un de ses sujets s'il en demande. */
 const repond = (it: ItemInstance, o: ObjetDuPreparatif): boolean => it.trappingId === o.id && !it.destroyed && (!o.sujets || (it.spec !== undefined && o.sujets.includes(it.spec)));

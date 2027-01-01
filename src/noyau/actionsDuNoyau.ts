@@ -107,7 +107,7 @@ import type {
   IdDArticle,
 } from './designations';
 import type { FenetreAValider, FenetreQuiSeFerme } from './modalArbiter';
-import type { RefDesignee, TexteLibre } from '../data/schemas/grammaire/ref';
+import type { Id, RefDesignee, TexteLibre } from '../data/schemas/grammaire/ref';
 import type { IdDeLieu, IdDeRegion } from '../lib/idDeLieu';
 import type { ReglageDeLampe } from '../data/schemas/grammaire/valeurs/objets';
 import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
@@ -361,6 +361,8 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   ouvrirLaCreation: (entree: EntreeDeLEngagement, depart?: HorsDesignation<CreatorDraft>) => void;
   /** Renvoie un héros du groupe ou de la réserve d'une compagnie (propriétaire seul). */
   renvoyerLeHeros: (herosPlaceId: IdDeHerosPlace) => void;
+  /** Donne à la recrue offerte au groupe une mutation que propose son plan, ou la lui reprend (`refusDeLaMutation`). MyEdO/game#5215 */
+  changerLaMutation: (herosPlaceId: IdDeHerosPlace, mutation: Id<'mutation'>) => void;
   /** Compagnies (#5251) : crée une compagnie, la première tenant le groupe, pilotée par un profil du jeu (#5214) ; engage au groupe un héros de la réserve
    *  de la compagnie du groupe ; passe un héros engagé à cette réserve ; passe un héros d'une réserve à celle d'une autre
    *  compagnie (#5303), à gages selon `options` (#5236). */
@@ -377,6 +379,8 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
    *  (`noyau/lieutenantsFlow.ts`). MyEdO/game#7875 */
   designerLeLieutenant: (herosPlaceId: IdDeHerosPlace) => void;
   retirerLeLieutenant: (herosPlaceId: IdDeHerosPlace) => void;
+  /** Verse du pot de la bande au membre qui tient sa bourse ce qui lui manque pour un objet, qu'il prend aussitôt (`noyau/prime.ts`). MyEdO/game#7875 */
+  verserUnePrime: (herosPlaceId: IdDeHerosPlace, objet: IdDObjetDuCatalogue) => void;
   /** Place un combattant à son bord pendant la pause du premier Round d'une bataille à scénario ; refusé et dit par `refusDePlacer`
    *  (`noyau/deploiement.ts`). MyEdO/game#7875 */
   poserLeCombattant: (aPlacerId: IdDeCombattantAPlacer, vers: Pt) => void;
@@ -596,7 +600,7 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   affecterDesHommes: (compagnie: IdDeCompagnie, affectation: import('./garde').Affectation) => void;
   /** Ouvre au lieu que la compagnie `compagnie` tient en propre, et où elle se tient, le chantier de la construction `sorte`, payé de sa bourse (`noyau/chantierDuLieu.ts`). Refus DIT
    *  (`refusDeFaireBatir`). MyEdO/game#6075 */
-  faireBatir: (compagnie: IdDeCompagnie, sorte: import('../data/schemas/grammaire/ref').Id<'serviceDeLieu'>) => void;
+  faireBatir: (compagnie: IdDeCompagnie, sorte: Id<'serviceDeLieu'>) => void;
   /** Le héros `herosPlaceId` de la compagnie `compagnie` prend la place du chef mort du poste `poste`, au lieu où elle se tient ; il quitte
    *  celui qu'il commandait, et sa compagnie sans faction entre au service du poste (noyau/chefsDePoste). Refus DIT
    *  (`refusDePrendreLePoste`). MyEdO/game#7672 */

@@ -31,7 +31,8 @@ import {
   porteurDeLaFiche,
   renvoyable,
   rangsDeLaBande,
-  sansCommandement,
+  peutCommander,
+  horsDesRangs,
   refKey,
   refusDeDesignerLeMeneur,
   refusDeNommer,
@@ -396,19 +397,25 @@ function placeDansLaBande(etat: Jeu & Partial<CatalogueDeLaPartie>, id: string):
   ];
 }
 
-/** Le rang `rang` d'un membre et ce qu'il vaut, `homme` sans rang. MyEdO/game#7875 */
-export const puceDuRang = (rang: RangDuMembre | 'homme'): Puce => puce(`rang-de-bande/${rang}`, t(`ecran.bande.${rang}`), null, t(`ecran.bande.${rang}.detail`));
+/** `h` pourrait-il prendre une place de lieutenant (`peutCommander`) ; jamais sans lieutenants au jeu. PUR. MyEdO/game#7875 */
+export function nommable(etat: Pick<Jeu, 'reglageDuTour'>, h: Combatant, cat: Catalogue): boolean {
+  const regle = etat.reglageDuTour?.lieutenants;
+  return !!regle && peutCommander(h, regle, cat);
+}
+
+/** Le rang `rang` d'un membre et ce qu'il vaut ; sans rang, `nommable` à qui peut en prendre un (`nommable`), sinon `homme`. MyEdO/game#7875 */
+export const puceDuRang = (rang: RangDuMembre | 'nommable' | 'homme'): Puce => puce(`rang-de-bande/${rang}`, t(`ecran.bande.${rang}`), null, t(`ecran.bande.${rang}.detail`));
 
 /** Le rang du membre `id` dans la bande du groupe (`rangsDeLaBande`), et le geste qui le nomme lieutenant ou le lui retire ; vide sans
- *  lieutenants au jeu (`ReglageDuTour.lieutenants`), et à qui ne commande personne (`sansCommandement`). MyEdO/game#7875 */
+ *  lieutenants au jeu (`ReglageDuTour.lieutenants`), et à qui n'en a jamais (`horsDesRangs`). MyEdO/game#7875 */
 export function lieutenance(etat: Jeu & Partial<CatalogueDeLaPartie>, id: string): Element[] {
   if (!etat.reglageDuTour?.lieutenants) return [];
   const cat = catalogueDu(etat);
   const rang = rangsDeLaBande(etat, etat.compagnieDuGroupe)(id);
   const h = membreParId(etat, id);
-  if (!h || (!rang && sansCommandement(h, cat))) return [];
+  if (!h || (!rang && horsDesRangs(h, cat))) return [];
   return [
-    puceDuRang(rang ?? 'homme'),
+    puceDuRang(rang ?? (nommable(etat, h, cat) ? 'nommable' : 'homme')),
     ...(rang === 'chef' ? [] : [rang
       ? boutonDeGeste('lieutenant', t('ecran.bande.retirer'), { verbe: NOM_DE_VERBE.retirerLeLieutenant, args: [id] }, humanizeRefus(refusDeRevoquer(etat, id), cat))
       : boutonDeGeste('lieutenant', t('ecran.bande.nommer'), { verbe: NOM_DE_VERBE.designerLeLieutenant, args: [id] }, humanizeRefus(refusDeNommer(etat, id), cat))]),

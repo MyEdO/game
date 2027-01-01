@@ -17,8 +17,12 @@ import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 export const auCoffre = (c: Pick<Compagnie, 'coffre'> | undefined, objet: Id<'trapping'>): number => c?.coffre?.[objet] ?? 0;
 
 /** Ce qui refuse de sortir `n` exemplaires de `objet` du coffre de la compagnie `id` ; `null` : ils y sont. PUR. */
-export function refusDePuiserAuCoffre(s: EtatDesCompagnies, id: IdDeCompagnie, objet: Id<'trapping'>, n: number): RaisonDuRefus | null {
-  const stock = auCoffre(compagnieParId(s, id), objet);
+export const refusDePuiserAuCoffre = (s: EtatDesCompagnies, id: IdDeCompagnie, objet: Id<'trapping'>, n: number): RaisonDuRefus | null =>
+  refusDeTirerDuCoffre(compagnieParId(s, id), objet, n);
+
+/** Ce qui refuse de sortir `n` exemplaires de `objet` du coffre de la compagnie `c` ; `null` : ils y sont. PUR. */
+export function refusDeTirerDuCoffre(c: Pick<Compagnie, 'coffre'> | undefined, objet: Id<'trapping'>, n: number): RaisonDuRefus | null {
+  const stock = auCoffre(c, objet);
   return stock >= n ? null : { motif: 'coffreInsuffisant', objet: { id: objet }, n, stock };
 }
 

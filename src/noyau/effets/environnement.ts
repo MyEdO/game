@@ -10,7 +10,12 @@ import type { IssueDeTest } from '../../engine/issueDeTest';
 import { membresDeLaCotisation } from '../bourseFlow';
 import { auContact } from '../monde/footprint';
 import { ecrireActeur, inBattleId } from '../monde/combatants';
-import { avecLaCompagnie, porteurDuFlow } from '../compagnies';
+import {
+  avecLaCompagnie,
+  effectifDeLaCompagnie,
+  estDetention,
+  porteurDuFlow,
+} from '../compagnies';
 import { pushReveal } from './journal';
 import { effectTargets, herosVise } from './cibles';
 
@@ -50,7 +55,7 @@ export interface EffectEnv {
   /** Le contexte de la feuille de combat ou de Sort que ce lot joue au navire (`PorteurDuFlow.ctx`). HEPG 46 l.137, l.175 */
   ctx?: PorteurDuFlow['ctx'];
   /** Cibles d'un effet `groupe`/`heros` (héros vivants concernés, bon ensemble) — `effectTargets`. */
-  targets(on: 'groupe' | 'heros', heroId?: string): Combatant[];
+  targets(on: CibleDuFlow, heroId?: string): Combatant[];
   /**
    * Le héros visé (`choisirHeros`) : `heroId` désigne ; absent, `pick(heros)` rend l'index (−1 = abandon), et sans `pick` le
    * premier. `null` : aucun, ou le désigné est mort.
@@ -115,10 +120,17 @@ export function effectifDuFlow(s: Jeu, porteurId: string | undefined): Combatant
   return cotisation && membresDeLaCotisation(s, cotisation).filter((h) => !h.dead);
 }
 
-/** Les cibles `on` d'un Effet du Flow porté par le héros `porteurId` : le groupe du Flow (`effectifDuFlow`), ou le héros
- *  désigné, son porteur par défaut (`effectTargets`). */
-export const ciblesDuFlow = (s: Jeu, porteurId: string | undefined, on: 'groupe' | 'heros', heroId?: string): Combatant[] =>
-  (on === 'groupe' ? effectifDuFlow(s, porteurId) : undefined) ?? effectTargets(s, on, heroId ?? porteurId);
+/** Ceux que vise un Flow : son groupe, un héros, ou de sa compagnie les morts, ou les captifs. */
+export type CibleDuFlow = 'groupe' | 'heros' | 'morts' | 'captifs';
+
+/** Les cibles `on` d'un Effet du Flow porté par le héros `porteurId` : le groupe du Flow (`effectifDuFlow`), les morts de sa compagnie,
+ *  ceux des siens que l'on retient captifs (`Detenu.captif`), ou le héros désigné, son porteur par défaut (`effectTargets`). MyEdO/game#5215 */
+export function ciblesDuFlow(s: Jeu, porteurId: string | undefined, on: CibleDuFlow, heroId?: string): Combatant[] {
+  if (on === 'groupe' || on === 'heros') return (on === 'groupe' ? effectifDuFlow(s, porteurId) : undefined) ?? effectTargets(s, on, heroId ?? porteurId);
+  const compagnie = porteurDuFlow(s, porteurId)?.compagnie ?? s.compagnieDuGroupe;
+  return on === 'morts' ? effectifDeLaCompagnie(s, compagnie).filter((h) => h.dead)
+    : s.detenus.flatMap((d) => (estDetention(d) && d.captif !== undefined && d.compagnie === compagnie && !d.heros.dead ? [d.heros] : []));
+}
 
 /** Le héros visé (`herosVise`) d'un Effet du Flow porté par `porteurId`, dans le groupe de ce Flow (`effectifDuFlow`). */
 export function choisirHeros(s: Jeu, porteurId: string | undefined, heroId: string | undefined, pick?: (heros: Combatant[]) => number): Combatant | null {

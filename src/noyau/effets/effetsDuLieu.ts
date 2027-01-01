@@ -29,7 +29,6 @@ import { activityById } from '../../engine/activities';
 import { refusCandidatActivite } from '../../engine/equipageDEtape';
 import { AVAILABILITIES } from '../../engine/types';
 import { ouvrirLesJeux, refusDOuvrirLaTaverne, tavernNpcOffers } from '../tavernFlow';
-import { offrirDesRecrues, refusDOffrirDesRecrues } from '../piloteDesCompagnies';
 import { refusDeQuitterLaScene, jouerLArrivee } from '../entreeEnScene';
 import { refusDOuvrirLaCarte } from '../avanceeDuTrajet';
 import { refusDAmorcerLaBataille } from '../massBattleFlow';
@@ -60,6 +59,7 @@ import { creatureSemee, chasseSemee, lancerDeLEffet, enjeuDuTestEtendu } from '.
 import { ouvrirLaRecolte, openMedicalAidEffect } from './appliquer';
 import { candidatsDuTestEtendu, ouvrirLeTestEtenduDuGroupe, enfonceursDeLaPorte } from './testEtendu';
 import { refermer } from '../stateFields';
+import { offrirDesRecrues, refusDOffrirDesRecrues } from '../offreDeRecrues';
 
 /** Les Effets d’un lieu : passages, navire, combat, commerce, Tests et sorts. */
 export const EFFETS_DU_LIEU: Pick<EffectHandlerMap, 'transition' | 'transitionBack' | 'openWorldMap' | 'setVessel' | 'adjustVessel' | 'leaveVessel' | 'startCombat' | 'changerDeBloc' | 'startPursuit' | 'startMassBattle' | 'openMerchant' | 'ouvrirLEtablissement' | 'offrirDesRecrues' | 'developper' | 'batir' | 'recolter' | 'chasser' | 'openPort' | 'openTavernGames' | 'medicalAid' | 'castSpell' | 'extendedTest' | 'forceDoor'> = {

@@ -6,7 +6,7 @@ import { z } from 'zod';
 import { tableTotale } from '../../../lib/tableTotale';
 import { AVAILABILITIES } from '../../../engine/types';
 import { scenesSansRencontre } from '../../../engine/massBattle';
-import { avecApparenceDObjetDonne, objetDonneSpecialisableSchema } from '../grammaire/valeurs/objets';
+import { avecApparenceDObjetDonne, nombreDUnitesSchema, objetDonneSpecialisableSchema } from '../grammaire/valeurs/objets';
 import { favorLevelSchema } from '../grammaire/valeurs/recolte';
 import { jourDuCalendrierSchema } from '../grammaire/valeurs/plages';
 import { roleDansLaPoursuiteSchema } from '../grammaire/valeurs/poursuite';
@@ -33,7 +33,7 @@ import {
   compagnieDeLaPartieSchema,
   montantSansTirageSchema,
   porteeDeCotisationSchema,
-  nombreDUnitesSchema,
+
 } from '../grammaire/mecanique/valeursDOp';
 import { idDe, recordDIds, ref, refOuSpec, refs, refTypee, specDe } from '../grammaire/ref';
 import { affinerAvecCatalogues, raffinementDeCatalogue } from '../grammaire/raffinement';
@@ -593,6 +593,7 @@ export const engagerAGagesSchema = nommerChamps(z.strictObject({
   type: z.literal('engagerAGages'),
   personne: z.union([
     nommerNoeud(nommerChamps(z.strictObject({ ...executantSchema.shape, ...sansGages }), { ...metaDesChamps(executantSchema, { exigees: true }), ...SANS_GAGES }), { label: 'personne' }),
+    nommerNoeud(nommerChamps(z.strictObject({ profil: executantSchema.shape.profil, ...sansGages }), { profil: metaDesChamps(executantSchema, { exigees: true }).profil, ...SANS_GAGES }), { label: 'créature sans carrière' }),
     nommerNoeud(z.literal('expert'), { label: 'expert connu' }),
     nommerNoeud(nommerChamps(z.strictObject({ entite: ref(PERSONNAGES_DE_LA_SCENE), nom: z.string().min(1).optional(), ...sansGages }), { entite: { label: 'personnage', texte: { regime: 'technique' } }, nom: { label: 'nom', hint: 'Le nom sous lequel il s’engage, quand la scène le montre sans', texte: { regime: 'designation' } }, ...SANS_GAGES }), { label: 'personnage de la scène' }),
   ]),

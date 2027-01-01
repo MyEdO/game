@@ -10,7 +10,7 @@ import { mountProfileForCreature } from '../../src/engine/mountTravel';
 import { comptoirEnScene, REGARD_NEUF, type RegardAuComptoir } from '../../src/hote/comptoirEnScene';
 import type { Appel } from '../../src/hote/elements';
 import { garanti } from '../../src/lib/garanti';
-import { catalogueDuBanc, catalogueDuJeu5e, ouvrirLeBanc } from '../../src/noyau/banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc } from '../../src/noyau/banc.testkit';
 import { ID_DE_LA_COMPAGNIE_DU_GROUPE } from '../../src/noyau/compagnies';
 import { comptoirDeScene } from './comptoirDeScene';
 import type { DessinsDeLHote } from './elements';
@@ -139,28 +139,6 @@ it('une arme abîmée se répare', () => {
   p.cliquer(p.par('[data-regard]', 'Réparer'));
   p.cliquer(p.suite());
   expect(p.lui('Anna').items!.find((i) => i.uid === 'usee')!.damageTaken ?? 0).toBe(0);
-});
-
-it('une pièce magique se compose, dit ce qu’elle engage, puis se commande', () => {
-  const p = auComptoir(240 * 20000, catalogueDuJeu5e);
-  p.cliquer(p.par('[data-regard]', 'Pièce magique'));
-  p.cliquer(p.page.querySelector<HTMLElement>('[data-touche="F"]'));
-  p.cliquer(p.page.querySelector<HTMLElement>('[data-id="chose/epee"]'));
-  expect([p.suite().textContent, p.page.querySelector('.gs-contrat')]).toEqual([expect.stringContaining('Choisir sa magie'), null]);
-  p.cliquer(p.suite());
-  p.cliquer(p.page.querySelector<HTMLElement>('[data-id="chose/embrasee"]'));
-  const contrat = () => p.page.querySelector('.gs-contrat')!.textContent;
-  expect(contrat()).toMatch(/16 semaines.*2 Activités.*Faveur mineure.*Réussie/);
-  p.cliquer(p.page.querySelector<HTMLElement>('[data-id="chose/funeste"]'));
-  const tenues = () => p.tous('.gs-rayons [aria-pressed="true"]').map((x) => x.dataset.id);
-  expect(tenues()).toEqual(['chose/funeste']);
-  p.cliquer(p.page.querySelector<HTMLElement>('[data-touche="P"]'));
-  p.cliquer(p.page.querySelector<HTMLElement>('[data-id="chose/embrasee"]'));
-  expect(tenues().sort()).toEqual(['chose/embrasee', 'chose/funeste']);
-  p.cliquer(p.page.querySelector<HTMLElement>('[data-id="essai/Bern"]'));
-  p.cliquer(p.suite());
-  expect(p.banc.getState().pendingOrders).toMatchObject([{ genre: 'ouvrage', heroId: 'Bern', objet: { trappingId: 'epee' } }]);
-  expect(p.par('.gs-panier', 'En commande')?.textContent).toMatch(/pour Bern, dans 16 semaines/);
 });
 
 it('qui ne prend que ce qu’il cherche n’a que la page Vendre, son seul bien, et dit ce qu’il en donne (Lustria 85 l.7 ; MyEdO/game#5399)', () => {

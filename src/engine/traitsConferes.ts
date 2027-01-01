@@ -1,6 +1,6 @@
 /**
- * Les Traits que confère à un combattant ce qui les lui prête (`grantTrait` en passif) : la fiche ou la Qualité d'un objet
- * porté ou tenu, une aura reçue, un passif tenu sous Condition. POSÉS dans `c.traits`, donc vus de tous leurs lecteurs, et
+ * Les Traits que confère à un combattant ce qui les lui prête (`grantTrait` en passif) : un Talent qu'il possède, la fiche ou
+ * la Qualité d'un objet porté ou tenu, une aura reçue, un passif tenu sous Condition. POSÉS dans `c.traits`, donc vus de tous leurs lecteurs, et
  * repris quand le donneur ne les prête plus. ADE II 21 l.480 ; Lustria 39 l.31 ; DPG 34 l.33 ;
  * LDB 48 l.593-601 ; VDM 51 l.21-34
  */
@@ -12,6 +12,7 @@ import type { OpPassive } from '../data/schemas/grammaire/mecanique/typesDesOps'
 import { passifsDesObjetsPortes } from './passifsDObjet';
 import type { TraitInstance } from './statEntry';
 import { passifsRecus } from './suspension';
+import { talentPassiveMods } from './talentsPossedes';
 import { traitsConferes } from './traitOctroye';
 import { sourceDuCodex, type Combatant, type EffectSource } from './types';
 
@@ -20,8 +21,9 @@ const cleDuTrait = (t: TraitInstance): string => JSON.stringify([t.id, t.value ?
 /** Le Trait, son donneur et la source qu'il en tient. */
 const cleDuDon = (t: TraitInstance): string => JSON.stringify([cleDuTrait(t), t.donneur, t.src?.kind, t.src?.id]);
 
-/** Les passifs prêtés à `c`, chacun sous son donneur : ceux de ses objets, puis ceux qu'on lui projette. */
+/** Les passifs prêtés à `c`, chacun sous son donneur : ceux de ses Talents, de ses objets, puis ceux qu'on lui projette. */
 const prets = (c: Combatant, cat: Catalogue): { donneur: string; src: EffectSource | undefined; op: OpPassive }[] => [
+  ...talentPassiveMods(c, cat).map(({ op, src }) => ({ donneur: c.id, src: src && sourceDuCodex(src), op })),
   ...passifsDesObjetsPortes(c, cat).flatMap(({ objet, src, ops }) => ops.map((op) => ({ donneur: objet.uid, src, op }))),
   ...passifsRecus(c).map(({ op, src, de }) => ({ donneur: de ?? c.id, src: src && sourceDuCodex(src), op })),
 ];

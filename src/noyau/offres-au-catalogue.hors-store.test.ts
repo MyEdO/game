@@ -165,8 +165,8 @@ it('lit l’icône de l’action et distingue les rangs vides de l’action disp
   const [sousA, sousB, retourA] = projeterLesCases();
   expect([sousA[0]?.icon, sousB[0]?.icon, retourA[0]?.icon]).toEqual(['action/incanter', 'drapeau/focalisation', 'action/incanter']);
   expect(retourA[3]).toEqual(sousA[3]);
-  expect(sousA[3]).toMatchObject({ entree: ACTION_MEMORISEE, label: 'Défensive du témoin', icon: 'drapeau/posture-defensive' });
-  expect(sousB[3]).toEqual({ entree: ACTION_MEMORISEE, label: 'defensive', sort: null, icon: 'interface/interdit', geste: null, refus: { motif: 'plusEnMain' }, armee: false });
+  expect(sousA[3]).toMatchObject({ entree: ACTION_MEMORISEE, label: 'Défensive du témoin', icon: 'drapeau/posture-defensive', economie: 'action' });
+  expect(sousB[3]).toEqual({ entree: ACTION_MEMORISEE, label: 'defensive', sort: null, icon: 'interface/interdit', geste: null, refus: { motif: 'plusEnMain' }, armee: false, aChoisir: false, economie: 'aucun' });
   for (const cases of [sousA, sousB, retourA]) {
     expect(cases).toHaveLength(6);
     expect([cases[1], cases[4], cases[5]]).toEqual([null, null, null]);

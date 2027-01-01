@@ -56,7 +56,7 @@ import { noterEntreLesCamps } from '../ententes';
 import { lignesDeLaFaim } from '../placeAssiegee';
 import { croisementAuLieu } from '../croisement';
 import { rentrerLesEclaireurs } from '../eclaireurs';
-import { compterLaBataille, meneurParmi } from '../lieutenants';
+import { meneurParmi } from '../lieutenants';
 import { connaitLesPrisonniers } from '../captifs';
 import { capturerLesVaincus, epargneAuxPertes, preneurDuCamp } from '../prisonniers';
 import { lignesDeLaSolde } from '../soldeDesTroupes';
@@ -358,7 +358,6 @@ export function suivreLIssue(get: Get, set: Set, rencontre: Extract<RencontreDuT
   if (deCetteIssue) acheverLesVaincus(get, set, deCetteIssue.vaincus);
   journaliserLesMorts(get, avant.morts);
   if (!cause) payerLeCombat(get, set, rencontre, avant);
-  if (!rencontre.auxPrises) compterLaBataille(get, set, avant.idsDebout.flat());
   if (partage && deCetteIssue) {
     const valeurDesVaincus = partage.battus.reduce((n, rang) => n + avant.valeurs[rang], 0);
     for (const rang of partage.gagnants) {

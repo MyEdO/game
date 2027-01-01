@@ -94,6 +94,7 @@ type RefusPourLAuteur =
   | { motif: 'profilTroupe'; troupe: number }
   | { motif: 'profilPeriode'; periode: number }
   | { motif: 'profilRenforts'; renforts: number }
+  | { motif: 'profilDepart'; depart: number }
   | { motif: 'ordresPortee'; portee: number }
   | { motif: 'ordresReserve'; reserve: number }
   | { motif: 'ordresSeuilDeRepli'; seuil: number }
@@ -219,7 +220,7 @@ export type RaisonDuRefus =
       | 'sansFormat' | 'partyInCombat' | 'seatSlotsSpent' | 'herosDecede' | 'herosDamne' | 'herosALaRetraite' | 'horsDeLaReserve' | 'horsDUneReserve'
       | 'dejaDeLaCompagnie' | 'lienDePatronage' | 'retourAGages' }
   | { motif: 'horsDesPlaces' | 'sansPatron' | 'soiMeme' | 'dejaCePatron' | 'patronMort' | 'patronLie' | 'patronFrancTireur' | 'celebreMort' | 'aDesHommesDeMain'
-      | 'autreCompagnie' | 'autreSiege' | 'hommeDeMainMort' }
+      | 'autreCompagnie' | 'autreSiege' | 'hommeDeMainMort' | 'mutationHorsDuPlan' | 'mutationNecessaire' | 'limitesDeMutation' }
   | { motif: 'siegeHorsDeLaTable' | 'herosAbsentDuGroupe' | 'hommeDeMainSuitSonPatron' | 'emplacementInconnu' | 'emplacementOccupe'
       | 'compagnieHorsDeLaPartie' | 'editionEnPartie' | 'compagnieDuGroupe' | 'siegeDuMonde' | 'participantInconnu' | 'siegeEnReconnexion' }
   | { motif: 'partyFull'; max: number }
@@ -266,7 +267,7 @@ export type RaisonDuRefus =
   | { motif: 'specialisationDOuvrageAChoisir'; source: NomDeDonnee }
   | { motif: 'activiteHorsDuFamilier'; qui: NomDeDonnee; activite: NomDeDonnee }
   | { motif: 'activiteDUneBete'; qui: NomDeDonnee }
-  | { motif: 'activiteFermee' | 'activiteSansVoie' | 'activiteDUnAutreLieu' | 'reserveeAuxDetenus' | 'apresLaBanque'; activite: NomDeDonnee }
+  | { motif: 'activiteFermee' | 'activiteSansVoie' | 'activiteDUnAutreLieu' | 'reserveeAuxDetenus' | 'apresLaBanque' | 'activiteDejaPrise'; activite: NomDeDonnee }
   | { motif: 'changementALIntermede' | 'expertRequis'; qui: NomDeDonnee; activite: NomDeDonnee }
   | { motif: 'reussiteSansObjet'; qui: NomDeDonnee; activite: NomDeDonnee; sansObjet: RaisonSansObjet | FaitDeDureeDeMaladie }
   | { motif: 'incomeBlocked'; qui: NomDeDonnee; evenement?: CodexTarget }
@@ -549,7 +550,7 @@ export type RaisonDuRefus =
   | { motif: 'lieutenantsAuComplet'; max: number }
   | { motif: 'deploiementClos' }
   | { motif: 'horsDuDeploiement'; qui: NomDeDonnee }
-  | { motif: 'pasAssezDeBatailles'; qui: NomDeDonnee; batailles: number }
+  | { motif: 'niveauTropBas'; qui: NomDeDonnee; niveau: number }
   | { motif: 'aucunTour' | 'campagneFinie' | 'tourRevele' | 'ordreNonOffert' | 'horsDuCamp' | 'tourApresLeCombat' | 'groupeEnScene' | 'sansRencontre'
       | 'autreRencontre' | 'autresCompagnies' | 'autresMembres' | 'autrePossession'
       | 'lieuOccupe' | 'partieNonAttendue' | 'partieIllisible' | 'horsDeSaPlage' | 'lieuChange' }
