@@ -6,12 +6,13 @@ import { engage } from '../../../src/noyau/creation/engagement.testkit';
 import { effectifDeLaCompagnie } from '../../../src/noyau/compagnies';
 import { flowFromEffects } from '../../../src/noyau/monde/flow';
 import { garanti } from '../../../src/lib/garanti';
-import { ouvrir } from '../partie';
+import { ouvrirAuDepartRetenu } from '../../../src/hote/departsRetenus.testkit';
+import { partie as campagne } from '../partie';
 
 /** Chaque compagnie au cœur `coeur`, hors celle du groupe, au départ et une fois levée celle du Baron : la progression de ses
  *  membres. */
 const compagniesDe = (coeur: '4e' | '5e') => {
-  const { partie } = ouvrir(7, { coeur });
+  const { partie } = ouvrirAuDepartRetenu(campagne)(7, { coeur });
   const progressions = () => {
     const s = partie.etat();
     return s.compagnies.filter((c) => c.id !== s.compagnieDuGroupe)

@@ -69,7 +69,7 @@ async function dessinerLesLots({ bassins, porteesM, portees, respirer }: Chantie
 }
 
 /** Monte la scène three du `lieu` : son sol, son volume, ses décors, son bâti, ses barques et ses foyers. */
-export async function monterLeMonde(lieu: Lieu, { sceneDuVolume, poserLeSol, flotte, lots, cheminees, feux: feuxDuBati, aretes, decors, decorsServis }: Apports, servis: Servis, ville: Ville | undefined, respirer: Respirer, rendu: WebGLRenderer) {
+export async function monterLeMonde(lieu: Lieu, { sceneDuVolume, poserLeSol, flotte, lots, cheminees, feux: feuxDuBati, aretes, decors, decorsServis }: Apports, servis: Servis, ville: Ville | undefined, respirer: Respirer, rendu: WebGLRenderer, signal: AbortSignal) {
   const {
     scene3d, cat, mpc, milieu, matiere, lire, eau, origine, altitude, altitudeA, plans, abriDe, porteesM,
   } = lieu;
@@ -87,7 +87,7 @@ export async function monterLeMonde(lieu: Lieu, { sceneDuVolume, poserLeSol, flo
   const barques = eau && await armerLesBarques(scene3d, origine, eau.plan.centre[1], (definition) => coqueSeule(definition, cat, servis, lire));
   if (barques) ensemble.add(barques.flotte);
   const cellules = tracerLesCellules(), bassins = creuserLesBassins(rendu, cellules, ensemble, matiere);
-  const pre = ville || milieu.contours.length ? await poserLeTerrain(lieu, { sceneDuVolume, poserLeSol }, servis.fichiers, espaceDeLaScene(scene3d, cat).bornes, ensemble, (sol) => ranger(rendu, cellules, sol)) : undefined;
+  const pre = ville || milieu.contours.length ? await poserLeTerrain(lieu, { sceneDuVolume, poserLeSol }, servis.fichiers, espaceDeLaScene(scene3d, cat).bornes, ensemble, (sol) => ranger(rendu, cellules, sol, respirer), ville ? signal : undefined) : undefined;
   await respirer();
   // Un décor servi se dessine par son modèle : le volume n'en modèle pas les faces.
   const volume = volumeDuMonde({ ...sceneDuVolume, entities: sceneDuVolume.entities.filter((e) => e.kind !== 'prop' || !e.decor || !decorsServis.has(e.decor.id)) }, decorsServis, cat);
@@ -95,7 +95,7 @@ export async function monterLeMonde(lieu: Lieu, { sceneDuVolume, poserLeSol, flo
   const lotsDuVolume: LotDeBati[] = [];
   for (const g of [...volume.morceaux, ...toitsDuMonde(sceneDuVolume, decorsServis, cat), ...couronnesDuMonde(sceneDuVolume, cat)]) {
     const { geometrie, matieres } = geometrieDuMaillage(g);
-    lotsDuVolume.push(...lotsDeLaGeometrie(poserLeSol(geometrie), matieres));
+    lotsDuVolume.push(...lotsDeLaGeometrie(await poserLeSol(geometrie), matieres));
   }
   const poses = [...aretes, ...decors];
   for (const { elements } of new Set(poses.flatMap((g) => g.poses))) elements[13] += altitudeA(elements[12], elements[14], elements[13]);

@@ -1,4 +1,4 @@
-/** Les pièges d'une bataille à scénario : posés au déploiement, ignorés de l'adversaire, déclenchés, vus, cherchés, désarmés, rendus. CRB 027 l.97-180 */
+/** Les pièges d'une bataille à scénario : posés au déploiement, ignorés de l'adversaire, déclenchés, vus, cherchés, désarmés, rendus. CRB 027 l.100-180 */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
 import { composer, entreeDe } from '../data/schemas/catalogue/catalogue';

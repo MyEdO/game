@@ -9,6 +9,7 @@ import { entreesDuJeu } from './partie';
 import { cadence, setCadence, CADENCE_DEFAULT } from '../engine/cadence';
 import { desFixes, setDesFixes, DES_FIXES_DEFAULT } from '../engine/fixedDie';
 import { stockageEnMemoire, stockageQuiLeve } from '../lib/stockage.testkit';
+import { oublierLesChoix } from '../noyau/preferences';
 import { SON_COUPE_DEFAUT, VOLUME_DEFAUT, couperLeSon, reglerLeVolume, sonCoupe, volumeDuCanal } from '../noyau/volumes';
 
 const CLE = 'wfrp4.prefs';
@@ -21,6 +22,7 @@ const avec = (valeur: unknown) => {
 };
 
 beforeEach(() => {
+  oublierLesChoix();
   setCadence(CADENCE_DEFAULT);
   setDesFixes(DES_FIXES_DEFAULT);
   reglerLeVolume('musique', VOLUME_DEFAUT);

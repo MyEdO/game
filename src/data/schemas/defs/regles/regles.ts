@@ -315,7 +315,7 @@ const doc = document(
     acteRuineux: echangeDActeRuineuxSchema.optional(),
     /** CRB 027 l.31 ; LDB 13 l.53 */
     geste: gesteDeRegleSchema.optional(),
-    /** CRB 027 l.97-180 */
+    /** CRB 027 l.100-180 */
     pieges: piegesSchema.optional(),
     /** LDB 15 l.90-94 ; CRB 032 l.108-114 */
     obstaclesDePoursuite: ref('table', undefined, 'tiree').optional(),

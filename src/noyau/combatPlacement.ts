@@ -453,7 +453,7 @@ export function purgerLesZonesPosees(get: Get, set: SetFn): void {
 }
 
 /** `corps` a traversé le piège `z` : `vu`, son camp le connaît ; sinon il l'a déclenché, le piège n'est plus et le couple reste à sa case.
- *  CRB 027 l.117-125 */
+ *  CRB 027 l.128-134 */
 function traverserUnPiege(get: Get, set: SetFn, z: BattleZone, corps: Combatant, vu: boolean): void {
   const piege = z.piege!, [place] = z.tiles;
   journaliser(get, set, [entreeDeGeste({ id: corps.id, nom: nomDe(corps) }, { verbe: vu ? 'repererLePiege' : 'declencherLePiege', piege: dataLabel(z.label) })], 'information', { actorId: corps.id });

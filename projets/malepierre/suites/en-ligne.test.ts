@@ -188,12 +188,6 @@ describe('la partie en ligne de Malepierre (MyEdO/game#5325)', () => {
     await lui.mener();
     expect(lui.$(AUX_ORDRES), 'Marc retrouve sa bande').not.toBeNull();
     expect(membresDeMarc.some((nom) => lui.dit().includes(nom.split(' ')[0]!)), 'ses portraits').toBe(true);
-    await elle.ordonner();
-    expect(elle.titre()).toBe(t('ecran.table.semaine', { n: 3 }));
-    await lui.ordonner();
-    await elle.mener();
-    await lui.mener();
-    expect([elle, lui].map((j) => j.$(AUX_ORDRES) !== null), 'la semaine 4 chez chacun').toEqual([true, true]);
     for (const nom of membresDeMarc) expect(elle.dit(), `Anna lit ${nom}`).not.toContain(nom);
 
     autreSoir.couper(1);

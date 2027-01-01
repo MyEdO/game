@@ -17628,7 +17628,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 136,
-      "note": "CRB 027 l.97-180"
+      "note": "CRB 027 l.100-180"
     },
     "pieges": {
       "pose": {
@@ -17639,19 +17639,19 @@
       },
       "reperage": [
         {
-          "dr": 5,
+          "drMin": 5,
           "difficulty": "tresDifficile"
         },
         {
-          "dr": 3,
+          "drMin": 3,
           "difficulty": "difficile"
         },
         {
-          "dr": 1,
+          "drMin": 1,
           "difficulty": "complexe"
         },
         {
-          "dr": 0,
+          "drMin": 0,
           "difficulty": "intermediaire"
         }
       ],

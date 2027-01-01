@@ -7,7 +7,7 @@
 .gs-niveau > b { font: 500 calc(46 * var(--u))/1.05 "Grenze Gotisch", serif; }
 .gs-niveau > .gs-puces { flex-direction: column; align-items: center; margin-top: calc(14 * var(--u)); }
 .gs-niveau > .gs-puces > ::before { content: none; }
-.gs-chrome .gs-niveau > .gs-puces > * { white-space: nowrap; font-size: max(15px, calc(21 * var(--u))); }
+.gs-chrome .gs-niveau > .gs-puces > * { white-space: normal; text-wrap: balance; font-size: max(15px, calc(21 * var(--u))); }
 .gs-niveau:hover > .gs-gravure { filter: none; }
 .gs-niveau[aria-pressed="true"] > .gs-gravure { filter: drop-shadow(0 0 calc(4 * var(--u)) var(--gs-or-vif)) drop-shadow(0 0 calc(24 * var(--u)) var(--gs-lueur)); }
 .gs-niveau[aria-pressed="true"] > b { color: var(--gs-or-vif); }
@@ -22,7 +22,7 @@
   .gs-niveau > b { margin-top: calc(12 * var(--u)); }
   .gs-niveau > .gs-puces { padding-bottom: calc(12 * var(--u)); }
   .gs-niveau > .gs-puces > ::before { content: none; }
-.gs-chrome .gs-niveau > .gs-puces > * { white-space: nowrap; padding: 1px 0 2px; font-size: 13px; }
+.gs-chrome .gs-niveau > .gs-puces > * { padding: 1px 0 2px; font-size: 13px; }
   .gs-choix-du-niveau { gap: calc(14 * var(--u)); }
   .gs-chrome .gs-pied-du-niveau .gs-parole { padding: 10px 12px; }
   .gs-chrome .gs-pied-du-niveau .gs-parole > p { font-size: 15px; }

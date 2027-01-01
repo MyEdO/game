@@ -490,7 +490,7 @@ export interface OpsCtx {
    *  referme sa porte, et rend ce qui s'écrit au journal. Sans crochet (moteur pur), l'op reste inerte. LDB 47 l.107, l.265 */
   onPorteDuDecor?: (op: Extract<GameOp, { op: 'porteDuDecor' }>, cible: Combatant, nombre: number) => EntreeDuJournal[];
   /** Branché par la couche state (`noyau/pieges.crochetDesPieges`) : montre au camp de `cible` les pièges que son Test lui fait voir, ou ôte celui
-   *  qu'elle désarme, et rend ce qui s'écrit au journal. Sans crochet (moteur pur), l'op reste inerte. CRB 027 l.117-129 */
+   *  qu'elle désarme, et rend ce qui s'écrit au journal. Sans crochet (moteur pur), l'op reste inerte. CRB 027 l.126-138 */
   onPiegeAlentour?: (op: Extract<GameOp, { op: 'piegeAlentour' }>, cible: Combatant, ctx: OpsCtx) => EntreeDuJournal[];
   /** Branché par la couche state (`noyau/combat/poseDuSort.crochetDeZoneDeplacee`) : fait choisir à `cible` la case où vont les zones de son
    *  Sort, celui de la source du contexte, ou les fait entendre à `entendueAM` sur place. Sans crochet (moteur pur), l'op reste inerte. LDB 48 l.100 ; LRCC 23 l.269 ; CRB 070 l.365 */

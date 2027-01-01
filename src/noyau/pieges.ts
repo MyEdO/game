@@ -1,7 +1,7 @@
 /**
  * LES PIÈGES D'UNE BATAILLE : au déploiement, chaque piégeur d'un camp qui en a eu le temps (`ScenarioEnBataille.pieges`) en pose un sur le plateau, hors du bord
  * adverse, à l'insu des autres camps ; au combat, qui le traverse l'aperçoit ou le déclenche (`traverserUnPiege`), et l'on peut les chercher et les désarmer.
- * CRB 027 l.97-180 ; MyEdO/game#8113
+ * CRB 027 l.100-180 ; MyEdO/game#8113
  */
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Pieges, SorteDePiege } from '../data/schemas/grammaire/piege';
@@ -41,7 +41,7 @@ import { casesDuRect, inRect, occupied, tientDebout } from './monde/combatGeomet
 import { inBattleId } from './monde/combatants';
 import { auContact } from './monde/footprint';
 import { tileKey, type Pt } from './monde/path';
-import { rectJouable, type Scene } from './monde/scene';
+import { porteEnJeu, rectJouable, type Scene } from './monde/scene';
 import { piegeConnuDe, type BattleZone } from './monde/zones';
 import { aiDriven, controlsCombatant } from './netOwnership';
 import { deposerAuSol } from './objetsAuSol';
@@ -52,7 +52,7 @@ import type { PoseDePiege } from './etatDeBataille';
 
 type EnJeu = Jeu & Partial<CatalogueDeLaPartie>;
 
-/** La règle des pièges du catalogue `cat` ; `undefined` : il n'en a pas. CRB 027 l.97-180 */
+/** La règle des pièges du catalogue `cat` ; `undefined` : il n'en a pas. CRB 027 l.100-180 */
 const regleDesPieges = (cat: Catalogue): Pieges | undefined => entreeDe('regles', 'pieges', cat)?.pieges;
 
 /** L'objet que `c` laisse au piège `sorte` : son piège, ou une lame qu'il ne tient pas ; `null` : il n'en a pas, `undefined` : il n'en faut pas. */
@@ -76,7 +76,7 @@ export function piegesAPoser(s: EnJeu, id: string): SorteDePiege[] {
 }
 
 /** Y a-t-il une porte à l'une des arêtes de la case `p` ? */
-const auPiedDUnePorte = (scene: Scene, { x, y, z = 0 }: Pt): boolean => (scene.walls ?? []).some((w) => w.door && (w.z ?? 0) === z
+const auPiedDUnePorte = (scene: Scene, { x, y, z = 0 }: Pt): boolean => (scene.walls ?? []).some((w) => porteEnJeu(scene, w) && (w.z ?? 0) === z
   && ((w.x === x && w.y === y) || (w.side === 'N' ? w.x === x && w.y === y + 1 : w.side === 'E' && w.x === x - 1 && w.y === y)));
 
 /** Où `c` peut poser le piège `sorte` : les cases libres du plateau hors du bord adverse, sans autre piège des siens, au pied d'une porte s'il le veut. PUR. */
@@ -115,7 +115,7 @@ export function casesDuPiege(s: EnJeu, id: string, sorteId: string): Pt[] {
 }
 
 /** `id` tente son Test de Piégeage pour le piège `sorte` en `p` : réussi, le piège est au plateau, avec ce qu'il y laisse, connu de son seul camp ; Maladresse, il en
- *  pâtit. CRB 027 l.101-113, l.147-155 */
+ *  pâtit. CRB 027 l.102-104, l.152-160 */
 function tenterLaPose(get: Get, set: SetFn, id: string, sorte: SorteDePiege, p: Pt): void {
   const { catalogue: cat, battle } = get(), regle = garanti(regleDesPieges(cat), id, 'règle des pièges');
   const poseur = garanti(inBattleId(battle, id), id, 'piégeur'), { jet, cible } = enSecret(poseur, { skill: regle.pose }, sorte.difficulty, cat);
@@ -146,7 +146,7 @@ function tenterLaPose(get: Get, set: SetFn, id: string, sorte: SorteDePiege, p: 
   bus.emit(EVT.SCENE_DIRTY);
 }
 
-/** Les Dégâts imprimés de la lame `objet`, sans la Force de qui la tient. CRB 027 l.155 */
+/** Les Dégâts imprimés de la lame `objet`, sans la Force de qui la tient. CRB 027 l.160 */
 function degatsDeLaLame(objet: ItemInstance, cat: Catalogue): number {
   const { damage } = weaponFromItem(objet, undefined, undefined, undefined, cat);
   return 'flat' in damage ? damage.flat : 0;
@@ -196,17 +196,17 @@ function gesteDePiege(id: string, label: string, test: Extract<Flow, { kind: 'te
   } };
 }
 
-/** Les gestes de `c` sur les pièges : chercher ceux que le camp d'en face a pu poser, désarmer chacun de ceux qu'il connaît à son contact, avec Avantage sur le sien. CRB 027 l.117-129 */
+/** Les gestes de `c` sur les pièges : chercher ceux que le camp d'en face a pu poser, désarmer chacun de ceux qu'il connaît à son contact, avec Avantage sur le sien. CRB 027 l.126-138 */
 export function gestesDesPieges(s: Pick<Jeu, 'battle' | 'scene'>, c: Combatant, cat: Catalogue): GesteOffertPorte[] {
   const regle = regleDesPieges(cat), { battle, scene } = s;
   if (!regle || !battle || !c.pos) return [];
   const op = (geste: { geste: 'chercher' } | { geste: 'desarmer'; zone: string }): Extract<Flow, { kind: 'effet' }> => ({ kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'piegeAlentour', ...geste }] } });
   const craints = battle.scenario?.pieges?.camps.some((camp) => camp !== campOf(c)) ?? false;
-  const connus = (battle.zones ?? []).filter((z) => piegeConnuDe(z, campOf(c)) && z.tiles.some((p) => auContact(scene, c, { ...c, id: garanti(z.id, z.label, 'id du piège'), size: undefined, footprint: undefined, pos: { x: p.x, y: p.y, z: p.z ?? 0 } }, cat)));
+  const connus = (battle.zones ?? []).filter((z) => piegeConnuDe(z, campOf(c)) && z.tiles.some((p) => auContact(scene, c, { ...c, id: z.id!, size: undefined, footprint: undefined, pos: { x: p.x, y: p.y, z: p.z ?? 0 } }, cat)));
   return [
     ...(craints && peutTenter(c, { skill: regle.reperer }, cat) ? [gesteDePiege('chercher', t('piege.chercher'), { skill: regle.reperer, difficulty: 'intermediaire' }, true, op({ geste: 'chercher' }))] : []),
     ...(peutTenter(c, { skill: regle.pose }, cat) ? connus : []).flatMap((z) => {
-      const sorte = garanti(regle.sortes.find((x) => x.id === z.piege!.sorte), z.label, 'sorte de piège');
+      const sorte = garanti(regle.sortes.find((x) => x.id === z.piege!.sorte), z.piege!.sorte, 'sorte de piège');
       return [gesteDePiege(`desarmer/${z.id}`, t('piege.desarmer', { piege: dataLabel(z.label) }), { skill: regle.pose, difficulty: desarmementDuPiege(regle, sorte) }, z.piege!.poseur === c.id, op({ geste: 'desarmer', zone: z.id! }))];
     }),
   ];
@@ -219,7 +219,7 @@ function leverLePiege(get: Get, set: SetFn, z: BattleZone): void {
   bus.emit(EVT.SCENE_DIRTY);
 }
 
-/** Le crochet d'`applyOps` qui JOUE l'op `piegeAlentour` (`OpsCtx.onPiegeAlentour`). CRB 027 l.117-129 */
+/** Le crochet d'`applyOps` qui JOUE l'op `piegeAlentour` (`OpsCtx.onPiegeAlentour`). CRB 027 l.126-138 */
 export function crochetDesPieges(get: Get, set: SetFn): Required<Pick<OpsCtx, 'onPiegeAlentour'>> {
   return {
     onPiegeAlentour: (op, cible, { issue }) => {
@@ -232,7 +232,8 @@ export function crochetDesPieges(get: Get, set: SetFn): Required<Pick<OpsCtx, 'o
         leverLePiege(get, set, z);
         return [entreeDeGeste(qui, { verbe: 'desarmerLePiege', piege: dataLabel(z.label) })];
       }
-      const camp = campOf(cible), rayon = regle.fouilleM / sceneMetresPerTile(scene), echelle = echelleDe(scene), dr = issue?.sl ?? 0;
+      const rayon = regle.fouilleM / sceneMetresPerTile(scene);
+      const camp = campOf(cible), echelle = echelleDe(scene), dr = issue?.sl ?? 0;
       const vus = zones.filter((z) => z.piege && !piegeConnuDe(z, camp) && z.tiles.some((p) => (p.z ?? 0) === (cible.pos!.z ?? 0) && distanceEntre(echelle, p, cible.pos!) <= rayon) && dr >= duretePourLaFouille(z.piege.reperage));
       if (vus.length) ecrireLesZones(get, set, zones.map((z) => (vus.includes(z) ? { ...z, piege: { ...z.piege!, connus: [...z.piege!.connus, camp] } } : z)));
       return vus.length ? vus.map((z) => entreeDeGeste(qui, { verbe: 'repererLePiege', piege: dataLabel(z.label) })) : [entreeDeGeste(qui, { verbe: 'neRepererAucunPiege' })];

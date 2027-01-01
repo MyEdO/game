@@ -115,7 +115,7 @@ const debordements = (page) => page.evaluate(() => {
       if (horsDeSaFenetre(e, r)) continue
       if (r.left < -jeu || r.top < -jeu || r.right > innerWidth + jeu || r.bottom > innerHeight + jeu) maux.push(`« ${dit} » hors de la vue`)
       if (r.left < c.left - jeu * k || r.right > c.right + jeu * k || r.top < c.top - jeu * k || r.bottom > c.bottom + jeu * k) maux.push(`« ${dit} » hors de son cadre`)
-      for (let p = e; p !== cadre; p = p.parentElement) if (getComputedStyle(p).overflow !== 'visible' && p.scrollWidth > p.clientWidth + 1) maux.push(`« ${dit} » coupé`)
+      for (let p = e; p !== cadre; p = p.parentElement) if (/hidden|clip/.test(getComputedStyle(p).overflowX) && p.scrollWidth > p.clientWidth + 1) maux.push(`« ${dit} » coupé`)
       textes.push({ dit, r, e: n.parentElement })
     }
   }
@@ -542,7 +542,7 @@ async function enLigne() {
     await marc.clic(`${JOUEUR} [data-jeu*="decouverte"]`)
     await marc.photo('difficulte')
     await marc.choisir('repurgateurs')
-    await anna.page.locator(`${JOUEUR} .gs-offres em`).filter({ hasText: 'Marc' }).waitFor()
+    await anna.page.locator(`${JOUEUR} .gs-offres small`).filter({ hasText: 'Marc' }).waitFor()
     await anna.clic(`${JOUEUR} .gs-offres [data-regarde="faction/${FACTION}"]`)
     await anna.ecran('faction')
     await anna.choisir(FACTION)

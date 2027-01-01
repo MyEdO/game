@@ -204,7 +204,7 @@ function evenementDeLaRencontre(s: Jeu, r: Extract<RencontreDuTour, { camps: unk
 }
 
 /** Les rangs des camps de la rencontre `r` qui ont eu le temps de piéger son plateau au scénario `scenario` : celui qu'il nomme (`piegeurs`), le
- *  défenseur `defend` au seul lieu qu'il tient ou garde, et toute bande qui y a tendu son embuscade ce tour-ci. PUR. CRB 027 l.101-105 */
+ *  défenseur `defend` au seul lieu qu'il tient ou garde, et toute bande qui y a tendu son embuscade ce tour-ci. PUR. CRB 027 l.102-104 */
 function campsPiegeurs(s: Jeu, r: Extract<RencontreDuTour, { camps: unknown }>, { piegeurs }: ScenarioDeBataille, situation: SituationDeBataille, defend: number): number[] {
   const installe = situation === 'tenu' || situation === 'gardee';
   const embusquees = new Set(s.faitsDuTour.flatMap(({ fait }) => (fait.genre === 'embuscade' && fait.numero === s.tourDeCampagne!.numero ? [fait.bande.id] : [])));

@@ -338,8 +338,8 @@ const ATTENDU = {
     "scripts/test/verrou.mjs",
   ],
   // #5041, ECRIT_LU (`scripts/gates/ecrit-lu.mjs`) : les verdicts verts et le paquet du jugement vont sous
-  // `node_modules/.cache/interieurs-des-villes/` ; `protectionWorktree.mjs` vient du greffon de prose, comme ci-dessous.
-  'villes:interieurs': ['scripts/guards/lib/protectionWorktree.mjs', 'scripts/web/interieurs-des-villes.mjs', 'scripts/web/paquet-du-noyau.mjs'],
+  // `node_modules/.cache/interieurs-des-villes/`.
+  'villes:interieurs': ['scripts/web/interieurs-des-villes.mjs', 'scripts/web/paquet-du-noyau.mjs'],
   // #4929, ECRIT_LU (`scripts/gates/ecrit-lu.mjs`) : `construire-une-page.mjs` (#5582) écrit la page et ses feuilles sous `dist/roguelite/`
   // (`ecritFerme`), que git ignore et qu'aucune gate ne lit.
   'roguelite:construire': ['scripts/web/construire-une-page.mjs'],

@@ -782,7 +782,7 @@ export const OPS_DU_CORPS_ET_DES_BIENS = {
     renverse: { label: "Structures brisées", texte: { regime: "technique" } }, abat: { label: "décors brisés", texte: { regime: "technique" } },
   }),
   /** Les pièges du champ de bataille (`noyau/pieges.ts`) : `chercher` montre à son camp ceux que la cible aperçoit alentour au DR de son
-   *  Test, `desarmer` ôte celui de la zone `zone`. CRB 027 l.117-129 */
+   *  Test, `desarmer` ôte celui de la zone `zone`. CRB 027 l.126-138 */
   piegeAlentour: nommerChamps(z.strictObject({
     op: z.literal('piegeAlentour'),
     geste: enumNomme({ chercher: 'chercher', desarmer: 'désarmer' }),

@@ -119,7 +119,7 @@ const LIBELLES_DE_CATEGORIE = {
 const chargeParDiscriminant = {
   tete: ['svg', 'visages', 'svgFeminin', 'visagesFeminins', 'visagesDeFace', 'sommet'],
   coiffure: ['svg', 'rase', 'auVisage', 'sommet'],
-  tenue: ['carrieres', 'dieux', 'couleurs', 'coiffure', 'barbe', 'humeur', 'variantesPieces', 'masque', 'arme', 'embleme', 'porteur', 'parDefaut'],
+  tenue: ['carrieres', 'dieux', 'couleurs', 'coiffure', 'barbe', 'humeur', 'variantesPieces', 'masque', 'arme', 'embleme', 'porteur', 'rendu', 'parDefaut'],
   emplacement: ['couvreChef'],
   piece: ['categorie', 'emplacement', 'localisations', 'rang', 'dessins', 'allures', 'sommet', 'couvreLeTorse', 'chausse', 'carquois', 'facultative', 'manches', 'coupeDesManches', 'mains', 'points', 'tailleDeLEmbleme', 'pose', 'geste', 'prise'],
   variante: ['piece', 'dessins', 'allures', 'sommet', 'cacheDuCorps', 'manches', 'coupeDesManches', 'points', 'tailleDeLEmbleme'],
@@ -255,6 +255,7 @@ const doc = document(
     arme: ref('apparence').optional(),
     embleme: ref('gardeRobe', undefined, 'embleme').optional(),
     porteur: porteurSchema.optional(),
+    rendu: ref('raceAppearance').optional(),
     svg: z.string().optional(),
     visages: z.array(z.string()).min(1).optional(),
     svgFeminin: z.string().optional(),
@@ -317,6 +318,7 @@ const doc = document(
     arme: { label: 'Arme du métier', hint: 'La forme que prend l’arme simple du porteur, ou son arme de statbloc, quand rien d’autre ne la choisit' },
     embleme: { label: 'Emblème de la tenue', hint: 'L’emblème de l’ordre, sur le bouclier et sur les pièces qui en offrent la place, quand le porteur n’en tient un ni de sa créature, ni de sa faction, ni de son culte' },
     porteur: { label: 'Porteur de l’illustration', hint: 'Qui porte la tenue à la galerie et parmi les passants : le peuple, le sexe et les couleurs de l’illustration du livre' },
+    rendu: { label: 'Race de rendu', hint: 'Le corps et la tête sous lesquels se dessine qui porte la tenue ; absente, ceux de son peuple' },
     masque: { label: 'Pièces masquées', hint: 'Pièces que ne porte pas qui a cette tenue, qu’elles viennent de la tenue ou d’un objet porté' },
     svg: {
       label: 'Dessin',

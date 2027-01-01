@@ -49,19 +49,20 @@ export { fxDuLieu, MINUTES_PER_DAY, type Catalogue, type MeteoDuLieu } from '../
 
 type EtatVu = Jeu & Pick<JeuDuNoyau, 'catalogue'>;
 /** Monte une fois l'immersion, une fois tout chargé et l'ombre calculée sur le monde entier. `couper` : l'appareil a repris sa carte graphique. */
-async function monter(racine: HTMLElement, etat: EtatVu, servis: Servis, reglages: Reglages, ville: Ville | undefined, avancer: (part: number) => void, couper: () => void) {
-  ville?.signal.throwIfAborted();
-  const respirer = respiration(ville?.signal);
+async function monter(racine: HTMLElement, etat: EtatVu, servis: Servis, reglages: Reglages, ville: Ville | undefined, avancer: (part: number) => void, couper: () => void, visite: AbortSignal) {
+  visite.throwIfAborted();
   const document = racine.ownerDocument, toile = document.createElement('canvas'), vie = new AbortController();
-  toile.addEventListener('webglcontextlost', couper, { once: true, signal: vie.signal });
+  const signal = AbortSignal.any([visite, vie.signal]), respirer = respiration(signal);
+  toile.addEventListener('webglcontextlost', () => { couper(); vie.abort(); }, { once: true, signal: vie.signal });
   const rendu = new WebGLRenderer({ canvas: toile, antialias: reglages.controle }), images = imagesCompressees(rendu, servis.compressees, reglages.leger);
   // Lire l'état d'un programme attend sa liaison : la carte graphique ne les lierait plus de front.
   rendu.debug.checkShaderErrors = reglages.controle;
   const rendre = () => { vie.abort(); images.oublier(); rendu.dispose(); rendu.forceContextLoss(); };
   const { lieu, monde } = await (async () => {
-    const { lieu, apports } = await lireLeLieu(etat, servis, reglages, ville, images.lire, respirer, avancer);
-    const monde = await monterLeMonde(lieu, apports, servis, ville, respirer, rendu);
-    ville?.signal.throwIfAborted();
+    const { lieu, apports } = await lireLeLieu(etat, servis, reglages, ville?.base, images.lire, respirer, avancer, signal);
+    signal.throwIfAborted();
+    const monde = await monterLeMonde(lieu, apports, servis, ville, respirer, rendu, signal);
+    signal.throwIfAborted();
     return { lieu, monde };
   })().catch((erreur: unknown) => {
     rendre();
@@ -77,20 +78,43 @@ async function monter(racine: HTMLElement, etat: EtatVu, servis: Servis, reglage
   try {
     const depart = placerAuDepart(im);
     await poserLesBattants(im);
-    ville?.signal.throwIfAborted();
-    ville?.signal.addEventListener('abort', () => demonter(im), { once: true, signal: im.vie.signal });
+    signal.throwIfAborted();
+    signal.addEventListener('abort', () => demonter(im), { once: true });
     racine.append(toile, im.indications);
     if (dessins) await ouvrirLesQuartiers(im, depart, dessins, avancer);
     else await im.battants?.monter(portes);
+    signal.throwIfAborted();
     if (lieu.maisonsDOffice.length) meublerLesMaisons(im, servis);
-    const optique = reglerLImage(im);
     im.navettes = suivreLesNavettes(racine, camera, [...monde.barques?.navettes ?? [], ...monde.ascenseurs.navettes], ({ x, y, z }) => auSol(im, x / im.mpc, z / im.mpc, 0, y) ?? y + im.plateau.oeilM, im.plateau.oeilM);
     await respirer();
     const seuils = adressesDevantLesSeuils(ville?.adresses ?? [], portesDuRez(im), (x, z) => libreDansLaRue(im, x, z));
     await respirer();
+    const optique = reglerLImage(im);
     montrerLesProches(im);
     im.ciel?.actualiser(camera, instantDuCiel(im));
-    await Promise.all([optique, prechauffer(rendu, scene, ensemble, respirer, (part) => avancer(0.7 + 0.3 * part))]);
+    const compiler = (arret: AbortSignal, progression: (part: number) => void) => prechauffer(rendu, scene, ensemble, respirer, progression, arret, optique);
+    const progres = (part: number) => avancer(0.7 + 0.3 * part);
+    if (ville && ville.habitants?.length !== 0) {
+      const echec = new AbortController(), arret = AbortSignal.any([signal, echec.signal]);
+      const programmes = compiler(arret, (part) => { if (part < 1) progres(part); });
+      const regard = (async () => {
+        for (const traites of im.espace.preparerLeRegard()) if (traites % 32 === 0) {
+          await respirer();
+          arret.throwIfAborted();
+        }
+      })();
+      try {
+        await Promise.all([programmes, regard]);
+      } catch (erreur) {
+        echec.abort(erreur);
+        await Promise.allSettled([programmes, regard]);
+        throw erreur;
+      }
+      arret.throwIfAborted();
+      avancer(1);
+    } else await compiler(signal, progres);
+    signal.throwIfAborted();
+    im.quartiers?.reprendre();
     im.taille.observe(racine);
     ajuster(im);
     if (ville) accueillirLesHabitants(im, ville, seuils);
@@ -106,21 +130,22 @@ async function monter(racine: HTMLElement, etat: EtatVu, servis: Servis, reglage
 const TENUE_S = 60;
 /** Monte dans `racine` l'immersion de la scène de `etat`, ses textures et ses kits lus de `servis`, sous `reglages`. Quand l'appareil
  *  reprend sa carte graphique, elle se remonte légère, l'œil, les portes et ce qui suspend la marche où ils étaient. MyEdO/game#7374 */
-export async function monterLImmersion(racine: HTMLElement, etat: EtatVu, servis: Servis, reglages: Reglages, ville?: Ville, avancer: (part: number) => void = () => {}): Promise<ImmersionMontee> {
+export async function monterLImmersion(racine: HTMLElement, etat: EtatVu, servis: Servis, reglages: Reglages, ville?: Ville, avancer: (part: number) => void = () => {}, hote?: AbortSignal): Promise<ImmersionMontee> {
+  const fin = new AbortController(), visite = hote ? AbortSignal.any([hote, fin.signal]) : fin.signal;
   const document = racine.ownerDocument, avis = document.createElement('p');
   Object.assign(avis.style, {
     position: 'absolute', zIndex: '3', top: '40%', left: '50%', transform: 'translateX(-50%)', margin: '0', padding: '8px 14px',
     width: 'max-content', maxWidth: '90%', textAlign: 'center', background: 'var(--chene-nuit)', color: 'var(--ivoire)',
   });
-  let coupee = false, prete = false, finie = false, remontee = false, attentes = 0, parole: Parole | null = null, portes: EtatDesPortes | undefined, regard: ((im: Immersion) => void) | undefined;
+  let coupee = false, prete = false, remontee = false, attentes = 0, parole: Parole | null = null, portes: EtatDesPortes | undefined, regard: ((im: Immersion) => void) | undefined;
   async function ouvrir(leger = reglages.leger, depart = reglages.depart) {
     coupee = prete = false;
-    const montee = await monter(racine, etat, servis, { ...reglages, leger, depart }, ville, avancer, () => { coupee = true; if (prete) void remonter(); });
+    const montee = await monter(racine, etat, servis, { ...reglages, leger, depart }, ville, avancer, () => { coupee = true; if (prete) void remonter(); }, visite);
     prete = true;
     return montee;
   }
   const premiere = await ouvrir().catch((erreur: unknown) => {
-    if (!coupee || ville?.signal.aborted) throw erreur;
+    if (!coupee || visite.aborted) throw erreur;
     return ouvrir(true);
   });
   let { im } = premiere;
@@ -137,10 +162,10 @@ export async function monterLImmersion(racine: HTMLElement, etat: EtatVu, servis
     if (!tenait) return dire('alert', 'Cet appareil n’a pas assez de mémoire graphique pour garder la ville ouverte. Rechargez la page pour réessayer.');
     dire('status', 'La carte graphique s’est interrompue. La ville se redessine…');
     try {
-      if (document.hidden) await new Promise((paraitre) => { document.addEventListener('visibilitychange', paraitre, { once: true }); });
-      if (finie) return;
+      if (document.hidden) await new Promise((paraitre) => { document.addEventListener('visibilitychange', paraitre, { once: true, signal: visite }); });
+      if (visite.aborted) return;
       ({ im } = await ouvrir(true, debout ?? undefined));
-      if (finie) return demonter(im);
+      if (visite.aborted) return demonter(im);
       if (portes) accorderLesPortes(im, portes);
       if (debout) reprendre(im, debout);
       regard?.(im);
@@ -149,7 +174,7 @@ export async function monterLImmersion(racine: HTMLElement, etat: EtatVu, servis
       avis.remove();
       if (coupee) await remonter();
     } catch (erreur) {
-      if (finie || ville?.signal.aborted) return;
+      if (visite.aborted) return;
       console.error('L’immersion ne s’est pas remontée.', erreur);
       dire('alert', 'La ville n’a pas pu se redessiner. Rechargez la page pour réessayer.');
     }
@@ -167,6 +192,6 @@ export async function monterLImmersion(racine: HTMLElement, etat: EtatVu, servis
     converser: (suivante) => { parole = suivante; converser(im, suivante); },
     pousser: (droite, avant) => im.oeil?.pousser(droite, avant),
     accorderLesPortes: (suivantes) => { portes = suivantes; accorderLesPortes(im, suivantes); },
-    demonter: () => { finie = true; avis.remove(); demonter(im); },
+    demonter: () => { fin.abort(); avis.remove(); demonter(im); },
   };
 }

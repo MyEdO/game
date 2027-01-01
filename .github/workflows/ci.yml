@@ -24,11 +24,10 @@ on:
 # tête de la PR dès qu'elle sort du brouillon, par `suite.yml` (arbitrage du 2026-12-23 à #5041). Le job `branche` :
 # `typecheck`, `deps:unused`, `livraison:plage` et `migrations:replay`, qui jugent l'arbre entier et la plage de la PR, puis
 # `test:perimetre` restreint aux tests node, que la suite ne joue pas : lint des fichiers touchés, tests node
-# touchés, puis ceux qu'atteint le diff sous un budget de 180 s ; puis les gardes raw qui balaient le TEXTE
+# touchés, puis ceux qu'atteint le diff sous un budget de 180 s (sauf sur un lot de la file, dont l'essai joue toutes les gates) ; puis les gardes raw qui balaient le TEXTE
 # de l'arbre, sans lien d'import au diff :
-# `raw:check-code-refs` et `raw:reconcile`, que `docs:build` joue en file (#5125) ; enfin les tests node qui
-# jugent l'arbre ENTIER, que le périmètre n'atteint jamais par import : `test:raw` et `test:corpus`, rouges en
-# file sur 5 des 16 courses échouées du 2026-11-30 (#5041). Le partage se fait au
+# `raw:check-code-refs` et `raw:reconcile`, que `docs:build` joue en file (#5125) ; enfin `test:raw`,
+# des tests node qui jugent l'arbre ENTIER, que le périmètre n'atteint jamais par import (#5041). Le partage se fait au
 # niveau du JOB : chaque job porte l'`if:` d'événement de sa course (`SI_DE_COURSE`, `courseDuJob`) ;
 # hors de sa course, il est sauté sans prendre de runner et rend « Success » (#5041). Ses checks restent
 # REQUIS des deux côtés : le ruleset les exige tous sur le commit de file, et la course de branche bloque
@@ -132,7 +131,8 @@ jobs:
         run: npm run migrations:replay
       - if: ${{ !cancelled() && steps.prologue.outcome == 'success' }}
         uses: ./.github/actions/memos-perimetre
-      - if: ${{ !cancelled() && steps.prologue.outcome == 'success' }}
+      # Un lot de la file (`chantier/5041-lot-<N>`, #5041) joue tous ses tests node à l'essai : `docs`, `docs-tests`, `types`, `types-hooks`, `corpus`.
+      - if: ${{ !startsWith(github.ref_name, 'chantier/5041-lot-') && !cancelled() && steps.prologue.outcome == 'success' }}
         run: npm run test:perimetre -- --budget 180 --famille node
       - if: ${{ !cancelled() && steps.prologue.outcome == 'success' }}
         run: npm run raw:check-code-refs
@@ -140,8 +140,6 @@ jobs:
         run: npm run raw:reconcile
       - if: ${{ !cancelled() && steps.prologue.outcome == 'success' }}
         run: npm run test:raw
-      - if: ${{ !cancelled() && steps.prologue.outcome == 'success' }}
-        run: npm run test:corpus
       - name: Arbre inchangé
         if: ${{ !cancelled() && steps.prologue.outcome == 'success' }}
         run: git status --porcelain && test -z "$(git status --porcelain)"

@@ -182,5 +182,8 @@ const choisies = new Set<IdDePreference>();
 /** Le joueur a choisi la valeur de la préférence `id` : le défaut d'un jeu ne la remplace plus (`preferenceChoisie`). MyEdO/game#7875 */
 export const retenirLeChoix = (id: IdDePreference): void => { choisies.add(id); };
 
+/** Le joueur n'a plus rien choisi, comme à sa première visite. @internal */
+export const oublierLesChoix = (): void => { choisies.clear(); };
+
 /** Le joueur a-t-il choisi la valeur de la préférence `id`, dans cette page ou à une visite d'avant ? MyEdO/game#7875 */
 export const preferenceChoisie = (id: IdDePreference): boolean => choisies.has(id);

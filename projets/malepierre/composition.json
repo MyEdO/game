@@ -1140,7 +1140,8 @@
         "id": "haine",
         "spec": "pilleurs-de-tombes"
        }
-      ]
+      ],
+      "effet": "Contre eux, +1 DR au combat et aucune peur."
      }
     ],
     "nAchetePas": [
@@ -2324,6 +2325,11 @@
      "unite": "days"
     },
     "maison": "Le sort prêté dure la semaine de la campagne, valeur d’adaptation MyEdO/game#5215."
+   }
+  },
+  "calendarIntercalary": {
+   "hexenstag": {
+    "annee": 2002
    }
   },
   "gardeRobe": {
@@ -5985,7 +5991,7 @@
      {
       "genre": "reussite",
       "titre": "Réussite",
-      "effet": "un éclat de Malepierre."
+      "effet": "un éclat de Malepierre ; le tenir expose à la Corruption."
      },
      {
       "genre": "echec",
@@ -8630,14 +8636,16 @@
         "id": "voix-de-sergent"
        }
       ],
-      "chef": true
+      "chef": true,
+      "effet": "Ses alliés à 24 m : +10 en Calme, ils fuient moins."
      },
      {
       "talents": [
        {
         "id": "oeil-de-mordheim"
        }
-      ]
+      ],
+      "effet": "Toute la bande tire à +5."
      }
     ]
    },
@@ -8752,7 +8760,8 @@
         "id": "voix-du-chef"
        }
       ],
-      "chef": true
+      "chef": true,
+      "effet": "Ses alliés à 12 m : +10 en Calme, ils fuient moins."
      },
      {
       "talents": [
@@ -8760,7 +8769,8 @@
         "id": "haine",
         "spec": "pilleurs-de-tombes"
        }
-      ]
+      ],
+      "effet": "Contre eux, +1 DR au combat et aucune peur."
      }
     ],
     "nAchetePas": [
@@ -8893,7 +8903,7 @@
       "id": "habit-de-combattant-gor"
      },
      "mutant": {
-      "id": "habit-de-mendiant"
+      "id": "loques-de-mutant"
      },
      "possede": {
       "id": "habit-de-maraudeur-du-chaos"
@@ -8906,7 +8916,8 @@
         "id": "voix-du-chef"
        }
       ],
-      "chef": true
+      "chef": true,
+      "effet": "Ses alliés à 12 m : +10 en Calme, ils fuient moins."
      }
     ],
     "nAchetePas": [
@@ -9051,7 +9062,8 @@
         "id": "crainte-du-maitre"
        }
       ],
-      "chef": true
+      "chef": true,
+      "effet": "Ses alliés à 12 m : +20 en Calme, ils fuient moins."
      }
     ]
    },
@@ -9189,7 +9201,8 @@
         "id": "voix-du-chef"
        }
       ],
-      "chef": true
+      "chef": true,
+      "effet": "Ses alliés à 12 m : +10 en Calme, ils fuient moins."
      }
     ],
     "raretesEnPlus": 1
@@ -9324,7 +9337,8 @@
         "id": "voix-du-chef"
        }
       ],
-      "chef": true
+      "chef": true,
+      "effet": "Ses alliés à 12 m : +10 en Calme, ils fuient moins."
      }
     ],
     "nAchetePas": [
@@ -9468,7 +9482,8 @@
         "id": "voix-du-chef"
        }
       ],
-      "chef": true
+      "chef": true,
+      "effet": "Ses alliés à 12 m : +10 en Calme, ils fuient moins."
      },
      {
       "talents": [
@@ -9478,7 +9493,8 @@
       ],
       "plans": [
        "gobelin"
-      ]
+      ],
+      "effet": "Un gobelin perdu ne compte que pour moitié dans la déroute."
      }
     ]
    },
@@ -14775,6 +14791,9 @@
     "type": "garde-robe",
     "label": "Loques de mutant",
     "kind": "tenue",
+    "rendu": {
+     "id": "mutant"
+    },
     "carrieres": [
      "mutant"
     ],

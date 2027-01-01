@@ -142,6 +142,9 @@ export const CHAPTER_BOUNDARY_FOLIO_RE = () => new RegExp(`\\b(${allAbbrAlternat
  *  partagé d'une ligne à l'autre). Pur. */
 const occurrences = (fabrique, ln) => { const re = fabrique(); let n = 0; while (re.exec(ln)) n++; return n }
 
+/** Ce que porte toute réf de toute classe des citants : ` l.<n>`, ` p.<n>` ou ` ch.<n>`. Une ligne sans elle n'a rien à lire. */
+const AMORCE_DE_REF_RE = / (?:[lp]|ch)\.\d/
+
 /** Classe chapitre-relative (`GRAPHY_RE`) : la ligne porte-t-elle la graphie ? Pur. */
 export const detecteGraphy = (ln) => GRAPHY_RE().test(ln)
 
@@ -177,6 +180,7 @@ export function detecteRefCoupee(ln, suivante = '') {
   const alt = allAbbrAlternation()
   for (const colle of COUPE_DANS_LE_MOT_RE.test(tete) ? [' ', ''] : [' ']) {
     const joint = `${tete}${colle}${suite}`
+    if (!AMORCE_DE_REF_RE.test(joint)) continue
     for (const re of [refReDe(alt), refFolioReDe(alt)]) {
       const seules = new Map([...tete.matchAll(re)].map((m) => [m.index, m[0]]))
       for (const m of joint.matchAll(re)) {
@@ -316,9 +320,10 @@ function passeSrc(racines, exts) {
       readText(f, porteDeTousLesProjets).split('\n').forEach((ln, i, lignes) => {
         const row = i + 1
         const text = ln.trim().slice(0, 160)
+        for (const ref of detecteRefCoupee(ln, lignes[i + 1])) out.refCoupee.push({ fichier, row, ref, text })
+        if (!AMORCE_DE_REF_RE.test(ln)) return
         if (detecteGraphy(ln)) out.graphy.push({ fichier, row, text })
         for (const ref of detecteSeparateurEtranger(ln)) out.separateurEtranger.push({ fichier, row, ref, text })
-        for (const ref of detecteRefCoupee(ln, lignes[i + 1])) out.refCoupee.push({ fichier, row, ref, text })
         for (let n = detecteChDot(ln); n > 0; n--) out.chDot.push({ fichier, row, text })
         for (let n = detecteBookNoChapter(ln); n > 0; n--) out.bookNoChapterSrc.push({ fichier, row, text })
         for (const abbr of detecteUnknownAbbr(ln)) out.unknownAbbr.push({ fichier, row, abbr, text })

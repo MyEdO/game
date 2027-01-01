@@ -4,7 +4,7 @@
  *  (#1692), jamais avant. */
 import { z } from 'zod';
 import type { IconId } from '../data/schemas/icons';
-import { parseProject, ProjetRefuse, type ProjectDoc, type ProjectIdentite } from './documentDeProjet';
+import { lireLeProjetProuve, parseProject, ProjetRefuse, type ProjectDoc, type ProjectIdentite } from './documentDeProjet';
 import type { Scene } from './monde/scene';
 import { projetDoc } from '../data/schemas/defs-scenes/projet';
 import { enfantsDe } from '../data/schemas/grammaire/descente';
@@ -13,6 +13,7 @@ import { metaDesChamps, nommerChamps } from '../data/schemas/grammaire/meta';
 import { refineProse } from '../data/schemas/grammaire/prose';
 import { noeudObjet, rapportDeFautes, validerFormeVivante } from '../data/schemas/validate';
 import { garanti } from '../lib/garanti';
+import { jugementsPartages } from '../lib/jugementsPartages';
 import { memoParIdentiteEtDeps, parId } from '../lib/memoParIdentite';
 import { tableTotale } from '../lib/tableTotale';
 import { retenirLaFormeProuvee } from './validateScene/schema';
@@ -53,9 +54,16 @@ export const sceneDuJeu = (c: BuiltinCampaign, id: string): Scene => structuredC
 
 function prouver(c: BuiltinCampaign): ProjectDoc {
   const { paquet, cat = catalogueDuProcessus() } = paquetCommite(c);
-  return paquetProuve(c, [cat], () => parseProject(paquet, cat));
+  return paquetProuve(c, [cat], () => {
+    const partages = jugementsPartages(), cle = partages && JSON.stringify([cat, paquet]);
+    if (cle && partages!.deja(cle)) return lireLeProjetProuve(paquet, cat);
+    const doc = parseProject(paquet, cat);
+    if (cle) partages!.retenir(cle);
+    return doc;
+  });
 }
-/** Le paquet de chaque campagne livrée que la porte a prouvé, privé au module : ni lui ni le paquet commité ne changent. */
+/** Le paquet de chaque campagne livrée que la porte a prouvé, privé au module : ni lui ni le paquet commité ne changent. Un paquet qu'un
+ *  autre processus a prouvé sous le même catalogue ne se reprouve pas (`jugementsPartages`). MyEdO/game#5041 */
 const paquetProuve = memoParIdentiteEtDeps<BuiltinCampaign, ProjectDoc>();
 
 /** Ce qu'une campagne livrée pose dans une partie neuve : ses scènes et leur narratif, la première pour entrée, et sa carte ; la porte les a prouvés (`retenirLaFormeProuvee`). */

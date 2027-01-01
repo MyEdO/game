@@ -87,6 +87,8 @@ const PORTEUR = 'porteur';
 /** Les graines des dés d'une situation : le relevé d'une entrée ne dépend pas de celles qui la précèdent ; une manœuvre
  *  qu'ouvrent les dés du tour les essaie toutes. */
 const GRAINES = [1, 2] as const;
+/** Les situations où se propose un sort au stock : il en sort dès que l'une le sert. */
+const SITUATIONS_DU_STOCK = 16;
 
 /** Ce que l'entrée proposée exige de la scène : le Talent qui l'ouvre, la forme d'arme et les Groupes d'adversaires
  *  qu'elle nomme, les Groupes et les Traits que lisent ses Conditions, les Groupes de ceux qu'elle touche, les outils et les Compétences de son support. */
@@ -410,12 +412,16 @@ function sortsNonServis(banc: Banc, sorts: readonly SpellData[], coeur: Coeur): 
     return pesent;
   };
   const offerts = new Set<string>();
+  const { ranger, compter } = parSucces<Pose>();
+  const auStock = (sort: SpellData): boolean => !horsDuStock(coeur)('sorts', sort.id);
   for (const { siens, mise } of parMiseEnPlace(sorts, (sort) => ({ exigences: exigencesDuSort(sort, ouvreurs, cat), site: siteQuExige(sort, cat) }))) {
     // Servie ou non, une zone se décide aussi là où elle couvre un des siens.
     let restants = siens.filter((sort) => sort.target?.kind !== 'area' || !servisPar(allieDansLaZone, [sort], mise).has(sort.id));
-    for (const pose of poses.filter((p) => !p.reserve)) {
-      if (!restants.length) break;
-      const servis = servisPar(pose, restants, mise);
+    for (const [rang, pose] of ranger(poses.filter((p) => !p.reserve)).entries()) {
+      const essayes = rang < SITUATIONS_DU_STOCK ? restants : restants.filter((sort) => !auStock(sort));
+      if (!essayes.length) break;
+      const servis = servisPar(pose, essayes, mise);
+      compter(pose, servis.size);
       restants = restants.filter((sort) => !servis.has(sort.id));
     }
     // Sans NI, une réserve de Focalisation ne change rien à la pose ; ni à un sort dont le stock dit l'effet sans intérêt, que sa chance de partir n'y rend pas.
@@ -547,6 +553,15 @@ function portesParLaCondition(c: Condition | undefined, nature: 'arme' | 'trait'
   return c?.kind === 'has' && c.what === nature && c.ref ? [c.ref.id] : [];
 }
 
+/** Range des situations par nombre décroissant d'entrées servies : chacune se sert où les autres se servent. */
+function parSucces<P extends object>() {
+  const servies = new Map<P, number>();
+  return {
+    ranger: (poses: readonly P[]): P[] => [...poses].sort((a, b) => (servies.get(b) ?? 0) - (servies.get(a) ?? 0)),
+    compter: (pose: P, n: number): void => { servies.set(pose, (servies.get(pose) ?? 0) + n); },
+  };
+}
+
 /** Joue un tour dans chaque situation jusqu'à celle où l'IA joue `cle`, que chaque tour cherche ; rend l'entrée `id` si aucune ne l'a servie. */
 function chercher(id: string, cle: string, tours: readonly ((cherche: string) => TourReleve)[]): NonServie[] {
   let offerte = false;
@@ -559,7 +574,7 @@ function chercher(id: string, cle: string, tours: readonly ((cherche: string) =>
 }
 
 /** Celles des `manoeuvres` que l'IA ne joue dans aucune situation, portées par le Trait ou le symptôme qui les octroie. */
-export function manoeuvresNonServies(banc: Banc, manoeuvres: readonly EntreeDuDataset<'maneuvers'>[]): NonServie[] {
+export function manoeuvresNonServies(banc: Banc, manoeuvres: readonly EntreeDuDataset<'maneuvers'>[], coeur: Coeur): NonServie[] {
   const cat = banc.getState().catalogue;
   const { situations, competences, porteur, allie, adversaire, blesse, auContact } = situationsSous(cat);
   const FORT = { ...PROFIL, force: 80, 'capacite-de-combat': 70 };
@@ -577,7 +592,8 @@ export function manoeuvresNonServies(banc: Banc, manoeuvres: readonly EntreeDuDa
     const poses: Pick<Pose, 'nom' | 'situation' | 'scene'>[] = !trait && !symptome ? [] : [...(['contact', 'groupeADistance', 'visesAuContact', 'allieAuContact', 'enFile', 'porteurBlesse', 'sousLesTirs', 'encercle', 'lanceursAuContact'] as const).map((nom) => ({ nom, situation: situations[nom] })), ...Object.entries(faceA).map(([nom, situation]) => ({ nom, situation })), ...(trait ? servantsDUnEngin(trait.id, cat) : []).map(({ nom, station, adversaires, engin, scene }) => ({ nom, scene, situation: (e: Exigences) => [porteur(e, { station, skills: [...competences, ...METIERS_DE_L_ENGIN] }), ...adversaires.map(([x, y], n) => adversaire(n + 1, x, y)), engin(PORTEUR)] }))];
     // L'élan plein, puis celui du seul prix.
     const elans = [...new Set([5, m.coutEnAvantage])];
-    return chercher(m.id, `maneuvers/${m.id}`, GRAINES.flatMap((graine) => poses.flatMap(({ situation, scene }) => elans.map((elan) => (cherche) => {
+    // Une manœuvre au stock en sort dès que la première graine la sert.
+    return chercher(m.id, `maneuvers/${m.id}`, (horsDuStock(coeur)('manoeuvres', m.id) ? GRAINES : GRAINES.slice(0, 1)).flatMap((graine) => poses.flatMap(({ situation, scene }) => elans.map((elan) => (cherche) => {
       const [moi, ...autres] = situation({ ...SANS_EXIGENCE, skills: exigees.map((k) => ({ ...k, characteristic: 'capacite-de-combat', advances: 40 })) });
       moi.traits = [...(trait ? [{ id: trait.id, value: 40, ...(m.ecartDeTailleMin ? { arg: 'enorme' } : {}) }] : []), ...(m.ciblage === 'surLeTrajet' ? [{ id: 'vol', value: 40 }] : []), ...portesParLaCondition(m.ouverte, 'trait').map((id) => ({ id }))];
       if (symptome) moi.diseases = [{ ...garanti(contractDisease(garanti(collectionDuCatalogue('maladies', cat).find((x) => x.symptoms?.some((y) => y.symptom === symptome.id)), symptome.id, 'maladie').id, undefined, cat), symptome.id, 'maladie'), phase: 'active' }];

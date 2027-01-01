@@ -165,7 +165,7 @@ export interface ScenarioEnBataille {
   pieges?: { camps: readonly CampDeLaRencontre[]; poses: readonly PoseDePiege[] };
 }
 
-/** Ce qu'a donné la pose du piège `sorte` par `poseur`, du camp `camp`. CRB 027 l.101-113 */
+/** Ce qu'a donné la pose du piège `sorte` par `poseur`, du camp `camp`. CRB 027 l.102-104 */
 export interface PoseDePiege { poseur: string; camp: CampDeLaRencontre; sorte: string; issue: 'pose' | 'rate' | 'maladresse' }
 
 /** Un Tir rapide jeté dont les effets attendent les autres jets de son rang. LDB 11 l.103 */

@@ -7,8 +7,8 @@
 .gs-gains > li { display: grid; justify-items: center; align-content: start; min-width: calc(120 * var(--u)); max-width: calc(210 * var(--u)); color: var(--gs-or); text-align: center; }
 .gs-gains > .precieux { color: var(--gs-precieux); }
 .gs-gains > li > i { width: calc(88 * var(--u)); height: calc(88 * var(--u)); }
-.gs-gains > .precieux > i { filter: drop-shadow(0 0 calc(14 * var(--u)) var(--gs-precieux)); }
-.gs-gains > li > i > svg { display: block; width: 100%; height: 100%; }
+.gs-gains > .precieux i { filter: drop-shadow(0 0 calc(14 * var(--u)) var(--gs-precieux)); }
+.gs-gains > li > i svg { display: block; width: 100%; height: 100%; }
 .gs-gains b { margin-top: calc(4 * var(--u)); font: 500 calc(46 * var(--u))/1 "Grenze Gotisch", serif; color: var(--gs-or); white-space: nowrap; }
 .gs-gains > li > span { margin-top: calc(4 * var(--u)); font: 700 calc(22 * var(--u))/1.2 "Alegreya Sans", sans-serif; color: var(--gs-os); }
 /* ce que l'un des siens vient de trouver */

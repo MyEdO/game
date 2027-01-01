@@ -208,7 +208,7 @@ function auFondDe(etat: EtatPourLaProjection, cases: readonly Pt[], cat: Catalog
 export const butsEnVue = (etat: EtatPourLaProjection): TerrainEnVue['buts'] => {
   const cat = catalogueDu(etat);
   const pieges = (etat.battle?.zones ?? []).filter((z) => z.piege?.connus.some((camp) => blocDuCamp(etat.battle!, camp) === blocDuGroupe(etat))).map((z): TerrainEnVue['buts'][number] => ({
-    objets: [], cases: z.tiles.map((p) => [p.x, p.y, p.z ?? 0]), nom: z.label, camp: blocDuCamp(etat.battle!, garanti(z.piege, z.label, 'piège').camp) === blocDuGroupe(etat) ? 'groupe' : 'ennemis', banniere: null,
+    objets: [], cases: z.tiles.map((p) => [p.x, p.y, p.z ?? 0]), nom: z.label, camp: blocDuCamp(etat.battle!, z.piege!.camp) === blocDuGroupe(etat) ? 'groupe' : 'ennemis', banniere: null,
   }));
   return (etat.battle ? butsAuSol(etat, etat.battle.victoryCondition, etat.battle, etat.scene, cat) : []).map(({ cases, nom, debout, arrivee, objet, aFouiller, fond, personne }): TerrainEnVue['buts'][number] => {
     const camp = arrivee?.camp ?? blocEnTete(debout), auSol = objet && etat.objetsAuSol[objet.entityId]?.find((o) => o.uid === objet.key);
