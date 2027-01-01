@@ -146,6 +146,21 @@ le lieu du massacre et l'auberge suivante, que joue la campagne « diligence » 
 | `EDO 45 l.3-12`, `EDO 46 l.5-160` | les récompenses et les profils du chapitre 6 |
 | `EDO 75 l.200-232` | l'appontement Haagen, la Dreieckeplatz et le Palais de Justice |
 
+### Mort sur le Reik
+
+Ce que joue la campagne « diligence » au deuxième tome (dossiers `MSR` du projet du jeu de rôle), hors des règles de voyage de
+[déplacement](4e/deplacement.md).
+
+| Passage | Ce qu'il fonde |
+|---|---|
+| `MSR 15 l.5-7` | le péage du canal de Weissbruck et ses trois jours jusqu'à Altdorf |
+| `MSR 15 l.15-67` | Altdorf : contrôle du fleuve, avis de recherche (20 % par jour), filature de la Main Pourpre, entraînement |
+| `MSR 76 l.5-33` | l'aval ou l'amont au départ de Wittgendorf, et ce qui arrive à qui refuse les Blucher |
+| `MSR 77 l.5-35` | l'achat de la cargaison à 15 % au-dessus du prix, et le contrat des Blucher |
+| `MSR 78 l.5-49` | l'auberge Le Col du Cygne et ses clients |
+| `MSR 83 l.7-19` | Klaus le contremaître |
+| `MSR 83 l.23-47` | les quatre façons de perdre le bateau à Altdorf, ou de l'y laisser à quai |
+
 ### Le Pouvoir derrière le Trône et son Compagnon
 
 Ce que joue la campagne « diligence » au troisième tome (dossiers `PDT` et `PDTC` du projet du jeu de rôle).
