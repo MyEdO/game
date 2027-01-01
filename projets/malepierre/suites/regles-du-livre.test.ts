@@ -71,7 +71,7 @@ const DE_CHACUNE: Readonly<Record<Bande, readonly string[]>> = {
 it('la semaine ne propose que ce qui se fait à Mordheim, et à chaque faction une occupation qui n’est qu’à elle', () => {
   const offertes = collectionDuCatalogue('activities', catalogue).filter((a) => a.contexts.includes('interlude'));
   const aFaction = (a: (typeof offertes)[number], id: Bande) => !fermeALaFaction(a, { monde: { cat: catalogue, compagnies: [{ id: 'c', faction: id }], compagnieDuGroupe: 'c' } } as never);
-  const propres = offertes.filter((a) => propreAUneFaction(a) && a.id !== 'marche-noir');
+  const propres = offertes.filter(propreAUneFaction);
   expect(offertes.filter((a) => !propres.includes(a)).map((a) => a.id).sort()).toEqual([...DE_TOUS, 'marche-noir'].sort());
   for (const id of IDS_DES_BANDES) expect(propres.filter((a) => aFaction(a, id)).map((a) => a.id).sort(), id).toEqual(DE_CHACUNE[id]);
   expect(IDS_DES_BANDES.filter((id) => !aFaction(garanti(entreeDe('activities', 'marche-noir', catalogue), 'marche-noir', 'activité'), id)), 'Marienburg a mieux que le marché noir').toEqual(['mercenaires-de-marienburg']);

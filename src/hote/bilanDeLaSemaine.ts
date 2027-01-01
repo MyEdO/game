@@ -126,11 +126,21 @@ function corruptionReunie(siens: readonly Fait[]): Fait[] {
   return [...(dernier && net ? [{ ...dernier, fait: { ...dernier.fait, valeur: net } }] : []), ...siens.filter((e) => !compteLaCorruption(e))];
 }
 
+/** Le Test de l'occupation de `nom` est-il réussi, d'après les entrées `suite` qui la suivent ? `null` si elle n'en demande aucun. */
+function issueDeLOccupation(suite: readonly EntreeDuJournal[], nom: string): boolean | null {
+  const fin = suite.findIndex((e) => (e.sorte === 'geste' && e.geste.verbe === 'accepterLOffre') || e.sorte === 'tour' || (e.sorte === 'fait' && e.fait.genre !== 'reserve'));
+  return suite.slice(0, fin < 0 ? undefined : fin).reduce<boolean | null>((issue, e) => (e.sorte === 'jet' && e.camp.nom === nom ? e.reussi : issue), null);
+}
+
 /** Ce que la semaine a fait au membre `heros`, une ligne par effet, et les PX qu'il y a gagnés. */
 function vecuDuMembre(entrees: readonly EntreeDuJournal[], { id, items }: Pick<Combatant, 'id' | 'items'>): Pick<CarteDuBilan, 'lignes' | 'px'> {
   const siens = corruptionReunie(entrees.flatMap((e) => (e.sorte === 'fait' && e.fait.cible === id ? [e] : [])));
   const effets = siens.flatMap(({ fait, source }) => (fait.genre === 'effet' && fait.valeur > 0 && source?.entite?.kind === 'activite' ? effetDe(source.entite.id) ?? [] : []));
-  const occupations = entrees.flatMap((e) => (e.sorte === 'geste' && e.acteur?.id === id && e.geste.verbe === 'accepterLOffre' && !e.geste.lieu ? [e.geste.offre] : []));
+  const occupations = entrees.flatMap((e, i) => {
+    if (e.sorte !== 'geste' || e.acteur?.id !== id || e.geste.verbe !== 'accepterLOffre' || e.geste.lieu) return [];
+    const issue = issueDeLOccupation(entrees.slice(i + 1), e.acteur.nom);
+    return [issue === null ? e.geste.offre : t(issue ? 'ecran.bilan.occupationReussie' : 'ecran.bilan.occupationRatee', { nom: e.geste.offre })];
+  });
   const appris = entrees.flatMap((e) => (e.sorte === 'nouvelles' && e.acteur.id === id ? (e.faits.length ? e.faits.map((f) => t('ecran.bilan.appris', { nouvelle: raconter(f) })) : [t('ecran.bilan.rienAppris')])
     : e.sorte === 'narration' && e.acteur?.id === id ? [e.texte] : []));
   const evenements = entrees.flatMap((e) => (e.sorte === 'donnee' && e.detail?.nature === 'evenementDuHeros' && e.detail.heros === id ? [t('ecran.bilan.evenement', { nom: libelleDeLaCible(e.cible) })] : []));

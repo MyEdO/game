@@ -280,6 +280,8 @@ export const ecran = {
   'ecran.bilan.contrat': 'contrat à {lieu}',
   'ecran.bilan.ferme': 'fermé pour vous : {lieux}',
   'ecran.bilan.appris': 'A appris : « {nouvelle} »',
+  'ecran.bilan.occupationReussie': '{nom} : réussite',
+  'ecran.bilan.occupationRatee': '{nom} : échec',
   'ecran.bilan.rienAppris': 'N’a rien appris de neuf',
   'ecran.bilan.recuPar': '{objets}, pour {nom}',
   'ecran.bilan.expose': '{nom} s’y est exposé à la Corruption',
