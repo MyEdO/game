@@ -32,10 +32,8 @@ import { parserSousCatalogue, jugerSousCatalogue } from '../catalogue/references
 import { ADRESSE, CATALOGUE, EXPOSITION, SOURCE_EXTRAITE, SOURCE_SANS_EXTRACTION } from '../../../livresDeFixture.testkit';
 
 /** Les champs du patch d'une entrée : ceux de l'objet que son sceau tient. */
-const champsDuPatch = (patch: unknown): string[] => {
-  const def = defDe(patch);
-  return Object.keys((def?.type === 'pipe' ? defDe(def.in) : def)?.shape as object);
-};
+const champsDuPatch = (patch: unknown): string[] =>
+  enfantsDe(defDe(patch)?.type === 'pipe' ? enfantsDe(patch)[0].noeud : patch).flatMap(({ segment }) => (/^\.[^*]/.test(segment) ? [segment.slice(1)] : []));
 
 describe('document() — enveloppe posée par la fabrique', () => {
   const fiche = document(
