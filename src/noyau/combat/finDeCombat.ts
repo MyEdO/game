@@ -35,6 +35,7 @@ import { isInanimate } from '../../engine/structures';
 import { apresLeReport, inBattleId, porteurParId, possessionEnJeu, acteursEnJeu, betesSuivies} from '../monde/combatants';
 import { auSeuilDeBlessures, finDUnCamp, finSi, issueDeLObjectif, issuesDesCamps, sortieDuGroupe } from '../objectifDeBataille';
 import type { FinDeLObjectif } from '../objectifDeBataille';
+import { leverLesPieges } from '../pieges';
 import { remettreAuVainqueur, tenirLesObjetsDuScenario } from '../objetsDuScenario';
 import { touchActors } from '../combatOrParty';
 import { adverseAuGroupe, campOf } from '../../engine/relations';
@@ -563,10 +564,11 @@ export function checkBattleOver(get: Get, set: SetFn): boolean {
   return false;
 }
 
-/** Décide la fin de la bataille, ses issues `issues` : sa raison posée, les objets du scénario remis au vainqueur, qui y est exposé, puis
+/** Décide la fin de la bataille, ses issues `issues` : sa raison posée, les pièges levés, les objets du scénario remis au vainqueur, qui y est exposé, puis
  *  les Tests de fin de rencontre (`openCombatEndCascade`). MyEdO/game#5215 */
 function deciderLIssue(get: Get, set: SetFn, issues: IssuesDesCamps, raison?: FinDeLObjectif['raison']): void {
   if (raison) set({ battle: { ...get().battle!, raison } });
+  leverLesPieges(get, set);
   remettreAuVainqueur(get, set, issues);
   openCombatEndCascade(get, set, issues);
 }

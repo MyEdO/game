@@ -6,6 +6,10 @@ import { livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { depense, reserve } from '../data/catalogueAvec.testkit';
 import { catalogueDuBanc, SANS_DEROUTE } from './banc.testkit';
 import type { Coeur } from '../engine/modeleDeProgression';
+import type { Jeu } from './etat';
+
+/** Le réglage d'un jeu qui garde un Point de Destin au chef et aux lieutenants. */
+export const DESTIN_GARDE = { duree: 480, rencontre: 'rencontre', rencontres: 'jouees', lieutenants: { max: 3, niveau: 1, destin: 1 } } as NonNullable<Jeu['reglageDuTour']>;
 
 /** Le catalogue du banc au cœur `coeur`, son Destin de fixture : « survivre » à la mort ; « eviter » sous un coup mortel
  *  au LDB, avant les Dégâts au CRB. */

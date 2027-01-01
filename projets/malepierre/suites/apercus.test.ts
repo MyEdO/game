@@ -22,7 +22,7 @@ const apercusDe = (racine: ParentNode, sel: string): { el: HTMLElement; apercu: 
   [...racine.querySelectorAll<HTMLElement>(sel)].map((el) => ({ el, apercu: JSON.parse(el.dataset.apercu!) as Apercu }));
 
 /** Les Caractéristiques d'une étape de la création : celle qui se règle, celles du personnage. */
-const CASES = '.gs-creation :is(.gs-compteur > :first-child[data-detail^="carac/"], .gs-scores [data-id^="carac/"])';
+const CASES = '.gs-creation :is(.gs-compteur > :first-child[data-detail^="carac/"], .gs-scores > *)';
 
 /** Le HTML `html` posé sous un conteneur neuf. */
 const pose = (html: string) => {
@@ -64,7 +64,7 @@ describe('l’aperçu d’une chose du catalogue, sur chaque écran qui la nomme
         vus.ecran.push(...apercusDe(racine, '.gs-choix [data-apercu]').map((x) => x.apercu));
         cliquer($('.gs-choix [data-detail=""]'));
       }
-      if (etape.includes('talent')) vus.talent.push(...apercusDe(racine, '.gs-creation :is(.gs-lignes, .gs-puces) [data-apercu]').map((x) => x.apercu));
+      if (etape.includes('talent')) vus.talent.push(...apercusDe(racine, '.gs-creation :is(.gs-lignes, .gs-puces, .gs-choses) [data-apercu]').map((x) => x.apercu));
       for (const c of racine.querySelectorAll<HTMLElement>(CASES)) vus.cases.push(c.dataset.apercu ? JSON.parse(c.dataset.apercu) as Apercu : null);
       for (const x of apercusDe(racine, CASES).filter((x) => !x.el.matches(MONTREE)).slice(0, 1)) survole(x.el, x.apercu);
       for (const x of apercusDe(racine, '.gs-creation .gs-choses [data-apercu]')) {

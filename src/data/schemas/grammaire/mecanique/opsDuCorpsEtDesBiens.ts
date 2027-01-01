@@ -781,4 +781,13 @@ export const OPS_DU_CORPS_ET_DES_BIENS = {
     op: { label: "opération" }, geste: { label: "geste" }, count: { label: "verrous défaits", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, parDR: { label: "de plus par DR" }, genres: { label: "genres de verrou", hint: "Vide : tous" }, saufMagique: { label: "sauf les verrous magiques" },
     renverse: { label: "Structures brisées", texte: { regime: "technique" } }, abat: { label: "décors brisés", texte: { regime: "technique" } },
   }),
+  /** Les pièges du champ de bataille (`noyau/pieges.ts`) : `chercher` montre à son camp ceux que la cible aperçoit alentour au DR de son
+   *  Test, `desarmer` ôte celui de la zone `zone`. CRB 027 l.117-129 */
+  piegeAlentour: nommerChamps(z.strictObject({
+    op: z.literal('piegeAlentour'),
+    geste: enumNomme({ chercher: 'chercher', desarmer: 'désarmer' }),
+    zone: z.string().optional(),
+  }).refine((o) => (o.geste === 'desarmer') === (o.zone !== undefined), { path: ['zone'], message: '« desarmer » nomme la zone du piège ; lui seul en nomme une.' }), {
+    op: { label: 'opération' }, geste: { label: 'geste' }, zone: { label: 'zone du piège', texte: { regime: 'technique' } },
+  }),
 };

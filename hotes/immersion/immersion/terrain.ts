@@ -1,5 +1,5 @@
 /** Le sol d'une ville hors du volume de sa scène, ses herbes et ses oiseaux. */
-import type { Lieu } from './lieu';
+import type { Apports, Lieu } from './lieu';
 import type { espaceDeLaScene } from '../../../src/noyau/index';
 import { Box3, type Group, Mesh, Vector3 } from 'three';
 import { champDuSol } from '../champDuSol';
@@ -7,7 +7,7 @@ import { type TerrainPeint, matiereDuSol } from '../matiereDuSol';
 import { imagesDuVolume } from '../matieres';
 import { NATURES, prairie } from '../prairie';
 import { rendreSesTableaux } from '../lotDuBati';
-import { solDeLaVille } from '../sol';
+import { solDeCampagne, solDeLaVille } from '../sol';
 import { maillageDesTouffes, touffesAuPiedDesMurs } from '../herbes';
 import { volDesOiseaux } from '../volDesOiseaux';
 
@@ -15,7 +15,7 @@ import { volDesOiseaux } from '../volDesOiseaux';
 const BORD_DU_SOL_M = 80;
 
 /** Pose dans `ensemble` le sol plat hors du volume, rangé par `ranger` : il couvre les tracés, la marche (`bornes`) et le plan d'eau, moins le lit du fleuve. Rend sa prairie. */
-export async function poserLeTerrain({ scene3d, cat, mpc, milieu, sceneDuVolume, eau, origine, altitude, portes, matieres, lire, poserLeSol }: Lieu, fichiers: ReadonlySet<string>, bornes: ReturnType<typeof espaceDeLaScene>['bornes'], ensemble: Group, ranger: (sol: Mesh) => void) {
+export async function poserLeTerrain({ scene3d, cat, mpc, milieu, eau, origine, altitude, portes, matieres, lire }: Lieu, { sceneDuVolume, poserLeSol }: Pick<Apports, 'sceneDuVolume' | 'poserLeSol'>, fichiers: ReadonlySet<string>, bornes: ReturnType<typeof espaceDeLaScene>['bornes'], ensemble: Group, ranger: (sol: Mesh) => void) {
   const etendue = new Box3();
   for (const anneau of milieu.contours) for (const p of anneau) etendue.expandByPoint(new Vector3(p.x, 0, p.z));
   etendue.expandByScalar(BORD_DU_SOL_M);
@@ -25,7 +25,14 @@ export async function poserLeTerrain({ scene3d, cat, mpc, milieu, sceneDuVolume,
     const { centre: [x, , z], dimensions: [largeur, profondeur] } = eau.plan;
     etendue.union(new Box3().setFromCenterAndSize(new Vector3(x - origine.x, 0, z - origine.z), new Vector3(largeur, 0, profondeur)));
   }
-  const { min, max } = etendue;
+  const { min, max } = etendue.clone();
+  if (altitude) {
+    const cadre = altitude.etendue;
+    min.x = Math.min(min.x, cadre.x0 - origine.x);
+    min.z = Math.min(min.z, cadre.y0 - origine.z);
+    max.x = Math.max(max.x, cadre.x1 - origine.x);
+    max.z = Math.max(max.z, cadre.y1 - origine.z);
+  }
   const lit = eau?.fleuve.map(({ x, nord, sud }) => ({ x: x - origine.x, nord: nord - origine.z, sud: sud - origine.z }));
   const auReleve = (contour: readonly { x: number; z: number }[]) => contour.map((p) => ({ x: p.x + origine.x, z: p.z + origine.z }));
   const solDeVille = sceneDuVolume.layers[0].tiles[0];
@@ -40,11 +47,16 @@ export async function poserLeTerrain({ scene3d, cat, mpc, milieu, sceneDuVolume,
   const sous = matiereDuSol(champ, terrains, await lire('mud.webp', true), milieu.atmosphere, origine);
   // Le parvis d'un portail et le plateau de jeu portent la matière du sol.
   for (const nom of ['street', `terrain--${solDeVille}`]) matieres.set(nom, Promise.resolve(sous));
-  const sol = new Mesh(poserLeSol(solDeLaVille({ x0: min.x, z0: min.z, x1: max.x, z1: max.z }, lit).translate(0, -0.02, 0)), sous);
-  sol.receiveShadow = true;
-  ranger(sol);
-  rendreSesTableaux(sol.geometry);
-  ensemble.add(sol);
+  const cadre = { x0: min.x, z0: min.z, x1: max.x, z1: max.z };
+  const detail = poserLeSol(solDeLaVille(cadre, lit).translate(0, -0.02, 0));
+  const campagne = solDeCampagne(cadre).translate(0, -0.02, 0);
+  for (const geometrie of [detail, campagne]) {
+    const sol = new Mesh(geometrie, sous);
+    sol.receiveShadow = true;
+    if (geometrie === detail) ranger(sol);
+    rendreSesTableaux(geometrie);
+    ensemble.add(sol);
+  }
   ensemble.add(maillageDesTouffes(touffesAuPiedDesMurs(milieu.contours.map(auReleve), champ, portes.filter((p) => p.baseM === undefined)), (x, z) => altitude?.rue(x, z) ?? 0, origine));
   const pre = prairie(champ, (x, z) => altitude?.rue(x, z) ?? 0, origine, milieu.atmosphere);
   ensemble.add(...pre.maillages, volDesOiseaux(etendue, milieu.atmosphere));

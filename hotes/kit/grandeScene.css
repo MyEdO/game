@@ -292,7 +292,7 @@
 .gs-bande-en-semaine > .gs-rang { grid-auto-rows: minmax(calc(230 * var(--u)), calc(660 * var(--u))); margin-top: calc(-60 * var(--u)); padding-top: calc(70 * var(--u)); }
 .gs-bande-en-semaine .gs-pied > svg.figurine { width: min(147cqw / var(--ampleur), 88cqh / var(--stature)); }
 .gs-compagnon > .gs-mission { flex: none; display: block; min-height: 2.4em; margin-top: calc(9 * var(--u)); font: 700 max(14px, calc(19 * var(--u)))/1.2 "Alegreya Sans", sans-serif; color: var(--gs-or); }
-.gs-tenue { margin: calc(4 * var(--u)) 0 calc(12 * var(--u)); border-left: calc(4 * var(--u)) solid var(--gs-or); }
+.gs-tenue { display: grid; gap: calc(20 * var(--u)); margin: calc(4 * var(--u)) 0 calc(12 * var(--u)); border-left: calc(4 * var(--u)) solid var(--gs-or); }
 .gs-tenue:empty { display: none; }
 .gs-corps .gs-tenue p { margin: calc(6 * var(--u)) calc(32 * var(--u)) 0 calc(28 * var(--u)); font: max(15px, calc(19 * var(--u)))/1.3 "Alegreya Sans", sans-serif; }
 .gs-tenue .mal { color: var(--gs-perte); }
@@ -444,10 +444,10 @@
 /* le domaine du groupe : ses services, ceux qu'ils concernent debout, ce que le lieu en compte */
 .gs-domaine > header > .gs-services { grid-area: 3 / 1 / 4 / 3; margin-top: calc(14 * var(--u)); }
 .gs-ecran.gs-domaine > header > .gs-refus { grid-area: 4 / 1 / 5 / 3; }
-.gs-tenue { min-width: 0; min-height: 0; display: grid; grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); gap: calc(20 * var(--u)); }
-.gs-tenue .gs-foule > .gs-pied > svg.figurine { width: min(250cqw / var(--ampleur), 62cqh / var(--stature)); }
-.gs-tenue .gs-foule > .gs-pied:nth-child(3n) { transform: translateY(-6%) scale(.94); }
-.gs-tenue .gs-foule > .gs-pied:nth-child(3n + 2) { scale: -1 1; }
+.gs-assemblee { min-width: 0; min-height: 0; display: grid; grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); gap: calc(20 * var(--u)); }
+.gs-assemblee .gs-foule > .gs-pied > svg.figurine { width: min(250cqw / var(--ampleur), 62cqh / var(--stature)); }
+.gs-assemblee .gs-foule > .gs-pied:nth-child(3n) { transform: translateY(-6%) scale(.94); }
+.gs-assemblee .gs-foule > .gs-pied:nth-child(3n + 2) { scale: -1 1; }
 .gs-comptes-du-lieu { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: calc(16 * var(--u)); }
 .gs-comptes-du-lieu > div { padding: calc(14 * var(--u)) calc(18 * var(--u)); background: rgba(var(--gs-fond), .82); border-top: calc(3 * var(--u)) solid var(--gs-os-2); }
 .gs-comptes-du-lieu > :first-child { border-color: var(--gs-or); }
@@ -591,13 +591,13 @@
   .gs-ecran.gs-domaine > header > .gs-refus { grid-area: 5 / 1 / 6 / 3; }
   .gs-domaine > header > p:not(.gs-refus) { max-width: none !important; }
   .gs-services > .gs-modes { flex-wrap: nowrap; width: max-content; }
-  .gs-tenue { grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
+  .gs-assemblee { grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
   .gs-comptes-du-lieu { display: none; }
-  .gs-tenue > .gs-rang { display: flex; gap: calc(8 * var(--u)); justify-self: stretch; padding: 0; overflow: auto hidden; }
-  .grande-scene .gs-tenue .gs-compagnon { flex: 0 0 31%; }
-  .gs-tenue > .gs-troupes { display: flex; }
-  .gs-tenue :is(.gs-compagnon, .gs-troupe) > :is(b, small, span:not(.gs-pied, .gs-foule, .gs-mesure)) { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .gs-tenue .gs-foule > .gs-pied:nth-child(n + 4) { display: none; }
+  .gs-assemblee > .gs-rang { display: flex; gap: calc(8 * var(--u)); justify-self: stretch; padding: 0; overflow: auto hidden; }
+  .grande-scene .gs-assemblee .gs-compagnon { flex: 0 0 31%; }
+  .gs-assemblee > .gs-troupes { display: flex; }
+  .gs-assemblee :is(.gs-compagnon, .gs-troupe) > :is(b, small, span:not(.gs-pied, .gs-foule, .gs-mesure)) { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .gs-assemblee .gs-foule > .gs-pied:nth-child(n + 4) { display: none; }
   .gs-domaine .gs-libre > .gs-pied { display: none; }
   .gs-foule { margin-bottom: calc(4 * var(--u)); }
   .gs-fiche { grid-template: auto auto minmax(0, 1fr) auto / minmax(0, 1fr); }

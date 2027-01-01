@@ -27,7 +27,8 @@ export function basDegage(champ: HTMLElement, scene: Element | null): number {
   const cadre = champ.getBoundingClientRect();
   const rect = (s: string) => scene?.querySelector<HTMLElement>(s)?.getBoundingClientRect();
   const main = rect(':is(.main, .attente-du-tour):has([data-piece="socle"], #jet)'), barre = rect(':is(.main, .attente-du-tour) :is([data-piece="socle"], #jet, .gs-fenetre > .gs-panneau)');
-  return champ.clientHeight - (main && main.top > cadre.top ? cadre.bottom - main.top : barre?.height ?? 0);
+  const pose = main && main.top > cadre.top ? main : barre;
+  return pose?.height ? pose.top - cadre.top : champ.clientHeight;
 }
 
 /** La gauche du champ `champ` que l'ordre des tours couvre, quand il en tient la colonne. */
@@ -42,13 +43,18 @@ export interface Fenetre { champ: HTMLElement; cadre: HTMLElement; k: number; co
 interface Libre { gauche: number; droite: number; bas: number }
 /** Ce que la scène laisse voir du champ `champ` à cet instant ; rien d'un champ sans largeur. */
 export const libreDuChamp = (champ: HTMLElement, scene: Element | null): Libre => (champ.clientWidth ? { gauche: gaucheCouverte(champ, scene), droite: champ.clientWidth - droitePrise(champ, scene), bas: basDegage(champ, scene) } : { gauche: 0, droite: 0, bas: 0 });
-/** Où défile le champ pour montrer les pieds `pieds` au milieu de ce que la main en laisse voir : l'ensemble s'il y tient, à une demi-case de ses bords,
+/** L'emprise des pieds `pieds` tient-elle dans ce que la main laisse voir du champ, à une demi-case de ses bords ? */
+export function tientAuChamp({ k, libre: { gauche, droite, bas } }: Fenetre, pieds: readonly Point[]): boolean {
+  const { emprise: e } = ouvertureDuPlateau(pieds, { largeur: droite - gauche, hauteur: bas });
+  return (e.largeur - TW) * k <= droite - gauche && (e.hauteur - TH) * k <= bas;
+}
+/** Où défile le champ pour montrer les pieds `pieds` au milieu de ce que la main en laisse voir : l'ensemble s'il y tient (`tientAuChamp`),
  *  sinon les premiers ; `null` sans largeur. */
 export function defilementPour(f: Fenetre, pieds: readonly Point[]): { left: number; top: number } | null {
   const { champ, cadre, k, coin, libre: { gauche: couverte, droite, bas: hauteur } } = f, largeur = droite - couverte;
   if (!champ.clientWidth) return null;
   const { emprise: e } = ouvertureDuPlateau(pieds, { largeur, hauteur });
-  if (pieds.length > 1 && ((e.largeur - TW) * k > largeur || (e.hauteur - TH) * k > hauteur)) return defilementPour(f, pieds.slice(0, -1));
+  if (pieds.length > 1 && !tientAuChamp(f, pieds)) return defilementPour(f, pieds.slice(0, -1));
   return { left: cadre.offsetLeft + (e.x + e.largeur / 2 - coin.x) * k - couverte - largeur / 2, top: cadre.offsetTop + (e.y + e.hauteur / 2 - coin.y) * k - hauteur / 2 };
 }
 /** Où va la vue qui glisse, `null` quand elle est posée : un autre glissement la remplace. */

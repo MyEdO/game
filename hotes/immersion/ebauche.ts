@@ -1,5 +1,5 @@
 /** L'ÉBAUCHE d'un modèle : le même, réduit à quelques triangles, que l'œil voit au loin. MyEdO/game#7264 */
-import { type BufferAttribute, BufferGeometry, type InterleavedBufferAttribute } from 'three';
+import { BufferAttribute, BufferGeometry, type InterleavedBufferAttribute } from 'three';
 import { aTourDeRole, filsDeFront, interroger } from './filDeTravail';
 import { indexSerre } from './filDuDecor';
 import { type DemandeDeReduction, reduire } from './reduction';
@@ -14,7 +14,8 @@ let ailleurs: ((demande: DemandeDeReduction) => Promise<Uint32Array>) | undefine
 /** `reduire`, dans l'un des fils de la page. */
 function reduireAilleurs(demande: DemandeDeReduction): Promise<Uint32Array> {
   if (typeof Worker === 'undefined') return reduire(demande);
-  ailleurs ??= aTourDeRole(Array.from({ length: filsDeFront(FILS) }, () => interroger(new Worker(new URL('./filDesEbauches.ts', import.meta.url), { type: 'module' }), 'Un modèle n’a pas pu se réduire.')));
+  ailleurs ??= aTourDeRole(Array.from({ length: filsDeFront(FILS) }, () => interroger<DemandeDeReduction, Uint32Array>(new Worker(new URL('./filDesEbauches.ts', import.meta.url), { type: 'module' }), 'Un modèle n’a pas pu se réduire.',
+    undefined, ({ index, sommets }) => [index.buffer as ArrayBuffer, sommets.buffer as ArrayBuffer])));
   return ailleurs(demande);
 }
 
@@ -29,7 +30,12 @@ async function ebaucher(geometrie: BufferGeometry, ecart: number): Promise<Buffe
   if (!index || triangles < 2 * voulus) return null;
   const position: BufferAttribute | InterleavedBufferAttribute = geometrie.getAttribute('position');
   const sommets = new Float32Array(3 * position.count);
-  for (let i = 0; i < position.count; i++) sommets.set([position.getX(i), position.getY(i), position.getZ(i)], 3 * i);
+  if (position instanceof BufferAttribute && position.itemSize === 3 && !position.normalized && position.array instanceof Float32Array) sommets.set(position.array);
+  else for (let i = 0; i < position.count; i++) {
+    sommets[3 * i] = position.getX(i);
+    sommets[3 * i + 1] = position.getY(i);
+    sommets[3 * i + 2] = position.getZ(i);
+  }
   const reduit = await reduireAilleurs({ index: Uint32Array.from(index.array), sommets, voulus, ecart });
   if (!reduit.length) return null;
   const ebauche = new BufferGeometry();

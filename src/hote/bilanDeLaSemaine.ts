@@ -17,6 +17,7 @@ import {
   offresDeCompetence,
   offresDeTalent,
   porteursDuPot,
+  rationDe,
   REGLE_DES_GAGES,
   retenusDuGroupe,
   toBrass,
@@ -239,7 +240,9 @@ function mouvementsDe(entrees: readonly EntreeDuJournal[], s: Partie): { de: str
   if (!regle('solde-des-hommes-de-main', catalogueDu(s))) for (const e of entrees) if (e.sorte === 'fait' && e.fait.genre === 'gages' && e.fait.depart && !membres.has(e.fait.cible)) pot.add(e.fait.cible);
   const ouverture = entrees.findIndex((e) => e.sorte === 'jalon' && e.jalon.flux === 'interlude' && e.jalon.moment === 'ouverture');
   const estAvance = (i: number): boolean => i < ouverture;
-  const payes = (avance: boolean): number => new Set(entrees.flatMap((e, i) => (e.sorte === 'fait' && e.fait.genre === 'gages' && e.fait.valeur > 0 && estAvance(i) === avance && !pot.has(e.fait.cible) ? [e.fait.cible] : []))).size;
+  // Ce que mange une bête quitte la bourse commune, même quand elle en porte une part.
+  const nourris = new Set(bande.filter((h) => rationDe(h, catalogueDu(s))).map((h) => h.id));
+  const payes = (avance: boolean): number => new Set(entrees.flatMap((e, i) => (e.sorte === 'fait' && e.fait.genre === 'gages' && e.fait.valeur > 0 && estAvance(i) === avance && (!pot.has(e.fait.cible) || nourris.has(e.fait.cible)) ? [e.fait.cible] : []))).size;
   const duPot = new Map<string, number>(), desAutres = new Map<string, number>();
   for (const [i, e] of entrees.entries()) {
     if (e.sorte !== 'fait' || (e.fait.genre !== 'argent' && e.fait.genre !== 'logement')) continue;

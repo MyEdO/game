@@ -87,7 +87,7 @@ export const CLASSE_DES_ACTIONS_DU_NOYAU = {
   // Le lien d'un Homme de main à son patron (LDB 75 l.11) : le siège qui tient l'Homme de main (1ᵉʳ argument).
   affecterAuPatron: 'invité',
   // Le rang d'un membre de la bande (MyEdO/game#7875) : le siège qui tient ce membre (1ᵉʳ argument).
-  poserLeCombattant: 'invité', designerLeLieutenant: 'invité', retirerLeLieutenant: 'invité', fixerLaProgression: 'invité', verserUnePrime: 'invité',
+  poserLeCombattant: 'invité', poserUnPiege: 'invité', designerLeLieutenant: 'invité', retirerLeLieutenant: 'invité', fixerLaProgression: 'invité', verserUnePrime: 'invité',
   // La fouille d'un site (Lustria 84 l.44) : le siège qui tient le héros qui fouille (1ᵉʳ argument).
   fouillerLeSite: 'invité',
   // L'infirmerie : le siège du monde ; au Test de sortie d'un État, aussi celui de son porteur (1ᵉʳ argument).

@@ -4,7 +4,8 @@ import type { RaisonDuRefus } from '../../engine/raisonsDuRefus';
 import type { IdDeCompagnie } from '../designations';
 import { hasCondition, purgerLesEtats } from '../../engine/conditions';
 import { ecrireActeur } from '../monde/combatants';
-import { avecLaReserve, effectifDeLaCompagnie } from '../compagnies';
+import { applyOps } from '../../engine/ops';
+import { avecLaReserve, effectifDeLaCompagnie, membresDebout } from '../compagnies';
 import { garanti } from '../../lib/garanti';
 import { ecrireLesMarques } from '../marques';
 import { ecrireLeSite, finirLaVisite } from '../sites';
@@ -32,6 +33,18 @@ function reprendreCourage(get: Get, set: Set, ids: readonly IdDeCompagnie[]): vo
     const remis = structuredClone(h);
     purgerLesEtats(remis, (x) => x.id === COND.brise, catalogue);
     return remis;
+  }));
+}
+
+/** Chaque membre en vie des compagnies `ids` dont l'un des leurs tient debout reçoit les premiers soins du jeu (`ReglageDuTour.premiersSoins`). MyEdO/game#7875 */
+function donnerLesPremiersSoins(get: Get, set: Set, ids: readonly IdDeCompagnie[]): void {
+  const { reglageDuTour, forgerUnId, gameTime: now, catalogue } = get(), ops = reglageDuTour?.premiersSoins;
+  if (!ops) return;
+  const blesses = ids.flatMap((id) => (membresDebout(get(), id).length ? effectifDeLaCompagnie(get(), id) : [])).filter((h) => !h.dead).map((h) => h.id);
+  set((s: Jeu) => ecrireActeur(s, blesses, (h) => {
+    const soigne = structuredClone(h);
+    applyOps(soigne, [...ops], { idNeuf: forgerUnId, auteurId: null, now, catalogue });
+    return soigne;
   }));
 }
 
@@ -96,6 +109,7 @@ export function rendreLaRencontre(get: Get, set: Set, rendu: RapportDeRencontre)
   ecrireLeJournalDuRapport(get, monde, rapport);
   direLesRevelations(get, faits);
   reprendreCourage(get, set, ids);
+  donnerLesPremiersSoins(get, set, ids);
   suivreLIssue(get, set, rencontre, issues, avant, enfuis);
   return null;
 }

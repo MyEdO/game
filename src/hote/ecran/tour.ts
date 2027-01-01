@@ -49,6 +49,8 @@ import {
   humanizeRefus,
   libelleDElan,
   ligneDeLApercu,
+  chancesDuCoupVise,
+  pourcentDit,
   depenseOfferteDe,
   faitsDeLancement,
   verbeDeJetDe,
@@ -58,7 +60,7 @@ import {
   shipOfCrew,
   ficheDeLaCoque,
 } from '../../noyau/index';
-import type { Catalogue, RaisonDuRefus, IconId, GesteDuNoyau, Echelle, Jeu, Combatant, RollVerb } from '../../noyau/index';
+import type { Catalogue, RaisonDuRefus, IconId, GesteDuNoyau, Echelle, Jeu, Combatant, RollVerb, ChancesDuJet, ChancesEnVue } from '../../noyau/index';
 import { avecSigne } from '../../lib/avecSigne';
 import { listeEt, t } from '../../i18n';
 import { garanti } from '../../lib/garanti';
@@ -74,7 +76,7 @@ import { ligneDeLEvenement, lignesDeLObjectif } from '../objectif';
 import { CHOIX_EN_BOUTONS, jauge, ligne, puce, puceDElan, TOUCHES_RAPIDES } from '../elements';
 import type { Bouton, Choix, Element, Entite, FicheOuverte, Ligne, Puce, Ton, Touche } from '../elements';
 import type { Combat } from './fenetreDeJet';
-import { jetDuDuel, estDuGroupe } from './fenetreDeJet';
+import { jetDuDuel, chancesEnMots, estDuGroupe } from './fenetreDeJet';
 import type { ZonesDeLEcran } from './zones';
 
 /** Le Mouvement de l'actif, `[restant, total]` : un jeton par case, en `reussite` tant qu'il reste, puis ce qui reste ; sur un
@@ -208,10 +210,11 @@ export function apercuDe(etat: Jeu & { readonly catalogue?: Catalogue }, c: Comb
   const attaque = apercuDuPreview(() => etat);
   const actif = c.actif && porteurParId(etat, c.actif.id);
   const sujet = attaque && actif && attackTestOf(actif, attaque.weapon, attaque.kind, { cat: catalogueDu(etat) });
-  const page = attaque && actif && sujet && jetDuDuel(etat, 'jet', {
+  const chances = attaque && a.cible !== null ? chancesDuCoupVise(etat, a.cible) : null;
+  const page = attaque && actif && sujet && { ...jetDuDuel(etat, 'jet', {
     genre: 'test', id: 'jet', etat: 'aJouer', reference: referenceDuSujet(sujet), qui: actif.id, test: testSkillLabel(sujet) ?? attaque.weapon.label,
     cible: ligneDeLApercu(attaque, catalogueDu(etat)).cible, jet: null, mods: attaque.mods, modsDR: attaque.modsDR, sources: attaque.sources, composition: attaque,
-  });
+  }), ...(chances ? { chances: chancesEnMots(chances, !!attaque.sources?.some((x) => x.sens === 'avantage')) } : {}) };
   const visee = a.cible !== null && porteurEnVue(etat, a.cible) ? porteurParId(etat, a.cible) : null;
   const victime = a.cible === null ? undefined : porteurParId(etat, a.cible);
   const atteints = !victime ? [] : attaque && actif ? atteintsDuCoup(() => etat, actif, victime, attaque.weapon, { dansLeTas: etat.battle?.stances?.[actif.id]?.dansLeTas }) : [victime];
@@ -313,7 +316,7 @@ function tourTenu(raison: string, sorties: Bouton[]): Choix {
  *  action, de son nom court (`nomDePastille`), ouvert sur une page au nom de son action (ce que la liste demande), en `alerte` quand l'un de ses candidats est armé, sous sa part, en liste au-delà de `CHOIX_EN_BOUTONS`
  *  candidats ouverts : chaque candidat ouvert un bouton qui le nomme et joue son geste, ouvert sur la page de son sort
  *  (`ficheDuSort`) ou de sa munition, son stock (`unitesDeLObjet`) en exemplaires comme un objet du héros (`nombre`) ; sans candidat ouvert, ni fermé d'un refus dit (`REFUS_DITS`), elle n'est
- *  pas projetée. Une offre sans geste, dont la case attend un paramètre que seule la console choisit, n'a pas de bouton.
+ *  pas projetée. Un geste offert sans cible est un bouton à lui, à son nom et à son dessin, parmi ceux de sa part. Une offre sans geste, dont la case attend un paramètre que seule la console choisit, n'a pas de bouton.
  *  Chaque offre porte la place de la barre où se dessine son action (`PLACE_DE_LA_SURFACE`), et celle
  *  du champ, ou chacun de ses candidats, l'entité qui la porte (`sur`).
  *  Hors de la barre ouverte, un combat en cours ne porte que les sorties du ciblage que la carte
@@ -348,8 +351,14 @@ export function offresDuCombat(etat: Jeu & { readonly catalogue?: Catalogue }, c
     const stock = nombre(unitesDeLObjet(munition));
     return { page: voletDuTerme(`munition/${munition.uid}`, r, iconeDeLObjet(munition, cat), cat, { parts: stock === null ? [] : [puce('nombre', stock, null)] }).page, detail: null };
   };
+  /** Le candidat `k` est-il un geste offert qui ne vise personne ? */
+  const seNommeSeul = (k: (typeof offres)[number]['candidats'][number]) => k.ctx.gesteOffertId !== undefined && k.ctx.targetId === undefined;
+  const seDit = (k: (typeof offres)[number]['candidats'][number]) => k.refus === null || REFUS_DITS.has(k.refus.motif);
+  const gestesNommes = (o: (typeof offres)[number]): Bouton[] => o.candidats.flatMap((k): Bouton[] => (k.geste && seNommeSeul(k) && seDit(k) ? [{
+    type: 'bouton', id: `${o.id}/${k.ctx.gesteOffertId}`, libelle: k.nom, jeu: jeuDe(k.geste), presse: k.armee, focus: false, detail: null, touche: null, refus: humanizeRefus(k.refus, cat), icone: k.icone, ...coutDe(o.economie), ...place(o),
+  }] : []));
   const parCandidat = (o: (typeof offres)[number]): Choix[] => {
-    const valeurs = o.candidats.flatMap((k): Bouton[] => (k.geste && (k.refus === null || REFUS_DITS.has(k.refus.motif)) ? [{
+    const valeurs = o.candidats.flatMap((k): Bouton[] => (k.geste && !seNommeSeul(k) && seDit(k) ? [{
       type: 'bouton', id: `${o.id}/${Object.values(k.ctx).join('/')}`, libelle: k.nom, jeu: jeuDe(k.geste), presse: k.armee, focus: false,
       touche: null, refus: humanizeRefus(k.refus, cat), ...pageDuCandidat(o, k),
       ...porteePar(o, k.porteur),
@@ -374,8 +383,9 @@ export function offresDuCombat(etat: Jeu & { readonly catalogue?: Catalogue }, c
   return [...new Set(offres.map((o) => o.economie))].flatMap((e): Choix[] => {
     const part = offres.filter((o) => o.economie === e);
     const uniques = part.filter((o) => !o.candidats.length && o.geste && (EMPLACEMENTS_FIXES.has(e) || o.refus === null || REFUS_DITS.has(o.refus.motif)));
+    const boutons = [...uniques.map(bouton), ...part.flatMap(gestesNommes)];
     return [
-      ...(uniques.length ? [partDuTour(e, uniques.map(bouton))] : []),
+      ...(boutons.length ? [partDuTour(e, boutons)] : []),
       ...part.filter((o) => o.candidats.length).flatMap((o) => (barre.forme === 'ouverte' && action(o).surface === 'selecteur-de-sets' ? [jeuxDArmes(o, barre.active)] : parCandidat(o))),
     ];
   });
@@ -487,9 +497,18 @@ const DEPENSE_DE_L_INFLUENCE: Readonly<Partial<Record<RollVerb, readonly ['chanc
   forcerLaReussite: ['resilience', 'je-ne-faillirai-pas', (c) => modeleDe(c).reserves.resilience],
 };
 
+/** L'influence `verbe` et les chances qu'elle donne, de l'emporter si le jeu les dit, de réussir le jet sinon (`chancesEnVue`) ; `null` quand ses
+ *  chances ne se comptent pas. CRB 025 l.9-10 */
+function ceQueDonneLInfluence(verbe: RollVerb, c: ChancesEnVue | null): string[] | null {
+  const dites = (x: ChancesDuJet | null): number | null => x && pourcentDit(x);
+  const [de, vers, relance] = [dites(c?.jet ?? null), dites(c?.avantage ?? null), dites(c?.relance ?? null)];
+  if (verbe === 'gagnerUnAvantage' && de !== null && vers !== null) return [t('ecran.jet.influence.avantage'), t('ecran.jet.influence.avantage.chances', { de, vers })];
+  return verbe === 'relancer' && relance !== null ? [t('verbe.relancer'), t('ecran.jet.influence.relance.chances', { chances: relance })] : null;
+}
+
 /** Ce qu'une influence du jet fait et ce qu'elle coûte, au survol de son bouton : la dépense de réserve qu'elle joue
  *  (`DEPENSE_DE_L_INFLUENCE`), sans son prix quand la relance est `gratuite`, ou le Sombre Pacte. LDB 19 l.17 ; MyEdO/game#6888 */
-export function influenceExpliquee<E extends Element>(e: E, g: GesteDeLaFenetre | undefined, gratuite: (rangee: string | undefined) => boolean, testeur: Combatant | undefined, cat: Catalogue): E {
+export function influenceExpliquee<E extends Element>(e: E, g: GesteDeLaFenetre | undefined, gratuite: (rangee: string | undefined) => boolean, testeur: Combatant | undefined, cat: Catalogue, chances: (rangee: string | undefined) => ChancesEnVue | null): E {
   const verbe = g && e.type === 'bouton' ? verbeDeJetDe(g.verbe) : null;
   if (!g || !verbe) return e;
   if (verbe === 'pactiser') {
@@ -499,5 +518,12 @@ export function influenceExpliquee<E extends Element>(e: E, g: GesteDeLaFenetre 
   const [reserve, id, champ] = DEPENSE_DE_L_INFLUENCE[verbe] ?? [];
   const depense = reserve && id ? depenseOfferteDe(reserve, id, cat) : undefined;
   if (!champ || !depense || !testeur) return e;
-  return { ...e, apercu: { nom: depense.label, ...(verbe === 'relancer' && gratuite(g.rangee) ? {} : { lignes: [{ nom: t('ecran.jet.cout'), valeur: t(reserve === 'resilience' ? 'ecran.jet.cout.pointDefinitif' : 'ecran.jet.cout.point', { reserve: t(RESERVES[champ(testeur)].libelle) }) }] }), ...(depense.desc ? { texte: depense.desc } : {}) } };
+  const sansPrix = verbe === 'relancer' && gratuite(g.rangee);
+  const nomDeLaReserve = t(RESERVES[champ(testeur)].libelle);
+  const prix = sansPrix ? {} : { lignes: [{ nom: t('ecran.jet.cout'), valeur: t(reserve === 'resilience' ? 'ecran.jet.cout.pointDefinitif' : 'ecran.jet.cout.point', { reserve: nomDeLaReserve }) }] };
+  const texte = depense.desc ? { texte: depense.desc } : {};
+  const donne = e.type === 'bouton' ? ceQueDonneLInfluence(verbe, chances(g.rangee)) : null;
+  // Son libellé dit alors son prix : son survol ne le répète pas.
+  if (donne) return { ...e, icone: verbe === 'relancer' ? 'interface/refaire' : 'ressource/chance', libelle: [...donne, ...(sansPrix ? [] : [t('ecran.jet.influence.prix', { reserve: nomDeLaReserve })])].join(t('ecran.separateur')), apercu: { nom: depense.label, ...texte } };
+  return { ...e, apercu: { nom: depense.label, ...prix, ...texte } };
 }

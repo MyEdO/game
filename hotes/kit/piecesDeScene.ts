@@ -119,7 +119,7 @@ export const modesDeScene = (modes: readonly ValeurDeScene[]): string => valeurs
 /** Un chiffre et ce qu'il compte, son `apercu` au survol (`apercuDe`) ; avec `attrs`, il se presse. */
 export interface ScoreDeScene { valeur: string; nom: string; attrs?: string; apercu?: string; tenue?: boolean; mal?: boolean }
 const unScore = ({ valeur, nom, attrs, apercu = '', tenue, mal }: ScoreDeScene): string => (attrs === undefined ? `<span${mal ? ' class="mal"' : ''}${apercu}>${esc(valeur)}<small>${esc(nom)}</small></span>`
-  : `<button type="button" aria-pressed="${!!tenue}" ${attrs}${apercu}>${esc(valeur)}<small>${esc(nom)}</small></button>`);
+  : `<button type="button" aria-pressed="${!!tenue}" ${attrs}>${esc(valeur)}<small>${esc(nom)}</small></button>`);
 /** Des chiffres côte à côte, `parRang` à la ligne. */
 export const scoresDeScene = (scores: readonly ScoreDeScene[], parRang: number): string =>
   (scores.length ? `<div class="gs-scores" style="--par-rang:${parRang}">${scores.map(unScore).join('')}</div>` : '');

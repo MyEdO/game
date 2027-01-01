@@ -99,6 +99,11 @@ describe('Sévérité au choix du porteur : une étape de garde, le meilleur par
       .toEqual({ genre: DEUX_JETS, porteur: 'a', jets: [30, 70], options: ['0', '1'], defaut: '1', tranche: undefined });
   });
 
+  it('deux jets de même issue ne demandent rien : la garde naît tranchée', () => {
+    const [garde] = etapes(frapper(CAT_5E, { talents: [AU_CHOIX] }, [70, 70]));
+    expect([garde.kind, garde.deuxJets?.jets.map((j) => j.roll), garde.chosen]).toEqual([DEUX_JETS, [70, 70], '0']);
+  });
+
   it('l’attaquant qui garde le plus bas : l’étape de Blessure critique arrive tirée à ce jet', () => {
     const banc = frapper(CAT_5E, { talents: [AU_CHOIX] }, [30, 70]);
     const jouees = draineEtapes(banc.getState, 50, undefined, (e) => (e.kind === DEUX_JETS ? '0' : undefined));

@@ -69,6 +69,6 @@ export function domaineDeScene(v: VueDuDomaine, d: DessinsDeLHote): string {
   return pageDeScene({
     classe: 'gs-compagnie gs-domaine', titre, refus: v.refus, dit: v.dit, outils: v.outils,
     sous: `<p>${esc(faits.filter(Boolean).join(' · '))}</p>${services.length > 1 ? `<div class="gs-services">${enModes('service', services)}</div>` : ''}`,
-    corps: `<div class="gs-tenue">${parTroupe ? `<div class="gs-troupes">${pieces}</div>` : rangDeCompagnons(pieces, gens.length, 6)}${comptes.length ? `<div class="gs-comptes-du-lieu">${comptes.map(compte).join('')}</div>` : ''}</div>${feuille(f, v, d)}`,
+    corps: `<div class="gs-assemblee">${parTroupe ? `<div class="gs-troupes">${pieces}</div>` : rangDeCompagnons(pieces, gens.length, 6)}${comptes.length ? `<div class="gs-comptes-du-lieu">${comptes.map(compte).join('')}</div>` : ''}</div>${feuille(f, v, d)}`,
   });
 }

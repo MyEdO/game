@@ -207,8 +207,9 @@ export interface Jet {
   critique?: true;
   /** ce que le dé tombé de cette rangée a fait, quand plusieurs jettent ensemble. */
   suites?: Puce[];
-  /** les chances d'un Test que le dé attend, en pour cent et en phrase, dans la scène où l'on marche. */
-  chances?: { pourcent: number; dit: string };
+  /** les chances d'un Test que le dé attend, en pour cent et en phrase, dans la scène où l'on marche ; `oppose` : il s'oppose à un
+   *  adversaire `connu`, et ce sont celles de l'emporter, ou `inconnu`, et ce sont celles de réussir ce seul jet. */
+  chances?: { pourcent: number; dit: string; oppose?: 'connu' | 'inconnu' };
   /** les modificateurs de la cible ou des DR, une puce par part. */
   modificateurs: Puce[];
   /** la composition de la cible (base, Difficulté et ses paliers, écrêtage) et ce que le dé deviendrait, une ligne par part. */
@@ -303,8 +304,9 @@ export type GesteDeLaTable = 'factions' | 'semaineZero' | 'fonder' | 'reprendre'
  *  l'accueil à suivre (`accueil.ts`), le panneau du salon à ouvrir ou à fermer, le salon à quitter (`salon.ts`), un geste à la
  *  table d'une partie en ligne et le siège qu'il vise, qui prend la suite du groupe anéanti (`heritier`, vrai : en reprenant ce que sa
  *  compagnie tenait), le combat
- *  rejoué hors de la partie à fermer, que l'hôte qui le rejoue ferme (`recitDeLIssue`), le combat fini à rejouer (`offreDeRejouer`). */
-export type Jeu = Appel | { suite: Appel[] } | { fiche: FicheOuverte | null } | { creation: GesteDeLaCreation | null } | { edition: GesteDEdition } | { compendium: GesteDuCompendium | null } | { lancer: string } | { quitter: true } | { roster: GesteDuRoster } | { coeur: Coeur } | { niveau: string } | { faction: string } | { charger: AnySlot } | { reglages: boolean } | { accueil: EntreeDeLAccueil } | { salon: boolean | 'quitter' } | { table: GesteDeLaTable; siege?: number } | { heritier: boolean } | { finDuCombat: true } | { rejouerLeCombat: true };
+ *  rejoué hors de la partie à fermer, que l'hôte qui le rejoue ferme (`recitDeLIssue`), le combat fini à rejouer (`offreDeRejouer`),
+ *  le piège que l'un des siens s'apprête à poser au déploiement (`deploiementEnVue`). */
+export type Jeu = Appel | { suite: Appel[] } | { fiche: FicheOuverte | null } | { creation: GesteDeLaCreation | null } | { edition: GesteDEdition } | { compendium: GesteDuCompendium | null } | { lancer: string } | { quitter: true } | { roster: GesteDuRoster } | { coeur: Coeur } | { niveau: string } | { faction: string } | { charger: AnySlot } | { reglages: boolean } | { accueil: EntreeDeLAccueil } | { salon: boolean | 'quitter' } | { table: GesteDeLaTable; siege?: number } | { heritier: boolean } | { finDuCombat: true } | { rejouerLeCombat: true } | { piege: { poseur: string; sorte: string } };
 
 /**
  * Un geste d'un clic.

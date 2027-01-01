@@ -14,6 +14,7 @@ import { interpolate } from '../i18n';
 import { garanti } from '../lib/garanti';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import { hash32, seedStream, tirerAuPoids } from '../lib/hash';
+import { maxBy } from '../engine/pick';
 import { compagnieParId, enLice, membresDebout, tenantDeLaCompagnie, menaceDe } from './compagnies';
 import { estRentreeDefendre } from './croisement';
 import type { IdDeCompagnie } from './designations';
@@ -48,15 +49,15 @@ type IdDuDecor = NonNullable<NonNullable<ScenarioDeBataille['personne']>['liee']
 const PERSONNE = 'personne-du-scenario', AUTEL = 'autel-du-scenario', A_SES_PIEDS = 'pied-de-l-autel';
 
 /** Le scénario d'une rencontre, ses camps, le rang de celui qui défend (`RencontreDuTour.camps`), les autres attaquant, les lieux du plateau qu'il
- *  dispute ou fait fouiller, ses objets, sa personne, les membres de la réserve du défenseur, les chefs présents qui ont déjà défendu ce lieu (`chefsQuiOntDefendu`), et pour une fin aux bords le nombre
+ *  dispute ou fait fouiller, ses objets, sa personne, les membres de la réserve du défenseur, les chefs présents qui ont déjà défendu ce lieu (`chefsQuiOntDefendu`), les camps qui ont pu piéger le plateau (`campsPiegeurs`), et pour une fin aux bords le nombre
  *  d'arrivées que dit la phrase de chaque camp (`nombreDArrivees`) : le sien s'il vise un bord, sinon le plus petit des attaquants. */
-export interface ScenarioTire { scenario: ScenarioDeBataille; camps: readonly CampDeLaRencontre[]; defenseur: number; lieux: SceneEffectZone[]; objets: ObjetTire[]; personne?: PersonneTiree; reserve: string[]; aguerris: string[]; nombres?: number[]; evenement?: EvenementTire }
+export interface ScenarioTire { scenario: ScenarioDeBataille; camps: readonly CampDeLaRencontre[]; defenseur: number; lieux: SceneEffectZone[]; objets: ObjetTire[]; personne?: PersonneTiree; reserve: string[]; aguerris: string[]; piegeurs: number[]; nombres?: number[]; evenement?: EvenementTire }
 
 /** Ce qui surviendra dans la bataille d'une rencontre du tour (`ReglageDuTour.evenementsDeBataille`), au Round où il survient. */
 interface EvenementTire { round: number; annonce: AnnonceDEvenement; flow: FlowDeScene }
 
 /** Le scénario qu'ouvre le combat (`lancerLeCombat`) : son nom, la phrase de chaque camp, ses objets, l'exposition de
- *  leurs porteurs et si le fuyard les lâche, sa personne, le camp au milieu du plateau (`encercle`), les lieux à fouiller, les chefs aguerris au lieu (`ScenarioTire`), et la réserve d'un camp, ses membres et le Round où elle entre. */
+ *  leurs porteurs et si le fuyard les lâche, sa personne, le camp au milieu du plateau (`encercle`), les lieux à fouiller, les chefs aguerris au lieu, les camps piégeurs (`ScenarioTire`), et la réserve d'un camp, ses membres et le Round où elle entre. */
 export interface PoseDuScenario {
   label: string;
   annonce: Partial<Record<CampDeLaRencontre, string>>;
@@ -67,6 +68,7 @@ export interface PoseDuScenario {
   encercle?: CampDeLaRencontre;
   aFouiller: string[];
   aguerris: string[];
+  piegeurs?: CampDeLaRencontre[];
   reserve?: { camp: CampDeLaRencontre; membres: string[]; auRound: number };
 }
 
@@ -162,12 +164,12 @@ function plateauLePermet({ fin, objets, personne }: ScenarioDeBataille, scene: S
 const scenariosJouables = (s: Jeu, situation: SituationDeBataille, scene: Scene, defense: readonly (Id<'faction'> | undefined)[]): ScenarioDeBataille[] => (s.reglageDuTour?.scenarios ?? [])
   .filter((x) => x.situations.includes(situation) && (!x.defenseurs || x.defenseurs.some((f) => defense.includes(f))) && plateauLePermet(x, scene));
 
-/** Le scénario de toute bataille du tour au lieu `lieu`, de plateau `scene`, si nulle bande n'y rentre : tiré d'avance au poids, à clé propre ;
- *  `undefined` sans aucun. PUR. */
+/** Le scénario de toute bataille du tour au lieu `lieu`, de plateau `scene`, si nulle bande n'y rentre : tiré d'avance au poids, chacun à clé propre, et gardé
+ *  tant que le lieu l'admet, même s'il change de tenant dans le tour ; `undefined` sans aucun. PUR. */
 export function scenarioDuLieu(s: Jeu, lieu: IdDeLieu, scene: Scene): ScenarioDeBataille | undefined {
   const { graine, numero } = garanti(s.tourDeCampagne, 'tourDeCampagne', 'tour du lieu');
   const jouables = scenariosJouables(s, situationDuLieu(s, lieu), scene, [factionQuiTient(s, lieu)]);
-  return jouables.length ? tirerAuPoids(jouables, seedStream(hash32('scenario-du-lieu', graine, numero, lieu))) : undefined;
+  return maxBy(jouables, ({ id, poids }) => Math.log(seedStream(hash32('scenario-du-lieu', graine, numero, lieu, id))()) / poids)?.item;
 }
 
 /** Ce que la bande `c` sait d'avance d'une bataille au lieu `lieu` (`scenarioDuLieu`) : son nom, sa phrase au rôle qu'elle y aurait, et le nom de
@@ -199,6 +201,14 @@ function evenementDeLaRencontre(s: Jeu, r: Extract<RencontreDuTour, { camps: unk
   if (tirage() * 100 >= reglage.chance) return undefined;
   const { annonce, flow } = structuredClone(tirerAuPoids(reglage.liste, tirage)); // #2097
   return { round: nombreTire(reglage.auRound, tirage), annonce, flow };
+}
+
+/** Les rangs des camps de la rencontre `r` qui ont eu le temps de piéger son plateau au scénario `scenario` : celui qu'il nomme (`piegeurs`), le
+ *  défenseur `defend` au seul lieu qu'il tient ou garde, et toute bande qui y a tendu son embuscade ce tour-ci. PUR. CRB 027 l.101-105 */
+function campsPiegeurs(s: Jeu, r: Extract<RencontreDuTour, { camps: unknown }>, { piegeurs }: ScenarioDeBataille, situation: SituationDeBataille, defend: number): number[] {
+  const installe = situation === 'tenu' || situation === 'gardee';
+  const embusquees = new Set(s.faitsDuTour.flatMap(({ fait }) => (fait.genre === 'embuscade' && fait.numero === s.tourDeCampagne!.numero ? [fait.bande.id] : [])));
+  return r.camps.flatMap((camp, rang) => (camp.some((id) => embusquees.has(id)) || (rang === defend ? piegeurs === 'defense' && installe : piegeurs === 'attaque') ? [rang] : []));
 }
 
 /** Le scénario de la rencontre `r` du monde `s` sur son plateau `scene` : celui de son lieu (`scenarioDuLieu`), sinon tiré au poids parmi
@@ -252,6 +262,7 @@ export function scenarioDeLaRencontre(s: Jeu, r: Extract<RencontreDuTour, { camp
     ...(fin?.genre === 'bords' ? { nombres: nombresAuxBords(fin) } : {}),
     reserve: reserve ? tirerDistincts(membres(defend), Math.floor(membres(defend).length / 2), tirage) : [],
     ...(personne ? { personne: laPersonne(personne) } : {}),
+    piegeurs: campsPiegeurs(s, r, scenario, situation, defend),
     aguerris: 'lieu' in r ? [...membres(0), ...membres(1)].filter((id) => chefsQuiOntDefendu(s, r.lieu.lieu).has(id)) : [],
   };
 }
@@ -290,6 +301,7 @@ export function poseDuScenario(tire: ScenarioTire): PoseDuScenario {
     } } : {}),
     aFouiller: objets?.ou === 'cache' ? tire.lieux.map(({ id }) => id) : [],
     aguerris: tire.aguerris,
+    ...(tire.piegeurs.length ? { piegeurs: tire.piegeurs.map((rang) => camps[rang]) } : {}),
     ...(reserve ? { reserve: { camp: camps[defenseur], membres: tire.reserve, auRound: reserve.auRound } } : {}),
   };
 }

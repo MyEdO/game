@@ -23,8 +23,11 @@ import { memoParIdentiteEtDeps } from '../lib/memoParIdentite';
 import {
   butsAuSol,
   casesDuDeploiement,
+  casesDuPiege,
   combattantsAPlacer,
   activeCombatant,
+  humanizeRefus,
+  refusDeSesTirs,
   isStructure,
   ambientScalar,
   campaignStart,
@@ -47,7 +50,8 @@ import {
   gestesDuMobileDuTour,
   apercuDuPreview,
   apercuSurLaCible,
-  chancesDeLaLigne,
+  chancesDuCoupVise,
+  pourcentDit,
   couvertDeLApercu,
   jetsEnVue,
   consequencesDeLEtape,
@@ -79,7 +83,6 @@ import {
   marcheEnVue,
   siteEnVue,
   catalogueDu,
-  ligneDeLApercu,
   conversationEnVue,
   toDate,
   dayPhase,
@@ -201,10 +204,13 @@ function auFondDe(etat: EtatPourLaProjection, cases: readonly Pt[], cat: Catalog
   });
 }
 
-/** Les buts au sol de la bataille de `etat` (`butsAuSol`), au bloc qui en a l'avantage (`blocEnTete`), lu de celui du groupe (`blocDuGroupe`). */
+/** Les buts au sol de la bataille de `etat` (`butsAuSol`), au bloc qui en a l'avantage (`blocEnTete`), lu de celui du groupe (`blocDuGroupe`), et les pièges que celui-ci connaît. */
 export const butsEnVue = (etat: EtatPourLaProjection): TerrainEnVue['buts'] => {
   const cat = catalogueDu(etat);
-  return (etat.battle ? butsAuSol(etat, etat.battle.victoryCondition, etat.battle, etat.scene, cat) : []).map(({ cases, nom, debout, arrivee, objet, aFouiller, fond, personne }) => {
+  const pieges = (etat.battle?.zones ?? []).filter((z) => z.piege?.connus.some((camp) => blocDuCamp(etat.battle!, camp) === blocDuGroupe(etat))).map((z): TerrainEnVue['buts'][number] => ({
+    objets: [], cases: z.tiles.map((p) => [p.x, p.y, p.z ?? 0]), nom: z.label, camp: blocDuCamp(etat.battle!, garanti(z.piege, z.label, 'piège').camp) === blocDuGroupe(etat) ? 'groupe' : 'ennemis', banniere: null,
+  }));
+  return (etat.battle ? butsAuSol(etat, etat.battle.victoryCondition, etat.battle, etat.scene, cat) : []).map(({ cases, nom, debout, arrivee, objet, aFouiller, fond, personne }): TerrainEnVue['buts'][number] => {
     const camp = arrivee?.camp ?? blocEnTete(debout), auSol = objet && etat.objetsAuSol[objet.entityId]?.find((o) => o.uid === objet.key);
     const icone = auSol ? iconeDeLObjet(auSol, cat) : aFouiller ? A_FOUILLER : null;
     return {
@@ -212,7 +218,7 @@ export const butsEnVue = (etat: EtatPourLaProjection): TerrainEnVue['buts'] => {
       cases: cases.map((p) => [p.x, p.y, p.z ?? 0]), nom: personne ? null : nom ?? null,
       camp: camp ? (blocDuCamp(etat.battle!, camp) === blocDuGroupe(etat) ? 'groupe' : 'ennemis') : null, banniere: camp ? banniereDe(etat, camp) : null,
     };
-  });
+  }).concat(pieges);
 };
 
 /** La hauteur du buste d'un corps au-dessus de ses pieds, en mètres. */
@@ -375,7 +381,7 @@ function offresEnVue(etat: Jeu, offres: readonly Offre[]): OffreEnVue[] {
     vue.armee ||= armee;
     if (Object.keys(o.args).length) {
       const nom = o.candidat ?? (o.porteurId === undefined ? undefined : nomEnVue(etat, o.porteurId));
-      vue.candidats.push({ nom: garanti(nom, o.actionId, 'nom du candidat de l’offre'), ...(o.porteurId === undefined ? {} : { porteur: o.porteurId }), ctx: o.args, geste: o.geste, refus, armee });
+      vue.candidats.push({ nom: garanti(nom, o.actionId, 'nom du candidat de l’offre'), icone: o.icon, ...(o.porteurId === undefined ? {} : { porteur: o.porteurId }), ctx: o.args, geste: o.geste, refus, armee });
     } else {
       vue.geste = o.geste;
       vue.porteur = o.porteurId;
@@ -460,15 +466,15 @@ export function motsDeLaCase(etat: EtatPourLaProjection, { zone, case: ou, cout 
 }
 
 /** Ce que dit un combattant `id` au survol : son nom, ses Blessures en vue, et ce que l'attaque armée fait de lui s'il est
- *  `vise` : ses chances, celles de sa fenêtre (`chancesDeLaLigne`), et ses Dégâts avant le dé. */
+ *  `vise` : ses chances, celles de sa fenêtre (`chancesDuCoupVise`), et ses Dégâts avant le dé. */
 export function motsDuCombattant(etat: EtatPourLaProjection, id: string, vise: boolean): string | null {
   const c = porteurEnVue(etat, id) ? porteurParId(etat, id) : null, nom = nomEnVue(etat, id);
   if (!c || !nom) return nom;
-  const attaque = vise ? apercuSurLaCible(() => etat, id) : undefined;
+  const chances = vise ? chancesDuCoupVise(etat, id) : null, attaque = chances && apercuSurLaCible(() => etat, id);
   return [
     nom,
     ...(c.wounds.max > 0 ? [`${t('ecran.jauge.blessures')} ${t('ecran.jauge', { courant: Math.max(0, c.wounds.current), max: c.wounds.max })}`] : []),
-    ...(attaque?.inRange && !attaque.blocked ? [t('ecran.combat.toucher', { chances: chancesDeLaLigne(ligneDeLApercu(attaque, catalogueDu(etat)), catalogueDu(etat))! }), `${t('ecran.degats')} ${avecSigne(attaque.dmg)}`] : []),
+    ...(chances && attaque ? [t('ecran.enScene.chances', { chances: pourcentDit(chances) }), `${t('ecran.degats')} ${avecSigne(attaque.dmg)}`] : []),
   ].join(t('ecran.separateur'));
 }
 
@@ -492,12 +498,13 @@ export function consigneDeLaCarte(etat: EtatPourLaProjection): string | null {
   return attendue && t('consigne.phase', { phase: t(attendue.phase), consigne: t(attendue.consigne) });
 }
 
-/** Ce que le geste `arme` de l'actif, nommé à sa barre, attend du joueur : sa cible, d'aller en prendre une s'il n'y en a aucune (`vises`), ou l'endroit où il se joue ;
+/** Ce que le geste `arme` de l'actif, nommé à sa barre, attend du joueur : sa cible, ce qui retient ses tirs (`refusDeSesTirs`) ou d'aller en prendre une s'il n'y en a aucune (`vises`), ou l'endroit où il se joue ;
  *  `null` sans geste armé. */
 export function consigneDuGesteArme(etat: EtatPourLaProjection, arme: { libelle: string } | undefined, vises: boolean): string | null {
   if (!arme || (etat.localIntent === null && !etat.battle?.action) || etatDeLaBarre(etat).forme === 'spectatrice') return null;
   const portee = armedIntentPortee(() => etat), auSol = portee === 'portee-mouvement' || portee === 'portee-course' || portee === 'portee-saut';
-  return t('consigne.phase', { phase: arme.libelle, consigne: t(auSol ? 'consigne.endroit' : vises ? 'consigne.cible' : 'consigne.sansCible') });
+  const actif = actifEnVue(etat), retenu = !auSol && !vises && portee === 'portee-arme' && actif ? humanizeRefus(refusDeSesTirs(() => etat, actif), etat.catalogue) : null;
+  return t('consigne.phase', { phase: arme.libelle, consigne: retenu ?? t(auSol ? 'consigne.endroit' : vises ? 'consigne.cible' : 'consigne.sansCible') });
 }
 
 /** Ce que l'actif peut faire du sol de la scène au déplacement libre (`solDuTour`) ; `null` hors du tour du joueur (par
@@ -516,15 +523,17 @@ export function solDuTourEnVue(etat: EtatPourLaProjection, monTour = laCarteAtte
   };
 }
 
-/** Le déploiement que le joueur mène encore : ceux qu'il place, celui qu'il tient, et les cases de son bord où un clic le pose. */
-export interface DeploiementEnVue { siens: readonly string[]; tenu: string; cases: ReadonlyMap<string, GesteDuNoyau> }
+/** Le déploiement que le joueur mène encore : ceux qu'il place, celui qu'il tient, le piège que celui-ci s'apprête à poser, et les cases où un clic pose l'un ou l'autre. */
+export interface DeploiementEnVue { siens: readonly string[]; tenu: string; piege: string | null; cases: ReadonlyMap<string, GesteDuNoyau> }
 
-/** Le déploiement à l'écran, `tenu` celui des siens que le joueur a pris, à défaut le premier ; `null` : rien ne s'y place. */
-export function deploiementEnVue(etat: EtatPourLaProjection, tenu: string | null): DeploiementEnVue | null {
+/** Le déploiement à l'écran, `tenu` celui des siens que le joueur a pris, à défaut le premier, `piege` celui qu'il lui fait poser, s'il le peut encore ; `null` : rien ne s'y place. */
+export function deploiementEnVue(etat: EtatPourLaProjection, tenu: string | null, piege: string | null): DeploiementEnVue | null {
   const siens = combattantsAPlacer(etat);
   if (!siens.length) return null;
   const pris = siens.find((id) => id === tenu) ?? siens[0];
-  return { siens, tenu: pris, cases: new Map(casesDuDeploiement(etat, pris).map((p) => [cleDeLaCase(p.x, p.y, p.z ?? 0), { verbe: NOM_DE_VERBE.poserLeCombattant, args: [pris, p] }])) };
+  const sorte = piege && casesDuPiege(etat, pris, piege).length ? piege : null;
+  const cases = sorte ? casesDuPiege(etat, pris, sorte) : casesDuDeploiement(etat, pris);
+  return { siens, tenu: pris, piege: sorte, cases: new Map(cases.map((p) => [cleDeLaCase(p.x, p.y, p.z ?? 0), sorte ? { verbe: NOM_DE_VERBE.poserUnPiege, args: [pris, sorte, p] } : { verbe: NOM_DE_VERBE.poserLeCombattant, args: [pris, p] }])) };
 }
 
 /** Le verbe du clic du champ (`CLIC_DU_CHAMP`) : en combat, quand la carte attend l'actif (`laCarteAttend`) ; hors combat, sans

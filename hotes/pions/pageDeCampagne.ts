@@ -6,6 +6,7 @@
  *  et les rencontres jouées. Devant elle, l'écran titre du jeu : « Continuer » et « Jouer »
  *  mènent à la partie du groupe (`joueurDeCampagne`), « Jouer en ligne » à la table des joueurs (`partieEnLigne`), « Observer le monde » à cette carte, dont chaque tour et chaque geste
  *  écrit la sauvegarde automatique avec son suivi (`SuiviDeLaCampagne`), « Visiter en 3D » à la ville à pied (`explorer`). Feuille : `pageDeCampagne.css`. MyEdO/game#7160 */
+import { poserLaCadenceDuJeu } from '../../src/hote/preferences';
 import { nomsDesLieux } from '../../src/hote/carnetDeVisite';
 import { domainesDeLaPartie } from '../../src/hote/domaines';
 import type { RencontreAMarquer } from './compagnies';
@@ -230,6 +231,7 @@ function demarrerLaPageDeCampagne(page: HTMLElement, { partie, titre, adresse, j
   page.classList.add('page-de-campagne');
   const { monde: racine, combat, seuil } = poserLesCouches(page, { monde: { classes: 'monde', cachee: true }, combat: { classes: 'combat', cachee: true }, seuil: { classes: 'accueil-de-campagne' } });
   const poser = installerLaPage(matiere, vie);
+  poserLaCadenceDuJeu(partie.contenu.cadence);
   const combats: IssueDuCombat[] = [];
   let gardee = true;
   let dernier: RenduDeLaPartie['modele'];
@@ -480,7 +482,7 @@ export function explorer(page: HTMLElement, visite: Visite, retour: () => void, 
   vue.tabIndex = -1;
   const dire = (dit: Parameters<typeof monterLeGabarit<'visite'>>[1]['dit']) =>
     poserLEcran(barre, monterLeGabarit('visite', { retour: 'Retour ' + retourVers, dit }, dessins));
-  dire({ texte: 'Chargement de la visite…' });
+  dire({ texte: 'Chargement de la visite…', part: 0 });
   const controle = new AbortController();
   const { signal } = controle;
   let noterSaPlace = () => {}, silence: ReturnType<typeof setTimeout> | undefined;

@@ -25,10 +25,11 @@ export function rangeesDeLaBande(z: Zones): Jet[] {
 
 const puceDuBouton = (b: Bouton, tenue?: boolean): PuceDeScene => ({ nom: b.libelle, attrs: `${designe('bouton', b.id)} ${joue(b.jeu)}`, ...(tenue === undefined ? {} : { tenue }) });
 
-/** La rangée du jet `j` ; `oppose` : l'issue du Test opposé se dit au-dessus, et la rangée ne montre que le DR qui la départage. */
+/** La rangée du jet `j`, de ce qu'il mettait en jeu quand plusieurs bandes se lisent ensemble (`Jet.objet`) ; ses gestes vont à la première rangée du combattant,
+ *  celle de la bande qui se joue ; `oppose` : l'issue du Test opposé se dit au-dessus, et la rangée ne montre que le DR qui la départage. */
 function laRangee(j: Jet, gestes: readonly Bouton[], choix: readonly Choix[], oppose: boolean, d: DessinsDeLHote): string {
   const tombe = j.resultat !== null, chance = tombe ? [] : (j.reserves ?? []).map((r) => `${r.libelle} ${r.valeur ?? ''}`);
-  const dit = tombe ? [`${j.libelle} ${j.cible ?? ''}`, j.resultat, oppose ? null : j.dr] : [j.libelle, ...chance];
+  const dit = tombe ? [j.objet, `${j.libelle} ${j.cible ?? ''}`, j.resultat, oppose ? null : j.dr] : [j.libelle, ...chance];
   const suites = pucesDeScene((j.suites ?? []).map((p) => ({ nom: p.libelle, valeur: p.valeur, mal: p.ton === 'echec' || p.ton === 'alerte' })));
   const bout = tombe ? (oppose ? j.dr : null) ?? majuscule(j.verdict ?? '') : j.chances ? `${j.chances.pourcent} %` : j.cible ?? '';
   return `<li>${j.combattant ? rondDeScene(j.combattant, undefined, d) : ''}<div><b>${esc(quiJette(j))}</b><small>${esc(dit.filter(Boolean).join(' · '))}</small></div>
@@ -43,5 +44,5 @@ export function bandeAuJet(z: Zones, jets: readonly Jet[], d: DessinsDeLHote): s
   const oppose = de(corps, 'ligne').some((l) => l.id === VERDICT);
   const dits = de(corps, 'ligne').filter((l) => !TUS.test(l.id) && !/(^|\/)consequence\//.test(l.id)).map((l) => l.texte);
   return `<div class="gs-exposition">${paragraphes(dits)}</div>${jets.every((j) => j.resultat === null) ? issuesDuTest(enjeuxDe(corps)) : ''}
-    <ul class="gs-rangees">${jets.map((j) => laRangee(j, gestes.filter((b) => deLaRangee(b, [j])), choix.filter((c) => deLaRangee(c, [j])), oppose, d)).join('')}</ul>`;
+    <ul class="gs-rangees">${jets.map((j, k) => { const sienne = jets.findIndex((x) => x.combattant === j.combattant) === k ? [j] : []; return laRangee(j, gestes.filter((b) => deLaRangee(b, sienne)), choix.filter((c) => deLaRangee(c, sienne)), oppose, d); }).join('')}</ul>`;
 }

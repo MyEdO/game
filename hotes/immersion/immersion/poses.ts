@@ -15,7 +15,8 @@ import {
   sourceDuDecor,
 } from '../../../src/noyau/index';
 import { boiteDe } from '../../../src/geometry/indexDeBoites';
-import type { Servis, SurfaceDeKit } from './contrat';
+import type { Respirer, Servis, SurfaceDeKit } from './contrat';
+import { preparerParTranches } from '../respiration';
 import {
   Box3,
   type BufferGeometry,
@@ -157,10 +158,10 @@ export async function aretesPosees(aretes: readonly AreteDessinee[], mpc: number
 }
 
 /** Un maillage instancié par primitive du GLB, et ceux qui sont sous un toit. Seul un nœud extrait d'un kit perd sa pose d'auteur. */
-export async function instancier(groupes: GroupeDePoses[], fichiers: ReadonlySet<string>, lire: ReturnType<typeof texturesServies>) {
+export async function instancier(groupes: GroupeDePoses[], fichiers: ReadonlySet<string>, lire: ReturnType<typeof texturesServies>, respirer?: Respirer) {
   const produit = new Matrix4();
   const refletantes: MeshStandardMaterial[] = [], instances: { maillage: InstancedMesh<BufferGeometry, Material>; abrite: boolean }[] = [];
-  await Promise.all(groupes.map(async (g) => {
+  await preparerParTranches(groupes, respirer, async (g) => {
     const { piece, refletantes: siennes } = await peindre(g, fichiers, lire);
     refletantes.push(...siennes);
     if (g.arete) {
@@ -177,7 +178,7 @@ export async function instancier(groupes: GroupeDePoses[], fichiers: ReadonlySet
       g.poses.forEach((m, i) => maillage.setMatrixAt(i, produit.multiplyMatrices(m, o.matrixWorld)));
       instances.push({ maillage, abrite: g.abrite === true });
     });
-  }));
+  });
   return { refletantes, instances };
 }
 

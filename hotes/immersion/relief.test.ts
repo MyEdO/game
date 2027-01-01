@@ -30,6 +30,14 @@ function triangles(g: BufferGeometry) {
 const { epouser, carte, cadre } = reliefDuSol(altitude, ORIGINE);
 
 describe('reliefDuSol', () => {
+  it('rend les octets de la carte après son envoi sans perdre le relief géométrique', () => {
+    const relief = reliefDuSol(altitude, ORIGINE);
+    expect(relief.carte.image.data).toBeInstanceOf(Uint16Array);
+    relief.carte.onUpdate!(relief.carte);
+    expect(relief.carte.image.data).toBeNull();
+    expect(triangles(relief.epouser(sol(12)))).toEqual(triangles(epouser(sol(12))));
+  });
+
   it('lève le sol à l’altitude de la rue, et celui d’une maison à son niveau', () => {
     const leves = triangles(epouser(sol(12)));
     for (const { s, aire, x, z } of leves) if (aire > 1e-6) for (const p of s) expect(p.y).toBeCloseTo(dedans(x + 100, z + 200) ? 3 : p.x / 10, 4);

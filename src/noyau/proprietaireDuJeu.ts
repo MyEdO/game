@@ -31,7 +31,7 @@ import { battleRng, poserBattleRng, seedBattleRng } from './battleRng';
 import { brancherLeCatalogue, signalerLesRegles, surchargesHorsPartie } from '../engine/policy';
 import { setCadence } from '../engine/cadence';
 import { setDesFixes } from '../engine/fixedDie';
-import { preferenceDef, type IdDePreference, type PrefValue } from './preferences';
+import { preferenceDef, retenirLeChoix, type IdDePreference, type PrefValue } from './preferences';
 import type { RNGAGraine } from '../engine/dice';
 import { patchDeLEquipement } from './monde/carrier';
 import { narratifDuPaquet, poserLeRegistre, reposerPaquetDeCampagne, retirerLeRegistre, type SceneDuRegistre } from './monde/registreDesScenes';
@@ -101,6 +101,7 @@ function rendreLesPreferences(avant: PreferencesTenues): void {
 /** Règle la préférence `id` à `valeur`, choisie par le joueur : elle vaut pour la partie branchée, pour toute partie suspendue et après leur fermeture. */
 export function choisirLaPreference(id: IdDePreference, valeur: PrefValue): void {
   preferenceDef(id)!.set(valeur);
+  retenirLeChoix(id);
   for (const preferences of [...avantChaque, ...[...gardes].map((g) => g.preferences)]) if (preferences.has(id)) preferences.set(id, valeur);
 }
 

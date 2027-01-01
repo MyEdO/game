@@ -83,10 +83,11 @@ const TABLE = [
     volet: 'jeu',
     kind: 'mode',
     options: CADENCE_MODES,
-    libelles: { manuel: 'Manuel', rapide: 'Rapide', auto: 'Auto' } satisfies Record<Cadence, string>,
+    libelles: { manuel: 'Manuel', essentiel: 'L’essentiel', rapide: 'Rapide', auto: 'Auto' } satisfies Record<Cadence, string>,
     default: CADENCE_DEFAULT,
     aides: {
       manuel: 'Chaque jet d’un héros attend votre geste.',
+      essentiel: 'Les jets défilent seuls. Ils s’arrêtent pour un échec que la Chance peut sauver, un coup qui peut mettre un des vôtres hors de combat, ou un vrai choix.',
       rapide: 'Les jets se lancent et s’appliquent seuls, sans dépenser Chance, Résilience ni Sombre Pacte ; vos choix, dont le sauvetage par le Destin, vous restent demandés.',
       auto: 'L’IA joue aussi les héros et dépense le Destin pour leur éviter la mort.',
     } satisfies Record<Cadence, string>,
@@ -171,6 +172,15 @@ export function valeurDEntree(id: IdDePreference, v: unknown): PrefValue | undef
 export function poserLesPreferencesPersistees(persiste: Readonly<Record<string, unknown>>): void {
   for (const p of PREFERENCES) {
     const v = persiste[p.id];
-    if (valeurConforme(p, v)) p.set(v);
+    if (valeurConforme(p, v)) { p.set(v); retenirLeChoix(p.id); }
   }
 }
+
+/** Les préférences dont le joueur a choisi la valeur. */
+const choisies = new Set<IdDePreference>();
+
+/** Le joueur a choisi la valeur de la préférence `id` : le défaut d'un jeu ne la remplace plus (`preferenceChoisie`). MyEdO/game#7875 */
+export const retenirLeChoix = (id: IdDePreference): void => { choisies.add(id); };
+
+/** Le joueur a-t-il choisi la valeur de la préférence `id`, dans cette page ou à une visite d'avant ? MyEdO/game#7875 */
+export const preferenceChoisie = (id: IdDePreference): boolean => choisies.has(id);

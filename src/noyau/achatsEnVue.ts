@@ -14,6 +14,7 @@ import { garanti } from '../lib/garanti';
 import { tenantDe } from '../engine/factions';
 import { vivantsDe } from './besoinsDeCompagnie';
 import { campDe } from './camps';
+import { munitionSansArme } from './comptoirEnVue';
 import { compagnieDeLaPlace, compagnieParId, membreParId, placeDuHeros } from './compagnies';
 import type { IdDeCompagnie } from './designations';
 import type { Jeu } from './etat';
@@ -99,12 +100,13 @@ export function achatsEnVue(s: Etat, heroId: string): AchatsDuRang[] {
 /** Un objet que veulent des membres de la compagnie, et ceux qui le veulent (`qui`). */
 export interface BesoinDeLaBande extends ObjetVoulu { qui: string[] }
 
-/** Ce que veulent les vivants de la compagnie `compagnie` au premier rang où il leur en manque (`achatsDe`), chaque objet une fois avec ceux qui le veulent,
+/** Ce que veulent les vivants de la compagnie `compagnie` au premier rang où il leur en manque (`achatsDe`), chaque objet une fois avec ceux qui le veulent, une munition de qui a l'arme qu'elle charge,
  *  et où il se vend ; `coche` : à l'un d'eux au moins. PUR. */
 export function besoinsDeLaBande(s: Etat, compagnie: IdDeCompagnie): BesoinDeLaBande[] {
-  const membres = vivantsDe(s, compagnie), besoins = new Map<string, BesoinDeLaBande>();
+  const cat = catalogueDu(s), membres = vivantsDe(s, compagnie), besoins = new Map<string, BesoinDeLaBande>();
   achatsDe(s, compagnie, membres).forEach(([premier], i) => {
     for (const o of premier?.objets ?? []) {
+      if (munitionSansArme(s, membres[i], o.id, cat)) continue;
       const deja = besoins.get(o.id);
       besoins.set(o.id, { ...o, coche: o.coche || !!deja?.coche, qui: [...deja?.qui ?? [], membres[i].id] });
     }
