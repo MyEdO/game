@@ -217,7 +217,10 @@ describe('l’IA par ce geste', () => {
     banc.setState({ armerLAttaque: (id) => { armees.push(id); armer(id); } });
     let acted = false;
     const fin = banc.subscribe((etat) => { if (tientLeTour(etat.battle, E.id) && etat.battle.acted) acted = true; });
-    try { jouerLeTourDeLIA(banc, H.id, E.id); } finally { fin(); }
+    try {
+      jouerLeTourDeLIA(banc, H.id, E.id);
+      draineCascade(g); // le jet de H, tenu par son joueur
+    } finally { fin(); }
     return { armees, acted };
   }
 
@@ -245,7 +248,7 @@ describe('l’IA par ce geste', () => {
     const { H, E } = lutte('E');
     poserLElan(vif(E), 3);
     vif(H).wounds.current = 60;
-    imposerLesD100(99, 10); // la Force de H figée à l'ouverture du Test, puis celle de E
+    imposerLesD100(99, 10); // la Force de H, puis celle de E
     const { armees, acted } = tourDeE(H, E);
     expect([armees[0], acted, areGrappling(vif(H), vif(E))]).toEqual(['grapple', true, true]);
   });
@@ -254,7 +257,7 @@ describe('l’IA par ce geste', () => {
     const { H, E } = lutte('H');
     vif(E).weapons = [ARC]; poserLElan(vif(E), 3);
     banc.setState({ battle: { ...g().battle!, banRanged: true } });
-    imposerLesD100(10, 99); // la Force de H figée à l'ouverture, puis celle de E
+    imposerLesD100(10, 99); // la Force de H, puis celle de E
     const { armees, acted } = tourDeE(H, E);
     expect([armees.includes('grapple'), acted, areGrappling(vif(H), vif(E))]).toEqual([true, true, true]);
   });
