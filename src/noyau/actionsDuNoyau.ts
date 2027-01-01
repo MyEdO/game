@@ -118,8 +118,6 @@ import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
 export type HorsDesignation<T> = T;
 /** L'Indice d'intérêts d'un placement en banque, choisi entre 1 et 10 (LDB 23 l.166). */
 export type IndiceDePlacement = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
-/** Un pas relatif au cap du meneur (`avancerDUnPas`). */
-export type PasRelatif = 'avant' | 'arriere' | 'gauche' | 'droite';
 
 /** Les gestes de la BARRE de l'actif (#3610) : chacun est le verbe qu'une offre du registre déclare (`ENTREES_PAR_RUN`,
  *  `verbesDeLaBarre.ts`), et nul autre geste ne le joue. Le refus de son geste le juge (`refusDuGeste`), dont l'offre
@@ -275,7 +273,7 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   desarmerLeMode: () => void;
   /** Incante le sort `spellId` de `lanceurId` (LDB 46) : en combat, il arme le mode d'incantation, la cible se
    *  désignant au clic ; hors combat, sur `cibleDuSortId` (le lanceur par défaut), un sort non offensif, ou un
-   *  Rituel, qui peut viser une bête du lanceur (ADE3 70 l.17). Un sort qu'il n'a pas mémorisé se lit au grimoire qu'il
+   *  Rituel, qui peut viser une bête du lanceur (ADE3 70 l.15). Un sort qu'il n'a pas mémorisé se lit au grimoire qu'il
    *  porte (LDB 47 l.21) ; `supportUid` : le parchemin du lanceur où il le lit (ADE II 21 l.418). */
   incanterLeSort: (lanceurId: IdDeCombattant, spellId: IdDeSort, cibleDuSortId?: IdDeCibleDeSort, supportUid?: IdDObjet) => void;
   /** Arme en combat, pour l'actif `lanceurId`, l'incantation du Sort `spellId` en Action gratuite, contre 1 Momentum
@@ -516,16 +514,9 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
    *  - `enjamber` (#700 ; LDB 15 l.55, allège `WallSeg.allege`) : enjamber une croisée de plain-pied ; exploration =
    *    le pas du groupe ; combat = Mouvement seul (1 case + l'allège à ½ vitesse), aucun Test, aucune Action. */
   franchirLArete: (vers: Pt, geste: GesteDeplacant) => void;
-  /** POV : pivote le REGARD du meneur d'un cran de 45° (+1 = horaire/droite, -1 = anti-horaire/gauche) —
-   *  aucun déplacement (donc pas de réorientation par `orienterSelonLeChemin`). */
-  pivoterLeGroupe: (turn: 1 | -1) => void;
   /** Désigne `heroId` meneur commun du groupe hors combat (`meneurChoisi`, lu par `meneurDuMonde`), au siège du monde
    *  (`ownsGroupDecision`, #4530). Refus DIT en combat, d'un autre siège, d'un héros hors du groupe ou qui n'est pas debout. */
   designerLeMeneur: (heroId: IdDeHeros) => void;
-  /** POV : un pas RELATIF au cap du meneur (avance/recul/pas latéral) — cap monde = regard tourné de
-   *  0/2/4/6 crans (90° par cadran), case d'arrivée via `povStepDest`. Le regard est préservé pour tout
-   *  pas ≠ avant (un pas latéral/arrière ne réoriente pas le meneur). */
-  avancerDUnPas: (rel: PasRelatif) => void;
   /** JOUE une offre NOMMÉE d'une entité (`ActionOfferte.id`) — l'exécuteur UNIQUE des gestes
    *  d'exploration ; `interagirAvecLEntite` n'en est que le raccourci « joue l'unique offre ». */
   jouerAction: (entityId: IdDEntiteDeScene, actionId: IdDActionDEntite) => void;
@@ -741,6 +732,8 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   reparerLeNavire: (vehiculeUid?: IdDePossession) => void;
   /** Le groupe répare lui-même la coque du navire de campagne, ou du véhicule possédé `vehiculeUid`, au chantier du lieu, par un Test de Métier. MDG 69 l.5-7 ; MSRC 30 l.5-7 ; EDOC 047 l.42-46 */
   reparerParLeGroupe: (vehiculeUid?: IdDePossession) => void;
+  /** L'équipage répare la coque du navire de campagne au chantier du port, par un Test d'équipage d'Entretien. MDG 73 l.61-67 */
+  reparerAvecLEquipage: () => void;
   /** Le groupe répare son appareil avec les moyens du bord, ou les avaries du véhicule possédé `vehiculeUid`. EER 014 l.115 ; DPG 28 l.25 ; EDOC 044 l.72-105, EDOC 047 l.46 */
   reparerEnRoute: (vehiculeUid?: IdDePossession) => void;
   /** Carène en cale sèche (Salissures, MDG 62 l.40-49). */
@@ -763,7 +756,7 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   chercherLaContrebande: () => void;
   /** Transfère `enc` du lot `lotId` vers le porteur CO-LOCALISÉ `toId` (bête/véhicule/navire, #327). */
   deplacerLaCargaison: (lotId: IdDeCargaison, toId: IdDePorteurDeCargaison, enc: number) => void;
-  /** Évalue la qualité secrète d'un lot de Vin proposé (Test d'Évaluation, MSRC 40 l.93) ; chaque refus est dit
+  /** Évalue la qualité secrète d'un lot de Vin proposé (Test d'Évaluation, MSRC 40 l.91) ; chaque refus est dit
    *  (`refusDEvaluerLeVin`, `landMarketFlow.ts`). */
   evaluerLeVin: (offreId: IdDOffreDeCargaison) => void;
 }

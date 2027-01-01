@@ -1,12 +1,10 @@
 /** Les Blessures critiques d'un Projectile magique : l'Incantation critique, la touche, son journal. */
 import { describe, it, expect, beforeEach } from 'vitest';
-import { catalogueDuBanc, SANS_DEROUTE } from './banc.testkit';
 import { applyCast } from './combat/resolutionDuSort';
 import type { CritChoice } from '../engine/magic';
 import { draineCascade } from './cascade.testkit';
 import { entreeDIncantation, evaluateMissile, type MissileResult } from '../engine/testDeMagie';
 import { bus, EVT } from './bus';
-import { type SpellData, findSpellById } from '../data';
 import { hasCondition } from '../engine/conditions';
 import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { t as tr } from '../i18n';
@@ -14,7 +12,19 @@ import { locationLabel, type Combatant } from '../engine/types';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import type { EntreeDuJournal } from '../engine/journal';
 import { PASSE } from './laissezPasser.testkit';
-import { banc, carreauEnCombat, coup, incantationCritique, journal, objetsAuJournal, piece, poserLeBanc, totalPA } from '../critiquesDuCoup.testkit';
+import {
+  banc,
+  carreauEnCombat,
+  coup,
+  incantationCritique,
+  journal,
+  objetsAuJournal,
+  piece,
+  poserLeBanc,
+  totalPA,
+  SORT,
+  CAT_AA,
+} from '../critiquesDuCoup.testkit';
 import { poserLesBlessures } from '../engine/characteristics';
 import { poserLInventaire } from '../engine/items/pose';
 
@@ -27,9 +37,9 @@ describe("Mort subite : l'Incantation critique d'un Projectile magique (LDB 18 l
     cible.armour = { tete: 1, corps: 1, brasG: 1, brasD: 1, jambeG: 1, jambeD: 1 };
     cible.important = false;
     poserLesBlessures(cible, blessuresDeBase(20, 1, cible));
-    const res = evaluateMissile(mage, cible, findSpellById('carreau')!, incantationCritique);
+    const res = evaluateMissile(mage, cible, SORT, incantationCritique);
     expect(res.woundsLost ?? 0, 'le Projectile dépasse la Blessure restante').toBeGreaterThan(1);
-    applyCast(banc.getState, banc.setState, PASSE, mage, [cible], findSpellById('carreau')!, res, true, 'critique');
+    applyCast(banc.getState, banc.setState, PASSE, mage, [cible], SORT, res, true, 'critique');
     const kinds = draineCascade(banc.getState, 200, () => 1);
     const apres = banc.getState().battle!.combatants.find((c) => c.id === cible.id)!;
     expect(apres.criticalWounds ?? 0).toBe(0);
@@ -42,11 +52,11 @@ describe("Mort subite : l'Incantation critique d'un Projectile magique (LDB 18 l
     const { mage, cible } = carreauEnCombat();
     cible.important = false;
     poserLesBlessures(cible, blessuresDeBase(20, 1, cible));
-    const res = evaluateMissile(mage, cible, findSpellById('carreau')!, incantationCritique);
+    const res = evaluateMissile(mage, cible, SORT, incantationCritique);
     const lieux: (string | undefined)[] = [];
     const lache = bus.on(EVT.ANIM_ATTACK, (p) => { if (p.kind === 'spell' && p.projectile) lieux.push(p.result.location); });
     banc.getState().ensemencerLeTirage(1);
-    applyCast(banc.getState, banc.setState, PASSE, mage, [cible], findSpellById('carreau')!, res, true, 'critique');
+    applyCast(banc.getState, banc.setState, PASSE, mage, [cible], SORT, res, true, 'critique');
     draineCascade(banc.getState, 200, () => 1);
     lache();
     expect(lieux, 'la graine 1 relancerait la Localisation au Corps').toEqual([res.location]);
@@ -54,7 +64,7 @@ describe("Mort subite : l'Incantation critique d'un Projectile magique (LDB 18 l
 });
 
 describe("'aa' : l'Incantation critique d'un Projectile sur une cible debout (LDB 46 l.30 ; AA 45 l.15, l.45 ; #1595 c.6219992594)", () => {
-  beforeEach(() => { banc.recomposer(catalogueDuBanc({ ...SANS_DEROUTE, 'combat-aa-blessures': 'aa' })); });
+  beforeEach(() => { banc.recomposer(CAT_AA); });
 
   /** Le Projectile en Incantation critique sur la cible debout à 20 PB, PA 0, `choix` = l'effet choisi : la cible après
    *  la touche, le lanceur et le jet. La graine 2 tire une ligne du tableau au-delà des triviales (AA 46 l.13). */
@@ -64,9 +74,9 @@ describe("'aa' : l'Incantation critique d'un Projectile sur une cible debout (LD
     cible.armour = { tete: 0, corps: 0, brasG: 0, brasD: 0, jambeG: 0, jambeD: 0 };
     poserLesBlessures(cible, blessuresDeBase(20, 20, cible));
     if (chanceux) cible.talents = [...(cible.talents ?? []), { talentId: 'chanceux', times: 1 }] as never;
-    const res = evaluateMissile(mage, cible, findSpellById('carreau')!, incantationCritique);
+    const res = evaluateMissile(mage, cible, SORT, incantationCritique);
     banc.getState().ensemencerLeTirage(2);
-    applyCast(banc.getState, banc.setState, PASSE, mage, [cible], findSpellById('carreau')!, res, true, choix);
+    applyCast(banc.getState, banc.setState, PASSE, mage, [cible], SORT, res, true, choix);
     draineCascade(banc.getState, 200, () => 50);
     return { apres: banc.getState().battle!.combatants.find((c) => c.id === cible.id)!, mage, res };
   }
@@ -91,7 +101,7 @@ describe("'aa' : l'Incantation critique d'un Projectile sur une cible debout (LD
 
   it("cible sans Chanceux : la touche sans Blessure critique, l'issue dit l'Incantation Critique, une seule fois (LDB 46 l.30 ; AA 45 l.15, l.45)", () => {
     const { mage, res } = lancerSurLaCibleDebout(false, 'critique');
-    expect(voixDuCritique()).toEqual([entreeDIncantation(mage, findSpellById('carreau')!, { genre: 'lance', dr: res.sl, critique: 'critique' }), { coupCritique: false }]);
+    expect(voixDuCritique()).toEqual([entreeDIncantation(mage, SORT, { genre: 'lance', dr: res.sl, critique: 'critique' }), { coupCritique: false }]);
     expect(journal().filter((l) => /blessure critique/i.test(l))).toEqual([]);
   });
 
@@ -102,12 +112,12 @@ describe("'aa' : l'Incantation critique d'un Projectile sur une cible debout (LD
 
   it('Force inéluctable : l’issue la dit avant la touche (LDB 46 l.32)', () => {
     const { mage, res } = lancerSurLaCibleDebout(false, 'ineluctable');
-    expect(voixDuCritique()).toEqual([entreeDIncantation(mage, findSpellById('carreau')!, { genre: 'lance', dr: res.sl, critique: 'ineluctable' }), { coupCritique: false }]);
+    expect(voixDuCritique()).toEqual([entreeDIncantation(mage, SORT, { genre: 'lance', dr: res.sl, critique: 'ineluctable' }), { coupCritique: false }]);
   });
 
   it('Puissance totale sur le Sort déjà lancé : l’issue la dit avant la touche, au DR du jet (LDB 46 l.31)', () => {
     const { mage, res } = lancerSurLaCibleDebout(false, 'puissance');
-    expect(voixDuCritique()).toEqual([entreeDIncantation(mage, findSpellById('carreau')!, { genre: 'lance', dr: res.sl, critique: 'puissance' }), { coupCritique: false }]);
+    expect(voixDuCritique()).toEqual([entreeDIncantation(mage, SORT, { genre: 'lance', dr: res.sl, critique: 'puissance' }), { coupCritique: false }]);
   });
 });
 
@@ -134,14 +144,14 @@ describe("Projectile magique : l'animation de la touche porte son compte de Bles
   }
 
   /** Le Projectile en Incantation critique (`'critique'`) par `applyCast`, la cascade drainée au dé 50. */
-  function lance(prepare: (cible: Combatant, autre: Combatant) => void = () => {}, opts: { surincante?: boolean; sort?: SpellData } = {}) {
+  function lance(prepare: (cible: Combatant, autre: Combatant) => void = () => {}, opts: { surincante?: boolean; sort?: typeof SORT } = {}) {
     banc.setState({ net: { ...banc.getState().net, mode: 'local', mySeat: 0, gmSeat: undefined } });
     const { mage, cible } = carreauEnCombat();
     const autre = banc.getState().battle!.combatants.filter((c) => c.camp === 'ennemis')[1];
     autre.pos = { x: 12, y: 11 };
     debout(cible); debout(autre);
     prepare(cible, autre);
-    const sort = opts.sort ?? findSpellById('carreau')!;
+    const sort = opts.sort ?? SORT;
     const res = evaluateMissile(mage, cible, sort, incantationCritique);
     const { phase, emis, lache } = ecoute();
     try {
@@ -170,7 +180,7 @@ describe("Projectile magique : l'animation de la touche porte son compte de Bles
   });
 
   it("immunité de Domaine (Manifestation de Ghur) : une émission, sans Blessure ni Critique", () => {
-    const bete = { ...findSpellById('carreau')!, domain: { id: 'bete' } as const };
+    const bete = { ...SORT, domain: { id: 'bete' } as const };
     const { emis, cible } = lance((c) => { c.traits = [...(c.traits ?? []), { id: 'manifestation-de-ghur' }] as never; }, { sort: bete });
     expect(emis).toEqual([{ phase: 'applyCast', to: cible.id, critiques: 0, woundsLost: 0, cwAuMoment: 0 }]);
   });
@@ -187,7 +197,7 @@ describe("Projectile magique : l'animation de la touche porte son compte de Bles
   });
 
   it("'aa', Incantation critique qui fait passer à 0, sa Localisation tirée : `ANIM_ATTACK` émet `critiques: 1` (AA 45 l.15, l.21)", () => {
-    banc.recomposer(catalogueDuBanc({ ...SANS_DEROUTE, 'combat-aa-blessures': 'aa' }));
+    banc.recomposer(CAT_AA);
     const { mage, cible } = carreauEnCombat();
     cible.important = true;
     cible.talents = [{ talentId: 'chanceux', times: 1 }] as never; // AA 45 l.45
@@ -198,8 +208,8 @@ describe("Projectile magique : l'animation de la touche porte son compte de Bles
       if (p.kind === 'spell' && p.projectile && p.to === cible.id) emis.push(p.result.critiques);
     });
     try {
-      const res = evaluateMissile(mage, cible, findSpellById('carreau')!, incantationCritique);
-      applyCast(banc.getState, banc.setState, PASSE, mage, [cible], findSpellById('carreau')!, res, true, 'critique');
+      const res = evaluateMissile(mage, cible, SORT, incantationCritique);
+      applyCast(banc.getState, banc.setState, PASSE, mage, [cible], SORT, res, true, 'critique');
       draineCascade(banc.getState, 200, () => 1);
     } finally {
       lache();
@@ -223,7 +233,7 @@ describe('Projectile magique : une seule ligne de touche, celle du coup APPLIQU�
     recomputeLoadout(cible);
     poserLesBlessures(cible, blessuresDeBase(20, 20, cible));
     if (o.demoniaque != null) cible.traits = [...(cible.traits ?? []), { id: 'demoniaque', value: o.demoniaque }] as never;
-    const sort = findSpellById('carreau')!;
+    const sort = SORT;
     const touches = () => journal().filter((l) => l.startsWith(`${mage.label} lance ${sort.label} sur ${cible.label}`));
     const finales: MissileResult[] = [];
     const lache = bus.on(EVT.ANIM_ATTACK, (p) => { if (p.kind === 'spell' && p.projectile && p.to === cible.id) finales.push(p.result as MissileResult); });

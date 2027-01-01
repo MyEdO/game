@@ -24,7 +24,7 @@
       "id": "imp3",
       "texte": "Les tensions entre Ulric et Sigmar affleurent sans prendre le dessus.",
       "ref": [
-        "PDT 20 l.203"
+        "PDT 20 l.201"
       ]
     },
     {
@@ -63,7 +63,7 @@
       "ref": [
         "PDT 20 l.189",
         "PDT 20 l.193",
-        "PDT 20 l.203"
+        "PDT 20 l.201"
       ]
     },
     {
@@ -89,8 +89,8 @@
         "dialogue"
       ],
       "ref": [
-        "PDT 20 l.207",
-        "PDT 20 l.209"
+        "PDT 20 l.205",
+        "PDT 20 l.207"
       ]
     },
     {
@@ -103,7 +103,7 @@
         "dialogue"
       ],
       "ref": [
-        "PDT 20 l.223"
+        "PDT 20 l.221"
       ]
     }
   ],
@@ -113,7 +113,7 @@
       "texte": "Ce qu'un Capitaine de la Garde fait d'un délit mineur.",
       "type": "consequence-ouverte",
       "ref": [
-        "PDT 20 l.209"
+        "PDT 20 l.207"
       ]
     },
     {
@@ -121,7 +121,7 @@
       "texte": "Le peuple de la rue lance ses comptines, ses graffiti et ses sermons.",
       "type": "encart-optionnel",
       "ref": [
-        "PDT 20 l.203"
+        "PDT 20 l.201"
       ]
     },
     {
@@ -129,8 +129,8 @@
       "texte": "La taille d'une patrouille : 1d10 gardes, ou 1d10+8 dans les bas quartiers.",
       "type": "veracite-rumeur",
       "ref": [
-        "PDT 20 l.211",
-        "PDT 20 l.237"
+        "PDT 20 l.209",
+        "PDT 20 l.235"
       ]
     }
   ],
@@ -160,7 +160,7 @@
       "id": "ind4",
       "texte": "Les Fils d'Ulric gagneraient des Chevaliers du Loup Blanc.",
       "ref": [
-        "PDT 20 l.199"
+        "PDT 20 l.197"
       ]
     }
   ],
@@ -169,14 +169,14 @@
       "id": "sec1",
       "texte": "Le repaire de Klaglich est à Ostwald.",
       "ref": [
-        "PDT 20 l.247"
+        "PDT 20 l.245"
       ]
     },
     {
       "id": "sec2",
       "texte": "Des individus et des groupes attisent la guerre à venir.",
       "ref": [
-        "PDT 20 l.203"
+        "PDT 20 l.201"
       ]
     }
   ],
@@ -186,7 +186,7 @@
       "evenement": "La trêve des Fils d'Ulric.",
       "condition": "« une « trêve » a été annoncée pour la semaine du Carnaval ».",
       "ref": [
-        "PDT 20 l.197"
+        "PDT 20 l.195"
       ]
     },
     {
@@ -194,8 +194,8 @@
       "evenement": "La Garde n'intervient à l'Altquartier et à Ostwald qu'en force.",
       "condition": "« qu'en cas d'extrême urgence ».",
       "ref": [
-        "PDT 20 l.237",
-        "PDT 20 l.245"
+        "PDT 20 l.235",
+        "PDT 20 l.243"
       ]
     }
   ],
@@ -236,72 +236,72 @@
       "id": "lieu1",
       "texte": "Le secteur du Palais et la Place des parades.",
       "ref": [
-        "PDT 20 l.221"
+        "PDT 20 l.219"
       ]
     },
     {
       "id": "lieu2",
       "texte": "Grafsmund et Nordgarten.",
       "ref": [
-        "PDT 20 l.227"
+        "PDT 20 l.225"
       ]
     },
     {
       "id": "lieu3",
       "texte": "Ulricsmund.",
       "ref": [
-        "PDT 20 l.233"
+        "PDT 20 l.231"
       ]
     },
     {
       "id": "lieu4",
       "texte": "L'Altmarkt, le Kleinmoot et l'Altquartier.",
       "ref": [
-        "PDT 20 l.237",
-        "PDT 20 l.239"
+        "PDT 20 l.235",
+        "PDT 20 l.237"
       ]
     },
     {
       "id": "lieu5",
       "texte": "La Porte Sud et Ostwald.",
       "ref": [
-        "PDT 20 l.245"
+        "PDT 20 l.243"
       ]
     },
     {
       "id": "lieu6",
       "texte": "Le Neumarkt, Osttor et Nordtor.",
       "ref": [
-        "PDT 20 l.251",
-        "PDT 20 l.253"
+        "PDT 20 l.249",
+        "PDT 20 l.251"
       ]
     },
     {
       "id": "lieu7",
       "texte": "Freiburg.",
       "ref": [
-        "PDT 20 l.257"
+        "PDT 20 l.255"
       ]
     },
     {
       "id": "lieu8",
       "texte": "Wynd.",
       "ref": [
-        "PDT 20 l.261"
+        "PDT 20 l.259"
       ]
     },
     {
       "id": "lieu9",
       "texte": "Westor et Sudgarten.",
       "ref": [
-        "PDT 20 l.265"
+        "PDT 20 l.263"
       ]
     },
     {
       "id": "lieu10",
       "texte": "Geldmund, Kaufseit et Brotkopfs.",
       "ref": [
-        "PDT 20 l.269"
+        "PDT 20 l.267"
       ]
     }
   ],
@@ -337,7 +337,7 @@
       "sens": "produit",
       "portee": "campagne",
       "ref": [
-        "PDT 20 l.203"
+        "PDT 20 l.201"
       ]
     }
   ],
@@ -346,7 +346,7 @@
       "id": "dur1",
       "texte": "Une petite bagarre ne vaut qu'un avertissement.",
       "ref": [
-        "PDT 20 l.209"
+        "PDT 20 l.207"
       ]
     }
   ],

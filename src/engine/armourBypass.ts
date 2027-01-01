@@ -12,7 +12,7 @@ import { paNette, pieceEtendue, piecesPorteesA, qualitesEnVigueur } from './piec
 import { bouclierQuiCompte, estUnObjetMagique } from './qualities/dispatch';
 import { LOCALISATIONS_DE_COUP } from './localisations';
 import { mutationArmourBonus } from './corruption';
-import { armureOtee, effetsAgissants } from './suspension';
+import { armureOtee, effetsAgissants, traitsAgissants } from './suspension';
 export type { ArmourBypass };
 
 /** L'instance `t` est-elle celle d'un Trait à PA (`parLocalisation` au catalogue) ? LDB 85 l.37-39 */
@@ -60,7 +60,7 @@ function couchesDeTraitA(c: Pick<Combatant, 'traits'>, loc: HitLocation, cat: Ca
   const rang = ({ matiere, portee }: SourceDArmure): number => (portee ? coucheDeLaMatiere(matiere!, cat) : matiere === undefined ? -1 : -2);
   const doublee = (a: CoucheDeTrait, b: CoucheDeTrait): boolean => !a.trait.parLocalisation && !b.trait.parLocalisation
     && a.source.matiere !== undefined && b.source.matiere !== undefined && matieresDoublees(b.source.matiere, cat).has(a.source.matiere);
-  const candidates = (c.traits ?? []).filter((t) => estUnTraitDArmure(t, cat)).map((trait): CoucheDeTrait => ({
+  const candidates = traitsAgissants(c).filter((t) => estUnTraitDArmure(t, cat)).map((trait): CoucheDeTrait => ({
     trait, source: { pa: paNetsDuTrait(trait, loc), matiere: trait.matiere, portee: trait.matiere !== undefined && trait.matiere !== 'peau' },
   })).sort((a, b) => b.source.pa - a.source.pa || rang(b.source) - rang(a.source));
   for (const x of candidates) {

@@ -137,9 +137,7 @@ import type { Scene } from './monde/scene';
 import {
   effetsAgissants,
   quiSEcoule,
-  sourceSuspended,
   tempsSuspendu,
-  traitSuspendu,
 } from '../engine/suspension';
 import { typesDeLArme } from '../engine/typesDeDegats';
 import { opsHorsDeLEchec } from './verdictsDInterlude/cibles';
@@ -223,9 +221,9 @@ export function effectSourcesOf(
     if (fiche) out.push(fiche);
     out.push(...sourcesDesDons(donsDesObjets[i], it.uid));
   }
-  // Traits du porteur (`traitsPortes`) que rien ne suspend (EDOC 103 l.60), puis ceux que confère l'attaque de la touche (`Weapon.traitsConferes`, ZI 15 l.19) :
+  // Traits du porteur (`traitsPortes`) que rien ne tait (EDOC 103 l.60), puis ceux que confère l'attaque de la touche (`Weapon.traitsConferes`, ZI 15 l.19) :
   // un Trait conféré ne tire qu'aux touches de l'attaque qui le confère.
-  out.push(...effetsDesTraits([...traitsPortes(actor, cat).filter((t) => !traitSuspendu(actor, t.id) && !traitTu(actor, t) && !sourceSuspended(actor, { category: 'traits', id: t.id })), ...(weapon?.traitsConferes ?? [])], cat));
+  out.push(...effetsDesTraits([...traitsPortes(actor, cat).filter((t) => !traitTu(actor, t)), ...(weapon?.traitsConferes ?? [])], cat));
   // L'argument et l'Indice de l'instance (`Taillade (1A)` → 1) PARAMÈTRENT les effets de la qualité comme l'arg/l'Indice
   // d'un Trait paramètrent les siens — MÊME `withArg`, mêmes gabarits, aucune voie parallèle.
   out.push(...sourcesDesDons(donsDeLArme, weapon?.uid));
@@ -850,7 +848,7 @@ export function ciblesDeLEffet(
     // sa propre chute (Démoniaque banni à 0 PB, futur « éclate/se dédouble à la mort »), et SAUF la victime
     // d'`onKill`, hors de combat par définition. Les déclencheurs
     // de FRONTIÈRE de round (`onRoundEnd`/`onRoundStart`) filtrent eux-mêmes les hors-combat côté appelant.
-    // Le `maitre` éprouvé l'est jusqu'à sa mort (`autresDuLien`). ADE3 70 l.49
+    // Le `maitre` éprouvé l'est jusqu'à sa mort (`autresDuLien`). ADE3 70 l.47
     // Les gens d'une coque (`vivantsABord`) le subissent évanouis, comme les porteurs du Sort. LDB 18 l.344 ; VDM 57 l.29-31
     && !(isOutOfAction(t, cat) && t.id !== actor.id && eff.on !== 'maitre' && !(eff.on === 'porteurs' && !t.dead) && trigger !== 'onKill' && !(eff.on === 'aBord' && isVehicle(actor)))
     // Effet OPT-IN (`optional`, RAW « Vous pouvez… » — Contrôle de la Frénésie LDB 10) : seul un porteur

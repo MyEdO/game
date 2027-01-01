@@ -1,6 +1,6 @@
 /**
  * Les actions du noyau (#2817 D5, D9) : la composition UNIQUE des fabriques `(get, set) => actions`, que
- * lisent chaque propriétaire de l'état, le store web (`src/state/store.ts`) comme la partie
+ * lisent chaque propriétaire de l'état, le store web comme la partie
  * (`partie.ts`). Une fabrique ajoutée ici sert les deux.
  */
 import type { Get, SetDesClesReservees } from './flowTypes';

@@ -11,7 +11,7 @@ import type { Applique } from '../../engine/faits';
 import { trancherLaRelache } from './journee';
 import { reparerPourDeBon } from './reparationPermanente';
 import { reparerAuPort } from './reparationAuPort';
-import { reparerParLeGroupe, portCareenVessel, installerLAmelioration } from './chantier';
+import { reparerParLeGroupe, reparerAvecLEquipage, portCareenVessel, installerLAmelioration } from './chantier';
 
 /** Les choix du port (`CorpsDesChoix`, MDG 79 l.164) : la relâche à terre. */
 export function choixDuVoyageEnMer(get: Get, set: Set) {
@@ -29,6 +29,7 @@ export function creerActionsDuVoyageEnMer(get: Get, set: Set) {
       else reparerAuPort(get, set);
     },
     reparerParLeGroupe: (vehiculeUid) => (vehiculeUid === undefined ? reparerParLeGroupe(get, set) : reparerPourDeBon(get, set, 'groupe', vehiculeUid)),
+    reparerAvecLEquipage: () => reparerAvecLEquipage(get, set),
     reparerEnRoute: (vehiculeUid) => reparerEnRoute(get, set, vehiculeUid),
     carenerLeNavire: () => portCareenVessel(get, set).forEach((l) => get().ecrireAuJournal(l)),
     installerLAmelioration: (traitId, units, modele, vehicule, parLeGroupe) => installerLAmelioration(get, set, traitId, units, modele, vehicule, parLeGroupe),

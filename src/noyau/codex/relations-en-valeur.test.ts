@@ -86,7 +86,7 @@ describe('relations du Codex sous le couple bibliothèque et catalogue', () => {
   it('suit les effets et libellés des Sorts du catalogue en gardant leur publication auteur', () => {
     const id = 'sort-de-sonde';
     const sort = {
-      id, type: 'spells', famille: 'mineure', ecole: 'Magie mineure', subType: null, cn: 0,
+      id, type: 'spells', famille: 'mineure', cn: 0,
       range: { kind: 'touch' }, target: { kind: 'count', n: 1 }, duration: { kind: 'instant' }, desc: 'Sort de test.',
     } as const;
     const bibliotheque = {

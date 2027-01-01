@@ -16,7 +16,7 @@ Les trégaras sont, comme j'ai fini par l'apprendre, les plus gros insectes dont
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | 6 | 38 | - | 45 | 42 | 47 | 38 | 15 | 18 | 32 | 10 | 30 |
 
-**Compétences :** Discrétion (Souterrains) 68 (+3 DR grâce au Trait Furtif )
+**Compétences :** Discrétion (Souterrains) 68 (+3 DR grâce au Trait Furtif)
 
 **Traits :** Armure 3 (7), Furtif, Grimpant, Taille (Grande), Territorial
 

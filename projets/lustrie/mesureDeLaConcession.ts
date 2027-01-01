@@ -52,7 +52,7 @@ export function mesurerLaConcession({ graine, mois, repart }: Tache): ReleveDeLa
     allerA(ICI);
     const releve: ReleveDeLaConcession = { graine, repart, ruines: 0, structures: [], capitole: null, valides: 0, perdue: null };
     const bati = (id: string) => s().worldMap!.places.find((p) => p.id === ICI)!.services?.some((x) => x.kind.id === id) ?? false;
-    let moisCourant = toDate(s().gameTime).mois?.index;
+    let moisCourant = toDate(s().gameTime).mois?.id;
     for (let semaine = 0; releve.structures.length < mois; semaine++) {
       if (s().ruinesAnnoncees[ICI]) {
         releve.ruines++;
@@ -72,7 +72,7 @@ export function mesurerLaConcession({ graine, mois, repart }: Tache): ReleveDeLa
       }
       o.partie.envoyer({ type: NOM_DE_VERBE.fenetreFermer, args: ['ecranDuLieu'] });
       if (bati('capitole')) releve.capitole ??= releve.structures.length + 1;
-      const m = toDate(s().gameTime).mois?.index;
+      const m = toDate(s().gameTime).mois?.id;
       if (m === undefined || m === moisCourant) continue;
       moisCourant = m;
       releve.structures.push(s().worldMap!.places.find((p) => p.id === ICI)!.services?.length ?? 0);

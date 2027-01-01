@@ -30,14 +30,12 @@ import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import type { Combatant } from './types';
 import { opPsy } from './psych/opsPsy';
 import { ciblePsy } from './psych/ciblage';
-import { blessuresDeBase } from './combattantDeTest.testkit';
-
-const C = (o: Partial<Combatant>): Combatant => o as unknown as Combatant;
+import { blessuresDeBase, combattantDeTest } from './combattantDeTest.testkit';
 
 /** Observateur nu : ni Taille effrayante, ni Indice de statbloc — seuls ses Traits psy parlent. */
-const obs = (o: Partial<Combatant>): Combatant => C({ id: 'obs', camp: 'groupe', size: 'moyenne', ...o });
+const obs = (o: Partial<Combatant>): Combatant => combattantDeTest({ id: 'obs', camp: 'groupe', size: 'moyenne', ...o });
 const bete = (o: Partial<Combatant> = {}): Combatant =>
-  C({ id: 'f', camp: 'ennemis', size: 'moyenne', groups: ['homme-bete'], ...o });
+  combattantDeTest({ id: 'f', camp: 'ennemis', size: 'moyenne', groups: ['homme-bete'], ...o });
 
 describe('#1224 écart 1 — Phobie : l’objet du Trait CAUSE la Peur (LDB 21 l.87)', () => {
   it('la donnée porte le régime, pas le moteur : `targetCauses` = Peur d’Indice 1 par défaut', () => {
@@ -85,7 +83,7 @@ describe('#1224 écart 1 — Phobie : l’objet du Trait CAUSE la Peur (LDB 21 l
 
 describe('#1224 écarts 2 & 3 — immunités par CANAL (LDB 21 l.41 / l.75)', () => {
   /** L'aimé, présent aux côtés du porteur : « tant que vous défendez les êtres aimés » (l.75). */
-  const aime = C({ id: 'a', camp: 'groupe', groups: ['humain'], wounds: blessuresDeBase(10), conditions: [] });
+  const aime = combattantDeTest({ id: 'a', camp: 'groupe', groups: ['humain'], wounds: blessuresDeBase(10), conditions: [] });
 
   it('Haine : le canal Peur du groupe haï — jamais la Terreur, jamais un autre groupe', () => {
     expect(entreeDe('psychologies', 'haine', catalogueDuProcessus())?.immuneToFromTarget).toEqual(['peur']);

@@ -1,5 +1,5 @@
 import { enJours, auxDes, tickDisease } from './maladie.testkit';
-/** LDB 20 l.139, l.206-209 ; EDOC 052 l.57-61 ; #1657 B2b */
+/** LDB 20 l.139, l.206-209 ; EDOC 052 l.55-59 ; #1657 B2b */
 import { describe, it, expect } from 'vitest';
 import type { z } from 'zod';
 import type { Difficulty } from './types';

@@ -6,6 +6,7 @@
  * LDB 23 l.74, l.162-170, l.189 ; CRB 048 l.59, l.64
  */
 import { describe, it, expect } from 'vitest';
+import { resolution } from '../engine/resolution.testkit';
 import { capterLesEntrees, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { catalogueAvec, sourceDuCoeur } from '../data/catalogueAvec.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
@@ -47,7 +48,7 @@ const AJOUTS = {
     flow: { kind: 'test', test: { aComposer: 'gain', difficulty: 'accessible' }, reussite: { kind: 'effet', effet: { type: 'revenus', pct: 100 } }, echec: { kind: 'effet', effet: { type: 'revenus', pct: 50 } } },
   }, {
     id: ARTISANAT, type: 'activities', label: 'Artisanat de fixture', icon: 'ressource/bourse', contexts: ['interlude'], source: sourceDuCoeur('4e'),
-    test: { skill: { id: 'metier' }, difficulty: 'intermediaire' }, ouvrage: { cote: 'bareme' }, desc: 'Activité de fixture.',
+    resolution: resolution({ skill: { id: 'metier' }, difficulty: 'intermediaire' }), ouvrage: { cote: 'bareme' }, desc: 'Activité de fixture.',
   }],
   'trappings.json': [{
     id: OUVRAGE, type: 'trappings', label: 'Ouvrage de fixture', accord: 'masculin', categorie: 'trapping', subType: null,

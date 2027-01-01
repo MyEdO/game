@@ -10,11 +10,11 @@ import { describe, it, expect, afterEach } from 'vitest';
 import { resolveFormula } from './formule';
 import { formulaExpectation, type Formula } from './ops/formules';
 import { OPTIONAL_RULES, rule, setRule, resetRule } from './policy';
-import type { Combatant } from './types';
 import { t } from '../i18n';
+import { combattantDeTest } from './combattantDeTest.testkit';
 
 /** Référent MINIMAL : aucune branche de `{rule}` ne lit le porteur (ni carac, ni dé). */
-const ref = {} as unknown as Combatant;
+const ref = combattantDeTest({});
 
 /** Règle `param` NUMÉRIQUE réellement authorée (LDB 20 l.164, `reglesOptionnelles.json`). */
 const REGLE = 'maladie-conscience-determination-minutes';

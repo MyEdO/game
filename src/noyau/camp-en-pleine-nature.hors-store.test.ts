@@ -275,7 +275,7 @@ describe('le jour de repos et la nuit du camp', () => {
     const aube = garanti(plan().stage?.jourDuCamp, 'jourDuCamp', 'jour du camp') + 1;
     expect(['h', 'loge', 'suit'].map((id) => aCampeParActivite(get(), id, aube))).toEqual([true, false, true]);
     const [loge, suit] = ['loge', 'suit'].map((id) => garanti(porteurParId(get(), id), id, 'réserviste'));
-    expect(etapesDuCampDuGroupe(get, [suit, loge], aube).map((e) => e.meta?.campeurs)).toEqual([['loge']]);
+    expect(etapesDuCampDuGroupe(get, [suit, loge], aube).map((e) => e.meta?.chaineDuCamp?.campeurs)).toEqual([['loge']]);
   });
 });
 

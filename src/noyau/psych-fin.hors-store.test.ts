@@ -37,6 +37,7 @@ import { voileDuLieu } from './meteoDuLieu';
 import { sourceDeLaGraine } from './rollSeam';
 import { COND } from '../engine/etatsNommes';
 import { emptyScene } from './monde/sceneNeuve';
+import { naitreLaTouche } from '../engine/modeDeCombat';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -207,10 +208,10 @@ describe('Inventaire : toute affliction ciblée a un chemin de fin (LDB 21 l.9)'
 });
 
 const hache: Weapon = { label: 'Hache', type: 'melee', damage: { plusBF: false, flat: 0 }, qualities: [] } as unknown as Weapon;
-const coupMortel = (blessures: number): AttackResult => ({
-  hit: true, attackerRoll: 41, netSL: 2, location: 'corps', damage: blessures, woundsLost: blessures,
+const coupMortel = (blessures: number): AttackResult => (naitreLaTouche({
+  attackerRoll: 41, netSL: 2, location: 'corps', damage: blessures, woundsLost: blessures,
   critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST,
-}) as AttackResult;
+}, 'gardee'));
 
 describe('Famille défense, telle qu’avant #1463 : fin à la chute (LDB 21 l.75, l.81 ; #3045)', () => {
   it('l’orphelin A menacé la déclenche ; A tombe, B et C restent : la Camaraderie est levée', () => {

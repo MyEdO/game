@@ -14,6 +14,8 @@
  *
  * Entrées : src/data/sea-events.json, src/data/sea-navigation.json. Une rangée nommée absente, comme une
  * `reparation` absente, n'est pas une anomalie : la migration rejouée après sa suppression sort 0 sans écrire.
+ * Le `maison` du constructeur se pose avec sa `consequence`, sur une rangée qui n'en porte pas ; un autre texte
+ * n'appartient pas à cette migration.
  *
  * FORME ASSERTÉE SUR LE RÉSULTAT : une `consequence` hors de la forme attendue ou un document non canonique sont un
  * ARRÊT nominatif (exit 1), AUCUNE écriture. Rejouée sur l'arbre migré : no-op byte-identique.
@@ -51,9 +53,9 @@ if (!arrets.length) {
     const copie = Object.entries(rangee);
     for (const k of Object.keys(rangee)) delete rangee[k];
     for (const [k, v] of copie) { rangee[k] = v; if (k === 'desc') rangee.consequence = structuredClone(CONSTRUCTEUR); }
+    if (rangee.maison === undefined) rangee.maison = MAISON_DU_CONSTRUCTEUR;
     gestes++;
   } else if (rangee && !isDeepStrictEqual(rangee.consequence, CONSTRUCTEUR)) arrets.push('constructeur-de-navires-itinerant : consequence hors de la forme attendue');
-  if (rangee && rangee.maison !== MAISON_DU_CONSTRUCTEUR) { rangee.maison = MAISON_DU_CONSTRUCTEUR; gestes++; }
 
   const reparation = nav.reparation;
   if (reparation && reparation.constructeurLocal === undefined) { reparation.constructeurLocal = CONSTRUCTEUR_LOCAL; reparation.maison = MAISON_DE_LA_REPARATION; gestes++; }

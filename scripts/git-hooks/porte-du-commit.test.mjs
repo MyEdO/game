@@ -658,7 +658,7 @@ test('EXEMPTIONS_TOMBALE : seul le contenu unique reste exempté après un dépl
     const refuses = tombalesDansSource(numeros, { fichiers: [fichier], lire: () => doublon })
       .filter(({ ligne }) => positions.includes(ligne))
     assert.deepEqual(refuses.map(({ ligne }) => ligne), positions, 'les deux porteurs ambigus restent fautifs')
-    for (const texte of [src, `\n${src}`]) {
+    for (const texte of [src, src.replace('\n', '\n\n')]) {
       const exemptee = lignesDuContenu(fichier, texte, site)
       const vues = tombalesDansSource(numeros, { fichiers: [fichier], lire: () => texte }).filter((t) => exemptee.includes(t.ligne))
       assert.deepEqual(vues, [], `"${site}" n'exempte plus son site`)

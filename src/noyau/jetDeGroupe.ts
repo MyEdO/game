@@ -7,7 +7,6 @@ import type { Jeu } from './etat';
 import type { Combatant, Difficulty, ContexteDeTest, LigneDeDR, LigneDeSource } from '../engine/types';
 import type { PairedSense } from '../engine/ops/contexte';
 import type { CascadeStep, BatchParticipant } from './pendings/cascade';
-import type { CascadeStepMeta } from './pendings/etape';
 import type { CandidatDuTest, JetDuGroupe, LigneDuCran } from './pendings/test';
 import { designeDuSujet, type RollLineCombat, type RollLineSpec } from './ligneDeJet';
 import type { ModLine } from '../engine/combat';
@@ -39,6 +38,7 @@ import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { MenaceId } from '../engine/menace';
 import { type LigneMontee, rollStep } from './jetMonte';
 import type { BandRowsSpec } from './bandes';
+import { type CascadeStepMeta } from './pendings/metaDEtape';
 
 /** Le groupe qui jette un Test : ses `membres`, qui l'aide (`OptionsDuGroupe`), et les lignes que la valeur de chaque
  *  membre fond (`dansLaValeur`). #6561 */

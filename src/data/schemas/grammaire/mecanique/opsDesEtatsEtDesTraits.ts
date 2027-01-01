@@ -278,7 +278,7 @@ export const OPS_DES_ETATS_ET_DES_TRAITS = {
     };
   }), { op: { label: "opération" }, psychType: { label: "Trait psychologique", texte: { regime: "technique", usage: "référence mécanique résolue au catalogue" } }, target: { label: "Cible", texte: { regime: "technique", usage: "référence mécanique résolue au catalogue" } } }),
   removeTrait: nommerChamps(z.strictObject({ op: z.literal('removeTrait'), trait: ref('trait') }), { op: { label: "opération"  }, trait: { label: "Trait" , texte: { regime: "technique",usage: "référence mécanique résolue au catalogue"} } }),
-  /** La bête possédée visée naît en Personnage et apprend le Trait du lien. ADE3 68 l.5-41 ; ADE3 70 l.11-23 */
+  /** La bête possédée visée naît en Personnage et apprend le Trait du lien. ADE3 68 l.5-41 ; ADE3 70 l.11-21 */
   lierLaBete: nommerChamps(z.strictObject({ op: z.literal('lierLaBete'), trait: ref('trait') }), { op: { label: "opération"  }, trait: { label: "Trait" , texte: { regime: "technique",usage: "référence mécanique résolue au catalogue"} } }),
   /** Le lanceur visé crée un familier, qui naît en Personnage : sa fiche du bestiaire, le Domaine de sa création et les Traits que lui donne
    *  le Rituel (`creation`), que le Rituel écrit sur l'op, comme le Domaine d'un objet de `giveTrapping`. VDM 12 l.147-173 ;
@@ -297,7 +297,7 @@ export const OPS_DES_ETATS_ET_DES_TRAITS = {
       traits: { label: 'Traits du Rituel', hint: 'Sous une Taille du Rituel, les Blessures suivent la table des Tailles du Livre de base (valeur maison)' },
     }).optional(),
   }), { op: { label: 'opération' }, creation: { label: 'création', hint: 'Absente : le Rituel la fixe' } }),
-  /** La bête possédée visée perd un Trait appris, et l'harmonie qui le lui avait appris. ADE3 70 l.19 */
+  /** La bête possédée visée perd un Trait appris, et l'harmonie qui le lui avait appris. ADE3 70 l.17 */
   desapprendreLeTrait: nommerChamps(z.strictObject({ op: z.literal('desapprendreLeTrait'), trait: ref('trait') }), { op: { label: "opération"  }, trait: { label: "Trait" , texte: { regime: "technique",usage: "référence mécanique résolue au catalogue"} } }),
   /** `indiceMod` — l'Indice du Trait que le porteur a déjà change de `amount`, tiré à la pose, sans passer à la baisse sous
    *  `min` (0 sans lui) ni, à la hausse, au-dessus de `max`. LDB 85 l.98 ; Lustria 78 l.105 */
@@ -455,7 +455,7 @@ export const OPS_DES_ETATS_ET_DES_TRAITS = {
    *  `effet` : l'effet durable qu'il porte alors ;
    *  `jusquALaChute` : l'auteur redevient sa cible quand tombe l'adversaire sur qui il s'est reporté ;
    *  `avertit` : son premier geste contre lui est refusé, les suivants non (`avertirLeDetourne`). LDB 09 l.219 ; RM 48 l.257-259, l.373 ;
-   *  `manoeuvre` : il ne le vise plus de cette manœuvre, les autres lui restent. ZI 47 l.225 ;
+   *  `manoeuvre` : il ne le vise plus de cette manœuvre, les autres lui restent. ZI 47 l.217 ;
    *  `permises` : les Rounds où il l'attaque encore. ADE3 34 l.37 */
   detourneDeLAuteur: nommerChamps(z.strictObject({ op: z.literal('detourneDeLAuteur'), connu: z.string().min(1).optional(), effet: effetDurableSchema.optional(), jusquALaChute: z.literal(true).optional(), avertit: z.literal(true).optional(), sansEcheance: z.literal(true).optional(), manoeuvre: ref('maneuver').optional(), finDeRencontre: z.literal(true).optional(), permises: formulaSchema.optional() }), {
     op: { label: 'opération' }, connu: { label: 'personne connue désignée', hint: 'Vide : l’auteur', texte: { regime: 'technique' } }, effet: { label: 'effet durable' }, jusquALaChute: { label: 'prend fin quand tombe sa nouvelle cible' }, avertit: { label: 'l’en avertit une fois, puis le laisse faire' }, sansEcheance: { label: 'jusqu’à ce qu’il soit levé' }, manoeuvre: { label: 'par cette seule manœuvre' }, finDeRencontre: { label: 'prend fin avec la rencontre' }, permises: { label: 'attaques encore permises', hint: 'Vide : aucune', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } },
@@ -466,7 +466,7 @@ export const OPS_DES_ETATS_ET_DES_TRAITS = {
     op: { label: 'opération' }, groupes: { label: 'pour ces Groupes', texte: { regime: 'technique' } },
   }),
   /** `retraitDiffere` — passif : le porteur garde l'État `etat` la première fois qu'il devrait le perdre après chaque gain
-   *  (`retirerLEtat`). CRB 115 l.62 ; ZI 47 l.169 */
+   *  (`retirerLEtat`). CRB 115 l.62 ; ZI 47 l.163 */
   retraitDiffere: nommerChamps(z.strictObject({ op: z.literal('retraitDiffere'), etat: ref('etat') }), { op: { label: 'opération' }, etat: { label: 'État' } }),
   /** `statutDouble` — passif : la ligne de Statut de ses Tests, bonus ou pénalité, compte double (`modificateursDeStatut`,
    *  `engine/skills.ts`). ADE3 17 l.19 */
@@ -593,10 +593,10 @@ export const OPS_DES_ETATS_ET_DES_TRAITS = {
   /** Le lien du porteur avec ses bêtes liées tient à `metres` : leurs auras à leur maître l'atteignent jusque-là, sauf leur Assistance ;
    *  lu par `projeterLesAuras` (`noyau/monde/auras.ts`). HEPG 47 l.127 */
   porteeDuLien: nommerChamps(z.strictObject({ op: z.literal('porteeDuLien'), metres: formuleSansTirageSchema }), { op: { label: "opération" }, metres: { label: 'distance (m)', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } } }),
-  /** Aucun pion de l'État `etat` ne se retire du porteur tant que l'effet dure (`raisonVerrouEtat`). ZI 47 l.193, ZI 49 l.109 */
+  /** Aucun pion de l'État `etat` ne se retire du porteur tant que l'effet dure (`raisonVerrouEtat`). ZI 47 l.185, ZI 49 l.109 */
   etatRetenu: nommerChamps(z.strictObject({ op: z.literal('etatRetenu'), etat: ref('etat'), durationRounds: formulaSchema.optional() }), { op: { label: "opération" }, etat: { label: "État" }, durationRounds: META_D_ECHEANCE.durationRounds }),
   /** Des pièces de créature du porteur, `enc` unités au plus, restent à jamais à leur état Conservé (`maintenirLesPieces`,
-   *  `engine/items/inventaire.ts`). ZI 46 l.142 */
+   *  `engine/items/inventaire.ts`). ZI 46 l.140 */
   piecesMaintenues: nommerChamps(z.strictObject({ op: z.literal('piecesMaintenues'), enc: z.number().int().positive() }), { op: { label: "opération" }, enc: { label: 'points d’Encombrement', hint: 'Le plus que le porteur garde ainsi, les pièces les plus précieuses d’abord' } }),
   /** Le porteur entre au premier Niveau de la première Carrière de `carrieres` propre à l'édition de la partie
    *  (`entreeDeLEdition`), sans PX, quelles que soient sa Classe et l'achèvement de la sienne ; au Niveau `plusHaut.niveau`
@@ -650,7 +650,7 @@ export const OPS_DES_ETATS_ET_DES_TRAITS = {
     },
   }),
   /** Les effets que l'objet `origine` a posés au porteur finissent tous ensemble, `heures` après l'échéance du premier posé.
-   *  ZI 47 l.203 */
+   *  ZI 47 l.195 */
   prolongerLEffet: nommerChamps(z.strictObject({ op: z.literal('prolongerLEffet'), origine: ref(idDe('trapping', undefined, { nue: true })), heures: formulaSchema }), { op: { label: "opération" }, origine: { label: "objet d’origine", texte: { regime: "technique" } }, heures: { label: "heures ajoutées", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } } }),
   /** Le champ Chance du porteur ne remonte pas au-dessus de `plafond`, jusqu'à l'événement `jusqua`. CRB 070 l.206 ; CRB 065 l.67 */
   regainDeFortune: nommerChamps(z.strictObject({

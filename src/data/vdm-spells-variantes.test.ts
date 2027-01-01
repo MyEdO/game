@@ -22,7 +22,7 @@ import { spellFlowFor } from '../engine/flowCore';
 import { learnableSpells } from '../engine/grimoire';
 import type { Combatant } from '../engine/types';
 import { estObjet } from '../lib/objet.mjs';
-import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { parserSousCatalogue } from './schemas/catalogue/references';
 import { entreeDuCoeurDe } from './schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
@@ -37,14 +37,14 @@ const CARRIERS = (spells as unknown as { id: string; variants?: { when: { rule?:
 
 /** Sorcier de Shyish : Langue (Magick) + Focalisation, de quoi faire un vrai Test d'Incantation. */
 const sorcier = (): Combatant =>
-  (blessuresSurLeProfil({
+  (combattantDeTest({
     id: 'w', label: 'Sorcier', camp: 'groupe', size: 'moyenne', advantage: elanFixe(0),
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 40, 'force-mentale': 40, sociabilite: 30 },
     conditions: [], traits: [], groups: [], weapons: [], movement: 4, wounds: blessuresDeBase(12),
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
-    skills: [{ id: 'focalisation', spec: 'mort', advances: 30 }, { id: 'langue', spec: 'magick', advances: 30 }],
+    skills: [{ id: 'focalisation', characteristic: 'force-mentale', spec: 'mort', advances: 30 }, { id: 'langue', characteristic: 'intelligence', spec: 'magick', advances: 30 }],
     talents: [{ talentId: 'magie-des-arcanes', spec: 'mort', times: 1 }],
-  }) as unknown as Combatant);
+  }));
 
 describe('donnée — 18 Sorts révisés par VDM, gatés par la RÈGLE (jamais par le livre)', () => {
   it('le catalogue porte exactement les 18 variantes curées, toutes sur `magie-vdm-incantation`', () => {

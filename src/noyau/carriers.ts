@@ -142,7 +142,7 @@ function aBordDuNavire(s: Pick<CarrierStateSlice, 'party' | 'possessions' | 'com
   return { occupants, portee };
 }
 
-/** Les occupants du navire de campagne : les héros à bord et les serviteurs qui les suivent, chacun à sa fiche. SWC 03 l.410 */
+/** Les occupants du navire de campagne : les héros à bord et les serviteurs qui les suivent, chacun à sa fiche. SWC 03 l.408 */
 export function occupantsDuNavire(s: Pick<CarrierStateSlice, 'party' | 'possessions'>, cat: Catalogue): Combatant[] {
   const aBord = s.party.filter(heroInParty);
   const proprietaires = new Set(aBord.map((h) => h.id));

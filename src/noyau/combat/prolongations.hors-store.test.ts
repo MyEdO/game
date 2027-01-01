@@ -89,7 +89,7 @@ describe('en combat', () => {
     expect(banc.getState().battle!.log.slice(avant).filter((e) => e.entree.sorte === 'jet')).toHaveLength(1);
   });
 
-  it('ce qu’une op pose pour une durée à elle finit à son heure, le Sort prolongé ou non (LRCC 23 l.497)', () => {
+  it('ce qu’une op pose pour une durée à elle finit à son heure, le Sort prolongé ou non (LRCC 23 l.495)', () => {
     const { lire, finDuRound } = enCombat();
     applyOps(lire('allie'), [{ op: 'effetDurable', effet: 'yeux-pleins-de-cendres', durationRounds: 1 }, { op: 'effetDurable', effet: 'distrait' }], {
       auteurId: 'mage', idNeuf: idsDeTest, caster: lire('mage'), sourceSpellId: SORT.id, sourceSpell: effetDe('mage').spell!, defaultDurationRounds: 1,

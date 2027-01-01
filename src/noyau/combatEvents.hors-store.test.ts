@@ -5,16 +5,16 @@ import { emitCombatEvent } from './combatEvents';
 import { avecLesTables } from './noyau.testkit';
 import type { Combatant } from '../engine/types';
 import { entreeDeNarration } from '../engine/journal';
-import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { texteRedige } from '../hote/journal.testkit';
 import { fixtureText } from '../i18n/fixtureText';
 
 /** Combattant nu (aucun effet de données) — pour vérifier que la diffusion data est INERTE sans donnée. */
-const bare = (): Combatant => (blessuresSurLeProfil({
-  id: 'x', name: 'X', camp: 'ennemis', characteristics: {}, skills: [], talents: [], traits: [],
-  conditions: [], activeEffects: [], liveTraits: [], weapons: [], armour: [],
+const bare = (): Combatant => combattantDeTest({
+  id: 'x', label: 'X', camp: 'ennemis', characteristics: {}, skills: [], talents: [], traits: [],
+  conditions: [], activeEffects: [], liveTraits: [], weapons: [], 
   wounds: blessuresDeBase(10), advantage: elanFixe(0),
-})) as unknown as Combatant;
+});
 
 beforeEach(() => { ouvrirLeBanc(); });
 

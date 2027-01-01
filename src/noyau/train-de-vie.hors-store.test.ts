@@ -1,7 +1,7 @@
 /**
  * Conserver les apparences (règle optionnelle `conserver-les-apparences`) : les vraies dépenses d'un héros tiennent son
  * rang, une semaine sous le seuil s'offre à compléter, une semaine manquée coûte un Point de Standing perçu, une
- * semaine tenue le rend. LDB 08 l.93-101 ; LDB 57 l.36 ; LDB 59 l.11 ; LDB 23 l.15-17 ; EDO 84 l.13-22 ; GMB 33 l.31-33
+ * semaine tenue le rend. LDB 08 l.93-101 ; LDB 58 l.36 ; LDB 59 l.11 ; LDB 23 l.15-17 ; EDO 84 l.13-22 ; GMB 33 l.31-33
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
@@ -79,7 +79,7 @@ describe('conserver les apparences — règle éteinte, comptes tenus (LDB 59 l.
   });
 });
 
-describe('conserver les apparences — la semaine de 8 jours (LDB 57 l.36, EDO 84 l.13-22)', () => {
+describe('conserver les apparences — la semaine de 8 jours (LDB 58 l.36, EDO 84 l.13-22)', () => {
   it('Argent 4, 8 jours, 16 pistoles dépensées au marchand : semaine tenue, aucune offre', () => {
     const b = banc([heros('a', 'argent', 4)]);
     verserEnBourse(b.getState, b.setState, 'a', fromBrass(100 * PISTOLE));
@@ -208,7 +208,7 @@ describe('conserver les apparences — le temps qui passe', () => {
   });
 });
 
-describe('conserver les apparences — qui dépense pour qui (LDB 57 l.30-36)', () => {
+describe('conserver les apparences — qui dépense pour qui (LDB 58 l.30-36)', () => {
   it('auberge payée par un seul héros pour le groupe : chaque héros compte sa part (`partsDuRepos`)', () => {
     const b = banc([heros('a', 'argent', 4), heros('b', 'argent', 4)]);
     b.setState({ scene: emptyScene('scene-test', 10, 10), pendingRest: null });
@@ -242,7 +242,7 @@ describe('conserver les apparences — qui dépense pour qui (LDB 57 l.30-36)', 
   });
 });
 
-describe('conserver les apparences — chaque dépense datée de son jour (LDB 57 l.36 ; MyEdO/game#7129)', () => {
+describe('conserver les apparences — chaque dépense datée de son jour (LDB 58 l.36 ; MyEdO/game#7129)', () => {
   /** `a`, Argent 4, au jour 0 à midi, sa bourse à `jours` jours de son Statut, au repos de 12 nuits payé par sa compagnie. */
   function douzeNuitsPayees(jours: number) {
     const b = banc([heros('a', 'argent', 4)]);

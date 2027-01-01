@@ -46,7 +46,7 @@ import { idDansLaSequence, monoStep, openBand, openChoice, openSequence, sourceA
 import { dieStep } from '../etapesSansTest';
 import { composerLeJet } from '../jetDeGroupe';
 import type { BuiltCascadeStep } from '../stepBrand';
-import type { CascadeStepMeta } from '../pendings/etape';
+import type { CascadeStepMeta } from '../pendings/metaDEtape';
 import { testSkillLabel } from '../../data/schemas/catalogue/libelles';
 import { stakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
 import { designeGaranti } from '../ligneDeJet';
@@ -79,6 +79,7 @@ import type { DesDuTestSocial } from './testDuFlux';
 import { demanderLesVolontaires } from './flux';
 import { makeEffectEnv } from './environnement';
 import { reecrireFlow } from '../../engine/marcheDuFlux';
+import { TEST_DE_PRIERE } from '../../engine/testDeMagie';
 
 /** La ligne du jet que composent les `participants` (`composerLeJet`), le seuil qu'il annoncera (`seuilDuJet`) et la
  *  probabilité (0 à 1) de réussite de son d100 naturel. `undefined` si aucune ligne certaine ne peut être préparée pour ces participants. LDB 12 l.187-200 */
@@ -193,7 +194,7 @@ export function offreAuDecideur(ouvertes: readonly OptionOuverte[], decideur: Co
 }
 
 /** L'index du premier de `heros` qui sait Prier, que vise un Péché sans coupable nommé. LDB 40 l.25 */
-export const premierPriant = (heros: readonly Combatant[], cat: Catalogue): number => Math.max(0, heros.findIndex((h) => hasSkillAdvance(h, { id: 'priere' }, cat)));
+export const premierPriant = (heros: readonly Combatant[], cat: Catalogue): number => Math.max(0, heros.findIndex((h) => hasSkillAdvance(h, { id: TEST_DE_PRIERE.skill.id }, cat)));
 
 /** Ce que joue une étape de choix de Flow : l'effet de l'option prise (`optionPrise`), `undefined` sans clé connue. Un choix
  *  dû (`choixDu`) dont cette option ne se paie plus (`refusDeLaBranche`, jugé sur `decideur` au moment de jouer) se repose

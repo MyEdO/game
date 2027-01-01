@@ -5,7 +5,7 @@
  *   2. `careerTalent: "Béni (Sigmar)"` → `{ id, spec? }` (`refOuSpec('talent')`), la spécialisation
  *      en id de son catalogue.
  *
- * POURQUOI : `src/data/schemas/defs/pregens.ts` adopte la fabrique de référence
+ * POURQUOI : `src/data/schemas/defs/personnages/pregens.ts` adopte la fabrique de référence
  * (`src/data/schemas/grammaire/ref.ts`), qui refine l'id AU PARSE ; la fabrique du pré-tiré
  * (`src/data/pregens.ts › buildPregenHero`) lit des ids.
  *

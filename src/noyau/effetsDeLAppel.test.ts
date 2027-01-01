@@ -85,16 +85,16 @@ const CATALOGUE = catalogueDeTest({
     },
     {
       id: 'cauteriser', type: 'spells', label: 'Trait de feu', famille: 'arcane', domain: { id: 'feu' },
-      ecole: '', subType: null, cn: null, range: null, target: null, duration: null, desc: '', source: SOURCE,
+      cn: null, range: null, target: null, duration: null, desc: '', source: SOURCE,
     },
     {
       id: 'drain', type: 'spells', label: 'Drain', famille: 'mineure', missile: true,
-      ecole: 'Magie mineure', subType: null, cn: 0, range: { kind: 'touch' }, target: { kind: 'count', n: 1 },
+      cn: 0, range: { kind: 'touch' }, target: { kind: 'count', n: 1 },
       duration: { kind: 'instant' }, desc: '', source: SOURCE,
     },
     {
       id: 'benediction-de-bataille', type: 'spells', label: 'Bénédiction', famille: 'beni',
-      ecole: '', subType: null, cn: null, range: null, target: null, duration: null, desc: '', source: SOURCE,
+      cn: null, range: null, target: null, duration: null, desc: '', source: SOURCE,
     },
   ],
   'etats.json': [
@@ -327,12 +327,11 @@ describe('effetsDeLAppel — le rendu de chaque coup, incantation et son de l’
     expect(unSeul({ type: 'emis', evt: 'anim_float', payload: { to: 'b', text: '+2', kind: 'soin' } })).toEqual({ quoi: 'flottant', sur: 'b', case: null, flottant: { genre: 'soin', texte: '+2', couleur: TEINTE_DU_FLOTTANT.soin, critique: false } });
   });
 
-  it('les pas d’un déplacement, un par deux cases, quatre au plus ; le heurt d’un pas refusé, le gong de la victoire, les dés', () => {
+  it('les pas d’un déplacement, un par deux cases, quatre au plus ; le gong de la victoire, les dés', () => {
     const pas = (n: number) => effetsDeLAppel(ETAT, [{ type: 'emis', evt: 'anim_move', payload: { id: 'a', path: Array.from({ length: n }, (_, x) => ({ x, y: 0 })) } }]).slice(-1)[0];
     expect(pas(1)).toMatchObject({ quoi: 'son', son: { id: SONS_DE_LA_PARTIE.pas }, fois: 1, ecartS: 0.22 });
     expect(pas(6)).toMatchObject({ fois: 3 });
     expect(pas(20)).toMatchObject({ fois: 4 });
-    expect(unSeul({ type: 'emis', evt: 'move_blocked', payload: {} })).toMatchObject({ son: { id: SONS_DE_LA_PARTIE.heurt }, fois: 1 });
     expect(unSeul({ type: 'emis', evt: 'battle_over', payload: { issues: { groupe: 'victoire' } } })).toMatchObject({ son: { id: SONS_DE_LA_PARTIE.victoire } });
     expect(effetsDeLAppel(ETAT, [{ type: 'emis', evt: 'battle_over', payload: { issues: { groupe: 'defaite' } } }])).toEqual([]);
     expect(unSeul({ type: 'emis', evt: 'dice_roll', payload: undefined })).toMatchObject({ son: { id: SONS_DE_LA_PARTIE.des } });

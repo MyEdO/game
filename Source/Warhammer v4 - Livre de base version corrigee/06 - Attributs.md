@@ -343,7 +343,7 @@ Quand ils voyagent en terres étrangères, les elfes se présentent en règle g�
 
 # GÉNÉRATEUR DE NOMS ELFIQUES
 
-Si vous rencontrez des difficultés à trouver un nom approprié pour votre Personnage elfe, faites un lancer sur le tableau ci-dessous. Certains elfes n'ont que deux composantes à leur nom, d'autres en ont trois ou plus. Continuez à effectuer des lancers jusqu'à ce que vous ayez quelque chose qui vous plaise ou choisissez-en tout simplement les composantes.
+<span id="page-40-0" data-folio="39"></span>Si vous rencontrez des difficultés à trouver un nom approprié pour votre Personnage elfe, faites un lancer sur le tableau ci-dessous. Certains elfes n'ont que deux composantes à leur nom, d'autres en ont trois ou plus. Continuez à effectuer des lancers jusqu'à ce que vous ayez quelque chose qui vous plaise ou choisissez-en tout simplement les composantes.
 
 | 1d10 | Première Composante | Seconde Composante | Terminaison haut elfe | Terminaison elfe sylvain |
 |------|---------------------|--------------------|-----------------------|--------------------------|
@@ -358,7 +358,7 @@ Si vous rencontrez des difficultés à trouver un nom approprié pour votre Pers
 | 9    | Mor                 | sor                | ric                   | stra                     |
 | 10   | Ullia               | than               | wing                  | wyth                     |
 
-<span id="page-40-0" data-folio="39"></span>au monde naturel tant aimé par les proches parents de la forêt. **Exemples hauts elfes :** Lande de braises, Feu naissant, Cœur d'écume, Cheveux d'or, Bruine d'argent, Présage magique
+au monde naturel tant aimé par les proches parents de la forêt. **Exemples hauts elfes :** Lande de braises, Feu naissant, Cœur d'écume, Cheveux d'or, Bruine d'argent, Présage magique
 
 **Exemples elfes sylvains :** Onde filante, Harceleur d'ombres, Façonneur d'arbre, Gardien du tissage, Bras de saule, Coureur de vent
 
@@ -395,7 +395,7 @@ L'espérance de vie moyenne pour un humain est d'environ 60 ans, 120 pour les ha
 | 15+d10 | 15+10d10 | 30+10d10 | 15+5d10  |
 
 
-### **Couleur des yeux**
+### <span id="page-41-0" data-folio="40"></span>**Couleur des yeux**
 
 Bien que la plupart des races effectuent un seul lancer sur le tableau ci-dessous, les elfes en effectuent deux : leur nature intrinsèquement magique signifie qu'ils ont souvent des yeux de couleurs bigarrées, comme le bleu saphir moucheté d'or, ou un subtil marbré vert mousse et châtaigne.
 
@@ -425,7 +425,7 @@ Les Ambitions à court terme représentent vos objectifs immédiats. Ceux que vo
 
 | TABLEAU DE COULEUR DES YEUX |                   |              |              |              |               |
 |-----------------------------|-------------------|--------------|--------------|--------------|---------------|
-<span id="page-41-0" data-folio="40"></span>| 2d10                        | Humain reiklander | Nain         | Halfling     | Haut elfe    | Elfe sylvain  |
+| 2d10                        | Humain reiklander | Nain         | Halfling     | Haut elfe    | Elfe sylvain  |
 | 2                           | Au choix          | Houille      | Gris clair   | Jais         | Ivoire        |
 | 3                           | Vert              | Plomb        | Gris         | Améthyste    | Anthracite    |
 | 4                           | Bleu pâle         | Acier        | Bleu pâle    | Aigue-marine | Vert lierre   |
@@ -659,7 +659,7 @@ Vos **Ambitions** (voir page 40) sont les buts dans la vie de votre Personnage e
 Les informations concernant votre groupe se trouvent ici : le nom de votre groupe et ses **Ambitions** à court et long terme (voir page 41). C'est également l'endroit où noter le nom de vos compagnons afin de vous rappeler de les utiliser et aider ainsi tout le monde à bien jouer son Personnage.
 
 
-# **Armure**
+# <span id="page-46-0" data-folio="45"></span>**Armure**
 
 Notez votre **Armure** (voir page 299) ici. L'Armure est très utile pour garder votre Personnage en vie, car elle réduit les Dégâts et peut vous éviter un **Dégât Critique** (voir page 159). Notez les détails de votre Armure dans le tableau, ainsi que le total de Points d'Armure (PA) dans chaque emplacement sur le diagramme.
 
@@ -681,7 +681,7 @@ La Richesse de votre Personnage s'exprime en sous de cuivre, pistoles d'argent e
 
 Notez ici vos **Points de Blessure** (voir page 34). Votre score maximum résulte de vos Caractéristiques et Talents. Quand vous êtes blessé en **Combat** (voir page 156), vos Points de Blessure baisseront, alors que **Guérison** (voir page 181) peut les restaurer (mais jamais au-delà de votre maximum). Quand vous gagnez des Augmentations dans vos Caractéristiques et Talents, vos Points de Blessure peuvent, à leur tour, augmenter.
 
-<span id="page-46-0" data-folio="45"></span>#### **Sorts et Prières**
+#### **Sorts et Prières**
 
 Si votre Personnage entame une Carrière religieuse ou magique, vous pouvez avoir accès aux Sorts (voir page 238) ou aux Prières (voir page 217). Cela représente les capacités surnaturelles avec lesquelles votre Personnage fait appel aux Vents de la Magie ou à sa divinité favorite pour obtenir de l'aide en cas de besoin.
 

@@ -119,7 +119,7 @@ interface RollLineBase {
   /** Les Conditions des lignes « Tests » de Talent, jugées sur la partie (`conditionsTenues`) : celui qui monte la ligne
    *  et tient l'état la passe, sans quoi une source à Condition ne se voit qu'au dé. CRB 021 l.340 */
   whenHolds?: JugeDesConditions;
-  /** Le ciel que subit le testeur (`cielSubiPar`) : le monteur en tire les lignes « Météo : … » (`lignesDuCiel`). EDOC 052 l.35 ;
+  /** Le ciel que subit le testeur (`cielSubiPar`) : le monteur en tire les lignes « Météo : … » (`lignesDuCiel`). EDOC 052 l.33 ;
    *  MDG 63 l.26 ; Lustria 83 l.56 */
   ciel?: Ciel;
   /** LIGNE NON TENTABLE (`peutTenter` faux, LDB 09 l.30 ; #2588 Q1) : le refus NOMMÉ du porteur. Le

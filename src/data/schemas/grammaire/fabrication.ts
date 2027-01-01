@@ -25,7 +25,7 @@ const composantSchema = nommerChamps(z.strictObject({
 });
 
 /** L'objet que vise une matière d'ouvrage ou un genre runique : ses Groupes et sa matière, lus par `repondAuFiltreDObjet`
- *  (`catalogue/objets.ts`). ZI 48 l.11-21 ; DPG 33 l.31, DPG 34 l.7 */
+ *  (`catalogue/objets.ts`). ZI 48 l.11-19 ; DPG 33 l.31, DPG 34 l.7 */
 const CHAMPS_DE_L_OBJET_VISE = {
   groupes: refs('weaponGroup', { min: 1 }).optional(),
   matiere: matiereDArmureSchema.optional(),
@@ -34,7 +34,7 @@ const LIBELLES_DE_L_OBJET_VISE = { groupes: { label: 'Groupes de l’objet' }, m
 
 /** Une matière que l'artisan emploie à l'ouvrage : elle se paie en pièces d'une des créatures, une unité par point
  *  d'Encombrement de l'objet à créer, ou d'un exemplaire de l'objet dont elle se tire ; `dr` pèse sur chaque Test de
- *  l'ouvrage. ZI 48 l.11-21, l.55-65, l.101 ; HEPG 09 l.186 */
+ *  l'ouvrage. ZI 48 l.11-19, l.53-63, l.99 ; HEPG 09 l.184 */
 export const matiereDOuvrageSchema = nommerChamps(z.strictObject({
   type: genreDArmeSchema.optional(),
   ...CHAMPS_DE_L_OBJET_VISE,

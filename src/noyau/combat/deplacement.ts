@@ -627,7 +627,7 @@ export function budgetDeCourse(battle: BattleState, active: Combatant, echelle: 
 export function budgetDeCharge(battle: BattleState, active: Combatant, cible: Combatant | null, echelle: Echelle, cat: Catalogue = catalogueDuProcessus()): number {
   const corps = mountOf(battle, active) ?? active;
   const perdus = cible ? passiveMods(cible, cat).reduce((m, { op }) => m + (op.op === 'ralentitLAssaut' ? op.metres : 0), 0) : 0;
-  const aTerre = refusEnVol(battle, active) ? 0 : chargeReach(mouvementDeMarche(battle, active, cat), runMultiplier(corps.traits, cat), echelle, perdus);
+  const aTerre = refusEnVol(battle, active) ? 0 : chargeReach(mouvementDeMarche(battle, active, cat), runMultiplier(corps, cat), echelle, perdus);
   return Math.max(aTerre, casesDansLaPortee(Math.max(0, (mouvementDeVol(corps, cat) ?? 0) - perdus), echelle));
 }
 
@@ -656,7 +656,7 @@ export function displayedReach(get: Get<JeuAvecCatalogue>): Map<string, number> 
  *  compris, à le soutenir ? Jamais pour qui agit encore après sa course (`courseGratuite`), un frénétique ni une doctrine sans `soutien`. Politique maison. Pure. */
 function offertAuBout(input: EnemyTurnInput, to: Pt, chargeDe: (c: Combatant) => number, cat: Catalogue): boolean {
   const { enemy, squad = [], scene } = input, adversaires = adversairesDe(input);
-  const { soutien } = doctrineDe(pickDoctrine(enemy, squad, [...adversaires], cat), cat);
+  const { soutien } = doctrineDe(pickDoctrine(enemy, adversaires, cat), cat);
   if (soutien === undefined || courseGratuite(enemy, cat) || isFrenzied(enemy)) return false;
   const loin = (c: Combatant): number => (c.pos ? distanceEntre(echelleDe(scene), to, c.pos) : Infinity);
   return adversaires.filter((h) => loin(h) <= chargeDe(h)).length > 1 + squad.filter((c) => loin(c) <= soutien).length;
@@ -756,7 +756,7 @@ export function retenuParLaPeur(
     ligne: { test: { ...test, contexte: 'psych', psych: PSY.peur, psychGroups: groupesDesSources({ battle, sources }, craintes.map((s) => s.id), cat) } }, difficulty: test.difficulty,
     contexte: 'psych', // ADE II 34 l.11
     stake: stakeRef('flux', 'approche-test', undefined, cat),
-    meta: { source: { kind: 'psychologie', id: PSY.peur }, sourcePsy: feared.id, ...geste, ...(intent.intentionId ? { intentionId: intent.intentionId } : {}) },
+    meta: { source: { kind: 'psychologie', id: PSY.peur }, ...geste, ...(intent.intentionId ? { intentionId: intent.intentionId } : {}) },
     annulable: {},
   }, cat);
   set({ battle: { ...battle, preview: null } });

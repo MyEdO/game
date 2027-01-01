@@ -13,7 +13,7 @@ import { combatStakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
 
 const SEUIL_CHUTE = -4;
 
-type ChuteDEscalade = Extract<Effect, { type: 'fall' }>;
+type ChuteDEscalade = Pick<Extract<Effect, { type: 'fall' }>, 'metres'> & { to: Pt };
 
 export interface EscaladeEnAttente {
   arrivee: Pt;
@@ -32,7 +32,7 @@ export type ClimbPlan =
  *  de Test que dans ce Tour. LDB 15 l.53-57 · LDB 85 l.160-162 · CRB 032 l.13-15 · #4188 */
 export function planClimb(
   scene: Scene, from: Pt, to: Pt, sesMoyens: boolean,
-  { fallerId, autoSucceed, appuiAdmissible, tour }: { fallerId?: string; autoSucceed?: boolean; appuiAdmissible?: (appui: Pt) => boolean; tour?: { gain: number; gravis: number; retour?: true } },
+  { autoSucceed, appuiAdmissible, tour }: { autoSucceed?: boolean; appuiAdmissible?: (appui: Pt) => boolean; tour?: { gain: number; gravis: number; retour?: true } },
   cat: Catalogue,
 ): ClimbPlan | null {
   const climb = climbEdgeBetween(scene, from, to, cat)?.climb;
@@ -42,7 +42,7 @@ export function planClimb(
   if (autoSucceed) return { kind: 'free', auto: true };
   if (!echelle && surfaceClimbImpossible(!!climb.requiresGrimpeur, sesMoyens)) return { kind: 'impossible' };
 
-  const chute = regle('escalade-chute-sur-echec', cat) ? chuteDEscalade(scene, from, to, tour?.gravis ?? 0, fallerId, appuiAdmissible, cat) : undefined;
+  const chute = regle('escalade-chute-sur-echec', cat) ? appuiSousLaParoi(scene, from, to, tour?.gravis ?? 0, appuiAdmissible, cat) : undefined;
   const duTour = tour && { gain: tour.gain, reste: tour.retour ? tour.gravis : metresDEscalade(scene, from, to) - tour.gravis };
   const stake = chute
     ? combatStakeRef(duTour ? (echelle ? 'echelle-du-tour' : 'escalade-du-tour') : 'escalade-test', { values: { ...duTour, metres: chute.metres } }, cat)
@@ -69,15 +69,6 @@ export function appuiSousLaParoi(
   const hauteur = heightAt(scene, from.x, from.y, from.z ?? 0) + (pied === from ? gravis : -gravis);
   const appui = surfaceDAtterrissage(scene, pied.x, pied.y, hauteur, 'chute', appuiAdmissible, cat);
   return appui.kind === 'surface' ? { to: appui.to, metres: hauteur - appui.hauteur } : undefined;
-}
-
-/** #4188 · LDB 15 l.80-84 */
-function chuteDEscalade(
-  scene: Scene, from: Pt, to: Pt, gravis: number, fallerId: string | undefined,
-  appuiAdmissible: ((appui: Pt) => boolean) | undefined, cat: Catalogue,
-): ChuteDEscalade | undefined {
-  const appui = appuiSousLaParoi(scene, from, to, gravis, appuiAdmissible, cat);
-  return appui && (fallerId ? { type: 'fall', target: 'heros', heroId: fallerId, ...appui } : { type: 'fall', target: 'groupe', ...appui });
 }
 
 /** #4188 · LDB 12 l.111-127 · LDB 18 l.249 · CRB 024 l.43-46 */

@@ -1,7 +1,7 @@
 /**
  * #7465 — à 4 mètres au plus, le maître lié possède les deux Talents du Trait de compagnon de chacun de ses familiers ;
  * un Talent qu'il a acquis lui vaut +1 DR. En combat comme en scène, à l'entrée, à la sortie et au chargement.
- * ADE3 70 l.27 ; ADE3 71 l.15
+ * ADE3 70 l.25 ; ADE3 71 l.15
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';

@@ -137,7 +137,7 @@ describe('#1029/#1040 — le Contre-sort au RAW : moment, verrous, hostilité, N
     freeze(E, heroes[0], { ...CRIT, cast: true }, { missile: false, critChoice: 'ineluctable' });
     expect(attendus()).toEqual([]);
     // Le MÊME choix sans le DR (« si vous obtenez suffisamment de DR ») ne verrouille rien.
-    const SORT: SpellLike = { label: 'Carreau', ecole: 'Sort', famille: 'arcane', cn: 4, duration: null };
+    const SORT: SpellLike = { label: 'Carreau', famille: 'arcane', cn: 4, duration: null };
     freeze(E, heroes[0], { ...CRIT, cast: false }, { missile: false, critChoice: 'ineluctable' });
     expect(isDispellableCast(incantationEnCours(banc.getState())!, SORT, banc.getState().catalogue)).toBe(true);
     // Et SANS choix enregistré, rien n'est « inéluctable » : LDB 46 l.28 — sans choix, l'effet est le

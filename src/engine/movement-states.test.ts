@@ -1,15 +1,16 @@
 import { describe, it, expect } from 'vitest';
 import { effectiveMovement } from './encumbrance';
 import type { Combatant } from './types';
+import { combattantDeTest } from './combattantDeTest.testkit';
 
 function mk(conditions: { id: string; value: number }[] = []): Combatant {
-  return {
+  return combattantDeTest({
     movement: 4,
     characteristics: { force: 30, endurance: 30 } as never,
     conditions,
     items: [],
     talents: [],
-  } as unknown as Combatant;
+  });
 }
 
 describe('effectiveMovement — restrictions de Mouvement par État (LDB 16)', () => {

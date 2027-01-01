@@ -9,8 +9,8 @@ import { planifierLesCritiques } from './deroulementDesCritiques';
 import { coupDeLaPerte } from './effetsDuCoup';
 import { actorIn, inBattleId, porteurParId } from '../monde/combatants';
 import { aSaLocalisation, coupDuProjectile, toucheDuMemeJet } from './lancer';
-import { type AttackResult } from '../../engine/modeDeCombat';
-import { blessuresApresAbsorption, causeDuCoupCritique, jugerLaLocalisation, toucheAvecPrise } from '../../engine/combat';
+import { type AttackResult, naitreLaTouche } from '../../engine/modeDeCombat';
+import { blessuresApresAbsorption, jugerLaLocalisation } from '../../engine/combat';
 import { coupApplique, rateSurLocalisationAbsente, toucheNonIgnoree } from '../../engine/toucheResolue';
 import type { SauvegardeSuite } from '../pendings/coup';
 import { garanti } from '../../lib/garanti';
@@ -94,11 +94,7 @@ export function encaisserLaToucheSansJet(get: Get, set: SetFn, recu: ToucheSansJ
     recues = blessuresApresAbsorption(coup.res.woundsLost ?? 0, coup.res);
     loseWounds(cible, recues, coup.attackerId, lignes, null, cat, undefined, coup.source, typesDeLArme(coup.weapon, cat)); // LDB 62 l.252
   } else {
-    // AA 45 l.5, l.11 ; LDB 18 l.53, l.55
-    const aRelocaliser = coup.mode === 'melee' && !decides?.length && coup.res.critLocation === undefined
-      && relanceLaLocalisation(cible, { coupCritique: causeDuCoupCritique(coup.res), prise: toucheAvecPrise(coup.res), current: cible.wounds.current }, undefined, cat);
-    const sansJet: ToucheSansJet = aRelocaliser && coup.mode === 'melee' ? { ...coup, res: { ...coup.res, critLocation: 'aTirer' as const } } : coup;
-    const planifie = planifierLesCritiques(get, set, { attacker: auteur, target: cible, coup: { mode: 'sansJet', sansJet }, decides: decides ?? [] });
+    const planifie = planifierLesCritiques(get, set, { attacker: auteur, target: cible, coup: { mode: 'sansJet', sansJet: coup }, decides: decides ?? [] });
     if (!planifie) {
       if (lignes.length) journaliser(get, set, lignes, 'information', { actorId: coup.attackerId ?? cible.id, targetId: cible.id });
       return null;
@@ -110,8 +106,8 @@ export function encaisserLaToucheSansJet(get: Get, set: SetFn, recu: ToucheSansJ
       if (!groupAdvantage(cat)) lignes.push(...perdreToutLElan(cible, 'degats', cat).map((e) => e.entree)); // LDB 14 l.217 ; CRB 037 l.17
     }
     encaisserLeCoup({
-      get, set, auteur, cible, coup: { mode: 'sansJet', sansJet }, compte: planifie.compte, plan: planifie.plan, log: lignes, roll: touche.roll, arme: touche.arme, avantLeCoup,
-      ctx: { ...(coup.attackerId !== null ? { attackerId: coup.attackerId } : {}), ...(auteur ? { attackerKind: auteur.camp } : {}), weapon: touche.libelle, coup: sansJet },
+      get, set, auteur, cible, coup: { mode: 'sansJet', sansJet: coup }, compte: planifie.compte, plan: planifie.plan, log: lignes, roll: touche.roll, arme: touche.arme, avantLeCoup,
+      ctx: { ...(coup.attackerId !== null ? { attackerId: coup.attackerId } : {}), ...(auteur ? { attackerKind: auteur.camp } : {}), weapon: touche.libelle, coup },
     });
     if (recues > 0) checkFocusInterruption(get, set, cible); // LDB 46 l.147 ; CRB 070 l.65
   }
@@ -131,13 +127,13 @@ export function porterUneTouche(
 ): number {
   const avant = cible.wounds.current;
   const frappeur = auteur === null ? undefined : porteurParId(get(), auteur);
-  const res: AttackResult = {
-    hit: true, attackerRoll: jet.roll, netSL: 0, critical: false, location: lieu, damage: degats, woundsLost: blessures,
+  const res = naitreLaTouche({
+    attackerRoll: jet.roll, netSL: 0, critical: false, location: lieu, damage: degats, woundsLost: blessures,
     ...(jet.defautsIgnores ? { defautsIgnores: jet.defautsIgnores } : {}), ...(jet.tirDeFace ? { tirDeFace: true as const } : {}),
     ...(dejaJugee ? { sauvegarde: { sauve: false }, destin: { nie: false } } : {}),
     ...(blessures > 0 ? {} : { sansPrise: 'sans-degats' as const }), advantageTo: null, defenderDefeated: false,
     issue: { genre: 'touche', attaquant: frappeur ? nomDe(frappeur) : dataLabel(arme.label), cible: nomDe(cible), forme: cible.bodyShape, mitigation: { pa: 'touches', be: 'deduit' } },
-  };
+  }, relanceLaLocalisation(cible, { coupCritique: null, prise: blessures > 0, current: cible.wounds.current }, undefined, get().catalogue) ? 'aTirer' : 'gardee');
   const coup: ToucheSansJet = {
     mode: 'melee', weapon: arme, res, attackerId: auteur, targetId: cible.id,
     ...(source ? { source } : {}), ...(onHit ? { onHit: { jet, ...onHit } } : {}),

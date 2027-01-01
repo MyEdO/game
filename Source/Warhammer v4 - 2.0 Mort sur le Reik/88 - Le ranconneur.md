@@ -46,7 +46,7 @@ Luigi ne va nulle part sans ses deux « petits » cousins, Carlo et Furio. Ces d
 
 **Talents :** Combat déloyal 2, Combat instinctif, Criminel, Frappe assommante, Menaçant 2
 
-**Traits :** Animosité (contre tous ceux qui se dressent sur son chemin), Arme (Dague) +6, Arme (Gourdin) +8, Armure ( Justaucorps de cuir) 1, Belliqueux, Grand
+**Traits :** Animosité (contre tous ceux qui se dressent sur son chemin), Arme (Dague) +6, Arme (Gourdin) +8, Armure (Justaucorps de cuir) 1, Belliqueux, Grand
 
 **Possessions :** gourdin, dague, veste de cuir
 

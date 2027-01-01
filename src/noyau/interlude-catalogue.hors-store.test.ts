@@ -14,7 +14,7 @@ import { bourseBrass, withBourseMoney } from '../engine/bourse';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { deDeLaPartie, desEnSuite } from '../engine/dice.testkit';
 import { poserBattleRng } from './battleRng';
-import { draineCascade } from './cascade.testkit';
+import { avanceJusquAuGenre, draineCascade } from './cascade.testkit';
 import { ACTIVITIES } from '../data';
 import { learnableSpells } from '../engine/grimoire';
 import { spells } from '../data';
@@ -36,6 +36,7 @@ import { avecLaPosition } from './compagnies';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import type { EntreeDuJournal } from '../engine/journal';
 import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
+import { TEST_DE_SCENE } from './effets/testDuFlux';
 import { idDuTest, testAvec, testOuvert } from './testDeScene.testkit';
 import { poserLInventaire } from '../engine/items/pose';
 import { etatInitialDuJeu } from './etatInitial';
@@ -108,7 +109,10 @@ describe('Catalogue — aucune Activité d’interlude n’est muette', () => {
     if (verdict == null && def.flow) {
       expect(s.interlude!.perHero[heroId].left, 'l’entrée d’offre prise dépense son temps').toBe(left - coutDeLActivite(s, heroId, def));
       if (testConfie(def.flow)?.test.secret) expect([testOuvert(s), s.journal.some((e) => e.sorte === 'jetCache')], 'le Test secret se tire sans fenêtre').toEqual([null, true]);
-      else if (activityRolls(def)) expect(testOuvert(s)?.porteur, 'les verdicts ouvrent, le Flow pose son Test, porté par le héros').toMatchObject({ heroId, activite: def.id });
+      else if (activityRolls(def)) {
+        avanceJusquAuGenre(banc.getState, TEST_DE_SCENE);
+        expect(testOuvert(banc.getState())?.porteur, 'les verdicts ouvrent, le Flow pose son Test, porté par le héros').toMatchObject({ heroId, activite: def.id });
+      }
     } else if (verdict == null) {
       expect(s.interlude!.perHero[heroId].left, 'ouvrir ne consomme rien').toBe(left);
       expect(activiteOuverte(s)?.activityId, 'les verdicts ouvrent, le geste ouvre').toBe(def.id);
@@ -156,7 +160,7 @@ describe('Catalogue — cible absente ou hors de sa liste', () => {
   });
 
   it('Recherche universitaire sur un sort hors de la liste : refusé et dit', () => {
-    const feu = spells.filter((sp) => sp.famille === 'arcane' && sp.subType === 'Feu').map((sp) => sp.id);
+    const feu = spells.filter((sp) => sp.domain?.id === 'feu').map((sp) => sp.id);
     const { banc, heroId } = auLieu({ magie: { talent: 'magie-des-arcanes', spec: 'feu', sorts: feu.slice(0, 4) }, competences: [RECHERCHE] });
     expect(learnableSpells(heros(banc, heroId)).some((x) => x.cost > 0), 'témoin : un sort payant est à mémoriser').toBe(true);
     expect(refuse(banc, () => pratiquer(banc.getState, heroId, 'recherche-universitaire', { spellId: 'sort-inexistant' }))).toEqual({ journal: [], refus: { motif: 'choixFerme' } });

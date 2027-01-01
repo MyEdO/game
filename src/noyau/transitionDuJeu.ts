@@ -164,7 +164,7 @@ const memesEntrees = (prev: EtatObserve, s: EtatObserve, cles: readonly (keyof E
   cles.every((k) => (k === 'tourDeCampagne' ? s.tourDeCampagne?.trajets === prev.tourDeCampagne?.trajets : s[k] === prev[k]));
 
 /**
- * LA MAGIE D'UN OBJET SUIT LE LIEU, L'HEURE ET SON PORTEUR (ADE II 21 l.159-172, l.291), L'ÉTAT D'UNE PIÈCE RÉCOLTÉE SON ÂGE (ZI 46 l.123-133), LA CHANCE LE PORT (DPG 34 l.207) : une écriture qui change l'heure,
+ * LA MAGIE D'UN OBJET SUIT LE LIEU, L'HEURE ET SON PORTEUR (ADE II 21 l.159-172, l.291), L'ÉTAT D'UNE PIÈCE RÉCOLTÉE SON ÂGE (ZI 46 l.121-131), LA CHANCE LE PORT (DPG 34 l.207) : une écriture qui change l'heure,
  * la scène, le combat ou le voyage juge les objets de tout combattant de l'état ; une autre, ceux des champs qu'elle a
  * remplacés. Objet reçu, équipé, identifié ou enchanté, Péché, repos, rechargement : aucun écrivain n'a à le dire. Le
  * jugement (`synchroniserLaMagieDesObjets`, `synchroniserLesPiecesRecoltees`, `synchroniserLaChanceDesObjets`) écrit EN PLACE, comme les auras : un flux qui tient un combattant le garde ;
@@ -236,7 +236,7 @@ function runesSuivies(prev: EtatDeJeu, s: EtatDeJeu & Partial<CatalogueDeLaParti
 
 /**
  * LE PASSIF PROJETÉ SUIT SON PORTEUR : toute écriture qui remplace une de ses entrées (`ENTREES_DES_PASSIFS`) reprojette
- * les auras (`aurasDuCombat` ; LDB 85 l.262 ; LRCC 23 l.411 ; DPG 34 l.265) sur la position, les États et les effets qu'elle rend, sans s'accrocher à aucun écrivain
+ * les auras (`aurasDuCombat` ; LDB 85 l.262 ; LRCC 23 l.409 ; DPG 34 l.265) sur la position, les États et les effets qu'elle rend, sans s'accrocher à aucun écrivain
  * (déplacement, lancer, dissipation, fin de Round), et les passifs des rôles à bord (`passifsDesRolesABord` ; MDG 74 l.56-71),
  * du voyage (`passifsDuVoyage` ; LSS 35 l.55), des jauges de campagne de sa compagnie (`passifsDeLaCampagne` ; EER 007 l.226-240), du porteur de la seule lumière (`passifsDuSeulPorteur` ; LSS 38 l.76), des
  * passages (`passifsDesPassages` ; LSS 38 l.13-27), du facteur environnemental d'une bataille de masse (`passifsDeLAlea` ; ADE II 29 l.202-213), des phénomènes arcaniques du lieu (`passifsDesPhenomenes` ; VDM 87 l.75), de la coque qui porte (`passifsDesCoques` ; DPG 29 l.66) et des avantages d'une Entreprise (`passifsDesAvantages` ; ADE3 10 à 19). Les `passifsProjetes` se posent EN PLACE sur le combattant : un flux qui tient
@@ -245,11 +245,11 @@ function runesSuivies(prev: EtatDeJeu, s: EtatDeJeu & Partial<CatalogueDeLaParti
  * l'observation ne rend rien (réentrance structurelle).
  * Chaque héros placé hors de la file, ou reporté d'elle (`apresLeReport`), reçoit l'aura de ses bêtes liées qui sont avec
  * lui (`avec-son-proprietaire`, comme `compagnonsDuHeros`), ceux du groupe, à sa case hors combat, celles qu'ils émettent et celles des objets au sol, et l'aide des employés de son Entreprise
- * (`passifsDuPersonnel`). ADE3 70 l.27 ; ADE3 71 l.15 ; ADE3 11 l.21
+ * (`passifsDuPersonnel`). ADE3 70 l.25 ; ADE3 71 l.15 ; ADE3 11 l.21
  * Un `tantQue` se juge là où se tient qui le reçoit : reçu d'autrui et tenu, il se projette déplié ; du porteur lui-même et tenu, il se
  * projette tel quel, et `passifsSousCondition` en sert les passifs ; ceux d'une zone (`passifsDesZones`) aussi, sous un `tantQue` toujours tenu. Les Traits prêtés suivent (`synchroniserLesTraitsConferes`), et en combat les États dérivés (`syncDerivedConditions`).
  * La bête d'un héros placé, hors de la file, et la fiche gardée d'un PNJ (`CHAMPS_DES_PNJ`) reçoivent les leurs de même.
- * LRCC 23 l.429 ; LDB 48 l.593-601 ; VDM 51 l.21-34
+ * LRCC 23 l.427 ; LDB 48 l.593-601 ; VDM 51 l.21-34
  */
 function passifsProjetesSuivis(prev: EtatObserve & Partial<CatalogueDeLaPartie>, s: EtatObserve & Partial<CatalogueDeLaPartie>): Partial<EtatDeJeu> {
   const memeCatalogue = catalogueDu(s) === catalogueDu(prev);

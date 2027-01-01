@@ -1,6 +1,6 @@
 /**
  * Unité du prix de base d'une cargaison, par voie (#3646) : l'offre de l'étal, générée par le geste qui ouvre la
- * halle ou le port, se devise en CO par point d'Enc. MSRC 40 l.89 ; MDG 81 l.128.
+ * halle ou le port, se devise en CO par point d'Enc. MSRC 40 l.87 ; MDG 81 l.128.
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
@@ -84,7 +84,7 @@ function marcheDeRecolte(voie: 'terre' | 'mer', regionConnue: boolean) {
 }
 
 describe('#3646 — unité du prix de base d’une cargaison, par voie', () => {
-  it('terre : un lot complet de 10 Enc d’un bien à P CO au livre coûte P CO avant Marchandage (MSRC 40 l.89)', () => {
+  it('terre : un lot complet de 10 Enc d’un bien à P CO au livre coûte P CO avant Marchandage (MSRC 40 l.87)', () => {
     const p = partie({
       id: 'm', label: 'Reikland', routes: [],
       places: [{ id: lieuDeTest('A'), label: 'Grünburg', pos: { x: 0, y: 0 }, scene: { id: 'lieu-a' }, taille: 4, richesse: 4, market: { produits: ['metal', 'vivres', 'laine-terre'] } }],

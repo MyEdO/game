@@ -32,7 +32,7 @@ const PAR_PORTEUR = {
 };
 const CARDINAL = 473;
 
-/** Sous-liste `ammunition` du catalogue des objets (discriminant `categorie`, `defs/trappings.ts`). */
+/** Sous-liste `ammunition` du catalogue des objets (discriminant `categorie`, `src/data/schemas/defs/objets/trappings.ts`). */
 const munitions = new Set(
   JSON.parse(fs.readFileSync(path.join(ROOT, TRAPPINGS), 'utf8'))
     .filter((t) => t.categorie === 'ammunition')

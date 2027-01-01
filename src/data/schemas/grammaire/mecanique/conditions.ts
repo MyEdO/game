@@ -3,14 +3,16 @@ import { libelleDeValeur, nommerChamps, nommerNoeud, metaDesChamps, variante } f
 import { z } from 'zod';
 import { tableTotale } from '../../../../lib/tableTotale';
 import {
+  campSchema,
   effetDurableSchema,
   ouvrageSchema,
   environnementDeSceneSchema,
   attackKindSchema,
   enumNomme,
-  factureSchema,
+  natureSchema,
   palierDuJetSchema,
-  campSchema,
+  factureSchema,
+  faitDeBatailleSchema,
 } from '../valeurs/enums';
 import { echelonDeStatutSchema, favorLevelSchema, statutSchema } from '../valeurs/recolte';
 import { objetDonneSchema } from '../valeurs/objets';
@@ -116,7 +118,7 @@ export const relationOrCampSchema = enumNomme({
 
 /** Donnée FIXE d'un acteur, comparable par la Condition `compare` (`ActorField`, `engine/flowCore`).
  *  UNE instance pour les deux côtés de la comparaison (sujet et valeur). */
-export const actorFieldSchema = enumNomme({ woundsCurrent: 'PB courants', woundsMax: 'PB max', altitude: 'Hauteur au-dessus du sol (m)', size: 'Taille', cranDeTaille: 'Cran de Taille', advantage: 'Avantage', blessuresRecues: 'Blessures reçues de la touche', armureDuCorps: 'Armure portée au corps', armureDeLaTete: 'Armure portée à la tête', armureTouchee: 'Armure portée à la Localisation touchée', armureDeLObjet: 'Armure de l’objet d’où vient l’effet, à la Localisation touchée', armureDeMetal: 'Armure de métal portée', enCourse: 'En train de courir', meilleureArme: 'Dégâts de la meilleure arme', armesAPoudre: 'Armes à poudre portées', piecesEnEtat: 'Pièces en état', allonge: 'Allonge de l’arme de mêlée : 0 Personnelle, 3 Moyenne, 4 Longue, 6 Considérable', joursSansManger: 'Jours sans manger', initiativeDeCombat: 'Initiative de combat', age: 'Âge', blessuresCritiques: 'Blessures critiques portées', destin: 'Points de Destin', mouvement: 'Mouvement', altitudeEnPieds: 'Altitude en pieds, négative sous la surface', mats: 'Mâts du navire', excesDeProfondeur: 'Pieds sous la profondeur sûre', chance: 'Points de Chance', focalisation: 'DR de Focalisation en cours', minutesDepuisCorruption: 'Minutes depuis son dernier gain de Corruption', heuresDepuisLaMort: 'Heures depuis sa mort', corruption: 'Points de Corruption', peche: 'Points de Péché', echelonDeStatut: 'Échelon de Statut : 0 Bronze, 1 Argent, 2 Or' });
+export const actorFieldSchema = enumNomme({ woundsCurrent: 'PB courants', woundsMax: 'PB max', altitude: 'Hauteur au-dessus du sol (m)', size: 'Taille', cranDeTaille: 'Cran de Taille', advantage: 'Avantage', blessuresRecues: 'Blessures reçues de la touche', armureDuCorps: 'Armure portée au corps', armureDeLaTete: 'Armure portée à la tête', armureTouchee: 'Armure portée à la Localisation touchée', armureDeLObjet: 'Armure de l’objet d’où vient l’effet, à la Localisation touchée', armureDeMetal: 'Armure de métal portée', enCourse: 'En train de courir', meilleureArme: 'Dégâts de la meilleure arme', armesAPoudre: 'Armes à poudre portées', armesADistance: 'Armes à distance portées', sortsConnus: 'Sorts connus', piecesEnEtat: 'Pièces en état', allonge: 'Allonge de l’arme de mêlée : 0 Personnelle, 3 Moyenne, 4 Longue, 6 Considérable', joursSansManger: 'Jours sans manger', initiativeDeCombat: 'Initiative de combat', age: 'Âge', blessuresCritiques: 'Blessures critiques portées', destin: 'Points de Destin', mouvement: 'Mouvement', altitudeEnPieds: 'Altitude en pieds, négative sous la surface', mats: 'Mâts du navire', excesDeProfondeur: 'Pieds sous la profondeur sûre', chance: 'Points de Chance', focalisation: 'DR de Focalisation en cours', minutesDepuisCorruption: 'Minutes depuis son dernier gain de Corruption', heuresDepuisLaMort: 'Heures depuis sa mort', corruption: 'Points de Corruption', peche: 'Points de Péché', echelonDeStatut: 'Échelon de Statut : 0 Bronze, 1 Argent, 2 Or' });
 
 /** QUANTIFICATEUR sur le groupe des héros (`partyDead`/`skill`/`career`/`species`/`status`) — déclaré
  *  au module : sous le `lazy` de `conditionSchema`, ses cinq sites rendaient 1 475 nœuds jumeaux. */
@@ -313,6 +315,15 @@ export const conditionAllieAuContactSchema = marquerProduit(nommerChamps(z.stric
 }), { kind: { label: 'type' }, tel: { label: 'tel que' } }, { typeNomme: 'ConditionAllieAuContact' }), 'conditionDe', 'condition.allieAuContact');
 export type ConditionAllieAuContact = Extract<Condition, { kind: 'allieAuContact' }>;
 
+/** Condition réservée `unAdversaire` : un adversaire du porteur vérifie `tel`, évaluée avec cet adversaire pour `target`. Seul
+ *  le choix d'une doctrine de l'IA l'admet. MyEdO/game#5607 */
+export const conditionUnAdversaireSchema = marquerProduit(nommerChamps(z.strictObject({
+  kind: z.literal('unAdversaire'),
+  // Le renvoi récursif de l'algèbre, comme `allieAuContact`.
+  tel: z.lazy((): z.ZodType => conditionSchema) as unknown as z.ZodType<LienRecursif>,
+}), { kind: { label: 'type' }, tel: { label: 'tel que' } }, { typeNomme: 'ConditionUnAdversaire' }), 'conditionDe', 'condition.unAdversaire');
+export type ConditionUnAdversaire = Extract<Condition, { kind: 'unAdversaire' }>;
+
 /** Un créneau de la journée : depuis une heure, jusqu'à une autre, chacune facultative, et les mois où il court
  *  (`dansLeCreneau`, `engine/clock.ts`). */
 export const creneauHoraireSchema = () => marquerProduit(nommerChamps(z.strictObject({
@@ -409,6 +420,10 @@ function branchesDeCondition<R>(renvoi: z.ZodType<R>, admises: readonly Conditio
     variante('Maladresse du Test', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('maladresse') }), { kind: { label: "type"  } }), 'conditionDe', 'condition.maladresse')),
     // VDM 49 l.29
     variante('Le Test est un double', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('double') }), { kind: { label: "type" } }), 'conditionDe', 'condition.double')),
+    // Lustria 85 l.29, l.33
+    variante('Le dé du Test', reservee('deDuTest', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('deDuTest'), value: z.number().int().min(1).max(100) }), { kind: { label: "type" }, value: { label: "résultat du d100" } }), 'conditionDe', 'condition.deDuTest'))),
+    // ADE II 29 l.99, l.108, l.116
+    variante('Fait de la Scène de bataille', reservee('faitDeBataille', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('faitDeBataille'), fait: faitDeBatailleSchema }), { kind: { label: "type" }, fait: { label: "fait" } }), 'conditionDe', 'condition.faitDeBataille'))),
     variante('Incantation Critique', reservee('incantationCritique', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('incantationCritique') }), { kind: { label: "type"  } }), 'conditionDe', 'condition.incantationCritique'))),
     // ADE3 64 l.21
     variante('Cibles atteintes par le Sort', reservee('touches', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('touches'), op: compareOpSchema, value: z.number().int().min(0) }), { kind: { label: "type" }, op: { label: "opération" }, value: { label: "valeur" } }), 'conditionDe', 'condition.touches'))),
@@ -462,7 +477,7 @@ function branchesDeCondition<R>(renvoi: z.ZodType<R>, admises: readonly Conditio
     // ADE II 21 l.161
     variante('Objet identifié par un porteur qui parle', reservee('objetIdentifie', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('objetIdentifie') }), { kind: { label: "type" } }), 'conditionDe', 'condition.objetIdentifie'))),
     variante('Exigences d’un dieu respectées', reservee('respectDesExigences', conditionRespectDesExigencesSchema)),
-    // EDOC 052 l.5, l.45
+    // EDOC 052 l.5, l.43
     variante('Étape de voyage en saison froide', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('etapeEnSaisonFroide') }), { kind: { label: "type"  } }), 'conditionDe', 'condition.etapeEnSaisonFroide')),
     // Lustria 83 l.60, l.72 ; LSS 36 l.21
     variante('Issue d’une Activité de l’Étape', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('issueDEtape'), issue: stageOutcomeSchema }), { kind: { label: "type" }, issue: { label: "issue obtenue" } }), 'conditionDe', 'condition.issueDEtape')),
@@ -474,6 +489,7 @@ function branchesDeCondition<R>(renvoi: z.ZodType<R>, admises: readonly Conditio
     // Définie par la règle `legitime-defense`. LDB 14 l.100 ; LDB 40 l.25-31
     variante('En légitime défense', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('legitimeDefense') }), { kind: { label: "type"  } }), 'conditionDe', 'condition.legitimeDefense')),
     variante('Allié au contact', reservee('allieAuContact', conditionAllieAuContactSchema)),
+    variante('Un adversaire', reservee('unAdversaire', conditionUnAdversaireSchema)),
     variante('Test d’une action', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('testDAction'), action: ref('action') }), { kind: { label: "type" }, action: { label: "action" } }), 'conditionDe', 'condition.testDAction')),
     // `gibier` : la bête visée, `null` au petit gibier ; `milieux` : ceux du site du Test. LDB 10 l.860, l.911 ; DSLF 118 l.17 ; DSLF 121 l.13-15
     variante('Test d’une Activité', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('testDActivite'), activite: ref('activity').optional(), gibier: ref('trapping').nullable().optional(), milieux: refs('milieu', { min: 1 }).optional(), /** DSLF 116 l.13 */ jumelee: z.literal(true).optional() }).refine((c) => (c.activite === undefined) === !!c.jumelee && (!c.jumelee || (c.gibier === undefined && c.milieux === undefined)), { path: ['activite'], message: 'Condition « testDActivite » : l’Activité nommée, ou toute Activité menée de front avec une autre (`jumelee`), l’une des deux.' }), { kind: { label: "type" }, activite: { label: "Activité" }, gibier: { label: "gibier visé" }, milieux: { label: "terrain, l’un d’eux", texte: { regime: "technique" } }, jumelee: { label: "menée de front avec une autre" } }), 'conditionDe', 'condition.testDActivite')),
@@ -502,6 +518,8 @@ function branchesDeCondition<R>(renvoi: z.ZodType<R>, admises: readonly Conditio
     variante('Est un personnage joueur', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('personnageJoueur'), who: actorRefSchema }), { kind: { label: "type" }, who: { label: "acteur" } }), 'conditionDe', 'condition.personnageJoueur')),
     // CRB 115 l.136, l.308 ; LDB 85 l.179
     variante('Immunisé à la Psychologie', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('immunitePsychologique'), who: actorRefSchema }), { kind: { label: "type" }, who: { label: "acteur" } }), 'conditionDe', 'condition.immunitePsychologique')),
+    // LDB 85 l.53-59, l.106, l.142, l.329-335
+    variante('Est d’une nature', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('nature'), who: actorRefSchema, est: natureSchema }), { kind: { label: "type" }, who: { label: "acteur" }, est: { label: "nature" } }), 'conditionDe', 'condition.nature')),
     // LDB 48 l.391
     variante('Est profane', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('profane'), who: actorRefSchema }), { kind: { label: "type" }, who: { label: "acteur" } }), 'conditionDe', 'condition.profane')),
     variante('L’interlocuteur est de l’un des Groupes, ou celui que le Sort vise', reservee('interlocuteur', marquerProduit(nommerChamps(z.strictObject({

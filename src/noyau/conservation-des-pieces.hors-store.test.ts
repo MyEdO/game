@@ -1,6 +1,6 @@
 /**
  * L'état d'une pièce de créature (MyEdO/game#738) : il court de sa récolte, module son prix, dit ce qu'on en prépare et
- * combien de temps la préparation se garde ; le geste qui la conserve. ZI 46 l.123-140, ZI 47 l.15-33
+ * combien de temps la préparation se garde ; le geste qui la conserve. ZI 46 l.121-138, ZI 47 l.15-33
  */
 import { describe, expect, it } from 'vitest';
 import { bourseOf, withBourseMoney } from '../engine/bourse';
@@ -42,7 +42,7 @@ const bancDe = (h: Combatant): Banc => ouvrirLeBanc({ graine: 738, desFixes: fal
 const piece = (banc: Banc): ItemInstance => piecesDe(banc.getState, 'A')[0];
 const passer = (banc: Banc, jours: number) => banc.setState((s) => ({ gameTime: s.gameTime + jours * MINUTES_PER_DAY }));
 
-describe('le degré de conservation court avec l’horloge (ZI 46 l.121-132)', () => {
+describe('le degré de conservation court avec l’horloge (ZI 46 l.119-130)', () => {
   /** L'état et le prix, en part du prix d'une pièce conservée, de `creature` après chaque âge de `jours`. */
   function suivre(creature: string, conservee: boolean, jours: readonly number[]) {
     const banc = bancDe(chasseur());
@@ -58,7 +58,7 @@ describe('le degré de conservation court avec l’horloge (ZI 46 l.121-132)', (
   it('conservée : Faisandée à 6 jours, Pourrie à 9, sans valeur à 12', () => {
     expect(suivre('chimere', true, [0, 5.9, 6, 9, 12])).toEqual([['conserve', 1], ['conserve', 1], ['faisande', 0.5], ['pourri', 0.125], ['perdu', 0]]);
   });
-  it('pourrie, une pièce Rare ne vaut plus rien (ZI 46 l.135)', () => {
+  it('pourrie, une pièce Rare ne vaut plus rien (ZI 46 l.133)', () => {
     expect(suivre('griffon', false, [5])).toEqual([['pourri', 0]]);
   });
   it('son nom dit son état, et la sauvegarde garde sa date', () => {
@@ -73,7 +73,7 @@ describe('le degré de conservation court avec l’horloge (ZI 46 l.121-132)', (
   });
 });
 
-describe('conserver des pièces fraîches (ZI 46 l.128-130)', () => {
+describe('conserver des pièces fraîches (ZI 46 l.126-128)', () => {
   const ALCOOL = 'spiritueux-pinte';
   /** Le dépeçage de `creature` avec dix pintes de spiritueux, le Test de conservation posé réussi ou raté, ou décliné. */
   function conserver(issue: 'reussi' | 'rate' | 'non') {
@@ -193,7 +193,7 @@ describe('une pièce fraîche se prend telle quelle (ZI 47 l.28-31)', () => {
   });
 });
 
-describe('le sort Conservation (ZI 46 l.142 ; LDB 47 l.89-97)', () => {
+describe('le sort Conservation (ZI 46 l.140 ; LDB 47 l.89-97)', () => {
   /** Les lots de la cible après `lancers` incantations réussies : [uid d'origine ou neuf, unités, maintenue]. */
   function lancer(items: ItemInstance[], lancers = 1) {
     const [mage] = groupeDeScenario(idsDeTest, 'sorcier');

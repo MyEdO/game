@@ -111,7 +111,7 @@ describe('l’arrivée à La Diligence (EDO 09 l.7-21)', () => {
   });
 });
 
-describe('l’Impératrice Écarlate (EDO 09 l.123-163)', () => {
+describe('l’Impératrice Écarlate (EDO 09 l.121-161)', () => {
   beforeEach(() => aTable());
 
   it('Phillipe perd exprès deux mains ; la troisième se gagne au Pari, et l’on peut s’arrêter là', () => {

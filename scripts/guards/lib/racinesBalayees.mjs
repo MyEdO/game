@@ -41,7 +41,7 @@ import {
   VALEUR_INDEFINIE,
   VALEUR_NULLE,
 } from './racines/chemins.mjs'
-import { COUPE, DOSSIER_GIT, GLOBS, PORTES_GIT, PROFONDEUR_D_APPELS, REENTREES } from './racines/expressions.mjs'
+import { COUPE, DOSSIER_GIT, GLOBS, MODULES_DE_TEST, PORTES_GIT, PROFONDEUR_D_APPELS, REENTREES } from './racines/expressions.mjs'
 
 /** Préfiltre des consommateurs de la primitive de rendu. La liaison au contrat se vérifie dans le noyau. */
 export const APPEL_D_ACQUISITION = /\brendreCible\b/
@@ -670,6 +670,7 @@ export function construireEvaluateur({ lecture: lectureDe, cible: cibleDe, peutL
             if (mode !== 'fichier' || site.lecture === 'fichier' || site.lecture === 'dossierPropre') sommet.oui = true
             continue
           }
+          if (site.cible.k === 'importe' && MODULES_DE_TEST.has(site.cible.spec)) continue
           const cibles = valeurs(site.cible, { f: sommet.fn.f, env: null })
           if ((mode === 'lecture' || mode === 'opaque') && site.cible.k !== 'param' && (!cibles.length || cibles.some((c) => !('fn' in c))))
             sommet.oui = true
@@ -816,12 +817,14 @@ export function construireEvaluateur({ lecture: lectureDe, cible: cibleDe, peutL
       ? [portee.opaque] : []
     if (appelDeParametre && !cibles.some((c) => 'lambda' in c || (portee && 'fn' in c))) return opaques
     const relaisNomme = (fn) => estRelais(fn) || (portee && atteintLecture(fn, 'parametre'))
-    if (!cibles.some((c) => 'lambda' in c || 'relais' in c || ('fn' in c && relaisNomme(c.fn))) &&
-      !site.args.some((a) => ['lambda', 'param', 'paramLambda'].includes(a.k) || (portee && ['fn', 'importe'].includes(a.k)))) return opaques
-    const args = site.args.map((a) => argumentDe(a, ctx))
-    const callbackLecteur = args.flat().some((c) => 'lambda' in c
+    const lecteur = (c) => 'lambda' in c
       ? c.lambda.sites.some((s) => s.lecture || valeurs(s.cible, c.ctx).some((v) => 'fn' in v && atteintLecture(v.fn)))
-      : portee && 'fn' in c && atteintLecture(c.fn))
+      : portee && 'fn' in c && atteintLecture(c.fn)
+    // Sans relais appelé, seul un rappel lecteur ouvre l'appel : ses autres arguments ne s'évaluent pas. MyEdO/game#5686
+    if (!cibles.some((c) => 'lambda' in c || 'relais' in c || ('fn' in c && relaisNomme(c.fn))) &&
+      !site.args.some((a) => (['lambda', 'param', 'paramLambda'].includes(a.k) || (portee && ['fn', 'importe'].includes(a.k))) && argumentDe(a, ctx).some(lecteur))) return opaques
+    const args = site.args.map((a) => argumentDe(a, ctx))
+    const callbackLecteur = args.flat().some(lecteur)
     const lectures = cibles.flatMap((c) => 'fn' in c ? (relaisNomme(c.fn) || callbackLecteur ? finir(lecturesDe(c.fn, args)) : [])
       : 'lambda' in c ? finir(lecturesDeLambda(c, args)) : 'relais' in c ? [c] : [])
     return opaques.length ? [...opaques, ...lectures] : lectures

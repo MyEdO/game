@@ -28,20 +28,21 @@ export const CLE_PAR_DEFAUT = 'descRef'
 /**
  * Chemins POSIX — relatifs à la racine du dépôt — des `.json` d'UNE racine, à toute profondeur.
  * Une racine absente LÈVE (défaut de `listerArbre`) : un chemin qui a bougé doit être bruyant, une
- * racine vide rendrait un périmètre vide et des gardes vertes sur le néant.
- * @param {string} racineRelative @param {string} [racine] @returns {string[]}
+ * racine vide rendrait un périmètre vide et des gardes vertes sur le néant. `porte` : la passe qu'exige
+ * une racine sous `projets/` (`listerArbre`).
+ * @param {string} racineRelative @param {string} [racine] @param {object} [porte] @returns {string[]}
  */
-export function fichiersJsonDe(racineRelative, racine = RACINE_DEPOT) {
-  return listerArbre(join(racine, racineRelative), { filtre: (rel) => rel.endsWith('.json') })
+export function fichiersJsonDe(racineRelative, racine = RACINE_DEPOT, porte = undefined) {
+  return listerArbre(join(racine, racineRelative), { filtre: (rel) => rel.endsWith('.json'), porte })
     .map((rel) => `${racineRelative}/${rel}`)
 }
 
 /**
  * Tous les `.json` des racines données, chemins POSIX relatifs à la racine du dépôt.
- * @param {string[]} [racines] @param {string} [racine] @returns {string[]}
+ * @param {string[]} [racines] @param {string} [racine] @param {object} [porte] @returns {string[]}
  */
-export function fichiersJson(racines = RACINES_PAR_DEFAUT, racine = RACINE_DEPOT) {
-  return racines.flatMap((r) => fichiersJsonDe(r, racine))
+export function fichiersJson(racines = RACINES_PAR_DEFAUT, racine = RACINE_DEPOT, porte = undefined) {
+  return racines.flatMap((r) => fichiersJsonDe(r, racine, porte))
 }
 
 /** @typedef {{ fichier: string, chemin: string, id: string, ref: object, noeud: object, source?: { book: string, page?: number } }} Adresse */
@@ -55,12 +56,12 @@ export function fichiersJson(racines = RACINES_PAR_DEFAUT, racine = RACINE_DEPOT
  * FAIL-CLOSED `resoudreProse` juge ENTIER (la paire `desc` + `descRef` est un refus) ;
  * `source` = la citation du nœud, sinon celle du plus proche nœud qui le porte.
  * LÈVE, nommément, sur un `.json` qui ne parse plus : un document perdu est un rouge, pas un vide.
- * @param {string[]} [racines] @param {string} [racine] @param {string} [cle] @returns {Adresse[]}
+ * @param {string[]} [racines] @param {string} [racine] @param {string} [cle] @param {object} [porte] @returns {Adresse[]}
  */
-export function adressesDuDepot(racines = RACINES_PAR_DEFAUT, racine = RACINE_DEPOT, cle = CLE_PAR_DEFAUT) {
+export function adressesDuDepot(racines = RACINES_PAR_DEFAUT, racine = RACINE_DEPOT, cle = CLE_PAR_DEFAUT, porte = undefined) {
   /** @type {Adresse[]} */
   const out = []
-  for (const fichier of fichiersJson(racines, racine)) {
+  for (const fichier of fichiersJson(racines, racine, porte)) {
     let data
     try {
       data = JSON.parse(readFileSync(join(racine, fichier), 'utf8'))

@@ -163,7 +163,7 @@ export const giveTrappingSchema = nommerChamps(avecApparenceDObjetDonne(affinerA
   appraiseTriedDay: z.number().optional(),
   /** Valeur de marché propre posée sur l'instance (ex. pièces de monstre récoltées, `ZI`). */
   price: moneyPartialSchema.optional(),
-  /** ZI 46 l.123-129 */
+  /** ZI 46 l.121-127 */
   recolte: enumNomme({ fraiche: 'Fraîche', conservee: 'Conservée' }).optional(),
 }), (lire) => {
   const cat = lire.catalogueLu('trapping');
@@ -252,12 +252,12 @@ export const discreditClueSchema = nommerChamps(z.strictObject({ type: z.literal
 export const forceDoorSchema = nommerChamps(z.strictObject({
   type: z.literal('forceDoor'),
   label: z.string(),
-  doorBE: z.number(),
-  doorB: z.number(),
+  BE: z.number(),
+  B: z.number(),
   /** Les Rounds au-delà desquels l'objet qui tient encore n'est plus frappé. NDS 06 l.133 */
   rounds: z.number().int().min(1).optional(),
   flag: z.string().optional(),
-}), { type: { label: "type"  }, label: { label: "libellé" , texte: { regime: "designation"} }, doorBE: { label: "Bonus d’Endurance de la porte" }, doorB: { label: "Blessures de la porte" }, rounds: { label: "Rounds accordés", hint: "Absent : jusqu’à ce qu’elle cède" }, flag: { label: "drapeau" , texte: { regime: "technique"} } });
+}), { type: { label: "type"  }, label: { label: "libellé" , texte: { regime: "designation"} }, BE: { label: "Bonus d’Endurance de la porte" }, B: { label: "Blessures de la porte" }, rounds: { label: "Rounds accordés", hint: "Absent : jusqu’à ce qu’elle cède" }, flag: { label: "drapeau" , texte: { regime: "technique"} } });
 
 /** Ouvre la boutique d'un marchand de la scène (`MARCHANDS_DE_LA_SCENE`) — permet d'inclure le Marchand dans un
  *  dialogue (ex. choix « Montrez-moi vos marchandises »). #2 */
@@ -485,7 +485,7 @@ export const setLightSchema = nommerChamps(z.strictObject({ type: z.literal('set
 
 /** Porte dynamique (brouillard de guerre) : ouvre/ferme la porte de l'arête (x,y,side), ou les volets de sa croisée, la VERROUILLE
  *  (`verrouille` : fermée, ses verrous remis), et/ou RÉVÈLE
- *  une porte secrète (`setDoorRevealed`, `EDO 58 l.241`) — `revealed` s'applique AVANT `open` —, et/ou
+ *  une porte secrète (`setDoorRevealed`, `EDO 58 l.239`) — `revealed` s'applique AVANT `open` —, et/ou
  *  pose la marque de TENTATIVE de sa découverte (`attempted`, `setDoorTentee` ; arbitrage #700,
  *  2026-09-29). Une porte fermée bloque vue ET passage. Pour un levier/piège/scripted authored. */
 export const setDoorSchema = nommerChamps(z.strictObject({

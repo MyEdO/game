@@ -139,7 +139,7 @@ export const TABLES = {
     /** ADE3 22 l.27 ; ADE3 24 l.17-24 ; CRB 031 l.17, l.21 */
     reparationDObjet: (get, set, { total, meneur, outcome }) => {
       const { itemUid, ajuster } = outcome?.meta ?? {};
-      const uid = String(itemUid);
+      const uid = garanti(itemUid, outcome?.kind, 'objet réparé');
       const porte = objetPorte(get(), uid);
       const travail = porte && travailDeReparation(get(), porte, ajuster === true);
       if (!travail) return;

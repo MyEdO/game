@@ -163,7 +163,7 @@ export function scan(rel, contenu, regles, sourceFile, checker) {
     const walk = (n) => {
       // FABRIQUE DE DOCUMENT : `document('x', famille, champs, …)`. Deux formes admises pour `champs`,
       // toutes deux mesurées sur les defs réels — littéral INLINE (`careers.ts`) et const NOMMÉE
-      // référencée (`axes.ts`, `characteristics.ts`, qui exposent leur vue TS depuis `champs`).
+      // référencée (`characteristics.ts`, qui expose sa vue TS depuis `champs`).
       if (!regles.sansRedeclaration && ts.isCallExpression(n) && ts.isIdentifier(n.expression) && n.expression.text === FABRIQUE_DOCUMENT) {
         const argChamps = n.arguments[ARG_CHAMPS];
         const lit = argChamps && ts.isObjectLiteralExpression(argChamps)

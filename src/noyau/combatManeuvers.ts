@@ -503,7 +503,7 @@ export function resolveManeuver(
 function valeursDeLEnjeu(attacker: Combatant, def: ManoeuvreComposee, indice: number, projectile: IncantationDuProjectile | undefined, hero: Combatant, cat: Catalogue): Record<string, string> | undefined {
   if (!trousDeLEnjeu({ dataset: 'combat', kind: 'combat-manoeuvre-defense', entryId: def.id }, cat)?.length) return undefined;
   const contre = indiceContre(attacker, indice, projectile, hero, cat);
-  const immunites = immunityTypes(hero.traits, cat);
+  const immunites = immunityTypes(hero, cat);
   const rounds = roundsDeLaFumee(attacker, def, cat);
   const subi = maneuverEffects(def).map((e) => humanizeFlow(reecrireFlow(
     reecrireLesOps(e.flow, (o) => (o.op === 'wounds' ? { ...o, amount: resolveFormula(o.amount, attacker, undefined, contre, undefined, undefined, undefined, undefined, cat) } : o)),

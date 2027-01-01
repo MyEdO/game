@@ -2,9 +2,9 @@
 
 # <span id="page-15-0" data-folio="13"></span>**CHRONOLOGIE D'ALTDORF**
 
-Résumé des principaux événements de l'histoire consignée d'Altdorf et de ses environs.
+<span id="page-16-0" data-folio="14"></span>Résumé des principaux événements de l'histoire consignée d'Altdorf et de ses environs.
 
-## <span id="page-16-0" data-folio="14"></span>C. –3000 CI
+## C. –3000 CI
 
 Des preuves archéologiques montrent qu'à cette époque, la région était occupée à la fois par les elfes et les nains. Les archives des hauts elfes et des nains parlent de Kor Vanaeth, une colonie elfique d'une certaine importance présente sur ce site.
 

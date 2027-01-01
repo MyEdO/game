@@ -15,7 +15,7 @@
       "id": "imp2",
       "texte": "Les PJ doivent tenter de trouver une diligence pour Altdorf : ils ne doivent disposer d'aucun cheval ni pouvoir en acquérir avant Bögenhafen (Cavalier/Écuyer : à régler avec le joueur).",
       "ref": [
-        "EDO 09 l.49"
+        "EDO 09 l.47"
       ]
     },
     {
@@ -50,7 +50,7 @@
       "id": "imp7",
       "texte": "Les PJ tombent sur l'affiche Document 1 (Prince Héritier Hergard, mission dans les Montagnes Grises, 8 Couronnes par personne et par jour) à La Diligence ou dans une autre auberge.",
       "ref": [
-        "EDO 09 l.129"
+        "EDO 09 l.127"
       ]
     },
     {
@@ -127,104 +127,104 @@
         "dialogue"
       ],
       "ref": [
-        "EDO 09 l.17-25"
+        "EDO 09 l.17-23"
       ]
     },
     {
       "id": "b6",
       "titre": "Le mors aux dents : pas de chevaux, il faut une diligence",
       "statut": "obligatoire",
-      "preuveDuStatut": "« il est important que les Personnages tentent de trouver une diligence pour Altdorf. Ce qui implique qu'ils ne doivent pas disposer de chevaux » (EDO 09 l.49).",
+      "preuveDuStatut": "« il est important que les Personnages tentent de trouver une diligence pour Altdorf. Ce qui implique qu'ils ne doivent pas disposer de chevaux » (EDO 09 l.47).",
       "mediasCandidats": [
         "dialogue",
         "resume",
         "coupe"
       ],
       "ref": [
-        "EDO 09 l.47-53"
+        "EDO 09 l.45-51"
       ]
     },
     {
       "id": "b7",
       "titre": "Marchander avec les cochers Gunnar et Hultz un trajet vers l'auberge des Sept Rayons",
       "statut": "non-qualifie",
-      "preuveDuStatut": "Non qualifié ; « si l'un des aventuriers demande aux cochers de les emmener à Altdorf, vous devrez les interpréter » (EDO 09 l.37).",
+      "preuveDuStatut": "Non qualifié ; « si l'un des aventuriers demande aux cochers de les emmener à Altdorf, vous devrez les interpréter » (EDO 09 l.35).",
       "mediasCandidats": [
         "dialogue",
         "scene-jouee",
         "resume"
       ],
       "ref": [
-        "EDO 09 l.63-67"
+        "EDO 09 l.61-65"
       ]
     },
     {
       "id": "b8",
       "titre": "Dame Isolde, Janna, Marie et Ernst : interactions facultatives dans la salle",
       "statut": "non-qualifie",
-      "preuveDuStatut": "Non qualifié ; les PNJ « ne parlent pas tant qu'ils n'ont pas été abordés » (EDO 09 l.37).",
+      "preuveDuStatut": "Non qualifié ; les PNJ « ne parlent pas tant qu'ils n'ont pas été abordés » (EDO 09 l.35).",
       "mediasCandidats": [
         "dialogue",
         "scene-jouee",
         "coupe"
       ],
       "ref": [
-        "EDO 09 l.69-71",
-        "EDO 09 l.109-113"
+        "EDO 09 l.67-69",
+        "EDO 09 l.107-111"
       ]
     },
     {
       "id": "b9",
       "titre": "Une partie de cartes ? Phillipe Descartes et l'Impératrice Écarlate",
       "statut": "non-qualifie",
-      "preuveDuStatut": "Non qualifié ; Phillipe prend l'initiative (EDO 09 l.37, EDO 09 l.123) sans que le livre dise la scène obligatoire.",
+      "preuveDuStatut": "Non qualifié ; Phillipe prend l'initiative (EDO 09 l.35, EDO 09 l.121) sans que le livre dise la scène obligatoire.",
       "mediasCandidats": [
         "scene-jouee",
         "dialogue"
       ],
       "ref": [
-        "EDO 09 l.121-125"
+        "EDO 09 l.119-123"
       ]
     },
     {
       "id": "b10",
       "titre": "Document 1 : l'affiche « On recherche ! Aventuriers courageux ! »",
       "statut": "obligatoire",
-      "preuveDuStatut": "Le livre l'énonce comme un fait, pas comme une option : « À La Diligence, ou dans une autre auberge sur le chemin, les Personnages tombent sur une affiche » (EDO 09 l.129). Le lieu est au choix, la découverte non. Le dossier en fait lui-même l'impératif imp7.",
+      "preuveDuStatut": "Le livre l'énonce comme un fait, pas comme une option : « À La Diligence, ou dans une autre auberge sur le chemin, les Personnages tombent sur une affiche » (EDO 09 l.127). Le lieu est au choix, la découverte non. Le dossier en fait lui-même l'impératif imp7.",
       "mediasCandidats": [
         "interlude",
         "resume",
         "scene-jouee"
       ],
       "ref": [
-        "EDO 09 l.127-141"
+        "EDO 09 l.125-139"
       ]
     },
     {
       "id": "b11",
       "titre": "Phillipe triche, est démasqué, tire et fuit ; Gustav tire à son tour ; saut par la fenêtre",
       "statut": "non-qualifie",
-      "preuveDuStatut": "Non qualifié ; dépend de la tricherie découverte : « Phillipe peut être démasqué » (EDO 09 l.143) ; « Si personne ne le perce à jour, Phillipe se retire » (EDO 09 l.143).",
+      "preuveDuStatut": "Non qualifié ; dépend de la tricherie découverte : « Phillipe peut être démasqué » (EDO 09 l.141) ; « Si personne ne le perce à jour, Phillipe se retire » (EDO 09 l.141).",
       "mediasCandidats": [
         "scene-jouee",
         "coupe"
       ],
       "ref": [
-        "EDO 09 l.143-155"
+        "EDO 09 l.141-153"
       ]
     },
     {
       "id": "b12",
       "titre": "Haute sécurité : sort de Phillipe capturé, procès, vengeance",
       "statut": "non-qualifie",
-      "preuveDuStatut": "Non qualifié ; « Ce que les Personnages font de Phillipe (s'ils l'attrapent) ne dépend que d'eux » (EDO 09 l.159).",
+      "preuveDuStatut": "Non qualifié ; « Ce que les Personnages font de Phillipe (s'ils l'attrapent) ne dépend que d'eux » (EDO 09 l.157).",
       "mediasCandidats": [
         "dialogue",
         "resume",
         "coupe"
       ],
       "ref": [
-        "EDO 09 l.157-165"
+        "EDO 09 l.155-163"
       ]
     },
     {
@@ -381,13 +381,13 @@
       "id": "b24",
       "titre": "Hébergement : quatre chambres prises par les passagers, deux libres pour les PJ, ou la salle commune avec les cochers",
       "statut": "non-qualifie",
-      "preuveDuStatut": "Le livre décrit seulement qui occupe quoi : « Ce qui en laisse deux à disposition des Personnages, à moins qu'ils ne préfèrent rester dans la salle commune avec les deux cochers » (EDO 09 l.29).",
+      "preuveDuStatut": "Le livre décrit seulement qui occupe quoi : « Ce qui en laisse deux à disposition des Personnages, à moins qu'ils ne préfèrent rester dans la salle commune avec les deux cochers » (EDO 09 l.27).",
       "mediasCandidats": [
         "resume",
         "dialogue"
       ],
       "ref": [
-        "EDO 09 l.27-29"
+        "EDO 09 l.25-27"
       ]
     }
   ],
@@ -397,7 +397,7 @@
       "texte": "Rumeurs : pas associées à des PNJ ; le MJ choisit qui les livre et quand ; déconseillé de toutes les utiliser dans l'auberge ; Test de Ragot facultatif.",
       "type": "rythme-deblocage",
       "ref": [
-        "EDO 09 l.75-77"
+        "EDO 09 l.73-75"
       ]
     },
     {
@@ -405,7 +405,7 @@
       "texte": "Rumeur Blutroch (maladie, plaques rouges) : ambiance seulement, vraie ou fausse au choix du MJ.",
       "type": "veracite-rumeur",
       "ref": [
-        "EDO 09 l.81-82"
+        "EDO 09 l.79-80"
       ]
     },
     {
@@ -413,7 +413,7 @@
       "texte": "Rumeur sœur cachée de l'Empereur au Grand Hospice : partiellement vraie, une résidente le prétend ; au MJ de décider si c'est le cas.",
       "type": "veracite-rumeur",
       "ref": [
-        "EDO 09 l.83"
+        "EDO 09 l.81"
       ]
     },
     {
@@ -421,7 +421,7 @@
       "texte": "Rumeur loup blanc sacré d'Ulric dans la Drakwald : à vous de voir si vraie ou non.",
       "type": "veracite-rumeur",
       "ref": [
-        "EDO 09 l.86"
+        "EDO 09 l.84"
       ]
     },
     {
@@ -429,7 +429,7 @@
       "texte": "Rumeur Teufelfeuer incendié par le répurgateur Fabergus Heinzdork : annonce des événements à venir ; à vous de voir si vraie.",
       "type": "veracite-rumeur",
       "ref": [
-        "EDO 09 l.87-88"
+        "EDO 09 l.85-86"
       ]
     },
     {
@@ -437,7 +437,7 @@
       "texte": "Rumeur maire de Grunburg mis au bûcher : humour d'ambiance, au MJ de décider si fondée.",
       "type": "veracite-rumeur",
       "ref": [
-        "EDO 09 l.100-101"
+        "EDO 09 l.98-99"
       ]
     },
     {
@@ -445,7 +445,7 @@
       "texte": "Rumeur lumières dans le ciel vers l'est : pose le décor, véracité à décider par le MJ.",
       "type": "veracite-rumeur",
       "ref": [
-        "EDO 09 l.102"
+        "EDO 09 l.100"
       ]
     },
     {
@@ -453,7 +453,7 @@
       "texte": "Rumeur sur les patrouilleurs routiers corrompus : partiellement vraie, ne doit pas venir de Gustav.",
       "type": "veracite-rumeur",
       "ref": [
-        "EDO 09 l.104-105"
+        "EDO 09 l.102-103"
       ]
     },
     {
@@ -461,7 +461,7 @@
       "texte": "Rumeurs dont le livre fixe la véracité : bandits sur la route d'Altdorf (exact), Altdorf et les sorciers (partiel), zoo/Griffe Mortelle (exact), bois dangereux (souvent exact), colonel Sievers (peaux-vertes non battues).",
       "type": "veracite-rumeur",
       "ref": [
-        "EDO 09 l.84-103"
+        "EDO 09 l.82-101"
       ]
     },
     {
@@ -469,7 +469,7 @@
       "texte": "Phillipe accusé de tricherie : il nie, bluffe, puis tire et fuit ; acculé, il préfère Retenir ses coups ; il se rend à 3 Blessures ou moins.",
       "type": "variante-pnj",
       "ref": [
-        "EDO 09 l.145-153"
+        "EDO 09 l.143-151"
       ]
     },
     {
@@ -477,7 +477,7 @@
       "texte": "Phillipe condamné : vengeance dont la forme et le moment dépendent entièrement du MJ (gros bras, assassinats un par un).",
       "type": "consequence-ouverte",
       "ref": [
-        "EDO 09 l.163-165"
+        "EDO 09 l.161-163"
       ]
     },
     {
@@ -485,7 +485,7 @@
       "texte": "Phillipe capturé : procès long et coûteux, probablement perdu sans pots-de-vin ; Gustav le relâche sauf bonne raison.",
       "type": "consequence-ouverte",
       "ref": [
-        "EDO 09 l.159-161"
+        "EDO 09 l.157-159"
       ]
     },
     {
@@ -493,7 +493,7 @@
       "texte": "Cavalier/Écuyer parmi les PJ : le MJ décide comment expliquer l'absence de chevaux, en posant la question au joueur.",
       "type": "variante-pnj",
       "ref": [
-        "EDO 09 l.53"
+        "EDO 09 l.51"
       ]
     },
     {
@@ -509,7 +509,7 @@
       "texte": "Actions imprévues (voler un PNJ, devenir gardes du corps d'Isolde) : à traiter avec les règles et l'imagination du MJ.",
       "type": "consequence-ouverte",
       "ref": [
-        "EDO 09 l.119"
+        "EDO 09 l.117"
       ]
     },
     {
@@ -517,7 +517,7 @@
       "texte": "PNJ modifiables ou enrichissables ; PNJ secondaires seulement évoqués en ambiance.",
       "type": "variante-pnj",
       "ref": [
-        "EDO 09 l.37-39"
+        "EDO 09 l.35-37"
       ]
     },
     {
@@ -597,7 +597,7 @@
       "texte": "Rumeurs : toutes mélangent le vrai et le faux, sont exagérées mais ont toutes une part de vérité ; les PNJ qui les racontent y croient dur comme fer et peuvent se vexer si on les met en doute ou si on se moque d'eux.",
       "type": "veracite-rumeur",
       "ref": [
-        "EDO 09 l.79"
+        "EDO 09 l.77"
       ]
     },
     {
@@ -605,7 +605,7 @@
       "texte": "Rumeurs dont le livre fixe la véracité et que mj9 omet : routes mal entretenues et Ubersreik (vrai : trois régiments sont stationnés à Ubersreik), pluie demain (probablement vrai, peut-être de la neige), Schaffenfest (tout le monde en parle).",
       "type": "veracite-rumeur",
       "ref": [
-        "EDO 09 l.89-107"
+        "EDO 09 l.87-105"
       ]
     },
     {
@@ -613,7 +613,7 @@
       "texte": "Chevaux : faire en sorte qu'il soit très difficile d'en acquérir autrement (par le vol, par exemple) et rappeler aux joueurs les risques des actes illégaux.",
       "type": "rythme-deblocage",
       "ref": [
-        "EDO 09 l.51"
+        "EDO 09 l.49"
       ]
     },
     {
@@ -621,7 +621,7 @@
       "texte": "Procès de Phillipe : un PJ juriste réduit fortement le coût ; Phillipe plaide la légitime défense, et les cochers et passagers n'ont vu que les PJ en train de le menacer.",
       "type": "consequence-ouverte",
       "ref": [
-        "EDO 09 l.161"
+        "EDO 09 l.159"
       ]
     }
   ],
@@ -638,14 +638,14 @@
       "texte": "Phillipe observe les PJ dès leur arrivée et se frotte le nez avant de proposer la partie.",
       "ref": [
         "EDO 09 l.23",
-        "EDO 09 l.123"
+        "EDO 09 l.121"
       ]
     },
     {
       "id": "ind3",
       "texte": "Phillipe peut être surpris en train de tricher (Test opposé Perception/Escamotage, fait en secret) ; il possède des dés (2 paires dont 1 pipée) et un jeu de cartes marquées (avec 5 as en plus).",
       "ref": [
-        "EDO 09 l.143"
+        "EDO 09 l.141"
       ]
     },
     {
@@ -666,7 +666,7 @@
       "id": "ind6",
       "texte": "Ernst évite les conversations et prétexte un examen universitaire.",
       "ref": [
-        "EDO 09 l.113"
+        "EDO 09 l.111"
       ]
     },
     {
@@ -680,21 +680,21 @@
       "id": "ind8",
       "texte": "Savoir (Loi) +60 ou Intelligence +0 fait comprendre que le procès contre Phillipe sera perdu.",
       "ref": [
-        "EDO 09 l.161"
+        "EDO 09 l.159"
       ]
     },
     {
       "id": "ind9",
       "texte": "Véracité des rumeurs fixée par le livre : bandits sur la route d'Altdorf (exact), zoo fermé / Griffe Mortelle (exact), bois dangereux (bien trop souvent exact), pluie demain (probablement vrai), Altdorf « bizarre » et patrouilleurs corrompus (partiellement vrais). La rumeur du colonel Sievers est FAUSSE dans sa conclusion : les peaux-vertes n'ont pas été battues.",
       "ref": [
-        "EDO 09 l.84-103"
+        "EDO 09 l.82-101"
       ]
     },
     {
       "id": "ind10",
       "texte": "Témoins du procès : les deux cochers et les autres passagers n'ont vu que les aventuriers en train de menacer Phillipe, qui plaide la légitime défense.",
       "ref": [
-        "EDO 09 l.161"
+        "EDO 09 l.159"
       ]
     }
   ],
@@ -731,7 +731,7 @@
       "id": "sec5",
       "texte": "Phillipe est un tricheur : perd les deux premières mains, utilise Tricheur et Chanceux, cartes marquées.",
       "ref": [
-        "EDO 09 l.125"
+        "EDO 09 l.123"
       ]
     },
     {
@@ -780,7 +780,7 @@
       "id": "sec12",
       "texte": "Rumeurs : quelque chose se passe à Altdorf, l'Empereur évite son griffon pour une raison révélée plus tard, orcs et gobelins se rassemblent au sud du Col du Feu Noir.",
       "ref": [
-        "EDO 09 l.93-103"
+        "EDO 09 l.91-101"
       ]
     },
     {
@@ -820,7 +820,7 @@
       "evenement": "Phillipe Descartes s'approche de la table des PJ, frotte son nez, offre à boire et propose une partie d'Impératrice Écarlate.",
       "condition": "S'ils l'ignorent, au bout d'une demi-heure environ.",
       "ref": [
-        "EDO 09 l.123"
+        "EDO 09 l.121"
       ]
     },
     {
@@ -828,7 +828,7 @@
       "evenement": "Dame Isolde et son entourage se retirent dans leurs chambres.",
       "condition": "Si les aventuriers persistent à lui parler.",
       "ref": [
-        "EDO 09 l.109"
+        "EDO 09 l.107"
       ]
     },
     {
@@ -836,7 +836,7 @@
       "evenement": "Gunnar et Hultz vont se coucher en titubant.",
       "condition": "Après avoir vidé encore quelques verres, au cours de la soirée.",
       "ref": [
-        "EDO 09 l.65"
+        "EDO 09 l.63"
       ]
     },
     {
@@ -844,7 +844,7 @@
       "evenement": "Phillipe se retire et va se coucher avec tout l'argent gagné.",
       "condition": "Si personne ne le perce à jour pendant la partie.",
       "ref": [
-        "EDO 09 l.143"
+        "EDO 09 l.141"
       ]
     },
     {
@@ -852,7 +852,7 @@
       "evenement": "Phillipe sort son pistolet, fait feu et se rue à l'étage dans le nuage de fumée.",
       "condition": "S'il est accusé de tricherie et que les choses semblent mal tourner.",
       "ref": [
-        "EDO 09 l.145"
+        "EDO 09 l.143"
       ]
     },
     {
@@ -860,7 +860,7 @@
       "evenement": "Gustav, fébrile, brandit son tromblon et tire sur quiconque continue à bouger, tombant à la renverse.",
       "condition": "Quand les PJ poursuivent Phillipe dans l'escalier.",
       "ref": [
-        "EDO 09 l.149"
+        "EDO 09 l.147"
       ]
     },
     {
@@ -868,7 +868,7 @@
       "evenement": "Phillipe saute par la fenêtre vers les écuries (4 m) puis s'enfuit pour Altdorf sur un cheval du propriétaire.",
       "condition": "Une fois en haut des escaliers ; il s'enfuit s'il n'est pas rattrapé.",
       "ref": [
-        "EDO 09 l.151-155"
+        "EDO 09 l.149-153"
       ]
     },
     {
@@ -876,7 +876,7 @@
       "evenement": "Gustav relâche Phillipe.",
       "condition": "Dès que les aventuriers sont partis, sauf bonne raison de ne pas le faire.",
       "ref": [
-        "EDO 09 l.159"
+        "EDO 09 l.157"
       ]
     },
     {
@@ -884,7 +884,7 @@
       "evenement": "Phillipe cherche à se venger et poursuit les PJ sans relâche.",
       "condition": "S'il est condamné.",
       "ref": [
-        "EDO 09 l.163-165"
+        "EDO 09 l.161-163"
       ]
     },
     {
@@ -996,7 +996,7 @@
       "evenement": "Phillipe se met à tricher (cartes empalmées, as subtilisés ou cachés dans sa manche).",
       "condition": "S'il perd trois parties d'affilée en jouant honnêtement.",
       "ref": [
-        "EDO 09 l.125"
+        "EDO 09 l.123"
       ]
     },
     {
@@ -1012,7 +1012,7 @@
       "evenement": "Gustav se met en colère et demande aux PJ de déguerpir.",
       "condition": "S'il est menacé physiquement ou si les PJ ne se comportent pas « comme des gens civilisés ».",
       "ref": [
-        "EDO 09 l.45"
+        "EDO 09 l.43"
       ]
     },
     {
@@ -1028,7 +1028,7 @@
       "evenement": "Phillipe se rend et rend tout l'argent gagné au jeu.",
       "condition": "Quand ses Blessures tombent à 3 ou moins.",
       "ref": [
-        "EDO 09 l.153"
+        "EDO 09 l.151"
       ]
     }
   ],
@@ -1040,8 +1040,8 @@
       "motivation": "Accueille et parle sans cesse (santé, destination, chambres, météo, routes), ravi d'avoir une noble cliente ; se fâche si menacé physiquement ; fébrile, tire au tromblon dans l'escalier après la fuite de Phillipe. Option bandits : renseigne la bande, peut-être sous la menace de sa famille retenue.",
       "ref": [
         "EDO 09 l.21",
-        "EDO 09 l.43-45",
-        "EDO 09 l.149",
+        "EDO 09 l.41-43",
+        "EDO 09 l.147",
         "EDO 10 l.22-26",
         "EDO 12 l.11-23"
       ]
@@ -1052,7 +1052,7 @@
       "role": "Barman, villageois humain Bronze 3, originaire de Moersum, accent du Middenland",
       "motivation": "Reste derrière le comptoir ou à la cave et prépare les boissons que Gustav sert ; taciturne, aucun effort d'accueil.",
       "ref": [
-        "EDO 09 l.61",
+        "EDO 09 l.59",
         "EDO 12 l.43-53"
       ]
     },
@@ -1082,9 +1082,9 @@
       "role": "Joueur bretonnien (profil « Prostitué humain Bronze 1 »), ex-sergent mercenaire déserteur de Parravon ; tricheur aux cartes (Impératrice Écarlate) ; fuit par la fenêtre puis à cheval",
       "motivation": "Prend l'initiative : observe les PJ, offre à boire, propose une partie, perd deux mains, monte la mise jusqu'à ~8/- puis triche (Escamotage) ; nie si accusé, tire au pistolet pour fuir ; combat à contrecœur en Retenant ses coups, se rend à 3 Blessures ou moins ; ne garde pas rancune si relâché, se venge sans relâche si condamné.",
       "ref": [
-        "EDO 09 l.57",
-        "EDO 09 l.123-125",
-        "EDO 09 l.143-165",
+        "EDO 09 l.55",
+        "EDO 09 l.121-123",
+        "EDO 09 l.141-163",
         "EDO 12 l.157-176"
       ]
     },
@@ -1094,8 +1094,8 @@
       "role": "Cochers humains Argent 2 des Lignes du Rochet ; ivres le soir, la gueule de bois le matin ; tromblon. Option : bandits déguisés.",
       "motivation": "Boivent et plaisantent ; acceptent d'emmener le groupe jusqu'à l'auberge des Sept Rayons (~75 km) contre 4/- (3/- ou 2/- au Marchandage), payés d'avance, dépensé en alcool ; ne se mêlent pas de la bagarre sauf dégâts à la diligence ; tromblon en dernier recours.",
       "ref": [
-        "EDO 09 l.25",
-        "EDO 09 l.63-67",
+        "EDO 09 l.23",
+        "EDO 09 l.61-65",
         "EDO 10 l.9",
         "EDO 10 l.28",
         "EDO 10 l.58-66",
@@ -1110,7 +1110,7 @@
       "motivation": "Méprise les roturiers, n'adresse pas la parole aux PJ, refuse d'être entassée, menace de représailles de ses parents d'Altdorf ; cache son manque d'assurance. Option : fuit un mariage arrangé, récompense de 2 CO si aidée contre son frère Lukas.",
       "ref": [
         "EDO 09 l.19",
-        "EDO 09 l.71-109",
+        "EDO 09 l.69-107",
         "EDO 10 l.11-13",
         "EDO 10 l.32",
         "EDO 10 l.54",
@@ -1125,7 +1125,7 @@
       "motivation": "Parle très peu, transmet les ordres d'Isolde, mal à l'aise ; travaille bien.",
       "ref": [
         "EDO 09 l.19",
-        "EDO 09 l.71",
+        "EDO 09 l.69",
         "EDO 12 l.81",
         "EDO 12 l.97-107"
       ]
@@ -1137,7 +1137,7 @@
       "motivation": "Protéger Isolde avant tout, reste sur la défensive, parle peu (« Ne dérangez pas la maîtresse ») ; frappe du pied les PJ qui entrent dans la diligence en marche (Bagarre).",
       "ref": [
         "EDO 09 l.19",
-        "EDO 09 l.71",
+        "EDO 09 l.69",
         "EDO 10 l.74-76",
         "EDO 12 l.109-123"
       ]
@@ -1149,7 +1149,7 @@
       "motivation": "Lit toute la soirée, évite les conversations (prétexte d'examen) ; va à Altdorf livrer des préparations à un démoniste, le doktor Schmidt, et étudier la magie noire ; tente d'éliminer qui découvre sa mission ; à garder en vie.",
       "ref": [
         "EDO 09 l.19",
-        "EDO 09 l.113",
+        "EDO 09 l.111",
         "EDO 10 l.38-48",
         "EDO 10 l.84",
         "EDO 12 l.127-155"
@@ -1188,7 +1188,7 @@
       "role": "Commanditaire de l'affiche (Document 1)",
       "motivation": "Engager un groupe d'aventuriers chevronnés pour une mission périlleuse et discrète dans les Montagnes Grises.",
       "ref": [
-        "EDO 09 l.133-141"
+        "EDO 09 l.131-139"
       ]
     },
     {
@@ -1274,8 +1274,8 @@
       "texte": "La Diligence : grande salle / salle de bar (Gustav, Herpin, Noiraud, clients, partie de cartes ; prix des repas et boissons)",
       "ref": [
         "EDO 08 l.23-25",
-        "EDO 09 l.19-25",
-        "EDO 09 l.121-145"
+        "EDO 09 l.19-23",
+        "EDO 09 l.119-143"
       ]
     },
     {
@@ -1311,7 +1311,7 @@
       "texte": "La Diligence : salle commune (dortoir, 15sc ou 10sc sans lit)",
       "ref": [
         "EDO 08 l.43-45",
-        "EDO 09 l.29"
+        "EDO 09 l.27"
       ]
     },
     {
@@ -1319,7 +1319,7 @@
       "texte": "La Diligence : chambres (10/- la nuit, serrure Crochetage Intermédiaire +0, 2 DR ; quatre occupées ; coffre d'Isolde Complexe -10, +2 DR, 7 CO)",
       "ref": [
         "EDO 08 l.47-49",
-        "EDO 09 l.29",
+        "EDO 09 l.27",
         "EDO 12 l.83"
       ]
     },
@@ -1341,7 +1341,7 @@
       "id": "lieu14",
       "texte": "La Diligence : escalier et fenêtre donnant sur les écuries, 4 m de chute (poursuite de Phillipe)",
       "ref": [
-        "EDO 09 l.145-155"
+        "EDO 09 l.143-153"
       ]
     },
     {
@@ -1380,7 +1380,7 @@
       "id": "lieu19",
       "texte": "Auberge des Sept Rayons, à environ 75 km (prochaine auberge des Lignes du Rochet)",
       "ref": [
-        "EDO 09 l.67"
+        "EDO 09 l.65"
       ]
     },
     {
@@ -1397,7 +1397,7 @@
       "texte": "On recherche ! Aventuriers courageux ! — Son Excellence le Prince Héritier Hergard von Tasseninck de la Grande Principauté d'Ostland, fait savoir par la présente qu'il réside actuellement à Altdorf et souhaite s'attacher les services d'un groupe d'aventuriers chevronnés. L'engagement prendra effet dès que possible, pour une période indéterminée. / Que les postulants soient avisés qu'il leur sera demandé d'entreprendre une mission des plus périlleuses dans les régions inexplorées des Montagnes Grises. L'objet de la mission est très délicat et la plus haute discrétion est impérative en ce qui concerne sa nature précise. / La rémunération est négociable et dépendra de l'expérience des candidats, mais un minimum de 8 Couronnes par personne et par jour est assuré. De plus, une prime généreuse sera accordée une fois la mission accomplie. Couards, traînards et nains s'abstenir. / Signé Scribe personnel du Prince Héritier Hergard",
       "nature": "document-verbatim",
       "ref": [
-        "EDO 09 l.127-141"
+        "EDO 09 l.125-139"
       ]
     },
     {
@@ -1437,7 +1437,7 @@
       "texte": "Rumeurs (15 entrées, chacune une phrase entre guillemets, avec sa note de véracité : Blutroch, sœur cachée de l'Empereur, bandits sur la route d'Altdorf, loup blanc d'Ulric, Teufelfeuer/Heinzdork, routes et Ubersreik, sorciers d'Altdorf, zoo et Griffe Mortelle, pluie demain, ne pas quitter la route, maire de Grunburg, lumières à l'est, colonel Sievers, patrouilleurs corrompus, Schaffenfest)",
       "nature": "document-verbatim",
       "ref": [
-        "EDO 09 l.81-107"
+        "EDO 09 l.79-105"
       ]
     },
     {
@@ -1469,7 +1469,7 @@
       "texte": "Gustav demande de déguerpir aux incapables de se comporter « comme des gens civilisés. » (citation du livre)",
       "nature": "document-verbatim",
       "ref": [
-        "EDO 09 l.45"
+        "EDO 09 l.43"
       ]
     },
     {
@@ -1489,9 +1489,9 @@
       "texte": "Phillipe : accent bretonnien, grands gestes, frotte le bout de son nez ; propose une partie d'Impératrice Écarlate ; nie farouchement, paraît outré d'être accusé",
       "nature": "motivation-a-authorer",
       "ref": [
-        "EDO 09 l.57",
-        "EDO 09 l.123",
-        "EDO 09 l.145"
+        "EDO 09 l.55",
+        "EDO 09 l.121",
+        "EDO 09 l.143"
       ]
     },
     {
@@ -1499,8 +1499,8 @@
       "texte": "Gustav : bavardage sans fin sur le métier, la météo, l'état de la route, enthousiasme pour la noble cliente ; excuses quand il comprend la situation après son tir",
       "nature": "motivation-a-authorer",
       "ref": [
-        "EDO 09 l.43-45",
-        "EDO 09 l.149"
+        "EDO 09 l.41-43",
+        "EDO 09 l.147"
       ]
     },
     {
@@ -1508,7 +1508,7 @@
       "texte": "Herpin : taciturne, accent du Middenland, sert via Gustav",
       "nature": "motivation-a-authorer",
       "ref": [
-        "EDO 09 l.61",
+        "EDO 09 l.59",
         "EDO 12 l.43"
       ]
     },
@@ -1517,7 +1517,7 @@
       "texte": "Gunnar et Hultz : marchandage du prix de la place sur le toit (4/-, 3/-, 2/-), paiement d'avance ; marmonnent à cause de la gueule de bois ; deviennent amicaux et donnent des rumeurs si on leur offre des bières",
       "nature": "motivation-a-authorer",
       "ref": [
-        "EDO 09 l.67",
+        "EDO 09 l.65",
         "EDO 10 l.9",
         "EDO 12 l.59"
       ]
@@ -1527,7 +1527,7 @@
       "texte": "Dame Isolde : refuse de parler aux PJ, fait dire à Janna de la laisser tranquille ; refuse l'entassement, menace de représailles ; d'une humeur massacrante, insultes si les PJ restent dans la diligence malgré son ordre",
       "nature": "motivation-a-authorer",
       "ref": [
-        "EDO 09 l.71-109",
+        "EDO 09 l.69-107",
         "EDO 10 l.11-13",
         "EDO 10 l.54"
       ]
@@ -1537,7 +1537,7 @@
       "texte": "Ernst : répond d'un air distrait, demande qu'on le laisse tranquille pour réviser son examen d'entrée à l'université ; crie et s'enfuit à la vue du démon (option)",
       "nature": "motivation-a-authorer",
       "ref": [
-        "EDO 09 l.113",
+        "EDO 09 l.111",
         "EDO 10 l.48"
       ]
     },
@@ -1546,7 +1546,7 @@
       "texte": "Marie : regard menaçant puis coup de pied contre qui s'introduit dans la diligence",
       "nature": "motivation-a-authorer",
       "ref": [
-        "EDO 09 l.109",
+        "EDO 09 l.107",
         "EDO 10 l.74-76"
       ]
     },
@@ -1563,7 +1563,7 @@
       "texte": "Option bandits : Gustav craque et offre une récompense pour libérer sa famille ; option fugueuse : Isolde reconnaissante offre 2 CO ; Phillipe condamné jure vengeance",
       "nature": "motivation-a-authorer",
       "ref": [
-        "EDO 09 l.163",
+        "EDO 09 l.161",
         "EDO 10 l.26",
         "EDO 10 l.32"
       ]
@@ -1606,7 +1606,7 @@
       "texte": "Entrée dans la salle de bar : odeurs, cochers qui rient, regard glacial d'Isolde, Marie, Janna, Ernst lisant, Phillipe au comptoir, Herpin, Gustav, Noiraud sur sa poutre",
       "nature": "narration-a-reformuler",
       "ref": [
-        "EDO 09 l.19-25"
+        "EDO 09 l.19-23"
       ]
     },
     {
@@ -1732,7 +1732,7 @@
       "competence": "Marchandage (Test Opposé)",
       "difficulte": "Opposé (aucun modificateur écrit)",
       "ref": [
-        "EDO 09 l.67"
+        "EDO 09 l.65"
       ]
     },
     {
@@ -1741,7 +1741,7 @@
       "competence": "Pari",
       "difficulte": "Intermédiaire (+0)",
       "ref": [
-        "EDO 09 l.125"
+        "EDO 09 l.123"
       ]
     },
     {
@@ -1750,7 +1750,7 @@
       "competence": "Escamotage",
       "difficulte": "Intermédiaire (+0)",
       "ref": [
-        "EDO 09 l.143"
+        "EDO 09 l.141"
       ]
     },
     {
@@ -1759,7 +1759,7 @@
       "competence": "Perception (Test Opposé à Escamotage)",
       "difficulte": "Intermédiaire (+0)",
       "ref": [
-        "EDO 09 l.143"
+        "EDO 09 l.141"
       ]
     },
     {
@@ -1768,7 +1768,7 @@
       "competence": "Athlétisme",
       "difficulte": "Accessible (+20)",
       "ref": [
-        "EDO 09 l.151"
+        "EDO 09 l.149"
       ]
     },
     {
@@ -1777,7 +1777,7 @@
       "competence": "Savoir (Loi)",
       "difficulte": "Très Facile (+60)",
       "ref": [
-        "EDO 09 l.161"
+        "EDO 09 l.159"
       ]
     },
     {
@@ -1786,7 +1786,7 @@
       "competence": "Intelligence (caractéristique)",
       "difficulte": "Intermédiaire (+0)",
       "ref": [
-        "EDO 09 l.161"
+        "EDO 09 l.159"
       ]
     },
     {
@@ -1867,7 +1867,7 @@
       "competence": "Ragot",
       "difficulte": "non écrite",
       "ref": [
-        "EDO 09 l.77"
+        "EDO 09 l.75"
       ]
     },
     {
@@ -1921,7 +1921,7 @@
       "competence": "Athlétisme",
       "difficulte": "Accessible (+20)",
       "ref": [
-        "EDO 09 l.151-153"
+        "EDO 09 l.149-151"
       ]
     }
   ],
@@ -1930,14 +1930,14 @@
       "id": "renc1",
       "texte": "Phillipe Descartes (Prostitué humain Bronze 1), un seul adversaire : accusé de triche, tire au pistolet pour intimider, fuit par la fenêtre ; acculé il combat à contrecœur, Retient ses coups (sauf face à deux Personnages), Talent Désarmer ; se rend à 3 Blessures ou moins et restitue le gain. Fuite à cheval possible",
       "ref": [
-        "EDO 09 l.145"
+        "EDO 09 l.143"
       ]
     },
     {
       "id": "renc2",
       "texte": "Gustav (tromblon) en haut des escaliers : tire sur quiconque continue à bouger, tombe à la renverse, s'excuse ensuite",
       "ref": [
-        "EDO 09 l.149"
+        "EDO 09 l.147"
       ]
     },
     {
@@ -1979,7 +1979,7 @@
       "id": "renc8",
       "texte": "Vengeance de Phillipe si condamné : bande de gros bras ou assassinats un par un, au choix du MJ",
       "ref": [
-        "EDO 09 l.165"
+        "EDO 09 l.163"
       ]
     },
     {
@@ -2030,7 +2030,7 @@
       "id": "rec5",
       "texte": "Phillipe vaincu à 3 Blessures ou moins restitue tout l'argent gagné au jeu",
       "ref": [
-        "EDO 09 l.153"
+        "EDO 09 l.151"
       ]
     },
     {
@@ -2058,7 +2058,7 @@
       "id": "rec9",
       "texte": "Affiche : minimum 8 Couronnes par personne et par jour plus prime généreuse à l'accomplissement (offre du Prince Héritier Hergard)",
       "ref": [
-        "EDO 09 l.137"
+        "EDO 09 l.135"
       ]
     },
     {
@@ -2099,7 +2099,7 @@
       "sens": "lu",
       "portee": "campagne",
       "ref": [
-        "EDO 09 l.49"
+        "EDO 09 l.47"
       ]
     },
     {
@@ -2108,7 +2108,7 @@
       "sens": "produit",
       "portee": "campagne",
       "ref": [
-        "EDO 09 l.129"
+        "EDO 09 l.127"
       ]
     },
     {
@@ -2117,7 +2117,7 @@
       "sens": "produit",
       "portee": "campagne",
       "ref": [
-        "EDO 09 l.163"
+        "EDO 09 l.161"
       ]
     },
     {
@@ -2180,7 +2180,7 @@
       "sens": "produit",
       "portee": "campagne",
       "ref": [
-        "EDO 09 l.81"
+        "EDO 09 l.79"
       ]
     },
     {
@@ -2216,7 +2216,7 @@
       "sens": "produit",
       "portee": "chapitre",
       "ref": [
-        "EDO 09 l.67"
+        "EDO 09 l.65"
       ]
     }
   ],
@@ -2239,14 +2239,14 @@
       "id": "dur3",
       "texte": "Rythme : la soirée d'auberge est conçue pour les joueurs débutants et MJ débutants (interactions sociales, interprétation de PNJ)",
       "ref": [
-        "EDO 09 l.117"
+        "EDO 09 l.115"
       ]
     },
     {
       "id": "dur4",
       "texte": "Procès de Phillipe à Altdorf : au moins 3d10 jours, 50 à 100 pistoles par semaine (réduit par un juriste)",
       "ref": [
-        "EDO 09 l.161"
+        "EDO 09 l.159"
       ]
     },
     {
@@ -2267,7 +2267,7 @@
       "id": "dur7",
       "texte": "Rythme minuté du départ : Phillipe aborde les PJ au bout d'une demi-heure environ ; un cocher reste au moins 20 minutes aux latrines ; il faut 10 minutes pour remettre la roue ; la pluie commence une vingtaine de minutes après le départ et cesse au bout de quelques heures",
       "ref": [
-        "EDO 09 l.123",
+        "EDO 09 l.121",
         "EDO 10 l.58",
         "EDO 10 l.68",
         "EDO 10 l.72",
@@ -2298,7 +2298,7 @@
       "id": "comp3",
       "texte": "Johann Hindersson, péager (Bronze 5, profil complet EDOC 059 l.19-31) : colosse de 1m90 et 130 kg, gourdin et arbalète. Hook « Lourdes taxes » : il extorque les voyageurs car il a été cambriolé pendant qu'il somnolait, et récompense qui retrouve la bourse.",
       "categorie": "pnj",
-      "pourCeChapitre": "Péager à la croisée ou sur la route de la diligence (EDO 10 l.90-94) ; les cochers ivres (EDO 09 l.64-67) payent ou non le péage.",
+      "pourCeChapitre": "Péager à la croisée ou sur la route de la diligence (EDO 10 l.90-94) ; les cochers ivres (EDO 09 l.62-65) payent ou non le péage.",
       "ref": [
         "EDOC 059 l.11-31"
       ]
@@ -2307,7 +2307,7 @@
       "id": "comp4",
       "texte": "Aleanora « Al » Basfond, péager halfling (Bronze 5, profil EDOC 059 l.60-72) : escroque les passants avec sourire et arbalète chargée. Le compagnon la propose pour L'Ennemi dans l'Ombre « partout et à tout moment » quand les Personnages voyagent par voie terrestre, pour initier les joueurs novices au voyage. Hook « Une porte de sortie » : elle veut se ranger et paie qui perturbe les affaires de sa famille.",
       "categorie": "pnj",
-      "pourCeChapitre": "Péage-tutoriel sur la route de la diligence (EDO 10 l.62-94), joueurs novices (EDO 08 l.5, EDO 09 l.117).",
+      "pourCeChapitre": "Péage-tutoriel sur la route de la diligence (EDO 10 l.62-94), joueurs novices (EDO 08 l.5, EDO 09 l.115).",
       "ref": [
         "EDOC 059 l.33-40",
         "EDOC 059 l.58-72"
@@ -2337,7 +2337,7 @@
       "id": "comp7",
       "texte": "Les Justiciers (3e régiment de cavalerie d'Altdorf) : enquêtent sur crimes graves et corruption de patrouilleurs, badge à balance, dévots de Verena, réputés incorruptibles.",
       "categorie": "pnj",
-      "pourCeChapitre": "Arbitre possible si les Personnages traduisent Phillipe en justice ou volent la diligence (EDO 09 l.159-163, EDO 10 l.60) ; contrepoint à la rumeur « patrouilleurs corrompus » (EDO 09 l.104).",
+      "pourCeChapitre": "Arbitre possible si les Personnages traduisent Phillipe en justice ou volent la diligence (EDO 09 l.157-161, EDO 10 l.60) ; contrepoint à la rumeur « patrouilleurs corrompus » (EDO 09 l.102).",
       "ref": [
         "EDOC 057 l.9"
       ]
@@ -2346,7 +2346,7 @@
       "id": "comp8",
       "texte": "Charlotte-Samantha Maiers, sergent patrouilleur (Argent 4, profil EDOC 059 l.75-87) : escadron de 5 patrouilleurs, ancienne éclaireuse. Hook « Vengeance ciblée » : elle cherche des fripouilles dignes de confiance pour se venger de ses supérieurs.",
       "categorie": "pnj",
-      "pourCeChapitre": "Patrouille croisée sur la route (EDO 10 l.62-94) ou arrivant à La Diligence ; rumeur patrouilleurs corrompus (EDO 09 l.104) ; Phillipe capturé (EDO 09 l.159).",
+      "pourCeChapitre": "Patrouille croisée sur la route (EDO 10 l.62-94) ou arrivant à La Diligence ; rumeur patrouilleurs corrompus (EDO 09 l.102) ; Phillipe capturé (EDO 09 l.157).",
       "ref": [
         "EDOC 059 l.48-54"
       ]
@@ -2364,7 +2364,7 @@
       "id": "comp10",
       "texte": "Accroche « Un carrosse trop loin » : bande de bandits avec fausse diligence « Lygnes Rotchet » (héraldique et uniformes imités), prix très bas, vol des passagers en route. Le compagnon propose que ces faux cochers remplacent les cochers au début de L'Ennemi dans l'Ombre, pour des combats sur une diligence en marche.",
       "categorie": "scenario-annexe",
-      "pourCeChapitre": "Variante de l'option « Un problème de bandits » : cochers déguisés (EDO 10 l.20-28) ; diligence des Lignes du Rochet de la cour (EDO 09 l.13) ; cochers Gunnar et Hultz (EDO 09 l.63-67).",
+      "pourCeChapitre": "Variante de l'option « Un problème de bandits » : cochers déguisés (EDO 10 l.20-28) ; diligence des Lignes du Rochet de la cour (EDO 09 l.13) ; cochers Gunnar et Hultz (EDO 09 l.61-65).",
       "ref": [
         "EDOC 039 l.9-13"
       ]
@@ -2373,7 +2373,7 @@
       "id": "comp11",
       "texte": "Compagnies de diligences : liste (Lignes Rochet, Cartak, Flèche rouge, Tour du Roc, Loup coureur, Cannon Ball, Express impérial, Tunnel de Talabheim) ; Quatre Saisons en expansion avec réseau d'auberges exclusives ; Tour du Roc couvre Altdorf-Middenheim ; Lignes Rochet : vieille compagnie, prix +10 %, réservation, affrètements nobles, service hebdomadaire vers Helmgart.",
       "categorie": "lieu",
-      "pourCeChapitre": "Diligence des Quatre Saisons qui quitte l'auberge (EDO 09 l.5), diligence des Lignes du Rochet (EDO 09 l.13), auberge des Sept Rayons (EDO 09 l.67), Gîte des Cinq Frères des Quatre Saisons (EDO 10 l.94), Dame Isolde et les Rochet (EDO 10 l.11).",
+      "pourCeChapitre": "Diligence des Quatre Saisons qui quitte l'auberge (EDO 09 l.5), diligence des Lignes du Rochet (EDO 09 l.13), auberge des Sept Rayons (EDO 09 l.65), Gîte des Cinq Frères des Quatre Saisons (EDO 10 l.94), Dame Isolde et les Rochet (EDO 10 l.11).",
       "ref": [
         "EDOC 035 l.3-19",
         "EDOC 036 l.3-5",
@@ -2385,7 +2385,7 @@
       "id": "comp12",
       "texte": "Auberges relais : espacées d'environ 50 km (demi-journée de diligence), La Diligence citée comme modèle d'auberge relais impériale, variations locales de nourriture, boissons, propreté, prix et accueil ; renvoi au Pégase bondissant (Bâtiments du Reikland).",
       "categorie": "lieu",
-      "pourCeChapitre": "L'auberge La Diligence (EDO 08 l.3-57), ses prix (EDO 08 l.25, EDO 08 l.45, EDO 08 l.49) et la distance jusqu'à l'auberge des Sept Rayons (EDO 09 l.67).",
+      "pourCeChapitre": "L'auberge La Diligence (EDO 08 l.3-57), ses prix (EDO 08 l.25, EDO 08 l.45, EDO 08 l.49) et la distance jusqu'à l'auberge des Sept Rayons (EDO 09 l.65).",
       "ref": [
         "EDOC 039 l.3-7"
       ]
@@ -2423,7 +2423,7 @@
       "id": "comp16",
       "texte": "Vitesse de voyage : chaque point de Mouvement = 1,5 km/h au pas, 2,5 au trot, 3 au galop ; monture au pas 12 h sans repos ; Exténué par heure d'excès, Résistance Intermédiaire, effondrement si Exténué dépasse le Bonus d'Endurance.",
       "categorie": "regle",
-      "pourCeChapitre": "Allure de la diligence (3 km/h, EDO 10 l.64) et durée du trajet de 2 jours vers Altdorf (EDO 07 l.7) ; chevaux de Gustav pour la fuite de Phillipe (EDO 09 l.155).",
+      "pourCeChapitre": "Allure de la diligence (3 km/h, EDO 10 l.64) et durée du trajet de 2 jours vers Altdorf (EDO 07 l.7) ; chevaux de Gustav pour la fuite de Phillipe (EDO 09 l.153).",
       "ref": [
         "EDOC 043 l.5-11"
       ]
@@ -2477,7 +2477,7 @@
       "id": "comp22",
       "texte": "« On ne s'arrête pas ! » : sauter sur un véhicule/monture en mouvement par Test d'Athlétisme Intermédiaire (+0), échec = chute de 2 m ; Test opposé de Chevaucher contre un cavalier existant ; -20 depuis une position à l'arrêt.",
       "categorie": "regle",
-      "pourCeChapitre": "Se glisser dans la diligence en marche sous la pluie (Athlétisme Complexe, chute de 2 m, EDO 10 l.74) ; poursuite de Phillipe à cheval (EDO 09 l.155).",
+      "pourCeChapitre": "Se glisser dans la diligence en marche sous la pluie (Athlétisme Complexe, chute de 2 m, EDO 10 l.74) ; poursuite de Phillipe à cheval (EDO 09 l.153).",
       "ref": [
         "EDOC 047 l.17-21"
       ]
@@ -2486,7 +2486,7 @@
       "id": "comp23",
       "texte": "Incidents de monte (1d100) : sangle cassée 01-40, perte d'un fer 41-85, boiteux 86-98, patte brisée 99-00 ; Test de Chevaucher Complexe (-10) ou chute de 2 m ; Traîné au sol sur Échec Stupéfiant (Esquive Intermédiaire, pied dans l'étrier).",
       "categorie": "regle",
-      "pourCeChapitre": "Poursuite de Phillipe sur un cheval du propriétaire (EDO 09 l.155) ; Personnages cavaliers sans leurs chevaux (EDO 09 l.49-53).",
+      "pourCeChapitre": "Poursuite de Phillipe sur un cheval du propriétaire (EDO 09 l.153) ; Personnages cavaliers sans leurs chevaux (EDO 09 l.47-51).",
       "ref": [
         "EDOC 043 l.13-47"
       ]
@@ -2495,7 +2495,7 @@
       "id": "comp24",
       "texte": "Animaux : profils et prix (cheval de monte 15 CO, cheval de guerre léger 70 CO, poney 10 CO, âne ou mule 5 CO), tableau de Mouvement des montures, Trait Entêté des ânes et mules.",
       "categorie": "regle",
-      "pourCeChapitre": "Interdiction d'acheter des chevaux avant Bögenhafen (« Le mors aux dents », EDO 09 l.49-53), chevaux du propriétaire (EDO 09 l.155), attelage de la diligence (EDO 09 l.9).",
+      "pourCeChapitre": "Interdiction d'acheter des chevaux avant Bögenhafen (« Le mors aux dents », EDO 09 l.47-51), chevaux du propriétaire (EDO 09 l.153), attelage de la diligence (EDO 09 l.9).",
       "ref": [
         "EDOC 041 l.91-122"
       ]
@@ -2504,7 +2504,7 @@
       "id": "comp25",
       "texte": "Accroche « Le tonnerre des roues noires » : carrosses noirs à deux chevaux filant la nuit sur les routes impériales ; le capitaine Sigrid Wachsam, qui a étudié les observations depuis un an et identifié un tronçon près du château de Grauenburg, veut engager des non-patrouilleurs pour enquêter.",
       "categorie": "scenario-annexe",
-      "pourCeChapitre": "Résonance avec la diligence des Quatre Saisons lancée au galop (EDO 09 l.5) ; « quelque chose de déplaisant » sur la route (EDO 10 l.94) ; rumeurs (EDO 09 l.73-107).",
+      "pourCeChapitre": "Résonance avec la diligence des Quatre Saisons lancée au galop (EDO 09 l.5) ; « quelque chose de déplaisant » sur la route (EDO 10 l.94) ; rumeurs (EDO 09 l.71-105).",
       "ref": [
         "EDOC 044 l.15-17"
       ]
@@ -2513,7 +2513,7 @@
       "id": "comp26",
       "texte": "Étapes du voyage : nombre fixé par le MJ, modifié par le Mouvement le plus faible (augmentation de 1 ou 2 si <=3, moitié si tous les Mouvements >=6) ; Test d'Orientation Intermédiaire (+0) ou de Savoir pour réduire d'une étape (+20 avec carte) ; chaque étape : Météo, Activités, Rencontres, Phase d'arrivée.",
       "categorie": "regle",
-      "pourCeChapitre": "Trajet à pied d'environ une semaine contre deux jours de diligence (EDO 07 l.7) ; voyage de 180 km vers Altdorf (EDO 10 l.92) ; trajet jusqu'aux Sept Rayons, 75 km (EDO 09 l.67).",
+      "pourCeChapitre": "Trajet à pied d'environ une semaine contre deux jours de diligence (EDO 07 l.7) ; voyage de 180 km vers Altdorf (EDO 10 l.92) ; trajet jusqu'aux Sept Rayons, 75 km (EDO 09 l.65).",
       "ref": [
         "EDOC 050 l.3-11"
       ]
@@ -2522,9 +2522,9 @@
       "id": "comp27",
       "texte": "Météo (tableau par saison, 1d100), avec effets : Pluie (visibilité 25 m, armes à distance -10), Pluie diluvienne (-10 aux Tests physiques, -20 à distance, poudre exposée inutilisable, animaux Nerveux effrayés), Neige, Blizzard, Temps sec ; Activité Plein air (Survie en extérieur, -10 par degré) pour éviter l'Exposition.",
       "categorie": "regle",
-      "pourCeChapitre": "Pluie dès vingt minutes après le départ (EDO 10 l.72) ; tromblon des cochers qui ne tire que sur un résultat pair (EDO 10 l.88) ; saison hivernale (EDO 09 l.97).",
+      "pourCeChapitre": "Pluie dès vingt minutes après le départ (EDO 10 l.72) ; tromblon des cochers qui ne tire que sur un résultat pair (EDO 10 l.88) ; saison hivernale (EDO 09 l.95).",
       "ref": [
-        "EDOC 052 l.3-39"
+        "EDOC 052 l.3-37"
       ]
     },
     {
@@ -2533,14 +2533,14 @@
       "categorie": "regle",
       "pourCeChapitre": "Personnages trempés sur le toit de la diligence (EDO 10 l.72, EDO 10 l.13), repliés sous la pluie torrentielle (EDO 10 l.74).",
       "ref": [
-        "EDOC 052 l.41-75"
+        "EDOC 052 l.39-73"
       ]
     },
     {
       "id": "comp29",
       "texte": "Activités de voyage (une par étape, Exténué sur échec) : Plein air, Approvisionnement, Recueillir des informations (Ragot Intermédiaire, questions égales aux DR), Rester aux aguets (Perception, pas de surprise), Établir des cartes, Pratiquer une Compétence, Récupérer, Monter un camp.",
       "categorie": "regle",
-      "pourCeChapitre": "Voyage en diligence (EDO 10 l.62-94) ; Rester aux aguets avant l'embuscade de bandits optionnelle (EDO 10 l.24) ; Recueillir des informations pour les rumeurs (EDO 09 l.73-79) ; nourriture et ragots à l'auberge (EDO 08 l.25, EDO 09 l.19).",
+      "pourCeChapitre": "Voyage en diligence (EDO 10 l.62-94) ; Rester aux aguets avant l'embuscade de bandits optionnelle (EDO 10 l.24) ; Recueillir des informations pour les rumeurs (EDO 09 l.71-77) ; nourriture et ragots à l'auberge (EDO 08 l.25, EDO 09 l.19).",
       "ref": [
         "EDOC 053 l.3-54"
       ]
@@ -2567,7 +2567,7 @@
       "id": "comp32",
       "texte": "Rencontres fortuites (1d100) : environnement suspect, champ de bataille, déplacement de masse, « Oh non, pas eux ! », tentations sur la route, mauvaise influence (rumeurs sur le groupe), route à péage, la chose qui ne devrait pas être, La Providence (signes divins), un ami dans le besoin.",
       "categorie": "rencontre",
-      "pourCeChapitre": "Trajet de la diligence (EDO 10 l.62-94), avant le renvoi à « quelque chose de déplaisant » (EDO 10 l.94) ; rumeurs sur la route (EDO 09 l.98-99).",
+      "pourCeChapitre": "Trajet de la diligence (EDO 10 l.62-94), avant le renvoi à « quelque chose de déplaisant » (EDO 10 l.94) ; rumeurs sur la route (EDO 09 l.96-97).",
       "ref": [
         "EDOC 054 l.22-37"
       ]
@@ -2576,7 +2576,7 @@
       "id": "comp33",
       "texte": "Rencontres dangereuses (1d100) : route bloquée, Voleurs (renvoi à Wolmar Rotte, Wilhelm Kind), territoire hostile (Discrétion Rural Intermédiaire ou embuscade), terre empoisonnée, nature hostile, très mauvais temps (+40 à la Météo), équipement endommagé, Vérole du Tanneur, monture en fuite.",
       "categorie": "rencontre",
-      "pourCeChapitre": "Embuscade à venir avant la rencontre avec les mutants (chapitre 2, EDO 10 l.24, EDO 10 l.94) ; rumeur des bandits sur la route d'Altdorf (EDO 09 l.84) ; vol de biens dans l'auberge (EDO 09 l.119, EDO 08 l.37).",
+      "pourCeChapitre": "Embuscade à venir avant la rencontre avec les mutants (chapitre 2, EDO 10 l.24, EDO 10 l.94) ; rumeur des bandits sur la route d'Altdorf (EDO 09 l.82) ; vol de biens dans l'auberge (EDO 09 l.117, EDO 08 l.37).",
       "ref": [
         "EDOC 054 l.40-54"
       ]
@@ -2585,7 +2585,7 @@
       "id": "comp34",
       "texte": "Rencontre « Voleurs ! » : le voleur est aperçu juste devant à la phase d'arrivée avec les biens ; renvois à Wolmar Rotte (page 47) et Wilhelm Kind (page 53), PNJ d'un autre chapitre du compagnon.",
       "categorie": "rencontre",
-      "pourCeChapitre": "Vol nocturne imaginable à l'auberge (EDO 09 l.119, EDO 08 l.37) ; Phillipe voleur de cheval (EDO 09 l.155).",
+      "pourCeChapitre": "Vol nocturne imaginable à l'auberge (EDO 09 l.117, EDO 08 l.37) ; Phillipe voleur de cheval (EDO 09 l.153).",
       "ref": [
         "EDOC 054 l.47"
       ]
@@ -2603,7 +2603,7 @@
       "id": "comp36",
       "texte": "Trait Métamorphe (création) : transformation en un round, Test de Force Mentale Accessible (+20) au crépuscule à Mannslieb pleine ; Grand félin (profil), Traits et Frappe mortelle contre tous les adversaires.",
       "categorie": "regle",
-      "pourCeChapitre": "Félins dans les bois cités dans la rumeur « ne quittez pas la route » (EDO 09 l.98) ; grondement dans l'obscurité du trajet nocturne (EDOC 109 l.9).",
+      "pourCeChapitre": "Félins dans les bois cités dans la rumeur « ne quittez pas la route » (EDO 09 l.96) ; grondement dans l'obscurité du trajet nocturne (EDOC 109 l.9).",
       "ref": [
         "EDOC 108 l.31-55"
       ]
@@ -2621,7 +2621,7 @@
       "id": "comp38",
       "texte": "« Un ami dans le besoin » : voyage de nuit sur une route hantée (peut être la route de Helmgart), aubergiste dissuasif, bruine, torches impossibles, sanctuaire de Taal à minuit, fantôme de Johann Gespenst (Peur 2, profil EDOC 109 l.19-28), ossements à enterrer, tombe de 2 CO, récompense de quatre rubis de 15 CO par Greta.",
       "categorie": "scenario-annexe",
-      "pourCeChapitre": "Voyage de nuit après un départ tardif (EDO 10 l.9-11, EDO 10 l.64), si les Personnages ratent la diligence et partent à pied vers Altdorf (EDO 07 l.7, EDO 10 l.52) ; aubergiste bavard (EDO 09 l.43-45).",
+      "pourCeChapitre": "Voyage de nuit après un départ tardif (EDO 10 l.9-11, EDO 10 l.64), si les Personnages ratent la diligence et partent à pied vers Altdorf (EDO 07 l.7, EDO 10 l.52) ; aubergiste bavard (EDO 09 l.41-43).",
       "ref": [
         "EDOC 109 l.3-41"
       ]

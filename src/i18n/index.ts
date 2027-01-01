@@ -1,5 +1,5 @@
 /**
- * Seam i18n (plan évacué → https://github.com/MyEdO/game/issues/320) — PUR (aucun React/DOM) → importable par le moteur sans casser sa
+ * Seam i18n (plan évacué → https://github.com/MyEdO/game/issues/320) — PUR (aucun DOM) → importable par le moteur sans casser sa
  * pureté (peer module, comme src/data). `t(key, params)` résout depuis le catalogue français ; `MsgKey` en est
  * dérivé → une clé absente est une ERREUR DE COMPILATION.
  */

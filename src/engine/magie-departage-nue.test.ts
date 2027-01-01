@@ -22,7 +22,7 @@ import { castingBaseValue, castingValue, type SpellLike, incantationArcane } fro
 import { castTestOf, counterspellOutcomeFrom, evaluateCasting, resolveCasting } from './testDeMagie';
 import { type CastResult } from './magic';
 import type { Characteristics, Combatant, SkillInstance } from './types';
-import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from './combattantDeTest.testkit';
 import { drFixe } from './tests.testkit';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { LIVRE_D_INCANTATION } from './catalogueIncantation.testkit';
@@ -30,19 +30,19 @@ import { LIVRE_D_INCANTATION } from './catalogueIncantation.testkit';
 const CAT = catalogueDeTest(LIVRE_D_INCANTATION);
 const POLITIQUE = getTestPolicy(CAT);
 
-const ARCANE: SpellLike = { label: 'Sort d’essai', ecole: 'Magie des Arcanes', famille: 'arcane', cn: 1, duration: { kind: 'instant' } };
+const ARCANE: SpellLike = { label: 'Sort d’essai', famille: 'arcane', cn: 1, duration: { kind: 'instant' } };
 
 function mage(intelligence: number, advances: number, over: Partial<Combatant> = {}, id = 'c'): Combatant {
   const base: Characteristics = { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 };
   const skills: SkillInstance[] = [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances }];
-  return blessuresSurLeProfil({
+  return combattantDeTest({
     id, label: `Mage ${id}`, camp: 'groupe',
     characteristics: { ...base, intelligence },
     wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [],
     weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
     skills, talents: [], traits: [], spells: [], xp: 0, movement: 4,
     ...over,
-  }) as unknown as Combatant;
+  });
 }
 
 /** Jet d'incantation FIGÉ d'un lanceur de Niveau 45, obtenu par la composition réelle (dé 13, cible 25

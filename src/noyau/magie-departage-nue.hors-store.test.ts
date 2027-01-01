@@ -21,7 +21,7 @@ import { cascadeDeTest } from './cascade.testkit';
 import type { CascadeStep } from './pendings/cascade';
 import type { CascadeTestStep } from './pendings/etape';
 import { cleDeFixture } from './noyau.testkit';
-import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { rangeeOpposee, validerLeSortOppose } from './oppositionAuSort.testkit';
 import { incantationPosee } from './incantation.testkit';
@@ -29,15 +29,15 @@ import { incantationPosee } from './incantation.testkit';
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
-const mk = (id: string, camp: Combatant['camp'] = 'groupe'): Combatant => (blessuresSurLeProfil({
-  id, name: id, label: id, camp,
+const mk = (id: string, camp: Combatant['camp'] = 'groupe'): Combatant => (combattantDeTest({
+  id, label: id, camp,
   characteristics: { force: 40, dexterite: 40, agilite: 40, endurance: 40, 'force-mentale': 30, 'capacite-de-combat': 45, 'capacite-de-tir': 45, initiative: 40, intelligence: 30, sociabilite: 40 },
   wounds: blessuresDeBase(10), advantage: elanFixe(0), conditions: [], traumas: [],
   resilience: 3, fortune: 2, weapons: [], items: [],
   armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
   skills: [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 15 }],
   talents: [], movement: 4, bodyShape: 'humanoide', pos: { x: 0, y: 0 },
-}) as unknown as Combatant);
+}));
 
 /** Incantation ENNEMIE figée : Niveau de Compétence 60, cible testée 25 (Difficile + ward), dé 13 → DR 1. */
 const ENEMY_CAST = { cast: true, roll: 13, target: 25, base: 60, sl: drFixe(1), isCritical: false, isFumble: false };

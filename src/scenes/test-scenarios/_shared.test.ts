@@ -4,6 +4,7 @@ import { renforcerCompetence } from './_shared';
 import type { Combatant } from '../../engine/types';
 import { isWalkable } from '../../noyau/monde/scene';
 import { catalogueDuBanc } from '../../noyau/banc.testkit';
+import { combattantDeTest } from '../../engine/combattantDeTest.testkit';
 
 const CAT = catalogueDuBanc();
 
@@ -19,7 +20,7 @@ describe('arena (helper scénarios de test)', () => {
 });
 
 describe('renforcerCompetence (helper scénarios de test)', () => {
-  const heros = (): Combatant => ({ skills: [] }) as unknown as Combatant;
+  const heros = (): Combatant => combattantDeTest({ skills: [] });
 
   it('pose la Caractéristique de la donnée et renforce l’instance existante', () => {
     const h = heros();

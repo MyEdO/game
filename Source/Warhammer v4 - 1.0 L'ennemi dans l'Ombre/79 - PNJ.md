@@ -45,11 +45,9 @@ Les accents des PNJ de la campagne de **L'Ennemi Intérieur** sont normalement s
 
 > En fin de compte, c'est à vous de décider. Un MJ de Londres considérera les accents de l'Empire très différemment d'un MJ de Berlin, ou de New York, Mumbai ou Melbourne, il est donc inutile que nous vous disions : « tous les accents d'Altdorf sont identiques aux accents de Londres », cela pourrait vous sembler absurde, car cela devrait sûrement être un accent berlinois, ou parisien, etc.
 
-Donc, en supposant que vous aimiez imiter différents accents, c'est à vous de décider à quoi ressemble celui d'une personne originaire du Middenland dans vos parties, ou 
+Donc, en supposant que vous aimiez imiter différents accents, c'est à vous de décider à quoi ressemble celui d'une personne originaire du Middenland dans vos parties, ou du Stirland, ou du Nordland. Attribuez les accents que vous préférez à chacune des provinces et des grandes villes, et vous êtes prêt à jouer. Si vous cherchez des directives sur la façon de procéder, consultez le tableau ci-après, qui n'est proposé qu'à titre indicatif.
 
-<span id="page-145-0" data-folio="145"></span>du Stirland, ou du Nordland. Attribuez les accents que vous préférez à chacune des provinces et des grandes villes, et vous êtes prêt à jouer. Si vous cherchez des directives sur la façon de procéder, consultez le tableau ci-après, qui n'est proposé qu'à titre indicatif.
-
-| Accents     | Comment choisir son accent                                 |
+<span id="page-145-0" data-folio="145"></span>| Accents     | Comment choisir son accent                                 |
 |-------------|------------------------------------------------------------|
 | Villes      |                                                            |
 | Altdorf     | Accent de votre capitale                                   |

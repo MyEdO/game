@@ -163,10 +163,10 @@ export const TABLES = {
     [REVENUS_DU_TRAVAIL]: entrepris((get, set, step, hero) => {
       if (!hero || !step.result) return {};
       const cat = get().catalogue;
-      const def = garanti(activityById(String(step.meta?.activite), cat), String(step.meta?.activite), 'Activité de Revenus');
+      const def = garanti(activityById(garanti(step.meta?.activite, step.id, 'Activité'), cat), step.meta?.activite, 'Activité de Revenus');
       const issue = issueDeTest(step.result, { requis: 0 }, cat);
       const part = brancheDesRevenus(get, def, issue);
-      const source = sourceDuHeros(get(), hero.id, step.meta?.sourceDeRevenu === undefined ? undefined : String(step.meta.sourceDeRevenu));
+      const source = sourceDuHeros(get(), hero.id, step.meta?.sourceDeRevenu);
       const revenus = revenusAPrendre(get(), hero, part.pct,
         source ? { statut: source.statut, sourceId: source.id } : { gain: { carriere: hero.career, reussi: step.result.success } });
       const insert: BuiltCascadeStep[] = [];

@@ -24,7 +24,7 @@ import {
 import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
 import { levelsForCareer, type NiveauDeCarriere } from '../data/schemas/catalogue/porteurs';
 import { specLabel } from '../data/schemas/catalogue/libelles';
-import { blessuresSurLeProfil, blessuresDeBase, combattantDeTest } from './combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from './combattantDeTest.testkit';
 import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import type { TypeEntite } from '../data/schemas/grammaire/ref';
 import { catalogueDuBanc } from '../noyau/banc.testkit';
@@ -35,9 +35,9 @@ const careerLevels = collectionDuCatalogue('careerLevels', cat);
 const idDeFixture = <T extends TypeEntite>(type: T, id: string) => idDeFixtureSousCatalogue(type, id, undefined, cat);
 
 const hero = (over: Partial<Combatant> = {}): Combatant =>
-  (blessuresSurLeProfil({
+  combattantDeTest({
     id: 'h',
-    name: 'H',
+    label: 'H',
     camp: 'groupe',
     career: 'C1',
     careerLevel: 1,
@@ -51,7 +51,7 @@ const hero = (over: Partial<Combatant> = {}): Combatant =>
     talents: [],
     movement: 4,
     ...over,
-  })) as unknown as Combatant;
+  });
 
 // Carrière factice C1 : « Sens aiguisé (Au choix) » aux niveaux 1 ET 2 (comme Érudit avec
 // Savoir) — le scénario complet de désignation se joue dessus.

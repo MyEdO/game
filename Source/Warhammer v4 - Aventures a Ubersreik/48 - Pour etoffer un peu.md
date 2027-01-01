@@ -2,8 +2,6 @@
 
 # <span id="page-126-0" data-folio="126"></span>Pour étoffer un peu
 
-*(Page 127 partagée avec un chapitre voisin — le contenu de cette section figure dans le chapitre adjacent de l'extraction Marker.)*
-
 # **Comment commencer l'Aventure**
 
 Le scénario *Les coupables* commence sur les chapeaux de roues : les Personnages sont plongés dans une situation dangereuse puis embauchés par la suite pour enquêter. Mais cela ne fonctionne que si les Personnages sont héroïques et prêts à prendre des risques pour protéger leurs semblables. En supposant que vos PJ soient moins scrupuleux ou que vous souhaitiez un début plus lié à l'aventure, considérez les accroches alternatives suivantes :

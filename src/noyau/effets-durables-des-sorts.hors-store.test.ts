@@ -135,17 +135,17 @@ describe('la durée d’un Sort au calendrier (EDO 84 l.51-229)', () => {
   const mois = () => collectionDuCatalogue('calendarMonths', CAT);
 
   it('« 1 mois » et « 1 an » finissent au même jour, à la même heure ; une semaine a les jours du calendrier', () => {
-    const now = fromDate({ annee: 2512, mois: 3, jour: 12, heure: 9, minute: 30 }, CAT);
-    expect(toDate(now + minutes({ kind: 'clock', unite: 'months', value: 1 }, now), CAT)).toMatchObject({ annee: 2512, mois: { index: 4 }, jour: 12, heure: 9, minute: 30 });
-    expect(toDate(now + minutes({ kind: 'clock', unite: 'years', value: 1 }, now), CAT)).toMatchObject({ annee: 2513, mois: { index: 3 }, jour: 12, heure: 9, minute: 30 });
+    const now = fromDate({ annee: 2512, mois: 'sigmarzeit', jour: 12, heure: 9, minute: 30 }, CAT);
+    expect(toDate(now + minutes({ kind: 'clock', unite: 'months', value: 1 }, now), CAT)).toMatchObject({ annee: 2512, mois: { id: 'sommerzeit' }, jour: 12, heure: 9, minute: 30 });
+    expect(toDate(now + minutes({ kind: 'clock', unite: 'years', value: 1 }, now), CAT)).toMatchObject({ annee: 2513, mois: { id: 'sigmarzeit' }, jour: 12, heure: 9, minute: 30 });
     expect(minutes({ kind: 'clock', unite: 'weeks', value: 2 }, now)).toBe(2 * collectionDuCatalogue('calendarWeekdays', CAT).length * MINUTES_PER_DAY);
   });
 
   it('un mois plus court finit à son dernier jour, et l’année tourne', () => {
     const dernier = mois().length - 1;
-    const now = fromDate({ annee: 2512, mois: dernier, jour: mois()[dernier].jours, heure: 0, minute: 0 }, CAT);
+    const now = fromDate({ annee: 2512, mois: mois()[dernier].id, jour: mois()[dernier].jours, heure: 0, minute: 0 }, CAT);
     const fin = toDate(now + minutes({ kind: 'clock', unite: 'months', value: 1 }, now), CAT);
-    expect(fin).toMatchObject({ annee: 2513, mois: { index: 0 }, jour: Math.min(mois()[dernier].jours, mois()[0].jours) });
+    expect(fin).toMatchObject({ annee: 2513, mois: { id: mois()[0].id }, jour: Math.min(mois()[dernier].jours, mois()[0].jours) });
   });
 
   it('« jusqu’au prochain équinoxe » finit au début du premier des jours nommés ; le jour même, au suivant', () => {

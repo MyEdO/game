@@ -3,7 +3,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { seedBattleRng } from './battleRng';
 import type { Combatant } from '../engine/types';
-import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { MANQUE_DE_TEST, TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { defenseEnCours } from './combat/oppositionDuCoup';
 import { idDeLaDefense, defensePosee } from './defenseReactive.testkit';
@@ -13,6 +13,7 @@ import { attaqueEnCours } from './combat/attaqueEnCours';
 import { attaquePosee, idDeLAttaque } from './attaque.testkit';
 import { idDeLIncantation, incantationPosee } from './incantation.testkit';
 import { incantationEnCours } from './etapeDIncantation';
+import { naitreLaTouche } from '../engine/modeDeCombat';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -25,15 +26,15 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
  * des unités nourrit Percutante/Dévastatrice et la localisation inversée).
  */
 const C = (over: Partial<Combatant>): Combatant =>
-  (blessuresSurLeProfil({
-    id: 'X', name: 'X', camp: 'groupe',
+  combattantDeTest({
+    id: 'X', label: 'X', camp: 'groupe',
     characteristics: { 'capacite-de-combat': 45, 'capacite-de-tir': 45, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
     wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [], traumas: [],
-    weapons: [{ name: 'Épée', type: 'melee', damage: { plusBF: false, flat: 4 }, qualities: [] }],
+    weapons: [{ label: 'Épée', type: 'melee', damage: { plusBF: false, flat: 4 }, qualities: [] }],
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
     skills: [], talents: [], movement: 4, bodyShape: 'humanoide', pos: { x: 0, y: 0 },
     ...over,
-  })) as unknown as Combatant;
+  });
 
 function setupForcedAttack() {
   seedBattleRng(7);
@@ -93,15 +94,15 @@ describe('jetImposerLeResultat — choisir la valeur du dé d’un succès forc�
 
   // Sans Résilience en cours, le MÊME verbe sert l'autre provenance du dé (option « Dés fixés », #939) :
   // il applique bien la valeur, mais ÉVALUÉE — aucune réussite forcée, aucun `forcee` posé. (L'affordance,
-  // elle, reste gatée par l'option + le contrôle du siège : `fixed-die.test.ts`.)
+  // elle, reste gatée par l'option + le contrôle du siège.)
   it('attaque non forcée → le dé s’applique au NATUREL, sans rien forcer', () => {
     seedBattleRng(7);
     banc.setState({
       battle: { combatants: [C({ id: 'A', resilience: 2 }), C({ id: 'B', camp: 'ennemis' })], log: [] } as never,
       ...attaquePosee({
         attackerId: 'A', targetId: 'B', location: null,
-        result: { hit: true, attackerRoll: 22, netSL: 2, critical: true, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST, attackerDetail: { label: 'Corps à corps', difficulty: 'intermediaire', base: 45, modifier: 0, target: 45, roll: 22, success: true, sl: 2 } } as never,
-      }),
+        result: naitreLaTouche({ attackerRoll: 22, netSL: 2, critical: true, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST, attackerDetail: { label: 'Corps à corps', difficulty: 'intermediaire', base: 45, modifier: 0, target: 45, roll: 22, success: true, sl: 2 } as never }, 'gardee'),
+      } as never),
     });
     banc.getState().jetImposerLeResultat('cascade', 44, idDeLAttaque(banc.getState()));
     const res = attaqueEnCours(banc.getState())!.result!;

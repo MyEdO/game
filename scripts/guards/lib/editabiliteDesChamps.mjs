@@ -4,7 +4,7 @@ import { SymbolFlags, TypeFlags } from 'typescript/sync';
 // (`src/noyau/edition/gestes.ts`), que tout hôte appelle, est la seule interface d'auteur.
 //
 // Le défaut fermé : un champ du document qui n'est joignable QUE par le compilateur d'authoring
-// (`mapSpec.ts`), un script `.mjs` ou l'interface web (`src/ui/**`) — donc jamais par l'éditeur de l'auteur.
+// (`mapSpec.ts`), ou un script `.mjs` — donc jamais par l'éditeur de l'auteur.
 // L'omission est SILENCIEUSE : le champ existe au modèle, le moteur le lit, aucun test ne casse. La garde ferme la
 // CLASSE ; quatre exigences la rendent réfutable :
 //

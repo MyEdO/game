@@ -67,7 +67,6 @@ import {
   subirLeProbleme,
   tomberDansLEmbuscade,
   type Trajet,
-  TRAJETS,
   vehiculeDuTrajet,
   continueTravelAfterNight,
   victoireDeLEmbuscade,
@@ -88,7 +87,7 @@ function cloreLePasDeCourse(get: Get, set: Set, { journee }: Extract<Cloture, { 
 
 /** Les km et les heures du jour, une fois l'attelage repassé au pas, que l'étape `step` porte. */
 const journeeDuPasDeCourse = (step: CascadeStep) => ({
-  km: Number(garanti(step.meta?.km, step.id, 'km du jour')), hours: Number(garanti(step.meta?.hours, step.id, 'heures du jour')),
+  km: garanti(step.meta?.km, step.id, 'km du jour'), hours: garanti(step.meta?.hours, step.id, 'heures du jour'),
 });
 
 function avancerAvecExposition(get: Get, set: Set, duree: number, trajet: Trajet): BuiltCascadeStep[] {
@@ -211,9 +210,8 @@ export const INTERRUPTIONS_DE_PERIL = [PERIL_DIFFERE] as const;
 export const TABLES = {
   appliers: {
     suiteDuTrajet: (get, set, step) => {
-      const trajet = TRAJETS.find((tr) => tr === step.meta?.trajet);
-      const minutes = step.meta?.minutes;
-      if (!trajet || typeof minutes !== 'number') return;
+      const { trajet, minutes } = step.meta ?? {};
+      if (!trajet || minutes === undefined) return;
       switch (step.meta?.phaseDuTrajet) {
         case 'rounds': {
           const fin = get().gameTime + minutes;
@@ -237,8 +235,8 @@ export const TABLES = {
     rythmeForceATerre: entrepris((get, set, step, hero) => {
       if (!step.result) return;
       const m = step.meta!;
-      const kmLeft = Number(m.kmLeft), galloped = Number(m.galloped);
-      let km = Number(m.km), hours = Number(m.hours);
+      const kmLeft = garanti(m.kmLeft, step.id, 'km à faire'), galloped = garanti(m.galloped, step.id, 'km galopés');
+      let km = garanti(m.km, step.id, 'km du jour'), hours = garanti(m.hours, step.id, 'heures du jour');
       const plan = get().travelPlan!;
       const cat = get().catalogue, possede = vehiculeDuGroupeEnRoute(get());
       const gallopKmh = vitesseDeLAttelage(attelageDuTrajet(get()), 'galop', cat);
@@ -307,7 +305,7 @@ export const TABLES = {
       const journee = journeeDuPasDeCourse(step);
       return step.result.success
         ? finirLaChaine(get, set, journee, [])
-        : subirLeProbleme(get, set, String(garanti(step.meta?.nonMaitrise, step.id, 'rangée subie')), journee, [], step.meta?.apresSuite ?? [], hero);
+        : subirLeProbleme(get, set, garanti(step.meta?.nonMaitrise, step.id, 'rangée subie'), journee, [], step.meta?.apresSuite ?? [], hero);
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
 

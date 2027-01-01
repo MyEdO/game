@@ -4,7 +4,7 @@ import type { EtatDeJeu } from '../etat';
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
 import type { Get, Set as SetFn } from '../flowTypes';
 import type { CascadeStep } from '../pendings/cascade';
-import type { CascadeStepMeta } from '../pendings/etape';
+import type { CascadeStepMeta } from '../pendings/metaDEtape';
 import type { PorteurDuFlow } from '../pendings/dialogue';
 import type { Combatant } from '../../engine/types';
 import { catalogueDu } from '../../engine/catalogueDu';

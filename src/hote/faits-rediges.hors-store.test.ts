@@ -29,6 +29,10 @@ import type { OpsCtx } from '../engine/ops/contexte';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { tableTotale } from '../lib/tableTotale';
+import { MALADIES_DE_TEST, idDeMaladie } from '../engine/maladie.testkit';
+import { poserLeDataset } from '../data/datasetDeTest.testkit';
+
+poserLeDataset('maladies', (livre) => [...livre, ...MALADIES_DE_TEST]);
 
 /** Le même malus d'ivresse `n` à chaque Caractéristique que l'ivresse touche. LDB 09 l.473 */
 const malusEgal = (n: number) => tableTotale(DRUNK_CARACS, () => n);
@@ -86,8 +90,8 @@ const PHRASES: [FaitApplique, string, (string | EffectSource)?][] = [
   [{ genre: 'sequelle', ...sur, fiches: [{ fiche: 'dechirure-autre-mineure', unites: 1 }], localisation: 'brasG', valeur: 0, convalescence: { etape: 'raccourcie', jours: 1, reste: 22 } }, 'Cobaye : la Guérison raccourcit de 1 jour la convalescence de Déchirure musculaire (Mineure) (Bras gauche), reste 22.'],
   [{ genre: 'sequelle', ...sur, fiches: [{ fiche: 'dechirure-jambe-majeure', unites: 1 }], localisation: 'jambeD', valeur: 0, convalescence: { etape: 'diagnostiquee', reste: 40 } }, 'Cobaye : Déchirure musculaire (Majeure) (Jambe droite) demande encore 40 jours avant de pouvoir réutiliser ce membre.'],
   [{ genre: 'sequelle', ...sur, fiches: [{ fiche: 'dechirure-autre-mineure', unites: 1 }], localisation: 'brasG', valeur: 0, convalescence: { etape: 'soinManque' } }, 'Cobaye : le traitement de Déchirure musculaire (Mineure) (Bras gauche) échoue, le mal suivra son cours.'],
-  // EDOC 052 l.57
-  [{ genre: 'effet', ...sur, op: { op: 'aggravateSymptom', disease: { id: 'pneumonie' }, symptom: { id: 'fievre' }, gravite: 'grave' }, valeur: 1 }, 'Cobaye voit le symptôme Fièvre devenir Grave (Pneumonie).', 'Pneumonie'],
+  // EDOC 052 l.55
+  [{ genre: 'effet', ...sur, op: { op: 'aggravateSymptom', disease: { id: idDeMaladie('pneumonie-de-test') }, symptom: { id: 'fievre' }, gravite: 'grave' }, valeur: 1 }, 'Cobaye voit le symptôme Fièvre devenir Grave (Pneumonie).', 'Pneumonie'],
   // LDB 18 l.303-309 ; AA 46 l.57
   [{ genre: 'aideMedicale', ...sur, valeur: 1 }, 'Cobaye reçoit l’Aide Médicale qu’attendait sa blessure.'],
   // LDB 09 l.473
@@ -97,19 +101,19 @@ const PHRASES: [FaitApplique, string, (string | EffectSource)?][] = [
   // LSS 42 l.67-71
   [{ genre: 'ivresse', ...sur, valeur: 1, total: 1, malus: { 'capacite-de-tir': -20, dexterite: -20, intelligence: -20 } }, 'Cobaye : 1 échec(s) à l’alcool, −20 aux CT, Dex et Int.'],
   // LDB 20 l.10-14
-  [{ genre: 'maladie', ...sur, id: 'rhume-commun', issue: 'contractee', valeur: 1 }, 'Cobaye contracte : Rhume commun.'],
+  [{ genre: 'maladie', ...sur, id: 'rhume-de-test', issue: 'contractee', valeur: 1 }, 'Cobaye contracte : Rhume de test.'],
   // LDB 19 l.76 ; EDOC 103 l.15
   [{ genre: 'mutation', ...sur, id: 'pattes-d-animaux', valeur: 1 }, 'Cobaye mute : Pattes d’animaux.'],
   [{ genre: 'mutation', ...sur, id: 'pattes-d-animaux', valeur: 1, duree: { rounds: 5 } }, 'Cobaye mute : Pattes d’animaux pendant 5 Rounds.'],
   // LDB 14 l.177 ; AA 69 l.19
   [{ genre: 'monture', ...sur, monture: { id: 'cheval', nom: fixtureText('Destrier') }, valeur: 1 }, 'Cobaye enfourche Destrier.'],
   [{ genre: 'monture', ...sur, monture: { id: 'cheval', nom: fixtureText('Destrier') }, valeur: -1 }, 'Cobaye quitte sa monture (Destrier).'],
-  // EDOC 052 l.75 ; LDB 20 l.194
-  [{ genre: 'dureeDeMaladie', ...sur, id: 'rhume-commun', valeur: 4 }, 'Cobaye : Rhume commun persiste (+4 jours).'],
+  // EDOC 052 l.73 ; LDB 20 l.194
+  [{ genre: 'dureeDeMaladie', ...sur, id: 'rhume-de-test', valeur: 4 }, 'Cobaye : Rhume de test persiste (+4 jours).'],
   // MSRC 10 l.91
-  [{ genre: 'dureeDeMaladie', ...sur, id: 'rhume-commun', valeur: -2 }, 'Cobaye : la durée de « Rhume commun » est réduite de 2 jours.'],
+  [{ genre: 'dureeDeMaladie', ...sur, id: 'rhume-de-test', valeur: -2 }, 'Cobaye : la durée de « Rhume de test » est réduite de 2 jours.'],
   // LDB 41 l.84
-  [{ genre: 'dureeDeMaladie', ...sur, id: 'rhume-commun', valeur: 0 }, 'Cobaye : la durée de « Rhume commun » ne peut pas être réduite.'],
+  [{ genre: 'dureeDeMaladie', ...sur, id: 'rhume-de-test', valeur: 0 }, 'Cobaye : la durée de « Rhume de test » ne peut pas être réduite.'],
 ];
 
 describe('l’hôte rédige un fait (`redigerLEntree`)', () => {
@@ -240,10 +244,10 @@ describe('l’hôte rédige un fait (`redigerLEntree`)', () => {
 describe('le ton d’une conséquence de maladie, de soin, d’alcool, de chute ou de réparation se dérive de son sens pour la cible (#4574)', () => {
   const sequelle = (valeur: number): FaitApplique => ({ genre: 'sequelle', ...sur, fiches: [{ fiche: 'amputation-plaie', unites: 1 }], localisation: 'brasD', valeur });
   const MATRICE: [string, FaitApplique, string][] = [
-    ['maladie contractée', { genre: 'maladie', ...sur, id: 'rhume-commun', issue: 'contractee', valeur: 1 }, 'echec'],
-    ['Durée allongée', { genre: 'dureeDeMaladie', ...sur, id: 'rhume-commun', valeur: 3 }, 'echec'],
-    ['Durée raccourcie', { genre: 'dureeDeMaladie', ...sur, id: 'rhume-commun', valeur: -1 }, 'reussite'],
-    ['Durée inchangée', { genre: 'dureeDeMaladie', ...sur, id: 'rhume-commun', valeur: 0 }, 'neutre'],
+    ['maladie contractée', { genre: 'maladie', ...sur, id: 'rhume-de-test', issue: 'contractee', valeur: 1 }, 'echec'],
+    ['Durée allongée', { genre: 'dureeDeMaladie', ...sur, id: 'rhume-de-test', valeur: 3 }, 'echec'],
+    ['Durée raccourcie', { genre: 'dureeDeMaladie', ...sur, id: 'rhume-de-test', valeur: -1 }, 'reussite'],
+    ['Durée inchangée', { genre: 'dureeDeMaladie', ...sur, id: 'rhume-de-test', valeur: 0 }, 'neutre'],
     ['échec à l’alcool', { genre: 'ivresse', ...sur, valeur: 1, total: 1, malus: malusEgal(-10) }, 'echec'],
     ['ivresse dissipée', { genre: 'ivresse', ...sur, valeur: -1, duree: { minutes: 420 } }, 'reussite'],
     ['séquelle posée', sequelle(1), 'echec'],
@@ -284,11 +288,11 @@ function pucesDesFaits(faitsDe: (lui: { cible: string; camp: 'groupe' }) => Fait
  *  réparation et de progression, à la révélation d'une étape (`zonesDeLEcran`). */
 describe('la puce d’une conséquence de maladie, de soin, d’alcool, de privation, de chute, de psychologie, de désignation, de réparation ou de progression (#4574 ; #6840 ; #6952 ; #6845)', () => {
   it('maladie, Durée, Aide Médicale, Ivresse et son dessoûlage, séquelle guérie, Exposition, air, chute, objet réparé, Trait accordé envers un individu, cauchemars, désignations et progressions acquises : leur libellé, leur valeur, leur ton', () => {
-    const rhume = refLabel('maladies', { id: 'rhume-commun' });
+    const rhume = refLabel('maladies', { id: 'rhume-de-test' });
     expect(pucesDesFaits((lui) => [
-      { genre: 'maladie', ...lui, id: 'rhume-commun', issue: 'contractee', valeur: 1 },
-      { genre: 'maladie', ...lui, id: 'rhume-commun', issue: 'guerie', valeur: -1 },
-      { genre: 'dureeDeMaladie', ...lui, id: 'rhume-commun', valeur: -2 },
+      { genre: 'maladie', ...lui, id: 'rhume-de-test', issue: 'contractee', valeur: 1 },
+      { genre: 'maladie', ...lui, id: 'rhume-de-test', issue: 'guerie', valeur: -1 },
+      { genre: 'dureeDeMaladie', ...lui, id: 'rhume-de-test', valeur: -2 },
       { genre: 'aideMedicale', ...lui, valeur: 1 },
       { genre: 'ivresse', ...lui, valeur: 1, total: 4, malus: malusEgal(-30) },
       { genre: 'ivresse', ...lui, valeur: -1, duree: { minutes: 420 } },

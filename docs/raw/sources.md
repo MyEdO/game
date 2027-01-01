@@ -130,8 +130,8 @@ le lieu du massacre et l'auberge suivante, que joue la campagne « diligence » 
 | Passage | Ce qu'il fonde |
 |---|---|
 | `EDO 21 l.17-30` | l'arrivée à Altdorf, et ce que la ville fait aux nouveaux venus et à leur Sixième Sens |
-| `EDO 24 l.5-25`, `EDO 26 l.5-121` | la Königsplatz et son chasseur de primes, la soirée au Batelier et ses variantes |
-| `EDO 29 l.5`, `EDO 30 l.5-15`, `EDO 31 l.5-33` | le passage gratuit à bord du Bérébéli, le Reik et le canal de Weissbruck : étapes, durées, dangers |
+| `EDO 24 l.5-25`, `EDO 26 l.5-119` | la Königsplatz et son chasseur de primes, la soirée au Batelier et ses variantes |
+| `EDO 29 l.5`, `EDO 30 l.5-13`, `EDO 31 l.5-33` | le passage gratuit à bord du Bérébéli, le Reik et le canal de Weissbruck : étapes, durées, dangers |
 | `EDO 32 l.5-105` | Weissbruck, et l'attaque du Bérébéli : fumée de la cabine, pots d'huile enflammée, amarre |
 | `EDO 33 l.5-20`, `EDO 34 l.5-13` | ce que la lettre de « Q.F. » laisse déduire, le sort d'Adolphus, et la Bögen à remonter |
 | `EDO 36 l.9-35` | Adolphus Kuftsos et ses hommes de main, que sa blessure et un Commandement raté laissent Brisés |
@@ -157,7 +157,7 @@ Ce que joue la campagne « diligence » au deuxième tome (dossiers `MSR` du pro
 | `MSR 15 l.15-67` | Altdorf : contrôle du fleuve, avis de recherche (20 % par jour), filature de la Main Pourpre, entraînement |
 | `MSR 76 l.5-33` | l'aval ou l'amont au départ de Wittgendorf, et ce qui arrive à qui refuse les Blucher |
 | `MSR 77 l.5-35` | l'achat de la cargaison à 15 % au-dessus du prix, et le contrat des Blucher |
-| `MSR 78 l.5-49` | l'auberge Le Col du Cygne et ses clients |
+| `MSR 78 l.5-48` | l'auberge Le Col du Cygne et ses clients |
 | `MSR 83 l.7-19` | Klaus le contremaître |
 | `MSR 83 l.23-47` | les quatre façons de perdre le bateau à Altdorf, ou de l'y laisser à quai |
 

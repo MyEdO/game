@@ -103,10 +103,10 @@ export interface WallSpec extends WallOverlay {
   crossable?: boolean;
   /** Hauteur d'ALLÈGE (m) de CETTE arête franchissable (`WallSeg.allege`, `LDB 15 l.55`). Exigée par `crossable`. */
   allege?: number;
-  /** Hauteur de chute (m) de qui SE SUSPEND d'abord à la croisée (`WallSeg.suspendu`, `EDO 09 l.153`) :
+  /** Hauteur de chute (m) de qui SE SUSPEND d'abord à la croisée (`WallSeg.suspendu`, `EDO 09 l.151`) :
    *  valeur de CETTE fenêtre, offerte au saut seulement sous sa hauteur réelle. Exige `crossable`. */
   suspendu?: number;
-  /** Porte SECRÈTE (`WallSeg.secret`, `EDO 58 l.241`) : masquée en jeu tant qu'elle n'est pas révélée.
+  /** Porte SECRÈTE (`WallSeg.secret`, `EDO 58 l.239`) : masquée en jeu tant qu'elle n'est pas révélée.
    *  Exige `door` ; la porte est posée FERMÉE (`closed`). Arête cardinale seulement. Porte sa
    *  `difficulty` (Test de Perception, `LDB 12 l.137`) et sa `face` découvrable — `porteuse` (la case
    *  `(x,y)` canonique), `voisine` (à travers `side`) ou `les-deux` (`EDO 51 l.106`). */

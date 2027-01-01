@@ -107,7 +107,7 @@
 //     `scripts/hooks/ecrans-ui.json` deviendra le jour où une entrée y tiendra sur deux lignes) ;
 //   · le REPLI ne voit ni accolade ouvrante ni entrée multiligne : ce qu'il rate, il le rate en
 //     silence, et c'est le prix d'une image que le lecteur rend `null` ;
-//   · une table de MAPPING qui vit sous un chemin de `PORTEURS` (`hors-modal-intent-path.test.ts`)
+//   · une table de MAPPING qui vit sous un chemin de `PORTEURS`
 //     compte comme un stock : la condition de porteur est un CHEMIN, et une ligne de mapping de plus dans une lib de garde se DÉCLARE par `CLIQUET:` comme
 //     toute autre croissance ;
 //   · un stock de DOSSIERS passé en ARGUMENT est HORS DE VUE, et c'est le prix payé pour cesser de
@@ -494,7 +494,7 @@ const ENTETE_INERTE =
 /**
  * DÉPLACEMENT : une entrée qui QUITTE un porteur DISPARU et reparaît À L'IDENTIQUE ailleurs dans le
  * même diff. Le stock ne grandit pas — c'est le même élément, sous un autre toit —, donc
- * `git mv aStock.mjs bStock.mjs` d'un porteur de six entrées vaut net 0 (#1720). Un `CLIQUET: +6`
+ * `git mv` d'un porteur de six entrées vaut net 0 (#1720). Un `CLIQUET: +6`
  * y serait faux par construction : `+N` compte les entrées du stock, pas un déménagement.
  *
  * BORNE : la source doit DISPARAÎTRE (son post-chemin est `/dev/null`). Sa raison est un

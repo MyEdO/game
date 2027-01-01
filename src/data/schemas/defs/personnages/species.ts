@@ -49,7 +49,7 @@ const doc = document(
     activitesDuFamilier: refs('activity', { min: 1 }).optional(),
     /** VDM 82 l.104, l.110 */
     sortsDuMaitre: z.number().int().nonnegative().optional(),
-    /** ADE3 70 l.47 ; LDB 19 l.76-81 */
+    /** ADE3 70 l.45 ; LDB 19 l.76-81 */
     mutationsDeLaRace: ref('race').optional(),
     movement: z.number(),
     fate: nommerChamps(z.strictObject({ fate: z.number(), resilience: z.number(), extra: z.number() }), {

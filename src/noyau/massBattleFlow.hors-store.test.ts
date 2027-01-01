@@ -1,3 +1,4 @@
+import { resolution } from '../engine/resolution.testkit';
 import { bibliothequeDe, composer, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, idDeFixtureSousCatalogue, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
@@ -14,11 +15,11 @@ import { fixtureText } from '../i18n/fixtureText';
 import { applyEffects } from './effets/effets';
 import { imposerLesD100 } from './battleRng.testkit';
 import { etapeCourante } from './cargaison.testkit';
-import * as activites from '../engine/activities';
+import * as resolutions from '../engine/resolutionDActivite';
 import { secondReadOf } from './jetDeLEtape';
 import type { CascadeRoll } from './pendings/cascade';
 import { garanti } from '../lib/garanti';
-import { catalogueDeBataille, effet, reussite, scene, sceneId } from './batailleDeMasse.testkit';
+import { auFait, catalogueDeBataille, effet, scene, sceneId } from './batailleDeMasse.testkit';
 import {
   A,
   aguerri,
@@ -345,7 +346,7 @@ describe('Test combiné d\'Activité (ADE II 28 l.19/46) — un jet vs deux comp
     const e = etape()!;
     const [bas, haut] = [e.target!, e.second!.target].sort((x, y) => x - y);
     const double = garanti([11, 22, 33, 44, 55, 66, 77, 88].find((d) => (ou === 'entre' ? d > bas && d <= haut : d > haut)), ou, 'double de fixture');
-    const espion = vi.spyOn(activites, 'matchBattleOutcomes');
+    const espion = vi.spyOn(resolutions, 'issueDActivite');
     jeter(double);
     const { issue } = garanti(espion.mock.calls[0], ou, 'bandes lues')[1];
     espion.mockRestore();
@@ -420,8 +421,8 @@ describe('Scènes cinématiques — les PJ postés y participent (ADE II 29 l.7-
       'activities.json': [
         ...livre['activities.json']!,
         scene(id, 'Survol du banc', 'test', {
-          test: { characteristic: 'initiative', difficulty: 'intermediaire' }, generalDownOn: 'stupefying',
-          issues: [{ ...reussite(effet('might', -15, 'ennemi')), when: 'generalDown' }],
+          generalDownOn: 'stupefying',
+          resolution: resolution({ characteristic: 'initiative', difficulty: 'intermediaire' }, [auFait('generalDown', effet('might', -15, 'ennemi'))]),
         }),
       ],
     });
@@ -460,8 +461,7 @@ describe('Scènes cinématiques — les PJ postés y participent (ADE II 29 l.7-
     const livre = livreDe(origine);
     const catalogue = catalogueDeTest({ ...livre, 'activities.json': [
       ...livre['activities.json']!,
-      { ...survol, id: idSurvol, issues: survol.issues!.map((bande) => bande.chains
-        ? { ...bande, chains: bande.chains.map((id) => id === charge.id ? idCharge : id) } : bande) },
+      { ...survol, id: idSurvol, resolution: JSON.parse(JSON.stringify(survol.resolution).split(JSON.stringify([charge.id])).join(JSON.stringify([idCharge]))) },
       { ...charge, id: idCharge, label: nomCharge },
     ] });
     expect(refusDeSceneDeBataille(banc.getState(), idSurvol, origine)).toEqual({ motif: 'sceneHorsSituation' });
@@ -552,9 +552,9 @@ describe('Scène de COMBAT — touches ET kills (ADE II 29 l.30)', () => {
     auRound();
     const mb = mbState();
     banc.setState({ massBattle: { ...mb, combatScene: { sceneId: 'charge', hits: 0, hitters: [] } } });
-    const hero = { id: 'h1', camp: 'groupe', bodyShape: 'biped' } as unknown as Combatant;
-    const foe = { id: 'e1', camp: 'ennemis', bodyShape: 'biped' } as unknown as Combatant;
-    const other = { id: 'h2', camp: 'groupe', bodyShape: 'biped' } as unknown as Combatant;
+    const hero = combattantDeTest({ id: 'h1', camp: 'groupe', bodyShape: 'bipede' });
+    const foe = combattantDeTest({ id: 'e1', camp: 'ennemis', bodyShape: 'bipede' });
+    const other = combattantDeTest({ id: 'h2', camp: 'groupe', bodyShape: 'bipede' });
     const g = banc.getState; const s = banc.setState;
     massBattleTrackHit(g, s, hero, foe);
     massBattleTrackHit(g, s, hero, foe);

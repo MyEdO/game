@@ -26,7 +26,7 @@ Uta est assistée par Théo Luckstein, un barman à la carrure massive (Domestiq
 
 Le personnel et les clients peuvent être source de rumeurs et renseigner les aventuriers au sujet du village d'Unterbaum (voir *Les Baumenvolks*). Les clients de l'auberge jouent souvent à des jeux dans lesquels ils misent de petites sommes d'argent. Leur préféré est un jeu étrange, aux cartes finement illustrées, très à la mode ces temps-ci, et ils accueillent volontiers les éventuels nouveaux joueurs qui ont quelques sous à parier.
 
-Cependant, toute question au sujet des Collines Stériles ne trouvera pour réponse que les mêmes prières prononcées à mivoix (*« Que Sigmar nous garde ! »*) et les mêmes regards inquiets qu'à Kemperbad. Le personnel de l'auberge peut recommander Corrobreth, le prêtre du village d'Unterbaum, comme informateur fiable au sujet des collines. Ils peuvent aussi indiquer le chemin jusqu'au village, qui se trouve à quelques kilomètres de l'auberge seulement.
+Cependant, toute question au sujet des Collines Stériles ne trouvera pour réponse que les mêmes prières prononcées à mi-voix (*« Que Sigmar nous garde ! »*) et les mêmes regards inquiets qu'à Kemperbad. Le personnel de l'auberge peut recommander Corrobreth, le prêtre du village d'Unterbaum, comme informateur fiable au sujet des collines. Ils peuvent aussi indiquer le chemin jusqu'au village, qui se trouve à quelques kilomètres de l'auberge seulement.
 
 ### **La traversée de la Narn**
 

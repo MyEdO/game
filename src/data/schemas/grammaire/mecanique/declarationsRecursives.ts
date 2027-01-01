@@ -234,7 +234,7 @@ const declarationsDOpsRecursives = <O, V, P, F, D, FS, DA>(liens: LiensChampsDOp
     tributLivre: liens.flowJoueEnScene().optional(),
   }), { op: { label: "opération"  }, navire: { label: "navire" , texte: { regime: "technique"} }, crew: { label: "équipage" }, chef: { label: "chef" , texte: { regime: "technique"} }, grandsCanons: { label: "grands canons" }, exigence: { label: "exigence" }, tributLivre: { label: "sur le tribut livré" } }), 'declarationsDOpsRecursives', 'navireHostile'),
   /** LDB 09 l.473 ; CRB 028 l.212 ; une durée propre, sans gueule de bois : DSLF 113 l.55 ; `ivre` : CRB 031 l.89, l.98 ; `reussi` : CRB 028 l.212-214 ; `boissons` : LSS 42 l.52-73 ; `table`, tirée à la place du
-   *  Tableau d'Ivresse : HEPG 09 l.139 */
+   *  Tableau d'Ivresse : HEPG 09 l.137 */
   intoxicate: marquerProduit(nommerChamps(z.strictObject({
     op: z.literal('intoxicate'),
     tantQuIvre: executeesDe(liens.op()).optional(),
@@ -292,7 +292,7 @@ const declarationsDOpsRecursives = <O, V, P, F, D, FS, DA>(liens: LiensChampsDOp
     jusqua: { label: "jusqu’à" }, retour: { label: "à son retour" }, siLanceurMort: { label: "à la mort du lanceur" },
   }), 'declarationsDOpsRecursives', 'retirerDuJeu'),
   /** Le porteur joue une fois la manœuvre `manoeuvre` sans dépenser d'Avantage (`freeAttackCost`) ; l'effet s'achève avec
-   *  elle, puis le Flow se joue sur lui (`jouerLaManoeuvre`). ZI 47 l.183 */
+   *  elle, puis le Flow se joue sur lui (`jouerLaManoeuvre`). ZI 47 l.175 */
   manoeuvreOfferte: marquerProduit(nommerChamps(z.strictObject({ op: z.literal('manoeuvreOfferte'), manoeuvre: ref('maneuver'), flow: liens.flow() }), { op: { label: "opération" }, manoeuvre: { label: "manœuvre" }, flow: { label: "après la manœuvre" } }), 'declarationsDOpsRecursives', 'manoeuvreOfferte'),
   /** Le Flow joué sur le cavalier de la monture visée, ou sur la monture du cavalier visé ; sans effet sans l'autre. VDM 69 l.31, l.138 */
   aLAutreEnSelle: marquerProduit(nommerChamps(z.strictObject({ op: z.literal('aLAutreEnSelle'), who: enumNomme({ cavalier: 'son cavalier', monture: 'sa monture' }), flow: liens.flowDuWalker() }), { op: { label: "opération" }, who: { label: "sur qui" }, flow: { label: "effet" } }), 'declarationsDOpsRecursives', 'aLAutreEnSelle'),
@@ -300,9 +300,9 @@ const declarationsDOpsRecursives = <O, V, P, F, D, FS, DA>(liens: LiensChampsDOp
    *  sans jet (`lancerLeSortGaranti`), la cible par son incantation, perdue quand `par` ne la nomme pas ; `puis` se joue sur la cible. VDM 96 l.101-112 */
   detournerLeSort: marquerProduit(nommerChamps(z.strictObject({ op: z.literal('detournerLeSort'), par: enumNomme({ personne: 'personne', auteur: 'l’auteur seul', lesDeux: 'l’auteur et le lanceur' }), puis: liens.flowDuWalker().optional() }), { op: { label: "opération" }, par: { label: "lancé par" }, puis: { label: "puis, sur le lanceur" } }), 'declarationsDOpsRecursives', 'detournerLeSort'),
   /** CRB 048 l.76, l.96 : `skills`, la relance ne vaut que pour un Test de ces Compétences ; PDTC 35 l.13 : `attaque`,
-   *  que pour une attaque ; HEPG 09 l.158 : `psychTypes`, contre ces Traits Psychologiques seulement. LDB 41 l.64 ; CRB 066 l.101 : `surEchecSeulement`, après un échec seulement, une attaque réussie
+   *  que pour une attaque ; HEPG 09 l.156 : `psychTypes`, contre ces Traits Psychologiques seulement. LDB 41 l.64 ; CRB 066 l.101 : `surEchecSeulement`, après un échec seulement, une attaque réussie
    *  qui manque comprise. LDB 23 l.116 ; CRB 048 l.90 : `trompeuse`, le conseil d'un beau parleur, le pire de deux dés
-   *  (`opReroll`). PDTC 35 l.13 ; EDOC 104 l.90 ; HEPG 09 l.158 : `cadence`, la relance se rouvre au lieu de s'éteindre ; `cout`, ce que le
+   *  (`opReroll`). PDTC 35 l.13 ; EDOC 104 l.90 ; HEPG 09 l.156 : `cadence`, la relance se rouvre au lieu de s'éteindre ; `cout`, ce que le
    *  porteur subit après chaque relance (`payerLaRelance`). DSLF 022 l.11 : `tables`, le tirage commun qu'il garde ou relance (`relanceDeTable`).
    *  DSLF 079 l.69 : `count`, la réserve de relances ; `enVoyage`, les Tests d'Activité de voyage de la compagnie du porteur ; DSLF 115 l.32-35 : une même réserve
    *  pour les deux ; `effet` : l'effet durable qui la porte, que `leverLEffetDurable` lève. HEPG 40 :
@@ -336,7 +336,7 @@ const declarationsDOpsRecursives = <O, V, P, F, D, FS, DA>(liens: LiensChampsDOp
    *  lanceur, et ce que l'échec lui coûte en plus du geste. LDB 41 l.76 ; CRB 066 l.77 */
   gardeDesCommandements: marquerProduit(nommerChamps(z.strictObject({ op: z.literal('gardeDesCommandements'), flow: liens.flow().refine((f: unknown) => (f as { kind: string }).kind === 'test', 'la garde s’ouvre par un Test') }).superRefine((v, ctx) => refuserLesLecturesDuDR(ctx, 'flow', v.flow)), { op: { label: "opération" }, flow: { label: "avant de trahir un commandement" } }), 'declarationsDOpsRecursives', 'gardeDesCommandements'),
   /** `rayonRunique` : son rayon est autant de fois celui du genre runique de la Qualité (`runique.radiusM`, doublé sur
-   *  `supportsAuRayonDouble`). LRCC 23 l.411 ; DPG 21 l.91 ; DPG 34 l.265, l.355 */
+   *  `supportsAuRayonDouble`). LRCC 23 l.409 ; DPG 21 l.91 ; DPG 34 l.265, l.355 */
   aura: declarerPayload({
     op: z.literal('aura'), ...corpsDAura, passive: liens.passifsDAura(),
     /** DPG 34 l.407, l.413, l.419 */
@@ -350,7 +350,7 @@ const declarationsDOpsRecursives = <O, V, P, F, D, FS, DA>(liens: LiensChampsDOp
     op: { label: 'opération' }, ...metaDAura, rayonRunique: { label: 'fois le rayon du genre runique' },
     siEngage: { label: 'si le porteur est Engagé' }, objet: { label: 'instance désignée', texte: { regime: 'technique' } },
   }, exigerUnePorteeDAura),
-  /** Passifs que le porteur ne tient que là où, ou tant que, `si` est vraie. LRCC 23 l.429 ; VDM 39 l.150 ; LDB 48 l.593-601 ; VDM 51 l.21-34 */
+  /** Passifs que le porteur ne tient que là où, ou tant que, `si` est vraie. LRCC 23 l.427 ; VDM 39 l.150 ; LDB 48 l.593-601 ; VDM 51 l.21-34 */
   tantQue: marquerProduit(nommerChamps(z.strictObject({
     op: z.literal('tantQue'),
     when: z.lazy(() => conditionAuxKinds(KINDS_DU_TANT_QUE, (hors) => `tantQue : la Condition « ${hors.join(' », « ')} » ne se juge ni sur le lieu du porteur ni sur ses effets durables. Admises : ${[...KINDS_DU_TANT_QUE].join(', ')}.`)),
@@ -512,7 +512,7 @@ const declarationsDOpsRecursives = <O, V, P, F, D, FS, DA>(liens: LiensChampsDOp
       mouvements: ref('table', undefined, 'tiree').optional(),
       /** Son lanceur le mène à la fin de son Tour : `metres` au cap qu'il choisit, à chaque Round ou, `auxRoundsAjoutes`, à ceux seuls
        *  que la Surincantation ajoute à la Durée ; `balayage` : elle touche chacun sur son passage et qui y entre ; `effects` : ce que subit qui elle rejoint, à la place des effets du Sort. HEPG 46 l.133, l.243 ; Lustria 53 l.113 */
-      dirige: marquerProduit(nommerChamps(z.strictObject({ metres: z.union([deDeTirageSchema, formuleSansTirageSchema]), /** LRCC 23 l.171 */ pendantRounds: formuleSansTirageSchema.optional(), auxRoundsAjoutes: z.literal(true).optional(), /** LRCC 23 l.497 */ balayage: z.literal(true).optional(), effects: liens.flow().optional() }), {
+      dirige: marquerProduit(nommerChamps(z.strictObject({ metres: z.union([deDeTirageSchema, formuleSansTirageSchema]), /** LRCC 23 l.171 */ pendantRounds: formuleSansTirageSchema.optional(), auxRoundsAjoutes: z.literal(true).optional(), /** LRCC 23 l.495 */ balayage: z.literal(true).optional(), effects: liens.flow().optional() }), {
         pendantRounds: { label: 'pendant (Rounds)', hint: 'Passé ce temps, le Tableau de mouvements la mène ; vide : tant qu’elle dure', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } }, auxRoundsAjoutes: { label: 'aux seuls Rounds ajoutés', hint: 'Vide : à chaque Round' }, balayage: { label: 'touche qui elle croise', hint: 'Sur son passage, et qui y entre ; vide : qui elle rejoint' }, effects: { label: 'effets sur qui elle rejoint', hint: 'Vide : ceux du Sort' },
         metres: { label: 'mètres', hint: 'Zéro : il tient sur place tant que son lanceur peut agir', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } },
       }), 'declarationsDOpsRecursives', 'zone.vortex.dirige').optional(),
@@ -602,7 +602,7 @@ const declarationsDOpsRecursives = <O, V, P, F, D, FS, DA>(liens: LiensChampsDOp
     /** L'instance désignée, tenue ou non ; absente, l'arme tenue. VDM 33 l.179 */
     objet: z.string().min(1).optional(),
     fragile: z.literal(true).optional(),
-    /** Combien d'armes l'enchantement prend, celle qui est tenue d'abord. LRCC 23 l.449 */
+    /** Combien d'armes l'enchantement prend, celle qui est tenue d'abord. LRCC 23 l.447 */
     exemplaires: formuleSansTirageSchema.optional(),
   }).refine(uneSeuleEcheance, ECHEANCE_UNIQUE), { op: { label: "opération"  }, exemplaires: { label: 'nombre d’armes', hint: 'Vide : une ; au-delà de celles tenues, celles que le porteur a sur lui', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } }, armes: { label: "arme visée", hint: "Absente : l’arme tenue, ou toute arme du porteur pour un passif", texte: { regime: "technique" } }, objet: { label: 'instance désignée', texte: { regime: 'technique' } }, fragile: { label: 'brisé au premier Dégât' }, allongeEnPlus: { label: 'rangs d’Allonge en plus' }, allongeAEgalite: { label: 'la plus longue à Allonge égale' }, addQualities: { label: "qualités ajoutées" , texte: { regime: "technique"} }, auChoix: { label: "une qualité au choix" , texte: { regime: "technique"} }, damage: { label: "dégâts", hint: "Avec le Bonus de Force, à la place de ceux de l’arme", texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, ...META_D_ECHEANCE, severiteDesCritiques: { label: "sévérité des critiques infligées", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, damageBonus: { label: "bonus de dégâts" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, bypass: { label: "armure ignorée"  }, requiresWeapon: { label: "formes requises", texte: { regime: "technique" } }, magie: { label: "magie de l’arme" }, matiere: { label: "matière de l’arme" }, removeQualities: { label: "qualités retirées" , texte: { regime: "technique"} }, removeType: { label: "type retiré"  }, empirerLesDefauts: { label: "Défauts empirés" }, suppressEnchants: { label: "supprimer les enchantements" }, passive: { label: "passifs" }, onHitEffects: { label: "à la touche" } }), 'declarationsDOpsRecursives', 'augmentWeapon'),
   /** Le Groupe `subType` de l'arme invoquée fixe son registre : de mêlée (allonge, forme au choix) ou à distance

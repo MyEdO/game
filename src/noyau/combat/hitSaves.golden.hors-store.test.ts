@@ -8,13 +8,14 @@ import { draineEtLit } from '../cascade.testkit';
 import type { Combatant, Weapon } from '../../engine/types';
 import type { AttackResult } from '../../engine/modeDeCombat';
 import { MAIN_RENDUE } from '../effets/marche';
-import { blessuresDeBase, blessuresSurLeProfil } from '../../engine/combattantDeTest.testkit';
+import { blessuresDeBase, blessuresSurLeProfil, combattantDeTest } from '../../engine/combattantDeTest.testkit';
 import { TOUCHE_DE_TEST } from '../../engine/journal.testkit';
 import { redigerLEntree } from '../../hote/journal';
 import { fixtureText } from '../../i18n/fixtureText';
 import { texteRedige } from '../../hote/journal.testkit';
 import { PASSE } from '../laissezPasser.testkit';
 import { emptyScene } from '../monde/sceneNeuve';
+import { naitreLaTouche } from '../../engine/modeDeCombat';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -34,23 +35,23 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 const CHARS = { 'capacite-de-combat': 45, 'capacite-de-tir': 45, force: 40, endurance: 40, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 };
 
 const hero = (p: Partial<Combatant>): Combatant =>
-  (blessuresSurLeProfil({
+  (combattantDeTest({
     id: 'h1', label: 'Hardi', camp: 'groupe', characteristics: CHARS,
     wounds: blessuresDeBase(15), advantage: ELAN_NUL, conditions: [], movement: 4, skills: [], talents: [],
     engagedWith: [], pos: { x: 0, y: 0 }, size: 'moyenne', weapons: [], items: [], fate: 0,
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
     ...p,
-  }) as unknown as Combatant);
+  }));
 
 const enemy = (p: Partial<Combatant>): Combatant =>
-  (blessuresSurLeProfil({
+  (combattantDeTest({
     id: 'e1', label: 'Démon', camp: 'ennemis', characteristics: CHARS,
     wounds: blessuresDeBase(20), advantage: ELAN_NUL, conditions: [], movement: 4, skills: [], talents: [],
     engagedWith: [], pos: { x: 1, y: 0 }, size: 'moyenne',
     weapons: [{ label: 'Griffes', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, qualities: [] } as Weapon], items: [],
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
     ...p,
-  }) as unknown as Combatant);
+  }));
 
 function setBattle(combatants: Combatant[]): BattleState {
   const battle: BattleState = {
@@ -66,10 +67,10 @@ function setBattle(combatants: Combatant[]): BattleState {
 const arrowWard = (): Combatant['activeEffects'] =>
   ([{ label: 'Bouclier', bonus: 0, arrowWard: { radiusM: 4 } }] as unknown as Combatant['activeEffects']);
 
-const meleeHit = (): AttackResult => ({
-  hit: true, attackerRoll: 30, netSL: 3, location: 'corps', damage: 6, woundsLost: 4,
+const meleeHit = (): AttackResult => (naitreLaTouche({
+  attackerRoll: 30, netSL: 3, location: 'corps', damage: 6, woundsLost: 4,
   critical: false, advantageTo: null, defenderDefeated: false, issue: { ...TOUCHE_DE_TEST, attaquant: fixtureText('Hardi'), cible: fixtureText('le Démon') },
-});
+}, 'gardee'));
 
 describe('GOLDEN — sauvegardes post-touche (applyAttackResult)', () => {
   it('Démoniaque (wardSaves) : 1d10 ≥ Indice ignore le coup — état + RNG figés', () => {

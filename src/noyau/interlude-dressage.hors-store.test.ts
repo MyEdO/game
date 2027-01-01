@@ -273,8 +273,8 @@ describe('Dressage d’un animal possédé (LDB 23 l.128 ; CRB 048 l.49)', () =>
     expect(getState().pendingCascade).toBeNull();
     recharger(banc);
     const apres = projeter();
-    expect(traitCapability(base.traits, 'bestial')).toBe(true);
-    expect(traitCapability(apres.traits, 'bestial')).toBe(false);
+    expect(traitCapability(base, 'bestial')).toBe(true);
+    expect(traitCapability(apres, 'bestial')).toBe(false);
     expect(effectiveChar(apres, 'sociabilite')).toBe(effectiveChar(base, 'sociabilite') + bonus);
     expect(effectiveChar(apres, 'capacite-de-combat')).toBe(effectiveChar(base, 'capacite-de-combat') + 10);
     expect(effectiveChar(projeter(), 'sociabilite')).toBe(effectiveChar(apres, 'sociabilite'));
@@ -302,7 +302,7 @@ describe('Apprivoisement d’un animal doué (ADE3 70 l.5)', () => {
     expect(activiteOuverte(banc.getState())).toMatchObject({ teste: EMPRISE, difficulty, ...dompter });
     reussir(banc);
     expect(bete().learnedTraits).toEqual([APPRIVOISE]);
-    expect(traitCapability([...profilDeLaBete(bete()).traits], 'bestial')).toBe(false);
+    expect(traitCapability({ traits: [...profilDeLaBete(bete()).traits] }, 'bestial')).toBe(false);
   });
 
   it('la bête mature durcit aussi la voie de Dressage, retenue quand elle est la meilleure', () => {

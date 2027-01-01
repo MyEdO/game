@@ -23,7 +23,7 @@ Pour chaque heure durant laquelle l'animal est poussé au-delà de son Endurance
 
 L'animal ne peut pas se déplacer plus vite que la moitié de sa vitesse de marche, être monté, porter ou tirer de charge. Tenter d'emmener l'animal plus loin dans un périple en utilisant les règles de Voyage (page 31) augmente la durée du trajet d'une Étape. Toute tentative de l'obliger à faire toutes ces actions coûte à l'animal 1d10 Blessures, sans tenir compte du Bonus d'Endurance. Sur un jet de 8+, l'animal doit réussir un Test de **Résistance Intermédiaire (+0)** ou subir une Blessure Critique aux pattes.
 
-#### **Patte ( Jambe) brisée**
+#### **Patte (Jambe) brisée**
 
 L'animal subit une Fracture (Majeure) (**WFJDR**, page 179) à une patte, et demeure immobile. Si l'os cassé finit par guérir un jour, le Mouvement de l'animal est réduit de moitié. Mais normalement, lorsqu'une monture ou similaire se casse une patte, il y a peu d'espoir qu'elle y survive.
 

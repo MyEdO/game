@@ -39,7 +39,7 @@ const SORT = 'sort-de-la-vue-de-fixture';
 const FORCE: GameOp = { op: 'charMod', characteristic: 'force', mod: 30 };
 const sort = (champs: object) => catalogueAvec({
   'spells.json': [{
-    id: SORT, type: 'spells', label: 'Sort de la vue', famille: 'arcane', ecole: 'Magie des Arcanes', subType: null, cn: 0,
+    id: SORT, type: 'spells', label: 'Sort de la vue', famille: 'arcane', cn: 0,
     range: { kind: 'distance', value: 40, unite: 'm' }, target: { kind: 'count', n: 1 }, duration: { kind: 'rounds', value: 3 }, desc: 'Sort de fixture.', source: { book: 'livre-de-base', page: 1 },
     ...champs,
   }],

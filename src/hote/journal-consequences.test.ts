@@ -26,6 +26,10 @@ import { tonDeLEntree } from './recitDuCoup';
 import type { TavernGameResult } from '../engine/tavernGame';
 import type { CodexTarget } from '../engine/ruleRefs';
 import { heros } from '../cobaye.testkit';
+import { MALADIES_DE_TEST } from '../engine/maladie.testkit';
+import { poserLeDataset } from '../data/datasetDeTest.testkit';
+
+poserLeDataset('maladies', (livre) => [...livre, ...MALADIES_DE_TEST]);
 
 describe('le journal rédige l’op, l’Effet, l’événement ou l’étape resté sans objet, raison par raison, en ton neutre', () => {
   /** Un péril de la collection, quel qu'il soit : sa phrase le nomme par son libellé. */
@@ -113,9 +117,9 @@ describe('le journal rédige l’op, l’Effet, l’événement ou l’étape re
     gardeDesCommandements: [[{ op: 'gardeDesCommandements' }, 'Cobaye : le lanceur n’a aucune divinité, sans effet.']],
     martyr: [[{ op: 'martyr' }, t('op.martyrSansPretre', { name: 'Cobaye' })]],
     contractDisease: [
-      [{ op: 'contractDisease', maladie: 'infection-mineure', cause: 'porteur' }, `Cobaye est déjà porteur d’${refLabel('maladies', { id: 'infection-mineure' })} : rien de nouveau.`],
-      [{ op: 'contractDisease', maladie: 'infection-mineure', cause: 'immunise' }, `Cobaye est immunisé contre ${refLabel('maladies', { id: 'infection-mineure' })} : rien de nouveau.`],
-      [{ op: 'contractDisease', maladie: 'infection-mineure', cause: 'horsDeSaCible' }, `${refLabel('maladies', { id: 'infection-mineure' })} ne touche pas Cobaye : rien de nouveau.`],
+      [{ op: 'contractDisease', maladie: 'infection-de-test', cause: 'porteur' }, `Cobaye est déjà porteur d’Infection de test : rien de nouveau.`],
+      [{ op: 'contractDisease', maladie: 'infection-de-test', cause: 'immunise' }, `Cobaye est immunisé contre Infection de test : rien de nouveau.`],
+      [{ op: 'contractDisease', maladie: 'infection-de-test', cause: 'horsDeSaCible' }, `Infection de test ne touche pas Cobaye : rien de nouveau.`],
     ],
     commission: [[{ op: 'commission' }, t('eff.commissionSansPort', { label: 'Cobaye' })]],
     provisions: [[{ op: 'provisions', suivi: 'vivres' }, t('eff.provisionsSansSuivi')], [{ op: 'provisions', suivi: 'eauDouce' }, t('eff.eauSansSuivi')]],
@@ -580,8 +584,8 @@ describe('C15 — l’hôte rédige chaque rapport de calcul ou de tirage, natur
   });
   const gagne = (joueur: number, adversaire: number, rounds: number): TavernGameResult => ({ winner: 'joueur', dr: { joueur, adversaire }, rounds });
   it.each<[string, Cloture, string]>([
-    ['pot (NADJ 55 l.7)', cloture('pot-de-fixture', { forme: 'pot', mise: 10 }, gagne(2, 0, 3)),
-      `Pot de fixture — Anna contre Berthold, gagné : 3 manches à ${formatMoney(fromBrass(10))} la mise.`],
+    ['pot (NADJ 55 l.7)', cloture('pot-de-fixture', { forme: 'pot', mise: 10, soldes: [['anna', 'Anna', 20], ['berthold', 'Berthold', 0], ['carla', 'Carla', -20]].map(([id, nom, montant]) => ({ joueur: { id: String(id), nom: fixtureText(String(nom)) }, montant: Number(montant) })) }, gagne(2, 0, 3)),
+      `Pot de fixture — Anna contre Berthold, gagné : 3 manches à ${formatMoney(fromBrass(10))} la mise. Anna gagne ${formatMoney(fromBrass(20))}, Berthold rentre dans ses frais et Carla perd ${formatMoney(fromBrass(20))}.`],
     ['torchon', cloture('torchon-de-fixture', { forme: 'torchon' }, gagne(1, 0, 2)), 'Torchon de fixture — Anna contre Berthold, gagné : 1 point contre 0 en 2 lancers.'],
     ['équipe', cloture('equipe-de-fixture', { forme: 'equipe' }, gagne(2, 1, 6)), 'Équipe de fixture — Anna contre Berthold, gagné : 2 buts contre 1 en 6 tours.'],
     ['camps, l’unité du jeu au singulier', cloture('camps-de-fixture', { forme: 'camps' }, gagne(1, 3, 1)), 'Camps de fixture — Anna contre Berthold, gagné : 1 marque contre 3 en 1 tour.'],

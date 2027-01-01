@@ -64,11 +64,9 @@ Yet he did make a return to Tilea, with such a stupendous wealth of treasure tha
 
 Whilst the Tileans would often return to the shores of Lustria in the years following Columbo's voyage, they restricted their endeavours to brief explorations and opportunistic raiding. Port Reaver was established in 1801 IC, and whilst the inhabitants were from Tilea, it cannot really be thought of as a Tilean colony.
 
-The island of Sartosa had been an outpost of the city-state of Luccini, but in 1757 IC, the inhabitants ousted their rulers and claimed independence. It quickly became a lawless state, governed by whichever pirates could intimidate their neighbours into recognising 
+The island of Sartosa had been an outpost of the city-state of Luccini, but in 1757 IC, the inhabitants ousted their rulers and claimed independence. It quickly became a lawless state, governed by whichever pirates could intimidate their neighbours into recognising their authority. Pirates from Sartosa soon plagued the Tilean Sea and preyed upon ships in the Great Ocean.
 
-<span id="page-16-0" data-folio="17"></span>their authority. Pirates from Sartosa soon plagued the Tilean Sea and preyed upon ships in the Great Ocean.
-
-When the Pirate Prince Lucciano Soprania was ousted from power, remaining in Sartosa would have resulted in his death. He and his remaining supporters braved the journey to the Isthmus of Lustria and founded Port Reaver. The settlement managed to survive several attempts by the Lizardmen to wipe it out and flourished into a base for raiding and trading. Whilst the only law there is a straightforward adoption of the brutal pirate code of Sartosa, it is not so wild a place as Skeggi.
+<span id="page-16-0" data-folio="17"></span>When the Pirate Prince Lucciano Soprania was ousted from power, remaining in Sartosa would have resulted in his death. He and his remaining supporters braved the journey to the Isthmus of Lustria and founded Port Reaver. The settlement managed to survive several attempts by the Lizardmen to wipe it out and flourished into a base for raiding and trading. Whilst the only law there is a straightforward adoption of the brutal pirate code of Sartosa, it is not so wild a place as Skeggi.
 
 The experience of the Tilean adventurer El Cadavo is more instructive as to the fate that awaits those who believe they can confront and conquer the territory of the New World. Believing that he could replicate the success of Marco Columbo, this adventurer and sometime pirate made three attempts to establish his own colony on the Isthmus, each one ending in disaster.
 
@@ -80,9 +78,7 @@ El Cadavo returned the following year, having been convinced by a Hedge Witch th
 
 El Cadavo made his way back to Tilea and dug himself deep into debt raising a third expedition. In 1944 IC they made landfall at the ruined site of Cadavo and set about reconstructing the colony. Desperate for his misadventures to start paying dividends, El Cadavo led a force of mercenaries to the nearby Obsidian Column, a massive monument located some 500 miles into the interior.
 
-The raiders loaded their wagons with plunder, but in their greed, they lingered too long. The Lizardmen attacked before Cadavo could form his army into a defensive line. El Cadavo's men fought bravely to
-
-defend their treasure, but they were slowly ground down by the mighty Saurus.
+The raiders loaded their wagons with plunder, but in their greed, they lingered too long. The Lizardmen attacked before Cadavo could form his army into a defensive line. El Cadavo's men fought bravely to defend their treasure, but they were slowly ground down by the mighty Saurus.
 
 El Cadavo himself escaped the slaughter and made his way back to the coast. He was a ruined man, bitterly raving that the bodies of his men had been hung from the sides of the Obsidian Column, and that the jewels they had attempted to plunder had been set inside their gouged eye sockets as a warning against incurring the wrath of the Lizardmen.
 

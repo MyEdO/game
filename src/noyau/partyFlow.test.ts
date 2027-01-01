@@ -19,7 +19,7 @@ import { objetDeCampagne } from '../scenes/fixtures/objetDeCampagne.testkit';
 import type { Possession } from '../engine/possession';
 import type { JeuDuNoyau } from './machinerieDuNoyau';
 import type { Get, Set } from './flowTypes';
-import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { catalogueDuBanc } from './banc.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { poserLInventaire } from '../engine/items/pose';
@@ -56,10 +56,10 @@ function makeMulePossession(items: ItemInstance[]): Possession {
 function heroWithArmeSimple(cat = CAT): Combatant {
   const it = itemFromTrappingById('arme-simple', idsDeTest, undefined, undefined, cat)!;
   it.equipped = true;
-  const hero = blessuresSurLeProfil({
-    id: 'h1', name: 'Test', camp: 'groupe', characteristics: { force: 30, endurance: 30 } as Combatant['characteristics'],
+  const hero = combattantDeTest({
+    id: 'h1', label: 'Test', camp: 'groupe', characteristics: { force: 30, endurance: 30 } as Combatant['characteristics'],
     items: [it], talents: [], skills: [], conditions: [], advantage: elanFixe(0), wounds: blessuresDeBase(10),
-  }) as unknown as Combatant;
+  });
   recomputeLoadout(hero, cat);
   return hero;
 }
@@ -227,16 +227,16 @@ describe('poserLApparence — apparence d’un objet', () => {
 
 /** Deux héros minimaux pour transmettreLObjet : `from` porteur des items donnés, `to` sans rien. */
 function twoHeroes(fromItems: ItemInstance[]): { from: Combatant; to: Combatant } {
-  const from = blessuresSurLeProfil({
-    id: 'h1', label: 'Aldric', name: 'Aldric', camp: 'groupe',
+  const from = combattantDeTest({
+    id: 'h1', label: 'Aldric', camp: 'groupe',
     characteristics: { force: 30, endurance: 30 } as Combatant['characteristics'],
     items: fromItems, talents: [], skills: [], conditions: [], advantage: elanFixe(0), wounds: blessuresDeBase(10),
-  }) as unknown as Combatant;
-  const to = blessuresSurLeProfil({
-    id: 'h2', label: 'Brenna', name: 'Brenna', camp: 'groupe',
+  });
+  const to = combattantDeTest({
+    id: 'h2', label: 'Brenna', camp: 'groupe',
     characteristics: { force: 30, endurance: 30 } as Combatant['characteristics'],
     items: [], talents: [], skills: [], conditions: [], advantage: elanFixe(0), wounds: blessuresDeBase(10),
-  }) as unknown as Combatant;
+  });
   recomputeLoadout(from, CAT);
   recomputeLoadout(to, CAT);
   return { from, to };
@@ -304,10 +304,10 @@ describe('généralisation porteur (#620 SOCLE POSSESSIONS T1-e) — héros OU p
     // part non-équipé, aucun `weapons` actif tant qu'equiperLObjet n'a pas tourné.
     const it = itemFromTrappingById('arme-simple', idsDeTest, undefined, undefined, CAT)!;
     it.equipped = false;
-    const hero = blessuresSurLeProfil({
-      id: 'h1', name: 'Test', camp: 'groupe', characteristics: { force: 30, endurance: 30 } as Combatant['characteristics'],
+    const hero = combattantDeTest({
+      id: 'h1', label: 'Test', camp: 'groupe', characteristics: { force: 30, endurance: 30 } as Combatant['characteristics'],
       items: [it], talents: [], skills: [], conditions: [], advantage: elanFixe(0), wounds: blessuresDeBase(10),
-    }) as unknown as Combatant;
+    });
     const uid = it.uid;
     const { get, set } = makeHarness([hero]);
 
@@ -327,16 +327,16 @@ describe('généralisation porteur (#620 SOCLE POSSESSIONS T1-e) — héros OU p
 
     const after = get().possessions[0];
     expect(after.items.find((i) => i.uid === 'selle')?.equipped).toBe(true);
-    expect((after as unknown as Combatant).weapons).toBeUndefined(); // aucun loadout dérivé sur une possession
+    expect('weapons' in after).toBe(false); // aucun loadout dérivé sur une possession
   });
 
   it('equiperLObjet rejoué ne change rien : une armure née portée le reste, ses PA comprises ; ôtée, elle tombe', () => {
     const it = itemFromTrappingById('justaucorps-de-cuir', idsDeTest, undefined, undefined, CAT)!;
     it.equipped = true;
-    const hero = blessuresSurLeProfil({
-      id: 'h1', name: 'Test', camp: 'groupe', characteristics: { force: 30, endurance: 30 } as Combatant['characteristics'],
+    const hero = combattantDeTest({
+      id: 'h1', label: 'Test', camp: 'groupe', characteristics: { force: 30, endurance: 30 } as Combatant['characteristics'],
       items: [it], talents: [], skills: [], conditions: [], advantage: elanFixe(0), wounds: blessuresDeBase(10),
-    }) as unknown as Combatant;
+    });
     recomputeLoadout(hero, CAT);
     const { get, set } = makeHarness([hero]);
     const pa = () => effectiveArmourAt(get().party[0], 'corps', CAT);
@@ -439,7 +439,7 @@ describe('rangerLObjet — ranger l’arme TENUE dans un sac', () => {
 // Un objet mis en main sort de son contenant : l'arme achetée (rangée d'office, `autoStowNewItem`) se choisit au set.
 describe('garnirLaPanoplie — une arme ACHETÉE, rangée dans un sac, choisie au set', () => {
   it('elle est en main, et n’est plus dans le sac', () => {
-    const base = blessuresSurLeProfil({ id: 'h1', label: 'Test', camp: 'groupe', characteristics: { force: 30, endurance: 30 }, items: [{ ...itemFromTrappingById('sac-a-dos', idsDeTest, undefined, undefined, CAT)!, uid: 'sac-1', equipped: true }], weapons: [], talents: [], skills: [], traits: [], activeEffects: [], conditions: [], advantage: elanFixe(0), wounds: blessuresDeBase(10) }) as unknown as Combatant;
+    const base = combattantDeTest({ id: 'h1', label: 'Test', camp: 'groupe', characteristics: { force: 30, endurance: 30 }, items: [{ ...itemFromTrappingById('sac-a-dos', idsDeTest, undefined, undefined, CAT)!, uid: 'sac-1', equipped: true }], weapons: [], talents: [], skills: [], traits: [], activeEffects: [], conditions: [], advantage: elanFixe(0), wounds: blessuresDeBase(10) });
     recomputeLoadout(base, CAT);
     const hero = avecObjet(base, itemFromTrappingById('arme-simple', idsDeTest, undefined, undefined, CAT)!, CAT);
     const achat = hero.items!.find((i) => i.kind === 'melee')!;

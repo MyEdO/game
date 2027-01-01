@@ -18,7 +18,7 @@ import { critTableRows, critTableKeyFor, resolveCritique, type CriticalResolved 
 import { entreeDeFait, faitsDe } from '../engine/faits';
 import type { EntreeDuJournal } from '../engine/journal';
 import { blessuresDeLaLigne } from '../engine/critical.testkit';
-import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { createHero } from '../engine/character';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { faitsDeLEtape, jetsEnVue } from './jetsEnVue';
@@ -31,6 +31,7 @@ import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { PASSE } from './laissezPasser.testkit';
 import { poserLesBlessures } from '../engine/characteristics';
 import { emptyScene } from './monde/sceneNeuve';
+import { naitreLaTouche } from '../engine/modeDeCombat';
 
 
 let banc: Banc;
@@ -39,14 +40,14 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 const CHARS = { 'capacite-de-combat': 45, 'capacite-de-tir': 45, force: 40, endurance: 35, initiative: 30, agilite: 30, dexterite: 30, intelligence: 40, 'force-mentale': 30, sociabilite: 30 };
 
 const mk = (camp: Combatant['camp'], id: string, over: Partial<Combatant> = {}): Combatant =>
-  (blessuresSurLeProfil({
-    id, name: id, label: id, camp, important: true, characteristics: { ...CHARS },
+  (combattantDeTest({
+    id, label: id, camp, important: true, characteristics: { ...CHARS },
     wounds: blessuresDeBase(30), advantage: elanFixe(0), conditions: [], traumas: [], criticalWounds: 0,
     weapons: [], items: [], skills: [], talents: [], traits: [], movement: 4, bodyShape: 'humanoide',
     pos: { x: 0, y: 0 }, fate: 0, engagedWith: [], size: 'moyenne',
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
     ...over,
-  }) as unknown as Combatant);
+  }));
 
 function setBattle(combatants: Combatant[]): void {
   const battle = {
@@ -71,7 +72,7 @@ function validee(id: string): CascadeStep | undefined {
 /** « Gourdin » d'Ulrich l'ennemi, sur Hilda, héroïne à 3 PB et 3 PA au Corps : un dépassement de 5 (LDB 18 l.17). */
 const gourdin: Weapon = { label: 'Gourdin', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, qualities: [] };
 const depassement = (): AttackResult =>
-  ({ hit: true, attackerRoll: 30, netSL: 2, location: 'corps', damage: 12, woundsLost: 8, critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST });
+  (naitreLaTouche({ attackerRoll: 30, netSL: 2, location: 'corps', damage: 12, woundsLost: 8, critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST }, 'gardee'));
 
 /** La ligne de la table de `lieu` sans dé ni mort qui retire le plus de PB. */
 const ligneSansDe = (lieu: HitLocation, mod: number) => critTableRows('ldb', critTableKeyFor(lieu))

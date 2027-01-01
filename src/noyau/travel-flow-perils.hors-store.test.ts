@@ -49,7 +49,7 @@ describe('#341 — breakdown de mods sur les rangées BATCH d’activité (sourc
     const cartoPart = batch.participants!.find((p) => p.id === 'hCarto')!;
     expect(cartoPart.teste).toEqual({ skill: { id: 'metier', spec: 'cartographe' } });
     expect(outPart.mods?.filter((m) => m.ref?.category === 'weatherConditions').map((m) => m.value)).toEqual([-20]); // Plein air -20 (EDOC 053 l.15)
-    expect(lignesDe(cartoPart.mods, { category: 'weatherConditions', id: 'pluie-diluvienne' }).map((m) => m.value)).toEqual([-10]); // EDOC 052 l.35, carac Dex
+    expect(lignesDe(cartoPart.mods, { category: 'weatherConditions', id: 'pluie-diluvienne' }).map((m) => m.value)).toEqual([-10]); // EDOC 052 l.33, carac Dex
   });
 
   /** #1153 L2bis (sonde du juge B3) : la rangée batch monte sa ligne par le MONTEUR — un `mods` posé
@@ -83,7 +83,7 @@ describe('Péripétie terrestre — base NUE + Soutien NOMMÉ, cible invariante 
   /** La rangée `rangeeId` de la table des péripéties (LDB 51 l.210-221) tirée : son applier joue sa conséquence, dont le
    *  Test attend le joueur. */
   const peripetieTestee = (rangeeId: string) => {
-    const step = { id: 'p', kind: 'rencontreDeVoyage', table: { tableId: 'peripeties', result: { id: rangeeId, roll: 4, die: 4, lines: [] } } } as never;
+    const step = { id: 'p', kind: 'rencontreDeVoyage', meta: { tirageDeRencontre: 'p' }, table: { tableId: 'peripeties', result: { id: rangeeId, roll: 4, die: 4, lines: [] } } } as never;
     applierDe('rencontreDeVoyage')!(get, set, step, undefined, { steps: [step], index: 0 });
     return garanti(testOuvert(get()), rangeeId, 'Test de la péripétie');
   };

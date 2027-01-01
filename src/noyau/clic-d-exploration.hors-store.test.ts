@@ -1,6 +1,6 @@
 /**
  * LE CLIC D'EXPLORATION au noyau (#3059) : `intentionDuClicDExploration` rend ce que joue un clic hors combat, branche par
- * branche, sur l'état du banc ; l'hôte n'en traduit que le pointeur et la marche (`stage/useStagePointer.ts:performClick`).
+ * branche, sur l'état du banc ; l'hôte n'en traduit que le pointeur et la marche.
  */
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -96,6 +96,14 @@ describe('intentionDuClicDExploration — entité utilisable', () => {
   it('une offre au loin : rejoindre la case adjacente avec l’offre', () => {
     poser([coffre([FOUILLE])], { x: 0, y: 0 });
     expect(clic(SUR, 'coffre-1')).toMatchObject({ kind: 'rejoindre', plan: { dest: { x: 4, y: 4 } }, pending: { id: 'coffre-1', actionId: 'fouiller', at: { x: 4, y: 4 } } });
+  });
+
+  it('chaque case d’une grande table la désigne, nommée ou non par l’hôte (#4792)', () => {
+    const grande = { ...coffre([FOUILLE]), decor: { id: 'table-2x1' } } as SceneEntity;
+    for (const [depart, attendu] of [[{ x: 7, y: 5 }, { kind: 'jouer', id: 'coffre-1', actionId: 'fouiller' }], [{ x: 9, y: 5 }, { kind: 'rejoindre', plan: { dest: { x: 7 } }, pending: { id: 'coffre-1' } }]] as const) {
+      poser([grande], depart);
+      for (const x of [5, 6]) for (const id of [null, 'coffre-1']) expect(clic({ x, y: 5 }, id), `(${x},5) ${id}`).toMatchObject(attendu);
+    }
   });
 
   it('injoignable au loin : rien', () => {

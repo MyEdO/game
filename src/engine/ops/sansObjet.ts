@@ -314,7 +314,7 @@ export type RaisonSansObjet =
   | { motif: 'bourseIntacte' }
   /** Le titulaire de l'Activité `activite` a souffert d'un État Exténué pendant l'Étape. EDOC 053 l.50 */
   | { motif: 'etatPendantLEtape'; etat: RefDesignee; activite: string }
-  /** Aucun autre marché connu, ou une rumeur déjà entendue. MSRC 40 l.176 */
+  /** Aucun autre marché connu, ou une rumeur déjà entendue. MSRC 40 l.174 */
   | { motif: 'sansRumeurNeuve' }
   /** La chute ramenée à 0 m. */
   | { motif: 'chuteSansDegat' }
@@ -323,7 +323,7 @@ export type RaisonSansObjet =
   | { motif: 'evenementDePortEcarte'; cause: 'portTropGrand'; tailleMax: number };
 
 /** Les armes que l'enchantement `o` prend à `c` : celle d'`armeAEnchanter`, puis, jusqu'à `exemplaires`, les autres que `c` a sur lui, les mêmes
- *  formes et la même matière admises. LRCC 23 l.449 */
+ *  formes et la même matière admises. LRCC 23 l.447 */
 export function armesAEnchanter(c: Combatant, o: Extract<GameOp, { op: 'augmentWeapon' }>, source: EffectSource | undefined, exemplaires: number, cat: Catalogue): ItemInstance[] {
   const tenue = armeAEnchanter(c, o, source, cat);
   if (o.exemplaires === undefined) return tenue ? [tenue] : [];
@@ -426,7 +426,7 @@ export const armuresARajuster = (c: Combatant, o: OpDeTaille): ItemInstance[] =>
  *  raison (`entreeSansObjet`) ; les ops dont seule l'application révèle l'absence la disent elles-mêmes. */
 export function opSansObjet(c: Combatant, o: GameOp, ctx: ContexteDeRetrait): RaisonSansObjet | FaitDeDureeDeMaladie | null {
   const cat = catalogueDu(ctx);
-  if (estUnSoin(o) && traitCapability(c.traits, 'soinMagiqueSeul', cat) && !sourceMagique(ctx, cat)) return { motif: 'soinMagiqueSeul' };
+  if (estUnSoin(o) && traitCapability(c, 'soinMagiqueSeul', cat) && !sourceMagique(ctx, cat)) return { motif: 'soinMagiqueSeul' };
   switch (o.op) {
     // Une pose récurrente (`perRound`) est jugée à chaque Round, par l'op littérale qu'elle rejoue.
     case 'condition': return !o.perRound && !o.malgreLImmunite && (immuniseALEtat(c, o.id.id, cat) || (!!ctx.location && etatEcarteParLArmure(c, o.id.id, ctx.location, cat))) ? { op: 'condition', etat: o.id.id } : null;

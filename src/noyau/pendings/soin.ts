@@ -6,7 +6,7 @@ import type { PlayerText } from '../../i18n/playerText';
 import type { SupportDetail } from '../../engine/skills';
 import type { IdDePlaieDeLOperation } from '../designations';
 
-/** Le soin que porte son étape de cascade (`meta.soin`, `combat/etapeDuSoin.ts`) : qui soigne qui, l'acte, le Test et l'objet
+/** Le soin que porte son étape de cascade (`meta.soin`, `etapeDuSoin.ts`) : qui soigne qui, l'acte, le Test et l'objet
  *  engagé. LDB 09 l.254-269 ; LDB 74 l.41 ; LDB 67 l.13 */
 export interface SoinDeclare {
   healerId: string;

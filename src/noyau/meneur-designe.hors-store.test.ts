@@ -67,10 +67,10 @@ describe('le meneur désigné mène le groupe', () => {
     const anims: string[] = [];
     const ecoute = (p: { id: string }) => anims.push(p.id);
     bus.on(EVT.ANIM_MOVE, ecoute as never);
-    banc.getState().avancerDUnPas('avant');
+    banc.getState().cliquerLaCase({ x: 5, y: 6 });
     bus.off(EVT.ANIM_MOVE, ecoute as never);
     expect(anims, 'la marche anime le meneur désigné').toEqual([B]);
-    banc.setState({ party: banc.getState().party.map((h) => (h.id === A ? ({ ...h, activeEffects: [{ light: { radiusM: 6 } }] } as unknown as Combatant) : h)) });
+    banc.setState({ party: banc.getState().party.map((h) => (h.id === A ? (combattantDeTest({ ...h, activeEffects: [{ label: 'Lumière', bonus: 0, duration: { scale: 'permanent' }, light: { radiusM: 6 } }] })) : h)) });
     expect(sceneLightSources(banc.getState()).filter((src) => src.carried).map((src) => src.srcId), 'la lampe du groupe est portée par le meneur désigné').toEqual([B]);
     expect(projeter(banc.getState(), 0, 0, BORNES).exploration?.heros.map((h) => h.id)).toEqual([B, A]);
   });

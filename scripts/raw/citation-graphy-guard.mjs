@@ -18,7 +18,9 @@
 //   Invariant zéro ; cliquet NOMINATIF à double sens dans `graphy-stock.json`, qui ne porte que des
 //   sites différés ; soldé, il est ABSENT, lu comme zéro entrée (`lireEntreesDeSite`). Les graphies
 //   du folio que `refFolioRe` ne voit pas relèvent de #1912.
-// Les fiches `docs/raw/*.md` ont leurs classes propres (b/c/d/f/h/i) ; (b), (e), (g), (k) et (l) lisent
+// - (n) numéro de chapitre autrement écrit que le nom du fichier de `Source/` (`LDB 5 l.X` pour `05 - …`) : une recherche
+//   par chaîne ne trouve qu'une des deux graphies. Zéro tolérance, PAS de stock ; lit aussi les fiches.
+// Les fiches `docs/raw/*.md` ont leurs classes propres (b/c/d/f/h/i) ; (b), (e), (g), (k), (l) et (n) lisent
 // les deux corpus. Toute occurrence hors stock fait échouer le run avec la liste `fichier:ligne`.
 // Re-run : node scripts/raw/citation-graphy-guard.mjs
 import { tableTotale } from '../../src/lib/tableTotale.ts'
@@ -26,11 +28,12 @@ import { join, dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { fieldBlockMask } from './build-implemente.mjs'
 import {
-  REGISTRE_LIVRES,
+  BOOKS,
   SEPARATEUR_ETRANGER_RE,
   SUFFIXE_DE_LIGNE,
   allAbbrAlternation,
   bookOf,
+  chapterFile,
   chapterBoundaryRiskFor,
   folioRange,
   pagesDeLAtlas,
@@ -39,6 +42,7 @@ import {
   refFolioReDe,
   refRe,
   refReDe,
+  REGISTRE_LIVRES,
 } from './_lib.mjs'
 import { porteDeTousLesProjets } from '../guards/lib/porteDesProjets.mjs'
 import { ecartDuVolet } from '../guards/lib/stock.mjs'
@@ -104,6 +108,14 @@ export const BARE_FOLIO_RE = () => new RegExp(`\\b(${allAbbrAlternation()}) p\\.
 // zéro tolérance, PAS de baseline (une abréviation inconnue est toujours un typo/une invention, jamais
 // un stock à geler).
 export const UNKNOWN_ABBR_RE = () => /\b[A-Z]{2,6}(?:\s+I{1,2})? \d+ [lp]\.\d+/g
+/** Un mot de titre nu : sans élision, accent ni casse. */
+const motNu = (mot) => mot.replace(/^[dl]['’]/i, '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+/** Les mots des titres de `BOOKS` (cinq lettres au moins, hors des sigles) : devant `NN l.X`, le livre s'écrit par son titre, non par
+ *  son sigle, et `refRe` ne lit pas la réf. */
+const MOTS_DES_TITRES = new Set(BOOKS.flatMap(([, dossier]) => dossier.split('/').at(-1).split(/[^\p{L}'’]+/u).map(motNu)).filter((mot) => mot.length >= 5))
+const TITRE_RE = () => /(?<![\p{L}'’])([\p{L}'’]+) \d+ l\.\d+/gu
+/** La ligne porte un chapitre et sa ligne : ce que (g) et (n) lisent. */
+const AVEC_LIGNE_RE = /\d l\.\d/
 
 // (h) MULTI-FOLIOS d'une fiche dont un folio tombe dans un chapitre DIFFÉRENT du chapitre écrit (#522
 // juge adversarial) : `<ABRÉV> NN p.X` suivi d'un ou plusieurs folios supplémentaires (`/Y`, `-Y`,
@@ -122,6 +134,9 @@ export const MULTI_FOLIO_RE = () => new RegExp(`\\b(${allAbbrAlternation()}) (\\
 // si le sujet cité vit réellement en N ou en N+1 — non automatisable ici. Chez les citants, la classe (j)
 // voit toute réf au folio, en fin de chapitre ou non.
 export const CHAPTER_BOUNDARY_FOLIO_RE = () => new RegExp(`\\b(${allAbbrAlternation()}) (\\d+) p\\.(\\d+)(?!\\d|[/,-]\\d)`, 'g')
+
+// (n) Réf à la ligne : le sigle et le chapitre écrits, que `chapitresMalEcrits` compare au nom du fichier.
+const CHAPITRE_RE = () => new RegExp(`\\b(${allAbbrAlternation()}) (\\d+) l\\.\\d`, 'g')
 
 // --- PASSE UNIQUE : un corpus lu une fois, une itération par (fichier, ligne), tous les détecteurs
 // nourris au passage. Chaque CLASSE est une fonction PURE d'une LIGNE vers ses occurrences
@@ -221,6 +236,29 @@ export function detecteUnknownAbbr(ln) {
   return abbrs
 }
 
+/** (g) Les livres qu'une ligne de FICHE écrit par leur titre ; dans les citants, (m) lit la même réf. Pur. */
+export const detecteLivreParSonTitre = (ln) => (AVEC_LIGNE_RE.test(ln)
+  ? [...ln.matchAll(TITRE_RE())].map(([, mot]) => mot).filter((mot) => !bookOf(mot.replace(/^[dl]?['’]/i, '')) && MOTS_DES_TITRES.has(motNu(mot)))
+  : [])
+
+/** Le numéro que porte le nom de fichier du chapitre `ch` de `abbr`, par lecteur du Source. */
+const NUMEROS = new WeakMap()
+function numeroDuChapitre(abbr, ch, lecteur) {
+  if (!NUMEROS.has(lecteur)) NUMEROS.set(lecteur, new Map())
+  return memoise(`${abbr} ${Number(ch)}`, () => chapterFile(abbr, ch, undefined, lecteur)?.file.match(/^\d+/)?.[0] ?? null, NUMEROS.get(lecteur))
+}
+
+/** (n) Le sigle et le chapitre de chaque réf à la ligne que porte `ln`. Pur, sans lecture du Source. */
+export const detecteChapitresCites = (ln) => (AVEC_LIGNE_RE.test(ln) ? [...ln.matchAll(CHAPITRE_RE())].map(([, abbr, ch]) => ({ abbr, ch })) : [])
+
+/** (n) Les réfs de `cites` dont le chapitre n'est pas écrit comme au nom de son fichier : la réf, et le numéro attendu. */
+export function chapitresMalEcrits(cites, lecteur = LECTEUR_DU_DISQUE) {
+  return cites.flatMap(({ abbr, ch, ...site }) => {
+    const attendu = numeroDuChapitre(abbr, ch, lecteur)
+    return attendu === null || attendu === ch ? [] : [{ ...site, ref: `${abbr} ${ch}`, attendu }]
+  })
+}
+
 // Un numéro de chapitre ou de folio suivi d'une ligne, quel que soit le mot qui le précède.
 const REF_DE_LIGNE_RE = () => new RegExp(`(?<![\\w#-])\\d{1,3} l\\.\\d+${SUFFIXE_DE_LIGNE}`, 'g')
 // Un texte d'exactement une réf, dont le livre est un autre champ de l'objet (`{ adresse: { book }, ref: '029 l.11' }`).
@@ -291,9 +329,9 @@ function fichesScannees(rawDir) {
   }))
 }
 
-const FAMILLES = ['graphy', 'separateurEtranger', 'refCoupee', 'folioSrc', 'docsRaw', 'implProse', 'chDot', 'bareFolio', 'bookNoChapterSrc', 'unknownAbbr', 'sansSigle', 'multiFolioSplit', 'chapterBoundaryFolio']
+const FAMILLES = ['graphy', 'separateurEtranger', 'refCoupee', 'folioSrc', 'docsRaw', 'implProse', 'chDot', 'bareFolio', 'bookNoChapterSrc', 'unknownAbbr', 'sansSigle', 'chapitreCite', 'multiFolioSplit', 'chapterBoundaryFolio']
 const vide = () => tableTotale(FAMILLES, () => [])
-/** Gèle les treize familles et leur porteur : ce que rend une passe est IMMUABLE. */
+/** Gèle les familles et leur porteur : ce que rend une passe est IMMUABLE. */
 const geler = (familles) => {
   for (const f of FAMILLES) Object.freeze(familles[f])
   return Object.freeze(familles)
@@ -311,7 +349,7 @@ const memoise = (cle, calcul, memo = MEMO) => {
 const MEMO_FICHES = new WeakMap()
 
 /** Passe unique sur les citants (`RACINES_CITANTES`) : chaque fichier lu UNE fois, chaque ligne ENTIÈRE offerte à tous les
- *  détecteurs dont la classe couvre ce corpus — (a′), (b), (e), (g), (j) à (m). Pur. */
+ *  détecteurs dont la classe couvre ce corpus. Pur. */
 function passeSrc(racines, exts) {
   return memoise(JSON.stringify(['src', [racines].flat().map((r) => resolve(r)), exts]), () => {
     const out = vide()
@@ -327,6 +365,7 @@ function passeSrc(racines, exts) {
         for (let n = detecteChDot(ln); n > 0; n--) out.chDot.push({ fichier, row, text })
         for (let n = detecteBookNoChapter(ln); n > 0; n--) out.bookNoChapterSrc.push({ fichier, row, text })
         for (const abbr of detecteUnknownAbbr(ln)) out.unknownAbbr.push({ fichier, row, abbr, text })
+        for (const cite of detecteChapitresCites(ln)) out.chapitreCite.push({ fichier, row, ...cite })
         for (const ref of detecteSansSigle(ln)) out.sansSigle.push({ fichier, row, ref, text })
         for (const ref of detecteFolioSrc(ln)) out.folioSrc.push({ fichier, row, ref, text })
       })
@@ -354,7 +393,8 @@ function passeFiches(rawDir, lecteur = LECTEUR_DU_DISQUE) {
         for (let n = detecteChDot(ln); n > 0; n--) out.chDot.push({ fichier, row, text })
         for (let n = detecteBareFolio(ln); n > 0; n--) out.bareFolio.push({ fichier, row, text })
         for (let n = detecteBookNoChapter(ln); n > 0; n--) out.bookNoChapterSrc.push({ fichier, row, text })
-        for (const abbr of detecteUnknownAbbr(ln)) out.unknownAbbr.push({ fichier, row, abbr, text })
+        for (const abbr of [...detecteUnknownAbbr(ln), ...detecteLivreParSonTitre(ln)]) out.unknownAbbr.push({ fichier, row, abbr, text })
+        for (const cite of detecteChapitresCites(ln)) out.chapitreCite.push({ fichier, row, ...cite })
         for (const { folios } of detecteMultiFolioSplit(ln, lecteur)) out.multiFolioSplit.push({ fichier, row, folios, text })
         for (const { abbr, ch, folio } of detecteChapterBoundary(ln, lecteur)) out.chapterBoundaryFolio.push({ fichier, row, abbr, ch, folio, text })
       })
@@ -363,7 +403,7 @@ function passeFiches(rawDir, lecteur = LECTEUR_DU_DISQUE) {
   }, MEMO_FICHES.get(lecteur))
 }
 
-/** Les treize familles du garde, citants (`RACINES_CITANTES`) PUIS fiches `docs/raw/*.md` (l'ordre des deux passes
+/** Les familles du garde, citants (`RACINES_CITANTES`) PUIS fiches `docs/raw/*.md` (l'ordre des deux passes
  *  décide de l'ordre du rapport). Pur (aucune écriture). */
 export function scanTout(racines = RACINES_CITANTES, exts = EXTS_CITANTES, rawDir = RAWDIR, lecteur = LECTEUR_DU_DISQUE) {
   const src = passeSrc(racines, exts)
@@ -519,6 +559,7 @@ function main() {
   const docs = passe.docsRaw
   const implProse = passe.implProse
   const unknownAbbr = passe.unknownAbbr
+  const chapitres = chapitresMalEcrits(passe.chapitreCite)
   const sansSigle = passe.sansSigle
   const multiFolioSplit = passe.multiFolioSplit
   const { juges, neuves, perimees } = cliquets(passe, lireEntreesDeSite(STOCK_PATH))
@@ -581,6 +622,12 @@ function main() {
     console.log('citation-graphy-guard (#585) : 0 abréviation inconnue — classe verrouillée à zéro.')
   }
 
+  if (chapitres.length) {
+    console.log(`citation-graphy-guard (#5097) : ${chapitres.length} chapitre(s) autrement écrit(s) que leur fichier (zéro tolérance) :`)
+    for (const { fichier, row, ref, attendu } of chapitres) console.log(`  ${fichier}:${row}  [${ref} → ${attendu}]`)
+  } else {
+    console.log('citation-graphy-guard (#5097) : 0 chapitre autrement écrit que son fichier — classe verrouillée à zéro.')
+  }
   if (sansSigle.length) {
     console.log(`citation-graphy-guard (#3129) : ${sansSigle.length} réf(s) sans le sigle de leur livre (citants, zéro tolérance) :`)
     for (const { fichier, row, ref, text } of sansSigle) console.log(`  ${fichier}:${row}  [${ref}]  ${text}`)
@@ -598,7 +645,7 @@ function main() {
     console.log('citation-graphy-guard (#522) : 0 multi-folio à cheval sur un autre chapitre (docs/raw/) — classe verrouillée à zéro.')
   }
 
-  if (src.length || separateurs.length || coupees.length || docs.length || implProse.length || stockFail || unknownAbbr.length || sansSigle.length || multiFolioSplit.length) process.exitCode = 1
+  if (src.length || separateurs.length || coupees.length || docs.length || implProse.length || stockFail || unknownAbbr.length || sansSigle.length || chapitres.length || multiFolioSplit.length) process.exitCode = 1
 }
 
 if (import.meta.main) {

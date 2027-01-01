@@ -19,7 +19,7 @@ import { itemFromTrappingById } from '../engine/items/gabarit';
 import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { unarmedWeapon } from '../engine/items/mainsNues';
 import type { EntreeDuJournal } from '../engine/journal';
-import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
+import { TOUCHE_DE_TEST, coupDeTest } from '../engine/journal.testkit';
 import { evaluateMissile } from '../engine/testDeMagie';
 import { type CastResult } from '../engine/magic';
 import { applyOps } from '../engine/ops';
@@ -439,8 +439,8 @@ describe('le mode de touche renonce aux Dégâts, le Coup Critique demeure (LDB 
 });
 
 describe('l’aire d’un tir (LDB 62 l.252 ; AA 49 l.17 ; LDB 47 l.28)', () => {
-  const tir = (over: Partial<AttackResult> = {}): AttackResult => ({
-    hit: true, attackerRoll: 31, netSL: 3, location: 'corps', damage: 12, woundsLost: 9, critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST, ...over,
+  const tir = (over: Partial<AttackResult> = {}): AttackResult => coupDeTest(true, {
+    attackerRoll: 31, netSL: 3, location: 'corps', damage: 12, woundsLost: 9, critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST, ...over,
   });
   const tirer = (cible: Fiche, res = tir(), catalogue: Catalogue = CAT): Banc => {
     const b = monter([corps('auteur', 1), corps('cible', 10, { camp: 'ennemis', ...cible }), corps('v', 12, { camp: 'ennemis' })], catalogue);
@@ -494,7 +494,7 @@ describe('une touche sans Dégâts est un coup reçu (LDB 85 l.98 ; LDB 62 l.76 
     const b = monter([corps('l', 7, { camp: 'ennemis' }), corps('v', 8, victime)], catalogue);
     const res = toucheAuJetPose(relu(b, 'l'), relu(b, 'v'), FILET, jet, 2, { deFace: false }, false);
     expect(res.sansPrise).toBe('sans-degats');
-    applyAttackResult(b.getState, b.setState, relu(b, 'l'), relu(b, 'v'), FILET, { ...res, ...over }, { suite: { passe: PASSE } });
+    applyAttackResult(b.getState, b.setState, relu(b, 'l'), relu(b, 'v'), FILET, coupDeTest(true, { ...res, ...over }), { suite: { passe: PASSE } });
     return b;
   };
 

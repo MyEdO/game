@@ -1,7 +1,7 @@
 /**
  * Achat de cargaison terrestre jugé par le NOYAU (#3059, lot marchand) : `devisDAchatDeCargaison` rend le
  * refus que le choix `acheter` applique à la halle et que l'écran du marché affiche — lot sous le minimum, sans porteur,
- * contenance dépassée. MSRC 40 l.126-128.
+ * contenance dépassée. MSRC 40 l.124-126.
  */
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { partyCarriers } from './carriers';
@@ -117,8 +117,8 @@ function halleFixee(mode: 'local' | 'invite', cargo: CargoLot[] = [], produits =
   }, entrees);
 }
 
-describe('#3059 — achat de cargaison : bourse sous le prix plancher au meilleur Marchandage (MSRC 40 l.124 ; LDB 59 l.43)', () => {
-  it('bourse vide, lot partiel de 10 Enc : plancher 88 CO (110 CO × 0,8 : la base majorée, puis la remise ; MSRC 40 l.128, l.124), refus avant le jet, rien de chargé', () => {
+describe('#3059 — achat de cargaison : bourse sous le prix plancher au meilleur Marchandage (MSRC 40 l.122 ; LDB 59 l.43)', () => {
+  it('bourse vide, lot partiel de 10 Enc : plancher 88 CO (110 CO × 0,8 : la base majorée, puis la remise ; MSRC 40 l.126, l.122), refus avant le jet, rien de chargé', () => {
     const partie = halleFixee('local');
     try {
       expect(hasBargainBonus(partie.etat().party[0]), 'fixture : le meneur n’est pas Négociateur').toBe(false);
@@ -159,7 +159,7 @@ describe('#3059 — siège invité : les gestes de la halle sur la bourse et la 
   });
 });
 
-describe('#3059 — bradage à la halle : refusé hors d’un Lieu ayant le Commerce en Produits (MSRC 40 l.156)', () => {
+describe('#3059 — bradage à la halle : refusé hors d’un Lieu ayant le Commerce en Produits (MSRC 40 l.154)', () => {
   it('siège local, Produits sans « commerce » : le geste dit le refus, la cargaison reste, la bourse aussi', () => {
     const lot: CargoLot = { uid: 'lot-2', cargoId: 'metal', enc: 12, basePriceGold: 10 };
     const partie = halleFixee('local', [lot], ['vivres', 'vin-eau-de-vie', 'metal']);

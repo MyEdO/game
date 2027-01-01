@@ -131,6 +131,17 @@ test('FORME — une JSDoc orpheline et un renvoi de ligne stagés sont AVERTIS (
   }
 })
 
+test('FORME — un source que l’analyseur abandonne est AVERTI comme non lu, jamais passé sous silence (#6274)', () => {
+  const { racine, jouer } = depotDuHook({ 'scripts/a.mjs': 'const a = ;\n// suite\n' })
+  try {
+    const r = jouer()
+    assert.equal(r.status, 0, r.stderr)
+    assert.match(r.stderr, /AVERTISSEMENT \[commentaires non lus\].*\n {2}scripts\/a\.mjs — commentaires NON LUS/)
+  } finally {
+    rmSync(racine, { recursive: true, force: true })
+  }
+})
+
 test('FORME — le lint d’un fichier stagé est AVERTI, et le commit passe (sa cause nommée : oxlint absent du dépôt forgé)', () => {
   const { racine, jouer } = depotDuHook({ 'src/a.ts': 'export const a = 1\n' })
   try {

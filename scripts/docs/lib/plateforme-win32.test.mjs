@@ -166,7 +166,7 @@ test('rendu sous win32 : `process.cwd()` est en `C:\\` pour le code du dépôt, 
   }
 })
 
-/** Un dépôt jetable dont `src/entree.mjs` porte `source`, rendu sous win32 : ce qu'il imprime, parsé.
+/** Un dépôt jetable dont l'entrée sous `src/` porte `source`, rendu sous win32 : ce qu'il imprime, parsé.
  *  `parLien` : la racine est donnée (cwd, `WFRP_PLATEFORME_RACINE`, entrée) par un lien symbolique
  *  (`junction` : un lien de répertoire que win32 pose sans privilège, ignoré ailleurs). */
 function vuDuDepot(t, source, { parLien = false } = {}) {

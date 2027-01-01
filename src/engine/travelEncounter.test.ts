@@ -3,7 +3,7 @@ import { stageEncounterCategory } from './travelEncounter';
 import type { TravelActivityResult } from './equipageDEtape';
 
 const r = (p: Partial<TravelActivityResult>): TravelActivityResult =>
-  ({ activityId: 'x', actorId: 'h', sl: 0, success: true, ops: [], extenue: false, roll: 50, ...p });
+  ({ activityId: 'x', actorId: 'h', sl: 0, success: true, ops: [], auNavire: [], roll: 50, ...p });
 
 describe('stageEncounterCategory (EDOC 048-054 — déclencheur par qualité de DR)', () => {
   it('aucun testeur (Activités sans Test) → aucune Rencontre', () => {

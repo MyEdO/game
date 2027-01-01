@@ -359,6 +359,8 @@ export interface BattleState {
   windsOfMagic?: { roll: number; mod: number; connusDe: Camp[] } | null;
   /** Le dé du Flux magique du Round sous une Tempête de Magie, lu par `magieDuLieu`. VDM 85 l.84 */
   fluxMagique?: number;
+  /** Le dé du Round de chaque phénomène du lieu qui en tire un, par id (`desDuLieu`), lu par `magieDuLieu`. VDM 87 l.63, l.69 */
+  desDuLieu?: Readonly<Record<string, number>>;
   /** Réserves d'Avantage par CAMP (Aux Armes, Annexe I — mode « Avantage de groupe ») : présentes
    *  seulement quand la règle `combat-aa-avantage-groupe` est active. SOURCE DE VÉRITÉ de l'Avantage ;
    *  chaque `Combatant.advantage` en est la PROJECTION du camp (`mirrorPools`). Absent en mode Livre de base. */

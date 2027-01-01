@@ -1765,45 +1765,45 @@ Tables et profils : `ZI 49 l.27`, `ZI 49 l.29`, `ZI 49 l.37`, `ZI 49 l.39`, `ZI 
 | 12 pointes barbelées | 3 CO | Rare | Écailles de dragon barbelé (1 Enc) |
 | 6 traits à la sève de trégara | 4 CO | Rare | Sève de trégara (1 Enc) |
 
-(ZI 48 l.17, ZI 48 l.27, ZI 48 l.39, ZI 48 l.51, ZI 48 l.59, ZI 48 l.73, ZI 48 l.81, ZI 48 l.89, ZI 48 l.95-105)
+(ZI 48 l.15, ZI 48 l.25, ZI 48 l.37, ZI 48 l.49, ZI 48 l.57, ZI 48 l.71, ZI 48 l.79, ZI 48 l.87, ZI 48 l.93-103)
 
 #### Les armes de monstre › Ce qu'elles font
 
-- **Dague funeste** : dès 1 Blessure, 1 État *Empoisonné*, sauf Test de Résistance Complexe (−10) réussi. À chaque usage, le MJ lance 1d10 en secret. Sur 1, le poison est épuisé, et la dague casse la fois suivante. Elle est interdite dans tout l'Empire. (ZI 48 l.31)
-- **Lame en bois de cerf, ramure trouvée** : elle ne se brise jamais au combat. (ZI 48 l.43)
-- **Lame en bois de cerf, ramure prise de force** : à chaque Blessure Critique, 1 État *Hémorragique* pour la victime et pour toi. (ZI 48 l.45)
-- **Surin de l'aigle** : une dague exceptionnelle, surtout faite pour fâcher les elfes sylvains. (ZI 48 l.53)
-- **Trempe au sang de dragon** : Atout *Solide*, sans DR de plus à la fabrication. (ZI 48 l.61)
-- **Armure du léviathan**, de plates : 1 Encombrement de moins. (ZI 48 l.21)
-- **Empennage de griffon** : comme une flèche elfique. (ZI 48 l.75)
-- **Pointes barbelées** : dès 1 Blessure, 1 État *Hémorragique*. (ZI 48 l.83)
-- **Sève de trégara** : Atout *Perforante*, à tirer dans la journée. (ZI 48 l.91)
+- **Dague funeste** : dès 1 Blessure, 1 État *Empoisonné*, sauf Test de Résistance Complexe (−10) réussi. À chaque usage, le MJ lance 1d10 en secret. Sur 1, le poison est épuisé, et la dague casse la fois suivante. Elle est interdite dans tout l'Empire. (ZI 48 l.29)
+- **Lame en bois de cerf, ramure trouvée** : elle ne se brise jamais au combat. (ZI 48 l.41)
+- **Lame en bois de cerf, ramure prise de force** : à chaque Blessure Critique, 1 État *Hémorragique* pour la victime et pour toi. (ZI 48 l.43)
+- **Surin de l'aigle** : une dague exceptionnelle, surtout faite pour fâcher les elfes sylvains. (ZI 48 l.51)
+- **Trempe au sang de dragon** : Atout *Solide*, sans DR de plus à la fabrication. (ZI 48 l.59)
+- **Armure du léviathan**, de plates : 1 Encombrement de moins. (ZI 48 l.19)
+- **Empennage de griffon** : comme une flèche elfique. (ZI 48 l.73)
+- **Pointes barbelées** : dès 1 Blessure, 1 État *Hémorragique*. (ZI 48 l.81)
+- **Sève de trégara** : Atout *Perforante*, à tirer dans la journée. (ZI 48 l.89)
 
 ### Preuves
 
 - `ZI 47 l.5-35` : Métiers et modificateurs des potions, des onguents et des poisons ; durée de chaque préparation selon l'état de son composant (potion : un an, six mois, un mois ; onguent : un mois, un mois, une semaine ; crue : composant Frais, un jour ou deux).
-- `ZI 46 l.121-140` : degrés de conservation d'une pièce, le Test et le matériel qui la conservent, ce qu'elle devient avec les jours et ce que vaut chaque état (`recolte.json`).
-- `ZI 46 l.142` : le sort *Conservation* garde 1 à 2 points d'Encombrement de pièces à l'état Conservé sans limite de temps (`spells.json`, op `piecesMaintenues`).
+- `ZI 46 l.119-138` : degrés de conservation d'une pièce, le Test et le matériel qui la conservent, ce qu'elle devient avec les jours et ce que vaut chaque état (`recolte.json`).
+- `ZI 46 l.140` : le sort *Conservation* garde 1 à 2 points d'Encombrement de pièces à l'état Conservé sans limite de temps (`spells.json`, op `piecesMaintenues`).
 - `ZI 47 l.27-30` : une préparation crue ne demande aucune Compétence ; une pièce Fraîche se prend telle quelle (`usageBrutDe`).
-- `ZI 48 l.11-21`, `ZI 48 l.55-65`, `ZI 48 l.101` : les matières d'ouvrage, écailles de léviathan pour des plates et trempe au sang de dragon (`qualities.json`, `matiere`).
-- `ZI 46 l.28-120` : rareté et dangerosité des pièces de créature. Valeurs maison pour ce que le tableau n'imprime pas : une variante prend la rareté de son espèce, un monstre nommé est Unique, une autre espèce reçoit une rareté par comparaison (`creatures.json`), et la dangerosité se lit sur la valeur du profil (1 200, 8 000 et 16 000 PX, `recolte.json`). Ne se récoltent pas : les gens, peaux-vertes, skavens, hommes-bêtes, hommes-lézards, animaux domestiques et familiers, démons, morts-vivants éthérés et êtres sans chair.
+- `ZI 48 l.11-19`, `ZI 48 l.53-63`, `ZI 48 l.99` : les matières d'ouvrage, écailles de léviathan pour des plates et trempe au sang de dragon (`qualities.json`, `matiere`).
+- `ZI 46 l.26-118` : rareté et dangerosité des pièces de créature. Valeurs maison pour ce que le tableau n'imprime pas : une variante prend la rareté de son espèce, un monstre nommé est Unique, une autre espèce reçoit une rareté par comparaison (`creatures.json`), et la dangerosité se lit sur la valeur du profil (1 200, 8 000 et 16 000 PX, `recolte.json`). Ne se récoltent pas : les gens, peaux-vertes, skavens, hommes-bêtes, hommes-lézards, animaux domestiques et familiers, démons, morts-vivants éthérés et êtres sans chair.
 - `ZI 48 l.9` : composants que fournissent les Personnages.
 - `ZI 49 l.5-23` : DR et composants des objets magiques, Difficulté du Savoir (Magie).
 
-> « Les victimes qui subissent au moins 1 Blessure à cause d'une dague funeste reçoivent immédiatement un État *Empoisonné* auquel il est possible de résister avec un Test de **Résistance Complexe (-10)**. Chaque fois que la lame est utilisée, le MJ doit lancer un d10 en secret. Sur un 1, le poison s'est épuisé et la dague se brisera à sa prochaine utilisation. Les dagues funestes sont illégales dans toutes les provinces de l'Empire. » — `ZI 48 l.31`
+> « Les victimes qui subissent au moins 1 Blessure à cause d'une dague funeste reçoivent immédiatement un État *Empoisonné* auquel il est possible de résister avec un Test de **Résistance Complexe (-10)**. Chaque fois que la lame est utilisée, le MJ doit lancer un d10 en secret. Sur un 1, le poison s'est épuisé et la dague se brisera à sa prochaine utilisation. Les dagues funestes sont illégales dans toutes les provinces de l'Empire. » — `ZI 48 l.29`
 
-> « Les cerfs, même les grands cerfs, perdent leur ramure chaque année. Malgré tout, il est extrêmement rare d'en trouver. Une épée dotée d'une telle poignée ne se brisera jamais pendant la bataille. Elle pourra rouiller, se fissurer, plier ou même se casser en mille morceaux suite à une chute en dehors d'un affrontement, mais elle restera toujours intacte tant que son utilisateur la manie. Certains pensent que cela reflète les combats brutaux qui opposent les mâles à l'automne. » — `ZI 48 l.43`
+> « Les cerfs, même les grands cerfs, perdent leur ramure chaque année. Malgré tout, il est extrêmement rare d'en trouver. Une épée dotée d'une telle poignée ne se brisera jamais pendant la bataille. Elle pourra rouiller, se fissurer, plier ou même se casser en mille morceaux suite à une chute en dehors d'un affrontement, mais elle restera toujours intacte tant que son utilisateur la manie. Certains pensent que cela reflète les combats brutaux qui opposent les mâles à l'automne. » — `ZI 48 l.41`
 
-> « Si la ramure a été obtenue par la violence, une épée montée sur cette poignée infligera toujours un État *Hémorragique* à la fois à son utilisateur et à sa victime, chaque fois qu'elle inflige une Blessure Critique. Cette lame porte en elle l'écho de la violence infligée l'une des créatures élues de Taal, et elle se comporte en conséquence. » — `ZI 48 l.45`
+> « Si la ramure a été obtenue par la violence, une épée montée sur cette poignée infligera toujours un État *Hémorragique* à la fois à son utilisateur et à sa victime, chaque fois qu'elle inflige une Blessure Critique. Cette lame porte en elle l'écho de la violence infligée l'une des créatures élues de Taal, et elle se comporte en conséquence. » — `ZI 48 l.43`
 
-> « Les nains des Montagnes Grises prélèvent de temps à autre la serre d'un grand aigle particulièrement majestueux qu'ils ont abattu, pour en faire une arme. Les « lames » façonnées par les forgerons nains à partir de ces serres sont exceptionnelles, mais leur principal intérêt est de contrarier les elfes sylvains d'Athel Loren. » — `ZI 48 l.53`
+> « Les nains des Montagnes Grises prélèvent de temps à autre la serre d'un grand aigle particulièrement majestueux qu'ils ont abattu, pour en faire une arme. Les « lames » façonnées par les forgerons nains à partir de ces serres sont exceptionnelles, mais leur principal intérêt est de contrarier les elfes sylvains d'Athel Loren. » — `ZI 48 l.51`
 
-> « Souvent créés par les maîtres-fléchiers d'Ostermark et utilisés par les chasseurs les plus compétents, ces projectiles très prisés agissent comme des flèches elfiques. » — `ZI 48 l.75`
+> « Souvent créés par les maîtres-fléchiers d'Ostermark et utilisés par les chasseurs les plus compétents, ces projectiles très prisés agissent comme des flèches elfiques. » — `ZI 48 l.73`
 
-> « Les écailles acérées recouvrant les dragons barbelés sauvages qui rôdent dans les tunnels les plus profonds du Vieux Monde permettent de créer des pointes redoutables pour des carreaux ou des flèches. Elles sont incroyablement aiguisées et lorsqu'elles sont endommagées, le tranchant disparaît pour révéler une nouvelle pointe tout aussi affûtée. Les attaques effectuées avec ces munitions et qui infligent au moins une Blessure appliquent également un État *Hémorragique*. » — `ZI 48 l.83`
+> « Les écailles acérées recouvrant les dragons barbelés sauvages qui rôdent dans les tunnels les plus profonds du Vieux Monde permettent de créer des pointes redoutables pour des carreaux ou des flèches. Elles sont incroyablement aiguisées et lorsqu'elles sont endommagées, le tranchant disparaît pour révéler une nouvelle pointe tout aussi affûtée. Les attaques effectuées avec ces munitions et qui infligent au moins une Blessure appliquent également un État *Hémorragique*. » — `ZI 48 l.81`
 
-> « La substance utilisée par les trégaras pour réparer leur coquille est conservée dans des jarres hermétiques en terre, car elle durcit au contact de l'air. Une jarre contient assez de « sève » pour couvrir jusqu'à 6 carreaux d'arbalète. Ces derniers doivent ensuite être tirés dans la journée, avant de se fissurer sous l'effet de la sève et de devenir inutilisables. Les carreaux d'arbalète et les flèches traités ainsi gagnent l'Atout Perforante. » — `ZI 48 l.91`
+> « La substance utilisée par les trégaras pour réparer leur coquille est conservée dans des jarres hermétiques en terre, car elle durcit au contact de l'air. Une jarre contient assez de « sève » pour couvrir jusqu'à 6 carreaux d'arbalète. Ces derniers doivent ensuite être tirés dans la journée, avant de se fissurer sous l'effet de la sève et de devenir inutilisables. Les carreaux d'arbalète et les flèches traités ainsi gagnent l'Atout Perforante. » — `ZI 48 l.89`
 
-Tables et profils : `ZI 48 l.17`, `ZI 48 l.27`, `ZI 48 l.39`, `ZI 48 l.51`, `ZI 48 l.59`, `ZI 48 l.73`, `ZI 48 l.81`, `ZI 48 l.89`, `ZI 48 l.95-105`.
+Tables et profils : `ZI 48 l.15`, `ZI 48 l.25`, `ZI 48 l.37`, `ZI 48 l.49`, `ZI 48 l.57`, `ZI 48 l.71`, `ZI 48 l.79`, `ZI 48 l.87`, `ZI 48 l.93-103`.
 
 **Implémente :** [État calculé](../implemente.generated.md#4eobjets-magiquesarmes-et-munitions-tirees-d-un-monstre-zi-48)

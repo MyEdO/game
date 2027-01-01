@@ -115,7 +115,7 @@ const optionsDeFormule = (soi: z.ZodType<unknown>, dialecte: DialecteDeFormule):
     // #6215 ; ISS 09 l.49.
     ...(dialecte === 'tirage' ? [marquerProduit(nommerChamps(z.strictObject({ surLaCible: soi }), { surLaCible: { label: "sur la cible" } }), 'optionsDeFormule', 'surLaCible')] : []),
     ...deLActeur(
-      // ISS 09 l.49 ; AU2 05 l.205.
+      // ISS 09 l.49 ; AU2 05 l.203.
       marquerProduit(nommerChamps(z.strictObject({ corruption: z.literal(true) }), { corruption: { label: "Corruption" } }), 'optionsDeFormule', 'corruption'),
       // HEPG 47 l.212.
       marquerProduit(nommerChamps(z.strictObject({ mutations: z.literal(true) }), { mutations: { label: "nombre de mutations" } }), 'optionsDeFormule', 'mutations'),

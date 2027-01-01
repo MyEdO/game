@@ -152,7 +152,7 @@ describe('Étape à TABLE — le tirage sur tableau, résolu en un site', () => 
     // sous `src/book-ref-guard.test.ts` — « JAMAIS de référence au livre dans un texte joueur ». Les libellés
     // d'AUTHORING qui portent leur provenance (`mutationTables.json` : « Physique — Khorne (EDOC) ») se
     // PROJETTENT avant d'entrer au registre. L'invariant est écrit avec CETTE projection (`stripBookMarker`,
-    // `src/data/bookMarker.ts`) — un critère maison (tokenisation, liste de sigles) divergerait d'elle.
+    // `src/data/schemas/catalogue/bookMarker.ts`) — un critère maison (tokenisation, liste de sigles) divergerait d'elle.
     // Couvre TOUTES les tables déclarées (les modules de domaine sont chargés par le noyau).
     const fautifs = tableStepIds()
       .map((id) => [id, tableStepDef(id)!] as const)

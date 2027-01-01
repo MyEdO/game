@@ -48,7 +48,7 @@ import { CHAMPS_EXCLUS_DE_CARRIED } from '../data/schemas/grammaire/mecanique/va
 import { versDisque } from '../data/schemas/grammaire/prose';
 import { entree as spellEntreeSchema } from '../data/schemas/defs/magie/spells';
 import type { Combatant, ActiveEffect } from '../engine/types';
-import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import type { Applique } from '../engine/faits';
 import type { SpellDuration } from '../engine/spellDuration';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
@@ -66,14 +66,14 @@ const SRC = { category: 'spells', id: CHAMON } as const;
 const CHARS = { 'capacite-de-combat': 40, 'capacite-de-tir': 40, force: 30, endurance: 40, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 35, sociabilite: 30 };
 
 const mk = (camp: Combatant['camp'], id: string, over: Partial<Combatant> = {}): Combatant =>
-  (blessuresSurLeProfil({
+  (combattantDeTest({
     id, label: id, camp, characteristics: { ...CHARS },
     wounds: blessuresDeBase(40), advantage: elanFixe(0), conditions: [], traumas: [], criticalWounds: 0,
     weapons: [], items: [], skills: [], talents: [], traits: [], movement: 4, bodyShape: 'humanoide',
     pos: { x: 0, y: 0 }, fate: 0, resolve: 3, engagedWith: [], size: 'moyenne', activeEffects: [],
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
     ...over,
-  }) as unknown as Combatant);
+  }));
 
 function setBattle(combatants: Combatant[]): void {
   const battle = {
@@ -376,9 +376,9 @@ describe('pose d’un État porté : la durée dite au journal (#4948)', () => {
   });
 });
 
-/** LRCC 23 l.459-467. Le DR compté est celui DU LANCER ; chaque site d'un lancement (effet, zone,
+/** LRCC 23 l.457-465. Le DR compté est celui DU LANCER ; chaque site d'un lancement (effet, zone,
  *  invocation) reçoit la MÊME durée résolue. BFM 3 et DR 3 : 6 Rounds. */
-describe('Durée au DR du lancer (LRCC 23 l.459-467)', () => {
+describe('Durée au DR du lancer (LRCC 23 l.457-465)', () => {
   const DUREE_AU_DR: SpellDuration = { kind: 'rounds', value: { sum: [{ bonusOf: 'force-mentale' }, { dr: true }] } };
   const auDR = (id: string) => ({ ...findSpellById(id)!, duration: DUREE_AU_DR });
   const aDR3 = (): CastResult => ({ ...cr(), sl: drFixe(3) });

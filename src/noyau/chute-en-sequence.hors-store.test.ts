@@ -1,4 +1,5 @@
 /** La chute dans une séquence : son dé s'insère, sa reprise garde cible et contexte. */
+import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { fixtureText } from '../i18n/fixtureText';
 import { critiqueLu } from '../engine/shipCritical.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -226,10 +227,10 @@ describe('(xii) ROUTE RÉELLE : la chute d’un Test RATÉ passe par la porte, d
     marin(id, { camp, station } as Partial<Combatant>);
   /** La coque, en COMBATTANT complet : une cogue (25 m → Taille MOYENNE) qui porte le nid-de-pie.
    *  Forme entière et non littéral mince — elle traverse le bus de triggers comme n'importe quel corps. */
-  const coqueMoyenne = (): Combatant => ({
+  const coqueMoyenne = (): Combatant => (combattantDeTest({
     ...marin('hull'), id: 'hull', label: 'La cogue', camp: 'neutre',
     bodyShape: 'vehicule', creatureId: 'cogue', upgrades: [{ id: 'nid-de-pie' }],
-  } as unknown as Combatant);
+  }));
 
   /** Le nœud `test` du coup à l'ÉQUIPAGE, tel que `critiques-de-coque.json` l'AUTHORE (« Mât brisé »). */
   const noeudCrewHit = () => {

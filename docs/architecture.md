@@ -478,7 +478,7 @@ src/noyau/                  ORCHESTRATION du jeu, sans hôte : la fermeture d'im
                             pistes de musique), `mapQC.ts` (harnais d'atteignabilité d'une carte),
                             `planDefects.ts`, `dialogueLibelle.ts` (le libellé d'une réponse qui recopie
                             ce que la fenêtre annonce, lu aussi par `scripts/guards/lib/dialogueLabelTest.mjs`).
-                            Modèles-vues que tout hôte dessine : `poste.ts` (l'assignation à un poste). Sans hôte (mur `murs/sans-hote`) : le RNG de bataille
+                            Modèle-vue que tout hôte dessine : `poste.ts` (l'assignation à un poste). Sans hôte (mur `murs/sans-hote`) : le RNG de bataille
                             (`battleRng.ts`) naît de la graine fixe `GRAINE_INITIALE_DE_BATAILLE`, que
                             l’hôte ré-ensemence (`seedBattleRng`). Les ACTIONS de jeu (`ActionsDuNoyau`) naissent de fabriques
                             `(get, set) => actions`, une par concept, rangées dans le module du concept
@@ -831,12 +831,8 @@ hotes/godot/                OUTILLAGE DES MODÈLES 3D : modèles, textures et so
 src/scenes/                 Scénarios de test et fixtures du commun (`fixtures/` : le paquet de test, `contenuDuCommun.ts`).
                             + scene.testkit.ts (fabrique de scène neutre `testScene()` + rencontre `enc-mutants` des tests de combat)
 projets/jeu-de-role/        Le jeu de rôle (`.claude/rules/jeu-de-role.md`, #4936) : `contenu.ts` (son `ContenuDUnJeu`),
-                            `campagnes/<x>/<x>-projet.json` (les paquets, et le
-                            `generate.mjs` voisin de ceux qui en ont un), `scenarios/`, `dossiers/<ABBR>/<NN>.json`
-                            (fiches de dossier de chapitre), `cadrages/`, `suites/`. L'Arène est l'octet du `build()` de
-                            `campagnes/arene/generate.mjs` (`projets/jeu-de-role/suites/generateurs-byte-stables.test.ts`),
-                            une édition à l'éditeur est écrasée au prochain `generate`, ou refusée par cette garde.
-                            L'Arène déroge ainsi à `user-doctrine-campagne-jamais-generee-par-script` : dette, épique #665.
+                            `campagnes/<x>/<x>-projet.json` (les paquets, manuscrits), `scenarios/`, `dossiers/<ABBR>/<NN>.json`
+                            (fiches de dossier de chapitre), `cadrages/`, `suites/`.
 src/noyau/classesDesActions.ts  La classe coop de chaque action manuscrite du noyau (invité, monde, hôte,
                             local), module feuille dont `netOwnership` dérive la route de la classe `monde`.
 src/noyau/intentionsDeSiege.ts  Allowlist coop : `GUEST_INTENTS` que `reseau.ts` enrobe chez l'invité,

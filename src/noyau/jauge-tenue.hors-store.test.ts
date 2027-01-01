@@ -67,7 +67,7 @@ const regler = (active: boolean): void => banc.recomposer(catalogueDuBanc({ [REG
 const forceDe = (c: Combatant) => sommeDesModificateursDR(charDRBonusOf(c, 'force', cat()));
 beforeEach(() => {
   banc = ouvrirLeBanc();
-  const debut = fromDate({ annee: 2512, mois: 2, jour: 10, heure: 12, minute: 0 });
+  const debut = fromDate({ annee: 2512, mois: 'pflugzeit', jour: 10, heure: 12, minute: 0 });
   banc.setState({ gameTime: debut, lastUpkeepDay: dayIndex(debut), journal: [], party: ['nains', 'humains-reiklander'].map((speciesId, seed) => createHero({ idNeuf: idsDeTest, speciesId, careerId: 'soldat', label: speciesId, seed })) });
   regler(true);
 });

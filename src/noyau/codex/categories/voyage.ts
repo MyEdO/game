@@ -37,12 +37,13 @@ import { libelleDeValeur } from '../../../data/schemas/grammaire/meta';
 import { deDeTirageDe, rangeesDe } from '../../../data/schemas/rangees';
 import * as accidents from '../../../data/schemas/defs/voyage/driving-mishap';
 import { file as fichierNavigationFluviale } from '../../../data/schemas/defs/voyage/river-navigation';
+import { testDeclare, travailDeMer } from '../../../engine/resolutionDActivite';
 import type { RiverWindEffect } from '../../../engine/riverNavigation';
 import { type Difficulty, libelleDeDifficulte, montantAffiche } from '../../../engine/types';
 import { formatDice } from '../../../engine/dice';
 import { file as fichierNavigationAerienne } from '../../../data/schemas/defs/voyage/air-navigation';
 import type { EffetDuVentEnVol } from '../../../engine/airNavigation';
-import { libelleOuAbsence, refLabel as refLabelAuCatalogue } from '../../../data/schemas/catalogue/libelles';
+import { refLabel as refLabelAuCatalogue } from '../../../data/schemas/catalogue/libelles';
 import { type Weather } from '../../../engine/travelStages';
 import { timePhrase } from '../mots/conditions';
 import { file as fichierBataille } from '../../../data/schemas/defs/combat/mass-battle';
@@ -62,7 +63,7 @@ import { constatDuBordSchema } from '../../../data/schemas/grammaire/moralDuBord
 import type { CleCodex } from '../../../data/schemas/_cles-de-dataset.generated';
 
 
-/** Ce qu'un degré du ciel ajoute aux Tests, une ligne par rangée de ses `mods`. EDOC 052 l.35 ; MDG 63 l.28-41 */
+/** Ce qu'un degré du ciel ajoute aux Tests, une ligne par rangée de ses `mods`. EDOC 052 l.33 ; MDG 63 l.28-41 */
 const faitsDesMods = (mods: EntreeDuDataset<'precipitations'>['mods'], cat: Catalogue) => (mods ?? []).map(({ skills, physiques, mod }) =>
   factNomme(skills ? skills.map((s) => refLabelAuCatalogue('skills', s, undefined, cat)).join(', ') : tr(physiques ? 'codex.fiche.testsPhysiques' : 'codex.fiche.autresTests'), avecSigne(mod)));
 
@@ -104,7 +105,7 @@ function waterModifiersSection(mods: Catalogue[typeof fichierExposition]['modifi
 }
 
 
-/** Compétence d'un marchand tiré au hasard (« 3d10 + 40 »), MDG 81 l.31 et MSRC 40 l.126. */
+/** Compétence d'un marchand tiré au hasard (« 3d10 + 40 »), MDG 81 l.31 et MSRC 40 l.124. */
 const competenceDuMarchand = (c: { d10: number; plus: number }): string => `${c.d10}d10 + ${c.plus}`;
 
 export const CATEGORIES_VOYAGE = {
@@ -220,7 +221,7 @@ export const CATEGORIES_VOYAGE = {
   calendarIntercalary: {
     ordre: 'livre', label: 'codex.fiche.calendrierJoursIntercalaires', group: 'tables', cluster: 'codex.fiche.calendrier',
     build: (_bibliotheque, cat) => collectionDuCatalogue('calendarIntercalary', cat).map((i) => depuisEnveloppe(i, {
-      sub: i.afterMonth < 0 ? tr('codex.fiche.avantLe1Mois') : tr('codex.fiche.apres', { v: libelleOuAbsence(collectionDuCatalogue('calendarMonths', cat)[i.afterMonth], 'mois', String(i.afterMonth)) }),
+      sub: i.afterMonth === undefined ? tr('codex.fiche.avantLe1Mois') : tr('codex.fiche.apres', { v: refLabelAuCatalogue('calendarMonths', { id: i.afterMonth }, undefined, cat) }),
       meta: facts(fact('codex.fiche.nomNain', i.labelNain)),
     }, cat)),
   },
@@ -488,7 +489,7 @@ export const CATEGORIES_VOYAGE = {
       const c = cat[fichierCommerceMaritime];
       if (!c) return [];
       const { achat, vente, surcharge, opportunite } = c;
-      const test = collectionDuCatalogue('activities', cat).find((a) => a.resolver === 'opportunityTrade')?.test;
+      const test = collectionDuCatalogue('activities', cat).flatMap((a) => (travailDeMer(a)?.type === 'commerceDOpportunite' ? testDeclare(a) ?? [] : []))[0];
       return [{
         id: c.id, label: c.label, source: src(c.source, cat),
         sections: () => sections(

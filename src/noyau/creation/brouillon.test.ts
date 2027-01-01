@@ -832,7 +832,7 @@ describe('Magie mineure à la création (LDB 10 l.711) — BFM sorts inclus au T
       careerTalent: { id: 'magie-mineure' },
     };
   }
-  const minorsOf = (n: number) => spells.filter((s) => s.ecole === 'Magie mineure').slice(0, n).map((s) => s.id);
+  const minorsOf = (n: number) => spells.filter((s) => s.famille === 'mineure').slice(0, n).map((s) => s.id);
 
   it('quota = BFM final ; l\'étape 4 exige EXACTEMENT ce nombre de sorts', () => {
     const d = sorcererDraft();

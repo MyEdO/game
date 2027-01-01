@@ -35,7 +35,7 @@ import sitesJson from './sites.json';
 import { type QualityData, type SpecEntry, species, type SpeciesData, type SpellData, type TalentData } from './collections';
 
 /** Les documents du Tableau des cargaisons, un par voie et colonne saisonnière (MDG 81 l.96-110 ;
- *  MSRC 40 l.67-76) — app-owned éditable au Codex (`setDataset`), même référence. */
+ *  MSRC 40 l.65-74) — app-owned éditable au Codex (`setDataset`), même référence. */
 export const cargaisonsAleatoires = datasetDe<typeof tableauDesCargaisons>(cargaisonsAleatoiresJson);
 /** Les tables de sites à fouiller (`sites.json`, Lustria 84 l.21-51), app-owned éditables au Codex (`setDataset`), même
  *  référence. */

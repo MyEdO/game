@@ -47,7 +47,7 @@ import { garanti } from '../../lib/garanti';
 
 
 /** Le couvert d'un jour d'entretien du groupe : `offert` le nourrit, `paye` le nourrit si sa compagnie
- *  (`cotisationDeLaCompagnie`) paie le coût d'un jour de son Statut tenu (`coutDUnJour`), à l'entretien ordinaire sinon. LDB 23 l.15-17 ; LDB 57 l.36 ; MyEdO/game#5225 ;
+ *  (`cotisationDeLaCompagnie`) paie le coût d'un jour de son Statut tenu (`coutDUnJour`), à l'entretien ordinaire sinon. LDB 23 l.15-17 ; LDB 58 l.36 ; MyEdO/game#5225 ;
  *  MyEdO/game#7129 */
 export type CouvertDuJour = 'offert' | 'paye';
 
@@ -199,7 +199,7 @@ export function reglerLesJaugesDe(c: Combatant, now: number, defer: (de: DeDuRec
   return recalculs.flatMap((r) => faitsDuRecalcul(c, r));
 }
 
-/** Le gîte de la nuit qui finit le jour `jour` est-il payé à `h` par sa compagnie (`Combatant.gitePaye`) ? LDB 57 l.36 */
+/** Le gîte de la nuit qui finit le jour `jour` est-il payé à `h` par sa compagnie (`Combatant.gitePaye`) ? LDB 58 l.36 */
 export const auGite = (h: Readonly<Combatant>, jour: number): boolean => h.gitePaye === jour;
 
 /** Le membre `membre` de la réserve d'une compagnie au monde, vivant, sans logement ni gîte payé (`auGite`) à l'aube `aube`, campe. LDB 09 l.552 */

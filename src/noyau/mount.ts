@@ -97,7 +97,7 @@ export const isMount = (c: Combatant): boolean => !!c.riderId;
  *  dressage n'en fait une `montureDeGuerre` ; tirant son véhicule (`tireLaCoque`), si elle n'est pas dressée pour la guerre
  *  (`montureNonDressee`). LDB 14 l.180 ; AA 67 l.29-31 ; CRB 115 l.274 ; SWC 05 l.157 */
 export function sansTourPropre(combatants: readonly Combatant[], c: Combatant, cat: Catalogue): boolean {
-  if (c.riderId) return isSkittishMount(c.traits, cat) || (!!entreeDe('regles', DIRIGER, cat)?.montureNonDresseeSansTour && montureNonDressee(c, cat));
+  if (c.riderId) return isSkittishMount(c, cat) || (!!entreeDe('regles', DIRIGER, cat)?.montureNonDresseeSansTour && montureNonDressee(c, cat));
   return !!vehiculeDeBord(combatants, c, cat) && tireLaCoque(c, cat) && montureNonDressee(c, cat);
 }
 
@@ -145,7 +145,7 @@ export function ciblesDeLaMonture(scene: Scene | null, battle: BattleState, mont
     && !detourneDe(monture, c, battle.combatants, cat) && cibleDeMeleeOuverte(monture, c, battle.combatants, cat) && distanceDeContact(scene, monture, c, cat) <= allonge);
   if (!montureNonDressee(monture, cat) || !sansTourPropre(battle.combatants, monture, cat)) return aPortee;
   const assaillants = aPortee.filter((c) => isEngagedWith(monture, c, cat));
-  return assaillants.length || isSkittishMount(monture.traits, cat) ? assaillants : aPortee;
+  return assaillants.length || isSkittishMount(monture, cat) ? assaillants : aPortee;
 }
 
 /** Les cibles parmi lesquelles `cavalier` dirige sa monture : toutes celles d'une monture dressée pour la guerre ; d'une autre, la
@@ -447,8 +447,8 @@ export function mouvementDeMarche(battle: BattleState, c: Combatant, cat: Catalo
  *  comprise, quand la fiche `mouvement` porte `allure: 'course'` et que rien ne le retient à la Marche : ni Trait
  *  `noRun`, ni statut qui ne laisse que ramper. CRB 035 l.9 ; CRB 115 l.284 ; CRB 042 l.109 */
 function allureDuMouvement(geom: Combatant, cat: Catalogue): number {
-  const court = entreeDe('regles', 'mouvement', cat)?.allure === 'course' && !hasNoRun(geom.traits, cat) && conditionGating(geom, cat).movement !== 'crawl';
-  return court ? (METRES_PAR_POINT.course / METRES_PAR_POINT.marche) * multiplicateurDeFoulee(geom.traits, cat) : 1;
+  const court = entreeDe('regles', 'mouvement', cat)?.allure === 'course' && !hasNoRun(geom, cat) && conditionGating(geom, cat).movement !== 'crawl';
+  return court ? (METRES_PAR_POINT.course / METRES_PAR_POINT.marche) * multiplicateurDeFoulee(geom, cat) : 1;
 }
 
 /** Les mètres que couvre à pied le Mouvement du tour de `c`, à son allure (`allureDuMouvement`). LDB 15 l.18-31 ; CRB 035 l.9-25 */
@@ -476,7 +476,7 @@ export function metresDeFuite(battle: BattleState, c: Combatant, cat: Catalogue)
   const geom = mountOf(battle, c) ?? c;
   const m = mouvementDeMarche(battle, c, cat) + fleeMovementBonus(c, cat);
   return laFuiteCourt(cat)
-    ? METRES_PAR_POINT.course * m * (runMultiplier(geom.traits, cat) || 1)
+    ? METRES_PAR_POINT.course * m * (runMultiplier(geom, cat) || 1)
     : METRES_PAR_POINT.marche * m * allureDuMouvement(geom, cat);
 }
 
@@ -526,7 +526,7 @@ export function mouvementDeCourse(battle: BattleState, c: Combatant, cat: Catalo
 /** La Course de `c` au DR `dr` en CASES, en plus des `metresDuTour` du Mouvement du tour, aux Traits du corps qui court
  *  (`runMultiplier`). LDB 15 l.41 ; LDB 85 l.63, l.146 ; CRB 035 l.37 ; CRB 115 l.37, l.284 */
 function courseEnCases(battle: BattleState, c: Combatant, metresDuTour: number, dr: number, echelle: Echelle, cat: Catalogue): number {
-  return distanceDeCourse(metresDuTour, mouvementDeCourse(battle, c, cat), runMultiplier((mountOf(battle, c) ?? c).traits, cat), dr, echelle);
+  return distanceDeCourse(metresDuTour, mouvementDeCourse(battle, c, cat), runMultiplier(mountOf(battle, c) ?? c, cat), dr, echelle);
 }
 
 /** Le budget du Tour de Course en CASES, le parcouru compris : le Déplacement du Tour (`mountMovement`) ou le Mouvement
@@ -784,7 +784,7 @@ export function noterLAllure(battle: BattleState, scene: Scene, corps: Combatant
 }
 
 /** `m` se laisse monter : une monture (`mountable`), ou qu'un effet rend telle par un Trait octroyé de capacité `monture`. HEPG 46 l.99 */
-const seMonte = (m: Combatant): boolean => !!m.mountable || !!m.activeEffects?.some((e) => e.grantedTrait && traitCapability([e.grantedTrait], 'monture'));
+const seMonte = (m: Combatant): boolean => !!m.mountable || !!m.activeEffects?.some((e) => e.grantedTrait && traitCapability({ traits: [e.grantedTrait] }, 'monture'));
 
 /** La monture en marche `m` que `c` peut rejoindre d'un saut, à pied, en selle ou à bord : au contact du corps qui le porte,
  *  libre et de son camp, ou montée par quiconque. EDOC 047 l.19 */

@@ -768,7 +768,7 @@ describe('Codex — rangées de référence par id (#1897)', () => {
   const second = idDeFixture('spell', 'second-sort-de-fixture');
   const sort = {
     type: 'spells', label: 'Miracle homonyme', desc: 'Un miracle de test.', source: { book: 'livre-de-base', page: 1 },
-    famille: 'invocation', ecole: 'Invocation', subType: null, cn: null, range: null, target: null, duration: null,
+    famille: 'invocation', cn: null, range: null, target: null, duration: null,
   } as const;
   const culte = 'culte-de-fixture';
   const bibliotheque = {

@@ -68,7 +68,7 @@ export function tombalesDansSource(numeros, { fichiers = [], lire = () => null }
     if (!src) continue
     const ancres = EXEMPTIONS_TOMBALE.filter((e) => e.fichier === chemin).map((e) => e.ancre)
     const exemptions = positionsDesAncres(chemin, src, ancres)
-    for (const commentaire of extractComments(src)) {
+    for (const commentaire of extractComments(src, chemin)) {
       commentaire.text.split('\n').forEach((texte, rang) => {
         if (!MOTIF_DETTE_RE.test(texte) || DETTE_ETEINTE_RE.test(texte)) return
         const ligne = commentaire.line + rang

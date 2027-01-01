@@ -19,6 +19,7 @@ import type { Combatant, ItemInstance } from './types';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { issueDeMarge } from './issueDeTest';
 import { opsAuxDes } from './opsAuxDes.testkit';
+import { idDeMaladie } from './maladie.testkit';
 
 /** Un fait `effet` attendu : son op appliquée, son sens, sa durée, l'arme qu'elle vise et celui envers qui elle tient. */
 interface EffetAttendu { op: OpAppliquee; valeur?: -1; duree?: DureeDuFait; arme?: ObjetTenu; envers?: Designe }
@@ -123,7 +124,7 @@ export const MATRICE_DES_OPS_POSEES: readonly CasDOpPosee[] = [
   { nom: 'testMod', ctx: PENDANT_3_ROUNDS, ops: [{ op: 'testMod', amount: -10, characteristic: 'agilite' }], attendus: () => unique({ op: 'testMod', amount: -10, characteristic: 'agilite' }, { rounds: 3 }) },
   { nom: 'attrMod', ops: [{ op: 'attrMod', attr: 'wounds', mod: { bonusOf: 'force-mentale' } }], attendus: () => unique({ op: 'attrMod', attr: 'wounds', mod: 4 }) },
   { nom: 'diseaseTestMod', ops: [{ op: 'diseaseTestMod', amount: 30 }], attendus: () => unique({ op: 'diseaseTestMod', amount: 30 }) },
-  { nom: 'diseaseTestMod ciblé', ops: [{ op: 'diseaseTestMod', amount: -10, diseases: ['peste-noire'] }], attendus: () => unique({ op: 'diseaseTestMod', amount: -10, diseases: ['peste-noire'] }) },
+  { nom: 'diseaseTestMod ciblé', ops: [{ op: 'diseaseTestMod', amount: -10, diseases: [idDeMaladie('grande-peste-de-test')] }], attendus: () => unique({ op: 'diseaseTestMod', amount: -10, diseases: [idDeMaladie('grande-peste-de-test')] }) },
   { nom: 'diseaseTestMod d’une source nommée', ops: [{ op: 'diseaseTestMod', amount: 20, transmise: { groupe: { id: 'mort-vivant' } } }], attendus: () => unique({ op: 'diseaseTestMod', amount: 20, transmise: { groupe: { id: 'mort-vivant' } } }) },
   { nom: 'testMod contre une menace', ops: [{ op: 'testMod', amount: 10, menace: 'magie' }], attendus: () => unique({ op: 'testMod', amount: 10, menace: 'magie' }) },
   { nom: 'guerisonDuJour', ops: [{ op: 'guerisonDuJour', difficulty: 'tresFacile' }], attendus: () => unique({ op: 'guerisonDuJour', difficulty: 'tresFacile' }) },

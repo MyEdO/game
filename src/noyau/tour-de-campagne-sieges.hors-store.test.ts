@@ -420,7 +420,7 @@ describe('les modes de voyage des compagnies (MyEdO/game#5894 ; plan § 3.18 ; L
     }
   });
 
-  it('T7 : une compagnie paie un billet d’auteur à suite une fois, et en parcourt la suite tour après tour ; une autre route, ou un autre mode, l’abandonne ; il passe la sauvegarde (EDO 09 l.67 ; MyEdO/game#6406)', () => {
+  it('T7 : une compagnie paie un billet d’auteur à suite une fois, et en parcourt la suite tour après tour ; une autre route, ou un autre mode, l’abandonne ; il passe la sauvegarde (EDO 09 l.65 ; MyEdO/game#6406)', () => {
     const YP = 'route-yp';
     const carte = carteAuxModes(12, ['pied', COCHE]);
     const [xy] = carte.routes;

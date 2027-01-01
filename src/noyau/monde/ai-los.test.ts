@@ -5,9 +5,9 @@ import type { CastableSpell } from './ai/contrat';
 import { Scene } from './scene';
 import { CHAR_KEYS, type Combatant } from '../../engine/types';
 import { doctrines, type SpellData } from '../../data';
-import { FICHE_DE_TEST, blessuresSurLeProfil, blessuresDeBase } from '../../engine/combattantDeTest.testkit';
+import { FICHE_DE_TEST, blessuresDeBase, combattantDeTest } from '../../engine/combattantDeTest.testkit';
 import { idDeFixture } from '../../data/idDeFixture.testkit';
-import { catalogueDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, MAINS_NUES_DE_TEST } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { ETATS_DU_COMBAT, REGLES_DU_COMBAT } from '../../engine/armesDeTest.testkit';
 import { RANGEES_DE_REGLE } from '../../engine/ruleRefs';
 import { LIVRE_D_AMBIANCE } from './ambianceCatalogue.testkit';
@@ -18,15 +18,15 @@ const MOYENNES = tableTotale(CHAR_KEYS, () => 30);
 
 /** Projectile magique RÉSOLU minimal (`CastableSpell`) — `range` en cases (null = pas de gate). */
 function castable(over: Partial<CastableSpell> & { id?: string } = {}): CastableSpell {
-  const data: SpellData = { id: idDeFixture('spell', over.id ?? 'carreau'), type: 'spells', label: 'Carreau', ecole: 'sort', subType: null, famille: 'arcane', cn: 0, range: null, target: null, duration: null, desc: '', missile: true, damage: 8, source: { book: 'LDB', page: 0 } };
+  const data: SpellData = { id: idDeFixture('spell', over.id ?? 'carreau'), type: 'spells', label: 'Carreau', famille: 'arcane', cn: 0, range: null, target: null, duration: null, desc: '', missile: true, damage: 8, source: { book: 'LDB', page: 0 } };
   return { id: over.id ?? 'carreau', data, range: over.range ?? null, shape: 'single', landProb: () => 1, focusState: 'none' };
 }
 
 const enemy = (over: Partial<Combatant> = {}): Combatant =>
-  (blessuresSurLeProfil({ id: 'E', name: 'Tireur', camp: 'ennemis', porteurDeFiche: FICHE_DE_TEST, characteristics: {} as any, wounds: blessuresDeBase(10), advantage: elanFixe(0), conditions: [], weapons: [{ name: 'Arc', type: 'distance', damage: { plusBF: false, flat: 8 }, range: 60, qualities: [] }], armour: {} as any, skills: [], talents: [], movement: 4, pos: { x: 0, y: 0 }, ...over })) as unknown as Combatant;
+  combattantDeTest({ id: 'E', label: 'Tireur', camp: 'ennemis', porteurDeFiche: FICHE_DE_TEST, characteristics: {} as any, wounds: blessuresDeBase(10), advantage: elanFixe(0), conditions: [], weapons: [{ label: 'Arc', type: 'distance', damage: { plusBF: false, flat: 8 }, range: 60, qualities: [] }], armour: {} as any, skills: [], talents: [], movement: 4, pos: { x: 0, y: 0 }, ...over });
 
 const hero = (x: number): Combatant =>
-  (blessuresSurLeProfil({ id: 'H', name: 'Héros', camp: 'groupe', characteristics: {} as any, wounds: blessuresDeBase(10), conditions: [], pos: { x, y: 0 } })) as unknown as Combatant;
+  combattantDeTest({ id: 'H', label: 'Héros', camp: 'groupe', characteristics: {} as any, wounds: blessuresDeBase(10), conditions: [], pos: { x, y: 0 } });
 
 function scene(w: number, tiles?: Record<string, string>): Scene {
   const grid = new Array(w).fill('herbe');
@@ -81,6 +81,7 @@ describe('IA — une arme sans fourchette de portée ne vise que jusqu’à sa P
     'doctrines.json': doctrines,
     'reglesOptionnelles.json': REGLES_DU_COMBAT,
     'etats.json': ETATS_DU_COMBAT,
+    'trappings.json': [MAINS_NUES_DE_TEST],
     'regles.json': [{ id: 'portee-d-une-arme', type: 'regles', label: 'Bandes du témoin', source: SOURCE, desc: '',
       rangees: RANGEES_DE_REGLE['portee-d-une-arme'].map((id, i) => ({ id, label: id, value: 0, famille: 'circonstance', plafond: [0.1, 0.5, 1, 2, 3][i] })) }],
     'weaponGroups.json': [groupe('arc'), groupe('entraves', { variants: [{ when: { coeur: '4e' }, source: SOURCE, reglesIgnorees: ['portee-d-une-arme'] }] })],

@@ -175,7 +175,7 @@ export const TABLES = {
     rythmeEnSelle: (get, set, step) => {
       if (!step.result) return;
       const uid = garanti(step.meta?.beteLiee, step.id, 'bête en selle');
-      const hours = Number(garanti(step.meta?.hours, step.id, 'heures à courir'));
+      const hours = garanti(step.meta?.hours, step.id, 'heures à courir');
       if (step.result.success) return suiteDeLHeure(get, set, uid, hours);
       const applique = prendreLesEtats(get, set, uid, COND.extenue);
       const insert: BuiltCascadeStep[] = [];
@@ -193,7 +193,7 @@ export const TABLES = {
       if (!tiree || !cavalier) return;
       const cat = get().catalogue;
       const uid = garanti(step.meta?.beteLiee, step.id, 'bête en selle');
-      const hours = Number(garanti(step.meta?.hours, step.id, 'heures à courir'));
+      const hours = garanti(step.meta?.hours, step.id, 'heures à courir');
       const bete = possessionDeLaBete(get, uid);
       const dejaSubies = lignesDesSequelles(bete, cat);
       const applique = poserLaSequelle(get, set, bete, tiree.id as Id<'incidentDeMonte'>);
@@ -223,10 +223,10 @@ export const TABLES = {
       if (!step.result || !cavalier) return;
       const uid = garanti(step.meta?.beteLiee, step.id, 'bête en selle');
       if (!step.result.success) {
-        ouvrirChute(get, set, cavalier, Number(garanti(step.meta?.chuteMetres, step.id, 'hauteur de la chute')));
+        ouvrirChute(get, set, cavalier, garanti(step.meta?.chuteMetres, step.id, 'hauteur de la chute'));
         risquerLEtrier(get, set, cavalier, laBete(get, uid), { reussi: step.result.success, sl: step.result.sl }, get().travelPlan?.allure === 'pas');
       }
-      const suite = suiteDeLHeure(get, set, uid, Number(garanti(step.meta?.hours, step.id, 'heures à courir')));
+      const suite = suiteDeLHeure(get, set, uid, garanti(step.meta?.hours, step.id, 'heures à courir'));
       if (step.result.success) return suite;
       // L'heure suivante attend, après la chute et l'étrier qui viennent de se pousser. EDOC 043 l.32, l.45
       suite.insert.forEach((etape) => pushStep(set, etape, revealPurpose('travelDay', false)));
@@ -234,7 +234,7 @@ export const TABLES = {
     },
     /** EDOC 043 l.24 */
     rythmeEnSelleBete: (get, set, step) => {
-      const obligees = garanti(step.meta?.betesObligees, step.id, 'bêtes obligées') as string[];
+      const obligees = garanti(step.meta?.betesObligees, step.id, 'bêtes obligées');
       for (const p of betesMenees(get()).filter((b) => obligees.includes(b.uid))) payerLePrixDuJour(get, set, p.uid);
       if (!allongentLeTrajet(get)) return;
       ecrireLEtatDEtape(set, 'groupe', (e) => ({ ...e, etapeDesBetes: true }));

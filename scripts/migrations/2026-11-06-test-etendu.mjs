@@ -1,6 +1,6 @@
 /**
  * Migration #3012 (#1463, L4 « Test », étape D) — la cible de DR d'un Test ÉTENDU (`LDB 12 l.174`) prend en
- * donnée son nom UNIQUE, `targetDR` (`cibleEtendueSchema`, `src/data/schemas/grammaire/valeurs.ts`), celui
+ * donnée son nom UNIQUE, `targetDR` (`cibleEtendueSchema`, `src/data/schemas/grammaire/`), celui
  * que portaient déjà l'effet `extendedTest` des scènes et le moteur (`extendedTestStep`).
  *
  * GESTE, par porteur de `CIBLES` : la clé d'avant (`totalDR`, `extendedDR`, `restoreDR`) devient `targetDR`,

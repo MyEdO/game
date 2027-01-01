@@ -22,7 +22,6 @@ import { evalCondition } from '../../engine/conditionsDuFlux';
 import { type Flow as FlowDuMoteur, issuesDuFlow, repartitionHorsDuLancer, spellEffectOps, type NoeudDeRepartition } from '../../engine/flowCore';
 import type { Get, Set as SetFn } from '../flowTypes';
 import type { CumulsOpposes } from '../pendings/gels';
-import type { CascadeStepMeta } from '../pendings/etape';
 import type { Cloture } from '../pendings/cloture';
 import type { RepartitionEnCours } from '../pendings/butin';
 import { porterOpsCtx } from '../effets/ops';
@@ -55,6 +54,7 @@ import { entreeDeSansObjet, type EntreeDuJournal } from '../../engine/journal';
 import { type RaisonDuRefus } from '../../engine/raisonsDuRefus';
 import { conditionsDuFlow, type ExecCtx } from './jetDuTestDeclenche';
 import { extendedTestStep } from '../../engine/testEtendu';
+import { type CascadeStepMeta } from '../pendings/metaDEtape';
 
 /** Le reste d'une pile de combat, en clôture (#2689) : sa cible en id, le contexte de la pile porté. */
 export function suiteDeCombat(ctx: ExecCtx, porteur: Combatant, oc: OpsCtx, flow: Flow): Extract<Cloture, { verbe: 'reprendreFlowDeCombat' }> {

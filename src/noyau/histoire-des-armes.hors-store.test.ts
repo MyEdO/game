@@ -86,7 +86,7 @@ describe.each(COEURS)('le Statut prêté au porteur (ADE II 21 l.267), cœur %s'
     expect([echelon(porteur('glorieuse-fx'), 'ragot', 'argent'), echelon(porteur(), 'charme', 'argent')]).toEqual([propre, propre]);
   });
   it('un Statut déjà plus haut reste le sien', () => {
-    const noble = { ...porteur('glorieuse-fx'), activeEffects: [{ label: 'fx', bonus: 0, duration: { scale: 'permanent' }, echelonMod: 2 }] } as unknown as Combatant;
+    const noble = combattantDeTest({ ...porteur('glorieuse-fx'), activeEffects: [{ label: 'fx', bonus: 0, duration: { scale: 'permanent' }, echelonMod: 2 }] });
     expect(statutPourLInterlocuteur(noble, 'charme', { tier: 'bronze', standing: 3 }, cat)).toEqual(actorStatus(noble, cat));
   });
 });

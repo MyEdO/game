@@ -1,6 +1,6 @@
 /**
  * RITUEL DU LIEN SPIRITUEL, joué de bout en bout par l'Activité `accomplir-un-rituel` et par les verbes de magie : la bête
- * qu'il vise, son NI, la naissance du familier, son échec. ADE3 68 l.5-41 ; ADE3 70 l.5-23, l.47 ; VDM 12 l.3-35, VDM 13 l.13
+ * qu'il vise, son NI, la naissance du familier, son échec. ADE3 68 l.5-41 ; ADE3 70 l.5-21, l.45 ; VDM 12 l.3-35, VDM 13 l.13
  */
 import { describe, expect, it } from 'vitest';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
@@ -116,7 +116,7 @@ describe('le Rituel s’apprend comme les autres (ADE3 70 l.11)', () => {
   });
 });
 
-describe('le lien, réussi (ADE3 70 l.11-23)', () => {
+describe('le lien, réussi (ADE3 70 l.11-21)', () => {
   it.each([true, false])('Activité %s : la bête préélue naît en Personnage aux choix proposés, et se lie', (interlude) => {
     const { banc, id } = ouvrir(interlude ? { interlude: 3 } : {});
     const attendus = choixProposes(bete(banc), banc.getState().catalogue);
@@ -213,7 +213,7 @@ describe('le lien, réussi (ADE3 70 l.11-23)', () => {
     expect(lie(banc)).toBe(true);
   });
 
-  it('une Exposition du maître en ouvre une à la bête (ADE3 70 l.47)', () => {
+  it('une Exposition du maître en ouvre une à la bête (ADE3 70 l.45)', () => {
     const { banc, id } = ouvrir();
     const exposer = () => {
       const source = { kind: 'objet', id: 'malepierre-brute' } as EffectSource;
@@ -244,7 +244,7 @@ function lier(b: Banc, id: string, uid = 'pos-chat', ni = NI): void {
   expect(lie(b, uid)).toBe(true);
 }
 
-describe('ce qui manque refuse le Rituel avant toute dépense (ADE3 70 l.7, l.15)', () => {
+describe('ce qui manque refuse le Rituel avant toute dépense (ADE3 70 l.7, l.13)', () => {
   const autreHeros = (b: Banc) => b.getState().party[1].id;
   it.each<[string, Parameters<typeof ouvrir>[0], ((b: Banc) => void) | null, string | undefined, string]>([
     ['aucune bête du Groupe', { betes: (h) => [animal('pos-chien', h, 'chien')] }, null, undefined, 'rituelSansBete'],
@@ -281,7 +281,7 @@ describe('ce qui manque refuse le Rituel avant toute dépense (ADE3 70 l.7, l.15
   });
 });
 
-describe('hors Activité, le geste de l’hôte désigne la bête (ADE3 70 l.17)', () => {
+describe('hors Activité, le geste de l’hôte désigne la bête (ADE3 70 l.15)', () => {
   const deux = (h: string) => [animal('pos-chat', h), animal('pos-hibou', h, 'hibou-doue')];
   const geste = (b: Banc, ...args: unknown[]) => gesteDuVerbe(b.getState(), { type: 'incanterLeSort', args }, SANS_PISTE).args;
 
@@ -312,7 +312,7 @@ describe('hors Activité, le geste de l’hôte désigne la bête (ADE3 70 l.17)
   });
 });
 
-describe('le Rituel échoue : la bête perd Dressé (Magie), une semaine nouvelle l’y ramène (ADE3 70 l.19)', () => {
+describe('le Rituel échoue : la bête perd Dressé (Magie), une semaine nouvelle l’y ramène (ADE3 70 l.17)', () => {
   it.each<[string, (b: Banc) => void]>([
     ['manqué', (b) => { focaliser(b, DR); incanter(b, MANQUE); }],
     ['renoncé', (b) => { focaliser(b, DR); jouer(b, 'renoncer'); }],
@@ -334,7 +334,7 @@ describe('le Rituel échoue : la bête perd Dressé (Magie), une semaine nouvell
   });
 });
 
-describe('le Rituel échoue entre deux aventures : la semaine de l’Activité passe avant celle de l’harmonie (ADE3 70 l.19)', () => {
+describe('le Rituel échoue entre deux aventures : la semaine de l’Activité passe avant celle de l’harmonie (ADE3 70 l.17)', () => {
   it.each([[1, 0, 'rituelBeteSansTrait'], [2, 1, null]])('interlude de %i semaine(s) : %i d’harmonie', (semaines, dHarmonie, motif) => {
     const { banc, id } = ouvrir({ interlude: semaines });
     pratiquer(banc.getState, id, ACTIVITE, { spellId: RITUEL });
@@ -350,7 +350,7 @@ describe('le Rituel échoue entre deux aventures : la semaine de l’Activité p
   });
 });
 
-describe('le NI double par familier vivant (ADE3 70 l.23)', () => {
+describe('le NI double par familier vivant (ADE3 70 l.21)', () => {
   const trois = (h: string) => [animal('pos-chat', h), animal('pos-hibou', h, 'hibou-doue'), animal('pos-renard', h, 'renard-doue')];
   const ni = (b: Banc, activite: boolean) => niModsDuRituel(b.getState(), mage(b), sort(b), activite)
     .reduce((n, m) => (m.divide ? Math.ceil(n / m.divide) : n * (m.multiply ?? 1)), NI);

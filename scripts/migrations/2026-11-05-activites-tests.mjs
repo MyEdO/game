@@ -1,7 +1,7 @@
 /**
  * Migration #3012 (#1463, L4 « Test ») — le Test au choix d'une Activité devient une LISTE de Tests :
  * `tests: [test]`, où chaque Test est la forme unique du jet en donnée, `flowTestSchema`
- * (`src/data/schemas/grammaire/mecanique.ts`), sa Difficulté comprise.
+ * (`src/data/schemas/grammaire/`), sa Difficulté comprise.
  *
  * GESTE, par entrée d'Activité :
  *  - `skills` non vide : chaque Compétence devient le Test `{ skill, characteristic?, difficulty? }`,

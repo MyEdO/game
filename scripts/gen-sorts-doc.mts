@@ -10,6 +10,8 @@
  *   npx tsx scripts/gen-sorts-doc.mts
  */
 import { spells } from '../src/data';
+import { catalogueDuProcessus } from '../src/data/catalogueDuProcessus';
+import { natureDuSort } from '../src/data/schemas/catalogue/libelles';
 import { opsDuSort, spellSupportOf } from '../src/engine/spellspec';
 import { lancerDepuisCLI } from './docs/lib/ecriture-derives.mjs';
 import { parLibelle } from './guards/lib/lister.mjs';
@@ -45,7 +47,7 @@ function rendu() {
 
   const groups = new Map<string, typeof spells>();
   for (const s of spells) {
-    const key = s.subType ? `${s.ecole} — ${s.subType}` : s.ecole;
+    const key = natureDuSort(s, catalogueDuProcessus()).filter(Boolean).join(' — ');
     if (!groups.has(key)) groups.set(key, []);
     groups.get(key)!.push(s);
   }

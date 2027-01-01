@@ -21,7 +21,7 @@ const prixDUneMatiere = (id: string, cat: Catalogue): boolean => {
 export const qualitesDArtisanatDe = (c: QualityCarrier, cat: Catalogue) => qualitesDeLObjet(c, cat).filter((r) => r.data?.subType === 'objet');
 
 /** Les Qualités d'artisanat de `c` qui ont un prix, sans celles que lui confère une matière, qui a son prix, ni sa malédiction.
- *  LDB 60 l.11 ; ZI 48 l.63, l.101 ; VDM 78 l.13 */
+ *  LDB 60 l.11 ; ZI 48 l.61, l.99 ; VDM 78 l.13 */
 const craftDefs = (c: QualityCarrier | undefined, cat: Catalogue) =>
   c ? qualitesDArtisanatDe({ ...c, qualities: (c.qualities ?? []).filter((q) => !prixDUneMatiere(q.id, cat) && !entreeDe('qualities', q.id, cat)?.malediction) }, cat) : [];
 
@@ -38,7 +38,7 @@ export function craftDefautCount(c: QualityCarrier | undefined, cat: Catalogue =
 export const factureDe = (c: QualityCarrier | undefined, cat: Catalogue): Facture =>
   (craftDefautCount(c, cat) > 0 ? 'defectueuse' : craftAtoutCount(c, cat) > 0 ? 'soignee' : 'ordinaire');
 
-/** LDB 60 l.11, l.42 ; HEPG 09 l.76, l.89 */
+/** LDB 60 l.11, l.42 ; HEPG 09 l.74, l.87 */
 export function craftPriceFactor(c: QualityCarrier | undefined, cat: Catalogue = catalogueDuProcessus()): number {
   return qualitesDeLObjet(c, cat).reduce((f, r) => f * (r.caps?.facteurDePrix ?? 1), 1) * 2 ** craftAtoutCount(c, cat) * 0.5 ** craftDefautCount(c, cat);
 }
@@ -52,10 +52,10 @@ export function prixDeLaFiche(t: { price: Partial<Money> | 'ND' | null; qualitie
   return Number.isFinite(brass) ? fromBrass(Math.round(brass)) : null;
 }
 
-/** Ce dont se tire une matière d'ouvrage : des pièces d'une des créatures, ou un objet. ZI 48 l.11-21 ; HEPG 09 l.186 */
+/** Ce dont se tire une matière d'ouvrage : des pièces d'une des créatures, ou un objet. ZI 48 l.11-19 ; HEPG 09 l.184 */
 export type OrigineDeLaMatiere = { creatures: Id<'creature'>[]; objet?: undefined } | { objet: { id: Id<'trapping'> }; creatures?: undefined };
 
-/** Les DR nommés que les matières `qualites` d'un ouvrage ajoutent à chacun de ses Tests. HEPG 09 l.186 */
+/** Les DR nommés que les matières `qualites` d'un ouvrage ajoutent à chacun de ses Tests. HEPG 09 l.184 */
 export const drDesMatieres = (qualites: readonly string[], cat: Catalogue): LigneDeDR[] =>
   qualites.flatMap((id) => {
     const qualite = entreeDe('qualities', id, cat);
@@ -63,7 +63,7 @@ export const drDesMatieres = (qualites: readonly string[], cat: Catalogue): Lign
   });
 
 /** Les matières employées à l'objet `i` (`qualities.json`, `matiere`), chacune aux unités que demande son Encombrement, une au
- *  moins, ou un exemplaire de l'objet dont elle se tire, et leur prix en sous de cuivre. ZI 48 l.11-21, l.55-65, l.101 */
+ *  moins, ou un exemplaire de l'objet dont elle se tire, et leur prix en sous de cuivre. ZI 48 l.11-19, l.53-63, l.99 */
 export function matieresEmployees(i: Parameters<typeof encDeLObjet>[0], cat: Catalogue): (OrigineDeLaMatiere & { unites: number; prix: number })[] {
   const unites = Math.max(1, encDeLObjet(i, cat));
   return (i.qualities ?? []).flatMap((q) => {
@@ -93,7 +93,7 @@ export function shiftAvailability(
   return AVAILABILITIES[Math.max(0, Math.min(AVAILABILITIES.length - 1, idx))];
 }
 
-/** Un artisan des groupes `groupes` sait-il forger toutes les Qualités `qualites` (`forgeeParGroupes`) ? ADE II 21 l.341, l.345 ; HEPG 09 l.68-89 */
+/** Un artisan des groupes `groupes` sait-il forger toutes les Qualités `qualites` (`forgeeParGroupes`) ? ADE II 21 l.341, l.345 ; HEPG 09 l.66-87 */
 export const saitForger = (groupes: readonly string[], qualites: readonly { id: string }[], cat: Catalogue): boolean =>
   qualites.every(({ id }) => entreeDe('qualities', id, cat)?.forgeeParGroupes?.some((g) => groupMatch(g, groupes, cat)) ?? true);
 

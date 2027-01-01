@@ -63,7 +63,7 @@ Le vocabulaire est fermé au schéma et à l'hôte, à étendre ensemble :
   sous `sons/` (`deposerLesSons`, `scripts/web/construire-le-site.mjs`) : un son neuf du registre y part seul ;
 - schéma : `visuelDEffetSchema` et `projectileSchema` (`rendus.ts`), `visuelDeLumiereSchema`
   et `visuelDeMarqueSchema` (`grammaire/marque.ts`, qui reprend les visuels de lumière), puis le
-  stock nommé de `src/data/schemas/grammaire/valeurs-de-champ.test.ts` ;
+  stock nommé de `src/data/schemas/grammaire/vocabulairesNommes.testkit.ts` ;
 
 ## 4. Le voir et le prouver
 ### Simuler et filmer deux bandes

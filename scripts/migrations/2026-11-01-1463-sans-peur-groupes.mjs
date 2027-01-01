@@ -33,7 +33,7 @@ const FAITS = [
   { id: 'milicien-3', avant: sansPeur('criminels'), apres: sansPeur('criminel') },
   // LDB 08 l.1616
   { id: 'cocher-4', avant: sansPeur('hommes-betes'), apres: sansPeur('homme-bete') },
-  // Middenheim 09 l.275
+  // MCLB 09 l.275
   { id: 'frere-loup-4', avant: sansPeur('hommes-betes'), apres: sansPeur('homme-bete') },
   // ADE I 07 l.117
   { id: 'gardechamps-4', avant: sansPeur('morts-vivants'), apres: sansPeur('mort-vivant') },

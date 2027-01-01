@@ -22,7 +22,6 @@ import {
   type IssueDuNegoce,
 } from '../negoceDeCargaison';
 import type { CascadeStep } from '../pendings/cascade';
-import type { CascadeStepMeta } from '../pendings/etape';
 import { garanti } from '../../lib/garanti';
 import { fromBrass, PA_PER_CO, toBrass, type Money } from '../../engine/money';
 import { payFromGroup, refusDuMontant, debitsDesPorteurs, faitsDuMouvement, porteursDeLaCotisation, cotisationDeLaCompagnie } from '../bourseFlow';
@@ -42,9 +41,10 @@ import { type RaisonDuRefus } from '../../engine/raisonsDuRefus';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { enjeuDuMarchandage, type LandMarketState, type LandOffer, log, opposantDeRencontre, prixDuLotDeCargaison, statutDeContrebande } from './etat';
 import { LAND_BUY_BARGAIN_KIND, LAND_BUY_CHOICE_KIND } from './genres';
+import { type CascadeStepMeta } from '../pendings/metaDEtape';
 
 /** Les termes de l'achat de `enc` de l'offre `offre` : ceux du commerce, ou d'une offre de contrebande le coût de son statut,
- *  les termes de son Marchandage (`termes`), et `sansMarchandage` quand son statut n'en admet pas. PUR. MSRC 40 l.124-128 ;
+ *  les termes de son Marchandage (`termes`), et `sansMarchandage` quand son statut n'en admet pas. PUR. MSRC 40 l.122-126 ;
  *  Salzenmund 71 l.71-81 */
 export function termesDAchatALaHalle(s: Jeu, offre: LandOffer, enc: number, cat: Catalogue) {
   const local = prixDeCargaisonLocale(s, s.landMarket?.placeId, offre.cargoId, cat);
@@ -95,12 +95,12 @@ export function devisDAchatDeCargaison(s: Jeu, porteurId: IdDePorteurDeCargaison
 export interface AchatALaHalle { porteurId: string; offreId: string; want: number }
 
 export const achatDeLEtape = (step: Pick<CascadeStep, 'meta'>): AchatALaHalle => ({
-  porteurId: String(step.meta?.porteurId ?? ''), offreId: String(step.meta?.offreId ?? ''), want: Number(step.meta?.want ?? 0),
+  porteurId: step.meta?.porteurId ?? '', offreId: step.meta?.offreId ?? '', want: step.meta?.want ?? 0,
 });
 
 /** Le dénouement de l'ACHAT au Marchandage `issue`, lu sur l'état : l'offre, le porteur désigné (plafond DUR #327) et
  *  la bourse relus, le prix `prixDuLotDeCargaison`. SOURCE UNIQUE de l'annonce, de l'applier `LAND_BUY_BARGAIN_KIND`
- *  et du chemin sans marchandeur. MSRC 40 l.124-128. PUR. */
+ *  et du chemin sans marchandeur. MSRC 40 l.122-126. PUR. */
 export function decisionDAchatALaHalle(s: Jeu, a: AchatALaHalle, issue: IssueDuNegoce, cat: Catalogue): DecisionDuNegoce<{ source: SourceDuFait; st: LandMarketState; offre: LandOffer; porteur: CargoCarrier; prix: Money }> {
   const st = s.landMarket;
   const offre = st?.offers.find((o) => o.id === a.offreId);
@@ -132,7 +132,7 @@ export function issueDAchatALaHalle(s: Jeu, step: CascadeStep, cat: Catalogue): 
 }
 
 /** Conclut l'ACHAT décidé par `decisionDAchatALaHalle` : débité au groupe, CHARGÉ sur le porteur désigné avec son lieu, son
- *  jour et son prix d'achat, offre épuisée. MSRC 40 l.126-128, l.140 ; Salzenmund 71 l.59 */
+ *  jour et son prix d'achat, offre épuisée. MSRC 40 l.124-126, l.138 ; Salzenmund 71 l.59 */
 export function conclureLAchatALaHalle(get: Get, set: Set, a: AchatALaHalle, issue: IssueDuNegoce): Applique {
   const d = decisionDAchatALaHalle(get(), a, issue, get().catalogue);
   if (d.refus) return d.applique;
@@ -150,7 +150,7 @@ export function conclureLAchatALaHalle(get: Get, set: Set, a: AchatALaHalle, iss
   return d.applique;
 }
 
-/** L'étape de Marchandage d'achat sur la transaction et l'opposition `meta` ; annulée, rien n'est acheté. MSRC 40 l.124 */
+/** L'étape de Marchandage d'achat sur la transaction et l'opposition `meta` ; annulée, rien n'est acheté. MSRC 40 l.122 */
 export function marchandageDAchatALaHalle(s: Jeu, meta: CascadeStepMeta, cat: Catalogue): BuiltCascadeStep {
   const { offreId, want } = achatDeLEtape({ meta });
   const offre = garanti(s.landMarket?.offers.find((o) => o.id === offreId), offreId, 'offre à marchander');
@@ -159,7 +159,7 @@ export function marchandageDAchatALaHalle(s: Jeu, meta: CascadeStepMeta, cat: Ca
 }
 
 /** ACHAT d'une cargaison : refus de `devisDAchatDeCargaison`, puis Marchandage opposé contre le marchand, sa valeur
- *  et son jet figés à l'ouverture (MSRC 40 l.124-126). Le marchandeur marchande ou achète au prix plein (`etapeDAchat`) ;
+ *  et son jet figés à l'ouverture (MSRC 40 l.122-124). Le marchandeur marchande ou achète au prix plein (`etapeDAchat`) ;
  *  une bourse qui ne couvre pas le prix plein marchande d'office. Sans marchandeur dans le groupe, l'achat se conclut au
  *  prix du devis, comme sous un statut sans Marchandage (Salzenmund 71 l.81), et une offre déjà marchandée (`marchandage`), à son prix consigné, sans
  *  remarchander (CRB 028 l.182). */
@@ -178,7 +178,7 @@ export function acheterALaHalle(get: Get, set: Set, porteurId: IdDePorteurDeCarg
 }
 
 /** Les dés du marchand d'un achat à la halle, puis le choix du marchandeur, ou le Marchandage d'office d'une bourse qui ne
- *  couvre pas le prix plein. MSRC 40 l.124-126 */
+ *  couvre pas le prix plein. MSRC 40 l.122-124 */
 export function genererLAchat(s: EtatDeLEtal, { porteurId, offreId, want }: AchatALaHalle, tirer: TirerAuLot): RenduDuLot {
   const { catalogue: cat } = s;
   const { label, jet } = opposantDeRencontre(t('cargo.leMarchand'), tirer, cat);

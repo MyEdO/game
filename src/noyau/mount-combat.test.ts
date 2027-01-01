@@ -19,7 +19,7 @@ import { getTestPolicy } from '../engine/testPolicy';
 import { bonusDeForce } from '../engine/characteristics';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
-import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 
 const source = { book: 'livre-de-base', page: 1 };
 const TALENT_ACROBATE = 'acrobate-du-banc';
@@ -39,7 +39,7 @@ const CAT_4E: Catalogue = catalogueAvec(PORTEURS, { regles: {} });
 const CAT_5E: Catalogue = catalogueAvec(PORTEURS, JEU_DE_TEST_5E.composition);
 
 const mk = (id: string, size: SizeCategory, extra: Partial<Combatant> = {}): Combatant =>
-  (blessuresSurLeProfil({ id, name: id, label: id, camp: 'groupe', size, movement: 4, characteristics: { force: 30, endurance: 30, agilite: 40 }, talents: [], traits: [], items: [], weapons: [], wounds: blessuresDeBase(10), conditions: [], ...extra })) as unknown as Combatant;
+  combattantDeTest({ id, label: id, camp: 'groupe', size, movement: 4, characteristics: { force: 30, endurance: 30, agilite: 40 }, talents: [], traits: [], items: [], weapons: [], wounds: blessuresDeBase(10), conditions: [], ...extra });
 const battle = (cs: Combatant[]): BattleState => ({ combatants: cs }) as unknown as BattleState;
 const arme = (label: string, over: Partial<Weapon>): Weapon => ({ label, type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [], hand: 'main', hands: 1, ...over }) as Weapon;
 const LANCE_DE_CAVALERIE = arme('Lance du banc', { subType: 'cavalerie', reach: 'Longue' });

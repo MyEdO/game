@@ -1,6 +1,6 @@
 /**
  * Migration #1666 (#1463) — le palier de PA d'un Groupe d'armure prend la forme canonique `palierSchema`
- * (`src/data/schemas/grammaire/valeurs.ts`) : son seuil s'écrit `seuil`, lu par `findTierEntry`
+ * (`src/data/schemas/grammaire/`) : son seuil s'écrit `seuil`, lu par `findTierEntry`
  * (`src/engine/tables.ts`), et un Groupe sans palier n'écrit pas la clé.
  *
  * GESTE : sur chaque Groupe d'armure de `weaponGroups.json`, `palierPA` numérique devient `seuil`, à la même

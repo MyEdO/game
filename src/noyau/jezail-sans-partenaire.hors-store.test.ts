@@ -1,6 +1,6 @@
 /**
  * Le jezaïl à malepierre tiré sans partenaire perd Pointue et Précise : l'arme effective de `firedWeapon`, la même
- * pour un PNJ et un héros, et la fenêtre d'attaque qui dit la perte. ZI 44 l.55 ; #4202
+ * pour un PNJ et un héros, et la fenêtre d'attaque qui dit la perte. ZI 44 l.53 ; #4202
  */
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -59,7 +59,7 @@ const GARDEES = ['devastatrice', 'recharge', 'dangereuse'];
 describe.each([
   { porteur: 'Technomage (PNJ)', tireur: technomage },
   { porteur: 'héros', tireur: heros },
-])('jezaïl à malepierre du $porteur — ZI 44 l.55', ({ tireur }) => {
+])('jezaïl à malepierre du $porteur — ZI 44 l.53', ({ tireur }) => {
   const camp = () => tireur().tireur.camp;
 
   it('seul : Pointue et Précise perdues, les autres qualités intactes', () => {
@@ -98,7 +98,7 @@ describe.each([
 
 const ENTREES: EntreesDeLaPartie = { graine: 7, get catalogue() { return composerLeJeu({ regles: {} }); }, cadence: 'manuel', desFixes: true, persisterLeHeros: () => {} };
 
-describe('la fenêtre d’attaque dit la perte du jezaïl tiré seul — ZI 44 l.55', () => {
+describe('la fenêtre d’attaque dit la perte du jezaïl tiré seul — ZI 44 l.53', () => {
   it('le héros seul vise au jezaïl : la note nomme Pointue et Précise', () => {
     const ouverture = creerPartie(etatInitialDuJeu(), ENTREES);
     ouverture.lancer({ party: [heroDuDuel()], scene: testScene(), projet: null, combatDirect: 'enc-mutants' });

@@ -701,36 +701,36 @@ Une partie du corps gonfle jusqu'à plusieurs fois sa taille normale, virant au 
 
 ## Suppléments — EDOC : maladies de l'exposition en voyage (Rhume commun, Pneumonie)
 
-**Sources RAW** : `EDOC 052 l.41-75` (fichier `Source/Warhammer v4 - 1.0 L'ennemi dans l'Ombre Compagnon/08 - CHAPITRE 5 - Voyager.md`)
+**Sources RAW** : `EDOC 052 l.39-73` (fichier `Source/Warhammer v4 - 1.0 L'ennemi dans l'Ombre Compagnon/08 - CHAPITRE 5 - Voyager.md`)
 
 ### Règle
 
 #### Maladies › Rhume commun
 
-- **Contraction** : Test de Résistance Intermédiaire (+0), quand tu prends froid, ou quand un malade tousse tout près. (EDOC 052 l.67)
-- **En voyage, l'hiver ou au printemps** : si tu as souffert du froid pendant une étape, tu l'attrapes sans Test. Il se déclare à l'arrivée. (EDOC 052 l.45)
-- **Incubation** : 20 + 4d10 heures. (EDOC 052 l.69)
-- **Durée** : 1d10 jours, et 1d10 de plus si tu reprends la pluie ou la neige. (EDOC 052 l.71, EDOC 052 l.75)
-- **Symptômes** : *Toux et éternuements*, *Malaise*. (EDOC 052 l.73)
-- **Après 14 jours**, il devient une *Pneumonie*. (EDOC 052 l.75)
+- **Contraction** : Test de Résistance Intermédiaire (+0), quand tu prends froid, ou quand un malade tousse tout près. (EDOC 052 l.65)
+- **En voyage, l'hiver ou au printemps** : si tu as souffert du froid pendant une étape, tu l'attrapes sans Test. Il se déclare à l'arrivée. (EDOC 052 l.43)
+- **Incubation** : 20 + 4d10 heures. (EDOC 052 l.67)
+- **Durée** : 1d10 jours, et 1d10 de plus si tu reprends la pluie ou la neige. (EDOC 052 l.69, EDOC 052 l.73)
+- **Symptômes** : *Toux et éternuements*, *Malaise*. (EDOC 052 l.71)
+- **Après 14 jours**, il devient une *Pneumonie*. (EDOC 052 l.73)
 
 #### Maladies › Pneumonie
 
-- **Contraction** : elle suit un *Rhume commun*. (EDOC 052 l.51, EDOC 052 l.75)
-- **Incubation** : aucune. (EDOC 052 l.53)
-- **Durée** : 3d10 jours. (EDOC 052 l.53)
-- **Symptômes** : *Toux et éternuements*, *Fièvre*, *Malaise*. (EDOC 052 l.55)
+- **Contraction** : elle suit un *Rhume commun*. (EDOC 052 l.49, EDOC 052 l.73)
+- **Incubation** : aucune. (EDOC 052 l.51)
+- **Durée** : 3d10 jours. (EDOC 052 l.51)
+- **Symptômes** : *Toux et éternuements*, *Fièvre*, *Malaise*. (EDOC 052 l.53)
 
-**Chaque jour où tu fais un effort**, Test de Résistance Intermédiaire (+0). Raté : ta Fièvre devient Grave. (EDOC 052 l.57)
+**Chaque jour où tu fais un effort**, Test de Résistance Intermédiaire (+0). Raté : ta Fièvre devient Grave. (EDOC 052 l.55)
 
-**Tant qu'elle est Grave**, le même Test chaque jour. Raté : tu gagnes aussi *Toxine*. (EDOC 052 l.57, EDOC 052 l.59, EDOC 052 l.61)
+**Tant qu'elle est Grave**, le même Test chaque jour. Raté : tu gagnes aussi *Toxine*. (EDOC 052 l.55, EDOC 052 l.57, EDOC 052 l.59)
 
 ### Preuves
 
 Deux maladies liées à l'option de voyage « Attraper Froid ». Elles forment une CHAÎNE : le rhume mue en
 pneumonie, laquelle porte un Test de cycle QUOTIDIEN qui aggrave puis étend ses symptômes.
 
-**Exposition** (`EDOC 052 l.43-45`) :
+**Exposition** (`EDOC 052 l.41-43`) :
 
 > « À la fin de chaque étape, tout Personnage exposé à la pluie ou à la neige sans un bon manteau et une tente, ou un autre abri, doit faire un Test d'**Exposition** (**WFJDR** page 181). Les Personnages exposés à une averse ou à un blizzard doivent faire le Test même s'ils ont à la fois un manteau et une tente, mais l'absence de l'un ou l'autre rend ce Test **Complexe (-10)**, tandis que l'absence des deux le rend **Difficile (-20)**. »
 
@@ -738,7 +738,7 @@ pneumonie, laquelle porte un Test de cycle QUOTIDIEN qui aggrave puis étend ses
 
 ---
 
-### Pneumonie (`EDOC 052 l.47-61`)
+### Pneumonie (`EDOC 052 l.45-59`)
 
 > « Cette accumulation de liquide dans les poumons causée par d'autres maladies, provoque une inflammation, de la fièvre et parfois même la mort. La pneumonie est connue sous le nom familier de « hochet de Morr », à cause du bruit émis lorsque la personne infectée tente de respirer profondément. »
 
@@ -748,7 +748,7 @@ pneumonie, laquelle porte un Test de cycle QUOTIDIEN qui aggrave puis étend ses
 
 **Symptômes :** Toux et éternuements, fièvre, malaise.
 
-**Cycle quotidien** (`EDOC 052 l.57-61`) :
+**Cycle quotidien** (`EDOC 052 l.55-59`) :
 
 > « Un Personnage atteint de pneumonie doit réussir un Test de **Résistance Intermédiaire (+0)** chaque jour où il fait des efforts en voyage, en combat ou toute autre activité physique. En cas d'échec, le symptôme Fièvre devient Grave. Tant que le symptôme Fièvre (Grave) est en vigueur, le même Test doit être réussi chaque jour, sinon la maladie développe également le symptôme Toxine. »
 
@@ -758,7 +758,7 @@ compte des Rounds de combat, `LDB 16 l.97`). Le Test est donc roulé à chaque j
 
 ---
 
-### Rhume commun (`EDOC 052 l.63-75`)
+### Rhume commun (`EDOC 052 l.61-73`)
 
 > « Saisonnier, comme l'embrasement coloré des feuilles en automne, le rhume est néanmoins un fléau constant du Vieux Monde. Ce qui commence par une faible toux et quelques éternuements peut se transformer en quelque chose de plus grave en quelques jours, si l'on n'y prend garde. »
 
@@ -770,7 +770,7 @@ compte des Rounds de combat, `LDB 16 l.97`). Le Test est donc roulé à chaque j
 
 **Symptômes :** Toux et éternuements, malaise.
 
-**Prolongation et MUE** (`EDOC 052 l.75`) :
+**Prolongation et MUE** (`EDOC 052 l.73`) :
 
 > « Les Personnages atteints du rhume qui sont à nouveau exposés à la pluie ou à la neige voient la durée de la maladie prolongée de 1d10 jours. Si un Personnage souffre d'un rhume pendant plus de 14 jours, la maladie se transforme en pneumonie. »
 

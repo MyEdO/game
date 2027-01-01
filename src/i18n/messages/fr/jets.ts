@@ -21,7 +21,7 @@ export const jets = {
   // l'utilisateur le 2026-08-10. Même typographie que les crans ci-dessus (moins Unicode U+2212).
   'difficulty.combinee': 'Combinée ({mod})',
   // Test COMBINÉ (LDB 12 l.202-208) : la seconde valeur que le MÊME dé tranche, rendue sous la ligne
-  // du jet (`ui/RollLine.tsx`) — la cellule du dé y dit qu'aucun second tirage n'a lieu.
+  // du jet — la cellule du dé y dit qu'aucun second tirage n'a lieu.
   'roll.bonusDeDR': 'Bonus de DR',
   'roll.observateur': 'Observateur',
   // Le Round d'un Test étendu (entrée `etendu`, `texteDeLEtendu`, `hote/journal.ts`). LDB 12 l.174 ; CRB 076 l.111-113
@@ -305,6 +305,10 @@ export const jets = {
   'jet.attaque': 'Attaque',
   'jet.test': 'Test',
   'jet.testEtendu': 'Test étendu',
+  // Ce qu'un membre apporte au Test de groupe : sa cible s'il le jette seul, l'aide qu'il donne au jeteur retenu.
+  'jet.participant.cible': '≤ {cible}',
+  'jet.participant.soutien': 'Soutien {bonus}',
+  'jet.participant.avantage': 'Soutien, Avantage',
   // L'unité d'un score sans unité déclarée : une séquence de Tests compte des DR (`uniteDeScore`).
   'jet.uniteDR': 'DR',
   'jet.compteDR': '{n} DR',

@@ -4,7 +4,7 @@
  */
 import { tableTotale } from '../lib/tableTotale';
 import type { CascadeStep } from './pendings/cascade';
-import type { CascadeStepMeta } from './pendings/etape';
+import type { CascadeStepMeta } from './pendings/metaDEtape';
 import type { PendingBase } from './fluxDeJet/contrat';
 
 type CleDeCharge = 'coup' | 'incantation';

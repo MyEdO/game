@@ -77,10 +77,11 @@ export const payer = (b: Banc, choix = 'chance') => { expect(etape(b)?.kind).toB
 /** Focalise un Round au d100 `de`, jusqu'au tour suivant. */
 export const focaliser = (b: Banc, de = REUSSI) => { surLeTour(b); jouer(b, 'focaliser'); expect(etape(b)?.kind).toBe('focalisation'); jouer(b, undefined, de); };
 export const focaliserN = (b: Banc, rounds: number) => { for (let i = 0; i < rounds; i++) focaliser(b); };
-/** Incante au d100 `de`, puis draine ce que l'Incantation ouvre. */
+/** Incante au d100 `de`, le dé du lieu tombé d'abord s'il en attend un, puis draine ce que l'Incantation ouvre. VDM 87 l.63 */
 export const incanter = (b: Banc, de = REUSSI, sort = RITUEL) => {
   surLeTour(b);
   jouer(b, 'incanter');
+  if (etape(b)?.kind === 'deDuLieuAuLancement') avanceEtapeCascade(b.getState);
   expect(incantationEnCours(b.getState())?.spellId).toBe(sort);
   jeterLIncantation(b.getState());
   b.actions.jetImposerLeResultat('cascade', de, idDeLIncantation(b.getState()));

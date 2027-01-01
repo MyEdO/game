@@ -19,7 +19,7 @@ import { navigationFluviale } from '../../engine/riverNavigation';
 import { toMoney, toBrass } from '../../engine/money';
 import { conditionCtxDe, payFromGroup, bourseDeLaCotisation } from '../bourseFlow';
 import type { CascadeStep } from '../pendings/cascade';
-import type { CascadeStepMeta } from '../pendings/etape';
+import type { CascadeStepMeta } from '../pendings/metaDEtape';
 import type { Get, Set } from '../flowTypes';
 import type { Jeu } from '../etat';
 import { coqueTenue, ecrireLeRegistre, soignerLaCoque, vehiculeAPortee, type PorteurDeCoque } from '../coqueTenue';
@@ -207,7 +207,7 @@ export function reparerPourDeBon(get: Get, set: Set, voie: VoieDeReparation, uid
 
 export function chantierDeLaReparation(s: Jeu, step: CascadeStep, cat: Catalogue): ChantierDuLieu | undefined {
   const uid = step.meta?.vesselUid;
-  const chantier = typeof uid === 'string' ? chantierDuLieu(s, cat, uid) : undefined;
+  const chantier = uid !== undefined ? chantierDuLieu(s, cat, uid) : undefined;
   if (!chantier || chantier.porteur.uid !== uid || !step.meta || chantier.escale !== step.meta.escale) return undefined;
   const { constructeur, artisanId, specialiteReparation } = step.meta;
   const { installations, voiesDuGroupe } = chantier.bareme;
@@ -224,7 +224,7 @@ export const artisanDe = (step: CascadeStep): CascadeStepMeta => ({ artisanId: s
 export function minutesDeLaReparation(s: Jeu, step: CascadeStep, minutes: number, cat: Catalogue): number {
   const { artisanId, specialiteReparation } = step.meta ?? {};
   const artisan = s.party.find((h) => h.id === artisanId);
-  const allure = artisan && typeof specialiteReparation === 'string' ? diviseurDeReparation(artisan, { id: 'metier', spec: specialiteReparation }, cat) : 1;
+  const allure = artisan && specialiteReparation !== undefined ? diviseurDeReparation(artisan, { id: 'metier', spec: specialiteReparation }, cat) : 1;
   return minutes / allure;
 }
 
@@ -236,7 +236,7 @@ export const acheverLaReparationPermanente: CascadeApplier = (get, set, step, _h
   const degats = step.kind === DEGATS_DE_REPARATION_PERMANENTE ? step : steps[index - 1];
   const tirees = degats?.kind === DEGATS_DE_REPARATION_PERMANENTE ? degats.de?.result?.total : undefined;
   const { constructeur, plafondReparation, tarifReparation } = step.meta ?? {};
-  if (!chantier || tirees === undefined || typeof plafondReparation !== 'number' || typeof tarifReparation !== 'number') {
+  if (!chantier || tirees === undefined || plafondReparation === undefined || tarifReparation === undefined) {
     return { applique: [entreeDeRefus({ motif: 'chantierInterrompu' })] };
   }
   const { nom, duree, repareLesCritiques } = chantier.bareme;

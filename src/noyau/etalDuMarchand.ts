@@ -16,7 +16,7 @@ import type { RuleValue } from '../engine/policy';
 import type { SceneEntity } from './monde/scene';
 import { peutTenter } from '../engine/skills';
 import { hasBargainBonus } from '../engine/combatFeatures/dispatch';
-import { availabilitySearchBonus, estDisponibiliteTestee, quantiteEnStock, type EchecDeDisponibilite, type StockLine } from '../engine/disponibilite';
+import { availabilitySearchBonus, quantiteEnStock, type EchecDeDisponibilite, type StockLine } from '../engine/disponibilite';
 import { type Settlement } from '../data/schemas/grammaire/valeurs/enums';
 import { t } from '../i18n';
 import { add as moneyAdd, fromBrass, toBrass, type Money } from '../engine/money';
@@ -47,7 +47,6 @@ import { ecrireActeur, actorIn } from './monde/combatants';
 import { articleACommander, composantsACommander, orderBlockOf } from '../engine/activities';
 import { prixDeLaCommande } from './verdictsDInterlude/inventions';
 import { garanti } from '../lib/garanti';
-import type { CascadeStepMeta } from './pendings/etape';
 import { paysDuLieu } from './paysDuLieu';
 import { lieuDuGroupe, placeServiceMerchantId, regionDe, auNouveauMonde, ouSeTient, type Region } from './worldMap';
 import { facteurDuPrixDesAliments, refusDuPrixDesAliments } from './opsDIntermede';
@@ -70,6 +69,7 @@ import {
 } from './offreDuMarchand';
 import { refusDeTirerDuCoffre } from './coffre';
 import { rayonDeLEtal } from './raretesDeLEtal';
+import { type CascadeStepMeta } from './pendings/metaDEtape';
 
 /** Une ligne du stock : la clé de son article (`IdDArticle`) et sa quantité. */
 export type LigneDeStock = { id: IdDArticle; qty: number };
@@ -87,7 +87,7 @@ export interface MerchantState {
   settlement: Settlement;
   resaleRate: number;
   buyMarkup?: number;
-  /** Les conditions de vente du marchand, de son archétype ou de sa surcharge de scène. HEPG 09 l.5, l.103-120 */
+  /** Les conditions de vente du marchand, de son archétype ou de sa surcharge de scène. HEPG 09 l.5, l.101-118 */
   offre?: OffreDuMarchand;
   /** Bande d'ambiance de l'écran (id du registre des fonds de l'hôte) — provient de la donnée du service
    *  de lieu qui ouvre la visite (`lieux-services.json`, ex. `forge` pour le forgeron, #369) ; absente
@@ -323,7 +323,7 @@ export const refusDeLaBourseDAchat = ({ payeur, porteurs }: ContexteDAchat, mont
 
 /** Remise MAXIMALE qu'un Marchandage d'achat peut obtenir au négociateur du groupe le mieux doté, en % :
  *  Succès Stupéfiant et Négociateur compris (LDB 59 l.43 ; LDB 10 l.814). 0 sans
- *  négociateur ; `termes` : ceux du négoce, à défaut ceux du commerce (`variationDuNegoce`). Plancher des devis de cargaison avant le jet (MSRC 40 l.124 ; MDG 81 l.29). */
+ *  négociateur ; `termes` : ceux du négoce, à défaut ceux du commerce (`variationDuNegoce`). Plancher des devis de cargaison avant le jet (MSRC 40 l.122 ; MDG 81 l.29). */
 export function remiseMaximaleDeMarchandage(party: Combatant[], cat: Catalogue = catalogueDuProcessus(), termes?: TermesDuNegoce): number {
   const gagne = { winner: 'attaquant', netSL: getTestPolicy(cat).paliers.stupefiant } as const;
   return Math.max(0, ...party.filter((h) => peutTenter(h, { skill: { id: 'marchandage' } }, cat)).map((h) => -variationDuNegoce(gagne, 'achat', { joueur: hasBargainBonus(h, cat), marchand: false }, termes)));
@@ -626,7 +626,7 @@ export function lireLeRecoursDeGuilde(s: Jeu, meta: CascadeStepMeta | undefined,
   const { entityId, rolledAt, articleId, availability, seuilDeRelance } = meta;
   const m = s.merchant;
   if (!m || m.entityId !== entityId) return null;
-  if (typeof articleId !== 'string' || typeof seuilDeRelance !== 'number' || !estDisponibiliteTestee(availability)) return null;
+  if (articleId === undefined || seuilDeRelance === undefined || availability === undefined) return null;
   const stock = s.merchantStocks[m.entityId];
   if (!stock || stock.rolledAt !== rolledAt || stock.stock.some(({ id }) => id === articleId)) return null;
   const article = catalogEntryOf(articleId, cat);

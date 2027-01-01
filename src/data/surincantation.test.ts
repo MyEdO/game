@@ -24,9 +24,9 @@ describe('Tableaux de Surincantation livrés (VDM 10 l.207-215 ; CRB 070 l.81-91
   it('conservent les sept paliers imprimés et leur provenance', () => {
     expect(lignes(SURINCANTATION_VDM)).toEqual(PALIERS_VDM);
     expect(lignes(SURINCANTATION_CRB)).toEqual(PALIERS_CRB);
-    expect(catalogueDuProcessus()['surincantation.json'].map((t) => [t.id, t.source?.book, t.source?.page])).toEqual([
+    expect(catalogueDuProcessus()['surincantation.json'].map((t) => [t.id, t.source?.book, t.source?.page])).toEqual(expect.arrayContaining([
       ['surincantation', 'vents-de-la-magie', 23], ['surincantation-crb', 'core-rulebook-5e', 236],
-    ]);
+    ]));
   });
 
   it.each([

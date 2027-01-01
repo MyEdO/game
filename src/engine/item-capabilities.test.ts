@@ -13,13 +13,14 @@ import { itemCapability, hasCapability } from './capabilities';
 import { customTrapping } from './items/don';
 import { itemFromTrappingById } from './items/gabarit';
 import type { Combatant, ItemInstance, Weapon } from './types';
+import { combattantDeTest } from './combattantDeTest.testkit';
 
 const item = (uid: string, trappingId: string | undefined, extra: Partial<ItemInstance> = {}): ItemInstance =>
   ({ ...(trappingId ? itemFromTrappingById(trappingId, idsDeTest)! : customTrapping(uid, idsDeTest)), uid, ...extra });
 
 /** Combattant minimal porteur d'un inventaire (et d'un loadout actif `weapons` pour la garde TENU). */
 const carrier = (items: ItemInstance[], weapons: Weapon[] = []): Combatant =>
-  ({ id: 'c', name: 'Porteur', items, weapons } as unknown as Combatant);
+  (combattantDeTest({ id: 'c', label: 'Porteur', items, weapons }));
 
 describe('itemCapability — lecture par-OBJET NON gatée sur le port', () => {
   it('reconnaît la capacité née sur l’objet, quel que soit equipped', () => {

@@ -3,7 +3,6 @@ import { nomDe } from '../engine/nom';
 import type { IconId } from '../data/schemas/icons';
 import type { Get } from './flowTypes';
 import type { CascadeStep, CascadeTableDecl, CascadeTableResult, CascadeDeResult } from './pendings/cascade';
-import type { CascadeStepMeta } from './pendings/etape';
 import type { PendingDeviation, PendingCritSeverity } from './pendings/critique';
 import type { PendingMiscastStep, PendingMutationStep, PendingDeuxJets } from './pendings/incident';
 import type { PendingCasseDArme } from './pendings/suiteDuCoup';
@@ -22,6 +21,7 @@ import { dieStep, type DieStepSpec } from './etapesSansTest';
 import { choiceStep } from './rollSeam';
 import { stepDetail } from './libellesDeJet';
 import { testAuxDesTombes } from './desDeLigne';
+import { type CascadeStepMeta } from './pendings/metaDEtape';
 
 /** DÉCLARATION d'une étape à TABLE : quel tirage, pour qui. La DÉCLARATION du tirage (`table`) est
  *  celle des tables posées (`tableStepDef`, `cascade.ts`) — modificateur, plancher, dé imposé compris. */

@@ -7,10 +7,18 @@
  * Le chapitre arrive par l'hôte, du `Source/` que sert le poste de développement (`/source/manifest.json` et
  * `/source/<livre>/<NNN>.md`, `scripts/source/prose-source-plugin.mjs`) ; le noyau le parse (`parseChapitre`) et le
  * garde par `livre|chapitre` (`cleDuChapitre`), `null` s'il n'a pas pu se charger. Les libellés et les refus sont ceux
- * de l'éditeur web (`src/ui/compendium/DescRefField.tsx`).
+ * de l'éditeur web.
  */
 import type { ChapitreManifeste, Manifeste } from '../../data/schemas/source/chapitres';
-import { MAX_FRAGMENTS, MIN_FRAGMENT, stripSpans, type ChapitreParse, type DescRef, type Fragment, type Section } from '../../data/schemas/source/decoupe/bloc';
+import {
+  MAX_FRAGMENTS,
+  MIN_FRAGMENT,
+  stripSpans,
+  type ChapitreParse,
+  type Fragment,
+  type Section,
+  type DescRef,
+} from '../../data/schemas/source/decoupe/bloc';
 import {
   estErreur,
   estGraphieDeChapitre,

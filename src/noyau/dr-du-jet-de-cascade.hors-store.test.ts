@@ -29,7 +29,7 @@ import { monoStep } from './rollSeam';
 import type { BuiltCascadeStep } from './stepBrand';
 import { combatStakeRef } from '../data';
 import type { BatchParticipant, CascadeRoll, CascadeSecondRead, CascadeStep } from './pendings/cascade';
-import type { CascadeStepMeta } from './pendings/etape';
+import type { CascadeStepMeta } from './pendings/metaDEtape';
 import type { Combatant, LigneDeSource } from '../engine/types';
 import type { TestDesigne } from '../engine/skills';
 import { idDuTest, testOuvert } from './testDeScene.testkit';

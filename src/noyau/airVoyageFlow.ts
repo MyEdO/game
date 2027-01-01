@@ -51,7 +51,6 @@ import type { Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
 import { equipageApte } from './monde/combatants';
 import type { CascadeStep } from './pendings/cascade';
-import type { CascadeStepMeta } from './pendings/etape';
 import type { Suite } from './pendings/cloture';
 import { choiceStep, idDansLaSequence, monoStep } from './rollSeam';
 import { dieStep } from './etapesSansTest';
@@ -65,6 +64,7 @@ import { maladiesAuDepart } from './voyageursDuTrajet';
 import { type TravelPlan, type TravelRecapDay } from './devisDeTrajet';
 import { DEFAULT_VOYAGE_ORDERS, type VoyageCadence } from './voyageCadence';
 import type { MapRoute } from './worldMap';
+import { type CascadeStepMeta } from './pendings/metaDEtape';
 
 /** Ce que le pilote fait d'un vent Très fort de côté ou contraire. EER 014 l.29 */
 export type TempeteEnVol = 'tenir' | 'fuir';

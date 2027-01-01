@@ -378,7 +378,7 @@ describe('l’éditeur de carte au poste, le narratif (#3606 M6)', () => {
     return { editer, presser, ouverte, narratif: presser(boutonDe(ouverte, 'document/narratif')) };
   }
   const inspecte = (e: Edition, id: string) => e.vue.zones['editeur.inspecteur'].find((el) => el.id === id);
-  const liste = (e: Edition, sorte: string) => ((e.vue.zones['editeur.logique'].find((el) => el.id === `logique/${sorte}/liste`) as Choix | undefined)?.valeurs ?? []).map((b) => b.libelle);
+  const liste = (e: Edition, sorte: string) => ((e.vue.zones['editeur.logique'].find((el) => el.id === `logique/${sorte}/liste`) as Choix | undefined)?.valeurs ?? []).map((b) => b.id.slice(`logique/${sorte}/`.length));
   /** Le déclencheur `t-pont` du projet que rend l'enregistrement de l'édition `e`. */
   function revele(presser: (b: Bouton) => Edition, e: Edition): unknown {
     const depot = presser(boutonDe(e, 'enregistrer')).depot!;

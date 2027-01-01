@@ -13,7 +13,7 @@ import { deDeLaLocalisation } from '../engine/critical.testkit';
 import { reverseRoll } from '../engine/tests';
 import { LOCALISATIONS_DE_COUP, type Combatant } from '../engine/types';
 import type { SpellData } from '../data';
-import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { idDeFixture } from '../data/idDeFixture.testkit';
 import { drFixe } from '../engine/tests.testkit';
 import { emptyScene } from './monde/sceneNeuve';
@@ -29,24 +29,24 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
  * défense opposée (`applyCoupCritiqueSec`).
  */
 const mkTarget = (armour: Partial<Record<string, number>> = {}): Combatant =>
-  (blessuresSurLeProfil({
-    id: 'T', name: 'Cible', camp: 'groupe',
+  combattantDeTest({
+    id: 'T', label: 'Cible', camp: 'groupe',
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 35, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
     wounds: blessuresDeBase(30), advantage: elanFixe(0), conditions: [], traumas: [], criticalWounds: 0,
     weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0, ...armour },
     skills: [], talents: [], traits: [], movement: 4, bodyShape: 'humanoide', pos: { x: 0, y: 0 },
-  })) as unknown as Combatant;
+  });
 
 const caster = (): Combatant =>
-  (blessuresSurLeProfil({
-    id: 'C', name: 'Mage', camp: 'ennemis',
+  combattantDeTest({
+    id: 'C', label: 'Mage', camp: 'ennemis',
     characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 40, 'force-mentale': 30, sociabilite: 30 },
     wounds: blessuresDeBase(12), advantage: elanFixe(0), conditions: [], weapons: [], armour: {} as never,
     skills: [], talents: [], movement: 4, pos: { x: 0, y: 0 },
-  })) as unknown as Combatant;
+  });
 
 const missile = (): SpellData =>
-  ({ id: idDeFixture('spell', 'dard'), type: 'spells', label: 'Dard', ecole: 'sort', subType: null, famille: 'arcane', cn: 0, range: null, target: null, duration: null, desc: '', source: { book: 'LDB', page: 0 }, missile: true, damage: 8 });
+  ({ id: idDeFixture('spell', 'dard'), type: 'spells', label: 'Dard', famille: 'arcane', cn: 0, range: null, target: null, duration: null, desc: '', source: { book: 'LDB', page: 0 }, missile: true, damage: 8 });
 
 const critCast: CastResult = { cast: true, roll: 50, target: 60, sl: drFixe(2), isCritical: true, isFumble: false };
 

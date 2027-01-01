@@ -168,7 +168,7 @@ export function routeCreee(projet: ProjetDEdition, _sceneId: string, depuis: Sel
 }
 
 /** Le corps neuf d'une entrée de chaque registre créable du narratif, dans le narratif `narratif`, celui que pose
- *  l'éditeur web (`NarratifEditor.tsx` : `addAffaire`, `addIndice`, `addPreset`, `addDocument`, `addEtat`) ; d'un objet,
+ *  l'éditeur web (`addAffaire`, `addIndice`, `addPreset`, `addDocument`, `addEtat`) ; d'un objet,
  *  une possession sans provenance, que son schéma dit fautive tant que l'auteur ne la pose pas ; ou le refus de la créer,
  *  dit : un indice sans affaire à rattacher. */
 export const CORPS_NEUFS: { readonly [R in RegistreCreable]: (narratif: NarratifBlock, cat: Catalogue) => CorpsNeuf<R> | string } = {

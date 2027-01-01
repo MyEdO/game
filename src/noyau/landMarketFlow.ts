@@ -6,7 +6,7 @@
  * elles vivent dans `landCargo.ts`, ce flux ne fait que les jouer.
  *
  * Le tronc commun des cargaisons vit dans `engine/cargo.ts` ; la cargaison terrestre se charge sur un porteur du
- * groupe (`bulkCarriers`, #327). Marchandage : MSRC 40 l.124, l.154 (`negoceDeCargaison`).
+ * groupe (`bulkCarriers`, #327). Marchandage : MSRC 40 l.122, l.152 (`negoceDeCargaison`).
  *
  * La contrebande est une cargaison à termes propres (`contrebande.json`) : l'offre trouvée sous le manteau
  * (`chercherLaContrebande`) et le lot illicite au lieu (`natureAuLieu`) passent par les mêmes devis, décisions et étapes.
@@ -42,7 +42,6 @@ import {
   porteurDuChoix,
   sansMarchander,
 } from './negoceDeCargaison';
-import type { OpposedFreeze } from './pendings/gels';
 import { garanti } from '../lib/garanti';
 import { conditionCtxDe } from './bourseFlow';
 import {
@@ -118,7 +117,7 @@ export function currentMarket(get: () => EtatDeLEtal, compagnie: IdDeCompagnie =
   return { placeId: place.id, label: place.label, market };
 }
 
-/** Génère les offres d'ACHAT à l'arrivée (MSRC 40 l.21-41) : disponibilité en 2 temps — d'abord une CHANCE de
+/** Génère les offres d'ACHAT à l'arrivée (MSRC 40 l.19-39) : disponibilité en 2 temps — d'abord une CHANCE de
  *  trouver un marchand ((Taille+Richesse)×10 %, `availabilityPct`), puis la TAILLE de chaque cargaison
  *  (`rollCargoQuantity`). Un Emplacement « Commerce » ajoute une cargaison ALÉATOIRE de la table saisonnière. L'étal
  *  s'ouvre une fois clos le contrôle des lots repris sur place (`controlerALEntree`). La compagnie `compagnie`, celle du
@@ -140,7 +139,7 @@ export function refusDuMarche(s: Jeu & Partial<CatalogueDeLaPartie>, compagnie: 
 }
 
 /** L'offre `id` de la cargaison `cargo` : sa quantité puis son prix de base, dont le dé, pour un vin, est celui de sa qualité
- *  secrète et n'est lu que du MJ ; `null` sans quantité. MSRC 40 l.35-41, l.78-102 */
+ *  secrète et n'est lu que du MJ ; `null` sans quantité. MSRC 40 l.33-39, l.76-100 */
 function tirerLOffre(id: string, cargo: CargoDef, season: Season, market: LandMarketProfile, tirer: TirerAuLot, cat: Catalogue): LandOffer | null {
   const { enc } = rollCargoQuantity(market, (spec) => tirer({ id: `quantite-${id}`, label: t('lm.de.quantite', { cargaison: cargo.label }), spec }));
   if (enc <= 0) return null;
@@ -148,7 +147,7 @@ function tirerLOffre(id: string, cargo: CargoDef, season: Season, market: LandMa
   return { id, cargoId: cargo.id, label: cargo.label, enc, ...prix, wine: !!prix.qualiteSecreteDuVin };
 }
 
-/** Le GÉNÉRATEUR de la halle. MSRC 40 l.21-41 */
+/** Le GÉNÉRATEUR de la halle. MSRC 40 l.19-39 */
 function genererHalle(s: EtatDeLEtal, { compagnie }: ContextesDeLot['land'], tirer: TirerAuLot): RenduDuLot | null {
   const cur = currentMarket(() => s, compagnie);
   if (!cur) return null;
@@ -181,7 +180,7 @@ function genererHalle(s: EtatDeLEtal, { compagnie }: ContextesDeLot['land'], tir
 function apresHalle(get: Get, set: Set, compagnie: IdDeCompagnie): void {
   const cur = currentMarket(get, compagnie);
   if (!cur) return;
-  // MSRC 40 l.172-176 ; l'« index géographique » (l.176) = les Lieux de la carte porteurs d'un `market`.
+  // MSRC 40 l.170-174 ; l'« index géographique » (l.174) = les Lieux de la carte porteurs d'un `market`.
   const cat = get().catalogue;
   openPartyTest(get, set, {
     skill: { id: 'ragot' }, sansSoutien: true, membres: vueDuMarche(get()).party,
@@ -272,7 +271,7 @@ function apresLeMilieu(get: Get, set: Set): void {
   }, MILIEU_GOSSIP_KIND, { lieu: st.placeId });
 }
 
-/** Refus d'évaluer l'offre `offreId` (MSRC 40 l.93) : hors de la halle, offre absente, lot qui n'est pas du vin, vin déjà évalué, personne qui puisse tenter l'Évaluation (`appraiseRefus`) ; `null` sinon.
+/** Refus d'évaluer l'offre `offreId` (MSRC 40 l.91) : hors de la halle, offre absente, lot qui n'est pas du vin, vin déjà évalué, personne qui puisse tenter l'Évaluation (`appraiseRefus`) ; `null` sinon.
  *  Tombe dans `evaluerLeVin`, lu par l'écran du marché. */
 export function refusDEvaluerLeVin(s: Pick<Jeu, 'landMarket' | 'party'>, offreId: string, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
   if (!s.landMarket) return { motif: 'horsDeLaHalle' };
@@ -283,7 +282,7 @@ export function refusDEvaluerLeVin(s: Pick<Jeu, 'landMarket' | 'party'>, offreId
   return s.party.some((h) => !isOutOfAction(h, cat) && demasqueLeFaux(h, cat)) ? null : appraiseRefus(s.party, cat);
 }
 
-/** Pose au lot proposé `offreId` le rang jugé par `evaluateur`, et son constat au journal. MSRC 40 l.93 */
+/** Pose au lot proposé `offreId` le rang jugé par `evaluateur`, et son constat au journal. MSRC 40 l.91 */
 function jugerLeVin(get: Get, set: Set, offreId: string, evaluateur: Combatant, rang: number, fiable: boolean): Applique {
   const st = garanti(get().landMarket, offreId, 'halle du vin évalué');
   const offer = garanti(st.offers.find((o) => o.id === offreId), offreId, 'vin à évaluer');
@@ -292,7 +291,7 @@ function jugerLeVin(get: Get, set: Set, offreId: string, evaluateur: Combatant, 
   return [{ sorte: 'qualiteJugee', evaluateur: nomDe(evaluateur), lot: dataLabel(offer.label), qualite: dataLabel(libelles[rang]) }];
 }
 
-/** ÉVALUATION de la qualité secrète d'un lot de Vin/Eau-de-vie proposé (MSRC 40 l.93) : le Test d'Évaluation du
+/** ÉVALUATION de la qualité secrète d'un lot de Vin/Eau-de-vie proposé (MSRC 40 l.91) : le Test d'Évaluation du
  *  meneur (`wineEvalDifficulty`), dont l'application pose le rang révélé (`wineEvalReveal`, `LandOffer.vinEvalue`) ;
  *  sans Test, le vrai rang, à qui reconnaît le faux (`demasqueLeFaux`). DPG 34 l.189 */
 export function evaluerLeVin(get: Get, set: Set, offreId: string): void {
@@ -372,7 +371,7 @@ export const TABLES = {
     }),
     [LAND_WINE_EVAL_KIND]: entrepris((get, set, step, actor) => {
       if (!step.result) return {};
-      const offreId = String(step.meta?.offreId ?? '');
+      const offreId = step.meta?.offreId ?? '';
       const offer = get().landMarket?.offers.find((o) => o.id === offreId);
       if (!offer) return {};
       const { success, sl } = step.result;
@@ -381,10 +380,10 @@ export const TABLES = {
     }),
     [LAND_SELL_BUYER_KIND]: (get, set, step) => {
       if (!step.result) return {};
-      const lotId = String(step.meta?.lotId ?? '');
-      const sellEnc = Number(step.meta?.sellEnc ?? 0);
+      const lotId = step.meta?.lotId ?? '';
+      const sellEnc = step.meta?.sellEnc ?? 0;
       const retryHalf = !!step.meta?.retryHalf;
-      const attempt = Number(step.meta?.attempt ?? 1);
+      const attempt = step.meta?.attempt ?? 1;
       const s = get();
       const st = s.landMarket;
       const lot = lotDeCargaison(vueDuMarche(s), lotId, s.catalogue)?.lot;
@@ -399,8 +398,8 @@ export const TABLES = {
       return {};
     },
     [LAND_SELL_HALF_KIND]: (get, set, step) => {
-      if (step.chosen === 'moitie') chainStep(get, () => openLandSellBuyerStep(get, set, String(step.meta?.lotId ?? ''), Number(step.meta?.sellEnc ?? 0), false, 2));
-      else poserLeRefus(get, set, String(step.meta?.lotId ?? ''));
+      if (step.chosen === 'moitie') chainStep(get, () => openLandSellBuyerStep(get, set, step.meta?.lotId ?? '', step.meta?.sellEnc ?? 0, false, 2));
+      else poserLeRefus(get, set, step.meta?.lotId ?? '');
       return {};
     },
     [LAND_BUY_CHOICE_KIND]: (get, set, step) => appliqueDuChoixDeNegoce(step, 'acheter',
@@ -438,7 +437,7 @@ export const TABLES = {
       const s = get();
       const { dr } = s.catalogue['contrebande.json'].charme;
       const { acheteur, ...transaction } = step.meta ?? {};
-      const { aT, attackerName } = garanti(acheteur as OpposedFreeze | undefined, step.id, 'opposition figée de l’acheteur');
+      const { aT, attackerName } = garanti(acheteur, step.id, 'opposition figée de l’acheteur');
       const marchandeur = garanti(marchandeurDuGroupe(vueDuMarche(s).party, s.catalogue), step.id, 'marchandeur de la vente');
       return { insert: [marchandageDeVenteALaHalle(s, { ...transaction, opposed: oppositionDuMarchand(aT, attackerName, step.result.success ? dr : -dr) }, marchandeur, s.catalogue)] };
     }),

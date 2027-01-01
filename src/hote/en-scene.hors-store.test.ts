@@ -274,7 +274,7 @@ describe('où mène l’objectif', () => {
     expect(preparatifsEnScene(banc.getState())!.besoins.filter((b) => b.id === 'gages')).toEqual([]);
   });
 
-  it('quand le tour paie les repas, nul chemin ne se compte en vivres et la bourse dit ce que coûte la semaine, repas et gages. LDB 57 l.36 (MyEdO/game#7875)', () => {
+  it('quand le tour paie les repas, nul chemin ne se compte en vivres et la bourse dit ce que coûte la semaine, repas et gages. LDB 58 l.36 (MyEdO/game#7875)', () => {
     const banc = auPort();
     jouer(banc, vers(RUINE));
     const lire = () => { const s = partie(banc); return [enScene(s)!.but!.depart!.vivres, groupeEnScene(s).vivres, groupeEnScene(s).bourse]; };

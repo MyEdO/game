@@ -29,7 +29,7 @@ function enquete(scene: string, jour: 1 | 2 | 3 | 4, heure: number, flags: Recor
   sonner(heure);
 }
 
-describe('les bureaux de Steinhäger (EDO 58 l.199-257)', () => {
+describe('les bureaux de Steinhäger (EDO 58 l.197-255)', () => {
   /** La nuit, dans la cour, devant la niche. */
   const deNuit = (flags: Record<string, true> = {}) => { enquete(BUREAUX, 2, 22, flags); aller(14, 22); ferme(); expect(su('bureaux-la-nuit')).toBe(true); };
 
@@ -70,7 +70,7 @@ describe('les bureaux de Steinhäger (EDO 58 l.199-257)', () => {
   });
 });
 
-describe('chez Teugen (EDO 58 l.265-275, EDO, page 84)', () => {
+describe('chez Teugen (EDO 58 l.263-273, EDO, page 84)', () => {
   const devant = (jour: 2 | 3, heure: number, flags: Record<string, true> = {}) => { enquete(ADEL, jour, heure, { 'edo-ch8-soir-de-reunion': true, 'edo-ch8-message': true, ...flags }); aller(40, 20); };
 
   it('la grille est fermée la nuit ; qui attend minuit voit une fenêtre rose', () => {

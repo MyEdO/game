@@ -19,7 +19,7 @@ import { emptyScene } from './sceneNeuve';
 
 // Sort de ZONE de CONTRÔLE (sonne tous les couverts) — ZÉRO dégât : tout le « mal » passe par l'État.
 const SONNE_AOE: SpellData = {
-  id: idDeFixture('spell', 'nuee-etourdissante'), type: 'spells', label: 'Nuée étourdissante', ecole: 'sort', subType: null, famille: 'arcane', cn: 0,
+  id: idDeFixture('spell', 'nuee-etourdissante'), type: 'spells', label: 'Nuée étourdissante', famille: 'arcane', cn: 0,
   range: null, target: null, duration: null, desc: '', source: { book: 'LDB', page: 0 },
   effects: { kind: 'sequence', etapes: [{ kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'sonne' } }] } }] },
 };

@@ -3,7 +3,7 @@ import { enceinteDuLieu } from '../constructionsDuLieu';
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
 import type { IdDeCompagnie } from '../designations';
 import type { IdDeLieu } from '../../lib/idDeLieu';
-import type { ButDeCampagne } from '../../engine/journal';
+import type { ButDeCampagne } from '../../engine/butsDeCampagne';
 import type { ConditionCondCtx } from '../../data/schemas/grammaire/campagne';
 import { ciblesDuGrief, griefsDuMonde, leseDuSite } from '../griefs';
 import { compagnieParId, effectifDeLaCompagnie, hommesDebout, membresDebout, menaceDe } from '../compagnies';

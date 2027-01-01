@@ -43,9 +43,6 @@ export const EVT = {
   ANIM_FLOAT: 'anim_float',
   /** store → rendu : déplacement animé d'un token (`ChargeDeDeplacement`). */
   ANIM_MOVE: 'anim_move',
-  /** store → rendu/audio : pas clavier d'exploration REFUSÉ (aucune surface suffisamment alignée sur la
-   *  direction poussée, #792) — retour non-directionnel {} : micro-shake du jeton + heurt sourd. */
-  MOVE_BLOCKED: 'move_blocked',
   /** store → rendu : zone d'effet déclenchée (souffle/vomi/cri/sort de zone) — flash des cases touchées
    *  AU MOMENT de la résolution → on voit QUI est pris et pourquoi. */
   ANIM_AOE: 'anim_aoe',
@@ -111,7 +108,6 @@ export interface ChargesDuBus {
   anim_impact: { to: string; result: ChargeDAttaque['result'] };
   anim_float: { to?: string; pos?: Case; text: string; kind: 'blessures' | 'rate' | 'defense' | 'etat' | 'soin' };
   anim_move: ChargeDeDeplacement;
-  move_blocked: Record<string, never>;
   anim_aoe: ChargeDeZone;
   dice_roll: undefined;
   sfx: { id: string };

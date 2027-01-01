@@ -77,7 +77,7 @@ export function jugerLeDressage(get: Get, set: Set, id: IdDArticle): void {
 /** L'application du dressage jugé `step` : reconnu, ou manqué ce jour. AA 68 l.5 ; LDB 12 l.94 */
 export function acquitterLeJugement(get: Get, set: Set, step: CascadeStep & { result: CascadeRoll }): Applique {
   const cat = get().catalogue;
-  const id = String(step.meta?.bete), echoppe = String(step.meta?.entityId);
+  const id = garanti(step.meta?.bete, step.id, 'bête jugée'), echoppe = garanti(step.meta?.entityId, step.id, 'échoppe de la visite');
   const { success, sl } = step.result;
   if (!success && sl >= 0) return [];
   set((s) => ({ merchantStocks: { ...s.merchantStocks, [echoppe]: { ...s.merchantStocks[echoppe], dressages: { ...s.merchantStocks[echoppe]?.dressages, [id]: success ? 'reconnu' as const : dayIndex(s.gameTime) } } } }));

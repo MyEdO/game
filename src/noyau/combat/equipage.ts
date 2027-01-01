@@ -26,8 +26,8 @@ import { etapeDeRecuperation } from './recover';
 import { enginMene } from '../effetsDeManoeuvre';
 import { pushStep } from '../cascade';
 import { accueilDuMonde } from '../sequenceOuverte';
-import type { CascadeStepMeta } from '../pendings/etape';
 import { coutureStep } from '../etapesSansTest';
+import type { CascadeStepMeta } from '../pendings/metaDEtape';
 import { idDansLaSequence } from '../rollSeam';
 import type { BuiltCascadeStep } from '../stepBrand';
 import { entreeDeRefus } from '../../engine/journal';
@@ -85,7 +85,7 @@ export const coutureDeLEquipage = (get: Get, meta: CascadeStepMeta): BuiltCascad
  *  MDG 67 l.27, MDG 68 l.24, MDG 70 l.21-25 ; MSRC 29 l.59 ; MDG 56 l.117-158 ; MSRC 39 l.248-258 */
 export function mancheDeLEquipage(get: Get, set: SetFn, coque: Combatant, meta: CascadeStepMeta): { stopSequence?: true; insert?: BuiltCascadeStep[]; applique?: EntreeDuJournal[] } {
   const { rounds, etat, ...suite } = meta;
-  if (rounds && get().avancerLeTemps(Number(rounds) * TIME_COST.combatRound) === MAIN_RENDUE) {
+  if (rounds && get().avancerLeTemps(rounds * TIME_COST.combatRound) === MAIN_RENDUE) {
     pushStep(set, coutureDeLEquipage(get, { ...suite, ...(etat === undefined ? {} : { etat }) }), accueilDuMonde);
     return {};
   }

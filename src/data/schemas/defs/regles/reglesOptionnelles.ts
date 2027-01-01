@@ -8,6 +8,7 @@ import { document } from '../../grammaire/document';
 import { triggeredEffectSchema } from '../../grammaire/mecanique/declarationsRecursives';
 import { estObjet } from '../../../../lib/objet.mjs';
 import { ecartDeValeur, type FormeDeControle } from '../../grammaire/formeDeControle';
+import { enTexte } from '../../../../lib/enTexte';
 
 export const file = 'reglesOptionnelles.json';
 export const famille = 'entite';
@@ -130,7 +131,7 @@ const doc = document(
     // `grammaire/valeurs/plages.ts`) — la règle n'a qu'un porteur.
     affinerEntree: (entree) =>
       entree.refine((v): v is FormeDeControle => typeof formeDeLEntree(v) === 'object', {
-        error: (iss) => `reglesOptionnelles.json « ${estObjet(iss.input) ? String(iss.input.id) : ''} » : ${estObjet(iss.input) ? String(formeDeLEntree(iss.input)) : ''}`,
+        error: (iss) => `reglesOptionnelles.json « ${estObjet(iss.input) ? enTexte(iss.input.id) : ''} » : ${estObjet(iss.input) ? enTexte(formeDeLEntree(iss.input)) : ''}`,
       }).superRefine((v, ctx) => {
         // La forme manquante est déjà refusée par le `refine` : seules les VALEURS d'une forme déclarée se jugent ici.
         const ecarts = typeof formeDeLEntree(v) === 'object' ? ecartsDeLaRegle(v) : [];

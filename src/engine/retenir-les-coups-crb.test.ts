@@ -4,7 +4,7 @@ import { composer } from '../data/schemas/catalogue/catalogue';
 import { REGLES_DES_FLUX, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { compteDuCoup } from './toucheResolue';
 import { peutRetenirSesCoups, profilDuCoup } from './combat';
-import { type AttackResult } from './modeDeCombat';
+import { type AttackResult, naitreLaTouche } from './modeDeCombat';
 import { blesseDeTest, combattantDeTest } from './combattantDeTest.testkit';
 import { TOUCHE_DE_TEST } from './journal.testkit';
 import type { Weapon } from './types';
@@ -24,10 +24,10 @@ const arme: Weapon = {
 
 it('la retenue ignore les critiques du dépassement sans réduire la perte ordinaire', () => {
   const cible = blesseDeTest(1, { camp: 'groupe' });
-  const coup: AttackResult = {
-    hit: true, attackerRoll: 44, netSL: 1, critical: false, location: 'corps', woundsLost: 4,
+  const coup: AttackResult = naitreLaTouche({
+    attackerRoll: 44, netSL: 1, critical: false, location: 'corps', woundsLost: 4,
     advantageTo: 'attaquant', defenderDefeated: true, issue: TOUCHE_DE_TEST,
-  };
+  }, 'gardee');
   const attaquant = combattantDeTest({ id: 'a' });
   expect(compteDuCoup(coup, arme, attaquant, cible, 0, cat).compte.critiques).toEqual([{ origine: 'depassement', overkill: 3 }]);
   expect(compteDuCoup({ ...coup, retenu: true }, arme, attaquant, cible, 0, cat).compte).toMatchObject({ critiques: [], blessures: 4 });

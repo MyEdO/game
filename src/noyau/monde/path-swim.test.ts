@@ -5,7 +5,7 @@ import { moveEnv } from './combatGeometry';
 import type { Scene } from './scene';
 import type { BattleState } from '../etatDeBataille';
 import type { Combatant } from '../../engine/types';
-import { blessuresSurLeProfil, blessuresDeBase } from '../../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../../engine/combattantDeTest.testkit';
 
 /**
  * Traversée aquatique (MSRC 52 l.9 / MDG 82 l.17 / LDB 85 l.21) : une créature à terrain d'élection `eau`
@@ -23,12 +23,12 @@ const EAU = new Set(['eau']);
 const NO = { blocked: new Set<string>() };
 const SWIM = { blocked: new Set<string>(), swim: EAU };
 
-const mk = (traits: { id: string }[]): Combatant => (blessuresSurLeProfil({
-  id: 'm', name: 'Bête', camp: 'ennemis', pos: { x: 0, y: 0 },
+const mk = (traits: { id: string }[]): Combatant => (combattantDeTest({
+  id: 'm', label: 'Bête', camp: 'ennemis', pos: { x: 0, y: 0 },
   characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 0, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
   movement: 6, wounds: blessuresDeBase(20), weapons: [], skills: [], talents: [],
   traits, conditions: [],
-}) as unknown as Combatant);
+}));
 
 describe('path — traversée aquatique (MoveEnv.swim)', () => {
   it('sans swim, l’eau bloque : (0,0) n’atteint pas la rive opposée à travers le gué', () => {

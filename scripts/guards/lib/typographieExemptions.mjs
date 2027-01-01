@@ -1,4 +1,4 @@
-// #5526 #5536 — exemptions AU SITE des familles `compose-soude` et `espace-ponctuation`
+// #5526 #5536 #5557 — exemptions AU SITE des familles `compose-soude`, `espace-ponctuation` et `espace-de-trop`
 // (`scripts/raw/check-source-format.mjs`), une liste par famille. Une entrée
 // `{ fichier, ancre: RegExp, jetons, raison, date }` couvre, sur la ligne que son ancre désigne, ses
 // `jetons` sites exactement (`scripts/guards/lib/exemptionsAuSite.mjs`) : la forme que le PDF imprime
@@ -11,7 +11,7 @@ export const EXEMPTIONS_COMPOSE = [
   { fichier: "Source/Warhammer v4 - 1.0 L'ennemi dans l'Ombre Compagnon/003 - INTRODUCTION.md", ancre: /^On était en 1986, et cela fais/, jetons: 1, raison: "PDF p.6 : la publication Warhammer Role-Play, comme on", date: '2026-12-02' },
   { fichier: 'Source/Warhammer v4 - 2.0 Mort sur le Reik/68 - Le quartier des domestiques.md', ancre: /^C'est d'ici qu'on a la meilleu/, jetons: 1, raison: "PDF p.107 : contrebas. Quatre ruches sont alig", date: '2026-12-02' },
   { fichier: 'Source/Warhammer v4 - 2.0 Mort sur le Reik/67 - Le temple de Slaanesh.md', ancre: /^Une fois que vous aurez décidé/, jetons: 1, raison: "PDF p.106 : vers une pièce en contre-bas.", date: '2026-12-02' },
-  { fichier: "Source/Warhammer v4 - 4.0 Le Rat Cornu/012 - L'Empire au bord de la tourmente.md", ancre: /^\| Les skavens sont bien réels/, jetons: 1, raison: "PDF p.15 : Estelle Celadell, Jacko Chantrille", date: '2026-12-02' },
+  { fichier: "Source/Warhammer v4 - 4.0 Le Rat Cornu/012 - L'Empire au bord de la tourmente.md", ancre: /^\| Pleine acceptation /, jetons: 1, raison: "PDF p.15 : Estelle Celadell, Jacko Chantrille", date: '2026-12-02' },
   { fichier: "Source/Warhammer v4 - 4.0 Le Rat Cornu/037 - Un abri.md", ancre: /^#### \*\*Comment la Main Pourpre/, jetons: 1, raison: "PDF p.52 : Comment la Main Pourpre est-elle organisée ?", date: '2026-12-02' },
   { fichier: "Source/Warhammer v4 - Aldorf la Couronne de l'Empire/31 - Palais Imperial et Quartier du Palast.md", ancre: /^# MISE À SAC-RÉE/, jetons: 1, raison: "PDF p.72 : MISE À SAC-RÉE", date: '2026-12-02' },
   { fichier: "Source/Warhammer v4 - Aldorf la Couronne de l'Empire/40 - Markt an der Wand.md", ancre: /^Quelqu'un a empoisonné une fou/, jetons: 1, raison: "PDF p.111 : ndicatif  nommé  Gerhard  Basfond,  qui  est", date: '2026-12-02' },
@@ -23,6 +23,17 @@ export const EXEMPTIONS_COMPOSE = [
   { fichier: "Source/Warhammer v4 - Livre de base version corrigee/85 - Traits de creature.md", ancre: /^\| Clarté d'esprit 249/, jetons: 1, raison: "PDF p.349 : Demi-griffon ....318", date: '2026-12-02' },
   { fichier: 'Source/Warhammer v4 - Middenheim la cite du Loup Blanc/25 - Palast.md', ancre: /^Derrière le bâtiment se trouve/, jetons: 1, raison: "PDF p.89 : ussi  fièrement  deux  demi-griffons  adultes  entraînés", date: '2026-12-02' },
   { fichier: 'Source/Warhammer v4 - Middenheim la cite du Loup Blanc/19 - Konigsgarten.md', ancre: /^Guildenstern a proposé à Finke/, jetons: 1, raison: "PDF p.71 : tirée par des demigriffons. Le plus pragmatique de", date: '2026-12-02' },
+  { fichier: "Source/Warhammer v4 - 4.0 Le Rat Cornu/082 - Le Piquet.md", ancre: /^Situés à côté d'un ruisseau qu/, jetons: 1, raison: "PDF p.123 : la prêtresse Hildegund (Marteaunoir et Pêche). Le mur du Piquet U", date: '2026-12-31' },
+  { fichier: "Source/Warhammer v4 - 5.0 L'Empire en Ruine/010 - Dramatis Personae.md", ancre: /^La Grande Comtesse de Nuln est/, jetons: 1, raison: "PDF p.30 : n certain nombre de ses coconspirateurs s’ils étaient encore en vie.", date: '2026-12-31' },
+  { fichier: "Source/Warhammer v4 - 5.0 L'Empire en Ruine Compagnon/033 - Relations.md", ancre: /^Ces autres tribus sont tour à /, jetons: 1, raison: "PDF p.33 : gneur de guerre Gorfang Tordboyaux. Il est chargé de surveiller", date: '2026-12-31' },
+  { fichier: "Source/Warhammer v4 - 5.0 L'Empire en Ruine Compagnon/045 - Evolutions recentes.md", ancre: /^Le colonel Sievers sait qu'une/, jetons: 1, raison: "PDF p.41 : avoir courroucé Gorfang Tordboyaux qui l’a chassé des terres du", date: '2026-12-31' },
+  { fichier: "Source/Warhammer v4 - 5.0 L'Empire en Ruine Compagnon/054 - L'avant-garde.md", ancre: /^Il existe plusieurs possibilit/, jetons: 1, raison: "PDF p.46 : rgaz. Skarsnik, Gorfang Tordboyaux ou les skavens peuvent être s", date: '2026-12-31' },
+  { fichier: "Source/Warhammer v4 - 5.0 L'Empire en Ruine Compagnon/072 - Le Changelin.md", ancre: /^Le Changelin est un farceur in/, jetons: 1, raison: "PDF p.59 : t ensuite transformé en portepeste et a laissé les fruits pourri", date: '2026-12-31' },
+  { fichier: "Source/Warhammer v4 - 5.0 L'Empire en Ruine Compagnon/075 - Le Changelin comme allie de Gideon.md", ancre: /^La guerre couve depuis un mome/, jetons: 1, raison: "PDF p.61 : Main Pourpre et de ses coconspirateurs au sein des divers cultes de", date: '2026-12-31' },
+  { fichier: "Source/Warhammer v4 - Aldorf la Couronne de l'Empire/64 - Neuesgeldt.md", ancre: /^Les frères Briechs sont les ta/, jetons: 1, raison: "PDF p.192 : œur des frères Briechs, Annalise. La confection de vêtements e", date: '2026-12-31' },
+  { fichier: "Source/Warhammer v4 - Aldorf la Couronne de l'Empire/64 - Neuesgeldt.md", ancre: /^Les nobles d'Altdorf considère/, jetons: 1, raison: "PDF p.192 : nt tous des créations d’Annalise. Les frères Briechs font d’ai", date: '2026-12-31' },
+  { fichier: "Source/Warhammer v4 - Middenheim la cite du Loup Blanc/28 - Ulricsmund.md", ancre: /^Estelle Celadell s'occupe de l/, jetons: 1, raison: "PDF p.100 : ous-payé. Estelle Celadell s’occupe de la popul", date: '2026-12-31' },
+  { fichier: "Source/Warhammer v4 - Middenheim la cite du Loup Blanc/28 - Ulricsmund.md", ancre: /^- Estelle n'a pas été exilée/, jetons: 1, raison: "PDF p.100 : 0 Estelle n’a pas été exilée de la Laurelorn", date: '2026-12-31' },
 ]
 
 export const EXEMPTIONS_ESPACE = [
@@ -85,4 +96,34 @@ export const EXEMPTIONS_ESPACE = [
   { fichier: "Source/Warhammer v4 - 5.0 L'Empire en Ruine/003 - Credits.md", ancre: /^\*\*Illustrations :\*\* Michael Fitzpatrick/, jetons: 1, raison: "PDF p.6 : (Max) Éditeur: Dominic McDowall", date: '2026-12-22' },
   { fichier: "Source/Warhammer v4 - 5.0 L'Empire en Ruine/071 - Du stress a Streissen.md", ancre: /^En 2456 CI, les efforts militants/, jetons: 1, raison: "PDF p.127 : Elle mena une campagne discrète; mais implacable", date: '2026-12-22' },
   { fichier: "Source/Warhammer v4 - 5.0 L'Empire en Ruine/079 - Le clan Jabo'fou.md", ancre: /^\*\*Compétences :\*\* Calme 42, Charme 49/, jetons: 1, raison: "PDF p.145 : Focalisation (WAAAGH!) 52, Intimidation 37", date: '2026-12-22' },
+]
+
+export const EXEMPTIONS_DE_TROP = [
+  { fichier: "Source/WH - V4 - La Mer de Griffe/32 - Les Skaelings.md", ancre: /^Les Skaelings se proclament fi/, jetons: 1, raison: "PDF p.55 : ieur des terres : Fort\nMaudit .", date: '2026-12-31' },
+  { fichier: "Source/WH - V4 - La Mer de Griffe/58 - Nouveaux Atouts et Defauts d'arme.md", ancre: /^Pour recharger une arme posséd/, jetons: 1, raison: "PDF p.106 : ge peut apporter son\nSoutien ( voir WFJDR,p. 155) sur tous l", date: '2026-12-31' },
+  { fichier: "Source/Warhammer v4 - 1.0 L'ennemi dans l'Ombre/61 - PNJ.md", ancre: /^\*\*Compétences :\*\* Calme 76, Ch/, jetons: 1, raison: "PDF p.98 : , Savoir (Empire) 84,\nSavoir ( Magie) 69, Signes secrets (Gu", date: '2026-12-31' },
+  { fichier: "Source/Warhammer v4 - 1.0 L'ennemi dans l'Ombre/69 - L'instant critique.md", ancre: /^Lentement , un être ailé colos/, jetons: 1, raison: "PDF p.109 : Lentement , un être ailé colossal, envelop", date: '2026-12-31' },
+  { fichier: "Source/Warhammer v4 - 1.0 L'ennemi dans l'Ombre/71 - PNJ.md", ancre: /^\*\*Traits :\*\* Arme \(Griffes\) \+8/, jetons: 1, raison: "PDF p.115 : Dédoublement , Démoniaque 8+, Peur 2", date: '2026-12-31' },
+  { fichier: "Source/Warhammer v4 - 2.0 Mort sur le Reik Compagnon/36 - CHAPITRE 7 - Compagnons de voyage.md", ancre: /^Nombreux sont ceux qui pourrai/, jetons: 5, raison: "PDF p.43 : touche -à-tout , mais ils le feraient discrè", date: '2026-12-31' },
+  { fichier: "Source/Warhammer v4 - 2.0 Mort sur le Reik Compagnon/37 - CHAPITRE 8 - LES RIVERAINS.md", ancre: /^Dans tous les cas, les Personn/, jetons: 1, raison: "PDF p.57 : saboté la machine ,ils préfèrent mentir plutôt", date: '2026-12-31' },
+  { fichier: "Source/Warhammer v4 - 2.0 Mort sur le Reik Compagnon/58 - Organisation.md", ancre: /^Les cultistes de la Couronne R/, jetons: 2, raison: "PDF p.95 : ts et les hommes -bêtes locaux . Pour des raisons", date: '2026-12-31' },
+  { fichier: "Source/Warhammer v4 - 2.0 Mort sur le Reik Compagnon/58 - Organisation.md", ancre: /^Le chef de ce culte est connu /, jetons: 6, raison: "PDF p.95 : lte ait connu de nombreux\nMagi , ce titre n’a jamais changé", date: '2026-12-31' },
+  { fichier: "Source/Warhammer v4 - 2.0 Mort sur le Reik Compagnon/58 - Organisation.md", ancre: /^À la fin de la lecture , le pe/, jetons: 4, raison: "PDF p.95 : À la fin de la lecture , le personnage doit effectue", date: '2026-12-31' },
+  { fichier: "Source/Warhammer v4 - 3.0 Le Pouvoir Derriere le Trone Compagnon/76 - Le sorcier dans la foret.md", ancre: /^Cette zone est remplie de suff/, jetons: 1, raison: "PDF p.114 : e cacher derrière le matériel ,jusqu’à ce que quelqu’un y vi", date: '2026-12-31' },
+  { fichier: "Source/Warhammer v4 - 5.0 L'Empire en Ruine Compagnon/077 - L'horreur glacante.md", ancre: /^\*\*Traits :\*\* Arme \(Griffes gla/, jetons: 1, raison: "PDF p.64 : Traits : Arme (Griffes glacées ) +13, Armure 4 (9), Champion", date: '2026-12-31' },
+  { fichier: "Source/Warhammer v4 - Aldorf la Couronne de l'Empire/30 - Mauerblumchen.md", ancre: /^En 2429 CI , le premier empere/, jetons: 1, raison: "PDF p.67 : En 2429 CI , le premier empereur Holswig S", date: '2026-12-31' },
+  { fichier: "Source/Warhammer v4 - Aldorf la Couronne de l'Empire/34 - Parc Karl Franz.md", ancre: /^Chacune présente la statue d'u/, jetons: 1, raison: "PDF p.83 : e la statue d’un ennemi vaincu , de l’eau", date: '2026-12-31' },
+  { fichier: "Source/Warhammer v4 - Aventures a Ubersreik/06 - Partie 1 - Le Bateau sinistre.md", ancre: /^\*\*Talents :\*\* Seconde vue \*\*Tr/, jetons: 1, raison: "PDF p.12 : Traits : Arme ( Poings) +2", date: '2026-12-31' },
+  { fichier: "Source/Warhammer v4 - Aventures a Ubersreik/31 - Partie 1 - Au mauvais endroit, au mauvais moment.md", ancre: /^Les Personnages ne comprennent/, jetons: 1, raison: "PDF p.83 : ci les approchera. L’ ogre tentera de leur explique", date: '2026-12-31' },
+  { fichier: "Source/Warhammer v4 - Aventures a Ubersreik/45 - Partie 2 - A la sortie d'Ubersreik.md", ancre: /^Ceux qui restent vont devoir s/, jetons: 1, raison: "PDF p.114 : à quitter la zone avant que l’ alarme ne soit", date: '2026-12-31' },
+  { fichier: "Source/Warhammer v4 - Les archives de l'Empire volume 1/18 - Halflings dans le Vieux Monde.md", ancre: /^–Algred Coléreux , herboriste /, jetons: 1, raison: "PDF p.37 : –Algred Coléreux , herboriste du Nordland", date: '2026-12-31' },
+  { fichier: "Source/Warhammer v4 - Livre de base version corrigee/08 - Statut.md", ancre: /^\*« Sigmar vaut trois voix pour/, jetons: 1, raison: "PDF p.64 : r le Reikland. Étant donné qu’ Ar’Ulric vote toujours", date: '2026-12-31' },
+  { fichier: "Source/Warhammer v4 - Livre de base version corrigee/08 - Statut.md", ancre: /^\*\*Compétences :\*\* Athlétisme, Calme, \*Corps à corps \(Base\),\*/, jetons: 1, raison: "PDF p.76 : Escalade, Esquive , Langue (Bataille), Musicien", date: '2026-12-31' },
+  { fichier: "Source/Warhammer v4 - Livre de base version corrigee/08 - Statut.md", ancre: /^\*« ou bosco t'cassera t' jambe/, jetons: 1, raison: "PDF p.107 : « ou bosco t’cassera t’ jambes. »", date: '2026-12-31' },
+  { fichier: "Source/Warhammer v4 - Livre de base version corrigee/10 - Talents.md", ancre: /^Vous savez comment tirer le me/, jetons: 1, raison: "PDF p.136 : e vous contrôlez Fuit ou Court , il", date: '2026-12-31' },
+  { fichier: "Source/Warhammer v4 - Livre de base version corrigee/85 - Traits de creature.md", ancre: /^\| Aethyr 229 {18}/, jetons: 1, raison: "PDF p.348 : Canaux du Vorbergland ( Les) ... 270", date: '2026-12-31' },
+  { fichier: "Source/Warhammer v4 - Livre de base version corrigee/85 - Traits de creature.md", ancre: /^\| Ambitions de groupe \( à cour/, jetons: 1, raison: "PDF p.348 : Ambitions de groupe ( à court terme)....41", date: '2026-12-31' },
+  { fichier: "Source/Warhammer v4 - 3.0 Le Pouvoir Derriere le Trone Compagnon/41 - Alfric Demi-nez, le Maitre-chanteur.md", ancre: /^\*\*Les Middenmarshalls :\*\* il p/, jetons: 1, raison: "PDF p.68 : enmarshalls : il peut affirmer ,en échange de 6 sous de cuivre", date: '2026-12-31' },
+  { fichier: "Source/Warhammer v4 - Batiments du Reikland/09 - Les batiments religieux.md", ancre: /^Dominant la Marktplatz du vill/, jetons: 1, raison: "PDF p.14 : e à plus d’un titre. Le bâtiment ,relativement petit, reste le p", date: '2026-12-31' },
+  { fichier: "Source/Warhammer v4 - 3.0 Le Pouvoir Derriere le Trone Compagnon/42 - Thognar, le Commis.md", ancre: /^\*\*Breugal , Chambellan/, jetons: 1, raison: "PDF p.70 : Breugal , Chambellan : Thognar respecte", date: '2026-12-31' },
 ]

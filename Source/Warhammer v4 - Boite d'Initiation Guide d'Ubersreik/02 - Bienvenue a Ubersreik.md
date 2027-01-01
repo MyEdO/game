@@ -1,4 +1,4 @@
-*Pages PDF 5*
+*Pages PDF 5-6*
 
 # <span id="page-4-0" data-folio="4"></span>•BIENVENUE À UBERSREIK •
 
@@ -12,6 +12,6 @@ Ce trafic incessant fait de la ville un endroit incroyablement cosmopolite. Non 
 
 Prospecteurs, chasseurs et aventuriers partent d'Ubersreik pour s'enfoncer dans les Montagnes Grises à la recherche d'or, de gloire ou d'infamie au sein de ses pics déchiquetés.
 
-<span id="page-5-0"></span>Les tavernes, auberges et autres débits de boissons moins salubres de la ville grouillent de vétérans balafrés et cyniques qui racontent la violence et la souffrance qui attendent ceux qui se rendent dans les montagnes, mais leurs auditeurs émerveillés sont trop braves ou trop idiots pour en tenir compte.
+<span id="page-5-0" data-folio="5"></span>Les tavernes, auberges et autres débits de boissons moins salubres de la ville grouillent de vétérans balafrés et cyniques qui racontent la violence et la souffrance qui attendent ceux qui se rendent dans les montagnes, mais leurs auditeurs émerveillés sont trop braves ou trop idiots pour en tenir compte.
 
 Il y a peu, les Jungfreud, qui dirigeaient Ubersreik, ont été destitués de façon controversée, suite à un décret de l'Empereur Karl Franz Ier. Des troupes envoyées depuis la capitale, Altdorf, ont mis en œuvre cette mesure inattendue, et l'ont appliquée sans ménagement. La force d'occupation a pris ses quartiers dans la forteresse de Roche Noire, l'inexpugnable citadelle d'Ubersreik. C'est de là que des soldats armés portant l'uniforme rouge et bleu d'Altdorf partent désormais pour faire respecter la justice de l'Empereur dans les environs, en se souciant peu des traditions ou des désirs des habitants abasourdis.

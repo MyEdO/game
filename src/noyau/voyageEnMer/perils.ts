@@ -113,9 +113,9 @@ export function heurterLePeril(get: Get, set: Set, coque: Combatant, hazardId: s
 
 /** La chance de l'étape `step` est tombée : son péril pose l'État `id` sur la coque heurtée. MDG 67 l.7-35 */
 export function subirLePeril(get: Get, set: Set, step: CascadeStep, id: typeof ECHOUE | typeof EMPETRE_NAVIRE): { applique: Applique } | undefined {
-  const coque = coqueParId(get(), String(step.meta?.hullId));
+  const coque = coqueParId(get(), garanti(step.meta?.hullId, step.id, 'coque de l’étape'));
   if (!step.result?.success || !coque || !get().travelPlan?.sea) return undefined;
-  const perilId = String(step.meta?.perilId);
+  const perilId = garanti(step.meta?.perilId, step.id, 'péril');
   const applique = poserLePerilSurLaCoque(get, set, coque, id, garanti(findSeaHazard(perilId, get().catalogue), perilId, 'péril en mer'));
   noteSeaLine(get, set, applique);
   return { applique };

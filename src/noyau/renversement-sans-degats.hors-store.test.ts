@@ -13,7 +13,7 @@ import { apprendre, combatDeLElan, herosDeLElan, DUEL_4E } from './elanDuDuel.te
 import { applyAttackResult } from './combat/toucheDuCoup';
 import { elanDe, poserLElan } from '../engine/elan';
 import { verdictFixe, drFixe } from '../engine/tests.testkit';
-import { issueDuCoupDeTest } from '../engine/journal.testkit';
+import { coupDeTest, issueDuCoupDeTest } from '../engine/journal.testkit';
 import { setEngaged } from '../engine/engagement';
 import type { Combatant } from '../engine/types';
 import { PASSE } from './laissezPasser.testkit';
@@ -33,8 +33,8 @@ describe('Renversement (LDB 10 l.1008)', () => {
     return { banc, vif, H, E };
   }
   const jet = (success: boolean, roll: number): RollBreakdown => ({ roll, success: verdictFixe(success), sl: drFixe(success ? 1 : -1) }) as RollBreakdown;
-  const coup = (touche: boolean): AttackResult => ({
-    hit: touche, attackerRoll: 21, defenderRoll: 87, defenderDetail: jet(!touche, 87), netSL: touche ? 1 : -1, location: 'corps',
+  const coup = (touche: boolean): AttackResult => coupDeTest(touche, {
+    attackerRoll: 21, defenderRoll: 87, defenderDetail: jet(!touche, 87), netSL: touche ? 1 : -1, location: 'corps',
     damage: touche ? 9 : 0, woundsLost: touche ? 1 : 0, critical: false, advantageTo: touche ? 'attaquant' : 'defenseur', defenderDefeated: false,
     issue: issueDuCoupDeTest(touche), attackerDetail: jet(touche, 21), ...(touche ? {} : { parryWeapon: MELEE }),
   });
