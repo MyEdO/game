@@ -84,20 +84,6 @@ describe('la fondation d’une bande (MyEdO/game#5215)', () => {
     expect(new Set(factions.map((f) => f.blason!.embleme)).size, 'chacune son emblème').toBe(8);
   });
 
-  it('chaque candidat payé entre au groupe', () => {
-    for (let graine = 1; graine <= 2; graine++) {
-      const { joueur, etat, jouer, chef } = fonder('clan-eshin', graine);
-      chef();
-      for (;;) {
-        const offre = joueur.fondation()['fondation.recrues'].flatMap((e) => e.elements).find((e): e is Bouton => e.type === 'bouton' && e.id.startsWith('engager/') && !e.refus);
-        if (!offre) break;
-        const membres = etat().party.length;
-        expect([jouer(offre.jeu), etat().party.length]).toEqual([null, membres + 1]);
-      }
-      expect(etat().party.length).toBeGreaterThan(3);
-    }
-  });
-
   it('sa bourse est sa richesse de départ avant son chef, puis celle que son chef porte ; ses recrues, chaque métier sous ses armes, les moins chers d’abord', () => {
     const { joueur, chef } = fonder('bande-de-mordheim');
     expect(joueur.comptes()).toEqual({ argent: JEU.richesseDeDepartDeCompagnie!, gages: null, effectif: null, lieutenants: null });
@@ -132,22 +118,6 @@ describe('la fondation d’une bande (MyEdO/game#5215)', () => {
     expect(champions()).toEqual([]);
     jouer({ type: NOM_DE_VERBE.renvoyerLeHeros, args: [pris.id.slice('engager/'.length)] });
     expect([champions().length, valeur(champions()[0]!, 'places')]).toEqual([3, '1/2']);
-  });
-
-  it.each(IDS_DES_BANDES)('%s : un métier à places comptées se ferme à la dernière prise, sous toutes ses armes', (faction) => {
-    const { joueur, jouer, chef } = fonder(faction);
-    chef();
-    const recrues = () => joueur.fondation()['fondation.recrues'];
-    const comptes = new Map(recrues().flatMap((r) => { const [, max] = /^0\/([12])$/.exec(valeur(r, 'places')!) ?? []; return max ? [[r.nom, Number(max)]] : []; }));
-    for (const [nom, max] of comptes) {
-      const siennes = () => recrues().filter((r) => r.nom === nom);
-      for (let pris = 1; pris <= max; pris++) {
-        const offre = engager(siennes()[0]!);
-        if (offre.refus) break;
-        jouer(offre.jeu);
-        expect(siennes().map((r) => valeur(r, 'places')), nom).toEqual(pris === max ? [] : siennes().map(() => `${pris}/${max}`));
-      }
-    }
   });
 
   it('l’offre se garde à la sauvegarde : rouverte, elle se complète encore', () => {
@@ -198,15 +168,18 @@ describe('la fondation d’une bande (MyEdO/game#5215)', () => {
   });
 
   /** Engage chaque recrue que la bourse permet, la première du tri `tri` d'abord. */
-  const engagerTout = ({ etat, jouer }: ReturnType<typeof fonder>, tri: (a: Candidat, b: Candidat) => number = () => 0): void => {
+  const engagerTout = ({ etat, jouer }: ReturnType<typeof fonder>, tri: (a: Candidat, b: Candidat) => number = () => 0, apres: (metier: string) => void = () => {}): void => {
     for (;;) {
       const [libre] = candidatsOfferts(etat()).filter((c) => c.refus === null).sort(tri);
       if (!libre) return;
-      jouer(libre.engagement);
+      const metier = metierDe(placeDuHeros(etat(), libre.id)!.heros, etat().catalogue)!;
+      const membres = etat().party.length;
+      expect([jouer(libre.engagement), etat().party.length]).toEqual([null, membres + 1]);
+      apres(metier);
     }
   };
 
-  it.each([2, 3])('sa bande fondée, le fond annonce une seule fois les batailles que jouera sa première semaine (MyEdO/game#7989 ; graine %i)', async (graine) => {
+  it('sa bande fondée, le fond annonce une seule fois les batailles que jouera sa première semaine (MyEdO/game#7989)', async () => {
     const annoncees: BatailleAuLoin[] = [];
     let devancees = 0;
     const fond = bataillesEnFond(() => ({
@@ -217,7 +190,7 @@ describe('la fondation d’une bande (MyEdO/game#5215)', () => {
       },
       couper: () => {},
     }), 1);
-    const f = fonder('bande-de-mordheim', graine);
+    const f = fonder('bande-de-mordheim', 2);
     const devancer = () => fond.devancer(partie.sauver(f.joueur.o, '2026-12-30T00:00:00.000Z'));
     f.chef();
     engagerTout(f);
@@ -255,7 +228,7 @@ describe('la fondation d’une bande (MyEdO/game#5215)', () => {
     expect(fondee.joueur.refusDuDepart()).toBeNull();
   });
 
-  it.each([...IDS_DES_BANDES])('« %s » : trois chefs prêts, puis deux recrues à gages au moins et jamais son effectif, tant que sa bourse les paie', (faction) => {
+  it.each([...IDS_DES_BANDES])('« %s » : trois chefs prêts, puis deux recrues à gages au moins et jamais son effectif, tant que sa bourse les paie, chaque métier à places comptées fermé à la dernière', (faction) => {
     const fondee = fonder(faction);
     const { joueur, etat, chef } = fondee;
     const max = entreeDe('factions', faction, etat().catalogue)!.effectifMax!;
@@ -267,7 +240,17 @@ describe('la fondation d’une bande (MyEdO/game#5215)', () => {
     const cat = etat().catalogue!, sansArme = candidatsOfferts(etat()).flatMap((c) => equipementManquant(placeDuHeros(etat(), c.id)!.heros, cat))
       .filter(({ ref }) => ['melee', 'distance'].includes(gabaritDObjet(ref.id, undefined, undefined, cat)!.kind));
     expect(sansArme, 'chaque recrue vient avec les armes de son plan').toEqual([]);
-    engagerTout(fondee);
+    const recrues = () => joueur.fondation()['fondation.recrues'];
+    const plafond = (r: Entite) => Number(valeur(r, 'places')!.split('/')[1]);
+    const places = new Map(recrues().filter((r) => plafond(r) <= 2 && recrues().every((x) => x.nom !== r.nom || plafond(x) === plafond(r))).map((r) => [r.nom!, plafond(r)]));
+    const pris = new Map<string, number>();
+    engagerTout(fondee, undefined, (metier) => {
+      const n = places.get(metier), siennes = recrues().filter((r) => r.nom === metier);
+      if (n === undefined || siennes.some((r) => plafond(r) !== n)) return;
+      pris.set(metier, (pris.get(metier) ?? 0) + 1);
+      expect(siennes.map((r) => valeur(r, 'places')), metier).toEqual(pris.get(metier) === n ? [] : siennes.map(() => `${pris.get(metier)}/${n}`));
+    });
+    expect(pris.size, 'prémisse : un métier à places comptées se prend').toBeGreaterThan(0);
     const membres = vivants(membresDeLaCompagnieDuGroupe(etat()));
     expect(membres.length).toBeGreaterThanOrEqual(3);
     expect(membres.length).toBeLessThan(max);

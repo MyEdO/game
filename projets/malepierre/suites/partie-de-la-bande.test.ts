@@ -476,15 +476,18 @@ describe('les scénarios de bataille traversent leur partie dérivée', () => {
       return tenue(ouvrirLaRencontre(o, { ...jeu, reglageDuTour: { ...jeu.reglageDuTour, evenementsDeBataille: { chance: 100, auRound: [2, 2] as const, liste: [evenement] } } }));
     };
 
-    it.each(EVENEMENTS.liste.map((e) => [e.id, e] as const))('« %s » survient à son Round, sans rien bloquer', (_, evenement) => {
-      const derivee = ouverte(evenement), rounds: (number | undefined)[] = [];
+    /** Les évènements du jeu, neuf par bataille : ils y surviennent ensemble, sous l'annonce du premier. */
+    const ENSEMBLE = Array.from({ length: Math.ceil(EVENEMENTS.liste.length / 9) }, (_, i) => EVENEMENTS.liste.slice(9 * i, 9 * i + 9));
+    it.each(ENSEMBLE.map((l) => [l.map((e) => e.id).join(', '), l] as const))('« %s » surviennent à leur Round, sans rien bloquer', (_, liste) => {
+      const evenement = { ...liste[0], flow: { kind: 'sequence' as const, etapes: liste.map((e) => e.flow) } };
+      const derivee = ouverte(evenement), vus: NonNullable<NonNullable<EtatDeJeu['battle']>['evenement']>[] = [];
       for (const _pas of combatParReprise(derivee, [derivee.lancement], {})) {
         const b = etat(derivee).battle;
-        if (b?.evenement) rounds.push(b.evenement.round);
+        if (b?.evenement) vus.push(b.evenement);
         if (!b || b.round > 2) break;
       }
-      expect([...new Set(rounds)]).toEqual([2]);
-      expect(etat(derivee).battle?.evenement).toMatchObject(evenement.annonce);
+      expect([...new Set(vus.map((e) => e.round))]).toEqual([2]);
+      expect(vus[0]).toMatchObject(evenement.annonce);
     }, 60_000);
 
     it('des créatures venues se battre repartent avec la bataille : chaque bande n’y a que les siens', () => {

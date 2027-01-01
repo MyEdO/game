@@ -19,7 +19,6 @@ import { cibleAtteinte, seTenteAuSite } from '../engine/postesDEtape';
 import { bourseBrass } from '../engine/bourse';
 import { croissanceDuLieu } from '../engine/croissances';
 import { catalogueDu } from '../engine/catalogueDu';
-import type { DiceSpec } from '../engine/dice';
 import { joursParSemaine, MINUTES_PER_DAY } from '../engine/clock';
 import { estUnBien, faitsDe, type Applique } from '../engine/faits';
 import { evalCondition } from '../engine/flowCore';
@@ -27,7 +26,7 @@ import { valeurSansActeur } from '../engine/formule';
 import { isOutOfAction } from '../engine/conditions';
 import { avisDesForces, forceAuCombat, forceDuGroupe, type AvisDeCombat } from './prevision';
 import { refusHorsDEtatDAgir } from './refusDuTour';
-import { entreeDeDonnee, entreeDePiste, type EntreeDuJournal, type FaitDuTour, type MainDeFouille, type RaisonDuRefus } from '../engine/journal';
+import { entreeDeDonnee, entreeDePiste, type EntreeDuJournal, type MainDeFouille, type RaisonDuRefus } from '../engine/journal';
 import { nomDe } from '../engine/nom';
 import { maxBy } from '../engine/pick';
 import { testValue } from '../engine/skills';
@@ -39,6 +38,7 @@ import { garanti } from '../lib/garanti';
 import { appliquerIssueActivite, voiesDeLActivite } from './activityIssue';
 import { runCascadeImmediate, type TableStepDef } from './cascade';
 import { testDExposition } from './corruptionFlow';
+import { trouvailleAuMaximum } from './trouvailleAuMaximum';
 import { tenuParUnHumain } from './sieges';
 import { runFlow } from './effets/effets';
 import { rencontreDeLaScene } from './effets/refus';
@@ -92,6 +92,7 @@ import { candidatsDuTest, choiceStep, composeRollLabel, groupeDUnSeul, libelleDu
 import type { BuiltCascadeStep } from './stepBrand';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { entrepris } from './gardesDuTest';
+import { fouilleAuJournal } from './fouilleAuJournal';
 
 /** Ce qu'un site garde de toute visite, celle du groupe comme celle d'une compagnie : sa rangée d'une table de sites, la piste
  *  d'une autre expédition déclarée à l'entrée (Lustria 84 l.44) et les fouilles non répétables déjà soldées. MyEdO/game#7203 */
@@ -186,18 +187,6 @@ function modificateurDeLaBataille(s: Pick<Jeu, 'reglageDuTour' | 'faitsDuTour'>,
     return engagee ? [!!fait.vainqueurs?.some((c) => c.id === compagnie)] : [];
   }).pop();
   return derniere ? s.reglageDuTour?.fouille?.vainqueur ?? 0 : 0;
-}
-
-/** `noeud`, les dés de ses formules à leur face haute : ce que rend une fouille à la compagnie dont un membre debout tient l'op passive `trouvaillesAuMaximum`.
- *  Le dé d'une table se jette encore. PUR. MyEdO/game#5215 */
-function trouvailleAuMaximum<T>(noeud: T): T {
-  if (Array.isArray(noeud)) return noeud.map(trouvailleAuMaximum) as T;
-  if (typeof noeud !== 'object' || noeud === null) return noeud;
-  if ('dice' in noeud) {
-    const { n, sides, plus = 0 } = noeud.dice as DiceSpec & { plus?: number };
-    return (n * sides + plus) as T;
-  }
-  return Object.fromEntries(Object.entries(noeud).map(([cle, valeur]) => [cle, trouvailleAuMaximum(valeur)])) as T;
 }
 
 /** Ce que la compagnie `compagnie` ajoute au dé de la table de sites `table` qu'elle ouvre au lieu `lieu` : ses membres debout
@@ -649,18 +638,6 @@ export function visiterLeSite(get: Get, set: Set, compagnie: IdDeCompagnie, main
   jourDeVisite(get, set, compagnie, etat, rangee);
 }
 
-interface FouilleAuJournal { fait: Extract<FaitDuTour, { genre: 'fouille' }>; debut: number; fin: number }
-/** Du journal `entrees`, la dernière fouille de la compagnie `compagnie`, au tour `numero` s'il est dit : son fait (`fouille`), son
- *  rang `debut` et celui du fait du tour suivant, où elle finit ; `null` : aucune. PUR. MyEdO/game#7875 */
-export function fouilleAuJournal(entrees: readonly EntreeDuJournal[], compagnie: IdDeCompagnie, numero?: number): FouilleAuJournal | null {
-  let trouvee: FouilleAuJournal | null = null as FouilleAuJournal | null;
-  for (const [rang, e] of entrees.entries()) {
-    if (e.sorte !== 'tour') continue;
-    if (trouvee?.fin === entrees.length) trouvee.fin = rang;
-    if (e.fait.genre === 'fouille' && e.fait.compagnie.id === compagnie && (numero ?? e.fait.numero) === e.fait.numero) trouvee = { fait: e.fait, debut: rang, fin: entrees.length };
-  }
-  return trouvee;
-}
 /** Un jour de la visite de la compagnie `compagnie` au site `etat` de la rangée `rangee`, compté (`jour`) : la défense
  *  de sa vague (`defenses`) si une fouille reste offerte, sinon une fouille offerte
  *  (`fouillesOffertes`), tentée par le meilleur membre debout (`tenterAuSite`) ; aucune fouille offerte, ou la semaine

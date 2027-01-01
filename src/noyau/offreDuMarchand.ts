@@ -6,8 +6,9 @@ import type { QualityRef } from '../data/schemas/grammaire/reference';
 import type { MerchantArchetypeDef } from '../data/schemas/merchants.types';
 import { parseRefKey } from '../engine/careerSlots';
 import type { Money } from '../engine/money';
-import type { Availability } from '../engine/types';
+import type { Availability, ItemInstance } from '../engine/types';
 import type { IdDArticle } from './designations';
+import type { LotAPrendre } from './lieutenants';
 import { ficheDeLArticle } from './merchantFlow';
 import type { SceneEntity } from './monde/scene';
 
@@ -47,3 +48,11 @@ export function sousLOffre<F extends { price: Partial<Money> | 'ND' | null; avai
 export interface PrixAuCoffre { objet: { id: Id<'trapping'> }; count: number }
 export const prixAuCoffre = (cle: IdDArticle, offre: OffreDuMarchand | undefined): PrixAuCoffre | undefined =>
   offre?.tarifs?.find((x) => x.objet.id === parseRefKey(cle).id)?.coffre as PrixAuCoffre | undefined;
+
+/** L'article `cle` se vend-il « magique, non identifié » sous l'offre `offre`. ADE II 21 l.43-52 */
+export const venduNonIdentifie = (cle: IdDArticle, offre: OffreDuMarchand | undefined): boolean =>
+  !!offre?.tarifs?.some((x) => x.objet.id === parseRefKey(cle).id && x.nonIdentifie);
+
+/** Le lot que juge la remise de l'achat `d` (`refusDEquiperLHomme`) sous l'offre `offre` : la réserve de la bande l'a payé, ou non. MyEdO/game#5215 */
+export const lotDeLAchat = ({ item }: { item: ItemInstance }, offre: OffreDuMarchand | undefined): LotAPrendre =>
+  [{ kind: item.kind, ...(item.trappingId !== undefined && prixAuCoffre(item.trappingId, offre) ? { duCoffre: true as const } : {}) }];

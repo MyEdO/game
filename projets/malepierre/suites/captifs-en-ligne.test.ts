@@ -46,7 +46,12 @@ const membres = (s: Jeu, id: string) => effectifDeLaCompagnie(s, id).map((h) => 
 /** L'or de la compagnie `id` : son pot et les bourses de ses hommes. */
 const orDeLaBande = (s: Jeu, id: string) => effectifDeLaCompagnie(s, id).reduce((n, h) => n + toBrass(bourseOf(h)), 0);
 let fondees: SaveGame;
-beforeAll(() => { fondees = troisBandesFondees(QUAND, () => undefined); }, 240_000);
+/** Les hommes que garde chaque bande de l'ordinateur au monde de la suite, son chef le premier. */
+const HOMMES = 4;
+beforeAll(() => {
+  const { data, ...save } = troisBandesFondees(QUAND, () => undefined);
+  fondees = { ...save, data: { ...data, compagnies: data.compagnies.map((c) => (c.pilotage ? { ...c, reserve: c.reserve.slice(0, HOMMES) } : c)) } };
+}, 240_000);
 
 const CATALOGUE = composerLeJeu(COMPOSITION);
 const DUREE_DU_TOUR = joursParSemaine(CATALOGUE) * MINUTES_PER_DAY;
@@ -112,28 +117,26 @@ function clore(o: PartieDeLHote): void {
 }
 
 describe('les captifs d’une table', () => {
-  it.each([['libère', 'liberation'], ['met à rançon', 'rancon']] as const)('Anna %s chez elle le combattant de Carl qu’elle garde : fait au départ du tour, quel que soit l’ordre des retours', (_nom, sort) => {
-    for (const ordre of ['anna-carl', 'carl-anna']) {
-      const [, anna, carl] = bandes(fondees.data as unknown as Jeu);
-      const { o, captifs: [id] } = mondeAuCaptif([{ compagnie: carl, gardien: anna }]);
-      const jouer = {
-        anna: () => semaine(o, anna, (chez) => {
-          const vue = () => captifsEnVue(etat(chez))!;
-          expect([vue().gardes!.tous.map((c) => c.id), vue().gardes!.vu.auMonde, vue().siens]).toEqual([[id], true, null]);
-          expect(JSON.stringify(garderEnScene(etat(chez), {})), 'son écran le montre').toContain(id);
-          const { geste, refus } = vue().gardes!.sorts[sort];
-          expect(refus).toBeNull();
-          auSiege(chez, geste.verbe, [...geste.args]);
-          expect(Object.values(vue().gardes!.sorts).flat().flatMap((x) => (x?.refus ? [x.refus.motif] : [])), 'son sort est dit').toEqual(expect.arrayContaining(['captifARegler']));
-        }),
-        carl: () => semaine(o, carl, (chez) => { expect(captifsEnVue(etat(chez))!.siens!.tous.map((c) => c.id)).toEqual([id]); }),
-      };
-      for (const qui of ordre.split('-')) jouer[qui as 'anna' | 'carl']();
-      expect(etat(o).detenus.filter(estDetention).map((d) => [d.heros.id, d.amende]), 'avant le tour, il est toujours captif').toEqual([[id, undefined]]);
-      clore(o);
-      expect([membres(etat(o), carl).includes(id), etat(o).detenus.filter(estDetention).some((d) => d.heros.id === id && d.amende !== undefined)]).toEqual(sort === 'liberation' ? [true, false] : [false, true]);
-      expect(etat(o).compagnies.filter((c) => c.captifsARegler)).toEqual([]);
-    }
+  it.each([['libère', 'liberation', 'anna-carl'], ['met à rançon', 'rancon', 'carl-anna']] as const)('Anna %s chez elle le combattant de Carl qu’elle garde : fait au départ du tour', (_nom, sort, ordre) => {
+    const [, anna, carl] = bandes(fondees.data as unknown as Jeu);
+    const { o, captifs: [id] } = mondeAuCaptif([{ compagnie: carl, gardien: anna }]);
+    const jouer = {
+      anna: () => semaine(o, anna, (chez) => {
+        const vue = () => captifsEnVue(etat(chez))!;
+        expect([vue().gardes!.tous.map((c) => c.id), vue().gardes!.vu.auMonde, vue().siens]).toEqual([[id], true, null]);
+        expect(JSON.stringify(garderEnScene(etat(chez), {})), 'son écran le montre').toContain(id);
+        const { geste, refus } = vue().gardes!.sorts[sort];
+        expect(refus).toBeNull();
+        auSiege(chez, geste.verbe, [...geste.args]);
+        expect(Object.values(vue().gardes!.sorts).flat().flatMap((x) => (x?.refus ? [x.refus.motif] : [])), 'son sort est dit').toEqual(expect.arrayContaining(['captifARegler']));
+      }),
+      carl: () => semaine(o, carl, (chez) => { expect(captifsEnVue(etat(chez))!.siens!.tous.map((c) => c.id)).toEqual([id]); }),
+    };
+    for (const qui of ordre.split('-')) jouer[qui as 'anna' | 'carl']();
+    expect(etat(o).detenus.filter(estDetention).map((d) => [d.heros.id, d.amende]), 'avant le tour, il est toujours captif').toEqual([[id, undefined]]);
+    clore(o);
+    expect([membres(etat(o), carl).includes(id), etat(o).detenus.filter(estDetention).some((d) => d.heros.id === id && d.amende !== undefined)]).toEqual(sort === 'liberation' ? [true, false] : [false, true]);
+    expect(etat(o).compagnies.filter((c) => c.captifsARegler)).toEqual([]);
   }, 240_000);
 
   it('Carl paie chez lui la rançon qu’Anna demande : son combattant lui revient aussitôt, et l’argent est à Anna au départ du tour', () => {

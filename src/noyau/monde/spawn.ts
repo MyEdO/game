@@ -94,7 +94,7 @@ import {
 import { estEauProfonde } from '../../engine/nage';
 import { itemCapability } from '../../engine/capabilities';
 import { estUnTraitDArmure } from '../../engine/armourBypass';
-import { lierLesComposants } from '../../engine/magic';
+import { lierLesComposants, poserLesSetsPermis } from '../../engine/magic';
 import { ecrireLesGrimoires } from '../../engine/grimoire';
 import { sortsSousSesGabarits } from '../../engine/sortsDuPnj';
 import { bonus, blessuresReconciliees, blessuresPosees, blessuresDUneCreatureType } from '../../engine/characteristics';
@@ -966,7 +966,7 @@ export function spawnEnemy(
     equiperDeLInventaire(c, inventaire, resolveTrapping, trappings, profil?.traits ?? [], des, !!opts?.sansBourse, cat);
   }
   if (portes) {
-    panoplierChaqueArme(c, cat);
+    poserLesSetsPermis(c, panoplierChaqueArme, cat);
     recomputeLoadout(c, cat);
   }
   if (opts?.gardes) {

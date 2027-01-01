@@ -5,7 +5,7 @@
   --gs-nuit: #17100a; --gs-brume: 0; --gs-fond: 32, 21, 13; --gs-noir: 14, 8, 4; --gs-relief: 255, 255, 255; --gs-contour: 0, 0, 0; --gs-os: #f3e6c6; --gs-os-2: #cdbd99; --gs-voile: #9c2a1a; --gs-toile: #e6d5ad; --gs-lune: #c9b995; --gs-or: #e2c06a; --gs-or-vif: #f3dc93; --gs-perte: #ff9d86; --gs-encre: #2b1a10;
   --gs-arme: var(--gs-voile); --gs-arme-survol: #b53622; --gs-sur-arme: #f3e6c6; --gs-sur-arme-2: #ffe0cc; --gs-touche-armee: #ffffff66; --gs-survol: #9c2a1a80;
   --gs-choisi: linear-gradient(#e2c06a1a, #e2c06a4d); --gs-eclat: #e2c06a59; --gs-insigne: linear-gradient(#f3dc93, #a8842f); --gs-sur-insigne: #1b1208;
-  --gs-vive: #7bb36a; --gs-blesse: #ff7a1a; --gs-perdue: #b3261e; --gs-gain: #a9c886; --gs-precieux: var(--gs-or-vif);
+  --gs-vive: #7bb36a; --gs-blesse: #ff7a1a; --gs-perdue: #b3261e; --gs-gain: #a9c886; --gs-precieux: var(--gs-or-vif); --gs-galon-1: #c98a4b; --gs-galon-2: #d5dbe2; --gs-galon-3: #f2c94c; --gs-galon-trait: #1a120c; --gs-galon-a-prendre: #7dff6a; --gs-galon-halo: #6be04f;
   --gs-ferme: #8d8474; --gs-refuse: #a3957d; --gs-rond: #6b4f30; --gs-marque: var(--gs-or);
   --gs-socle: #d8cfb8; --gs-socle-heros: #e6d5ad; --gs-socle-ennemi: #c8452c; --gs-trait-ennemi: 3; --gs-halo: transparent; --gs-halo-cle: #e2c06a8c; --gs-seuil: #e2c06a66, #e2c06a22;
   --gs-lumiere: none; --gs-lumiere-de-l-aube: linear-gradient(#ffb27a55, #8fa6c944); --gs-lumiere-du-soir: linear-gradient(#ff9a4a66, #24365a77); --gs-lumiere-de-nuit: linear-gradient(#4a67b066, #33508f80);
@@ -297,13 +297,13 @@ button.gs-ligne[aria-pressed="true"]:not(.tenu) > b { color: var(--gs-or); }
 .gs-commandement { display: inline-flex; align-items: center; gap: .3em; margin-left: .9em; vertical-align: middle; cursor: help; }
 .gs-commandement > .gs-insigne { width: 1.35em; height: 1.35em; border-width: 1px; }
 .gs-pied > .gs-insigne { position: absolute; left: 50%; bottom: 0; transform: translate(-50%, 46%); }
-.gs-chevrons { position: absolute; left: 50%; bottom: 0; width: max(18px, calc(34 * var(--u))); transform: translate(-50%, 34%); color: #c98a4b; filter: drop-shadow(0 0 1px #000) drop-shadow(0 1px 2px #000); }
-.gs-chevrons[data-rang="2"] { color: #d5dbe2; }
-.gs-chevrons:is([data-rang="3"], [data-rang="4"]) { color: #f2c94c; }
-.gs-chevrons > svg { display: block; width: 100%; fill: currentColor; stroke: #1a120c; stroke-width: 1; }
+.gs-chevrons { position: absolute; left: 50%; bottom: 0; width: max(18px, calc(34 * var(--u))); transform: translate(-50%, 34%); color: var(--gs-galon-1); filter: drop-shadow(0 0 1px #000) drop-shadow(0 1px 2px #000); }
+.gs-chevrons[data-rang="2"] { color: var(--gs-galon-2); }
+.gs-chevrons:is([data-rang="3"], [data-rang="4"]) { color: var(--gs-galon-3); }
+.gs-chevrons > svg { display: block; width: 100%; fill: currentColor; stroke: var(--gs-galon-trait); stroke-width: 1; }
 .gs-chevrons.seuls { position: static; flex: none; display: inline-block; width: max(18px, calc(30 * var(--u))); transform: none; filter: none; }
 .gs-chevrons.a-venir { opacity: .5; }
-.gs-chrome .gs-chevrons.a-prendre { color: #7dff6a; filter: drop-shadow(0 0 calc(8 * var(--u)) #6be04f) drop-shadow(0 0 1px #000); }
+.gs-chrome .gs-chevrons.a-prendre { color: var(--gs-galon-a-prendre); filter: drop-shadow(0 0 calc(8 * var(--u)) var(--gs-galon-halo)) drop-shadow(0 0 1px #000); }
 .gs-pied > .gs-insigne + .gs-chevrons { left: calc(50% + 42 * var(--u)); }
 .gs-rond > .gs-chevrons { left: auto; right: -6%; bottom: -4%; width: max(13px, 30%); transform: none; }
 /* une gravure en plein écran, et ceux qui s'y tiennent debout, un rang devant l'autre */

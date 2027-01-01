@@ -439,11 +439,15 @@ function atoutsDuMembre(s: EtatDeJeu, c: Compagnie, h: Combatant, meneur: boolea
   ];
 }
 
+/** Les bandes que l'écriture change : leur compagnie réécrite, ou celle du groupe quand ses membres le sont. */
+const bandesReecrites = (prev: EtatDeJeu, s: EtatDeJeu): readonly Compagnie[] =>
+  s.compagnies.filter((c) => !prev.compagnies.includes(c) || (s.party !== prev.party && c.id === s.compagnieDuGroupe));
+
 /** Les Talents que vaut à chacun sa place dans sa bande (`atoutsDuMembre`), acquis par chaque membre vivant qui ne les a pas. MyEdO/game#5215 */
 function talentsDeLaBande(prev: EtatDeJeu, s: EtatDeJeu & Partial<CatalogueDeLaPartie>): Partial<EtatDeJeu> | null {
   if (!s.reglageDuTour?.lieutenants || (s.party === prev.party && s.compagnies === prev.compagnies)) return null;
   const cat = catalogueDu(s);
-  const promus = new Map(s.compagnies.flatMap((c) => {
+  const promus = new Map(bandesReecrites(prev, s).flatMap((c) => {
     const meneur = chefDeBande(s, c.id)?.id;
     return effectifDeLaCompagnie(s, c.id).flatMap((h) => {
       const manquent = h.dead ? [] : atoutsDuMembre(s, c, h, h.id === meneur, cat).filter((ref) => !h.talents?.some((x) => x.talentId === ref.id && x.spec === ref.spec));
@@ -459,7 +463,7 @@ function talentsDeLaBande(prev: EtatDeJeu, s: EtatDeJeu & Partial<CatalogueDeLaP
 function chanceDesGrades(prev: EtatDeJeu, s: EtatDeJeu): Partial<EtatDeJeu> | null {
   const chance = s.reglageDuTour?.lieutenants?.chance;
   if (!chance || (s.party === prev.party && s.compagnies === prev.compagnies)) return null;
-  const bases = new Map(s.compagnies.flatMap(({ id }) => {
+  const bases = new Map(bandesReecrites(prev, s).flatMap(({ id }) => {
     const grades = new Set([chefDeBande(s, id), ...lieutenantsDe(s, id)].flatMap((h) => h?.id ?? []));
     return effectifDeLaCompagnie(s, id).flatMap((h) => {
       const base = grades.has(h.id) ? Math.max(h.fortuneDeBase ?? 0, chance) : h.patron === undefined ? h.fortuneDeBase ?? 0 : 0;

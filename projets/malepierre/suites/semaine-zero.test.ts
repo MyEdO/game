@@ -63,12 +63,15 @@ describe('la semaine 0 (MyEdO/game#5215)', () => {
     const faction = 'bande-de-mordheim', { restes, etat } = semaineZero(faction);
     const [mort, ...vifs] = etat().party;
     mort.dead = true;
+    Object.assign(vifs[0], { xp: 25, xpGagnes: 300, charAdvances: { ...vifs[0].charAdvances, force: 15 }, wounds: { ...vifs[0].wounds, current: 1 } });
     const pretes = restes();
     expect(pretes.map((p) => p.engagement === null)).toEqual([true, false, false]);
     const sans = fondee(faction), avec = fondee(faction, { pretes });
     const candidats = ({ etat: lu }: typeof sans) => candidatsOfferts(lu()).map((o) => garanti(placeDuHeros(lu(), o.id), o.id, 'candidat').heros);
     const servis = candidats(avec).filter((h) => h.gages);
     expect(servis.map((h) => h.label).sort()).toEqual(vifs.map((h) => h.label).sort());
+    const { wounds, ...revenu } = garanti(servis.find((h) => h.label === vifs[0].label), vifs[0].label, 'prêté revenu');
+    expect([revenu.xp, revenu.xpGagnes, revenu.charAdvances!.force, wounds.current], 'ce qu’il a appris lui reste, reposé').toEqual([25, 300, 15, wounds.max]);
     expect(candidats(avec).filter((h) => !h.gages).length, 'le mort ne laisse personne').toBe(candidats(sans).length);
     // Sa semaine seule se paie : la même recrue inconnue en demande davantage.
     const prix = (p: typeof sans, h: Combatant) => {

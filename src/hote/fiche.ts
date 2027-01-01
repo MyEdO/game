@@ -94,7 +94,6 @@ import {
   type Combatant,
   type RangDuMembre,
   type EntreeDeLaFiche,
-  type EtapeEnVue,
   type FicheDuPorteur,
   type FaitAccompli,
   type GesteAChoix,
@@ -346,7 +345,7 @@ export function achatsDuHeros(etat: Jeu & Partial<CatalogueDeLaPartie>, id: stri
     classes: autresCarrieres(etat, heros, vue),
   };
 }
-type AchatsDuHeros = NonNullable<ReturnType<typeof achatsDuHeros>>;
+export type AchatsDuHeros = NonNullable<ReturnType<typeof achatsDuHeros>>;
 
 /** Une offre de la vue d'avancement : son geste, son coût en PX (`null` : non chiffré), son refus. */
 type Offre = GesteFermable & { cout: number | null };
@@ -367,17 +366,6 @@ const augmentationsEcrites = (n: number, pas: number): string | null => (n === 0
 
 /** Un nombre d'exemplaires, dit quand il y en a plusieurs. */
 export const nombre = (n: number): string | null => (n > 1 ? t('ecran.fiche.nombre', { nombre: n }) : null);
-
-/** L'id au volet de ce qu'achète l'étape `e` du plan : la Caractéristique, la Compétence, le Talent, le sort offert ou la carrière. MyEdO/game#5215 */
-export function choseDeLEtape({ sorts }: Pick<AchatsDuHeros, 'sorts'>, e: EtapeEnVue): string {
-  switch (e.genre) {
-    case 'carac': return `carac/${e.id}`;
-    case 'competence': return `competence/${refKey(e.ref.id, e.ref.spec)}`;
-    case 'talent': return idDuTalent(e.ref);
-    case 'sort': return `sort/offert/${sorts.find((o) => o.sort === e.id)?.id ?? e.id}`;
-    case 'niveau': return 'carriere';
-  }
-}
 
 /** Les réserves de Points de `c`, une puce par champ (`reserve/<champ>`, `RESERVES`), sans double, celles qu'il a : sur
  *  un Test (`test`), la Chance et les champs que son modèle lit pour la Résilience et la Détermination ; sur sa fiche, le
@@ -682,7 +670,7 @@ const SECTIONS_DU_STATBLOC = {
 } as const;
 
 /** L'id d'un Talent de la fiche par son id et sa Spécialisation (`refKey`). */
-const idDuTalent = (r: { id: string; spec?: string }) => `talent/${refKey(r.id, r.spec)}`;
+export const idDuTalent = (r: { id: string; spec?: string }) => `talent/${refKey(r.id, r.spec)}`;
 /** Les Talents de `f` sous le catalogue `cat`, chacun en puce (`terme`, `idDuTalent`) et son nombre. */
 export const talentsDeLaFiche = (f: FicheDuPorteur, cat: Catalogue): Puce[] => f.talents.map((x) => terme(puce(idDuTalent(x), x.libelle, nombre(x.fois)), x, cat));
 

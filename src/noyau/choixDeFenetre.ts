@@ -154,9 +154,10 @@ import type { IdDeGroupe, IdDeHeros, IdDeRangee } from './designations';
 import { catalogEntryOf } from '../engine/articles';
 import { betesDuRayon, refusDeJugerLeDressage } from './dressageAuMarche';
 import {
-  BAISSES_DE_PRIX_MAX, MODES_DE_MARCHE, ficheDeLArticle, contexteDAchat, coutDeReparation, demandeDuTroc, devisDeTroc, devisDeVente, devisDuPanier, exemplaireCede, libelleDeLaRepartition, lotDeLAchat, objetsAReparer, unitesDeLEtal,
+  BAISSES_DE_PRIX_MAX, MODES_DE_MARCHE, ficheDeLArticle, contexteDAchat, coutDeReparation, demandeDuTroc, devisDeTroc, devisDeVente, devisDuPanier, exemplaireCede, libelleDeLaRepartition, objetsAReparer, unitesDeLEtal,
   articlesAuRabaisDIntermede, lignesDAchat, optionsDeTroc, titulairesDuRabaisDIntermede, refusDeMarchandage, refusDuPayeur, refusDeRecherche, refusDeRefusDuMarche, destinatairesDesAchats, refusDuBienDeTroc, sellRefusal, type MerchantState, type ModeDeMarche,
 } from './merchantFlow';
+import { lotDeLAchat } from './offreDuMarchand';
 import { coeurDeLaPartie, collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import type { NiveauDeCarriere } from '../data/schemas/catalogue/porteurs';
 import { cleDuSortAApprendre } from './depenseDePx';

@@ -66,14 +66,7 @@ import { listeCle } from '../../data/schemas/grammaire/collection-cle';
 import { cleDuNoeud, idDeLieuSchema, refDeLieuEtatSchema, type RefDeLieu } from '../../data/schemas/grammaire/lieu';
 import { compagnieDeDepartSchema, tenantDeFactionSchema } from '../../data/schemas/grammaire/faction';
 import { nommerNoeud } from '../../data/schemas/grammaire/meta';
-import {
-  idDe,
-  refCouvre,
-  refOuSpec,
-  refs,
-  ref,
-  recordDIds,
-} from '../../data/schemas/grammaire/ref';
+import { idDe, refCouvre, refOuSpec, refs, ref, recordDIds } from '../../data/schemas/grammaire/ref';
 import { niveauDImpotSchema, soinDesRuesSchema } from '../../data/schemas/grammaire/affaire-de-ville';
 import { gouvernementSchema } from '../../data/schemas/grammaire/gouvernement';
 import { chefsDuLieuSchema, effectifDuLieuSchema, guetDuLieuSchema, posteDuLieuSchema } from '../../data/schemas/grammaire/effectif';

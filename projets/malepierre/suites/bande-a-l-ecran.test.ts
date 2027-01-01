@@ -26,6 +26,8 @@ function enVille(faction = 'clan-eshin', metier = 'coureur-d-egouts'): Page {
   p.clic('[data-geste="commencer"]:enabled');
   return p;
 }
+/** Les membres gardés à chaque autre bande : la bataille de la semaine tient en quelques rounds. */
+const MEMBRES = 3;
 const presser = (key: string) => document.body.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
 /** La partie de `p` rouverte, sa sauvegarde changée par `changer`. */
 function retouchee(p: Page, changer: (save: SaveGame) => void): Page {
@@ -243,7 +245,7 @@ describe('les décisions de la bande à l’écran (MyEdO/game#7875)', () => {
 
   it('sur la cité, le lieu où se voit une bande offre de la suivre : l’ordre joue la semaine, et la bande rentre (MyEdO/game#7875)', () => {
     const camp = enVille('bande-de-mordheim', 'coureur-de-ruines'), voisin = campEnVue(camp.gardee()!)!.lieux.find((l) => l.gestes.some((g) => g.ordre === 'sortir' && g.refus === null))!.id;
-    const p = retouchee(camp, ({ data }) => { data.compagnies = data.compagnies.map((c) => (c.faction === 'repurgateurs' ? { ...c, position: { lieu: voisin } } : c)); });
+    const p = retouchee(camp, ({ data }) => { data.compagnies = data.compagnies.map((c) => ({ ...c, reserve: c.reserve.slice(0, MEMBRES), ...(c.faction === 'repurgateurs' ? { position: { lieu: voisin } } : {}) })); });
     const proie = mondeEnVue(p.gardee()!)!.compagnies.find((c) => c.faction?.id === 'repurgateurs')!;
     expect(proie.piste).toMatchObject({ refus: null });
     const { compagnieDuGroupe: groupe, tourDeCampagne } = p.gardee()!;

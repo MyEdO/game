@@ -1122,6 +1122,13 @@ export const commandementsTrahis = (c: Combatant, dieu: string | undefined, fait
 export const leDieuReprouveLePort = (c: Combatant, objet: Pick<ItemInstance, 'trappingId' | 'subType'>, cat: Catalogue = catalogueDuProcessus()): boolean =>
   commandementsTrahis(c, culteDe(c, cat), { trigger: 'onPort', objets: [objet] }, cat).length > 0;
 
+/** Joue `agir`, qui pose les sets d'un porteur, sur `c` privé des objets que son dieu réprouve (`leDieuReprouveLePort`). LDB 40 l.25-31 */
+export function poserLesSetsPermis(c: Combatant, agir: (permis: Combatant, cat: Catalogue) => void, cat: Catalogue): void {
+  const permis: Combatant = { ...c, items: c.items?.filter((i) => !leDieuReprouveLePort(c, i, cat)) };
+  agir(permis, cat);
+  Object.assign(c, { loadouts: permis.loadouts, activeLoadoutId: permis.activeLoadoutId });
+}
+
 /** Les gardes que `c` porte sur les commandements d'un dieu, une par dieu, chacune avec l'effet qui la porte.
  *  LDB 41 l.76 ; CRB 066 l.77 */
 export function gardesDesCommandements(c: Combatant): { dieu: string; flow: Flow; effet: ActiveEffect }[] {

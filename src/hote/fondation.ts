@@ -42,6 +42,7 @@ import { apercuDuRenvoyable } from './ficheDePnj';
 import { boutonDeFiche, ficheEnBref, lieutenance, nommable, puceDuRang } from './fiche';
 import { gagesEnMots, placesDeLieutenant } from './enScene';
 import { contratEnMots } from './groupe';
+import { NOM_DE_VERBE } from './verbes.generated';
 
 /** Les zones de la compagnie qui se fonde. */
 export interface ZonesDeLaFondation {
@@ -113,7 +114,7 @@ function mutationsAuChoix(etat: EtatDeLaFondation, h: Combatant, cat: Catalogue)
   return offertes.length ? [entite('mutations', t('ecran.fondation.mutations'), [ligne('regle', t('ecran.fondation.mutations.regle')), ...offertes.map(({ id, prix, portee }): Bouton => {
     const m = garanti(entreeDe('mutations', id, cat), id, 'mutation du plan'), nom = dataLabel(m.label);
     return {
-      ...bouton(`mutation/${id}`, nom, { type: 'changerLaMutation', args: [h.id, id] }, portee, humanizeRefus(refusDeLaMutation(etat, h.id, id), cat)),
+      ...bouton(`mutation/${id}`, nom, { type: NOM_DE_VERBE.changerLaMutation, args: [h.id, id] }, portee, humanizeRefus(refusDeLaMutation(etat, h.id, id), cat)),
       icone: m.icon, prix: formatMoney(fromBrass(prix)), apercu: apercuDuRenvoyable(renvoyable('mutations', id, nom, cat), cat),
     };
   })])] : [];

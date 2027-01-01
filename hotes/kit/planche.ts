@@ -80,6 +80,8 @@ const pieces = (d: DessinsDeLHote): string => {
       piece('pxEnScene', 'pxEnScene(150)', p.pxEnScene(150)),
       piece('casesDeScene', 'casesDeScene(4, 12)', p.casesDeScene(4, 12), 320),
       piece('chevronsDuRangDeScene', "chevronsDuRangDeScene(2), chevronsDuRangDeScene(3, 'venir'), chevronsDuRangDeScene(3, 'prendre')", p.chevronsDuRangDeScene(2) + p.chevronsDuRangDeScene(3, 'venir') + p.chevronsDuRangDeScene(3, 'prendre')),
+      piece('uneCaseDeScene', 'uneCaseDeScene(true)', p.uneCaseDeScene(true)),
+      piece('prixDeScene', 'prixDeScene({ prix, reserve }, d)', p.prixDeScene({ prix, reserve: [{ icone: 'objet/arme', nom: 'De la réserve', n: 1 }] }, d)),
       piece('lieuDeScene', 'lieuDeScene({ signe, nom, ferme })', p.lieuDeScene({ signe: p.peinture('repos/campement', d), nom: 'Votre camp' }) + p.lieuDeScene({ signe: p.peinture('outil-de-carte/epingle', d), nom: 'La Fosse', ferme: true })),
       piece('comptesDeScene', 'comptesDeScene([{ nom, montant, signe, ton }])', p.comptesDeScene([{ nom: 'Solde', montant: prix, signe: '−', ton: 'depense' }, { nom: 'Reste', montant: reste, ton: 'reste' }]), 320),
       piece('bourseDeScene', 'bourseDeScene({ argent, manque }, d)', p.bourseDeScene({ argent: reste }, d)),
@@ -96,6 +98,8 @@ const pieces = (d: DessinsDeLHote): string => {
       piece('rondDeScene', "rondDeScene(id, 'lieutenant', d)", p.rondDeScene('greta', 'lieutenant', d)),
       piece('visagesDeScene', 'visagesDeScene(ids, d)', p.visagesDeScene(['greta', 'greta'], d)),
       piece('insigneDeScene', "insigneDeScene('chef', d)", p.insigneDeScene('chef', d)),
+      piece('chevronsDeScene', 'chevronsDeScene(id, d)', p.chevronsDeScene('greta', { ...d, chevrons: () => 2 })),
+      piece('placesDeLieutenantDeScene', 'placesDeLieutenantDeScene({ tenues, max }, d)', p.placesDeLieutenantDeScene({ tenues: 1, max: 2 }, d)),
     ] },
   ].map((g) => sectionDeLaPlanche({ titre: g.titre, groupes: [{ cartes: g.cartes }] })).join('');
 };

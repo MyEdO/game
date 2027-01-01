@@ -28,6 +28,7 @@ import { testScene } from '../scenes/test-fixture';
 import type { Scene } from '../noyau/monde/scene';
 import { composerLeJeu } from './catalogue';
 import { envoyerLIntention, jouerLAppel } from './geste';
+import { jetonsProgrammes } from './memoireDesGestes';
 import type { RaisonDuRefus } from '../engine/journal';
 import { lancerLAttaque } from '../noyau/attaque.testkit';
 import { fixtureText } from '../i18n/fixtureText';
@@ -67,6 +68,17 @@ describe('hors combat, le refus d’un geste local se dit à l’écran, hors du
     } finally {
       partie.fermer();
     }
+  });
+
+  it('en cadence Rapide, un geste refusé laisse son jeton à l’appel suivant : l’automate qui l’attend repart (MyEdO/game#7875)', () => {
+    const partie = creerPartie({ ...etatInitialDuJeu(), party: [porteur()] } as EtatDeJeu, { ...ENTREES, cadence: 'rapide' });
+    onTestFinished(() => partie.fermer());
+    const jetons = () => jetonsProgrammes(partie.relever());
+    partie.relever().evenements.forEach((e) => e.type === 'programme' && partie.reprendre(e.jeton));
+    expect(jetons()).toEqual([]);
+    for (let refus = 0; refus < 2; refus++) expect(() => jouerLAppel(partie, { type: 'rangerLObjet', args: ['enclume', 'sac'] })).toThrow();
+    const [jeton, ...autres] = jetons();
+    expect([partie.reprendre(jeton).issue, autres]).toEqual(['appliquee', []]);
   });
 });
 

@@ -198,7 +198,7 @@ export const OPS_DE_L_ESPRIT = {
       if (recoitLaCorruption(target, cat)) emettre(target, { genre: 'corruption', ...sur(target), valeur: 0, contre: 'protection' });
       return;
     }
-    sortie.push(entreeDeJalon({ flux: 'corruption', moment: 'ouverture', porteur: { id: target.id, nom: nomDe(target) }, test: 'exposition', niveau: level, ...(ctx.label === undefined ? {} : { origine: ctx.label }) }));
+    sortie.push(entreeDeJalon({ flux: 'corruption', moment: 'ouverture', porteur: { id: target.id, nom: nomDe(target) }, test: 'exposition', niveau: level, ...(ctx.label ? { origine: ctx.label } : {}) }));
   },
   // LDB 40 l.75-85
   penitenceAchevee: (o, { target, ctx, cat, emettre, appliquer, absorber }) => {

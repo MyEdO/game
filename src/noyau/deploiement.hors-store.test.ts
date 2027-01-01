@@ -1,6 +1,7 @@
 /** Le placement des siens avant le premier tour d'une bataille à scénario. MyEdO/game#7875 */
 import { describe, expect, it } from 'vitest';
 import { COND, poserLEtat } from '../engine/conditions';
+import { chebyshev } from '../engine/grid';
 import { applyOps } from '../engine/ops';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -81,7 +82,7 @@ describe('qui s’infiltre se place hors de vue (MyEdO/game#5215)', () => {
     const { de } = muree(['c1', 'c2']);
     const [tete, suite] = ADVERSES.map((id) => de(id).pos!);
     expect(tete.x).toBe(MUR + 1);
-    expect(Math.max(Math.abs(suite.x - tete.x), Math.abs(suite.y - tete.y))).toBe(1);
+    expect(chebyshev(suite, tete)).toBe(1);
   });
 });
 

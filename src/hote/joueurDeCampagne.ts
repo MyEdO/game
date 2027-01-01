@@ -37,6 +37,7 @@ import {
   type Combatant,
   type FxDuLieu,
   type HerosEngage,
+  acquisDe,
   type HommePrete,
   type Livre,
   type RecrueDuProfil,
@@ -403,7 +404,10 @@ export function ouvrirLaPartieJoueur(campagne: PartieDeCampagne, lancement: Lanc
         jouerLesGestesAttendus(o, [], { choisir: choisirSansJoueur }, () => null);
         return { recrue, engagement, id: etat().party.slice(-1)[0].id };
       });
-      return () => leves.map(({ recrue, engagement, id }) => ({ recrue, engagement: etat().party.some((h) => h.id === id && !h.dead) ? engagement : null }));
+      return () => leves.map(({ recrue, engagement, id }) => {
+        const vif = etat().party.find((h) => h.id === id && !h.dead);
+        return vif ? { recrue, engagement, acquis: acquisDe(vif) } : { recrue, engagement: null, acquis: null };
+      });
     },
     sauvegardable: () => sauvegardable(etat()),
     entrer,

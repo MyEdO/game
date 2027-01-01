@@ -150,10 +150,9 @@ describe('#5252 — une compagnie de héros tient le camp adverse', () => {
       // LDB 19 l.29 : chaque membre, Personnage, passe le Test d'exposition au mutant corrompu.
       const label = SPEC_SOURCES.exposureLevels.label('mineure');
       const tests = [...journalDeCombat.values()].flatMap((e) => (e.sorte === 'jet' && 'teste' in e.camp.sujet && e.camp.sujet.precision?.libelle === stepPrecision(t('step.expoCorruption'), dataLabel(label)) ? [e.camp.nom] : []));
-      for (const id of ['c1', 'c2']) {
-        const name = nomDe(effectifDeLaCompagnie(partie.etat(), o.candidats).find((h) => h.id === id)!);
-        expect(tests.filter((x) => x === name), `${id} ne passe pas son Test d’exposition de fin de combat`).toHaveLength(1);
-      }
+      // Le journal tait le nom d'un adversaire hors de vue : chacun des cinq se compte hors des noms de la bande.
+      const bande = new Set<unknown>(effectifDeLaCompagnie(partie.etat(), o.bande).map(nomDe));
+      expect(tests.filter((nom) => !bande.has(nom)), 'un membre adverse ne passe pas son Test d’exposition de fin de combat').toHaveLength(5);
     } finally {
       partie.fermer();
     }

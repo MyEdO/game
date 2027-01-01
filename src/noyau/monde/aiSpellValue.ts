@@ -61,10 +61,7 @@ import {
   valeurAuxDes,
   valeurSansTirage,
 } from '../../engine/formule';
-import {
-  totalDuDe,
-  type DiceSpec,
-} from '../../engine/dice';
+import { totalDuDe, type DiceSpec } from '../../engine/dice';
 import { issueDeMarge } from '../../engine/issueDeTest';
 import { groupMatch, groupesDe } from '../../engine/groups';
 import { testDuContact } from '../../engine/sortDeContact';

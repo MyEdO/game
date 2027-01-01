@@ -122,7 +122,7 @@ import {
   conditionCtxDe,
   type Cotisation,
 } from './bourseFlow';
-import { estLeBienDeLHomme, receveurDuLot, refusDEquiperLHomme, refusDePrendreALHomme, sansRaison, tientSaBourse, type LotAPrendre } from './lieutenants';
+import { estLeBienDeLHomme, receveurDuLot, refusDEquiperLHomme, refusDePrendreALHomme, sansRaison, tientSaBourse } from './lieutenants';
 import { changerLeCoffre, direLeCoffre, refusDeTirerDuCoffre } from './coffre';
 import { piloteIAAgit } from './netOwnership';
 import { dayIndex, MINUTES_PER_DAY } from '../engine/clock';
@@ -243,7 +243,17 @@ import {
   type RaisonDuRefus,
   type SourceDuFait,
 } from '../engine/journal';
-import { offreDuMarchand, prixAuCoffre, qualitesDeLOffre, sousLOffre, type OffreDuMarchand, type PrixAuCoffre } from './offreDuMarchand';
+import {
+  lotDeLAchat,
+  offreDuMarchand,
+  prixAuCoffre,
+  qualitesDeLOffre,
+  sousLOffre,
+  venduNonIdentifie,
+  type OffreDuMarchand,
+  type PrixAuCoffre,
+} from './offreDuMarchand';
+import { raretesTirees, rayonDeLEtal } from './raretesDeLEtal';
 import { acquitterLeJugement, jugerLeDressage } from './dressageAuMarche';
 import { entrepris } from './gardesDuTest';
 
@@ -320,10 +330,6 @@ export interface PrixPaye { facteur: number; taille?: SizeCategory }
  *  et au Domaine de qui le reçoit à la remise (`objetDuDestinataire`), ou une unité. */
 export type LigneDeRepartition = { uid: IdDeLigneDeRepartition; heroId: IdDeHeros } & ({ item: ItemInstance; prix: PrixPaye } | { unit: UniteVendue });
 
-/** Le lot que juge la remise de l'achat `d` (`refusDEquiperLHomme`) sous l'offre `offre` : la réserve de la bande l'a payé, ou non. MyEdO/game#5215 */
-export const lotDeLAchat = ({ item }: { item: ItemInstance }, offre: OffreDuMarchand | undefined): LotAPrendre =>
-  [{ kind: item.kind, ...(item.trappingId !== undefined && prixAuCoffre(item.trappingId, offre) ? { duCoffre: true as const } : {}) }];
-
 /** Le nom d'une ligne de la répartition : son objet, ou l'unité de son catalogue. */
 export const libelleDeLaRepartition = (d: LigneDeRepartition, cat: Catalogue = catalogueDuProcessus()): string => ('item' in d ? d.item.label : garanti(catalogEntryOf(cleDeLUnite(d.unit), cat), d.unit.id, 'unité répartie').label);
 
@@ -357,10 +363,6 @@ const prixListeDuBien = (t: TrappingData, spec: string | undefined, cat: Catalog
 
 /** La fiche d'objet de l'article `cle` (`IdDArticle`), `undefined` pour une unité. */
 export const ficheDeLArticle = (cle: IdDArticle, cat: Catalogue): TrappingData | undefined => entreeDe('trappings', parseRefKey(cle).id, cat);
-
-/** L'article `cle` se vend-il « magique, non identifié » sous l'offre `offre`. ADE II 21 l.43-52 */
-export const venduNonIdentifie = (cle: IdDArticle, offre: OffreDuMarchand | undefined): boolean =>
-  !!offre?.tarifs?.some((x) => x.objet.id === parseRefKey(cle).id && x.nonIdentifie);
 
 /** L'objet que fait naître l'achat de l'article `cle` (`IdDArticle`) : son objet du catalogue à sa spécialisation, au prix
  *  qu'elle lui fixe (`itemFromTrappingRef`). CRB 097 l.15-17 */
@@ -715,16 +717,6 @@ export function refusDuCommanditaire(s: Pick<Jeu, 'pendingOrders'>, m: MerchantS
   return due || m.cart.some((c) => c.commande && c.pour?.includes(h.id)) ? { motif: 'commandeDejaPassee', qui: nomDe(h) } : null;
 }
 
-/** Le rayon et les exclusions de l'étal de l'entité `ent`, d'archétype `arch` : ses raretés ne s'y vendent qu'à leur tirage. */
-const rayonDeLEtal = (ent: SceneEntity | undefined, arch: MerchantArchetypeDef) => ({
-  rayon: ent?.merchant?.rayon ?? arch.rayon,
-  exclus: [...(ent?.merchant?.exclus ?? arch.exclus ?? []), ...(arch.raretes ?? []).flatMap((r) => r.parmi)],
-});
-
-/** L'article `id` est-il une des raretés que tire l'étal `m`. MyEdO/game#5215 */
-export const estUneRarete = (m: Pick<MerchantState, 'archetype'>, id: IdDArticle, cat: Catalogue): boolean =>
-  !!entreeDe('merchants', m.archetype, cat)?.raretes?.some((r) => r.parmi.some((x) => x === parseRefKey(id).id));
-
 /** Ce que vend l'étal `m`, à son rayon et à ses exclusions (`vendLeTrapping`). */
 export function vendALEtal(m: MerchantState, { ent }: Pick<ContexteDAchat, 'ent'>, cat: Catalogue): (t: TrappingData) => boolean {
   const arch = garanti(entreeDe('merchants', m.archetype, cat), m.archetype, 'archétype du marchand');
@@ -889,20 +881,6 @@ export interface ReassortATirer extends Pick<MerchantState, 'entityId' | 'compag
  *  période. */
 const graineDuReassort = ({ entityId, now, restockPeriod, gossipDay }: ReassortATirer): string =>
   `${entityId}:${restockPeriod === 0 ? now : Math.floor(now / restockPeriod)}:${gossipDay ? 'g' : ''}`;
-
-/** Les raretés qu'expose un réassort de l'archétype `arch`, `enPlus` de plus à chaque tirage : des objets distincts, chacun à une seule de ses
- *  spécialisations. MyEdO/game#5215 */
-function raretesTirees({ raretes = [] }: MerchantArchetypeDef, enPlus: number, tirer: TirerAuLot, cat: Catalogue): IdDArticle[] {
-  return raretes.flatMap(({ count, parmi }, n) => {
-    const un = <T,>(liste: readonly T[], de: string): number => (liste.length === 1 ? 0 : tirer({ id: `rarete-${n}-${de}`, label: t('mf.de.rarete'), spec: { n: 1, sides: liste.length }, auMJ: true }) - 1);
-    const restantes = [...parmi];
-    return Array.from({ length: Math.min(count + enPlus, parmi.length) }, (_, rang) => {
-      const [id] = restantes.splice(un(restantes, `${rang}`), 1);
-      const cles = clesDeLObjet(garanti(entreeDe('trappings', id, cat), id, 'rareté du rayon'), cat);
-      return cles[un(cles, `${rang}-sorte`)];
-    });
-  });
-}
 
 /** Le stock frais du réassort `r`, ses dés à `tirer`, que seul le MJ lit, avec le bonus de Disponibilité du groupe (Carrière
  *  cohérente, journée de recherche). PUR. LDB 59 l.15-50 */

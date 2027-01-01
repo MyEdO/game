@@ -80,6 +80,8 @@ export interface AppelsDeLaPartie {
   avant: MarquesParPorteur;
   /** Les Tests jetés que le groupe ne voit pas, dans l'ordre des jets : à l'ouverture, ceux que l'état initial masque. */
   retenus: TestJete[];
+  /** Les jetons que le dernier appel a rendus (`laisserLesJetons`). */
+  rendus: Evenement[];
 }
 
 /** Les entrées de `courant` ajoutées depuis `vu` : le plus long suffixe de `vu` qui ouvre `courant`, comparé
@@ -126,7 +128,7 @@ export function ouvrirLesAppels(etatInitial: EtatDeJeu, entrees: Parameters<type
   const { get } = proprietaire;
   const a: AppelsDeLaPartie = {
     proprietaire, tampon, lignes, ouverte: true, vuAuCombat: [...(etatInitial.battle?.log ?? [])], dernierRecu: null, avant: new Map(),
-    retenus: testsJetesMasques(get()),
+    retenus: testsJetesMasques(get()), rendus: [],
   };
   proprietaire.abonner(() => capter(a));
   proprietaire.ecouterBranche(() => {
@@ -169,7 +171,7 @@ export function fermer(a: AppelsDeLaPartie): void {
   a.ouverte = false;
   a.proprietaire.fermer();
   a.tampon.length = 0;
-  a.retenus = [];
+  a.retenus = a.rendus = [];
   a.lignes.length = 0;
 }
 
@@ -219,7 +221,16 @@ function acheverLAppel({ proprietaire: { get, set } }: AppelsDeLaPartie): void {
   if (autorite) quitterLesBateauxPerdus(get, set);
 }
 
-/** Un appel qui lève ne retire que les événements et les lignes venus après son entrée. */
+const jetonsDe = (evenements: readonly Evenement[]): Evenement[] => evenements.filter((e) => e.type === 'programme');
+
+/** Remet au prochain appel les jetons que le dernier a rendus, et que son appelant ne joue pas : un jeton que nul ne reprend
+ *  tient l'automate arrêté (`planifierLeTickAuto`). */
+export function laisserLesJetons(a: AppelsDeLaPartie): void {
+  ouvertePour(a, 'laisserLesJetons');
+  a.tampon.unshift(...a.rendus.splice(0));
+}
+
+/** Un appel qui lève ne retire que les événements et les lignes venus après son entrée, sauf ses jetons, que rend le suivant. */
 export function appeler(a: AppelsDeLaPartie, geste: string, jouer: () => IssueDeLAppel): ResultatDeLAppel {
   const { proprietaire, tampon, lignes } = a;
   brancheePour(a, geste);
@@ -231,10 +242,11 @@ export function appeler(a: AppelsDeLaPartie, geste: string, jouer: () => IssueDe
     const issue = jouer();
     if (!englobant) acheverLAppel(a);
     capter(a);
+    a.rendus = jetonsDe(tampon);
     return { issue, evenements: [...vusParLeGroupe(a, tampon.splice(0)), ...marquesGagnees(a)], journal: lignes.splice(0) };
   } catch (erreur) {
     capter(a);
-    tampon.splice(emisAvant);
+    tampon.push(...jetonsDe(tampon.splice(emisAvant)));
     lignes.splice(ecritesAvant);
     throw erreur;
   } finally {

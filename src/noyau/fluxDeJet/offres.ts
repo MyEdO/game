@@ -27,6 +27,7 @@ import {
   jetARelancer,
   jetAVenir,
   jetDUnTiers,
+  jetSansSiege,
   jetDuDe,
   jetPose,
   lireLeDe,
@@ -214,7 +215,8 @@ export const fermeturesDuSlot = <P extends PendingBase, Slot extends PendingBase
   const vue = actorInfluenceView(actor, actor ? { fortune: chanceDisponible(actor, acteursEnJeu(s)) } : undefined, jetARelancer(spec, s, slot, actor, p), cat);
   const tiers = relanceDuTiers(spec, s, get as Get, p, slot);
   const duTiers = jetDUnTiers(spec, s, slot, p);
-  const parActeur = (f: (a: Combatant) => FermetureDuJet | null): FermetureDuJet | null => (duTiers ? 'rangeeTemoin' : actor ? f(actor) : 'sansActeur');
+  const sansSiege = jetSansSiege(spec, s, slot, p);
+  const parActeur = (f: (a: Combatant) => FermetureDuJet | null): FermetureDuJet | null => (sansSiege ? 'rangeeTemoin' : actor ? f(actor) : 'sansActeur');
   const voie = voieDInversion(spec, s, get, p, slot);
   // Le jet figé ferme ce qui le change, et son annulation, quand le flux les offre (`jetFige`).
   const fige = (f: FermetureDuJet | null): FermetureDuJet | null => (f !== 'nonOffert' && spec.jetFige?.(p) ? 'jetFige' : f);

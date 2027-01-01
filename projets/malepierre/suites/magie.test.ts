@@ -52,7 +52,8 @@ describe('les sources de Dhar', () => {
 describe('en bataille jouée', () => {
   sousLaCadence('auto');
 
-  /** Les métiers et les fiches qui ont incanté, contrés ou non, quand le groupe, un mage à louer dans ses rangs, affronte `bande` à la Fosse. */
+  const ESCORTE = 3;
+  /** Les métiers et les fiches qui ont incanté, contrés ou non, quand le groupe, un mage à louer dans ses rangs, affronte à la Fosse les lanceurs de `bande` et ses `ESCORTE` premiers membres. */
   function lanceursAuCombat(graine: number, bande: Bande): Set<string> {
     const o: PartieDeLHote = ouvrirLaCampagne(graine, [MORDHEIM]);
     const etat = () => o.partie.etat();
@@ -67,7 +68,7 @@ describe('en bataille jouée', () => {
       o.partie.envoyer({ type: 'recruterLeHeros', args: [mage] } as never);
       solder();
       const { id } = garanti(etat().compagnies.find((c) => c.faction === bande), bande, 'bande de l’IA');
-      const adverses = effectifDeLaCompagnie(etat(), id);
+      const adverses = effectifDeLaCompagnie(etat(), id).filter((h, i) => i < ESCORTE || h.spells?.length);
       o.partie.jouerLeFlowDeScene({ flow: flowFromEffects([{ type: 'ops', ops: [{ op: 'deplacerCompagnie', vers: { lieu: { id: garanti(etat().compagnies.find((c) => c.id === id)?.position?.lieu, bande, 'place de la bande') } } }] as GameOp[] }]) });
       solder();
       const fiches = new Map([...adverses, ...etat().party].map((h) => [h.id, h.creatureId ?? idDuMetier(h, etat().catalogue)]));

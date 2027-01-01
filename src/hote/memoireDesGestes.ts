@@ -23,7 +23,7 @@ import type { EntreesDeLEntete } from './partie';
 const MEMBRES = {
   reprojeterLEquipement: 'geste', tirerUnBrouillon: 'geste', leverLeBrouillon: 'geste', leverLeTirage: 'geste', leverUneRecrue: 'geste', leverLeDeDuPlan: 'geste',
   reprendreLaCadence: 'geste', envoyer: 'geste', lancer: 'geste', entrer: 'geste', poserLeGroupe: 'geste', jouerLArrivee: 'geste', jouerLeFlowDeScene: 'geste', installerLeReserviste: 'geste',
-  transfererLeReservisteSurPlace: 'geste', renvoyerLesHeros: 'geste', remettreLesDotations: 'geste', rappelerLesPretes: 'geste', rendreLaRencontre: 'geste', reprendre: 'geste', relever: 'geste',
+  transfererLeReservisteSurPlace: 'geste', renvoyerLesHeros: 'geste', remettreLesDotations: 'geste', rappelerLesPretes: 'geste', rendreLaRencontre: 'geste', reprendre: 'geste', laisserLesJetons: 'geste', relever: 'geste',
   recevoir: 'depart', recomposer: 'depart', envoyerLaBande: 'depart', rendreLaBande: 'depart',
   etat: null, abonner: null, suspendre: null, fermer: null,
 } as const satisfies Record<keyof Partie, 'geste' | 'depart' | null>;

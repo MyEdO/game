@@ -5,7 +5,7 @@
  */
 import { type PlayerText } from '../../i18n/playerText';
 import type { z } from 'zod';
-import { fabriqueLocale, idDuGenre, type FabriqueDId, type FabriqueDuRoster } from '../../engine/fabriqueDId';
+import { fabriqueLocale, idDuGenre, type FabriqueDId, type GenreDId, type FabriqueDuRoster } from '../../engine/fabriqueDId';
 import { GENRE_DU_HEROS, idDuPretire, type IdDeHerosDuRoster } from '../../lib/idDeHerosDuRoster';
 import { catalogueDu } from '../../engine/catalogueDu';
 import type { Combatant } from '../../engine/types';
@@ -35,6 +35,7 @@ import { contratDe, francTireur, mutationsDuPlan } from '../../engine/gages';
 import { hashSeed } from '../../engine/dice';
 import { rangerSonVrac } from '../../engine/items/reception';
 import { panoplierChaqueArme } from '../../engine/items/armesDuPorteur';
+import { poserLesSetsPermis } from '../../engine/magic';
 import { attacherLaMutation } from '../../engine/items/usure';
 import { mutationById } from '../../data/schemas/catalogue/mutations';
 import { nomDe } from '../../engine/nom';
@@ -179,10 +180,11 @@ function lePlusLibre<T>(essais: readonly T[], portes: ReadonlySet<string>, nomme
 
 /** Le brouillon `d` de la graine `graine`, son nom retiré à sa banque (`CreatorDraft.jetsDuNom`) si l'un des héros `places` le porte déjà. PUR. MyEdO/game#7875 */
 export function sousUnNomLibre(d: CreatorDraft, graine: number, places: readonly Combatant[], cat: Catalogue): CreatorDraft {
-  const portes = new Set<string>(places.map((h) => nomDe(h))), race = d.jetsDuNom?.race, banque = race && portes.has(d.label) ? banqueDeNoms(race, d.apparence.sex, cat) : null;
+  const nom = (e: CreatorDraft) => e.label;
+  const portes = new Set<string>(places.map((h) => nomDe(h))), race = d.jetsDuNom?.race, banque = race && portes.has(nom(d)) ? banqueDeNoms(race, d.apparence.sex, cat) : null;
   if (!race || !banque) return d;
   const essais = Array.from({ length: NOMS_ESSAYES }, (_, k) => avecLesRangsDuNom(d, race, banque.reservoirs.map((r, i) => 1 + (hashSeed(`nom/${graine}/${k}/${i}`) % r.length)), cat));
-  return lePlusLibre(essais, portes, (e) => e.label) ?? d;
+  return lePlusLibre(essais, portes, nom) ?? d;
 }
 
 /** La personne `id` qu'engage la fiche `f`, aux dés de `des`, sous son nom et son sexe, sans l'argent que tire sa Richesse
@@ -305,7 +307,8 @@ export function herosDeLEngagement(h: HerosABatir, idNeuf: FabriqueDId, cat: Cat
       ...(edition === '5e' ? { progression: edition } : {}),
     };
   }
-  return herosDuBrouillon(h, idNeuf, desDuPlanDe(h.brouillon).des, cat);
+  const { id, ...engagement } = h;
+  return auxIdsDe(essaiDe(engagement, cat), id, idNeuf);
 }
 
 /** Le héros que bâtirait l'engagement `h` s'il entrait aussitôt dans la partie `s`, aux ids de `idNeuf`, absente : celle d'un
@@ -337,7 +340,7 @@ function herosDuBrouillon(h: EngagementDuBrouillon, idNeuf: FabriqueDId, des: So
   hero = h.budget ? porterParLeBudget(hero, h.budget, idNeuf, duPorteur, cat) : porterAuNiveau(hero, h.niveau ?? 1, idNeuf, duPorteur, cat);
   hero = structuredClone(hero);
   rangerSonVrac(hero, cat);
-  panoplierChaqueArme(hero, cat);
+  poserLesSetsPermis(hero, panoplierChaqueArme, cat);
   if (h.brouillon.pnj) hero = pnjDeLEngagement(hero, h.brouillon.pnj);
   if (h.tirages) hero = { ...hero, tirages: h.tirages };
   return h.idDeRoster ? { ...hero, idDeRoster: h.idDeRoster } : hero;
@@ -353,16 +356,30 @@ function pnjDeLEngagement(hero: Combatant, pnj: NonNullable<CreatorDraft['pnj']>
 /** La source des dés du plan de carrière du brouillon `d` (`desDuPlan`). */
 const desDuPlanDe = (d: CreatorDraft) => sourceAuxFaces(new Map(Object.entries(d.desDuPlan?.faces ?? {})));
 
-/** L'essai du héros de `h` sous `cat`, retenu par engagement : le héros, aux ids d'une fabrique jetable (#2907),
- *  et les jets de son plan de carrière. */
+/** L'essai du héros de `h` sous `cat`, retenu par plan levé (`CreatorDraft.desDuPlan`), à défaut par engagement, tant que rien d'autre que
+ *  les dés de sa bourse n'y change : le héros, aux ids d'une fabrique jetable (#2907), et les jets de son plan de carrière. */
 function essaiDe(h: EngagementDuBrouillon, cat: Catalogue): EssaiDuHeros {
-  return essaiRetenu(h, [cat], () => {
-    const { des, jets } = desDuPlanDe(h.brouillon);
-    return { heros: herosDuBrouillon(h, fabriqueLocale('essai'), des, cat), jets: jets() };
+  const { brouillon: { facesDeLaBourse: _bourse, ...brouillon }, ...engagement } = h;
+  return essaiRetenu(brouillon.desDuPlan ?? h, [cat, ...Object.entries(brouillon).flat(), ...Object.entries(engagement).flat()], () => {
+    const { des, jets } = desDuPlanDe(h.brouillon), forges = new Map<string, GenreDId>(), jetable = fabriqueLocale('essai');
+    const heros = herosDuBrouillon(h, (genre) => { const id = jetable(genre); forges.set(id, genre); return id; }, des, cat);
+    return { heros, forges, jets: jets() };
   });
 }
-interface EssaiDuHeros { heros: Combatant; jets: (JetDeSource & { tombe: boolean })[] }
-const essaiRetenu = memoParIdentiteEtDeps<EngagementDuBrouillon, EssaiDuHeros>();
+/** `forges` : les ids jetables de l'essai, dans leur ordre. */
+interface EssaiDuHeros { heros: Combatant; forges: ReadonlyMap<string, GenreDId>; jets: (JetDeSource & { tombe: boolean })[] }
+
+/** Le héros de l'essai, sous l'id `id`, absent : un id neuf, et aux ids que forge `idNeuf` à la place des siens, dans leur ordre. PUR. */
+function auxIdsDe({ heros, forges }: EssaiDuHeros, id: string | undefined, idNeuf: FabriqueDId): Combatant {
+  const neufs = new Map([...forges].map(([jetable, genre]) => [jetable, jetable === heros.id && id !== undefined ? id : idNeuf(genre)]));
+  const copie = <T>(x: T): T => {
+    if (typeof x === 'string') return (neufs.get(x) ?? x) as T;
+    if (Array.isArray(x)) return x.map(copie) as T;
+    return typeof x === 'object' && x !== null ? Object.fromEntries(Object.entries(x).map(([cle, v]) => [neufs.get(cle) ?? cle, copie(v)])) as T : x;
+  };
+  return copie(heros);
+}
+const essaiRetenu = memoParIdentiteEtDeps<object, EssaiDuHeros>();
 
 /** Les jets que le plan de carrière demande pour porter le héros de `h` au niveau ou par le budget de son engagement, et
  *  que son brouillon n'a pas (`essaiDe`). #7589 */

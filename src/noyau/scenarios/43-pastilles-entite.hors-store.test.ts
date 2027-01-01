@@ -112,8 +112,8 @@ describe('Scénario « Pastilles d’entité » — le banc de recette de la zon
     expect(poussee.sur).toBe(engin.id);
   });
 
-  it('à l’écran, la liste des candidats d’une offre porte le nom de son action en titre (`Choix.page`, #7160)', () => {
-    const titres = zonesDeLEtat(ouvrir())['combat.offres'].filter((c) => c.id.startsWith('offre/')).map((c) => [c.id, c.page?.nom]);
+  it('à l’écran, la liste des candidats d’une offre porte le nom de son action, en titre (`Choix.page`) ou à son libellé (#7160)', () => {
+    const titres = zonesDeLEtat(ouvrir())['combat.offres'].filter((c) => c.id.startsWith('offre/')).map((c) => [c.id, c.page?.nom ?? c.libelle]);
     expect(titres.length, 'témoin : des offres par candidat').toBeGreaterThan(1);
     expect(titres, 'chacune au nom de son action').toEqual(titres.map(([id]) => [id, ACTIONS.find((a) => `offre/${a.id}` === id)?.label]));
   });

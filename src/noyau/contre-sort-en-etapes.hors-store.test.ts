@@ -742,6 +742,18 @@ describe('#6586 — lanceur conduit par l’IA : la chaîne passe par le pilote 
     expect(g().battle!.order[g().battle!.turn], 'la main passe au combattant suivant').toBe('berta');
   });
 
+  it('le jet de l’IA se montre en solo sans que ses dépenses s’offrent au joueur (LDB 17 l.23)', () => {
+    tourDe([pose(lanceur('e1', 'ennemis', 50, 20), 'lanceur', { fortune: 2 }), pose(lanceur('cible', 'groupe', 20, 0), 'cible'), pose(lanceur('h', 'groupe', 20, 0), 'h')]);
+    seedBattleRng(4);
+    lancerLeSort('e1', 'cible');
+    const { id } = courante();
+    const jete = incantationEnCours(g())!.result;
+    const { relancer, ajouterUnDR, pactiser } = fermeturesDuFlux(g(), 'cascade', id);
+    expect([relancer, ajouterUnDR, pactiser]).toEqual(['rangeeTemoin', 'rangeeTemoin', 'rangeeTemoin']);
+    g().jetRelancer('cascade', id);
+    expect([incantationEnCours(g())!.result, combattant('e1').fortune]).toEqual([jete, 2]);
+  });
+
   it('a — lanceur héros conduit par l’IA, candidat tenu par le siège MJ : sa déclaration et sa rangée attendent, l’hôte qui reprend se joue d’office', () => {
     tourDe([pose(lanceur('lanceur', 'groupe', 50, 20), 'lanceur', { aiControlled: true }), pose(lanceur('e1', 'ennemis', 60, 60), 'e1'), pose(lanceur('cible', 'ennemis', 20, 0), 'cible')]);
     banc.setState({ net: { ...g().net, gmSeat: 0 } });

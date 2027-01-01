@@ -67,6 +67,8 @@ const GARDES: Readonly<Record<string, string>> = {
 
 type Donnees = SaveGame['data'];
 type Compagnie = Donnees['compagnies'][number];
+/** Les membres que chaque bande mène au monde d'un cas qui ne dit rien de son effectif, son chef le premier. */
+const EFFECTIF = 5;
 
 let base: SaveGame;
 let bande: Compagnie['id'];
@@ -81,13 +83,13 @@ const rouvrir = (save: SaveGame): PartieDeLHote => {
 };
 /** Le tenant `faction` d'un lieu, `null` : personne. */
 const tenu = (faction: string | null) => faction && { faction: { id: faction } };
-/** La campagne `depuis` (neuve sans argument) où restent les seules compagnies `gardees` de l'IA, chacune à son lieu, et les seuls tenants
+/** La campagne `depuis` (neuve sans argument) où restent les seules compagnies `gardees` de l'IA, chacune à son lieu, la bande à ses `effectif` premiers membres, et les seuls tenants
  *  `tenants`, sans aucune fin hors `avecSesFins`, les membres de la faction `aguerrie` à +40 où ils frappent, son tour commencé à la minute `debut` et tiré à la graine `graine`. */
-function monde(gardees: Readonly<Record<string, string>>, tenants: Readonly<Record<string, string>> = {}, { depuis = base, debut = depuis.data.gameTime as number, graine = depuis.data.tourDeCampagne!.graine, avecSesFins = false, aguerrie }: { aguerrie?: string; depuis?: SaveGame; debut?: number; graine?: number; avecSesFins?: boolean } = {}): PartieDeLHote {
+function monde(gardees: Readonly<Record<string, string>>, tenants: Readonly<Record<string, string>> = {}, { depuis = base, debut = depuis.data.gameTime as number, graine = depuis.data.tourDeCampagne!.graine, avecSesFins = false, aguerrie, effectif = EFFECTIF }: { effectif?: number; aguerrie?: string; depuis?: SaveGame; debut?: number; graine?: number; avecSesFins?: boolean } = {}): PartieDeLHote {
   const save = structuredClone(depuis);
   const d = save.data as unknown as Record<string, unknown> & Pick<Donnees, 'compagnies' | 'compagnieDuGroupe' | 'worldMap' | 'tourDeCampagne'> & { campaignDoc: { narratif: { clotures: unknown[] } } };
   d.compagnies = d.compagnies.filter((c) => c.id === d.compagnieDuGroupe || c.candidats || (c.faction !== undefined && c.faction in gardees))
-    .map((c) => (c.id === d.compagnieDuGroupe || c.candidats ? c : { ...c, position: { lieu: gardees[c.faction!] } } as Compagnie));
+    .map((c) => (c.id === d.compagnieDuGroupe || c.candidats ? c : { ...c, position: { lieu: gardees[c.faction!] } as Compagnie['position'], reserve: IDS_DES_BANDES.some((f) => f === c.faction) ? c.reserve.slice(0, effectif) : c.reserve }));
   for (const { heros: { characteristics } } of d.compagnies.flatMap((c) => (c.faction === aguerrie ? c.reserve : []))) {
     for (const k of ['capacite-de-combat', 'capacite-de-tir', 'force', 'agilite', 'initiative'] as const) characteristics[k] += 40;
   }
@@ -166,7 +168,7 @@ describe('la campagne de Mordheim (MyEdO/game#5215)', () => {
   }, 240_000);
 
   it('une menace battue n’a plus un vivant : elle quitte la partie, son quartier au vainqueur, le trésor de son chef au chef qui l’a battue', () => {
-    const o = monde({ 'culte-des-possedes': 'marche', 'gladiateurs-mutes': 'marche' }, { marche: 'gladiateurs-mutes' }, { graine: 2, aguerrie: 'culte-des-possedes' });
+    const o = monde({ 'culte-des-possedes': 'marche', 'gladiateurs-mutes': 'marche' }, { marche: 'gladiateurs-mutes' }, { graine: 2, aguerrie: 'culte-des-possedes', effectif: Infinity });
     const porteurs = (id: string) => compagnie(o, id).reserve.flatMap(({ heros }) => heros.items!.filter((i) => i.trappingId === 'massue-brise-tibias').map((i) => [heros.label, heros.loadouts?.some((x) => x.main === i.uid)]));
     expect(porteurs('gladiateurs-mutes')).toEqual([['Cornes-Noires', true]]);
     const [chef] = compagnie(o, 'culte-des-possedes').reserve;
@@ -232,7 +234,7 @@ describe('la campagne de Mordheim (MyEdO/game#5215)', () => {
   it('qui bat une bande emporte le dixième de sa réserve, puis la moitié du reste avec son repaire', () => {
     const riche = structuredClone(base), [volee, voleur]: string[] = ['morts-vivants', 'culte-des-possedes'];
     riche.data.compagnies = riche.data.compagnies.map((c) => (c.faction === volee ? { ...c, camp: 'temple-de-morr', coffre: { 'malepierre-brute': 1000 } } : c)) as Compagnie[];
-    const o = monde({ [volee]: 'pont', [voleur]: 'quais' }, { 'temple-de-morr': voleur }, { depuis: riche, aguerrie: voleur });
+    const o = monde({ [volee]: 'pont', [voleur]: 'quais' }, { 'temple-de-morr': voleur }, { depuis: riche, aguerrie: voleur, effectif: Infinity });
     jouer(o);
     expect(faits(o, 'rencontre').map((f) => 'lieu' in f && f.lieu.id), 'prémisse : l’une reprend son repaire à l’autre, qui le défend').toEqual(['temple-de-morr']);
     expect(faits(o, 'coffre').filter((f) => f.pilleur).map((f) => [f.compagnie.id, f.pilleur!.id, Math.round(f.n / 50)])).toEqual([-2, -9].map((n) => [compagnie(o, volee).id, compagnie(o, voleur).id, n]));
@@ -286,7 +288,7 @@ describe('la campagne de Mordheim (MyEdO/game#5215)', () => {
 
   it('une semaine sans bataille vaut les mêmes PX à chacun d’une bande rivale, la moitié à ses hommes de main, rien aux bêtes et aux morts sans carrière ', () => {
     const DEUX = ['clan-eshin', 'morts-vivants'];
-    const o = monde({ 'clan-eshin': 'bourg', 'morts-vivants': 'havre' });
+    const o = monde({ 'clan-eshin': 'bourg', 'morts-vivants': 'havre' }, {}, { effectif: Infinity });
     const membres = (f: string) => effectifDeLaCompagnie(o.partie.etat(), compagnie(o, f).id);
     const avant = new Map(DEUX.flatMap(membres).map((h) => [h.id, h.xpGagnes ?? 0] as const));
     jouer(o);

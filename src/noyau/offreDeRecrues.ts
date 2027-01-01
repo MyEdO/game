@@ -6,6 +6,7 @@ import type { RaisonDuRefus } from '../engine/journal';
 import { catalogueDu } from '../engine/catalogueDu';
 import { detachMutation } from '../engine/corruption';
 import { mutationsDuPlan } from '../engine/gages';
+import { recomputeLoadout } from '../engine/items/armesDuPorteur';
 import { attacherLaMutation, rapprocherDesMutations } from '../engine/items/usure';
 import { mutationById } from '../data/schemas/catalogue/mutations';
 import { garanti } from '../lib/garanti';
@@ -150,19 +151,33 @@ function completerLOffre(get: Get, set: Poser): void {
   }
 }
 
-/** Un homme prêté au groupe avant sa campagne : la recrue de son profil, et l'engagement qui l'a levé, `null` s'il est mort. MyEdO/game#5215 */
-export interface HommePrete { recrue: RecrueDuProfil<Livre>; engagement: HerosEngage | null }
+/** Un homme prêté au groupe avant sa campagne : la recrue de son profil, l'engagement qui l'a levé et ce qu'il y a appris (`acquisDe`), `null` s'il est mort. MyEdO/game#5215 */
+export interface HommePrete { recrue: RecrueDuProfil<Livre>; engagement: HerosEngage | null; acquis: AcquisDuPrete | null }
+
+/** Ce que `h` a appris, ses Points d'Expérience et ce qu'il en a fait, reposé. LDB 07 l.118 ; CRB 045 l.25 */
+export const acquisDe = ({ career, careerLevel, careerHistory, casesDeCarriere, characteristics, charAdvances, skills, talents, spells, movement, wounds, xp, xpGagnes }: Combatant) =>
+  structuredClone({ career, careerLevel, careerHistory, casesDeCarriere, characteristics, charAdvances, skills, talents, spells, movement, wounds: { ...wounds, current: wounds.max }, xp, xpGagnes });
+type AcquisDuPrete = ReturnType<typeof acquisDe>;
 
 /** Parmi les candidats présentés au groupe à son lieu (`offrirDesRecrues`), rend à chacun des `pretes` la place de la recrue de son profil : le
- *  vivant s'y présente, dans une liste close à la place de l'inconnu, sans prime à payer (`OptionsDeRecrutement.aServi`), le mort n'y laisse personne ; rien sans candidats. MyEdO/game#5215 */
+ *  vivant s'y présente, dans une liste close à la place de l'inconnu, sans prime à payer (`OptionsDeRecrutement.aServi`), avec ce qu'il a appris, le mort n'y laisse personne ; rien sans candidats. MyEdO/game#5215 */
 export function rappelerLesPretes(get: Get, set: Poser, pretes: readonly HommePrete[]): void {
   const lieu = positionDuGroupe(get())?.lieu;
   const candidats = get().compagnies.find((c) => c.candidats && lieu !== undefined && c.position?.lieu === lieu);
   if (!candidats) return;
-  for (const { recrue, engagement } of pretes) {
+  for (const { recrue, engagement, acquis } of pretes) {
     const inconnu = candidats.offre === undefined && vivantsDe(get(), candidats.id).find((h) => !h.gages && !recruesManquantes({ recrues: [recrue] }, [h], get().catalogue).length);
     if (inconnu) laisserPartirLeHeros(get, set, inconnu.id);
-    if (engagement) jouerPourLIA(get, WORLD_STEP_OWNER, (actions) => actions.recruterLeHeros(engagement, candidats.id, { aServi: true }));
+    if (!engagement) continue;
+    const presents = new Set(vivantsDe(get(), candidats.id).map((h) => h.id));
+    jouerPourLIA(get, WORLD_STEP_OWNER, (actions) => actions.recruterLeHeros(engagement, candidats.id, { aServi: true }));
+    const revenu = vivantsDe(get(), candidats.id).find((h) => !presents.has(h.id));
+    if (!revenu) continue;
+    set((s) => ecrireActeur(s, [revenu.id], (h) => {
+      const aguerri = { ...structuredClone(h), ...structuredClone(acquis) };
+      recomputeLoadout(aguerri, get().catalogue);
+      return aguerri;
+    }));
   }
 }
 

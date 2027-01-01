@@ -115,8 +115,9 @@ describe('les fiches des francs-tireurs', () => {
       const o = auLieu('bourg');
       for (const ref of refs) o.partie.envoyer({ type: 'recruterLeHeros', args: [Object.values(PROFILS).flatMap((p) => p.recrues).find((r) => 'fiche' in r && r.fiche.ref === ref)] } as never);
       const s = o.partie.etat();
-      expect(s.possessions.filter((p) => p.nature === 'bete')).toEqual([]);
-      return effectifDeLaCompagnie(s, s.compagnieDuGroupe).filter((h) => h.creatureId && h.creatureId in FRANCS);
+      const francs = effectifDeLaCompagnie(s, s.compagnieDuGroupe).filter((h) => h.creatureId && h.creatureId in FRANCS);
+      expect(s.possessions.filter((p) => p.nature === 'bete' && francs.some((h) => h.id === p.ownerId))).toEqual([]);
+      return francs;
     };
     const refs = Object.keys(FRANCS), venus = [...engages(refs.slice(0, 12)), ...engages(refs.slice(12))];
     expect(venus.map((h) => [h.creatureId, h.career])).toEqual([

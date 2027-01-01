@@ -4,15 +4,16 @@
  */
 import {
   achatsEnVue, besoinsDeLaBande, bourseDeLaCompagnie, catalogueDu, compagnieParId, echoppesDuLieu, essaiDUnMembre, humanizeRefus, iconeDeLObjet, manqueASaBourse, membreParId, niveauxDeLaCarriere, nomDuMembre, objetDuCatalogue, planDe, planEnVue, pretAPasserDeNiveau, primeEnVue,
-  refusDeLaBoutique, refusDEquiperLHomme, tientSaBourse, toBrass, fromBrass, argentEnMots, bourseOf, type AchatsDuRang, type Catalogue, type Combatant, type Jeu, type Money, type VenteEnVue,
+  refusDeLaBoutique, refusDEquiperLHomme, tientSaBourse, toBrass, fromBrass, argentEnMots, bourseOf, type AchatsDuRang, type Catalogue, type Combatant, type Jeu, type Money, type EtapeEnVue, type VenteEnVue, refKey,
 } from '../noyau/index';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { t } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
+import { garanti } from '../lib/garanti';
 import { ecuDe } from './citeEnScene';
 import { aLaReserve, choix, enDetail, membre, type ChiffreDuMembre, type GesteAuComptoir, type PrisALaReserve } from './comptoirEnScene';
 import type { Blason, Jeu as JeuDeLHote } from './elements';
-import { achatsDuHeros, choseDeLEtape } from './fiche';
+import { achatsDuHeros, idDuTalent, type AchatsDuHeros } from './fiche';
 import type { Pastille } from './pastille';
 import type { MembreDeLaBande } from './enScene';
 import { NOM_DE_VERBE } from './verbes.generated';
@@ -54,8 +55,19 @@ const ACHAT = 'achat/';
 /** Les semaines passées au camp que demande un changement de rang. MyEdO/game#5215 */
 const SEMAINES_AU_CAMP = 1;
 
+/** L'id au volet de ce qu'achète l'étape `e` du plan : la Caractéristique, la Compétence, le Talent, le sort offert ou la carrière. MyEdO/game#5215 */
+function choseDeLEtape({ sorts }: Pick<AchatsDuHeros, 'sorts'>, e: EtapeEnVue): string {
+  switch (e.genre) {
+    case 'carac': return `carac/${e.id}`;
+    case 'competence': return `competence/${refKey(e.ref.id, e.ref.spec)}`;
+    case 'talent': return idDuTalent(e.ref);
+    case 'sort': return `sort/offert/${sorts.find((o) => o.sort === e.id)?.id ?? e.id}`;
+    case 'niveau': return 'carriere';
+  }
+}
+
 /** Le nom du rang `niveau` de `c`. */
-const nomDuRang = (c: Combatant, niveau: number, cat: Catalogue): string => niveauxDeLaCarriere(c, c.career ?? '', cat).find((n) => n.level === niveau && !n.alternatif)?.label ?? '';
+const nomDuRang = (c: Combatant, niveau: number, cat: Catalogue): string => garanti(niveauxDeLaCarriere(c, c.career ?? '', cat).find((n) => n.level === niveau && !n.alternatif), `${c.career}/${niveau}`, 'rang de sa carrière').label;
 
 /** Le membre `id` suit-il un plan de carrière, dans un jeu qui range ses bandes (`ReglageDuTour.lieutenants`). MyEdO/game#5215 */
 export const suitUnPlan = (s: Partie, id: string): boolean => { const c = s.reglageDuTour?.lieutenants ? membreParId(s, id) : null; return !!c && planDe(c, catalogueDu(s)) !== undefined; };

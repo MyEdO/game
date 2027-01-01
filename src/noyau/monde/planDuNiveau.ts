@@ -20,13 +20,13 @@ import type { FabriqueDId } from '../../engine/fabriqueDId';
 import { ensureDefaultLoadout, equipConflicts, objetDeSlot, panoplierChaqueArme, recomputeLoadout } from '../../engine/items/armesDuPorteur';
 import { isShieldItem } from '../../engine/items/arme';
 import { encombrementPorte, itemsEncumbrance, maxEncumbrance } from '../../engine/items/charge';
-import { gabaritDObjet } from '../../engine/items/gabarit';
+import { gabaritDObjet, type GabaritDObjet } from '../../engine/items/gabarit';
 import { add, subtract, type Money } from '../../engine/money';
 import { refKey } from '../../engine/careerSlots';
 import { modeleDe } from '../../engine/modeleDeProgression';
 import { degatsSubis, isRepairable } from '../../engine/repair';
 import { casterTalents, talentOuvre } from '../../engine/grimoire';
-import { leDieuReprouveLePort, priestCult } from '../../engine/magic';
+import { leDieuReprouveLePort, poserLesSetsPermis, priestCult } from '../../engine/magic';
 import { castingKindOf } from '../../engine/combatFeatures/dispatch';
 import { isPrayerFamily } from '../../engine/combatFeatures/types';
 import { cleDeLaListe, fluxDesSorts, sortsDuPnj } from '../../engine/sortsDuPnj';
@@ -49,6 +49,7 @@ import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
 import { t } from '../../i18n';
 import type { PlayerText } from '../../i18n/playerText';
 import { garanti } from '../../lib/garanti';
+import { memoParIdentite, memoParValeur } from '../../lib/memoParIdentite';
 import { prixDAchat } from '../merchantFlow';
 import { remettreEtPorter } from '../remiseDObjets';
 import { gesteDAchatDuSort, simulerAchatsDeProgression, type GesteDAchatDeProgression } from '../partyFlow';
@@ -347,13 +348,16 @@ export function equipementDuPlan(plan: PlanDeCarriere, jusquA = Infinity, cat: C
 /** Le niveau `n`, puis chaque niveau suivant où `plan` attend un objet de plus. MyEdO/game#7875 */
 export const niveauxAEquiper = (plan: PlanDeCarriere, n: number): number[] => [n, ...Object.keys(plan.equipement).map(Number).filter((x) => x > n).sort((a, b) => a - b)];
 
-/** L'équipement que `plan` attend au niveau `n` : ses objets jusqu'à `n` (`equipementDuPlan`), moins chacun qu'un objet
- *  plus tardif du plan jusqu'à `n` remplace (`equipConflicts`). MyEdO/game#5601 */
-function equipementAttendu(plan: PlanDeCarriere, n: number, cat: Catalogue): ObjetDuPlan[] {
+/** L'objet du plan d'id `id`, tel que le catalogue le donne, lu et jamais posé dans l'état. */
+const piecesDuPlan = memoParIdentite((cat: Catalogue) => memoParValeur((id: string): Readonly<GabaritDObjet> => garanti(gabaritDObjet(id, undefined, undefined, cat), id, 'objet du plan')));
+
+/** L'équipement qu'un plan attend au niveau donné : ses objets jusqu'à ce niveau (`equipementDuPlan`), moins chacun qu'un objet
+ *  plus tardif du plan jusque-là remplace (`equipConflicts`). MyEdO/game#5601 */
+const equipementAttendu = memoParIdentite((cat: Catalogue) => memoParIdentite((plan: PlanDeCarriere) => memoParValeur((n: number): readonly ObjetDuPlan[] => {
   const objets = equipementDuPlan(plan, n, cat);
-  const portes = objets.map((o, i) => ({ ...garanti(gabaritDObjet(o.ref.id, undefined, undefined, cat), o.ref.id, 'objet du plan'), uid: String(i), equipped: true }));
+  const portes = objets.map((o, i) => ({ ...piecesDuPlan(cat)(o.ref.id), uid: String(i), equipped: true }));
   return objets.filter((_, i) => !portes.slice(i + 1).some((tardif) => equipConflicts({ items: [portes[i]] }, tardif, cat).length));
-}
+})));
 
 /** La possession d'id `id` couvre-t-elle l'objet `ref` du plan : par `couvre`, ou, armure d'une pièce (`remplace`), par
  *  des PA au moins égaux à ceux de la plus petite bande de l'objet (`bandesDe`, l'objet lui-même s'il est une armure d'une pièce).
@@ -368,7 +372,7 @@ function couvreAuPlan(ref: ObjetDuPlan['ref'], id: string, cat: Catalogue): bool
 /** `c`, qui n'emporterait que ce qu'il porte et ses possessions `tient` de son plan, serait-il surchargé une fois mis l'armure ou le bouclier `ref`, celle
  *  qu'elle remplace (`equipConflicts`) ôtée ? LDB 61 l.5 ; CRB 085 l.38 ; MyEdO/game#5215 */
 function ploieraitSous(c: Combatant, tient: ReadonlySet<ItemInstance>, ref: ObjetDuPlan['ref'], cat: Catalogue): boolean {
-  const piece = { ...garanti(gabaritDObjet(ref.id, undefined, undefined, cat), ref.id, 'objet du plan'), uid: ref.id, equipped: true };
+  const piece = { ...piecesDuPlan(cat)(ref.id), uid: ref.id, equipped: true };
   if (piece.kind !== 'armor' && !isShieldItem(piece)) return false;
   const otes = equipConflicts(c, piece, cat);
   const emportes = (c.items ?? []).filter((i) => (i.equipped || tient.has(i)) && !otes.includes(i));
@@ -385,8 +389,8 @@ function planEtPossessions(c: Combatant, cat: Catalogue): { manque: ObjetDuPlan[
   const tient = new Set<ItemInstance>();
   if (!plan) return { manque: [], tient };
   const libres = (c.items ?? []).filter((i) => i.trappingId && (degatsSubis(i) === 0 || isRepairable(i, cat)));
-  const manque = equipementAttendu(plan, c.careerLevel ?? 1, cat).filter(({ ref }) => {
-    if (leDieuReprouveLePort(c, garanti(gabaritDObjet(ref.id, undefined, undefined, cat), ref.id, 'objet du plan'), cat)) return false;
+  const manque = equipementAttendu(cat)(plan)(c.careerLevel ?? 1).filter(({ ref }) => {
+    if (leDieuReprouveLePort(c, piecesDuPlan(cat)(ref.id), cat)) return false;
     const i = libres.findIndex((it) => couvreAuPlan(ref, it.trappingId!, cat));
     if (i < 0) return true;
     tient.add(libres[i]);
@@ -740,7 +744,7 @@ function armerDuPlan(c: Combatant, idNeuf: FabriqueDId, cat: Catalogue): Combata
   ensureDefaultLoadout(duPlan, cat);
   arme.loadouts = duPlan.loadouts;
   arme.activeLoadoutId = arme.loadouts?.find((set) => set.main === uid)?.id ?? duPlan.activeLoadoutId;
-  panoplierChaqueArme(arme, cat);
+  poserLesSetsPermis(arme, panoplierChaqueArme, cat);
   recomputeLoadout(arme, cat);
   return arme;
 }

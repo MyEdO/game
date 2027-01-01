@@ -2158,7 +2158,7 @@ export const DECLARATIONS_D_OPS = {
    *  (`decalageDuDeDeSite`, `noyau/sites.ts`). Lustria 84 l.11 ; Salzenmund 65 l.44 */
   decalageDeSite: nommerChamps(z.strictObject({ op: z.literal('decalageDeSite'), mod: z.number().int().positive() }), { op: { label: "opération" }, mod: { label: "décalage du dé" } }),
   /** `trouvaillesAuMaximum` — passif : les dés de ce que rend une fouille du site de sa compagnie valent leur face haute
-   *  (`trouvailleAuMaximum`, `noyau/sites.ts`). MyEdO/game#5215 */
+   *  (`trouvailleAuMaximum`). MyEdO/game#5215 */
   trouvaillesAuMaximum: nommerChamps(z.strictObject({ op: z.literal('trouvaillesAuMaximum') }), { op: { label: "opération" } }),
   /** `coursMajore` — passif : ce que le marché d'un bien à cours paie de plus à sa compagnie (`noyau/coursDesBiens.ts`). MyEdO/game#5215 */
   coursMajore: nommerChamps(z.strictObject({ op: z.literal('coursMajore'), pct: z.number().int().positive() }), { op: { label: "opération" }, pct: { label: "payé de plus (%)" } }),

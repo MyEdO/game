@@ -338,7 +338,7 @@ describe('(iv) une chute de hauteur CONNUE ouvre AUSSI son dé (`chuteDe`)', () 
       party: [marin('blessé', { camp: 'groupe', wounds: { current: 190, max: 200 } } as Partial<Combatant>)],
     });
     runFlow(banc.getState, banc.setState, { kind: 'sequence', etapes: [
-      { kind: 'effet', effet: { type: 'fall', target: 'party', metres: 4 } },
+      { kind: 'effet', effet: { type: 'fall', target: 'groupe', metres: 4 } },
       { kind: 'effet', effet: { type: 'ops', on: 'groupe', ops: [{ op: 'heal', amount: 50 }] } },
     ] } as unknown as Flow);
     const st = banc.getState().pendingCascade!.participants[0];
@@ -369,7 +369,7 @@ describe('(v) ORDRE AUTHORÉ : ce qui suit une feuille à dé attend le dé, il 
 
   it('walker de SCÈNE (`runFlow`) : chute (−17) PUIS soin (+50, plafonné) → 200, jamais 183', () => {
     const flow = { kind: 'sequence', etapes: [
-      { kind: 'effet', effet: { type: 'fall', target: 'party', metres: 4 } },
+      { kind: 'effet', effet: { type: 'fall', target: 'groupe', metres: 4 } },
       { kind: 'effet', effet: { type: 'ops', on: 'groupe', ops: [{ op: 'heal', amount: 50 }] } },
     ] } as unknown as Flow;
     runFlow(banc.getState, banc.setState, flow);
@@ -405,7 +405,7 @@ describe('(v) ORDRE AUTHORÉ : ce qui suit une feuille à dé attend le dé, il 
   // aura produit, jamais sur celui d'avant le dé.
   it('walker de SCÈNE, nœud `if` : la branche attend le dé — 200, jamais 183', () => {
     const flow = { kind: 'sequence', etapes: [
-      { kind: 'effet', effet: { type: 'fall', target: 'party', metres: 4 } },
+      { kind: 'effet', effet: { type: 'fall', target: 'groupe', metres: 4 } },
       { kind: 'si', condition: { kind: 'always' }, alors: { kind: 'effet', effet: { type: 'ops', on: 'groupe', ops: [{ op: 'heal', amount: 50 }] } } },
     ] } as unknown as Flow;
     runFlow(banc.getState, banc.setState, flow);
@@ -418,7 +418,7 @@ describe('(v) ORDRE AUTHORÉ : ce qui suit une feuille à dé attend le dé, il 
 
   it('walker de SCÈNE, nœud `test` : la modale de jet ne s’ouvre qu’APRÈS le dé de chute', () => {
     const flow = { kind: 'sequence', etapes: [
-      { kind: 'effet', effet: { type: 'fall', target: 'party', metres: 4 } },
+      { kind: 'effet', effet: { type: 'fall', target: 'groupe', metres: 4 } },
       { kind: 'test', test: { skill: { id: 'escalade' }, difficulty: 'intermediaire' },
         reussite: { kind: 'sequence', etapes: [] }, echec: { kind: 'sequence', etapes: [] } },
     ] } as unknown as Flow;
@@ -578,7 +578,7 @@ describe('(x) CLÔTURE DU VERBE : ce que le site allait faire APRÈS son Flow at
   // son Flow.
   const marinBlesse = (id: string): Combatant =>
     marin(id, { camp: 'groupe', wounds: { current: 190, max: 200 } } as Partial<Combatant>);
-  const CHUTE: Flow = { kind: 'effet', effet: { type: 'fall', target: 'party', metres: 4 } } as unknown as Flow;
+  const CHUTE: Flow = { kind: 'effet', effet: { type: 'fall', target: 'groupe', metres: 4 } } as unknown as Flow;
   const DIT = (desc: string): Flow => ({ kind: 'effet', effet: { type: 'journal', desc } } as unknown as Flow);
   const dialogueDUnSaut = (): Dialogue => ({
     id: 'd-saut', start: { id: 'n1' },
@@ -807,7 +807,7 @@ describe('(xi) SÉQUENCE de cascade : un dé ouvert par un applier s’INSÈRE, 
 
   it('le péril suivant joue APRÈS le dé de chute du précédent (ordre authoré)', () => {
     monte([
-      { label: 'Éboulement', chance: 100, effects: [{ type: 'fall', target: 'party', metres: 4 }] },
+      { label: 'Éboulement', chance: 100, effects: [{ type: 'fall', target: 'groupe', metres: 4 }] },
       { label: 'Trouvaille', chance: 100, effects: [{ type: 'journal', desc: 'PERIL-2' }] },
     ], cleDeFixture('terre'));
     expect(draineCascade(banc.getState)).toEqual(['perilDeScene', 'chuteDe', 'perilDeScene']);
@@ -826,7 +826,7 @@ describe('(xi) SÉQUENCE de cascade : un dé ouvert par un applier s’INSÈRE, 
     // rien. L'insertion passe donc par le tableau que `commitStep` REND, seul chemin que les trois
     // pilotes partagent.
     monte([
-      { label: 'Éboulement', chance: 100, effects: [{ type: 'fall', target: 'party', metres: 4 }] },
+      { label: 'Éboulement', chance: 100, effects: [{ type: 'fall', target: 'groupe', metres: 4 }] },
       { label: 'Trouvaille', chance: 100, effects: [{ type: 'journal', desc: 'PERIL-2' }] },
     ], cleDeFixture('terre'));
     banc.getState().jetLancer('cascade');
@@ -844,7 +844,7 @@ describe('(xi) SÉQUENCE de cascade : un dé ouvert par un applier s’INSÈRE, 
     // devant le dé, et le dé restait pendant. La fenêtre reconnaît ce tableau par le `purpose` du pilote.
     seedBattleRng(3);
     const r = route([
-      { label: 'Éboulement', chance: 100, effects: [{ type: 'fall', target: 'party', metres: 4 }] },
+      { label: 'Éboulement', chance: 100, effects: [{ type: 'fall', target: 'groupe', metres: 4 }] },
       { label: 'Trouvaille', chance: 100, effects: [{ type: 'journal', desc: 'PERIL-2' }] },
     ]);
     banc.setState({
@@ -869,8 +869,8 @@ describe('(xi) SÉQUENCE de cascade : un dé ouvert par un applier s’INSÈRE, 
     // alors l'ancre (`purpose` inconnu hors du slot) et la poussée repartait à l'état du jeu, que le `set`
     // final de « Tout résoudre » écrase : même donnée, deux verdicts (pv 190 contre 165).
     const deuxChutes = [{ label: 'Éboulement', chance: 100, effects: [
-      { type: 'fall', target: 'party', metres: 4 },
-      { type: 'fall', target: 'party', metres: 6 },
+      { type: 'fall', target: 'groupe', metres: 4 },
+      { type: 'fall', target: 'groupe', metres: 6 },
       { type: 'journal', desc: 'FIN-DU-LOT' },
     ] }];
     const etatFinal = (): { pv: number; fin: string | undefined } => ({
@@ -910,7 +910,7 @@ describe('(xi) SÉQUENCE de cascade : un dé ouvert par un applier s’INSÈRE, 
     // couture de continuation lève au visage du joueur.
     monte([
       { label: 'Abordage', chance: 100, effects: [
-        { type: 'fall', target: 'party', metres: 4 },
+        { type: 'fall', target: 'groupe', metres: 4 },
         { type: 'transition', scene: { id: 'ailleurs' } },
       ] },
       { label: 'Jamais joué', chance: 100, effects: [{ type: 'journal', desc: 'PERIL-APRES-ARRET' }] },
@@ -933,7 +933,7 @@ describe('(xi) SÉQUENCE de cascade : un dé ouvert par un applier s’INSÈRE, 
     // au mauvais porteur. Le compteur (`PendingCascade.seq`) ne descend jamais.
     monte([
       { label: 'Abordage', chance: 100, effects: [
-        { type: 'fall', target: 'party', metres: 4 },
+        { type: 'fall', target: 'groupe', metres: 4 },
         { type: 'transition', scene: { id: 'ailleurs' } },
       ] },
       { label: 'Jamais joué', chance: 100, effects: [{ type: 'journal', desc: 'PERIL-APRES-ARRET' }] },
@@ -955,7 +955,7 @@ describe('(xi) SÉQUENCE de cascade : un dé ouvert par un applier s’INSÈRE, 
     // doit pas couper l'étape que l'application a glissée derrière elle — ce serait un dé en silence.
     monte([
       { label: 'Abordage', chance: 100, effects: [
-        { type: 'fall', target: 'party', metres: 4 },
+        { type: 'fall', target: 'groupe', metres: 4 },
         { type: 'transition', scene: { id: 'ailleurs' } },
       ] },
       { label: 'Jamais joué', chance: 100, effects: [{ type: 'journal', desc: 'PERIL-APRES-ARRET' }] },

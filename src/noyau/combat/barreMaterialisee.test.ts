@@ -18,6 +18,9 @@ const lanceur = (spells: string[]): Combatant =>
     skills: [], weapons: [], items: [], spells, armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
   })) as unknown as Combatant;
 
+/** Sa Position défensive d'office, aux poings. */
+const DEFENSE = 'defense-corps-a-corps|bagarre';
+
 const objet = (uid: string, trappingId: string | undefined): ItemInstance => ({ uid, trappingId, label: uid }) as ItemInstance;
 
 /** Ouvre le tour de `c` par la couture du jeu. */
@@ -38,7 +41,7 @@ describe('la barre matérialisée à l’ouverture du tour', () => {
       2: { actionId: 'incantation', cle: 'sort-bruits' },
       3: { actionId: 'incantation', cle: 'sort-choc' },
       4: { actionId: 'charge', cle: 'charge' },
-      5: { actionId: 'defensive', cle: 'defensive' },
+      5: { actionId: 'defensive', cle: DEFENSE },
     });
     const rangees = rangs(c);
 
@@ -51,7 +54,7 @@ describe('la barre matérialisée à l’ouverture du tour', () => {
     const c = lanceur(['flechette']);
     c.items = [objet('it-1', 'potion-de-guerison'), objet('it-2', 'potion-de-guerison'), objet('it-3', undefined)];
     ouvrirSonTour(c);
-    const attendus = ['sort-flechette', 'q-objet-potion-de-guerison', 'charge', 'defensive', 'course', 'desengagement'];
+    const attendus = ['sort-flechette', 'q-objet-potion-de-guerison', 'charge', DEFENSE, 'course', 'desengagement'];
     expect(rangs(c)).toEqual(attendus);
     c.items = [];
     c.spells = [...c.spells!, 'conservation'];
@@ -73,7 +76,7 @@ describe('la barre matérialisée à l’ouverture du tour', () => {
     Object.assign(c, poserDansBarre(c, 0, null));
     c.spells = [...c.spells!, 'bruits'];
     ouvrirSonTour(c);
-    expect(rangs(c), 'le rang vidé reste vide, ses voisines à leur rang').toEqual([null, 'sort-alerte', 'charge', 'defensive', 'course', 'desengagement']);
+    expect(rangs(c), 'le rang vidé reste vide, ses voisines à leur rang').toEqual([null, 'sort-alerte', 'charge', DEFENSE, 'course', 'desengagement']);
   });
 
   it('ranger une entrée déjà rangée échange les deux cases', () => {
@@ -87,8 +90,8 @@ describe('la barre matérialisée à l’ouverture du tour', () => {
   it('un sort que le joueur a échangé garde sa nouvelle place', () => {
     const c = lanceur(['flechette']);
     ouvrirSonTour(c);
-    Object.assign(c, poserDansBarre(c, 0, { actionId: 'defensive', cle: 'defensive' }));
+    Object.assign(c, poserDansBarre(c, 0, { actionId: 'defensive', cle: DEFENSE }));
     ouvrirSonTour(c);
-    expect(rangs(c)).toEqual(['defensive', 'charge', 'sort-flechette', 'course', 'desengagement', 'libre']);
+    expect(rangs(c)).toEqual([DEFENSE, 'charge', 'sort-flechette', 'course', 'desengagement', 'libre']);
   });
 });

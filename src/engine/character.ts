@@ -33,7 +33,7 @@ import { resoudreLesDotations } from './items/dotations';
 import { attachMutation, tablesDeCiblesDe } from './corruption';
 import { doterLePorteur } from './bourse';
 import { groupsFor } from './groups';
-import { leDieuReprouveLePort } from './magic';
+import { poserLesSetsPermis } from './magic';
 import { choixDeSorts, sortsRetenus } from './sortsDuPnj';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { PriseDOption } from './optionsDeCreation';
@@ -915,10 +915,7 @@ export function assemblerLeHeros(r: HerosResolu, cat: Catalogue = catalogueDuPro
     for (const domaine of sous.length ? sous : [undefined]) retenirLeSort(hero, sort, domaine, cat);
   }
 
-  // LDB 40 l.25-31
-  const permis: Combatant = { ...hero, items: hero.items?.filter((i) => !leDieuReprouveLePort(hero, i, cat)) };
-  ensureDefaultLoadout(permis, cat);
-  Object.assign(hero, { loadouts: permis.loadouts, activeLoadoutId: permis.activeLoadoutId });
+  poserLesSetsPermis(hero, ensureDefaultLoadout, cat);
   recomputeLoadout(hero, cat); // dérive weapons/armure/encombrement
   // LDB 85 l.245 ; #6003
   const idDeMutation = mutationsAtSpawn(variante, cat)[0]?.mutationId;

@@ -7,6 +7,7 @@ import { sePorteAReception } from '../engine/items/port';
 import { recevoirLObjet } from '../engine/items/reception';
 import { type DotationResolue } from '../engine/items/dotations';
 import { ecrireLesGrimoires } from '../engine/grimoire';
+import { poserLesSetsPermis } from '../engine/magic';
 import { nomDe } from '../engine/nom';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { applyEquip } from './partyFlow';
@@ -39,7 +40,7 @@ export function remettreEtPorter(heros: Combatant, dotations: readonly DotationR
 /** `porteur`, qui les a déjà, se sert d'`objets` : il porte ce qui se porte, et chaque arme a son set. MyEdO/game#5215 */
 export function seServirDe(porteur: Combatant, objets: readonly ItemInstance[], cat: Catalogue): Combatant {
   const arme = structuredClone(porteur);
-  panoplierChaqueArme(arme, cat);
+  poserLesSetsPermis(arme, panoplierChaqueArme, cat);
   return porterSesObjets(arme, objets, cat);
 }
 

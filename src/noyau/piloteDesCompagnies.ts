@@ -42,7 +42,7 @@ import { garanti } from '../lib/garanti';
 import { jouerPourLIA } from './cascade';
 import { jouerLesOpsDuMonde } from './opsDuMonde';
 import { surfaceTientLaMain } from './modalArbiter';
-import { graineDuTirage, seedBattleRng } from './battleRng';
+import { auxDesDe, graineDuTirage } from './battleRng';
 import { WORLD_STEP_OWNER } from './pendings/cascade';
 import {
   careerSkillEntries,
@@ -137,7 +137,7 @@ function dotationsDuPlan(d: CreatorDraft, r: RecrueACarriere<Livre>, cat: Catalo
 }
 
 /** L'archétype que prend la recrue `r` (`archetypesDe`) à la graine `graine` : aucun à fixer si son plan est l'un d'eux ou n'en a qu'un. MyEdO/game#5215 */
-function archetypeTire(r: RecrueACarriere<Livre>, graine: number, cat: Catalogue): Pick<RecrueACarriere<Livre>, 'plan'> {
+function archetypeTire(r: RecrueACarriere<Livre>, graine: number, cat: Catalogue): { plan?: Id<'planDeCarriere'> } {
   const archetypes = r.archetype === undefined ? archetypesDe(r.plan ?? carriereDeLaRecrue(r, cat), cat).map((p) => p.id) : [r.archetype];
   return archetypes.length > 1 || r.archetype !== undefined ? { plan: archetypes[hashSeed(`archetype/${graine}`) % archetypes.length] as Id<'planDeCarriere'> } : {};
 }
@@ -263,27 +263,28 @@ export function* toursDesCompagnies(get: Get, set: Set): Generator<void, void> {
       if (s.gameTime - pilotage.dernierTour < profil.periode) break;
       if (!tourJouable(s)) return;
       const dernierTour = pilotage.dernierTour + profil.periode;
-      const des = graineDuTirage();
-      if (s.tourDeCampagne) seedBattleRng(graineDerivee(s.tourDeCampagne.graine, 'tour-de-compagnie', id, dernierTour));
-      set((etat) => ({ compagnies: avecLaCompagnie(etat.compagnies, id, (c) => ({ ...c, pilotage: { ...pilotage, dernierTour } })) }));
-      recompenserLaCompagnie(get, set, id, profil.recompense);
-      const membres = () => effectifDeLaCompagnie(get(), id).map((h) => h.id);
-      const jouer: JouerPourLIA = (acteurId, geste) => jouerPourLIA(get, acteurId, geste);
-      const avant = new Set(membres());
-      for (let n = 0; n < (profil.renforts ?? 1); n++) {
-        const nombre = membres().length;
-        if (!engagerUnRenfort(get, jouer, id, profil, dernierTour)) break;
-        if (membres().length > nombre) mobiliser(get, set, id);
-      }
-      const auCamp = passeLeTourAuCamp(get(), garanti(compagnieParId(get(), id), id, 'compagnie pilotée'));
-      for (const h of vivantsDe(get(), id)) {
-        const soin = auCamp ? soinAuCamp(get(), id, h) : undefined;
-        if (soin) jouerFlowEntier(runFlow(get, set, soin.flow, dataLabel(soin.label), { heroId: h.id, activite: soin.id }));
-        else jouer(h.id, (actions) => (h.xp ? actions.suivreLePlanDuHeros(h.id) : acheterLesObjetsDuPlan(get, set, h.id)));
-      }
-      const recrues = membres().filter((m) => !avant.has(m));
-      logerLaCompagnieASonLieu(get, set, id, recrues);
-      if (s.tourDeCampagne) seedBattleRng(des);
+      const jouerLeTour = (): void => {
+        set((etat) => ({ compagnies: avecLaCompagnie(etat.compagnies, id, (c) => ({ ...c, pilotage: { ...pilotage, dernierTour } })) }));
+        recompenserLaCompagnie(get, set, id, profil.recompense);
+        const membres = () => effectifDeLaCompagnie(get(), id).map((h) => h.id);
+        const jouer: JouerPourLIA = (acteurId, geste) => jouerPourLIA(get, acteurId, geste);
+        const avant = new Set(membres());
+        for (let n = 0; n < (profil.renforts ?? 1); n++) {
+          const nombre = membres().length;
+          if (!engagerUnRenfort(get, jouer, id, profil, dernierTour)) break;
+          if (membres().length > nombre) mobiliser(get, set, id);
+        }
+        const auCamp = passeLeTourAuCamp(get(), garanti(compagnieParId(get(), id), id, 'compagnie pilotée'));
+        for (const h of vivantsDe(get(), id)) {
+          const soin = auCamp ? soinAuCamp(get(), id, h) : undefined;
+          if (soin) jouerFlowEntier(runFlow(get, set, soin.flow, dataLabel(soin.label), { heroId: h.id, activite: soin.id }));
+          else jouer(h.id, (actions) => (h.xp ? actions.suivreLePlanDuHeros(h.id) : acheterLesObjetsDuPlan(get, set, h.id)));
+        }
+        const recrues = membres().filter((m) => !avant.has(m));
+        logerLaCompagnieASonLieu(get, set, id, recrues);
+      };
+      if (s.tourDeCampagne) auxDesDe(graineDerivee(s.tourDeCampagne.graine, 'tour-de-compagnie', id, dernierTour), jouerLeTour);
+      else jouerLeTour();
       yield;
     }
   }
