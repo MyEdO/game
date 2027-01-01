@@ -61,7 +61,8 @@ async function deposerLesRelevesDuBati(sortie, villes) {
       return nom
     }
     const noms = morceaux.map((parts) => tableTotale(VUES_DU_BATI, (vue) => deposer(parts[vue])))
-    writeFileSync(join(releve, 'bati.bin'), gzipSync(`{"empreinte":${empreinteDuBati(scene, decors)},"dessins":${JSON.stringify(noms)},"morceaux":[${morceaux.map((m) => readFileSync(m.releve, 'utf8')).join(',')}]}`, { level: 9 }))
+    const lignes = morceaux.map((m) => readFileSync(m.releve, 'utf8')).join(',\n')
+    writeFileSync(join(releve, 'bati.bin'), gzipSync(`{"empreinte":${empreinteDuBati(scene, decors)},"dessins":${JSON.stringify(noms)},"morceaux":[${morceaux.length ? `\n${lignes}\n` : ''}]}`, { level: 9 }))
   }
 }
 

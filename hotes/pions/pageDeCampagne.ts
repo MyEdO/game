@@ -13,7 +13,7 @@ import { graineDEntropie } from '../../src/hote/entropie';
 import { ouvrirLEcranDeLaCarte, type EcranDeLaCarte, type EcranDeLaCarteOuvert } from './ecranDeLaCarte';
 import { ouvrirLeCombat } from './ecranDeCombat';
 import type { Visite } from './immersion';
-import { NOM_DU_FIL_DE_VISITE, servirLaVisite } from './filDeVisite';
+import { NOM_DU_FIL_DE_VISITE, servirLaVisite, visiteEnFond } from './filDeVisite';
 import { campagneAReprendre } from './enLigne/garde';
 import { partieEnLigne } from './enLigne';
 import type { ReseauDeLaPage } from './enLigne/etat';
@@ -404,7 +404,7 @@ function demarrerLaPageDeCampagne(page: HTMLElement, { partie, titre, adresse, j
   /** Visite la ville, ses quartiers sous leurs noms de la carte. */
   const visiter = (visite: Visite, retour: () => void, retourVers?: string) => {
     const noms = nomsDesLieux(partie.contenu.campagnes ?? []);
-    return explorer(page, { ...visite, filDeVisite: adresse, nommer: (lieu) => noms.get(lieu) }, retour, retourVers);
+    return explorer(page, { ...visite, filDeVisite: visiteEnFond(adresse), nommer: (lieu) => noms.get(lieu) }, retour, retourVers);
   };
   const revenirALaCarte = (selecteur: string) => {
     racine.hidden = false;

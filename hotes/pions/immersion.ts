@@ -6,7 +6,7 @@
  * qui ont des vues. Une page sans paramètres dit les siens dans `data-visite`.
  */
 import { portesDuVisiteur, preparerVilleDuCommun, reprendreLaVisite, visiteTransportable } from '../../src/hote/partieDuCommun';
-import { visiteEnFond } from './filDeVisite';
+import type { visiteEnFond } from './filDeVisite';
 import { dessinDeVille } from '../../src/hote/dessinDeVille';
 import type { TerrainEnVue } from '../../src/hote/projection';
 import { t } from '../../src/i18n';
@@ -26,6 +26,7 @@ const SCENARIOS = ['rue-ornee', 'fenetre-ecuries'];
 
 async function charger(chemin: string, signal?: AbortSignal) {
   const reponse = await fetch(chemin, { signal, cache: 'no-cache' });
+  signal?.throwIfAborted();
   if (!reponse.ok) throw new Error(chemin);
   return reponse;
 }
@@ -73,7 +74,7 @@ export interface Visite {
   scenario: string;
   vue: string;
   ville?: string;
-  filDeVisite?: string;
+  filDeVisite?: ReturnType<typeof visiteEnFond>;
   releve?: boolean;
   adresse?: string;
   panorama?: string;
@@ -119,8 +120,7 @@ export async function lireLaVille(base: string, signal: AbortSignal) {
 
 async function preparerLaVisite(base: string, visite: Visite, signal: AbortSignal, avancer?: (part: number) => void) {
   if (!visite.filDeVisite || typeof Worker === 'undefined' || !visiteTransportable()) return lireLaVille(base, signal);
-  const ville = await (await charger(base + '/ville.json', signal)).arrayBuffer();
-  return visiteEnFond(visite.filDeVisite, ville, visite.groupe?.carnet().portes, signal, () => avancer?.(0.03));
+  return visite.filDeVisite(() => charger(base + '/ville.json', signal).then((r) => r.arrayBuffer()), visite.groupe?.carnet().portes, signal, () => avancer?.(0.03));
 }
 
 /** La scène commune à la planche, aux visites de la carte et à l'aperçu d'un tracé de l'Atelier (`trace`). */

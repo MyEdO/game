@@ -1,5 +1,5 @@
 import { BufferAttribute, BufferGeometry, DataUtils, PlaneGeometry } from 'three';
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 import type { AltitudeDeLaScene } from '../../src/noyau/index';
 import { respiration } from './respiration';
 import { reliefDuSol } from './relief';
@@ -28,11 +28,13 @@ function triangles(g: BufferGeometry) {
   });
 }
 
-const { epouser, carte, cadre } = reliefDuSol(altitude, ORIGINE);
+const continuer = async () => {};
+let epouser: Awaited<ReturnType<typeof reliefDuSol>>['epouser'];
+beforeAll(async () => { ({ epouser } = await reliefDuSol(altitude, ORIGINE, continuer)); });
 
 describe('reliefDuSol', () => {
   it('rend les octets de la carte après son envoi sans perdre le relief géométrique', async () => {
-    const relief = reliefDuSol(altitude, ORIGINE);
+    const relief = await reliefDuSol(altitude, ORIGINE, continuer);
     expect(relief.carte.image.data).toBeInstanceOf(Uint16Array);
     relief.carte.onUpdate!(relief.carte);
     expect(relief.carte.image.data).toBeNull();
@@ -53,7 +55,8 @@ describe('reliefDuSol', () => {
 
   it('laisse d’un seul tenant, colonne par colonne, ce qui reste au plan zéro', async () => {
     const butte = (x: number) => Math.max(0, x - 106), plate: AltitudeDeLaScene = { ...altitude, rue: butte, nue: butte, a: butte, maisons: [{ id: 'm', contour, altitude: 0 }] };
-    const leves = triangles(await reliefDuSol(plate, ORIGINE).epouser(sol(12)));
+    const relief = await reliefDuSol(plate, ORIGINE, continuer);
+    const leves = triangles(await relief.epouser(sol(12)));
     expect(leves.reduce((somme, { aire }) => somme + aire, 0)).toBeCloseTo(144, 2);
     expect(leves.filter((t) => t.x < 5).length).toBeLessThan(5 * 5);
     for (const { s } of leves) for (const p of s) if (p.x > 7.5) expect(p.y).toBeCloseTo(p.x - 6, 4);
@@ -102,9 +105,10 @@ describe('reliefDuSol', () => {
 
   it('pose le sol à plat sur une terrasse, en pente sur une rampe, et n’en pose aucun sous un escalier', async () => {
     const rectangle = (x0: number, y0: number, x1: number, y1: number) => [{ x: x0, y: y0 }, { x: x1, y: y0 }, { x: x1, y: y1 }, { x: x0, y: y1 }];
-    const bas = triangles(await reliefDuSol({ ...altitude, solsBatis: [
+    const relief = await reliefDuSol({ ...altitude, solsBatis: [
       { contour: rectangle(101, 201, 103, 203), altitude: (x) => x - 100 }, { contour: rectangle(109, 201, 111, 202), altitude: () => 2, marches: true }, { contour: rectangle(101, 201, 111, 204), altitude: () => 4 },
-    ] }, ORIGINE).epouser(sol(12))).filter((t) => t.aire > 1e-6);
+    ] }, ORIGINE, continuer);
+    const bas = triangles(await relief.epouser(sol(12))).filter((t) => t.aire > 1e-6);
     const sur = (x0: number, z0: number, x1: number, z1: number) => bas.filter((t) => t.x > x0 && t.x < x1 && t.z > z0 && t.z < z1);
     for (const { s } of sur(1, 1, 3, 3)) for (const p of s) expect(p.y).toBeCloseTo(p.x, 4);
     for (const { s } of [...sur(3, 1, 9, 4), ...sur(9, 2, 11, 4)]) for (const p of s) expect(p.y).toBeCloseTo(4, 4);
@@ -112,10 +116,23 @@ describe('reliefDuSol', () => {
     expect(bas.reduce((somme, { aire }) => somme + aire, 0)).toBeCloseTo(144 - 2, 2);
   });
 
-  it('donne aux matières l’altitude de chaque mètre du relevé', () => {
+  it.each(['nue', 'rue'] as const)('interrompt le relevé %s après deux lignes', async (releve) => {
+    let lectures = 0;
+    const lire = (x: number) => { lectures++; return rue(x); };
+    const colonnes = 15;
+    await expect(reliefDuSol({ ...altitude, [releve]: lire }, ORIGINE, async () => {
+      if (lectures >= 2 * colonnes) throw new Error('visite terminée');
+    })).rejects.toThrow('visite terminée');
+    expect(lectures).toBe(2 * colonnes);
+  });
+
+  it('donne aux matières l’altitude de chaque mètre du relevé', async () => {
+    const rueDuReleve = (x: number, z: number) => rue(x) + (z - 200) / 100;
+    const { carte, cadre } = await reliefDuSol({ ...altitude, rue: rueDuReleve }, ORIGINE, continuer);
     const { data, width } = carte.image as { data: Uint16Array; width: number };
     const lue = (x: number, z: number) => DataUtils.fromHalfFloat(data[Math.floor(z - cadre.y) * width + Math.floor(x - cadre.x)]);
-    expect([[100, 200], [104, 209], [112, 212]].map(([x, z]) => lue(x, z))).toEqual([0, 0.4, 1.2].map((h) => expect.closeTo(h, 2)));
+    expect([[100, 200], [104, 209], [112, 212]].map(([x, z]) => lue(x, z))).toEqual([0, 0.49, 1.32].map((h) => expect.closeTo(h, 2)));
     expect([cadre.z, cadre.w]).toEqual([width, data.length / width]);
+    expect(data).toEqual(Uint16Array.from({ length: data.length }, (_, k) => DataUtils.toHalfFloat(Math.fround(rueDuReleve(99 + k % width, 199 + Math.floor(k / width))))));
   });
 });

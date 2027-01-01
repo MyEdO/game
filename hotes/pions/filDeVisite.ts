@@ -24,12 +24,13 @@ export function servirLaVisite() {
   }, () => []);
 }
 
-export async function visiteEnFond(adresse: string, ville: ArrayBuffer, portes: Portes, signal: AbortSignal, sceneRecue: () => void): Promise<Visite> {
+export const visiteEnFond = (adresse: string) => async (chargerVille: () => Promise<ArrayBuffer>, portes: Portes, signal: AbortSignal, sceneRecue: () => void): Promise<Visite> => {
   signal.throwIfAborted();
   const fin = new AbortController();
   const fil = new Worker(adresse, { type: 'module', name: NOM_DU_FIL_DE_VISITE });
   try {
     const demander = interroger<Demande, Reponse>(fil, PANNE, AbortSignal.any([signal, fin.signal]), (d) => d === 'save' ? [] : [d.ville]);
+    const ville = await chargerVille();
     const scene = await demander({ ville, portes });
     if ('save' in scene) throw new Error(PANNE);
     sceneRecue();
@@ -39,4 +40,4 @@ export async function visiteEnFond(adresse: string, ville: ArrayBuffer, portes: 
   } finally {
     fin.abort();
   }
-}
+};

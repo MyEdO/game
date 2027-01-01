@@ -4,7 +4,6 @@ import {
   type Jeu,
   type JeuDuNoyau,
   type Pt,
-  type ReleveServi,
   altitudeDeLaScene,
   aretesDeLaScene,
   contourAuNiveau,
@@ -38,7 +37,7 @@ import { aretesPosees, chargerLaFlotte, decorsPoses, pauvreteDe } from './poses'
 import { suivreLEncaissement } from '../encaissement';
 import type { Abri } from '../lumiere';
 import type { EauDuReleve } from '../eau';
-import { lireAuReleve } from '../releve';
+import { lireAuReleve, lireLeBatiServi } from '../releve';
 import { reliefDuSol } from '../relief';
 import { ouvrirLeSol } from '../monde';
 import { PORTEES_LEGERES_M, PORTEES_M } from '../portee';
@@ -54,17 +53,32 @@ export async function lireLeLieu(etat: Jeu & Pick<JeuDuNoyau, 'catalogue'>, serv
   const chargeur = new TextureLoader();
   const lire = texturesServies(image, servis.textures);
   const releve = base ?? servis.releve;
+  let partDuBati = 0, partDesDecors = 0;
+  const avancerLeBati = (part: number) => {
+    partDuBati = Math.max(partDuBati, part);
+    avancer((partDuBati + partDesDecors) / 2);
+  };
+  const avancerLesDecors = (part: number) => {
+    partDesDecors = part;
+    avancer((partDuBati + partDesDecors) / 2);
+  };
   /** Le bâti de la scène : relevé, il est tout entier là sans ses `dessins`, qui se lisent autour de l'œil ; sinon il se calcule. */
   async function lireLeBati() {
     for (const traites of preparerLesDecorsDuBati(scene3d, cat)) if (traites % 32 === 0) await respirer();
     const decorsDuSol = decorsDuBati(scene3d, cat), morceaux = morceauxDuBati(scene3d, decorsDuSol);
-    const servi = releve && !reglages.apercu ? await lireAuReleve<ReleveServi>(`${releve}/bati.bin`, signal, true) : undefined;
-    if (servi?.empreinte === empreinteDuBati(scene3d, decorsDuSol)) {
-      if (!servi.dessins?.length) return { batiment: lireLeReleve(servi), dessins: undefined };
+    await respirer();
+    const servi = releve && !reglages.apercu ? await lireLeBatiServi(`${releve}/bati.bin`, signal, respirer) : undefined;
+    await respirer();
+    const empreinte = servi && empreinteDuBati(scene3d, decorsDuSol);
+    await respirer();
+    if (servi && servi.empreinte === empreinte) {
+      const batiment = lireLeReleve(servi);
+      await respirer();
+      if (!servi.dessins?.length) return { batiment, dessins: undefined };
       const siennesDe = morceaux.map(([{ emprises = [] }, , , voisines]) => emprises.filter((e) => !voisines?.has(e.id)));
-      return { batiment: lireLeReleve(servi), dessins: { fichiers: servi.dessins, siennesDe } };
+      return { batiment, dessins: { fichiers: servi.dessins, siennesDe } };
     }
-    return { batiment: await batiEnFond(morceaux, (part) => avancer(0.7 * part), signal), dessins: undefined };
+    return { batiment: await batiEnFond(morceaux, avancerLeBati, signal), dessins: undefined };
   }
   const rez = (scene3d.emprises ?? []).map((e) => contourAuNiveau(e, 0, mpc));
 
@@ -94,13 +108,15 @@ export async function lireLeLieu(etat: Jeu & Pick<JeuDuNoyau, 'catalogue'>, serv
       return m;
     })).get(cle)!;
   };
+  await respirer();
   const sourcesPosees = sourcesPoseesDeLaScene(scene3d, cat);
+  await respirer();
   async function lireLesDecors() {
     for (const _ of preparerLesPosesDesDecors(sceneDuVolume, cat, scene3d.emprises)) await respirer();
-    return decorsPoses(posesDesDecors(sceneDuVolume, cat, scene3d.emprises), cat, saison, mpc, servis, abriDe, sourcesPosees, pauvreteDe(scene3d.emprises ?? [], mpc), { depart, respirer, signal });
+    return decorsPoses(posesDesDecors(sceneDuVolume, cat, scene3d.emprises), cat, saison, mpc, servis, abriDe, sourcesPosees, pauvreteDe(scene3d.emprises ?? [], mpc), { depart, respirer, signal, avancer: avancerLesDecors });
   }
   const [{ batiment, dessins }, aretes, { decors, decorsServis }, eauDuReleve, flotte, panorama] = await Promise.all([
-    lireLeBati(),
+    lireLeBati().then((bati) => { signal.throwIfAborted(); avancerLeBati(1); return bati; }),
     aretesPosees(aretesDeLaScene(sceneDuVolume, cat), mpc, servis),
     lireLesDecors(),
     releve ? lireAuReleve<EauDuReleve>(`${releve}/eau.json`, signal) : undefined,
@@ -115,8 +131,8 @@ export async function lireLeLieu(etat: Jeu & Pick<JeuDuNoyau, 'catalogue'>, serv
   const { origine } = milieu;
   /** L'altitude (m) où se dessine ce qui se tient au point `x`, `z` de la scène, en mètres, `h` au-dessus de la rue. */
   const altitudeA = (x: number, z: number, h?: number) => altitude?.a(x + origine.x, z + origine.z, h) ?? 0;
-  function preparerLeSol() {
-    const relief = altitude && reliefDuSol(altitude, origine);
+  async function preparerLeSol() {
+    const relief = altitude && await reliefDuSol(altitude, origine, respirer);
     if (relief) {
       milieu.atmosphere.carteDuSol.value = relief.carte;
       milieu.atmosphere.cadreDuSol.value = relief.cadre;
@@ -129,7 +145,9 @@ export async function lireLeLieu(etat: Jeu & Pick<JeuDuNoyau, 'catalogue'>, serv
       return relief ? relief.epouser(perce, respirer) : perce;
     };
   }
-  const poserLeSol = preparerLeSol();
+  await respirer();
+  const poserLeSol = await preparerLeSol();
+  await respirer();
   const { lots, cheminees, feux, escaliers, conduits } = batiment, maisonsDOffice = mobilierDOffice(scene3d, batiment, cat);
   return {
     lieu: {

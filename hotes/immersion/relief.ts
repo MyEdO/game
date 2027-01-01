@@ -45,14 +45,21 @@ function* tranches(p: Polygone, axe: 0 | 1, unies: (rang: number) => boolean = (
 
 /** Le relief d'une scène d'origine `origine` : son altitude relevée au mètre, qui lève les sols (`epouser`) et que lisent
  *  les matières (`carte`, au `cadre` ouest, nord, largeur, profondeur du relevé). */
-export function reliefDuSol(altitude: AltitudeDeLaScene, origine: { x: number; z: number }) {
+export async function reliefDuSol(altitude: AltitudeDeLaScene, origine: { x: number; z: number }, respirer: () => Promise<void>) {
   const { etendue } = altitude;
   const i0 = Math.floor(etendue.x0 - origine.x) - 1, j0 = Math.floor(etendue.y0 - origine.z) - 1;
   const colonnes = Math.ceil(etendue.x1 - origine.x) + 2 - i0, rangs = Math.ceil(etendue.y1 - origine.z) + 2 - j0;
-  const relever = (lire: (x: number, z: number) => number) => Float32Array.from({ length: colonnes * rangs }, (_, k) => lire(i0 + k % colonnes + origine.x, j0 + Math.floor(k / colonnes) + origine.z));
-  const hauteurs = relever(altitude.nue);
+  const relever = async (lire: (x: number, z: number) => number) => {
+    const valeurs = new Float32Array(colonnes * rangs);
+    for (let j = 0; j < rangs; j++) {
+      for (let i = 0; i < colonnes; i++) valeurs[j * colonnes + i] = lire(i0 + i + origine.x, j0 + j + origine.z);
+      await respirer();
+    }
+    return valeurs;
+  };
+  const hauteurs = await relever(altitude.nue);
   const hauteur: Hauteur = (i, j) => (i < i0 || j < j0 || i >= i0 + colonnes || j >= j0 + rangs ? 0 : hauteurs[(j - j0) * colonnes + i - i0]);
-  const carte = new DataTexture(Uint16Array.from(relever(altitude.rue), DataUtils.toHalfFloat), colonnes, rangs, RedFormat, HalfFloatType);
+  const carte = new DataTexture(Uint16Array.from(await relever(altitude.rue), DataUtils.toHalfFloat), colonnes, rangs, RedFormat, HalfFloatType);
   carte.minFilter = carte.magFilter = LinearFilter;
   carte.needsUpdate = true;
   const dessusDe = indexerLesSols(altitude, origine);

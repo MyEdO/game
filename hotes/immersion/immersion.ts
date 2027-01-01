@@ -58,10 +58,19 @@ async function monter(racine: HTMLElement, etat: EtatVu, servis: Servis, reglage
   // Lire l'état d'un programme attend sa liaison : la carte graphique ne les lierait plus de front.
   rendu.debug.checkShaderErrors = reglages.controle;
   const rendre = () => { vie.abort(); images.oublier(); rendu.dispose(); rendu.forceContextLoss(); };
+  let pourcentage = 0;
+  const montage = (part: number) => {
+    const atteint = Math.floor(part * 100);
+    if (signal.aborted || atteint <= pourcentage) return;
+    pourcentage = atteint;
+    avancer(part);
+  };
   const { lieu, monde } = await (async () => {
-    const { lieu, apports } = await lireLeLieu(etat, servis, reglages, ville?.base, images.lire, respirer, avancer, signal);
+    await respirer();
+    const { lieu, apports } = await lireLeLieu(etat, servis, reglages, ville?.base, images.lire, respirer, (part) => montage(0.2 * part), signal);
     signal.throwIfAborted();
-    const monde = await monterLeMonde(lieu, apports, servis, ville, respirer, rendu, signal);
+    await respirer();
+    const monde = await monterLeMonde(lieu, apports, servis, ville, respirer, rendu, (part) => montage(0.2 + 0.15 * part), signal);
     signal.throwIfAborted();
     return { lieu, monde };
   })().catch((erreur: unknown) => {
@@ -81,8 +90,11 @@ async function monter(racine: HTMLElement, etat: EtatVu, servis: Servis, reglage
     signal.throwIfAborted();
     signal.addEventListener('abort', () => demonter(im), { once: true });
     racine.append(toile, im.indications);
-    if (dessins) await ouvrirLesQuartiers(im, depart, dessins, avancer);
-    else await im.battants?.monter(portes);
+    if (dessins) await ouvrirLesQuartiers(im, depart, dessins, (part) => montage(0.35 + 0.35 * part));
+    else {
+      await im.battants?.monter(portes);
+      montage(0.7);
+    }
     signal.throwIfAborted();
     if (lieu.maisonsDOffice.length) meublerLesMaisons(im, servis);
     im.navettes = suivreLesNavettes(racine, camera, [...monde.barques?.navettes ?? [], ...monde.ascenseurs.navettes], ({ x, y, z }) => auSol(im, x / im.mpc, z / im.mpc, 0, y) ?? y + im.plateau.oeilM, im.plateau.oeilM);
