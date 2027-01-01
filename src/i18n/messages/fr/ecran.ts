@@ -140,6 +140,7 @@ export const ecran = {
   'ecran.monture': 'Monture',
   'ecran.designation.creneau': 'choix de carrière',
   'ecran.designation.composant': 'lié à {spell}',
+  'ecran.designation.copie': 'contient {spell}',
   'ecran.designation.domaine': 'Domaine : {domaine}',
   'ecran.designation.nom': 'Nom',
   'ecran.designation.personne': 'Personne désignée',

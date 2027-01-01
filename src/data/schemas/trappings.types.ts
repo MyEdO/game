@@ -41,6 +41,8 @@ export interface ItemCapabilities {
   isRations?: boolean;
   /** Grimoire / livre de Sorts (LDB 47 l.21) — un Sort non mémorisé du Domaine peut y être lu (NON gaté). */
   isGrimoire?: boolean;
+  /** Le Domaine dont le Vent doit dominer le lieu pour qu'on y lise ce grimoire. VDM 76 l.66 */
+  lisibleSousLeVent?: { id: string };
   /** Composant d'incantation (LDB 46 l.110-116), lié à un Sort par `ItemInstance.sortLie` (NON gaté). */
   isSpellComponent?: boolean;
   /** Arme TENUE dont l'Allonge porte le contact d'un Sort (`voiesDuContact`, `noyau/contactDuSort.ts`). VDM 10 l.99-103 ;

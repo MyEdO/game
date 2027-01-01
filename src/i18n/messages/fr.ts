@@ -56,6 +56,7 @@ const parametres = {
   'parametre.trait': 'Trait',
   'parametre.evaluerLObjet.aEvaluer': 'Objet',
   'parametre.evaluerLObjet.mode': 'Examen',
+  'parametre.ecrireLeSort.enHate': 'En hâte',
   'parametre.reparerParLeMetier.uid': 'Arme ou armure',
   'parametre.reparerParLeMetier.ajuster': 'L’ajuster à son porteur',
   'parametre.reparerLeMecanisme.uid': 'Armure',

@@ -33,6 +33,9 @@ import { carrieresAtteintes } from './advancement';
 import { slotCovers, talentSlotsUpTo } from './careerSlots';
 import { entreesDeNiveau } from '../data/schemas/catalogue/porteurs';
 import { nomDe } from './nom';
+import { garanti } from '../lib/garanti';
+import { ventsDominants, type MagicEnvironment } from './magicEnvironment';
+import { copieDeSort } from './politiqueDIncantation';
 import { hashSeed, type DiceSpec } from './dice';
 import { competencesDeBase } from './skills';
 import { memeSpecialisation, refCouvre, type RefDesignee, type Id } from '../data/schemas/grammaire/ref';
@@ -549,10 +552,20 @@ export function learnableSpells(c: Combatant, cat: Catalogue = catalogueDuProces
 }
 
 /** Les grimoires lisibles du paquetage de `c` : capacité par objet `isGrimoire`, non gatée sur le port. LDB 47 l.19-21 */
-const grimoiresPortes = (c: Combatant): ItemInstance[] => (c.items ?? []).filter((i) => itemCapability(i, 'isGrimoire') && !i.destroyed);
+export const grimoiresPortes = (c: Combatant): ItemInstance[] => (c.items ?? []).filter((i) => itemCapability(i, 'isGrimoire') && !i.destroyed);
 
-/** Le grimoire du paquetage de `c` qui contient le Sort `sortId`. LDB 47 l.19-21 ; VDM 76 l.21-29 */
-export const carriedGrimoire = (c: Combatant, sortId: string): ItemInstance | undefined => grimoiresPortes(c).find((i) => i.sortsEcrits?.includes(sortId));
+/** Le grimoire du paquetage de `c` qui contient le Sort `sortId`, un livre lisible partout d'abord (`lisibleSousLeVent`).
+ *  LDB 47 l.19-21 ; VDM 76 l.21-29, l.66 */
+export function carriedGrimoire(c: Combatant, sortId: string): ItemInstance | undefined {
+  const livres = grimoiresPortes(c).filter((i) => i.sortsEcrits?.includes(sortId));
+  return livres.find((i) => !i.capabilities?.lisibleSousLeVent) ?? livres[0];
+}
+
+/** Le Domaine dont le Vent manque au lieu `lieu` pour lire le grimoire `livre`, `null` s'il s'y lit. VDM 76 l.66 */
+export function ventQuiManqueAuLivre(livre: Pick<ItemInstance, 'capabilities'> | undefined, lieu: () => MagicEnvironment, cat: Catalogue): string | null {
+  const vent = livre?.capabilities?.lisibleSousLeVent?.id;
+  return vent === undefined || !copieDeSort(cat) || ventsDominants(lieu())?.includes(vent) ? null : vent;
+}
 
 /** Le nombre de Sorts qu'un grimoire contient. VDM 76 l.21 */
 const SORTS_D_UN_GRIMOIRE = 4;
@@ -573,11 +586,11 @@ function designe<T>(liste: readonly T[], champ: ChampDuGrimoire, lancer: LancerD
   return rang === undefined ? undefined : liste[rang - 1];
 }
 
-/** Quatre Sorts distincts du Domaine `domaine`, un jet chacun ; `undefined` tant qu'un jet manque. VDM 10 l.23 ; VDM 76 l.21 */
-function sortsTires(domaine: string, lancer: LancerDuGrimoire, cat: Catalogue): string[] | undefined {
+/** `nombre` Sorts distincts du Domaine `domaine`, un jet chacun ; `undefined` tant qu'un jet manque. VDM 10 l.23 ; VDM 76 l.21, l.54 */
+function sortsTires(domaine: string, lancer: LancerDuGrimoire, cat: Catalogue, nombre = SORTS_D_UN_GRIMOIRE): string[] | undefined {
   const reste = sortsDeGrimoire(domaine, cat);
   const ecrits: string[] = [];
-  while (ecrits.length < SORTS_D_UN_GRIMOIRE && reste.length) {
+  while (ecrits.length < nombre && reste.length) {
     const sort = designe(reste, `ecrit${ecrits.length + 1}`, lancer);
     if (sort === undefined) return undefined;
     ecrits.push(sort);
@@ -602,16 +615,21 @@ function contenuDeGrimoire(lancer: LancerDuGrimoire, cat: Catalogue): string[] |
   return domaine === undefined ? undefined : sortsTires(domaine, lancer, cat);
 }
 
-/** Les Sorts que contient tout exemplaire de la fiche de `objet`, `undefined` sans eux. Lustria 27 l.41 */
-const sortsImprimes = ({ trappingId }: Pick<ItemInstance, 'trappingId'>, cat: Catalogue): string[] | undefined =>
-  entreeDe('trappings', trappingId, cat)?.sortsEcrits;
+/** Les Sorts que dit la fiche de `objet` : ceux de tout exemplaire, ou ceux du Domaine qu'elle nomme, aux jets de `lancer`
+ *  (`contenuDuGrimoire`) ; `null` si elle n'en dit rien, `undefined` tant qu'un jet manque. Lustria 27 l.41 ; VDM 76 l.21, l.54 */
+function sortsDeLaFiche({ trappingId }: Pick<ItemInstance, 'trappingId'>, lancer: LancerDuGrimoire, cat: Catalogue): string[] | null | undefined {
+  const fiche = entreeDe('trappings', trappingId, cat);
+  if (fiche?.sortsEcrits) return fiche.sortsEcrits;
+  return fiche?.contenuDuGrimoire ? sortsTires(fiche.contenuDuGrimoire.domain.id, lancer, cat, fiche.contenuDuGrimoire.nombre) : null;
+}
 
 /** L'objet `objet`, écrit par les jets de `lancer` (`contenuDeGrimoire`) si c'est un grimoire vierge et qu'ils sont tous tombés,
- *  ou des Sorts de sa fiche (`sortsImprimes`).
+ *  ou des Sorts de sa fiche (`sortsDeLaFiche`).
  *  VDM 76 l.21-29 */
 export function ecrireLeGrimoire<T extends Pick<ItemInstance, 'capabilities' | 'sortsEcrits' | 'trappingId'>>(objet: T, lancer: LancerDuGrimoire, cat: Catalogue): T {
   if (!itemCapability(objet, 'isGrimoire') || objet.sortsEcrits) return objet;
-  const sortsEcrits = sortsImprimes(objet, cat) ?? contenuDeGrimoire(lancer, cat);
+  const siens = sortsDeLaFiche(objet, lancer, cat);
+  const sortsEcrits = siens === null ? contenuDeGrimoire(lancer, cat) : siens;
   return sortsEcrits?.length ? { ...objet, sortsEcrits } : objet;
 }
 
@@ -627,7 +645,7 @@ export function ecrireLesGrimoires(c: Combatant, cat: Catalogue = catalogueDuPro
   const domaine = casterTalents(c, cat).find((t) => t.kind === 'arcane' && t.spec)?.spec;
   for (const it of vierges) {
     const fixe = jetsDeLIdentite(`${c.id}:${it.uid}`);
-    const ecrits = sortsImprimes(it, cat) ?? (domaine ? sortsTires(domaine, fixe, cat) : c.camp === 'groupe' ? [] : contenuDeGrimoire(fixe, cat));
+    const ecrits = sortsDeLaFiche(it, fixe, cat) ?? (domaine ? sortsTires(domaine, fixe, cat) : c.camp === 'groupe' ? [] : contenuDeGrimoire(fixe, cat));
     if (ecrits?.length) it.sortsEcrits = ecrits;
   }
 }
@@ -656,13 +674,16 @@ export function sortsDuGrimoire(c: Combatant, cat: Catalogue = catalogueDuProces
   return collectionDuCatalogue('spells', cat).filter(lectureAuGrimoire(c, cat)).map((sp) => sp.id);
 }
 
-/** Ce qui empêche `c` de tenir le grimoire où il lit `spell` (`canCastFromGrimoire`), `null` d'un sort qu'il n'y lit
- *  pas : une main inutilisable, ou, `enCombat`, une main que son set actif occupe. LDB 47 l.21 ; `VDM 76 l.26` ;
- *  CRB 070 l.123 ; LDB 18 l.261 */
-export function refusDeLireAuGrimoire(c: Combatant, spell: SpellData, enCombat: boolean, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
+/** Ce qui empêche `c` de lire `spell` à son grimoire (`canCastFromGrimoire`), `null` d'un sort qu'il n'y lit
+ *  pas : une main inutilisable, ou, `enCombat`, une main que son set actif occupe ; puis le Vent qui manque au lieu `lieu`
+ *  (`ventQuiManqueAuLivre`). LDB 47 l.21 ; VDM 76 l.26, l.66 ; CRB 070 l.123 ; LDB 18 l.261 */
+export function refusDeLireAuGrimoire(c: Combatant, spell: SpellData, enCombat: boolean, lieu: () => MagicEnvironment, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
   const set = enCombat ? activeLoadout(c) : null;
-  if (!set?.main && !set?.secondaire && deuxMainsUtilisables(c, cat)) return null;
-  return !canCastFromGrimoire(c, spell, cat) ? null : { motif: 'grimoireMainsPrises', qui: nomDe(c), sort: { id: spell.id } };
+  const mainsPrises = !!set?.main || !!set?.secondaire || !deuxMainsUtilisables(c, cat);
+  const vent = ventQuiManqueAuLivre(carriedGrimoire(c, spell.id), lieu, cat);
+  if ((!mainsPrises && vent === null) || !canCastFromGrimoire(c, spell, cat)) return null;
+  const quoi = { qui: nomDe(c), sort: { id: spell.id } };
+  return mainsPrises ? { motif: 'grimoireMainsPrises', ...quoi } : { motif: 'grimoireIllisible', ...quoi, domaine: { id: garanti(vent, spell.id, 'Vent du grimoire') } };
 }
 
 /** NI d'un Rituel accompli entre deux aventures. VDM 13 l.13 */

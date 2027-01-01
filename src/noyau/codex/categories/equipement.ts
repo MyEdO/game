@@ -154,6 +154,7 @@ export const CATEGORIES_EQUIPEMENT = {
         t.container?.mains ? tr(t.container.mainsPlein ? 'codex.fiche.mainsDuContenantPlein' : 'codex.fiche.mainsDuContenant') : null,
         caps?.isRations ? tr('codex.fiche.rationDeVoyage') : null,
         caps?.isGrimoire ? tr('codex.fiche.grimoireLectureDeSorts') : null,
+        caps?.lisibleSousLeVent ? tr('codex.fiche.lisibleSousLeVent', { domaine: refLabelAuCatalogue('domains', caps.lisibleSousLeVent, undefined, cat) }) : null,
         t.minutesDUsage !== undefined ? tr('codex.fiche.minutesDUsage', { n: t.minutesDUsage }) : null, // CRB 031 l.50
         t.joursDeGarde !== undefined ? tr('codex.fiche.joursDeGarde', { n: t.joursDeGarde }) : null, // CRB 031 l.50, l.54
         t.traverse ? tr('codex.fiche.traverseUneFile') : null, // EW 19 l.58

@@ -965,6 +965,8 @@ describe('le journal rédige une désignation, chose par chose (LDB 09 l.34-44 ;
       "Cobaye : « Béni » devient le choix de carrière de l'emplacement."],
     ['le composant lié', { genre: 'designation', ...sur, valeur: 0, designe: { quoi: 'composant', objet: { id: 'composant-du-banc', nom: fixtureText('Racine du banc') }, sort: { id: 'flechette' } } },
       'Cobaye lie Racine du banc à Fléchette.'],
+    ['le Sort copié', { genre: 'designation', ...sur, valeur: 0, designe: { quoi: 'copie', objet: { id: 'livre-du-banc', nom: fixtureText('Livre du banc') }, sort: { id: 'flechette' } } },
+      'Cobaye copie Fléchette dans Livre du banc.'],
     ['la personne', { genre: 'designation', ...sur, valeur: 0, designe: { quoi: 'personne', personne: { id: 'p', nom: 'Grogne' } } },
       'Source du banc : Grogne est la personne désignée pour Cobaye.'],
     ['le nom d’un navire', { genre: 'designation', ...sur, valeur: 0, designe: { quoi: 'nom', nom: fixtureText('La Sirène') } }, 'Cobaye s’appelle désormais « La Sirène ».'],

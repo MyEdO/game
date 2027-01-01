@@ -38,6 +38,7 @@ import type { GesteRetenu } from '../../pendings/cloture';
 import { EVT, bus } from '../../bus';
 import { hebergerLePnjGarde } from '../../combatPlacement';
 import { refusDeFocalisation } from '../../refusDeFocalisation';
+import { magieDuLieu } from '../../magieDuLieu';
 import { ouvrirLEtape } from '../../rollSeam';
 import { t } from '../../../i18n';
 import { refuseSi } from '../../verrousDeFiche';
@@ -180,7 +181,7 @@ export function gestesDeMagie(get: Get, set: Set) {
         if (refuseParSonEntree(get, set, 'focalisation', lanceur, battle, { spellId })) return;
       } else {
         const refusDuLanceur = refusDuLanceurOccupe(s, lanceur) ?? refusHorsDEtatDAgir(lanceur, s.catalogue)
-          ?? (spell.isRitual ? refusDuRituel(s, lanceur, spell) : refusDeFocalisation(lanceur, spell, s.catalogue) ?? refusDeLireAuGrimoire(lanceur, spell, false, s.catalogue));
+          ?? (spell.isRitual ? refusDuRituel(s, lanceur, spell) : refusDeFocalisation(lanceur, spell, s.catalogue) ?? refusDeLireAuGrimoire(lanceur, spell, false, () => magieDuLieu(s, lanceur), s.catalogue));
         if (refusDuLanceur) return void refuserGeste(get, set, refusDuLanceur);
         if (spell.isRitual) return void ouvrirLeRituel(get, set, lanceur, spell);
       }

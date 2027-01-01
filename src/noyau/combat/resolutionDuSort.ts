@@ -125,7 +125,8 @@ import { overcastSourceOf } from '../../engine/overcast';
 import { energiesManiees } from '../../engine/energieEtrangere';
 import { effetsDesAttributs, flowDuDomaine } from '../../engine/domainAttributes';
 import { runCombatFlow } from './triggeredTest';
-import { applyTriggeredEffects, jouerLAgression, jouerLePort } from '../triggeredEffects';
+import { applyTriggeredEffects, jouerLAgression, jouerLePort, utiliserLObjetPorte } from '../triggeredEffects';
+import { copieDeSort } from '../../engine/politiqueDIncantation';
 import { applyOps } from '../../engine/ops';
 import { occupants } from '../monde/combatGeometry';
 import { sortSEnPrendA } from '../infraction';
@@ -506,7 +507,8 @@ function soufflerDuSort({ get, set, passe, cat, caster, spell, res, battle, port
 }
 
 /** Les contrecoups du Test : les ops de son dé, ses Incantations Imparfaites que les options prises n’écartent pas, et l'énergie
- *  étrangère d'un jet raté ; le Sort lu au grimoire tire en plus sur la table du livre à sa Maladresse. TOS 27 l.33 ; TOS 28 l.12 ; VDM 76 l.36 */
+ *  étrangère d'un jet raté ; le Sort lu au grimoire joue ce que l'usage du livre déclenche, et tire en plus sur la table du livre à sa
+ *  Maladresse. TOS 27 l.33 ; TOS 28 l.12 ; VDM 76 l.36, l.54 */
 function subirLesContrecoups({ get, set, cat, caster, spell, res, isSort, groupes, reglages, infligees, lignes }: Lancement, { suites, optionsDuSort, contrecoup, reussi }: TestDuLancement): void {
   const epargnes = groupes.filter((g) => !g.siDegats || infligees > 0)
     .flatMap((g) => g.options.flatMap((o) => (o.epargne && reglages.optionsDeSurincantation?.includes(o.cle) ? [o.epargne] : [])));
@@ -515,6 +517,8 @@ function subirLesContrecoups({ get, set, cat, caster, spell, res, isSort, groupe
     lignes.push(...contrecoup(severite, { ...optionsDuSort, ...sujetsDuTirage(get, set, caster, zone), sansRemede, ...(spell.imparfaite ? { sortSubi: spell.imparfaite } : {}), ...(epargne ? { epargneDeCorruption: epargne } : {}) }));
     epargne = 0;
   }
+  const livre = spell.grimoire && copieDeSort(cat) ? caster.items?.find((i) => i.uid === spell.grimoire) : undefined;
+  if (livre) lignes.push(...utiliserLObjetPorte(get, set, caster, livre));
   if (spell.grimoire && isSort && res.isFumble && regleActive('magie-vdm-incantation', cat)) {
     lignes.push(...applyMiscast(get, set, caster, 'grimoire', { sort: spell.id, grimoire: spell.grimoire }));
   }

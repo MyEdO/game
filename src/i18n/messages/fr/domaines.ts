@@ -17,7 +17,7 @@ type PrefixesDuDomaine = {
   fiche: 'determination' | 'char' | 'cond' | 'eff' | 'sheet' | 'specSrc' | 'traitArg' | 'ref' | 'slot' | 'present' | 'party' | 'possession' | 'pf' | 'ambition' | 'plan' | 'retraite' | 'statut' | 'social' | 'marque' | 'cor' | 'article' | 'picker' | 'destin';
   soins: 'dz' | 'tra' | 'heal' | 'rest' | 'rf' | 'upkeep' | 'medic' | 'plaie' | 'drunk';
   ville: 'nouvelle' | 'metier' | 'tavern' | 'lieu' | 'justice' | 'mandat' | 'recrutement' | 'compagnie' | 'gages' | 'logement' | 'trainDeVie' | 'ville' | 'rumeur' | 'contact' | 'adhesion' | 'relache' | 'favor' | 'interlude' | 'sact' | 'entreprise' | 'etablissement' | 'exploitation' | 'engendrer' | 'pretDeTalent' | 'renseignement' | 'cv' | 'rencontre' | 'seqPot' | 'seqPanel' | 'porteParole' | 'reserve' | 'intrigue' | 'ouv' | 'chap';
-  objets: 'prix' | 'mf' | 'lm' | 'cargo' | 'mefiance' | 'money' | 'reparation' | 'essayage' | 'ajustement' | 'mecanisme' | 'usure' | 'ouvrage' | 'objet' | 'out' | 'gravure' | 'chantier' | 'bourse' | 'arme';
+  objets: 'prix' | 'mf' | 'lm' | 'cargo' | 'mefiance' | 'money' | 'reparation' | 'essayage' | 'ajustement' | 'mecanisme' | 'usure' | 'ouvrage' | 'objet' | 'out' | 'gravure' | 'chantier' | 'bourse' | 'arme' | 'copieDeSort';
   exploration: 'exploration' | 'arete' | 'fouille' | 'extinction' | 'site' | 'carnet' | 'dlg' | 'decor' | 'verrou';
   systeme: 'menu' | 'gameMenu' | 'saveload' | 'coop' | 'hote' | 'raccourci' | 'houseRules' | 'store' | 'campaign' | 'dev' | 'elagage' | 'etats' | 'createur' | 'reprise' | 'cc' | 'ptile' | 'nombre' | 'liste' | 'usable';
   edition: 'gabarits' | 'bati' | 'narratifEdit' | 'compo' | 'projet' | 'malepierre' | 'pnj' | 'naissance';

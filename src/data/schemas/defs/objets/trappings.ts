@@ -45,6 +45,7 @@ import { effetsDArmeDe } from '../../grammaire/mecanique/familles';
 import {
   flowDeConsommableSchema,
   preparationDObjetSchema,
+  contenuDuGrimoireSchema,
   ecritureDeSortSchema,
   refractionDObjetSchema,
   lectureDeSortSchema,
@@ -441,6 +442,8 @@ const doc = document(
     ecriture: ecritureDeSortSchema.optional(),
     /** Lustria 27 l.41 */
     sortsEcrits: refs('spell', { min: 1 }).optional(),
+    /** VDM 76 l.21, l.54 */
+    contenuDuGrimoire: contenuDuGrimoireSchema.optional(),
     /** VDM 21 l.154-166 */
     refraction: z.array(refractionDObjetSchema).min(1, 'un prisme a au moins un usage').optional(),
     /** LDB 23 l.74 ; LDB 69 l.5-30 ; CRB 093 l.5-34 */
@@ -581,6 +584,7 @@ const doc = document(
     specsSource: { label: 'Registre de spécialisations', hint: 'Les entrées que désigne la spécialisation de l’objet' },
     avantagesDuModele: { label: 'Avantages du modèle', hint: 'Ce que ce modèle de casque apporte à qui le porte, visière fermée' },
     sortsEcrits: { label: 'Sorts du livre', hint: 'Ceux que contient tout exemplaire de ce grimoire' },
+    contenuDuGrimoire: { label: 'Contenu du grimoire', hint: 'Le Domaine et le nombre des Sorts que contient chaque exemplaire, tirés à sa naissance' },
     lecture: { label: 'Lecture du Sort', hint: 'Le Test qui lance le Sort que l’objet porte, ou aucun ; le Sort lancé détruit l’objet, ou dépense sa recharge' },
     refraction: { label: 'Prisme de pouvoir', hint: 'Ses usages, une fois posé au lieu : chacun un Test étendu' },
     ecriture: { label: 'Écriture en cours de partie', hint: 'Le Test étendu qui prépare l’objet ; lancer ensuite son Sort l’y inscrit' },

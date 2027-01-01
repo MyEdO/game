@@ -75,4 +75,6 @@ export interface TestDeChacun {
 export interface TestEtenduClos extends TestEtendu {
   label: PlayerText;
   meneur: string;
+  /** Le DR du dernier jet du meneur ; absent sans dé. */
+  dr?: number;
 }

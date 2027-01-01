@@ -295,7 +295,7 @@ export function refusDuRituel(s: EtatDuRituel, lanceur: Combatant, sort: SpellDa
   if (sort.cn == null && sort.ritual?.cnFrom === undefined) return { motif: 'rituelNoFormula', ...nomme };
   if (!canCastFromGrimoire(lanceur, sort, cat) && !sortsConnus(lanceur, cat).includes(sort.id)) return { motif: 'rituelNonAppris', ...nomme };
   if (!rituelJouable(sort)) return { motif: 'rituelNonJouable', ...nomme };
-  const mains = refusDeLireAuGrimoire(lanceur, sort, false, cat); // VDM 12 l.11
+  const mains = refusDeLireAuGrimoire(lanceur, sort, false, () => magieDuLieu(s, lanceur), cat); // VDM 12 l.11
   if (mains) return mains;
   if ((sort.ritual?.familier || sort.ritual?.beteEnHarmonie) && possessionEnJeu(s, lanceur.id)) return { motif: 'rituelDUnFamilier', ...nomme, qui: nomDe(lanceur) };
   const visee = cibleDuRituel(s, lanceur, sort, cibleId);

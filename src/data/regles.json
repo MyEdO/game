@@ -921,6 +921,39 @@
       }
     ],
     "grimoireSurincante": true,
+    "copieDeSort": {
+      "talent": {
+        "id": "lire-ecrire"
+      },
+      "minutes": 60,
+      "minutesParNi": 60,
+      "enHate": {
+        "test": {
+          "skill": {
+            "id": "savoir",
+            "spec": "magie"
+          },
+          "difficulty": "intermediaire"
+        },
+        "minutesParDR": 60,
+        "minutesAuMoins": 60
+      },
+      "profane": {
+        "test": {
+          "skill": {
+            "id": "savoir",
+            "spec": "magie"
+          },
+          "difficulty": "complexe"
+        },
+        "drParNi": 5
+      },
+      "source": {
+        "book": "vents-de-la-magie",
+        "page": 164,
+        "note": "VDM 76 l.30-31"
+      }
+    },
     "influenceCorruptrice": {
       "chiffres": [
         {
@@ -1039,6 +1072,7 @@
         "drApresContreSort": "incantation",
         "niDuGrimoire": [],
         "grimoireSurincante": false,
+        "copieDeSort": null,
         "influenceCorruptrice": {
           "tableRelevee": true
         },
@@ -1051,7 +1085,7 @@
         }
       }
     ],
-    "maison": "Le livre 5 exempte « the most accomplished skaven grey seers » de l’Influence corruptrice de la malepierre (CRB 070 l.139) sans dire lesquels : le jeu lit le Prophète gris ancien, seul grade du bestiaire au-dessus du Prophète gris. Les Sorts du Chaos sont ceux que donnent les dieux du Chaos et les Arcanes du Chaos, non les Domaines skavens (EDOC 103 l.32-34). Lecture révisable."
+    "maison": "Le livre 5 exempte « the most accomplished skaven grey seers » de l’Influence corruptrice de la malepierre (CRB 070 l.139) sans dire lesquels : le jeu lit le Prophète gris ancien, seul grade du bestiaire au-dessus du Prophète gris. Les Sorts du Chaos sont ceux que donnent les dieux du Chaos et les Arcanes du Chaos, non les Domaines skavens (EDOC 103 l.32-34). Copier un Sort en hâte prend au moins une heure, quel que soit le DR : VDM 76 l.30 ne donne pas de plancher. Lecture révisable."
   },
   {
     "id": "surincantation",

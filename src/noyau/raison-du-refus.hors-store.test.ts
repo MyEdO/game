@@ -483,6 +483,7 @@ const ECHANTILLON: { [M in MotifRedige]: readonly [Omit<RefusDuMotif<M>, 'motif'
   traitContraireAuFamilier: [{ trait: { id: 'sans-parole' }, creature: { id: 'familier-de-sorts' } }],
   rituelBeteDejaLiee: [{ animal: DAGUE, trait: { id: 'familier-lie' } }],
   rituelBeteSansTrait: [{ animal: DAGUE, trait: { id: 'dresse-magie' } }],
+  grimoireIllisible: [{ qui: HILDA, sort: { id: 'drain' }, domaine: { id: 'metal' } }],
   ventAbsent: [{ qui: HILDA, sort: { id: 'drain' }, domaine: { id: 'feu' } }],
   composantRequis: [{ qui: HILDA, sort: { id: 'nepenthes' } }],
   composantTropCher: [{ sort: { id: 'drain' }, cout: { gold: 1, silver: 2, brass: 3 } }],

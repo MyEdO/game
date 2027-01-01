@@ -38590,6 +38590,32 @@
     "capabilities": {
       "isGrimoire": true
     },
+    "contenuDuGrimoire": {
+      "domain": {
+        "id": "vie"
+      },
+      "nombre": 12
+    },
+    "effects": [
+      {
+        "trigger": "onObjetUtilise",
+        "on": "soi",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "corruptionExposure",
+                "niveau": "mineure",
+                "nature": "spirituelle"
+              }
+            ]
+          }
+        }
+      }
+    ],
     "categorie": "trapping",
     "subType": {
       "id": "livres-et-documents"
@@ -38664,7 +38690,16 @@
       "id": "livre"
     },
     "capabilities": {
-      "isGrimoire": true
+      "isGrimoire": true,
+      "lisibleSousLeVent": {
+        "id": "metal"
+      }
+    },
+    "contenuDuGrimoire": {
+      "domain": {
+        "id": "metal"
+      },
+      "nombre": 4
     },
     "categorie": "trapping",
     "subType": {

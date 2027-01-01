@@ -2883,6 +2883,7 @@ export const codex = {
   'codex.fiche.axeDeScenario': 'Axe de scénario',
   'codex.fiche.protegeDesIntemperies': 'Protège des intempéries',
   'codex.fiche.abriDeCampement': 'Abri de campement pour {places}',
+  'codex.fiche.lisibleSousLeVent': 'Ne se lit que là où le Vent du Domaine {domaine} domine',
   'codex.fiche.accrocheAvec': 'Avec {objet}, ouvre l’escalade d’une paroi réservée au Talent Grimpeur',
   'codex.fiche.sePorte': 'Se porte : {ou}',
   'codex.fiche.mainsDuContenant': 'Prend une main dès qu’il est garni',

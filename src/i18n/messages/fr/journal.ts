@@ -205,6 +205,7 @@ export const journal = {
   'journal.maladie.muee': '{name} : « {disease} » se transforme en « {vers} ».',
   'journal.designation.creneau': "{name} : « {label} » devient le choix de carrière de l'emplacement.",
   'journal.designation.composant': '{name} lie {objet} à {spell}.',
+  'journal.designation.copie': '{name} copie {spell} dans {objet}.',
   'journal.designation.domaine': '{name} lie {objet} au Domaine : {domaine}.',
   'journal.designation.nom': '{name} s’appelle désormais « {nom} ».',
   'journal.designation.personne': '{src} : {personne} est la personne désignée pour {name}.',

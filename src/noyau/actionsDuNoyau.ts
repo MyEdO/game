@@ -423,8 +423,9 @@ export interface ActionsDuNoyau extends VerbesDeJet, VerbeDeReglage, VerbeDeChoi
   /** Libère ce que retient l'objet `uid` d'un héros : la Qualité quitte l'objet et sa table se tire. ADE II 21 l.177 */
   libererLOccupant: (uid: IdDObjet) => void;
   /** Écrit le Sort `spellId` sur le support vierge `uid` d'un héros : ouvre son Test étendu, dont la réussite en fait un
-   *  écrit à achever par le lancement du Sort (`incanterLeSort`). VDM 74 l.19-27 */
-  ecrireLeParchemin: (uid: IdDObjet, spellId: IdDeSort) => void;
+   *  écrit à achever par le lancement du Sort (`incanterLeSort`). VDM 74 l.19-27. Ou le copie dans son grimoire `uid`, le temps
+   *  passant : sans Test pour un lanceur d'Arcane, `enHate` sur un Test qui l'abrège, au Test étendu pour un autre. VDM 76 l.30-31 */
+  ecrireLeSort: (uid: IdDObjet, spellId: IdDeSort, enHate?: boolean) => void;
   /** Pose le prisme de pouvoir `uid` d'un héros au lieu, pour l'usage `voie` : ouvre son Test étendu. VDM 21 l.154-166 */
   poserLePrisme: (uid: IdDObjet, voie: UsageDuPrisme['voie']) => void;
   creerLaPanoplie: (membreId: IdDeMembre) => void;
