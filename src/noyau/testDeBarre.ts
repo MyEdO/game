@@ -81,8 +81,9 @@ function avecLaBarre(get: Get, etape: CascadeStep, step: CascadeStep): CascadeSt
     const bande = { ...jugee, participants: jugee.participants.map((r) => (r === jugee.participants?.find(estLaBarre) ? { ...r, ...ajouter(r) } : r)) };
     return { ...bande, result: aggregateBatchStep(bande, cat) };
   }
-  const { modsDR, result } = ajouter(jugee as CascadeTestStep);
-  return { ...jugee, modsDR, result: { ...result, ...(!result.success && crewTestSuccess(result.sl, cat) ? issueAgregee(result.sl, true) : {}) } } as CascadeStep;
+  const seul = jugee as CascadeTestStep;
+  const { modsDR, result } = ajouter(seul);
+  return { ...seul, modsDR, result: { ...result, ...(!result.success && crewTestSuccess(result.sl, cat) ? issueAgregee(result.sl, true) : {}) } };
 }
 
 /** Le barreur du Test `step` passe par-dessus bord : d'un bateau qui flotte encore, il nage ou se noie, et sort du combat en cours.
