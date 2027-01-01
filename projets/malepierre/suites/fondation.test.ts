@@ -77,11 +77,30 @@ describe('la fondation d’une bande (MyEdO/game#5215)', () => {
     expect(factions.map((f) => rangs.get(f.id)!.rang)).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
     for (const f of factions) {
       const { nomCourt, propos } = rangs.get(f.id)!;
-      expect(f.elements.flatMap((e) => (e.type === 'ligne' ? [e.texte] : [])), f.id).toEqual([nomCourt, propos]);
+      expect(f.elements.flatMap((e) => (e.type === 'ligne' ? [e.texte] : [])), f.id).toEqual([nomCourt, expect.any(String), propos]);
       expect([/^#[0-9a-f]{6}$/i.test(f.blason!.champ!), f.blason!.embleme === undefined, f.elements.filter((e) => e.type === 'portrait').length], f.id).toEqual([true, false, expect.any(Number)]);
       expect(f.elements.filter((e) => e.type === 'portrait').length, f.id).toBeGreaterThan(4);
     }
     expect(new Set(factions.map((f) => f.blason!.embleme)).size, 'chacune son emblème').toBe(8);
+  });
+
+  it('chaque faction dit ce qu’elle change au jeu, son coût et son effet, et ses métiers en portraits', () => {
+    const joueur = ouvrirLaPartieJoueur(PARTIE_RETENUE, { graine: 1 });
+    ouvertes.push(joueur);
+    const factions = zonesDeLaPartie(joueur.o.partie.etat(), null, [])['groupe.factions'];
+    const de = (id: string) => factions.find((f) => f.id === `faction/${id}`)!;
+    const atouts = (f: Entite) => f.elements.flatMap((e) => (e.type === 'puce' ? [e] : []));
+    const troupes = (f: Entite) => f.elements.flatMap((e) => (e.type === 'entite' ? [e] : []));
+    for (const f of factions) {
+      expect(atouts(f).length, f.id).toBeGreaterThan(1);
+      expect(atouts(f).every((p) => p.icone && p.detail), f.id).toBe(true);
+      expect(troupes(f).length, f.id).toBeGreaterThan(5);
+      expect(troupes(f).every((e) => e.elements.length === 1 && e.elements[0]!.type === 'portrait'), f.id).toBe(true);
+    }
+    expect(atouts(de('peaux-vertes')).map((p) => [p.libelle, p.valeur])).toEqual([['La voix du chef', null], ['Chair à canon', null], ['Payer un gobelin', '− 2 éclats']]);
+    expect(atouts(de('mercenaires-de-marienburg')).map((p) => p.id), 'sa richesse et ses raretés').toEqual(['atout/voix-du-chef', 'atout/richesse', 'atout/raretes', 'atout/livrer-les-princes-marchands']);
+    expect(atouts(de('culte-des-possedes')).at(-1), 'le sort de ses prisonniers, hors de la vente que toutes font').toMatchObject({ id: 'atout/sacrifice-a-l-ombre', valeur: '1 captif' });
+    expect(troupes(de('clan-eshin')).map((e) => e.nom)).toEqual(expect.arrayContaining(['Assassin', 'Tireur au jezaïl', 'Rat ogre']));
   });
 
   it('sa bourse est sa richesse de départ avant son chef, puis celle que son chef porte ; ses recrues, chaque métier sous ses armes, les moins chers d’abord', () => {

@@ -30,6 +30,15 @@
 .gs-presentation .gs-faits { margin: calc(14 * var(--u)) 0 0; }
 .gs-presentation .gs-faits dd { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: calc(8 * var(--u)); }
 .gs-presentation .gs-ligne:not(button) { padding: calc(4 * var(--u)) 0; font-size: max(15px, calc(21 * var(--u))); }
+.gs-faction .gs-presentation > .gs-choses:not(.a-choisir) { grid-template-columns: minmax(0, 1fr); row-gap: calc(5 * var(--u)); }
+.gs-chrome.gs-vitrine.gs-faction .gs-presentation h3 { margin: calc(14 * var(--u)) 0 calc(6 * var(--u)); }
+.gs-faction .gs-presentation > .gs-choses:not(.a-choisir) > .gs-chose { grid-template-columns: var(--m) minmax(0, 1fr) auto; }
+.gs-faction .gs-presentation > .gs-choses:not(.a-choisir) > .gs-chose > b { grid-area: 1 / 2; font-size: var(--corps); }
+.gs-faction .gs-presentation > .gs-choses:not(.a-choisir) > .gs-chose > em { grid-area: 1 / 3; font-size: max(14px, calc(18 * var(--u))); }
+.gs-faction .gs-presentation > .gs-choses:not(.a-choisir) > .gs-chose > small { grid-area: 2 / 2 / 3 / 4; white-space: normal; }
+.gs-faction .gs-presentation > .gs-choses.a-choisir { --m: max(46px, calc(62 * var(--u))); --place: max(66px, calc(86 * var(--u))); --corps: max(12px, calc(16 * var(--u))); grid-template-columns: repeat(auto-fill, minmax(var(--place), 1fr)); gap: calc(10 * var(--u)) calc(8 * var(--u)); }
+.gs-faction .gs-presentation > .gs-choses.a-choisir > .gs-chose > b { font-size: var(--corps); line-height: 1.1; white-space: normal; text-wrap: balance; }
+.gs-faction .gs-regardee > .ecu { width: max(48px, calc(72 * var(--u))); height: max(56px, calc(84 * var(--u))); }
 .gs-presentation .ecu { width: calc(34 * var(--u)); height: calc(40 * var(--u)); }
 .gs-vitrine .ecu .meuble { color: #f3e2ac; }
 /* une constellation se lève sous la frise des étapes */
@@ -68,6 +77,15 @@
   .gs-vitrine.etal > .gs-gravure::after { background: rgba(var(--gs-fond), .88); }
   .gs-bande-debout { order: -1; height: calc(330 * var(--u)); }
   .gs-presentation { order: 0; flex: 1 1 0; }
+  /* tout d'un coup d'œil : le titre à côté de sa sortie, la date à côté des règles, la bande plus basse */
+  .gs-ecran.gs-faction > header { gap: 0 calc(24 * var(--u)); }
+  .gs-ecran.gs-faction > header > h1 { flex: 1 1 0; font-size: clamp(20px, 6.4vw, 30px); white-space: nowrap; }
+  .gs-ecran.gs-faction > header > .gs-outils { order: 0; flex: none; }
+  .gs-ecran.gs-faction > header > p:not(.gs-refus) { flex: 1 1 0; }
+  .gs-faction > .gs-bande-debout { height: calc(250 * var(--u)); }
+  .gs-faction .gs-presentation > .gs-propos { font-size: 15px; line-height: 1.3; }
+  .gs-faction .gs-presentation > .gs-choses:not(.a-choisir) > .gs-chose > small { font-size: 13px; }
+  .gs-chrome.gs-vitrine.gs-faction .gs-presentation h3 { margin: calc(12 * var(--u)) 0 calc(4 * var(--u)); }
   .gs-vitrine > .gs-offres { order: 1; align-self: stretch; }
   .gs-vitrine > .gs-offres:has(> .en-rang) { margin-inline: calc(-24 * var(--u)); }
   .gs-vitrine > .gs-appel { order: 2; align-self: stretch; }

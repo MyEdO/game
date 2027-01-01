@@ -293,9 +293,9 @@ button.gs-ligne[aria-pressed="true"]:not(.tenu) > b { color: var(--gs-or); }
 .gs-chose > .gs-touche { position: absolute; top: auto; bottom: 0; left: calc(var(--m) - 12px); min-width: 17px; height: 17px; padding: 0; border: 0; border-radius: 50%; background: rgb(var(--gs-contour)); font: 600 12px/17px "Alegreya Sans", sans-serif; text-align: center; }
 .gs-choses:not(.a-choisir) > .gs-chose.long { grid-column: 1 / -1; }
 .gs-choses:not(.a-choisir) > .gs-chose.long > em { grid-column: 2 / -1; font-size: max(15px, calc(20 * var(--u))); line-height: 1.25; white-space: normal; }
-.gs-choses.serrees { --m: max(24px, calc(34 * var(--u))); --corps: max(14px, calc(19 * var(--u))); grid-auto-flow: dense; grid-template-columns: repeat(auto-fill, minmax(max(104px, calc(160 * var(--u))), 1fr)); gap: calc(10 * var(--u)) calc(8 * var(--u)); }
+.gs-choses.serrees { --m: max(24px, calc(34 * var(--u))); --corps: max(14px, calc(19 * var(--u))); grid-auto-flow: dense; grid-template-columns: repeat(auto-fit, minmax(max(104px, calc(160 * var(--u))), 1fr)); gap: calc(10 * var(--u)) calc(8 * var(--u)); }
 .gs-choses.serrees > .gs-chose { column-gap: max(5px, calc(8 * var(--u))); }
-.gs-choses.serrees > .gs-chose > b { font-size: clamp(12px, calc((100cqw - var(--m) - 8 * var(--u)) / var(--lettres) * 2.1), var(--corps)); }
+.gs-choses.serrees > .gs-chose > b { font-size: clamp(12px, calc((100cqw - var(--m) - 8 * var(--u)) / var(--lettres) * 1.8), var(--corps)); }
 .gs-chose.pale, .gs-chose[aria-disabled="true"] { opacity: .55; }
 .gs-chose.mal > :is(b, em) { color: var(--gs-perte); }
 .gs-chose.bon > em { color: var(--gs-vive); }
