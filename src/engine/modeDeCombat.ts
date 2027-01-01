@@ -508,7 +508,6 @@ export const paExterneA = (termes: readonly PaExterne[] | undefined, loc: HitLoc
 export const paMagiqueExterneA = (termes: readonly PaExterne[] | undefined, loc: HitLocation | undefined): number =>
   paExterneA(termes?.filter((t) => t.magique), loc);
 
-/** L'issue d'une attaque. */
 /** Ce que disent d'un coup la touche et le manque. */
 interface CoupPorte {
   attackerRoll: number;

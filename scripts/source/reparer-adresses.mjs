@@ -45,10 +45,10 @@ import {
   parseChapitre,
   resoudreAdresse,
   resoudreFragment,
+  scelle,
 } from '../../src/data/schemas/source/decoupe/chapitre.ts'
 import { normText } from '../../src/data/schemas/source/decoupe/unites.ts'
 import { ouDe } from '../../src/data/schemas/source/decoupe/tables-de-section.ts'
-import { scelle } from '../../src/data/schemas/source/decoupe/chapitre.ts'
 import { CLE_PAR_DEFAUT, RACINES_PAR_DEFAUT, RACINE_DEPOT, adressesDuDepot } from './adresses.mjs'
 import { cheminChapitre, lireChapitre } from './lecteur-fs.mjs'
 import { ancresDObjet, jsonIndente, remplacerAncre } from './reecriture-ancree.mjs'
