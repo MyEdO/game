@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   areteDessinee, aretesDeLaCouche, aretesDeLaScene, cleDInstance, masqueDuRegard, paletteDeLApparence,
-  plateauDeLaScene, regardDuJeu, REGARDS, type AreteDessinee, type Regard,
+  oeilsSousPlafond, plateauDeLaScene, regardDuJeu, REGARDS, type AreteDessinee, type Regard,
 } from './aretes';
 import { aretesDesEmprises } from './volume/emprises';
 import { edgeKey } from './facades';
@@ -635,6 +635,7 @@ describe('plateau d’un navire privé — édition des terrains', () => {
     expect(avant.hune, 'la hune couvrant la passerelle est retirée').toBe(false);
     expect(avant.plateau.coupesDesNavires).toEqual({ barge: hauteurHune });
     expect(avant.plateau.oeilsSousPlafond[clePasserelle]).toBeLessThan(EYE_H);
+    expect(oeilsSousPlafond({ ...n, deplacement: 'libre' }, CAT)).toEqual({});
     expect(lu(CAT).plateau).toBe(avant.plateau);
     const vide = terrainAbsent(CAT);
     const sansPasserelle = catalogueDeTest({
