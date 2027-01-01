@@ -3,7 +3,7 @@
  * sont des pièges. Les Qualités, les livres, les Sorts et les Domaines sont des fixtures. VDM 76 l.76, l.86-94
  */
 import { beforeEach, describe, expect, it } from 'vitest';
-import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { canCastFromGrimoire, ecrireLeGrimoire, jetsDeLIdentite } from '../engine/grimoire';
@@ -71,6 +71,9 @@ function sorcier(items: ItemInstance[], spells: string[] = [], skills = ['langue
 }
 /** Ce que la fiche du sorcier montre du livre. */
 const etatDuLivre = () => possessionsAvecCle(g().party[0], g().catalogue).find((p) => p.it.uid === LIVRE)!.etat;
+/** `c` lit-il au grimoire le Sort `id` ? */
+const litAuLivre = (c: Combatant, { id }: { id: string }) => canCastFromGrimoire(c, entreeDe('spells', id, g().catalogue)!, g().catalogue);
+
 interface Lecture { tests: string[]; expositions: number; perte: number; poison: number; qualites: string[] }
 /** Le sorcier tenant `objet` y lit `sort` : d'abord son d100 d'Incantation, puis chaque Test au dé que `des` dit de sa Compétence, 1d10 à 4. */
 function lire(objet: ItemInstance, des: Record<string, number> = {}, sort = SORT_A.id, spells: string[] = []): Lecture {
@@ -115,7 +118,7 @@ describe('ce qu’une Particularité fait au lecteur (VDM 76 l.93-94)', () => {
 describe('sous serrure (VDM 76 l.86-87)', () => {
   const gestes = (uid = LIVRE) => gestesDeLObjet(g(), 'w', uid)!;
   const w = () => g().party[0];
-  const lit = () => canCastFromGrimoire(w(), SORT_A, g().catalogue);
+  const lit = () => litAuLivre(w(), SORT_A);
   it('ne se lit ni ne se copie, n’affiche rien et ne reçoit aucun Sort, jusqu’au Test de la règle des serrures qui ouvre tout', () => {
     banc.setState({ party: [sorcier([livre('q-serrure'), livre(undefined, { uid: AUTRE, sortsEcrits: [] })], [SORT_A_BIS.id])] });
     const copiables = (uid: string) => [...new Set(gestes(uid).ecrire?.choix.map((c) => c.cible.id))];
@@ -128,11 +131,22 @@ describe('sous serrure (VDM 76 l.86-87)', () => {
     expect([testEtendu(g()), lit(), gestes().dechiffrer, copiables(LIVRE), affiche()]).toEqual([null, true, null, [SORT_A_BIS.id], 2]);
     expect(copiables(AUTRE).sort()).toEqual([SORT_A.id, SORT_A_BIS.id, HAUT.id].sort());
   });
-  it('se refuse à qui n’a pas la Compétence, et un livre vide s’ouvre comme un autre', () => {
-    banc.setState({ party: [sorcier([livre('q-serrure', { sortsEcrits: [] })], [], [])] });
-    expect(gestes().dechiffrer).toMatchObject({ refus: { motif: 'nonTentable' }, choix: [{ cible: null }] });
+  it('un livre vide s’ouvre comme un autre ; sans la Compétence, un seul essai de Dextérité Très Difficile (LDB 09 l.168)', () => {
+    const essayer = (reussi: boolean) => {
+      banc.setState({ party: [sorcier([livre('q-serrure', { sortsEcrits: [] })], [], [])] });
+      expect(gestes().dechiffrer).toMatchObject({ refus: null, choix: [{ cible: null, libelle: expect.stringContaining('un seul essai') }] });
+      banc.actions.ecrireLeSort(LIVRE, null);
+      expect(testEtendu(g())).toMatchObject({ drCible: 0, target: 20 });
+      jouerLeRound(banc, reussi ? 0 : -2);
+      expect(testEtendu(g())).toBeNull();
+      return gestes().dechiffrer;
+    };
+    expect(essayer(true)).toBeNull();
+    expect(essayer(false)).toMatchObject({ refus: { motif: 'nonTentable' } });
     banc.actions.ecrireLeSort(LIVRE, null);
     expect(testEtendu(g())).toBeNull();
+    banc.setState({ party: [sorcier(w().items!)] });
+    expect(gestes().dechiffrer).toMatchObject({ refus: null, choix: [{ libelle: expect.stringContaining('2 DR') }] });
   });
 });
 
@@ -162,7 +176,7 @@ describe('un faux (VDM 76 l.93)', () => {
       banc.setState({ party: [sorcier([livre(q), livre(undefined, { uid: AUTRE, sortsEcrits: [] })], [SORT_A_BIS.id])] });
       const etat = etatDuLivre();
       const copies = (uid: string) => gestesDeLObjet(g(), 'w', uid)!.ecrire?.choix.map((c) => c.cible.id) ?? [];
-      return { etat, dechiffrer: gestesDeLObjet(g(), 'w', LIVRE)!.dechiffrer, dans: copies(LIVRE), lit: canCastFromGrimoire(g().party[0], SORT_A, g().catalogue), depuis: copies(AUTRE).includes(SORT_A.id) };
+      return { etat, dechiffrer: gestesDeLObjet(g(), 'w', LIVRE)!.dechiffrer, dans: copies(LIVRE), lit: litAuLivre(g().party[0], SORT_A), depuis: copies(AUTRE).some((id) => id === SORT_A.id) };
     };
     const vrai = vu();
     expect(vrai).toMatchObject({ lit: true, depuis: true });
@@ -170,7 +184,7 @@ describe('un faux (VDM 76 l.93)', () => {
     banc.actions.ecrireLeSort(AUTRE, SORT_A_BIS.id);
     vu('q-fausse');
     banc.actions.ecrireLeSort(LIVRE, SORT_A_BIS.id);
-    expect([SORT_A_BIS, SORT_A].map((s) => canCastFromGrimoire({ ...g().party[0], spells: [] }, s, g().catalogue)), 'le Sort copié dans ses pages s’y lit').toEqual([true, false]);
+    expect([SORT_A_BIS, SORT_A].map((s) => litAuLivre({ ...g().party[0], spells: [] }, s)), 'le Sort copié dans ses pages s’y lit').toEqual([true, false]);
   });
 });
 

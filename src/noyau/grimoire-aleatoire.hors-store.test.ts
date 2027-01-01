@@ -196,7 +196,7 @@ describe('un livre codé ou incomplet (VDM 76 l.92, l.94)', () => {
     jouerLeRound(banc, 12);
     expect([testEtendu(g()), g().gameTime - avant]).toEqual([null, 120]);
     expect([lit(SORT_A.id), lit(SORT_A_BIS.id)]).toEqual([true, false]);
-    expect([gestes().dechiffrer?.choix.map((c) => c.cible.id), [...new Set(gestes('vierge').ecrire?.choix.map((c) => c.cible.id))]]).toEqual([[SORT_A_BIS.id], [SORT_A.id]]);
+    expect([gestes().dechiffrer?.choix.map((c) => c.cible?.id), [...new Set(gestes('vierge').ecrire?.choix.map((c) => c.cible.id))]]).toEqual([[SORT_A_BIS.id], [SORT_A.id]]);
     expect(spellCost(w(), fiche(), g().catalogue), 'ouvert, le livre fixe son prix').toBe(nu + 50);
   });
   it('se refuse à qui n’a pas la Compétence', () => {

@@ -106,6 +106,7 @@ export const objets = {
   'dechiffrement.titre': 'Rendre {sort} lisible dans {objet}',
   'dechiffrement.ouvrir': 'Ouvrir la serrure de {objet}',
   'dechiffrement.serrure': 'Ouvrir la serrure ({competence}, {dr} DR)',
+  'dechiffrement.serrureUnEssai': 'Ouvrir la serrure ({competence}, un seul essai)',
   'dechiffrement.sort': '{sort} ({competence}, {dr} DR, {n} {n:heure|heures} par Test)',
   'copieDeSort.titre': 'Copier {sort} dans {objet}',
   'copieDeSort.pleine': '{sort} ({n} {n:heure|heures})',

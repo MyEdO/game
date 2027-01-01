@@ -1627,6 +1627,8 @@ export interface ItemInstance extends ProprietesIntrinsequesDObjet, Omit<WeaponL
   sortsEcrits?: string[];
   /** Les Sorts de ce grimoire fermé que son Test étendu a ouverts pour de bon (`sortsLisibles`). VDM 76 l.92, l.94 */
   sortsDechiffres?: string[];
+  /** La serrure de ce grimoire a déjà subi son seul essai de Dextérité (`ouvertureDuLivre`). LDB 09 l.168 */
+  serrureTentee?: true;
   /** Ceux de ses Sorts qui sont des pièges (`contenuDuGrimoire.piegesAuPlus`), tirés à sa naissance. VDM 76 l.76 */
   sortsPieges?: string[];
   /** Les heures de jeu d'où court la recharge de chaque pouvoir usé de CET exemplaire (`decharger`, `engine/recharge.ts`).

@@ -7,7 +7,7 @@
 import { copieEnSorcier, ecritureSur, minutesDeLaCopie, refusDEcrire, refusDeCopier, sortsACopier } from '../engine/lecture';
 import { fermetureDuLivre, litSortParSort, livreSansSerrure, sortsLisibles } from '../engine/grimoire';
 import { testDeRegle } from '../engine/reglesChiffrees';
-import { peutTenter, refusNePeutTenter } from '../engine/skills';
+import { peutTenter, refusNePeutTenter, testInterdit } from '../engine/skills';
 import { copieDeSort } from '../engine/politiqueDIncantation';
 import { catalogueDu } from '../engine/catalogueDu';
 import { itemLabel } from '../engine/items/don';
@@ -32,6 +32,8 @@ import type { Get, Set } from './flowTypes';
 import { jetDuPorteurSeul } from './effets/testEtendu';
 import { nomDe } from '../engine/nom';
 import { touchActors } from './combatOrParty';
+import { designeGaranti } from './ligneDeJet';
+import { libelleDuTeste } from './rollSeam';
 import { membreParId } from './compagnies';
 import { ecrireLesPorteurs, porteurDeLObjet, refusDuHerosPorteur } from './monde/carrier';
 import { refusDInventaire, refuseSi } from './verrousDeFiche';
@@ -71,38 +73,41 @@ export function offreDeLaCopie(s: Jeu & Partial<CatalogueDeLaPartie>, hero: Comb
   };
 }
 
-/** Le Test étendu qui ouvre `livre`, et s'il n'en ouvre qu'un Sort (`sortParSort`) ; `undefined` d'un livre ouvert. VDM 76 l.86-87, l.92, l.94 ; LDB 09 l.166-176 */
-function ouvertureDuLivre(livre: ItemInstance, cat: Catalogue) {
+/** Le Test étendu par lequel `hero` ouvre `livre`, et s'il n'en ouvre qu'un Sort (`sortParSort`) ; sans la Compétence d'une serrure
+ *  simple, le seul essai de sa voie `ou` (`seul`), une fois par livre ; `undefined` d'un livre ouvert. VDM 76 l.86-87, l.92, l.94 ; LDB 09 l.166-176 */
+function ouvertureDuLivre(hero: Combatant, livre: ItemInstance, cat: Catalogue) {
   const fermeture = fermetureDuLivre(livre, cat);
   if (!fermeture) return undefined;
-  if (!('serrure' in fermeture)) return { test: fermeture.test, drCible: fermeture.drParSort, minutesParRound: fermeture.minutesParTest, sortParSort: true };
-  const { skill, difficulty, drCible } = testDeRegle('serrures', fermeture.serrure, cat);
-  return { test: { skill: garanti(skill, fermeture.serrure, 'Compétence de la serrure'), difficulty }, drCible: garanti(drCible, fermeture.serrure, 'DR de la serrure'), minutesParRound: undefined, sortParSort: false };
+  if (!('serrure' in fermeture)) return { test: fermeture.test, drCible: fermeture.drParSort, minutesParRound: fermeture.minutesParTest, sortParSort: true, seul: false };
+  const { skill: ref, difficulty, drCible, ou } = testDeRegle('serrures', fermeture.serrure, cat);
+  const skill = garanti(ref, fermeture.serrure, 'Compétence de la serrure');
+  if (ou && !livre.serrureTentee && !peutTenter(hero, { skill }, cat) && !testInterdit(hero, skill, cat)) return { test: { ...designeGaranti(ou[0], fermeture.serrure), difficulty: garanti(ou[0].difficulty, fermeture.serrure, 'Difficulté du seul essai') }, drCible: 0, minutesParRound: undefined, sortParSort: false, seul: true };
+  return { test: { skill, difficulty }, drCible: garanti(drCible, fermeture.serrure, 'DR de la serrure'), minutesParRound: undefined, sortParSort: false, seul: false };
 }
 
-/** Pourquoi `hero` n'ouvre pas maintenant son grimoire `livre` au Test de Compétence `skill` ; ou `null`. VDM 76 l.86-87, l.92, l.94 */
-function refusDeDechiffrer(s: Jeu & Partial<CatalogueDeLaPartie>, hero: Combatant, livre: ItemInstance, { test: { skill } }: NonNullable<ReturnType<typeof ouvertureDuLivre>>): RaisonDuRefus | null {
+/** Pourquoi `hero` n'ouvre pas maintenant son grimoire `livre` au Test `test` ; ou `null`. VDM 76 l.86-87, l.92, l.94 */
+function refusDeDechiffrer(s: Jeu & Partial<CatalogueDeLaPartie>, hero: Combatant, livre: ItemInstance, { test }: NonNullable<ReturnType<typeof ouvertureDuLivre>>): RaisonDuRefus | null {
   const cat = catalogueDu(s);
   const objet = objetATravailler(s, livre.uid);
-  return 'refus' in objet ? objet.refus : refusHorsDEtatDAgir(hero, cat) ?? (peutTenter(hero, { skill }, cat) ? null : refusNePeutTenter(hero, { skill }));
+  return 'refus' in objet ? objet.refus : refusHorsDEtatDAgir(hero, cat) ?? (peutTenter(hero, test, cat) ? null : refusNePeutTenter(hero, test));
 }
 
 /** Ce qui reste fermé du grimoire `livre` de `hero`, au Test étendu qui l'ouvre : chacun de ses Sorts, ou le livre entier (`cible` nulle) sous
  *  serrure, qu'il soit écrit ou non ; `null` sans rien de fermé. PUR. VDM 76 l.86-87, l.92, l.94 */
 export function offreDuDechiffrement(s: Jeu & Partial<CatalogueDeLaPartie>, hero: Combatant, livre: ItemInstance): GesteAChoix<Sort | null> | null {
   const cat = catalogueDu(s);
-  const ouverture = livre.destroyed ? undefined : ouvertureDuLivre(livre, cat);
+  const ouverture = livre.destroyed ? undefined : ouvertureDuLivre(hero, livre, cat);
   if (!ouverture) return null;
-  const { drCible: dr, minutesParRound, test, sortParSort } = ouverture;
+  const { drCible: dr, minutesParRound, test, sortParSort, seul } = ouverture;
   const lisibles = sortsLisibles(livre, cat);
-  const competence = refLabel('skills', test.skill, undefined, cat);
+  const competence = libelleDuTeste(test, cat);
   const fermes = sortParSort ? (livre.sortsEcrits ?? []).flatMap((id) => (lisibles.includes(id) ? [] : entreeDe('spells', id, cat) ?? [])) : [null];
   if (!fermes.length) return null;
   return {
     refus: refusDeDechiffrer(s, hero, livre, ouverture),
     choix: fermes.map((sort) => ({
       cible: sort,
-      libelle: sort ? t('dechiffrement.sort', { sort: dataLabel(sort.label), dr, n: (minutesParRound ?? 0) / 60, competence }) : t('dechiffrement.serrure', { dr, competence }),
+      libelle: sort ? t('dechiffrement.sort', { sort: dataLabel(sort.label), dr, n: (minutesParRound ?? 0) / 60, competence }) : seul ? t('dechiffrement.serrureUnEssai', { competence }) : t('dechiffrement.serrure', { dr, competence }),
       geste: { verbe: 'ecrireLeSort' as const, args: [livre.uid, sort && sort.id] },
     })),
   };
@@ -113,13 +118,13 @@ export function offreDuDechiffrement(s: Jeu & Partial<CatalogueDeLaPartie>, hero
 function dechiffrerLeSort(get: Get, set: Set, hero: Combatant, livre: ItemInstance, sort: Sort | null): void {
   const s = get();
   const cat = s.catalogue;
-  const ouverture = garanti(ouvertureDuLivre(livre, cat), livre.uid, 'Test du grimoire fermé');
+  const ouverture = garanti(ouvertureDuLivre(hero, livre, cat), livre.uid, 'Test du grimoire fermé');
   if (refuseSi(get, set, (etat) => refusDeDechiffrer(etat, hero, livre, ouverture))) return;
   const stake = livre.trappingId ? derivedStake({ kind: 'objet', id: livre.trappingId }, cat) : undefined;
   s.ouvrirLeTestEtendu({
     jet: jetDuPorteurSeul(hero, ouverture.test, cat), label: sort ? t('dechiffrement.titre', { sort: dataLabel(sort.label), objet: itemLabel(livre, cat) }) : t('dechiffrement.ouvrir', { objet: itemLabel(livre, cat) }),
-    drCible: ouverture.drCible, minutesParRound: ouverture.minutesParRound,
-    outcome: { kind: 'dechiffrementDeSort', meta: { heroId: hero.id, uid: livre.uid, ...(sort ? { spellId: sort.id } : {}) } },
+    drCible: ouverture.drCible, minutesParRound: ouverture.minutesParRound, ...(ouverture.seul ? { tentativesMax: 1 } : {}),
+    outcome: { kind: 'dechiffrementDeSort', meta: { heroId: hero.id, uid: livre.uid, ...(ouverture.seul ? { seul: true } : {}), ...(sort ? { spellId: sort.id } : {}) } },
     ...(stake ? { stake } : {}),
   });
 }
@@ -210,14 +215,15 @@ export const TABLES = {
       const sort = garanti(entreeDe('spells', spellId, cat), spellId, 'Sort copié');
       finirLaCopie(get, set, { heroId, uid, sort }, minutesDeLaCopie(garanti(copieDeSort(cat), spellId, 'règle de la copie'), sort, atteint && enHate ? dr : 0), atteint);
     },
-    /** Atteint, le Sort, ou sans lui tout le livre, s'ouvre pour de bon ; perdu quand le livre a quitté le héros. VDM 76 l.86-87, l.92, l.94 */
+    /** Atteint, le Sort, ou sans lui tout le livre, s'ouvre pour de bon ; manqué, le seul essai d'une serrure ne se reprend pas ; perdu quand le livre a quitté le héros. VDM 76 l.86-87, l.92, l.94 ; LDB 09 l.168 */
     dechiffrementDeSort: (get, set, { outcome }, atteint) => {
       const cat = get().catalogue;
       const [heroId, uid] = (['heroId', 'uid'] as const).map((k) => String(outcome?.meta?.[k]));
       const spellId = outcome?.meta?.spellId;
-      if (!atteint) return;
+      if (!atteint && !outcome?.meta?.seul) return;
       if (!membreParId(get(), heroId)?.items?.some((i) => i.uid === uid && !i.destroyed)) return { applique: [entreeDeConsequencePerdue({ entite: spellId === undefined ? { kind: 'regle', id: 'serrures' } : { kind: 'sort', id: String(spellId) } }, 'cible')] };
-      set(ecrireLesPorteurs(get(), { [heroId]: (items) => items.map((i) => (i.uid !== uid ? i : spellId === undefined ? livreSansSerrure(i, cat) : { ...i, sortsDechiffres: [...(i.sortsDechiffres ?? []), String(spellId)] })) }, cat));
+      const ouvert = (i: ItemInstance): ItemInstance => (!atteint ? { ...i, serrureTentee: true } : spellId === undefined ? livreSansSerrure(i, cat) : { ...i, sortsDechiffres: [...(i.sortsDechiffres ?? []), String(spellId)] });
+      set(ecrireLesPorteurs(get(), { [heroId]: (items) => items.map((i) => (i.uid === uid ? ouvert(i) : i)) }, cat));
     },
   } satisfies PartDeTable<'issuesDeTestEtendu', typeof ISSUES_DE_TEST_ETENDU>,
 } satisfies FragmentDeTables;
