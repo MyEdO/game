@@ -16,12 +16,9 @@ import type { EffectifDuLieu } from '../data/schemas/grammaire/effectif';
 import type { Id } from '../data/schemas/grammaire/ref';
 import {
   interet,
-  MANQUES_ADMIS,
+  valeursDesAccords,
   memePartie,
   rangDansLAccord,
-  SEMAINES_APRES_UN_REFUS,
-  SEMAINES_AVANT_DE_ROMPRE,
-  SEMAINES_DU_DU,
   sontLies,
   type AccordConclu,
   type Enjeux,
@@ -41,7 +38,16 @@ import { actorStatus } from '../engine/social';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import { payerLesGages, refusDuMontant, toucherPourLaCompagnie } from './bourseFlow';
-import { avecLaCompagnie, compagnieParId, designeLaCompagnie, effectifDeLaCompagnie, estDUnJoueur, membresDebout, placeDuHeros } from './compagnies';
+import {
+  avecLaCompagnie,
+  compagnieParId,
+  compagnieQuiAgit,
+  designeLaCompagnie,
+  effectifDeLaCompagnie,
+  estDUnJoueur,
+  membresDebout,
+  placeDuHeros,
+} from './compagnies';
 import { aDejaNote, ententeEnvers, faireTomberLEntente, noterLEntente, type Jugee } from './ententes';
 import { grantFavor } from './favorFlow';
 import { ecrireLEffectif, factionDuTenant, hommesDuLieuEntier, postesDeLaFaction, rejoindreUnLieu, tenantEnPersonne } from './garde';
@@ -124,7 +130,7 @@ const semaineDeSolde = (s: EnJeu, parties: readonly PartieDAccord[], semaines = 
   fromBrass(semaines * Math.max(toBrass(enPieces('gold', 1)), Math.min(...parties.map((p) => toBrass(soldeDuJour({ effectif: hommesEnNombre(s, p) }, s.catalogue)) * joursParSemaine(s.catalogue)))));
 
 /** Les semaines d'une échéance de l'accord `x` à l'autre : chacune, pour qui l'on loue. PUR. Valeur maison. */
-export const semainesDuDu = (s: EnJeu, x: Pick<AccordConclu, 'nature'>): number => (natureDe(s, x).loue ? 1 : SEMAINES_DU_DU);
+export const semainesDuDu = (s: EnJeu, x: Pick<AccordConclu, 'nature'>): number => (natureDe(s, x).loue ? 1 : valeursDesAccords(s.catalogue).echeanceSemaines);
 
 /** Les versements que doit l'accord `x` : celui de l'échéance, et ceux qui ont manqué. */
 const versementsDus = ({ du }: Pick<AccordConclu, 'du'>): number => 1 + (du?.manques ?? 0);
@@ -295,7 +301,7 @@ const noterLeRefus = (set: Ecrire, x: Proposition): void =>
 
 /** La faction sollicitée tranche la proposition `x`, faite avec `dr` DR : elle accepte (`interet`), ou refuse. */
 function trancher(get: Get, set: Ecrire, x: Proposition, dr: number): void {
-  if (interet(enjeuxDe(get(), x), dr) >= 0) return conclure(get, set, x);
+  if (interet(enjeuxDe(get(), x), get().catalogue, dr) >= 0) return conclure(get, set, x);
   noterLeRefus(set, x);
   if (x.entre.some((p) => 'compagnie' in p)) direLAccord(get, x, x.de, 'refuse');
 }
@@ -432,7 +438,7 @@ function solderLeDu(get: Get, set: Ecrire, x: AccordConclu): void {
   ecrireLAccord(set, x, (y) => ({ ...y, du: { echeance: du.echeance + semainesDuDu(s, x) * minutesParSemaine(s.catalogue), manques } }));
   if (loue) return paye ? undefined : direLAccord(get, x, 1, 'sansService');
   if (regle) return paye && 'faction' in creancier ? noterLEntente(get, set, [creancier.faction.id], [jugee(s, debiteur)], 'duRegle') : undefined;
-  if (manques >= MANQUES_ADMIS) return trahir(get, set, x, 0);
+  if (manques >= valeursDesAccords(s.catalogue).manquesAdmis) return trahir(get, set, x, 0);
   direLAccord(get, x, 0, 'manque');
   if ('faction' in creancier) noterLEntente(get, set, [creancier.faction.id], [jugee(s, debiteur)], 'duManque');
 }
@@ -454,20 +460,19 @@ export function suivreLesAccords(get: Get, set: Ecrire): void {
     if (enCours.du?.servi && 'faction' in employeur) noterLEntente(get, set, [employeur.faction.id], [jugee(get(), louee)], 'duRegle');
   }
   const s = get();
+  const { refusSemaines } = valeursDesAccords(s.catalogue);
   set({ pourparlers: s.pourparlers.flatMap((p) => {
     const age = semainesDepuis(s, p.le);
-    return age >= SEMAINES_APRES_UN_REFUS ? [] : age >= 1 && !p.refuse && !accordEntre(s, ...p.entre) ? [{ ...p, refuse: 'refuse' as const }] : [p];
+    return age >= refusSemaines ? [] : age >= 1 && !p.refuse && !accordEntre(s, ...p.entre) ? [{ ...p, refuse: 'refuse' as const }] : [p];
   }) });
 }
 
 /** Ce qui ferme à la compagnie `id` toute diplomatie : la règle éteinte ; en combat, sous une rencontre révélée ; aucun tour ; une compagnie inconnue, ou que nul joueur ne mène. PUR. */
 function refusDeNegocier(s: EnJeu, id: IdDeCompagnie): RaisonDuRefus | null {
   if (!regle('diplomatie', s.catalogue)) return { motif: 'regleEteinte', regle: { id: REGLE_DE_LA_DIPLOMATIE.id } };
-  if (s.battle) return { motif: 'tourApresLeCombat' };
   if (!s.tourDeCampagne) return { motif: 'aucunTour' };
-  if (s.tourDeCampagne.rencontres.length) return { motif: 'tourRevele' };
-  const c = compagnieParId(s, id);
-  return c && estDUnJoueur(c) ? null : { motif: 'compagnieHorsDeLaPartie' };
+  const agit = compagnieQuiAgit(s, id);
+  return agit.refus ?? (estDUnJoueur(agit.c) ? null : { motif: 'compagnieHorsDeLaPartie' });
 }
 
 /** La proposition de l'accord `accord` que fait la compagnie `id` à la faction `faction` ; `doit` : c'est elle qui en devrait le dû. PUR. */
@@ -482,9 +487,6 @@ export function refusDeProposerUnAccord(s: EnJeu, id: IdDeCompagnie, x: Proposit
   const dot = dotDe(s, x);
   return dot ? refusDuMontant(s, dot, { compagnie: id }) : null;
 }
-
-/** L'entente où une faction n'a plus rien à gagner d'un présent. Valeur maison. */
-const ENTENTE_ACQUISE = 60;
 
 /** Ce qui refuse à la compagnie `id` le geste `geste` envers la faction `faction` : ce qui lui ferme toute diplomatie (`refusDeNegocier`), puis, au geste, nulle proposition ou une qui ne tient plus ; une faction qui
  *  l'estime déjà, ou un présent déjà fait cette semaine ; rien qu'elle ait refusé, une Faveur qu'on lui doit déjà, ou personne pour la promettre ; nul accord, rien à verser, ou pas de quoi ; un accord
@@ -508,7 +510,7 @@ export function refusEnversLaFaction(s: EnJeu, id: IdDeCompagnie, faction: Id<'f
     const p = jugee(s, moi);
     if (!traite(s, faction)) return { motif: 'neTraitePas' };
     if (p.faction === faction) return { motif: 'dejaDesSiens' };
-    if (ententeEnvers(s, faction, p) >= ENTENTE_ACQUISE) return { motif: 'dejaBienVu' };
+    if (ententeEnvers(s, faction, p) >= valeursDesAccords(s.catalogue).ententeAcquise) return { motif: 'dejaBienVu' };
     return aDejaNote(s, faction, p, 'cadeau') ? { motif: 'cadeauRecent' } : refusDuMontant(s, prixDuPresent(s, id), { compagnie: id });
   }
   const x = accordEntre(s, moi, deLaFaction(faction));
@@ -524,7 +526,7 @@ export function refusEnversLaFaction(s: EnJeu, id: IdDeCompagnie, faction: Id<'f
     case 'denoncer':
       if (semaines !== undefined) return { motif: 'accordATerme' };
       if (mariage) return { motif: 'mariageIndissoluble' };
-      if (semainesDepuis(s, x.depuis) < SEMAINES_AVANT_DE_ROMPRE) return { motif: 'accordTropNeuf' };
+      if (semainesDepuis(s, x.depuis) < valeursDesAccords(s.catalogue).ruptureSemaines) return { motif: 'accordTropNeuf' };
       return doit && x.du?.manques ? { motif: 'duEnRetard' } : null;
     case 'trahir': return null;
   }

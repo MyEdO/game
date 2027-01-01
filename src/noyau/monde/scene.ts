@@ -1038,18 +1038,18 @@ export function doorAt(scene: Pick<Scene, 'walls' | 'flags'>, x: number, y: numb
   return aretesA(scene, x, y, side, z).find((w) => porteEnJeu(scene, w));
 }
 
-/** Pose l'état RÉVÉLÉ/MASQUÉ d'une porte secrète (flag runtime) — renvoie une NOUVELLE Scène. No-op
- *  (même réf) si l'arête ne porte pas de porte `secret`. PUR. */
+/** `scene` où le flag `cle` de la porte secrète de l'arête vaut `valeur` ; la même si l'arête n'en porte pas. PUR. */
+const poserLeFlagDuSecret = <S extends Pick<Scene, 'walls' | 'flags'>>(scene: S, x: number, y: number, side: WallSide, z: number, cle: string, valeur: boolean): S =>
+  aretesA(scene, x, y, side, z).some((w) => !!secretAuteur(w)) ? { ...scene, flags: { ...scene.flags, [cle]: valeur } } : scene;
+
+/** La porte secrète de l'arête, RÉVÉLÉE ou MASQUÉE (`secretKey`). PUR. */
 export function setDoorRevealed<S extends Pick<Scene, 'walls' | 'flags'>>(scene: S, x: number, y: number, side: WallSide, z: number, revealed: boolean): S {
-  if (!aretesA(scene, x, y, side, z).some((w) => !!secretAuteur(w))) return scene;
-  return { ...scene, flags: { ...scene.flags, [secretKey(x, y, side, z)]: revealed } };
+  return poserLeFlagDuSecret(scene, x, y, side, z, secretKey(x, y, side, z), revealed);
 }
 
-/** Pose la marque de TENTATIVE d'une porte secrète (flag runtime, `secretTenteKey`) — renvoie une
- *  NOUVELLE Scène. No-op (même réf) si l'arête ne porte pas de porte `secret`. PUR. */
+/** La porte secrète de l'arête, marquée TENTÉE ou non (`secretTenteKey`). PUR. */
 export function setDoorTentee<S extends Pick<Scene, 'walls' | 'flags'>>(scene: S, x: number, y: number, side: WallSide, z: number, tentee: boolean): S {
-  if (!aretesA(scene, x, y, side, z).some((w) => !!secretAuteur(w))) return scene;
-  return { ...scene, flags: { ...scene.flags, [secretTenteKey(x, y, side, z)]: tentee } };
+  return poserLeFlagDuSecret(scene, x, y, side, z, secretTenteKey(x, y, side, z), tentee);
 }
 
 /** Pose l'état OUVERT/FERMÉ d'une porte (flag runtime) — renvoie une NOUVELLE Scène (réf changée →

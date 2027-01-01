@@ -90,6 +90,7 @@ const NOMMES = [
   // `rencontreDefavorableSchema` : l'éclaireur prévenu l'évite ou non. DSLF 118 l.61
   'evitable|subie',
   // `interruptible` d'une op `delayed` (#5336) : ce que son interruption perd. LDB 43 l.20, l.97
+  'pre|chemin|nappe|terre|boue',
   'priere|soin',
   // `sujetDeNouvelleSchema` : ce dont parle qui raconte des nouvelles. MyEdO/game#7917
   'places|routes|travail',
@@ -178,7 +179,7 @@ const NOMMES = [
   // `refusDeLaDetteSchema` : ce qu'un débiteur refuse à son créancier. ADE3 07 l.23, l.29
   'interet|dette',
   // `effetDurableSchema` : les effets durables d'une op et d'une Condition `effetDurable`.
-  'esprit-aneanti|esprit-brise|salete-affrontee|corruption-recente|vice-assouvi|en-manque|vice-au-grand-jour|acide-sur-l-armure|fievre-dessechante|accuse-de-sorcellerie|apparence-embellie|cri-bestial|bande-du-recherche|bourse-pleine|offrande-a-la-nature|bourse-vide|bete-en-fuite|battue|cape-enduite|bourbier-d-abattement|camp-menace|debout-sur-sa-pierre-de-serment|chasseur-aux-trousses|demangeaison-attenuee|distrait|cecite-divine|devotion-a-prouver|endolori|marque-du-mutin|travail-bacle|domaine-tire|sang-frais|gros-bras|receleur-indique|venin-qui-endort|vents-defavorables-ignores|mauvaise-humeur|menace-sur-la-route|nuits-hantees|poison-persistant|membres-geles|paumes-violettes|paleur-cadaverique|poudre-de-veine|reputation-entachee|reputation-redoree|souille|membre-de-guilde|sang-bouillant|indice-geologie|indice-savoir-local|indice-ragot|indice-seconde-vue|indice-temps|parmi-les-esprits|parle-aux-betes|ordre-a-vue|parle-aux-oiseaux|parle-aux-morts|parle-a-la-nature|toutes-les-langues|bonne-impression|bonnes-adresses|medisances|vole-sur-la-route|recommandation|gratitude-promise|souvenir-efface|style-de-combat|ferveur-rituelle|fureur-rituelle|songes-corrupteurs|purulence|sens-exacerbes|voile-d-ombre|masque-enchante|sceptre-qui-se-recharge|test-compromis|vie-de-crime|art-de-la-troupe|depart-ivre-mort|marchandage-d-office|lettre-de-l-edition|tente-par-un-appat|obsession-1|obsession-2|obsession-3|obsession-4|sans-ambition-courte|hors-de-son-corps|sans-trace|foule-acquise|oreille-d-une-foule|haine-redoublee|coup-furieux|localisation-frappee|frenesie-tenace|pieges-reperes|chair-de-troll|nuage-embrase|penitence-due|excommunie|chasse-par-son-dieu|hurlement-de-la-bete-surmonte|bave-gluante|champichaman|morsure-du-crane-pourpre|pris-de-panique|objets-magiques-reveles|releve-des-morts|egare-dans-un-mirage|mene-dans-un-mirage|egare-hors-des-routes|etape-cartographiee|route-eclairee|voyage-planifie|offrande-de-vaul|meditation-des-cadai|esprit-domine-le-corps|sanctuaire-ouvert|veille-des-flammes|oeil-de-la-tempete|sanctuaire-de-l-esprit|etude-de-hoeth|etude-recente|envoute|sourd-au-chant|sagesse-de-hoeth|brumes-tournoyantes|brume-effrayante|cadence-ecoutee|cadence-remarquee|augure-morrslieb|augure-morrslieb-inverse|augure-morr|augure-morr-inverse|augure-ulric|augure-ulric-inverse|augure-la-tour|augure-la-tour-inverse|augure-sigmar|augure-sigmar-inverse|augure-le-marteau-legendaire|augure-le-marteau-legendaire-inverse|augure-verena|augure-verena-inverse|augure-blitzbeil|augure-blitzbeil-inverse|augure-le-donjon|augure-le-donjon-inverse|augure-le-demon|augure-le-demon-inverse|pret|brule-par-la-pluie-toxique|fige-dans-sa-fourrure|yeux-pleins-de-cendres|expose-par-un-vetement-souille|stigmates-du-rat-cornu|beni-par-le-rat-cornu|tout-a-son-affaire|tournoiement-du-fanatique|reserve-d-eau-de-mer|malediction-decryptee|ennemis-ligues|bravoure-usurpee|lame-coincee|lame-arrachee|vacarme-maudit|puanteur-maudite|brulure-acide|blessee-au-service|exposition-froid|exposition-chaleur|grosses-gouttes|alopecie|zones-degarnies|changement-de-voix|changement-haut-en-couleur|goitre|verrues|mycose|voix-rauque|hallucinations|odeur-de-soufre|chevelure-abondante|cheveux-dans-la-bouche|pouvoir-concentre|fascination-du-chaos|cicatrices-qui-demangent|cicatrices-apaisees|crainte-des-morts-vivants',
+  'dupe-aveugle|dupe-empetre|dupe-en-flammes|esprit-aneanti|esprit-brise|salete-affrontee|corruption-recente|vice-assouvi|en-manque|vice-au-grand-jour|acide-sur-l-armure|fievre-dessechante|accuse-de-sorcellerie|apparence-embellie|cri-bestial|bande-du-recherche|bourse-pleine|offrande-a-la-nature|bourse-vide|bete-en-fuite|animal-souffrant|battue|cape-enduite|bourbier-d-abattement|camp-menace|debout-sur-sa-pierre-de-serment|chasseur-aux-trousses|demangeaison-attenuee|distrait|cecite-divine|devotion-a-prouver|endolori|marque-du-mutin|travail-bacle|domaine-tire|sang-frais|gros-bras|receleur-indique|venin-qui-endort|vents-defavorables-ignores|mauvaise-humeur|menace-sur-la-route|nuits-hantees|poison-persistant|membres-geles|paumes-violettes|paleur-cadaverique|poudre-de-veine|reputation-entachee|reputation-redoree|souille|membre-de-guilde|sang-bouillant|indice-geologie|indice-savoir-local|indice-ragot|indice-seconde-vue|indice-temps|parmi-les-esprits|parle-aux-betes|ordre-a-vue|parle-aux-oiseaux|parle-aux-morts|parle-a-la-nature|toutes-les-langues|bonne-impression|bonnes-adresses|medisances|vole-sur-la-route|recommandation|gratitude-promise|souvenir-efface|style-de-combat|ferveur-rituelle|fureur-rituelle|songes-corrupteurs|purulence|sens-exacerbes|voile-d-ombre|masque-enchante|sceptre-qui-se-recharge|test-compromis|vie-de-crime|art-de-la-troupe|depart-ivre-mort|marchandage-d-office|lettre-de-l-edition|tente-par-un-appat|obsession-1|obsession-2|obsession-3|obsession-4|sans-ambition-courte|hors-de-son-corps|sans-trace|foule-acquise|oreille-d-une-foule|haine-redoublee|coup-furieux|localisation-frappee|frenesie-tenace|pieges-reperes|chair-de-troll|nuage-embrase|penitence-due|excommunie|chasse-par-son-dieu|hurlement-de-la-bete-surmonte|bave-gluante|champichaman|morsure-du-crane-pourpre|pris-de-panique|objets-magiques-reveles|releve-des-morts|egare-dans-un-mirage|mene-dans-un-mirage|egare-hors-des-routes|etape-cartographiee|route-eclairee|voyage-planifie|offrande-de-vaul|meditation-des-cadai|esprit-domine-le-corps|sanctuaire-ouvert|veille-des-flammes|oeil-de-la-tempete|sanctuaire-de-l-esprit|etude-de-hoeth|etude-recente|envoute|sourd-au-chant|sagesse-de-hoeth|brumes-tournoyantes|brume-effrayante|cadence-ecoutee|cadence-remarquee|augure-morrslieb|augure-morrslieb-inverse|augure-morr|augure-morr-inverse|augure-ulric|augure-ulric-inverse|augure-la-tour|augure-la-tour-inverse|augure-sigmar|augure-sigmar-inverse|augure-le-marteau-legendaire|augure-le-marteau-legendaire-inverse|augure-verena|augure-verena-inverse|augure-blitzbeil|augure-blitzbeil-inverse|augure-le-donjon|augure-le-donjon-inverse|augure-le-demon|augure-le-demon-inverse|pret|brule-par-la-pluie-toxique|fige-dans-sa-fourrure|yeux-pleins-de-cendres|expose-par-un-vetement-souille|stigmates-du-rat-cornu|beni-par-le-rat-cornu|tout-a-son-affaire|tournoiement-du-fanatique|reserve-d-eau-de-mer|malediction-decryptee|ennemis-ligues|bravoure-usurpee|lame-coincee|lame-arrachee|vacarme-maudit|puanteur-maudite|brulure-acide|blessee-au-service|exposition-froid|exposition-chaleur|grosses-gouttes|alopecie|zones-degarnies|changement-de-voix|changement-haut-en-couleur|goitre|verrues|mycose|voix-rauque|hallucinations|odeur-de-soufre|chevelure-abondante|cheveux-dans-la-bouche|pouvoir-concentre|fascination-du-chaos|cicatrices-qui-demangent|cicatrices-apaisees|crainte-des-morts-vivants',
   // `offreDEtablissementSchema.negoce` (#5480) : le sens du Marchandage d'une offre.
   'accords|mariages',
   'achat|vente',
@@ -258,6 +259,7 @@ const NOMMES = [
   'colonne|portion|variante',
   // `temperatureSchema.exposure` (#6498) : l'Exposition d'une température (`weather.json › temperatures[]`).
   'chaleur|froid',
+  'chaleur|froid|faim|soif',
   // Méthodes de fourrage, de la règle et de l'Activité (#6955). LDB 09 l.560-562
   'recherche|chasse|piegeage',
   // `banishNarrationSchema` (#3045) : la prose du retrait du jeu (`banish.narration`).
@@ -265,6 +267,7 @@ const NOMMES = [
   // `nomDePointSchema` (#6455) : le point qu'une pièce de la garde-robe offre (`points`) ou où elle se pose (`pose`).
   'cimier|embleme',
   // `partieDuTroncSchema` (#6485) : la partie du tronc que redessine la coupe d'une pièce de la garde-robe à une allure (`allures{}.dessins`).
+  'dos|ceintureDroite|ceintureGauche',
   'dos|torse|jambes|epaules',
   // `partieDuCorpsSchema` (#6455) : la partie du corps que couvre chaque dessin d'une pièce de la garde-robe (`dessins`).
   'dos|torse|jambes|epaules|tete|main|monture',
@@ -528,6 +531,8 @@ const NOMMES = [
   'melee|distance',
   'melee|distance|ammunition|armor|trapping',
   'metal|nonMagic',
+  // `decalageDuDe.table` : le dé que décale une op. HEPG 46 l.73 ; Salzenmund 65 l.44
+  'meteo|site',
   'might|startMight|allyTestMod|firstRoundBonus|planningBonus',
   'plus2|plus1|normal|minus1|half',
   // `cibleSelonLePorteurSchema` (#7464) : la cible qu'exige un passif d'arme. DPG 34 l.59, l.401
@@ -891,7 +896,6 @@ const NOMMES = [
   'legere|forte',
   'machicoulis|hourd|poivriere|parapet',
   'lisse|taille|dalles',
-  'logis|boutonnier|gantier|vitrier|tuilier|chaudronnier|relieur|ecrivain|potier|teinturier|sabotier|cordonnier|bourrelier|ramoneur|tanneur|vannier|tisserand|tailleur|ravaudeur|macon|armurier|blanchisseur|menuisier|charron|fondeur|chapelier|orfevre|serrurier|chandelier|forgeron|brossier|savonnier|herboriste|fleuriste|coutelier|tonnelier|batelier|cordier|poissonnier|voilier|calfat|debardeur|marin|logeur|traiteur|charcutier|fromager|boulanger|epicier|luthier|horloger|barbier|tambourineur|veilleur|negociant|garde|bureau|ecurie|remise|dispensaire|tribunal|bains|chenil|musee|grenier',
   'nain|bois', 'gauche|droite',
   // `batimentSchema` (#7260) : la matière d'une cloison, et le battant d'une porte au départ.
   'mortar|worn|planchesClaires|stone|ashlar|pierreNaine|platre|lambris',

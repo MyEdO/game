@@ -16,6 +16,8 @@ export const EFFET_BATTU = 'battue';
 
 /** L'animal que Bête indomptée fait fuir. VDM 69 l.31 */
 export const EFFET_BETE_EN_FUITE = 'bete-en-fuite';
+/** L'effet, sans échéance, de la bête que le tirage de l'op `maladieDeBete` a déjà désignée : soignée, guérie ou non, le second la tue. DSLF 113 l.22 */
+export const EFFET_ANIMAL_SOUFFRANT = 'animal-souffrant';
 
 /** L'adversaire distrait par un Distraire. LDB 10 l.362 ; CRB 021 l.199 */
 export const EFFET_DISTRAIT = 'distrait';

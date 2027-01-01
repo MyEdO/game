@@ -24,12 +24,13 @@ const OPS_DES_HEROS_VISES = [
   { op: 'perteDeBourse', pct: 10 },
 ] as const;
 
-/** Les ops jouées une fois pour le groupe : une op nommée, la dépense d'Activités du groupe et la bourse du groupe
- *  (champ réservé `money.groupe`). */
+/** Les ops jouées une fois pour le groupe : une op nommée, la dépense d'Activités du groupe, la bourse du groupe
+ *  (champ réservé `money.groupe`) et la jauge du groupe (`jauge.groupe`). */
 const OPS_DU_GROUPE = [
   { op: 'marcheDuPort', colonnes: 'penurie' },
   { op: 'activitesDuGroupe', n: 1 },
   { op: 'money', montant: { brass: 10 }, groupe: true },
+  { op: 'jauge', jauge: { id: 'allegeance' }, groupe: true, delta: 1 },
 ] as const;
 
 const OPS_DU_MONDE = [...OPS_DES_HEROS_VISES, ...OPS_DU_GROUPE];

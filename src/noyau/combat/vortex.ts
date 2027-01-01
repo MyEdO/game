@@ -4,6 +4,7 @@
  * Celle que son lanceur dirige (`vortex.dirige`) suit le cap ou la place qu'il lui donne ; sans Tableau de mouvements, elle ne porte
  * que l'aire des effets de son Sort. VDM 10 l.70-97 ; HEPG 46 l.133, l.243
  */
+import type { Jeu } from '../etat';
 import { casesDansLaPortee, distanceEntre, rayonDuDisque } from '../../engine/grid';
 import { DIR8_DELTA, DIR8_ORDER, secteurDe, type Dir8 } from '../../geometry/dir8';
 import { echelleDe } from '../../geometry/grid';
@@ -114,6 +115,12 @@ export function dissiperLeVortex(get: Get, set: SetFn, id: string): EntreeDuJour
   return v ? changerLaZone(get, set, v.zone, null) : [];
 }
 
+/** Les huit caps d'un vortex de `lanceur`, chacun averti des agressions de ses `faits` (`choixAverti`), `defaut` d'abord, `repli` s'il en blesse un interdit. */
+const capsAvertis = (s: Jeu, lanceur: Combatant, faits: (cap: Dir8) => Parameters<typeof choixAverti>[4], defaut: string, repli: string, cat: Catalogue) =>
+  DIR8_ORDER.reduce<{ options: NonNullable<CascadeStep['options']>; defaultChoice?: string }>((choix, c) => choixAverti(s, lanceur, choix, [c], faits(c), repli, cat), {
+    options: DIR8_ORDER.map((c) => ({ key: c, label: dataLabel(libelleDeValeur(dir8Schema, c)) })), defaultChoice: defaut,
+  });
+
 /** Invoque les vortex que déclare `vortex.mouvement`, chacun au cap que le lanceur choisit : le siège qui le tient à une étape,
  *  sinon le meilleur (`meilleurCap`), de ceux qu'aucun dieu qui le tient ne réprouve tant qu'il en reste ; `auPoint`, il est déjà en place.
  *  VDM 10 l.78 ; VDM 45 l.230 ; HEPG 42 l.225 */
@@ -139,9 +146,7 @@ export function invoquerLesVortex(get: Get, set: SetFn, lanceur: Combatant, zone
     if (!pilote) { lignes.push(...lancerVers(get, set, id, cap)); continue; }
     pushChoice(set, (i) => ({
       id: `vortexCap-${id}-${i}`, kind: 'vortexCap', actorId: lanceur.id, icon: 'navigation/des', label: t('step.vortex.cap', { sort: dataLabel(zone.label) }),
-      ...DIR8_ORDER.reduce<{ options: NonNullable<CascadeStep['options']>; defaultChoice?: string }>((choix, c) => choixAverti(get(), lanceur, choix, [c], faits(c), cap, cat), {
-        options: DIR8_ORDER.map((c) => ({ key: c, label: dataLabel(libelleDeValeur(dir8Schema, c)) })), defaultChoice: cap,
-      }),
+      ...capsAvertis(get(), lanceur, faits, cap, cap, cat),
       meta: { differeLaSuite: true, vortex: { zoneId: id } },
     }));
   }
@@ -371,9 +376,7 @@ function etapeDuCap(get: Get, zone: ZoneVortex, lanceur: Combatant): BuiltCascad
   const [proche] = combatants.flatMap((c) => (c.pos && !isOutOfAction(c, cat) && effectivelyHostile(lanceur, c) ? [c.pos] : []))
     .sort((a, b) => distanceEntre(echelle, centre, a) - distanceEntre(echelle, centre, b));
   const mieux = offensif && proche ? secteurDe({ x: proche.x - centre.x, y: proche.y - centre.y }) : undefined;
-  const caps = DIR8_ORDER.reduce<{ options: NonNullable<CascadeStep['options']>; defaultChoice?: string }>((choix, c) => choixAverti(get(), lanceur, choix, [c], faits(c), LAISSER, cat), {
-    options: DIR8_ORDER.map((c) => ({ key: c, label: dataLabel(libelleDeValeur(dir8Schema, c)) })), defaultChoice: mieux ?? LAISSER,
-  });
+  const caps = capsAvertis(get(), lanceur, faits, mieux ?? LAISSER, LAISSER, cat);
   return choiceStep({
     id: `vortexCap-${zone.id}-${round}`, kind: 'vortexCap', actorId: lanceur.id, icon: 'navigation/des', label: t('step.vortex.dirige', { sort: dataLabel(zone.label) }),
     options: [

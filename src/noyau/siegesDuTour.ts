@@ -25,12 +25,12 @@ import { testDeRegle } from '../engine/reglesChiffrees';
 import {
   CONDITIONS_DE_REDDITION,
   consent,
-  JOURS_SANS_VIVRES,
   mortsAuCamp,
   rationsDe,
   vivresApres,
   type ConditionDeReddition,
   type VivresDUnePlace,
+  valeursDuSiege,
 } from '../engine/siegeDUnePlace';
 import { peutTenter, testValue } from '../engine/skills';
 import { cibleDuTesteur } from '../engine/conditions';
@@ -42,7 +42,7 @@ import { puiser } from './bourseDuLieu';
 import { connaitLesPrisonniers, toucherLaRancon } from './captifs';
 import { oppositionDeLEtape } from './cascade';
 import { confierLaSuite, sequenceEnAttente } from './effets/suites';
-import { avecLaCompagnie, compagnieParId, designeLaCompagnie, estDUnJoueur, membresDebout } from './compagnies';
+import { avecLaCompagnie, compagnieParId, compagnieQuiAgit, designeLaCompagnie, estDUnJoueur, membresDebout } from './compagnies';
 import { ecrireAuLieu } from './etatsDesLieux';
 import { capitaine, mettreSurPied, perdreDesHommes } from './garde';
 import { constaterAuLieu } from './humeurDesLieux';
@@ -65,16 +65,12 @@ import { chasserLaGarnison } from './prisonniers';
 import { refuserGeste } from './refusVisible';
 import { monoStep, openSequence } from './rollSeam';
 import { soldeDuJour } from './soldeDesTroupes';
-import { refusDAgir } from './sortDesCaptifs';
 import { jetSansPorteur } from './testSansFenetre';
 import { gouvernementEnPlace, villeDe } from './villes';
 import { designeLeLieu, placeById } from './worldMap';
 import { entrepris } from './gardesDuTest';
 
 type EnJeu = Jeu & Partial<CatalogueDeLaPartie>;
-
-/** Les semaines de solde de la garnison que le vainqueur tire du pillage. Valeur maison. */
-const SEMAINES_DE_PILLAGE = 4;
 
 const dire = (get: Get, lieu: IdDeLieu, suite: SuiteDUnSiege): void => {
   const s = get();
@@ -122,11 +118,11 @@ const accepte = (s: EnJeu, p: PlaceAssiegee, meneur: PlaceAssiegee['garde'], con
 /** Les conditions auxquelles la garde de `p` se rendrait au camp `camp` de `meneur`, à `menace` jours de vivres en moins, de la plus douce à la plus dure. PUR. */
 const consenties = (s: EnJeu, p: PlaceAssiegee, { camp, meneur }: Pick<NonNullable<ReturnType<typeof vainqueurDuSiege>>, 'camp' | 'meneur'>, menace = 0): ConditionDeReddition[] => {
   const resistance = resistanceDeLaPlace(s, p, camp) - menace;
-  return CONDITIONS_DE_REDDITION.filter((c) => consent(resistance, c) && seTraite(s, p, meneur, c));
+  return CONDITIONS_DE_REDDITION.filter((c) => consent(resistance, c, catalogueDu(s)) && seTraite(s, p, meneur, c));
 };
 
 /** La place `p` tombe sans assaut au camp qui l'enferme, à `condition`, absente : sa garnison affamée se disperse. La garnison part, ou est prise (`chasserLaGarnison`) ;
- *  au pillage, la caisse de la ville paie au meneur `SEMAINES_DE_PILLAGE` semaines de sa solde, ce qu'elle a au plus, et ses habitants s'en souviennent (constat `pille`) ; les
+ *  au pillage, la caisse de la ville paie au meneur `pillageSemaines` semaines de sa solde, ce qu'elle a au plus, et ses habitants s'en souviennent (constat `pille`) ; les
  *  compagnies de son camp quittent la place en vaincues. EERC 102 l.45 ; EER 071 l.33 */
 function livrerLaPlace(get: Get, set: Set, p: PlaceAssiegee, condition?: ConditionDeReddition): void {
   const s = get();
@@ -137,7 +133,7 @@ function livrerLaPlace(get: Get, set: Set, p: PlaceAssiegee, condition?: Conditi
   if (condition === 'pillage') {
     const g = gouvernementEnPlace(s, garanti(placeById(s.worldMap!, lieu), lieu, 'place prise'));
     const cat = catalogueDu(s);
-    const butin = g ? Math.min(villeDe(s, lieu).caisse, toBrass(soldeDuJour({ effectif: auxPostes(garde.effectif!, ['garnison']) }, cat)) * joursParSemaine(cat) * SEMAINES_DE_PILLAGE) : 0;
+    const butin = g ? Math.min(villeDe(s, lieu).caisse, toBrass(soldeDuJour({ effectif: auxPostes(garde.effectif!, ['garnison']) }, cat)) * joursParSemaine(cat) * valeursDuSiege(cat).pillageSemaines) : 0;
     if (g && butin > 0 && puiser(get, set, { ville: lieu }, butin, t('bourse.source.rancon'))) toucherLaRancon(get, set, { lieu, gardien: meneur.id }, butin);
     constaterAuLieu(get, set, lieu, 'pille');
   }
@@ -151,7 +147,7 @@ function livrerLaPlace(get: Get, set: Set, p: PlaceAssiegee, condition?: Conditi
   ecrireLesVivres(get, set, lieu, rations === undefined ? undefined : { rations });
 }
 
-/** Le Test qui retient la garnison affamée du lieu `lieu` (`JOURS_SANS_VIVRES`) : réussi, elle tient autant de jours que son DR `sl` ; raté, elle se rend prisonnière à qui en fait,
+/** Le Test qui retient la garnison affamée du lieu `lieu` (`faimJours`) : réussi, elle tient autant de jours que son DR `sl` ; raté, elle se rend prisonnière à qui en fait,
  *  sinon se disperse (`livrerLaPlace`). ADE II 27 l.42 */
 function jugerLaFaim(get: Get, set: Set, lieu: IdDeLieu, { success, sl }: { success: boolean; sl: number }): void {
   const s = get();
@@ -183,7 +179,7 @@ function souffrirAuCamp(get: Get, set: Set, lieu: IdDeLieu, assiegeantes: PlaceA
   for (const { id } of assiegeantes) {
     const c = garanti(compagnieParId(get(), id), id, 'compagnie du camp');
     const semainesA = (t: number) => Math.floor(Math.max(0, t - c.assiege!) / minutesParSemaine(cat));
-    const [perte] = perdreDesHommes(get, set, [id], mortsAuCamp(nombreDHommes(c.effectif), semainesA(gameTime) - semainesA(debut), currentSeason(gameTime, cat) === 'hiver'));
+    const [perte] = perdreDesHommes(get, set, [id], mortsAuCamp(nombreDHommes(c.effectif), semainesA(gameTime) - semainesA(debut), currentSeason(gameTime, cat) === 'hiver', cat));
     if (perte) dire(get, lieu, { suite: 'maladie', par: designeLaCompagnie(get(), id), hommes: perte.hommes });
   }
 }
@@ -223,7 +219,7 @@ function tenirLeSiege(get: Get, set: Set, lieu: IdDeLieu, debut: number): Combat
 }
 
 /** La garnison enfermée du lieu `lieu` se rend, ou tient : sans joueur qui la commande (`commandantDeLaGarnison`), elle se rend à l'IA à la première condition où l'un et l'autre
- *  s'accordent (`consenties`, `accepte`), et dit au joueur la plus dure qu'elle accepterait (`VivresDUnePlace.offre`) ; affamée depuis `JOURS_SANS_VIVRES` jours, et plus retenue, son
+ *  s'accordent (`consenties`, `accepte`), et dit au joueur la plus dure qu'elle accepterait (`VivresDUnePlace.offre`) ; affamée depuis `faimJours` jours, et plus retenue, son
  *  chef la retient au Test (`jugerLaFaim`), rendu s'il est un héros. ADE II 27 l.42 */
 function traiterOuTenir(get: Get, set: Set, lieu: IdDeLieu): Combatant | undefined {
   const s = get();
@@ -243,7 +239,7 @@ function traiterOuTenir(get: Get, set: Set, lieu: IdDeLieu): Combatant | undefin
       if (offre && offre !== dite) dire(get, lieu, { suite: 'consent', condition: offre });
     }
   }
-  if ((vivres.faim ?? 0) < JOURS_SANS_VIVRES || (vivres.tenueJusquA ?? -1) >= dayIndex(s.gameTime)) return undefined;
+  if ((vivres.faim ?? 0) < valeursDuSiege(catalogueDu(s)).faimJours || (vivres.tenueJusquA ?? -1) >= dayIndex(s.gameTime)) return undefined;
   const { heros, joue } = capitaine(s, p);
   if (joue) return heros;
   const { skill, difficulty } = testDeRegle(REGLE_DU_SIEGE.id, 'retenir', catalogueDu(s));
@@ -264,7 +260,7 @@ export function tenirLesSieges(get: Get, set: Set, debut: number): void {
  *  à qui la livrer ; un joueur commande la garnison ; l'une ou l'autre ne fait pas de prisonniers ; ou, sans que la garnison y consente, une sommation de la semaine ou nul debout pour
  *  la faire ; `null` : elle somme. PUR. EERC 102 l.45 */
 export function refusDeSommer(s: EnJeu, id: IdDeCompagnie, condition: ConditionDeReddition): RaisonDuRefus | null {
-  const refus = refusDAgir(s, id);
+  const refus = compagnieQuiAgit(s, id).refus;
   if (refus) return refus;
   const c = compagnieParId(s, id)!;
   const p = c.position ? placeAssiegee(s, c.position.lieu) : undefined;
@@ -283,7 +279,7 @@ export function refusDeSommer(s: EnJeu, id: IdDeCompagnie, condition: ConditionD
 /** Ce qui refuse à la compagnie `id` de rendre la place où elle est à `condition` : un combat ou une rencontre ; elle n'en commande pas la garnison (`commandantDeLaGarnison`) ; nul ne
  *  l'enferme ; ou l'assiégeant n'en veut pas (`accepte`) ; `null` : elle la rend. PUR. EER 071 l.33 */
 export function refusDeRendre(s: EnJeu, id: IdDeCompagnie, condition: ConditionDeReddition): RaisonDuRefus | null {
-  const refus = refusDAgir(s, id);
+  const refus = compagnieQuiAgit(s, id).refus;
   if (refus) return refus;
   const c = compagnieParId(s, id)!;
   if (!c.position || commandantDeLaGarnison(s, c.position.lieu)?.id !== id) return { motif: 'lieuNonCommande', compagnie: dataLabel(c.label) };

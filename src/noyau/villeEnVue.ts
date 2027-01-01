@@ -16,7 +16,7 @@ import { dataLabel } from '../data/schemas/dataLabel';
 import { catalogueDu } from '../engine/catalogueDu';
 import { dayIndex, joursParSemaine } from '../engine/clock';
 import { nombreDHommes } from '../engine/effectifs';
-import { issuePreferee, oppositionA, poidsDuSiege, STATUT_D_UN_CONSEILLER, voixParIssue } from '../engine/gouvernement';
+import { issuePreferee, oppositionA, poidsDuSiege, valeursDuConseil, voixParIssue } from '../engine/gouvernement';
 import { etatDeLaJauge, facteurDeLaJauge, jaugeDuCatalogue, jaugesDuPorteur, palierDeLaJauge } from '../engine/jauges';
 import { bourseOf } from '../engine/bourse';
 import { toBrass } from '../engine/money';
@@ -40,7 +40,6 @@ import {
   refusDePeser,
   refusDeProposer,
   refusDeVoter,
-  TENTATIVES_AVANT_L_HOSTILITE,
 } from './siegerEnVille';
 import {
   affairesAProposer,
@@ -124,7 +123,7 @@ function lesVoix(conseil: AuConseil, cle: string, d: Deliberation, pour: string,
     ...joue.sieges.map((x) => ({ id: x.id, label: x.label, corps: x.corps, souci: souciDe(x.penchants), penche: d.positions[x.id], poids: poidsDuSiege(x), veto: x.veto === true })),
   ].map(({ label, penche, ...x }) => ({
     ...x, nom: label, siege: g.sieges.find((y) => y.id === x.id)?.label !== undefined || x.id === SEIGNEUR, penche: nomDeLIssue(penche), acquise: penche === pour,
-    integrite: percees[x.id] ? dataLabel(integriteDe(percees[x.id].integrite, catalogueDu(s)).label) : null, lassitude: tentatives[x.id] ?? 0, hostile: (tentatives[x.id] ?? 0) >= TENTATIVES_AVANT_L_HOSTILITE,
+    integrite: percees[x.id] ? dataLabel(integriteDe(percees[x.id].integrite, catalogueDu(s)).label) : null, lassitude: tentatives[x.id] ?? 0, hostile: (tentatives[x.id] ?? 0) >= valeursDuConseil(catalogueDu(s)).tentatives,
   })).sort((a, b) => Number(aGagner(b)) - Number(aGagner(a)));
   const vue = tous.find((x) => x.id === compose.voix) ?? tous[0];
   const essai = <P extends Parameters<typeof etapeDeLaVoix>[4]>(p: P, jouer: (heros: string) => GesteFermable) => {
@@ -165,7 +164,7 @@ function lesCharges({ s, place, g, joue, siens, miens }: AuConseil, compose: Com
   const essais = miens.map((h) => ({ h, refus: refusDeBriguer(s, s.compagnieDuGroupe, h.id, vu.id) }));
   const candidat = essais.find((x) => x.refus === null) ?? essais[0];
   return {
-    sieges, vu, statutExige: STATUT_D_UN_CONSEILLER,
+    sieges, vu, statutExige: valeursDuConseil(catalogueDu(s)).statutDuConseiller,
     briguer: candidat ? { nom: nomDe(candidat.h), statut: statutTenu(candidat.h, catalogueDu(s)), ...geste('briguerUnSiege', [s.compagnieDuGroupe, candidat.h.id, vu.id], candidat.refus) } : null,
   };
 }

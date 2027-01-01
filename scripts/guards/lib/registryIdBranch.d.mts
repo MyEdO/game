@@ -24,3 +24,8 @@ export interface RawIdEqualityFinding {
 }
 
 export function scanRawIdEqualities(relPath: string, contenu: string, sf?: SourceFile): RawIdEqualityFinding[];
+
+/** Les tables et collections littérales d'un module au type ouvert dont toutes les clés sont des ids d'un même dataset. */
+export function scanTablesDeCatalogue(
+  relPath: string, contenu: string, idsParDataset: ReadonlyMap<string, ReadonlySet<string>>, sf?: SourceFile,
+): { line: number; detail: string }[];

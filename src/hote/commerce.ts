@@ -22,7 +22,7 @@ import {
 } from '../noyau/index';
 import { avecSigne } from '../lib/avecSigne';
 import { deElide, t } from '../i18n';
-import { pucesDeContrebande } from './ecran/commerce';
+import { pucesDeContrebande, saisiesDuDeplacement } from './ecran/commerce';
 import { type ZonesDeLEcran } from './ecran/zones';
 import {
   bouton,
@@ -35,7 +35,6 @@ import {
   ligne,
   puce,
   puceDeBourse,
-  saisieDeValeurs,
   type Bouton,
   type Curseur,
   type Element,
@@ -156,10 +155,7 @@ function lot(cat: Catalogue, cle: FenetreDuMarche, p: Porteur, l: Lot): Entite {
     { ...boutonDuNoyau('brader', { ...l.brader, libelle: t('ecran.marche.brader') }, cat), dessin: 'interface/partiel', detail: t(AIDE_DE_LA_BRADERIE[cle]), exige: t('ecran.commerce.sansTest'), ...(devis?.braderie ? { prix: formatMoney(devis.braderie) } : {}) },
     ...(premier || l.deplacer.refus ? [{ ...boutonDuNoyau('deplacer', { ...l.deplacer, libelle: t('ecran.marche.deplacer') }, cat), dessin: 'ressource/mouvement', detail: t('ecran.commerce.deplacer'),
       ...(premier ? { exige: t('valeur.porteur', { nom: premier.nom, libre: premier.libre, capacite: premier.capacite }) } : {}),
-      ...(l.deplacer.refus ? {} : { page: entite('deplacer', t('ecran.marche.deplacer'), [formulaireDuNoyau('deplacer', t('ecran.marche.deplacer'), { geste: { verbe: l.deplacer.geste.verbe, args: [l.uid] }, refus: null }, [
-        saisieDeValeurs('vers', t('ecran.marche.vers'), l.deplacer.vers.map((v, i) => ({ libelle: t('valeur.porteur', { nom: v.nom, libre: v.libre, capacite: v.capacite }), valeur: v.id, refus: null, presse: i === 0 }))),
-        { type: 'saisieNombre', id: 'encombrement', ton: 'neutre', nom: 'encombrement', optionnel: false, libelle: t('ecran.marche.aDeplacer'), valeur: l.deplacer.enc, min: 1, max: l.deplacer.max, pas: 1 },
-      ], cat)]) }) }] : []),
+      ...(l.deplacer.refus ? {} : { page: entite('deplacer', t('ecran.marche.deplacer'), [formulaireDuNoyau('deplacer', t('ecran.marche.deplacer'), { geste: { verbe: l.deplacer.geste.verbe, args: [l.uid] }, refus: null }, saisiesDuDeplacement(l), cat)]) }) }] : []),
   ];
   return { ...avecIcone(entite(`lot/${l.uid}`, l.nom, [puce('quantite', t('ecran.marche.quantite'), enc(l.enc))]), l.icone), page: page(l.nom, t('ecran.commerce.leLot'), t('ecran.commerce.encSur', { enc: l.enc, porteur: p.nom }), [
     puce('base', t('ecran.marche.prix'), base, t('ecran.commerce.encA', { enc: l.enc, prix: formatMoney(l.prixParEnc) })),

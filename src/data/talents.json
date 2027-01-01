@@ -20432,7 +20432,8 @@
                             "contexte": "incantation"
                           },
                           {
-                            "op": "decalageDeMeteo",
+                            "op": "decalageDuDe",
+                            "table": "meteo",
                             "mod": 1
                           }
                         ]
@@ -20498,7 +20499,8 @@
                             "contexte": "incantation"
                           },
                           {
-                            "op": "decalageDeMeteo",
+                            "op": "decalageDuDe",
+                            "table": "meteo",
                             "mod": -1
                           }
                         ]

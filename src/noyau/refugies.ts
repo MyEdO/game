@@ -7,6 +7,7 @@ import type { Get, Set } from './flowTypes';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { EffectifDuLieu } from '../data/schemas/grammaire/effectif';
+import { regle } from '../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../engine/catalogueDu';
 import { apresLesPertes, auxPostes, communs, manquantsEntre, nombreDHommes, reunis } from '../engine/effectifs';
 import { minutesParSemaine } from '../engine/clock';
@@ -19,9 +20,6 @@ import { lieuxParDistance } from './mesureDesRoutes';
 import { designeLeLieu, placeById } from './worldMap';
 
 type EnJeu = Jeu & Partial<CatalogueDeLaPartie>;
-
-/** La part de ses hommes, en réfugiés, qui engorge un lieu. Valeur maison. EERC 107 l.21 */
-const PART_QUI_ENGORGE = 1 / 10;
 
 /** Les réfugiés que le lieu `lieu` abrite, par lieu d'origine : ceux de son registre, au plus ce que sa milice compte encore de leur profil. PUR. */
 export function refugiesDuLieu(s: Pick<Jeu, 'worldMap' | 'postesDesLieux'>, lieu: IdDeLieu): [IdDeLieu, EffectifDuLieu][] {
@@ -39,10 +37,10 @@ export function refugiesDuLieu(s: Pick<Jeu, 'worldMap' | 'postesDesLieux'>, lieu
 export const nombreDeRefugies = (s: Pick<Jeu, 'worldMap' | 'postesDesLieux'>, lieu: IdDeLieu): number =>
   refugiesDuLieu(s, lieu).reduce((n, [, hommes]) => n + nombreDHommes(hommes), 0);
 
-/** Les réfugiés engorgent-ils le lieu `lieu` (`PART_QUI_ENGORGE`). PUR. EERC 107 l.21 */
-export function estEngorge(s: Pick<Jeu, 'worldMap' | 'postesDesLieux'>, lieu: IdDeLieu): boolean {
+/** Les réfugiés engorgent-ils le lieu `lieu` (`refugies-engorgement-pct`). PUR. EERC 107 l.21 */
+export function estEngorge(s: Pick<Jeu, 'worldMap' | 'postesDesLieux'> & Partial<CatalogueDeLaPartie>, lieu: IdDeLieu): boolean {
   const refugies = nombreDeRefugies(s, lieu);
-  return refugies > 0 && refugies >= PART_QUI_ENGORGE * (nombreDHommes(hommesDuLieuEntier(s, lieu)) - refugies);
+  return refugies > 0 && refugies >= (regle('refugies-engorgement-pct', catalogueDu(s)) / 100) * (nombreDHommes(hommesDuLieuEntier(s, lieu)) - refugies);
 }
 
 /** Écrit au lieu `lieu` ses réfugiés par `f` ; vides et sans renvoi, il n'en tient plus. */

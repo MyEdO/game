@@ -5,7 +5,7 @@
  * ADE3 06 l.42 ; ADE3 10 à 19
  */
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { rangeesNommees } from '../data/schemas/catalogue/effectTables';
+import { rangeeDUneTable } from '../data/schemas/catalogue/effectTables';
 import { dataLabel } from '../data/schemas/dataLabel';
 import type { AmenagementsDuNiveau } from '../data/schemas/grammaire/etablissement';
 import { cleDuNoeud, type RefDeLieu } from '../data/schemas/grammaire/lieu';
@@ -150,7 +150,7 @@ function faireLeChoix(get: Get, set: Set, ref: RefDeLieu, c: ChoixAFaire, cle: s
   }
   if (marque.rangee !== undefined) {
     const hero = garanti(get().party.find((h) => h.id === heroId), heroId, 'investisseur qui décide');
-    lignes.push(...jouerLaRangee(get, set, garanti(rangeesNommees(cat).find((r) => r.rangee.id === marque.rangee)?.rangee, marque.rangee, 'rangée de l’aménagement'), [hero], 'chaqueHeros').filter((l): l is EntreeDuJournal => typeof l === 'object'));
+    lignes.push(...jouerLaRangee(get, set, garanti(rangeeDUneTable(marque.rangee, cat), marque.rangee, 'rangée de l’aménagement'), [hero], 'chaqueHeros').filter((l): l is EntreeDuJournal => typeof l === 'object'));
   }
   return { lignes };
 }

@@ -11,6 +11,7 @@ import {
   sansDuree,
   sourceDuCtx,
   type OpsCtx,
+  poserLEffet,
 } from './contexte';
 import { groupAdvantage } from '../advantagePool';
 import { completerLElan, elanDe, faitDElan, gagnerLElan, perdreLElan } from '../elan';
@@ -193,10 +194,7 @@ export const OPS_DES_ETATS = {
   },
   ignoreStatePenalties: (o, { target, ctx, appliquer }) => {
     const duree = durationFromCtx(ctx);
-    target.activeEffects = target.activeEffects ?? [];
-    target.activeEffects.push({
-      label: nomDeSource(ctx), bonus: 0,
-      duration: duree,
+    poserLEffet(target, ctx, duree, {
       // `count` (Les dames de L'Anguille, MDG 41 l.97 : « peut ignorer UN État ») → n'ignore que
       // les N pires États ; absent = TOUTES les pénalités d'État (Endurance de l'anachorète, LDB 42).
       ...(o.etats || o.pensees ? { passive: [o] } : o.count != null ? { ignoreStatesCount: o.count } : { ignoreStatePenalties: true, ...(o.toutEffet ? { sansEffetDEtat: true } : {}) }),
@@ -205,20 +203,12 @@ export const OPS_DES_ETATS = {
   },
   noHunger: (o, { target, ctx, appliquer }) => {
     const duree = durationFromCtx(ctx);
-    target.activeEffects = target.activeEffects ?? [];
-    target.activeEffects.push({
-      label: nomDeSource(ctx), bonus: 0,
-      duration: duree,
-      noHunger: true,
-    });
+    poserLEffet(target, ctx, duree, { noHunger: true });
     appliquer(o, duree);
   },
   testDAgir: (o, { target, ctx, sujets, appliquer }) => {
     const duree = durationFromOp(o, ctx, sujets);
-    target.activeEffects = target.activeEffects ?? [];
-    target.activeEffects.push({
-      label: nomDeSource(ctx), bonus: 0,
-      duration: duree,
+    poserLEffet(target, ctx, duree, {
       testDAgir: {
         test: o.test, ...(o.echec ? { echec: o.echec } : {}), ...(o.avantUnTest ? { avantUnTest: o.avantUnTest } : {}),
         ...(o.contre ? { contre: garanti(ctx.caster, o.op, 'auteur de la garde').id, ...(o.contre === 'lunLAutre' ? { reciproque: true as const } : {}) } : {}),
@@ -228,26 +218,20 @@ export const OPS_DES_ETATS = {
   },
   noBreath: (o, { target, ctx, appliquer }) => {
     const duree = durationFromCtx(ctx);
-    target.activeEffects = target.activeEffects ?? [];
-    target.activeEffects.push({
-      label: nomDeSource(ctx), bonus: 0,
-      duration: duree,
-      noBreath: true,
-    });
+    poserLEffet(target, ctx, duree, { noBreath: true });
     appliquer(o, duree);
   },
   // LDB 50 l.81 ; VDM 27 l.98
   actionSupplementaire: (o, { target, ctx, appliquer }) => {
     if (o.immediate && !o.avantDeMourir && ctx.round === undefined) return;
     const duree = o.round === undefined && !o.avantDeMourir ? jusquALaFinDuTourDe(target.id) : durationFromCtx(ctx);
-    (target.activeEffects ??= []).push({ label: nomDeSource(ctx), bonus: 0, duration: duree, passive: [o] });
+    poserLEffet(target, ctx, duree, { passive: [o] });
     appliquer(o, duree);
   },
   // Lustria 86 l.90
   retraitParDetermination: (o, { target, ctx, appliquer }) => {
     const duree: Duration = o.pourLaProchaineAventure ? { scale: 'adventure' } : durationFromCtx(ctx);
-    target.activeEffects = target.activeEffects ?? [];
-    target.activeEffects.push({ label: nomDeSource(ctx), bonus: 0, duration: duree, retraitParDetermination: o.etat.id });
+    poserLEffet(target, ctx, duree, { retraitParDetermination: o.etat.id });
     appliquer(o, duree);
   },
   // ZI 49 l.43
@@ -259,21 +243,19 @@ export const OPS_DES_ETATS = {
   // ZI 47 l.193, ZI 49 l.109
   etatRetenu: (o, { target, ctx, sujets, source, appliquer }) => {
     const duree = durationFromOp(o, ctx, sujets);
-    (target.activeEffects ??= []).push({ label: nomDeSource(ctx), bonus: 0, duration: duree, etatRetenu: o.etat.id, ...(source ? { source } : {}) });
+    poserLEffet(target, ctx, duree, { etatRetenu: o.etat.id, ...(source ? { source } : {}) });
     appliquer(sansDuree(o), duree);
   },
   // Lustria 88 l.68 ; LSS 36 l.15
   vivresAssures: (o, { target, ctx, sujets, appliquer }) => {
     const duree: Duration = o.pourLaProchaineAventure ? { scale: 'adventure' } : durationFromOp(o, ctx, sujets);
-    target.activeEffects = target.activeEffects ?? [];
-    target.activeEffects.push({ label: nomDeSource(ctx), bonus: 0, duration: duree, ...(o.eauSeule ? { eauAssuree: true } : { vivresAssures: { ...(o.etapes && { etapes: o.etapes }) } }) });
+    poserLEffet(target, ctx, duree, { ...(o.eauSeule ? { eauAssuree: true } : { vivresAssures: { ...(o.etapes && { etapes: o.etapes }) } }) });
     appliquer(sansDuree(o), duree);
   },
   // ADE3 17 l.33
   penalitesDeStatutIgnorees: (o, { target, ctx, appliquer }) => {
     const duree: Duration = o.pourLaProchaineAventure ? { scale: 'adventure' } : durationFromCtx(ctx);
-    target.activeEffects = target.activeEffects ?? [];
-    target.activeEffects.push({ label: nomDeSource(ctx), bonus: 0, duration: duree, penalitesDeStatutIgnorees: true });
+    poserLEffet(target, ctx, duree, { penalitesDeStatutIgnorees: true });
     appliquer(o, duree);
   },
   loseTurn: (o, { target, ctx, appliquer }) => {
@@ -295,11 +277,12 @@ export const OPS_DES_ETATS = {
     const avant = elanDe(target);
     if (ctx.onSpendAdvantage) ctx.onSpendAdvantage(target, o.amount ?? 'tout');
     else perdreLElan(target, o.amount ?? 'tout', 'contenu', cat);
-    if (o.amount == null && avant > 0) emettre(target, faitDElan(target, -avant, elanDe(target), cat));
+    const reste = elanDe(target);
+    if (reste < avant) emettre(target, faitDElan(target, reste - avant, reste, cat));
   },
   mouvementOuAction: (o, { target, ctx, appliquer }) => {
     const duree = durationFromCtx(ctx);
-    (target.activeEffects ??= []).push({ label: nomDeSource(ctx), bonus: 0, duration: duree, mouvementOuAction: true }); // LDB 09 l.479 ; CRB 028 l.222
+    poserLEffet(target, ctx, duree, { mouvementOuAction: true }); // LDB 09 l.479 ; CRB 028 l.222
     appliquer(o, duree);
   },
 } satisfies Partial<JoueursDOps>;

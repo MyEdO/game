@@ -107,14 +107,11 @@ function vivres(voyageurs: readonly Combatant[], jours: number, cat: Catalogue):
   }];
 }
 
-/** Les jours de route que couvre un Bandage à qui le porte. Valeur maison MyEdO/game#5602 */
-const JOURS_PAR_BANDAGE = 4;
-
 /** Les Bandages des `jours` jours de route, chacun les siens, là où une plaie non pansée s'infecte (`plaiesOuvertesActives`).
  *  CRB 038 l.31 */
 function pansements(voyageurs: readonly Combatant[], jours: number, cat: Catalogue): Preparatif[] {
   if (!plaiesOuvertesActives(cat)) return [];
-  const parTete = Math.ceil(jours / JOURS_PAR_BANDAGE);
+  const parTete = Math.ceil(jours / regle('voyage-jours-par-bandage', cat));
   const compte = voyageurs.map((h) => ({ id: h.id, porte: unitesDuTrapping([h], BANDAGES) }));
   return [{
     sorte: 'pansement', voies: [[{ id: BANDAGES }]], duGroupe: false, requis: parTete * voyageurs.length,

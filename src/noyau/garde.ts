@@ -28,6 +28,7 @@ import {
   troupesDe,
   type HommeDuLieu,
   type PosteDuLieu,
+  valeursDeLEscarmouche,
 } from '../engine/effectifs';
 import { apresLesMontees, montees, recrueDe, type Montee } from '../engine/metierDesHommes';
 import { soldeDuRole } from '../engine/crewMorale';
@@ -46,6 +47,7 @@ import {
   changerLaCompagnie,
   avecLaReserve,
   compagnieDeLaPlace,
+  compagnieAuLieu,
   compagnieParId,
   aDesCaptifs,
   effectifDeLaCompagnie,
@@ -70,9 +72,6 @@ import { postesRecrutables } from './carriers';
 
 /** Ce que lit la garde d'un lieu. */
 type EtatDesGardes = EtatDesCompagniesEtPlaces & Pick<Jeu, 'worldMap' | 'tenants' | 'gameTime' | 'postesDesLieux'> & Partial<CatalogueDeLaPartie>;
-
-/** L'effectif où une rencontre se joue au plateau, par camp : au-delà, elle se résout en Puissance. Valeur maison. */
-export const HOMMES_AU_PLATEAU = 12;
 
 /** La faction que servent les hommes du lieu `lieu` : celle de son tenant (`tenantDe`), de sa compagnie ou de la compagnie
  *  de son héros tenant ; `undefined` sans. PUR. */
@@ -137,7 +136,7 @@ export function gardeDuLieu(s: EtatDesGardes, lieu: IdDeLieu): Compagnie | undef
   const enseigne = enseigneDeLaGarde(s, lieu);
   if (!place || !enseigne || !hommes || nombreDHommes(hommes) === 0) return undefined;
   const refusent = [...postesRefuses(s, lieu), ...(s.compagnies.some((c) => c.lieuxPerdus?.includes(lieu)) ? ['milice' as const] : [])];
-  const effectif = auxPostes(effectifEnArmes(hommes, currentSeason(s.gameTime, catalogueDu(s))), [...postesSousLEnseigne(s, place, enseigne), 'milice' as const].filter((p) => !refusent.includes(p)));
+  const effectif = auxPostes(effectifEnArmes(hommes, currentSeason(s.gameTime, catalogueDu(s)), catalogueDu(s)), [...postesSousLEnseigne(s, place, enseigne), 'milice' as const].filter((p) => !refusent.includes(p)));
   const { solde } = s.postesDesLieux[lieu] ?? {};
   return nombreDHommes(effectif) === 0 ? undefined : { ...enseigne, effectif, ...(solde ? { solde } : {}) };
 }
@@ -245,11 +244,13 @@ export function engagerEnFiche(get: Get, set: Set, id: IdDeCompagnie, ref: Homme
 export const hommesEnNombre = (s: Pick<Jeu, 'compagnies'>, ids: readonly IdDeCompagnie[], cat: Catalogue): { homme: Combatant; nombre: number }[] =>
   ids.flatMap((id) => troupesDe(compagnieParId(s, id)?.effectif)).map(({ id: ref, nombre }) => ({ homme: spawnEnemy({ ref }, ref, undefined, sourceDeLaGraine, undefined, cat), nombre }));
 
-/** Le plateau tient-il chaque homme des camps `camps` : aucun ne passe `HOMMES_AU_PLATEAU` ni n'est celui du groupe à la tête
+/** Le plateau tient-il chaque homme des camps `camps` : aucun ne passe `hommesAuPlateau`, au-delà de quoi la rencontre se résout en Puissance, ni n'est celui du groupe à la tête
  *  d'hommes en nombre, qui n'ont pas de place parmi ses héros. PUR. */
-const tiennentAuPlateau = (s: Jeu, camps: readonly (readonly Compagnie[])[]): boolean =>
-  camps.every((camp) => camp.reduce((n, c) => n + nombreDHommes(c.effectif) + membresDebout(s, c.id).length, 0) <= HOMMES_AU_PLATEAU)
-  && !camps.flat().some((c) => c.id === s.compagnieDuGroupe && nombreDHommes(c.effectif) > 0);
+const tiennentAuPlateau = (s: Jeu & Partial<CatalogueDeLaPartie>, camps: readonly (readonly Compagnie[])[]): boolean => {
+  const { hommesAuPlateau } = valeursDeLEscarmouche(catalogueDu(s));
+  return camps.every((camp) => camp.reduce((n, c) => n + nombreDHommes(c.effectif) + membresDebout(s, c.id).length, 0) <= hommesAuPlateau)
+    && !camps.flat().some((c) => c.id === s.compagnieDuGroupe && nombreDHommes(c.effectif) > 0);
+};
 
 /** Engage en fiches, au siège du monde, les hommes en nombre de chaque compagnie de `camps`, si le plateau les tient (`tiennentAuPlateau`) ; un homme que le recrutement refuse y reste en nombre. */
 export function engagerAuPlateau(get: Get, set: Set, camps: readonly (readonly IdDeCompagnie[])[]): void {
@@ -500,7 +501,7 @@ function refusDuTravail(s: Jeu & CatalogueDeLaPartie, { de, vers, nombre }: Affe
 function auPoste(s: Jeu & CatalogueDeLaPartie, c: Compagnie, profil: HommeDuLieu['id'], { lieu, poste, travail }: Exclude<BoutDAffectation, { role: Id<'crewRole'> }>, aLaRecolte: boolean): number {
   if (travail !== undefined) return troupesDe(s.postesDesLieux[lieu]?.travaux?.[travail]?.equipe).find((t) => t.poste === poste && t.id === profil)?.nombre ?? 0;
   const source = (lieu === undefined ? c.effectif : placeById(s.worldMap!, lieu)?.effectif) ?? {};
-  return troupesDe(aLaRecolte ? source : effectifEnArmes(source, currentSeason(s.gameTime, catalogueDu(s)))).find((t) => t.poste === poste && t.id === profil)?.nombre ?? 0;
+  return troupesDe(aLaRecolte ? source : effectifEnArmes(source, currentSeason(s.gameTime, catalogueDu(s)), catalogueDu(s))).find((t) => t.poste === poste && t.id === profil)?.nombre ?? 0;
 }
 
 /** Ce qui refuse l'affectation `a` à la compagnie `id` : en combat, sous une rencontre révélée, inconnue, en route ou hors carte ; un lieu hors de la
@@ -509,22 +510,20 @@ function auPoste(s: Jeu & CatalogueDeLaPartie, c: Compagnie, profil: HommeDuLieu
  *  quitter un travail ; un rôle que le bord refuse (`refusDuBord`), un travail impossible (`refusDuTravail`) ; plus d'hommes que le poste
  *  n'en a ; `null` : elle les affecte. PUR. MSRC 40 l.269-271 ; MCLB 07 l.309 */
 export function refusDAffecter(s: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie, a: Affectation): RaisonDuRefus | null {
-  if (s.battle) return { motif: 'tourApresLeCombat' };
-  if (s.tourDeCampagne?.rencontres.length) return { motif: 'tourRevele' };
-  const c = compagnieParId(s, id);
-  if (!c) return { motif: 'compagnieHorsDeLaPartie' };
+  const surPlace = compagnieAuLieu(s, id);
+  if (surPlace.refus) return surPlace.refus;
+  const { c, lieu: ici, carte } = surPlace;
   const compagnie = dataLabel(c.label);
-  if (!c.position || !s.worldMap) return { motif: 'compagnieHorsCarte', compagnie };
   const { monde } = conditionCtxDe(s);
   const rangs = [a.de, a.vers].flatMap((bout) => (bout.lieu === undefined ? [] : [{ lieu: bout.lieu, poste: bout.poste }]));
   for (const { lieu, poste } of rangs) {
-    if (!memeVille(monde!, lieu, c.position.lieu) || !(tenantEnPersonne(s, lieu, c) || commandeLePoste(s, lieu, poste, c))) return { motif: 'lieuNonCommande', compagnie };
+    if (!memeVille(monde!, lieu, ici) || !(tenantEnPersonne(s, lieu, c) || commandeLePoste(s, lieu, poste, c))) return { motif: 'lieuNonCommande', compagnie };
   }
   if ((!rangs.length && a.de.role === undefined && a.vers.role === undefined) || !Number.isInteger(a.nombre) || a.nombre < 1) return { motif: 'affectationVide' };
   if (a.vers.poste === 'milice' ? a.de.poste === 'garnison' : a.de.poste === 'milice' && a.vers.poste === 'garnison') return { motif: 'miliceAuLieu' };
   if ([a.de, a.vers].some((x) => x.poste === 'milice') && a.de.lieu !== a.vers.lieu) return { motif: 'miliceAuLieu' };
   for (const { lieu, poste } of [a.de, a.vers]) {
-    const guet = lieu !== undefined && poste === 'guet' ? placeById(s.worldMap, lieu)?.guet : undefined;
+    const guet = lieu !== undefined && poste === 'guet' ? placeById(carte, lieu)?.guet : undefined;
     if (lieu !== undefined && poste === 'guet' && (!guet || (guet.faction && guet.faction.id !== c.faction))) return { motif: 'guetNonCommande' };
   }
   if (rangs.some(({ lieu, poste }) => chefRival(s, lieu, poste, id))) return { motif: 'chefRival' };

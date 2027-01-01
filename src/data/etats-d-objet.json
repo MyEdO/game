@@ -130,6 +130,7 @@
     "label": "Éteint",
     "passager": true,
     "sansFlamme": true,
+    "minutesPourRallumer": 1,
     "source": {
       "book": "guide-des-nains",
       "page": 95,

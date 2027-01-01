@@ -26,7 +26,7 @@ import { carriereSousLEdition } from './carrieresAleatoires';
 import { findArcanePhenomenonById } from './arcanePhenomena';
 import { cibleCodex } from './references';
 import { rangeeDeSite } from './sites';
-import { rangeesNommees } from './effectTables';
+import { rangeeDUneTable } from './effectTables';
 import { tablesDIncidentDeTir } from './oups';
 import { rangeesDeCritiqueDeCoque } from './shipCriticals';
 import { estDotationDArgent, estMention, type BrancheDeDotation, type ObjetMagiqueOffert } from './objets';
@@ -225,7 +225,7 @@ export function entreeDuCodex(category: string, id: string, cat: Catalogue): { i
     case 'damageTypes': return entreeDe('damageTypes', id, cat);
     case 'arcanePhenomena': return findArcanePhenomenonById(id, cat);
     case 'effectTableRows': {
-      const rangee = rangeesNommees(cat).find((r) => r.rangee.id === id)?.rangee;
+      const rangee = rangeeDUneTable(id, cat);
       return rangee && typeof rangee.label === 'string' ? { id, label: rangee.label } : undefined;
     }
     case 'rangeesDeSite': return rangeeDeSite(id, cat);

@@ -7,7 +7,7 @@ import { groupAdvantage } from '../engine/advantagePool';
 import type { Combatant, Weapon } from '../engine/types';
 import { garanti } from '../lib/garanti';
 import { spendableAdvantage } from './combat/advantagePool';
-import { PRIX_DE_L_EFFORT, sourceDeLEffort } from './combat/effort';
+import { effortsOfferts, sourceDeLEffort } from './combat/effort';
 import { buildAiInput } from './combat/vueIA';
 import { minutesDePriere } from './effets/soins';
 import { actionDePlusOfferte, ouvrirLActionDePlus, refusDAcheterUneAction } from './endTurnGuard';
@@ -25,10 +25,9 @@ export function effortDeLIA(get: Get, moi: Combatant, cible: Combatant, arme: We
   const { battle, catalogue: cat } = get();
   if (!battle || !groupAdvantage(cat)) return 0;
   const reserve = spendableAdvantage(battle, moi);
-  const offerts = Math.max(0, reserve - PRIX_DE_L_EFFORT + 1);
   const frappe = (effort?: number): number => expectedDamage(moi, cible, arme, { kind: arme.type, ...(effort ? { effort: sourceDeLEffort(effort, cat) } : {}) }, cat);
   const nue = frappe();
-  return Array.from({ length: offerts }, (_, k) => k + PRIX_DE_L_EFFORT)
+  return effortsOfferts(reserve, cat)
     .reduce((mieux, n) => { const gain = frappe(n) - nue - prixALaReserve(moi, cible, n, reserve, cat); return gain > mieux.gain ? { n, gain } : mieux; }, { n: 0, gain: 0 }).n;
 }
 

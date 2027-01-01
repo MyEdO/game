@@ -2377,10 +2377,10 @@ export function isOutOfAction(c: Combatant, cat: Catalogue = catalogueDuProcessu
   return c.outOfRencontre === true || !!c.mortEnSuspens || estTerrasse(c, cat);
 }
 
-/** Nulle attaque de `par` ne peut prendre `c` pour cible : un Trait le dit, son temps est suspendu, ou un passif l'en garde (op
- *  `inattaquable`). VDM 57 l.199 ; ADE3 47 l.57 ; MSR 54 l.183 */
-export const inattaquable = (c: Combatant, par: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean => traitCapability(c.traits, 'inattaquable', cat) || tempsSuspendu(c)
-  || passifsSubis(c, cat).some(({ op }) => op.op === 'inattaquable' && op.groupes.some((g) => groupMatch(g, groupesDe(par, cat), cat)));
+/** Nulle attaque de `par` ne peut prendre `c` pour cible : son temps est suspendu, ou un passif l'en garde (op `inattaquable`),
+ *  celui d'un Trait compris. VDM 57 l.199 ; ADE3 47 l.57 ; MSR 54 l.183 */
+export const inattaquable = (c: Combatant, par: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean => tempsSuspendu(c)
+  || [...passifsAvecLesTraits(c, cat), ...(c.passifsProjetes ?? [])].some(({ op }) => op.op === 'inattaquable' && (!op.groupes || op.groupes.some((g) => groupMatch(g, groupesDe(par, cat), cat))));
 
 /** `x` peut-il prendre `cible` pour cible d'une attaque : un adversaire en jeu (`campOf`), ou un combattant que vise sa pulsion
  *  (`pulsion` : `ciblesDePulsion`), qu'aucune capacité ne rend inattaquable et qu'il aperçoit (`apercoit`). LDB 21 l.21 ; VDM 57 l.199 */

@@ -192,7 +192,7 @@ Table : EER 007 l.234-240
 
 > « Si les Personnages ont suivi l'intrigue de L'Ennemi Intérieur plus ou moins telle qu'elle est écrite, ils commencent avec un score de –2 » — `EER 007 l.230`
 
-Le score est la jauge `allegeance` (`src/data/jauges.json`), de porteur `campagne` ; l'op `jaugeDeCampagne` la déplace, et la Condition du même nom lit son palier. Valeurs maison, révisables (#7486) :
+Le score est la jauge `allegeance` (`src/data/jauges.json`), de porteur `campagne` ; l'op `jauge` à `groupe` la déplace, et la Condition `jaugeDeCampagne` lit son palier. Valeurs maison, révisables (#7486) :
 - L'interlocuteur se juge au camp qu'il laisse voir (`groupesPercus`) : un camp dissimulé ne compte pas.
 - « Neutres » désigne toute personne qui n'est d'aucun des quatre camps du tableau.
 - Sans personne en face, aucun modificateur.

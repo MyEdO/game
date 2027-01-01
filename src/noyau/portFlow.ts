@@ -90,6 +90,7 @@ import {
   prixParPointDEnc,
   type CargoLot,
   type CargoDef,
+  sansLaPart,
 } from '../engine/cargo';
 import { currentSeason } from '../engine/travelStages';
 import { MINUTES_PER_DAY } from '../engine/clock';
@@ -479,9 +480,8 @@ function decisionDeVenteAuPort(s: Jeu & Partial<CatalogueDeLaPartie>, v: VenteAu
 function conclureLaVenteAuPort(get: Get, set: Set, v: VenteAuPort, issue: IssueConclue): Applique {
   const d = decisionDeVenteAuPort(get(), v, issue);
   if (d.refus) return d.applique;
-  const { navire, lot } = d;
-  const cale = navire.cargo ?? [];
-  const cargo = v.sellEnc >= lot.enc ? cale.filter((l) => l.uid !== v.lotId) : cale.map((l) => l.uid === v.lotId ? { ...l, enc: l.enc - v.sellEnc } : l);
+  const { navire } = d;
+  const cargo = sansLaPart(navire.cargo ?? [], v.lotId, v.sellEnc);
   distributeCredit(get, set, d.prix, d.credits);
   set(leNavireChange(get(), navire.uid, (n) => ({ ...n, cargo })));
   return d.applique;
@@ -636,7 +636,7 @@ function dechargerLeLot(get: Get, set: Set, uid: string): EntreeDuJournal[] {
   const perte = navire.perteAuDechargement;
   if (perte === undefined) return [];
   const perdus = Math.min(perte, lot.enc);
-  const cargo = (navire.cargo ?? []).flatMap((l) => (l.uid !== uid ? [l] : l.enc > perdus ? [{ ...l, enc: l.enc - perdus }] : []));
+  const cargo = sansLaPart(navire.cargo ?? [], uid, perdus);
   set(leNavireChange(get(), navire.uid, (n) => {
     const reste = { ...n, cargo };
     delete reste.perteAuDechargement;

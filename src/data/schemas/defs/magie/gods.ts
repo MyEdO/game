@@ -10,7 +10,7 @@ import { effetDeclencheHorsSourcesSchema } from '../../grammaire/mecanique/usage
 import { ref, refs } from '../../grammaire/ref';
 import { prieresAuChoixSchema, verrousDePecheSchema } from '../../grammaire/sort';
 import { DECLARABLE_PAR_UN_PORTEUR } from '../../grammaire/sousListes';
-import { couleurHexSchema } from '../../grammaire/valeurs/apparence';
+import { couleurHexSchema, signeDeVoieSchema } from '../../grammaire/valeurs/apparence';
 import { emblemeSchema } from '../../grammaire/valeurs/objets';
 
 export const file = 'gods.json';
@@ -29,6 +29,7 @@ const doc = document(
     titre: z.string().optional(),
     /** LDB 26-35 ; MyEdO/game#7801 */
     couleur: couleurHexSchema.optional(),
+    signe: signeDeVoieSchema.optional(),
     /** DSLF 005 l.3 ; DSLF 016 l.31, l.37. */
     aspectDe: ref('god').optional(),
     blessings: refs('spell'),
@@ -55,6 +56,7 @@ const doc = document(
   {
     grantGroups: { label: 'Groupes accordés' },
     titre: { label: 'Épithète', hint: 'Sous-titre affiché sous le nom du dieu' },
+    signe: { label: 'Signe', hint: 'Icône et teinte au portrait de qui suit cette voie' },
     couleur: { label: 'Couleur de ses Prières', hint: 'Teinte `#rrggbb` du contour de ses Bénédictions, de ses Miracles et de ses Sorts, prise à la tenue ou au symbole de ses fidèles ; un aspect prend celle de son dieu' },
     aspectDe: { label: 'Aspect de', hint: 'Dieu dont ce culte est un aspect : l’aspect porte ses Miracles, le dieu ses Bénédictions' },
     blessings: { label: 'Bénédictions', inverseCodex: { detail: 'Bénédiction' } },

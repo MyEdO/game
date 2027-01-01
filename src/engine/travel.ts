@@ -219,11 +219,6 @@ export function transportCost(tarif: TarifDePassage, classeId: string, parts: re
   return fromBrass(Math.ceil((prixParPassager(tarif, classeId, issue) * pourCent) / 100));
 }
 
-/** Le RÉSULTAT d'un Test de marche forcée : les faits de l'échec. Mute `c`. LDB 51 l.195 ; LDB 61 l.33 */
-export function applyForcedMarch(c: Combatant, success: boolean, cat: Catalogue = catalogueDuProcessus()): Applique {
-  return success ? [] : poserLEtat(c, 'extenue', 1, cat);
-}
-
 /** Fatigue d'Encombrement d'une journée de route (`travelFatigue`) : États Exténué selon le palier de
  *  surcharge, doublés quand une pièce portée le dit (`fatigueDuVoyageDoublee`). Mute `c`, rend la pose (`poserLEtat`).
  *  LDB 61 l.35-48 ; LDB 60 l.62 ; CRB 085 l.38-43, l.51 */

@@ -119,6 +119,7 @@ import {
   carrierCanLoad,
   carrierFreeEnc,
   transferCargo,
+  sansLaPart,
 } from '../engine/cargo';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDeLaCollection, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -725,11 +726,9 @@ function decisionDeVenteALaHalle(s: Jeu, v: VenteALaHalle, issue: IssueConclue, 
 function conclureLaVenteALaHalle(get: Get, set: Set, v: VenteALaHalle, issue: IssueConclue): Applique {
   const d = decisionDeVenteALaHalle(get(), v, issue, get().catalogue);
   if (d.refus) return d.applique;
-  const { porteur, lot, connu } = d;
-  const lots = porteur.cargo;
-  const newCargo = v.sellEnc >= lot.enc ? lots.filter((l) => l.uid !== v.lotId) : lots.map((l) => l.uid === v.lotId ? { ...l, enc: l.enc - v.sellEnc } : l);
+  const { porteur, connu } = d;
   distributeCredit(get, set, d.prix, d.credits);
-  set(persistCarriersCargo(get(), [{ carrierId: porteur.id, cargo: newCargo }]));
+  set(persistCarriersCargo(get(), [{ carrierId: porteur.id, cargo: sansLaPart(porteur.cargo, v.lotId, v.sellEnc) }]));
   if (connu) set({ rumeurs: get().rumeurs.filter((r) => r !== connu) });
   return d.applique;
 }

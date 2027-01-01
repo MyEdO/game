@@ -14,9 +14,9 @@ import {
   refLabelSousCatalogue,
   type PossessionDeLaFiche,
 } from '../../src/noyau';
-import { REFERENCE_DES_AIDES, type Aide, type CompetenceDAide } from './aides';
+import { aidesDeLaSorte, REFERENCE_DES_AIDES, type Aide, type CompetenceDAide } from './aides';
 import {
-  aidesDeCreation, carrieresOuvertes, catalogue, entreesDuCodex, especesDeCreation, especesDuProfil, libelleDe, niveauxDeLaCarriere, personnageDuProfil,
+  carrieresOuvertes, catalogue, entreesDuCodex, especesDeCreation, especesDuProfil, libelleDe, niveauxDeLaCarriere, personnageDuProfil,
   prixDeLaPossession, profilsDuBestiaire, type CodexItem,
 } from './atelier';
 import type { ListeDAtelier as Branche, FicheDuCatalogue, FaitDuCatalogue, SectionsDuCatalogue } from '../../hotes/pions/pageDAtelier';
@@ -97,7 +97,7 @@ export function arbreDesPnj(): Branche {
     const domaine = domaineDeLaCarriere(c.id);
     return niveauxDeLaCarriere(c.id).map((n) => ({ id: refKey(String(n.niveau), c.id), label: n.label, precision: `${c.label}, Niveau ${n.niveau}${domaine}` }));
   });
-  const modeles = aidesDeCreation().filter((a) => a.sorte === 'modele');
+  const modeles = aidesDeLaSorte('modele');
   return { groupes: [
     { nom: 'Bestiaire', ...parLivre(profils, (id) => refKey('profil', id)) },
     { nom: 'Carrières', ...arbre(niveaux, (cle) => { const c = entreeDuCodex('careers', parseRefKey(cle).spec!)!; return [c.group, c.label]; }) },

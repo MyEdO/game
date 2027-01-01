@@ -21,7 +21,7 @@ import { LIVRE_DE_SCENE, MUR_DE_CHATEAU_DU_BANC, decorBoiteDeTest, structureDeTe
 
 const CAT = catalogueDeTest({
   ...LIVRE_DE_SCENE,
-  'terrains.json': [...LIVRE_DE_SCENE['terrains.json'], terrainDeTest('bois', { walkable: false })],
+  'terrains.json': [...LIVRE_DE_SCENE['terrains.json'], terrainDeTest('bois', { walkable: false, cover: 'imparfaite' })],
   'props.json': [
     { ...decorBoiteDeTest('cloture'), cover: 'imparfaite' },
     { ...decorBoiteDeTest('charrette', 3), cover: 'moyenne' },

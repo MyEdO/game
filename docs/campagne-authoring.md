@@ -44,7 +44,7 @@ Câblé par des **Effects** (`src/data/schemas/defs-scenes/effets.ts`), jamais e
   (`moral-d-equipage`, jauge à `cadence`) se note et se tire au recalcul de la semaine. Une jauge dont le `porteur` est `personnage` se
   déplace par la même op sur un héros (`on: 'heros'`).
 - Une jauge dont le `porteur` est `campagne` (#7486) est un score de la compagnie : son départ est sa `base`, ses paliers nommés
-  portent les passifs de ses membres. `{ op: 'jaugeDeCampagne', jauge: { id }, delta | score | facteur }`, sur `on: 'heros'`, la
+  portent les passifs de ses membres. `{ op: 'jauge', groupe: true, jauge: { id }, delta | score | facteur }`, sur `on: 'heros'`, la
   déplace pour la compagnie du héros qui porte le Flow ; la Condition `{ kind: 'jaugeDeCampagne', jauge: { id }, paliers: [id] }`
   se lit partout où une Condition se lit. Un passif `testMod` à `groupes`, ou sous `interlocuteur`, dépend de la personne en face. Le carnet
   montre, sous « Compagnie », la jauge déplacée dont le palier porte des effets. Deux scores se comparent par une seule jauge, les

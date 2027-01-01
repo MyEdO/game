@@ -21,7 +21,7 @@ import { nomDe } from '../engine/nom';
 import { regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { garanti } from '../lib/garanti';
-import { compagnieDeLaPlace, compagnieParId, effectifDeLaCompagnie, placeDuHeros } from './compagnies';
+import { compagnieAuLieu, compagnieDeLaPlace, compagnieParId, effectifDeLaCompagnie, placeDuHeros } from './compagnies';
 import { estEnferme } from './etatsDesLieux';
 import { chefDuPoste, ecrireLEffectif, ecrireLesManquants, hommesDuLieuEntier, nommerLeChef, tenantEnPersonne, viderLePoste } from './garde';
 import { jouerLOpDeLaTenue } from './tenueFlow';
@@ -42,14 +42,12 @@ export function posteDuHeros(s: Pick<Jeu, 'worldMap' | 'postesDesLieux'>, heros:
  *  sans place de chef, ou dont le chef vit ; une compagnie d'une autre faction que le poste, qui ne tient pas le lieu en propre ;
  *  `null` : il la prend. PUR. */
 export function refusDePrendreLePoste(s: Jeu, id: IdDeCompagnie, heros: string, poste: PosteDuLieu): RaisonDuRefus | null {
-  if (s.battle) return { motif: 'tourApresLeCombat' };
-  if (s.tourDeCampagne?.rencontres.length) return { motif: 'tourRevele' };
-  const c = compagnieParId(s, id);
-  if (!c) return { motif: 'compagnieHorsDeLaPartie' };
+  const surPlace = compagnieAuLieu(s, id);
+  if (surPlace.refus) return surPlace.refus;
+  const { c, lieu: ici, carte } = surPlace;
   const compagnie = dataLabel(c.label);
-  if (!c.position || !s.worldMap) return { motif: 'compagnieHorsCarte', compagnie };
   if (!effectifDeLaCompagnie(s, id).some((h) => h.id === heros && !h.dead)) return { motif: 'chefAbsent', compagnie };
-  const lieu = garanti(placeById(s.worldMap, c.position.lieu), c.position.lieu, 'lieu du poste');
+  const lieu = garanti(placeById(carte, ici), ici, 'lieu du poste');
   if (chefDuPoste(s, lieu.id, poste)?.vacantDepuis === undefined) return { motif: 'posteTenu' };
   const faction = factionDuPoste(s, lieu.id, poste);
   const sert = faction !== undefined && (c.faction === undefined || c.faction === faction);

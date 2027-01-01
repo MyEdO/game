@@ -144,6 +144,10 @@ export type ForageMethod = (typeof methodeDeFourrageSchema.options)[number];
 /** Ce qui fourrage : sa méthode, et le rendement qu'il porte en propre (`ActivityDef.rendement`). DSLF 118 l.7, l.15 */
 export type Fourrage = { fourrage: ForageMethod } & Pick<EntreeDuDataset<'activities'>, 'rendement' | 'facteurAuCritique'>;
 
+/** Le vivre que rapporte un fourrage. LDB 09 l.556 */
+export const vivreDuFourrage = (cat: Catalogue): Id<'trapping'> =>
+  garanti(entreeDe('regles', 'trouver-de-la-nourriture', cat)?.vivreDuFourrage, 'trouver-de-la-nourriture', 'vivre du fourrage').id;
+
 /** Le rendement du fourrage `f` : le sien, sinon celui de sa méthode à la fiche `trouver-de-la-nourriture` sous `cat`.
  *  LDB 09 l.560-562 ; CRB 030 l.25, l.27 ; DSLF 118 l.7, l.15 */
 const rendementDuFourrage = ({ fourrage: methode, rendement }: Fourrage, cat: Catalogue) =>
@@ -164,7 +168,7 @@ export function forageYield(test: { success: boolean; sl: number; roll?: number 
  *  DSLF 121 l.13-15 ; MyEdO/game#7466 */
 export function priseDeChasse(f: Fourrage, gibier: string | undefined, cat: Catalogue): Extract<GameOp, { op: 'giveTrapping' }> {
   const { aLaReussite: count, parDR } = rendementDuFourrage(f, cat);
-  if (gibier === undefined) return { op: 'giveTrapping', objet: { id: 'ration' }, count, parDR, provenance: 'nature' };
+  if (gibier === undefined) return { op: 'giveTrapping', objet: { id: vivreDuFourrage(cat) }, count, parDR, provenance: 'nature' };
   const { jours } = garanti(entreeDe('trappings', gibier, cat)?.gibier, gibier, 'gibier');
   return { op: 'giveTrapping', objet: { id: gibier }, count, parDR, parTranche: jours };
 }

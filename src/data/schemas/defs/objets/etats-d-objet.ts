@@ -21,6 +21,8 @@ const doc = document(
     passager: z.literal(true).optional(),
     aLAbri: z.literal(true).optional(),
     sansFlamme: z.literal(true).optional(),
+    /** DPG 25 l.83 */
+    minutesPourRallumer: z.number().int().nonnegative().optional(),
     empeche: refs('etatDObjet', { min: 1 }).optional(),
     /** VDM 75 l.318 */
     tourne: z.literal(true).optional(),
@@ -36,6 +38,7 @@ const doc = document(
     passager: { label: 'Passe avec sa cause', hint: 'Vide : il reste' },
     aLAbri: { label: 'À l’abri du temps', hint: 'Ni la pluie, ni la grêle, ni le vent ne l’endommagent' },
     sansFlamme: { label: 'Flamme éteinte', hint: 'L’objet porté n’éclaire plus ni ne brûle' },
+    minutesPourRallumer: { label: 'Minutes pour rallumer', hint: 'Le temps que l’objet reste éteint avant que son porteur le rallume' },
     empeche: { label: 'Refuse les états', hint: 'Ceux que l’objet ne peut plus prendre' },
     tourne: { label: 'Potion gâtée', hint: 'Bue, la potion se détériore à coup sûr' },
     reparation: { label: 'Réparation (%)', hint: 'Présente : l’objet est hors d’usage jusqu’à ce qu’un artisan le répare, à cette part de son prix' },

@@ -684,6 +684,11 @@ export const unTourDeMoins = <P extends { tours?: number }>({ tours = 1, ...pert
 /** La chute de `metres` que joue la fin de l'effet qui soulève. VDM 27 l.65 */
 export const chuteDe = (metres: number): Flow => ({ kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'fall', hauteur: { metres } }] } });
 
+/** Pose sur `c` l'effet actif `effet`, au nom de la source du contexte, pour la durée `duration`. */
+export function poserLEffet(c: Combatant, ctx: OpsCtx, duration: Duration, effet: Omit<ActiveEffect, 'label' | 'bonus' | 'duration'>): void {
+  (c.activeEffects ??= []).push({ label: nomDeSource(ctx), bonus: 0, duration, ...effet });
+}
+
 /** Pose un effet actif PORTEUR : ops RÉCURRENTES (`opsPerRound`, re-jouées chaque fin de Round par `endOfRound`),
  *  Flow d'expiration (`flowAtExpiry`), effets déclenchés (`effects`), passifs (`passive`), geste (`gesteOffert`) ou manœuvre (`manoeuvreOfferte`) offerts au porteur. Durée : celle que l'op PORTE (`duration`), sinon celle du sort (`ctx`), Surincantation
  *  de Durée incluse. L'effet garde de ce contexte ce que le re-jeu relaie : l'origine du coup et le DR d'Incantation. VDM 63 l.267 */

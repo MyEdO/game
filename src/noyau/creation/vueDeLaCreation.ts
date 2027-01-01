@@ -766,16 +766,10 @@ function pageDesOptions(d: CreatorDraft, cat: Catalogue): RubriqueDeCreation[] {
         choix(`carriereVecue/${cle}`, { genre: 'carriereVecue', rangee, n: v.quota / pas }, offertes.map((c) =>
           nomme(libelleDeCarriere(d, c.id, cat), geste('carriereVecue', ...args, c.id), c.id === v.carriere.careerId, null, renvoyable('careers', c.id, libelleDeCarriere(d, c.id, cat), cat).renvoi))),
         ...competencesVecues(v, cat).flatMap((c) => {
-          const designee = c.designee ?? c.ref;
-          const nom = c.designee ? refLabel('skills', c.designee, undefined, cat) : advancementLabel('skills', c.ref, cat);
           const compteurVecu: Compteur = { genre: 'vecue', option: v.option.id, rangee: v.rangee.id, cle: c.cle };
-          return [
-            compteur(d, compteurVecu, `vecue/${cle}/${c.adresse}`, { genre: 'competence', id: designee.id, ...specDe(designee.spec), nom, get competence() { return enVue(c.designee ?? (c.ref.choix == null ? c.ref : null), designee, nom); } }, null, cat, descDeLaCompetence(designee.id, cat) ?? undefined),
-            ...(c.ref.choix != null && valeurDuCompteur(d, compteurVecu)
-              ? [choix(`specialiteVecue/${cle}/${c.adresse}`, { genre: 'specialite', competence: { id: c.ref.id, nom: refLabel('skills', { id: c.ref.id }, undefined, cat) } },
-                  poolDuJoker('skill', c.ref, cat).filter(c.libre).map((s) => nomme(specLabel('skills', c.ref.id, s, cat), geste('specialiteVecue', ...args, c.adresse, s), v.carriere.specChoices[c.adresse] === s)))]
-              : []),
-          ];
+          return competenceEtSaSpecialite(d, c, compteurVecu, { competence: `vecue/${cle}/${c.adresse}`, specialite: `specialiteVecue/${cle}/${c.adresse}` }, {
+            ouverte: !!valeurDuCompteur(d, compteurVecu), enVue, tenue: v.carriere.specChoices[c.adresse], poser: (spec) => geste('specialiteVecue', ...args, c.adresse, spec),
+          }, cat);
         }),
       ];
     }),
@@ -995,6 +989,22 @@ function pageDesCompetencesDeRace(d: CreatorDraft, cat: Catalogue): RubriqueDeCr
   ];
 }
 
+/** La Compétence `c` et son compteur, puis, tenue d'un joker `ouverte`, le choix de sa spécialisation que `poser` écrit. */
+function competenceEtSaSpecialite(
+  d: CreatorDraft, c: ReturnType<typeof careerSkillEntries>[number], compte: Compteur, cles: { competence: string; specialite: string },
+  { ouverte, enVue, tenue, poser }: { ouverte: boolean; enVue: ReturnType<typeof competencesEnVue>; tenue: string | undefined; poser: (spec: string) => GesteDuBrouillon }, cat: Catalogue,
+): RubriqueDeCreation[] {
+  const designee = c.designee ?? c.ref;
+  const nom = c.designee ? refLabel('skills', c.designee, undefined, cat) : advancementLabel('skills', c.ref, cat);
+  return [
+    compteur(d, compte, cles.competence, { genre: 'competence', id: designee.id, ...specDe(designee.spec), nom, get competence() { return enVue(c.designee ?? (c.ref.choix == null ? c.ref : null), designee, nom); } }, null, cat, descDeLaCompetence(designee.id, cat) ?? undefined),
+    ...(c.ref.choix != null && ouverte
+      ? [choix(cles.specialite, { genre: 'specialite', competence: { id: c.ref.id, nom: refLabel('skills', { id: c.ref.id }, undefined, cat) } },
+          poolDuJoker('skill', c.ref, cat).filter(c.libre).map((spec) => nomme(specLabel('skills', c.ref.id, spec, cat), poser(spec), tenue === spec)))]
+      : []),
+  ];
+}
+
 /** 4b) Les Compétences de carrière (LDB 06 l.219) : 40 Augmentations, 10 au plus par Compétence, la spécialisation
  *  d'un joker augmenté. */
 function pageDesCompetencesDeCarriere(d: CreatorDraft, contexte: ContexteDeCreation, cat: Catalogue): RubriqueDeCreation[] {
@@ -1002,17 +1012,9 @@ function pageDesCompetencesDeCarriere(d: CreatorDraft, contexte: ContexteDeCreat
   const enVue = competencesEnVue(d, nomDuNiveau(d, cat), [], cat, plafondAvecLEspece ? null : Math.max(...PALIERS));
   return [
     gesteDe('defaut', geste('competencesDeCarriere')),
-    ...careerSkillEntries(d, cat).flatMap((c) => {
-      const designee = c.designee ?? c.ref;
-      const nom = c.designee ? refLabel('skills', c.designee, undefined, cat) : advancementLabel('skills', c.ref, cat);
-      return [
-        compteur(d, { genre: 'competence', cle: c.cle }, `competence/${c.adresse}`, { genre: 'competence', id: designee.id, ...specDe(designee.spec), nom, get competence() { return enVue(c.designee ?? (c.ref.choix == null ? c.ref : null), designee, nom); } }, null, cat, descDeLaCompetence(designee.id, cat) ?? undefined),
-        ...(c.ref.choix != null && (contexte.choixComplets || (d.skillAdvances[c.cle] ?? 0) > 0)
-          ? [choix(`specialite/${c.adresse}`, { genre: 'specialite', competence: { id: c.ref.id, nom: refLabel('skills', { id: c.ref.id }, undefined, cat) } },
-              poolDuJoker('skill', c.ref, cat).filter(c.libre).map((s) => nomme(specLabel('skills', c.ref.id, s, cat), geste('specialiteDeCarriere', c.adresse, s), d.specChoices[c.adresse] === s)))]
-          : []),
-      ];
-    }),
+    ...careerSkillEntries(d, cat).flatMap((c) => competenceEtSaSpecialite(d, c, { genre: 'competence', cle: c.cle }, { competence: `competence/${c.adresse}`, specialite: `specialite/${c.adresse}` }, {
+      ouverte: contexte.choixComplets || (d.skillAdvances[c.cle] ?? 0) > 0, enVue, tenue: d.specChoices[c.adresse], poser: (spec) => geste('specialiteDeCarriere', c.adresse, spec),
+    }, cat)),
   ];
 }
 

@@ -12,9 +12,7 @@ import {
   distraireFoes,
   enginMene,
   meilleurTestDuDistraire,
-  startBattement,
-  startDesarmer,
-  startDistraire,
+  ouvrirLaManoeuvre,
 } from '../../combatManeuvers';
 import { posteDeLaBataille } from '../../monde/shipPostes';
 import { agressionDe, franchirLaPorte } from '../../infraction';
@@ -185,7 +183,7 @@ export function gestesDAttaque(get: Get, set: Set) {
       const active = activeCombatant(battle);
       if (!active || !canTakeAction(active, get().catalogue) || !hasBattement(active, get().catalogue)) return;
       const foes = battementFoes(active, battle, get().catalogue);
-      startBattement(get, set, active, foeId ? foes.filter((c) => c.id === foeId) : foes);
+      ouvrirLaManoeuvre(get, set, 'battement', active, foeId ? foes.filter((c) => c.id === foeId) : foes);
     },
     // LDB 10 l.362 ; AA 86 l.51 ; CRB 021 l.199
     tenterDeDistraire: (foeId?: string) => {
@@ -194,7 +192,7 @@ export function gestesDAttaque(get: Get, set: Set) {
       const active = activeCombatant(battle);
       if (!active?.pos || !meilleurTestDuDistraire(active, get().catalogue)) return;
       const foes = distraireFoes(get().scene, active, battle, get().catalogue);
-      startDistraire(get, set, active, foeId ? foes.filter((c) => c.id === foeId) : foes);
+      ouvrirLaManoeuvre(get, set, 'distraire', active, foeId ? foes.filter((c) => c.id === foeId) : foes);
     },
     // LDB 10 l.306
     tenterDeDesarmer: (foeId?: string) => {
@@ -203,7 +201,7 @@ export function gestesDAttaque(get: Get, set: Set) {
       const active = activeCombatant(battle);
       if (!active || !canTakeAction(active, get().catalogue) || !hasDesarmer(active, get().catalogue)) return;
       const foes = adversairesADesarmer(active, battle.combatants, objetDuNarratif(get().campaignNarratif, get().catalogue), get().catalogue);
-      startDesarmer(get, set, active, foeId ? foes.filter((c) => c.id === foeId) : foes);
+      ouvrirLaManoeuvre(get, set, 'desarmer', active, foeId ? foes.filter((c) => c.id === foeId) : foes);
     },
     // AA 84 l.33-34
     tenterUnCoup: (coupId: IdDuCoupDAvantage, foeId?: string) => {

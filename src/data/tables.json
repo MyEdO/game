@@ -84308,8 +84308,20 @@
             }
           },
           "reussite": {
-            "kind": "sequence",
-            "etapes": []
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "groupe",
+              "ops": [
+                {
+                  "op": "maladieDeBete",
+                  "disease": {
+                    "id": "blessure-purulente"
+                  },
+                  "soignee": true
+                }
+              ]
+            }
           },
           "echec": {
             "kind": "effet",

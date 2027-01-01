@@ -9,7 +9,7 @@ import {
   type ActiveEffect,
   type LigneDeDR,
   type Combatant,
-  type CharKey,
+  CHAR_KEYS,
   type ContexteDeTest,
   type ItemInstance,
 } from './types';
@@ -30,7 +30,8 @@ import {
   releverBlessuresDExposition,
   EFFET_D_EXPOSITION,
   penaliteDEchec,
-  PREMIER_ECHEC,
+  caracteristiquesDeLEchec,
+  malusDEchec,
 } from './passifsDePrivation';
 import { encombrementPorte } from './items/charge';
 import { estUneArmureDuPorteur } from './items/dotations';
@@ -77,10 +78,6 @@ export type ExposureKind = 'froid' | 'chaleur';
 /** Le volet d'Exposition que nomme le contexte d'un Test, s'il en nomme un. LDB 18 l.324-332 */
 export const voletDuContexte = (contexte: ContexteDeTest | undefined): ExposureKind | undefined =>
   (contexte === 'froid' || contexte === 'chaleur' ? contexte : undefined);
-export const SECOND_FAIL: Record<ExposureKind, CharKey[]> = {
-  froid: ['capacite-de-combat', 'force', 'endurance', 'initiative', 'intelligence', 'force-mentale', 'sociabilite'],
-  chaleur: ['capacite-de-combat', 'capacite-de-tir', 'force', 'endurance', 'initiative', 'agilite', 'dexterite', 'sociabilite'],
-};
 
 /** CRB 037 l.57-59 */
 export const perilDExposition = (e: ActiveEffect): boolean => !!e.perilDExposition;
@@ -108,28 +105,28 @@ function drDeRepos(c: Combatant, kind: ExposureKind, cat: Catalogue, auRepos: bo
 
 /** Rang du prochain échec d'Exposition de volet `kind` de `c` (argument `failures` d'`applyExposureFailure`), lu de
  *  ses effets d'Exposition persistés. LDB 18 l.328, l.332 */
-export function exposureFailureRank(c: Combatant, kind: ExposureKind): number {
+export function exposureFailureRank(c: Combatant, kind: ExposureKind, cat: Catalogue): number {
   const effets = (c.activeEffects ?? []).filter((e) => e.effectId === EFFET_D_EXPOSITION[kind]);
   // CRB 037 l.57-59 : un effet par rang de Désavantage, sans pénalité de Caractéristique.
   const posed = effets.length;
   if (posed && !effets[0].characteristic) return Math.min(3, posed + 1);
-  const first = PREMIER_ECHEC[kind].length;
-  if (posed >= first + SECOND_FAIL[kind].length) return 3;
-  return posed >= first ? 2 : 1;
+  if (posed >= CHAR_KEYS.length) return 3;
+  return posed && posed >= caracteristiquesDeLEchec(kind, 1, cat).length ? 2 : 1;
 }
 
 /** Les effets du dernier Test d'Exposition de volet `kind` que `c` a raté, vides sans échec. CRB 037 l.57-59 ; LDB 18 l.328, l.332 */
-export function echecsDExpositionPoses(c: Combatant, kind: ExposureKind): ActiveEffect[] {
+export function echecsDExpositionPoses(c: Combatant, kind: ExposureKind, cat: Catalogue): ActiveEffect[] {
   const effets = (c.activeEffects ?? []).filter((e) => e.effectId === EFFET_D_EXPOSITION[kind]);
-  if (effets.length && !effets[0].characteristic) return effets.slice(-1);
-  const premier = PREMIER_ECHEC[kind].length;
+  if (!effets.length) return [];
+  if (!effets[0].characteristic) return effets.slice(-1);
+  const premier = caracteristiquesDeLEchec(kind, 1, cat).length;
   return effets.length > premier ? effets.slice(premier) : effets;
 }
 
 /** Retranche à `c` son dernier Test d'Exposition de volet `kind` raté ; les Blessures perdues le restent. TOS 21 l.7 */
 export function retirerUnEchecDExposition(c: Combatant, kind: ExposureKind, cat: Catalogue): Applique {
   const portes: Applique = [];
-  const poses = echecsDExpositionPoses(c, kind);
+  const poses = echecsDExpositionPoses(c, kind, cat);
   const leves = removeActiveEffects(c, (e) => poses.includes(e), portes, cat);
   return [...leves.slice(0, 1).map((e) => finDEffet(c, e)), ...portes];
 }
@@ -154,11 +151,10 @@ export function isWeatherWarded(c: Combatant, volet: ExposureKind, cat: Catalogu
 export const malVetuSansMalus = (c: Combatant, kind: ExposureKind, cat: Catalogue): boolean =>
   passiveMods(c, cat).some(({ op }) => op.op === 'weatherWard' && !!op.tenue && (op.volet ?? kind) === kind);
 
-/** Caractéristiques DU PREMIER échec d'Exposition (`PREMIER_ECHEC`), en libellés du catalogue — SOURCE
- *  du descripteur d'enjeu de l'étape (`stakes.json`, `voyage-exposition`) : chaque terme est
- *  l'effet que `applyExposureFailure` applique RÉELLEMENT, jamais une explication rédigée. PUR. */
-export function exposureFirstFailChars(kind: ExposureKind = 'froid'): string {
-  return PREMIER_ECHEC[kind].map((k) => CHAR_LABELS[k]).join('/');
+/** Les Caractéristiques du `rang`-ième échec d'Exposition de volet `kind`, en libellés : enjeu de l'étape (`stakes.json`,
+ *  `voyage-exposition`) et journal. LDB 18 l.328, l.332 */
+export function libellesDeLEchecDExposition(kind: ExposureKind, rang: 1 | 2, cat: Catalogue = catalogueDuProcessus()): string {
+  return caracteristiquesDeLEchec(kind, rang, cat).map((k) => CHAR_LABELS[k]).join('/');
 }
 
 /** La pénalité sans manteau ni cape d'un Test d'Exposition de volet `kind`, en ligne nommée sur la cible (#1112) ;
@@ -223,8 +219,8 @@ export function applyExposureFailure(
     if (desavantage) {
       // CRB 037 l.57-59
       applyActiveEffect(c, { label, effectId, source, bonus: 0, duration: { scale: 'permanent' }, expiresOnRespite: true }, pertes, cat);
-    } else for (const k of (failures === 1 ? PREMIER_ECHEC : SECOND_FAIL)[kind]) {
-      applyActiveEffect(c, { label, effectId, source, characteristic: k, bonus: -10 * facteur, duration: { scale: 'permanent' }, expiresOnRespite: true }, pertes, cat);
+    } else for (const k of caracteristiquesDeLEchec(kind, failures <= 1 ? 1 : 2, cat)) {
+      applyActiveEffect(c, { label, effectId, source, characteristic: k, bonus: malusDEchec('exposition', cat) * facteur, duration: { scale: 'permanent' }, expiresOnRespite: true }, pertes, cat);
     }
     const extenue = kind === 'chaleur' ? poserLEtat(c, 'extenue', facteur, cat, { source: { entite: source, libelle: label } }) : []; // LDB 18 l.328
     const penalite = entreeDeFait(c, {

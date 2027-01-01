@@ -1,5 +1,5 @@
 /** Les coups que l'IA propose, par famille. */
-import { Combatant, Weapon } from '../../../engine/types';
+import { Combatant, Weapon, type EffectSource } from '../../../engine/types';
 import { Pt, tileFromKey } from '../path';
 import { chebyshev } from '../../../engine/grid';
 import { structureImmune } from '../../../engine/structures';
@@ -58,16 +58,17 @@ export function proposerSesCapacites(ia: Choix): void {
 /** Ce que les ops visées de `flow`, celles que garde `garde`, font de mal à `c`. */
 const malDuFlow = (ia: Tour, c: Combatant, flow: Flow, garde: (op: GameOp) => boolean = () => true): number =>
   harmOfOps(ia.enemy, c, spellOpsVisees(flow, 'target').filter(garde), ia.cat, ia.input.lieu);
-/** Ce que gagne l'ennemi au geste `flow` : ce qu'il en reçoit de `cible`, ou, sur soi, chaque issue à sa chance
+type GenreDeSource = EffectSource['kind'] | undefined;
+/** Ce que gagne l'ennemi au geste `flow`, offert par une source de genre `genre` : ce qu'il en reçoit de `cible`, ou, sur soi, chaque issue à sa chance
  *  (`valeurDeLaManoeuvre`) et ce que ses invocations y gagnent. */
-function gainDuGeste(ia: Choix, flow: Flow, cible: Combatant | undefined): number {
-  if (cible) return valeurDeLaManoeuvre({ coutEnAvantage: 0, effects: [{ on: 'victime', flow: auSeulAuteur(flow) }] }, ia.enemy, [cible], { ...ia.evaluationDuGeste, refEnemy: cible });
-  return valeurDeLaManoeuvre({ coutEnAvantage: 0, effects: [{ on: 'soi', flow }] }, ia.enemy, [ia.enemy], ia.evaluationDuGeste)
+function gainDuGeste(ia: Choix, flow: Flow, cible: Combatant | undefined, genre: GenreDeSource): number {
+  if (cible) return valeurDeLaManoeuvre({ coutEnAvantage: 0, effects: [{ on: 'victime', flow: auSeulAuteur(flow) }] }, ia.enemy, [cible], { ...ia.evaluationDuGeste, genre, refEnemy: cible });
+  return valeurDeLaManoeuvre({ coutEnAvantage: 0, effects: [{ on: 'soi', flow }] }, ia.enemy, [ia.enemy], { ...ia.evaluationDuGeste, genre })
     + tourDesInvocations(ia, cloneSousLesOps(ia.enemy, spellOps(flow, 'caster'), undefined, ia.cat)) - tourDesInvocations(ia, ia.enemy);
 }
 /** L'utilité du geste `flow` sur les cibles du Sort qui l'offre, son Test à l'ennemi. LDB 49 l.43 */
-const utiliteParLeSort = (ia: Choix, flow: Flow, cibles: readonly string[] | undefined): number => ia.adversaires.filter((c) => cibles?.includes(c.id)).reduce((somme, c) => {
-  const surElle = (degatsSeuls?: true): number => valeurDeLaManoeuvre({ coutEnAvantage: 0, effects: [{ on: 'victime', flow: surLesCiblesDuSort(flow) }] }, ia.enemy, [c], { ...ia.evaluationDuGeste, degatsSeuls });
+const utiliteParLeSort = (ia: Choix, flow: Flow, cibles: readonly string[] | undefined, genre: GenreDeSource): number => ia.adversaires.filter((c) => cibles?.includes(c.id)).reduce((somme, c) => {
+  const surElle = (degatsSeuls?: true): number => valeurDeLaManoeuvre({ coutEnAvantage: 0, effects: [{ on: 'victime', flow: surLesCiblesDuSort(flow) }] }, ia.enemy, [c], { ...ia.evaluationDuGeste, genre, degatsSeuls });
   const subi = surElle();
   return somme + (subi > 0 ? attackUtility(ia, c, { kind: 'spell', value: subi, blessures: () => surElle(true) }) : 0);
 }, 0);
@@ -76,13 +77,13 @@ const utiliteParLeSort = (ia: Choix, flow: Flow, cibles: readonly string[] | und
 export function proposerLesGestesOfferts(ia: Choix): void {
   for (const { gesteId, cibleId, zone } of ia.input.gestesOfferts ?? []) {
     if (zone && !zone.couverts.length) continue;
-    const { flow, cout, cibles } = garanti(gestesDesEffets(ia.enemy).find((g) => g.id === gesteId), gesteId, 'geste offert à l’ennemi').effet.gesteOffert;
+    const { source, gesteOffert: { flow, cout, cibles } } = garanti(gestesDesEffets(ia.enemy).find((g) => g.id === gesteId), gesteId, 'geste offert à l’ennemi').effet;
     const cible = cibleId === undefined ? undefined : ia.adversaires.find((c) => c.id === cibleId);
     if (cibleId !== undefined && !cible) continue;
     const mal = cible ? malDuFlow(ia, cible, flow) : 0;
     const parLaZone = zone ? ia.adversaires.filter((c) => zone.couverts.includes(c.id)).reduce((somme, c) =>
       somme + attackUtility(ia, c, { kind: 'spell', value: Math.max(1, zone.flow ? malDuFlow(ia, c, zone.flow) : 0), blessures: () => (zone.flow ? malDuFlow(ia, c, zone.flow, opIsDamage) : 0) }), 0) : 0;
-    const v = gainDuGeste(ia, flow, cible) + parLaZone + utiliteParLeSort(ia, flow, cibles)
+    const v = gainDuGeste(ia, flow, cible, source?.kind) + parLaZone + utiliteParLeSort(ia, flow, cibles, source?.kind)
       + (cible && mal > 0 ? attackUtility(ia, cible, { kind: 'spell', value: mal, blessures: () => malDuFlow(ia, cible, flow, opIsDamage) }) : 0);
     if (v > 0) ia.candidates.push({ action: { kind: 'gesteOffert', gesteId, ...(cible ? { cibleId: cible.id } : {}) }, kind: 'gesteOffert', utility: v, targetId: (cible ?? ia.enemy).id, coord: ia.pos });
     else if (v === 0 && !cible && !cout) ia.fauteDeMieux ??= { kind: 'gesteOffert', gesteId };

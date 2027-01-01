@@ -5,7 +5,7 @@ import type { IdDeLieu } from '../../lib/idDeLieu';
 import type { RaisonDuRefus } from '../../engine/journal';
 import type { WorldMap, MapRoute } from '../worldMap';
 import { noeudDe } from '../../engine/factions';
-import { compagnieParId, effectifDeLaCompagnie } from '../compagnies';
+import { compagnieParId, effectifDeLaCompagnie, refusDuTourRetenu } from '../compagnies';
 import { kmDeLaRoute } from '../mesureDesRoutes';
 import {
   arcsDesRoutes,
@@ -172,11 +172,9 @@ export const refusDOrdonner = (s: Jeu & Partial<CatalogueDeLaPartie>, compagnie:
   surFichesFigees(effectifDeLaCompagnie(s, compagnie), () => jugerLOrdre(s, compagnie, ordre));
 
 function jugerLOrdre(s: Jeu & Partial<CatalogueDeLaPartie>, compagnie: IdDeCompagnie, ordre: OrdreDeCampagne): RaisonDuRefus | null {
-  const sansTour = refusSansTour(s);
-  if (sansTour) return sansTour;
-  if (s.battle) return { motif: 'tourApresLeCombat' };
+  const retenu = refusSansTour(s) ?? refusDuTourRetenu(s);
+  if (retenu) return retenu;
   if (surfaceTientLaMain(s, 'ecranDuLieu', 'carteDuMonde', 'preparatifs')) return { motif: 'mainTenue' };
-  if (s.tourDeCampagne!.rencontres.length) return { motif: 'tourRevele' };
   const c = compagnieParId(s, compagnie);
   if (!c) return { motif: 'compagnieHorsDeLaPartie' };
   if (s.site?.lieu && compagnie === s.compagnieDuGroupe) return { motif: 'siteDejaOuvert' };

@@ -8,7 +8,7 @@ import type { IdDeCompagnie } from './designations';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import type { Id } from '../data/schemas/grammaire/ref';
-import { entreeDe } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../engine/catalogueDu';
 import { nombreDHommes, troupesDe } from '../engine/effectifs';
 import { enPieces, gainDeStatut, priceToMoney, toBrass, type Status } from '../engine/money';
@@ -70,15 +70,12 @@ export const connaitLesPrisonniers = (s: Partial<CatalogueDeLaPartie>, c: Compag
 const sertLeTenant = (s: EnJeu, lieu: IdDeLieu, c: Compagnie): boolean =>
   tenantEnPersonne(s, lieu, c) || (c.faction !== undefined && c.faction === factionDuTenant(s, lieu));
 
-/** Les captifs que garde un homme. Valeur maison. */
-export const CAPTIFS_PAR_GARDE = 5;
-
 /** Les hommes qui gardent les captifs de `g` : ceux debout de la compagnie gardienne ; sinon la garnison et le Guet du lieu, et ceux des compagnies de
  *  son tenant qui s'y tiennent, hors de ceux qui gardent déjà les leurs. PUR. */
 export function gardiensDe(s: EnJeu, { lieu, gardien }: Garde): number {
   if (gardien !== undefined) return hommesDebout(s, gardien);
-  const effectif = placeById(s.worldMap!, lieu)?.effectif, captifs = captifsEnJeu(s);
-  const occupes = (id: IdDeCompagnie) => Math.ceil(captifs.reduce((n, c) => n + (c.gardien === id ? c.nombre : 0), 0) / CAPTIFS_PAR_GARDE);
+  const effectif = placeById(s.worldMap!, lieu)?.effectif, captifs = captifsEnJeu(s), { parGarde } = captivite(catalogueDu(s));
+  const occupes = (id: IdDeCompagnie) => Math.ceil(captifs.reduce((n, c) => n + (c.gardien === id ? c.nombre : 0), 0) / parGarde);
   return nombreDHommes(effectif, 'garnison') + nombreDHommes(effectif, 'guet')
     + s.compagnies.reduce((n, c) => n + (c.position?.lieu === lieu && sertLeTenant(s, lieu, c) ? Math.max(0, hommesDebout(s, c.id) - occupes(c.id)) : 0), 0);
 }
@@ -133,21 +130,22 @@ export function toucherLaRancon(get: Get, set: Set, g: Garde, montant: number): 
   verser(get, set, bourse, montant, t('bourse.source.rancon'));
 }
 
-/** Les semaines de revenu que vaut un captif, selon l'Échelon de son Statut. Valeur maison. DSLF 086 l.11 */
-const SEMAINES_DE_RANCON = { bronze: 4, argent: 4, or: 12 } as const satisfies Record<Status['tier'], number>;
+/** Les semaines d'attente d'une rançon, celles de revenu que vaut un captif, selon l'Échelon de son Statut, et les captifs que garde un homme. Donnée maison. DSLF 086 l.11 */
+export const captivite = (cat: Catalogue) => garanti(entreeDe('regles', 'prisonniers-de-guerre', cat)?.captivite, 'prisonniers-de-guerre', 'captivité et rançon');
 
 /** Ce que vaut un homme du Statut `statut`, en sous : tant de semaines de son revenu moyen. PUR. LDB 08 l.116-118 */
-function prixDuStatut({ tier, standing }: Status): number {
+function prixDuStatut({ tier, standing }: Status, cat: Catalogue): number {
   const { de: { n, sides, plus = 0 }, unite } = gainDeStatut(tier, standing);
-  return Math.max(1, Math.round(toBrass(enPieces(unite, 1)) * ((n * (sides + 1)) / 2 + plus) * SEMAINES_DE_RANCON[tier]));
+  const { ranconSemaines, ranconDOrSemaines } = captivite(cat);
+  return Math.max(1, Math.round(toBrass(enPieces(unite, 1)) * ((n * (sides + 1)) / 2 + plus) * (tier === 'or' ? ranconDOrSemaines : ranconSemaines)));
 }
 
 /** Ce que vaut le captif `c`, en sous : le prix de sa rançon, et sa valeur à l'échange. PUR. */
 export function prixDuCaptif(s: Partial<CatalogueDeLaPartie>, { detenu, lot }: Captif): number {
   const cat = catalogueDu(s);
-  if (detenu) return prixDuStatut(actorStatus(detenu.heros, cat));
+  if (detenu) return prixDuStatut(actorStatus(detenu.heros, cat), cat);
   return troupesDe(lot!.hommes).reduce((n, { id, nombre }) => {
     const carriere = entreeDe('creatures', id, cat)?.carriere;
-    return n + nombre * prixDuStatut(statutTenu(carriere ? { career: carriere.id, careerLevel: carriere.niveau } : {}, cat));
+    return n + nombre * prixDuStatut(statutTenu(carriere ? { career: carriere.id, careerLevel: carriere.niveau } : {}, cat), cat);
   }, 0);
 }

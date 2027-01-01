@@ -1,5 +1,6 @@
 /** Les phrases des ops : les entreprises et les organisations. */
 import { t } from '../../../../i18n';
+import { regle } from '../../../../data/schemas/catalogue/catalogue';
 import { refLabel } from '../../../../data/schemas/catalogue/libelles';
 import { marqueNommee, ouLesLibelles, sourceNommee } from '../noms';
 import { humanizeFormula } from '../nombres';
@@ -28,7 +29,10 @@ export const MOTS_DE_L_ENTREPRISE = {
       + (['oisifs', 'renvoi'] as const).map((k) => (o[k] ? t(`codex.op.demarquer.${k}`) : '')).join('');
   },
   mettreAuTravail: () => t('codex.op.mettreAuTravail'),
-  rivalite: (o) => t(`codex.op.rivalite.${o.geste}`),
+  rivalite: (o, cat) => {
+    const part = o.geste === 'menacer' ? regle('concurrent-intimide-un-sur', cat) : o.geste === 'frapper' ? regle('concurrent-frappe-un-sur', cat) : undefined;
+    return t(`codex.op.rivalite.${o.geste}`, part === undefined ? {} : { n: part });
+  },
   adherer: (o, cat) => t('codex.op.adherer', { sorte: refLabel('lieuxServices', o.sorte, undefined, cat) }),
   quotaAcquitte: (o, cat) => t('codex.op.quotaAcquitte', { sorte: refLabel('lieuxServices', o.sorte, undefined, cat) }),
   competenceAuChoix: (o, cat) => t('codex.op.competenceAuChoix', { skills: ouLesLibelles('skills', o.skills, cat) }),

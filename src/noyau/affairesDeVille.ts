@@ -86,7 +86,7 @@ function porterLeGuet(get: Get, set: Set, lieu: IdDeLieu, pct: number): void {
 
 /** Ce qu'une issue aux effets `effets` note à l'humeur du lieu `place` : sa tenue manquée quand ses hommes en armes n'y suffisent pas. PUR. EERC 108 l.39 */
 export function humeurNotee(s: VilleEnJeu, { effectif = {} }: Pick<MapPlace, 'effectif'>, { humeur, tenue }: EffetsDIssue) {
-  const enArmes = nombreDHommes(effectifEnArmes(effectif, currentSeason(s.gameTime, catalogueDu(s))));
+  const enArmes = nombreDHommes(effectifEnArmes(effectif, currentSeason(s.gameTime, catalogueDu(s)), catalogueDu(s)));
   return tenue && enArmes < tenue.hommes ? tenue.sinon : humeur;
 }
 

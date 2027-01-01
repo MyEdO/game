@@ -15,7 +15,7 @@ import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps'
 import { sectionDuVent, windAdjustedM } from '../../engine/navigationAuVent';
 import { vehicleCombatant } from '../../engine/vehicle';
 import { effetDuVentDuJour } from '../shipCrew';
-import { ecartDeLaManche, echappementAuLarge, voileSansProfil } from '../../engine/seaNavigation';
+import { ecartDeLaManche, echappementAuLarge, voileSansProfil, voilesSansVent } from '../../engine/seaNavigation';
 import { pursuitOutcome } from '../../engine/pursuit';
 import { findWhirlpool } from '../../engine/seaPerils';
 import type { RefDesignee } from '../../data/schemas/grammaire/ref';
@@ -113,9 +113,6 @@ export function voileDuPoursuivantDeLaManche(get: Get, equipage: { sl: number; s
   }, cat);
 }
 
-/** Le M d'une manche des voiles que le vent du jour ne meut pas, d'un bord comme de l'autre. MDG 63 l.112-122 */
-const VOILES_SANS_VENT = 1;
-
 /** Une manche de POURSUITE (MDG 65 l.3-19) : l'issue du Test de l'équipage et celle du navire hostile actualisent la
  *  Distance. Peut ouvrir l'abordage (« caught », `startChaseBoarding` → `interrupted`), sous le pilote du jour. */
 export function jouerLaMancheDePoursuite(get: Get, set: Set, issue: Record<'equipage' | 'poursuivant', { dr: number; rate: boolean }>): EntreeDuJournal[] {
@@ -123,7 +120,7 @@ export function jouerLaMancheDePoursuite(get: Get, set: Set, issue: Record<'equi
   if (c?.kind !== 'poursuite') return [];
   const cat = get().catalogue;
   const eff = effectiveSeaM(get);
-  const myM = eff.m ?? VOILES_SANS_VENT;
+  const myM = eff.m ?? voilesSansVent(cat);
   const plan = get().travelPlan!;
   const parPoint = metresParPoint(voieEnVigueur(plan.vehicle!, plan, cat), cat);
   const gain = ecartDeLaManche({ m: myM, ...issue.equipage, arrete: eff.propulsion.avarie.bloque }, { m: c.foeM, ...issue.poursuivant }, parPoint, cat);
@@ -180,7 +177,7 @@ export function startSeaPursuit(get: Get, set: Set, b: SeaBoarding): void {
   const cat = get().catalogue;
   const { m, competence, propulsion } = garanti(propulsionsDuNavire(b.shipRef, undefined, get().travelPlan!.vehicle!.voie, cat)[0], b.shipRef, 'propulsion du navire hostile');
   const coque = garanti(vehicleCombatant(garanti(entreeDe('vehicles', b.shipRef, cat), b.shipRef, 'fiche du navire hostile'), b.shipRef, undefined, cat), b.shipRef, 'coque du navire hostile');
-  const foeM = windAdjustedM(m, effetDuVentDuJour(coque, { heading: sea.heading, ...meteoDuJour(sea) }, cat), propulsion.vent) ?? VOILES_SANS_VENT;
+  const foeM = windAdjustedM(m, effetDuVentDuJour(coque, { heading: sea.heading, ...meteoDuJour(sea) }, cat), propulsion.vent) ?? voilesSansVent(cat);
   patchSea(get, set, {
     crisis: { kind: 'poursuite', label: b.label, distance: Math.floor(escapeAt / 2), escapeAt, foeM, foeTest: competence, foeSkill: navigationDuPoursuivant(b, competence, get().catalogue) },
   });

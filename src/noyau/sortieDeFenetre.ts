@@ -46,6 +46,16 @@ export function fermetureDuQuorum(s: Jeu, g: GesteDeclare): FermetureDuJet | nul
   return marques[decidingSeat(s)] && !seJoueAuQuorum(s, g, marques) ? 'quorumAttendu' : null;
 }
 
+/** Ce qui refuse maintenant le geste `g` d'une fenêtre : la fenêtre fermée, le geste du monde au siège qui ne le tient pas
+ *  (`refusDeDecisionDeGroupe`), puis ce que `fermeture` ferme ; `null` : il se joue. */
+export function refusDuGeste(s: Jeu, g: GesteDeclare, fermeture: () => FermetureDuJet | null): RaisonDuRefus | null {
+  if (!g.ouverte(s)) return { motif: 'fenetreFermee' };
+  const duMonde = g.qui === 'monde' ? refusDeDecisionDeGroupe(s) : null;
+  if (duMonde) return duMonde;
+  const fermee = fermeture();
+  return fermee && { motif: 'jetFerme', fermeture: fermee };
+}
+
 /** Joue le geste `corps` de la fenêtre déclarée `g` ; à quorum, marque d'abord prêt le siège qui décide, et ne le joue
  *  qu'au quorum (`seJoueAuQuorum`). En solo, le quorum est l'hôte seul : le geste se joue d'un appel. */
 export function jouerOuMarquer(get: Get, set: Set, g: GesteDeclare, corps: () => void): void {
@@ -75,11 +85,7 @@ export function refusDeLaSortie(s: Jeu, fenetre: unknown): RaisonDuRefus | null 
 /** Ce qui refuse la sortie de `fenetre` maintenant (`refusDeLaSortie`) ; `null` : elle se joue. */
 export function refusDeLaSortieNommee(s: Jeu, fenetre: FenetreQuiSeFerme): RaisonDuRefus | null {
   const sortie = garanti(sortieDeLaFenetre(fenetre), fenetre, 'sortie déclarée');
-  if (!sortie.ouverte(s)) return { motif: 'fenetreFermee' };
-  const duMonde = sortie.qui === 'monde' ? refusDeDecisionDeGroupe(s) : null;
-  if (duMonde) return duMonde;
-  const fermee = fermetureDeLaSortie(s, fenetre);
-  return fermee && { motif: 'jetFerme', fermeture: fermee };
+  return refusDuGeste(s, sortie, () => fermetureDeLaSortie(s, fenetre));
 }
 
 /** Le verbe de sortie du noyau sur `get`/`set` : il refuse, et le dit, la sortie que `refusDeLaSortie` refuse, sinon

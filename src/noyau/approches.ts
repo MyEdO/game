@@ -27,7 +27,7 @@ import type { Get, Set as Ecrire } from './flowTypes';
 import { enseigneDeLaGarde, factionDuTenant, gardeDuLieu, hommesEnNombre, postesDeLaFaction, tenantEnPersonne } from './garde';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { prendreAuLieu } from './prisonniers';
-import { PARTS_DU_MENSONGE, gardesSues, observatrice, seRenseigne } from './renseignement';
+import { eclaireursDuTour, gardesSues, observatrice, seRenseigne } from './renseignement';
 import { effectiveTarget } from './rollSeam';
 import { avecLaRumeur } from './rumeurs';
 import { deSansFenetre, lEmporteEnSecret, tirerLeCombineEnSecret, type TestSecret } from './testSansFenetre';
@@ -39,14 +39,6 @@ type EnJeu = Jeu & Partial<CatalogueDeLaPartie>;
 export const APPROCHES = ['reperer', 'infiltrer'] as const;
 export type Approche = (typeof APPROCHES)[number];
 const ACTIVITES = { reperer: 'reperage', infiltrer: 'infiltration' } as const satisfies Record<Approche, string>;
-
-/** Les crans que coûte à l'infiltré une place où nul homme n'est de sa Race. Valeur maison. ADE II 28 l.21 */
-const CRANS_D_UNE_AUTRE_RACE = 2;
-/** Le DR où un Repérage raté met les éclaireurs ennemis sur ses traces, et celui où il ne rapporte rien à temps. Le second, valeur maison. ADE II 28 l.46 */
-export const DR_DE_LA_POURSUITE = -6;
-const DR_SANS_NOUVELLE = -4;
-/** Sur cent, la chance par semaine qu'un lieu découvre un complice : gardé par un Guet, ou sans. Valeur maison. */
-const DECOUVERTE = { guet: 20, sans: 5 } as const;
 
 /** La compagnie `c` peut-elle approcher ainsi le lieu voisin `lieu` : la garde d'une place y sert un autre qu'elle et les siens, et elle n'y a pas de complice. PUR. */
 export function seApproche(s: EnJeu, c: Compagnie, lieu: IdDeLieu): boolean {
@@ -99,9 +91,11 @@ function guetteursDuLieu(s: EnJeu, lieu: IdDeLieu): Combatant[] {
   return garde ? hommesEnNombre({ compagnies: [garde] }, [garde.id], catalogueDu(s)).map(({ homme }) => homme) : [];
 }
 
-/** Le nombre que rapporte un éclaireur trompé d'une garnison de `hommes` hommes : l'une des `PARTS_DU_MENSONGE`, jamais le vrai. ADE II 28 l.46 */
-function fauxNombre(hommes: number): number {
-  const faux = Math.round(hommes * PARTS_DU_MENSONGE[deSansFenetre({ n: 1, sides: PARTS_DU_MENSONGE.length }) - 1]);
+/** Le nombre que rapporte un éclaireur trompé d'une garnison de `hommes` hommes : l'une des `partsDuMensonge`, jamais le vrai. ADE II 28 l.46 */
+function fauxNombre(hommes: number, cat: Catalogue): number {
+  const parts = eclaireursDuTour(cat).partsDuMensonge;
+  const { num, den } = parts[deSansFenetre({ n: 1, sides: parts.length }) - 1];
+  const faux = Math.round(hommes * num / den);
   return faux === hommes ? hommes + 1 : faux;
 }
 
@@ -123,28 +117,29 @@ function approcher(get: Get, set: Ecrire, id: IdDeCompagnie, approche: Approche,
   const dire = (dit: ApprocheDite) => { if (estDUnJoueur(c)) direLApproche(get, id, lieu, dit); };
   set((etat: Jeu) => ({ compagnies: avecLaCompagnie(etat.compagnies, id, (x) => ({ ...x, approches: { ...x.approches, [lieu]: { ...x.approches?.[lieu], [approche]: etat.gameTime } } })) }));
   const effectif = placeById(s.worldMap!, lieu)?.effectif;
+  const { drDeLaPoursuite, drSansNouvelle, cransDUneAutreRace } = eclaireursDuTour(cat);
   const race = raceDe(heros, cat);
   const etranger = approche === 'infiltrer' && !troupesDe(effectif).some((h) => entreeDe('creatures', h.id, cat)?.appearance?.species === race);
-  const duHeros = ({ test, difficulty }: VoieCombinee) => enSecret(heros, test, easeDifficulty(difficulty, etranger ? -CRANS_D_UNE_AUTRE_RACE : 0), cat);
+  const duHeros = ({ test, difficulty }: VoieCombinee) => enSecret(heros, test, easeDifficulty(difficulty, etranger ? -cransDUneAutreRace : 0), cat);
   const { reussi, sl } = tirerLeCombineEnSecret([duHeros(premier), duHeros(commun)], cat);
   if (reussi && approche === 'infiltrer') {
     ecrireAuLieu(get, set, 'postesDesLieux', lieu, (e) => ({ ...e, complices: [...(e?.complices ?? []), id] }));
     return dire({ issue: 'complice' });
   }
   const garde = gardeDuLieu(s, lieu);
-  if (!reussi && (approche === 'infiltrer' || sl <= DR_DE_LA_POURSUITE)) {
+  if (!reussi && (approche === 'infiltrer' || sl <= drDeLaPoursuite)) {
     if (garde && connaitLesPrisonniers(s, garde) && !semeLesHommes(s, heros, guetteursDuLieu(s, lieu))) return prendreAuLieu(get, set, heros.id, lieu);
     return dire({ issue: approche === 'infiltrer' ? 'repousse' : 'rien' });
   }
-  if (!reussi && sl <= DR_SANS_NOUVELLE) return dire({ issue: 'rien' });
+  if (!reussi && sl <= drSansNouvelle) return dire({ issue: 'rien' });
   const vrai = nombreDHommes(garde?.effectif);
-  const hommes = reussi ? vrai : fauxNombre(vrai || (gardesSues(s, observatrice(s, id))(lieu)?.hommes ?? 0));
+  const hommes = reussi ? vrai : fauxNombre(vrai || (gardesSues(s, observatrice(s, id))(lieu)?.hommes ?? 0), cat);
   const { position } = c;
   set((etat: Jeu) => ({ rumeurs: avecLaRumeur(etat, { genre: 'garnison', porteur: id, neeA: position.lieu, jour: dayIndex(etat.gameTime), lieu, hommes, vue: true }) }));
   dire({ issue: 'compte', hommes });
 }
 
-/** Les approches ordonnées au tour, jouées à son terme, dans l'ordre des compagnies ; puis, chaque semaine ouverte depuis la minute `debut`, chaque lieu cherche les complices qu'on y a (`DECOUVERTE`) :
+/** Les approches ordonnées au tour, jouées à son terme, dans l'ordre des compagnies ; puis, chaque semaine ouverte depuis la minute `debut`, chaque lieu cherche les complices qu'on y a (`decouverteParSemaine`) :
  *  découvert, il est perdu, et le tenant tient sa compagnie pour hostile. */
 export function menerLesApproches(get: Get, set: Ecrire, debut: number): void {
   if (!seRenseigne(get())) return;
@@ -154,8 +149,9 @@ export function menerLesApproches(get: Get, set: Ecrire, debut: number): void {
     if (ordre?.verbe === 'reperer' || ordre?.verbe === 'infiltrer') approcher(get, set, id, ordre.verbe, ordre.lieu);
   }
   if (!echeancesFranchies(debut, get().gameTime, { semaines: 1 }, debut, catalogueDu(get())).length) return;
+  const { guet, sans } = eclaireursDuTour(catalogueDu(get())).decouverteParSemaine;
   for (const { id: lieu, effectif } of get().worldMap?.places ?? []) {
-    const seuil = nombreDHommes(effectif, 'guet') > 0 ? DECOUVERTE.guet : DECOUVERTE.sans;
+    const seuil = nombreDHommes(effectif, 'guet') > 0 ? guet : sans;
     for (const id of get().postesDesLieux[lieu]?.complices ?? []) {
       const c = compagnieParId(get(), id);
       if (c && deSansFenetre(DE_CENT) > seuil) continue;

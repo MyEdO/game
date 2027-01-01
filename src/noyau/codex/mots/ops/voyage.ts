@@ -82,7 +82,7 @@ export const MOTS_DU_VOYAGE = {
   }),
   jourDeRetard: (o) => o.heures === undefined ? t('codex.op.jourDeRetard') : t('codex.op.jourDeRetard.heures', { heures: o.heures }),
   montureEnFuite: (o, cat) => o.auTrait ? t('codex.op.montureEnFuite.auTrait', { trait: refLabel('traits', o.auTrait, undefined, cat) }) : t('codex.op.montureEnFuite'),
-  maladieDeBete: (o, cat) => t('codex.op.maladieDeBete', { maladie: refLabel('maladies', o.disease, undefined, cat) }),
+  maladieDeBete: (o, cat) => t(o.soignee ? 'codex.op.maladieDeBete.soignee' : 'codex.op.maladieDeBete', { maladie: refLabel('maladies', o.disease, undefined, cat) }),
   aLaVictoireEnRoute: (o, cat) => t('codex.op.aLaVictoireEnRoute', { suite: humanizeFlow(o.flow, [], cat) }),
   testEtenduDeChacun: (o, cat) => t(o.echec ? 'codex.op.testEtenduDeChacun.limite' : 'codex.op.testEtenduDeChacun', {
     ...(o.echec ? { rounds: o.tentativesMax!, echec: o.echec.map((op) => humanizeOp(op, cat)).join(' ; ') } : {}),

@@ -24,7 +24,7 @@ import {
   sourceDuLot,
 } from '../engine/faits';
 import { entreeDeDonnee, entreeDeRefus, type EntreeDuJournal, type RaisonDuRefus, type SourceDuFait } from '../engine/journal';
-import { rangeesNommees } from '../data/effectTables';
+import { rangeeDUneTable } from '../data/schemas/catalogue/effectTables';
 import { objetLePlusPrecieux, prisesEntieres, retirerLesUnites, unitesDeLObjet } from '../engine/items/inventaire';
 import { objetTenu } from '../engine/items/gabarit';
 import { recomputeLoadout } from '../engine/items/armesDuPorteur';
@@ -144,7 +144,7 @@ export const refusDeLOpDIntermede = (s: Jeu, o: OpDIntermede): RaisonDuRefus | n
 export function jouerLOpDIntermede(get: Get, set: Set, o: OpDIntermede, heroIds: readonly string[], { source, label, objet, ouvrage }: Pick<PorteurDuFlow, 'source' | 'objet' | 'ouvrage'> & { label?: string } = {}): EntreeDuJournal[] {
   if (o.op === 'commanderUnOuvrage') return commanderUnOuvrage(get, set, o, heroIds);
   if (o.op === 'faveurAcquise' && !o.mecene) {
-    const deQui = nomDeSource({ label: rangeesNommees().find((r) => r.rangee.id === source)?.rangee.label ?? label });
+    const deQui = nomDeSource({ label: rangeeDUneTable(source, get().catalogue)?.label ?? label });
     const ici = lieuDuGroupe(get());
     const carriere = o.envers && refLabel('careers', o.envers, undefined, get().catalogue);
     // Lustria 87 l.31 ; LDB 23 l.98

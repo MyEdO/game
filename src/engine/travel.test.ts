@@ -3,7 +3,7 @@ import { describe, it, expect } from 'vitest';
 import { Characteristics, Combatant, ItemInstance } from './types';
 import { stacks } from './conditions';
 import {
-  partyWalkSpeed, travelSpeed, travelPlanCalc, transportCost, billetImplicite, classeLaMoinsChere, prixParPassager, applyForcedMarch, applyTravelFatigue,
+  partyWalkSpeed, travelSpeed, travelPlanCalc, transportCost, billetImplicite, classeLaMoinsChere, prixParPassager, applyTravelFatigue,
   vehicleTravel, travelModeLabels, TRAVEL_DEFAULTS, distanceDeRoute, libelleDeDistance,
 } from './travel';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -123,16 +123,6 @@ describe('transportCost — billet implicite (LDB 51 l.178 : prix par km par pas
     expect(prixParPassager(implicite(100, 'diligence'), 'exterieur', { won: true, drNet: 1, negotiator: false })).toBe(90);
     expect(prixParPassager(implicite(100, 'diligence'), 'exterieur', { won: false, drNet: 3, negotiator: true })).toBe(100);
     expect(prixParPassager(implicite(100, 'diligence'), 'exterieur', { won: true, drNet: 6, negotiator: true })).toBe(70);
-  });
-});
-
-describe('applyForcedMarch (LDB 51 l.195 : l’échec donne Exténué, +1 si Encombré)', () => {
-  /** Les faits que la marche forcée applique à `c` : exactement son fait d'Exténué de `n`, sinon rien. */
-  const extenueDe = (c: Combatant, n: number) => (n ? [{ sorte: 'fait', fait: { genre: 'etat', cible: c.id, id: 'extenue', valeur: n } }] : []);
-  it.each([['non surchargé', 0, false, 1], ['surchargé', 8, false, 2], ['réussi', 0, true, 0]] as const)('%s : %i d’Encombrement, réussite %s → %i Exténué', (_nom, enc, reussi, n) => {
-    const c = hero(enc ? { enc } : {});
-    expect(applyForcedMarch(c, reussi)).toMatchObject(extenueDe(c, n));
-    expect(stacks(c, 'extenue')).toBe(n);
   });
 });
 

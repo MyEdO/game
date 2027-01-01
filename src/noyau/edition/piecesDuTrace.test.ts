@@ -5,7 +5,7 @@ import { creerEmprise } from '../monde/bati/tracerEmprise';
 import type { Emprise } from '../monde/scene';
 import { empriseNeuve } from './formulaireDEmprise';
 import { interieurDuTrace } from './interieurDuTrace';
-import { TRAINS_DE_VIE, type TrainDeVieId } from '../monde/batiment/trainsDeVie';
+import type { TrainDeVie } from '../monde/batiment/trainsDeVie';
 import { cloisonnerLesNiveaux } from './piecesDuTrace';
 
 const catalogue = catalogueDuProcessus();
@@ -16,10 +16,10 @@ const PORTE = { type: 'porteDeFacade', modele: 'cintree', cote: 2, x: 0, largeur
 const maison = (ajouts: unknown[] = [PORTE]) => ({ ...tracee, batisseur: { ...tracee.batisseur!, floors: 3, story: 3, h: 9.2 }, ajouts }) as Emprise;
 const VIDE: Batiment = { id: 'maison', emprises: ['maison'] };
 const dedans = (e: Emprise, b: Batiment) => interieurDuTrace([e], b, { emprises: [e], decors: [] }, repere, catalogue);
-const cloisonner = (e: Emprise, train: TrainDeVieId, b = VIDE) => cloisonnerLesNiveaux([e], b, { emprises: [e], decors: [] }, repere, catalogue, train);
+const cloisonner = (e: Emprise, train: TrainDeVie['id'], b = VIDE) => cloisonnerLesNiveaux([e], b, { emprises: [e], decors: [] }, repere, catalogue, train);
 
 describe('cloisonnerLesNiveaux', () => {
-  it.each(Object.keys(TRAINS_DE_VIE) as TrainDeVieId[])('découpe chaque niveau au train de vie « %s » en pièces qu’on atteint toutes', (train) => {
+  it.each(catalogue['trains-de-vie.json'].map(({ id }) => id))('découpe chaque niveau au train de vie « %s » en pièces qu’on atteint toutes', (train) => {
     const e = maison(), b = cloisonner(e, train)!, avant = new Set(dedans(e, VIDE).signalements);
     for (const niveau of [0, 1, 2]) expect(b.pieces!.filter((p) => p.niveau === niveau).length).toBeGreaterThan(0);
     expect(dedans(e, b).signalements.filter((s) => !avant.has(s))).toEqual([]);

@@ -1,5 +1,6 @@
 /** Cinq villes des livres tranchent par la même lecture : `trancher` (MyEdO/game#7769). */
 import { describe, expect, it } from 'vitest';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { gouvernementSchema, type Gouvernement } from '../data/schemas/grammaire/gouvernement';
 import { issuePreferee, positionsDesSieges, recettesDuJour, trancher, voixParIssue, type IssueProposee } from './gouvernement';
 
@@ -115,7 +116,7 @@ describe('les positions', () => {
 
 describe('recettesDuJour', () => {
   it('dix pistoles par an et par habitant imposé, au niveau de l’impôt (EDOC 027 l.7)', () => {
-    const lever = (impot: 'bas' | 'ordinaire' | 'haut') => recettesDuJour(1000, { pistoles: 10, imposes: 40, joursParAn: 400, impot });
+    const lever = (impot: 'bas' | 'ordinaire' | 'haut') => recettesDuJour(1000, { pistoles: 10, imposes: 40, joursParAn: 400, impot }, catalogueDuProcessus());
     expect([lever('bas'), lever('ordinaire'), lever('haut')]).toEqual([90, 120, 150]);
   });
 });

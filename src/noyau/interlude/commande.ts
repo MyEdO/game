@@ -14,13 +14,10 @@ import type { Get, Set } from '../flowTypes';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { nomDe } from '../../engine/nom';
 import type { EntreeDuJournal, SourceDuFait } from '../../engine/journal';
-import { herosDeLInterlude } from '../compagnies';
 import { refuseSi } from '../verrousDeFiche';
-import { activiteDeLEdition } from '../verdictsDInterlude/accueil';
 import { refusDeCommande } from '../verdictsDInterlude/commande';
-import { brouillonDe } from '../verdictsDInterlude/composition';
 import { verserLesComposants } from './ouvrages';
-import { conclureLaPratique } from './pratique';
+import { conclureLActiviteDeLEdition } from './pratique';
 
 /** `h` commande l'article `articleId`, chiffré hors du stock ordinaire (`orderBlockOf`), payé maintenant et livré à l'ouverture
  *  du prochain interlude ; une invention planifiée quitte ses ouvrages. LDB 23 l.176-182 ; CRB 048 l.78-84 ; ADE3 69 l.13 */
@@ -44,6 +41,5 @@ export function commanderLArticle(get: Get, set: Set, h: Combatant, articleId: I
  *  LDB 23 l.176-182 ; CRB 048 l.78-84 */
 export function commanderLObjet(get: Get, set: Set, heroId: string, articleId: IdDArticle): void {
   if (refuseSi(get, set, (s) => refusDeCommande(s, heroId, articleId))) return;
-  const h = garanti(herosDeLInterlude(get()).find((x) => x.id === heroId), heroId, 'héros de l’interlude');
-  conclureLaPratique(get, set, heroId, { ...brouillonDe(undefined, activiteDeLEdition(h, 'passerCommande', get().catalogue).id), article: articleId });
+  conclureLActiviteDeLEdition(get, set, heroId, 'passerCommande', { article: articleId });
 }

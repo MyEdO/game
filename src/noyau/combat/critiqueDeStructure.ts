@@ -1,5 +1,6 @@
 /** Le Critique d'une Structure et son Effondrement : ce qu'ils font à la Structure, à qui s'y tient ou s'y abrite, et aux pièces
  *  qu'elle porte. AA 77 l.20-35 */
+import { consequencePerdue } from '../cascade';
 import type { Jeu } from '../etat';
 import type { Get, Set as SetFn } from '../flowTypes';
 import type { CritiqueDeStructureDu } from '../pendings/coup';
@@ -19,7 +20,7 @@ import { poserEnjeu } from '../../engine/enjeuDuTest';
 import { jeuDeCritique, severiteDuPorteur } from '../../engine/critical';
 import { isEngin, isInanimate } from '../../engine/structures';
 import { CATEGORIE_DES_CRITIQUES_DE_STRUCTURE, lireCritiqueDeStructure } from '../../engine/structureCritical';
-import { entreeDeConsequencePerdue, type EntreeDuJournal } from '../../engine/journal';
+import { type EntreeDuJournal } from '../../engine/journal';
 import { nomDe } from '../../engine/nom';
 import { bus, EVT } from '../bus';
 import type { CascadeApplier } from '../cascade';
@@ -119,7 +120,7 @@ export const debrisDeStructure: CascadeApplier = (get, set, step) => {
   const { structureId, rangee, rang, auteurId } = garanti(step.meta?.debris, step.id, 'débris de Structure');
   const structure = inBattleId(battle, structureId);
   const atteint = inBattleId(battle, garanti(step.meta?.candidats?.[garanti(step.de?.result, step.id, 'dé des débris').total - 1], step.id, 'Personnage désigné'));
-  if (!structure || !atteint) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'cible')] };
+  if (!structure || !atteint) return consequencePerdue(step, 'cible');
   const applique = frapper(get, set, structure, garanti(entreeDe('structureCriticals', rangee, catalogue), rangee, 'rangée de Critique de Structure'), rang, [{ c: atteint }], auteurId);
   set(touchActors(get()));
   return { applique };

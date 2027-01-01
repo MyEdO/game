@@ -1,4 +1,4 @@
-import type { CharKey, Combatant } from './types';
+import { CHAR_KEYS, type CharKey, type Combatant } from './types';
 import type { DiceSpec } from './dice';
 import type { ExposureKind } from './exposure';
 import type { EffetDurableId } from '../data/schemas/grammaire/valeurs/enums';
@@ -6,49 +6,59 @@ import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { garanti } from '../lib/garanti';
 import { effetsAgissants } from './suspension';
 
-/** LDB 18 l.328, l.332, l.338, l.340 ; CRB 037 l.57-67 */
-export const PREMIER_ECHEC: Record<ExposureKind | 'faim' | 'soif', CharKey[]> = {
-  froid: ['capacite-de-tir', 'agilite', 'dexterite'],
-  chaleur: ['intelligence', 'force-mentale'],
-  faim: ['force', 'endurance'],
-  soif: ['intelligence', 'force-mentale', 'sociabilite'],
-};
+type CauseDePrivation = ExposureKind | 'faim' | 'soif';
+type RegleDePrivation = 'exposition' | 'faim-et-soif';
+
+const REGLE_DE_LA_CAUSE: Record<CauseDePrivation, RegleDePrivation> = { froid: 'exposition', chaleur: 'exposition', faim: 'faim-et-soif', soif: 'faim-et-soif' };
+
+/** Les Caractéristiques que touche le `rang`-ième échec de la privation `cause` : les siennes, puis les autres.
+ *  LDB 18 l.328, l.332, l.338, l.340 ; CRB 037 l.57-67 */
+export function caracteristiquesDeLEchec(cause: CauseDePrivation, rang: 1 | 2, cat: Catalogue): readonly CharKey[] {
+  const regle = REGLE_DE_LA_CAUSE[cause];
+  const premier = garanti(entreeDe('regles', regle, cat)?.premierEchec?.[cause], regle, `Caractéristiques du premier échec (${cause})`);
+  return rang === 1 ? premier : CHAR_KEYS.filter((k) => !premier.includes(k));
+}
+
+/** Ce que perd chaque Caractéristique touchée. LDB 18 l.328-340 */
+export function malusDEchec(regle: RegleDePrivation, cat: Catalogue): number {
+  return garanti(entreeDe('regles', regle, cat)?.malusDEchec, regle, 'malus d’échec');
+}
 
 export const EFFET_D_EXPOSITION: Record<ExposureKind, EffetDurableId> = { froid: 'exposition-froid', chaleur: 'exposition-chaleur' };
 
 /** Ce qu'inflige un Test échoué de la privation que règle `regle`. LDB 18 l.327-340 ; CRB 037 l.57-67 */
-export function penaliteDEchec(regle: 'exposition' | 'faim-et-soif', cat: Catalogue): 'caracteristiques' | 'desavantage' {
+export function penaliteDEchec(regle: RegleDePrivation, cat: Catalogue): 'caracteristiques' | 'desavantage' {
   return garanti(entreeDe('regles', regle, cat)?.penaliteDEchec, regle, 'pénalité d’échec');
 }
 
 /** CRB 037 l.57-67 */
-export function chuteSansCritique(regle: 'exposition' | 'faim-et-soif', cat: Catalogue): boolean {
+export function chuteSansCritique(regle: RegleDePrivation, cat: Catalogue): boolean {
   return garanti(entreeDe('regles', regle, cat)?.chuteSansCritique, regle, 'chute sans Coup critique');
 }
 
-function touche(cause: keyof typeof PREMIER_ECHEC, echecs: number, key?: CharKey): boolean {
-  return echecs >= 2 || (echecs === 1 && !!key && PREMIER_ECHEC[cause].includes(key));
+function touche(cause: CauseDePrivation, echecs: number, key: CharKey | undefined, cat: Catalogue): boolean {
+  return echecs >= 2 || (echecs === 1 && !!key && caracteristiquesDeLEchec(cause, 1, cat).includes(key));
 }
 
 /** LDB 18 l.340 */
-export function hungerCharPenalties(c: Combatant, key: CharKey): number[] {
-  return touche('faim', c.hunger?.failures ?? 0, key) ? [-10] : [];
+export function hungerCharPenalties(c: Combatant, key: CharKey, cat: Catalogue): number[] {
+  return touche('faim', c.hunger?.failures ?? 0, key, cat) ? [malusDEchec('faim-et-soif', cat)] : [];
 }
 
 /** LDB 18 l.338 */
-export function thirstCharPenalties(c: Combatant, key: CharKey): number[] {
-  return touche('soif', c.thirst?.failures ?? 0, key) ? [-10] : [];
+export function thirstCharPenalties(c: Combatant, key: CharKey, cat: Catalogue): number[] {
+  return touche('soif', c.thirst?.failures ?? 0, key, cat) ? [malusDEchec('faim-et-soif', cat)] : [];
 }
 
 /** Un Désavantage par cause dont la règle le dit, le second échec étendant sa portée. CRB 037 l.57-67 */
 export function desavantagesDePrivation(c: Combatant, key: CharKey | undefined, cat: Catalogue): number {
   const echecs = (kind: ExposureKind) => effetsAgissants(c).filter((e) => e.effectId === EFFET_D_EXPOSITION[kind]).length;
-  const parRegle = (regle: 'exposition' | 'faim-et-soif', touchees: boolean[]) => {
+  const parRegle = (regle: RegleDePrivation, touchees: boolean[]) => {
     const n = touchees.filter(Boolean).length;
     return n && penaliteDEchec(regle, cat) === 'desavantage' ? n : 0;
   };
-  return parRegle('faim-et-soif', [touche('faim', c.hunger?.failures ?? 0, key), touche('soif', c.thirst?.failures ?? 0, key)])
-    + parRegle('exposition', [touche('froid', echecs('froid'), key), touche('chaleur', echecs('chaleur'), key)]);
+  return parRegle('faim-et-soif', [touche('faim', c.hunger?.failures ?? 0, key, cat), touche('soif', c.thirst?.failures ?? 0, key, cat)])
+    + parRegle('exposition', [touche('froid', echecs('froid'), key, cat), touche('chaleur', echecs('chaleur'), key, cat)]);
 }
 
 /** Les Blessures que l'Exposition de genre `kind` a coûtées à `c` et qui lui manquent encore. MSRC 10 l.115 */

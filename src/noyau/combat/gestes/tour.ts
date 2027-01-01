@@ -18,7 +18,7 @@ import { entreeDeGeste } from '../../../engine/journal';
 import { tickCombatAuto } from '../../combatAuto';
 import { actionDuVerbe, entreeDe, regle } from '../../../data/schemas/catalogue/catalogue';
 import { canTakeAction } from '../../../engine/conditions';
-import { markActed } from '../tourPilote';
+import { markActed, marquerLActionJouee } from '../tourPilote';
 import { nomDe } from '../../../engine/nom';
 import { entreeDeFait } from '../../../engine/faits';
 import { campSpend, spendableAdvantage } from '../advantagePool';
@@ -126,7 +126,7 @@ export function gestesDuTour(get: Get, set: Set) {
       if (!active) return;
       if (!canTakeAction(active, get().catalogue)) return; // Sonné : pas d'Action (LDB 16 l.125)
       active.defensiveStance = skillId ?? gardeParDefaut(active, battle.combatants, get().catalogue);
-      set({ battle: { ...markActed(get, set), action: null, log: prolonger(get(), get().battle!.log, [evDuGeste('defensive', { id: active.id, nom: nomDe(active) }, { verbe: 'joue', entite: { kind: 'action', id: 'defensive' } })]) } });
+      marquerLActionJouee(get, set, active, 'defensive', 'defensive');
       bus.emit(EVT.SCENE_DIRTY);
     },
     /** L'Action de plus de l'actif (`actionDePlusOfferte`) : son Action lui est rendue, ses gestes d'avant restent faits

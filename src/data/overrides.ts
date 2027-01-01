@@ -62,8 +62,11 @@ import {
   structures,
   materials,
   terrains,
+  groupesDePlace,
   buildings,
   modelesDeBatiment,
+  metiersDeMaison,
+  trainsDeVie,
   apparences,
   gabarits,
   gardeRobe,
@@ -246,6 +249,7 @@ const ARRAYS = {
   materials,
   // Terrains du monde (#1690).
   terrains,
+  groupesDePlace,
   // Types de bâtiment (#1715) : UN document, l'empreinte et la couverture offertes à la pose plus les
   // ornements d'identité. Ce binding EST le seam de mutation en place ; la façade
   // `src/noyau/monde/buildings` reconstruit son index au témoin de VERSION du dataset, si bien
@@ -253,6 +257,8 @@ const ARRAYS = {
   buildings,
   // Modèles de bâtiment, que l'onglet Codex « Modèles de bâtiment » édite.
   modelesDeBatiment,
+  metiersDeMaison,
+  trainsDeVie,
   // Sortes d'établissement de lieu, et leurs niveaux, que l'onglet Codex « Établissements » édite (MyEdO/game#5479).
   lieuxServices,
   // Actions de combat : le geste joué nomme son action (`EffectSource` `action`), fiche Codex de sa catégorie.

@@ -1240,6 +1240,10 @@
     },
     "label": "Myrmidia",
     "couleur": "#4a7be0",
+    "signe": {
+      "icone": "voie/myrmidia",
+      "teinte": "#8fb0e6"
+    },
     "grantGroups": [
       "religion",
       "myrmidien"
@@ -2120,6 +2124,10 @@
     },
     "label": "Shallya",
     "couleur": "#e8627c",
+    "signe": {
+      "icone": "foi/coeur",
+      "teinte": "#f6efdc"
+    },
     "grantGroups": [
       "religion"
     ],
@@ -2333,6 +2341,10 @@
     },
     "label": "Sigmar",
     "couleur": "#e5533d",
+    "signe": {
+      "icone": "voie/sigmar",
+      "teinte": "#e6c36a"
+    },
     "grantGroups": [
       "sigmarite",
       "religion"
@@ -2975,6 +2987,10 @@
     },
     "label": "Ulric",
     "couleur": "#a9d8f5",
+    "signe": {
+      "icone": "voie/ulric",
+      "teinte": "#d3dde4"
+    },
     "grantGroups": [
       "ulricain",
       "religion"

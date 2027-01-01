@@ -6,10 +6,10 @@ import type { Paysage } from '../../src/hote/elements';
 import { esc } from './kit';
 
 /** Un tirage reproductible de graine `graine`, dans [0, 1[ ; chaque dessin de la route en tient ses places. */
-const tirage = (graine: number) => () => ((graine = (graine * 1664525 + 1013904223) >>> 0) / 4294967296);
+export const tirage = (graine: number) => () => ((graine = (graine * 1664525 + 1013904223) >>> 0) / 4294967296);
 
 /** Une lisière de sapins de `x0` à `x1`, leur pied à `y`, hauts de `h` au plus, un tous les `pas` environ. */
-const sapins = (x0: number, x1: number, y: number, h: number, encre: string, graine = 1, pas = 26): string => {
+export const sapins = (x0: number, x1: number, y: number, h: number, encre: string, graine = 1, pas = 26): string => {
   const r = tirage(graine);
   let s = '';
   for (let x = x0; x < x1; x += pas * (0.6 + r() * 0.8)) {

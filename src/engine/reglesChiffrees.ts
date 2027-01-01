@@ -75,7 +75,7 @@ const tests = indexDuChamp<RegleATest, TestDeRegleData>((f) => f?.tests ?? []);
 
 /** Un Test que nomme une règle, tel que son ouvreur le pose : compétence, Difficulté et libellé de l'entrée, s'il ne
  *  s'oppose qu'à une assistance réticente, le DR qu'il cumule et la Structure qu'il garde. LDB 09 l.91, l.170-176 */
-export type TestNomme = Readonly<TestDeRegleData['test'] & Pick<TestDeRegleData, 'siReticente' | 'drCible' | 'structure'> & { label: string }>;
+export type TestNomme = Readonly<TestDeRegleData['test'] & Pick<TestDeRegleData, 'siReticente' | 'drCible' | 'structure' | 'echec'> & { label: string }>;
 
 /** Le Test `cle` que nomme la règle `id` : une copie neuve à chaque lecture, jamais l'objet de la fiche. */
 export function testDeRegle<R extends RegleATest>(
@@ -83,7 +83,7 @@ export function testDeRegle<R extends RegleATest>(
 ): TestNomme {
   const entree = tests(id, cat).get(cle)!;
   return { ...structuredClone(entree.test), label: entree.label, ...(entree.siReticente ? { siReticente: true } : {}),
-    ...(entree.drCible === undefined ? {} : { drCible: entree.drCible }), ...(entree.structure ? { structure: entree.structure } : {}) };
+    ...(entree.drCible === undefined ? {} : { drCible: entree.drCible }), ...(entree.structure ? { structure: entree.structure } : {}), ...(entree.echec ? { echec: structuredClone(entree.echec) } : {}) };
 }
 
 /** Les rangées en vigueur de la règle `id`, dans l'ordre de sa fiche. */

@@ -27,7 +27,7 @@ import {
   type Money,
   argentEnMots,
 } from '../noyau/index';
-import { regle } from '../data/schemas/catalogue/catalogue';
+import { regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { enTete, listeEt, nomEtNombre, t } from '../i18n';
 import { avecSigne } from '../lib/avecSigne';
 import { ecuDe } from './citeEnScene';
@@ -122,9 +122,9 @@ function corruptionReunie(siens: readonly Fait[]): Fait[] {
 }
 
 /** Ce que la semaine a fait au membre `heros`, une ligne par effet, et les PX qu'il y a gagnés. */
-function vecuDuMembre(entrees: readonly EntreeDuJournal[], { id, items }: Pick<Combatant, 'id' | 'items'>): Pick<CarteDuBilan, 'lignes' | 'px'> {
+function vecuDuMembre(entrees: readonly EntreeDuJournal[], { id, items }: Pick<Combatant, 'id' | 'items'>, cat: Catalogue): Pick<CarteDuBilan, 'lignes' | 'px'> {
   const siens = corruptionReunie(entrees.flatMap((e) => (e.sorte === 'fait' && e.fait.cible === id ? [e] : [])));
-  const effets = siens.flatMap(({ fait, source }) => (fait.genre === 'effet' && fait.valeur > 0 && source?.entite?.kind === 'activite' ? effetDe(source.entite.id) ?? [] : []));
+  const effets = siens.flatMap(({ fait, source }) => (fait.genre === 'effet' && fait.valeur > 0 && source?.entite?.kind === 'activite' ? effetDe(source.entite.id, cat) ?? [] : []));
   const occupations = entrees.flatMap((e) => (e.sorte === 'geste' && e.acteur?.id === id && e.geste.verbe === 'accepterLOffre' && !e.geste.lieu ? [e.geste.offre] : []));
   const appris = entrees.flatMap((e) => (e.sorte === 'nouvelles' && e.acteur.id === id ? (e.faits.length ? e.faits.map((f) => t('ecran.bilan.appris', { nouvelle: raconter(f) })) : [t('ecran.bilan.rienAppris')])
     : e.sorte === 'narration' && e.acteur?.id === id ? [e.texte] : []));
@@ -177,7 +177,7 @@ function cartesDe(s: Partie, membres: readonly MembreDeLaBande[], entrees: reado
   const parLignes = new Map<string, Omit<CarteDuBilan, 'noms'>>();
   for (const m of membres) {
     const { id, nom, rang, bete, vie } = m;
-    const { lignes, px } = vecuDuMembre(entrees, heros.get(id)!);
+    const { lignes, px } = vecuDuMembre(entrees, heros.get(id)!, catalogueDu(s));
     const vecu = { lignes: arrivee ? [...etatALArrivee(m, entrees), ...lignes] : lignes, px, aDepenser: pxADepenser(s, heros.get(id)!), vie: arrivee || vie[0] < vie[1] ? vie : null };
     if (!lignes.length && !px && !vecu.vie && vecu.aDepenser === null) continue;
     const cle = JSON.stringify(vecu);

@@ -510,3 +510,59 @@ export function scanRawIdEqualities(relPath, contenu, sf = arbreDe(relPath, cont
   findings.sort((a, b) => a.line - b.line);
   return findings;
 }
+
+// ── TABLE DU MODULE À CLÉS DE CATALOGUE, AU TYPE OUVERT (#8128) ───────
+
+/** La clé `string` d'un type de table ou de collection : `Record<string, …>`, `ReadonlySet<string>`, `Map<string, …>`. */
+const CLE_OUVERTE_RX = /\b(?:Record|(?:Readonly)?(?:Map|Set))<string\b/;
+
+/** L'expression `node` hors de ses parenthèses, `as`, `satisfies` et `!`. @param {import('typescript/ast').Expression | undefined} node */
+const nue = (node) => {
+  let n = node;
+  while (n && (ts.isParenthesizedExpression(n) || ts.isAsExpression(n) || ts.isSatisfiesExpression(n) || ts.isNonNullExpression(n))) n = n.expression;
+  return n;
+};
+
+/** Le texte du littéral `node`, `undefined` d'une autre expression. @param {import('typescript/ast').Expression | undefined} node */
+const texteDe = (node) => {
+  const n = nue(node);
+  return n && (ts.isStringLiteral(n) || ts.isNoSubstitutionTemplateLiteral(n)) ? n.text : undefined;
+};
+
+/** Les clés de la table ou de la collection littérale `init` de type déclaré `type`, si sa clé est ouverte à toute chaîne.
+ *  @param {import('typescript/ast').Expression | undefined} init @param {string} type @param {import('typescript/ast').SourceFile} sf */
+function clesOuvertes(init, type, sf) {
+  const n = nue(init);
+  if (n && ts.isObjectLiteralExpression(n)) {
+    if (!CLE_OUVERTE_RX.test(type)) return [];
+    return n.properties.map((p) => (p.name && (ts.isIdentifier(p.name) || ts.isStringLiteral(p.name)) ? p.name.text : undefined));
+  }
+  if (!n || !ts.isNewExpression(n) || !['Map', 'Set'].includes(n.expression.getText(sf))) return [];
+  const generique = n.typeArguments?.length ? `${n.expression.getText(sf)}<${n.typeArguments.map((t) => t.getText(sf)).join(', ')}>` : '';
+  const entrees = nue(n.arguments?.[0]);
+  if ((type || generique) && !CLE_OUVERTE_RX.test(`${type} ${generique}`)) return [];
+  if (!entrees || !ts.isArrayLiteralExpression(entrees)) return [];
+  return entrees.elements.map((e) => { const x = nue(e); return x && ts.isArrayLiteralExpression(x) ? texteDe(x.elements[0]) : texteDe(x); });
+}
+
+/**
+ * Les tables et collections littérales d'un module dont toutes les clés sont des ids d'un même dataset et dont le type laisse
+ * passer toute chaîne : ce qu'elles disent de chaque entrée est un champ de cette entrée. Une table au type FERMÉ (les ids d'un
+ * dataset, un vocabulaire du moteur) suit la donnée à la compilation et reste hors champ. Angles morts : une table à une clé, une
+ * clé calculée, une table hors du module.
+ * @param {string} relPath @param {string} contenu @param {ReadonlyMap<string, ReadonlySet<string>>} idsParDataset
+ * @returns {{ line: number, detail: string }[]}
+ */
+export function scanTablesDeCatalogue(relPath, contenu, idsParDataset, sf = arbreDe(relPath, contenu)) {
+  const findings = [];
+  for (const st of sf.statements) {
+    if (!ts.isVariableStatement(st)) continue;
+    for (const d of st.declarationList.declarations) {
+      const cles = clesOuvertes(d.initializer, d.type?.getText(sf) ?? '', sf).filter((k) => k !== undefined);
+      if (cles.length < 2) continue;
+      const dataset = [...idsParDataset].find(([, ids]) => cles.every((k) => ids.has(k)))?.[0];
+      if (dataset) findings.push({ line: sf.getLineAndCharacterOfPosition(d.getStart(sf)).line + 1, detail: `${d.name.getText(sf)} : ${cles.join(', ')} (${dataset})` });
+    }
+  }
+  return findings;
+}

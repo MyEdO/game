@@ -3,11 +3,9 @@
 import { z } from 'zod';
 import { marquerProduit } from '../interne/produits';
 import { metaDesChamps, nommerChamps } from '../meta';
-import { difficultySchema } from '../valeurs/difficulte';
-import { cibleEtendueSchema } from '../valeurs/plages';
 import { sizeCategorySchema } from '../valeurs/profil';
-import { luSansStore, nommerCeQueTesteLeJet, stakeRefSchema } from './tests';
-import { jetSchema, type LiensChampsDOps } from './valeursDOp';
+import { luSansStore, nommerCeQueTesteLeJet, testEtenduSchema } from './tests';
+import { type LiensChampsDOps } from './valeursDOp';
 
 /** Les ops d'un voyage en route, aux `liens` de la famille ; `subies`, la liste d'ops jouée à chaque héros visé. */
 export const declarationsDOpsEnRoute = <O, V, P, F, D, FS, DA>(liens: Pick<LiensChampsDOps<O, V, P, F, D, FS, DA>, 'flowJoueEnScene'>, subies: () => z.ZodArray<z.ZodType<V>>) => ({
@@ -21,14 +19,10 @@ export const declarationsDOpsEnRoute = <O, V, P, F, D, FS, DA>(liens: Pick<Liens
    *  l'atteinte du DR, sous le meneur ; une Maladresse lui joue `maladresse.ops`, et peut remettre le cumul à zéro. DSLF 114 l.33-75 */
   testEtenduEnRoute: marquerProduit(nommerChamps(z.strictObject({
     op: z.literal('testEtenduEnRoute'),
-    ...jetSchema.shape,
-    difficulty: difficultySchema,
-    label: z.string(),
-    ...cibleEtendueSchema.shape,
-    stake: stakeRefSchema,
+    ...testEtenduSchema.shape,
     reussite: liens.flowJoueEnScene(),
     maladresse: marquerProduit(nommerChamps(z.strictObject({ ops: subies(), remetAZero: z.literal(true).optional() }), { ops: { label: "ce que subit le jeteur" }, remetAZero: { label: "le cumul repart de zéro" } }), 'declarationsDOpsEnRoute', 'maladresse').optional(),
-  }).superRefine(nommerCeQueTesteLeJet), { op: { label: "opération" }, ...metaDesChamps(jetSchema, { exigees: true }), difficulty: { label: "Difficulté" }, label: { label: "libellé", texte: { regime: "designation" } }, ...metaDesChamps(cibleEtendueSchema, { exigees: true }), stake: { label: "enjeu" }, reussite: { label: "à la réussite" }, maladresse: { label: "à la Maladresse" } }), 'declarationsDOpsEnRoute', 'testEtenduEnRoute'),
+  }).superRefine(nommerCeQueTesteLeJet), { op: { label: "opération" }, ...metaDesChamps(testEtenduSchema, { exigees: true }), reussite: { label: "à la réussite" }, maladresse: { label: "à la Maladresse" } }), 'declarationsDOpsEnRoute', 'testEtenduEnRoute'),
   /** Les voyageurs du porteur enfoncent une porte (étape `enfoncerLaPorte`), à leur gré ; `reussite` se joue quand elle cède.
    *  EDO 80 l.11-17 ; DSLF 114 l.69-72 */
   enfoncerEnRoute: marquerProduit(nommerChamps(z.strictObject({

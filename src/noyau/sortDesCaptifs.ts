@@ -31,6 +31,7 @@ import { cloturer, comptePorteursDeSuite, confierLaSuite, sequenceEnAttente } fr
 import { MAIN_RENDUE } from './effets/marche';
 import {
   compagnieParId,
+  compagnieQuiAgit,
   detentionDe,
   membresDebout,
   placeDuHeros,
@@ -74,13 +75,6 @@ export type SortDUnCaptif = (typeof SORTS_D_UN_CAPTIF)[number];
 /** L'Activité dont l'évasion joue le Test. DSLF 095 */
 const EVASION = 'evasion';
 
-/** Ce que la compagnie `compagnie` fait au tour, hors de son ordre, est-il fermé maintenant : en combat, sous une rencontre révélée, ou inconnue. PUR. */
-export function refusDAgir(s: Jeu, compagnie: IdDeCompagnie): RaisonDuRefus | null {
-  if (s.battle) return { motif: 'tourApresLeCombat' };
-  if (s.tourDeCampagne?.rencontres.length) return { motif: 'tourRevele' };
-  return compagnieParId(s, compagnie) ? null : { motif: 'compagnieHorsDeLaPartie' };
-}
-
 const captifDe = (s: EnJeu, id: string): Captif | undefined => captifsEnJeu(s).find((c) => c.id === id);
 
 /** La compagnie `id` décide-t-elle du captif `c` : elle le garde, ou elle commande le lieu où il est et s'y tient. PUR. */
@@ -109,7 +103,7 @@ export const mandatDuTribunal = (casier: Casier | undefined, lieu: IdDeLieu) => 
 /** Ce qui refuse à la compagnie `compagnie` le sort `sort` pour le captif `id` : elle ne le garde pas ; son sort déjà laissé au monde (`dejaRegle`) ; sa rançon déjà demandée, ou que les siens ne peuvent pas payer (`payeurDe`) ; un héros de joueur, qui ne sert que les
  *  siens, un essai de la semaine, ou personne debout pour l'enrôler ; un captif sans délit ni mandat, ou un lieu sans Guet, pour la justice ; `null` : elle en décide. PUR. */
 export function refusDeDecider(s: EnJeu, compagnie: IdDeCompagnie, id: string, sort: SortDUnCaptif): RaisonDuRefus | null {
-  const refus = refusDAgir(s, compagnie);
+  const refus = compagnieQuiAgit(s, compagnie).refus;
   if (refus) return refus;
   const c = captifDe(s, id);
   if (!c || !decideDuCaptif(s, compagnie, c)) return { motif: 'captifHorsDePortee' };
@@ -132,7 +126,7 @@ export function refusDeDecider(s: EnJeu, compagnie: IdDeCompagnie, id: string, s
 /** Ce qui refuse à la compagnie `compagnie` de rendre le captif `rendu` contre `recu` : elle ne garde pas l'un, l'autre n'est pas des siens, ou un joueur le garde ; ses gardiens
  *  veulent un des leurs, qui vaille au moins ce qu'ils rendent (`prixDuCaptif`) ; `null` : ils acceptent. PUR. */
 export function refusDEchanger(s: EnJeu, compagnie: IdDeCompagnie, rendu: string, recu: string): RaisonDuRefus | null {
-  const refus = refusDAgir(s, compagnie);
+  const refus = compagnieQuiAgit(s, compagnie).refus;
   if (refus) return refus;
   const [a, b] = [captifDe(s, rendu), captifDe(s, recu)];
   if (!a || !decideDuCaptif(s, compagnie, a)) return { motif: 'captifHorsDePortee' };
@@ -152,7 +146,7 @@ function leSien(s: EnJeu, compagnie: IdDeCompagnie, id: string): { montant: numb
 
 /** Ce qui refuse à la compagnie `compagnie` de payer l'amende ou la rançon du sien `id` : il n'est pas des siens, on n'en demande pas, ou ses bourses n'y suffisent pas ; `null` : elle paie. PUR. */
 export function refusDeRacheter(s: EnJeu, compagnie: IdDeCompagnie, id: string): RaisonDuRefus | null {
-  const refus = refusDAgir(s, compagnie);
+  const refus = compagnieQuiAgit(s, compagnie).refus;
   if (refus) return refus;
   const sien = leSien(s, compagnie, id);
   if (!sien) return { motif: 'captifDesAutres' };
@@ -164,7 +158,7 @@ export function refusDeRacheter(s: EnJeu, compagnie: IdDeCompagnie, id: string):
 /** Ce qui refuse au détenu `id` de la compagnie `compagnie` de tenter l'évasion au tour : il n'est pas des siens ; un interlude est ouvert, où elle se joue en Activité ; il a essayé cette
  *  semaine ; ou nul n'est en état de la tenter (`evadeursPossibles`) ; `null` : elle se joue. PUR. DSLF 095 l.5 */
 export function refusDeSEvader(s: EnJeu, compagnie: IdDeCompagnie, id: string): RaisonDuRefus | null {
-  const refus = refusDAgir(s, compagnie);
+  const refus = compagnieQuiAgit(s, compagnie).refus;
   if (refus) return refus;
   const detenu = detentionDe(s, id);
   if (detenu?.compagnie !== compagnie) return { motif: 'captifDesAutres' };

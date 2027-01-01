@@ -28,7 +28,7 @@ import { accordEntre, conclure, deLaCompagnie, deLaFaction, semainesDepuis, trai
 import { payerLesGages, refusDuMontant } from './bourseFlow';
 import { issueOpposee } from './cascade';
 import { campDAccueil } from './chefs';
-import { avecLaCompagnie, compagnieParId, employeurDuGroupe, herosDuGroupeEmployes, membresDebout } from './compagnies';
+import { avecLaCompagnie, compagnieAuLieu, compagnieParId, employeurDuGroupe, herosDuGroupeEmployes, membresDebout } from './compagnies';
 import { quitterLaCompagnie } from './compagnieRejointe';
 import {
   changerDEmployeur,
@@ -39,7 +39,7 @@ import {
   licencePour,
   prixDeLEngagement,
   REGLE_DES_FRANCHES,
-  SEMAINES_DU_CONTRAT,
+  delaisDuContrat,
   seLouent,
   type Employeur,
 } from './franches';
@@ -55,15 +55,6 @@ type EnJeu = Jeu & CatalogueDeLaPartie;
 export const GESTES_ENVERS_UNE_FRANCHE = ['engager', 'succeder', 'defier'] as const;
 export type GesteEnversUneFranche = (typeof GESTES_ENVERS_UNE_FRANCHE)[number];
 
-/** Les semaines avant la fin d'un contrat où il se prolonge. Valeur maison. */
-const SEMAINES_POUR_PROLONGER = 2;
-/** Les semaines de service au bout desquelles un héros défie son capitaine. Valeur maison. AU2 55 l.83 */
-const SEMAINES_POUR_DEFIER = 4;
-/** Les semaines où nul ne remplace encore un capitaine, si le groupe peut lui succéder. Valeur maison. */
-const SEMAINES_POUR_SUCCEDER = 1;
-/** Les semaines de liberté au bout desquelles une maison noble engage une compagnie franche. Valeur maison. */
-const SEMAINES_AVANT_L_OFFRE = 2;
-
 /** Qui emploie la compagnie franche `c` ; `undefined` : nul. PUR. */
 export const employeurDe = (c: Compagnie): Employeur | undefined =>
   (c.sert !== undefined ? { compagnie: c.sert } : c.franche?.jusqua !== undefined && c.faction !== undefined ? { faction: c.faction } : undefined);
@@ -77,18 +68,16 @@ export const designePourSuccesseur = (s: EnJeu, c: Compagnie, id: IdDeCompagnie)
  *  ennemi, une bourse trop courte. Mener : un groupe qui n'en est pas, nul debout, un capitaine en place, ou trop peu de semaines servies ; `null` : elle le fait. PUR. AA 21 l.5, l.35-39 */
 export function refusEnversUneFranche(s: EnJeu, id: IdDeCompagnie, franche: IdDeCompagnie, geste: GesteEnversUneFranche): RaisonDuRefus | null {
   if (!seLouent(s)) return { motif: 'regleEteinte', regle: { id: REGLE_DES_FRANCHES.id } };
-  if (s.battle) return { motif: 'tourApresLeCombat' };
-  if (s.tourDeCampagne?.rencontres.length) return { motif: 'tourRevele' };
-  const [moi, c] = [compagnieParId(s, id), compagnieParId(s, franche)];
-  if (!moi) return { motif: 'compagnieHorsDeLaPartie' };
-  const compagnie = dataLabel(moi.label);
-  if (!moi.position) return { motif: 'compagnieHorsCarte', compagnie };
-  if (!c?.franche || c.position?.lieu !== moi.position.lieu) return { motif: 'sansInterlocuteur' };
+  const surPlace = compagnieAuLieu(s, id);
+  if (surPlace.refus) return surPlace.refus;
+  const compagnie = dataLabel(surPlace.c.label);
+  const c = compagnieParId(s, franche);
+  if (!c?.franche || c.position?.lieu !== surPlace.lieu) return { motif: 'sansInterlocuteur' };
   const capitaine = chefDeLaCompagnie(c);
   if (geste === 'engager') {
     if (id === s.compagnieDuGroupe && employeurDuGroupe(s)) return { motif: 'sertUnAutre' };
     if (!estLibre(c) && c.sert !== id) return { motif: 'dejaLouee' };
-    if (!estLibre(c) && semainesDepuis(s, c.franche.jusqua!) < -SEMAINES_POUR_PROLONGER) return { motif: 'contratEnCours' };
+    if (!estLibre(c) && semainesDepuis(s, c.franche.jusqua!) < -delaisDuContrat(s.catalogue).prolongationSemaines) return { motif: 'contratEnCours' };
     if (!capitaine) return { motif: 'sansInterlocuteur' };
     if (c.chef?.membre === capitaine.id && estRival(c.chef.vie, id, s.catalogue)) return { motif: 'chefRival' };
     if (estLibre(c) && licencePour(s, c, { compagnie: id }) === 'refusee') return { motif: 'licenceRefusee' };
@@ -98,7 +87,8 @@ export function refusEnversUneFranche(s: EnJeu, id: IdDeCompagnie, franche: IdDe
   if (!siensDebout(s, franche).length) return { motif: 'chefAbsent', compagnie };
   if (geste === 'succeder') return capitaine ? { motif: 'capitaineEnPlace' } : null;
   if (!capitaine || !membresDebout(s, franche).includes(capitaine)) return { motif: 'sansInterlocuteur' };
-  return c.franche.rejointe === undefined || semainesDepuis(s, c.franche.rejointe) < SEMAINES_POUR_DEFIER ? { motif: 'serviceTropCourt', n: SEMAINES_POUR_DEFIER } : null;
+  const { defiSemaines: n } = delaisDuContrat(s.catalogue);
+  return c.franche.rejointe === undefined || semainesDepuis(s, c.franche.rejointe) < n ? { motif: 'serviceTropCourt', n } : null;
 }
 
 /** Les héros du groupe debout que la compagnie `id` emploie. PUR. */
@@ -222,7 +212,7 @@ export function traiterAvecUneFranche(get: Get, set: Set, id: IdDeCompagnie, fra
 /** Le contrat en cours de la compagnie franche `id` court un terme de plus. */
 const prolonger = (get: Get, set: Set, id: IdDeCompagnie): void => {
   const { catalogue } = get();
-  ecrireLaFranche(set, id, (f) => ({ ...f, jusqua: f.jusqua! + SEMAINES_DU_CONTRAT * minutesParSemaine(catalogue) }));
+  ecrireLaFranche(set, id, (f) => ({ ...f, jusqua: f.jusqua! + delaisDuContrat(catalogue).contratSemaines * minutesParSemaine(catalogue) }));
 };
 
 /** La faction `f` a-t-elle à qui faire la guerre : une ennemie qui traite, comme elle, et compte des hommes. PUR. */
@@ -253,12 +243,12 @@ export function suivreLesFranches(get: Get, set: Set): void {
     if (employes !== (rejointe !== undefined)) ecrireLaFranche(set, id, ({ rejointe: _avant, ...f }) => (employes ? { ...f, rejointe: s.gameTime } : f));
     if (!chefDeLaCompagnie(c)) {
       if (sansCapitaine === undefined) ecrireLaFranche(set, id, (f) => ({ ...f, sansCapitaine: s.gameTime }));
-      if (!employes || (sansCapitaine !== undefined && semainesDepuis(s, sansCapitaine) >= SEMAINES_POUR_SUCCEDER)) nommerLeCapitaine(get, set, id);
+      if (!employes || (sansCapitaine !== undefined && semainesDepuis(s, sansCapitaine) >= delaisDuContrat(s.catalogue).successionSemaines)) nommerLeCapitaine(get, set, id);
     }
     const maitre = c.sert === undefined ? undefined : compagnieParId(s, c.sert);
     if (maitre && maitre.faction !== c.faction) set((x: Jeu) => ({ compagnies: avecLaCompagnie(x.compagnies, id, ({ faction: _avant, ...y }) => (maitre.faction === undefined ? y : { ...y, faction: maitre.faction })) }));
     if (jusqua !== undefined && (jusqua <= s.gameTime || (c.sert !== undefined && !maitre))) finirLeContrat(get, set, id);
-    else if (jusqua === undefined && semainesDepuis(s, depuis) >= SEMAINES_AVANT_L_OFFRE) {
+    else if (jusqua === undefined && semainesDepuis(s, depuis) >= delaisDuContrat(s.catalogue).offreSemaines) {
       const faction = factionQuiEngage(get(), compagnieParId(get(), id)!);
       if (faction !== undefined) entrerChez(get, set, id, { faction });
     }

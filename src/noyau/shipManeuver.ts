@@ -49,7 +49,7 @@ import { pousserPourLaCoque, rompreAuTestManque } from './critiqueDeNavire';
 import { reparationTemporaireApresLaManoeuvre } from './voyageEnMer/reparationTemporaire';
 import { refuserGeste } from './refusVisible';
 import { refLabel } from '../data/schemas/catalogue/libelles';
-import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { estNavire, metresParPoint, procedureDeLaVoie, voieEnVigueur } from '../engine/coque';
 import { riverDriftKm } from '../engine/riverNavigation';
@@ -367,14 +367,10 @@ export const TABLES = {
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
 } satisfies FragmentDeTables;
 
-/** Le plus grand virage d'une manœuvre, en crans d'octant : un quart de tour (valeur maison, #6523). MDG 61 l.13-39,
- *  MDG 62 l.3-9 */
-const VIRAGE_MAXIMAL = 2;
-
 /** Les virages qu'admet la pose du navire `id` de `scene`, en crans d'octant signés (> 0 tribord) : un pas parmi les
  *  caps de sa pose, les cardinaux d'un navire posé par ses ponts (`CAPS_DES_PONTS`), les huit d'une coque en jeton,
- *  jusqu'à `maximum`. PUR. */
-export function viragesAdmis(scene: Scene | null | undefined, id: string, cat: Catalogue = catalogueDuProcessus(), maximum = VIRAGE_MAXIMAL): readonly number[] {
+ *  jusqu'à `maximum`, celui d'une Manœuvre sans lui. PUR. MDG 61 l.13-39 ; MDG 62 l.3-9 */
+export function viragesAdmis(scene: Scene | null | undefined, id: string, cat: Catalogue = catalogueDuProcessus(), maximum = regle('virage-d-une-manoeuvre', cat)): readonly number[] {
   const pas = estPoseParSesPonts(scene, id, cat) ? DIR8_ORDER.length / CAPS_DES_PONTS.length : 1;
   return Array.from({ length: (2 * maximum) / pas + 1 }, (_, i) => i * pas - maximum);
 }

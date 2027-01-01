@@ -8,7 +8,6 @@ import { findTableEntry, tableOuverte } from './tables';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { finDEffet, poserLEtat, removeActiveEffects } from './conditions';
 import { deDeTirageDe, rangeesDe, type RangeeDe } from '../data/schemas/rangees';
-import { datasetDe } from '../data/schemas/datasets';
 import type * as ivresse from '../data/schemas/defs/sante/drunkenness';
 import { entreeDeFait, type Applique } from './faits';
 import { campOf } from './relations';
@@ -17,9 +16,9 @@ import { coeurDeLaPartie, collectionDuCatalogue, entreeDe, type Catalogue } from
 import { garanti } from '../lib/garanti';
 import { bonus, effectiveChar } from './characteristics';
 import type { DiceSpec } from './dice';
-import { DRUNK_CARACS, malusDIvresse, porteurDIvresse } from './passifsDIvresse';
+import { malusDIvresse, porteurDIvresse, tableauDIvresse } from './passifsDIvresse';
 
-export { DRUNK_CARACS, alcoholFailures, drunkCharPenalties, porteurDIvresse } from './passifsDIvresse';
+export { alcoholFailures, drunkCharPenalties, porteurDIvresse } from './passifsDIvresse';
 
 /** Id des ActiveEffect d'ivresse : l'effet `ivre` et ce que posent sa rangée et `tantQuIvre`, d'une même échéance. */
 export const EFFET_D_IVRESSE = 'ivresse';
@@ -33,9 +32,6 @@ const HEURES_APRES_BOIRE = 2;
 
 /** Entrée du Tableau d'Ivresse. */
 type DrunkEntry = RangeeDe<typeof ivresse>;
-
-/** Le Tableau d'Ivresse du cœur de `cat` (`drunkenness.json`, sa variante effective). */
-const tableauDIvresse = (cat: Catalogue) => datasetDe<typeof ivresse>(garanti(cat['drunkenness.json'], 'drunkenness.json', 'document drunkenness.json'));
 
 /** La table que tire le verre `o` : celle qu'il nomme (`tables.json`), sinon le Tableau d'Ivresse. HEPG 09 l.139 */
 function tableDuVerre(o: VerreBu, cat: Catalogue): { de: DiceSpec; rangees: readonly RangeeDuVerre[] } {
@@ -130,7 +126,7 @@ function ecartsApres(avant: Partial<Record<CharKey, number>> | undefined, o: Ver
   const particularites = particularitesDe(o.boissons, cat);
   const poids = particularites.some((p) => p.malusDoubles) ? 2 : 1;
   const epargnees = new Set(particularites.flatMap((p) => p.epargne ?? []));
-  return Object.fromEntries(DRUNK_CARACS.flatMap((key) => {
+  return Object.fromEntries(tableauDIvresse(cat).caracteristiques.flatMap((key) => {
     const ecart = (avant?.[key] ?? 0) + (epargnees.has(key) ? 0 : poids) - 1;
     return ecart ? [[key, ecart]] : [];
   }));
@@ -187,7 +183,7 @@ export function boire(
   if (rangeeId) etat.rangee = rangeeId;
   if (rangee && !q.duree && coeur5e) porteur.flowAtExpiry = gueuleDeBoisDe(structuredClone(tableau.gueuleDeBois), etat.boissons, cat);
   const fait = { genre: 'ivresse', cible: c.id, camp: campOf(c) } as const;
-  if (!o.ivre && !coeur5e) a.push(entreeDeFait(c, { ...fait, valeur: 1, total: etat.echecs, malus: malusDIvresse(c), ...(rangeeId ? { ivre: rangeeId } : {}) }));
+  if (!o.ivre && !coeur5e) a.push(entreeDeFait(c, { ...fait, valeur: 1, total: etat.echecs, malus: malusDIvresse(c, cat), ...(rangeeId ? { ivre: rangeeId } : {}) }));
   else if (rangeeId) a.push(entreeDeFait(c, { ...fait, valeur: 0, ivre: rangeeId }));
   const ignorees = particularitesDe(o.boissons, cat).flatMap((p) => p.issuesIgnorees ?? []);
   return { ops: rangee && !ignorees.some((issue) => issue === rangee.issue) ? rangee.ops ?? [] : [], duree: porteur.duration };

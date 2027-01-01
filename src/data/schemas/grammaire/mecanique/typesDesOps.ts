@@ -8,6 +8,7 @@ import type {
   PayloadDeclare,
   ciblePsyExecutee,
   posePsyExecutee,
+  FORMES_DE_LA_JAUGE_DU_GROUPE,
   opJaugeDe,
   suspensionDeTalentsPassiveSchema,
   CoutDuChoix,
@@ -79,10 +80,10 @@ type OpPosePsy = z.output<typeof posePsyExecutee>;
 type ChargeDOp = SortiesDOps<Regimes>[Exclude<keyof DeclarationsDOps, 'beginPsych' | 'grantPsychTrait' | 'removePsychTrait'>];
 type ChargePsyExecutee = OpPosePsy | OpAvecCibleExecutee<SortiesDOps<Regimes>['grantPsychTrait' | 'removePsychTrait']>;
 
-type OpJaugeDuNavire = AlternativesStrictes<z.output<ReturnType<typeof opJaugeDe<undefined>>>>;
+type OpJaugeDuConteneur = AlternativesStrictes<z.output<ReturnType<typeof opJaugeDe<undefined>>> | z.output<(typeof FORMES_DE_LA_JAUGE_DU_GROUPE)[number]>>;
 
-/** Sortie des charges strictes et des formes de Cible construites à l’exécution, et l'op `jauge` d'une feuille du navire. */
-export type GameOp = FermerOp<ChargeDOp, false> | OpJaugeDuNavire | ChargePsyExecutee | ModPassifDesActivites | SuspensionDeTalentsPassive | InversionPassive;
+/** Sortie des charges strictes et des formes de Cible construites à l’exécution, et l'op `jauge` d'une feuille du navire ou du groupe. */
+export type GameOp = FermerOp<ChargeDOp, false> | OpJaugeDuConteneur | ChargePsyExecutee | ModPassifDesActivites | SuspensionDeTalentsPassive | InversionPassive;
 
 type ModDesBlessures = Extract<SortiesDOps<Regimes>['attrMod'], { attr: 'wounds' }>;
 export type ChargePassiveDesBlessures = z.output<typeof modDesBlessuresPassifSchema>;
@@ -112,7 +113,7 @@ export type OpPassive = AQuantiteFigee<FermerOp<Exclude<ChargeDOp, ChargesASciss
  *  (`GameOpAuteur`), une op de navire ni `attaquesSubies` ne s'écrit. #5663 #5676 */
 type GameOpDeToutesLesCharges = Exclude<FermerOp<SortiesDOps<Record<never, never>>[keyof DeclarationsDOps], true>, { op: NomsDesClasses['marqueursDeCombat'] }>;
 type ListesDuNavire = FermerOp<{ [K in keyof DeclarationsDuNavire]: AlternativesStrictes<z.output<DeclarationsDuNavire[K]>> }[keyof DeclarationsDuNavire], true>;
-export type GameOpDeSceneAuteur = Exclude<GameOpDeToutesLesCharges, { op: keyof DeclarationsDuNavire | OpsRefusees<typeof REGIMES_DE_SCENE> }> | ListesDuNavire | OpJaugeDuNavire;
+export type GameOpDeSceneAuteur = Exclude<GameOpDeToutesLesCharges, { op: keyof DeclarationsDuNavire | OpsRefusees<typeof REGIMES_DE_SCENE> }> | ListesDuNavire | OpJaugeDuConteneur;
 /** L'op d'auteur des listes jouées une fois par héros visé (`REGIMES_DES_HEROS_VISES`) : ni charge de scène, ni op du
  *  groupe, ni différée, qu'aucune liste d'auteur hors d'elles ne joue (la différée d'un consommable :
  *  `FlowDeConsommableAuteur`), ni téléportation ni rebond, que seul le sort joue (sa famille, `mecaniqueDe`), ni `oups`, que
@@ -140,7 +141,7 @@ type FeuilleDeSceneAuteur = z.output<ReturnType<typeof effetDOperations<z.ZodTyp
 export type TestDeFluxLePlusLarge = Omit<z.output<typeof flowTestDeSceneSchema>, 'opposed'> & Pick<z.output<typeof flowTestAJeteurSchema>, 'jeteur' | 'deImpose' | 'parLaMonture' | 'parLeBord' | 'contre' | 'value' | 'parPion'> & { opposed?: Opposition };
 export type FlowDeSceneAuteur = ArbreDeFlow<FeuilleDeSceneAuteur, TestDeFluxLePlusLarge, CoutDuChoix, z.output<typeof conditionSchema>, NoeudsCommuns>;
 /** Le Flow d'auteur d'un effet déclenché que `figerLEvenement` relève : son `testMod` et son `grantPsychTrait` y lisent les Groupes adverses. GMB 23 l.23 ; HEPG 49 l.45 */
-type OpDeclencheeAuteur = Exclude<GameOpAuteur, { op: OpFigee | 'jauge' | 'rollTable' }> | FermerOp<SortiesDOps<Pick<typeof REGIMES_DES_EFFETS_DECLENCHES, 'testMod.groupesAdverses' | 'grantPsychTrait.groupeAdverse' | 'grantPsychTrait.remplacant'>>[OpFigee], true> | Extract<GameOpDeToutesLesCharges, { op: NomsDesClasses['opsDuNavire'] }> | Exclude<ListesDuNavire, { op: 'rollTable' }> | z.output<DeclarationAuRegime<'rollTable', DeclarationsDOps['rollTable'], typeof REGIMES_DES_EFFETS_DECLENCHES>> | OpJaugeDuNavire;
+type OpDeclencheeAuteur = Exclude<GameOpAuteur, { op: OpFigee | 'jauge' | 'rollTable' }> | FermerOp<SortiesDOps<Pick<typeof REGIMES_DES_EFFETS_DECLENCHES, 'testMod.groupesAdverses' | 'grantPsychTrait.groupeAdverse' | 'grantPsychTrait.remplacant'>>[OpFigee], true> | Extract<GameOpDeToutesLesCharges, { op: NomsDesClasses['opsDuNavire'] }> | Exclude<ListesDuNavire, { op: 'rollTable' }> | z.output<DeclarationAuRegime<'rollTable', DeclarationsDOps['rollTable'], typeof REGIMES_DES_EFFETS_DECLENCHES>> | OpJaugeDuConteneur;
 type OpFigee = 'testMod' | 'grantPsychTrait';
 type FeuilleDeclencheeAuteur = z.output<ReturnType<typeof effetDOperations<z.ZodType<OpDeclencheeAuteur>>>>;
 type FlowDeclencheAuteur = ArbreDeFlow<FeuilleDeclencheeAuteur, z.output<typeof flowTestAJeteurSchema>, CoutDuChoix, z.output<typeof conditionSchema>, NoeudsDe<typeof REGIMES_DES_EFFETS_DECLENCHES>>;

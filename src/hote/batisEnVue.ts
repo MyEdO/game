@@ -3,7 +3,18 @@
  * villes), en faces d'un dessin vu d'un seul regard. Une maison ne dépend que d'elle : deux poses d'une même ont la même
  * emprise à leur ancre près, donc le même dessin. PUR.
  */
-import { dehorsDuBati, emptyScene, heightAt, porteeDe, sceneMetresPerTile, trianglesDeLaFace, vantauxDePorte, type Scene } from '../noyau/index';
+import {
+  decoupeDOffice,
+  dehorsDuBati,
+  emptyScene,
+  heightAt,
+  porteeDe,
+  sceneMetresPerTile,
+  trianglesDeLaFace,
+  vantauxDePorte,
+  type Scene,
+} from '../noyau/index';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { boiteDe } from '../geometry/indexDeBoites';
 import type { CaseEnVue, FaceEnVue } from './projection';
 
@@ -14,8 +25,11 @@ type Emprise = NonNullable<Scene['emprises']>[number];
 export interface FaceDeBatiEnVue extends Pick<FaceEnVue, 'sommets' | 'couleur'> { matiere: string; pleine: boolean }
 
 /** Une maison : l'id de son emprise, son ancre et son contour au sol en cases continues, la hauteur du sol qui la porte, celles de
- *  ses murs et de son faîte au-dessus de lui en mètres, son emprise, sans nom, ramenée de son ancre au milieu d'une scène vide, et l'échelle de sa scène. */
-export interface BatiEnVue { id: string; ancre: { x: number; y: number }; contour: { x: number; y: number }[]; solM: number; mursM: number; faiteM: number; emprise: Emprise; metresParCase: number }
+ *  ses murs et de son faîte au-dessus de lui en mètres, son emprise, sans nom, ramenée de son ancre au milieu d'une scène vide, ce qui la coupe d'office, et l'échelle de sa scène. */
+export interface BatiEnVue { id: string; ancre: { x: number; y: number }; contour: { x: number; y: number }[]; solM: number; mursM: number; faiteM: number; emprise: Emprise; decoupes: Parameters<typeof dehorsDuBati>[1]['decoupes']; metresParCase: number }
+
+/** Ce dont une maison tire son dessin, où qu'elle soit posée. */
+export type MaisonSeule = Pick<BatiEnVue, 'emprise' | 'decoupes' | 'metresParCase'>;
 
 /** Le côté (en cases) de la scène vide où une maison se bâtit seule, son ancre au milieu. */
 const COTE = 60;
@@ -32,7 +46,7 @@ const RETRAIT_DE_PORTE_M = 0.04;
 const solSous = (scene: Scene, contour: Emprise['contour']) => Math.max(0, ...contour.map(({ x, y }) => heightAt(scene, Math.round(x), Math.round(y))));
 
 /** Les maisons de `scene`. */
-export function batisDeLaScene(scene: Scene): BatiEnVue[] {
+export function batisDeLaScene(scene: Scene, cat: Catalogue): BatiEnVue[] {
   const { x: ox, z: oz } = scene.origineDuReleve ?? { x: 0, z: 0 }, mpc = sceneMetresPerTile(scene);
   return (scene.emprises ?? []).flatMap((e): BatiEnVue[] => {
     const b = e.batisseur;
@@ -41,6 +55,7 @@ export function batisDeLaScene(scene: Scene): BatiEnVue[] {
     const [mursM, rise] = 'h' in b ? [b.h, 'rise' in b ? b.rise : 0] : [0, 0];
     return [{
       id: e.id, ancre, contour: e.contour.map(({ x, y }) => ({ x, y })), solM: solSous(scene, e.contour), mursM, faiteM: mursM + rise, metresParCase: mpc,
+      decoupes: b.type === 'maisonMarchande' ? { maison: decoupeDOffice(b, cat) } : {},
       emprise: {
         ...e, id: 'maison', label: '', contour: e.contour.map(({ x, y }) => ({ x: auMillieme(x - ancre.x + COTE / 2), y: auMillieme(y - ancre.y + COTE / 2) })),
         ...(repere && { repere: { ...repere, x: auMillieme(repere.x - ox - (ancre.x - COTE / 2) * mpc), z: auMillieme(repere.z - oz - (ancre.y - COTE / 2) * mpc) } }),
@@ -58,12 +73,12 @@ export function batisConnus(maisons: readonly BatiEnVue[], w: number, cases: rea
   });
 }
 
-/** Les faces de la maison `emprise` (`BatiEnVue`) d'une scène à `metresParCase`, sans son dedans ni ce qui ne se voit que
+/** Les faces de la maison `bati`, sans son dedans ni ce qui ne se voit que
  *  de près, hors les planches qui la rapiècent. */
-export function facesDuBati(emprise: Emprise, metresParCase: number): FaceDeBatiEnVue[] {
+export function facesDuBati({ emprise, decoupes, metresParCase }: MaisonSeule): FaceDeBatiEnVue[] {
   const scene: Scene = { ...emptyScene('maison', COTE, COTE), metresPerTile: metresParCase, origineDuReleve: { x: 0, z: 0 }, emprises: [emprise] };
   const poser = ([x, h, z]: readonly [number, number, number]): [number, number, number] => [x / metresParCase - COTE / 2, z / metresParCase - COTE / 2, h];
-  const { pieces, portes } = dehorsDuBati(scene, { auSol: [], foyers: [] });
+  const { pieces, portes } = dehorsDuBati(scene, { auSol: [], foyers: [], decoupes });
   const faces = pieces.flatMap((p): FaceDeBatiEnVue[] => (porteeDe(p) !== 'loin' && p.prim !== 'panel' && !(p.role === 'habillage' && p.faces[0]?.mat === 'worn') ? []
     : p.faces.map((f) => ({ sommets: f.pts.map(poser), couleur: enHex(f.hex), matiere: f.mat, pleine: p.forme === 'convexe' }))));
   const vantaux = portes.flatMap(vantauxDePorte).map((v): FaceDeBatiEnVue => {

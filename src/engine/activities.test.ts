@@ -50,16 +50,13 @@ import {
   defaultTravelRole,
   posteEpingle,
   stageAssignmentFromRoles,
-  CIBLE_A_TENTER,
-  CIBLE_AU_SITE,
-  CIBLE_DU_ROLE_EPUISANT,
   seTenteAuSite,
   cibleAtteinte,
 } from './postesDEtape';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { schema as activitesSchema } from '../data/schemas/defs/regles/activities';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
-import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe, regle } from '../data/schemas/catalogue/catalogue';
 import { qualitesDArtisanat } from '../data/schemas/catalogue/objets';
 import { skillInstanceLabel } from '../data/schemas/catalogue/libelles';
 import { JUNGLE, LIVRE_DES_PROFILS } from './profilsDeVoyageDeTest.testkit';
@@ -86,15 +83,18 @@ const talent = (id: string, extra: Partial<TalentDeTest> = {}): TalentDeTest =>
   ({ id, type: 'talents', label: `Talent ${id}`, max: 3, test: null, specs: [], source, ...extra });
 const competence = (id: string, characteristic: CompetenceDeTest['characteristic'], acces: CompetenceDeTest['acces'], extra: Partial<CompetenceDeTest> = {}): CompetenceDeTest =>
   ({ id, type: 'skills', label: `Compétence ${id}`, characteristic, acces, specs: [], source, ...extra });
+const cible = (id: string, n: number): NonNullable<LivreDeTest['reglesOptionnelles.json']>[number] =>
+  ({ id, type: 'reglesOptionnelles', label: `Cible ${id}`, citation: 'Lustria 83 l.68', group: 'Voyage', kind: 'param', default: n, min: 1, max: 100 });
 const PAR_DR = { aLaReussite: 1, parDR: { every: 1, amount: 1 } };
 const vide = catalogueDeTest({});
 const CARRIERE = idDeFixtureSousCatalogue('career', 'carriere-de-test', undefined, vide);
 const cat = catalogueDeTest({
   regles: {},
-  'reglesOptionnelles.json': REGLES_DES_FLUX,
+  'reglesOptionnelles.json': [...REGLES_DES_FLUX, cible('role-epuisant-cible', 50), cible('fourrage-cible', 30), cible('site-activite-cible', 20)],
   'regles.json': [{
     id: 'trouver-de-la-nourriture', type: 'regles', label: 'Fourrage de test', desc: 'Fourrage de test.', source,
     fourrage: { recherche: PAR_DR, chasse: PAR_DR, piegeage: PAR_DR },
+    vivreDuFourrage: { id: 'ration' },
   }, BAREME_DE_TEST],
   'books.json': [
     { id: 'livre-de-test', type: 'books', label: 'Livre de test', abbr: 'T', langue: 'VF', folder: null },
@@ -375,14 +375,15 @@ describe('rôle de marche persistant (travelRole) — « les mêmes au même pos
 
   // MyEdO/game#7616
   it('stageAssignmentFromRoles : à court de vivres, un héros sous la cible du fourrageur garde son rôle', () => {
+    const auMoins = regle('fourrage-cible', cat);
     const roles = (intelligence: number) => stageAssignmentFromRoles([heros({ id: 'A', characteristics: { intelligence } })], activitiesFor('voyage', cat), cat, 3).A.activityId;
-    expect([roles(CIBLE_A_TENTER), roles(CIBLE_A_TENTER - 1)]).toEqual(['fourrage', 'guet']);
+    expect([roles(auMoins), roles(auMoins - 1)]).toEqual(['fourrage', 'guet']);
   });
 
   it('seTenteAuSite : sans rien à y perdre, à la moindre chance ; l’échec qui coûte, à la cible du site (MyEdO/game#7616)', () => {
     const def = (o: Partial<ActivityDef>) => o as ActivityDef;
-    const seuil = (d: ActivityDef) => Array.from({ length: 101 }, (_, cible) => cible).find((cible) => seTenteAuSite(d, cible));
-    expect([def({}), def({ failExtenue: true }), def({ issues: [{ on: 'echec', ops: [{ op: 'condition', id: { id: 'extenue' }, value: 1 }] }] as never })].map(seuil)).toEqual([1, CIBLE_AU_SITE, CIBLE_AU_SITE]);
+    const seuil = (d: ActivityDef) => Array.from({ length: 101 }, (_, cible) => cible).find((cible) => seTenteAuSite(d, cible, cat));
+    expect([def({}), def({ failExtenue: true }), def({ issues: [{ on: 'echec', ops: [{ op: 'condition', id: { id: 'extenue' }, value: 1 }] }] as never })].map(seuil)).toEqual([1, regle('site-activite-cible', cat), regle('site-activite-cible', cat)]);
   });
 
   // CRB 042 l.13 ; CRB 024 l.58-63 ; MyEdO/game#7616
@@ -413,6 +414,7 @@ describe('rôle de marche persistant (travelRole) — « les mêmes au même pos
 
   // Lustria 83 l.66-68 ; MyEdO/game#7616
   it('defaultTravelRole : où le repos laisse l’Exténué, un héros qui a plus de chances d’échouer que de réussir s’abstient', () => {
+    const auMoins = regle('role-epuisant-cible', cat);
     const role = (initiative: number, tenace: boolean) => {
       const jungle = catalogueDeTest({
         ...livreDe(cat),
@@ -421,7 +423,7 @@ describe('rôle de marche persistant (travelRole) — « les mêmes au même pos
       });
       return defaultTravelRole(heros({ characteristics: { initiative } }), activitiesFor('voyage', jungle), jungle);
     };
-    expect([role(CIBLE_DU_ROLE_EPUISANT, true), role(CIBLE_DU_ROLE_EPUISANT - 1, true), role(CIBLE_DU_ROLE_EPUISANT - 1, false)]).toEqual(['guet', null, 'guet']);
+    expect([role(auMoins, true), role(auMoins - 1, true), role(auMoins - 1, false)]).toEqual(['guet', null, 'guet']);
   });
 
   it("l'assignation d'Étape est initialisée depuis les rôles (0 clic) ; travelRole épinglé prime", () => {

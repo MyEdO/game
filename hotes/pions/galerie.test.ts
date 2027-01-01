@@ -4,11 +4,12 @@ import { describe, expect, it } from 'vitest';
 import { careers, creatures, planDeBestiaire, raceAppearance } from '../../src/data';
 import { sectionsDeLaGalerie, type PionDeLaGalerie } from '../../src/hote/galerieDesPions';
 import { PAGES } from '../../scripts/web/accueil/accueil';
-import { galerie, monterLaGalerie } from './galerie';
+import { galerie } from './galerie';
+import { monterLaPage } from './pageDeGalerie';
 
 const sections = sectionsDeLaGalerie();
 const racine = document.createElement('main');
-monterLaGalerie(racine, sections);
+monterLaPage(racine, galerie(sections));
 
 /** Les ids des cartes de la section `id` qui portent une figurine. */
 const avecFigurine = (id: string) => [...racine.querySelectorAll(`[data-section="${id}"] .pion-de-galerie`)]

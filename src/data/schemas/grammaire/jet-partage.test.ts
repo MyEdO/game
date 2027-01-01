@@ -12,10 +12,11 @@ import {
   flowTestSchema,
   testDeSceneSansVoiesSchema,
   testDeSceneSchema,
+  testEtenduSchema,
   testFixeDEquipageSchema,
   testFixeSchema,
 } from './mecanique/tests';
-import { extendedTestSchema, mecaniqueDe } from './mecanique/opsRecursives';
+import { extendedTestSchema, mecaniqueDe, OP_DEFS } from './mecanique/opsRecursives';
 import { jetSchema } from './mecanique/valeursDOp';
 import { REGIMES_DE_SCENE } from './mecanique/regimes';
 import { sceneEffectZoneSchema } from '../defs-scenes/scene';
@@ -72,6 +73,19 @@ describe('decisionDuTestSchema — une décision, deux porteurs', () => {
       expect(champ(extendedTestSchema, cle), cle).toBe(champ(decisionDuTestSchema, cle));
     }
     for (const cle of CLES) expect(champ(extendedTestSchema, cle), cle).toBe(champ(jetSchema, cle));
+  });
+});
+
+describe('testEtenduSchema — un Test étendu, trois porteurs (LDB 12 l.172-174)', () => {
+  it.each([
+    ['le Test étendu de scène', extendedTestSchema, ['difficulty', 'stake']],
+    ['l’op du Test étendu en route', OP_DEFS.testEtenduEnRoute, []],
+    ['l’op du Test étendu de chacun', OP_DEFS.testEtenduDeChacun, []],
+  ] as const)('%s en compose chaque champ', (_porteur, schema, facultatifs) => {
+    for (const cle of Object.keys(testEtenduSchema.shape)) {
+      const sien = champ(schema, cle) as { def: { innerType?: unknown } } | undefined;
+      expect((facultatifs as readonly string[]).includes(cle) ? sien?.def.innerType : sien, cle).toBe(champ(testEtenduSchema, cle));
+    }
   });
 });
 

@@ -3,7 +3,6 @@
  * Pied en (0, 0), regard vers la droite.
  */
 import {
-  coiffuresDessineesPortees,
   dessinDuCorpsPorte,
   piecesDessineesPortees,
   svgDeLEmblemePorte,
@@ -12,7 +11,14 @@ import {
   type TeteDessinee,
   type VueDuVehicule,
 } from '../../src/hote/projection';
-import { armeDessineePortee, bouclierDessinePorte, type ArmeDessinee, type BouclierDessine } from '../../src/hote/armesDuPion';
+import {
+  armeDessineePortee,
+  bouclierDessinePorte,
+  rangementPorte,
+  type ArmeDessinee,
+  type BouclierDessine,
+  type RangementPorte,
+} from '../../src/hote/armesDuPion';
 import type { CampEnVue } from '../../src/hote/campDuCombattant';
 import { armePeinte } from './objetsPeints';
 import { cadreDuDessin } from './plateau';
@@ -83,7 +89,7 @@ interface Gabarit {
   bouclier?: BouclierDessine;
   /** Le bouclier qu'il a rangé au dos. */
   bouclierAuDos?: BouclierDessine;
-  rangees: (ArmeDessinee & { point: string })[];
+  rangees: (ArmeDessinee & { rangement: RangementPorte })[];
   corps: TeteDessinee['allure'];
   /** En selle : sur la monture qu'il chevauche, ou sur celle que dessine une pièce portée. */
   enSelle: boolean;
@@ -107,9 +113,6 @@ interface Gabarit {
 /** Une pièce portée est sa monture : elle dessine ses jambes et règle sa hauteur, sauf qui chevauche une bête. */
 const surUnePiece = (pieces: readonly DessinDeLaPiece[]) => pieces.some(({ dessins }) => dessins?.monture !== undefined);
 
-const AU_DOS = new Set(['dos', 'charge_dos', 'bandouliere']);
-const A_LA_CEINTURE = new Set(['ceinture_d', 'ceinture_g', 'ceinture_avant', 'ceinture_avant_d', 'ceinture_arriere', 'cuisse_d', 'cuisse_g']);
-
 /** Le métal d'un porteur dont la palette n'en nomme aucun. */
 const ACIER = '#aab0ba';
 
@@ -117,35 +120,19 @@ const ACIER = '#aab0ba';
 const TAILLE_DE_LA_TETE = 0.94;
 /** Les proportions d'un corps vu en grand, campé de face : sa tête plus petite, ses jambes plus longues ; le corps entier des petits peuples, plus grand. */
 const ELANCE = { tete: 0.8, jambes: 1.16, petitsPeuples: 1.18 };
-/** La taille de la tête des petits peuples, grosse sur des jambes courtes (`legs`), en scène comme en pion. */
-const TETE_DES_PETITS_PEUPLES: ReadonlyMap<string, number> = new Map([['nain', 1.1], ['halfling', 1.28], ['gnome', 1.1]]);
-
 /** Le trait `nom` du porteur `id` parmi `choix`, toujours le même ; le premier sans porteur. */
 const traitDe = <T>(id: string | undefined, nom: string, choix: readonly T[]): T => choix[id === undefined ? 0 : hash32(nom, id) % choix.length];
 
-/** Les cheveux et le teint que portent les gens de chaque race de rendu, celui de sa race d'abord, et les coiffures de
- *  chaque sexe ; `undefined`, les cheveux de la tête. */
-const CHEVEUX = [undefined, '#2a2019', '#8a6a3c', '#7c3f1f', '#4a3626', '#8d8478'] as const;
-const TEINTS = [undefined, '#c99778', '#e2b79c', '#b98663'] as const;
-const COIFFURES = {
-  M: [undefined, 'cheveux-en-bataille', 'queue-de-cheval', 'barbe-courte', 'cheveux-au-bol', 'bouc', 'cheveux-longs', 'favoris', 'crane-rase', 'moustache', 'tonsure', 'cheveux-en-bataille'],
-  F: ['cheveux-longs', 'cheveux-nattes', 'chignon', 'cheveux-courts-de-femme', undefined, 'cheveux-boucles', 'queue-de-cheval'],
-} as const;
 /** La teinte que prennent en partie les étoffes et les cuirs d'un porteur, ou le pelage et la peau d'une créature. */
 const NUANCES = [undefined, '#1f1a18', '#8f7a58', '#34424f', '#5c2a1e', '#48522c'] as const;
 const NUANCES_DE_LA_PEAU = [undefined, '#1c1a1c', '#b9ad98', '#6b4a2e', '#3a3f34'] as const;
-/** Les barbes des nains sans barbe de métier, et les coiffures des naines. */
-const COIFFURES_NAINES = { M: ['barbe-tressee', 'barbe-fourchue', 'barbe-en-cascade'], F: ['nattes-naines', 'chignon-tresse'] } as const;
 /** Ce que la stature et la carrure d'un porteur s'écartent de celles de sa race. */
 const STATURES = [1, 0.93, 1.05, 0.97, 1.09] as const, CARRURES_DES_GENS = [1, 0.9, 1.12, 1.04, 0.95] as const;
-const GENS: ReadonlySet<string> = new Set(['humain', 'nain', 'halfling', 'gnome']);
 
-/** La portée `portee` aux traits de son porteur `id` : ses cheveux, son teint, et la coiffure d'un humain que sa tenue ne
- *  coiffe pas. */
+/** La portée `portee` aux traits de son porteur `id` : ses cheveux, son teint, et une des coiffures de sa race (`tirables`). */
 function auxTraitsDe(portee: ApparenceDePion['portee'], id: string | undefined): ApparenceDePion['portee'] {
-  const race = portee?.portees.find(({ cle }) => cle.champ === 'tete')?.cle.id;
-  const deLaRace = teteDessineePortee(portee)?.palette;
-  if (!portee || id === undefined || race === undefined) return portee;
+  const tete = teteDessineePortee(portee);
+  if (!portee || id === undefined || !tete) return portee;
   /** Les emplacements `slots` de la palette, chacun mêlé pour `part` de la teinte `nuance`. */
   const nuancee = (nuance: string | undefined, part: number, slots: readonly Slot[]) => Object.fromEntries(slots.flatMap((slot) => {
     const couleur = portee.palette?.[slot];
@@ -153,17 +140,16 @@ function auxTraitsDe(portee: ApparenceDePion['portee'], id: string | undefined):
   }));
   const vetements = nuancee(traitDe(id, 'vetements', NUANCES), 0.14, ['vet1', 'vet2', 'cuir']);
   /** Une couleur propre au porteur, autre que celle de sa race, reste la sienne. */
-  const deSaRace = (slot: Slot) => portee.palette?.[slot] === deLaRace?.[slot];
-  if (!GENS.has(race)) {
+  const deSaRace = (slot: Slot) => portee.palette?.[slot] === tete.palette?.[slot];
+  if (!tete.teintsDesGens) {
     const pelage = traitDe(id, 'pelage', NUANCES_DE_LA_PEAU), siens = (...slots: Slot[]) => slots.filter(deSaRace);
     return { ...portee, palette: { ...portee.palette, ...vetements, ...nuancee(pelage, 0.2, siens('peau')), ...nuancee(pelage, 0.5, [...siens('cheveux'), 'fourrure']) } };
   }
-  const tiree = <T,>(slot: Slot, choix: readonly T[]) => (deSaRace(slot) ? traitDe(id, slot, choix) : undefined);
-  const cheveux = tiree('cheveux', CHEVEUX), peau = tiree('peau', TEINTS);
-  const portees = coiffuresDessineesPortees(portee);
-  /** Une coiffure tirée pour qui n'en porte aucune, ou, sur un nain, aucune barbe. */
-  const coiffure = race === 'humain' ? (portees.length ? undefined : traitDe(id, 'coiffure', COIFFURES[portee.sex]))
-    : race === 'nain' && !portees.some(({ auVisage }) => auVisage === (portee.sex === 'M')) ? traitDe(id, 'coiffure', COIFFURES_NAINES[portee.sex]) : undefined;
+  const { teintsDesGens } = tete;
+  /** La couleur que tire le porteur, celle de sa race d'abord (`undefined`). */
+  const tiree = (slot: 'cheveux' | 'peau') => (deSaRace(slot) ? traitDe(id, slot, [undefined, ...teintsDesGens[slot]]) : undefined);
+  const cheveux = tiree('cheveux'), peau = tiree('peau');
+  const coiffure = tete.tirables.length ? traitDe(id, 'coiffure', tete.tirables) : undefined;
   return {
     ...portee,
     palette: { ...portee.palette, ...vetements, ...(cheveux && { cheveux }), ...(peau && { peau }) },
@@ -205,7 +191,7 @@ function gabaritDe({ portee: commune, forme, id, deFace: vuDeFace, monture }: Ap
   /** Une main prise par un objet n'empoigne plus un grand bouclier ; les autres restent sanglés à l'avant-bras. */
   const auBras = bouclierDessinePorte(secondaire), bouclier = enMain && auBras?.empoigne ? undefined : auBras;
   const facteurs = portee?.facteurs;
-  const petit = TETE_DES_PETITS_PEUPLES.get(portees.find(({ cle }) => cle.champ === 'tete')?.cle.id ?? '');
+  const petit = tete?.tailleDeTete;
   const stature = portee?.stature ?? (portee ? traitDe(id, 'stature', STATURES) : 1);
   /** Un grand a la jambe longue et la tête petite, un petit la jambe courte et la tête grosse. */
   const elan = portee?.stature ?? 1, monte = !montee && surUnePiece(pieces);
@@ -225,12 +211,11 @@ function gabaritDe({ portee: commune, forme, id, deFace: vuDeFace, monture }: Ap
     corps: allure, enSelle: montee !== undefined || monte,
     ...(montee ? { monture: { ...montee.face, selle: montee.selle * laBete, ecart: montee.ecart * laBete, jambe: Math.min(1 / taille, jambes / ELANCE.jambes), unite: laBete, palette: { ...monture?.corps?.palette, ...(palette?.vet1 && { vet1: housse(palette.vet1) }) } } } : {}),
     ...(id === undefined ? {} : { id }), ...(arme ? { arme } : {}), prise: (arme || armeSecondaire) && (main?.mains === 2 && !montee && !(enMain && arme?.port === 'baton') ? 'deux-mains' : 'une-main'),
-    secondaire: armeSecondaire, bouclier, bouclierAuDos: bouclierDessinePorte(armes.find((p) => p.point !== undefined && AU_DOS.has(p.point) && bouclierDessinePorte(p))), pieces, ...(tete ? { tete } : {}), ...(embleme ? { embleme } : {}), ...(creature ? { creature } : {}), ...(palette ? { palette } : {}),
+    secondaire: armeSecondaire, bouclier, bouclierAuDos: bouclierDessinePorte(armes.find((p) => rangementPorte(p) === 'dos' && bouclierDessinePorte(p))), pieces, ...(tete ? { tete } : {}), ...(embleme ? { embleme } : {}), ...(creature ? { creature } : {}), ...(palette ? { palette } : {}),
     /** Un arc en main, aucun autre ne se range au dos. */
     rangees: armes.flatMap((p) => {
-      if (!p.point || (!AU_DOS.has(p.point) && !A_LA_CEINTURE.has(p.point))) return [];
-      const dessinee = armeDe(p);
-      return dessinee && !(dessinee.port === 'arc' && arme?.port === 'arc') ? [{ ...dessinee, point: p.point }] : [];
+      const rangement = rangementPorte(p), dessinee = rangement && armeDe(p);
+      return dessinee && !(dessinee.port === 'arc' && arme?.port === 'arc') ? [{ ...dessinee, rangement }] : [];
     }),
   };
 }
@@ -535,7 +520,7 @@ const accroche = (g: Gabarit, accroche: { x: number; y: number }, s: string) => 
 
 /** Le bouclier et les armes rangés au dos, accrochées au dos du corps de `g` (`accroche`) : à l'arrière de son torse, à mi-hauteur. */
 function auDos(g: Gabarit): string {
-  const rangees = g.rangees.filter(({ point }) => AU_DOS.has(point));
+  const rangees = g.rangees.filter(({ rangement }) => rangement === 'dos');
   const tir = !g.carquois && [g.arme, ...rangees].some((a) => a?.port === 'arc' || a?.port === 'arbalete');
   return accroche(g, { x: ETALON.flancs.torse.min, y: (ETALON.epaule[1] + ETALON.hanche) / 2 }, (g.bouclierAuDos ? `<g transform="rotate(-24 -13 -50)" data-rigide="">${bouclier(g, g.bouclierAuDos, -13, -50)}</g>` : '') + rangees.map((a, rang) =>
     `<g transform="translate(${a.port === 'arc' ? -1 : -2 - rang * 4},-44) rotate(${a.port === 'arc' ? 208 : -30}) scale(${a.port === 'arc' ? 1 : 0.86})">${dessinDroit(a.rangee)}</g>`).join('') + (tir ? CARQUOIS : ''));
@@ -548,8 +533,8 @@ const ECHELLE_A_LA_CEINTURE = 0.56;
  *  à la hanche, le bout en bas, vers l'arrière à gauche, vers l'avant à droite, à une taille où il reste au-dessus du sol. */
 function aLaCeinture(g: Gabarit): string {
   const aLaHanche = (x: number, s: string) => accroche(g, { x, y: ETALON.hanche }, s);
-  return g.rangees.filter(({ point }) => A_LA_CEINTURE.has(point)).map((a, rang) => {
-    const cote = a.point === 'ceinture_g' || a.point === 'cuisse_g' ? -1 : 1, x = cote * (8 + rang * 4);
+  return g.rangees.filter(({ rangement }) => rangement !== 'dos').map((a, rang) => {
+    const cote = a.rangement === 'ceintureGauche' ? -1 : 1, x = cote * (8 + rang * 4);
     const k = n(Math.min(ECHELLE_A_LA_CEINTURE, (-1 - CARRURES[g.corps].hanche) / Math.max(1, a.longueur)));
     return aLaHanche(x, `<g transform="translate(${n(x)},${ETALON.hanche}) rotate(${-9 * cote}) scale(${cote * k},${a.port === 'pendante' ? k : -k})" data-rigide="">${dessinDroit(a.rangee)}</g>`);
   }).join('');

@@ -2,6 +2,7 @@
  * LES EFFECTIFS (MyEdO/game#7672) : les hommes en nombre d'un lieu ou d'une compagnie (`EffectifDuLieu`), comptés, ajoutés,
  * retirés et perdus. PUR.
  */
+import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { EffectifDuLieu } from '../data/schemas/grammaire/effectif';
 import { garanti } from '../lib/garanti';
 import { tableTotale } from '../lib/tableTotale';
@@ -24,12 +25,12 @@ export function blessesDUneLigne(blessures: readonly number[] | undefined, nombr
   return restent.length ? { blessures: restent } : {};
 }
 
-/** Les saisons où une milice prend les armes : hors des semailles et des moissons. Valeur maison. MSRC 40 l.269 */
-const SAISONS_DE_LA_MILICE: readonly Season[] = ['ete', 'hiver'];
+/** Les valeurs d'une escarmouche : ce que vaut un défenseur derrière ses murs, les hommes qu'un camp met au plateau, et les saisons où une milice prend les armes. Donnée maison. MSRC 40 l.269 */
+export const valeursDeLEscarmouche = (cat: Catalogue) => garanti(entreeDe('regles', 'escarmouche-hors-scene', cat)?.valeursDeLEscarmouche, 'escarmouche-hors-scene', 'valeurs d’une escarmouche');
 
 /** Ce que l'effectif `e` peut mettre en armes à la saison `saison` : sa garnison, et sa milice à ses saisons. MSRC 40 l.269 */
-export const effectifEnArmes = (e: EffectifDuLieu, saison: Season): EffectifDuLieu =>
-  (SAISONS_DE_LA_MILICE.includes(saison) ? e : { ...e, milice: [] });
+export const effectifEnArmes = (e: EffectifDuLieu, saison: Season, cat: Catalogue): EffectifDuLieu =>
+  (valeursDeLEscarmouche(cat).saisonsDeLaMilice.includes(saison) ? e : { ...e, milice: [] });
 
 /** Le nombre d'hommes de l'effectif `e`, à son seul poste `poste` s'il est donné. */
 export const nombreDHommes = (e: EffectifDuLieu | undefined, poste?: PosteDuLieu): number =>

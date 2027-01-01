@@ -27,7 +27,7 @@ export function navigationDeTest(source: { book: string; page: number }): NonNul
     },
     poursuite: {
       distanceUnitM: 1, source, escapeDistances: [{ id: 'large', label: 'Large', distance: 3, source }], guet: { echappement: 'large', surprise: 1, reperee: 2 }, roundsParManche: 1, drDeltas: [{ min: null, max: null, delta: 0, source }],
-      lowMPenalty: [], voileSansProfil: 1, maison: 'Témoin du catalogue',
+      lowMPenalty: [], voileSansProfil: 1, voilesSansVent: 1, maison: 'Témoin du catalogue',
     },
     reparation: {
       portCostGoldPerWound: 1, testHours: tirage, woundsPerTest: tirage, lissageRepairSurcoutPct: 0, charpentierMalus: 0,

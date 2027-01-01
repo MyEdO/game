@@ -6,7 +6,8 @@ import { coqueDesPonts, grilleDesPonts } from '../../src/data/schemas/grammaire/
 import { cadreDeLaCoque, cadreDeLEmpreinte } from '../../src/data/schemas/grammaire/svg';
 import { sectionsDesDecors } from '../../src/hote/galerieDesDecors';
 import { PAGES } from '../../scripts/web/accueil/accueil';
-import { monterLaGalerie } from './galerieDesDecors';
+import { galerie } from './galerieDesDecors';
+import { monterLaPage } from './pageDeGalerie';
 
 const sections = sectionsDesDecors();
 const racine = document.createElement('main');
@@ -21,7 +22,7 @@ vi.stubGlobal('IntersectionObserver', class {
     this.voir([{ target, isIntersecting: false }]);
   }
 });
-monterLaGalerie(racine, sections);
+monterLaPage(racine, galerie(sections));
 afterAll(() => { vi.unstubAllGlobals(); });
 
 /** Ce qu'a dessiné la place de la vignette `v`. */

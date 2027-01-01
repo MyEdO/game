@@ -17,6 +17,7 @@ import {
   traceDuLancement,
   aUneHorloge,
   dureePortee,
+  poserLEffet,
 } from './contexte';
 import { type Applique, entreeDeFait, nomDeSource, sourceDuLot } from '../faits';
 import { garanti } from '../../lib/garanti';
@@ -72,7 +73,7 @@ const porterLePassif = (o: OpDePassifPorte, { target, ctx, cat, sujets, applique
   const pose = bornee ? sansDuree(bornee) : detour ?? (o as Exclude<typeof o, NonNullable<typeof bornee> | { op: 'detourneDeLAuteur' }>);
   const ordre = o.op === 'tourImpose' && o.geste === 'attaquer' && o.parmi === 'designee';
   target.activeEffects = (target.activeEffects ?? []).filter((e) => !ordre || e.cibleDesignee === undefined);
-  target.activeEffects.push({ label: nomDeSource(ctx), bonus: 0, duration: duree, passive: [pose], ...(ordre ? { cibleDesignee: (o.op === 'tourImpose' && o.geste === 'attaquer' ? o.connu : undefined) ?? garanti(ctx.victime, o.op, 'cible désignée').id } : {}),
+  poserLEffet(target, ctx, duree, { passive: [pose], ...(ordre ? { cibleDesignee: (o.op === 'tourImpose' && o.geste === 'attaquer' ? o.connu : undefined) ?? garanti(ctx.victime, o.op, 'cible désignée').id } : {}),
     ...(o.op === 'detourneDeLAuteur' ? { detournement: { de: o.connu ?? garanti(ctx.auteurId === target.id ? ctx.victime?.id : ctx.auteurId, o.op, 'auteur de l’op'), ...(o.manoeuvre ? { manoeuvre: o.manoeuvre.id } : {}), ...(detour?.permises === undefined ? {} : { permises: detour.permises }) }, ...(o.effet ? { effectId: o.effet } : {}), ...(o.finDeRencontre ? { finDeRencontre: true } : {}) } : {}) });
   if (o.op === 'psychDevient') changerLesAfflictions(target, [{ de: o.de.id, vers: o.vers.id }], cat);
   appliquer(pose, duree);
@@ -98,9 +99,8 @@ const porterLePassifDuContexte = (o: OpDePassifDuContexte, { target, ctx, sujets
     }
     return;
   }
-  target.activeEffects = target.activeEffects ?? [];
-  target.activeEffects.push({
-    label: nomDeSource(ctx), bonus: 0, duration: duree, passive: [structuredClone(posee)], ...(source ? { source } : {}),
+  poserLEffet(target, ctx, duree, {
+passive: [structuredClone(posee)], ...(source ? { source } : {}),
     ...(ctx.drDIncantation !== undefined ? { drDIncantation: ctx.drDIncantation } : {}),
     ...(o.op === 'tempsSuspendu' && ctx.now !== undefined ? { suspenduJusqua: ctx.now } : {}),
   });
@@ -271,8 +271,7 @@ export const OPS_DE_LA_DUREE = {
   porteeDuLien: porterLePassifDuContexte,
   tantQue: (o, { target, ctx, source, appliquer }) => {
     const duree = durationFromCtx(ctx);
-    target.activeEffects = target.activeEffects ?? [];
-    target.activeEffects.push({ label: nomDeSource(ctx), bonus: 0, duration: duree, passive: [structuredClone(o)], ...(source ? { source } : {}) }); // #2097
+    poserLEffet(target, ctx, duree, { passive: [structuredClone(o)], ...(source ? { source } : {}) }); // #2097
     appliquer(o, duree);
   },
   aura: (o, { target, ctx, cat, sujets, sortie, appliquer, applyOps }) => {
@@ -285,8 +284,7 @@ export const OPS_DE_LA_DUREE = {
     const { op: _op, rangeM, ...reste } = o;
     const aura = { ...reste, ...(rangeM !== undefined ? { rangeM: formuleDuCtx(rangeM, sujets, ctx) } : {}) };
     const duree = durationFromCtx(ctx);
-    target.activeEffects = target.activeEffects ?? [];
-    target.activeEffects.push({ label: nomDeSource(ctx), bonus: 0, duration: duree, aura });
+    poserLEffet(target, ctx, duree, { aura });
     appliquer({ op: 'aura', ...aura }, duree);
   },
   // CRB 047 l.89
@@ -306,9 +304,10 @@ export const OPS_DE_LA_DUREE = {
       return;
     }
     const duration: Duration = o.pourLaProchaineAventure ? { scale: 'adventure' } : o.sansEcheance ? { scale: 'permanent' } : dureeDeclaree(o, ctx, sujets, durationFromCtx(ctx));
+    const auteurId = o.parLAuteur && garanti(ctx.caster, o.effet, 'auteur de l’effet').id;
     const memeFin = (d: Duration): boolean => d.scale === duration.scale && (d.scale !== 'tours' || (duration.scale === 'tours' && d.par === duration.par));
     // Le déclencheur du même nom (`effetsDeclenches`) demeure : il fait finir celui-ci. DSLF 118 l.55, l.61
-    const pose = o.cumul ? [] : (target.activeEffects ?? []).filter((e) => estLEffet(e, o.effet, o.target) && !e.effects?.length && (!!o.target || !e.cible) && e.surLeSort === o.surLeSort?.id && e.localisation === o.localisation && e.groupe === o.groupe?.id && memeFin(e.duration));
+    const pose = o.cumul ? [] : (target.activeEffects ?? []).filter((e) => estLEffet(e, o.effet, o.target) && !e.effects?.length && (!!o.target || !e.cible) && e.surLeSort === o.surLeSort?.id && e.localisation === o.localisation && e.groupe === o.groupe?.id && e.auteurId === auteurId && memeFin(e.duration));
     if (duration.scale === 'permanent' && pose.length && !o.surPlace) return;
     const remplaces: Applique = [];
     removeActiveEffects(target, (e) => pose.includes(e), remplaces, cat);
@@ -317,7 +316,7 @@ export const OPS_DE_LA_DUREE = {
       duration.scale === 'permanent' ? undefined : dureeDuFait(duration).duree);
     applyActiveEffect(target, {
       ...(mutation ? { grantedMutation: mutation } : {}),
-      label: [libelleDeValeur(effetDurableSchema, o.effet), ...(o.target ? [o.target.nom] : [])].join(' : '), bonus: 0, duration, effectId: o.effet, ...(o.surLeSort ? { surLeSort: o.surLeSort.id } : {}), ...(o.localisation ? { localisation: o.localisation } : {}), ...(o.groupe ? { groupe: o.groupe.id } : {}), ...(o.target ? { cible: structuredClone(o.target) } : {}), ...(o.passive ? { passive: o.passive.map((p) => passifPose(p, target, cat)) } : {}),
+      label: [libelleDeValeur(effetDurableSchema, o.effet), ...(o.target ? [o.target.nom] : [])].join(' : '), bonus: 0, duration, effectId: o.effet, ...(o.surLeSort ? { surLeSort: o.surLeSort.id } : {}), ...(o.localisation ? { localisation: o.localisation } : {}), ...(o.groupe ? { groupe: o.groupe.id } : {}), ...(auteurId ? { auteurId } : {}), ...(o.target ? { cible: structuredClone(o.target) } : {}), ...(o.passive ? { passive: o.passive.map((p) => passifPose(p, target, cat)) } : {}),
       ...(ctx.sourceSpellId && (o.durationRounds !== undefined || aUneHorloge(o)) ? { dureePropre: true } : {}),
       ...(source ? { source } : {}), ...(o.finDeRencontre ? { finDeRencontre: true } : {}), ...(o.finDeScene ? { finDeScene: true } : {}), ...(o.surPlace && target.pos ? { surPlace: { ...target.pos } } : {}), ...(o.dansLAire && ctx.aire ? { aire: ctx.aire } : {}),
     }, remplaces, cat);
@@ -409,8 +408,7 @@ export const OPS_DE_LA_DUREE = {
     }
     const spell = garanti(o.spell, 'sortOuvert', 'sort ouvert résolu avant la pose (`jouerLesSejours`)').id;
     const duree: Duration = o.pourLaProchaineAventure ? { scale: 'adventure' } : durationFromCtx(ctx);
-    target.activeEffects = target.activeEffects ?? [];
-    target.activeEffects.push({ label: nomDeSource(ctx), bonus: 0, duration: duree, sortOuvert: { spell, ...(o.mod !== undefined ? { mod: o.mod } : {}), ...(o.dieu ? { dieu: o.dieu.id } : {}), ...(o.canal ? { canal: o.canal.id } : {}), ...(o.sansTest ? { sansTest: o.sansTest } : {}) } });
+    poserLEffet(target, ctx, duree, { sortOuvert: { spell, ...(o.mod !== undefined ? { mod: o.mod } : {}), ...(o.dieu ? { dieu: o.dieu.id } : {}), ...(o.canal ? { canal: o.canal.id } : {}), ...(o.sansTest ? { sansTest: o.sansTest } : {}) } });
     appliquer(o, duree);
   },
   narrative: (o, { ctx, sujets, sortie }) => {

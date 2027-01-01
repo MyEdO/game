@@ -21,7 +21,7 @@ import { conditionCtxDe, payerLesGages, refusDuMontant, toucherPourLaCompagnie }
 import { effetsDesConstructions, laRegie } from './constructionsDuLieu';
 import { compteLesSiens, factionDuTenant, tenantEnPersonne } from './garde';
 import { paysDuLieu } from './paysDuLieu';
-import { ecrireLaVille, gouvernementEnPlace, impotLeve, SEMAINES_D_AVANCE, villeDe } from './villes';
+import { ecrireLaVille, gouvernementEnPlace, impotLeve, villeDe } from './villes';
 import { placeById, richesseDuLieu, tailleDuLieu, type MapPlace } from './worldMap';
 
 type EnJeu = Jeu & Partial<CatalogueDeLaPartie>;
@@ -45,10 +45,10 @@ export function revenuDuLieu(s: EnJeu, place: MapPlace, ctx: ConditionCtx = cond
 export const lieuxDeLaFaction = (s: EnJeu, faction: Id<'faction'>): MapPlace[] =>
   (s.worldMap?.places ?? []).filter((p) => factionDuTenant(s, p.id) === faction);
 
-/** Ce que tient au plus le trésor de la faction `faction` : `SEMAINES_D_AVANCE` semaines de ce que ses lieux rapportent en paix, le reste allant à sa cour et à ses armées. PUR. EDOC 027 l.5 */
+/** Ce que tient au plus le trésor de la faction `faction` : des semaines (`caisse-d-avance-semaines`) de ce que ses lieux rapportent en paix, le reste allant à sa cour et à ses armées. PUR. EDOC 027 l.5 */
 export function plafondDuTresor(s: EnJeu, faction: Id<'faction'>): number {
   const ctx = conditionCtxDe(s);
-  return lieuxDeLaFaction(s, faction).reduce((n, p) => n + revenuDuLieu(s, p, ctx), 0) * joursParSemaine(catalogueDu(s)) * SEMAINES_D_AVANCE;
+  return lieuxDeLaFaction(s, faction).reduce((n, p) => n + revenuDuLieu(s, p, ctx), 0) * joursParSemaine(catalogueDu(s)) * regle('caisse-d-avance-semaines', catalogueDu(s));
 }
 
 /** Le trésor de la faction `faction`, en sous de cuivre : celui de la partie, sinon son plein. PUR. */

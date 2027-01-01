@@ -10,7 +10,7 @@ import type { IdDeLieu } from '../lib/idDeLieu';
 import type { Id } from '../data/schemas/grammaire/ref';
 import type { ThemesPeses } from '../data/schemas/grammaire/gouvernement';
 import type { RaisonDuRefus } from '../engine/journal';
-import { entreeDe } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, regle } from '../data/schemas/catalogue/catalogue';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { catalogueDu } from '../engine/catalogueDu';
@@ -24,7 +24,7 @@ import { garanti } from '../lib/garanti';
 import { t } from '../i18n';
 import { bourseDuSeigneur, peutPayer, plafondDuTresor, puiser, type Bourse } from './bourseDuLieu';
 import { refusDuMontant } from './bourseFlow';
-import { compagnieParId } from './compagnies';
+import { compagnieParId, compagnieQuiAgit } from './compagnies';
 import { constructionsOffertes, laRegie, siteDuLieu } from './constructionsDuLieu';
 import { batirAuLieu } from './developpement';
 import { ecrireAuLieu, estEnferme } from './etatsDesLieux';
@@ -37,9 +37,6 @@ import { gouvernementEnPlace } from './villes';
 import { designeLeLieu, ecrireLaCarte, placeById, type MapPlace } from './worldMap';
 
 type EnJeu = Jeu & Partial<CatalogueDeLaPartie>;
-
-/** Ce que l'ennemi en vue et des habitants agités ajoutent aux penchants d'une faction. Valeurs maison. */
-const BESOINS = { menace: { defense: 4 }, agitation: { humbles: 2, foi: 1 } } as const satisfies Record<string, ThemesPeses>;
 
 const sorteABatir = (s: EnJeu, id: string): SorteABatir | undefined => sortesABatir(catalogueDu(s)).find((x) => x.id === id);
 
@@ -99,10 +96,9 @@ export function lieuABatir(s: EnJeu, c: Compagnie | undefined): MapPlace | undef
  *  (`empechementDeBatir`) ; un siège qui l'enferme ; un chantier déjà ouvert ; son prix ; `null` : elle la bâtit. PUR. */
 export function refusDeFaireBatir(s: EnJeu, id: IdDeCompagnie, sorte: string): RaisonDuRefus | null {
   if (!laRegie(s)) return { motif: 'regleEteinte', regle: { id: 'regie-des-lieux' } };
-  if (s.battle) return { motif: 'tourApresLeCombat' };
-  if (s.tourDeCampagne?.rencontres.length) return { motif: 'tourRevele' };
-  const c = compagnieParId(s, id);
-  if (!c) return { motif: 'compagnieHorsDeLaPartie' };
+  const agit = compagnieQuiAgit(s, id);
+  if (agit.refus) return agit.refus;
+  const { c } = agit;
   const place = lieuABatir(s, c);
   if (!place) return { motif: 'lieuNonCommande', compagnie: dataLabel(c.label) };
   const voulue = sorteABatir(s, sorte);
@@ -164,8 +160,12 @@ export function deciderLesConstructions(get: Get, set: Set, menacee: (garde: Com
     if ('compagnie' in bourse && !compagnieParId(s, bourse.compagnie)?.pilotage) continue;
     const payeur = 'compagnie' in bourse ? bourse.compagnie : faction;
     if (servies.has(payeur)) continue;
-    const garde = gardeDuLieu(s, lieu);
-    const penchants = [entreeDe('factions', faction, catalogueDu(s))?.penchants, garde && menacee(garde, lieu) ? BESOINS.menace : undefined, agite(s, lieu) ? BESOINS.agitation : undefined]
+    const garde = gardeDuLieu(s, lieu), cat = catalogueDu(s);
+    const penchants = [
+      entreeDe('factions', faction, cat)?.penchants,
+      garde && menacee(garde, lieu) ? { defense: regle('batir-sous-la-menace-defense', cat) } : undefined,
+      agite(s, lieu) ? { humbles: regle('batir-sous-l-agitation-humbles', cat), foi: regle('batir-sous-l-agitation-foi', cat) } : undefined,
+    ]
       .reduce<ThemesPeses>((tous, x) => Object.entries(x ?? {}).reduce((n, [theme, poids]) => ({ ...n, [theme]: (n[theme as keyof ThemesPeses] ?? 0) + poids }), tous), {});
     const charges = chargesDeLaFaction(s, faction);
     const auPlus = 'faction' in bourse ? plafondDuTresor(s, faction) - charges : Infinity;

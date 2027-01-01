@@ -4,11 +4,11 @@
  * et au triple, chacune dans une case à son emprise (`empriseDeLaFigurine`), son buste, son libellé et son id, sur un
  * aplat sombre du kit ; une recherche filtre par libellé ou id.
  */
+import { attributDeRecherche, monterLaPage, pageDeGalerie } from './pageDeGalerie';
 import { sectionsDeLaGalerie, type PionDeLaGalerie, type SectionDeLaGalerie } from '../../src/hote/galerieDesPions';
-import { aDessiner, dessinerALApproche } from '../kit/aLApproche';
-import { cadre, esc, poserLesTextures } from '../kit/kit';
-import { champ } from '../kit/saisies';
-import { glose, rubrique, titre } from '../kit/textes';
+import { aDessiner } from '../kit/aLApproche';
+import { esc, poserLesTextures } from '../kit/kit';
+import { glose } from '../kit/textes';
 import { buste, DEGRADES_DES_FIGURINES, empriseDeLaFigurine, figurine } from './figures';
 import { ECHELLE_DES_FIGURINES } from './plateau';
 
@@ -22,27 +22,17 @@ const poses = (apparence: NonNullable<PionDeLaGalerie['apparence']>, camp: Secti
 };
 
 const carte = ({ id, libelle, apparence }: PionDeLaGalerie, camp: SectionDeLaGalerie['camp']) =>
-  `<figure class="pion-de-galerie" data-cherche="${esc(`${libelle} ${id}`.toLowerCase())}">${apparence
+  `<figure class="pion-de-galerie" ${attributDeRecherche(libelle, id)}>${apparence
     ? poses(apparence, camp)
     : glose({ texte: 'Aucun pion', variante: 'avertissement' })}<figcaption>${esc(libelle)}<code>${esc(id)}</code></figcaption></figure>`;
 
-/** La galerie des `sections` : chaque section dans son cadre, chaque groupe sous sa rubrique et son compte. */
+/** La galerie des `sections` et sa recherche. */
 export const galerie = (sections: readonly SectionDeLaGalerie[]): string =>
-  `${titre({ texte: 'Galerie des pions', ecran: true })}${champ('Chercher', 'data-recherche', { attente: 'libellé ou id' })}${DEGRADES_DES_FIGURINES}`
-  + sections.map((s) => cadre(s.groupes.map((g) => `${rubrique({ texte: esc(g.titre), note: String(g.pions.length) })}<div class="pions-de-galerie">${g.pions.map((p) => carte(p, s.camp)).join('')}</div>`).join(''),
-    { ruban: s.titre, classe: 'section-de-galerie', attrs: `data-section="${s.id}"` })).join('');
-
-/** Monte la galerie dans `racine`, et sa recherche. */
-export function monterLaGalerie(racine: HTMLElement, sections: readonly SectionDeLaGalerie[]): void {
-  racine.innerHTML = galerie(sections);
-  dessinerALApproche(racine);
-  racine.querySelector<HTMLInputElement>('[data-recherche]')!.addEventListener('input', (ev) => {
-    const cherche = (ev.target as HTMLInputElement).value.trim().toLowerCase();
-    racine.querySelectorAll<HTMLElement>('[data-cherche]').forEach((el) => { el.hidden = !el.dataset.cherche!.includes(cherche); });
-  });
-}
+  pageDeGalerie('Galerie des pions', DEGRADES_DES_FIGURINES, sections.map((s) => ({
+    id: s.id, titre: s.titre, groupes: s.groupes.map((g) => ({ titre: g.titre, cartes: g.pions.map((p) => carte(p, s.camp)) })),
+  })), 'pions-de-galerie');
 
 if (import.meta.main) {
   poserLesTextures();
-  monterLaGalerie(document.getElementById('galerie')!, sectionsDeLaGalerie());
+  monterLaPage(document.getElementById('galerie')!, galerie(sectionsDeLaGalerie()));
 }

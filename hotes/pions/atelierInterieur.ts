@@ -95,7 +95,7 @@ interface OptionsDInterieur {
   cadre: HTMLElement;
   repere: RepereTrace;
   catalogue: Parameters<FormulaireDuTrace['formulaireDeBatiment']>[1];
-  trace: Pick<OperationsDuTrace, 'interieurDuTrace' | 'memeDedans' | 'dansLeContour' | 'contourDuMeuble' | 'fixerEnFacade' | 'cloisonnerLesNiveaux' | 'meublerLesNiveauxVides' | 'rangerLesMeubles' | 'poseAdossee' | 'poseDuMeuble' | 'poserLeMeuble' | 'remplacerLesMeubles' | 'retirerLeMeuble' | 'TRAINS_DE_VIE'>;
+  trace: Pick<OperationsDuTrace, 'interieurDuTrace' | 'memeDedans' | 'dansLeContour' | 'contourDuMeuble' | 'fixerEnFacade' | 'cloisonnerLesNiveaux' | 'meublerLesNiveauxVides' | 'rangerLesMeubles' | 'poseAdossee' | 'poseDuMeuble' | 'poserLeMeuble' | 'remplacerLesMeubles' | 'retirerLeMeuble'>;
   formulaire: Pick<FormulaireDuTrace, 'formulaireDeBatiment' | 'ecritureDeBatiment'>;
   dessins: Parameters<typeof dessinerLesElements>[1];
   emprises(): Emprise[];
@@ -151,7 +151,7 @@ export function monterLInterieur(options: OptionsDInterieur) {
   aPoser.innerHTML = optionsDesDecors(catalogue);
 
   const trainDeVie = chercher<HTMLSelectElement>('[data-train-de-vie]');
-  trainDeVie.innerHTML = Object.entries(options.trace.TRAINS_DE_VIE).map(([id, { label }]) => `<option value="${esc(id)}">${esc(label)}</option>`).join('');
+  trainDeVie.innerHTML = catalogue['trains-de-vie.json'].map(({ id, label }) => `<option value="${esc(id)}">${esc(label)}</option>`).join('');
 
   const auReleve = (p: Point): AuReleve => ({ x: auMillieme(p.x * m + o.x), z: auMillieme(p.y * m + o.z) });
   const enCases = ({ x, y }: Point): Point => ({ x: (x - o.x) / m, y: (y - o.z) / m });
@@ -520,14 +520,14 @@ export function monterLInterieur(options: OptionsDInterieur) {
     options.ecrireLesDecors(b, options.trace.remplacerLesMeubles(options.secteur(b).decors, d.decor!.id, propAPoser(), repere, catalogue, chercher<HTMLInputElement>('[data-semblables]').checked ? undefined : d.id));
   }));
   chercher('[data-cloisonner]').addEventListener('click', () => options.tenter(() => {
-    const b = batiment(), suite = options.trace.cloisonnerLesNiveaux(options.emprises(), b, options.secteur(b), repere, catalogue, trainDeVie.value as keyof typeof options.trace.TRAINS_DE_VIE);
+    const b = batiment(), suite = options.trace.cloisonnerLesNiveaux(options.emprises(), b, options.secteur(b), repere, catalogue, trainDeVie.value as typeof catalogue['trains-de-vie.json'][number]['id']);
     if (!suite) throw new Error('Chaque niveau de cette maison a déjà ses pièces.');
     ouverte = undefined;
     ecrire(b, suite);
   }));
   chercher('[data-meubler]').addEventListener('click', () => options.tenter(() => {
     const b = batiment(), secteur = options.secteur(b), pris = new Set<string>();
-    const poses = options.trace.meublerLesNiveauxVides(options.emprises(), b, secteur, repere, catalogue, trainDeVie.value as keyof typeof options.trace.TRAINS_DE_VIE, (maison, prop) => {
+    const poses = options.trace.meublerLesNiveauxVides(options.emprises(), b, secteur, repere, catalogue, trainDeVie.value as typeof catalogue['trains-de-vie.json'][number]['id'], (maison, prop) => {
       const id = options.idDeDecorLibre(maison, prop, pris);
       pris.add(id);
       return id;

@@ -14,7 +14,9 @@ import { retirerLesUnites, isRation, unitesDeLObjet } from '../engine/items/inve
 import { entreeDeJalon, type SourceDuFait, type RaisonDuRefus } from '../engine/journal';
 import { estRationCrue } from '../engine/provisions';
 import { cloreLEtapeDeRepos } from '../engine/rest';
-import { forageYield } from '../engine/travelStages';
+import { forageYield, vivreDuFourrage } from '../engine/travelStages';
+import { testDeRegle } from '../engine/reglesChiffrees';
+import { dataLabel } from '../data/schemas/dataLabel';
 import { type Combatant, DIFFICULTE_PAR_DEFAUT } from '../engine/types';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Flow } from '../engine/flowCore';
@@ -134,7 +136,7 @@ export function tendreLesPieges(get: Get, set: Set, voyageurs: VoyageursDuTrajet
     if (!def?.fourrage) continue;
     const count = forageYield(r, fourrageDe(def), cat);
     if (!count) continue;
-    const flow: Flow = { kind: 'effet', effet: { type: 'ops', on: 'heros', heroId: r.actorId, label: def.label, ops: [{ op: 'giveTrapping', objet: { id: 'ration' }, count, provenance: 'nature' }] } };
+    const flow: Flow = { kind: 'effet', effet: { type: 'ops', on: 'heros', heroId: r.actorId, label: def.label, ops: [{ op: 'giveTrapping', objet: { id: vivreDuFourrage(cat) }, count, provenance: 'nature' }] } };
     set((s: Jeu) => avecLaMinuterie(s, { executeAt: aubeApresNuits(gameTime, 1, cat), flow }, voyageurs === 'groupe' ? compagnieDuGroupe : voyageurs.compagnie));
   }
 }
@@ -322,16 +324,20 @@ export function ouvrirLeCamp(get: Get, set: Set, voyageurs: VoyageursDuTrajet): 
 /** Le héros `id` a-t-il tenu un poste de la route à l'Étape `stage` ? DSLF 116 l.7 */
 const enDoubleJournee = ({ results, auCamp }: StageContext, id: string): boolean => results.slice(0, auCamp).some((r) => r.actorId === id);
 
-/** Le Test de Résistance de chacun des `heros` qui a tenu un poste de la route et prend une Activité au camp ; aucun sans. DSLF 116 l.7 */
+/** Le Test de qui tient un poste de la route et un poste du camp. DSLF 116 l.7 */
+const DOUBLE_JOURNEE = ['activites-de-voyage', 'double-journee'] as const;
+
+/** Le Test de chacun des `heros` qui a tenu un poste de la route et prend une Activité au camp ; aucun sans. DSLF 116 l.7 */
 function prixDuCamp(get: Get, voyageurs: VoyageursDuTrajet, heros: readonly string[], choix: readonly string[]): BuiltCascadeStep | undefined {
   const { catalogue: cat } = get();
   const stage = garanti(trajetDEtape(get(), voyageurs)?.stage, 'etapeCampPrix', 'Étape en cours');
+  const test = testDeRegle(...DOUBLE_JOURNEE, cat);
   const rangees = heros.flatMap((id, k) => {
     const actor = porteurParId(get(), id);
     return !actor || choix[k] === RENONCER || !enDoubleJournee(stage, id) ? []
-      : rangeeDuPorteur({ actor, ligne: { test: { skill: { id: 'resistance' }, contexte: 'etat' } } }, 'difficile', cat) ?? [];
+      : rangeeDuPorteur({ actor, ligne: { test: { skill: test.skill, contexte: 'etat' } } }, test.difficulty ?? DIFFICULTE_PAR_DEFAUT, cat) ?? [];
   });
-  return bandStep({ id: `camp-prix${suffixeDEtape(stage.index)}`, kind: 'etapeCampPrix', icon: 'repos/campement', label: t('step.campPrix'),
+  return bandStep({ id: `camp-prix${suffixeDEtape(stage.index)}`, kind: 'etapeCampPrix', icon: 'repos/campement', label: dataLabel(test.label),
     stake: stakeRef('voyage', 'etape-double-journee', undefined, cat), meta: metaDeLaSuite('camp', voyageurs, heros, choix) }, rangees);
 }
 
@@ -401,10 +407,11 @@ export const TABLES = {
     /** DSLF 116 l.7 */
     etapeCampPrix: (get, set, step) => {
       const { heros, choix, voyageurs } = suiteDuMeta(step);
+      const { echec } = testDeRegle(...DOUBLE_JOURNEE, get().catalogue);
       for (const part of step.participants ?? []) {
         const hero = porteurParId(get(), part.id);
         const def = activityById(activiteDuChoix(choix[heros.indexOf(part.id)]), get().catalogue);
-        const applique = hero && def && !part.result?.success ? applyOpsDeLActivite(get, set, hero, def, [{ op: 'condition', id: { id: 'extenue' }, value: 1 }], undefined) : [];
+        const applique = hero && def && !part.result?.success ? applyOpsDeLActivite(get, set, hero, def, echec ?? [], undefined) : [];
         for (const l of denouerLaRangee(part, applique)) get().ecrireAuJournal(l.entree, part.id);
       }
       set(touchActors(get()));

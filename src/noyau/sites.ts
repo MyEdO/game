@@ -14,7 +14,7 @@ import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { rangeeDeSite, type RangeeDeSite } from '../data/schemas/catalogue/sites';
 import type { Id } from '../data/schemas/grammaire/ref';
 import { refLabel } from '../data/schemas/catalogue/libelles';
-import { activityById, specsAuTest, travelActivitySpec, travelActivitySpecs, type ActivityDef, type TravelActivitySpec } from '../engine/activities';
+import { activityById, specsAuTest, travelActivitySpecs, type ActivityDef, type TravelActivitySpec } from '../engine/activities';
 import { cibleAtteinte, seTenteAuSite } from '../engine/postesDEtape';
 import { bourseBrass } from '../engine/bourse';
 import { croissanceDuLieu } from '../engine/croissances';
@@ -36,7 +36,7 @@ import { cibleDe, estJete, type EchecSansJet, type JetPose } from '../engine/tes
 import { DIFFICULTE_PAR_DEFAUT, type Combatant, type GriefDeLObjet, type ItemInstance } from '../engine/types';
 import { dire, t } from '../i18n';
 import { garanti } from '../lib/garanti';
-import { appliquerIssueActivite, voiesDeLActivite } from './activityIssue';
+import { activiteDeLEtape, appliquerIssueActivite, voiesDeLActivite } from './activityIssue';
 import { runCascadeImmediate, type TableStepDef } from './cascade';
 import { testDExposition } from './corruptionFlow';
 import { tenuParUnHumain } from './sieges';
@@ -178,11 +178,11 @@ function modificateurDeLaBataille(s: Pick<Jeu, 'reglageDuTour' | 'faitsDuTour'>,
 }
 
 /** Ce que la compagnie `compagnie` ajoute au dé de la table de sites `table` qu'elle ouvre au lieu `lieu` : ses membres debout
- *  (op passive `decalageDeSite`), et chaque modificateur de la table dont la Condition est vraie d'elle, à ce lieu ou par l'une
+ *  (op passive `decalageDuDe`), et chaque modificateur de la table dont la Condition est vraie d'elle, à ce lieu ou par l'une
  *  des routes qui y mènent, régions du lieu comprises (`hasItem.duTrajet`), une fois. PUR. Salzenmund 65 l.44 ; Lustria 84 l.11 ; MyEdO/game#6500 */
 function decalageDuDeDeSite(s: Jeu & CatalogueDeLaPartie, compagnie: IdDeCompagnie, table: EntreeDuDataset<'tablesDeSites'>, lieu: MapPlace | undefined): number {
   const cat = s.catalogue;
-  const desMembres = membresDebout(s, compagnie).flatMap((h) => opsDuPorteur(h, 'decalageDeSite', cat)).reduce((n, o) => n + o.mod, 0);
+  const desMembres = membresDebout(s, compagnie).flatMap((h) => opsDuPorteur(h, 'decalageDuDe', cat)).reduce((n, o) => (o.table === 'site' ? n + o.mod : n), 0);
   if (!table.modificateurs) return desMembres;
   const ctx = conditionCtxDe(s, compagnie), monde = garanti(ctx.monde, compagnie, 'monde de la compagnie au site');
   const parRoute = lieu && s.worldMap ? routesDuLieu(s.worldMap, lieu.id).map((r) => {
@@ -652,7 +652,7 @@ function parResistance(s: Jeu & Partial<CatalogueDeLaPartie>, compagnie: IdDeCom
   const cat = catalogueDu(s);
   const exposition = expositionDe(def);
   const { test } = testDExposition((exposition?.op === 'corruptionExposure' && exposition.nature) || 'physique', undefined, cat);
-  return membresDebout(s, compagnie).filter((hero) => seTenteAuSite(def, cibleAtteinte(hero, def, cat)))
+  return membresDebout(s, compagnie).filter((hero) => seTenteAuSite(def, cibleAtteinte(hero, def, cat), cat))
     .map((hero) => ({ hero, test, valeur: testValue(hero, test, undefined, cat) })).sort((a, b) => b.valeur - a.valeur);
 }
 
@@ -695,7 +695,7 @@ function tenterAuSite(get: Get, set: Set, compagnie: IdDeCompagnie, defs: readon
   if (envoye) return tenuParUnHumain(get(), envoye.hero.id) ? demanderQuiRamasse(get, set, compagnie, risquee, etat, false) : tenterLaFouille(get, set, envoye.hero, risquee, etat);
   const tentatives = defs.flatMap((def) => membresDebout(get(), compagnie).flatMap((hero) => {
     const cible = cibleAtteinte(hero, def, catalogue);
-    return seTenteAuSite(def, cible) ? [{ hero, def, cible }] : [];
+    return seTenteAuSite(def, cible, catalogue) ? [{ hero, def, cible }] : [];
   }));
   const meilleure = maxBy(tentatives, ({ cible }) => cible)?.item;
   if (meilleure) tenterLaFouille(get, set, meilleure.hero, meilleure.def, etat);
@@ -938,10 +938,9 @@ export const TABLES = {
     },
     /** Lustria 84 l.44-51 */
     [ETAPE_DE_FOUILLE]: entrepris((get, set, step, hero) => {
-      if (!step.result || !hero) return;
-      const def = typeof step.meta?.activityId === 'string' ? activityById(step.meta.activityId, get().catalogue) : undefined;
-      const spec = def ? travelActivitySpec(hero, def, { teste: step.teste }, get().catalogue) : null;
-      if (!def || !spec) return;
+      const activite = activiteDeLEtape(get(), step, hero);
+      if (!step.result || !hero || !activite) return;
+      const { def, spec } = activite;
       return resoudreLaFouille(get, set, hero, def, spec, step.result, step.meta?.visite);
     }),
     /** Qui joue l'Activité que la question désigne, ou la fouille close sans elle, et le jour suivant de la visite. MyEdO/game#7875 */

@@ -6,6 +6,15 @@
     "n": 1,
     "sides": 10
   },
+  "caracteristiques": [
+    "capacite-de-combat",
+    "capacite-de-tir",
+    "agilite",
+    "dexterite",
+    "intelligence"
+  ],
+  "malusParEchec": -10,
+  "echecsComptes": 3,
   "entries": [
     {
       "id": "bravoure-marienburgher",

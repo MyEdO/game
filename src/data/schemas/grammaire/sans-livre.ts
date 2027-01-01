@@ -35,6 +35,12 @@ export const SANS_LIVRE_DEFINITIF: Readonly<Record<string, string>> = {
     'configuration d’AUTHORING (#1716) — les DÉFAUTS d’une scène NEUVE (`emptyScene`, `noyau/monde/scene.ts`) : échelle de case, ambiance, éclairage, sol de départ, matières de relief, toiture, façade de départ, et les libellés d’un lieu neuf (`noyau/worldMapEdit.ts`) d’une carte du monde neuve (`noyau/worldMap.ts`) et d’un statbloc personnalisé d’une fiche sans nom (`data/valeursNeuves.ts`). Aucun folio n’imprime le défaut d’un éditeur de scène. Le document EST son entrée (famille `config`) et EXIGE `maison` à sa racine (`exiges` de `schemas/defs/scene/semences-de-scene.ts`) : ce qu’une scène neuve reçoit est un arbitrage, et il se dit là',
   'defauts-de-compilation':
     'configuration d’AUTHORING (#1716) — les DÉFAUTS du COMPILATEUR de scène (`noyau/mapSpec.ts`) : sol du chemin de ronde et masse d’une `cells` d’enceinte, tuile de pont d’une scène de bord. Aucun folio n’imprime ce qu’un compilateur de carte pose à la place d’un auteur muet. Le document EST son entrée (famille `config`) et EXIGE `maison` à sa racine (`exiges` de `schemas/defs/scene/defauts-de-compilation.ts`), même régime que `semences-de-scene`',
+  'groupes-de-place':
+    'configuration d’AUTHORING — les décors que le tracé d’une ville pose ensemble sur une place (MyEdO/game#7949) ; aucun folio n’imprime ce qui meuble une place',
+  'metiers-de-maison':
+    'configuration d’AUTHORING — ce que le nom d’une maison ordinaire met à son enseigne, devant sa porte et dans son atelier (MyEdO/game#8127) ; aucun folio ne meuble les maisons d’une ville',
+  'trains-de-vie':
+    'configuration d’AUTHORING — la découpe et les meubles d’une maison que personne n’a décrite (MyEdO/game#8127) ; aucun folio ne l’imprime',
   'donnees.manifest': 'manifeste d’outillage — rubriques de la carte des données, décrit le dépôt',
   'primitives.manifest': 'manifeste d’outillage — primitives partagées, décrit le dépôt',
   'raw.manifest': 'manifeste d’outillage — dette/blocage par id de topic ou de fiche RAW, décrit le dépôt',

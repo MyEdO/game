@@ -3,7 +3,7 @@
  * envoie en ville ou sur les routes commettre leurs méfaits, en compagnies de l'IA (`Compagnie.pilotage.equipe`) : qui en
  * doit une, qui en a de trop, l'aller et le retour de ses hommes, et la part de son chef. DSLF 059 ; DSLF 099 ; DSLF 100
  */
-import { entreeDe } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, regle } from '../data/schemas/catalogue/catalogue';
 import { dataLabel } from '../data/schemas/dataLabel';
 import type { Id } from '../data/schemas/grammaire/ref';
 import { cleDuNoeud, type RefDeLieu } from '../data/schemas/grammaire/lieu';
@@ -26,9 +26,6 @@ import { manquants } from './personnel';
 /** L'équipe qu'envoie une sorte de repaire : le poste où elle prend ses hommes, et le profil, le nom et la faction de sa
  *  compagnie ; `enVille` : elle ne quitte pas la ville de son repaire. */
 export interface EquipeDeRepaire { poste: string; profil: IdDeProfil; label: string; faction: Id<'faction'>; enVille?: true }
-
-/** La part de sa bourse qu'une équipe remet à son chef à chaque tour, valeur maison. */
-const PART_DU_CHEF = 1 / 2;
 
 /** L'équipe que chaque repaire tenu par un héros envoie à ce tour : une de plus tant qu'il en a moins que de niveaux et qu'il
  *  garde au moins autant d'hommes qu'il en donne. PUR. Valeurs maison */
@@ -72,13 +69,14 @@ export function rentrerAuRepaire(get: Get, set: Set, c: Compagnie): number {
   return compte;
 }
 
-/** Chaque équipe remet à son chef vivant sa part des bourses de ses membres (`PART_DU_CHEF`), hors de qui tient la sienne (`tientSaBourse`), dite au journal. */
+/** Chaque équipe remet à son chef vivant sa part des bourses de ses membres (`equipe-part-du-chef-pct`), hors de qui tient la sienne (`tientSaBourse`), dite au journal. */
 export function remettreLesParts(get: Get, set: Set): void {
   for (const { ref, heroId } of biensTenus(get())) {
     const chef = placeDuHeros(get(), heroId)?.heros;
     if (!chef || chef.dead) continue;
+    const pct = regle('equipe-part-du-chef-pct', get().catalogue);
     const debits = Object.fromEntries(equipesDe(get(), ref).flatMap(({ id }) => effectifDeLaCompagnie(get(), id)).flatMap((h) => {
-      const part = Math.floor(toBrass(bourseOf(h)) * PART_DU_CHEF);
+      const part = Math.floor(toBrass(bourseOf(h)) * pct / 100);
       return part > 0 && !h.dead && !tientSaBourse(get(), h) ? [[h.id, fromBrass(part)] as const] : [];
     }));
     const total = Object.values(debits).reduce((n, m) => n + toBrass(m), 0);

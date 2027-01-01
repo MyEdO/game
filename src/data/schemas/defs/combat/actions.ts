@@ -6,7 +6,8 @@ import { blocageDeLivraison } from '../../grammaire/valeurs/enums';
 import { foyerDeRegleSchema } from '../../grammaire/valeurs/enjeu';
 import { modeDeToucheSchema } from '../../grammaire/valeurs/combat';
 import { ref } from '../../grammaire/ref';
-import { etatAuChoixSchema } from '../../grammaire/etatAuChoix';
+import { flowSchema } from '../../grammaire/mecanique/opsRecursives';
+import { noeudTest } from '../../grammaire/mecanique/tests';
 import { champsDeMarqueFacultative, META_DE_LA_MARQUE } from '../../grammaire/marque';
 
 export const file = 'actions.json';
@@ -127,8 +128,9 @@ const champs = {
   coutDuCavalier: coutActionSchema.optional(),
   /** Ce que l'acte coûte à la réserve d'Avantage du camp. AA 84 l.31-37 */
   coutEnAvantage: z.number().int().min(1).optional(),
-  /** Les États que l'acte gagné laisse infliger, un au choix, chacun avec l'un de ses `objets` en main. AA 84 l.34 */
-  etatsAuChoix: z.array(etatAuChoixSchema).min(1).optional(),
+  /** Le Test opposé d'un coup payé à la réserve : l'adversaire le jette, contre l'auteur (`opposed`) ; `reussite`, ce que
+   *  l'adversaire gagne à l'emporter, `echec`, ce que gagne l'auteur. AA 84 l.33-34 */
+  coup: noeudTest(flowSchema, { difficulteRequise: true }).optional(),
   /** FOYER de la règle : l'entrée Codex qui la porte (jamais une phrase recomposée). */
   rule: foyerDeRegleSchema.optional(),
 
@@ -189,7 +191,7 @@ const doc = document(
     coutAction: { label: 'Coût en Action', hint: 'Ce que l’acte consomme dans l’économie du Tour (Action/Mouvement/gratuit/aucun)' },
     coutDuCavalier: { label: 'Coût du cavalier', hint: 'Ce que l’acte consomme quand l’acteur est monté ; vide : le même coût' },
     coutEnAvantage: { label: 'Coût en Avantage', hint: 'Ce que l’acte prend à la réserve d’Avantage du camp' },
-    etatsAuChoix: { label: 'États au choix', hint: 'Ce que l’acte gagné peut infliger, un seul, avec un de ses objets porté ; sans objet nommé, toujours' },
+    coup: { label: 'Coup payé', hint: 'Test opposé que l’adversaire jette contre l’auteur : réussi, ce qu’il gagne ; raté, ce que l’auteur lui inflige ou gagne' },
     rule: { label: 'Règle associée', hint: 'Entrée Codex qui porte la règle' },
     autrement: { label: 'Autre Test', hint: 'L’action joue le second Test qui retire l’État, au lieu du premier' },
     blocked: { label: 'Dette bloquante', hint: 'Action déclarée sans verbe qui la joue' },
@@ -217,6 +219,9 @@ const doc = document(
     }
     if ((a.run === 'basculerLeModeDeTouche') !== !!a.modeDeTouche) {
       ctx.addIssue({ code: 'custom', message: `${a.id} : la bascule de mode de touche et le champ modeDeTouche vont ensemble (run basculerLeModeDeTouche ⇔ modeDeTouche)` });
+    }
+    if ((a.run === 'tenterUnCoup') !== !!a.coup || (a.coup && (!a.coup.test.opposed || a.coutEnAvantage === undefined))) {
+      ctx.addIssue({ code: 'custom', message: `${a.id} : un coup payé porte son prix (coutEnAvantage) et son Test opposé (coup.test.opposed), et lui seul (run tenterUnCoup ⇔ coup)` });
     }
     if (a.run && a.blocked) {
       ctx.addIssue({ code: 'custom', message: `${a.id} : dette déclarée alors que l’action se joue (run)` });

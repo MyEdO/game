@@ -11,7 +11,7 @@ import {
 } from '../psychology';
 import { cibleDeRef, ciblePsy, enversDeLaCible, estCibleType, identiteDeCiblage } from '../psych/ciblage';
 import { psychologieOfferte } from '../psych/registry';
-import { aUneHorloge, durationFromCtx, durationFromOp, dureeDeclaree, formuleDuCtx, poserUnPorteur, sansDuree } from './contexte';
+import { aUneHorloge, durationFromCtx, durationFromOp, dureeDeclaree, formuleDuCtx, poserUnPorteur, sansDuree, poserLEffet } from './contexte';
 import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
 import { acheverUnePenitence, annoncerLEtatPsychologique, effetsAPenitence, removeActiveEffects } from '../conditions';
 import { estOpAChoix, resoudreLeChoixDOp } from '../opAChoix';
@@ -111,8 +111,7 @@ export const OPS_DE_L_ESPRIT = {
     const pose = remplacerParLeTraitPsy(target, acquis, cible, source);
     const duree = o.durationRounds != null || aUneHorloge(o) ? durationFromOp(o, ctx, sujets) : undefined;
     if (duree) {
-      target.activeEffects = target.activeEffects ?? [];
-      target.activeEffects.push({ label: nomDeSource(ctx), bonus: 0, duration: duree, grantedPsychTrait: pose });
+      poserLEffet(target, ctx, duree, { grantedPsychTrait: pose });
     }
     const { remplacant: _remplacant, ...octroi } = sansDuree(o);
     appliquer({ ...octroi, psychType: { id: acquis.type } }, duree, undefined, enversDeLaCible(cible, ctx.nomDIndividu).envers);
@@ -166,9 +165,8 @@ export const OPS_DE_L_ESPRIT = {
   corruptionExposure: (o, { target, ctx, cat, sortie, emettre, sur, appliquer }) => {
     // VDM 33 l.39
     if (o.easeSteps != null) {
-      target.activeEffects = target.activeEffects ?? [];
       const duree = durationFromCtx(ctx);
-      target.activeEffects.push({ label: nomDeSource(ctx), bonus: 0, duration: duree, corruptionEase: o.easeSteps });
+      poserLEffet(target, ctx, duree, { corruptionEase: o.easeSteps });
       appliquer({ op: 'corruptionExposure', easeSteps: o.easeSteps }, duree);
       return;
     }
@@ -178,7 +176,7 @@ export const OPS_DE_L_ESPRIT = {
       return;
     }
     if (o.parade) {
-      (target.activeEffects ??= []).push({ label: nomDeSource(ctx), bonus: 0, duration: durationFromCtx(ctx), corruptionParade: structuredClone(o.parade) });
+      poserLEffet(target, ctx, durationFromCtx(ctx), { corruptionParade: structuredClone(o.parade) });
       appliquer(o, durationFromCtx(ctx));
       return;
     }
@@ -212,8 +210,7 @@ export const OPS_DE_L_ESPRIT = {
       return;
     }
     const duree = durationFromOp(o, ctx, sujets);
-    target.activeEffects = target.activeEffects ?? [];
-    target.activeEffects.push({ label: nomDeSource(ctx), bonus: 0, duration: duree, deityBan: dieu });
+    poserLEffet(target, ctx, duree, { deityBan: dieu });
     appliquer(sansDuree(o), duree);
   },
   gardeDesCommandements: (o, { target, ctx, cat, ref, sortie, appliquer }) => {
@@ -228,8 +225,7 @@ export const OPS_DE_L_ESPRIT = {
   },
   prayerForAction: (o, { target, ctx, sujets, appliquer }) => {
     const duree = durationFromOp(o, ctx, sujets);
-    target.activeEffects = target.activeEffects ?? [];
-    target.activeEffects.push({ label: nomDeSource(ctx), bonus: 0, duration: duree, prayerForAction: true });
+    poserLEffet(target, ctx, duree, { prayerForAction: true });
     appliquer(sansDuree(o), duree);
   },
   echecDExposition: (o, { target, ctx, cat, perdre, sortie, lecteurDe }, rang) => {
@@ -239,17 +235,12 @@ export const OPS_DE_L_ESPRIT = {
     }
     const declares = desDeclaresDe(o, target, ctx);
     const jet = declares.length ? lecteurDe(rang, declares)('degats') : null;
-    sortie.push(...applyExposureFailure(target, exposureFailureRank(target, o.volet), jet, o.volet, garanti(ctx.now, o.op, 'heure de jeu'), cat, perdre, 0, ctx.martyrDe?.(target)).log);
+    sortie.push(...applyExposureFailure(target, exposureFailureRank(target, o.volet, cat), jet, o.volet, garanti(ctx.now, o.op, 'heure de jeu'), cat, perdre, 0, ctx.martyrDe?.(target)).log);
   },
   suppressPsych: (o, { target, ctx, cat, appliquer, emettre, sur }) => {
     const duree = durationFromCtx(ctx);
     const actives = (target.psychState ?? []).filter((p) => isPsychAfflictionActive(p, cat));
-    target.activeEffects = target.activeEffects ?? [];
-    target.activeEffects.push({
-      label: nomDeSource(ctx), bonus: 0,
-      duration: duree,
-      suppressedPsych: suppressPsychTraits(target),
-    });
+    poserLEffet(target, ctx, duree, { suppressedPsych: suppressPsychTraits(target) });
     appliquer(o, duree);
     for (const p of actives) emettre(target, { genre: 'psychologie', ...sur(target), id: p.type, valeur: -1 });
   },
@@ -300,9 +291,7 @@ export const OPS_DE_L_ESPRIT = {
     const associees = deitySkills(ctx.divinite ?? priestCult(target, cat), cat); // `opSansObjet` : au moins une
     const frappees = o.pick === 'all' ? associees : [associees[associees.length > 1 ? lecteurDe(rang, desDeclaresDe(o, target, ctx))('competence') - 1 : 0]];
     const duree = durationFromOp(o, ctx, sujets);
-    target.activeEffects = target.activeEffects ?? [];
-    target.activeEffects.push({
-      label: nomDeSource(ctx), bonus: 0, duration: duree,
+    poserLEffet(target, ctx, duree, {
       ...(o.unite === 'dr'
         ? { drBonus: frappees.map((id) => ({ skill: { id }, bonus: o.mod })) }
         : { passive: frappees.map((id) => ({ op: 'skillMod' as const, skill: { id }, mod: o.mod })) }),
@@ -311,16 +300,10 @@ export const OPS_DE_L_ESPRIT = {
   },
   // CRB 070 l.203
   fortuneCorruptrice: (o, { target, ctx, appliquer }) => {
-    target.activeEffects = target.activeEffects ?? [];
-    target.activeEffects.push({ label: nomDeSource(ctx), bonus: 0, duration: { scale: 'permanent' }, fortuneCorruptrice: true });
+    poserLEffet(target, ctx, { scale: 'permanent' }, { fortuneCorruptrice: true });
     appliquer(o);
   },
   ignoreAnimosity: (o, { target, ctx }) => {
-    target.activeEffects = target.activeEffects ?? [];
-    target.activeEffects.push({
-      label: nomDeSource(ctx), bonus: 0,
-      duration: durationFromCtx(ctx),
-      ignoreAnimosity: o.psychTypes ?? true,
-    });
+    poserLEffet(target, ctx, durationFromCtx(ctx), { ignoreAnimosity: o.psychTypes ?? true });
   },
 } satisfies Partial<JoueursDOps>;

@@ -180,7 +180,7 @@ describe('Azyr, le Domaine des Cieux', () => {
 
   it('Mistral : les Dégâts au premier Round seulement, un Test d’Exposition à chacun, et il se dirige ailleurs (VDM 45 l.165-167)', () => {
     const c = lancer(auCombat(E('c', 3), E('d', 9)), 'mistral-de-la-stratosphere', { en: { x: 3, y: 4 }, de: RATE });
-    const lu = (id: string) => [perdues(c, id), echecsDExpositionPoses(c.qui(id), 'froid').length];
+    const lu = (id: string) => [perdues(c, id), echecsDExpositionPoses(c.qui(id), 'froid', CAT).length];
     expect([lu('c'), lu('d')]).toEqual([[9, 3], [0, 0]]);
     passerLeRound(c, RATE);
     expect([lu('c')[0] < 18, lu('c')[1] > 3]).toEqual([true, true]);

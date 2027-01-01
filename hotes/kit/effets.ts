@@ -24,6 +24,7 @@ import {
   hachures,
   hasard,
   LUMIERE,
+  giclee,
   melange,
   pinceau,
   placeDeLEclat,
@@ -338,10 +339,7 @@ export const VISUELS = {
           flamme(ctx, bx, by - v * 12 * k, l.t * k * taille, l.t * k * 0.32 * taille, ondule, couleur);
         }
         etoile(ctx, x, y - 10 * k, 20 * k * (1 - fenetre(ms, 0, 130)), branches, couleur, graine);
-        for (const b of braises) {
-          const [px, py] = placeDeLEclat(b, x, y - 20 * k, ms / 1000, -20);
-          tache(ctx, px, py, b.t * k * (1 - fenetre(ms, 300, 950)), b.b, melange(couleur, LUMIERE, 0.5), ENCRE);
-        }
+        giclee(ctx, braises, [x, y - 20 * k], ms / 1000, -20, k * (1 - fenetre(ms, 300, 950)), melange(couleur, LUMIERE, 0.5), ENCRE);
       },
     };
   },
@@ -441,10 +439,7 @@ export const VISUELS = {
         const pts = Array.from({ length: 6 }, (_, i): Point => [a[0] + (b[0] - a[0]) * (i / 5), a[1] + (b[1] - a[1]) * (i / 5) + Math.sin((i / 5) * Math.PI) * 4 * k * sens]);
         pinceau(ctx, pts, 8 * k * vie, ENCRE);
         pinceau(ctx, pts, 5 * k * vie, eclair > 0 ? LUMIERE : melange(SANG, SANG, 0, vie));
-        for (const g of gouttes) {
-          const [px, py] = placeDeLEclat(g, x, y, ms / 1000, 380);
-          tache(ctx, px, py, g.t * k * vie, g.b, melange(SANG, '#3a0802', 0.35));
-        }
+        giclee(ctx, gouttes, [x, y], ms / 1000, 380, k * vie, melange(SANG, '#3a0802', 0.35));
       },
     };
   },
@@ -509,10 +504,7 @@ export const VISUELS = {
           }
           tache(ctx, x, y, (9 * k + bord) * ecrasee, rond, fond, '', graine, 0.7);
         }
-        for (const e of eclats) {
-          const [px, py] = placeDeLEclat(e, x, y, ms / 1000, 420);
-          tache(ctx, px, py, e.t * k * (1 - fenetre(ms, 300, 560)), e.b, melange(TERRE, ENCRE, 0.4), ENCRE);
-        }
+        giclee(ctx, eclats, [x, y], ms / 1000, 420, k * (1 - fenetre(ms, 300, 560)), melange(TERRE, ENCRE, 0.4), ENCRE);
         if (ms < 70) etoile(ctx, x, y, 26 * k, [1, 0.7, 1, 0.8, 1, 0.7, 1], LUMIERE, graine);
       },
     };
@@ -1052,10 +1044,7 @@ export const VISUELS = {
           }
         }
         if (ms >= CLAQUE) {
-          for (const g of gouttes) {
-            const [px, py] = placeDeLEclat(g, x, y, (ms - CLAQUE) / 1000, 420);
-            tache(ctx, px, py, g.t * k * vie, g.b, melange(SANG, couleur, 0.25), ENCRE);
-          }
+          giclee(ctx, gouttes, [x, y], (ms - CLAQUE) / 1000, 420, k * vie, melange(SANG, couleur, 0.25), ENCRE);
           if (ms < CLAQUE + 70) etoile(ctx, x, y, 24 * k, [1, 0.6, 1, 0.7, 1, 0.6], LUMIERE, graine);
         }
       },
@@ -1093,10 +1082,7 @@ export const VISUELS = {
           for (const d of [-9, 9]) pinceau(ctx, arc(Math.max(queue, tete - 0.25), tete - 0.03).map(([px, py]): Point => [px, py + d * k]), 1.8 * k * vie, melange(ENCRE, ENCRE, 0, 0.6 * vie), true);
         }
         if (ms >= 150) {
-          for (const e of ecailles) {
-            const [px, py] = placeDeLEclat(e, x, y, (ms - 150) / 1000, 380);
-            tache(ctx, px, py, e.t * k * vie, e.b, melange(couleur, ENCRE, 0.3), ENCRE);
-          }
+          giclee(ctx, ecailles, [x, y], (ms - 150) / 1000, 380, k * vie, melange(couleur, ENCRE, 0.3), ENCRE);
         }
         if (ms > 130 && ms < 210) etoile(ctx, x, y, 22 * k, [1, 0.6, 1, 0.75, 1, 0.6], LUMIERE, graine);
       },
@@ -1142,10 +1128,7 @@ export const VISUELS = {
             pinceau(ctx, [de, a], e.t * k * (1 - v) + 1.4, ENCRE, true);
             pinceau(ctx, [de, a], e.t * k * (1 - v), LUMIERE, true);
           }
-          for (const e of eclats) {
-            const [px, py] = placeDeLEclat(e, x, y, (ms - PERCE) / 1000, 400);
-            tache(ctx, px, py, e.t * k * vie, e.b, melange(SANG, ENCRE, 0.2), ENCRE);
-          }
+          giclee(ctx, eclats, [x, y], (ms - PERCE) / 1000, 400, k * vie, melange(SANG, ENCRE, 0.2), ENCRE);
           if (ms < PERCE + 90) etoile(ctx, x, y, 28 * k, [1, 0.55, 1.2, 0.6, 1, 0.55, 1.2], LUMIERE, axe);
         }
       },
@@ -1175,10 +1158,7 @@ export const VISUELS = {
         pinceau(ctx, pts.slice(3), 4 * k * vie, melange(couleur, LUMIERE, 0.45, vie), true);
         for (const p of pts.slice(2, -2).filter((_, i) => i % 2 === 0)) tache(ctx, p[0], p[1] + 3 * k, 1.8 * k * vie, [1, 1, 1, 1, 1], melange(IVOIRE, couleur, 0.4, vie), ENCRE);
         if (ms >= CLAQUE) {
-          for (const g of gouttes) {
-            const [px, py] = placeDeLEclat(g, x, y, (ms - CLAQUE) / 1000, 400);
-            tache(ctx, px, py, g.t * k * vie, g.b, melange(couleur, SANG, 0.5), ENCRE);
-          }
+          giclee(ctx, gouttes, [x, y], (ms - CLAQUE) / 1000, 400, k * vie, melange(couleur, SANG, 0.5), ENCRE);
           const v = fenetre(ms, CLAQUE, CLAQUE + 220);
           if (v < 1) anneau(ctx, x, y, (8 + sortie(v) * 24) * k, 0.8, [[2.4 * k * (1 - v) + 0.6, melange(ENCRE, ENCRE, 0, 1 - v)]]);
           if (ms < CLAQUE + 80) etoile(ctx, x, y, 22 * k, [1, 0.6, 1, 0.7, 1, 0.6], LUMIERE, graine);
@@ -1211,10 +1191,7 @@ export const VISUELS = {
           tache(ctx, bx, by, 7 * k * Math.min(1, u * 2), [1, 1.15, 0.9, 1.1, 0.95, 1.05], melange(couleur, '#5a0c1a', 0.15), ENCRE, 0, 0.8);
         }
         if (ms >= CLAQUE) {
-          for (const b of baves) {
-            const [px, py] = placeDeLEclat(b, x, y, (ms - CLAQUE) / 1000, 300);
-            tache(ctx, px, py, b.t * k * vie, b.b, melange('#e8f0d0', couleur, 0.2, 0.9 * vie), melange(ENCRE, ENCRE, 0, 0.6 * vie));
-          }
+          giclee(ctx, baves, [x, y], (ms - CLAQUE) / 1000, 300, k * vie, melange('#e8f0d0', couleur, 0.2, 0.9 * vie), melange(ENCRE, ENCRE, 0, 0.6 * vie));
           tache(ctx, x, y + 4 * k, 12 * k * vie * (1 - 0.4 * fenetre(ms, CLAQUE, 640)), [1, 1.2, 0.8, 1.1, 0.9, 1.15, 0.85], melange('#e8f0d0', couleur, 0.25, 0.55 * vie), melange(ENCRE, ENCRE, 0, 0.5 * vie), graine, 0.7);
           if (ms < CLAQUE + 70) etoile(ctx, x, y, 20 * k, [1, 0.6, 1, 0.7, 1, 0.6], LUMIERE, graine);
         }

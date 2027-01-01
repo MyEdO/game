@@ -10,7 +10,6 @@ import {
   couper,
   COUPES_ESSAYEES,
   decouper,
-  DECOUPES,
   decrire,
   entre,
   geneDe,
@@ -41,7 +40,7 @@ import { reperesDuReleve } from '../monde/reperesDuReleve';
 import type { Emprise } from '../monde/scene';
 import { contourAuNiveau } from '../monde/volume/partsDesCases';
 import { interieurDuTrace, type InterieurDuTrace, type SecteurDuTrace } from './interieurDuTrace';
-import type { TrainDeVieId } from '../monde/batiment/trainsDeVie';
+import { trainDeVie, type TrainDeVie } from '../monde/batiment/trainsDeVie';
 
 /** L'aire (m²) d'une pièce que des marches traversent, et la place (m) d'un pas devant elles. */
 const AIRE_A_MARCHES_M2 = 8, DEVANT_DES_MARCHES_M = 0.6;
@@ -51,7 +50,7 @@ const ECARTS_M = [-1.1, -0.9, -0.7, -0.5, -0.35, -0.2, 0.15, 0.3, 0.45, 0.6, 0.8
 
 /** Les pièces, les limites et les passages qui découpent les niveaux sans pièce du bâtiment `b` au train de vie `train`, ses volées calculées fixées ; aucun n'ajoute de signalement au dedans. */
 export function cloisonnerLesNiveaux(
-  emprises: readonly Emprise[], b: Batiment, secteur: SecteurDuTrace, rep: RepereTrace, cat: Catalogue, train: TrainDeVieId,
+  emprises: readonly Emprise[], b: Batiment, secteur: SecteurDuTrace, rep: RepereTrace, cat: Catalogue, train: TrainDeVie['id'],
 ): Batiment | undefined {
   const siennes = emprises.filter((e) => b.emprises.includes(e.id)), lu = interieurDuTrace(emprises, b, secteur, rep, cat);
   /** La pièce unique d'une maison d'un seul niveau que rien ne décrit encore. */
@@ -69,7 +68,7 @@ export function cloisonnerLesNiveaux(
   return sansGene(seule) ? seule : cloisonner(sansGene);
 
   function cloisonner(convient = (_: Batiment) => true): Batiment {
-    const lire = (suite: Batiment) => interieurDuTrace(siennes, suite, secteur, rep, cat), decoupe = DECOUPES[train], { aire: visee, relevees } = decoupe;
+    const lire = (suite: Batiment) => interieurDuTrace(siennes, suite, secteur, rep, cat), { decoupe } = trainDeVie(train, cat), { aire: visee, relevees } = decoupe;
     const pris = new Set([...b.locaux ?? [], ...b.pieces ?? [], ...avant.batiment!.passages ?? []].map((p) => p.id));
     const libre = (prefixe: string) => { let n = 1; while (pris.has(`${prefixe}-${n}`)) n++; pris.add(`${prefixe}-${n}`); return `${prefixe}-${n}`; };
     const provisoires = new Map(vides.map((c): [PlancherDuPlan, Piece] => [c, { id: libre('piece'), label: c.niveau ? 'Étage' : 'Salle', niveau: c.niveau, contour: auReleve(c.contour) }]));

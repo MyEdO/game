@@ -40,7 +40,6 @@ import { charKeySchema, sizeCategorySchema } from '../valeurs/profil';
 import { motCleDAttaqueSchema } from '../valeurs/durees';
 import {
   formulaSchema,
-  formuleNommee,
   formuleLieeOuRelueSchema,
   formuleLieeSchema,
   formuleSansActeurSchema,
@@ -52,7 +51,6 @@ import { proseNommee } from '../prose';
 import { graviteSchema, issueDuDelitSchema } from '../justice';
 import { hauteurDeChuteSchema } from '../hauteurDeChute';
 import { issueDeDefautSchema } from '../fabrication';
-import { facteurDeLaJaugeSchema, controleDuFacteurDeJauge } from '../jauge';
 import { departDuContactSchema } from '../contacts';
 import { relationSchema } from '../faction';
 import { champsDeCible, cibleUnique, CIBLE_UNIQUE, META_DE_CIBLE } from '../cibleDesignee';
@@ -1162,11 +1160,6 @@ export const DECLARATIONS_D_OPS = {
    *  réglage du tour de campagne (`ReglageDuTour.levees`), sous leur plafond ; cachées, à l'entour du lieu du héros visé.
    *  Rien sans levée de cette faction. DSLF 104 l.69 ; MyEdO/game#7467 */
   leverDesCompagnies: nommerChamps(z.strictObject({ op: z.literal('leverDesCompagnies'), faction: ref('faction'), count: z.number().int().min(1), countParDR: perSLSchema.optional() }), { op: { label: "opération" }, faction: { label: "faction" }, count: { label: "nombre" }, countParDR: { label: "nombre par DR" } }),
-  /** `jaugeDeCampagne` — op du MONDE : la jauge de porteur `campagne` que tient la compagnie du porteur du Flow
-   *  (`noyau/jaugesDeCampagne.ts`) varie de `delta`, atteint `score`, ou compte son `facteur`. EER 007 l.226-240 ; MyEdO/game#7486 */
-  jaugeDeCampagne: nommerChamps(z.strictObject({ op: z.literal('jaugeDeCampagne'), jauge: ref('jauge', undefined, 'campagne'), delta: formuleNommee.optional(), score: z.number().int().optional(), facteur: facteurDeLaJaugeSchema.optional() })
-    .refine((o) => [o.delta, o.score, o.facteur].filter((x) => x !== undefined).length === 1, { message: 'jaugeDeCampagne : « delta », « score » ou « facteur », exactement un des trois.' })
-    .check(controleDuFacteurDeJauge), { op: { label: "opération" }, jauge: { label: "jauge" }, delta: { label: "variation" }, score: { label: "score atteint" }, facteur: { label: "facteur", texte: { regime: "technique" } } }),
   /** Ops du MONDE des CONTACTS (`OPS_DES_CONTACTS`, `engine/famillesDOps.ts`), jouées sur chaque héros visé
    *  (`noyau/contacts.ts`). `etablirUnContact` — il établit un Contact de chaque sorte de `sortes` là où il se trouve, ses
    *  qualités tirées, ou resserre d'un cran la relation de celui qu'il y a ; la composition d'une Activité n'en garde
@@ -1526,9 +1519,11 @@ export const DECLARATIONS_D_OPS = {
   /** Une bête en selle d'un héros vivant, tirée au dé du monde, s'enfuit (`EtatDEtape.montureEnFuite`), ou une bête au Trait
    *  `auTrait` qui suit le héros porteur du Flow, sous le temps de l'Étape. EDOC 054 l.54 ; Lustria 83 l.56 */
   montureEnFuite: nommerChamps(z.strictObject({ op: z.literal('montureEnFuite'), auTrait: ref('trait').optional() }), { op: { label: "opération" }, auTrait: { label: "une bête à ce Trait du héros qui a fait le Test" } }),
-  /** Une bête qui accompagne les voyageurs du porteur, tirée au dé du monde, contracte la maladie `disease` ; celle qui l'a déjà
-   *  en meurt. DSLF 113 l.22 */
-  maladieDeBete: nommerChamps(z.strictObject({ op: z.literal('maladieDeBete'), disease: ref('maladie') }), { op: { label: "opération" }, disease: { label: "maladie", texte: { regime: "technique" } } }),
+  /** Une bête qui accompagne les voyageurs du porteur, tirée au dé du monde, contracte la maladie `disease`, hors `soignee` ;
+   *  tirée une seconde fois, soignée ou non, elle en meurt. DSLF 113 l.22 */
+  maladieDeBete: nommerChamps(z.strictObject({ op: z.literal('maladieDeBete'), disease: ref('maladie'), soignee: z.literal(true).optional() }), {
+    op: { label: "opération" }, disease: { label: "maladie", texte: { regime: "technique" } }, soignee: { label: 'soignée', hint: 'Elle ne contracte rien, mais ce tirage compte' },
+  }),
   /** La bête en fuite est retrouvée. EDOC 054 l.54 */
   montureRetrouvee: nommerChamps(z.strictObject({ op: z.literal('montureRetrouvee') }), { op: { label: "opération" } }),
   /** La bête en fuite est perdue. EDOC 054 l.54 */
@@ -1723,7 +1718,7 @@ export const DECLARATIONS_D_OPS = {
   faveurRabaissee: nommerChamps(z.strictObject({ op: z.literal('faveurRabaissee') }), { op: { label: "opération" } }),
   /** Le modificateur `mod` posé aux Tests de gain par les Sources de l'Entreprise (`Entreprise.modDeGain`). ADE3 09 l.67 */
   modDeGain: nommerChamps(z.strictObject({ op: z.literal('modDeGain'), mod: z.number().int() }), { op: { label: "opération" }, mod: { label: "modificateur" } }),
-  /** `jauge` : celle d'un personnage ; une famille au régime `opsDuNavire` admet aussi celle d'un navire (`OPS_AU_REGIME_DU_NAVIRE`), une au régime `quantites` celle d'un véhicule (`JAUGE_DE_L_EFFET`). */
+  /** `jauge` : celle d'un personnage ; une famille au régime `opsDuNavire` admet aussi celle d'un navire (`OPS_AU_REGIME_DU_NAVIRE`), une au régime `quantites` celle d'un véhicule (`JAUGE_DE_L_EFFET`), une au régime `opsDuGroupe` celle de la compagnie (`FORMES_DE_LA_JAUGE_DU_GROUPE`). */
   jauge: opJaugeDe('personnage'),
   ...OPS_DE_LA_TRAVERSEE,
   healCaster: nommerChamps(z.strictObject({ op: z.literal('healCaster'), amount: formulaSchema }), { op: { label: "opération"  }, amount: { label: "quantité" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} } }),
@@ -2105,10 +2100,10 @@ export const DECLARATIONS_D_OPS = {
   detourneDeLAuteur: nommerChamps(z.strictObject({ op: z.literal('detourneDeLAuteur'), connu: z.string().min(1).optional(), effet: effetDurableSchema.optional(), jusquALaChute: z.literal(true).optional(), avertit: z.literal(true).optional(), sansEcheance: z.literal(true).optional(), manoeuvre: ref('maneuver').optional(), finDeRencontre: z.literal(true).optional(), permises: formulaSchema.optional() }), {
     op: { label: 'opération' }, connu: { label: 'personne connue désignée', hint: 'Vide : l’auteur', texte: { regime: 'technique' } }, effet: { label: 'effet durable' }, jusquALaChute: { label: 'prend fin quand tombe sa nouvelle cible' }, avertit: { label: 'l’en avertit une fois, puis le laisse faire' }, sansEcheance: { label: 'jusqu’à ce qu’il soit levé' }, manoeuvre: { label: 'par cette seule manœuvre' }, finDeRencontre: { label: 'prend fin avec la rencontre' }, permises: { label: 'attaques encore permises', hint: 'Vide : aucune', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } },
   }),
-  /** `inattaquable` — passif : aucune attaque de qui est des `groupes` ne prend le porteur pour cible (`inattaquable`, `engine/conditions.ts`) ; une
-   *  zone le couvre encore. MSR 54 l.183 */
-  inattaquable: nommerChamps(z.strictObject({ op: z.literal('inattaquable'), groupes: refs('groupe', { min: 1, sousListe: CIBLE_D_APPARTENANCE }) }), {
-    op: { label: 'opération' }, groupes: { label: 'pour ces Groupes', texte: { regime: 'technique' } },
+  /** `inattaquable` — passif : aucune attaque de qui est des `groupes`, de quiconque sans eux, ne prend le porteur pour cible (`inattaquable`,
+   *  `engine/conditions.ts`) ; une zone le couvre encore. MSR 54 l.183 ; VDM 57 l.199 */
+  inattaquable: nommerChamps(z.strictObject({ op: z.literal('inattaquable'), groupes: refs('groupe', { min: 1, sousListe: CIBLE_D_APPARTENANCE }).optional() }), {
+    op: { label: 'opération' }, groupes: { label: 'pour ces Groupes', hint: 'Absents : pour quiconque', texte: { regime: 'technique' } },
   }),
   /** `retraitDiffere` — passif : le porteur garde l'État `etat` la première fois qu'il devrait le perdre après chaque gain
    *  (`retirerLEtat`). CRB 115 l.62 ; ZI 47 l.169 */
@@ -2133,12 +2128,11 @@ export const DECLARATIONS_D_OPS = {
     op: { label: "opération" }, skills: { label: "Compétences", hint: 'Absentes : toutes', texte: { regime: "technique" } },
     contre: { label: 'contre les Compétences', hint: 'Celles du Test adverse', texte: { regime: 'technique' } }, when: { label: 'quand', hint: 'Absent : à tout Test de sa portée' }, prochainTest: { label: 'au prochain Test seulement' },
   }),
-  /** `decalageDeMeteo` — passif : ce que le porteur ajoute à chaque dé des tables de météo, en mer comme à terre
-   *  (`decalageDeMeteoDesVoyageurs`, `noyau/compagnies.ts`). HEPG 46 l.73 */
-  decalageDeMeteo: nommerChamps(z.strictObject({ op: z.literal('decalageDeMeteo'), mod: z.number().int() }), { op: { label: "opération" }, mod: { label: "décalage du dé" } }),
-  /** `decalageDeSite` — passif : ce que le porteur debout ajoute au dé de la table de sites qu'ouvre sa compagnie
-   *  (`decalageDuDeDeSite`, `noyau/sites.ts`). Lustria 84 l.11 ; Salzenmund 65 l.44 */
-  decalageDeSite: nommerChamps(z.strictObject({ op: z.literal('decalageDeSite'), mod: z.number().int().positive() }), { op: { label: "opération" }, mod: { label: "décalage du dé" } }),
+  /** `decalageDuDe` — passif : ce que le porteur ajoute à un dé de table. `meteo` : chaque dé de la météo de ses voyageurs, en mer
+   *  comme à terre (`decalageDeMeteoDesVoyageurs`, `noyau/compagnies.ts`) ; `site` : le dé de la table de sites qu'ouvre sa compagnie, tant
+   *  qu'il est debout (`decalageDuDeDeSite`, `noyau/sites.ts`). HEPG 46 l.73 ; Lustria 84 l.11 ; Salzenmund 65 l.44 */
+  decalageDuDe: nommerChamps(z.strictObject({ op: z.literal('decalageDuDe'), table: enumNomme({ meteo: 'de la météo', site: 'd’un site' }), mod: z.number().int() })
+    .refine((o) => o.table !== 'site' || o.mod > 0, { path: ['mod'], message: 'Le dé d’un site ne se décale que vers le haut.' }), { op: { label: "opération" }, table: { label: "dé" }, mod: { label: "décalage du dé" } }),
   /** `determinationAuTestEtendu` — passif : le porteur peut dépenser sa Détermination pour ignorer les pénalités de ses Blessures
    *  critiques à un Test étendu (`refusDeDepenserLaDetermination`, `noyau/determinationDuJet.ts`). HEPG 45 l.73 */
   determinationAuTestEtendu: nommerChamps(z.strictObject({ op: z.literal('determinationAuTestEtendu') }), { op: { label: "opération" } }),

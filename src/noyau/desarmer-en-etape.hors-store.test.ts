@@ -349,7 +349,7 @@ describe('Désarmer du LDB, étape de la cascade (LDB 10 l.306)', () => {
     })));
   });
 
-  /** MUTATION : `ouvrirLEtape` sur le choix de `startDesarmer` (`noyau/combatManeuvers.ts`) — rouge. */
+  /** MUTATION : `ouvrirLEtape` sur le choix de `ouvrirLaManoeuvre` (`noyau/combatManeuvers.ts`) — rouge. */
   it('en cadence Rapide, le choix de l’adversaire attend le joueur (#7103)', () => {
     duel();
     const { battle } = banc.getState();

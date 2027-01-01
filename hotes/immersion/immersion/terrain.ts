@@ -5,7 +5,7 @@ import { Box3, type Group, Mesh, Vector3 } from 'three';
 import { champDuSol } from '../champDuSol';
 import { type TerrainPeint, matiereDuSol } from '../matiereDuSol';
 import { imagesDuVolume } from '../matieres';
-import { NATURES, prairie } from '../prairie';
+import { prairie } from '../prairie';
 import { rendreSesTableaux } from '../lotDuBati';
 import { solDeLaVille } from '../sol';
 import { maillageDesTouffes, touffesAuPiedDesMurs } from '../herbes';
@@ -33,9 +33,9 @@ export async function poserLeTerrain({ scene3d, cat, mpc, milieu, sceneDuVolume,
   const champ = champDuSol(milieu.contours.map(auReleve), traces, { ville: solDeVille, cour: scene3d.reliefDefaults.cliff.id, campagne: cat['semences-de-scene.json'].terrain.id },
     eau && [...eau.fleuve.map(({ x, nord }) => ({ x, z: nord })), ...eau.fleuve.map(({ x, sud }) => ({ x, z: sud })).reverse()]);
   const terrains = await Promise.all(champ.terrains.map(async (id): Promise<TerrainPeint> => {
-    const { albedo, relief: bosse, teinte } = imagesDuVolume(`terrain--${id}`, fichiers), { swatch, built } = cat['terrains.json'].find((t) => t.id === id)!;
+    const { albedo, relief: bosse, teinte } = imagesDuVolume(`terrain--${id}`, fichiers), { swatch, built, nature } = cat['terrains.json'].find((t) => t.id === id)!;
     const [image, normales] = await Promise.all([albedo ? lire(albedo, true) : null, bosse ? lire(bosse, false) : null]);
-    return { albedo: image, relief: normales, teinte: teinte ? swatch : '#fff', dur: !!built, nature: NATURES[id] };
+    return { albedo: image, relief: normales, teinte: teinte ? swatch : '#fff', dur: !!built, nature };
   }));
   const sous = matiereDuSol(champ, terrains, await lire('mud.webp', true), milieu.atmosphere, origine);
   // Le parvis d'un portail et le plateau de jeu portent la matière du sol.
@@ -46,7 +46,7 @@ export async function poserLeTerrain({ scene3d, cat, mpc, milieu, sceneDuVolume,
   rendreSesTableaux(sol.geometry);
   ensemble.add(sol);
   ensemble.add(maillageDesTouffes(touffesAuPiedDesMurs(milieu.contours.map(auReleve), champ, portes.filter((p) => p.baseM === undefined)), (x, z) => altitude?.rue(x, z) ?? 0, origine));
-  const pre = prairie(champ, (x, z) => altitude?.rue(x, z) ?? 0, origine, milieu.atmosphere);
+  const pre = prairie(champ, terrains.map((t) => t.nature), (x, z) => altitude?.rue(x, z) ?? 0, origine, milieu.atmosphere);
   ensemble.add(...pre.maillages, volDesOiseaux(etendue, milieu.atmosphere));
   return pre;
 }

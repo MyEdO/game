@@ -36,7 +36,7 @@ const LIVRE: Required<TableDuCoeur> = {
     'demi-solde': { mod: -10, ref: 'ADE II 27 l.42' },
     'solde-impayee': { mod: -20, ref: 'ADE II 27 l.42' },
   },
-  'depenses-d-avantage': { 'effort-supplementaire': { mod: 10, ref: 'AA 84 l.35' } },
+  'depenses-d-avantage': { 'effort-supplementaire': { mod: 10, seuil: 2, ref: 'AA 84 l.35' } },
   'charge-en-avantage-de-groupe': { 'premier-test-de-corps-a-corps': { mod: 10, ref: 'AA 84 l.89' } },
   'affamer-une-place': {
     'vivres-epuises': { mod: -10, ref: 'ADE II 27 l.42' },
@@ -332,6 +332,7 @@ const LIVRE_TESTS: Required<Omit<TestsDuCoeur, 'garde-de-la-focalisation' | 'des
   },
   corrompu: { contenir: { skill: 'resistance', difficulty: 'intermediaire', ref: 'LDB 19 l.70' } },
   'temps-de-voyage': { 'marche-forcee': { skill: 'resistance', difficulty: 'intermediaire', ref: 'LDB 51 l.195' } },
+  'activites-de-voyage': { 'double-journee': { skill: 'resistance', difficulty: 'difficile', ref: 'DSLF 116 l.7' } },
   'bras-de-fer-en-ville': {
     initier: { skill: 'intimidation', difficulty: 'intermediaire', ref: 'LDB 09 l.273 ; LDB 12 l.166' },
     'tenir-tete': { skill: 'calme', difficulty: 'intermediaire', ref: 'LDB 09 l.273 ; LDB 12 l.166' },

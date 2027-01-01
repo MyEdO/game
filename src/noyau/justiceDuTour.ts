@@ -10,7 +10,7 @@ import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { Combatant } from '../engine/types';
 import type { Id } from '../data/schemas/grammaire/ref';
 import type { IdDeLieu } from '../lib/idDeLieu';
-import { entreeDe } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, regle } from '../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../engine/catalogueDu';
 import { garanti } from '../lib/garanti';
 import { auLoinEnEclaireur, compagnieParId, effectifDeLaCompagnie, membresDebout } from './compagnies';
@@ -30,22 +30,20 @@ const TABLE_DU_HORS_LA_LOI = 'hors-la-loi-reconnu';
 export const TABLE_DU_CAPTIF = 'sanction-du-guet';
 /** La table de qui tue un recherché dû vivant. DSLF 102 l.21 */
 const TABLE_DU_MEURTRIER = 'meurtre-d-un-recherche';
-/** Le nombre de tours où un délit garde le Guet en éveil au lieu où il fut commis, valeur maison du tour. */
-const TOURS_EN_EVEIL = 4;
 /** La valeur moyenne du D10 de la présence du Guet, arrondie au plus bas, valeur maison du tour. DSLF 084 l.27-33 */
 const PRESENCE_MOYENNE = 5;
 
 /** La table des délits de la faction de la compagnie `c`. */
 export const delitsDe = (s: Jeu & CatalogueDeLaPartie, c: Compagnie) => entreeDe('factions', c.faction, catalogueDu(s))?.delits;
 
-/** Le nombre de délits récents du lieu `lieu` (`TOURS_EN_EVEIL`). */
-export const delitsRecents = (s: Jeu, lieu: IdDeLieu): number =>
-  s.faitsDuTour.filter(({ fait }) => fait.genre === 'delit' && fait.lieu.id === lieu && fait.numero > s.tourDeCampagne!.numero - TOURS_EN_EVEIL).length;
+/** Le nombre de délits récents du lieu `lieu` (`guet-en-eveil-tours`). */
+export const delitsRecents = (s: Jeu & CatalogueDeLaPartie, lieu: IdDeLieu): number =>
+  s.faitsDuTour.filter(({ fait }) => fait.genre === 'delit' && fait.lieu.id === lieu && fait.numero > s.tourDeCampagne!.numero - regle('guet-en-eveil-tours', catalogueDu(s))).length;
 
 /** L'éveil du Guet au lieu `lieu`, dans [0, 1] : ce que laisse la part du D10 où sa présence moyenne ne le voit pas, au
  *  trait du lieu et au nombre de ses hommes (`presenceDuGuet`), divisée par un de plus que les délits récents du lieu. PUR.
  *  DSLF 084 l.13-22 */
-const eveilDuGuet = (s: Jeu, lieu: IdDeLieu): number =>
+const eveilDuGuet = (s: Jeu & CatalogueDeLaPartie, lieu: IdDeLieu): number =>
   1 - (10 - PRESENCE_MOYENNE - (presenceDuGuet(placeById(s.worldMap!, lieu)) ?? 0)) / 10 / (1 + delitsRecents(s, lieu));
 
 /** L'impunité que promet le lieu `lieu` à un délit : aucune sous les yeux d'une patrouille (`patrouilleAuLieu`), sinon ce

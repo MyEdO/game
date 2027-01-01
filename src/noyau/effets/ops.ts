@@ -502,6 +502,10 @@ export function ctxRepris(get: Get, set: SetFn, porte: OpsCtxPorte): OpsCtx | nu
   };
 }
 
+/** Le contexte d'ops que porte l'étape `step` (`ctxRepris`). */
+export const ctxDeLEtape = (get: Get, set: SetFn, step: Pick<CascadeStep, 'meta'>): OpsCtx | null =>
+  ctxRepris(get, set, step.meta?.opsDeCtx ?? { gele: { auteurId: null } });
+
 /** CANAL op → applier (#1508) : les dés que les ops DEMANDENT sur `cible` (`demandesDeDes`) passent par la porte avant que quoi que ce
  *  soit ne s'applique — une étape à dé nu par dé, appendue à la séquence en vol. Les ops s'appliquent à la RÉSOLUTION du
  *  dernier (`operationsDe`). Rend si un dé s'est ouvert : l'appelant confie alors sa suite (`confierLaSuite`). */

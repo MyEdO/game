@@ -21,7 +21,7 @@ import { deDeReactionAuStatut } from '../data/schemas/catalogue/social';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { catalogueDu } from '../engine/catalogueDu';
 import { MINUTES_PER_DAY } from '../engine/clock';
-import { accord, issuePreferee, personnesAGagner, poidsDuSiege, STATUT_D_UN_CONSEILLER, STATUT_D_UN_SEIGNEUR } from '../engine/gouvernement';
+import { accord, issuePreferee, personnesAGagner, poidsDuSiege, valeursDuConseil } from '../engine/gouvernement';
 import { jaugesDuPorteur } from '../engine/jauges';
 import { nomDe } from '../engine/nom';
 import { incomingTestLines } from '../engine/ops/passifs';
@@ -39,7 +39,7 @@ import { tableTotale } from '../lib/tableTotale';
 import { payerLePrix, prixDeLEtape, refusDuPrix, resoudreLePrix, type PrixResolu } from './bourseFlow';
 import { oppositionDeLEtape } from './cascade';
 import { lignesDuStatut, reactionAuStatutActive } from './effets/feuille';
-import { compagnieParId, effectifDeLaCompagnie, placeDuHeros } from './compagnies';
+import { compagnieAuLieu, effectifDeLaCompagnie, placeDuHeros } from './compagnies';
 import { refuserGeste } from './refusVisible';
 import { deEnSilence, dieStep, idDansLaSequence, monoStep, openChoice, openSequence } from './rollSeam';
 import { entrepris } from './gardesDuTest';
@@ -71,31 +71,18 @@ export const FACONS_DE_PESER = ['charme', 'intimidation', 'subornation', 'menson
 export type FaconDePeser = (typeof FACONS_DE_PESER)[number];
 /** Les façons que chaque tentative essuyée durcit. EERC 100 l.63 */
 const FACONS_QUI_LASSENT: readonly (FaconDePeser | 'discours')[] = ['charme', 'intimidation', 'discours'];
-/** Ce que valent une Caractéristique et une Compétence d'un notable. Valeurs maison ; LDB 09 l.91 */
-const VALEURS_D_UN_NOTABLE = { caracteristique: 35, competence: 45 } as const;
-
-/** Les tentatives au bout desquelles une voix est hostile, et n'écoute plus. Valeur maison. EERC 100 l.63 */
-export const TENTATIVES_AVANT_L_HOSTILITE = 4;
-/** Le délai de l'élection d'un siège et celui entre deux propositions d'un même élu, en jours. Valeurs maison.
- *  EDO 74 l.9 ; MSR 22 l.21 */
-const DELAI_D_UNE_ELECTION = 16;
-const DELAI_ENTRE_PROPOSITIONS = 32;
-/** L'humeur des habitants au-dessous de laquelle un élu de la partie remet son siège en jeu. Valeur maison. EERC 108 l.17-23 */
-const HUMEUR_QUI_DESTITUE = 25;
 
 /** Où un héros de la partie agit dans une ville : son lieu et son gouvernement, ou ce qui le lui refuse. */
 type AuConseil = { lieu: IdDeLieu; g: Gouvernement; heros: Combatant } | { refus: RaisonDuRefus };
 
 /** Le héros `herosId` de la compagnie `id` au conseil du lieu où elle se tient. PUR. */
 function auConseil(s: VilleEnJeu, id: IdDeCompagnie, herosId: string): AuConseil {
-  if (s.battle) return { refus: { motif: 'tourApresLeCombat' } };
-  if (s.tourDeCampagne?.rencontres.length) return { refus: { motif: 'tourRevele' } };
-  const c = compagnieParId(s, id);
-  if (!c) return { refus: { motif: 'compagnieHorsDeLaPartie' } };
-  if (!c.position || !s.worldMap) return { refus: { motif: 'compagnieHorsCarte', compagnie: dataLabel(c.label) } };
+  const surPlace = compagnieAuLieu(s, id);
+  if (surPlace.refus) return surPlace;
+  const { c, lieu, carte } = surPlace;
   const heros = effectifDeLaCompagnie(s, id).find((h) => h.id === herosId && !h.dead);
   if (!heros) return { refus: { motif: 'chefAbsent', compagnie: dataLabel(c.label) } };
-  const place = garanti(placeById(s.worldMap, c.position.lieu), c.position.lieu, 'lieu du conseil');
+  const place = garanti(placeById(carte, lieu), lieu, 'lieu du conseil');
   const g = gouvernementEnPlace(s, place);
   return g ? { lieu: place.id, g, heros } : { refus: { motif: 'sansConseil' } };
 }
@@ -103,22 +90,28 @@ function auConseil(s: VilleEnJeu, id: IdDeCompagnie, herosId: string): AuConseil
 /** Qui a l'intégrité `rangee` se laisse-t-il acheter ? DSLF 096 l.16-18 */
 const sAchete = (rangee: string, cat: Catalogue): boolean => integriteDe(rangee, cat).foisLeRevenu !== undefined;
 
+/** Le conseil où siège le héros `herosId` (`auConseil`) et sa délibération `cle`, que l'issue `issue` peut trancher, ou ce qui le refuse. PUR. */
+function affaireAuConseil(s: VilleEnJeu, id: IdDeCompagnie, herosId: string, cle: string, issue: string) {
+  const la = auConseil(s, id, herosId);
+  if ('refus' in la) return la;
+  const d = deliberationDe(s, la.lieu, la.g, cle);
+  return d?.issues.some((i) => i.id === issue) ? { ...la, d } : { refus: { motif: 'sansAffaire' } satisfies RaisonDuRefus };
+}
+
 /** Ce qui refuse au héros `herosId` de peser sur la voix `voix` (un siège, ou `SEIGNEUR`) pour l'issue `issue` de la délibération `cle`,
  *  à la façon `facon` ; `null` : il s'y essaie. Une voix hostile ne prend que l'argent du prix qu'elle a dit. PUR. EERC 100 l.63 ; DSLF 096 l.13-18 */
 export function refusDePeser(s: VilleEnJeu, id: IdDeCompagnie, herosId: string, cle: string, voix: string, issue: string, facon: FaconDePeser): RaisonDuRefus | null {
-  const la = auConseil(s, id, herosId);
+  const la = affaireAuConseil(s, id, herosId, cle, issue);
   if ('refus' in la) return la.refus;
-  const d = deliberationDe(s, la.lieu, la.g, cle);
-  if (!d || !d.issues.some((i) => i.id === issue)) return { motif: 'sansAffaire' };
   const joue = gouvernementJoue(s, la.lieu, la.g);
   const tenue = voix === SEIGNEUR ? !joue.seigneur || tenueParLaPartie(s, la.lieu) : !la.g.sieges.some((x) => x.id === voix) || !joue.sieges.some((x) => x.id === voix);
   if (tenue) return { motif: 'voixSansPrise' };
-  if ((voix === SEIGNEUR ? d.duSeigneur : d.positions[voix]) === issue) return { motif: 'voixAcquise' };
+  if ((voix === SEIGNEUR ? la.d.duSeigneur : la.d.positions[voix]) === issue) return { motif: 'voixAcquise' };
   const { tentatives, percees } = villeDe(s, la.lieu);
   const percee = facon === 'subornation' ? percees?.[voix] : undefined;
   if (percee && !sAchete(percee.integrite, catalogueDu(s))) return { motif: 'voixIncorruptible' };
   if (percee?.revenu !== undefined) return null;
-  return (tentatives?.[voix] ?? 0) >= TENTATIVES_AVANT_L_HOSTILITE ? { motif: 'voixHostile' } : null;
+  return (tentatives?.[voix] ?? 0) >= valeursDuConseil(catalogueDu(s)).tentatives ? { motif: 'voixHostile' } : null;
 }
 
 /** Les voix qui écoutent un discours pour l'issue `issue` de la délibération `d` : celles qui pèsent et n'en sont pas encore, ni héros de la
@@ -126,35 +119,32 @@ export function refusDePeser(s: VilleEnJeu, id: IdDeCompagnie, herosId: string, 
 export function auditoireDe(s: VilleEnJeu, lieu: IdDeLieu, g: Gouvernement, d: Deliberation, issue: string): { id: string; lassitude: number; penche: string | undefined; personnes: number }[] {
   const { sieges, seigneur } = gouvernementJoue(s, lieu, g);
   const { tentatives = {} } = villeDe(s, lieu);
+  const auPlus = valeursDuConseil(catalogueDu(s)).tentatives;
   const visee = garanti(d.issues.find((i) => i.id === issue), issue, 'issue défendue');
   return [
     ...(seigneur && !seigneur.absent && seigneur.seuil === undefined && !tenueParLaPartie(s, lieu) ? [{ id: SEIGNEUR, personnes: 1, penchants: seigneur.penchants, penche: d.duSeigneur ?? issuePreferee(seigneur.penchants, d.issues) }] : []),
     ...sieges.filter((x) => poidsDuSiege(x) > 0 && g.sieges.some((y) => y.id === x.id)).map((x) => ({ id: x.id, personnes: personnesAGagner(x), penchants: x.penchants, penche: d.positions[x.id] })),
   ].map(({ penchants, ...x }) => ({ ...x, accord: accord(penchants, visee), lassitude: tentatives[x.id] ?? 0 }))
-    .filter((x) => x.penche !== issue && x.lassitude < TENTATIVES_AVANT_L_HOSTILITE)
+    .filter((x) => x.penche !== issue && x.lassitude < auPlus)
     .sort((a, b) => a.lassitude - b.lassitude || b.accord - a.accord)
     .map(({ accord: _a, ...x }) => x);
 }
 
 /** Ce qui refuse au héros `herosId` de parler devant tout le conseil pour l'issue `issue` de la délibération `cle` ; `null` : il parle. PUR. LDB 09 l.91 */
 export function refusDeParler(s: VilleEnJeu, id: IdDeCompagnie, herosId: string, cle: string, issue: string): RaisonDuRefus | null {
-  const la = auConseil(s, id, herosId);
+  const la = affaireAuConseil(s, id, herosId, cle, issue);
   if ('refus' in la) return la.refus;
-  const d = deliberationDe(s, la.lieu, la.g, cle);
-  if (!d || !d.issues.some((i) => i.id === issue)) return { motif: 'sansAffaire' };
-  return auditoireDe(s, la.lieu, la.g, d, issue).length ? null : { motif: 'salleAcquise' };
+  return auditoireDe(s, la.lieu, la.g, la.d, issue).length ? null : { motif: 'salleAcquise' };
 }
 
 /** Ce qui refuse au héros `herosId` de voter l'issue `issue` de la délibération `cle` ; `null` : il vote, de son siège, ou tranche en
  *  seigneur du lieu. PUR. EERC 102 l.17 */
 export function refusDeVoter(s: VilleEnJeu, id: IdDeCompagnie, herosId: string, cle: string, issue: string): RaisonDuRefus | null {
-  const la = auConseil(s, id, herosId);
+  const la = affaireAuConseil(s, id, herosId, cle, issue);
   if ('refus' in la) return la.refus;
-  const d = deliberationDe(s, la.lieu, la.g, cle);
-  if (!d || !d.issues.some((i) => i.id === issue)) return { motif: 'sansAffaire' };
   const siege = siegeDuHeros(s, la.lieu, herosId);
   if (tenueParLaPartie(s, la.lieu, id)) return null;
-  return siege === undefined || d.candidat === herosId ? { motif: 'sansVoixAuConseil' } : null;
+  return siege === undefined || la.d.candidat === herosId ? { motif: 'sansVoixAuConseil' } : null;
 }
 
 /** Les places du siège `siege` que des héros peuvent encore prendre : il se pourvoit par un choix, et vote. PUR. MSR 22 l.21 */
@@ -173,7 +163,8 @@ export function refusDeBriguer(s: VilleEnJeu, id: IdDeCompagnie, herosId: string
   const { ouvertA } = vise;
   const classe = entreeDe('careers', la.heros.career, catalogueDu(s))?.class.id;
   if (ouvertA && !ouvertA.some((c) => c.id === classe)) return { motif: 'siegeDUneAutreClasse', classes: ouvertA.map((c) => c.id) };
-  return statusMeets(statutTenu(la.heros, catalogueDu(s)), STATUT_D_UN_CONSEILLER) ? null : { motif: 'statutTropBas', statut: STATUT_D_UN_CONSEILLER };
+  const { statutDuConseiller: statut } = valeursDuConseil(catalogueDu(s));
+  return statusMeets(statutTenu(la.heros, catalogueDu(s)), statut) ? null : { motif: 'statutTropBas', statut };
 }
 
 /** Ce qui refuse au héros `herosId` de proposer l'affaire `affaire`, dont il défend l'issue `issue` ; `null` : le conseil l'aura à trancher. Seule une affaire qui ne naît pas
@@ -186,7 +177,7 @@ export function refusDeProposer(s: VilleEnJeu, id: IdDeCompagnie, herosId: strin
   const visee = affairesAProposer(s).find((a) => a.id === affaire);
   const { affaires, proposition = -Infinity } = villeDe(s, la.lieu);
   if (!visee || affaires?.[affaire] || !visee.issues.some((i) => i.id === issue)) return { motif: 'sansAffaire' };
-  return !seigneur && s.gameTime < proposition + DELAI_ENTRE_PROPOSITIONS * MINUTES_PER_DAY ? { motif: 'propositionRecente' } : null;
+  return !seigneur && s.gameTime < proposition + valeursDuConseil(catalogueDu(s)).propositionJours * MINUTES_PER_DAY ? { motif: 'propositionRecente' } : null;
 }
 
 /** Écrit la position `issue` de la voix `voix` à la délibération `cle` du lieu `lieu`. */
@@ -206,7 +197,7 @@ type Persuasion = { deliberation: string; issue: string } & ({ voix: string; fac
 const nomDeLaVoix = (g: Gouvernement, voix: string | null) => dataLabel((voix === SEIGNEUR ? g.seigneur?.label : g.sieges.find((x) => x.id === voix)?.label) ?? g.label);
 
 /** Le Statut de la voix `voix`, d'un conseiller sans elle. */
-const statutDeLaVoix = (voix: string | null): Status => (voix === SEIGNEUR ? STATUT_D_UN_SEIGNEUR : STATUT_D_UN_CONSEILLER);
+const statutDeLaVoix = (voix: string | null, cat: Catalogue): Status => ({ ...valeursDuConseil(cat)[voix === SEIGNEUR ? 'statutDuSeigneur' : 'statutDuConseiller'] });
 
 /** Le Test de la façon `facon`. EERC 100 l.63 ; LDB 09 l.91 */
 const testDeLaFacon = (facon: Persuasion['facon'], cat: Catalogue) =>
@@ -219,7 +210,7 @@ function rencontre(s: VilleEnJeu, lieu: IdDeLieu, g: Gouvernement, { deliberatio
   const salle = d ? auditoireDe(s, lieu, g, d, issue) : [];
   const test = testDeLaFacon(facon, catalogueDu(s));
   const enFace = voix ?? salle.find((x) => x.id === SEIGNEUR)?.id ?? null;
-  return { salle, test, face: { skill: test.skill, vsStatus: statutDeLaVoix(enFace) } };
+  return { salle, test, face: { skill: test.skill, vsStatus: statutDeLaVoix(enFace, catalogueDu(s)) } };
 }
 
 /** Ce qui s'oppose au Test de la persuasion `p` : l'Intuition de qui l'on trompe, la Force Mentale d'une salle où une voix défend une autre
@@ -230,7 +221,7 @@ export function oppositionAuConseil(s: VilleEnJeu, lieu: IdDeLieu, g: Gouverneme
   if (testSansOpposition(heros, { skill, contexte }, conditionsTenues(s), catalogueDu(s))) return null;
   const teste: CeQueTeste = opposed.attackerSkill ? { skill: opposed.attackerSkill } : { characteristic: opposed.attacker };
   const { surLaCible } = incomingTestLines(heros, { ...teste, contexte }, s.scene?.environment, catalogueDu(s));
-  return { valeur: Math.max(0, VALEURS_D_UN_NOTABLE[opposed.attackerSkill ? 'competence' : 'caracteristique'] + surLaCible.reduce((n, l) => n + l.value, 0)), test: teste };
+  return { valeur: Math.max(0, valeursDuConseil(catalogueDu(s))[opposed.attackerSkill ? 'competence' : 'caracteristique'] + surLaCible.reduce((n, l) => n + l.value, 0)), test: teste };
 }
 
 /** Le Test du héros `heros` pour la persuasion `p`, contre le jet `aT` de `oppose` : d'un cran plus dur à chaque tentative qu'a essuyée la voix,
@@ -328,12 +319,14 @@ export function creerActionsDuConseil(get: Get, set: Set) {
 
 /** Ouvre l'élection au siège `siege` du lieu `lieu`, le héros `heros` pour candidat. */
 const ouvrirLeScrutin = (get: Get, set: Set, lieu: IdDeLieu, siege: string, heros: string): void =>
-  ecrireLaVille(get, set, lieu, (v) => ({ ...v, scrutins: { ...v.scrutins, [siege]: { echeance: get().gameTime + DELAI_D_UNE_ELECTION * MINUTES_PER_DAY, candidat: { id: heros } } } }));
+  ecrireLaVille(get, set, lieu, (v) => ({ ...v, scrutins: { ...v.scrutins, [siege]: { echeance: get().gameTime + valeursDuConseil(catalogueDu(get())).electionJours * MINUTES_PER_DAY, candidat: { id: heros } } } }));
 
 /** Les voix `voix` essuient une tentative de plus ; `hostiles` : elles n'écoutent plus. EERC 100 l.63 */
-const lasser = (get: Get, set: Set, lieu: IdDeLieu, voix: readonly string[], hostiles = false): void =>
+const lasser = (get: Get, set: Set, lieu: IdDeLieu, voix: readonly string[], hostiles = false): void => {
+  const auPlus = valeursDuConseil(catalogueDu(get())).tentatives;
   ecrireLaVille(get, set, lieu, (v) => ({ ...v, tentatives: { ...v.tentatives,
-    ...tableTotale(voix, (x) => hostiles ? TENTATIVES_AVANT_L_HOSTILITE : Math.min(TENTATIVES_AVANT_L_HOSTILITE, (v.tentatives?.[x] ?? 0) + 1)) } }));
+    ...tableTotale(voix, (x) => hostiles ? auPlus : Math.min(auPlus, (v.tentatives?.[x] ?? 0) + 1)) } }));
+};
 
 /** Un héros devant la voix `voix`, absente devant toute la salle, et ce qu'il y défend. */
 interface Approche { lieu: IdDeLieu; g: Gouvernement; heros: Combatant; deliberation: string; issue: string; voix?: string | undefined }
@@ -403,7 +396,7 @@ function percerLaVoix(get: Get, set: Set, la: FaceAUneVoix, prixDit: boolean): v
   const percee = villeDe(s, lieu).percees?.[voix];
   if (percee && (!prixDit || !sAchete(percee.integrite, cat))) return;
   if (percee?.revenu !== undefined) return offrirLePrix(get, set, la);
-  const { tier, standing } = statutDeLaVoix(voix);
+  const { tier, standing } = statutDeLaVoix(voix, cat);
   const spec = percee ? gainDeStatut(tier, standing).de : effectTableDie(INTEGRITE, cat);
   const total = spec.n > 0 ? deEnSilence(get, spec) : spec.plus ?? 0;
   if (total !== undefined) return apprendreDeLaVoix(get, set, la, prixDit, total);
@@ -418,7 +411,7 @@ function percerLaVoix(get: Get, set: Set, la: FaceAUneVoix, prixDit: boolean): v
 /** Écrit ce que le dé `total` apprend de la voix que `la` approche, son intégrité d'abord, puis son revenu, et la perce plus avant. DSLF 096 l.7-18 */
 function apprendreDeLaVoix(get: Get, set: Set, la: FaceAUneVoix, prixDit: boolean, total: number): void {
   const cat = catalogueDu(get());
-  const { tier, standing } = statutDeLaVoix(la.voix);
+  const { tier, standing } = statutDeLaVoix(la.voix, cat);
   ecrireLaVille(get, set, la.lieu, (v) => {
     const percee = v.percees?.[la.voix];
     const apprise = percee ? { ...percee, revenu: toBrass(enPieces(gainDeStatut(tier, standing).unite, total)) }
@@ -453,15 +446,16 @@ function acheterLaVoix(get: Get, set: Set, step: CascadeStep): void {
 }
 
 /** Les sièges des héros d'une ville au terme d'un tour, avant ses délibérations : un héros mort ou sorti de la partie perd le sien, son
- *  élection avec ; quand la rue se soulève (`HUMEUR_QUI_DESTITUE`), un élu remet le sien en jeu ; et chaque voix se lasse d'une
- *  tentative de moins. Valeurs maison. EERC 100 l.63 ; EERC 108 l.17-23 */
+ *  élection avec ; quand la rue se soulève (`humeurDeRenvoi`), un élu remet le sien en jeu ; et chaque voix se lasse d'une
+ *  tentative de moins. Donnée maison. EERC 100 l.63 ; EERC 108 l.17-23 */
 export function tenirLesSieges(get: Get, set: Set, lieu: IdDeLieu): void {
   const s = get();
   const la = (id: string) => {
     const place = placeDuHeros(s, id);
     return place !== undefined && !place.heros.dead;
   };
-  const soulevee = jaugesDuPorteur('lieu', catalogueDu(s)).some((j) => (s.postesDesLieux[lieu]?.jauges?.[j.id]?.score ?? j.base) <= HUMEUR_QUI_DESTITUE);
+  const { humeurDeRenvoi } = valeursDuConseil(catalogueDu(s));
+  const soulevee = jaugesDuPorteur('lieu', catalogueDu(s)).some((j) => (s.postesDesLieux[lieu]?.jauges?.[j.id]?.score ?? j.base) <= humeurDeRenvoi);
   const { tenus = {}, scrutins = {}, tentatives = {} } = villeDe(s, lieu);
   const restent = Object.fromEntries(Object.entries(tenus).map(([k, l]) => [k, l.filter((h) => la(h.id))] as const).filter(([, l]) => l.length > 0));
   const ouverts = Object.fromEntries(Object.entries(scrutins).filter(([, x]) => la(x.candidat.id)));

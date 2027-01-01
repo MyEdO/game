@@ -223,3 +223,9 @@ export const placeDeLEclat = (e: Eclat, x: number, y: number, s: number, poids: 
   const course = (e.v * (1 - Math.exp(-3 * s))) / 3;
   return [x + Math.cos(e.a) * course, y + Math.sin(e.a) * course * 0.75 + poids * s * s];
 };
+/** Les éclats `gerbe` lancés de `de` il y a `s` secondes, tirés par `poids`, chacun sa tache de `fond` à la taille `taille`. */
+export function giclee(
+  ctx: CanvasRenderingContext2D, gerbe: readonly Eclat[], [x, y]: Point, s: number, poids: number, taille: number, fond: string, contour = '',
+): void {
+  for (const e of gerbe) tache(ctx, ...placeDeLEclat(e, x, y, s, poids), e.t * taille, e.b, fond, contour);
+}

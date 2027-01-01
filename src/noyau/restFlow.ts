@@ -84,7 +84,6 @@ import {
   dropHeaviestPossession,
   type ExposureKind,
 } from '../engine/exposure';
-import { applyForcedMarch } from '../engine/travel';
 import { testDeRegle } from '../engine/reglesChiffrees';
 import { startCascade, runCascadeImmediate, confierLaBorne } from './cascade';
 import { nightBands, bandeDeNuit, campeursVivants, ISSUES_DUES, type NightRowApplier, nextExposureWave, exposureWaveBand } from './nightBands';
@@ -517,7 +516,7 @@ const appliquerLaFinDeDuree = bandeDeNuit((get, set, band, row, hero, ctx) => {
   return { applique, insert: deferredUpkeepSteps(get(), suivant, ctx.steps.length, cat) };
 });
 
-/** Les ops `ops` de `source` (une maladie, ou l'origine d'un symptôme octroyé), jouées à son porteur `hero` : elle est l'entité
+/** Les ops `ops` de `source` (une maladie, l'origine d'un symptôme octroyé, une règle), jouées à son porteur `hero` : elle est l'entité
  *  SOURCE de ce qu'elles infligent. */
 function opsDeLaSource(get: Get, set: Set, hero: Combatant, ops: readonly GameOp[], source: EffectSource | undefined,
   ctx: Pick<OpsCtx, 'location' | 'issue' | 'onTempsDeMaladie'>): EntreeDuJournal[] {
@@ -1600,7 +1599,10 @@ export const TABLES = {
         }),
       };
     })),
-    'marche-forcee': bandeDeNuit((get, _set, _band, row, hero) => ({ applique: applyForcedMarch(hero, row.result!.success, get().catalogue) })), // LDB 51 l.195
+    'marche-forcee': bandeDeNuit((get, set, _band, row, hero) => { // LDB 51 l.195
+      const { echec = [] } = testDeRegle('temps-de-voyage', 'marche-forcee', get().catalogue);
+      return { applique: row.result!.success ? [] : opsDeLaSource(get, set, hero, echec, { kind: 'regle', id: 'temps-de-voyage' }, {}) };
+    }),
     faim: appliquerLaPrivationDeLaNuit('faim'),
     soif: appliquerLaPrivationDeLaNuit('soif'),
     privationDe: (get, set, step, hero) => (step.de?.result && hero && !hero.dead ? appliquerLeDeDePrivation(get, set, step, hero) : undefined),

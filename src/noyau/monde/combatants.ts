@@ -15,6 +15,7 @@ import type { Combatant } from '../../engine/types';
 import type { Possession, PossessionVivante } from '../../engine/possession';
 import type { BattleState, EtatDeJeu, Jeu } from '../etat';
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
+import type { CascadeStep } from '../pendings/cascade';
 import type { Dir8 } from '../../geometry/dir8';
 import type { Pt } from './path';
 import { tablesPosees } from '../tablesPosees';
@@ -196,6 +197,16 @@ export type FilePosee = Readonly<Record<'combatants', readonly Combatant[]>>;
  */
 export function inBattleId(battle: FilePosee | null, id: string | undefined): Combatant | undefined {
   return id == null ? undefined : battle?.combatants.find((c) => c.id === id);
+}
+
+/** Le combat en cours, qui y mène l'étape `step`, et l'adversaire que fige son opposition ou que son `meta` nomme. */
+export function duelDeLEtape(s: Pick<Jeu, 'battle'>, step: Pick<CascadeStep, 'id' | 'kind' | 'actorId' | 'meta'>): { battle: BattleState; mover: Combatant; foe: Combatant } {
+  const battle = garanti(s.battle, step.id, 'combat de l’étape');
+  return {
+    battle,
+    mover: garanti(inBattleId(battle, step.actorId), step.id, 'meneur de l’étape'),
+    foe: garanti(inBattleId(battle, step.meta?.opposed?.attackerId ?? step.meta?.adversaire as string | undefined), step.id, 'adversaire de l’étape'),
+  };
 }
 
 /** Le combattant `id` tient-il le Turn courant de `battle` ? */

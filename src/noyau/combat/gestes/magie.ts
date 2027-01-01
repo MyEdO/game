@@ -1,6 +1,6 @@
 /** Les gestes de magie, et le refus d'une incantation. */
 import { type Catalogue, type EntreeDuDataset, entreeDe } from '../../../data/schemas/catalogue/catalogue';
-import type { Jeu } from '../../etat';
+import type { BattleState, Jeu } from '../../etat';
 import type { CatalogueDeLaPartie, FabriqueDuNoyau } from '../../machinerieDuNoyau';
 import type { Combatant } from '../../../engine/types';
 import type { EntreeDuJournal, RaisonDuRefus } from '../../../engine/journal';
@@ -115,6 +115,13 @@ function refusDuSortIndisponible(lanceur: Combatant, sort: SpellData, cat: Catal
   return sort.famille === 'arcane' || sortDeDomaineAccessibleParTrait(sort, cat) ? { motif: 'grimoireRefuse', qui: nomDe(lanceur), sort: { id: sort.id } } : null;
 }
 
+/** Le tour de `lanceur`, puis le verdict de l'entrée `action` à sa barre, refusent-ils le geste (dit à son siège) ? */
+function refuseALaBarre(get: Get, set: Set, action: string, lanceur: Combatant, battle: BattleState, args?: { spellId: string }): boolean {
+  const refus = refusDuTourDe(get(), lanceur.id, { motif: 'horsDuTour', qui: nomDe(lanceur) });
+  if (refus) refuserGesteDuSiege(get, set, refus);
+  return refus !== null || refuseParSonEntree(get, set, action, lanceur, battle, args);
+}
+
 /** Les gestes de magie : incantation, focalisation, support, dissipation. */
 export function gestesDeMagie(get: Get, set: Set) {
   return {
@@ -153,11 +160,9 @@ export function gestesDeMagie(get: Get, set: Set) {
       const lanceur = actorIn(s, lanceurId);
       const spell = entreeDe('spells', spellId, s.catalogue);
       if (!battle || !lanceur || !spell) return;
-      const refus = refusDuTourDe(s, lanceur.id, { motif: 'horsDuTour', qui: nomDe(lanceur) });
+      if (refuseALaBarre(get, set, 'incantation-gratuite', lanceur, battle, { spellId })) return;
+      const refus = refusDuSortIndisponible(lanceur, spell, s.catalogue);
       if (refus) return void refuserGesteDuSiege(get, set, refus);
-      if (refuseParSonEntree(get, set, 'incantation-gratuite', lanceur, battle, { spellId })) return;
-      const indisponible = refusDuSortIndisponible(lanceur, spell, s.catalogue);
-      if (indisponible) return void refuserGesteDuSiege(get, set, indisponible);
       set({ battle: { ...battle, action: 'incantation', selectedSpellId: spellId, selectedSupportUid: undefined, sortLibre: true, reachable: new Map() } });
       castZoneSpell(get, set, lanceur, spellId, { verbe: 'incanterEnActionGratuite', args: [lanceurId, spellId] }, undefined, true);
       bus.emit(EVT.SCENE_DIRTY);
@@ -169,10 +174,8 @@ export function gestesDeMagie(get: Get, set: Set) {
       const spell = entreeDe('spells', spellId, get().catalogue);
       if (!lanceur || !spell) return;
       if (battle) {
-        const refusDuTour = refusDuTourDe(s, lanceur.id, { motif: 'horsDuTour', qui: nomDe(lanceur) });
-        if (refusDuTour) return void refuserGesteDuSiege(get, set, refusDuTour);
         // Action, sort focalisable, Compétence, contrecoup (LDB 46/40) : le verdict de l'entrée `focalisation`.
-        if (refuseParSonEntree(get, set, 'focalisation', lanceur, battle, { spellId })) return;
+        if (refuseALaBarre(get, set, 'focalisation', lanceur, battle, { spellId })) return;
       } else {
         const refusDuLanceur = refusDuLanceurOccupe(s, lanceur) ?? refusHorsDEtatDAgir(lanceur, s.catalogue)
           ?? (spell.isRitual ? refusDuRituel(s, lanceur, spell) : refusDeFocalisation(lanceur, spell, s.catalogue) ?? refusDeLireAuGrimoire(lanceur, spell, false, s.catalogue));
@@ -192,9 +195,7 @@ export function gestesDeMagie(get: Get, set: Set) {
       const lanceur = actorIn(s, lanceurId);
       if (!lanceur) return;
       if (battle) {
-        const refus = refusDuTourDe(s, lanceur.id, { motif: 'horsDuTour', qui: nomDe(lanceur) });
-        if (refus) return void refuserGesteDuSiege(get, set, refus);
-        if (refuseParSonEntree(get, set, 'evacuation-de-l-energie', lanceur, battle)) return;
+        if (refuseALaBarre(get, set, 'evacuation-de-l-energie', lanceur, battle)) return;
       } else if (refuseSi(get, set, () => refusDuLanceurOccupe(s, lanceur) ?? refusHorsDEtatDAgir(lanceur, s.catalogue) ?? (reserveAEvacuer(lanceur, s.catalogue) ? null : { motif: 'noReserveToVent' }))) return;
       const { spell, dr } = garanti(lanceur.focus, lanceur.id, 'réserve de Focalisation');
       lanceur.focus = undefined;
@@ -214,9 +215,7 @@ export function gestesDeMagie(get: Get, set: Set) {
       const lanceur = actorIn(s, lanceurId);
       if (!lanceur) return;
       if (battle) {
-        const refus = refusDuTourDe(s, lanceur.id, { motif: 'horsDuTour', qui: nomDe(lanceur) });
-        if (refus) return void refuserGesteDuSiege(get, set, refus);
-        if (refuseParSonEntree(get, set, 'dissipation', lanceur, battle)) return;
+        if (refuseALaBarre(get, set, 'dissipation', lanceur, battle)) return;
       } else if (refuseSi(get, set, () => refusHorsDEtatDAgir(lanceur, s.catalogue))) return;
       // LDB 46 l.163 ; LDB 09 l.30
       if (!peutDissiper(lanceur, s.catalogue, true)) {

@@ -1,16 +1,6 @@
 /** Les formes que les couches du paysage composent : un tirage à graine, une crête en bruit, un sapin, un feuillu, un palmier, un
  *  fromager, leurs palmes et leurs feuilles. */
-
-/** Une suite de nombres de 0 à 1, la même à chaque lecture pour une même `graine`. */
-export function alea(graine: number): () => number {
-  let a = graine;
-  return () => {
-    a = (a + 0x6d2b79f5) | 0;
-    let t = Math.imul(a ^ (a >>> 15), 1 | a);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
+import { seedStream } from '../../../lib/hash';
 
 /** Un nombre écrit au dixième. */
 export const n = (v: number) => String(Math.round(v * 10) / 10);
@@ -18,7 +8,7 @@ export const n = (v: number) => String(Math.round(v * 10) / 10);
 /** Une crête : sa ligne de -10 à 1610, à `base` sous ses pics les plus hauts de `amplitude`, un bruit lissé de
  *  graine `graine` sur `echelle` px ; `aigue` : des pics en arête. */
 export function crete(graine: number, base: number, amplitude: number, echelle: number, aigue = false): [number, number][] {
-  const r = alea(graine);
+  const r = seedStream(graine);
   const table = Array.from({ length: 512 }, () => r());
   const bruit = (x: number) => {
     const i = Math.floor(x), f = x - i, u = f * f * (3 - 2 * f);

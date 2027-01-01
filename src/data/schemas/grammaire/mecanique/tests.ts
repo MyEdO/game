@@ -221,6 +221,18 @@ export const stakeRefSchema = z.union([
   authoredStakeSchema,
 ]);
 
+/** Le Test étendu : son jet, sa Difficulté, son libellé, le DR à atteindre et son enjeu. Forme partagée, sans refine. LDB 12 l.172-174 */
+export const testEtenduSchema = nommerChamps(z.strictObject({
+  ...jetSchema.shape,
+  difficulty: difficultySchema,
+  label: z.string(),
+  ...cibleEtendueSchema.shape,
+  stake: stakeRefSchema,
+}), {
+  ...metaDesChamps(jetSchema, { exigees: true }), difficulty: { label: 'Difficulté' }, label: { label: 'libellé', texte: { regime: 'designation' } },
+  ...metaDesChamps(cibleEtendueSchema, { exigees: true }), stake: { label: 'enjeu' },
+});
+
 /** FACILITATION d'un jet par ce que porte le jeteur (Compétence, Talent) : `steps` crans plus facile,
  *  au signe d'`easeDifficulty` (`src/engine/tests.ts`). Forme partagée (`FlowTest.easierIf`, Spécial
  *  d'un jeu de taverne). */

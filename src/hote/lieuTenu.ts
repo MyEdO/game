@@ -5,6 +5,8 @@
  */
 import {
   catalogueDu,
+  collectionDuCatalogue,
+  entreeDe,
   formatDice,
   formatEffetSigne,
   formatMoney,
@@ -71,9 +73,9 @@ export function tenirEnScene(etat: Partie, tenue: TenueAuCommerce): DomaineEnSce
     ...(ici && colonie ? [{ id: 'colonie', nom: t('ecran.lieuTenu.service.colonie'), contenu: () => laColonie(ici, colonie) }] : []),
     ...(lieu.postes.length || lieu.enRang.length ? [{ id: 'hommes', nom: t('ecran.lieuTenu.service.hommes'), contenu: () => lesHommes(lieu, geste) }] : []),
     ...(travaux ? [{ id: 'travaux', nom: t('ecran.lieuTenu.service.travaux'), contenu: () => lesTravaux(lieu, travaux, geste) }] : []),
-    ...(constructions ? [{ id: 'constructions', nom: t('ecran.lieuTenu.service.constructions'), contenu: () => lesConstructions(lieu, constructions, tenue, geste) }] : []),
+    ...(constructions ? [{ id: 'constructions', nom: t('ecran.lieuTenu.service.constructions'), contenu: () => lesConstructions(lieu, constructions, tenue, geste, cat) }] : []),
     ...(commandement ? [{ id: 'chefs', nom: t('ecran.lieuTenu.service.chefs'), contenu: () => lesChefs(etat, commandement, geste, cat) }] : []),
-    { id: 'habitants', nom: t('ecran.lieuTenu.service.habitants'), contenu: () => lesHabitants(lieu, geste) },
+    { id: 'habitants', nom: t('ecran.lieuTenu.service.habitants'), contenu: () => lesHabitants(lieu, geste, cat) },
   ], tenue.service);
 }
 
@@ -209,23 +211,27 @@ const faitAuLieu = (c: Construction): string => suite(
   c.vivres > 0 && t('ecran.lieuTenu.stocke', { n: nombre(c.vivres) }), c.produit && t('ecran.lieuTenu.produit', { nom: c.produit }),
 );
 
+/** Les carrières de ceux qu'une page montre à l'œuvre pour ce que règle une affaire de ville, `touche`. */
+export const figurantsDe = (touche: 'guet' | 'rues' | 'construit', cat: Catalogue): readonly string[] =>
+  collectionDuCatalogue('affairesDeVille', cat).find((a) => a.figurants && a.issues.some((i) => i.effects?.[touche] !== undefined))?.figurants ?? [];
+
 /** Le chantier `c` d'un lieu, à ce qu'il en reste. */
-export const chantierDebout = (c: { nom: string; faits: number; jours: number } | null): FigureDuDomaine => ({
-  id: 'chantier', nom: t('ecran.lieuTenu.leChantier'), sous: c?.nom ?? t('ecran.lieuTenu.sansChantier'), figures: c ? BATISSEURS.map((x, k) => figurant('carriere', x, k)) : [], tenu: null,
+export const chantierDebout = (c: { nom: string; faits: number; jours: number } | null, cat: Catalogue): FigureDuDomaine => ({
+  id: 'chantier', nom: t('ecran.lieuTenu.leChantier'), sous: c?.nom ?? t('ecran.lieuTenu.sansChantier'), figures: c ? figurantsDe('construit', cat).map((x, k) => figurant('carriere', x, k)) : [], tenu: null,
   mesure: c && { nom: t('ecran.lieuTenu.finiDans'), dit: compte('jours', c.jours - c.faits), jauge: [c.faits, c.jours] },
 });
 
 /** Ce que l'on bâtit, par ce qu'il sert. */
 const FAMILLES = ['bourse', 'defense', 'habitants'] as const;
 /** Le chantier du lieu et ce qu'on y a bâti ; à qui le tient, ce qu'il peut y bâtir, par ce qu'il y sert. MyEdO/game#6075 */
-function lesConstructions(lieu: Lieu, { chantier, debout, offres }: Constructions, { choisi, voie }: TenueAuCommerce, geste: Geste): ServiceDuDomaine {
+function lesConstructions(lieu: Lieu, { chantier, debout, offres }: Constructions, { choisi, voie }: TenueAuCommerce, geste: Geste, cat: Catalogue): ServiceDuDomaine {
   const somme = (cle: 'revenu' | 'vivres' | 'puissance') => debout.reduce((n, c) => n + c[cle], 0);
   const [revenu, vivres, puissance] = [somme('revenu'), somme('vivres'), somme('puissance')];
   const familles = FAMILLES.map((sert) => ({ sert, siennes: (offres ?? []).filter((o) => o.sert === sert) })).filter((f) => f.siennes.length > 0);
   const vue = familles.find((f) => choisi === `sert/${f.sert}`) ?? familles[0];
   const prise = vue?.siennes.find((o) => o.id === voie && o.refus === null) ?? vue?.siennes.find((o) => o.refus === null);
   return {
-    debout: [chantierDebout(chantier), ...lieu.humeurs.slice(0, 1).map(habitants)],
+    debout: [chantierDebout(chantier, cat), ...lieu.humeurs.slice(0, 1).map((h) => habitants(h, cat))],
     comptes: [
       { id: 'debout', nom: t('ecran.lieuTenu.debout'), valeur: nombre(debout.length), sous: debout.map((c) => c.nom).join(', ') },
       ...(revenu ? [{ id: 'revenu', nom: t('ecran.lieuTenu.revenuDesConstructions'), valeur: avecSigne(revenu, argent) }] : []),
@@ -307,18 +313,14 @@ function lesChefs(etat: Partie, { chefs, vu, prendre, quitter }: Commandement, g
   };
 }
 
-/** Ceux qui bâtissent. */
-const BATISSEURS = ['artisan', 'villageois', 'artisan'] as const;
-/** Les gens du lieu, à leur carrière. */
-const GENS = ['bourgeois', 'artisan', 'villageois', 'marchand', 'nonne'] as const;
 /** Les habitants d'un lieu, debout, à leur humeur `h`. */
-export const habitants = (h: { id: string; nom: string; score: number; max: number; palier: string | null }): FigureDuDomaine => ({
-  id: `humeur/${h.id}`, nom: t('ecran.lieuTenu.service.habitants'), sous: h.palier ?? '', figures: GENS.map((c) => figurant('carriere', c)), tenu: null,
+export const habitants = (h: { id: string; nom: string; score: number; max: number; palier: string | null }, cat: Catalogue): FigureDuDomaine => ({
+  id: `humeur/${h.id}`, nom: t('ecran.lieuTenu.service.habitants'), sous: h.palier ?? '', figures: (entreeDe('jauges', h.id, cat)?.figurants ?? []).map((c) => figurant('carriere', c)), tenu: null,
   mesure: { nom: h.nom, dit: t('ecran.jauge', { courant: h.score, max: h.max }), jauge: [h.score, h.max] },
 });
 
 /** L'humeur des habitants, ce que la semaine lui fait, qui refusera de servir, et l'indemnité. EERC 108 l.5-39 */
-function lesHabitants(lieu: Lieu, geste: Geste): ServiceDuDomaine {
+function lesHabitants(lieu: Lieu, geste: Geste, cat: Catalogue): ServiceDuDomaine {
   const dit = ({ seuil, postes, atteint }: Lieu['humeurs'][number]['seuils'][number]) => {
     const noms = listeEt(postes.map((p) => t(`tour.poste.${p}`))), cle = postes.length > 1 ? 'efusent' : 'efuse';
     return ligne(`avis/${postes.join('-')}`, atteint ? t(`ecran.lieuTenu.r${cle}`, { postes: enTete(noms) }) : t(`ecran.lieuTenu.sousR${cle}`, { seuil, postes: noms }), 'alerte');
@@ -326,7 +328,7 @@ function lesHabitants(lieu: Lieu, geste: Geste): ServiceDuDomaine {
   const seuils = lieu.humeurs.flatMap((h) => { const prochain = h.seuils.find((x) => !x.atteint); return [...h.seuils.filter((x) => x.atteint), ...(prochain ? [prochain] : [])]; });
   const [premiere] = lieu.humeurs;
   return {
-    debout: [...lieu.humeurs.map(habitants), ...lieu.auLieu.filter((x) => x.homme.poste === 'guet').map((x): FigureDuDomaine => ({
+    debout: [...lieu.humeurs.map((h) => habitants(h, cat)), ...lieu.auLieu.filter((x) => x.homme.poste === 'guet').map((x): FigureDuDomaine => ({
       id: x.id, nom: nomDeTroupe(x, lieu.auLieu), sous: suite(nombre(x.nombre), chefDit(posteDe(lieu, x))), figures: foule(x.homme.id, x.nombre), tenu: null, mesure: complet(posteDe(lieu, x)),
     }))],
     feuille: {

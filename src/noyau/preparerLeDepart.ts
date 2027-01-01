@@ -14,7 +14,7 @@ import { fromBrass, toBrass, type Money } from '../engine/money';
 import { distanceDeRoute, type Distance, type TravelMode } from '../engine/travel';
 import { garanti } from '../lib/garanti';
 import type { IdDeLieu } from '../lib/idDeLieu';
-import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { dataLabel } from '../data/schemas/dataLabel';
 import type { IconId } from '../data/schemas/icons';
@@ -88,9 +88,7 @@ export interface DepartEnPreparation { route: IdDeRoute; mode: IdDeModeDeVoyage;
 
 type EtatDuDepart = Jeu & CatalogueDeLaPartie;
 
-/** L'argent, en sous de cuivre, que la compagnie du groupe garde au cas où, tant qu'elle ne l'a pas réglé, et le pas de son
- *  réglage. Valeurs maison MyEdO/game#5602 */
-const EPARGNE_DE_DEPART = 240;
+/** Les sous de cuivre entre deux réserves offertes au joueur. */
 const PAS_DE_L_EPARGNE = 60;
 
 /** Le dessin de chaque sorte de préparatif ; une Activité montre le sien. */
@@ -177,8 +175,8 @@ export function expeditionsDepuis(s: EtatDuDepart, ici: IdDeLieu): ExpeditionEnV
 const bourseDuGroupe = (s: Jeu): number => toBrass(bourseDeLaCotisation(s, cotisationDeLaCompagnie(s, s.compagnieDuGroupe)));
 
 /** Ce que la compagnie du groupe garde au cas où, en sous de cuivre : son réglage (`Compagnie.epargne`), sinon
- *  `EPARGNE_DE_DEPART`, au plus ce que sa bourse porte. */
-export const epargneDuGroupe = (s: Jeu): number => Math.min(compagnieParId(s, s.compagnieDuGroupe)?.epargne ?? EPARGNE_DE_DEPART, bourseDuGroupe(s));
+ *  `epargne-de-depart-sous`, au plus ce que sa bourse porte. */
+export const epargneDuGroupe = (s: EtatDuDepart): number => Math.min(compagnieParId(s, s.compagnieDuGroupe)?.epargne ?? regle('epargne-de-depart-sous', catalogueDu(s)), bourseDuGroupe(s));
 
 /** Les bornes de ce que la compagnie du groupe garde au cas où, en sous de cuivre. */
 export const bornesDeLEpargne = (s: Jeu): { min: number; max: number; pas: number } => ({ min: 0, max: bourseDuGroupe(s), pas: PAS_DE_L_EPARGNE });

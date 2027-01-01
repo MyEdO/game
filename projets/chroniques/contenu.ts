@@ -3,6 +3,7 @@
  *  Reikland (`ContenuDUnJeu`, `src/hote/contenu.ts`), remis à sa partie (`partie.ts`). */
 import type { ContenuDUnJeu } from '../../src/hote/contenu';
 import { adresseDeCreation, campagneDuPaquet, type BuiltinCampaign, type ProfilsDeCompagnie, type ReglageDuTour } from '../../src/noyau';
+import composition from './composition.json';
 import chroniquesProjet from './chroniques-projet.json';
 
 /** Le paquet du projet : la carte du Reikland, ses compagnies de départ et un plateau de rencontre par nature de lieu et
@@ -12,77 +13,15 @@ import chroniquesProjet from './chroniques-projet.json';
  *  ADE I 28 l.102 ; valeur d'adaptation MyEdO/game#7464 */
 export const chroniques: BuiltinCampaign = campagneDuPaquet(chroniquesProjet, 'chroniques-projet.json');
 
-/** Les vivres d'une recrue, en tête de son équipement de niveau 1. LDB 18 l.340 ; valeur d'adaptation MyEdO/game#5906 */
-const RATIONS = Array.from({ length: 3 }, () => ({ id: 'ration' }) as const);
-
-/** Les sorts de Magie mineure qu'un lanceur des cultes apprend avec le Talent : ceux que le noyau applique et que l'IA
- *  lance en combat avec effet, mesurés au ticket. Valeur d'adaptation MyEdO/game#6002 */
-const SORTS_MINEURS = [{ id: 'flechette' }, { id: 'choc' }, { id: 'eblouissant' }] as const;
-
-/** Le livre du projet : les plans des carrières de recrue sans plan dans la base, chacun ses vivres et la première
+/** Le livre du projet (`composition.json`) : les plans des carrières de recrue sans plan dans la base, chacun ses vivres et la première
  *  Caractéristique de son niveau 1, le patrouilleur routier la Compétence qui soigne son cheval (LDB 08 l.1874 ; AA 66 l.7) ; ceux des lanceurs des cultes, les Talents clés de chaque niveau, au niveau 1 dans
- *  l'ordre où le Talent de carrière les vise (`talentDuPlan`), les sorts qu'ils ouvrent, puis les Compétences et Caractéristiques de la carrière (careerLevels.json `magus-du-culte-de-tzeentch-1` à
- *  `-4`, `guerrier-de-tzeentch-1` à `-4`). Valeur d'adaptation MyEdO/game#5906, MyEdO/game#5958, MyEdO/game#6002, MyEdO/game#6407 */
-const LIVRE = {
-  'plans-de-carriere.json': [
-    ...([
-      ['garde', 'Garde', 'capacite-de-combat'], ['eclaireur', 'Éclaireur', 'endurance'],
-      ['patrouilleur-routier', 'Patrouilleur routier', 'capacite-de-tir', { 2: [{ id: 'soin-aux-animaux' }] }], ['patrouilleur-fluvial', 'Patrouilleur fluvial', 'capacite-de-tir'],
-      ['hors-la-loi', 'Hors-la-loi', 'capacite-de-combat'], ['contrebandier', 'Contrebandier', 'agilite'],
-    ] as const).map(([id, label, carac, skills = {}]) => ({
-      id, type: 'plans-de-carriere', label, maison: `plan de la recrue ${id} des compagnies de Chroniques, MyEdO/game#5906`, carriere: { id },
-      talents: {}, skills, characteristics: { 1: [carac] }, equipement: { 1: RATIONS },
-    } as const)),
-    {
-      id: 'magus-du-culte-de-tzeentch', type: 'plans-de-carriere', label: 'Magus du culte de Tzeentch',
-      maison: 'plan du magus de la Main pourpre des compagnies de Chroniques, MyEdO/game#6002', carriere: { id: 'magus-du-culte-de-tzeentch' },
-      talents: { 1: [{ id: 'magie-mineure' }], 2: [{ id: 'magie-du-chaos', spec: 'tzeentch' }], 3: [{ id: 'magie-du-chaos', spec: 'tzeentch' }], 4: [{ id: 'effrayant' }] },
-      spells: { 1: SORTS_MINEURS, 2: [{ id: 'feu-rose-de-tzeentch' }], 3: [{ id: 'feu-bleu-de-tzeentch' }] },
-      skills: {
-        1: [{ id: 'focalisation', spec: 'dhar' }, { id: 'langue', spec: 'magick' }, { id: 'perception' }],
-        2: [{ id: 'focalisation', spec: 'dhar' }, { id: 'langue', spec: 'magick' }, { id: 'esquive' }],
-        3: [{ id: 'focalisation', spec: 'dhar' }, { id: 'langue', spec: 'magick' }, { id: 'corps-a-corps', spec: 'base' }],
-        4: [{ id: 'focalisation', spec: 'dhar' }, { id: 'langue', spec: 'magick' }, { id: 'esquive' }],
-      },
-      characteristics: { 1: ['force-mentale', 'intelligence'], 2: ['force-mentale', 'intelligence'], 3: ['force-mentale', 'agilite'], 4: ['force-mentale', 'endurance'] },
-      equipement: { 1: RATIONS },
-    },
-    {
-      id: 'guerrier-de-tzeentch', type: 'plans-de-carriere', label: 'Guerrier de Tzeentch',
-      maison: 'plan du guerrier de la Couronne rouge des compagnies de Chroniques, MyEdO/game#6002', carriere: { id: 'guerrier-de-tzeentch' },
-      talents: { 1: [{ id: 'corruption-choisie' }, { id: 'coup-puissant' }], 2: [{ id: 'magie-mineure' }], 3: [{ id: 'magie-du-chaos', spec: 'tzeentch' }], 4: [{ id: 'tueur' }] },
-      spells: { 2: SORTS_MINEURS, 3: [{ id: 'feu-rose-de-tzeentch' }] },
-      skills: {
-        1: [{ id: 'corps-a-corps', spec: 'base' }, { id: 'athletisme' }, { id: 'perception' }],
-        2: [{ id: 'corps-a-corps', spec: 'base' }, { id: 'esquive' }, { id: 'resistance' }],
-        3: [{ id: 'corps-a-corps', spec: 'base' }, { id: 'focalisation', spec: 'dhar' }, { id: 'langue', spec: 'magick' }],
-        4: [{ id: 'corps-a-corps', spec: 'base' }, { id: 'esquive' }, { id: 'calme' }],
-      },
-      characteristics: { 1: ['capacite-de-combat', 'endurance'], 2: ['capacite-de-combat', 'force-mentale'], 3: ['capacite-de-combat', 'agilite'], 4: ['capacite-de-combat', 'force'] },
-      equipement: { 1: RATIONS },
-    },
-  ],
-} as const;
+ *  l'ordre où le Talent de carrière les vise (`talentDuPlan`), les sorts qu'ils ouvrent, dont ceux de Magie mineure que l'IA lance en combat avec effet, puis les Compétences et Caractéristiques de la carrière.
+ *  LDB 18 l.340 ; valeur d'adaptation MyEdO/game#5906, MyEdO/game#5958, MyEdO/game#6002, MyEdO/game#6407 */
+const LIVRE = composition.livre;
 
 /** Les plans du soldat et du répurgateur de la base, leurs vivres en tête de leur équipement de niveau 1, le reste tel
  *  quel. Valeur d'adaptation MyEdO/game#5906, MyEdO/game#5958 */
-const MODIFICATIONS = {
-  plansDeCarriere: {
-    soldat: {
-      equipement: {
-        1: [...RATIONS, { id: 'arme-simple' }, { id: 'bouclier' }, { id: 'plastron-de-cuir' }],
-        2: [{ id: 'plastron' }, { id: 'heaume' }, { id: 'arc' }, { id: 'fleche' }],
-      },
-    },
-    repurgateur: {
-      equipement: {
-        1: [...RATIONS, { id: 'arme-simple' }, { id: 'veste-de-cuir' }],
-        2: [{ id: 'pistolet' }, { id: 'balle-et-poudre' }],
-        3: [{ id: 'chemise-de-mailles' }],
-      },
-    },
-  },
-} satisfies NonNullable<ContenuDUnJeu['composition']['modifications']>;
+const MODIFICATIONS = composition.modifications as unknown as NonNullable<ContenuDUnJeu['composition']['modifications']>;
 
 /** Une recrue de profil sous le livre du projet. */
 type Recrue = ProfilsDeCompagnie<typeof LIVRE>[string]['recrues'][number];

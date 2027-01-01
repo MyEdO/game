@@ -257,10 +257,10 @@ export { avecSesLocalisations, corruptionThreshold } from '../engine/corruption'
 export { HEAL_SKILL, actesDeSoin, libelleDeLActe, retraitParSoins, type HealMode } from '../engine/healing';
 export type { QualiteDeRepos } from '../data/schemas/grammaire/valeurs/enums';
 export type { Prix, PrixSansTirage, SujetDuJet } from '../data/schemas/grammaire/mecanique/valeursDOp';
-export { memeSpecialisation, refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
+export { idDe, memeSpecialisation, recordDIds, refCouvre, refOuSpec, refs, type RefDesignee } from '../data/schemas/grammaire/ref';
 export { champsDeChoix, parAdresse } from '../data/schemas/grammaire/choixDeCreation';
 export { quantiteImprimee } from '../data/schemas/grammaire/ficheDeHeros';
-export { parserSousCatalogue } from '../data/schemas/catalogue/references';
+export { jugerSousCatalogue, parserSousCatalogue } from '../data/schemas/catalogue/references';
 export { fluxDeCreation, skillCharacteristicById } from '../engine/character';
 export { ETATS_HORS_DE_COMBAT } from '../engine/etatsHorsDeCombat';
 export { libelleDeCouleur, tableDeTalents } from '../data/schemas/catalogue/creation';
@@ -400,6 +400,7 @@ export {
   dessinDeLaPiece,
   dessinDeLArme,
   dessinDuBouclier,
+  rangementDe,
   silhouetteDeLaRace,
   type DessinDuCorps,
   type DessinDeLArme,
@@ -736,8 +737,8 @@ export {
   surelevationMaximale,
 } from './edition/meublesDuTrace';
 export { meublerLesNiveauxVides } from './edition/mobilierDuTrace';
-export { TRAINS_DE_VIE } from './monde/batiment/trainsDeVie';
 export { mobilierDOffice } from './monde/batiment/mobilierDOffice';
+export { decoupeDOffice } from './monde/batiment/trainsDeVie';
 export type { MaisonDOffice, MeubleDOffice } from './monde/batiment/mobilierDOffice';
 export { habillerLesMaisons, refaireLeDevant } from './edition/habillageDesMaisons';
 export { maconnerLesMaisons } from './edition/maconnerieDesMaisons';
@@ -1083,10 +1084,10 @@ export {
 } from './interludeEnVue';
 export { faitsDeLaPratique } from './interlude/pratique';
 export { refusDeLInterlude } from './interlude/ouverture';
-export { RYTHME_DES_ACTIVITES } from './interlude/budget';
+export { rythmeDesActivites } from './interlude/budget';
 export { ACTIVITE_KIND } from './interlude/activite';
 export { activiteDuChangement } from './verdictsDInterlude/accueil';
-export { seDonneDOffice } from './verdictsDInterlude/cibles';
+export { opsDuFlow, seDonneDOffice } from './verdictsDInterlude/cibles';
 export { batailleEnVue, type BatailleEnVue, type EffetDeScene } from './batailleEnVue';
 export { reposEnVue, type ReposEnVue } from './reposEnVue';
 export { LIBELLES_DE_CHAMBRE, TITRE_DE_LA_NUIT, gesteDuRepos, refusDuRepos } from './restFlow';
@@ -1118,7 +1119,7 @@ export { declarationDuReglageNomme, REGLAGES_DE_L_ATTAQUE, REGLAGES_DE_L_INCANTA
 export { VERBE_DE_CHOIX, declarationDuChoixNomme, type AxeDuChoix, type FenetreAChoix } from './choixDesFenetres';
 export { reglageDuChoixDeFenetre, reglagesDesChoix, type CoutDeLaValeur } from './choixDeFenetre';
 export { CHAR_LABELS, montantAffiche } from '../engine/types';
-export { exposureFirstFailChars, SECOND_FAIL } from '../engine/exposure';
+export { libellesDeLEchecDExposition } from '../engine/exposure';
 export { findFallTable } from '../data/schemas/catalogue/shipCriticals';
 export { formatDice, formatEffetSigne } from '../engine/dice';
 export {

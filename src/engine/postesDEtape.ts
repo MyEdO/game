@@ -10,7 +10,7 @@ import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import { cibleDuTest, seuilModule } from './tests';
 import { getTestPolicy } from './testPolicy';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { drDesEffets } from './conditions';
 import { drDuPorteur } from './apportsDeLaFiche';
 import { forageYield, type Fourrage, type ProfilDeVoyage, type Weather } from './travelStages';
@@ -185,10 +185,6 @@ export function cibleAtteinte(hero: Combatant, def: ActivityDef, cat: Catalogue)
   return seuilModule(cibleDuTest(spec.value, spec.difficulty, spec.skillMod, getTestPolicy(cat)), { solde: 0, dr }, undefined, cat);
 }
 
-/** La cible du Test sous laquelle un héros ne prend pas d'office une Activité dont l'échec l'épuise pour de bon : autant
- *  de chances de réussir que d'échouer. Lustria 83 l.68 ; valeur maison MyEdO/game#7616 */
-export const CIBLE_DU_ROLE_EPUISANT = 50;
-
 /** L'échec de l'Activité `def` coûte-t-il à qui la tente : un État, ou les effets d'un palier d'échec. PUR. */
 const echecCouteux = (def: ActivityDef): boolean => !!def.failExtenue || !!def.issues?.some((o) => o.on === 'echec' && !!o.ops?.length);
 
@@ -200,11 +196,11 @@ function epuisePourDeBon(def: ActivityDef, cat: Catalogue): boolean {
 }
 
 /** Rôle de marche INFÉRÉ d'un héros, ses vivres couvrant la route : sa `meilleureActivite`, aucune quand son échec l'épuise
- *  pour de bon (`epuisePourDeBon`) et que sa cible est sous `CIBLE_DU_ROLE_EPUISANT`. Défaut quand le joueur n'a pas épinglé
+ *  pour de bon (`epuisePourDeBon`) et que sa cible est sous `role-epuisant-cible`. Défaut quand le joueur n'a pas épinglé
  *  de `travelRole`. EDOC 053 l.5 ; Lustria 83 l.66-68. PUR. */
 export function defaultTravelRole(hero: Combatant, activites: readonly ActivityDef[], cat: Catalogue): string | null {
   const m = meilleureActivite(hero, activites, cat);
-  const renonce = m && epuisePourDeBon(m.option, cat) && cibleAtteinte(hero, m.option, cat) < CIBLE_DU_ROLE_EPUISANT;
+  const renonce = m && epuisePourDeBon(m.option, cat) && cibleAtteinte(hero, m.option, cat) < regle('role-epuisant-cible', cat);
   return m && !renonce ? m.option.id : null;
 }
 
@@ -216,19 +212,12 @@ const bouchesNourries = (def: Pick<ActivityDef, 'id' | 'fourrage' | 'rendement'>
   return forageYield({ success: true, sl: 0 }, f, cat) || forageYield({ success: true, sl: 1 }, f, cat);
 };
 
-/** La cible du Test sous laquelle un héros n'est pas envoyé d'office fourrager. Valeur maison MyEdO/game#7616 */
-export const CIBLE_A_TENTER = 30;
-
-/** La cible du Test sous laquelle nul n'est envoyé d'office tenter une Activité de site dont l'échec coûte
- *  (`echecCouteux`). Valeur maison MyEdO/game#7616 */
-export const CIBLE_AU_SITE = 20;
-
 /** Une compagnie sur place envoie-t-elle d'office `hero` à l'Activité de site `def`, qu'il réussit à `cible` : sans rien à
- *  y perdre, à la moindre chance ; sinon, à `CIBLE_AU_SITE` au moins. PUR. MyEdO/game#7616 */
-export const seTenteAuSite = (def: ActivityDef, cible: number): boolean => cible >= (echecCouteux(def) ? CIBLE_AU_SITE : 1);
+ *  y perdre (`echecCouteux`), à la moindre chance ; sinon, à `site-activite-cible` au moins. PUR. MyEdO/game#7616 */
+export const seTenteAuSite = (def: ActivityDef, cible: number, cat: Catalogue): boolean => cible >= (echecCouteux(def) ? regle('site-activite-cible', cat) : 1);
 
 /** Le fourrage inféré de ceux de `heros` qui partent chercher à manger : du mieux placé au moins bien, sa meilleure
- *  Activité de fourrage (`meilleureActivite`, la plus nourrissante à valeur égale) à `CIBLE_A_TENTER` au moins,
+ *  Activité de fourrage (`meilleureActivite`, la plus nourrissante à valeur égale) à `fourrage-cible` au moins,
  *  jusqu'à nourrir `bouches` (`bouchesNourries`). Valeur maison MyEdO/game#7616. PUR. */
 function fourrageursInferes(heros: readonly Combatant[], activites: readonly ActivityDef[], bouches: number, cat: Catalogue): Map<string, string> {
   if (bouches <= 0) return new Map();
@@ -236,7 +225,7 @@ function fourrageursInferes(heros: readonly Combatant[], activites: readonly Act
   const candidats = heros.flatMap((h) => {
     const m = meilleureActivite(h, fourrages, cat);
     const cible = m ? cibleAtteinte(h, m.option, cat) : 0;
-    return m && cible >= CIBLE_A_TENTER ? [{ id: h.id, option: m.option, cible }] : [];
+    return m && cible >= regle('fourrage-cible', cat) ? [{ id: h.id, option: m.option, cible }] : [];
   }).sort((a, b) => b.cible - a.cible);
   const partent = new Map<string, string>();
   let reste = bouches;
@@ -249,14 +238,14 @@ function fourrageursInferes(heros: readonly Combatant[], activites: readonly Act
 }
 
 /** Ceux de `heros` qui tiennent d'office une Activité dont la meilleure issue vaut pour tous (`issueDuBilan`), hors de celles que
- *  `tenues` nomme : chacune à qui la réussit le mieux (`cibleAtteinte`), une par héros, à `CIBLE_A_TENTER` au moins quand s'en passer ne
+ *  `tenues` nomme : chacune à qui la réussit le mieux (`cibleAtteinte`), une par héros, à `fourrage-cible` au moins quand s'en passer ne
  *  coûte rien (`prixDeLAbsence`), leurs `compagnons` compris à l'accès. PUR. DSLF 118 l.23 */
 export function guidesInferes(heros: readonly Combatant[], activites: readonly ActivityDef[], tenues: ReadonlySet<string>, cat: Catalogue, compagnons: readonly Combatant[] = heros): Map<string, string> {
   const guides = new Map<string, string>();
   for (const def of activites) {
     if (issueDuBilan(def) !== 'meilleur' || tenues.has(def.id)) continue;
     const guide = maxBy(heros.filter((h) => !guides.has(h.id) && !refusCandidatActivite(h, def, cat, compagnons)), (h) => cibleAtteinte(h, def, cat))?.item;
-    if (guide && (prixDeLAbsence(def) || cibleAtteinte(guide, def, cat) >= CIBLE_A_TENTER)) guides.set(guide.id, def.id);
+    if (guide && (prixDeLAbsence(def) || cibleAtteinte(guide, def, cat) >= regle('fourrage-cible', cat))) guides.set(guide.id, def.id);
   }
   return guides;
 }

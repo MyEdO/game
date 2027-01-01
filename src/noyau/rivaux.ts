@@ -3,7 +3,7 @@
  * (`rivalDe`) s'installe dans la ville, prend des gens à l'Entreprise ou lui en laisse, perd ceux qu'on intimide, les
  * niveaux qu'il n'a plus de quoi tenir, et ferme (op `rivalite`). ADE3 09 l.31 ; ADE3 12 l.33-35, l.47-65 (maison)
  */
-import { entreeDe } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, regle } from '../data/schemas/catalogue/catalogue';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { cleDuNoeud, type RefDeLieu } from '../data/schemas/grammaire/lieu';
 import { catalogueDu } from '../engine/catalogueDu';
@@ -25,9 +25,6 @@ import { nomDuLieu, placeById, villeDuLieu, type PlaceService } from './worldMap
 import { etablissementAjoute, etablissementNeuf, majLieu } from './worldMapEdit';
 
 type Rivalite = Extract<GameOp, { op: 'rivalite' }>;
-
-/** Chaque DR fait partir un employé du rival sur dix qu'on intimide, un sur cinq qu'on bat. Valeurs maison */
-const PART_PERDUE = { menacer: 10, frapper: 5 } as const;
 
 /** Le rival de l'Entreprise de l'établissement `ref` (`rivalDe`) ; `undefined` : aucun. PUR. */
 export const rivalDeLEntreprise = (s: Jeu & Partial<CatalogueDeLaPartie>, ref: RefDeLieu): RefDeLieu | undefined =>
@@ -87,7 +84,7 @@ export function rivaliser(get: Get, set: Set, ref: RefDeLieu, { geste }: Rivalit
   const avant = gensDe(get(), de);
   const total = avant.reduce((n, x) => n + x.n, 0);
   const dr = Math.max(1, sl ?? 1);
-  const pertes = demarquer(get, set, de, { op: 'demarquer', ...(geste === 'subir' ? { auHasard: true } : { n: geste === 'debaucher' ? dr : Math.max(dr, Math.ceil((total * dr) / PART_PERDUE[geste])) }) }, heroId, Number, des);
+  const pertes = demarquer(get, set, de, { op: 'demarquer', ...(geste === 'subir' ? { auHasard: true } : { n: geste === 'debaucher' ? dr : Math.max(dr, Math.ceil((total * dr) / regle(geste === 'menacer' ? 'concurrent-intimide-un-sur' : 'concurrent-frappe-un-sur', catalogueDu(get())))) }) }, heroId, Number, des);
   if (!Array.isArray(pertes)) return pertes;
   const lignes = gensDe(get(), de).flatMap(({ id, n }) => {
     const partis = garanti(avant.find((x) => x.id === id), id, 'poste de la sorte').n - n;

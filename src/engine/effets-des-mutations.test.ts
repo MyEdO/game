@@ -143,7 +143,7 @@ describe('Son corps', () => {
     expect([isWeatherWarded(velu, 'froid', cat), isWeatherWarded(velu, 'chaleur', cat)]).toEqual([true, false]);
     const penalites = (c: Combatant, volet: 'froid' | 'chaleur') => {
       applyExposureFailure(c, 1, null, volet, 0, cat, () => 0);
-      return echecsDExpositionPoses(c, volet).map((e) => e.bonus);
+      return echecsDExpositionPoses(c, volet, cat).map((e) => e.bonus);
     };
     expect(new Set(penalites(velu, 'chaleur'))).toEqual(new Set([-20]));
     expect(new Set(penalites(combattantDeTest(), 'chaleur'))).toEqual(new Set([-10]));

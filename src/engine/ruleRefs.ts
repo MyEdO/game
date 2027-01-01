@@ -265,6 +265,7 @@ export const TESTS_DE_REGLE = {
   'influences-corruptrices': ['physique', 'spirituelle'],
   corrompu: ['contenir'],
   'temps-de-voyage': ['marche-forcee'],
+  'activites-de-voyage': ['double-journee'],
   'bras-de-fer-en-ville': ['initier', 'tenir-tete'],
   'cout-de-la-guerre': ['retenir'],
   'affamer-une-place': ['retenir', 'sommer', 'tenir-bon'],

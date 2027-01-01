@@ -10,7 +10,7 @@ import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { EffectSource } from '../engine/types';
 import type { SuiteDUneFranche } from '../engine/journal';
 import type { Id } from '../data/schemas/grammaire/ref';
-import { entreeDe, regle } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../engine/catalogueDu';
 import { minutesParSemaine } from '../engine/clock';
 import type { Troupe } from '../engine/effectifs';
@@ -29,8 +29,8 @@ type EnJeu = Jeu & CatalogueDeLaPartie;
 /** La règle des compagnies franches, enjeu de leurs Tests. */
 export const REGLE_DES_FRANCHES = { kind: 'regle', id: 'compagnies-franches' } as const satisfies EffectSource;
 
-/** Les semaines d'un contrat. Valeur maison. AA 21 l.5 */
-export const SEMAINES_DU_CONTRAT = 8;
+/** Les délais d'un contrat, en semaines. Donnée maison. AA 21 l.5 ; AU2 55 l.83 */
+export const delaisDuContrat = (cat: Catalogue) => garanti(entreeDe('regles', REGLE_DES_FRANCHES.id, cat)?.delaisDuContrat, REGLE_DES_FRANCHES.id, 'délais d’un contrat');
 
 /** Qui emploie une compagnie franche : une faction, ou la compagnie d'un joueur. */
 export type Employeur = { readonly faction: Id<'faction'> } | { readonly compagnie: IdDeCompagnie };
@@ -72,7 +72,7 @@ export function changerDEmployeur(get: Get, set: Set, id: IdDeCompagnie, e: Empl
     const { jusqua: _jusqua, ...franche } = garanti(c.franche, id, 'compagnie franche');
     return {
       ...c, ...(e && 'compagnie' in e ? { sert: e.compagnie } : {}),
-      franche: { ...franche, depuis: gameTime, ...(e ? { jusqua: gameTime + SEMAINES_DU_CONTRAT * minutesParSemaine(catalogue) } : {}) },
+      franche: { ...franche, depuis: gameTime, ...(e ? { jusqua: gameTime + delaisDuContrat(catalogue).contratSemaines * minutesParSemaine(catalogue) } : {}) },
     };
   }) }));
   jouerLOpDeLaTenue(get, set, { op: 'changerDeFaction', compagnie: { id }, faction: faction === undefined ? null : { id: faction } });

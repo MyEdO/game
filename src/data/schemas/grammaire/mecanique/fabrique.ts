@@ -175,7 +175,7 @@ function opsDeLaTable(id: string, cat: Catalogue, vues = new Set<string>()): rea
   vues.add(id);
   const deployer = (ops: readonly OpParcourue[]): readonly OpParcourue[] => ops.flatMap((o) => [
     o, ...deployer([...(o.entries ?? []), ...(o.seuils ?? [])].flatMap((r) => r.ops)), ...deployer(o.ops ?? []),
-    ...(o.op === 'rollTable' && o.table ? opsDeLaTable(o.table.id, cat, vues) : []),
+    ...(o.op === 'rollTable' && typeof o.table === 'object' ? opsDeLaTable(o.table.id, cat, vues) : []),
   ]);
   return deployer((entreeDe('effectTables', id, cat)?.entries ?? []).flatMap((r) => r.ops));
 }
@@ -727,10 +727,10 @@ export const controlerLaCibleDeLaFeuille = (regimes: Regimes): z.core.$ZodCheck<
     const jugeeParSonEffet = porteur === 'personnage' && regimes[QUANTITES] === 'admis';
     if (regimes.opsDuNavire === 'admis') for (const { o, chemin } of opsJoueesEnPlace(ops)) {
       if (jugeeParSonEffet && (o.jauge || o.op === 'shipCritical')) continue;
-      const jauge = o.jauge && entreeDe('jauges', o.jauge.id, catalogue());
+      const jauge = o.jauge && !o.groupe && entreeDe('jauges', o.jauge.id, catalogue());
       if (jauge && jauge.porteur !== porteur)
         ctx.addIssue({ code: 'custom', path: ['ops', ...chemin, 'jauge', 'id'], message: `« ${jauge.label} » n’est pas une jauge ${porteur === 'navire' ? 'de navire' : 'de personnage'}.` });
-      else if (porteur === 'navire' && o.table && opsDeLaTable(o.table.id, catalogue()).some(({ op }) => op === 'jauge'))
+      else if (porteur === 'navire' && typeof o.table === 'object' && opsDeLaTable(o.table.id, catalogue()).some(({ op }) => op === 'jauge'))
         ctx.addIssue({ code: 'custom', path: ['ops', ...chemin, 'table', 'id'], message: `la table « ${o.table.id} » déplace une jauge de personnage : le navire ne la tient pas.` });
       else if (porteur === 'personnage' && 'tenue' in o)
         ctx.addIssue({ code: 'custom', path: ['ops', ...chemin, 'tenue'], message: 'Seule une jauge de navire se tient à un score.' });

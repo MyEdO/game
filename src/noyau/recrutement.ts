@@ -16,7 +16,7 @@ import { fromBrass, toBrass, type Money } from '../engine/money';
 import { nomOuAbsence } from '../engine/nom';
 import type { Combatant } from '../engine/types';
 import { carriereSousLEdition } from '../data/schemas/catalogue/carrieresAleatoires';
-import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { levelsForCareer, premierNiveau } from '../data/schemas/catalogue/porteurs';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { refCouvre } from '../data/schemas/grammaire/ref';
@@ -60,17 +60,6 @@ export interface MetierDuPoste { carriere: string; niveau: number; gages: number
 
 type EtatDuRecrutement = Jeu & CatalogueDeLaPartie;
 
-/** Ceux qu'un lieu peut avoir de prêts à partir chaque semaine pour un poste, et la chance de chacun d'y être, en pour cent ;
- *  leur plus haut niveau de carrière. Valeurs maison MyEdO/game#5602 */
-const PRETS_AU_LIEU = 2;
-const CHANCE_AU_LIEU = 50;
-const NIVEAU_DES_CANDIDATS = 2;
-/** La chance, chaque jour, qu'une affiche amène quelqu'un, en pour cent ; les semaines où elle reste ; ceux qu'elle fait
- *  attendre à la fois. Valeurs maison MyEdO/game#5602 */
-const CHANCE_DE_L_AFFICHE = 25;
-const SEMAINES_DE_L_AFFICHE = 4;
-const ATTENTE_DE_L_AFFICHE = 3;
-
 /** Les métiers qui tiennent le poste `def`, du moins au plus payé : chaque niveau de chaque carrière offerte à la création
  *  dont la compétence de gain est une des Compétences de l'Activité, hors un Statut sans revenu. LDB 07 l.82 ; CRB 018 l.65 ; LDB 75 l.5 */
 export const metiersDuPoste = memoParIdentite((cat: Catalogue) => memoParIdentite((def: ActivityDef): readonly MetierDuPoste[] => {
@@ -88,9 +77,11 @@ const niveauxPayes = (carriere: string, cat: Catalogue): MetierDuPoste[] =>
   levelsForCareer(carriere, cat).map(({ niveau: level, statut: status }) => ({ carriere, niveau: level, gages: toBrass(gagesHebdo(status, cat)) })).filter(({ gages }) => gages > 0);
 
 /** Les métiers du poste `poste`, du moins au plus payé, au plus haut niveau que rencontre un recruteur
- *  (`NIVEAU_DES_CANDIDATS`) : ceux qui tiennent son Activité (`metiersDuPoste`), ou celui que cherche la compagnie. */
-const metiersOfferts = (poste: PosteARecruter, cat: Catalogue): readonly MetierDuPoste[] =>
-  ('activite' in poste ? metiersDuPoste(cat)(activiteDuPoste(poste.activite, cat)) : niveauxPayes(poste.carriere, cat)).filter(({ niveau }) => niveau <= NIVEAU_DES_CANDIDATS);
+ *  (`recrutement-niveau-des-candidats`) : ceux qui tiennent son Activité (`metiersDuPoste`), ou celui que cherche la compagnie. */
+const metiersOfferts = (poste: PosteARecruter, cat: Catalogue): readonly MetierDuPoste[] => {
+  const auPlus = regle('recrutement-niveau-des-candidats', cat);
+  return ('activite' in poste ? metiersDuPoste(cat)(activiteDuPoste(poste.activite, cat)) : niveauxPayes(poste.carriere, cat)).filter(({ niveau }) => niveau <= auPlus);
+};
 
 /** Les gages qu'une affiche peut offrir pour le poste `poste`, en sous de cuivre par semaine, du moindre au plus haut : ceux
  *  de ses métiers. */
@@ -141,8 +132,8 @@ export function sonderLeLieu(get: Get, set: Set, lieu: IdDeLieu, poste: PosteARe
   const metiers = metiersOfferts(poste, cat);
   if (!metiers.length) return;
   const jusqua = (semaine + 1) * joursParSemaine(cat);
-  const cles = Array.from({ length: PRETS_AU_LIEU }, (_, k) => `${lieu}/${cleDuPosteARecruter(poste)}/${semaine}/${k}`);
-  const neufs = cles.filter((cle) => !s.candidats.some((c) => c.id === cle) && hasard(s, cle, CHANCE_AU_LIEU)).flatMap((cle) => leverLeCandidat(get, cle, metiers, { lieu, poste, jusqua }));
+  const cles = Array.from({ length: regle('recrutement-candidats-au-lieu', cat) }, (_, k) => `${lieu}/${cleDuPosteARecruter(poste)}/${semaine}/${k}`);
+  const neufs = cles.filter((cle) => !s.candidats.some((c) => c.id === cle) && hasard(s, cle, regle('recrutement-chance-au-lieu-pct', cat))).flatMap((cle) => leverLeCandidat(get, cle, metiers, { lieu, poste, jusqua }));
   if (neufs.length) set((etat: Jeu) => ({ candidats: [...etat.candidats, ...neufs] }));
 }
 
@@ -223,21 +214,22 @@ export function suivreLesAffiches(get: Get, set: Set, jour: number): void {
   if (!s.affiches.length && !s.candidats.length) return;
   const cat = s.catalogue;
   const semaine = joursParSemaine(cat);
+  const auPlus = regle('affiche-de-recrutement-attente', cat), chance = regle('affiche-de-recrutement-chance-pct', cat);
   const presents = s.candidats.filter((c) => c.jusqua > jour);
   const venus: CandidatALaRoute[] = [];
   for (const a of s.affiches) {
     const metiers = metiersOfferts(a.poste, cat).filter(({ gages }) => gages <= a.gages);
     const attendent = presents.filter((c) => c.affiche === a.compagnie && c.lieu === a.lieu && memePoste(c.poste, a.poste) && !c.engage).length;
     const siens: CandidatALaRoute[] = [];
-    for (let d = a.lue + 1; d <= jour && metiers.length && attendent + siens.length < ATTENTE_DE_L_AFFICHE; d++) {
+    for (let d = a.lue + 1; d <= jour && metiers.length && attendent + siens.length < auPlus; d++) {
       const cle = `${a.compagnie}/${a.lieu}/${cleDuPosteARecruter(a.poste)}/${d}`;
-      if (d + semaine > jour && hasard(s, cle, CHANCE_DE_L_AFFICHE)) siens.push(...leverLeCandidat(get, cle, metiers, { lieu: a.lieu, poste: a.poste, jusqua: d + semaine, affiche: a.compagnie, promis: a.gages }));
+      if (d + semaine > jour && hasard(s, cle, chance)) siens.push(...leverLeCandidat(get, cle, metiers, { lieu: a.lieu, poste: a.poste, jusqua: d + semaine, affiche: a.compagnie, promis: a.gages }));
     }
     venus.push(...siens);
   }
   set((etat: Jeu) => ({
     candidats: [...presents, ...venus],
-    affiches: etat.affiches.filter((a) => jour - a.pose < SEMAINES_DE_L_AFFICHE * semaine && compagnieParId(etat, a.compagnie)).map((a) => ({ ...a, lue: jour })),
+    affiches: etat.affiches.filter((a) => jour - a.pose < regle('affiche-de-recrutement-semaines', cat) * semaine && compagnieParId(etat, a.compagnie)).map((a) => ({ ...a, lue: jour })),
   }));
   for (const c of venus.filter((v) => v.affiche === s.compagnieDuGroupe)) {
     get().ecrireAuJournal(entreeDeNarration(t('recrutement.venu', { nom: nomOuAbsence(futurHeros(cat)(c.engagement), 'heros', c.id), lieu: designeLeLieu(s.worldMap, c.lieu).nom, poste: nomDuPoste(c.poste, cat) })));

@@ -943,6 +943,7 @@ export interface ActiveEffect {
   localisation?: HitLocation;
   /** Le Groupe que l'effet durable désigne (op `effetDurable.groupe`). ADE II 08 l.168 */
   groupe?: string;
+  auteurId?: string; // l'auteur pour qui l'effet vaut (op `effetDurable.parLAuteur`). AA 84 l.34
   /** La cible contre qui vaut l'effet durable `effectId`. LDB 23 l.242 ; CRB 048 l.133 */
   cible?: CibleNommee;
   /** L'effet échu en Rounds reste porté, Round après Round, tant que dure l'une de ces causes (`causeDure`) : une séquelle

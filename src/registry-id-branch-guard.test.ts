@@ -18,17 +18,19 @@
  * `ZONES_HOTES_ET_PROJETS`, #6056). Aucun site n'y est admis.
  */
 import { afterAll, describe, it, expect } from 'vitest';
-import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import {
   scanRegistryIdBranch,
   scanRawIdEqualities,
+  scanTablesDeCatalogue,
   isRegistryIdBranchExcluded,
   SCAN_DIRS,
   OP_VOCABULARY,
 } from '../scripts/guards/lib/registryIdBranch.mjs';
 import { analyserCorpus } from '../scripts/guards/lib/dialecte.mjs';
+import { listerDossier } from '../scripts/guards/lib/lister.mjs';
 import { readCorpus } from '../scripts/guards/lib/sourceCorpus.mjs';
 import { porteDeTousLesProjets } from '../scripts/guards/lib/porteDesProjets.mjs';
 
@@ -69,14 +71,9 @@ const RAW_KNOWN: Record<string, number> = {
   'src/noyau/effets/refus.ts': 1,
   'src/noyau/combatManeuvers.ts': 1,
   'src/noyau/gesteDArete.ts': 1, // `talentId === 'grimpeur'` (LDB 15 l.57)
-  // RÉVÉLÉ (jamais neuf) par la résolution des constantes de module, L2 #1548 : `q.id === ARME_D_EQUIPE`
-  // est un lookup par id stable d'une Qualité au registre — même patron que `healing`/`careerSlots`.
-  'src/noyau/monde/commandTeam.ts': 1,
+  'src/noyau/monde/commandTeam.ts': 1, // `q.id === ARME_D_EQUIPE` (lookup par id stable)
   'src/noyau/verdictsDInterlude/voiesDuTest.ts': 1,
-  // RÉVÉLÉ (jamais neuf) par la résolution des constantes de module, L2 #1548 : `PINNED_SEL`
-  // (`'__pinned__'`) est une SENTINELLE de sélection d'écran (la rangée « Épinglés », qui n'est pas une
-  // affaire), jamais l'identité d'une entrée de registre — famille du `''` d'`OP_VOCABULARY`.
-  // #6056 — stock révélé par l'élargissement de la portée aux hôtes et aux projets (`ZONES_HOTES_ET_PROJETS`), GELÉ.
+  // Les hôtes et les projets (`ZONES_HOTES_ET_PROJETS`). MyEdO/game#6056
   'src/hote/ecran/fenetreDeJet.ts': 2,
   'hotes/pions/cadence.ts': 1,
   'projets/jeu-de-role/scenarios/arene.ts': 2,
@@ -98,7 +95,14 @@ const RAW_CEILING = Object.values(RAW_KNOWN).reduce((s, n) => s + n, 0);
 const _analyses = new Map<string, {
   principal: { rel: string; line: number; detail: string; rule: string }[];
   brut: { rel: string; line: number; detail: string }[];
+  tables: { rel: string; line: number; detail: string }[];
 }>();
+
+/** Les ids de chaque dataset de `src/data` qui est une collection. */
+const IDS_PAR_DATASET = new Map(listerDossier('src/data').filter((f) => f.endsWith('.json')).flatMap((f): [string, Set<string>][] => {
+  const document = JSON.parse(readFileSync(join('src/data', f), 'utf8')) as unknown;
+  return Array.isArray(document) ? [[f, new Set(document.flatMap((e: { id?: unknown }) => (typeof e?.id === 'string' ? [e.id] : [])))]] : [];
+}));
 
 // Vidée en `afterAll` (#1801).
 afterAll(() => {
@@ -109,11 +113,12 @@ function analyse(dirs: string[]) {
   const cle = dirs.join('|');
   let a = _analyses.get(cle);
   if (!a) {
-    a = { principal: [], brut: [] };
+    a = { principal: [], brut: [], tables: [] };
     for (const { fichier: { rel, text }, sourceFile: sf } of analyserCorpus(readCorpus(dirs, { tests: true, porte: porteDeTousLesProjets }).filter(({ rel }) => !isRegistryIdBranchExcluded(rel)))) {
       if (!sf) continue;
       for (const fd of scanRegistryIdBranch(rel, text, sf)) a.principal.push({ rel, ...fd });
       for (const fd of scanRawIdEqualities(rel, text, sf)) a.brut.push({ rel, ...fd });
+      for (const fd of scanTablesDeCatalogue(rel, text, IDS_PAR_DATASET, sf)) a.tables.push({ rel, ...fd });
     }
     _analyses.set(cle, a);
   }
@@ -468,5 +473,38 @@ describe('garde-fou « branchement par identité dans du code générique » (#8
       'Mesure brute PÉRIMÉE : abaisser ces comptes dans RAW_KNOWN (le plafond descend, jamais l’inverse) :\n' + better.join('\n'),
     ).toEqual([]);
     expect(findings.length).toBe(RAW_CEILING);
+  });
+});
+
+/** Les tables à clés de catalogue qui restent, par fichier : chacune attend son ticket, et le compte ne monte jamais. */
+const TABLES_CONNUES: Record<string, number> = {
+  'projets/roguelite/src/jeu/valeurs.ts': 1, // #6064
+  'projets/roguelite/src/noyau/carriere.ts': 1, // #6064
+  'projets/roguelite/src/ui/pieces.ts': 1, // #6064
+};
+
+describe('garde-fou « table du module à clés de catalogue » (#8128)', () => {
+  const ids = new Map([['races.json', new Set(['humain', 'nain', 'halfling'])]]);
+  const tables = (src: string) => scanTablesDeCatalogue('fixture.ts', src, ids).map((f) => f.detail);
+
+  it('MORSURE : objet, `Map` et `Set` au type ouvert, dont toutes les clés sont des ids d’un dataset', () => {
+    expect(tables("const TETE: Record<string, number> = { nain: 1.1, halfling: 1.28 };")).toEqual(['TETE : nain, halfling (races.json)']);
+    expect(tables("const TETE: ReadonlyMap<string, number> = new Map([['nain', 1.1], ['halfling', 1.28]]);")).toHaveLength(1);
+    expect(tables("const TETE = new Map<string, number>([['nain', 1.1], ['halfling', 1.28]]);")).toHaveLength(1);
+    expect(tables("const GENS = new Set(['humain', 'nain']);")).toHaveLength(1);
+  });
+
+  it('une table au type fermé, ou qui nomme autre chose que des ids, reste hors champ', () => {
+    expect(tables("const TETE: Record<Race, number> = { nain: 1.1, halfling: 1.28 };")).toEqual([]);
+    expect(tables("const GENS: ReadonlySet<Race> = new Set(['humain', 'nain']);")).toEqual([]);
+    expect(tables("const GENS = new Set<Race>(['humain', 'nain']);")).toEqual([]);
+    expect(tables("const TETE: Record<string, number> = { nain: 1.1, autre: 1 };")).toEqual([]);
+  });
+
+  it('aucune table neuve : ce qu’elle dit d’une entrée est un champ de cette entrée', () => {
+    const comptes: Record<string, number> = {};
+    const vues = analyse(SCAN_DIRS).tables;
+    for (const { rel } of vues) comptes[rel] = (comptes[rel] ?? 0) + 1;
+    expect(comptes, vues.map((v) => `${v.rel}:${v.line} ${v.detail}`).join('\n')).toEqual(TABLES_CONNUES);
   });
 });

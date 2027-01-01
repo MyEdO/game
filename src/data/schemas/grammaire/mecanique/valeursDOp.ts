@@ -969,9 +969,9 @@ const variationDeJaugeSchema = nommerChamps(z.strictObject({
 
 /** L'op `jauge`, d'une jauge que tient `porteur`, de toute jauge sans lui. MDG 74 l.13-48 ; MDG 79 l.19-46 ; HEPG 09 l.143-150 */
 export const opJaugeDe = <P extends 'personnage' | undefined = undefined>(porteur?: P) => z.union([
-  marquerProduit(nommerChamps(z.strictObject({ ...nomDOpJauge, jauge: ref('jauge', undefined, porteur), delta: z.union([variante('Dés signés', variationDeJaugeSchema), formuleNommee]) }), { op: { label: "opération"  }, jauge: { label: "jauge" }, delta: { label: "variation" } }), 'opJaugeDe', 'variation'),
-  marquerProduit(nommerChamps(z.strictObject({ ...nomDOpJauge, jauge: ref('jauge', undefined, porteur), score: z.number().int(), tenue: z.literal(true).optional() }), { op: { label: "opération"  }, jauge: { label: "jauge" }, score: { label: "score atteint" }, tenue: { label: "tenu le temps de la feuille" } }), 'opJaugeDe', 'score'),
-  marquerProduit(nommerChamps(z.strictObject({ ...nomDOpJauge, jauge: ref('jauge', undefined, porteur), facteur: facteurDeLaJaugeSchema }).check(controleDuFacteurDeJauge), { op: { label: "opération"  }, jauge: { label: "jauge" }, facteur: { label: "facteur" , texte: { regime: "technique"} } }), 'opJaugeDe', 'facteur'),
+  variante('variation', marquerProduit(nommerChamps(z.strictObject({ ...nomDOpJauge, jauge: ref('jauge', undefined, porteur), delta: z.union([variante('Dés signés', variationDeJaugeSchema), formuleNommee]) }), { op: { label: "opération"  }, jauge: { label: "jauge" }, delta: { label: "variation" } }), 'opJaugeDe', 'variation')),
+  variante('score atteint', marquerProduit(nommerChamps(z.strictObject({ ...nomDOpJauge, jauge: ref('jauge', undefined, porteur), score: z.number().int(), tenue: z.literal(true).optional() }), { op: { label: "opération"  }, jauge: { label: "jauge" }, score: { label: "score atteint" }, tenue: { label: "tenu le temps de la feuille" } }), 'opJaugeDe', 'score')),
+  variante('facteur', marquerProduit(nommerChamps(z.strictObject({ ...nomDOpJauge, jauge: ref('jauge', undefined, porteur), facteur: facteurDeLaJaugeSchema }).check(controleDuFacteurDeJauge), { op: { label: "opération"  }, jauge: { label: "jauge" }, facteur: { label: "facteur" , texte: { regime: "technique"} } }), 'opJaugeDe', 'facteur')),
 ], {
   error: (iss) => {
     const v = (iss.input ?? {}) as { delta?: unknown; facteur?: unknown; score?: unknown };
@@ -980,6 +980,14 @@ export const opJaugeDe = <P extends 'personnage' | undefined = undefined>(porteu
       : messageDeFormes(iss);
   },
 });
+
+const champsDeLaJaugeDuGroupe = { ...nomDOpJauge, groupe: z.literal(true), jauge: ref('jauge', undefined, 'campagne') }, metaDeLaJaugeDuGroupe = { op: { label: 'opération' }, groupe: { label: 'jauge du groupe' }, jauge: { label: 'jauge' } } as const;
+/** Les formes de `jauge` à `groupe`, op du MONDE (`estOpDeJaugeDeCampagne`), admise au régime `opsDuGroupe`. EER 007 l.226-240 ; MyEdO/game#7486 */
+export const FORMES_DE_LA_JAUGE_DU_GROUPE = [
+  variante('variation, jauge du groupe', marquerProduit(nommerChamps(z.strictObject({ ...champsDeLaJaugeDuGroupe, delta: formuleNommee }), { ...metaDeLaJaugeDuGroupe, delta: { label: 'variation' } }), 'opJaugeDe', 'groupe.variation')),
+  variante('score atteint, jauge du groupe', marquerProduit(nommerChamps(z.strictObject({ ...champsDeLaJaugeDuGroupe, score: z.number().int() }), { ...metaDeLaJaugeDuGroupe, score: { label: 'score atteint' } }), 'opJaugeDe', 'groupe.score')),
+  variante('facteur, jauge du groupe', marquerProduit(nommerChamps(z.strictObject({ ...champsDeLaJaugeDuGroupe, facteur: facteurDeLaJaugeSchema }).check(controleDuFacteurDeJauge), { ...metaDeLaJaugeDuGroupe, facteur: { label: 'facteur', texte: { regime: 'technique' } } }), 'opJaugeDe', 'groupe.facteur')),
+] as const;
 
 /** Ce que l'op `corruptionExposure` abrite : chaque gain de Corruption lié à `align` (tout gain sans elle) appelle ce Test, dont
  *  la réussite l'annule ; `aggravee`, son échec y ajoute ses DR d'échec. HEPG 48 l.33 */

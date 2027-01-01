@@ -23,7 +23,7 @@ import { infectionsDePlaie, panserLaPlaie, traiterUneInfectionDePlaie } from '..
 import { mangerUnePortion } from '../provisions';
 import { groupesDe } from '../groups';
 import { entreeSansObjet } from './sansObjet';
-import { durationFromCtx, dureePortee, sansDuree, sourceDuCtx } from './contexte';
+import { durationFromCtx, dureePortee, sansDuree, sourceDuCtx, poserLEffet } from './contexte';
 import { entreeDe } from '../../data/schemas/catalogue/catalogue';
 import { choixDeLArg } from '../../data/schemas/grammaire/reference';
 import type { ActiveEffect } from '../types';
@@ -88,12 +88,7 @@ export const OPS_DES_MALADIES = {
   diseaseTestMod: (o, { target, ctx, appliquer }) => {
     const duree = durationFromCtx(ctx);
     // LDB 72 l.28 ; sommé par `diseaseTestModLines` (engine/disease).
-    target.activeEffects = target.activeEffects ?? [];
-    target.activeEffects.push({
-      label: nomDeSource(ctx), bonus: 0,
-      duration: duree,
-      diseaseTestMod: { amount: o.amount, ...(o.diseases?.length ? { diseases: o.diseases } : {}), ...(o.transmise ? { transmise: o.transmise } : {}) },
-    });
+    poserLEffet(target, ctx, duree, { diseaseTestMod: { amount: o.amount, ...(o.diseases?.length ? { diseases: o.diseases } : {}), ...(o.transmise ? { transmise: o.transmise } : {}) } });
     appliquer(o, duree);
   },
   suppressSymptom: (o, { target, ctx, cat, sujets, appliquer, absorber }) => {

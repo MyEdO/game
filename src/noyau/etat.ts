@@ -315,8 +315,6 @@ export interface BattleState {
   actionsDePlus?: number;
   /** L'une d'elles a été achetée à la réserve d'Avantage (`acheterUneAction`). AA 84 l.37 */
   actionAchetee?: true;
-  /** Les États infligés par Coup tordu ce combat : `<auteur>><cible>` et leurs ids. AA 84 l.34 */
-  coupsTordus?: Readonly<Record<string, readonly string[]>>;
   /** La file des Actions jouées hors du tour, par rang d'Initiative : une entrée, une Action, sans Mouvement ni déclencheur de
    *  tour. `reprise` : celui après qui le tour reprend, posé tant que la première entrée se joue, `null` quand nul ne le précède ;
    *  `mort` : celle qui se constate une fois l'Action jouée. VDM 27 l.98 ; VDM 57 l.264 */
@@ -1057,7 +1055,7 @@ export interface EtatDeJeu {
   /** Les Ambitions soldées, à la sorte de leur porteur (`sorteDe`), depuis la clôture du dernier interlude, hors de tout interlude : accomplies par un porteur, ou
    *  perdues (`perdue`) par un porteur vivant ; que lit le dé d'une table du groupe (`tirageDuGroupe`). LSS 48 l.39 */
   ambitionsSoldees: { ambition: string; sorte: string; perdue?: true }[];
-  /** Les jauges de porteur `campagne` que l'op `jaugeDeCampagne` a posées sur la compagnie du groupe, par id
+  /** Les jauges de porteur `campagne` que l'op `jauge` à `groupe` a posées sur la compagnie du groupe, par id
    *  (`noyau/jaugesDeCampagne.ts`). MyEdO/game#7486 */
   jauges: import('../engine/jauges').JaugesPortees;
   /** Les contrats ouverts au groupe à la dernière relecture (`relireLesConditionsDEtat`, `contratsOuverts`), à leur clé

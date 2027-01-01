@@ -76,6 +76,7 @@ import { admisParLOrigine } from '../origines';
 import { refuserGeste } from '../refusVisible';
 import { dieStep, openSequence, tableStep, type JetDeSource } from '../rollSeam';
 import type { TableStepDef } from '../cascade';
+import type { CascadeStep } from '../pendings/cascade';
 import type { BuiltCascadeStep } from '../stepBrand';
 import type { AdresseDeCreation } from '../../engine/adresseDeCreation';
 import { mutationTableStep } from '../corruptionFlow';
@@ -87,7 +88,7 @@ import { portionDeLaColonne, tableDeCarrieres } from '../../data/schemas/catalog
 import { stakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { deDeLaTableTiree, findTableEntry } from '../../engine/tables';
-import { entreeDeDonnee, type EntreeDuJournal, type RaisonDuRefus } from '../../engine/journal';
+import { entreeDeDonnee, type DetailDeDonnee, type EntreeDuJournal, type RaisonDuRefus } from '../../engine/journal';
 import { memoParIdentite } from '../../lib/memoParIdentite';
 import { mutationOfRow, mutationSubTableFor } from '../../data/schemas/catalogue/mutations';
 import { cleDuTrait } from '../../engine/statEntry';
@@ -603,16 +604,23 @@ export function creerLaLevee(get: Get, set: Set) {
   } satisfies Pick<MachinerieDuNoyau, 'leverLeBrouillon' | 'leverLeTirage' | 'leverUneRecrue'>;
 }
 
+/** Écrit au brouillon ce qu'`avec` fait de la ligne de table tirée à l'étape `step`, et la dit, l'entrée `category` de son id. */
+function rangeeTiree(
+  get: Get, set: Set, step: CascadeStep, category: 'especes' | 'careers' | 'stars',
+  avec: (brouillon: CreatorDraft, jet: number, cat: Catalogue) => CreatorDraft, detail: (jet: number) => DetailDeDonnee,
+): { applique: EntreeDuJournal[] } {
+  const ou = ouMene(get, step.actorId);
+  const { roll, id } = garanti(step.table?.result, step.id, 'ligne tirée');
+  ecrire(get, set, ou, avec(menee(get, ou).brouillon, roll, get().catalogue));
+  return { applique: [entreeDeDonnee({ category, id }, detail(roll))] };
+}
+
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
 export const TABLES = {
   appliers: {
     /** La rangée du Tableau des Races aléatoires que le d100 tombé atteint (`avecLeJetDEspece`). */
-    tirageDEspece: (get, set, step) => {
-      const ou = ouMene(get, step.actorId);
-      const { roll, id } = garanti(step.table?.result, step.id, 'ligne tirée');
-      ecrire(get, set, ou, avecLeJetDEspece(menee(get, ou).brouillon, roll, get().catalogue));
-      return { applique: [entreeDeDonnee({ category: 'especes', id }, { nature: 'especeTiree', jet: roll })] };
-    },
+    tirageDEspece: (get, set, step) => rangeeTiree(get, set, step, 'especes', avecLeJetDEspece, (jet) => ({ nature: 'especeTiree', jet })),
+
     /** La rangée des espèces qui offrent la carrière que le dé tombé atteint (`avecLeJetDEspece`). */
     tirageDEspeceParCarriere: (get, set, step) => {
       const ou = ouMene(get, step.actorId);
@@ -689,12 +697,10 @@ export const TABLES = {
     /** La carrière de la rangée de la variante que le dé tombé atteint, au jet de carrière de l'étape
      *  (`avecLeSecondLancer`). AA 10 l.5-9 */
     secondLancerDeCarriere: (get, set, step) => {
-      const ou = ouMene(get, step.actorId);
       const i = garanti(step.meta?.jetDeCarriere, step.id, 'jet de carrière du second lancer');
-      const { roll, id } = garanti(step.table?.result, step.id, 'ligne tirée');
-      ecrire(get, set, ou, avecLeSecondLancer(menee(get, ou).brouillon, i, roll, get().catalogue));
-      return { applique: [entreeDeDonnee({ category: 'careers', id }, { nature: 'carriereTiree', jet: roll })] };
+      return rangeeTiree(get, set, step, 'careers', (b, roll, cat) => avecLeSecondLancer(b, i, roll, cat), (jet) => ({ nature: 'carriereTiree', jet }));
     },
+
     /** La face du d10 suivant des dix 2d10 (`avecLaFaceDeCaracteristique`). LDB 06 l.21 */
     jetDeCaracteristique: (get, set, step) => {
       const ou = ouMene(get, step.actorId);
@@ -714,21 +720,17 @@ export const TABLES = {
     },
     /** La variante de la rangée du jet de l'étape que le dé tombé atteint (`avecLeJetDuSigne`). ADE II 18 l.36 */
     sousTirageDuSigne: (get, set, step) => {
-      const ou = ouMene(get, step.actorId);
       const jet = garanti(step.meta?.jetDuSigne, step.id, 'jet du signe');
-      const { roll, id } = garanti(step.table?.result, step.id, 'ligne tirée');
-      ecrire(get, set, ou, avecLeJetDuSigne(menee(get, ou).brouillon, jet, roll, get().catalogue));
-      return { applique: [entreeDeDonnee({ category: 'stars', id }, { nature: 'signeTire', jet: roll })] };
+      return rangeeTiree(get, set, step, 'stars', (b, roll, cat) => avecLeJetDuSigne(b, jet, roll, cat), (jet) => ({ nature: 'signeTire', jet }));
     },
+
     /** La rangée imprimée que le d100 tombé atteint, posée à l'ascendant ou à la demeure céleste de l'étape
      *  (`avecLeJetDeLAstre`). ADE II 20 l.90, l.108 */
     tirageDeLAstrologie: (get, set, step) => {
-      const ou = ouMene(get, step.actorId);
-      const { roll, id } = garanti(step.table?.result, step.id, 'ligne tirée');
       const demeure = step.meta?.demeure;
-      ecrire(get, set, ou, avecLeJetDeLAstre(menee(get, ou).brouillon, demeure ? { demeure } : 'ascendant', roll, get().catalogue));
-      return { applique: [entreeDeDonnee({ category: 'stars', id }, { nature: 'astreTire', jet: roll, ...(demeure && { demeure }) })] };
+      return rangeeTiree(get, set, step, 'stars', (b, roll, cat) => avecLeJetDeLAstre(b, demeure ? { demeure } : 'ascendant', roll, cat), (jet) => ({ nature: 'astreTire', jet, ...(demeure && { demeure }) }));
     },
+
     /** Le Talent d'espèce de la rangée que le jet tombé atteint (`avecLeJetDuTalent`) ; un doublon dont la procédure impose
      *  la relance appelle le rang suivant. LDB 06 l.168 ; CRB 006 l.29 */
     tirageDeTalent: (get, set, step) => {

@@ -587,6 +587,47 @@ function traitsGardes<T extends TraitsDesignes[number]>(individu: readonly T[], 
   return individu.filter((t, i) => !retires.has(t.id) && !(tailleChangee && i < imprimes && sizeFromTraits([t]) !== null));
 }
 
+/** Ce que tout corps posé tient de son profil : ses Caractéristiques, sa psychologie lue de ses Traits, ses Compétences et
+ *  Talents, sans arme ni armure. LDB 21 ; LDB 85 l.253 */
+const socleDuCorps = (corps: {
+  id: string; label: Combatant['label']; chars: Combatant['characteristics']; augmentations: Partial<Record<CharKey, number>>; size: Combatant['size'];
+  traits: NonNullable<Combatant['traits']>; liveTraits: NonNullable<Combatant['liveTraits']>; species: string | undefined;
+  skills: Combatant['skills']; talents: Combatant['talents']; talentsPortes: readonly TalentRef[];
+  sorts: Combatant['spells']; movement: number; pos: { x: number; y: number; z?: number } | undefined;
+}, cat: Catalogue): Omit<Combatant, 'wounds' | 'groups'> => ({
+  id: corps.id,
+  label: corps.label,
+  camp: 'ennemis',
+  ...(corps.liveTraits.length ? { liveTraits: corps.liveTraits } : {}),
+  characteristics: corps.chars,
+  ...augmentationsGardees(corps.augmentations),
+  advantage: ELAN_NUL,
+  conditions: [],
+  weapons: [],
+  armour: emptyArmour(),
+  size: corps.size,
+  bodyShape: formeDuCorps(corps.traits, corps.species, cat),
+  ...parsePsychTraits(corps.traits, cat), // Peur/Terreur/Immunité (Nuée, Fabriqué compris) + traits ciblés depuis les traits (LDB 21+85)
+  ...(isSwarm(corps.traits, cat) ? { swarm: true } : {}), // LDB 85 l.253
+  ...(corps.sorts?.length ? { spells: corps.sorts } : {}),
+  traits: corps.traits, // facultatifs inclus → attaques gratuites de créature en combat
+  skills: corps.skills,
+  talents: corps.talents,
+  ...predictionEcrite(corps.talentsPortes),
+  movement: corps.movement,
+  ...(corps.pos ? { pos: corps.pos } : {}),
+});
+
+/** Le combattant que naît `corps`, aux Blessures que son `livre` pose sur son profil `imprime`, ses mutations et acquis reçus.
+ *  LDB 77 l.89-93 ; LDB 06 l.682 ; LDB 10 l.109 */
+function naitre(corps: Omit<Combatant, 'wounds'>, imprime: Omit<Combatant, 'wounds'>, livre: number | undefined, traits: NonNullable<Combatant['traits']>, des: SourceDeDes, cat: Catalogue): Combatant {
+  const ne: Combatant = { ...corps, wounds: blessuresPosees(imprime, livre, undefined, cat) };
+  const combattant: Combatant = { ...ne, wounds: blessuresReconciliees(ne, cat) };
+  attacherMutationsDeSpawn(combattant, traits, des, cat);
+  appliquerAcquisitions(combattant, cat);
+  return combattant;
+}
+
 export function creatureToCombatant(creature: CreatureData, id: string, des: SourceDeDes, pos?: { x: number; y: number; z?: number }, extras?: SpawnExtras, cat: Catalogue = catalogueDuProcessus()): Combatant {
   // « – » imprimé (`null`) → 0 : #2304. Int/FM nulles d'un Fabriqué : LDB 85 l.142. Individu nommé jamais varié : LDB 77 l.83, MyEdO/game#5883.
   const base = charsFrom(creature.char, 0);
@@ -627,32 +668,15 @@ export function creatureToCombatant(creature: CreatureData, id: string, des: Sou
   chars = existantes(ote(chars, dejaComptes));
   const movement = (typeof creature.char.M === 'number' ? creature.char.M - apports.mouvement : 4) + (avecGabarits?.mouvement ?? 0); // facultatifs → liveTraits (effectiveMovement) ; TT 10 l.179, l.193, l.205
   const sansBlessures: Omit<Combatant, 'wounds'> = {
-    id,
-    label: nomDuCorps(creature),
+    ...socleDuCorps({
+      id, label: nomDuCorps(creature), chars, augmentations, size, traits, liveTraits, species: creature.appearance?.species,
+      skills, talents, talentsPortes, sorts: creature.spells, movement, pos,
+    }, cat),
     creatureId: creature.id, // identité bestiaire STABLE, résolue par id (jamais par `name`)
-    camp: 'ennemis',
-    ...(liveTraits.length ? { liveTraits } : {}),
     ...(creature.appearance?.species ? { species: creature.appearance.species } : {}), // espèce du record (P2)
-    characteristics: chars,
-    ...augmentationsGardees(augmentations),
-    advantage: ELAN_NUL,
-    conditions: [],
-    weapons: [],
-    armour: emptyArmour(),
-    size,
-    bodyShape: formeDuCorps(traits, creature.appearance?.species, cat),
     ...(creature.followsCharacterRules ? { followsCharacterRules: true } : {}), // #152 : bestiaire HUMAIN rétro-flagué (CreatureData) — même prédicat unique que statblockToCombatant (#143)
     ...(creature.corruption != null ? { corruption: creature.corruption } : {}), // EDO 12 l.147 ; LDB 19
-    ...parsePsychTraits(traits, cat), // Peur/Terreur/Immunité (Nuée, Fabriqué compris) + traits ciblés depuis les traits (LDB 21+85)
-    ...(swarm ? { swarm: true } : {}), // LDB 85 l.253
-    ...(creature.spells.length ? { spells: creature.spells } : {}), // imprimés ; choix d'auteur et quotas : `sortsDuPnj`
     groups: groupsFor({ creature }, cat), // Groupes déclarés par l'entrée et son genre ; Traits et culte lus en direct (`groupesDe`). LDB 21
-    traits, // conservés (facultatifs inclus) → attaques gratuites de créature en combat
-    skills,
-    talents,
-    ...predictionEcrite(talentsPortes),
-    movement,
-    ...(pos ? { pos } : {}),
   };
   // Écart du livre posé sur le profil imprimé, sans les facultatifs ni les Talents et Augmentations d'auteur, qui
   // déplacent ensuite le maximum : LDB 77 l.89-93, LDB 06 l.682.
@@ -660,11 +684,7 @@ export function creatureToCombatant(creature: CreatureData, id: string, des: Sou
     ...sansBlessures, traits: traitsDeLIndividu(creature.traits, porteur, des, {}, cat), liveTraits: [], characteristics: ote(chars, augmentations),
     talents: talentsImprimes, size: auteur.optSize ?? tailleDuProfil(creature, cat),
   };
-  const ne: Combatant = { ...sansBlessures, wounds: blessuresPosees(imprime, livre, undefined, cat) };
-  const combattant: Combatant = { ...ne, wounds: blessuresReconciliees(ne, cat) };
-  attacherMutationsDeSpawn(combattant, traits, des, cat);
-  appliquerAcquisitions(combattant, cat); // Béni : LDB 10 l.109
-  return combattant;
+  return naitre(sansBlessures, imprime, livre, traits, des, cat);
 }
 
 /** Statbloc personnalisé COPIÉ de la créature `c` du Bestiaire pour le porteur `id`, que `statblockToCombatant` rend comme
@@ -735,30 +755,13 @@ export function statblockToCombatant(sb: CustomStatblock, id: string, des: Sourc
   chars = existantes(swarm ? applySwarmBuild(chars) : chars);
   const movement = (typeof sb.char.M === 'number' ? (sb.char.M as number) : 4) + (avecGabarits?.mouvement ?? 0); // traits → liveTraits (effectiveMovement) ; TT 10 l.179, l.193, l.205
   const sansBlessures: Omit<Combatant, 'wounds'> = {
-    id,
-    label: sb.label,
-    camp: 'ennemis',
-    ...(traits.length ? { liveTraits: [...traits] } : {}), // statbloc d'éditeur : tous les traits en direct
-    characteristics: chars,
-    ...augmentationsGardees(augmentations),
-    advantage: ELAN_NUL,
-    conditions: [],
-    weapons: [],
-    armour: emptyArmour(),
-    size,
-    bodyShape: formeDuCorps(traits, appearance?.species, cat),
+    ...socleDuCorps({
+      id, label: sb.label, chars, augmentations, size, traits, liveTraits: [...traits], species: appearance?.species, // statbloc d'éditeur : tous les traits en direct
+      skills, talents, talentsPortes, sorts: sb.spells, movement, pos,
+    }, cat),
     ...(sb.inert ? { inert: true } : {}), // affût inerte servi (AA/MDG 54-58) : ciblable, sans réaction de combat ni tour
     ...(sb.followsCharacterRules ? { followsCharacterRules: true } : {}), // #143 : PNJ humain hostile MODÉLISÉ (Corruption/composant/maladie de personnage)
-    ...parsePsychTraits(traits, cat), // Peur/Terreur/Immunité (Nuée, Fabriqué compris) + traits ciblés depuis les traits (LDB 21+85)
-    ...(swarm ? { swarm: true } : {}), // LDB 85 l.253
-    ...(sb.spells?.length ? { spells: sb.spells } : {}), // ids d'auteur, prouvés par le schéma de scène (`refs('spell')`) : au parse, et à `validateScene` pour une scène vivante
     groups: groupsFor({ extras: sb.groupes }, cat), // Groupes déclarés du statbloc ; Traits et culte lus en direct (`groupesDe`). LDB 21
-    traits, // structurés → attaques gratuites + lecture sans re-parsing
-    skills,
-    talents,
-    ...predictionEcrite(talentsPortes),
-    movement,
-    ...(pos ? { pos } : {}),
   };
   // `char.B` d'une Nuée : celui d'une créature type, LDB 85 l.253 ; facultatifs, Talents et Augmentations d'auteur hors
   // de l'écart : LDB 77 l.89-93.
@@ -767,11 +770,7 @@ export function statblockToCombatant(sb: CustomStatblock, id: string, des: Sourc
     ...sansBlessures, traits: horsNuee, liveTraits: horsNuee, characteristics: ote(chars, augmentations),
     talents: talentsFromBook(sb.talents, cat), size: auteur.optSize ?? tailleDuProfil({ size: sb.size, traits: sb.traits, talents: sb.talents }, cat),
   };
-  const ne: Combatant = { ...sansBlessures, wounds: blessuresPosees(imprime, livre, undefined, cat) };
-  const combattant: Combatant = { ...ne, wounds: blessuresReconciliees(ne, cat) };
-  attacherMutationsDeSpawn(combattant, traits, des, cat);
-  appliquerAcquisitions(combattant, cat); // Béni : LDB 10 l.109
-  return combattant;
+  return naitre(sansBlessures, imprime, livre, traits, des, cat);
 }
 
 /** Un corps hors de son catalogue a franchi la porte (`sceneEntitySchema`, #1882) : bogue du jeu. */

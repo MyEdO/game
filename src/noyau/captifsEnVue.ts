@@ -12,10 +12,10 @@ import { dataLabel } from '../data/schemas/dataLabel';
 import { catalogueDu } from '../engine/catalogueDu';
 import { dayIndex, joursParSemaine } from '../engine/clock';
 import { troupesDe } from '../engine/effectifs';
-import { captifDAilleurs, CAPTIFS_PAR_GARDE, captifsEnJeu, conduiteEnvers, gardiensDe, prixDuCaptif, vivresParJour, type Captif } from './captifs';
+import { captifDAilleurs, captifsEnJeu, captivite, conduiteEnvers, gardiensDe, prixDuCaptif, vivresParJour, type Captif } from './captifs';
 import { compagnieParId, membresDebout, placeDuHeros } from './compagnies';
 import { jeteursDeLEvasion } from './evasionFlow';
-import { auxMainsDeLIA, factionGardienne, SEMAINES_DE_CAPTIVITE } from './prisonniers';
+import { auxMainsDeLIA, factionGardienne } from './prisonniers';
 import {
   decideDuCaptif,
   enrolesPar,
@@ -90,7 +90,7 @@ function recours(s: Partie, c: Captif, gardes: readonly Captif[]) {
     rachat: geste('racheterLeSien', [groupe, c.id], refusDeRacheter(s, groupe, c.id)),
     echange: echange(s, c, gardes.filter((x) => faction !== undefined && x.faction === faction), false),
     evasion: evasion ?? null,
-    sansRancon: auxMainsDeLIA(s, c) ? { vente: conduiteEnvers(s, faction) === 'vente', jours: Math.max(0, SEMAINES_DE_CAPTIVITE * joursParSemaine(catalogue) - (dayIndex(s.gameTime) - dayIndex(c.depuis))) } : null,
+    sansRancon: auxMainsDeLIA(s, c) ? { vente: conduiteEnvers(s, faction) === 'vente', jours: Math.max(0, captivite(catalogue).semaines * joursParSemaine(catalogue) - (dayIndex(s.gameTime) - dayIndex(c.depuis))) } : null,
   };
 }
 
@@ -107,13 +107,13 @@ export function captifsEnVue(jeu: Jeu & Partial<CatalogueDeLaPartie>, choisi?: s
   const regarde = (l: readonly Captif[]) => l.find((c) => c.id === choisi) ?? l[0];
   const [garde, sien] = [regarde(gardes), regarde(siens)];
   const ensemble = garde ? gardes.filter((c) => c.gardien === garde.gardien).reduce((n, c) => n + c.nombre, 0) : 0;
-  const hommes = garde ? gardiensDe(s, garde) : 0;
+  const hommes = garde ? gardiensDe(s, garde) : 0, { parGarde } = captivite(catalogueDu(s));
   const deGarde = gardes.filter((c, k) => gardes.findIndex((x) => x.gardien === c.gardien) === k).reduce((n, c) => n + gardiensDe(s, c), 0);
   return {
     lieu: { nom: place.label, clos: enceinteDuLieu(s, place) !== undefined, taille: place.taille ?? null, region: regionDe(s.worldMap!, { lieu: place.id })?.label ?? null },
     gardes: garde ? {
       tous: gardes.map((c) => vu(s, c)), vu: vu(s, garde), sorts: sortsDuCaptif(s, garde, siens), nombre: gardes.reduce((n, c) => n + c.nombre, 0), deGarde,
-      garde: { tenus: ensemble, parHomme: CAPTIFS_PAR_GARDE, places: hommes * CAPTIFS_PAR_GARDE, vivres: vivresParJour(s, garde, ensemble) },
+      garde: { tenus: ensemble, parHomme: parGarde, places: hommes * parGarde, vivres: vivresParJour(s, garde, ensemble) },
     } : null,
     siens: sien ? { tous: siens.map((c) => vu(s, c)), vu: vu(s, sien), recours: recours(s, sien, gardes), nombre: siens.reduce((n, c) => n + c.nombre, 0) } : null,
   };

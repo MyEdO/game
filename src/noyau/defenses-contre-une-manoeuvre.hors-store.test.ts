@@ -400,7 +400,7 @@ describe('le Martyr, pour tout Dégât (LDB 43 l.107 ; CRB 067 l.288)', () => {
   it.each([['4e', CAT, recu(10)], ['5e', CAT_5E, recu(10, 2)]] as const)('%s, le troisième échec d’Exposition que l’aura d’une créature impose en combat (LDB 18 l.332 ; CRB 037 l.57)', (_coeur, cat, attendu) => {
     const b = monter([garde(corps('v', 8), cat), pretre()], cat);
     for (const rang of [1, 2, 3]) {
-      expect(exposureFailureRank(relu(b, 'v'), 'froid')).toBe(rang);
+      expect(exposureFailureRank(relu(b, 'v'), 'froid', CAT)).toBe(rang);
       appliquer(b, [{ op: 'echecDExposition', volet: 'froid' }]);
       drainer(b);
     }

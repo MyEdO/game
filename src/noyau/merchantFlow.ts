@@ -825,15 +825,12 @@ function stockApresRecours(set: Set, recours: NonNullable<ReturnType<typeof lire
   return { applique: [] };
 }
 
-/** Carrières « cohérentes » pour la recherche de Disponibilité (LDB 59 l.50) — ids STABLES, pas des
- *  libellés (`Combatant.career` porte l'id de la Carrière). */
-const COHERENT_AVAILABILITY_CAREERS = new Set(['marchand', 'receleur']);
-/** Bonus de recherche de Disponibilité du groupe (LDB 59 l.50) : Carrière cohérente et journée de recherche
+/** Bonus de recherche de Disponibilité du groupe (LDB 59 l.50) : Carrière rompue aux achats (`faitLeMarche`) et journée de recherche
  *  active (`gossipDay`), plafonné par `availabilitySearchBonus`, puis le meilleur modificateur que l'un de ses membres y
  *  apporte (op passive `disponibilite` ; ADE3 16 l.19). Renvoie le % à ajouter aux Tests de
  *  Disponibilité du stock. */
-function partyAvailabilityBonus(party: Combatant[], gossipDay = false): number {
-  const coherent = party.some((h) => COHERENT_AVAILABILITY_CAREERS.has(h.career ?? ''));
+function partyAvailabilityBonus(party: Combatant[], cat: Catalogue, gossipDay = false): number {
+  const coherent = party.some((h) => entreeDe('careers', h.career, cat)?.faitLeMarche);
   const deLEntreprise = Math.max(0, ...party.flatMap((h) => passifsPosesSur(h).flatMap((o) => (o.op === 'disponibilite' ? [o.mod] : []))));
   return availabilitySearchBonus({ coherentCareer: coherent, gossipDay }) + deLEntreprise;
 }
@@ -914,7 +911,7 @@ function tirerLeReassort(s: EtatDeLEtal, r: ReassortATirer, tirer: TirerAuLot): 
     if (!routesFavorables || av === null || av === 'exotique') return article;
     return { ...article, availability: disponibiliteDecalee(av, -1) };
   });
-  const dispoBonus = partyAvailabilityBonus(party, gossipDay);
+  const dispoBonus = partyAvailabilityBonus(party, cat, gossipDay);
   const lancer: LancerDuStock = (spec, article, quoi) =>
     tirer({ id: `${quoi}-${article.id}`, label: t(quoi === 'quantite' ? 'mf.de.quantite' : 'mf.de.disponibilite', { article: article.label }), spec, auMJ: true });
   // Le stock garanti nomme des objets : chacun garantit l'article de chacune de ses spécialisations.

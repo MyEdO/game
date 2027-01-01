@@ -56,7 +56,7 @@ import { entreeDe, regle } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../../engine/catalogueDu';
 import { refLabel } from '../../data/schemas/catalogue/libelles';
 import { combatStakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
-import { findEffectTableById, rangeesNommees } from '../../data/schemas/catalogue/effectTables';
+import { findEffectTableById, rangeeDUneTable } from '../../data/schemas/catalogue/effectTables';
 import { findTableEntry } from '../../engine/tables';
 import type { Combatant } from '../../engine/types';
 import { t as msg } from '../../i18n';
@@ -311,7 +311,7 @@ export const TABLES = {
     suiteDEvenement: (get, set, step, hero) => {
       const id = step.meta?.rangeeDeSuite;
       if (!hero || typeof id !== 'string') return;
-      const { rangee } = garanti(rangeesNommees(get().catalogue).find((r) => r.rangee.id === id), id, 'rangée de la suite');
+      const rangee = garanti(rangeeDUneTable(id, get().catalogue), id, 'rangée de la suite');
       return { applique: jouerLaRangee(get, set, rangee, [hero], 'chaqueHeros') };
     },
     /** La rangée tirée, ou rejouée par une marque, résout l'Événement de l'établissement (`denouerLEvenementDuBien`).
@@ -320,7 +320,7 @@ export const TABLES = {
       const { bien, rangeeDeSuite } = step.meta ?? {};
       const id = step.table?.result?.id ?? rangeeDeSuite;
       if (!hero || !bien || id === undefined) return;
-      const { rangee } = garanti(rangeesNommees(get().catalogue).find((r) => r.rangee.id === id), id, 'rangée de l’Événement');
+      const rangee = garanti(rangeeDUneTable(id, get().catalogue), id, 'rangée de l’Événement');
       return { applique: denouerLEvenementDuBien(get, set, hero, bien, rangee) };
     },
     /** Le dé tombé chiffre un compte de l'exploitation du bien, l'étape sans dé la règle (`etapeDeLExploitation`).
@@ -340,7 +340,7 @@ export const TABLES = {
       const { contact } = step.meta ?? {};
       const id = step.table?.result?.id;
       if (!hero || !contact || id === undefined) return;
-      const { rangee } = garanti(rangeesNommees(get().catalogue).find((r) => r.rangee.id === id), id, 'rangée de l’évolution');
+      const rangee = garanti(rangeeDUneTable(id, get().catalogue), id, 'rangée de l’évolution');
       return { applique: denouerLEvolutionDuContact(get, set, hero, contact, rangee) };
     },
     /** La LIGNE tirée résout l'Événement du héros de l'étape, sauf si l'inversion de son jet lui est offerte : le choix

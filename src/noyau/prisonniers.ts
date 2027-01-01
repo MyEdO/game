@@ -21,9 +21,9 @@ import { encaisserLePaiement, faitsDuMouvement, payeursDeLAmende, payFromGroup, 
 import { puiser, tresorDe, type Bourse } from './bourseDuLieu';
 import {
   captifDAilleurs,
-  CAPTIFS_PAR_GARDE,
   captifsEnJeu,
   chezLesSiens,
+  captivite,
   conduiteEnvers,
   connaitLesPrisonniers,
   gardiensDe,
@@ -60,9 +60,6 @@ type EnJeu = Jeu & Partial<CatalogueDeLaPartie>;
 
 /** La règle des prisonniers, enjeu de leurs Tests et source de leurs Tests nommés. */
 export const REGLE_DES_PRISONNIERS = { kind: 'regle', id: 'prisonniers-de-guerre' } as const satisfies EffectSource;
-
-/** Les semaines au bout desquelles l'IA règle le sort d'un captif que nul ne rachète. Valeur maison. */
-export const SEMAINES_DE_CAPTIVITE = 4;
 
 /** Écrit au journal du tour le sort `sort` de `hommes` prisonniers du captif `c`. */
 export function direLeSort(get: Get, sort: SortDesPrisonniers, c: Pick<Captif, 'lieu' | 'gardien' | 'nom'>, hommes: number, montant?: number): void {
@@ -241,8 +238,8 @@ export const auxMainsDeLIA = (s: EnJeu, { lieu, gardien }: Captif): boolean => (
 /** La faction qui garde le captif `c`. PUR. */
 export const factionGardienne = (s: EnJeu, { lieu, gardien }: Captif) => (gardien !== undefined ? compagnieParId(s, gardien)?.faction : factionDuTenant(s, lieu));
 
-/** La clôture des prisonniers d'un tour parti à la minute `debut` : chacun suit sa compagnie gardienne ; ceux dont les leurs ont repris le lieu sont délivrés ; un homme en garde cinq
- *  (`CAPTIFS_PAR_GARDE`), ceux de trop s'évadent ; ceux que leur garde ne nourrit pas (`nourrir`) s'évadent ; puis les leurs paient, et l'IA règle le sort des siens
+/** La clôture des prisonniers d'un tour parti à la minute `debut` : chacun suit sa compagnie gardienne ; ceux dont les leurs ont repris le lieu sont délivrés ; un homme en garde quelques-uns
+ *  (`parGarde`), ceux de trop s'évadent ; ceux que leur garde ne nourrit pas (`nourrir`) s'évadent ; puis les leurs paient, et l'IA règle le sort des siens
  *  (`reglerLesSorts`). */
 export function garderLesPrisonniers(get: Get, set: SetFn, debut: number): void {
   const { trajets } = get().tourDeCampagne!;
@@ -255,7 +252,7 @@ export function garderLesPrisonniers(get: Get, set: SetFn, debut: number): void 
   const gardes = new Map(captifsEnJeu(get()).map(({ lieu, gardien }) => [gardien ?? lieu, { lieu, gardien }] as const));
   const sousGarde = (cle: string) => captifsEnJeu(get()).filter((c) => (c.gardien ?? c.lieu) === cle);
   for (const [cle, garde] of gardes) {
-    let places = gardiensDe(get(), garde) * CAPTIFS_PAR_GARDE;
+    let places = gardiensDe(get(), garde) * captivite(catalogueDu(get())).parGarde;
     for (const c of sousGarde(cle)) {
       const gardes = Math.min(places, c.nombre);
       places -= gardes;
@@ -288,10 +285,11 @@ export function payeurDe(s: EnJeu, c: Captif, montant: number): { compagnie: Com
 }
 
 /** Ce que l'IA fait des captifs, chacun à son tour : les compagnies qu'elle mène rachètent les leurs, à défaut une ville ou le trésor de leur faction (`payeurDe`) ; deux de ses
- *  gardiens qui se tiennent chacun un des leurs les échangent ; au bout de `SEMAINES_DE_CAPTIVITE`, elle enrôle si c'est la conduite de sa faction (`conduiteEnvers`) et
+ *  gardiens qui se tiennent chacun un des leurs les échangent ; au bout des semaines d'attente (`captivite`), elle enrôle si c'est la conduite de sa faction (`conduiteEnvers`) et
  *  qu'il n'est pas à un joueur, dans sa compagnie, à défaut parmi les hommes du lieu, vend (`vendreLeCaptif`), ou relâche ; et elle demande rançon des nouveaux, sauf à les vendre. */
 function reglerLesSorts(get: Get, set: SetFn): void {
-  const delai = SEMAINES_DE_CAPTIVITE * minutesParSemaine(catalogueDu(get()));
+  const cat = catalogueDu(get());
+  const delai = captivite(cat).semaines * minutesParSemaine(cat);
   for (const { id } of captifsEnJeu(get())) {
     const s = get();
     const c = captifsEnJeu(s).find((x) => x.id === id);

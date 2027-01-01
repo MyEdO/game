@@ -78,7 +78,7 @@ export interface GenesDuMobilier {
 export const boutsDesPassages = (plan: PlanDuBatiment) => passagesDuPlan(plan, 0).flatMap(({ id, chaine, cotes }) => chaine.map((p, i) => ({ id, p, y: cotes[i] })));
 
 /** Les meubles de la pièce `contour` du plancher `c` de `plan`, à leurs places tirées de `graine`. */
-export function meublerLaPiece(plan: PlanDuBatiment, c: PlancherDuPlan, contour: readonly Point[], { part, besoins }: TrainDeVie, gabarits: Gabarits, { passages, vitres, conduits, hauteurLibre, rue }: GenesDuMobilier, graine: number): MeubleDuPlan[] {
+export function meublerLaPiece(plan: PlanDuBatiment, c: PlancherDuPlan, contour: readonly Point[], { part, besoins }: Pick<TrainDeVie, 'part' | 'besoins'>, gabarits: Gabarits, { passages, vitres, conduits, hauteurLibre, rue }: GenesDuMobilier, graine: number): MeubleDuPlan[] {
   const { sol, trous, plafond } = plancherSous(plan.planchers, pointDansLeContour(contour), c.niveau)!, alea = seedStream(graine);
   const duRez: Usage = rue?.length && !rue.some((p) => dansLeContour(p, contour)) ? 'arriere' : 'rez', usage: Usage = c.comble ? 'comble' : c.niveau > 0 ? 'etage' : duRez, liste = besoins[usage] ?? besoins.rez, aire = Math.abs(aireOrientee(contour)), plein = aire * part, auPlus = Math.max(MEUBLES_PAR_PIECE, aire / SOL_PAR_MEUBLE_M2);
   const seuils = passages.filter(({ y }) => Math.abs(y - sol) < 1).map(({ p }) => p), pris: Point[][] = [], siens: MeubleDuPlan[] = [];

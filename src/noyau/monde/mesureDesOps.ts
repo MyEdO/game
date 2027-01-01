@@ -22,7 +22,8 @@ import { focalisationTestee, testDuLancement } from '../../engine/magic';
 import { PSY } from '../../engine/psych/registry';
 import { groupMatch, groupesDe } from '../../engine/groups';
 import { psychResolution, psychTest, sansPeurVs, sourceCombattant } from '../../engine/psychology';
-import { regleDElanJoue } from '../../engine/elan';
+import { groupAdvantage } from '../../engine/advantagePool';
+import { elanDe, regleDElanJoue } from '../../engine/elan';
 import { estUnAnimal } from '../../engine/healing';
 import { sensibleAuCharme } from '../../engine/influence';
 import type { SujetContextualise } from '../../engine/skills';
@@ -127,6 +128,8 @@ export interface Mesurage {
   routePar: (terrain: string) => number;
   /** De même, ceux que lui gagne la porte que pose l'effet. */
   routeParLaPorte: () => number;
+  /** Ce que vaut au sujet un Avantage de la réserve de son camp. AA 84 l.37 */
+  unAvantage: () => number;
   /** L'auteur voit-il l'adverse du sujet, que celui-ci ne voit pas ? */
   prevoitPourLui: () => boolean;
 }
@@ -338,7 +341,7 @@ export const MESURE_DES_OPS: { readonly [K in NomDOpDuCombattant]: MesureDOp<K> 
   charMod: 'fiche', testMod: 'fiche', skillMod: 'fiche', skillDRBonus: 'fiche', charDRBonus: 'fiche', ap: 'fiche', indiceMod: 'fiche',
   confereDesQualites: 'fiche', grantWeapon: 'fiche', grantNaturalWeapon: 'fiche', grantTrait: 'fiche',
   removeTrait: 'fiche', traitSuspendu: 'fiche', grantTalent: 'fiche', suppressTalents: 'fiche',
-  removePsychTrait: 'fiche', ignoreStatePenalties: 'fiche', gainAdvantage: 'fiche', topUpAdvantage: 'fiche', spendAdvantage: 'fiche',
+  removePsychTrait: 'fiche', ignoreStatePenalties: 'fiche', topUpAdvantage: 'fiche',
   incomingAttackMod: 'fiche', incomingAdvantage: 'fiche', polymorph: 'fiche', transform: 'fiche', endTransform: 'fiche', attrMod: 'fiche',
   sbBonus: 'fiche', vent: 'fiche', moveMod: 'fiche', moveScale: 'fiche', maxWeaponHands: 'fiche', handGate: 'fiche', detruireLObjet: 'fiche', objetPerdu: 'fiche',
   damageWornGear: 'fiche', armourPierce: 'fiche', weaponDamageMod: 'fiche', weaponRollMod: 'fiche', attackKeyword: 'fiche',
@@ -352,7 +355,7 @@ export const MESURE_DES_OPS: { readonly [K in NomDOpDuCombattant]: MesureDOp<K> 
   convalescenceAbregee: 'horsCombat', guerisonDuJour: 'horsCombat', aideMedicale: 'horsCombat', nourrir: 'horsCombat', noHunger: 'horsCombat', subsisterAvecPeu: 'horsCombat',
   nourriParLeFourrage: 'horsCombat', nourrirLesSiens: 'horsCombat', issueDeSeance: 'horsCombat', statutDouble: 'horsCombat', disponibilite: 'horsCombat', statutAuxTests: 'horsCombat',
   piecesMaintenues: 'horsCombat', deplacerLaZone: 'horsCombat', detournerLeSort: 'horsCombat', fermerLeGesteOffert: 'horsCombat', dissipeParForceMentale: 'horsCombat',
-  dissipationSansPortee: 'horsCombat', decalageDeMeteo: 'horsCombat', decalageDeSite: 'horsCombat', determinationAuTestEtendu: 'horsCombat', difficulteEnversLesFideles: 'horsCombat', donnerUnOrdre: 'horsCombat',
+  dissipationSansPortee: 'horsCombat', decalageDuDe: 'horsCombat', determinationAuTestEtendu: 'horsCombat', difficulteEnversLesFideles: 'horsCombat', donnerUnOrdre: 'horsCombat',
   agrandirLeDecor: 'horsCombat', bruit: 'horsCombat', fuiteDeCargaison: 'horsCombat', partagerLesTraitsPsy: 'horsCombat', plafondDeVol: 'horsCombat', porteDuDecor: 'horsCombat',
   poserLEtatDuLieu: 'horsCombat', meteoImposee: 'horsCombat', poserLEtatDeLObjet: 'horsCombat', prendreEnMain: 'horsCombat', ouvrageEnCours: 'horsCombat', penitenceAchevee: 'horsCombat', prolongerLEffet: 'horsCombat', sensDeLaMagie: 'horsCombat', reduceDiseaseDays: 'horsCombat', remedeDeMaladie: 'horsCombat',
   empriseDeLOccupant: 'horsCombat', sortDeLOccupant: 'horsCombat', regainDeFortune: 'horsCombat', fortuneCorruptrice: 'horsCombat', exposeDisease: 'horsCombat',
@@ -514,6 +517,8 @@ export const MESURE_DES_OPS: { readonly [K in NomDOpDuCombattant]: MesureDOp<K> 
   localisationVisee: (_op, m) => PART_DUNE_GARDE * m.rounds * m.coup(m.sujet, m.adverse),
   localisationAbsente: (op, m) => m.rounds * m.coup(m.adverse, m.sujet) * op.localisations.length * PART_DUNE_GARDE / 2,
   critOnRoll: (op, m) => m.rounds * PART_DUNE_TOUCHE * POIDS_DUN_CRITIQUE / op.mod,
+  gainAdvantage: (op, m) => (groupAdvantage(m.cat) ? m.attendu(op.amount) * m.unAvantage() : op),
+  spendAdvantage: (op, m) => (groupAdvantage(m.cat) ? -Math.min(op.amount ?? Infinity, elanDe(m.sujet)) * m.unAvantage() : op),
   avantageCompte: (op, m) => (viseUnDesGroupes(m.adverse, op.envers && typeof op.envers === 'object' ? [op.envers.id] : undefined, m.cat) ? PART_DUNE_GARDE * m.rounds * op.amount : 0),
   initiativeContre: (op, m) => (viseUnDesGroupes(m.adverse, [op.groupe.id], m.cat) ? PART_DUNE_GARDE * actionDuSujet(m) : 0),
   tailleEnForceOpposee: (op, m) => PART_DUNE_GARDE * op.crans * menaceDeLEtat(COND.empetre, m),

@@ -24,6 +24,7 @@ import {
   bandeSortie,
   compagnieDeLaPlace,
   compagnieParId,
+  refusDuTourRetenu,
   compagniesDuParticipant,
   effectifDeLaCompagnie,
   herosPlaces,
@@ -365,10 +366,8 @@ function lieuTenuParLeGroupe(s: Jeu, compagnie: IdDeCompagnie): boolean {
  *  que celui du groupe, son lieu à une autre bande (`refusDuLieuOccupe`, `lieuTenuParLeGroupe`), ou une fenêtre qui tient la
  *  main au monde. PUR. */
 function refusDEnvoyer(s: Jeu, compagnie: IdDeCompagnie): RaisonDuRefus | null {
-  const sansTour = refusSansTour(s);
-  if (sansTour) return sansTour;
-  if (s.battle) return { motif: 'tourApresLeCombat' };
-  if (s.tourDeCampagne!.rencontres.length) return { motif: 'tourRevele' };
+  const refus = refusSansTour(s) ?? refusDuTourRetenu(s);
+  if (refus) return refus;
   if (compagnie === s.compagnieDuGroupe || !bandesDesJoueurs(s).some((b) => b.compagnie === compagnie)) return { motif: 'compagnieHorsDeLaPartie' };
   if (lieuTenuParLeGroupe(s, compagnie)) return { motif: 'lieuOccupe' };
   return refusDuLieuOccupe(s, compagnie) ?? (surfaceTientLaMain(s, 'ecranDuLieu', 'carteDuMonde') ? { motif: 'mainTenue' } : null);

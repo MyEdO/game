@@ -25,7 +25,7 @@ import { dataLabel } from '../data/schemas/dataLabel';
 import type { PlayerText } from '../i18n/playerText';
 import { garanti } from '../lib/garanti';
 import { payeursDeLaCompagnie, puiser } from './bourseDuLieu';
-import { avecLaCompagnie, changerLaCompagnie, compagnieParId, designeLaCompagnie, membresDebout, type EtatDesCompagnies } from './compagnies';
+import { avecLaCompagnie, changerLaCompagnie, compagnieParId, compagnieQuiAgit, designeLaCompagnie, membresDebout, type EtatDesCompagnies } from './compagnies';
 import { laRegie } from './constructionsDuLieu';
 import { rejoindreUnLieu } from './garde';
 import { refuserGeste } from './refusVisible';
@@ -36,14 +36,12 @@ import { t } from '../i18n';
 
 /** La règle de la solde, enjeu de son Test et source de ses lignes. ADE II 27 l.41-42 */
 export const REGLE_DE_LA_SOLDE = { kind: 'regle', id: 'cout-de-la-guerre' } as const satisfies EffectSource;
-/** Les jours impayés au bout desquels la troupe part. ADE II 27 l.42 */
-const JOURS_SANS_SOLDE = 2;
 
 /** Ce que font, au jour `jour`, des hommes à la solde `solde` que l'on ne paie pas depuis `jours` jours de plus : ils attendent, se retiennent par un Test, ou partent, retenus une
  *  fois déjà ; et les jours qu'on leur doit. PUR. ADE II 27 l.42 */
-export function suiteDesImpayes({ impayee }: NonNullable<Compagnie['solde']>, jours: number, jour: number): { suite: 'attendent' | 'seRetiennent' | 'partent'; jours: number } {
+export function suiteDesImpayes({ impayee }: NonNullable<Compagnie['solde']>, jours: number, jour: number, cat: Catalogue): { suite: 'attendent' | 'seRetiennent' | 'partent'; jours: number } {
   const dus = (impayee?.jours ?? 0) + jours;
-  if (dus < JOURS_SANS_SOLDE || (impayee?.tenueJusquA ?? -1) >= jour) return { suite: 'attendent', jours: dus };
+  if (dus < garanti(entreeDe('regles', REGLE_DE_LA_SOLDE.id, cat)?.joursSansSolde, REGLE_DE_LA_SOLDE.id, 'jours sans solde') || (impayee?.tenueJusquA ?? -1) >= jour) return { suite: 'attendent', jours: dus };
   return { suite: impayee?.tenueJusquA === undefined ? 'seRetiennent' : 'partent', jours: dus };
 }
 
@@ -100,10 +98,9 @@ export function lignesDeLaSolde(s: Pick<Jeu, 'compagnies'> & Partial<CatalogueDe
  *  une compagnie inconnue, ou sans homme en nombre ; `null` : elle la fixe. PUR. */
 export function refusDeFixerLaSolde(s: Jeu & Partial<CatalogueDeLaPartie>, id: IdDeCompagnie): RaisonDuRefus | null {
   if (!regle('cout-de-la-guerre', catalogueDu(s))) return { motif: 'regleEteinte', regle: { id: 'cout-de-la-guerre' } };
-  if (s.battle) return { motif: 'tourApresLeCombat' };
-  if (s.tourDeCampagne?.rencontres.length) return { motif: 'tourRevele' };
-  const c = compagnieParId(s, id);
-  if (!c) return { motif: 'compagnieHorsDeLaPartie' };
+  const agit = compagnieQuiAgit(s, id);
+  if (agit.refus) return agit.refus;
+  const { c } = agit;
   return nombreDHommes(c.effectif) === 0 ? { motif: 'sansTroupe', compagnie: dataLabel(c.label) } : null;
 }
 
@@ -156,7 +153,7 @@ export function solderLesTroupes(get: Get, set: Set, debut: number, steps: Built
       ecrireLaSolde(set, id, { demie: true });
       continue;
     }
-    const { suite, jours: dus } = suiteDesImpayes(c.solde ?? {}, jours, jour);
+    const { suite, jours: dus } = suiteDesImpayes(c.solde ?? {}, jours, jour, cat);
     const debout = employeur === undefined ? [] : membresDebout(s, employeur);
     if (suite === 'attendent') {
       ecrireLaSolde(set, id, { ...c.solde, impayee: { ...c.solde?.impayee, jours: dus } });

@@ -1,8 +1,8 @@
 /**
- * LES GESTES DE L'IA (#5042) — chaque offre que la barre du joueur ouvre à l'actif (`offresDeLActif`), classée par une table
- * totale (`CLASSEMENT`), notée à l'échelle de la décision (`DecisionDeLIA.peser`), et la meilleure jouée (`gesteVoulu`).
+ * LES GESTES DE L'IA (#5042) — chaque offre que la barre du joueur ouvre à l'actif (`offresDeLActif`), classée
+ * (`classementDe`), notée à l'échelle de la décision (`DecisionDeLIA.peser`), et la meilleure jouée (`gesteVoulu`).
  */
-import { entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, regle, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import type { ActionId } from '../data';
 import type { ModeDeTouche } from '../data/schemas/grammaire/valeurs/combat';
 import { localisationTouchee } from '../engine/localisationDuCoup';
@@ -73,7 +73,7 @@ import { alliesSansBouclier, prixDeLaReaction } from './combat/porteBouclier';
 import { adversairesEngages } from './combat/surnombre';
 import { renversementAPrendre, spendableAdvantage } from './combat/advantagePool';
 import { groupAdvantage } from '../engine/advantagePool';
-import { adversairesDuCoup, etatsDuCoupTordu, meilleurEtat, testDuCoup } from './combat/coupsDAvantage';
+import { adversairesDuCoup, coupDe } from './combat/coupsDAvantage';
 import { bestAdjacentReachable, casesDuMouvement } from './combat/deplacement';
 import { aUneActionADonner, etapeDeFrenesie } from './combat/etapes';
 import { buildAiInput, contexteDesCoups } from './combat/vueIA';
@@ -87,7 +87,7 @@ import {
   type AttackOption,
 } from './combatManeuvers';
 import { armeDeChoc } from './conduiteDeCoque';
-import type { IdDIntimidation, IdDuCoupDAvantage } from './designations';
+import type { IdDIntimidation } from './designations';
 import { tourEnCoursDe, type BattleState } from './etat';
 import { approcheDe, frappeDeLAction } from './frappeDeLaDecision';
 import { voileDuLieu } from './meteoDuLieu';
@@ -103,7 +103,6 @@ import {
   HORIZON_DE_BENEFICE,
   issuesDeLaManoeuvre,
   malDeLaFumee,
-  prixALaReserve,
   valeurDUnAvantage,
   opValue,
   soinPerdu,
@@ -449,22 +448,14 @@ const battre: ValeurDuGeste = (x) => {
   }));
 };
 
-/** Le coup `id` payé à la réserve, sur chacun de ceux qu'il vise : ce que `gagner` ôte à l'adversaire à la chance du Test opposé, moins
- *  l'Avantage qu'il prend à le perdre et le prix. AA 84 l.33-34 */
-const coupPaye = (id: IdDuCoupDAvantage, gagner: (x: Plateau, cible: Combatant) => number): ValeurDuGeste => (x, { def }) => {
-  const test = testDuCoup(id);
-  const prix = prixALaReserve(x.moi, x.foe, garanti(def.coutEnAvantage, id, 'coût en Avantage'), spendableAdvantage(x.battle, x.moi), x.cat);
-  return adversairesDuCoup(id, x.moi, x.battle.combatants, x.cat).map((c) => {
-    const chance = chanceDeLOppose(testValue(x.moi, test, undefined, x.cat), testValue(c, test, undefined, x.cat));
-    return { cible: c, geste: { verbe: 'tenterUnCoup', args: [id, c.id] }, valeur: chance * gagner(x, c) - (1 - chance) * valeurDUnAvantage(c, x.moi, x.cat) - prix };
-  });
+/** Le coup payé à la réserve, sur chacun de ceux qu'il vise : chaque issue de son Test opposé à sa chance, moins son prix. AA 84 l.33-34 */
+const tenterUnCoup: ValeurDuGeste = (x, { def }) => {
+  const { cout, ...coup } = coupDe(def);
+  return adversairesDuCoup(def.id, x.moi, x.battle.combatants, x.cat).map((c) => ({
+    cible: c, geste: { verbe: 'tenterUnCoup', args: [def.id, c.id] },
+    valeur: valeurDeLaManoeuvre({ coutEnAvantage: cout, effects: [{ on: 'victime', flow: { kind: 'test', test: coup.test, reussite: coup.reussite, echec: coup.echec } }] }, x.moi, [c], { ...x.ops, refEnemy: c, genre: 'action' }),
+  }));
 };
-
-/** AA 84 l.33 */
-const battreDeForce = coupPaye('battre', (x, c) => (spendableAdvantage(x.battle, c) > 0 ? valeurDUnAvantage(c, x.moi, x.cat) : 0) + Math.max(0, harmOfOps(x.moi, c, [{ op: 'condition', id: { id: COND.aTerre } }], x.cat, x.input.lieu)));
-
-/** AA 84 l.34 */
-const coupTordu = coupPaye('coup-tordu', (x, c) => valeurDUnAvantage(x.moi, x.foe, x.cat) + (meilleurEtat(x.moi, c, etatsDuCoupTordu(x.battle, x.moi, c, x.cat), x.cat)?.mal ?? 0));
 
 /** LDB 10 l.362 ; AA 86 l.51 ; CRB 021 l.199 */
 const distraire: ValeurDuGeste = (x) => {
@@ -837,9 +828,8 @@ const DU_NAVIRE = { decision: 'runShipAI' } as const;
 const DE_L_ENTREE = { decision: 'runEnemyAI' } as const;
 const SORTIE_DE_FENETRE = { horsDeLIA: 'la sortie d’une fenêtre, jouée d’office' } as const;
 
-/** TOUTE action du registre, notée, jouée par une autre lecture, ou hors de l'IA : une entrée de plus sans classement ne
- *  compile pas. #5042 */
-export const CLASSEMENT: Readonly<Record<ActionId, Classement>> = {
+/** Les actions du registre hors des coups payés (`coup`), notées, jouées par une autre lecture, ou hors de l'IA. #5042 */
+const CLASSEMENT: Readonly<Partial<Record<ActionId, Classement>>> = {
   attaque: LECTURE,
   charge: LECTURE,
   course: LECTURE,
@@ -889,8 +879,6 @@ export const CLASSEMENT: Readonly<Record<ActionId, Classement>> = {
   'geste-offert-de-mouvement': LECTURE,
   'geste-offert-gratuit': LECTURE,
   battement: battre,
-  battre: battreDeForce,
-  'coup-tordu': coupTordu,
   distraire,
   desarmer,
   frenesie: entrerEnFrenesie,
@@ -951,6 +939,9 @@ export const CLASSEMENT: Readonly<Record<ActionId, Classement>> = {
   'sur-place': SORTIE_DE_FENETRE,
 };
 
+/** Ce que l'IA fait de l'action `def` ; `undefined` : le registre l'a gagnée sans son classement. #5042 */
+export const classementDe = (def: EntreeDuDataset<'actions'>): Classement | undefined => (def.coup ? tenterUnCoup : CLASSEMENT[def.id as ActionId]);
+
 // ── Le choix ──────────────────────────────────────────────────────────────────────────────────────────────────
 
 const SANS_PRISE: ReadonlySet<EnemyAction['kind']> = new Set(['fin', 'depenseDeRessource', 'servirLePoste', 'ouvrirLaPorte']);
@@ -1010,7 +1001,7 @@ function noter(x: Plateau): NoteDuGeste[] {
   const { s, battle, moi, decision } = x;
   const joues = new Set(tourEnCoursDe(battle, moi.id)?.gestesJoues);
   return surFichesFigees([moi, ...battle.combatants], () => offresDeLActif({ active: moi, battle, scene: s.scene, netMode: s.net.mode, gameTime: s.gameTime, state: s }).flatMap((offre) => {
-    const classement = CLASSEMENT[offre.actionId as ActionId];
+    const classement = classementDe(offre.def);
     if (typeof classement !== 'function' || !offre.gate.ok) return [];
     return classement(x, offre).flatMap((e) => {
       const { cible = moi, valeur = 0, utilite = 0 } = e;

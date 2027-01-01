@@ -1,0 +1,1097 @@
+[
+  {
+    "id": "dispensaire",
+    "type": "metiers-de-maison",
+    "label": "Dispensaire",
+    "dits": "^(dispensaire|infirmerie|hospice|hôpital|lazaret)(?!\\p{L})",
+    "devant": [
+      "banc",
+      "seaux-et-balai",
+      "jardiniere-de-simples"
+    ],
+    "train": {
+      "id": "dispensaire"
+    },
+    "dallage": true
+  },
+  {
+    "id": "tribunal",
+    "type": "metiers-de-maison",
+    "label": "Tribunal",
+    "dits": "^(tribunal|prétoire|cour de justice)(?!\\p{L})",
+    "devant": [
+      "banc-de-pierre",
+      "barre-aux-menottes"
+    ],
+    "dedans": [
+      "bureau-aux-registres",
+      "barre-aux-menottes",
+      "banc-a-dossier",
+      "casier-a-plis",
+      "etendard",
+      "banc-a-dossier"
+    ],
+    "dallage": true
+  },
+  {
+    "id": "bains",
+    "type": "metiers-de-maison",
+    "label": "Bains",
+    "dits": "^(bains|étuves)(?!\\p{L})",
+    "devant": [
+      "banc",
+      "tas-de-bois",
+      "seaux-et-balai"
+    ],
+    "dedans": [
+      "baignoire-au-drap",
+      "rayonnage-a-linge",
+      "baignoire-au-drap",
+      "banc",
+      "seaux-et-balai"
+    ],
+    "dallage": true
+  },
+  {
+    "id": "chenil",
+    "type": "metiers-de-maison",
+    "label": "Chenil",
+    "dits": "^chenil(?!\\p{L})",
+    "devant": [
+      "auge",
+      "chien"
+    ],
+    "dedans": [
+      "couchettes-de-paille",
+      "chien",
+      "auge",
+      "couchettes-de-paille",
+      "chien",
+      "outils-muraux"
+    ],
+    "dallage": true
+  },
+  {
+    "id": "musee",
+    "type": "metiers-de-maison",
+    "label": "Musée",
+    "dits": "^(musée|cabinet de curiosités|collections?)(?!\\p{L})",
+    "devant": [
+      "banc-de-pierre"
+    ],
+    "train": {
+      "id": "musee"
+    }
+  },
+  {
+    "id": "grenier",
+    "type": "metiers-de-maison",
+    "label": "Grenier",
+    "dits": "^(grands? |vieux )?(greniers?|silo)(?!\\p{L})",
+    "devant": [
+      "pile-de-sacs",
+      "sacs-de-grain",
+      "diable-de-debardeur"
+    ],
+    "train": {
+      "id": "grenier"
+    }
+  },
+  {
+    "id": "boutonnier",
+    "type": "metiers-de-maison",
+    "label": "Boutonnier",
+    "dits": "bouton",
+    "enseigne": "metier-bouton.svg",
+    "devant": [
+      "panier-de-rouleaux",
+      "banc",
+      "caisse"
+    ],
+    "dedans": [
+      "comptoir-de-marchand",
+      "meuble-a-tiroirs",
+      "table-de-copiste"
+    ]
+  },
+  {
+    "id": "gantier",
+    "type": "metiers-de-maison",
+    "label": "Gantier",
+    "dits": "(?<!\\p{L})gant",
+    "enseigne": "metier-gant.svg",
+    "devant": [
+      "peaux-en-rouleaux",
+      "banc",
+      "tonneau"
+    ],
+    "dedans": [
+      "etabli-de-savetier",
+      "cuirs-pendus",
+      "comptoir-de-marchand"
+    ]
+  },
+  {
+    "id": "vitrier",
+    "type": "metiers-de-maison",
+    "label": "Vitrier",
+    "dits": "vitri|verri|miroit|vitrail",
+    "enseigne": "metier-vitre.svg",
+    "devant": [
+      "caisse-a-claire-voie",
+      "caisse",
+      "tas-de-charbon"
+    ],
+    "dedans": [
+      "etabli",
+      "caisse-a-claire-voie",
+      "etagere-a-fioles"
+    ]
+  },
+  {
+    "id": "tuilier",
+    "type": "metiers-de-maison",
+    "label": "Tuilier",
+    "dits": "tuili|couvreu",
+    "enseigne": "metier-tuile.svg",
+    "devant": [
+      "caisse-a-claire-voie",
+      "brouette-du-fossoyeur"
+    ],
+    "dedans": [
+      "etabli-de-charpentier",
+      "caisse-a-claire-voie",
+      "outils-muraux"
+    ]
+  },
+  {
+    "id": "chaudronnier",
+    "type": "metiers-de-maison",
+    "label": "Chaudronnier",
+    "dits": "chaudronn|ferblant|plombi|étain|dinand",
+    "enseigne": "metier-chaudron.svg",
+    "devant": [
+      "enclume",
+      "caisse",
+      "brasero"
+    ],
+    "dedans": [
+      "foyer-de-forge",
+      "enclume",
+      "soufflet-de-forge",
+      "outils-muraux"
+    ],
+    "dallage": true
+  },
+  {
+    "id": "relieur",
+    "type": "metiers-de-maison",
+    "label": "Relieur",
+    "dits": "parchemin|papet|reli(eu|ur)|librair|imprim|presses|estampe|almanach",
+    "enseigne": "metier-livre.svg",
+    "devant": [
+      "caisse-de-livres",
+      "caisse",
+      "banc"
+    ],
+    "dedans": [
+      "presse-a-relier",
+      "cousoir",
+      "caisse-de-livres"
+    ]
+  },
+  {
+    "id": "ecrivain",
+    "type": "metiers-de-maison",
+    "label": "Écrivain public",
+    "dits": "écrivain|notaire|greff|précept|enlumin|cartograph|courtier|juge|conseiller|copiste|encrier|des encres|écritoire",
+    "enseigne": "metier-plume.svg",
+    "devant": [
+      "banc-a-dossier",
+      "jardiniere-de-simples"
+    ],
+    "dedans": [
+      "pupitre-de-copiste",
+      "casier-a-plis",
+      "table-de-copiste",
+      "modeles-d-ecriture"
+    ]
+  },
+  {
+    "id": "potier",
+    "type": "metiers-de-maison",
+    "label": "Potier",
+    "dits": "potier|potière|poterie",
+    "enseigne": "metier-pot.svg",
+    "devant": [
+      "planche-de-pots",
+      "tour-de-potier",
+      "etal-de-potier",
+      "caisse-a-claire-voie"
+    ],
+    "dedans": [
+      "tour-de-potier",
+      "planche-de-pots",
+      "four-de-potier",
+      "etabli"
+    ],
+    "dallage": true
+  },
+  {
+    "id": "teinturier",
+    "type": "metiers-de-maison",
+    "label": "Teinturier",
+    "dits": "teintur",
+    "enseigne": "metier-echeveau.svg",
+    "devant": [
+      "perche-aux-echeveaux",
+      "cuve-de-teinturier",
+      "tonneau-ouvert"
+    ],
+    "dedans": [
+      "cuve-de-teinturier",
+      "perche-aux-echeveaux",
+      "rayonnage-a-linge"
+    ],
+    "dallage": true
+  },
+  {
+    "id": "sabotier",
+    "type": "metiers-de-maison",
+    "label": "Sabotier",
+    "dits": "sabot",
+    "enseigne": "metier-sabot.svg",
+    "devant": [
+      "banc-de-rondin",
+      "tas-de-bois",
+      "billot-de-charcutier"
+    ],
+    "dedans": [
+      "etabli-de-charpentier",
+      "outils-muraux",
+      "tas-de-bois"
+    ]
+  },
+  {
+    "id": "cordonnier",
+    "type": "metiers-de-maison",
+    "label": "Cordonnier",
+    "dits": "cordonn|saveti|botti",
+    "enseigne": "metier-botte.svg",
+    "devant": [
+      "banc",
+      "corde-de-souliers",
+      "caisse"
+    ],
+    "dedans": [
+      "etabli-de-savetier",
+      "corde-de-souliers",
+      "cuirs-pendus"
+    ]
+  },
+  {
+    "id": "bourrelier",
+    "type": "metiers-de-maison",
+    "label": "Bourrelier",
+    "dits": "bourrel|selli|harnach|seller|licou|maroquin",
+    "enseigne": "metier-collier.svg",
+    "devant": [
+      "tonneau",
+      "banc",
+      "ballots-de-hardes"
+    ],
+    "dedans": [
+      "etabli-de-savetier",
+      "porte-selles",
+      "harnais-au-mur"
+    ]
+  },
+  {
+    "id": "ramoneur",
+    "type": "metiers-de-maison",
+    "label": "Ramoneur",
+    "dits": "ramoneu",
+    "enseigne": "metier-herisson.svg",
+    "devant": [
+      "caisse",
+      "tas-de-charbon",
+      "seaux-et-balai"
+    ],
+    "dedans": [
+      "seaux-et-balai",
+      "caisse",
+      "outils-muraux"
+    ]
+  },
+  {
+    "id": "tanneur",
+    "type": "metiers-de-maison",
+    "label": "Tanneur",
+    "dits": "corroyeu|tann|mégiss|pellet",
+    "enseigne": "metier-peau.svg",
+    "devant": [
+      "cadre-a-peau",
+      "cuve-de-tanneur",
+      "peaux-en-rouleaux",
+      "chevalet-de-corroyeur"
+    ],
+    "dedans": [
+      "cuve-de-tanneur",
+      "chevalet-de-corroyeur",
+      "cuirs-pendus"
+    ],
+    "dallage": true
+  },
+  {
+    "id": "vannier",
+    "type": "metiers-de-maison",
+    "label": "Vannier",
+    "dits": "vanni|panier|boissel",
+    "enseigne": "metier-panier.svg",
+    "devant": [
+      "paniers-empiles",
+      "ballots-de-hardes",
+      "banc"
+    ],
+    "dedans": [
+      "etabli-de-tresseuse",
+      "paniers-empiles",
+      "ballots-de-hardes"
+    ]
+  },
+  {
+    "id": "tisserand",
+    "type": "metiers-de-maison",
+    "label": "Tisserand",
+    "dits": "dentell|brodeu|ling[eè]r|merci|fileu|tisser|foulon|draps|draper|drapi|laine|brocart|lissier|étoffe|aux toiles|tresse",
+    "enseigne": "metier-fuseau.svg",
+    "devant": [
+      "panier-de-rouleaux",
+      "etal-de-drapier",
+      "perche-aux-echeveaux",
+      "ballots-sous-scelles"
+    ],
+    "dedans": [
+      "etagere-a-tissus",
+      "cousoir",
+      "panier-de-rouleaux"
+    ]
+  },
+  {
+    "id": "tailleur",
+    "type": "metiers-de-maison",
+    "label": "Tailleur",
+    "dits": "coutur|tailleu|tapissi|friper|fripi|costum",
+    "enseigne": "metier-ciseaux.svg",
+    "devant": [
+      "mannequin-couturier",
+      "panier-de-rouleaux",
+      "banc"
+    ],
+    "dedans": [
+      "table-de-copiste",
+      "mannequin-couturier",
+      "etagere-a-tissus"
+    ]
+  },
+  {
+    "id": "ravaudeur",
+    "type": "metiers-de-maison",
+    "label": "Ravaudeur",
+    "dits": "ravaud|repris|chiffonn",
+    "enseigne": "metier-aiguille.svg",
+    "devant": [
+      "ballots-de-hardes",
+      "banc-de-rondin",
+      "panier-de-rouleaux"
+    ],
+    "dedans": [
+      "cousoir",
+      "ballots-de-hardes",
+      "etagere-a-tissus"
+    ]
+  },
+  {
+    "id": "macon",
+    "type": "metiers-de-maison",
+    "label": "Maçon",
+    "dits": "plâtr|maçon|sculpt|paveu|carrier",
+    "enseigne": "metier-truelle.svg",
+    "devant": [
+      "tambours-de-colonne",
+      "brouette-du-fossoyeur",
+      "caisse-a-claire-voie"
+    ],
+    "dedans": [
+      "table-a-dessin",
+      "outils-muraux",
+      "tambours-de-colonne"
+    ]
+  },
+  {
+    "id": "armurier",
+    "type": "metiers-de-maison",
+    "label": "Armurier",
+    "dits": "armuri|fourbiss|armes",
+    "enseigne": "metier-ecu.svg",
+    "devant": [
+      "enclume",
+      "caisse",
+      "meule-de-remouleur"
+    ],
+    "dedans": [
+      "foyer-de-forge",
+      "soufflet-de-forge",
+      "enclume",
+      "presentoir-de-lames",
+      "outils-muraux"
+    ],
+    "dallage": true
+  },
+  {
+    "id": "blanchisseur",
+    "type": "metiers-de-maison",
+    "label": "Blanchisseur",
+    "dits": "blanchiss|lavand",
+    "enseigne": "metier-cuve.svg",
+    "devant": [
+      "tonneau-ouvert",
+      "panier-de-rouleaux",
+      "seaux-et-balai"
+    ],
+    "dedans": [
+      "cuve-d-eaux-grasses",
+      "rayonnage-a-linge",
+      "seaux-et-balai"
+    ],
+    "dallage": true
+  },
+  {
+    "id": "menuisier",
+    "type": "metiers-de-maison",
+    "label": "Menuisier",
+    "dits": "ébénist|menuis|tourneu|charpent|coffret|encadreu|quilles|bancs de nage|membrure|bordage|tasseau|espars|\\bmâts",
+    "enseigne": "metier-equerre.svg",
+    "devant": [
+      "tas-de-bois",
+      "banc-de-tonnelier",
+      "caisse"
+    ],
+    "dedans": [
+      "etabli-de-charpentier",
+      "outils-muraux",
+      "tas-de-bois",
+      "scie-chevalet"
+    ]
+  },
+  {
+    "id": "charron",
+    "type": "metiers-de-maison",
+    "label": "Charron",
+    "dits": "charron|voituri|loueu|\\bcochers?\\b",
+    "enseigne": "metier-roue.svg",
+    "devant": [
+      "charrette",
+      "tas-de-bois",
+      "abreuvoir"
+    ],
+    "dedans": [
+      "etabli-de-charpentier",
+      "roue-dentee",
+      "outils-muraux"
+    ]
+  },
+  {
+    "id": "fondeur",
+    "type": "metiers-de-maison",
+    "label": "Fondeur",
+    "dits": "fondeu|crieur de métal",
+    "enseigne": "metier-creuset.svg",
+    "devant": [
+      "tas-de-charbon",
+      "caisse-a-claire-voie",
+      "brasero"
+    ],
+    "dedans": [
+      "bas-fourneau",
+      "bac-de-trempe",
+      "tas-de-charbon"
+    ],
+    "dallage": true
+  },
+  {
+    "id": "chapelier",
+    "type": "metiers-de-maison",
+    "label": "Chapelier",
+    "dits": "chapel(ier|ler)|coiffes|plumes",
+    "enseigne": "metier-chapeau.svg",
+    "devant": [
+      "caisse",
+      "banc"
+    ],
+    "dedans": [
+      "comptoir-de-marchand",
+      "etagere-a-tissus",
+      "table-de-copiste"
+    ]
+  },
+  {
+    "id": "orfevre",
+    "type": "metiers-de-maison",
+    "label": "Orfèvre",
+    "dits": "graveu|gravure|doreu|dorure|brunissage|orfèv|joaill|batteur|changeu|de change|usur|prêteur|bijou",
+    "enseigne": "metier-bague.svg",
+    "devant": [
+      "banc-a-dossier",
+      "caisse"
+    ],
+    "dedans": [
+      "etabli-de-serrurier",
+      "comptoir-a-balance",
+      "coffre"
+    ]
+  },
+  {
+    "id": "serrurier",
+    "type": "metiers-de-maison",
+    "label": "Serrurier",
+    "dits": "serrur",
+    "enseigne": "metier-cle.svg",
+    "devant": [
+      "enclume",
+      "caisse"
+    ],
+    "dedans": [
+      "etabli-de-serrurier",
+      "mur-de-serrures",
+      "panneau-d-outils-de-serrurier"
+    ]
+  },
+  {
+    "id": "chandelier",
+    "type": "metiers-de-maison",
+    "label": "Chandelier",
+    "dits": "cierg|cirier|chandel",
+    "enseigne": "metier-chandelle.svg",
+    "devant": [
+      "caisse",
+      "tonneau",
+      "chandelles-au-sechoir"
+    ],
+    "dedans": [
+      "atre-a-chaudron",
+      "etabli",
+      "chandelles-au-sechoir"
+    ],
+    "dallage": true
+  },
+  {
+    "id": "forgeron",
+    "type": "metiers-de-maison",
+    "label": "Forgeron",
+    "dits": "forger|clouti|maréchal|ferrure",
+    "enseigne": "metier-fer-a-cheval.svg",
+    "devant": [
+      "enclume",
+      "bac-de-trempe",
+      "tas-de-charbon",
+      "abreuvoir"
+    ],
+    "dedans": [
+      "foyer-de-forge",
+      "soufflet-de-forge",
+      "enclume",
+      "bac-de-trempe",
+      "outils-muraux"
+    ],
+    "dallage": true
+  },
+  {
+    "id": "brossier",
+    "type": "metiers-de-maison",
+    "label": "Brossier",
+    "dits": "bross",
+    "enseigne": "metier-brosse.svg",
+    "devant": [
+      "caisse",
+      "banc"
+    ],
+    "dedans": [
+      "etabli",
+      "etagere",
+      "caisse"
+    ]
+  },
+  {
+    "id": "savonnier",
+    "type": "metiers-de-maison",
+    "label": "Savonnier",
+    "dits": "savonn|parfum",
+    "enseigne": "metier-savon.svg",
+    "devant": [
+      "caisse",
+      "tonneau",
+      "jardiniere-de-simples"
+    ],
+    "dedans": [
+      "atre-a-chaudron",
+      "etagere-a-fioles",
+      "comptoir-de-marchand"
+    ]
+  },
+  {
+    "id": "herboriste",
+    "type": "metiers-de-maison",
+    "label": "Herboriste",
+    "dits": "herbor|apothi|guériss|rebout|sage-femme|droguist|aux simples|bocaux",
+    "enseigne": "metier-herbes.svg",
+    "devant": [
+      "jardiniere-de-simples",
+      "plante-pot",
+      "banc"
+    ],
+    "dedans": [
+      "comptoir-d-apothicaire",
+      "rayonnage-de-simples",
+      "sechoir-a-simples"
+    ]
+  },
+  {
+    "id": "fleuriste",
+    "type": "metiers-de-maison",
+    "label": "Fleuriste",
+    "dits": "fleur",
+    "enseigne": "metier-fleur.svg",
+    "devant": [
+      "jardiniere-de-simples",
+      "plante-pot",
+      "etal-de-primeurs"
+    ],
+    "dedans": [
+      "gradins-de-bouquets",
+      "comptoir-de-marchand",
+      "mur-de-couronnes"
+    ]
+  },
+  {
+    "id": "coutelier",
+    "type": "metiers-de-maison",
+    "label": "Coutelier",
+    "dits": "coutel|lames|rémoul",
+    "enseigne": "metier-couteau.svg",
+    "devant": [
+      "meule-de-remouleur",
+      "caisse"
+    ],
+    "dedans": [
+      "meule-de-remouleur",
+      "presentoir-de-lames",
+      "etabli"
+    ]
+  },
+  {
+    "id": "tonnelier",
+    "type": "metiers-de-maison",
+    "label": "Tonnelier",
+    "dits": "tonnel",
+    "enseigne": "metier-tonneau.svg",
+    "devant": [
+      "tonneaux-pile",
+      "banc-de-tonnelier",
+      "tonneau-en-chauffe"
+    ],
+    "dedans": [
+      "banc-de-tonnelier",
+      "barils-en-chantier",
+      "tonneaux-pile",
+      "outils-muraux"
+    ]
+  },
+  {
+    "id": "batelier",
+    "type": "metiers-de-maison",
+    "label": "Batelier",
+    "dits": "passeur|rameu|bateli",
+    "enseigne": "metier-rame.svg",
+    "devant": [
+      "rouleau-de-cordage",
+      "banc-de-rondin",
+      "tonneau"
+    ],
+    "dedans": [
+      "etagere-d-accastillage",
+      "rouleau-de-cordage",
+      "filet"
+    ]
+  },
+  {
+    "id": "cordier",
+    "type": "metiers-de-maison",
+    "label": "Cordier",
+    "dits": "cord(i|er|age)|haleu|poulie|palans|accastill|gréement|filin|aviron|\\brames\\b|gaffes",
+    "enseigne": "metier-cordage.svg",
+    "devant": [
+      "rouleau-de-cordage",
+      "bitte-d-amarrage",
+      "tonneau"
+    ],
+    "dedans": [
+      "rouleau-de-cordage",
+      "etabli",
+      "etagere-d-accastillage"
+    ]
+  },
+  {
+    "id": "poissonnier",
+    "type": "metiers-de-maison",
+    "label": "Poissonnier",
+    "dits": "saleu|poisson|pêcheu|fumeu",
+    "enseigne": "metier-poisson.svg",
+    "devant": [
+      "tonneau-ouvert",
+      "filet",
+      "caisse-a-claire-voie"
+    ],
+    "dedans": [
+      "comptoir-de-pierre",
+      "saloir",
+      "caque-de-brochets"
+    ],
+    "dallage": true
+  },
+  {
+    "id": "voilier",
+    "type": "metiers-de-maison",
+    "label": "Voilier",
+    "dits": "voil(i|er)|à voiles",
+    "enseigne": "metier-voile.svg",
+    "devant": [
+      "ballots-sous-scelles",
+      "rouleau-de-cordage"
+    ],
+    "dedans": [
+      "table-de-copiste",
+      "ballots-sous-scelles",
+      "etagere-a-tissus"
+    ]
+  },
+  {
+    "id": "calfat",
+    "type": "metiers-de-maison",
+    "label": "Calfat",
+    "dits": "calfat|radoub|poissier|à poix|goudron|étoupe",
+    "enseigne": "metier-maillet.svg",
+    "devant": [
+      "tas-de-bois",
+      "tonneau-en-chauffe",
+      "rouleau-de-cordage"
+    ],
+    "dedans": [
+      "etabli-de-charpentier",
+      "outils-muraux",
+      "tonneau-en-chauffe"
+    ]
+  },
+  {
+    "id": "debardeur",
+    "type": "metiers-de-maison",
+    "label": "Débardeur",
+    "dits": "débard|portefaix|sacqui",
+    "enseigne": "metier-crochet.svg",
+    "devant": [
+      "diable-de-debardeur",
+      "pile-de-sacs",
+      "caisse"
+    ],
+    "dedans": [
+      "crochets-de-debardeur",
+      "diable-de-debardeur",
+      "pile-de-sacs"
+    ]
+  },
+  {
+    "id": "marin",
+    "type": "metiers-de-maison",
+    "label": "Marin",
+    "dits": "\\bmarins?\\b|naut",
+    "enseigne": "metier-ancre.svg",
+    "devant": [
+      "rouleau-de-cordage",
+      "banc",
+      "tonneau"
+    ],
+    "dedans": [
+      "hamac",
+      "coffre",
+      "rouleau-de-cordage"
+    ]
+  },
+  {
+    "id": "logeur",
+    "type": "metiers-de-maison",
+    "label": "Logeur",
+    "dits": "loge(u|r)|auberg|hôtel",
+    "enseigne": "metier-lit.svg",
+    "devant": [
+      "banc-a-dossier",
+      "tonneau",
+      "jardiniere-de-simples"
+    ],
+    "dedans": [
+      "comptoir-droit",
+      "table-ronde-4-tabourets",
+      "lits-superposes",
+      "tableau-de-cles"
+    ]
+  },
+  {
+    "id": "traiteur",
+    "type": "metiers-de-maison",
+    "label": "Traiteur",
+    "dits": "cuisin|cantin|traiteur|tavern|cabaret|brasseu|réfectoire|marron chaud",
+    "enseigne": "metier-marmite.svg",
+    "devant": [
+      "table-ronde-2-bancs",
+      "tonneaux-pile",
+      "banc"
+    ],
+    "dedans": [
+      "atre-a-chaudron",
+      "comptoir-de-soupe",
+      "table-ronde-2-bancs",
+      "etagere-de-taverne"
+    ]
+  },
+  {
+    "id": "charcutier",
+    "type": "metiers-de-maison",
+    "label": "Charcutier",
+    "dits": "bouch|charcut",
+    "enseigne": "metier-saucisse.svg",
+    "devant": [
+      "etal-de-charcutier",
+      "billot-de-charcutier",
+      "tonneau"
+    ],
+    "dedans": [
+      "comptoir-du-charcutier",
+      "billot-de-charcutier",
+      "barre-a-salaisons",
+      "saloir"
+    ],
+    "dallage": true
+  },
+  {
+    "id": "fromager",
+    "type": "metiers-de-maison",
+    "label": "Fromager",
+    "dits": "fromag",
+    "enseigne": "metier-fromage.svg",
+    "devant": [
+      "etal-nappe",
+      "caisse"
+    ],
+    "dedans": [
+      "etagere-aux-fromages",
+      "comptoir-de-boutique",
+      "tonneau"
+    ]
+  },
+  {
+    "id": "boulanger",
+    "type": "metiers-de-maison",
+    "label": "Boulanger",
+    "dits": "boulang|pâtiss|confis|meuni|fournil|de farine",
+    "enseigne": "metier-bretzel.svg",
+    "devant": [
+      "etal-nappe",
+      "sacs-de-farine",
+      "banc"
+    ],
+    "dedans": [
+      "four-a-pain",
+      "etageres-de-pains",
+      "comptoir-de-boutique",
+      "sacs-de-farine"
+    ],
+    "dallage": true
+  },
+  {
+    "id": "epicier",
+    "type": "metiers-de-maison",
+    "label": "Épicier",
+    "dits": "épic|vinaigr|graineti|huile|poivre|du sel$",
+    "enseigne": "metier-mortier.svg",
+    "devant": [
+      "etal-de-primeurs",
+      "sacs-de-grain",
+      "tonneau"
+    ],
+    "dedans": [
+      "comptoir-a-balance",
+      "rayonnage-de-simples",
+      "sacs-de-grain"
+    ]
+  },
+  {
+    "id": "luthier",
+    "type": "metiers-de-maison",
+    "label": "Luthier",
+    "dits": "luthi|orgue|musici|musique|archets|viole",
+    "enseigne": "metier-luth.svg",
+    "devant": [
+      "banc",
+      "caisse"
+    ],
+    "dedans": [
+      "etabli-de-charpentier",
+      "outils-muraux",
+      "tabouret"
+    ]
+  },
+  {
+    "id": "horloger",
+    "type": "metiers-de-maison",
+    "label": "Horloger",
+    "dits": "horlog",
+    "enseigne": "metier-sablier.svg",
+    "devant": [
+      "banc-a-dossier",
+      "caisse"
+    ],
+    "dedans": [
+      "etabli-de-serrurier",
+      "piece-en-revision",
+      "meuble-a-tiroirs"
+    ]
+  },
+  {
+    "id": "barbier",
+    "type": "metiers-de-maison",
+    "label": "Barbier-chirurgien",
+    "dits": "barbi|chirurg|médecin|bandagist|infirmier",
+    "enseigne": "metier-caducee.svg",
+    "devant": [
+      "banc",
+      "tonneau"
+    ],
+    "dedans": [
+      "table-de-chirurgien",
+      "etagere-a-fioles",
+      "chaise"
+    ]
+  },
+  {
+    "id": "tambourineur",
+    "type": "metiers-de-maison",
+    "label": "Tambourineur",
+    "dits": "tambour",
+    "enseigne": "metier-tambour.svg",
+    "devant": [
+      "banc",
+      "caisse"
+    ],
+    "dedans": [
+      "etabli",
+      "cuirs-pendus",
+      "outils-muraux"
+    ]
+  },
+  {
+    "id": "veilleur",
+    "type": "metiers-de-maison",
+    "label": "Veilleur",
+    "dits": "veilleu|guet|lanterni",
+    "enseigne": "metier-lanterne.svg",
+    "devant": [
+      "banc",
+      "tonneau"
+    ],
+    "dedans": [
+      "table",
+      "ratelier-de-hallebardes",
+      "banc"
+    ]
+  },
+  {
+    "id": "garde",
+    "type": "metiers-de-maison",
+    "label": "Corps de garde",
+    "dits": "corps de garde|^(tour|tourelle|quartier|baraquement|guérite|chambrée|courtine)(?!\\p{L})|tour du front|gardes(?!\\p{L})|hallebardiers|arsenal|officiers|arbalétriers|armurerie|poudrière|poste de garde|treuils",
+    "devant": [
+      "banc",
+      "tonneau",
+      "tas-de-bois"
+    ],
+    "train": {
+      "id": "garde"
+    },
+    "dallage": true
+  },
+  {
+    "id": "bureau",
+    "type": "metiers-de-maison",
+    "label": "Bureau",
+    "dits": "chancellerie|état-major|intendance|archives|registres|scribes|clercs|commis(?!\\p{L})|crieu|messager|jaugeu|peseu|de pesée|pesons|balances|tarifs|poids et mesures|bourse aux|^bureau",
+    "devant": [
+      "banc-a-dossier",
+      "jardiniere-de-simples"
+    ],
+    "train": {
+      "id": "bureau"
+    }
+  },
+  {
+    "id": "ecurie",
+    "type": "metiers-de-maison",
+    "label": "Écurie",
+    "dits": "écurie|calèche|voitures|montures|charrette|charretier|roulage|atelier du palefrenier",
+    "devant": [
+      "tas-foin",
+      "abreuvoir",
+      "brouette-a-fumier"
+    ],
+    "train": {
+      "id": "ecurie"
+    },
+    "dallage": true
+  },
+  {
+    "id": "negociant",
+    "type": "metiers-de-maison",
+    "label": "Négociant",
+    "dits": "marchand|négoc|comptoir|magasin|entrepôt|grenier|dépôt|boutique|échoppe|commerce|brocant|halle",
+    "devant": [
+      "caisse",
+      "pile-de-sacs",
+      "tonneaux-pile",
+      "ballots-sous-scelles",
+      "etal-marche"
+    ],
+    "dedans": [
+      "comptoir-de-marchand",
+      "rayonnage-a-echelle",
+      "ballots-sous-scelles",
+      "pile-de-sacs"
+    ]
+  },
+  {
+    "id": "remise",
+    "type": "metiers-de-maison",
+    "label": "Remise",
+    "dits": "^(remise|réserve|resserre|appentis|bûcher|abri|hangar|séchoir|cellier|chai|grange|galerie|passage|porche|annexe|dépendance|porte)(?!\\p{L})",
+    "devant": [
+      "caisse",
+      "tonneau",
+      "tas-de-bois"
+    ],
+    "train": {
+      "id": "remise"
+    }
+  },
+  {
+    "id": "logis",
+    "type": "metiers-de-maison",
+    "label": "Logis"
+  }
+]

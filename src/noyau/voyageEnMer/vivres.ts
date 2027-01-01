@@ -1,6 +1,7 @@
+import { garanti } from '../../lib/garanti';
 import { meteoDuLieu } from '../meteoDuLieu';
 import { porteursABord } from '../shipCrew';
-import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { stakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
 import { refLabel as refLabelDuCatalogue } from '../../data/schemas/catalogue/libelles';
 import { dayIndex } from '../../engine/clock';
@@ -91,31 +92,31 @@ export function buildSeasicknessSteps(get: Get, set: Set, sea: SeaVoyageState): 
   return out;
 }
 
-/** Jours du mois de MDG 75 l.29 ; « régulièrement » : au moins la moitié de ses jours. #4243 */
-export const JOURS_DU_MOIS = 30;
-const JOURS_DE_SOUPE_REGULIERS = 15;
+/** Les jours d'un mois sans vivre frais, et ceux de soupe de chou fermenté qui rendent le Test Facile. Donnée maison. MDG 75 l.29 ; #4243 */
+export const regleDuScorbut = (cat: Catalogue) => garanti(entreeDe('regles', 'maladies-a-bord', cat)?.scorbut, 'maladies-a-bord', 'cadence du scorbut');
 
 /**
  * SCORBUT — UNE bande dont les porteurs à bord appelés sont les RANGÉES (`porteursABord` : PJ et équipage
  * collectif), comme le Mal de mer ci-dessus. Appelé : le porteur dont les jours sans vivre frais
- * (`regimeDeBord`) atteignent un multiple de `JOURS_DU_MOIS`. Difficulté de RANGÉE : Facile pour qui a mangé
- * `JOURS_DE_SOUPE_REGULIERS` jours de soupe de chou fermenté, Intermédiaire sinon. `avant` : les comptes d'avant un
+ * (`regimeDeBord`) atteignent un multiple de `joursDuMois`. Difficulté de RANGÉE : Facile pour qui a mangé
+ * `joursDeSoupe` jours de soupe de chou fermenté, Intermédiaire sinon. `avant` : les comptes d'avant un
  * repas, seul appelé qui l'a vu changer. MDG 75 l.29-31
  */
 export function buildScurvySteps(get: Get, set: Set, avant?: ReadonlyMap<string, number>): BuiltCascadeStep[] {
+  const { catalogue } = get();
+  const { joursDuMois, joursDeSoupe } = regleDuScorbut(catalogue);
   const appeles = porteursABord(get, set).filter(({ id, porteur }) => {
     const jours = porteur.regimeDeBord?.joursSansVivreFrais ?? 0;
-    return jours > 0 && jours % JOURS_DU_MOIS === 0 && avant?.get(id) !== jours && expositionDue(porteur, 'scorbut', dayIndex(get().gameTime), get().catalogue);
+    return jours > 0 && jours % joursDuMois === 0 && avant?.get(id) !== jours && expositionDue(porteur, 'scorbut', dayIndex(get().gameTime), catalogue);
   });
   if (!appeles.length) return [];
-  const { catalogue } = get();
   const disease = refLabelDuCatalogue('maladies', { id: 'scorbut' }, undefined, catalogue);
   const bande = buildBand(get, {
     id: 'mer-scorbut', kind: 'mer-scorbut', label: t('sv.scurvy'),
     stake: stakeRef('voyage', 'mer-scorbut', { entryId: 'scorbut', values: { disease } }, catalogue),
     difficulty: 'intermediaire',
     porteurs: appeles.map(({ porteur, contraction }) => {
-      const soup = (porteur.regimeDeBord?.joursDeSoupe ?? 0) >= JOURS_DE_SOUPE_REGULIERS;
+      const soup = (porteur.regimeDeBord?.joursDeSoupe ?? 0) >= joursDeSoupe;
       return { ...contraction('scorbut'), ...(soup ? { difficulty: 'facile' as Difficulty } : {}), meta: { soup } };
     }),
   });

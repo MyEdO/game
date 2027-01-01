@@ -68,7 +68,7 @@ import { derivedStake } from '../../data/schemas/catalogue/enjeuDeCascade';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { estUnBien } from '../../engine/faits';
 import type { Applique } from '../../engine/faits';
-import { collectionDuCatalogue } from '../../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, regle } from '../../data/schemas/catalogue/catalogue';
 import { sceneAuteurDuRegistre } from '../monde/registreDesScenes';
 import type { Scene } from '../monde/scene';
 import { placeDeLAdversaire, sansSesTenanciers, sceneAuxAdversaires } from '../bandeDeRencontre';
@@ -198,9 +198,6 @@ function cloreLeTempsDuTour(get: Get, set: Set): void {
   else cloreApresLesBrasDeFer(get, set);
 }
 
-/** Le temps que passent à terre les vaincus sans secours (`agoniseSansSecours`) avant la clôture du tour. Valeur maison. MyEdO/game#7875 */
-const MINUTES_DE_LA_DEROUTE = 60;
-
 /** Une compagnie tenue par un siège a-t-elle un membre qui se vide de son sang (`saigneAuRound`) et plus personne debout pour le panser ? PUR. MyEdO/game#7875 */
 const agoniseSansSecours = (s: Jeu): boolean => s.compagnies.some(({ id }) =>
   estTenueParUnSiege(s, id) && !aUnMembreDebout(s, id) && effectifDeLaCompagnie(s, id).some(saigneAuRound));
@@ -212,7 +209,7 @@ export function cloreApresLesRixes(get: Get, set: Set, morts?: readonly string[]
   if (get().tourDeCampagne!.rencontres.length) return resumerLaRencontre(get, set);
   if (morts) journaliserLesMorts(get, new Set(morts));
   else if (agoniseSansSecours(get())) {
-    return cloturer(get, set, undefined, [{ verbe: 'avancerHorloge', minutes: MINUTES_DE_LA_DEROUTE }, { verbe: 'cloreApresLesRixes', morts: [...mortsDesCompagnies(get())] }]);
+    return cloturer(get, set, undefined, [{ verbe: 'avancerHorloge', minutes: regle('deroute-minutes-a-terre', get().catalogue) }, { verbe: 'cloreApresLesRixes', morts: [...mortsDesCompagnies(get())] }]);
   }
   rentrerLesEclaireurs(get, set);
   rentrerAuxCamps(get, set);

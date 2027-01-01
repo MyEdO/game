@@ -10,6 +10,7 @@ import { sceneMetresPerTile } from '../../../geometry/grid';
 import { boiteDe } from '../../../geometry/indexDeBoites';
 import type { Conduit } from '../bati/cheminees';
 import type { EscalierDuBati } from '../bati/escaliersDuBati';
+import type { DecoupeDOffice } from '../batiment/trainsDeVie';
 import { memoByRefDeps } from '../sceneMemo';
 import type { Emprise, Scene } from '../scene';
 
@@ -69,8 +70,8 @@ export const toucheLaVis = ({ x, z, rayon }: Pick<EscalierDuBati, 'x' | 'z' | 'r
 
 /** Le contour d'un départ de fumée ou d'un corps du décor `decor`, son sommet compté depuis le sol `solM` qui le porte. */
 export type ContourDeDecor = Point[] & { decor: string; solM: number; sommetM: number };
-/** Ceux que contournent portes et âtres, et les départs de fumée que relient les cheminées. */
-export interface DecorsDuBati { auSol: readonly Point[][]; foyers: readonly ContourDeDecor[] }
+/** Ceux que contournent portes et âtres, les départs de fumée que relient les cheminées, et la découpe d'office de chaque maison, par l'id de son emprise. */
+export interface DecorsDuBati { auSol: readonly Point[][]; foyers: readonly ContourDeDecor[]; decoupes: Readonly<Record<string, DecoupeDOffice>> }
 
 /** Trajet et contours en mètres du relevé, entre le sol du palier et la hauteur d'œil. */
 export function passageEntreConduits(conduits: readonly Conduit[], sol: number, oeilM: number, de: Point, vers: Point, rayonM = RAYON_DE_L_OEIL_M) {

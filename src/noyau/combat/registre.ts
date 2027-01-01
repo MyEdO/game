@@ -2,6 +2,7 @@
  * Flux de combat (tour par tour) — module à part du store.
  * Fonctions (get,set) : combat, magie, IA, desengagement, effets. RNG via ./battleRng.
  */
+import { consequencePerdue } from '../cascade';
 import { libelleDeLEntite } from '../codex/mots/noms';
 import { bandeDeFinDeCombat } from '../combatEndBands';
 import { avecSigne } from '../../lib/avecSigne';
@@ -45,7 +46,7 @@ import { isStructure } from '../../engine/structures';
 import { CATEGORIE_DES_CRITIQUES_DE_STRUCTURE } from '../../engine/structureCritical';
 import { appliquerLeCritiqueDeStructure, debrisDeStructure, STRUCTURE_CRIT_TABLE } from './critiqueDeStructure';
 import { structureCriticalsDie, tableDesCritiquesDeStructure } from '../../data/schemas/catalogue/structureCriticals';
-import { actorIn, entreesDesFaits, inBattleId, porteurParId, coqueParId } from '../monde/combatants';
+import { actorIn, entreesDesFaits, duelDeLEtape, inBattleId, porteurParId, coqueParId } from '../monde/combatants';
 import { detruireLaPossession } from '../possessionsFlow';
 import { garanti } from '../../lib/garanti';
 import { touchActors } from '../combatOrParty';
@@ -271,9 +272,7 @@ export const TABLES = {
     // LDB 10 l.362 ; CRB 021 l.199
     distraire: (get, set, step) => {
       if (!estJete(step.result)) return {};
-      const battle = garanti(get().battle, step.id, 'combat du Distraire');
-      const mover = garanti(inBattleId(battle, step.actorId ?? ''), step.id, 'meneur du Distraire');
-      const foe = garanti(inBattleId(battle, step.meta?.opposed?.attackerId ?? ''), step.id, 'adversaire du Distraire');
+      const { mover, foe } = duelDeLEtape(get(), step);
       const sortie = resolveDistraire(get, set, mover, foe, step.result.success);
       set(touchActors(get()));
       return { applique: [...sortie, ...payerLesActions(get, set, [mover.id, ...participantsDuJet(step)], step.meta?.source)] };
@@ -282,9 +281,7 @@ export const TABLES = {
     // le coût de l'action (`payerLesActions`). LDB 10 l.306 ; LDB 12 l.160 ; LDB 14 l.206, l.217
     desarmer: (get, set, step) => {
       if (!estJete(step.result)) return {};
-      const battle = garanti(get().battle, step.id, 'combat du Désarmer');
-      const mover = garanti(inBattleId(battle, step.actorId ?? ''), step.id, 'meneur du Désarmer');
-      const foe = garanti(inBattleId(battle, step.meta?.opposed?.attackerId ?? ''), step.id, 'adversaire du Désarmer');
+      const { mover, foe } = duelDeLEtape(get(), step);
       const elan = departagerLElan(get, mover, foe, step.result).map((e) => e.entree);
       const arme = step.result.success ? armeADesarmer(foe, objetDuNarratif(get().campaignNarratif, get().catalogue), get().catalogue) : undefined;
       const marge = garanti(oppositionDeLEtape(step, step.result), step.id, 'opposition du Désarmer').netSL;
@@ -318,7 +315,7 @@ export const TABLES = {
       const de = step.de?.result?.total;
       if (de === undefined || !caster) return;
       const cible = actorIn(get(), garanti(step.meta?.candidats?.[de - 1], step.id, 'cible tirée'));
-      if (!cible) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'cible')] };
+      if (!cible) return consequencePerdue(step, 'cible');
       return { applique: lancerLeSortGaranti(get, set, caster, cible, String(step.meta?.sort)) };
     },
     // L'issue de la règle de l'action (`rule`) au DR net de l'opposition figée, sur les cibles qu'il gagne (`ciblesGagnees`) :
@@ -327,9 +324,7 @@ export const TABLES = {
     // (`payerLesActions`). LDB 09 l.105-108, l.204, l.217-219, l.273, l.287 ; LDB 12 l.160 ; LDB 14 l.206, l.217 ; LDB 85 l.179 ; CRB 037 l.33-35 ; CRB 041 l.17
     intimider: (get, set, step) => {
       if (!estJete(step.result)) return {};
-      const battle = garanti(get().battle, step.id, 'combat d’Intimider');
-      const mover = garanti(inBattleId(battle, step.actorId ?? ''), step.id, 'meneur d’Intimider');
-      const opposant = garanti(inBattleId(battle, step.meta?.opposed?.attackerId ?? ''), step.id, 'opposant d’Intimider');
+      const { battle, mover, foe: opposant } = duelDeLEtape(get(), step);
       const cat = get().catalogue;
       const net = garanti(oppositionDeLEtape(step, step.result), step.id, 'opposition d’Intimider').netSL;
       const action = garanti(entreeDe('actions', garanti(step.meta?.source, step.id, 'action d’Intimider').id, cat), step.id, 'action d’Intimider');
@@ -349,9 +344,7 @@ export const TABLES = {
     // `resolveBattement` au Test jeté, puis l'Action (`payerLesActions`). LDB 10 l.103 ; AA 86 l.17
     battement: (get, set, step) => {
       if (!estJete(step.result)) return {};
-      const battle = garanti(get().battle, step.id, 'combat du Battement');
-      const attaquant = garanti(inBattleId(battle, step.actorId ?? ''), step.id, 'attaquant du Battement');
-      const foe = garanti(inBattleId(battle, String(step.meta?.adversaire)), step.id, 'adversaire du Battement');
+      const { mover: attaquant, foe } = duelDeLEtape(get(), step);
       const issue = resolveBattement(get, foe, step.result);
       set(touchActors(get()));
       return { applique: [...issue, ...payerLesActions(get, set, [attaquant.id, ...participantsDuJet(step)], step.meta?.source)] };
@@ -398,9 +391,7 @@ export const TABLES = {
         const assaillant = garanti(porteurParId(get(), step.actorId ?? ''), step.id, 'assaillant de la Protection');
         return { applique, ...denouerLeCoupRetenu(get, set, step, assaillant, success) };
       }
-      const battle = garanti(get().battle, step.id, 'combat de la Protection');
-      const attaquant = garanti(inBattleId(battle, step.actorId ?? ''), step.id, 'attaquant de la Protection');
-      const cible = garanti(inBattleId(battle, String(step.meta?.adversaire)), step.id, 'cible de la Protection');
+      const { mover: attaquant, foe: cible } = duelDeLEtape(get(), step);
       const intentionId = step.meta?.intentionId;
       const sort = step.meta?.sortRetenu;
       if (sort?.enZone) {
@@ -436,9 +427,7 @@ export const TABLES = {
     // LDB 12 l.160 ; LDB 14 l.206, l.217 ; CRB 037 l.11, l.17 ; AA 84 l.41-43
     auContact: (get, set, step) => {
       if (!estJete(step.result)) return {};
-      const battle = garanti(get().battle, step.id, 'combat d’Au contact');
-      const mover = garanti(inBattleId(battle, step.actorId ?? ''), step.id, 'meneur d’Au contact');
-      const foe = garanti(inBattleId(battle, step.meta?.opposed?.attackerId ?? ''), step.id, 'adversaire d’Au contact');
+      const { mover, foe } = duelDeLEtape(get(), step);
       const ok = step.result.success;
       const [armeDuMeneur, armeAdverse] = [mover, foe].map((c) => c.weapons.find((w) => w.type === 'melee'));
       const applique = [...departagerLElan(get, mover, foe, step.result).map((e) => e.entree), ...payerLesActions(get, set, [mover.id, ...participantsDuJet(step)], step.meta?.source), ...jouerLAgression(get, set, garanti(step.meta?.passe, step.id, 'laissez-passer d’Au contact'), mover, foe)];
@@ -454,9 +443,7 @@ export const TABLES = {
     },
     // Le choix du vainqueur d'Au contact. LDB 62 l.174
     issueDAuContact: (get, set, step) => {
-      const battle = garanti(get().battle, step.id, 'combat d’Au contact');
-      const mover = garanti(inBattleId(battle, step.actorId ?? ''), step.id, 'vainqueur d’Au contact');
-      const foe = garanti(inBattleId(battle, String(step.meta?.adversaire)), step.id, 'adversaire d’Au contact');
+      const { mover, foe } = duelDeLEtape(get(), step);
       return { applique: [applyAuContact(get, set, mover, foe, step.chosen === 'contact' ? 'contact' : 'normal')] };
     },
     // La suite que la créature choisit après la touche de sa Langue. LDB 85 l.213 ; CRB 115 l.328
@@ -476,9 +463,7 @@ export const TABLES = {
     },
     // Le choix d'ouverture : le Test inséré, ou briser, sans l'Action. LDB 14 l.159
     ouvertureDEmpoignade: (get, set, step) => {
-      const battle = garanti(get().battle, step.id, 'combat d’Empoignade');
-      const actor = garanti(inBattleId(battle, step.actorId ?? ''), step.id, 'Empoigné qui agit');
-      const foe = garanti(inBattleId(battle, String(step.meta?.adversaire)), step.id, 'partenaire d’Empoignade');
+      const { battle, mover: actor, foe } = duelDeLEtape(get(), step);
       if (step.chosen === 'tester') {
         const test = etapeDEmpoignade(get, garanti(step.meta?.passe, step.id, 'laissez-passer d’Empoignade'), actor, foe, step.meta?.membre as string | undefined);
         return test ? { insert: [test] } : {};
@@ -496,9 +481,7 @@ export const TABLES = {
     empoignade: (get, set, step) => {
       if (!estJete(step.result)) return {};
       const cat = get().catalogue;
-      const battle = garanti(get().battle, step.id, 'combat d’Empoignade');
-      const actor = garanti(inBattleId(battle, step.actorId ?? ''), step.id, 'Empoigné qui agit');
-      const foe = garanti(inBattleId(battle, step.meta?.opposed?.attackerId ?? ''), step.id, 'partenaire d’Empoignade');
+      const { battle, mover: actor, foe } = duelDeLEtape(get(), step);
       const membre = step.meta?.membre as string | undefined;
       const gratuite = membre ? gratuiteDeLaPrise(get().scene, battle, actor, foe, cat) : undefined;
       if (gratuite) payerLaGratuiteDeLaPrise(get, set, actor, gratuite);
@@ -525,9 +508,7 @@ export const TABLES = {
     },
     // L'issue choisie par le vainqueur (`resolveGrappleWin`). LDB 14 l.159
     issueDEmpoignade: (get, set, step) => {
-      const battle = garanti(get().battle, step.id, 'combat d’Empoignade');
-      const actor = garanti(inBattleId(battle, step.actorId ?? ''), step.id, 'vainqueur d’Empoignade');
-      const foe = garanti(inBattleId(battle, String(step.meta?.adversaire)), step.id, 'partenaire d’Empoignade');
+      const { battle, mover: actor, foe } = duelDeLEtape(get(), step);
       const mode = garanti(step.chosen, step.id, 'issue d’Empoignade') as IssueDEmpoignade; // `key ∈ options` : `setCascadeChoice`
       const applique = resolveGrappleWin(actor, foe, mode, garanti(step.meta?.issue, step.id, 'issue du Test d’Empoignade'), Number(step.meta?.jetDeForce), get().forgerUnId, get().catalogue, { ...crochetsDeBlessure(get, set), ...crochetDuSol(get, set) });
       applique.push(...purgeExpiredSummons(get, set, battle, battle.round));
@@ -561,7 +542,7 @@ export const TABLES = {
       const ws = step.wardSave;
       if (!ws || !step.de?.result) return;
       // Porteur introuvable = conséquence PERDUE : elle se DIT (patron `operationsDe`/`chuteDe`).
-      if (!porteur) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'cible')] };
+      if (!porteur) return consequencePerdue(step, 'cible');
       const sauve = seuilAtteint(ws.seuils[0], step.de.result.total);
       if (ws.rattrape && ws.suite.mode === 'melee') {
         const suite = sauve ? rattraperLeCoup(get(), ws.suite, step.de.result.total - ws.seuils[0].indice + 1) : { ...ws.suite, res: { ...ws.suite.res, rattrape: true as const } };
@@ -583,7 +564,7 @@ export const TABLES = {
       const total = step.de?.result?.total;
       if (!a || total == null) return;
       const objet = porteur?.items?.find((it) => it.uid === a.objet);
-      if (!porteur || !objet) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'cible')] };
+      if (!porteur || !objet) return consequencePerdue(step, 'cible');
       const pouvoir = pouvoirDeLObjet(objet, objetDuNarratif(get().campaignNarratif, get().catalogue), get().catalogue);
       const suites = pouvoir ? payerLUsage(get, set, porteur, objet).suites : [];
       return rendreLaTouche(step, () => ({ applique: [...suites, ...reprendreApresSauvegarde(get, set, a.suite, { absorption: total })] }));
@@ -596,7 +577,7 @@ export const TABLES = {
       const { op, suite } = a;
       const { attackerId, res, weapon } = coupDeLAmorti(suite);
       const assaillant = attackerId === null ? undefined : porteurParId(get(), attackerId);
-      if (!porteur || !assaillant) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'cible')] };
+      if (!porteur || !assaillant) return consequencePerdue(step, 'cible');
       const cat = get().catalogue;
       const issue = issueDeTest(step.result, { requis: 0 }, cat);
       const retires = issue.reussi ? resolveFormula(op.amount, porteur, undefined, undefined, undefined, undefined, undefined, { issue }, cat) : 0;
@@ -615,7 +596,7 @@ export const TABLES = {
       if (!r || !step.de?.result) return;
       const { attackerId } = coupDeLAmorti(r.suite);
       const assaillant = attackerId === null ? undefined : porteurParId(get(), attackerId);
-      if (!assaillant) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'cible')] };
+      if (!assaillant) return consequencePerdue(step, 'cible');
       return { applique: renvoyerLeCoup(get, set, r, assaillant, porteurParId(get(), r.corps[step.de.result.total - 1])) };
     },
     casseDArme: appliquerLeDeDeLaCasse,
@@ -701,7 +682,7 @@ export const TABLES = {
       if (!dz || (step.chosen !== 'saisir' && step.chosen !== 'laisser')) return;
       const attaquant = porteurParId(get(), dz.attaquantId);
       const porteur = porteurParId(get(), dz.porteurId);
-      if (!attaquant || !porteur) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'cible')] };
+      if (!attaquant || !porteur) return consequencePerdue(step, 'cible');
       const saisit = step.chosen === 'saisir' && spendableAdvantage(get().battle, attaquant) > 0;
       return { applique: saisit ? saisirEnLAir(get, set, attaquant, porteur, dz.arme) : desarmer(get, set, attaquant, porteur, dz.arme, 'chute') };
     },
@@ -750,7 +731,7 @@ export const TABLES = {
       const id = step.meta?.esquiveContreId;
       if (typeof id !== 'string' || step.chosen === undefined) return;
       const attaquant = porteurParId(get(), id);
-      if (!attaquant || !esquiveur) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'cible')] };
+      if (!attaquant || !esquiveur) return consequencePerdue(step, 'cible');
       const choisi = ecartsDeLEsquive(get, attaquant, esquiveur).find(({ sens }) => sens === step.chosen);
       if (choisi) ecarterLEsquiveur(get, set, attaquant, esquiveur, choisi);
       return { applique: [] };
@@ -775,7 +756,7 @@ export const TABLES = {
       if (!dz || step.chosen === undefined) return;
       const attaquant = porteurParId(get(), dz.attaquantId);
       const porteur = porteurParId(get(), dz.porteurId);
-      if (!attaquant || !porteur) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'cible')] };
+      if (!attaquant || !porteur) return consequencePerdue(step, 'cible');
       if (step.chosen === 'saisir') return { applique: saisirEnLAir(get, set, attaquant, porteur, dz.arme) };
       const distance = Number(step.chosen);
       if (!choixDuDesarmer(attaquant, porteur, dz.arme, dz.marge ?? 0, get().catalogue).direction) return { applique: desarmer(get, set, attaquant, porteur, dz.arme, 'chute', { distancePosee: distance }) };
@@ -813,7 +794,7 @@ export const TABLES = {
       if (!dz || dz.distance === undefined || step.chosen === undefined) return;
       const attaquant = porteurParId(get(), dz.attaquantId);
       const porteur = porteurParId(get(), dz.porteurId);
-      if (!attaquant || !porteur) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'cible')] };
+      if (!attaquant || !porteur) return consequencePerdue(step, 'cible');
       return { applique: desarmer(get, set, attaquant, porteur, dz.arme, 'chute', { distancePosee: dz.distance, direction: Number(step.chosen) }) };
     },
     /** Le dé `nombre` de l'op `attaquesSubies` est tombé (lancé ou POSÉ) : la série s'ouvre sur le héros de l'étape ou
@@ -824,7 +805,7 @@ export const TABLES = {
       if (!op || !step.de?.result) return;
       const membre = step.meta?.membreDuBord;
       const cible: CibleDeLaSerie | undefined = membre ? { membre } : heros && { heros };
-      if (!cible) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'cible')] };
+      if (!cible) return consequencePerdue(step, 'cible');
       ouvrirLaSerieSubie(get, set, cible, op, step.de.result.total, step.meta?.apresSuite);
       return { applique: [], suite: [] };
     },
@@ -853,7 +834,7 @@ export const TABLES = {
     critiqueDeStructure: (get, set, step) => {
       const { structureId, auteurId, coup } = garanti(step.meta?.critiqueDeStructure, step.id, 'Critique de Structure');
       const structure = inBattleId(get().battle, structureId);
-      if (!structure) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'cible')] };
+      if (!structure) return consequencePerdue(step, 'cible');
       const avantLeCoup = instantaneAvantLeCoup(structure);
       const applique = appliquerLeCritiqueDeStructure(get, set, structure, garanti(step.table?.result, step.id, 'Critique tiré').die, auteurId ?? null);
       if (coup) apresLeCritiqueDe({ get, set, auteur: porteurParId(get(), auteurId ?? ''), cible: structure, lieu: coup.lieu, log: applique, ctx: coup.ctx, avantLeCoup })('subie', coup.origine);
@@ -867,7 +848,7 @@ export const TABLES = {
       if (!q || step.chosen === undefined) return;
       const tireur = porteurParId(get(), q.attackerId);
       const cible = porteurParId(get(), step.chosen);
-      if (!tireur || !cible) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'cible')] };
+      if (!tireur || !cible) return consequencePerdue(step, 'cible');
       jouerFlowEntier(tirerDeLaVolee(get, set, tireur, cible, q) ? MAIN_RENDUE : undefined);
       return { applique: [] };
     },
@@ -888,7 +869,7 @@ export const TABLES = {
     deviation: (get, set, step) => rendreLaTouche(step, () => {
       const dev = step.deviation;
       // Le pli n'a pas posé le Critique : sa cible est introuvable, la conséquence se DIT (patron `sauvegarde`).
-      if (!dev) return step.critSeverity ? { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'cible')] } : undefined;
+      if (!dev) return step.critSeverity ? consequencePerdue(step, 'cible') : undefined;
       // Les faits de la Blessure critique de rang k vont à l'étape de la fenêtre k, que sa prévision annonçait
       // (`faitsPrevusDuCritique`) : celle-ci, ou une fenêtre d'avant, validée sans rien appliquer.
       const parRang = recueillirLaReprise(() => {

@@ -9,7 +9,7 @@ import { idsDeTest } from './idsDeTest.testkit';
 import type { Combatant } from './types';
 import type { RNG } from './dice';
 import {
-  aDessouler, alcoholFailures, dessouler, modificateursDuDessoulage, drunkCharPenalties, DRUNK_CARACS, EFFET_D_IVRESSE, isDrunk, porteurDIvresse,
+  aDessouler, alcoholFailures, dessouler, modificateursDuDessoulage, drunkCharPenalties, EFFET_D_IVRESSE, isDrunk, porteurDIvresse,
 } from './drunkenness';
 import { SOURCE_DE_L_IVRESSE } from './passifsDIvresse';
 import { suspendSource } from './suspension';
@@ -28,10 +28,12 @@ import { tableTotale } from '../lib/tableTotale';
 import { issueDeMarge } from './issueDeTest';
 import { opsAuxDes } from './opsAuxDes.testkit';
 
+/** LDB 09 l.473 */
+const CARACTERISTIQUES_TOUCHEES = ['capacite-de-combat', 'capacite-de-tir', 'agilite', 'dexterite', 'intelligence'] as const;
 /** Le même malus à chaque Caractéristique de l'ivresse. */
-const malusDIvresseEgal = (n: number) => tableTotale(DRUNK_CARACS, () => n);
+const malusDIvresseEgal = (n: number) => tableTotale(CARACTERISTIQUES_TOUCHEES, () => n);
 /** Le malus d'ivresse à l'Intelligence, 0 sans lui. */
-const malusDIntelligence = (c: Combatant): number => drunkCharPenalties(c, 'intelligence')[0] ?? 0;
+const malusDIntelligence = (c: Combatant): number => drunkCharPenalties(c, 'intelligence', CAT_4E)[0] ?? 0;
 
 const source = { book: 'livre-de-base' };
 /** Une gueule de bois telle que le document la déclare. */
@@ -52,6 +54,7 @@ const boisson = (id: string, particularite: Qualite['boisson']): Qualite => ({ i
 const LIVRE: LivreDeTest = {
   'drunkenness.json': {
     id: 'ivresse', type: 'drunkenness', label: 'Ivresse du témoin', die: { n: 1, sides: 10 }, source, gueuleDeBois: GUEULE_4E,
+    caracteristiques: [...CARACTERISTIQUES_TOUCHEES], malusParEchec: -10, echecsComptes: 3,
     entries: [hardiesse(15), VERTIGE, HARGNE],
     variants: [{ when: { coeur: '5e' }, source: { book: 'core-rulebook-5e' }, gueuleDeBois: GUEULE_5E, entries: [hardiesse(25), VERTIGE, HARGNE] }],
   },
@@ -112,8 +115,8 @@ describe('cœur 4e — l’échec compté jusqu’au Bonus d’Endurance (LDB 09
     const c = hero(50);
     boit(c, CAT_4E, deFixe(1));
     expect(malusDIntelligence(c)).toBe(-10);
-    for (const k of DRUNK_CARACS) expect(drunkCharPenalties(c, k)).toEqual([-10]);
-    expect(drunkCharPenalties(c, 'force')).toEqual([]);
+    for (const k of CARACTERISTIQUES_TOUCHEES) expect(drunkCharPenalties(c, k, CAT_4E)).toEqual([-10]);
+    expect(drunkCharPenalties(c, 'force', CAT_4E)).toEqual([]);
     expect(effectiveChar(c, 'capacite-de-combat', CAT_4E)).toBe(30);
     for (let i = 0; i < 3; i++) boit(c, CAT_4E, deFixe(1));
     expect(alcoholFailures(c)).toBe(4);
@@ -260,7 +263,7 @@ describe('cœur 5e — Carousing (CRB 028 l.212-214)', () => {
 describe('particularités de la boisson (LSS 42 l.52-73)', () => {
   /** Le Test d'alcool raté d'une boisson aux Qualités `ids`. */
   const rate = (c: Combatant, ...ids: string[]) => opsAuxDes(c, [{ op: 'intoxicate', ...(ids.length ? { boissons: ids as never } : {}) }], ctxDe(CAT_4E), deFixe(1));
-  const malus = (c: Combatant) => DRUNK_CARACS.map((k) => drunkCharPenalties(c, k)[0] ?? 0);
+  const malus = (c: Combatant) => CARACTERISTIQUES_TOUCHEES.map((k) => drunkCharPenalties(c, k, CAT_4E)[0] ?? 0);
 
   it('des Caractéristiques épargnées ne perdent rien, une boisson sans Qualité leur compte ensuite son échec', () => {
     const c = hero(50);

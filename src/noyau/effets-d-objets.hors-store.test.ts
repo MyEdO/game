@@ -203,16 +203,16 @@ describe('un Test d’Exposition raté se retranche (TOS 21 l.7)', () => {
   const cat = avec({ 'trappings.json': [{ ...FICHE, id: 'eau-de-fixture', label: 'Eau', consumable: ops({ op: 'echecDExposition', volet: 'chaleur', remove: true }) }] });
   it.each([['barvalk', 'froid' as const, 'chaleur' as const], ['eau-de-fixture', 'chaleur' as const, 'froid' as const]])('%s retranche un échec de %s, pas de %s', (id, volet, autre) => {
     const banc = banc5e([objet(id, 'x', {}, cat)], {}, cat);
-    for (const v of [volet, volet, autre]) applyExposureFailure(de(banc, 'a'), exposureFailureRank(de(banc, 'a'), v), null, v, 0, cat, perteSansCritique(cat));
-    const rangs = () => [volet, autre].map((v) => exposureFailureRank(de(banc, 'a'), v));
+    for (const v of [volet, volet, autre]) applyExposureFailure(de(banc, 'a'), exposureFailureRank(de(banc, 'a'), v, cat), null, v, 0, cat, perteSansCritique(cat));
+    const rangs = () => [volet, autre].map((v) => exposureFailureRank(de(banc, 'a'), v, cat));
     expect(rangs()).toEqual([3, 2]);
     user(banc, 'x');
     expect(rangs()).toEqual([2, 2]);
   });
   it('au cœur 4e, le dernier rang se lève seul, puis le premier', () => {
     const c = combattantDeTest({ id: 'a', label: 'a', camp: 'groupe', wounds: blessuresDeBase(40) });
-    const rangs = [1, 2].map(() => { applyExposureFailure(c, exposureFailureRank(c, 'froid'), null, 'froid', 0, QUATRE, perteSansCritique(QUATRE)); return exposureFailureRank(c, 'froid'); });
-    const apres = [1, 2].map(() => { retirerUnEchecDExposition(c, 'froid', QUATRE); return exposureFailureRank(c, 'froid'); });
+    const rangs = [1, 2].map(() => { applyExposureFailure(c, exposureFailureRank(c, 'froid', QUATRE), null, 'froid', 0, QUATRE, perteSansCritique(QUATRE)); return exposureFailureRank(c, 'froid', QUATRE); });
+    const apres = [1, 2].map(() => { retirerUnEchecDExposition(c, 'froid', QUATRE); return exposureFailureRank(c, 'froid', QUATRE); });
     expect([rangs, apres]).toEqual([[2, 3], [2, 1]]);
   });
 });

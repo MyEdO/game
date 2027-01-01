@@ -222,6 +222,11 @@ export function voileSansProfil(cat: Catalogue = catalogueDuProcessus()): number
   return navigationMaritime(cat).poursuite.voileSansProfil;
 }
 
+/** Le M d'une manche des voiles que le vent du jour ne meut pas, d'un bord comme de l'autre (donnée maison). MDG 63 l.112-122 */
+export function voilesSansVent(cat: Catalogue = catalogueDuProcessus()): number {
+  return navigationMaritime(cat).poursuite.voilesSansVent;
+}
+
 /** Pénalité de Poursuite des bateaux lents (MDG 65 l.48 : M 3 → −1 DR ; M 2 → −2 ; M 1 → −3). PUR. */
 export function pursuitLowMPenalty(m: number, cat: Catalogue = catalogueDuProcessus()): number {
   const penalites = navigationMaritime(cat).poursuite.lowMPenalty;

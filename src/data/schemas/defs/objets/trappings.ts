@@ -359,6 +359,8 @@ const doc = document(
     preparations: listeCle(preparationDObjetSchema, 'id').optional(),
     /** LDB 67 l.13 ; MSR 53 l.19 */
     reutilisable: z.literal(true).optional(),
+    /** CRB 038 l.17, l.23, l.27 */
+    fournitureDeSoin: z.literal(true).optional(),
     /** HEPG 09 l.152 */
     doses: z.number().int().min(2).optional(),
     /** ZI 47 l.151 */
@@ -517,6 +519,7 @@ const doc = document(
     preparation: { label: 'Préparation par défaut', hint: 'La forme sous laquelle l’objet s’emploie d’ordinaire' },
     preparations: { label: 'Autres préparations', hint: 'Les autres formes sous lesquelles l’objet s’emploie, chacune avec ses effets, sa durée et sa Dose' },
     payeDuMouvement: { label: 'Payé du Mouvement', hint: 'L’usage prend tout le Mouvement du Tour : en combat seulement, avant d’avoir bougé' },
+    fournitureDeSoin: { label: 'Fourniture de soin', hint: 'De quoi panser une plaie ou extirper un mal : sans une d’elles à portée, le Test de soin se refuse' },
     reutilisable: { label: 'Réutilisable', hint: 'L’usage ne consomme pas l’objet : il reste à son porteur (outil, nécessaire)' },
     doses: { label: 'Doses', hint: 'Les usages que contient une unité : elle s’épuise à la dernière' },
     dosesParUsage: { label: 'Doses par usage', hint: 'Les doses que prend l’usage par défaut ; une par défaut' },

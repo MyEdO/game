@@ -6,7 +6,7 @@
  *  rapport de conversion. Chaque entité convertie est jugée comme à l'import (`fautesDuPersonnage`).
  *  À retirer, avec ses tables, le 2027-06-03. MyEdO/game#5705 */
 import { z } from 'zod';
-import { RENFORTS, MODELES_DE_CARRIERE } from './aides';
+import { aidesDeLaSorte } from './aides';
 import {
   aLaBourse,
   auCatalogue,
@@ -194,7 +194,7 @@ function bourseV1(v: PnjV1['purseV']): [number, number, number] | undefined {
 }
 
 /** Le libellé d'une carrière v1 : un modèle de carrière (`tpl:<id>`) ou une carrière du catalogue. */
-const carriereV1 = (id: string): string => MODELES_DE_CARRIERE.find((m) => `tpl:${m.id}` === id)?.label ?? libelleDe('careers', id);
+const carriereV1 = (id: string): string => aidesDeLaSorte('modele').find((m) => `tpl:${m.id}` === id)?.label ?? libelleDe('careers', id);
 
 /** Le libellé que l'atelier d'origine montrait pour l'id `id` hors du catalogue : le sien, sinon l'id rendu lisible
  *  comme il le faisait. */
@@ -239,7 +239,7 @@ function sansLesChampsRefuses(ent: SceneEntity, pertes: string[]): SceneEntity |
 function convertirUnPnj(v1: PnjV1, id: string): { pnj: PnjDeLaV2; pertes: string[] } {
   const pertes: string[] = [];
   const base = v1.base ?? v1.ch;
-  const renfort = RENFORTS.find((r) => r.id === v1.hero)?.profil ?? {};
+  const renfort = aidesDeLaSorte('renfort').find((r) => r.id === v1.hero)?.profil ?? {};
   const char: Statbloc['char'] = {};
   if (base[0] != null) char.M = base[0];
   CHAR_KEYS.forEach((k, i) => {

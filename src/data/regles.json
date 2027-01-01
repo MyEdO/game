@@ -1546,6 +1546,9 @@
         }
       }
     },
+    "vivreDuFourrage": {
+      "id": "ration"
+    },
     "variants": [
       {
         "when": {
@@ -1667,7 +1670,19 @@
         "value": -10,
         "famille": "jet"
       }
-    ]
+    ],
+    "premierEchec": {
+      "faim": [
+        "force",
+        "endurance"
+      ],
+      "soif": [
+        "intelligence",
+        "force-mentale",
+        "sociabilite"
+      ]
+    },
+    "malusDEchec": -10
   },
   {
     "id": "tableau-augure",
@@ -1853,6 +1868,7 @@
         "id": "effort-supplementaire",
         "label": "Effort supplémentaire",
         "value": 10,
+        "seuil": 2,
         "famille": "jet"
       }
     ]
@@ -4381,7 +4397,15 @@
       "page": 85,
       "note": "ADE II 26-29 « La Bataille »"
     },
-    "maison": "Une rencontre du tour de campagne qu’aucun joueur ne tient, ou qu’un camp livre avec des hommes en nombre, se résume en un seul Round de bataille, sans Scène cinématique ni Rassemblement ; l’assaut d’une enceinte en compte cinq au plus. Chaque camp prend pour Puissance de départ celle de ses hommes debout, le camp de la rencontre qui la révèle en premier en allié, augmentée de ses machines de guerre ; derrière une enceinte que l’assaillant n’a pas de quoi forcer, chaque défenseur compte pour deux ; une issue déjà décidée se passe de dé. Chaque Test spectaculaire de Puissance est Intermédiaire (+0). La part de sa Puissance qu’un camp perd à un Round tue la même part de ses hommes debout, arrondie au plus proche, et au plus un par homme debout de l’autre camp : chaque troupe en nombre et les membres de sa réserve en perdent leur part, ceux-ci en commençant par le dernier, chacun par le Destin ; un personnage que tient un joueur n’en meurt pas. À égalité de Puissance, la rencontre reste sans issue."
+    "maison": "Une rencontre du tour de campagne qu’aucun joueur ne tient, ou qu’un camp livre avec des hommes en nombre, se résume en un seul Round de bataille, sans Scène cinématique ni Rassemblement ; l’assaut d’une enceinte en compte cinq au plus. Chaque camp prend pour Puissance de départ celle de ses hommes debout, le camp de la rencontre qui la révèle en premier en allié, augmentée de ses machines de guerre ; derrière une enceinte que l’assaillant n’a pas de quoi forcer, chaque défenseur compte pour deux ; une issue déjà décidée se passe de dé. Chaque Test spectaculaire de Puissance est Intermédiaire (+0). La part de sa Puissance qu’un camp perd à un Round tue la même part de ses hommes debout, arrondie au plus proche, et au plus un par homme debout de l’autre camp : chaque troupe en nombre et les membres de sa réserve en perdent leur part, ceux-ci en commençant par le dernier, chacun par le Destin ; un personnage que tient un joueur n’en meurt pas. À égalité de Puissance, la rencontre reste sans issue. Au plateau, la rencontre ne compte pas plus de douze hommes par camp ; au-delà, elle se résume. Une milice, que le livre dit saisonnière (MSRC 40 l.269), ne prend les armes qu’en été et en hiver, hors des semailles et des moissons.",
+    "valeursDeLEscarmouche": {
+      "poidsDUnDefenseur": 2,
+      "hommesAuPlateau": 12,
+      "saisonsDeLaMilice": [
+        "ete",
+        "hiver"
+      ]
+    }
   },
   {
     "id": "cout-de-la-guerre",
@@ -4437,7 +4461,8 @@
           "difficulty": "intermediaire"
         }
       }
-    ]
+    ],
+    "joursSansSolde": 2
   },
   {
     "id": "affamer-une-place",
@@ -4462,7 +4487,7 @@
       "page": 49,
       "note": "AA 21 l.261-263"
     },
-    "maison": "Au tour de campagne, une compagnie qui arrive devant une enceinte gardée campe au lieu d’attaquer ; elle donne l’assaut quand elle le veut. Un camp aussi nombreux que les défenseurs ferme les routes : nul des leurs ne sort sans assaillir, seul un ennemi de l’un des camps entre, et le lieu vit sur vingt-huit jours de vivres, une ration par bouche et par jour. Vides, la garde subit –10 à ses Tests de Puissance ; après deux jours, le chef de la garnison la retient au Test, à –20, autant de jours que son DR, ou elle cède, comme la troupe impayée du livre (ADE II 27 l.42). Des secours, ou une sortie, se battent en rase campagne ; la garde s’y joint si son camp vaut l’assiégeant. Chaque semaine au camp, la maladie prend un homme sur vingt, un sur dix en hiver. La garnison se rend en libre sortie à sept jours de vivres, prisonnière quand ils manquent, au pillage après quatre jours de faim ; des secours en marche valent quatorze jours de plus, un assiégeant qui peut l’emporter d’assaut, sept de moins. Une fois par semaine, une sommation peut l’y presser, chaque DR valant un jour.",
+    "maison": "Au tour de campagne, une compagnie qui arrive devant une enceinte gardée campe au lieu d’attaquer ; elle donne l’assaut quand elle le veut. Un camp aussi nombreux que les défenseurs ferme les routes : nul des leurs ne sort sans assaillir, seul un ennemi de l’un des camps entre, et le lieu vit sur vingt-huit jours de vivres, une ration par bouche et par jour. Vides, la garde subit –10 à ses Tests de Puissance ; après deux jours, le chef de la garnison la retient au Test, à –20, autant de jours que son DR, ou elle cède, comme la troupe impayée du livre (ADE II 27 l.42). Des secours, ou une sortie, se battent en rase campagne ; la garde s’y joint si son camp vaut l’assiégeant. Chaque semaine au camp, la maladie prend un homme sur vingt, un sur dix en hiver. La garnison se rend en libre sortie à sept jours de vivres, prisonnière quand ils manquent, au pillage après quatre jours de faim ; des secours en marche valent quatorze jours de plus, un assiégeant qui peut l’emporter d’assaut, sept de moins. Une fois par semaine, une sommation peut l’y presser, chaque DR valant un jour. Au pillage, le vainqueur tire de la ville quatre semaines de la solde de la garnison.",
     "rangees": [
       {
         "id": "vivres-epuises",
@@ -4525,7 +4550,21 @@
           "difficulty": "intermediaire"
         }
       }
-    ]
+    ],
+    "valeursDuSiege": {
+      "reserveJours": 28,
+      "faimJours": 2,
+      "pillageSemaines": 4,
+      "redditionJours": {
+        "libreSortie": 7,
+        "prisonniers": 0,
+        "pillage": -4
+      },
+      "secoursJours": 14,
+      "assautJours": 7,
+      "maladiePct": 5,
+      "maladieHiverPct": 10
+    }
   },
   {
     "id": "peser-sur-un-conseil",
@@ -4550,7 +4589,7 @@
       "page": 87,
       "note": "EERC 100 l.63"
     },
-    "maison": "Un héros gagne une voix du conseil d’une ville, ou celle de son seigneur, par un Test réussi : elle soutient alors l’issue qu’il défend. Un siège à plusieurs vote d’un bloc, et qui parle pour lui l’engage en tête-à-tête. Chaque Test de Charme ou d’Intimidation, réussi ou non, rend le suivant plus dur d’un cran ; à la quatrième tentative, la voix est hostile et n’écoute plus. Elle oublie une tentative par tour de campagne. L’écart de Statut avec elle compte (LDB 08 l.57-73). La Difficulté du conseil (EERC 100 l.63) tient lieu, aux deux éditions, du Calme que CRB 028 l.34 oppose au Charme. Un pot-de-vin versé et un mensonge cru ne durcissent rien ; un mensonge démasqué rend la voix hostile aussitôt ; une voix hostile ne prend plus que l’argent d’un prix qu’elle a déjà dit.",
+    "maison": "Un héros gagne une voix du conseil d’une ville, ou celle de son seigneur, par un Test réussi : elle soutient alors l’issue qu’il défend. Un siège à plusieurs vote d’un bloc, et qui parle pour lui l’engage en tête-à-tête. Chaque Test de Charme ou d’Intimidation, réussi ou non, rend le suivant plus dur d’un cran ; à la quatrième tentative, la voix est hostile et n’écoute plus. Elle oublie une tentative par tour de campagne. L’écart de Statut avec elle compte (LDB 08 l.57-73). La Difficulté du conseil (EERC 100 l.63) tient lieu, aux deux éditions, du Calme que CRB 028 l.34 oppose au Charme. Un pot-de-vin versé et un mensonge cru ne durcissent rien ; un mensonge démasqué rend la voix hostile aussitôt ; une voix hostile ne prend plus que l’argent d’un prix qu’elle a déjà dit. Un notable a 35 à ses Caractéristiques et 45 à ses Compétences. Un siège se brigue au Statut d’un conseiller, Argent 3 ; son élection dure seize jours, et un élu propose une affaire tous les trente-deux jours au plus. Quand l’humeur des habitants tombe à 25 ou moins, un élu de la partie remet son siège en jeu.",
     "tests": [
       {
         "id": "charme",
@@ -4623,7 +4662,45 @@
           }
         }
       }
-    ]
+    ],
+    "habitsDesVoix": {
+      "parTheme": {
+        "commerce": {
+          "id": "marchand"
+        },
+        "foi": {
+          "id": "pretre"
+        },
+        "humbles": {
+          "id": "artisan"
+        },
+        "ordre": {
+          "id": "juriste"
+        },
+        "defense": {
+          "id": "soldat"
+        }
+      },
+      "autre": {
+        "id": "noble"
+      }
+    },
+    "valeursDuConseil": {
+      "statutDuSeigneur": {
+        "tier": "or",
+        "standing": 3
+      },
+      "statutDuConseiller": {
+        "tier": "argent",
+        "standing": 3
+      },
+      "caracteristique": 35,
+      "competence": 45,
+      "tentatives": 4,
+      "electionJours": 16,
+      "propositionJours": 32,
+      "humeurDeRenvoi": 25
+    }
   },
   {
     "id": "parler-en-public",
@@ -5573,7 +5650,19 @@
       }
     ],
     "penaliteDEchec": "caracteristiques",
-    "chuteSansCritique": false
+    "chuteSansCritique": false,
+    "premierEchec": {
+      "froid": [
+        "capacite-de-tir",
+        "agilite",
+        "dexterite"
+      ],
+      "chaleur": [
+        "intelligence",
+        "force-mentale"
+      ]
+    },
+    "malusDEchec": -10
   },
   {
     "id": "fractures",
@@ -5687,7 +5776,16 @@
             "id": "resistance"
           },
           "difficulty": "intermediaire"
-        }
+        },
+        "echec": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "extenue"
+            },
+            "value": 1
+          }
+        ]
       }
     ]
   },
@@ -9529,6 +9627,42 @@
     }
   },
   {
+    "id": "activites-d-intermede",
+    "type": "regles",
+    "label": "Activités (Entre deux aventures)",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "23",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "activites",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "4a157fd1b5af69c2"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 195,
+      "note": "LDB 23 l.5"
+    },
+    "alsoIn": [
+      {
+        "book": "core-rulebook-5e",
+        "page": 196,
+        "note": "CRB 048 l.5",
+        "quote": "You may choose one Endeavour per week if you are not adventuring, up to a maximum of three Endeavours in each period of downtime."
+      }
+    ],
+    "rythmeDesActivites": {
+      "parSemaine": 1,
+      "plafond": 3
+    }
+  },
+  {
     "id": "disponibilite-des-biens",
     "type": "regles",
     "label": "Disponibilité des biens",
@@ -12937,7 +13071,39 @@
           "difficulty": "intermediaire"
         }
       }
-    ]
+    ],
+    "eclaireursDuTour": {
+      "drDeLaPoursuite": -6,
+      "drSansNouvelle": -4,
+      "cransDUneAutreRace": 2,
+      "hommesPourEclairer": 3,
+      "partDUneNouvelle": {
+        "num": 1,
+        "den": 3
+      },
+      "partsDuMensonge": [
+        {
+          "num": 1,
+          "den": 3
+        },
+        {
+          "num": 1,
+          "den": 2
+        },
+        {
+          "num": 2,
+          "den": 1
+        },
+        {
+          "num": 3,
+          "den": 1
+        }
+      ],
+      "decouverteParSemaine": {
+        "guet": 20,
+        "sans": 5
+      }
+    }
   },
   {
     "id": "suivre-une-bande",
@@ -14899,7 +15065,13 @@
           "difficulty": "intermediaire"
         }
       }
-    ]
+    ],
+    "captivite": {
+      "semaines": 4,
+      "ranconSemaines": 4,
+      "ranconDOrSemaines": 12,
+      "parGarde": 5
+    }
   },
   {
     "id": "loyaute-des-chefs",
@@ -14958,7 +15130,12 @@
           "difficulty": "intermediaire"
         }
       }
-    ]
+    ],
+    "semainesPourDebaucher": 4,
+    "appelDUnChef": {
+      "donnesPct": 25,
+      "gardesPct": 50
+    }
   },
   {
     "id": "compagnies-franches",
@@ -14983,7 +15160,7 @@
       "page": 42,
       "note": "AA 21 l.5"
     },
-    "maison": "Une compagnie de mercenaires se loue avec son capitaine et ses hommes pour huit semaines. Qui l’engage verse une semaine d’avance, et autant pour la licence là où un seigneur ou une ville la vend (AA 21 l.35-39), puis la paie chaque jour, membres compris ; une faction s’acquitte toujours. Le seigneur du lieu refuse la licence à ses ennemis. Le contrat se prolonge dans ses deux dernières semaines. Sans solde deux jours, elle passe à l’ennemi. À vendre depuis une semaine, un ennemi de son employeur l’achète (AA 19 l.11). Libre deux semaines, la maison noble la plus proche qui a une rivale et n’en paie pas déjà une l’engage. Au service d’un joueur, elle marche et se bat avec lui. Un héros qui l’a rejointe peut en prendre la tête : sans capitaine, sur un Test, sans Test s’il était son ami ; ou, après quatre semaines, en défiant le capitaine, et perdre le chasse.",
+    "maison": "Une compagnie de mercenaires se loue avec son capitaine et ses hommes pour huit semaines. Qui l’engage verse une semaine d’avance, et autant pour la licence là où un seigneur ou une ville la vend (AA 21 l.35-39), puis la paie chaque jour, membres compris ; une faction s’acquitte toujours. Le seigneur du lieu refuse la licence à ses ennemis. Le contrat se prolonge dans ses deux dernières semaines. Sans solde deux jours, elle passe à l’ennemi. À vendre depuis une semaine, un ennemi de son employeur l’achète (AA 19 l.11). Libre deux semaines, la maison noble la plus proche qui a une rivale et n’en paie pas déjà une l’engage. Au service d’un joueur, elle marche et se bat avec lui. Un héros qui l’a rejointe peut en prendre la tête : sans capitaine, sur un Test, sans Test s’il était son ami ; ou, après quatre semaines, en défiant le capitaine, et perdre le chasse. Le groupe qui peut succéder à un capitaine disparu a une semaine pour le faire, avant qu’un autre ne soit nommé.",
     "tests": [
       {
         "id": "commander",
@@ -15018,7 +15195,14 @@
           "difficulty": "intermediaire"
         }
       }
-    ]
+    ],
+    "delaisDuContrat": {
+      "contratSemaines": 8,
+      "prolongationSemaines": 2,
+      "defiSemaines": 4,
+      "successionSemaines": 1,
+      "offreSemaines": 2
+    }
   },
   {
     "id": "diplomatie",
@@ -15043,7 +15227,7 @@
       "page": 277,
       "note": "LDB 54 l.84-86"
     },
-    "maison": "Au tour de campagne, une Entente chiffrée dit ce que chaque faction pense de chaque autre. Elle part de la relation du catalogue et bouge avec leurs actes, une fois par semaine. Une faction et une autre, ou la compagnie d’un joueur, passent une trêve, un tribut, un contrat d’épée, une alliance ou un mariage, une proposition par semaine et par partie. Trêve et alliance demandent à une compagnie de mener des hommes en nombre. La garde d’un lieu ne se demande pas : une maison noble la propose à qui elle estime. Est acceptée celle dont l’Entente vaut ce que l’accord demande, 10 points de plus par doublement de force de qui propose, deux au plus, et par ennemi commun en guerre. Une Faveur promise emporte une trêve, une alliance ou un contrat qu’on vient de refuser ; la rompre trahit l’accord. Ce qui est dû se verse toutes les quatre semaines, avec ce qui a manqué ; deux manques de suite valent une trahison. Trahir fait tomber l’Entente des deux côtés et ternit le nom du traître partout. Une trêve et un contrat finissent d’eux-mêmes à leur terme. Des autres, après huit semaines, qui ne doit rien peut reprendre sa parole, et rend le lieu qu’on lui a confié.",
+    "maison": "Au tour de campagne, une Entente chiffrée dit ce que chaque faction pense de chaque autre. Elle part de la relation du catalogue et bouge avec leurs actes, une fois par semaine. Une faction et une autre, ou la compagnie d’un joueur, passent une trêve, un tribut, un contrat d’épée, une alliance ou un mariage, une proposition par semaine et par partie. Trêve et alliance demandent à une compagnie de mener des hommes en nombre. La garde d’un lieu ne se demande pas : une maison noble la propose à qui elle estime. Est acceptée celle dont l’Entente vaut ce que l’accord demande, 10 points de plus par doublement de force de qui propose, deux au plus, et par ennemi commun en guerre. Une Faveur promise emporte une trêve, une alliance ou un contrat qu’on vient de refuser ; la rompre trahit l’accord. Ce qui est dû se verse toutes les quatre semaines, avec ce qui a manqué ; deux manques de suite valent une trahison. Trahir fait tomber l’Entente des deux côtés et ternit le nom du traître partout. Une trêve et un contrat finissent d’eux-mêmes à leur terme. Des autres, après huit semaines, qui ne doit rien peut reprendre sa parole, et rend le lieu qu’on lui a confié. Une proposition refusée ne se refait pas avant quatre semaines. Une faction dont l’Entente atteint 60 n’accepte plus de présent. Celle que le jeu mène offre une trêve à une ennemie deux fois plus forte qu’elle, un tribut à une quatre fois plus forte ; elle ne propose une garde ou un contrat à une compagnie que si l’Entente passe de 10 points ce que l’accord demande ; et elle trahit, après huit semaines, une rivale ou pire trois fois plus faible qu’elle.",
     "tests": [
       {
         "id": "negocier",
@@ -15061,7 +15245,20 @@
           "difficulty": "intermediaire"
         }
       }
-    ]
+    ],
+    "valeursDesAccords": {
+      "echeanceSemaines": 4,
+      "refusSemaines": 4,
+      "ruptureSemaines": 8,
+      "manquesAdmis": 2,
+      "pasDEntente": 10,
+      "doublements": 2,
+      "ententeAcquise": 60,
+      "forceDuTraitre": 3,
+      "forcePourUneTreve": 2,
+      "forcePourUnTribut": 4,
+      "premierPas": 10
+    }
   },
   {
     "id": "calendrier-elfique",
@@ -16644,7 +16841,12 @@
       "book": "mer-des-griffes",
       "page": 125,
       "note": "MDG 75 l.5-8"
-    }
+    },
+    "scorbut": {
+      "joursDuMois": 30,
+      "joursDeSoupe": 15
+    },
+    "maison": "MDG 75 l.29 fait tester le scorbut « pour chaque mois passé sans nourriture correcte », sans compter les jours de ce mois : trente. Il rend le Test Facile à qui mange « régulièrement » de la soupe de chou fermenté, sans dire combien : au moins la moitié de ces jours (#4243)."
   },
   {
     "id": "activites-de-voyage",
@@ -16668,7 +16870,33 @@
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 34,
       "note": "EDOC 053 l.5-11"
-    }
+    },
+    "tests": [
+      {
+        "id": "double-journee",
+        "label": "Double journée",
+        "source": {
+          "book": "deft-steps-light-fingers",
+          "page": 122,
+          "note": "DSLF 116 l.7"
+        },
+        "test": {
+          "skill": {
+            "id": "resistance"
+          },
+          "difficulty": "difficile"
+        },
+        "echec": [
+          {
+            "op": "condition",
+            "id": {
+              "id": "extenue"
+            },
+            "value": 1
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "enfoncer-une-porte",

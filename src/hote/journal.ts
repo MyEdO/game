@@ -23,9 +23,8 @@ import {
   charAbr,
   type CharKey,
   conditionLabel,
-  exposureFirstFailChars,
+  libellesDeLEchecDExposition,
   findFallTable,
-  SECOND_FAIL,
   argentEnMots,
   formatMoney,
   fromBrass,
@@ -1346,12 +1345,12 @@ function texteDExposition(f: Extract<FaitApplique, { genre: 'privation'; besoin:
   if ('heuresAvantMort' in f) return t('exp.heuresAvantMort', { name, heures: f.heuresAvantMort });
   if (f.desavantage) {
     const cause = t(f.besoin === 'froid' ? 'exp.labelFroid' : 'exp.labelChaleur');
-    return t('exp.desavantage', { name, cause, tests: f.aggrave ? t('exp.tousLesTests') : exposureFirstFailChars(f.besoin) });
+    return t('exp.desavantage', { name, cause, tests: f.aggrave ? t('exp.tousLesTests') : libellesDeLEchecDExposition(f.besoin, 1) });
   }
   const textes = TEXTE_DE_PRIVATION[f.besoin];
   return f.aggrave
-    ? t(textes.aggrave, { name, caracs: SECOND_FAIL[f.besoin].map((k) => CHAR_LABELS[k]).join('/') })
-    : t(textes.tombe, { name, caracs: exposureFirstFailChars(f.besoin) });
+    ? t(textes.aggrave, { name, caracs: libellesDeLEchecDExposition(f.besoin, 2) })
+    : t(textes.tombe, { name, caracs: libellesDeLEchecDExposition(f.besoin, 1) });
 }
 
 /** La phrase d'une privation d'air : privé d'air, le souffle qui reste, ou les Rounds avant la mort. LDB 18 l.342-344 */

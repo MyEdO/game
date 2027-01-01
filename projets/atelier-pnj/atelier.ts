@@ -18,7 +18,7 @@ import { apparenceDuCombattant } from '../../src/hote/projection';
 import { memoParIdentite } from '../../src/lib/memoParIdentite';
 import { replier } from '../../src/lib/ordre.mjs';
 import { tableTotale } from '../../src/lib/tableTotale';
-import { AIDES, type Aide, type CompetenceDAide } from './aides';
+import { AIDES, aidesDeLaSorte, type Aide, type CompetenceDAide } from './aides';
 import {
   availableChars,
   bonusDe,
@@ -697,7 +697,7 @@ export type AidesChoisies = Partial<Record<Aide['sorte'], { id: string; niveau: 
  *  possessions du catalogue et ses Traits facultatifs (`combat.optionals`) s'ajoutent à ceux de `ent` ; le modèle
  *  appliqué est rendu pour ce qu'il nomme hors du statbloc. */
 export function appliquerLesAides(ent: SceneEntity, base: Statbloc, choisies: AidesChoisies): { ent: SceneEntity; modele?: Extract<Aide, { sorte: 'modele' }> } {
-  const choisie = <S extends Aide['sorte']>(sorte: S) => AIDES.find((a): a is Extract<Aide, { sorte: S }> => a.sorte === sorte && a.id === choisies[sorte]?.id);
+  const choisie = <S extends Aide['sorte']>(sorte: S) => aidesDeLaSorte(sorte).find((a) => a.id === choisies[sorte]?.id);
   const avecTalents = (talents: readonly string[], fois: (id: string) => number) => {
     for (const id of talents) sb = auTalent(sb, id, fois(id));
   };

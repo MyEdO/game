@@ -1,5 +1,6 @@
 import type { FamilleDeCouches } from '../types';
-import { alea, n } from '../formes';
+import { n } from '../formes';
+import { seedStream } from '../../../../lib/hash';
 import {
   caisse, cerne, chandelle, ciel, comete, corbeau, crane, defs, embrase, flamme, flou, gravats, gravure, halo, mur, paves, plein, poussieres, poutre, rect, rond, toits, trace, trait,
   type P,
@@ -21,7 +22,7 @@ const banniere = (x: number, y: number, h: number, s: 1 | -1, drap: string, ombr
 const butte = (x: number, y: number, large: number, couleur: string): string => plein(`M${n(x - large)} 900Q${n(x - large * .5)} ${n(y + 40)} ${n(x - large * .16)} ${n(y + 6)}Q${n(x)} ${n(y - 10)} ${n(x + large * .16)} ${n(y + 6)}Q${n(x + large * .5)} ${n(y + 40)} ${n(x + large)} 900Z`, couleur);
 /** Une façade à colombages qui file vers le fond d'une rue, du bord `xa` au bord `xb`. */
 const facade = (xa: number, xb: number, [ya, yb]: P, [ba, bb]: P, corps: string, baie: string, graine: number): string => {
-  const r = alea(graine), p = (t: number, v: number): P => [xa + (xb - xa) * t, (ya + (yb - ya) * t) * (1 - v) + (ba + (bb - ba) * t) * v];
+  const r = seedStream(graine), p = (t: number, v: number): P => [xa + (xb - xa) * t, (ya + (yb - ya) * t) * (1 - v) + (ba + (bb - ba) * t) * v];
   const l = (a: P, b: P) => `M${n(a[0])} ${n(a[1])}L${n(b[0])} ${n(b[1])}`;
   return cerne(trace([p(0, -.02), p(.28, -.13 * r()), p(.5, .03), p(.72, -.16 * r()), p(1, 0), p(1, 1), p(0, 1)]), corps, 5)
     + trait([.24, .5, .76].map((v) => l(p(0, v), p(1, v))).join('') + l(p(.5, .05), p(.5, 1)) + l(p(0, .5), p(.5, .24)) + l(p(.5, .76), p(1, .5)), 'gravure-bois', 11, .75)
@@ -51,7 +52,7 @@ function victoire(): string {
 }
 
 function defaite(): string {
-  const id = 'moment-defaite', r = alea(83);
+  const id = 'moment-defaite', r = seedStream(83);
   const pluie = Array.from({ length: 150 }, () => { const x = r() * 1700, y = r() * 820, l = 26 + r() * 44; return `M${n(x)} ${n(y)}l${n(-l * .28)} ${n(l)}`; }).join('');
   return `${ciel(id, 'gravure-sang-ombre', 61)}${halo(`${id}-feu`, 1130, 560, 620, 'gravure-sang', .75, 330)}${toits(530, 200, 63, 'gravure-sang-ombre')}${toits(580, 130, 67, 'gravure-encre')}
     ${[960, 1130, 1290].map((x, k) => halo(`${id}-foyer-${k}`, x, 548, 110, 'gravure-flamme', .7) + flamme(x, 560, 60 + k * 16)).join('')}${butte(760, 610, 1250, 'gravure-nuit')}

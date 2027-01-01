@@ -14,7 +14,6 @@ import { type FormuleAuPeche } from '../data/schemas/grammaire/valeurs/formules'
 import { opPsy } from '../engine/psych/opsPsy';
 import {
   contactSeme,
-  jaugeDeCampagneSemee,
   marchandiseSemee,
   marqueSemee,
   objetSeme,
@@ -239,7 +238,6 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'pister': return { op: 'pister' };
     case 'alliePerdu': return { op: 'alliePerdu' };
     case 'rumeur': return { op: 'rumeur' };
-    case 'jaugeDeCampagne': return { op: 'jaugeDeCampagne', jauge: { id: jaugeDeCampagneSemee(cat)?.id ?? '' }, delta: 1 };
     case 'leverDesCompagnies': return { op: 'leverDesCompagnies', faction: { id: collectionDuCatalogue('factions', cat)[0]?.id ?? '' }, count: 1 };
     case 'rangeeDeTable': return { op: 'rangeeDeTable', table: { id: '' }, value: 1 };
     case 'emprisonner': return { op: 'emprisonner', geole: 'poste' };
@@ -276,7 +274,7 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     // l'op — et le Trait `protection` déclare son Indice sans valeur (`traits.json`, `indice.label`).
     // Aucune zone : elle vient de la ligne « Cible » du sort (ZdE), pas de l'op.
     case 'domeWard': return { op: 'domeWard', trait: { id: '', value: 1 } };
-    case 'inattaquable': return { op: 'inattaquable', groupes: [''] };
+    case 'inattaquable': return { op: 'inattaquable' };
     case 'attackWardFM': return { op: 'attackWardFM', difficulty: 'accessible' };
     case 'plafondDActivites': return { op: 'plafondDActivites', n: 1 };
     case 'remiseEnPx': return { op: 'remiseEnPx', pct: 50, spells: true };
@@ -439,8 +437,7 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'statutDouble': return { op: 'statutDouble' };
     case 'disponibilite': return { op: 'disponibilite', mod: 10 };
     case 'reussiteDOffice': return { op: 'reussiteDOffice', skills: [''] };
-    case 'decalageDeMeteo': return { op: 'decalageDeMeteo', mod: 1 };
-    case 'decalageDeSite': return { op: 'decalageDeSite', mod: 10 };
+    case 'decalageDuDe': return { op: 'decalageDuDe', table: 'meteo', mod: 1 };
     case 'determinationAuTestEtendu': return { op: 'determinationAuTestEtendu' };
     case 'statutAuxTests': return { op: 'statutAuxTests', skills: [''], echelons: 1 };
     case 'issueDeSeance': return { op: 'issueDeSeance', issues: ['reussite'], moment: 'avantLeJet', contexte: 'psych' };

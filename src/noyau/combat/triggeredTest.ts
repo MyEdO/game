@@ -20,6 +20,7 @@
  * coop) ; l'applier `testDeclenche` les rejoue (branche PUIS `after`) — l'`ExecCtx` est RECONSTRUIT
  * depuis `get()`/`hero`, jamais capturé (zéro closure dans le pending).
  */
+import { consequencePerdue } from '../cascade';
 import { garanti } from '../../lib/garanti';
 import { tableTotale } from '../../lib/tableTotale';
 import { lancerDe, type EffetsRetires } from '../../engine/dispel';
@@ -156,7 +157,7 @@ import { battleRng } from '../battleRng';
 import { flowMuet, humanizeFlow } from '../codex/mots/flux';
 import { openSkillTest } from '../effets/testDuFlux';
 import { voiesDuTestDeFlux } from '../../engine/voiesDuTest';
-import { applyLeafOps, porterOpsCtx, ctxRepris, lierLaSuite, desDeLaGrappe, groupeDe, apresLesOpsDuMonde } from '../effets/ops';
+import { applyLeafOps, porterOpsCtx, ctxDeLEtape, ctxRepris, lierLaSuite, desDeLaGrappe, groupeDe, apresLesOpsDuMonde } from '../effets/ops';
 import { drainPendingLog, enfilerAuJournal } from '../effets/journal';
 import { jouerLesClotures, confierLaSuite, comptePorteursDeSuite } from '../effets/suites';
 import { brancheDeLEtape, offreAuDecideur, refusDeLaBranche, detailDeBranche } from '../effets/branches';
@@ -199,7 +200,7 @@ import {
   type BandLigne,
 } from '../rollSeam';
 import { choixDeploye, choixDu, coutChiffre, offreDesOptions, optionPrise, optionsOuvertes, ouiOuNon, type NoeudDeChoix } from '../noeudDeChoix';
-import { HORIZON_DE_BENEFICE, meilleureCible, meilleureOption, nombreDeDesignations } from '../monde/aiSpellValue';
+import { HORIZON_DE_BENEFICE, meilleureCible, nombreDeDesignations, optionDeLAutomate } from '../monde/aiSpellValue';
 import { meilleurGroupe } from '../monde/vortex';
 import { designeGaranti, malusDeLaLigne, rollLine, type RollLineParts, type RollLineSpec } from '../ligneDeJet';
 import { conditionsTenues } from '../soldeDuJet';
@@ -245,7 +246,7 @@ import { acquerirLeTrait, poserLeTraitAcquis } from '../cibleAcquise';
 import { ciblePsyLue } from '../../engine/psych/ciblage';
 import { ciblesDeTrauma, TRAITS_DE_TRAUMA } from '../../engine/psychology';
 import { touchActors } from '../combatOrParty';
-import { campSpend, spendableAdvantage } from './advantagePool';
+import { campAdvantageHooks, campSpend, spendableAdvantage } from './advantagePool';
 import { adversairesEngages } from './surnombre';
 import { partagerLaChance, refusDeLaChance } from '../reserveCommune';
 import { adversairesADesigner, largeurDeLEtendue } from '../monde/combatGeometry';
@@ -406,7 +407,7 @@ export function applyTriggeredTestBranch(
   const etat = exec.get();
   const { catalogue: cat } = etat;
   const oc: ContexteDOps = {
-    now: etat.gameTime, ...exec.opsCtx, caster, issue, catalogue: cat,
+    now: etat.gameTime, ...campAdvantageHooks(exec.get), ...exec.opsCtx, caster, issue, catalogue: cat,
     resolveTrapping: objetDuNarratif(etat.campaignNarratif, cat),
   };
   // TROIS raisons de passer par le walker de COMBAT plutôt que par le chemin PUR : une op IMPURE
@@ -1466,14 +1467,13 @@ const entameUneEmpoignadeTenue = ({ caster, target }: ExecCtx, oui: Flow): boole
  *    MDG 68 l.47), ou qu'elle entame une Empoignade déjà tenue (`entameUneEmpoignadeTenue`) ; la dernière reste toujours
  *    ouverte (`optionDOffice`) et, seule, se joue sans question.
  *  - DÉCIDEUR SURFACÉ (`surfaceOf` : un siège humain QUELCONQUE le tient, cadence manuelle) → étape de
- *    CHOIX `choixDeclenche` dans la cascade (la dernière option par défaut, la possession posée par le mint
+ *    CHOIX `choixDeclenche` dans la cascade (la dernière option par défaut, celle que l'automate prendrait au choix d'une action, la possession posée par le mint
  *    `choiceStep`) ; les options portées (`offreDesOptions`), l'`after`, le contexte d'ops PORTÉ
  *    (`porterOpsCtx`) et le contexte `freeAttack` voyagent dans le `meta` (sérialisable).
  *  - attaque gratuite née du gain d'un État (`freeAttack.auGain`) → la même étape pour tout décideur, tranchée d'office quand
  *    aucun siège ne le tient : elle attend la fin du coup en cours. DPG 21 l.97
  *  - sinon (ennemi / cadence auto) → décision AUTO inline parmi les options payables, la Chance quand elle le mérite
- *    (`vautSaChance`) : pour un sort, celle qui vaut le plus (`meilleureOption`), sinon la première (l'IA saisit la
- *    réaction quand elle le peut ; #3045), le prix débité avant elle (`payerLePrix`) ; sans une, ou d'un nœud qui n'est qu'au
+ *    (`vautSaChance`) : celle que retient `optionDeLAutomate`, le prix débité avant elle (`payerLePrix`) ; sans une, ou d'un nœud qui n'est qu'au
  *    joueur (`auJoueur`, GMB 30 l.131), la dernière. L'option choisie est jouée par
  *    `runCombatFlow`, suivie de la continuation `after`.
  *  - `par: 'cible'` : la CIBLE décide, à son siège ; sa réponse par défaut, et celle d'une cible qu'aucun siège ne tient, est
@@ -1496,6 +1496,7 @@ export function resolveFlowChoice(ctx: ExecCtx, choix: NoeudDeChoix, after: Flow
     && !(o.flow?.kind === 'test' && ctx.target && !resoudreFlowTest(o.flow.test, { cc, sujet: jeteurDuTest(o.flow.test, ctx.target, ctx.caster), catalogue: cat }).joue)));
   if (ouvertes.length < 2) return jouer(derniere.flow);
   const { battle, scene } = ctx.get();
+  const genre = ctx.opsCtx?.source?.kind;
   /** L'option que l'automate prend, aucune d'un nœud qui n'est qu'au joueur, celles qu'il ne peut payer et la Chance qui ne vaut pas la dernière (`vautSaChance`) écartées. */
   const priseDOffice = (): (typeof ouvertes)[number] | undefined => {
     if (node.auJoueur) return undefined;
@@ -1504,10 +1505,7 @@ export function resolveFlowChoice(ctx: ExecCtx, choix: NoeudDeChoix, after: Flow
       if (decider && (refusDuCout(ctx.get, decider, chiffre) || refusDeLaBranche(option.flow, decider, alliesDuHeros(ctx.get(), decider.id), cat) || enfreint(decider, faitsDeLaGratuite(ctx, option.flow), ctx.get().gameTime, cat))) return false;
       return chiffre?.en !== 'fortune' || (!!decider && vautSaChance(option as Parameters<typeof vautSaChance>[0], derniere as Parameters<typeof vautSaChance>[1], chiffre.points, decider, ctx.target ?? decider, spendableAdvantage(battle, decider), { combatants: battle?.combatants, scene, lieu: faitsDuLieu(ctx.get) }, cat));
     });
-    const genre = ctx.opsCtx?.source?.kind;
-    return decider && ctx.target && payables.length && (genre === 'sort' || genre === 'priere')
-      ? meilleureOption(decider, payables, ({ option }) => option.flow, [ctx.target], { refEnemy: null, horizon: HORIZON_DE_BENEFICE, catalogue: cat, lieu: faitsDuLieu(ctx.get) })
-      : payables[0];
+    return decider && ctx.target ? optionDeLAutomate(genre, decider, payables, ({ option }) => option.flow as Parameters<typeof vautSaChance>[0]['flow'], ctx.target, faitsDuLieu(ctx.get), cat) : payables[0];
   };
   const surface = !!decider && surfaceDuChoix(ctx.get, decider.id);
   if (decider && (surface || (ctx.freeAttack && 'auGain' in ctx.freeAttack && ctx.freeAttack.auGain))) {
@@ -1528,12 +1526,14 @@ export function resolveFlowChoice(ctx: ExecCtx, choix: NoeudDeChoix, after: Flow
       return { ...o, ...detailDeLOffre(decider, i === options.length - 1, optionsDuChoix[i].flow, cc, acte, cat), ...(refus ? { refus } : {}) };
     });
     const frappent = optionsDuChoix.filter((o) => faitsDeLaGratuite(ctx, o.flow).length);
+    const source = ctx.opsCtx?.source, regle = source?.kind === 'action' ? entreeDe('actions', source.id, cat)?.rule : undefined;
     pushStep(ctx.set, (index) => choiceStep({
       id: `choixDeclenche-${decider.id}-${index}`,
       kind: 'choixDeclenche', actorId: decider.id, icon: node.icon ?? 'interface/reflexion', label: dataLabel(node.invite),
+      ...(regle?.type === 'regle' ? { stakeRule: { category: 'regles', id: regle.id } } : {}),
       ...choixAverti(ctx.get(), decider, {
         options: offertes,
-        defaultChoice: reponse !== undefined && !offertes.some((o) => o.key === reponse && o.refus) ? reponse : !surface ? priseDOffice()?.option.id ?? derniere.id : choixDu(optionsDuChoix) ? defaultChoice : derniere.id,
+        defaultChoice: reponse !== undefined && !offertes.some((o) => o.key === reponse && o.refus) ? reponse : !surface ? priseDOffice()?.option.id ?? derniere.id : choixDu(optionsDuChoix) ? defaultChoice : (genre === 'action' ? priseDOffice()?.option.id : undefined) ?? derniere.id,
       }, frappent.map((o) => o.id), frappent.flatMap((o) => faitsDeLaGratuite(ctx, o.flow)), derniere.id, cat),
       meta: {
         optionsDuChoix, after, differeLaSuite: true,
@@ -1923,7 +1923,7 @@ export const TABLES = {
       // plus là, la file de combat non plus. La branche d'échec ne peut pas être calculée (la hauteur de
       // chute se lit sur la Taille du bateau) : le refus est JOURNALISÉ et NOMMÉ, jamais joué à moitié —
       // même régime que les gardes d'entrée ci-dessus (l'applier ne lève pas en pleine résolution).
-      if (hullId && !hull) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'navire')] };
+      if (hullId && !hull) return consequencePerdue(step, 'navire');
       const journal: EntreeDuJournal[] = [];
       for (const part of step.participants) {
         const hero = porteurParId(get(), part.id);
@@ -1956,8 +1956,8 @@ export const TABLES = {
       // Contexte d'ops PORTÉ (`porterOpsCtx` au mint) : le référent des Formules (le lanceur — Forêt
       // d'épines LDB 48 l.745 : « qui utilise VOTRE Force Mentale »), retrouvé combat OU groupe
       // (`actorIn`), l'entité porteuse (#1262 V2 L6d), l'horloge et les durées du Flow d'origine.
-      const repris = ctxRepris(get, set, step.meta?.opsDeCtx ?? { gele: { auteurId: null } });
-      if (!repris) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'navire')] };
+      const repris = ctxDeLEtape(get, set, step);
+      if (!repris) return consequencePerdue(step, 'navire');
       const exec = {
         get, set, opsCtx: repris,
         ...(fa ? { freeAttack: fa } : {}),
@@ -1966,7 +1966,7 @@ export const TABLES = {
       // Le Test de l'auteur joue ses branches et sa suite sur la cible que porte l'étape (`choiceTargetId`). #7491
       const cibleId = step.meta?.choiceTargetId;
       const cible = typeof cibleId === 'string' ? porteurParId(get(), cibleId) ?? coqueParId(get(), cibleId) ?? decorVise(get().scene, cibleId, get().catalogue) : hero;
-      if (!cible || (cible !== hero && cible.dead)) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'cible')] };
+      if (!cible || (cible !== hero && cible.dead)) return consequencePerdue(step, 'cible');
       const defenseOuverte = coupEnCours(get());
       const fige = step.meta?.opposed;
       const opposition = fige?.etendu && estJete(step.result) ? oppositionDeLEtape(step, step.result) : undefined;
@@ -2016,8 +2016,8 @@ export const TABLES = {
       // la cible d'un sort) si présent, sinon le décideur lui-même (Frappe réactive : Test sur soi).
       const tid = typeof step.meta?.choiceTargetId === 'string' ? step.meta.choiceTargetId : undefined;
       const branchTarget = (tid ? porteurParId(get(), tid) ?? decorVise(get().scene, tid, get().catalogue) : undefined) ?? hero;
-      const oc = ctxRepris(get, set, step.meta?.opsDeCtx ?? { gele: { auteurId: null } });
-      if (!oc) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'navire')] };
+      const oc = ctxDeLEtape(get, set, step);
+      if (!oc) return consequencePerdue(step, 'navire');
       // La cible qui a décidé elle-même laisse au Flow son lanceur.
       const caster = tid === hero.id ? oc.caster ?? hero : hero;
       const ctx: ExecCtx = { get, set, target: branchTarget, caster, label: step.label ?? 'Réaction', opsCtx: oc, ...(freeAttack ? { freeAttack } : {}) };
@@ -2035,7 +2035,7 @@ export const TABLES = {
       const { quantite, choiceTargetId, freeAttack, opsDeCtx, after = EMPTY_FLOW } = step.meta ?? {};
       if (!hero || !quantite) return;
       const oc = ctxRepris(get, set, opsDeCtx ?? { gele: { auteurId: null } });
-      if (!oc) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'navire')] };
+      if (!oc) return consequencePerdue(step, 'navire');
       const target = (choiceTargetId === undefined ? undefined : porteurParId(get(), choiceTargetId)) ?? hero;
       const choisie = garanti(step.amount, step.id, 'quantité posée');
       runCombatFlow({ get, set, target, caster: hero, label: step.label ?? dataLabel(quantite.invite), opsCtx: oc, ...(freeAttack ? { freeAttack } : {}) },
@@ -2053,9 +2053,9 @@ export const TABLES = {
       const tid = step.meta?.choiceTargetId;
       if (!hero || feuille?.kind !== 'effet' || feuille.effet.type !== 'ops' || typeof tid !== 'string') return;
       const cible = actorIn(get(), tid);
-      if (!cible || cible.dead) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'cible')] };
-      const oc = ctxRepris(get, set, step.meta?.opsDeCtx ?? { gele: { auteurId: null } });
-      if (!oc) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'navire')] };
+      if (!cible || cible.dead) return consequencePerdue(step, 'cible');
+      const oc = ctxDeLEtape(get, set, step);
+      if (!oc) return consequencePerdue(step, 'navire');
       const etat = get();
       const options = step.meta?.personnesEnOption;
       const rang = step.options?.findIndex((option) => option.key === step.chosen) ?? -1;
@@ -2073,8 +2073,8 @@ export const TABLES = {
     cibleRepartie: (get, set, step, hero) => {
       const e = step.meta?.repartition;
       if (!hero || !e) return;
-      const oc = ctxRepris(get, set, step.meta?.opsDeCtx ?? { gele: { auteurId: null } });
-      if (!oc) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'navire')] };
+      const oc = ctxDeLEtape(get, set, step);
+      if (!oc) return consequencePerdue(step, 'navire');
       const lanceur = oc.caster ?? hero;
       const ctx: ExecCtx = { get, set, target: lanceur, caster: lanceur, label: nomDeSource(oc), opsCtx: oc };
       const cible = ciblesADesigner(ctx, e).find((c) => c.id === step.chosen);
@@ -2087,9 +2087,9 @@ export const TABLES = {
     [CIBLE_CHOISIE_KIND]: (get, set, step, auteur) => {
       const { designation, after = EMPTY_FLOW, opsDeCtx, freeAttack } = step.meta ?? {};
       if (!designation || !opsDeCtx) return;
-      if (!auteur) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'cible')] };
+      if (!auteur) return consequencePerdue(step, 'cible');
       const oc = ctxRepris(get, set, opsDeCtx);
-      if (!oc) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'navire')] };
+      if (!oc) return consequencePerdue(step, 'navire');
       const designe = garanti(step.chosen ?? step.defaultChoice, step.id, 'adversaire désigné');
       const choisis = designe === PERSONNE_D_AUTRE ? designation.choisis : [...designation.choisis, designe];
       const enJeu = (id: string): Combatant[] => { const c = actorIn(get(), id); return c && !isOutOfAction(c, get().catalogue) ? [c] : []; };
@@ -2107,9 +2107,9 @@ export const TABLES = {
     ciblesDeLEffet: (get, set, step, porteur, sctx) => {
       const eff = step.meta?.effetDeclenche?.[0];
       if (!eff || !step.de?.result) return;
-      if (!porteur) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'cible')] };
-      const repris = ctxRepris(get, set, step.meta?.opsDeCtx ?? { gele: { auteurId: null } });
-      if (!repris) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'navire')] };
+      if (!porteur) return consequencePerdue(step, 'cible');
+      const repris = ctxDeLEtape(get, set, step);
+      if (!repris) return consequencePerdue(step, 'navire');
       const oc = { ...repris, resolveTrapping: objetDuNarratif(get().campaignNarratif, get().catalogue) };
       const victimeId = step.meta?.choiceTargetId;
       const ciblage = ciblesDeLEffet(get, porteur, eff, eff.trigger, {
@@ -2131,7 +2131,7 @@ export const TABLES = {
     cibleAcquise: (get, set, step, hero) => {
       const type = step.meta?.psychAcquis;
       if (!type) return;
-      if (!hero || hero.dead) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'cible')] };
+      if (!hero || hero.dead) return consequencePerdue(step, 'cible');
       const choisie = step.options?.find((o) => o.key === step.chosen)?.key;
       const cible = choisie === undefined ? undefined : ciblePsyLue(choisie, get().catalogue);
       const entree = cible ? poserLeTraitAcquis(get, hero, type, cible) : entreeDeSansObjet(nomDe(hero), { motif: 'cibleAcquiseAbsente' });
@@ -2146,7 +2146,7 @@ export const TABLES = {
      * première offerte.
      */
     traitDeTraumatisme: (get, set, step, hero) => {
-      if (!hero || hero.dead) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'cible')] };
+      if (!hero || hero.dead) return consequencePerdue(step, 'cible');
       const type = garanti(TRAITS_DE_TRAUMA.find((p) => p === step.chosen), step.chosen, 'Trait de Trauma choisi parmi les options');
       const cibles = ciblesDeTrauma(get().catalogue);
       const entree = acquerirLeTrait(get, set, hero, type, step.defaultChoice === undefined ? cibles : { ...cibles, parDefaut: cibles.candidats[0] });

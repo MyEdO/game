@@ -57,7 +57,7 @@ import { degreDuCiel } from '../../engine/ciel';
 import { distanceDeRoute } from '../../engine/travel';
 import { dailyWaterLitres, seaExposureTestsPerDay, sectionDuVent } from '../../engine/navigationAuVent';
 import { seaMilesPerDay, exhaustionDifficulty } from '../../engine/seaNavigation';
-import { exposureFirstFailChars } from '../../engine/exposure';
+import { libellesDeLEchecDExposition } from '../../engine/exposure';
 import { JOURS_ENTRE_EVENEMENTS_DE_BORD, modDeLaJauge, scoreDHumeur } from '../../engine/seaVoyage';
 import { TABLES_DE_VOYAGE } from '../../engine/travelTables';
 import { enjeuDuTirage } from '../rangeesDeTable';
@@ -325,7 +325,7 @@ export function continuerLeTempsEnMer(get: Get, set: Set, doneSteps?: CascadeSte
       const bornerAuJour = momentDeLaRecuperation(catalogue) === 'finDuJour' || (sea.fast && (contagionPossibleABord(exposes, catalogue) || vessel?.provisions != null));
       const avantEntretien = bornerAuJour ? minutesUntilNext(debut, 0) || MINUTES_PER_DAY : restantes;
       const avantEcheance = prochaineEcheance(get(), restantes);
-      const avantScorbut = sea.fast ? avantLeProchainMoisSansFrais(porteurs, debut) : restantes;
+      const avantScorbut = sea.fast ? avantLeProchainMoisSansFrais(porteurs, debut, get().catalogue) : restantes;
       const maximum = bornerParLeCycleDeLEquipage(porteurs, debut, pasDeLaReserve(get, Math.min(restantes, avantEntretien, avantEcheance, avantScorbut)), catalogue);
       const pas = calculerLePasDExposition(get, set, maximum, [exposes]);
       fin = debut + pas.minutes;
@@ -622,7 +622,7 @@ function jouerLaTemperatureDuJour(get: Get, set: Set): void {
   if (tdef.exposure && expCount > 0) {
     const { bande, applique } = exposureWaveBand(get().party.filter((h) => !h.dead), {
       route: 'merExposition', volet: tdef.exposure, difficulte: tdef.difficulty ?? DIFFICULTE_PAR_DEFAUT, vagues: expCount,
-      stake: stakeRef('voyage', 'voyage-exposition', { values: { chars: exposureFirstFailChars(tdef.exposure) } }, catalogue),
+      stake: stakeRef('voyage', 'voyage-exposition', { values: { chars: libellesDeLEchecDExposition(tdef.exposure, 1, catalogue) } }, catalogue),
       ciel: meteoDuLieu(get()).subi, // MDG 63 l.26
       temperature, etape: null,
     }, catalogue);

@@ -4,7 +4,8 @@
  * hommes qui y sont. Règle optionnelle `renseignement` ; éteinte, tout se lit au vrai. PUR. ADE II 28 l.46 ; EDOC 053 l.23-27
  */
 import type { Id } from '../data/schemas/grammaire/ref';
-import { regle } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { garanti } from '../lib/garanti';
 import { catalogueDu } from '../engine/catalogueDu';
 import { dayIndex } from '../engine/clock';
 import { nombreDHommes } from '../engine/effectifs';
@@ -24,10 +25,8 @@ import { visiblePlaces } from './worldMap';
 /** La règle optionnelle du renseignement. */
 export const REGLE_DU_RENSEIGNEMENT = 'renseignement';
 
-/** La part dont une garnison doit avoir changé pour qu'on en parle. Valeur maison. */
-const CE_QUI_FAIT_NOUVELLE = 1 / 3;
-/** Ce que vaut une garnison dont on ment ou se trompe, en part de ce qu'elle est ou de ce qu'on en croyait : du tiers au triple, où tombe aussi le vrai. Valeur maison. */
-export const PARTS_DU_MENSONGE = [1 / 3, 1 / 2, 2, 3] as const;
+/** Ce que valent un éclaireur et ce qu'on dit d'une garnison, à la fiche de leur règle. Valeurs maison. ADE II 28 l.21, l.46 */
+export const eclaireursDuTour = (cat: Catalogue) => garanti(entreeDe('regles', 'eclaireurs-en-campagne', cat)?.eclaireursDuTour, 'eclaireurs-en-campagne', 'éclaireurs du tour');
 
 type EnJeu = Jeu & Partial<CatalogueDeLaPartie>;
 
@@ -95,15 +94,17 @@ export function groupeVoitLaGarde(s: EnJeu, ...lieux: readonly (IdDeLieu | undef
   return lieux.some((l) => l !== undefined && sait(l)?.dOu === 'vue');
 }
 
-/** `hommes` à une garnison changent-ils ce que `su` en dit (`CE_QUI_FAIT_NOUVELLE`). PUR. */
-export const faitNouvelle = (su: GardeSue | undefined, hommes: number): boolean =>
-  su === undefined || Math.abs(hommes - su.hommes) > su.hommes * CE_QUI_FAIT_NOUVELLE;
+/** `hommes` à une garnison changent-ils ce que `su` en dit (`partDUneNouvelle`). PUR. */
+export function faitNouvelle(su: GardeSue | undefined, hommes: number, cat: Catalogue): boolean {
+  const { num, den } = eclaireursDuTour(cat).partDUneNouvelle;
+  return su === undefined || Math.abs(hommes - su.hommes) * den > su.hommes * num;
+}
 
 /** Ce qu'une rumeur peut faire croire d'une garnison de `hommes` hommes à qui la croyait de `su` : la même chose, dite vraie, ou l'un des mensonges
- *  (`PARTS_DU_MENSONGE`), aussi ronds. PUR. */
-export function nombresDits(su: GardeSue, hommes: number): { vrai: number; faux: number[] } {
+ *  (`partsDuMensonge`), aussi ronds. PUR. */
+export function nombresDits(su: GardeSue, hommes: number, cat: Catalogue): { vrai: number; faux: number[] } {
   const vrai = ordreDeGrandeur(hommes);
-  return { vrai, faux: [...new Set(PARTS_DU_MENSONGE.map((part) => ordreDeGrandeur(Math.round((su.hommes || hommes) * part))))].filter((n) => n !== vrai) };
+  return { vrai, faux: [...new Set(eclaireursDuTour(cat).partsDuMensonge.map(({ num, den }) => ordreDeGrandeur(Math.round((su.hommes || hommes) * num / den))))].filter((n) => n !== vrai) };
 }
 
 /** Les garnisons du pays dont le bruit n'est pas venu jusqu'à la compagnie `porteur` : elle connaît le lieu sans en voir la garde, et le vrai y fait
@@ -114,7 +115,7 @@ export function garnisonsAApprendre(s: EnJeu, porteur: IdDeCompagnie): { lieu: I
   return (s.worldMap?.places ?? []).flatMap(({ id: lieu, effectif }) => {
     const su = effectif && sait(lieu);
     const hommes = su ? hommesDeLaGarde(s, lieu) : 0;
-    return su && su.dOu !== 'vue' && faitNouvelle(su, ordreDeGrandeur(hommes)) ? [{ lieu, su, hommes }] : [];
+    return su && su.dOu !== 'vue' && faitNouvelle(su, ordreDeGrandeur(hommes), catalogueDu(s)) ? [{ lieu, su, hommes }] : [];
   });
 }
 

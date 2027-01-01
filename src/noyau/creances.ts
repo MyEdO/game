@@ -30,6 +30,8 @@ import { entreeDeDonnee } from '../engine/journal';
 import { entreeDeFait, faitDuPret } from '../engine/faits';
 import { echeancesFranchies, MINUTES_PER_DAY } from '../engine/clock';
 import { catalogueDu } from '../engine/catalogueDu';
+import { findEffectTableById } from '../data/schemas/catalogue/effectTables';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { fromBrass, fromBrassParCle, toBrass } from '../engine/money';
 import { garanti } from '../lib/garanti';
 import { t } from '../i18n';
@@ -46,6 +48,9 @@ import { ecrireActeur } from './monde/combatants';
 export const TABLE_DES_IMPAYES = 'impayes-d-entreprise';
 /** La table du créancier d'un prêt, par nombre d'intérêts manqués. ADE3 07 l.27-29 */
 export const TABLE_DES_IMPAYES_D_UN_PRET = 'impayes-d-un-pret';
+
+/** Les intérêts manqués dont le créancier fait un Exemple : le dernier palier de la table `table`. PUR. ADE3 07 l.29 */
+const impayesDeLExemple = (table: string, cat: Catalogue): number => Math.max(...findEffectTableById(table, cat).entries.map((e) => e.min));
 
 /** L'horizon, en minutes, où tombe toujours un premier du mois. */
 const HORIZON_D_UN_MOIS = 60 * MINUTES_PER_DAY;
@@ -119,9 +124,10 @@ function ecrireLaCreance(get: Get, set: Set, v: CreanceVisee, surLEntreprise: (e
 export function reglerLesInterets(get: Get, set: Set, interets: readonly InteretDu[], heros: readonly Combatant[]): { lignes: EntreeDuJournal[]; impayes: Impaye[] } {
   const lignes: EntreeDuJournal[] = [];
   const impayes: Impaye[] = [];
+  const cat = catalogueDu(get());
   for (const i of interets) {
     const debits = i.debits && payWithAllocation(get, set, { debits: fromBrassParCle(i.debits), motif: 'interlude' }) ? i.debits : null;
-    ecrireLaCreance(get, set, i, (e) => entrepriseApresLInteret(e, debits), (p) => creanceApresLEcheance(p, debits !== null));
+    ecrireLaCreance(get, set, i, (e) => entrepriseApresLInteret(e, debits, impayesDeLExemple(TABLE_DES_IMPAYES, cat)), (p) => creanceApresLEcheance(p, debits !== null, impayesDeLExemple(TABLE_DES_IMPAYES_D_UN_PRET, cat)));
     const manques = creanceLue(get(), i)?.impayes ?? 0;
     const { montant, creancier } = i;
     if ('pret' in i) {

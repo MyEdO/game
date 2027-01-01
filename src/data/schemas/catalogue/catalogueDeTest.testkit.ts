@@ -141,6 +141,7 @@ export const REGLES_DU_TRAITEMENT: NonNullable<LivreDeTest['regles.json']> = [
  *  `test-suivant`) : un livre dont la suite joue l'un de ces flux la déclare. LDB 18 l.334-340 ; CRB 037 l.61-67 */
 export const REGLES_DE_FAIM_ET_SOIF: NonNullable<LivreDeTest['regles.json']> = [
   { id: 'faim-et-soif', type: 'regles', label: 'Faim et Soif', desc: 'Privation de fixture.', source: { book: 'livre-de-base', page: 181 },
+    premierEchec: { faim: ['force', 'endurance'], soif: ['intelligence', 'force-mentale', 'sociabilite'] }, malusDEchec: -10,
     penaliteDEchec: 'caracteristiques', chuteSansCritique: false, rangees: [{ id: 'test-suivant', label: 'Tests déjà subis', value: -10, famille: 'jet' }],
     variants: [{ when: { coeur: '5e' }, source: { book: 'core-rulebook-5e', page: 170 }, penaliteDEchec: 'desavantage', chuteSansCritique: true,
       rangees: [{ id: 'test-suivant', label: 'Tests déjà subis', dr: -1, famille: 'jet' }] }] },

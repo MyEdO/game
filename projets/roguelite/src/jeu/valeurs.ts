@@ -4,6 +4,7 @@
  * leurs désignations, voies et sorts, Compétences utiles, forge, hospice, destinations et adversaires, prix, gains.
  */
 import {
+  entreeDe,
   nomDeTalent,
   COMPETENCES_DU_COMBAT,
   type Catalogue,
@@ -206,6 +207,9 @@ export const voieDe = (carriere: string | undefined, c: Combatant, cat: Catalogu
   const v = dieu ? { talent: 'invocation' as const, spec: dieu } : p?.voie;
   return p && v && carriere ? { ...v, nom: nomDeTalent({ id: v.talent, spec: v.spec }, cat), sorts: sortsDuPlan({ career: carriere, planDeCarriere: p.id }, v.talent, v.spec, cat) } : undefined;
 };
+/** Le signe de la voie `v` : celui de son Domaine ou de son dieu. */
+export const signeDeLaVoie = (v: Pick<Voie, 'talent' | 'spec'>, cat: Catalogue) =>
+  (v.talent === 'invocation' ? entreeDe('gods', v.spec, cat) : entreeDe('domains', v.spec, cat))?.signe;
 /** L'identité et la devise du profil `p` sous le cœur de `cat` (`Profil.parCoeur`). */
 export const identiteDuProfil = (p: Profil, cat: Catalogue): { identite: Identite; devise: string } => {
   const propre = p.parCoeur?.[coeurDeLaPartie(cat)];

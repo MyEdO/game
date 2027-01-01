@@ -3,7 +3,7 @@
  * noyau écrivait avant les faits, à l'octet ; un genre muet ou un objet sans changement ne se rédige pas ; une application
  * mêlée se rédige dans son ordre.
  */
-import { DRUNK_CARACS } from '../engine/drunkenness';
+import { tableauDIvresse } from '../engine/passifsDIvresse';
 import { describe, it, expect } from 'vitest';
 import { entreeDeNarration, type EntreeDuJournal, type FaitApplique } from '../noyau/index';
 import { fixtureText } from '../i18n/fixtureText';
@@ -28,7 +28,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { tableTotale } from '../lib/tableTotale';
 
 /** Le même malus d'ivresse `n` à chaque Caractéristique que l'ivresse touche. LDB 09 l.473 */
-const malusEgal = (n: number) => tableTotale(DRUNK_CARACS, () => n);
+const malusEgal = (n: number) => tableTotale(tableauDIvresse(catalogueDuBanc()).caracteristiques, () => n);
 
 const sur = { cible: 'h', camp: 'groupe' } as const;
 const fait = (f: FaitApplique, source?: string): EntreeDuJournal =>

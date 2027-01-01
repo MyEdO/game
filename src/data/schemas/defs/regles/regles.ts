@@ -25,6 +25,18 @@ import { desarconnementSchema } from '../../grammaire/desarconnement';
 import { elanEnSelleSchema, renversementSchema, tirEnSelleSchema, traineSchema } from '../../grammaire/enSelle';
 import { integriteSchema } from '../../grammaire/integrite';
 import { faveurDuPacteSchema } from '../../grammaire/pacte';
+import {
+  appelDUnChefSchema,
+  captiviteSchema,
+  delaisDuContratSchema,
+  eclaireursDuTourSchema,
+  rythmeDesActivitesSchema,
+  scorbutSchema,
+  valeursDeLEscarmoucheSchema,
+  valeursDesAccordsSchema,
+  valeursDuConseilSchema,
+  valeursDuSiegeSchema,
+} from '../../grammaire/delaisDeRegle';
 import { passageSchema } from '../../grammaire/passage';
 import { tenebresSchema } from '../../grammaire/tenebres';
 import {
@@ -35,8 +47,10 @@ import {
 import { courseComplexeSchema, epreuvesDePoursuiteSchema } from '../../grammaire/poursuite';
 import { castingNumberModSchema } from '../../grammaire/valeurs/incantation';
 import { cibleEtendueSchema, palierSchema } from '../../grammaire/valeurs/plages';
+import { habitsDesVoixSchema } from '../../grammaire/gouvernement';
+import { charKeySchema } from '../../grammaire/valeurs/profil';
 import { difficultySchema } from '../../grammaire/valeurs/difficulte';
-import { enumNomme, methodeDeFourrageSchema, porteeDAssautSchema } from '../../grammaire/valeurs/enums';
+import { causeDePrivationSchema, enumNomme, methodeDeFourrageSchema, porteeDAssautSchema } from '../../grammaire/valeurs/enums';
 import { formuleSansTirageSchema } from '../../grammaire/valeurs/formules';
 import { maisonSchema, sourceRefSchema } from '../../grammaire/valeurs/source';
 import { reachSchema } from '../../grammaire/valeurs/armes';
@@ -51,6 +65,7 @@ import { baremeDArtisanatSchema } from '../../grammaire/ouvrage';
 import { reparationParUnHerosSchema, travauxSurStructureSchema } from '../../grammaire/reparation';
 import { recuperationDeMunitionSchema } from '../../grammaire/objetMagique';
 import { conditionDuTestSchema, testFixeAVoiesSchema, porteurDeTestFixe, peurInfligeeSchema, groupeDeSymptomesSchema } from '../../grammaire/mecanique/tests';
+import { executeesDe } from '../../grammaire/mecanique/opsRecursives';
 import { conditionSurLaVue } from '../../grammaire/mecanique/conditions';
 import { sensDuJetonSchema, quantiteDuTestSchema, sautAuMouvementSchema } from '../../grammaire/mecanique/valeursDOp';
 
@@ -130,6 +145,8 @@ const testDeRegleSchema = nommerChamps(porteurDeTestFixe(z.strictObject({
   /** LDB 09 l.170-176 ; EDO 80 l.11-17 */
   ...cibleEtendueSchema.partial().shape,
   structure: ref('structure').optional(),
+  /** LDB 51 l.195 ; DSLF 116 l.7 */
+  echec: executeesDe().optional(),
 }).superRefine((t, ctx) => {
   if (t.siReticente && !t.test.opposed)
     ctx.addIssue({ code: 'custom', path: ['siReticente'], message: `test « ${t.id} » : seul un Test opposé dépend de la réticence de l’auditoire.` });
@@ -144,6 +161,7 @@ const testDeRegleSchema = nommerChamps(porteurDeTestFixe(z.strictObject({
   siReticente: { label: 'Opposé à une assistance réticente seulement' },
   ...metaDesChamps(cibleEtendueSchema, { exigees: true }),
   structure: { label: 'Ce qui cède à qui l’enfonce' },
+  echec: { label: 'À l’échec' },
 });
 
 /** Champs qu'une variante de `regles.json` peut republier (`variantOf`), lus sur l'entrée effective du catalogue composé
@@ -190,6 +208,10 @@ const doc = document(
     augmentationExigee: enumNomme({ toujours: 'Toujours', competenceAvancee: 'Pour une Compétence avancée' }).optional(),
     /** LDB 18 l.327-340 ; CRB 037 l.57-67 */
     penaliteDEchec: enumNomme({ caracteristiques: 'Pénalité aux Caractéristiques', desavantage: 'Désavantage' }).optional(),
+    /** LDB 18 l.328, l.332, l.338, l.340 ; CRB 037 l.57-67 */
+    premierEchec: z.partialRecord(causeDePrivationSchema, z.array(charKeySchema).min(1)).optional(),
+    /** LDB 18 l.328-340 */
+    malusDEchec: z.number().int().negative().optional(),
     /** CRB 037 l.57-67 */
     chuteSansCritique: z.boolean().optional(),
     /** LDB 15 l.82 ; CRB 032 l.43 */
@@ -273,6 +295,33 @@ const doc = document(
     drParNiveau: z.number().int().positive().optional(),
     /** LDB 09 l.560-562 ; CRB 030 l.25, l.27 */
     fourrage: z.record(methodeDeFourrageSchema, quantiteDuTestSchema).optional(),
+    vivreDuFourrage: ref('trapping').optional(),
+    /** LDB 23 l.5 ; CRB 048 l.5 */
+    rythmeDesActivites: rythmeDesActivitesSchema.optional(),
+    /** ADE II 27 l.42 */
+    joursSansSolde: z.number().int().positive().optional(),
+    /** AA 19 l.11 */
+    semainesPourDebaucher: z.number().int().nonnegative().optional(),
+    /** AA 19 l.11 */
+    appelDUnChef: appelDUnChefSchema.optional(),
+    /** EERC 100 l.63 ; LDB 09 l.91 ; EDO 74 l.9 */
+    valeursDuConseil: valeursDuConseilSchema.optional(),
+    /** MSRC 40 l.269 */
+    valeursDeLEscarmouche: valeursDeLEscarmoucheSchema.optional(),
+    /** AA 21 l.261-263 ; ADE II 27 l.42 */
+    valeursDuSiege: valeursDuSiegeSchema.optional(),
+    /** LDB 54 l.84-86 */
+    valeursDesAccords: valeursDesAccordsSchema.optional(),
+    /** AA 21 l.5 */
+    delaisDuContrat: delaisDuContratSchema.optional(),
+    /** ADE II 28 l.21, l.46 */
+    eclaireursDuTour: eclaireursDuTourSchema.optional(),
+    /** DSLF 086 l.11 */
+    captivite: captiviteSchema.optional(),
+    /** MDG 75 l.29 */
+    scorbut: scorbutSchema.optional(),
+    /** MyEdO/game#7801 */
+    habitsDesVoix: habitsDesVoixSchema.optional(),
     /** LSS 38 l.13-27 */
     passage: passageSchema.optional(),
     /** LSS 38 l.80-118 */
@@ -336,6 +385,8 @@ const doc = document(
     plaiesOuvertes: { label: 'Plaies ouvertes', hint: 'Vrai : une perte de Blessures sans soin ni Bandage expose à l’Infection en fin de jour' },
     augmentationExigee: { label: 'Augmentation exigée pour soutenir', hint: 'Quand l’aidant d’un Soutien doit posséder une Augmentation dans la Compétence du Test' },
     penaliteDEchec: { label: 'Pénalité d’échec', hint: 'Ce qu’inflige un Test de privation échoué : −10 aux Caractéristiques nommées, ou le Désavantage aux Tests qu’elles fondent' },
+    premierEchec: { label: 'Caractéristiques du premier échec', hint: 'Par cause, les Caractéristiques que touche le premier Test échoué ; le second touche les autres' },
+    malusDEchec: { label: 'Malus d’échec', hint: 'Ce que perd chaque Caractéristique touchée, hors du Désavantage' },
     chuteSansCritique: { label: 'Chute sans Coup critique', hint: 'Vrai : à 0 Blessure, la privation n’inflige aucun Coup critique mais sa conséquence propre, chaque échec retirant ses Blessures à mesure' },
     reductionDeChute: { label: 'Réduction de la chute', hint: 'Les mètres que retire de la hauteur effective le Test d’une chute volontaire' },
     degatsDeChute: { label: 'Dégâts de chute', hint: 'Les Dégâts d’une chute, réduits par le seul Bonus d’Endurance, et ce qui suit une perte plus grande que lui' },
@@ -380,10 +431,24 @@ const doc = document(
     drDeSonPropreSort: { label: 'DR contre son propre Sort', hint: 'Le DR ajouté au Test de qui dissipe son propre Sort' },
     drParNiveau: { label: 'DR par Niveau de Talent', hint: 'Le DR qu’un Niveau de Talent ajoute au Test réussi que vise sa ligne « Tests » ; absent : aucun' },
     fourrage: { label: 'Rendement du fourrage', hint: 'Les personnes que nourrit le Test réussi, par méthode' },
+    vivreDuFourrage: { label: 'Vivre rapporté', hint: 'Ce que rapporte le fourrage, une unité par personne nourrie' },
     condition: { label: 'Condition définie', hint: 'Ce que vérifient la victime (cible) et l’auteur (lanceur) pour que la règle s’applique' },
     actesDeFoi: { label: 'Actes de foi', hint: 'La période où un commandement enfreint et une pénitence ne comptent qu’une fois, et les pénitences de tous les cultes' },
     integrite: { label: 'Intégrité du lieu', hint: 'Ce que risque un lieu fragile et ce qui suit, lu sur les scènes et les temps d’Étape qui désignent la règle' },
     tenebres: { label: 'Ténèbres', hint: 'Ce qu’il en coûte de courir sans voir et de porter la seule lumière' },
+    rythmeDesActivites: { label: 'Rythme des Activités', hint: 'Combien d’Activités un personnage entreprend par semaine, et au plus par période' },
+    joursSansSolde: { label: 'Jours sans solde', hint: 'Les jours impayés au bout desquels la troupe part, si aucun Test ne la retient' },
+    semainesPourDebaucher: { label: 'Prix d’un chef (semaines)', hint: 'Les semaines de sa paie et de la solde de ses hommes que coûte un chef qu’on débauche' },
+    appelDUnChef: { label: 'Appel à un chef ami', hint: 'Ce qu’il donne de ses hommes, et ce que son poste doit garder' },
+    valeursDuConseil: { label: 'Valeurs d’un conseil', hint: 'Ce que valent ses voix, et les délais de ses sièges' },
+    valeursDeLEscarmouche: { label: 'Valeurs d’une escarmouche' },
+    valeursDuSiege: { label: 'Valeurs d’un siège' },
+    valeursDesAccords: { label: 'Valeurs d’un accord' },
+    delaisDuContrat: { label: 'Délais d’un contrat de mercenaires' },
+    eclaireursDuTour: { label: 'Éclaireurs et nouvelles d’une garnison' },
+    captivite: { label: 'Captivité et rançon' },
+    scorbut: { label: 'Scorbut', hint: 'La cadence du Test de contraction, et la soupe de chou fermenté qui le rend Facile' },
+    habitsDesVoix: { label: 'Figurants du conseil', hint: 'La carrière sous laquelle une page montre chaque voix' },
     passage: { label: 'Passage étroit', hint: 'Les Tailles qui y tiennent et ce qu’y subit chaque occupant, lus sur les cases des terrains qui désignent la règle' },
     acteReconnu: { label: 'Acte reconnu', hint: 'Ce que rend un acte où le héros suit sa Motivation' },
     faveurDuPacte: { label: 'Faveur du Sombre Pacte', hint: 'Ce qu’un Sombre Pacte sur ces Compétences donne et coûte aux personnages de ces Groupes' },

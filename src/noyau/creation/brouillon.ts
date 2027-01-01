@@ -138,7 +138,7 @@ import {
 } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { documentDeRace, starDie, tableDeTalents } from '../../data/schemas/catalogue/creation';
-import { findEffectTableById, rangeesNommees } from '../../data/schemas/catalogue/effectTables';
+import { findEffectTableById, rangeeDUneTable } from '../../data/schemas/catalogue/effectTables';
 import type { Appearance } from '../../engine/authoringAppearance';
 import type { TirageDeCaracteristique } from '../../engine/statblock';
 import { banqueDeNoms } from '../../engine/names';
@@ -938,12 +938,12 @@ export const astrologieTiree = (d: CreatorDraft): boolean => d.ascendant !== und
 
 /** Ce qui prédit la mort du héros du brouillon `d` : le Talent, sa table, et la rangée du jet tombé ; `undefined` sans
  *  Talent. LDB 10 l.313 ; CRB 021 l.203 */
-export function destineeDuBrouillon(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): { talentId: string; table: string; rangee: ReturnType<typeof rangeesNommees>[number]['rangee'] | undefined } | undefined {
+export function destineeDuBrouillon(d: CreatorDraft, cat: Catalogue = catalogueDuProcessus()): { talentId: string; table: string; rangee: ReturnType<typeof rangeeDUneTable> } | undefined {
   const talent = draftSpecies(d, cat) && talentDeDestinee(probeHero(d, true, false, cat), cat);
   if (!talent) return undefined;
   const { id } = talent.table;
   const rangee = d.jetDeLaDestinee === undefined ? undefined : findTableEntry(findEffectTableById(id, cat).entries, d.jetDeLaDestinee).id;
-  return { talentId: talent.talentId, table: id, rangee: rangeesNommees(cat).find((r) => r.rangee.id === rangee)?.rangee };
+  return { talentId: talent.talentId, table: id, rangee: rangeeDUneTable(rangee, cat) };
 }
 
 /** Signe astral `star` (`id`), ou aucun (ADE II 18 l.9) ; changer de signe efface les spécialisations de l'ancien

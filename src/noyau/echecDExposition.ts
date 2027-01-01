@@ -31,7 +31,7 @@ import { t } from '../i18n';
 export function appliquerLEchecDExposition(
   get: Get, set: Set, hero: Combatant, kind: ExposureKind, temperature: Id<'temperature'> | undefined, issue: IssueDeTest | undefined, minutesDejaEcoulees = 0,
 ): SortieDEchec {
-  const de = deDExposition(exposureFailureRank(hero, kind));
+  const de = deDExposition(exposureFailureRank(hero, kind, get().catalogue));
   if (!de) return jouerLEchec(get, set, hero, kind, temperature, issue, null, minutesDejaEcoulees);
   const etape = dieStep({
     id: idDansLaSequence(get, `expositionDe-${kind}-${hero.id}`), kind: 'expositionDe', label: t(kind === 'froid' ? 'exp.labelFroid' : 'exp.labelChaleur'),
@@ -53,7 +53,7 @@ function jouerLEchec(
   if (attendSonDestin(get(), hero)) return { applique: [] };
   const { catalogue, gameTime } = get();
   const { onPerteHorsCoup, martyrDe } = crochetsDeBlessure(get, set);
-  const applique = applyExposureFailure(hero, exposureFailureRank(hero, kind), jet, kind, gameTime, catalogue, onPerteHorsCoup, minutesDejaEcoulees, martyrDe(hero)).log;
+  const applique = applyExposureFailure(hero, exposureFailureRank(hero, kind, catalogue), jet, kind, gameTime, catalogue, onPerteHorsCoup, minutesDejaEcoulees, martyrDe(hero)).log;
   const def = temperature === undefined ? undefined : degreDuCiel('temperature', temperature, catalogue);
   if (!def?.consequence || !ouvertParSaRegle(def, catalogue)) return { applique };
   journaliser(get, set, applique, 'information', { actorId: hero.id });

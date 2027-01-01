@@ -37,6 +37,7 @@ import { perdreLaBase } from './perteDeBase';
 import { fateSaveOrDie } from './fortune';
 import { chuteSansCritique, deDePrivation, degatsDePrivation, penaliteDEchec } from './passifsDePrivation';
 import { dayIndex, MINUTES_PER_DAY } from './clock';
+import { vivreDuFourrage } from './travelStages';
 import { ligneDeRegle } from './reglesChiffrees';
 import { momentDeLaRecuperation } from './regimeDesBlessures';
 import type { Id } from '../data/schemas/grammaire/ref';
@@ -131,7 +132,7 @@ export function donnerLesRations(membres: readonly Combatant[], n: number, idNeu
   const recues = new Map<Combatant, ItemInstance[]>();
   for (let i = 0; i < n && membres.length; i++) {
     const h = membres.reduce((moins, m) => (rationCount(m, cat) < rationCount(moins, cat) ? m : moins));
-    const ration = itemFromGive({ trappingId: 'ration' }, idNeuf, undefined, undefined, contexteDeNaissanceDObjet(h, cat), cat);
+    const ration = itemFromGive({ trappingId: vivreDuFourrage(cat) }, idNeuf, undefined, undefined, contexteDeNaissanceDObjet(h, cat), cat);
     ration.sauvage = true;
     recevoirLObjet(h, ration, cat);
     recues.set(h, [...(recues.get(h) ?? []), ration]);

@@ -6,7 +6,6 @@
  * `fabriquesDuNoyau.ts`.
  */
 import { catalogueDu } from '../engine/catalogueDu';
-import { refusDeDecisionDeGroupe } from './netOwnership';
 import { garanti } from '../lib/garanti';
 import type { ActionsDuNoyau } from './actionsDuNoyau';
 import type { Jeu } from './etat';
@@ -20,7 +19,7 @@ import {
 } from './modalArbiter';
 import { refuserGesteDuSiege } from './refusVisible';
 import type { FermetureDuJet, RaisonDuRefus } from '../engine/journal';
-import { fermetureDuQuorum, jouerOuMarquer } from './sortieDeFenetre';
+import { fermetureDuQuorum, jouerOuMarquer, refusDuGeste } from './sortieDeFenetre';
 import { acteDeLInfirmerie } from './acteDeSoin';
 import { noteDAubergeCouverte } from './restFlow';
 import { semaineAReprendre } from './choixDeFenetre';
@@ -77,11 +76,7 @@ export function refusDeLaValidation(s: JeuAValider, fenetre: unknown): RaisonDuR
 /** Ce qui refuse la validation de `fenetre` maintenant (`refusDeLaValidation`) ; `null` : elle se joue. */
 export function refusDeLaValidationNommee(s: JeuAValider, fenetre: FenetreAValider): RaisonDuRefus | null {
   const validation = garanti(validationDeLaFenetre(fenetre), fenetre, 'validation déclarée');
-  if (!validation.ouverte(s)) return { motif: 'fenetreFermee' };
-  const duMonde = validation.qui === 'monde' ? refusDeDecisionDeGroupe(s) : null;
-  if (duMonde) return duMonde;
-  const fermee = fermetureDeLaValidation(s, fenetre);
-  return fermee && { motif: 'jetFerme', fermeture: fermee };
+  return refusDuGeste(s, validation, () => fermetureDeLaValidation(s, fenetre));
 }
 
 /** Le verbe de validation du noyau sur `get`/`set` : il refuse, et le dit, la validation que `refusDeLaValidation`

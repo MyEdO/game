@@ -5,6 +5,10 @@
     "label": "Feu",
     "foundry": "fire",
     "couleur": "#ff5a2a",
+    "signe": {
+      "icone": "feu/flamme",
+      "teinte": "#e8693a"
+    },
     "rendu": {
       "id": "sort-de-feu"
     },
@@ -192,6 +196,10 @@
     "label": "Lumière",
     "foundry": "light",
     "couleur": "#fff6d0",
+    "signe": {
+      "icone": "voie/lumiere",
+      "teinte": "#fff3c4"
+    },
     "rendu": {
       "id": "sort-de-lumiere"
     },
@@ -488,6 +496,10 @@
     "label": "Mort",
     "foundry": "death",
     "couleur": "#a77bd6",
+    "signe": {
+      "icone": "journal/mort",
+      "teinte": "#a67fd6"
+    },
     "rendu": {
       "id": "sort-de-mort"
     },
@@ -793,6 +805,10 @@
     "label": "Vie",
     "foundry": "life",
     "couleur": "#5fd35f",
+    "signe": {
+      "icone": "voie/vie",
+      "teinte": "#6cc487"
+    },
     "rendu": {
       "id": "sort-de-vie"
     },
@@ -1473,6 +1489,10 @@
     "label": "Métal",
     "foundry": "metal",
     "couleur": "#ffd23f",
+    "signe": {
+      "icone": "voie/metal",
+      "teinte": "#ecc64e"
+    },
     "rendu": {
       "id": "sort-de-metal"
     },
@@ -1830,6 +1850,10 @@
     "label": "Bête",
     "foundry": "beasts",
     "couleur": "#b5651d",
+    "signe": {
+      "icone": "voie/bete",
+      "teinte": "#d0903e"
+    },
     "rendu": {
       "id": "sort-de-la-bete"
     },

@@ -20,6 +20,7 @@ import { document } from '../../grammaire/document';
 import { GLYPHES_RESERVES, glyphesReservesEnClair } from '../../grammaire/carte-ascii';
 import { couleurHexSchema } from '../../grammaire/valeurs/apparence';
 import { detailRecipeSchema } from '../../grammaire/valeurs/variantes';
+import { deckCoverSchema } from '../../grammaire/valeurs/combat';
 import { enumNomme } from '../../grammaire/valeurs/enums';
 import { tuileDeMotifSchema } from '../../grammaire/valeurs/plages';
 import { ref, refs } from '../../grammaire/ref';
@@ -53,6 +54,8 @@ const doc = document(
     milieux: refs('milieu', { min: 1 }).optional(),
     priority: z.number().int().min(0),
     opaque: z.literal(true).optional(),
+    /** LDB 14 l.72 */
+    cover: deckCoverSchema.optional(),
     solide: z.literal(true).optional(),
     eau: z.literal(true).optional(),
     built: z.literal(true).optional(),
@@ -75,6 +78,8 @@ const doc = document(
       message: 'une rampe porte au moins DEUX arrêts (un seul est un aplat — c’est `swatch`)',
     }),
     detail: detailRecipeSchema.optional(),
+    /** MyEdO/game#7949 */
+    nature: enumNomme({ pre: 'Pré', chemin: 'Chemin', nappe: 'Nappe d’eau', terre: 'Terre battue', boue: 'Boue' }).optional(),
     overlayProps: refs('prop', { min: 1 }).optional(),
     solidHeightM: z.number().positive().optional(),
     matiere: ref('material', undefined, 'relief').optional(),
@@ -98,6 +103,7 @@ const doc = document(
       hint: 'Un terrain de priorité plus haute déborde sur ses voisins de priorité plus basse',
     },
     opaque: { label: 'Bloque la vue', hint: 'Coupe la Ligne de Vue (couvert total, brouillard de vision)' },
+    cover: { label: 'Couvert', hint: 'Degré de couvert qu’une case traversée par le tir donne à sa cible' },
     solide: { label: 'Plein de matière', hint: 'Roche, mur ou futaie : seul le traverse, sans s’y arrêter, qui passe les obstacles solides' },
     eau: { label: 'Eau où l’on nage', hint: 'Une rivière, une mer, une mare : qui s’y trouve sans pont sous lui y nage' },
     built: {
@@ -126,6 +132,7 @@ const doc = document(
       hint: 'Rampe peinte par le rendu affine : offset en pourcentage → couleur `#rrggbb`',
     },
     detail: { label: 'Recette de détail' },
+    nature: { label: 'Nature en trois dimensions', hint: 'Ce que son sol fait pousser et peindre dans une ville en 3D' },
     overlayProps: {
       label: 'Décors posés sur les tuiles',
       hint: 'Décors volumiques dont chaque case du terrain reçoit un seul, avec son orientation, choisis par la position de la case (ex. les essences du sous-bois) — présentation seule',

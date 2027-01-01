@@ -1,4 +1,5 @@
-import { libelleOuAbsence, rangeesNommees } from '../data';
+import { libelleOuAbsence } from '../data';
+import { rangeeDUneTable } from '../data/schemas/catalogue/effectTables';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { talentDeDestinee } from '../engine/acquisitionTalents';
 import { catalogueDu } from '../engine/catalogueDu';
@@ -123,10 +124,10 @@ const suitesDeLaConcordance = (d: DossierDeDestinee): string => [
   d.px === undefined ? t('instructionDestinee.destinDuSuivant') : t('instructionDestinee.pxDuSuivant', { px: d.px }),
 ].join(' ');
 
-export function ouvrirLesInstructionsDeDestinee(s: Jeu, set: Set, dossiers: Record<string, DossierDeDestinee>): void {
+export function ouvrirLesInstructionsDeDestinee(s: Jeu & Partial<CatalogueDeLaPartie>, set: Set, dossiers: Record<string, DossierDeDestinee>): void {
   for (const [defuntId, d] of Object.entries(dossiers)) {
     const prophetie = d.prophetie;
-    const rangee = prophetie.nature === 'table' ? rangeesNommees().find((r) => r.rangee.id === prophetie.rangee)?.rangee : undefined;
+    const rangee = prophetie.nature === 'table' ? rangeeDUneTable(prophetie.rangee, catalogueDu(s)) : undefined;
     const prediction = prophetie.nature === 'convenue'
       ? prophetie.texte
       : recitDeLaRangee(s, prophetie.rangee) ?? rangee?.desc ?? libelleOuAbsence(rangee && { label: rangee.label ?? rangee.id }, 'rangee', prophetie.rangee);

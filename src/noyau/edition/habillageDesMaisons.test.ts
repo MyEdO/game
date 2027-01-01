@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import { cat, maison, type Maison, rectangle, rep } from '../../bati.testkit';
 import type { DecorPose } from '../../data/schemas/grammaire/entiteDeScene';
 import type { Emprise } from '../monde/scene';
-import { METIERS } from '../monde/batiment/metiers';
 import { habillerLesMaisons, metierDuNom, refaireLeDevant } from './habillageDesMaisons';
 import { contourDuMeuble } from './meublesDuTrace';
 import { seGenent } from '../monde/batiment/mobilier';
@@ -22,14 +21,10 @@ const neufs = (e: Emprise) => (e.ajouts ?? []).slice(1), metier = (e: Emprise) =
 
 describe('metierDuNom', () => {
   it('lit le métier que dit le nom, au masculin comme au féminin, et un logis sinon', () => {
-    expect(['Atelier de la vitrière', 'Forgeron Holz', 'Maison du fond de la cour', 'Logis d’un élégant', undefined].map((n) => metierDuNom(n))).toEqual(['vitrier', 'forgeron', 'logis', 'logis', 'logis']);
+    expect(['Atelier de la vitrière', 'Forgeron Holz', 'Maison du fond de la cour', 'Logis d’un élégant', undefined].map((n) => metierDuNom(n, cat))).toEqual(['vitrier', 'forgeron', 'logis', 'logis', 'logis']);
   });
   it('lit les maisons publiques, avant le mot que leur nom porte en plus', () => {
-    expect(['Musée d’armes', 'Bains publics', 'Tribunal des tanneurs', 'Chenil du guet', 'Hospice des bateliers', 'Vieux Grenier à Grains'].map((n) => metierDuNom(n))).toEqual(['musee', 'bains', 'tribunal', 'chenil', 'dispensaire', 'grenier']);
-  });
-  it('ne nomme que des décors du catalogue', () => {
-    const connus = new Set(cat['props.json'].map(({ id }) => id as string));
-    expect(Object.values(METIERS).flatMap(({ devant, dedans }) => [...devant, ...dedans ?? []]).filter((id) => !connus.has(id))).toEqual([]);
+    expect(['Musée d’armes', 'Bains publics', 'Tribunal des tanneurs', 'Chenil du guet', 'Hospice des bateliers', 'Vieux Grenier à Grains'].map((n) => metierDuNom(n, cat))).toEqual(['musee', 'bains', 'tribunal', 'chenil', 'dispensaire', 'grenier']);
   });
 });
 

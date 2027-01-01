@@ -539,6 +539,11 @@
     "sinon": {
       "id": "ne-rien-changer"
     },
+    "figurants": [
+      "garde",
+      "garde",
+      "garde"
+    ],
     "maison": "Un élu la propose ; les thèmes, les parts et le délai sont des valeurs maison révisables.",
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
@@ -641,6 +646,10 @@
     "sinon": {
       "id": "ne-rien-changer"
     },
+    "figurants": [
+      "artisan",
+      "villageois"
+    ],
     "maison": "Le livre confie les rues et les égouts à une administration qui emploie des ouvriers, sans les chiffrer ; un élu la propose ; les thèmes, l’humeur et le délai sont des valeurs maison révisables.",
     "source": {
       "book": "middenheim",
@@ -707,6 +716,11 @@
     "sinon": {
       "id": "ne-rien-batir"
     },
+    "figurants": [
+      "artisan",
+      "villageois",
+      "artisan"
+    ],
     "maison": "Un élu la propose ; les thèmes et le délai sont des valeurs maison révisables. Chaque décision bâtit ce qui sert le mieux son thème, au prix de cette construction.",
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",

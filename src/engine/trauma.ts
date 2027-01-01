@@ -1276,13 +1276,13 @@ function collecterLesPassifs(c: Combatant, cat: Catalogue, domaine: string | und
   }
   const faim = { kind: 'faim' as const, src: refDeRegle('faim-et-soif') };
   if (c.hunger && penaliteDEchec('faim-et-soif', cat) === 'caracteristiques' && modSurvives(c, 'faim', cat)) {
-    for (const key of CHAR_KEYS) for (const mod of hungerCharPenalties(c, key)) out.push({ op: { op: 'charMod', characteristic: key, mod }, ...faim });
+    for (const key of CHAR_KEYS) for (const mod of hungerCharPenalties(c, key, cat)) out.push({ op: { op: 'charMod', characteristic: key, mod }, ...faim });
   }
   if (c.thirst && penaliteDEchec('faim-et-soif', cat) === 'caracteristiques' && modSurvives(c, 'faim', cat)) { // LDB 18 l.338.
-    for (const key of CHAR_KEYS) for (const mod of thirstCharPenalties(c, key)) out.push({ op: { op: 'charMod', characteristic: key, mod }, ...faim });
+    for (const key of CHAR_KEYS) for (const mod of thirstCharPenalties(c, key, cat)) out.push({ op: { op: 'charMod', characteristic: key, mod }, ...faim });
   }
   // LDB 09 l.473, l.485
-  for (const key of CHAR_KEYS) for (const mod of drunkCharPenalties(c, key)) out.push({ op: { op: 'charMod', characteristic: key, mod }, kind: 'ivresse', label: tr('tra.kindIvresse'), src: SOURCE_DE_L_IVRESSE });
+  for (const key of CHAR_KEYS) for (const mod of drunkCharPenalties(c, key, cat)) out.push({ op: { op: 'charMod', characteristic: key, mod }, kind: 'ivresse', label: tr('tra.kindIvresse'), src: SOURCE_DE_L_IVRESSE });
   // États (LDB 16) : leur `passive: OpPassive[]` (pénalité de Test → `testMod`, bonus à l'attaquant →
   // `incomingAttackMod`, échelle de Mouvement…) émis kind `etat` (pool NON-CUMUL, le pire seul, LDB 16 l.13).
   // La magnitude d'un `testMod` est multipliée par les pions quand l'entrée porte `perStack` (LDB 16 l.11) ;

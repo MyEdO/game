@@ -1080,9 +1080,9 @@ export const OUVERTS_DU_CHOIX = {
       return affiche && !affiche.posee ? affiche.offres.map((g) => ouverte(g, formatMoney(fromBrass(g)))) : [];
     }, (s, _pid, cat) => afficheDuDepart({ ...s, catalogue: cat })?.gages ?? null),
     epingler: reglage('preparatifs', 'epingler', ouiNon((s) => s.preparation?.poste !== undefined), (s, _pid, cat) => afficheDuDepart({ ...s, catalogue: cat })?.posee ?? null),
-    epargne: (s): Reglage => ({
+    epargne: (s, _pid, cat): Reglage => ({
       geste: { verbe: VERBE_DE_CHOIX, fenetre: 'preparatifs', axe: 'epargne' },
-      libelle: libelleDuChoix('preparatifs', 'epargne'), courant: epargneDuGroupe(s), valeurs: null, bornes: bornesDeLEpargne(s), note: null,
+      libelle: libelleDuChoix('preparatifs', 'epargne'), courant: epargneDuGroupe({ ...s, catalogue: cat }), valeurs: null, bornes: bornesDeLEpargne(s), note: null,
     }),
   },
   ecranDuLieu: {

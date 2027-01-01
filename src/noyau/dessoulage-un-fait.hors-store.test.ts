@@ -20,7 +20,7 @@ import { drunkCharPenalties } from '../engine/drunkenness';
 import { stacks } from '../engine/conditions';
 
 /** Le malus d'ivresse à l'Intelligence, 0 sans lui. */
-const malusDIntelligence = (c: Combatant): number => drunkCharPenalties(c, 'intelligence')[0] ?? 0;
+const malusDIntelligence = (c: Combatant): number => drunkCharPenalties(c, 'intelligence', catalogue)[0] ?? 0;
 
 const source = { book: 'livre-de-base', page: 1 };
 const catalogue = catalogueDeTest({
@@ -39,7 +39,9 @@ const catalogue = catalogueDeTest({
   'skills.json': [{ type: 'skills', id: 'resistance-a-l-alcool', label: 'Résistance à l’alcool (fixture)', characteristic: 'endurance', acces: 'base', source }],
   'stakes.json': [{ id: 'dessoulage', type: 'stakes', cascade: 'nuit', label: 'Enjeu dessoulage', template: 'Enjeu de fixture.', form: 'descripteur', source }],
   'drunkenness.json': {
-    id: 'ivresse', type: 'drunkenness', label: 'Ivresse du témoin', die: { n: 1, sides: 10 }, source, gueuleDeBois: { kind: 'effet', effet: { type: 'ops', ops: [{ op: 'condition', id: { id: 'extenue' }, value: 1 }] } },
+    id: 'ivresse', type: 'drunkenness', label: 'Ivresse du témoin', die: { n: 1, sides: 10 }, source,
+    caracteristiques: ['capacite-de-combat', 'capacite-de-tir', 'agilite', 'dexterite', 'intelligence'], malusParEchec: -10, echecsComptes: 3,
+    gueuleDeBois: { kind: 'effet', effet: { type: 'ops', ops: [{ op: 'condition', id: { id: 'extenue' }, value: 1 }] } },
     entries: [{ id: 'hardiesse', label: 'Hardiesse', issue: 'bravoure', min: 1, max: 10 }],
   },
   'etats.json': [{ type: 'etats', id: 'extenue', label: 'Exténué (fixture)', marqueCouleur: '#ffffff', source }],

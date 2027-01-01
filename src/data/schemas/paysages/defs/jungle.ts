@@ -1,5 +1,6 @@
 import type { FamilleDeCouches } from '../types';
-import { alea, crete, feuille, fromager, massif, n, nappe, palme, palmier, rangee } from '../formes';
+import { crete, feuille, fromager, massif, n, nappe, palme, palmier, rangee } from '../formes';
+import { seedStream } from '../../../../lib/hash';
 import { lueur } from '../lueur';
 
 /** L'ordonnée où pose le campement. */
@@ -9,7 +10,7 @@ const SOL = 610;
  *  tendue et les dormeurs, puis les feuilles et les lianes du premier plan. */
 function clairiere(): string {
   const id = 'halte-jungle';
-  const r = alea(83);
+  const r = seedStream(83);
   const [loin, mi, pres] = [crete(71, 470, 70, 260), crete(72, 540, 50, 220), crete(73, 590, 26, 300)];
   const brume = (y: number, h: number, o: number) => `<rect x="-20" y="${y}" width="1640" height="${h}" fill="var(--brume-nuit)" opacity="${o}" filter="url(#${id}-flou)"/>`;
   const lucioles = Array.from({ length: 46 }, () => `<circle cx="${n(r() * 1600)}" cy="${n(440 + r() * 260)}" r="${n(1 + r() * 1.6)}" fill="var(--gold2)" opacity="${n(0.25 + r() * 0.6)}"/>`).join('');

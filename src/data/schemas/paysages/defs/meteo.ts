@@ -1,9 +1,10 @@
 import type { FamilleDeCouches } from '../types';
-import { alea, n } from '../formes';
+import { n } from '../formes';
+import { seedStream } from '../../../../lib/hash';
 
 /** `nombre` traits de pluie penchés du même sens, semés sur tout le cadre, de `longueur` et d'opacité `opacite` variables. */
 function pluie(nombre: number, graine: number, longueur: number, opacite: number): string {
-  const r = alea(graine);
+  const r = seedStream(graine);
   return `<g stroke="var(--lune)" stroke-linecap="round">${Array.from({ length: nombre }, () => {
     const [x, y, l] = [r() * 1700 - 50, r() * 900 - 20, longueur * (0.6 + r() * 0.8)];
     return `<path d="M${n(x)} ${n(y)}l${n(-l * 0.24)} ${n(l)}" stroke-width="${n(0.6 + r() * 0.8)}" opacity="${n(opacite * (0.3 + r() * 0.7))}"/>`;
@@ -12,7 +13,7 @@ function pluie(nombre: number, graine: number, longueur: number, opacite: number
 
 /** `nombre` flocons de taille variable, semés sur tout le cadre. */
 function neige(nombre: number, graine: number, opacite: number): string {
-  const r = alea(graine);
+  const r = seedStream(graine);
   return Array.from({ length: nombre }, () => `<circle cx="${n(r() * 1600)}" cy="${n(r() * 900)}" r="${n(1 + r() * r() * 4)}" fill="var(--parchment)" opacity="${n(opacite * (0.4 + r() * 0.6))}"/>`).join('');
 }
 
