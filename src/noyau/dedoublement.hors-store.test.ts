@@ -34,9 +34,9 @@ function frapper(blessures: number, critique: boolean): void {
 
 describe('Dédoublement (EDO 82 l.67)', () => {
   beforeEach(() => {
-    banc = ouvrirLeBanc({ catalogue: catalogueAvec({}, { regles: { ...SANS_DEROUTE, 'combat-mort-subite': 'off' } }), cadence: 'manuel', desFixes: true });
+    banc = ouvrirLeBanc({ catalogue: catalogueAvec({}, { regles: SANS_DEROUTE }), cadence: 'manuel', desFixes: true });
     const heros = combattantDeTest({ id: 'heros', label: 'heros', camp: 'groupe', pos: { x: 5, y: 5 }, fate: 0, wounds: blessuresDeBase(20) });
-    poser(banc, [heros, { ...spawnEnemy({ ref: 'horreur-rose' }, 'rose', { x: 6, y: 5 }, sourceDeLaGraine), id: 'rose' }], 'heros');
+    poser(banc, [heros, { ...spawnEnemy({ ref: 'horreur-rose' }, 'rose', { x: 6, y: 5 }, sourceDeLaGraine), id: 'rose', important: true }], 'heros');
   });
 
   it.each<[string, number, boolean, boolean]>([
