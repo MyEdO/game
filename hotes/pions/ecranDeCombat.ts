@@ -98,17 +98,17 @@ import {
   flecherLesButs,
   pionActif,
   placerLeChamp,
+  figureDe,
+  impactAuPlateau,
 } from './cadreDuCombat';
 import {
   annoncerLesCoupsSurUnAllie,
-  figureDe,
   finesseDesMarques,
   finesseDuCalque,
   jouerLesEffets,
   poserLePas,
   JOUES,
   PREND_SON_TOUR_MS,
-  impactAuPlateau,
   plusTard,
 } from './animationDuCoup';
 import { appelDeScene, gesteDuBoutonDeScene, jaugeDeScene, outilDeScene } from '../kit/piecesDeScene';

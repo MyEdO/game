@@ -41,14 +41,16 @@ export interface LecteurDeSons {
 /** Un son qui joue. */
 interface Voix { couper(): void; regler(volume: number): void }
 
-let contexte: AudioContext | null | undefined;
-/** Le contexte audio de la page, que chaque geste du joueur réveille : un navigateur de téléphone n'ouvre le son que là, et
+const contextes = new WeakMap<typeof AudioContext, AudioContext>();
+/** Le contexte audio de la page, un seul par constructeur, que chaque geste du joueur réveille : un navigateur de téléphone n'ouvre le son que là, et
  *  refuse ensuite un élément `Audio` joué hors d'un geste. `null` dans un hôte qui n'en a pas. */
 function contexteAudio(): AudioContext | null {
-  if (contexte !== undefined) return contexte;
   const Contexte = globalThis.AudioContext;
-  if (typeof Contexte !== 'function') return (contexte = null);
-  const neuf = (contexte = new Contexte());
+  if (typeof Contexte !== 'function') return null;
+  const ouvert = contextes.get(Contexte);
+  if (ouvert) return ouvert;
+  const neuf = new Contexte();
+  contextes.set(Contexte, neuf);
   /** Safari : le son d'un jeu joue comme celui d'une vidéo, même quand la sonnerie est coupée. */
   const session = (navigator as { audioSession?: { type: string } }).audioSession;
   if (session) session.type = 'playback';

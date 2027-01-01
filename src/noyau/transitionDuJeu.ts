@@ -325,6 +325,9 @@ function passifsProjetesSuivis(prev: EtatObserve & Partial<CatalogueDeLaPartie>,
     relireLaFiche(c);
     return ecrite;
   };
+  // Qui n'est pas de la bataille ne reçoit rien d'elle, tant que le groupe entier y est.
+  const memeFile = !battle || (enCombat && !!prev.battle && !apresLeReport(prev) && !s.massBattle && s.party.every((h) => enFile.has(h.id)) && prev.battle.combatants.every((c) => enFile.has(c.id)));
+  const suivisDuMonde = ENTREES_DES_PASSIFS.filter((k) => k !== 'party' && k !== 'compagnies' && !(battle && k === 'battle'));
   // Sans navire et à même aide des Entreprises, l'écriture d'un héros ou d'une compagnie ne touche que les passifs du groupe ou de ceux qu'elle remplace.
   const { battle: _file, ...ecriture } = combattantsReecrits({ ...s, battle: null }, (c, champ) => {
     if (CHAMPS_DES_PNJ.some((x) => x === champ) && !enFile.has(c.id)) return poser(c, voulusPour(c)) ? ECRIT_EN_PLACE : c;
@@ -340,7 +343,7 @@ function passifsProjetesSuivis(prev: EtatObserve & Partial<CatalogueDeLaPartie>,
       return voulusPour(c, auras, duPersonnel);
     });
     return poser(c, voulus) ? ECRIT_EN_PLACE : c;
-  }, !battle && !s.vessel && memeCatalogue && memeAide && memesEntrees(prev, s, ENTREES_DES_PASSIFS.filter((k) => k !== 'party' && k !== 'compagnies')) ? prev : undefined);
+  }, memeFile && !s.vessel && memeCatalogue && memeAide && memesEntrees(prev, s, suivisDuMonde) ? prev : undefined);
   return { ...ecriture, ...suivies, ...(change ? { battle: { ...battle!, ...suivies.battle } } : {}), ...(etats.length ? { pendingLogQueue: [...s.pendingLogQueue, ...etats] } : {}) };
 }
 

@@ -1,6 +1,6 @@
 /** Les mesures d'un pion posé au plateau, lues sur son élément. */
 import type { Coup, Pas } from '../../src/hote/combat';
-import { libelleDeLaSource } from '../../src/hote/desAuJournal';
+import { actionDeLEntite, libelleDeLaSource } from '../../src/hote/desAuJournal';
 import { redigerLEntree } from '../../src/hote/journal';
 import type { CombattantProjete } from '../../src/hote/formesDeLaProjection';
 import { courir, DU_GISANT, EN_FACE, estJoue, regardDe } from './figurants';
@@ -189,8 +189,10 @@ export function emporteContreLesSiens(de: string, vers: string, { plateau, marqu
 }
 /** De combien un mot passe au-dessus de la jauge de qui harangue : son arme levée se voit. */
 export const L_ARME_LEVEE = 34;
+/** L'action de qui change d'armes. */
+export const changeDArmes = (e: Effet): e is DuGeste => e.quoi === 'geste' && actionDeLEntite(e.entite)?.run === 'prendreLaPanoplie';
 /** Le mot d'un geste : l'arme qu'il sort, ou le nom de son entité. */
-export const motDuGeste = (e: DuGeste, pas: Pas): string => (e.entite.kind === 'action' && e.entite.id === 'panoplie' ? pas.plateau.find(({ id }) => id === e.de)?.portee?.portees.find(({ point }) => point === 'main')?.label : undefined) ?? libelleDeLaSource({ entite: e.entite });
+export const motDuGeste = (e: DuGeste, pas: Pas): string => (changeDArmes(e) ? pas.plateau.find(({ id }) => id === e.de)?.portee?.portees.find(({ point }) => point === 'main')?.label : undefined) ?? libelleDeLaSource({ entite: e.entite });
 /** Le moins qu'on fasse de chemin sur ses jambes pour céder sa place : deux pas qui se voient. */
 const DEUX_PAS_M = 2.6;
 /** Le pas de qui fait de la place à un autre. */

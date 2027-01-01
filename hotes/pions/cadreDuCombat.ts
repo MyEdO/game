@@ -39,11 +39,11 @@ import {
 import { taire } from './gestesDesPions';
 import {
   figuresDuCalque,
+  impactDe,
   piedDe,
   deSesPiedsASaRage,
   adversairesDe,
 } from './mesuresDesPions';
-import { tues, figureDe, impactAuPlateau } from './animationDuCoup';
 
 /** Un coup joué dans la partie, mené reprise par reprise de l'horloge. */
 export type CoupEnTrain = Generator<void, CoupJoue>;
@@ -103,6 +103,15 @@ export const $ = <T extends HTMLElement>(sel: string): T => {
   if (zone) zones.set(sel, zone);
   return zone as T;
 };
+
+/** La figurine de l'id au plateau ouvert. */
+export const figureDe = (id: string) => figuresDuCalque($('.pions')).get(id) ?? null;
+
+/** Où porte l'effet `e` au plateau ouvert (`impactDe`). */
+export const impactAuPlateau = (e: Effet, tous?: readonly string[]) => impactDe(e, figureDe, plateau!.centre, tous);
+
+/** Quand le coup de chaque pion, son échec, ou la vue qui s'en va, fait taire sa vignette. */
+export const tues = new WeakMap<HTMLElement, number>();
 
 /** L'échelle du plateau de l'écran de combat (`cadrerLePlateau`). */
 export function mettreALEchelle() {

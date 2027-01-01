@@ -132,8 +132,9 @@ export function pagesEnLigne({ demarrer, partie, deMarc, dAnna, reduire }: {
     const $ = (sel: string) => racine.querySelector<HTMLElement>(`.joueur-de-campagne:not([hidden]) ${sel}`);
     const tous = (sel: string) => [...racine.querySelectorAll<HTMLElement>(`.joueur-de-campagne:not([hidden]) ${sel}`)];
     const clic = async (sel: string) => {
-      expect($(sel), `${nom} : ${sel}\n${tous('button').map((b) => `[${b.textContent}${(b as HTMLButtonElement).disabled ? ' fermé' : ''} ${b.dataset.jeu ?? b.dataset.a ?? ''}]`)}`).not.toBeNull();
-      $(sel)!.click();
+      const el = $(sel);
+      if (!el) expect.unreachable(`${nom} : ${sel}\n${tous('button').map((b) => `[${b.textContent}${(b as HTMLButtonElement).disabled ? ' fermé' : ''} ${b.dataset.jeu ?? b.dataset.a ?? ''}]`)}`);
+      el.click();
       await livrer();
     };
     /** Les gestes de la table, et ceux de son avis sur l'écran de combat. */

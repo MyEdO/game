@@ -66,7 +66,6 @@ describe('le lecteur de sons du kit (#5792)', () => {
   it('joue un effet par Web Audio quand la page en a un, sans élément `Audio` : lu une fois, réveillé par un geste, coupé au son près', async () => {
     const sources: { buffer: unknown; loop: boolean; joue: boolean }[] = [], gains: { gain: { value: number }; connect: () => void }[] = [], lus: string[] = [];
     let reveils = 0;
-    vi.resetModules();
     vi.stubGlobal('AudioContext', class {
       state = 'suspended';
       destination = {};
@@ -77,12 +76,14 @@ describe('le lecteur de sons du kit (#5792)', () => {
     });
     vi.stubGlobal('fetch', (chemin: string) => { lus.push(chemin); return Promise.resolve({ arrayBuffer: () => Promise.resolve(chemin) }); });
     const audio = enregistrer();
-    onTestFinished(() => { vi.unstubAllGlobals(); vi.resetModules(); });
-    const neuf = (await import('./sons')).lecteurDeSons((son) => son.volume);
-    neuf.jouer(pas);
-    const arreter = neuf.boucler(pas);
+    onTestFinished(() => { vi.unstubAllGlobals(); });
+    // Des variantes propres à ce test, que nul autre n'a lues.
+    const son = { ...pas, fichiers: ['memoire-5792-a.ogg', 'memoire-5792-b.ogg'] };
+    const neuf = lecteurDeSons((s) => s.volume);
+    neuf.jouer(son);
+    const arreter = neuf.boucler(son);
     await vi.waitFor(() => expect(sources.map((q) => q.joue)).toEqual([true, true]));
-    expect(lus).toEqual(pas.fichiers.slice(0, 2).map((f) => DOSSIER_DES_SONS + f));
+    expect(lus).toEqual(son.fichiers.map((f) => DOSSIER_DES_SONS + f));
     expect([audio.lus.length, sources.map((q) => q.loop), gains.map((g) => g.gain.value)]).toEqual([0, [false, true], [0.6, 0.6]]);
     document.dispatchEvent(new MouseEvent('click'));
     expect(reveils).toBe(1);
