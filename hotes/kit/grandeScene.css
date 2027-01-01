@@ -246,6 +246,7 @@
 :is(.gs-compagnon, .gs-troupe)[aria-pressed="true"] > b { color: var(--gs-or-vif); }
 :is(.gs-compagnon, .gs-troupe)[aria-pressed="true"] > :first-child { background: radial-gradient(closest-side, color-mix(in srgb, var(--gs-or-vif) 62%, transparent), color-mix(in srgb, var(--gs-or-vif) 20%, transparent) 62%, transparent) 50% calc(100% + 16 * var(--u)) / min(100%, calc(270 * var(--u))) calc(78 * var(--u)) no-repeat; }
 .gs-compagnon > b { font: 500 clamp(12px, calc(100cqw / var(--lettres) * 2.3), calc(28 * var(--u)))/1.15 "Grenze Gotisch", serif; white-space: nowrap; }
+.gs-fondation .gs-compagnon > b { white-space: normal; text-wrap: balance; }
 .gs-compagnon > b > .gs-px { display: block; }
 .gs-compagnon > span:not(.gs-pied, .gs-vie, .gs-mesure) { margin-top: calc(2 * var(--u)); font: max(14px, calc(18 * var(--u)))/1.2 "Alegreya Sans", sans-serif; color: var(--gs-os-2); }
 .gs-compagnon > .gs-vie { flex: none; margin-top: calc(8 * var(--u)); }
@@ -575,6 +576,7 @@
   .gs-compagnie.gs-fondation { grid-template-rows: auto minmax(0, .62fr) minmax(0, 1fr); }
   .gs-chrome.gs-fondation .gs-corps > .gs-ligne { min-height: 0; padding-block: 2px; }
   .gs-compagnie.gs-fondation > .gs-rang { grid-auto-rows: minmax(calc(250 * var(--u)), 1fr); }
+  .gs-chrome.gs-fondation > header:not(:has(.gs-outil:nth-child(3))) > .gs-devise { max-width: none; white-space: normal; }
   /* debout dessus, ses insignes et sa vie se lisent déjà */
   .gs-semaine .gs-compagnon > span:not(.gs-pied, .gs-vie, .gs-mesure), .gs-semaine .gs-panneau:has(.gs-occupations) > .gs-corps > :is(.gs-scores, .gs-mesure) { display: none; }
   .gs-bande-en-semaine > .gs-rang { grid-auto-rows: calc(400 * var(--u)); margin-top: 0; padding-top: calc(10 * var(--u)); overflow: visible; }
