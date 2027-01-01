@@ -114,7 +114,7 @@ import {
 } from './critiquesDuCoup';
 import { reprendreLeCoup, jouerLesTirsDeBordee, resolveDeviation } from './suiteDuCoup';
 import { guiderLImpact, porterLImpact } from './impacts';
-import { denouerLeContrecoup, jouerLaColereDuTest } from './contrecoupDuSort';
+import { denouerLeContrecoup, jouerLaColereDuTest, jouerLeDeAuLieu } from './contrecoupDuSort';
 import {
   VISEE_KIND,
   RECHARGE_KIND,
@@ -205,12 +205,13 @@ import {
 import { conclureLInscription } from './lancer';
 import type { CibleDeLaSerie } from './attaque';
 import { reglerLIncantation } from '../etapeDIncantation';
+import { poserLesDesDuTest } from './jetDIncantation';
 import { appliquerLeDeDeLaCasse, appliquerLIncidentEvite, appliquerLePiegeALame } from './etapesDeLaCasse';
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
 export const GENRES_D_ETAPE = [
   'incantation',
-  'mouvementDeFuite', 'sauvegarde', 'absorption', 'amortiDuCoup', 'cibleDuRenvoi', 'casseDArme', 'jetDeMaladresse', 'toucheDeMaladresse', INCIDENT_EVITE_KIND, 'deDuSort', 'sortAuHasard', CIBLE_DU_SORT_DETOURNE_KIND, 'epreuveDOption', 'deviation', 'tableDIncantationImparfaite', 'ventsDuLancement', 'maladieDeFinDeCombat',
+  'mouvementDeFuite', 'sauvegarde', 'absorption', 'amortiDuCoup', 'cibleDuRenvoi', 'casseDArme', 'jetDeMaladresse', 'toucheDeMaladresse', INCIDENT_EVITE_KIND, 'deDuSort', 'desDuTest', 'sortAuHasard', CIBLE_DU_SORT_DETOURNE_KIND, 'epreuveDOption', 'deviation', 'tableDIncantationImparfaite', 'ventsDuLancement', 'maladieDeFinDeCombat',
   'issueDuPiegeALame', 'piegeALame', 'psychologieDeCombat', 'nombreDAttaquesSubies', 'dispersionDe',
   'nombreDeLaVolee', 'tirsDuChargeur', 'cibleDeLaVolee', 'recuperationDeMunition', 'jetDeSecondeFrappe', 'deDePiece', 'critiqueDeStructure', 'debrisDeStructure',
   'localisationDuCoup', 'localisationDuCritiqueSansTouche', 'souffleDeSort', 'localisationDeCritique', 'imparfaiteAIgnorer', 'imparfaiteARelancer', 'maladresseAAnnuler', 'dissipationAImposer', 'reductionDImparfaite', 'saisieEnLAir', 'arriveeDuDecor', 'ecartDeLEsquive', VISEE_KIND, RECHARGE_KIND, DISSIPATION_KIND, FRENESIE_KIND, CHANSON_KIND, FOCALISATION_KIND, PERTE_DE_FOCALISATION_KIND, APPROCHE_KIND, COURSE_KIND, 'liberation', 'distraire', 'intimider', 'desarmer', 'issueDuDesarmer', 'directionDuDesarmer', 'guidageDeLImpact', 'pointDImpact', 'battement', 'protection', 'mainEnsanglantee', 'pointage', 'manoeuvre', 'auContact', 'issueDAuContact', 'suiteDeLaLangue', CORPS_A_FRAPPER_KIND, 'ouvertureDEmpoignade', 'empoignade', 'issueDEmpoignade', DECLARATION_DE_CONTRE_SORT_KIND, CONTRE_SORT_KIND, 'destinDeLaSurvivante',
@@ -309,6 +310,11 @@ export const TABLES = {
       const caster = garanti(porteurParId(get(), lancer.casterId), step.id, 'lanceur du Sort garanti');
       const target = garanti(porteurParId(get(), lancer.targetId), step.id, 'cible du Sort garanti');
       return { applique: lancerLeSortGaranti(get, set, caster, target, lancer.spellId, { ...lancer.des, [cle]: de }) };
+    },
+    // EDO 21 l.25
+    desDuTest: (get, set, step) => {
+      const de = step.de?.result?.total;
+      if (de !== undefined) poserLesDesDuTest(get, set, de);
     },
     [CIBLE_DU_SORT_DETOURNE_KIND]: (get, set, step) => { appliquerLaCibleDuSortDetourne(get, set, step); },
     // TT 11 l.70
@@ -1192,6 +1198,7 @@ export const TABLES = {
   lancerLeSort: (get, set, caster, target, spellId) => castSpell(get, set, caster, target, spellId, null),
   lancerLeSortGaranti,
   jouerLaColereDuTest,
+  jouerLeDeAuLieu,
   // Câble la conséquence POST-TOUCHE (entraînement de la Langue) dans le résolveur feuille (inversion de
   // dépendance : combatManeuvers reste sans import de combat/gratuites). Enregistré à l'import, comme les appliers.
   apresToucheDeManoeuvre: jouerLApresToucheDeManoeuvre,

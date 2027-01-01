@@ -6,6 +6,9 @@ import type { SuiteDeCorruption } from '../../engine/corruption';
 export type PendingDeuxJets =
   | { etape: import('../rollSeam').TableSpec; jets: import('../rollSeam').DeuxJets }
   | { etape: import('../rollSeam').DieStepSpec; jets: import('../rollSeam').DeuxDes };
+/** Charge SÉRIALISABLE d'une étape de dés d'une ligne de DR (`cascade.devancerDesDes`) : le Test jeté `etape`, sa ligne de
+ *  rang `ligne`, à sa rangée `rangee` d'une bande. EDO 21 l.25 */
+export interface PendingTestRetenu { etape: import('./cascade').CascadeStep; ligne: number; rangee?: string }
 /** La colonne du Tableau de Corruption de chaque nature de mutation qu'une source désigne. EDOC 095 l.13 */
 export type ColonnesDeMutation = NonNullable<NonNullable<import('../../data').CareerData['mutationALEntreeDeNiveau']>['colonnes']>;
 /** Contexte SÉRIALISABLE des tirages CHAÎNÉS d'une mutation de Corruption (#942 L5, LDB 19 l.73-83) :

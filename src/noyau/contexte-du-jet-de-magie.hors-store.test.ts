@@ -103,7 +103,7 @@ function apercuEtJet(w: Combatant, sort: { id: string }, p: Partial<IncantationE
   const h = g().battle!.combatants.find((c) => c.id === 'h')!;
   const pc: IncantationEnCours = { casterId: w.id, targetId: h.id, spellId: sort.id, missile: false, result: null, ...p };
   const spell = garanti(entreeDe('spells', sort.id, g().catalogue), sort.id, 'sort de fixture');
-  const apercu = (jete: boolean) => previewCast(g(), pc, w, h, spell, jete ? { success: true } : null, g().catalogue);
+  const apercu = (jete: boolean) => previewCast(g(), pc, w, h, spell, jete ? { success: true, roll: 1 } : null, g().catalogue);
   const avant = apercu(false), apres = apercu(true);
   banc.setState({ ...incantationPosee(pc) });
   jeterLIncantation(g());

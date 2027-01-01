@@ -35,7 +35,7 @@ import type { ButDeCampagne } from '../../../engine/journal';
  */
 export const CONDITION_KINDS_CARTE: ReadonlySet<Condition['kind']> = new Set<Condition['kind']>([
   'always', 'flag', 'etat', 'time', 'hasItem', 'money', 'partyDead',
-  'skill', 'talent', 'sorts', 'career', 'classeDeCarriere', 'species', 'race', 'motivation', 'status', 'effetDurable', 'casier', 'contact', 'expertConnu', 'soutien', 'penitenceAFaire',
+  'skill', 'talent', 'sorts', 'career', 'classeDeCarriere', 'species', 'race', 'sexe', 'motivation', 'status', 'effetDurable', 'casier', 'contact', 'expertConnu', 'soutien', 'penitenceAFaire',
   'tenant', 'dirigeant', 'presente', 'attitude', 'position', 'etablissements', 'croissance', 'ravitaillement', 'contenanceAFlot', 'bateau', 'interlude', 'mecene', 'blocus', 'ruineAnnoncee', 'terreTenue', 'jungle', 'presenceDuGuet', 'agglomeration', 'lotsIllicites', 'grief', 'factionDuGroupe', 'lieuxTenus', 'membresVivants', 'abattu', 'faveurDue', 'gereUneEntreprise', 'intrigue', 'jaugeDeCampagne', 'regle',
   'all', 'any', 'not',
 ]);

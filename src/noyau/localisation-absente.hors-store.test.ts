@@ -4,6 +4,7 @@
  * Avantage, effet à la touche ni Critique « malgré la défaite », et cette Localisation ne se choisit pas.
  * EERC 030 l.39 ; EDOC 084 l.51 ; LDB 18 l.53, l.55 ; CRB 038 l.51-53
  */
+import { encaisserLaToucheSansJet } from './combat/toucheSansJet';
 import { PASSE } from './laissezPasser.testkit';
 import { sourceDeLaGraine } from './rollSeam';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
@@ -285,6 +286,45 @@ describe('le mutant Sans tête au cœur 4e : le second tirage décide du coup (L
       return !!appliquer(d, res, second).apres.dead;
     });
     expect(morts).toEqual([false, true]);
+  });
+});
+
+describe.each(COEURS)('le squelette sans tête, %s (PDTC 78 l.222)', (coeur) => {
+  const SQUELETTE = { traits: [{ id: 'sans-tete' }] };
+  const aLaTete = (d: Duel, sl: number) => rederivePassiveAttack(d.H, d.v, d.epee, { roll: 50, target: 50 + sl * 10, success: true, sl, isDouble: false } as never, 'melee', { catalogue: d.cat, deFace: false });
+
+  it('à la tête, deux DR portent le coup au corps, un seul le fait rater', () => {
+    const [deux, un] = [2, 1].map((sl) => aLaTete(ouvrirSur(coeur, 'orc', SQUELETTE), sl));
+    expect(deux).toMatchObject({ hit: true, location: 'corps', issue: { genre: 'touche' } });
+    expect(un).toMatchObject({ hit: false, woundsLost: 0, issue: { genre: 'localisationAbsente', lieu: 'tete' } });
+  });
+
+  it('un Projectile magique suit la même règle, Critique tiré à la tête compris (LDB 46 l.30)', () => {
+    const d = ouvrirSur(coeur, 'orc', SQUELETTE);
+    expect(lancer(d, 50)).toMatchObject({ sonne: true });
+    expect(lignes()).not.toContain('absente');
+    const critique = lancer(ouvrirSur(coeur, 'orc', SQUELETTE), 5, 'tete');
+    expect(critique).toMatchObject({ sonne: true, critiques: 1 });
+    expect(critique.perdues).toBeGreaterThan(0);
+    expect(lignes()).not.toContain('absente');
+  });
+
+  it('la touche d’un Projectile reportée sur lui aussi (`encaisserLaToucheSansJet`)', () => {
+    const d = ouvrirSur(coeur, 'orc', SQUELETTE);
+    const mres = evaluateMissile(d.H, d.v, DARD, incantation(5, true), undefined, undefined, d.cat);
+    const touche = { casterId: d.H.id, de: d.H.id, targetId: d.v.id, spell: DARD, mres, margeSurLeNi: 0, zoneTalentMod: 0, critWound: true, critLocation: 'tete' as const, overcastDamageSteps: 0, overcastDurationSteps: 0, drDOption: 0 };
+    encaisserLaToucheSansJet(banc.getState, banc.setState, { mode: 'projectile', attackerId: d.H.id, targetId: d.v.id, touche }, undefined, d.v);
+    draineCascade(banc.getState);
+    expect(vivant(d.v.id).criticalWounds ?? 0).toBe(1);
+    expect(lignes()).not.toContain('absente');
+  });
+
+  it('le Critique tiré à la tête se joue au corps (LDB 18 l.53, l.55 ; CRB 038 l.51-53)', () => {
+    const d = ouvrirSur(coeur, 'orc', SQUELETTE);
+    const { perdues, critiques } = appliquer(d, frapper(d, 44), 'tete');
+    expect(perdues).toBeGreaterThan(0);
+    expect(critiques).toBe(1);
+    expect(lignes()).not.toContain('absente');
   });
 });
 

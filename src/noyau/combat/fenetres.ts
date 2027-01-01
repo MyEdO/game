@@ -79,7 +79,7 @@ import { capaciteDeCibles, candidatesDeLIncantation, spellSightOf } from './cibl
 import { effectiveSpellOf, epreuveDue, overcastReset } from './surincantation';
 import { domainesEnAttente, estCapDePoussee, formesEnAttente, optionsDeSurincantationEnAttente } from '../reglagesDIncantation';
 import { etapeDeGarde, gardesDe } from '../gardesDuTest';
-import { finirLIncantation, perdreDesBlessuresContreDR } from './jetDIncantation';
+import { desDuTestDus, finirLIncantation, perdreDesBlessuresContreDR } from './jetDIncantation';
 import { optionsPrises } from '../../engine/optionsDuLancement';
 import { abandonSequence, pasVersLAbandon } from '../sequenceCore';
 import { terminerLaCascade, validerLEtape } from './clotureDeLaCascade';
@@ -572,7 +572,8 @@ export function validationsDuCombat(get: Get, set: Set) {
   return { debutDuRound: () => lancerLeRound(get, set) } satisfies Partial<ValidationsDeFenetre>;
 }
 
-/** Valide l'incantation de l'étape courante. Ce qu'elle doit d'abord passe devant elle, son jet figé (`counterspellRouted`,
+/** Valide l'incantation de l'étape courante. Les dés que son jet fait lancer passent devant elle, son jet encore ouvert
+ *  (`desDuTestDus`, EDO 21 l.25). Ce qu'elle doit ensuite passe devant elle, son jet figé (`counterspellRouted`,
  *  `passerDevant`) : les gardes de son Test (VDM 75 l.211), le Contre-sort (LDB 46 l.159), puis le Test d'une option prise (HEPG 42 l.95, l.247), puis le dé d'un Sort qui
  *  aboutit (VDM 33 l.74 ; HEPG 42 l.163), puis chaque adversaire que ce Sort acquis fait réagir (VDM 96 l.101). La zone à poser attend ensuite la carte, et le Sort part. */
 function cloreLIncantation(get: Get, set: Set): void {
@@ -581,6 +582,11 @@ function cloreLIncantation(get: Get, set: Set): void {
   const lance = garanti(pc.result, pc.casterId, 'jet d’incantation');
   const lanceur = garanti(actorIn(get(), pc.casterId), pc.casterId, 'lanceur');
   const joue = garanti(effectiveSpellOf(pc, lanceur, cat), pc.spellId, 'sort');
+  const desDus = desDuTestDus(set, get(), pc, lanceur);
+  if (desDus) {
+    passerDevant(get, set, desDus);
+    return;
+  }
   const aboutit = castAfterCrit(lance, pc.critChoice);
   const enCours = () => garanti(etapeDIncantationCourante(get()), pc.spellId, 'étape de l’incantation');
   const gardes = gardesDe(get, enCours());

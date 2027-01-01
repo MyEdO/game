@@ -215,6 +215,7 @@ function testModRow(m: PhenomenonTestMod, cat: Catalogue): CodexRow {
     humanizeScopeDeMagie(m.scope, cat),
     m.windRestricted ? tr('codex.fiche.ventSDuSite') : undefined,
     m.surReussite ? tr('codex.fiche.siLeTestReussit') : undefined,
+    m.siLeDe ? tr('codex.fiche.siLeDeMontre', { chiffre: m.siLeDe.contient, de: formatDice(m.siLeDe.dr) }) : undefined,
   ].filter(Boolean).join(' · ');
   return { t: 'kv', k: tests, v };
 }

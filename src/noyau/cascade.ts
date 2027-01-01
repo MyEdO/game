@@ -56,6 +56,7 @@ import type {
 } from './pendings/cascade';
 import type { CascadeRollStep, CascadeTestStep, CascadeStepMeta } from './pendings/etape';
 import type { OpposedRowFreeze } from './pendings/gels';
+import type { PendingTestRetenu } from './pendings/incident';
 import type { Cloture, Suite } from './pendings/cloture';
 import type { ForcedPick, RollParticipant, PendingBase } from './fluxDeJet/contrat';
 import { refuserGeste } from './refusVisible';
@@ -77,6 +78,9 @@ import {
   surfaceDeLEtapeA,
   surfaceDuChoix,
   deNuDOffice,
+  dieStep,
+  stepDetail,
+  DES_DE_LIGNE,
 } from './rollSeam';
 import { defautInterne } from '../lib/defautInterne';
 import { garanti } from '../lib/garanti';
@@ -120,6 +124,8 @@ import {
   type TestResult,
   contexteDuJet,
   reverseRoll,
+  drAuDe,
+  ligneQuiDoitSesDes,
   drCompte,
   forcedTR,
   deciderLeTest,
@@ -757,17 +763,66 @@ export function avecLeDRSiRate<T extends TestResult | CascadeRoll>(p: Pick<Casca
   return dr ? { ...bumpSL(nu, dr), drSiRate: dr } : nu;
 }
 
+/** Le jet `t` de l'étape ou de la rangée `p`, à `dr` DR de plus, ré-opposé au jet figé `opposed` que le DR peut faire
+ *  basculer. LDB 17 l.24 ; EDO 21 l.25 */
+export function jetAvecDR(p: Pick<CascadeStep, 'drSiRate' | 'requireSL'> & { target: number; base?: number }, t: CascadeRoll, opposed: OpposedRowFreeze | undefined, dr = 1): CascadeRoll {
+  const jet = avecLeDRSiRate(p, bumpSL(t, dr));
+  return opposed ? opposedCascadeRoll(hydrateTR({ ...jet, base: p.base }), opposed, p.target, p.base) : jet;
+}
+
+/** La ligne de DR d'une étape ou d'une rangée `p` dont le dé fait lancer les dés (`ligneQuiDoitSesDes`) : son rang et le d100 ;
+ *  `null` sans elle, sans jet, ou d'une issue décidée. EDO 21 l.25 */
+function desDusA(p: Pick<CascadeStep, 'modsDR' | 'decidee'> & { result?: CascadeStep['result'] }): number | null {
+  const rang = !p.decidee && estJete(p.result) ? ligneQuiDoitSesDes(p.modsDR, p.result.roll) : -1;
+  return rang < 0 ? null : rang;
+}
+
+/** Les étapes `steps` où l'étape de rang `i`, un Test jeté dont une ligne de DR doit des dés (`LigneDeDR.auDe`), leur laisse sa
+ *  place, le Test en charge (`testRetenu`) ; `null` : rien n'est dû. Chaque pilote le demande avant de valider. EDO 21 l.25 */
+function devancerDesDes(steps: readonly CascadeStep[], i: number, seq: number): { steps: CascadeStep[]; seq: number } | null {
+  const etape = steps[i];
+  if (etape.committed || etape.evaluation === 'seuil') return null;
+  const jeteurs = etape.participants ?? [etape];
+  const jeteur = jeteurs.find((p) => desDusA(p) !== null);
+  if (!jeteur) return null;
+  const ligne = garanti(desDusA(jeteur), etape.id, 'dés dus');
+  const mod = garanti(jeteur.modsDR?.[ligne], etape.id, 'ligne de DR');
+  const de = dieStep({
+    id: `${etape.id}-des-${seq}`, kind: DES_DE_LIGNE, label: etape.label ? stepDetail(etape.label, dataLabel(mod.label)) : dataLabel(mod.label), ...(etape.icon ? { icon: etape.icon } : {}),
+    actorId: etape.participants ? jeteur.id : etape.actorId, spec: garanti(mod.auDe, etape.id, 'dés de la ligne').dr,
+    testRetenu: { etape, ligne, ...(etape.participants ? { rangee: jeteur.id } : {}) },
+  });
+  return de ? { steps: steps.map((st, k) => (k === i ? de : st)), seq: seq + 1 } : null;
+}
+
+/** Le Test retenu par l'étape de dés, sa ligne au total `dr` et son jet relu. EDO 21 l.25 */
+export function testAuxDesTombes({ etape, ligne, rangee }: PendingTestRetenu, dr: number): CascadeStep {
+  const opposed = stepOpposedFreeze(etape);
+  const relu = <P extends Pick<CascadeStep, 'modsDR' | 'result' | 'drSiRate' | 'requireSL' | 'base' | 'target'>>(p: P): P => {
+    const t = garanti(estJete(p.result) ? p.result : undefined, etape.id, 'Test jeté');
+    const modsDR = garanti(p.modsDR, etape.id, 'lignes de DR').map((l, k) => (k === ligne && l.auDe ? { ...l, auDe: { ...l.auDe, tombe: { roll: t.roll, dr } } } : l));
+    return { ...p, modsDR, result: jetAvecDR({ ...p, target: garanti(p.target, etape.id, 'cible') }, t, opposed, drAuDe(t, modsDR) - drAuDe(t, p.modsDR)) };
+  };
+  return rangee === undefined ? relu(etape) : { ...etape, participants: etape.participants?.map((r) => (r.id === rangee ? relu(r) : r)) };
+}
+
+/** Le Test `st` revient-il de ses dés (`testAuxDesTombes`), son jet déjà tombé ? */
+const revientDeSesDes = (st: CascadeStep): boolean =>
+  !st.committed && (st.participants ?? [st]).some(({ result, modsDR }) => estJete(result) && !!modsDR?.some(({ auDe }) => auDe?.tombe?.roll === result.roll));
+
 /** LE DR d'un jet de cascade `t` (dé naturel, saisi, fixé, forcé ou inversé), étape mono comme rangée de bande `p` :
- *  `meta.modificateurDR` sur tout jet, `drSiRate` sur un Test raté (`avecLeDRSiRate`), puis la ré-opposition au jet figé
- *  `opposed` de l'étape. Un dé lu en seuil n'est pas un Test (`lireDeEtape`). PUR. LDB 12 l.160, l.206 ; CRB 024 l.58-63 */
+ *  ce que le dé change à ses lignes (`drAuDe`) et `meta.modificateurDR` sur tout jet, `drSiRate` sur un Test raté (`avecLeDRSiRate`), puis la ré-opposition au jet figé
+ *  `opposed` de l'étape. Un dé lu en seuil n'est pas un Test (`lireDeEtape`). PUR. LDB 12 l.160, l.206 ; CRB 024 l.58-63 ; EDO 21 l.25 */
 export function drDuJetDeCascade(
-  p: { target: number; base?: number; meta?: CascadeStepMeta; evaluation?: StepEvaluation } & Pick<CascadeStep, 'drSiRate' | 'requireSL'>,
+  p: { target: number; base?: number; meta?: CascadeStepMeta; evaluation?: StepEvaluation } & Pick<CascadeStep, 'drSiRate' | 'requireSL' | 'modsDR'>,
   t: TestResult,
   opposed?: OpposedRowFreeze,
 ): CascadeRoll {
   if (p.evaluation === 'seuil') return lireDeEtape(t.roll, p.target, p.evaluation);
   const mod = p.meta?.modificateurDR;
-  const b = avecLeDRSiRate(p, typeof mod === 'number' ? bumpSL(t, drCompte(t, mod)) : t);
+  const duDe = drAuDe(t, p.modsDR);
+  const lu = duDe ? bumpSL(t, duDe) : t;
+  const b = avecLeDRSiRate(p, typeof mod === 'number' ? bumpSL(lu, drCompte(lu, mod)) : lu);
   if (opposed) return opposedCascadeRoll(b, opposed, p.target, p.base);
   return { ...cibleMesuree(b), roll: b.roll, target: p.target, sl: b.sl, success: b.success, ...(b.drSiRate ? { drSiRate: b.drSiRate } : {}) };
 }
@@ -1540,7 +1595,7 @@ function issuesDeLEtape(get: Get, step: CascadeStep): Cloture[] {
   const issueDe = (actorId: string, result: CascadeStep['result'], jet: JetDeTest, tue: boolean): Cloture[] =>
     (!result ? [] : [{
       verbe: 'issueDuTest', actorId, issue: issueDeTest(result, step.requireSL && !step.meta?.opposed ? { requis: step.requireSL } : { gagne: result.success, net: result.sl }, catalogue), de: estJete(result) ? result.roll : null, jet, peche: pecheDe(actorId),
-      ...(tue ? { tue } : {}), ...(estJete(result) && result.statuQuo ? { statuQuo: true as const } : step.meta?.opposed ? { oppose: result.success ? 'gagne' as const : 'perdu' as const } : {}),
+      ...(tue ? { tue } : {}), ...(step.meta?.contrecoupJoue ? { contrecoupJoue: true as const } : {}), ...(estJete(result) && result.statuQuo ? { statuQuo: true as const } : step.meta?.opposed ? { oppose: result.success ? 'gagne' as const : 'perdu' as const } : {}),
     }, ...(coqueId !== undefined && jet.teste.skill && !tue && estJete(result) && !result.statuQuo
       ? [{ verbe: 'eprouverLeMoteur' as const, coqueId, teste: structuredClone(jet.teste.skill), reussi: result.success, sl: result.sl, roll: result.roll }] : [])]);
   if (stepInteraction(step) === 'batch') return (step.participants ?? []).flatMap((p) => issueDe(p.id, issueEntiere(p), jetDeLaRangee(p), (step.meta?.issueTue ?? p.meta?.issueTue) === true));
@@ -2395,6 +2450,12 @@ function avanceUnPas(get: Get, set: Set, suiteDeLaCloture: SuiteDeLaCloture | un
   // Un DÉ NU (#1508) posé d'office se lit à la MÊME condition, mais pas à la même interaction : une
   // fois tiré il n'est plus `'de'` (son `result` est là), donc c'est le PORTEUR DE DÉ qui le dit.
   const dOffice = !!cur && (deTombeSansTemoin(get, steps, cur) || (stepInteraction(cur) === 'jet' && !surfaceDeLEtapeA(get, cur, porteurDe(cur))));
+  const devancee = cur && !suiteDeLaCloture ? devancerDesDes(steps, p.cursor, seq) : null;
+  if (devancee) {
+    const posee = poserLeCurseur(get, { ...p, participants: devancee.steps, seq: devancee.seq });
+    set({ pendingCascade: posee });
+    return franchieDOffice(get, devancee.steps[p.cursor], posee.participants[p.cursor]) ? ENCORE : null;
+  }
   if (cur) {
     // Une séquence que le pilote immédiat a parquée garde la surface de rangées DÉCLARÉE à son lancement.
     const r = commitStep(get, set, steps, p.cursor, { seq, purpose: p.purpose, liveMerge: true, unwitnessed: dOffice, rowSurface: p.piloteImmediat?.rowSurface, suiteDeLaCloture }); // liveMerge : préserve les appends d'une conséquence foldée
@@ -2436,7 +2497,7 @@ function avanceUnPas(get: Get, set: Set, suiteDeLaCloture: SuiteDeLaCloture | un
   // le joue : la séquence le FRANCHIT au même geste, comme le « Suivant » du joueur l'aurait fait. Une
   // étape d'affichage que le seam annonce (`annoncerALArrivee`) change sans être résolue : elle attend ; ce qui reste à la
   // fenêtre (`resteALaFenetre`), aussi.
-  if (franchieDOffice(get, steps[next], suite.participants[next])) return ENCORE;
+  if (franchieDOffice(get, steps[next], suite.participants[next]) || (revientDeSesDes(steps[next]) && !surfaceDeLEtapeA(get, steps[next], porteurDe(steps[next])))) return ENCORE;
   return null;
 }
 
@@ -2528,6 +2589,13 @@ export function resolveRemainingCascade(get: Get, set: Set): PendingCascade | nu
       // jet que son geste seul joue (#1765) : on s'arrête dessus, sans rien écrire quand rien n'a changé.
       if (steps !== p.participants || i !== p.cursor) set({ pendingCascade: { ...fondu, participants: steps, seq, cursor: i } });
       return null;
+    }
+    const devancee = devancerDesDes(steps, i, seq);
+    if (devancee) {
+      steps = devancee.steps;
+      seq = devancee.seq;
+      i--;
+      continue;
     }
     // Le slot EN PHASE avec ce pilote, curseur sur l'étape validée : une suite ou une étape que l'applier confie à la
     // séquence se lit au même curseur que sous la fenêtre (`avanceUnPas`).
@@ -2708,7 +2776,7 @@ function piloteImmediat(
     // Jet POSÉ PAR CE PILOTE : aucune fenêtre ne s'ouvrira dessus — le goulot (`commitStep`) en dérive
     // sa ligne de dé. Une étape qui ARRIVE déjà résolue (jet montré ailleurs) n'en reçoit pas, sauf une bande : ses rangées
     // nées roulées (`surfaceRow`) n'ont que la fenêtre de leur bande, et un dé posé d'office n'en a eu aucune.
-    let unwitnessed = !!st.participants || deTombeSansTemoin(get, cur, st);
+    let unwitnessed = !!st.participants || revientDeSesDes(st) || deTombeSansTemoin(get, cur, st);
     if (st.target != null && !st.result) {
       const result = etapeJetee(st);
       cur = cur.map((x, k) => (k === i ? { ...x, result } : x));
@@ -2747,6 +2815,13 @@ function piloteImmediat(
       parquer(parquee(i, ctx?.title ?? choix.label ?? t('fenetre.choix')));
       jouerLeJetDOffice(get, cur[i]);
       return undefined;
+    }
+    const devancee = devancerDesDes(cur, i, seq);
+    if (devancee) {
+      cur = devancee.steps;
+      seq = devancee.seq;
+      i--;
+      continue;
     }
     const r = commitStep(get, set, cur, i, { seq, purpose, unwitnessed, rowSurface: ctx?.rowSurface });
     cur = r.steps;

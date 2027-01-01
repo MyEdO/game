@@ -38,7 +38,7 @@ import type {
 import type { CascadeStepMeta } from './pendings/etape';
 import type { IncantationDue } from './pendings/incantation';
 import type { RevealEntry, PendingDeviation, PendingCritSeverity } from './pendings/critique';
-import type { PendingBladeTrap, PendingMiscastStep, PendingMutationStep, PendingDeuxJets } from './pendings/incident';
+import type { PendingBladeTrap, PendingMiscastStep, PendingMutationStep, PendingDeuxJets, PendingTestRetenu } from './pendings/incident';
 import type { PendingWardSave, PendingAbsorption, PendingCasseDArme } from './pendings/suiteDuCoup';
 import type { OpposedFreeze } from './pendings/gels';
 import type { CandidatDuTest, JetDuGroupe, LigneDuCran } from './pendings/test';
@@ -62,6 +62,7 @@ import {
   compteurDeSequence,
   tirageDeTable,
   roulerDe,
+  testAuxDesTombes,
 } from './cascade';
 import { tablesPosees, type FragmentDeTables, type GenreDEtape, type GenreDeCascade, type PartDeTable } from './tablesPosees';
 import { campDuJet, type EntreeDuJournal, type RaisonDuRefus, type RefusNonTentable } from '../engine/journal';
@@ -1843,12 +1844,21 @@ function etapeDeGarde(
   return imposee && choix ? ({ ...choix, chosen: String(garde) } as BuiltCascadeStep) : choix;
 }
 
+/** Le genre de l'étape de dés d'une ligne de DR (`cascade.devancerDesDes`). EDO 21 l.25 */
+export const DES_DE_LIGNE = 'desDeLigne';
+
 /** Les genres d'étape que ce module déclare (table `appliers`). */
-export const GENRES_D_ETAPE = [DEUX_JETS] as const;
+export const GENRES_D_ETAPE = [DEUX_JETS, DES_DE_LIGNE] as const;
 
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
 export const TABLES = {
   appliers: {
+    /** Rend à la séquence le Test retenu, sa ligne au total des dés. EDO 21 l.25 */
+    [DES_DE_LIGNE]: (_get, _set, step) => {
+      const dr = step.de?.result?.total;
+      // eslint-disable-next-line murs/marques -- porte du seam : le Test retenu, sorti d'un constructeur, revient à sa séquence.
+      return step.testRetenu && dr !== undefined ? { insert: [testAuxDesTombes(step.testRetenu, dr) as BuiltCascadeStep] } : undefined;
+    },
     /** Trace les deux jets, le gardé et l'écarté, puis insère l'étape doublée DÉJÀ tirée au jet gardé, posée par le site
      *  unique de pose (`tableStepResolved`, pli post-dé compris), avec la suite qu'elle fait attendre (`differeLaSuite`). MSRC 61 l.181 */
     [DEUX_JETS]: (get, _set, step, porteur) => {
@@ -2048,6 +2058,8 @@ export interface DieStepSpec {
   /** CHARGE d'une étape de la grappe de dés d'une CASSE D'ARME (#1508 T3b-4) : les dés déjà tombés +
    *  le point d'application qui les consommera (`applyOups`/`applyBladeTrap`). */
   casse?: PendingCasseDArme;
+  /** CHARGE de l'étape de dés d'une ligne de DR : le Test qui les attend (`cascade.devancerDesDes`). EDO 21 l.25 */
+  testRetenu?: PendingTestRetenu;
   stake?: StakeRef;
   meta?: CascadeStepMeta;
 }
@@ -2086,6 +2098,7 @@ export function dieStep(spec: DieStepSpec): BuiltCascadeStep | undefined {
     ...(spec.wardSave ? { wardSave: spec.wardSave } : {}),
     ...(spec.absorption ? { absorption: spec.absorption } : {}),
     ...(spec.casse ? { casse: spec.casse } : {}),
+    ...(spec.testRetenu ? { testRetenu: spec.testRetenu } : {}),
     ...(spec.stake ? { stake: spec.stake } : {}),
     ...(spec.meta ? { meta: spec.meta } : {}),
   // eslint-disable-next-line murs/marques -- #1262 : porte `dieStep` du seam — forger `BuiltCascadeStep` depuis sa spec est son corps de métier.

@@ -59,7 +59,7 @@ import { refusDuLancer } from '../combat/incantation';
 import { openPortAt } from '../voyageEnMer/journee';
 import { setVesselHull } from '../voyageEnMer/coque';
 import { placeById, ecrireLaCarte } from '../worldMap';
-import { prendreLaMer } from '../navireDeCampagne';
+import { prendreLaMer, quitterLeNavire } from '../navireDeCampagne';
 import { LIEU_NEUF, refDeLieuDe } from '../../data/schemas/grammaire/lieu';
 import { batir, developper, refusDeBatir, refusDeDevelopper } from '../developpement';
 import { mettreEnAttente } from '../opsDIntermede';
@@ -1346,7 +1346,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       if (e.crew && e.crew.length) next.crew = e.crew.filter((h) => h.role && h.count > 0);
       // Blessures de coque, valeurs ABSOLUES d'auteur (#308) : l'écart des Blessures courantes passe par la porte du navire
       // (`appliquerAuNavire`), qui en dit le fait, puis le maximum s'écrit en muet (`setVesselHull`).
-      const hullMax = e.hullMax ?? vessel.wounds?.max ?? env.get().travelPlan?.vehicle?.wounds.max;
+      const hullMax = e.hullMax ?? vessel.wounds?.max ?? avant?.wounds.max;
       const hasHullWrite = hullMax != null && (e.hullMax != null || e.hullCurrent != null);
       env.set({ vessel: next });
       const coque = navireVise(env.get())?.coque;
@@ -1371,6 +1371,16 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
         }
         setVesselHull(env.get, env.set, cible, hullMax);
       }
+    },
+  },
+
+  leaveVessel: {
+    group: 'Navigation', label: libelleEffet('leaveVessel'), icon: 'voyage/ancre',
+    make: () => ({ type: 'leaveVessel', devenir: 'a-quai' }),
+    refusDOuverture: (_e, s) => (s.vessel ? null : { motif: 'sansNavire' }),
+    apply: (e, env) => {
+      const source = sourceDuLot({ label: libelleEffet('leaveVessel') });
+      env.get().ecrireAuJournal(env.get().vessel ? quitterLeNavire(env.get, env.set, e.devenir, source) : entreeDeConsequencePerdue(source, 'navire'), env.porteurId);
     },
   },
 

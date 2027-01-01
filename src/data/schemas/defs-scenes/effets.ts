@@ -770,6 +770,10 @@ export const adjustVesselSchema = nommerChamps(z.strictObject({
 }).refine(({ type: _type, label, crew, ...valeurs }) => !!label?.trim() || !!crew?.length || Object.values(valeurs).some((v) => v !== undefined),
   { message: 'Un ajustement du navire porte au moins un champ à ajuster.' }).superRefine(refuserLeVivreDuNavire).check(controleDuVivreDeCale), { type: { label: "type"  }, label: { label: "libellé" , texte: { regime: "designation"} }, morale: { label: "moral" }, hullCurrent: { label: "coque actuelle" }, hullMax: { label: "coque maximale" }, saboteurDR: { label: "DR de sabotage" }, waterLitres: { label: "eau en litres" }, vivre: { label: "vivre de la cale", texte: { regime: "technique", usage: "référence mécanique résolue au catalogue" } }, provisions: { label: "rations (jours-homme)" }, crew: { label: "équipage" } });
 
+/** Le groupe n'a plus de navire de campagne : `perdu` (brûlé, vendu) avec sa cale, ou laissé à quai, au registre des
+ *  possessions, d'où il se réarme (`armerLeNavire`). Dans les deux cas l'équipage engagé est débarqué. MSR 83 l.23-47 */
+export const leaveVesselSchema = nommerChamps(z.strictObject({ type: z.literal('leaveVessel'), devenir: z.enum(['perdu', 'a-quai']) }), { type: { label: "type"  }, devenir: { label: "devenir du navire", hint: "perdu : il ne revient pas, sa cale non plus ; à quai : il attend au lieu où l’on est" } });
+
 export const endDialogueSchema = nommerChamps(z.strictObject({ type: z.literal('endDialogue') }), { type: { label: "type"  } });
 
 // ── Les variantes RÉCURSIVES (elles portent un `Flow<Effect>`) ──────────────────────────────
@@ -953,6 +957,7 @@ export type Effect =
   | z.infer<typeof openWorldMapSchema>
   | z.infer<typeof setVesselSchema>
   | z.infer<typeof adjustVesselSchema>
+  | z.infer<typeof leaveVesselSchema>
   | EffetDInterlude
   | z.infer<typeof endDialogueSchema>;
 
@@ -1040,6 +1045,7 @@ export const effectSchema: z.ZodType<Effect> = z.lazy(() =>
     openWorldMapSchema,
     setVesselSchema,
     adjustVesselSchema,
+    leaveVesselSchema,
     ...EFFETS_D_INTERLUDE,
     endDialogueSchema,
   ]),
@@ -1155,6 +1161,7 @@ nommerEffet(transitionBackSchema, "Retour à la scène précédente");
 nommerEffet(openWorldMapSchema, "Ouvrir la carte du monde");
 nommerEffet(setVesselSchema, "Doter le groupe d’un navire");
 nommerEffet(adjustVesselSchema, "Ajuster le navire");
+nommerEffet(leaveVesselSchema, "Quitter le navire");
 nommerEffet(startCombatSchema, "Démarrer un combat");
 nommerEffet(changerDeBlocSchema, "Nouer ou rompre une alliance");
 nommerEffet(startPursuitSchema, "Poursuite terrestre");

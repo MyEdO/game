@@ -2235,16 +2235,6 @@
     }
   },
   {
-    "id": "ceux-qui-nient-les-skavens",
-    "type": "groups",
-    "label": "Ceux qui nient l’existence des skavens",
-    "source": {
-      "book": "pouvoir-derriere-le-trone-compagnon",
-      "page": 96,
-      "note": "PDTC 66 l.21"
-    }
-  },
-  {
     "id": "ceux-qui-ne-craignent-pas-graber",
     "type": "groups",
     "label": "Ceux qui ne craignent pas Hans Gräber",

@@ -28,6 +28,7 @@ export const phenomenonTestSchema = enumNomme({
   incantation: 'Incantation',
   focalisation: 'Focalisation',
   dissipation: 'Dissipation',
+  'langue-magick': 'Langue (Magick)',
 });
 
 
@@ -68,6 +69,12 @@ const testMod = nommerChamps(z.strictObject({
   windRestricted: z.boolean().optional(),
   /** Ne compte que sur un Test réussi. EER 084 l.7 */
   surReussite: z.literal(true).optional(),
+  /** Ce que vaut le modificateur quand un des deux dés du Test montre ce chiffre, à la place de `dr`. EDO 21 l.25 */
+  siLeDe: nommerChamps(z.strictObject({ contient: z.number().int().min(0).max(9), dr: diceSpecSchema, imparfaite: enumNomme({ mineure: 'Mineure', majeure: 'Majeure' }).optional() }), {
+    contient: { label: 'l’un des deux dés' },
+    dr: { label: 'DR' },
+    imparfaite: { label: 'Incantation Imparfaite' },
+  }).optional(),
   /** Valeur maison ÉDITABLE portant sa justification, quand le RAW ne chiffre qu'une fourchette sans
    *  cas général (AGENTS.md règle 7 ; #831). Comptée comme citation par `citationCoverage.mjs`. */
   maison: maisonSchema.optional(),
@@ -80,6 +87,7 @@ const testMod = nommerChamps(z.strictObject({
   scope: { label: 'portée' },
   windRestricted: { label: 'Vent restreint' },
   surReussite: { label: 'si le Test réussit' },
+  siLeDe: { label: 'quand le dé montre', hint: 'Ce DR remplace alors celui du modificateur' },
   maison: { label: 'arbitrage maison' },
   source: { label: 'source' },
 });

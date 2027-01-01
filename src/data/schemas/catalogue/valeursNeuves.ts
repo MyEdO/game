@@ -156,6 +156,7 @@ export function recastSousCatalogue(cond: Condition, kind: Condition['kind'], ca
     case 'career': return cond.kind === 'career' ? cond : { kind: 'career', id: '', who: HEROS };
     case 'species': return cond.kind === 'species' ? cond : { kind: 'species', id: '', who: HEROS };
     case 'race': return cond.kind === 'race' ? cond : { kind: 'race', id: '', who: HEROS };
+    case 'sexe': return cond.kind === 'sexe' ? cond : { kind: 'sexe', sex: 'F', who: HEROS };
     case 'motivation': return cond.kind === 'motivation' ? cond : { kind: 'motivation', id: '', who: HEROS };
     case 'classeDeCarriere': {
       if (cond.kind === kind) return cond;

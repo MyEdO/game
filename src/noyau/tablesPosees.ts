@@ -140,6 +140,7 @@ import type * as rencontresDeVoyage from './rencontresDeVoyage';
 import type * as chargeDeChoc from './combat/chargeDeChoc';
 import type * as contactDuSort from './contactDuSort';
 import type * as creationEnCours from './creation/creationEnCours';
+import type { JetDeTest } from '../engine/tests';
 
 /** La fonction qui JOUE un verbe de clôture (#1508). */
 export type ClotureApplier<K extends Cloture['verbe']> = (get: Get, set: Set, c: Extract<Cloture, { verbe: K }>) => void;
@@ -156,6 +157,10 @@ export type JoueurDeLOccupant = (get: Get, set: Set, porteur: Combatant, op: OpD
 /** Joue la Colère des dieux qu'appelle un Test de Prière de `c` : son dé naturel `de` (`null` : aucun dé), et sa Maladresse ; rend ses
  *  lignes de journal. LDB 40 l.36, l.46 */
 export type JoueurDeLaColere = (get: Get, set: Set, c: Combatant, test: { de: number | null; maladresse: boolean; peche?: number }) => EntreeDuJournal[];
+
+/** Joue ce que le lieu fait coûter à `c` au dé naturel `roll` de son Test `jet`, hors du lancement d'un Sort ; rend ses lignes de
+ *  journal. EDO 21 l.25 */
+export type JoueurDuDeAuLieu = (get: Get, set: Set, c: Combatant, test: { roll: number; reussi: boolean; jet: JetDeTest }) => EntreeDuJournal[];
 
 /** Un départage d'égalité déclaré, et la valeur qu'il compare pour un camp quand il en lit une : `departage` la
  *  compare, l'hôte la dit. */
@@ -358,6 +363,7 @@ export interface TablesDuJeu {
   readonly lancerLeSortGaranti: LanceurGaranti;
   readonly jouerLOccupant: JoueurDeLOccupant;
   readonly jouerLaColereDuTest: JoueurDeLaColere;
+  readonly jouerLeDeAuLieu: JoueurDuDeAuLieu;
   /** La projection hors rencontre d'une bête ou d'un serviteur possédé (`laBeteHorsRencontre`, `monde/spawn`), lue par `betesHorsRencontre`. #4804 */
   readonly projeterLaBeteHorsRencontre: (p: PossessionVivante, cat?: Catalogue, ecrite?: Combatant) => Combatant;
   /** Conséquence post-touche d'une manœuvre (LDB 85 l.213). */

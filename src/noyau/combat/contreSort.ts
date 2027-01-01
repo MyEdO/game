@@ -5,7 +5,7 @@ import type { Get, Set as SetFn } from '../flowTypes';
 import type { IncantationEnCours, CounterDeclaration, DeclarationDeContreSort } from '../pendings/incantation';
 import type { CascadeStep, CascadeRoll } from '../pendings/cascade';
 import type { JetDuGroupe } from '../pendings/test';
-import type { Combatant, LigneDeSource } from '../../engine/types';
+import type { Combatant, LigneDeDR, LigneDeSource } from '../../engine/types';
 import { entiteDAction, ev, journaliser } from '../combatLog';
 import { t as tr } from '../../i18n';
 import type { Applique } from '../../engine/faits';
@@ -35,6 +35,7 @@ import { evaluateTest, isDoubleRoll, hydrateTR, cibleBrute, cibleMesuree, estJet
 import { getTestPolicy } from '../../engine/testPolicy';
 import { effectiveChar } from '../../engine/characteristics';
 import type { CeQueTeste } from '../../engine/tests';
+import type { SujetContextualise } from '../../engine/skills';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { actorIn, inBattleId, porteurParId, porteursDeSorts } from '../monde/combatants';
 import { garanti } from '../../lib/garanti';
@@ -189,7 +190,7 @@ export const CONTRE_SORT_KIND = 'contre-sort';
  *  déclarations précèdent les jets. LDB 46 l.159, l.165 ; LDB 12 l.189 */
 export function pousserLeContreSort(get: Get, set: SetFn, candidats: readonly Combatant[]): void {
   const s = get();
-  const office = contreLanceurDOffice(campSansSiege(s, candidats), s.catalogue);
+  const office = contreLanceurDOffice(s, campSansSiege(s, candidats));
   pousserLaSuiteDuContreSort(get, set, candidats.map((c): DeclarationDeContreSort =>
     (tenuParUnHumain(s, c.id) ? { id: c.id } : { id: c.id, choix: c.id === office?.id ? 'solo' : 'passer' })));
 }
@@ -281,7 +282,7 @@ function jetsDuContreSort(s: Jeu & CatalogueDeLaPartie, candidats: readonly Decl
   const seuls = candidats.flatMap((d) => (d.choix === 'solo' || d.choix === 'imposer' || d.choix === 'inverser' ? [{ membres: [porteur(d)], choix: d.choix }] : []));
   const unis = candidats.filter((d) => d.choix === 'soutenu' && d.soutient === undefined).map(porteur);
   return [...seuls, ...(unis.length ? [{ membres: unis, choix: 'soutenu' as const }] : [])].flatMap(({ membres, choix }) => {
-    const voie: VoieDeDissipation = choix === 'imposer' || choix === 'inverser' ? () => RESISTANCE_A_LA_MAGIE : (c) => voieDuContreSort(c, s.catalogue);
+    const voie: VoieDeDissipation = choix === 'imposer' || choix === 'inverser' ? () => RESISTANCE_A_LA_MAGIE : voieDuLieu(s);
     const aides = candidats.filter((d) => d.choix === 'soutenu' && membres.some((c) => c.id === d.soutient)).map(porteur);
     const jet = contreSortUni(membres, [...membres, ...aides].map((c) => c.id), s.catalogue, aides, ligne, voie);
     return 'refus' in jet ? [] : [{ jet, membres, aides, choix, voie }];
@@ -321,7 +322,7 @@ function pousserLaBandeDuContreSort(get: Get, set: SetFn, candidats: readonly De
   const spell = garanti(effectiveSpellOf(pc, caster, cat), pc.spellId, 'Sort contré');
   const domaine = domaineAssocie(auDomaineDuLancement(caster, spell, cat), cat);
   const cibles = new Set(ciblesDeLIncantation(s, pc, spell).map((c) => c.id));
-  const jets = jetsDuContreSort(s, candidats, { domaine, surLeDR: (c) => lignesDuTestDeMagie(c, 'dissipation', 'toujours', { env: magieDuLieu(s, c), dissipe: spell, vise: cibles.has(c.id) }, cat) }).map((j) => ({
+  const jets = jetsDuContreSort(s, candidats, { domaine, surLeDR: (c, teste) => lignesDuTestDeMagie(c, 'dissipation', 'toujours', { env: magieDuLieu(s, c), dissipe: spell, vise: cibles.has(c.id), teste }, cat) }).map((j) => ({
     ...j,
     charge: j.choix === 'imposer' ? deImposeALaDissipation(s, j.membres[0]) : undefined,
     inversion: j.choix === 'inverser' ? inverses.find(({ c }) => c.id === j.membres[0].id)?.passif : undefined,
@@ -447,34 +448,37 @@ export function isDispellableCast(pc: IncantationEnCours, spell: SpellLike, cat:
 const lignesDuContreSort = (cat: Catalogue, voie: VoieDeDissipation) => (c: Combatant): ModLine[] =>
   [voie(c).skill ? castPenaltyLine(c, 'langue', undefined, cat) : null, advantageModLine(c, cat)].filter((l): l is ModLine => l !== null);
 
-/** Ce que le Sort contré ajoute à la ligne des jeteurs : son Domaine et leurs lignes au DR. */
-export type LigneDuContreSort = Pick<LigneDuGroupe, 'domaine' | 'surLeDR'>;
+/** Ce que le Sort contré ajoute à la ligne des jeteurs : son Domaine et leurs lignes au DR, selon ce que teste chacun. */
+export type LigneDuContreSort = Pick<LigneDuGroupe, 'domaine'> & { surLeDR?: (c: Combatant, teste: SujetContextualise) => readonly LigneDeDR[] };
+
+/** La voie de chacun là où il se tient (`magieDuLieu`). EDO 21 l.25 */
+const voieDuLieu = (s: Jeu & CatalogueDeLaPartie): VoieDeDissipation => (c) => voieDuContreSort(c, magieDuLieu(s, c), s.catalogue);
 
 /** Le Test que jette qui contre seul : sa voie, ce que sa valeur fond et qui le peut. LDB 46 l.128, l.159 */
-function testDuContreSort(cat: Catalogue): [OptionsDuGroupe, VoieDeDissipation] {
-  const voie: VoieDeDissipation = (c) => voieDuContreSort(c, cat);
+function testDuContreSort(s: Jeu & CatalogueDeLaPartie): [OptionsDuGroupe, VoieDeDissipation] {
+  const cat = s.catalogue, voie = voieDuLieu(s);
   const lignes = lignesDuContreSort(cat, voie);
   return [{ extraMod: (c) => lignes(c).reduce((n, l) => n + l.value, 0), tenter: (c) => peutDissiper(c, cat) }, voie];
 }
 
 /** Celui des `membres` qui contrerait seul, tel que l'IA l'attend. LDB 12 l.189 */
-export function contreLanceurPrevu(membres: readonly Combatant[], cat: Catalogue): Combatant | undefined {
-  const [options, voie] = testDuContreSort(cat);
-  const prevu = testeurPrevu({ membres, ...options }, voie, cat);
+export function contreLanceurPrevu(s: Jeu & CatalogueDeLaPartie, membres: readonly Combatant[]): Combatant | undefined {
+  const [options, voie] = testDuContreSort(s);
+  const prevu = testeurPrevu({ membres, ...options }, voie, s.catalogue);
   return membres.find((c) => c.id === prevu?.id);
 }
 
 /** Celui du camp sans siège `membres` qui contre seul. LDB 12 l.189 */
-export function contreLanceurDOffice(membres: CampSansSiege, cat: Catalogue): Combatant | undefined {
-  const [options, voie] = testDuContreSort(cat);
-  return testeurDOffice({ membres, ...options }, voie, cat);
+export function contreLanceurDOffice(s: Jeu & CatalogueDeLaPartie, membres: CampSansSiege): Combatant | undefined {
+  const [options, voie] = testDuContreSort(s);
+  return testeurDOffice({ membres, ...options }, voie, s.catalogue);
 }
 
 /** La chance que `contreur`, contre seul, laisse aboutir une incantation réussie de `spell` (`CastTestModsContext.passeLeContreSort`),
  *  `chances` gardant celles de ses Tests pour la décision. LDB 46 l.159 ; CRB 070 l.149 */
 export function passeLeContreSortDe(s: JeuAvecCatalogue, contreur: Combatant, spell: SpellData, env: MagieDuTest, chances: Map<string, number>): (incante: CastResult) => number {
   const cat = catalogueDu(s);
-  const jet = contreSortUni([contreur], [contreur.id], cat, [], { surLeDR: (c) => lignesDuTestDeMagie(c, 'dissipation', 'toujours', { env, dissipe: spell }, cat) });
+  const jet = contreSortUni([contreur], [contreur.id], cat, [], { surLeDR: (c, teste) => lignesDuTestDeMagie(c, 'dissipation', 'toujours', { env, dissipe: spell, teste }, cat) }, (c) => voieDuContreSort(c, env, cat));
   if ('refus' in jet) return () => 1;
   const teste = garanti(jet.teste, contreur.id, 'ce que teste le Contre-sort');
   const drNet = politiqueDIncantation('drApresContreSort', cat) !== 'incantation';
@@ -487,7 +491,7 @@ export function passeLeContreSortDe(s: JeuAvecCatalogue, contreur: Combatant, sp
     const ni = drNet ? incante.niRequired ?? 0 : 0;
     const drQuiContre = Math.max(0, ni > 0 ? incante.sl - ni + 1 : incante.sl + (egalitePerdue ? 0 : 1));
     const cle = `${contreur.id}|${sommeDesModificateursDR(jet.modsDR ?? [])}|${drQuiContre}`;
-    const contre = chances.get(cle) ?? chancesDuJet(s, { porteur: contreur.id, teste, contexte: 'dissipation' }, cibleDe(jet), drQuiContre);
+    const contre = chances.get(cle) ?? chancesDuJet(s, { porteur: contreur.id, teste, contexte: 'dissipation' }, cibleDe(jet), drQuiContre, jet.modsDR);
     chances.set(cle, contre);
     parDR.set(incante.sl, 1 - contre);
     return 1 - contre;
@@ -501,8 +505,8 @@ export function passeLeContreSortDe(s: JeuAvecCatalogue, contreur: Combatant, sp
  *  Magie n'a pas de Domaine et ne s'unit à aucune. `surLeDR` : les lignes au DR de chaque jeteur ; aucune n'entre dans un
  *  refus. LDB 12 l.187-198 ; LDB 46 l.165 ; LDB 16 l.125 ; ADE3 71 l.11 ; CRB 034 l.43-45 */
 export function contreSortUni(
-  membres: readonly Combatant[], participants: readonly string[], cat: Catalogue, aides: readonly Combatant[] = [], ligne: LigneDuContreSort = {},
-  voie: VoieDeDissipation = (c) => voieDuContreSort(c, cat),
+  membres: readonly Combatant[], participants: readonly string[], cat: Catalogue, aides: readonly Combatant[] = [], { surLeDR, ...ligne }: LigneDuContreSort = {},
+  voie: VoieDeDissipation = (c) => voieDuContreSort(c, {}, cat),
 ): JetDuGroupe | { refus: RaisonDuRefus } {
   const tous = [...membres, ...aides];
   const porte = candidatsDuTest({
@@ -511,7 +515,7 @@ export function contreSortUni(
     eligible: (aidant, jeteur, sujet) => assiste(jeteur, aidant, sujet) || (!!voie(aidant).skill && !!voie(jeteur).skill && soutenuPartners(jeteur, [aidant], cat).length > 0),
     tenter: (c) => peutDissiper(c, cat) && !cannotDefend(c, cat, voie(c).skill),
     dansLaValeur: lignesDuContreSort(cat, voie),
-  }, voie, { difficulty: DIFFICULTE_DU_CONTRE_SORT, contexte: 'dissipation', enDefense: true, ...ligne }, cat);
+  }, voie, { difficulty: DIFFICULTE_DU_CONTRE_SORT, contexte: 'dissipation', enDefense: true, ...ligne, ...(surLeDR ? { surLeDR: (c) => surLeDR(c, voie(c)) } : {}) }, cat);
   if (!porte) return { refus: { motif: 'sansJeteur' } };
   return composerLeJet(porte.candidats, participants, (id) => tous.find((c) => c.id === id));
 }
@@ -531,6 +535,6 @@ export function refusDeSUnir(s: Jeu & Partial<CatalogueDeLaPartie>, candidats: r
   const me = actors.find((c) => c.id === id);
   if (me && !soutenuPartners(me, actors, cat).length) return { motif: 'sansPartenaire' };
   const unis = new Set([...candidats.filter((p) => p.choix === 'soutenu').map((p) => p.id), id]);
-  const jet = contreSortUni(actors.filter((c) => unis.has(c.id)), [...unis], cat);
+  const jet = contreSortUni(actors.filter((c) => unis.has(c.id)), [...unis], cat, [], undefined, (c) => voieDuContreSort(c, magieDuLieu(s, c), cat));
   return 'refus' in jet ? jet.refus : null;
 }

@@ -39,6 +39,8 @@ import {
   type TestResult,
   estJete,
   hydrateTR,
+  avecLesDesTombes,
+  drAuDe,
 } from '../../engine/tests';
 import { extendedTestStep } from '../../engine/testEtendu';
 import { issueDeTest, type IssueDeTest } from '../../engine/issueDeTest';
@@ -135,7 +137,7 @@ import {
 import { lierLesTirages, tiragesDuFlow, passagesDuFlow } from '../../engine/tiragesDeFlow';
 import { elanDuTestDeCombat, issuesSelonLaTaille, type ModLine } from '../../engine/combat';
 import { mountOf } from '../mount';
-import { TEST_DE_PRIERE } from '../../engine/magic';
+import { TEST_DE_PRIERE, lignesDuLieuAuRecit } from '../../engine/magic';
 import type { FaitAccompli } from '../../engine/actesReconnus';
 import { viseLeTest } from '../../engine/talentsPossedes';
 import { contexteDeQuiSOppose, jeteurDuTest, resoudreFlowTest } from '../../engine/decisionDuTest';
@@ -293,6 +295,7 @@ import {
   type RaisonDuRefus,
   type SujetDuCamp,
 } from '../../engine/journal';
+import { rollDice } from '../../engine/dice';
 
 
 
@@ -472,6 +475,10 @@ export function surLeDRDuJeteur(ft: FlowTest, cc: ConditionCtx, cat: Catalogue):
   return bonus.length ? { surLeDR: bonus.map(({ label = t('roll.bonusDeDR'), dr }) => ({ label, famille: 'jet', dr, ref: ft.stake && regleDeLEnjeu(ft.stake) })) } : {};
 }
 
+/** Ce que le lieu où se tient `c` ajoute à son Test `ft` (`lignesDuLieuAuRecit`). EDO 21 l.25 */
+export const lieuDuJeteur = (ft: FlowTest, c: Combatant, cc: ConditionCtx, cat: Catalogue): LigneDeDR[] =>
+  (cc.monde && (ft.skill || ft.characteristic) ? lignesDuLieuAuRecit(c, designeGaranti(ft, c.id), cc.monde.magieDuLieu(c), cat) : []);
+
 /** L'allure et la Manœuvrabilité du véhicule où `c` tient une station, à son Test de `conduite` ; celles de ses avaries
  *  (`drDuCritiqueDeNavire`), à tout Test non opposé de `c` quand il se conduit. SWC 05 l.33-45, l.63 */
 function drDeLaConduite(ft: FlowTest, c: Combatant, battle: Pick<BattleState, 'combatants'> | null, cat: Catalogue): LigneDeDR[] {
@@ -488,14 +495,14 @@ function drDeLaConduite(ft: FlowTest, c: Combatant, battle: Pick<BattleState, 'c
   ];
 }
 
-/** Ce que le jeteur `c` d'un Test déclenché `ft` apporte à son jet, hors Avantage : le bonus de DR du Test (`surLeDRDuJeteur`) ;
+/** Ce que le jeteur `c` d'un Test déclenché `ft` apporte à son jet, hors Avantage : le bonus de DR du Test (`surLeDRDuJeteur`) et celui du lieu (`lieuDuJeteur`) ;
  *  au Test d'Exposition, son équipement (`exposureCoatMods`, `drDExposition`) ; à celui de conduite, son véhicule (`drDeLaConduite`).
  *  LDB 18 l.332 ; LDB 65 l.44 ; MDG 76 l.45 ; SWC 06 l.79 */
 export function lignesDuJeteur(ft: FlowTest, c: Combatant, cc: ConditionCtx, cat: Catalogue, battle: Pick<BattleState, 'combatants'> | null = null): { surLaCible: ModLine[]; surLeDR: LigneDeDR[] } {
   const volet = voletDuContexte(ft.contexte);
   return {
     surLaCible: volet ? exposureCoatMods(c, volet, cat) : [],
-    surLeDR: [...(surLeDRDuJeteur(ft, cc, cat).surLeDR ?? []), ...(volet ? drDExposition(c, volet, cat) : []), ...drDeLaConduite(ft, c, battle, cat)],
+    surLeDR: [...(surLeDRDuJeteur(ft, cc, cat).surLeDR ?? []), ...lieuDuJeteur(ft, c, cc, cat), ...(volet ? drDExposition(c, volet, cat) : []), ...drDeLaConduite(ft, c, battle, cat)],
   };
 }
 
@@ -519,10 +526,16 @@ const dansSonContexte = <T extends FlowTest>(ft: T, echec: Flow): T => {
 /** Les lignes de jeteur de `c` (`lignesDuJeteur`) et son Avantage à un Test de combat non opposé (`elanDuTestDeCombat`), à son
  *  Test `ft` jeté sans ligne, hors de ce que tout Test lit de lui (`lignesDuTesteur`) : leur part à la cible et au DR.
  *  CRB 024 l.58-63 ; LDB 14 l.213 */
-export function apportsAuJetBrut(c: Combatant, ft: FlowTest, cc: ConditionCtx, cat: Catalogue, battle: Pick<BattleState, 'combatants'> | null = null): { value: number; dr: number } {
+export function apportsAuJetBrut(c: Combatant, ft: FlowTest, cc: ConditionCtx, cat: Catalogue, battle: Pick<BattleState, 'combatants'> | null = null): { value: number; dr: number; surLeDR: LigneDeDR[] } {
   const { surLaCible, surLeDR } = lignesDuJeteur(ft, c, cc, cat, battle);
   const lignes = [...(ft.opposed ? [] : elanDuTestDeCombat(c, ft, cat)), ...surLaCible];
-  return { value: lignes.reduce((s, l) => s + l.value, 0), dr: sommeDesModificateursDR(surLeDR) };
+  return { value: lignes.reduce((s, l) => s + l.value, 0), dr: sommeDesModificateursDR(surLeDR), surLeDR };
+}
+
+/** Le jet `t` sans fenêtre, aux dés que son d100 fait lancer à ses lignes `surLeDR` (`LigneDeDR.auDe`). EDO 21 l.25 */
+export function jetAuxDesDeSesLignes(t: TestResult, surLeDR: readonly LigneDeDR[]): TestResult {
+  const dr = drAuDe(t, avecLesDesTombes(surLeDR, t.roll, (de) => rollDice(de, battleRng())));
+  return dr ? bumpSL(t, dr) : t;
 }
 /** Les Conditions des lignes « Tests » de Talent (`conditionsTenues`), exigées de qui monte une ligne déclenchée. CRB 021 l.340 */
 type WhenHolds = NonNullable<RollLineSpec['whenHolds']>;
@@ -1356,7 +1369,7 @@ export function resolveFlowTest(ctx: ExecCtx, node: Extract<Flow, { kind: 'test'
   const duTesteur = lignesDuTesteur(c, face, difficulty, cat);
   const jet: JetDeTest = { porteur: c.id, teste, ...contexteDuSujet({ ...decision.sujet, adversaire }, cat) };
   const cibleDuJet = cibleDuTest(base, difficulty, penalty + apports.value + duTesteur.mods.reduce((n, l) => n + l.value, 0), getTestPolicy(cat), apports.dr + sommeDesModificateursDR([...duTesteur.modsDR, ...contreLePorteur.surLeDR]));
-  const t = deImpose === undefined ? jeterLeTest(jet, cibleDuJet, battleRng(), undefined, getTestPolicy(cat), cat) : jeterLeDe(jet, deImpose, cibleDuJet, undefined, getTestPolicy(cat), cat);
+  const t = jetAuxDesDeSesLignes(deImpose === undefined ? jeterLeTest(jet, cibleDuJet, battleRng(), undefined, getTestPolicy(cat), cat) : jeterLeDe(jet, deImpose, cibleDuJet, undefined, getTestPolicy(cat), cat), apports.surLeDR);
   const peche = c.sinPoints ?? 0; // LDB 40 l.36, l.46
   if (opp && aT && attacker) {
     // Test OPPOSÉ inline : l'attaquant figé (1ʳᵉ position) vs le jet du défenseur. `t.success`/`t.sl` du

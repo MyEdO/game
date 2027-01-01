@@ -1808,9 +1808,14 @@ function combineOpposed(
   res.defenderDetail = defLine;
   res.parryWeapon = usedParry;
   Object.assign(res, opposant);
-  if (res.hit && frappeMortelleDeTaille({ size: dmgProxy?.size ?? attacker.size, swarm: attacker.swarm }, defender.size, cat)) res.cleave = true; // Frappe Mortelle (LDB 85 l.362/253) ; charge montée → Taille de la monture
+  if (res.hit && porteUneFrappeMortelle(attacker, defender, dmgProxy, cat)) res.cleave = true;
   return res;
 }
+
+/** La touche de `attacker` active-t-elle la Frappe mortelle : son Trait, ou l'écart de Taille, celle de la monture en charge.
+ *  LDB 85 l.362/253 ; LDB 14 l.181 ; EDOC 108 l.53 */
+const porteUneFrappeMortelle = (attacker: Combatant, defender: Combatant, dmgProxy: AttackOptions['dmgProxy'], cat: Catalogue): boolean =>
+  traitCapability(attacker.traits, 'frappeMortelle', cat) || frappeMortelleDeTaille({ size: dmgProxy?.size ?? attacker.size, swarm: attacker.swarm }, defender.size, cat);
 
 /** Attaque de mêlée sans défense, à partir d'un jet d'attaque déjà obtenu. LDB 16 l.135 ; LDB 16 l.113 ;
  *  LDB 15 l.63 */
@@ -1872,7 +1877,7 @@ function passiveOutcome(
     issue: { genre: 'manque', attaquant: nomDe(attacker), cible: nomDe(defender) },
   };
   const res = applyHit(attacker, defender, weapon, ligne, dr, atk.isDouble && ligne.success, derivation, localisationDuCoup(attacker, weapon, location), dmgProxy, undefined, withhold);
-  if (kind === 'melee' && res.hit && frappeMortelleDeTaille({ size: dmgProxy?.size ?? attacker.size, swarm: attacker.swarm }, defender.size, cat)) res.cleave = true; // LDB 85 l.362/253 ; LDB 14 l.181
+  if (kind === 'melee' && res.hit && porteUneFrappeMortelle(attacker, defender, dmgProxy, cat)) res.cleave = true;
   return res;
 }
 
@@ -2312,6 +2317,11 @@ export function localisationsAbsentes(cible: Combatant, cat: Catalogue): Readonl
   return new Set(opsPassivesDe(cible, cat).flatMap((op) => (op.op === 'localisationAbsente' ? op.localisations : [])));
 }
 
+/** Où porte le coup qui tombe en `lieu` au DR `dr` : au corps, si cette Localisation manque à `cible` et que ce DR l'y ramène. PDTC 78 l.222 */
+export function lieuDeLaTouche(cible: Combatant, lieu: HitLocation, dr: number, cat: Catalogue): HitLocation {
+  return opsPassivesDe(cible, cat).some((op) => op.op === 'localisationAbsente' && op.auCorpsDes !== undefined && dr >= op.auCorpsDes && op.localisations.includes(lieu)) ? 'corps' : lieu;
+}
+
 /** Le coup a-t-il raté sur une Localisation absente, son Test réussi : ni échec au jet, ni défaite. EERC 030 l.39 */
 export function rateSurLocalisationAbsente(res: Pick<AttackResult, 'issue'>): boolean {
   return 'lieu' in res.issue;
@@ -2324,13 +2334,15 @@ export function toucheATrancher(res: Parameters<typeof localisationATirer>[0], c
 }
 
 /** Le coup `res` jugé à sa Localisation finale : il rate sur une Localisation absente de `cible`, sans Avantage pour
- *  personne ; une Localisation encore à tirer ne le juge pas. EERC 030 l.39 ; EDOC 084 l.51 ; LDB 18 l.53 */
+ *  personne ; une Localisation encore à tirer ne le juge pas. EERC 030 l.39 ; EDOC 084 l.51 ; LDB 18 l.53 ; PDTC 78 l.222 */
 export function jugerLaLocalisation(res: AttackResult, attaquant: Combatant, cible: Combatant, cat: Catalogue): AttackResult {
   if (!res.hit || !res.location) return res;
   const absentes = localisationsAbsentes(cible, cat);
   if (!absentes.size || toucheATrancher(res, cible, cat)) return res;
   const { lieu } = lieuxDuCoup(res.location, localisationRelanceeDe(res), cat);
   if (!absentes.has(lieu)) return res;
+  const porte = lieuDeLaTouche(cible, lieu, res.netSL, cat);
+  if (porte !== lieu) return { ...res, critLocation: porte };
   return {
     ...res, hit: false, netSL: 0, critical: false, damage: 0, woundsLost: 0, autoKill: false, cleave: false, sansPrise: undefined,
     advantageTo: null, defenderDefeated: false,
@@ -2348,8 +2360,9 @@ export function compteDuCoup(
   const coup = { coupCritique: causeDuCoupCritique(res), prise: toucheAvecPrise(res), current: cible.wounds.current };
   const relancee = localisationRelanceeDe(res);
   const aTirer = localisationATirer(res);
+  const touches = lieuxDuCoup(res.location, relancee, cat);
   const lieux: Pick<CompteDuCoup, 'lieu' | 'lieuDuDouble' | 'lieuATirer'> = {
-    ...lieuxDuCoup(res.location, relancee, cat), ...(aTirer && jeuDeCritique(false, cat) !== 'crb' ? { lieuATirer: true } : {}),
+    ...touches, ...(touches.lieuDuDouble ? { lieuDuDouble: lieuDeLaTouche(cible, touches.lieuDuDouble, res.netSL, cat) } : {}), ...(aTirer && jeuDeCritique(false, cat) !== 'crb' ? { lieuATirer: true } : {}),
   };
   const { lieu, lieuDuDouble } = lieux;
   const devie = apresDeviations(cible, lieu, n, { usee }, cat);
@@ -2370,7 +2383,7 @@ export function compteDuCoup(
   if (res.retenu && regimeDesBlessures(cat).regime === 'crb') {
     return { compte: { ...compte, critiques: [] }, ...lieux, coupCritique: false };
   }
-  // CRB 038 l.51-53 ; EDOC 084 l.51
+  // CRB 038 l.51-53 ; EDOC 084 l.51 ; PDTC 78 l.222
   if (lieuDuDouble && localisationsAbsentes(cible, cat).has(lieuDuDouble)) {
     return { compte: sansLeCoupCritique(compte), ...lieux, coupCritique: false };
   }
@@ -2570,7 +2583,7 @@ function applyHit(
   weapon = profilDuCoup(weapon, withholding, cat);
   // Un OBJET INANIMÉ (structure/véhicule/affût) n'a PAS de Tableau de Localisation → aucune localisation
   // (l'affichage omet alors le membre, et le résolveur de Blessures l'ignore déjà : armure 0 partout).
-  const loc = isInanimate(defender) ? undefined : (forcedLoc ?? localisationTouchee(reverseRoll(atkBd.roll), defender, cat));
+  const loc = isInanimate(defender) ? undefined : lieuDeLaTouche(defender, forcedLoc ?? localisationTouchee(reverseRoll(atkBd.roll), defender, cat), dr, cat);
   const tiree = localisationDeLaCoque(defender, atkBd.roll, derivation.cote, cat);
   const imposee = isVehicle(defender) ? entreeDe('trappings', weapon.munition, cat)?.sousLaFlottaison : undefined; // DPG 30 l.151
   const emplacement = imposee ? { id: imposee.id } : derivation.emplacement ?? (tiree && { id: tiree });

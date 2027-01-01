@@ -341,7 +341,7 @@ function entreeDeLIA(enemy: Combatant, get: Get): EntreeDeLIA {
   // Qui contrerait d'office l'incantation sur chaque cible (`contreLanceurPrevu`), et les chances de ses Tests. LDB 46 l.159
   const contreurs = new Map<string, Combatant | undefined>();
   const contreurSur = (cible: Combatant): Combatant | undefined => {
-    if (!contreurs.has(cible.id)) contreurs.set(cible.id, contreLanceurPrevu(counterspellCandidates(battle, scene, (c) => voileDuLieu(get(), c), enemy, cible, get().catalogue), get().catalogue));
+    if (!contreurs.has(cible.id)) contreurs.set(cible.id, contreLanceurPrevu(get(), counterspellCandidates(battle, scene, (c) => voileDuLieu(get(), c), enemy, cible, get().catalogue)));
     return contreurs.get(cible.id);
   };
   const chancesDuContreSort = new Map<string, number>();

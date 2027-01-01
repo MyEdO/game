@@ -59,7 +59,7 @@ const MIGRES: readonly [string, unknown, Record<string, string>][] = [
     corruption: 'Corruption', site: 'Site',
   }],
   ['arcane-phenomena.testMods[].tests[]', phenomenonTestSchema, {
-    incantation: 'Incantation', focalisation: 'Focalisation', dissipation: 'Dissipation',
+    incantation: 'Incantation', focalisation: 'Focalisation', dissipation: 'Dissipation', 'langue-magick': 'Langue (Magick)',
   }],
   ['arcane-phenomena.windSaturationEffects[].effects[].tier', saturationTierSchema, {
     premier: 'Premier signe', courant: 'Signe courant', extreme: 'Signe extrême',

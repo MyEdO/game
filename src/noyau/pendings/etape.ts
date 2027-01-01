@@ -57,7 +57,7 @@ import type {
   ClotureALier,
   Suite,
 } from './cloture';
-import type { ColonnesDeMutation, PendingMutationStep, PendingMiscastStep, PendingBladeTrap, PendingDeuxJets } from './incident';
+import type { ColonnesDeMutation, PendingMutationStep, PendingMiscastStep, PendingBladeTrap, PendingDeuxJets, PendingTestRetenu } from './incident';
 import type { CorruptionDue, CoupALocaliser, CritiqueSansTouche, IllusionDeCritique, RevealEntry, PendingDeviation, PendingCritSeverity } from './critique';
 import type { BordeeAJouer, CritiqueDeStructureDu, DebrisDus, TirAuHasardDu, TirsDeBordee } from './coup';
 import type { EtapeDeVortex, PendingAmorti, QueueDuCoup, RenvoiDuCoup, PendingWardSave, PendingAbsorption, PendingCasseDArme } from './suiteDuCoup';
@@ -80,6 +80,8 @@ export interface FormationDEquipage { competence: { id: string; spec?: string };
  *  deux Flows OPTIONNELS pour l'étape GÉNÉRIQUE `testDeclenche` (la conséquence `onSuccess`/`onFail`
  *  voyage dans le `meta`, exécutée par l'applier — un Flow est pur-donnée, donc sérialisable). */
 export interface CascadeStepMeta {
+  /** L'applier de l'étape joue lui-même ce que le dé de son Test coûte au lieu (`suitesDuTest`). EDO 21 l.25 */
+  contrecoupJoue?: true;
   /** Un type par ligne, triés au nom. #5041 */
   [key: string]:
     | { spellId: string; supportUid?: string }
@@ -911,6 +913,9 @@ interface CascadeStepCore extends Omit<RollParticipant, 'interactive'> {
   /** Étape de CHOIX « deux jets, en garder un » (`rollSeam.gardeDeDeuxJets`) : l'étape doublée et ses deux jets
    *  tirés au montage ; l'applier insère l'étape doublée au jet gardé (`chosen`). MSRC 61 l.181 */
   deuxJets?: PendingDeuxJets;
+  /** Étape de DÉS d'une ligne de DR (`LigneDeDR.auDe`) : le Test qui les a fait lancer, que l'applier rend à la séquence
+   *  avec leur total. EDO 21 l.25 */
+  testRetenu?: PendingTestRetenu;
   /** Étape de REPRISE « fuite » (LDB 15 l.68) : le coup dans le dos a SUSPENDU son application (choix
    *  de Déviation Critique du fuyard) ; une fois le Critique tranché, l'applier `mouvementDeFuite` complète la
    *  fuite (États Brisés + libération des Engagements + budget de Course) — jamais avant. */

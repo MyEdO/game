@@ -1509,7 +1509,7 @@ export type GesteJoue =
   | { verbe: 'sAsseoir' | 'seLever' | 'fouiller' | 'monterLaTente' | 'seMenager' | 'continuerAPied' | 'reprendreLaSelle' | 'repasserAuPas' | 'refuserLeTribut' | 'abandonnerLaManche' | 'effacerUneChouette' | 'refuserLeMarche' | 'renierLeMarche' }
   /** `trouves` : les objets que `lieu` cachait, aucun s'il est vide. MyEdO/game#5215 */
   | { verbe: 'fouillerLeLieu'; lieu: Designe; trouves: readonly ObjetTenu[] }
-  | { verbe: 'prendreLeNavire' | 'laisserLeNavire'; navire: Designe }
+  | { verbe: 'prendreLeNavire' | 'laisserLeNavire' | 'perdreLeNavire'; navire: Designe }
   | { verbe: 'armerLePoste'; piece: NomDeDonnee; navire: Designe }
   /** EDOC 044 l.93, EDOC 047 l.34 ; EW 19 l.139 */
   | { verbe: 'laisserLeVehicule' | 'reprendreLeVehicule'; vehicule: Designe }

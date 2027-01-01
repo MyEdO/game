@@ -7,7 +7,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { DOMAINE_B, SORT_COMMUN } from '../engine/ventsDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { tirerLeSort } from '../engine/lecture';
-import { castTestOf } from '../engine/magic';
+import { castOvercastSurplus, castTestOf } from '../engine/magic';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { nomDe } from '../engine/nom';
@@ -47,6 +47,7 @@ const OBSCUR = 'anneau-obscur-de-test';
 const ECORCE = 'ecorce-de-test';
 const RECUEIL = 'recueil-de-test';
 const IMPIE = 'parchemin-impie-de-test';
+const MORT = 'anneau-a-deux-usages-de-test';
 const LETTRE = 'talent-de-lecture-de-test';
 const TABLE = 'table-des-sorts-de-test';
 const EXPOSE = { kind: 'si', condition: { kind: 'domaineDeLObjet', parmi: [NOIR.id] }, alors: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'corruptionExposure', niveau: 'moderee', nature: 'physique' }] } } };
@@ -63,6 +64,7 @@ const CAT = catalogueAvec({
     bijou(OBSCUR, { lecture: { sansTest: true, spell: { id: SORT }, when: { kind: 'not', of: { kind: 'astreVisible', astre: { id: 'soleil' } } }, imparfaite: 'mineure' }, recharge: { heures: 24 } }),
     bijou(RECUEIL, { lecture: { sansTest: true, spells: [SORT, SORT_NOIR], when: { kind: 'has', who: 'caster', what: 'talent', ref: { id: LETTRE } } }, recharge: { heures: 24 } }),
     bijou(IMPIE, { specsSource: 'sorts', lecture: { sansTest: true, domain: { id: NOIR.id } } }),
+    bijou(MORT, { lecture: { sansTest: true, spell: { id: SORT }, dr: 6 }, doses: 2 }),
     bijou(ECORCE, { specsSource: 'creaturesVisees' }),
   ],
   'talents.json': [{ id: LETTRE, type: 'talents', label: 'Talent de lecture de test', max: 1, desc: 'Talent de test.', source: LIVRE }] as never,
@@ -115,6 +117,21 @@ describe('l’anneau de sort', () => {
     etat().jetAnnuler('cascade');
     expect(incantationEnCours(etat())).toBeNull();
     expect(offre(heros(h), a).refus, 'l’annulation ne dépense rien').toBeNull();
+  });
+
+  it('qui donne son DR le lance à ce DR, son surplus mesuré au NI du Sort, et part à son dernier usage (PDTC 63 l.126 ; LDB 47 l.17)', () => {
+    const a = objet(MORT);
+    const h = porteur(a);
+    banc.setState({ party: [h] });
+    const restent = [1, 2].map(() => {
+      vise(heros(h), heros(h).items![0], SORT);
+      const { result } = incantationEnCours(etat())!;
+      expect(result).toMatchObject({ cast: true, sansTest: true, sl: 6 });
+      expect(castOvercastSurplus({}, result!, undefined, heros(h), CAT), 'DR 6, NI 4').toBe(2);
+      etat().jetValider('cascade');
+      return heros(h).items!.length;
+    });
+    expect(restent).toEqual([1, 0]);
   });
 
   it('se contre comme tout Sort, à +0 DR (LDB 46 l.159)', () => {

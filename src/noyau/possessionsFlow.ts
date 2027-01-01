@@ -428,8 +428,14 @@ export function detruireLaPossession(get: Get, set: Set, uid: string, source: So
   return [entreeDeFait(proprietaire, faitDePossession(proprietaire, { possession: { id: uid, nom } }, -1), source)];
 }
 
+/** Les bêtes qui tiraient le navire de campagne lâchent ses traits. */
+export function lacherLesTraitsDuNavire(get: Get, set: Set): void {
+  const { catalogue } = get();
+  set((s) => ecrireLePorteur(s, s.possessions.flatMap((p) => (p.nature === 'bete' && tireLaCoque({ station: p.corps?.station }, catalogue) ? [p.uid] : [])), (b) => ({ ...b, station: undefined })));
+}
+
 /** Le navire de campagne `vessel` perdu : chaque lot de sa cale dit perdu sur sa coque sous `source`, puis le navire levé
- *  de l'état ; rend les faits de ces pertes. MDG 70 l.23 ; Lustria 87 l.35 ; #6877 */
+ *  de l'état ; rend les faits de ces pertes. L'appelant lâche ses traits (`lacherLesTraitsDuNavire`), le naufrage à sa clôture. MDG 70 l.23 ; Lustria 87 l.35 ; #6877 */
 export function perdreLeNavireDeCampagne(get: Get, set: Set, vessel: CampaignVessel, source: SourceDuFait | undefined): Applique {
   const cale = vessel.cargo ?? [];
   const cargaison = faitsDeCargaison(get(), vessel.uid, cale.filter((l) => l.enc > 0).map((l) => ({ cargoId: l.cargoId, enc: -l.enc })), 0, source);
@@ -524,7 +530,7 @@ export function sinistrerLesCoques(
       return coulees.flatMap((p) => detruireLaPossession(get, set, p.uid, source, { genre: 'noyade' }));
     }
     const applique = perdreLeNavireDeCampagne(get, set, c.vessel, source);
-    set((s) => ecrireLePorteur(s, s.possessions.flatMap((p) => (p.nature === 'bete' && tireLaCoque({ station: p.corps?.station }, cat) ? [p.uid] : [])), (b) => ({ ...b, station: undefined })));
+    lacherLesTraitsDuNavire(get, set);
     return applique.length ? applique : [entreeDeDonnee({ category: 'vehicles', id: c.vessel.vehicleId }, { nature: 'coqueSinistree', nom })];
   });
 }

@@ -83,6 +83,7 @@ import {
   malepierreItemOf,
   roundsDeReserveAboutie,
   tableDeMaladresseDeFocalisation,
+  testAuLieu,
 } from '../../engine/magic';
 import { magieDuLieu } from '../magieDuLieu';
 import { progresDeFocalisation } from '../progresEtendu';
@@ -417,7 +418,7 @@ export function appliquerLaFocalisation(get: Get, set: SetFn, step: CascadeStep 
   lignes.push({ sorte: 'etendu', test: 'focalisation', porteur: nomDe(caster), objet: dataLabel(spell.label), cumul: reserve, cible: ni });
   // LDB 46 l.143 ; VDM 10 l.149 ; CRB 070 l.63
   if (perte) lignes.push(...perdreDeLaFocalisation(get, set, caster, spell, perte.de, composant));
-  const suites = suitesDuTest(get, caster, contrecoups, { propre, roll, reussi: success, composant: composant || !!perte });
+  const suites = suitesDuTest(get, caster, testAuLieu('focalisation'), contrecoups, { propre, roll, reussi: success, composant: composant || !!perte });
   jouerLesOpsDuDe(get, set, caster, suites.ops);
   const regime = { ...regimeDuSort(caster, contrecoups, spell, composant, cat), dr };
   for (const { severite, zone, sansRemede } of suites.tirages) lignes.push(...applyMiscast(get, set, caster, severite, { ...regime, ...sujetsDuTirage(get, set, caster, zone), sansRemede }));

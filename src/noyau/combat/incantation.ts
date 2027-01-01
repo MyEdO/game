@@ -62,7 +62,7 @@ import {
   auDomaineDeFocalisation,
   focalisationTestee,
   focalisationValue,
-  lancementSansTest,
+  lancementDeLObjet,
   resolveMagicMissile,
   resolveCasting,
   castOvercastSurplus,
@@ -381,7 +381,7 @@ export function castRefused(get: Get, set: SetFn, actor: Combatant, raison: Rais
  *  l'IA (`buildAiInput`).
  *  LDB 43 l.145 ; LDB 48 l.201, l.686 ; LDB 40 l.40-42 ; LDB 46 l.182-192 ; LDB 47 l.28 ; CRB 024 l.58-63 ; CRB 115 l.174 */
 export function jetNaturelDIncantation(
-  s: Jeu, p: Pick<IncantationEnCours, 'zone' | 'missile' | 'discreet' | 'vents' | 'rituel'>, lanceur: Combatant, cible: Combatant, spell: SpellLike, cat: Catalogue, jete = true,
+  s: Jeu, p: Pick<IncantationEnCours, 'zone' | 'missile' | 'discreet' | 'vents' | 'rituel' | 'desDuTest'>, lanceur: Combatant, cible: Combatant, spell: SpellLike, cat: Catalogue, jete = true,
 ): { difficulty: Difficulty; extraMod: number; mods: ModLine[]; sea: ReturnType<typeof seaMagicContext>; env: MagieDuTest; missile: boolean; soutien?: SupportDetail; sources: readonly LigneDeSource[] } {
   const sansCible = zoneNonPosee(p);
   const ctx = castContextMods(s, lanceur, cible, spell, { skipWard: sansCible, rituel: p.rituel }, cat);
@@ -391,7 +391,7 @@ export function jetNaturelDIncantation(
   const discreet = !!p.discreet && castInfoIsPrayer(spell) && !!regle('priere-conviction', cat);
   const resistance = sansCible ? [] : lignesDeResistance([cible], spell, cat);
   return {
-    difficulty: discreetPrayerDifficulty(castInfo(spell).difficulty ?? DIFFICULTE_PAR_DEFAUT, discreet && !missile), sea: seaMagicContext(s, lanceur), env: { ...magieDuLieu(s, lanceur), foule: ctx.foule.dr, ...(resistance.length ? { resistance } : {}) }, missile,
+    difficulty: discreetPrayerDifficulty(castInfo(spell).difficulty ?? DIFFICULTE_PAR_DEFAUT, discreet && !missile), sea: seaMagicContext(s, lanceur), env: { ...magieDuLieu(s, lanceur), foule: ctx.foule.dr, ...(resistance.length ? { resistance } : {}), ...(p.desDuTest ? { desDuTest: p.desDuTest } : {}) }, missile,
     extraMod: ctx.total + (vents?.value ?? 0) + (soutien?.bonus ?? 0), mods: vents ? [...ctx.mods, vents] : ctx.mods,
     ...(soutien ? { soutien } : {}), sources: [...ctx.foule.sources, ...(soutien?.avantage ?? [])],
   };
@@ -427,7 +427,8 @@ export function soutienDeLaFocalisation(s: Jeu, lanceur: Combatant, sort: SpellL
  *  posée d'avance ; celle d'un Projectile en jette la Localisation. ADE II 21 l.457, l.463 */
 function lancementSansJet(s: Jeu & CatalogueDeLaPartie, pc: IncantationDue, caster: Combatant): IncantationDue {
   const spell = effectiveSpellOf(pc, caster, s.catalogue);
-  return spell && !pc.missile && castInfo(spell).sansTest ? { ...pc, ...issueDeLIncantation(s, pc, caster, spell, lancementSansTest()) } : pc;
+  return spell && !pc.missile && castInfo(spell).sansTest
+    ? { ...pc, ...issueDeLIncantation(s, pc, caster, spell, lancementDeLObjet(caster, spell, magieDuLieu(s, caster), pc.rituel?.niMods ?? [], 0, s.catalogue)) } : pc;
 }
 
 /** Le jet d'Incantation `de` de l'attente `p` de `lanceur` sur `cible`, à son contexte naturel (`jetNaturelDIncantation`) ; celui
@@ -1411,7 +1412,7 @@ export function etapeDeDissipation(get: Get, lanceur: Combatant, cible: Omit<Dis
   const gratuite = !!seul && 'gratuite' in seul;
   const partenaires = !seul ? soutenuPartners(lanceur, acteursEnJeu(s), cat).filter((c) => !battle || aUneActionADonner(battle, c)) : [];
   const membres = [lanceur, ...partenaires];
-  const voie: VoieDeDissipation = impose === undefined ? (c) => voieDuContreSort(c, cat, true) : () => RESISTANCE_A_LA_MAGIE;
+  const voie: VoieDeDissipation = impose === undefined ? (c) => voieDuContreSort(c, magieDuLieu(s, c), cat, true) : () => RESISTANCE_A_LA_MAGIE;
   const sort = entreeDe('spells', cible.spellId, cat);
   const domaine = sort && domaineAssocie(sort, cat);
   const montee = monoStep({
@@ -1425,7 +1426,7 @@ export function etapeDeDissipation(get: Get, lanceur: Combatant, cible: Omit<Dis
       tenter: (c) => peutDissiper(c, cat, true),
     },
     test: voie,
-    ligne: { surLeDR: (jeteur) => lignesDuTestDeMagie(jeteur, 'dissipation', 'toujours', { env: magieDuLieu(s, jeteur) }, cat) },
+    ligne: { surLeDR: (jeteur) => lignesDuTestDeMagie(jeteur, 'dissipation', 'toujours', { env: magieDuLieu(s, jeteur), teste: voie(jeteur) }, cat) },
     extendedDrTarget: cible.ni, extendedDrDone: cumulDeDissipation({ spellId: cible.spellId, spellCasterId: cible.casterId }, [lanceur]),
     meta: { lanceur: lanceur.id, sort: cible.spellId, lanceurDuSort: cible.casterId, libelle: cible.label, source: entiteDAction('dissipation-sort'), ...(gratuite ? { sansAction: true } : {}),
       ...(sortsActifs([lanceur], [], cat).some((a) => a.spellId === cible.spellId && a.casterId === cible.casterId) ? { subi: true } : {}) },
@@ -1467,7 +1468,7 @@ export function etapeDeFocalisation(get: Get, lanceur: Combatant, sort: SpellDat
     stake: stakeRef('flux', 'focalisation-test', { values: { ni } }, cat),
     domaine: domaineDuLancement(lanceur, spell, cat), ...duChaos(spell, cat),
     extendedDrTarget: ni, extendedDrDone: reserveDeFocalisation(spell, lanceur, cat),
-    meta: { sort: spell.id, ...domaineDe(spell), ...(sort.canal ? { canal: sort.canal } : {}), source: entiteDAction('focalisation'), ...(rituel ? { rituel, apresSuite: [{ verbe: 'avancerHorloge', minutes: TIME_COST.combatRound }, { verbe: 'poursuivreLeRituel', rituel, etape: 'tour' }] } : {}) },
+    meta: { sort: spell.id, contrecoupJoue: true, ...domaineDe(spell), ...(sort.canal ? { canal: sort.canal } : {}), source: entiteDAction('focalisation'), ...(rituel ? { rituel, apresSuite: [{ verbe: 'avancerHorloge', minutes: TIME_COST.combatRound }, { verbe: 'poursuivreLeRituel', rituel, etape: 'tour' }] } : {}) },
     ...(rituel ? {} : { annulable: {} }),
   }, cat);
 }

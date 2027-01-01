@@ -52,6 +52,8 @@ export type MagicEnvironment = z.input<typeof etatMagiqueSchema> & {
   flux?: number;
   /** Nul ne choisit le Flux depuis un appui arcanique. HEPG 42 l.71 */
   fluxSansMaitre?: true;
+  /** Les dés qu'un d100 a fait lancer au Test en cours (`LigneDeDR.auDe`). EDO 21 l.25 */
+  desDuTest?: { roll: number; dr: number };
 };
 
 /** Les paliers de Saturation où une région monte et descend, du plus bas au plus haut. VDM 85 l.3-12 */
@@ -251,6 +253,14 @@ export function aidesDuLieu(env: MagicEnvironment, cat: Catalogue): { vents: rea
 const ouvertAu = (porteur: SaturationLevel | ArcanePhenomenon, caster: Combatant | undefined, cat: Catalogue): boolean =>
   !('acces' in porteur) || !porteur.acces || (caster !== undefined && evalCondition(porteur.acces, conditionLockCtx(caster, cat), cat));
 
+/** Un Test de magie tel que le lit le lieu : ce qu'il joue d'un Sort, rien pour le Test d'un récit, et s'il est de Langue
+ *  (Magick). EDO 21 l.25 ; EER 040 l.15 ; DPG 34 l.219 */
+export interface TestAuLieu { readonly joue?: Exclude<PhenomenonTest, 'langue-magick'>; readonly langueMagick: boolean }
+
+/** Le modificateur `mod` vise-t-il le Test `test` ? EDO 21 l.25 ; EER 040 l.15 ; VDM 86 l.52 */
+const viseLeTest = (mod: PhenomenonTestMod, test: TestAuLieu): boolean =>
+  mod.tests.some((vise) => (vise === 'langue-magick' ? test.langueMagick : vise === test.joue));
+
 /**
  * Lignes de DR que l'état magique du lieu apporte au Test `test` de `spell`, au Domaine où `caster` le lance : une par
  * palier ou phénomène dont la portée tient. `part` : ce qui vaut toujours, ou ce qui ne compte que sur un Test réussi
@@ -259,7 +269,7 @@ const ouvertAu = (porteur: SaturationLevel | ArcanePhenomenon, caster: Combatant
  */
 export function lignesDuLieu(
   spell: SpellDomainRef,
-  test: PhenomenonTest,
+  test: TestAuLieu,
   part: 'toujours' | 'reussite',
   env: MagicEnvironment,
   caster: Combatant | undefined = undefined,
@@ -269,14 +279,17 @@ export function lignesDuLieu(
   const lance = caster ? auDomaineDuLancement(caster, spell, cat) : spell;
   return modsOf(env, cat).filter(({ porteur }) => ouvertAu(porteur, caster, cat)).flatMap(({ porteur, label, occ }) => {
     const mods = (porteur.testMods ?? []).filter((mod) =>
-      mod.tests.includes(test)
+      viseLeTest(mod, test)
       && (mod.surReussite === true) === (part === 'reussite')
-      && !(occ && env.neutralises?.includes(occ.id) && modDR(mod, occ.dr) > 0 && test !== 'dissipation')
+      && !(occ && env.neutralises?.includes(occ.id) && modDR(mod, occ.dr) > 0 && test.joue !== 'dissipation')
       && scopeMatches(mod.scope, lance, env, caster, cat)
       && windRestrictionHolds(mod, lance, occ?.ventsDeMagie));
-    if (!mods.length) return [];
-    const dr = mods.reduce((somme, mod) => somme + modDR(mod, occ?.dr), 0);
-    return [{ label, dr, famille: 'circonstance' as const, ref: { category: 'arcanePhenomena', id: porteur.id } }];
+    const ligne = { label, famille: 'circonstance' as const, ref: { category: 'arcanePhenomena', id: porteur.id } };
+    const fixes = mods.filter((mod) => !mod.siLeDe);
+    return [
+      ...(fixes.length ? [{ ...ligne, dr: fixes.reduce((somme, mod) => somme + modDR(mod, occ?.dr), 0) }] : []),
+      ...mods.flatMap(({ siLeDe, ...mod }) => (siLeDe ? [{ ...ligne, dr: modDR(mod, occ?.dr), auDe: { contient: siLeDe.contient, dr: { ...siLeDe.dr }, ...(env.desDuTest ? { tombe: env.desDuTest } : {}) } }] : [])),
+    ];
   });
 }
 
@@ -288,9 +301,17 @@ export function environmentNIMods(env: MagicEnvironment, cat: Catalogue = catalo
   return phenomenesOuverts(env, cat).flatMap(({ phenomene }) => phenomene.niMods ?? []);
 }
 
-/** Les chiffres du dé que portent les phénomènes du lieu que leur règle ouvre. EDOC 101 l.13 */
-export function chiffresDuLieu(env: MagicEnvironment, cat: Catalogue = catalogueDuProcessus()): PorteurDeChiffres[] {
-  return phenomenesOuverts(env, cat).flatMap(({ phenomene }) => phenomene.chiffres ? [{ chiffres: phenomene.chiffres, source: { kind: 'phenomene', id: phenomene.id } }] : []);
+/** Les chiffres du dé du Test `test` que portent les phénomènes du lieu que leur règle ouvre : les leurs, d'une Incantation ou
+ *  d'une Focalisation, et ceux des modificateurs qui le visent (`siLeDe`). EDOC 101 l.13 ; EDO 21 l.25 */
+export function chiffresDuLieu(env: MagicEnvironment, test: TestAuLieu, cat: Catalogue = catalogueDuProcessus()): PorteurDeChiffres[] {
+  const lance = test.joue === 'incantation' || test.joue === 'focalisation';
+  return phenomenesOuverts(env, cat).flatMap(({ phenomene }) => {
+    const chiffres = [
+      ...(lance ? phenomene.chiffres ?? [] : []),
+      ...(phenomene.testMods ?? []).flatMap((mod) => (mod.siLeDe?.imparfaite && viseLeTest(mod, test) ? [{ resultat: { contient: mod.siLeDe.contient }, imparfaite: mod.siLeDe.imparfaite }] : [])),
+    ];
+    return chiffres.length ? [{ chiffres, source: { kind: 'phenomene' as const, id: phenomene.id } }] : [];
+  });
 }
 
 /** L'Incantation Critique est-elle ÉLARGIE aux réussites finissant par 0 (Jonction saturée,

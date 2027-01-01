@@ -30,6 +30,7 @@ import { comptePorteursDeSuite, confierLaSuite } from './effets/suites';
 import { drainPendingLog, enfilerAuJournal } from './effets/journal';
 import { plural } from './codex/mots/nombres';
 import { humanizeFlow } from './codex/mots/flux';
+import { magieDuLieu } from './magieDuLieu';
 import { humanizeOp } from './codex/humanize';
 import { chancesDuJet, conditionsTenues } from './soldeDuJet';
 import { entiteDAction, evDuGeste, journaliser } from './combatLog';
@@ -1224,7 +1225,7 @@ function etapesDeDefense(
       },
     } as const;
     // LDB 85 l.290 ; CRB 115 l.198
-    const contreSort = defense === 'init' && peutDissiper(actor, cat) ? voieDuContreSort(actor, cat) : undefined;
+    const contreSort = defense === 'init' && peutDissiper(actor, cat) ? voieDuContreSort(actor, magieDuLieu(s, actor), cat) : undefined;
     if (contreSort?.skill) {
       return monoStep({ ...etape, groupe: groupeDUnSeul(actor), ligne: { whenHolds: conditionsTenues(s) }, test: [{ test: reaction.teste }, { test: contreSort }] }, cat) ?? [];
     }

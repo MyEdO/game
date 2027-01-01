@@ -323,6 +323,8 @@ const DISPATCH = new Set<string>([
   'machoires-distensibles',
   // Élémentaires incarnés (VDM 80 l.22-26, l.55-63) : `effects`, `grantsManeuvers` et `passive`. `sablier-brise` est dans COUVERT_AILLEURS.
   'descendre-en-cendres', 'don-du-feu', 'devoreur-de-vie', 'brouillard-d-amethyste', 'sablier-de-shyish', 'silencieux',
+  // `capabilities.frappeMortelle` (EDOC 108 l.53) ; `passive` `localisationAbsente` (PDTC 78 l.222) et `immunitePsy` (PDTC 78 l.133).
+  'frappe-mortelle', 'sans-tete', 'immunite-a-la-peur',
   // Obsession (HEPG 17 l.40-42) : `passive` issueDeSeance, `effects` au choix de l'issue et à l'horloge.
   'obsession',
 ]);

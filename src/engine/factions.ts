@@ -27,6 +27,7 @@ import type { LieuAGuet } from './effectifs';
 import type { VueDesFaveurs } from './favor';
 import type { RefDeContact } from './contacts';
 import type { IntrigueEnLecture } from './intrigues';
+import type { MagicEnvironment } from './magicEnvironment';
 
 /** Ce que porte un nœud de la carte de l'état : son tenant d'auteur et les factions déclarées présentes. */
 export interface NoeudTenu {
@@ -85,6 +86,8 @@ export interface MondeEnLecture extends VueDuRavitaillement, VueDesFaveurs {
   readonly jungle: Readonly<Partial<Record<IdDeLieu, number>>>;
   /** Ce que la guerre a fait de chaque lieu (`paysDuLieu`). MyEdO/game#7713 */
   readonly pays: (lieu: IdDeLieu) => EffetsDuPays;
+  /** L'état magique du lieu où se tient `c` (`magieDuLieu`, noyau). EDO 21 l.25 */
+  readonly magieDuLieu: (c: Combatant) => MagicEnvironment;
   readonly enInterlude: boolean;
   /** Les ids des rangées d'Événement que les héros ont tirées cet interlude. LSS 41 l.9 */
   readonly rangeesTirees: readonly string[];

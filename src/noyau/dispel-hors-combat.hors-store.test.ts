@@ -6,6 +6,8 @@ import type { Combatant } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { etapeDuGenre } from './cargaison.testkit';
 import { avanceEtapeCascade, draineEtapes, soutienDe } from './cascade.testkit';
+import { lesDesA } from './battleRng.testkit';
+import { emptyScene } from './monde/scene';
 import { garanti } from '../lib/garanti';
 
 let banc: Banc;
@@ -51,6 +53,25 @@ describe('Dissipation permanente — hors combat (#461)', () => {
     expect((membre('cible').activeEffects ?? []).some((e) => e.spell?.spellId === 'malefice')).toBe(false);
     expect(membre('mage').dispel).toBeUndefined();
     expect(banc.getState().pendingCascade).toBeNull();
+  });
+
+  it('à Altdorf, un DR de plus ; au 9 du dé, 1d10 à la place et une Imparfaite Majeure (EDO 21 l.25)', () => {
+    const jouer = (de: number, phenomena: { id: string }[]) => {
+      banc = ouvrirLeBanc();
+      banc.setState({ battle: null, enSceneDepuis: 0, party: [mk('mage'), mk('cible', { talents: [], activeEffects: malediction(30, 'ennemi') })], scene: { ...emptyScene('s'), magie: { phenomena } } as never });
+      banc.getState().dissiperLeSort('mage', 'malefice', 'ennemi');
+      avanceEtapeCascade(banc.getState, () => de);
+      if (de === 19 && phenomena.length) {
+        lesDesA(7, 50, () => avanceEtapeCascade(banc.getState));
+        avanceEtapeCascade(banc.getState); // le Test, revenu de son dé
+      }
+      return { total: membre('mage').dispel?.total ?? 0, imparfaite: (banc.getState().pendingCascade?.participants ?? []).some((e) => e.table?.tableId.includes('majeure')) };
+    };
+    const ALTDORF = [{ id: 'influence-d-altdorf' }];
+    expect(jouer(18, ALTDORF)).toEqual({ total: jouer(18, []).total + 1, imparfaite: false });
+    const [nu, neuf] = [jouer(19, []), jouer(19, ALTDORF)];
+    expect([nu.imparfaite, neuf.imparfaite]).toEqual([false, true]);
+    expect(neuf.total).toBe(nu.total + 7);
   });
 
   // Dissiper son PROPRE Sort (`VDM 10 l.186`), hors combat, mesuré OFF puis ON sur un jet de même DR.

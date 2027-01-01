@@ -92,6 +92,8 @@ export function valeurDeLExemplaire(spec: DiceSpec, cle: string): number {
   const { min, max } = plageNaturelle(spec);
   return totalDuDe(spec, min + (hashSeed(cle) % (max - min + 1)));
 }
+/** L'un des deux dés du d100 `roll`, lu de 01 à 00, montre-t-il `chiffre` ? EDOC 101 l.13 */
+export const leDeMontre = (roll: number, chiffre: number): boolean => String(roll % 100).padStart(2, '0').includes(String(chiffre));
 /** Un dé qui tombe, à la porte de l'appelant : son total. */
 export type LancerUnDe = (de: DiceSpec) => number;
 /** Un dé à cent faces. */
