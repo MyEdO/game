@@ -207,6 +207,10 @@ export function navalMoveMod(traits: PorteurNaval, cat: Catalogue = catalogueDuP
   return navalPassiveOps(traits, cat).reduce((n, op) => (op.op === 'moveMod' ? n + op.mod : n), 0);
 }
 
+/** Les points de Mouvement que les Améliorations de `coque` lui donnent dans le sens du courant. MSRC 39 l.73. PUR. */
+export const navalMVersLAval = (coque: CoqueEquipee, cat: Catalogue): number =>
+  hullNavalTraits(coque, cat).reduce((m, { id }) => m + (entreeDe('navalTraits', id, cat)?.mVersLAval ?? 0), 0);
+
 /** Facteur MULTIPLICATIF du Mouvement — op `moveScale` (MÊME op que la séquelle/sort ; MSRC 39 l.27 :
  *  **Coque de course** « une rapidité équivalente à deux fois sa vitesse de Mouvement normale » → 2/1). Produit
  *  de tous les `moveScale` collectés (défaut neutre 1/1). Appliqué APRÈS les `moveMod` (ordre canonique

@@ -87,7 +87,7 @@ import type { SujetDuJet } from '../data/schemas/grammaire/mecanique/valeursDOp'
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import type { coteDeCoqueSchema } from '../data/schemas/grammaire/localisation';
 import type { z } from 'zod';
-import { defenseurImmobile, emplacementDuJet, localisationDeLaCoque } from './shipBuild';
+import { defenseurImmobile, emplacementDuJet, localisationApplicable, localisationDeLaCoque } from './shipBuild';
 import {
   Combatant,
   HitLocation,
@@ -781,7 +781,7 @@ export interface AttackResult {
   paExterne?: PaExterne[];
   /** Coup Critique (LDB 13 l.183 ; LDB 62 l.246) — jamais le dépassement, compté par `critiquesDuCoup`. */
   critical: boolean;
-  /** Le Coup Critique vient d'un palier de la manœuvre du coup (`critiqueAuPalier`). AA 85 l.15 */
+  /** Le Coup Critique vient d'un palier de la manœuvre du coup (`critiqueAuPalier`) ou de sa munition (`critiqueDeCoque`). AA 85 l.15 ; MSRC 39 l.177 */
   critiqueAuPalier?: true;
   /** Retenir ses coups effectif sur CE coup (`profilDuCoup`). LDB 18 l.30 ; AA 45 l.37, l.39. */
   retenu?: true;
@@ -2563,7 +2563,10 @@ function applyHit(
 ): AttackResult {
   const cat = catalogueDu(derivation);
   defender = avecSesAcquis(defender); // AA 85 l.30
-  const auPalier = critiqueAuPalier(weapon, atkBd.sl); // AA 85 l.15
+  const munition = isVehicle(defender) ? entreeDe('trappings', weapon.munition, cat) : undefined;
+  const promis = munition?.critiqueDeCoque; // MSRC 39 l.177
+  const critiqueDeLaMunition = promis && atkBd.success && atkBd.sl >= promis.dr && localisationApplicable(defender, promis.localisation.id, cat) ? promis.localisation : undefined;
+  const auPalier = !!critiqueDeLaMunition || critiqueAuPalier(weapon, atkBd.sl); // AA 85 l.15
   weapon = armeAuPalier(weapon, atkBd.sl, cat);
   // LDB 18 l.30 ; AA 45 l.37, l.39.
   const effective = effectiveWeapon(weapon, undefined, cat);
@@ -2575,7 +2578,7 @@ function applyHit(
   // (l'affichage omet alors le membre, et le résolveur de Blessures l'ignore déjà : armure 0 partout).
   const loc = isInanimate(defender) ? undefined : (forcedLoc ?? localisationTouchee(reverseRoll(atkBd.roll), defender, cat));
   const tiree = localisationDeLaCoque(defender, atkBd.roll, derivation.cote, cat);
-  const imposee = isVehicle(defender) ? entreeDe('trappings', weapon.munition, cat)?.sousLaFlottaison : undefined; // DPG 30 l.151
+  const imposee = critiqueDeLaMunition ?? munition?.sousLaFlottaison; // DPG 30 l.151
   const emplacement = imposee ? { id: imposee.id } : derivation.emplacement ?? (tiree && { id: tiree });
   // Coup Critique (LDB 13 l.183 ; LDB 62 l.246). Le compte des Blessures critiques, dépassement compris,
   // vit dans `critiquesDuCoup` (#1595 c.6220635824).

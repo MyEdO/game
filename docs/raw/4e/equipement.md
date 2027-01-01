@@ -1610,7 +1610,7 @@ Table des embarcations : `MSRC 32 l.21-27`.
 - **Boulet et mitraille** : *Munitions de siège*. (AA 78 l.65-90) <!-- remplace: riviere-boulet riviere-mitraille --> <!-- avec: MSRC -->
 - **Boulet** : Percutante. (MSRC 39 l.173) <!-- id: riviere-boulet -->
 - **Mitraille** : Explosion 5. (MSRC 39 l.175) <!-- id: riviere-mitraille -->
-- **Boulet chaîné** : aucun Atout, mais une Blessure Critique au gréement si tu réussis avec 4 DR ou plus. (MSRC 39 l.177)
+- **Boulet chaîné** : aucun Atout, mais une Blessure Critique au gréement si tu réussis avec 4 DR ou plus. (MSRC 39 l.177) Le livre ne dit ni son prix ni son poids : le jeu compte deux boulets, 16/– et 2 Enc (valeur maison).
 
 #### Améliorer › Vapeur et magie
 

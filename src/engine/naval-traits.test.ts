@@ -482,4 +482,22 @@ describe('ce qu’une Amélioration coûte à la coque (MDG 56 l.43, l.99 ; MSRC
     expect(voiles.issue).toMatchObject({ fragile: { amelioration: 'voilure-fragile', facteur: 2 } });
     expect(flanc.issue).not.toHaveProperty('fragile');
   });
+  it('une munition qui promet un Critique de coque le fait dès son DR, à sa Localisation, sur une coque qui la porte (MSRC 39 l.177)', () => {
+    const MUNITION = 'boulet-enchaine-de-test';
+    const cat = catalogueAvec({ 'trappings.json': [{
+      id: MUNITION, type: 'trappings', label: 'Boulet de test', accord: 'masculin', categorie: 'ammunition', subType: { id: 'munition-de-siege' }, enc: 1, availability: 'rare', reach: null,
+      localisation: null, pa: null, damage: null, qualities: [], price: { gold: 1, silver: 0, brass: 0 }, desc: 'Munition de test.', source: LIVRE, critiqueDeCoque: { localisation: { id: 'greement' }, dr: 4 },
+    }] } as never);
+    const servant = combattantDeTest({ id: 'servant', label: 'Servant', camp: 'groupe' });
+    const coup = (vehicule: string, sl: number, munition?: string) => {
+      const coque = { ...vehicleCombatant(findVehicleById(vehicule)!)!, id: 'coque' };
+      const canon = { label: 'Canon', type: 'distance', subType: 'armes-de-siege', damage: { flat: 14, plusBF: false }, range: 75, qualities: [], ...(munition ? { munition } : {}) } as unknown as Weapon;
+      const roll = garanti(Array.from({ length: 60 }, (_, i) => i + 1).find((d) => d % 11 && emplacementDuJet(coque, d, undefined, cat) !== 'greement'), vehicule, 'jet hors du gréement');
+      const { critical, emplacement } = rederivePassiveAttack(servant, coque, canon, { roll, target: 60, success: verdictFixe(true), sl: drFixe(sl), isDouble: false }, 'distance', { catalogue: cat, deFace: false });
+      return { critical, lieu: emplacement?.id };
+    };
+    expect(coup('cogue', 4, MUNITION)).toEqual({ critical: true, lieu: 'greement' });
+    expect([coup('cogue', 3, MUNITION).critical, coup('cogue', 4).critical]).toEqual([false, false]);
+    expect(coup('barque-fluviale', 4, MUNITION).critical, 'une coque sans voiles').toBe(false);
+  });
 });

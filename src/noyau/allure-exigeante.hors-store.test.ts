@@ -56,7 +56,7 @@ function juger(reussi: boolean, sl: number) {
   const jouee = { ...etape, result: { roll: 32, target: 50, success: verdictFixe(reussi), sl: drFixe(sl) } };
   return applierDe(ALLURE)!(get, set, jouee, get().party[0], { steps: [jouee], index: 0 });
 }
-const vitesse = () => vitesseDeDescente(route, BARGE, get().travelPlan!.vehicle!, CAT);
+const vitesse = () => vitesseDeDescente(route, BARGE, get().travelPlan!.vehicle!, get().travelPlan!.fromPlaceId, CAT);
 /** Les km que ferait le jour tel qu'il est posé. */
 function kmDuJour(): number {
   continueRiverDayAfterCascade(get, set);

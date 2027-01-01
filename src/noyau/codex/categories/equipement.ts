@@ -3,7 +3,15 @@ import { libelleDeDifficulte, type WeaponDamageSpec } from '../../../engine/type
 /** Les catégories du Codex : l'équipement. */
 
 import type { TrappingData } from '../../../data/schemas/trappings.types';
-import { type Catalogue, type EntreeDuDataset, coeurDeLaPartie, collectionDuCatalogue, entreeDe, entreeDuCoeurDe, libelleDe } from '../../../data/schemas/catalogue/catalogue';
+import {
+  type Catalogue,
+  type EntreeDuDataset,
+  coeurDeLaPartie,
+  collectionDuCatalogue,
+  entreeDe,
+  entreeDuCoeurDe,
+  libelleDe,
+} from '../../../data/schemas/catalogue/catalogue';
 import {
   type CodexCategorySpec,
   type CodexRow,
@@ -31,6 +39,7 @@ import { itemCapabilitiesSchema } from '../../../data/schemas/grammaire/valeurs/
 import { formatDice } from '../../../engine/dice';
 import { ammoRangeModLabel, conditionalDamageNote, rangeSpecLabel } from '../../../engine/weaponStats';
 import { qualityRefLabel, refLabel as refLabelAuCatalogue, testSkillLabel, weaponGroupLabel } from '../../../data/schemas/catalogue/libelles';
+import { navigationFluviale } from '../../../engine/riverNavigation';
 import { libelleDeValeur } from '../../../data/schemas/grammaire/meta';
 import { matiereDArmureSchema } from '../../../data/schemas/grammaire/valeurs/armure';
 import { file as fichierConstructionNavale } from '../../../data/schemas/defs/mer/ship-construction';
@@ -179,6 +188,7 @@ export const CATEGORIES_EQUIPEMENT = {
           fact(tr('codex.fiche.chargeurTire'), t.chargeurTire && formatDice(t.chargeurTire)),
           fact(tr('codex.fiche.acheteursPreferes'), t.acheteursPreferes?.map((p) => `${libelleDeValeur(metierDAcheteurSchema, p.acheteur)} ×${p.facteur}`).join(', ')),
           fact(tr('codex.fiche.clientele'), t.clientele && tr('codex.fiche.clienteleTrouvee', { difficulte: libelleDeValeur(difficultySchema, t.clientele.difficulty), partout: t.clientele.partout ? tr('codex.fiche.clientelePartout') : '' })),
+          fact(tr('codex.fiche.critiqueDeCoque'), t.critiqueDeCoque && tr('codex.fiche.critiqueDeCoque.valeur', { lieu: refLabelAuCatalogue('localisationsDeCoque', t.critiqueDeCoque.localisation, undefined, cat), dr: avecSigne(t.critiqueDeCoque.dr) })),
           fact(tr('codex.fiche.sousLaFlottaison'), t.sousLaFlottaison && refLabelAuCatalogue('localisationsDeCoque', t.sousLaFlottaison, undefined, cat))),
         sections: () => sections(
           chips(tr('codex.fiche.qualites'), fixes.map((r) => idRefRow('qualities', r.id, undefined, qualityRefLabel(r.instance, cat), cat))),
@@ -331,6 +341,11 @@ export const CATEGORIES_EQUIPEMENT = {
         fact(tr('codex.amelioration.fragile'), t.fragile && tr('codex.amelioration.fragile.valeur', { lieu: refLabelAuCatalogue('localisationsDeCoque', t.fragile.localisation, undefined, cat), facteur: t.fragile.facteur })),
         fact(tr('codex.amelioration.allure'), t.allure && tr('codex.amelioration.allure.valeur', { difficulte: libelleDeDifficulte(t.allure.difficulty, coeurDeLaPartie(cat)), echec: t.allure.echecPct, impressionnant: t.allure.impressionnantPct })),
         fact(tr('codex.amelioration.allure.avarie'), t.allure && tr('codex.amelioration.allure.avarie.valeur', { vitesse: t.allure.avarie.vitessePct, prix: t.allure.avarie.prixPct })),
+        signedFact(tr('codex.amelioration.mVersLAval'), t.mVersLAval),
+        ...(t.ventDuFleuve ? navigationFluviale(cat).windDirections.entries : []).map(({ id, label }) => {
+          const v = t.ventDuFleuve?.[id];
+          return fact(tr('codex.amelioration.ventDuFleuve', { direction: label }), v && (v.facteur ? `× ${v.facteur}` : `${avecSigne(v.ajout ?? 0)} %`));
+        }),
         signedFact(tr('codex.amelioration.moral'), t.moral),
         fact(tr('codex.fiche.choc'), t.choc ? [
           ...(t.choc.qualities ?? []).map((q) => qualityRefLabel(q, cat)),
