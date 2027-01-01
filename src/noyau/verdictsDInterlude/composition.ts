@@ -47,7 +47,7 @@ import type { SensDuStatut } from '../../engine/social';
 import { fromBrass, toBrass, toMoney } from '../../engine/money';
 import { activityById, composantsACommander, porteUnSort, viseUnGroupe } from '../../engine/activities';
 import type { ActivityDef } from '../../engine/activities';
-import { fabriqueDuCatalogue, ouvrageFixeDe, ouvrageDeRuneDe } from '../../engine/ouvrages';
+import { fabriqueDuCatalogue, ouvrageFixeDe, ouvrageDePoseDe } from '../../engine/ouvrages';
 import { outOfTradeReason } from '../../engine/disponibilite';
 import type { TrappingData } from '../../data/schemas/trappings.types';
 import { conditionCtxDe, prixHorsChoix, refusDuPrix } from '../bourseFlow';
@@ -68,7 +68,7 @@ import {
 } from './objetCompose';
 import type { ChoixDuFlow, CiblesChoisies } from './cibles';
 import { sortDeLOuvrage, groupeDeLOuvrage, refusDuGroupeAViser, chantierVise, chantiersDe, NOUVEAU_CHANTIER, creeUnArtefact } from './ouvrages';
-import { refusDesComposants, refusDeGraver, refusDArtisanat, refusDeLObjetGrave } from './artefact';
+import { refusDesComposants, refusDEngagerLaPose, refusDArtisanat, refusDeLObjetTravaille } from './artefact';
 import type { EtatDInterlude } from './etat';
 import { herosDe, nomDuHeros } from './etat';
 import type { AllocationDeLaComposition } from './prix';
@@ -90,7 +90,7 @@ import { refusDeLaBenediction, viseUnEtablissement, etablissementDeLaComposition
 import { refusDeConstruction, refusDInvention } from './inventions';
 import { refusDeLaSeance, refusDeLActivite, refusDEntrainement, refusDOuvertureDActivite } from './apprentissage';
 import { objetASpecialiser, refusDeLOuvrageASpecialiser } from './specialisations';
-import { refusDuMetier, concoctionEnCours } from './metier';
+import { refusDuMetier, refusDuMetierDeLaPose, concoctionEnCours } from './metier';
 import { refusDeLOuvrageFixe, refusDActivite } from './revenus';
 import { activiteDeLEdition, refusDeLaGeole } from './accueil';
 import { coutDeLActivite } from './offre';
@@ -331,7 +331,7 @@ export function poserDansLeBrouillon(c: CompositionDActivite, axe: AxeDuBrouillo
 }
 
 /** Refus de pratiquer l'Activité composée `c` : engager l'ouvrage choisi quand elle n'en poursuit aucun (`chantierVise`,
- *  `refusDArtisanat`, `refusDeLOuvrageFixe`, `refusDeGraver`, `refusDeBrasser`), suivre l'Entraînement choisi (`refusDEntrainement`), un Apprentissage sans Talent choisi, sinon
+ *  `refusDArtisanat`, `refusDeLOuvrageFixe`, `refusDEngagerLaPose`, `refusDeBrasser`), suivre l'Entraînement choisi (`refusDEntrainement`), un Apprentissage sans Talent choisi, sinon
  *  ouvrir l'Activité sur ses cibles (`refusDOuvertureDActivite`), puis un dé en vol à la porte (le prix d'un tuteur pris,
  *  #5489 ; le tirage des Revenus, Salzenmund 71 l.69) ou le Test d'une Activité prise. Brouillon en cours (`conclue` faux), ce qu'un choix à venir tranche (ouvrage à poursuivre ou à commencer, option, Talent, cible) ne le
  *  ferme pas. Verdict UNIQUE du choix `pratiquer`, de chaque valeur offerte à la composition, et des volets. LDB 23 l.5 */
@@ -356,7 +356,8 @@ function refusDeComposer(s: EtatDInterlude, heroId: string, c: CompositionDActiv
   if (!conclue && chantier && c.cibles.chantier === undefined && [...chantiersDe(s, h, def).map(({ ouvrage }) => ouvrage.uid), NOUVEAU_CHANTIER]
     .some((uid) => refusDeComposer(s, heroId, { ...c, cibles: { ...c.cibles, chantier: uid } }, false) === null)) return null;
   const enCours = chantier?.ouvrage.objet;
-  if (h && !chantier && ouvrageDeRuneDe(def)) return refusDeGraver(s, h, def, c, conclue);
+  const pose = ouvrageDePoseDe(def);
+  if (h && !chantier && pose) return refusDEngagerLaPose(s, h, def, pose, c, conclue);
   if (h && brasse(def)) {
     const sous = chantier ? s : avecLOffreDuTalent(s, h, c.cibles.parTalent, conclue);
     return refusDeLActivite(sous, heroId, def, { concoction: enCours?.concoction }) ?? refusDeBrasser(s, h, def, chantier, c, conclue)
@@ -372,7 +373,7 @@ function refusDeComposer(s: EtatDInterlude, heroId: string, c: CompositionDActiv
   const aComposer = objetAComposer(def);
   const fixe = ouvrageFixeDe(def);
   const refus = h && enCours ? refusDeLActivite(s, heroId, def, enCours) ?? refusDuMetier(s, h, def, enCours.id, concoctionEnCours(s, h, def.id, enCours))
-    : h && chantier?.ouvrage.rune ? refusDeLActivite(s, heroId, def) ?? refusDuMetier(s, h, def, undefined) ?? refusDeLObjetGrave(s, chantier.ouvrage)
+    : h && chantier?.ouvrage.pose ? refusDeLActivite(s, heroId, def) ?? refusDuMetierDeLaPose(s, h, def, { trappingId: chantier.ouvrage.pose.objet.id }) ?? refusDeLObjetTravaille(s, chantier.ouvrage)
     : h && fixe ? refusDeLActivite(s, heroId, def) ?? refusDeLOuvrageFixe(s, h, def, fixe, chantier, c)
     : objet ? refusDeLActivite(s, heroId, def) ?? refusDeLOuvrageASpecialiser(s, objet, c.ouvrage, conclue)
     : aComposer && h ? refusDeLActivite(s, heroId, def) ?? refusDeLObjetAComposer(h, aComposer, c, conclue, catalogueDu(s))

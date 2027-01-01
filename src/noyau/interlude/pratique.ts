@@ -34,7 +34,7 @@ import { voiesDuTest } from '../verdictsDInterlude/voiesDuTest';
 import { brasse } from '../../engine/brassage';
 import { ouvrirLeTestDeLOuvrage } from './catalogue';
 import { devoirUneFaveurAuTuteur } from './entrainement';
-import { ouvrageFixeDe, ouvrageDeRuneDe } from '../../engine/ouvrages';
+import { ouvrageFixeDe, ouvrageDePoseDe } from '../../engine/ouvrages';
 import { campOf } from '../../engine/relations';
 import { franchirLaPorte } from '../infraction';
 import type { FaitAccompli } from '../../engine/actesReconnus';
@@ -45,7 +45,7 @@ import type { Get, Set } from '../flowTypes';
 import { nomDe } from '../../engine/nom';
 import { conclureLaPrise } from '../interactionsDExploration';
 import { entreeDeDonnee } from '../../engine/journal';
-import { verserLesComposants, graver, engagerLOuvrage, ouvrirLaSeance, construireLInvention, commencerLeBrassage, commencerLOuvrageFixe } from './ouvrages';
+import { verserLesComposants, commencerLaPose, engagerLOuvrage, ouvrirLaSeance, construireLInvention, commencerLeBrassage, commencerLOuvrageFixe } from './ouvrages';
 
 /** Ce qu'accomplirait `heros` à pratiquer l'Activité composée `c` : elle, et l'Augmentation qu'elle lui donne. LDB 40 l.25-31 */
 export function faitsDeLaPratique(heros: Combatant, c: CompositionDActivite, cat: Catalogue): FaitAccompli[] {
@@ -154,7 +154,7 @@ export function conclureLaPratique(get: Get, set: Set, heroId: string, c: Compos
   if (!depenseAPart(entree)) depenserDesActivites(get, set, heroId, entree, {}, c.cibles);
 }
 
-/** Engage ou poursuit l'ouvrage de `def` que compose `c` (`chantierVise`) : un objet du catalogue ou une rune s'engage avant ses Tests, sans
+/** Engage ou poursuit l'ouvrage de `def` que compose `c` (`chantierVise`) : un objet du catalogue ou une Qualité à poser s'engage avant ses Tests, sans
  *  en jeter ; un travail à DR fixe ou un brassage se commence avec le premier ; un artefact se travaille à deux Tests (`ouvrirLaSeance`), et une
  *  invention planifiée se construit d'abord. LDB 23 l.74, l.100 ; CRB 048 l.169 ; ADE II 21 l.98 ; LSS 42 l.17, l.50 */
 function pratiquerLOuvrage(get: Get, set: Set, h: Combatant, def: ActivityDef, c: CompositionDActivite): void {
@@ -162,9 +162,9 @@ function pratiquerLOuvrage(get: Get, set: Set, h: Combatant, def: ActivityDef, c
   const chantier = chantierVise(get(), h, def, c.cibles);
   const fixe = ouvrageFixeDe(def);
   const objet = chantier?.ouvrage.objet;
-  const rune = ouvrageDeRuneDe(def);
+  const pose = ouvrageDePoseDe(def);
   if (!chantier && brasse(def)) return ouvrirLeTestDeLOuvrage(get, set, h.id, def, { ...c.cibles, chantier: commencerLeBrassage(get, set, h, def, c).uid });
-  if (!chantier && rune) return graver(get, set, h.id, def, rune, c, source);
+  if (!chantier && pose) return commencerLaPose(get, set, h.id, def, pose, c, source);
   if (!chantier && !fixe) return engagerLOuvrage(get, set, h.id, def, c, source);
   if (chantier && objet && !objet.aConstruire && creeUnArtefact(objet, get().catalogue)) return ouvrirLaSeance(get, set, h, def, chantier.ouvrage, c);
   if (chantier && objet?.aConstruire) construireLInvention(get, set, h.id, def, chantier.ouvrage.uid, source);
@@ -177,8 +177,8 @@ export function abandonnerLOuvrage(get: Get, set: Set, pid: string, uid: string)
   const { proprietaire: h, ouvrage } = chantierDe(get, { heroId: pid, uid });
   ecrireLOuvrage(h, uid, undefined);
   set(touchActors(get()));
-  const { rune } = ouvrage;
+  const { pose } = ouvrage;
   get().ecrireAuJournal(entreeDeFait(h, {
-    genre: 'ouvrage', cible: h.id, camp: campOf(h), ...(rune ? { ouvrage: { type: rune.objet.type, id: rune.objet.id, rune: { id: rune.id, ...(rune.spec === undefined ? {} : { spec: rune.spec }) } } } : ouvrage.objet ? { ouvrage: { id: ouvrage.objet.id } } : { activite: { id: ouvrage.activite } }), etape: 'abandonne', valeur: -1,
+    genre: 'ouvrage', cible: h.id, camp: campOf(h), ...(pose ? { ouvrage: { type: pose.objet.type, id: pose.objet.id, pose: { id: pose.id, ...(pose.spec === undefined ? {} : { spec: pose.spec }) } } } : ouvrage.objet ? { ouvrage: { id: ouvrage.objet.id } } : { activite: { id: ouvrage.activite } }), etape: 'abandonne', valeur: -1,
   }));
 }

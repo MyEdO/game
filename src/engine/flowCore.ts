@@ -444,7 +444,7 @@ export interface ConditionCtx {
   /** Les participants de l'intermède ouvert qui y doivent un devoir, par id de héros — lu par la Condition
    *  `devoirDIntermede`. Absent hors intermède. LDB 23 l.52-54 */
   devoirs?: Readonly<Record<string, true>>;
-  /** La gravure inachevée du Flow, lue par la Condition `ouvrageSansDefaut`. DPG 33 l.49 */
+  /** La pose inachevée du Flow, lue par la Condition `ouvrageSansDefaut`. DPG 33 l.49 */
   ouvrage?: { defaut?: true };
   /** La cuvée que brasse le Flow, lue par la Condition `brassageSansAtelier`. VDM 75 l.282 */
   cuvee?: Pick<Cuvee, 'sansAtelier'>;

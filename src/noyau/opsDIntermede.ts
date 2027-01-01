@@ -317,12 +317,12 @@ export function cumulerLOuvrage({ proprietaire: h, ouvrage }: Chantier, fait: nu
   return { sorte: 'etendu', test: 'ouvrage', porteur: nomDe(h), objet: dataLabel(nomDeLOuvrage(ouvrage, cat)), cible: ouvrage.cible, cumul: fait, ...(echoue ? { echoue: true } : {}) };
 }
 
-/** La rune de la gravure achevée de `chantier` se pose sur l'exemplaire qu'elle vise, au sac d'un héros (`porteurDeLObjet`) ou
+/** La Qualité de la pose achevée de `chantier`, rune ou Atout, va sur l'exemplaire qu'elle vise, au sac d'un héros (`porteurDeLObjet`) ou
  *  engin de l'un d'eux (`exemplairesDuHeros`), sous son Activité (`applyOpsDeLActivite`), et l'ouvrage s'éteint ; rend ce qui le
- *  dit. Le graveur est muté, tout autre porteur s'écrit. DPG 33 l.9, l.49 ; DPG 34 l.53, l.271 */
-export function poserLaRune(get: Get, set: Set, { proprietaire: h, ouvrage }: Chantier): EntreeDuJournal[] {
+ *  dit. L'artisan est muté, tout autre porteur s'écrit. DPG 33 l.9, l.49 ; DPG 34 l.53, l.271 ; LSS 42 l.95 */
+export function poserLaQualite(get: Get, set: Set, { proprietaire: h, ouvrage }: Chantier): EntreeDuJournal[] {
   const cat = get().catalogue;
-  const { id, spec, phrase, defaut, objet: { uid } } = garanti(ouvrage.rune, ouvrage.uid, 'rune gravée');
+  const { id, spec, phrase, defaut, objet: { uid } } = garanti(ouvrage.pose, ouvrage.uid, 'Qualité posée');
   const def = garanti(activityById(ouvrage.activite, cat), ouvrage.activite, 'Activité de l’ouvrage');
   const poser = (c: Combatant): EntreeDuJournal[] => applyOpsDeLActivite(get, set, c, def, [{
     op: 'poserDesQualites', qualities: [spec === undefined ? { id } : { id, arg: spec }], ...(defaut ? { defaut: 'latent' as const } : {}),
@@ -336,22 +336,22 @@ export function poserLaRune(get: Get, set: Set, { proprietaire: h, ouvrage }: Ch
     set(ecrireActeur(get(), porteurId, () => porteur));
     return lignes;
   }
-  const engin = structuredClone(garanti(herosPlaces(get()).flatMap((x) => exemplairesDuHeros(get(), x)).find((i) => i.uid === uid), uid, 'engin gravé'));
+  const engin = structuredClone(garanti(herosPlaces(get()).flatMap((x) => exemplairesDuHeros(get(), x)).find((i) => i.uid === uid), uid, 'engin travaillé'));
   const lignes = poser({ ...structuredClone(h), items: [engin] });
   set((s) => ecrireLExemplaire(s, h.id, uid, (it) => { it.qualities = engin.qualities; }, cat));
   return lignes;
 }
 
-/** Avance de `o.dr` DR la gravure `uid` du héros `heroId`, posée à sa cible (`poserLaRune`) ; sous `defaut`, elle prend un
+/** Avance de `o.dr` DR la gravure `uid` du héros `heroId`, posée à sa cible (`poserLaQualite`) ; sous `defaut`, elle prend un
  *  défaut, qu'elle ne prend qu'une fois. Une gravure achevée n'avance plus. DPG 33 l.49 */
 function avancerLOuvrage(get: Get, set: Set, heroId: string, uid: string, o: Extract<OpDIntermede, { op: 'avancerLOuvrage' }>): EntreeDuJournal[] {
   const cat = get().catalogue;
   const h = structuredClone(garanti(membreParId(get(), heroId), heroId, 'héros de l’ouvrage'));
   const enCours = h.ouvrages?.find((x) => x.uid === uid);
-  if (!enCours?.rune || (o.defaut && enCours.rune.defaut)) return [];
-  const chantier = { proprietaire: h, ouvrage: o.defaut ? { ...enCours, rune: { ...enCours.rune, defaut: true as const } } : enCours };
+  if (!enCours?.pose || (o.defaut && enCours.pose.defaut)) return [];
+  const chantier = { proprietaire: h, ouvrage: o.defaut ? { ...enCours, pose: { ...enCours.pose, defaut: true as const } } : enCours };
   const { total, done, echoue } = extendedTestStep(enCours.fait, { success: true, sl: o.dr, isDouble: false }, enCours.cible, getTestPolicy(cat));
-  const lignes = done ? poserLaRune(get, set, chantier) : [cumulerLOuvrage(chantier, total, echoue, cat)];
+  const lignes = done ? poserLaQualite(get, set, chantier) : [cumulerLOuvrage(chantier, total, echoue, cat)];
   set(ecrireActeur(get(), heroId, () => h));
   return lignes;
 }

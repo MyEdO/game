@@ -80,8 +80,8 @@ export interface CiblesDActivite {
   traitsPsy: TraitPsyChoisissable[];
   /** Les objets à écouler. DSLF 040 l.11 */
   aEcouler: ItemInstance[];
-  /** Les objets à graver (`objetsAGraver`). DPG 33 l.7 */
-  aGraver: ItemInstance[];
+  /** Les objets où poser une Qualité (`supportsDePose`). DPG 33 l.7 ; LSS 42 l.95 */
+  supports: ItemInstance[];
 }
 
 /** La réussite de `def` retire-t-elle un Trait psychologique au choix du joueur ? ADE II 34 l.11 */

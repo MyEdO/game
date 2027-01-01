@@ -43,9 +43,9 @@ export function ccDuPorteurDuFlow(get: Get, porteur: PorteurDuFlow | undefined):
   const s = get();
   const place = porteur !== undefined ? placeDuHeros(s, porteur.heroId) : undefined;
   const cc = !place ? condCtx(get) : porteur?.pourSaCompagnie ? conditionCtxDe(s, compagnieDeLaPlace(s, place)) : ccDuHeros(s, place);
-  const rune = porteur?.ouvrage === undefined ? undefined : membreParId(s, porteur.heroId)?.ouvrages?.find((o) => o.uid === porteur.ouvrage)?.rune;
+  const pose = porteur?.ouvrage === undefined ? undefined : membreParId(s, porteur.heroId)?.ouvrages?.find((o) => o.uid === porteur.ouvrage)?.pose;
   const cuvee = porteur?.cuvee;
-  return { ...cc, ...(rune ? { ouvrage: rune } : {}), ...(cuvee ? { cuvee } : {}) };
+  return { ...cc, ...(pose ? { ouvrage: pose } : {}), ...(cuvee ? { cuvee } : {}) };
 }
 
 /** Ce que le journal dit du premier de `heros` qu'un Talent dispense du Test `test` (`talentQuiDispense`) ; `undefined` : il se jette. CRB 021 l.93 */

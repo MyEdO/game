@@ -183,8 +183,8 @@ export type Availability = (typeof AVAILABILITIES)[number];
 /** L'objet d'un ouvrage : un Équipement du catalogue, ou un engin de siège. LDB 23 l.74 ; DPG 33 l.29 */
 export interface ObjetOuvre { type: 'trapping' | 'engin'; id: string }
 /** Un ouvrage qu'un héros mène d'un interlude à l'autre (`Combatant.ouvrages`) : l'Activité qui l'a engagé, ses DR réunis
- *  (`fait`) sur ceux à réunir (`cible`), et ce qu'il fait — un objet du catalogue (`objet`), une rune sur un objet possédé
- *  (`rune`), ou un travail à DR fixe aux `options` prises, par groupe. LDB 23 l.74-100 ; LSS 42 l.15-73 ; DPG 33 l.7 */
+ *  (`fait`) sur ceux à réunir (`cible`), et ce qu'il fait — un objet du catalogue (`objet`), une Qualité sur un objet possédé
+ *  (`pose`), ou un travail à DR fixe aux `options` prises, par groupe. LDB 23 l.74-100 ; LSS 42 l.15-106 ; DPG 33 l.7 */
 export interface OuvrageEnCours {
   uid: string;
   activite: string;
@@ -196,9 +196,9 @@ export interface OuvrageEnCours {
    *  `concoction`, le Talent qui le mène sans atelier (`ItemInstance.concoction`) ; `brassage`, la voie d'une potion (VDM 75 l.238-245) ; `sort`, `enc` et `sansAleas`, ce qu'y laisse
    *  l'op `ouvrageEnCours`. CRB 021 l.149 ; HEPG 45 l.87-215 */
   objet?: { id: Id<'trapping'>; spec?: string; atouts: string[]; defauts: string[]; difficulty: Difficulty; composant?: { etat: Conservation; prisDeForce?: true }; aConstruire?: true; drDuPlan?: number; concoction?: string; brassage?: { voie: string }; sort?: 'pris' | 'rouvert'; enc?: number; sansAleas?: true };
-  /** La rune, son argument, la phrase qu'elle retient et le défaut pris contre des DR, sur l'exemplaire `objet`. DPG 33 l.7, l.49 ;
-   *  DPG 34 l.53, l.271 */
-  rune?: { id: Id<'quality'>; objet: ObjetOuvre & { uid: string }; spec?: string; phrase?: string; defaut?: true };
+  /** La rune ou l'Atout de Fabrication, sur l'exemplaire `objet` ; d'une rune, son argument, la phrase qu'elle retient et le défaut
+   *  pris contre des DR. DPG 33 l.7, l.49 ; DPG 34 l.53, l.271 ; LSS 42 l.95 */
+  pose?: { id: Id<'quality'>; objet: ObjetOuvre & { uid: string }; spec?: string; phrase?: string; defaut?: true };
   options?: Record<string, string[]>;
   /** Le Test qui précède ses DR (`ouvrage.prealable`) reste à réussir. VDM 21 l.113 */
   aPreparer?: true;

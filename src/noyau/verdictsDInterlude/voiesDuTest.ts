@@ -36,19 +36,19 @@ import {
   travelActivitySpecs,
 } from '../../engine/activities';
 import type { ActivityDef, VoieDActivite } from '../../engine/activities';
-import { coteDeLaRune, fabriqueDuCatalogue, difficulteDeLOuvrage, optionsRetenues, ouvrageFixeDe, ouvrageDeRuneDe } from '../../engine/ouvrages';
+import { coteDeLaPose, fabriqueDuCatalogue, difficulteDeLOuvrage, optionsRetenues, ouvrageFixeDe, ouvrageDePoseDe } from '../../engine/ouvrages';
 import type { OuvrageFixe } from '../../data/schemas/grammaire/ouvrage';
 import { animauxDuHeros, ciblesDeDressage } from '../dressage';
 import { garanti } from '../../lib/garanti';
 import { conditionsTenues } from '../soldeDuJet';
 import type { EtatDInterlude } from './etat';
 import type { CiblesChoisies } from './cibles';
-import { ciblesDActivite } from './artefact';
+import { ciblesDActivite, exemplaireDuGroupe } from './artefact';
 import type { CompositionDActivite } from './composition';
 import { activiteDeLEdition } from './accueil';
 import { chantierVise, optionsDuChantier, voieALAtelier } from './ouvrages';
 import type { Chantier } from './ouvrages';
-import { metierDeLOuvrage, modDuSupportVoisin, concoctionEnCours } from './metier';
+import { metierDeLaPose, metierDeLOuvrage, modDuSupportVoisin, concoctionEnCours } from './metier';
 import { voiesDuBrassage } from './brassage';
 import { brasse } from '../../engine/brassage';
 import { contexteDuTravail } from './ouverture';
@@ -168,21 +168,22 @@ const drDeLObjet = (objet: Chantier['ouvrage']['objet'], cat: Catalogue): LigneD
   (objet ? [...(objet.drDuPlan ? [{ label: t('ligne.planDeLOuvrage'), dr: objet.drDuPlan, famille: 'jet' as const, ref: RULE_REF['plan-de-l-invention'] }] : []), ...drDesMatieres(objet.atouts, cat)] : []);
 
 /** Voies du Test de l'ouvrage que `h` engage ou poursuit (`chantier`) par `def` : du Métier dont il a l'outillage
- *  (`metierDeLOuvrage`), à la Difficulté de l'objet qu'il fait ou de la rune qu'il grave (`coteDeLaRune`), sinon celles de l'Activité et de son
+ *  (`metierDeLOuvrage`), à la Difficulté de l'objet qu'il fait ou de la Qualité qu'il pose (`coteDeLaPose`), sinon celles de l'Activité et de son
  *  équipe, à celle du travail (`difficulteDuTravail`) ; d'un brassage, les siennes (`voiesDuBrassage`) ; `undefined` sans objet en cours ou sans Métier.
- *  LDB 23 l.74-93 ; LSS 42 l.17, l.50 ; DPG 33 l.7, l.33 */
+ *  LDB 23 l.74-93 ; LSS 42 l.17, l.50, l.97-104 ; DPG 33 l.7, l.33 */
 function voiesDeLOuvrage(s: EtatDInterlude, h: Combatant, def: ActivityDef, chantier: Chantier | undefined): { voies?: VoieDActivite[]; mods?: ModLine[]; surLeDR?: LigneDeDR[] } | undefined {
   if (brasse(def)) {
     const c = s.interlude?.perHero[h.id]?.composition;
     return voiesDuBrassage(s, h, def, chantier, c?.activite === def.id ? c : { cibles: {} });
   }
   const fixe = ouvrageFixeDe(def);
-  const { objet, rune } = chantier?.ouvrage ?? {};
-  const grave = ouvrageDeRuneDe(def);
-  if (grave) {
-    const lu = rune && metierDeLOuvrage(s, h, def, undefined);
+  const { objet, pose } = chantier?.ouvrage ?? {};
+  const travail = ouvrageDePoseDe(def);
+  if (travail) {
+    const support = pose && exemplaireDuGroupe(s, pose.objet.uid);
+    const lu = support && metierDeLaPose(s, h, def, support);
     const cat = catalogueDu(s);
-    return rune && lu && !('refus' in lu) ? { voies: lu.voies.map((voie) => ({ ...voie, difficulty: coteDeLaRune(grave, rune.id, cat).difficulty })), mods: modDuSupportVoisin(rune, cat) } : undefined;
+    return support && lu && !('refus' in lu) ? { voies: lu.voies.map((voie) => ({ ...voie, difficulty: coteDeLaPose(travail, pose.id, support, cat).difficulty })), mods: modDuSupportVoisin(pose, cat) } : undefined;
   }
   if (!fixe && !objet) return undefined;
   if (!fixe || fixe.outillage) {
