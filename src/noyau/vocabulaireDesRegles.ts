@@ -169,6 +169,7 @@ export { rangDeLEmplacement } from '../data/schemas/grammaire/avancement';
 export { champsDeChoix, parAdresse } from '../data/schemas/grammaire/choixDeCreation';
 export { quantiteImprimee } from '../data/schemas/grammaire/ficheDeHeros';
 export { parserSousCatalogue } from '../data/schemas/catalogue/references';
+export { especeDApparenceSchema, tenueFermeeSchema } from '../data/schemas/grammaire/valeurs/objets';
 export { fluxDeCreation, skillCharacteristicById } from '../engine/character';
 export { ETATS_HORS_DE_COMBAT } from '../engine/etatsHorsDeCombat';
 export { libelleDeCouleur, tableDeTalents } from '../data/schemas/catalogue/creation';

@@ -17549,7 +17549,7 @@
             "test": {
              "skill": {
               "id": "savoir",
-              "spec": "poisons"
+              "spec": "poison"
              },
              "difficulty": "facile",
              "stake": {

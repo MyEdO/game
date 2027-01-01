@@ -88,7 +88,7 @@ export function validTargets(get: () => Jeu): Combatant[] {
   const mode = currentTargetingMode(get);
   const cands = surFichesFigees(battle.combatants, () => (mode.candidates
     ? mode.candidates(get, active)
-    : battle.combatants.filter((c) => c.id !== active.id && c.pos && !isOutOfAction(c) && hoverTargeting(get, active, c).kind === 'ok')));
+    : battle.combatants.filter((c) => c.id !== active.id && c.pos && hoverTargeting(get, active, c).kind === 'ok')));
   return [...cands].sort((a, b) => distanceDeCombat(get().scene, active, a) - distanceDeCombat(get().scene, active, b));
 }
 
