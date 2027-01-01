@@ -607,7 +607,7 @@ export interface CascadeStepMeta extends BranchesPartielles {
   /** Le total jusqu'où le dé d'une étape `agonie` tue. LDB 16 l.105 ; CRB 042 l.55 */
   seuilDAgonie?: number;
   /** Le Test social qu'attend le dé `cle` d'une étape `deDuTestSocial`, ses testeurs et ses dés déjà tombés
-   *  (`effets/branches.ouvrirLeTestDuFlow`). LDB 08 l.38-46 ; MSRC 52 l.19-29 */
+   *  (`effets/branches.ouvrirLeDeSocial`). LDB 08 l.38-46 ; MSRC 52 l.19-29 */
   testSocial?: import('../effets/testDuFlux').TestSocialEnAttente;
   /** Semaine du train de vie (`SemaineJugee.semaine`) qu'une étape `reglementDuTrainDeVie` offre de régler
    *  (`noyau/trainDeVie.ts`). LDB 08 l.97-99 */

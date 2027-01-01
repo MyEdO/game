@@ -202,7 +202,7 @@ describe('Mécénat (ACE 93 l.60-62) : jeton de Sociabilité face à l’amateur
     banc.setState({
       battle: null, party: [heros('H')],
       scene: { ...emptyScene('s'), entities: [{ id: 'pnj', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 1, y: 1 }, amateur: 'amateurDeTheatre' }] } as never,
-      dialogue: { dialogue: { id: 'd', start: { id: 'n' }, nodes: [] } as never, nodeId: 'n', speakerId: 'pnj', session: 1 },
+      dialogue: { dialogue: { id: 'd', start: { id: 'n' }, nodes: [{ id: 'n', desc: '…', choix: [] }] } as never, nodeId: 'n', speakerId: 'pnj', session: 1 },
     });
     openSkillTest(banc.getState, banc.setState, { skill: { id: 'charme' } } as never, condCtx(banc.getState), EMPTY_FLOW, EMPTY_FLOW, { actorId: 'H' });
     expect(testOuvert(banc.getState())?.contexte).toBe('amateurDeTheatre');

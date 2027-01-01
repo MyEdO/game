@@ -68,7 +68,7 @@ import { porteeDeLOpDuMonde } from './opsDuMonde';
 import { jouerLesClotures } from './suites';
 import { makeEffectEnv } from './environnement';
 import { jouerLaFeuille } from './feuille';
-import { ouvrirLeTestDuFlow, brancheDeLEtape, jouerLeTestOppose } from './branches';
+import { rouvrirLeTestSocial, brancheDeLEtape, jouerLeTestOppose } from './branches';
 import { ccDuPorteurDuFlow, serieDuVote } from './flux';
 import { ouvrirLaRecolte } from './appliquer';
 import { ouvrirLeTestDeChacun } from './testEtendu';
@@ -219,12 +219,12 @@ export const TABLES = {
       else jouerLaFeuille(env, effet, desDeLaGrappe(step, sctx), groupeDe(step));
       return { applique: [] };
     },
-    /** APPLIER d'un dé social (`ouvrirLeTestDuFlow`) : le dé suivant, sinon le Test, ouvert avec ceux déjà tombés. LDB 08 l.38-46 ; MSRC 52 l.19-29 */
+    /** APPLIER d'un dé social (`ouvrirLeDeSocial`) : la porte du Test, rouverte avec les dés déjà tombés, ouvre le suivant, sinon le Test. LDB 08 l.38-46 ; MSRC 52 l.19-29 */
     [DE_DU_TEST_SOCIAL]: (get, set, step) => {
       const { testSocial, onSuccess, onFail, premiereSeule, secondeSeule, flowLabel, flowPorteur } = step.meta ?? {};
       if (!testSocial || !onSuccess || !onFail || !step.de?.result) return;
-      const { test, cle, des, ...qui } = testSocial;
-      ouvrirLeTestDuFlow(get, set, { kind: 'test', test, reussite: onSuccess, echec: onFail, premiereSeule, secondeSeule }, ccDuPorteurDuFlow(get, flowPorteur), qui, flowLabel, flowPorteur, { ...des, [cle]: step.de.result.total });
+      const { test, cle, qui, des } = testSocial;
+      rouvrirLeTestSocial(get, set, { kind: 'test', test, reussite: onSuccess, echec: onFail, premiereSeule, secondeSeule }, ccDuPorteurDuFlow(get, flowPorteur), qui, flowLabel, flowPorteur, { ...des, [cle]: step.de.result.total });
       return { applique: [] };
     },
     choixDOp: (get, set, step, decideur) => {
