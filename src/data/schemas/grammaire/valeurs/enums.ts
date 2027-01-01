@@ -177,6 +177,7 @@ export const contexteDeTestSchema = enumNomme({
   assommer: 'pour assommer d’un coup à la tête',
   jeuDeCartes: 'à un jeu de cartes',
   embuscade: 'pour déceler une embuscade',
+  filature: 'pour suivre quelqu’un discrètement',
   piege: 'pour repérer un piège',
   piegeDExpedition: 'pour repérer un piège d’expédition',
   poudreNoire: 'contre la panique de la Poudre noire',

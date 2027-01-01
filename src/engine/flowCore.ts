@@ -1110,6 +1110,8 @@ export interface FlowTest extends Omit<z.output<typeof flowTestSchema>, 'stake' 
   /** Les voies au choix : le Test se jette sur celle que les joueurs retiennent, la meilleure présélectionnée.
    *  EDOC 050 l.9 ; ZI 46 l.64 ; LDB 12 l.195 */
   ou?: z.output<typeof flowTestDeSceneSchema>['ou'];
+  /** La seconde Compétence que lit le même dé. LDB 12 l.202-208 */
+  combined?: z.output<typeof testDeSceneSchema>['combined'];
   /** L'auteur du Flow jette le Test, dont les branches visent la cible ; sans lui, sa cible. CRB 071 l.408 ; HEPG 36 l.29 ; #7491 */
   jeteur?: 'auteur';
   /** Le dé que le Test vaut, sans jet ni relance, quand sa Condition est vraie. SWC 05 l.125 */
@@ -1153,7 +1155,7 @@ export type JetFixe<K extends 'skill' | 'difficulty' = never> = z.output<typeof 
  *  - `sequence` : exécute `etapes` dans l'ordre (forme Flow d'une liste d'effets) ;
  *  - `effet`    : une feuille — applique un effet `E` (action) ;
  *  - `si`       : évalue `condition` (PUR) → `alors` / `sinon` ;
- *  - `test`     : jet ALÉATOIRE interactif → `reussite` / `echec` (forme Flow d'`Effect.test`) ;
+ *  - `test`     : jet ALÉATOIRE interactif → `reussite` / `echec`, ou, combiné, `premiereSeule` / `secondeSeule` ;
  *  - `choix`    : DÉCISION du joueur (≠ `test` aléatoire, ≠ `si` état) → le `flow` de l'une de ses `options`,
  *    nommées par id, son coût payé. Primitive FONDAMENTALE des réactions de combat
  *    (Frappe Réactive « vous POUVEZ tenter », Déstabilisante « vous POUVEZ dépenser 2 Av ») et, à
@@ -1535,7 +1537,7 @@ export function flowPorteUneOp<E = EffectOp>(flow: Flow<E>, pred: (o: GameOp) =>
     case 'effet': { const e = flow.effet; return isEffectOp(e) && e.ops.some(pred); }
     case 'sequence': return flow.etapes.some((s) => flowPorteUneOp(s, pred));
     case 'si': return flowPorteUneOp(flow.alors, pred) || (flow.sinon ? flowPorteUneOp(flow.sinon, pred) : false);
-    case 'test': return flowPorteUneOp(flow.reussite, pred) || flowPorteUneOp(flow.echec, pred);
+    case 'test': return branchesDuTest(flow).some(([, branche]) => flowPorteUneOp(branche, pred));
     case 'choix': return flow.options.some((o) => o.flow && flowPorteUneOp(o.flow, pred));
     case 'repartition': return !!flow.effects && flowPorteUneOp(flow.effects, pred);
     case 'pourChaque':
@@ -1578,6 +1580,11 @@ export function flowHasFreeAttack<E = EffectOp>(flow: Flow<E>, horsDeLaBrique = 
   return !walkFlow(flow, (n) => (horsDeLaBrique && n.kind === 'pourChaque' ? 'ignorer'
     : n.kind === 'effet' && flowPorteUneOp(n, (o) => estNomDAttaqueGratuite(o.op)) ? 'stop' : undefined));
 }
+
+/** Les branches d'un nœud `test`, chacune sous sa clé : ses deux issues, puis celles d'un Test combiné dont une seule lecture
+ *  réussit. LDB 12 l.206 */
+export const branchesDuTest = <F>(noeud: { reussite: F; echec: F; premiereSeule?: F; secondeSeule?: F }) =>
+  (['reussite', 'echec', 'premiereSeule', 'secondeSeule'] as const).flatMap((cle) => { const branche = noeud[cle]; return branche === undefined ? [] : [[cle, branche] as const]; });
 
 /** Constructeur d'un nœud `test` (jet → réussite/échec). Sucre pour les PRODUCTEURS de Flow (récolte,
  *  saut…) : un jet se POSE en nœud de Flow, jamais poussé dans une liste d'effets. */
@@ -1692,7 +1699,7 @@ export function participantsHorsDeLeurTest<E, T extends { crewTestType?: unknown
     case 'quantite': return dans(flow.puis, 'puis');
     case 'test': {
       const unique = flow.test.crewTestType === undefined && !flow.test.chacun;
-      return [...dans(flow.reussite, 'reussite', unique), ...dans(flow.echec, 'echec', unique)];
+      return branchesDuTest(flow).flatMap(([cle, branche]) => dans(branche, cle, unique));
     }
     case 'effet': return !sousSonTest && isEffectOp(flow.effet) && flow.effet.on === 'participants' ? [chemin] : [];
   }
@@ -1712,7 +1719,7 @@ export function reecrireFlow<E, T, C, D>(
   switch (flow.kind) {
     case 'sequence': return f({ ...flow, etapes: flow.etapes.map((s) => reecrireFlow(s, f)) });
     case 'si': return f({ ...flow, alors: reecrireFlow(flow.alors, f), ...(flow.sinon ? { sinon: reecrireFlow(flow.sinon, f) } : {}) });
-    case 'test': return f({ ...flow, reussite: reecrireFlow(flow.reussite, f), echec: reecrireFlow(flow.echec, f) });
+    case 'test': return f({ ...flow, ...Object.fromEntries(branchesDuTest(flow).map(([cle, branche]) => [cle, reecrireFlow(branche, f)])) });
     case 'choix': return f(parOption(flow, (n) => reecrireFlow(n, f)));
     case 'repartition': return f(flow.effects ? { ...flow, effects: reecrireFlow(flow.effects, f) } : flow);
     case 'pourChaque':
@@ -1962,7 +1969,7 @@ export function walkFlow<E = EffectOp, T = FlowTest, C = CoutDuChoix, D = Condit
       if (suite !== 'sinon' && !walkFlow(flow.alors, visit, [...chemin, 'alors'])) return false;
       return suite === 'alors' || !flow.sinon || walkFlow(flow.sinon, visit, [...chemin, 'sinon']);
     case 'test':
-      return walkFlow(flow.reussite, visit, [...chemin, 'reussite']) && walkFlow(flow.echec, visit, [...chemin, 'echec']);
+      return branchesDuTest(flow).every(([cle, branche]) => walkFlow(branche, visit, [...chemin, cle]));
     case 'choix':
       return flow.options.every((o, i) => !o.flow || walkFlow(o.flow, visit, [...chemin, 'options', i, 'flow']));
     case 'repartition': return !flow.effects || walkFlow(flow.effects, visit, [...chemin, 'effects']);

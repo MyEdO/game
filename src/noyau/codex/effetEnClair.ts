@@ -6,7 +6,7 @@ import type { Flow } from '../../data/schemas/defs-scenes/effets';
 import type { Catalogue, DireLaVO, EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
 import { coeurDeLaPartie } from '../../data/schemas/catalogue/catalogue';
 import { refLabel, testSkillLabel } from '../../data/schemas/catalogue/libelles';
-import type { TriggeredEffect } from '../../engine/flowCore';
+import { branchesDuTest, type TriggeredEffect } from '../../engine/flowCore';
 import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
 import { DIFFICULTE_PAR_DEFAUT, libelleDeDifficulte } from '../../engine/types';
 import {
@@ -79,7 +79,7 @@ function flowDit(f: Flow, cat: Catalogue): string {
 }
 
 /** Un effet déclenché assez simple pour sa phrase : un effet nu ou un Test, sans condition ni choix. */
-const estSimple = ({ flow }: TriggeredEffect): boolean => flow.kind === 'effet' || (flow.kind === 'test' && [flow.reussite, flow.echec].every((f) => f.kind === 'effet' || flowMuet(f)));
+const estSimple = ({ flow }: TriggeredEffect): boolean => flow.kind === 'effet' || (flow.kind === 'test' && branchesDuTest(flow).every(([, f]) => f.kind === 'effet' || flowMuet(f)));
 const declencheDit = (e: TriggeredEffect, cat: Catalogue): string =>
   `${momentLabel(e)}${e.on === 'soi' ? '' : ` (${onLabel(e.on, cat)})`} : ${flowDit(e.flow, cat)}`;
 

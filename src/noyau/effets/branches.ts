@@ -11,7 +11,9 @@ import { incomingTestLines } from '../../engine/ops/passifs';
 import { voiesDuTestDeFlux } from '../../engine/voiesDuTest';
 import { valeurSansTirage } from '../../engine/formule';
 import { catalogueDu } from '../../engine/catalogueDu';
-import { contexteDuSujet, isSocialTest, modificateursSociauxPsy } from '../../engine/skills';
+import { contexteDuSujet, isSocialTest, modificateursSociauxPsy, testValue } from '../../engine/skills';
+import { combineAuPlusHaut } from '../../engine/combatFeatures/dispatch';
+import { secondeLecture } from '../testCombine';
 import type { TestDesigne } from '../../engine/skills';
 import { cibleDe, cibleMesuree } from '../../engine/tests';
 import type { IssueDeTest } from '../../engine/issueDeTest';
@@ -35,7 +37,19 @@ import { spawnEnemy } from '../monde/spawn';
 import type { FlowTest, ConditionCtx, Condition } from '../../engine/flowCore';
 import { flowEffects, evalCondition, EMPTY_FLOW, optionDOffice, reecrireFlow } from '../../engine/flowCore';
 import { blessuresAttendues } from '../monde/aiSpellValue';
-import { rollStep, idDansLaSequence, monoStep, openBand, openChoice, openSequence, sourceAuxFaces, dieStep, jouerLaSequence, composerLeJet } from '../rollSeam';
+import {
+  rollStep,
+  idDansLaSequence,
+  monoStep,
+  openBand,
+  openChoice,
+  openSequence,
+  sourceAuxFaces,
+  dieStep,
+  jouerLaSequence,
+  composerLeJet,
+  libelleDuTeste,
+} from '../rollSeam';
 import type { BuiltCascadeStep } from '../stepBrand';
 import type { CascadeStepMeta } from '../pendings/etape';
 import { testSkillLabel } from '../../data/schemas/catalogue/libelles';
@@ -87,7 +101,7 @@ export function previsualiserLeTest(
   if (!teste) return undefined;
   const ligne = { ...cibleMesuree(candidat), base, mods, difficulty };
   const jet = { porteur: candidat.id, teste, ...contexteDuSujet({ ...test, adversaire: ficheDeLInterlocuteur(s) }, cat) };
-  return { ligne, seuil: seuilDuJet(s, jet, cibleDe(ligne)), chances: chancesDuJet(s, jet, cibleDe(ligne)), teste };
+  return { ligne, seuil: seuilDuJet(s, jet, cibleDe(ligne)), chances: Math.min(chancesDuJet(s, jet, cibleDe(ligne)), ...(candidat.second ? [chancesDuJet(s, { ...jet, teste: candidat.second.teste }, cibleDe(candidat.second))] : [])), teste };
 }
 
 /** Celui du `groupe` qui a le moins de chances au Test `test`, parmi ceux qu'il admet (`testeursAdmis`). EDO, page 103 */
@@ -106,7 +120,7 @@ export function ouvrirLeTestDuFlow(
 ): boolean {
   const { catalogue } = get();
   const manque = Object.entries(desDuTestSocial(get(), node.test, catalogue)).find(([cle]) => !(cle in des));
-  if (!manque) return openSkillTest(get, set, node.test, cc, node.reussite, node.echec, { ...qui, ...(porteur !== undefined ? { porteur } : {}), ...(titre === undefined ? {} : { flowLabel: titre }), des });
+  if (!manque) return openSkillTest(get, set, node.test, cc, node.reussite, node.echec, { ...qui, ...branchesPartiellesDe(node), ...(porteur !== undefined ? { porteur } : {}), ...(titre === undefined ? {} : { flowLabel: titre }), des });
   const impose = qui.actorId ? porteurParId(get(), qui.actorId) : undefined;
   if ((qui.actorId && !impose) || !preparerLeTestDuPorteur(get(), node.test, cc, { ...qui, porteur }, catalogue, { impose })) return false;
   const [cle, spec] = manque as [keyof DesDuTestSocial, DiceSpec];
@@ -372,19 +386,27 @@ export function jouerLeTestOppose(get: Get, set: SetFn, node: Extract<Flow, { ki
     return;
   }
   const skillLabel = testSkillLabel(node.test, cat) ?? label;
+  const { combined, contexte } = node.test;
+  // LDB 10 l.354
+  const simple = combineAuPlusHaut(hero, contexte, cat);
+  const sujet = combined && simple && testValue(hero, { ...combined, contexte }, undefined, cat) > testValue(hero, { ...decision.sujet, contexte }, undefined, cat) ? { ...decision.sujet, skill: combined.skill, characteristic: combined.characteristic } : decision.sujet;
+  const second = combined && !simple ? secondeLecture({ actor: hero, teste: designeGaranti(combined, label), difficulty: combined.difficulty ?? decision.difficulty, contexte, surLaCible: subis.surLaCible }, cat) : undefined;
   const etape = monoStep({
-    id: idDansLaSequence(get, 'testOppose', 'test'), kind: 'testOppose', icon: 'navigation/des', rollLabel: skillLabel,
-    actor: hero, ligne: { test: testEnSituation(node.test, decision.sujet, siennes, rival), whenHolds, ciel: cielSubiPar(get(), hero.id), ...subis }, label: dataLabel(node.test.label, skillLabel), difficulty: decision.difficulty, stake: enjeuDuTestDeScene(node.test, porteur, cat),
+    id: idDansLaSequence(get, 'testOppose', 'test'), kind: 'testOppose', icon: 'navigation/des', rollLabel: combined ? libelleDuTeste(designeGaranti(sujet, label), cat) : skillLabel, ...(second ? { second } : {}),
+    actor: hero, ligne: { test: testEnSituation(node.test, sujet, siennes, rival), whenHolds, ciel: cielSubiPar(get(), hero.id), ...subis }, label: dataLabel(node.test.label, skillLabel), difficulty: decision.difficulty, stake: enjeuDuTestDeScene(node.test, porteur, cat),
     ...(porteur?.activiteDuTest ? { cadreDuTest: { activite: porteur.activiteDuTest } } : {}),
     meta: { ...metaDeBranche(node, label, porteur), opposed, ...(node.test.subi ? { subi: true } : {}) },
   }, cat);
   if (etape) openSequence(get, set, { title: dataLabel(label), icon: 'navigation/des', purpose: 'test', steps: [etape] });
 }
 
-/** Ce qu'une étape garde du nœud `test` qui l'ouvre, et que `jouerLaBranche` lit : ses deux branches, le libellé et le
+/** Les branches d'un Test combiné dont une seule lecture réussit, là où le nœud les écrit. LDB 12 l.206 */
+const branchesPartiellesDe = ({ premiereSeule, secondeSeule }: Extract<Flow, { kind: 'test' }>) => ({ ...(premiereSeule ? { premiereSeule } : {}), ...(secondeSeule ? { secondeSeule } : {}) });
+
+/** Ce qu'une étape garde du nœud `test` qui l'ouvre, et que `jouerLaBranche` lit : ses branches, le libellé et le
  *  porteur de son Flow. L'issue du Flow parent n'y entre pas : sa suite la garde (`ouvrirEtConfier`). */
 export const metaDeBranche = (node: Extract<Flow, { kind: 'test' }>, titre: string | undefined, porteur?: PorteurDuFlow) => ({
-  differeLaSuite: true as const, onSuccess: node.reussite, onFail: node.echec,
+  differeLaSuite: true as const, onSuccess: node.reussite, onFail: node.echec, ...branchesPartiellesDe(node),
   ...(titre !== undefined ? { flowLabel: titre } : {}),
   ...(porteur !== undefined ? { flowPorteur: porteur } : {}),
 });

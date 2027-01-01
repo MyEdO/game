@@ -14,6 +14,7 @@ import type {
   ReverseQuery,
   Weapon,
   CoverClass,
+  ContexteDeTest,
 } from '../types';
 import { isShieldItem } from '../items/arme';
 import { contexteTenu } from '../tests';
@@ -107,6 +108,16 @@ export function niDIncantationLibre(c: Combatant, cat: Catalogue): number {
 /** Le porteur attaque de sa seconde arme sans dépenser le Momentum. CRB 021 l.232 */
 export function secondeArmeSansMomentum(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
   return featuresOf(c, cat).some(({ def }) => def.secondeArmeSansMomentum);
+}
+
+/** Le porteur fait-il du Test combiné de contexte `contexte` un Test simple de sa plus haute Compétence ? LDB 10 l.354 */
+export function combineAuPlusHaut(c: Combatant, contexte: ContexteDeTest | undefined, cat: Catalogue): boolean {
+  return contexte !== undefined && featuresOf(c, cat).some(({ def }) => def.combineAuPlusHaut === contexte);
+}
+
+/** Le porteur échange-t-il, à un Test combiné de contexte `contexte`, l'échec de la Compétence `ratee` contre celui de l'autre ? CRB 021 l.580 */
+export function echangeDeLecture(c: Combatant, contexte: ContexteDeTest | undefined, ratee: RefDesignee | undefined, cat: Catalogue): boolean {
+  return ratee !== undefined && featuresOf(c, cat).some(({ def: { echangeDeLecture: e } }) => e !== undefined && e.contexte === contexte && refCouvre(e.skill, ratee));
 }
 
 /** Les racines d'apparence des armes qui gagnent la Parade quand le porteur combat à deux armes. CRB 021 l.232 */
