@@ -9,7 +9,7 @@ import { rapportDeFautes, validateDocument } from '../data/schemas/validate';
 import { garanti } from '../lib/garanti';
 import {
   campagneDuPaquet, campaignStart, casesDuRect, chebyshev, flowFromEffects, joursParSemaine, lineOfSightCover, maxBy, MINUTES_PER_DAY, paquetDuJeu, rectJouable, startOf, tientDebout,
-  type BuiltinCampaign, type FlowDeScene, type ProfilsDeCompagnie, type RecrueDuProfil, type ReglageDuTour, type Scene,
+  type BuiltinCampaign, type FlowDeScene, type ProfilsDeCompagnie, type RecrueDuProfil, type Scene,
 } from '../noyau/index';
 import { composerLeJeu } from './catalogue';
 import type { ContenuDUnJeu } from './contenu';
@@ -55,19 +55,15 @@ export interface ProjetDeCampagne<L extends Livre> {
   troupe(faction: string): readonly RecrueDuProfil<L>[];
 }
 
-/** Le tour `tour` tel que le niveau qui en déclare `change` le joue. PUR. */
-const tourAuNiveau = (tour: ReglageDuTour, change: NonNullable<Niveau['tour']>): ReglageDuTour =>
-  ({ ...tour, ...change, ...(tour.lieutenants && { lieutenants: { ...tour.lieutenants, ...change.lieutenants } }) } as ReglageDuTour);
-
 /** Ce que le jeu déclare à l'ouverture de sa partie. */
 export const contenuDuJeu = <L extends Livre>({ id, composition, campagne, reglages, profils, auNiveau }: ProjetDeCampagne<L>): ContenuDUnJeu<L> => ({
-  id, composition, campagnes: [campagne], scenarios: [],
+  id, composition, campagnes: [campagne], scenarios: [], cadence: reglages.cadence,
   tailleDuGroupe: reglages.tailleDuGroupe, formatDuContenu: null, offreLesPretires: false,
   successionDuPatron: reglages.successeur ? { skill: reglages.successeur } : null,
   richesseDeDepartDeCompagnie: reglages.richesseDeDepart, profilsDeCompagnie: profils, reglageDuTour: reglages.tour,
   niveaux: Object.fromEntries(reglages.niveaux.map(({ id: niveau, rivaux, tour, richesseDeDepart }) => [niveau, {
     ...(rivaux && { profilsDeCompagnie: { ...profils, ...auNiveau(rivaux) } }),
-    ...(tour && { reglageDuTour: tourAuNiveau(reglages.tour, tour) }),
+    ...(tour && { tour }),
     ...(richesseDeDepart && { richesseDeDepartDeCompagnie: richesseDeDepart }),
   }])),
 });
@@ -141,7 +137,8 @@ function prologueDuJeu<L extends Livre>(p: ProjetDeCampagne<L>, faction: string)
   const paquet = campagneDuPaquet(paquetDeLaSemaineZero(p, faction), `${p.id}-projet.json`, composerLeJeu(p.composition));
   const jeu: ContenuDUnJeu<L> = {
     ...contenuDuJeu(p), campagnes: [paquet], niveaux: undefined, tailleDuGroupe: semaineZero.pretes, successionDuPatron: null, richesseDeDepartDeCompagnie: semaineZero.richesse,
-    reglageDuTour: { ...tour, levees: undefined, lieutenants: undefined, evenementsDeBataille: undefined, scenarios: tour.scenarios!.filter((s) => s.id === semaineZero.scenario) },
+    cadence: semaineZero.cadence,
+    reglageDuTour: { ...tour, fondSelonLaCadence: undefined, levees: undefined, lieutenants: undefined, evenementsDeBataille: undefined, scenarios: tour.scenarios!.filter((s) => s.id === semaineZero.scenario) },
   };
   return {
     partie: partieDeCampagne(paquet, jeu, { ouverture: { date: ouvertureDuJeu(p).date - semaineDe(p), tour: 0 } }),

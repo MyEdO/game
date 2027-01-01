@@ -81,6 +81,7 @@
   ],
   "desDuMondeDOffice": true,
   "reperageDOffice": true,
+  "fondSelonLaCadence": true,
   "depuisLeCamp": true,
   "fouille": {
    "vainqueur": 1,
@@ -1766,6 +1767,7 @@
    ]
   }
  },
+ "cadence": "essentiel",
  "niveaux": [
   {
    "id": "decouverte",
@@ -1888,6 +1890,7 @@
   },
   "scenario": "escarmouche",
   "ecart": 10,
+  "cadence": "manuel",
   "adversaire": {
    "label": "Les forçats",
    "profil": "rodeurs",
@@ -1939,6 +1942,12 @@
     "texte": "Chacun sur une case dorée, puis **engagez le combat**. Vous ne partez jamais au hasard."
    },
    {
+    "id": "poser-un-piege",
+    "quand": "ensuite",
+    "cible": ".gs-puces:has([data-id^=\"pieges/\"])",
+    "texte": "Vous avez eu le temps de vous préparer : **cachez-leur un piège**. Touchez-en un, puis la case où il les attend."
+   },
+   {
     "id": "deplacer",
     "serie": "combat",
     "cible": ".pion.camp-groupe.actif",
@@ -1955,6 +1964,12 @@
     "quand": "ensuite",
     "cible": ".main [data-id=\"autres-gestes\"]:enabled",
     "texte": "**Gestes** ouvre tout le reste de ce qu’il sait faire."
+   },
+   {
+    "id": "chercher-un-piege",
+    "quand": "ensuite",
+    "cible": ".gs-autres [data-id=\"geste-offert/pieges/chercher\"]:enabled",
+    "texte": "Ils ont pu piéger ce terrain. **Chercher un piège** fouille à 4 mètres autour de lui."
    },
    {
     "id": "rapides",

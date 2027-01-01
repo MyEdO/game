@@ -376,6 +376,8 @@ export interface RollFlowHandlers {
    *  peut avoir de ligne à la fois VRAIE et alignée sur le seam — d'où la garde
    *  `rollflow-outcome-invariant`. `null` si le pending est fermé ou le `pid` inconnu. */
   outcomeOf: (get: Get, pid?: string) => TestOutcome | null;
+  /** Le jet tombé du slot visé est-il perdu : l'opposition quand il en joue une (`spec.perdu`), sinon son Test ? Faux tant qu'il est dû. */
+  perduDe: (get: Get<JeuLu>, pid?: string) => boolean;
   /** L'issue de chaque Test lancé de la fenêtre que sa clôture ne joue pas (`issueDejaJouee`) et sa décision
    *  (`issueDecideeDe`) : un dé qui n'est pas un Test n'en a pas.
    *  MSRC 56 l.9 ; LDB 17 l.81 ; HEPG 17 l.21 */

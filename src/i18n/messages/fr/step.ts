@@ -205,6 +205,7 @@ export const step = {
   // Garde « deux jets, en garder un » (rollSeam.gardeDeDeuxJets), MSRC 61 l.181
   'step.deuxJets': 'deux jets, en garder un',
   'step.jetDeGarde': '{roll} — {ligne}',
+  'step.deDeGarde': 'Garder {total} (dé : {roll})',
   'step.jetGarde': 'jet gardé',
   'step.jetEcarte': 'jet écarté',
   // Initiative de combat du cœur 5e (combat/initiativeDeCombat), CRB 033 l.29

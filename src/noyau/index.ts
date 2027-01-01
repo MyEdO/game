@@ -1296,6 +1296,7 @@ export { choisirLaPreference } from './proprietaireDuJeu';
 export { reglesMaisonMutables } from './reglesMaison';
 export {
   PREFERENCES,
+  preferenceChoisie,
   preferenceDef,
   poserLesPreferencesPersistees,
   valeurDEntree,

@@ -6,6 +6,7 @@
  * chaque jeton ; le geste joué sur la partie vit dans `geste.ts` ; la partie d'un scénario de test du catalogue, dans
  * `partieDeTest.ts`, que ce module n'importe pas (#4836).
  */
+import type { ReglagesDeCampagne } from '../data/schemas/defs-scenes/reglages';
 import {
   ambitionsDeLaPartie,
   humanizeRefus,
@@ -13,6 +14,7 @@ import {
   chargerLaSave,
   creerPartie,
   etatInitialDuJeu,
+  preferenceChoisie,
   preferenceDef,
   refusDesSurcharges,
   valeurDEntree,
@@ -70,19 +72,25 @@ export interface JeuOuvert<out L extends Livre = LivreVide> {
   readonly richesseDeDepartDeCompagnie: Money | null;
   readonly profilsDeCompagnie: ProfilsDeCompagnie<L>;
   readonly reglageDuTour: ReglageDuTour | null;
+  /** La cadence de ses jets pour le joueur qui n'en a choisi aucune (`preferenceChoisie`) ; absente : celle en vigueur. MyEdO/game#7875 */
+  readonly cadence?: Cadence;
   readonly composition: CompositionDeclaree & { readonly livre?: L };
-  /** Ses niveaux de difficulté : ce que chacun déclare à la place du jeu (`auNiveau`). MyEdO/game#5215 */
-  readonly niveaux?: Readonly<Record<string, Partial<Pick<JeuOuvert<L>, 'richesseDeDepartDeCompagnie' | 'profilsDeCompagnie' | 'reglageDuTour'>>>>;
+  /** Ses niveaux de difficulté : ce que chacun déclare à la place du jeu, et ce qu'il change à son tour (`auNiveau`). MyEdO/game#5215 */
+  readonly niveaux?: Readonly<Record<string, Partial<Pick<JeuOuvert<L>, 'richesseDeDepartDeCompagnie' | 'profilsDeCompagnie'>> & { readonly tour?: TourDuNiveau }>>;
   /** Le joueur seul rejoue à d'autres dés un combat fini. MyEdO/game#8041 */
   readonly rejeu?: true;
   /** Les campagnes qu'il livre, absentes d'un jeu sans campagne. */
   readonly campagnes?: readonly BuiltinCampaign[];
 }
 
+/** Ce qu'un niveau change au tour de son jeu. */
+type TourDuNiveau = NonNullable<ReglagesDeCampagne['niveaux'][number]['tour']>;
+
 /** Le jeu `jeu` tel que son niveau `niveau` le déclare, qui n'en a plus d'autre ; un niveau qu'il ne déclare pas, ou `null` : le jeu
  *  même. PUR. MyEdO/game#5215 */
 export function auNiveau({ niveaux, ...jeu }: JeuOuvert<Livre>, niveau: string | null | undefined): JeuOuvert<Livre> {
-  return { ...jeu, ...(niveau ? niveaux?.[niveau] : undefined) };
+  const { tour: change, ...propres } = (niveau && niveaux?.[niveau]) || {}, { reglageDuTour: tour } = jeu;
+  return { ...jeu, ...propres, ...(change && tour && { reglageDuTour: { ...tour, ...change, ...(tour.lieutenants && { lieutenants: { ...tour.lieutenants, ...change.lieutenants } }) } as ReglageDuTour }) };
 }
 
 /** Les trois catégories d'erreur d'un geste (plan v3 de #2898, « L'issue d'un geste »). */
@@ -135,9 +143,9 @@ export function nouvellesEntrees(options: { graine?: number; cadence?: unknown; 
 
 /** Les entrées d'une partie du jeu à la graine `graine` : les règles maison `regles`, le cœur de règles `coeur`
  *  (absent : celui du jeu), les livres qu'elle ne propose pas `livresEcartes` (absents : ceux du jeu), et la cadence et les dés fixés en vigueur aux préférences de l'hôte, que l'ouverture de la
- *  partie repose. */
-export function entreesDuJeu(graine: number, regles: Readonly<Record<string, RuleValue>>, coeur?: unknown, livresEcartes?: EntreesDeLEntete['livresEcartes']): EntreesDeLEntete {
-  return nouvellesEntrees({ graine, regles, coeur, livresEcartes, cadence: preferenceDef('combat-cadence')!.get(), desFixes: preferenceDef('des-fixes')!.get() });
+ *  partie repose ; `cadence` : celle du jeu (`JeuOuvert.cadence`), pour le joueur qui n'en a choisi aucune. */
+export function entreesDuJeu(graine: number, regles: Readonly<Record<string, RuleValue>>, coeur?: unknown, livresEcartes?: EntreesDeLEntete['livresEcartes'], cadence?: Cadence): EntreesDeLEntete {
+  return nouvellesEntrees({ graine, regles, coeur, livresEcartes, cadence: (!preferenceChoisie('combat-cadence') && cadence) || preferenceDef('combat-cadence')!.get(), desFixes: preferenceDef('des-fixes')!.get() });
 }
 
 /** La composition de la partie du jeu `jeu` : celle du jeu, sous les règles maison `regles` et, quand ils sont donnés, le
@@ -276,7 +284,7 @@ export function rouvrirLaSauvegarde(
   const duGroupe = lisible(etat);
   const desAutres = compagnies.map((c) => (c.memoire ? lisible(c.memoire) : null));
   const journal = [...new Set([...duGroupe.cites, ...desAutres.flatMap((m) => m?.cites ?? [])])];
-  const entrees = pilotage ? nouvellesEntrees({ graine, regles, coeur: save.coeur, livresEcartes: save.livresEcartes, ...pilotage }) : entreesDuJeu(graine, regles, save.coeur, save.livresEcartes);
+  const entrees = pilotage ? nouvellesEntrees({ graine, regles, coeur: save.coeur, livresEcartes: save.livresEcartes, ...pilotage }) : entreesDuJeu(graine, regles, save.coeur, save.livresEcartes, jeu.cadence);
   return {
     ...ouvrirSousLeCatalogue(entrees, jeu, catalogue, persisterLeHeros, premierJeton, {
       ...duGroupe.memoire, compagnies: compagnies.map((c, i) => (desAutres[i]?.cites.length ? { ...c, memoire: desAutres[i].memoire } : c)),

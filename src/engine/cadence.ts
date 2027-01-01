@@ -7,9 +7,9 @@
  * table, `hote/preferences.ts` la persistance, chaque hôte l'effet qu'il déclare.
  *
  * SEULE source de vérité pour le mode d'automatisation : le reste du moteur/store lit `cadence()`,
- * `cadenceAuto()` ou `cadenceAutoCombat()`.
+ * `cadencePilotee()`, `cadenceAuto()` ou `cadenceAutoCombat()`.
  */
-export const CADENCE_MODES = ['manuel', 'rapide', 'auto'] as const;
+export const CADENCE_MODES = ['manuel', 'essentiel', 'rapide', 'auto'] as const;
 export type Cadence = (typeof CADENCE_MODES)[number];
 export const CADENCE_DEFAULT: Cadence = 'manuel';
 
@@ -28,8 +28,14 @@ export function resetCadence(): void {
   current = CADENCE_DEFAULT;
 }
 
+/** Hors Manuel : le pilote (`noyau/combatAuto.ts`) joue les fenêtres que le mode ne laisse pas au joueur. */
+export const cadencePilotee = (): boolean => cadence() !== 'manuel';
+
+/** L'essentiel : chaque jet d'un héros garde sa fenêtre, masquée, que le pilote joue et n'ouvre qu'où le joueur a à décider. MyEdO/game#7875 */
+export const cadenceEssentielle = (): boolean => cadence() === 'essentiel';
+
 /** Rapide OU auto : les jets des héros se lancent + s'appliquent seuls (sans dépense de ressource). */
-export const cadenceAuto = (): boolean => cadence() !== 'manuel';
+export const cadenceAuto = (): boolean => cadence() === 'rapide' || cadenceAutoCombat();
 
 /** Auto-combat seulement : l'IA joue aussi les héros (cible/action/surincantation/défense) et dépense le Destin. */
 export const cadenceAutoCombat = (): boolean => cadence() === 'auto';

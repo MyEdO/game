@@ -293,9 +293,14 @@ export const JET_FIGE = {
   }),
 };
 
-function cadenceDeTable(s: Pick<Jeu, 'net' | 'cadenceHote'>) {
+export function cadenceDeTable(s: Pick<Jeu, 'net' | 'cadenceHote'>) {
   return detientLAutoriteDuJeu(s) ? cadence() : (s.cadenceHote ?? CADENCE_DEFAULT);
 }
+
+/** Le jeu `s` joue-t-il ses jets de fond sans fenêtre : l'entretien (`ReglageDuTour.entretienDOffice`) ou le repérage (`reperageDOffice`), que Manuel redemande quand ils
+ *  suivent la cadence (`fondSelonLaCadence`) ? PUR. MyEdO/game#7875 */
+export const fondDOffice = (s: Pick<Jeu, 'net' | 'cadenceHote' | 'reglageDuTour'>, fond: 'entretienDOffice' | 'reperageDOffice'): boolean =>
+  !!s.reglageDuTour?.[fond] && !(s.reglageDuTour.fondSelonLaCadence && cadenceDeTable(s) === 'manuel');
 
 export function detientLAutoriteDuJeu(s: Pick<Jeu, 'net'>): boolean {
   return s.net.mode !== 'invite';
@@ -338,11 +343,11 @@ export function controlsCombatant(s: Jeu, c: Combatant): boolean {
 /**
  * Le Test d'un combattant doit-il REMONTER à un humain (modale/étape de cascade influençable) plutôt
  * qu'être résolu en silence ? SOURCE UNIQUE d'escalade des jets de FIN DE ROUND / entretien : contrôle
- * HUMAIN (`pilotedByHuman`) ET cadence MANUELLE (`!cadenceAuto` : en Rapide/Auto les jets se lancent
+ * HUMAIN (`pilotedByHuman`) ET cadence à fenêtres (`!cadenceAuto` : en Rapide/Auto les jets se lancent
  * seuls, sans influence, donc résolus inline comme un monstre).
  */
 export function humanControlled(s: Jeu, c: Combatant): boolean {
-  return cadenceDuSiege(s, siegeDuCombattant(s, c) ?? 0) === 'manuel' && pilotedByHuman(s, c);
+  return ['manuel', 'essentiel'].includes(cadenceDuSiege(s, siegeDuCombattant(s, c) ?? 0)) && pilotedByHuman(s, c);
 }
 
 /**

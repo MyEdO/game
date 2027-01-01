@@ -1,10 +1,12 @@
 import { enJours, maladieAuxDes } from '../engine/maladie.testkit';
 import { elanFixe } from '../engine/elan.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { describe, it, expect, beforeEach } from 'vitest';
+import { afterEach, describe, it, expect, beforeEach } from 'vitest';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
+import { deDeCombat } from './ouvertureDuTour.testkit';
+import { resetCadence, setCadence, type Cadence } from '../engine/cadence';
 import { contractDisease } from '../engine/disease';
 import { dechirureFractureFicheId, avecSequelles } from '../engine/trauma';
 import { traumaAuxDes, type Convalescence } from '../engine/trauma.testkit';
@@ -106,6 +108,34 @@ describe('#T3 — cascade d’horloge (maladies/convalescence/purge sur franchis
     banc.getState().avancerLeTemps(MINUTES_PER_DAY);
     expect([banc.getState().pendingCascade, banc.getState().party[0].hunger!.tests]).toEqual([null, 1]);
     expect(banc.getState().journal.length).toBeGreaterThan(0);
+  });
+
+  describe('un entretien qui suit la cadence (`fondSelonLaCadence`, #7875)', () => {
+    const apresUnJour = (mode: Cadence, fortune: number, de: number) => {
+      setCadence(mode);
+      const c = hero({ items: [], hunger: { days: 1, tests: 0, failures: 0 }, fortune });
+      banc.setState({ party: [c], gameTime: 0, lastUpkeepDay: 0, pendingCascade: null, journal: [], reglageDuTour: { duree: MINUTES_PER_DAY, rencontre: 'rencontre', rencontres: 'jouees', entretienDOffice: true, fondSelonLaCadence: true } });
+      deDeCombat(de);
+      banc.getState().avancerLeTemps(MINUTES_PER_DAY);
+      const p = banc.getState().pendingCascade, etape = p?.participants[p.cursor];
+      return etape ? [etape.kind, etape.participants!.every((r) => r.result)] : null;
+    };
+    afterEach(() => { resetCadence(); });
+    it.each([
+      ['manuel', 1, 100, ['faim', false]],
+      ['essentiel', 1, 100, ['faim', true]],
+      ['essentiel', 1, 1, null],
+      ['essentiel', 0, 100, null],
+      ['rapide', 1, 100, null],
+    ] as const)('%s, %i Chance, dé %i', (mode, fortune, de, attendu) => {
+      expect(apresUnJour(mode, fortune, de)).toEqual(attendu);
+    });
+    it('« L’essentiel » : la perte laissée telle quelle, l’entretien finit', () => {
+      apresUnJour('essentiel', 1, 100);
+      expect(banc.getState().party[0].hunger!.failures).toBe(0);
+      banc.getState().jetValider('cascade');
+      expect([banc.getState().pendingCascade, banc.getState().party[0].hunger!.failures]).toEqual([null, 1]);
+    });
   });
 
   it('la convalescence d’un trauma décompte les jours CALENDAIRES (LDB 18 l.220), repos ou pas', () => {

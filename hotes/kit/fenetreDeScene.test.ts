@@ -229,6 +229,12 @@ describe('la fenêtre où un dé se joue', () => {
     expect([...document.querySelectorAll('.gs-rangees > li')].map((l) => [l.querySelector(':scope > em')!.className, l.querySelector(':scope > em')!.textContent, l.textContent!.includes('Corruption')])).toEqual([['reussite', 'Réussite', false], ['echec', 'Échec', true]]);
     expect(document.querySelector('.gs-issues')).toBeNull();
   });
+  it('deux bandes d’un seul écran : chaque Test dit ce qu’il mettait en jeu, et la Chance d’un combattant à sa première ligne seule', () => {
+    const tombe = (id: string, objet: string) => jet({ id, objet, combattant: 'r', qui: 'Ratichon', reserves: [], resultat: '88', verdict: 'échec', ton: 'echec', chances: undefined });
+    const relancer = bouton('jetRelancer/r', 'Relancer', 'jetRelancer', ['cascadeEnBande', 'r']);
+    auDe({}, { 'fenetre.corps': [tombe('jets/0/0', 'Infection'), tombe('jets/1/0', 'Contagion')], 'fenetre.gestes': [relancer, VALIDER] });
+    expect([...document.querySelectorAll('.gs-rangees > li')].map((l) => [l.querySelector('small')!.textContent!.split(' · ')[0], [...l.querySelectorAll('button')].map((b) => b.textContent)])).toEqual([['Infection', ['Relancer']], ['Contagion', []]]);
+  });
   it('un seul des jeteurs tient la main : son jet en grand, les autres dessous avec le DR qui les compare, ses moyens à la ligne', () => {
     const tombe = { resultat: '35', dr: 'DR +0', verdict: 'réussite', ton: 'reussite', chances: undefined } as const;
     const relancer = bouton('r', 'Relancer', 'jetRelancer', ['cascadeEnBande'], { detail: '1 Point' }), rival = jet({ id: 'rangee/0', qui: 'Badzog', combattant: 'b', ...tombe });

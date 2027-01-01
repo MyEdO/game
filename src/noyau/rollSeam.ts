@@ -106,7 +106,7 @@ import { memeSource } from '../engine/suspension';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique/valeursDOp';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import { payeurDeLEtape, payeurHumain } from './relanceImposee';
-import { piloteTientLeMonde } from './netOwnership';
+import { fondDOffice, piloteTientLeMonde } from './netOwnership';
 import { tenuParUnHumain, seatOwns, conduitParLeSiegeDuMonde } from './sieges';
 import { tirageVisible } from './netOwnership';
 import { porteurParId } from './monde/combatants';
@@ -409,8 +409,8 @@ const jetteLesDesDuMonde = (s: Pick<Jeu, 'reglageDuTour' | 'net'>): boolean => !
 export const deDuMondeDOffice = (s: Pick<Jeu, 'reglageDuTour' | 'net'>, step: CascadeStep): boolean =>
   !step.actorId && !!(step.table ?? step.de ?? (step.target != null)) && jetteLesDesDuMonde(s);
 
-/** Le Test de l'étape `step` repère-t-il un adversaire inaperçu dans un jeu qui le joue sans fenêtre (`ReglageDuTour.reperageDOffice`) ? MyEdO/game#7875 */
-const reperageDOffice = (s: Pick<Jeu, 'reglageDuTour'>, step: CascadeStep): boolean => step.kind === 'reperage' && !!s.reglageDuTour?.reperageDOffice;
+/** Le Test de l'étape `step` repère-t-il un adversaire inaperçu dans un jeu qui le joue sans fenêtre (`fondDOffice`) ? MyEdO/game#7875 */
+const reperageDOffice = (s: Pick<Jeu, 'net' | 'cadenceHote' | 'reglageDuTour'>, step: CascadeStep): boolean => step.kind === 'reperage' && fondDOffice(s, 'reperageDOffice');
 
 /** La table ou le dé nu de l'étape `step`, tombé ou non, se tire-t-il à l'arrivée de la séquence d'une bataille, son porteur tenu ou non ? Un Test
  *  reste à qui le passe. MyEdO/game#7875 */
@@ -1818,7 +1818,7 @@ export function gardeDeDeuxJets(get: Get, etape: TableSpec | DieStepSpec, choisi
     const de = pose.de;
     const rng = battleRng();
     const jets: DeuxDes = [roulerDe(de, de.spec, rng), roulerDe(de, de.spec, rng)];
-    return etapeDeGarde(etape, choisit, jets.map((j) => t('step.jetDeGarde', { roll: j.roll, ligne: String(j.total) })), (impose ?? plusHaut)(get, etape, jets), { etape, jets }, !!impose);
+    return etapeDeGarde(etape, choisit, jets.map((j) => t('step.deDeGarde', { roll: j.roll, total: j.total })), (impose ?? plusHaut)(get, etape, jets), { etape, jets }, !!impose);
   }
   if (etape.table.forcedRoll != null) return tableStep(etape);
   const premier = tirageDeTable(etape.table, get);
@@ -2161,7 +2161,7 @@ export function incantationStep(spec: IncantationSpec): BuiltCascadeStep {
  * INTERROMPUE (combat ouvert en vol, choix sans défaut, groupe anéanti — contrat de
  * `runCascadeImmediate`) : un préfixe n'est pas une séquence résolue.
  *
- * L'entretien (`purpose: 'upkeep'`) d'un jeu qui le joue d'office (`ReglageDuTour.entretienDOffice`) ou d'une traversée sous ordres (`traverseeCommandee`) se résout sur place, quel que
+ * L'entretien (`purpose: 'upkeep'`) d'un jeu qui le joue d'office (`fondDOffice`) ou d'une traversée sous ordres (`traverseeCommandee`) se résout sur place, quel que
  * soit le siège qui tient ses porteurs ; seul un choix sans défaut y rend la main. Un dé qui n'est à aucun personnage n'ouvre pas de fenêtre (`deDuMondeDOffice`). MyEdO/game#7875
  *
  * Une borne de fin de Tour, de Round ou de combat exige un slot pour son dénouement. Seule une séquence
@@ -2189,7 +2189,7 @@ export function openSequence(get: Get, set: Set, opts: {
   const { borne, ...sequence } = opts;
   const steps = [...sequence.steps];
   if (!steps.length) return undefined;
-  const dOffice = sequence.purpose === 'upkeep' && (!!get().reglageDuTour?.entretienDOffice || traverseeCommandee(get()));
+  const dOffice = sequence.purpose === 'upkeep' && (fondDOffice(get(), 'entretienDOffice') || traverseeCommandee(get()));
   if (borne === undefined && (dOffice || surfaceDesEtapes(get, steps) === 'I')) {
     return runCascadeImmediate(get, set, steps, { title: sequence.title, purpose: sequence.purpose, arret: dOffice ? 'horsOrdres' : 'tenues' });
   }

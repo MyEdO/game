@@ -141,6 +141,8 @@ import { rendreALEquipage } from './effets/equipage';
 import { siegeDe, tenuParUnHumain } from './sieges';
 import { voyageursDuMeta } from './voyageursDuTrajet';
 import { jouerLeJetDeLEtape, TOUT_RESOUDRE } from './combatAuto';
+import { perteRattrapable } from './arretsDeLEssentiel';
+import { cadenceEssentielle } from '../engine/cadence';
 import { fermetureDuReglage } from './rollFlowSpecs';
 import { SEQUENCE_HARD_MAX_ROUNDS } from './sequenceContract';
 import { noterAuProcesVerbal, traverseeCommandee } from './voyageCadence';
@@ -824,6 +826,10 @@ function rollBatchParticipants(step: CascadeStep, autoResolved = false, resout: 
     result: rangeeJetee(p, opp),
   }));
 }
+
+/** Les bandes de la fin de combat ouverte (`combatEndBoundary`) dont le siège qui décide a encore des rangées à jeter. */
+export const bandesDeLaFinAJeter = (s: Jeu): CascadeStep[] => (s.pendingCascade?.combatEndBoundary ? s.pendingCascade.participants : [])
+  .filter((st) => !st.committed && st.participants?.some((r) => !r.result && refusSansJet(r) == null && resoutLaRangeeIci(s, r.id)));
 
 /** L'entrée d'un Test qu'aucune surface n'a montré : ce qu'il teste à sa Difficulté, précisé de `situation` et du DR qu'il
  *  exige (`requis`), que juge son verdict. ZI 13 l.51 */
@@ -2556,6 +2562,12 @@ export function resolveRemainingCascade(get: Get, set: Set): PendingCascade | nu
 /** « Tout résoudre », la rangée omise de `jetLancer('cascade')` (`RollFlowSpec.multi.sansRangee`) : les étapes restantes
  *  (`resolveRemainingCascade`), puis le dénouement de la séquence qu'elles finalisent (`clotureDeCascade`). */
 export function toutResoudre(get: Get, set: Set): void {
+  const bandes = cadenceEssentielle() ? bandesDeLaFinAJeter(get()) : [];
+  if (bandes.length) {
+    const p = get().pendingCascade!;
+    set({ pendingCascade: { ...p, participants: p.participants.map((st) => (bandes.includes(st) ? { ...st, participants: rollBatchParticipants(st, false, (id) => resoutLaRangeeIci(get(), id)) } : st)) } });
+    return;
+  }
   const done = resolveRemainingCascade(get, set);
   if (done) clotureDeCascade(done);
 }
@@ -2607,7 +2619,7 @@ export function finalizeCascade(get: Get, set: Set): PendingCascade | null {
  * `ctx.arret` : l'étape où le pilote rend la main, parquée au curseur (`curseurPose`) avant tout jet ou défaut —
  * `'vraisChoix'` (`attendUnVraiChoix`, #3534), `'tenues'` : la surface de CETTE étape n'est pas `'I'`
  * (`rollSeam.surfaceDesEtapes`, #5042), la loi qui a jugé l'ouverture, rejouée à chaque étape de la séquence ;
- * `'horsOrdres'` : la même loi, sur les seules étapes qu'aucun ordre ne commande (`meta.horsOrdres`).
+ * `'horsOrdres'` : la même loi, sur les seules étapes qu'aucun ordre ne commande (`meta.horsOrdres`). Un jet de fond perdu l'arrête aussi, tombé (`perteDeFond`).
  */
 export function runCascadeImmediate(
   get: Get, set: Set, steps: CascadeStep[], ctx?: ContexteDuPilote, finSurArret?: BuiltCascadeStep,
@@ -2646,6 +2658,14 @@ export function attendUnVraiChoix(get: Get, st: CascadeStep): boolean {
     case 'choix': case 'quantite': return surfaceDuChoix(get, p);
     case 'affichage': return !!st.aEngager && surfaceDuChoix(get, p);
   }
+}
+
+/** En cadence « L'essentiel », la séquence `p` que joue le pilote s'ouvre-t-elle sur le jet de fond qui vient de tomber à son curseur
+ *  (`ReglageDuTour.fondSelonLaCadence`) : perdu, d'un porteur qu'un joueur tient, et rattrapable (`perteRattrapable`) ? MyEdO/game#7875 */
+function perteDeFond(get: Get, p: PendingCascade): boolean {
+  const s = get(), step = p.participants[p.cursor];
+  return !!s.reglageDuTour?.fondSelonLaCadence && cadenceEssentielle() && (!!step.result || !!step.participants)
+    && porteursDeLEtape(step).some((id) => tenuParUnHumain(s, id)) && perteRattrapable({ ...s, pendingCascade: p }, step);
 }
 
 /** Le pilote rend-il la main à l'étape `st`, sous son `arret` ? */
@@ -2733,6 +2753,10 @@ function piloteImmediat(
     }
     if (stepInteraction(cur[i]) === 'batch') {
       cur = cur.map((x, k) => (k === i ? { ...x, participants: rollBatchParticipants(cur[i], true) } : x)); // résolue d'office → étampe de trace (#1281)
+    }
+    if (!st.result && ctx && perteDeFond(get, parquee(i, ctx.title))) {
+      parquer(parquee(i, ctx.title));
+      return undefined;
     }
     const choix = cur[i];
     if (stepInteraction(choix) === 'choix' && choix.chosen == null && choix.defaultChoice != null) {
