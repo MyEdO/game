@@ -18,7 +18,6 @@
 .gs-au-sommaire > .gs-panneau { grid-area: liste; }
 .gs-compendium .gs-ligne { min-height: 40px; padding-block: calc(5 * var(--u)); }
 .gs-compendium .gs-marques { font: 600 max(14px, calc(17 * var(--u))) "Alegreya Sans", sans-serif; color: var(--gs-os-2); }
-.gs-compendium .gs-ligne.tenu > .gs-marques { color: var(--gs-sur-arme-2); }
 .gs-compendium .gs-corps > h3 > em { font-weight: 400; color: var(--gs-os-2); }
 .gs-rail { grid-area: rail; min-height: 0; display: flex; flex-direction: column; justify-content: space-between; }
 .gs-chrome .gs-rail > button { flex: 0 1 calc(40 * var(--u)); min-width: 28px; min-height: 0; text-align: center; font: 700 max(14px, calc(17 * var(--u)))/1 "Alegreya Sans", sans-serif; color: var(--gs-os-2); }

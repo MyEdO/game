@@ -6,8 +6,8 @@
 import { ICON_DEFS, type DessinDIcone, type IconId } from '../data/schemas/icons';
 
 /** Le dessin de l'icône `id` du registre des icônes : un tracé nu, que la primitive qui l'affiche peint à son trait, ou
- *  une pièce peinte (`DessinDIcone`). */
-export const dessinDeLIcone = (id: string): DessinDIcone => ICON_DEFS[id];
+ *  une pièce peinte (`DessinDIcone`) ; d'une arme nommée à sa forme (`iconeDeLObjet`), son icône. */
+export const dessinDeLIcone = (id: string): DessinDIcone => ICON_DEFS[id.replace(/^arme\/[^/]+\//, '')];
 
 /** Ce qui montre l'icône `icone` du registre : une commande de l'hôte ne peut en nommer une qui n'y est pas. */
 export interface AIcone { icone?: IconId }

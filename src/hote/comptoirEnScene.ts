@@ -89,8 +89,8 @@ export const REGARD_NEUF: RegardAuComptoir = { mode: 'acheter', onglet: null, ch
 export interface VueAuComptoir { nom: string; tenue: boolean; icone?: string; combien?: number; regard: Partial<RegardAuComptoir> }
 /** Ce que la réserve de la bande donne : son image, son nom et combien. */
 export interface PrisALaReserve { icone: ReturnType<typeof iconeDeLObjet>; nom: string; n: number }
-/** Une chose au rayon ; `reserve` : ce qu'elle coûte à la réserve de la bande ; `apercu` : ce qu'en dit le livre ; `mention` : ce qui la distingue de ce qui se prend en rayon ; `pale` : elle n'est pas à prendre ; `voulue` : son image et les membres qui la veulent. */
-export interface TuileAuComptoir { id: string; nom: string; voulue?: { icone: string; qui: string[]; /** Elle coche une case de carrière à l'un d'eux. */ coche: boolean }; precision: string | null; prix: Money | null; reserve?: PrisALaReserve[]; mention: string | null; tenue: boolean; pale: boolean; apercu?: Apercu; jeu?: JeuDeLHote }
+/** Une chose au rayon ; `reserve` : ce qu'elle coûte à la réserve de la bande ; `apercu` : ce qu'en dit le livre ; `mention` : ce qui la distingue de ce qui se prend en rayon ; `pale` : elle n'est pas à prendre ; `icone` : son dessin ; `qui` : les membres qui la veulent, `coche` : elle coche une case de carrière à l'un d'eux. */
+export interface TuileAuComptoir { id: string; nom: string; icone?: string; qui?: string[]; coche?: boolean; precision: string | null; prix: Money | null; reserve?: PrisALaReserve[]; mention: string | null; tenue: boolean; pale: boolean; apercu?: Apercu; jeu?: JeuDeLHote }
 export interface RayonAuComptoir { nom: string | null; tuiles: TuileAuComptoir[] }
 /** Un chiffre d'un membre, l'objet en main ; `ecart` : ce qu'il y gagne ou y perd sur ce qu'il a, « 0 » quand rien ne change, `null` sans rien à comparer. */
 export interface ChiffreDuMembre { valeur: string; nom: string; ecart: string | null; ton: 'mieux' | 'mal' | null }
@@ -322,7 +322,7 @@ function acheter(s: Partie, m: Marchand, regard: RegardAuComptoir, cat: Catalogu
   const recherche = refusDe(s, 'chercher', true, cat);
   const arrivages = recherche ? s.merchantStocks[m.entityId]?.arrivages : undefined;
   const rayons = enRayons(articles, rayonDe, (a) => ({
-      id: a.id, nom: a.nom, ...(recommande ? { voulue: { icone: iconeDeLObjet({ trappingId: parseRefKey(a.id).id }, cat), qui: quiVeut(a), coche: voulus.get(parseRefKey(a.id).id)!.coche } } : {}), precision: a.chose ? enBref(a.chose) || null : null, prix: a.prix, ...aLaReserve(a.coffre ? [a.coffre] : [], cat), tenue: a.id === choisi?.id, pale: false,
+      id: a.id, nom: a.nom, icone: iconeDeLObjet({ trappingId: parseRefKey(a.id).id }, cat), ...(recommande ? { qui: quiVeut(a), coche: voulus.get(parseRefKey(a.id).id)!.coche } : {}), precision: a.chose ? enBref(a.chose) || null : null, prix: a.prix, ...aLaReserve(a.coffre ? [a.coffre] : [], cat), tenue: a.id === choisi?.id, pale: false,
       mention: a.surCommande ? t(a.surCommande === 'epuise' ? 'ecran.comptoir.epuise' : 'ecran.comptoir.surCommande') : a.recoursDeGuilde ? t('ecran.comptoir.parLaGuilde')
         : inconnu(a) ? t('ecran.comptoir.magiqueInconnue') : estUneRarete(m, a.id, cat) ? t('ecran.comptoir.rarete') : arrivages?.includes(a.id) ? t('ecran.comptoir.trouve') : null,
   }), parZone ? ZONES.map(duRayon) : []);
@@ -437,7 +437,7 @@ function vendre(s: Partie, m: Marchand, regard: RegardAuComptoir, cat: Catalogue
   const cotes = biens.filter((b) => b.onglet === onglet);
   const choisi = cotes.find((b) => b.p.uid === regard.choisi) ?? cotes.find((b) => b.deTrop) ?? cotes.find((b) => !b.p.refus) ?? cotes[0];
   const rayons = enRayons(cotes, ({ porteur }) => ({ cle: porteur.id, nom: nomDuMembre(s, porteur) }), ({ p, objet, deTrop }) => ({
-      id: p.uid, nom: nomEtNombre({ nom: p.nom, nombre: p.uids.length }), prix: p.refus ? null : p.gain, tenue: p === choisi?.p, pale: !!p.refus,
+      id: p.uid, ...(objet ? { icone: iconeDeLObjet(objet, cat) } : {}), nom: nomEtNombre({ nom: p.nom, nombre: p.uids.length }), prix: p.refus ? null : p.gain, tenue: p === choisi?.p, pale: !!p.refus,
       precision: p.refus ? humanizeRefus(p.refus, cat) : objet?.identified === false ? t('ecran.comptoir.valeurInconnue') : deTrop ? t('ecran.comptoir.deTrop') : null,
       mention: p.auLot ? t('ecran.comptoir.auLot') : objet?.identified === false ? t('ecran.comptoir.aEvaluer') : null,
   }));
@@ -504,7 +504,7 @@ function reparer(s: Partie, m: Marchand, regard: RegardAuComptoir, cat: Catalogu
   const choisi = travaux.find((x) => x.cle === regard.choisi) ?? travaux.find((x) => !x.refus) ?? travaux[0];
   const rayons = enRayons(travaux, ({ hero }) => ({ cle: hero.id, nom: nomDuMembre(s, hero) }), (x) => {
     const sansRemede = x.refus?.motif === 'irreparable';
-    return { id: x.cle, nom: itemLabel(x.item, cat), prix: sansRemede ? null : x.prix, precision: t(sansRemede ? 'ecran.comptoir.irreparable' : x.pour ? 'ecran.comptoir.aAjuster' : x.aRabais ? 'ecran.comptoir.aRabais' : 'ecran.comptoir.abime'), mention: null, tenue: x === choisi, pale: sansRemede };
+    return { id: x.cle, icone: iconeDeLObjet(x.item, cat), nom: itemLabel(x.item, cat), prix: sansRemede ? null : x.prix, precision: t(sansRemede ? 'ecran.comptoir.irreparable' : x.pour ? 'ecran.comptoir.aAjuster' : x.aRabais ? 'ecran.comptoir.aRabais' : 'ecran.comptoir.abime'), mention: null, tenue: x === choisi, pale: sansRemede };
   });
   return {
     onglets: [], rayons: { liste: rayons, cote: false }, vide: travaux.length ? null : t('ecran.comptoir.rienAReparer'),

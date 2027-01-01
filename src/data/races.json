@@ -3829,6 +3829,14 @@
           "max": 20
         }
       ]
+    },
+    "presentation": {
+      "rang": 1,
+      "gravure": "contree-reikland",
+      "propos": "Ils bâtissent, se querellent et recommencent. Nombreux, têtus, ambitieux : c’est leur Empire, et il craque de partout.",
+      "carriere": {
+        "id": "repurgateur"
+      }
     }
   },
   {
@@ -5080,6 +5088,14 @@
           "max": 20
         }
       ]
+    },
+    "presentation": {
+      "rang": 2,
+      "gravure": "contree-moot",
+      "propos": "Petits, gourmands, discrets, et bien plus solides qu’ils n’en ont l’air. Le Chaos lui-même glisse sur eux.",
+      "carriere": {
+        "id": "voleur"
+      }
     }
   },
   {
@@ -7207,7 +7223,15 @@
           }
         ]
       }
-    ]
+    ],
+    "presentation": {
+      "rang": 4,
+      "gravure": "contree-ulthuan",
+      "propos": "Venus d’Ulthuan par la mer, vifs, savants et hautains. Ils ont vu naître l’Empire, et le verront sans doute finir.",
+      "carriere": {
+        "id": "mage"
+      }
+    }
   },
   {
     "id": "elfe-sylvain",
@@ -8928,6 +8952,14 @@
           "max": 20
         }
       ]
+    },
+    "presentation": {
+      "rang": 5,
+      "gravure": "contree-loren",
+      "propos": "La forêt les cache et ils gardent la forêt. Leur flèche arrive avant leur voix.",
+      "carriere": {
+        "id": "eclaireur"
+      }
     }
   },
   {
@@ -12204,6 +12236,14 @@
           ]
         }
       ]
+    },
+    "presentation": {
+      "rang": 3,
+      "gravure": "contree-karak",
+      "propos": "Ils n’oublient ni une dette, ni une insulte. Leurs montagnes se vident, leur parole tient toujours.",
+      "carriere": {
+        "id": "tueur"
+      }
     }
   },
   {
@@ -12474,6 +12514,14 @@
           "max": 20
         }
       ]
+    },
+    "presentation": {
+      "rang": 6,
+      "gravure": "contree-brumes",
+      "propos": "On les croit disparus, et cela leur convient. Ils vivent dans les brumes, entre un tour et un secret.",
+      "carriere": {
+        "id": "artiste"
+      }
     }
   },
   {
@@ -12919,6 +12967,14 @@
           "max": 20
         }
       ]
+    },
+    "presentation": {
+      "rang": 7,
+      "gravure": "contree-steppe",
+      "propos": "Tout se mange, et le reste se cogne. On les engage pour leur bras, et l’on cache le garde-manger.",
+      "carriere": {
+        "id": "mangeur-d-hommes"
+      }
     }
   },
   {
@@ -13051,6 +13107,14 @@
           "max": 20
         }
       ]
+    },
+    "presentation": {
+      "rang": 8,
+      "gravure": "contree-steppe",
+      "propos": "Petit, lâche, malin, méchant. Il frappe dans le dos, et c’est une question de bon sens.",
+      "figures": [
+        "gobelin"
+      ]
     }
   },
   {
@@ -13182,6 +13246,14 @@
           "min": 18,
           "max": 20
         }
+      ]
+    },
+    "presentation": {
+      "rang": 9,
+      "gravure": "contree-steppe",
+      "propos": "La bagarre est une fête, et la guerre, la plus belle des bagarres. Le plus gros commande.",
+      "figures": [
+        "orc"
       ]
     }
   },
@@ -13330,6 +13402,14 @@
           "max": 20
         }
       ]
+    },
+    "presentation": {
+      "rang": 10,
+      "gravure": "contree-bois-noir",
+      "propos": "Né dans les bois, entre la corne et le sang. Il hait les murs, et tous ceux qui dorment derrière.",
+      "figures": [
+        "gor"
+      ]
     }
   },
   {
@@ -13453,6 +13533,14 @@
           "min": 18,
           "max": 20
         }
+      ]
+    },
+    "presentation": {
+      "rang": 11,
+      "gravure": "contree-ossuaire",
+      "propos": "La faim a mangé l’homme qu’elle était. Il reste un peu de mémoire, et beaucoup de dents.",
+      "figures": [
+        "goule"
       ]
     }
   },
@@ -13597,6 +13685,14 @@
           "min": 18,
           "max": 20
         }
+      ]
+    },
+    "presentation": {
+      "rang": 12,
+      "gravure": "contree-sous-terre",
+      "propos": "Sous chaque ville, il y en a une autre. Il y trahit, il y fuit, il y complote, vite, vite.",
+      "figures": [
+        "guerrier-des-clans"
       ]
     }
   },
@@ -14004,6 +14100,14 @@
         }
       ],
       "maison": "Couleurs des cheveux des hauts elfes (LDB 06 l.442-452), que le livre n’imprime pas pour un elfe noir."
+    },
+    "presentation": {
+      "rang": 13,
+      "gravure": "contree-naggaroth",
+      "propos": "Exilé, cruel, patient. Son peuple a fait de la rancune un royaume de glace.",
+      "figures": [
+        "elfe-noir"
+      ]
     }
   }
 ]

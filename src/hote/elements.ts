@@ -252,7 +252,7 @@ export interface Entite {
 
 /** L'écu d'une faction : son `champ` (`#rrggbb`), et son `embleme`, l'id d'un dessin de la garde-robe, au carré `place` de
  *  l'écu de 100 sur 116 ; chacun absent si elle n'en a pas. MyEdO/game#5215 */
-export interface Blason { champ?: string; embleme?: string; place?: { x: number; y: number; cote: number } }
+export interface Blason { champ?: string; embleme?: string; place?: { x: number; y: number; cote: number }; icone?: string }
 
 /** Un verbe de la partie et ses arguments. */
 export interface Appel { type: string; args: unknown[] }
@@ -335,6 +335,8 @@ export interface Bouton {
   page?: Entite;
   /** l'entrée du catalogue qu'il nomme, montrée au survol, son refus au pied (`Puce.apercu`). */
   apercu?: Apercu;
+  /** l'écran de ce qu'il engage, quand c'est un choix important (`presentationDuChoix`). MyEdO/game#6587 */
+  presentation?: Entite;
   /** la rubrique et la valeur que son libellé dit ensemble, que le kit dessine à part (un fait de la fiche du
    *  Compendium dont la valeur se suit). */
   couple?: { rubrique: string; valeur: string };
@@ -360,7 +362,7 @@ export interface Bouton {
   prix?: string;
   /** les classes de place d'un départ payant, un départ chacune, son `prix` par tête, de la moins chère à la plus chère. */
   classes?: Bouton[];
-  /** la charge du porteur qu'il choisit, sa place libre en texte. */
+  /** la charge du porteur qu'il choisit, sa place libre en texte ; la part d'un coût que verse le montant qu'il choisit. */
   jauge?: Jauge;
 }
 
@@ -382,6 +384,8 @@ export interface Choix {
   refus: string | null;
   /** ses valeurs. */
   valeurs: Bouton[];
+  /** ses valeurs montent, de la moindre à la plus haute : l'hôte passe de l'une à la suivante. */
+  echelle?: true;
   /** l'id de son dessin au registre des icônes (`src/data/schemas/icons`), absent sans dessin. */
   icone?: string;
   /** ce qu'il règle, ouvert (`Bouton.page`). */

@@ -103,32 +103,32 @@ describe('les décisions de la bande à l’écran (MyEdO/game#7875)', () => {
     expect(p.$('.gs-fiche')).toBeNull();
   }, 120_000);
 
-  it('la fiche sépare l’expérience de l’argent : Progression mène étape par étape au rang suivant, Achats dit le quartier et le prix de chaque objet', () => {
+  it('Progression mène au rang suivant d’un seul tenant : ses PX et sa bourse en tête, ce qu’ils apprennent étape par étape, puis ce qui s’achète, au quartier qui le vend', () => {
     const p = retouchee(enVille('bande-de-mordheim', 'coureur-de-ruines'), ({ data }) => { data.party[1].xp = 150; });
     p.clic(`${EN_SCENE} [data-membre-en-scene="${p.gardee()!.party[1].id}"], ${EN_SCENE} .gs-membre:nth-of-type(2)`);
     p.clic('.gs-fiche [data-onglet-de-fiche="progression"]');
-    const etapes = () => p.tous('.gs-fiche .gs-plan .gs-etape');
+    const etapes = () => p.tous('.gs-fiche .en-chemin .gs-chose');
     const n = etapes().length;
-    expect([n > 2, etapes().some((e) => e.classList.contains('pale')), p.$('.gs-fiche .gs-corps')!.querySelector('.piece')]).toEqual([true, true, null]);
+    const achats = () => p.tous('.gs-fiche .gs-achats .gs-chose');
+    expect([n > 2, etapes().some((e) => e.classList.contains('pale')), !!p.$('.gs-px-et-modes .gs-bourse'), achats().length > 0]).toEqual([true, true, true, true]);
     p.clic('.gs-fiche .gs-a-droite .gs-appel');
     expect([etapes().length, p.gardee()!.party[1].xp! < 150], 'l’étape prise s’en va, ses PX dépensés').toEqual([n - 1, true]);
     p.clic('.gs-px-et-modes [data-id="tout"]');
     expect([etapes().length, p.tous('.gs-fiche .gs-corps button').length > n], 'toute la liste à la place').toEqual([0, true]);
-    p.clic('.gs-fiche [data-onglet-de-fiche="achats"]');
-    const achats = p.tous('.gs-fiche .gs-achats .gs-etape');
-    expect(achats.length).toBeGreaterThan(0);
-    expect(p.$('.gs-fiche .gs-corps')!.textContent, 'pas un PX à cet onglet').not.toMatch(/\bPX\b/);
+    p.clic('.gs-px-et-modes [data-id="tout"]');
+    p.clic('.gs-fiche .gs-achats .gs-chose');
+    expect([achats()[0].classList.contains('vu'), !!p.$('.gs-fiche .gs-a-droite .gs-ventes')], 'l’achat ouvert dit où il se trouve').toEqual([true, true]);
   }, 120_000);
 
   it('« Leurs besoins » : chaque chose sous le lieu qui la vend, avec qui la veut', () => {
     const p = enVille('bande-de-mordheim', 'coureur-de-ruines');
     p.clic(`${EN_SCENE} [data-ouvrir="compagnie"]`);
     p.clic('.gs-compagnie [data-besoins="tous"]');
-    const choses = () => p.tous('.gs-besoins .gs-voulu[data-besoins]');
+    const choses = () => p.tous('.gs-besoins .gs-chose[data-besoins]');
     expect([choses().length > 0, p.tous('.gs-besoins .voulus h3').length > 0, choses().every((x) => x.querySelector('.gs-visages'))]).toEqual([true, true, true]);
     const derniere = choses()[choses().length - 1].dataset.besoins!;
-    p.clic(`.gs-besoins .gs-voulu[data-besoins="${derniere}"]`);
-    expect(p.$('.gs-besoins .gs-voulu[aria-pressed="true"]')?.dataset.besoins).toBe(derniere);
+    p.clic(`.gs-besoins .gs-chose[data-besoins="${derniere}"]`);
+    expect(p.$('.gs-besoins .gs-chose.vu')?.dataset.besoins).toBe(derniere);
     p.clic('.gs-besoins [data-besoins=""]');
     expect([p.$('.gs-besoins'), !!p.$('.gs-compagnie')], 'de retour à la bande').toEqual([null, true]);
   }, 120_000);
@@ -139,7 +139,7 @@ describe('les décisions de la bande à l’écran (MyEdO/game#7875)', () => {
     const second = p.gardee()!.party[1].id;
     p.clic(`.gs-compagnie [data-membre-en-scene="${second}"]`);
     p.clic('.gs-compagnie [data-id="rang/derriere"]');
-    expect([p.$('.gs-compagnie h1')!.textContent, p.gardee()!.party[1].rangDeCombat, p.tous('.gs-compagnie .gs-panneau .gs-scores > span > small').map((e) => e.textContent)]).toEqual(['Le clan Eshin', 'derriere', ['Mêlée', 'Tir', 'Esquive', 'Calme', 'Blessures']]);
+    expect([p.$('.gs-compagnie h1')!.textContent, p.gardee()!.party[1].rangDeCombat, p.tous('.gs-compagnie .gs-panneau .gs-scores > span > small').map((e) => e.textContent)]).toEqual(['Le clan Eshin', 'derriere', ['Mêlée', 'Tir', 'Esquive', 'Calme']]);
     const renvoi = '.gs-compagnie .gs-corps [data-jeu*="renvoyerLeHeros"]';
     expect(p.$(renvoi)).toBeNull();
     presser('r');
@@ -166,7 +166,7 @@ describe('les décisions de la bande à l’écran (MyEdO/game#7875)', () => {
     p.clic(AUX_ORDRES);
     const sortir = p.$('.gs-cite [data-id="sortir"]')!;
     expect([sortir.getAttribute('aria-disabled'), sortir.querySelector('small')!.textContent], 'la carte s’ouvre sur un départ fermé, qui dit pourquoi').toEqual(['true', expect.stringContaining(chef.label)]);
-    expect(p.$('.gs-cite [data-alleger][data-entree]')?.textContent, 'le geste d’Entrée à sa place').toBe(`Alléger ${chef.label}`);
+    expect(p.$('.gs-cite [data-alleger][data-entree] span')?.textContent, 'le geste d’Entrée à sa place').toBe(`Alléger ${chef.label}`);
     presser('Enter');
     expect([p.$('.gs-compagnie .gs-panneau h2')?.textContent, p.$('.gs-compagnie .gs-panneau .gs-mesure.passee small')?.textContent], 'son sac, et ce qu’il lui coûte').toEqual([chef.label, expect.stringContaining('Ne peut plus avancer')]);
     const mesures = () => p.tous('.gs-compagnie .gs-compagnon .gs-mesure.passee').length;

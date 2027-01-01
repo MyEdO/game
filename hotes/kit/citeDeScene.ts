@@ -10,6 +10,7 @@ import { designe, joue, type DessinsDeLHote } from './elements';
 import { filDeLHistoire, membresAuPied, type MembreEnScene } from './grandeScene';
 import { apercuDe, esc, picto } from './kit';
 import {
+  appelDeScene,
   attenteDeScene,
   barreDeScene,
   bourseDeScene,
@@ -60,10 +61,10 @@ function traitDeLaCite(lieux: readonly LieuDeLaCite[], choisi: string): string {
   return camp && but ? `<svg class="gs-trait" aria-hidden="true"><line x1="${camp.x * 100}%" y1="${camp.y * 100}%" x2="${but.x * 100}%" y2="${but.y * 100}%"/></svg>` : '';
 }
 
-/** Le geste `g`, à la touche `k` ; ce qui le ferme s'écrit dessous, sauf si le geste d'avant (`dejaDit`) l'a écrit ; le premier qui prend la semaine se
- *  joue aussi d'Entrée (`tenue`). */
-const gesteDeLaCite = (g: GesteDeLaCite, k: number, tenue: boolean, dejaDit?: string | null): string => ligneDeScene({
-  nom: g.nom, touche: String(k + 1), precision: g.refus !== null && g.refus !== dejaDit ? g.refus : g.precision, dit: g.dit, marques: g.marque && `<em>${esc(g.marque)}</em>`, fermee: g.refus, attrs: g.partir === undefined ? g.jeu ? joue(g.jeu) : '' : `data-partir="${esc(g.partir)}"`, designe: `${designe('geste', g.id)}${tenue ? ' data-entree' : ''}`, ...(tenue ? { tenue } : {}),
+const jouerLeGeste = (g: GesteDeLaCite): string => (g.partir === undefined ? g.jeu ? joue(g.jeu) : '' : `data-partir="${esc(g.partir)}"`);
+/** Le geste `g`, à la touche `k` ; ce qui le ferme s'écrit dessous, sauf si le geste d'avant (`dejaDit`) l'a écrit. */
+const gesteDeLaCite = (g: GesteDeLaCite, k: number, dejaDit?: string | null): string => ligneDeScene({
+  nom: g.nom, touche: String(k + 1), precision: g.refus !== null && g.refus !== dejaDit ? g.refus : g.precision, dit: g.dit, marques: g.marque && `<em>${esc(g.marque)}</em>`, fermee: g.refus, attrs: jouerLeGeste(g), designe: designe('geste', g.id),
 });
 
 /** Une menace du lieu, sur un bandeau de la couleur de sa taille : le visage de son chef, son nom, dessous le trésor qu'il porte, son crâne ; le reste au survol. */
@@ -71,11 +72,14 @@ const menaceDeScene = ({ icone, taille, nom, visage, dit, tresors, pale }: Menac
   `<div class="gs-menace menace-${taille}${pale ? ' pale' : ''}" data-bulle="${esc(dit)}">${visage === undefined ? '' : d.portrait(visage, 'petit')}<span><b>${esc(nom)}</b>${tresors.map((x) => `<em${apercuDe(x.apercu)}${x.dit ? ` data-bulle="${esc(x.dit)}"` : ''}>${signeDeScene(x.icone, d)}${esc(x.nom)}</em>`).join('')}</span>${picto(d.icone(icone))}</div>`;
 
 function quartier({ choisi, revenir }: CiteEnScene, remede: GesteDeScene | null, d: DessinsDeLHote): string {
-  const gestes = [...(revenir ? [revenir] : []), ...choisi.gestes];
-  const premier = remede ? -1 : gestes.findIndex((g) => g.refus === null);
+  const gestes = [...(revenir ? [revenir] : []), ...choisi.gestes], [premier] = gestes.filter((g) => g.refus === null);
+  // Ce qui prend la semaine se joue du grand bouton, au pied ; ce qu'un remède répare lui laisse la place.
+  const principal = !remede && premier && (premier.semaine || premier === revenir) ? premier : undefined, autres = gestes.filter((g) => g !== principal);
+  const appel = remede ? { ...remede, designe: 'data-entree' } : principal && { nom: principal.nom, precision: principal.precision ?? undefined, attrs: jouerLeGeste(principal), designe: `${designe('geste', principal.id)} data-entree` };
+  const dangers = [...choisi.lignes].sort((a, b) => Number(!!b.mal) - Number(!!a.mal));
   return panneauDeScene({
-    titre: choisi.titre, sousTitre: choisi.sousTitre, cle: choisi.id, corps: choisi.menaces.map((m) => menaceDeScene(m, d)).join('') + listeDeScene({ lignes: choisi.lignes }, d),
-    pied: (choisi.bataille ? listeDeScene({ lignes: [choisi.bataille] }, d) : '') + (remede ? ligneDeScene({ ...remede, tenue: true, designe: 'data-entree' }) : '') + gestes.map((g, k) => gesteDeLaCite(g, k, k === premier && (g.semaine || g === revenir), gestes[k - 1]?.refus)).join(''),
+    titre: choisi.titre, sousTitre: choisi.sousTitre, cle: choisi.id, corps: choisi.menaces.map((m) => menaceDeScene(m, d)).join('') + listeDeScene({ lignes: dangers }, d),
+    pied: (choisi.bataille ? listeDeScene({ lignes: [choisi.bataille] }, d) : '') + autres.map((g, k) => gesteDeLaCite(g, k, autres[k - 1]?.refus)).join('') + (appel ? appelDeScene({ ...appel, touche: 'Entrée' }) : ''),
   }, d);
 }
 

@@ -3,10 +3,13 @@ import { describe, expect, it } from 'vitest';
 import { ACTIONS, iconeDeLObjet } from '../../src/noyau/index';
 import { catalogueDuProcessus } from '../../src/data/catalogueDuProcessus';
 import { collectionDuCatalogue } from '../../src/data/schemas/catalogue/catalogue';
+import { entreesDeNiveau } from '../../src/data/schemas/catalogue/porteurs';
 import type { Combatant } from '../../src/engine/types';
 import { dessinDuSort } from '../../src/noyau/dessinDuSort';
 import { COMMANDES } from '../kit/commandes';
 import { ICONES_DE_L_ACCUEIL } from '../../src/hote/accueil';
+import { dessinDeLIcone } from '../../src/hote/icones';
+import { pointsDuDessin } from './etendueDuDessin';
 import { objetPeint } from './objetsPeints';
 
 const CAT = catalogueDuProcessus();
@@ -23,6 +26,23 @@ describe('les objets peints', () => {
     const icones = Object.values(COMMANDES).flatMap((c) => ('icone' in c ? c.icone : []));
     const biens = collectionDuCatalogue('trappings', CAT).map((x) => iconeDeLObjet({ trappingId: x.id }, CAT));
     expect([...new Set([...icones, ...Object.values(ICONES_DE_L_ACCUEIL), ...biens])].filter((id) => !objetPeint(id))).toEqual([]);
+  });
+
+  it('une arme se dessine à sa forme, d’un bout à l’autre dans son cadre, et garde son icône au trait (MyEdO/game#6587)', () => {
+    const armes = [...new Set(collectionDuCatalogue('trappings', CAT).map((x) => iconeDeLObjet({ trappingId: x.id }, CAT)).filter((id) => id.startsWith('arme/')))];
+    expect(armes.length).toBeGreaterThan(40);
+    for (const id of armes) {
+      const points = pointsDuDessin(objetPeint(id)!);
+      expect(Math.max(...points.flat().map(Math.abs)), id).toBeLessThanOrEqual(30);
+      expect(dessinDeLIcone(id), id).toBe(dessinDeLIcone(id.split('/').slice(2).join('/')));
+      expect(dessinDeLIcone(id), id).toBeDefined();
+    }
+  });
+
+  it('ce qu’une carrière ou une Classe donne se reconnaît : aucune dotation ne montre le coffre de ce qui n’a pas de dessin', () => {
+    const niveaux = [...collectionDuCatalogue('classes', CAT), ...collectionDuCatalogue('careers', CAT).flatMap((c) => entreesDeNiveau(c.id, CAT))];
+    const dotes = niveaux.flatMap((n) => (n.trappings ?? []).flatMap((r) => ('id' in r && !('type' in r) ? [r.id] : [])));
+    expect([...new Set(dotes)].filter((id) => iconeDeLObjet({ trappingId: id }, CAT) === 'objet/divers')).toEqual([]);
   });
 
   it('chaque sort a le sien, à la couleur de sa magie', () => {

@@ -29,6 +29,7 @@ import {
   montantAffiche,
   placeDuHeros,
   porteurDeLaFiche,
+  iconeDuRenvoi,
   renvoyable,
   rangsDeLaBande,
   peutCommander,
@@ -130,7 +131,7 @@ export function voletDuTerme(id: string, r: Renvoyable, icone: string, cat: Cata
   return {
     ...entite(id, r.libelle, [...(o.gestes ?? []), ...boutonDuRenvoi(r)]),
     page: entite(id, r.libelle, [
-      iconeDe(icone),
+      iconeDe(iconeDuRenvoi(r.renvoi, cat) ?? icone),
       ...(sous ? [ligne('sous', sous)] : []),
       ...(o.faits ?? []).map(([libelle, valeur], k) => puce(`fait/${k}`, libelle, valeur)),
       ...(texte ? [ligne('texte', texte)] : []),

@@ -15,10 +15,9 @@
 .gs-galerie > .gs-compagnon > span { text-wrap: balance; }
 .gs-galerie { flex: 0 1 auto; min-height: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, max(156px, calc(236 * var(--u)))), 1fr)); align-content: start; gap: calc(14 * var(--u)); padding: calc(4 * var(--u)); margin: calc(-4 * var(--u)); overflow: auto; scrollbar-width: thin; }
 .gs-galerie > p { grid-column: 1 / -1; justify-self: start; max-width: 34em; padding: calc(14 * var(--u)) calc(20 * var(--u)); background: rgba(var(--gs-fond), .9); font: max(16px, calc(22 * var(--u)))/1.42 Alegreya, serif; }
-.grande-scene .gs-galerie > .gs-compagnon { background: rgba(var(--gs-fond), .9); }
 .gs-galerie > .gs-compagnon > .gs-pied { flex: none; height: calc(190 * var(--u)); }
 .gs-galerie > .gs-compagnon > .gs-vie { margin-top: auto; }
-.grande-scene .gs-galerie > .gs-compagnon:is(:hover, :focus-visible, [aria-current]) { border-color: var(--gs-or); }
+.gs-galerie > .gs-compagnon:is(:hover, :focus-visible, [aria-current]) > b { color: var(--gs-or-vif); }
 .gs-gardes > footer { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: calc(8 * var(--u)) calc(26 * var(--u)); margin-top: auto; padding-left: calc(24 * var(--u)); background: rgba(var(--gs-fond), .95); }
 .gs-gardes > footer > p { font: 500 max(17px, calc(24 * var(--u)))/1.25 Alegreya, serif; }
 .gs-gardes > footer > .gs-appel { width: auto; min-width: calc(330 * var(--u)); padding-inline: calc(40 * var(--u)); white-space: nowrap; margin-left: auto; }

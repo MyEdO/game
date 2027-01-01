@@ -10,6 +10,7 @@ import { CARRIERE_DE_LA_RECRUE } from './catalogue.testkit';
 import { cleDuTrait } from '../engine/statEntry';
 import { zonesDeLaCreation } from './creation';
 import { zonesDeLEcran } from './ecran/ensemble';
+import { cielDuSigne } from './presentation';
 import { ouvrirLeBanc } from '../noyau/banc.testkit';
 import { PROJECTION_SANS_BORNE } from './formesDeLaProjection';
 import { projeter } from './projection';
@@ -140,7 +141,7 @@ describe('l’hôte compose la création depuis ses données', () => {
 
     const page = de<Puce>(d, 'star', 'signeChoisi').page!;
     const parId = (id: string) => page.elements.find((e) => e.id === id);
-    expect([page.nom, (parId('constellation') as Ligne).texte, parId('ciel')]).toEqual([dataLabel(simple.label), simple.signe, { type: 'fond', id: 'ciel', fond: simple.id }]);
+    expect([page.nom, (parId('constellation') as Ligne).texte, parId('ciel')]).toEqual([dataLabel(simple.label), simple.signe, { type: 'paysage', id: 'ciel', paysage: cielDuSigne(simple.id, cat) }]);
     expect((parId('attributs') as Entite).elements.map((a) => [(a as Puce).libelle, (a as Puce).valeur]))
       .toEqual(simple.ops!.flatMap((op) => (op.op === 'charMod' ? [[charAbr(op.characteristic, catalogueDuProcessus()), avecSigne(op.mod as number)]] : [])));
   });
@@ -205,27 +206,15 @@ describe('l’hôte compose la création depuis ses données', () => {
     expect(heros.elements.map((e) => e.id)).not.toContain('bourse');
   });
 
-  it('les possessions : chaque dotation sous le nom de sa source, chaque objet à sa page ; le bagage, chaque possession à son nombre et son icône (LDB 06 l.236)', () => {
+  it('les possessions : le bagage, chaque possession à son nombre, son dessin et sa page (LDB 06 l.236 ; MyEdO/game#6587)', () => {
     const d = { ...withCareer(humain(), 'artiste'), facesDeLaBourse: [7] };
-    const niveau = draftLevel(d, 1)!;
-    const classe = entreeDe('classes', entreeDe('careers', 'artiste', catalogueDuProcessus())!.class.id, catalogueDuProcessus())!;
-    const dotations = corps(d, 'trappings').filter((e): e is Puce => e.id.startsWith('dotations/'));
-    expect(dotations.map((p) => [p.id, p.libelle])).toEqual([
-      ['dotations/0', `Dotation : ${dataLabel(classe.label)}`],
-      ['dotations/1', `Dotation : ${displayLabelForSex(d.apparence.sex, niveau.label, niveau.labelF)}`],
-    ]);
-    const objets = (p: Puce) => p.page!.elements.map((e) => [e.id, (e as Puce).libelle, (e as Puce).valeur, (e as Puce & { page: Entite }).page.nom]);
-    expect(objets(dotations[0])).toEqual(classe.trappings.map((r, k) => [`objet/${k}`, trappingRefLabel(r, catalogueDuProcessus()), null, trappingRefLabel(r, catalogueDuProcessus())]));
     const { possessions } = ficheDuCombattant(apercuDuHeros(d), () => undefined);
     const bagage = de<Puce>(d, 'trappings', 'bagage');
     expect([bagage.libelle, bagage.page!.nom]).toEqual(['Le bagage', 'Le bagage']);
     expect(possessions.some((p) => p.nombre > 1), 'un objet en nombre en est').toBe(true);
-    expect(objets(bagage)).toEqual(possessions.map((p, k) => [`objet/${k}`, p.libelle, p.nombre > 1 ? `×${p.nombre}` : null, p.libelle]));
-    expect(bagage.page!.elements.map((e) => (e as Puce & { page: Entite }).page.elements)).toEqual(possessions.map((p) => [{ type: 'icone', id: 'icone', icone: p.icone }]));
-    const iconesDotees = dotations.flatMap((p) => p.page!.elements.map((e) => [(e as Puce).libelle, (e as Puce & { page: Entite }).page.elements]));
-    const iconesDuBagage = possessions.filter((p) => iconesDotees.some(([libelle]) => libelle === p.libelle)).map((p) => [p.libelle, [{ type: 'icone', id: 'icone', icone: p.icone }]]);
-    expect(iconesDuBagage.some(([, [i]]) => (i as { icone: string }).icone !== 'objet/divers'), 'témoin : un objet doté a une icône propre').toBe(true);
-    expect(iconesDotees.filter(([libelle]) => iconesDuBagage.some(([l]) => l === libelle))).toEqual(iconesDuBagage);
+    const objets = bagage.page!.elements as (Puce & { page: Entite })[];
+    expect(objets.map((e) => [e.id, e.libelle, e.valeur, e.icone, e.page.nom])).toEqual(possessions.map((p, k) => [`objet/${k}`, p.libelle, p.nombre > 1 ? `×${p.nombre}` : null, p.icone, p.libelle]));
+    expect(objets.some((e) => e.icone !== 'objet/divers'), 'témoin : un objet doté a un dessin propre').toBe(true);
   });
 
   it('les options : la méthode et son gain, le palier signé, le compteur nu', () => {
@@ -284,7 +273,7 @@ describe('l’hôte compose la création depuis ses données', () => {
     const talent = entreeDe('talents', (option.jeu as { creation: Extract<GesteDuBrouillon, { geste: 'talentDeCarriere' }> }).creation.args[0].id, catalogueDuProcessus());
     expect(puceDe('maxi')).toMatchObject({ libelle: t('crea.vue.maxi'), valeur: talentMaxLabel(talent?.max ?? null) });
     expect(puceDe('tests')?.valeur ?? null).toBe(talent?.test?.raw ?? null);
-    expect(page.elements.find((e): e is Ligne => e.id === 'note')!.texte).toBe(displayLabelForSex(d.apparence.sex, draftLevel(d, 1)!.label, draftLevel(d, 1)!.labelF));
+    expect(page.elements.find((e): e is Ligne => e.id === 'sous')!.texte).toBe(displayLabelForSex(d.apparence.sex, draftLevel(d, 1)!.label, draftLevel(d, 1)!.labelF));
   });
 
   it('l’échange d’un Talent tiré s’intitule de son abandon, « Le garder » pressé, puis la Compétence et ses points ; le Talent cédé se dit abandonné (VDM 20 l.18)', () => {

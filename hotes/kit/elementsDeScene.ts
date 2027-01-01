@@ -9,18 +9,28 @@ import { attenteDes, designe, dessinDuPlan, gesteDeLaPuce, joue, quiJette, saisi
 import { apercuDe, esc, picto } from './kit';
 import { prose } from './pages';
 import {
-  curseurDeScene, familleDeScene, jaugeDeScene, ligneDeScene, mesureDeScene, modesDeScene, outilDeScene, pucesDeScene, rondDeScene, vieDeScene, type GesteDeScene, type PuceDeScene,
+  chosesDeScene, curseurDeScene, faitsDeScene, familleDeScene, jaugeDeScene, ligneDeScene, mesureDeScene, modesDeScene, outilDeScene, peinture, pucesDeScene, rondDeScene, vieDeScene, type GesteDeScene, type ChoseDeScene, type PuceDeScene,
 } from './piecesDeScene';
 
 /** Le geste du bouton `b`, à sa `touche`. */
 export const gesteDe = (b: Bouton, touche?: string): GesteDeScene =>
   ({ nom: b.libelle, touche, designe: `${designe('bouton', b.id, null, b.refus === null ? b.detail : null)}${b.presse ? ' aria-pressed="true"' : ''}`, attrs: joue(b.jeu), fermee: b.refus });
+/** Le nom entier de la puce `p`, celui de l'entrée qu'elle abrège. */
+const nomDe = (p: Puce): string => (p.detail !== null && p.detail === p.apercu?.nom ? p.detail : p.libelle);
 export const puceDe = (p: Puce): PuceDeScene =>
-  ({ nom: p.libelle, valeur: p.valeur, tenue: p.ton === 'reussite', mal: p.ton === 'alerte' || p.ton === 'echec', pale: p.ton === 'ferme', ...(p.jeu ? { attrs: gesteDeLaPuce(p) } : {}) });
+  ({ nom: nomDe(p), valeur: p.valeur, tenue: p.ton === 'reussite', mal: p.ton === 'alerte' || p.ton === 'echec', pale: p.ton === 'ferme', ...(p.jeu ? { attrs: gesteDeLaPuce(p) } : {}) });
+/** La puce `p` d'une chose qui se dessine. */
+export const choseDe = (p: Puce): ChoseDeScene => ({ ...puceDe(p), dessin: p.dessin ?? p.icone, ...(p.jeu ? {} : { apercu: apercuDe(p.apercu) }) });
+/** Les puces `ps` : les choses qui se dessinent ensemble, les mots à la file ; `avec` : ce que l'écran y change. */
+export function motsEtChoses(ps: readonly Puce[], d: DessinsDeLHote, avec: (p: Puce) => Partial<ChoseDeScene> = () => ({})): string {
+  return chosesDeScene(ps.filter(seDessine).map((p) => ({ ...choseDe(p), ...avec(p) })), d) + pucesDeScene(ps.filter((p) => !seDessine(p)).map((p) => ({ ...puceDe(p), ...avec(p) })));
+}
+/** Le dessin de l'icône que portent les éléments `els`. */
+export const signeDe = (els: readonly Element[], d: DessinsDeLHote): string => { const i = els.find((e) => e.type === 'icone'); return i ? peinture(i.icone, d) : ''; };
 export const ligneDuBouton = (b: Bouton, marques?: string): string => ligneDeScene({ nom: b.libelle, marques, precision: b.detail?.replace(/\*/g, ''), tenue: b.presse, designe: designe('bouton', b.id), attrs: joue(b.jeu), fermee: b.refus });
 
 /** Une mesure et sa barre : les Blessures (`attrs`) à leurs couleurs, une charge dépassée à celle de ce qui dessert. */
-export const mesure = (nom: string, courant: number, max: number, texte = `${courant} sur ${max}`, attrs?: string): string =>
+export const mesure = (nom: string, courant: number, max: number, texte = `${courant} / ${max}`, attrs?: string): string =>
   mesureDeScene({ nom, valeur: texte, attrs, passee: attrs === undefined && courant > max, barre: attrs === undefined ? jaugeDeScene(courant, max) : vieDeScene([courant, max]) });
 
 /** L'écart d'une poursuite : qui l'on chasse ou fuit, sa mesure, et ce qui la finit à chaque bout. */
@@ -57,7 +67,7 @@ const jetEnLigne = (j: Jet, d: DessinsDeLHote): string => ligneDeScene({
 export function aLaSuite(els: readonly Element[], d: DessinsDeLHote): string {
   const rendus: string[] = [];
   let file: Puce[] = [];
-  const vider = () => { rendus.push(pucesDeScene(file.map(puceDe))); file = []; };
+  const vider = () => { rendus.push(motsEtChoses(file, d)); file = []; };
   for (const e of els) {
     if (e.type === 'puce') { file.push(e); continue; }
     vider();
@@ -68,6 +78,23 @@ export function aLaSuite(els: readonly Element[], d: DessinsDeLHote): string {
 }
 
 const h3 = (titre: string): string => `<h3>${esc(titre)}</h3>`;
+const seDessine = (p: Puce): boolean => (p.dessin ?? p.icone) !== undefined;
+/** Une rubrique de ce qui se lit : ses choses, celles d'une entité l'une ou l'autre ; ce qui s'y mesure en faits, le reste à la file. */
+function rubrique(els: readonly Element[], d: DessinsDeLHote): string {
+  const puces = els.filter((e): e is Puce => e.type === 'puce'), dites = puces.filter((p) => !seDessine(p));
+  return chosesDeScene(puces.filter(seDessine).map((p) => ({ ...choseDe(p), attrs: undefined, apercu: apercuDe(p.apercu) })), d)
+    + els.map((e) => (e.type === 'entite' ? chosesDeScene(e.elements.filter((x): x is Puce => x.type === 'puce').map((p) => ({ ...choseDe(p), apercu: apercuDe(p.apercu) })), d, { ou: true }) : e.type === 'ligne' ? ligneDeScene({ nom: e.texte }) : '')).join('')
+    + faitsDeScene(dites.flatMap((p) => (p.valeur === null ? [] : [{ libelle: p.libelle, valeur: p.valeur }]))) + pucesDeScene(dites.filter((p) => p.valeur === null).map((p) => ({ nom: p.libelle, apercu: apercuDe(p.apercu) })));
+}
+/** Ce que le livre et les règles disent d'une chose, partout dans le même ordre : son propos, ses choses et ses faits, ses rubriques, ce qui s'y mesure, puis son texte. */
+export function lectureDeScene(els: readonly Element[], d: DessinsDeLHote): string {
+  const lignes = els.filter((e) => e.type === 'ligne'), propos = lignes.find((l) => l.id === 'propos');
+  return (propos ? `<p class="gs-propos">${esc(propos.texte)}</p>` : '') + rubrique(els.filter((e) => e.type === 'puce'), d)
+    + els.map((e) => (e.type === 'entite' && e.elements.length ? h3(e.nom) + rubrique(e.elements, d)
+      : e.type === 'jauge' && e.max ? mesure(e.libelle, e.courant, e.max)
+      : e.type === 'choix' || e.type === 'liste' ? h3(e.libelle) + pucesDeScene(e.valeurs.map((v) => ({ nom: v.libelle, pale: v.refus !== null && !v.presse, tenue: v.presse }))) : '')).join('')
+    + prose(lignes.filter((l) => l !== propos).map((l) => l.texte), 'texte du livre', { table: d.table });
+}
 /** L'élément `e` à la pièce qui le dit. */
 function piece(e: Exclude<Element, Puce>, d: DessinsDeLHote): string {
   switch (e.type) {

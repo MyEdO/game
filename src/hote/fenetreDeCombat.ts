@@ -352,12 +352,12 @@ const viseeDuTerrain = (etat: Partie, z: Pick<Fenetre, 'fenetre.gestes'>): strin
 /** La fenêtre laisse-t-elle la main au terrain, où l'on place les siens ou désigne une cible ? */
 export const seJoueAuTerrain = (etat: Partie, z: Pick<Fenetre, 'fenetre.gestes'>): boolean => seDeploie(etat) || viseeDuTerrain(etat, z) !== null;
 
-/** Où se livre la bataille du tour, et les bandes de tous les camps d'en face. */
+/** Où se livre la bataille du tour, et les bandes de tous les camps d'en face ; puis ce que le joueur a à y faire. */
 function contreQui(etat: Partie): Ligne[] {
   const rencontre = etat.tourDeCampagne?.rencontres[0];
   if (!rencontre || !('camps' in rencontre)) return [];
   const enFace = rencontre.camps.filter((camp) => !camp.includes(etat.compagnieDuGroupe)).flat();
-  return [ligne('ou', t('ecran.deploiement.ou', { lieu: nomDuLieuDe(etat, rencontre), bandes: listeEt(enFace.flatMap((id) => compagnieParId(etat, id)?.label ?? [])) }))];
+  return [ligne('ou', t('ecran.deploiement.ou', { lieu: nomDuLieuDe(etat, rencontre), bandes: listeEt(enFace.flatMap((id) => compagnieParId(etat, id)?.label ?? [])) })), ligne('consigne', t('ecran.deploiement.consigne'))];
 }
 
 /** La fenêtre `fenetre` sous les ids que le gabarit de la fenêtre de combat place. Son étape la titre quand elle est un jet

@@ -43,10 +43,13 @@ export function manche([epaule, coude, poing]: readonly [Jointure, Jointure, Joi
     + (emmanchure ? de('bras', `<g data-emmanchure="">${p(raccord, couleur, '')}${trait(couture, ENCRE, 0.55)}</g>`) : '');
 }
 
+/** La part de l'avant-bras où un poignet nu passe sous la main, qui le continue sans jour. */
+const SOUS_LA_MAIN = 1.12;
+
 /** Une manche à la coupe `coupe` (`coupeDesManches`), sur le bras de `manche` : bouffante, un ballon froncé au coude et un
  *  poignet ajusté, ses crevés sur la doublure ; ample, l'avant-bras évasé sur son creux et son ourlet ; retroussée, l'étoffe
  *  roulée au coude sur l'avant-bras nu. */
-export function mancheCoupee(jointures: readonly [Jointure, Jointure, Jointure], coupe: NonNullable<ReturnType<typeof piecesDessineesPortees>[number]['coupeDesManches']>, { etoffe, doublure, peau }: { etoffe: string; doublure: string; peau: string }, emmanchure: boolean, de: Segment): string {
+export function mancheCoupee(jointures: readonly [Jointure, Jointure, Jointure], coupe: NonNullable<ReturnType<typeof piecesDessineesPortees>[number]['coupeDesManches']>, { etoffe, doublure, peau, cote }: { etoffe: string; doublure: string; peau: string; cote: 1 | -1 }, emmanchure: boolean, de: Segment): string {
   const [epaule, coude, poing] = jointures, [ex, ey, er] = epaule, [cx, cy, cr] = coude, [px, py, pr] = poing;
   const contour = `stroke="${ENCRE}" stroke-width=".8" stroke-linejoin="round"`, ombre = assombrir(etoffe, 0.68), pli = assombrir(etoffe, 0.5);
   /** Le repère d'un segment de `a` à `b` : le point à la part `t` de sa longueur, `d` à côté de lui, vers l'avant en positif. */
@@ -75,7 +78,8 @@ export function mancheCoupee(jointures: readonly [Jointure, Jointure, Jointure],
     return manche([epaule, coude, [n(cx + 0.3 * (px - cx)), n(cy + 0.3 * (py - cy)), n(cr * 0.98)]], etoffe, emmanchure, de)
       + de('avant-bras', p(pan, etoffe, contour) + p(`M${b(-0.2, 0)}Q${b(0.28, cr * 0.2)} ${b(0.6, R * 0.2)}L${b(0.54, R)}Q${b(0.2, cr * 1.05)} ${b(-0.2, cr)}Z`, ombre, 'opacity=".6"') + trait(`M${b(0.08, -cr * 0.3)}L${b(0.46, -R * 0.4)}M${b(0.16, cr * 0.4)}L${b(0.48, R * 0.45)}`, pli, 0.5)
         + p(creux, assombrir(etoffe, 0.3), contour) + trait(`M${b(0.48, R * 0.8)}Q${b(0.62, R * 0.17)} ${b(0.48, -R * 0.8)}`, doublure, 1.1)
-        + p(`M${b(0.54, pr)}L${b(0.9, pr)}L${b(0.9, -pr)}L${b(0.54, -pr)}Z`, assombrir(peau, 0.9), '') + trait(`M${b(0.54, pr)}L${b(0.9, pr)}M${b(0.54, -pr)}L${b(0.9, -pr)}`, ENCRE, 0.8));
+        + p(`M${b(0.54, pr)}L${b(SOUS_LA_MAIN, pr)}L${b(SOUS_LA_MAIN, -pr)}L${b(0.54, -pr)}Z`, peau, '') + p(`M${b(0.54, cote * pr)}L${b(SOUS_LA_MAIN, cote * pr)}L${b(SOUS_LA_MAIN, cote * pr * 0.5)}L${b(0.54, cote * pr * 0.5)}Z`, assombrir(peau, 0.7), 'opacity=".5"')
+        + trait(`M${b(0.54, pr)}L${b(SOUS_LA_MAIN, pr)}M${b(0.54, -pr)}L${b(SOUS_LA_MAIN, -pr)}`, ENCRE, 0.9));
   }
   /** Où l'étoffe s'arrête sur le bras : déchirée à mi-bras, ou roulée au-dessus du coude. */
   const courte = coupe === 'courtes', bord = courte ? 0.62 : 0.76, [bx, by] = [n(ex + bord * (cx - ex)), n(ey + bord * (cy - ey))], rb = n(er + bord * (cr - er));

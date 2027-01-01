@@ -18,7 +18,7 @@ export function menerLaCreation(racine: HTMLElement, cliquer: (cible: HTMLElemen
   etat: () => Parameters<typeof zonesDeLaCreation>[0], apres = () => {}): void {
   const $ = (sel: string) => racine.querySelector<HTMLElement>(sel);
   const pas = (id: string) => $(`:is([data-piece="pas-du-parcours"], .gs-creation footer) [data-id="${id}"]`);
-  const corps = () => zonesDeLaCreation(etat(), { page: $('[data-piece="etapes"] .en-cours, .gs-etapes > .tenu')!.dataset.id as CreationOuverte['page'] })['creation.corps'];
+  const corps = () => zonesDeLaCreation(etat(), { page: $('[data-piece="etapes"] .en-cours, .gs-etapes > [aria-pressed="true"]')!.dataset.id as CreationOuverte['page'] })['creation.corps'];
   const rendu = (b: Bouton) => {
     const cherche = () => [...racine.querySelectorAll<HTMLElement>(`:is([data-piece="choix"], [data-piece="detail"], .gs-creation > .gs-panneau) [data-id="${b.id}"]`)]
       .find((e) => e.dataset.jeu === JSON.stringify(b.jeu));

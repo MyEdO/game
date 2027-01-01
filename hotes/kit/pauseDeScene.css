@@ -30,7 +30,6 @@ main:has(> .gs-pause) > .vue { filter: blur(6px); }
 .gs-options .gs-ligne[data-vers-section] { flex: 1 1 auto; min-height: 0; max-height: max(40px, calc(54 * var(--u))); display: flex; align-items: center; padding: calc(5 * var(--u)) calc(22 * var(--u)); font-weight: 500; font-size: max(16px, calc(22 * var(--u))); }
 .gs-options .gs-ligne[data-vers-section] > .gs-marques { flex: 1; align-items: center; padding-left: calc(9 * var(--u)); }
 .gs-options .gs-ligne[data-vers-section] em { margin-left: auto; font-weight: 400; font-size: max(14px, calc(17 * var(--u))); color: var(--gs-os-2); }
-.gs-options .gs-ligne[data-vers-section].tenu em { color: var(--gs-sur-arme-2); }
 .gs-changee { width: calc(9 * var(--u)); height: calc(9 * var(--u)); border-radius: 50%; background: var(--gs-or); }
 .tenu .gs-changee { background: var(--gs-sur-arme); }
 .gs-chrome .gs-sections { margin-top: 0; padding-right: calc(8 * var(--u)); pointer-events: auto; }

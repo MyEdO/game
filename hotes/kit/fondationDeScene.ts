@@ -8,12 +8,14 @@ import type { Bouton, Entite, Puce } from '../../src/hote/elements';
 import type { comptesDeLaFondation, ZonesDeLaFondation } from '../../src/hote/fondation';
 import { rangDeCompagnons } from './compagnieDeScene';
 import { designe, elementDe, gesteDuBouton, joue, type DessinsDeLHote, type GesteDePage } from './elements';
+import { motsEtChoses, signeDe } from './elementsDeScene';
 import { apercuDe, esc, picto } from './kit';
 import { ecu } from './ecu';
 import {
   appelDeScene,
   auSurvol,
   bourseDeScene,
+  chosesDeScene,
   demandeDeScene,
   ligneDeScene,
   modesDeScene,
@@ -24,6 +26,7 @@ import {
   placesDeLieutenantDeScene,
   pucesDeScene,
   scoresDeScene,
+  type ChoseDeScene,
   type GesteDeScene,
   type Rang,
   type ValeurDeScene,
@@ -50,7 +53,7 @@ export interface VueDeLaFondation {
 }
 
 /** Ce que le kit écrit lui-même à la page. */
-const MOTS = { recrues: 'À recruter', bande: 'Votre bande', complet: 'Plus personne ne se présente.', combat: 'Au combat', competences: 'Compétences', talents: 'Talents et traits', mutations: 'Mutations', arme: 'Arme', sorts: 'Sorts et prières' };
+const MOTS = { recrues: 'À recruter', bande: 'Votre bande', complet: 'Plus personne ne se présente.', combat: 'Au combat', competences: 'Compétences', talents: 'Talents et traits', mutations: 'Mutations', arme: 'Équipement', sorts: 'Sorts et prières' };
 
 /** Le rang de `e` dans la bande, celui qu'il y tient ou celui qu'il y prendra. */
 const rangDe = (e: Entite): Puce | undefined => e.elements.find((x): x is Puce => x.type === 'puce' && x.id.startsWith('rang-de-bande/'));
@@ -73,34 +76,35 @@ function places(e: Entite, d: DessinsDeLHote): string {
 
 /** Le personnage `e` debout, que le joueur regarde ou non, `sous` son nom ce qu'il est ou ce qu'il coûte, puis les places de son métier. */
 const debout = (e: Entite, sous: string, regarde: boolean, d: DessinsDeLHote): string =>
-  `<button type="button" class="gs-compagnon" data-regarde="${esc(e.id)}" aria-pressed="${regarde}">${piedDeScene(portrait(e)!, rangEnPied(e), d)}<b>${esc(e.nom)}</b><span>${esc(sous)}</span>${places(e, d)}</button>`;
+  `<button type="button" class="gs-compagnon" data-regarde="${esc(e.id)}" aria-pressed="${regarde}">${piedDeScene(portrait(e)!, rangEnPied(e), d)}<b style="--lettres:${e.nom.length}">${esc(e.nom)}</b><span>${esc(sous)}</span>${places(e, d)}</button>`;
 
 /** La place du chef que le joueur crée, sur la silhouette de `modele`. */
 function aCreer(e: Entite, modele: string | undefined, d: DessinsDeLHote): string {
   const [creer] = boutons(e);
-  return `<button type="button" class="gs-compagnon gs-libre" ${gesteDuBouton(creer)}>${modele ? piedDeScene(modele, undefined, d) : ''}<b>${esc(creer.libelle)}</b><span>${esc(texte(e, 'metier'))}</span></button>`;
+  return `<button type="button" class="gs-compagnon gs-libre" ${gesteDuBouton(creer)}>${modele ? piedDeScene(modele, undefined, d) : ''}<b style="--lettres:${creer.libelle.length}">${esc(creer.libelle)}</b><span>${esc(texte(e, 'metier'))}</span></button>`;
 }
 
-/** Une Attaque de la fiche : son nom, son Test, puis ses Dégâts, sa portée ou son Allonge, ses Atouts et ses Défauts, chacun à son aperçu. */
-function attaque(a: Entite): string {
+/** Un total de Dégâts, son signe devant. */
+const avecSigne = (valeur: string | null | undefined): string => (/^\d/.test(valeur ?? '') ? `+${valeur}` : valeur ?? '');
+/** Une Attaque de la fiche : son dessin, son nom, son Test, puis ses Dégâts, sa portée ou son Allonge, ses Atouts et ses Défauts, chacun à son aperçu. */
+function attaque(a: Entite, d: DessinsDeLHote): string {
   const lire = (id: string) => elementDe(a.elements, 'puce', id);
   const [degats, portee, allonge, test] = [lire('degats/total'), lire('portee'), lire('allonge'), lire('test')];
-  const faits = [degats && `${degats.libelle} ${degats.valeur}`, portee ? `${portee.libelle} ${portee.valeur}` : allonge && `${allonge.libelle} ${allonge.valeur?.toLowerCase()}`, lire('munition')?.libelle].filter(Boolean).join(', ');
+  const faits = [degats && `${degats.libelle} ${avecSigne(degats.valeur)}`, portee ? `${portee.libelle} ${portee.valeur}` : allonge && `${allonge.libelle} ${allonge.valeur?.toLowerCase()}`, lire('munition')?.libelle].filter(Boolean).join(', ');
   const qualites = a.elements.filter((x): x is Puce => x.type === 'puce' && x.id.startsWith('qualite/'));
-  return ligneDeScene({ nom: a.nom, precision: faits || null, marques: test ? `<em>${esc(test.valeur ?? '')}</em>` : undefined, apercu: apercuDe(lire('arme')?.apercu) })
+  return ligneDeScene({ tete: signeDe(a.elements, d), nom: a.nom, precision: faits || null, marques: test ? `<em>${esc(test.valeur ?? '')}</em>` : undefined, apercu: apercuDe(lire('arme')?.apercu) })
     + pucesDeScene(qualites.map((q) => ({ nom: q.libelle, apercu: apercuDe(q.apercu) })));
 }
 
 /** Ce qui se choisit de la recrue `e` avant de la prendre : ses mutations, celles qu'elle porte tenues, puis son arme parmi celles des archétypes `semblables` de la même
  *  personne, la valeur de son Test et ce qu'elle coûte sous elle. */
 function choixDeLaRecrue(e: Entite, semblables: readonly Entite[], d: DessinsDeLHote): string {
-  const liste = (titre: string, regle: string, lignes: readonly string[]) => (lignes.length ? `<h3>${esc(titre)}${regle ? ` <small>${esc(regle)}</small>` : ''}</h3><div class="gs-choix-de-recrue">${lignes.join('')}</div>` : '');
-  const signe = (icone: string | undefined) => picto(d.icone(icone ?? 'navigation/mutation'));
+  const liste = (titre: string, regle: string, choses: readonly ChoseDeScene[]) => (choses.length ? `<h3>${esc(titre)}${regle ? ` <small>${esc(regle)}</small>` : ''}</h3>${chosesDeScene(choses, d, { choisir: true })}` : '');
   const mutations = elementDe(e.elements, 'entite', 'mutations');
   const armes = semblables.flatMap((x) => { const arme = elementDe(x.elements, 'puce', 'arme-de-depart'); return arme ? [{ x, arme }] : []; });
-  return (mutations ? liste(mutations.nom, texte(mutations, 'regle'), boutons(mutations).map((b) => ligneDeScene({ ...gesteDe(b), tete: signe(b.icone), marques: esc(b.prix ?? ''), tenue: b.presse }))) : '')
-    + (armes.length > 1 ? liste(MOTS.arme, '', armes.map(({ x, arme }) => ligneDeScene({
-      tete: signe(arme.icone), nom: arme.libelle, marques: `<em>${esc(arme.valeur ?? '')}</em><span>${esc(texte(x, 'prix'))}</span>`, attrs: `data-regarde="${esc(x.id)}"`, tenue: x === e,
+  return (mutations ? liste(mutations.nom, texte(mutations, 'regle'), boutons(mutations).map((b) => ({ ...gesteDe(b), dessin: b.icone ?? 'navigation/mutation', prix: esc(b.prix ?? ''), tenue: b.presse }))) : '')
+    + (armes.length > 1 ? liste(MOTS.arme, '', armes.map(({ x, arme }) => ({
+      dessin: arme.icone, nom: arme.libelle, mot: arme.valeur ?? undefined, prix: esc(texte(x, 'prix')), attrs: `data-regarde="${esc(x.id)}"`, tenue: x === e,
     }))) : '');
 }
 
@@ -108,15 +112,15 @@ function choixDeLaRecrue(e: Entite, semblables: readonly Entite[], d: DessinsDeL
 const HORS_DE_LA_FICHE: ReadonlySet<string> = new Set(['places', 'arme-de-depart']);
 
 /** La fiche de `e` : son rang et ce qu'il vaut, son profil, `aChoisir` ce qui s'en choisit, ses Attaques, ses sorts et ses prières, ses Compétences, ses Mutations, ses Talents et ses Traits, chacun à son aperçu. */
-function fiche(e: Entite, aChoisir = ''): string {
+function fiche(e: Entite, d: DessinsDeLHote, aChoisir = ''): string {
   const rang = rangDe(e);
   const puces = e.elements.filter((x): x is Puce => x.type === 'puce' && x !== rang && !HORS_DE_LA_FICHE.has(x.id));
   const parmi = (...genres: string[]) => puces.filter((p) => genres.some((g) => p.id.startsWith(`${g}/`)));
-  const enPuces = (titre: string, liste: readonly Puce[]) => (liste.length ? `<h3>${titre}</h3>${pucesDeScene(liste.map((p) => ({ nom: p.libelle, valeur: p.valeur, apercu: apercuDe(p.apercu) })))}` : '');
+  const enPuces = (titre: string, liste: readonly Puce[]) => (liste.length ? `<h3>${titre}</h3>${motsEtChoses(liste, d, (p) => ({ apercu: apercuDe(p.apercu), attrs: undefined }))}` : '');
   const attaques = e.elements.filter((x): x is Entite => x.type === 'entite' && x.id.startsWith('arme/'));
   const suite = parmi('competence', 'talent', 'trait', 'sort', 'mutation');
   return (rang ? ligneDeScene({ nom: rang.libelle, dit: rang.detail, designe: designe('puce', rang.id) }) : '') + scoresDeScene(puces.filter((p) => !suite.includes(p)).map((p) => ({ valeur: p.valeur ?? '–', nom: p.libelle, apercu: apercuDe(p.apercu) })), 6) + aChoisir
-    + (attaques.length ? `<h3>${MOTS.combat}</h3>${attaques.map(attaque).join('')}` : '')
+    + (attaques.length ? `<h3>${MOTS.combat}</h3>${attaques.map((a) => attaque(a, d)).join('')}` : '')
     + enPuces(MOTS.sorts, parmi('sort')) + enPuces(MOTS.competences, parmi('competence')) + (elementDe(e.elements, 'entite', 'mutations') ? '' : enPuces(MOTS.mutations, parmi('mutation'))) + enPuces(MOTS.talents, parmi('talent', 'trait'));
 }
 
@@ -147,7 +151,7 @@ export function fondationDeScene({ zones: z, comptes, regardee, geste, retour, r
       : rangDeCompagnons(aPrendre.map((e) => debout(e, texte(e, 'prix') || texte(e, 'metier'), e === vu, d)).join('')
         + chefs.filter((e) => !portrait(e)).map((e) => aCreer(e, portrait(prets[0]), d)).join(''), aPrendre.length + chefs.filter((e) => !portrait(e)).length, 6))
       + (sousLesDes ? '' : panneauDeScene(vu ? {
-        titre: vu.nom, rang: rangEnPied(vu), cle: vu.id, corps: fiche(vu, membre ? '' : choixDeLaRecrue(vu, memeMetier(vu), d)), pied,
+        titre: vu.nom, rang: rangEnPied(vu), cle: vu.id, corps: fiche(vu, d, membre ? '' : choixDeLaRecrue(vu, memeMetier(vu), d)), pied,
         sousTitre: [texte(vu, 'metier'), texte(vu, 'espece'), texte(vu, 'reste'), texte(vu, 'px'), prise(vu).prix ? '' : [texte(vu, 'prix'), texte(vu, 'gages')].filter(Boolean).join(', ')].filter(Boolean).join(' · '),
       } : { titre: MOTS.recrues, cle: 'recrues', corps: `<p>${MOTS.complet}</p>`, pied }, d)),
   });

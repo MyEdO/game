@@ -12,7 +12,7 @@ import { cat, choisir, page, presser } from './page.testkit';
 
 /** Les carrières de création qui offrent un dieu, chacune avec une espèce qui y accède. */
 const AUX_DIEUX = especesOffertes(newDraft(0), cat).flatMap((sp) => careersForSpecies(sp, false, cat).map((c) => ({ espece: sp.id, carriere: c.id })))
-  .filter(({ carriere }, i, l) => divinitesOffertes(carriere).length > 1 && l.findIndex((x) => x.carriere === carriere) === i);
+  .filter(({ espece, carriere }, i, l) => divinitesOffertes(carriere, espece).length > 1 && l.findIndex((x) => x.carriere === carriere) === i);
 const GRAINES = [0, 1, 2, 3, 4, 5, 6, 7];
 /** Le dieu dont la divinité `id` est un aspect, sinon elle-même. */
 const dieuDe = (id: string): string => entreeDe('gods', id, cat)?.aspectDe?.id ?? id;
@@ -32,7 +32,7 @@ const suiviNeuf = (espece: string, carriere: string, graine: number, divinite?: 
  *  la divinité `divinite`, chacun une fois. */
 const dieuxDeLaFiche = (espece: string, carriere: string, graine: number, divinite?: string): string[] => {
   const ent = faconPJ(personnageDuProfil(profilsDuBestiaire()[0].id), suiviNeuf(espece, carriere, graine, divinite), { [carriere]: 3 });
-  const offerts = divinitesOffertes(carriere).map((d) => d.id);
+  const offerts = divinitesOffertes(carriere, espece).map((d) => d.id);
   return [...new Set(ent.heros!.talents.flatMap((t) => (t.spec !== undefined && offerts.includes(t.spec) ? [t.spec] : [])))];
 };
 
@@ -43,25 +43,25 @@ describe('la divinité d’un PNJ créé façon PJ', () => {
 
   it.each(AUX_DIEUX.map((x) => [x.carriere, x] as const))('%s : figée, chaque divinité offerte est celle de la fiche, Talent de carrière ou suivie par le plan', (_c, { espece, carriere }) => {
     const ecarts: string[] = [];
-    for (const { id } of divinitesOffertes(carriere)) {
+    for (const { id } of divinitesOffertes(carriere, espece)) {
       const suivi = suiviNeuf(espece, carriere, GRAINES[0], id);
       if (diviniteDuSuivi(suivi) !== id) ecarts.push(`${id} : suivi ${diviniteDuSuivi(suivi)}`);
     }
     expect(ecarts).toEqual([]);
-    for (const { id: dieu } of divinitesOffertes(carriere).slice(0, 2)) expect(dieuxDeLaFiche(espece, carriere, GRAINES[0], dieu), dieu).toEqual([dieu]);
+    for (const { id: dieu } of divinitesOffertes(carriere, espece).slice(0, 2)) expect(dieuxDeLaFiche(espece, carriere, GRAINES[0], dieu), dieu).toEqual([dieu]);
   });
 
   it.each(AUX_DIEUX.map((x) => [x.carriere, x] as const))('%s : libre, deux graines tirent deux divinités, au brouillon comme au PNJ au hasard', (_c, { espece, carriere }) => {
     expect(new Set(GRAINES.map((g) => diviniteDuSuivi(suiviNeuf(espece, carriere, g)))).size).toBeGreaterThan(1);
     expect(new Set(GRAINES.map((g) => tirageDuHasard(g, { espece, carriere }).divinite)).size).toBeGreaterThan(1);
-    const [dieu] = divinitesOffertes(carriere);
+    const [dieu] = divinitesOffertes(carriere, espece);
     expect(GRAINES.map((g) => tirageDuHasard(g, { espece, carriere, divinite: dieu.id }).divinite)).toEqual(GRAINES.map(() => dieu.id));
   });
 
   it('la fiche suit d’une divinité à l’autre, chacun des deux brouillons sous la sienne (#7427)', () => {
     const vide = personnageDuProfil(profilsDuBestiaire()[0].id);
     const changees = AUX_DIEUX.map(({ espece, carriere }) => {
-      const [de, vers] = divinitesOffertes(carriere).map((d) => suiviNeuf(espece, carriere, GRAINES[0], d.id));
+      const [de, vers] = divinitesOffertes(carriere, espece).map((d) => suiviNeuf(espece, carriere, GRAINES[0], d.id));
       const [avant, apres] = [de, vers].map((s) => faconPJ(vide, s, { [carriere]: 3 }));
       const talents = (ent: typeof avant) => ent.heros!.talents.map((x) => JSON.stringify(x)).sort();
       expect(talents(selonLeBrouillon(avant, de, vers)), carriere).toEqual(talents(apres));
@@ -87,7 +87,7 @@ describe('la divinité d’un PNJ créé façon PJ', () => {
   });
 
   it.each(AUX_DIEUX.map((x) => [x.carriere, x] as const))('%s : chaque divinité se garde avec le brouillon, à son Talent de carrière ou à part, et se relit', (_c, { espece, carriere }) => {
-    for (const { id } of divinitesOffertes(carriere).slice(0, 2)) {
+    for (const { id } of divinitesOffertes(carriere, espece).slice(0, 2)) {
       const suivi = suiviNeuf(espece, carriere, GRAINES[0], id);
       const lu = lireLeDocument(ecrireLeDocument([{ entite: faconPJ(personnageDuProfil(profilsDuBestiaire()[0].id), suivi, { [carriere]: 1 }), ...suivi }], []));
       expect(lu).toMatchObject({ refus: [], pnj: [JSON.parse(JSON.stringify(suivi))] });
@@ -98,7 +98,7 @@ describe('la divinité d’un PNJ créé façon PJ', () => {
   it.each(AUX_DIEUX.map((x) => [x.carriere, x] as const))('%s : chaque divinité offerte fait une fiche, au Niveau 1 et au Niveau 2, et se relit telle que choisie, au brouillon comme au document (#7519)', (_c, { espece, carriere }) => {
     const vide = personnageDuProfil(profilsDuBestiaire()[0].id);
     const ecarts: string[] = [];
-    for (const { id } of divinitesOffertes(carriere)) for (const niveau of [1, 2]) {
+    for (const { id } of divinitesOffertes(carriere, espece)) for (const niveau of [1, 2]) {
       const suivi = suiviNeuf(espece, carriere, GRAINES[0], id);
       const lu = lireLeDocument(ecrireLeDocument([{ entite: faconPJ(vide, suivi, { [carriere]: niveau }), ...suivi }], []));
       const relue = 'pnj' in lu ? diviniteGardee(lu.pnj[0]) : undefined;
@@ -109,7 +109,7 @@ describe('la divinité d’un PNJ créé façon PJ', () => {
 
   it('d’un aspect à son dieu et retour, la fiche d’un personnage déjà créé suit, Invocation seule changée ; une divinité que son Talent de carrière dément ne se relit pas (#7519)', () => {
     const vide = personnageDuProfil(profilsDuBestiaire()[0].id);
-    const paires = AUX_DIEUX.flatMap((x) => divinitesOffertes(x.carriere).flatMap(({ id }) => (dieuDe(id) === id ? [] : [{ ...x, aspect: id, dieu: dieuDe(id) }])));
+    const paires = AUX_DIEUX.flatMap((x) => divinitesOffertes(x.carriere, x.espece).flatMap(({ id }) => (dieuDe(id) === id ? [] : [{ ...x, aspect: id, dieu: dieuDe(id) }])));
     expect(paires.length).toBeGreaterThan(0);
     const invoquees = new Set<string | undefined>();
     for (const { espece, carriere, aspect, dieu } of paires) {
@@ -127,7 +127,7 @@ describe('la divinité d’un PNJ créé façon PJ', () => {
         expect(specs('invocation').filter((s) => s !== divinite), `${carriere}, vers ${divinite}`).toEqual([]);
         specs('invocation').forEach((s) => invoquees.add(s));
       }
-      const autre = divinitesOffertes(carriere).find((x) => x.id !== dieu && dieuDe(x.id) === x.id)!.id;
+      const autre = divinitesOffertes(carriere, espece).find((x) => x.id !== dieu && dieuDe(x.id) === x.id)!.id;
       expect(diviniteDuSuivi({ brouillon: { ...a.brouillon, careerTalent: { id: 'beni', spec: autre } }, divinite: aspect })).toBe(autre);
     }
     for (const { aspect, dieu } of paires) expect([...invoquees]).toEqual(expect.arrayContaining([aspect, dieu]));
@@ -135,13 +135,13 @@ describe('la divinité d’un PNJ créé façon PJ', () => {
 
   it.each(AUX_DIEUX.map((x) => [x.carriere, x] as const))('%s : un dieu qu’elle n’offre pas est ignoré sans lever, un des siens est tenu', (_c, { espece, carriere }) => {
     const { brouillon } = suiviNeuf(espece, carriere, GRAINES[0]);
-    const offerts = divinitesOffertes(carriere).map((d) => d.id);
+    const offerts = divinitesOffertes(carriere, espece).map((d) => d.id);
     expect(offerts).toContain(diviniteDuSuivi(suiviALaDivinite(brouillon, 'dieu-hors-de-la-carriere')));
   });
 
   it('la page offre le champ Dieu à cadenas : choisi, il fait la fiche ; figé, « Un autre » le garde, et le cadenas reste au personnage neuf', () => {
     const { espece, carriere } = AUX_DIEUX[0];
-    const [, dieu] = divinitesOffertes(carriere);
+    const [, dieu] = divinitesOffertes(carriere, espece);
     let graine = 1;
     const racine = page(undefined, () => graine++);
     presser(racine, 'auHasard');

@@ -109,7 +109,8 @@ export function poserLeChampSousLOrdre(champ: HTMLElement, scene: Element | null
 
 /** Cadre le plateau `plateau` dans son cadre `cadrePlateau` au zoom `zoom` de son champ : à l'échelle de son ouverture
  *  dans le champ (`ouvertureDuPlateau`), fois le cran du joueur, et le champ défile jusqu'au milieu de l'emprise des
- *  pions, dans la part que la main (`basDegage`) et l'ordre (`gaucheCouverte`) laissent voir ; quand elle n'y tient pas, jusqu'au milieu de celle du groupe. */
+ *  pions, dans la part que la main (`basDegage`) et l'ordre (`gaucheCouverte`) laissent voir ; quand elle n'y tient pas, jusqu'au milieu de celle du groupe,
+ *  ou de ceux du groupe qui y tiennent autour de celui que le joueur place (`.en-main`), sinon du premier. */
 export function cadrerLePlateau(cadrePlateau: HTMLElement, { cadrage: { x, y }, recul }: SolDuCombat, zoom: ReturnType<typeof zoomDuChamp>, scene: Element | null): void {
   const champ = cadrePlateau.parentElement!, gauche = gaucheCouverte(champ, scene);
   const entier = { largeur: champ.clientWidth - gauche, hauteur: champ.clientHeight }, vu = { ...entier, hauteur: basDegage(champ, scene) }, bornes = { loin: recul.ouverture / ECHELLE_DES_FIGURINES, pres: PLUS_PRES };
@@ -117,7 +118,13 @@ export function cadrerLePlateau(cadrePlateau: HTMLElement, { cadrage: { x, y }, 
   const tous = ouvertureDuPlateau(pieds('.pion'), entier, bornes), groupe = pieds('.pion.camp-groupe');
   const k = zoom.cadrer(tous.k);
   const tient = tous.emprise.largeur * k <= vu.largeur && tous.emprise.hauteur * k <= vu.hauteur;
-  const { emprise } = tient || !groupe.length ? tous : ouvertureDuPlateau(groupe, vu, bornes);
+  const [centre] = [...pieds('.pion.camp-groupe.en-main'), ...groupe], ecart = ([px, py]: Point): number => Math.hypot(px - centre[0], py - centre[1]);
+  const proches = [...groupe].sort((a, b) => ecart(a) - ecart(b));
+  const reste = (n: number): ReturnType<typeof ouvertureDuPlateau> => {
+    const vue = ouvertureDuPlateau(proches.slice(0, n), vu, bornes);
+    return n > 1 && (vue.emprise.largeur * k > vu.largeur || vue.emprise.hauteur * k > vu.hauteur) ? reste(n - 1) : vue;
+  };
+  const { emprise } = tient || !groupe.length ? tous : reste(proches.length);
   champ.scrollLeft = cadrePlateau.offsetLeft + (emprise.x + emprise.largeur / 2 - x) * k - gauche - vu.largeur / 2;
   champ.scrollTop = cadrePlateau.offsetTop + (emprise.y + emprise.hauteur / 2 - y) * k - vu.hauteur / 2;
 }
