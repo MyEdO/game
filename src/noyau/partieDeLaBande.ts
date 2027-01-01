@@ -144,7 +144,7 @@ function scenarioEnVue({ label, annonce, objets, exposition, exposes, lachesEnFu
 /** La bataille `battle` réduite à ce que `vue` en voit, sans `caches`, les combattants hors de sa vue : ses évènements à venir tus, chacun à `horsDeVue`, sa
  *  lumière sans porteur (`lumieresDe`), les cases des zones qu'elle ne voit pas retirées (`caseDeZoneEnVue`), son scénario à ce
  *  qu'en savent les compagnies `siennes` (`scenarioEnVue`), et des bandes, nul membre d'une réserve tue ; d'un actif caché, ni
- *  geste armé ni tour en cours. PUR. */
+ *  geste armé ni tour en cours ; d'un geste préparé contre un caché, rien. PUR. */
 function batailleEnVue(vue: Jeu, battle: BattleState, caches: ReadonlySet<string>, siennes: ReadonlySet<IdDeCompagnie>): BattleState {
   const { zones, scenario, bandes } = battle;
   const tus = new Set(scenario?.reserve?.compagnies.flatMap((c) => (siennes.has(c.compagnie) ? [] : c.membres)));
@@ -155,7 +155,7 @@ function batailleEnVue(vue: Jeu, battle: BattleState, caches: ReadonlySet<string
     combatants: battle.combatants.map((c) => (caches.has(c.id) ? horsDeVue(vue, c) : c)),
     ...(caches.has(battle.order[battle.turn])
       ? { reachable: new Map(), preview: null, moveSnapshot: null, action: null, selectedSpellId: null, selectedAttack: undefined, tourEnCours: undefined }
-      : {}),
+      : battle.preview && 'targetId' in battle.preview && caches.has(battle.preview.targetId) ? { preview: null } : {}),
     ...(scenario ? { scenario: scenarioEnVue(scenario, siennes) } : {}),
     ...(bandes && tus.size ? { bandes: Object.fromEntries(Object.entries(bandes).map(([camp, b]) => [camp, { ...b!, effectif: b!.effectif.filter((id) => !tus.has(id)) }])) } : {}),
     ...(zones ? { zones: zones.map((z) => ({ ...z, tiles: z.tiles.filter(caseDeZoneEnVue(vue)) })) } : {}),
@@ -164,13 +164,14 @@ function batailleEnVue(vue: Jeu, battle: BattleState, caches: ReadonlySet<string
   };
 }
 
-/** La séquence `pc` pour qui ne voit pas `caches` : de l'étape d'un caché, qui joue et sa sorte seuls, hors d'une étape
+/** La séquence `pc` pour qui ne voit pas `caches` : de l'étape d'un caché, ou du coup porté à un caché, qui joue et sa sorte seuls, hors d'une étape
  *  partagée (`groupOwner`) ; de sa rangée, ce qu'elle teste, tant qu'elle est due ; des autres étapes, `montree`. PUR.
  *  MyEdO/game#6358 */
 function sequenceEnVue(pc: PendingCascade, caches: ReadonlySet<string>, montree: (e: CascadeStep) => CascadeStep): PendingCascade {
   const rangee = ({ id, interactive, label, teste, difficulty }: BatchParticipant) => ({ id, interactive, label, teste, difficulty, result: null }) as BatchParticipant;
   const etape = (e: CascadeStep): CascadeStep => {
-    if (e.actorId !== undefined && caches.has(e.actorId) && !e.groupOwner) return { id: e.id, kind: e.kind, label: e.label, actorId: e.actorId };
+    const cachee = [e.actorId, e.meta?.coup?.targetId].some((id) => id !== undefined && caches.has(id));
+    if (cachee && !e.groupOwner) return { id: e.id, kind: e.kind, label: e.label, actorId: e.actorId };
     return e.participants ? { ...e, participants: e.participants.flatMap((p) => (!caches.has(p.id) ? [p] : p.interactive && !p.result ? [rangee(p)] : [])) } : montree(e);
   };
   return { ...pc, participants: pc.participants.map(etape) };

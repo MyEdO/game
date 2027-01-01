@@ -84,6 +84,7 @@ import { idDeLaDefense, jouerLaDefense } from '../../../src/noyau/defenseReactiv
 import { attaqueEnCours } from '../../../src/noyau/combat/attaqueEnCours';
 import { attaquePosee, idDeLAttaque, lancerLAttaque } from '../../../src/noyau/attaque.testkit';
 import type { AttaqueDue } from '../../../src/noyau/pendings/attaque';
+import type { CascadeStep, PendingCascade } from '../../../src/noyau/pendings/cascade';
 import { oppositionEnCours } from '../../../src/noyau/oppositionAuSort.testkit';
 import { idDeLIncantation, jeterLIncantation } from '../../../src/noyau/incantation.testkit';
 import { incantationEnCours } from '../../../src/noyau/etapeDIncantation';
@@ -658,6 +659,17 @@ describe('la bataille entre deux joueurs', () => {
     const graines = (v: unknown, cle = ''): string[] => (v && typeof v === 'object' ? Object.entries(v).flatMap(([k, x]) => graines(x, `${cle}.${k}`)) : /(graine|tirage|rng)[^.]*$/i.test(cle) && v ? [`${cle}=${String(v)}`] : []);
     expect(graines({ tour: s.tourDeCampagne, suite: s.suiteDesBrouillons }).length, 'prémisse : l’hôte a ses graines').toBeGreaterThan(0);
     expect(graines({ ...recu, campaignDoc: null }), 'hors des scènes du paquet, dont les maisons portent celle de leur dessin').toEqual([]);
+  }, 240_000);
+
+  it('d’un coup porté à qui il ne voit pas, un siège ne reçoit ni la cible, ni l’aperçu', () => {
+    const { s, carl, cible: tireur } = auTourDeCarl ??= jusquACarl();
+    const etape = { id: 'coup', kind: 'jetDAttaque', label: fixtureText('Attaque'), actorId: tireur, meta: { coup: { attackerId: tireur, targetId: carl, location: null, result: null } } } as unknown as CascadeStep;
+    const vise: Jeu & CatalogueDeLaPartie = {
+      ...s, catalogue: CATALOGUE, pendingCascade: { title: fixtureText('Attaque'), purpose: 'combat', participants: [etape], cursor: 0 } as unknown as PendingCascade,
+      battle: { ...s.battle!, order: [tireur], turn: 0, preview: { kind: 'attaque', targetId: carl } as unknown as NonNullable<Jeu['battle']>['preview'] },
+    };
+    const lus = (siege: number) => { const v = partieVueDuSiege(vise, siege); return [v.battle!.preview, v.pendingCascade!.participants]; };
+    expect(lus(ANNA)).toEqual([null, [{ id: 'coup', kind: 'jetDAttaque', label: etape.label, actorId: tireur }]]);
   }, 240_000);
 
   it.each([['victoire', ANNA, CARL], ['defaite', CARL, ANNA]] as const)('issue %s, son vainqueur coupé à cet instant : son écran et son butin l’attendent ; d’une bande de l’IA, ni butin ni id forgé', (issue, gagnant, perdant) => {
