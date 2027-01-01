@@ -622,8 +622,7 @@ export { decorsDuBati, type HorsDuTrajet, passageDeLOeil, preparerLesDecorsDuBat
 export { battantDePorte, distanceAuDebattement, vantauxDePorte } from './monde/bati/charniere';
 export { buildRoofs } from './monde/volume/toits';
 export { cretesDesFacades } from './monde/volume/creneaux';
-export { montantsDeLaCouche } from './monde/volume/floors';
-export { capsSolid, capsSolidDirect, DECK_THICKNESS_M, hauteurLibreSousLaVoute } from './monde/volume/floors';
+export { capsSolid, capsSolidDirect, DECK_THICKNESS_M, hauteurLibreSousLaVoute, montantsDeLaCouche } from './monde/volume/floors';
 export { ENJAMBEE_M, METRES_PER_LEVEL, RAYON_DE_L_OEIL_M, EYE_H } from './monde/relief';
 export { facesDuDecor } from './monde/volume/propVolumes';
 export { displayHeightAt, dessusDe, facesDuDessus, profilDArete } from './monde/volume/pente';
