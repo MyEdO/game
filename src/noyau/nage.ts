@@ -68,7 +68,7 @@ function etapeDuSauvetage(get: Get, sauveteur: Combatant, noye: Combatant, seDeb
     ligne: { test: sujet, whenHolds }, difficulty, stake: stakeRef('combat', 'noyade-sauvetage', undefined, cat),
     meta: {
       source: entiteDAction('sauvetage-d-un-noye'), adversaire: noye.id,
-      ...(seDebat ? { opposed: { aT: rollFrozenOpposedAttacker(noye, force, difficulteDuNoye, whenHolds, cat), attackerName: nomDe(noye), test: designeGaranti(force, 'nage'), difficulty: difficulteDuNoye } } : {}),
+      ...(seDebat ? { opposed: { aT: rollFrozenOpposedAttacker(noye, force, difficulteDuNoye, whenHolds, cat), attackerId: noye.id, attackerName: nomDe(noye), test: designeGaranti(force, 'nage'), difficulty: difficulteDuNoye, issueDuFige: true } } : {}),
     },
   }, cat);
 }

@@ -16,6 +16,7 @@ import { resolveQualities } from '../engine/qualities/dispatch';
 import { degatsSubis } from '../engine/repair';
 import { ameliorationsALAtelier, poseParLeGroupe } from './voyageEnMer/chantier';
 import { toMoney } from '../engine/money';
+import { t } from '../i18n';
 import { conduitesDeRoute, refusDeRouler, tractionDe, vehiculesDeRoute } from './attelage';
 import { bulkCarriers, chargeDuNavireDeCampagne, espacesDEquipageOccupes, nomDuNavire, planDeTransfert } from './carriers';
 import { ficheDuPorteur } from './ficheDuPorteur';
@@ -30,7 +31,7 @@ import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { porteurParId } from './monde/combatants';
 import { piecesDeSerie } from './monde/coqueDeCampagne';
-import type { FireArc } from '../engine/types';
+import type { FireArc, NavalTraitRef } from '../engine/types';
 import { postesAArmer, refusDeMonterLaPiece } from './echangeDePiece';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { refusDArmer, refusDeDesarmer } from './navireDeCampagne';
@@ -117,9 +118,10 @@ export function dossierDuBien(s: Jeu & Partial<CatalogueDeLaPartie>, id: string,
   const navire = vehicule?.ship;
   const prive = p?.nature === 'navire' ? p : undefined;
   const bete = p && estVivante(p) ? ficheDuPorteur(s, uid) : null;
-  const traitsNavals = (refs: readonly { id: string }[]) => refs.flatMap(({ id }) => {
+  const traitsNavals = (refs: readonly Pick<NavalTraitRef, 'id' | 'modele'>[]) => refs.flatMap(({ id, modele }) => {
     const trait = entreeDe('navalTraits', id, cat);
-    return trait ? [{ libelle: trait.label, desc: trait.desc, icone: trait.icon }] : [];
+    const embarque = entreeDe('vehicles', modele?.id, cat);
+    return trait ? [{ libelle: embarque ? t('sv.embarcationDuModele', { amelioration: dataLabel(trait.label), modele: dataLabel(embarque.label) }) : trait.label, desc: trait.desc, icone: trait.icon }] : [];
   });
   /** Le porteur `uid`, possession ou navire de campagne : lui, sa nature, le dessin de son modèle et le nom de son propriétaire. */
   const apercu = (uid: string) => {

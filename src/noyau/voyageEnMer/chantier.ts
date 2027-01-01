@@ -202,10 +202,12 @@ const refusDesTravaux = (s: Jeu): RaisonDuRefus | null => (s.battle ? { motif: '
 export const ameliorationsALAtelier = (s: Jeu, p: VehiculePossede, cat: Catalogue): DevisDAmelioration[] =>
   (vehiculesDeRoute(s, cat).includes(p) ? ameliorationsAuChantier(p, porteursDeLaCotisation(s), refusDeLAtelier(s, cat) ?? refusDesTravaux(s), undefined, cat) : []);
 
-/** La liste d'Améliorations `upgrades` une fois `traitId` posée : celles qu'elle remplace en sortent. PUR. EW 20 l.23-38 */
-const unePoseDePlus = (upgrades: CampaignVessel['upgrades'], traitId: string, units: number, cat: Catalogue): NonNullable<CampaignVessel['upgrades']> => {
+/** La liste d'Améliorations `upgrades` une fois `traitId` posée, au modèle `modele` : celles qu'elle remplace en sortent, et la même d'un
+ *  autre modèle. PUR. EW 20 l.23-38 ; MDG 56 l.73-79 */
+const unePoseDePlus = (upgrades: CampaignVessel['upgrades'], traitId: string, units: number, cat: Catalogue, modele?: string): NonNullable<CampaignVessel['upgrades']> => {
   const otees = entreeDe('navalTraits', traitId, cat)?.remplace ?? [];
-  return [...(upgrades ?? []).filter(({ id }) => !otees.some((x) => x === id)), { id: traitId, ...(units > 1 ? { value: units } : {}) }];
+  return [...(upgrades ?? []).filter(({ id }) => !otees.some((x) => x === id) && !(modele && id === traitId)),
+    { id: traitId, ...(units > 1 ? { value: units } : {}), ...(modele ? { modele: { id: modele } } : {}) }];
 };
 
 /** Le Test étendu par lequel le groupe pose lui-même l'Amélioration `traitId` au véhicule possédé `p`, un jour par Test, ce que la donnée en dit (`pose`), ceux
@@ -285,12 +287,12 @@ export function installerLAmelioration(get: Get, set: Set, traitId: string, unit
   const devis = devisDAmelioration(vessel, traitId, units, porteursDeLaCotisation(s), refusDuQuai, port?.navalPort?.id, get().catalogue, modele);
   if (devis.refus !== null) { refuserGeste(get, set, devis.refus); return; }
   const navire = garanti(vessel, 'vessel', 'navire du devis d’Amélioration');
-  const { gold, label } = devis;
+  const { gold, label, modele: embarque } = devis;
   const debits = garanti(payFromGroup(get, set, toMoney({ gold }), { motif: 'navire' }), traitId, 'débit de l’Amélioration que le devis couvre');
   const cles = navire.criticals ?? [];
   const restent = cles.filter((cle) => !traitsPrives([cle], s.catalogue).has(traitId));
   const possede = navalTraitsDe(navire.vehicleId, navire.upgrades, undefined, s.catalogue).some(({ id }) => id === traitId);
-  if (restent.length === cles.length || !possede) set({ vessel: { ...navire, upgrades: unePoseDePlus(navire.upgrades, traitId, units, s.catalogue) } });
+  if (restent.length === cles.length || !possede || embarque) set({ vessel: { ...navire, upgrades: unePoseDePlus(navire.upgrades, traitId, units, s.catalogue, embarque) } });
   const leves = restent.length === cles.length ? [] : fixerLesCritiquesDuNavire(get, set, garanti(get().vessel, navire.uid, 'navire amélioré'), restent);
   const coque = garanti(navireVise(get())?.coque, navire.vehicleId, 'coque du navire amélioré');
   get().ecrireAuJournal([

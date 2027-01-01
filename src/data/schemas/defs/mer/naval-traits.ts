@@ -81,6 +81,15 @@ const navalInstallSchema = nommerChamps(z.strictObject({
   }
 }), { voie: { label: 'Gabarit de référence' }, installation: { label: 'Installation' }, weightEnc: { label: 'Poids (Enc)' }, jours: { label: 'Durée de pose' }, chantierSpecialise: { label: 'Exige un chantier naval spécialisé' }, parLeGroupe: { label: 'Pose par le groupe' } });
 
+/** MDG 68 l.20 ; MSRC 29 l.27 */
+const cargaisonExposeeSchema = nommerNoeud(nommerChamps(z.strictObject({
+  localisation: ref('localisationDeCoque'),
+  parMarin: z.number().int().positive(),
+}), {
+  localisation: { label: 'Emplacement', hint: 'Où la coque encaisse le coup' },
+  parMarin: { label: 'Chances par marin', hint: 'Ses chances au dé qui désigne la victime, contre une par marin exposé' },
+}), { nom: 'cargaison exposée' });
+
 const doc = document(
   'naval-traits',
   famille,
@@ -107,6 +116,8 @@ const doc = document(
     capacityPct: z.number().optional(),
     /** MDG 56 l.170 */
     ouvreLeMot: motOuvrableSchema.optional(),
+    /** MDG 68 l.20 ; MSRC 29 l.27 */
+    cargaisonExposee: cargaisonExposeeSchema.optional(),
     /** SKC 23 l.33 */
     sauvegarde: sauvegardeSchema.optional(),
     /** MDG 56 l.79 */
@@ -165,6 +176,7 @@ const doc = document(
       label: 'Arêtes ouvertes à bord',
       hint: 'Le mot des cartes des ponts dont l’Amélioration installée ouvre chaque arête en fenêtre aux volets clos',
     },
+    cargaisonExposee: { label: 'Cargaison exposée', hint: 'Ce qu’un coup à l’Équipage peut toucher à la place d’un marin ; vide : rien' },
     canot: { label: 'Canot de sauvetage', hint: 'Le bateau qui recueille ceux du bord quand le navire sombre, à son Équipage et à sa Contenance' },
     exige: { label: 'Exige', hint: 'Les Améliorations que le véhicule porte déjà' },
     remplace: { label: 'Remplace', hint: 'Les Améliorations que sa pose ôte' },

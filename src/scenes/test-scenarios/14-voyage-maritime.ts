@@ -159,7 +159,7 @@ const construireCarte = (): CarteEcrite => ({
     {
       id: 'p-marienburg', label: 'Marienburg', pos: { x: 75, y: 55 }, scene: { id: 'test-mer-arrivee' }, motif: 'lieu/port',
       // grand port cosmopolite (MDG 81 l.37) + phare à l'atterrage (MDG 64 l.33)
-      port: { taille: 4, richesse: 5, production: ['commerce-mer', 'produits-de-luxe-mer'], surplus: { 'produits-de-luxe-mer': 1 }, cosmopolite: true, signal: 'phare' },
+      port: { taille: 4, richesse: 5, production: ['commerce-mer', 'produits-de-luxe-mer'], surplus: { 'produits-de-luxe-mer': 1 }, cosmopolite: true, signal: 'phare', taxeDesVentesPct: 2 },
       octroi: { id: 'pilote-de-marienburg' }, // MDG 10 l.21
     },
   ],

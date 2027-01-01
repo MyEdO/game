@@ -2,7 +2,7 @@
  * EFFETS des **Traits & Améliorations** de navire (MDG 54-58) — couche PURE. Distinction RAW (MDG 54 l.82) :
  * les **Traits** sont intégrés à la construction (fixes, `ship.traits` du type), les **Améliorations**
  * s'ajoutent/retirent plus tard (par INSTANCE, `Combatant.upgrades`). L'appelant (state) concatène les deux ;
- * ce module ne lit que des **réfs par id** (`NavalTraitRef` = `{ id, value? }`, JAMAIS un libellé) — l'Indice
+ * ce module ne lit que des **réfs par id** (`NavalTraitRef` = `{ id, value?, modele? }`, JAMAIS un libellé) — l'Indice
  * d'un Trait `ranked` vit dans `value`, jamais parsé d'une chaîne au runtime.
  *
  * EFFET = `GameOp[]`, langue UNIQUE (pas de champ ad hoc) : l'effet mécanisé vit dans le `passive` des
@@ -138,6 +138,11 @@ type PorteurNaval = NavalTraitRef[] | Pick<Combatant, 'creatureId' | 'upgrades' 
 /** Les DR qu'un effet pose à une Compétence en tout Test (`ActiveEffect.drBonus`), dits en ops passives. MDG 50 l.37-39 */
 const drPosesDeCoque = (e: Pick<ActiveEffect, 'drBonus'>): OpPassive[] =>
   (e.drBonus ?? []).flatMap((b) => ('skill' in b && b.skill && !b.domaine && !b.milieux && !b.contexte && !b.surReussite ? [{ op: 'skillDRBonus' as const, skill: { ...b.skill }, bonus: b.bonus }] : []));
+
+/** Ce qu'un coup à l'Équipage de la coque `hull` peut toucher à la place d'un marin, du premier de ses Traits navals qui le dit. MDG 68 l.20 ;
+ *  MSRC 29 l.27 */
+export const cargaisonExposeeDe = (hull: CoqueEquipee, cat: Catalogue): EntreeDuDataset<'navalTraits'>['cargaisonExposee'] =>
+  hullNavalTraits(hull, cat).flatMap(({ id }) => entreeDe('navalTraits', id, cat)?.cargaisonExposee ?? [])[0];
 
 /** COLLECTEUR UNIQUE des `GameOp` PASSIFS d'un porteur naval, chaque op répété ×Indice pour un Trait `ranked` (« Renforcé 2 » → bloc `passive` ×2). PUR.
  *  Même FORME que `passiveMods` (un aplatissement → filtres minces) ; vocabulaire `GameOp` PARTAGÉ avec les

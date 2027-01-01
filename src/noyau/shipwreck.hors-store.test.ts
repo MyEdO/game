@@ -534,6 +534,16 @@ describe('le canot de sauvetage : l’Embarcation de bord recueille ceux du bord
     expect(issues()).toEqual(['canot', 'nage', 'canot']);
   });
 
+  it('le modèle choisi à la pose recueille les siens, à la place de celui de la donnée (MDG 56 l.73-79)', () => {
+    avecUnCanotDe(0);
+    const canot = garanti(entreeDe('navalTraits', 'embarcation-de-bord', get().catalogue)?.canot, 'embarcation-de-bord', 'canot').id;
+    const modele = garanti(get().catalogue['vehicles.json'].find((v) => v.id !== canot && (v.ship?.crew ?? 0) >= 3), 'vehicles.json', 'bateau de trois places').id;
+    set({ vessel: { ...get().vessel!, upgrades: [{ id: 'embarcation-de-bord', modele: { id: modele } }] } });
+    beginShipwreck(get, set);
+    expect(get().pendingCascade).toBeNull();
+    expect(issues()).toEqual(['canot', 'canot', 'canot']);
+  });
+
   it('une Grande personne prend trois places (MDG 54 l.33)', () => {
     avecUnCanotDe(2);
     const [a, b] = get().party;

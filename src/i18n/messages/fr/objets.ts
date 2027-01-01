@@ -136,6 +136,7 @@ export const objets = {
   'chantier.degats': 'Dégâts réparables',
   'cargo.leMarchand': 'Le marchand',
   'cargo.lAcheteur': 'L’acheteur',
+  'cargo.venteTaxee': '{geste}, taxe de {pct} % déduite',
   'cargo.conclusionDeVente': 'Conclure la vente ?',
   'cargo.conclure': 'Conclure à {prix}',
   'cargo.conclureLeMarche': 'Conclure',

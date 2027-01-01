@@ -460,10 +460,10 @@ export const optionalSwapSchema = nommerNoeud(nommerChamps(z.strictObject({
  *  EDOC 078 l.31), dont `validateScene` juge l'existence. #3045 */
 export const traitPoseDeSceneSchema = poseDeTrait('scene');
 
-/** `NavalTraitRef` (`src/data/index.ts`) — Trait ou Amélioration de navire (MDG 54-58), + Indice éventuel. Son
- *  foyer est `naval-traits.json`, jamais `traits.json` : `traitInstanceSchema` ouvrirait les Traits de
+/** `NavalTraitRef` (`src/data/index.ts`) — Trait ou Amélioration de navire (MDG 54-58), + Indice éventuel, et le
+ *  bateau embarqué d'une Embarcation de bord (`modele`, MDG 56 l.73-79). Son foyer est `naval-traits.json`, jamais `traits.json` : `traitInstanceSchema` ouvrirait les Traits de
  *  créature aux navires. */
-export const navalTraitRefSchema = ref('navalTrait', { value: magnitude() });
+export const navalTraitRefSchema = ref('navalTrait', { value: magnitude(), modele: nommerNoeud(ref('vehicle').optional(), { nom: 'modèle' }) });
 
 /** Le Trait d'un véhicule, et son Indice. EW 19 l.114 */
 export const traitDeVehiculeSchema = ref('trait', { value: magnitude() });

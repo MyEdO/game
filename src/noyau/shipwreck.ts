@@ -138,11 +138,13 @@ function coulerLesPossessions(get: Get, set: Set, proprietaires: readonly string
     .flatMap((p) => detruireLaPossession(get, set, p.uid, { libelle: t('wreck.title') }, { genre: 'noyade' }));
 }
 
-/** Ce que portent les canots d'une coque aux Traits `traits` (`canot`, `naval-traits.json`), en Enc de ceux qui y montent : leur
+/** Ce que portent les canots d'une coque aux Traits `traits`, chacun du modèle choisi à sa pose (`modele`), sinon de celui de la donnée (`canot`,
+ *  `naval-traits.json`), en Enc de ceux qui y montent : leur
  *  Équipage et leur Contenance, jusqu'au plafond dur. MDG 54 l.21-37, l.71-76 ; MDG 56 l.79 */
-const encDesCanots = (traits: readonly NavalTraitRef[], cat: Catalogue): number => traits.reduce((somme, { id }) => {
-  const canot = entreeDe('navalTraits', id, cat)?.canot?.id;
-  if (!canot) return somme;
+const encDesCanots = (traits: readonly NavalTraitRef[], cat: Catalogue): number => traits.reduce((somme, { id, modele }) => {
+  const deLaDonnee = entreeDe('navalTraits', id, cat)?.canot?.id;
+  if (!deLaDonnee) return somme;
+  const canot = modele?.id ?? deLaDonnee;
   const contenance = overloadMaxEnc(contenanceDuNavire(canot, undefined, cat), procedureDeLaVoie(premiereVoie(canot, cat), cat), cat);
   return somme + (entreeDe('vehicles', canot, cat)?.ship?.crew ?? 0) * sizeShipboardEnc(cat).moyenne + contenance;
 }, 0);

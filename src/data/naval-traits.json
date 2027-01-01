@@ -27,6 +27,39 @@
     }
   },
   {
+    "id": "non-ponte",
+    "type": "naval-traits",
+    "label": "Non ponté",
+    "icon": "objet/tonneau",
+    "kind": "trait",
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 115,
+      "note": "MDG 68 l.20"
+    },
+    "maison": "MDG 68 l.20 et MSRC 29 l.27 laissent le coup à l’Équipage d’un bateau non ponté atteindre la Cargaison sans en chiffrer la chance : une sur deux, soit autant de chances pour elle que pour les marins exposés, au dé qui désigne la victime, quand une cargaison est à bord et qu’un marin est exposé ; un bateau dont le jeu ne tient pas la cargaison n’en a aucune. ASSIGNATION : la Barque, que nomme MSRC 29 l.27 et qui est la Chaloupe de MDG 54 l.88, et les deux coques du même genre, le Coracle et la Barque à fond plat.",
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "68",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "localisation-des-degats-pour-un-bateau",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "649d9690e52ee621"
+        }
+      ]
+    },
+    "cargaisonExposee": {
+      "localisation": {
+        "id": "cargaison"
+      },
+      "parMarin": 1
+    }
+  },
+  {
     "id": "peu-maniable",
     "type": "naval-traits",
     "label": "Peu maniable",
@@ -690,7 +723,7 @@
     "canot": {
       "id": "barque-fluviale"
     },
-    "maison": "Le livre ne dit ni quel modèle sert de canot de sauvetage, ni qui y monte. Le canot est la Chaloupe (MDG 54 l.88) : elle porte son Équipage et sa Contenance jusqu’à moitié plus, chacun selon sa Taille (MDG 54 l.21-37, l.76). Ceux qui ne peuvent pas nager y montent d’abord, puis les autres dans l’ordre du groupe ; qui y monte gagne la côte sans Test."
+    "maison": "Le livre ne dit ni quel modèle sert de canot de sauvetage, ni qui y monte. Le canot est le modèle choisi à la pose, sinon la Chaloupe (MDG 54 l.88) : il porte son Équipage et sa Contenance jusqu’à moitié plus, chacun selon sa Taille (MDG 54 l.21-37, l.76). Ceux qui ne peuvent pas nager y montent d’abord, puis les autres dans l’ordre du groupe ; qui y monte gagne la côte sans Test."
   },
   {
     "id": "figure-de-proue",

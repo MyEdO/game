@@ -198,6 +198,8 @@ export interface PortProfile {
   cosmopolite?: boolean;
   /** Signal qui guide les navires vers le port (phare ou clocher) ; absent, aucun. MDG 64 l.29-47 */
   signal?: SignalDuPort;
+  /** Part du prix, en pourcent, que la ville prend au vendeur d'une cargaison ; absente, aucune. MDG 10 l.21 */
+  taxeDesVentesPct?: number;
 }
 
 /** ALTÉRATION du marché du port `placeId` posée par l'op `marcheDuPort`, jusqu'au départ du navire (`escale`)

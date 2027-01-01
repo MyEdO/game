@@ -884,7 +884,11 @@
       "crew": 2,
       "longueurM": 10,
       "capacity": 60,
-      "traits": []
+      "traits": [
+        {
+          "id": "non-ponte"
+        }
+      ]
     },
     "ponts": [
       [
@@ -1557,7 +1561,11 @@
       "crew": 1,
       "longueurM": 3,
       "capacity": 10,
-      "traits": []
+      "traits": [
+        {
+          "id": "non-ponte"
+        }
+      ]
     },
     "ponts": [
       [
@@ -9871,7 +9879,11 @@
       "crew": 2,
       "longueurM": 12,
       "capacity": 40,
-      "traits": []
+      "traits": [
+        {
+          "id": "non-ponte"
+        }
+      ]
     },
     "purchase": {
       "price": {

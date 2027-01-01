@@ -14,6 +14,7 @@ import { victimeEnVue } from './combat/resolution';
 import { applyCast } from './combat/resolutionDuSort';
 import type { BattleState } from './etat';
 import { PASSE } from './laissezPasser.testkit';
+import type { CombattantDeRencontreOuTrajet } from './monde/coqueDeCampagne';
 import { emptyScene } from './monde/scene';
 import { spawnEnemy } from './monde/spawn';
 import { sourceDeLaGraine } from './rollSeam';
@@ -38,9 +39,9 @@ const jet = (roll: number): JetDePiece => ({ piece: true, label: 'Tir', base: 0,
 /** 20 inversé : 02, l'Équipage d'une cogue ; 14 inversé : 41, sa coque ; 72 inversé : 27, sa coque en mer, l'Équipage d'un bateau fluvial. */
 const [EQUIPAGE, COQUE, FLUVIAL] = [20, 14, 72];
 
-function poser(marins: Combatant[], vehicule = 'cogue'): { att: Combatant; nav: Combatant } {
+function poser(marins: Combatant[], vehicule = 'cogue'): { att: Combatant; nav: CombattantDeRencontreOuTrajet } {
   const att = mk('att', { camp: 'ennemis', pos: { x: 5, y: 5 } });
-  const nav = spawnEnemy({ vehicule }, 'nav', { x: 9, y: 5 }, sourceDeLaGraine);
+  const nav: CombattantDeRencontreOuTrajet = spawnEnemy({ vehicule }, 'nav', { x: 9, y: 5 }, sourceDeLaGraine);
   nav.crewIds = marins.map((m) => m.id);
   const combatants = [att, nav, ...marins];
   banc.setState({
@@ -95,6 +96,45 @@ describe('Coup ordinaire à l’Équipage d’un navire (MDG 68 l.20 ; MSRC 29 l
   it('au corps à corps, le navire est touché ailleurs, jamais à l’Équipage (MDG 68 l.47)', () => expect(frappe([mk('m1')], EQUIPAGE, hache)).toBe('nav'));
 });
 
+describe('Bateau non ponté : la Cargaison tient lieu d’un marin (MDG 68 l.20 ; MSRC 29 l.27)', () => {
+  const MARINS = ['m1', 'm2'];
+  /** Ceux que peut frapper un tir à l’Équipage de `vehicule`, son navire de campagne portant `cargo`. */
+  function parmi(vehicule: string, cargo: object[], marins = MARINS) {
+    const { att, nav } = poser(marins.map((id) => mk(id)), vehicule);
+    nav.navireDeCampagneUid = 'navire-de-test';
+    banc.setState({ vessel: { uid: 'navire-de-test', vehicleId: vehicule, cargo } } as never);
+    const res = toucheAuJetPose(att, nav, canon, jet(EQUIPAGE), 2, { deFace: false });
+    const vue = (victimeId?: string) => victimeEnVue(banc.getState(), att, nav, canon, {}, res, victimeId);
+    const tirage = vue();
+    return { att, nav, vue, noms: tirage.eligibles ? tirage.eligibles.map((c) => c.id) : [tirage.victime.id] };
+  }
+  const LOT = { uid: 'lot-1', cargoId: 'bois', enc: 10 };
+
+  it('une cargaison à bord, elle a une chance sur deux au dé qui désigne le marin', () => {
+    expect(parmi('barque-fluviale', [LOT]).noms).toEqual(['m1', 'm2', 'nav', 'nav']);
+    expect(parmi('barque-fluviale', [LOT], ['m1']).noms).toEqual(['m1', 'nav']);
+  });
+  it('sans cargaison, sans marin exposé ou sur un bateau ponté, rien ne change', () => {
+    expect(parmi('barque-fluviale', []).noms).toEqual(MARINS);
+    expect(parmi('barque-fluviale', [LOT], []).noms).toEqual(['nav']);
+    expect(parmi('barge-fluviale', [LOT]).noms).toEqual(MARINS);
+  });
+  it('désignée, la coque encaisse le coup à sa Cargaison', () => {
+    const { victime, lance } = parmi('barque-fluviale', [LOT]).vue('nav') as { victime: Combatant; lance: { emplacement?: object } };
+    expect([victime.id, lance.emplacement]).toEqual(['nav', { id: 'cargaison' }]);
+  });
+  it.each([[1, ['m1']], [2, ['nav']]])('le dé à %i, le tir de bordée touche %j', (face, touches) => {
+    const { nav } = parmi('barque-fluviale', [LOT], ['m1']);
+    const avant = [nav.id, 'm1'].map(pb);
+    const { sl, success } = jet(EQUIPAGE);
+    jouerLesTirsDeBordee(banc.getState, banc.setState, { passe: PASSE, targetId: 'nav', actedAvant: false, tirs: [{ tireurId: 'att', weapon: canon, issue: { sl, success }, de: EQUIPAGE }] });
+    const pc = banc.getState().pendingCascade;
+    expect(pc?.participants[pc.cursor].label).toMatch(/1 : m1, 2 : cargaison/);
+    draineCascade(banc.getState, 50, (e) => (e.kind === 'victimeDuTir' ? face : undefined));
+    expect([nav.id, 'm1'].filter((id, i) => pb(id) < avant[i])).toEqual(touches);
+  });
+});
+
 describe('Projectile magique à l’Équipage d’un navire (MDG 68 l.20)', () => {
   const dard = (damage = 60, effects?: object): SpellData => ({
     id: 'dard', label: 'Dard', ecole: 'sort', subType: null, famille: 'arcane', cn: 0, range: { kind: 'distance', value: 100, unite: 'm' }, target: { kind: 'count', n: 1 },
@@ -129,6 +169,16 @@ describe('Projectile magique à l’Équipage d’un navire (MDG 68 l.20)', () =
   it('un Projectile émis par l’effet du Sort lit le jet d’Incantation de même', () => {
     expect(lancer([mk('m1'), mk('m2')], EQUIPAGE, 2, EMIS)).toEqual({ etapes: ['victimeDuTir'], touches: ['m2'] });
     expect(lancer([mk('m1')], COQUE, 1, EMIS).touches).toEqual(['nav']);
+  });
+  it('sur un bateau non ponté chargé, le dé peut désigner sa Cargaison : la coque l’encaisse', () => {
+    const { att, nav } = poser([mk('m1')], 'barque-fluviale');
+    nav.navireDeCampagneUid = 'navire-de-test';
+    banc.setState({ vessel: { uid: 'navire-de-test', vehicleId: 'barque-fluviale', cargo: [{ uid: 'lot-1', cargoId: 'bois', enc: 10 }] } } as never);
+    const avant = ['nav', 'm1'].map(pb);
+    const mres = evaluateMissile(att, nav, dard(), { cast: true, roll: EQUIPAGE, target: 60, sl: drFixe(4), isCritical: false, isFumble: false }, undefined, 0, banc.getState().catalogue);
+    applyCast(banc.getState, banc.setState, PASSE, att, [nav], dard(), mres, true, undefined, undefined);
+    draineCascade(banc.getState, 50, (e) => (e.kind === 'victimeDuTir' ? 2 : undefined));
+    expect(['nav', 'm1'].filter((id, i) => pb(id) < avant[i])).toEqual(['nav']);
   });
   it('les rebonds partent du marin frappé et ne reviennent pas à lui', () => {
     const marins = [mk('m1'), mk('m2', { pos: { x: 12, y: 5 } }), mk('m3', { pos: { x: 17, y: 5 } })];

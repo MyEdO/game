@@ -688,6 +688,7 @@ export const CATEGORIES_MONDE = {
       meta: facts(
         fact(tr('codex.fiche.taille'), p.taille), fact(tr('codex.fiche.richesse'), p.richesse),
         fact(tr('codex.fiche.dirigeant'), p.dirigeant ?? null), fact(tr('codex.fiche.cosmopolite'), p.cosmopolite ? tr('codex.fiche.oui') : null),
+        fact(tr('codex.fiche.taxeDesVentes'), p.taxeDesVentesPct === undefined ? null : tr('codex.fiche.pourcentage', { pct: p.taxeDesVentesPct })),
       ),
       sections: () => sections(
         p.production?.length ? { title: tr('codex.fiche.production'), layout: 'chips', rows: p.production.map((id) => cargoRow(id, undefined, cat)) } : null,

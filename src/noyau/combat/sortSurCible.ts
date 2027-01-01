@@ -5,8 +5,9 @@ import type { OpsCtx } from '../../engine/ops/contexte';
 import { garanti } from '../../lib/garanti';
 import { lancerDe } from '../../engine/dispel';
 import { resolveSpell } from './arme';
-import { marinsFrappes, pousserLaVictimeDuTir } from './resolution';
+import { frappesALEquipage, pousserLaVictimeDuTir } from './resolution';
 import { actorIn, inBattleId } from '../monde/combatants';
+import { cargaisonExposeeDe } from '../../engine/navalTraits';
 import { type EntreeDuJournal, entreeDEtapeDuSort, entreeDeConsequencePerdue, entreeDeSansObjet } from '../../engine/journal';
 import { immuniseAuSort } from '../../engine/traits/dispatch';
 import { auDomaineDuLancement, domaineDuLancement } from '../../engine/grimoire';
@@ -134,7 +135,7 @@ export const crochetDuProjectile = (get: Get, set: SetFn): Required<Pick<OpsCtx,
       casterId: caster.id, de: caster.id, targetId: cible.id, spell, mres, zoneTalentMod, critWound: false, margeSurLeNi: sl,
       overcastDamageSteps, overcastDurationSteps: 0, drDOption: 0,
     };
-    const surUnMarin = !!ctx.jet && !op.localisationAuHasard && op.localisation === undefined && ctx.location === undefined && marinsFrappes(get(), cible, res.roll).length > 0; // MDG 68 l.20
+    const surUnMarin = !!ctx.jet && !op.localisationAuHasard && op.localisation === undefined && ctx.location === undefined && frappesALEquipage(get(), cible, res.roll).length > 0; // MDG 68 l.20
     const appliquee = surUnMarin ? appliquerTouchePourCible(get, set, cible, touche)
       : dansUnEvenement(() => appliquerToucheDeProjectile(get, set, { ...touche, ...nouvelleLocalisationDuProjectile(touche, cible, cat) }), true);
     sortie.push(...appliquee.lignes);
@@ -268,14 +269,15 @@ export function appliquerTouchePourCible(get: Get, set: SetFn, cible: Combatant,
   const spell = touche.spell;
   const atteinte = atteinteDuSort(get, caster, spell, cible, { mres: touche.mres, zoneTalentMod: touche.zoneTalentMod, contactManque: touche.contactManque });
   if (!atteinte.atteint) return clore(get, touche, atteinte.lignes, { ...touche.mres, woundsLost: 0 }, 0);
-  const marins = marinsFrappes(get(), cible, touche.mres.roll);
+  const marins = frappesALEquipage(get(), cible, touche.mres.roll);
   const marin = marins.length === 1 ? marins[0] : marins.find((c) => c.id === victimeId);
-  if (marin) {
+  const aLaCargaison = marin?.id === cible.id;
+  if (marin && !aLaCargaison) {
     const portee = appliquerTouchePourCible(get, set, marin, toucheSurLeMarin(get().catalogue, caster, marin, touche));
     return { ...portee, lignes: [...atteinte.lignes, ...portee.lignes] };
   }
-  if (marins.length) {
-    pousserLaVictimeDuTir(get, set, marins, { projectile: structuredClone(touche) });
+  if (marins.length && !aLaCargaison) {
+    pousserLaVictimeDuTir(get, set, marins, { projectile: structuredClone(touche) }, cible);
     return { issue: 'suspendue-victime', lignes: [], blessures: 0 };
   }
   // Les Dégâts suivent le DR réduit par la Résistance à la Magie ; le jet figé n'est pas rejoué. LDB 85 l.302 ; LDB 13 l.155-163
@@ -283,7 +285,7 @@ export function appliquerTouchePourCible(get: Get, set: SetFn, cible: Combatant,
     ? evaluateMissile(caster, cible, spell, { ...touche.mres, zoneSpellDRMod: touche.zoneTalentMod }, touche.mres.location, touche.overcastDamageSteps, get().catalogue, touche.rebond?.ligne && touche.rebond.bounce > 0 ? 0 : 1)
     : touche.mres;
   // LDB 46 l.104 ; EER 014 l.49-58
-  const emplacement = localisationDeLaCoque(cible, evaluee.roll, provenanceDuCoup(get(), caster, cible).cote, get().catalogue);
+  const emplacement = aLaCargaison ? cargaisonExposeeDe(cible, get().catalogue)?.localisation.id : localisationDeLaCoque(cible, evaluee.roll, provenanceDuCoup(get(), caster, cible).cote, get().catalogue);
   const mres = emplacement ? { ...evaluee, emplacement: { id: emplacement } } : evaluee;
   const appliquee = dansUnEvenement(() => appliquerToucheDeProjectile(get, set, { ...touche, mres, ...nouvelleLocalisationDuProjectile(touche, cible, get().catalogue) }), true);
   return { ...appliquee, lignes: [...atteinte.lignes, ...appliquee.lignes] };
