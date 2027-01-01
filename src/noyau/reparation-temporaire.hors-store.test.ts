@@ -322,7 +322,11 @@ describe('fleuve — réparation temporaire d’une coque percée (MSRC 30 l.11-
   it.each([1, 98])('une Navigation que retient une garde, son Calme au dé %i, ne joue qu’un Test d’Endurance (MSRC 30 l.13 ; VDM 75 l.211)', (calme) => {
     colmater();
     applyOps(get().party[0], [{ op: 'testDAgir', test: { skill: { id: 'calme' }, difficulty: 'accessible' }, avantUnTest: { sauf: ['calme'] } } as unknown as GameOp], { idNeuf: idsDeTest, auteurId: null });
-    const navigation: CascadeStep = { ...etapeJouee('fleuveNavigation', { actorId: 'r-gunnar' }), teste: { skill: { id: 'voile', spec: 'chaland' } } };
+    const navigation: CascadeStep = {
+      id: 'fleuveNavigation', kind: 'fleuveNavigation', label: fixtureText('fleuveNavigation'), actorId: 'r-gunnar', teste: { skill: { id: 'voile', spec: 'chaland' } },
+      rollLabel: 'Voile', target: 40, difficulty: 'intermediaire',
+      result: { roll: 50, target: 40, sl: drFixe(1), success: verdictFixe(true) },
+    };
     const [garde, ...autres] = appliquer(navigation, get().party[0])?.insert ?? [];
     expect([garde.teste, autres]).toEqual([{ skill: { id: 'calme' } }, []]);
     expect(testsDeReparation(appliquer(jouerSur(garde, calme), get().party[0])?.insert ?? [])).toHaveLength(1);
