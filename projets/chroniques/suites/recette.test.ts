@@ -11,7 +11,8 @@ import { ouvrirLaRencontre } from '../../../src/hote/tour';
 import type { PartieAuGroupe } from '../../../src/hote/partie';
 import { sousLaCadence } from '../../../src/hote/cadence.testkit';
 import { ENC, enContrebande } from '../../../src/contrebande.testkit';
-import { jouerLeTour, ouvrir, partie, recharger, sauver } from '../partie';
+import { ouvrirAuDepartRetenu } from '../../../src/hote/departsRetenus.testkit';
+import { jouerLeTour, partie, recharger, sauver } from '../partie';
 import { contenu } from '../contenu';
 import { idDuTest } from '../../../src/noyau/testDeScene.testkit';
 
@@ -26,7 +27,7 @@ const etatDuMonde = (o: PartieAuGroupe) => {
   return structuredClone({ compagnies, tenants, tourDeCampagne, gameTime, prochainId });
 };
 
-const o = ouvrir(1);
+const ouvrir = ouvrirAuDepartRetenu(partie), o = ouvrir(1);
 afterAll(() => o.partie.fermer());
 
 describe('recette du projet chroniques (MyEdO/game#5585)', () => {
@@ -81,7 +82,7 @@ describe('l’embuscade d’une route fluviale (MyEdO/game#6461)', () => {
     const designe = (id: string) => ({ id, nom: id });
     const fait = save.data.lignesAuJournal;
     const enRoute = { ...save, data: { ...save.data,
-      compagnies: save.data.compagnies.map((c) => (c.id === patrouille || c.id === pirates ? { ...c, position: null } : c)),
+      compagnies: save.data.compagnies.flatMap((c) => (c.id === patrouille || c.id === pirates ? [{ ...c, position: null }] : c.pilotage ? [] : [c])),
       lignesAuJournal: fait + 1,
       faitsDuTour: [...save.data.faitsDuTour, { rang: fait, fait: { numero: tour.numero, genre: 'rencontre' as const, route: [designe(route.a.id), designe(route.b.id)] as const, idDeRoute: route.id, minute: 60, camps: [[designe(patrouille)], [designe(pirates)]] as const } }],
       tourDeCampagne: { ...tour, rencontres: [{ route: route.id, minute: 60, camps: [[patrouille], [pirates]] as [string[], string[]], fait }] } } };

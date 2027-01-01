@@ -57,7 +57,7 @@ const { fermerLesPages, joueur, tenirLesPages } = pagesEnLigne({
 type Joueur = ReturnType<typeof joueur>;
 
 let fondees: SaveGame;
-beforeAll(() => { fondees = troisBandesFondees(QUAND, neGarderQue); }, 240_000);
+beforeAll(() => { fondees = troisBandesFondees(QUAND, neGarderQue, 2); }, 240_000);
 
 /** `fondees`, les bandes des sièges `sieges` au même lieu, qui n'est le repaire d'aucune (`MapPlace.heberge`), la troisième ailleurs ; le nom de chacun des membres de chaque siège. */
 function auMemeLieu(sieges: readonly number[]): { save: SaveGame; membres: string[][] } {
