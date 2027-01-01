@@ -41,28 +41,6 @@ it('préchauffe les envois avec une seule passe d’ombres puis les redemande po
   expect(rendu.shadowMap.needsUpdate && soleil.shadow.needsUpdate).toBe(true);
 });
 
-it.each(['monde', 'optique'])('abandonne pendant la compilation de %s, sans rien envoyer ensuite', async (attendue) => {
-  const { rendu } = renduDePapier(), scene = new Scene(), monde = new Group(), vie = new AbortController();
-  scene.add(monde);
-  monde.add(new Mesh());
-  let achever!: () => void;
-  const compilation = new Promise<void>((suite) => { achever = suite; });
-  const render = vi.fn(), avancer = vi.fn();
-  Object.assign(rendu, {
-    getActiveCubeFace: () => 0, getActiveMipmapLevel: () => 0, extensions: { has: () => false },
-    shadowMap: { needsUpdate: false }, getRenderTarget: () => null, setRenderTarget: vi.fn(), render,
-    compileAsync: () => attendue === 'monde' ? compilation : Promise.resolve(),
-  });
-  const envoi = prechauffer(rendu, scene, monde, async () => {}, avancer, vie.signal, attendue === 'optique' ? compilation : undefined);
-  await Promise.resolve();
-  vie.abort();
-  await expect(envoi).rejects.toBe(vie.signal.reason);
-  achever();
-  await compilation;
-  expect(render).not.toHaveBeenCalled();
-  expect(avancer).not.toHaveBeenCalled();
-});
-
 function suspendre() {
   let finir!: () => void, echouer!: (raison: unknown) => void;
   const attente = new Promise<void>((oui, non) => { finir = oui; echouer = non; });
@@ -116,7 +94,7 @@ function sceneDeTest(flottant = true) {
     getActiveCubeFace: () => face, getActiveMipmapLevel: () => niveau, setRenderTarget, render, compileAsync,
   });
   const lancer = (optique?: Promise<void>, respirer = async () => {}) => prechauffer(rendu, scene, monde, respirer, avancer, vie.signal, optique);
-  return { lancer, setRenderTarget, lots, envois, objets, cache, variantes, soleil, compileAsync, avancer, render, vie, rendu, precedente };
+  return { lancer, monde, setRenderTarget, lots, envois, objets, cache, variantes, soleil, compileAsync, avancer, render, vie, rendu, precedente };
 }
 
 it('attend l’optique puis dessine les maillages visibles de chaque lot avant de compiler le suivant', async () => {
@@ -129,7 +107,8 @@ it('attend l’optique puis dessine les maillages visibles de chaque lot avant d
   });
   const travail = lancer(optique.attente, respirer);
   await new Promise((suite) => setTimeout(suite));
-  expect(compileAsync).toHaveBeenCalledOnce();
+  expect(compileAsync).not.toHaveBeenCalled();
+  expect(respirer).not.toHaveBeenCalled();
   expect(render).not.toHaveBeenCalled();
   expect(avancer).not.toHaveBeenCalled();
   optique.finir();
@@ -138,7 +117,8 @@ it('attend l’optique puis dessine les maillages visibles de chaque lot avant d
   expect(envois).toEqual([objets.slice(0, 6), objets.slice(6, 7), objets.slice(7)]);
   expect(render.mock.invocationCallOrder[1]).toBeLessThan(compileAsync.mock.invocationCallOrder[1]);
   expect(render.mock.invocationCallOrder[2]).toBeGreaterThan(compileAsync.mock.invocationCallOrder[1]);
-  expect(respirer).toHaveBeenCalledTimes(4);
+  expect(respirer).toHaveBeenCalledTimes(5);
+  expect(respirer.mock.invocationCallOrder[0]).toBeLessThan(compileAsync.mock.invocationCallOrder[0]);
   expect(avancer.mock.calls.map(([part]) => part)).toEqual([0.2, 0.4, 0.6, 0.8, 1]);
 });
 
@@ -179,34 +159,77 @@ it.each([true, false])('prépare la cible du monde avec EXT_color_buffer_float =
 });
 
 it('conserve la cible simple sans optique', async () => {
-  const { lancer, setRenderTarget } = sceneDeTest();
-  await lancer();
+  const { lancer, setRenderTarget, compileAsync } = sceneDeTest();
+  const respirer = vi.fn(async () => {});
+  const travail = lancer(undefined, respirer);
+  expect(compileAsync).toHaveBeenCalledOnce();
+  await travail;
+  expect(respirer).toHaveBeenCalledTimes(4);
   const cible = setRenderTarget.mock.calls[0][0];
   expect(cible?.texture.type).toBe(HalfFloatType);
   expect(cible?.samples).toBe(0);
   expect(cible?.depthTexture).toBeNull();
 });
 
-it.each(['abandon', 'optique', 'programme', 'dépôt'])('interrompt les lots dès l’échec de %s et restaure aussitôt la cible', async (cause) => {
+it('attend l’optique même sans lot puis annonce la fin sans pause', async () => {
+  const { lancer, monde, avancer, compileAsync, render } = sceneDeTest();
+  monde.clear();
+  const optique = suspendre(), respirer = vi.fn(async () => {});
+  const travail = lancer(optique.attente, respirer);
+  await new Promise((suite) => setTimeout(suite));
+  expect(avancer).not.toHaveBeenCalled();
+  optique.finir();
+  await travail;
+  expect(avancer.mock.calls).toEqual([[1]]);
+  expect(respirer).not.toHaveBeenCalled();
+  expect(compileAsync).not.toHaveBeenCalled();
+  expect(render).not.toHaveBeenCalled();
+});
+
+it.each(['refus', 'abandon', 'pause'])('ne compile aucun lot en cas de %s pendant la préparation de l’optique ou la pause qui suit', async (cause) => {
+  const { lancer, compileAsync, vie, avancer, render, setRenderTarget } = sceneDeTest();
+  const optique = suspendre(), debutPause = suspendre(), pause = suspendre(), erreur = new Error(cause);
+  const respirer = vi.fn(() => {
+    debutPause.finir();
+    return pause.attente;
+  });
+  const travail = lancer(optique.attente, respirer);
+  if (cause === 'pause') {
+    optique.finir();
+    await debutPause.attente;
+  }
+  if (cause === 'refus') optique.echouer(erreur);
+  else vie.abort(erreur);
+  await expect(travail).rejects.toBe(erreur);
+  optique.finir();
+  pause.finir();
+  await new Promise((suite) => setTimeout(suite));
+  expect(respirer).toHaveBeenCalledTimes(cause === 'pause' ? 1 : 0);
+  expect(compileAsync).not.toHaveBeenCalled();
+  expect(setRenderTarget).not.toHaveBeenCalled();
+  expect(avancer).not.toHaveBeenCalled();
+  expect(render).not.toHaveBeenCalled();
+});
+
+it.each(['abandon', 'abandon sans optique', 'programme', 'dépôt'])('interrompt les lots dès l’échec de %s et restaure aussitôt la cible', async (cause) => {
   const { lancer, compileAsync, rendu, precedente, vie, avancer, render, setRenderTarget } = sceneDeTest();
-  const programme = suspendre(), optique = suspendre(), erreur = new Error(cause);
+  const debut = suspendre(), programme = suspendre(), erreur = new Error(cause);
   const liberer = vi.fn();
   compileAsync.mockImplementationOnce(() => {
     rendu.getRenderTarget()?.addEventListener('dispose', liberer);
+    debut.finir();
     if (cause === 'dépôt') throw erreur;
     return programme.attente;
   });
-  const travail = lancer(optique.attente);
+  const travail = lancer(cause === 'abandon sans optique' ? undefined : Promise.resolve());
+  await debut.attente;
   expect(rendu.getRenderTarget()).toBe(precedente);
-  expect(compileAsync).toHaveBeenCalledOnce();
-  if (cause === 'abandon') vie.abort(erreur);
-  if (cause === 'optique') optique.echouer(erreur);
+  expect(setRenderTarget).toHaveBeenLastCalledWith(precedente, 3, 2);
+  if (cause === 'abandon' || cause === 'abandon sans optique') vie.abort(erreur);
   if (cause === 'programme') programme.echouer(erreur);
   await expect(travail).rejects.toBe(erreur);
-  expect(setRenderTarget).toHaveBeenLastCalledWith(precedente, 3, 2);
   expect(liberer).toHaveBeenCalledOnce();
   programme.finir();
-  optique.finir();
   await new Promise((suite) => setTimeout(suite));
   expect(compileAsync).toHaveBeenCalledOnce();
   expect(avancer).not.toHaveBeenCalled();

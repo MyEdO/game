@@ -69,7 +69,7 @@ async function dessinerLesLots({ bassins, porteesM, portees, respirer }: Chantie
 }
 
 /** Monte la scène three du `lieu` : son sol, son volume, ses décors, son bâti, ses barques et ses foyers. */
-export async function monterLeMonde(lieu: Lieu, { sceneDuVolume, poserLeSol, flotte, lots, cheminees, feux: feuxDuBati, aretes, decors, decorsServis }: Apports, servis: Servis, ville: Ville | undefined, respirer: Respirer, rendu: WebGLRenderer, signal: AbortSignal) {
+export async function monterLeMonde(lieu: Lieu, { sceneDuVolume, poserLeSol, flotte, lots, cheminees, feux: feuxDuBati, aretes, decors, decorsServis }: Apports, servis: Servis, ville: Ville | undefined, respirer: Respirer, rendu: WebGLRenderer, avancer: (part: number) => void, signal: AbortSignal) {
   const {
     scene3d, cat, mpc, milieu, matiere, lire, eau, origine, altitude, altitudeA, plans, abriDe, porteesM,
   } = lieu;
@@ -87,7 +87,9 @@ export async function monterLeMonde(lieu: Lieu, { sceneDuVolume, poserLeSol, flo
   const barques = eau && await armerLesBarques(scene3d, origine, eau.plan.centre[1], (definition) => coqueSeule(definition, cat, servis, lire));
   if (barques) ensemble.add(barques.flotte);
   const cellules = tracerLesCellules(), bassins = creuserLesBassins(rendu, cellules, ensemble, matiere);
+  await respirer();
   const pre = ville || milieu.contours.length ? await poserLeTerrain(lieu, { sceneDuVolume, poserLeSol }, servis.fichiers, espaceDeLaScene(scene3d, cat).bornes, ensemble, (sol) => ranger(rendu, cellules, sol, respirer), ville ? signal : undefined) : undefined;
+  avancer(1 / 5);
   await respirer();
   // Un décor servi se dessine par son modèle : le volume n'en modèle pas les faces.
   const volume = volumeDuMonde({ ...sceneDuVolume, entities: sceneDuVolume.entities.filter((e) => e.kind !== 'prop' || !e.decor || !decorsServis.has(e.decor.id)) }, decorsServis, cat);
@@ -96,16 +98,22 @@ export async function monterLeMonde(lieu: Lieu, { sceneDuVolume, poserLeSol, flo
   for (const g of [...volume.morceaux, ...toitsDuMonde(sceneDuVolume, decorsServis, cat), ...couronnesDuMonde(sceneDuVolume, cat)]) {
     const { geometrie, matieres } = geometrieDuMaillage(g);
     lotsDuVolume.push(...lotsDeLaGeometrie(await poserLeSol(geometrie), matieres));
+    await respirer();
   }
+  avancer(2 / 5);
   const poses = [...aretes, ...decors];
   for (const { elements } of new Set(poses.flatMap((g) => g.poses))) elements[13] += altitudeA(elements[12], elements[14], elements[13]);
+  await respirer();
   const { refletantes, instances } = await instancier(poses, servis.fichiers, lire, respirer);
+  avancer(3 / 5);
+  await respirer();
   // Les décors posés pour de bon se trient à part de ceux qui vont et viennent, portes et meubles.
   const installes = reunirLesDecors(rendu, cellules, ensemble), mobiles = reunirLesDecors(rendu, cellules, ensemble);
   for (const { maillage } of flotte ?? []) for (let i = 0; i < maillage.count; i++) { maillage.instanceMatrix.array[16 * i + 12] -= origine.x; maillage.instanceMatrix.array[16 * i + 14] -= origine.z; }
   await preparerParTranches([...instances, ...flotte ?? []], respirer, async ({ maillage, abrite }) => {
     installes.decor(await dessinsDuDecor(maillage, milieu.atmosphere, abrite), abrite).placer(maillage.instanceMatrix.array);
   });
+  avancer(4 / 5);
   const portees: ChantierDesLots['portees'] = new Set([installes.suivre, mobiles.suivre]);
   const poserDesLots = (desLots: readonly LotDeBati[]) => dessinerLesLots({ bassins, porteesM, portees, respirer }, desLots);
   (await poserDesLots([...lotsDuVolume, ...lots, ...altitude ? lotsDuTerrain(altitude, origine) : []])).montrer(true);
@@ -124,6 +132,8 @@ export async function monterLeMonde(lieu: Lieu, { sceneDuVolume, poserLeSol, flo
     ...feuxDesRues.map((s): FoyerPose => ({ place: placeDuFeu(s), couleur: s.couleur, abrite: abriDe(s, s.hM) !== 'ciel', ...(s.visuel === 'feu' ? { genre: 'feu', largeurM: 0.5 } : s.visuel === 'flammeche' ? { genre: 'flammeche', largeurM: 0.04 } : { genre: 'lampe', largeurM: 0.3 }) })),
   ];
   const flammes = foyers.length ? [brulerLesFoyers(scene, foyers)] : [];
+  signal.throwIfAborted();
+  avancer(1);
   return { scene, camera, cellules, mobiles, porteur, ensemble, tranche, barques, pre, volume, refletantes, portees, dessinerLesLots: poserDesLots, ascenseurs, fumer, feuxDesRues, placeDuFeu, foyers, flammes };
 }
 export type MondeMonte = Awaited<ReturnType<typeof monterLeMonde>>;

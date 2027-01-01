@@ -1,7 +1,7 @@
 /** Les dessins servis d'une ville, dépliés et lus hors du fil de l'image. MyEdO/game#7374 */
 import type { DessinDeMorceau } from '../../src/noyau/index';
 import { estPlie } from './depliage';
-import { aTourDeRole, filsDeFront, interroger } from './filDeTravail';
+import { aTourDeRole, filsDeFront, interroger } from '../kit/filDeTravail';
 
 /** Les fils qui lisent, au plus. */
 const FILS = 3;

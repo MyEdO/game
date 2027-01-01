@@ -5,7 +5,8 @@
  * la courbe de l'écran (`COURBES`), `?controle` la lumière neutre de contrôle. Sans scénario, la liste des scénarios
  * qui ont des vues. Une page sans paramètres dit les siens dans `data-visite`.
  */
-import { portesDuVisiteur, preparerVilleDuCommun } from '../../src/hote/partieDuCommun';
+import { portesDuVisiteur, preparerVilleDuCommun, reprendreLaVisite, visiteTransportable } from '../../src/hote/partieDuCommun';
+import type { visiteEnFond } from './filDeVisite';
 import { dessinDeVille } from '../../src/hote/dessinDeVille';
 import { t } from '../../src/i18n';
 import type { TerrainEnVue } from '../../src/hote/formesDeLaProjection';
@@ -23,10 +24,15 @@ import { outilDeScene } from '../kit/piecesDeScene';
 /** Les scénarios dont la planche a des vues (`vues/<id>.json`). */
 const SCENARIOS = ['rue-ornee', 'fenetre-ecuries'];
 
-export async function lire<T>(chemin: string, signal?: AbortSignal): Promise<T> {
+async function charger(chemin: string, signal?: AbortSignal) {
   const reponse = await fetch(chemin, { signal, cache: 'no-cache' });
+  signal?.throwIfAborted();
   if (!reponse.ok) throw new Error(chemin);
-  return reponse.json();
+  return reponse;
+}
+
+export async function lire<T>(chemin: string, signal?: AbortSignal): Promise<T> {
+  return (await charger(chemin, signal)).json();
 }
 
 interface Manifeste {
@@ -68,14 +74,15 @@ export interface Visite {
   scenario: string;
   vue: string;
   ville?: string;
+  filDeVisite?: ReturnType<typeof visiteEnFond>;
   releve?: boolean;
   adresse?: string;
   panorama?: string;
   climat?: ClimatDePartie;
   auPoste?: PresenceAuPoste;
   groupe?: GroupeEnVisite;
-  /** Le nom d'un lieu de la carte. */
-  nommer?: (lieu: string) => string | undefined;
+  /** Les noms de la carte quand la page prépare elle-même la visite. */
+  nomsLocaux?: () => ReadonlyMap<string, string>;
 }
 
 /** Le tracé de l'Atelier que montre son aperçu : la ville lue, ses emprises et ses bâtiments en mémoire, son repère et
@@ -111,22 +118,41 @@ export async function lireLaVille(base: string, signal: AbortSignal) {
   return preparerVilleDuCommun(await lire<unknown>(base + '/ville.json', signal));
 }
 
+async function preparerLaVisite(base: string, visite: Visite, signal: AbortSignal, avancer?: (part: number) => void) {
+  if (!visite.filDeVisite || typeof Worker === 'undefined' || !visiteTransportable()) return lireLaVille(base, signal);
+  const chargerVille = async () => {
+    const ville = await (await charger(base + '/ville.json', signal)).arrayBuffer();
+    signal.throwIfAborted();
+    avancer?.(0.01);
+    return ville;
+  };
+  return visite.filDeVisite(chargerVille, visite.groupe?.carnet().portes, signal, () => avancer?.(0.03));
+}
+
 /** La scène commune à la planche, aux visites de la carte et à l'aperçu d'un tracé de l'Atelier (`trace`). */
 export async function ouvrirLaScene(racine: HTMLElement, visite: Visite, courbe: keyof typeof COURBES, controle: boolean, signal: AbortSignal, planche: boolean, trace?: ApercuDuTrace, avancer?: (part: number) => void) {
   const { scenario: id, vue: nom } = visite;
   const apercu = trace !== undefined;
   const autonome = !!visite.ville && visite.releve === false;
-  const [cadrages, ressources, { monterLImmersion, respiration }, ville, donnees, scenarios, climat] = await Promise.all([
+  const fin = new AbortController();
+  const [cadrages, ressources, { monterLImmersion, respiration }, ville, preparation, scenarios, climat] = await Promise.all([
     autonome || (apercu && visite.ville) ? undefined : lire<VueDeLOeil[]>(`vues/${id}.json`, signal), servis(signal), import('../immersion/immersion'),
     visite.ville && !autonome && (!apercu || trace.habitants !== undefined) ? lireLaVisite(visite.ville, signal) : undefined,
-    visite.ville ? trace?.ville ?? lireLaVille(visite.ville, signal) : undefined,
+    visite.ville ? trace?.ville ?? preparerLaVisite(visite.ville, visite, AbortSignal.any([signal, fin.signal]), avancer) : undefined,
     visite.ville ? undefined : import('../../src/hote/partieDeScenario'),
     visite.ville && !autonome ? lireLeClimat(visite.ville, signal) : undefined,
-  ]);
+  ]).finally(() => fin.abort());
   signal.throwIfAborted();
   const respirer = respiration(signal);
   avancer?.(0.05);
   await respirer();
+  const donnees = preparation && 'save' in preparation
+    ? visiteTransportable()
+      ? { ville: { label: preparation.label }, depart: preparation.depart, noms: preparation.noms, ouvrir: () => reprendreLaVisite(preparation) }
+      : await lireLaVille(visite.ville!, signal)
+    : preparation;
+  signal.throwIfAborted();
+  const noms = donnees && 'noms' in donnees ? donnees.noms : visite.nomsLocaux?.();
   const rue = ville && !apercu ? document.createElement('div') : racine;
   if (rue !== racine) {
     rue.className = 'rue-de-la-ville';
@@ -176,7 +202,7 @@ export async function ouvrirLaScene(racine: HTMLElement, visite: Visite, courbe:
     signal.throwIfAborted();
     montee.poser(vue);
     if (ville) ecouter = tenirLesParoles(racine, montee, visite.groupe, signal);
-    if (ville && ciel && !apercu) ville.visiterLaVille({ racine, immersion: montee, trace: dessinDeVille(etat.scene!, montee.adresses), ville: donnees!.ville.label, vues, visite, ciel, signal, planche, panoramas: ville.panoramas, reprise });
+    if (ville && ciel && !apercu) ville.visiterLaVille({ racine, immersion: montee, trace: dessinDeVille(etat.scene!, montee.adresses), ville: donnees!.ville.label, vues, visite, nommer: noms && ((lieu) => noms.get(lieu)), ciel, signal, planche, panoramas: ville.panoramas, reprise });
     signal.addEventListener('abort', fermer, { once: true });
     return { immersion: montee, ciel, vues, repere: trace?.repere, selection: trace?.cible.id };
   } catch (e) {
