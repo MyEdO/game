@@ -1,7 +1,7 @@
 /** Les Rencontres d’Étape d’un trajet à terre. */
 import { prevoirLaMeteo } from './meteoPrevue';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { MALADIE_DE_TEST, TEMPERATURES_DE_TEST, TEMPS_DE_TEST } from './meteoDuLieu.testkit';
+import { TEMPERATURES_DE_TEST, TEMPS_DE_TEST } from './meteoDuLieu.testkit';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { activitiesFor } from '../engine/activities';
@@ -56,6 +56,10 @@ import {
   set,
   setup,
 } from './trajetATerre.testkit';
+import { MALADIES_DE_TEST } from '../engine/maladie.testkit';
+import { poserLeDataset } from '../data/datasetDeTest.testkit';
+
+poserLeDataset('maladies', (livre) => [...livre, ...MALADIES_DE_TEST]);
 
 beforeEach(() => rouvrirLeBanc());
 
@@ -72,7 +76,7 @@ describe('Rencontre d’Étape dont l’applier ouvre un nœud sous la journée 
     { ouvreur: 'test', etape: 'testDeScene', flow: { kind: 'test', test: { characteristic: 'force' }, reussite: drapeau('branche'), echec: drapeau('branche') } },
     { ouvreur: 'choix', etape: 'choixDeFlux', flow: { kind: 'choix', invite: 'Prier encore', options: [{ id: 'oui', label: 'Oui', flow: drapeau('branche') }, { id: 'non', label: 'Non', flow: drapeau('branche') }] } },
     { ouvreur: 'volontaires', etape: 'volontaireDeFlux', flow: { kind: 'effet', effet: { type: 'ops', on: { volontaires: 'Qui monte la garde ?' }, ops: [{ op: 'condition', id: { id: 'extenue' }, value: 1 }] } } },
-    { ouvreur: 'contagion', etape: 'maladieDeFinDeCombat', flow: { kind: 'effet', effet: { type: 'ops', on: 'groupe', ops: [{ op: 'exposeDisease', disease: { id: 'blessure-purulente' } }] } } },
+    { ouvreur: 'contagion', etape: 'maladieDeFinDeCombat', flow: { kind: 'effet', effet: { type: 'ops', on: 'groupe', ops: [{ op: 'exposeDisease', disease: { id: 'purulence-de-test' } }] } } },
   ];
   const volontaire: ChoisitCle = (etape) => (etape.kind === 'volontaireDeFlux' ? 'oui' : undefined);
   const jours = () => get().travelPlan?.log?.length ?? 0;
@@ -90,7 +94,7 @@ describe('Rencontre d’Étape dont l’applier ouvre un nœud sous la journée 
   /** Les rangées du nœud telles qu'elles se valident, jets compris. */
   let rangeesDuNoeud: readonly BatchParticipant[] = [];
   /** Le nœud au slot, le jour en pile derrière sa Rencontre, devant `reste` : la seule fin d'Étape le jour de l'arrivée,
-   *  rien un jour sans arrivée, où l'Étape tient (EDOC 048 l.9, EDOC 052 l.43) ; joué jusqu'à sa clôture, le jour se dénoue. */
+   *  rien un jour sans arrivée, où l'Étape tient (EDOC 048 l.9, EDOC 052 l.41) ; joué jusqu'à sa clôture, le jour se dénoue. */
   const jouerLeNoeud = (cas: string, etape: string, reste: readonly string[]) => {
     expect(get().pendingCascade?.participants[get().pendingCascade!.cursor]?.kind, `le nœud tient le slot (${cas}, ${etat()})`).toBe(etape);
     const jour = get().suspendedCascades.map((c) => [c.purpose, c.participants.slice(c.cursor).map((st) => st.kind)]);
@@ -370,7 +374,7 @@ describe('Rencontre « Très mauvais temps » : +40 au prochain jet de Météo (
     expect(meteos.map((m) => m.reste), 'le modificateur est servi une fois : effacé par la Météo qui le lit').toEqual([undefined, undefined, undefined]);
   });
 
-  it('le modificateur s’ajoute au décalage de la région de la route : −20 puis +20, borné à la table (EDOC 052 l.17-21, EDOC 054 l.51)', () => {
+  it('le modificateur s’ajoute au décalage de la région de la route : −20 puis +20, borné à la table (EDOC 052 l.17, EDOC 054 l.51)', () => {
     partir(200, {
       ...map({ km: 200, perilDie: 0, region: { id: regionDeTest('sud') } }),
       regions: [{ id: regionDeTest('sud'), label: 'Sud', decalageMeteo: -20, provenanceDuDecalage: { maison: 'fixture' } }],
@@ -464,7 +468,6 @@ describe('Rencontre « Temps libre » : une Activité de voyage supplémentaire 
     return catalogueDeTest({
       ...bibliothequeDe(fond), regles: fond.composition.regles,
       'books.json': [...fond['books.json'], { id: source.book, type: 'books', label: 'Le livre du temps libre', abbr: 'TEST', langue: 'VF', folder: null }],
-      'maladies.json': [...fond['maladies.json'], MALADIE_DE_TEST],
       'weather.json': {
         ...fond['weather.json'],
         saisons: saisonsDuCalendrierDeFixture([
@@ -592,7 +595,7 @@ describe('Rencontre « Temps libre » : une Activité de voyage supplémentaire 
       expect(bande.rangees, 'Bert pratique sa Compétence').toEqual([['b', 'pratiquer-competence:pistage']]);
     });
 
-    for (const [choix, attendues] of [['renoncer', ['a', 'b']], ['plein-air', []]] as const) it(`Activité supplémentaire « ${choix} » sous la Pluie : les Expositions de fin d’Étape le lisent ; EDOC 052 l.43, EDOC 053 l.15`, () => {
+    for (const [choix, attendues] of [['renoncer', ['a', 'b']], ['plein-air', []]] as const) it(`Activité supplémentaire « ${choix} » sous la Pluie : les Expositions de fin d’Étape le lisent ; EDOC 052 l.41, EDOC 053 l.15`, () => {
       reglerLaPartie('voyage-attraper-froid', true);
       onTestFinished(() => retablirLaPartie('voyage-attraper-froid'));
       partir([

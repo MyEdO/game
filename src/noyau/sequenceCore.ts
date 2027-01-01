@@ -59,6 +59,7 @@ import type {
 } from '../engine/sequenceVocab';
 import { actorIn } from './monde/combatants';
 import { acteurOuPnjDeScene } from './monde/sceneNpc';
+import { adversaireDeLaPartie } from './soldeDuJet';
 import { garderLesFichesDesPnj } from './combatPlacement';
 
 import { tablesPosees, type FragmentDeTables, type PartDeTable } from './tablesPosees';
@@ -134,6 +135,13 @@ export function sequencePotRow(params: SequenceParams, total: number): SequenceP
   return rows?.length ? findTableEntry([...rows], total) : undefined;
 }
 
+/** Ce qui se garde des dés `faces` : `n` d'entre eux, une entrée par total, du plus petit au plus grand. NADJ 55 l.9 */
+export function gardesDuTour(faces: readonly number[], n: number): { des: number[]; total: number }[] {
+  const mains = (reste: readonly number[], k: number): number[][] => (k === 0 ? [[]] : reste.flatMap((f, i) => mains(reste.slice(i + 1), k - 1).map((m) => [f, ...m])));
+  const parTotal = new Map(mains(faces, n).map((des) => [des.reduce((a, b) => a + b, 0), des] as const));
+  return [...parTotal].map(([total, des]) => ({ des, total })).sort((a, b) => a.total - b.total);
+}
+
 /** CONSÉQUENCES d'un tour : la plage trouvée, puis son effet DÉCLARÉ, appelé avec le PARAMÈTRE de
  *  cette plage (`mises`, défaut 1) — l'appelant ne le lit pas, la donnée le porte. Plage ou effet
  *  inconnus : aucune conséquence (jamais un repli qui invente une sortie ou un gain). */
@@ -186,12 +194,12 @@ export function sequenceThrowGain(rules: SequenceVolleyRules, turn: SequenceThro
 /** BORNE en manches d'une volée : ses passages (déclarés par la règle, ou l'unité de borne quand la
  *  règle n'en fixe aucun) × lanceurs × lancers — une manche de cette famille n'est QU'UN lancer. La
  *  ligne CHOISIE par le lanceur en coûte une seconde (la décision précède le jet, et personne ne
- *  lance avant d'avoir dit ce qu'il vise). 0 si la séquence ne déclare aucun passage : la borne du
+ *  lance avant d'avoir dit ce qu'il vise), et le choix de la formule (`auxPoints`) une de plus. 0 si la séquence ne déclare aucun passage : la borne du
  *  socle s'applique alors. */
 export function sequenceVolleyRounds(rules: SequenceVolleyRules, lanceurs: number): number {
-  const passages = rules.manches ?? rules.manchesBorne ?? 0;
+  const passages = Math.max(rules.auxPoints?.manches ?? 0, rules.manches ?? rules.manchesBorne ?? 0);
   const parLancer = rules.pick === 'choix' ? 2 : 1;
-  return passages > 0 ? passages * Math.max(1, lanceurs) * Math.max(1, rules.throws) * parLancer : 0;
+  return passages > 0 ? passages * Math.max(1, lanceurs) * Math.max(1, rules.throws) * parLancer + (rules.auxPoints ? 1 : 0) : 0;
 }
 
 /* ── FAMILLE (1) : ACCUMULATEUR PAR CAMP ─────────────────────────────────────────────────────────*/
@@ -302,13 +310,15 @@ export function sequenceRoundOps<P>(
     const autres = (targets.tous ?? []).filter((id) => !targets.vainqueurs?.includes(id) && !targets.perdants?.includes(id)).flatMap((id) => porteur(id) ?? []);
     lines.push(...perdreLElanDeLaManche(get, pertes, autres, seq.parametres.source));
   }
-  // L'attrition frappe aussi le PNJ de scène (`acteurOuPnjDeScene`), dont la fiche se garde ; l'Avantage d'un camp sans
+  // L'attrition frappe aussi le PNJ de scène (`acteurOuPnjDeScene`), dont la fiche se garde, et l'adversaire que porte la
+  // partie (`adversaireDeLaPartie`) ; l'Avantage d'un camp sans
   // fiche reste à la charge utile du domaine (`TavernPayload.advantage`). #2333
   const user = (id: string, ops: readonly GameOp[], echoit: (c: Combatant) => boolean): void => {
-    const c = acteurOuPnjDeScene(get(), id, null);
+    const deLaPartie = adversaireDeLaPartie(get(), id);
+    const c = deLaPartie ?? acteurOuPnjDeScene(get(), id, null);
     if (!c || !echoit(c)) return;
     lines.push(...jouerDesOps(get, set, c, ops, { idNeuf: get().forgerUnId, caster: c, auteurId: c.id, source: seq.parametres.source }));
-    if (!actorIn(get(), id)) garderLesFichesDesPnj(get, set, [c]);
+    if (!deLaPartie && !actorIn(get(), id)) garderLesFichesDesPnj(get, set, [c]);
   };
   for (const id of decl.echec ? targets.enEchec ?? [] : []) user(id, decl.echec!.ops, () => true);
   for (const id of decl.attrition?.length && !conclut ? targets.tous ?? [] : []) {
@@ -471,8 +481,10 @@ export function closeSequenceRound(get: Get, set: Set, mancheClose: MancheClose)
     ? sequenceRoundOps(get, set, apres, apres.manche, verdict.porteurs, verdict.suite === 'fin' || borne)
     : [];
   for (const l of [...(verdict.log ?? []), ...effets]) get().ecrireAuJournal(l);
-  // Fin de la séquence : son issue, sinon l'abandon demandé (`SequenceState.abandon`), sinon la borne.
-  const outcome = verdict.suite === 'fin' ? verdict.issue : seq.abandon ?? def.chute?.(get, apres) ?? (borne ? SEQUENCE_BORNE : undefined);
+  const deLEffet = verdict.suite === 'poursuivre' ? def.issueDesEffets?.(get, apres) : undefined;
+  for (const l of deLEffet?.log ?? []) get().ecrireAuJournal(l);
+  // Fin de la séquence : son issue, celle de ses effets, sinon l'abandon demandé (`SequenceState.abandon`), sinon la borne.
+  const outcome = verdict.suite === 'fin' ? verdict.issue : deLEffet ? deLEffet.issue : seq.abandon ?? (borne ? SEQUENCE_BORNE : undefined);
   if (outcome === undefined) {
     set({ sequence: apres as EtatDeSequence });
     openSequenceRound(get, set);
@@ -599,12 +611,14 @@ export const TABLES = {
       gain: t.rows[(t.rowIndex ?? -1) + 1]?.points ?? t.row?.points ?? 0,
     }),
     /** Les CHIFFRES du dé : sur une réussite, le lanceur tranche entre unités, dizaines et leurs dizaines ;
-     *  sur un échec, le chiffre des unités (`NADJ 62 l.7`). */
+     *  sur un échec, le chiffre des unités (`NADJ 62 l.7`) ; les unités varient de l'écart permis, de 1 à 10 (`NADJ 62 l.9`). */
     'chiffres-du-de': (t) => {
-      const unites = t.roll % 10;
+      const lues = t.roll % 10;
+      const ecart = t.ecartDesUnites;
+      const unites = [lues, ...(ecart ? [lues - ecart, lues + ecart].map((n) => Math.min(10, Math.max(1, n))) : [])];
       const dizaines = Math.floor(t.roll / 10) % 10;
-      if (!t.success) return { gain: unites };
-      return { choix: [...new Set([unites, dizaines, unites * 10, dizaines * 10])].sort((a, b) => a - b) };
+      const gains = [...new Set(t.success ? [...unites, dizaines].flatMap((n) => [n, n * 10]) : unites)].sort((a, b) => a - b);
+      return t.success || ecart ? { choix: gains } : { gain: lues };
     },
     /** Un gain que le lanceur fixe LIBREMENT dans la plage déclarée (`NADJ 62 l.7`) — la PLAGE est
      *  rendue telle quelle (`libre`), jamais énumérée : c'est une SAISIE, pas une liste de valeurs. */

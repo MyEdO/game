@@ -275,7 +275,7 @@ describe('Le breuvage skaven (LRCC 21 l.308-321)', () => {
     const { H } = combatReduit(banc, testScene(), [{ ...heroDuDuel(), items: [{ ...garanti(itemFromTrappingById('breuvage-skaven', idsDeTest, undefined, undefined, cat), 'breuvage-skaven', 'Breuvage'), uid: 'breuvage' }] }], 1);
     lesDesA(5, jet, () => { expect(g().utiliserLObjet('breuvage')).not.toBe(false); draineEtapes(g); });
     const lui = reluDans(g, H[0]), psy = (id: string) => !!lui.psychTraits?.some(({ type }) => type === id);
-    return { empoisonne: stacks(lui, 'empoisonne', cat), haine: psy('haine'), frenesie: hasTrait(lui.traits, 'frenesie', cat), enrage: !!lui.activeEffects?.some((e) => e.effectId === 'enrage') };
+    return { empoisonne: stacks(lui, 'empoisonne', cat), haine: psy('haine'), frenesie: hasTrait(lui, 'frenesie', cat), enrage: !!lui.activeEffects?.some((e) => e.effectId === 'enrage') };
   };
 
   it.each([

@@ -7,16 +7,17 @@ import { garanti } from '../lib/garanti';
 import { SIZE_ORDER, type SizeCategory } from './size';
 import { isDoorEdgeStructure } from './structures';
 import { traitCapability } from './traits/dispatch';
+import type { PorteurDeTraitsDesignes } from './suspension';
 
 /** La Taille de la plus petite des `structures` d'une enceinte qui soit une porte et cède à qui n'a pas d'Arme de Siège ; `undefined` : aucune. ADE II 29 l.191 */
 export const tailleDeLaPorte = (structures: readonly string[], cat: Catalogue): SizeCategory | undefined => structures
-  .flatMap((id) => entreeDe('structures', id, cat) ?? []).filter((x) => isDoorEdgeStructure(x) && !traitCapability(x.traits, 'structImpenetrable', cat))
+  .flatMap((id) => entreeDe('structures', id, cat) ?? []).filter((x) => isDoorEdgeStructure(x) && !traitCapability(x, 'structImpenetrable', cat))
   .map((x) => x.size).sort((a, b) => SIZE_ORDER[a] - SIZE_ORDER[b])[0];
 
 /** Des murs n'arrêtent pas l'assaillant de Taille `size` aux Traits `traits` : il vole, les gravit, passe dessous ou au travers, ou il a la Taille de leur porte `porte` (`tailleDeLaPorte`), qu'il enfonce à mains nues.
  *  AA 77 l.7 ; LDB 85 l.160-162 ; valeur maison */
-export const passeLesMurs = ({ traits, size }: { readonly traits?: Parameters<typeof traitCapability>[0]; readonly size: SizeCategory }, porte: SizeCategory | undefined, cat: Catalogue): boolean =>
-  (['fly', 'autoClimb', 'franchitLesMurs'] as const).some((cap) => traitCapability(traits, cap, cat)) || (porte !== undefined && SIZE_ORDER[size] >= SIZE_ORDER[porte]);
+export const passeLesMurs = ({ size, ...porteur }: PorteurDeTraitsDesignes & { readonly size: SizeCategory }, porte: SizeCategory | undefined, cat: Catalogue): boolean =>
+  (['fly', 'autoClimb', 'franchitLesMurs'] as const).some((cap) => traitCapability(porteur, cap, cat)) || (porte !== undefined && SIZE_ORDER[size] >= SIZE_ORDER[porte]);
 
 /** Les conditions de reddition, de la plus douce à la plus dure. EERC 102 l.45 */
 export const CONDITIONS_DE_REDDITION = ['libreSortie', 'prisonniers', 'pillage'] as const;

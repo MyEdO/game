@@ -85,8 +85,9 @@ export const TABLES = {
       const { scene } = get();
       const { de, vers, echange } = p.outcome?.meta ?? {};
       if (!done || !scene) return;
-      set({ scene: { ...scene, magie: { ...scene.magie, refraction: { de: { id: String(de) }, vers: { id: String(vers) }, ...(echange ? { echange: true } : {}) } as Refraction } } });
-      return { applique: [entreeDeJalon({ flux: 'prisme', moment: 'pose', de: { id: String(de) }, vers: { id: String(vers) } })] };
+      const refracte = { id: garanti(de, p.outcome?.kind, 'Vent réfracté') }, devenu = { id: garanti(vers, p.outcome?.kind, 'Vent de la réfraction') };
+      set({ scene: { ...scene, magie: { ...scene.magie, refraction: { de: refracte, vers: devenu, ...(echange ? { echange: true } : {}) } as Refraction } } });
+      return { applique: [entreeDeJalon({ flux: 'prisme', moment: 'pose', de: { ...refracte }, vers: { ...devenu } })] };
     },
   } satisfies PartDeTable<'issuesDeTestEtendu', typeof ISSUES_DE_TEST_ETENDU>,
 } satisfies FragmentDeTables;

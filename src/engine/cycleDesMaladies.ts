@@ -302,7 +302,7 @@ export function vivreLesMaladies(
 
 /** Le cycle du jour à `minuit`, une fois, de chaque maladie de `p` déclarée à cette minute : ses Tests quotidiens, sa mue, puis le
  *  soin du jour si `p` est `soigne`. Ce qu'il fait contracter naît à `minuit`. Mute `p`, rend le journal. LDB 20 l.139, l.206 ;
- *  EDOC 052 l.75 ; LDB 09 l.265 ; CRB 039 l.201 */
+ *  EDOC 052 l.73 ; LDB 09 l.265 ; CRB 039 l.201 */
 export function journeeDesMaladies(
   p: PorteurDeMaladies, minuit: number, soigne: boolean, ouvrir: OuvreurDeTemps, fiche: CycleDeFiche | undefined, cat: Catalogue,
 ): EntreeDuJournal[] {
@@ -315,7 +315,7 @@ export function journeeDesMaladies(
 }
 
 /** Le temps de `depuis` à `jusqua` vécu par les maladies d'un porteur sans fiche, le cycle de chaque minuit atteint compris,
- *  `auMinuit` joué avant lui. Mute `p`, rend le journal. LDB 20 l.10-14 ; EDOC 052 l.75 ; MDG 75 l.7, l.31 */
+ *  `auMinuit` joué avant lui. Mute `p`, rend le journal. LDB 20 l.10-14 ; EDOC 052 l.73 ; MDG 75 l.7, l.31 */
 export function avancerLesMaladies(
   p: PorteurDeMaladies, depuis: number, jusqua: number, ouvrir: OuvreurDeTemps, cat: Catalogue, auMinuit?: () => void,
 ): EntreeDuJournal[] {
@@ -335,7 +335,7 @@ export function avancerLesMaladies(
 
 /** Le temps `sur` de la maladie `maladieId` de `p`, tombé à `total` à la porte : compté, puis, si aucun autre n'est dû, la
  *  maladie vit ce qui l'attendait (`rejouerLAttente`), sinon le suivant s'ouvre. Rien si `p` ne la porte plus ou ne doit plus ce
- *  temps. Mute `p`, rend le journal. LDB 20 l.10-14, l.194 ; EDOC 052 l.45 */
+ *  temps. Mute `p`, rend le journal. LDB 20 l.10-14, l.194 ; EDOC 052 l.43 */
 export function poserLeTemps(
   p: PorteurDeMaladies, maladieId: string, sur: TempsDu['sur'], total: number, ouvrir: OuvreurDeTemps, fiche: CycleDeFiche | undefined, cat: Catalogue,
 ): EntreeDuJournal[] {
@@ -449,11 +449,11 @@ function vieDesMaladies(p: PorteurDeMaladies, fiche: CycleDeFiche | undefined, c
     minuitDuCycle = minuit;
     dz.activeDaysElapsed = (dz.activeDaysElapsed ?? 0) + 1; // MSRC 55 l.27, l.76
     fiche?.journeeActive(dz, minuit, contractOnce, log, du);
-    // EDOC 052 l.75
+    // EDOC 052 l.73
     const mut = dz.phase === 'active' ? entreeDe('maladies', dz.id, cat)?.mutation : undefined;
     if (mut && dz.activeDaysElapsed > mut.afterDays) {
       const cause = contractionSansObjet(p, mut.into, cat, true)?.cause;
-      log.push(entreeDeMaladie(p, dz.id, cause && cause !== 'porteur' ? { issue: 'guerie', valeur: -1 } : { issue: 'muee', valeur: 1, vers: mut.into })); // EDOC 052 l.75 ; LDB 20 l.123
+      log.push(entreeDeMaladie(p, dz.id, cause && cause !== 'porteur' ? { issue: 'guerie', valeur: -1 } : { issue: 'muee', valeur: 1, vers: mut.into })); // EDOC 052 l.73 ; LDB 20 l.123
       contractOnce(mut.into, { incubation: 'instant' });
       return false;
     }
@@ -581,7 +581,7 @@ export function cycleDeFiche(
           meta: { diseaseName: dz.id, symptom: de.inst.symptom, be: bonusDEndurance(), localisation: dz.localisation },
         });
       }
-      // EDOC 052 l.57-61 ; #674
+      // EDOC 052 l.55-59 ; #674
       const daily = dz.phase === 'active' ? structuredClone(entreeDe('maladies', dz.id, cat)?.dailyTest) : undefined; // #2097
       if (daily && !symptomSuppressed(c, daily.symptom)) {
         const difficulty = daily.test.test.difficulty;

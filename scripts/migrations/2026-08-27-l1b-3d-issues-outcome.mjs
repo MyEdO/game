@@ -6,8 +6,8 @@
  * (`bravoure|ami|staggering|belligerent|blackout`, dont la MÉCANIQUE est le champ VOISIN `ops`) et
  * `sea-navigation.orientation.changementDeCap` (`aucun|retard|quart-de-tour|demi-tour`). La graphie
  * `outcome` est celle du dépôt pour ce concept : le voisin immédiat
- * `sea-navigation.orientation.reperes` la porte déjà (`src/data/schemas/defs/sea-navigation.ts`),
- * comme `travelTableEntry.mount.outcome` (`grammaire/mecanique.ts`) et `cargo`/`seaNavigation`.
+ * `sea-navigation.orientation.reperes` la porte déjà (`src/data/schemas/defs/mer/sea-navigation.ts`),
+ * comme `travelTableEntry.mount.outcome` (`src/data/schemas/grammaire/`) et `cargo`/`seaNavigation`.
  * Sous le nom `effect`, le détecteur de structures les classait en PROSE (rôle `prose` → `desc`).
  *
  * ENTRÉES :

@@ -22,6 +22,7 @@ import { violationsDuLecteur } from '../../scripts/source/porteDuSource.mjs';
 import { livresForges } from '../../scripts/raw/lib/livreForge.testkit.mjs';
 // @ts-expect-error - registre ESM JS (pas de types) — même convention que `vitest.config.ts`
 import { livreExtraitDe } from '../../scripts/source/registre-livres.mjs';
+import { enTexte } from '../lib/enTexte';
 
 const DIR = __dirname;
 /** Les datasets `.json` de `src/data`, en ordre total — UN listage pour les deux sites qui le lisent. */
@@ -167,7 +168,7 @@ function selfRepublications(data: unknown): string[] {
     if (Array.isArray(rec.alsoIn) && src && typeof src.book === 'string' && typeof src.page === 'number') {
       rec.alsoIn.forEach((raw, i) => {
         const s = raw as { book?: unknown; page?: unknown };
-        if (s?.book === src.book && s?.page === src.page) out.push(`${String(rec.id ?? rec.label ?? '?')}.alsoIn[${i}] = source (${src.book} p.${src.page})`);
+        if (s?.book === src.book && s?.page === src.page) out.push(`${enTexte(rec.id ?? rec.label ?? '?')}.alsoIn[${i}] = source (${enTexte(src.book)} p.${enTexte(src.page)})`);
       });
     }
     for (const v of Object.values(rec)) walk(v);

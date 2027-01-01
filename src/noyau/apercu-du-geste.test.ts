@@ -21,7 +21,7 @@ import type { JeuDuNoyau } from './machinerieDuNoyau';
 import { ligneDe } from '../engine/modLine.testkit';
 import { refDeRegle } from '../engine/reglesChiffrees';
 import { engage } from '../engine/engagement';
-import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 
 /** Ce que l'affichage dira de cette Difficulté (`noyau/difficultyText`, celle de la modale). */
 const dit = (p: Parameters<typeof difficultyOf>[0]): string | null => {
@@ -30,7 +30,7 @@ const dit = (p: Parameters<typeof difficultyOf>[0]): string | null => {
 };
 
 const guerrier = (over: Partial<Combatant> = {}): Combatant =>
-  (blessuresSurLeProfil({
+  combattantDeTest({
     id: 'A',
     label: 'Guerrier',
     camp: 'groupe',
@@ -38,7 +38,7 @@ const guerrier = (over: Partial<Combatant> = {}): Combatant =>
     wounds: blessuresDeBase(12),
     advantage: elanFixe(0),
     conditions: [],
-    weapons: [{ label: 'Épée', name: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] }],
+    weapons: [{ label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] }],
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
     items: [],
     skills: [],
@@ -48,7 +48,7 @@ const guerrier = (over: Partial<Combatant> = {}): Combatant =>
     size: 'moyenne',
     pos: { x: 0, y: 0 },
     ...over,
-  })) as unknown as Combatant;
+  });
 
 function scene(w = 8, h = 8): Scene {
   return {

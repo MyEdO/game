@@ -1,7 +1,7 @@
 /**
  * LA NOYADE HORS COMBAT : un héros qu'une étreinte (un État que l'op `noyade` nomme) tient sous l'eau lutte Round après Round, chacun un
  * Test opposé contre elle ; inconscient, un compagnon plonge à sa place ; libre, il reprend son souffle.
- * LDB 16 l.66 ; LDB 18 l.342-344 ; SYL 09 l.145
+ * LDB 16 l.66 ; LDB 18 l.342-344 ; SYL 09 l.143
  */
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { causeDeLaMortLente, hasCondition, inDeathCondition } from '../engine/conditions';
@@ -34,7 +34,7 @@ export const GENRES_D_ETAPE = ['lutteContreLaNoyade'] as const;
 const sourceDe = (etat: string): EffectSource => ({ kind: 'etat', id: etat });
 const FORCE = { characteristic: 'force' } as const;
 
-/** Qui se débat contre ce qui tient `noye` : lui, sinon le plus fort de ses compagnons en état de plonger. SYL 09 l.145 */
+/** Qui se débat contre ce qui tient `noye` : lui, sinon le plus fort de ses compagnons en état de plonger. SYL 09 l.143 */
 function lutteur(get: Get, noye: Combatant, cat: Catalogue): Combatant | undefined {
   const apte = (c: Combatant) => !isOutOfAction(c, cat) && peutTenter(c, FORCE, cat);
   if (apte(noye)) return noye;
@@ -66,7 +66,7 @@ function finirLeRound(noye: Combatant, etat: string, applique: Applique, cat: Ca
   }
 }
 
-/** Les héros `heros`, que l'État `etat` tient sous l'eau, suffoquent et se débattent. LDB 18 l.344 ; SYL 09 l.145 */
+/** Les héros `heros`, que l'État `etat` tient sous l'eau, suffoquent et se débattent. LDB 18 l.344 ; SYL 09 l.143 */
 export function seNoyer(get: Get, set: Set, heros: readonly string[], etat: string): Applique {
   const { catalogue, forgerUnId } = get();
   const applique: Applique = [];
@@ -84,7 +84,7 @@ export const TABLES = {
   appliers: {
     lutteContreLaNoyade: (get, set, step) => {
       const { result } = step;
-      const etat = String(step.meta?.etat);
+      const etat = garanti(step.meta?.etat, step.id, 'État de l’étape');
       const noye = porteurParId(get(), garanti(step.meta?.choiceTargetId, step.id, 'noyé'));
       if (!estJete(result) || !noye) return;
       const applique = issueDeLaRecuperation(get, set, noye, { ...step, result });

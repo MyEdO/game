@@ -8,7 +8,7 @@ import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue
 /**
  * « Taverne — un PNJ à profil standard » (#1882) : un habitué de la salle, typé par le profil standard de
  * son espèce (`species.json › profilStandard`, `LDB 77 l.7`), PROPOSE une partie (`SceneEntity.tavernGame`,
- * `NADJ 14 l.84`). Son dialogue ouvre la table (`openTavernGames`, `noyau/effets/`) sur SON offre :
+ * `NADJ 14 l.82`). Son dialogue ouvre la table (`openTavernGames`, `noyau/effets/`) sur SON offre :
  * l'opposant joue sa fiche (`sceneNpc`, `noyau/tavernFlow.ts`).
  */
 const ESPECE = 'humains-reiklander';

@@ -1,4 +1,4 @@
-/** La page de l'éditeur de campagne : le choix d'un projet manuscrit du dépôt que sert le poste, puis ses scènes et sa
+/** La page de l'éditeur de campagne : le choix d'un projet du dépôt que sert le poste, puis ses scènes et sa
  *  carte, qui s'y écrivent (`npm run editeur:ouvrir`). MyEdO/game#5004 */
 import { editionDuDepot, enregistrerAuDepot, type DepotDesProjets } from '../../../src/hote/editeur/auDepot';
 import { refusDEnregistrer } from '../../../src/hote/editeur/projet';

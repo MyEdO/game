@@ -310,7 +310,7 @@ function difficulteDuMarchandage(s: EtatDeLEtal, mode: ModeDeMarche | undefined)
 
 /** Le jet de l'opposant, puis l'étape de Marchandage (`etapeDeMarchandage`) des négociateurs, soutenus par le groupe, ou entre eux ailleurs que chez lui, porte
  *  UNIQUE des deux contreparties (marchand, billet). La fiche du marchand ou du vendeur lui vaut ses Psychologies envers celui qui marchande
- *  (`OpposedFreeze.selonLeJeteur`). LDB 59 l.43 ; LDB 12 l.187-200 ; EDO 09 l.67 ; LDB 21 l.19, l.39 */
+ *  (`OpposedFreeze.selonLeJeteur`). LDB 59 l.43 ; LDB 12 l.187-200 ; EDO 09 l.65 ; LDB 21 l.19, l.39 */
 function genererLeMarchandage(s: EtatDeLEtal, { contrepartie, opposant, negociateurs }: ContextesDeLot['marchandage'], tirer: TirerAuLot): RenduDuLot {
   const cat = s.catalogue;
   const { titre, ...c } = contrepartie;
@@ -378,7 +378,7 @@ export function prixDuMarchandage(s: Jeu, step: CascadeStep, cat: Catalogue = ca
 }
 
 /** L'application du Marchandage jeté `step` : son issue figée sur sa contrepartie, les prix de la visite du marchand et
- *  sa méfiance, ou le billet de sa compagnie (`Compagnie.marchandagesDeBillet`, EDO 09 l.67), et ce que `prixDuMarchandage` écrit. « Refuser le
+ *  sa méfiance, ou le billet de sa compagnie (`Compagnie.marchandagesDeBillet`, EDO 09 l.65), et ce que `prixDuMarchandage` écrit. « Refuser le
  *  marché » (`step.chosen`) consomme le Marchandage : le billet garde son prix sans rabais, l'échoppe refuse le marché
  *  de ce côté (`refuserLeMarche`). LDB 59 l.43 ; CRB 028 l.182 */
 function acquitterLeMarchandage(get: Get, set: Set, step: CascadeStep): Applique {
@@ -386,8 +386,8 @@ function acquitterLeMarchandage(get: Get, set: Set, step: CascadeStep): Applique
   const meta = step.meta ?? {};
   const refuse = step.chosen === 'refuser';
   if (meta.routeId !== undefined) {
-    const cle = cleDeBillet(String(meta.routeId), String(meta.vehicule), String(meta.depuis));
-    set((s) => ({ compagnies: avecLaCompagnie(s.compagnies, String(meta.compagnie), (c) => ({ ...c, marchandagesDeBillet: { ...c.marchandagesDeBillet, [cle]: refuse ? issueDuMarchandage(null, false) : issue } })) }));
+    const cle = cleDeBillet(meta.routeId, garanti(meta.vehicule, step.id, 'véhicule du billet'), String(garanti(meta.depuis, step.id, 'départ du billet')));
+    set((s) => ({ compagnies: avecLaCompagnie(s.compagnies, garanti(meta.compagnie, step.id, 'compagnie du billet'), (c) => ({ ...c, marchandagesDeBillet: { ...c.marchandagesDeBillet, [cle]: refuse ? issueDuMarchandage(null, false) : issue } })) }));
     return refuse ? [] : applique;
   }
   const mode: ModeDeMarche = meta.mode === 'vente' ? 'vente' : 'achat';
@@ -727,23 +727,23 @@ export const TABLES = {
     [MERCHANT_RAGOT_KIND]: entrepris((get, set, step, actor) => {
       if (!step.result) return {};
       const meta = step.meta ?? {};
-      const entityId = String(meta.entityId ?? '');
+      const entityId = meta.entityId ?? '';
       const m = get().merchant;
       if (!m || m.entityId !== entityId) return {}; // visite fermée entre-temps
       const gossipDay = step.result.success;
-      finalizeSearchAvailability(get, set, entityId, Number(meta.restockPeriod ?? MINUTES_PER_DAY), gossipDay);
+      finalizeSearchAvailability(get, set, entityId, meta.restockPeriod ?? MINUTES_PER_DAY, gossipDay);
       if (!gossipDay) return {};
       const qui = garanti(actor, step.id, 'jeteur du Ragot réussi');
       return { applique: [entreeDeCompte({ flux: 'marche', quoi: 'disponibilite', par: { id: qui.id, nom: nomDe(qui) }, pct: availabilitySearchBonus({ gossipDay }) })] };
     }),
     [MERCHANT_BARGAIN_KIND]: entrepris((get, set, step) => (estJete(step.result) ? { applique: acquitterLeMarchandage(get, set, step) } : {})),
     [MERCHANT_APPRAISE_KIND]: entrepris((get, set, step) => {
-      const evaluee = cibleAEvaluer(get(), String(step.meta?.aEvaluer), get().catalogue);
+      const evaluee = cibleAEvaluer(get(), garanti(step.meta?.aEvaluer, step.id, 'objet à évaluer'), get().catalogue);
       return estJete(step.result) && evaluee ? { applique: acquitterLEvaluation(get, set, { ...step, result: step.result }, evaluee) } : {};
     }),
     [MERCHANT_INSPECTION_KIND]: entrepris((get, set, step) => {
       const { merchant } = get();
-      const porte = objetDUnMembre(get(), String(step.meta?.aEvaluer));
+      const porte = objetDUnMembre(get(), garanti(step.meta?.aEvaluer, step.id, 'objet à évaluer'));
       if (!merchant || !porte || !estJete(step.result)) return {};
       const { success } = step.result;
       set((s) => ecrireActeur(s, porte.heros.id, (h) => ({ ...h, items: h.items?.map((i) => (i.uid === porte.item.uid && i.prixFeint

@@ -488,7 +488,7 @@ test('le train pousse sous bail capturé et ne le renouvelle que sur son propre 
 test('preflight accepte HEAD détaché uniquement avec identité de publication validée', () => {
   const etape = ETAPES.find((e) => e.nom === 'preflight')
   const ctx = {
-    racine: '/nulle-part', branche: 'chantier/2626', filtresDePush: ['chantier/**'],
+    racine: RACINE, branche: 'chantier/2626', filtresDePush: ['chantier/**'],
     journaliser: () => {}, generators: [],
     questions: { rebaseEntame: () => null, brancheDe: () => null, cheminsSales: () => [], origineDe: () => 'étranger' },
   }

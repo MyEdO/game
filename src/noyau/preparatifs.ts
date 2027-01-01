@@ -2,7 +2,7 @@
  * LES PRÉPARATIFS D'UN TRAJET (MyEdO/game#5602) : ce que la route demande à ses voyageurs, déduit des règles qui lisent
  * leur sac, les vivres de ses jours, le temps de sa saison, le Test au départ de son profil de voyage, ses Activités
  * réservées à qui tient un objet. Une route, un temps, une Activité ou un objet neuf y entre par sa donnée.
- * LDB 18 l.324-336 ; EDOC 050 l.9, EDOC 052 l.9-43, EDOC 053 l.5, l.37 ; CRB 100 l.46 ; Lustria 83 l.17
+ * LDB 18 l.324-336 ; EDOC 050 l.9, EDOC 052 l.9-41, EDOC 053 l.5, l.37 ; CRB 100 l.46 ; Lustria 83 l.17
  */
 import { degreDuCiel } from '../engine/ciel';
 import { refusCandidatActivite } from '../engine/equipageDEtape';
@@ -40,7 +40,7 @@ export interface Troncon { route: MapRoute; jours: number; etapes?: number; cont
  *  trajet, l'objet qui aide à s'orienter, celui qu'une Activité de la route exige. */
 export type SorteDePreparatif = 'vivres' | 'pansement' | 'vetement' | 'abri' | 'couchage' | 'carte' | 'orientation' | 'activite';
 
-/** Les sortes sans lesquelles la route blesse : la faim et le temps. LDB 18 l.324-336 ; EDOC 052 l.9-43 */
+/** Les sortes sans lesquelles la route blesse : la faim et le temps. LDB 18 l.324-336 ; EDOC 052 l.9-41 */
 export const SORTES_NECESSAIRES: readonly SorteDePreparatif[] = ['vivres', 'vetement', 'abri', 'couchage'];
 
 /** Ce qu'un préparatif apporte au Test au départ : un modificateur, un DR, la Difficulté qu'il lui donne ou les crans dont
@@ -134,7 +134,7 @@ function pansements(voyageurs: readonly Combatant[], jours: number, cat: Catalog
 
 /** Ce que demande le temps que les `saisons` traversées peuvent lever : le vêtement et l'abri qu'une température
  *  compte (`equipement`), et sous `nuits`, des nuits en route, l'abri du camp et le couchage d'une température froide.
- *  EDOC 052 l.9-43 ; LDB 09 l.552 ; CRB 100 l.46 */
+ *  EDOC 052 l.9-41 ; LDB 09 l.552 ; CRB 100 l.46 */
 function contreLeTemps(voyageurs: readonly Combatant[], saisons: readonly SaisonDeMeteo[], nuits: boolean, cat: Catalogue): Preparatif[] {
   const temperatures = saisons.flatMap(({ entries }) => entries).flatMap(({ temps }) => {
     if (!temps) return [];

@@ -380,22 +380,23 @@ describe('la création en cours, slot de la partie (#6048)', () => {
   for (const [espece, race, sexe, cas] of [
     ['humains-reiklander', 'humain', 'F', 'prénom et nom'],
     ['nains', 'nain', 'F', 'prénom, parent, suffixe et nom de clan'],
-    ['hauts-elfes', 'haut-elfe', 'M', 'prénom et épithète'],
+    ['hauts-elfes', 'haut-elfe', 'M', 'trois composantes de prénom et épithète'],
     ['gnomes', 'gnome', 'M', 'prénom et clan'],
     ['ogres', 'ogre', 'F', 'racine et terminaison'],
   ] as const) {
-    it(`sous « Dés fixés », le siège qui crée pose chaque dé du nom, ${race} : ${cas} ; le geste relance un nom neuf (LDB 06 l.305-329 ; NADJ 51 l.55-72 ; ADE II 08 l.224-281)`, () => {
+    it(`sous « Dés fixés », le siège qui crée pose chaque dé du nom, ${race} : ${cas} ; le geste relance un nom neuf (LDB 06 l.305-363 ; NADJ 51 l.55-72 ; ADE II 08 l.224-281)`, () => {
       setDesFixes(true);
       try {
         const { cat, brouillon, offerts, tirer } = aLIdentite(espece, sexe);
-        const { maleFirstNames: m, femaleFirstNames: f, lastNames, lastNameSuffixes, firstNamePrefixes, firstNameSuffixes, clanNames = [] } = entreeDe('races', race, cat)!;
+        const { maleFirstNames: m, femaleFirstNames: f, lastNames, lastNameSuffixes, firstNamePrefixes, firstNameMiddles, firstNameSuffixes, clanNames = [] } = entreeDe('races', race, cat)!;
         const prenoms = sexe === 'F' ? f : m;
         const parents = [...m, ...f].filter((p) => !p.includes(' '));
         const suffixes = lastNameSuffixes?.[sexe];
-        const reservoirs = firstNamePrefixes ? [firstNamePrefixes, firstNameSuffixes!] : suffixes ? [prenoms, parents, suffixes, clanNames] : [prenoms, lastNames];
+        const medianes = firstNameMiddles && [...firstNameMiddles, ...firstNameMiddles.map(() => '')];
+        const reservoirs = medianes ? [firstNamePrefixes!, medianes, firstNameSuffixes!, lastNames] : firstNamePrefixes ? [firstNamePrefixes, firstNameSuffixes!] : suffixes ? [prenoms, parents, suffixes, clanNames] : [prenoms, lastNames];
         const nomDe = (rangs: readonly number[]) => {
           const [a, b, c = '', clan] = rangs.map((r, i) => reservoirs[i]![r - 1]!);
-          return firstNamePrefixes ? `${a}${b}` : `${a} ${b}${c}${clan ? ` ${clan}` : ''}`;
+          return medianes ? `${a}${b}${c} ${clan}` : firstNamePrefixes ? `${a}${b}` : `${a} ${b}${c}${clan ? ` ${clan}` : ''}`;
         };
         for (const rangs of [reservoirs.map(({ length }) => length), reservoirs.map((_, i) => (i === 1 ? 5 : 2))]) {
           const labels = tirer(offerts('tirerUnNom')[0]!, 'jetDuNom', rangs.map((rang, i) => [`1d${reservoirs[i]!.length}`, rang]));

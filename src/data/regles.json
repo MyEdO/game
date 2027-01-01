@@ -656,7 +656,7 @@
       "page": 99,
       "note": "DPG 27 l.38"
     },
-    "maison": "Le livre l’écrit pour les pièces naines (DPG 27 l.38) : la règle vaut pour toute arme à tir indirect, qu’Aux Armes fait tirer par-dessus les murs sans chiffrer le tir (AA 78 l.35, l.37). Un observateur est un allié en état d’agir qui voit la cible, hors des servants ; il n’y dépense pas d’Action. Le terrain ne donne pas de Couvert à la cible hors de vue.",
+    "maison": "Le livre l’écrit pour les pièces naines (DPG 27 l.38) : la règle vaut pour toute arme à tir indirect, qu’Aux Armes fait tirer par-dessus les murs sans chiffrer le tir (AA 78 l.33, l.35). Un observateur est un allié en état d’agir qui voit la cible, hors des servants ; il n’y dépense pas d’Action. Le terrain ne donne pas de Couvert à la cible hors de vue.",
     "rangees": [
       {
         "id": "cible-hors-de-vue",
@@ -3194,7 +3194,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 33,
-      "note": "EDOC 052 l.31"
+      "note": "EDOC 052 l.29"
     },
     "rangees": [
       {
@@ -3262,7 +3262,7 @@
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
       "page": 33,
-      "note": "EDOC 052 l.35"
+      "note": "EDOC 052 l.33"
     },
     "rangees": [
       {
@@ -4704,7 +4704,7 @@
       "page": 85,
       "note": "ADE II 26-29 « La Bataille »"
     },
-    "maison": "Une rencontre du tour de campagne qu’aucun joueur ne tient, ou qu’un camp livre avec des hommes en nombre, se résume en un seul Round de bataille, sans Scène cinématique ni Rassemblement ; l’assaut d’une enceinte en compte cinq au plus. Chaque camp prend pour Puissance de départ celle de ses hommes debout, le camp de la rencontre qui la révèle en premier en allié, augmentée de ses machines de guerre ; derrière une enceinte que l’assaillant n’a pas de quoi forcer, chaque défenseur compte pour deux ; une issue déjà décidée se passe de dé. Chaque Test spectaculaire de Puissance est Intermédiaire (+0). La part de sa Puissance qu’un camp perd à un Round tue la même part de ses hommes debout, arrondie au plus proche, et au plus un par homme debout de l’autre camp : chaque troupe en nombre et les membres de sa réserve en perdent leur part, ceux-ci en commençant par le dernier, chacun par le Destin ; un personnage que tient un joueur n’en meurt pas. À égalité de Puissance, la rencontre reste sans issue. Au plateau, la rencontre ne compte pas plus de douze hommes par camp ; au-delà, elle se résume. Une milice, que le livre dit saisonnière (MSRC 40 l.269), ne prend les armes qu’en été et en hiver, hors des semailles et des moissons.",
+    "maison": "Une rencontre du tour de campagne qu’aucun joueur ne tient, ou qu’un camp livre avec des hommes en nombre, se résume en un seul Round de bataille, sans Scène cinématique ni Rassemblement ; l’assaut d’une enceinte en compte cinq au plus. Chaque camp prend pour Puissance de départ celle de ses hommes debout, le camp de la rencontre qui la révèle en premier en allié, augmentée de ses machines de guerre ; derrière une enceinte que l’assaillant n’a pas de quoi forcer, chaque défenseur compte pour deux ; une issue déjà décidée se passe de dé. Chaque Test spectaculaire de Puissance est Intermédiaire (+0). La part de sa Puissance qu’un camp perd à un Round tue la même part de ses hommes debout, arrondie au plus proche, et au plus un par homme debout de l’autre camp : chaque troupe en nombre et les membres de sa réserve en perdent leur part, ceux-ci en commençant par le dernier, chacun par le Destin ; un personnage que tient un joueur n’en meurt pas. À égalité de Puissance, la rencontre reste sans issue. Au plateau, la rencontre ne compte pas plus de douze hommes par camp ; au-delà, elle se résume. Une milice, que le livre dit saisonnière (MSRC 40 l.267), ne prend les armes qu’en été et en hiver, hors des semailles et des moissons.",
     "valeursDeLEscarmouche": {
       "poidsDUnDefenseur": 2,
       "hommesAuPlateau": 12,
@@ -9606,7 +9606,7 @@
     "source": {
       "book": "zoo-imperial",
       "page": 99,
-      "note": "ZI 46 l.62-64"
+      "note": "ZI 46 l.60-62"
     }
   },
   {
@@ -10573,7 +10573,7 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 71,
-      "note": "MSRC 40 l.21-25"
+      "note": "MSRC 40 l.19-23"
     }
   },
   {

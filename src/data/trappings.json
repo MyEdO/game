@@ -21562,7 +21562,7 @@
           "secOcc": 1,
           "b0": 7,
           "b1": 7,
-          "sum": "18e436724c54af61"
+          "sum": "8bddfd5a04853faf"
         }
       ]
     },
@@ -25934,7 +25934,7 @@
     "source": {
       "book": "zoo-imperial",
       "page": 94,
-      "note": "ZI 44 l.65"
+      "note": "ZI 44 l.63"
     },
     "descRef": {
       "book": "zoo-imperial",
@@ -26224,7 +26224,7 @@
     "source": {
       "book": "zoo-imperial",
       "page": 94,
-      "note": "ZI 44 l.55"
+      "note": "ZI 44 l.53"
     },
     "shape": {
       "id": "rond"
@@ -26316,7 +26316,7 @@
     "source": {
       "book": "zoo-imperial",
       "page": 94,
-      "note": "ZI 44 l.59 ; Enc : LRCC 21 l.254 (Mitrailleuse ratling, 3*, part du tireur principal)."
+      "note": "ZI 44 l.57 ; Enc : LRCC 21 l.254 (Mitrailleuse ratling, 3*, part du tireur principal)."
     },
     "descRef": {
       "book": "zoo-imperial",
@@ -26498,7 +26498,7 @@
     "source": {
       "book": "zoo-imperial",
       "page": 94,
-      "note": "ZI 44 l.63 ; Enc et Groupe : LRCC 21 l.253 (Lance-maleflamme, 2*, part du tireur principal)."
+      "note": "ZI 44 l.61 ; Enc et Groupe : LRCC 21 l.253 (Lance-maleflamme, 2*, part du tireur principal)."
     },
     "descRef": {
       "book": "zoo-imperial",
@@ -26792,7 +26792,7 @@
     "source": {
       "book": "zoo-imperial",
       "page": 94,
-      "note": "ZI 44 l.67"
+      "note": "ZI 44 l.65"
     },
     "descRef": {
       "book": "zoo-imperial",
@@ -27360,7 +27360,7 @@
     "source": {
       "book": "zoo-imperial",
       "page": 94,
-      "note": "ZI 44 l.61 ; « Assommé » = État Sonné (VO Stunned). Groupe, Enc, Allonge, Dégâts et Atout Zzap ! (hallebarde, +1 Dégâts) : LRCC 21 l.73."
+      "note": "ZI 44 l.59 ; « Assommé » = État Sonné (VO Stunned). Groupe, Enc, Allonge, Dégâts et Atout Zzap ! (hallebarde, +1 Dégâts) : LRCC 21 l.73."
     },
     "shape": {
       "id": "hallebarde"
@@ -27398,7 +27398,7 @@
     "source": {
       "book": "zoo-imperial",
       "page": 94,
-      "note": "ZI 44 l.61 ; ZI 44 l.83"
+      "note": "ZI 44 l.59 ; ZI 44 l.81"
     },
     "descRef": {
       "book": "zoo-imperial",
@@ -28330,7 +28330,7 @@
         ]
       }
     },
-    "maison": "ZI 47 l.41 demande un dard de vouivre ; une pièce de créature ne dit pas de quel organe elle vient : toute pièce de vouivre en tient lieu. ZI 47 l.43 : le Test de Résistance n’a pas de Difficulté imprimée ; valeur maison révisable : Intermédiaire (+0), la Difficulté par défaut. ZI 47 l.281-288 vend le poison déjà préparé : aucune Compétence de préparation (MSRC 07 l.11).",
+    "maison": "ZI 47 l.41 demande un dard de vouivre ; une pièce de créature ne dit pas de quel organe elle vient : toute pièce de vouivre en tient lieu. ZI 47 l.43 : le Test de Résistance n’a pas de Difficulté imprimée ; valeur maison révisable : Intermédiaire (+0), la Difficulté par défaut. ZI 47 l.271-278 vend le poison déjà préparé : aucune Compétence de préparation (MSRC 07 l.11).",
     "preparation": "onguent",
     "fabrication": {
       "composant": {
@@ -28416,7 +28416,7 @@
         }
       }
     },
-    "maison": "ZI 47 l.55 : « applique automatiquement 1d10 Blessures supplémentaires » ; lecture maison révisable : des Blessures, que ni l’Endurance ni l’Armure ne réduisent, et dont l’Immunité (Poison) protège. ZI 47 l.47 nomme aussi une préparation crue, que la table ne vend pas (l.286) : elle n’est pas offerte. ZI 47 l.281-288 vend le poison déjà préparé : aucune Compétence de préparation (MSRC 07 l.11).",
+    "maison": "ZI 47 l.55 : « applique automatiquement 1d10 Blessures supplémentaires » ; lecture maison révisable : des Blessures, que ni l’Endurance ni l’Armure ne réduisent, et dont l’Immunité (Poison) protège. ZI 47 l.47 nomme aussi une préparation crue, que la table ne vend pas (l.276) : elle n’est pas offerte. ZI 47 l.271-278 vend le poison déjà préparé : aucune Compétence de préparation (MSRC 07 l.11).",
     "preparation": "potion",
     "preparations": [
       {
@@ -28611,7 +28611,7 @@
     "consumableDuration": {
       "heures": 8
     },
-    "maison": "ZI 47 l.63-71 : le livre ne dit pas quand la victime s’endort ; valeur maison révisable : 8 heures après la prise, le second Test se joue alors et l’antidote ne vaut qu’avant. ZI 47 l.281-288 vend le poison déjà préparé : aucune Compétence de préparation (MSRC 07 l.11).",
+    "maison": "ZI 47 l.63-71 : le livre ne dit pas quand la victime s’endort ; valeur maison révisable : 8 heures après la prise, le second Test se joue alors et l’antidote ne vaut qu’avant. ZI 47 l.271-278 vend le poison déjà préparé : aucune Compétence de préparation (MSRC 07 l.11).",
     "preparation": "potion",
     "fabrication": {
       "composant": {
@@ -29030,7 +29030,7 @@
         }
       }
     },
-    "maison": "ZI 47 l.79-81 : le livre inflige l’État Exténué à toute tâche physique ; valeur maison révisable : un par heure, six heures au plus, chaque heure en comptant au moins une, puis le Test qui y met fin. Le doublement des Exténués d’autres causes n’est pas joué. ZI 47 l.281-288 vend le poison déjà préparé : aucune Compétence de préparation (MSRC 07 l.11).",
+    "maison": "ZI 47 l.79-81 : le livre inflige l’État Exténué à toute tâche physique ; valeur maison révisable : un par heure, six heures au plus, chaque heure en comptant au moins une, puis le Test qui y met fin. Le doublement des Exténués d’autres causes n’est pas joué. ZI 47 l.271-278 vend le poison déjà préparé : aucune Compétence de préparation (MSRC 07 l.11).",
     "preparation": "potion",
     "fabrication": {
       "composant": {
@@ -29114,7 +29114,7 @@
     "consumableDuration": {
       "heures": 1
     },
-    "maison": "ZI 47 l.93 ne dit pas combien de temps agit la préparation ; valeur maison révisable : une heure, comme ses voisines (ZI 47 l.203, l.241, l.269)."
+    "maison": "ZI 47 l.93 ne dit pas combien de temps agit la préparation ; valeur maison révisable : une heure, comme ses voisines (ZI 47 l.195, l.233, l.259)."
   },
   {
     "id": "remede-de-lurek",
@@ -29395,7 +29395,7 @@
         ]
       }
     },
-    "maison": "ZI 47 l.127 ne donne ni Groupe ni Portée à la flasque lancée ; valeurs maison révisables : armes de jet, BF × 3 mètres, comme les autres fioles du jeu."
+    "maison": "ZI 47 l.125 ne donne ni Groupe ni Portée à la flasque lancée ; valeurs maison révisables : armes de jet, BF × 3 mètres, comme les autres fioles du jeu."
   },
   {
     "id": "bouclier-de-la-forge",
@@ -29562,7 +29562,7 @@
         }
       }
     ],
-    "maison": "ZI 47 l.151 ne dit pas combien de temps agit la préparation ; valeur maison révisable : une heure, comme ses voisines (ZI 47 l.203, l.241, l.269). Le livre borne le bonus aux Tests de Discrétion basés sur la vue : aucun Test de Discrétion du jeu ne se joue contre un autre sens.",
+    "maison": "ZI 47 l.147 ne dit pas combien de temps agit la préparation ; valeur maison révisable : une heure, comme ses voisines (ZI 47 l.195, l.233, l.259). Le livre borne le bonus aux Tests de Discrétion basés sur la vue : aucun Test de Discrétion du jeu ne se joue contre un autre sens.",
     "preparation": "onguent",
     "fabrication": {
       "composant": {
@@ -29739,7 +29739,7 @@
     "consumableDuration": {
       "heures": 1
     },
-    "maison": "ZI 47 l.167-169 ne dit pas combien de temps agit la préparation ; valeur maison révisable : une heure, comme ses voisines (ZI 47 l.203, l.241, l.269)."
+    "maison": "ZI 47 l.161-163 ne dit pas combien de temps agit la préparation ; valeur maison révisable : une heure, comme ses voisines (ZI 47 l.195, l.233, l.259)."
   },
   {
     "id": "feu-de-carroburg",
@@ -29769,8 +29769,8 @@
           "kind": "blocs",
           "sec": "feu-de-carroburg",
           "secOcc": 1,
-          "b0": 3,
-          "b1": 6,
+          "b0": 2,
+          "b1": 5,
           "sum": "326aa1f7adf5a026"
         }
       ]
@@ -29863,7 +29863,7 @@
     "consumableDuration": {
       "heures": 1
     },
-    "maison": "ZI 47 l.183 fait durer l’effet « un court instant » (l.181), jusqu’au premier souffle ; valeur maison révisable : sans souffle, une heure."
+    "maison": "ZI 47 l.175 fait durer l’effet « un court instant » (l.173), jusqu’au premier souffle ; valeur maison révisable : sans souffle, une heure."
   },
   {
     "id": "feu-liquide",
@@ -30529,7 +30529,7 @@
         }
       ]
     },
-    "maison": "ZI 47 l.217 ne chiffre pas la Difficulté du Test ; valeur maison révisable : Intermédiaire (+0), la Difficulté par défaut. « n’importe quel Test échoué » de l’heure : chacun, au prix d’un point de Chance ; lecture maison révisable."
+    "maison": "ZI 47 l.209 ne chiffre pas la Difficulté du Test ; valeur maison révisable : Intermédiaire (+0), la Difficulté par défaut. « n’importe quel Test échoué » de l’heure : chacun, au prix d’un point de Chance ; lecture maison révisable."
   },
   {
     "id": "malveillance",
@@ -30703,7 +30703,7 @@
     "source": {
       "book": "zoo-imperial",
       "page": 109,
-      "note": "ZI 47 l.227"
+      "note": "ZI 47 l.219"
     },
     "qualities": [],
     "consumable": {
@@ -30999,8 +30999,8 @@
           "kind": "blocs",
           "sec": "razorflamme",
           "secOcc": 1,
-          "b0": 3,
-          "b1": 5,
+          "b0": 2,
+          "b1": 4,
           "sum": "7045d5e7238ad56c"
         }
       ]
@@ -31023,7 +31023,7 @@
         ]
       }
     },
-    "maison": "ZI 47 l.259 ne dit pas combien de bombes une potion charge ; valeur maison révisable : celles que l’utilisateur tient prêtes.",
+    "maison": "ZI 47 l.249 ne dit pas combien de bombes une potion charge ; valeur maison révisable : celles que l’utilisateur tient prêtes.",
     "preparations": [
       {
         "id": "onguent",
@@ -31417,7 +31417,7 @@
       },
       "auPlus": 1
     },
-    "maison": "« Chaque fois que la lame est utilisée » (ZI 48 l.31) : chaque attaque portée avec elle, qu’elle touche ou non."
+    "maison": "« Chaque fois que la lame est utilisée » (ZI 48 l.29) : chaque attaque portée avec elle, qu’elle touche ou non."
   },
   {
     "id": "lame-a-poignee-en-bois-de-cerf",
@@ -31484,7 +31484,7 @@
         ]
       }
     },
-    "maison": "ZI 48 l.49 : la lame ne se brise jamais tant qu’on la manie ; hors du combat, sa rouille et ses chutes ne se jouent pas."
+    "maison": "ZI 48 l.47 : la lame ne se brise jamais tant qu’on la manie ; hors du combat, sa rouille et ses chutes ne se jouent pas."
   },
   {
     "id": "surin-de-l-aigle",
@@ -33492,7 +33492,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 29,
-      "note": "ADE II 12 l.42"
+      "note": "ADE II 12 l.44"
     }
   },
   {
@@ -33528,7 +33528,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 29,
-      "note": "ADE II 12 l.44"
+      "note": "ADE II 12 l.46"
     },
     "metauxEtGemmes": [
       "plomb"
@@ -43397,7 +43397,7 @@
     "source": {
       "book": "rat-cornu-compagnon",
       "page": 38,
-      "note": "LRCC 21 l.274 ; À répétition 1d10 : LRCC 21 l.288"
+      "note": "LRCC 21 l.278 ; À répétition 1d10 : LRCC 21 l.288"
     },
     "chargeurTire": {
       "n": 1,
@@ -43432,7 +43432,7 @@
     "source": {
       "book": "rat-cornu-compagnon",
       "page": 38,
-      "note": "LRCC 21 l.275 ; Résistance ou En flammes : LRCC 21 l.282"
+      "note": "LRCC 21 l.279 ; Résistance ou En flammes : LRCC 21 l.286"
     },
     "onHitEffects": [
       {
@@ -43496,7 +43496,7 @@
     "source": {
       "book": "rat-cornu-compagnon",
       "page": 38,
-      "note": "LRCC 21 l.276"
+      "note": "LRCC 21 l.280"
     }
   },
   {
@@ -43631,11 +43631,11 @@
         ]
       }
     },
-    "maison": "Aucune table n'imprime les munitions du mortier (LRCC 21 l.211 : « des globes de vent toxiques plus lourds » ; l.255, l.286 : « Voir Globe de vent toxique et Sphère de mort ») : Encombrement et effets du globe qu'on lance à la main. Valeur maison révisable.",
+    "maison": "Aucune table n'imprime les munitions du mortier (LRCC 21 l.211 : « des globes de vent toxiques plus lourds » ; l.255, l.271 : « Voir Globe de vent toxique et Sphère de mort ») : Encombrement et effets du globe qu'on lance à la main. Valeur maison révisable.",
     "source": {
       "book": "rat-cornu-compagnon",
       "page": 36,
-      "note": "LRCC 21 l.209-211, l.255, l.286"
+      "note": "LRCC 21 l.209-211, l.255, l.271"
     },
     "variants": [
       {
@@ -43849,11 +43849,11 @@
         ]
       }
     },
-    "maison": "Aucune table n'imprime les munitions du mortier (LRCC 21 l.211 : « des globes de vent toxiques plus lourds » ; l.255, l.286 : « Voir Globe de vent toxique et Sphère de mort ») : Encombrement et effets de la sphère qu'on lance à la main. Valeur maison révisable.",
+    "maison": "Aucune table n'imprime les munitions du mortier (LRCC 21 l.211 : « des globes de vent toxiques plus lourds » ; l.255, l.271 : « Voir Globe de vent toxique et Sphère de mort ») : Encombrement et effets de la sphère qu'on lance à la main. Valeur maison révisable.",
     "source": {
       "book": "rat-cornu-compagnon",
       "page": 36,
-      "note": "LRCC 21 l.209-211, l.255, l.286"
+      "note": "LRCC 21 l.209-211, l.255, l.271"
     }
   },
   {
@@ -43884,7 +43884,7 @@
     "source": {
       "book": "rat-cornu-compagnon",
       "page": 38,
-      "note": "LRCC 21 l.278"
+      "note": "LRCC 21 l.282"
     }
   },
   {
@@ -43920,7 +43920,7 @@
     "source": {
       "book": "rat-cornu-compagnon",
       "page": 38,
-      "note": "LRCC 21 l.279"
+      "note": "LRCC 21 l.283"
     }
   },
   {
@@ -43960,7 +43960,7 @@
     "source": {
       "book": "rat-cornu-compagnon",
       "page": 38,
-      "note": "LRCC 21 l.280"
+      "note": "LRCC 21 l.284"
     }
   },
   {
@@ -51509,7 +51509,7 @@
     "source": {
       "book": "zoo-imperial",
       "page": 99,
-      "note": "ZI 46 l.25-64"
+      "note": "ZI 46 l.23-62"
     },
     "specsSource": "creatures"
   },
@@ -52587,9 +52587,9 @@
     "source": {
       "book": "taverns-of-the-old-world",
       "page": 17,
-      "note": "TAV 16 l.131-135"
+      "note": "TAV 16 l.129-133"
     },
-    "maison": "TAV 16 l.133 dit les en-cas et les ragoûts d’un menu fin de bonne qualité, sans prix propre. Valeur d’adaptation (MyEdO/game#7489) : le double du prix ordinaire, comme ses repas.",
+    "maison": "TAV 16 l.131 dit les en-cas et les ragoûts d’un menu fin de bonne qualité, sans prix propre. Valeur d’adaptation (MyEdO/game#7489) : le double du prix ordinaire, comme ses repas.",
     "aliment": true,
     "consumable": {
       "kind": "effet",
@@ -52645,10 +52645,10 @@
     "source": {
       "book": "taverns-of-the-old-world",
       "page": 17,
-      "note": "TAV 16 l.131-135"
+      "note": "TAV 16 l.129-133"
     },
     "aliment": true,
-    "maison": "TAV 16 l.133 dit les en-cas et les ragoûts d’un menu fin de bonne qualité, sans prix propre. Valeur d’adaptation (MyEdO/game#7489) : le double du prix ordinaire, comme ses repas.",
+    "maison": "TAV 16 l.131 dit les en-cas et les ragoûts d’un menu fin de bonne qualité, sans prix propre. Valeur d’adaptation (MyEdO/game#7489) : le double du prix ordinaire, comme ses repas.",
     "consumable": {
       "kind": "effet",
       "effet": {
@@ -52702,7 +52702,7 @@
     "source": {
       "book": "taverns-of-the-old-world",
       "page": 17,
-      "note": "TAV 16 l.131-135"
+      "note": "TAV 16 l.129-133"
     },
     "aliment": true,
     "consumable": {
@@ -52758,7 +52758,7 @@
     "source": {
       "book": "taverns-of-the-old-world",
       "page": 17,
-      "note": "TAV 16 l.137-141"
+      "note": "TAV 16 l.135-139"
     },
     "aliment": true,
     "consumable": {
@@ -53728,7 +53728,7 @@
     "source": {
       "book": "guide-des-hauts-elfes",
       "page": 37,
-      "note": "HEPG 09 l.174, l.188"
+      "note": "HEPG 09 l.172, l.186"
     },
     "descRef": {
       "book": "guide-des-hauts-elfes",
@@ -54046,7 +54046,7 @@
           "sec": "weapons",
           "secOcc": 1,
           "b0": 2,
-          "b1": 3,
+          "b1": 2,
           "sum": "f6ab74c057d2169b"
         }
       ]
@@ -54059,7 +54059,7 @@
     "source": {
       "book": "guide-des-hauts-elfes",
       "page": 33,
-      "note": "HEPG 09 l.44-46, l.17, l.40"
+      "note": "HEPG 09 l.44-44, l.17, l.40"
     },
     "shape": {
       "id": "zweihander"
@@ -55171,7 +55171,7 @@
     "source": {
       "book": "aux-armes",
       "page": 124,
-      "note": "AA 78 l.69"
+      "note": "AA 78 l.67"
     }
   },
   {
@@ -55209,7 +55209,7 @@
     "source": {
       "book": "aux-armes",
       "page": 124,
-      "note": "AA 78 l.74"
+      "note": "AA 78 l.72"
     }
   },
   {
@@ -55244,7 +55244,7 @@
     "source": {
       "book": "aux-armes",
       "page": 124,
-      "note": "AA 78 l.76"
+      "note": "AA 78 l.74"
     }
   },
   {
@@ -55278,7 +55278,7 @@
     "source": {
       "book": "aux-armes",
       "page": 124,
-      "note": "AA 78 l.80"
+      "note": "AA 78 l.78"
     }
   },
   {
@@ -57869,7 +57869,7 @@
     "source": {
       "book": "guide-des-hauts-elfes",
       "page": 37,
-      "note": "HEPG 09 l.176"
+      "note": "HEPG 09 l.174"
     },
     "descRef": {
       "book": "guide-des-hauts-elfes",
@@ -57930,7 +57930,7 @@
     "source": {
       "book": "guide-des-hauts-elfes",
       "page": 34,
-      "note": "HEPG 09 l.50"
+      "note": "HEPG 09 l.48"
     },
     "shape": {
       "id": "plastron"
@@ -57981,7 +57981,7 @@
     "source": {
       "book": "guide-des-hauts-elfes",
       "page": 34,
-      "note": "HEPG 09 l.60"
+      "note": "HEPG 09 l.58"
     },
     "shape": {
       "id": "plastron"
@@ -58038,7 +58038,7 @@
     "source": {
       "book": "guide-des-hauts-elfes",
       "page": 34,
-      "note": "HEPG 09 l.52"
+      "note": "HEPG 09 l.50"
     },
     "shape": {
       "id": "heaume-ouvert"
@@ -58095,7 +58095,7 @@
     "source": {
       "book": "guide-des-hauts-elfes",
       "page": 34,
-      "note": "HEPG 09 l.61"
+      "note": "HEPG 09 l.59"
     },
     "shape": {
       "id": "heaume-ouvert"
@@ -58147,7 +58147,7 @@
     "source": {
       "book": "guide-des-hauts-elfes",
       "page": 34,
-      "note": "HEPG 09 l.52"
+      "note": "HEPG 09 l.50"
     },
     "shape": {
       "id": "brassards"
@@ -58199,7 +58199,7 @@
     "source": {
       "book": "guide-des-hauts-elfes",
       "page": 34,
-      "note": "HEPG 09 l.62"
+      "note": "HEPG 09 l.60"
     },
     "shape": {
       "id": "brassards"
@@ -58259,7 +58259,7 @@
     "source": {
       "book": "guide-des-hauts-elfes",
       "page": 34,
-      "note": "HEPG 09 l.53"
+      "note": "HEPG 09 l.51"
     },
     "shape": {
       "id": "jambieres"
@@ -58319,7 +58319,7 @@
     "source": {
       "book": "guide-des-hauts-elfes",
       "page": 34,
-      "note": "HEPG 09 l.63"
+      "note": "HEPG 09 l.61"
     },
     "shape": {
       "id": "jambieres"
@@ -58379,7 +58379,7 @@
     "source": {
       "book": "guide-des-hauts-elfes",
       "page": 34,
-      "note": "HEPG 09 l.54"
+      "note": "HEPG 09 l.52"
     },
     "shape": {
       "id": "heaume"
@@ -58439,7 +58439,7 @@
     "source": {
       "book": "guide-des-hauts-elfes",
       "page": 34,
-      "note": "HEPG 09 l.64"
+      "note": "HEPG 09 l.62"
     },
     "shape": {
       "id": "heaume"
@@ -58505,13 +58505,13 @@
     "source": {
       "book": "guide-des-hauts-elfes",
       "page": 34,
-      "note": "HEPG 09 l.55"
+      "note": "HEPG 09 l.53"
     },
     "shape": {
       "id": "heaume"
     },
     "horsCommerce": true,
-    "maison": "PA 2 : la table laisse la case vide ; valeur de tout heaume de plates (HEPG 09 l.54-55, l.68)."
+    "maison": "PA 2 : la table laisse la case vide ; valeur de tout heaume de plates (HEPG 09 l.52-53, l.66)."
   },
   {
     "id": "cape-de-lion-blanc",
@@ -58548,7 +58548,7 @@
     "source": {
       "book": "guide-des-hauts-elfes",
       "page": 35,
-      "note": "HEPG 09 l.91, l.66"
+      "note": "HEPG 09 l.89, l.64"
     },
     "descRef": {
       "book": "guide-des-hauts-elfes",
@@ -58567,7 +58567,7 @@
     "shape": {
       "id": "cape"
     },
-    "maison": "Rangée au Cuir bouilli : le livre lui donne un groupe à elle seule, sans règle de superposition (HEPG 09 l.65-66)."
+    "maison": "Rangée au Cuir bouilli : le livre lui donne un groupe à elle seule, sans règle de superposition (HEPG 09 l.63-64)."
   },
   {
     "id": "feuillecoeur",
@@ -58593,7 +58593,7 @@
     "source": {
       "book": "guide-des-hauts-elfes",
       "page": 36,
-      "note": "HEPG 09 l.128, l.133-135"
+      "note": "HEPG 09 l.126, l.131-133"
     },
     "descRef": {
       "book": "guide-des-hauts-elfes",
@@ -58637,7 +58637,7 @@
     "source": {
       "book": "guide-des-hauts-elfes",
       "page": 36,
-      "note": "HEPG 09 l.129, l.137-150"
+      "note": "HEPG 09 l.127, l.135-148"
     },
     "descRef": {
       "book": "guide-des-hauts-elfes",
@@ -58769,7 +58769,7 @@
     "source": {
       "book": "guide-des-hauts-elfes",
       "page": 37,
-      "note": "HEPG 09 l.152, l.130"
+      "note": "HEPG 09 l.150, l.128"
     },
     "descRef": {
       "book": "guide-des-hauts-elfes",
@@ -58827,7 +58827,7 @@
     "source": {
       "book": "guide-des-hauts-elfes",
       "page": 37,
-      "note": "HEPG 09 l.154-160, l.131"
+      "note": "HEPG 09 l.152-158, l.129"
     },
     "descRef": {
       "book": "guide-des-hauts-elfes",
@@ -58920,7 +58920,7 @@
     "source": {
       "book": "guide-des-hauts-elfes",
       "page": 37,
-      "note": "HEPG 09 l.170, l.178"
+      "note": "HEPG 09 l.168, l.176"
     },
     "descRef": {
       "book": "guide-des-hauts-elfes",
@@ -58953,7 +58953,7 @@
         "source": {
           "book": "guide-des-hauts-elfes",
           "page": 37,
-          "note": "HEPG 09 l.178"
+          "note": "HEPG 09 l.176"
         },
         "passive": [
           {
@@ -58992,7 +58992,7 @@
     "source": {
       "book": "guide-des-hauts-elfes",
       "page": 37,
-      "note": "HEPG 09 l.171, l.180"
+      "note": "HEPG 09 l.169, l.178"
     },
     "descRef": {
       "book": "guide-des-hauts-elfes",
@@ -59025,7 +59025,7 @@
         "source": {
           "book": "guide-des-hauts-elfes",
           "page": 37,
-          "note": "HEPG 09 l.180"
+          "note": "HEPG 09 l.178"
         },
         "passive": [
           {
@@ -59063,7 +59063,7 @@
     "source": {
       "book": "guide-des-hauts-elfes",
       "page": 37,
-      "note": "HEPG 09 l.172, l.184"
+      "note": "HEPG 09 l.170, l.182"
     },
     "descRef": {
       "book": "guide-des-hauts-elfes",
@@ -59127,7 +59127,7 @@
     "source": {
       "book": "guide-des-hauts-elfes",
       "page": 37,
-      "note": "HEPG 09 l.173, l.186"
+      "note": "HEPG 09 l.171, l.184"
     },
     "descRef": {
       "book": "guide-des-hauts-elfes",
@@ -59172,7 +59172,7 @@
     "source": {
       "book": "guide-des-hauts-elfes",
       "page": 37,
-      "note": "HEPG 09 l.174, l.188"
+      "note": "HEPG 09 l.172, l.186"
     },
     "descRef": {
       "book": "guide-des-hauts-elfes",
@@ -60871,7 +60871,7 @@
     "source": {
       "book": "temple-of-spite",
       "page": 87,
-      "note": "TOS 33 l.166"
+      "note": "TOS 33 l.164"
     },
     "descRef": {
       "book": "temple-of-spite",

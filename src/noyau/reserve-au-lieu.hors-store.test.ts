@@ -17,7 +17,7 @@ import { opPoseeDe } from '../engine/journal.testkit';
 import { attacherLaMutation } from '../engine/items/usure';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { contractDisease } from '../engine/disease';
-import { enJours } from '../engine/maladie.testkit';
+import { enJours, MALADIES_DE_TEST, idDeMaladie } from '../engine/maladie.testkit';
 import { aubeApresNuits, dawnMinute, dayIndex, MINUTES_PER_DAY } from '../engine/clock';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import type { Combatant } from '../engine/types';
@@ -87,6 +87,9 @@ import {
   dernier,
   sousLesDes,
 } from './reserveAuLieu.testkit';
+import { poserLeDataset } from '../data/datasetDeTest.testkit';
+
+poserLeDataset('maladies', (livre) => [...livre, ...MALADIES_DE_TEST]);
 
 describe('le logement de la réserve', () => {
   it('trois membres au relais : le premier mange le repas offert, le malade est veillé par la sœur de la scène du relais, le blessé récupère la nuit ; le témoin engagé suit le même entretien qu’en l’absence de réserve', () => {
@@ -475,15 +478,15 @@ describe('le logement de la réserve', () => {
   });
 
   it('la salle commune expose aux risques de son offre le membre qui y dort, même sans repas, et la bande de Contagion le résout (ACE 23 l.56)', () => {
-    const asile = etablissement('asile', { couchages: [couchage('commune', 0, { disease: { id: 'courante-galopante' }, pct: 100 })] });
+    const asile = etablissement('asile', { couchages: [couchage('commune', 0, { disease: { id: idDeMaladie('courante-de-test') }, pct: 100 })] });
     const banc = bancALaReserve([hero('temoin')], [hero('dormeur')], carteDeTest([asile]));
     banc.getState().installerLeMembre('dormeur', a('asile'));
     banc.getState().avancerLeTemps(MINUTES_PER_DAY);
-    expect(exposesAuRisque(banc.getState, 'courante-galopante', 100)).toEqual(['dormeur']);
+    expect(exposesAuRisque(banc.getState, 'courante-de-test', 100)).toEqual(['dormeur']);
   });
 
   it('le risque du repas est tiré à minuit et celui du couchage à l’aube, chacun une fois', () => {
-    const risque = { disease: { id: 'courante-galopante' }, pct: 100 } as const;
+    const risque = { disease: { id: idDeMaladie('courante-de-test') }, pct: 100 } as const;
     const asile = etablissement('asile', { couchages: [couchage('commune', 0, risque), couchage('repas', 0, risque)] });
     const banc = bancALaReserve([hero('temoin')], [hero('dormeur')], carteDeTest([asile]));
     const risques = () => risquesDeContagion(banc.getState);
@@ -492,12 +495,12 @@ describe('le logement de la réserve', () => {
     banc.getState().installerLeMembre('dormeur', a('asile'));
 
     banc.getState().avancerLeTemps(1);
-    expect(risques()).toEqual([['dormeur', 'courante-galopante']]);
+    expect(risques()).toEqual([['dormeur', 'courante-de-test']]);
     draineCascade(banc.getState, 200, () => 1);
 
     const aube = aubeApresNuits(arrivee, 1);
     banc.getState().avancerLeTemps(aube - MINUTES_PER_DAY);
-    expect(risques()).toEqual([['dormeur', 'courante-galopante']]);
+    expect(risques()).toEqual([['dormeur', 'courante-de-test']]);
     draineCascade(banc.getState, 200, () => 1);
 
     banc.getState().avancerLeTemps(1);
@@ -600,7 +603,7 @@ describe('le camp d’une compagnie au monde (plan 2026-12-03-tour-de-campagne �
     banc.getState().avancerLeTemps(3 * MINUTES_PER_DAY);
     expect(dayIndex(banc.getState().gameTime), 'l’attente s’arrête à la première aube').toBe(0);
     const camps = draineEtapes(banc.getState, 60, () => 1).filter((e) => e.kind === 'campement');
-    expect(camps.map((e) => [e.meta?.day, jeteursDe(e)])).toEqual([[0, ['dehors']], [1, ['dehors']], [2, ['dehors']]]);
+    expect(camps.map((e) => [e.meta?.chaineDuCamp?.day, jeteursDe(e)])).toEqual([[0, ['dehors']], [1, ['dehors']], [2, ['dehors']]]);
     expect(rationsRecues(banc.getState().journal)).toEqual([['dehors', 1], ['dehors', 1], ['dehors', 1]]);
     expect([dayIndex(banc.getState().gameTime), herosDe(banc, 'dehors').hunger?.days ?? 0], 'trois jours, aucun de Faim').toEqual([3, 0]);
   });
@@ -734,7 +737,7 @@ describe('le camp d’une compagnie au monde (plan 2026-12-03-tour-de-campagne �
   });
 
   it('la Contraction d’un membre hors du groupe logé à une salle commune à risque se résout dans l’appel d’entretien : l’appelant n’en reçoit aucune (MyEdO/game#5803)', () => {
-    const asile = etablissement('asile', { couchages: [couchage('commune', 0, { disease: { id: 'courante-galopante' }, pct: 100 })] });
+    const asile = etablissement('asile', { couchages: [couchage('commune', 0, { disease: { id: idDeMaladie('courante-de-test') }, pct: 100 })] });
     const banc = bancAuLieu([hero('temoin')], []);
     banc.setState({ worldMap: carteDeTest([asile]) });
     seedBattleRng(10);
@@ -745,7 +748,9 @@ describe('le camp d’une compagnie au monde (plan 2026-12-03-tour-de-campagne �
     const recues: ContagionSpec[] = [];
     runDailyUpkeep(banc.getState, banc.setState, { onDeferTest: () => {}, onContagion: (c) => recues.push(c), onCamp: () => {} });
     expect(recues, 'aucune Contraction remise à l’appelant').toEqual([]);
-    expect(herosDe(banc, 'dormeur').diseases?.map((m) => m.id), 'contractée dans l’appel').toEqual(['courante-galopante']);
+    expect(herosDe(banc, 'dormeur').diseases?.map((m) => m.id), 'contractée dans l’appel').toEqual(['courante-de-test']);
+    const traces = banc.getState().journal.flatMap((e) => (e.sorte === 'jet' ? [[e.camp.nom, e.camp.dr !== undefined]] : []));
+    expect(traces, 'le jet d’exposition, puis le Test de Contraction roulé sans fenêtre laissent leur ligne (MyEdO/game#5893)').toEqual([['dormeur', false], ['dormeur', true]]);
   });
 
   it('un héros du groupe détaché dont le couchage et le repas exposent à la même maladie le même jour a deux risques, joués chacun (MyEdO/game#7219)', () => {
@@ -820,7 +825,7 @@ describe('la note d’un établissement payant (LDB 66 l.12-16, MyEdO/game#5906)
   });
 
   it('la nuit impayable clôt le séjour : le membre quitte l’établissement, n’y est exposé à aucun risque et dort comme un membre sans logement', () => {
-    const risque = { disease: { id: 'courante-galopante' }, pct: 100 } as const;
+    const risque = { disease: { id: idDeMaladie('courante-de-test') }, pct: 100 } as const;
     const banc = bancAuLieu([hero('temoin')], [aLaBourse('fauche', 5, { wounds: blessuresDeBase(12, 3) })]);
     banc.setState({ worldMap: carteDeTest([etablissement('auberge', { couchages: [couchage('commune', 8, risque), couchage('repas', 3)] })]) });
     banc.getState().installerLeMembre('fauche', a('auberge'));
@@ -852,7 +857,7 @@ const carteALaVille = (): WorldMap => {
   return { ...carte, places: [...carte.places, { ...placeDeTest(VILLE, []), taille: 2 }] };
 };
 
-describe('le gîte et le couvert d’un lieu habité sans établissement (LDB 57 l.36, MyEdO/game#6083)', () => {
+describe('le gîte et le couvert d’un lieu habité sans établissement (LDB 58 l.36, MyEdO/game#6083)', () => {
   it('le membre de la réserve du groupe logé à la ville dort sous son toit, paie à minuit un jour de son Statut tenu et y mange sans ration', () => {
     const loge = aLaBourse('loge', 100, { items: [], wounds: blessuresDeBase(12, 3) });
     const banc = bancALaReserve([hero('temoin')], [loge], carteALaVille());
@@ -868,7 +873,7 @@ describe('le gîte et le couvert d’un lieu habité sans établissement (LDB 57
     expect(membre(banc, 'loge').lieu?.noeud).toEqual({ lieu: VILLE });
   });
 
-  describe('conserver les apparences en réserve (LDB 57 l.36, EDO 84 l.13-22, MyEdO/game#7182)', () => {
+  describe('conserver les apparences en réserve (LDB 58 l.36, EDO 84 l.13-22, MyEdO/game#7182)', () => {
     const catalogue = catalogueDuLieu({ regles: { 'conserver-les-apparences': true } });
     /** La réserve tient `loge` (Argent 4, un Point de Standing perdu), au jour 0 d'une semaine ; `installe` le loge en ville. */
     function semaineEnReserve(installe: boolean) {

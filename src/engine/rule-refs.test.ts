@@ -33,7 +33,7 @@ const MODLINE_KEYS = new Set(['label', 'value', 'dr', 'famille', 'ref', 'by']);
 /** L'expression est-elle syntaxiquement une CHAÎNE ? (`ModLine.value` est un nombre.) */
 function isStringExpr(e: ts.Expression): boolean {
   return ts.isStringLiteral(e) || ts.isNoSubstitutionTemplateLiteral(e) || ts.isTemplateExpression(e)
-    || (ts.isCallExpression(e) && ts.isIdentifier(e.expression) && e.expression.text === 'String');
+    || (ts.isCallExpression(e) && ts.isIdentifier(e.expression) && ['String', 'enTexte'].includes(e.expression.text));
 }
 
 export interface ModLiteral {

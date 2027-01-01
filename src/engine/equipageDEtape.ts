@@ -5,7 +5,7 @@ import { stacks } from './pionsDEtat';
 import type { IssueDeTest } from './issueDeTest';
 import type { Combatant, ContexteDeTest, Difficulty } from './types';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
-import type { stageOutcomeSchema } from '../data/schemas/grammaire/mecanique/valeursDOp';
+import { testDeclare, testLibre, type StageOutcome } from './resolutionDActivite';
 import { refusDAcces } from './flowCore';
 import type { ModLine } from './combat';
 import { cleDuTeste, peutTenter, refusNePeutTenter, testValue } from './skills';
@@ -23,41 +23,29 @@ import type { EntreeDe, EntreeVivante } from '../data/schemas/datasets';
 import type * as activitiesDef from '../data/schemas/defs/regles/activities';
 
 
-/** Issue de portée Étape d'une Activité de voyage, interprétée par la boucle de voyage :
- *  `suppressExposure` EDOC 053 l.15, `gatherInfo` l.27, `noSurprise` l.31, `mapMade` l.35,
- *  `reverseToken` EDOC 053 l.46, `countsAsRest` l.50, `campCare` l.54, `abri` Lustria 83 l.72, `rencontreInversee`
- *  Lustria 83 l.80, `routeTrouvee` DSLF 118 l.23, `pasDouble` DSLF 118 l.11,
- *  `campMonte`, `campReposant` DSLF 119 l.33, `repasCuit` DSLF 119 l.7-11, `reposAuCamp` DSLF 119 l.39. */
-export type StageOutcome = (typeof stageOutcomeSchema.options)[number];
-
 /** Les voies que `def` déclare à son Test, dans l'ordre de la donnée ; aucune sans Test. PUR. */
-export const voiesDeclarees = (def: Pick<ActivityDef, 'test'>) => (def.test ? voiesDuTestAuChoix(def.test) : []);
+export function voiesDeclarees(def: Pick<ActivityDef, 'resolution'>) {
+  const test = testDeclare(def);
+  return test ? voiesDuTestAuChoix(test) : [];
+}
 
 /** Difficulté que `def` déclare pour le Test `test` : celle de la voie qui le couvre (`refCouvre` — une
- *  voie sans Spécialisation couvre toutes les siennes), sinon celle de l'Activité. Sert la voie qu'un
- *  résolveur DÉRIVE du héros (Savoir de la recherche, arme de l'entraînement). PUR. */
-function difficulteDeclaree(def: Pick<ActivityDef, 'test' | 'difficulty'>, test: TestDesigne): Difficulty | undefined {
-  return voiesDeclarees(def).find(({ test: v }) => (test.skill ? !!v.skill && refCouvre(v.skill, test.skill) : v.characteristic === test.characteristic))?.difficulty ?? def.difficulty;
+ *  voie sans Spécialisation couvre toutes les siennes), sinon celle de son Test à compétence libre. PUR. */
+function difficulteDeclaree(def: Pick<ActivityDef, 'resolution'>, test: TestDesigne): Difficulty | undefined {
+  return voiesDeclarees(def).find(({ test: v }) => (test.skill ? !!v.skill && refCouvre(v.skill, test.skill) : v.characteristic === test.characteristic))?.difficulty ?? testLibre(def)?.difficulty;
 }
 
 /** Les Tests au choix d'une Activité, désignés, dans l'ordre de la donnée. PUR. */
-export function testsDeLActivite(def: Pick<ActivityDef, 'test'>): TestDesigne[] {
+export function testsDeLActivite(def: Pick<ActivityDef, 'resolution'>): TestDesigne[] {
   return voiesDeclarees(def).map(({ test }) => test);
 }
 
-/**
- * Définition d'une Activité (donnée éditable). Un Test au choix (`test`, chaque voie à sa Difficulté,
- * éventuellement ÉTENDU) dont l'issue s'exprime, par ordre de préférence, en vocabulaire EXISTANT :
- *  - `reussite: GameOp[]` pour tout effet mécanique sur les Personnages (heal/removeCondition/giveTrapping…) ;
- *  - `issues: OutcomeBand[]` pour les tables « DR → résultat » (bandes, Maladresse, verbatim) ;
- *  - `stageOutcome` pour les effets de portée Étape (voyage) que `GameOp` n'exprime pas ;
- *  - `resolver` (nom) pour réutiliser une logique existante (`'seaChart'`…) ;
- *  - `flow` pour l'entrée d'offre, que joue son Flow.
- */
+/** Définition d'une Activité (donnée éditable) : l'entrée d'offre se joue par son `flow`, celle d'une boucle (Étape, journée de mer ou de
+ *  site, Round de bataille, séance d'ouvrage) par sa `resolution` (`resolutionDActivite.ts`). */
 export type ActivityDef = EntreeVivante<EntreeDe<typeof activitiesDef>>;
 
 /** Issue STRUCTURÉE d'une Activité de voyage tenue par l'acteur DÉSIGNÉ au poste (`applyTravelActivityResult`)
- *  — PURE : l'appelant applique `ops`/`stageOutcome`/`extenue` au state. EDOC 053 l.5. */
+ *  — PURE : l'appelant applique `ops`/`stageOutcome` au state. EDOC 053 l.5. */
 export interface TravelActivityResult {
   activityId: string;
   /** Héros qui tient le poste (toujours l'acteur désigné). */
@@ -68,16 +56,15 @@ export interface TravelActivityResult {
   target?: number;
   sl: number;
   success: boolean;
-  /** Effets mécaniques (GameOp) à passer à `applyOps` : `reussite` sur réussite, puis les bandes `issues` du jet. */
+  /** Les ops que l'issue vaut à l'acteur, et celles qu'elle vaut au bateau de sa compagnie. */
   ops: GameOp[];
+  auNavire: GameOp[];
   /** L'issue du jet, telle que la lisent ses `consequences` jouées au bilan de l'Étape. */
   issue?: IssueDeTest;
-  /** Les conséquences des bandes `issues` du jet, que l'appelant joue. DSLF 118 */
+  /** Ce que l'issue fait jouer à la compagnie, que l'appelant joue. DSLF 118 */
   consequences?: Flow[];
   /** Issue de portée Étape, interprétée par la boucle de voyage. */
   stageOutcome?: StageOutcome;
-  /** Échec du Test d'Activité → État Exténué pour CET acteur (EDOC 053 l.7). */
-  extenue: boolean;
   /** Cible d'un Test ÉTENDU : `drPerStage` × Étapes, ou une réussite par Étape (`reussiteParEtape`). */
   drTarget?: number;
   /** Ce que le camp réussi donne au-delà de ses DR (`ActivityDef.camp`) : ses DR offerts, et si son Test soigne. LSS 36 l.27 ;
@@ -139,7 +126,7 @@ export function travelActivitySpecs(actor: Combatant, def: ActivityDef, opts: Op
   if (!activiteTenue(def, opts.freeSkill)) return [];
   const skillMod = opts.skillMod ?? 0;
   const voies: readonly VoieDActivite[] = opts.voies
-    ?? (def.freeSkill ? [{ test: { skill: opts.freeSkill! } }] : voiesDeclarees(def));
+    ?? (testLibre(def) ? [{ test: { skill: opts.freeSkill! } }] : voiesDeclarees(def));
   // Activité SANS Test (Récupérer) : pas d'étape-jet. DSLF 119 l.55
   if (!voies.length || (def.testSiEtat && !stacks(actor, def.testSiEtat.id))) return [{ activityId: def.id, actorId: actor.id, value: 0, target: null, skillMod, drTarget }];
   const policy = getTestPolicy(cat);
@@ -169,27 +156,27 @@ export function travelActivitySpec(actor: Combatant, def: ActivityDef, { teste, 
 }
 
 /** Les voies du Test de l'Activité `def` pour des voyageurs sous une tente (`difficulteSousUneTente`) ; `undefined`, celles de la donnée. PUR. DSLF 111 l.33 */
-export const voiesSousUneTente = (def: Pick<ActivityDef, 'test' | 'difficulteSousUneTente'>, sousTente: boolean): VoieDActivite[] | undefined =>
+export const voiesSousUneTente = (def: Pick<ActivityDef, 'resolution' | 'difficulteSousUneTente'>, sousTente: boolean): VoieDActivite[] | undefined =>
   (def.difficulteSousUneTente && sousTente ? testsDeLActivite(def).map((test) => ({ test, difficulty: def.difficulteSousUneTente })) : undefined);
 
-/** La Compétence `ref` est-elle offerte par la liste `freeSkill` de l'Activité (EDOC 053 l.46) ? PUR. */
-function competenceOfferte(def: Pick<ActivityDef, 'freeSkill'>, ref: RefDesignee): boolean {
-  return (def.freeSkill ?? []).some((r) => refCouvre(r, ref));
+/** La Compétence `ref` est-elle offerte par le Test à compétence libre de l'Activité (EDOC 053 l.46) ? PUR. */
+function competenceOfferte(def: Pick<ActivityDef, 'resolution'>, ref: RefDesignee): boolean {
+  return (testLibre(def)?.libre ?? []).some((r) => refCouvre(r, ref));
 }
 
 /** Une Activité est TENUE quand, à compétence LIBRE, la Compétence pratiquée est nommée et offerte par
  *  sa liste (`competenceOfferte`, EDOC 053 l.46) — sinon ni Test, ni issue. SOURCE UNIQUE du prédicat, lue
  *  par `travelActivitySpec` et `postingTenu`. PUR. */
-export function activiteTenue(def: Pick<ActivityDef, 'freeSkill'>, freeSkill: RefDesignee | undefined): boolean {
-  return !def.freeSkill || (!!freeSkill && competenceOfferte(def, freeSkill));
+export function activiteTenue(def: Pick<ActivityDef, 'resolution'>, freeSkill: RefDesignee | undefined): boolean {
+  return !testLibre(def) || (!!freeSkill && competenceOfferte(def, freeSkill));
 }
 
 /** Compétences offertes au choix d'une Activité à compétence LIBRE (Pratiquer une Compétence,
- *  EDOC 053 l.46), dans sa liste `freeSkill` : celles de la fiche de l'acteur, puis les Compétences de BASE du
+ *  EDOC 053 l.46), dans sa liste `libre` : celles de la fiche de l'acteur, puis les Compétences de BASE du
  *  catalogue absentes de sa fiche — une Compétence GROUPÉE par chacune de ses Spécialisations
  *  (`specPoolOf`), jamais nue (LDB 09 l.25, l.30, l.36, l.44, l.46) —, chacune FERMÉE avec son refus
  *  nommé s'il ne peut pas la tenter (`peutTenter` ; #2588). PUR. */
-export function competencesAPratiquer(actor: Combatant, def: Pick<ActivityDef, 'freeSkill'>, cat: Catalogue = catalogueDuProcessus()): { ref: RefDesignee; refus?: RefusNonTentable }[] {
+export function competencesAPratiquer(actor: Combatant, def: Pick<ActivityDef, 'resolution'>, cat: Catalogue = catalogueDuProcessus()): { ref: RefDesignee; refus?: RefusNonTentable }[] {
   const surFiche = (id: string, spec?: string): boolean => actor.skills.some((s) => refCouvre({ id, spec }, s));
   const refs: RefDesignee[] = [
     ...actor.skills.map((s) => ({ id: s.id, ...(s.spec ? { spec: s.spec } : {}) })),
@@ -208,6 +195,6 @@ export function competencesAPratiquer(actor: Combatant, def: Pick<ActivityDef, '
 export function refusCandidatActivite(actor: Combatant, def: ActivityDef, cat: Catalogue = catalogueDuProcessus(), compagnons: readonly Combatant[] = [actor]): RefusNonTentable | NonNullable<ReturnType<typeof refusDAcces>> | undefined {
   const ferme = refusDAcces(def, { flags: {}, gameTime: 0, party: [actor], compagnie: { porteurs: compagnons, bourse: {}, lieuxDits: [] } }, cat);
   if (ferme) return ferme;
-  if (!def.freeSkill) return travelActivitySpec(actor, def, {}, cat)?.refus;
+  if (!testLibre(def)) return travelActivitySpec(actor, def, {}, cat)?.refus;
   return competencesAPratiquer(actor, def, cat).some((c) => !c.refus) ? undefined : refusNePeutTenter(actor, { action: dataLabel(def.label) });
 }

@@ -337,9 +337,9 @@ interface Approche { lieu: IdDeLieu; g: Gouvernement; heros: Combatant; delibera
 function persuasionDe(get: Get, step: CascadeStep): Approche | undefined {
   const place = garanti(get().worldMap!.places.find((p) => p.id === step.meta?.lieu), step.id, 'lieu du conseil');
   const g = gouvernementEnPlace(get(), place);
-  const [deliberation, issue] = (['deliberation', 'decision'] as const).map((k) => garanti(step.meta?.[k], step.id, k) as string);
-  const heros = garanti(placeDuHeros(get(), String(garanti(step.actorId ?? step.meta?.heroId, step.id, 'héros au conseil'))), step.id, 'héros au conseil').heros;
-  return g ? { lieu: place.id, g, deliberation, issue, heros, voix: step.meta?.voix as string | undefined } : undefined;
+  const deliberation = garanti(step.meta?.deliberation, step.id, 'délibération'), issue = garanti(step.meta?.decision, step.id, 'issue défendue');
+  const heros = garanti(placeDuHeros(get(), garanti(step.actorId ?? step.meta?.heroId, step.id, 'héros au conseil')), step.id, 'héros au conseil').heros;
+  return g ? { lieu: place.id, g, deliberation, issue, heros, voix: step.meta?.voix } : undefined;
 }
 
 /** Le Test au conseil tombé : réussi, la voix soutient l'issue, ou se laisse percer, et un discours en gagne autant qu'il porte ; raté ou non,
@@ -496,9 +496,9 @@ export const TABLES = {
       const la = persuasionDe(get, step);
       if (!la) return;
       const { deliberation, issue, voix } = la;
-      const facon = step.meta?.facon as Persuasion['facon'];
+      const facon = step.meta?.facon;
       const reaction = reactionAuStatutDe(garanti(step.de?.result, step.id, 'dé tombé').total, get().catalogue);
-      return { insert: [etapeOpposee(get, la, voix === undefined ? { deliberation, issue, voix: null, facon: 'discours' } : { deliberation, issue, voix, facon: facon as FaconDePeser }, reaction)] };
+      return { insert: [etapeOpposee(get, la, voix === undefined ? { deliberation, issue, voix: null, facon: 'discours' } : { deliberation, issue, voix, facon: garanti(facon === 'discours' ? undefined : facon, step.id, 'façon de peser') }, reaction)] };
     },
     /** Le dé de l'intégrité ou du revenu d'une voix, jeté par le MJ. DSLF 096 l.7-18 */
     'voix-percee': (get, set, { id, de, meta, ...step }) => {

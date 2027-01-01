@@ -26,7 +26,7 @@ import { composeRollLabel } from '../libellesDeJet';
 import { surfaceDuChoix, surfaceDuJet, surfaceRow } from '../surfaceDesJets';
 import { dieStep } from '../etapesSansTest';
 import { type BuiltCascadeStep } from '../stepBrand';
-import type { CascadeStepMeta } from '../pendings/etape';
+import type { CascadeStepMeta } from '../pendings/metaDEtape';
 import type { BatchParticipant } from '../pendings/cascade';
 import { rangeeJetee, traceDeLaRangee } from '../jetDeLEtape';
 import { pushStep } from '../cascade';
@@ -212,7 +212,7 @@ interface PinteDuLanceur { camp: CampDeTaverne; who: string }
 /** Lit les données du lanceur posées par `torchonRate`. */
 export function lirePinte(meta: CascadeStepMeta | undefined): PinteDuLanceur {
   const camp = meta?.camp;
-  if ((camp !== 'joueur' && camp !== 'adversaire') || typeof meta?.who !== 'string')
+  if (camp === undefined || meta?.who === undefined)
     throw new Error('[taverneBoisson] étape sans lanceur alors que `torchonRate` le pose (#1906)');
   return { camp, who: meta.who };
 }

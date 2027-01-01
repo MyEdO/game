@@ -233,7 +233,7 @@ export function attackEnv(
     const depuis = pointDeVueDe(attacker, attacker.pos!);
     const regard = (sansStructure: boolean) => lineOfSightCover(scene, depuis, viseeDe(depuis), corpsInterposes(occupants), voile, cat, sansStructure);
     const los = regard(false);
-    // Temps du lieu (`meteoDuLieu`) : EDOC 052 l.31, l.35, l.80.
+    // Temps du lieu (`meteoDuLieu`) : EDOC 052 l.29, l.33, l.78.
     if (tirEmpecheParLeTemps(temps, weapon, objetSourceDeLArme(attacker, weapon), cat)) return { env, blocked: 'temps' };
     if (los.blocked && !weapon.indirect) return { env, blocked: 'ligneDeVue' }; // LDB 13 l.114 ; DPG 27 l.38
     lignesDeLaVisee(battle, attacker, target, weapon, los.blocked, (oeil) => voit(oeil, viseeDe(oeil)), cat).forEach(poser);

@@ -31,6 +31,7 @@ import { testScene } from '../scenes/scene.testkit';
 import type { Combatant } from '../engine/types';
 import { jetsEnVue } from './jetsEnVue';
 
+import { refLabel } from '../data';
 import { nomDe } from '../engine/nom';
 import { faitsDe } from '../engine/faits';
 import { jetDe } from '../engine/journal.testkit';
@@ -114,10 +115,11 @@ describe('#1117 L4 — une bande par ENTRÉE DE RÈGLE (LDB 20 l.86 ≠ l.25/l.5
     }
     expect(vues.map((b) => b.meta?.entry).sort()).toEqual(['contagion', 'infection']);
     expect(vues.map((b) => b.meta?.disease)).toEqual(['infection-mineure', 'infection-mineure']);
+    const infection = refLabel('maladies', { id: 'infection-mineure' });
     // Titres composés par `stepPrecision` : sujet et parenthèse au catalogue, maladie lue à la donnée.
     expect(Object.fromEntries(vues.map((b) => [b.meta?.entry, b.label]))).toEqual({
-      infection: 'Infection Mineure (Blessure critique)',
-      contagion: 'Contagion (Infection Mineure)',
+      infection: `${infection} (Blessure critique)`,
+      contagion: `Contagion (${infection})`,
     });
     expect(c.diseases ?? [], 'rien n’a été contracté en silence').toHaveLength(0);
   });

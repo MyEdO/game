@@ -122,7 +122,7 @@ export function toitureEffective(scene: Pick<Scene, 'roofDefaults'>, body: Archi
  * « suivre » : le champ QUITTE le corps, et un corps qui ne surcharge plus rien perd `roofDefaults`
  * entier. C'est ce qui garde le premier réglage MINIMAL : régler la couverture ne matérialise ni
  * profil ni pente, donc la pente continue de s'adapter à la portée et le profil de suivre la portée.
- * Appelé par le panneau de CORPS de l'inspecteur (`ui/editor/Inspector.tsx`).
+ * Appelé par le panneau de CORPS de l'inspecteur.
  */
 export function poseToitureDeCorps(
   body: ArchitectureBody,

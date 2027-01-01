@@ -1,14 +1,15 @@
 /**
  * LES INFORMATIONS D'UNE AUBERGE : le Test de Ragot de l'Activité `recueillir-informations`, que le groupe tente par l'offre
  * de son établissement (`recueillirLesRumeurs`), et que tentent à la clôture du tour les compagnies de l'IA qui explorent
- * (`allerAuxNouvelles`, MyEdO/game#7128). EDOC 053 l.7, l.23-27 ; MSRC 40 l.176
+ * (`allerAuxNouvelles`, MyEdO/game#7128). EDOC 053 l.7, l.23-27 ; MSRC 40 l.174
  */
 import { dataLabel } from '../data/schemas/dataLabel';
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
+import { issueDeLEtape } from './combat/jetDuTestDeclenche';
 import { activityById } from '../engine/activities';
+import { issueDActivite, testDeclare } from '../engine/resolutionDActivite';
 import { type Difficulty } from '../engine/types';
 import { applyOps } from '../engine/ops';
-import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { cloturer, comptePorteursDeSuite } from './effets/suites';
 import { MAIN_RENDUE } from './effets/marche';
 import { touchActors } from './combatOrParty';
@@ -19,13 +20,12 @@ import { butsDe } from './profilsDeCompagnie';
 import type { Get, Set } from './flowTypes';
 import { hebergementsDuLieu, refusDuService, refusDuServiceFerme } from './lieuFlow';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
-import type { CascadeStepMeta } from './pendings/etape';
+import type { CascadeStepMeta } from './pendings/metaDEtape';
 import { refuserGeste } from './refusVisible';
 import { openPartyTest } from './rollSeam';
 import { aQuoiApprendre, entendreUneRumeur } from './rumeursFlow';
 import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
-import { type Applique } from '../engine/faits';
 import { lieuDuGroupe } from './worldMap';
 import { entrepris } from './gardesDuTest';
 
@@ -44,11 +44,11 @@ export function refusDesRumeurs(s: Jeu, hebergementId: string): RaisonDuRefus | 
 function ouvrirLeRagot(get: Get, set: Set, difficulty: Difficulty | undefined, meta: CascadeStepMeta): void {
   const cat = get().catalogue;
   const def = activityById(ACTIVITY_ID, cat);
-  const test = def?.test;
+  const test = def && testDeclare(def);
   if (!def || !test?.skill) return;
   openPartyTest(get, set, {
     skill: test.skill, sansSoutien: true,
-    ...(typeof meta.compagnie === 'string' ? { membres: membresDebout(get(), meta.compagnie) } : {}),
+    ...(meta.compagnie !== undefined ? { membres: membresDebout(get(), meta.compagnie) } : {}),
     actionLabel: dataLabel(def.label),
     difficulty: difficulty ?? test.difficulty,
     stake: stakeRef('activite', ACTIVITY_ID, undefined, cat),
@@ -96,20 +96,18 @@ export const TABLES = {
   appliers: {
     [INN_GOSSIP_KIND]: entrepris((get, set, step, hero) => {
       const cat = get().catalogue;
-      const porteur = typeof step.meta?.compagnie === 'string' ? step.meta.compagnie : get().compagnieDuGroupe;
+      const porteur = step.meta?.compagnie ?? get().compagnieDuGroupe;
       if (step.result?.success && hero) {
         return { applique: entendreUneRumeur(get, set, { auteur: hero, porteur }, compagnieParId(get(), porteur)?.position?.lieu) };
       }
       const def = activityById(ACTIVITY_ID, cat);
       // EDOC 053 l.27
-      const applique: Applique = [];
-      if (def?.failExtenue && hero) {
-        const op: GameOp = { op: 'condition', id: { id: 'extenue' }, value: 1 }; // EDOC 053 l.7
-        applique.push(...applyOps(hero, [op], {
-          idNeuf: get().forgerUnId, auteurId: null, catalogue: cat, source: { kind: 'activite', id: ACTIVITY_ID },
-        }));
-        set(touchActors(get(), [hero.id]));
-      }
+      if (!def || !hero || !step.result) return { applique: [] };
+      const { ops } = issueDActivite(def, { issue: issueDeLEtape(step, step.result, cat), roll: step.result.roll ?? null }, cat);
+      const applique = applyOps(hero, ops, {
+        idNeuf: get().forgerUnId, auteurId: null, catalogue: cat, source: { kind: 'activite', id: ACTIVITY_ID },
+      });
+      set(touchActors(get(), [hero.id]));
       return { applique };
     }),
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,

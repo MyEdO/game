@@ -9,7 +9,7 @@ import { catalogueDeTest, type LivreDeTest } from '../data/schemas/catalogue/cat
 import { fromBrass, toBrass } from '../engine/money';
 import type { Combatant } from '../engine/types';
 import { withBourseMoney } from '../engine/bourse';
-import { combattantDeTest } from '../engine/combattantDeTest.testkit';
+import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { catalogueDuBanc, ouvrirLeBanc } from './banc.testkit';
 import { partyMoneyTotal } from './bourseFlow';
@@ -21,7 +21,7 @@ import { avecLaPosition } from './compagnies';
 import { etatInitialDuJeu } from './etatInitial';
 import { emptyScene } from './monde/sceneNeuve';
 
-const hero = (id: string): Combatant => ({ id, name: id, items: [], wounds: { current: 10, max: 10 }, conditions: [] } as unknown as Combatant);
+const hero = (id: string): Combatant => (combattantDeTest({ id, label: id, items: [], wounds: blessuresDeBase(10), conditions: [] }));
 
 const source = { book: 'livre-du-banc', page: 1 } as const;
 const commune = 'chambre-commune-nuit';
@@ -214,7 +214,7 @@ describe('La nuit d’auberge sous le Catalogue de la partie', () => {
     sousLeLivreDuRepos({
       'trappings.json': [tarif(commune, prix)],
       'calendarPhases.json': [{ id: 'aube', type: 'calendarPhases', label: 'Aube', seuil: aube, icon: 'temps/aube' }],
-      'lieux-services.json': [{ id: 'auberge', type: 'lieux-services', label: 'Auberge du banc', hebergement: true, couchages }],
+      'lieux-services.json': [{ id: 'auberge', type: 'lieux-services', label: 'Auberge du banc', profil: 'auberge', hebergement: true, couchages }],
     });
 
   it.each(['offre de nuit', 'établissement du lieu'] as const)('lit les services, la note et le réveil de A et B depuis une %s', (ouverture) => {

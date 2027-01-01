@@ -14,7 +14,7 @@ import { drFixe, verdictFixe } from '../engine/tests.testkit';
 import { testAvec, testOuvert } from './testDeScene.testkit';
 
 /**
- * FOUILLER LA PIÈCE (#700) — second déclencheur de la découverte d'une porte secrète : `EDO 58 l.241`,
+ * FOUILLER LA PIÈCE (#700) — second déclencheur de la découverte d'une porte secrète : `EDO 58 l.239`,
  * `LDB 12 l.189`, `LDB 12 l.200` ; une tentative par porte, quel que soit le déclencheur, hors combat.
  */
 

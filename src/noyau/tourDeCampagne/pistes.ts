@@ -99,7 +99,7 @@ export function tomberDansLEmbuscade(get: Get, set: Set, { bande, proie, minute 
 /** Les arrivées échues à la minute du temps du tour. Un trajet sous la règle `voyage-etapes` (`EtatDEtape`), aucune séquence
  *  n'attendant, finit d'abord sa dernière Étape (`etapesDuJour` à toute sa route), tenue ou non (`tenuParUnHumain`), à qui
  *  il confie sa fin (`finirLeTrajet`) ; une séquence attendant déjà, son arrivée attend le pas suivant. Sans elle, sa fin
- *  (`finirLeTrajet`). EDOC 052 l.43 ; Lustria 83 l.9 ; MyEdO/game#6083 ; MyEdO/game#7127 ; MyEdO/game#7138 */
+ *  (`finirLeTrajet`). EDOC 052 l.41 ; Lustria 83 l.9 ; MyEdO/game#6083 ; MyEdO/game#7127 ; MyEdO/game#7138 */
 export function arriverALaMinute(get: Get, set: Set): void {
   for (const { id } of get().compagnies) {
     const trajet = get().tourDeCampagne!.trajets[id];

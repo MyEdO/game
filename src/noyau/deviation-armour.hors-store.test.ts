@@ -17,10 +17,11 @@ import type { AttackResult } from '../engine/modeDeCombat';
 import { draineCascade, tirerLaSeverite } from './cascade.testkit';
 import { stepInteraction } from './interactionDEtape';
 import { MAIN_RENDUE } from './effets/marche';
-import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { PASSE } from './laissezPasser.testkit';
 import { emptyScene } from './monde/sceneNeuve';
+import { naitreLaTouche } from '../engine/modeDeCombat';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -36,23 +37,23 @@ const avecEcailles = (c: Combatant): Combatant => {
 const CHARS = { 'capacite-de-combat': 45, 'capacite-de-tir': 45, force: 40, endurance: 40, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 };
 
 const hero = (p: Partial<Combatant>): Combatant =>
-  (blessuresSurLeProfil({
-    id: 'h1', name: 'Hardi', camp: 'groupe', characteristics: CHARS,
+  (combattantDeTest({
+    id: 'h1', label: 'Hardi', camp: 'groupe', characteristics: CHARS,
     wounds: blessuresDeBase(15), advantage: elanFixe(0), conditions: [], movement: 4, skills: [], talents: [],
     engagedWith: [], pos: { x: 0, y: 0 }, size: 'moyenne', weapons: [], items: [], fate: 0,
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
     ...p,
-  }) as unknown as Combatant);
+  }));
 
 const enemy = (p: Partial<Combatant>): Combatant =>
-  (blessuresSurLeProfil({
-    id: 'e1', name: 'Brute', camp: 'ennemis', important: true /* LDB 18 l.44 : hors Mort subite */, characteristics: CHARS,
+  (combattantDeTest({
+    id: 'e1', label: 'Brute', camp: 'ennemis', important: true /* LDB 18 l.44 : hors Mort subite */, characteristics: CHARS,
     wounds: blessuresDeBase(20), advantage: elanFixe(0), conditions: [], movement: 4, skills: [], talents: [],
     engagedWith: [], pos: { x: 1, y: 0 }, size: 'moyenne',
     weapons: [{ label: 'Gourdin', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, qualities: [] } as Weapon], items: [],
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
     ...p,
-  }) as unknown as Combatant);
+  }));
 
 function setBattle(combatants: Combatant[]): BattleState {
   const battle: BattleState = {
@@ -70,10 +71,10 @@ function setBattle(combatants: Combatant[]): BattleState {
 const critWeapon: Weapon = { label: 'Gourdin', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, qualities: [] };
 // `critLocation: 'corps'` FIGE la localisation re-tirée du Coup Critique (LDB 18 l.55, #80) sur la zone
 // armurée du fixture → la Déviation (#43.2) y sacrifie le PA de façon déterministe.
-const critRes = (): AttackResult => ({
-  hit: true, attackerRoll: 12, netSL: 4, location: 'corps', critLocation: 'corps', damage: 8, woundsLost: 3,
+const critRes = (): AttackResult => (naitreLaTouche({
+  attackerRoll: 12, netSL: 4, location: 'corps', damage: 8, woundsLost: 3,
   critical: true, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST,
-});
+}, 'corps'));
 
 // Une pièce d'armure PORTÉE (héros) — `wornArmourPoints` la lit (equipped + kind:'armor' + pa + locs).
 const wornPiece = (pa: number): ItemInstance =>

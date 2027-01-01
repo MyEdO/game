@@ -300,7 +300,7 @@ export const regles = datasetDe<typeof reglesDef>(reglesJson);
 /** Tables numériques de Disponibilité & de Troc (LDB 59 « Faire son marché » p.290-291) — app-owned
  *  éditable ; consommé par `engine/disponibilite` (mêmes références). */
 export const disponibilite = datasetDe<typeof disponibiliteDef>(disponibiliteJson);
-/** Barèmes de la récolte d'une créature, lus par `engine/harvest`. ZI 46 l.25-64, l.123-140 */
+/** Barèmes de la récolte d'une créature, lus par `engine/harvest`. ZI 46 l.23-62, l.121-138 */
 export const recolte = datasetDe<typeof recolteDef>(recolteJson);
 export const maladies = datasetDe<typeof maladiesDef>(maladiesJson);
 /** Libellé d'affichage d'une Maladie par son id. */
@@ -496,7 +496,7 @@ export const calendarMonths = datasetDe<typeof calendarMonthsDef>(calendarMonths
 export const calendarIntercalary = datasetDe<typeof calendarIntercalaryDef>(calendarIntercalaryJson);
 export const calendarWeekdays = datasetDe<typeof calendarWeekdaysDef>(calendarWeekdaysJson);
 export const calendarPhases = datasetDe<typeof calendarPhasesDef>(calendarPhasesJson);
-/** La météo, terre et mer : ses tables et les degrés de chaque axe du ciel. EDOC 052 l.5-45 ; MDG 63 l.3-140 */
+/** La météo, terre et mer : ses tables et les degrés de chaque axe du ciel. EDOC 052 l.5-43 ; MDG 63 l.3-140 */
 const weatherData = datasetDe<typeof weatherDef>(weatherJson);
 /** Une table par saison ou par lieu, `entries` = plages de son dé `die` → les axes qu'elle tire (`src/noyau/tirageDuCiel.ts`). */
 export const weather = weatherData.saisons;

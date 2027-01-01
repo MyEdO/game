@@ -437,7 +437,7 @@ export interface Depense {
 /** Ce qu'une cotisation a payé : la somme de chaque bourse débitée, et son fait d'argent. MyEdO/game#6850 */
 export interface Paiement { sommes: Record<string, Money>; faits: EntreeDuJournal[] }
 
-/** LDB 57 l.30-36 */
+/** LDB 58 l.30-36 */
 function ecrireBourses(
   s: Jeu, idNeuf: FabriqueDId, montants: Record<string, (actuel: Money) => Money>,
   cat: Catalogue, compte?: { beneficiaires: Readonly<Record<string, Money>>; motif: MotifDeDepense },

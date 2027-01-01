@@ -21,6 +21,7 @@ import { carrieresOffertes, draftLevel, especesOffertes, newDraft, withCareer, w
 import { apresLeGeste } from './pagesDeLaCreation';
 import { rubriquesDeLaPage, type PageDeCreation } from './vueDeLaCreation';
 import { avecLesTalents, brouillonAuxJets } from './remplir.testkit';
+import { enTexte } from '../../lib/enTexte';
 
 const source = { book: 'livre-de-base', page: 1 } as const;
 const vierge = catalogueDeCreation();
@@ -123,7 +124,7 @@ describe('l’utilisation d’un Talent octroyé est un choix du joueur', () => 
     const d = withStar(utilisation(brouillonAuxJets(leve(7), 'chars', cat), 'skills.talents', ADRESSE_ESPECE, USAGES[0]), signeATalent.id);
     const choisie = (b: CreatorDraft) => {
       const r = rubriquesDeLaPage(b, 'star', undefined, cat).find((x) => x.id === `utilisation/${ADRESSE_SIGNE}`);
-      return r?.genre === 'choix' ? r.options.filter((o) => o.choisie).map((o) => String(o.geste.args[1])) : null;
+      return r?.genre === 'choix' ? r.options.filter((o) => o.choisie).map((o) => enTexte(o.geste.args[1])) : null;
     };
     const duSigne = (b: CreatorDraft) => talentsDe(apercuDuHeros(b, cat), TALENT).filter((k) => k !== cle({ id: TALENT, spec: USAGES[0] }));
     expect([duSigne(d), choisie(d)]).toEqual([[], []]);
@@ -183,7 +184,7 @@ describe('garde sur tout le catalogue : le héros final du brouillon complet est
         const d = { ...leveSansDes, jetsDesDotations: Object.fromEntries(desDesDotations(leveSansDes, banc).map(({ adresse, de }) => [adresse, rollDice(de, flux)])) };
         brouillon = d;
         const refus = refusDuBrouillon(d, banc);
-        if (refus !== null) refuses.push(`${sp.id}/${carriere.id}/${seed} : ${refus}`);
+        if (refus !== null) refuses.push(`${sp.id}/${carriere.id}/${seed} : ${enTexte(refus)}`);
         const heros = buildHero(d, idsDeTest, 'h', banc);
         const tem = temoin!;
         const ou = `${sp.id}/${carriere.id}/${seed}`;

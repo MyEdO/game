@@ -86,7 +86,7 @@ function recolte(herboriste = true): { banc: Banc; h: Combatant } {
   const banc = ouvrirLeBanc({ catalogue: CATALOGUE, etat: { party: [h], screen: 'interlude' } });
   banc.setState((s) => ({
     worldMap: carte(partyWalkSpeed([h])),
-    gameTime: fromDate({ annee: 2512, mois: 8, jour: 10, heure: 12, minute: 0 }, CATALOGUE),
+    gameTime: fromDate({ annee: 2512, mois: 'brauzeit', jour: 10, heure: 12, minute: 0 }, CATALOGUE),
     ...avecLaPosition(s, { lieu: lieuDeTest('hameau') }),
   }));
   banc.actions.ouvrirLInterlude(1);

@@ -1,6 +1,6 @@
 /**
  * LES VALEURS D'UNE RÈGLE (`regles.json`) : les durées, les parts et les seuils que le moteur lit dans sa fiche, du livre ou de son arbitrage (`maison`).
- * LDB 23 l.5 ; LDB 54 l.84-86 ; AA 21 l.5, l.261-263 ; ADE II 27 l.42, ADE II 28 l.21, l.46 ; DSLF 086 l.11 ; MDG 75 l.29 ; EERC 100 l.63 ; MSRC 40 l.269
+ * LDB 23 l.5 ; LDB 54 l.84-86 ; AA 21 l.5, l.261-263 ; ADE II 27 l.42, ADE II 28 l.21, l.46 ; DSLF 086 l.11 ; MDG 75 l.29 ; EERC 100 l.63 ; MSRC 40 l.267
  */
 import { moneySchema } from './valeurs/monnaie';
 import { z } from 'zod';
@@ -120,7 +120,7 @@ export const appelDUnChefSchema = nommerChamps(z.strictObject({ donnesPct: pourC
   gardesPct: { label: 'Complet gardé (%)', hint: 'La part de son complet que son poste doit garder ensuite' },
 });
 
-/** MSRC 40 l.269 */
+/** MSRC 40 l.267 */
 export const valeursDeLEscarmoucheSchema = nommerChamps(z.strictObject({ poidsDUnDefenseur: nombreNonNul, hommesAuPlateau: nombre, roundsDUnSiege: nombreNonNul, saisonsDeLaMilice: z.array(saisonSchema) }), {
   poidsDUnDefenseur: { label: 'Poids d’un défenseur', hint: 'Les assaillants que vaut un défenseur derrière une enceinte qu’ils n’ont pas de quoi forcer' },
   hommesAuPlateau: { label: 'Hommes au plateau', hint: 'Par camp, au plus ; au-delà, la rencontre se résume' },

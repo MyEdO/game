@@ -302,7 +302,7 @@ export const besoinDuMode = (target: Combatant, mode: HealMode, cat: Catalogue =
 
 /** Pourquoi le Trait de `target` l'exclut de l'acte de soin `mode`, ou `null`. VDM 83 l.189 ; LDB 85 l.421 ; CRB 115 l.366 */
 const soinExclu = (target: Combatant, mode: HealMode, cat: Catalogue): 'soinMagiqueSeul' | 'guerisonReservee' | null => {
-  if (mode !== 'remede' && traitCapability(target.traits, 'soinMagiqueSeul', cat)) return 'soinMagiqueSeul';
+  if (mode !== 'remede' && traitCapability(target, 'soinMagiqueSeul', cat)) return 'soinMagiqueSeul';
   return mode === 'blessures' && guerisonReservee(target, undefined, cat) ? 'guerisonReservee' : null;
 };
 
@@ -419,7 +419,7 @@ export interface LimitesDuSoin {
 /** `target` ne regagne-t-il ses Blessures que par d'autres voies que `voie` (Trait `seuleGuerison`) : ni l'attaque que la
  *  donnée nomme, ni l'un des Traits qu'elle excepte ? LDB 85 l.421 ; CRB 115 l.366 */
 export function guerisonReservee(target: Combatant, voie: VoieDuSoin | undefined, cat: Catalogue): boolean {
-  const porteur = traitALaCapacite(target.traits, 'seuleGuerison', cat);
+  const porteur = traitALaCapacite(target, 'seuleGuerison', cat);
   const seule = porteur && entreeDe('traits', porteur.id, cat)?.capabilities?.seuleGuerison;
   if (!seule) return false;
   if (voie?.attackKind !== undefined && voie.attackKind === entreeDe('maneuvers', seule.manoeuvre.id, cat)?.kind) return false;

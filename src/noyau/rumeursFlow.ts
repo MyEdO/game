@@ -99,7 +99,7 @@ const FACES_PAR_SUJET = 100;
 
 /** Le héros `auteur` rapporte une rumeur à sa compagnie `porteur`, née au lieu `neeA` (absent : en chemin) : un sujet qu'elle
  *  ne connaît pas (`sujetsInconnus`), tiré en secret par le dé du monde ou par le siège MJ (`deEnSilence`) ; sans aucun,
- *  une rumeur de prix (`entendreUneRumeurDePrix`). EDOC 053 l.23-27 ; LDB 23 l.201 ; MSRC 40 l.176 */
+ *  une rumeur de prix (`entendreUneRumeurDePrix`). EDOC 053 l.23-27 ; LDB 23 l.201 ; MSRC 40 l.174 */
 export function entendreUneRumeur(get: Get, set: Set, { auteur, porteur }: Oreille, neeA?: IdDeLieu): Applique {
   const sujets = sujetsInconnus(get(), porteur, neeA);
   if (!sujets.length) return entendreUneRumeurDePrix(get, set, { auteur, porteur }, neeA ?? null);
@@ -136,8 +136,8 @@ export const GENRES_D_ETAPE = [DE_DE_LA_RUMEUR] as const;
 export const TABLES = {
   appliers: {
     [DE_DE_LA_RUMEUR]: (get, set, { id, de, meta }) => {
-      const porteur = String(meta?.compagnie);
-      if (!porteurParId(get(), String(meta?.heroId))) return {};
+      const porteur = garanti(meta?.compagnie, id, 'compagnie qui retient la rumeur');
+      if (!porteurParId(get(), garanti(meta?.heroId, id, 'héros de la rumeur'))) return {};
       return { applique: retenirLaRumeur(get, set, sujetsInconnus(get(), porteur, meta?.lieu), garanti(de?.result, id, 'dé tombé').total) };
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,

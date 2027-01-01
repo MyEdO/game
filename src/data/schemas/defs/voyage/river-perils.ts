@@ -1,5 +1,5 @@
 import { nommerChamps } from '../../grammaire/meta';
-/** MSRC 31 l.3-33, MSRC 32 l.3-17 ; MSRC 24 l.21-36 ; SYL 09 l.137-139 */
+/** MSRC 31 l.3-33, MSRC 32 l.3-17 ; MSRC 24 l.21-36 ; SYL 09 l.135-137 */
 import { z } from 'zod';
 import { document } from '../../grammaire/document';
 import { maisonSchema, sourceRefSchema } from '../../grammaire/valeurs/source';
@@ -24,18 +24,18 @@ const doc = document(
         label: z.string(),
         kind: enumNomme({ navigation: 'Évité par la navigation', obstacle: 'Barre le passage', perception: 'Connu ou repéré par le timonier', certain: 'Subi sans Test', ecluse: 'Une écluse de la route' }),
         /** La Difficulté du Test d'évitement, celle de la navigation sinon ; `manoeuvre` y ajoute les DR de Manœuvre du bateau.
-         *  SYL 09 l.138 */
+         *  SYL 09 l.136 */
         difficulty: difficultySchema.optional(),
         manoeuvre: z.literal(true).optional(),
         /** Test de Navigation raté : `hullHits` coups à la coque, chacun de `damagePerHit` Dégâts, plus les DR de l'échec sous
-         *  `plusDR`, puis le risque d'échouage. MSRC 31 l.9 ; SYL 09 l.138 */
+         *  `plusDR`, puis le risque d'échouage. MSRC 31 l.9 ; SYL 09 l.136 */
         echec: nommerChamps(z.strictObject({ hullHits: z.number(), damagePerHit: z.number(), plusDR: z.literal(true).optional(), echouageChancePct: z.number().optional() }), {
           hullHits: { label: 'Coups à la coque' },
           damagePerHit: { label: 'Dégâts par coup' },
           plusDR: { label: 'Dégâts augmentés des DR de l’échec' },
           echouageChancePct: { label: 'Risque d’échouage (%)' },
         }).optional(),
-        /** Ce que cause un péril certain, sans aucun Test : le bateau s'échoue, ou sa coque prend un État. SYL 09 l.137, l.139 */
+        /** Ce que cause un péril certain, sans aucun Test : le bateau s'échoue, ou sa coque prend un État. SYL 09 l.135, l.137 */
         echouage: z.literal(true).optional(),
         etat: ref('etat').optional(),
         /** Barrage (l.128) : Endurance/Blessures tirées, bélier +`ramDamage`. */

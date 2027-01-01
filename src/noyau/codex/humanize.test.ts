@@ -14,6 +14,10 @@ import type { Condition } from '../../engine/flowCore';
 import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
 import type { Formula } from '../../engine/ops/formules';
 import { libelleDeDifficulte } from '../../engine/types';
+import { MALADIES_DE_TEST, idDeMaladie } from '../../engine/maladie.testkit';
+import { poserLeDataset } from '../../data/datasetDeTest.testkit';
+
+poserLeDataset('maladies', (livre) => [...livre, ...MALADIES_DE_TEST]);
 
 const AUCUN_ETAT: readonly EtatDeclare[] = [];
 
@@ -210,7 +214,7 @@ describe('humanizeCondition — états de campagne (#2539) : libellés des état
   it('l’état, sa valeur et le héros désigné se disent par leur LIBELLÉ ; « n’est pas mort » sous négation', () => {
     const etatsDeCampagne: NarratifBlock['etats'] = [
       { id: 'sosie', label: 'Le sosie', source: { book: 'ennemi-dans-l-ombre', page: 26, note: 'EDO 16 l.17' }, forme: { kind: 'membre' } },
-      { id: 'issue', label: 'Issue du procès', source: { book: 'ennemi-dans-l-ombre', page: 17, note: 'EDO 09 l.163' }, forme: { kind: 'enum', valeurs: [{ id: 'condamne', label: 'Condamné' }] } },
+      { id: 'issue', label: 'Issue du procès', source: { book: 'ennemi-dans-l-ombre', page: 17, note: 'EDO 09 l.161' }, forme: { kind: 'enum', valeurs: [{ id: 'condamne', label: 'Condamné' }] } },
     ];
     expect(humanizeCondition({ kind: 'etat', etat: 'issue', value: 'condamne' }, etatsDeCampagne, false, CAT)).toBe('l\'état de campagne « Issue du procès » vaut « Condamné »');
     expect(humanizeCondition({ kind: 'not', of: { kind: 'partyDead', who: { etat: 'sosie' } } }, etatsDeCampagne, false, CAT)).toBe('le héros désigné par « Le sosie » n\'est pas mort');
@@ -251,9 +255,9 @@ describe('humanizeOp — la rédaction d’une op posée, que le journal et la p
   });
   const dit = (o: GameOp) => humanizeOp(o, CAT_DES_OPS);
 
-  it('un symptôme gagné ou aggravé nomme son échelon de sévérité (EDOC 052 l.57)', () => {
+  it('un symptôme gagné ou aggravé nomme son échelon de sévérité (EDOC 052 l.55)', () => {
     const CAT_DES_SYMPTOMES = catalogueDeTest({ 'symptoms.json': [{ id: 'fievre', type: 'symptoms', label: 'Fièvre', source }] });
-    const symptome = { disease: { id: 'pneumonie' }, symptom: { id: 'fievre' } } as const;
+    const symptome = { disease: { id: idDeMaladie('pneumonie-de-test') }, symptom: { id: 'fievre' } } as const;
     expect([
       humanizeOp({ op: 'aggravateSymptom', ...symptome, gravite: 'grave' }, CAT_DES_SYMPTOMES),
       humanizeOp({ op: 'aggravateSymptom', ...symptome, gravite: 'moderee' }, CAT_DES_SYMPTOMES),

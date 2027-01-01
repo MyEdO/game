@@ -1,5 +1,6 @@
 /** Les Traits du personnage. */
-import { choixDeLArg, entreeDe, facultatifsOfferts, ficheEditee, makeRNG, type SceneEntity, type TraitPose } from '../../src/noyau';
+import { enTexte } from '../../src/lib/enTexte';
+import { choixDeLArg, entreeDe, facultatifsOfferts, ficheEditee, type RNG, type SceneEntity, type TraitPose } from '../../src/noyau';
 import { libelleDeDesignation } from './gabarits';
 import { auCombat, catalogue, type Choix, libelleDe, NARRATIF, specialisationsDe } from './atelier';
 
@@ -9,11 +10,11 @@ export interface TraitDAuteur { rang: number; id: string; libelle: string; arg?:
 
 /** Le libellé d'un Trait posé `t` : son nom, sa Précision, son Indice. */
 const libelleDuTrait = (t: { id: string; arg?: string; value?: unknown }): string =>
-  `${libelleDeDesignation('traits', { id: t.id, spec: t.arg })}${t.value !== undefined ? ` ${String(t.value)}` : ''}`;
+  `${libelleDeDesignation('traits', { id: t.id, spec: t.arg })}${t.value !== undefined ? ` ${enTexte(t.value)}` : ''}`;
 
 /** Les Traits que l'auteur pose sur `ent` (`combat.optionals`), hors notes du Bestiaire. MyEdO/game#5815 */
 export const traitsDAuteur = (ent: SceneEntity): TraitDAuteur[] => (ent.combat?.optionals ?? []).flatMap((o, rang) =>
-  ('note' in o ? [] : [{ rang, id: o.id, libelle: libelleDe('traits', o.id), ...(o.arg ? { arg: o.arg } : {}), ...(o.value !== undefined ? { value: String(o.value) } : {}), aIndice: o.value !== undefined || !!entreeDe('traits', o.id, catalogue())?.indice }]));
+  ('note' in o ? [] : [{ rang, id: o.id, libelle: libelleDe('traits', o.id), ...(o.arg ? { arg: o.arg } : {}), ...(o.value !== undefined ? { value: enTexte(o.value) } : {}), aIndice: o.value !== undefined || !!entreeDe('traits', o.id, catalogue())?.indice }]));
 
 /** `ent` aux options `optionals` (`combat.optionals`), retirées vides. */
 const auxOptions = (ent: SceneEntity, optionals: NonNullable<NonNullable<SceneEntity['combat']>['optionals']>): SceneEntity =>
@@ -47,9 +48,8 @@ export function traitsAProposer(ent: SceneEntity): { aPreciser: Choix[]; faculta
 }
 
 /** `ent` où chaque Trait que son profil laisse au choix prend autant de précisions qu'il en laisse, de celles que son registre connaît,
- *  toutes différentes, tirées sur la graine `graine`. */
-export function auxTraitsPrecises(ent: SceneEntity, graine: number): SceneEntity {
-  const rng = makeRNG(graine);
+ *  toutes différentes, tirées de `rng`. */
+export function auxTraitsPrecises(ent: SceneEntity, rng: RNG): SceneEntity {
   const restantes = (e: SceneEntity) => traitsAProposer(e).aPreciser.flatMap(({ id }) => {
     const prises = (e.combat?.optionals ?? []).flatMap((o) => ('id' in o && o.id === id ? [o.arg] : []));
     const libres = (specialisationsDe('traits', id) ?? []).filter((s) => !prises.includes(s.id));

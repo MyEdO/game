@@ -111,7 +111,7 @@ export function texteDeLIncantation(e: Extract<EntreeDuJournal, { sorte: 'incant
   }
 }
 
-/** La phrase de l'étape `e` du déroulé d'un Sort. LDB 46 l.114 ; LDB 85 l.302 ; LDB 47 l.338 ; LDB 40 l.36 */
+/** La phrase de l'étape `e` du déroulé d'un Sort. LDB 46 l.114 ; LDB 85 l.302 ; LDB 47 l.338 ; LDB 40 l.36 ; VDM 85 l.103 */
 export function texteDeLEtapeDuSort(e: EtapeDuSort): string {
   switch (e.etape) {
     case 'imparfaiteDegradee': return t('journal.etapeDuSort.imparfaiteDegradee', { name: e.lanceur.nom });
@@ -119,6 +119,7 @@ export function texteDeLEtapeDuSort(e: EtapeDuSort): string {
     case 'rebond': return t('journal.etapeDuSort.rebond', { sort: refLabel('spells', e.sort), name: e.cible.nom });
     case 'colere': return t('journal.etapeDuSort.colere', { name: e.lanceur.nom, unites: e.unites, peche: e.peche });
     case 'prixDeSurincantation': return t('journal.etapeDuSort.prixDeSurincantation', { name: e.lanceur.nom, source: libelleDeLEntite(e.source) });
+    case 'tempete': return t(`journal.etapeDuSort.tempete.${e.axe}`, { name: e.lanceur.nom, dr: e.dr });
   }
 }
 
@@ -522,7 +523,7 @@ export function texteDuManqueDAir(f: Extract<FaitApplique, { genre: 'privation';
   return t(textes.tombe, { name });
 }
 
-/** La phrase d'une maladie par son issue. LDB 20 l.10-14, l.170, l.194 ; EDOC 052 l.75 */
+/** La phrase d'une maladie par son issue. LDB 20 l.10-14, l.170, l.194 ; EDOC 052 l.73 */
 export function texteDeMaladie(f: Extract<FaitApplique, { genre: 'maladie' }>, name: string): string {
   const disease = refLabel('maladies', { id: f.id });
   switch (f.issue) {
@@ -533,7 +534,7 @@ export function texteDeMaladie(f: Extract<FaitApplique, { genre: 'maladie' }>, n
   }
 }
 
-/** La phrase d'une Durée de maladie allongée, raccourcie ou inchangée. EDOC 052 l.75 ; LDB 41 l.84 ; LDB 20 l.194 */
+/** La phrase d'une Durée de maladie allongée, raccourcie ou inchangée. EDOC 052 l.73 ; LDB 41 l.84 ; LDB 20 l.194 */
 export function texteDeDureeDeMaladie(f: FaitDeDureeDeMaladie, name: string): string {
   const disease = refLabel('maladies', { id: f.id });
   if (f.valeur > 0) return t('dz.persists', { name, disease, days: f.valeur });

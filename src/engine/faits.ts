@@ -460,10 +460,10 @@ export type FaitDObjet = FaitSurUneCible & { genre: 'objet' } & (
 export const surUnePieceDArmure = (f: FaitDObjet): f is Extract<FaitDObjet, { objet: { armure: HitLocation } }> => 'armure' in f.objet;
 
 /** Un bien d'un propriétaire, tel que le fait le nomme à sa naissance : un objet du catalogue ou de la campagne, un objet
- *  personnalisé, ou une Possession du registre (bête, serviteur, véhicule, navire). LDB 58 l.11, l.23, l.27 */
+ *  personnalisé, ou une Possession du registre (bête, serviteur, véhicule, navire). LDB 57 l.11, l.23, l.27 */
 export type ObjetPossede = { trapping: string; nom: PlayerText } | { custom: PlayerText } | { possession: Designe };
 
-/** Un bien entré dans les biens de la cible (+) ou sorti (−). LDB 58 l.9 ; LDB 59 l.54 */
+/** Un bien entré dans les biens de la cible (+) ou sorti (−). LDB 57 l.9 ; LDB 59 l.54 */
 export interface FaitDePossession extends FaitSurUneCible {
   genre: 'possession';
   objet: ObjetPossede;
@@ -564,7 +564,7 @@ export type IssueDeMaladie =
   | { issue: 'resiste'; valeur: 1 }
   /** CRB 039 l.153 */
   | { issue: 'incisee'; valeur: -1; symptome: string }
-  /** LDB 20 l.194 ; EDOC 052 l.75 */
+  /** LDB 20 l.194 ; EDOC 052 l.73 */
   | { issue: 'aggravee' | 'muee'; valeur: 1; vers: string };
 
 /** Une maladie et son issue. LDB 20 l.10-14 */
@@ -595,7 +595,7 @@ export interface FaitDeMonture extends FaitSurUneCible {
   valeur: 1 | -1;
 }
 
-/** La Durée d'une maladie portée allongée (+) ou raccourcie (−) de `valeur` jours ; 0 : inchangée. EDOC 052 l.75 ;
+/** La Durée d'une maladie portée allongée (+) ou raccourcie (−) de `valeur` jours ; 0 : inchangée. EDOC 052 l.73 ;
  *  LDB 41 l.84 ; MSRC 10 l.91, l.141 ; LDB 20 l.194 */
 export interface FaitDeDureeDeMaladie extends FaitSurUneCible {
   genre: 'dureeDeMaladie';

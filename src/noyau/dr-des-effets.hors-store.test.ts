@@ -76,7 +76,7 @@ const CATALOGUES: Record<Coeur, Catalogue> = {
   '4e': catalogueAvec({ 'talents.json': [TALENT_AU_DR, TALENT_HORS_COMBAT, TALENT_SANS_MALUS] }, JEU_DE_TEST.composition),
   '5e': catalogueAvec({ 'talents.json': [TALENT_AU_DR, TALENT_A_L_AVANTAGE, TALENT_HORS_COMBAT, TALENT_SANS_MALUS] }, JEU_DE_TEST_5E.composition),
 };
-const PRIERE = { id: 'temoin', label: 'Témoin', ecole: 'Béni', famille: 'beni', cn: 0, range: null, target: 1, duration: null, desc: '', source: { book: 'LDB', page: 0 } } as never;
+const PRIERE = { id: 'temoin', label: 'Témoin', famille: 'beni', cn: 0, range: null, target: 1, duration: null, desc: '', source: { book: 'LDB', page: 0 } } as never;
 const COMPETENCES = ['escalade', 'commandement', 'priere', 'corps-a-corps', 'guerison'] as const;
 
 /** Un porteur à 43 partout dont un effet porte `bonus` DR à chaque Compétence des Tests joués ici. */
@@ -228,7 +228,7 @@ describe('le DR de l’effet, une fois sur un dé choisi, relu ou annoncé (CRB 
   });
 
   it('le DR borné à un Domaine juge le seul sort de ce Domaine, une fois (CRB 046 l.17)', () => {
-    const sort = (domaine: string) => ({ id: 'arcane', label: 'Arcane', ecole: 'Magie des Arcanes', famille: 'arcane', domain: { id: domaine }, cn: 0 }) as never;
+    const sort = (domaine: string) => ({ id: 'arcane', label: 'Arcane', famille: 'arcane', domain: { id: domaine }, cn: 0 }) as never;
     const mage = (bonus: number) => porteur(0, {
       skills: [{ id: 'langue', spec: 'magick', advances: 1, characteristic: 'intelligence' }],
       activeEffects: [{ label: 'Augures', bonus: 0, duration: { scale: 'rounds', left: 9 }, drBonus: [{ skill: { id: 'langue', spec: 'magick' }, domaine: 'cieux', bonus }] }],
@@ -537,7 +537,7 @@ describe.each(['4e', '5e'] as const)('au cœur %s, le dé jeté lit les DR que s
     }],
     'porte enfoncée': ['capacite-de-combat', (portee, leve) => {
       const { banc, H } = combat('H', portee);
-      banc.getState().enfoncerLaPorte({ label: 'Porte', doorBE: 0, doorB: 90, heroIds: [H.id] });
+      banc.getState().enfoncerLaPorte({ label: 'Porte', BE: 0, B: 90, heroIds: [H.id] });
       return lancer(banc, H.id, leve);
     }],
     ...Object.fromEntries((regleDElanJoue('desengagementParAcrobaties', cat) ? ['esquive', 'acrobaties'] as const : ['esquive'] as const).map((voie): [string, [NonNullable<Portee['characteristic']>, Joue]] => [`désengagement par ${voie}`, ['agilite', (portee, leve) => {

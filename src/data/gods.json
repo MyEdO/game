@@ -4669,7 +4669,7 @@
           "kind": "blocs",
           "sec": "largest-temple-zhufbar",
           "secOcc": 1,
-          "b0": 3,
+          "b0": 2,
           "finSec": "strictures",
           "finSecOcc": 7,
           "b1": 0,
@@ -4680,14 +4680,14 @@
     "source": {
       "book": "guide-des-nains",
       "page": 141,
-      "note": "DPG 39 l.187-211"
+      "note": "DPG 39 l.187-209"
     },
     "associatedSkills": [
       "metier",
       "savoir",
       "evaluation"
     ],
-    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.67), déduite de l’ingénierie (DPG 39 l.197)."
+    "maison": "Compétences associées : liste d’adaptation (LDB 40 l.61, l.67), déduite de l’ingénierie (DPG 39 l.195)."
   },
   {
     "id": "bylorak",

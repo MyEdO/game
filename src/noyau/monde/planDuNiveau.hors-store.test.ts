@@ -577,7 +577,7 @@ describe('équipement du plan (MyEdO/game#5601)', () => {
 
 describe('les sorts d’un plan de carrière (MyEdO/game#6002)', () => {
   const sort = (id: string, famille: 'mineure' | 'chaos') => ({
-    id, type: 'spells', label: `Sort de test ${id}`, ecole: famille === 'mineure' ? 'Magie mineure' : 'Magie du Chaos', subType: null, cn: 0,
+    id, type: 'spells', label: `Sort de test ${id}`, cn: 0,
     range: { kind: 'self' }, target: { kind: 'self' }, duration: { kind: 'instant' }, desc: 'Sort de test.',
     effects: { kind: 'sequence', etapes: [{ kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'narrative', texte: 'Sort de test.' }] } }] },
     source: { book: 'livre-de-base', page: 240 }, famille,

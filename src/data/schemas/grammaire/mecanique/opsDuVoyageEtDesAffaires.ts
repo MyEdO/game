@@ -172,7 +172,7 @@ export const OPS_DU_VOYAGE_ET_DES_AFFAIRES = {
    *  LSS 35 l.65 ; LSS 38 l.98-118 */
   perilDuLieu: nommerChamps(z.strictObject({ op: z.literal('perilDuLieu'), acte: acteDeRisqueSchema, plus: z.number().int().min(1).optional() }),
     { op: { label: "opération" }, acte: { label: "acte" }, plus: { label: "score ajouté" } }),
-  /** Le bateau de la descente en cours subit ce péril, survenu. SYL 09 l.137-139 */
+  /** Le bateau de la descente en cours subit ce péril, survenu. SYL 09 l.135-137 */
   perilDuBateau: nommerChamps(z.strictObject({ op: z.literal('perilDuBateau'), peril: ref('riverPeril') }), { op: { label: "opération" }, peril: { label: "péril", texte: { regime: "technique" } } }),
   /** Le trajet en cours prend un jour de retard, ou `heures` : sur terre, l'horloge, l'Exposition et la contagion de ce temps
    *  de route ; sur le fleuve, des heures de la journée. LDB 51 l.215 ; MSRC 25 l.39 */
@@ -190,9 +190,9 @@ export const OPS_DU_VOYAGE_ET_DES_AFFAIRES = {
   /** La bête en fuite est perdue. EDOC 054 l.54 */
   monturePerdue: nommerChamps(z.strictObject({ op: z.literal('monturePerdue') }), { op: { label: "opération" } }),
   /** Le héros visé fait un Test d'Exposition sous la Météo de l'Étape terrestre en cours, ou sous la `temperature` du lieu où il
-   *  entre. EDOC 052 l.43, EDOC 054 l.54 ; LDB 18 l.324-332 ; DSLF 114 l.72 */
+   *  entre. EDOC 052 l.41, EDOC 054 l.54 ; LDB 18 l.324-332 ; DSLF 114 l.72 */
   testDExposition: nommerChamps(z.strictObject({ op: z.literal('testDExposition'), temperature: ref('temperature').optional() }), { op: { label: "opération" }, temperature: { label: "Température du lieu", hint: "Vide : celle de la Météo de l’Étape", texte: { regime: "technique" } } }),
-  /** Le héros visé suffoque sous l'eau tant que l'État `etat` l'y tient, et lutte Round après Round. LDB 18 l.342-344 ; SYL 09 l.145 */
+  /** Le héros visé suffoque sous l'eau tant que l'État `etat` l'y tient, et lutte Round après Round. LDB 18 l.342-344 ; SYL 09 l.143 */
   noyade: nommerChamps(z.strictObject({ op: z.literal('noyade'), etat: refDEtatSchema }), { op: { label: "opération" }, etat: { label: "État qui retient" } }),
 
   failliteBancaire: nommerChamps(z.strictObject({ op: z.literal('failliteBancaire') }), { op: { label: "opération" } }),

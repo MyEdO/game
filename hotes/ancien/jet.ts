@@ -78,10 +78,27 @@ export interface Testeur { portrait: string; choisi: boolean; attrs?: string }
 export const testeurs = (rubrique: string, heros: readonly Testeur[]): string =>
   `<div class="testeurs" data-primitive="testeurs"><span class="rubrique">${rubrique}</span>${heros.map((h) => `<div class="t${h.choisi ? ' choisi' : ''}"${h.attrs ? ` ${h.attrs}` : ''}>${h.portrait}</div>`).join('')}</div>`;
 
+/** Ce que tiennent les places du réglage (`PLACES_DU_REGLAGE`) : ses cartes, deux par rang ou trois au tiers d'un seul,
+ *  et ses lignes. */
+const CARTES_DU_REGLAGE = 4, CARTES_PAR_RANG = 2, CARTES_AU_TIERS = 3, LIGNES_DU_REGLAGE = 3;
+/** Les `cartes` d'un réglage et les pièces de chacune de ses `lignes`, réparties sans que deux places se croisent : sous
+ *  des cartes, une pièce par ligne, à la sienne si elle est seule, sinon dans leur ordre sur les lignes que les cartes
+ *  laissent libres ; ce qui n'a pas de place se replie (`replies`). */
+export function repartirLeReglage(cartes: readonly string[], lignes: readonly (readonly string[])[]): { cartes: readonly string[]; lignes: readonly string[]; replies: readonly string[] } {
+  if (!cartes.length) return { cartes, lignes: lignes.map((l) => l.join('')), replies: [] };
+  const prises = cartes.length > CARTES_AU_TIERS ? 2 : 1, libres = LIGNES_DU_REGLAGE - prises;
+  const pieces = lignes.flat(), aLaSienne = pieces.length === 1 ? Math.max(0, lignes.findIndex((l) => l.length) - prises) : 0;
+  return {
+    cartes: cartes.slice(0, CARTES_DU_REGLAGE),
+    lignes: [...Array<string>(prises + aLaSienne).fill(''), ...pieces.slice(0, libres)],
+    replies: [...pieces.slice(libres), ...cartes.slice(CARTES_DU_REGLAGE)],
+  };
+}
+
 /** Les réglages d'un jet avant le dé, au centre : le cadre du centre et ses places (`PLACES_DU_REGLAGE`), les mêmes
  *  quelle que soit la situation : sur quoi il porte (`sous`) ; la sorte du Test et sa difficulté (`mot`), suivies de ses `notes` ; la `figure` ;
  *  les `lignes` de réglage, une par place, à côté de la figure ou, sans elle, pleines ; les `cartes` de choix ou
- *  d'enjeu ; le `cumul` d'un Test étendu ; la `phrase`. Une nature absente laisse sa place vide. Le contenu de chaque
+ *  d'enjeu, trois au tiers d'un rang quand la deuxième ligne tient le leur ; le `cumul` d'un Test étendu ; la `phrase`. Une nature absente laisse sa place vide. Le contenu de chaque
  *  place de la fenêtre. */
 export const reglage = ({ sous, mot, notes = '', figure = '', lignes = [], cartes = [], cumul = '', phrase = '' }: { sous: string; mot: string; notes?: string; figure?: string; lignes?: readonly string[]; cartes?: readonly string[]; cumul?: string; phrase?: string }): AuxPlaces => ({
   centre: '<div id="verdict" class="grille" data-primitive="reglage"></div>',
@@ -89,7 +106,7 @@ export const reglage = ({ sous, mot, notes = '', figure = '', lignes = [], carte
   'reglage-mot': notes ? `<div class="notes">${nom({ texte: mot, taille: 'petit', cle: 'sorte' })}${notes}</div>` : nom({ texte: mot, taille: 'petit', cle: 'sorte' }),
   'reglage-figure': figure,
   ...Object.fromEntries(lignes.map((l, k) => [`reglage-${figure ? 'ligne' : 'pleine'}-${k + 1}`, l])),
-  ...Object.fromEntries(cartes.map((c, k) => [`reglage-carte-${k + 1}`, c])),
+  ...Object.fromEntries(cartes.map((c, k) => [`reglage-${cartes.length > CARTES_PAR_RANG && lignes[1] ? 'tiers' : 'carte'}-${k + 1}`, c])),
   'reglage-cumul': cumul,
   'reglage-phrase': phrase && glose({ texte: phrase, cle: 'phrase' }),
 });

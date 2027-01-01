@@ -60,7 +60,7 @@ export function etapeDeLaSolde(id: string, label: PlayerText, membres: readonly 
 export function soldeDuJour(c: Pick<Compagnie, 'effectif'>, cat: Catalogue): Money {
   return fromBrass(troupesDe(c.effectif).reduce((somme, { id, nombre }) => {
     const profil = entreeDe('creatures', id, cat);
-    if (traitCapability(profil?.traits, 'undead', cat)) return somme;
+    if (traitCapability(profil, 'undead', cat)) return somme;
     const carriere = profil?.carriere;
     const { tier, standing } = statutTenu(carriere ? { career: carriere.id, careerLevel: carriere.niveau } : {}, cat);
     return somme + nombre * statusBudgetBrass(tier, standing);

@@ -34,7 +34,8 @@ function combinedInit(): TavernCombinedState {
   return { echecs: { joueur: 0, adversaire: 0 }, effacements: { joueur: 0, adversaire: 0 }, tour: 1 };
 }
 
-function combinedActor(get: Get, p: TavernPayload, camp: CampDeTaverne): Combatant | undefined {
+/** La fiche du camp `camp` : le challenger, ou son vis-à-vis, que porte la partie quand la salle le donne. */
+export function ficheDuCamp(get: Get, p: TavernPayload, camp: CampDeTaverne): Combatant | undefined {
   return camp === CAMP_PLAYER
     ? tavernActor(get, p.challengerId)
     : p.ficheAdverseDeLaPartie ?? tavernActor(get, p.opponentId);
@@ -52,7 +53,7 @@ export function combinedPenaltyRound(get: Get, seq: SequenceState<TavernPayload>
   const p = seq.chargeUtile;
   const camp = p.combined?.echeances?.[0];
   const regles = regleDEcheance(seq, game);
-  const acteur = camp && combinedActor(get, p, camp);
+  const acteur = camp && ficheDuCamp(get, p, camp);
   if (!acteur || !regles) return undefined;
   if (actorIn(get(), acteur.id)) for (const l of verreDeLaSanction(get, acteur, regles)) get().ecrireAuJournal(l);
   const step = sanctionDeTaverneStep(seq, game, acteur, regles, undefined, get().catalogue);
@@ -68,7 +69,7 @@ export function combinedBoit(get: Get, set: Set, seq: SequenceState<TavernPayloa
   if (!camp || !game || !step.result) return [];
   const regles = regleDEcheance(seq, game);
   const ops = step.result.success ? regles?.opsSurReussite : regles?.ops;
-  const acteur = combinedActor(get, p, camp);
+  const acteur = ficheDuCamp(get, p, camp);
   if (!ops?.length || !acteur || acteur.id !== step.actorId) return [];
 
   const acteurDuBanc = actorIn(get(), acteur.id);
@@ -90,7 +91,7 @@ function combinedEcheance(compte: number, intervalle: number | undefined): boole
 export function combinedEraseRound(get: Get, seq: SequenceState<TavernPayload>, game: TavernGame): SequenceRound<TavernPayload> | undefined {
   const etat = seq.chargeUtile.combined ?? combinedInit();
   const steps = CAMPS_DE_TAVERNE.flatMap((camp) => {
-    const acteur = combinedActor(get, seq.chargeUtile, camp);
+    const acteur = ficheDuCamp(get, seq.chargeUtile, camp);
     const marques = seq.cumuls[camp] ?? 0;
     if (!acteur || marques <= 0 || !surfaceDuChoix(get, acteur.id)) return [];
     const etape = choiceStep({
@@ -127,7 +128,7 @@ function combinedVerdict(
 
   const arret = regles.stopCondition;
   const sousLaTable = arret
-    ? CAMPS_DE_TAVERNE.map((camp) => combinedActor(get, p, camp)).find((c) => c && hasCondition(c, arret, get().catalogue))
+    ? CAMPS_DE_TAVERNE.map((camp) => ficheDuCamp(get, p, camp)).find((c) => c && hasCondition(c, arret, get().catalogue))
     : undefined;
   if (!sousLaTable && etat.tour <= nombreDeToursCombines(regles)) return { suite: 'poursuivre', cumuls, chargeUtile, log };
   if (sousLaTable) log.push(entreeDeJalon({ flux: 'jeuDeTaverne', moment: 'arret', cause: 'sousLaTable', joueur: { id: sousLaTable.id, nom: nomDe(sousLaTable) } }));
@@ -161,7 +162,7 @@ export function combinedClose(ctx: SequenceCloseCtx<TavernPayload>, game: Tavern
   if (effacementsJoues.length) {
     const effacements = { ...etat.effacements };
     for (const camp of CAMPS_DE_TAVERNE) {
-      const acteur = combinedActor(get, p, camp);
+      const acteur = ficheDuCamp(get, p, camp);
       if (!acteur || !effacementsJoues.some((s) => s.actorId === acteur.id && s.chosen === 'efface')) continue;
       marques[camp] = Math.max(0, (marques[camp] ?? 0) - 1);
       effacements[camp] += 1;

@@ -11,11 +11,14 @@
 // d'échappement, aucune liste d'exception : le mécanisme n'est pas transposable ailleurs, puisqu'il
 // ne consiste qu'à ne pas ÉCRIRE le motif dans un commentaire.
 
+import { createRequire } from 'node:module';
 import { allAbbrAlternation } from '../../raw/_lib.mjs';
 import { EXTENSIONS_DE_SCRIPT } from './dialecte.mjs';
 import { estRetenu, readCorpus, sAppliqueA } from './sourceCorpus.mjs';
 import { RACINES_PRESENTES } from './racinesPresentes.mjs';
 import { porteDeTousLesProjets } from './porteDesProjets.mjs';
+
+const require = createRequire(import.meta.url);
 
 /** PÉRIMÈTRE DES GARDES — SOURCE UNIQUE des trois portes anti-poison (suite Vitest, pre-commit, hook
  *  au stylo) et du corpus des gardes qui balaient l'arbre (`corpusDesGardes`). Un fichier hors de ce
@@ -77,117 +80,48 @@ function blankContinuations(text) {
   return lignes.join('\n');
 }
 
-// Un `/` ouvre un littéral de regex quand ce qui le précède attend une VALEUR (opérateur, ouvrante,
-// mot-clé) ; après un identifiant, un nombre ou une fermante, c'est une division. Liste STRICTE :
-// hors d'elle, on retombe sur le balayage ordinaire, jamais sur un saut à l'aveugle.
-const AVANT_VALEUR = /[=(,:[!&|?{};+\-*%~^<>]$/;
-const MOTS_AVANT_VALEUR = /\b(return|typeof|instanceof|in|of|new|delete|void|case|do|else|yield|await)$/;
+/** Les commentaires des textes déjà analysés, par dialecte puis par texte : les familles relisent le même corpus. */
+const DEJA_EXTRAITS = new Map();
 
-/** @param {string} src @param {number} i @returns {boolean} */
-function estDebutRegex(src, i) {
-  // `/>` FERME une balise JSX auto-fermante (`<F attr={x} />`) : le `}` qui la précède attend
-  // pourtant une valeur, et sans cette sortie le balayage sauterait la fin de la ligne,
-  // commentaire compris. Un littéral `/>/`, lui, se balaie
-  // caractère à caractère comme du code ordinaire : sans guillemet, il n'a rien à désynchroniser.
-  if (src[i + 1] === '>') return false;
-  let j = i - 1;
-  while (j >= 0 && (src[j] === ' ' || src[j] === '\t' || src[j] === '\n' || src[j] === '\r')) j--;
-  if (j < 0) return true;
-  // `++` / `--` DOUBLÉS : post-incrément suivi d'une DIVISION (`a++ / 2`), jamais une regex. Le
-  // simple `+`/`-` reste, lui, un opérateur qui attend une valeur.
-  if ((src[j] === '+' || src[j] === '-') && src[j - 1] === src[j]) return false;
-  const avant = src.slice(Math.max(0, j - 11), j + 1);
-  return AVANT_VALEUR.test(avant) || MOTS_AVANT_VALEUR.test(avant);
-}
-
-/** Index APRÈS le `/` fermant d'un littéral de regex ouvert en `i`, ou `-1` si la ligne se termine
- *  avant (donc : pas un littéral de regex — le balayage ordinaire reprend la main).
- *  @param {string} src @param {number} i @returns {number} */
-function finRegex(src, i) {
-  let j = i + 1;
-  let classe = false;
-  while (j < src.length && src[j] !== '\n') {
-    const c = src[j];
-    if (c === '\\') {
-      j += 2;
-      continue;
-    }
-    if (c === '[') classe = true;
-    else if (c === ']') classe = false;
-    else if (c === '/' && !classe) return j + 1;
-    j++;
+/** Les commentaires bruts de `src` lus par l'analyseur (oxc), dans l'ordre de la source, la ligne `#!` exclue. Un texte
+ *  que l'analyseur abandonne (en erreur, sans instruction) n'a pas de liste de commentaires : LÈVE. Une erreur dont il
+ *  se remet (`return` hors fonction) laisse la liste entière. L'arbre (`program`) se décode à la lecture : seul un texte
+ *  en erreur le lit.
+ *  @param {string} src @param {string[]} dialectes noms de fichier dont l'extension fixe le dialecte, essayés dans l'ordre */
+function commentairesDeLAnalyseur(src, dialectes) {
+  const { parseSync } = require('rolldown/utils');
+  let refus = '';
+  for (const nom of dialectes) {
+    const lu = parseSync(nom, src);
+    if (lu.errors.length === 0 || lu.program.body.length > 0) return lu.comments.filter((c) => !src.startsWith('#!', c.start));
+    const { message, labels } = lu.errors[0];
+    refus ||= `${message} (ligne ${src.slice(0, labels?.[0]?.start ?? 0).split('\n').length})`;
   }
-  return -1;
+  throw new Error(`commentaires NON LUS, ${dialectes[0]} ne s'analyse pas : ${refus}`);
 }
 
 /**
- * Extrait tous les commentaires (lignes `//` et blocs) d'un source TS/TSX, en ignorant le contenu
- * des chaînes ('…', "…", `…`) — une occurrence dans une chaîne ou un littéral de scénario n'est
- * PAS un commentaire. Heuristique volontairement simple : suffisante pour du TypeScript/TSX
- * standard, pas un vrai lexer.
+ * Extrait tous les commentaires (lignes `//` et blocs) d'un source JS/TS, tels que l'analyseur les rend : le contenu
+ * d'une chaîne, d'un gabarit, d'un littéral de regex ou d'un texte JSX n'en est pas un. Un source illisible LÈVE.
  * @param {string} src
- * @returns {Comment[]}
+ * @param {string} [rel] chemin du source, dont l'extension fixe le dialecte ; sans lui, TSX puis TS
+ * @returns {readonly Comment[]}
  */
-export function extractComments(src) {
+export function extractComments(src, rel) {
+  const dialecte = rel ? rel.slice(rel.lastIndexOf('.')) : '';
+  if (!DEJA_EXTRAITS.has(dialecte)) DEJA_EXTRAITS.set(dialecte, new Map());
+  const parTexte = DEJA_EXTRAITS.get(dialecte);
+  const connus = parTexte.get(src);
+  if (connus) return connus;
   const raw = [];
-  let i = 0;
   let line = 1;
-  const n = src.length;
-  while (i < n) {
-    const ch = src[i];
-    if (ch === '\n') {
-      line++;
-      i++;
-      continue;
-    }
-    if (ch === '/' && src[i + 1] === '/') {
-      const startLine = line;
-      let j = i + 2;
-      while (j < n && src[j] !== '\n') j++;
-      const seul = /^[ \t]*$/.test(src.slice(src.lastIndexOf('\n', i - 1) + 1, i));
-      raw.push({ kind: 'line', text: src.slice(i, j), line: startLine, start: i, end: j, seul });
-      i = j;
-      continue;
-    }
-    if (ch === '/' && src[i + 1] === '*') {
-      const startLine = line;
-      let j = i + 2;
-      while (j < n && !(src[j] === '*' && src[j + 1] === '/')) {
-        if (src[j] === '\n') line++;
-        j++;
-      }
-      j = Math.min(j + 2, n);
-      raw.push({ kind: 'block', text: src.slice(i, j), line: startLine, start: i, end: j });
-      i = j;
-      continue;
-    }
-    // Littéral d'EXPRESSION RÉGULIÈRE : ses guillemets ne sont pas des chaînes. Sans ce saut, un
-    // motif comme `("[^"]*"|…)` désynchronise le balayage de chaînes et TOUT le reste du fichier
-    // devient invisible aux gardes.
-    if (ch === '/' && estDebutRegex(src, i)) {
-      const fin = finRegex(src, i);
-      if (fin > 0) {
-        i = fin;
-        continue;
-      }
-    }
-    if (ch === '"' || ch === "'" || ch === '`') {
-      const quote = ch;
-      let j = i + 1;
-      while (j < n && src[j] !== quote) {
-        if (src[j] === '\\') {
-          j++;
-          if (src[j] === '\n') line++;
-          j++;
-          continue;
-        }
-        if (src[j] === '\n') line++;
-        j++;
-      }
-      i = Math.min(j + 1, n);
-      continue;
-    }
-    i++;
+  let pos = 0;
+  for (const { type, start, end } of commentairesDeLAnalyseur(src, rel ? [rel] : ['source.tsx', 'source.ts'])) {
+    for (let i = src.indexOf('\n', pos); i >= 0 && i < start; i = src.indexOf('\n', i + 1)) line++;
+    pos = start;
+    const kind = type === 'Line' ? 'line' : 'block';
+    const seul = kind === 'line' && /^[ \t]*$/.test(src.slice(src.lastIndexOf('\n', start - 1) + 1, start));
+    raw.push({ kind, text: src.slice(start, end), line, start, end, seul });
   }
 
   // Fusion des `//` consécutifs (lignes sources adjacentes, seuls sur leur ligne) : un seul
@@ -215,6 +149,7 @@ export function extractComments(src) {
       k++;
     }
   }
+  parTexte.set(src, Object.freeze(merged));
   return merged;
 }
 
@@ -257,9 +192,7 @@ export function excerptAt(comment, matchIndex) {
 // Famille 1 — PIERRE TOMBALE (AGENTS.md règle 6). Tolérance ZÉRO, pas d'exception.
 // ---------------------------------------------------------------------------------------------
 
-// Bâti via String.fromCharCode (pas un caractère back-tick littéral dans CE fichier) : un back-tick
-// littéral serait lu par les outils qui parsent ce module comme un template string et désynchroniserait
-// le reste du fichier.
+// Le back-tick, nommé pour se composer dans les motifs.
 export const BT = String.fromCharCode(96);
 const CODE_TOMBSTONE_RETIRE_RX = new RegExp(
   '(ancien\\w*|' + BT + '[^' + BT + ']+' + BT + '|«[^»]+»)[\\s\\S]{0,200}?a été (retiré|supprimé|renommé)',
@@ -267,8 +200,7 @@ const CODE_TOMBSTONE_RETIRE_RX = new RegExp(
 );
 // #1728 · #1759
 
-// Apostrophe (droite ou typographique), bâtie par ÉCHAPPEMENT : aucun caractère apostrophe littéral
-// dans les motifs de ce fichier, qui déséquilibrerait le balayage de chaînes d'`extractComments`.
+// Apostrophe, droite ou typographique.
 const APOS = '[\\u0027\\u2019]';
 // Négation TEMPORELLE (adverbe de cessation, jamais celui de simple absence) suivie d'un artefact de
 // CODE nommé : forme que les familles voisines laissent passer (ni parenthèse, ni tiret, ni participe
@@ -511,7 +443,7 @@ export function tombstonesIn(text) {
  */
 export function scanTombstones(relPath, contenu) {
   const findings = [];
-  for (const c of extractComments(contenu)) {
+  for (const c of extractComments(contenu, relPath)) {
     for (const fam of TOMBSTONE_FAMILIES) {
       const m = fam.rx.exec(c.text);
       if (m) findings.push({ line: matchLine(c, m.index), detail: `[${fam.label}] ${excerptAt(c, m.index)}` });
@@ -652,7 +584,7 @@ export function untaggedExcuseMatch(text) {
  */
 export function scanExcuses(relPath, contenu) {
   const findings = [];
-  for (const c of extractComments(contenu)) {
+  for (const c of extractComments(contenu, relPath)) {
     const m = untaggedExcuseMatch(c.text);
     if (m) findings.push({ line: matchLine(c, m.index), detail: excerptAt(c, m.index) });
   }
@@ -842,7 +774,7 @@ export function legacyVocabIn(text, relPath) {
  */
 export function scanLegacyVocab(relPath, contenu) {
   const findings = [];
-  for (const c of extractComments(contenu)) {
+  for (const c of extractComments(contenu, relPath)) {
     if (ENTERINE_TAG_RX.test(c.text)) continue;
     for (const fam of LEGACY_VOCAB_FAMILIES) {
       if (!sAppliqueA({ rel: relPath }, fam)) continue;
@@ -900,7 +832,7 @@ export const DECISION_TRACE_RX = ENTERINE_TAG_RX;
  */
 export function scanDecisionClaims(relPath, contenu) {
   const findings = [];
-  for (const c of extractComments(contenu)) {
+  for (const c of extractComments(contenu, relPath)) {
     for (const fam of DECISION_CLAIM_FAMILIES) {
       const m = fam.rx.exec(c.text);
       if (!m) continue;
@@ -919,7 +851,7 @@ export function scanDecisionClaims(relPath, contenu) {
  */
 export function scanRawClaims(relPath, contenu) {
   const findings = [];
-  for (const c of extractComments(contenu)) {
+  for (const c of extractComments(contenu, relPath)) {
     for (const fam of RAW_CLAIM_FAMILIES) {
       const m = fam.rx.exec(c.text);
       if (!m) continue;

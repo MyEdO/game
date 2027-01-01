@@ -2,8 +2,6 @@
 
 # <span id="page-94-0" data-folio="94"></span>Pour étoffer un peu
 
-*(Page 95 partagée avec un chapitre voisin — le contenu de cette section figure dans le chapitre adjacent de l'extraction Marker.)*
-
 ### **Comment commencer l'aventure**
 
 *Massacre à Spittlefeld* est spécialement conçu pour être une aventure simple à mettre en place et facile à adapter. Mais peut-être voudrez-vous plus d'options pour la relier directement au cadre de votre campagne en cours. Les suggestions suivantes peuvent vous aider.

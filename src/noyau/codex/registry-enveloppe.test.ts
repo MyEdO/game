@@ -11,6 +11,7 @@ import { catalogueDeTest } from '../../data/schemas/catalogue/catalogueDeTest.te
 import { file as fichierDesLivres } from '../../data/schemas/defs/regles/books';
 import { EXEMPTS } from '../../data/schemas/exposition-derivee';
 import { CATEGORIE_CODEX_DU_FICHIER } from '../../data/schemas/_cles-de-dataset.generated';
+import { enTexte } from '../../lib/enTexte';
 
 /**
  * Gel de FORME du Codex + cliquet de PROVENANCE (#1467 L1b V-CODEX).
@@ -110,7 +111,7 @@ const CLES: Record<string, string> = {
   "ventsTourbillonnants": 'cc7975018f78a439',
   "creatures": '8e0b815c42656405',
   "traits": '5837eb6693a3d9e3',
-  "locations": '8905a1e8518f575d',
+  "locations": '05a6649b6c4e0447',
   "books": '07b120469c3198ea',
   "careerLevels": '9d886278fb37841d',
   "eyes": '15b1ab79bf407e8a',
@@ -126,6 +127,7 @@ const CLES: Record<string, string> = {
   "profilsDeVoyage": '752abe9d64b8ec06',
   "propulsions": 'de209928012422c0',
   "voiesDeDeplacement": 'de209928012422c0',
+  "gardeRobe": '048881ec8690c89b',
   "generateurs": '9a54068cd3479026',
   "lisieres": '8617635e65741ec9',
   "croissances": 'be7be9a901f0f010',
@@ -280,7 +282,7 @@ const FORME: Record<string, string> = {
   "ventsTourbillonnants": 'id label meta sub',
   "creatures": 'desc group id label maison meta sections source statblock sub',
   "traits": 'desc id label maison meta sections source sub',
-  "locations": 'desc group id label maison meta sections source sub',
+  "locations": 'desc group id label meta sections source sub',
   "books": 'desc group id label sections sub',
   "careerLevels": 'desc group id label maison sections source sub',
   "eyes": 'id label sections source sub',
@@ -296,6 +298,7 @@ const FORME: Record<string, string> = {
   "profilsDeVoyage": 'id label maison sections source',
   "propulsions": 'id label maison meta sections source',
   "voiesDeDeplacement": 'id label maison meta sections source',
+  "gardeRobe": 'id label sections source sub',
   "generateurs": 'id label maison sections source',
   "lisieres": 'id label sections',
   "croissances": 'id label sections source',
@@ -596,7 +599,7 @@ describe('depuisEnveloppe — le défaut lui-même', () => {
           if (!seCompareA(f, c.key)) continue;
           const byId = new Map(c.items.map((i) => [i.id, i]));
           if (arr.some((e) => !byId.has(e.id as string))) continue; // couverture PARTIELLE : hors mapping
-          for (const e of porteuses) if (byId.get(e.id as string)!.maison !== e.maison) muets.push(`${c.key}/${e.id}`);
+          for (const e of porteuses) if (byId.get(e.id as string)!.maison !== e.maison) muets.push(`${c.key}/${enTexte(e.id)}`);
         }
       }
     }

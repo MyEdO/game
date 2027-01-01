@@ -1,3 +1,4 @@
+import { enTexte } from '../../lib/enTexte';
 import {
   CAP_IDENTITE_PROP, empreinteDuProp, empriseLocaleM, placesLocalesDuProp, polygonesDePrimitive, PROP_CYLINDER_AXES, PROP_CYLINDER_SIDES,
   type PropData, type PropPoint3, type PropPrimitive,
@@ -66,7 +67,7 @@ function erreursDePrimitive({ id: propId, profondeurM = 0 }: Pick<PropData, 'id'
   if (!fini) errors.push(`${propId}: coordonnée non finie`);
   if (!positif) errors.push(`${propId}: dimension non positive`);
   if (!côtésAdmis) errors.push(`${propId}: cylindre à ${(primitive as { sides: number }).sides} côtés (admis : ${PROP_CYLINDER_SIDES.join(' ou ')})`);
-  if (!axeAdmis) errors.push(`${propId}: cylindre d’axe « ${(primitive as { axis: unknown }).axis} » (admis : ${PROP_CYLINDER_AXES.join(', ')})`);
+  if (!axeAdmis) errors.push(`${propId}: cylindre d’axe « ${enTexte((primitive as { axis: unknown }).axis)} » (admis : ${PROP_CYLINDER_AXES.join(', ')})`);
   if (!(fini && positif && côtésAdmis && axeAdmis)) return { errors, mesurable: false };
   const { bas } = empriseLocaleM(primitive);
   if (bas < -profondeurM - 1e-9)

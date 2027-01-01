@@ -35,7 +35,7 @@ import { deplierLeProfil } from '../../engine/gabaritsDeCreature';
 
 /** Ce qu'une Nuée parmi `traits` ajoute au profil, non imprimé. LDB 85 l.253 ; ZI 13 l.17-19 (Nuée imprimée). Ses Blessures : `effectiveMaxWounds`. */
 export const caracsDeNuee = (traits: TraitsDesignes | undefined, cat: Catalogue): Partial<Characteristics> =>
-  (isSwarm(traits, cat) ? { 'capacite-de-combat': constructionDeNuee(traits, cat)!.capaciteDeCombat } : {});
+  (isSwarm(traits && { traits }, cat) ? { 'capacite-de-combat': constructionDeNuee(traits, cat)!.capaciteDeCombat } : {});
 
 /** Les entrées `livre` d'un profil (Compétences, Talents), celles de l'auteur `auteur` posées par-dessus : une entrée de
  *  l'auteur remplace celle du profil qu'elle désigne (`meme`), les autres s'ajoutent. MyEdO/game#5815 */

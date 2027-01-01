@@ -9,20 +9,20 @@ import { armeDeTest, objetDeTest } from '../engine/objetsDeTest.testkit';
 import type { AttaqueDue } from './pendings/attaque';
 import { firedWeapon, weaponContextOf } from './combat/arme';
 import * as capabilities from '../engine/capabilities';
-import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 
 // ADE II 12 l.75 ; #476
 afterEach(() => vi.restoreAllMocks());
 
 const CHARS = { 'capacite-de-combat': 40, 'capacite-de-tir': 40, force: 40, endurance: 40, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 };
 
-const mk = (p: Partial<Combatant>): Combatant => (blessuresSurLeProfil({
-  id: 'a', name: 'X', camp: 'groupe', characteristics: CHARS,
+const mk = (p: Partial<Combatant>): Combatant => (combattantDeTest({
+  id: 'a', label: 'X', camp: 'groupe', characteristics: CHARS,
   wounds: blessuresDeBase(20), advantage: elanFixe(0), conditions: [], movement: 4, skills: [], talents: [],
   engagedWith: [], pos: { x: 0, y: 0 }, size: 'moyenne', weapons: [], items: [],
   armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
   ...p,
-}) as unknown as Combatant);
+}));
 
 const target = mk({ id: 't', camp: 'ennemis', pos: { x: 1, y: 0 } });
 
@@ -36,7 +36,7 @@ describe('Mode de tir « corde séparée » (Lance-harpon, ADE II 12 l.75, #476)
     const w = firedWeapon(findTrappingById, null, atk, target, 'hp', undefined, true);
     expect(w.range).toBe(60);
     expect(hasQuality(w, 'immobilisante')).toBe(false);
-    expect(hasQuality(w, 'recharge')).toBe(true); // ADE II 12 l.27 ; l.75
+    expect(hasQuality(w, 'recharge')).toBe(true); // ADE II 12 l.29 ; l.75
   });
 
   it('toggle NON posé (même arme éligible) → profil de base inchangé (Portée 20, Immobilisante conservée)', () => {

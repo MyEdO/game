@@ -364,9 +364,9 @@ export const TABLES = {
       const onSuccess = step.meta?.onSuccess;
       const onFail = step.meta?.onFail;
       if (!onSuccess || !onFail || !step.participants) return;
-      const casterId = typeof step.meta?.casterId === 'string' ? step.meta.casterId : undefined;
+      const casterId = step.meta?.casterId;
       const caster = casterId ? actorIn(get(), casterId) : undefined;
-      const hullId = typeof step.meta?.hullId === 'string' ? step.meta.hullId : undefined;
+      const hullId = step.meta?.hullId;
       const hull = hullId ? coqueParId(get(), hullId) : undefined;
       // La COQUE que l'étape DÉCLARE a disparu de l'état entre le mint et la résolution — une cascade
       // suspendue (`suspendActiveCascade`) et reprise après la fin du voyage : `travelPlan.vehicle` n'est
@@ -411,11 +411,11 @@ export const TABLES = {
       const exec = {
         get, set, opsCtx: repris,
         ...(fa ? { freeAttack: fa } : {}),
-        ...(bt && typeof bt === 'object' && 'attackerId' in bt ? { piegeALame: bt } : {}),
+        ...(bt ? { piegeALame: bt } : {}),
       };
       // Le Test de l'auteur joue ses branches et sa suite sur la cible que porte l'étape (`choiceTargetId`). #7491
       const cibleId = step.meta?.choiceTargetId;
-      const cible = typeof cibleId === 'string' ? porteurParId(get(), cibleId) ?? coqueParId(get(), cibleId) ?? decorVise(get().scene, cibleId, get().catalogue) : hero;
+      const cible = cibleId !== undefined ? porteurParId(get(), cibleId) ?? coqueParId(get(), cibleId) ?? decorVise(get().scene, cibleId, get().catalogue) : hero;
       if (!cible || (cible !== hero && cible.dead)) return consequencePerdue(step, 'cible');
       const defenseOuverte = coupEnCours(get());
       const fige = step.meta?.opposed;
@@ -464,7 +464,7 @@ export const TABLES = {
       if (can && cout) { payerLeCout(get, set, hero, cout); set(touchActors(get())); }
       // Le DÉCIDEUR (`hero`) est le `caster` (porteur). La branche vise `choiceTargetId` (la VICTIME, Déstabilisante ;
       // la cible d'un sort) si présent, sinon le décideur lui-même (Frappe réactive : Test sur soi).
-      const tid = typeof step.meta?.choiceTargetId === 'string' ? step.meta.choiceTargetId : undefined;
+      const tid = step.meta?.choiceTargetId;
       const branchTarget = (tid ? porteurParId(get(), tid) ?? decorVise(get().scene, tid, get().catalogue) : undefined) ?? hero;
       const oc = ctxDeLEtape(get, set, step);
       if (!oc) return consequencePerdue(step, 'navire');
@@ -501,7 +501,7 @@ export const TABLES = {
     personneChoisie: (get, set, step, hero) => {
       const feuille = step.meta?.feuilleEnvers;
       const tid = step.meta?.choiceTargetId;
-      if (!hero || feuille?.kind !== 'effet' || feuille.effet.type !== 'ops' || typeof tid !== 'string') return;
+      if (!hero || feuille?.kind !== 'effet' || feuille.effet.type !== 'ops' || tid === undefined) return;
       const cible = actorIn(get(), tid);
       if (!cible || cible.dead) return consequencePerdue(step, 'cible');
       const oc = ctxDeLEtape(get, set, step);

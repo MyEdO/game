@@ -6,7 +6,7 @@ import { rollLine, type RollLineSpec } from './ligneDeJet';
 import { testValue, skillBaseValue, soutienMod, testValueSplit } from '../engine/skills';
 import { modificateurDeDifficulte, type Combatant, type Difficulty } from '../engine/types';
 import { clampTarget, cibleDuTest } from '../engine/tests';
-import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 
 /**
  * MONTEUR CANONIQUE de ligne de jet (#1153) — sondes du juge PROMUES en tests.
@@ -19,7 +19,7 @@ import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTes
  *   2. la reconstruction EXACTE : une poche mal remplie (modificateur annoncé mais jamais fondu, ou
  *      fondu ET redéclaré) est REFUSÉE au lieu de produire une ligne cohérente et fausse.
  */
-const hero = (over: Partial<Combatant> = {}, adv = 10, skillId = 'ramer'): Combatant => (blessuresSurLeProfil({
+const hero = (over: Partial<Combatant> = {}, adv = 10, skillId = 'ramer'): Combatant => (combattantDeTest({
   id: 'h1', label: 'Barreur', camp: 'groupe',
   characteristics: {
     'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30,
@@ -29,7 +29,7 @@ const hero = (over: Partial<Combatant> = {}, adv = 10, skillId = 'ramer'): Comba
   skills: [{ id: skillId, characteristic: 'force', advances: adv }], talents: [],
   armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, items: [],
   ...over,
-}) as unknown as Combatant);
+}));
 
 const sum = (mods: { value: number }[]) => mods.reduce((s, m) => s + m.value, 0);
 

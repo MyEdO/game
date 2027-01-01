@@ -439,13 +439,6 @@ describe('libellés de VALEURS à toute profondeur', () => {
     expect(cols.find((f) => f.key === 'nature')!.valeurs).toBeUndefined();
   });
 
-  /**
-   * PÉRIMÈTRE RÉEL : les `GenericArrayField` DÉDIÉS de `CodexEdit.tsx` (ceux montés sur un champ nommé
-   * `entry.X`) — eux seuls peuvent recevoir `noeud={noeudDe('X')}`. Les éditeurs dédiés qui rendent
-   * LEUR PROPRE `select` (`ProsthesisField`, `TraitListField`) ne passent pas par ici : ils lisent
-   * directement `valeursDe` du nœud qu'ils importent, ou restent au stock des Records
-   * (`grammaire/records-de-libelles.test.ts`).
-   */
   it('cas RÉEL niché — `arcane-phenomena.json` `phenomena[].kind` rend un select nommé', () => {
     const phenomena = enfantsDe(noeudObjet(schemaForFile('arcane-phenomena.json'))).find((e) => e.cle === 'phenomena')?.noeud;
     const cols = inferFields([{ kind: 'nexus' }], { niveau: 'profondeur', noeud: noeudObjet(phenomena) });

@@ -6,7 +6,7 @@
  * de noms, clé racine) et les 5 `texts.*.bySpecies` de `details.json` (surcharges d'aide par espèce).
  * Le code y accédait par un pont id→libellé (`RACE_KEY_LABEL`, `src/data/index.ts`), consommé par
  * `engine/names.poolOf` et la section de race du Compendium. Le pont MEURT avec cette
- * migration : les deux records se manipulent par `RaceKey` (`raceKeySchema`, `schemas/grammaire/valeurs.ts` à 61ee08c48).
+ * migration : les deux records se manipulent par `RaceKey` (`raceKeySchema`, `src/data/schemas/grammaire/` à 61ee08c48).
  * Les VALEURS (pools de noms, textes d'aide) ne changent pas — seules les clés sont réécrites.
  *
  * TABLE DE CONVERSION : l'INVERSE exact de `RACE_KEY_LABEL` tel qu'il vivait à
@@ -55,7 +55,7 @@ const RACE_KEY_PAR_LIBELLE = {
   'Haut Elfe': 'haut-elfe',
   'Elfe Sylvain': 'elfe-sylvain',
 };
-/** Les 7 ids de `raceKeySchema` (`schemas/grammaire/valeurs.ts` à 61ee08c48). */
+/** Les 7 ids de `raceKeySchema` (`src/data/schemas/grammaire/` à 61ee08c48). */
 const RACE_KEYS = new Set(Object.values(RACE_KEY_PAR_LIBELLE));
 
 const echecs = [];

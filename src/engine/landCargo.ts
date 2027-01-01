@@ -27,10 +27,10 @@ import type { Difficulty } from './types';
 import type { Season } from './saisons';
 import { type CargoDef, type Voie, isTradeHubColumn, rollSeasonalCargo, cargoBasePrice, prixDeBaseAttendu, prixParPointDEnc } from './cargo';
 
-/** La voie du catalogue que porte la table de ce livre (MSRC 40 l.69-76). */
+/** La voie du catalogue que porte la table de ce livre (MSRC 40 l.67-74). */
 export const VOIE_TERRESTRE: Voie = 'terre';
 
-/** Les tables de rumeurs commerciales, chacune à son document : celle du commerce (MSRC 40 l.273-295), celle du milieu
+/** Les tables de rumeurs commerciales, chacune à son document : celle du commerce (MSRC 40 l.271-293), celle du milieu
  *  (Salzenmund 71 l.98-113). */
 export const TABLES_DE_RUMEURS = ['land-cargo.json', 'contrebande.json'] as const;
 /** L'id d'une table de rumeurs commerciales, parmi `TABLES_DE_RUMEURS`. */
@@ -82,7 +82,7 @@ export function hasCommerce(place: LandMarketProfile, cat: Catalogue = catalogue
 interface BaremeDeRecherche { facteur: number; bonusDeCommerce: number }
 
 /** % de CHANCE qu'une recherche aboutisse à ce Lieu au barème `bareme` : (Taille + Richesse) × multiplicateur, plus le bonus
- *  de Commerce ; à défaut du barème, celui d'un marchand ayant une cargaison à vendre. PUR. MSRC 40 l.23-25 ;
+ *  de Commerce ; à défaut du barème, celui d'un marchand ayant une cargaison à vendre. PUR. MSRC 40 l.21-23 ;
  *  Salzenmund 71 l.43, l.57 */
 export function availabilityPct(
   place: LandMarketProfile, cat: Catalogue = catalogueDuProcessus(),
@@ -109,31 +109,31 @@ export function rollCargoQuantity(place: LandMarketProfile, lancer: LancerUnDe):
 }
 
 /** La taille de la cargaison au d100 `r`. L'inversion (l.40-42) ne concerne que les Lieux « tirant leur Richesse du
- *  Commerce » (`commerceRichesse`), pas tout Lieu ayant « Commerce » en Produits : Grünburg, 46 → 50. PUR. MSRC 40 l.35-41 */
+ *  Commerce » (`commerceRichesse`), pas tout Lieu ayant « Commerce » en Produits : Grünburg, 46 → 50. PUR. MSRC 40 l.33-39 */
 function quantiteDeCargaison(place: LandMarketProfile, r: number): number {
   const tens = place.commerceRichesse ? Math.max(roundUpToTens(r), roundUpToTens(invertD100(r))) : roundUpToTens(r);
   return (place.taille + place.richesse) * tens;
 }
 
-/** Cargaison ALÉATOIRE de la saison (Tableau des cargaisons aléatoires, MSRC 40 l.69-76) — table TERRESTRE. PUR. */
+/** Cargaison ALÉATOIRE de la saison (Tableau des cargaisons aléatoires, MSRC 40 l.67-74) — table TERRESTRE. PUR. */
 export function rollRandomLandCargo(season: Season, lancer: LancerUnDe, cat: Catalogue = catalogueDuProcessus()): CargoDef {
   return rollSeasonalCargo(VOIE_TERRESTRE, season, lancer, cat);
 }
 
-/** Rang et libellés du barème au tirage de l’offre. MSRC 40 l.91-102 */
+/** Rang et libellés du barème au tirage de l’offre. MSRC 40 l.89-100 */
 export interface QualiteSecreteDuVin {
   rang: number;
   libelles: readonly string[];
 }
 
-/** MSRC 40 l.89, l.93-102, l.162 */
+/** MSRC 40 l.87, l.91-100, l.160 */
 export const rollWineQuality = (lancer: LancerUnDe, bonusEchelons = 0, cat: Catalogue = catalogueDuProcessus()): QualiteTireeDuVin =>
   qualiteDuVinAuDe(lancer(deDeLaTableTiree(cat['land-cargo.json'].qualiteDuVin)), bonusEchelons, cat);
 
 /** Une qualité du vin tirée : son dé, son nom, son prix en CO par point d'Enc, et le secret qu'elle fait. */
 interface QualiteTireeDuVin { roll: number; label: string; price: number; qualite: QualiteSecreteDuVin }
 
-/** La qualité du vin au dé `tirage`. PUR. MSRC 40 l.91-102 */
+/** La qualité du vin au dé `tirage`. PUR. MSRC 40 l.89-100 */
 function qualiteDuVinAuDe(tirage: number, bonusEchelons: number, cat: Catalogue): QualiteTireeDuVin {
   const { entries } = cat['land-cargo.json'].qualiteDuVin;
   const rangTire = Math.max(0, findTableEntryIndex(entries, tirage));
@@ -147,7 +147,7 @@ function qualiteDuVinAuDe(tirage: number, bonusEchelons: number, cat: Catalogue)
   };
 }
 
-/** Prix en CO par point d'Enc et qualité secrète issue du même tirage. MSRC 40 l.78-102, l.162 */
+/** Prix en CO par point d'Enc et qualité secrète issue du même tirage. MSRC 40 l.76-100, l.160 */
 export function landCargoBasePrice(cargo: CargoDef, season: Season, place: LandMarketProfile | undefined, lancer: LancerUnDe, cat: Catalogue = catalogueDuProcessus()): {
   basePrice: number;
   qualiteSecreteDuVin?: QualiteSecreteDuVin;
@@ -158,7 +158,7 @@ export function landCargoBasePrice(cargo: CargoDef, season: Season, place: LandM
 }
 
 /** Ce que l'offre de `cargo` à la halle `place` vaut au dé moyen, avant de s'y rendre : sa taille (`quantiteDeCargaison`) et
- *  son prix de base. PUR. MSRC 40 l.23-49, l.78-102 */
+ *  son prix de base. PUR. MSRC 40 l.21-47, l.76-100 */
 export function offreAttendue(cargo: CargoDef, season: Season, place: LandMarketProfile, cat: Catalogue): { enc: number; basePrice: number } {
   const enc = quantiteDeCargaison(place, 50);
   if (!cargo.wine) return { enc, basePrice: prixDeBaseAttendu(cargo, season, cat) };
@@ -166,14 +166,14 @@ export function offreAttendue(cargo: CargoDef, season: Season, place: LandMarket
   return { enc, basePrice: qualiteDuVinAuDe(milieu, place.wineBonusEchelons ?? 0, cat).price };
 }
 
-/** Difficulté du Test d'Évaluation de la qualité du Vin (MSRC 40 l.93) : Intermédiaire, ou Accessible si le
+/** Difficulté du Test d'Évaluation de la qualité du Vin (MSRC 40 l.91) : Intermédiaire, ou Accessible si le
  *  personnage a une Compétence Résistance à l'alcool ≥ 50. PUR. */
 export function wineEvalDifficulty(alcoholResist: number, cat: Catalogue = catalogueDuProcessus()): Difficulty {
   const { seuilResistanceAlcool, difficulteEvaluationVinFacile, difficulteEvaluationVin } = cat['land-cargo.json'].achat;
   return alcoholResist >= seuilResistanceAlcool ? difficulteEvaluationVinFacile : difficulteEvaluationVin;
 }
 
-/** MSRC 40 l.93 */
+/** MSRC 40 l.91 */
 export function wineEvalReveal({ rang, libelles }: QualiteSecreteDuVin, success: boolean, sl: number): number {
   if (success) return rang;
   const last = libelles.length - 1;
@@ -181,49 +181,49 @@ export function wineEvalReveal({ rang, libelles }: QualiteSecreteDuVin, success:
   return rang + step <= last ? rang + step : Math.max(0, rang - step);
 }
 
-/** Surcoût d'un LOT PARTIEL à l'achat (MSRC 40 l.128) : « le prix de base par 10 Points d'Encombrement doit être
- *  augmenté de 10 % ». Les marchands ne vendent pas moins de `encMin` (MSRC 40 l.128). */
+/** Surcoût d'un LOT PARTIEL à l'achat (MSRC 40 l.126) : « le prix de base par 10 Points d'Encombrement doit être
+ *  augmenté de 10 % ». Les marchands ne vendent pas moins de `encMin` (MSRC 40 l.126). */
 export const partialSurchargePct = (cat: Catalogue = catalogueDuProcessus()): number => cat['land-cargo.json'].achat.pctSurcoutPartiel;
 /** L'Encombrement minimal d'un achat de cargaison terrestre. */
 export const minCargoEnc = (cat: Catalogue = catalogueDuProcessus()): number => cat['land-cargo.json'].achat.encMin;
 
-/** Compétence Marchandage d'un petit marchand pris au hasard (MSRC 40 l.126) : 2d10 + 30 (≈ 32-50). PUR. */
+/** Compétence Marchandage d'un petit marchand pris au hasard (MSRC 40 l.124) : 2d10 + 30 (≈ 32-50). PUR. */
 export function rollMerchantSkill(lancer: LancerUnDe, cat: Catalogue = catalogueDuProcessus()): number {
   const { d10, plus } = cat['land-cargo.json'].achat.competenceDuMarchand;
   return lancer({ n: d10, sides: 10, plus });
 }
 
-/** Nombre visé du d100 « trouver un acheteur » à la VENTE (MSRC 40 l.142) : Taille × 10, +30 si le Lieu a le
+/** Nombre visé du d100 « trouver un acheteur » à la VENTE (MSRC 40 l.140) : Taille × 10, +30 si le Lieu a le
  *  Commerce en Produits. Un échec autorise une 2ᵉ tentative sur la moitié de la cargaison (couche flux). PUR. */
 export function sellDemandTarget(place: LandMarketProfile, cat: Catalogue = catalogueDuProcessus()): number {
   const { cibleParTaille, bonusDeCommerce } = cat['land-cargo.json'].vente;
   return place.taille * cibleParTaille + (hasCommerce(place, cat) ? bonusDeCommerce : 0);
 }
 
-/** Mise à prix d'un acheteur (MSRC 40 l.144-152) : % du prix de base selon l'Indice de richesse du Lieu. PUR.
+/** Mise à prix d'un acheteur (MSRC 40 l.142-150) : % du prix de base selon l'Indice de richesse du Lieu. PUR.
  *  Renvoie le POURCENTAGE (ex. 80, 100). Le tableau donne une ligne par indice de 1 à 5 et rien
- *  au-delà : un indice hors de ce domaine est NOMMÉ, jamais rabattu en silence sur une bande. MSRC 40 l.146-152 */
+ *  au-delà : un indice hors de ce domaine est NOMMÉ, jamais rabattu en silence sur une bande. MSRC 40 l.144-150 */
 export function sellOfferPct(place: LandMarketProfile, cat: Catalogue = catalogueDuProcessus()): number {
   const { offreParRichesse } = cat['land-cargo.json'].vente;
   const i = findTableEntryIndex(offreParRichesse, place.richesse);
   if (i < 0) {
     throw new Error(
-      `Mise à prix : Indice de richesse ${place.richesse} hors du tableau (MSRC 40 l.146-152, une ligne par indice de 1 à 5) — aucune ligne d'offre ne le couvre.`,
+      `Mise à prix : Indice de richesse ${place.richesse} hors du tableau (MSRC 40 l.144-150, une ligne par indice de 1 à 5) — aucune ligne d'offre ne le couvre.`,
     );
   }
   return 100 + offreParRichesse[i].pct;
 }
 
-/** BRADER une cargaison invendable (MSRC 40 l.156) : « pour la moitié de son prix de base » à tout Lieu ayant le
+/** BRADER une cargaison invendable (MSRC 40 l.154) : « pour la moitié de son prix de base » à tout Lieu ayant le
  *  Commerce en Produits. `null` si le Lieu ne s'y prête pas. PUR. */
 export function landDumpingPct(place: LandMarketProfile, cat: Catalogue = catalogueDuProcessus()): number | null {
   return hasCommerce(place, cat) ? cat['land-cargo.json'].vente.pctDeBradage : null;
 }
 
-/** Difficulté du Test de Ragot pour dénicher une rumeur commerciale. MSRC 40 l.176 */
+/** Difficulté du Test de Ragot pour dénicher une rumeur commerciale. MSRC 40 l.174 */
 export const gossipRule = (cat: Catalogue = catalogueDuProcessus()) => cat['land-cargo.json'].ragot;
 
-/** La rangée `id` de la table de rumeurs `table` de `cat`, sinon `undefined`. MSRC 40 l.275 ; Salzenmund 71 l.100 */
+/** La rangée `id` de la table de rumeurs `table` de `cat`, sinon `undefined`. MSRC 40 l.273 ; Salzenmund 71 l.100 */
 export function rangeeDeRumeur<T extends TableDeRumeurs>(id: string, table: T, cat: Catalogue = catalogueDuProcessus()): RangeeDeRumeur<T> | undefined {
   const entries: readonly RangeeDeRumeur<T>[] = cat[table].rumeurs.entries;
   return entries.find((r) => r.id === id);
@@ -235,20 +235,20 @@ export function biensDeLaRumeur(rangee: RangeeDeRumeur, sens: SensDeRumeur): rea
   return sens === 'demande' ? rangee.demande : rangee.offre?.cargaisons.map((c) => c.cargo.id);
 }
 
-/** Le multiplicateur du prix de base que paie l'acheteur d'une rumeur de la table `table`. MSRC 40 l.176 ; Salzenmund 71 l.81 */
+/** Le multiplicateur du prix de base que paie l'acheteur d'une rumeur de la table `table`. MSRC 40 l.174 ; Salzenmund 71 l.81 */
 export const multDesRumeurs = (table: TableDeRumeurs, cat: Catalogue): number => cat[table].foisLePrixDesRumeurs;
 
 /** Rumeur commerciale PERSISTANTE, entendue par la compagnie `porteur` (l'id d'une compagnie de la partie,
  *  `IdDeCompagnie` du noyau) : à l'Emplacement `placeId` (un AUTRE Lieu, tiré via l'index géographique = un Lieu à
  *  `market` de la carte du monde), les `biens` sont demandés et s'y vendent au `mult` du prix de base, ou offerts (`sens`).
- *  MSRC 40 l.176 ; Salzenmund 71 l.98-113 ; MyEdO/game#7023 */
+ *  MSRC 40 l.174 ; Salzenmund 71 l.98-113 ; MyEdO/game#7023 */
 export interface RumeurDePrix {
   genre: 'prix';
   porteur: string;
   placeId: IdDeLieu;
   biens: string[];
   mult: number;
-  /** La table dont la rumeur est tirée, et l'id de sa rangée, que relit le carnet (`rangeeDeRumeur`). MSRC 40 l.275 */
+  /** La table dont la rumeur est tirée, et l'id de sa rangée, que relit le carnet (`rangeeDeRumeur`). MSRC 40 l.273 */
   table: TableDeRumeurs;
   rangee: string;
   sens: SensDeRumeur;
@@ -257,7 +257,7 @@ export interface RumeurDePrix {
 }
 
 /** Une rumeur de la table `table`, entendue par la compagnie `porteur`, demande-t-elle `cargoId` au Lieu `placeId` ? PUR.
- *  MSRC 40 l.176 ; Salzenmund 71 l.55 */
+ *  MSRC 40 l.174 ; Salzenmund 71 l.55 */
 export function tradeRumourApplies(r: RumeurDePrix, porteur: string, placeId: IdDeLieu, cargoId: string, table: TableDeRumeurs): boolean {
   return r.table === table && r.sens === 'demande' && r.porteur === porteur && r.placeId === placeId && r.biens.includes(cargoId);
 }

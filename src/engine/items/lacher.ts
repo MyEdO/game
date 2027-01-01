@@ -19,7 +19,7 @@ import { apparencesObjetsDe, choisirApparenceDObjet } from './apparence';
 
 /** `c` lâche la vraie arme tenue `w` (`estUneVraieArme`) : l'objet qui en tombe passe à `onLacher` (dépôt au sol), sans
  *  lui l'arme reste à son porteur, mains nues. Rend le fait du lâcher ; ce que dit la chute de l'objet
- *  (`laisserTomber`) va dans `recueil`. LDB 62 l.278 ; LDB 18 l.107 ; ZI 44 l.55 */
+ *  (`laisserTomber`) va dans `recueil`. LDB 62 l.278 ; LDB 18 l.107 ; ZI 44 l.53 */
 export function lacherLaTenue(
   c: Combatant, w: Weapon, idNeuf: FabriqueDId, onLacher: ((c: Combatant, it: ItemInstance) => void) | undefined, recueil: Applique, cat: Catalogue = catalogueDuProcessus(),
 ): FaitDObjet {

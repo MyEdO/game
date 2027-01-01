@@ -10,7 +10,7 @@ import type { AttackResult } from '../engine/modeDeCombat';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { weaponFromItem } from '../engine/items/lots';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { MANQUE_DE_TEST } from '../engine/journal.testkit';
 import { PASSE } from './laissezPasser.testkit';
 import { emptyScene } from './monde/sceneNeuve';
@@ -23,23 +23,23 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 const CHARS = { 'capacite-de-combat': 40, 'capacite-de-tir': 45, force: 40, endurance: 40, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 };
 
 const hero = (p: Partial<Combatant>): Combatant =>
-  (blessuresSurLeProfil({
-    id: 'h1', name: 'Lanceur', camp: 'groupe', characteristics: CHARS,
+  (combattantDeTest({
+    id: 'h1', label: 'Lanceur', camp: 'groupe', characteristics: CHARS,
     wounds: blessuresDeBase(15), advantage: elanFixe(0), conditions: [], movement: 4, skills: [], talents: [],
     engagedWith: [], pos: { x: 2, y: 2 }, size: 'moyenne', weapons: [], items: [], fate: 0,
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
     ...p,
-  }) as unknown as Combatant);
+  }));
 
 const enemy = (p: Partial<Combatant>): Combatant =>
-  (blessuresSurLeProfil({
-    id: 'e1', name: 'Cible', camp: 'ennemis', characteristics: CHARS,
+  (combattantDeTest({
+    id: 'e1', label: 'Cible', camp: 'ennemis', characteristics: CHARS,
     wounds: blessuresDeBase(20), advantage: elanFixe(0), conditions: [], movement: 4, skills: [], talents: [],
     engagedWith: [], pos: { x: 8, y: 2 }, size: 'moyenne',
     weapons: [{ label: 'Gourdin', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, qualities: [] } as Weapon], items: [],
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
     ...p,
-  }) as unknown as Combatant);
+  }));
 
 const arme = (id: string): Weapon => weaponFromItem(itemFromTrappingById(id, idsDeTest)!);
 const thrown = arme('hache-de-lancer');

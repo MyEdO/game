@@ -20,6 +20,7 @@ import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { PASSE } from './laissezPasser.testkit';
 import { poserLInventaire } from '../engine/items/pose';
 import { rederivePassiveAttack } from '../engine/attaqueSansOpposition';
+import { naitreLaTouche } from '../engine/modeDeCombat';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -152,7 +153,7 @@ describe('Critique d’une Structure (AA 77 l.22)', () => {
     const { S, H } = mur();
     const woundsLost = woundsFromHit(fleche, S, 'corps', 30, 0, 1, undefined);
     expect(woundsLost).toBe(0);
-    const res: AttackResult = { hit: true, attackerRoll: 44, netSL: 2, damage: 30, woundsLost, critical: true, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST };
+    const res: AttackResult = naitreLaTouche({ attackerRoll: 44, netSL: 2, damage: 30, woundsLost, critical: true, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST }, 'gardee');
     expect(() => applyAttackResult(banc.getState, banc.setState, H, S, fleche, res, { suite: { passe: PASSE } })).not.toThrow();
     const apres = banc.getState().battle!.combatants.find((c) => c.id === S.id)!;
     expect(apres.wounds.current).toBe(40);
@@ -162,7 +163,7 @@ describe('Critique d’une Structure (AA 77 l.22)', () => {
     const issue = (blessures: number) => {
       const { S, H } = mur('mur-en-pierres-seches', 2);
       const damage = Array.from({ length: 200 }, (_, d) => d).find((d) => woundsFromHit(fleche, S, 'corps', d, 0, 1, H) === blessures)!;
-      const res: AttackResult = { hit: true, attackerRoll: 44, netSL: 2, damage, woundsLost: blessures, critical: true, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST };
+      const res: AttackResult = naitreLaTouche({ attackerRoll: 44, netSL: 2, damage, woundsLost: blessures, critical: true, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST }, 'gardee');
       applyAttackResult(banc.getState, banc.setState, H, S, fleche, res, { suite: { passe: PASSE } });
       draineCascade(banc.getState);
       return banc.getState().battle!.combatants.find((c) => c.id === S.id)!;

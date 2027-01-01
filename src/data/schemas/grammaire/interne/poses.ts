@@ -25,7 +25,7 @@ import {
 import { specialSchema } from '../jeu-de-taverne';
 import { couchageDAubergeSchema } from '../hebergement';
 import { extendedTestSchema } from '../mecanique/opsRecursives';
-import { sujetAuChoixSchema, testAuChoixSchema, testDeReperageSchema, testFixeDEquipageSchema } from '../mecanique/tests';
+import { sujetAuChoixSchema, testAuChoixSchema, testCombinableSchema, testDeReperageSchema, testFixeDEquipageSchema } from '../mecanique/tests';
 
 /** La classe de produit `(fabrique, rôles, clés d'extra)`. */
 const classe = (fabrique: string, roles: readonly string[], clesDExtra: readonly string[] = []): ClasseDePose => ({ fabrique, roles, clesDExtra });
@@ -84,6 +84,7 @@ export const POSES_DE_GRAMMAIRE = {
   'test-etendu': extendedTestSchema,
   'test-de-reperage': testDeReperageSchema,
   'test-au-choix': testAuChoixSchema,
+  'test-combinable': testCombinableSchema,
   'sujet-au-choix': sujetAuChoixSchema,
   'test-fixe-d-equipage': testFixeDEquipageSchema,
 };

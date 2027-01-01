@@ -37,9 +37,9 @@ Le capitaine de l'Untersuchung est le lieutenant Gottfried Braubach, un homme cy
 L'Untersuchung est mystérieux, en partie parce que ses agents secrets opèrent dans une zone d'ombre morale. Ils ont une connaissance approfondie des forces du Chaos et entretiennent une bibliothèque d'ouvrages interdits et douteux. Les agents de l'Untersuchung s'implantent parfois dans les cultes pendant de nombreuses années, au risque de se corrompre eux-mêmes. Braubach fournit au Cercle intérieur de la Reiksguard des informations incomplètes et parfois erronées sur les opérations de l'Untersuchung.
 
 
-### ORGANISATION DE LA REIKSGUARD
+### <span id="page-79-0" data-folio="77"></span>ORGANISATION DE LA REIKSGUARD
 
-<span id="page-79-0" data-folio="77"></span>La structure de la Reiksguard est semblable à celle de tout autre ordre chevaleresque. Au sommet se trouve le grand maître Helborg, aux commandes de l'armée de chevaliers et bras droit de l'Empereur. On trouve ensuite le Cercle intérieur, composé des vingt chevaliers les plus expérimentés. Ces chevaliers-commandants et sous-marshalls supervisent les forces de la Reiksguard à travers l'Empire. Maître de la salle capitulaire, le reikcapitaine Zintler fait partie du Cercle intérieur.
+La structure de la Reiksguard est semblable à celle de tout autre ordre chevaleresque. Au sommet se trouve le grand maître Helborg, aux commandes de l'armée de chevaliers et bras droit de l'Empereur. On trouve ensuite le Cercle intérieur, composé des vingt chevaliers les plus expérimentés. Ces chevaliers-commandants et sous-marshalls supervisent les forces de la Reiksguard à travers l'Empire. Maître de la salle capitulaire, le reikcapitaine Zintler fait partie du Cercle intérieur.
 
 En dessous du Cercle intérieur se trouvent les précepteurs, commandant les étendards de leurs frères chevaliers au combat. Ensuite viennent les novices, qui doivent subir une formation intense, se plier à des instructions et à des tests avant d'être considérés comme chevaliers à part entière. Selon les règles de l'ordre, un membre actuel ou ancien de la Reiksguard doit nommer tout novice potentiel en se basant sur son caractère. Dans la pratique, il existe d'autres moyens de négocier son entrée dans l'ordre.
 

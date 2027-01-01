@@ -917,7 +917,7 @@ Le livre ne dit pas ce que devient l'allié consentant, la cible sans défense n
 | **Peste** | Le Trait *Perturbant* |
 | **Ruse** | Le Trait *Furtif* |
 
-(LRCC 23 l.183, LRCC 23 l.285, LRCC 23 l.417)
+(LRCC 23 l.183, LRCC 23 l.285, LRCC 23 l.415)
 
 ### Preuves
 
@@ -1188,7 +1188,7 @@ La Sorcellerie n'est pas réellement malveillante mais a une réputation mérit�
 
 ## Magie skaven (LRCC 23)
 
-**Sources RAW :** `LRCC 23 l.15`, `LRCC 23 l.37`, `LRCC 23 l.105`, `LRCC 23 l.107`, `LRCC 23 l.183`, `LRCC 23 l.285`, `LRCC 23 l.417`
+**Sources RAW :** `LRCC 23 l.15`, `LRCC 23 l.37`, `LRCC 23 l.105`, `LRCC 23 l.107`, `LRCC 23 l.183`, `LRCC 23 l.285`, `LRCC 23 l.415`
 
 ### Règle
 
@@ -1218,7 +1218,7 @@ La Sorcellerie n'est pas réellement malveillante mais a une réputation mérit�
 - **Magie mineure skaven** (`LRCC 23 l.37`) : choisie comme la Magie mineure ordinaire ; l'accès d'un skaven à la Magie mineure ordinaire (`LDB 47 l.39`) est laissé au MJ ; seuls les skavens apprennent la Magie mineure skaven. Six sorts : `LRCC 23 l.39`, `l.51`, `l.59`, `l.71`, `l.85`, `l.93`.
 - **Magie des Arcanes skaven** (`LRCC 23 l.105`) : options supplémentaires de chaque Domaine skaven, sorts de Domaine « à tous les égards ».
 - **Durée « + »** (`LRCC 23 l.107`) : même règle que `LDB 47 l.309` — « lorsque le sort doit prendre fin, vous pouvez effectuer un Test de Force Mentale pour en prolonger la durée de +1 Round ». Elle porte aussi sur une Durée d'horloge (`LRCC 23 l.311`, « (Bonus de Force Mentale) minutes+ »).
-- **Effets de Domaine**, à chaque lancement réussi, pour 1d10 Rounds : Ruine, +1 DR aux Tests basés sur l'Initiative ou l'Agilité (`LRCC 23 l.183`) ; Peste, Trait Perturbant (`LRCC 23 l.285`) ; Ruse, Trait Furtif (`LRCC 23 l.417`).
+- **Effets de Domaine**, à chaque lancement réussi, pour 1d10 Rounds : Ruine, +1 DR aux Tests basés sur l'Initiative ou l'Agilité (`LRCC 23 l.183`) ; Peste, Trait Perturbant (`LRCC 23 l.285`) ; Ruse, Trait Furtif (`LRCC 23 l.415`).
 
 **Arbitrage (règle 7)** : `magie-skaven-sorts-ordinaires` (`src/data/reglesOptionnelles.json`, maison), désactivée par défaut.
 

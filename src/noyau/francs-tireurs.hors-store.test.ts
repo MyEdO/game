@@ -283,7 +283,7 @@ describe('le commandement', () => {
     s().recruterLeHeros(engage('homme'), s().compagnieDuGroupe);
     s().affecterAuPatron('homme', id);
     expect(refusDuJeu(o)).toEqual({ motif: 'patronFrancTireur' });
-    const franc = { ...placeDuHeros(s(), id)!.heros, skills: [{ id: 'commandement', advances: 90 }] } as Combatant;
+    const franc: Combatant = { ...placeDuHeros(s(), id)!.heros, skills: [{ id: 'commandement', characteristic: 'sociabilite', advances: 90 }] };
     const patron = placeDuHeros(s(), EMPLOYEUR)!.heros;
     expect(chefDe({ ...s(), party: [franc, patron], meneurChoisi: id }, 'groupe', [franc, patron])?.id).toBe(EMPLOYEUR);
     expect(chefDe({ ...s(), party: [franc] }, 'groupe', [franc])?.id).toBe(id);

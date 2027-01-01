@@ -15,6 +15,7 @@ import type { BattleState } from './etatDeBataille';
 import type { SizeCategory } from '../engine/size';
 import { inBattleId } from './monde/combatants';
 import { emptyScene } from './monde/sceneNeuve';
+import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -27,7 +28,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
  */
 
 const C = (id: string, x: number, y: number, size?: SizeCategory): Combatant =>
-  ({ id, pos: { x, y }, size, conditions: [], wounds: { current: 10, max: 10 } }) as unknown as Combatant;
+  combattantDeTest({ id, pos: { x, y }, size, conditions: [], wounds: blessuresDeBase(10) });
 const battleOf = (combatants: Combatant[]): BattleState => ({ combatants, zones: [] }) as unknown as BattleState;
 const empty = new Set<string>();
 

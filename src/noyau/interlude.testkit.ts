@@ -215,11 +215,11 @@ export const expertDeTest = (pour: Partial<ExpertConnu> = {}): ExpertConnu =>
   ({ profil: { id: 'humain' }, carriere: { id: 'erudit' }, niveau: 3, nom: 'Ilse Kessler', sex: 'F', ...pour });
 
 /** Le héros `heroId` cherche un expert par l'Activité `activite`, son Test secret réussi (d100 à 1) ou raté (99), le dé de la
- *  table des experts posé à `de` ; rend les étapes jouées. */
-export function chercherUnExpert(banc: Banc, heroId: string, activite: string, reussi: boolean, de = 1): string[] {
+ *  table des experts posé à `de`, et l'expert `convaincu` de recevoir ou non là où un Test en décide ; rend les étapes jouées. */
+export function chercherUnExpert(banc: Banc, heroId: string, activite: string, reussi: boolean, de = 1, convaincu = true): string[] {
   lesDesA(1, reussi ? 1 : 99, () => pratiquer(banc.getState, heroId, activite));
   let etapes: string[] = [];
-  sousDesFixes(() => { etapes = draineCascade(banc.getState, 20, poseSurDeNonTombe(de)); });
+  sousDesFixes(() => { etapes = draineCascade(banc.getState, 20, (etape) => (etape.target != null ? (convaincu ? 1 : 99) : poseSurDeNonTombe(de)(etape))); });
   return etapes;
 }
 

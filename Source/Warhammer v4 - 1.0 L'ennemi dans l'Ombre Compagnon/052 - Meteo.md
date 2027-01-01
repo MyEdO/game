@@ -14,11 +14,9 @@ Le mauvais temps est le plus grand ennemi des voyageurs (si l'on omet les vérit
 | Blizzard         | -         | -     | -       | 91-00 |
 
 
-<span id="page-33-0" data-folio="33"></span>Des conditions météorologiques défavorables peuvent transformer toute rencontre normale en cauchemar. Le tableau peut être utilisé pour le Reikland et les climats tempérés similaires. Pour une météo de régions plus au nord du Reikland, ajoutez entre +10 et +30 au résultat, et pour celle plus au sud,
+<span id="page-33-0" data-folio="33"></span>Des conditions météorologiques défavorables peuvent transformer toute rencontre normale en cauchemar. Le tableau peut être utilisé pour le Reikland et les climats tempérés similaires. Pour une météo de régions plus au nord du Reikland, ajoutez entre +10 et +30 au résultat, et pour celle plus au sud, soustrayez entre -10 et -30.
 
 **Temps sec**
-
-soustrayez entre -10 et -30.
 
 Un temps sec prolongé provoque de véritables voiles de poussière qui traversent la route à la moindre brise, obscurcissant la vue et desséchant la gorge. Les déplacements sont faciles, bien qu'inconfortables, mais les efforts en matière d'Approvisionnement sont affectés par un malus de -10, car il est plus difficile de trouver de l'eau.
 

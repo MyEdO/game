@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { listerDossier } from '../../scripts/guards/lib/lister.mjs';
 import { CIBLES_PAR_RACINE, genreDeCible } from '../noyau/effets/cibles';
 import type { EffectOp } from '../engine/flowCore';
+import { enTexte } from '../lib/enTexte';
 
 /**
  * CLIQUET de donnée (#1874 C0) : toute feuille `ops` d'une racine de CATALOGUE (`src/data`) porte un `on`
@@ -57,7 +58,7 @@ const RACINE_PAR_CHAMP: readonly { racine: RacineDeCatalogue; champ: RegExp; fic
   { racine: 'consequenceDeRangee', champ: /^\.(orientation|arrivee)[.[]/, fichier: 'profils-de-voyage.json' },
   { racine: 'consequenceDeRangee', champ: /^\.(conditions|temperatures)\[\d+\]\.(consequence|epreuve)[.[]/, fichier: 'weather.json' },
   { racine: 'consequenceDeRangee', champ: /^\.complications\[\d+\]\.consequence[.[]/, fichier: 'methodes-d-intrigue.json' },
-  { racine: 'consequenceDeRangee', champ: /^\.issues\[\d+\]\.consequence[.[]/, fichier: 'activities.json' },
+  { racine: 'consequenceDeRangee', champ: /^(\.variants\[\d+\])?\.resolution[.[]/, fichier: 'activities.json' },
   { racine: 'consequenceDeRangee', champ: /^\.hazards\.entries\[\d+\]\.(finDeRound|troupe)[.[]/, fichier: 'mass-battle.json' },
   { racine: 'declenche', champ: /^\.coup\.(reussite|echec)[.[]/, fichier: 'actions.json' },
   { racine: 'offre', champ: /^((\.variants\[\d+\])?\.flow|\.ouvrage(\.options\[\d+\]\.valeurs\[\d+\])?\.acheve)[.[]/, fichier: 'activities.json' },
@@ -81,7 +82,7 @@ function feuillesDeCatalogue(fichier: string, json: unknown): Feuille[] {
     const o = n as Record<string, unknown>;
     if (o.type === 'ops' && Array.isArray(o.ops)) {
       const racine = RACINE_PAR_CHAMP.find((r) => (!r.fichier || r.fichier === fichier) && r.champ.test(chemin) && (!r.selon || r.selon(entree)))?.racine;
-      out.push({ site: `${fichier} ${String(entree.id ?? '?')}${chemin}`, ...(racine ? { racine } : {}), ...(o.on !== undefined ? { on: genreDeCible(o.on as EffectOp['on']) } : {}), blocs });
+      out.push({ site: `${fichier} ${enTexte(entree.id ?? '?')}${chemin}`, ...(racine ? { racine } : {}), ...(o.on !== undefined ? { on: genreDeCible(o.on as EffectOp['on']) } : {}), blocs });
     }
     const sous = typeof o.kind === 'string' ? [...blocs, { kind: o.kind, chemin }] : blocs;
     for (const [k, v] of Object.entries(o)) walk(v, entree, `${chemin}.${k}`, sous);

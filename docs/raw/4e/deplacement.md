@@ -1021,25 +1021,25 @@ de chaque rangée, valeur `maison` de `src/data/tables.json › peripeties`.
 Table : EDOC 052 l.7-14
 
 - **+10 à +30** au jet : au nord du Reikland. (EDOC 052 l.17)
-- **−10 à −30** au jet : au sud du Reikland. (EDOC 052 l.17, EDOC 052 l.21)
+- **−10 à −30** au jet : au sud du Reikland. (EDOC 052 l.17)
 
-**Temps sec.** −10 pour s'approvisionner, l'eau est rare. (EDOC 052 l.23)
+**Temps sec.** −10 pour s'approvisionner, l'eau est rare. (EDOC 052 l.21)
 
-**Pluie.** On voit à 25 mètres au plus. −10 au tir. (EDOC 052 l.31)
+**Pluie.** On voit à 25 mètres au plus. −10 au tir. (EDOC 052 l.29)
 
-**Pluie diluvienne.** On ne voit presque rien et on n'entend que les cris. −10 aux Tests physiques, −20 au tir, et la poudre à découvert est perdue. Les éclairs effraient les bêtes Nerveuses. (EDOC 052 l.35)
+**Pluie diluvienne.** On ne voit presque rien et on n'entend que les cris. −10 aux Tests physiques, −20 au tir, et la poudre à découvert est perdue. Les éclairs effraient les bêtes Nerveuses. (EDOC 052 l.33)
 
-**Neige.** On voit à 45 mètres. Impossible d'aller plus vite qu'au pas. Test de Résistance (+20), ou 1 État Exténué. (EDOC 052 l.39)
+**Neige.** On voit à 45 mètres. Impossible d'aller plus vite qu'au pas. Test de Résistance (+20), ou 1 État Exténué. (EDOC 052 l.37)
 
-**Blizzard.** On ne voit presque rien et on ne tire pas. Impossible d'aller plus vite qu'au pas. Test de Résistance (+0), ou 1 État Exténué. (EDOC 052 l.80)
+**Blizzard.** On ne voit presque rien et on ne tire pas. Impossible d'aller plus vite qu'au pas. Test de Résistance (+0), ou 1 État Exténué. (EDOC 052 l.78)
 
 #### Voyager par Étapes › Attraper froid <!-- option: Attraper froid en route -->
 
-**À la fin de chaque Étape sous la pluie ou la neige.** Sans un bon manteau et une tente, ou un autre abri, fais un Test contre le froid. L'effet dure jusqu'à ce que tu te réchauffes à l'abri. (EDOC 052 l.43)
+**À la fin de chaque Étape sous la pluie ou la neige.** Sans un bon manteau et une tente, ou un autre abri, fais un Test contre le froid. L'effet dure jusqu'à ce que tu te réchauffes à l'abri. (EDOC 052 l.41)
 
-**Pluie diluvienne ou blizzard.** Fais le Test même avec les deux. −10 s'il manque le manteau ou la tente, −20 s'il manque les deux. (EDOC 052 l.43)
+**Pluie diluvienne ou blizzard.** Fais le Test même avec les deux. −10 s'il manque le manteau ou la tente, −20 s'il manque les deux. (EDOC 052 l.41)
 
-**Au printemps ou en hiver.** Si le froid t'a atteint, tu attrapes aussi un Rhume commun. Il se déclare à l'arrivée. (EDOC 052 l.45)
+**Au printemps ou en hiver.** Si le froid t'a atteint, tu attrapes aussi un Rhume commun. Il se déclare à l'arrivée. (EDOC 052 l.43)
 
 #### Voyager par Étapes › Activités de voyage <!-- option: Voyager par Étapes -->
 
@@ -1121,7 +1121,7 @@ Table : effectTables/rencontres-dangereuses
 
 ### Déroulé des Étapes
 
-**Source :** EDOC 048 l.9, EDOC 050 l.15, EDOC 051 l.5, EDOC 052 l.5, l.43, l.45, EDOC 053 l.5, EDOC 054 l.51 ; LDB 51 l.193-195, l.208
+**Source :** EDOC 048 l.9, EDOC 050 l.15, EDOC 051 l.5, EDOC 052 l.5, l.41, l.43, EDOC 053 l.5, EDOC 054 l.51 ; LDB 51 l.193-195, l.208
 
 - Le temps passé sur la route se divise en Étapes (l.9) : le jeu fixe leur nombre N au départ du trajet, et
   l'Étape k (de 0 à N−1) couvre la part du trajet qui va de k·km/N à (k+1)·km/N.
@@ -1138,7 +1138,7 @@ Table : effectTables/rencontres-dangereuses
 
 ### Météo par Étape
 
-**Source :** EDOC 052 l.5-14 (verbatim du tableau + effets l.17-80)
+**Source :** EDOC 052 l.5-14 (verbatim du tableau + effets l.17-78)
 
 Jet au début de chaque Étape (d100) :
 
@@ -1188,12 +1188,12 @@ résultat au-delà de 100 donne la météo la plus rude de la saison.
 
 ### Option « Attraper Froid »
 
-**Source :** EDOC 052 l.41-45
+**Source :** EDOC 052 l.39-43
 
 Fin de chaque Étape : tout PJ exposé à pluie ou neige sans **manteau ET tente** → Test **Exposition**
 (LDB 18 l.324-332). Pluie diluvienne/blizzard : Test même avec les deux. Manteau *ou* tente manquant →
 Complexe (−10) ; les deux manquants → Difficile (−20). Hiver ou printemps après échec → **Rhume
-commun** (EDOC 052 l.63-75).
+commun** (EDOC 052 l.61-73).
 
 **Implémente :** [État calculé](../implemente.generated.md#4edeplacementoption-attraper-froid)
 
@@ -1254,7 +1254,7 @@ EDOC 054 l.26-37, l.44-54) ; EDOC 054 l.56-58 (usage facultatif, nombre par Éta
 | 51–70 | **Très mauvais temps** | EDOC 054 l.51 | +40 au prochain jet de Météo (op du groupe `meteoDuProchainJet`, servie une fois à la Météo de l'Étape suivante, perdue avec le trajet) ; à la dernière Étape, les intempéries frappent la destination (narratif, aucun effet chiffré). |
 | 71–80 | **Équipement essentiel endommagé** | EDOC 054 l.52 | Un équipement de voyage crucial perdu ou détruit (exemples : ciré, tente, roue) ; réparations, ou Test d'Exposition (WFJDR p.181). Objet non désigné — au MJ. |
 | 81–90 | **Conditions répugnantes !** | EDOC 054 l.53 | Tous les Personnages exposés à la Vérole du Tanneur (contraction : LDB 20 l.103-108). |
-| 91–00 | **Monture en fuite** | EDOC 054 l.54 | Une monture s'enfuit ; chaque Personnage qui le souhaite part la récupérer, prend un État *Exténué* et fait un Test d'Exposition s'il cherche de nuit, sous la pluie, la neige ou le blizzard. Jouée : une bête en selle d'un héros vivant tirée au dé du monde (op du trajet `montureEnFuite`) ; chaque volontaire prend un Exténué et fait le Test d'Exposition (`testDExposition`, Difficulté sans tente, EDOC 052 l.43 ; aucun sous une Météo clémente ni après un Plein air réussi, EDOC 053 l.15) et retrouve la bête (`montureRetrouvee`) ; sans volontaire, elle est perdue (`monturePerdue`) ; sans monture, la rangée est sans effet. |
+| 91–00 | **Monture en fuite** | EDOC 054 l.54 | Une monture s'enfuit ; chaque Personnage qui le souhaite part la récupérer, prend un État *Exténué* et fait un Test d'Exposition s'il cherche de nuit, sous la pluie, la neige ou le blizzard. Jouée : une bête en selle d'un héros vivant tirée au dé du monde (op du trajet `montureEnFuite`) ; chaque volontaire prend un Exténué et fait le Test d'Exposition (`testDExposition`, Difficulté sans tente, EDOC 052 l.41 ; aucun sous une Météo clémente ni après un Plein air réussi, EDOC 053 l.15) et retrouve la bête (`montureRetrouvee`) ; sans volontaire, elle est perdue (`monturePerdue`) ; sans monture, la rangée est sans effet. |
 
 Ce que le livre laisse au MJ dans ces trois tables **[au MJ]** a son arbitrage : la suite de chaque rangée, valeur `maison`
 de `src/data/tables.json › rencontres-positives`, `rencontres-fortuites` et `rencontres-dangereuses`.
@@ -1273,7 +1273,7 @@ de `src/data/tables.json › rencontres-positives`, `rencontres-fortuites` et `r
   **[au MJ]**. Arbitrage : règle optionnelle `voyage-etapes` (valeur `maison`).
 - **Maladies en incubation :** toute maladie contractée sur la route avec une période d'Incubation se
   déclare pendant la Phase d'arrivée (EDOC 055 l.13) ; le Rhume commun de l'option « Attraper Froid » y
-  renvoie (EDOC 052 l.45).
+  renvoie (EDOC 052 l.43).
 - **Fournitures et services :** Test de **Savoir (Région) Accessible (+20)** réussi → le meilleur endroit
   pour les trouver est identifié ; sinon, demander autour de soi, sans Test ni effet chiffré (EDOC 055 l.15).
 - **Rumeurs :** Test de **Ragot Intermédiaire (+0)** réussi → le Personnage en apprend plus sur les bruits
@@ -1547,8 +1547,8 @@ saison), [Voyage à pied](#voyage-à-pied) (durée en jours), [`catalogue-divers
 | `src/engine/mountTravel.ts` | Montures en voyage (EDOC 040, règle optionnelle `voyage-allures`) : profils/allures en donnée (`src/data/montures.json`), vitesse M × 1,5/2,5/3 km/h (l.140), endurance des allures 12 h / BE / ½ BE (l.142-144), heures de sur-endurance comptées sur le jour (`heuresDeSurEndurance`, l.146) et séquelles des Incidents de monte, qui s'ajoutent (`lignesDesSequelles`, `lameLedCapKmh`, `sequellesPrisesAForcer`, et `interditsDesSequelles` de `src/engine/travelTables.ts`, l.157-174). Bêtes de trait : profil de route (`profilDeRoute`), charge portée et tirée (`attelageCharge`), Mouvement et vitesse de l'attelage (`mouvementDeLAttelage`, `vitesseDeLAttelage`). |
 | `src/noyau/attelage.ts` | L'attelage d'un véhicule possédé ou d'un passage payé : bêtes attelées (`betesAttelees`), charge (`chargerLAttelage`), traction (`tractionDe`), refus de rouler (`refusDeRouler`), véhicule qui prend une route (`vehiculeSurLaRoute`), attelage du trajet en cours (`attelageDuTrajet`). |
 | `src/noyau/journeeEnSelle.ts` | La journée des bêtes en selle ou à l'attelage possédé au-delà de l'endurance, en étapes (`rythmeEnSelle*`) : par heure de trop, un État Exténué de la bête et son Test de Résistance (l.146) ; échec → second Exténué et tirage des Incidents de monte (l.148-174), Test de Chevaucher du cavalier ou chute, hors d'un attelage ; plus d'États Exténué que le BE → effondrement et dernier Test sans modificateur (l.146). Le prix de la bête forcée ou chargée malgré ses séquelles (`payerLePrixDuJour`) et l'Étape qu'elle ajoute au trajet (`etapeDesBetesMenees`, l.159). |
-| `src/engine/travelStages.ts` | Système par Étapes EDOC : `stageCount` (base de la route `MapRoute.etapes`, sinon règle maison `voyage-etapes-km-par-etape` bornée à 4 ; bonus de la règle `voyage-etapes-supplementaires`, au nombre de `voyage-etapes-supplementaires-nombre` ; puis les modificateurs du profil de voyage de la route, `profilDeVoyageDeLaRoute`), table de météo du trajet (`saisonDuProfil`), `forageYield`, saisons (calendrier impérial). EFFETS météo en DONNÉE (`weather.json` `conditions` ; l'équipement qui protège d'une température, EDOC 052 l.43, sur `weather.json › temperatures[].equipement`, lu par la fabrique du Test d'Exposition `exposureWaveBand` sur la route d'Étape) : `weatherRangedUseless`, `weatherPowderUseless`, `weatherMovementWalkOnly`, l'épreuve de traversée (`conditions[].epreuve`, un Flow que joue l'étape `etapeEpreuve`), `weatherVisibiliteM`, `weatherLightningNervous`. Le modificateur météo par Activité est désormais DONNÉE (`ActivityDef.weatherMod`). |
-| `src/engine/ciel.ts` | Le ciel, un seul lecteur pour la terre et la mer (#6655) : tirage des tables, axe par axe (`rangeesDuCiel`, `degreTire`, EDOC 052 l.7-14 ; MDG 63 l.5-23), lignes « Météo : … » des Tests (`lignesDuCiel`, EDOC 052 l.35 ; MDG 63 l.26-41) et des attaques (`ligneDAttaqueDuCiel`), visibilité (`lignesDeVisibilite`, MDG 63 l.67-83), sévérité d'Exposition (`severiteDExposition`). |
+| `src/engine/travelStages.ts` | Système par Étapes EDOC : `stageCount` (base de la route `MapRoute.etapes`, sinon règle maison `voyage-etapes-km-par-etape` bornée à 4 ; bonus de la règle `voyage-etapes-supplementaires`, au nombre de `voyage-etapes-supplementaires-nombre` ; puis les modificateurs du profil de voyage de la route, `profilDeVoyageDeLaRoute`), table de météo du trajet (`saisonDuProfil`), `forageYield`, saisons (calendrier impérial). EFFETS météo en DONNÉE (`weather.json` `conditions` ; l'équipement qui protège d'une température, EDOC 052 l.41, sur `weather.json › temperatures[].equipement`, lu par la fabrique du Test d'Exposition `exposureWaveBand` sur la route d'Étape) : `weatherRangedUseless`, `weatherPowderUseless`, `weatherMovementWalkOnly`, l'épreuve de traversée (`conditions[].epreuve`, un Flow que joue l'étape `etapeEpreuve`), `weatherVisibiliteM`, `weatherLightningNervous`. Le modificateur météo par Activité est désormais DONNÉE (`ActivityDef.weatherMod`). |
+| `src/engine/ciel.ts` | Le ciel, un seul lecteur pour la terre et la mer (#6655) : tirage des tables, axe par axe (`rangeesDuCiel`, `degreTire`, EDOC 052 l.7-14 ; MDG 63 l.5-23), lignes « Météo : … » des Tests (`lignesDuCiel`, EDOC 052 l.33 ; MDG 63 l.26-41) et des attaques (`ligneDAttaqueDuCiel`), visibilité (`lignesDeVisibilite`, MDG 63 l.67-83), sévérité d'Exposition (`severiteDExposition`). |
 | `src/engine/provisions.ts` | Faim (LDB 18 l.335-341) : consommation/jour, Test Résistance, malus, Brouet. |
 | `src/engine/encumbrance.ts` | `effectiveMovement(c)` (M après pénalités Enc), `encumbrancePenalties()` (tiers + travelFatigue). |
 | `src/noyau/travelFlow.ts` | Verdict unique d'un trajet du groupe ou d'une compagnie du tour (`refusDuTrajet`) et son devis (`devisDeTrajet`) : passage payé par passager, à sa part du passage contre travail (`partsDuPassage`, LDB 51 l.172, règle `passage-contre-travail`). Voyage jour par jour, `TravelPlan` + reprise, `TravelRecap`, cascade influençable de marche forcée, sous-système Étapes optionnel (`etapesDuJour` : chaque Étape s'ouvre et se clôt sur sa part du trajet) ; attelage forcé au pas de course (étapes `rythmeForceATerre*` : Test de Conduite d'attelage par km, Test de Résistance de chaque bête de `attelageDuTrajet`, Échec Stupéfiant → tirage des Problèmes de véhicule, `ops` et `victimes`, jouées par `src/noyau/problemeDeVehicule.ts`). |
@@ -4256,7 +4256,7 @@ Mécanique et état du code, règle par règle : [`submersible.md`](submersible.
 
 ## Voyager en Sylvanie — SYL 09, 10, 11
 
-**Source :** SYL 09 l.35-47, SYL 09 l.51-76, SYL 09 l.102-106, SYL 09 l.130-145, SYL 10 l.25-40, SYL 11 l.29-44
+**Source :** SYL 09 l.35-47, SYL 09 l.51-74, SYL 09 l.100-104, SYL 09 l.128-143, SYL 10 l.25-40, SYL 11 l.29-44
 
 ### Règle
 
@@ -4270,7 +4270,7 @@ Mécanique et état du code, règle par règle : [`submersible.md`](submersible.
 | **En forêt ou en vallée** | 2 |
 | **En marais** | 2 |
 
-(SYL 09 l.51-55, SYL 09 l.130, SYL 10 l.25, SYL 11 l.29)
+(SYL 09 l.51-53, SYL 09 l.128, SYL 10 l.25, SYL 11 l.29)
 
 #### Événements › Sur la route
 
@@ -4287,7 +4287,7 @@ Mécanique et état du code, règle par règle : [`submersible.md`](submersible.
 | 9 | Un sanctuaire brisé. Un fidèle de Taal, d'Ulric ou de Sigmar qui prie perd 1 point de Péché |
 | 10 | Des affamés qui mendient, peut-être en train de devenir goules |
 
-(SYL 09 l.67-76)
+(SYL 09 l.65-74)
 
 #### Événements › Sur le fleuve
 
@@ -4304,7 +4304,7 @@ Mécanique et état du code, règle par règle : [`submersible.md`](submersible.
 | 9 | Un filet d'algues plein de cadavres : 4d10 CO à fouiller. Sur 1 avec 1d10, 1d10 zombies montent à bord |
 | 10 | Une lueur sous l'eau. Qui s'approche fait un Test de Force Intermédiaire (+0) ; raté, il passe par-dessus bord, *Empêtré* autant que ses DR d'échec, et se noie. Force 45 en face |
 
-(SYL 09 l.136-145)
+(SYL 09 l.134-143)
 
 #### Événements › En forêt et en vallée
 
@@ -4348,7 +4348,7 @@ Mécanique et état du code, règle par règle : [`submersible.md`](submersible.
 | **Barge à fond plat** | 335 CO | 4 | 3 (3) | 3 (4) | – | 25 m | 45 | 75 | 400 |
 | **Péniche strigani** | = | = | = | = | = | = | = | = | = |
 
-(SYL 09 l.104-106)
+(SYL 09 l.102-104)
 
 #### Bateaux et auberges › Prix des auberges
 
@@ -4370,7 +4370,7 @@ Mécanique et état du code, règle par règle : [`submersible.md`](submersible.
 
 ### Preuves
 
-Le livre laisse au MJ ce que valent les rangées sans chiffre ni Test (SYL 09 l.67, l.72-74, l.76, l.141-142 ; SYL 10 l.31-33,
+Le livre laisse au MJ ce que valent les rangées sans chiffre ni Test (SYL 09 l.65, l.70-72, l.74, l.139-140 ; SYL 10 l.31-33,
 l.35, l.37-40 ; SYL 11 l.35, l.38, l.40, l.43-44) **[au MJ]**. Arbitrage : la suite de chaque rangée, valeur `maison` des tables
 de rencontres de Sylvanie de `src/data/tables.json`.
 
@@ -4392,45 +4392,45 @@ de rencontres de Sylvanie de `src/data/tables.json`.
 
 > « Road Events Table for each day they are travelling on foot. If » — SYL 09 l.53
 
-> « travelling by coach or horse, roll twice instead. » — SYL 09 l.55
+> « travelling by coach or horse, roll twice instead. » — SYL 09 l.53
 
-> « The Characters arrive at The Crooked House coaching inn after a hard day's travel. Like many Sylvanian coaching inns, it is spread over two storeys with the lower storey beneath ground level. There is an unsettling feeling within — Characters with *Second Sight* can see a wisps of Shyish rising from the surfaces. The inn is half full of travellers and locals, all served by the Kruger family, headed by Ilsa and Siegfried. Despite the modest bustle, the atmosphere remains subdued, overshadowed by a rough-looking group occupying a corner. The locals know they are bandits but are unwilling to speak out against them for fear of violence. » — SYL 09 l.59
+> « The Characters arrive at The Crooked House coaching inn after a hard day's travel. Like many Sylvanian coaching inns, it is spread over two storeys with the lower storey beneath ground level. There is an unsettling feeling within — Characters with *Second Sight* can see a wisps of Shyish rising from the surfaces. The inn is half full of travellers and locals, all served by the Kruger family, headed by Ilsa and Siegfried. Despite the modest bustle, the atmosphere remains subdued, overshadowed by a rough-looking group occupying a corner. The locals know they are bandits but are unwilling to speak out against them for fear of violence. » — SYL 09 l.57
 
-> « The locals believe the inn is haunted by the spirit of a traveller, an Altdorf cloth merchant, killed in a recent fight. Some guests have gone missing since the death, but the Krugers have managed to keep this quiet from the travellers so far. In truth, the inn is built upon a barrow, and the cellar leads down into the tomb where a restless Cairn Wraith rises at night to take its due from the living — the Krugers are generational stewards of this restless spirit. » — SYL 09 l.61
+> « The locals believe the inn is haunted by the spirit of a traveller, an Altdorf cloth merchant, killed in a recent fight. Some guests have gone missing since the death, but the Krugers have managed to keep this quiet from the travellers so far. In truth, the inn is built upon a barrow, and the cellar leads down into the tomb where a restless Cairn Wraith rises at night to take its due from the living — the Krugers are generational stewards of this restless spirit. » — SYL 09 l.59
 
-| D10 | Result | SYL 09 l.65 |
+| D10 | Result | SYL 09 l.63 |
 |---|---|---|
-| 1 | **Carcass.** The maggot filled carcass of a wolf, its throat ripped out, lies on the side of the road. | SYL 09 l.67 |
-| 2 | **Traders.** Hailing the Characters warily, a family of itinerant traders passes by on their wagon. Made of thick wood, there are symbols of protection hidden in the brightly painted panels, and bunches of wild garlic and daemonsroot hang from the side. They are willing to trade and talk but weapons are always near to hand. | SYL 09 l.68 |
-| 3 | **Dwarfs Abroad.** A group of heavily armed dwarfs wearing the heraldry of the thanes of Zhufbar march towards the Characters, their hands on their weapons. They are tense and wary, but willing to share news of the road. | SYL 09 l.69 |
-| 4 | **Ruins.** The ruins of a woodsman’s cottage stand by the side of the road. The doorway has been blocked by debris, although it is easily pushed aside. The bones of six goblins lie scattered around a human skeleton, and 2D10 silver shillings can be seen in the dirt. | SYL 09 l.70 |
-| 5 | **Corrupted Land.** The afternoon sky suddenly turns dark, the ghost of Morrsleib appearing large, glaring balefully down. In its light, cracks of faint green can be seen running across the ground. The ground here is infused with warpstone. If a Character tries to obtain the warpstone or spends too long here, they must make a Challenging (+0) Endurance Test or gain 1 Corruption Point. | SYL 09 l.71 |
-| 6 | **Coach.** A black coach, its windows covered with thick red velvet, escorted by six knights, thunders past. Its occupant is a young noble, arrogant and aggressive, his head full of tales of the vampire counts, or the pressing need to deny their existence. | SYL 09 l.72 |
-| 7 | **Funeral.** A group of villagers, praying and holding religious icons, stand atop an old stone bridge crossing a fast-flowing river. Stopping their prayers, they lower a body, wrapped in linen, into the river where it is swept away. The villagers stand aside to let the Characters pass, staring at them. They do not move until the Characters are out of sight. Any Character who passes a Lore (Sylvania) Test knows this is a rite intended to send the spirit of the dead far away lest they rise again. | SYL 09 l.73 |
-| 8 | **Pilgrims.** Six pilgrims clad in heavy robes and waving censors pass the Characters on the road, but stay as far away as they can. These travellers, afraid and naïve, are mutants heading to Drakenhof for a new life. | SYL 09 l.74 |
-| 9 | **Shrine.** A roadside shrine, common outside of Sylvania, still stands by the side of the road. Its religious iconography has been smashed away, and the walls are cracked and broken. Even so, offerings have been left and those inside feel at peace — Characters pledged to Taal, Ulric, or Sigmar who stop and pray lose one Sin Point. | SYL 09 l.75 |
-| 10 | **A Penny Sir.** A pack of starving locals emerge from the side of the road, begging for alms — their drawn appearances and bloodstained clothes could be a result of the various sores… or they could be beginning to devolve into ghouls. | SYL 09 l.76 |
+| 1 | **Carcass.** The maggot filled carcass of a wolf, its throat ripped out, lies on the side of the road. | SYL 09 l.65 |
+| 2 | **Traders.** Hailing the Characters warily, a family of itinerant traders passes by on their wagon. Made of thick wood, there are symbols of protection hidden in the brightly painted panels, and bunches of wild garlic and daemonsroot hang from the side. They are willing to trade and talk but weapons are always near to hand. | SYL 09 l.66 |
+| 3 | **Dwarfs Abroad.** A group of heavily armed dwarfs wearing the heraldry of the thanes of Zhufbar march towards the Characters, their hands on their weapons. They are tense and wary, but willing to share news of the road. | SYL 09 l.67 |
+| 4 | **Ruins.** The ruins of a woodsman’s cottage stand by the side of the road. The doorway has been blocked by debris, although it is easily pushed aside. The bones of six goblins lie scattered around a human skeleton, and 2D10 silver shillings can be seen in the dirt. | SYL 09 l.68 |
+| 5 | **Corrupted Land.** The afternoon sky suddenly turns dark, the ghost of Morrsleib appearing large, glaring balefully down. In its light, cracks of faint green can be seen running across the ground. The ground here is infused with warpstone. If a Character tries to obtain the warpstone or spends too long here, they must make a Challenging (+0) Endurance Test or gain 1 Corruption Point. | SYL 09 l.69 |
+| 6 | **Coach.** A black coach, its windows covered with thick red velvet, escorted by six knights, thunders past. Its occupant is a young noble, arrogant and aggressive, his head full of tales of the vampire counts, or the pressing need to deny their existence. | SYL 09 l.70 |
+| 7 | **Funeral.** A group of villagers, praying and holding religious icons, stand atop an old stone bridge crossing a fast-flowing river. Stopping their prayers, they lower a body, wrapped in linen, into the river where it is swept away. The villagers stand aside to let the Characters pass, staring at them. They do not move until the Characters are out of sight. Any Character who passes a Lore (Sylvania) Test knows this is a rite intended to send the spirit of the dead far away lest they rise again. | SYL 09 l.71 |
+| 8 | **Pilgrims.** Six pilgrims clad in heavy robes and waving censors pass the Characters on the road, but stay as far away as they can. These travellers, afraid and naïve, are mutants heading to Drakenhof for a new life. | SYL 09 l.72 |
+| 9 | **Shrine.** A roadside shrine, common outside of Sylvania, still stands by the side of the road. Its religious iconography has been smashed away, and the walls are cracked and broken. Even so, offerings have been left and those inside feel at peace — Characters pledged to Taal, Ulric, or Sigmar who stop and pray lose one Sin Point. | SYL 09 l.73 |
+| 10 | **A Penny Sir.** A pack of starving locals emerge from the side of the road, begging for alms — their drawn appearances and bloodstained clothes could be a result of the various sores… or they could be beginning to devolve into ghouls. | SYL 09 l.74 |
 
-| Boat | Cost | Crew | M (Sail) | M (Oar) | Man | Size | T | W | Carries | Traits | SYL 09 l.102 |
+| Boat | Cost | Crew | M (Sail) | M (Oar) | Man | Size | T | W | Carries | Traits | SYL 09 l.100 |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| Punt | 4 GC | 2 | - | 3 (1) | - | 12 | 30 | 10 | 40 | – | SYL 09 l.104 |
-| Flat Bottomed Barge | 335 GC | 4 | 3 (3) | 3 (4) | - | 25 | 45 | 75 | 400 | – | SYL 09 l.105 |
-| Strigani Narrowboat | 825 GC | 4 | 4 (3) | 4 (4) | +2 SL | 30 | 45 | 90 | 500 | Smoothing | SYL 09 l.106 |
+| Punt | 4 GC | 2 | - | 3 (1) | - | 12 | 30 | 10 | 40 | – | SYL 09 l.102 |
+| Flat Bottomed Barge | 335 GC | 4 | 3 (3) | 3 (4) | - | 25 | 45 | 75 | 400 | – | SYL 09 l.103 |
+| Strigani Narrowboat | 825 GC | 4 | 4 (3) | 4 (4) | +2 SL | 30 | 45 | 90 | 500 | Smoothing | SYL 09 l.104 |
 
-> « When the Characters are travelling by river, roll on the Sylvania River Events Table once for each day they are travelling. » — SYL 09 l.130
+> « When the Characters are travelling by river, roll on the Sylvania River Events Table once for each day they are travelling. » — SYL 09 l.128
 
-| 1D10 | Result | SYL 09 l.134 |
+| 1D10 | Result | SYL 09 l.132 |
 |---|---|---|
-| 1 | **Marshland.** The river widens across a wide flood plane and becomes choked with muddly shallows. Roll instead on the Sylvania Marshes and Fens Events Table (page 27). | SYL 09 l.136 |
-| 2 | **Fouling.** Heavy clumps of river weed and other less pleasant river detritus have begun to accumulate on the hull. The boat suffers -1 SL to Boat Handling Tests, and -1 Movement Characteristic until it can be properly cleaned at a suitable mooring. | SYL 09 l.137 |
-| 3 | **Collision.** A Character spots a sharp obstruction jutting out of the river channel. The pilot must pass an immediate Difficult (-10) Manoeuvre Test (a Row or Sail Test appropriate to the craft, modified by the boat’s Man rating). If failed, the boat suffers 12 + SL damage. In addition, there is a 20% chance of becoming Grounded (see below). | SYL 09 l.138 |
-| 4 | **Grounded.** The boat comes to a shuddering halt, taking 12 Damage to the hull (modified by Toughness and Armour). The vessel needs to be dragged clear of the obstruction in order to be refloated. This requires a successful Strength Test with a penalty equal to the total Encumbrance of the boat and its cargo. Any number of characters and draft animals can assist. | SYL 09 l.139 |
-| 5 | **Jetsam.** Some crates are spotted snared in reeds along the bank. If fished out they contain 1D10 Encumbrance of a common trade cargo (wool, timber, ore, or wine). These goods can be traded in a sufficiently large settlement at a value of 1 GC per Encumbrance. | SYL 09 l.140 |
-| 6 | **River Monsters.** The vessel comes under attack from a bog octopus. Alternatively, use 1-3 Stirpike or River Trolls (see Imperial Zoo, pages 36 and 49). | SYL 09 l.141 |
-| 7 | **Argy-Bargy.** Two barges have collided ahead and become entangled. Both crews are belligerent, paranoid, and convinced the other is setting them up for an ambush, which the arrival of the Characters appears to confirm. | SYL 09 l.142 |
-| 8 | **Observer.** Someone — or something — is following the boat along the riverbank. Whoever is watching them is content to watch for now, but when the characters stop for the night, they clamber aboard and try to make off with some small item. | SYL 09 l.143 |
-| 9 | **Ensnared.** The boat snags on a dense mesh of river weeds, which drags it to a sudden halt. As the tangled mass is pulled from the water, it reveals a grisly haul of decomposed body parts caught within the webbing. Freeing the vessel will take several minutes of cutting, though anyone with a strong stomach could use the time to sift through the remains and recover valuables worth 4d10 GC. Roll a d10 — on a result of 1, the dead do not lie still and 1d10 zombies begin to climb up through the mesh, hauling themselves aboard the vessel. | SYL 09 l.144 |
-| 10 | **Lighting the Depths.** A Character’s attention is drawn to what looks like a light beneath the surface. If they attempt to investigate, spectral hands reach out and grab the unlucky individual. The Character must pass a Challenging (+0%) Strength Test or be pulled overboard, receive a number of Entangled Conditions equal to the number of SL of the failed Test, and begin drowning. The Character must use the Grapple rules to attempt to free themselves, and other Characters can only assist by jumping overboard themselves. All opposed Tests are made against an entity with a Strength Characteristic of 45. | SYL 09 l.145 |
+| 1 | **Marshland.** The river widens across a wide flood plane and becomes choked with muddly shallows. Roll instead on the Sylvania Marshes and Fens Events Table (page 27). | SYL 09 l.134 |
+| 2 | **Fouling.** Heavy clumps of river weed and other less pleasant river detritus have begun to accumulate on the hull. The boat suffers -1 SL to Boat Handling Tests, and -1 Movement Characteristic until it can be properly cleaned at a suitable mooring. | SYL 09 l.135 |
+| 3 | **Collision.** A Character spots a sharp obstruction jutting out of the river channel. The pilot must pass an immediate Difficult (-10) Manoeuvre Test (a Row or Sail Test appropriate to the craft, modified by the boat’s Man rating). If failed, the boat suffers 12 + SL damage. In addition, there is a 20% chance of becoming Grounded (see below). | SYL 09 l.136 |
+| 4 | **Grounded.** The boat comes to a shuddering halt, taking 12 Damage to the hull (modified by Toughness and Armour). The vessel needs to be dragged clear of the obstruction in order to be refloated. This requires a successful Strength Test with a penalty equal to the total Encumbrance of the boat and its cargo. Any number of characters and draft animals can assist. | SYL 09 l.137 |
+| 5 | **Jetsam.** Some crates are spotted snared in reeds along the bank. If fished out they contain 1D10 Encumbrance of a common trade cargo (wool, timber, ore, or wine). These goods can be traded in a sufficiently large settlement at a value of 1 GC per Encumbrance. | SYL 09 l.138 |
+| 6 | **River Monsters.** The vessel comes under attack from a bog octopus. Alternatively, use 1-3 Stirpike or River Trolls (see Imperial Zoo, pages 36 and 49). | SYL 09 l.139 |
+| 7 | **Argy-Bargy.** Two barges have collided ahead and become entangled. Both crews are belligerent, paranoid, and convinced the other is setting them up for an ambush, which the arrival of the Characters appears to confirm. | SYL 09 l.140 |
+| 8 | **Observer.** Someone — or something — is following the boat along the riverbank. Whoever is watching them is content to watch for now, but when the characters stop for the night, they clamber aboard and try to make off with some small item. | SYL 09 l.141 |
+| 9 | **Ensnared.** The boat snags on a dense mesh of river weeds, which drags it to a sudden halt. As the tangled mass is pulled from the water, it reveals a grisly haul of decomposed body parts caught within the webbing. Freeing the vessel will take several minutes of cutting, though anyone with a strong stomach could use the time to sift through the remains and recover valuables worth 4d10 GC. Roll a d10 — on a result of 1, the dead do not lie still and 1d10 zombies begin to climb up through the mesh, hauling themselves aboard the vessel. | SYL 09 l.142 |
+| 10 | **Lighting the Depths.** A Character’s attention is drawn to what looks like a light beneath the surface. If they attempt to investigate, spectral hands reach out and grab the unlucky individual. The Character must pass a Challenging (+0%) Strength Test or be pulled overboard, receive a number of Entangled Conditions equal to the number of SL of the failed Test, and begin drowning. The Character must use the Grapple rules to attempt to free themselves, and other Characters can only assist by jumping overboard themselves. All opposed Tests are made against an entity with a Strength Characteristic of 45. | SYL 09 l.143 |
 
 > « When the Characters are travelling cross country roll twice on the Sylvania Forests and Valleys Events Table for each day they travel. » — SYL 10 l.25
 

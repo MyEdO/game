@@ -22,7 +22,7 @@ import { ciblesDeTrauma, TRAITS_DE_TRAUMA } from '../engine/psych/ciblesAcquises
 import { t } from '../i18n';
 import { ciblePsy, refDeCible, type CiblePsy } from '../engine/psych/ciblage';
 import { entreeDeFait } from '../engine/faits';
-import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { nomDe } from '../engine/nom';
 import { redigerLEntree } from '../hote/journal';
 import { lesDesA } from './battleRng.testkit';
@@ -46,13 +46,13 @@ const traitAccorde = (porteur: Combatant, type: string, cible: CiblePsy) => entr
 const CHARS = { 'capacite-de-combat': 45, 'capacite-de-tir': 45, force: 40, endurance: 40, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 };
 
 const hero = (p: Partial<Combatant> = {}): Combatant =>
-  (blessuresSurLeProfil({
-    id: 'h1', name: 'Hardi', camp: 'groupe', characteristics: CHARS,
+  (combattantDeTest({
+    id: 'h1', label: 'Hardi', camp: 'groupe', characteristics: CHARS,
     wounds: blessuresDeBase(15), advantage: elanFixe(0), conditions: [], movement: 4, skills: [], talents: [],
     engagedWith: [], pos: { x: 0, y: 0 }, size: 'moyenne', weapons: [], items: [], fate: 2,
     armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
     ...p,
-  }) as unknown as Combatant);
+  }));
 
 function setBattle(combatants: Combatant[], fateSave: ReturnType<typeof banc.getState>['pendingFateSave']): void {
   const battle = {

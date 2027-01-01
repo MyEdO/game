@@ -4,7 +4,6 @@ import type { IconId } from '../data/schemas/icons';
 import type { Get } from './flowTypes';
 import type { Combatant, Difficulty, ContexteDeTest } from '../engine/types';
 import type { CascadeStep, BatchParticipant, PendingCascade } from './pendings/cascade';
-import type { CascadeStepMeta } from './pendings/etape';
 import type { JetDuGroupe } from './pendings/test';
 import type { BuiltCascadeStep } from './stepBrand';
 import type { PlayerText } from '../i18n/playerText';
@@ -41,6 +40,7 @@ import {
   rangeesDuTestEtendu,
 } from './jetDeGroupe';
 import { surfaceRow } from './surfaceDesJets';
+import { type CascadeStepMeta } from './pendings/metaDEtape';
 
 /** Qui a déclaré une bande annulable (`CascadeStep.annulable`). */
 export type BandeAnnulable = NonNullable<CascadeStep['annulable']> & { par: string };
@@ -160,9 +160,10 @@ export function bandCommonMeta(metas: readonly (CascadeStepMeta | undefined)[]):
   const first = metas[0];
   if (!first) return undefined;
   const out: Record<string, unknown> = {};
+  const valeurs = metas.map((m) => m && new Map<string, unknown>(Object.entries(m)));
   for (const [k, v] of Object.entries(first)) {
     const j = JSON.stringify(v);
-    if (metas.every((m) => m && JSON.stringify(m[k]) === j)) out[k] = v;
+    if (valeurs.every((m) => m && JSON.stringify(m.get(k)) === j)) out[k] = v;
   }
   return Object.keys(out).length ? (out as CascadeStepMeta) : undefined;
 }

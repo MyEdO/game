@@ -587,7 +587,7 @@ Les chapitres suivants du LDB listent les profils de créatures individuelles. I
 | `LDB 77` | Les populations du Reikland | Humains, halflings, nains, elfes — PNJ de civilisation + règle carac. aléatoires |
 | `LDB 78` | Les Bêtes du Reikland | Faune commune (loup, sanglier, cheval, griffon, etc.) |
 | `LDB 79` | Les bêtes monstrueuses du Reikland | Géants, trolls, ogres, araignées géantes… |
-| `LDB 80` | Les hordes de peaux-vertes | Gobelins, orques, trolls verts, chamans |
+| `LDB 81` | Les hordes de peaux-vertes | Gobelins, orques, trolls verts, chamans |
 | `LDB 82` | Les morts sans repos | Zombies, squelettes, fantômes, vampires, nécromancers |
 | `LDB 83` | Esclaves des Ténèbres | Skavens, cultistes du Chaos, hommes-bêtes, démons |
 | **ZI** | Le Zoo Impérial | Créatures exotiques (tigre à dents de sabre, etc.) + trait Redoutable |
@@ -599,8 +599,8 @@ Les chapitres suivants du LDB listent les profils de créatures individuelles. I
 | **CQF** | Ce qui frappe | Yevgeni Dostal (`CQF 07 l.59-70`), les morts du fleuve (`CQF 08 l.118-165`), Meinard Links et ses pirates (`CQF 09 l.78-125`) |
 | **CSTF** | Ce sont tes funérailles | Les gens du Jardin de Morr (`CSTF 11 l.7-358`), le Doktor (`CSTF 11 l.362-371`), le moment où il se relève (`CSTF 09 l.109-115`), ce qu’il en reste (`CSTF 10 l.5-19`) |
 | **EDSH** | L’enfer déferle sur Hallt | Goswin (`EDSH 05 l.36-49`), le cavalier et Anfer (`EDSH 05 l.67-97`), Markolf et Elva (`EDSH 06 l.60-97`), Anselm (`EDSH 08 l.67-84`), Diomira, Chassevermine, Ewald et le rejeton (`EDSH 09 l.35-85`) |
-| **AU2** | Aventures à Ubersreik II | « Colis mortel » : Fritz (`AU2 05 l.17-30`), Gele (`AU2 05 l.66-77`), Rojas et Leidtragende (`AU2 05 l.137-161`), les pendus et les gardes squelettes (`AU2 05 l.171-187`), Sir Galleran (`AU2 05 l.223-232`), Hugo (`AU2 05 l.240-249`) |
-| **AU2** | Aventures à Ubersreik II | « Le Retour du Freux-pêcheur » : qui se cache sous le masque (`AU2 08 l.11-15`), Moritz (`AU2 09 l.43-62`), Gutele et Boniel von Bruner (`AU2 10 l.27-53`), les victimes et leurs récits (`AU2 11 l.13-55`), les Corbillats (`AU2 12 l.21-38`), l'avocate Péri Maurer (`AU2 12 l.180-186`), ce que demande ensuite Moritz (`AU2 13 l.7-13`) |
+| **AU2** | Aventures à Ubersreik II | « Colis mortel » : Fritz (`AU2 05 l.17-30`), Gele (`AU2 05 l.66-77`), Rojas et Leidtragende (`AU2 05 l.135-159`), les pendus et les gardes squelettes (`AU2 05 l.169-185`), Sir Galleran (`AU2 05 l.221-230`), Hugo (`AU2 05 l.238-247`) |
+| **AU2** | Aventures à Ubersreik II | « Le Retour du Freux-pêcheur » : qui se cache sous le masque (`AU2 08 l.11-15`), Moritz (`AU2 09 l.43-62`), Gutele et Boniel von Bruner (`AU2 10 l.27-53`), les victimes et leurs récits (`AU2 11 l.13-53`), les Corbillats (`AU2 12 l.21-38`), l'avocate Péri Maurer (`AU2 12 l.178-184`), ce que demande ensuite Moritz (`AU2 13 l.7-11`) |
 | **AU2** | Aventures à Ubersreik II | « Troubles en double » : le doppelgänger Brandt (`AU2 15 l.15`, `AU2 17 l.5-35`), Lucius et Hellin Karstadt-Stampf (`AU2 17 l.37-81`), Dietgar Horstmann (`AU2 17 l.83-100`), Josef Specht (`AU2 17 l.102-117`), valets, gardes et palefreniers (`AU2 17 l.119-152`), la mue du doppelgänger (`AU2 20 l.67-69`) |
 | **AU2** | Aventures à Ubersreik II | « Bénédiction sanglante » : Blixa (`AU2 24 l.71-76`), Ingwer (`AU2 24 l.110-117`), Béatrice Mittelmäss (`AU2 24 l.125-134`), Ottokar Johanson (`AU2 26 l.7-18`), Wanda Grimmig (`AU2 27 l.19-28`), Katherine Hartung (`AU2 28 l.19-37`), Jacob Möhren (`AU2 29 l.11-32`), les sœurs Keller et Krause (`AU2 30 l.7`), Werner Klep (`AU2 31 l.11-15`) et sa clique (`AU2 32 l.11-24`), Jared (`AU2 33 l.9`), Arnulf et Gunther (`AU2 34 l.13-22`), Grand-mère Rugger (`AU2 35 l.5`), les gens de la fête (`AU2 36 l.13-23`), Sabrina Ghurst (`AU2 37 l.11-22`), Lena Stein et son cistre (`AU2 37 l.87-102`) |
 | **ADE I/II** | Archives de l'Empire | Créatures supplémentaires, Ogres (ADE II) |
@@ -718,11 +718,11 @@ Les profils de l'ettin maudit, du squig colossal et du colosse nécrofex sont au
 
 **Règle RAW** : le supplément VO décrit les bêtes d'Ulthuan et les Héritiers de Mathlann ; ses profils de lion blanc, de grand aigle et de roc diffèrent de ceux déjà publiés.
 
-> « The Scions of Mathlann are a professional regiment of High Elf spearmen who assist in patrolling the city, especially the Palace District and temples on the surface. They are sponsored by Prince Dalloran and bear shields that make their allegiance clear, for their regimental heraldry is clearly designed to leave people in mind of that of the ruling house. They are not the only soldiers to patrol the city, as many of the noble families with property in the city sponsor their own militias, but they are funded by Prince Dalloran himself and are numerous and well-equipped as a result. » — `SWC 03 l.372`
+> « The Scions of Mathlann are a professional regiment of High Elf spearmen who assist in patrolling the city, especially the Palace District and temples on the surface. They are sponsored by Prince Dalloran and bear shields that make their allegiance clear, for their regimental heraldry is clearly designed to leave people in mind of that of the ruling house. They are not the only soldiers to patrol the city, as many of the noble families with property in the city sponsor their own militias, but they are funded by Prince Dalloran himself and are numerous and well-equipped as a result. » — `SWC 03 l.370`
 
-Les deux profils impriment la même ligne de Traits (`SWC 03 l.384`, `l.400`).
+Les deux profils impriment la même ligne de Traits (`SWC 03 l.382`, `l.398`).
 
-> « **Traits:** Bestial, Bite +6, Flight 100, Night Vision, Size (Large), Weapon (Talons) +8 **Optional:** Frenzy, Trained (Broken, Drive, Magic, War) » — `SWC 03 l.845`
+> « **Traits:** Bestial, Bite +6, Flight 100, Night Vision, Size (Large), Weapon (Talons) +8 **Optional:** Frenzy, Trained (Broken, Drive, Magic, War) » — `SWC 03 l.843`
 
 > « **Traits:** Armour 2 (6), Bestial, Bite +9 (Fast, Penetrating), Fury, Grim 2, Night Vision, Size (Large), Skittish, Stealthy, Stride, Tracker, Weapon (Claws) +10 (Fast, Penetrating) **Skills:** Melee (Brawling) 65, Stealth (Rural) 62 (+4 SL from Stealthy) **Optional:** Champion, Frenzy, Size (Average), Magical, Painless, Territorial, Trained (Broken, Drive, Guard, Magic, Mount, Shock Cavalry, War) » — `SWC 06 l.19`
 
@@ -763,8 +763,8 @@ Les deux profils impriment la même ligne de Traits (`SWC 03 l.384`, `l.400`).
 > « **Mounts:** Flamespyre and Frostheart Phoenixes are proud and intelligent creatures. Whilst they can be used as mounts, they are not given the option for *Trained* Traits, as they will only behave according to their own whim. They are known to befriend Elves and seek common cause with them in much the same way as many Dragons and Great Eagles do. Should one grant an Elf help, the Elf will require magical protection so as not to suffer from heat or cold due to proximity to the Phoenix. » — `SWC 06 l.111`
 
 **Sources RAW** :
-- `SWC 03 l.372-406` — Héritiers de Mathlann et leur Sentinelle
-- `SWC 03 l.841-849` — profil du roc
+- `SWC 03 l.370-404` — Héritiers de Mathlann et leur Sentinelle
+- `SWC 03 l.839-847` — profil du roc
 - `SWC 06 l.13-51` — lion blanc, grand aigle, kraken
 - `SWC 06 l.55-111` — phénix, vents tourbillonnants, renaissance, aura de gel, monte
 

@@ -52,7 +52,7 @@ const CATALOGUE = catalogueDeLaPartie([]);
 const programme = (...jetons: [Jeton, number][]): ResultatDeLAppel => ({
   issue: 'appliquee',
   journal: [],
-  evenements: jetons.flatMap(([jeton, delai]) => [{ type: 'emis', evt: 'move_blocked', payload: null }, { type: 'programme', jeton, delai }] as ResultatDeLAppel['evenements']),
+  evenements: jetons.flatMap(([jeton, delai]) => [{ type: 'emis', evt: 'dice_roll', payload: undefined }, { type: 'programme', jeton, delai }] as ResultatDeLAppel['evenements']),
 });
 
 /** L'erreur que `faire` lève, `null` sans erreur. */

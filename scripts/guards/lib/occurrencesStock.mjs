@@ -1,7 +1,7 @@
 // VOLETS DE LA PORTE DES COMPTES (#2705, #3021) : ce que juge `refusDesComptes` (`scripts/guards/lib/corpusDesComptes.mts`),
 // déclaré UNE fois ici — le nom d'un volet, l'identité d'un site, son compte, la CIBLE qui solde une naissance ou une
 // hausse, et le juge propre d'un PLANCHER (`refus`). Chaque volet se mesure sur le CODE seul (defs, grammaire, `OP_DEFS`,
-// `Source/`) : ajouter ou retirer une donnée n'en fait bouger aucun (#2995).
+// `Source/`) : ajouter ou retirer une donnée n'en fait bouger aucun.
 import { analyserTexte, typescript } from './dialecte.mjs'
 import { SEPARATEUR_DE_REMEDE, cleDeSite } from './stock.mjs'
 import { SOURCE_FORMAT } from '../../raw/check-source-format.mjs'

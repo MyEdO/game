@@ -42,16 +42,10 @@
     "id": "forge",
     "type": "buildings",
     "label": "Forge",
-    "maison": "atelier de forgeron : une couverture d’ardoise incombustible au-dessus d’un feu permanent, et la cheminée de faîte qui la nomme d’un coup d’œil.",
+    "maison": "atelier de forgeron : une couverture d’ardoise incombustible au-dessus d’un feu permanent ; sa souche est celle de son foyer.",
     "roofMaterial": {
       "id": "toit-ardoise"
-    },
-    "features": [
-      {
-        "id": "cheminee",
-        "anchor": "ridge"
-      }
-    ]
+    }
   },
   {
     "id": "maison",

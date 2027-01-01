@@ -30,6 +30,15 @@
     "folder": "Livre de Règle"
   },
   {
+    "id": "carte-de-garde-5e",
+    "type": "books",
+    "label": "Warhammer Fantasy Roleplay 5th Edition: Endpaper Map",
+    "abbr": "CDG",
+    "langue": "VO",
+    "folder": "Livre de Règle",
+    "sansFolio": true
+  },
+  {
     "id": "aux-armes",
     "type": "books",
     "label": "Aux Armes !",

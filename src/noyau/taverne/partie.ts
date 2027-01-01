@@ -46,10 +46,7 @@ import { dataLabel } from '../../data/schemas/dataLabel';
 import type { PlayerText, SansMarqueNonAffichable } from '../../i18n/playerText';
 import { entreeDeJalon, type Designe, type JalonDeFlux } from '../../engine/journal';
 import { TAVERN_CHOICE_KIND, TAVERN_ROUND_KIND } from './genres';
-import { bonusDe } from '../../engine/characteristics';
-import { isOutOfAction } from '../../engine/poseDesEtats';
 import { remettreLeDon } from '../effets/butin';
-import { stacks } from '../../engine/pionsDEtat';
 
 /** Id de la fiche d'un habitué au profil standard (`pnjAuProfil`) : il n'a aucune entité de scène. */
 export const HABITUE = 'habitue';
@@ -122,8 +119,8 @@ export interface TavernPayload {
   /** MISE : rang de la manche (1-based) et index du joueur DONT C'EST LE TOUR. */
   manche?: number;
   seat?: number;
-  /** MISE : mouvement de bourse de chaque HÉROS depuis le début de la partie (sous, signé) — versé
-   *  aux bourses au dénouement. */
+  /** MISE : solde de chaque joueur depuis le début de la partie (sous, signé) ; ceux des héros passent à leur bourse au
+   *  dénouement. */
   net?: Record<string, number>;
   /** MISE : manches remportées par joueur. */
   gains?: Record<string, number>;
@@ -134,7 +131,7 @@ export interface TavernPayload {
   side?: string;
   /** TEST COMBINÉ : marques, échecs de seconde lecture, effacements, rang du tour (Cerevis NADJ 61 l.9). */
   combined?: TavernCombinedState;
-  /** Fiche de l'habitué sans entité de scène (`pnjAuProfil`), tenue pendant le Test combiné ; un PNJ de scène garde la
+  /** Fiche de l'habitué sans entité de scène (`pnjAuProfil`), tenue tant que la partie peut l'éprouver (Test combiné, attrition, échec) ; un PNJ de scène garde la
    *  sienne au registre (`garderLesFichesDesPnj`). */
   ficheAdverseDeLaPartie?: Combatant;
   /** Les jets adverses relancés de la manche `manche`, par camp de leur jeteur (`relancerLAdverse`). CRB 021 l.97 */
@@ -142,6 +139,8 @@ export interface TavernPayload {
   /** SPÉCIAUX de chaque siège à fiche, par id de fiche, figés à l'ouverture (`specialsApplicables`,
    *  NADJ 60 l.19). Un siège absent n'en a aucun. */
   specials?: Record<string, TavernSpecial[]>;
+  /** La partie se joue AUX POINTS (`SequenceVolleyRules.auxPoints`) ; absent, la formule reste à choisir. NADJ 59 l.7 */
+  auxPoints?: boolean;
 }
 
 /** Id de la fiche du vis-à-vis : son id de banc, ou celui que `pnjAuProfil` donne à l'habitué. */
@@ -275,7 +274,6 @@ export function issueDeLaManche(game: TavernGame, seq: SequenceState<TavernPaylo
  * `NADJ 54 l.11` — le régime RAPIDE (Test opposé de Pari, dont la source nomme l'Al-zahr en
  * exemple) est la règle optionnelle `jeux-de-taverne-rapides` : active, le catalogue ne rend plus de
  * pot (`findTavernGameById`), et la table entière ci-dessous reste au repos.
- * `NADJ 55 l.9` — le « Spécial » (Chance en relance du lancer, Maîtrise des dés) -> #1306.
  */
 
 /** UN JOUEUR assis à la table. `hero` = un Combatant du groupe : sa bourse joue, il peut tenir un
@@ -284,18 +282,6 @@ export interface TavernSeat {
   id: string;
   label: PlayerText;
   hero: boolean;
-}
-
-/** Un duelliste à terre perd la partie. EDO 43 l.156 ; NADJ 57 l.7 */
-export function tavernChute(get: Get, { chargeUtile: p, parametres }: SequenceState<TavernPayload>): TavernGameResult['winner'] | undefined {
-  if (p.teams || !parametres.rounds) return undefined;
-  const { effondrement } = parametres.rounds;
-  const tombe = (id: string | undefined): boolean => {
-    const c = tavernActor(get, id);
-    return !!c && (isOutOfAction(c, get().catalogue) || (!!effondrement && stacks(c, effondrement.etat, get().catalogue) > bonusDe(c, effondrement.charBonus)));
-  };
-  const mien = tombe(p.challengerId), sien = tombe(p.opponentId);
-  return mien && sien ? 'egalite' : mien ? 'adversaire' : sien ? 'joueur' : undefined;
 }
 
 /** Le Test de l'option `opt` est-il un Test de Corps à corps. CRB 037 l.17 */
@@ -358,12 +344,6 @@ export function campsSansFiche(ctx: SequenceCloseCtx<TavernPayload>, manche: Tav
  * SOCLE : ce que RAPPORTE un lancer (effets DÉCLARÉS, `resolveSequenceThrow`), ce qu'un gain
  * DEVIENT face à une cible exacte (`sequenceThrowGain`), la ligne que désigne la réserve
  * (`sequenceThrowRow`), et la formule de score d'un camp (famille 3, `sequenceScoreOf`).
- *
- * `NADJ 59 l.7` — l'ÉCARTAGE des boules adverses (« vous pouvez réduire le nombre de DR de cette
- * boule de –1 par DR que vous dépensez ») et la variante en points sur trois manches ne sont pas
- * joués : ils demandent une dépense de DR ciblée sur la boule d'autrui, mécanisme qu'aucune famille
- * ne porte encore -> #2688.
- * `NADJ 62 l.9` -> #1306.
  *
  * NADJ 58 l.9.
  */

@@ -77,7 +77,7 @@ export const GENRES_D_ETAPE = [CONSCIENCE_DU_MEMBRE] as const;
 export const TABLES = {
   appliers: {
     [CONSCIENCE_DU_MEMBRE]: (get, set, { id, de, meta }) => {
-      const membre = placeDuHeros(get(), String(meta?.heroId))?.heros;
+      const membre = placeDuHeros(get(), garanti(meta?.heroId, id, 'membre à la conscience'))?.heros;
       return membre ? { applique: engagerLaConscience(get, set, membre, garanti(de?.result, id, 'dé tombé').total) } : {};
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,

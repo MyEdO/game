@@ -22,7 +22,7 @@ type Sort = NonNullable<LivreDeTest['spells.json']>[number];
 const ADVERSAIRE = { kind: 'relation', who: 'target', is: 'adversaire' } as const;
 const SOURCE = { book: 'livre-de-base', page: 1 } as const;
 const sort = (id: string, champs: Pick<Sort, 'effects' | 'opposed'>): Sort => ({
-  id, type: 'spells', label: id, famille: 'arcane', ecole: 'Magie des Arcanes', subType: null,
+  id, type: 'spells', label: id, famille: 'arcane', 
   cn: 0, range: { kind: 'distance', value: 20, unite: 'm' }, target: { kind: 'count', n: 1 }, duration: { kind: 'rounds', value: 3 },
   desc: 'Sort de test.', source: SOURCE, ...champs,
 });

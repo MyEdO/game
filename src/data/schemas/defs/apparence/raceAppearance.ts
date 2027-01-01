@@ -1,10 +1,10 @@
-/** Apparence de base d'une race : son gabarit, ses couleurs, son allure, son corps dessiné (#6464), et ce qu'elle porte
- *  par nature (#6432). */
+/** Apparence de base d'une race : son gabarit, ses couleurs, son allure, son corps dessiné (#6464), ce qu'elle porte
+ *  par nature (#6432), et ce qui varie d'un de ses membres à l'autre (#6063). */
 import { z } from 'zod';
 import { document } from '../../grammaire/document';
-import { ref } from '../../grammaire/ref';
-import { couleursSchema, sexeSchema } from '../../grammaire/valeurs/apparence';
 import { nommerChamps } from '../../grammaire/meta';
+import { ref, refs } from '../../grammaire/ref';
+import { couleursSchema, sexeSchema } from '../../grammaire/valeurs/apparence';
 import { enumNomme } from '../../grammaire/valeurs/enums';
 import { surchargeDeGabaritSchema } from './gabarits';
 
@@ -24,16 +24,19 @@ export type Allure = z.output<typeof allureSchema>;
 export const factureSchema = enumNomme({ brutale: 'Brutale', rongee: 'Rongée' });
 export type Facture = z.output<typeof factureSchema>;
 
-/** Une coiffure du tirage d'une race ; vide, la tête reste nue. */
-const coiffureTireeSchema = nommerChamps(z.strictObject({ coiffure: ref('gardeRobe', undefined, 'coiffure').optional() }), {
-  coiffure: { label: 'Coiffure', hint: 'Vide : tête nue' },
-});
-
-/** Les couleurs du nuancier que tirent les gens d'une race, en plus de celle de la race (`couleurs`). */
-const couleursTireesSchema = z.array(ref('material', undefined, 'couleur')).min(1);
-const teintsDesGensSchema = nommerChamps(z.strictObject({ cheveux: couleursTireesSchema, peau: couleursTireesSchema }), {
-  cheveux: { label: 'Cheveux', hint: 'Les couleurs que tire chaque membre, avec celle de la race' },
-  peau: { label: 'Peau', hint: 'Les teints que tire chaque membre, avec celui de la race' },
+/** Ce que chaque membre d'une race tire à lui, toujours le même : ses cheveux et son teint, celui de sa race ou l'un de ceux
+ *  nommés, et sa coiffure par sexe, une entrée vide gardant les cheveux de sa tête. MyEdO/game#6063 */
+const traitsSchema = nommerChamps(z.strictObject({
+  cheveux: refs('material', { sousListe: 'couleur' }),
+  teints: refs('material', { sousListe: 'couleur' }),
+  coiffures: z.partialRecord(sexeSchema, z.array(nommerChamps(
+    z.strictObject({ coiffure: ref('gardeRobe', undefined, 'coiffure').optional() }),
+    { coiffure: { label: 'Coiffure', hint: 'Absente, les cheveux de la tête' } },
+  )).min(1)).optional(),
+}), {
+  cheveux: { label: 'Cheveux', hint: 'Les couleurs que prennent les cheveux, celle de la race en plus' },
+  teints: { label: 'Teints', hint: 'Les couleurs que prend la peau, celle de la race en plus' },
+  coiffures: { label: 'Coiffures tirées', hint: 'Par sexe, les coiffures de qui n’en porte aucune de leur nature ; une entrée répétée sort plus souvent' },
 });
 
 const doc = document(
@@ -47,12 +50,11 @@ const doc = document(
     nu: z.boolean().optional(),
     imberbe: z.boolean().optional(),
     coiffures: z.partialRecord(sexeSchema, ref('gardeRobe', undefined, 'coiffure')).optional(),
-    coiffuresTirees: z.partialRecord(sexeSchema, z.array(coiffureTireeSchema).min(1)).optional(),
-    teintsDesGens: teintsDesGensSchema.optional(),
-    tailleDeTete: z.number().positive().optional(),
     tenue: ref('gardeRobe', undefined, 'tenue').optional(),
     corps: ref('gardeRobe', undefined, 'corps-de-race').optional(),
     facture: factureSchema.optional(),
+    tailleDeLaTete: z.number().positive().optional(),
+    traits: traitsSchema.optional(),
   },
   {
     gabarit: { label: 'Gabarit', hint: 'Identifiant du gabarit de silhouette par défaut de la race' },
@@ -65,12 +67,11 @@ const doc = document(
     nu: { label: 'Nu', hint: 'Sans tenue de race, le membre de la race ne porte aucune tenue, pas même la tenue par défaut' },
     imberbe: { label: 'Imberbe', hint: 'Aucune barbe ne pousse au visage d’un membre de la race, même sous une tenue qui en porte une' },
     coiffures: { label: 'Coiffures', hint: 'Par sexe, la coiffure que porte tout membre de la race à qui sa tenue n’en donne pas une de même nature, la barbe par exemple' },
-    coiffuresTirees: { label: 'Coiffures tirées', hint: 'Par sexe, celles dont chaque membre de la race porte une, toujours la même, quand sa tenue ne le coiffe pas ; une rangée vide laisse les cheveux de la tête' },
-    teintsDesGens: { label: 'Teints des gens', hint: 'Cheveux et teint varient d’un membre à l’autre ; absent, la peau et le pelage ne varient que d’une nuance' },
-    tailleDeTete: { label: 'Taille de la tête', hint: 'La tête d’un petit peuple, grosse sur un corps court, rapportée à celle d’un humain ; absente, la tête d’un humanoïde' },
     tenue: { label: 'Tenue', hint: 'La tenue que porte tout membre de la race sans tenue de carrière' },
     corps: { label: 'Corps', hint: 'La peau dessinée de la race, partie par partie ; absente, la peau unie de son allure' },
     facture: { label: 'Facture des armes', hint: 'Le métal et la taille des armes de la race : grossières ou rongées ; absente, l’ouvrage ordinaire' },
+    tailleDeLaTete: { label: 'Taille de la tête', hint: 'La tête d’un petit peuple, grosse sur des jambes courtes ; absente, celle d’un corps élancé' },
+    traits: { label: 'Traits tirés', hint: 'Ce qui varie d’un membre de la race à l’autre ; absents, les nuances du pelage et de la peau d’une créature' },
   },
   {
     codex: { keys: ['raceAppearance'] },

@@ -608,9 +608,9 @@ Conséquence d'une expérience traumatisante. Peut se manifester de diverses fa�
 | Clair | plus de 350 ans | Magie noire −3 | Endurance et Initiative −2 ; Sociabilité −1 |
 | Clair | plus de 870 ans | Magie noire −4 | Endurance, Initiative et Sociabilité −3 ; Capacité de Combat, Capacité de Tir et Force −2 |
 
-**Éclat de pierre gardienne** (700 CO, Enc 0, Rare, `HEPG 09 l.174`) :
+**Éclat de pierre gardienne** (700 CO, Enc 0, Rare, `HEPG 09 l.172`) :
 
-> « A bearer of a wayshard may use it to aid in Yenlui meditation (page 46) and may make a **Challenging (+0) Pray** Test in order to sense the direction of the nearest waystone. » — `HEPG 09 l.188`
+> « A bearer of a wayshard may use it to aid in Yenlui meditation (page 46) and may make a **Challenging (+0) Pray** Test in order to sense the direction of the nearest waystone. » — `HEPG 09 l.186`
 
 **Jeu sans meneur** (valeurs maison, `src/data/jauges.json`) : chaque conduite se note et toutes jouent ensemble, d'un pas chacune, à la fin du mois ou à l'ouverture de l'interlude. Le joueur choisit l'excès, l'abstinence et la méditation comme des Activités ; une scène note la cruauté, la bonté et le sanctuaire. « Dark Magic » couvre le Dhar, la Nécromancie et la Démonologie.
 
@@ -953,7 +953,7 @@ Talent qui confère le Trait psychologique *Vice* ; sa Cible est un vice (alcool
 
 **L'Ennemi est un Groupe**, lecture recommandée, révisable (Q13 A, #3045) : la spécialisation de Sans Peur est un id de `groups.json` hors des Groupes relatifs (source `groupesDAppartenance`, la sous-liste `CIBLE_D_APPARTENANCE`), lue par `sansPeurVs` comme une Cible de Groupe.
 - Pluriel ramené au Groupe existant : Criminels → `criminel`, Gardes → `garde`, Hommes-bêtes → `homme-bete`, Morts-vivants → `mort-vivant`, Peaux-vertes → `peau-verte`.
-- Groupes de spécialisation : Animaux (`LDB 08 l.3558`), Hors-la-loi (`LDB 08 l.1882`, `LDB 10 l.1047`), Hérétiques (`LDB 08 l.1766`), Intrus (`LDB 08 l.1231`), Miliciens (`LDB 08 l.490`), Naufrageurs (`LDB 08 l.2968`), Patrouilleurs fluviaux (`LDB 08 l.2618`), Patrouilleurs routiers (`LDB 08 l.3163`), Primes (`LDB 08 l.1591`), Rats (`LDB 08 l.608`), Sorciers dissidents et Vampires (`LDB 10 l.1047`), Sorcières (`LDB 08 l.1937`), Chaos (`AA 16 l.43`), Cavalerie (`AA 21 l.154`), Grandes bêtes (`ADE II 15 l.31`).
+- Groupes de spécialisation : Animaux (`LDB 08 l.3558`), Hors-la-loi (`LDB 08 l.1882`, `LDB 10 l.1047`), Hérétiques (`LDB 08 l.1766`), Intrus (`LDB 08 l.1231`), Miliciens (`LDB 08 l.504`), Naufrageurs (`LDB 08 l.2968`), Patrouilleurs fluviaux (`LDB 08 l.2618`), Patrouilleurs routiers (`LDB 08 l.3163`), Primes (`LDB 08 l.1591`), Rats (`LDB 08 l.608`), Sorciers dissidents et Vampires (`LDB 10 l.1047`), Sorcières (`LDB 08 l.1937`), Chaos (`AA 16 l.43`), Cavalerie (`AA 21 l.154`), Grandes bêtes (`ADE II 15 l.31`).
 - Composites (`inclut`) : Animaux = bêtes et animaux domestiques ; Animaux sauvages = bêtes, hormis les animaux domestiques et les monstres (`LDB 78 l.5`, `LDB 79 l.5`), donc hormis toute bête Dressée ; Chaos = démons, cultistes et mutants. Tout Groupe-cible, joker ou composite, retranche les porteurs de ses Groupes exclus (`exceptGroups`). Lecture contraire : les hommes-bêtes dans Chaos (« les véritables enfants du Chaos », `LDB 83 l.11`).
 - Cavalerie : tout combattant monté (`mountId`), dérivée comme Mutants. Lecture contraire : un Groupe déclaré par les seules troupes montées du bestiaire.
 - Choix du joueur, lecture révisable (#3045) : le pool propose toute cette sous-liste, étiquettes du Tableau des Obsessions comprises (feu, eau, pauvreté, bonheur, richesse, objets inanimés, `EDOC 084 l.119`), qui ne sont pas des ennemis au sens de « l'ennemi spécifié quand vous le rencontrez » (`LDB 10 l.1047`). Lecture contraire : un pool restreint aux Groupes de personnes et de créatures.

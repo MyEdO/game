@@ -17,6 +17,7 @@ import {
 } from '../noyau/index';
 import { garanti } from '../lib/garanti';
 import { SEXES } from '../lib/sexe';
+import { enTexte } from '../lib/enTexte';
 
 /** Un individu de l'Espèce `id` : sa race au singulier, et sa lignée. */
 export function individuDeLEspece(id: string, cat: Catalogue): string {
@@ -64,7 +65,7 @@ export function apresLeChoix(d: CreatorDraft, choix: ChoixDuPersonnage, id: stri
 export function choixDuPersonnage(d: CreatorDraft, cat: Catalogue): Record<'peuples' | 'lignees' | 'classes' | 'metiers', EntreeDeChoix[]> {
   const options = (page: 'species' | 'career', rubrique: string): EntreeDeChoix[] => rubriquesDeLaPage(d, page, {}, cat)
     .flatMap((r) => (r.genre === 'choix' && r.id === rubrique ? r.options : []))
-    .flatMap((o) => (o.genre === 'nom' ? [{ id: String(o.geste.args[0] ?? ''), nom: o.nom, choisie: o.choisie }] : []));
+    .flatMap((o) => (o.genre === 'nom' ? [{ id: enTexte(o.geste.args[0]), nom: o.nom, choisie: o.choisie }] : []));
   const parNom = (l: EntreeDeChoix[]) => l.sort((a, b) => a.nom.localeCompare(b.nom, 'fr'));
   return { peuples: options('species', 'famille'), lignees: parNom(options('species', 'lignee')), classes: options('career', 'classe'), metiers: parNom(options('career', 'carriere')) };
 }

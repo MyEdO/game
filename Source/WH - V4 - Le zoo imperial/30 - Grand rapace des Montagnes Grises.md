@@ -46,7 +46,7 @@ Si mes lointains cousins choisissent de ne pas se prononcer sur un sujet, c'est 
 |-----|-----|-----|-----|-----|-----|-----|-----|-----|-----|-----|-----|
 | 2   | 55  | -   | 40  | 45  | 30  | 45  | -   | 50  | 45  | 20  | 64  |
 
-**Compétences :** Discrétion (Rurale) 75 (+4 DR grâce à Furtif ), Langue (Elthárin) 60, Savoir (*Au choix*) 80
+**Compétences :** Discrétion (Rurale) 75 (+4 DR grâce à Furtif), Langue (Elthárin) 60, Savoir (*Au choix*) 80
 
 **Traits :** Arboricole, Armure 1 (5), Furtif, Infravision, Taille (Énorme), Vol 80
 

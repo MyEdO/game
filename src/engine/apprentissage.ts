@@ -136,7 +136,7 @@ export function bankPayout(kind: DepotRetirable, amountBrass: number, rate: numb
 
 /** Les Compétences (≥ 1 avance) du héros `c` que couvre une voie du Test de l'Activité `def`, dans l'ordre de sa fiche.
  *  LDB 23 l.74 ; CRB 048 l.100 */
-export const metiersAppris = (c: Combatant, def: Pick<ActivityDef, 'test'>): SkillInstance[] => competencesApprises(c, testsDeLActivite(def));
+export const metiersAppris = (c: Combatant, def: Pick<ActivityDef, 'resolution'>): SkillInstance[] => competencesApprises(c, testsDeLActivite(def));
 
 /** Les Compétences (≥ 1 avance) du héros `c` que couvre l'une des `voies`, dans l'ordre de sa fiche. LDB 23 l.74 ; VDM 75 l.238-247 */
 export function competencesApprises(c: Combatant, voies: readonly { skill?: Parameters<typeof refCouvre>[0] }[]): SkillInstance[] {

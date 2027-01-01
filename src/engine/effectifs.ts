@@ -25,10 +25,10 @@ export function blessesDUneLigne(blessures: readonly number[] | undefined, nombr
   return restent.length ? { blessures: restent } : {};
 }
 
-/** Les valeurs d'une escarmouche : ce que vaut un défenseur derrière ses murs, les hommes qu'un camp met au plateau, et les saisons où une milice prend les armes. Donnée maison. MSRC 40 l.269 */
+/** Les valeurs d'une escarmouche : ce que vaut un défenseur derrière ses murs, les hommes qu'un camp met au plateau, et les saisons où une milice prend les armes. Donnée maison. MSRC 40 l.267 */
 export const valeursDeLEscarmouche = (cat: Catalogue) => garanti(entreeDe('regles', 'escarmouche-hors-scene', cat)?.valeursDeLEscarmouche, 'escarmouche-hors-scene', 'valeurs d’une escarmouche');
 
-/** Ce que l'effectif `e` peut mettre en armes à la saison `saison` : sa garnison, et sa milice à ses saisons. MSRC 40 l.269 */
+/** Ce que l'effectif `e` peut mettre en armes à la saison `saison` : sa garnison, et sa milice à ses saisons. MSRC 40 l.267 */
 export const effectifEnArmes = (e: EffectifDuLieu, saison: Season, cat: Catalogue): EffectifDuLieu =>
   (valeursDeLEscarmouche(cat).saisonsDeLaMilice.includes(saison) ? e : { ...e, milice: [] });
 

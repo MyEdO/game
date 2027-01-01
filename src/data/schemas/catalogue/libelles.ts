@@ -17,7 +17,8 @@ import type { RefASpecialisation } from '../grammaire/ref';
 import { groupeDeSpecs, groupeDuChoix } from './marqueurs';
 import type { ClasseDeQualite, DotationDePossession, Somme } from '../grammaire/reference';
 import { LIBELLE_AU_LABEL, REGION_DU_PORTEUR, SOURCES_DE_SPECS, sourceAuCatalogue, type SourceDeCatalogue } from '../grammaire/sourcesDeSpecs';
-import type { CountSpec } from '../grammaire/valeurs/incantation';
+import { libelleDeValeur } from '../grammaire/meta';
+import { castingKindSchema, type CountSpec } from '../grammaire/valeurs/incantation';
 import type { Sexe } from '../grammaire/valeurs/apparence';
 import type { SourceRef } from '../grammaire/valeurs/source';
 import type { SpecsSource } from '../grammaire/valeurs/sources';
@@ -32,6 +33,7 @@ import { tablesDIncidentDeTir } from './oups';
 import { rangeesDeCritiqueDeCoque } from './shipCriticals';
 import { estDotationDArgent, estMention, type BrancheDeDotation, type ObjetMagiqueOffert } from './objets';
 import type { SkillRef, TalentDeProfil } from './refFormatLivre';
+import { enTexte } from '../../../lib/enTexte';
 
 /** Nature d'une entité dont l'ABSENCE est atteignable en jeu (#1906) : héros sorti du groupe, combattant
  *  sorti du combat, lieu effacé de la carte, navire retiré du catalogue, saison sans fiche météo. */
@@ -159,7 +161,7 @@ export function entryKey(e: Record<string, unknown>, cat: Catalogue): PlayerText
     return typeof carriere === 'string' && typeof n?.niveau === 'number' ? [`${libelleDe('careers', carriere, cat)} · N${n.niveau}`] : [];
   });
   if (places.length) return dataLabel([ouListe(places), e.label].join(' ').trim());
-  return dataLabel(String(e.label ?? e.id ?? ''));
+  return dataLabel(enTexte(e.label ?? e.id));
 }
 
 export type SpecEntry = NonNullable<EntreeDuDataset<'skills'>['specs']>[number];
@@ -364,6 +366,12 @@ export function advancementLabel(category: string, a: AdvancementRef, cat: Catal
   if ('of' in a) return libelleDuParmi(a.pick, a.of.map((x) => advancementLabel(category, x, cat)));
   return a.pick === 1 ? t('ref.talentAleatoire') : t('ref.talentsAleatoires', { n: a.pick });
 }
+
+/** Ce qu'est un Sort, puis ce qui le range : son Domaine, ou son dieu. LDB 46 l.180 ; VDM 12 l.5 */
+export const natureDuSort = (s: Pick<EntreeDuDataset<'spells'>, 'famille' | 'isRitual' | 'domain' | 'dieu'>, cat: Catalogue): [string, string?] => [
+  s.isRitual ? t('codex.fiche.rituel') : libelleDeValeur(castingKindSchema, s.famille),
+  s.domain ? refLabel('domains', s.domain, undefined, cat) : s.dieu ? refLabel('gods', s.dieu, undefined, cat) : undefined,
+];
 
 /** Clé du libellé d'un emplacement « Atouts au choix », par classe de qualité. */
 const CLE_DE_QUALITE_AU_CHOIX = { qualite: 'ref.qualiteAuChoix', haute: 'ref.hauteQualiteAuChoix', rune: 'ref.runeAuChoix', runeMaitresse: 'ref.runeMaitresseAuChoix', magique: 'ref.capaciteMagiqueAuChoix' } as const satisfies Record<ClasseDeQualite | 'magique', MsgKey>;

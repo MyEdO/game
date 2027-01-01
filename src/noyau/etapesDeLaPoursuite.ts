@@ -40,6 +40,7 @@ import { cielSubiPar } from './meteoDuLieu';
 import { jetSurfaced, siegeDe } from './sieges';
 import type { BuiltCascadeStep } from './stepBrand';
 import { POURSUITE_COMPLEXE } from './poursuiteComplexe';
+import { type CascadeStep } from './pendings/cascade';
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
 export const GENRES_D_ETAPE = [
@@ -123,14 +124,14 @@ export const obstacleDe = (s: JeuLu, rangee: string): ObstacleDeCourse => garant
 
 export const milieux = (s: JeuLu, p: CampsDePoursuite): readonly string[] => milieuxDeLaCourse(s, porteurs(s, p, roleDansLaPoursuite(s, p) === 'fleeing' ? p.fuyards : p.poursuivants)[0]);
 
-/** Le Test imposé au seul `actor`, sous le temps qu'il subit (`cielSubiPar`), sa `ligne` jointe. EDOC 052 l.35 */
+/** Le Test imposé au seul `actor`, sous le temps qu'il subit (`cielSubiPar`), sa `ligne` jointe. EDOC 052 l.33 */
 export const testDe = <L extends object>(get: Get, actor: Combatant, ligne?: L) =>
   ({ groupe: groupeDUnSeul(actor), ligne: { ciel: (h: Combatant) => cielSubiPar(get(), h.id), ...ligne } });
 
 // ── LES FENÊTRES D'UN ROUND ──────────────────────────────────────────────────────────────────────
 
 /** La carte que tient une étape : son id, unique dans la séquence, l'icône des courses, et `subi` pour qui fuit. VDM 75 l.211 */
-export const carte = (get: Get, kind: (typeof GENRES_D_ETAPE)[number], id: string, meta: Record<string, string | number | boolean | string[]> = {}) =>
+export const carte = (get: Get, kind: (typeof GENRES_D_ETAPE)[number], id: string, meta: NonNullable<CascadeStep['meta']> = {}) =>
   ({ id: idDansLaSequence(get, `${kind}-${id}`), kind, icon: 'voyage/a-pied' as const, meta: { coureur: id, ...(laCourse(get).fuyards.some((c) => c.id === id) ? { subi: true as const } : {}), ...meta } });
 
 /** L'enjeu d'un Test que la règle de la poursuite exige. */

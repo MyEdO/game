@@ -86,7 +86,7 @@ export function testMaladroit({ roll, success }: { roll: number; success: boolea
   return isFumble(roll, success, porteur && arme ? maxFingersLostForWeapon(porteur, arme, cat) : 0) || dangerousNine(arme, roll, success, cat);
 }
 
-/** LDB 14 l.34 ; LDB 85 l.249 ; LDB 62 l.176 ; AA 78 l.17, l.31 ; #4345 */
+/** LDB 14 l.34 ; LDB 85 l.249 ; LDB 62 l.176 ; AA 78 l.17, l.29 ; #4345 */
 export function armeAPoudre(w: Weapon, cat: Catalogue = catalogueDuProcessus()): boolean {
   const groupe = groupeDeLArme(w, cat);
   return groupeAPoudre(groupe, cat) || (!!groupe && porteLeMarqueur('weaponGroup', 'explosive', groupe, cat)) || resolveQualities(w, cat).some((r) => r.caps?.firearm);

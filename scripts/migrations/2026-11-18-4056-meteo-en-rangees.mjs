@@ -8,8 +8,8 @@
  *   `river-navigation.json` `windEffect[force][direction]`     `windForces.entries[].effet[direction]`
  *   `sea-events.json` op `meteoImposee` `meteo.vent: "…"`      `{ "id": "…" }` (et `aggravation.meteo`)
  *
- * Le schéma de chaque document les juge au parse (`src/data/schemas/defs/sea-weather.ts`, `river-navigation.ts`,
- * `meteoImposeeSchema` de `src/data/schemas/grammaire/valeurs.ts`).
+ * Le schéma de chaque document les juge au parse (`src/data/schemas/defs/`,
+ * `meteoImposeeSchema` de `src/data/schemas/grammaire/`).
  *
  * Entrées : `src/data/sea-weather.json`, `src/data/river-navigation.json`, `src/data/sea-events.json` (ops `meteoImposee`).
  *

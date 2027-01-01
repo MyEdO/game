@@ -342,7 +342,7 @@ export function resolveRoundBoundary(get: Get, set: SetFn): void {
   // (3) Avantage : LDB 14 l.217 ; AA 84 l.43 ; CRB 037 l.17 ; CRB 035 l.31. Engagé périmé : LDB 13 l.171.
   if (groupAdvantage(catalogue)) {
     const vivante = garanti(get().battle, undefined, 'combat en fin de Round');
-    vivante.log = prolonger(get(), vivante.log, evLines(roundEndAdvantageTransfer(battle), 'detail'));
+    vivante.log = prolonger(get(), vivante.log, evLines(roundEndAdvantageTransfer(battle, catalogue), 'detail'));
   }
   for (const c of battle.combatants) {
     if (porteLaReserve(c)) {

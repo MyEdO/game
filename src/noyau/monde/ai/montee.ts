@@ -58,7 +58,7 @@ export function situationDe(input: EnemyTurnInput): Situation {
   const squad = input.squad ?? [];
   const adversaires = adversairesDe(input);
   const combattants = combattantsDeLaDecision(input);
-  const { poids: Weff, retreatBelow } = doctrineDe(pickDoctrine(enemy, squad, input.heroes, cat), cat);
+  const { poids: Weff, retreatBelow } = doctrineDe(pickDoctrine(enemy, input.heroes, cat), cat);
   const tour: Tour = {
     input, cat, enemy, scene, voile, flying, facing, envDeMarche, squad, adversaires, combattants, Weff, retreatBelow, meleeDeStructure,
     resolveTrapping: input.resolveTrapping ?? findTrappingById,
@@ -180,7 +180,7 @@ function marcheDe(ia: Viviers): Marche {
     reach: deplacementRetenu || portesOuvertes.length || zones.length
       ? porteeFiltree(portee, (k) => k === hereKey || (!deplacementRetenu?.(tileFromKey(k)) && !emporte(k) && !mortelPour(ia, malVers(k)))) : portee,
     isShooterOrCaster: !(ia.tirsRetenus.length && !ia.shootPool.length && ia.hasMeleeWeapon) && gardeSaDistance(enemy, ia.spells, input.banRanged, input.catalogue),
-    bestial: traitCapability(enemy.traits, 'bestial', ia.cat),
+    bestial: traitCapability(enemy, 'bestial', ia.cat),
     placesDesSiens: new Set<unknown>(ia.squad.flatMap((c) => c.pos ?? [])),
     heroThreatWeapons: ia.heroes.map((h) => ({
       h, monture: sourcesDeMonture(ia.combattants, h), melee: h.weapons?.find((w) => w.type === 'melee'), ranged: h.weapons?.find((w) => w.type === 'distance'),

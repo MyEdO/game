@@ -583,6 +583,8 @@ export interface FormulaireDuPorteur<D> {
   /** Le porteur se liste à la zone Logique de l'éditeur quand son document est ouvert, qui le sélectionne ; sinon il
    *  s'atteint sur le plan. */
   logique?: true;
+  /** Le nom sous lequel il s'y liste (`nomDuPorteur`) ; absent, son identifiant. */
+  nom?: (donnee: D, cadre: CadreDuPorteur) => string | undefined;
   champs: (donnee: D, cadre: CadreDuPorteur) => CheminsOfferts;
   /** Les chemins de sa donnée qui se retirent entiers sans s'écrire entiers (`avecLaValeurDuPorteur`) : d'une clé,
    *  l'objet qu'elle porte ; d'un rang, l'élément de sa liste. */

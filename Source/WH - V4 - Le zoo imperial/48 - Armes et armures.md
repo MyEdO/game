@@ -12,8 +12,6 @@ Les règles pour la création d'objets communs, telles les armes et armures, son
 
 **Type :** Armure de plates
 
-**112**
-
 **Composant essentiel :** Écailles ou carapace de léviathan (1 Enc par point d'Enc d'armure à créer)
 
 Le terme « léviathan » désigne toutes sortes de grandes créatures marines, mais la plupart possèdent une forme d'armure, que ce soit d'épaisses écailles ou une carapace de monstre, comme Il Potente Granchio. Il est rare que de telles bêtes soient tuées, mais la Marine impériale y parvient occasionnellement. Il arrive aussi que des léviathans perdent leurs écailles.

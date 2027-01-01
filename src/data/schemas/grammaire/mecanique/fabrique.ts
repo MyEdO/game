@@ -71,6 +71,7 @@ import { noeudDeTest } from './tests';
 import type { LienRecursif, Condition, cibleDeFeuilleSchema } from './conditions';
 import { effectTargetingSchema, effectTriggerSchema, natureDEntreeSchema } from './declencheurs';
 import { type rollTableDe } from './opsPorteuses';
+import { enTexte } from '../../../../lib/enTexte';
 
 /** La feuille `noeud` d'un payload au dialecte du Péché : `formulaSchema` (facultative ou non) devient `formulaSinSchema`. */
 export const feuilleAuPeche = (noeud: z.ZodType): z.ZodType =>
@@ -112,7 +113,7 @@ export type DeclarationAuRegime<K, D, R> = K extends keyof typeof OPS_AU_REGIME_
 export type CatalogueDePayloads<D, R> = { [K in keyof D & string]: SchemaAuRegime<K, DeclarationAuRegime<K, D[K], R>, R> };
 
 /** Les quantités qu'une op exécutée résout à la pose et qu'un passif porte déjà en nombre, comme `moveMod`
- *  (`modDeMouvementPassifSchema`). LDB 46 l.122 ; LRCC 23 l.467 ; VDM 45 l.108 */
+ *  (`modDeMouvementPassifSchema`). LDB 46 l.122 ; LRCC 23 l.465 ; VDM 45 l.108 */
 export const QUANTITES_FIGEES = {
   testMod: { amount: z.number() },
   charMod: { mod: z.number() },
@@ -247,7 +248,7 @@ export function unionDesOps<D extends Readonly<Record<string, z.ZodType>>, R ext
         : [issue]);
     const refus = diagnostics?.cleRefusee?.(v);
     for (const issue of refus ? issues.flatMap(i => nommerCleRefusee(i, refus)) : issues)
-      ctx.addIssue({ ...issue, message: `GameOp « ${op} » : ${issue.message}` });
+      ctx.addIssue({ ...issue, message: `GameOp « ${enTexte(op)} » : ${issue.message}` });
     return z.NEVER;
   };
   const union = marquerProduit(z.transform(lire), 'construire', 'gameOp');
@@ -572,6 +573,18 @@ export function arbreDeFlow<E, T, C, D, N extends FormesDeFlow = NoeudsCommuns>(
     // Les paramètres de l'arbre sont génériques : seule la forme des nœuds est inspectée, celle que `flowCore.ts` déclare.
     for (const chemin of participantsHorsDeLeurTest(v as ArbreDeFlow<unknown, { crewTestType?: unknown; chacun?: unknown }, unknown, unknown>))
       ctx.addIssue({ code: 'custom', path: [...chemin, 'effet', 'on'], message: PARTICIPANTS_HORS_DU_TEST });
+  });
+}
+
+/** Un Flow dont la racine porte un Test à elle, `test`, et dont chaque branche est l'arbre `branche` (`arbreDeFlow`) : une
+ *  seule union à son `kind`, où une racine inachevée garde sa variante. */
+export function racineDeFlow<E, T extends z.ZodType, C, D, B extends z.ZodType>(feuille: z.ZodType<E>, condition: z.ZodType<D>, cout: z.ZodType<C>, test: T, branche: B) {
+  type Racine = z.output<ReturnType<typeof noeudDeTest<T, B>>> | Exclude<z.output<B>, { kind: 'test' }>;
+  const racine = branchesDeFlow(feuille, condition, cout, test, branche, { noeuds: [] }) as unknown as z.ZodType<Racine>;
+  // Une branche prouve le placement de ses propres cibles : reste l'effet posé à la racine même.
+  return racine.superRefine((v, ctx) => {
+    const r = v as ArbreDeFlow<unknown, { crewTestType?: unknown; chacun?: unknown }, unknown, unknown>;
+    if (r.kind === 'effet' && participantsHorsDeLeurTest(r).length) ctx.addIssue({ code: 'custom', path: ['effet', 'on'], message: PARTICIPANTS_HORS_DU_TEST });
   });
 }
 

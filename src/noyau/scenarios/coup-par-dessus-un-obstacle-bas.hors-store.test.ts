@@ -24,6 +24,7 @@ import { attaqueEnCours } from '../combat/attaqueEnCours';
 import { lancerLAttaque } from '../attaque.testkit';
 import { poserLEtat } from '../../engine/poseDesEtats';
 import { COND } from '../../engine/etatsNommes';
+import { combattantDeTest } from '../../engine/combattantDeTest.testkit';
 
 /**
  * #4105 lot 2 : le coup par-dessus un obstacle bas prend le couvert de l'arête qui abrite sa cible, celui du tir.
@@ -192,7 +193,7 @@ describe('#4105 lot 2 — les corps de part et d’autre d’un muret', () => {
     const { H, E, poser } = duel();
     const belier = { uid: 'ram-w', trappingId: 'belier-test', name: 'Bélier', kind: 'melee', damage: { plusBF: true, flat: 10 }, qualities: [{ id: 'equipe', value: 6 }], weaponGroup: 'machine-de-guerre' };
     const poste = { item: belier, crewIds: [E.id] } as unknown as NonNullable<Combatant['mannedPoste']>;
-    const coque = { ...E, id: 'coque', name: 'Affût', pos: { x: 12, y: 13, z: 0 }, conditions: [], postes: [poste], footprint: 2, size: undefined, bodyShape: 'engin', inert: true } as unknown as Combatant;
+    const coque = combattantDeTest({ ...E, id: 'coque', label: 'Affût', pos: { x: 12, y: 13, z: 0 }, conditions: [], postes: [poste], footprint: 2, size: undefined, bodyShape: 'engin', inert: true });
     poser(E, aLEstDeLaGrande(1));
     poser(H, aLEstDeLaGrande(3));
     const b = banc.getState().battle!;

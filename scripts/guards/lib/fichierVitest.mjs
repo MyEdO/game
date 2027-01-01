@@ -68,7 +68,7 @@ export const estSuiteVitest = (rel) => EST_SUITE_VITEST.test(rel);
  *  `.mjs` (`lint.testkit.mjs`). Sa déclaration `.testkit.d.mts` n'en est pas un : l'ancre de fin la refuse. */
 export const SUFFIXE_KIT = String.raw`\.testkit` + MOTIF_D_EXTENSION;
 
-/** Un KIT de test, en FIN de nom — DÉRIVÉ de `SUFFIXE_KIT`. Une suite du kit (`x.testkit.test.ts`) est
+/** Un KIT de test, en FIN de nom — DÉRIVÉ de `SUFFIXE_KIT`. Une suite du kit est
  *  une suite, pas un kit. */
 export const EST_KIT_DE_TEST = new RegExp(`${SUFFIXE_KIT}$`);
 

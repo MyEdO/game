@@ -44,6 +44,7 @@ import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { PASSE } from './laissezPasser.testkit';
 import { poserLesBlessures } from '../engine/characteristics';
+import { naitreLaTouche } from '../engine/modeDeCombat';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -184,10 +185,10 @@ describe('#1262 lot 5c — la fin de combat ne contracte plus en silence', () =>
 describe('#1262 lot 5c — la Déviation Critique appartient à la VICTIME (LDB 63 l.30)', () => {
   const PA = (pa: number): ArmourPoints => ({ tete: pa, corps: pa, brasG: pa, brasD: pa, jambeG: pa, jambeD: pa });
   const hache = { label: 'Hache', name: 'Hache', type: 'melee', damage: { plusBF: false, flat: 0 }, qualities: [], uid: 'hache-1' } as unknown as Weapon;
-  const critHit = (loc: HitLocation): AttackResult => ({
-    hit: true, attackerRoll: 44, netSL: 4, location: loc, critLocation: loc, damage: 6, woundsLost: 2,
+  const critHit = (loc: HitLocation): AttackResult => (naitreLaTouche({
+    attackerRoll: 44, netSL: 4, location: loc, damage: 6, woundsLost: 2,
     critical: true, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST,
-  } as unknown as AttackResult);
+  }, loc));
 
   function blinde(c: Combatant): void {
     c.armour = PA(3);

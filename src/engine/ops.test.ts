@@ -213,8 +213,8 @@ describe('applyOps — opérations unitaires', () => {
     const op: GameOp = { op: 'grantTrait', trait: { id: traitAccorde }, onlyGroups: ['mort-vivant', 'demon'] };
     applyOps(undead, [op], { catalogue: cat, auteurId: null, idNeuf: idsDeTest });
     applyOps(human, [op], { catalogue: cat, auteurId: null, idNeuf: idsDeTest });
-    expect(hasTraitKey(undead.traits, traitAccorde)).toBe(true);
-    expect(hasTraitKey(human.traits, traitAccorde)).toBe(false); // gate de Groupe : non affecté
+    expect(hasTraitKey(undead, traitAccorde)).toBe(true);
+    expect(hasTraitKey(human, traitAccorde)).toBe(false); // gate de Groupe : non affecté
   });
 
   it('grantTrait : le porteur rejoint le Groupe tant qu’il porte le Trait qui l’accorde (LDB 85 l.94)', () => {

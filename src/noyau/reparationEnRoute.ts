@@ -58,7 +58,7 @@ import { actorIn, coqueParId, equipageApte } from './monde/combatants';
 import { estLeNavireDeCampagne } from './monde/coqueDeCampagne';
 import { navireVise } from './navireOps';
 import { WORLD_STEP_OWNER, type CascadeStep } from './pendings/cascade';
-import { type CascadeStepMeta } from './pendings/etape';
+import { type CascadeStepMeta } from './pendings/metaDEtape';
 import { type Suite } from './pendings/cloture';
 import { progresDeLEtape } from './progresEtendu';
 import { refusAQuai } from './portFlow';
@@ -79,7 +79,7 @@ import { perdreLeTempsDuTrajet } from './voyageEnMer/jour';
 import { poursuivreApresLaReparation } from './voyageEnMer/journee';
 import { navigationDuNavire, estUnGrandNavire, shipCrewAssignments } from './shipCrew';
 import { reparationMaritime } from '../engine/seaNavigation';
-import { SERVICE_CITE } from './worldMap';
+import { sorteDuProfil } from './worldMap';
 import { payerLesActions } from './combat/etapes';
 import { saggrave } from './combat/equipage';
 import { etapeDeRecuperation, type CollectifDuBord } from './combat/recover';
@@ -208,7 +208,7 @@ function prixDuTravail(s: EtatAReparer, tarif: number, minutes: number): { prix:
  *  EDOC 047 l.46. PUR. */
 function rafistoleurDuGroupe(s: EtatAReparer, test: TestDeReparation, cat: Catalogue): EntreeDuDataset<'lieuxServices'>['rafistoleur'] {
   const enRoute = s.travelPlan && s.worldMap?.routes.find((r) => r.id === s.travelPlan?.routeId)?.inns;
-  const sortes: string[] = enRoute ? [SERVICE_CITE.auberge] : servicesDuLieu(s).filter((svc) => refusDuService(s, svc) === null).map((svc) => svc.kind);
+  const sortes: string[] = enRoute ? [sorteDuProfil('auberge', cat).id] : servicesDuLieu(s).filter((svc) => refusDuService(s, svc) === null).map((svc) => svc.kind);
   return sortes.map((id) => entreeDe('lieuxServices', id, cat)?.rafistoleur).find((r) => r?.skill && test.skill && refCouvre(r.skill, test.skill));
 }
 
@@ -304,7 +304,7 @@ export function etapeDuChoixDeReparation(get: Get, { terminer = t('reparation.te
 }
 
 /** Le véhicule possédé que répare l'`etape` ; `undefined` : le navire de campagne. */
-const vehiculeDeLEtape = ({ meta }: Pick<CascadeStep, 'meta'>): string | undefined => (typeof meta?.vesselUid === 'string' ? meta.vesselUid : undefined);
+const vehiculeDeLEtape = ({ meta }: Pick<CascadeStep, 'meta'>): string | undefined => meta?.vesselUid;
 
 /** Le groupe répare son appareil là où il est posé, ou son véhicule `uid`. EER 014 l.115 ; DPG 28 l.25 ; EDOC 047 l.42-46 */
 export function reparerEnRoute(get: Get, set: Set, uid?: string): void {
@@ -434,7 +434,7 @@ export function refusDesReparations(s: EtatAReparer): RaisonDuRefus[] {
 }
 
 /** La coque que répare l'`etape` : celle du combat ou du trajet, sinon celle du navire de campagne, à quai. */
-const coqueDeLOuvrage = (get: Get, etape: CascadeStep): Combatant => garanti(coqueParId(get(), String(etape.meta?.hullId)) ?? navireVise(get())?.coque, etape.id, 'coque à réparer');
+const coqueDeLOuvrage = (get: Get, etape: CascadeStep): Combatant => garanti((etape.meta?.hullId === undefined ? undefined : coqueParId(get(), etape.meta.hullId)) ?? navireVise(get())?.coque, etape.id, 'coque à réparer');
 
 /** Rouvre le choix de réparer si un geste se tente encore, ou rend le jour en mer à sa Progression. */
 function reprendre(get: Get, set: Set, duJour: unknown, uid?: string): { insert?: BuiltCascadeStep[] } {

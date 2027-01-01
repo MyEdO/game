@@ -6,6 +6,8 @@
  *  - Revenus : LDB 08 l.105-120 (`gainDeStatut`, `engine/money`)
  */
 import { voiesDuTestAuChoix } from './voiesDuTest';
+import { issueAnnoncee, issueDActivite, testDeclare, type BattleOutcome } from './resolutionDActivite';
+import type { FaitDeBataille } from '../data/schemas/grammaire/valeurs/enums';
 import { totalDuDe, type LancerUnDe } from './dice';
 import { Money, fromBrass, toBrass, priceToMoney, gainDeStatut, enPieces, type StatusTier } from './money';
 import type { Combatant, Difficulty, ItemInstance, Availability, OuvrageEnCours } from './types';
@@ -18,10 +20,8 @@ import type { ModLine } from './combat';
 import type { TestDesigne } from './skills';
 import type { Equipe } from './relations';
 import { refCouvre } from '../data/schemas/grammaire/ref';
-import { easeDifficulty, estJete, ECHEC_SANS_JET, type EchecSansJet, type JetPose, DIFFICULTY_LADDER, isDoubleRoll } from './tests';
-import { palierDuJet } from './paliersDeTest';
+import { easeDifficulty, estJete, ECHEC_SANS_JET, type EchecSansJet, type JetPose, DIFFICULTY_LADDER } from './tests';
 import { issueDeTest, type IssueDeTest } from './issueDeTest';
-import { estDansLaBande } from './tables';
 import type { TrappingData } from '../data/schemas/trappings.types';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { collectionDuCatalogue, entreeDe, ouvertParSaRegle, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
@@ -76,64 +76,20 @@ import {
  *  à la demande, un jet indépendant d'une Étape). */
 export type ActivityContext = 'interlude' | 'voyage' | 'depart' | 'mer' | 'bataille' | 'bataille-round' | 'auberge' | 'convoi';
 
-/** Cible d'une issue d'Activité/Scène de bataille (ADE II 26-29) qui porte sur l'ARMÉE, non sur le héros
- *  acteur : `might` = delta de Puissance COURANTE (heal/wounds sur le Combattant-armée, plafonné au
- *  départ, ADE II 29 l.26) ; `startMight` = delta de Puissance de DÉPART (`wounds.max`, Rassembler ADE II 28 l.40 / Sabotage
- *  ADE II 28 l.50 : renfort/affaiblissement avant la bataille) ; `allyTestMod` = modificateur PERMANENT aux Tests
- *  de Puissance alliés (Planification +10/+20, ADE II 28 l.25) ; `firstRoundBonus` = bonus au Test de Puissance du
- *  1er Round seul (Discours, ADE II 28 l.15) ; `planningBonus` = bonus au Test de Planification à venir
- *  (Repérage/Infiltration, ADE II 28 l.19/44). L'échelle suit `echelle` : `fixed` (plat) ; `perDR`×DR (Motivation
- *  ADE II 29 l.42) ; `perHit`×touches / `perKill`×ennemis neutralisés (Charge/Pluie de flèches, ADE II 29 l.30/36). */
-export type BattleOutcomeTarget = 'might' | 'startMight' | 'allyTestMod' | 'firstRoundBonus' | 'planningBonus';
-/** Cibles d'issue qui sont des RÉSERVOIRS de modificateur de Test, donc CONSOMMABLES par le Test d'une
- *  Activité qui les déclare en `testModFrom` (les deltas de Puissance, eux, ne se dépensent pas). */
-export type BattleTestModPool = Extract<BattleOutcomeTarget, 'allyTestMod' | 'firstRoundBonus' | 'planningBonus'>;
 /** Une préparation qu'une Activité de bataille exige réussie. ADE II 28 l.17, l.48 */
 export type PrerequisDeBataille = NonNullable<ActivityDef['requires']>[number];
 /** MESURE d'armée dont l'ÉCART (allié − ennemi) peut porter une difficulté dérivée (`difficultyFrom`).
  *  `armyMight` = Puissance courante des deux armées (ADE II 28 l.15). Une mesure de plus s'ajoute ici et
  *  dans son résolveur, jamais un mot-clef par Activité. */
 export type BattleMeasure = 'armyMight';
-/** Une conséquence de Bataille de masse que porte une bande d'issue d'Activité. */
-export type BattleOutcome = NonNullable<OutcomeBand['battle']>[number];
-
-/** Bande d'ISSUE par Degrés de Réussite d'une Activité (tables « DR → résultat », ACE 93 l.31-65) :
- *  bornes de DR INCLUSIVES ; `on` distingue ±0 (« +0 à +1 » = succès / « −0 à −1 » = échec, comme les
- *  tables RAW) et porte la Maladresse ; `ops` = effet mécanique (GameOp, langue UNIQUE des effets) ;
- *  `note` = texte de résultat VERBATIM de la source. */
-export type OutcomeBand = NonNullable<ActivityDef['issues']>[number];
-
-/** Condition d'issue de bataille évaluée sur la résolution d'une Scène/Activité (compteurs de combat +
- *  succès/DR). Voir `BattleResolution` (noyau/massBattleFlow). */
-export type BattleCond =
-  | 'generalDown' | 'intervention' | 'noIntervention' | 'combatWon' | 'combatLost';
-
-/** Bandes d'issue applicables à un jet résolu : sur Maladresse, les seules bandes `on:'maladresse'` quand l'Activité en
- *  déclare, sinon celles de l'échec. ACE 93 l.15. Une réussite sur un double ouvre aussi les bandes `on:'critique'`. LDB 12 l.127. Une bande sans `on`
- *  matche par DR seul. Une bande `palier` matche le palier du jet (`palierDuJet`), une bande `jet` son d100 exact ;
- *  `roll` `null` : une issue sans dé (`EchecSansJet`, Scène de combat), qu'aucune bande `jet` ne matche. PUR. */
-export function matchOutcomes(
-  def: ActivityDef, { issue, roll }: { issue: IssueDeTest; roll: number | null } | BattleResolution, cat: Catalogue = catalogueDuProcessus(),
-): OutcomeBand[] {
-  const bands = def.issues ?? [];
-  if (issue.maladresse) {
-    const fb = bands.filter((b) => b.on === 'maladresse');
-    if (fb.length) return fb;
-  }
-  const palier = palierDuJet(issue.sl, roll, cat);
-  const critique = issue.reussi && roll !== null && isDoubleRoll(roll);
-  return bands.filter((b) => (b.on === 'critique' ? critique && estDansLaBande({ ...b, on: 'reussite' }, issue) : estDansLaBande(b, issue))
-    && (b.palier == null || b.palier === palier) && (b.jet == null || b.jet === roll));
-}
-
 /** Résolution d'une Scène/Activité de BATAILLE (ADE II 26-29) : issue du Test/Combat + compteurs qui
- *  alimentent les échelles (`perHit`/`perKill`/`perDR`) et les conditions (`when`). `hits`/`kills` =
+ *  alimentent les échelles (`perHit`/`perKill`/`perDR`) et les faits (`faitsDeLaScene`). `hits`/`kills` =
  *  touches portées / ennemis neutralisés d'une Scène de COMBAT (ADE II 29 l.30/36) ; `generalDown` = le
  *  capitaine/général ennemi est tombé (ADE II 29 l.99/108) ; `intervention` = un AUTRE PJ a frappé (Duel ADE II 29 l.116) ;
  *  `combat` = la résolution vient d'une Scène de COMBAT tactique (distingue `combatWon`/`combatLost`). */
 export interface BattleResolution {
-  /** L'issue du Test ; sans Test simple (Scène de COMBAT, tenue opposée), un verdict et un DR, sans Maladresse à dire. */
-  issue: IssueDeTest | { readonly reussi: boolean; readonly sl: number; readonly maladresse?: undefined };
+  /** L'issue du Test ; d'une Scène de COMBAT ou d'une tenue opposée, celle de son verdict, sans jet (`ECHEC_SANS_JET`). */
+  issue: IssueDeTest;
   /** Le d100 du Test ; `null` pour une Scène de COMBAT. */
   roll: number | null;
   hits: number;
@@ -143,18 +99,12 @@ export interface BattleResolution {
   combat: boolean;
 }
 
-/** Une condition SUPPLÉMENTAIRE `when` est-elle satisfaite par la résolution ? (les gates `on`/`drMin`/
- *  `drMax` sont déjà appliqués par `matchOutcomes`). PURE. */
-export function battleCondMet(cond: BattleCond | undefined, r: BattleResolution): boolean {
-  switch (cond) {
-    case undefined: return true;
-    case 'generalDown': return r.generalDown;
-    case 'intervention': return r.intervention;
-    case 'noIntervention': return !r.intervention;
-    case 'combatWon': return r.combat && r.issue.reussi;
-    case 'combatLost': return r.combat && !r.issue.reussi;
-  }
-}
+/** Les faits de la Scène que lit sa résolution (Condition `faitDeBataille`). PURE. */
+export const faitsDeLaScene = (r: BattleResolution): FaitDeBataille[] => [
+  ...(r.generalDown ? ['generalDown' as const] : []),
+  r.intervention ? 'intervention' : 'noIntervention',
+  ...(r.combat ? [r.issue.reussi ? 'combatWon' as const : 'combatLost' as const] : []),
+];
 
 /** Montant SIGNÉ d'une issue de bataille pour une résolution (l'échelle multiplie le compteur adéquat). PURE. */
 export function battleOutcomeAmount(o: BattleOutcome, r: BattleResolution): number {
@@ -171,28 +121,25 @@ export function campDeLIssue(o: BattleOutcome): Equipe {
   return o.side ?? (o.target === 'might' ? 'ennemi' : 'allie');
 }
 
-/** Bandes d'issue de bataille applicables : `matchOutcomes` (gates `on`/DR) PUIS le gate `when` (compteurs
- *  de combat). PURE — le résolveur applique ensuite `battle`/`chains` des bandes retenues. */
-export function matchBattleOutcomes(def: ActivityDef, r: BattleResolution, cat: Catalogue = catalogueDuProcessus()): OutcomeBand[] {
-  return matchOutcomes(def, r, cat).filter((b) => battleCondMet(b.when, r));
-}
-
 /** Gate GÉOGRAPHIQUE : l'Activité est-elle proposable au lieu courant (`MapPlace.id`, null = hors carte) ?
  *  Sans `where`, partout ; avec, il faut ÊTRE au lieu (les Activités d'ACE Annexe I sont « à Altdorf »). */
 export function activityAvailableAt(def: ActivityDef, placeId: string | null): boolean {
   return !def.where?.length || def.where.some((lieu) => lieu === placeId);
 }
 
-/** Le Test que le jet de l'Activité confronte aussi (`combined`), à sa Difficulté ou à celle du Test ; `undefined` : il n'est pas combiné. PUR.
+/** Le Test que le jet de l'Activité confronte aussi (`combine`), à sa Difficulté ou à celle du Test ; `undefined` : il n'est pas combiné. PUR.
  *  ADE II 28 l.19 ; LDB 12 l.202-206 */
-export const testCombine = ({ test, combined }: Pick<ActivityDef, 'test' | 'combined'>) => (test && combined ? voiesDuTestAuChoix({ ...combined, difficulty: combined.difficulty ?? test.difficulty })[0] : undefined);
+export function testCombine(def: Pick<ActivityDef, 'resolution'>) {
+  const test = testDeclare(def);
+  return test?.combine && voiesDuTestAuChoix({ ...test.combine, difficulty: test.combine.difficulty ?? test.difficulty })[0];
+}
 
 /** L'Activité LANCE-t-elle un Test ? Entrée d'offre : un nœud `test` dans son Flow, ou un Effet qui les enchaîne (`chasser`, `sEvader`, `extendedTest`) ; entrée
- *  à résolveur : `test`/`freeSkill` déclarés. Une Activité sans Test (Récupérer, Entraînement, Raise Reputation CRB 048 l.188, Scènes de COMBAT
+ *  à résolution : le Test qui en est la racine. Une Activité sans Test (Récupérer, Entraînement, Raise Reputation CRB 048 l.188, Scènes de COMBAT
  *  tactique d'une bataille) n'a rien à mettre en jeu. PURE. @internal */
-export function activityRolls(def: Pick<ActivityDef, 'test' | 'freeSkill' | 'flow'>): boolean {
+export function activityRolls(def: Pick<ActivityDef, 'resolution' | 'flow'>): boolean {
   if (def.flow) return !walkFlow(def.flow, (n) => (n.kind === 'test' || (n.kind === 'effet' && (n.effet.type === 'chasser' || n.effet.type === 'sEvader' || n.effet.type === 'extendedTest')) ? 'stop' : undefined));
-  return !!def.test || !!def.freeSkill;
+  return def.resolution?.kind === 'test';
 }
 
 /** Ligne de mod du modificateur de SITUATION d'un Test d'Activité, à la fiche `ref` de ce qui le donne (Menace `ADE II 29 l.110`,
@@ -255,7 +202,7 @@ export const specsAuTest = (specs: readonly TravelActivitySpec[]): SpecAuTest[] 
 /** Les voies du Test de l'Activité `def` qui vise le gibier `gibier` : les siennes, leur Difficulté décalée des crans qui
  *  séparent `DIFFICULTE_PAR_DEFAUT` de celle du gibier, `facilite` crans plus facile ; `undefined`, celles de la donnée, sans gibier. PUR.
  *  DSLF 121 l.15 ; DSLF 124 l.30-39 */
-export function voiesDuGibier(def: Pick<ActivityDef, 'test'>, gibier: string | undefined, cat: Catalogue, facilite = 0): VoieDActivite[] | undefined {
+export function voiesDuGibier(def: Pick<ActivityDef, 'resolution'>, gibier: string | undefined, cat: Catalogue, facilite = 0): VoieDActivite[] | undefined {
   if (gibier === undefined) return undefined;
   const { difficulty } = garanti(entreeDe('trappings', gibier, cat)?.gibier, gibier, 'gibier');
   const crans = DIFFICULTY_LADDER.indexOf(DIFFICULTE_PAR_DEFAUT) - DIFFICULTY_LADDER.indexOf(difficulty) + facilite;
@@ -264,7 +211,6 @@ export function voiesDuGibier(def: Pick<ActivityDef, 'test'>, gibier: string | u
 
 /** Issue d'une Activité de voyage à partir d'un JET DÉJÀ résolu par la cascade : `success`/`sl` viennent
  *  de l'étape. `roll==null` (Activité sans Test) → issue directe (Récupérer), sauf spec FERMÉE (`refus`).
- *  Les ops des bandes `issues` que `matchOutcomes` retient pour le jet suivent celles d'`reussite` ; leurs conséquences sont rendues.
  *  Un Test que le héros ne peut pas tenter (`EchecSansJet`) est un échec : ni dé ni cible, conséquence
  *  d'échec (LDB 09 l.30 ; #2588 Q1). PUR. */
 export function applyTravelActivityResult(
@@ -273,28 +219,17 @@ export function applyTravelActivityResult(
   roll: JetPose | EchecSansJet | null,
   cat: Catalogue = catalogueDuProcessus(),
 ): TravelActivityResult {
-  const out: TravelActivityResult = {
-    activityId: def.id, actorId: spec.actorId, sl: 0, success: true, ops: [], extenue: false,
-    stageOutcome: def.stageOutcome, drTarget: spec.drTarget,
+  const jet = roll ?? (spec.refus != null ? ECHEC_SANS_JET : null);
+  const issue = jet ? issueDeTest(jet, { requis: 0 }, cat) : undefined;
+  const { ops, auNavire, etape, suites } = issue ? issueDActivite(def, { issue, roll: jet?.roll ?? null }, cat) : issueAnnoncee(def, cat);
+  return {
+    activityId: def.id, actorId: spec.actorId, sl: issue?.sl ?? 0, success: issue?.reussi ?? true, ops, auNavire,
+    stageOutcome: etape, drTarget: spec.drTarget,
+    ...(jet ? { value: spec.value } : {}),
+    ...(jet && estJete(jet) ? { roll: jet.roll, target: jet.target } : {}),
+    ...(suites.length ? { consequences: suites } : {}),
     ...(def.camp ? { camp: { drOffert: def.camp.drOffert, soigne: !!spec.test?.skill && refCouvre(def.camp.soinPar, spec.test.skill) } } : {}),
   };
-  const jet = roll ?? (spec.refus != null ? ECHEC_SANS_JET : null);
-  if (!jet) { out.ops = def.reussite ?? []; return out; } // Activité sans Test
-  out.value = spec.value;
-  if (estJete(jet)) {
-    out.roll = jet.roll;
-    out.target = jet.target;
-  }
-  const issue = issueDeTest(jet, { requis: 0 }, cat);
-  out.sl = issue.sl;
-  out.success = issue.reussi;
-  const bandes = matchOutcomes(def, { issue, roll: jet.roll ?? null }, cat);
-  out.ops = [...(issue.reussi ? (def.reussite ?? []) : []), ...bandes.flatMap((o) => o.ops ?? [])];
-  const consequences = bandes.flatMap((o) => o.consequence ?? []);
-  if (consequences.length) out.consequences = consequences;
-  out.stageOutcome = bandes.find((o) => o.stageOutcome)?.stageOutcome ?? def.stageOutcome;
-  out.extenue = !issue.reussi && !!def.failExtenue;
-  return out;
 }
 
 type FormesDeLObjet = Pick<TrappingData, 'preparation' | 'preparations' | 'subType' | 'weaponGroup'>;
@@ -318,16 +253,16 @@ export function metiersDeLOuvrage(t: FormesDeLObjet | undefined, cat: Catalogue)
   return voies.length ? voies : entreeDe('weaponGroups', groupeDeLArme(t, cat), cat)?.metiers?.map((metier) => ({ metier }));
 }
 
-/** Le composant essentiel d'un ouvrage, en pièces de créature ou en exemplaires d'un objet (HEPG 09 l.186), aux seuls états `etats` quand il en exige. ZI 47 l.15-33, ZI 48 l.9 */
+/** Le composant essentiel d'un ouvrage, en pièces de créature ou en exemplaires d'un objet (HEPG 09 l.184), aux seuls états `etats` quand il en exige. ZI 47 l.15-33, ZI 48 l.9 */
 export type ComposantEssentiel = OrigineDeLaMatiere & { unites: number; etats?: readonly EtatDeRecolte[] };
 
 /** Les composants que fournit qui commande l'ouvrage `t` ; une préparation s'achète toute faite. ZI 48 l.9 */
 export const composantsACommander = (t: Pick<TrappingData, 'fabrication' | 'preparation'>): ComposantEssentiel[] =>
   (t.preparation || !t.fabrication?.composant ? [] : [{ ...t.fabrication.composant, etats: ETATS_UTILISABLES }]);
-/** Les états d'une pièce qui sert encore à un ouvrage. ZI 46 l.123-133 */
+/** Les états d'une pièce qui sert encore à un ouvrage. ZI 46 l.121-131 */
 const ETATS_UTILISABLES: readonly EtatDeRecolte[] = conservationSchema.options;
 
-/** Les matières de l'ouvrage `t` parmi ses Qualités visées (`matieresEmployees`). ZI 48 l.11-21, l.55-65 */
+/** Les matières de l'ouvrage `t` parmi ses Qualités visées (`matieresEmployees`). ZI 48 l.11-19, l.53-63 */
 function matieresDeLOuvrage(t: ObjetDOuvrage, visees: readonly string[], cat: Catalogue) {
   const retenues = new Set<string>(matieresDeLObjet(t, cat));
   const ajoutees = visees.filter((id) => retenues.has(id) || !entreeDe('qualities', id, cat)?.matiere).map((id) => ({ id }));
@@ -335,7 +270,7 @@ function matieresDeLOuvrage(t: ObjetDOuvrage, visees: readonly string[], cat: Ca
 }
 type ObjetDOuvrage = Pick<TrappingData, 'id' | 'categorie' | 'subType' | 'weaponGroup' | 'matiere' | 'enc' | 'qualities'>;
 
-/** Les composants qu'exige l'ouvrage `t` aux Qualités `visees` : celui de sa fiche, puis ses matières. ZI 48 l.9-21, l.55-65 */
+/** Les composants qu'exige l'ouvrage `t` aux Qualités `visees` : celui de sa fiche, puis ses matières. ZI 48 l.9-19, l.53-63 */
 export function composantsDeLOuvrage(t: ObjetDOuvrage & FormesDeLObjet & Pick<TrappingData, 'fabrication'>, visees: readonly string[], cat: Catalogue): ComposantEssentiel[] {
   const formes = formesDeLObjet(t, cat);
   const etats = formes.length ? ETATS_UTILISABLES.filter((e) => e !== 'perdu' && formes.some((f) => f.jours[e] !== undefined)) : ETATS_UTILISABLES;
@@ -359,7 +294,7 @@ export function prisesDesComposants(h: Pick<Combatant, 'id' | 'items'>, composan
 }
 
 /** Les crans dont l'objet `it` allège le Savoir (Magie) d'une séance : ceux de sa fiche, ou ceux de la rareté de récolte
- *  d'une pièce de créature ; `undefined` : il n'y sert pas. ADE II 21 l.98 ; ZI 46 l.36 ; HEPG 45 l.169 */
+ *  d'une pièce de créature ; `undefined` : il n'y sert pas. ADE II 21 l.98 ; ZI 46 l.34 ; HEPG 45 l.169 */
 export function cransDeLIngredient(it: ItemInstance, cat: Catalogue): number | undefined {
   const { crans, parSeance } = creationDArtefact(cat).ingredient;
   if (it.destroyed || unitesDeLObjet(it) < parSeance) return undefined;
@@ -464,7 +399,7 @@ export function objetDeLOuvrage(ref: Extract<TrappingRef, { id: string; type?: n
  *  d'objet, et le prix d'une matière s'ajoute au sien.
  *  Un prix, une Disponibilité que sa fiche n'imprime pas sont ceux de son objet ordinaire (`fabrication.modele`) ; les DR d'un artefact, ceux de sa fiche d'abord.
  *  Le Sort est celui de sa fiche (`sortDeLaFiche`), ou celui que choisit son créateur (`porteUnSort`), sans lequel il n'a pas encore de prix (`null`).
- *  Des matériaux offerts (`offerts`) ne coûtent rien, sauf ceux d'un artefact. LDB 23 l.74-93 ; ADE II 21 l.25-36, l.94 ; ADE3 11 l.19 ; ZI 48 l.55-65, l.101, ZI 49 l.23 */
+ *  Des matériaux offerts (`offerts`) ne coûtent rien, sauf ceux d'un artefact. LDB 23 l.74-93 ; ADE II 21 l.25-36, l.94 ; ADE3 11 l.19 ; ZI 48 l.53-63, l.99, ZI 49 l.23 */
 export function ouvrageDArtisanat(
   t: ObjetDOuvrage & Partial<Pick<TrappingData, 'qualities'>> & Pick<TrappingData, 'price' | 'availability' | 'shield' | 'sizeFor' | 'artefact' | 'specsSource' | 'lecture' | 'fabrication'>, { atouts, defauts, sort, offerts }: OuvrageVise,
   artisan?: SizeCategory, cat: Catalogue = catalogueDuProcessus(),

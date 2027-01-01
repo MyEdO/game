@@ -9,7 +9,7 @@ import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { effectiveMovement } from '../../engine/encumbrance';
 import { createHero } from '../../engine/character';
 import type { Combatant } from '../../engine/types';
-import { blessuresSurLeProfil, blessuresDeBase } from '../../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../../engine/combattantDeTest.testkit';
 import { poserLesBlessures } from '../../engine/characteristics';
 import { emptyScene } from './sceneNeuve';
 
@@ -23,7 +23,7 @@ function hero(
   id: string,
   opts: { dead?: boolean; wounds?: number; conditions?: { id: string; value: number }[]; outOfRencontre?: boolean } = {},
 ): Combatant {
-  return blessuresSurLeProfil({
+  return combattantDeTest({
     id,
     label: id,
     camp: 'groupe',
@@ -31,7 +31,7 @@ function hero(
     dead: opts.dead ?? false,
     conditions: opts.conditions ?? [],
     ...(opts.outOfRencontre ? { outOfRencontre: true } : {}),
-  }) as unknown as Combatant;
+  });
 }
 
 /** INCONSCIENT avec des Blessures restantes : le cas que `dead` seul laissait passer. */

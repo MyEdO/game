@@ -15,7 +15,7 @@ const domaine = (id: string, wind: string): Domaine => ({ id, type: 'domains', l
 
 /** Un Sort d'Arcane de NI 2 qui inflige 1 Blessure à sa cible, du Domaine `domaineId` ; sans Domaine, commun. */
 const sort = (id: string, domaineId?: string): Sort => ({
-  id, type: 'spells', label: `Sort ${id}`, famille: 'arcane', ecole: 'Magie des Arcanes', subType: null, cn: 2,
+  id, type: 'spells', label: `Sort ${id}`, famille: 'arcane', cn: 2,
   range: { kind: 'distance', value: 20, unite: 'm' }, target: { kind: 'count', n: 1 }, duration: { kind: 'instant' },
   desc: 'Sort de test.', source: SOURCE,
   effects: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'wounds', amount: 1, ignoreTB: true, ignoreAP: true }] } },

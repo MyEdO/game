@@ -328,7 +328,7 @@ export function gestesDuChamp(get: Get, set: Set) {
       // d'un combattant). Source UNIQUE : targetingModes (réticule au survol = ce même mode).
       currentTargetingMode(get).commitCombatant?.(get, set, active, id, clickOpts);
     },
-    // LDB 15 l.41 ; ZI 44 l.55
+    // LDB 15 l.41 ; ZI 44 l.53
     ouvrirLaCourse: (dest: Pt, chemin?: readonly Pt[]) => {
       const barre = barreDuGeste(get());
       if (barre.forme !== 'ouverte') return void refuserGesteDuSiege(get, set, barre.raison);
@@ -391,7 +391,7 @@ export function gestesDuChamp(get: Get, set: Set) {
       const { battle: ouvert, scene, catalogue } = get();
       const active = ouvert && !ouvert.over ? activeCombatant(ouvert) : undefined;
       if (!ouvert || !active || refusDeQuitterLeCombat({ scene, battle: ouvert, active }, catalogue)) return;
-      if (isActionLocked(active, catalogue)) lacherLeBouclierDuBinome(get, set, active); // fuite forcée : ZI 44 l.55
+      if (isActionLocked(active, catalogue)) lacherLeBouclierDuBinome(get, set, active); // fuite forcée : ZI 44 l.53
       const battle = get().battle!;
       const sortants = [active.id, active.mountId, active.riderId].flatMap((id) => (id ? inBattleId(battle, id) ?? [] : []));
       const a: Applique = [];

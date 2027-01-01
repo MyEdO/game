@@ -7,6 +7,7 @@ import { careerTalentAdditions, effectiveTalents } from '../talentEffects';
 import { groupesDe, hiddenGroupsOf } from '../groups';
 import type { Combatant } from '../types';
 import { ciblePsy } from '../psych/ciblage';
+import { combattantDeTest } from '../combattantDeTest.testkit';
 
 /** Câblage du Trait « Marque de Khorne » (MDG 34 l.56-58, #516) — chaque canal RAW prouvé isolément.
  *  `psychTraits` est ici dérivé EXPLICITEMENT (`parsePsychTraits`, la même dérivation que `spawn.ts` au
@@ -14,11 +15,11 @@ import { ciblePsy } from '../psych/ciblage';
 
 const bearer = (): Combatant => {
   const traits = [{ id: 'marque-de-khorne' }];
-  return {
-    id: 'bearer', name: 'Porteur', camp: 'ennemis',
+  return combattantDeTest({
+    id: 'bearer', label: 'Porteur', camp: 'ennemis',
     traits, talents: [],
     ...parsePsychTraits(traits),
-  } as unknown as Combatant;
+  });
 };
 
 describe('Marque de Khorne — câblage (#516)', () => {
@@ -48,7 +49,7 @@ describe('Marque de Khorne — câblage (#516)', () => {
   });
 
   it('Animosité (Slaanesh) : se déclenche au contact d’un suivant de Slaanesh visible (targetedTrigger)', () => {
-    const slaaneshFollower = { id: 'foe', name: 'Suivant', camp: 'groupe', groups: ['slaanesh'] } as unknown as Combatant;
+    const slaaneshFollower = combattantDeTest({ id: 'foe', label: 'Suivant', camp: 'groupe', groups: ['slaanesh'] });
     const trig = targetedTrigger(bearer(), [sourceCombattant(slaaneshFollower)]);
     expect(trig).toEqual({ type: 'animosite', cible: ciblePsy.groupe('slaanesh'), sourceId: 'foe', indice: undefined });
   });
@@ -68,22 +69,22 @@ describe('Marque de Khorne — câblage (#516)', () => {
 
   it('Réciproque (MDG 34 l.56) : un suivant de Slaanesh éprouve Animosité envers le porteur VISIBLE (#516, réfutation 2b/2c)', () => {
     // Statbloc Slaanesh (Démonette, ouvertement suivante) portant l'Animosité réciproque en donnée.
-    const slaaneshFollower = {
-      id: 'slaanesh-1', name: 'Démonette', camp: 'ennemis', groups: [],
+    const slaaneshFollower = combattantDeTest({
+      id: 'slaanesh-1', label: 'Démonette', camp: 'ennemis', groups: [],
       psychTraits: [{ type: 'animosite' as const, cible: ciblePsy.groupe('khorne') }],
-    } as unknown as Combatant;
-    const marked = { id: 'khorne-1', name: 'Porteur', camp: 'groupe', groups: [], traits: [{ id: 'marque-de-khorne' }] } as unknown as Combatant;
+    });
+    const marked = combattantDeTest({ id: 'khorne-1', label: 'Porteur', camp: 'groupe', groups: [], traits: [{ id: 'marque-de-khorne' }] });
     const trig = targetedTrigger(slaaneshFollower, [sourceCombattant(marked)]);
     expect(trig).toEqual({ type: 'animosite', cible: ciblePsy.groupe('khorne'), sourceId: 'khorne-1', indice: undefined });
   });
 
   it('Réciproque : COUPÉE si la Marque est dissimulée (`hidden`, arbitrage maison MDG 34 l.56)', () => {
-    const slaaneshFollower = {
-      id: 'slaanesh-1', name: 'Démonette', camp: 'ennemis', groups: [],
+    const slaaneshFollower = combattantDeTest({
+      id: 'slaanesh-1', label: 'Démonette', camp: 'ennemis', groups: [],
       psychTraits: [{ type: 'animosite' as const, cible: ciblePsy.groupe('khorne') }],
-    } as unknown as Combatant;
+    });
     const hiddenTraits = [{ id: 'marque-de-khorne', hidden: true }];
-    const marked = { id: 'khorne-1', name: 'Porteur', camp: 'groupe', groups: [], traits: hiddenTraits } as unknown as Combatant;
+    const marked = combattantDeTest({ id: 'khorne-1', label: 'Porteur', camp: 'groupe', groups: [], traits: hiddenTraits });
     expect(hiddenGroupsOf(marked)).toEqual(['khorne']);
     expect(targetedTrigger(slaaneshFollower, [sourceCombattant(marked)])).toBeNull();
   });

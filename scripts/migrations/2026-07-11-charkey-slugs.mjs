@@ -36,7 +36,7 @@ const OLD_TO_NEW = {
 };
 const OLD = new Set(Object.keys(OLD_TO_NEW));
 
-/** Champs recensés (issue #311, point 1) portant une VALEUR CharKey — cf. `src/data/schemas/grammaire/valeurs.ts`
+/** Champs recensés (issue #311, point 1) portant une VALEUR CharKey — cf. `src/data/schemas/grammaire/`
  *  (`charKeySchema`), `engine/ops.ts` (Formula/GameOp), `ManeuverDef.stat` (`src/data/index.ts`). */
 const SCALAR_KEYS = new Set([
   'characteristic', 'char', 'bonusOf', 'charOf', 'castingChar', 'radiusStat', 'cap', 'attacker',
@@ -94,8 +94,7 @@ function walk(node, parentKey) {
   return node;
 }
 
-/** Sérialiseur des documents de scène — reflet de `scripts/{arene,barge-du-sel,loup-et-saumure}/
- *  generate.mjs` (`JSON.stringify(doc, null, 1) + '\n'`), DISTINCT de `serializeDataset` (2 espaces,
+/** Sérialiseur des documents de scène (`JSON.stringify(doc, null, 1) + '\n'`), DISTINCT de `serializeDataset` (2 espaces,
  *  sans newline) : les scènes ne sont PAS dans `src/data/` et suivent leur propre convention d'écriture. */
 function serializeScene(value) {
   return JSON.stringify(value, null, 1) + '\n';

@@ -13,7 +13,7 @@ import type { Weapon } from './types';
  * Builder UNIQUE des OBJETS INANIMÉS (`inanimateCombatant`) et ses trois saveurs :
  *  - STRUCTURE de siège (ADE II 29) — DESTRUCTIBLE, profil {E,B} ;
  *  - VÉHICULE-coque (MDG 54-70) — DESTRUCTIBLE, profil {E,B} (+ empreinte de navire) ;
- *  - ENGIN de siège (AA 78 l.3-61) — DESTRUCTIBLE, profil {E,B} de sa carcasse (#1595).
+ *  - ENGIN de siège (AA 78 l.3-59) — DESTRUCTIBLE, profil {E,B} de sa carcasse (#1595).
  */
 
 const CATALOGUE = catalogueDuProcessus();

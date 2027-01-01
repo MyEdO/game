@@ -1,6 +1,6 @@
 /**
  * LES VALEURS D'UNE RÈGLE SE RÈGLENT (MyEdO/game#8128) : chacune se lit dans sa fiche ou son réglage, et une valeur changée au catalogue change ce que le jeu en fait.
- * LDB 23 l.5 ; ADE II 27 l.42, ADE II 28 l.21, l.46 ; ADE3 07 l.29 ; MDG 63 l.112-122, MDG 75 l.29 ; AA 21 l.5 ; EERC 100 l.63 ; MSRC 40 l.269
+ * LDB 23 l.5 ; ADE II 27 l.42, ADE II 28 l.21, l.46 ; ADE3 07 l.29 ; MDG 63 l.112-122, MDG 75 l.29 ; AA 21 l.5 ; EERC 100 l.63 ; MSRC 40 l.267
  */
 import { describe, expect, it } from 'vitest';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
@@ -708,7 +708,7 @@ describe('un nombre du livre changé au catalogue change le jeu (MyEdO/game#8135
     ['la vitesse de chaque allure (EDOC 043 l.5)', (cat) => (['pas', 'trot', 'galop'] as const).map((a) => mountedSpeedKmh([monture], a, cat)), dansLaFiche('vitesse-de-voyage', 'alluresDeVoyage', { pas: { kmhParPoint: 2, heures: 12, parBonus: 0 }, trot: { kmhParPoint: 3, heures: 0, parBonus: 1 }, galop: { kmhParPoint: 5, heures: 0, parBonus: 0.5 } }), [6, 10, 12], [8, 12, 20]],
     ['les heures de chaque allure (EDOC 043 l.7-9)', (cat) => (['pas', 'trot', 'galop'] as const).map((a) => allureEnduranceHours(BETE, a, cat)), dansLaFiche('vitesse-de-voyage', 'alluresDeVoyage', { pas: { kmhParPoint: 1.5, heures: 8, parBonus: 0.25 }, trot: { kmhParPoint: 2.5, heures: 1, parBonus: 1 }, galop: { kmhParPoint: 3, heures: 2, parBonus: 1 } }), [12, 4, 2], [9, 5, 6]],
     ['le manque de bras (MDG 72 l.50)', (cat) => [undercrewPenalty(8, 7, false, cat).dr, undercrewPenalty(30, 20, true, cat).tranches, drSansBras(cat)], refaite('crew-test-types.json', undefined, () => ({ manqueDeBras: { dr: -3, tranchePct: 20 } })), [-2, 3, -2], [-3, 1, -3]],
-    ['le prix d’une rumeur (MSRC 40 l.176)', (cat) => TABLES_DE_RUMEURS.map((table) => multDesRumeurs(table, cat)), refaite('land-cargo.json', undefined, () => ({ foisLePrixDesRumeurs: 3 })), [2, 1], [3, 1]],
+    ['le prix d’une rumeur (MSRC 40 l.174)', (cat) => TABLES_DE_RUMEURS.map((table) => multDesRumeurs(table, cat)), refaite('land-cargo.json', undefined, () => ({ foisLePrixDesRumeurs: 3 })), [2, 1], [3, 1]],
     ['le prix d’une rumeur de contrebande (Salzenmund 71 l.81)', (cat) => TABLES_DE_RUMEURS.map((table) => multDesRumeurs(table, cat)), refaite('contrebande.json', undefined, () => ({ foisLePrixDesRumeurs: 1.5 })), [2, 1], [2, 1.5]],
     ['le Bois importé (Lustria 86 l.36)', (cat) => prixDeLaConstruction(sortesABatir(cat).find((x) => x.id === 'fortification')!, cat), refaite('cargoes.json', 'bois-mer', () => ({ importOr: 3 })), 80 * 240, 240 * 240],
     ['la période des vers du Reik (MSRC 55 l.72)', (cat) => diseaseTestModLines(infecte, 'courante-galopante', cat).mods.reduce((n, m) => n + m.value, 0), refaite('maladies.json', 'vers-du-reik', () => ({ infectionPeriodeJours: 20 })), -10, -15],

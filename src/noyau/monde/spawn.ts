@@ -201,7 +201,7 @@ export function terrainSousLeCorps(scene: Scene | null, p: { x: number; y: numbe
  *  d'une créature et celui d'un statbloc : celle que déclare le plan de son espèce (`planDeLEspece`), la table par défaut
  *  pour une Nuée (LDB 85 l.253) ou un statbloc sans espèce. */
 function formeDuCorps(traits: TraitsDesignes, species: string | undefined, cat: Catalogue): BodyShape {
-  if (species === undefined || isSwarm(traits, cat)) return 'humanoide';
+  if (species === undefined || isSwarm({ traits }, cat)) return 'humanoide';
   return garanti(planDeLEspece(species, cat), species, 'espèce du plan de bestiaire').localisations;
 }
 
@@ -362,7 +362,7 @@ const socleDuCorps = (corps: {
   size: corps.size,
   bodyShape: formeDuCorps(corps.traits, corps.species, cat),
   ...parsePsychTraits(corps.traits, cat), // Peur/Terreur/Immunité (Nuée, Fabriqué compris) + traits ciblés depuis les traits (LDB 21+85)
-  ...(isSwarm(corps.traits, cat) ? { swarm: true } : {}), // LDB 85 l.253
+  ...(isSwarm(corps, cat) ? { swarm: true } : {}), // LDB 85 l.253
   ...(corps.sorts?.length ? { spells: corps.sorts } : {}),
   traits: corps.traits, // facultatifs inclus → attaques gratuites de créature en combat
   skills: corps.skills,
@@ -417,8 +417,8 @@ export function creatureToCombatant(creature: CreatureData, id: string, des: Sou
   const liveTraits = traits.filter((t) => ajoutes.has(t));
   const livre = auteur.blessuresImposees ?? (typeof creature.char.B === 'number' && !auteur.profilChange ? creature.char.B : undefined);
   const skills = parDessus(skillsFromBook(livreDesigne.skills, auteur.avantTirage, `spec:${id}`, des, cat), auteur.competences, memeEntree);
-  const swarm = isSwarm(traits, cat);
-  if (swarm && !isSwarm(creature.traits, cat)) chars = applySwarmBuild(chars, traits, cat);
+  const swarm = isSwarm({ traits }, cat);
+  if (swarm && !isSwarm(creature, cat)) chars = applySwarmBuild(chars, traits, cat);
   chars = existantes(ote(chars, dejaComptes));
   const movement = (typeof creature.char.M === 'number' ? creature.char.M - apports.mouvement : 4) + (avecGabarits?.mouvement ?? 0); // facultatifs → liveTraits (effectiveMovement) ; TT 10 l.179, l.193, l.205
   const sansBlessures: Omit<Combatant, 'wounds'> = {
@@ -450,7 +450,7 @@ export function creatureToCombatant(creature: CreatureData, id: string, des: Sou
 export function statblockDeLaCreature(c: CreatureData, id: string, des: SourceDeDes, cat: Catalogue = catalogueDuProcessus()): CustomStatblock {
   const { skills, talents } = imprimesDesignes(c, id, undefined, des, cat);
   const retire = modsDuProfilImprime(c.traits, talents, cat);
-  const nuee = isSwarm(c.traits, cat);
+  const nuee = isSwarm(c, cat);
   const groupes = groupsFor({ creature: c }, cat);
   const char: CustomStatblock['char'] = {};
   const imprimee = (k: CharKey) => typeof c.char[k] === 'number';
@@ -505,7 +505,7 @@ export function statblockToCombatant(sb: CustomStatblock, id: string, des: Sourc
   const porteur = { id, indice: indiceSurLeProfil((k) => charsEff[k], cat) }; // MCLB 39 l.18
   const individu = traitsDeLIndividu(poses, porteur, des, { gagnes }, cat);
   const traits = traitsGardes(individu, sousLesGabarits.gardes.length, auteur);
-  const swarm = isSwarm(traits, cat);
+  const swarm = isSwarm({ traits }, cat);
   chars = existantes(swarm ? applySwarmBuild(chars, traits, cat) : chars);
   const movement = (typeof sb.char.M === 'number' ? (sb.char.M as number) : 4) + (avecGabarits?.mouvement ?? 0); // traits → liveTraits (effectiveMovement) ; TT 10 l.179, l.193, l.205
   const sansBlessures: Omit<Combatant, 'wounds'> = {
@@ -519,7 +519,7 @@ export function statblockToCombatant(sb: CustomStatblock, id: string, des: Sourc
   };
   // `char.B` d'une Nuée : celui d'une créature type, LDB 85 l.253 ; facultatifs, Talents et Augmentations d'auteur hors
   // de l'écart : LDB 77 l.89-93.
-  const horsNuee = traitsDeLIndividu(sb.traits ?? [], porteur, des, {}, cat).filter((t) => !isSwarm([t], cat));
+  const horsNuee = traitsDeLIndividu(sb.traits ?? [], porteur, des, {}, cat).filter((t) => !isSwarm({ traits: [t] }, cat));
   const imprime: Omit<Combatant, 'wounds'> = {
     ...sansBlessures, traits: horsNuee, liveTraits: horsNuee, characteristics: ote(chars, augmentations),
     talents: talentsFromBook(sb.talents, cat), size: auteur.optSize ?? tailleDuProfil({ size: sb.size, traits: sb.traits, talents: sb.talents }, cat),
@@ -628,7 +628,7 @@ function equiperDeLInventaire(
   const armeDEquipe = duProfil.find((o) => o.bouclierDEquipe && objetDeSlot(c, o.uid, cat));
   if (armeDEquipe) {
     ensureDefaultLoadout(c, cat);
-    // ZI 44 l.55.
+    // ZI 44 l.53.
     const panoplie = c.loadouts?.find((set) => set.main === armeDEquipe.uid);
     if (panoplie) loadoutSetActive(c, panoplie.id);
   }

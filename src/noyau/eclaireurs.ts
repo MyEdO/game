@@ -6,7 +6,8 @@
 import { catalogueDu } from '../engine/catalogueDu';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { idDuMetier } from '../data/schemas/catalogue/libelles';
-import type { ButDeCampagne, FaitDuTour } from '../engine/journal';
+import type { FaitDuTour } from '../engine/journal';
+import type { ButDeCampagne } from '../engine/butsDeCampagne';
 import type { RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { nomDe } from '../engine/nom';
 import { testDeRegle } from '../engine/reglesChiffrees';

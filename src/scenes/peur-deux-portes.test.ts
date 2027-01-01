@@ -4,7 +4,7 @@ import { fearSourceFor, agressifEnvers, sourceCombattant } from '../engine/psych
 import { collectRoundStartPsych, collectRoundEndPsych } from '../noyau/combat/psychologie';
 import { testScene } from './scene.testkit';
 import type { Combatant } from '../engine/types';
-import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { sommeDesModificateursDR } from '../engine/types';
 import { psychDRAdjust } from '../engine/psych/drDuCoup';
@@ -12,12 +12,12 @@ import { psychDRAdjust } from '../engine/psych/drDuCoup';
 const CHARS = { 'capacite-de-combat': 45, 'capacite-de-tir': 35, force: 40, endurance: 40, initiative: 30, agilite: 35, dexterite: 30, intelligence: 30, 'force-mentale': 40, sociabilite: 30 } as const;
 
 const mk = (id: string, camp: Combatant['camp'], over: Partial<Combatant> = {}): Combatant =>
-  (blessuresSurLeProfil({
+  combattantDeTest({
     id, label: id, camp, advantage: elanFixe(0), conditions: [], talents: [], activeEffects: [], skills: [],
     traits: [], psychTraits: [], psychState: [], groups: [], weapons: [], engagedWith: [],
     characteristics: { ...CHARS }, wounds: blessuresDeBase(10), size: 'moyenne',
     movement: 4, ...over,
-  })) as unknown as Combatant;
+  });
 
 /** `get` minimal des collectes de Round : elles ne lisent que la bataille, la scène et le catalogue. */
 const getOf = (combatants: Combatant[], round = 1) =>

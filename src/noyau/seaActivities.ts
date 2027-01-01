@@ -2,6 +2,7 @@
 import { nombreDInscrits } from './registresDuBord';
 import { activityById, activitiesFor, specsAuTest } from '../engine/activities';
 import { travelActivitySpec, travelActivitySpecs, type ActivityDef } from '../engine/equipageDEtape';
+import { testDeclare, travailDeMer } from '../engine/resolutionDActivite';
 import { activiteDeLEtape, appliquerIssueActivite, applyOpsDeLActivite, voiesDeLActivite } from './activityIssue';
 import { issueDeTest } from '../engine/issueDeTest';
 import { pushStep } from './cascade';
@@ -107,16 +108,17 @@ export function plafondDePlanque(s: CarrierStateSlice & Pick<Jeu, 'pendingSeaAct
 /** Raison de BLOCAGE d'une Activité en mer pour un héros (affordance expliquée, jamais muette). PUR. */
 export function seaActivityBlocked(s: CarrierStateSlice & Partial<CatalogueDeLaPartie>, def: ActivityDef): RaisonDuRefus | null {
   const cat = catalogueDu(s);
-  if (def.resolver === 'shipMaintenance' && !entreeDe('vehicles', s.vessel?.vehicleId, cat)?.ship) return { motif: 'entretienSansNavire' };
-  if (def.resolver === 'crewTraining' && !(s.vessel && nombreDInscrits(s.vessel))) return { motif: 'aucunMarinAEntrainer' }; // MDG 80 l.33
-  if (def.resolver === 'opportunityTrade' && encLibreNominale(s, cat) <= 0) return { motif: 'navireSansEncLibre' };
+  if (travailDeMer(def)?.type === 'entretenirLeNavire' && !entreeDe('vehicles', s.vessel?.vehicleId, cat)?.ship) return { motif: 'entretienSansNavire' };
+  if (travailDeMer(def)?.type === 'entrainerLEquipage' && !(s.vessel && nombreDInscrits(s.vessel))) return { motif: 'aucunMarinAEntrainer' }; // MDG 80 l.33
+  if (travailDeMer(def)?.type === 'commerceDOpportunite' && encLibreNominale(s, cat) <= 0) return { motif: 'navireSansEncLibre' };
   return null;
 }
 
 /** Test d'une Activité en mer à compétence FIXE (MDG 80 l.11-27) ; le chemin générique dérive la
  *  sienne du héros (`travelActivitySpec`). Spec par ID (#1341). */
 function seaActivityTest(def: ActivityDef): { skill: RefDesignee; difficulty: Difficulty } | undefined {
-  const test = def.resolver === 'seaChart' || def.resolver === 'opportunityTrade' ? def.test : undefined;
+  const travail = travailDeMer(def)?.type;
+  const test = travail === 'cartographierLaMer' || travail === 'commerceDOpportunite' ? testDeclare(def) : undefined;
   return test?.skill && { skill: test.skill, difficulty: test.difficulty ?? DIFFICULTE_PAR_DEFAUT };
 }
 
@@ -125,8 +127,8 @@ function seaActivityTest(def: ActivityDef): { skill: RefDesignee; difficulty: Di
  *  LDB 09 l.30 ; MDG 80 l.33 ; #2588. PUR. */
 export function seaActivityRefus(s: CarrierStateSlice & Partial<CatalogueDeLaPartie>, hero: Combatant, def: ActivityDef): RaisonDuRefus | undefined {
   const cat = catalogueDu(s);
-  if (def.resolver === 'shipMaintenance') return undefined;
-  if (def.resolver === 'crewTraining') return refusDeLaFormation(s, hero, def);
+  if (travailDeMer(def)?.type === 'entretenirLeNavire') return undefined;
+  if (travailDeMer(def)?.type === 'entrainerLEquipage') return refusDeLaFormation(s, hero, def);
   const skill = seaActivityTest(def)?.skill;
   if (!skill) return travelActivitySpec(hero, def, {}, cat)!.refus;
   return peutTenter(hero, { skill }, cat) ? undefined : refusNePeutTenter(hero, { skill });
@@ -162,7 +164,7 @@ function buildSeaChartStep(hero: Combatant, def: ActivityDef, pick: SeaActivityP
 /** Étape MONO chemin GÉNÉRIQUE data-driven (`merActiviteGenerique`) : le Test sur l'une des compétences TENTABLES de
  *  l'acteur, au choix (`voiesDeLActivite`).
  *  `undefined` = Activité SANS Test (Récupérer…), appliquée d'office ici : aucune étape à jouer. La spec
- *  est toujours rendue : le schéma d'édition refuse `freeSkill` à une Activité de contexte 'mer'
+ *  est toujours rendue : le schéma d'édition refuse la compétence libre à une Activité de contexte 'mer'
  *  (`superRefine` de `data/schemas/defs/regles/activities.ts`).
  *
  *  EXPORTÉE pour être mesurée SEULE : aucune entrée de contexte 'mer' d'`activities.json` n'emprunte
@@ -191,11 +193,11 @@ function buildSeaActivitiesCascade(get: Get, set: Set, picks: Record<string, Sea
   const steps: BuiltCascadeStep[] = [];
   const file: string[] = [];
   for (const { hero, pick, def } of eligibleSeaActivityPicks(get, picks)) {
-    if (def.resolver === 'opportunityTrade' || def.resolver === 'shipMaintenance' || def.resolver === 'crewTraining') {
+    if (travailDeMer(def)?.type === 'commerceDOpportunite' || travailDeMer(def)?.type === 'entretenirLeNavire' || travailDeMer(def)?.type === 'entrainerLEquipage') {
       file.push(hero.id);
       continue;
     }
-    const step = def.resolver === 'seaChart' ? buildSeaChartStep(hero, def, pick, get().catalogue) : buildSeaGenericStep(get, set, hero, def);
+    const step = travailDeMer(def)?.type === 'cartographierLaMer' ? buildSeaChartStep(hero, def, pick, get().catalogue) : buildSeaGenericStep(get, set, hero, def);
     pousseSi(steps, step);
   }
   return { steps, file };
@@ -241,9 +243,9 @@ export function continueSeaActivitiesAfterCascade(get: Get, set: Set): void {
     const pick = pending.picks[pid];
     const def = pick ? activityById(pick.activityId, get().catalogue) : undefined;
     if (hero && pick && def) {
-      if (def.resolver === 'opportunityTrade') { openNextOpportunityTrade(get, set, hero, pick, def); return; }
-      if (def.resolver === 'shipMaintenance') { ouvrirChoixEntretien(get, set, hero, def); return; }
-      if (def.resolver === 'crewTraining') {
+      if (travailDeMer(def)?.type === 'commerceDOpportunite') { openNextOpportunityTrade(get, set, hero, pick, def); return; }
+      if (travailDeMer(def)?.type === 'entretenirLeNavire') { ouvrirChoixEntretien(get, set, hero, def); return; }
+      if (travailDeMer(def)?.type === 'entrainerLEquipage') {
         if (ouvrirLaFormation(get, set, hero, def)) continueSeaActivitiesAfterCascade(get, set);
         return;
       }
@@ -262,7 +264,7 @@ export function continueSeaActivitiesAfterCascade(get: Get, set: Set): void {
 
 export function seaActivitiesCatalog(escale: string | undefined, cat: Catalogue): ActivityDef[] {
   const catalogue = activitiesFor('mer', cat);
-  return escale === undefined ? catalogue : catalogue.filter((def) => def.resolver === 'shipMaintenance');
+  return escale === undefined ? catalogue : catalogue.filter((def) => travailDeMer(def)?.type === 'entretenirLeNavire');
 }
 
 export function creerActionsDesActivitesEnMer(get: Get, set: Set) {
@@ -377,12 +379,12 @@ interface SuiteDEntretien {
 
 function suiteDEntretien(step: CascadeStep): SuiteDEntretien | undefined {
   const meta = step.meta;
-  if (typeof meta?.activityId !== 'string') return undefined;
+  if (meta?.activityId === undefined) return undefined;
   return {
     activityId: meta.activityId,
     usureTentee: meta.usureTentee === true,
     blessuresTraitees: meta.blessuresTraitees === true,
-    critiquesTentes: Array.isArray(meta.critiquesTentes) ? meta.critiquesTentes.map(String) : [],
+    critiquesTentes: meta.critiquesTentes ?? [],
   };
 }
 
@@ -470,7 +472,7 @@ function testDEntretien(
   const modificateurDR = sommeDesModificateursDR(etat.mod.modsDR);
   if (!specs.length) return undefined;
   const label = kind === 'merEntretienUsure'
-    ? t('sact.entretienUsure') : t('sact.entretienCritique', { critique: nomDuCritique(get, String(meta?.cibleCritique)) });
+    ? t('sact.entretienUsure') : t('sact.entretienCritique', { critique: nomDuCritique(get, garanti(meta?.cibleCritique, hero.id, 'Critique visé')) });
   return monoStep({
     id: idDansLaSequence(get, kind, 'seaActivities'), kind, icon: ICONE_ENTRETIEN, contexte: 'reparation', label: composeRollLabel(hero, label, {}, get().catalogue),
     groupe: groupeDUnSeul(hero), test: voiesDeLActivite(specs, kind === 'merEntretienCritique' ? 'difficile' : undefined), difficulty: DIFFICULTE_PAR_DEFAUT,
@@ -482,7 +484,7 @@ function testDEntretien(
 function critiqueVise(step: CascadeStep, etat: Pick<EtatDEntretien, 'vessel'>, index: number): string | undefined {
   const snapshot = step.meta?.critiques;
   const critiques = etat.vessel.criticals ?? [];
-  return Array.isArray(snapshot) && snapshot.length === critiques.length && critiques.every((cle, i) => cle === snapshot[i])
+  return snapshot && snapshot.length === critiques.length && critiques.every((cle, i) => cle === snapshot[i])
     ? critiques[index] : undefined;
 }
 
@@ -556,7 +558,7 @@ function soinDesBlessures(get: Get, set: Set, etat: EtatDEntretien, n: number, f
 interface DevisDuCritique { index: number; cle: string; pieces: number; bois: number }
 
 function devisDuCritique(step: CascadeStep, etat: EtatDEntretien, pieces: number): DevisDuCritique | RaisonDuRefus {
-  const index = Number(step.meta?.indexCritique);
+  const index = garanti(step.meta?.indexCritique, step.id, 'rang du Critique');
   const cle = critiqueVise(step, etat, index);
   const { min, max } = ventilationDuCritique(etat);
   if (cle === undefined) return { motif: 'entretienTravauxCaducs' };
@@ -587,7 +589,7 @@ function appliquerEntretien(get: Get, set: Set, step: CascadeStep, hero: Combata
   const suite = suiteDEntretien(step);
   const def = suite && activityById(suite.activityId, get().catalogue);
   if (!hero || hero.dead || hero.outOfRencontre || !suite) return;
-  if (def?.resolver !== 'shipMaintenance') return { applique: [entreeDeRefus({ motif: 'entretienIndisponible' })] };
+  if (!def || travailDeMer(def)?.type !== 'entretenirLeNavire') return { applique: [entreeDeRefus({ motif: 'entretienIndisponible' })] };
   if (step.kind === 'merEntretienChoix') return preparerTravaux(get, set, step, hero, def, suite);
   const etat = etatDEntretien(get);
   if ('motif' in etat) return { applique: [entreeDeRefus(etat)] };
@@ -617,7 +619,7 @@ function appliquerEntretien(get: Get, set: Set, step: CascadeStep, hero: Combata
   if (step.kind === 'merEntretienUsure') {
     return repriseDEntretien(get, set, hero, def, suite, soinDUsure(get, set, etat, faits, source), faits);
   }
-  const devis = devisDuCritique(step, etat, Number(step.meta?.piecesCritique));
+  const devis = devisDuCritique(step, etat, garanti(step.meta?.piecesCritique, step.id, 'pièces du Critique'));
   const refus = 'motif' in devis ? devis : soinDuCritique(get, set, etat, devis, suite, hero, faits, source);
   return repriseDEntretien(get, set, hero, def, suite, refus, faits);
 }
@@ -641,10 +643,10 @@ export const TABLES = {
     /** MDG 80 l.25-29 */
     'merActiviteCarte': entrepris((get, set, step, hero) => {
       if (!step.result || !hero) return;
-      const stashGold = typeof step.meta?.stashGold === 'number' ? step.meta.stashGold : 0;
+      const stashGold = step.meta?.stashGold ?? 0;
       const applique: Applique = [];
       if (step.result.success) {
-        const def = garanti(typeof step.meta?.activityId === 'string' ? activityById(step.meta.activityId, get().catalogue) : undefined, String(step.meta?.activityId), 'Activité de cartographie en mer');
+        const def = garanti(activityById(garanti(step.meta?.activityId, step.id, 'Activité'), get().catalogue), step.meta?.activityId, 'Activité de cartographie en mer');
         const valeur = Math.max(0, step.result.sl);
         const avant = new Set(hero.items?.map((i) => i.uid));
         applique.push(...applyOpsDeLActivite(get, set, hero, def, [{ op: 'giveTrapping', objet: { id: 'carte-marine' }, montant: { brass: valeur * PA_PER_CO } }], issueDeTest(step.result, { requis: 0 }, get().catalogue)));

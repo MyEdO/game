@@ -211,23 +211,23 @@ export function profilDeLaBete(p: Possession & { nature: 'bete' }, catalogue: Ca
 }
 
 /** La bête `p` partage-t-elle avec son propriétaire toute Exposition à la Corruption (Trait `corruptionPartagee`) ?
- *  ADE3 70 l.47 */
+ *  ADE3 70 l.45 */
 export const partageLaCorruption = (p: Possession & { nature: 'bete' }, cat: Catalogue): boolean =>
-  !p.destroyed && traitCapability(profilDeLaBete(p, cat).traits, 'corruptionPartagee', cat);
+  !p.destroyed && traitCapability(profilDeLaBete(p, cat), 'corruptionPartagee', cat);
 
 /** La possession `p` n'est-elle que de son propriétaire (Trait `lienAuMaitre`) : elle ne se cède pas, part avec lui et reçoit
- *  comme elle sert les auras au `maitre` ? ADE3 70 l.27, l.49 ; VDM 83 l.15 */
+ *  comme elle sert les auras au `maitre` ? ADE3 70 l.25, l.47 ; VDM 83 l.15 */
 export const estLieeAuMaitre = (p: Possession, cat: Catalogue): p is Possession & { nature: 'bete' } =>
-  p.nature === 'bete' && traitCapability(profilDeLaBete(p, cat).traits, 'lienAuMaitre', cat);
+  p.nature === 'bete' && traitCapability(profilDeLaBete(p, cat), 'lienAuMaitre', cat);
 
 /** La vie de la possession `p` est-elle liée à celle de son propriétaire (Trait `lienDeVie`) : la mort de l'un éprouve l'autre,
- *  et la bête survit à son maître ? ADE3 70 l.49 */
+ *  et la bête survit à son maître ? ADE3 70 l.47 */
 export const partageLaVie = (p: Possession, cat: Catalogue): p is Possession & { nature: 'bete' } =>
-  p.nature === 'bete' && traitCapability(profilDeLaBete(p, cat).traits, 'lienDeVie', cat);
+  p.nature === 'bete' && traitCapability(profilDeLaBete(p, cat), 'lienDeVie', cat);
 
-/** La bête `p` sans les Traits appris qui la lient à la vie de son propriétaire (`lienDeVie`). ADE3 70 l.49 */
+/** La bête `p` sans les Traits appris qui la lient à la vie de son propriétaire (`lienDeVie`). ADE3 70 l.47 */
 export const sansLeLienDeVie = (p: Possession & { nature: 'bete' }, cat: Catalogue): Possession =>
-  ({ ...p, learnedTraits: p.learnedTraits?.filter((id) => !traitCapability([{ id }], 'lienDeVie', cat)) });
+  ({ ...p, learnedTraits: p.learnedTraits?.filter((id) => !traitCapability({ traits: [{ id }] }, 'lienDeVie', cat)) });
 
 /** Les champs de l'état de corps que garde une bête ou un serviteur possédé d'une rencontre à l'autre, comme le héros du groupe
  *  (`REPORT_DE_COMBATTANT`) : ses États, ses Blessures critiques et ce qu'elles posent, ses maladies et ses immunités,
@@ -272,7 +272,7 @@ export function objetsSurElle(p: PossessionVivante, cat: Catalogue): readonly It
 const porteUneValeur = (v: unknown): boolean => v !== undefined && v !== 0 && v !== false && !(Array.isArray(v) && v.length === 0);
 
 /** Les Traits psychologiques que `c` a acquis (Phobie, Trauma) : ceux de sa fiche hors de ce que sa projection repose, ses
- *  mutations, ses Traits (`contributionPsy`) et ses effets actifs. ADE II 31 l.5-7, ADE II 32 l.3-5, ADE II 33 l.3-7 ; LDB 21 l.93 ; ADE3 70 l.49 ; #7465 */
+ *  mutations, ses Traits (`contributionPsy`) et ses effets actifs. ADE II 31 l.5-7, ADE II 32 l.3-5, ADE II 33 l.3-7 ; LDB 21 l.93 ; ADE3 70 l.47 ; #7465 */
 function traitsPsyAcquis(c: Pick<Combatant, 'traits' | 'psychTraits' | 'activeEffects'>, cat: Catalogue): PsychTrait[] {
   const reposes = [...(c.traits ?? []).flatMap((t) => contributionPsy(t, cat)), ...(c.activeEffects ?? []).flatMap((e) => e.grantedPsychTrait ?? [])];
   return reposes.reduce<PsychTrait[]>((reste, pt) => sansLeTraitPsy(reste, pt) ?? reste, (c.psychTraits ?? []).filter((x) => x.src?.kind !== 'mutation'));
@@ -352,7 +352,7 @@ function livingSize(ref: LivingRef, cat: Catalogue): SizeCategory {
 
 /** Poids PROPRE d'une possession (hors items/cargo/embarquées) — véhicule/navire : `enc` du catalogue
  *  (`vehicles.json`, LDB 70/MDG 56) ; bête/serviteur : Enc qu'occupe un ÊTRE selon sa Taille à bord
- *  (`sizeShipboardEnc`, MDG 54 l.27-35) ; engin : celui de son exemplaire (AA 78 l.41-59). */
+ *  (`sizeShipboardEnc`, MDG 54 l.27-35) ; engin : celui de son exemplaire (AA 78 l.39-57). */
 export function ownEnc(p: Possession, cat: Catalogue): number {
   switch (p.nature) {
     case 'vehicule':

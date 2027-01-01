@@ -88,7 +88,7 @@ const SOURCE = { book: 'livre-de-test', page: 1 };
 const IMMUNITE = { id: 'immunite-de-test', type: 'traits', label: 'Immunité de test', desc: 'Texte.', source: SOURCE, specsSource: 'damageTypes', capabilities: { damageImmunityByArg: true } };
 /** Un Type de test rattaché au Domaine du Feu, comme la Magie flamboyante. ZI 35 l.27 */
 const FLAMBOYANCE = { id: 'flamboyance-de-test', type: 'damage-types', label: 'Flamboyance de test', source: SOURCE, domain: { id: 'feu' } };
-const SORT = { type: 'spells', ecole: 'Magie des Arcanes', subType: 'Feu', cn: 6, range: { kind: 'distance', value: { charOf: 'force-mentale' }, unite: 'm' }, target: { kind: 'special', texte: 'Spécial' }, desc: 'Texte.', source: SOURCE, domain: { id: 'feu' }, famille: 'arcane' } as const;
+const SORT = { type: 'spells', cn: 6, range: { kind: 'distance', value: { charOf: 'force-mentale' }, unite: 'm' }, target: { kind: 'special', texte: 'Spécial' }, desc: 'Texte.', source: SOURCE, domain: { id: 'feu' }, famille: 'arcane' } as const;
 /** Projectile magique du Domaine du Feu : Dégâts +4, En flammes. */
 const PROJECTILE_DU_FEU = { ...SORT, id: 'projectile-du-feu-de-test', label: 'Projectile du Feu de test', duration: { kind: 'instant' }, missile: true, damage: 4, effects: { kind: 'sequence', etapes: [{ kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'en-flammes' } }] } }] } } as unknown as Sort;
 /** Mur du Domaine du Feu : sa traversée blesse et enflamme. */
@@ -229,7 +229,7 @@ describe('Immunité (Froid) — le bestiaire et les Sorts livrés (EERC 077 l.17
     const { H } = setup();
     applyCast(banc.getState, banc.setState, PASSE, H, [H], livre(entreeDe('spells', 'force-du-givre', catalogueDuBanc())), lance, false);
     draineCascade(banc.getState);
-    expect(immunityTypes(vivant(H.id).traits, catalogueDuBanc())).toEqual(['froid']);
+    expect(immunityTypes(vivant(H.id), catalogueDuBanc())).toEqual(['froid']);
   });
 
   it('le Souffle (Froid) porte le Type que cette Immunité ignore', () => {
@@ -403,7 +403,7 @@ describe.each(COEURS)('Immunité à une classe de coups, %s (EERC 030 l.17 ; LDB
     expect(lignes.join()).not.toContain('sans effet');
   });
 
-  it('la hache d’armes : rien avec Assommante choisie, des Blessures avec Taille, choisie ou par défaut (AA 48 l.59-67)', () => {
+  it('la hache d’armes : rien avec Assommante choisie, des Blessures avec Taille, choisie ou par défaut (AA 48 l.57-65)', () => {
     const cat = jeu(coeur);
     const hache = arme('hache-d-armes', cat);
     const type = (w: Weapon) => { const r = coup(w, carcasse(cat), cat); return [r.issue.genre === 'touche' ? r.issue.immunite : r.issue.genre, r.woundsLost! > 0]; };
@@ -461,7 +461,7 @@ describe.each(COEURS)('Immunité à une classe de coups, %s (EERC 030 l.17 ; LDB
 
   it('les trois carcasses portent les trois Immunités', () => {
     for (const quoi of ['carcasse-de-vache', 'carcasse-de-mouton', 'carcasse-de-porc'])
-      expect(immunityTypes(carcasse(jeu(coeur), 'c', quoi).traits, jeu(coeur)), quoi).toEqual(expect.arrayContaining(['armes-contondantes', 'empaleuse', 'fleches-carreaux']));
+      expect(immunityTypes(carcasse(jeu(coeur), 'c', quoi), jeu(coeur)), quoi).toEqual(expect.arrayContaining(['armes-contondantes', 'empaleuse', 'fleches-carreaux']));
   });
 });
 
@@ -517,7 +517,7 @@ function doubleALEpee({ cat, H, v }: ReturnType<typeof ouvrirSur>, jet = DOUBLE)
 }
 const ecartees = (entrees: readonly EntreeDuJournal[]) => entrees.filter((e) => e.sorte === 'sansObjet' && 'motif' in e.raison && e.raison.motif === 'critiqueEcartee' && e.raison.cause === 'immunite');
 const auJournal = () => banc.getState().battle!.log.map((l) => l.entree);
-const DARD = { id: 'dard-test', label: 'Dard', ecole: 'sort', subType: null, famille: 'arcane', cn: 0, range: null, target: 1, duration: null, desc: '', source: SOURCE, missile: true, damage: 8 } as never;
+const DARD = { id: 'dard-test', label: 'Dard', famille: 'arcane', cn: 0, range: null, target: 1, duration: null, desc: '', source: SOURCE, missile: true, damage: 8 } as never;
 /** Le Projectile magique `DARD` sur la cible, en Incantation Critique ou non. */
 function dard({ cat, H, v }: ReturnType<typeof ouvrirSur>, critique: boolean) {
   const jet: CastResult = { cast: true, roll: 44, target: 60, sl: drFixe(2), isCritical: critique, isFumble: false };

@@ -138,7 +138,7 @@ describe('Plaies ouvertes', () => {
 
   it.each(['laisserPasserLeTemps', 'avancerLeTemps'] as const)('le remède expire à huit heures après le contrôle de minuit par %s', (verbe) => {
     const h = heros();
-    h.diseases = [{ id: 'blessure-purulente', phase: 'active', symptoms: [{ symptom: 'blesse' }],
+    h.diseases = [{ id: 'purulence-de-test', phase: 'active', symptoms: [{ symptom: 'blesse' }],
       minutesLeft: 5000, durationMinutes: 5000 }];
     suspendSymptom(h, 'blesse', { scale: 'clock', until: 480 + MINUTES_PER_DAY }, 'Remède');
     const { getState: get, setState: set } = ouvrirLeBanc({ catalogue: cat, cadence: 'manuel', desFixes: true });

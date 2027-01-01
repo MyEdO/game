@@ -1,7 +1,7 @@
 /**
  * Le Marchandage d'une cargaison, au port et à la halle : l'opposition du marchand figée à l'ouverture de l'achat ou
  * de la vente, l'étape de Marchandage, l'issue de l'étape jetée, le prix qu'elle fait, et les étapes de choix qui
- * marchandent, achètent, concluent ou refusent la vente, ou proposent la moitié du lot. MSRC 40 l.124, l.142, l.154 ;
+ * marchandent, achètent, concluent ou refusent la vente, ou proposent la moitié du lot. MSRC 40 l.122, l.140, l.152 ;
  * MDG 81 l.29, l.55, l.78 ; LDB 59 l.43.
  */
 import type { IdDeLieu } from '../lib/idDeLieu';
@@ -28,7 +28,7 @@ import type { Jeu } from './etat';
 import { meneurDuMonde, porteurParId } from './monde/combatants';
 import type { TirerAuLot } from './etalLotFlow';
 import type { CascadeStep } from './pendings/cascade';
-import type { CascadeStepMeta } from './pendings/etape';
+import type { CascadeStepMeta } from './pendings/metaDEtape';
 import type { OpposantDeMarchandage } from './pendings/test';
 import type { OpposedFreeze } from './pendings/gels';
 import { recapDe } from './recapLine';
@@ -55,7 +55,7 @@ export const marchandeurDuGroupe = (membres: readonly Combatant[], cat: Catalogu
   return membres.find((h) => h.id === prevu?.id);
 };
 
-/** LDB 22 l.64 ; CRB 046 l.89 ; MSRC 40 l.124, l.144-156 ; MDG 81 l.29, l.76-92 */
+/** LDB 22 l.64 ; CRB 046 l.89 ; MSRC 40 l.122, l.142-154 ; MDG 81 l.29, l.76-92 */
 export function prixDeCargaisonLocale(s: Jeu, placeId: IdDeLieu | undefined, cargoId: string, cat: Catalogue = catalogueDuProcessus()) {
   if (!findCargoById(cargoId, cat)?.aliment) return { facteur: 1, refus: null };
   const position = { region: regionDe(s.worldMap, placeId === undefined ? undefined : { lieu: placeId }), lieu: placeId };
@@ -63,13 +63,13 @@ export function prixDeCargaisonLocale(s: Jeu, placeId: IdDeLieu | undefined, car
 }
 
 /** Les termes du bradage d'un lot : son pourcentage du prix de base (`null` : le lieu n'en brade pas), le facteur du prix
- *  local, et son refus. MSRC 40 l.156 ; MDG 81 l.92 */
+ *  local, et son refus. MSRC 40 l.154 ; MDG 81 l.92 */
 export interface TermesDeBradage { pct: number | null; facteur: number; refus: RaisonDuRefus | null }
 
 /** L'étape de Marchandage du genre `kind` : le marchandeur que les `marchandeurs` désignent, soutenu par les
  *  `soutiens`, eux-mêmes par défaut, face à l'`adversaire` à fiche, s'il en est un, contre l'opposition figée de `meta.opposed` ; `actionLabel` nomme l'achat ou la vente. Ses issues après le dé :
  *  « Conclure », son défaut, ou « Refuser le marché » (`step.chosen`) ; avant le dé, elle s'annule (`annulable`).
- *  MSRC 40 l.124, l.154 ; MDG 81 l.29, l.78 ; LDB 12 l.187-200 ; CRB 028 l.182 */
+ *  MSRC 40 l.122, l.152 ; MDG 81 l.29, l.78 ; LDB 12 l.187-200 ; CRB 028 l.182 */
 export function etapeDeMarchandage(
   s: Jeu, marchandeurs: readonly Combatant[], kind: GenreDEtape, actionLabel: PlayerText, stake: StakeRef, meta: CascadeStepMeta,
   annulable: NonNullable<CascadeStep['annulable']>, cat: Catalogue = catalogueDuProcessus(), soutiens: readonly Combatant[] = marchandeurs, difficulty: Difficulty = DIFFICULTE_PAR_DEFAUT, adversaire?: Combatant,
@@ -114,7 +114,7 @@ export function opposantMaritime(cosmopolite: boolean, label: PlayerText, tirer:
 }
 
 /** L'opposition de l'opposant `nom` d'un Marchandage (le marchand, l'acheteur, le vendeur d'un billet), figée à
- *  l'ouverture de l'étape : son jet `aT`, et `drDuGroupe` ajouté au DR du groupe. MSRC 40 l.124, l.154 ;
+ *  l'ouverture de l'étape : son jet `aT`, et `drDuGroupe` ajouté au DR du groupe. MSRC 40 l.122, l.152 ;
  *  MDG 81 l.78-90 ; LDB 59 l.43 */
 export function oppositionDuMarchand(aT: TestResult, nom: PlayerText, drDuGroupe = 0): OpposedFreeze {
   return {
@@ -141,7 +141,7 @@ export interface IssueDuNegoce {
 export const VAINQUEUR_DU_GROUPE: Readonly<Record<VainqueurOppose, VainqueurOppose>> = { attaquant: 'defenseur', defenseur: 'attaquant', egalite: 'egalite' };
 
 /** L'issue du Marchandage de l'étape jetée `step`, le groupe défendant contre le jet figé de son `meta.opposed` ;
- *  `marchandNegociateur` : le marchand porte le Talent Négociateur ; `termes` : ceux du négoce (`variationDuNegoce`). LDB 12 l.160 ; MSRC 40 l.124, l.154 */
+ *  `marchandNegociateur` : le marchand porte le Talent Négociateur ; `termes` : ceux du négoce (`variationDuNegoce`). LDB 12 l.160 ; MSRC 40 l.122, l.152 */
 export function issueDuNegoce(
   s: Jeu, step: CascadeStep, sens: SensDuPrix, marchandNegociateur: boolean, cat: Catalogue = catalogueDuProcessus(),
   termes?: TermesDuNegoce,
@@ -198,7 +198,7 @@ const optionMarchander = () => ({ key: 'marchander', label: t('cargo.marchander'
 /** L'étape de conclusion d'une vente de cargaison, du genre `kind` : « Conclure » au prix de `decision`, lot présent,
  *  ou « Refuser le marché » ; avec l'`opposition` figée du Marchandage pas encore joué, « Marchander » aussi, son
  *  défaut, et, `charme`, « Charmer, puis marchander » (Salzenmund 71 l.59). Son `meta` porte la `transaction`, l'issue figée (`issueFigee`), que la conclusion rejoue sans rouvrir
- *  l'opposition, et l'`opposition`. Son porteur : le marchandeur, à défaut le meneur. MSRC 40 l.154 ; MDG 81 l.78 */
+ *  l'opposition, et l'`opposition`. Son porteur : le marchandeur, à défaut le meneur. MSRC 40 l.152 ; MDG 81 l.78 */
 export function etapeDeConclusion(
   s: Jeu, kind: GenreDEtape, transaction: CascadeStepMeta, issue: IssueDuNegoce, decision: DecisionDuNegoce<{ prix: Money }>,
   opposition?: CascadeStepMeta, charme = false,
@@ -226,7 +226,7 @@ export function etapeDeConclusion(
 
 /** L'étape de choix d'un ACHAT de cargaison, du genre `kind`, au marchandeur `porteur` : « Marchander », son défaut, ou
  *  « Acheter » au `prix` plein de la `decision`, qu'elle montre ; `dejaMarchande`, « Acheter » à ce prix, son défaut, ou
- *  « Refuser le marché ». Son `meta` porte la `transaction` et l'opposition figée du Marchandage. MSRC 40 l.124 ;
+ *  « Refuser le marché ». Son `meta` porte la `transaction` et l'opposition figée du Marchandage. MSRC 40 l.122 ;
  *  MDG 81 l.29 ; CRB 028 l.182 */
 export function etapeDAchat(kind: GenreDEtape, porteur: Combatant, transaction: CascadeStepMeta, decision: { prix: Money; applique: Applique }, dejaMarchande = false): BuiltCascadeStep {
   const acheter = { key: 'acheter', label: t('cargo.acheterA', { prix: formatMoney(decision.prix) }) };
@@ -244,7 +244,7 @@ export function etapeDAchat(kind: GenreDEtape, porteur: Combatant, transaction: 
 }
 
 /** L'étape de choix du genre `kind` qui suit un acheteur introuvable pour le lot `lotId` : « Proposer la moitié »,
- *  `enc` Enc, son défaut, ou « Renoncer ». Son porteur : le meneur. MSRC 40 l.142 ; MDG 81 l.55 */
+ *  `enc` Enc, son défaut, ou « Renoncer ». Son porteur : le meneur. MSRC 40 l.140 ; MDG 81 l.55 */
 export function etapeDeLaMoitie(s: Jeu, kind: GenreDEtape, lotId: string, enc: number): BuiltCascadeStep {
   const meneur = garanti(meneurDuMonde(s), kind, 'meneur qui propose la moitié du lot');
   return garanti(choiceStep({
@@ -269,11 +269,11 @@ export function ouvrirLeChoixDeNegoce(get: Get, set: Set, etape: BuiltCascadeSte
 }
 
 /** L'issue figée sur l'étape de conclusion `step` par `etapeDeConclusion`. */
-export const issueFigee = (step: CascadeStep): IssueConclue => ({ pct: Number(step.meta?.pct ?? 0), ...(step.meta?.sansMarchandeur === true ? { sansMarchandeur: true } : {}) });
+export const issueFigee = (step: CascadeStep): IssueConclue => ({ pct: step.meta?.pct ?? 0, ...(step.meta?.sansMarchandeur === true ? { sansMarchandeur: true } : {}) });
 
 /** L'application de l'étape de choix de négoce validée `step` : « Marchander » insère l'étape de `marchandage` sur son
  *  `meta`, « Charmer » celle du Test de Charme qui le précède ; l'option `cle` (« Conclure », « Acheter ») applique `appliquer` ; toute autre
- *  option, rien. MSRC 40 l.124, l.154 ; MDG 81 l.29, l.78 */
+ *  option, rien. MSRC 40 l.122, l.152 ; MDG 81 l.29, l.78 */
 export function appliqueDuChoixDeNegoce(
   step: CascadeStep, cle: 'conclure' | 'acheter', appliquer: () => Applique, marchandage: (meta: CascadeStepMeta) => BuiltCascadeStep,
   charme?: (meta: CascadeStepMeta) => BuiltCascadeStep,

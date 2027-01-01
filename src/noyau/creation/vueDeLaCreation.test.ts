@@ -254,8 +254,8 @@ describe('la banque de noms traditionnels des ogres (ADE II 08 l.233-281)', () =
   it.each([
     ['une racine sans terminaison', { firstNameSuffixes: undefined }, 'vont de pair'],
     ['une banque vide', { firstNamePrefixes: undefined, firstNameSuffixes: undefined }, 'former un nom'],
-    ['des composantes avec des noms de famille', { lastNames: ['Des Saules'] }, 'remplacent les listes de noms'],
-    ['des composantes avec des suffixes patronymiques', { lastNameSuffixes: { M: ['sson'], F: ['sdottir'] } }, 'remplacent les listes de noms'],
+    ['une racine et une liste de noms de famille', { lastNames: ['Des Saules'], lastNamePrefixes: ['Grum'], lastNameEndings: ['tar'] }, 'remplacent les listes de prénoms'],
+    ['des composantes avec des suffixes patronymiques', { lastNameSuffixes: { M: ['sson'], F: ['sdottir'] } }, 'remplacent les listes de prénoms'],
     ['une terminaison blanche', { firstNameSuffixes: [' '] }, 'former un seul mot'],
     ['une racine à plusieurs mots', { firstNamePrefixes: ['Grum tar'] }, 'former un seul mot'],
   ] as const)('refuse %s au Codex', (_, champs, erreur) => {

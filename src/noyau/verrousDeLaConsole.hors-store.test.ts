@@ -223,6 +223,7 @@ describe('Préalables et pertinence : l’offre refuse ce que le verbe refuse', 
     try {
       const ctx = contexte(partie);
       expect(actionGate('bordee', ctx), 'témoin : pièces chargées, la Bordée est ouverte').toEqual({ ok: true });
+      expect(actionGate('bordee', { ...ctx, battle: { ...ctx.battle, acted: true } }), 'elle engage ses servants, jamais l’Action de la coque (MDG 72 l.5, l.32-34)').toEqual({ ok: true });
       for (const p of ctx.active.postes!) p.loaded = false;
       expect(actionGate('bordee', ctx)).toEqual({ ok: false, reason: { motif: 'noLoadedPostes' } });
     } finally {

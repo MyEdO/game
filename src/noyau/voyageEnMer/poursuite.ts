@@ -86,7 +86,7 @@ export function affalerConsequence(get: Get, set: Set, step: CascadeStep): { app
 /** Ce que le Test d'équipage de l'étape `step`, manqué, brise à bord (`rompreAuTestManque`). MDG 70 l.74 */
 export function rompreEnMer(get: Get, set: Set, step: CascadeStep): Applique {
   const coque = get().travelPlan?.vehicle;
-  const applique = coque && step.result && !navireIntact(get().vessel?.modificateurs, get().gameTime) && typeof step.meta?.crewTestType === 'string' ? rompreAuTestManque(get, set, coque, step.meta.crewTestType, step.result) : [];
+  const applique = coque && step.result && !navireIntact(get().vessel?.modificateurs, get().gameTime) && step.meta?.crewTestType !== undefined ? rompreAuTestManque(get, set, coque, step.meta.crewTestType, step.result) : [];
   noteSeaLine(get, set, applique);
   return applique;
 }

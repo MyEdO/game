@@ -8,7 +8,8 @@ export interface Finding {
   detail: string;
 }
 
-export function extractComments(src: string): Comment[];
+/** Les commentaires du source, lus par l'analyseur ; `rel` fixe le dialecte par son extension. Un source illisible lève. */
+export function extractComments(src: string, rel?: string): readonly Comment[];
 export function codeSeul(src: string): string;
 export function matchLine(comment: Comment, matchIndex: number): number;
 export function excerptAt(comment: Comment, matchIndex: number): string;

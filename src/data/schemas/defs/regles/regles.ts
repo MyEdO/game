@@ -344,7 +344,7 @@ const doc = document(
     appelDUnChef: appelDUnChefSchema.optional(),
     /** EERC 100 l.63 ; LDB 09 l.91 ; EDO 74 l.9 */
     valeursDuConseil: valeursDuConseilSchema.optional(),
-    /** MSRC 40 l.269 */
+    /** MSRC 40 l.267 */
     valeursDeLEscarmouche: valeursDeLEscarmoucheSchema.optional(),
     /** AA 21 l.261-263 ; ADE II 27 l.42 */
     valeursDuSiege: valeursDuSiegeSchema.optional(),

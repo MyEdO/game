@@ -2,7 +2,7 @@
  * LE RECRUTEMENT (MyEdO/game#5602, MyEdO/game#7781) : à qui manque un poste de son trajet ou un homme de ses rangs, un lieu à auberge ou à tableau
  * d'annonces offre des candidats, ceux qui s'y trouvent cette semaine (`sonderLeLieu`) et ceux qu'une affiche attire
  * (`suivreLesAffiches`), que la compagnie engage à gages (`engagerLeCandidat`). Le joueur et l'IA y passent par les mêmes
- * portes. EDO 09 l.127-141 ; LDB 75 l.5
+ * portes. EDO 09 l.125-139 ; LDB 75 l.5
  */
 import { travelActivitySpec, type ActivityDef, testsDeLActivite } from '../engine/equipageDEtape';
 import { catalogueDu } from '../engine/catalogueDu';
@@ -48,12 +48,12 @@ export interface CandidatALaRoute { id: IdDeCandidat; lieu: IdDeLieu; poste: Pos
 /** Une affiche de recrutement au lieu `lieu` : la compagnie qui cherche, son besoin (`Besoin`), le lieu où elle va (`vers`,
  *  absent : elle cherche pour ses rangs), les gages qu'elle offre, en sous de cuivre par semaine, le jour de sa pose et le
  *  dernier jour où elle a été lue ; `propose`, la compagnie disponible (`Compagnie.disponible`) à qui elle le propose, et
- *  `declinee`, qui a dit non. EDO 09 l.127-141 ; MyEdO/game#7781 */
+ *  `declinee`, qui a dit non. EDO 09 l.125-139 ; MyEdO/game#7781 */
 export interface AfficheDeRecrutement extends Besoin { compagnie: IdDeCompagnie; lieu: IdDeLieu; vers?: IdDeLieu; gages: number; pose: number; lue: number; propose?: IdDeCompagnie; declinee?: true }
 
 /** Une affiche telle qu'on la lit : le métier qu'elle cherche, où elle mène (`null` : dans ses rangs), ce qu'elle paie par
  *  jour, à qui s'adresser et où ; `signes`, le nom des Signes secrets qui la disent (`factions.signes`), `null` au grand
- *  jour ; `proposee` : la compagnie la propose au groupe. EDO 09 l.127-141 ; LDB 09 l.496-514 */
+ *  jour ; `proposee` : la compagnie la propose au groupe. EDO 09 l.125-139 ; LDB 09 l.496-514 */
 export interface AfficheEnVue { metier: string; vers: string | null; parJour: Money; contact: string; lieu: string; signes: string | null; proposee: boolean }
 
 /** Un métier qui tient un poste : une carrière, son niveau, et ses gages de la semaine en sous de cuivre. */
@@ -103,7 +103,7 @@ const nomDuPoste = (poste: PosteARecruter, cat: Catalogue): string =>
   ('activite' in poste ? activiteDuPoste(poste.activite, cat) : garanti(entreeDe('careers', poste.carriere, cat), poste.carriere, 'carrière du poste')).label;
 
 /** Où l'on recrute au lieu `lieu` : le premier lieu de sa ville (`memeVille`), lui-même hors d'une ville, qui a une auberge
- *  ou un tableau d'annonces ; `undefined` : nulle part. EDO 09 l.127 ; DSLF 102 l.9 */
+ *  ou un tableau d'annonces ; `undefined` : nulle part. EDO 09 l.125 ; DSLF 102 l.9 */
 export function lieuDeRecrutement(s: Pick<Jeu, 'worldMap'> & Partial<CatalogueDeLaPartie>, lieu: IdDeLieu): IdDeLieu | undefined {
   const ville = { villeDuLieu: (l: IdDeLieu) => villeDuLieu(s.worldMap, l) };
   return s.worldMap?.places.find(({ id }) => memeVille(ville, id, lieu) && etablissementDuLieu(s, id, (sorte) => sorte.affiche === true || sorte.hebergement === true))?.id;

@@ -399,7 +399,7 @@ Doktor Schnee vient d'entrer dans l'âge mûr et était auparavant titulaire à 
 |---|----|----|----|----|----|----|-----|-----|----|-----|----|
 | 4 | 22 | 24 | 26 | 25 | 38 | 34 | 47  | 49  | 50 | 37  | 11 |
 
-**Compétences :** Conduite d'attelage 52, Escamotage 52, Guérison 59, Langue (strigany) 59, Métier (Chirurgienbarbier) 59, Perception 48, Ragot 47, Résistance 35, Savoir (Anatomie) 59, Savoir (Remèdes) 59, Subornation 42
+**Compétences :** Conduite d'attelage 52, Escamotage 52, Guérison 59, Langue (strigany) 59, Métier (Chirurgien-barbier) 59, Perception 48, Ragot 47, Résistance 35, Savoir (Anatomie) 59, Savoir (Remèdes) 59, Subornation 42
 
 **Talents :** Chirurgie, Destinée (*Défait par ta propre faute*), Lire/Écrire
 

@@ -1,8 +1,9 @@
 import { describe, it, expect } from 'vitest';
 import { clearEngagementOf } from './engagement';
 import type { Combatant } from './types';
+import { combattantDeTest } from './combattantDeTest.testkit';
 
-const mk = (id: string, eng: string[]): Combatant => ({ id, engagedWith: eng } as unknown as Combatant);
+const mk = (id: string, eng: string[]): Combatant => (combattantDeTest({ id, engagedWith: eng }));
 
 describe('clearEngagementOf — ne pas rester Engagé avec une cible neutralisée (LDB 13)', () => {
   it('retire le combattant tombé de TOUS les liens, des deux côtés', () => {

@@ -6,7 +6,7 @@
 
 – Hermann Graumann, Parieur, Conteur et Menteur
 
-Pendant la partie, vous vous retrouverez dans toutes sortes de situations où l'issue de l'action de votre Personnage est incertaine. Sauterez-vous le ravin ou plongerez-vous vers votre mort ? Charmerez-vous le courtisan zélé, ou les gardes serontils appelés pour s'occuper de vous ? La façon dont vous effectuez ces actions est déterminée par un Test – souvent un lancer de dés – et les Compétences et Talents que vous avez choisis pour votre Personnage influenceront vos chances de réussite. En général, les Compétences décrivent les aptitudes de votre Personnage, et les Talents sont les capacités spéciales et astuces que vous avez apprises. Si vous voulez savoir comment ils fonctionnent en pratique, référez-vous au **Chapitre 5 : Règles.**
+Pendant la partie, vous vous retrouverez dans toutes sortes de situations où l'issue de l'action de votre Personnage est incertaine. Sauterez-vous le ravin ou plongerez-vous vers votre mort ? Charmerez-vous le courtisan zélé, ou les gardes seront-ils appelés pour s'occuper de vous ? La façon dont vous effectuez ces actions est déterminée par un Test – souvent un lancer de dés – et les Compétences et Talents que vous avez choisis pour votre Personnage influenceront vos chances de réussite. En général, les Compétences décrivent les aptitudes de votre Personnage, et les Talents sont les capacités spéciales et astuces que vous avez apprises. Si vous voulez savoir comment ils fonctionnent en pratique, référez-vous au **Chapitre 5 : Règles.**
 
 # **COMPÉTENCES**
 
@@ -289,9 +289,9 @@ En combat, vous provoquez la *Peur* (voir page 190) chez toutes les cibles Intim
 **Exemple :** *Face à un groupe de tire-laine, Svetlana la Puissante obtient 4 DR à son Test d'Intimidation. Combiné à son BF de 5, cela signifie qu'elle peut affecter jusqu'à 9 cibles, bien plus que suffisant pour affecter les trois tire-laine qui ont à présent Peur de Svetlana. Comme elle a gagné de 3 DR, elle gagne également +1 Avantage jusqu'à la fin de son prochain tour. Au Round suivant, elle « attaque » les tire-laine en utilisant son Intimidation, dans l'intention de les effrayer jusqu'à ce qu'ils la laissent tranquille. Cependant, elle échoue au Test, et les tire-laine réalisent qu'ils sont plus nombreux qu'elle, et armés…* 
 
 
-### OPTION : CARACTÉRISTIQUES ALTERNATIVES POUR L'INTIMIDATION
+### <span id="page-125-0" data-folio="124"></span>OPTION : CARACTÉRISTIQUES ALTERNATIVES POUR L'INTIMIDATION
 
-<span id="page-125-0" data-folio="124"></span>Bien que la Force soit la statistique par défaut pour les Tests d'Intimidation, le MJ peut juger que certaines situations vous permettent d'utiliser une Caractéristique différente : un Répurgateur acharné peut, par exemple, utiliser la Force Mentale pour dissuader un passant indiscret, ou un universitaire peut utiliser l'Intelligence pour intimider un simple étudiant avec ses impressionnantes connaissances.
+Bien que la Force soit la statistique par défaut pour les Tests d'Intimidation, le MJ peut juger que certaines situations vous permettent d'utiliser une Caractéristique différente : un Répurgateur acharné peut, par exemple, utiliser la Force Mentale pour dissuader un passant indiscret, ou un universitaire peut utiliser l'Intelligence pour intimider un simple étudiant avec ses impressionnantes connaissances.
 
 Si vous possédez l'une de ces Compétences, vous êtes généralement capable de vous faire comprendre dans cette langue, ou de comprendre des concepts simples. Vous serez amené à faire un Test de votre Compétence de Langue quand un concept particulièrement difficile doit être transmis, ou qu'un dialecte ou vocabulaire obscur est utilisé.
 

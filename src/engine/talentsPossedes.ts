@@ -16,7 +16,7 @@ import {
   effetsAgissants,
   parLancement,
   passifsRecus,
-  acquisSuspendus,
+  acquisSuspendus, traitsAgissants,
 } from './suspension';
 import { groupMatch } from './groups';
 import { isShieldItem } from './items/arme';
@@ -124,11 +124,11 @@ const octroisDesTraits = octroisDuDataset('traits');
 /** VDM 83 l.112 */
 const octroisDesTalents = octroisDuDataset('talents');
 
-/** Talents possédés par l'op passive STRUCTURELLE `grantTalent` (≠ `grantCareerTalent`) d'un Trait porté, lu DIRECT sur
- *  `c.traits`, ou d'un objet porté ou tenu, par sa fiche ou ses Qualités (`talentsDesObjetsPortes`). MDG 34 l.56 ; ADE II 21 l.226 ; DPG 34 l.45 */
-export function talentsOctroyes(c: Pick<PorteurDeTalents, 'traits' | 'items' | 'weapons' | 'loadouts'>, cat: Catalogue = catalogueDuProcessus(), desObjets = talentsDesObjetsPortes(c, cat)): Octroi[] {
+/** Talents possédés par l'op passive STRUCTURELLE `grantTalent` (≠ `grantCareerTalent`) d'un Trait porté, lu
+ *  DIRECT (`traitsAgissants`), ou d'un objet porté ou tenu, par sa fiche ou ses Qualités (`talentsDesObjetsPortes`). MDG 34 l.56 ; ADE II 21 l.226 ; DPG 34 l.45 */
+export function talentsOctroyes(c: Pick<PorteurDeTalents, 'traits' | 'activeEffects' | 'items' | 'weapons' | 'loadouts'>, cat: Catalogue = catalogueDuProcessus(), desObjets = talentsDesObjetsPortes(c, cat)): Octroi[] {
   const desTraits = octroisDesTraits(cat);
-  return [...(c.traits ?? []).flatMap((tr) => desTraits.get(tr.id) ?? []), ...desObjets.flatMap((p) => octroisDesOps(p.ops))];
+  return [...traitsAgissants(c).flatMap((tr) => desTraits.get(tr.id) ?? []), ...desObjets.flatMap((p) => octroisDesOps(p.ops))];
 }
 
 /** Talents octroyés par un effet ACTIF porté (`ActiveEffect.grantedTalent`, op `grantTalent` à durée —
@@ -315,12 +315,13 @@ function traitsConferes(c: Combatant, cat: Catalogue = catalogueDuProcessus()): 
   });
 }
 
-/** Traits de créature que `c` porte : les siens, dont ceux de ses objets (`synchroniserLesTraitsDesObjets`), puis ceux que
+/** Traits de créature qui agissent chez `c` (`traitsAgissants`) : les siens, dont ceux de ses objets (`synchroniserLesTraitsDesObjets`), puis ceux que
  *  confèrent ses Talents (`traitsConferes`), dérivés à la lecture ; un Trait dérivé que `c` porte déjà n'est pas répété.
  *  LDB 10 l.504, l.546 */
 export function traitsPortes(c: Combatant, cat: Catalogue = catalogueDuProcessus()): TraitInstance[] {
-  return traitsConferes(c, cat).reduce<TraitInstance[]>((portes, t) => (
+  const traits = traitsConferes(c, cat).reduce<TraitInstance[]>((portes, t) => (
     portes.some((p) => p.id === t.id && memeSpecialisation(p.arg, t.arg) && p.value === t.value) ? portes : [...portes, t]), [...(c.traits ?? [])]);
+  return [...traitsAgissants({ traits, activeEffects: c.activeEffects, passifsProjetes: c.passifsProjetes })];
 }
 
 /** Modificateurs PASSIFS continus des talents POSSÉDÉS (`TalentData.passive` : Coup puissant, Dur à cuire… ; `passiveParSpec` de sa spécialisation)

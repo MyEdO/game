@@ -26,7 +26,7 @@ describe('Sorts d’Arcane : ce qui les ouvre se déclare', () => {
 
   it('un Sort commun à Domaine est refusé au schéma', () => {
     const sort = {
-      id: 'sort-commun-de-test', type: 'spells', label: 'Sort commun de test', ecole: 'Magie des Arcanes', subType: null,
+      id: 'sort-commun-de-test', type: 'spells', label: 'Sort commun de test', 
       famille: 'arcane', commun: true, cn: 1, range: null, target: null, duration: null, desc: 'Sort de test.',
       source: { book: 'guide-frenchy', page: 1 },
     };

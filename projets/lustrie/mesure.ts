@@ -250,7 +250,7 @@ export function mesurerLaTranche(graine: number, mois: number): ReleveDeLaTranch
   try {
     const debut = o.partie.etat();
     if (!debut.worldMap?.regions?.map((r) => r.id).includes(SKEGGI)) throw new Error(`la carte n’a pas de région ${SKEGGI}`);
-    let moisCourant = toDate(debut.gameTime, debut.catalogue).mois?.index;
+    let moisCourant = toDate(debut.gameTime, debut.catalogue).mois?.id;
     const compagniesActives: number[] = [];
     const orTotal = [orDeLaPartie(debut)];
     let pnjASkeggi = 0;
@@ -271,7 +271,7 @@ export function mesurerLaTranche(graine: number, mois: number): ReleveDeLaTranch
       for (const [cle, objectifs] of contratsAffiches(s)) affiches.set(cle, objectifs);
       const aSkeggi = s.compagnies.filter((c) => c.id !== s.compagnieDuGroupe && dansLaRegion(s.worldMap, SKEGGI, regionDe(s.worldMap, c.position ?? undefined)));
       pnjASkeggi = Math.max(pnjASkeggi, aSkeggi.reduce((n, c) => n + effectifDeLaCompagnie(s, c.id).filter((h) => !h.dead).length, 0));
-      const m = toDate(s.gameTime, s.catalogue).mois?.index;
+      const m = toDate(s.gameTime, s.catalogue).mois?.id;
       if (m === undefined) continue;
       if (moisCourant !== undefined && m !== moisCourant) {
         compagniesActives.push(s.compagnies.filter((c) => c.pilotage).length);

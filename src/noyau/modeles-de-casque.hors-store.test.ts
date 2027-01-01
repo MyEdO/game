@@ -25,7 +25,7 @@ import { dataLabel } from '../data/schemas/dataLabel';
 import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { toucheAuJetPose } from '../engine/toucheResolue';
 import { woundsAtCritLocation } from '../engine/combat';
-import { type AttackResult } from '../engine/modeDeCombat';
+import { type AttackResult, naitreLaTouche } from '../engine/modeDeCombat';
 import { bonus, poserLesBlessures } from '../engine/characteristics';
 import { evaluateMissile } from '../engine/testDeMagie';
 import { type CastResult } from '../engine/magic';
@@ -153,7 +153,7 @@ describe('le bassinet contre un tir de face (ADE3 27 l.15)', () => {
 
   it('relue à la Localisation du Critique, la flèche garde sa face', () => {
     const f = bataille([porte('bassinet')]);
-    const res = { hit: true, attackerRoll: 12, netSL: 0, damage: 12, critical: true } as AttackResult;
+    const res = naitreLaTouche({ attackerRoll: 12, netSL: 0, damage: 12, woundsLost: 0, critical: true, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST }, 'gardee');
     const blessures = (r: AttackResult) => woundsAtCritLocation(r, ARC, undefined, f.lu(), 'tete', ADE3);
     expect(blessures(res) - blessures({ ...res, tirDeFace: true })).toBe(1);
   });
@@ -238,10 +238,10 @@ describe('le dé de l’armet (ADE3 27 l.21-28)', () => {
     poserLInventaire(f.e, [porte('armet')]);
     recomputeLoadout(f.e, ADE3);
     poserLesBlessures(f.e, blessuresDeBase(10));
-    const res = {
-      hit: true, attackerRoll: 22, netSL: 1, location: 'tete', critLocation: 'tete', damage: 4, woundsLost: 1, critical: true, advantageTo: 'attaquant', defenderDefeated: false,
+    const res = naitreLaTouche({
+      attackerRoll: 22, netSL: 1, location: 'tete', damage: 4, woundsLost: 1, critical: true, advantageTo: 'attaquant', defenderDefeated: false,
       issue: TOUCHE_DE_TEST,
-    } as unknown as AttackResult;
+    }, 'tete');
     applyAttackResult(f.banc.getState, f.banc.setState, f.lu(), f.e, EPEE, res, { suite: { passe: PASSE } });
     expect(f.drainer(8).map((x) => x.kind)).toContain('usureDArmure');
     const e = f.s().battle!.combatants.find((c) => c.id === 'e')!;
@@ -256,10 +256,10 @@ describe('le dé de l’armet (ADE3 27 l.21-28)', () => {
     poserLInventaire(c, [casque]);
     recomputeLoadout(c, ADE3);
     poserLesBlessures(c, blessuresDeBase(pb));
-    const res = {
-      hit: true, attackerRoll: 22, netSL: 1, location: 'tete', critLocation: 'tete', damage: degats, woundsLost: degats - bonus(c.characteristics.endurance) - pa, critical: true,
+    const res = naitreLaTouche({
+      attackerRoll: 22, netSL: 1, location: 'tete', damage: degats, woundsLost: degats - bonus(c.characteristics.endurance) - pa, critical: true,
       advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST,
-    } as unknown as AttackResult;
+    }, 'tete');
     const auteur = de_(cible === 'h' ? 'e' : 'h');
     const spell = garanti(entreeDe('spells', 'carreau', ADE3), 'carreau', 'sort');
     const jet: CastResult = { cast: true, roll: 40, target: 90, sl: drFixe(4), isCritical: true, isFumble: false };
@@ -303,10 +303,10 @@ describe('le dé de l’armet (ADE3 27 l.21-28)', () => {
     const heros = (casque: ItemInstance, pb: number, catalogue = ADE3) => {
       const f = bataille([casque], { catalogue });
       Object.assign(f.lu(), { fate: 1, wounds: blessuresDeBase(pb) });
-      const frapper = (arme: Weapon, critical: boolean, coup: ApplicationDuCoup = { suite: { passe: PASSE } }) => applyAttackResult(f.banc.getState, f.banc.setState, f.e, f.lu(), arme, {
-        hit: true, attackerRoll: critical ? 22 : 41, netSL: 1, location: 'tete', ...(critical ? { critLocation: 'tete' } : {}), damage: 12,
+      const frapper = (arme: Weapon, critical: boolean, coup: ApplicationDuCoup = { suite: { passe: PASSE } }) => applyAttackResult(f.banc.getState, f.banc.setState, f.e, f.lu(), arme, naitreLaTouche({
+        attackerRoll: critical ? 22 : 41, netSL: 1, location: 'tete', damage: 12,
         woundsLost: 12 - bonus(f.lu().characteristics.endurance) - f.lu().armour.tete, critical, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST,
-      } as unknown as AttackResult, coup);
+      }, critical ? 'tete' : 'gardee'), coup);
       const des = () => (f.s().pendingCascade?.participants ?? []).filter((x) => x.kind === 'usureDArmure' && !x.committed);
       const etat = () => ({ pb: f.lu().wounds.current, usure: f.casque()!.usure, critiques: f.lu().criticalWounds ?? 0, etats: f.lu().conditions, destin: f.lu().fate, suspendus: f.s().critiquesSuspendus });
       /** Joue les étapes, chaque Blessure critique létale, « Dévier » d'abord s'il s'offre, jusqu'au Destin, qui évite. */
@@ -362,10 +362,10 @@ describe('le dé de l’armet (ADE3 27 l.21-28)', () => {
   it('un coup à arme de Taille ouvre le dé dans la séquence du combat', () => {
     const f = bataille([porte('armet')]);
     const hache = { ...EPEE, qualities: [{ id: 'taille' }] } as Weapon;
-    const res = {
-      hit: true, attackerRoll: 41, netSL: 1, location: 'tete', damage: 4, woundsLost: 1, critical: false, advantageTo: 'attaquant', defenderDefeated: false,
+    const res = naitreLaTouche({
+      attackerRoll: 41, netSL: 1, location: 'tete', damage: 4, woundsLost: 1, critical: false, advantageTo: 'attaquant', defenderDefeated: false,
       issue: TOUCHE_DE_TEST,
-    } as unknown as AttackResult;
+    }, 'gardee');
     applyAttackResult(f.banc.getState, f.banc.setState, f.e, f.lu(), hache, res, { suite: { passe: PASSE } });
     expect(f.casque()!.usure).toBeUndefined();
     expect(f.drainer(2).map((e) => e.kind)).toContain('usureDArmure');

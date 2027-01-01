@@ -39,7 +39,7 @@ import { poserLesBlessures } from '../engine/characteristics';
 type SpellData = EntreeDuDataset<'spells'>;
 
 const epreuve = (id: string, champs: Partial<SpellData>): EntreeVivante<SpellData> => ({
-  id, label: id, type: 'spells', ecole: 'Magie des Arcanes', famille: 'arcane', subType: null, cn: 0,
+  id, label: id, type: 'spells', famille: 'arcane', cn: 0,
   range: { kind: 'distance', value: { charOf: 'force-mentale' }, unite: 'm' },
   target: { kind: 'count', n: 1 },
   duration: { kind: 'instant' },

@@ -48,6 +48,12 @@ const especesJouees = (cat: Catalogue) => collectionDuCatalogue('species', cat).
   return espece ? [{ id, race: espece.refChar.id }] : [];
 });
 
+/** Les textes d'aide que la fiche de l'espèce `id` affiche, hors des rangées tirées de ses dés et de ses tables. */
+const textesDAide = (id: string, race: string, cat: Catalogue) => {
+  const textes = raceDetailSection(collectionDuCatalogue('species', cat).find((e) => e.id === id)!, cat).rows.flatMap((r) => (r.t === 'text' ? [r.text] : []));
+  return textes.filter((texte) => !/^1d1\+/.test(texte) && texte !== `Yeux ${race}` && texte !== `Cheveux ${race}`);
+};
+
 describe('détails physiques au document de la race', () => {
   it('procédure 4e : chaque espèce jouée tire les tables de sa race, et ne propose rien au choix', () => {
     const cat = QUATRE;
@@ -133,5 +139,13 @@ describe('détails physiques au document de la race', () => {
         `1d1+${100 + k} ans`, `1d1+${200 + k} cm`, `Yeux ${espece.refChar.id}`, `Cheveux ${espece.refChar.id}`,
       ]));
     }
+  });
+
+  it('une race affiche les textes d’aide de son document, et la Taille commune quand elle n’en a pas la sienne (#5951)', () => {
+    const [aidee, nue] = [...new Set(collectionDuCatalogue('species', QUATRE).filter((e) => !e.horsDeLaCreation).map((e) => e.refChar.id))];
+    const cat = catalogueDeTest({ ...fixture, 'races.json': fixture['races.json']!.map(({ aides: _, ...race }) => (race.id === aidee ? { ...race, aides: { nom: 'Aide au nom', age: 'Aide à l’âge', taille: 'Aide à la taille' } } : race)) });
+    const espece = (race: string) => collectionDuCatalogue('species', cat).find((e) => !e.horsDeLaCreation && e.refChar.id === race)!.id;
+    expect(textesDAide(espece(aidee), aidee, cat)).toEqual(['Aide à l’âge', 'Aide à la taille', 'Aide au nom']);
+    expect(textesDAide(espece(nue), nue, cat)).toEqual([cat['details.json']!.texts.taille]);
   });
 });

@@ -162,9 +162,6 @@ export function dessinDuBouclier(apparence: ApparencePortee, cat: Catalogue = ca
   return { svg, umbo, points, tailleDeLEmbleme, ...(empoigne && { empoigne }) };
 }
 
-/** Où le pion montre l'arme ou le bouclier rangé à l'emplacement `point` ; `undefined` s'il ne l'y montre pas. MyEdO/game#5215 */
-export const rangementDe = (point: string | undefined, cat: Catalogue = catalogueDuProcessus()) => ligneDeGardeRobe('emplacement', point, cat)?.rangement;
-
 /** La couleur `#rrggbb` de chaque emplacement de palette (`SLOTS`) qu'une palette colore. */
 export type Palette = Partial<Record<Slot, string>>;
 
@@ -175,20 +172,34 @@ export function paletteDesCouleurs(couleurs: Couleurs, cat: Catalogue): { palett
   return Object.keys(palette).length ? { palette } : {};
 }
 
-/** Les couleurs, en `#rrggbb`, que tirent les gens d'une race en plus de la sienne. */
-type TeintsDesGens = Record<'cheveux' | 'peau', readonly string[]>;
-const enCouleurs = (refs: readonly { id: string }[], cat: Catalogue): string[] => refs.map(({ id }) => couleurDe(id, cat)!.couleur);
+/** Où se dessine l'arme rangée au `point` ; `undefined`, nulle part. MyEdO/game#6063 */
+export const armeRangeeAu = (point: string, cat: Catalogue = catalogueDuProcessus()): LigneDeGardeRobe<'emplacement'>['armeRangee'] =>
+  ligneDeGardeRobe('emplacement', point, cat)?.armeRangee;
+
+/** Ce que chaque membre d'une race tire à lui : ses cheveux et ses teints en `#rrggbb`, et ses coiffures par sexe, sans `id`
+ *  les cheveux de sa tête. MyEdO/game#6063 */
+export interface TraitsDeLaRace {
+  cheveux: readonly string[];
+  teints: readonly string[];
+  coiffures: Partial<Record<'M' | 'F', readonly { id?: string; auVisage: boolean }[]>>;
+}
+
+/** Les `traits` d'une race de rendu, résolus sous `cat`. */
+function traitsDeLaRace({ cheveux, teints, coiffures }: NonNullable<EntreeDuDataset<'raceAppearance'>['traits']>, cat: Catalogue): TraitsDeLaRace {
+  const teinte = (id: string) => garanti(couleurDe(id, cat), id, 'couleur du nuancier').couleur;
+  const tirees = (sexe: 'M' | 'F') => coiffures?.[sexe]?.map(({ coiffure }) => (coiffure ? { id: coiffure.id, auVisage: dessinDeLaCoiffure(coiffure, cat).auVisage } : { auVisage: false }));
+  return { cheveux: cheveux.map(teinte), teints: teints.map(teinte), coiffures: { M: tirees('M'), F: tirees('F') } };
+}
 
 /** La silhouette d'une race de rendu : son allure (`debout` sans allure déclarée), la coiffure que porte chaque sexe,
- *  celles que chacun tire, les teints que tirent ses gens, la taille de sa tête, le dessin de son corps (`dessinDuCorpsDeRace`), absent sans corps de race, la facture de ses armes et ses couleurs. */
-export type SilhouetteDeLaRace = { allure: Allure; coiffures: NonNullable<EntreeDuDataset<'raceAppearance'>['coiffures']>; corps?: DessinDuCorpsDeRace; facture?: Facture } & Pick<EntreeDuDataset<'raceAppearance'>, 'coiffuresTirees' | 'tailleDeTete'> & { teintsDesGens?: TeintsDesGens } & ReturnType<typeof paletteDesCouleurs>;
+ *  le dessin de son corps (`dessinDuCorpsDeRace`), absent sans corps de race, la facture de ses armes, ses couleurs, la
+ *  taille de sa tête et ses traits tirés. */
+export type SilhouetteDeLaRace = { allure: Allure; coiffures: NonNullable<EntreeDuDataset<'raceAppearance'>['coiffures']>; corps?: DessinDuCorpsDeRace; facture?: Facture; tailleDeLaTete?: number; traits?: TraitsDeLaRace } & ReturnType<typeof paletteDesCouleurs>;
 
 /** La silhouette de la race de rendu `race`. MyEdO/game#6432 #6464 */
 export function silhouetteDeLaRace({ id }: { id: string }, cat: Catalogue = catalogueDuProcessus()): SilhouetteDeLaRace {
-  const { allure, coiffures, coiffuresTirees, teintsDesGens, tailleDeTete, corps, facture, couleurs } = garanti(entreeDe('raceAppearance', id, cat), id, 'race de rendu');
-  return {
-    allure: allure ?? 'debout', coiffures: coiffures ?? {}, coiffuresTirees, tailleDeTete, ...(teintsDesGens && { teintsDesGens: { cheveux: enCouleurs(teintsDesGens.cheveux, cat), peau: enCouleurs(teintsDesGens.peau, cat) } }), ...(corps && { corps: dessinDuCorpsDeRace(corps, cat) }), ...(facture && { facture }), ...paletteDesCouleurs(couleurs ?? {}, cat),
-  };
+  const { allure, coiffures, corps, facture, couleurs, tailleDeLaTete, traits } = garanti(entreeDe('raceAppearance', id, cat), id, 'race de rendu');
+  return { allure: allure ?? 'debout', coiffures: coiffures ?? {}, ...(corps && { corps: dessinDuCorpsDeRace(corps, cat) }), ...(facture && { facture }), ...(tailleDeLaTete !== undefined && { tailleDeLaTete }), ...(traits && { traits: traitsDeLaRace(traits, cat) }), ...paletteDesCouleurs(couleurs ?? {}, cat) };
 }
 
 export function emblemeDuPorteur(

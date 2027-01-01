@@ -109,7 +109,7 @@ describe('l’hôtel de ville (EDO 58 l.75-147)', () => {
   });
 });
 
-describe('Magirius (EDO 58 l.404-448)', () => {
+describe('Magirius (EDO 58 l.400-444)', () => {
   it('offensé, puis excusé, il emmène dîner ; le dîner nomme les sept', () => {
     enquete(GUILDE, 1, 11); voir('employe-de-la-guilde'); repondre('ordo');
     expect(dialogue()).toBe('edo-ch8-magirius');
@@ -139,7 +139,7 @@ describe('la place des Dieux et la Fosse (EDO, pages 82 et 83)', () => {
   });
 });
 
-describe('le Fort (EDO 58 l.307-321, EDO, page 102)', () => {
+describe('le Fort (EDO 58 l.303-317, EDO, page 102)', () => {
   it('la cellule a une dalle, et la dalle mène aux égouts', () => {
     enquete(FORT, 3, 22, { 'edo-ch8-recherche': true });
     aller(20, 9); expect([dialogue(), su('en-cellule')]).toEqual(['edo-ch8-cellule', true]);
@@ -153,7 +153,7 @@ describe('le Fort (EDO 58 l.307-321, EDO, page 102)', () => {
     repondre('emploi', 1); expect([dialogue(), stade('faux-capitaine')]).toEqual(['edo-ch8-capitaine-repond', 'bureau']);
   });
 
-  it('le rapport au Guet n’a sa réponse que le lendemain (EDO 58 l.309-313)', () => {
+  it('le rapport au Guet n’a sa réponse que le lendemain (EDO 58 l.305-309)', () => {
     enquete(FORT, 2, 10); voir('sergent-de-permanence'); suivre('rapport', 'fin');
     voir('sergent-de-permanence'); expect(noeud()).toBe('rebonjour'); ferme();
     passer(24); voir('sergent-de-permanence'); expect(noeud()).toBe('demain');

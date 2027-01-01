@@ -14,9 +14,10 @@ import { resetRule, setRule } from './policy';
 import type { Combatant } from './types';
 import { itemFromTrappingById } from './items/gabarit';
 import { weaponFromItem } from './items/lots';
+import { combattantDeTest } from './combattantDeTest.testkit';
 
 const mk = (over: Partial<Combatant> = {}): Combatant =>
-  ({ camp: 'groupe', advantage: elanFixe(0), talents: [], activeEffects: [], ...over }) as unknown as Combatant;
+  combattantDeTest({ camp: 'groupe', advantage: elanFixe(0), talents: [], activeEffects: [], ...over });
 const withTalent = (id: string, camp: Combatant['camp'] = 'groupe') =>
   mk({ camp, talents: [{ talentId: id, times: 1 }] as never });
 
@@ -76,24 +77,32 @@ describe('initialAdvantagePools — table d’Avantage initial (AA 84 l.51-63)',
 describe('dominationTransfer — perte d’Avantage (AA 84 l.43)', () => {
   const always = () => true;
   const one = () => 1;
+  const sansTactique = () => 0;
 
   it('camp majoritaire prend 1 Avantage au défavorisé', () => {
     const pools: AdvantagePools = { groupe: 2, ennemis: 3 };
     // 2 alliés vs 1 adversaire → alliés dominent.
-    const r = dominationTransfer(pools, [mk({ camp: 'groupe' }), mk({ camp: 'groupe' }), mk({ camp: 'ennemis' })], always, one);
+    const r = dominationTransfer(pools, [mk({ camp: 'groupe' }), mk({ camp: 'groupe' }), mk({ camp: 'ennemis' })], always, one, sansTactique);
     expect(r).toEqual({ dominant: 'groupe', faible: 'ennemis', pris: true });
     expect(pools).toEqual({ groupe: 3, ennemis: 2 });
   });
 
   it('réserve du défavorisé vide → le dominant gagne 1 (sans transfert)', () => {
     const pools: AdvantagePools = { groupe: 0, ennemis: 0 };
-    expect(dominationTransfer(pools, [mk({ camp: 'ennemis' }), mk({ camp: 'ennemis' }), mk({ camp: 'groupe' })], always, one)).toEqual({ dominant: 'ennemis', faible: 'groupe', pris: false });
+    expect(dominationTransfer(pools, [mk({ camp: 'ennemis' }), mk({ camp: 'ennemis' }), mk({ camp: 'groupe' })], always, one, sansTactique)).toEqual({ dominant: 'ennemis', faible: 'groupe', pris: false });
     expect(pools).toEqual({ groupe: 0, ennemis: 1 }); // adversaires dominent (2 vs 1), alliés vides
   });
 
-  it('égalité de combattants → pas de transfert (arbitrage MJ non modélisé)', () => {
+  it('égalité de combattants : l’avantage tactique départage, le nombre passe avant lui', () => {
     const pools: AdvantagePools = { groupe: 2, ennemis: 2 };
-    const r = dominationTransfer(pools, [mk({ camp: 'groupe' }), mk({ camp: 'ennemis' })], always, one);
+    const auxEnnemis = (bloc: string) => (bloc === 'ennemis' ? 1 : 0);
+    expect(dominationTransfer(pools, [mk({ camp: 'groupe' }), mk({ camp: 'ennemis' })], always, one, auxEnnemis)).toEqual({ dominant: 'ennemis', faible: 'groupe', pris: true });
+    expect(dominationTransfer(pools, [mk({ camp: 'groupe' }), mk({ camp: 'groupe' }), mk({ camp: 'ennemis' })], always, one, auxEnnemis)).toEqual({ dominant: 'groupe', faible: 'ennemis', pris: true });
+  });
+
+  it('égalité de combattants et de position → pas de transfert', () => {
+    const pools: AdvantagePools = { groupe: 2, ennemis: 2 };
+    const r = dominationTransfer(pools, [mk({ camp: 'groupe' }), mk({ camp: 'ennemis' })], always, one, sansTactique);
     expect(r).toBeNull();
     expect(pools).toEqual({ groupe: 2, ennemis: 2 });
   });
@@ -101,15 +110,15 @@ describe('dominationTransfer — perte d’Avantage (AA 84 l.43)', () => {
   it('à trois camps, le plus nombreux prend au moins nombreux ; à égalité de tête, personne', () => {
     const camps = (...n: [Combatant['camp'], number][]) => n.flatMap(([camp, x]) => Array.from({ length: x }, () => mk({ camp })));
     const pools: AdvantagePools = { groupe: 2, ennemis: 2, 'camp-3': 2 };
-    expect(dominationTransfer(pools, camps(['groupe', 2], ['ennemis', 3], ['camp-3', 1]), always, one)).toEqual({ dominant: 'ennemis', faible: 'camp-3', pris: true });
+    expect(dominationTransfer(pools, camps(['groupe', 2], ['ennemis', 3], ['camp-3', 1]), always, one, sansTactique)).toEqual({ dominant: 'ennemis', faible: 'camp-3', pris: true });
     expect(pools).toEqual({ groupe: 2, ennemis: 3, 'camp-3': 1 });
-    expect(dominationTransfer(pools, camps(['groupe', 3], ['ennemis', 3], ['camp-3', 1]), always, one)).toBeNull();
+    expect(dominationTransfer(pools, camps(['groupe', 3], ['ennemis', 3], ['camp-3', 1]), always, one, sansTactique)).toBeNull();
   });
 
   it('Coude-à-coude compte pour deux (AA 86 l.43) : 1 allié pondéré 2 égale 2 adversaires → égalité', () => {
     const pools: AdvantagePools = { groupe: 1, ennemis: 1 };
     const weightOf = (c: Combatant) => (c.camp === 'groupe' ? 2 : 1);
-    const r = dominationTransfer(pools, [mk({ camp: 'groupe' }), mk({ camp: 'ennemis' }), mk({ camp: 'ennemis' })], always, weightOf);
+    const r = dominationTransfer(pools, [mk({ camp: 'groupe' }), mk({ camp: 'ennemis' }), mk({ camp: 'ennemis' })], always, weightOf, sansTactique);
     expect(r).toBeNull(); // 2 (allié Coude-à-coude) == 2 (deux adversaires)
     expect(pools).toEqual({ groupe: 1, ennemis: 1 });
   });

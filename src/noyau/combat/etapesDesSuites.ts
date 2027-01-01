@@ -63,7 +63,6 @@ import { etapeDeLArrivee, teleporterLeBatiment, teleporterLeDecor, choixDuDesarm
 import { opDeLaSource, ecartsDeLEsquive, ecarterLEsquiveur } from './coup';
 import { journaliserPsy, resolveCombatPsychRow, psychRowMeta } from './psychologie';
 import { confierLaSuiteDeLEtape, ouvrirLaSerieSubie } from './attaque';
-import { poserLIncantationRetenue } from './incantation';
 import { rendreLaTouche } from './apresLeLancer';
 import { etapeDeDissipation } from './etapesDuMage';
 import { annulationDeMaladresse } from './passive';
@@ -88,7 +87,7 @@ import type { CibleDeLaSerie } from './attaque';
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
 export const GENRES_D_ETAPE = [
-  'deviation', 'tableDIncantationImparfaite', 'ventsDuLancement', 'maladieDeFinDeCombat', 'issueDuPiegeALame', 'piegeALame', 'psychologieDeCombat',
+  'deviation', 'tableDIncantationImparfaite', 'maladieDeFinDeCombat', 'issueDuPiegeALame', 'piegeALame', 'psychologieDeCombat',
   'nombreDAttaquesSubies', 'nombreDeLaVolee', 'tirsDuChargeur', 'cibleDeLaVolee', 'recuperationDeMunition', 'jetDeSecondeFrappe', 'deDePiece',
   'critiqueDeStructure', 'debrisDeStructure', 'localisationDuCoup', 'localisationDuCritiqueSansTouche', 'localisationDeCritique', 'imparfaiteAIgnorer',
   'imparfaiteARelancer', 'maladresseAAnnuler', 'dissipationAImposer', 'reductionDImparfaite', 'saisieEnLAir', 'arriveeDuDecor', 'ecartDeLEsquive',
@@ -141,7 +140,9 @@ export const APPLIERS_DES_SUITES = {
     if (!porteur || (step.chosen !== 'jeter' && step.chosen !== 'imposer')) return;
     const impose = step.chosen === 'imposer' ? deImposeALaDissipation(get(), porteur, true)?.op.de : undefined;
     const { sort, lanceurDuSort, libelle, ni } = step.meta ?? {};
-    const test = etapeDeDissipation(get, porteur, { spellId: String(sort), casterId: String(lanceurDuSort), label: String(libelle), ni: Number(ni) }, impose === undefined ? undefined : { impose });
+    const test = etapeDeDissipation(get, porteur, {
+      spellId: garanti(sort, step.id, 'Sort à dissiper'), casterId: garanti(lanceurDuSort, step.id, 'lanceur du Sort'), label: garanti(libelle, step.id, 'libellé du Sort'), ni: garanti(ni, step.id, 'NI du Sort'),
+    }, impose === undefined ? undefined : { impose });
     return test ? { insert: [test] } : undefined;
   },
   /** Le résultat de l'Imparfaite Mineure est réduit, ou gardé : son tirage se rejoue au même dé. CRB 021 l.342 */
@@ -207,7 +208,7 @@ export const APPLIERS_DES_SUITES = {
   /** L'écart de l'Esquive est décidé : la case du sens choisi, relue à la décision. CRB 021 l.616 */
   ecartDeLEsquive: (get, set, step, esquiveur) => {
     const id = step.meta?.esquiveContreId;
-    if (typeof id !== 'string' || step.chosen === undefined) return;
+    if (id === undefined || step.chosen === undefined) return;
     const attaquant = porteurParId(get(), id);
       if (!attaquant || !esquiveur) return consequencePerdue(step, 'cible');
     const choisi = ecartsDeLEsquive(get, attaquant, esquiveur).find(({ sens }) => sens === step.chosen);
@@ -364,10 +365,6 @@ export const APPLIERS_DES_SUITES = {
       ...(avant.length ? { faitsDesEtapesValidees: Object.fromEntries(avant) } : {}),
     };
   }),
-  ventsDuLancement: (get, set, step) => {
-    poserLIncantationRetenue(get, set, step, garanti(step.table?.result, step.id, 'Vents tirés').roll);
-    return undefined;
-  },
   /**
    * La LIGNE tirée (`result.id` via le dé posé, jamais un re-lookup local) résout le contrecoup. Une
    * ligne à RELANCE n'applique RIEN : elle INSÈRE les étapes des lancers suivants (`relance`), pilotables à leur
@@ -470,7 +467,7 @@ export const APPLIERS_DES_SUITES = {
     set(touchActors(get()));
     return {};
   },
-  /** ADE3 70 l.49 : la bête qui survit à son maître dépense un Point de Destin, sort de la rencontre et quitte le groupe. */
+  /** ADE3 70 l.47 : la bête qui survit à son maître dépense un Point de Destin, sort de la rencontre et quitte le groupe. */
   destinDeLaSurvivante: (get, set, step, bete) => {
     if (!bete || bete.dead || step.chosen !== 'esprit') return;
     const depense = varierLIndice(bete, 'fate', -1, get().catalogue);

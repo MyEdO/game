@@ -150,8 +150,6 @@
 
 Notre « Princesse » m'a remis ceci ce matin lors de son bain, accompagné d'une liasse de papiers que je parviens à peine à déchiffrer. Elle a tout simplement refusé d'accomplir ses ablutions jusqu'à ce que je lui fasse la promesse de prendre le plus grand soin de ces bouts de parchemin. Alors que j'avais le sentiment qu'elle avait accompli des progrès encourageants, je suis bien forcée de constater qu'il ne s'agissait en réalité que de sa dernière lubie. Même l'année est incorrecte ! A-t-elle reçu la visite de ce « représentant du duc de Carroburg » ?
 
-Peut-être s'agissait-il d'un membre de la famille de l'un de nos autres pensionnaires, car le registre des visiteurs ne mentionne aucune visite récente pour Isabella. Même s'il est évident qu'elle est clairement issue d'un milieu privilégié, et que ses moments de lucidité indiquent un niveau élevé d'intelligence, je reste étonnée de certaines de ses crises. Je suggère de poursuivre nos efforts pour essayer de retrouver sa famille ; peut-être la vue d'un visage familier permettra-t-elle de la sortir de son délire, ou oserais-je dire de ses « illusions de grandeur »
-
-avant qu'elle ne soit définitivement perdue.
+Peut-être s'agissait-il d'un membre de la famille de l'un de nos autres pensionnaires, car le registre des visiteurs ne mentionne aucune visite récente pour Isabella. Même s'il est évident qu'elle est clairement issue d'un milieu privilégié, et que ses moments de lucidité indiquent un niveau élevé d'intelligence, je reste étonnée de certaines de ses crises. Je suggère de poursuivre nos efforts pour essayer de retrouver sa famille ; peut-être la vue d'un visage familier permettra-t-elle de la sortir de son délire, ou oserais-je dire de ses « illusions de grandeur » avant qu'elle ne soit définitivement perdue.
 
 Sœur Annabel Grauss, le Grand Hospice

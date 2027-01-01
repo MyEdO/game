@@ -30,7 +30,7 @@ const ops = <N extends OpPassive['op']>(c: Combatant, nom: N, cat: Catalogue): E
 
 /** `c` est-il d'un de ces `groupes` ou porte-t-il un de ces `traits`, absents : quel qu'il soit ? */
 const desGroupes = (groupes: readonly string[] | undefined, c: Combatant, cat: Catalogue, traits?: readonly string[]): boolean =>
-  (!groupes && !traits) || !!groupes?.some((g) => groupMatch(g, groupesDe(c, cat), cat)) || !!traits?.some((id) => hasTrait(c.traits, id, cat));
+  (!groupes && !traits) || !!groupes?.some((g) => groupMatch(g, groupesDe(c, cat), cat)) || !!traits?.some((id) => hasTrait(c, id, cat));
 
 /** L'op `percer` `p` perce-t-elle la forme de `o` ? */
 const perceLaForme = (p: Extract<OpPassive, { op: 'percer' }>, o: Cache): boolean => { const quoi = PERCE[o.forme]; return quoi !== null && p.quoi.includes(quoi); };

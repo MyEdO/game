@@ -35,6 +35,7 @@ import { caracDeProfil } from './characteristics';
 import { acquerirTalent } from './careerSlots';
 import { traitConsumptionFactor } from './provisions';
 import { traitEncumbranceFactor } from './combatFeatures/dispatch';
+import { combattantDeTest } from './combattantDeTest.testkit';
 
 const livre = livreDe(catalogueDuBanc());
 const cat = catalogueDeTest(livre);
@@ -515,13 +516,13 @@ describe('joker de création — une référence déjà tenue par un autre empla
   });
 
   it('le libre d\'un joker de carrière exclut la référence d\'un autre emplacement et garde sa propre désignation', () => {
-    const [c] = competencesDeCarriere(firstLevel('gladiateur'), { characteristics: {}, talents: [] } as unknown as Combatant, { [adresseDeCreation.carriereCompetence(2)]: 'escrime' }, cat).filter((e) => e.adresse === adresseDeCreation.carriereCompetence(2));
+    const [c] = competencesDeCarriere(firstLevel('gladiateur'), combattantDeTest({ characteristics: {}, talents: [] }), { [adresseDeCreation.carriereCompetence(2)]: 'escrime' }, cat).filter((e) => e.adresse === adresseDeCreation.carriereCompetence(2));
     expect(c.libre('bagarre')).toBe(false);
     expect(c.libre('escrime')).toBe(true);
   });
 
   it('Chevalier du Soleil flamboyant : Savoir (Guerre) est une entrée fixe du Niveau 1 (AA 15 l.23)', () => {
-    const entrees = competencesDeCarriere(firstLevel('chevalier-du-soleil-flamboyant'), { characteristics: {}, talents: [] } as unknown as Combatant, undefined, cat);
+    const entrees = competencesDeCarriere(firstLevel('chevalier-du-soleil-flamboyant'), combattantDeTest({ characteristics: {}, talents: [] }), undefined, cat);
     expect(entrees.find((e) => e.designee?.id === 'savoir' && e.designee.spec === 'guerre')?.ref).toEqual({ id: 'savoir', spec: 'guerre' });
     expect(entrees.some((e) => e.ref.choix != null && e.ref.id === 'savoir')).toBe(false);
   });
@@ -555,7 +556,7 @@ describe('deux jokers de même id non désignés : chacun prend le premier LIBRE
 
 describe('répartition par défaut des 40 Augmentations de carrière (LDB 06 l.219 ; AA 10 l.30)', () => {
   it('archer (dix Compétences) : createHero et le créateur lisent la même répartition, 8 Compétences, 40 Augmentations', () => {
-    const entrees = competencesDeCarriere(firstLevel('archer'), { characteristics: {}, talents: [] } as unknown as Combatant, undefined, cat);
+    const entrees = competencesDeCarriere(firstLevel('archer'), combattantDeTest({ characteristics: {}, talents: [] }), undefined, cat);
     expect(entrees).toHaveLength(10);
     const r = repartitionDeCarriere(entrees, valeursDeLaCreation(cat)['4e'].competencesDeCarriere, cat);
     expect(Object.values(r)).toEqual([5, 5, 5, 5, 5, 5, 5, 5]);

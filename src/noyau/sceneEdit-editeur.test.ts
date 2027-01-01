@@ -829,7 +829,7 @@ describe('éditeur — les places assises suivent le geste, atomiquement', () =>
 
 /**
  * SÉLECTION D'UN DÉCOR MULTI-CASE AU CANEVAS (#1509 L6′) — même règle qu'au picking du jeu
- * (`gameIso/stage/pickResolve.ts`) : un décor répond sur TOUTE son empreinte, lue à l'index unique
+ * : un décor répond sur TOUTE son empreinte, lue à l'index unique
  * `noyau/monde/decorIndex.ts`, et c'est SON entité (donc sa case d'ancrage) qui est désignée. Sans elle, la
  * seconde case d'une table 2×1 restait un trou d'authoring : rien à sélectionner, rien à effacer, et
  * un clic d'outil y posait une entité DANS le meuble.

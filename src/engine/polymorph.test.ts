@@ -63,8 +63,8 @@ describe('polymorphOps — Forme bestiale', () => {
     expect(effectiveChar(c, 'endurance', cat)).toBe(45);
     expect(effectiveChar(c, 'agilite', cat)).toBe(25);
     expect(effectiveChar(c, 'dexterite', cat)).toBe(15);
-    expect(hasTraitKey(c.traits, 'morsure')).toBe(true);
-    expect(hasTraitKey(c.traits, 'bestial')).toBe(false);
+    expect(hasTraitKey(c, 'morsure')).toBe(true);
+    expect(hasTraitKey(c, 'bestial')).toBe(false);
   });
 
   it('une Caractéristique absente du profil de la créature reste celle de la cible', () => {
@@ -79,7 +79,7 @@ describe('polymorphOps — Forme bestiale', () => {
     endOfRound(c, idsDeTest, undefined, cat);
     expect(effectiveChar(c, 'force', cat)).toBe(30);
     expect(effectiveChar(c, 'agilite', cat)).toBe(40);
-    expect(hasTraitKey(c.traits, 'morsure')).toBe(false);
+    expect(hasTraitKey(c, 'morsure')).toBe(false);
   });
 });
 

@@ -1,15 +1,15 @@
 /**
  * Schéma de `cargoes.json` — LE catalogue des cargaisons (#1684), consommé comme `CargoEntry[]`
  * (`src/engine/cargo.ts`, porte `datasetDe`) : les cargaisons maritimes (MDG 81 l.112-126) et terrestres/fluviales
- * (MSRC 40 l.78-88), chaque entrée PORTANT sa voie. Leur disponibilité saisonnière vit dans les documents
+ * (MSRC 40 l.76-86), chaque entrée PORTANT sa voie. Leur disponibilité saisonnière vit dans les documents
  * de `cargaisons-aleatoires.json`, un par colonne imprimée. Les règles de négoce de chaque livre restent dans
  * leur document (`sea-cargo.json`, `land-cargo.json`) : deux livres, deux barèmes.
  *
  * UNE SEULE FORME D'ENTRÉE, deux disjonctions bornées au parse :
  *  - par `voie` (`espace.chargeParDiscriminant`, `refusDeCharge`) : `wine` n'appartient qu'à la voie
- *    terrestre (MSRC 40 l.91-102) ;
+ *    terrestre (MSRC 40 l.89-100) ;
  *  - par `echangeable` (`affinerEntree`) : une MARCHANDISE porte son prix, un MARQUEUR de colonne
- *    Production/Produits (`echangeable: false`, MDG 81 l.15, MSRC 40 l.23-27, l.116) n'en porte aucun
+ *    Production/Produits (`echangeable: false`, MDG 81 l.15, MSRC 40 l.21-25, l.114) n'en porte aucun
  *    et seul il porte `hint` et `tradeHub`. Porter un prix (`espace.marqueurs`) désigne donc les
  *    marchandises, seules admises aux rangées de `cargaisons-aleatoires.json`.
  */
@@ -57,7 +57,7 @@ const doc = document(
     /** Lustria 86 l.36 */
     importOr: z.number().positive().optional(),
     aliment: z.literal(true).optional(),
-    /** MSRC 40 l.91-102 */
+    /** MSRC 40 l.89-100 */
     wine: z.boolean().optional(),
     /** MDG 80 l.43, MDG 81 l.110, l.126 */
     shipParts: z.literal(true).optional(),
@@ -65,9 +65,9 @@ const doc = document(
     etanche: z.literal(true).optional(),
     /** MDG 68 l.28 */
     resisteAuFeu: z.literal(true).optional(),
-    /** Qualificatif d'affichage ÉDITABLE d'un marqueur, entre parenthèses après son `label`. MSRC 40 l.27 ; MSRC 40 l.116 */
+    /** Qualificatif d'affichage ÉDITABLE d'un marqueur, entre parenthèses après son `label`. MSRC 40 l.25 ; MSRC 40 l.114 */
     hint: z.string().optional(),
-    /** MDG 81 l.15 ; MSRC 40 l.23-27 */
+    /** MDG 81 l.15 ; MSRC 40 l.21-25 */
     tradeHub: z.literal(true).optional(),
   },
   {

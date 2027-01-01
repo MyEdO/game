@@ -18,12 +18,13 @@ import { readFileSync, writeFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { cellRefFor, estErreur, findCells, findRuns, parseChapitre, resoudreAdresse } from './decoupe/chapitre.ts';
 import { normText } from './decoupe/unites.ts';
-import { type ChapitreParse, type DescRef } from './decoupe/bloc.ts';
+import { type ChapitreParse } from './decoupe/bloc.ts';
 import { instanceDeDepot } from '../../../../scripts/guards/lib/depotGabarit.mjs';
 // @ts-expect-error - outil ESM JS (pas de types) — même convention que `vitest.config.ts`
 import { optionsDe, reparerAdresses } from '../../../../scripts/source/reparer-adresses.mjs';
 import { adressesDuDepot } from '../../../../scripts/source/adresses.mjs';
 import { violationsDuLecteur } from '../../../../scripts/source/porteDuSource.mjs';
+import { type DescRef } from './decoupe/bloc';
 
 const LIVRE = 'livre-jouet';
 const CH = '21';
@@ -96,6 +97,9 @@ ${P1}
 /** Le passage a bougé ET son habillage markdown a changé : le texte rendu ne serait plus celui
  *  qui a été relu, alors que la normalisation de comparaison, elle, ne voit aucune différence. */
 const CHAPITRE_REHABILLE = CHAPITRE_DEPLACE.replace(P1, P1.replace('perturbantes', '**perturbantes**'));
+
+/** Le passage est resté à sa place ; seuls un trait d'union et une espace y ont été corrigés. */
+const CHAPITRE_RETOUCHE = CHAPITRE_V1.replace(P1, P1.replace('perturbantes', 'per-turbantes').replace('route.', 'route .'));
 
 const V1 = parseChapitre(CHAPITRE_V1);
 
@@ -222,6 +226,25 @@ describe('réparation d’adresse — un défaut d’extraction corrigé à la m
       expect(apres.split('"id"').length).toBe(avant.split('"id"').length);
       expect(apres).toContain('"label": "Race de la tête"');
     });
+  });
+
+  it('RETOUCHÉE : à sa place, le même texte aux espaces et traits d’union près ; `--apply` scelle le texte corrigé', () => {
+    surCorrection(CHAPITRE_RETOUCHE, (jouer, racine) => {
+      expect(jouer().cassees.map((c) => [c.id, c.verdict])).toEqual([['terreur', 'RETOUCHÉE']]);
+      const applique = jouer(true);
+      expect([applique.ecrits, applique.echecs, applique.restantes]).toEqual([1, [], []]);
+      expect(texteRendu(racine, 'terreur')).toContain('per-turbantes');
+    });
+  });
+
+  it('RETOUCHÉE : deux paragraphes recollés en un ; l’adresse couvre le paragraphe réuni', () => {
+    const reunis = [{ id: 'terreur', label: 'Terreur', descRef: adresse([findRuns(V1, normText(`${P1}\n\n${P2}`))]) }];
+    surCorrection(CHAPITRE_V1.replace(`${P1}\n\n${P2}`, `${P1} ${P2}`), (jouer, racine) => {
+      expect(jouer().cassees.map((c) => [c.id, c.verdict])).toEqual([['terreur', 'RETOUCHÉE']]);
+      const applique = jouer(true);
+      expect([applique.ecrits, applique.echecs, applique.restantes]).toEqual([1, [], []]);
+      expect(texteRendu(racine, 'terreur')).toBe(`${P1} ${P2}`);
+    }, reunis);
   });
 
   it('deux entrées qui partagent une adresse se recalent ensemble', () => {
@@ -365,9 +388,9 @@ describe('réparation d’adresse — le dépôt RÉEL et le filtre de document 
   });
 
   it('`optionsDe` lit la ligne de commande — et ses défauts sont `HEAD`, tout le dépôt, sans écriture', () => {
-    expect(optionsDe([])).toEqual({ dataset: null, depuis: 'HEAD', racines: ['src/data', 'src/scenes'], cle: 'descRef', apply: false });
+    expect(optionsDe([])).toEqual({ dataset: null, depuis: 'HEAD', racines: ['src/data', 'src/scenes', 'projets'], cle: 'descRef', apply: false });
     expect(optionsDe(['--dataset', 'psychology', '--depuis', '2998720aa', '--apply'])).toEqual({
-      dataset: 'psychology', depuis: '2998720aa', racines: ['src/data', 'src/scenes'], cle: 'descRef', apply: true,
+      dataset: 'psychology', depuis: '2998720aa', racines: ['src/data', 'src/scenes', 'projets'], cle: 'descRef', apply: true,
     });
     expect(optionsDe(['--racine', 'scripts/raw', '--dataset', 'releve-rappel', '--cle', 'adresse'])).toEqual({
       dataset: 'releve-rappel', depuis: 'HEAD', racines: ['scripts/raw'], cle: 'adresse', apply: false,

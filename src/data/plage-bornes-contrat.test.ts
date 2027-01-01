@@ -19,8 +19,7 @@
  *       nombres (`z.array(z.number())`) se lit comme une liste et lui échappe ;
  *   (2) le volet A « borne haute seule » reste borné à l'ÉLÉMENT DE TABLEAU, là où A/B/C/E et le
  *       lexique ne le sont plus : hors tableau, `{max}` sans `min` est un CARDINAL, pas une table
- *       encodée par sa borne haute — mesuré 2026-09-01, les deux seuls sites sont
- *       `arcane-phenomena.json › stonePropertySlots` (nombre de propriétés d'une pierre) et
+ *       encodée par sa borne haute — mesuré 2026-12-31, le seul site est
  *       `traits.json › effects[].on` (nombre de cibles d'un déclenchement).
  *
  * Ces cinq-là sont ce qui rend la CIBLE tenable : `findTableEntry`

@@ -7,7 +7,7 @@ import { ordreEnVue } from '../hote/projection';
 import { findSpellById } from '../data';
 import { setCadence } from '../engine/cadence';
 import { hasCondition } from '../engine/conditions';
-import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items/gabarit';
 import { applyOps } from '../engine/ops';
@@ -329,7 +329,7 @@ describe('se cacher', () => {
   });
 
   it('la monture Brisée n’emporte pas hors de vue le cavalier que nul n’aperçoit', () => {
-    const cheval = { ...lu('h2'), id: 'cheval', label: 'cheval', size: 'grande', movement: 8, pos: { ...lu('h1').pos! }, activeEffects: [] } as unknown as Combatant;
+    const cheval = combattantDeTest({ ...lu('h2'), id: 'cheval', label: 'cheval', size: 'grande', movement: 8, pos: { ...lu('h1').pos! }, activeEffects: [] });
     mountUp(lu('h1'), cheval, []);
     applyOps(cheval, [{ op: 'condition', id: { id: 'brise' }, value: 1 }], { idNeuf: idsDeTest, auteurId: null, catalogue: s().catalogue });
     banc.setState({ battle: { ...s().battle!, combatants: [...s().battle!.combatants, cheval], order: [...s().battle!.order, 'cheval'] } });

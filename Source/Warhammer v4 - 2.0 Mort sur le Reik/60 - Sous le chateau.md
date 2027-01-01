@@ -14,11 +14,9 @@ Ce labyrinthe de tunnels est habité par Brutagh, un mutant humain rendu fou par
 
 #### **Brutagh le Mutant**
 
-Brutagh était jadis bûcheron. Mais à cause de son exposition prolongée à la malepierre, il a perdu beaucoup de son humanité. Désormais, il est complètement fou, même s'il a de brefs moments de lucidité quand il se laisse aller à la mélancolie : ses yeux s'emplissent de larmes, et il divague sur son ancienne vie dans les bois. La plupart du temps, il rôde dans la grotte et ne sort que pour chercher de la nourriture. Brutagh ne doit pas être vu avant d'attaquer : il doit être une présence
+Brutagh était jadis bûcheron. Mais à cause de son exposition prolongée à la malepierre, il a perdu beaucoup de son humanité. Désormais, il est complètement fou, même s'il a de brefs moments de lucidité quand il se laisse aller à la mélancolie : ses yeux s'emplissent de larmes, et il divague sur son ancienne vie dans les bois. La plupart du temps, il rôde dans la grotte et ne sort que pour chercher de la nourriture. Brutagh ne doit pas être vu avant d'attaquer : il doit être une présence furtive, mystérieuse et insaisissable. Le tronc, les bras et la tête de Brutagh sont couverts d'une carapace verte et dure, qui lui confère 2 PA dans ces zones. Son cou extrêmement long peut serpenter au tournant d'un couloir. Des ventouses sur ses mains et ses pieds lui permettent de grimper sur les murs et au plafond.
 
-<span id="page-87-0" data-folio="88"></span>furtive, mystérieuse et insaisissable. Le tronc, les bras et la tête de Brutagh sont couverts d'une carapace verte et dure, qui lui confère 2 PA dans ces zones. Son cou extrêmement long peut serpenter au tournant d'un couloir. Des ventouses sur ses mains et ses pieds lui permettent de grimper sur les murs et au plafond.
-
-| BRUTAGH LE MUTANT |
+<span id="page-87-0" data-folio="88"></span>| BRUTAGH LE MUTANT |
 |-------------------|
 
 | M | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |

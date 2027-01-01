@@ -99,7 +99,7 @@ import { buildActorView } from './actorView';
 import { passiveMods, passivePartLine } from './trauma';
 import { garanti } from '../lib/garanti';
 import { tableTotale } from '../lib/tableTotale';
-import { effetsAgissants } from './suspension';
+import { effetsAgissants, traitsAgissants } from './suspension';
 import {
   canauxOuverts,
   castInfoIsPrayer,
@@ -242,8 +242,8 @@ export function sourcesDeFocalisation(c: Combatant, spell: SpellLike, lieu: Magi
  *  Langue (Magick) pour dissiper : https://github.com/MyEdO/game/issues/6586#issuecomment-7600244717.
  *  LDB 09 l.30 ; LDB 85 l.205-207 ; LDB 76 l.9 ; LDB 46 l.159 */
 export function knowsCastingSkill(c: Combatant, skill: RefDesignee, cat: Catalogue = catalogueDuProcessus()): boolean {
-  return possesses(c, skill, cat) || traitCapability(c.traits, 'spellcaster', cat)
-    || (c.traits ?? []).map((t) => entreeDe('traits', t.id, cat)?.capabilities).some((k) => k?.castingKind && k.castingSkill && refCouvre(k.castingSkill, skill));
+  return possesses(c, skill, cat) || traitCapability(c, 'spellcaster', cat)
+    || traitsAgissants(c).map((t) => entreeDe('traits', t.id, cat)?.capabilities).some((k) => k?.castingKind && k.castingSkill && refCouvre(k.castingSkill, skill));
 }
 
 /**
@@ -327,7 +327,7 @@ export type FormeDeZdE = { kind: 'disque'; rayon: number } | { kind: 'ligne'; la
 
 /** Une ligne de `largeurM` sur `longueurM` mètres en cases : la demi-largeur suit la règle de pose du disque
  *  (`rayonDuDisque`, bande de 2·hw+1 cases comme un disque a 2·r+1 cases de côté), la longueur celle
- *  de la portée (`casesDansLaPortee`), que mesure la visée. LRCC 23 l.191, l.381 */
+ *  de la portée (`casesDansLaPortee`), que mesure la visée. LRCC 23 l.191, l.379 */
 export const formeDeLigne = (largeurM: number, longueurM: number, echelle: Echelle): Extract<FormeDeZdE, { kind: 'ligne' }> =>
   ({ kind: 'ligne', largeur: enUnites(largeurM, echelle, (n) => 2 * Math.max(0, Math.floor(n / 2)) + 1), longueur: casesDansLaPortee(longueurM, echelle) });
 
@@ -379,7 +379,7 @@ export function formeDeLaZdE(
 
 /** Portée de la visée d'une ZdE en cases, en Chebyshev depuis le lanceur, après `pasDePortee` pas de Surincantation de
  *  Portée : la longueur d'une ligne, dont la visée ne donne que la direction, Portée « Vous » comprise ; sinon la Portée
- *  effective du sort (`effectiveSpellRangeTiles`). LDB 47 l.15, l.28 ; LRCC 23 l.191, l.381 */
+ *  effective du sort (`effectiveSpellRangeTiles`). LDB 47 l.15, l.28 ; LRCC 23 l.191, l.379 */
 export function porteeDeLaVisee(
   forme: FormeDeZdE | null, spell: Pick<SortDeContact, 'range' | 'famille' | 'contactALaMain'> & AuxValeursInitiales, caster: Combatant, pasDePortee: number, echelle: Echelle,
   cat: Catalogue = catalogueDuProcessus(),

@@ -4,7 +4,7 @@ import { gardesDe } from '../gardesDuTest';
 import { type Combatant } from '../../engine/types';
 import { nomDe } from '../../engine/nom';
 import type { Get, Set } from '../flowTypes';
-import { findTavernGameById, type TavernGame, type TavernGameResult } from '../../engine/tavernGame';
+import { findTavernGameById, type TavernGame, type TavernGameResult, specialsApplicables } from '../../engine/tavernGame';
 import { deDeLaTableTiree, findTableEntry } from '../../engine/tables';
 import { type CeQueTeste, estJete } from '../../engine/tests';
 import { toBrass, fromBrass, formatMoney } from '../../engine/money';
@@ -13,16 +13,16 @@ import { bourseOf } from '../../engine/bourse';
 import { choiceStep } from '../rollSeam';
 import { surfaceDuChoix, surfaceOf } from '../surfaceDesJets';
 import { tableStep } from '../etapesATable';
-import { displayStep } from '../etapesSansTest';
+import { displayStep, dieStep } from '../etapesSansTest';
 import { asTest } from '../bandes';
 import { type BuiltCascadeStep } from '../stepBrand';
 import type { CascadeStep, CascadeTableDecl } from '../pendings/cascade';
 import { rangeeJetee } from '../jetDeLEtape';
 import { pushStep } from '../cascade';
-import { tirageDeTable, type TableStepDef } from '../tableDEtape';
+import { tirageDeTable, type TableStepDef, deNuJete } from '../tableDEtape';
 import { combatStakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
 import { memoParIdentite } from '../../lib/memoParIdentite';
-import { resolveSequencePotTurn, activeSequence, setSequenceChargeUtile } from '../sequenceCore';
+import { resolveSequencePotTurn, activeSequence, setSequenceChargeUtile, gardesDuTour } from '../sequenceCore';
 import {
   SEQUENCE_PURPOSE,
   type SequenceCloseCtx,
@@ -32,7 +32,7 @@ import {
   type SequenceVerdict,
 } from '../sequenceContract';
 import { type SequencePotTurn } from '../../engine/sequenceVocab';
-import { actorIn } from '../monde/combatants';
+import { actorIn, acteursEnJeu } from '../monde/combatants';
 import { garanti } from '../../lib/garanti';
 import { t } from '../../i18n';
 import { dataLabel } from '../../data/schemas/dataLabel';
@@ -50,7 +50,18 @@ import {
   type TavernPayload,
   type TavernSeat,
 } from './partie';
-import { TAVERN_FOLD_KIND, TAVERN_POT_KIND, TAVERN_REROLL_KIND, TAVERN_TARGET_KIND } from './genres';
+import {
+  TAVERN_FOLD_KIND,
+  TAVERN_POT_KIND,
+  TAVERN_REROLL_KIND,
+  TAVERN_TARGET_KIND,
+  TAVERN_DIE_KIND,
+  TAVERN_KEEP_KIND,
+  RELANCE_DU_POT,
+} from './genres';
+import { niveauDuTalent } from '../../engine/talentsPossedes';
+import { chanceInterdite } from '../../engine/skills';
+import { chanceDisponible } from '../reserveCommune';
 
 /** Id de la table des plages d'un jeu de MISE — une par entrée qui en déclare : le catalogue est
  *  PARCOURU, aucun jeu n'est nommé au code. */
@@ -195,10 +206,8 @@ export function relancerLesAdverses(get: Get, set: Set, step: CascadeStep, apres
   return false;
 }
 
-/** Mouvement d'argent d'un joueur (signé, sous) — seuls les héros ont une bourse à mouvoir. */
-function potMouvement(net: Record<string, number>, seat: TavernSeat, delta: number): Record<string, number> {
-  return seat.hero ? { ...net, [seat.id]: (net[seat.id] ?? 0) + delta } : net;
-}
+/** Mouvement d'argent d'un joueur (signé, sous). */
+const potMouvement = (net: Record<string, number>, seat: TavernSeat, delta: number): Record<string, number> => ({ ...net, [seat.id]: (net[seat.id] ?? 0) + delta });
 
 /** Le prochain joueur ENCORE EN JEU, dans l'ordre du tour (« dans le sens des aiguilles d'une
  *  montre », l.17) — un joueur sorti ne relance jamais. */
@@ -232,8 +241,82 @@ function potCibleDeLaSalle({ die: { n, sides }, targetRange }: NonNullable<Taver
 export function potTotalOf(step: BuiltCascadeStep | CascadeStep): number | null {
   const pose = step.table?.result?.roll;
   if (pose != null) return pose;
-  const rapporte = step.meta?.potRoll;
-  return typeof rapporte === 'number' ? rapporte : null;
+  return step.meta?.potRoll ?? null;
+}
+
+/** Les dés que lance `joueur` à son tour : ceux du jeu, et ceux que ses Spéciaux ajoutent par niveau de leur Talent. NADJ 55 l.9 */
+function desDuTour(get: Get, game: TavernGame, joueur: TavernSeat): number {
+  const cat = get().catalogue;
+  const acteur = tavernActor(get, joueur.id);
+  return specialsApplicables(game, acteur, cat).reduce((n, s) => n + (s.effet === 'des' ? s.parNiveau * niveauDuTalent(acteur!, s.hasTalent, cat) : 0), game.pot!.die.n);
+}
+
+/** Le total que joue le joueur qu'aucun siège ne tient : celui qui remporte la manche, sinon le plus grand. */
+function meilleurTotal(params: SequenceParams, p: TavernPayload, cible: number, totaux: readonly number[]): number {
+  return totaux.find((n) => resolveSequencePotTurn(params, potTurnOf(p, n, cible)).outcome.wins) ?? Math.max(...totaux);
+}
+
+/** Les étapes du lancer que `hero` pose à son tour : la table du jeu, ou un dé après l'autre quand un Spécial en ajoute ;
+ *  `relance`, le lancer qu'un Point de Chance reprend. NADJ 55 l.7-9 */
+export function etapesDuLancer(get: Get, seq: SequenceState<TavernPayload>, game: TavernGame, joueur: TavernSeat, cible: number, relance: boolean): BuiltCascadeStep[] {
+  const p = seq.chargeUtile;
+  const n = desDuTour(get, game, joueur);
+  const { die } = game.pot!;
+  const suffixe = relance ? '-relance' : '';
+  const commun = {
+    icon: 'navigation/des', actorId: joueur.id, stake: enjeuDeLaPartie(game, p, get().catalogue),
+    meta: { gameId: game.id, seat: p.seat ?? 0, cible, ...(relance ? { relanceDuPot: true } : {}) },
+  } as const;
+  if (n === die.n) {
+    const etape = tableStep({ ...commun, id: `${TAVERN_POT_KIND}-${seq.manche}${suffixe}`, kind: TAVERN_POT_KIND, label: t('tavern.potTour', { who: joueur.label, cible }), table: potDecl(game) });
+    return etape ? [etape] : [];
+  }
+  return Array.from({ length: n }, (_, i) => dieStep({
+    ...commun, id: `${TAVERN_DIE_KIND}-${seq.manche}${suffixe}-${i + 1}`, kind: TAVERN_DIE_KIND,
+    label: t('tavern.potDe', { who: joueur.label, n: i + 1, total: n, cible }), spec: { n: 1, sides: die.sides },
+  })).filter((e) => e !== undefined);
+}
+
+export const lanceurDeLEtape = (get: Get, step: CascadeStep): Combatant => garanti(actorIn(get(), garanti(step.actorId, step.id, 'lanceur')), step.id, 'fiche du lanceur');
+
+/** Offre à `hero` ce qu'il garde de son lancer `step`, et sa relance contre un Point de Chance ; faux quand il n'a rien à
+ *  choisir : la table du jeu, sans relance ou manche remportée. NADJ 55 l.9 */
+export function offrirLaGarde(get: Get, set: Set, seq: SequenceState<TavernPayload>, game: TavernGame, step: CascadeStep, gardes: readonly { des?: number[]; total: number }[]): boolean {
+  const s = get();
+  const p = seq.chargeUtile;
+  const hero = step.actorId ? actorIn(s, step.actorId) : undefined;
+  if (!hero || (step.table && !surfaceDuChoix(get, hero.id))) return false;
+  const cible = Number(step.meta?.cible ?? 0);
+  const garde = meilleurTotal(seq.parametres, p, cible, gardes.map((g) => g.total));
+  const relance = game.pot?.relanceParChance && !step.meta?.relanceDuPot && !resolveSequencePotTurn(seq.parametres, potTurnOf(p, garde, cible)).outcome.wins
+    && !chanceInterdite(hero, undefined, s.catalogue) && chanceDisponible(hero, acteursEnJeu(s)) > 0;
+  if (step.table && !relance) return false;
+  const etape = choiceStep({
+    id: `${TAVERN_KEEP_KIND}-${step.id}`, kind: TAVERN_KEEP_KIND, icon: 'navigation/des', actorId: hero.id,
+    label: t('tavern.potGarde', { who: nomDe(hero), cible }),
+    options: [
+      ...gardes.map(({ des, total }) => ({ key: String(total), label: des ? t('tavern.potGardeDes', { des: des.join(' + '), total }) : t('tavern.potGardeTotal', { total }) })),
+      ...(relance ? [{ key: RELANCE_DU_POT, label: t('tavern.potRelance') }] : []),
+    ],
+    defaultChoice: String(garde),
+    meta: step.meta,
+  });
+  if (etape) pushStep(set, etape, SEQUENCE_PURPOSE);
+  return !!etape;
+}
+
+/** Dit le total que joue le lanceur du tour, et lui offre son pli quand sa plage le demande (`offrirLePli`). Le lancer
+ *  dit ce qu'il produit, pas seulement la plage où il tombe ; il tait la rafle et la reprise, que dit la clôture
+ *  (`potJoueTour`). NADJ 55 l.7 */
+export function direLeTotal(get: Get, set: Set, seq: SequenceState<TavernPayload>, step: CascadeStep, total: number): EntreeDuJournal[] {
+  const p = seq.chargeUtile;
+  const siege = step.meta?.seat ?? p.seat ?? 0;
+  const lanceur = garanti(p.seats?.[siege], siege, 'siège du pot');
+  const { row, outcome } = resolveSequencePotTurn(seq.parametres, potTurnOf(p, total, Number(step.meta?.cible ?? p.target ?? 0)));
+  if (outcome.choose) offrirLePli(get, set, seq.manche, p.net ?? {}, lanceur, outcome.owes ?? p.stakeBrass);
+  const { wins, takes, ...issue } = outcome;
+  const compte = { flux: 'jeuDeTaverne', quoi: 'totalDuPot', joueur: { id: lanceur.id, nom: lanceur.label }, total } as const;
+  return [entreeDeCompte(wins || takes ? compte : { ...compte, issue, plage: dataLabel(garanti(row, total, 'plage du pot').label) })];
 }
 
 /** Le tour tel que le voit un effet de pot (famille 5) : total, cible, mise, pot — le paramètre
@@ -335,29 +418,22 @@ function potTour(get: Get, seq: SequenceState<TavernPayload>, game: TavernGame):
   if (!joueur) return undefined;
   const cible = p.target ?? game.pot!.targetRange?.min ?? 0;
   const title = t('tavern.potTour', { who: joueur.label, cible });
-  const decl = potDecl(game);
   const hero = joueur.hero ? actorIn(get(), joueur.id) : undefined;
   if (hero && surfaceOf(get, hero.id)) {
-    const etape = tableStep({
-      id: `${TAVERN_POT_KIND}-${seq.manche}`,
-      kind: TAVERN_POT_KIND,
-      label: title,
-      icon: 'navigation/des',
-      actorId: hero.id,
-      table: decl,
-      stake: enjeuDeLaPartie(game, p, get().catalogue),
-      meta: { gameId: game.id, seat: p.seat ?? 0, cible },
-    });
-    if (etape) return { title, icon: 'navigation/des', steps: [etape] };
+    const steps = etapesDuLancer(get, seq, game, joueur, cible, false);
+    if (steps.length) return { title, icon: 'navigation/des', steps };
   }
-  const tire = tirageDeTable(decl, get);
+  const n = desDuTour(get, game, joueur);
+  const { die } = game.pot!;
+  const potRoll = n === die.n ? tirageDeTable(potDecl(game), get).roll
+    : meilleurTotal(seq.parametres, p, cible, gardesDuTour(Array.from({ length: n }, () => deNuJete({ spec: { n: 1, sides: die.sides } }).total), die.n).map((g) => g.total));
   const etape = displayStep({
     id: `${TAVERN_POT_KIND}-${seq.manche}`,
     kind: TAVERN_POT_KIND,
     label: title,
     icon: 'navigation/des',
     ...(hero ? { actorId: hero.id } : { worldOwner: true as const }),
-    meta: { gameId: game.id, seat: p.seat ?? 0, cible, potRoll: tire.roll },
+    meta: { gameId: game.id, seat: p.seat ?? 0, cible, potRoll },
   });
   return { title, icon: 'navigation/des', steps: [etape], immediate: true };
 }
@@ -476,8 +552,10 @@ export function potClose(ctx: SequenceCloseCtx<TavernPayload>): SequenceVerdict<
     };
   }
 
-  const tour = mancheClose.participants.find((s) => s.kind === TAVERN_POT_KIND);
-  const total = tour ? potTotalOf(tour) : null;
+  const derniere = (kind: string): CascadeStep | undefined => mancheClose.participants.filter((s) => s.kind === kind).pop();
+  const garde = derniere(TAVERN_KEEP_KIND);
+  const tour = derniere(TAVERN_POT_KIND);
+  const total = garde?.chosen && garde.chosen !== RELANCE_DU_POT ? Number(garde.chosen) : tour ? potTotalOf(tour) : null;
   const joueur = seats[p.seat ?? 0];
   if (total == null || !joueur) return { suite: 'fin', issue: potIssue(p) };
 
@@ -528,7 +606,10 @@ export function potSettle(
   const abandon = fin === 'abandon';
   const manches = Math.max(abandon ? 0 : 1, (p.manche ?? 1) - 1);
   finalizeTavernGame(get, set, game, p, challenger, { winner, dr: { joueur: p.gains?.[p.challengerId] ?? 0, adversaire: 0 }, rounds: manches },
-    { partie: { forme: 'pot', mise: p.stakeBrass }, abandon, verse: rendu });
+    {
+      partie: { forme: 'pot', mise: p.stakeBrass, soldes: (p.seats ?? []).map((s) => ({ joueur: { id: s.id, nom: s.label }, montant: rendu[s.id] ?? 0 })) },
+      abandon, verse: Object.fromEntries((p.seats ?? []).flatMap((s) => (s.hero && rendu[s.id] ? [[s.id, rendu[s.id]]] : []))),
+    });
 }
 
 /** L'ÉGALITÉ QUI SE REMISE : chaque joueur remet sa mise ou abandonne (`potRemet`), puis la manche se rejoue. Un abandon

@@ -35,7 +35,7 @@ export function estSuiteVitest(rel: string): boolean;
 /** Le SUFFIXE d'un KIT de test (`.testkit.` + `MOTIF_D_EXTENSION`), source de `EST_KIT_DE_TEST`. */
 export const SUFFIXE_KIT: string;
 
-/** Un KIT de test en FIN de nom : ni une suite (`x.testkit.test.ts`), ni sa déclaration (`.testkit.d.mts`). */
+/** Un KIT de test en FIN de nom : ni une suite, ni sa déclaration (`.testkit.d.mts`). */
 export const EST_KIT_DE_TEST: RegExp;
 
 /** Ce chemin désigne-t-il un kit de test ou une recette de preuve native, hors production ? */

@@ -281,7 +281,7 @@ export const poseurDeLaZone = (z: Pick<BattleZone, 'casterId'>, combatants: read
 /** Pourquoi la zone est sans effet sur `c` : posée par un Sort auquel il est immunisé (`immuniseAuSort`) ; `null` sinon.
  *  SEUL prédicat de la traversée, du Test de traversée et du Round. VDM 80 l.16, l.53 ; ZI 35 l.27 ; RM 06 l.119-121 */
 export const zoneSansEffetSur = (z: BattleZone, c: Combatant, cat: Catalogue = catalogueDuProcessus()): Extract<RaisonSansObjet, { motif: 'immuniteAuxSorts' }> | null =>
-  z.source?.kind === 'sort' && immuniseAuSort(c.traits, { famille: entreeDe('spells', z.source.id, cat)?.famille, domaine: z.domain?.id }, cat)
+  z.source?.kind === 'sort' && immuniseAuSort(c, { famille: entreeDe('spells', z.source.id, cat)?.famille, domaine: z.domain?.id }, cat)
     ? { motif: 'immuniteAuxSorts', sort: z.source.id } : null;
 
 /** Ce dont l'appartenance d'un corps à une zone se lit : son ancre, son empreinte ou son rayon, et son altitude. */
@@ -429,7 +429,7 @@ function dansLaForme(t: PartDeZone, p: Pt, marge = 0): boolean {
 
 /** La case `c` est-elle dans la ligne `ligne` partie d'`origine` vers `visee` ? Le centre de la case est à au plus une
  *  demi-largeur plus une demi-case de l'axe, devant l'origine, et à au plus `longueur` cases de Chebyshev d'elle : la
- *  bande n'a aucun trou et toute visée à portée est dans la ligne. LRCC 23 l.191, l.381 */
+ *  bande n'a aucun trou et toute visée à portée est dans la ligne. LRCC 23 l.191, l.379 */
 export function dansLaLigne(c: Pt, origine: Pt, visee: Pt, ligne: Extract<FormeDeZdE, { kind: 'ligne' }>): boolean {
   const axe = surLAxe(c, origine, visee);
   return !!axe && axe.distanceALAxe <= (ligne.largeur - 1) / 2 + 0.5 + EPSILON && axe.projection > EPSILON && chebyshev(origine, c) <= ligne.longueur;

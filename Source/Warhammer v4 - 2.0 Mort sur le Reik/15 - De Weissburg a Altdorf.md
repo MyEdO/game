@@ -36,11 +36,9 @@ La Main Pourpre s'attendait à ce que les aventuriers arrivent à Altdorf, car s
 
 Les adeptes surveillent les quais, mais cette fois, ils ne tentent pas d'établir le contact. Au lieu de cela, deux adeptes de rang inférieur suivent les aventuriers nuit et jour, essayant de découvrir ce que le *Magister Impedimentae* Lieberung et ses compagnons sont en train de faire. Lorsque les aventuriers quitteront Altdorf, les adeptes loueront un petit bateau pour les suivre.
 
-Deux fois par jour, vous devez effectuer un Test d'**Initiative Intermédiaire (+0)** secret, en utilisant la valeur d'Initiative la plus élevée parmi les aventuriers, et accorder un bonus de +10 à 
+Deux fois par jour, vous devez effectuer un Test d'**Initiative Intermédiaire (+0)** secret, en utilisant la valeur d'Initiative la plus élevée parmi les aventuriers, et accorder un bonus de +10 à tout Personnage possédant le Talent Sixième sens. Réalisez ce Test lorsque les aventuriers s'arrêtent pour la nuit et lorsqu'ils reprennent leur voyage le matin.
 
-<span id="page-19-0" data-folio="20"></span>tout Personnage possédant le Talent Sixième sens. Réalisez ce Test lorsque les aventuriers s'arrêtent pour la nuit et lorsqu'ils reprennent leur voyage le matin.
-
-Si les aventuriers repèrent les adeptes, vous devez les décrire brièvement. Les adeptes doivent réaliser un Test d'**Intelligence Accessible (+20)** pour se rendre compte qu'ils ont été repérés. Ils feront ensuite de leur mieux pour éviter le combat avec les aventuriers. Si le Test est raté, ils se dirigeront droit dans une embuscade tendue par les Personnages.
+<span id="page-19-0" data-folio="20"></span>Si les aventuriers repèrent les adeptes, vous devez les décrire brièvement. Les adeptes doivent réaliser un Test d'**Intelligence Accessible (+20)** pour se rendre compte qu'ils ont été repérés. Ils feront ensuite de leur mieux pour éviter le combat avec les aventuriers. Si le Test est raté, ils se dirigeront droit dans une embuscade tendue par les Personnages.
 
 Si les adeptes sont capturés ou tués, la seule information que les aventuriers trouveront est une note (*Document 3* ci-dessous). Ne vous inquiétez pas si les adeptes de Weissbruck n'ont pas réussi à transmettre la paume pourpre. Vos joueurs n'auront aucune idée de ce qui se trame. Laissez-les élaborer toutes sortes de théories amusantes sur la nature de la « paume pourpre » qui se trouve sur la note.
 

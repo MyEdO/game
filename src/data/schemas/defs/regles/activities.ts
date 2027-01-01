@@ -1,16 +1,14 @@
 import { siteDActiviteSchema } from '../../grammaire/etatMagique';
 import { listeCle } from '../../grammaire/collection-cle';
-import { activityResolverSchema, outcomeBandSchema, epreuveSousLEtatSchema } from '../../grammaire/issuesDActivite';
+import { epreuveSousLEtatSchema, resolutionSchema, type FeuilleDeBoucle, type ResolutionDActivite } from '../../grammaire/resolutionDActivite';
 import { partDuConvoiSchema } from '../../grammaire/convoi';
 import { natureDeCibleSchema, porteUneCibleADesigner } from '../../grammaire/cibleDesignee';
 import { nommerChamps, nommerNoeud } from '../../grammaire/meta';
 /**
  * Schéma de `activities.json` — catalogue UNIQUE des Activités (LDB 23, EDOC 053, MDG 15,
- * ADE II 28 Bataille de masse), miroir strict de `ActivityDef` (`src/engine/equipageDEtape.ts`)
- * + `OutcomeBand`/`BattleOutcome`/`BattleCond`
- * (`.../activities.ts`) : aucun champ de l'interface n'est ABSENT du JSON.
+ * ADE II 28 Bataille de masse).
  *
- * Une entrée est l'UNION d'une entrée À RÉSOLVEUR (Test, bandes d'issues, résolveur) et d'une entrée D'OFFRE (`flow`,
+ * Une entrée est l'UNION d'une entrée À RÉSOLUTION (`resolution`, le Flow que joue sa boucle, `grammaire/resolutionDActivite.ts`) et d'une entrée D'OFFRE (`flow`,
  * `temps.activites`, `price` : la forme de l'offre, `grammaire/offre.ts`), qui ne partagent que l'identité,
  * l'affichage, `contexts`, `service`, `blocked`, `consultationLibre`, l'enjeu et sa règle, et l'accès (`when`/`refus`). `docs/plans/2026-12-01-lieu-unique.md`
  * § 7.4-7.5
@@ -22,8 +20,7 @@ import { blocageDeLivraison, coeurSchema, enumNomme, methodeDeFourrageSchema, ju
 import { difficultySchema } from '../../grammaire/valeurs/difficulte';
 import { foyerDeRegleSchema, enjeuParIssueSchema, stakeFormSchema } from '../../grammaire/valeurs/enjeu';
 import { moneyPartialSchema } from '../../grammaire/valeurs/monnaie';
-import { stageOutcomeSchema, quantiteDuTestSchema, montantDeLEntrepriseSchema, prixSchema } from '../../grammaire/mecanique/valeursDOp';
-import { testAuChoixSchema, voieAuChoixSchema, type TestAuChoix } from '../../grammaire/mecanique/tests';
+import { quantiteDuTestSchema, montantDeLEntrepriseSchema, prixSchema } from '../../grammaire/mecanique/valeursDOp';
 import { abimeDuBateauSchema, conditionAuxKinds } from '../../grammaire/mecanique/conditions';
 import { activiteEnGeoleSchema} from '../../grammaire/geole';
 import { refuserLAccesMuet } from '../../grammaire/acces';
@@ -31,8 +28,8 @@ import { champsDuPrixEtDeLAcces, tempsDActiviteSchema } from '../../grammaire/of
 import { sceneFlowSchema } from '../../defs-scenes/effets';
 import { estOpDuMonde } from '../../../../engine/famillesDOps';
 import { walkConditionLeaves } from '../../../../engine/flowCore';
-import type { GameOp } from '../../grammaire/mecanique/typesDesOps';
-import { recordDIds, ref, refOuSpec, refs } from '../../grammaire/ref';
+import { estTravailDeMer, feuillesDeLaResolution, testDeclare, testLibre } from '../../../../engine/resolutionDActivite';
+import { recordDIds, ref, refs } from '../../grammaire/ref';
 import { campDEtapeSchema } from '../../grammaire/campDEtape';
 import { ouvrageDActiviteSchema, soinDeLAchevementSchema } from '../../grammaire/ouvrage';
 import { CONDITION_KINDS_CARTE, type ConditionCondCtx } from '../../grammaire/campagne';
@@ -41,7 +38,7 @@ import { opsExecutees } from '../../grammaire/mecanique/opsExecutees';
 
 /** Les champs propres à l'entrée d'offre. */
 const CHAMPS_D_OFFRE = ['flow', 'temps', 'price', 'armeAuChoix', 'enCommun', 'sites'] as const;
-/** Les champs que l'entrée d'offre partage avec l'entrée à résolveur, hors enveloppe. */
+/** Les champs que l'entrée d'offre partage avec l'entrée à résolution, hors enveloppe. */
 const CHAMPS_PARTAGES = ['contexts', 'gatedByRule', 'service', 'blocked', 'consultationLibre', 'expert', 'rule', 'stake', 'stakeForm', 'when', 'refus', 'enGeole', 'pasApresLaBanque', 'once', 'where', 'designe', 'coeur', 'minInvest', 'enBref', 'gagnePain'] as const;
 const ADMIS_A_L_OFFRE: ReadonlySet<string> = new Set([...CLES_ENVELOPPE, 'variants', ...CHAMPS_PARTAGES, ...CHAMPS_D_OFFRE]);
 
@@ -58,9 +55,9 @@ const prixDActiviteSchema = z.union([
   }), { montant: { label: 'montant' }, payeur: { label: 'payeur' } }), { label: 'Lu sur l’établissement ou les revenus du héros' }),
 ]);
 
-/** L'entrée à résolveur : ni Flow ni temps d'offre ; le refine refuse ses autres champs d'offre. */
-type EntreeAResolveur = { flow?: undefined; temps?: undefined };
-/** L'entrée d'offre : son Flow et son temps ; le refine refuse ses champs d'entrée à résolveur. */
+/** L'entrée à résolution : ni Flow ni temps d'offre ; le refine refuse ses autres champs d'offre. */
+type EntreeAResolution = { flow?: undefined; temps?: undefined };
+/** L'entrée d'offre : son Flow et son temps ; le refine refuse ses champs d'entrée à résolution. */
 type EntreeDOffre = { flow: z.output<typeof sceneFlowSchema>; temps: z.output<typeof tempsDActiviteSchema> };
 
 export const file = 'activities.json';
@@ -89,6 +86,14 @@ export const sceneKindSchema = enumNomme({
   rally: 'Rassemblement',
 });
 
+type ContexteDActivite = z.output<typeof activityContextSchema>;
+
+/** Les contextes dont la boucle joue chaque feuille. */
+const BOUCLES: Readonly<Record<FeuilleDeBoucle['type'], readonly ContexteDActivite[]>> = {
+  compterALEtape: ['voyage', 'auberge'], peserSurLaBataille: ['bataille', 'bataille-round'], enchainerLesScenes: ['bataille-round'], surLesCreateurs: [],
+  commerceDOpportunite: ['mer'], cartographierLaMer: ['mer'], entrainerLEquipage: ['mer'], entretenirLeNavire: ['mer'],
+};
+
 const doc = document(
   'activities',
   famille,
@@ -100,15 +105,8 @@ const doc = document(
     service: ref('serviceDeLieu').optional(),
     /** LDB 23 l.213, l.238 ; CRB 048 l.129, l.210 */
     designe: z.array(natureDeCibleSchema).min(1).optional(),
-    /** LDB 23 l.207 ; AA 85 l.48 */
-    test: testAuChoixSchema.optional(),
-    /** Difficulté du Test dont la donnée ne nomme pas le sujet (`freeSkill`, résolveur qui le dérive
-     *  du héros) ; une option porte la sienne dans son `test`. */
-    difficulty: difficultySchema.optional(),
-    /** Le Test que le même jet confronte aussi, à toute voie. ADE II 28 l.19 ; LDB 12 l.202-206 */
-    combined: voieAuChoixSchema.optional(),
-    // ── ActivityDef propre ──
-    freeSkill: z.array(refOuSpec('skill')).min(1).optional(),
+    /** Le Flow que joue sa boucle : son Test, et ce que donne chaque issue. MyEdO/game#5483 */
+    resolution: resolutionSchema.optional(),
     /** LDB 12 l.170-185 */
     extended: nommerChamps(z.strictObject({ drPerStage: z.number().optional(), reussiteParEtape: z.literal(true).optional(),
       /** Un seul Test par trajet, réussi ou non, dont l'ouvrage s'achève à la dernière Étape. DSLF 119 l.25-27 */
@@ -123,19 +121,15 @@ const doc = document(
       .refine((e) => (e.valeurParEtape === undefined && e.soin === undefined) || ((!!e.reussiteParEtape || !!e.parTrajet) && !!e.acheve && e.valeurParEtape !== undefined), { error: 'La valeur par Étape est celle de l’objet que donne une réussite à chaque Étape.' }),
     { drPerStage: { label: "DR par étape" }, reussiteParEtape: { label: 'une réussite à chaque Étape' }, parTrajet: { label: 'un seul Test par trajet' }, acheve: { label: "à l’achèvement" }, valeurParEtape: { label: 'valeur par Étape couverte' }, soin: { label: 'ouvrage soigné' }, defauts: { label: 'Défauts d’un ouvrage manqué' } }).optional(),
     ouvrage: ouvrageDActiviteSchema.optional(),
-    /** MDG 80 l.33 */
-    prixParMarin: moneyPartialSchema.optional(),
     camp: campDEtapeSchema.optional(),
-    failExtenue: z.boolean().optional(),
     /** L'Activité ne se teste que sous cet État ; sans lui, elle réussit. DSLF 119 l.55 */
     testSiEtat: ref('etat').optional(),
     /** La Difficulté du Test de récupération de qui dort dehors, hors d'un camp reposant. DSLF 119 l.33 */
     recuperationAuCamp: difficultySchema.optional(),
     weatherMod: recordDIds('weatherCondition', z.number()).optional(),
-    resolver: activityResolverSchema.optional(),
     /** LDB 09 l.560-562 */
     fourrage: methodeDeFourrageSchema.optional(),
-    /** Ce que ses effets réparent, joués sur le bateau de la compagnie. Lustria 83 l.96 */
+    /** Ce qu'elle répare du bateau de la compagnie, que visent ses effets. Lustria 83 l.96 */
     repare: abimeDuBateauSchema.optional(),
     /** Les personnes que nourrit l'Activité, à la place de sa méthode à la règle (`rendementDuFourrage`). DSLF 118 l.7, l.15 */
     rendement: quantiteDuTestSchema.optional(),
@@ -145,8 +139,6 @@ const doc = document(
     facteurAuCritique: z.number().int().min(2).optional(),
     /** DSLF 116 l.13 */
     jumelage: jumelageSchema.optional(),
-    reussite: opsExecutees().optional(),
-    issues: z.array(outcomeBandSchema).optional(),
     where: refs('location').optional(),
     minInvest: moneyPartialSchema.optional(),
     /** L'expert que l'Activité d'interlude exige de connaître (`Combatant.expertConnu`) : `requis`, toujours ;
@@ -157,7 +149,6 @@ const doc = document(
     /** L'Activité à `flow` ne le joue qu'avec le dernier des héros du groupe à qui elle est ouverte à la prendre cet interlude.
      *  LSS 42 l.116 */
     enCommun: z.literal(true).optional(),
-    stageOutcome: stageOutcomeSchema.optional(),
     fermeeParLEtat: ref('etat').optional(),
     /** Le Test que passe d'abord qui souffre de l'État `etat`, dont l'échec est celui de l'Activité. DSLF 119 l.55 */
     epreuveSousLEtat: epreuveSousLEtatSchema.optional(),
@@ -171,10 +162,9 @@ const doc = document(
     /** Seul qui porte une arme à lame (`bladed`) peut la tenter. ADE II 29 l.209 */
     lame: z.literal(true).optional(),
     grantsFlag: z.string().optional(),
-    /** Réservoir de modificateur d'armée CONSOMMÉ par le Test de cette Activité (miroir de
-     *  `ActivityDef.testModFrom`) — Planification dépense `planningBonus` (ADE II 28 l.19/44). */
+    /** Réservoir de modificateur d'armée CONSOMMÉ par le Test de cette Activité — Planification dépense `planningBonus` (ADE II 28 l.19/44). */
     testModFrom: z.enum(['allyTestMod', 'firstRoundBonus', 'planningBonus']).optional(),
-    /** Difficulté DÉRIVÉE d'un écart de mesure d'armée (miroir de `ActivityDef.difficultyFrom`) —
+    /** Difficulté DÉRIVÉE d'un écart de mesure d'armée —
      *  Discours inspirant : écart de Puissance arrondi à la dizaine (ADE II 28 l.15). */
     difficultyFrom: nommerChamps(z.strictObject({
       gap: z.enum(['armyMight']),
@@ -236,36 +226,19 @@ const doc = document(
     },
     service: { label: 'Service où elle se mène', hint: 'Lieu de la ville où l’interlude montre l’Activité ; absent = aucun en particulier' },
     designe: { label: 'Cible à désigner', hint: 'Les natures de cible parmi lesquelles le héros désigne celle de l’Activité ; ses effets « à désigner » la reçoivent' },
-    test: { label: 'Test', hint: 'Le Test que tente l’acteur, sur la voie de son choix' },
-    difficulty: { label: 'Difficulté', hint: 'Difficulté du Test dont la Compétence est libre ou dérivée du héros' },
-    combined: {
-      label: 'Test combiné',
-      hint: 'Le second Test que le même jet confronte ; réussi seulement si les deux cibles sont atteintes',
-    },
-    freeSkill: {
-      label: 'Compétence libre',
-      hint: 'Compétences parmi lesquelles le joueur choisit celle pratiquée ; une Compétence sans Spécialisation les couvre toutes',
-    },
+    resolution: { label: 'Résolution', hint: 'Son Test, et ce que donne chaque issue' },
     extended: { label: 'Test étendu', hint: 'DR requis = un montant par Étape, ou une réussite à chaque Étape' },
-    prixParMarin: { label: 'Prix par marin formé' },
     ouvrage: { label: 'Ouvrage', hint: 'Son Test étendu se poursuit d’un interlude à l’autre' },
     camp: { label: 'Camp', hint: 'Les DR que le camp réussi offre en plus des siens, et la Compétence dont le succès soigne ; absent, chaque DR retire un Exténué ou soigne' },
-    failExtenue: { label: 'Échec inflige Exténué' },
     testSiEtat: { label: 'Testée sous cet État', hint: 'Sans cet État, l’Activité réussit sans Test' },
     recuperationAuCamp: { label: 'Récupération au camp', hint: 'Difficulté du Test de récupération de qui dort dehors, sauf camp reposant' },
     weatherMod: { label: 'Modificateur météo', hint: 'Modificateur au Test, par météo' },
-    resolver: { label: 'Résolveur dédié', hint: 'Logique de résolution dédiée, réutilisée plutôt que dupliquée' },
     fourrage: { label: 'Méthode de fourrage', hint: 'La méthode dont la règle donne le rendement' },
-    repare: { label: 'Répare le bateau', hint: 'Ses effets vont au bateau de la compagnie ; l’Activité ne s’offre que si le voyage l’a abîmé ainsi' },
+    repare: { label: 'Répare le bateau', hint: 'L’Activité ne s’offre que si le voyage l’a abîmé ainsi' },
     rendement: { label: 'Rendement propre', hint: 'Les personnes que nourrit le Test réussi ; absent, le rendement de la méthode à la règle' },
     tientLieuDe: { label: 'Tient lieu de', hint: 'L’Activité à la place de laquelle elle se joue : ce qui aide ou gêne l’une vaut pour elle' },
     facteurAuCritique: { label: 'Rendement à la réussite critique', hint: 'Combien de fois le rendement ; absent, une fois' },
     jumelage: { label: 'Menée de front avec', hint: 'Un même voyageur peut mener de front deux Activités du même groupe hors des routes' },
-    reussite: { label: 'Effets de réussite' },
-    issues: {
-      label: 'Table d’issues',
-      hint: 'Issues par bande de DR/résultat — prime sur les Effets de réussite simples',
-    },
     where: {
       label: 'Lieux requis',
       hint: 'Lieux de la carte du monde où l’Activité est proposable ; absent = partout',
@@ -274,7 +247,6 @@ const doc = document(
     expert: { label: 'Expert', hint: 'L’expert que le héros doit connaître pour pratiquer l’Activité' },
     consultationLibre: { label: 'Consultation libre', hint: 'L’expert connu se consulte sans dépenser d’Activité' },
     enCommun: { label: 'Prise en commun', hint: 'Elle n’a d’effet qu’une fois prise par tous les héros du groupe à qui elle est ouverte, pendant le même interlude' },
-    stageOutcome: { label: 'Issue par Étape', hint: 'Effet de portée Étape, pour les Activités de voyage' },
     fermeeParLEtat: { label: 'Fermée par l’État', hint: 'Qui en souffre pendant l’Étape ne peut pas l’entreprendre' },
     epreuveSousLEtat: { label: 'Test sous l’État', hint: 'Qui en souffre le réussit d’abord, ou manque l’Activité' },
     difficulteSousUneTente: { label: 'Difficulté sous une tente' },
@@ -347,10 +319,10 @@ const doc = document(
   {
     exiges: ['source', 'icon'],
     espace: { marqueurs: ['sceneKind'] },
-    variantes: ['test', 'stake', 'flow', 'descRef', 'source', 'extended', 'rendement', 'facteurAuCritique', 'failExtenue', 'issues', 'stageOutcome', 'testSiEtat', 'recuperationAuCamp', 'maison'],
+    variantes: ['resolution', 'stake', 'flow', 'descRef', 'source', 'extended', 'rendement', 'facteurAuCritique', 'testSiEtat', 'recuperationAuCamp', 'maison'],
     affinerEntree: (entree) =>
       entree.superRefine((v, ctx) => {
-        const a = v as { id: string; convoi?: unknown; resolver?: string; fourrage?: string; rendement?: object; facteurAuCritique?: number; contexts: string[]; prixParMarin?: object; sceneKind?: string; test?: TestAuChoix; combined?: unknown; variants?: { test?: TestAuChoix; stake?: unknown }[]; difficulty?: string; freeSkill?: unknown[]; failExtenue?: boolean; stake?: string | readonly unknown[]; stakeForm?: string; issues?: { ops?: GameOp[] }[] };
+        const a = v as { id: string; convoi?: unknown; ouvrage?: object; fourrage?: string; rendement?: object; facteurAuCritique?: number; contexts: ContexteDActivite[]; sceneKind?: string; resolution?: ResolutionDActivite; variants?: { resolution?: ResolutionDActivite; stake?: unknown }[]; stake?: string | readonly unknown[]; stakeForm?: string };
         if (a.contexts.includes('bataille-round') !== (a.sceneKind !== undefined)) {
           ctx.addIssue({ code: 'custom', path: ['sceneKind'], message: `${a.id} : une nature de scène est requise pour le contexte bataille-round et lui est réservée.` });
         }
@@ -362,46 +334,30 @@ const doc = document(
         }
         if (a.facteurAuCritique !== undefined && !a.fourrage) ctx.addIssue({ code: 'custom', path: ['facteurAuCritique'], message: `${a.id} : la réussite critique multiplie un fourrage.` });
         if (a.rendement && !a.fourrage) ctx.addIssue({ code: 'custom', path: ['rendement'], message: `${a.id} : un rendement propre est celui d’une méthode de fourrage.` });
-        if (a.resolver === 'shipMaintenance') {
-          if (!a.test) ctx.addIssue({ code: 'custom', path: ['test'], message: `${a.id} : l’Entretien du navire exige un Test` });
-          if (a.contexts.length !== 1 || !a.contexts.includes('mer')) {
-            ctx.addIssue({ code: 'custom', path: ['contexts'], message: `${a.id} : l’Entretien du navire relève du contexte mer` });
-          }
-          if (!a.stake) ctx.addIssue({ code: 'custom', path: ['stake'], message: `${a.id} : l’Entretien du navire exige un enjeu de Test` });
+        const resolutions = [{ de: a.resolution, chemin: ['resolution'] as (string | number)[] }, ...(a.variants ?? []).map((x, i) => ({ de: x.resolution, chemin: ['variants', i, 'resolution'] }))];
+        for (const { de, chemin } of resolutions) for (const { effet, sur } of feuillesDeLaResolution(de)) {
+          const path = [...chemin, ...sur];
+          if (effet.type !== 'ops') {
+            if (a.contexts.some((c) => !BOUCLES[effet.type].includes(c))) ctx.addIssue({ code: 'custom', path, message: `${a.id} : « ${effet.type} » ne se joue que dans sa boucle (${BOUCLES[effet.type].join(', ') || 'aucun contexte'}).` });
+            if (estTravailDeMer(effet)) {
+              if (!testDeclare({ resolution: de })) ctx.addIssue({ code: 'custom', path: chemin, message: `${a.id} : un travail de mer se joue à un Test.` });
+              if (!a.stake) ctx.addIssue({ code: 'custom', path: ['stake'], message: `${a.id} : le Test d’un travail de mer dit son enjeu.` });
+            }
+            if (effet.type === 'entrainerLEquipage' && !testDeclare({ resolution: de })?.skill) ctx.addIssue({ code: 'custom', path: chemin, message: `${a.id} : l’instructeur de l’équipage passe le Test d’une Compétence.` });
+          } else if (effet.on === 'heros' && a.contexts.some((c) => c !== 'interlude')) effet.ops.forEach((o, j) => {
+            if (estOpDuMonde(o)) ctx.addIssue({ code: 'custom', path: [...path, 'ops', j, 'op'], message: `${a.id} : « ${o.op} » est une op du monde : seule une Activité d’interlude la joue sur son héros.` });
+          });
         }
-        if (a.resolver && a.contexts.some((c) => c !== 'mer')) {
-          ctx.addIssue({ code: 'custom', path: ['resolver'], message: `${a.id} : un résolveur joue un poste de mer, et lui seul.` });
-        }
-        if ((a.resolver === 'crewTraining') !== (a.prixParMarin !== undefined)) {
-          ctx.addIssue({ code: 'custom', path: ['prixParMarin'], message: `${a.id} : le prix par marin est requis par le résolveur « crewTraining » et lui est réservé.` });
-        }
-        if (a.resolver === 'crewTraining' && !a.difficulty) {
-          ctx.addIssue({ code: 'custom', path: ['difficulty'], message: `${a.id} : le Test de la Compétence enseignée exige sa Difficulté.` });
-        }
-        if (a.resolver === 'crewTraining' && !a.test?.skill) {
-          ctx.addIssue({ code: 'custom', path: ['test'], message: `${a.id} : l’instructeur de l’équipage passe le Test d’une Compétence.` });
-        }
-        if ((v as { ouvrage?: object }).ouvrage) {
-          if (!a.test) ctx.addIssue({ code: 'custom', path: ['test'], message: `${a.id} : un ouvrage se mène par les Tests de l’Activité.` });
+        if (a.ouvrage) {
+          if (!testDeclare(a)) ctx.addIssue({ code: 'custom', path: ['resolution'], message: `${a.id} : un ouvrage se mène par les Tests de l’Activité.` });
           if (a.contexts.some((c) => c !== 'interlude')) ctx.addIssue({ code: 'custom', path: ['contexts'], message: `${a.id} : un ouvrage se mène en interlude.` });
         }
         if (porteUneCibleADesigner(Reflect.get(v, 'flow')) !== ((v as { designe?: unknown }).designe !== undefined)) {
           ctx.addIssue({ code: 'custom', path: ['designe'], message: `${a.id} : les natures de cible (« designe ») sont requises par un effet « à désigner » et lui sont réservées.` });
         }
         const variantes = a.variants ?? [];
-        if (a.resolver !== 'crewTraining' && (a.test || variantes.some((x) => x.test)) && a.difficulty) {
-          ctx.addIssue({ code: 'custom', path: ['difficulty'], message: `${a.id} : la Difficulté du Test vit au Test (\`test.difficulty\`), pas à l’Activité` });
-        }
-        if (a.combined && !a.test) ctx.addIssue({ code: 'custom', path: ['combined'], message: `${a.id} : un Test combiné double le Test de l’Activité.` });
-        if (a.contexts.some((c) => c !== 'interlude')) (a.issues ?? []).forEach((b, i) => (b.ops ?? []).forEach((o, j) => {
-          if (estOpDuMonde(o)) ctx.addIssue({ code: 'custom', path: ['issues', i, 'ops', j, 'op'], message: `${a.id} : « ${o.op} » est une op du monde : seule une Activité d’interlude la joue.` });
-        }));
-        if (a.freeSkill && a.contexts.includes('mer')) {
-          ctx.addIssue({ code: 'custom', path: ['freeSkill'], message: `${a.id} : une Activité de contexte mer ne déclare pas de Compétence libre — le choix d’Activité en mer ne nomme aucune Compétence (MDG 80 l.3-37)` });
-        }
-        if (a.failExtenue && a.contexts.includes('mer')) {
-          ctx.addIssue({ code: 'custom', path: ['failExtenue'], message: `${a.id} : une Activité de contexte mer ne déclare pas « Échec inflige Exténué » — l’Exténué d’échec est celui des Activités de voyage (EDOC 053 l.7), absent des Activités en mer (MDG 80 l.3-37)` });
-        }
+        // MDG 80 l.3-37
+        if (testLibre(a) && a.contexts.includes('mer')) ctx.addIssue({ code: 'custom', path: ['resolution', 'test'], message: `${a.id} : une Activité de contexte mer ne déclare pas de Compétence libre : le choix d’Activité en mer ne nomme aucune Compétence.` });
         const garde = v as { defense?: number; poursuite?: unknown; adversaires?: unknown };
         if (garde.adversaires && !garde.defense && !garde.poursuite) {
           ctx.addIssue({ code: 'custom', path: ['adversaires'], message: `${a.id} : des adversaires tiennent une défense ou une poursuite de site (« defense » ou « poursuite »).` });
@@ -424,10 +380,10 @@ const doc = document(
           return;
         }
         if (offre.temps === undefined) ctx.addIssue({ code: 'custom', path: ['temps'], message: `${a.id} : une entrée d’offre dit les Activités qu’elle coûte (« temps.activites »).` });
-        for (const cle of Object.keys(offre)) if (!ADMIS_A_L_OFFRE.has(cle)) ctx.addIssue({ code: 'custom', path: [cle], message: `${a.id} : « ${cle} » appartient à l’entrée à résolveur ; une entrée d’offre se joue par son enchaînement.` });
+        for (const cle of Object.keys(offre)) if (!ADMIS_A_L_OFFRE.has(cle)) ctx.addIssue({ code: 'custom', path: [cle], message: `${a.id} : « ${cle} » appartient à l’entrée à résolution ; une entrée d’offre se joue par son enchaînement.` });
         refuserLAccesMuet(offre, ctx, 'une Activité');
       })
-        .refine((e): e is EntreeAResolveur | EntreeDOffre => Reflect.get(e, 'flow') === undefined || Reflect.get(e, 'temps') !== undefined, { path: ['temps'], error: 'une entrée d’offre dit les Activités qu’elle coûte.', when: (p) => p.issues.length === 0 }),
+        .refine((e): e is EntreeAResolution | EntreeDOffre => Reflect.get(e, 'flow') === undefined || Reflect.get(e, 'temps') !== undefined, { path: ['temps'], error: 'une entrée d’offre dit les Activités qu’elle coûte.', when: (p) => p.issues.length === 0 }),
   },
 );
 

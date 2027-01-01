@@ -6,6 +6,7 @@
  *  - la RANGÉE porte le contexte de test étendu (extendedDrDone/extendedDrTarget) → barre de DR
  *    ATTACHÉE à SA rangée, persistante après validation.
  */
+import { etape, resolution } from '../engine/resolution.testkit';
 import { elanFixe } from '../engine/elan.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuJeu5e, ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -110,8 +111,8 @@ function poserLesCartographes(parEtape: { drPerStage: number } | { reussiteParEt
     'profils-de-voyage.json': fond['profils-de-voyage.json'].map(({ activites: _fermees, ...profil }) => profil),
     'activities.json': [...fond['activities.json'], {
       id: CARTES_DE_FIXTURE, type: 'activities', label: 'Cartes de fixture', icon: 'navigation/campagne', contexts: ['voyage'], source: LIVRE_DE_LA_CARTE.carte.source,
-      test: { skill: { id: 'metier', spec: 'cartographe' }, difficulty: 'intermediaire' },
-      extended: { ...parEtape, acheve: [{ op: 'giveTrapping', objet: { id: CARTE_DE_FIXTURE } }] }, stageOutcome: 'mapMade',
+      resolution: resolution({ skill: { id: 'metier', spec: 'cartographe' }, difficulty: 'intermediaire' }, [etape('mapMade')], [etape('mapMade')]),
+      extended: { ...parEtape, acheve: [{ op: 'giveTrapping', objet: { id: CARTE_DE_FIXTURE } }] },
     }],
   }));
   banc.setState({

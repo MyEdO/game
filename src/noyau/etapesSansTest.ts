@@ -6,7 +6,7 @@ import type { Get, Set } from './flowTypes';
 import type { Jeu } from './etat';
 import type { SeuilDeSauvegarde } from '../engine/traits/dispatch';
 import type { CascadeStep, PendingCascade, SeuilVerdict } from './pendings/cascade';
-import type { CascadeStepMeta } from './pendings/etape';
+import type { CascadeStepMeta } from './pendings/metaDEtape';
 import type { IncantationDue } from './pendings/incantation';
 import type { PendingWardSave, PendingAbsorption, PendingCasseDArme } from './pendings/suiteDuCoup';
 import type { BuiltCascadeStep } from './stepBrand';

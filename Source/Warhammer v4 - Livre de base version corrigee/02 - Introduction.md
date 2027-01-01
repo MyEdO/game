@@ -14,7 +14,7 @@ Préparez-vous à des combats de rue, à lutter pour votre survie et à affronte
 
 # **Les jeux de rôle**
 
-**Warhammer Fantasy le Jeu de Rôle** est un jeu de rôle sur table ( JdR). Vous êtes peut-être plus familier avec les JdR sur ordinateur ou sur console. Dans ce cas, vous devriez vous sentir à l'aise. Un membre de votre groupe tiendra le rôle du Meneur de Jeu (MJ) – qui décrit l'univers et ce qui s'y déroule – et tous les autres seront les Joueurs – les protagonistes du jeu, interagissant avec l'univers proposé par le MJ. Les Joueurs indiquent au MJ ce que font leurs Personnages, et le MJ interprète l'issue de ces actions, en utilisant si nécessaire les règles du jeu. Le jeu se déroule ainsi, avec les Joueurs
+**Warhammer Fantasy le Jeu de Rôle** est un jeu de rôle sur table (JdR). Vous êtes peut-être plus familier avec les JdR sur ordinateur ou sur console. Dans ce cas, vous devriez vous sentir à l'aise. Un membre de votre groupe tiendra le rôle du Meneur de Jeu (MJ) – qui décrit l'univers et ce qui s'y déroule – et tous les autres seront les Joueurs – les protagonistes du jeu, interagissant avec l'univers proposé par le MJ. Les Joueurs indiquent au MJ ce que font leurs Personnages, et le MJ interprète l'issue de ces actions, en utilisant si nécessaire les règles du jeu. Le jeu se déroule ainsi, avec les Joueurs
 
 # LANCER LES DÉS
 
@@ -47,7 +47,7 @@ Pour que les règles restent claires, ce livre adopte quelques moyens simples po
 
 **Tests :** quand il vous est demandé d'effectuer un Test (voir page 149), il est indiqué en **gras** afin que vous puissiez le trouver facilement pendant la partie. – **Exemple :** effectuez un Test de **Perception Accessible (+20)**.
 
-**Acronymes :** le livre de règles les évite le plus possible, mais il est important dans les jeux de rôle ( JdR) comme **Warhammer Fantasy le Jeu de Rôle (WFJDR)** d'expliquer les acronymes la première fois que le mot est utilisé. Le Meneur de Jeu (MJ) qui dirige la partie peut toujours lever toute confusion.
+**Acronymes :** le livre de règles les évite le plus possible, mais il est important dans les jeux de rôle (JdR) comme **Warhammer Fantasy le Jeu de Rôle (WFJDR)** d'expliquer les acronymes la première fois que le mot est utilisé. Le Meneur de Jeu (MJ) qui dirige la partie peut toujours lever toute confusion.
 
 **Conseil :** nos Personnages sont à votre disposition dans des encadrés tout au long du livre pour vous offrir des conseils et des règles optionnelles. Chacun traite d'éléments différents du jeu. Si vous voulez en savoir plus au sujet de ces Personnages, référez-vous à la **Boîte d'Initiation de Warhammer (WFJDR)**.
 

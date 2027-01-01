@@ -75,8 +75,8 @@ import { cloturer, confierLaSuite, jouerLesClotures } from '../effets/suites';
 import { walkConditionLeaves } from '../../engine/flowCore';
 import { DIFFICULTE_PAR_DEFAUT } from '../../engine/types';
 import type { CascadeStep } from '../pendings/cascade';
+import type { CascadeStepMeta } from '../pendings/metaDEtape';
 import type { Cloture } from '../pendings/cloture';
-import type { CascadeStepMeta } from '../pendings/etape';
 import type { Get, Set } from '../flowTypes';
 import type { CampaignVessel, Jeu } from '../etat';
 import {
@@ -431,7 +431,7 @@ export function calculDeLHumeur(get: Get, tirage: keyof typeof TIRAGES_SOUS_HUME
 /** Les tirages que décale l'Humeur de Manann, lue à leur ouverture. MDG 78 l.28, MDG 79 l.11, l.50 */
 export const TIRAGES_SOUS_HUMEUR = {
   [SEA_BOARD_EVENT_KIND]: tirageDeLEvenementDeBord,
-  [PALIER_RAPIDE]: (get, meta) => etapeDuPalierRapide(get, Number(meta.crewDR ?? 0)),
+  [PALIER_RAPIDE]: (get, meta) => etapeDuPalierRapide(get, meta.crewDR ?? 0),
   [EVENEMENT_DE_PORT]: (get, meta) => tirageDeLEvenementDePort(get, meta.relache === true),
 } satisfies Record<string, (get: Get, meta: CascadeStepMeta) => BuiltCascadeStep>;
 
@@ -487,7 +487,7 @@ function reprendreLaJourneeDeMer(get: Get, set: Set): BuiltCascadeStep[] {
   return etapesApresLesPerils(get, set, []);
 }
 
-/** Les étapes du bord : le dé d'un facteur que ses occupants remplissent, sinon la journée. SWC 03 l.410 ; HEPG 46 l.83 */
+/** Les étapes du bord : le dé d'un facteur que ses occupants remplissent, sinon la journée. SWC 03 l.408 ; HEPG 46 l.83 */
 export function etapesDuBord(get: Get, set: Set): BuiltCascadeStep[] {
   const faveur = reglerLesFacteursDuBord(get, set);
   return faveur ? [faveur] : buildSeaDayCascade(get, set);

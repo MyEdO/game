@@ -3,7 +3,7 @@
  * graphie de la grammaire, `ref(type, extra)` : l'identité passe sous `id`, la charge reste à côté.
  *
  * GESTE : toute liste `prosthesis` : `{ trappingId, cancels }` devient `{ id, cancels }`
- * (`protheseSchema`, `src/data/schemas/defs/traumas.ts`) — `traumas.json`.
+ * (`protheseSchema`, `src/data/schemas/defs/combat/traumas.ts`) — `traumas.json`.
  * `SceneEntity.tavernGame` (`offreDeTaverneSchema`) : 0 graphie dans les scènes commitées, rien à écrire.
  *
  * ENTRÉES : écrite — `src/data/traumas.json`.

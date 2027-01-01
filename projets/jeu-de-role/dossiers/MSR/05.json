@@ -51,8 +51,8 @@
       "id": "imp7",
       "texte": "Après le sort de la Main Pourpre (sauf Test de Calme réussi), les mains du double de Lieberung restent pourpres pendant neuf jours, ce qui pèse sur la suite face aux répurgateurs et aux PNJ avertis.",
       "ref": [
-        "MSR 48 l.31",
-        "MSR 48 l.33"
+        "MSR 48 l.29",
+        "MSR 48 l.31"
       ]
     },
     {
@@ -143,8 +143,8 @@
         "MSR 48 l.11",
         "MSR 48 l.21",
         "MSR 48 l.23",
-        "MSR 48 l.31",
-        "MSR 48 l.35"
+        "MSR 48 l.29",
+        "MSR 48 l.33"
       ]
     },
     {
@@ -384,7 +384,7 @@
         "coupe"
       ],
       "ref": [
-        "MSR 48 l.33"
+        "MSR 48 l.31"
       ]
     },
     {
@@ -433,7 +433,7 @@
       "texte": "Les moments embarrassants liés aux mains pourpres (questions de PNJ, gants, répurgateur) sont à jouer ou non par le MJ.",
       "type": "encart-optionnel",
       "ref": [
-        "MSR 48 l.33"
+        "MSR 48 l.31"
       ]
     },
     {
@@ -531,7 +531,7 @@
       "texte": "Fuite du sorcier de la Main Pourpre : il « devrait pouvoir s'échapper facilement en ville », mais les aventuriers peuvent le capturer et briser sa volonté s'ils sont « suffisamment habiles et chanceux » ; le livre ne dit pas comment le résoudre.",
       "type": "consequence-ouverte",
       "ref": [
-        "MSR 48 l.35"
+        "MSR 48 l.33"
       ]
     },
     {
@@ -557,22 +557,22 @@
       "texte": "La lettre cachetée de cire violette au sceau en forme de main, avec la mèche de cheveux volée à un Personnage, exige 20 000 Couronnes d'or à Altdorf ou Middenheim.",
       "ref": [
         "MSR 48 l.23",
-        "MSR 48 l.25",
-        "MSR 48 l.29"
+        "MSR 48 l.23",
+        "MSR 48 l.27"
       ]
     },
     {
       "id": "ind2",
       "texte": "Le serveur désigne l'expéditeur : une silhouette encapuchonnée près de la porte, entourée de quatre coupe-jarrets.",
       "ref": [
-        "MSR 48 l.31"
+        "MSR 48 l.29"
       ]
     },
     {
       "id": "ind3",
       "texte": "Le sorcier capturé révèle seulement son ordre de délivrer la lettre et l'avertissement ; brisé, il n'identifie que les membres de sa loge, déjà enfuis.",
       "ref": [
-        "MSR 48 l.35"
+        "MSR 48 l.33"
       ]
     },
     {
@@ -674,15 +674,15 @@
       "texte": "La Main Pourpre prend le double de Lieberung pour un Magister Impedimentae en cavale ; la hiérarchie presse car le double et son prétendu héritage échappent au culte.",
       "ref": [
         "MSR 48 l.21",
-        "MSR 48 l.29"
+        "MSR 48 l.27"
       ]
     },
     {
       "id": "sec5",
       "texte": "Le sort lancé à l'auberge est une version magique et plus radicale de la « Paume pourpre ».",
       "ref": [
-        "MSR 48 l.31",
-        "MSR 48 l.35"
+        "MSR 48 l.29",
+        "MSR 48 l.33"
       ]
     },
     {
@@ -760,7 +760,7 @@
       "evenement": "Le personnage encapuchonné lance un sort, protégé par ses coupe-jarrets.",
       "condition": "« Voyant les aventuriers regarder dans sa direction ».",
       "ref": [
-        "MSR 48 l.31"
+        "MSR 48 l.29"
       ]
     },
     {
@@ -768,7 +768,7 @@
       "evenement": "Le sorcier quitte l'auberge tandis que les coupe-jarrets empêchent la poursuite.",
       "condition": "« Après avoir lancé le sort ».",
       "ref": [
-        "MSR 48 l.35"
+        "MSR 48 l.33"
       ]
     },
     {
@@ -776,7 +776,7 @@
       "evenement": "Les membres de la loge du sorcier fuient la ville.",
       "condition": "« dès qu'ils se seront aperçus qu'il n'était pas venu faire son rapport ».",
       "ref": [
-        "MSR 48 l.35"
+        "MSR 48 l.33"
       ]
     },
     {
@@ -842,8 +842,8 @@
       "evenement": "Des PNJ interrogent les aventuriers sur les mains du Personnage et ses gants ; le sort peut lui attirer des ennuis.",
       "condition": "« si un répurgateur ou tout autre PNJ connaissant les Puissances de la Ruine et leurs adeptes venait à apercevoir la couleur de ses mains », pendant les neuf jours du sort.",
       "ref": [
-        "MSR 48 l.31",
-        "MSR 48 l.33"
+        "MSR 48 l.29",
+        "MSR 48 l.31"
       ]
     },
     {
@@ -956,7 +956,7 @@
       "motivation": "Le livre n'en donne aucune ; il répond si les aventuriers demandent de qui vient la lettre.",
       "ref": [
         "MSR 48 l.23",
-        "MSR 48 l.31"
+        "MSR 48 l.29"
       ]
     },
     {
@@ -965,8 +965,8 @@
       "role": "Porteur de l'avertissement : lance le sort qui teint les mains du double de Lieberung en pourpre, puis quitte l'auberge.",
       "motivation": "Il a reçu l'ordre de délivrer la lettre et cet avertissement ; il préfère mourir plutôt qu'être capturé ; brisé, il ne peut identifier que les membres de sa loge, déjà en fuite.",
       "ref": [
-        "MSR 48 l.31",
-        "MSR 48 l.35"
+        "MSR 48 l.29",
+        "MSR 48 l.33"
       ]
     },
     {
@@ -975,8 +975,8 @@
       "role": "Escorte à la mine patibulaire, à l'auberge.",
       "motivation": "Arrêter quiconque s'en prend au sorcier avant la fin de l'incantation, puis empêcher la poursuite.",
       "ref": [
-        "MSR 48 l.31",
-        "MSR 48 l.35"
+        "MSR 48 l.29",
+        "MSR 48 l.33"
       ]
     },
     {
@@ -1027,7 +1027,7 @@
       "motivation": "Récupérer les 20 000 Couronnes d'or et le Magister Impedimentae en cavale ; ils sont de plus en plus mécontents de l'incompétence de leurs agents de Kemperbad.",
       "ref": [
         "MSR 48 l.21",
-        "MSR 48 l.29",
+        "MSR 48 l.27",
         "MSR 50 l.9",
         "MSR 50 l.32"
       ]
@@ -1038,7 +1038,7 @@
       "role": "Menace possible tant que les mains du double de Lieberung sont pourpres.",
       "motivation": "Le livre n'en donne aucune ; il dit seulement que le Personnage pourrait avoir des ennuis si ce PNJ apercevait la couleur de ses mains.",
       "ref": [
-        "MSR 48 l.33"
+        "MSR 48 l.31"
       ]
     },
     {
@@ -1096,7 +1096,7 @@
       "ref": [
         "MSR 48 l.21",
         "MSR 48 l.23",
-        "MSR 48 l.31"
+        "MSR 48 l.29"
       ]
     },
     {
@@ -1188,7 +1188,7 @@
       "nature": "narration-a-reformuler",
       "ref": [
         "MSR 48 l.23",
-        "MSR 48 l.25"
+        "MSR 48 l.23"
       ]
     },
     {
@@ -1196,8 +1196,8 @@
       "texte": "Lettre de la Main Pourpre, de « Cher ami, » à « À très bientôt... ».",
       "nature": "document-verbatim",
       "ref": [
-        "MSR 48 l.27",
-        "MSR 48 l.29"
+        "MSR 48 l.25",
+        "MSR 48 l.27"
       ]
     },
     {
@@ -1205,7 +1205,7 @@
       "texte": "Le serveur désigne la silhouette encapuchonnée près de la porte, entourée de quatre coupe-jarrets, qui commence à lancer un sort ; les mains du double de Lieberung deviennent pourpres.",
       "nature": "narration-a-reformuler",
       "ref": [
-        "MSR 48 l.31"
+        "MSR 48 l.29"
       ]
     },
     {
@@ -1213,7 +1213,7 @@
       "texte": "Questions de PNJ sur les mains pourpres et les gants que le Personnage ne retire jamais.",
       "nature": "motivation-a-authorer",
       "ref": [
-        "MSR 48 l.33"
+        "MSR 48 l.31"
       ]
     },
     {
@@ -1221,7 +1221,7 @@
       "texte": "Aveux du sorcier capturé : ordre de délivrer la lettre et l'avertissement, identité des seuls membres de sa loge.",
       "nature": "motivation-a-authorer",
       "ref": [
-        "MSR 48 l.35"
+        "MSR 48 l.33"
       ]
     },
     {
@@ -1451,7 +1451,7 @@
       "competence": "Calme",
       "difficulte": "Intermédiaire (+0)",
       "ref": [
-        "MSR 48 l.31"
+        "MSR 48 l.29"
       ]
     },
     {
@@ -1477,8 +1477,8 @@
       "id": "renc2",
       "texte": "Kemperbad, auberge : un sorcier encapuchonné de la Main Pourpre lance un sort, protégé par quatre coupe-jarrets qui s'interposent puis empêchent la poursuite.",
       "ref": [
-        "MSR 48 l.31",
-        "MSR 48 l.35"
+        "MSR 48 l.29",
+        "MSR 48 l.33"
       ]
     },
     {
@@ -1556,7 +1556,7 @@
       "id": "rec3",
       "texte": "Objet rendu : la lettre contient la mèche de cheveux volée à un Personnage lors de la visite précédente.",
       "ref": [
-        "MSR 48 l.25"
+        "MSR 48 l.23"
       ]
     },
     {
@@ -1646,8 +1646,8 @@
       "portee": "campagne",
       "ref": [
         "MSR 48 l.21",
-        "MSR 48 l.25",
-        "MSR 48 l.29"
+        "MSR 48 l.23",
+        "MSR 48 l.27"
       ]
     },
     {
@@ -1694,8 +1694,8 @@
       "sens": "produit",
       "portee": "chapitre",
       "ref": [
-        "MSR 48 l.31",
-        "MSR 48 l.33"
+        "MSR 48 l.29",
+        "MSR 48 l.31"
       ]
     },
     {
@@ -1704,7 +1704,7 @@
       "sens": "produit",
       "portee": "chapitre",
       "ref": [
-        "MSR 48 l.35"
+        "MSR 48 l.33"
       ]
     },
     {
@@ -1835,7 +1835,7 @@
       "id": "dur9",
       "texte": "Les mains du double de Lieberung restent pourpres pendant neuf jours.",
       "ref": [
-        "MSR 48 l.31"
+        "MSR 48 l.29"
       ]
     },
     {
@@ -1850,7 +1850,7 @@
       "id": "dur11",
       "texte": "La lettre de la Main Pourpre exige les 20 000 Couronnes d'or à Altdorf avant la fin de la semaine.",
       "ref": [
-        "MSR 48 l.29"
+        "MSR 48 l.27"
       ]
     }
   ],

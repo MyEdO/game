@@ -254,11 +254,11 @@ export function maxWounds(
 
 /** Points de Blessure d'après les Bonus `b` du porteur (`maxWounds`). */
 function blessuresDesBonus(b: (k: CharKey) => number, size: SizeCategory, traits: TraitList | undefined, cat: Catalogue): number {
-  const parLaForce = traitCapability(traits, 'woundsUseForce', cat);
+  const parLaForce = traitCapability({ traits }, 'woundsUseForce', cat);
   const bonusDe = (k: CharKey): number => b(parLaForce && k === 'force-mentale' ? 'force' : k);
   const { termes } = blessuresDeTaille(size, cat);
   const sansBfm = termes.some((t) => t.bonus) && !termes.some((t) => t.bonus === 'force-mentale');
-  const avantTaille = (traitCapability(traits, 'bonusWoundsBE', cat) ? bonusDe('endurance') : 0) + (sansBfm && traitCapability(traits, 'bonusWoundsBFM', cat) ? bonusDe('force-mentale') : 0);
+  const avantTaille = (traitCapability({ traits }, 'bonusWoundsBE', cat) ? bonusDe('endurance') : 0) + (sansBfm && traitCapability({ traits }, 'bonusWoundsBFM', cat) ? bonusDe('force-mentale') : 0);
   return woundsForSize(bonusDe, size, cat, avantTaille);
 }
 

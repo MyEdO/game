@@ -1,7 +1,7 @@
 /** Les verrous du lexique : chaque nom du noyau s'y prend, à la compilation. */
 import type { ActeurDeScene } from '../data/schemas/defs-scenes/communs';
 import type { ClesDeLUnion, MotDuLexique, Mots, Segments, Verrou, VerrouDeLaMachinerie, VerrouDuLexique } from './lexique';
-import type { ActionsDuNoyau, PasRelatif } from './actionsDuNoyau';
+import type { ActionsDuNoyau } from './actionsDuNoyau';
 import type { MachinerieDuNoyau } from './machinerieDuNoyau';
 import type { AxeDuChoix, ChoixDesFenetres } from './choixDesFenetres';
 import type { TavernOpponent } from './tavernFlow';
@@ -77,7 +77,6 @@ import type { sequenceCumulsDeLaManche } from './sequenceCore';
 const verrousDuLexique: [
   VerrouDuLexique<keyof ActionsDuNoyau>,
   VerrouDeLaMachinerie<keyof MachinerieDuNoyau>,
-  Verrou<Mots<PasRelatif>, MotDuLexique>,
   Verrou<Mots<ChoixDesFenetres['destin']['issue']>, MotDuLexique>,
   Verrou<Mots<TavernOpponent['nature']>, MotDuLexique>,
   Verrou<Mots<AxeDuChoix>, MotDuLexique>,
@@ -151,5 +150,5 @@ const verrousDuLexique: [
   Verrou<Mots<keyof SequenceState | Exclude<ClesDeLUnion<SequenceVerdict<unknown>>, 'log'> | SequenceVerdict<unknown>['suite'] | keyof SequenceRoundActors
     | Exclude<keyof SequenceCloseCtx<unknown>, 'get' | 'seq'> | keyof SequenceDef | Exclude<keyof SequenceAbandon, 'label' | 'title'>
     | keyof ReturnType<typeof sequenceCumulsDeLaManche>>, MotDuLexique>, // #3977
-] = [true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true];
+] = [true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true];
 void verrousDuLexique;

@@ -197,7 +197,7 @@ Il se peut aussi que le couple ait été retardé avant d'embarquer, Joachim aya
 
 #### **L'héritier**
 
-Même si la fuite de Manfred a été empêchée et que son existence demeure un secret, les von Saponatheim, sous la pression de leur future belle-famille, ont décidé qu'il devait être envoyé en secret le plus loin possible, et sous un faux nom. La gravin Maria Ulrike a demandé à son médecin personnel de droguer l'héritier du château de Grauenberg avec un puissant sédatif, et a ordonné aux Personnages de l'escorter jusqu'au Grand Hospice de Shallya à Frederheim (juste au nord d'Altdorf ), ou à une institution similaire, ailleurs dans l'Empire.
+Même si la fuite de Manfred a été empêchée et que son existence demeure un secret, les von Saponatheim, sous la pression de leur future belle-famille, ont décidé qu'il devait être envoyé en secret le plus loin possible, et sous un faux nom. La gravin Maria Ulrike a demandé à son médecin personnel de droguer l'héritier du château de Grauenberg avec un puissant sédatif, et a ordonné aux Personnages de l'escorter jusqu'au Grand Hospice de Shallya à Frederheim (juste au nord d'Altdorf), ou à une institution similaire, ailleurs dans l'Empire.
 
 Le voyage peut être aussi compliqué ou simple selon ce que vous souhaitez. Manfred est doté d'une très robuste constitution, et la drogue peut ne pas permettre de le garder sous contrôle. Certains rivaux des von Saponatheim, ou pire, un agent travaillant pour le baron von Dammenblatz, ou peut
 

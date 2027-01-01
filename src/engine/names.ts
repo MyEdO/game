@@ -1,6 +1,6 @@
 /**
  * Génération de noms de personnage — pur, RNG injecté. Pools : les documents de race (`src/data/races.json`).
- * LDB 06 l.305-329 ; NADJ 51 l.55-72 ; ADE II 08 l.224-281
+ * LDB 06 l.305-363 ; NADJ 51 l.55-72 ; ADE II 08 l.224-281
  */
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -9,7 +9,7 @@ import type { SourceDeDes } from './dice';
 import { t } from '../i18n';
 
 /** La banque de noms d'usage de la race `race` au sexe `sex` : ses réservoirs dans l'ordre de leurs tirages, et le nom que
- *  composent les rangs tombés, un par réservoir, à compter de 1 ; `null` si la race n'a pas de document. LDB 06 l.305-317 ;
+ *  composent les rangs tombés, un par réservoir, à compter de 1 ; `null` si la race n'a pas de document. LDB 06 l.305-363 ;
  *  NADJ 51 l.55-72 ; ADE II 08 l.224-281 ; TOS 41 l.9-28 */
 function banqueDUsage(race: string, sex: Sexe, cat: Catalogue = catalogueDuProcessus()): {
   reservoirs: readonly (readonly string[])[];
@@ -25,11 +25,11 @@ function banqueDUsage(race: string, sex: Sexe, cat: Catalogue = catalogueDuProce
     },
   });
   if (pool.firstNamePrefixes && pool.firstNameSuffixes) {
-    // [maison] TOS 41 l.9-13 : le livre dit la composante médiane facultative sans fréquence ; un rang sur deux n'en pose aucune.
+    // [maison] LDB 06 l.346 ; TOS 41 l.9-13 : le livre dit la composante médiane facultative sans fréquence ; un rang sur deux n'en pose aucune.
     const mediane = pool.firstNameMiddles && [...pool.firstNameMiddles, ...pool.firstNameMiddles.map(() => '')];
     const prenom = [pool.firstNamePrefixes, ...(mediane ? [mediane] : []), pool.firstNameSuffixes];
-    if (!pool.lastNamePrefixes || !pool.lastNameEndings) return banque('', ...prenom);
-    return banque('', ...prenom, pool.lastNamePrefixes.map((r) => ` ${r}`), pool.lastNameEndings);
+    if (pool.lastNamePrefixes && pool.lastNameEndings) return banque('', ...prenom, pool.lastNamePrefixes.map((r) => ` ${r}`), pool.lastNameEndings);
+    return banque('', ...prenom, ...(pool.lastNames.length ? [pool.lastNames.map((n) => ` ${n}`)] : []));
   }
   const prenoms = sex === 'F' ? pool.femaleFirstNames : pool.maleFirstNames;
   const suffixes = pool.lastNameSuffixes?.[sex];

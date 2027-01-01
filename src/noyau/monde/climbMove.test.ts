@@ -62,7 +62,7 @@ describe('planClimb', () => {
     expect(plan).toMatchObject({
       kind: 'test',
       flow: { test: { stake: { key: { kind: 'escalade-test' }, values: { metres: 4 } } } },
-      escalade: { arrivee: from, chute: { type: 'fall', target: 'groupe', metres: 4, to: { ...from, z: 0 } } },
+      escalade: { arrivee: from, chute: { metres: 4, to: { ...from, z: 0 } } },
     });
   });
 
@@ -84,7 +84,7 @@ describe('planClimb', () => {
       });
       const avecChute = {
         kind: 'test', stake: { key: { dataset: 'combat', kind: 'escalade-test' }, values: { metres: 4 } },
-        escalade: { arrivee: from, chute: { type: 'fall', target: 'groupe', metres: 4, to: { ...from, z: 0 } } },
+        escalade: { arrivee: from, chute: { metres: 4, to: { ...from, z: 0 } } },
       };
       const sansChute = {
         kind: 'test', stake: { key: { dataset: 'combat', kind: 'escalade-test-sans-chute' } },
@@ -123,17 +123,17 @@ describe('planClimb', () => {
     for (const [z, hauteur] of [[1, 2], [2, 4], [3, 5]]) {
       scene.layers.push({ z, tiles: new Array(16).fill('plancher'), height: new Array(16).fill(hauteur) });
     }
-    const plan = planClimb(scene, to, from, false, { fallerId: 'hero-7' }, cat);
+    const plan = planClimb(scene, to, from, false, {}, cat);
     expect(plan).toMatchObject({
       kind: 'test',
-      escalade: { chute: { type: 'fall', target: 'heros', heroId: 'hero-7', metres: 2, to: { ...from, z: 1 } } },
+      escalade: { chute: { metres: 2, to: { ...from, z: 1 } } },
     });
   });
 
   it('la chute ignore un palier occupé et rejoint le premier appui libre en dessous', () => {
     const scene = cliffScene({ kind: 'surface' });
     scene.layers.push({ z: 1, tiles: new Array(16).fill('plancher'), height: new Array(16).fill(2) });
-    const plan = planClimb(scene, to, from, false, { fallerId: 'hero-7', appuiAdmissible: (appui) => appui.z !== 1 }, cat);
+    const plan = planClimb(scene, to, from, false, { appuiAdmissible: (appui) => appui.z !== 1 }, cat);
     expect(plan).toMatchObject({
       kind: 'test',
       flow: { test: { stake: { key: { kind: 'escalade-test' }, values: { metres: 4 } } } },
@@ -154,7 +154,7 @@ describe('planClimb', () => {
     expect(plan).toMatchObject({
       kind: 'test',
       flow: { test: { stake: { key: { kind: 'escalade-test' }, values: { metres: 2 } } } },
-      escalade: { chute: { type: 'fall', metres: 2, to: { ...from, z: 0 } } },
+      escalade: { chute: { metres: 2, to: { ...from, z: 0 } } },
     });
   });
 

@@ -3,12 +3,13 @@ import { combatOrder } from './combatSetup';
 import { isPassengerInBattle } from './monde/shipPostes';
 import type { Combatant } from '../engine/types';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 
 const CAT = catalogueDuProcessus();
 
 // Passager d'une coque à l'échelle mer : MDG 72 l.34. Monture : LDB 14 l.180 ; AA 67 l.29-31 ; CRB 036 l.237.
 const mk = (id: string, initiative: number, extra: Partial<Combatant> = {}): Combatant =>
-  ({ id, name: id, initiative, characteristics: { initiative, agilite: 30 }, weapons: [], ...extra }) as unknown as Combatant;
+  combattantDeTest({ id, label: id, initiative, characteristics: { initiative, agilite: 30 }, weapons: [], ...extra });
 
 const hull = mk('ship', 50, { bodyShape: 'vehicule', crewIds: ['c1', 'c2'] });
 const c1 = mk('c1', 90); // équipage (Initiative haute, mais passager à la Mer)

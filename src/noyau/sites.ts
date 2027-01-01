@@ -7,6 +7,7 @@
  * Chaque table et chaque Activité se lit au catalogue de la partie (`catalogueDu`).
  * Lustria 84 l.9-51 ; Lustria 85 l.23-51 ; MyEdO/game#7014, MyEdO/game#6501, MyEdO/game#7442, MyEdO/game#5274.
  */
+import { issueAnnoncee } from '../engine/resolutionDActivite';
 import { cibleAtteinte, seTenteAuSite } from '../engine/postesDEtape';
 import type { PlayerText } from '../i18n/playerText';
 import { dataLabel } from '../data';
@@ -55,7 +56,7 @@ import type { EtatDeJeu, Jeu, MemoireDeCompagnie } from './etat';
 import { journalAvec, vueParLaCompagnie } from './journal';
 import { memoireDeLaCompagnie } from './partDesCles';
 import type { IdDeCompagnie } from './designations';
-import type { CascadeStepMeta } from './pendings/etape';
+import type { CascadeStepMeta } from './pendings/metaDEtape';
 import { porterSiPossible } from './affairesDesMorts';
 import {
   avecLaCompagnie,
@@ -667,7 +668,7 @@ function jourDeVisite(get: Get, set: Set, compagnie: IdDeCompagnie, etat: EtatDu
 }
 
 /** L'Exposition à la Corruption que la réussite de l'Activité `def` coûte à qui la joue. LDB 19 l.29 */
-const expositionDe = (def: ActivityDef) => def.reussite?.find((o) => o.op === 'corruptionExposure' && o.niveau !== undefined);
+const expositionDe = (def: ActivityDef, cat: Catalogue) => issueAnnoncee(def, cat).ops.find((o) => o.op === 'corruptionExposure' && o.niveau !== undefined);
 
 /** Ce que la compagnie `compagnie` jette pour fouiller le lieu `lieu` à une main de dés : ses dés, ceux qu'elle aurait la bataille gagnée (`victoire`), l'objet qu'elle ramasse et la
  *  richesse du lieu ; `null` : sa table n'en a pas, ou il ne se fouille pas d'office. PUR. MyEdO/game#5215 */
@@ -683,7 +684,7 @@ export function fouilleAVenir(s: Jeu & CatalogueDeLaPartie, lieu: MapPlace, comp
  *  Test `test` qu'elle lui coûte (`testDExposition`). PUR. LDB 19 l.29 ; valeur maison MyEdO/game#7875 */
 function parResistance(s: Jeu & Partial<CatalogueDeLaPartie>, compagnie: IdDeCompagnie, def: ActivityDef) {
   const cat = catalogueDu(s);
-  const exposition = expositionDe(def);
+  const exposition = expositionDe(def, cat);
   const { test } = testDExposition((exposition?.op === 'corruptionExposure' && exposition.nature) || 'physique', undefined, cat);
   return membresDebout(s, compagnie).filter((hero) => seTenteAuSite(def, cibleAtteinte(hero, def, cat), cat))
     .map((hero) => ({ hero, test, valeur: testValue(hero, test, undefined, cat) })).sort((a, b) => b.valeur - a.valeur);
@@ -696,7 +697,7 @@ const LAISSER = 'laisser', UN_AUTRE = 'autre';
 function demanderQuiRamasse(get: Get, set: Set, compagnie: IdDeCompagnie, def: ActivityDef, etat: EtatDuSite, tous: boolean): void {
   const s = get(), cat = s.catalogue;
   const membres = parResistance(s, compagnie, def);
-  const objets = def.reussite?.reduce((n, o) => n + (o.op === 'giveTrapping' && typeof o.count !== 'object' ? o.count ?? 1 : 0), 0) ?? 0;
+  const objets = issueAnnoncee(def, cat).ops.reduce((n, o) => n + (o.op === 'giveTrapping' && typeof o.count !== 'object' ? o.count ?? 1 : 0), 0);
   const plusieurs = objets > 1;
   const { desc } = garanti(rangeeDeSite(etat.rangee, cat), etat.rangee, 'rangée du site de la question');
   const lieu = designeLeLieu(s.worldMap, garanti(etat.lieu, compagnie, 'lieu du site de la question')).nom;
@@ -724,7 +725,7 @@ function demanderQuiRamasse(get: Get, set: Set, compagnie: IdDeCompagnie, def: A
 function tenterAuSite(get: Get, set: Set, compagnie: IdDeCompagnie, offertes: readonly ActivityDef[], etat: EtatDuSite): void {
   const { catalogue } = get();
   const contexte = conditionCtxDe(get(), compagnie), defs = offertes.filter(({ when }) => !when || evalCondition(when, contexte, catalogue));
-  const risquee = defs.find(expositionDe);
+  const risquee = defs.find((def) => expositionDe(def, catalogue));
   const envoye = risquee && parResistance(get(), compagnie, risquee)[0];
   if (envoye) return tenuParUnHumain(get(), envoye.hero.id) ? demanderQuiRamasse(get, set, compagnie, risquee, etat, false) : tenterLaFouille(get, set, envoye.hero, risquee, etat);
   const tentatives = defs.flatMap((def) => membresDebout(get(), compagnie).flatMap((hero) => {
@@ -948,7 +949,7 @@ export const TABLES = {
       if (!rangee) return;
       const surPiste = step.meta?.surPiste === true;
       const compagnie = step.meta?.compagnie;
-      if (typeof compagnie !== 'string') return { applique: poserLeSite(get, set, rangee, surPiste) };
+      if (compagnie === undefined) return { applique: poserLeSite(get, set, rangee, surPiste) };
       decouvrirEnVisite(get, set, compagnie, rangee, surPiste);
       return { applique: [] };
     },
@@ -962,7 +963,7 @@ export const TABLES = {
     /** Qui joue l'Activité que la question désigne, ou la fouille close sans elle, et le jour suivant de la visite. MyEdO/game#7875 */
     [ETAPE_DU_RAMASSAGE]: (get, set, step) => {
       const compagnie = garanti(step.meta?.compagnies, step.id, 'compagnie de la question')[0];
-      const def = garanti(activityById(garanti(step.meta?.activityId as string | undefined, step.id, 'Activité de la question'), get().catalogue), step.id, 'Activité de la question');
+      const def = garanti(activityById(garanti(step.meta?.activityId, step.id, 'Activité de la question'), get().catalogue), step.id, 'Activité de la question');
       const enCours = garanti(rangeeEnCours(get(), { compagnie }), step.id, 'site de la question');
       const etat = { ...enCours.etat, ...step.meta?.visite };
       const avant = comptePorteursDeSuite(get());

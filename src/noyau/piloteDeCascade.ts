@@ -7,6 +7,7 @@ import { stepInteraction } from './interactionDEtape';
 import { type RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { nomOuAbsence } from '../engine/nom';
 import { nomDeLAidant } from './entreprises';
+import { avecSigne } from '../lib/avecSigne';
 import type { PlayerText } from '../i18n/playerText';
 import { catalogueDu } from '../engine/catalogueDu';
 import type { Get, PatchDeFlux, Set } from './flowTypes';
@@ -56,12 +57,25 @@ import {
 } from './cascade';
 import { clotureDeCascade, deNuJete, liveTableDecl, tableStepResolved, tirageDeTable } from './tableDEtape';
 import { type BornesDuFragment, fenetreInsertion, fenetrePour, fusionnerLesBornes, poserLaFenetreDInsertion } from './sequenceOuverte';
-import { deStepResolved, etapeJetee, rollBatchParticipants, stepReady } from './jetDeLEtape';
+import {
+  deStepResolved,
+  etapeJetee,
+  rollBatchParticipants,
+  stepReady,
+  cadreRange,
+} from './jetDeLEtape';
 import { refermer } from './stateFields';
 import { devancerDesDes, revientDeSesDes } from './desDeLigne';
+import { type CandidatDuTest } from './pendings/test';
+import { apportsDuPorteur } from './soldeDuJet';
 import { cadenceEssentielle } from '../engine/cadence';
 import { perteRattrapable } from './arretsDeLEssentiel';
-import { refusSansJet } from '../engine/tests';
+import {
+  contexteDuJet,
+  cibleDe,
+  refusSansJet,
+} from '../engine/tests';
+import { seuilDeReussite } from '../engine/probabilitesDeTest';
 
 /** RÉSUME la tête de pile (`suspendedCascades`, LIFO) dans le slot `pendingCascade` — SEULEMENT si le
  *  slot est LIBRE (jamais un écrasement). Déclenchée par la couture universelle de teardown de combat
@@ -211,7 +225,7 @@ export function laisserTomberLesEtapes(get: Get, set: Set, ids: readonly string[
 
 /** Les réglages du Test de groupe de l'étape courante (réglages `participants` et `voie`), chacun là où il s'offre (`fermetureDuReglage`) : la sélection de ceux qui le jettent, et pour chaque
  *  membre qui peut y participer, l'équipe que son clic pose — sans lui s'il en est, avec lui sinon, lui seul quand il ne
- *  peut que jeter seul —, refusée avec sa raison ; la voie retenue parmi celles du Test. `null` là où aucun ne s'offre.
+ *  peut que jeter seul —, refusée avec sa raison, et ce qu'il apporte au jet (`detail`) ; la voie retenue parmi celles du Test. `null` là où aucun ne s'offre.
  *  PUR. LDB 12 l.187-200 ; LDB 12 l.195 ; #6561 */
 export function fenetreDesParticipants(s: Jeu & Partial<CatalogueDeLaPartie>): { participants?: SelectionNommee; voie?: ChoixNomme<IdDeVoie> } | null {
   const pc = s.pendingCascade;
@@ -242,11 +256,29 @@ export function fenetreDesParticipants(s: Jeu & Partial<CatalogueDeLaPartie>): {
     const refusAvec = refus(avec);
     return refusAvec === null || refus([x]) !== null ? { valeur: avec, refus: refusAvec } : { valeur: [x], refus: null };
   };
+  const cat = catalogueDu(s);
+  // La cible de `c` s'il jette seul, les DR de sa fiche comptés comme à son dé (`apportsDuPorteur`). CRB 024 l.58-63
+  const cibleSeul = (c: CandidatDuTest): number => {
+    const [seul] = c.lignes;
+    const teste = c.teste ?? etape.teste;
+    const dr = teste && !('puissance' in teste) ? apportsDuPorteur(s, { ...contexteDuJet(etape), ...cadreRange(etape), teste }, porteurParId(s, c.id) ?? null, cibleDe(seul)).dr : 0;
+    return seuilDeReussite({ target: seul.target, drComptes: (seul.drComptes ?? 0) + dr }, undefined, cat);
+  };
+  // Ce que chacun apporte au jet : sa cible seul, le Soutien qu'il donnerait au jeteur retenu. LDB 12 l.189 ; CRB 024 l.144
+  const jeteur = candidats.find((c) => c.id === choisies[0]);
+  const apportDe = (x: string): string => {
+    const seul = candidats.find((c) => c.id === x);
+    const soutien = jeteur?.eligibles.some((a) => a.id === x) ? jeteur.lignes[1]?.support : undefined;
+    return [
+      ...(seul ? [t('jet.participant.cible', { cible: cibleSeul(seul) })] : []),
+      ...(soutien ? [soutien.avantage ? t('jet.participant.avantage') : t('jet.participant.soutien', { bonus: avecSigne(soutien.bonus) })] : []),
+    ].join(' · ');
+  };
   return {
     ...voie,
     participants: {
       geste: gesteDuReglage('cascade', 'participants'), libelle: libelleDuReglage('cascade', 'participants', catalogueDu(s)), choisies,
-      options: membres.map((x) => ({ ...optionDe(x), libelle: nomDeLAidant(s, x) ?? nomOuAbsence(porteurParId(s, x), 'heros', x) })),
+      options: membres.map((x) => ({ ...optionDe(x), libelle: nomDeLAidant(s, x) ?? nomOuAbsence(porteurParId(s, x), 'heros', x), detail: apportDe(x) })),
     },
   };
 }

@@ -15,7 +15,7 @@ import type { DiceSpec } from './dice';
 import { bonusDe } from './characteristics';
 import { bonusContreLesDegats } from './mitigation';
 import { hasActiveFlag } from './activeFlags';
-import { effetsAgissants } from './suspension';
+import { effetsAgissants, traitsAgissants } from './suspension';
 import { itemCapability } from './capabilities';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -84,7 +84,7 @@ export interface ThirstState {
 
 /** Les facteurs de consommation des Traits de `c` se multiplient. ADE II 12 l.106 */
 export function traitConsumptionFactor(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
-  return [...new Set((c.traits ?? []).map((t) => t.id))].reduce((f, id) => f * (entreeDe('traits', id, cat)?.capabilities?.consumptionFactor ?? 1), 1);
+  return [...new Set(traitsAgissants(c).map((t) => t.id))].reduce((f, id) => f * (entreeDe('traits', id, cat)?.capabilities?.consumptionFactor ?? 1), 1);
 }
 
 /** Le facteur de consommation de chaque Qualité des objets de `c` qui en porte un, chacune comptée une fois.

@@ -19,7 +19,7 @@ import {
 } from '../types';
 import { opsDuPorteur, passifsAvecLesTraits, passifsDesEffets, passiveMods, passivePartLine, sousLesPools, traumaPassiveMods } from '../trauma';
 import { passifsDesJaugesDuPersonnage } from '../jauges';
-import { effetsAgissants, memeSource, passifsSousCondition } from '../suspension';
+import { effetsAgissants, memeSource, passifsSousCondition, traitsAgissants } from '../suspension';
 import { t } from '../../i18n';
 import type { GameOp, OpPassive } from '../../data/schemas/grammaire/mecanique/typesDesOps';
 import { traitPassiveMods } from '../traits/dispatch';
@@ -66,7 +66,7 @@ function passifsADR(c: Combatant, cat: Catalogue): PassiveMod[] {
  *  (`passifsADR`), ceux que lui projettent les auras et les rôles à bord (`passifsProjetes`). */
 function drDesOps(c: Combatant, drDe: (op: GameOp) => number, cat: Catalogue): LigneDeDR[] {
   return drDesPassifs([
-    ...traitPassiveMods(c.traits, cat), ...passifsADR(c, cat),
+    ...traitPassiveMods(traitsAgissants(c), cat), ...passifsADR(c, cat),
     ...(c.passifsProjetes ?? []).map((m): PassiveMod => (m.src ? m : { ...m, label: t('cond.natureAura') })),
   ], drDe, cat);
 }
@@ -132,7 +132,7 @@ function offTerrainOps(c: Combatant, cat: Catalogue): Extract<GameOp, { op: 'off
  *  `jetDeTraitDivise` qui nomme ce Trait, 1 sans elle. TT 10 l.167 */
 export function diviseurDuJetDeTrait(c: Combatant, source: EffectSource | undefined, cat: Catalogue): number {
   if (source?.kind !== 'trait') return 1;
-  for (const t of c.traits ?? []) {
+  for (const t of traitsAgissants(c)) {
     for (const op of entreeDe('traits', t.id, cat)?.passive ?? []) if (op.op === 'jetDeTraitDivise' && op.trait.id === source.id) return op.parTranche;
   }
   return 1;
@@ -195,7 +195,7 @@ export const assautFausse = (cible: Combatant, mode: Weapon['type'], effet: 'bou
  *  `opts.attaquant` pour une attaque de portée `mode`, rangées par unité, chacune au nom de son octroyeur. Une `rangee`
  *  déjà tenue par `opts.deja` ou par une ligne retenue ne compte pas ; `saufAttaquant` se lit sur `opts.attaquant`.
  *  États en pourcentage : LDB 16 l.13, l.29, l.37, l.137 ; en DR : CRB 036 l.153, l.159, l.163 ; en Avantage :
- *  CRB 042 l.13, l.61, l.109. Traits et effets : LDB 85 l.253, l.257 ; LRCC 23 l.411. Circonstance : LDB 14 l.48 ; LSS 38 l.76.
+ *  CRB 042 l.13, l.61, l.109. Traits et effets : LDB 85 l.253, l.257 ; LRCC 23 l.409. Circonstance : LDB 14 l.48 ; LSS 38 l.76.
  *  Psychologie, la seule source de l'affliction (`vs`) : CRB 041 l.25. Les ops bornées à des environnements
  *  (`environments`) sont celles que rend `opts.milieu`, et lui seul (ADE II 21 l.502). */
 export function incomingAttackLines(
@@ -240,7 +240,7 @@ export function incomingAttackLines(
     else if (m.op.flankRear) { if (opts.flankRear && l.value > (flanc?.value ?? 0)) flanc = l; }
     else if (l.value > (meilleur?.value ?? 0)) meilleur = l;
   }
-  for (const t of cible.traits ?? []) {
+  for (const t of traitsAgissants(cible)) {
     const trait = entreeDe('traits', t.id, cat);
     const parUnite = new Map<Apport['unite'], Apport>();
     for (const op of trait?.passive ?? []) {

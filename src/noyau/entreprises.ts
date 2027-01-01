@@ -122,7 +122,7 @@ export interface InventaireDEntreprise { pieces: number; perdus: number }
  *  période (`periode`) et sur le Statut de ses Sources (`relevesDeStatut`) ; les Sources que ses investisseurs ont prises
  *  à l'interlude précédent, chacune par qui, une par Revenus pris (`dernieresPrises`) ; ses Sources inventées ; le modificateur de ses
  *  Tests de gain et la rangée qui l'a posé (`modDeGain`) ; les suites de ses Événements (`suites`) ; la Compétence à
- *  Spécialisation que sert son atelier (`competence`) ; le compte de ses biens (`inventaire`). ADE3 11 l.19 ; ADE3 06 l.22, l.24, l.42, l.46 ; ADE3 07 l.13, l.23,
+ *  Spécialisation que sert son atelier (`competence`) ; le compte de ses biens (`inventaire`). ADE3 05 l.9 ; ADE3 11 l.19 ; ADE3 06 l.22, l.24, l.42, l.46 ; ADE3 07 l.13, l.23,
  *  l.29 ; ADE3 09 ; ADE3 12 l.19 ; ADE3 18 l.27, l.31 ; ADE3 19 l.25 */
 export interface Entreprise {
   investi: Record<IdDeHeros, number>;

@@ -5,7 +5,8 @@
 // Règle utilisateur, verbatim (2026-09-20) : « Il est interdit de réécrire le texte. On peut réparer
 // le texte s'il est tronqué/mélangé car l'extraction n'est pas parfaite. »
 //  — ligne réduite au mobilier (`romain-seul`, `folio-nu`, `#` compris) : SUPPRIMÉE ; si ses deux voisines sont
-//    vides, l'une part avec elle (aucun `.md` du livre ne porte deux lignes vides consécutives) ;
+//    vides, l'une part avec elle (aucun `.md` du livre ne porte deux lignes vides consécutives) ; une ancre de
+//    page qu'elle portait passe en tête du paragraphe suivant, qui ouvre cette page ;
 //  — jeton dans une ligne (`mot`, `folio-tete`) : retiré par `lib/mobilier.mjs#sansJeton` ;
 //  — jeton entre deux runs gras d'une ligne de TITRE (titre SOUDÉ) : la ligne se scinde en DEUX
 //    titres, au niveau que portent les titres frères de même gabarit au fichier (`niveauDesFreres`) ;
@@ -131,6 +132,16 @@ export function reparer(texte, sites) {
         out.push(lignes[i])
         continue
       }
+      const ancres = lignes[i].match(/<span[^>]*><\/span>/g)?.join('') ?? ''
+      if (ancres) {
+        const suite = lignes.findIndex((l, j) => j > i && l.trim() !== '')
+        if (suite < 0 || estLigneDeTable(lignes[suite]) || parLigne.has(suite + 1)) {
+          refus.push(`l.${i + 1} : l'ancre de « ${lignes[i].trim()} » n'a pas de paragraphe à ouvrir`)
+          out.push(lignes[i])
+          continue
+        }
+        lignes[suite] = lignes[suite].replace(/^(#{1,6} |> ?|[-*] |\d+\. )?/, (m) => `${m}${ancres}`)
+      }
       if (avant === '' && apres === '') i += 1
       continue
     }
@@ -155,7 +166,7 @@ export function reparer(texte, sites) {
 export function infidelite(avant, apres, sites) {
   const { retires, ajoutes } = ecartDeMots(motsDe(avant), motsDe(apres))
   const attendus = new Map()
-  for (const s of sites) attendus.set(s.jeton, (attendus.get(s.jeton) ?? 0) + 1)
+  for (const s of sites) for (const [mot, n] of motsDe(s.jeton)) attendus.set(mot, (attendus.get(mot) ?? 0) + n)
   const dit = (m) => [...m].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)).map(([k, n]) => `${k}×${n}`).join(' ') || '∅'
   if (ajoutes.size) return `mots AJOUTÉS : ${dit(ajoutes)}`
   if (dit(retires) !== dit(attendus)) return `mots retirés ${dit(retires)} ≠ jetons des sites ${dit(attendus)}`

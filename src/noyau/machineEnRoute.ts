@@ -85,7 +85,7 @@ export function marcherALaMachine(get: Get, set: Set, marche: MarcheALaMachine):
 
 /** La marche que porte l'étape `step`. */
 const marcheDeLEtape = ({ id, meta }: CascadeStep): MarcheALaMachine => ({
-  kmLeft: Number(garanti(meta?.kmLeft, id, 'km à faire')), km: Number(garanti(meta?.km, id, 'km du jour')), hours: Number(garanti(meta?.hours, id, 'heures du jour')),
+  kmLeft: garanti(meta?.kmLeft, id, 'km à faire'), km: garanti(meta?.km, id, 'km du jour'), hours: garanti(meta?.hours, id, 'heures du jour'),
 });
 
 /** Le jour continue depuis `marche` : l'épreuve suivante, sinon sa fin (`finirLaChaine`). */

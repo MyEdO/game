@@ -1168,7 +1168,7 @@
     "source": {
       "book": "livre-de-base",
       "page": 181,
-      "note": "LDB 18 l.328/332 — Test d'Exposition, celui-là même que l'étape terrestre de fin d'Étape convoque (EDOC 052 l.43)"
+      "note": "LDB 18 l.328/332 — Test d'Exposition, celui-là même que l'étape terrestre de fin d'Étape convoque (EDOC 052 l.41)"
     },
     "variants": [
       {
@@ -3612,7 +3612,7 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 71,
-      "note": "MSRC 40 l.21-25 (disponibilité en deux temps)"
+      "note": "MSRC 40 l.19-23 (disponibilité en deux temps)"
     },
     "rule": {
       "id": "disponibilite-des-biens",
@@ -3697,7 +3697,7 @@
     },
     "source": {
       "book": "livre-de-base",
-      "page": 168,
+      "page": 169,
       "note": "LDB 16 l.97"
     }
   },
@@ -4787,6 +4787,40 @@
     }
   },
   {
+    "id": "de-du-lieu",
+    "type": "stakes",
+    "label": "Magie du lieu",
+    "cascade": "combat",
+    "template": "Le dé, divisé par deux et arrondi au supérieur, donne le bonus en DR des Tests d’Incantation lancés ici ce Round.",
+    "form": "descripteur",
+    "rule": {
+      "id": "incantation",
+      "type": "regle"
+    },
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 198,
+      "note": "VDM 87 l.63, l.69"
+    }
+  },
+  {
+    "id": "surincantation-de-la-tempete",
+    "type": "stakes",
+    "label": "Surincantation de la Tempête",
+    "cascade": "combat",
+    "template": "La Tempête gonfle le Sort lancé : un axe de Surincantation tiré au hasard reçoit 2d10 DR.",
+    "form": "descripteur",
+    "rule": {
+      "id": "surincantation",
+      "type": "regle"
+    },
+    "source": {
+      "book": "vents-de-la-magie",
+      "page": 192,
+      "note": "VDM 85 l.103"
+    }
+  },
+  {
     "id": "incantation-imparfaite-table",
     "type": "stakes",
     "label": "Incantation Imparfaite",
@@ -5068,7 +5102,7 @@
     "type": "stakes",
     "label": "Escalade d’une paroi",
     "cascade": "combat",
-    "template": "Une réussite permet de franchir la paroi. Un échec à −4 DR ou moins ou une Maladresse entraîne {metres} m de chute, jusqu’au premier appui libre sous votre point de départ. Sur les autres échecs, vous restez à votre point de départ.",
+    "template": "Une seule réussite suffit pour que tout le groupe franchisse la paroi. Chaque grimpeur dont l’échec atteint −4 DR ou moins, ou est une Maladresse, tombe seul de {metres} m, jusqu’au premier appui libre sous votre point de départ. Sans réussite, le groupe rejoint qui est tombé, ou reste à son point de départ.",
     "form": "descripteur",
     "rule": {
       "id": "escalade",
@@ -5085,7 +5119,7 @@
     "type": "stakes",
     "label": "Escalade d’une paroi",
     "cascade": "combat",
-    "template": "Réussite : vous franchissez la paroi. Échec : vous restez à votre point de départ.",
+    "template": "Une seule réussite suffit pour que tout le groupe franchisse la paroi. Sans réussite, il reste à son point de départ.",
     "form": "descripteur",
     "rule": {
       "id": "escalade",
@@ -5419,7 +5453,7 @@
     "source": {
       "book": "zoo-imperial",
       "page": 99,
-      "note": "ZI 46 l.54-58, l.64"
+      "note": "ZI 46 l.52-56, l.62"
     }
   },
   {
@@ -5546,7 +5580,7 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 74,
-      "note": "MSRC 40 l.176"
+      "note": "MSRC 40 l.174"
     }
   },
   {
@@ -5563,7 +5597,7 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 72,
-      "note": "MSRC 40 l.93"
+      "note": "MSRC 40 l.91"
     }
   },
   {
@@ -5834,7 +5868,7 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 73,
-      "note": "MSRC 40 l.124"
+      "note": "MSRC 40 l.122"
     }
   },
   {
@@ -5851,7 +5885,7 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 74,
-      "note": "MSRC 40 l.154"
+      "note": "MSRC 40 l.152"
     }
   },
   {
@@ -6531,7 +6565,7 @@
     "source": {
       "book": "sylvania",
       "page": 20,
-      "note": "SYL 09 l.71"
+      "note": "SYL 09 l.69"
     }
   },
   {
@@ -6548,7 +6582,7 @@
     "source": {
       "book": "sylvania",
       "page": 23,
-      "note": "SYL 09 l.143"
+      "note": "SYL 09 l.141"
     }
   },
   {
@@ -6633,7 +6667,7 @@
     "source": {
       "book": "sylvania",
       "page": 23,
-      "note": "SYL 09 l.145"
+      "note": "SYL 09 l.143"
     }
   },
   {
@@ -6973,7 +7007,7 @@
     "source": {
       "book": "sylvania",
       "page": 20,
-      "note": "SYL 09 l.68"
+      "note": "SYL 09 l.66"
     }
   },
   {
@@ -7262,7 +7296,7 @@
     "source": {
       "book": "sylvania",
       "page": 20,
-      "note": "SYL 09 l.67"
+      "note": "SYL 09 l.65"
     }
   },
   {
@@ -7279,7 +7313,7 @@
     "source": {
       "book": "sylvania",
       "page": 20,
-      "note": "SYL 09 l.72"
+      "note": "SYL 09 l.70"
     }
   },
   {
@@ -7296,7 +7330,7 @@
     "source": {
       "book": "sylvania",
       "page": 20,
-      "note": "SYL 09 l.73"
+      "note": "SYL 09 l.71"
     }
   },
   {
@@ -7313,7 +7347,7 @@
     "source": {
       "book": "sylvania",
       "page": 20,
-      "note": "SYL 09 l.74"
+      "note": "SYL 09 l.72"
     }
   },
   {
@@ -7330,7 +7364,7 @@
     "source": {
       "book": "sylvania",
       "page": 20,
-      "note": "SYL 09 l.76"
+      "note": "SYL 09 l.74"
     }
   },
   {
@@ -7347,7 +7381,7 @@
     "source": {
       "book": "sylvania",
       "page": 23,
-      "note": "SYL 09 l.142"
+      "note": "SYL 09 l.140"
     }
   },
   {

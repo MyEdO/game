@@ -96,6 +96,23 @@ export function sAppliqueA(fichier, declaration) {
   return ![declaration.foyer ?? []].flat().includes(fichier.rel) && (declaration.domaine?.(fichier.rel) ?? true);
 }
 
+/**
+ * Les sites que `scan` rend dans `fichiers`, chacun `rel:ligne` ou `rel` : ceux où `declaration` s'applique, ses
+ * fautes ; et, de ses foyers, ceux qui n'en portent aucun, une exemption qui n'exempte plus rien.
+ * @param {ReadonlyArray<CorpusFile>} fichiers
+ * @param {{ readonly foyer?: string | readonly string[], readonly domaine?: (rel: string) => boolean }} declaration
+ * @param {(rel: string, text: string) => ReadonlyArray<{ line?: number }>} scan
+ * @returns {{ fautes: string[], foyersMuets: string[] }}
+ */
+export function sitesHorsFoyer(fichiers, declaration, scan) {
+  const vus = fichiers.map((f) => ({ f, sites: scan(f.rel, f.text) }));
+  const porteurs = new Set(vus.filter(({ sites }) => sites.length).map(({ f }) => f.rel));
+  return {
+    fautes: vus.filter(({ f }) => sAppliqueA(f, declaration)).flatMap(({ f, sites }) => sites.map(({ line }) => (line === undefined ? f.rel : `${f.rel}:${line}`))),
+    foyersMuets: [declaration.foyer ?? []].flat().filter((foyer) => !porteurs.has(foyer)),
+  };
+}
+
 /** Chemin POSIX depuis la racine du dépôt (`src/noyau`, `../Temp/xyz` pour une racine hors dépôt). */
 const posixDepuisRacine = (p) => relative(ROOT, p).split('\\').join('/');
 

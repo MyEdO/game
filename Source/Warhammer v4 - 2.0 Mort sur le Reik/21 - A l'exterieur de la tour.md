@@ -48,11 +48,9 @@ Un zombie se tient debout au milieu de la pièce. Il ne bouge que si quelqu'un e
 
 Le laboratoire est rempli d'instruments d'alchimie. Les différents plans de travail sont jonchés de vases à bec, de fioles, de bocaux aux formes incongrues, d'éclats de minerais divers, et de bien d'autres choses encore. Des calculs ésotériques tracés à la craie recouvrent la plupart des surfaces visibles : les murs, le plafond, le sol, les tables. Dans un coin, un imposant grimoire relié de cuir trône sur un pupitre en forme de gargouille.
 
-Il a été écrit à la main en langue classique, et ses marges sont intégralement recouvertes d'annotations et de révisions. Un Personnage qui connaît le classique mettrait des jours à en venir 
+Il a été écrit à la main en langue classique, et ses marges sont intégralement recouvertes d'annotations et de révisions. Un Personnage qui connaît le classique mettrait des jours à en venir à bout. Il faut le feuilleter quelques heures avant de comprendre que son propriétaire faisait des recherches sur l'invocation et le contrôle des squelettes, des zombies et des goules.
 
-<span id="page-30-0" data-folio="31"></span>à bout. Il faut le feuilleter quelques heures avant de comprendre que son propriétaire faisait des recherches sur l'invocation et le contrôle des squelettes, des zombies et des goules.
-
-Un Test de **Recherche Difficile (-20)** réussi révélera aux lecteurs plusieurs références brèves et volontairement cryptiques à la malepierre. Les informations contenues dans le livre peuvent être étudiées comme n'importe quel sort. Elles permettent à un sorcier de contrôler ces types de morts-vivants, mais pas de les invoquer. Une pincée de malepierre en poudre par mort-vivant est nécessaire pour lancer le sort, qui fonctionne comme *Réanimation* (**WFJDR**, p. 257).
+<span id="page-30-0" data-folio="31"></span>Un Test de **Recherche Difficile (-20)** réussi révélera aux lecteurs plusieurs références brèves et volontairement cryptiques à la malepierre. Les informations contenues dans le livre peuvent être étudiées comme n'importe quel sort. Elles permettent à un sorcier de contrôler ces types de morts-vivants, mais pas de les invoquer. Une pincée de malepierre en poudre par mort-vivant est nécessaire pour lancer le sort, qui fonctionne comme *Réanimation* (**WFJDR**, p. 257).
 
 #### **D. Bureau**
 

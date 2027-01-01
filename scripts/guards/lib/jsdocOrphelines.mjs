@@ -34,7 +34,7 @@ function estBlocDeDeclaration(brut) {
  */
 export function scanJsdocOrphelines(relPath, contenu) {
   const findings = [];
-  const commentaires = extractComments(contenu);
+  const commentaires = extractComments(contenu, relPath);
   for (let i = 0; i + 1 < commentaires.length; i++) {
     const c = commentaires[i];
     const suivant = commentaires[i + 1];
@@ -67,7 +67,7 @@ const RENVOI_DE_LIGNE_RX = new RegExp('(?<![\\w./-])[\\w./-]*[\\w-]\\.' + EXT_DE
  */
 export function scanRenvoisDeLigne(relPath, contenu) {
   const findings = [];
-  for (const c of extractComments(contenu)) {
+  for (const c of extractComments(contenu, relPath)) {
     for (const m of c.text.matchAll(RENVOI_DE_LIGNE_RX))
       findings.push({ line: matchLine(c, m.index), detail: `[renvoi de ligne] ${excerptAt(c, m.index)}` });
   }
