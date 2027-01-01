@@ -8,18 +8,20 @@
  * redonne exactement le même rendu, et changer ce qu'il montre sans changer sa graine ne déplace rien.
  */
 
-/** FNV-1a 32 bits sur la concaténation des parts. Un séparateur est haché ENTRE les parts pour que
+/** Poursuit la dernière part de `depart` avec `texte`, sans ajouter de séparateur. */
+export function continuerHash32(depart: number, texte: string): number {
+  let h = depart;
+  for (let i = 0; i < texte.length; i++) h = Math.imul(h ^ texte.charCodeAt(i), 0x01000193);
+  return h >>> 0;
+}
+
+/** FNV-1a 32 bits sur la concaténation des parts. Un séparateur est haché avant chaque part pour que
  *  `('ab','c')` et `('a','bc')` divergent. Retour : entier non signé ∈ [0, 2³²−1]. */
 export function hash32(...parts: (string | number)[]): number {
   let h = 0x811c9dc5; // offset basis FNV-1a
   for (const p of parts) {
-    h ^= 0x1f; // « unit separator » inter-parts
-    h = Math.imul(h, 0x01000193);
-    const s = String(p);
-    for (let i = 0; i < s.length; i++) {
-      h ^= s.charCodeAt(i);
-      h = Math.imul(h, 0x01000193);
-    }
+    h = Math.imul(h ^ 0x1f, 0x01000193);
+    h = continuerHash32(h, String(p));
   }
   return h >>> 0;
 }

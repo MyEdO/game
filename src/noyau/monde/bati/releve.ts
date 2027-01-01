@@ -2,9 +2,10 @@
  * LE RELEVÉ DU BÂTI : ce que la marche, le regard et les portes lisent de toute une ville, calculé à la construction de sa
  * page et servi avec elle ; ses dessins (`dessinsServis.ts`) se lisent autour de l'œil. MyEdO/game#7374
  */
-import { hash32 } from '../../../lib/hash';
+import { continuerHash32, hash32 } from '../../../lib/hash';
 import { tableTotale } from '../../../lib/tableTotale';
 import type { Scene } from '../scene';
+import { calculProgressif } from '../volume/calculProgressif';
 import type { DecorsDuBati } from '../volume/partsDesCases';
 import { preparerLeMorceau, reunirLeBati, type BatiDUnMorceau } from './atelierDuMonde';
 import { ecrireLeDessin } from './dessinsServis';
@@ -42,11 +43,44 @@ export function ecrireLeMorceau(morceau: MorceauDeBati) {
 
 /** Les parts d'un mètre que compte une empreinte : deux moteurs JavaScript ne rendent pas le même dernier bit d'un cosinus. */
 const GRAIN = 1e8;
+const arrondi = (_: string, v: unknown) => typeof v === 'number' ? Math.round(v * GRAIN) / GRAIN : v;
+const TAILLE_DE_TRANCHE = 128;
+
+function* calculerEmpreinteDuBati(scene: Scene, decors: DecorsDuBati) {
+  const champs = [
+    scene.emprises, scene.batiments, scene.quais, scene.pontons, scene.fleuve, scene.courbesDeNiveau, scene.terrasses, scene.montees,
+    scene.origineDuReleve, scene.metresPerTile,
+  ];
+  let empreinte = hash32('[');
+  const ajouter = (texte: string) => { empreinte = continuerHash32(empreinte, texte); };
+  for (const groupe of [champs, decors]) {
+    const objet = groupe === decors;
+    if (objet) ajouter(',{');
+    let premier = true;
+    for (const [cle, valeur] of Object.entries(groupe)) {
+      if (objet && valeur === undefined) continue;
+      if (!premier) ajouter(',');
+      premier = false;
+      if (objet) ajouter(`${JSON.stringify(cle)}:`);
+      if (!Array.isArray(valeur)) {
+        ajouter(JSON.stringify([valeur], arrondi).slice(1, -1));
+        continue;
+      }
+      ajouter('[');
+      for (let i = 0; i < valeur.length; i += TAILLE_DE_TRANCHE) {
+        if (i) ajouter(',');
+        ajouter(JSON.stringify(valeur.slice(i, i + TAILLE_DE_TRANCHE), arrondi).slice(1, -1));
+        yield;
+      }
+      ajouter(']');
+    }
+  }
+  return continuerHash32(empreinte, '}]');
+}
+
 /** L'empreinte de ce dont dépend le bâti de `scene`, la même pour qui le relève et pour qui le lit. */
-export const empreinteDuBati = (scene: Scene, decors: DecorsDuBati): number => hash32(JSON.stringify([
-  scene.emprises, scene.batiments, scene.quais, scene.pontons, scene.fleuve, scene.courbesDeNiveau, scene.terrasses, scene.montees,
-  scene.origineDuReleve, scene.metresPerTile, decors,
-], (_, v: unknown) => (typeof v === 'number' ? Math.round(v * GRAIN) / GRAIN : v)));
+export const preparerEmpreinteDuBati = (scene: Scene, decors: DecorsDuBati) => calculProgressif(calculerEmpreinteDuBati(scene, decors));
+export const empreinteDuBati = (scene: Scene, decors: DecorsDuBati): number => preparerEmpreinteDuBati(scene, decors).lire();
 
 /** Le bâti que porte le relevé `servi`, sans un lot. */
 export const lireLeReleve = (servi: Pick<ReleveServi, 'morceaux'>): BatiDUnMorceau =>

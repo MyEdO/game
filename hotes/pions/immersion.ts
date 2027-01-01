@@ -120,7 +120,13 @@ export async function lireLaVille(base: string, signal: AbortSignal) {
 
 async function preparerLaVisite(base: string, visite: Visite, signal: AbortSignal, avancer?: (part: number) => void) {
   if (!visite.filDeVisite || typeof Worker === 'undefined' || !visiteTransportable()) return lireLaVille(base, signal);
-  return visite.filDeVisite(() => charger(base + '/ville.json', signal).then((r) => r.arrayBuffer()), visite.groupe?.carnet().portes, signal, () => avancer?.(0.03));
+  const chargerVille = async () => {
+    const ville = await (await charger(base + '/ville.json', signal)).arrayBuffer();
+    signal.throwIfAborted();
+    avancer?.(0.01);
+    return ville;
+  };
+  return visite.filDeVisite(chargerVille, visite.groupe?.carnet().portes, signal, () => avancer?.(0.03));
 }
 
 /** La scène commune à la planche, aux visites de la carte et à l'aperçu d'un tracé de l'Atelier (`trace`). */

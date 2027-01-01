@@ -12,13 +12,13 @@ import {
   dansLeContour,
   decorsDuBati,
   deposerLeBati,
-  empreinteDuBati,
   estUneFosse,
   lireLeReleve,
   mobilierDOffice,
   morceauxDuBati,
   oeilsSousPlafond,
   posesDesDecors,
+  preparerEmpreinteDuBati,
   preparerLesDecorsDuBati,
   preparerLesPosesDesDecors,
   reperesDuReleve,
@@ -69,7 +69,9 @@ export async function lireLeLieu(etat: Jeu & Pick<JeuDuNoyau, 'catalogue'>, serv
     await respirer();
     const servi = releve && !reglages.apercu ? await lireLeBatiServi(`${releve}/bati.bin`, signal, respirer) : undefined;
     await respirer();
-    const empreinte = servi && empreinteDuBati(scene3d, decorsDuSol);
+    const calcul = servi && preparerEmpreinteDuBati(scene3d, decorsDuSol);
+    if (calcul) for (const _ of calcul.preparer()) await respirer();
+    const empreinte = calcul?.lire();
     await respirer();
     if (servi && servi.empreinte === empreinte) {
       const batiment = lireLeReleve(servi);
