@@ -77,6 +77,8 @@ export const mer = {
   'sv.entretienSansMetier': 'À la place du Test de Métier',
   'sv.juryRepairsSource': 'Réparations de fortune',
   'sv.sansPilote': '{compagnie} : nul à bord ne sait mener le navire',
+  'sv.navirePris': '{navire} est à vous : il suit le groupe.',
+  'sv.partsDePrise': 'L’équipage touche sa part de prise sur {navire} : {montant}.',
   'sv.boardingStart': '{ship} accoste bord à bord — repoussez l’abordage !',
   'sv.combatEnMerStart': '{label} — {adversaire} attaque le navire !',
   'sv.detailFuir': 'Course-poursuite : distancer la cogue.',

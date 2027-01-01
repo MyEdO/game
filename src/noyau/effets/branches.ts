@@ -79,6 +79,7 @@ import {
   desDuTestSocial,
   openSkillTest,
   preparerLeTestDuPorteur,
+  rapportsDuTestSocial,
   DE_DU_TEST_SOCIAL,
   humeurCapricieuse,
   humeurPour,
@@ -302,7 +303,8 @@ export function ouvrirLeTestDeChacun(get: Get, set: SetFn, node: Extract<Flow, {
   const testeurs = testeursDeChacun(groupe, node.test, cc, enFace, get().catalogue).map(({ actor }) => actor);
   if (!testeurs.length) return false;
   if (ouvrirLeDeSocial(get, set, node, label, porteur, { heros: testeurs.map((h) => h.id) }, { testeurs }, des)) return true;
-  return ouvrirLaBandeDeChacun(get, set, node, label, cc, groupe, porteur, { mods: [], modsDR: [], sources: [], enFace }, des);
+  const { sociauxPsy } = rapportsDuTestSocial(get(), node.test, get().catalogue);
+  return ouvrirLaBandeDeChacun(get, set, node, label, cc, groupe, porteur, { subis: sociauxPsy, enFace }, des);
 }
 
 /**
@@ -311,10 +313,10 @@ export function ouvrirLeTestDeChacun(get: Get, set: SetFn, node: Extract<Flow, {
  * dés sociaux `des` (`humeurCapricieuse`, `lignesDuStatut`),
  * sur la voie que son joueur retient (`PorteurAVoies`) ; son applier `testDeChacun` joue la branche du verdict commun (`tous`,
  * `unSuffit`, `lePlusFaible`, ou `compter`, au DR du nombre de réussites) sous le `porteur` du Flow, celle de chacun sous lui (`pourSoi`), ou l'échec sous le premier qui échoue (`premierEchec`), porteuse de la suite (`differeLaSuite`).
- * `subis` : ce que l'autre camp leur impose, et qui leur fait face (`enFace`), son jet figé quand il s'oppose au leur (`opposed`) ; `subi`, il répond à celui d'un autre, ou le nœud le dit (`FlowTest.subi`). `false` : personne ne peut tenter. EDOC 054 l.48 ;
+ * `subis` : ce que l'autre camp impose à chacun et ce que lui valent ses Psychologies, et qui leur fait face (`enFace`), son jet figé quand il s'oppose au leur (`opposed`) ; `subi`, il répond à celui d'un autre, ou le nœud le dit (`FlowTest.subi`). `false` : personne ne peut tenter. EDOC 054 l.48 ;
  * Lustria 83 l.114-127 ; MyEdO/game#7105
  */
-function ouvrirLaBandeDeChacun(get: Get, set: SetFn, node: Extract<Flow, { kind: 'test' }>, label: string, cc: ConditionCtx, groupe: readonly Combatant[], porteur: PorteurDuFlow | undefined, { enFace, opposed, subi, ...subis }: ModificateursDuTest & { enFace?: Combatant } & Pick<CascadeStepMeta, 'opposed' | 'subi'>, des: DesDuTestSocial): boolean {
+function ouvrirLaBandeDeChacun(get: Get, set: SetFn, node: Extract<Flow, { kind: 'test' }>, label: string, cc: ConditionCtx, groupe: readonly Combatant[], porteur: PorteurDuFlow | undefined, { subis, enFace, opposed, subi }: { subis: (testeur: Combatant) => ModificateursDuTest; enFace?: Combatant } & Pick<CascadeStepMeta, 'opposed' | 'subi'>, des: DesDuTestSocial): boolean {
   const cat = get().catalogue;
   const s = get();
   const whenHolds = conditionsTenues(s);
@@ -324,9 +326,10 @@ function ouvrirLaBandeDeChacun(get: Get, set: SetFn, node: Extract<Flow, { kind:
     const { skill, characteristic, value, ...situation } = testEnSituation(node.test, decision.sujet, cc, enFace);
     const ciel = cielSubiPar(s, actor.id);
     const duStatut = lignesDuStatut(s, ouSeTient(s), actor, { ...node.test, monde: cc.monde, reaction: reactionTombee(des, cat) }, cat);
-    const surLeDR = [...subis.modsDR, ...apports.surLeDR, ...duStatut.modsDR, ...humeurCapricieuse(des[humeurPour(actor.id)], cat)];
-    const sources = [...subis.sources, ...duStatut.sources];
-    const commun = { whenHolds, surLaCible: [...subis.mods, ...apports.surLaCible, ...duStatut.mods] };
+    const { mods, modsDR, sources: dAutrui } = subis(actor);
+    const surLeDR = [...modsDR, ...apports.surLeDR, ...duStatut.modsDR, ...humeurCapricieuse(des[humeurPour(actor.id)], cat)];
+    const sources = [...dAutrui, ...duStatut.sources];
+    const commun = { whenHolds, surLaCible: [...mods, ...apports.surLaCible, ...duStatut.mods] };
     return {
       actor, difficulty: decision.difficulty, ...(porteur?.activiteDuTest ? { cadreDuTest: { activite: porteur.activiteDuTest } } : {}),
       ...(voies.length > 1 ? {
@@ -376,22 +379,23 @@ export function ouvrirLeTestDeLInterlocuteur(get: Get, set: SetFn, node: Extract
     s, { porteur: pnj.id, teste: designeGaranti(test, 'Test de l’interlocuteur'), ...contexteDuSujet({ ...test, adversaire: enFace }, cat) },
     cibleDe(rollStep({ actor: pnj, test: { ...test, adversaire: enFace }, difficulty, surLaCible: mods, surLeDR: modsDR, sources }, cat)),
   );
-  return ouvrirLaBandeDeChacun(get, set, node, label, cc, [pnj], porteur, { ...(maxBy(subis, (m) => -chances(m))?.item ?? { mods: [], modsDR: [], sources: [] }), subi: true }, {});
+  const pire = maxBy(subis, (m) => -chances(m))?.item;
+  return ouvrirLaBandeDeChacun(get, set, node, label, cc, [pnj], porteur, { subis: () => pire ?? { mods: [], modsDR: [], sources: [] }, enFace: pire?.enFace, subi: true }, {});
 }
 
 /**
  * Ouvre le Test OPPOSÉ d'un nœud `test` hors combat (`FlowTest.opposed.adversaire`) contre la fiche de l'adversaire, dont les dés
  * passent d'abord par la porte (`ouvrirLesNaissancesPuis`, puis `jouerLeTestOppose`) : les `heros` d'un Test que chacun fait
  * (`chacun`) ; sinon le porteur du Flow, le meneur du groupe, ou le premier membre vivant que l'interlocuteur du dialogue ne refuse pas
- * (`haisDeLInterlocuteur`). `false` : le Test ne se joue pas. LDB 12 l.160-166 ; DSLF 060 l.51, l.55 ; #7589
+ * et que sa propre Haine n'écarte pas (`rapportsDuTestSocial`). `false` : le Test ne se joue pas. LDB 21 l.39 ; LDB 12 l.160-166 ; DSLF 060 l.51, l.55 ; #7589
  */
 export function ouvrirLeTestOppose(get: Get, set: SetFn, node: Extract<Flow, { kind: 'test' }>, label: string, cc: ConditionCtx, heros?: readonly Combatant[], porteur?: PorteurDuFlow): boolean {
   const cat = get().catalogue;
   const adversaire = garanti(node.test.opposed?.adversaire, label, 'adversaire du Test hors combat');
-  const hais = haisDeLInterlocuteur(get());
+  const { interdit } = rapportsDuTestSocial(get(), node.test, cat);
   const meneur = meneurDeboutDuMonde(get()) ?? meneurDuMonde(get());
-  const seul = porteur !== undefined ? membreParId(get(), porteur.heroId) : meneur && hais.has(meneur.id) ? get().party.find((h) => !h.dead && !hais.has(h.id)) : meneur;
-  const testeurs = (heros ?? (seul ? [seul] : [])).filter((h) => !h.dead && !hais.has(h.id) && resoudreFlowTest(node.test, { cc: ccDuTesteur(cc, h, cat), sujet: h, catalogue: cat }).joue);
+  const seul = porteur !== undefined ? membreParId(get(), porteur.heroId) : meneur && interdit(meneur) ? get().party.find((h) => !h.dead && !interdit(h)) : meneur;
+  const testeurs = (heros ?? (seul ? [seul] : [])).filter((h) => !h.dead && !interdit(h) && resoudreFlowTest(node.test, { cc: ccDuTesteur(cc, h, cat), sujet: h, catalogue: cat }).joue);
   if (!testeurs.length) return false;
   const id = get().forgerUnId('assaillant');
   ouvrirLesNaissancesPuis(get, set, { individus: [{ id, porteur: { ref: adversaire.id } }] }, { verbe: 'opposerLeRival', noeud: node, label, heros: testeurs.map((h) => h.id), rival: id, ...(porteur !== undefined ? { porteur } : {}) });
@@ -410,7 +414,12 @@ export function jouerLeTestOppose(get: Get, set: SetFn, node: Extract<Flow, { ki
   const testeurs = node.test.chacun ? testeursDeChacun(heros, node.test, cc, rival, cat).map(({ actor }) => actor) : undefined;
   if (ouvrirLeDeSocial(get, set, node, label, porteur, { heros: heros.map((h) => h.id), rival: ne }, { rival, testeurs }, des)) return;
   const milieu = get().scene?.environment;
-  const subiDe = (h: Combatant) => incomingTestLines(h, { ...sujetDeLOpposition(opp), contexte: node.test.contexte }, milieu, cat);
+  const rivalSocial = isSocialTest(sujetDeLOpposition(opp), cat);
+  const subiDe = (h: Combatant) => {
+    const impose = incomingTestLines(h, { ...sujetDeLOpposition(opp), contexte: node.test.contexte }, milieu, cat);
+    const { mods, modsDR, sources } = rivalSocial ? modificateursSociauxPsy(rival, sourceCombattant(h), cat) : { mods: [], modsDR: [], sources: [] };
+    return { surLaCible: [...impose.surLaCible, ...mods], surLeDR: [...impose.surLeDR, ...modsDR], sources };
+  };
   const gene = ({ surLaCible, surLeDR }: ReturnType<typeof subiDe>) => -surLaCible.reduce((n, m) => n + m.value, 0) - 10 * surLeDR.reduce((n, m) => n + m.dr, 0);
   const hero = garanti(maxBy(heros, (h) => gene(subiDe(h)))?.item, label, 'héros du Test opposé');
   const siennes = ccDuTesteur(cc, hero, cat);
@@ -421,21 +430,27 @@ export function jouerLeTestOppose(get: Get, set: SetFn, node: Extract<Flow, { ki
   const surLaCible: ModLine[] = [...(opp.modificateurs ?? []).filter(vaut).map((m) => ({ label: m.label, value: Math.round(valeurSansTirage(m.mod, rival, cat)), famille: 'circonstance' as const, ref })),
     ...contreLeHeros.surLaCible];
   const whenHolds = conditionsTenues(get());
-  const aT = rollFrozenOpposedAttacker(rival, { ...sujetDeLOpposition(opp), ...contexteDeQuiSOppose(node.test, cat), adversaire: hero }, decision.declaree, whenHolds, cat, ligneDeLOpposition(opp, { surLaCible, surLeDR: contreLeHeros.surLeDR }));
+  const aT = rollFrozenOpposedAttacker(rival, { ...sujetDeLOpposition(opp), ...contexteDeQuiSOppose(node.test, cat), adversaire: hero }, decision.declaree, whenHolds, cat, ligneDeLOpposition(opp, { surLaCible, surLeDR: contreLeHeros.surLeDR, sources: contreLeHeros.sources }));
   const opposed = { aT, attackerName: nomDe(rival), ...opposedAttackerFreeze(opp), difficulty: decision.declaree, ...drAccordesALOpposition(node.test, siennes, cat), ...(opp.defenderMustWin ? { defenderMustWin: true } : {}) };
-  const subis = incomingTestLines(rival, decision.sujet, milieu, cat);
+  const impose = incomingTestLines(rival, decision.sujet, milieu, cat);
+  const { sociauxPsy } = rapportsDuTestSocial(get(), node.test, cat, sourceCombattant(rival));
+  const subis = (h: Combatant): ModificateursDuTest => {
+    const psy = sociauxPsy(h);
+    return { mods: [...impose.surLaCible, ...psy.mods], modsDR: [...impose.surLeDR, ...psy.modsDR], sources: psy.sources };
+  };
   if (node.test.chacun) {
-    ouvrirLaBandeDeChacun(get, set, node, label, cc, heros, porteur, { mods: subis.surLaCible, modsDR: subis.surLeDR, sources: [], enFace: rival, opposed }, des);
+    ouvrirLaBandeDeChacun(get, set, node, label, cc, heros, porteur, { subis, enFace: rival, opposed }, des);
     return;
   }
   const duStatut = lignesDuStatut(get(), ouSeTient(get()), hero, { ...node.test, monde: cc.monde, reaction: reactionTombee(des, cat) }, cat);
-  const surSonJet = { surLaCible: [...subis.surLaCible, ...duStatut.mods], surLeDR: [...subis.surLeDR, ...duStatut.modsDR, ...humeurCapricieuse(des.capricieux, cat)], sources: duStatut.sources };
+  const sien = subis(hero);
+  const surSonJet = { surLaCible: [...sien.mods, ...duStatut.mods], surLeDR: [...sien.modsDR, ...duStatut.modsDR, ...humeurCapricieuse(des.capricieux, cat)], sources: [...sien.sources, ...duStatut.sources] };
   const skillLabel = testSkillLabel(node.test, cat) ?? label;
   const { combined, contexte } = node.test;
   // LDB 10 l.354
   const simple = combineAuPlusHaut(hero, contexte, cat);
   const sujet = combined && simple && testValue(hero, { ...combined, contexte }, undefined, cat) > testValue(hero, { ...decision.sujet, contexte }, undefined, cat) ? { ...decision.sujet, skill: combined.skill, characteristic: combined.characteristic } : decision.sujet;
-  const second = combined && !simple ? secondeLecture({ actor: hero, teste: designeGaranti(combined, label), difficulty: combined.difficulty ?? decision.difficulty, contexte, surLaCible: subis.surLaCible }, cat) : undefined;
+  const second = combined && !simple ? secondeLecture({ actor: hero, teste: designeGaranti(combined, label), difficulty: combined.difficulty ?? decision.difficulty, contexte, surLaCible: sien.mods }, cat) : undefined;
   const etape = monoStep({
     id: idDansLaSequence(get, 'testOppose', 'test'), kind: 'testOppose', icon: 'navigation/des', rollLabel: combined ? libelleDuTeste(designeGaranti(sujet, label), cat) : skillLabel, ...(second ? { second } : {}),
     actor: hero, ligne: { test: testEnSituation(node.test, sujet, siennes, rival), whenHolds, ciel: cielSubiPar(get(), hero.id), ...surSonJet }, label: dataLabel(node.test.label, skillLabel), difficulty: decision.difficulty, stake: enjeuDuTestDeScene(node.test, porteur, cat),

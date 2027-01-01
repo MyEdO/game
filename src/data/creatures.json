@@ -34791,6 +34791,7 @@
         "silver": 12,
         "brass": 0
       },
+      "partDePrise": true,
       "source": {
         "book": "mer-des-griffes",
         "page": 126,
@@ -34947,6 +34948,7 @@
         "silver": 4,
         "brass": 0
       },
+      "partDePrise": true,
       "source": {
         "book": "mer-des-griffes",
         "page": 126,
@@ -35180,6 +35182,7 @@
         "silver": 12,
         "brass": 0
       },
+      "partDePrise": true,
       "source": {
         "book": "mer-des-griffes",
         "page": 126,

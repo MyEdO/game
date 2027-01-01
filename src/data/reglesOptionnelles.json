@@ -3648,6 +3648,20 @@
     "hint": "Part de la cargaison de la cale, en pourcentage d’Encombrement, que prend la Cogue pirate si vous vous soumettez. Par défaut : 100 %."
   },
   {
+    "id": "parts-de-prise-equipage-pct",
+    "type": "reglesOptionnelles",
+    "label": "Navire pris : part de l’équipage (%)",
+    "citation": "MDG 77 l.9",
+    "maison": "MDG 77 l.9 partage une prise entre le propriétaire du navire (50 %), son capitaine (10 %) et le reste de l’équipage (40 %), sans dire ce que devient la part d’un équipage où personne ne l’attend : le groupe, propriétaire et capitaine, la garde.",
+    "group": "Voyage",
+    "kind": "param",
+    "default": 40,
+    "min": 0,
+    "max": 100,
+    "step": 5,
+    "hint": "Part du prix d’un navire pris à l’ennemi que touche l’équipage embauché quand le groupe le vend, si des mousses, des marins ou des mercenaires expérimentés sont à bord. Les officiers et les non-combattants y renoncent. Par défaut : 40 %."
+  },
+  {
     "id": "abordage-taille-de-vague",
     "type": "reglesOptionnelles",
     "label": "Abordage : combattants par vague",

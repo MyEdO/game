@@ -22,7 +22,7 @@ import type { Suite } from '../pendings/cloture';
 import type { ScheduledEffect } from '../pendings/echeances';
 import type { PorteurDuFlow } from '../pendings/dialogue';
 import { ouvrirDialogue } from '../dialogue';
-import { haisDeLInterlocuteur, refusDInteragir } from '../accueil';
+import { refusDInteragir } from '../accueil';
 import type { Combatant } from '../../engine/types';
 import { DE_CENT } from '../../engine/dice';
 import { applyOps } from '../../engine/ops';
@@ -161,7 +161,7 @@ import { lierLaSuite, tirageDuDon, pousserUnDeDuMonde, ouvrirChute, ouvrirLesEch
 import type { EffectEnv } from './environnement';
 import { priantDeLaPetitePriere, soigneurDuSoinPayant } from './soinPayant';
 import { seuilDeLaPetitePriere, ouvrirLeDeDeLEffet, messageOpHorsDeSaCible, jouerLaFeuille, jouerSurLesCibles, infligerLaPrivation } from './feuille';
-import { ouvrirEtConfier, jouerLeTestSecret } from './testDuFlux';
+import { ouvrirEtConfier, jouerLeTestSecret, rapportsDuTestSocial } from './testDuFlux';
 import { voiesDuTestDeFlux } from '../../engine/voiesDuTest';
 import { ccDuPorteurDuFlow, demanderLesVolontaires, dispenseDuFlow, passagesDuNoeud } from './flux';
 import { makeEffectEnv, ecrireLeDrapeau, choisirHeros, ciblesDuFlow } from './environnement';
@@ -431,19 +431,25 @@ export function runFlow(get: Get, set: SetFn, flow: Flow, titre?: string, porteu
       }
       // Personne ne peut tenter : on reprend directement la continuation, comme le Test simple.
       if (node.test.interlocuteur) return ouvrir(() => ouvrirLeTestDeLInterlocuteur(get, set, node, label, ccDuFlow(), groupeDuFlow(), porteur), after, after);
+      const { interdit } = rapportsDuTestSocial(get(), node.test, get().catalogue);
       if (node.test.chacun) {
-        const hais = haisDeLInterlocuteur(get());
-        const groupe = groupeDuFlow().filter((h) => !hais.has(h.id));
+        const vivants = groupeDuFlow().filter((h) => !h.dead);
+        const groupe = vivants.filter((h) => !interdit(h));
         const cc = ccDuFlow();
         const capables = node.test.chacun === 'unSuffit' ? groupe.filter((h) => saitTenter(h, node.test, cc)) : node.test.chacun === 'lePlusFaible' ? leMoinsDoue(get(), groupe, node.test, cc) : groupe;
-        // LDB 09 l.30 ; CRB 020 l.17
-        if (groupe.length && !capables.length) return { kind: 'sequence', etapes: [node.echec, after] };
+        // LDB 09 l.30 ; LDB 21 l.39 ; CRB 020 l.17
+        if (vivants.length && !capables.length) return { kind: 'sequence', etapes: [node.echec, after] };
         return ouvrir(() => (node.test.opposed ? ouvrirLeTestOppose(get, set, node, label, cc, capables, porteur) : ouvrirLeTestDeChacun(get, set, node, label, cc, capables, porteur)), after, after);
       }
       // Test non joué ou personne ne peut tenter → on reprend directement la continuation. Le `when` et le `testeur`
       // d'un Flow porté se jugent sur son porteur seul, ou sur chaque membre de la compagnie pour qui il le porte.
       const cc = ccDuFlow();
-      if (node.test.opposed) return ouvrir(() => ouvrirLeTestOppose(get, set, node, label, cc, undefined, porteur), after, after);
+      if (node.test.opposed) {
+        const vivants = (porteur ? [membreParId(get(), porteur.heroId)] : get().party).filter((h) => h && !h.dead);
+        // LDB 21 l.39
+        if (vivants.length && vivants.every((h) => h && interdit(h))) return { kind: 'sequence', etapes: [node.echec, after] };
+        return ouvrir(() => ouvrirLeTestOppose(get, set, node, label, cc, undefined, porteur), after, after);
+      }
       const seul = porteur?.pourSaCompagnie ? undefined : porteur?.heroId;
       const porteurEnJeu = seul !== undefined ? membreParId(get(), seul) : undefined;
       const nomme = porteur === undefined && node.test.testeur !== undefined ? porteurParId(get(), node.test.testeur) : undefined;
