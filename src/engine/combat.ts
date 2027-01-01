@@ -75,7 +75,6 @@ import { passiveMods } from './trauma';
 import type { CreatureAttack } from './creatureAttacks';
 import {
   effectiveSize,
-  frappeMortelleDeTaille,
   partDeTaille,
   SANS_PART_DE_TAILLE,
   type PartDeTaille,
@@ -163,10 +162,11 @@ import {
   testDArmeOuDeCorpsACorps,
 } from './modificateursDAttaque';
 import { COND } from './etatsNommes';
-import { PorteeDuCoup, attaqueDuTest } from './attaqueSansOpposition';
+import { PorteeDuCoup, attaqueDuTest, porteUneFrappeMortelle } from './attaqueSansOpposition';
 import { avecLesDR, emporterLeResultatChoisi, sansLesDR } from './drDeLEchange';
 import { psychDRAdjust } from './psych/drDuCoup';
 import { t } from '../i18n';
+import { lieuDeLaTouche } from './toucheResolue';
 
 /** Jet de la seconde frappe du Maniement de deux armes : le lancer du tableau des Critiques que la Blessure critique
  *  infligée a tiré (`lancerDuTableau`, gardé par la porte quand il se tire deux fois) ; sans lui, le dé qui reste à lancer :
@@ -565,7 +565,7 @@ export function combineOpposed(
   res.defenderDetail = defLine;
   res.parryWeapon = usedParry;
   Object.assign(res, opposant);
-  if (res.hit && frappeMortelleDeTaille({ size: dmgProxy?.size ?? attacker.size, swarm: attacker.swarm }, defender.size, cat)) res.cleave = true; // Frappe Mortelle (LDB 85 l.362/253) ; charge montée → Taille de la monture
+  if (res.hit && porteUneFrappeMortelle(attacker, defender, dmgProxy, cat)) res.cleave = true;
   return res;
 }
 
@@ -670,13 +670,15 @@ export function toucheATrancher(res: Parameters<typeof localisationATirer>[0], c
 }
 
 /** Le coup `res` jugé à sa Localisation finale : il rate sur une Localisation absente de `cible`, sans Avantage pour
- *  personne ; une Localisation encore à tirer ne le juge pas. EERC 030 l.39 ; EDOC 084 l.51 ; LDB 18 l.53 */
+ *  personne ; une Localisation encore à tirer ne le juge pas. EERC 030 l.39 ; EDOC 084 l.51 ; LDB 18 l.53 ; PDTC 78 l.222 */
 export function jugerLaLocalisation(res: AttackResult, attaquant: Combatant, cible: Combatant, cat: Catalogue): AttackResult {
   if (!res.hit || !res.location) return res;
   const absentes = localisationsAbsentes(cible, cat);
   if (!absentes.size || toucheATrancher(res, cible, cat)) return res;
   const { lieu } = lieuxDuCoup(res.location, localisationRelanceeDe(res), cat);
   if (!absentes.has(lieu)) return res;
+  const porte = lieuDeLaTouche(cible, lieu, res.netSL, cat);
+  if (porte !== lieu) return { ...res, critLocation: porte };
   return {
     ...res, hit: false, netSL: 0, critical: false, damage: 0, woundsLost: 0, autoKill: false, cleave: false, sansPrise: undefined,
     advantageTo: null, defenderDefeated: false,
@@ -771,7 +773,7 @@ export function applyHit(
   weapon = profilDuCoup(weapon, withholding, cat);
   // Un OBJET INANIMÉ (structure/véhicule/affût) n'a PAS de Tableau de Localisation → aucune localisation
   // (l'affichage omet alors le membre, et le résolveur de Blessures l'ignore déjà : armure 0 partout).
-  const loc = isInanimate(defender) ? undefined : (forcedLoc ?? localisationTouchee(reverseRoll(atkBd.roll), defender, cat));
+  const loc = isInanimate(defender) ? undefined : lieuDeLaTouche(defender, forcedLoc ?? localisationTouchee(reverseRoll(atkBd.roll), defender, cat), dr, cat);
   const tiree = localisationDeLaCoque(defender, atkBd.roll, derivation.cote, cat);
   const imposee = isVehicle(defender) ? entreeDe('trappings', weapon.munition, cat)?.sousLaFlottaison : undefined; // DPG 30 l.151
   const emplacement = imposee ? { id: imposee.id } : derivation.emplacement ?? (tiree && { id: tiree });

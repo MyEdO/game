@@ -15,17 +15,19 @@ import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js'
 
 const RACINE = fileURLToPath(new URL('../..', import.meta.url));
 const LANCEUR = join(RACINE, 'scripts/hote-texte.mjs');
+/** Ce qu'un démarrage ou un rejeu peut prendre sur une machine chargée : la borne du test, celle de chaque requête du client. */
+const ATTENTE = { timeout: 240_000 };
 let dossier: string;
 
 /** Un client connecté à un serveur neuf, ses parties dans `dossier`. */
 async function serveur(): Promise<Client> {
   const client = new Client({ name: 'test', version: '1.0.0' });
-  await client.connect(new StdioClientTransport({ command: process.execPath, args: [LANCEUR], env: { ...process.env, HOTE_TEXTE_PARTIES: dossier } as Record<string, string>, stderr: 'ignore' }));
+  await client.connect(new StdioClientTransport({ command: process.execPath, args: [LANCEUR], env: { ...process.env, HOTE_TEXTE_PARTIES: dossier } as Record<string, string>, stderr: 'ignore' }), ATTENTE);
   return client;
 }
 
 type Resultat = { content: { type: string; text: string }[]; isError?: boolean; structuredContent?: unknown };
-const appeler = async (client: Client, name: string, args: Record<string, unknown>) => (await client.callTool({ name, arguments: args })) as Resultat;
+const appeler = async (client: Client, name: string, args: Record<string, unknown>) => (await client.callTool({ name, arguments: args }, undefined, ATTENTE)) as Resultat;
 
 beforeAll(() => {
   dossier = mkdtempSync(join(tmpdir(), 'hote-texte-'));
@@ -34,7 +36,7 @@ beforeAll(() => {
 afterAll(() => rmSync(dossier, { recursive: true, force: true }));
 
 describe('le serveur MCP de l’hôte texte', () => {
-  it('trois outils ; une suite de gestes s’écrit ; une partie tenue par un autre processus attend la main ; son fichier rejoué rend la même vue', { timeout: 240_000 }, async () => {
+  it('trois outils ; une suite de gestes s’écrit ; une partie tenue par un autre processus attend la main ; son fichier rejoué rend la même vue', ATTENTE, async () => {
     const partie = { fichier: join(dossier, 'combat.jsonl'), verrou: join(dossier, 'combat.verrou') };
     const rejouee = { fichier: join(dossier, 'rejouee.jsonl'), verrou: join(dossier, 'rejouee.verrou') };
     const client = await serveur();

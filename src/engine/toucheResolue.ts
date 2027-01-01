@@ -91,6 +91,7 @@ import {
   rangeBandId,
 } from './modificateursDAttaque';
 import { passiveOutcome, type PorteeDuCoup, resolveMeleePassive } from './attaqueSansOpposition';
+import { opsPassivesDe } from './poseDesEtats';
 
 /** Résout une attaque de mêlée (Test opposé de Corps à corps) sur ses dés tombés `des` ; voie instantanée. */
 export function resolveMelee(
@@ -376,6 +377,11 @@ export function toucheNonIgnoree(res: Pick<AttackResult, 'hit' | 'sansPrise'>): 
   return res.hit && res.sansPrise !== 'sauvegarde' && res.sansPrise !== 'bouclier-anti-fleches' && res.sansPrise !== 'destin' && res.sansPrise !== 'renvoi';
 }
 
+/** Où porte le coup qui tombe en `lieu` au DR `dr` : au corps, si cette Localisation manque à `cible` et que ce DR l'y ramène. PDTC 78 l.222 */
+export function lieuDeLaTouche(cible: Combatant, lieu: HitLocation, dr: number, cat: Catalogue): HitLocation {
+  return opsPassivesDe(cible, cat).some((op) => op.op === 'localisationAbsente' && op.auCorpsDes !== undefined && dr >= op.auCorpsDes && op.localisations.includes(lieu)) ? 'corps' : lieu;
+}
+
 /** Le coup a-t-il raté sur une Localisation absente, son Test réussi : ni échec au jet, ni défaite. EERC 030 l.39 */
 export function rateSurLocalisationAbsente(res: Pick<AttackResult, 'issue'>): boolean {
   return 'lieu' in res.issue;
@@ -390,8 +396,9 @@ export function compteDuCoup(
   const coup = { coupCritique: causeDuCoupCritique(res), prise: toucheAvecPrise(res), current: cible.wounds.current };
   const relancee = localisationRelanceeDe(res);
   const aTirer = localisationATirer(res);
+  const touches = lieuxDuCoup(res.location, relancee, cat);
   const lieux: Pick<CompteDuCoup, 'lieu' | 'lieuDuDouble' | 'lieuATirer'> = {
-    ...lieuxDuCoup(res.location, relancee, cat), ...(aTirer && jeuDeCritique(false, cat) !== 'crb' ? { lieuATirer: true } : {}),
+    ...touches, ...(touches.lieuDuDouble ? { lieuDuDouble: lieuDeLaTouche(cible, touches.lieuDuDouble, res.netSL, cat) } : {}), ...(aTirer && jeuDeCritique(false, cat) !== 'crb' ? { lieuATirer: true } : {}),
   };
   const { lieu, lieuDuDouble } = lieux;
   const devie = apresDeviations(cible, lieu, n, { usee }, cat);
@@ -412,7 +419,7 @@ export function compteDuCoup(
   if (res.retenu && regimeDesBlessures(cat).regime === 'crb') {
     return { compte: { ...compte, critiques: [] }, ...lieux, coupCritique: false };
   }
-  // CRB 038 l.51-53 ; EDOC 084 l.51
+  // CRB 038 l.51-53 ; EDOC 084 l.51 ; PDTC 78 l.222
   if (lieuDuDouble && localisationsAbsentes(cible, cat).has(lieuDuDouble)) {
     return { compte: sansLeCoupCritique(compte), ...lieux, coupCritique: false };
   }

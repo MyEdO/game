@@ -21,8 +21,16 @@ import { passerDevant } from './piloteDeCascade';
 import { pushBand } from './rollSeam';
 import { battleRng, seedBattleRng } from './battleRng';
 import { sortDeTest, poserLesSorts } from './sortDeTest.testkit';
-import { castTestDRModsInconditionnels, castTestDRModsSurReussite, castTestOf } from '../engine/testDeMagie';
+import {
+  castTestDRModsInconditionnels,
+  castTestDRModsSurReussite,
+  castTestOf,
+  lignesDuTestDeMagie,
+  RESISTANCE_A_LA_MAGIE,
+  voieDuContreSort,
+} from '../engine/testDeMagie';
 import { castingValue, incantationArcane } from '../engine/canauxDeMagie';
+import { chancesDuJet } from './soldeDuJet';
 import { cibleDe, cibleDuTest, evaluateTest } from '../engine/tests';
 import { TESTE_DE_TEST } from './cascade.testkit';
 import { drFixe } from '../engine/tests.testkit';
@@ -52,6 +60,7 @@ import { idDeLIncantation } from './incantation.testkit';
 import { incantationEnCours, reglerLIncantation } from './etapeDIncantation';
 import { poserLInventaire } from '../engine/items/pose';
 import { COND } from '../engine/etatsNommes';
+import { contreSortUni, type LigneDuContreSort } from './combat/dissipation';
 
 const SORT = sortDeTest('sort-contre-sort-en-etapes', { label: 'Fléchette de test', cn: 2 });
 poserLesSorts(SORT);
@@ -409,6 +418,66 @@ describe('#6586 — Contre-sort en étapes : DR de Dissipation', () => {
     const rangee = courante().participants![0];
     const dr = (de: number) => rollBatchParticipant(rangee, deFixe(de)).sl - evaluateTest(de, cibleDe(rangee)).sl;
     expect([dr(1), dr(95)]).toEqual([bonus, 0]);
+  });
+});
+
+describe('Contre-sort à Altdorf (EDO 21 l.25)', () => {
+  const ouvrir = (phenomena: { id: string }[]) => {
+    banc = ouvrirLeBanc({ catalogue: catalogueDeLaSuite() });
+    incantationFigee([lanceur('chamane', 'ennemis', 30, 10), lanceur('ilyanwe', 'groupe', 60, 20), lanceur('berta', 'groupe', 20, 0)], 'chamane', 'berta', { roll: 50, target: 50, sl: 0 });
+    banc.setState({ enSceneDepuis: 0, scene: { ...g().scene!, magie: { phenomena } } as never });
+    contrer(['ilyanwe']);
+    declarer('solo');
+  };
+  /** Le DR de la rangée au dé `de`, et le genre des étapes qu'ouvre son application. */
+  const contre = (de: number, phenomena: { id: string }[]) => {
+    ouvrir(phenomena);
+    onTestFinished(resetDesFixes);
+    setDesFixes(true);
+    g().jetLancer('cascadeEnBande', 'ilyanwe');
+    g().jetImposerLeResultat('cascadeEnBande', de, 'ilyanwe');
+    g().jetValider('cascade');
+    if (de === 19 && phenomena.length) {
+      expect(courante()).toMatchObject({ kind: 'desDeLigne', actorId: 'ilyanwe' });
+      g().jetImposerLeResultat('cascadeTirage', 7, courante().id);
+      g().jetValider('cascade');
+      g().jetValider('cascade'); // la bande, revenue de son dé
+    }
+    const { sl } = bandeDuContreSort().participants![0].result as { sl: number };
+    return { sl, imparfaite: g().pendingCascade!.participants.filter((st) => st.table?.tableId.includes('majeure')).map((st) => st.actorId) };
+  };
+  const ALTDORF = [{ id: 'influence-d-altdorf' }];
+
+  it('un DR de plus ; au 9 du dé, 1d10 à la place et une Imparfaite Majeure pour qui contre', () => {
+    expect(contre(18, ALTDORF)).toEqual({ sl: contre(18, []).sl + 1, imparfaite: [] });
+    const nu = contre(19, []), neuf = contre(19, ALTDORF);
+    expect(nu.imparfaite).toEqual([]);
+    expect(neuf.imparfaite).toEqual(['ilyanwe']);
+    expect(neuf.sl - nu.sl).toBe(7);
+  });
+
+  it('la voie retenue compte le DR du lieu : la Langue (Magick) y passe devant une Résistance à la Magie de 5 points plus haute', () => {
+    const w = lanceur('w', 'groupe', 40, 20, undefined, [{ talentId: 'resistance-a-la-magie', times: 1 }]);
+    w.characteristics['force-mentale'] = 65;
+    const parLangue = (phenomena: { id: string }[]) => !!voieDuContreSort(w, { phenomena }, g().catalogue).skill;
+    expect([parLangue([]), parLangue(ALTDORF)]).toEqual([false, true]);
+  });
+
+  it('les chances comptent le d10 du 9 pour sa moyenne, comme le joueront les cent dés', () => {
+    const w = lanceur('w', 'groupe', 30, 20);
+    banc.setState({ battle: null, party: [w] });
+    const modsDR = lignesDuTestDeMagie(w, 'dissipation', 'toujours', { env: { phenomena: ALTDORF }, teste: { skill: { id: 'langue', spec: 'magick' } } }, g().catalogue);
+    const chances = (lignes: typeof modsDR) => chancesDuJet(g(), { porteur: 'w', teste: { skill: { id: 'langue', spec: 'magick' } }, contexte: 'dissipation' }, cibleDuTest(50, 'intermediaire', 0, undefined, 1), 6, lignes);
+    // 1 à 9 atteignent 6 DR sans le d10 ; avec ses 5 DR de moyenne, 19, 29, 39 et 49 aussi.
+    expect([chances([]), chances(modsDR)]).toEqual([expect.closeTo(0.09, 5), expect.closeTo(0.13, 5)]);
+  });
+
+  it('chaque jeteur lit ses lignes sous ce qu’il teste : par Résistance à la Magie, le lieu ne lui donne rien', () => {
+    const w = lanceur('w', 'groupe', 60, 20);
+    const ligne: LigneDuContreSort = { surLeDR: (c, teste) => lignesDuTestDeMagie(c, 'dissipation', 'toujours', { env: { phenomena: ALTDORF }, teste }, g().catalogue) };
+    const resistant: Combatant = { ...w, traits: [{ id: 'resistance-a-la-magie', value: 1 }] } as never;
+    const jet = (c: Combatant, voie?: () => typeof RESISTANCE_A_LA_MAGIE) => { const j = contreSortUni([c], ['w'], g().catalogue, [], ligne, voie); return 'refus' in j ? j.refus : (j.modsDR ?? []).map((l) => l.dr); };
+    expect([jet(w), jet(resistant, () => RESISTANCE_A_LA_MAGIE)]).toEqual([[1], []]);
   });
 });
 

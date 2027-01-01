@@ -31,7 +31,14 @@ import {
   sousLaResistance,
   spellSLFor,
 } from '../../engine/testDeMagie';
-import { castInfoIsPrayer, contrecoupsDuSort, diviniteDeLaPriere, estUneRune } from '../../engine/canauxDeMagie';
+import {
+  castInfoIsPrayer,
+  contrecoupsDuSort,
+  diviniteDeLaPriere,
+  estUneRune,
+  castInfo,
+} from '../../engine/canauxDeMagie';
+import { testAuLieu } from '../../engine/magic';
 import type { Get, Set as SetFn } from '../flowTypes';
 import type { LaissezPasser } from '../../engine/actesReconnus';
 import type { Combatant, HitLocation } from '../../engine/types';
@@ -375,7 +382,7 @@ function jugerLeTest({ get, set, cat, caster, spell, res, critique, isSort, rese
   return {
     reussi, inscription, options, issues,
     optionsDuSort: { ...regimeDuSort(caster, contrecoups, spell, composant && !imposee, cat), dr: res.sl },
-    suites: suitesDuTest(get, caster, contrecoups, { propre, roll: res.roll, reussi, composant }, !isSort || res.sansTest),
+    suites: suitesDuTest(get, caster, testAuLieu('incantation', castInfo(spell)), contrecoups, { propre, roll: res.roll, reussi, composant }, !isSort || res.sansTest),
     contrecoup: (severite: MiscastSeverity, opts: OptionsDeLImparfaite): EntreeDuJournal[] => {
       const { lignes: siennes, issue } = declencherLImparfaite(get, set, caster, severite, { ...opts, ...options });
       issues.add(issue);

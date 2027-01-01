@@ -21,6 +21,7 @@ import { refusePorte, type StakeRef } from './jetMonte';
 import { dieStep, type DieStepSpec } from './etapesSansTest';
 import { choiceStep } from './rollSeam';
 import { stepDetail } from './libellesDeJet';
+import { testAuxDesTombes } from './desDeLigne';
 
 /** DÉCLARATION d'une étape à TABLE : quel tirage, pour qui. La DÉCLARATION du tirage (`table`) est
  *  celle des tables posées (`tableStepDef`, `cascade.ts`) — modificateur, plancher, dé imposé compris. */
@@ -199,12 +200,21 @@ function etapeDeGarde(
   return imposee && choix ? ({ ...choix, chosen: String(garde) } as BuiltCascadeStep) : choix;
 }
 
+/** Le genre de l'étape de dés d'une ligne de DR (`cascade.devancerDesDes`). EDO 21 l.25 */
+export const DES_DE_LIGNE = 'desDeLigne';
+
 /** Les genres d'étape que ce module déclare (table `appliers`). */
-export const GENRES_D_ETAPE = [DEUX_JETS] as const;
+export const GENRES_D_ETAPE = [DEUX_JETS, DES_DE_LIGNE] as const;
 
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
 export const TABLES = {
   appliers: {
+    /** Rend à la séquence le Test retenu, sa ligne au total des dés. EDO 21 l.25 */
+    [DES_DE_LIGNE]: (_get, _set, step) => {
+      const dr = step.de?.result?.total;
+      // eslint-disable-next-line murs/marques -- porte du seam : le Test retenu, sorti d'un constructeur, revient à sa séquence.
+      return step.testRetenu && dr !== undefined ? { insert: [testAuxDesTombes(step.testRetenu, dr) as BuiltCascadeStep] } : undefined;
+    },
     /** Trace les deux jets, le gardé et l'écarté, puis insère l'étape doublée DÉJÀ tirée au jet gardé, posée par le site
      *  unique de pose (`tableStepResolved`, pli post-dé compris), avec la suite qu'elle fait attendre (`differeLaSuite`). MSRC 61 l.181 */
     [DEUX_JETS]: (get, _set, step, porteur) => {

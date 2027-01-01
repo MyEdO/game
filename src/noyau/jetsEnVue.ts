@@ -45,6 +45,7 @@ import {
   sommeDesDRComptes,
   cibleBrute,
   cibleMesuree,
+  lignesAuDe,
   type CibleMesuree,
   verdictNaturel,
   type CadreDuTest,
@@ -254,7 +255,7 @@ function partsDuPorteur(s: Jeu & Partial<CatalogueDeLaPartie>, qui: string | nul
 }
 
 /** Ce qui pèse sur le DR du Test `x` de `qui`, chaque part nommée : sa Difficulté au cœur qui la compte au DR, ses modificateurs
- *  déclarés (`modsDR`), ceux de l'outil d'un Test raté (`drSiRate`), puis ceux de la fiche du porteur (`drDuPorteur`) ; le jet posé `r` en garde les
+ *  déclarés (`modsDR`) tels que le dé les lit (`lignesAuDe`), ceux de l'outil d'un Test raté (`drSiRate`), puis ceux de la fiche du porteur (`drDuPorteur`) ; le jet posé `r` en garde les
  *  sommes : celle de toute issue (`drDeSequelle`), seule dite quand le porteur a changé depuis, et celle de sa réussite (`drDeReussite`).
  *  CRB 024 l.58-63 ; CRB 042 l.13 ; LDB 10 l.19 ; MyEdO/game#7024 */
 function surLeDR(
@@ -266,7 +267,7 @@ function surLeDR(
   const compte = r ? r.drDeSequelle ?? 0 : null;
   return [
     ...drDeLaDifficulte(x.difficulty, cat),
-    ...(x.modsDR ?? []),
+    ...lignesAuDe(x.modsDR ?? [], r?.roll),
     ...(r?.drSiRate ? x.drSiRate ?? [] : []),
     ...(compte === null || compte === sommeDesModificateursDR(duPorteur) ? duPorteur : compte === 0 ? [] : [{ label: t('jet.duPorteur'), dr: compte, famille: 'jet' as const, ref: RULE_REF['difficulte-et-modificateurs-du-personnage'] }]),
     ...(r?.drDeReussite && verdictNaturel(r) && sommeDesModificateursDR(reussite) === r.drDeReussite ? reussite : []),

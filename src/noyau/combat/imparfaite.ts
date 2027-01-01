@@ -71,21 +71,22 @@ import {
   runCastFlow,
   ctxDuLancer,
 } from './lancer';
+import type { TestAuLieu } from '../../engine/magicEnvironment';
 
 /** Les options d'`applyMiscast` d'une Imparfaite née du Test `test` de `caster` sur `spell` (`regimeDuSort`). */
 export const optionsDuContrecoup = (caster: Combatant, spell: SpellData, test: 'incantation' | 'focalisation', composant: boolean, cat: Catalogue) =>
   regimeDuSort(caster, contrecoupsDuSort(caster, spell, test, cat), spell, composant, cat);
 
-/** Ce que coûte à `caster` le dé `test` d'un Test sous `contrecoups` (`suitesDuDe`) : les chiffres de ses Vents, ceux du lieu
+/** Ce que coûte à `caster` le dé `test` du Test `au` lieu sous `contrecoups` (`suitesDuDe`) : les chiffres de ses Vents, ceux du lieu
  *  et ceux d'une Influence corruptrice proche, aucun sans dé. LDB 46 l.92 ; EDOC 100 l.5-7, EDOC 101 l.13 */
 export function suitesDuTest(
-  get: Get, caster: Combatant, contrecoups: readonly ContrecoupEnJeu[], test: Parameters<typeof suitesDuDe>[0], sansDe = false,
+  get: Get, caster: Combatant, au: TestAuLieu, contrecoups: readonly ContrecoupEnJeu[], test: Parameters<typeof suitesDuDe>[0], sansDe = false,
 ): ReturnType<typeof suitesDuDe> {
   const cat = get().catalogue;
   const { chiffres } = politiqueDIncantation('influenceCorruptrice', cat);
   const impose = sansDe || !isDoubleRoll(test.roll) ? undefined : doublesImparfaits(caster, cat);
   return suitesDuDe(impose ? { ...test, impose } : test, contrecoups, sansDe ? [] : [
-    ...chiffresDesContrecoups(contrecoups), ...chiffresDuLieu(magieDuLieu(get(), caster), cat),
+    ...chiffresDesContrecoups(contrecoups), ...chiffresDuLieu(magieDuLieu(get(), caster), au, cat),
     ...(chiffres && castNearCorruption(get, caster) ? [{ chiffres, source: { kind: 'regle' as const, id: 'incantation' } }] : []),
   ]);
 }

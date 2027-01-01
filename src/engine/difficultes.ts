@@ -131,6 +131,9 @@ export interface ModLine {
  *  sa valeur. CRB 024 l.58-75 */
 export interface LigneDeDR extends Omit<ModLine, 'value'> {
   dr: number;
+  /** Les dés qui remplacent `dr` quand un des deux dés du Test montre `contient` ; `tombe` : leur total, au d100 `roll` qui
+   *  les a fait lancer (`lignesAuDe`). EDO 21 l.25 */
+  auDe?: { contient: number; dr: DiceSpec; tombe?: { roll: number; dr: number } };
   /** Ajoutée au jet par l'échange de coups (`departagerLeCoup`), qu'une re-dérivation compte à neuf. LDB 12 l.160 */
   echange?: true;
 }

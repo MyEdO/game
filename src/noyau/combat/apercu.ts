@@ -25,7 +25,7 @@ import {
 import { knowsCastingSkill } from '../../engine/magic';
 import { lignesDuTestDeMagie } from '../../engine/testDeMagie';
 import type { SpellLike } from '../../engine/canauxDeMagie';
-import { cibleDe, cibleMesuree } from '../../engine/tests';
+import { cibleDe, cibleMesuree, lignesAuDe } from '../../engine/tests';
 import type { CibleMesuree } from '../../engine/tests';
 import { forceDuPorteur } from '../../engine/characteristics';
 import { auContactDeLaSerie } from '../monde/combatants';
@@ -200,14 +200,14 @@ export const libelleDuLancement = (spell: SpellLike, ni: number | null): string 
  *  par le monteur canonique sur le contexte que le jet lit (`jetNaturelDIncantation`). Avant le dé (`jete` faux), les Vents
  *  Tourbillonnants n'y entrent que révélés. LDB 46 l.126-128, l.182-192 */
 export function previewCast(
-  s: Jeu, p: Pick<IncantationEnCours, 'zone' | 'missile' | 'discreet' | 'vents' | 'rituel'>, lanceur: Combatant, cible: Combatant, spell: SpellLike, jete: { success: boolean } | null, cat: Catalogue,
+  s: Jeu, p: Pick<IncantationEnCours, 'zone' | 'missile' | 'discreet' | 'vents' | 'rituel' | 'desDuTest'>, lanceur: Combatant, cible: Combatant, spell: SpellLike, jete: { success: boolean; roll: number } | null, cat: Catalogue,
 ): Pick<RollLineParts, 'base' | 'mods' | 'difficulty' | 'target' | 'clamped' | 'sources'> & { modsDR?: LigneDeDR[] } {
   const ci = castInfo(spell);
   const test = testDuLancement(lanceur, spell, cat);
   const jet = jetNaturelDIncantation(s, p, lanceur, cible, spell, cat, !!jete);
   // Sans la Compétence, aucun jet ne compte de DR (`resolveCasting`). LDB 09 l.17
   const lignes = (part: 'toujours' | 'porteur' | 'reussite'): LigneDeDR[] => (knowsCastingSkill(lanceur, ci.skill, cat)
-    ? lignesDuTestDeMagie(lanceur, 'incantation', part, { spell, sea: jet.sea, env: jet.env }, cat) : []);
+    ? lignesAuDe(lignesDuTestDeMagie(lanceur, 'incantation', part, { spell, sea: jet.sea, env: jet.env }, cat), jete?.roll) : []);
   const { base, mods, difficulty, target, clamped, sources } = rollLine({
     actor: lanceur, test: sujetDIncantation(lanceur, { ...ci, ...test }, cat), difficulty: jet.difficulty,
     valeur: castingValue(lanceur, { ...ci, ...test }, cat) + (jet.soutien?.bonus ?? 0), ...(jet.soutien ? { soutien: jet.soutien } : {}),

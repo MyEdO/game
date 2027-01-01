@@ -1,7 +1,8 @@
 import { findArcanePhenomenonById, findArcaneTableById, findSaturationLevelById } from './schemas/catalogue/arcanePhenomena';
 import { afterEach, describe, expect, it } from 'vitest';
 import { OPTIONAL_RULES } from '../engine/policy';
-import { lignesDuLieu, rollArcaneTable, type PhenomenonTest } from '../engine/magicEnvironment';
+import { lignesDuLieu as lignesAuTest, rollArcaneTable } from '../engine/magicEnvironment';
+import { testAuLieu } from '../engine/magic';
 import { sommeDesModificateursDR, type Combatant } from '../engine/types';
 import { deDeLaTableTiree, facesDuDe } from '../engine/tables';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
@@ -141,7 +142,9 @@ describe('lieux magiques sous les règles de base (EER 040 l.15 ; EER 084 l.7-42
     ({ id: 'c1', label: 'Lanceur', talents: talentId ? [{ talentId, spec, times: 1 }] : [] }) as unknown as Combatant;
   const sort = (id: string) => entreeDe('spells', id, CAT)!;
   const auDomaine = (id: string) => ({ domain: { id } });
-  const dr = (id: string, s: Parameters<typeof lignesDuLieu>[0], test: PhenomenonTest, part: 'toujours' | 'reussite' = 'toujours', c = lanceur(), cat = CAT) =>
+  type Joue = Parameters<typeof testAuLieu>[0];
+  const lignesDuLieu = (s: Parameters<typeof lignesAuTest>[0], joue: Joue, ...lu: [Parameters<typeof lignesAuTest>[2], Parameters<typeof lignesAuTest>[3], Combatant?, (typeof CAT)?]) => lignesAuTest(s, testAuLieu(joue), ...lu);
+  const dr = (id: string, s: Parameters<typeof lignesDuLieu>[0], test: Joue, part: 'toujours' | 'reussite' = 'toujours', c = lanceur(), cat = CAT) =>
     sommeDesModificateursDR(lignesDuLieu(s, test, part, { phenomena: [{ id }] }, c, cat));
   const TESTS = ['incantation', 'focalisation', 'dissipation'] as const;
 

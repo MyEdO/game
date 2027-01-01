@@ -10258,7 +10258,6 @@
     "id": "passerelle-d-embarquement",
     "type": "props",
     "label": "Passerelle d'embarquement",
-    "solid": true,
     "volume": {
       "capIdentite": "S",
       "primitives": [

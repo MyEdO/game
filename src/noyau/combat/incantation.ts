@@ -57,7 +57,7 @@ import {
   coutDuPasDeSurincantation,
   sortInfligeDesDegats,
   margeSurLeNi,
-  lancementSansTest,
+  lancementDeLObjet,
   resolveMagicMissile,
   resolveCasting,
   castOvercastSurplus,
@@ -332,7 +332,7 @@ export function castRefused(get: Get, set: SetFn, actor: Combatant, raison: Rais
  *  l'IA (`buildAiInput`).
  *  LDB 43 l.145 ; LDB 48 l.201, l.686 ; LDB 40 l.40-42 ; LDB 46 l.182-192 ; LDB 47 l.28 ; CRB 024 l.58-63 ; CRB 115 l.174 */
 export function jetNaturelDIncantation(
-  s: Jeu, p: Pick<IncantationEnCours, 'zone' | 'missile' | 'discreet' | 'vents' | 'rituel'>, lanceur: Combatant, cible: Combatant, spell: SpellLike, cat: Catalogue, jete = true,
+  s: Jeu, p: Pick<IncantationEnCours, 'zone' | 'missile' | 'discreet' | 'vents' | 'rituel' | 'desDuTest'>, lanceur: Combatant, cible: Combatant, spell: SpellLike, cat: Catalogue, jete = true,
 ): { difficulty: Difficulty; extraMod: number; mods: ModLine[]; sea: ReturnType<typeof seaMagicContext>; env: MagieDuTest; missile: boolean; soutien?: SupportDetail; sources: readonly LigneDeSource[] } {
   const sansCible = zoneNonPosee(p);
   const ctx = castContextMods(s, lanceur, cible, spell, { skipWard: sansCible, rituel: p.rituel }, cat);
@@ -342,7 +342,7 @@ export function jetNaturelDIncantation(
   const discreet = !!p.discreet && castInfoIsPrayer(spell) && !!regle('priere-conviction', cat);
   const resistance = sansCible ? [] : lignesDeResistance([cible], spell, cat);
   return {
-    difficulty: discreetPrayerDifficulty(castInfo(spell).difficulty ?? DIFFICULTE_PAR_DEFAUT, discreet && !missile), sea: seaMagicContext(s, lanceur), env: { ...magieDuLieu(s, lanceur), foule: ctx.foule.dr, ...(resistance.length ? { resistance } : {}) }, missile,
+    difficulty: discreetPrayerDifficulty(castInfo(spell).difficulty ?? DIFFICULTE_PAR_DEFAUT, discreet && !missile), sea: seaMagicContext(s, lanceur), env: { ...magieDuLieu(s, lanceur), foule: ctx.foule.dr, ...(resistance.length ? { resistance } : {}), ...(p.desDuTest ? { desDuTest: p.desDuTest } : {}) }, missile,
     extraMod: ctx.total + (vents?.value ?? 0) + (soutien?.bonus ?? 0), mods: vents ? [...ctx.mods, vents] : ctx.mods,
     ...(soutien ? { soutien } : {}), sources: [...ctx.foule.sources, ...(soutien?.avantage ?? [])],
   };
@@ -378,7 +378,8 @@ export function soutienDeLaFocalisation(s: Jeu, lanceur: Combatant, sort: SpellL
  *  posée d'avance ; celle d'un Projectile en jette la Localisation. ADE II 21 l.457, l.463 */
 function lancementSansJet(s: Jeu & CatalogueDeLaPartie, pc: IncantationDue, caster: Combatant): IncantationDue {
   const spell = effectiveSpellOf(pc, caster, s.catalogue);
-  return spell && !pc.missile && castInfo(spell).sansTest ? { ...pc, ...issueDeLIncantation(s, pc, caster, spell, lancementSansTest()) } : pc;
+  return spell && !pc.missile && castInfo(spell).sansTest
+    ? { ...pc, ...issueDeLIncantation(s, pc, caster, spell, lancementDeLObjet(caster, spell, magieDuLieu(s, caster), pc.rituel?.niMods ?? [], 0, s.catalogue)) } : pc;
 }
 
 /** Le jet d'Incantation `de` de l'attente `p` de `lanceur` sur `cible`, à son contexte naturel (`jetNaturelDIncantation`) ; celui

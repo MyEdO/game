@@ -56,6 +56,7 @@ import { clotureDeCascade, deNuJete, liveTableDecl, tableStepResolved, tirageDeT
 import { type BornesDuFragment, fenetreInsertion, fenetrePour, fusionnerLesBornes, poserLaFenetreDInsertion } from './sequenceOuverte';
 import { deStepResolved, etapeJetee, rollBatchParticipants, stepReady } from './jetDeLEtape';
 import { refermer } from './stateFields';
+import { devancerDesDes, revientDeSesDes } from './desDeLigne';
 
 /** RÉSUME la tête de pile (`suspendedCascades`, LIFO) dans le slot `pendingCascade` — SEULEMENT si le
  *  slot est LIBRE (jamais un écrasement). Déclenchée par la couture universelle de teardown de combat
@@ -324,6 +325,12 @@ function avanceUnPas(get: Get, set: Set, suiteDeLaCloture: SuiteDeLaCloture | un
   // Un DÉ NU (#1508) posé d'office se lit à la MÊME condition, mais pas à la même interaction : une
   // fois tiré il n'est plus `'de'` (son `result` est là), donc c'est le PORTEUR DE DÉ qui le dit.
   const dOffice = !!cur && (deTombeSansTemoin(get, steps, cur) || (stepInteraction(cur) === 'jet' && !surfaceDeLEtapeA(get, cur, porteurDe(cur))));
+  const devancee = cur && !suiteDeLaCloture ? devancerDesDes(steps, p.cursor, seq) : null;
+  if (devancee) {
+    const posee = poserLeCurseur(get, { ...p, participants: devancee.steps, seq: devancee.seq });
+    set({ pendingCascade: posee });
+    return franchieDOffice(get, devancee.steps[p.cursor], posee.participants[p.cursor]) ? ENCORE : null;
+  }
   if (cur) {
     // Une séquence que le pilote immédiat a parquée garde la surface de rangées DÉCLARÉE à son lancement.
     const r = commitStep(get, set, steps, p.cursor, { seq, purpose: p.purpose, liveMerge: true, unwitnessed: dOffice, rowSurface: p.piloteImmediat?.rowSurface, suiteDeLaCloture }); // liveMerge : préserve les appends d'une conséquence foldée
@@ -365,7 +372,7 @@ function avanceUnPas(get: Get, set: Set, suiteDeLaCloture: SuiteDeLaCloture | un
   // le joue : la séquence le FRANCHIT au même geste, comme le « Suivant » du joueur l'aurait fait. Une
   // étape d'affichage que le seam annonce (`annoncerALArrivee`) change sans être résolue : elle attend ; ce qui reste à la
   // fenêtre (`resteALaFenetre`), aussi.
-  if (franchieDOffice(get, steps[next], suite.participants[next])) return ENCORE;
+  if (franchieDOffice(get, steps[next], suite.participants[next]) || (revientDeSesDes(steps[next]) && !surfaceDeLEtapeA(get, steps[next], porteurDe(steps[next])))) return ENCORE;
   return null;
 }
 
@@ -457,6 +464,13 @@ export function resolveRemainingCascade(get: Get, set: Set): PendingCascade | nu
       // jet que son geste seul joue (#1765) : on s'arrête dessus, sans rien écrire quand rien n'a changé.
       if (steps !== p.participants || i !== p.cursor) set({ pendingCascade: { ...fondu, participants: steps, seq, cursor: i } });
       return null;
+    }
+    const devancee = devancerDesDes(steps, i, seq);
+    if (devancee) {
+      steps = devancee.steps;
+      seq = devancee.seq;
+      i--;
+      continue;
     }
     // Le slot EN PHASE avec ce pilote, curseur sur l'étape validée : une suite ou une étape que l'applier confie à la
     // séquence se lit au même curseur que sous la fenêtre (`avanceUnPas`).
@@ -638,7 +652,7 @@ function piloteImmediat(
     // Jet POSÉ PAR CE PILOTE : aucune fenêtre ne s'ouvrira dessus — le goulot (`commitStep`) en dérive
     // sa ligne de dé. Une étape qui ARRIVE déjà résolue (jet montré ailleurs) n'en reçoit pas, sauf une bande : ses rangées
     // nées roulées (`surfaceRow`) n'ont que la fenêtre de leur bande, et un dé posé d'office n'en a eu aucune.
-    let unwitnessed = !!st.participants || deTombeSansTemoin(get, cur, st);
+    let unwitnessed = !!st.participants || revientDeSesDes(st) || deTombeSansTemoin(get, cur, st);
     if (st.target != null && !st.result) {
       const result = etapeJetee(st);
       cur = cur.map((x, k) => (k === i ? { ...x, result } : x));
@@ -677,6 +691,13 @@ function piloteImmediat(
       parquer(parquee(i, ctx?.title ?? choix.label ?? t('fenetre.choix')));
       jouerLeJetDOffice(get, cur[i]);
       return undefined;
+    }
+    const devancee = devancerDesDes(cur, i, seq);
+    if (devancee) {
+      cur = devancee.steps;
+      seq = devancee.seq;
+      i--;
+      continue;
     }
     const r = commitStep(get, set, cur, i, { seq, purpose, unwitnessed, rowSurface: ctx?.rowSurface });
     cur = r.steps;

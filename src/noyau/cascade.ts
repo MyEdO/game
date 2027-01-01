@@ -267,7 +267,7 @@ function issuesDeLEtape(get: Get, step: CascadeStep): Cloture[] {
   const issueDe = (actorId: string, result: CascadeStep['result'], jet: JetDeTest, tue: boolean): Cloture[] =>
     (!result ? [] : [{
       verbe: 'issueDuTest', actorId, issue: issueDeTest(result, step.requireSL && !step.meta?.opposed ? { requis: step.requireSL } : { gagne: result.success, net: result.sl }, catalogue), de: estJete(result) ? result.roll : null, jet, peche: pecheDe(actorId),
-      ...(tue ? { tue } : {}), ...(estJete(result) && result.statuQuo ? { statuQuo: true as const } : step.meta?.opposed ? { oppose: result.success ? 'gagne' as const : 'perdu' as const } : {}),
+      ...(tue ? { tue } : {}), ...(step.meta?.contrecoupJoue ? { contrecoupJoue: true as const } : {}), ...(estJete(result) && result.statuQuo ? { statuQuo: true as const } : step.meta?.opposed ? { oppose: result.success ? 'gagne' as const : 'perdu' as const } : {}),
     }, ...(coqueId !== undefined && jet.teste.skill && !tue && estJete(result) && !result.statuQuo
       ? [{ verbe: 'eprouverLeMoteur' as const, coqueId, teste: structuredClone(jet.teste.skill), reussi: result.success, sl: result.sl, roll: result.roll }] : [])]);
   if (stepInteraction(step) === 'batch') return (step.participants ?? []).flatMap((p) => issueDe(p.id, issueEntiere(p), jetDeLaRangee(p), (step.meta?.issueTue ?? p.meta?.issueTue) === true));

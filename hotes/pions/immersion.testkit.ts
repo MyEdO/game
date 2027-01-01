@@ -13,11 +13,13 @@ const toile: object = new Proxy({}, {
 export const RUE_SERVIE = { 'vues/villes.json': JSON.stringify({ 'rue-du-48': { base: 'villes/ubersreik', label: 'Ubersreik', releve: true, document: 'ubersreik' } }) };
 
 /** Pose cette page autour de chaque test de la suite qui l'appelle ; `servir` donne ses fichiers, tout autre absent, `image`
- *  joue l'image suivante. */
+ *  joue l'image suivante, et l'horloge de la page est celle de la dernière image : ce qui se mesure en temps de calcul
+ *  (`RECHERCHE_PAR_IMAGE_MS`) ne dépend pas de la machine. */
 export function poserLaPageDeLImmersion() {
   const suivantes = new Map<number, FrameRequestCallback>();
-  let rang = 0;
+  let rang = 0, horloge = 0;
   beforeEach(() => {
+    vi.spyOn(performance, 'now').mockImplementation(() => horloge);
     vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} });
     vi.stubGlobal('Request', class { constructor(readonly url: string) {} });
     vi.stubGlobal('requestAnimationFrame', (suite: FrameRequestCallback) => { suivantes.set(++rang, suite); return rang; });
@@ -43,6 +45,7 @@ export function poserLaPageDeLImmersion() {
       });
     },
     image(instant: number) {
+      horloge = instant;
       const dues = [...suivantes.values()];
       suivantes.clear();
       for (const due of dues) due(instant);

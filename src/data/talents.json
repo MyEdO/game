@@ -13131,6 +13131,16 @@
           "note": "TOS 17 l.369"
         },
         "pool": false
+      },
+      {
+        "id": "la-main-pourpre",
+        "label": "La Main Pourpre",
+        "source": {
+          "book": "pouvoir-derriere-le-trone",
+          "page": 45,
+          "note": "PDT 24 l.46"
+        },
+        "pool": false
       }
     ],
     "source": {

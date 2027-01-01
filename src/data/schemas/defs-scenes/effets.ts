@@ -98,7 +98,7 @@ import {
   changerLeCoffreSchema,
 } from './variantesDEffet';
 import type { EffetDInterlude } from './effetsDInterlude';
-import { adjustVesselSchema, setVesselSchema } from './effets-du-navire';
+import { adjustVesselSchema, leaveVesselSchema, setVesselSchema } from './effets-du-navire';
 import { setTimeSchema } from './horloge';
 import { EFFETS_D_INTERLUDE } from './effetsDInterlude';
 
@@ -284,6 +284,7 @@ export type Effect =
   | z.infer<typeof openWorldMapSchema>
   | z.infer<typeof setVesselSchema>
   | z.infer<typeof adjustVesselSchema>
+  | z.infer<typeof leaveVesselSchema>
   | EffetDInterlude
   | z.infer<typeof endDialogueSchema>;
 
@@ -372,6 +373,7 @@ export const effectSchema: z.ZodType<Effect> = z.lazy(() =>
     openWorldMapSchema,
     setVesselSchema,
     adjustVesselSchema,
+    leaveVesselSchema,
     ...EFFETS_D_INTERLUDE,
     endDialogueSchema,
   ]),
@@ -488,6 +490,7 @@ nommerEffet(transitionBackSchema, "Retour à la scène précédente");
 nommerEffet(openWorldMapSchema, "Ouvrir la carte du monde");
 nommerEffet(setVesselSchema, "Doter le groupe d’un navire");
 nommerEffet(adjustVesselSchema, "Ajuster le navire");
+nommerEffet(leaveVesselSchema, "Quitter le navire");
 nommerEffet(startCombatSchema, "Démarrer un combat");
 nommerEffet(changerDeBlocSchema, "Nouer ou rompre une alliance");
 nommerEffet(startPursuitSchema, "Poursuite terrestre");

@@ -2,7 +2,7 @@
 
 import type { Get, Set as SetFn } from '../flowTypes';
 import { voileDuLieu } from '../meteoDuLieu';
-import { type Jeteur, issueAgregee } from '../../engine/tests';
+import type { Jeteur } from '../../engine/tests';
 import { garanti } from '../../lib/garanti';
 import { attaqueDeLEtape, etapeDAttaqueCourante } from '../etapeDAttaque';
 import { actorIn, inBattleId, porteurParId } from '../monde/combatants';
@@ -39,7 +39,7 @@ import { distanceDeCombat } from '../monde/lineOfSight';
 import { reglerLAttaque } from './attaqueEnCours';
 import { poseDeLaZone } from '../targetingHolder';
 import { incantationCourante, incantationEnCours, reglerLIncantation } from '../etapeDIncantation';
-import { finirLIncantation } from './jetDIncantation';
+import { desDuTestDus, finirLIncantation } from './jetDIncantation';
 import type { Pt } from '../monde/path';
 import {
   castRefused,
@@ -185,7 +185,7 @@ export function castCommitZone(get: Get, set: SetFn, pt: PoseDeZone['centre']): 
   const res = pc.result;
   if (ancrage === 'target' || !castAfterCrit(res, pc.critChoice)) return;
   // Un Test ou un dé dû passe avant la pose, qu'il peut changer. HEPG 42 l.95, l.163
-  if (epreuveDue(pc, caster, get().catalogue) || deDuSortDu(spell, caster, get().catalogue, pc.garanti)) {
+  if (desDuTestDus(set, get(), pc, caster) || epreuveDue(pc, caster, get().catalogue) || deDuSortDu(spell, caster, get().catalogue, pc.garanti)) {
     poser();
     get().jetValider('cascade');
     return;
@@ -315,7 +315,7 @@ export function lancerLeSortGaranti(get: Get, set: SetFn, caster: Combatant, tar
 
 /** Le résultat d'un Sort lancé sans jet au DR `sl`, son surplus compté du NI `ni` ; `localisation` : le dé d'un Projectile. LDB 46 l.104 ; LDB 47 l.17 */
 export const resultatGaranti = (sl: number, ni?: number, localisation = 0): CastResult =>
-  ({ ...lancementSansTest(localisation), sl: issueAgregee(sl, true).sl, ...(ni === undefined ? {} : { niRequired: ni }) });
+  ({ ...lancementSansTest(sl, localisation), ...(ni === undefined ? {} : { niRequired: ni }) });
 
 /** Touche `cibles` du Projectile magique `spell` lancé sans jet au DR `sl`, à une seule Localisation (`desDuSort.localisation`). LDB 46 l.104 */
 function toucherDuSortGaranti(get: Get, set: SetFn, caster: Combatant, cibles: readonly Combatant[], spell: SortJoue, sl: number): EntreeDuJournal[] {

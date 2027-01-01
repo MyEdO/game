@@ -1,6 +1,7 @@
 import { nomDe } from './nom';
 import { cibleDe, TestResult, type JetDeTest, evaluerLeDeChoisi } from './tests';
 import { toucheeDOffice } from './structures';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDu } from './catalogueDu';
 import { Combatant, HitLocation, Weapon, type LigneDeModificateur } from './types';
 import { frappeMortelleDeTaille } from './size';
@@ -16,6 +17,7 @@ import {
 import { type AttackComposition, attackModifiers, auResultatChoisi, bd, compoDeRepli, composeAttack, localisationDuCoup } from './modificateursDAttaque';
 import { jetDAttaque, resultatChoisi, tueDOffice, sansEchecDeLArme, applyHit, dePres, drDeLAttaque } from './combat';
 import { avecLesDR } from './drDeLEchange';
+import { traitCapability } from './traits/dispatch';
 
 /** La portée d'un coup contre une cible sans défense : le tir à bout portant s'y distingue. CRB 036 l.183 */
 export type PorteeDuCoup = 'melee' | 'distance' | 'bout-portant' | 'lointaine';
@@ -23,6 +25,11 @@ export type PorteeDuCoup = 'melee' | 'distance' | 'bout-portant' | 'lointaine';
 /** L'attaque de portée `portee` que porte un Test contre `cible`, à la Localisation `visee` s'il y en a une. LDB 10 l.477 ; LDB 11 l.81 */
 export const attaqueDuTest = (portee: PorteeDuCoup, cible: Pick<Combatant, 'id'>, visee?: HitLocation | null): NonNullable<JetDeTest['attaque']> =>
   ({ mode: portee === 'melee' ? 'melee' : 'distance', contre: cible.id, ...(visee ? { visee } : {}), ...(portee === 'lointaine' ? { auLoin: true } : {}) });
+
+/** La touche de `attacker` active-t-elle la Frappe mortelle : son Trait, ou l'écart de Taille, celle de la monture en charge.
+ *  LDB 85 l.362/253 ; LDB 14 l.181 ; EDOC 108 l.53 */
+export const porteUneFrappeMortelle = (attacker: Combatant, defender: Combatant, dmgProxy: AttackOptions['dmgProxy'], cat: Catalogue): boolean =>
+  traitCapability(attacker.traits, 'frappeMortelle', cat) || frappeMortelleDeTaille({ size: dmgProxy?.size ?? attacker.size, swarm: attacker.swarm }, defender.size, cat);
 
 /** Attaque de mêlée sans défense, à partir d'un jet d'attaque déjà obtenu. LDB 16 l.135 ; LDB 16 l.113 ;
  *  LDB 15 l.63 */
@@ -78,7 +85,7 @@ export function passiveOutcome(
     issue: { genre: 'manque', attaquant: nomDe(attacker), cible: nomDe(defender) },
   };
   const res = applyHit(attacker, defender, weapon, ligne, dr, atk.isDouble && ligne.success, derivation, localisationDuCoup(attacker, weapon, location), dmgProxy, undefined, withhold);
-  if (kind === 'melee' && res.hit && frappeMortelleDeTaille({ size: dmgProxy?.size ?? attacker.size, swarm: attacker.swarm }, defender.size, cat)) res.cleave = true; // LDB 85 l.362/253 ; LDB 14 l.181
+  if (kind === 'melee' && res.hit && porteUneFrappeMortelle(attacker, defender, dmgProxy, cat)) res.cleave = true;
   return res;
 }
 

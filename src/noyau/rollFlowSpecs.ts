@@ -58,7 +58,6 @@ import {
 } from './combat/oppositionDuCoup';
 import {
   clampTarget,
-  bumpSL,
   type TestResult,
   evaluerLeDeChoisi,
   bestForcedRoll,
@@ -89,7 +88,7 @@ import {
   forceBatchParticipant,
   avecLaSeconde,
   avecLaSecondeInversee,
-  avecLeDRSiRate,
+  jetAvecDR,
   drDuJetDeCascade,
   opposedCascadeRoll,
   stepOpposedFreeze,
@@ -461,8 +460,7 @@ export const FLOWS = paresseux({
         // à l'attaquant FIGÉ (1ʳᵉ position) — le +1 peut FAIRE BASCULER l'issue (calque `disengage.bonus.derive`).
         // `bonusSL` (Piège-lame, LDB 62 l.278) s'AJOUTE en plus au DR du défenseur dans l'opposition (pas au
         // `sl` reporté, qui reste le DR propre +1).
-        const jet = avecLeDRSiRate(st, bumpSL(st.result));
-        return { result: opp ? opposedCascadeRoll(hydrateTR({ ...jet, base: st.base }), opp, st.target!, st.base) : jet };
+        return { result: jetAvecDR({ ...st, target: st.target! }, st.result, opp) };
       },
     },
   }), fluxDAttaque(), fluxDIncantation()),
@@ -623,8 +621,7 @@ export const FLOWS = paresseux({
       derive: (s, r, actor) => {
         if (!estJete(r.result) || !actor) return null;
         const opp = currentStepFreeze(s);
-        const jet = bumpSL(r.result);
-        return { result: opp ? opposedCascadeRoll(hydrateTR({ ...jet, base: r.base }), opp, r.target, r.base) : jet };
+        return { result: jetAvecDR(r, r.result, opp) };
       },
     },
   }),

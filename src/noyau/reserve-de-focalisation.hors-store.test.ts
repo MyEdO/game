@@ -15,6 +15,7 @@ import { jouerLEntretienDesRoundsEcoules } from './outOfCombatUpkeep';
 import { TIME_COST } from '../engine/timeCost';
 import type { BattleState } from './etatDeBataille';
 import { niSansFocalisation, focalisationAboutie } from '../engine/magic';
+import { jetsEnVue } from './jetsEnVue';
 import { roundsDeFocalisationAttendus } from './progresEtendu';
 import type { CastableSpell } from './monde/ai/contrat';
 import { canCastFromGrimoire } from '../engine/grimoire';
@@ -183,6 +184,51 @@ describe('Dissipation d’un lancement focalisé (VDM 10 l.133, l.135, l.178)', 
     expect(incantationEnCours(banc.getState())).toBeNull();
     expect(kindsDeLaCascade()).not.toContain('tableDIncantationImparfaite');
     expect(banc.getState().battle!.combatants.find((c) => c.id === lanceur.id)!.focus).toBeUndefined();
+  });
+});
+
+describe('Focalisation et Incantation à Altdorf (EDO 21 l.25)', () => {
+  /** Ce que cumule un Round de Focalisation au dé `de`, à Altdorf ou non, après le DR que sa fenêtre en lisait ; le d10 du
+   *  lieu, que le 9 fait lancer, tombe à 7. */
+  function cumul(de: number, phenomena: { id: string }[]): number | undefined {
+    const b = ouvrirLeBanc();
+    b.recomposer(sousOption(b.getState().catalogue, false));
+    const w = sorciere();
+    b.setState({ battle: null, party: [w], enSceneDepuis: 0, scene: { ...emptyScene('s'), magie: { phenomena } } as never });
+    b.getState().focaliserLeSort(w.id, GRAND.id);
+    imposerLesD100(de, 65);
+    b.getState().jetLancer('cascade');
+    const enFenetre = jetsEnVue(b.getState())[0]?.lignes[0].jet;
+    avanceEtapeCascade(b.getState);
+    const { focus } = b.getState().party[0];
+    // Au 9, l'Incantation Imparfaite a pris la fenêtre.
+    if (de !== 9) expect(enFenetre, 'la fenêtre montre le DR que la réserve reçoit').toMatchObject({ dr: focus?.dr });
+    return focus?.dr;
+  }
+  const ALTDORF = [{ id: 'influence-d-altdorf' }];
+
+  it('un DR de plus, et 1d10 à la place quand le dé montre un 9', () => {
+    expect(cumul(18, ALTDORF)).toBe(cumul(18, [])! + 1);
+    expect(cumul(9, ALTDORF)).toBe(cumul(9, [])! + 7);
+  });
+
+  it('l’Incantation de même : au 9, son d10 tombe devant elle, et une relance à un autre dé le rend', () => {
+    const { lanceur, e } = auCombat(undefined);
+    banc.setState({ enSceneDepuis: 0, scene: { ...banc.getState().scene!, magie: { phenomena: ALTDORF } } as never });
+    const dr = () => incantationEnCours(banc.getState())?.result?.sl;
+    const courante = () => { const p = banc.getState().pendingCascade!; return p.participants[p.cursor]; };
+    castSpell(banc.getState, banc.setState, lanceur, e, PROJECTILE.id, null);
+    incanterAvec(18);
+    expect(dr(), 'Langue (Magick) 80 : 7 DR, et un de plus').toBe(8);
+    banc.getState().jetImposerLeResultat('cascade', 19, idDeLIncantation(banc.getState()));
+    expect(dr()).toBe(8);
+    banc.getState().jetValider('cascade');
+    expect(courante()).toMatchObject({ kind: 'desDuTest', actorId: lanceur.id });
+    banc.getState().jetImposerLeResultat('cascadeTirage', 7, courante().id);
+    banc.getState().jetValider('cascade');
+    expect(dr(), '1d10 à la place').toBe(14);
+    banc.getState().jetImposerLeResultat('cascade', 18, idDeLIncantation(banc.getState()));
+    expect(dr(), 'un autre dé ne garde pas le d10').toBe(8);
   });
 });
 

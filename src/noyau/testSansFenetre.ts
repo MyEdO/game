@@ -36,7 +36,7 @@ import { catalogueDu } from '../engine/catalogueDu';
 import { refusePorte } from './jetMonte';
 import { surfaceDuJet, surfaceOf } from './surfaceDesJets';
 import { jouerLIssueDuTest } from './declenchement';
-import { apportsAuJetBrut, brancheDuWalkerDeCombat, entreeDuTestDeclenche } from './combat/jetDuTestDeclenche';
+import { apportsAuJetBrut, brancheDuWalkerDeCombat, entreeDuTestDeclenche, jetAuxDesDeSesLignes } from './combat/jetDuTestDeclenche';
 import { applyTriggeredTestBranch } from './combat/triggeredTest';
 import { combatConditionCtx, runPureFlowLines } from './combat/flowEval';
 import { designeGaranti } from './ligneDeJet';
@@ -62,7 +62,7 @@ export function resolveInlineFlowTest(c: Combatant, porteur: Combatant, flow: Fl
   const peche = c.sinPoints ?? 0; // LDB 40 l.36, l.46
   const malus = combatTestPenalty(c, { ...contexteDesEtats(c, ft, undefined, cat), skill: ft.skill }, cat) + apports.value;
   const cible = cibleDuTesteur(c, ft, difficulty, cat, { valeur: base, points: malus, dr: apports.dr });
-  const res = jeterLeTest(jet, cible, battleRng(), undefined, undefined, cat);
+  const res = jetAuxDesDeSesLignes(jeterLeTest(jet, cible, battleRng(), undefined, undefined, cat), apports.surLeDR);
   // LDB 12 l.92-94
   const issue = issueDeTest(res, { requis: ft.drRequis ?? 0 }, cat);
   const branch = issue.reussi ? flow.reussite : flow.echec;

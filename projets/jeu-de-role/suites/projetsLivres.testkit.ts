@@ -25,6 +25,6 @@ export const campagnesLivrees: ReadonlyArray<readonly [string, BuiltinCampaign, 
 export const catalogueDuPaquet = (rel: string) => composerLeJeu({ regles: {}, livre: lireLeLivre(join(dossierDesProjetsLivres(), rel)) });
 
 /** Les paquets livrés que lit `lire` (`lireProjetLivre`), chacun passé par la porte sous son catalogue et gelé : un même worker
- *  ne le juge qu'une fois. #8108 */
+ *  ne le juge qu'une fois. Le document lu est gelé avant la porte, qui n'y écrit donc rien. #8108 */
 export const paquetsJuges = memoParIdentite((lire: (rel: string) => unknown) =>
-  memoParValeur((rel: string): ProjectDoc => gelerLaConstante(paquetDuJeu(campagneDuPaquet(lire(rel) as Parameters<typeof campagneDuPaquet>[0], basename(rel), catalogueDuPaquet(rel))))));
+  memoParValeur((rel: string): ProjectDoc => gelerLaConstante(paquetDuJeu(campagneDuPaquet(gelerLaConstante(lire(rel) as Parameters<typeof campagneDuPaquet>[0]), basename(rel), catalogueDuPaquet(rel))))));

@@ -33,7 +33,7 @@ import { PORTEE_DU_LIEU } from './schema';
 type Portee = Warning['scope'];
 
 /** Avertissement d'un dialogue qu'aucun ouvreur de sa scène ne cite — le texte est l'IDENTITÉ de la
- *  famille (la garde de corpus `scenes/dialogue-jamais-ouvert.test.ts` le relit). */
+ *  famille (la garde du corpus le relit par cette porte). */
 export const avisDialogueJamaisOuvert = (dialogueId: string): PlayerText =>
   t('compo.avis.dialogueJamaisOuvert', { dialogue: dialogueId, effet: EFFECT_HANDLERS.startDialogue.label });
 

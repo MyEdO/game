@@ -6,7 +6,9 @@ import type { Combatant, Weapon } from '../engine/types';
 import { garanti } from '../lib/garanti';
 import { gelerLaConstante } from '../lib/gelerProfond';
 import { memoParIdentite } from '../lib/memoParIdentite';
+import { tableTotale } from '../lib/tableTotale';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { campsPresents } from './blocs';
 import { partyMoneyTotal } from './bourseFlow';
 import { poserLaCampagne, poserLaCampagneLivree } from './campagne.testkit';
 import type { BuiltinCampaign } from './campagneLivree';
@@ -25,13 +27,13 @@ import { poserLesBlessures } from '../engine/characteristics';
 
 let campagne: BuiltinCampaign;
 /** Nomme la campagne que `lancer` ouvre, avant tout autre geste de la suite. */
-export const jouerLaCampagne = (livree: typeof campagne): void => { campagne = livree; };
+export const jouerLaCampagne = (livree: BuiltinCampaign): void => { campagne = livree; };
 export let banc: Banc;
 export const get = () => banc.getState();
 
 /** Un héros sans Sixième Sens, qui devance les filatures. */
-export const heros = (label: string, seed: number, careerId: string) => {
-  const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId, label, seed });
+export const heros = (label: string, seed: number, careerId: string, speciesId = 'humains-reiklander') => {
+  const h = createHero({ idNeuf: idsDeTest, speciesId, careerId, label, seed });
   return { ...h, id: `h-${seed}`, talents: h.talents.filter((t) => t.talentId !== 'sixieme-sens') };
 };
 export const duo = (carriere = 'voleur') => [heros('Un', 1, carriere), heros('Deux', 2, 'soldat')];
@@ -58,16 +60,20 @@ export function lancer(membres = duo(), scene?: string, flags: Record<string, bo
   draineCascade(banc.getState);
 }
 
-export const aller = (x: number, y: number) => {
-  expect(poserLeGroupe(banc.getState, banc.setState, { x, y }), `case ${x},${y}`).toBe(true);
+export const aller = (x: number, y: number, z?: number) => {
+  expect(poserLeGroupe(banc.getState, banc.setState, { x, y, z }), `case ${x},${y}`).toBe(true);
 };
 export const dialogue = () => get().dialogue?.dialogue.id;
 export const offertes = () => reponsesDuNoeud(get()).map((r) => r.id as string);
+/** Chaque Test en attente reçoit le dé suivant de `des`, le dernier valant pour la suite. */
+export function jouerLesTests(...des: number[]): void {
+  for (let i = 0; i < 40 && get().pendingCascade; i++) avanceEtapeCascade(banc.getState, () => des[Math.min(i, des.length - 1)] ?? 1);
+}
 /** Choisit la réponse `id` ; chaque Test qu'elle ouvre reçoit le dé suivant de `des`, le dernier valant pour la suite. */
 export function repondre(id: string, ...des: number[]): void {
   expect(offertes(), `« ${dialogue()} › ${get().dialogue?.nodeId} »`).toContain(id);
   get().fenetreChoisir('dialogue', 'reponse', id);
-  for (let i = 0; i < 40 && get().pendingCascade; i++) avanceEtapeCascade(banc.getState, () => des[Math.min(i, des.length - 1)] ?? 1);
+  jouerLesTests(...des);
   for (let i = 0; i < 3 && get().pendingLoot; i++) get().fenetreFermer('butin');
 }
 export const suivre = (...ids: string[]) => ids.forEach((id) => repondre(id));
@@ -81,32 +87,46 @@ export const objectifs = () => get().objectives.map((o) => o.id);
 export const px = () => get().party.map((h) => h.xp ?? 0);
 export const gagnes = (avant: number[]) => px().map((n, i) => n - avant[i]);
 export const sous = () => toBrass(partyMoneyTotal(banc.getState));
+/** Combien le groupe porte de `id`. */
+export const portes = (id: string) => get().party.flatMap((h) => h.items ?? []).filter((i) => i.trappingId === id).reduce((n, i) => n + (i.qty ?? 1), 0);
 export const heureDuJour = () => Math.floor((get().gameTime / 60) % 24);
 
 const MASSUE: Weapon = { ...MELEE, damage: { plusBF: false, flat: 60 } };
-/** Un coup décisif sur chacun de `ids` et sur ce qui naît d'eux, puis les Rounds passent jusqu'à l'écran de la victoire. NDS 07 l.28 */
+/** `id` n'a plus que `current` Blessures. */
+export const resteDeBlessures = (id: string, current: number) => poserLesBlessures(combattant(id), { ...combattant(id).wounds, current });
+/** Les héros entrés dans la bataille : un duel n'en prend qu'un. */
+const engages = () => get().party.filter((h) => get().battle!.combatants.some((c) => c.id === h.id));
+/** Un coup décisif sur chacun de `ids`, renforts compris dès qu'ils entrent, et sur ce qui naît d'eux, puis les Rounds passent jusqu'à l'écran de la victoire. NDS 07 l.28 */
 export function vaincre(...ids: string[]): void {
   naitreDOffice(banc.getState);
   lancerLeRoundDu(banc);
-  const coupDecisif = (id: string) => { frapper(banc, combattant(get().party[1].id), combattant(id), [1, 99], MASSUE); draineCascade(banc.getState); vi.restoreAllMocks(); };
-  const presents = new Set(get().battle!.combatants.map((c) => c.id));
-  ids.forEach(coupDecisif);
-  get().battle!.combatants.filter((c) => !presents.has(c.id)).forEach((c) => coupDecisif(c.id));
-  for (let round = 0; round < 15 && !get().battle!.over; round++) { franchirLeRound(banc, []); lancerLeRoundDu(banc); }
+  const debout = new Set(ids);
+  const presents = () => get().battle!.combatants.map((c) => c.id);
+  const coupDecisif = (id: string) => { frapper(banc, combattant(engages().slice(-1)[0].id), combattant(id), [1, 99], MASSUE); draineCascade(banc.getState); vi.restoreAllMocks(); debout.delete(id); };
+  const frapperLesEntres = () => {
+    const avant = new Set(presents());
+    [...debout].filter((id) => avant.has(id)).forEach(coupDecisif);
+    presents().filter((id) => !avant.has(id)).forEach(coupDecisif);
+  };
+  frapperLesEntres();
+  for (let round = 0; round < 15 && !get().battle!.over; round++) { franchirLeRound(banc, []); lancerLeRoundDu(banc); frapperLesEntres(); }
+  expect([...debout], 'jamais entrés au combat').toEqual([]);
   expect(get().battle!.over?.groupe).toBe('victoire');
 }
 export const abattre = (...ids: string[]) => { vaincre(...ids); get().fenetreFermer('victoire'); };
+/** Tous ceux que le groupe combat tombent, `dabord` les premiers. */
+export const gagner = (...dabord: string[]) => abattre(...dabord, ...get().battle!.combatants.filter((c) => c.camp !== 'groupe' && !dabord.includes(c.id)).map((c) => c.id));
 /** Le groupe tombe jusqu'au dernier, et l'écran de sa défaite se ferme. */
 export function tomber(): void {
   naitreDOffice(banc.getState);
-  for (const h of get().party) poserLesBlessures(combattant(h.id), { ...combattant(h.id).wounds, current: 0 });
-  finishCombatEnd(banc.getState, banc.setState, { groupe: 'defaite', ennemis: 'victoire' });
+  for (const h of engages()) resteDeBlessures(h.id, 0);
+  finishCombatEnd(banc.getState, banc.setState, { ...tableTotale(campsPresents(get().battle!), () => 'victoire' as const), groupe: 'defaite' });
   get().fenetreFermer('defaite');
   draineCascade(banc.getState);
 }
 
 /** Un pas sur place : ce qui attend l'arrivée du groupe s'ouvre. */
-export const unPas = () => aller(get().partyPos.x, get().partyPos.y);
+export const unPas = () => aller(get().partyPos.x, get().partyPos.y, get().partyPos.z);
 /** Ferme la page ouverte, et celles que sa fin ouvre. */
 export const ferme = () => { for (let i = 0; i < 6 && get().dialogue; i++) repondre('fin'); };
 /** La dernière réponse de la page ouverte. */
@@ -115,8 +135,8 @@ export const derniere = () => repondre(offertes().slice(-1)[0]);
 export const lire = () => { for (let i = 0; i < 16 && get().dialogue; i++) derniere(); };
 /** Le groupe contre `id`, sur la première case libre qui le touche ; les pages que le chemin ouvre se referment. */
 export function contre(id: string): void {
-  const { x, y } = garanti(entite(id), id, 'entité').pos, autour = [[0, 1], [1, 0], [-1, 0], [0, -1], [1, 1], [-1, 1], [1, -1], [-1, -1], [-2, 0], [2, 0], [0, 2]];
-  expect(autour.some(([dx, dy]) => poserLeGroupe(banc.getState, banc.setState, { x: x + dx, y: y + dy })), `contre ${id}`).toBe(true);
+  const { pos: { x, y }, z } = garanti(entite(id), id, 'entité'), autour = [[0, 1], [1, 0], [-1, 0], [0, -1], [1, 1], [-1, 1], [1, -1], [-1, -1], [-2, 0], [2, 0], [0, 2]];
+  expect(autour.some(([dx, dy]) => poserLeGroupe(banc.getState, banc.setState, { x: x + dx, y: y + dy, z })), `contre ${id}`).toBe(true);
   draineCascade(banc.getState);
   ferme();
 }

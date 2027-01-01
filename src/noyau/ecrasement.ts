@@ -20,7 +20,7 @@ import type { Get, Set } from './flowTypes';
 import { jouerSurChacun, offrirLeDestin, payerLeDestin, peutPayerDuDestin, presents } from './integrite';
 import { estLeNavireDeCampagne } from './monde/coqueDeCampagne';
 import { footprintN, footprintsOverlap } from './monde/footprint';
-import { perdreLeNavireDeCampagne } from './possessionsFlow';
+import { lacherLesTraitsDuNavire, perdreLeNavireDeCampagne } from './possessionsFlow';
 import { buildBand } from './bandes';
 import { dieStep } from './etapesSansTest';
 import { coqueDuNavireDeCampagne } from './voyageEnMer/coque';
@@ -52,6 +52,7 @@ export function ecraser(get: Get, set: Set, coque: Combatant): Applique {
   if (vessel && estLeNavireDeCampagne(coque, vessel)) {
     if (duTrajet && duTrajet !== coque) poserLEtat(duTrajet, ECRASE.id, 1, catalogue, { auteur: null, source });
     applique.push(...perdreLeNavireDeCampagne(get, set, vessel, source));
+    lacherLesTraitsDuNavire(get, set);
   }
   if (battle && scene) applique.push(...evacuerLesVehicules(battle, scene, { idNeuf: forgerUnId, catalogue }));
   jouerSurChacun(get, set, dessous, effet({ op: 'wounds', amount: sousLEpave, ignoreTB: true, ignoreAP: true }), ECRASE);

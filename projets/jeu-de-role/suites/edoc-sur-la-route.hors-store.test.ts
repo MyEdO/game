@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { resetDesFixes } from '../../../src/engine/fixedDie';
 import { creditBourse } from '../../../src/noyau/bourseFlow';
 import {
-  abattre, aller, apprend, banc, dialogue, duo, entite, ferme, gagnes, get, heureDuJour, jouerLaCampagne, lancer, objectifs, passer, offertes, px, repondre, sonner, sous, suivre,
+  abattre, aller, apprend, banc, dialogue, duo, entite, ferme, gagnes, get, heureDuJour, jouerLaCampagne, lancer, objectifs, passer, offertes, portes, px, repondre, sonner, sous, suivre,
   toucher, tomber, unPas, voir, lire,
 } from '../../../src/noyau/campagneJouee.testkit';
 import { diligenceCampaign } from '../campagnes';
@@ -17,7 +17,6 @@ afterEach(() => { resetDesFixes(); vi.restoreAllMocks(); });
 const RATE = 99;
 const su = (id: string) => get().flags[`edoc-${id}`] === true;
 const ou = () => get().scene?.id;
-const possede = (id: string) => get().party.flatMap((h) => h.items ?? []).filter((i) => i.trappingId === id).length;
 /** `scene`, une partie avancée jusqu'aux drapeaux `flags`, dix couronnes en poche. */
 function a(scene: string, flags: Record<string, boolean> = {}): void {
   lancer(duo(), scene, flags);
@@ -149,7 +148,7 @@ describe('Un ami dans le besoin (EDOC, pages 88 et 89)', () => {
     const argent = sous(); suivre('tombe', 'fin'); expect(argent - sous()).toBe(480);
     get().quitterLaScene('bogenhafen-garten-weg'); sonner(23); ferme0(); expect(dialogue()).toBe('edoc-ami-la-nuit-bogenhafen-garten-weg-merci');
     suivre('fin', 'fin'); expect(objectifs()).toContain('edoc-greta');
-    voir('greta-gespenst'); suivre('johann', 'cheval', 'prendre', 'fin'); expect(possede('rubis-de-johann')).toBeGreaterThan(0);
+    voir('greta-gespenst'); suivre('johann', 'cheval', 'prendre', 'fin'); expect(portes('rubis-de-johann')).toBeGreaterThan(0);
   });
   /** Un pas, la nuit tombée. */
   const ferme0 = () => { if (!get().dialogue) unPas(); };

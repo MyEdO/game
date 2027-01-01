@@ -127,7 +127,7 @@ export function roundsDeFocalisationAttendus(
   const auVent = auVentDuLieu(lanceur, sort, ctx.env, cat);
   // Les cent dés, groupés par ce que le pas en lit.
   const issues = new Map<string, { jet: { success: boolean; sl: number; roll: number }; critique: boolean; poids: number }>();
-  const moduler = modulateurDuTestDeMagie(lanceur, 'focalisation', { ...ctx, spell: sort }, cat);
+  const moduler = modulateurDuTestDeMagie(lanceur, 'focalisation', { ...ctx, spell: sort }, cat, true);
   for (let roll = 1; roll <= 100; roll++) {
     const adj = moduler(issueModulee(roll, cible, recue, undefined, policy, cat));
     const { isCritical } = critiqueEtMaladresseDeFocalisation(adj, auVent, atSea, cat);

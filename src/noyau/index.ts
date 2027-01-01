@@ -13,7 +13,7 @@ export { creerPartie, type Partie, type Intention, type EntreesDeLaPartie } from
 export type { ResultatDeLAppel, LigneDuJournal } from './partie/appels';
 export { EVT, type ChargeDAttaque, type TestJete } from './bus';
 export { type EntreeEnScene, type LancementDeScenario } from './lancementDeScenario';
-export { campagneDuPaquet, campagneEnPartie, paquetDuJeu, type BuiltinCampaign } from './campagneLivree';
+export { campagneDuPaquet, campagneEnPartie, paquetDuJeu, sceneDuJeu, type BuiltinCampaign } from './campagneLivree';
 export { initialNet, objectifEnTete, type EtatDeJeu, type Jeu } from './etat';
 export { objectifsDeLaPartie } from './etatDeBataille';
 export {

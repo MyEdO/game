@@ -51,7 +51,7 @@ import { faitsPrevusDeLOups } from './oups';
 import { jouerLApresCoup } from './apresLeCoup';
 import { lancerLeSortGaranti } from './lancement';
 import { commencerLaSerieSubie } from './porterLeCoup';
-import { denouerLeContrecoup, jouerLaColereDuTest } from './contrecoupDuSort';
+import { denouerLeContrecoup, jouerLaColereDuTest, jouerLeDeAuLieu } from './contrecoupDuSort';
 import { FOCALISATION_KIND, critiqueDeLaFocalisation, FRENESIE_KIND } from './etapes';
 import { laFuite, poserLeBrise, DONS_TUS } from './deplacement';
 import { coutureDeLEquipage } from './equipage';
@@ -255,6 +255,7 @@ export const TABLES = {
   lancerLeSort: (get, set, caster, target, spellId) => castSpell(get, set, caster, target, spellId, null),
   lancerLeSortGaranti,
   jouerLaColereDuTest,
+  jouerLeDeAuLieu,
   // Câble la conséquence POST-TOUCHE (entraînement de la Langue) dans le résolveur feuille (inversion de
   // dépendance : combatManeuvers reste sans import de combat/gratuites). Enregistré à l'import, comme les appliers.
   apresToucheDeManoeuvre: jouerLApresToucheDeManoeuvre,

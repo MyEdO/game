@@ -16,6 +16,7 @@ import { echelonDeStatutSchema, favorLevelSchema, statutSchema } from '../valeur
 import { objetDonneSchema } from '../valeurs/objets';
 import { armeAdverseSchema, marqueurDeGroupeSchema, hitLocationSchema } from '../valeurs/armure';
 import { charKeySchema } from '../valeurs/profil';
+import { sexeSchema } from '../valeurs/apparence';
 import { combatFeatureSchema } from '../valeurs/combat';
 import { moneySchema } from '../valeurs/monnaie';
 import { ouReserve, drLuSchema } from '../valeurs/plages';
@@ -260,6 +261,9 @@ const conditionDeRaceSchema = ref(idDe('race', undefined, { nue: true }), {
   who: nommerNoeud(partySelectorSchema.optional(), { nom: 'acteur' }),
 });
 
+/** `{ kind: 'sexe' }` — un héros du groupe est de ce sexe (`sexeDuPorteur`). PDT 53 l.30 ; PDT 55 l.30 ; PDT 64 l.36 */
+const conditionDeSexeSchema = marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('sexe'), sex: sexeSchema, who: partySelectorSchema.optional() }), { kind: { label: 'type' }, sex: { label: 'sexe' }, who: { label: 'acteur' } }), 'conditionDe', 'condition.sexe');
+
 /** `{ kind: 'motivation' }` — un héros du groupe a cette Motivation. LDB 17 l.81 */
 const conditionDeMotivationSchema = ref(idDe('motivation', undefined, { nue: true }), {
   kind: nommerNoeud(z.literal('motivation'), { nom: 'type' }),
@@ -374,6 +378,7 @@ function branchesDeCondition<R>(renvoi: z.ZodType<R>, admises: readonly Conditio
     variante('Carrière du groupe', conditionDeCarriereSchema),
     variante('Espèce du groupe', conditionDEspeceSchema),
     variante('Race du groupe', conditionDeRaceSchema),
+    variante('Sexe du groupe', conditionDeSexeSchema),
     variante('Motivation du groupe', conditionDeMotivationSchema),
     variante('Classe de carrière', conditionDeClasseSchema),
     variante('Expert connu', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('expertConnu'), trompeur: z.literal(true).optional() }), { kind: { label: "type"  }, trompeur: { label: 'beau parleur' } }), 'conditionDe', 'condition.expertConnu')),

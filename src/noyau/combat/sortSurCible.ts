@@ -34,6 +34,7 @@ import { dansUnEvenement } from './triggeredTest';
 import {
   type PasseDuLancer,
   type ToucheAppliquee,
+  aSaLocalisation,
   atteinteDuSort,
   contactManque,
   coupDuProjectile,
@@ -150,14 +151,15 @@ export const crochetDuProjectile = (get: Get, set: SetFn): Required<Pick<OpsCtx,
  * (`planifierLesCritiques`, `appliquerLesCritiques`) ; une fenêtre de Critique la ré-entre avec ses
  * décisions (`ch.critiques`), sur la touche déjà passée par les sauvegardes.
  */
-export function appliquerToucheDeProjectile(get: Get, set: SetFn, ch: ToucheDeProjectile): ToucheAppliquee {
+export function appliquerToucheDeProjectile(get: Get, set: SetFn, recue: ToucheDeProjectile): ToucheAppliquee {
   const lignes: EntreeDuJournal[] = [];
   // `actorIn` (combat OU groupe) et non `inBattleId` : un Projectile se lance aussi HORS COMBAT
   // (couture D d'`applyCast`, `battle == null`) — les protagonistes y vivent dans le groupe.
-  const caster = actorIn(get(), ch.casterId);
-  const cible = actorIn(get(), ch.targetId);
+  const caster = actorIn(get(), recue.casterId);
+  const cible = actorIn(get(), recue.targetId);
   // Protagoniste disparu entre l'ouverture du dé et sa reprise : la conséquence se DIT (patron `operationsDe`).
-  if (!caster || !cible) return { issue: 'cible-absente', lignes: [entreeDeConsequencePerdue({ entite: { kind: 'sort', id: ch.spell.id } }, 'cible')], blessures: 0 };
+  if (!caster || !cible) return { issue: 'cible-absente', lignes: [entreeDeConsequencePerdue({ entite: { kind: 'sort', id: recue.spell.id } }, 'cible')], blessures: 0 };
+  const ch = aSaLocalisation(recue, caster, cible, get().catalogue);
   const spell = ch.spell;
   let mres = ch.mres;
   // Un Projectile qui ne touche pas n'a pas de coup : rien ne se dit ni ne s'applique sur cette cible.

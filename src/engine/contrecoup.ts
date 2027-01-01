@@ -8,6 +8,7 @@ import { entreeDe, ouvertParSaRegle, type Catalogue, type EntreeDuDataset } from
 import type { chiffresDuTestSchema } from '../data/schemas/grammaire/sort';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { Combatant, EffectSource } from './types';
+import { leDeMontre } from './dice';
 import { isDoubleRoll } from './tests';
 
 type RangeeDeChiffres = z.output<typeof chiffresDuTestSchema>[number];
@@ -63,7 +64,7 @@ const vaut = (quand: RangeeDeChiffres['resultat'], roll: number, reussi: boolean
   if ('echec' in quand) return !reussi;
   if ('value' in quand) return roll === quand.value;
   if ('unites' in quand) return roll % 10 === quand.unites;
-  return String(roll % 100).padStart(2, '0').includes(String(quand.contient));
+  return leDeMontre(roll, quand.contient);
 };
 
 /** Une Imparfaite due par le dé, `zone` absente pour le seul lanceur ; `sansRemede` : ni ingrédient, ni Talent, ni objet ne la

@@ -1,5 +1,5 @@
 /** Tests et Degrés de Réussite. LDB 12 ; CRB 024 ; CRB 076 l.85-115 */
-import { d100, RNG } from './dice';
+import { d100, type LancerUnDe, leDeMontre, moyenneDuDe, RNG } from './dice';
 import {
   DIFFICULTE_PAR_DEFAUT,
   DIFFICULTES,
@@ -607,6 +607,27 @@ export const drCompte = (t: { readonly sources?: readonly LigneDeSource[] }, dr:
 /** La somme des modificateurs de DR `mods` que compte le jet `t` (`drCompte`), le pendant de `sommeDesModificateursDR`. */
 export const sommeDesDRComptes = (t: { readonly sources?: readonly LigneDeSource[] }, mods: readonly LigneDeDR[] | undefined): number =>
   mods?.reduce((somme, mod) => somme + drCompte(t, mod.dr), 0) ?? 0;
+
+/** Les lignes de DR `mods` telles que les lit le d100 `roll` (`LigneDeDR.auDe`), absent avant le dé ; `estime` : des dés qui ne
+ *  sont pas tombés y comptent leur moyenne. EDO 21 l.25 */
+export const lignesAuDe = (mods: readonly LigneDeDR[], roll?: number, estime = false): LigneDeDR[] => mods.map(({ auDe, ...ligne }) => {
+  if (!auDe || roll === undefined || !leDeMontre(roll, auDe.contient)) return ligne;
+  if (auDe.tombe?.roll === roll) return { ...ligne, dr: auDe.tombe.dr };
+  return estime ? { ...ligne, dr: Math.floor(moyenneDuDe(auDe.dr)) } : ligne;
+});
+
+/** Le rang de la première des lignes `mods` dont le d100 `roll` fait lancer les dés et qui les attend toujours ; `-1` sans elle. EDO 21 l.25 */
+export const ligneQuiDoitSesDes = (mods: readonly LigneDeDR[] | undefined, roll: number): number =>
+  mods?.findIndex(({ auDe }) => !!auDe && auDe.tombe?.roll !== roll && leDeMontre(roll, auDe.contient)) ?? -1;
+
+/** Les lignes `mods` dont les dés que le d100 `roll` fait lancer sont tombés sur `lancer`. EDO 21 l.25 */
+export const avecLesDesTombes = (mods: readonly LigneDeDR[], roll: number, lancer: LancerUnDe): LigneDeDR[] => mods.map((ligne) =>
+  (ligne.auDe && ligneQuiDoitSesDes([ligne], roll) === 0 ? { ...ligne, auDe: { ...ligne.auDe, tombe: { roll, dr: lancer(ligne.auDe.dr) } } } : ligne));
+
+/** Ce que le dé tombé de `t` change au DR des lignes `mods` que sa cible comptait avant lui (`lignesAuDe`), en moyenne de leurs dés si `estime`. EDO 21 l.25 */
+export const drAuDe = (t: { readonly roll: number; readonly sources?: readonly LigneDeSource[] }, mods: readonly LigneDeDR[] = [], estime = false): number =>
+  sommeDesDRComptes(t, lignesAuDe(mods, t.roll, estime)) - sommeDesDRComptes(t, mods);
+
 /** Le DR `sl` d'une issue de verdict `success`, sous le plafond de sa cible. */
 const sousLePlafond = (success: boolean, sl: number, plafondDR: number | undefined): number =>
   (success && plafondDR !== undefined ? Math.min(plafondDR, sl) : sl);
@@ -766,7 +787,7 @@ export function lireLeSeuil(roll: number, target: number): Pick<TestResult, 'sl'
 }
 
 /** L'issue d'un Test de groupe composée des DR de ses jets (Test d'équipage, MDG 72 l.15) : le total `sl` et le verdict
- *  `success` que la règle du groupe en tire, ou le +0 DR d'un Sort lancé sans Test (ADE II 21 l.457). Seule porte d'une issue qui ne sort pas d'un dé contre une cible. */
+ *  `success` que la règle du groupe en tire, ou le DR d'un Sort lancé sans Test (ADE II 21 l.457 ; PDTC 63 l.126). Seule porte d'une issue qui ne sort pas d'un dé contre une cible. */
 export function issueAgregee(sl: number, success: boolean): Pick<TestResult, 'sl' | 'success'> {
   return { sl: enDR(sl), success: enVerdict(success) };
 }

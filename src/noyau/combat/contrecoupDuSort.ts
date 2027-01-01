@@ -4,12 +4,23 @@ import type { Get, Set as SetFn } from '../flowTypes';
 import { hebergerLesCibles } from '../combatPlacement';
 import type { Combatant } from '../../engine/types';
 import { LIBELLE_DE_GRAVITE, type MiscastResult, type MiscastSeverity, cadrerLeContrecoup, componentDowngrade, miscastRowSource } from '../../engine/miscast';
-import { type OptionsDeLImparfaite, autourDe, autresSujets, corruptionDuTirage, emitMiscastTriggered, etapeDImparfaite, miscastTableSpec } from './imparfaite';
+import {
+  type OptionsDeLImparfaite,
+  autourDe,
+  autresSujets,
+  corruptionDuTirage,
+  emitMiscastTriggered,
+  etapeDImparfaite,
+  jouerLesOpsDuDe,
+  miscastTableSpec,
+  sujetsDuTirage,
+} from './imparfaite';
 import { type EntreeDuJournal, entreeDEtapeDuSort, entreeDeConsequencePerdue, entreeDeSansObjet } from '../../engine/journal';
 import { energiesEtrangeres } from '../../engine/energieEtrangere';
 import { crochetDuChoixDOp, jouerDesOps } from '../effets/ops';
 import { domaineDeLImparfaite } from '../../engine/canauxDeMagie';
 import { uniteDeLaColere } from '../../engine/magic';
+import { testDuRecitAuLieu } from '../../engine/recitAuLieu';
 import { nomDe } from '../../engine/nom';
 import { politiqueDIncantation } from '../../engine/politiqueDIncantation';
 import { castNearCorruption } from './contagionsDeFin';
@@ -45,7 +56,10 @@ import { isInanimate } from '../../engine/structures';
 import { groupMatch, groupesDe } from '../../engine/groups';
 import { evalCondition } from '../../engine/conditionsDuFlux';
 import { combatConditionCtx } from './flowEval';
-import { epargnerLaCorruption } from '../../engine/contrecoup';
+import { epargnerLaCorruption, suitesDuDe } from '../../engine/contrecoup';
+import { chiffresDuLieu } from '../../engine/magicEnvironment';
+import type { JetDeTest } from '../../engine/tests';
+import { magieDuLieu } from '../magieDuLieu';
 import { agitEnHeros } from '../sieges';
 import type { RevealEntry } from '../pendings/critique';
 import { pushCombatStep } from '../effets/journal';
@@ -67,6 +81,16 @@ import { resolveSpell } from './arme';
  */
 export const applyMiscast = (get: Get, set: SetFn, caster: Combatant, severity: MiscastSeverity, opts?: OptionsDeLImparfaite): EntreeDuJournal[] =>
   declencherLImparfaite(get, set, caster, severity, opts).lignes;
+
+/** Ce que coûte à `jeteur` le d100 `roll` du Test `jet` hors du lancement d'un Sort : les seuls chiffres du lieu qui le visent
+ *  (`chiffresDuLieu`). EDO 21 l.25 */
+export function jouerLeDeAuLieu(get: Get, set: SetFn, jeteur: Combatant, { roll, reussi, jet }: { roll: number; reussi: boolean; jet: JetDeTest }): EntreeDuJournal[] {
+  const test = testDuRecitAuLieu(jet);
+  if (!test) return [];
+  const { tirages, ops } = suitesDuDe({ propre: null, roll, reussi, composant: false }, [], chiffresDuLieu(magieDuLieu(get(), jeteur), test, get().catalogue));
+  jouerLesOpsDuDe(get, set, jeteur, ops);
+  return tirages.flatMap(({ severite, zone, sansRemede }) => applyMiscast(get, set, jeteur, severite, { ...sujetsDuTirage(get, set, jeteur, zone), sansRemede, horsDuTest: true }));
+}
 
 /** Ce que coûte à `c` un Test manqué sur l'énergie des Domaines `domaines`, un étranger à elle (`contrecoup.etranger`) : une
  *  Exposition à la Corruption et un tirage sur leur table, sauf celle du Domaine `tire`, que le Test a déjà fait tirer.

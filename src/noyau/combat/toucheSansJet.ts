@@ -7,8 +7,8 @@ import type { EntreeDuJournal } from '../../engine/journal';
 import { instantaneAvantLeCoup, reprendreLeCritiqueSuspendu, sourceDuLancer, suspendreLeCritique, pousserLeTestDAmorti } from './critique';
 import { planifierLesCritiques } from './deroulementDesCritiques';
 import { coupDeLaPerte } from './effetsDuCoup';
-import { inBattleId, porteurParId } from '../monde/combatants';
-import { coupDuProjectile, toucheDuMemeJet } from './lancer';
+import { actorIn, inBattleId, porteurParId } from '../monde/combatants';
+import { aSaLocalisation, coupDuProjectile, toucheDuMemeJet } from './lancer';
 import { type AttackResult } from '../../engine/modeDeCombat';
 import { blessuresApresAbsorption, causeDuCoupCritique, jugerLaLocalisation, toucheAvecPrise } from '../../engine/combat';
 import { coupApplique, rateSurLocalisationAbsente, toucheNonIgnoree } from '../../engine/toucheResolue';
@@ -34,13 +34,15 @@ import { dataLabel } from '../../data/schemas/dataLabel';
 
 /** LA TOUCHE SANS JET PROPRE ENCAISSÉE par `cible` (`ToucheSansJet`), par le pipeline du coup : les modificateurs de touche
  *  (`runHitModifiers`) quand elle a un auteur, le compte et le plan des Critiques, l'application, puis les effets de touche
- *  de l'arme (`onHit`) ; ignorée, sa seule ligne. Ré-entrante : `coup` est une donnée sérialisable, `decides` les Blessures
+ *  de l'arme (`onHit`) ; ignorée, sa seule ligne. Ré-entrante : `recu` est une donnée sérialisable, `decides` les Blessures
  *  critiques déjà tranchées, absent tant que la touche n'a pas passé les modificateurs. Seul un Personnage compte des
  *  Blessures critiques. Rend les lignes du journal, ou `null` quand une fenêtre de la cible a SUSPENDU la touche.
  *  LDB 85 l.98, l.278 ; CRB 025 l.25 ; LDB 13 l.161 ; AA 45 l.15, l.21 ; LDB 62 l.252 ; LDB 63 l.30 ; MDG 68 l.20 */
-export function encaisserLaToucheSansJet(get: Get, set: SetFn, coup: ToucheSansJet, decides: readonly DecisionDeCritique[] | undefined, cible: Combatant): EntreeDuJournal[] | null {
+export function encaisserLaToucheSansJet(get: Get, set: SetFn, recu: ToucheSansJet, decides: readonly DecisionDeCritique[] | undefined, cible: Combatant): EntreeDuJournal[] | null {
   const cat = get().catalogue;
   const lignes: EntreeDuJournal[] = [];
+  const jeteur = recu.mode === 'projectile' ? actorIn(get(), recu.touche.casterId) : undefined;
+  let coup: ToucheSansJet = recu.mode === 'projectile' && jeteur ? { ...recu, touche: aSaLocalisation(recu.touche, jeteur, cible, cat) } : recu; // PDTC 78 l.222
   const echange = coup.avantLeCoup;
   if (echange !== undefined && !get().critiquesSuspendus.some((c) => c.etapeId === echange)) return lignes; // LDB 17 l.32
   const avantLeCoup = echange !== undefined ? reprendreLeCritiqueSuspendu(get, set, echange) : coupDeLaPerte(cible) ?? instantaneAvantLeCoup(cible);

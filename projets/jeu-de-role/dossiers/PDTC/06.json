@@ -1,0 +1,255 @@
+{
+  "lecture": {
+    "date": "2026-12-31",
+    "commit": "8e26ecb497be0895814b704411bb06ada9d49ddf"
+  },
+  "imperatifs": [],
+  "beats": [
+    {
+      "id": "b1",
+      "titre": "Dame Isolde veut la chambre",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Ces quelques idées ».",
+      "mediasCandidats": [
+        "scene-jouee"
+      ],
+      "ref": [
+        "PDTC 47 l.7"
+      ]
+    },
+    {
+      "id": "b2",
+      "titre": "Descartes et la grande table",
+      "statut": "optionnel",
+      "preuveDuStatut": "Même encart.",
+      "mediasCandidats": [
+        "scene-jouee"
+      ],
+      "ref": [
+        "PDTC 48 l.11",
+        "PDTC 48 l.13",
+        "PDTC 48 l.15"
+      ]
+    },
+    {
+      "id": "b3",
+      "titre": "Gunnar et Hultz crient",
+      "statut": "optionnel",
+      "preuveDuStatut": "Même encart.",
+      "mediasCandidats": [
+        "scene-jouee"
+      ],
+      "ref": [
+        "PDTC 49 l.7"
+      ]
+    },
+    {
+      "id": "b4",
+      "titre": "Des retrouvailles",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Il est possible que des PNJ croisent la route des aventuriers ».",
+      "mediasCandidats": [
+        "scene-jouee"
+      ],
+      "ref": [
+        "PDTC 46 l.7"
+      ]
+    },
+    {
+      "id": "b5",
+      "titre": "La Zoocopée au Grand Parc",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Les aventuriers peuvent rencontrer le forain ».",
+      "mediasCandidats": [
+        "dialogue"
+      ],
+      "ref": [
+        "PDTC 54 l.5",
+        "PDTC 54 l.7",
+        "PDTC 54 l.13",
+        "PDTC 54 l.17"
+      ]
+    },
+    {
+      "id": "b6",
+      "titre": "Hieronymus Blitzen est mort",
+      "statut": "optionnel",
+      "preuveDuStatut": "Encart « Maître et apprenti ».",
+      "mediasCandidats": [
+        "dialogue"
+      ],
+      "ref": [
+        "PDTC 56 l.13",
+        "PDTC 56 l.15",
+        "PDTC 56 l.17",
+        "PDTC 56 l.19"
+      ]
+    },
+    {
+      "id": "b7",
+      "titre": "L’embuscade de la Couronne rouge",
+      "statut": "optionnel",
+      "preuveDuStatut": "« S’ils ont survécu ».",
+      "mediasCandidats": [
+        "scene-jouee"
+      ],
+      "ref": [
+        "PDTC 50 l.9",
+        "PDTC 50 l.11",
+        "PDTC 50 l.13"
+      ]
+    },
+    {
+      "id": "b8",
+      "titre": "Les amants d’Altdorf",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Si le groupe a joué à Nuits agitées ».",
+      "mediasCandidats": [
+        "dialogue"
+      ],
+      "ref": [
+        "PDTC 57 l.5",
+        "PDTC 57 l.7"
+      ]
+    }
+  ],
+  "pointsAuMJ": [
+    {
+      "id": "mj1",
+      "texte": "Dame Isolde en danger.",
+      "type": "variante-pnj",
+      "ref": [
+        "PDTC 47 l.9",
+        "PDTC 47 l.11"
+      ]
+    },
+    {
+      "id": "mj2",
+      "texte": "Hildegarde à la Zoocopée.",
+      "type": "variante-pnj",
+      "ref": [
+        "PDTC 54 l.9"
+      ]
+    },
+    {
+      "id": "mj3",
+      "texte": "Hans Peter à la place d’Ernest Dralst.",
+      "type": "variante-pnj",
+      "ref": [
+        "PDTC 56 l.23",
+        "PDTC 56 l.25"
+      ]
+    }
+  ],
+  "indices": [],
+  "secrets": [
+    {
+      "id": "sec1",
+      "texte": "Schmidt est Alberich Hollzauber.",
+      "ref": [
+        "PDTC 52 l.5"
+      ]
+    }
+  ],
+  "declencheurs": [],
+  "pnj": [
+    {
+      "id": "pnj1",
+      "nom": "Dame Isolde von Strudeldorf",
+      "role": "Noble de passage.",
+      "motivation": "Être logée.",
+      "ref": [
+        "PDTC 47 l.5",
+        "PDTC 47 l.7"
+      ]
+    },
+    {
+      "id": "pnj2",
+      "nom": "Philippe Descartes",
+      "role": "Joueur bretonnien.",
+      "motivation": "S’asseoir à la grande table.",
+      "ref": [
+        "PDTC 48 l.5",
+        "PDTC 48 l.13"
+      ]
+    },
+    {
+      "id": "pnj3",
+      "nom": "Gunnar et Hultz",
+      "role": "Cochers.",
+      "motivation": "Un dernier verre.",
+      "ref": [
+        "PDTC 49 l.5",
+        "PDTC 49 l.7"
+      ]
+    },
+    {
+      "id": "pnj4",
+      "nom": "Le doktor Malthusius",
+      "role": "Forain.",
+      "motivation": "Une ménagerie.",
+      "ref": [
+        "PDTC 54 l.5",
+        "PDTC 54 l.13"
+      ]
+    },
+    {
+      "id": "pnj5",
+      "nom": "Hieronymus Blitzen",
+      "role": "Sorcier, officiellement mort.",
+      "motivation": "Prouver que les skavens existent.",
+      "ref": [
+        "PDTC 55 l.5",
+        "PDTC 55 l.7",
+        "PDTC 56 l.13",
+        "PDTC 56 l.15"
+      ]
+    },
+    {
+      "id": "pnj6",
+      "nom": "Hans Peter Schiller",
+      "role": "Son apprenti.",
+      "motivation": "Un autre maître.",
+      "ref": [
+        "PDTC 56 l.17",
+        "PDTC 56 l.19"
+      ]
+    },
+    {
+      "id": "pnj7",
+      "nom": "Ernst Heidlemann",
+      "role": "Apprenti de la Couronne rouge.",
+      "motivation": "Se venger.",
+      "ref": [
+        "PDTC 51 l.5"
+      ]
+    },
+    {
+      "id": "pnj8",
+      "nom": "Etelka Herzen",
+      "role": "Sorcière de la Couronne rouge.",
+      "motivation": "Se venger.",
+      "ref": [
+        "PDTC 53 l.5"
+      ]
+    }
+  ],
+  "lieux": [],
+  "textes": [],
+  "tests": [
+    {
+      "id": "test1",
+      "texte": "Remettre la moustache.",
+      "competence": "Intelligence",
+      "difficulte": "Accessible (+20)",
+      "ref": [
+        "PDTC 48 l.7"
+      ]
+    }
+  ],
+  "rencontres": [],
+  "recompenses": [],
+  "etats": [],
+  "dureeEtDifficulte": [],
+  "matiereCompagnons": []
+}

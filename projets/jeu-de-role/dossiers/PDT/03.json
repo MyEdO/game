@@ -1,0 +1,425 @@
+{
+  "lecture": {
+    "date": "2026-12-31",
+    "commit": "8e26ecb497be0895814b704411bb06ada9d49ddf"
+  },
+  "imperatifs": [
+    {
+      "id": "imp1",
+      "texte": "Wasmeier manipule la cour du Graf pour livrer Middenheim à la Main Pourpre.",
+      "ref": [
+        "PDT 21 l.7"
+      ]
+    },
+    {
+      "id": "imp2",
+      "texte": "Wasmeier s'oppose en public aux taxes, ce qui le lave de tout soupçon.",
+      "ref": [
+        "PDT 21 l.54"
+      ]
+    },
+    {
+      "id": "imp3",
+      "texte": "La première collecte mensuelle tombe le lendemain de la fin du Carnaval.",
+      "ref": [
+        "PDT 21 l.15",
+        "PDT 21 l.78"
+      ]
+    },
+    {
+      "id": "imp4",
+      "texte": "La dernière nuit du Carnaval, le doppelgänger prend la place du Graf.",
+      "ref": [
+        "PDT 21 l.80"
+      ]
+    },
+    {
+      "id": "imp5",
+      "texte": "L'antagoniste ne contrôle pas Luigi Pavarotti.",
+      "ref": [
+        "PDT 22 l.117"
+      ]
+    },
+    {
+      "id": "imp6",
+      "texte": "Wasmeier contrôle 9 des 17 votes.",
+      "ref": [
+        "PDT 22 l.53"
+      ]
+    }
+  ],
+  "beats": [
+    {
+      "id": "b1",
+      "titre": "Payer la taxe à la porte, selon sa richesse",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "« tous ceux qui entrent ou sortent de la ville sont soumis à une évaluation ».",
+      "mediasCandidats": [
+        "resume"
+      ],
+      "ref": [
+        "PDT 21 l.19",
+        "PDT 21 l.23"
+      ]
+    },
+    {
+      "id": "b2",
+      "titre": "Le plan réussit et la ville tombe plus tard",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Il est possible, bien que peu recommandable ».",
+      "mediasCandidats": [
+        "resume"
+      ],
+      "ref": [
+        "PDT 21 l.88",
+        "PDT 21 l.82",
+        "PDT 21 l.84"
+      ]
+    },
+    {
+      "id": "b3",
+      "titre": "Peser sur les votes du Graf",
+      "statut": "non-qualifie",
+      "preuveDuStatut": "« 11 personnes ou groupes de personnes peuvent influencer le Graf ».",
+      "mediasCandidats": [
+        "resume"
+      ],
+      "ref": [
+        "PDT 22 l.37",
+        "PDT 22 l.51"
+      ]
+    }
+  ],
+  "pointsAuMJ": [
+    {
+      "id": "mj1",
+      "texte": "Le montant de la taxe prise aux joueurs.",
+      "type": "consequence-ouverte",
+      "ref": [
+        "PDT 21 l.33"
+      ]
+    },
+    {
+      "id": "mj2",
+      "texte": "Encart pour les anciens joueurs : un autre antagoniste.",
+      "type": "encart-optionnel",
+      "ref": [
+        "PDT 22 l.87",
+        "PDT 22 l.91",
+        "PDT 22 l.95",
+        "PDT 22 l.99",
+        "PDT 22 l.105",
+        "PDT 22 l.109"
+      ]
+    },
+    {
+      "id": "mj3",
+      "texte": "Encart pour les anciens joueurs : répartir autrement les secrets.",
+      "type": "encart-optionnel",
+      "ref": [
+        "PDT 22 l.115",
+        "PDT 22 l.121",
+        "PDT 22 l.127",
+        "PDT 22 l.133",
+        "PDT 22 l.141",
+        "PDT 22 l.155",
+        "PDT 22 l.159"
+      ]
+    },
+    {
+      "id": "mj4",
+      "texte": "Encart pour les anciens joueurs : un imposteur d'une autre nature.",
+      "type": "encart-optionnel",
+      "ref": [
+        "PDT 22 l.165",
+        "PDT 22 l.169",
+        "PDT 22 l.182",
+        "PDT 22 l.190"
+      ]
+    }
+  ],
+  "indices": [
+    {
+      "id": "ind1",
+      "texte": "Les taxes visent les nains, les sorciers et les prêtres : les défenseurs de la ville.",
+      "ref": [
+        "PDT 21 l.9"
+      ]
+    },
+    {
+      "id": "ind2",
+      "texte": "Le texte de la loi compte les frontières de l'État, à cinquante kilomètres.",
+      "ref": [
+        "PDT 21 l.21"
+      ]
+    },
+    {
+      "id": "ind3",
+      "texte": "Wallenstein préside à la fois la Guilde des Marchands et la Kommission.",
+      "ref": [
+        "PDT 22 l.73"
+      ]
+    }
+  ],
+  "secrets": [
+    {
+      "id": "sec1",
+      "texte": "Hoflich est mort et un doppelgänger tient sa place.",
+      "ref": [
+        "PDT 21 l.52"
+      ]
+    },
+    {
+      "id": "sec2",
+      "texte": "Reya, la nièce d'Ehrlich, est enlevée.",
+      "ref": [
+        "PDT 21 l.52"
+      ]
+    },
+    {
+      "id": "sec3",
+      "texte": "Sparsam est tenu par la poudre.",
+      "ref": [
+        "PDT 21 l.58"
+      ]
+    },
+    {
+      "id": "sec4",
+      "texte": "Ar-Ulric et Emmanuelle sont tenus par leurs lettres d'amour.",
+      "ref": [
+        "PDT 21 l.62",
+        "PDT 21 l.64"
+      ]
+    },
+    {
+      "id": "sec5",
+      "texte": "Dieter a été enlevé et hypnotisé.",
+      "ref": [
+        "PDT 21 l.68"
+      ]
+    },
+    {
+      "id": "sec6",
+      "texte": "Le corps de Hoflich attend dans ses appartements.",
+      "ref": [
+        "PDT 21 l.80"
+      ]
+    }
+  ],
+  "declencheurs": [
+    {
+      "id": "d1",
+      "evenement": "Les alliés de Wasmeier se retournent.",
+      "condition": "« Si l'une de ses victimes se retournait contre lui, tout serait perdu. »",
+      "ref": [
+        "PDT 21 l.76"
+      ]
+    }
+  ],
+  "pnj": [
+    {
+      "id": "pnj1",
+      "nom": "Karl Heinz Wasmeier",
+      "role": "Antagoniste.",
+      "motivation": "Faire de Middenheim une forteresse du Chaos.",
+      "ref": [
+        "PDT 21 l.7"
+      ]
+    },
+    {
+      "id": "pnj2",
+      "nom": "Josef Sparsam",
+      "role": "Chancelier, deux votes.",
+      "motivation": "Remplir les coffres.",
+      "ref": [
+        "PDT 22 l.9",
+        "PDT 22 l.39"
+      ]
+    },
+    {
+      "id": "pnj3",
+      "nom": "Dieter Schmiedehammer",
+      "role": "Champion, un vote.",
+      "motivation": "Épouser Kirsten.",
+      "ref": [
+        "PDT 22 l.13",
+        "PDT 22 l.40"
+      ]
+    },
+    {
+      "id": "pnj4",
+      "nom": "Rallane Lafarel",
+      "role": "Ménestrel, un vote.",
+      "motivation": "Jouer et boire.",
+      "ref": [
+        "PDT 22 l.17",
+        "PDT 22 l.41"
+      ]
+    },
+    {
+      "id": "pnj5",
+      "nom": "Katarina Todbringer",
+      "role": "« Princesse », trois votes.",
+      "motivation": "Un beau mariage.",
+      "ref": [
+        "PDT 22 l.21",
+        "PDT 22 l.42"
+      ]
+    },
+    {
+      "id": "pnj6",
+      "nom": "Hildegarde Zimperlich",
+      "role": "Chaperon, un vote.",
+      "motivation": "La réputation de sa protégée.",
+      "ref": [
+        "PDT 22 l.25",
+        "PDT 22 l.43"
+      ]
+    },
+    {
+      "id": "pnj7",
+      "nom": "Les Middenmarshalls",
+      "role": "Un vote.",
+      "motivation": "La sécurité.",
+      "ref": [
+        "PDT 22 l.29",
+        "PDT 22 l.44"
+      ]
+    },
+    {
+      "id": "pnj8",
+      "nom": "Helseher et Janna Eberhauer",
+      "role": "Un vote.",
+      "motivation": "La guilde.",
+      "ref": [
+        "PDT 22 l.33",
+        "PDT 22 l.45"
+      ]
+    },
+    {
+      "id": "pnj9",
+      "nom": "Ar-Ulric",
+      "role": "Un vote.",
+      "motivation": "Son culte.",
+      "ref": [
+        "PDT 22 l.57",
+        "PDT 22 l.46"
+      ]
+    },
+    {
+      "id": "pnj10",
+      "nom": "Emmanuelle Schlagen",
+      "role": "Deux votes.",
+      "motivation": "Se taire.",
+      "ref": [
+        "PDT 22 l.61",
+        "PDT 22 l.47"
+      ]
+    },
+    {
+      "id": "pnj11",
+      "nom": "Luigi Pavarotti",
+      "role": "Un vote.",
+      "motivation": "Stefan et la bonne chère.",
+      "ref": [
+        "PDT 22 l.77",
+        "PDT 22 l.48"
+      ]
+    },
+    {
+      "id": "pnj12",
+      "nom": "Les Seigneurs des Lois",
+      "role": "Trois votes.",
+      "motivation": "Conseiller le Graf.",
+      "ref": [
+        "PDT 22 l.81",
+        "PDT 22 l.49"
+      ]
+    },
+    {
+      "id": "pnj13",
+      "nom": "Siegfried Prunkvoll",
+      "role": "Sans influence.",
+      "motivation": "Sa charge.",
+      "ref": [
+        "PDT 22 l.65"
+      ]
+    },
+    {
+      "id": "pnj14",
+      "nom": "Allavandrel Fanmaris",
+      "role": "Grand veneur.",
+      "motivation": "La chasse et le tir.",
+      "ref": [
+        "PDT 22 l.69"
+      ]
+    },
+    {
+      "id": "pnj15",
+      "nom": "Gotthard Wallenstein",
+      "role": "Président de la Guilde des Marchands.",
+      "motivation": "S'enrichir.",
+      "ref": [
+        "PDT 22 l.73"
+      ]
+    }
+  ],
+  "lieux": [],
+  "textes": [
+    {
+      "id": "txt1",
+      "texte": "Le texte de la loi sur l'imposition des particuliers.",
+      "nature": "document-verbatim",
+      "ref": [
+        "PDT 21 l.21"
+      ]
+    }
+  ],
+  "tests": [],
+  "rencontres": [],
+  "recompenses": [],
+  "etats": [
+    {
+      "id": "etat1",
+      "texte": "Le compte des votes à la cour.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "PDT 22 l.37",
+        "PDT 22 l.53"
+      ]
+    },
+    {
+      "id": "etat2",
+      "texte": "Les taxes sont en vigueur depuis un mois.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "PDT 21 l.15"
+      ]
+    }
+  ],
+  "dureeEtDifficulte": [
+    {
+      "id": "dur1",
+      "texte": "Les taux vont de 5 % à 50 % de la richesse portée.",
+      "ref": [
+        "PDT 21 l.27",
+        "PDT 21 l.28",
+        "PDT 21 l.29",
+        "PDT 21 l.30",
+        "PDT 21 l.31"
+      ]
+    },
+    {
+      "id": "dur2",
+      "texte": "Les institutions : dix pistoles le mètre carré, une couronne par membre, 10 % de la valeur.",
+      "ref": [
+        "PDT 21 l.37",
+        "PDT 21 l.39",
+        "PDT 21 l.41"
+      ]
+    }
+  ],
+  "matiereCompagnons": []
+}

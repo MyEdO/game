@@ -102,13 +102,14 @@ import { refusDuDetourne } from './arme';
 import { avecLaTouche, corpsDuRenvoi, coupDeLAmorti, rattraperLeCoup } from './deroulementDesCritiques';
 import { METRES_PAR_UNITE } from './zoneDuSort';
 import { reglerLIncantation } from '../etapeDIncantation';
+import { poserLesDesDuTest } from './jetDIncantation';
 import { COND } from '../../engine/etatsNommes';
 import { ciblesGagnees } from '../influenceAuCombat';
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
 export const GENRES_D_ETAPE = [
   'incantation', 'mouvementDeFuite', 'sauvegarde', 'absorption', 'amortiDuCoup', 'cibleDuRenvoi', 'casseDArme', 'jetDeMaladresse', 'toucheDeMaladresse',
-  INCIDENT_EVITE_KIND, 'deDuSort', 'sortAuHasard', CIBLE_DU_SORT_DETOURNE_KIND, 'epreuveDOption', 'dispersionDe', 'souffleDeSort', VISEE_KIND, RECHARGE_KIND, DISSIPATION_KIND,
+  INCIDENT_EVITE_KIND, 'deDuSort', 'desDuTest', 'sortAuHasard', CIBLE_DU_SORT_DETOURNE_KIND, 'epreuveDOption', 'dispersionDe', 'souffleDeSort', VISEE_KIND, RECHARGE_KIND, DISSIPATION_KIND,
   FRENESIE_KIND, CHANSON_KIND, FOCALISATION_KIND, PERTE_DE_FOCALISATION_KIND, APPROCHE_KIND, COURSE_KIND, 'liberation', 'distraire', 'intimider',
   'desarmer', 'battement', 'protection', 'mainEnsanglantee', 'pointage', 'manoeuvre', 'auContact', 'issueDAuContact', 'suiteDeLaLangue',
   CORPS_A_FRAPPER_KIND, 'ouvertureDEmpoignade', 'empoignade', 'issueDEmpoignade', DECLARATION_DE_CONTRE_SORT_KIND, CONTRE_SORT_KIND,
@@ -201,6 +202,11 @@ export const APPLIERS_DU_DUEL = {
     const caster = garanti(porteurParId(get(), lancer.casterId), step.id, 'lanceur du Sort garanti');
     const target = garanti(porteurParId(get(), lancer.targetId), step.id, 'cible du Sort garanti');
     return { applique: lancerLeSortGaranti(get, set, caster, target, lancer.spellId, { ...lancer.des, [cle]: de }) };
+  },
+  // EDO 21 l.25
+  desDuTest: (get, set, step) => {
+    const de = step.de?.result?.total;
+    if (de !== undefined) poserLesDesDuTest(get, set, de);
   },
   [CIBLE_DU_SORT_DETOURNE_KIND]: (get, set, step) => { appliquerLaCibleDuSortDetourne(get, set, step); },
   // TT 11 l.70
