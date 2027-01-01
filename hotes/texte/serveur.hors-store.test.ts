@@ -35,7 +35,8 @@ afterAll(() => rmSync(dossier, { recursive: true, force: true }));
 
 describe('le serveur MCP de l’hôte texte', () => {
   it('trois outils ; une suite de gestes s’écrit ; une partie tenue par un autre processus attend la main ; son fichier rejoué rend la même vue', { timeout: 240_000 }, async () => {
-    const [partie, rejouee] = ['combat', 'rejouee'].map((nom) => ({ fichier: join(dossier, `${nom}.jsonl`), verrou: join(dossier, `${nom}.verrou`) }));
+    const partie = { fichier: join(dossier, 'combat.jsonl'), verrou: join(dossier, 'combat.verrou') };
+    const rejouee = { fichier: join(dossier, 'rejouee.jsonl'), verrou: join(dossier, 'rejouee.verrou') };
     const client = await serveur();
     try {
       expect((await client.listTools()).tools.map((t) => t.name).sort()).toEqual(['jouer', 'lire', 'nouvelle']);
@@ -69,6 +70,6 @@ describe('le serveur MCP de l’hôte texte', () => {
     } finally {
       await client.close();
     }
-    expect([partie, rejouee].map(({ verrou }) => existsSync(verrou)), 'fermé, il rend la main').toEqual([false, false]);
+    expect([existsSync(partie.verrou), existsSync(rejouee.verrou)], 'fermé, il rend la main').toEqual([false, false]);
   });
 });

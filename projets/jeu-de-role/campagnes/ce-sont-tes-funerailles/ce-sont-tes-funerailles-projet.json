@@ -8178,7 +8178,7 @@
        "adapteDe": {
         "book": "ce-sont-tes-funerailles",
         "page": 5,
-        "note": "CSTF 07 l.5 · 06 l.5-9"
+        "note": "CSTF 07 l.5 · CSTF 06 l.5-9"
        },
        "choix": [
         {
@@ -8356,7 +8356,7 @@
        "adapteDe": {
         "book": "ce-sont-tes-funerailles",
         "page": 12,
-        "note": "11 l.9"
+        "note": "CSTF 11 l.9"
        },
        "choix": [
         {
@@ -8498,7 +8498,7 @@
        "adapteDe": {
         "book": "ce-sont-tes-funerailles",
         "page": 9,
-        "note": "CSTF 09 l.105 · 11 l.18"
+        "note": "CSTF 09 l.105 · CSTF 11 l.18"
        },
        "choix": [
         {
@@ -8731,7 +8731,7 @@
        "adapteDe": {
         "book": "ce-sont-tes-funerailles",
         "page": 7,
-        "note": "CSTF 09 l.13 · 11 l.26"
+        "note": "CSTF 09 l.13 · CSTF 11 l.26"
        },
        "choix": [
         {
@@ -9439,7 +9439,7 @@
        "adapteDe": {
         "book": "ce-sont-tes-funerailles",
         "page": 15,
-        "note": "11 l.223"
+        "note": "CSTF 11 l.223"
        },
        "choix": [
         {
@@ -9482,7 +9482,7 @@
        "adapteDe": {
         "book": "ce-sont-tes-funerailles",
         "page": 15,
-        "note": "11 l.223"
+        "note": "CSTF 11 l.223"
        },
        "choix": [
         {
@@ -9531,7 +9531,7 @@
        "adapteDe": {
         "book": "ce-sont-tes-funerailles",
         "page": 15,
-        "note": "11 l.223"
+        "note": "CSTF 11 l.223"
        },
        "choix": [
         {
@@ -10747,7 +10747,7 @@
        "adapteDe": {
         "book": "ce-sont-tes-funerailles",
         "page": 14,
-        "note": "11 l.98"
+        "note": "CSTF 11 l.98"
        },
        "choix": [
         {
@@ -10903,7 +10903,7 @@
        "adapteDe": {
         "book": "ce-sont-tes-funerailles",
         "page": 17,
-        "note": "11 l.286"
+        "note": "CSTF 11 l.286"
        },
        "choix": [
         {
@@ -10966,7 +10966,7 @@
               "adapteDe": {
                "book": "ce-sont-tes-funerailles",
                "page": 17,
-               "note": "11 l.286"
+               "note": "CSTF 11 l.286"
               }
              }
             }
@@ -11029,7 +11029,7 @@
        "adapteDe": {
         "book": "ce-sont-tes-funerailles",
         "page": 17,
-        "note": "11 l.288"
+        "note": "CSTF 11 l.288"
        },
        "choix": [
         {
@@ -11192,7 +11192,7 @@
        "adapteDe": {
         "book": "ce-sont-tes-funerailles",
         "page": 17,
-        "note": "11 l.288"
+        "note": "CSTF 11 l.288"
        },
        "choix": [
         {
@@ -11255,7 +11255,7 @@
               "adapteDe": {
                "book": "ce-sont-tes-funerailles",
                "page": 17,
-               "note": "11 l.286"
+               "note": "CSTF 11 l.286"
               }
              }
             }
@@ -11321,7 +11321,7 @@
        "adapteDe": {
         "book": "ce-sont-tes-funerailles",
         "page": 17,
-        "note": "11 l.286"
+        "note": "CSTF 11 l.286"
        },
        "choix": [
         {
@@ -11371,7 +11371,7 @@
        "adapteDe": {
         "book": "ce-sont-tes-funerailles",
         "page": 17,
-        "note": "11 l.288"
+        "note": "CSTF 11 l.288"
        },
        "choix": [
         {
@@ -11434,7 +11434,7 @@
        "adapteDe": {
         "book": "ce-sont-tes-funerailles",
         "page": 17,
-        "note": "11 l.286"
+        "note": "CSTF 11 l.286"
        },
        "choix": [
         {
@@ -11460,7 +11460,7 @@
        "adapteDe": {
         "book": "ce-sont-tes-funerailles",
         "page": 17,
-        "note": "11 l.307"
+        "note": "CSTF 11 l.307"
        },
        "choix": [
         {
@@ -11520,7 +11520,7 @@
               "adapteDe": {
                "book": "ce-sont-tes-funerailles",
                "page": 17,
-               "note": "11 l.307"
+               "note": "CSTF 11 l.307"
               }
              }
             }
@@ -11554,7 +11554,7 @@
        "adapteDe": {
         "book": "ce-sont-tes-funerailles",
         "page": 17,
-        "note": "11 l.320"
+        "note": "CSTF 11 l.320"
        },
        "choix": [
         {
@@ -11579,7 +11579,7 @@
        "adapteDe": {
         "book": "ce-sont-tes-funerailles",
         "page": 17,
-        "note": "11 l.307"
+        "note": "CSTF 11 l.307"
        },
        "choix": [
         {
@@ -11777,7 +11777,7 @@
        "adapteDe": {
         "book": "ce-sont-tes-funerailles",
         "page": 17,
-        "note": "11 l.307"
+        "note": "CSTF 11 l.307"
        },
        "choix": [
         {
@@ -11906,7 +11906,7 @@
        "adapteDe": {
         "book": "ce-sont-tes-funerailles",
         "page": 17,
-        "note": "11 l.307"
+        "note": "CSTF 11 l.307"
        },
        "choix": [
         {
@@ -11976,7 +11976,7 @@
        "adapteDe": {
         "book": "ce-sont-tes-funerailles",
         "page": 16,
-        "note": "11 l.269"
+        "note": "CSTF 11 l.269"
        },
        "choix": [
         {
@@ -12027,7 +12027,7 @@
               "adapteDe": {
                "book": "ce-sont-tes-funerailles",
                "page": 16,
-               "note": "11 l.269"
+               "note": "CSTF 11 l.269"
               }
              }
             }
@@ -12070,7 +12070,7 @@
        "adapteDe": {
         "book": "ce-sont-tes-funerailles",
         "page": 16,
-        "note": "11 l.269"
+        "note": "CSTF 11 l.269"
        },
        "choix": [
         {
@@ -12121,7 +12121,7 @@
               "adapteDe": {
                "book": "ce-sont-tes-funerailles",
                "page": 16,
-               "note": "11 l.269"
+               "note": "CSTF 11 l.269"
               }
              }
             }
@@ -12189,7 +12189,7 @@
        "adapteDe": {
         "book": "ce-sont-tes-funerailles",
         "page": 16,
-        "note": "11 l.269"
+        "note": "CSTF 11 l.269"
        },
        "choix": [
         {
@@ -12210,7 +12210,7 @@
        "adapteDe": {
         "book": "ce-sont-tes-funerailles",
         "page": 16,
-        "note": "11 l.269"
+        "note": "CSTF 11 l.269"
        },
        "choix": [
         {
@@ -12291,7 +12291,7 @@
               "adapteDe": {
                "book": "ce-sont-tes-funerailles",
                "page": 16,
-               "note": "11 l.269"
+               "note": "CSTF 11 l.269"
               }
              }
             },
@@ -12332,7 +12332,7 @@
               "adapteDe": {
                "book": "ce-sont-tes-funerailles",
                "page": 16,
-               "note": "11 l.269"
+               "note": "CSTF 11 l.269"
               }
              }
             }
@@ -12413,7 +12413,7 @@
               "adapteDe": {
                "book": "ce-sont-tes-funerailles",
                "page": 16,
-               "note": "11 l.269"
+               "note": "CSTF 11 l.269"
               }
              }
             }
@@ -12444,7 +12444,7 @@
               "adapteDe": {
                "book": "ce-sont-tes-funerailles",
                "page": 16,
-               "note": "11 l.269"
+               "note": "CSTF 11 l.269"
               }
              }
             }
@@ -12499,7 +12499,7 @@
        "adapteDe": {
         "book": "ce-sont-tes-funerailles",
         "page": 16,
-        "note": "11 l.242"
+        "note": "CSTF 11 l.242"
        },
        "choix": [
         {
@@ -12562,7 +12562,7 @@
               "adapteDe": {
                "book": "ce-sont-tes-funerailles",
                "page": 16,
-               "note": "11 l.242"
+               "note": "CSTF 11 l.242"
               }
              }
             }
@@ -12629,7 +12629,7 @@
        "adapteDe": {
         "book": "ce-sont-tes-funerailles",
         "page": 16,
-        "note": "11 l.242"
+        "note": "CSTF 11 l.242"
        },
        "choix": [
         {
@@ -12782,7 +12782,7 @@
        "adapteDe": {
         "book": "ce-sont-tes-funerailles",
         "page": 16,
-        "note": "11 l.242 · 08 l.19"
+        "note": "CSTF 11 l.242 · CSTF 08 l.19"
        },
        "choix": [
         {
@@ -12843,7 +12843,7 @@
        "adapteDe": {
         "book": "ce-sont-tes-funerailles",
         "page": 15,
-        "note": "11 l.202"
+        "note": "CSTF 11 l.202"
        },
        "choix": [
         {
@@ -12914,7 +12914,7 @@
        "adapteDe": {
         "book": "ce-sont-tes-funerailles",
         "page": 15,
-        "note": "11 l.202"
+        "note": "CSTF 11 l.202"
        },
        "choix": [
         {
@@ -15050,7 +15050,7 @@
        "adapteDe": {
         "book": "ce-sont-tes-funerailles",
         "page": 18,
-        "note": "11 l.328"
+        "note": "CSTF 11 l.328"
        },
        "choix": [
         {
@@ -17694,7 +17694,7 @@
        "adapteDe": {
         "book": "ce-sont-tes-funerailles",
         "page": 11,
-        "note": "CSTF 10 l.15 · 08 l.7"
+        "note": "CSTF 10 l.15 · CSTF 08 l.7"
        },
        "choix": [
         {
@@ -18504,7 +18504,7 @@
        "adapteDe": {
         "book": "ce-sont-tes-funerailles",
         "page": 8,
-        "note": "CSTF 09 l.87 · 10 l.17"
+        "note": "CSTF 09 l.87 · CSTF 10 l.17"
        },
        "choix": [
         {
@@ -18569,7 +18569,7 @@
        "adapteDe": {
         "book": "ce-sont-tes-funerailles",
         "page": 13,
-        "note": "11 l.81"
+        "note": "CSTF 11 l.81"
        },
        "choix": [
         {
@@ -18627,7 +18627,7 @@
        "adapteDe": {
         "book": "ce-sont-tes-funerailles",
         "page": 13,
-        "note": "11 l.81"
+        "note": "CSTF 11 l.81"
        },
        "choix": [
         {
@@ -18835,7 +18835,7 @@
        "adapteDe": {
         "book": "ce-sont-tes-funerailles",
         "page": 16,
-        "note": "11 l.269"
+        "note": "CSTF 11 l.269"
        },
        "choix": [
         {
@@ -18895,7 +18895,7 @@
        "adapteDe": {
         "book": "ce-sont-tes-funerailles",
         "page": 14,
-        "note": "11 l.98"
+        "note": "CSTF 11 l.98"
        },
        "choix": [
         {
@@ -18921,7 +18921,7 @@
        "adapteDe": {
         "book": "ce-sont-tes-funerailles",
         "page": 14,
-        "note": "11 l.98"
+        "note": "CSTF 11 l.98"
        },
        "choix": [
         {
@@ -18950,7 +18950,7 @@
        "adapteDe": {
         "book": "ce-sont-tes-funerailles",
         "page": 13,
-        "note": "11 l.62"
+        "note": "CSTF 11 l.62"
        },
        "choix": [
         {
@@ -19001,7 +19001,7 @@
        "adapteDe": {
         "book": "ce-sont-tes-funerailles",
         "page": 13,
-        "note": "11 l.62"
+        "note": "CSTF 11 l.62"
        },
        "choix": [
         {
@@ -19038,7 +19038,7 @@
        "adapteDe": {
         "book": "ce-sont-tes-funerailles",
         "page": 13,
-        "note": "11 l.62"
+        "note": "CSTF 11 l.62"
        },
        "choix": [
         {
@@ -19114,7 +19114,7 @@
        "adapteDe": {
         "book": "ce-sont-tes-funerailles",
         "page": 14,
-        "note": "11 l.134"
+        "note": "CSTF 11 l.134"
        },
        "choix": [
         {
@@ -19161,7 +19161,7 @@
        "adapteDe": {
         "book": "ce-sont-tes-funerailles",
         "page": 14,
-        "note": "11 l.134"
+        "note": "CSTF 11 l.134"
        },
        "choix": [
         {
@@ -20144,7 +20144,7 @@
        "adapteDe": {
         "book": "ce-sont-tes-funerailles",
         "page": 17,
-        "note": "11 l.307"
+        "note": "CSTF 11 l.307"
        },
        "choix": [
         {
@@ -23245,7 +23245,7 @@
        "adapteDe": {
         "book": "ce-sont-tes-funerailles",
         "page": 5,
-        "note": "CSTF 08 l.15 · 10 l.15"
+        "note": "CSTF 08 l.15 · CSTF 10 l.15"
        },
        "choix": [
         {
@@ -24703,7 +24703,7 @@
        "adapteDe": {
         "book": "ce-sont-tes-funerailles",
         "page": 18,
-        "note": "11 l.364-371"
+        "note": "CSTF 11 l.364-371"
        },
        "choix": [
         {
@@ -24957,7 +24957,7 @@
        "adapteDe": {
         "book": "ce-sont-tes-funerailles",
         "page": 18,
-        "note": "11 l.373"
+        "note": "CSTF 11 l.373"
        },
        "choix": [
         {
@@ -25032,7 +25032,7 @@
              "adapteDe": {
               "book": "ce-sont-tes-funerailles",
               "page": 18,
-              "note": "11 l.373"
+              "note": "CSTF 11 l.373"
              }
             }
            }
@@ -25645,7 +25645,7 @@
             "adapteDe": {
              "book": "ce-sont-tes-funerailles",
              "page": 17,
-             "note": "11 l.288"
+             "note": "CSTF 11 l.288"
             }
            }
           }
@@ -25822,7 +25822,7 @@
          "adapteDe": {
           "book": "ce-sont-tes-funerailles",
           "page": 18,
-          "note": "11 l.345"
+          "note": "CSTF 11 l.345"
          }
         }
        },
@@ -26351,7 +26351,7 @@
               "adapteDe": {
                "book": "ce-sont-tes-funerailles",
                "page": 17,
-               "note": "11 l.288"
+               "note": "CSTF 11 l.288"
               }
              }
             }
@@ -26517,7 +26517,7 @@
               "adapteDe": {
                "book": "ce-sont-tes-funerailles",
                "page": 17,
-               "note": "11 l.288"
+               "note": "CSTF 11 l.288"
               }
              }
             }
@@ -26651,7 +26651,7 @@
               "adapteDe": {
                "book": "ce-sont-tes-funerailles",
                "page": 17,
-               "note": "11 l.288"
+               "note": "CSTF 11 l.288"
               }
              }
             }
