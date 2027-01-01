@@ -2,6 +2,7 @@ import { AnimationClip, Bone, BoxGeometry, Group, Mesh, MeshStandardMaterial, Nu
 import { GLTFLoader, type GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { expect, it, vi } from 'vitest';
 import { poserLeBestiaire } from './bestiaire';
+import { monterObjetTenu } from './objetTenu';
 import type { BaseServie } from './immersion/contrat';
 import { poseDeLaVue } from './oeil';
 import { PRES_DE_L_OEIL } from './lumiere';
@@ -30,15 +31,37 @@ const base: BaseServie = {
   clips: { repos: 'souffle' }, surfaces: [{ nom: 'plastron', palette: 'corps' }],
 };
 
-const tenu = {
-  profil: 'grand-profil', fichier: 'outil.glb',
+const outil = {
+  fichier: 'outil.glb',
   source: { os: 'origine', position: [1, 0, 0], rotation: [0, 0, Math.PI / 2] },
 } as const;
-const prises = { main: { os: 'paume', position: [0, 2, 0], rotation: [0, Math.PI / 2, 0] } } as const;
+const prises = {
+  main: { os: 'paume', position: [0, 2, 0], rotation: [0, Math.PI / 2, 0] },
+  secondaire: { os: 'autre', position: [1, 0, 0], rotation: [0, 0, 0] },
+} as const;
+const equipement = { profil: 'grand-profil', objets: new Map([['main', outil]] as const) };
+
+it('reconnaît les indicateurs Three des os et meshes chargés par une autre copie du moteur', () => {
+  class Os extends Group { readonly isBone = true }
+  class Piece extends Group { readonly isMesh = true }
+  class Peau extends Piece { readonly isSkinnedMesh = true }
+  const origine = new Os(), paume = new Os();
+  origine.name = outil.source.os;
+  paume.name = prises.main.os;
+  origine.add(new Os().add(new Piece()), new Piece());
+  const monter = () => monterObjetTenu(paume, origine, outil.source, prises.main);
+  monter();
+  expect(paume.children).toHaveLength(1);
+  expect(paume.children[0].castShadow).toBe(true);
+  origine.clear().add(new Peau());
+  expect(monter).toThrow('Objet tenu non rigide');
+  origine.clear().add(new Piece().add(new Os()));
+  expect(monter).toThrow('Objet tenu non rigide');
+});
 
 it('transporte le rigide dégainé entre les prises et le laisse suivre le poignet du seul profil inspecté', async () => {
   const origine = new Bone(), paume = new Bone(), piece = new Group();
-  origine.name = tenu.source.os;
+  origine.name = outil.source.os;
   paume.name = prises.main.os;
   piece.name = 'outil';
   piece.position.set(1, 1, 0);
@@ -52,9 +75,9 @@ it('transporte le rigide dégainé entre les prises et le laisse suivre le poign
   const scene = new Group().add(paume), objet = new Group().add(origine);
   const animations = [new AnimationClip('souffle', 1, [new NumberKeyframeTrack('paume.position[y]', [0, 1], [0, 1])])];
   const charger = vi.spyOn(GLTFLoader.prototype, 'loadAsync').mockImplementation(async (fichier) =>
-    ({ scene: fichier === tenu.fichier ? objet : scene, animations }) as GLTF);
+    ({ scene: fichier === outil.fichier ? objet : scene, animations }) as GLTF);
   const ensemble = new Group();
-  const vie = await poserLeBestiaire(etat, new Map([['bete', { ...base, prises }]]), ensemble, () => 0, { tenu });
+  const vie = await poserLeBestiaire(etat, new Map([['bete', { ...base, prises }]]), ensemble, () => 0, { equipement });
   expect(charger).toHaveBeenCalledTimes(2);
   expect(ensemble.children[0].children.map((o) => o.name)).toEqual(['b']);
   const monte = ensemble.getObjectByName('outil')!;
@@ -75,15 +98,58 @@ it('transporte le rigide dégainé entre les prises et le laisse suivre le poign
   expect(detruire).toHaveBeenCalledOnce();
 });
 
+it('charge un même rigide une seule fois et le monte en deux exemplaires indépendants', async () => {
+  const origine = new Bone(), paume = new Bone(), autre = new Bone();
+  origine.name = outil.source.os;
+  paume.name = prises.main.os;
+  autre.name = prises.secondaire.os;
+  const lame = new Mesh(new BoxGeometry(), new MeshStandardMaterial());
+  lame.position.set(...outil.source.position);
+  const scene = new Group().add(paume, autre), objet = new Group().add(origine.add(lame));
+  const animations = [new AnimationClip('souffle', 1, [])];
+  const charger = vi.spyOn(GLTFLoader.prototype, 'loadAsync').mockImplementation(async (fichier) =>
+    ({ scene: fichier === outil.fichier ? objet : scene, animations }) as GLTF);
+  const ensemble = new Group();
+  const objets = new Map([['main', outil], ['secondaire', outil]] as const);
+  const vie = await poserLeBestiaire(etat, new Map([['bete', { ...base, prises }]]), ensemble, () => 0, { equipement: { ...equipement, objets } });
+  expect(charger).toHaveBeenCalledTimes(2);
+  const premiere = ensemble.getObjectByName(paume.name)!.children[0];
+  const seconde = ensemble.getObjectByName(autre.name)!.children[0];
+  expect(premiere).not.toBe(seconde);
+  expect(premiere.position.toArray()).toEqual(prises.main.position);
+  expect(seconde.position.toArray()).toEqual(prises.secondaire.position);
+  expect(lame.parent).toBe(origine);
+  vie!.demonter();
+
+  const premiereBase = { ...base, prises, objets, prisesOccupees: { souffle: ['main'] } } as const;
+  const autreBase = { ...base, prises, objets, prisesOccupees: { souffle: ['secondaire'] } } as const;
+  const bases = new Map<string, BaseServie>([['bete', premiereBase], ['ailé', autreBase]]);
+  const comparaison = new Group();
+  const deux = await poserLeBestiaire(etat, bases, comparaison, () => 0);
+  const parPorteur = comparaison.children[0].children.map((o) => [o.name, o.getObjectByName('paume')!.children.length, o.getObjectByName('autre')!.children.length]);
+  expect(parPorteur).toEqual([['a', 0, 1], ['b', 0, 1], ['c', 1, 0]]);
+  deux!.demonter();
+
+  const explicite = new Group();
+  const seule = await poserLeBestiaire(etat, new Map([['bete', { ...base, prises, objets }]]), explicite, () => 0, { equipement });
+  expect(explicite.getObjectByName('paume')!.children).toHaveLength(1);
+  expect(explicite.getObjectByName('autre')!.children).toHaveLength(0);
+  seule!.demonter();
+});
+
 it('refuse la nuée, la main occupée ou absente et l’os de prise introuvable', async () => {
   servirLeCorps();
-  const poser = (corps: BaseServie, swarm = false) => {
+  const poser = (corps: BaseServie, swarm = false, prise: keyof typeof prises = 'main') => {
     const combatants = [{ ...etat.battle!.combatants[1], swarm }];
-    return poserLeBestiaire({ ...etat, battle: { ...etat.battle!, combatants } }, new Map([['bete', corps]]), new Group(), () => 0, { tenu });
+    const objets = new Map([[prise, outil]]);
+    return poserLeBestiaire({ ...etat, battle: { ...etat.battle!, combatants } }, new Map([['bete', corps]]), new Group(), () => 0, { equipement: { ...equipement, objets } });
   };
   await expect(poser(base, true)).rejects.toThrow('hors nuée');
   await expect(poser(base)).rejects.toThrow('Prise main absente');
   await expect(poser({ ...base, prises, prisesOccupees: { souffle: ['main'] } })).rejects.toThrow('Prise main occupée');
+  await expect(poser(base, false, 'secondaire')).rejects.toThrow('Prise secondaire absente');
+  await expect(poser({ ...base, prises, prisesOccupees: { souffle: ['secondaire'] } }, false, 'secondaire')).rejects.toThrow('Prise secondaire occupée');
+  await expect(poser({ ...base, prises, prisesOccupees: { souffle: ['main'] } }, false, 'secondaire')).rejects.toThrow('Os de prise absent');
   await expect(poser({ ...base, prises })).rejects.toThrow('Os de prise absent');
 });
 

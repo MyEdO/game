@@ -88,10 +88,10 @@ export async function poserLeBestiaire(
   if (!etat.battle || !bases.size) return;
   const { scene, catalogue } = etat, mpc = sceneMetresPerTile(scene);
   const chargeur = new GLTFLoader();
-  const tenu = instant?.tenu;
+  const equipement = instant?.equipement;
   const poses = etat.battle.combatants.flatMap((c) => {
     if (!c.pos || (c.outOfRencontre && !c.dead) || !combattantEnVue(etat, c)) return [];
-    if (tenu && c.creatureId !== tenu.profil) return [];
+    if (equipement && c.creatureId !== equipement.profil) return [];
     const forme = formeDuCombattant(c, catalogue);
     if (!forme) return [];
     const id = forme.corps?.id, palette = forme.corps?.palette;
@@ -111,17 +111,23 @@ export async function poserLeBestiaire(
     const hauteur = (xM: number, zM: number) => h + altitudeA(xM, zM, h) + (c.altitude ?? 0) * METRES_PAR_PIED;
     const rayon = rayonDuCorps(c, mpc, catalogue);
     const echelle = forme.echelle / porteur.echelleDArt * rayon / rayonDuCorps({ size: porteur.taille }, mpc, catalogue);
-    return [{ id: c.id, profil: c.creatureId, role: c.dead ? 'mort' as const : 'repos' as const, base, palette, x, z, hauteur, echelle, nuee: c.swarm && rayon }];
+    const role = c.dead ? 'mort' : 'repos';
+    const nom = instant?.role !== undefined ? Object.entries(base.clips ?? {}).find(([r]) => r === instant.role)?.[1] : base.clips?.[role];
+    const objets = [...(equipement?.objets ?? base.objets ?? [])].filter(([prise]) => {
+      if (!nom || !base.prisesOccupees?.[nom]?.includes(prise)) return true;
+      if (equipement) throw new Error(`Prise ${prise} occupée pendant le geste : ${nom}`);
+      return false;
+    });
+    return [{ id: c.id, profil, role, nom, objets, base, palette, x, z, hauteur, echelle, nuee: c.swarm && rayon }];
   });
-  if (tenu && (poses.length !== 1 || poses[0].nuee)) throw new Error('Un objet tenu demande un seul porteur hors nuée.');
+  if (equipement && (poses.length !== 1 || poses[0].nuee)) throw new Error('Un objet tenu demande un seul porteur hors nuée.');
   if (!poses.length) return;
   const fichiers = new Set(poses.map((p) => p.base.fichier));
-  if (tenu) fichiers.add(tenu.fichier);
+  for (const { objets } of poses) for (const [, objet] of objets) fichiers.add(objet.fichier);
   const sources = new Map(await Promise.all([...fichiers].map(async (fichier) => [fichier, await chargeur.loadAsync(fichier)] as const)));
   const groupe = new Group();
-  const mouvements = poses.flatMap(({ id, role, base, palette, x, z, hauteur, echelle, nuee }) => {
+  const mouvements = poses.flatMap(({ id, profil, role, nom, objets, base, palette, x, z, hauteur, echelle, nuee }) => {
     const source = sources.get(base.fichier)!;
-    const nom = instant?.role !== undefined ? Object.entries(base.clips ?? {}).find(([r]) => r === instant.role)?.[1] : base.clips?.[role];
     const clip = nom ? AnimationClip.findByName(source.animations, nom) : null;
     if (!clip) throw new Error(`Corps « ${base.modele} » : animation « ${instant?.role ?? role} » absente.`);
     const exemplaire = clone(source.scene);
@@ -132,13 +138,14 @@ export async function poserLeBestiaire(
         ? o.material.map((m: Material) => teinter(m, base, palette))
         : teinter(o.material, base, palette);
     });
-    if (tenu) {
-      if (!base.prises?.main?.os) throw new Error('Prise main absente du porteur : ' + base.modele);
-      if (base.prisesOccupees?.[clip.name]?.includes('main')) throw new Error('Prise main occupée pendant le geste : ' + clip.name);
-      monterObjetTenu(exemplaire, sources.get(tenu.fichier)!.scene, tenu.source, base.prises.main);
+    for (const [prise, objet] of objets) {
+      const cible = base.prises?.[prise];
+      if (!cible?.os) throw new Error(`Prise ${prise} absente du porteur : ${base.modele}`);
+      monterObjetTenu(exemplaire, sources.get(objet.fichier)!.scene, objet.source, cible);
     }
     const pose = new Group();
     pose.name = id;
+    pose.userData.profil = profil;
     pose.position.set(x, hauteur(x, z), z);
     groupe.add(pose);
     const animer = (corps: typeof exemplaire, phase: number) => {

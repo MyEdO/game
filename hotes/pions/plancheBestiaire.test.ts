@@ -195,34 +195,48 @@ it('garde le groupe de la rencontre jouable en l’absence de profil', async () 
 it('résout le rigide et sa prise dans le listage sans imposer de geste au porteur', async () => {
   const source = { os: 'droite', position: [1, 0, 0], rotation: [0, 0, 0] };
   const porteur = { taille: 'moyenne', echelleDArt: 1 };
-  const outil = 'base--rigide--outil';
+  const outil = 'base--rigide--outil', ecu = 'base--rigide--ecu';
   const glb = { sha256: 'abc' };
   const manifestes = {
-    base: { base: 'base', porteur, glb, prises: { main: source } },
+    base: { base: 'base', porteur, glb, prises: { main: source, secondaire: { ...source, os: 'gauche' } } },
+    portrait: { base: 'portrait', porteur, glb },
     [outil]: { base: 'base', categorie: 'rigide', liaison: { mode: 'rigide' }, glb },
+    [ecu]: { base: 'base', categorie: 'rigide', liaison: { mode: 'rigide' }, glb },
     'autre--rigide--outil': { base: 'autre', categorie: 'rigide', liaison: { mode: 'rigide' }, glb },
     'base--rigide--tissu': { base: 'base', categorie: 'rigide', liaison: { mode: 'surface' }, glb },
   };
   page.servir({
     'vues/villes.json': '{}', 'vues/bestiaire.json': '[{"nom":"face","case":{"x":18,"y":15.7}}]',
-    'modeles/listage.json': JSON.stringify({ manifestes }),
+    'modeles/listage.json': JSON.stringify({ manifestes, equipements: { portrait: { main: outil, secondaire: ecu } } }),
   });
   const arret = new Error('Montage reçu');
   const monter = vi.spyOn(immersion, 'monterLImmersion').mockRejectedValue(arret);
-  const ouvrir = (suffixe: string) => monterLaPlanche(document.createElement('div'), new URLSearchParams('scenario=bestiaire&profil=chien&tenu=' + suffixe));
+  const ouvrir = (suffixe: string, parametre = 'tenu') => monterLaPlanche(document.createElement('div'), new URLSearchParams(`scenario=bestiaire&profil=chien&${parametre}=${suffixe}`));
   try {
-    for (const suffixe of ['', '../outil', outil + '&tenu=' + outil, outil + '&profil=chat', outil + '&comparer=chat', outil + '&nuee=1']) {
-      await expect(ouvrir(suffixe)).rejects.toThrow(/un seul/);
+    for (const parametre of ['tenu', 'secondaire']) {
+      for (const suffixe of ['', '../outil', outil + '&' + parametre + '=' + outil, outil + '&profil=chat', outil + '&comparer=chat', outil + '&nuee=1']) {
+        await expect(ouvrir(suffixe, parametre)).rejects.toThrow(/un seul/);
+      }
+      await expect(ouvrir('base--rigide--absent', parametre)).rejects.toThrow('absent du listage');
+      await expect(ouvrir('base--rigide--tissu', parametre)).rejects.toThrow('absent du listage');
+      await expect(ouvrir('autre--rigide--outil', parametre)).rejects.toThrow('Prise main absente');
     }
-    await expect(ouvrir('base--rigide--absent')).rejects.toThrow('absent du listage');
-    await expect(ouvrir('base--rigide--tissu')).rejects.toThrow('absent du listage');
-    await expect(ouvrir('autre--rigide--outil')).rejects.toThrow('Prise main absente');
+    await expect(ouvrir(outil + '&secondaire=base--rigide--absent')).rejects.toThrow('absent du listage');
     expect(monter).not.toHaveBeenCalled();
     await expect(ouvrir(outil)).rejects.toBe(arret);
-    const tenu = { fichier: 'modeles/' + outil + '.glb?v=abc', source, profil: 'chien' };
-    expect(monter.mock.calls[0][3].instantDuBestiaire).toEqual({ tenu });
+    const principal = { fichier: 'modeles/' + outil + '.glb?v=abc', source };
+    const secondaire = { fichier: 'modeles/' + ecu + '.glb?v=abc', source };
+    const equipement = { profil: 'chien', objets: new Map([['main', principal]]) };
+    expect(monter.mock.calls[0][3].instantDuBestiaire).toEqual({ equipement });
     await expect(ouvrir(outil + '&geste=melee&phase=0.25')).rejects.toBe(arret);
-    expect(monter.mock.calls[1][3].instantDuBestiaire).toEqual({ tenu, role: 'melee', phase: 0.25 });
+    expect(monter.mock.calls[1][3].instantDuBestiaire).toEqual({ equipement, role: 'melee', phase: 0.25 });
+    await expect(ouvrir(ecu, 'secondaire')).rejects.toBe(arret);
+    expect(monter.mock.calls[2][3].instantDuBestiaire?.equipement).toEqual({ profil: 'chien', objets: new Map([['secondaire', secondaire]]) });
+    await expect(ouvrir(outil + '&secondaire=' + ecu)).rejects.toBe(arret);
+    expect(monter.mock.calls[3][3].instantDuBestiaire?.equipement?.objets).toEqual(new Map([['main', principal], ['secondaire', secondaire]]));
+    const corps = monter.mock.calls[3][2].corps;
+    expect(corps.get('portrait')?.objets).toEqual(new Map([['main', principal], ['secondaire', secondaire]]));
+    expect(corps.get('base')?.objets).toBeUndefined();
   } finally {
     monter.mockRestore();
   }

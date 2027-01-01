@@ -1,4 +1,8 @@
-import { Bone, Euler, Matrix4, Mesh, type Object3D, SkinnedMesh } from 'three';
+import { type Bone, Euler, Matrix4, type Mesh, type Object3D, type SkinnedMesh } from 'three';
+
+const estOs = (o?: Object3D): o is Bone => !!o && 'isBone' in o && o.isBone === true;
+const estMesh = (o: Object3D): o is Mesh => 'isMesh' in o && o.isMesh === true;
+const estPeau = (o: Object3D): o is SkinnedMesh => 'isSkinnedMesh' in o && o.isSkinnedMesh === true;
 
 export interface Attache {
   readonly os: string;
@@ -16,15 +20,15 @@ export function repereDePrise({ position, rotation }: Attache) {
 /** Transporter le rigide entre les repères des deux prises, indépendamment de la pose des squelettes. */
 export function monterObjetTenu(porteur: Object3D, objet: Object3D, source: Attache, cible: Attache): void {
   const origine = objet.getObjectByName(source.os), main = porteur.getObjectByName(cible.os);
-  if (!(origine instanceof Bone) || !(main instanceof Bone)) throw new Error('Os de prise absent du modèle.');
+  if (!estOs(origine) || !estOs(main)) throw new Error('Os de prise absent du modèle.');
   const versLaMain = repereDePrise(cible).multiply(repereDePrise(source).invert());
-  const pieces = origine.children.filter((enfant) => !(enfant instanceof Bone) && enfant.userData.fourreau !== true && enfant.getObjectByProperty('isMesh', true));
+  const pieces = origine.children.filter((enfant) => !estOs(enfant) && enfant.userData.fourreau !== true && enfant.getObjectByProperty('isMesh', true));
   if (!pieces.length) throw new Error('Aucun objet rigide à la prise main.');
   for (const piece of pieces) {
     const copie = piece.clone();
     copie.traverse((noeud) => {
-      if (noeud instanceof SkinnedMesh || noeud instanceof Bone) throw new Error('Objet tenu non rigide.');
-      if (noeud instanceof Mesh) noeud.castShadow = noeud.receiveShadow = true;
+      if (estPeau(noeud) || estOs(noeud)) throw new Error('Objet tenu non rigide.');
+      if (estMesh(noeud)) noeud.castShadow = noeud.receiveShadow = true;
     });
     copie.applyMatrix4(versLaMain);
     main.add(copie);

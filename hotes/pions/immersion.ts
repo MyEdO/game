@@ -43,6 +43,8 @@ export async function lire<T>(chemin: string, signal?: AbortSignal): Promise<T> 
   return reponse.json();
 }
 
+type Prise = keyof NonNullable<BaseServie['prises']>;
+const PARAMETRES_DE_PRISE = [['main', 'tenu'], ['secondaire', 'secondaire']] as const;
 type Manifeste = {
   glb: { sha256: string };
   clips?: ModeleServi['clips'];
@@ -63,35 +65,50 @@ type Manifeste = {
 
 /** Les textures, kits d'arête et décors du listage des modèles, communs à la carte et à la planche. Le site les range une fois pour
  *  toutes ses pages, au dossier que dit leur `<meta name="communs">` (`scripts/web/communs.mjs`) ; une page seule les porte. */
-async function servis(signal?: AbortSignal, demande?: string) {
+async function servis(signal?: AbortSignal, demandes?: Visite['objets']) {
   const communs = document.querySelector<HTMLMetaElement>('meta[name="communs"]')?.content ?? '';
   const [provenance, listage] = await Promise.all([
     lire<Record<string, { moyenne?: string }>>(`${communs}textures/provenance.json`, signal),
-    lire<{ manifestes: Record<string, Manifeste> }>('modeles/listage.json', signal),
+    lire<{ manifestes: Record<string, Manifeste>; equipements?: Record<string, Partial<Record<Prise, string>>> }>('modeles/listage.json', signal),
   ]);
   const kits = new Map<string, ModeleServi>(), decors = new Map<string, ModeleServi>();
   const vehicules = new Map<string, ModeleServi>();
   const corps = new Map<string, BaseServie>();
-  let tenu: { fichier: string; source: NonNullable<BaseServie['prises']>['main'] } | undefined;
+  const fichierDuModele = (modele: string, m: Manifeste) => `${communs}modeles/${modele}.glb?v=${m.glb.sha256}`;
   for (const [modele, m] of Object.entries(listage.manifestes)) {
-    const servi = { modele, fichier: `${communs}modeles/${modele}.glb?v=${m.glb.sha256}`, surfaces: m.surfaces ?? [], clips: m.clips };
+    const servi = { modele, fichier: fichierDuModele(modele, m), surfaces: m.surfaces ?? [], clips: m.clips };
     if ('porteur' in m) {
       corps.set(m.base, { ...servi, porteur: m.porteur, prises: m.prises, prisesOccupees: m.prisesOccupees });
       continue;
-    }
-    if (modele === demande && m.categorie === 'rigide' && m.liaison?.mode === 'rigide' && m.base) {
-      const base = listage.manifestes[m.base];
-      if (!base || !('porteur' in base) || base.base !== m.base || !base.prises?.main?.os) throw new Error('Prise main absente de la base du rigide.');
-      tenu = { fichier: servi.fichier, source: base.prises.main };
     }
     if (m.categorie === 'arete' && m.cle.kit) kits.set(m.cle.kit, servi);
     if (m.categorie === 'decor' && m.cle.prop && m.liaison?.mode === 'rigide') decors.set(m.cle.prop, { ...servi, selon: m.selon });
     if (m.categorie === 'vehicule' && m.cle.definition && m.liaison?.mode === 'rigide') vehicules.set(m.cle.definition, { ...servi, selon: m.selon });
   }
   const compressees = new Map(Object.entries(provenance).flatMap(([fichier, { moyenne }]) => (moyenne ? [[fichier.replace(/\.ktx2$/, ''), moyenne] as const] : [])));
-  if (demande !== undefined && !tenu) throw new Error('Objet rigide absent du listage : ' + demande);
+  function rigide(modele: string) {
+    const m = listage.manifestes[modele];
+    if (!m || 'porteur' in m || m.categorie !== 'rigide' || m.liaison?.mode !== 'rigide' || !m.base) {
+      throw new Error('Objet rigide absent du listage : ' + modele);
+    }
+    const base = listage.manifestes[m.base];
+    if (!base || !('porteur' in base) || base.base !== m.base || !base.prises?.main?.os) throw new Error('Prise main absente de la base du rigide.');
+    return { fichier: fichierDuModele(modele, m), source: base.prises.main };
+  }
+  const objets = new Map<Prise, ReturnType<typeof rigide>>();
+  for (const [prise, modele] of demandes ?? []) objets.set(prise, rigide(modele));
+  for (const [id, equipement] of Object.entries(listage.equipements ?? {})) {
+    const base = corps.get(id);
+    if (!base) throw new Error('Porteur absent du listage : ' + id);
+    const defauts = new Map<Prise, ReturnType<typeof rigide>>();
+    for (const [prise] of PARAMETRES_DE_PRISE) {
+      const modele = equipement[prise];
+      if (modele !== undefined) defauts.set(prise, rigide(modele));
+    }
+    base.objets = defauts;
+  }
   const ressources: Servis = { textures: `${communs}textures`, fichiers: new Set(Object.keys(provenance)), compressees, kits, decors, vehicules, corps };
-  return { ressources, tenu };
+  return { ressources, objets };
 }
 
 /** Les pixels de l'écran par pixel d'une immersion de `l` sur `h`. */
@@ -106,7 +123,7 @@ export interface Visite {
   regles?: Record<string, unknown>;
   comparer?: string;
   nuee?: boolean;
-  tenu?: string;
+  objets?: ReadonlyMap<Prise, string>;
   instantDuBestiaire?: Reglages['instantDuBestiaire'];
   vue: string;
   ville?: string;
@@ -158,8 +175,8 @@ export async function ouvrirLaScene(racine: HTMLElement, visite: Visite, courbe:
   const { scenario: id, vue: nom } = visite;
   const apercu = trace !== undefined;
   const autonome = !!visite.ville && visite.releve === false;
-  const [cadrages, { ressources, tenu }, { monterLImmersion, respiration }, ville, donnees, scenarios, climat] = await Promise.all([
-    autonome || (apercu && visite.ville) ? undefined : lire<VueDeLOeil[]>(`vues/${id}.json`, signal), servis(signal, visite.tenu), import('../immersion/immersion'),
+  const [cadrages, { ressources, objets }, { monterLImmersion, respiration }, ville, donnees, scenarios, climat] = await Promise.all([
+    autonome || (apercu && visite.ville) ? undefined : lire<VueDeLOeil[]>(`vues/${id}.json`, signal), servis(signal, visite.objets), import('../immersion/immersion'),
     visite.ville && !autonome && (!apercu || trace.habitants !== undefined) ? lireLaVisite(visite.ville, signal) : undefined,
     visite.ville ? trace?.ville ?? lireLaVille(visite.ville, signal) : undefined,
     visite.ville ? undefined : import('../../src/hote/partieDeScenario'),
@@ -201,7 +218,7 @@ export async function ouvrirLaScene(racine: HTMLElement, visite: Visite, courbe:
     const ciel = climat?.climatDeVisite(climat.initial, etat.catalogue, visite.climat);
     const reglages: Reglages = {
       instantDuBestiaire: bestiaire && visite.profil !== undefined
-        ? tenu ? { ...visite.instantDuBestiaire, tenu: { ...tenu, profil: visite.profil } } : visite.instantDuBestiaire
+        ? objets.size ? { ...visite.instantDuBestiaire, equipement: { profil: visite.profil, objets } } : visite.instantDuBestiaire
         : undefined,
       climat: ciel?.climat, courbe, controle, apercu, ...selonLAppareil(), depart,
       actionnerLaPorte(porte, pied) {
@@ -290,14 +307,17 @@ export async function monterLaPlanche(racine: HTMLElement, parametres: URLSearch
   const id = parametres.get('scenario');
   const profil = id === BESTIAIRE ? parametres.get('profil') ?? undefined : undefined;
   const nuee = parametres.has('nuee');
-  const tenu = parametres.get('tenu') ?? undefined;
-  if (tenu !== undefined) {
-    if (!profil || parametres.getAll('profil').length !== 1 || parametres.has('comparer') || nuee) {
-      throw new Error('Un objet tenu demande un seul profil du bestiaire, sans comparaison ni nuée.');
+  const objets = new Map<Prise, string>();
+  for (const [prise, parametre] of PARAMETRES_DE_PRISE) {
+    const valeurs = parametres.getAll(parametre);
+    if (!valeurs.length) continue;
+    if (valeurs.length !== 1 || !/^[a-z0-9]+(?:[-_][a-z0-9]+)*--rigide--[a-z0-9]+(?:[-_][a-z0-9]+)*$/.test(valeurs[0])) {
+      throw new Error(`Le paramètre ${parametre} demande un seul identifiant complet de rigide.`);
     }
-    if (parametres.getAll('tenu').length !== 1 || !/^[a-z0-9_-]+--rigide--[a-z0-9_-]+$/.test(tenu)) {
-      throw new Error('Le paramètre tenu demande un seul identifiant complet de rigide.');
-    }
+    objets.set(prise, valeurs[0]);
+  }
+  if (objets.size && (!profil || parametres.getAll('profil').length !== 1 || parametres.has('comparer') || nuee)) {
+    throw new Error('Un objet tenu demande un seul profil du bestiaire, sans comparaison ni nuée.');
   }
   if (nuee) {
     if (parametres.getAll('nuee').length !== 1 || parametres.get('nuee') !== '1') throw new Error('Le paramètre nuee=1 doit apparaître une seule fois.');
@@ -324,7 +344,7 @@ export async function monterLaPlanche(racine: HTMLElement, parametres: URLSearch
   if (edition !== null && !coeur) throw new Error('Cœur de règles inconnu : ' + edition);
   const instantDuBestiaire = profil !== undefined && parametres.has('geste')
     ? { role: parametres.get('geste')!, phase: parametres.has('phase') ? Number(parametres.get('phase')) : undefined } : undefined;
-  const visite = { scenario: id, profil, comparer, nuee, tenu, coeur, regles, instantDuBestiaire, ville: base, releve, vue: parametres.get('vue') ?? '', panorama: location.hash.slice(1) };
+  const visite = { scenario: id, profil, comparer, nuee, objets, coeur, regles, instantDuBestiaire, ville: base, releve, vue: parametres.get('vue') ?? '', panorama: location.hash.slice(1) };
   const scene = await ouvrirLaScene(racine, visite, courbe, controle, vie.signal, true, undefined, (part) => { document.body.dataset.part = String(part); });
   Object.assign(globalThis, { immersion: scene.immersion });
   document.body.dataset.pret = 'oui';
