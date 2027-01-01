@@ -444,7 +444,7 @@ function branchesDeCondition<R>(renvoi: z.ZodType<R>, admises: readonly Conditio
     variante('Par ce Sort', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('parCeSort'), etat: ref('etat').optional() }), { kind: { label: "type"  }, etat: { label: "État dû au sort" } }), 'conditionDe', 'condition.parCeSort')),
     variante('Astre visible, en plein air', conditionAstreVisibleSchema),
     // CRB 071 l.507 ; CRB 074 l.11, l.39
-    variante('Le Sort en jeu', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('sortEnJeu'), est: enumNomme({ durable: 'À durée', protecteur: 'De protection' }) }), { kind: { label: "type" }, est: { label: "nature" } }), 'conditionDe', 'condition.sortEnJeu')),
+    variante('Le Sort en jeu', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('sortEnJeu'), est: enumNomme({ durable: 'À durée', protecteur: 'De protection', piege: 'Piégé dans le grimoire où il se lit' }) }), { kind: { label: "type" }, est: { label: "nature" } }), 'conditionDe', 'condition.sortEnJeu')),
     // ADE II 21 l.161
     variante('Objet identifié par un porteur qui parle', reservee('objetIdentifie', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('objetIdentifie') }), { kind: { label: "type" } }), 'conditionDe', 'condition.objetIdentifie'))),
     variante('Exigences d’un dieu respectées', reservee('respectDesExigences', conditionRespectDesExigencesSchema)),

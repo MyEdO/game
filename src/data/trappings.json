@@ -38619,8 +38619,12 @@
       "isGrimoire": true
     },
     "contenuDuGrimoire": {
-      "domain": {
-        "id": "vie"
+      "fonds": {
+        "domains": [
+          {
+            "id": "vie"
+          }
+        ]
       },
       "nombre": 12
     },
@@ -38724,8 +38728,12 @@
       }
     },
     "contenuDuGrimoire": {
-      "domain": {
-        "id": "metal"
+      "fonds": {
+        "domains": [
+          {
+            "id": "metal"
+          }
+        ]
       },
       "nombre": 4
     },
@@ -38792,7 +38800,136 @@
     "source": {
       "book": "vents-de-la-magie",
       "page": 165
-    }
+    },
+    "contenuDuGrimoire": {
+      "fonds": {
+        "domains": [
+          {
+            "id": "bete"
+          },
+          {
+            "id": "cieux"
+          },
+          {
+            "id": "feu"
+          },
+          {
+            "id": "lumiere"
+          },
+          {
+            "id": "metal"
+          },
+          {
+            "id": "mort"
+          },
+          {
+            "id": "ombres"
+          },
+          {
+            "id": "vie"
+          }
+        ]
+      },
+      "nombre": 13,
+      "lesPlusPuissants": true,
+      "piegesAuPlus": 3
+    },
+    "effects": [
+      {
+        "trigger": "onObjetUtilise",
+        "on": "soi",
+        "flow": {
+          "kind": "si",
+          "condition": {
+            "kind": "sortEnJeu",
+            "est": "piege"
+          },
+          "alors": {
+            "kind": "si",
+            "condition": {
+              "kind": "has",
+              "who": "target",
+              "what": "skill",
+              "ref": {
+                "id": "savoir",
+                "spec": "magie"
+              }
+            },
+            "alors": {
+              "kind": "test",
+              "test": {
+                "skill": {
+                  "id": "savoir",
+                  "spec": "magie"
+                },
+                "difficulty": "intermediaire"
+              },
+              "reussite": {
+                "kind": "sequence",
+                "etapes": []
+              },
+              "echec": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "wounds",
+                      "amount": {
+                        "sum": [
+                          {
+                            "dice": {
+                              "n": 1,
+                              "sides": 10
+                            }
+                          },
+                          {
+                            "niDuSort": true
+                          }
+                        ]
+                      },
+                      "ignoreTB": false,
+                      "ignoreAP": true,
+                      "localisation": "tete"
+                    }
+                  ]
+                }
+              }
+            },
+            "sinon": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "target",
+                "ops": [
+                  {
+                    "op": "wounds",
+                    "amount": {
+                      "sum": [
+                        {
+                          "dice": {
+                            "n": 1,
+                            "sides": 10
+                          }
+                        },
+                        {
+                          "niDuSort": true
+                        }
+                      ]
+                    },
+                    "ignoreTB": false,
+                    "ignoreAP": true,
+                    "localisation": "tete"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    ],
+    "maison": "Les treize Sorts sont tirés parmi ceux des huit Vents au NI le plus haut, hors Rituels. « Un ou plusieurs » pièges : 1d3 des treize, fixés à la naissance du livre. Le Test que le lanceur « peut effectuer » se joue d’office, et qui n’a pas Savoir (Magie) le manque. Le NI des Dégâts est celui du Sort, non doublé par la lecture."
   },
   {
     "id": "saphir-veritable",

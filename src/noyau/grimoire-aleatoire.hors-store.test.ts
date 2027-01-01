@@ -129,9 +129,9 @@ describe('les six colonnes (VDM 76 l.81-95)', () => {
     const rouverte = tirer({ autre: 'relance' }, ['relance', 'un']);
     expect([posees(rouverte), rouverte.champs.filter((c) => c.startsWith('rangee-autre')).length]).toEqual([['q-un'], 3]);
   });
-  it('un faux ne contient aucun Sort, ne le dit pas, et n’est pas magique ; ce qui se voit est su', () => {
+  it('un faux affiche des Sorts comme un vrai, ne se dit pas faux, et n’est pas magique ; ce qui se voit est su', () => {
     const { livre } = tirer({ type: 'rouleau', une: 'fausse' });
-    expect([livre.sortsEcrits, livre.qualities]).toEqual([[], [{ id: 'q-nue' }, { id: 'q-fausse', tue: true }, { id: 'q-un' }]]);
+    expect([ids({ livre }), livre.qualities]).toEqual([tri(SORT_A, SORT_A_BIS), [{ id: 'q-nue' }, { id: 'q-fausse', tue: true }, { id: 'q-un' }]]);
     expect([resteAApprendre(livre), porteUneAura(livre, g().catalogue)]).toEqual([true, false]);
     expect(resteAApprendre(tirer().livre)).toBe(false);
   });

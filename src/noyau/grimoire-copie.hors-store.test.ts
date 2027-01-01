@@ -32,7 +32,7 @@ const fiche = (id: string, autre: object) => ({
   id, type: 'trappings', label: id, accord: 'masculin', categorie: 'trapping', subType: null, qualities: [], enc: 0, availability: null, price: null, source: SOURCE, capabilities: { isGrimoire: true }, ...autre,
 });
 const CORROMPU = fiche('livre-corrompu-de-test', {
-  contenuDuGrimoire: { domain: { id: DOMAINE_A.id }, nombre: 2 },
+  contenuDuGrimoire: { fonds: { domains: [{ id: DOMAINE_A.id }] }, nombre: 2 },
   effects: [{ trigger: 'onObjetUtilise', on: 'soi', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'corruptionExposure', niveau: 'mineure', nature: 'spirituelle' }] } } }],
 });
 const DU_VENT = fiche('livre-du-vent-de-test', { capabilities: { isGrimoire: true, lisibleSousLeVent: { id: DOMAINE_A.id } } });

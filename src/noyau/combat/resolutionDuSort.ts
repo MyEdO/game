@@ -518,7 +518,7 @@ function subirLesContrecoups({ get, set, cat, caster, spell, res, isSort, groupe
     epargne = 0;
   }
   const livre = spell.grimoire && copieDeSort(cat) ? caster.items?.find((i) => i.uid === spell.grimoire) : undefined;
-  if (livre) lignes.push(...utiliserLObjetPorte(get, set, caster, livre));
+  if (livre) lignes.push(...utiliserLObjetPorte(get, set, caster, livre, null, spell.id));
   if (spell.grimoire && isSort && res.isFumble && regleActive('magie-vdm-incantation', cat)) {
     lignes.push(...applyMiscast(get, set, caster, 'grimoire', { sort: spell.id, grimoire: spell.grimoire }));
   }

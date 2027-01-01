@@ -126,8 +126,8 @@ export interface GestesDeLObjet {
   /** Un support vierge d'un héros (`ecritureSur`) : chaque Sort qu'il peut y lier (`sortsLiables`) ; un écrit à achever :
    *  le Sort qu'il y lance pour l'inscrire ; un grimoire : chaque Sort qu'il peut y copier (`offreDeLaCopie`). VDM 74 l.19-27 ; VDM 76 l.30-31 */
   ecrire: GesteAChoix<EntreeDuDataset<'spells'>> | null;
-  /** Un grimoire fermé d'un héros : chaque Sort encore à ouvrir (`offreDuDechiffrement`). VDM 76 l.92, l.94 */
-  dechiffrer: GesteAChoix<EntreeDuDataset<'spells'>> | null;
+  /** Un grimoire fermé d'un héros : chaque Sort encore à ouvrir, ou `null`, sa serrure (`offreDuDechiffrement`). VDM 76 l.86-87, l.92, l.94 */
+  dechiffrer: GesteAChoix<EntreeDuDataset<'spells'> | null> | null;
   /** Un objet non identifié d'un héros, refusé tant que court le délai de son Évaluation manquée (`refusDEvaluation`). */
   evaluer: GesteFermable | null;
   /** Un objet non identifié d'un héros, jamais détecté (LDB 10 l.334). */

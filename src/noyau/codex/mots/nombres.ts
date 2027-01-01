@@ -72,6 +72,7 @@ function formuleEnMots(f: Formula, regles: string[] | null, cat: Catalogue): str
   if ('engagedAdvantageGap' in f) return libelleDElan('formuleEcartEngage', undefined, cat);
   if ('woundsDealt' in f) return t('codex.f.woundsDealt');
   if ('degatsDuCoup' in f) return t('codex.f.degatsDuCoup');
+  if ('niDuSort' in f) return t('codex.f.niDuSort');
   if ('blessuresMax' in f) return t('codex.f.blessuresMax');
   if ('blessuresRestantes' in f) return t('codex.f.blessuresRestantes');
   if ('corruption' in f) return t('codex.f.corruption');

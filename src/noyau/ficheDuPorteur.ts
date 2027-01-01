@@ -104,7 +104,7 @@ import { traitLisible } from '../engine/traits/dispatch';
 import type { Money } from '../engine/money';
 import { bourseOf } from '../engine/bourse';
 import { interetDuPret, pretDe } from '../engine/dettes';
-import { sortDesigne } from '../engine/grimoire';
+import { livreSousSerrure, sortDesigne } from '../engine/grimoire';
 import {
   charAbr,
   metierDe,
@@ -183,8 +183,8 @@ export interface PossessionDeLaFiche extends Renvoyable {
   /** Tenue par le set actif (`enMain`, `isWeaponActive`), portée (`portee`, `equipped` de ce qui n'est pas une arme
    *  à tenir), dans un autre de ses sets (`autrePanoplie`) ; sinon un composant d'incantation (`isSpellComponent`) et
    *  le Sort qu'il favorise (`lie`, `null` : à lier), ou un grimoire (`isGrimoire`) et les Sorts qu'il contient
-   *  (`sorts`) ; `null` : en vrac ou rangée. LDB 46 l.116 ; VDM 76 l.21-29 */
-  etat: { sorte: 'enMain' | 'portee' | 'autrePanoplie' } | { sorte: 'composant'; lie: string | null } | { sorte: 'grimoire'; sorts: Renvoyable[] } | null;
+   *  (`sorts`, `null` : sous serrure) ; `null` : en vrac ou rangée. LDB 46 l.116 ; VDM 76 l.21-29, l.86-87 */
+  etat: { sorte: 'enMain' | 'portee' | 'autrePanoplie' } | { sorte: 'composant'; lie: string | null } | { sorte: 'grimoire'; sorts: Renvoyable[] | null } | null;
   nombre: number;
   /** Ses exemplaires, chacun l'uid de son instance et les unités qu'elle compte ; le premier est `uid`. */
   exemplaires: { uid: string; unites: number }[];
@@ -500,7 +500,7 @@ function etatsDesPossessions(c: Combatant, cat: Catalogue): (it: ItemInstance) =
       : !aTenir && isHeld(c, it) ? { sorte: 'portee' }
         : enPanoplie.has(it.uid) ? { sorte: 'autrePanoplie' }
           : itemCapability(it, 'isSpellComponent') ? { sorte: 'composant', lie: it.sortLie === undefined ? null : libelleDe('spells', it.sortLie, cat) }
-            : itemCapability(it, 'isGrimoire') ? { sorte: 'grimoire', sorts: (it.sortsEcrits ?? []).map((id) => renvoyable('spells', id, libelleDe('spells', id, cat), cat)) }
+            : itemCapability(it, 'isGrimoire') ? { sorte: 'grimoire', sorts: livreSousSerrure(it, cat) ? null : (it.sortsEcrits ?? []).map((id) => renvoyable('spells', id, libelleDe('spells', id, cat), cat)) }
               : null;
   };
 }

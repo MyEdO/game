@@ -561,7 +561,7 @@ export function learnableSpells(c: Combatant, cat: Catalogue = catalogueDuProces
 export const grimoiresPortes = (c: Combatant): ItemInstance[] => (c.items ?? []).filter((i) => itemCapability(i, 'isGrimoire') && !i.destroyed);
 
 /** Les Qualités de `livre` qui ont la capacité `cle`, aucune sans les règles des grimoires de VDM 76 (`copieDeSort`). */
-const qualitesDuLivre = (livre: ItemInstance | undefined, cle: 'niDesSorts' | 'pxDesSorts' | 'sortsFermes', cat: Catalogue) =>
+const qualitesDuLivre = (livre: ItemInstance | undefined, cle: 'niDesSorts' | 'pxDesSorts' | 'sortsFermes' | 'sansSort', cat: Catalogue) =>
   (livre?.qualities.length && copieDeSort(cat) ? resolveQualities(livre, cat).filter((q) => q.caps?.[cle] !== undefined) : []);
 
 /** Les modificateurs du NI d'un Sort lu dans `livre` : ceux de sa graphie de part et d'autre de celui de la lecture (`niDuGrimoire`).
@@ -572,13 +572,34 @@ export function niModsAuLivre(livre: ItemInstance | undefined, cat: Catalogue): 
   return [...deltas('avant'), ...politiqueDIncantation('niDuGrimoire', cat), ...deltas('apres')];
 }
 
-/** Le Test étendu qui ouvre un à un les Sorts de `livre`, `undefined` d'un livre ouvert. VDM 76 l.92, l.94 */
-export const fermetureDuLivre = (livre: ItemInstance, cat: Catalogue) => qualitesDuLivre(livre, 'sortsFermes', cat)[0]?.caps?.sortsFermes;
+/** Ce qui ferme `livre`, `undefined` d'un livre ouvert : la serrure qui le tient tout entier (`serrure`), sinon le Test étendu qui ouvre
+ *  un à un ses Sorts. VDM 76 l.86-87, l.92, l.94 */
+export function fermetureDuLivre(livre: ItemInstance, cat: Catalogue) {
+  const fermetures = qualitesDuLivre(livre, 'sortsFermes', cat).flatMap(({ caps }) => caps?.sortsFermes ?? []);
+  return fermetures.find((f) => 'serrure' in f) ?? fermetures[0];
+}
 
-/** Les Sorts de `livre` qui s'y lisent : tous, ou ceux qu'a ouverts le Test d'un livre fermé (`fermetureDuLivre`). VDM 76 l.92, l.94 */
+/** Une serrure tient-elle `livre` fermé ? VDM 76 l.86-87 */
+export const livreSousSerrure = (livre: ItemInstance, cat: Catalogue): boolean => {
+  const fermeture = fermetureDuLivre(livre, cat);
+  return !!fermeture && 'serrure' in fermeture;
+};
+
+/** `livre` une fois sa serrure ouverte : sans la Qualité qui le fermait. VDM 76 l.86-87 */
+export const livreSansSerrure = (livre: ItemInstance, cat: Catalogue): ItemInstance => {
+  const serrures = qualitesDuLivre(livre, 'sortsFermes', cat).flatMap(({ id, caps }) => (caps?.sortsFermes && 'serrure' in caps.sortsFermes ? [id] : []));
+  return { ...livre, qualities: livre.qualities.filter((q) => !serrures.includes(q.id)) };
+};
+
+/** Un Sort écrit dans `livre` n'y est-il lisible qu'une fois noté `sortsDechiffres` : celui d'un livre fermé, ou d'un faux ? VDM 76 l.92-94 */
+export const litSortParSort = (livre: ItemInstance, cat: Catalogue): boolean => !!fermetureDuLivre(livre, cat) || qualitesDuLivre(livre, 'sansSort', cat).length > 0;
+
+/** Les Sorts de `livre` qui s'y lisent : aucun sous serrure, tous d'un livre ouvert, sinon ceux qu'a ouverts leur Test, ou qu'on a copiés
+ *  dans un faux (`litSortParSort`). VDM 76 l.86-87, l.92-94 */
 export const sortsLisibles = (livre: ItemInstance, cat: Catalogue): string[] => {
   const ecrits = livre.sortsEcrits ?? [];
-  return ecrits.length && fermetureDuLivre(livre, cat) ? ecrits.filter((id) => livre.sortsDechiffres?.includes(id)) : ecrits;
+  if (!ecrits.length || !litSortParSort(livre, cat)) return ecrits;
+  return livreSousSerrure(livre, cat) ? [] : ecrits.filter((id) => livre.sortsDechiffres?.includes(id));
 };
 
 /** Ce qu'ajoute aux PX d'un Sort le grimoire de `c` où il se lit, le moins cher de tous ; rien sans un tel livre. VDM 76 l.88, l.90 */
@@ -614,13 +635,13 @@ const sortsDeGrimoire = (domaine: string, cat: Catalogue): string[] => collectio
   .filter((sp) => sp.famille === 'arcane' && !sp.ritual && sp.cn != null && estPropose(sp, cat) && arcaneDomainsOf(sp, cat)?.includes(domaine)).map((sp) => sp.id);
 
 /** Les jets qui écrivent un grimoire : `rangee-…`, l'étape de son tirage composé, et sa relance. VDM 76 l.21-29, l.81-95 */
-export type ChampDuGrimoire = 'grimoire' | 'rituel' | 'domaine' | `ecrit${number}` | `rangee-${string}`;
+export type ChampDuGrimoire = 'grimoire' | 'rituel' | 'domaine' | 'pieges' | `ecrit${number}` | `piege${number}` | `rangee-${string}`;
 
 /** La face du jet `champ` au dé `de`, sur la table `table` s'il en tire une ; `undefined` tant qu'il n'est pas tombé. */
 type LancerDuGrimoire = (champ: ChampDuGrimoire, de: DiceSpec, table?: string) => number | undefined;
 
-/** Ce qu'écrivent les jets d'un grimoire : ses Sorts, et ses Particularités s'il est d'un tirage composé. */
-interface ContenuDeGrimoire { sorts: string[]; qualities?: string[] }
+/** Ce qu'écrivent les jets d'un grimoire : ses Sorts, ceux qui sont des pièges, et ses Particularités s'il est d'un tirage composé. */
+interface ContenuDeGrimoire { sorts: string[]; pieges?: string[]; qualities?: string[] }
 
 /** L'élément de `liste` que désigne le jet `champ`, le seul sans jet ; `undefined` tant qu'il n'est pas tombé. */
 function designe<T>(liste: readonly T[], champ: ChampDuGrimoire, lancer: LancerDuGrimoire): T | undefined {
@@ -628,12 +649,12 @@ function designe<T>(liste: readonly T[], champ: ChampDuGrimoire, lancer: LancerD
   return rang === undefined ? undefined : liste[rang - 1];
 }
 
-/** `nombre` Sorts distincts de `fonds`, un jet chacun, ou tous s'ils sont moins ; `undefined` tant qu'un jet manque. VDM 10 l.23 ; VDM 76 l.21, l.54 */
-function sortsTires(fonds: readonly string[], lancer: LancerDuGrimoire, nombre = SORTS_D_UN_GRIMOIRE): string[] | undefined {
+/** `nombre` Sorts distincts de `fonds`, un jet `champ` chacun, ou tous s'ils sont moins ; `undefined` tant qu'un jet manque. VDM 10 l.23 ; VDM 76 l.21, l.54, l.76 */
+function sortsTires(fonds: readonly string[], lancer: LancerDuGrimoire, nombre = SORTS_D_UN_GRIMOIRE, champ: 'ecrit' | 'piege' = 'ecrit'): string[] | undefined {
   const reste = [...fonds];
   const ecrits: string[] = [];
   while (ecrits.length < nombre && reste.length) {
-    const sort = designe(reste, `ecrit${ecrits.length + 1}`, lancer);
+    const sort = designe(reste, `${champ}${ecrits.length + 1}`, lancer);
     if (sort === undefined) return undefined;
     ecrits.push(sort);
     reste.splice(reste.indexOf(sort), 1);
@@ -671,7 +692,6 @@ function contenuTire(etapes: EntreeDuDataset<'generateurs'>['etapes'], sortie: S
   if (relances.includes(undefined)) return undefined;
   const recus = [...apports, ...relances].flatMap((a) => a ?? []);
   const qualities = [...new Set(recus.flatMap((a) => a.qualities?.map((q) => q.id) ?? []))];
-  if (qualities.some((id) => entreeDe('qualities', id, cat)?.capabilities?.sansSort)) return { sorts: [], qualities };
   const domaines = (fonds.domains ?? []).filter((d) => sortsDuFonds({ domains: [d] }, niMax, cat).length);
   const domaine = designe(domaines, 'domaine', lancer);
   if (domaines.length && !domaine) return undefined;
@@ -700,22 +720,36 @@ function contenuDeGrimoire(lancer: LancerDuGrimoire, cat: Catalogue): ContenuDeG
   return sorts && { sorts };
 }
 
-/** Les Sorts que dit la fiche de `objet` : ceux de tout exemplaire, ou ceux du Domaine qu'elle nomme, aux jets de `lancer`
- *  (`contenuDuGrimoire`) ; `null` si elle n'en dit rien, `undefined` tant qu'un jet manque. Lustria 27 l.41 ; VDM 76 l.21, l.54 */
-function sortsDeLaFiche({ trappingId }: Pick<ItemInstance, 'trappingId'>, lancer: LancerDuGrimoire, cat: Catalogue): string[] | null | undefined {
+/** Ceux des Sorts `ids` au NI le plus haut, `nombre` au moins, ex æquo compris. VDM 76 l.76 */
+function lesPlusPuissants(ids: readonly string[], nombre: number, cat: Catalogue): string[] {
+  const ni = (id: string): number => entreeDe('spells', id, cat)?.cn ?? 0;
+  const seuil = ids.map(ni).sort((a, b) => b - a)[nombre - 1] ?? 0;
+  return ids.filter((id) => ni(id) >= seuil);
+}
+
+/** Ce que dit la fiche de `objet` : les Sorts de tout exemplaire, ou ceux du fonds qu'elle nomme et leurs pièges, aux jets de `lancer`
+ *  (`contenuDuGrimoire`) ; `null` si elle n'en dit rien, `undefined` tant qu'un jet manque. Lustria 27 l.41 ; VDM 76 l.21, l.54, l.76 */
+function contenuDeLaFiche({ trappingId }: Pick<ItemInstance, 'trappingId'>, lancer: LancerDuGrimoire, cat: Catalogue): ContenuDeGrimoire | null | undefined {
   const fiche = entreeDe('trappings', trappingId, cat);
-  if (fiche?.sortsEcrits) return fiche.sortsEcrits;
-  return fiche?.contenuDuGrimoire ? sortsTires(sortsDeGrimoire(fiche.contenuDuGrimoire.domain.id, cat), lancer, fiche.contenuDuGrimoire.nombre) : null;
+  if (fiche?.sortsEcrits) return { sorts: fiche.sortsEcrits };
+  const contenu = fiche?.contenuDuGrimoire;
+  if (!contenu) return null;
+  const fonds = sortsDuFonds(contenu.fonds, Infinity, cat);
+  const sorts = sortsTires(contenu.lesPlusPuissants ? lesPlusPuissants(fonds, contenu.nombre, cat) : fonds, lancer, contenu.nombre);
+  if (!sorts || !contenu.piegesAuPlus) return sorts && { sorts };
+  const nombre = lancer('pieges', { n: 1, sides: contenu.piegesAuPlus });
+  const pieges = nombre === undefined ? undefined : sortsTires(sorts, lancer, nombre, 'piege');
+  return pieges && { sorts, pieges };
 }
 
 /** L'objet `objet`, écrit par les jets de `lancer` (`contenuDeGrimoire`) si c'est un grimoire vierge et qu'ils sont tous tombés, avec
- *  les Particularités de son tirage, ou des Sorts de sa fiche (`sortsDeLaFiche`).
- *  VDM 76 l.21-29, l.81-95 */
-export function ecrireLeGrimoire<T extends Pick<ItemInstance, 'capabilities' | 'sortsEcrits' | 'trappingId'> & Partial<Pick<ItemInstance, 'qualities' | 'identified'>>>(objet: T, lancer: LancerDuGrimoire, cat: Catalogue): T {
+ *  les Particularités de son tirage, ou de ce que dit sa fiche (`contenuDeLaFiche`).
+ *  VDM 76 l.21-29, l.76, l.81-95 */
+export function ecrireLeGrimoire<T extends Pick<ItemInstance, 'capabilities' | 'sortsEcrits' | 'trappingId'> & Partial<Pick<ItemInstance, 'qualities' | 'identified' | 'sortsPieges'>>>(objet: T, lancer: LancerDuGrimoire, cat: Catalogue): T {
   if (!itemCapability(objet, 'isGrimoire') || objet.sortsEcrits) return objet;
-  const siens = sortsDeLaFiche(objet, lancer, cat);
-  const contenu = siens === null ? contenuDeGrimoire(lancer, cat) : siens && { sorts: siens };
-  return contenu && (contenu.sorts.length || contenu.qualities) ? avecSesParticularites({ ...objet, sortsEcrits: contenu.sorts }, contenu.qualities ?? [], cat) : objet;
+  const siens = contenuDeLaFiche(objet, lancer, cat);
+  const contenu = siens === null ? contenuDeGrimoire(lancer, cat) : siens;
+  return contenu && (contenu.sorts.length || contenu.qualities) ? avecSesParticularites({ ...objet, sortsEcrits: contenu.sorts, ...(contenu.pieges ? { sortsPieges: contenu.pieges } : {}) }, contenu.qualities ?? [], cat) : objet;
 }
 
 /** Les jets d'un grimoire que fixe son `identite` : le même livre s'écrit toujours pareil. */
@@ -730,7 +764,7 @@ export function ecrireLesGrimoires(c: Combatant, cat: Catalogue = catalogueDuPro
   const domaine = casterTalents(c, cat).find((t) => t.kind === 'arcane' && t.spec)?.spec;
   for (const it of vierges) {
     const fixe = jetsDeLIdentite(`${c.id}:${it.uid}`);
-    const siens = sortsDeLaFiche(it, fixe, cat) ?? (domaine ? sortsTires(sortsDeGrimoire(domaine, cat), fixe) : c.camp === 'groupe' ? [] : null);
+    const siens = contenuDeLaFiche(it, fixe, cat) === null ? (domaine ? sortsTires(sortsDeGrimoire(domaine, cat), fixe) : c.camp === 'groupe' ? [] : null) : null;
     if (siens === null) Object.assign(it, ecrireLeGrimoire(it, fixe, cat));
     else if (siens?.length) it.sortsEcrits = siens;
   }

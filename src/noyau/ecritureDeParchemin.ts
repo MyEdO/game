@@ -2,10 +2,11 @@
  * L'ÉCRITURE d'un Sort sur un support vierge en cours de partie (`TrappingData.ecriture`) : son Test étendu, dont la réussite
  * emploie le support et donne l'écrit à achever (`ItemInstance.ebauche`), où le lancement du Sort l'inscrit (`applyCast`).
  * VDM 74 l.19-27. Et la COPIE d'un Sort dans un grimoire (`copieDeSort`), le temps passant. VDM 76 l.21, l.30-31.
- * Et le Test étendu qui ouvre un Sort d'un grimoire fermé (`fermetureDuLivre`). VDM 76 l.92, l.94
+ * Et le Test étendu qui ouvre un grimoire fermé, Sort par Sort ou tout entier (`fermetureDuLivre`). VDM 76 l.86-87, l.92, l.94
  */
 import { copieEnSorcier, ecritureSur, minutesDeLaCopie, refusDEcrire, refusDeCopier, sortsACopier } from '../engine/lecture';
-import { fermetureDuLivre, sortsLisibles } from '../engine/grimoire';
+import { fermetureDuLivre, litSortParSort, livreSansSerrure, sortsLisibles } from '../engine/grimoire';
+import { testDeRegle } from '../engine/reglesChiffrees';
 import { peutTenter, refusNePeutTenter } from '../engine/skills';
 import { copieDeSort } from '../engine/politiqueDIncantation';
 import { catalogueDu } from '../engine/catalogueDu';
@@ -13,7 +14,7 @@ import { itemLabel } from '../engine/items/don';
 import { campOf } from '../engine/relations';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { dataLabel } from '../data/schemas/dataLabel';
-import { entreeDe, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { t } from '../i18n';
 import { contexteDeNaissanceDObjet } from '../engine/items/naissance';
 import { itemFromTrappingRef, objetTenu } from '../engine/items/gabarit';
@@ -70,41 +71,55 @@ export function offreDeLaCopie(s: Jeu & Partial<CatalogueDeLaPartie>, hero: Comb
   };
 }
 
-/** Pourquoi `hero` n'ouvre pas maintenant un Sort de son grimoire `livre`, fermé par `fermeture` ; ou `null`. VDM 76 l.92, l.94 */
-function refusDeDechiffrer(s: Jeu & Partial<CatalogueDeLaPartie>, hero: Combatant, livre: ItemInstance, { test: { skill } }: NonNullable<ReturnType<typeof fermetureDuLivre>>): RaisonDuRefus | null {
+/** Le Test étendu qui ouvre `livre`, et s'il n'en ouvre qu'un Sort (`sortParSort`) ; `undefined` d'un livre ouvert. VDM 76 l.86-87, l.92, l.94 ; LDB 09 l.166-176 */
+function ouvertureDuLivre(livre: ItemInstance, cat: Catalogue) {
+  const fermeture = fermetureDuLivre(livre, cat);
+  if (!fermeture) return undefined;
+  if (!('serrure' in fermeture)) return { test: fermeture.test, drCible: fermeture.drParSort, minutesParRound: fermeture.minutesParTest, sortParSort: true };
+  const { skill, difficulty, drCible } = testDeRegle('serrures', fermeture.serrure, cat);
+  return { test: { skill: garanti(skill, fermeture.serrure, 'Compétence de la serrure'), difficulty }, drCible: garanti(drCible, fermeture.serrure, 'DR de la serrure'), minutesParRound: undefined, sortParSort: false };
+}
+
+/** Pourquoi `hero` n'ouvre pas maintenant son grimoire `livre` au Test de Compétence `skill` ; ou `null`. VDM 76 l.86-87, l.92, l.94 */
+function refusDeDechiffrer(s: Jeu & Partial<CatalogueDeLaPartie>, hero: Combatant, livre: ItemInstance, { test: { skill } }: NonNullable<ReturnType<typeof ouvertureDuLivre>>): RaisonDuRefus | null {
   const cat = catalogueDu(s);
   const objet = objetATravailler(s, livre.uid);
   return 'refus' in objet ? objet.refus : refusHorsDEtatDAgir(hero, cat) ?? (peutTenter(hero, { skill }, cat) ? null : refusNePeutTenter(hero, { skill }));
 }
 
-/** Les Sorts encore fermés du grimoire `livre` de `hero`, chacun au Test étendu qui l'ouvre ; `null` sans aucun. PUR. VDM 76 l.92, l.94 */
-export function offreDuDechiffrement(s: Jeu & Partial<CatalogueDeLaPartie>, hero: Combatant, livre: ItemInstance): GesteAChoix<Sort> | null {
+/** Ce qui reste fermé du grimoire `livre` de `hero`, au Test étendu qui l'ouvre : chacun de ses Sorts, ou le livre entier (`cible` nulle) sous
+ *  serrure, qu'il soit écrit ou non ; `null` sans rien de fermé. PUR. VDM 76 l.86-87, l.92, l.94 */
+export function offreDuDechiffrement(s: Jeu & Partial<CatalogueDeLaPartie>, hero: Combatant, livre: ItemInstance): GesteAChoix<Sort | null> | null {
   const cat = catalogueDu(s);
-  const fermeture = livre.destroyed ? undefined : fermetureDuLivre(livre, cat);
+  const ouverture = livre.destroyed ? undefined : ouvertureDuLivre(livre, cat);
+  if (!ouverture) return null;
+  const { drCible: dr, minutesParRound, test, sortParSort } = ouverture;
   const lisibles = sortsLisibles(livre, cat);
-  const sorts = fermeture ? (livre.sortsEcrits ?? []).flatMap((id) => (lisibles.includes(id) ? [] : entreeDe('spells', id, cat) ?? [])) : [];
-  if (!fermeture || !sorts.length) return null;
+  const competence = refLabel('skills', test.skill, undefined, cat);
+  const fermes = sortParSort ? (livre.sortsEcrits ?? []).flatMap((id) => (lisibles.includes(id) ? [] : entreeDe('spells', id, cat) ?? [])) : [null];
+  if (!fermes.length) return null;
   return {
-    refus: refusDeDechiffrer(s, hero, livre, fermeture),
-    choix: sorts.map((sort) => ({
+    refus: refusDeDechiffrer(s, hero, livre, ouverture),
+    choix: fermes.map((sort) => ({
       cible: sort,
-      libelle: t('dechiffrement.sort', { sort: dataLabel(sort.label), dr: fermeture.drParSort, n: fermeture.minutesParTest / 60, competence: refLabel('skills', fermeture.test.skill, undefined, cat) }),
-      geste: { verbe: 'ecrireLeSort' as const, args: [livre.uid, sort.id] },
+      libelle: sort ? t('dechiffrement.sort', { sort: dataLabel(sort.label), dr, n: (minutesParRound ?? 0) / 60, competence }) : t('dechiffrement.serrure', { dr, competence }),
+      geste: { verbe: 'ecrireLeSort' as const, args: [livre.uid, sort && sort.id] },
     })),
   };
 }
 
-/** Ouvre le Test étendu par lequel `hero` rend lisible le Sort `sort` de son grimoire `livre`. VDM 76 l.92, l.94 */
-function dechiffrerLeSort(get: Get, set: Set, hero: Combatant, livre: ItemInstance, sort: Sort): void {
+/** Ouvre le Test étendu par lequel `hero` rend lisible le Sort `sort` de son grimoire `livre`, ou, nul, en ouvre la serrure.
+ *  VDM 76 l.86-87, l.92, l.94 */
+function dechiffrerLeSort(get: Get, set: Set, hero: Combatant, livre: ItemInstance, sort: Sort | null): void {
   const s = get();
   const cat = s.catalogue;
-  const fermeture = garanti(fermetureDuLivre(livre, cat), livre.uid, 'Test du grimoire fermé');
-  if (refuseSi(get, set, (etat) => refusDeDechiffrer(etat, hero, livre, fermeture))) return;
+  const ouverture = garanti(ouvertureDuLivre(livre, cat), livre.uid, 'Test du grimoire fermé');
+  if (refuseSi(get, set, (etat) => refusDeDechiffrer(etat, hero, livre, ouverture))) return;
   const stake = livre.trappingId ? derivedStake({ kind: 'objet', id: livre.trappingId }, cat) : undefined;
   s.ouvrirLeTestEtendu({
-    jet: jetDuPorteurSeul(hero, fermeture.test, cat), label: t('dechiffrement.titre', { sort: dataLabel(sort.label), objet: itemLabel(livre, cat) }),
-    drCible: fermeture.drParSort, minutesParRound: fermeture.minutesParTest,
-    outcome: { kind: 'dechiffrementDeSort', meta: { heroId: hero.id, uid: livre.uid, spellId: sort.id } },
+    jet: jetDuPorteurSeul(hero, ouverture.test, cat), label: sort ? t('dechiffrement.titre', { sort: dataLabel(sort.label), objet: itemLabel(livre, cat) }) : t('dechiffrement.ouvrir', { objet: itemLabel(livre, cat) }),
+    drCible: ouverture.drCible, minutesParRound: ouverture.minutesParRound,
+    outcome: { kind: 'dechiffrementDeSort', meta: { heroId: hero.id, uid: livre.uid, ...(sort ? { spellId: sort.id } : {}) } },
     ...(stake ? { stake } : {}),
   });
 }
@@ -116,7 +131,7 @@ function finirLaCopie(get: Get, set: Set, { heroId, uid, sort }: { heroId: strin
   const livre = hero.items?.find((i) => i.uid === uid && !i.destroyed);
   if (copie && !livre) get().ecrireAuJournal(entreeDeConsequencePerdue({ entite: { kind: 'sort', id: sort.id } }, 'cible'));
   else if (copie && livre) {
-    set(ecrireLesPorteurs(get(), { [heroId]: (items) => items.map((i) => (i.uid === uid ? { ...i, sortsEcrits: [...(i.sortsEcrits ?? []), sort.id], ...(fermetureDuLivre(i, cat) ? { sortsDechiffres: [...(i.sortsDechiffres ?? []), sort.id] } : {}) } : i)) }, cat));
+    set(ecrireLesPorteurs(get(), { [heroId]: (items) => items.map((i) => (i.uid === uid ? { ...i, sortsEcrits: [...(i.sortsEcrits ?? []), sort.id], ...(litSortParSort(i, cat) ? { sortsDechiffres: [...(i.sortsDechiffres ?? []), sort.id] } : {}) } : i)) }, cat));
     get().ecrireAuJournal(entreeDeFait(hero, { genre: 'designation', cible: heroId, camp: campOf(hero), valeur: 0, designe: { quoi: 'copie', objet: objetTenu(livre), sort: { id: sort.id } } }));
   }
   cloturer(get, set, undefined, [{ verbe: 'avancerHorloge', minutes }]);
@@ -143,15 +158,17 @@ function copierLeSort(get: Get, set: Set, hero: Combatant, livre: ItemInstance, 
 }
 
 /** Ouvre le Test étendu par lequel le porteur du support vierge `uid` y écrit le Sort `spellId`, ou le copie dans ce grimoire
- *  (`copierLeSort`), ou l'y rend lisible s'il y est encore fermé (`dechiffrerLeSort`). VDM 74 l.23-26 ; VDM 76 l.30-31, l.92, l.94 */
-function ecrireLeSort(get: Get, set: Set, uid: string, spellId: string, enHate: boolean): void {
+ *  (`copierLeSort`), ou l'y rend lisible s'il y est encore fermé (`dechiffrerLeSort`) ; nul, il ouvre la serrure du livre.
+ *  VDM 74 l.23-26 ; VDM 76 l.30-31, l.86-87, l.92, l.94 */
+function ecrireLeSort(get: Get, set: Set, uid: string, spellId: string | null, enHate: boolean): void {
   if (refuseSi(get, set, refusDInventaire) || refuseSi(get, set, (s) => refusDuHerosPorteur(s, uid))) return;
   const { catalogue: cat, ouvrirLeTestEtendu } = get();
   const hero = garanti(membreParId(get(), garanti(porteurDeLObjet(get(), uid), uid, 'porteur du support')), uid, 'héros du support');
   const support = garanti(hero.items?.find((i) => i.uid === uid), uid, 'support');
   const vierge = ecritureSur(support, cat);
-  const ferme = offreDuDechiffrement(get(), hero, support)?.choix.find(({ cible }) => cible.id === spellId)?.cible;
-  if (ferme) return dechiffrerLeSort(get, set, hero, support, ferme);
+  const ferme = offreDuDechiffrement(get(), hero, support)?.choix.find(({ cible }) => (cible && cible.id) === spellId);
+  if (ferme) return dechiffrerLeSort(get, set, hero, support, ferme.cible);
+  if (spellId === null) return;
   if (!vierge) return copierLeSort(get, set, hero, support, spellId, enHate);
   if (refuseSi(get, set, () => refusDEcrire(hero, vierge.ecriture, spellId, cat))) return;
   const { ecrit, ecriture: { test, drCible, minutesParTest } } = vierge;
@@ -193,13 +210,14 @@ export const TABLES = {
       const sort = garanti(entreeDe('spells', spellId, cat), spellId, 'Sort copié');
       finirLaCopie(get, set, { heroId, uid, sort }, minutesDeLaCopie(garanti(copieDeSort(cat), spellId, 'règle de la copie'), sort, atteint && enHate ? dr : 0), atteint);
     },
-    /** Atteint, le Sort s'ouvre pour de bon ; perdu quand le livre a quitté le héros. VDM 76 l.92, l.94 */
+    /** Atteint, le Sort, ou sans lui tout le livre, s'ouvre pour de bon ; perdu quand le livre a quitté le héros. VDM 76 l.86-87, l.92, l.94 */
     dechiffrementDeSort: (get, set, { outcome }, atteint) => {
       const cat = get().catalogue;
-      const [heroId, uid, spellId] = (['heroId', 'uid', 'spellId'] as const).map((k) => String(outcome?.meta?.[k]));
+      const [heroId, uid] = (['heroId', 'uid'] as const).map((k) => String(outcome?.meta?.[k]));
+      const spellId = outcome?.meta?.spellId;
       if (!atteint) return;
-      if (!membreParId(get(), heroId)?.items?.some((i) => i.uid === uid && !i.destroyed)) return { applique: [entreeDeConsequencePerdue({ entite: { kind: 'sort', id: spellId } }, 'cible')] };
-      set(ecrireLesPorteurs(get(), { [heroId]: (items) => items.map((i) => (i.uid === uid ? { ...i, sortsDechiffres: [...(i.sortsDechiffres ?? []), spellId] } : i)) }, cat));
+      if (!membreParId(get(), heroId)?.items?.some((i) => i.uid === uid && !i.destroyed)) return { applique: [entreeDeConsequencePerdue({ entite: spellId === undefined ? { kind: 'regle', id: 'serrures' } : { kind: 'sort', id: String(spellId) } }, 'cible')] };
+      set(ecrireLesPorteurs(get(), { [heroId]: (items) => items.map((i) => (i.uid !== uid ? i : spellId === undefined ? livreSansSerrure(i, cat) : { ...i, sortsDechiffres: [...(i.sortsDechiffres ?? []), String(spellId)] })) }, cat));
     },
   } satisfies PartDeTable<'issuesDeTestEtendu', typeof ISSUES_DE_TEST_ETENDU>,
 } satisfies FragmentDeTables;
