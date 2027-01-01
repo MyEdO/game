@@ -17,6 +17,7 @@ import { francTireur } from './gages';
 import type { RaisonDuRefus } from './journal';
 import type { Combatant } from './types';
 import type { ConditionCtx } from './flowCore';
+import { parId } from '../lib/memoParIdentite';
 import { catalogueDu } from './catalogueDu';
 import { attitudeSousAccord, type AccordConclu, type PartieDAccord } from './accords';
 import { attitudeDuScore, gravite } from './entente';
@@ -202,7 +203,7 @@ export interface MeceneDuLieu { readonly faveur: string }
 
 /** Le nœud que désigne `ref` sur la carte `carte` (le lieu, ou l'un de ses établissements) ; `undefined` : il n'y est pas. */
 export function noeudDe(carte: CarteTenue | null, ref: RefDeLieu): NoeudTenu | undefined {
-  return ref.etablissement === undefined ? carte?.places.find((p) => p.id === ref.lieu) : etablissementDe(carte, ref);
+  return ref.etablissement === undefined ? carte ? parId(carte.places, ref.lieu) : undefined : etablissementDe(carte, ref);
 }
 
 /** Les nœuds du lieu `lieu` : le lieu, puis chacun de ses établissements. MyEdO/game#7129 */
@@ -214,7 +215,8 @@ export function noeudsDuLieu(lieu: { readonly id: IdDeLieu; readonly services?: 
 export function etablissementDe<E extends { readonly id: IdDEtablissement }>(
   carte: { readonly places: readonly { readonly id: IdDeLieu; readonly services?: readonly E[] }[] } | null, ref: RefDeLieu,
 ): E | undefined {
-  return ref.etablissement === undefined ? undefined : carte?.places.find((p) => p.id === ref.lieu)?.services?.find((sv) => sv.id === ref.etablissement);
+  const services = ref.etablissement === undefined || !carte ? undefined : parId(carte.places, ref.lieu)?.services;
+  return services && parId(services, ref.etablissement!);
 }
 
 /** Les factions présentes au nœud `ref`, le nœud seul : celles qu'il déclare (`presences`), puis celles des compagnies

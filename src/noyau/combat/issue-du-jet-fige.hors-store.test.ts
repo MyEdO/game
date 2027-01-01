@@ -22,7 +22,7 @@ import { etapeTenue, prendreLaVoie } from '../rompreLeContact.testkit';
 const ELAN = 'elan-de-fixture';
 const CAT = catalogueAvec({
   'talents.json': [{
-    id: ELAN, type: 'talents', label: 'Élan de fixture', max: 1, test: null, desc: '', specs: [], source: { book: 'livre-de-base', page: 1 },
+    id: ELAN, type: 'talents', label: 'Élan de fixture', max: 1, desc: '', specs: [], source: { book: 'livre-de-base', page: 1 },
     effects: [{ trigger: 'onOwnTestPassed', on: 'soi', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'hemorragique' }, value: 1 }] } } }],
   }],
 }, { coeur: '4e', regles: { ...SANS_DEROUTE, 'combat-longueur-arme': true } });

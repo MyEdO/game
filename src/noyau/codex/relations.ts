@@ -25,7 +25,7 @@ import { rangee as rangeeDeCorruption } from '../../data/schemas/defs/sante/muta
 import { baseDe, lireCleDEspace, suivreLeChemin } from '../../data/schemas/grammaire/cle-d-espace';
 import { ouverts, pasDeDonnee } from '../../data/schemas/grammaire/descente';
 import { espaceDe, reperesDuParse, TYPES, type TypeEntite } from '../../data/schemas/grammaire/ref';
-import { bibliothequeDe, collectionDuCatalogue, entreeDe, type Catalogue, type CleDeListe, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
+import { documentsDe, collectionDuCatalogue, entreeDe, type Catalogue, type CleDeListe, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
 import { libelleDAuteur } from '../../data/schemas/catalogue/libelles';
 import { projectionsDuNiveau } from '../../data/schemas/catalogue/porteurs';
 import { resoutEnEntree, sourceAuCatalogue, SOURCES_DE_SPECS } from '../../data/schemas/grammaire/sourcesDeSpecs';
@@ -74,7 +74,7 @@ export type ContexteDuCodex = [] | PaireDuCodex;
 export function paireDuCodex(contexte: ContexteDuCodex): PaireDuCodex {
   if (contexte.length) return contexte;
   const cat = catalogueDuProcessus();
-  return [bibliothequeDe(cat), cat];
+  return [documentsDe(cat), cat];
 }
 
 /** Une projection par couple d'identités de bibliothèque et de catalogue. */

@@ -103,6 +103,7 @@ import { recompteurDuCoup } from './compteDuCoupSuspendu';
 import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
 import { ouvrirAuSlotLibre } from '../cascade';
 import { TABLES_DE_MEMBRE } from '../tablesDeLocalisation';
+import { refermer } from '../stateFields';
 
 
 /** L'issue du Test de Conscience `step` : réussi, `auteur` tient ce qu'il a consenti ; raté, ses gestes se ferment
@@ -133,7 +134,7 @@ export function conclureLaConscience(get: Get, set: SetFn, auteur: Combatant, { 
   const attaque = attaqueEnCours(get());
   if (incantation?.zone && incantation.casterId === auteur.id) renoncerAuLancement(get, set);
   if (attaque && !attaque.result && attaque.attackerId === auteur.id) reprendreLeClic(get, auteur.id, () => { if (etapeDAttaqueCourante(get())) get().jetAnnuler('cascade'); });
-  if (pendingSiegeAim?.gunnerId === auteur.id) set({ pendingSiegeAim: null });
+  if (pendingSiegeAim?.gunnerId === auteur.id) set(refermer('pendingSiegeAim'));
 }
 
 /** Triptyque PARTAGÉ d'application d'un Critique (mêlée/opposé/magie) : applique la table puis finalise

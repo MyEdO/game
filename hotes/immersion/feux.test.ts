@@ -1,6 +1,6 @@
 import { type PointLight, Scene, Vector3 } from 'three';
 import { describe, expect, it, vi } from 'vitest';
-import { allumerLesFeux, feuxUtiles, selonSesFlammes, type Feu } from './feux';
+import { allumerLesFeux, feuxUtiles, selonLeursFlammes, type Feu } from './feux';
 
 const feu = (x: number, abrite = true, y = 1.5, solM = 0): Feu => ({ place: new Vector3(x, y, 0), couleur: '#ffbf66', energie: 1, porteeM: 10, abrite, solM: () => solM });
 const oeil = new Vector3(0, 1.6, 0);
@@ -29,7 +29,7 @@ describe('les feux autour de l’œil', () => {
 
   it('un lustre à neuf bougies éclaire trois fois plus qu’une chandelle', () => {
     const autour = Array.from({ length: 9 }, (_, i) => ({ place: new Vector3(0.1 * i, 1.5, 0) }));
-    expect([selonSesFlammes(feu(0), autour).energie, selonSesFlammes(feu(5), autour).energie]).toEqual([3, 1]);
+    expect([feu(0), feu(5)].map(selonLeursFlammes(autour)).map((f) => f.energie)).toEqual([3, 1]);
   });
 
   it('une lampe s’éteint avant de passer à un autre feu', () => {

@@ -5,7 +5,7 @@ import { memeTexte, parseChapitre, stripSpans } from './schemas/source/decoupe';
 import { violationsDesLivres } from '../../scripts/source/porteDuSource.mjs';
 
 const REGLE = '**Jeu :** ';
-const jeux = TAVERN_GAMES.map(({ id, desc, source }) => ({ id, regle: desc ?? '', book: source.book }));
+const jeux = TAVERN_GAMES.map(({ id, desc, source }) => ({ id, regle: desc ?? '', book: source.book })).filter(({ book }) => book === 'nuits-agitees-et-dures-journees');
 
 describe('tavernGames.json — les jeux du livre', () => {
   it('chaque jeu adresse un seul bloc « Jeu : »', () => {

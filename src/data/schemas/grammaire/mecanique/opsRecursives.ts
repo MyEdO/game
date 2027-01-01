@@ -49,7 +49,9 @@ import {
   testAuChoixSchema,
   decisionDuTestSchema,
   stakeRefSchema,
+  champsDeSituation,
   champsDuDRAjoute,
+  metaDeSituation,
   metaDuDRAjoute,
   inversionPassiveSchema,
   flowTestDeSceneSchema,
@@ -754,9 +756,10 @@ export const extendedTestSchema = nommerChamps(z.strictObject({
   /** ENJEU du Test (#1117) — l'enjeu d'un document (`stakeRefSchema`), résolu par `resolveStake` et
    *  affiché par la modale du Round. Authorable par site ; à défaut, l'applier pose celui du Test étendu. */
   stake: stakeRefSchema.optional(),
+  ...champsDeSituation,
   ...champsDuDRAjoute,
   reussite: executeesDe(z.lazy((): z.ZodType<GameOpAuteur> => gameOpSchema)).optional(),
-}).refine((e) => !e.flag || !e.reussite, { path: ['reussite'], message: 'le drapeau est au groupe, `reussite` au porteur : l’un ou l’autre' }).superRefine(nommerCeQueTesteLeJet), { reussite: { label: 'à la réussite' }, ...metaDuDRAjoute, type: { label: "type"  }, ...metaDesChamps(jetSchema, { exigees: true }), ...metaDesChamps(decisionDuTestSchema, { exigees: true }), label: { label: "libellé" , texte: { regime: "designation"} }, ...metaDesChamps(cibleEtendueSchema, { exigees: true }), flag: { label: "drapeau" , texte: { regime: "technique"} }, stake: { label: "enjeu" } });
+}).refine((e) => !e.flag || !e.reussite, { path: ['reussite'], message: 'le drapeau est au groupe, `reussite` au porteur : l’un ou l’autre' }).superRefine(nommerCeQueTesteLeJet), { reussite: { label: 'à la réussite' }, ...metaDeSituation, ...metaDuDRAjoute, type: { label: "type"  }, ...metaDesChamps(jetSchema, { exigees: true }), ...metaDesChamps(decisionDuTestSchema, { exigees: true }), label: { label: "libellé" , texte: { regime: "designation"} }, ...metaDesChamps(cibleEtendueSchema, { exigees: true }), flag: { label: "drapeau" , texte: { regime: "technique"} }, stake: { label: "enjeu" } });
 
 /** Les régimes d'une op différée : sa durée y est celle de la source (`refusSansDuree`). MSRC 10 l.113 */
 const REGIMES_D_UNE_DIFFEREE = { ...REGIMES_DES_HEROS_VISES, [DUREE_DE_LA_SOURCE]: 'admis' } as const satisfies Regimes;

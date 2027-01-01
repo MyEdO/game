@@ -42,8 +42,8 @@ export const LIVRE_DE_LA_PSYCHOLOGIE = {
     trait('taille', { psychParTaille: [{ psychType: { id: 'peur' }, ecartMin: 1, indice: 'ecart' }, { psychType: { id: 'terreur' }, ecartMin: 2, indice: 'ecart' }] }),
   ],
   'talents.json': [
-    { id: 'frenesie', type: 'talents', label: 'Frénésie', max: 1, test: null, specs: [], confereTrait: { id: 'frenesie' }, source },
-    { id: 'haine', type: 'talents', label: 'Haine', max: 1, test: null, specsSource: 'ciblesPsy', confereTrait: { id: 'haine' }, source },
+    { id: 'frenesie', type: 'talents', label: 'Frénésie', max: 1, specs: [], confereTrait: { id: 'frenesie' }, source },
+    { id: 'haine', type: 'talents', label: 'Haine', max: 1, specsSource: 'ciblesPsy', confereTrait: { id: 'haine' }, source },
   ],
   'groups.json': ['elfe', 'skaven', 'nain', 'soldat', 'humain', 'peau-verte'].map(groupe),
   'etats.json': [

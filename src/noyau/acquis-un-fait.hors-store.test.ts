@@ -24,7 +24,7 @@ const SORT = 'sort-du-banc';
 const PROTHESE = 'prothese-du-banc';
 
 const CATALOGUE = catalogueDeTest({
-  'talents.json': [{ id: TALENT_ARCANE, type: 'talents', label: 'Arcanes du banc', source, max: null, test: null, specs: [], combat: { castingKind: 'arcane', apprentissage: { offerts: 0, cout: 100, pas: 100, tranche: { bonusOf: 'intelligence' } } } }],
+  'talents.json': [{ id: TALENT_ARCANE, type: 'talents', label: 'Arcanes du banc', source, max: null, specs: [], combat: { castingKind: 'arcane', apprentissage: { offerts: 0, cout: 100, pas: 100, tranche: { bonusOf: 'intelligence' } } } }],
   'spells.json': [{ id: SORT, type: 'spells', label: 'Sort du banc', famille: 'arcane', ecole: 'Magie des Arcanes', subType: null, cn: 5, range: null, target: null, duration: null, desc: 'Sort de test.', source }],
   'trappings.json': [MAINS_NUES_DE_TEST, {
     id: PROTHESE, type: 'trappings', label: 'Prothèse du banc', accord: 'feminin', categorie: 'trapping', subType: null,
@@ -82,7 +82,7 @@ describe('l’Apprentissage particulier sans Test (CRB 048 l.224-226)', () => {
   const TALENT = 'talent-du-tuteur';
   const APPRENDRE = 'apprendre-du-banc';
   const livre = {
-    'talents.json': [{ id: TALENT, type: 'talents', label: 'Talent du tuteur', max: 3, test: null, specs: [], source }],
+    'talents.json': [{ id: TALENT, type: 'talents', label: 'Talent du tuteur', max: 3, specs: [], source }],
     'activities.json': [{ id: APPRENDRE, type: 'activities', label: 'Apprendre du banc', icon: 'navigation/compendium', contexts: ['interlude'], source: { book: 'core-rulebook-5e', page: 1 }, temps: { activites: 1 }, flow: { kind: 'effet', effet: { type: 'apprendreLeTalent' } } }],
     'calendarPhases.json': [{ id: 'aube', type: 'calendarPhases', seuil: 300, label: 'Aube', icon: 'temps/aube' }],
     'reglesOptionnelles.json': [...REGLES_DES_FLUX,

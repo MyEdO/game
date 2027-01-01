@@ -11,7 +11,7 @@ import { memeSource } from './suspension';
 import type { IssueDeTest } from './issueDeTest';
 import { viseLeTest } from './talentsPossedes';
 import { getTestPolicy } from './testPolicy';
-import { extendedTestStep } from './tests';
+import { extendedTestStep } from './testEtendu';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { PassiveMod } from './ops/passifs';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';

@@ -15,16 +15,19 @@
 </head>
 <body>
 <main id="immersion" data-visite="scenario={{scenario}}"></main>
-<section id="ouverture" role="status"><h1>{{titre}}</h1><p>La ville s'ouvre. Compte une à deux minutes la première fois.</p><p id="recus"></p></section>
+<section id="ouverture" role="status"><h1>{{titre}}</h1><p>La ville s'ouvre.</p><p id="recus"></p></section>
 <script type="module" src="sac.js"></script>
 <script type="module">
-const ouverture = document.getElementById('ouverture'), recus = document.getElementById('recus');
-document.addEventListener('sac', ({ detail }) => { recus.textContent = `${Math.round(detail / 1e6)} Mo reçus`; });
-new MutationObserver((_, garde) => {
-  if (document.body.dataset.pret !== 'oui' && !document.querySelector('.erreur-de-planche')) return;
-  ouverture.remove();
-  garde.disconnect();
-}).observe(document.body, { attributes: true, subtree: true, childList: true });
+const ouverture = document.getElementById('ouverture'), recus = document.getElementById('recus'), { dataset } = document.body;
+document.addEventListener('sac', ({ detail }) => { if (!dataset.part) recus.textContent = `${Math.round(detail / 1e6)} Mo reçus`; });
+const suivi = new MutationObserver((_, garde) => {
+  if (dataset.pret === 'oui' || document.querySelector('.erreur-de-planche')) {
+    ouverture.remove();
+    garde.disconnect();
+  } else if (dataset.part) recus.textContent = `${Math.round(100 * dataset.part)} %`;
+});
+suivi.observe(document.body, { attributes: true });
+suivi.observe(document.getElementById('immersion'), { childList: true });
 </script>
 <script type="module" src="jeu.js"></script>
 </body>

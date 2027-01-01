@@ -116,7 +116,121 @@
       "book": "livre-de-base",
       "page": 184,
       "note": "Tableau de Corruption physique, LDB 19 l.112"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 189,
+          "note": "CRB 043 l.86-109"
+        },
+        "entries": [
+          {
+            "id": "pattes-d-animaux",
+            "min": 1,
+            "max": 5
+          },
+          {
+            "id": "corpulent",
+            "min": 6,
+            "max": 10
+          },
+          {
+            "id": "doigts-distendus",
+            "min": 11,
+            "max": 15
+          },
+          {
+            "id": "emacie",
+            "min": 16,
+            "max": 20
+          },
+          {
+            "id": "oeil-enorme",
+            "min": 21,
+            "max": 25
+          },
+          {
+            "id": "articulation-supplementaire-aux-jambes",
+            "min": 26,
+            "max": 30
+          },
+          {
+            "id": "bouche-supplementaire",
+            "min": 31,
+            "max": 35
+          },
+          {
+            "id": "tentacule-epais",
+            "min": 36,
+            "max": 40
+          },
+          {
+            "id": "peau-brillante",
+            "min": 41,
+            "max": 45
+          },
+          {
+            "id": "beaute-surnaturelle",
+            "min": 46,
+            "max": 50
+          },
+          {
+            "id": "visage-inverse",
+            "min": 51,
+            "max": 55
+          },
+          {
+            "id": "peau-d-acier",
+            "min": 56,
+            "max": 60
+          },
+          {
+            "id": "langue-pendante",
+            "min": 61,
+            "max": 65
+          },
+          {
+            "id": "plumes-eparses",
+            "min": 66,
+            "max": 70
+          },
+          {
+            "id": "court-sur-pattes",
+            "min": 71,
+            "max": 75
+          },
+          {
+            "id": "protuberances-epineuses",
+            "min": 76,
+            "max": 80
+          },
+          {
+            "id": "ecailles-epineuses",
+            "min": 81,
+            "max": 85
+          },
+          {
+            "id": "cornes-asymetriques",
+            "min": 86,
+            "max": 90
+          },
+          {
+            "id": "pieds-palmes-5e",
+            "min": 91,
+            "max": 95
+          },
+          {
+            "id": "groin-poilu",
+            "min": 96,
+            "max": 100
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "mentale",
@@ -232,7 +346,121 @@
       "book": "livre-de-base",
       "page": 185,
       "note": "Tableau de Corruption mentale, LDB 19 l.142"
-    }
+    },
+    "variants": [
+      {
+        "when": {
+          "coeur": "5e"
+        },
+        "source": {
+          "book": "core-rulebook-5e",
+          "page": 189,
+          "note": "CRB 043 l.115-136"
+        },
+        "entries": [
+          {
+            "id": "atroces-desirs",
+            "min": 1,
+            "max": 5
+          },
+          {
+            "id": "bete-interieure",
+            "min": 6,
+            "max": 10
+          },
+          {
+            "id": "reves-chaotiques",
+            "min": 11,
+            "max": 15
+          },
+          {
+            "id": "formication",
+            "min": 16,
+            "max": 20
+          },
+          {
+            "id": "imprevisible-fantaisiste",
+            "min": 21,
+            "max": 25
+          },
+          {
+            "id": "terrible-inquietude",
+            "min": 26,
+            "max": 30
+          },
+          {
+            "id": "pulsions-de-haine",
+            "min": 31,
+            "max": 35
+          },
+          {
+            "id": "coeur-desseche",
+            "min": 36,
+            "max": 40
+          },
+          {
+            "id": "pensees-envieuses",
+            "min": 41,
+            "max": 45
+          },
+          {
+            "id": "esprit-solitaire",
+            "min": 46,
+            "max": 50
+          },
+          {
+            "id": "blocage-mental",
+            "min": 51,
+            "max": 55
+          },
+          {
+            "id": "urgence-profanatoire",
+            "min": 56,
+            "max": 60
+          },
+          {
+            "id": "morale-douteuse",
+            "min": 61,
+            "max": 65
+          },
+          {
+            "id": "esprit-suspicieux",
+            "min": 66,
+            "max": 70
+          },
+          {
+            "id": "accro-a-l-adrenaline",
+            "min": 71,
+            "max": 75
+          },
+          {
+            "id": "visions-torturees",
+            "min": 76,
+            "max": 80
+          },
+          {
+            "id": "totalement-desequilibre",
+            "min": 81,
+            "max": 85
+          },
+          {
+            "id": "infinie-malveillance",
+            "min": 86,
+            "max": 90
+          },
+          {
+            "id": "colere-impie",
+            "min": 91,
+            "max": 95
+          },
+          {
+            "id": "affreusement-nerveux",
+            "min": 96,
+            "max": 100
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "edoc-mental-toute",

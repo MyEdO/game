@@ -153,7 +153,7 @@ describe('opSansObjet rend la raison typée, op par op', () => {
 
 describe('une garde d’`applyOps` que seule l’application révèle dit l’op sans objet, une fois, et laisse la fiche intacte', () => {
   const TALENT = 'talent-au-maxi-du-livre-de-test';
-  const cat = catalogueDeTest({ 'talents.json': [{ id: TALENT, type: 'talents', label: 'Talent au Maxi', source: { book: 'livre-de-base', page: 1 }, max: 1, test: null }] });
+  const cat = catalogueDeTest({ 'talents.json': [{ id: TALENT, type: 'talents', label: 'Talent au Maxi', source: { book: 'livre-de-base', page: 1 }, max: 1 }] });
   /** Un porteur dont la main principale tient un gantelet fixé à sa main (`disarmImmune`). ADE II 12 l.93 */
   const gantele = (): Combatant => {
     const gantelet = { uid: 'gantelet', label: 'Gantelet fixé', kind: 'melee', equipped: true, qualities: [], enc: 1, capabilities: { disarmImmune: true } } as unknown as ItemInstance;

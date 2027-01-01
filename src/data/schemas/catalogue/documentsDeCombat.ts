@@ -5,7 +5,7 @@ import { file as fichierDEmpoignade } from '../defs/combat/grapple';
 import { file as fichierDesCritiquesDeStructure } from '../defs/combat/structure-criticals';
 import type { Catalogue } from './catalogue';
 
-/** LDB 14 l.157-167 */
+/** LDB 14 l.157-167 ; CRB 036 l.223-229 */
 export function reglesDEmpoignade(cat: Catalogue) {
   return garanti(cat[fichierDEmpoignade], 'empoignade', 'procédure d’Empoignade');
 }

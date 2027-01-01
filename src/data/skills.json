@@ -131,6 +131,15 @@
           "page": 66,
           "note": "HEPG 28 l.29"
         }
+      },
+      {
+        "id": "dramaturgie",
+        "label": "Dramaturgie",
+        "source": {
+          "book": "ennemi-dans-l-ombre",
+          "page": 112,
+          "note": "EDO 71 l.70"
+        }
       }
     ],
     "descRef": {
@@ -733,7 +742,15 @@
           "book": "livre-de-base",
           "page": 114,
           "note": "LDB 08 l.3748"
-        }
+        },
+        "alsoIn": [
+          {
+            "book": "ennemi-dans-l-ombre-compagnon",
+            "page": 111,
+            "note": "EDOC 145 l.136",
+            "quote": "Divertissement (Divination)"
+          }
+        ]
       },
       {
         "id": "beuglement",
@@ -1700,6 +1717,16 @@
           "page": 62,
           "note": "ADE3 56 l.13"
         }
+      },
+      {
+        "id": "terres-du-sud",
+        "label": "Terres du Sud",
+        "source": {
+          "book": "ennemi-dans-l-ombre-compagnon",
+          "page": 60,
+          "note": "EDOC 076 l.27"
+        },
+        "pool": false
       }
     ],
     "descRef": {
@@ -1907,7 +1934,15 @@
           "book": "livre-de-base",
           "page": 305,
           "note": "LDB 69 l.20"
-        }
+        },
+        "alsoIn": [
+          {
+            "book": "ennemi-dans-l-ombre",
+            "page": 40,
+            "note": "EDO 28 l.18",
+            "quote": "Métier (Charpentier de marine)"
+          }
+        ]
       },
       {
         "id": "cirier",
@@ -2441,6 +2476,16 @@
           "book": "mort-sur-le-reik-compagnon",
           "page": 55,
           "note": "MSRC 37 l.171"
+        },
+        "pool": false
+      },
+      {
+        "id": "orgue",
+        "label": "Orgue",
+        "source": {
+          "book": "ennemi-dans-l-ombre-compagnon",
+          "page": 95,
+          "note": "EDOC 116 l.45"
         },
         "pool": false
       }
@@ -4053,6 +4098,16 @@
           "page": 147,
           "note": "LDB 11 l.204"
         }
+      },
+      {
+        "id": "philosophie",
+        "label": "Philosophie",
+        "source": {
+          "book": "ennemi-dans-l-ombre",
+          "page": 112,
+          "note": "EDO 71 l.70"
+        },
+        "pool": false
       }
     ],
     "descRef": {
@@ -4276,7 +4331,15 @@
           "book": "ennemi-dans-l-ombre",
           "page": 143,
           "note": "EDO 77 l.56"
-        }
+        },
+        "alsoIn": [
+          {
+            "book": "ennemi-dans-l-ombre",
+            "page": 112,
+            "note": "EDO 71 l.70",
+            "quote": "Signes secrets (Culte)"
+          }
+        ]
       },
       {
         "id": "main-pourpre",

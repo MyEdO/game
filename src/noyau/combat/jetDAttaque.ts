@@ -2,6 +2,7 @@
  * LE JET D'ATTAQUE, celui que joue une étape d'attaque (`meta.coup`, `etapeDAttaque.ts`) : son cycle (`fluxDAttaque`), que le flux
  * `cascade` sert tant qu'elle est courante, sa re-dérivation à chaque influence, et l'Annuler d'avant le dé.
  */
+import { placeCombatant } from '../monde/spawn';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { voileDuLieu } from '../meteoDuLieu';
 import type { TrappingResolver } from '../../data/schemas/trappings.types';
@@ -36,7 +37,7 @@ import { defenseDuPilote } from '../airVoyageFlow';
 import { bus, EVT } from '../bus';
 import { annulerLEtapeCourante } from '../cascade';
 import { ev, prolonger } from '../combatLog';
-import { bestDefenseMode } from '../combatManeuvers';
+import { bestDefenseMode } from './choixDeDefense';
 import { attaqueDeLEtape, avecLAttaque } from '../etapeDAttaque';
 import type { Jeu } from '../etat';
 import { malusDeLaLigneDeCombat } from '../ligneDeJet';
@@ -198,7 +199,7 @@ export const fluxDAttaque = (): RollFlowHandlers => makeRollFlow<AttaqueEnCours>
       const battle = get().battle;
       if (pa.result || !battle || !pa.chargeUndo) return;
       const u = pa.chargeUndo;
-      for (const c of battle.combatants) { const p = u.pos[c.id]; if (p) c.pos = { ...p }; } // restaure TOUS (un grand a pu en déplacer d'autres)
+      for (const c of battle.combatants) { const p = u.pos[c.id]; if (p) placeCombatant(c, get().scene, p, get().catalogue, battle); } // restaure TOUS (un grand a pu en déplacer d'autres)
       const attacker = inBattleId(battle, pa.attackerId);
       if (attacker) { attacker.gainedAdvThisRound = u.gainedAdvBefore; attacker.chargedThisTurn = u.chargedBefore; attacker.chargeAvecAvantage = u.avecAvantageBefore; delete attacker.elanDeCharge; attacker.aiming = u.visee; }
       const rendu = attacker && u.advGained ? campSpend(get, attacker, u.advGained) : null; // rend le +1 Avantage de la charge
@@ -245,7 +246,7 @@ export function rederiveAttack(resolveTrapping: TrappingResolver, s: Jeu & Parti
     // Mode et arme de parade viennent du jet du DÉFENSEUR (figés dans son détail), les lignes de contexte de la
     // défense de la résolution (`defenseEnv`) — jamais un défaut forgé.
     // LDB 18 l.30 ; AA 45 l.37
-    const mode = dd.mode ?? bestDefenseMode(target, cat);
+    const mode = dd.mode ?? bestDefenseMode(target, cat, { parryWeapon: r.parryWeapon, vsWeapon: weapon, defenseEnv: p.defenseEnv });
     // La Compétence substituée vient du jet de défense figé. LDB 09 l.207, l.287 ; DPG 28 l.23 ; EW 19 l.116
     const sub = r.opposant !== undefined ? defenseDuPilote({ ...s, catalogue: cat }, garanti(inBattleId(s.battle, r.opposant), r.opposant, 'pilote opposé'), target)
       : dd.competenceSubstituee && substitutionJetee(target, dd.competenceSubstituee, cat);

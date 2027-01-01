@@ -13,7 +13,8 @@ import {
   table,
 } from './seance';
 import type { Jeu } from '../../../src/hote/elements';
-import { composer, consulter, laisser, marcher, ordonnerLeGroupe, prendreLePret, rouvrir, sortir } from './route';
+import { composer, laisser, marcher, ordonnerLeGroupe, prendreLePret, rouvrir, sortir } from './route';
+import { ouvrirLaPromenade } from './gestesDePromenade';
 import { rendre } from './rendu';
 import { composerLaSuite, entrerALaSuite, renoncerALaSuite } from './heritier';
 import { changerDeNiveau, choisirLaFaction, jouerAuNiveau, revenirAuxFactions, vivreLaSemaineZero } from './semaineZero';
@@ -30,7 +31,6 @@ import { garanti } from '../../../src/lib/garanti';
 import { jouerLeJeu, jouerLeReglage } from '../../../src/hote/jouerLeJeu';
 import { coeurARouvrir, factionARouvrir } from '../../../src/hote/groupe';
 import { combatOuvert } from '../combatALEcran';
-import { presenceAuPoste } from '../../../src/hote/domaines';
 import { laSemaineEnVue } from './compagnie';
 import { type SujetDeConversation, choixAborde, offresDuLieu } from '../../../src/hote/enScene';
 import { passagesDuMeneur } from '../../../src/hote/metierEnScene';
@@ -97,21 +97,7 @@ const jouerLeReglageDuMenu = (seance: Seance, reglage: Parameters<typeof jouerLe
 /** La page elle-même : la promenade, le départ, la fermeture. Rend `true` si le clic y a servi. */
 const cliquerLaPage = (seance: Seance, cible: Element): boolean => {
   if (cible.closest('[data-detail]:not([data-jeu], [aria-disabled])')) { rendre(seance); return true; }
-  if (cible.closest('[data-parcourir]') && seance.destination && seance.promenade && !seance.balade && !combatOuvert()) {
-    const lieu = seance.joueur.lieu();
-    if (!lieu) { return true; }
-    // Un marchand de la ville sert à l'écran du lieu, ouvert derrière la promenade.
-    poserLeCoup(seance, seance.joueur.ouvrirLeLieu(seance.panneau));
-    seance.section.hidden = true;
-    const controle = seance.promenade.ouvrir({ ...seance.destination, climat: seance.joueur.climat, service: (lieu, service) => consulter(seance, lieu, service), auPoste: presenceAuPoste(() => etat(seance)) }, () => {
-      seance.balade = undefined;
-      seance.section.hidden = false;
-      tenter(seance, () => {});
-      seance.section.querySelector<HTMLElement>('[data-parcourir]')?.focus();
-    });
-    seance.balade = { controle, lieu, marchand: false };
-    return true;
-  }
+  if (cible.closest('[data-parcourir]')) { ouvrirLaPromenade(seance, jouerLeGeste); return true; }
   if (cible.closest('[data-geste="continuer"]')) {
     seance.abandon = false;
     rendre(seance);
@@ -344,7 +330,7 @@ const cliquerLOrigine = (seance: Seance, cible: Element): boolean => {
     rendre(seance);
     return true;
   }
-  const pris = cible.closest<HTMLElement>('[data-pret]')?.dataset.pret;
+  const pris = cible.closest<HTMLElement>('[data-heros-pret]')?.dataset.herosPret;
   if (pris) { prendreLePret(seance, pris); return true; }
   return false;
 };

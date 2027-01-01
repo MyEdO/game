@@ -155,6 +155,18 @@ describe('buildRiverPlan — la descente exige un batelier et une embarcation', 
     }
   });
 
+  // LDB 51 l.172
+  it('sans navire, le billet d’auteur de la route embarque le groupe chez son transporteur, batelier ou non ; avec le sien, il tient sa barre', () => {
+    const route: MapRoute = { ...get().worldMap!.routes[0], billets: { 'barge-fluviale': { price: { pont: 0 }, source: { book: 'livre-de-base', page: 306 } } } };
+    expect(coqueDeDescente(get(), route, 'barge-fluviale', get().catalogue)).toBeNull();
+    set({ vessel: { uid: 'navire-1', vehicleId: 'barge-fluviale', jauges: moralDeTest() } });
+    try {
+      expect(coqueDeDescente(get(), route, 'barge-fluviale', get().catalogue)).toMatchObject({ creatureId: 'barge-fluviale' });
+    } finally {
+      set({ vessel: null });
+    }
+  });
+
   // MSRC 29 l.31, l.47
   it('coque à 0 Blessure + batelier → descente jouée ; sans batelier → repli', () => {
     const r = get().worldMap!.routes[0];
@@ -480,7 +492,7 @@ describe('devis et départ fluviaux', () => {
     expect(refusDeDepart({ ...depuisB, vessel: { ...get().vessel!, escale: undefined } }, maritime.id, 'mer')).toBeNull();
 
     const destination = { id: lieuDeTest('C'), label: 'Quai aval', pos: { x: 100, y: 0 }, scene: { id: 'quai-c' } };
-    const descente: MapRoute = { ...route, a: route.b, b: { id: destination.id }, modes: ['barge-fluviale'] };
+    const descente: MapRoute = { ...route, a: route.b, b: { id: destination.id }, aval: { id: destination.id }, modes: ['barge-fluviale'] };
     set({ worldMap: { ...carte, places: [...carte.places, destination], routes: [descente] } });
     const devis = devisDeTrajet(get(), 'groupe', descente, lieuDeTest('B'), 'barge-fluviale');
     expect(devis.coqueFluviale).toMatchObject({ creatureId: 'barge-fluviale' });
@@ -1643,8 +1655,14 @@ describe('renvoi Codex au niveau ÉTAPE (#1117)', () => {
     const ids = new Set(enjeuxDeVoyage().filter((s) => s.id.startsWith('fleuve-')).flatMap((s) => (s.rule?.type === 'regle' ? [s.rule.id] : [])));
     expect(ids.size, 'des étapes fluviales portent bien une fiche').toBeGreaterThan(0);
     for (const f of get().catalogue['regles.json'].filter((r) => ids.has(r.id))) {
-      expect(f.source.book).toBe('mort-sur-le-reik-compagnon');
+      const duCrb = f.id === 'forcer-la-rame';
+      expect(f.source.book).toBe(duCrb ? 'core-rulebook-5e' : 'mort-sur-le-reik-compagnon');
       expect(f.source.page).toBeGreaterThan(0);
+      if (f.id === 'forcer-la-rame') {
+        expect(f.source.note).toMatch(/^CRB 032 l\.\d+$/);
+        expect(f.descRef).toMatchObject({ book: 'core-rulebook-5e', ch: '032' });
+        continue;
+      }
       const chapitre = /^MSRC (\d+) l\.\d+(?:-\d+)?$/.exec(f.source.note ?? '')?.[1];
       expect(['24', '27', '28', '29', '30', '31'], 'un chapitre du voyage ou des écluses').toContain(chapitre);
       expect(f.descRef).toMatchObject({ book: f.source.book, ch: chapitre });

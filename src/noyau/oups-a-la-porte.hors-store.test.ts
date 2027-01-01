@@ -56,6 +56,7 @@ import type { OupsResolved } from '../engine/oups';
 import { EXPLOSION_DE_TEST, OUPS_DE_TEST, RATE_DE_TEST } from '../engine/oups.testkit';
 import { weaponLoaded } from '../engine/weaponLoad';
 import { bibliothequeDe, composer } from '../data/schemas/catalogue/catalogue';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { battleRng, seedBattleRng } from './battleRng';
 import { makeRNG } from '../engine/dice';
@@ -150,7 +151,7 @@ function tirRateSur(jet: number, arme: Weapon): Combatant {
 }
 const etapesDeMaladresse = (): CascadeStep[] => (banc.getState().pendingCascade?.participants ?? []).filter((s) => s.kind === 'jetDeMaladresse');
 
-const MALADRESSE: OupsResolved = { id: '10-a-votre-action-au-prochain-round', roll: 33, kind: 'actionPenalty', label: 'Vous perdez pied', mod: -10 };
+const MALADRESSE: OupsResolved = { id: '10-a-votre-action-au-prochain-round', roll: 33, kind: 'actionPenalty', label: 'Vous perdez pied', ops: [{ op: 'testMod', amount: -10, jusquALaFinDuProchainTour: true }] };
 const INCIDENT: OupsResolved = { id: 'incident-de-tir-l-arme-explose-dans-votre-main-degats-au-bras-principal-arme-detruite', roll: 44, kind: 'misfire', label: 'Incident de Tir !', explosion: { dr: 4 } };
 
 /** L'arme est-elle BRISÉE ? Elle a quitté les mains : aucun combattant ne la tient plus (`LDB 60 l.50`). */
@@ -165,8 +166,16 @@ const epeeBacleeSolide = (): Weapon =>
  * aucun dé du Tableau des Oups ! n'est tiré, aucune étape ne s'ouvre.
  */
 describe('Incident de tir : le jet de la Maladresse décide, sans Tableau des Oups !', () => {
+  /** Une arme à feu dont la Qualité n'ouvre aucun Test chez la cible. */
+  const A_FEU = 'a-feu-de-fixture';
   const pistolet = (): Weapon =>
-    ({ uid: 'pistolet', label: 'Pistolet', type: 'distance', subType: 'poudre-noire', damage: { plusBF: false, flat: 8 }, range: 20, qualities: [] }) as unknown as Weapon;
+    ({ uid: 'pistolet', label: 'Pistolet', type: 'distance', damage: { plusBF: false, flat: 8 }, range: 20, qualities: [{ id: A_FEU }] }) as unknown as Weapon;
+  beforeEach(() => {
+    const livre = livreDe(banc.getState().catalogue);
+    banc = ouvrirLeBanc({ catalogue: catalogueDeTest({ ...livre, 'qualities.json': [...livre['qualities.json'] ?? [], {
+      id: A_FEU, type: 'qualities', label: 'À feu', polarite: 'atout', subType: 'arme', desc: 'Qualité de fixture.', source: { book: 'livre-de-base', page: 1 }, capabilities: { firearm: true },
+    }] }) });
+  });
 
   it('jet 44 : Dégâts de l’arme + 4 au Bras principal, arme détruite, aucun dé consommé, aucune étape', () => {
     seedBattleRng(7);
@@ -177,13 +186,11 @@ describe('Incident de tir : le jet de la Maladresse décide, sans Tableau des Ou
     // 8 (arme) + 4 (unités de 44) − BE 4, Bras principal sans PA (LDB 14 l.34).
     expect(hero.wounds.max - hero.wounds.current).toBe(8);
     expect(brisee(arme), 'l’arme est détruite').toBe(true);
-    const seulCalme = makeRNG(7);
-    seulCalme.int(1, 100); // LDB 62 l.99, l.225
-    expect(battleRng().int(1, 1000), 'aucun tirage du RNG de combat hors le Test de Calme de la cible').toBe(seulCalme.int(1, 1000));
+    expect(battleRng().int(1, 1000), 'aucun tirage du RNG de combat').toBe(makeRNG(7).int(1, 1000));
   });
 
   it('jet 98, pistolet Dangereux : Maladresse hors double (LDB 62 l.313), paire → Dégâts de l’arme + 8 (unités, pas dizaines)', () => {
-    const arme = { ...pistolet(), qualities: [{ id: 'dangereuse' }] } as unknown as Weapon;
+    const arme = { ...pistolet(), qualities: [{ id: A_FEU }, { id: 'dangereuse' }] } as unknown as Weapon;
     const hero = tirRateSur(98, arme);
     expect(etapesDeMaladresse(), 'aucune étape de Maladresse').toEqual([]);
     // 8 (arme) + 8 (unités de 98) − BE 4, Bras principal sans PA (LDB 14 l.34).
@@ -394,7 +401,7 @@ describe('Bâclé + Solide — le dé naît à la porte, AVANT toute mutation de
     expect(st.de?.seuil, 'l’étape PORTE son seuil — la fenêtre peut le montrer').toEqual({ ...D10_AU_MOINS, indice: 9, source: { kind: 'qualite', id: 'solide' }, dome: false });
     expect(st.actorId, 'le porteur du dé est celui qui tient l’arme').toBe(hero.id);
     expect(brisee(arme), 'aucune casse avant le dé').toBeFalsy();
-    expect(hero.nextActionPenalty, 'la Maladresse elle-même attend son dé').toBeFalsy();
+    expect(hero.malusDeLAction, 'la Maladresse elle-même attend son dé').toBeUndefined();
   });
 
   it('l’étape NOMME l’arme misée — un porteur à deux armes sait laquelle son dé décide', () => {
@@ -413,7 +420,7 @@ describe('Bâclé + Solide — le dé naît à la porte, AVANT toute mutation de
     applyOups(banc.getState, banc.setState, hero, arme, MALADRESSE);
     poser(9);
     expect(brisee(arme), 'LDB 60 l.30 : « 9+ » sauve').toBeFalsy();
-    expect(hero.nextActionPenalty, 'la Maladresse, elle, s’applique bien').toBe(-10); // LDB 14 l.26
+    expect(hero.malusDeLAction?.bande, 'la Maladresse, elle, s’applique bien').toBe(MALADRESSE.id); // LDB 14 l.26
     expect(desLus).toEqual(['9 ≥ Solide (9+)']);
   });
 
@@ -658,7 +665,7 @@ describe('aucune scission par PORTEUR — un ennemi conduit par l’IA suit le M
     const total = st.de!.result!.total;
     banc.getState().jetValider('cascade');
     expect(brisee(arme), `dé ${total} : l’arme casse si et seulement si le dé rate le 9+`).toBe(total < 9);
-    expect(brute.nextActionPenalty, 'la Maladresse s’applique à la reprise').toBe(-10); // LDB 14 l.26
+    expect(brute.malusDeLAction?.bande, 'la Maladresse s’applique à la reprise').toBe(MALADRESSE.id); // LDB 14 l.26
   });
 });
 

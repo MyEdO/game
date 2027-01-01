@@ -671,6 +671,7 @@ describe('la prise à l’arrivée (VDM 69 l.266-274 ; VDM 27 l.228-230)', () =>
     expect(passer()).toBe(1);
     lu('cible').camp = 'groupe'; ver.camp = 'ennemis';
     poserLElan(lu('cible'), 2);
+    lu('cible').prisesDepuisSonTour = undefined; // elle commence son tour Empoignée. LDB 14 l.159
     const battle = g().battle!;
     banc.setState({ battle: { ...battle, turn: battle.order.indexOf('cible'), acted: false, action: null } });
     g().ouvrirLEmpoignade(ver.id);

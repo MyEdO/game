@@ -2,6 +2,7 @@ import { ARG_TEMPLATE, INDICE_TEMPLATE } from '../../../../engine/indiceDeLInsta
 import { nommerChamps, nommerNoeud, metaDesChamps, variante } from '../meta';
 import { z } from 'zod';
 import { avecApparenceDObjetDonne, objetDonneSchema, objetDonneSpecialisableSchema, sortTireSchema, mainSchema } from '../valeurs/objets';
+import { slotSchema } from '../valeurs/apparence';
 import { blessureNommeeSchema } from '../valeurs/combat';
 import {
   effetDurableSchema,
@@ -64,8 +65,7 @@ import { marquerProduit } from '../interne/produits';
 import { entreeDe } from '../../catalogue/catalogue';
 import { SERVITEUR_DIVIN } from '../../../../engine/ops/contexte';
 import { SELF_REF } from '../../../../engine/flowCore';
-import { lireLesCiblesPsy, qualityRefSchema, refuserLaFourchette, traitInstanceSchema, traitInvoqueSchema } from '../reference';
-import type { TraitPose } from '../reference';
+import { lireLesCiblesPsy, qualityRefSchema, refuserLaFourchette, traitInstanceSchema, traitInvoqueSchema, type TraitPose } from '../reference';
 import { affinerAvecCatalogues, idDe, marquerOpAtteinte, raffinementDeCatalogue, ref, refs, refOuSpec } from '../ref';
 import {
   CHAMPS_D_ECHEANCE,
@@ -84,6 +84,7 @@ import { nombreDHommesSchema, posteDuLieuSchema } from '../effectif';
 import { CIBLE_D_APPARTENANCE, DECLARABLE_PAR_UN_PORTEUR, HORS_DU_VOYAGE, SANS_CONVALESCENCE } from '../sousListes';
 import {
   enversDuPassifDArmeSchema,
+  faisceauDeLampeSchema,
   famillesDEnginSchema,
   FAMILLES_DENGIN,
   senseSchema,
@@ -751,6 +752,8 @@ export const DECLARATIONS_D_OPS = {
     op: z.literal('charMod'),
     characteristic: charKeySchema,
     mod: formulaSchema,
+    /** Ce que la pose ajoute à `mod`, calculé sur le porteur (`passifPose`). TT 11 l.292 */
+    plus: formulaSchema.optional(),
     min: reserve(z.number().optional()),
     max: reserve(z.number().optional()),
     durationRounds: formulaSchema.optional(),
@@ -758,7 +761,8 @@ export const DECLARATIONS_D_OPS = {
     durationHours: formulaSchema.optional(),
     pourLaProchaineAventure: champsDuModExecute.pourLaProchaineAventure,
     sansCumul: z.literal(true).optional(),
-  }, { sansCumul: { label: 'remplace celui de la même source' }, op: { label: "opération" }, characteristic: { label: "caractéristique" }, mod: { label: "modificateur", texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } }, min: { label: "minimum" }, max: { label: "maximum" }, durationRounds: { label: 'durée en Rounds' }, durationMinutes: { label: 'durée en minutes' }, durationHours: { label: 'durée en heures' }, pourLaProchaineAventure: { label: 'pour la prochaine aventure' } }),
+  }, { sansCumul: { label: 'remplace celui de la même source' }, op: { label: "opération" }, characteristic: { label: "caractéristique" }, mod: { label: "modificateur", texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } },
+    plus: { label: "formule ajoutée au modificateur", texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } }, min: { label: "minimum" }, max: { label: "maximum" }, durationRounds: { label: 'durée en Rounds' }, durationMinutes: { label: 'durée en minutes' }, durationHours: { label: 'durée en heures' }, pourLaProchaineAventure: { label: 'pour la prochaine aventure' } }),
   corruptionExposure: nommerChamps(z.strictObject({
     op: z.literal('corruptionExposure'),
     niveau: exposureLevelSchema.optional(),
@@ -868,6 +872,8 @@ export const DECLARATIONS_D_OPS = {
   /** `difficulteEnversLesFideles` — passif : tout Test du porteur envers un fidèle de son dieu a cette Difficulté, sans rien
    *  qui l'améliore (`difficulteEnversLesFideles`, `engine/magic.ts`). LDB 40 l.83, l.85 */
   difficulteEnversLesFideles: nommerChamps(z.strictObject({ op: z.literal('difficulteEnversLesFideles'), difficulty: difficultySchema }), { op: { label: "opération" }, difficulty: { label: "Difficulté" } }),
+  /** Une couleur du nuancier que prend l'apparence de la cible, à demeure. EDO 21 l.28, l.30 */
+  teinter: nommerChamps(z.strictObject({ op: z.literal('teinter'), slot: slotSchema, couleur: ref('material', undefined, 'couleur') }), { op: { label: 'opération' }, slot: { label: 'emplacement' }, couleur: { label: 'couleur' } }),
   sinMod: nommerChamps(z.strictObject({ op: z.literal('sinMod'), amount: z.number() }), { op: { label: "opération"  }, amount: { label: "Points de Péché (±)" } }),
   gainResource: nommerChamps(z.strictObject({
     op: z.literal('gainResource'),
@@ -886,7 +892,8 @@ export const DECLARATIONS_D_OPS = {
     if (echeances.length && o.resource !== 'fortune' && o.resource !== 'fate' && o.resource !== 'determination') ctx.addIssue({ code: 'custom', path: [echeances[0]], message: 'Seuls des Points de Chance, de Destin ou de Détermination s’accordent le temps d’un effet.' });
     if (o.resource === 'resilience' && o.amount < 0) ctx.addIssue({ code: 'custom', path: ['amount'], message: 'Une perte de Résilience se paie par sa réserve `perteDeResilience`.' });
   }), { op: { label: "opération"  }, resource: { label: "ressource" }, amount: { label: "points" }, parDR: { label: "par DR" }, temporary: { label: "le temps du Sort" }, jusquAuDebutDuProchainTour: { label: "jusqu’au début de son prochain Tour" }, finDeRencontre: { label: "jusqu’à la fin de la rencontre" }, ...metaDuDebutDAventure }),
-  sbBonus: nommerChamps(z.strictObject({ op: z.literal('sbBonus'), amount: z.number() }), { op: { label: "opération"  }, amount: { label: "Bonus de Force (±)" } }),
+  /** Ajoute au Bonus de la Caractéristique, sans la changer. LDB 21 l.33 ; LDB 48 l.733 ; CRB 071 l.305 */
+  bonusMod: nommerChamps(z.strictObject({ op: z.literal('bonusMod'), characteristic: charKeySchema, amount: z.number() }), { op: { label: "opération"  }, characteristic: { label: "Caractéristique" }, amount: { label: "Bonus (±)" } }),
   /** `subi` : la fraction ne porte que sur les déplacements qu'on lui impose, poussée, traction ou téléportation ; 0 : rien ne le déplace
    *  (`echelleDesDeplacementsSubis`). VDM 51 l.294 ; VDM 69 l.208 */
   moveScale: nommerChamps(z.strictObject({ op: z.literal('moveScale'), num: z.number().min(0), den: z.number().min(1), subi: z.literal(true).optional(), durationRounds: formulaSchema.optional(), jusquALaFinDuTourDuPorteur: z.literal(true).optional() }), { op: { label: "opération"  }, num: { label: "numérateur" }, den: { label: "dénominateur" }, subi: { label: 'déplacements subis', hint: 'Coché : les seuls déplacements qu’on lui impose' }, durationRounds: { label: 'durée en Rounds', texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, jusquALaFinDuTourDuPorteur: { label: 'jusqu’à la fin du Tour du porteur' } }),
@@ -911,7 +918,7 @@ export const DECLARATIONS_D_OPS = {
     value: z.number().int().positive().optional(),
   }), { value: { label: "valeur au Test d’attaque", hint: "Celle que le porteur compte au moins ; absente : la sienne" }, op: { label: "opération"  }, label: { label: "libellé" , texte: { regime: "designation"} }, damage: { label: "dégâts" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, plusBF: { label: "ajouter le Bonus de Force" }, bare: { label: "à mains nues" }, qualities: { label: "qualités" , texte: { regime: "technique"} }, attackKind: { label: "type d’attaque" }, subType: { label: "sous-type" , texte: { regime: "technique"} } }),
   /** `feu` : ISS 12 l.10-28 ; `perceLesTenebres` : VDM 45 l.106-119 */
-  light: nommerChamps(z.strictObject({ op: z.literal('light'), radiusM: formuleSansTirageSchema, durationRounds: formulaSchema.optional(), dirigee: z.literal(true).optional(), feu: z.literal(true).optional(), abritee: z.literal(true).optional(), perceLesTenebres: z.literal(true).optional(), tone: ref('lightTone').optional() }), { op: { label: "opération"  }, durationRounds: { label: 'durée (Rounds)', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } }, feu: { label: "flamme nue", hint: "Le vent et les sorts l’éteignent" }, abritee: { label: "flamme abritée", hint: "Celle d’une lanterne, hors du vent" }, perceLesTenebres: { label: "perce les ténèbres", hint: "Aucune zone de ténèbres n’obscurcit son rayon" }, radiusM: { label: "rayon (m)", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, dirigee: { label: "lumière dirigée", hint: "Elle n’éblouit pas son porteur" }, tone: { label: "ton" , texte: { regime: "technique"} } }),
+  light: nommerChamps(z.strictObject({ op: z.literal('light'), radiusM: formuleSansTirageSchema, durationRounds: formulaSchema.optional(), faisceau: faisceauDeLampeSchema.optional(), feu: z.literal(true).optional(), abritee: z.literal(true).optional(), perceLesTenebres: z.literal(true).optional(), tone: ref('lightTone').optional() }), { op: { label: "opération"  }, durationRounds: { label: 'durée (Rounds)', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } }, feu: { label: "flamme nue", hint: "Le vent et les sorts l’éteignent" }, abritee: { label: "flamme abritée", hint: "Celle d’une lanterne, hors du vent" }, perceLesTenebres: { label: "perce les ténèbres", hint: "Aucune zone de ténèbres n’obscurcit son rayon" }, radiusM: { label: "rayon (m)", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } }, faisceau: { label: "faisceau", hint: "Ses obturateurs la dirigent ainsi, ou l’obscurcissent" }, tone: { label: "ton" , texte: { regime: "technique"} } }),
   /** `altitude` — passif : le porteur se tient à `m` mètres au-dessus du sol (`placeCombatant`), ou à la hauteur du lanceur (`comme`). VDM 39 l.150 ; VDM 27 l.65 */
   altitude: nommerChamps(z.strictObject({ op: z.literal('altitude'), m: formulaSchema.optional(), comme: enumNomme({ lanceur: 'le lanceur' }).optional() })
     .refine((o) => (o.m === undefined) !== (o.comme === undefined), { path: ['m'], message: 'altitude : une hauteur « m », ou « comme » qui.' }), { op: { label: "opération" }, comme: { label: "à la hauteur de" }, m: { label: "hauteur (m)", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } } }),
@@ -1013,13 +1020,15 @@ export const DECLARATIONS_D_OPS = {
     unlockBy: acteDeDeverrouillageSchema.optional(),
     grapple: z.boolean().optional(),
     carried: z.literal(true).optional(),
+    /** CRB 070 l.347 */
+    jusquALaFinDuProchainTour: CHAMPS_D_ECHEANCE.jusquALaFinDuProchainTour,
     /** Un État porté par un effet et dont la fin ne laisse pas de suite (`posesDeSortie`). RM 48 l.405 */
     sansSuite: z.literal(true).optional(),
     /** VDM 12 l.219 */
     malgreLImmunite: z.literal(true).optional(),
     /** ADE3 12 l.35 ; Lustria 88 l.17 */
     ...champDuDebutDAventure,
-  }).superRefine(refusDeLaPoseDEtat), { op: { label: "opération"  }, ...metaDuDebutDAventure, id: { label: "État" }, emplacement: { label: "partie de la coque" }, value: { label: "pions" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, valueParDR: { label: "pions par DR" }, vapeur: { label: "par une vapeur magique" }, perRound: { label: "chaque Round" }, durationRounds: { label: 'durée en Rounds', texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, durationMinutes: { label: 'durée en minutes', texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, durationHours: { label: 'durée en heures', texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, jusquALAube: { label: 'jusqu’à l’aube' }, finDeRencontre: { label: "jusqu’à la fin de la rencontre" }, onlyGroups: { label: "groupes autorisés" , texte: { regime: "technique"} }, onlyIfCondition: { label: "si la cible porte" }, unlessCondition: { label: "sauf si la cible porte" }, escapeStrength: { label: "Force d’évasion" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, escapeThreshold: { label: "DR d’évasion" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, entangleOnFail: { label: "aggravé sur échec" }, struggleDamage: { label: "dégâts de lutte" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, difficulty: { label: "difficulté d’élimination" }, argDifficulty: { label: "difficulté de l’argument" }, pionDistinct: { label: "verrou ou échéance du seul pion posé" }, uniqueParSource: { label: 'un seul à la fois de la même source' }, deverrouillerSeulement: { label: "déverrouiller sans retirer" }, lockedUntil: { label: "verrouillé tant que" }, resolveWindow: { label: "fenêtre de Détermination" }, unlockBy: { label: "retiré seulement par" }, grapple: { label: "Empoignade" }, carried: { label: "porté par l’effet" }, sansSuite: { label: "sa fin ne laisse pas de suite" }, malgreLImmunite: { label: "même qui y est immunisé" } }),
+  }).superRefine(refusDeLaPoseDEtat), { op: { label: "opération"  }, ...metaDuDebutDAventure, id: { label: "État" }, emplacement: { label: "partie de la coque" }, value: { label: "pions" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, valueParDR: { label: "pions par DR" }, vapeur: { label: "par une vapeur magique" }, perRound: { label: "chaque Round" }, durationRounds: { label: 'durée en Rounds', texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, durationMinutes: { label: 'durée en minutes', texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, durationHours: { label: 'durée en heures', texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, jusquALAube: { label: 'jusqu’à l’aube' }, finDeRencontre: { label: "jusqu’à la fin de la rencontre" }, onlyGroups: { label: "groupes autorisés" , texte: { regime: "technique"} }, onlyIfCondition: { label: "si la cible porte" }, unlessCondition: { label: "sauf si la cible porte" }, escapeStrength: { label: "Force d’évasion" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, escapeThreshold: { label: "DR d’évasion" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, entangleOnFail: { label: "aggravé sur échec" }, struggleDamage: { label: "dégâts de lutte" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, difficulty: { label: "difficulté d’élimination" }, argDifficulty: { label: "difficulté de l’argument" }, pionDistinct: { label: "verrou ou échéance du seul pion posé" }, uniqueParSource: { label: 'un seul à la fois de la même source' }, deverrouillerSeulement: { label: "déverrouiller sans retirer" }, lockedUntil: { label: "verrouillé tant que" }, resolveWindow: { label: "fenêtre de Détermination" }, unlockBy: { label: "retiré seulement par" }, grapple: { label: "Empoignade" }, carried: { label: "porté par l’effet" }, jusquALaFinDuProchainTour: META_D_ECHEANCE.jusquALaFinDuProchainTour, sansSuite: { label: "sa fin ne laisse pas de suite" }, malgreLImmunite: { label: "même qui y est immunisé" } }),
   removeCondition: nommerChamps(z.strictObject({
     op: z.literal('removeCondition'),
     id: refDEtatSchema.optional(),
@@ -1128,11 +1137,13 @@ export const DECLARATIONS_D_OPS = {
     op: { label: "opération" }, pour: { label: "Taille", hint: "Absente : celle du porteur" }, armures: { label: "ses armures", hint: "Chaque armure du porteur qui n’est pas à sa Taille, au lieu de l’objet en jeu" }, remove: { label: "Qualités retirées", texte: { regime: "technique" } },
   }),
   /** `confisquer` — la bourse de la cible et son objet le plus précieux, ou tout ce qu'elle possède (`tout`) ;
-   *  `magiquesParPenitence` : ses objets magiques sont retenus (`ActiveEffect.objetsRetenus`), un rendu par Pénitence achevée.
+   *  `magiquesParPenitence` : ses objets magiques sont retenus (`ActiveEffect.objetsRetenus`), un rendu par Pénitence achevée ;
+   *  `enDepot` : tout est retenu sous l'effet durable `affaires-saisies`, rendu quand il se lève.
    *  DSLF 085 l.9 ; DSLF 090 l.33 ; LDB 40 l.78 */
-  confisquer: nommerChamps(z.strictObject({ op: z.literal('confisquer'), tout: z.literal(true).optional(), magiquesParPenitence: z.literal(true).optional() })
-    .refine((o) => !o.magiquesParPenitence || !!o.tout, { path: ['magiquesParPenitence'], message: '`magiquesParPenitence` rend ce que `tout` a pris.' }),
-  { op: { label: "opération" }, tout: { label: "tous ses biens" }, magiquesParPenitence: { label: "un objet magique rendu par Pénitence" } }),
+  confisquer: nommerChamps(z.strictObject({ op: z.literal('confisquer'), tout: z.literal(true).optional(), magiquesParPenitence: z.literal(true).optional(), enDepot: z.literal(true).optional() })
+    .refine((o) => !(o.magiquesParPenitence || o.enDepot) || !!o.tout, { path: ['tout'], message: '`magiquesParPenitence` et `enDepot` rendent ce que `tout` a pris.' })
+    .refine((o) => !o.magiquesParPenitence || !o.enDepot, { path: ['enDepot'], message: 'Des biens reviennent par Pénitence ou d’un dépôt, pas des deux.' }),
+  { op: { label: "opération" }, tout: { label: "tous ses biens" }, magiquesParPenitence: { label: "un objet magique rendu par Pénitence" }, enDepot: { label: "gardés, à rendre", hint: "Lever l’effet « Affaires saisies » les rend" } }),
   /** `ecouler` — l'objet `objet` de la cible (`ItemInstance.uid`, écrit par `flowDeLActivite`), sinon celui qu'elle choisit (`OpAChoix`), part contre
    *  `pct` pour cent de sa valeur (`valeurDeLObjet`). `unSeulAchat` : d'une pile, un seul de ses achats. `clientele` : des seuls objets qui ont la leur,
    *  là où le lieu compte au moins cette Taille, à la Difficulté qu'elle dit. DSLF 040 l.11 ; VDM 21 l.60-84 ; CRB 047 l.29 */
@@ -1329,7 +1340,7 @@ export const DECLARATIONS_D_OPS = {
   }).refine((o) => !o.reprendre || Object.keys(o).length === 2, { path: ['reprendre'], message: '« reprendre » rend tout ce que le sort garde : aucun autre champ.' }), {
     op: { label: "opération" }, fin: { label: "à l’échéance", hint: "Vide : perdu" }, reprise: { label: "retiré", hint: "Vide : par un geste du porteur" }, reprendre: { label: "rend tout ce que ce sort garde" }, ...META_DE_DUREE_D_OBJET,
   }),
-  /** Un objet des possessions de la cible, seul de son lot, sort de son contenant et vient dans sa main (`prendreEnMain`), sans Action :
+  /** Un objet des possessions de la cible, seul de son lot, sort de son contenant et vient dans sa main (`prendreEnMain`), une lampe allumée, sans Action :
    *  celui que `cibleObjet` retient, au choix de la cible. `de: 'cible'` : des possessions de l'autre (`OpsCtx.victime`), à `porteeM` mètres au
    *  plus (`ciblesDuGesteOffert`). `de: 'sol'` : passif, la main du porteur atteint à `porteeM` mètres, et soulève `encMax` d'Encombrement au
    *  plus (`allongeDeLaPrise`). LDB 47 l.146 ; CRB 070 l.363 ; DSLF 018 l.23 */
@@ -1742,10 +1753,12 @@ export const DECLARATIONS_D_OPS = {
   consacrerLeCorps: nommerChamps(z.strictObject({ op: z.literal('consacrerLeCorps'), domain: ref('domain').optional(), jours: z.number().int().positive().optional(), ame: z.literal(true).optional() })
     .refine((o) => !o.ame || (!o.domain && o.jours === undefined), { path: ['ame'], message: '`ame` ne touche pas au corps : sans `domain` ni `jours`.' })
     .refine((o) => !o.domain || o.jours === undefined, { path: ['jours'], message: '`jours` borne la perte du corps, sans `domain`.' }), { op: { label: "opération" }, domain: { label: "Domaine écarté", hint: 'Vide : le corps est perdu pour tout Sort' }, jours: { label: "jours" }, ame: { label: "âme partie", hint: 'Rien ne le reconstitue ; le corps reste' } }),
-  /** `survie` : ce que le Point de Destin laisse à la place de la mort, au lieu de sortir de la rencontre. LRCC 23 l.301 */
+  /** `survie` : ce que le Point de Destin laisse à la place de la mort, au lieu de sortir de la rencontre ; sans
+   *  Caractéristique, les seules Blessures. LRCC 23 l.301 ; EDO 51 l.52 */
   kill: nommerChamps(z.strictObject({
     op: z.literal('kill'),
-    survie: nommerChamps(z.strictObject({ characteristic: charKeySchema, value: z.number().int().positive(), blessures: z.number().int().min(0) }), {
+    survie: nommerChamps(z.strictObject({ characteristic: charKeySchema.optional(), value: z.number().int().positive().optional(), blessures: z.number().int().min(0) })
+      .refine((s) => (s.characteristic === undefined) === (s.value === undefined), { path: ['value'], message: 'La Caractéristique et sa valeur vont ensemble.' }), {
       characteristic: { label: 'Caractéristique' }, value: { label: 'valeur au profil' }, blessures: { label: 'Blessures restantes' },
     }).optional(),
   }), { op: { label: "opération"  }, survie: { label: 'sauvé par le Destin' } }),
@@ -2560,22 +2573,22 @@ export const DECLARATIONS_D_OPS = {
   suppressSymptom: nommerChamps(z.strictObject({
     op: z.literal('suppressSymptom'), symptom: ref(ouReserve(idDe('symptome', undefined, { nue: true }), ARG_TEMPLATE)),
     durationRounds: formulaSchema.optional(),
+    durationHours: CHAMPS_DE_DUREE_D_OBJET.durationHours, durationDays: CHAMPS_DE_DUREE_D_OBJET.durationDays,
     /** FOH 48 l.23 */
     retourParPalier: z.literal(true).optional(),
-  }).refine((o) => !o.retourParPalier || o.durationRounds !== undefined, { path: ['retourParPalier'], message: 'Un symptôme qui revient degré par degré se suspend un nombre de Rounds (durationRounds).' }), {
+  }).refine((o) => [o.durationRounds, o.durationHours, o.durationDays].filter((d) => d !== undefined).length <= 1, { path: ['durationHours'], message: 'Une suspension de symptôme a une seule échéance.' })
+    .refine((o) => !o.retourParPalier || o.durationRounds !== undefined, { path: ['retourParPalier'], message: 'Un symptôme qui revient degré par degré se suspend un nombre de Rounds (durationRounds).' }), {
     op: { label: "opération" }, symptom: { label: "symptôme", texte: { regime: "technique" } },
     durationRounds: { label: 'durée en Rounds', texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } },
+    durationHours: META_DE_DUREE_D_OBJET.durationHours, durationDays: META_DE_DUREE_D_OBJET.durationDays,
     retourParPalier: { label: 'revient d’un degré par Round' },
   }),
   /** FOH 48 l.29 */
   remedeDeMaladie: nommerChamps(z.strictObject({
-    op: z.literal('remedeDeMaladie'), disease: ref('maladie'),
-    evite: enumNomme({ prolongation: 'durer au-delà de sa Durée', suites: 'les suites de ses prolongations' }),
+    op: z.literal('remedeDeMaladie'), disease: ref('maladie'), evite: enumNomme({ prolongation: 'durer au-delà de sa Durée', suites: 'les suites de ses prolongations' }),
   }), { op: { label: "opération" }, disease: { label: "maladie", texte: { regime: "technique" } }, evite: { label: "épargne" } }),
   /** FOH 48 l.33 */
-  muerLaMaladie: nommerChamps(z.strictObject({
-    op: z.literal('muerLaMaladie'), disease: ref('maladie'), into: ref('maladie'),
-  }), { op: { label: "opération" }, disease: { label: "maladie", texte: { regime: "technique" } }, into: { label: "devient", texte: { regime: "technique" } } }),
+  muerLaMaladie: nommerChamps(z.strictObject({ op: z.literal('muerLaMaladie'), disease: ref('maladie'), into: ref('maladie') }), { op: { label: "opération" }, disease: { label: "maladie", texte: { regime: "technique" } }, into: { label: "devient", texte: { regime: "technique" } } }),
   giveTrapping: nommerChamps(avecApparenceDObjetDonne(affinerAvecCatalogues(z.strictObject({
     op: z.literal('giveTrapping'),
     appearance: ref('apparence').optional(),
@@ -2785,7 +2798,7 @@ export const DECLARATIONS_D_OPS = {
     psychTypes: refs('psychology', { min: 1 }).optional(),
     /** Les Tests envers un membre de l'un de ces groupes : l'interlocuteur du Test (`vsGroups`), ou sous le contexte
      *  `psych` la source du Trait Psychologique (`psychGroups`). DSLF 060 l.49 ; GMB 23 l.23 */
-    groupes: refs('groupe', { min: 1, sousListe: DECLARABLE_PAR_UN_PORTEUR }).optional(),
+    groupes: refs('groupe', { min: 1, sousListe: CIBLE_D_APPARTENANCE }).optional(),
     /** Les Tests qui résistent à cette menace (`FlowTest.menace`). MSRC 10 l.35 ; RM 48 l.183 */
     menace: z.lazy(() => menaceSchema).optional(),
     /** Le terrain où il vaut, réservé au passif d'un Trait : celui de l'op, ou celui que nomme l'argument de l'instance

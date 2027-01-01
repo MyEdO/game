@@ -76,12 +76,19 @@ export function ralentissementSansVoile(issue: { success: boolean; sl: number },
   return issue.sl <= echecSpectaculaire.maxDR ? echecSpectaculaire.pct : echecPct;
 }
 
-/** Le pourcentage de sa vitesse normale auquel un bateau dérive ; hors de contrôle, celui du vent `duVent` s'y ajoute.
- *  MSRC 28 l.22, l.25 */
-export const pourcentageDeDerive = (cat: Catalogue, duVent = 0): number => Math.max(0, driftPctOfSpeed(cat) + duVent);
+/** Le sens d'un trajet dans le courant de son eau. */
+export type SensDuCourant = 'aval' | 'amont';
 
-/** Les kilomètres d'une dérive au pourcentage `pourcentageDeDerive`. MSRC 28 l.22, l.25 */
-export const riverDriftKm = (baseKmPerDay: number, cat: Catalogue, duVent = 0): number => baseKmPerDay * (pourcentageDeDerive(cat, duVent) / 100);
+/** Le pourcentage de sa vitesse normale auquel un bateau dérive, négatif quand il s'éloigne du but : vers l'aval, au courant de son
+ *  eau, le vent `duVent` d'un bateau hors de contrôle en plus, sans qu'il remonte le courant ; au vent seul sur une eau sans courant.
+ *  MSRC 28 l.22, l.25 */
+export function pourcentageDeDerive(sens: SensDuCourant | undefined, cat: Catalogue, duVent = 0): number {
+  const auCourant = driftPctOfSpeed(cat);
+  return sens === 'aval' ? Math.max(0, auCourant + duVent) : sens === 'amont' ? Math.min(0, duVent - auCourant) : duVent;
+}
+
+/** Les kilomètres vers le but d'une dérive au pourcentage `pourcentageDeDerive`. MSRC 28 l.22, l.25 */
+export const riverDriftKm = (kmParJour: number, sens: SensDuCourant | undefined, cat: Catalogue, duVent = 0): number => kmParJour * (pourcentageDeDerive(sens, cat, duVent) / 100);
 
 /** Le malus de Navigation d'un bateau à la dérive ; hors de contrôle, le sien le remplace, valeur maison (MyEdO/game#6880).
  *  MSRC 28 l.22, l.25 */

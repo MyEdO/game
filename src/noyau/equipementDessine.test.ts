@@ -33,7 +33,7 @@ const instrument: NonNullable<LivreDeTest['trappings.json']>[number] = {
 };
 const livre = (racine: typeof lame) => catalogueDeTest({
   'trappings.json': [instrument, { ...instrument, id: 'autre-objet-prive' }],
-  'talents.json': [{ id: DEUX_ARMES, type: 'talents', label: 'Deux armes', max: 1, test: null, combat: { attackModes: ['dual-wield'] }, source }],
+  'talents.json': [{ id: DEUX_ARMES, type: 'talents', label: 'Deux armes', max: 1, combat: { attackModes: ['dual-wield'] }, source }],
   'traits.json': [{ id: 'arme', type: 'traits', label: 'Arme', specsSource: 'weaponsMelee', bfInclus: true, source }],
   'apparences.json': [...racines, { id: VARIANTE, type: 'apparences', label: 'Forme privée', shape: { id: racine } }],
 });

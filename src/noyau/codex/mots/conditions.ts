@@ -42,7 +42,8 @@ import { LIBELLES_DE_TAILLE } from '../../../data/schemas/defs-scenes/worldmap';
 import { seuilDuPalier } from '../../../engine/tests';
 import { getTestPolicy } from '../../../engine/testPolicy';
 import { assertNever, humanizeFormula, nombreEtParDR, plural } from './nombres';
-import { libelleDeValeur } from '../../../data/schemas/grammaire/meta';
+import { libelleDeValeur, valeursSous } from '../../../data/schemas/grammaire/meta';
+import { saisonSchema } from '../../../data/schemas/grammaire/valeurs/meteo';
 import {
   attackKindSchema,
   environnementDeSceneSchema,
@@ -96,6 +97,8 @@ const libelleDeLEcart = (ecart: EcartDeStatut): PlayerText => t(ecart === 'echel
 
 /** Nom du membre d'une comparaison (donnée fixe / valeur d'État / Caractéristique / Compétence) rattaché à son acteur. */
 function subjectNoun(s: CompareSubject, cat: Catalogue, auteur?: PlayerText): string {
+  if (typeof s === 'number') return String(s);
+  if ('tire' in s) return humanizeFormula(s, cat);
   const who = whoLabel(s.who, auteur);
   if ('etat' in s) {
     const etats = [s.etat].flat();
@@ -118,16 +121,15 @@ function subjectNoun(s: CompareSubject, cat: Catalogue, auteur?: PlayerText): st
 
 /** Comparaison NATURELLE — cas privilégié « porte / ne porte pas l'État X » quand le sujet est un État. */
 function comparePhrase(c: Extract<Condition, { kind: 'compare' }>, neg: boolean, cat: Catalogue, auteur?: PlayerText): string {
-  const who = whoLabel(c.subject.who, auteur);
-  if ('etat' in c.subject && typeof c.subject.etat === 'string' && typeof c.value === 'number') {
+  if (typeof c.subject === 'object' && 'etat' in c.subject && typeof c.subject.etat === 'string' && typeof c.value === 'number') {
     const holds = (c.op === '>=' || c.op === '>') && c.value >= 1;
     const absent = (c.op === '==' && c.value === 0) || (c.op === '<' && c.value <= 1);
     if (holds || absent) {
       const carries = holds !== neg; // « porte » vrai si (seuil de présence) XOR négation
-      return t(carries ? 'codex.cmp.porte' : 'codex.cmp.nePortePas', { qui: who, etat: stateItal(c.subject.etat, cat) });
+      return t(carries ? 'codex.cmp.porte' : 'codex.cmp.nePortePas', { qui: whoLabel(c.subject.who, auteur), etat: stateItal(c.subject.etat, cat) });
     }
   }
-  const rhs = typeof c.value === 'number' ? String(c.value) : 'tire' in c.value ? `${c.value.facteur === undefined ? '' : `${c.value.facteur} × `}${t('codex.f.tire', { nom: c.value.tire })}` : subjectNoun(c.value, cat, auteur);
+  const rhs = `${typeof c.value === 'object' && 'tire' in c.value && c.value.facteur !== undefined ? `${c.value.facteur} × ` : ''}${subjectNoun(c.value, cat, auteur)}`;
   return `${subjectNoun(c.subject, cat, auteur)} ${opWord(c.op, neg)} ${rhs}`;
 }
 
@@ -207,6 +209,7 @@ export function humanizeCondition(c: Condition, etats: readonly EtatDeclare[], n
       const valeur = typeof v === 'number' ? v : typeof v === 'string' ? `${c.op.startsWith('<') ? '−' : ''}${seuilDuPalier(v, getTestPolicy(cat).paliers)}` : `${v.facteur !== undefined && v.facteur !== 1 ? `${v.facteur} × ` : ''}${subjectNoun(v, cat, auteur)}`;
       return t(c.de ? `codex.c.slThreshold.${c.de}` : 'codex.c.slThreshold', { op: opWord(c.op, neg), valeur });
     }
+    case 'testReussi': return t(c.critique ? (neg ? 'codex.c.testCritique.non' : 'codex.c.testCritique') : neg ? 'codex.c.testReussi.non' : 'codex.c.testReussi');
     case 'double': return t(neg ? 'codex.c.double.non' : 'codex.c.double');
     case 'maladresse': return t(neg ? 'codex.c.maladresse.non' : 'codex.c.maladresse');
     case 'touches': return t('codex.c.touches', { op: opWord(c.op, neg), valeur: c.value });
@@ -231,6 +234,7 @@ export function humanizeCondition(c: Condition, etats: readonly EtatDeclare[], n
     case 'hiddenFromFoes': return t(neg ? 'codex.c.hiddenFromFoes.non' : 'codex.c.hiddenFromFoes');
     case 'eclairage': return t(neg ? 'codex.c.eclairage.non' : 'codex.c.eclairage', { qui: c.objet === undefined ? who(c.who) : t('codex.c.eclairage.objet'), est: c.est.map((e) => t(`codex.c.eclairage.${e}`)).join(t('codex.ou')) });
     case 'terrain': return t(neg ? 'codex.c.terrain.non' : 'codex.c.terrain', { qui: who(c.who), est: c.est.map((id) => refLabel('terrains', { id }, undefined, cat)).join(t('codex.ou')) });
+    case 'saison': return t(neg ? 'codex.c.saison.non' : 'codex.c.saison', { saisons: c.parmi.map((id) => valeursSous(saisonSchema, cat)?.[id] ?? id).join(t('codex.ou')) });
     case 'dansLaBrume': return t(neg ? 'codex.c.dansLaBrume.non' : 'codex.c.dansLaBrume');
     case 'pleinAir': return t(neg ? 'codex.c.pleinAir.non' : 'codex.c.pleinAir');
     case 'seul': return t(neg ? 'codex.c.seul.non' : 'codex.c.seul');

@@ -34,6 +34,9 @@ const catalogue = catalogueDeTest({
   }, {
     id: 'magie-vdm-incantation', type: 'reglesOptionnelles', label: 'Incantation révisée', citation: 'VDM 10 l.5-7',
     group: 'Magie', kind: 'flag', default: false,
+  }, {
+    id: 'combat-plafond-avantage-bi', type: 'reglesOptionnelles', label: 'Plafond d’Avantage en BI', citation: 'LDB 14 l.195',
+    group: 'Combat', kind: 'flag', default: true,
   }],
   'regles.json': REGLES_DE_MAGIE,
   'surincantation.json': TABLES_DE_SURINCANTATION,

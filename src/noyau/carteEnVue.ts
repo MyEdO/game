@@ -8,6 +8,8 @@
  * chaque lieu montré posé sans chevauchement à chaque niveau de zoom (`placerLesEtiquettes`, #5651) et le plan cadré sur
  * les lieux qu'il montre (#5642, #5644). Lecteurs PURS, lus par la projection des hôtes (`hote/projection.ts`).
  */
+import { rameAForcer } from './propulsionDeRiviere';
+import { coqueDeDescente } from './riverVoyageFlow';
 import type { RaisonDuRefus } from '../engine/journal';
 import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
 import { t } from '../i18n';
@@ -96,7 +98,7 @@ export function modeEnVue(mode: TravelMode): ModeEnVue {
  *  les jours de vivres du voyageur le moins pourvu quand ils ne les couvrent pas (`vivres`, `null` : ils suffisent), et,
  *  au tour de campagne, le prix du passage pour tous les voyageurs, ses péages compris (`prix`, `null` : aucun), s'ils les contournent (`contourne`) et l'ordre déjà reçu (`donne`) ;
  *  chaque classe de place qui s'y achète, de la moins chère à la plus chère (`classes`, vide au tour de campagne) ;
- *  d'un véhicule possédé, sa vitesse (`kmh`), l'allure de son attelage (`allure`) ou le rythme forcé de sa machine (`rythme`), et le Test qu'elle
+ *  d'un véhicule possédé, sa vitesse (`kmh`), l'allure de son attelage (`allure`) ou le rythme forcé de sa machine ou de la rame (`rythme`), et le Test qu'elle
  *  demande (`epreuve`) ; sur l'eau, si le bateau est à la compagnie (`aSoi`) ; `id` : le sien parmi ceux de la route, `conduite` : ce que son départ dit en plus de son mode. #6875 ; #7491 ; Lustria 83 l.150-158 */
 export interface ModeDuTrajet { id: IdDeModeDuDepart; conduite: ConduiteDuDepart | null; mode: ModeEnVue; allure: Allure | null; rythme: number | null; epreuve: ConduiteDeRoute['epreuve'] | null; kmh: number | null; aSoi: boolean; geste: GesteDuNoyau; refus: RaisonDuRefus | null; jours: number | null; vivres: number | null; prix: Money | null; contourne: boolean; donne: boolean; classes: ClasseDuTrajet[] }
 /** Une classe de place d'un passage : son id et son nom, son prix par tête, et le départ qui la prend. LDB 51 l.178 */
@@ -191,6 +193,13 @@ export interface PlanMisEnPage extends PlanDeLaCarte {
   ecran: EcranDuPlan;
   echelleSansNom: number;
 }
+
+/** Les procédures de voie qu'aucun chemin ne porte : leur trait est celui du voyage lui-même. MyEdO/game#5629 */
+const SANS_CHEMIN: ReadonlySet<ProcedureDeVoie> = new Set(['mer', 'air']);
+
+/** La route projetée `r` a-t-elle son trait à la carte : le chemin qu'elle suit (`MapRoute.points`), ou une voie sans chemin
+ *  (`SANS_CHEMIN`). Les deux bouts seuls n'en font pas un. PUR. MyEdO/game#5629 */
+const aSonTrait = ({ trace, voie }: Pick<RouteDuPlan, 'trace' | 'voie'>): boolean => trace.length > 2 || (voie !== undefined && SANS_CHEMIN.has(voie));
 
 /** La marche d'une compagnie sur le plan (`TourDeCampagne.trajets`) : sa route, le lieu du plan qu'elle quitte (`de`) et
  *  celui qu'elle vise (`vers`), chacun l'id d'un lieu ou du symbole de sa ville (`LieuDuPlan.ville`), ses minutes de jeu de départ et d'arrivée, et la part de la route faite à l'heure de la
@@ -328,12 +337,12 @@ function classesDuPassage(s: Jeu & Partial<CatalogueDeLaPartie>, route: MapRoute
   }));
 }
 
-/** Un départ qu'offre une route : son mode, et la conduite du véhicule possédé ou le bateau de la compagnie (`uid`) qui le fait. */
-type DepartOffert = { mode: TravelMode; conduite?: Partial<ConduiteDeRoute>; uid?: string };
+/** Un départ qu'offre une route : son mode, et la conduite du véhicule possédé, la rame qu'on force (`rame`, `rameAForcer`) ou le bateau de la compagnie (`uid`) qui le fait. */
+type DepartOffert = { mode: TravelMode; conduite?: Partial<ConduiteDeRoute>; uid?: string; rame?: true };
 
-/** L'id d'un mode de la route parmi les siens : son véhicule, et l'allure qui n'est pas le pas, le rythme forcé ou le bateau de la compagnie. */
-const idDuMode = ({ mode, uid, conduite: { allure, rythme } = {} }: DepartOffert): IdDeModeDuDepart =>
-  [mode, uid ?? (allure === 'pas' ? undefined : allure) ?? (rythme ? `vapeur-${rythme}` : undefined)].filter(Boolean).join('/');
+/** L'id d'un mode de la route parmi les siens : son véhicule, et l'allure qui n'est pas le pas, le rythme forcé de sa machine ou de la rame, ou le bateau de la compagnie. */
+const idDuMode = ({ mode, uid, rame, conduite: { allure, rythme } = {} }: DepartOffert): IdDeModeDuDepart =>
+  [mode, uid ?? (allure === 'pas' ? undefined : allure) ?? (rythme ? (rame ? `rame-${rythme}` : `vapeur-${rythme}`) : undefined)].filter(Boolean).join('/');
 
 /** Chaque façon de prendre la route `route` depuis le lieu `ici` : ses modes, puis chaque bateau de la compagnie du groupe sur la rivière (`bateauxDeLaRoute`, Lustria 86 l.72), refusée par la raison
  *  de son départ (`refusDeDepart`), sauf celle que nul ordre du tour ne prend ; un trajet qui se prépare (`sePrepare`) ouvre ses préparatifs ; sinon l'offre de marcher (`gesteDeMarcher`). PUR. */
@@ -342,7 +351,8 @@ export function modesDeLaRoute(s: Jeu & Partial<CatalogueDeLaPartie>, route: Map
   const vehicules = s.tourDeCampagne ? [] : vehiculesDeRoute(s, cat).map((v) => v.vehicleId);
   const offerts = [...modesDuTrajet(route.modes, !!rule('voyage-allures') && partyFullyMounted(s.party, s.possessions), vehicules).flatMap((mode) => {
     const mene = s.tourDeCampagne ? undefined : vehiculeSurLaRoute(s, route, mode, cat);
-    return (mene ? conduitesDeRoute(s, mene, cat) : [undefined]).map((conduite): DepartOffert => ({ mode, conduite }));
+    const force = !mene && !s.tourDeCampagne && route.modes.includes(mode) ? rameAForcer(coqueDeDescente(s, route, mode, cat), cat) : undefined;
+    return [...(mene ? conduitesDeRoute(s, mene, cat) : [undefined]).map((conduite): DepartOffert => ({ mode, conduite })), ...(force ? [{ mode, conduite: { rythme: force }, rame: true } satisfies DepartOffert] : [])];
   }), ...(s.tourDeCampagne ? bateauxDeLaRoute(s, s.compagnieDuGroupe, route) : []).map((b): DepartOffert => ({ mode: b.vehicleId, uid: b.uid }))];
   return offerts.flatMap((offert) => {
     const { mode, uid, conduite: { allure, rythme, epreuve } = {} } = offert;
@@ -442,20 +452,12 @@ const tronconsDe = (points: readonly { x: number; y: number }[]): Trait[] =>
   points.slice(1).map((b, i) => ({ x1: points[i].x, y1: points[i].y, x2: b.x, y2: b.y }));
 /** La boîte `b` et le trait `t` se coupent-ils : la part du trait que la boîte retient (découpe de Liang-Barsky) n'est
  *  pas vide. PUR. */
-export function coupeLeTrait(b: Boite, t: Trait): boolean {
-  const [dx, dy] = [t.x2 - t.x1, t.y2 - t.y1];
-  let [debut, fin] = [0, 1];
-  for (const [p, q] of [[-dx, t.x1 - b.x], [dx, b.x + b.l - t.x1], [-dy, t.y1 - b.y], [dy, b.y + b.h - t.y1]]) {
-    if (p === 0) {
-      if (q <= 0) return false;
-      continue;
-    }
-    const r = q / p;
-    if (p < 0) debut = Math.max(debut, r);
-    else fin = Math.min(fin, r);
-    if (debut >= fin) return false;
-  }
-  return true;
+export function coupeLeTrait({ x, y, l, h }: Boite, { x1, y1, x2, y2 }: Trait): boolean {
+  if (Math.max(x1, x2) <= x || Math.min(x1, x2) >= x + l || Math.max(y1, y2) <= y || Math.min(y1, y2) >= y + h) return false;
+  const dx = x2 - x1, dy = y2 - y1;
+  if (dx === 0 || dy === 0) return true;
+  const gauche = (x - x1) / dx, droite = (x + l - x1) / dx, haut = (y - y1) / dy, bas = (y + h - y1) / dy;
+  return Math.max(0, Math.min(gauche, droite), Math.min(haut, bas)) < Math.min(1, Math.max(gauche, droite), Math.max(haut, bas));
 }
 
 /** Les armes d'un lieu sur sa marque, en largeurs de sa marque : la pastille de son emblème, de côté `pastille`, sur un
@@ -500,7 +502,8 @@ export function boiteDeLaMarque(cote: number, { embleme, tenant }: { embleme: bo
  *  de même dès le premier niveau, sa flèche fût-elle contre une autre. Avant ce niveau, le lieu se montre en symbole réduit (`ECHELLE_DU_LIEU_SANS_NOM`) ou en point, et son symbole n'y
  *  arrête rien.
  *  Symboles et noms gardent leur taille à l'écran, leur taille au plan divisée par le zoom. Un nom en cartouche se pose dans son ruban, rembourré de `RUBAN` corps, et le
- *  coin se prend sur le bord du ruban. Masqué (`null`) quand aucun coin ne tient au niveau le plus fort. Le rang d'un
+ *  coin se prend sur le bord du ruban. Quand aucun coin ne tient au niveau le plus fort,
+ *  la pose se rejoue, ce nom posé d'abord à ce seul niveau ; masqué (`null`) quand la reprise n'en nomme pas plus. Le rang d'un
  *  lieu se lit de l'état : le lieu du plan où se tient le groupe (`groupe`), les bouts des routes ouvertes depuis lui
  *  (`bouts`), le rang du cartouche (`ORDRE_DU_RANG`), la Taille décroissante, sans Taille, l'ordre des lieux. Le décor
  *  n'arrête aucun nom.
@@ -515,63 +518,74 @@ function placerLesEtiquettes(lieux: readonly NoeudDuPlan[], groupe: string | und
   };
   const rangs = lieux.map(rang);
   const ordre = lieux.map((_, i) => i).sort((a, b) => rangs[a].reduce((d, v, k) => d || v - rangs[b][k], 0) || a - b);
-  const posees: Boite[][] = niveaux.map(() => []);
-  const marques: Boite[][] = niveaux.map(() => []);
-  const places: { etiquette: Etiquette | null; apparition: number | null }[] = lieux.map(() => ({ etiquette: null, apparition: null }));
-  for (const i of ordre) {
-    const { l } = lieux[i];
-    const c = centres[i];
-    const marque = boites[i];
-    const mesure = MESURE_DU_NOM[l.bandeau ?? 'sans'];
-    const corpsDuNom = mesure.corps * corpsDesLignes * CADRE.w;
-    const lNom = l.nom.length * mesure.chasse * corpsDuNom;
-    const r = l.bandeau ? RUBAN * corpsDuNom : 0;
-    const hNom = corpsDuNom * INTERLIGNE + 2 * r;
-    const larg = lNom + 2 * r;
-    const m = HALO * corpsDuNom;
-    const coins = (e: number): { gauche: number; haut: number; ancre: NomPose['ancre']; x: number }[] => {
-      const [droite, gauche, dessous, dessus] = [marque.x + marque.l + e, marque.x - e, marque.y + marque.h + e, marque.y - e - hNom];
-      return [
-        { gauche: -larg / 2, haut: dessous, ancre: 'milieu', x: 0 },
-        { gauche: droite, haut: -hNom / 2, ancre: 'debut', x: droite + r },
-        { gauche: gauche - larg, haut: -hNom / 2, ancre: 'fin', x: gauche - r },
-        { gauche: -larg / 2, haut: dessus, ancre: 'milieu', x: 0 },
-        ...[dessous, dessus].flatMap((h) => [larg / 2, -larg / 2].map((f) => ({ gauche: -larg / 2 + f, haut: h, ancre: 'milieu' as const, x: f }))),
-        ...[dessus, dessous].flatMap((h) => [
-          { gauche: droite, haut: h, ancre: 'debut' as const, x: droite + r },
-          { gauche: gauche - larg, haut: h, ancre: 'fin' as const, x: gauche - r },
-        ]),
-      ];
-    };
-    const sansNom = (b: Boite, n: number) => !posees[n].some((o) => coupe(o, b));
-    const libre = (b: Boite, n: number) => sansNom(b, n) && !marques[n].some((o) => coupe(o, b));
-    const tient = (b: Boite, n: number, egard: boolean, surLesRoutes: boolean) => {
-      const ici = aLEchelle(c, b, niveaux[n]);
-      const surUnSymbole = (egard || n === niveaux.length - 1) && symboles[n].some((o, j) => j !== i && coupe(o, ici));
-      return (n === 0 || dansLeCadre(ici)) && libre(ici, n) && !surUnSymbole && (l.sortie ? sansNom : libre)(symboles[n][i], n) && (surLesRoutes || !traits.some((t) => coupeLeTrait(ici, t)));
-    };
-    const enDernier = l.sortie ? 0 : niveaux.length - 1;
-    const essais = (ecart: number, surLesRoutes: boolean, depuis: number) => niveaux.flatMap((_, k) => (k < depuis ? [] : [true, false].flatMap((egard) => coins(ecart).map((coin) => ({ k, egard, surLesRoutes, coin, b: { x: coin.gauche - m, y: coin.haut - m, l: larg + 2 * m, h: hNom + 2 * m } })))));
-    const ecartes = Array.from({ length: LIGNES_D_ECART }, (_, j) => essais(m + (j + 1) * hNom, false, enDernier)).flat();
-    const candidats = [...essais(m, false, 0), ...ecartes, ...essais(m, true, enDernier)];
-    const pris = (l.sortie ? candidats.sort((a, b) => a.k - b.k) : candidats)
-      .find(({ k, egard, surLesRoutes, b }) => niveaux.every((_, n) => n < k || tient(b, n, egard, surLesRoutes)));
-    if (!pris) continue;
-    niveaux.forEach((z, n) => {
-      if (n < pris.k) return;
-      posees[n].push(aLEchelle(c, pris.b, z));
-      marques[n].push(symboles[n][i]);
-    });
-    const { coin } = pris;
-    const dy = (coin.haut + r) / CADRE.h;
-    const pivot = coin.ancre === 'milieu' ? { dx: 0, dy: coin.haut < 0 ? marque.y / CADRE.h : dy } : { dx: coin.x / CADRE.w, dy };
-    const nom: NomPose = { dx: coin.x / CADRE.w, dy, ancre: coin.ancre, corps: corpsDuNom / CADRE.w, largeur: lNom / CADRE.w, pivot };
-    const etiquette: Etiquette = l.bandeau
-      ? { ...nom, cartouche: { dx: coin.gauche / CADRE.w, dy: coin.haut / CADRE.h, largeur: (lNom + 2 * r) / CADRE.w, hauteur: hNom / CADRE.h } }
-      : nom;
-    places[i] = { etiquette, apparition: pris.k };
+  /** Les noms posés dans l'ordre des lieux, ceux des `reserves` d'abord, au seul niveau le plus fort. */
+  const poser = (reserves: readonly number[]) => {
+    const posees: Boite[][] = niveaux.map(() => []);
+    const marques: Boite[][] = niveaux.map(() => []);
+    const places: { etiquette: Etiquette | null; apparition: number | null }[] = lieux.map(() => ({ etiquette: null, apparition: null }));
+    for (const i of [...reserves, ...ordre.filter((k) => !reserves.includes(k))]) {
+      const { l } = lieux[i];
+      const c = centres[i];
+      const marque = boites[i];
+      const mesure = MESURE_DU_NOM[l.bandeau ?? 'sans'];
+      const corpsDuNom = mesure.corps * corpsDesLignes * CADRE.w;
+      const lNom = l.nom.length * mesure.chasse * corpsDuNom;
+      const r = l.bandeau ? RUBAN * corpsDuNom : 0;
+      const hNom = corpsDuNom * INTERLIGNE + 2 * r;
+      const larg = lNom + 2 * r;
+      const m = HALO * corpsDuNom;
+      const coins = (e: number): { gauche: number; haut: number; ancre: NomPose['ancre']; x: number }[] => {
+        const [droite, gauche, dessous, dessus] = [marque.x + marque.l + e, marque.x - e, marque.y + marque.h + e, marque.y - e - hNom];
+        return [
+          { gauche: -larg / 2, haut: dessous, ancre: 'milieu', x: 0 },
+          { gauche: droite, haut: -hNom / 2, ancre: 'debut', x: droite + r },
+          { gauche: gauche - larg, haut: -hNom / 2, ancre: 'fin', x: gauche - r },
+          { gauche: -larg / 2, haut: dessus, ancre: 'milieu', x: 0 },
+          ...[dessous, dessus].flatMap((h) => [larg / 2, -larg / 2].map((f) => ({ gauche: -larg / 2 + f, haut: h, ancre: 'milieu' as const, x: f }))),
+          ...[dessus, dessous].flatMap((h) => [
+            { gauche: droite, haut: h, ancre: 'debut' as const, x: droite + r },
+            { gauche: gauche - larg, haut: h, ancre: 'fin' as const, x: gauche - r },
+          ]),
+        ];
+      };
+      const sansNom = (b: Boite, n: number) => !posees[n].some((o) => coupe(o, b));
+      const libre = (b: Boite, n: number) => sansNom(b, n) && !marques[n].some((o) => coupe(o, b));
+      const tient = (b: Boite, n: number, egard: boolean, surLesRoutes: boolean) => {
+        const ici = aLEchelle(c, b, niveaux[n]);
+        const surUnSymbole = (egard || n === niveaux.length - 1) && symboles[n].some((o, j) => j !== i && coupe(o, ici));
+        return (n === 0 || dansLeCadre(ici)) && libre(ici, n) && !surUnSymbole && (l.sortie ? sansNom : libre)(symboles[n][i], n) && (surLesRoutes || !traits.some((t) => coupeLeTrait(ici, t)));
+      };
+      const enDernier = l.sortie ? 0 : niveaux.length - 1;
+      const essais = (ecart: number, surLesRoutes: boolean, depuis: number) => niveaux.flatMap((_, k) => (k < (reserves.includes(i) ? niveaux.length - 1 : depuis) ? [] : [true, false].flatMap((egard) => coins(ecart).map((coin) => ({ k, egard, surLesRoutes, coin, b: { x: coin.gauche - m, y: coin.haut - m, l: larg + 2 * m, h: hNom + 2 * m } })))));
+      const ecartes = Array.from({ length: LIGNES_D_ECART }, (_, j) => essais(m + (j + 1) * hNom, false, enDernier)).flat();
+      const candidats = [...essais(m, false, 0), ...ecartes, ...essais(m, true, enDernier)];
+      const pris = (l.sortie ? candidats.sort((a, b) => a.k - b.k) : candidats)
+        .find(({ k, egard, surLesRoutes, b }) => niveaux.every((_, n) => n < k || tient(b, n, egard, surLesRoutes)));
+      if (!pris) continue;
+      niveaux.forEach((z, n) => {
+        if (n < pris.k) return;
+        posees[n].push(aLEchelle(c, pris.b, z));
+        marques[n].push(symboles[n][i]);
+      });
+      const { coin } = pris;
+      const dy = (coin.haut + r) / CADRE.h;
+      const pivot = coin.ancre === 'milieu' ? { dx: 0, dy: coin.haut < 0 ? marque.y / CADRE.h : dy } : { dx: coin.x / CADRE.w, dy };
+      const nom: NomPose = { dx: coin.x / CADRE.w, dy, ancre: coin.ancre, corps: corpsDuNom / CADRE.w, largeur: lNom / CADRE.w, pivot };
+      const etiquette: Etiquette = l.bandeau
+        ? { ...nom, cartouche: { dx: coin.gauche / CADRE.w, dy: coin.haut / CADRE.h, largeur: (lNom + 2 * r) / CADRE.w, hauteur: hNom / CADRE.h } }
+        : nom;
+      places[i] = { etiquette, apparition: pris.k };
+    }
+    return { places, posees, manquent: lieux.flatMap((_, i) => (places[i].etiquette ? [] : [i])) };
+  };
+  let pose = poser([]);
+  for (let reserves = pose.manquent; pose.manquent.length;) {
+    const essai = poser(reserves);
+    if (essai.manquent.length >= pose.manquent.length) break;
+    pose = essai;
+    reserves = [...reserves, ...essai.manquent];
   }
-  return { places, emprise: emprise([...symboles.flat(), ...posees.flat(), ...decor], auxProportions) };
+  return { places: pose.places, emprise: emprise([...symboles.flat(), ...pose.posees.flat(), ...decor], auxProportions) };
 }
 
 /** Les boîtes du décor de la carte `map` au cadre : chaque pose (`decor`) à la largeur d'un symbole à son échelle,
@@ -875,7 +889,8 @@ export function planDepuis(s: Jeu & Partial<CatalogueDeLaPartie>, map: WorldMap,
     places: montres ? visibles.filter((p) => montres.includes(p.id)) : visibles,
     routes: map.routes.filter((r) => !r.horsPiste),
   }, (p) => tailleDuLieu(p, ctx), cat, (lieu) => factionQuiTient(s, lieu));
-  const { routes, auPlan, decor } = projete;
+  const { auPlan, decor } = projete;
+  const routes = projete.routes.filter(aSonTrait);
   const iciAuPlan = ici ? auPlan(ici.id) : undefined;
   const lieux = projete.noeuds.map(({ porteur, ...n }): NoeudDuPlan => ({
     ...n,

@@ -5,13 +5,13 @@
  * facilite d'un cran la demande faite à Bernhardt ; l'expérience, entre les 20 et 50 PX du livre, compte la preuve gardée intacte ;
  * la Comtesse prend le profil du Vampire ; le comte réveillé la nuit s'accorde sur un Test opposé, pour 30 PX.
  */
-import type { Effect } from '../../../src/data/schemas/defs-scenes/effets';
 import {
   effetDArgentDuGroupe,
   flowFromEffects,
   testFlow,
   type Catalogue,
   type Dialogue,
+  type Effect,
   type FlowDeScene,
   type Scene,
   type SceneEntity,

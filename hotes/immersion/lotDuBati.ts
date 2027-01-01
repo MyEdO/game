@@ -11,10 +11,17 @@ export function rendreSesTableaux(geometrie: BufferGeometry) {
 
 /** Des couleurs de trois canaux sur seize bits en quatre : aucune carte graphique ne lit six octets par sommet, le navigateur en
  *  garderait une copie convertie. */
-export function enQuatreCanaux(couleurs: Uint16Array): Uint16Array {
+function enQuatreCanaux(couleurs: Uint16Array): Uint16Array {
   const quatre = new Uint16Array(couleurs.length / 3 * 4).fill(0xffff);
   for (let i = 0, j = 0; i < couleurs.length; i += 3, j += 4) { quatre[j] = couleurs[i]; quatre[j + 1] = couleurs[i + 1]; quatre[j + 2] = couleurs[i + 2]; }
   return quatre;
+}
+
+/** Des couleurs de trois canaux sur seize bits, chacune en quatre octets : dix bits par canal. */
+export function enDixBits(couleurs: Uint16Array): Uint32Array {
+  const serrees = new Uint32Array(couleurs.length / 3), dix = (v: number) => Math.round(v * 1023 / 65535);
+  for (let i = 0; i < serrees.length; i++) serrees[i] = dix(couleurs[3 * i]) | (dix(couleurs[3 * i + 1]) << 10) | (dix(couleurs[3 * i + 2]) << 20) | (3 << 30);
+  return serrees;
 }
 
 /** Un lot de l'atelier a déjà ses couleurs linéaires et ses coordonnées dans son repère de pose. */

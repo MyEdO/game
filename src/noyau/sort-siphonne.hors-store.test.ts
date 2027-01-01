@@ -199,6 +199,7 @@ describe('Le Sort siphonné : l’adversaire d’un Sort acquis le détourne. VD
 
   it.each(['ennemis', 'groupe'] as const)('un Sort de contact détourné, porteur %s : il doit toucher (LDB 46 l.108)', (camp) => {
     poser(camp, CONTACT, { x: [5, 1, 6] });
+    combattant('mage').characteristics['capacite-de-combat'] = 50; // LDB 14 l.206
     const vues = jouer({ auTest: { contactDuSort: 100 } });
     expect(vues.filter((e) => e.kind === 'contactDuSort')).toHaveLength(1);
     expect(aveugles(), 'à 100, le porteur manque').toEqual([]);

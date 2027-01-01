@@ -56,7 +56,7 @@ import {
   type SensDuPrix,
   qualitesSues,
 } from '../noyau/index';
-import { bibliothequeDe } from '../data/schemas/catalogue/catalogue';
+import { documentsDe } from '../data/schemas/catalogue/catalogue';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import { metierDAcheteurSchema } from '../data/schemas/grammaire/offreDuMarchand';
 import { accorder, enTete, listeEt, nomEtNombre, t, type MsgKey } from '../i18n';
@@ -521,7 +521,7 @@ function magique(s: Partie, m: Marchand, regard: RegardAuComptoir, cat: Catalogu
   const servi = essais.find((e) => e.id === m.destinataire && !e.refus) ?? premierServi(essais, cat);
   const nomDeLaPiece = (c: NonNullable<typeof choisi>) => (vue.objet ? itemLabel(vue.objet, cat) : c.trapping.label);
   const collection = suivant && COLLECTION_DE[suivant.axe];
-  const texteDe = (id: string) => (collection ? codexLookupById(collection, id, bibliothequeDe(cat), cat)?.desc : undefined);
+  const texteDe = (id: string) => (collection ? codexLookupById(collection, id, documentsDe(cat), cat)?.desc : undefined);
   const retenus = pris && suivant ? suivant.valeurs.filter((v) => (suivant.axe === 'pieceCapacite' ? vue.composition.atouts.includes(v.valeur as string) : v.valeur === suivant.courant)) : [];
   const poser = (v: { valeur: unknown }): JeuDeLHote | undefined => {
     if (suivant!.axe !== 'pieceCapacite') return choix(suivant!.axe, v.valeur);

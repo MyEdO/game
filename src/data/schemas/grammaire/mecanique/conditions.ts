@@ -20,7 +20,8 @@ import { combatFeatureSchema } from '../valeurs/combat';
 import { moneySchema } from '../valeurs/monnaie';
 import { ouReserve, drLuSchema } from '../valeurs/plages';
 import { ruleValueSchema } from '../valeurs/variantes';
-import { formuleSansTirageSchema } from '../valeurs/formules';
+import { saisonSchema } from '../valeurs/meteo';
+import { formulaSchema, formuleSansTirageSchema } from '../valeurs/formules';
 import { graviteSchema } from '../justice';
 import { refuserLePalierInconnu } from '../jauge';
 import { relationDuContactSchema, serviceDuContactSchema } from '../contacts';
@@ -194,6 +195,8 @@ const compareSubjectSchema = z.union([
   nommerChamps(z.strictObject({ who: actorRefSchema, ecart: ecartDeStatutSchema }), { who: { label: "acteur" }, ecart: { label: "écart de Statut avec l’autre acteur", hint: "En Échelons, de −2 à 2 ; en Statut, qui est au-dessus : 1, 0 ou −1" } }),
   nommerChamps(z.strictObject({ who: actorRefSchema, ecartAvecLeLieu: z.literal('echelon') }), { who: { label: "acteur" }, ecartAvecLeLieu: { label: "écart d’Échelon avec l’établissement où se tient le groupe" } }),
   nommerChamps(z.strictObject({ who: actorRefSchema, jauge: ref('jauge') }), { who: { label: "acteur" }, jauge: { label: "score de la jauge", hint: "D’un navire : celle du bord où il se tient" } }),
+  variante('Dé tiré', nommerChamps(z.strictObject({ tire: z.string().min(1), de: z.lazy(() => formulaSchema).optional(), auMJ: z.literal(true).optional() }), { tire: { label: 'valeur liée', texte: { regime: 'technique' } }, de: { label: 'tirage', hint: 'Absent : le tirage que le même enchaînement a défini sous ce nom' }, auMJ: { label: 'lu du meneur seul', hint: 'Le dé tombe sans fenêtre ni annonce aux joueurs' } })),
+  nommerNoeud(z.number(), { label: 'nombre' }),
 ]);
 /** La valeur d'une Caractéristique (ou de son Bonus) d'un acteur, à son `facteur`. */
 const valeurDeCaracteristiqueSchema = nommerChamps(z.strictObject({ who: actorRefSchema, characteristic: charKeySchema, bonus: z.boolean().optional(), facteur: z.number().optional() }), { who: { label: "acteur"  }, characteristic: { label: "caractéristique" }, bonus: { label: "bonus" }, facteur: { label: "facteur" } });
@@ -380,13 +383,15 @@ function branchesDeCondition<R>(renvoi: z.ZodType<R>, admises: readonly Conditio
     variante('Statut du groupe ≥', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('status'), atLeast: statutSchema, who: partySelectorSchema.optional(), carriere: enumNomme({ entree: 'au Statut d’entrée de sa carrière' }).optional() }), { kind: { label: "type"  }, atLeast: { label: "minimum" }, who: { label: "acteur"  }, carriere: { label: "Statut lu" } }), 'conditionDe', 'condition.status')),
     variante('Valeur du porteur (comparaison)', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('compare'), subject: compareSubjectSchema, op: compareOpSchema, value: compareValueSchema }).superRefine((o, ctx) => {
       // La Taille de deux acteurs se compare en cran, jamais en catégorie absolue. LDB 85 l.342-354 ; CRB 115 l.206-216
-      const champDe = (c: object): unknown => ('field' in c ? c.field : undefined);
-      const valeur = typeof o.value === 'object' ? champDe(o.value) : undefined;
+      const champDe = (c: object | number): unknown => (typeof c === 'object' && 'field' in c ? c.field : undefined);
+      const valeur = champDe(o.value);
       if (valeur === 'size') ctx.addIssue({ code: 'custom', path: ['value', 'field'], message: 'compare : la Taille d’un autre acteur se lit en « cranDeTaille », des deux côtés.' });
       if ((champDe(o.subject) === 'cranDeTaille') !== (valeur === 'cranDeTaille')) ctx.addIssue({ code: 'custom', path: ['value'], message: 'compare : « cranDeTaille » se compare au « cranDeTaille » d’un autre acteur, jamais à un littéral ni à un autre champ.' });
-      if (('ecart' in o.subject || 'ecartAvecLeLieu' in o.subject) && typeof o.value !== 'number') ctx.addIssue({ code: 'custom', path: ['value'], message: 'compare : un écart de Statut se compare à un nombre.' });
+      if (typeof o.subject === 'object' && ('ecart' in o.subject || 'ecartAvecLeLieu' in o.subject) && typeof o.value !== 'number') ctx.addIssue({ code: 'custom', path: ['value'], message: 'compare : un écart de Statut se compare à un nombre.' });
     }), { kind: { label: "type"  }, subject: { label: "sujet" }, op: { label: "opération"  }, value: { label: "valeur" } }), 'conditionDe', 'condition.compare')),
     variante('Marge (DR)', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('slThreshold'), op: compareOpSchema, value: z.union([nommerNoeud(z.number(), { label: 'nombre' }), valeurDeCaracteristiqueSchema, variante('Palier', palierDuJetSchema)]), de: drLuSchema.optional() }), { kind: { label: "type"  }, op: { label: "opération"  }, value: { label: "valeur" }, de: { label: "DR lu" } }), 'conditionDe', 'condition.slThreshold')),
+    // CRB 024 l.41-45
+    variante('Réussite du Test', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('testReussi'), critique: z.literal(true).optional() }), { kind: { label: "type" }, critique: { label: "Critique, sur un double" } }), 'conditionDe', 'condition.testReussi')),
     variante('Maladresse du Test', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('maladresse') }), { kind: { label: "type"  } }), 'conditionDe', 'condition.maladresse')),
     // VDM 49 l.29
     variante('Le Test est un double', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('double') }), { kind: { label: "type" } }), 'conditionDe', 'condition.double')),
@@ -411,6 +416,8 @@ function branchesDeCondition<R>(renvoi: z.ZodType<R>, admises: readonly Conditio
     variante('Terrain sous le corps', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('terrain'), who: actorRefSchema, est: refs('terrain', { min: 1 }) }), { kind: { label: "type" }, who: { label: "acteur" }, est: { label: "terrains", texte: { regime: "technique" } } }), 'conditionDe', 'condition.terrain')),
     // LDB 43 l.115
     variante('En plein air', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('pleinAir') }), { kind: { label: "type" } }), 'conditionDe', 'condition.pleinAir')),
+    // CRB 031 l.41-46
+    variante('Saison du calendrier', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('saison'), parmi: z.array(saisonSchema).min(1) }), { kind: { label: "type" }, parmi: { label: "saisons" } }), 'conditionDe', 'condition.saison')),
     // VDM 49 l.22
     variante('Dans la brume, le brouillard, la fumée ou une vapeur', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('dansLaBrume') }), { kind: { label: "type" } }), 'conditionDe', 'condition.dansLaBrume')),
     // LDB 19 l.155 ; EDOC 084 l.174-176

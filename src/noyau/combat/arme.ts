@@ -33,6 +33,7 @@ import {
   atoutsRelevesDe,
   defautsIgnoresDe,
   prixDuTourbillon,
+  armesDuTirRapide,
 } from '../../engine/combatFeatures/dispatch';
 import { applyOps } from '../../engine/ops';
 import { dataLabel } from '../../data/schemas/dataLabel';
@@ -45,6 +46,7 @@ import { apercoit, demasquer } from '../../engine/perception';
 import { bandeDe, campOf, relationBetween } from '../../engine/relations';
 import { assautDuCamp } from '../blocs';
 import { loadRegister, weaponLoaded, objetSourceDeLArme } from '../../engine/weaponLoad';
+import { armeTenueDe } from '../../engine/items/lots';
 import { auService } from '../../engine/items/postes';
 import { weaponWithAmmo, loadedAmmo, munitionDuCoup, porteeDeTir, libelleMunitionRequise, munitionQuiManque } from '../../engine/items/munitions';
 import type { TrappingResolver } from '../../data/schemas/trappings.types';
@@ -136,10 +138,7 @@ export function activeCombatant(battle: BattleState): Combatant | undefined {
  *  persiste : à appeler une seule fois par attaque, avant le 1er jet, pas sur une relance. LDB 14 l.202 ; LDB 16 l.125 */
 export function applyIncomingAdvantage(get: Get, attacker: Combatant, target: Combatant, weapon: Weapon): void {
   const adv = incomingAdvantage(target, weapon.type, get().catalogue);
-  if (adv > 0) {
-    campGain(get, attacker, adv, 'contenu');
-    attacker.gainedAdvThisRound = true;
-  }
+  if (adv > 0) campGain(get, attacker, adv, 'contenu');
 }
 
 /** Le coup d'un invisible que `target` n'aperçoit pas : elle est Surprise, et sait qu'on l'attaque (effet
@@ -330,6 +329,11 @@ export function refusDuDetourne(get: Get<JeuAvecCatalogue>, attaquant: Combatant
     ? { motif: 'detourneDeLaCible', qui: nomDe(attaquant), cible: nomDe(cible), ...(seraAverti(attaquant, cible) ? { averti: true } : {}) } : null;
 }
 
+/** Les armes que `c` peut choisir pour le coup `pa` : celles du Tir rapide (`armesDuTirRapide`), sinon toutes celles qu'il
+ *  tient. LDB 11 l.103 ; CRB 021 l.254 */
+export const armesDuCoup = (c: Combatant, pa: Pick<AttaqueEnCours, 'interrupt'>, cat: Catalogue): Weapon[] =>
+  (pa.interrupt ? armesDuTirRapide(c, cat) : c.weapons).filter((w) => !!w.uid);
+
 /** Les deux armes de `c` (`paireTenue`), chacune prête (`refusDeLArmeSansCible`) ; `undefined` sans paire.
  *  LDB 10 l.763-769 ; LDB 14 l.136 ; CRB 036 l.209 */
 export function paireDesDeuxArmes(get: Get<JeuAvecCatalogue>, c: Combatant): { principale: Weapon; secondaire: Weapon } | undefined {
@@ -359,7 +363,8 @@ export function refusDeLArmeSansCible(get: Get<JeuAvecCatalogue>, active: Combat
     return { motif: 'equipeTropReduite', ...tir };
   const interdite = refusDAttaquer(active, w.type === 'distance' ? 'distance' : 'melee', catalogueDu(get()));
   if (interdite) return interdite;
-  if (w.uid != null && armeTientUnPion(b?.combatants ?? [], w.uid))
+  const { uid } = armeTenueDe(w, active.weapons);
+  if (uid != null && armeTientUnPion(b?.combatants ?? [], uid))
     return { motif: 'armeQuiEntrave', ...tir };
   if (impossibleHorsDeSaTaille(w, active.size, catalogueDu(get()))) // ADE II 12 l.108
     return { motif: 'armeHorsDeSaTaille', ...tir };

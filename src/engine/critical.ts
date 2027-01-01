@@ -1,7 +1,7 @@
 /** LDB 18 l.17+53 ; AA 45 l.15 ; CRB 038 l.45-53 */
 import type { CleCodex } from '../data/schemas/_cles-de-dataset.generated';
 import { findTableEntry, tableOuverte } from './tables';
-import { bonus, effectiveChar } from './characteristics';
+import { bonusDe } from './characteristics';
 import { brasPresents } from './localisationDuCoup';
 import { BodyShape, Combatant, FORMES_DE_PERSONNAGE, HitLocation } from './types';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -149,7 +149,7 @@ export function findCritEntrySuffered(
 
 /** LDB 18 l.17 ; #1595 c.6222318751. */
 function severiteLdb(target: Combatant, overkill: number, cat: Catalogue): number {
-  return overkill > 0 && overkill < bonus(effectiveChar(target, 'endurance', cat)) ? -20 : 0;
+  return overkill > 0 && overkill < bonusDe(target, 'endurance', undefined, cat) ? -20 : 0;
 }
 
 /** AA 45 l.15 ; CRB 038 l.45 */
@@ -450,7 +450,7 @@ export function resolveCritique(
   { overkill = 0, severite = 0, origine, forcedRoll, modeDeTouche, entree }: TirageDuCritique & ModulationDuCritique,
   cat: Catalogue = catalogueDuProcessus(),
 ): CriticalResolved {
-  const be = bonus(effectiveChar(target, 'endurance', cat));
+  const be = bonusDe(target, 'endurance', undefined, cat);
   const table = critTableKeyFor(location);
   const rangees = critTableRows(jeu, table, cat);
   const nommee = modeDeTouche ? rangeeDuMode(jeu, table, modeDeTouche, cat) : entree !== undefined ? garanti(rangees.find((r) => r.id === entree), entree, 'rangée nommée du tableau des Critiques') : undefined;

@@ -18,7 +18,7 @@
  */
 import { effectRef, Combatant, UpkeepDeferTest, type Difficulty } from './types';
 import type { IssueDeTest } from './issueDeTest';
-import { effectiveChar, bonus } from './characteristics';
+import { bonusDe } from './characteristics';
 import { type TestDesigne } from './skills';
 import {
   retirerLEtat,
@@ -111,7 +111,7 @@ function entreeSansRecuperation(c: Combatant, cat: Catalogue): EntreeDuJournal |
 /** Le cycle des maladies de la fiche `c` (`cycleDeFiche`), à son Bonus d'Endurance. */
 const cycleDe = (c: Combatant, defer: UpkeepDeferTest, peutDeclarer: CycleDeFiche['peutDeclarer'], cat: Catalogue,
   perdre: NonNullable<OpsCtx['onPerteHorsCoup']>): CycleDeFiche =>
-  cycleDeFiche(c, defer, () => bonus(effectiveChar(c, 'endurance', cat)), peutDeclarer, cat, perdre);
+  cycleDeFiche(c, defer, () => bonusDe(c, 'endurance', undefined, cat), peutDeclarer, cat, perdre);
 
 /** Le temps de `depuis` à `jusqua`, en minutes d'horloge, vécu par les maladies de la fiche `c` (`vivreLesMaladies`), Tests de fin
  *  différés à `defer`, puis ses États portés réconciliés et le Test de chaque fin de symptôme due (`finsDeSymptome`) différé.
@@ -336,7 +336,7 @@ export function applyRecoveryDay(
   jour: JourDeRecuperation = { journeesDeRepos: 0 },
 ): void {
   if (c.dead || c.outOfRencontre || tempsSuspendu(c) || unstable(c, cat)) return; // ADE3 47 l.57
-  const be = bonus(effectiveChar(c, 'endurance', cat));
+  const be = bonusDe(c, 'endurance', undefined, cat);
   // CRB 038 l.13. La clôture ne joue aucun des effets du sommeil (CRB 042 l.93-95).
   if (jour.blessuresARecuperer !== undefined) return rendreLesBlessures(c, recoveryRoll, be, a, cat, jour);
   a.push(...regagnerLesCaracteristiques(c, (regain) => (regain.parJourDeRepos ?? 0) * jour.journeesDeRepos));

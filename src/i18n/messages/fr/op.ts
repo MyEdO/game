@@ -113,6 +113,7 @@ export const op = {
   'op.paSansLocalisation': '{name} : aucune Localisation touchée — les Points d’Armure sont inchangés.',
   'op.corruptionRetiree': '{name} : {delta} Point{s} de Corruption (total {total}).',
   'op.corruptionAjoutee': '{name} : +{amount} Point{s} de Corruption (total {total}).',
+  'op.teinte': '{name} change de couleur : {couleur}.',
   'op.pecheAjoute': '{name} a péché contre son dieu : +{n} Point{s} de Péché (total {total}).',
   'op.pecheRetire': '{name} : −{n} Point{s} de Péché (total {total}).',
   'op.ressourceGagnee': '{name} : +{n} Point{s} de {res}{duree}{src} (total {total}).',

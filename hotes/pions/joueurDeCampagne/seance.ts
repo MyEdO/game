@@ -2,6 +2,7 @@
 import { t } from '../../../src/i18n';
 import type { PartieDeCampagne } from '../../../src/hote/partieDeCampagne';
 import type { Visite } from '../immersion';
+import type { GroupeEnVisite } from '../groupeEnVille';
 import type { SorteDePartie } from '../../../src/hote/coop/protocol';
 import { type CoupJoue, type PartieDeLHote, journalRelu } from '../../../src/hote/jouerLeJeu';
 import { type AffaireOuverte, type LancementDePartie, type VisiteOuverte, ouvrirLaPartieJoueur } from '../../../src/hote/joueurDeCampagne';
@@ -53,7 +54,7 @@ export type Retour = (autre?: SaveGame) => void;
 
 export interface Promenade {
   destination(lieu: string): Visite | undefined;
-  ouvrir(visite: Visite, retour: () => void): { suspendre(pause: boolean): void; fermer(): void };
+  ouvrir(visite: Visite, retour: () => void): { suspendre(pause: boolean): void; annoncer(texte: string): void; fermer(): void };
 }
 
 /** La table d'une partie en ligne, vue de la session d'un de ses joueurs : ce que sa session lui dit. MyEdO/game#5325 */
@@ -214,9 +215,13 @@ export interface EtatDeSeance {
   lecture: 'carte' | 'bande' | null;
   retirees: ReturnType<typeof avisDesRetraits>;
   fermerLeLieu: Jeu | null;
-  /** La ville où le groupe peut marcher, et sa promenade en cours. */
+  /** La ville où le groupe peut marcher, et sa promenade en cours : `null` tant qu'un combat l'a fermée, à rouvrir ; `dit` : ce qu'elle a annoncé en dernier ; `relire` : sa conversation a changé ; et les gestes
+   *  que la séance lui prête (`gestesDePromenade.ts`). */
   destination?: Visite;
-  balade?: { controle: ReturnType<Promenade['ouvrir']>; lieu: string; marchand: boolean };
+  balade?: {
+    controle: ReturnType<Promenade['ouvrir']> | null; groupe: GroupeEnVisite; scenario: string; dit: string | null;
+    relire(): void; reprendreLaPage(): void;
+  };
   /** Un calcul du tour attend que la page ait peint : aucun geste ne part. MyEdO/game#7392 */
   calculDu: boolean;
   /** En ligne, un autre joueur tient l'affaire ou la fenêtre du monde : la suite l'attend (`poursuivre`). */
@@ -297,12 +302,23 @@ export const entamee = (seance: Seance) => seance.joueur.avancement() !== 'sansM
 export const refusDuGeste = (seance: Seance, jeu: Jeu): string | null => (seance.lecture && ('type' in jeu || 'suite' in jeu || 'creation' in jeu) ? t('ecran.table.donnes') : seance.joueur.refusDuJeu(jeu));
 /** Pourquoi la visite ne se quitte pas : le site ouvert, ou dont la rangée ne se connaît qu'à l'entrée. */
 export const refusDeRepartir = (seance: Seance): string | null => (seance.visite ? refusDeRendreLaVisite(etat(seance), seance.visite.visite) : null);
+/** Ferme la ville où le groupe marche, et rend la page à sa séance ; `aRouvrir` : il y reviendra dès qu'il aura la main. */
+export const rangerLaPromenade = (seance: Seance, aRouvrir = false) => {
+  const { balade } = seance;
+  if (!balade) return;
+  const { controle } = balade;
+  balade.controle = null;
+  if (!aRouvrir) seance.balade = undefined;
+  controle?.fermer();
+  seance.section.hidden = false;
+};
+
 /** Met `neuf` à la place de ce que la séance montrait et tenait de sa partie. */
 export function remplacer(seance: Seance, neuf: EtatDeSeance): void {
-  seance.balade?.controle.fermer();
+  rangerLaPromenade(seance);
   seance.semaine?.page.fermer();
   seance.carte?.controle.abort();
-  Object.assign(seance, { balade: undefined, chapitreLu: undefined, metiersVus: undefined, sceneVue: undefined, regardee: undefined }, neuf);
+  Object.assign(seance, { chapitreLu: undefined, metiersVus: undefined, sceneVue: undefined, regardee: undefined }, neuf);
 }
 /** Ferme la partie joueur et rend la page à l'observation. */
 export const quitter = (seance: Seance) => {
@@ -312,7 +328,7 @@ export const quitter = (seance: Seance) => {
 };
 export const fermer = (seance: Seance) => {
   musique.jouer(null);
-  seance.balade?.controle.fermer();
+  rangerLaPromenade(seance);
   seance.semaine?.page.fermer();
   seance.afficher({ type: 'repos', refus: null });
   seance.controle.abort();

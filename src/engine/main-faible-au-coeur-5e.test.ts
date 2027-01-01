@@ -35,8 +35,8 @@ const fixtures = (offHandPenalty: { perLevel: number; zeroAt: number }): Omit<Li
   'weaponGroups.json': [groupe(GROUPE), groupe(GROUPE_DEFENSIF, [{ id: 'defensive' }])],
   'qualities.json': [{ id: PARADE, type: 'qualities', label: 'Parade de fixture', polarite: 'atout', subType: 'arme', desc: '', source: SOURCE, capabilities: { parade: true } }],
   'talents.json': [
-    { id: AMBIDEXTRE, type: 'talents', label: 'Ambidextre de fixture', max: 2, test: null, desc: '', specs: [], source: SOURCE, combat: { offHandPenalty } },
-    { id: DEUX_ARMES, type: 'talents', label: 'Deux armes de fixture', max: 1, test: null, desc: '', specs: [], source: SOURCE, combat: { paradeADeuxArmes: ['dague'] } },
+    { id: AMBIDEXTRE, type: 'talents', label: 'Ambidextre de fixture', max: 2, desc: '', specs: [], source: SOURCE, combat: { offHandPenalty } },
+    { id: DEUX_ARMES, type: 'talents', label: 'Deux armes de fixture', max: 1, desc: '', specs: [], source: SOURCE, combat: { paradeADeuxArmes: ['dague'] } },
   ],
   'trappings.json': [{
     id: DAGUE, type: 'trappings', label: 'Dague de fixture', accord: 'feminin', categorie: 'melee', subType: { id: idDeFixture('weaponGroup', GROUPE) }, enc: 0,

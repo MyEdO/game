@@ -39,8 +39,8 @@ import {
   type TestResult,
   estJete,
   hydrateTR,
-  extendedTestStep,
 } from '../../engine/tests';
+import { extendedTestStep } from '../../engine/testEtendu';
 import { issueDeTest, type IssueDeTest } from '../../engine/issueDeTest';
 import { hullNavalTraits } from '../../engine/navalTraits';
 import {
@@ -67,7 +67,7 @@ import {
 } from '../../engine/skills';
 import { estOpDuMonde } from '../../engine/famillesDOps';
 import type { EnvironnementDeScene } from '../../data/schemas/grammaire/valeurs/enums';
-import { auteurDeLEffet, auteurDuFlow, type ContexteDOps, type OpsCtx, sourceDuCtx } from '../../engine/ops/contexte';
+import { auteurDeLEffet, auteurDuFlow, type ContexteDOps, gelerOpsCtx, type OpsCtx, sourceDuCtx } from '../../engine/ops/contexte';
 import type { Formula, FormuleAuDR } from '../../engine/ops/formules';
 import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
 import { incomingTestLines, requiredTerrains } from '../../engine/ops/passifs';
@@ -249,6 +249,7 @@ import { ciblePsyLue } from '../../engine/psych/ciblage';
 import { ciblesDeTrauma, TRAITS_DE_TRAUMA } from '../../engine/psychology';
 import { touchActors } from '../combatOrParty';
 import { campSpend, spendableAdvantage } from './advantagePool';
+import { departagerLElan, frappeSansElan } from './elanDeLOppose';
 import { adversairesEngages } from './surnombre';
 import { partagerLaChance, refusDeLaChance } from '../reserveCommune';
 import { adversairesADesigner, largeurDeLEtendue } from '../monde/combatGeometry';
@@ -642,7 +643,7 @@ export function etapeDeLAdversaire(
 ): BuiltCascadeStep | undefined {
   const { source, differeLaSuite } = etape.meta ?? {};
   return monoStep({
-    id: `${etape.id}-adverse`, kind: 'adverseDuTestOppose', label: etape.label, icon: etape.icon, actor: adversaire, difficulty,
+    id: `${etape.id}-adverse`, kind: 'adverseDuTestOppose', label: garanti(etape.label, etape.id, 'intitulé du Test opposé'), icon: etape.icon, actor: adversaire, difficulty,
     ligne: { ...ligne, test: { ...sujet, contexte: sujet.contexte ?? 'oppose' }, whenHolds }, stake,
     meta: { ...(source ? { source } : {}), ...(differeLaSuite ? { differeLaSuite } : {}), opposeEnAttente: { etape, opposition: { ...opposition, issueDuFige: true } } },
   }, cat);
@@ -899,10 +900,10 @@ export function jouerLesFinsDEffet(get: Get, set: SetFn, c: Combatant, echus: re
 /** Un effet d'`echus` ouvrait à `c` le terrain infranchissable (`offTerrainMod`) où il se tient, et rien d'autre ne le lui
  *  ouvre : ses drapeaux de position se reposent (`placeCombatant`), et il y est immergé. LDB 42 l.33 ; MSRC 53 l.7-9 */
 function quitterSonTerrain(get: Get, set: SetFn, c: Combatant, echus: readonly ActiveEffect[]): void {
-  const { scene, catalogue: cat } = get();
+  const { battle, scene, catalogue: cat } = get();
   const ouverts: readonly string[] = echus.flatMap((e) => (e.passive ?? []).flatMap((o) => (o.op === 'offTerrainMod' ? [o.terrain.id] : [])));
   if (!scene || !c.pos || !ouverts.length) return;
-  placeCombatant(c, scene, c.pos, cat);
+  placeCombatant(c, scene, c.pos, cat, battle);
   const sol = terrainSousLeCorps(scene, c.pos, cat);
   if (!ouverts.includes(sol) || terrainEntree(sol, cat)?.walkable || requiredTerrains(c, cat, () => largeurDeLEtendue(scene, c.pos!)).includes(sol)) return;
   openWaterExposure(get, set, [c], { mode: 'immersion' });
@@ -1410,6 +1411,7 @@ export function resolveFlowTest(ctx: ExecCtx, node: Extract<Flow, { kind: 'test'
     const gel = { aT, attackerName: nomDe(attacker), ...opposedAttackerFreeze(opp), ...accordes };
     const defenseur = campDuJet(nomDe(c), sujetDuTestDeclenche(teste, ft, difficulty, oc.source), t);
     enfiler([entreeDOppositionFigee(gel, defenseur, o.winner, cat)]);
+    enfilerAuJournal(ctx.get, ctx.set, departagerLElan(ctx.get, { c, teste }, { c: attacker, teste: gel.test }, { success: o.winner === 'defenseur', ...(o.winner === 'egalite' ? { statuQuo: true as const } : {}) }, { defenderMustWin: opp.defenderMustWin, sansElan: frappeSansElan(ctx.freeAttack) }), c.id);
     const main = releverLaMain(ctx.get);
     const issue = issueDeTest(o.defender, { gagne: branchSuccess, net: round?.clos?.net ?? o.defender.sl - o.attacker.sl }, cat);
     const lines = round && !round.clos ? [] : applyTriggeredTestBranch(cible, issue, { onSuccess: node.reussite, onFail: node.echec }, garde ? { ...exec, opsCtx: { ...oc, ...jetAuDRNet(o, garde) } } : exec);
@@ -1810,19 +1812,9 @@ export function routeTriggeredTest(
     // L'étape porte le VOCABULAIRE de la branche (`target`/`caster`) : c'est lui qui, à la reprise,
     // envoie branche et continuation au marcheur d'ACTEUR (`reprendreTestSubi`) plutôt qu'à celui de
     // scène. Ids seuls, même prédicat que l'`extraMeta` de l'étape de cascade (`resolveFlowTest`,
-    // `extraMeta`) : le lanceur n'entre que lorsqu'il DIFFÈRE du sujet. Le libellé de la source voyage
-    // avec : la reprise la nomme comme la porte en combat (`nomDeSource`, ci-dessous).
-    const subi = {
-      ...(actor.id !== target.id ? { casterId: actor.id } : {}),
-      ...(opsCtx?.label ? { label: opsCtx.label } : {}),
-      ...(opsCtx?.source ? { source: opsCtx.source } : {}),
-      ...(opsCtx?.auteurId !== undefined ? { auteurId: opsCtx.auteurId } : {}),
-      ...(opsCtx?.drDIncantation !== undefined ? { drDIncantation: opsCtx.drDIncantation } : {}),
-      ...(opsCtx?.drDOption !== undefined ? { drDOption: opsCtx.drDOption } : {}),
-      ...(opsCtx?.franchissement ? { franchissement: opsCtx.franchissement } : {}),
-      ...(opsCtx?.critiqueId ? { critiqueId: opsCtx.critiqueId, origineDuCoup: opsCtx.origineDuCoup, location: opsCtx.location } : {}),
-      ...(opsCtx?.regenerable ? { regenerable: opsCtx.regenerable } : {}),
-    };
+    // `extraMeta`) : le lanceur n'entre que lorsqu'il DIFFÈRE du sujet. Le contexte gelé de
+    // l'effet voyage avec : la reprise joue la branche comme la porte en combat.
+    const subi = { ...(opsCtx ? gelerOpsCtx(opsCtx) : {}), ...(actor.id !== target.id ? { casterId: actor.id } : {}) };
     openSkillTest(get, set, ft, cc, flow.reussite, flow.echec, { actorId: target.id, issueTue: opsCtx?.issueTue, subi });
     return;
   }

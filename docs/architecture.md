@@ -127,8 +127,8 @@ déclare les seules zones du dépôt.
 | `pions` (`hotes/pions/`) | affichage : la carte tactique d'une page web, ses cases, arêtes et décors connus, les pions d'un combat et son seul écran, figé ou joué au clic, les écrans de gestion d'une bande, et la carte du monde, au kit commun | `hote`, le kit (`kit`), les feuilles et `immersion` par `hotes/immersion/immersion.ts` |
 | `immersion` (`hotes/immersion/`) | rendu 3D de la carte avec `three` (#7142), ses dialogues d’habitants au kit commun | `noyau` par `src/noyau/index.ts`, le kit (`kit`) et les feuilles, comme `pions` et `godot` |
 | `kit` (`hotes/kit/`) | affichage : le kit d'interface web commun, ses jetons, ses primitives et ses polices, lu par `pions`, `immersion` et les maquettes (`godot`) | `hote` en type seul |
-| `roguelite` (`projets/roguelite/`) | projet : le roguelite | les droits d'un projet (`DROITS_D_UN_PROJET`), l'affichage `pions` et les ouvertures déclarées dans `COUCHES` |
-| `jeu-de-role` (`projets/jeu-de-role/`) | projet : le jeu de rôle | les droits d'un projet, les affichages `pions` et `godot` (ses maquettes) et les ouvertures déclarées dans `COUCHES` |
+| `roguelite` (`projets/roguelite/`) | projet : le roguelite | les droits d'un projet (`DROITS_D_UN_PROJET`), l'affichage `pions` |
+| `jeu-de-role` (`projets/jeu-de-role/`) | projet : le jeu de rôle | les droits d'un projet, les affichages `pions` et `godot` (ses maquettes) |
 | `malepierre` (`projets/malepierre/`) | projet : malepierre | les droits d'un projet (`DROITS_D_UN_PROJET`), l'affichage `pions` |
 | `chroniques` (`projets/chroniques/`) | projet : chroniques | les droits d'un projet (`DROITS_D_UN_PROJET`), l'affichage `pions` |
 | `atelier-pnj` (`projets/atelier-pnj/`) | projet : l'Atelier des PNJ | les droits d'un projet (`DROITS_D_UN_PROJET`), l'affichage `pions` |
@@ -144,12 +144,9 @@ déclare les seules zones du dépôt.
   (`fermeParLeProjet` : son dossier est sous `projets/`). Sa ligne se construit
   avec `ligneDeProjet(dossier, { affichages, outillage })`. Le constructeur applique les droits communs d'un
   projet (ceux des affichages, sans `scenes`) et ajoute les affichages déclarés sous `hotes/`. L’outillage désigne
-  les modules hors des zones qu'il lit. Les ouvertures historiques se lisent dans `COUCHES`.
-  Chacune donne le droit d'importer la zone et retire sa porte. En CI, `scripts/guards/ouvertures-des-projets.mjs` vérifie
-  que ces ouvertures ne font que décroître et que chacune renvoie à un ticket ouvert (#5198).
+  les modules hors des zones qu'il lit. Il n'accepte rien d'autre (#5007).
 - **Un hôte du noyau ne nomme aucun verbe** (`src/hote/derive-du-noyau.hors-store.test.ts`) : la garde juge
-  chaque zone de `HOTES_DU_NOYAU`, projets compris, sauf celle dont la ligne ouvre le noyau hors de sa porte
-  (`COUCHES[zone].ouvertures.noyau`). Une zone entre dans le périmètre de la garde au retrait de cette ouverture.
+  chaque zone de `HOTES_DU_NOYAU`, projets compris.
 
 - **Le noyau ne lit de l'hôte que ce que l'hôte lui fournit** (mur `murs/sans-hote`) : la graine du RNG de
   bataille, la cadence, le catalogue de la partie (règles maison comprises), l'appel différé (`programmer`, `src/noyau/plateforme.ts`), le héros

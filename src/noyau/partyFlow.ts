@@ -316,6 +316,7 @@ import {
   herosPlaces,
   nommesPlaces,
   alliesDuHeros,
+  couchageDeLaRecrue,
 } from './compagnies';
 import { nommerALaFondation, refusDEquiperLHomme, refusDePrendreALHomme, porteursDuPot, tientSaBourse, type EtatDesRangs } from './lieutenants';
 import { refusDeLaCompagnie } from './besoinsDeCompagnie';
@@ -1281,7 +1282,7 @@ export function designerLObjet(get: Get, set: Set, uid: string, designe: string)
 
 /** Les doses de poison que porte `hero` et que son objet `solvant` peut recevoir. ZI 47 l.113 */
 export const dosesAVerser = (hero: Combatant, solvant: ItemInstance, resolveTrapping: TrappingResolver): ItemInstance[] =>
-  (hero.items ?? []).filter((i) => i.uid !== solvant.uid && !i.destroyed && estUnPoison(ficheDObjetPorte(i, resolveTrapping)));
+  (hero.items ?? []).filter((i) => i.uid !== solvant.uid && !i.destroyed && estUnPoison(ficheDObjetPorte(i, resolveTrapping), resolveTrapping));
 
 /** Pourquoi `hero` ne peut pas verser une dose dans son objet `solvant`, ou, `doseUid` nommée, pourquoi pas celle-là.
  *  ZI 47 l.113-115 */
@@ -1861,7 +1862,7 @@ export function recruterLeHeros(get: Get, set: Set, heros: HerosEngage, compagni
   poserLEntrepriseDeDepart(get, set, recrute);
   const dotation = richesseDeLEngagement(heros, s.catalogue);
   if (!('monnaie' in dotation)) get().ecrireAuJournal(verserLaRichesse(get, set, recrute, dotation));
-  ouvrirLesDesDeLEngage(get, set, recrute, [...possessionsDeLEngagement(heros, s.catalogue), ...('monnaie' in dotation ? [dotation] : [])]);
+  ouvrirLesDesDeLEngage(get, set, recrute, [...possessionsDeLEngagement(heros, s.catalogue), ...couchageDeLaRecrue(s, compagnieDeLEntree(s, entree), recrute, s.catalogue), ...('monnaie' in dotation ? [dotation] : [])]);
   if ('pretire' in heros) offrirUnSecret(get, set, recrute, heros.pretire);
   const richesse = richesseDeLaCompagnie(s, compagnieDeLEntree(s, entree));
   seedStartingPossessions(get, set, [recrute]);

@@ -21,6 +21,8 @@ import { insertByInitiative } from '../combatSetup';
 import { estMeneeParSonPilote } from '../airVoyageFlow';
 import { estUnAeronef } from '../../engine/airNavigation';
 import { jouerLesFinsDEffet } from './triggeredTest';
+import { tomberDuCiel } from './vol';
+import { refermer } from '../stateFields';
 
 /** Fin des TÉLÉGRAPHES d'intention (`actorAim`, `actorMove`, `actorAoe`) — chacun appartient au GESTE de son
  *  AUTEUR : posé quand l'IA déclare son geste, effacé au SEAM où naît la ligne de journal de ce geste
@@ -28,13 +30,13 @@ import { jouerLesFinsDEffet } from './triggeredTest';
  *  à l'exécution du geste ou à son AVORTEMENT, et par son seul auteur (#1143, #3058). Tant
  *  qu'une fenêtre suspend le tour sans rien résoudre, il TIENT. Idempotents. */
 export function clearActorAim(get: Get, set: SetFn, auteurId: string): void {
-  if (get().actorAim?.fromId === auteurId) set({ actorAim: null });
+  if (get().actorAim?.fromId === auteurId) set(refermer('actorAim'));
 }
 export function clearActorMove(get: Get, set: SetFn, auteurId: string): void {
-  if (get().actorMove?.id === auteurId) set({ actorMove: null });
+  if (get().actorMove?.id === auteurId) set(refermer('actorMove'));
 }
 export function clearActorAoe(get: Get, set: SetFn, auteurId: string): void {
-  if (get().actorAoe?.casterId === auteurId) set({ actorAoe: null });
+  if (get().actorAoe?.casterId === auteurId) set(refermer('actorAoe'));
 }
 export function effacerLesTelegraphes(get: Get, set: SetFn, auteurId: string): void {
   clearActorAim(get, set, auteurId);
@@ -47,10 +49,10 @@ export function effacerLesTelegraphes(get: Get, set: SetFn, auteurId: string): v
  *  tirs d'interruption (`ouvrirLeRound`) et le `turn` de recette (`devtools.ts`). Le site y ajoute ce qui
  *  lui est propre (index du Tour, Mouvement/Action déjà perdus, état de Round). Une valeur neuve par appel (`reachable`). */
 export function etatDeTourNeuf(): Pick<BattleState, 'action' | 'teleportes' | 'selectedAttack' | 'selectedSpellId' | 'selectedSupportUid' | 'sortLibre' | 'magieDuTour' | 'movementUsed' | 'movedPreAction' | 'trajetDuTour' | 'acted' | 'balayagesDuTour'
-  | 'reserveTenue' | 'actionPerdue' | 'engageAuDebutDuTour' | 'actionsDePlus' | 'actionAchetee' | 'loadoutSwapped' | 'stances' | 'reachable' | 'preview' | 'runBudget' | 'reserveDeMouvement' | 'moveDeFuite' | 'quittes' | 'fearGate' | 'moveSnapshot' | 'rupture'> {
+  | 'reserveTenue' | 'actionPerdue' | 'engageAuDebutDuTour' | 'partiEnVol' | 'actionsDePlus' | 'actionAchetee' | 'loadoutSwapped' | 'stances' | 'reachable' | 'preview' | 'runBudget' | 'reserveDeMouvement' | 'moveDeFuite' | 'quittes' | 'fearGate' | 'moveSnapshot' | 'rupture'> {
   return {
     action: null, teleportes: undefined, selectedAttack: undefined, selectedSpellId: null, selectedSupportUid: undefined, sortLibre: undefined, magieDuTour: undefined, movementUsed: 0, movedPreAction: false, trajetDuTour: undefined, acted: false, balayagesDuTour: undefined,
-    reserveTenue: undefined, actionPerdue: undefined, engageAuDebutDuTour: undefined, actionsDePlus: undefined, actionAchetee: undefined,
+    reserveTenue: undefined, actionPerdue: undefined, engageAuDebutDuTour: undefined, partiEnVol: undefined, actionsDePlus: undefined, actionAchetee: undefined,
     loadoutSwapped: false, stances: {}, reachable: new Map(), preview: null, runBudget: null, reserveDeMouvement: null, moveDeFuite: null, quittes: undefined, fearGate: null, moveSnapshot: null, rupture: undefined,
   };
 }
@@ -91,9 +93,12 @@ export function sonTourSOuvre(s: Jeu & Partial<CatalogueDeLaPartie>, c: Combatan
     && !refusDeDepenserLaDetermination(s, c, 'retirerUnEtat', COND.inconscient));
 }
 
-/** Un Turn de `parId` sauté : son début, puis sa fin (`ecoulerLeTour`). CRB 021 l.63 */
+/** Un Turn de `parId` sauté : son début, où tombe qui ne peut plus voler (`tomberDuCiel`), puis sa fin (`ecoulerLeTour`).
+ *  CRB 021 l.63 ; LDB 85 l.435 */
 export function sauterLeTour(get: Get, set: SetFn, parId: string): void {
   ecoulerLeTour(get, set, parId, 'debut');
+  const saute = inBattleId(get().battle, parId);
+  if (saute) tomberDuCiel(get, set, saute);
   ecoulerLeTour(get, set, parId, 'fin');
 }
 

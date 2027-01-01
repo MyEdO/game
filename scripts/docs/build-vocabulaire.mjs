@@ -94,7 +94,7 @@ function rendu() {
     ['Tests : modificateur, DR, relance, inversion, gate', /modificateur de test|modificateur au test|\bDR\b|relanc|inversion|\bgate\b|tests? (?:du|de la|d'|li[ée]s|par)|tous les tests|^(?:reussiteDOffice|assistance|maladresseIgnoree|incomingTestMod|testInterdit|imposeLeDe|issueDuTest|deuxJets|testEtenduDeChacun)\b/i],
     ['Traits de créature : octroyer, retirer', /\btraits?\b/i],
     ['Voyage par Étapes : nombre d’Étapes, Activités de voyage, embuscade de la route, monture en fuite, retard du trajet, événement dû, porte et Test étendu en chemin, bête cédée, gain de la victoire', /^(?:evenementDu|enfoncerEnRoute|testEtenduEnRoute|cederUneBete|aLaVictoireEnRoute)\b|[ée]tapes du trajet|activit[ée] de voyage|embuscade de la route|monture (?:en fuite|retrouv[ée]e|perdue)|exposition \(voyage\)|retard du trajet/i],
-    ['Transformation, métamorphose, forme alternative', /m[ée]tamorphose|transformation|forme bestiale|forme alternative/i],
+    ['Transformation, métamorphose, forme alternative, couleur prise', /^teinter\b|m[ée]tamorphose|transformation|forme bestiale|forme alternative/i],
     ['Tour de jeu : gagner ou perdre son Action, son Mouvement', /^(?:actionSupplementaire|restriction|tourImpose|testDAgir|gesteOffert|fermerLeGesteOffert|retirerDuJeu)\b|perd(?:re| sa prochaine) (?:action|mouvement)|test par action|gate d'action|perte de tour/i],
     ['Enfants : consentir, concevoir', /^concevoir\b/i],
     ['Invocation, créatures, bestiaire, reconstitution', /invocation|invoque|cr[ée]atures?\b|bestiaire|reconstitution|ré-invocation|^(?:detourneDeLAuteur|allegeance|donnerUnOrdre)\b/i],

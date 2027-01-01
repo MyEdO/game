@@ -25,7 +25,7 @@ import {
   issueDeLaDefense,
   jouerLInfluence,
   journaliserLeCoup,
-  leverLEffetDeLAction,
+  cesserDEffrayer,
   leverParLaTrahison,
   rebondir,
   suiteSurLaVictime,
@@ -97,7 +97,8 @@ import { echelleDe } from '../../geometry/grid';
 import { type Catalogue, entreeDe } from '../../data/schemas/catalogue/catalogue';
 import { loadRegister, objetSourceDeLArme, reloadProgressOf } from '../../engine/weaponLoad';
 import { setReloadProgress } from '../../engine/items/munitions';
-import { bestDefenseMode, refusDeLaPiece } from '../combatManeuvers';
+import { refusDeLaPiece } from '../combatManeuvers';
+import { bestDefenseMode, contexteEnMelee } from './choixDeDefense';
 import { horsDuTirEnSelle, mountOf } from '../mount';
 import { emitCombatEvent } from '../combatEvents';
 import { drainPendingLog, enfilerAuJournal } from '../effets/journal';
@@ -220,6 +221,7 @@ function tuerDOffice(get: Get, set: SetFn, attacker: Combatant, target: Combatan
   engagerParLeCoup(attacker, target, weapon, suite);
   const surpris = retirerLEtat(target, COND.surpris, 1, get().catalogue); // LDB 16 l.139 ; LDB 85 l.43
   const avantLeCoup = instantaneAvantLeCoup(target);
+  const coup = coupSansDefense(attacker, target); // nommé tant que la victime voit qui la frappe
   const mort: Applique = [];
   marquerLeCoup(target, attacker, weapon);
   viderLesBlessures(target, attacker.id, mort, get().catalogue);
@@ -231,7 +233,7 @@ function tuerDOffice(get: Get, set: SetFn, attacker: Combatant, target: Combatan
   bus.emit(EVT.ANIM_ATTACK, { from: attacker.id, to: target.id, result: res, kind: 'melee', defense: 'aucune', weapon, parryWeapon: res.parryWeapon, creatureAttack: creatureAttackKind(weapon), coup: coupApplique(res) });
   const b = get().battle ? markActed(get, set) : null; // scellé AVANT la copie du journal (le déclencheur y pousse ses lignes)
   const log = [
-    ev('attaque', coupSansDefense(attacker, target), attacker.id, target.id),
+    ev('attaque', coup, attacker.id, target.id),
     ...evLines(surpris, 'information', target.id), ...evLines(mort, 'mort', target.id), ...evLines(delies, 'information', target.id),
     ...evLines(encaisserLAire(get, set, suite.passe, attacker, target, weapon, { ...res, damage: degatsDuTir }, suite.depense), 'tir', attacker.id, target.id),
     ...evLines(jouerLAgression(get, set, suite.passe, attacker, target), 'etat', attacker.id),
@@ -278,14 +280,13 @@ function interrompreParLaBlessure(cible: Combatant, cat: Catalogue): void {
 /** Le coup crédite l'attaquant plus tard : la suite le diffère, ou il vient de l'éperonnage. EW 18 l.39 */
 const avantageDiffere = (suite: SuiteDeCoup): boolean => !!(suite.deferAttackerAdvantage || suite.eperonnage);
 
-/** Le coup consomme la visée et la pénalité de Maladresse de l'attaquant, sauf la frappe passive, jouée sur un Test de défense.
+/** Le coup consomme la visée de l'attaquant, sauf la frappe passive, jouée sur un Test de défense.
  *  LDB 10 l.1033 ; LDB 85 l.71 ; LDB 14 l.61 ; CRB 036 l.175 */
 function employerLaVisee(get: Get, attacker: Combatant, suite: SuiteDeCoup): void {
   const declare = suite.enchainement;
   if ((declare?.mode === 'defenseVisee' ? declare.queue.suite.enchainement : declare)?.mode === 'apresCoup') return;
   gacherLaVisee(get().battle, attacker, 'action', get().catalogue);
   attacker.pointage = undefined;
-  attacker.nextActionPenalty = undefined;
 }
 
 /** L'attaquant qui perd l'échange sur un double réussi place tout de même un Critique. LDB 14 l.3 ; LDB 13 l.183 ; CRB 036 l.72-74 */
@@ -302,7 +303,8 @@ function critiqueMalgreLaDefaite(get: Get, set: SetFn, attacker: Combatant, targ
 function montrerLeCoup(get: Get, set: SetFn, attacker: Combatant, target: Combatant, weapon: Weapon, res: AttackResult, coup: EntreeDuCoup): void {
   const { battle, catalogue: cat } = get();
   const kind = weapon.type === 'distance' ? 'distance' : 'melee';
-  const defense = kind === 'distance' || isInanimate(target) ? 'aucune' : bestDefenseMode(target, cat);
+  const jouee = res.defenderDetail?.mode;
+  const defense = kind === 'distance' || isInanimate(target) ? 'aucune' : jouee && jouee !== 'substituee' ? jouee : bestDefenseMode(target, cat, contexteEnMelee(get(), target, attacker, weapon));
   if (attacker.pos && target.pos) {
     const tournee = kind === 'distance' && battle && horsDuTirEnSelle(get(), battle, attacker, target, weapon, cat) ? mountOf(battle, attacker) : undefined;
     set((s: Jeu) => avecLesCapsDuGeste(s, [...(tournee ? [[tournee, target] as const] : []), [attacker, target], [target, attacker]]));
@@ -324,7 +326,7 @@ function signalerLeCoup(get: Get, set: SetFn, coup: {
   const { joueLAction, leveSurEchec } = entreeDe('skills', res.defenderDetail?.competenceSubstituee?.id, cat)?.combatSubstitute ?? {};
   if (battle && joueLAction) {
     log.push(...evLines(jouerLInfluence(get, battle, opposant, joueLAction.id, [attacker], res.advantageTo === 'defenseur' ? 'gagne' : res.hit ? 'perdu' : 'statuQuo'), 'etat', opposant.id));
-  } else if (res.hit && leveSurEchec) log.push(...evLines(leverLEffetDeLAction(get, opposant, leveSurEchec.id), 'peur', opposant.id));
+  } else if (battle && res.hit && leveSurEchec) log.push(...evLines(cesserDEffrayer(get, battle, opposant, leveSurEchec.id), 'peur', opposant.id));
   const deLAttaquant = () => ({
     get, set, battle, self: attacker, weapon, res, ...(objetDuCoup ? { objet: objetDuCoup } : {}), ...(firedAmmo ? { munition: firedAmmo } : {}), sink: auJournal(target.id),
     triggerCtx: { victim: target, weapon, woundsDealt: res.woundsLost, issue: issues.attaquant, location: res.location, attackKind: creatureAttackKind(weapon), attackType: weapon.type },

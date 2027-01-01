@@ -45,7 +45,7 @@ import { touchActors } from './combatOrParty';
 import { ecrireLesZones, garderLesFichesDesPnj, removeEntities, retirerDeSaScene } from './combatPlacement';
 import { placeZoneFromOp } from './combat/coup';
 import { magieDuLieu, sceneDuLieu } from './magieDuLieu';
-import { deDuFigurant, naitreAuxTraits, placerLeCouple } from './monde/spawn';
+import { deDuFigurant, naitreAuxTraits, placeCombatant, placerLeCouple } from './monde/spawn';
 import { bus, EVT } from './bus';
 import { addEntity } from './sceneEdit/entites';
 import { posesOctroyees } from '../engine/traitOctroye';
@@ -376,7 +376,7 @@ function convoquer(get: Get, set: SetFn, caster: Combatant, summon: Invocation, 
     ?? freeTilesNear(scene, presents, proie?.pos ?? centre, nes.ids.length, premier, cat, undefined, vise && !proie ? 0 : undefined);
   const venus = places.map((pos, i) => {
     const c = i === 0 ? premier : invoquer(i);
-    c.pos = pos;
+    placeCombatant(c, scene, pos, cat, presents);
     if (defunt && i === 0) return c;
     const laisse = borne && {
       metres: valeurSansTirage(borne.metres, caster, cat), ...(borne.autour === 'lanceur' ? {} : { centre: feu ? { ...feu.pos } : pos }),

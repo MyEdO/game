@@ -18,6 +18,7 @@ import {
   JEUNE_ESPACE_MO,
   VARIABLE_PARTIE,
 } from './scripts/test/partition.mjs';
+import { exportsEnValeurs } from './scripts/test/exportsEnValeurs.mjs';
 import { forksRenouveles } from './scripts/test/ouvriers.mjs';
 import { ARMEMENT_DU_SOURCE, envDeRendu } from './scripts/guards/lib/serrureDesProjets.mjs';
 
@@ -54,6 +55,7 @@ export default defineConfig({
       },
     },
     proseSource(),
+    exportsEnValeurs(),
   ],
   resolve: {
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },

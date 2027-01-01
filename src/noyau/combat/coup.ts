@@ -5,6 +5,7 @@ import type { BattleState, Jeu } from '../etat';
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
 import { catalogueDu } from '../../engine/catalogueDu';
 import type { Get, Set as SetFn } from '../flowTypes';
+import type { IdDIntimidation } from '../designations';
 import type { DecisionDeCritique } from '../pendings/critique';
 import type { SouffleAuPoint, MunitionPerdue } from '../pendings/cloture';
 import type { ReactionDeBouclier } from '../pendings/test';
@@ -20,7 +21,7 @@ import type { Applique } from '../../engine/faits';
 import { DIR8_DELTA, DIR8_ORDER } from '../../geometry/dir8';
 import type { Dir8 } from '../../geometry/dir8';
 import type { AttackResult } from '../../engine/combat';
-import { defenseTestOf, rateSurLocalisationAbsente } from '../../engine/combat';
+import { armeADesarmer, defenseTestOf, rateSurLocalisationAbsente } from '../../engine/combat';
 import { clearEngagementOf } from '../../engine/engagement';
 import { dir8Schema } from '../../data/schemas/grammaire/valeurs/enums';
 import { adversairesEngages } from './surnombre';
@@ -75,7 +76,7 @@ import { issueDeTest } from '../../engine/issueDeTest';
 import { armeSousLaConsequence } from '../../engine/weaponDamage';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { entreeDe } from '../../data/schemas/catalogue/catalogue';
-import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
+import type { Catalogue, EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
 import { hauteurDe, poserLesSols } from '../monde/scene';
 import type { SolPose } from '../monde/scene';
 import { echelleDe } from '../../geometry/grid';
@@ -83,7 +84,7 @@ import { placeCombatant, placerLeCouple, terrainSousLeCorps } from '../monde/spa
 import { corpsQuiRecule, mountMovement, mountOf, desengagerLeCouple } from '../mount';
 import { vehiculeDeBord } from '../monde/shipPostes';
 import { refreshAllDefendedPsych, clearPsychOf, PSY } from '../../engine/psychology';
-import { pushAway } from '../monde/path';
+import { pushAway } from '../monde/projection';
 import type { Pt } from '../monde/path';
 import { porteeEnCases } from '../../engine/grid';
 import { bus, EVT } from '../bus';
@@ -91,7 +92,9 @@ import { moveEnv } from '../monde/combatGeometry';
 import { displaceSmaller, applyZoneCrossings, ecrireLesZones, subirLaPerteDuSol, tomberOuSePoser } from '../combatPlacement';
 import { enfilerAuJournal, revealPurpose } from '../effets/journal';
 import { comptePorteursDeSuite, confierLaSuite } from '../effets/suites';
-import { noterLInfluence } from '../../engine/influence';
+import { crochetDuSol } from '../objetsAuSol';
+import { cesserDeCraindre, FUITE_DE_QUI_OBEIT, noterLInfluence } from '../../engine/influence';
+import { fearsBy } from '../../engine/skillCombatApps';
 import type { IssueDInfluence } from '../../engine/influence';
 import { aiDriven, defenseSurfaced } from '../netOwnership';
 import { tenuParUnHumain } from '../sieges';
@@ -177,15 +180,37 @@ export function jouerLInfluence(get: Get, battle: BattleState, auteur: Combatant
   return issue === 'perdu' ? leverLEffetDeLAction(get, auteur, actionId) : [];
 }
 
+/** `auteur` rate un Test ultérieur contre ceux que son action `actionId` effraie : tous cessent de le craindre, et il ne les
+ *  reprend qu'à un prochain Round (`cesserDeCraindre`). LDB 09 l.287 */
+export function cesserDEffrayer(get: Get, battle: BattleState, auteur: Combatant, actionId: Id<'action'>): EntreeDuJournal[] {
+  for (const c of battle.combatants) if (fearsBy(c, auteur, actionId)) cesserDeCraindre(c, auteur, actionId);
+  return leverLEffetDeLAction(get, auteur, actionId);
+}
+
 /** L'op `op` de l'action `actionId` de `auteur`, appliquée à chacune des `cibles`, pour `rounds` Rounds quand l'action les
  *  borne : la pose d'Intimider, de Dresser et de l'Emprise, la levée de leur Peur. LDB 09 l.204, l.217, l.287 */
 export const opsDeLAction = (get: Get, battle: BattleState, cibles: readonly Combatant[], op: GameOp, auteur: Combatant, actionId: string, rounds?: number): EntreeDuJournal[] =>
   opDeLaSource(get, battle, cibles, op, auteur, { kind: 'action', id: actionId }, { ...(rounds !== undefined ? { defaultDurationRounds: rounds } : {}), label: nomDe(auteur) });
 
 /** L'op `op` de `auteur`, appliquée à chacune des `cibles` au nom de `source`. */
-export function opDeLaSource(get: Get, battle: BattleState | null, cibles: readonly Combatant[], op: GameOp, auteur: Combatant, source: OpsCtx['source'], reste: Pick<OpsCtx, 'label' | 'defaultDurationRounds'> = {}): EntreeDuJournal[] {
+export function opDeLaSource(get: Get, battle: BattleState | null, cibles: readonly Combatant[], op: GameOp, auteur: Combatant, source: OpsCtx['source'], reste: Pick<OpsCtx, 'label' | 'defaultDurationRounds' | 'armeVisee' | 'onLacher' | 'resolveTrapping'> = {}): EntreeDuJournal[] {
   const cat = get().catalogue;
   return cibles.flatMap((c) => applyOps(c, [op], { ...reste, source, idNeuf: get().forgerUnId, auteurId: auteur.id, tourDeLAuteur: !!battle && tientLeTour(battle, auteur.id), catalogue: cat }));
+}
+
+/** L'ordre `ordre` de l'action `action` de `mover` : ceux des `cibles` qui cèdent lâchent leur arme ou prennent la fuite ; à son
+ *  Test raté, `tenu` faux, ceux que son Intimidation effrayait ne le craignent plus (`leveSurEchec`). LDB 09 l.207, l.287 */
+export function jouerLOrdre(get: Get, set: SetFn, battle: BattleState, mover: Combatant, action: IdDIntimidation, ordre: NonNullable<EntreeDuDataset<'regles'>['ordre']>, cibles: readonly Combatant[], tenu: boolean): EntreeDuJournal[] {
+  const cat = get().catalogue;
+  const leve = entreeDe('skills', ordre.skill.id, cat)?.combatSubstitute?.leveSurEchec;
+  if (!tenu) return leve ? cesserDEffrayer(get, battle, mover, leve.id) : [];
+  const source = { kind: 'action' as const, id: action };
+  const sol = crochetDuSol(get, set);
+  return cibles.flatMap((c) => {
+    if (ordre.effet === 'fuir') return opDeLaSource(get, battle, [c], FUITE_DE_QUI_OBEIT, mover, source, { label: nomDe(mover) });
+    const armeVisee = armeADesarmer(c, sol.resolveTrapping, cat);
+    return armeVisee ? opDeLaSource(get, battle, [c], { op: 'disarm' }, mover, source, { label: nomDe(mover), armeVisee, ...sol }) : [];
+  });
 }
 
 /** Attaquer un allié lève de `auteur` le plafond qui tenait jusqu'à sa trahison (`ActiveEffect.regainDeFortune`), et lui rend toute sa
@@ -292,7 +317,7 @@ export function accorderLesSols(get: Get, set: SetFn, finies?: readonly BattleZo
   set({ scene: apres });
   const corps = (battle?.combatants ?? []).flatMap((c) => (c.pos && !isStructure(c) ? [{ c, pos: { ...c.pos } }] : []));
   for (const { c, pos } of corps)
-    if (hauteurDe(scene, pos) !== hauteurDe(apres, pos) || terrainSousLeCorps(scene, pos, cat) !== terrainSousLeCorps(apres, pos, cat)) placeCombatant(c, apres, pos, cat);
+    if (hauteurDe(scene, pos) !== hauteurDe(apres, pos) || terrainSousLeCorps(scene, pos, cat) !== terrainSousLeCorps(apres, pos, cat)) placeCombatant(c, apres, pos, cat, battle);
   if (finies) subirLaPerteDuSol(get, set, scene, corps);
   bus.emit(EVT.SCENE_DIRTY);
 }

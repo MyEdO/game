@@ -16,7 +16,7 @@ import {
 } from '../engine/combat';
 import { isOutOfAction } from '../engine/conditions';
 import { DR_DU_COUP_RECU } from '../engine/courseComplexe';
-import { libelleDElan, regleDElanJoue, testDeCorpsACorpsRate } from '../engine/elan';
+import { libelleDElan, regleDElanJoue } from '../engine/elan';
 import { entreeDeFait } from '../engine/faits';
 import { esquiveInterdite } from '../engine/jambes';
 import { nomDe } from '../engine/nom';
@@ -52,7 +52,7 @@ import { defenseEnv } from './combat/environnement';
 import { completeFlee } from './combat/finDeCombat';
 import { fuirDevant } from './combat/gratuites';
 import { adversairesEngages, surnombreSubi } from './combat/surnombre';
-import { markActed, perdreToutLElan } from './combat/tourPilote';
+import { markActed } from './combat/tourPilote';
 import { entiteDAction, ev, evDAction, evDuGeste, journaliser, prolonger, type CombatEvent } from './combatLog';
 import { MAIN_RENDUE } from './effets/marche';
 import { confierLaSuite } from './effets/suites';
@@ -175,18 +175,16 @@ function etapeDeLEsquive(get: Get, mover: Combatant, foe: Combatant, parAcrobati
   }, corpsACorpsOppose(foe, cat));
 }
 
-/** Dénoue le Test opposé de `mover` contre `foe` : l'Action, l'élan des camps, puis le mouvement rouvert ou perdu.
- *  LDB 15 l.49 ; LDB 12 l.160 ; CRB 035 l.51 ; CRB 037 l.17 */
-function denouerLEsquive(get: Get, set: Set, mover: Combatant, foe: Combatant, issue: 'gagne' | 'perdu' | 'egalite', adverseReussi: boolean): void {
+/** Dénoue le Test opposé de `mover` contre `foe` : l'Action, l'élan de ceux qu'il ne quitte pas, puis le mouvement rouvert ou
+ *  perdu. LDB 15 l.49 ; LDB 12 l.160 ; CRB 035 l.51 */
+function denouerLEsquive(get: Get, set: Set, mover: Combatant, foe: Combatant, issue: 'gagne' | 'perdu' | 'egalite'): void {
   const battle = markActed(get, set);
-  const issueAdverse = issue === 'gagne' ? 'perdu' : issue === 'perdu' ? 'gagne' : 'egalite';
-  const dits: CombatEvent[] = testDeCorpsACorpsRate(adverseReussi, issueAdverse) ? perdreToutLElan(foe, 'meleeRate', get().catalogue) : [];
   const engages = adversairesEngages({ active: mover, battle });
-  const gains = issue === 'egalite' ? [] : issue === 'gagne' ? [{ c: mover, gain: campGain(get, mover, 1, 'desengagementReussi') }]
-    : [{ c: foe, gain: campGain(get, foe, 1, 'desengagementAdverseRate') }, ...engages.map((c) => ({ c, gain: campGain(get, c, 1, 'desengagementAdversesRate') }))];
-  if (gains.length) gains[0].c.gainedAdvThisRound = true;
-  dits.push(evDeRupture(mover, foe, { voie: 'esquive', reussi: issue === 'gagne' }));
-  for (const { c, gain } of gains) if (gain) dits.push(ev('detail', entreeDeFait(c, gain), c.id));
+  const dits: CombatEvent[] = [evDeRupture(mover, foe, { voie: 'esquive', reussi: issue === 'gagne' })];
+  for (const c of issue === 'perdu' ? engages : []) {
+    const gain = campGain(get, c, 1, 'desengagementAdversesRate');
+    if (gain) dits.push(ev('detail', entreeDeFait(c, gain), c.id));
+  }
   if (issue === 'gagne') seDesengagerDe(battle, mover, engages);
   set({
     battle: {
@@ -329,7 +327,7 @@ export const TABLES = {
       if (!estJete(step.result)) return {};
       const fige = garanti(step.meta?.opposed, step.id, 'jet figé du Désengagement');
       const { mover, foe } = lesDeux(get, step.actorId, fige.attackerId, step.id);
-      denouerLEsquive(get, set, mover, foe, step.result.statuQuo ? 'egalite' : step.result.success ? 'gagne' : 'perdu', fige.aT.success);
+      denouerLEsquive(get, set, mover, foe, step.result.statuQuo ? 'egalite' : step.result.success ? 'gagne' : 'perdu');
       return {};
     },
     frapperLesFuyards: (_get, set, step) => {

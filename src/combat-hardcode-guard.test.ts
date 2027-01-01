@@ -59,7 +59,7 @@ describe('garde-fou « tout migrer » — réactions de combat hardcodées (Lot 
     const compte = (ligne: string, fichier = 'src/x.ts') => scanHardcode(fichier, ligne).length;
     expect(compte("const st = monoStep({ actor, difficulty: 'accessible' });")).toBe(1);
     expect(compte("  difficulty: groupe ? 'difficile' : DIFFICULTE_PAR_DEFAUT,")).toBe(1);
-    expect(compte("  difficulty: testDeRegle('camper', 'sous-la-pluie', cat).difficulty,")).toBe(0);
+    expect(compte("  difficulty: testDeRegle('double-journee', 'tenir', cat).difficulty,")).toBe(0);
     expect(compte("  difficulty: 'intermediaire',")).toBe(0);
     expect(compte("  difficulty: 'facile',", 'projets/x/scene.ts')).toBe(0);
   });

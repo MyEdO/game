@@ -7,7 +7,7 @@ import { carrierFreeEnc, findCargoById, type CargoCarrier, type CargoLot } from 
 import { dayIndex } from '../engine/clock';
 import { minCargoEnc, offreAttendue } from '../engine/landCargo';
 import { PA_PER_CO, toBrass } from '../engine/money';
-import { currentSeason } from '../engine/travelStages';
+import { currentSeason } from '../engine/saisons';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import type { ActionsDuNoyau } from './actionsDuNoyau';
 import { conditionCtxDe, bourseDeLaCotisation } from './bourseFlow';

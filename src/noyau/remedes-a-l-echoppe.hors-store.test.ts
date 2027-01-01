@@ -24,37 +24,32 @@ import { interludeEnVue } from './interludeEnVue';
 import { emptyScene } from './monde/scene';
 
 const CRB = { book: 'core-rulebook-5e', page: 182 } as const;
-const REMEDE = 'remede-de-l-echoppe';
-const LEGER = idDeFixtureSousCatalogue('groupeDeRemedes', 'groupe-leger', undefined, catalogueDeTest({}));
-const LOURD = idDeFixtureSousCatalogue('groupeDeRemedes', 'groupe-lourd', undefined, catalogueDeTest({}));
-const FIEVRE = 'fievre-de-l-echoppe';
-const MALAISE = 'malaise-de-l-echoppe';
+const REMEDE = idDeFixtureSousCatalogue('trapping', 'remede-de-l-echoppe', undefined, catalogueDeTest({}));
+const LEGER = 'groupe-leger';
+const LOURD = 'groupe-lourd';
+const FIEVRE = idDeFixtureSousCatalogue('symptome', 'fievre-de-l-echoppe', undefined, catalogueDeTest({}));
+const MALAISE = idDeFixtureSousCatalogue('symptome', 'malaise-de-l-echoppe', undefined, catalogueDeTest({}));
 const A = refKey(REMEDE, MALAISE);
 const B = refKey(REMEDE, FIEVRE);
-type Symptome = NonNullable<LivreDeTest['symptoms.json']>[number];
 type Regle = NonNullable<LivreDeTest['regles.json']>[number];
 
-/** Le catalogue du banc au cœur 5e où seuls les symptômes de fixture nomment un groupe, celui de la règle de fixture. */
+/** Le catalogue du banc au cœur 5e où les remèdes du commerce sont ceux de la règle de fixture. */
 function catalogueDeLEchoppe(): Catalogue {
   const docs = livreDe(catalogueDuJeu5e());
-  const sansGroupe = (s: Symptome): Symptome => {
-    const { groupeDeRemede: _groupe, ...reste } = s;
-    return { ...reste, ...(s.variants ? { variants: s.variants.map((v) => ({ ...v, groupeDeRemede: null })) } : {}) } as Symptome;
-  };
   const regle: Regle = {
     id: 'remedes-du-commerce', type: 'regles', label: 'Remèdes de l’échoppe', desc: 'Remèdes de fixture.', source: CRB,
     groupesDeSymptomes: [
-      { id: LEGER, price: { gold: 0, silver: 2, brass: 0 }, difficulty: 'accessible' },
-      { id: LOURD, price: { gold: 0, silver: 3, brass: 0 }, difficulty: 'complexe' },
+      { id: LEGER, symptomes: [MALAISE], objets: [{ id: REMEDE, price: { gold: 0, silver: 2, brass: 0 }, difficulty: 'accessible' }] },
+      { id: LOURD, symptomes: [FIEVRE], objets: [{ id: REMEDE, price: { gold: 0, silver: 3, brass: 0 }, difficulty: 'complexe' }] },
     ],
   };
   return catalogueDeTest({
     ...docs,
     'regles.json': [...(docs['regles.json'] ?? []).filter((r) => r.id !== regle.id), regle],
     'symptoms.json': [
-      ...(docs['symptoms.json'] ?? []).map(sansGroupe),
-      { type: 'symptoms', id: MALAISE, label: 'Malaise de l’échoppe', source: CRB, groupeDeRemede: { id: LEGER } },
-      { type: 'symptoms', id: FIEVRE, label: 'Fièvre de l’échoppe', source: CRB, groupeDeRemede: { id: LOURD } },
+      ...(docs['symptoms.json'] ?? []),
+      { type: 'symptoms', id: MALAISE, label: 'Malaise de l’échoppe', source: CRB },
+      { type: 'symptoms', id: FIEVRE, label: 'Fièvre de l’échoppe', source: CRB },
     ],
     'trappings.json': [...(docs['trappings.json'] ?? []), {
       id: REMEDE, type: 'trappings', label: 'Remède de l’échoppe', accord: 'masculin', categorie: 'trapping', subType: null,
@@ -137,6 +132,6 @@ describe('le Codex dit le prix du remède par groupe et le remède de chaque sym
 
   it('la fiche du remède liste un prix par groupe ; la fiche du symptôme, son groupe, son prix et sa Difficulté', () => {
     expect(lignes('trappings', REMEDE, t('codex.fiche.prixParSujet'))).toEqual([['Malaise de l’échoppe', '2/–'], ['Fièvre de l’échoppe', '3/–']]);
-    expect(lignes('symptoms', FIEVRE, t('codex.fiche.groupeDeRemedes'))).toEqual([['Fièvre de l’échoppe', '3/– · Complexe (−1 DR)']]);
+    expect(lignes('symptoms', FIEVRE, t('codex.fiche.groupeDeRemedes'))).toEqual([['Remède de l’échoppe', '3/– · Complexe (−1 DR)']]);
   });
 });

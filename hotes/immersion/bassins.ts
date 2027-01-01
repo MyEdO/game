@@ -3,8 +3,11 @@
 import { Box3, BufferAttribute, type Frustum, type Group, type Material, Mesh, Sphere, Vector3, type WebGLRenderer } from 'three';
 import { estUneVitre, type LotDeBati } from '../../src/noyau/index';
 import { type Cellule, type Cellules, regardDe } from './cellules';
-import { enQuatreCanaux } from './lotDuBati';
+import { enDixBits } from './lotDuBati';
 import { type Champ, creuserDesReserves, dessinsDUneReserve, suitesDIndices } from './reserves';
+
+/** Les indices par sommet d'un bâti fait de pans : six pour quatre, et un peu de marge. */
+const INDICES_PAR_SOMMET = 1.55;
 
 /** Ce qu'un lot dessine dans une cellule. */
 interface Tranche { cellule: Cellule; indice: number; indices: number }
@@ -101,10 +104,10 @@ export function creuserLesBassins(rendu: WebGLRenderer, cellules: Cellules, ense
     { nom: 'position', par: 3, octets: 4, genre: gl.FLOAT, normalise: false, de: (lot) => lot.positions },
     { nom: 'normal', par: 4, octets: 1, genre: gl.BYTE, normalise: true, de: (lot) => lot.normales },
     { nom: 'uv', par: 2, octets: 4, genre: gl.FLOAT, normalise: false, de: (lot) => lot.uv },
-    { nom: 'color', par: 4, octets: 2, genre: gl.UNSIGNED_SHORT, normalise: true, de: (lot) => enQuatreCanaux(lot.couleurs) },
+    { nom: 'color', par: 4, octets: 1, genre: gl.UNSIGNED_INT_2_10_10_10_REV, normalise: true, de: (lot) => enDixBits(lot.couleurs) },
     { nom: 'usure', par: 4, octets: 1, genre: gl.UNSIGNED_BYTE, normalise: true, de: (lot) => lot.usures },
   ];
-  const creuser = (champs: readonly Champ[]) => creuserDesReserves(rendu, champs, ({ geometrie, octetsDIndice }) => dessinsDUneReserve((m, { peint, ombre }) => {
+  const creuser = (champs: readonly Champ[]) => creuserDesReserves(rendu, champs, INDICES_PAR_SOMMET, ({ geometrie, octetsDIndice }) => dessinsDUneReserve((m, { peint, ombre }) => {
     const maillage = new Mesh(geometrie, m), rangees: Rangees = new Map();
     maillage.castShadow = ombre;
     maillage.receiveShadow = true;

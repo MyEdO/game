@@ -9,7 +9,7 @@ import { eclairer } from '../lumiere';
 import { suivreLesOccultations } from '../occultation';
 import { precipitations } from '../precipitations';
 import { paresseux } from '../../../src/lib/paresseux';
-import { allumerLesFeux, selonSesFlammes } from '../feux';
+import { allumerLesFeux, selonLeursFlammes } from '../feux';
 
 /** Démonte l'immersion. */
 export const demonter = (im: Immersion) => {
@@ -33,10 +33,12 @@ export const demonter = (im: Immersion) => {
   im.rendre();
   im.toile.remove();
 };
+/** Les pixels de l'écran par pixel CSS qu'un appareil léger peint au plus. */
+const FINESSE_LEGERE = 2;
 export function ajuster(im: Immersion) {
   if (!visible(im)) return;
   const { clientWidth: l, clientHeight: h } = im.racine;
-  im.rendu.setPixelRatio(im.reglages.finesse(l, h));
+  im.rendu.setPixelRatio(Math.min(im.reglages.finesse(l, h), im.reglages.leger ? FINESSE_LEGERE : Infinity));
   im.rendu.setSize(l, h);
   im.camera.aspect = l / h;
   if (im.survol) im.survol.pilote.cadrer();
@@ -51,7 +53,7 @@ function elever(im: Immersion) {
 /** Montre de la ville ce qui se voit d'où se tient l'œil ; de haut, le dedans qu'ouvre la coupe. */
 export function montrerLesProches(im: Immersion) {
   const oeil = im.camera.getWorldPosition(new Vector3()), dedansM = im.tranche.parent ? 1.5 * (oeil.y - im.tranche.position.y) : 0;
-  im.quartiers?.suivre(im.survol ? im.survol.pilote.centre() : { x: oeil.x + im.origine.x, y: oeil.z + im.origine.z });
+  im.quartiers?.suivre(im.survol ? im.survol.pilote.centre() : { x: oeil.x + im.origine.x, y: oeil.z + im.origine.z }, dedansM);
   im.mobilier?.suivre(oeil, dedansM);
   for (const accorder of im.portees) if (accorder(oeil, dedansM)) vieillirLesOmbres(im);
   im.pre?.semer(oeil);
@@ -80,12 +82,12 @@ export const reglerLImage = (im: Immersion) => {
   const soleilA = (minute: number) => sceneSun(im.scene3d, minute, im.cat);
   if (!im.panorama) im.scene.add(new HemisphereLight(0xffffff, 0xffffff, ENERGIE_EN_THREE));
   else {
-    im.ciel = eclairer(im.scene, im.rendu, im.milieu.atmosphere, im.panorama, im.origine, im.eau, soleilA, im.cellules);
+    im.ciel = eclairer(im.scene, im.rendu, im.milieu.atmosphere, im.panorama, im.origine, im.eau, soleilA, im.cellules, im.reglages.leger);
     im.averses = precipitations(im.scene, im.rendu, im.ensemble, im.milieu.atmosphere);
-    const brulent = im.foyers.filter(({ genre }) => genre !== 'vapeur'), feuDe = (source: SourceDeLumiere) => {
+    const vif = selonLeursFlammes(im.foyers.filter(({ genre }) => genre !== 'vapeur')), feuDe = (source: SourceDeLumiere) => {
       const { x, y, hM, couleur, energie, rayonCases } = source;
       const sol = paresseux({ cote: () => im.espace.solSous({ x, y }, hM) ?? 0 });
-      return selonSesFlammes({ place: im.placeDuFeu(source), couleur, energie, porteeM: rayonCases * im.mpc, abrite: im.abriDe(source, hM) !== 'ciel', solM: () => sol.cote }, brulent);
+      return vif({ place: im.placeDuFeu(source), couleur, energie, porteeM: rayonCases * im.mpc, abrite: im.abriDe(source, hM) !== 'ciel', solM: () => sol.cote });
     };
     im.feux = allumerLesFeux(im.scene, [...im.feuxDesRues, ...im.sourcesPosees].map(feuDe), im.mobilier?.feux);
     for (const m of im.refletantes) m.envMap = im.ciel.reflets;

@@ -44,6 +44,7 @@ import { tenuParUnHumain } from './sieges';
 import type { PartDeTable } from './tablesPosees';
 import { dataLabel, flowStakeRef } from '../data';
 import { climbMovementCost, fallFromTest, metresGravis } from '../engine/movement';
+import { ontDeQuoiAccrocher } from '../engine/capabilities';
 import { estJete } from '../engine/tests';
 import { ouvrirLesDegatsDeChute } from './effets/ops';
 import { effectTargets } from './effets/cibles';
@@ -318,7 +319,7 @@ const CORPS_DU_FRANCHISSEMENT: Readonly<Record<GesteDeplacant, CorpsDuFranchisse
     // Grimpeur (LDB 15 l.57) : porté par le mobile du geste (`gesteDArete`). Grimpant
     // (LDB 85 l.160-162, créature, combat seulement) : `autoClimb` dispense de tout Test — et de la garde
     // `requiresGrimpeur`, réservée au Talent joueur (`planClimb` arbitre `autoSucceed`, réf ci-dessous).
-    const hasGrimpeur = effectiveTalents(mover, cat).some((tl) => tl.talentId === 'grimpeur' && tl.times > 0);
+    const sesMoyens = effectiveTalents(mover, cat).some((tl) => tl.talentId === 'grimpeur' && tl.times > 0) || ontDeQuoiAccrocher(battle ? [mover] : get().party);
     const autoClimb = !!battle && hasAutoClimb(mover.traits, cat);
     const appuiAdmissible = battle ? (appui: Pt) => !arriveeOccupee(scene, battle, mover, appui, get().catalogue) : undefined;
     const surEchelle = escalade.seg.climb?.kind === 'ladder';
@@ -328,7 +329,7 @@ const CORPS_DU_FRANCHISSEMENT: Readonly<Record<GesteDeplacant, CorpsDuFranchisse
     const cost = !battle ? 0 : hasClimbFullSpeed(mover.traits, cat) ? 1 : retour ? climbMovementCost(gravis, marche) : mouvementDEscalade(scene, from, to, marche) - climbMovementCost(gravis, marche);
     const reste = !battle || refusDuMouvement(battle, mover, echelle, cat, true) ? 0 : movementRemaining(battle, mover, echelle, cat, fuit);
     const parAction = !!battle && !autoClimb && (!surEchelle || (reste <= 0 && cost > 0));
-    const plan = planClimb(scene, from, to, hasGrimpeur, {
+    const plan = planClimb(scene, from, to, sesMoyens, {
       fallerId: battle ? mover.id : undefined, autoSucceed: autoClimb, appuiAdmissible,
       ...(parAction ? { tour: { gain: metresDuTourDEscalade(get, mover, surEchelle), gravis, ...(retour ? { retour: true as const } : {}) } } : {}),
     }, cat);
@@ -343,7 +344,7 @@ const CORPS_DU_FRANCHISSEMENT: Readonly<Record<GesteDeplacant, CorpsDuFranchisse
       if (plan.kind === 'test' && !surEchelle && !libererLesMains(get, set, mover)) return void refuserGeste(get, set, { motif: 'mainsPrises', qui: nomDe(mover) });
       const accroche = plan.kind === 'free' && (enPartie || !!mover.escalade);
       if (plan.kind === 'test') gacherLaVisee(battle, activeCombatant(battle), 'action', cat);
-      else if (!accroche) placeCombatant(mover, scene, to);
+      else if (!accroche) placeCombatant(mover, scene, to, cat, battle);
       const log = plan.kind === 'free' && plan.auto && !accroche
         ? prolonger(get(), battle.log, [evDuGeste('deplacement', { id: mover.id, nom: nomDe(mover) }, { verbe: 'franchir', passage: 'escalade' })])
         : get().battle!.log;
@@ -418,7 +419,7 @@ const CORPS_DU_FRANCHISSEMENT: Readonly<Record<GesteDeplacant, CorpsDuFranchisse
     const fuit = fuitSonAdversaire(battle, mover, plan.to, echelle);
     if (movementRemaining(battle, mover, echelle, cat, fuit) < cout) return void refuserGeste(get, set, { motif: 'mouvementInsuffisant', qui: nomDe(mover), cout, ...echelleDuFait(scene), geste: 'enjamber' });
     if (arriveeOccupee(scene, battle, mover, plan.to, get().catalogue)) return void refuserGeste(get, set, { motif: 'arriveeOccupee', qui: nomDe(mover) });
-    placeCombatant(mover, scene, plan.to);
+    placeCombatant(mover, scene, plan.to, cat, battle);
     const log = prolonger(get(), battle.log, [evDuGeste('deplacement', { id: mover.id, nom: nomDe(mover) }, { verbe: 'franchir', passage: 'rebord' })]);
     set({ battle: { ...battle, ...depenserLeMouvement(battle, mover, cout, cat, fuit), log, action: null, reachable: new Map(), preview: null } });
     bus.emit(EVT.SCENE_DIRTY);

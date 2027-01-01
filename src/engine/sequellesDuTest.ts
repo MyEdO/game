@@ -5,11 +5,13 @@ import type { SkillData } from '../data';
 import type { CharKey, Combatant, LigneDeDR, LigneDeSource, Main, Trauma, Weapon } from './types';
 import type { PairedSense } from './ops/contexte';
 import { brasDeLaMain, mainDuBras } from './localisations';
-import { partieDuBrasInutilisable, prosthesisCancels } from './bras';
+import { drSousProthese, partieDuBrasInutilisable, prosthesisCancels } from './bras';
 import { piedDuTest, sansEsquive } from './jambes';
 import { sequellesAgissantes } from './suspension';
 import { passivePartLine, passiveMods } from './trauma';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+
+const perte = (c: Combatant, atteinte: NonNullable<Trauma['atteinte']>): Trauma | undefined => c.traumas?.find((t) => t.crb && t.atteinte === atteinte);
 
 function sequelle(c: Combatant, atteinte: NonNullable<Trauma['atteinte']>): Trauma | undefined {
   return sequellesAgissantes(c).find((t) => t.crb && t.atteinte === atteinte && !prosthesisCancels(c, t, 'all'));
@@ -37,9 +39,9 @@ export function cibleSansVue(c: Combatant): LigneDeSource[] {
 /** Désavantage lié à la perte du sens sollicité par le Test. */
 export function atteinteDuSens(c: Combatant, skill: SkillData | undefined, sense: PairedSense, cat: Catalogue): LigneDeSource[] {
   // Une surdité narrative n'est pas la perte des deux oreilles. CRB 038 l.264
-  const perte = sense === 'vue' ? deuxYeuxPerdus(c)
-    : sense === 'odorat' ? sequelle(c, 'nez') : skill?.senses?.includes('ouie') ? siDouble(sequelle(c, 'oreilles')) : undefined;
-  if (perte) return [source(perte)];
+  const perdu = sense === 'vue' ? deuxYeuxPerdus(c)
+    : sense === 'odorat' ? perte(c, 'nez') : skill?.senses?.includes('ouie') ? siDouble(sequelle(c, 'oreilles')) : undefined;
+  if (perdu) return [source(perdu)];
   const effet = passiveMods(c, cat).find(({ op }) => op.op === 'senseLoss' && op.entier && op.sense === sense);
   return effet ? [{ label: passivePartLine(effet, 0, cat).label, famille: 'jet', ref: cibleEnVue(effet.src), cause: `sens/${sense}`, sens: 'desavantage' }] : [];
 }
@@ -103,13 +105,15 @@ export function sequellesDuTest(c: Combatant, skill: SkillData | undefined, cle:
     if (membre) sources.push(source(membre));
   }
   if (prise.deuxMains && (partieDuBrasInutilisable(c, 'main') || partieDuBrasInutilisable(c, 'secondaire'))) {
-    const bras = c.traumas?.find((t) => t.crb && t.ops?.some((o) => o.op === 'maxWeaponHands'));
-    if (bras) sources.push(source(bras));
+    const bras = c.traumas?.find((t) => t.crb && t.ops?.some((o) => o.op === 'maxWeaponHands') && !prosthesisCancels(c, t, 'deuxMains'));
+    const dr = bras && drSousProthese(c, bras); // CRB 038 l.280 ; CRB 098 l.26
+    if (bras && dr === undefined) sources.push(source(bras));
+    else if (bras && dr) peser(bras, dr);
   }
-  const nez = sequelle(c, 'nez');
+  const nez = perte(c, 'nez');
   const cicatrice = sequelle(c, 'cicatrice');
   if (usage === 'menace' && nez) peser(nez, 2);
   else if (usage === 'menace' && cicatrice) peser(cicatrice, 1);
-  if (usage === 'attrait' && nez) peser(nez, -2);
+  if (usage === 'attrait' && nez && !prosthesisCancels(c, nez, 'all')) peser(nez, -2); // CRB 098 l.24
   return { sources, drs, echec, prise };
 }

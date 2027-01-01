@@ -11,7 +11,7 @@ import { COND, hasCondition, isOutOfAction, sortirDeLaRencontre, tenirEnSelle } 
 import { EMPTY_FLOW, flowFromEffects, testFlow } from '../../engine/flowCore';
 import { testDeRegle } from '../../engine/reglesChiffrees';
 import { issueAgregee } from '../../engine/tests';
-import { entreeDe, regleActive, type Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { entreeDe, regle, regleActive, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import type { Effect, Flow } from '../../data/schemas/defs-scenes/effets';
 import { bus, EVT } from '../bus';
 import { enfilerAuJournal } from '../effets/journal';
@@ -19,7 +19,7 @@ import { rentrerDansLOrdre, sortirDeLOrdre } from './tour';
 import type { Get, Set } from '../flowTypes';
 import { libelleDeLEntite } from '../codex/mots/noms';
 import { inBattleId } from '../monde/combatants';
-import { chevaucher, dismount, mountOf, mountUp, riderOf, sansTourPropre } from '../mount';
+import { chevaucher, dismount, enLAir, mountOf, mountUp, riderOf, sansTourPropre } from '../mount';
 import { isSkittishMount } from '../../engine/traits/dispatch';
 import { garanti } from '../../lib/garanti';
 import { risquerLEtrier, trainesPar } from './etrier';
@@ -69,12 +69,12 @@ export function sAccrocher(get: Get, cavalier: Combatant): void {
 }
 
 /** `cavalier` tombe de sa monture par le fait de `origine` : le lien défait, puis la chute, son dé à la porte, et l'étrier au Test
- *  d'issue `issue` qui l'a fait tomber (`risquerLEtrier`). Sans effet à pied ; `dejaTombe`, il ne tombe pas une seconde fois. La monture debout rentre dans l'ordre du Round, et peut partir seule. AA 69 l.9-11, l.19 */
+ *  d'issue `issue` qui l'a fait tomber (`risquerLEtrier`). Sans effet à pied ; `dejaTombe`, il ne tombe pas une seconde fois ; d'une monture en l'air, de la hauteur de vol. La monture debout rentre dans l'ordre du Round, et peut partir seule. AA 69 l.9-11, l.19 ; LDB 85 l.435 */
 export function desarconner(get: Get, set: Set, cavalier: Combatant, origine: CorpsDuCouple, dejaTombe = false, issue?: IssueDeTest): void {
   const { battle, catalogue: cat } = get();
   const monture = battle && mountOf(battle, cavalier);
   if (!monture) return;
-  viderLaSelle(get, set, cavalier, monture, dejaTombe ? null : hauteurDeSelle(tailleCourante(monture), cat), SOURCE, issue);
+  viderLaSelle(get, set, cavalier, monture, dejaTombe ? null : enLAir(battle, monture) ? regle('hauteur-de-vol', cat) : hauteurDeSelle(tailleCourante(monture), cat), SOURCE, issue);
   if (origine === 'cavalier') laisserLaMonture(get, set, monture);
 }
 
@@ -86,7 +86,7 @@ function viderLaSelle(get: Get, set: Set, cavalier: Combatant, monture: Combatan
   dismount(battle, scene, cavalier, lien);
   enfilerAuJournal(get, set, lien, cavalier.id);
   if (battle.order[battle.turn] === cavalier.id) Object.assign(battle, { action: null, reachable: new Map() });
-  if (!isOutOfAction(monture, cat)) rentrerDansLOrdre(battle, monture.id, cat);
+  if (!monture.dead && (enLAir(battle, monture) || !isOutOfAction(monture, cat))) rentrerDansLOrdre(battle, monture.id, cat);
   bus.emit(EVT.SCENE_DIRTY);
   if (!cavalier.dead && metres !== null) runCombatFlow({ get, set, target: cavalier, caster: cavalier, label: libelleDeLEntite(source, cat), opsCtx: { source, auteurId: null } }, chuteDe(metres));
   risquerLEtrier(get, set, cavalier, monture, issue);

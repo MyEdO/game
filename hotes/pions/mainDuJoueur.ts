@@ -35,6 +35,7 @@ import type { VueDeLaFiche } from '../kit/ficheDeScene';
 import { monterLeGabarit } from '../kit/gabarits';
 import { esc } from '../kit/kit';
 import { poserLEcran } from '../kit/pose';
+import { retirerLesOffres } from './offresDuChamp';
 
 /** Les rangs de l'ordre du tour qui jouent encore ce round (`combat.ordre`). */
 export const RANGS_A_JOUER = '[data-entite][data-id^="ordre/"]';
@@ -153,9 +154,6 @@ export function montrerLaZone(plateau: HTMLElement, etat: Parameters<typeof zone
   }
   plateau.querySelector('.plateau-sol')!.append(dessin);
 }
-
-/** Retire du plateau `plateau` les portes et les offres de ses entités que l'écran de combat y a posées. */
-const retirerLesOffres = (plateau: HTMLElement): void => plateau.querySelectorAll('.porte-du-tour, .pastilles-entite').forEach((el) => el.remove());
 
 /** Retire du plateau `plateau`, du `chrome` et de la zone `main` la main du joueur : aucun jeu sur le plateau ni dans l'ordre du tour, aucune cible marquée, aucune porte ni offre d'une entité, aucune zone montrée, les
  *  zones vidées. */

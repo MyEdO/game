@@ -11,7 +11,7 @@ const livre = {
   'etats.json': ['a-terre', 'inconscient', 'hemorragique'].map((id) => ({
     id, type: 'etats' as const, label: id, nonCumulable: id !== 'hemorragique', marqueCouleur: '#6a6a90', source,
   })),
-  'talents.json': [{ id: 'protection', type: 'talents', label: 'Protection de test', max: 1, test: null, source, combat: { exclutMortSubite: true } }],
+  'talents.json': [{ id: 'protection', type: 'talents', label: 'Protection de test', max: 1, source, combat: { exclutMortSubite: true } }],
   'traits.json': [{ id: 'renvoye', type: 'traits', label: 'Renvoyé de test', source, capabilities: { horsDeCombatAZero: true } }],
 } satisfies LivreDeTest;
 const composition = (coeur: '4e' | '5e', aa: boolean, regles: Composition['regles'] = {}) =>

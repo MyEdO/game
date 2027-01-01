@@ -1,0 +1,1540 @@
+{
+  "lecture": {
+    "date": "2026-12-31",
+    "commit": "f19ecab2ee2e37eefcc3bcece7031c90dc8e7fe2"
+  },
+  "imperatifs": [
+    {
+      "id": "imp1",
+      "texte": "Les deux rencontres se jouent sur la route et ont vocation à développer l'interprétation de Personnage : réflexion et observation plutôt que lames et arcs.",
+      "ref": [
+        "EDOC 107 l.5"
+      ]
+    },
+    {
+      "id": "imp2",
+      "texte": "Klaus doit être libéré avant une certaine date : Emmaretta a besoin de tout son argent pour sa caution, et Mannslieb sera pleine cette nuit-là.",
+      "ref": [
+        "EDOC 108 l.7",
+        "EDOC 108 l.9"
+      ]
+    },
+    {
+      "id": "imp3",
+      "texte": "L'argent qu'Emmaretta transporte est nécessaire à la caution de Klaus : elle ne se bat que s'il est volé, et emploie alors tous les moyens pour le récupérer.",
+      "ref": [
+        "EDOC 108 l.11"
+      ]
+    },
+    {
+      "id": "imp4",
+      "texte": "Les Personnages devraient être soumis au Trait Peur 2 du fantôme.",
+      "ref": [
+        "EDOC 109 l.17"
+      ]
+    },
+    {
+      "id": "imp5",
+      "texte": "Pour libérer Johann, il faut ramasser ses ossements et les amener en ville pour qu'ils soient enterrés décemment.",
+      "ref": [
+        "EDOC 109 l.31"
+      ]
+    },
+    {
+      "id": "imp6",
+      "texte": "Johann n'est Instable que s'il s'éloigne de plus de 100 mètres de ses ossements.",
+      "ref": [
+        "EDOC 109 l.28"
+      ]
+    },
+    {
+      "id": "imp7",
+      "texte": "Pour « Un ami dans le besoin », les Personnages doivent voyager de nuit, sur une route déserte et isolée, malgré les recommandations des employés de la dernière auberge.",
+      "ref": [
+        "EDOC 109 l.5"
+      ]
+    },
+    {
+      "id": "imp8",
+      "texte": "L'apparition du fantôme se produit quelques minutes après l'arrivée au sanctuaire de Taal, que les Personnages décident ou non de s'y abriter.",
+      "ref": [
+        "EDOC 109 l.13"
+      ]
+    }
+  ],
+  "beats": [
+    {
+      "id": "b1",
+      "titre": "Rencontre d'une jeune chasseresse seule sur la route",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Ces deux courtes rencontres peuvent être utilisées lorsque les Personnages voyagent en empruntant la route » (EDOC 107 l.5).",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "EDOC 108 l.5"
+      ]
+    },
+    {
+      "id": "b2",
+      "titre": "Conversation avec Emmaretta : l'ami en difficulté et l'offre de voyager ensemble",
+      "statut": "optionnel",
+      "preuveDuStatut": "Conditionné à « Si l'un des Personnages lui parle », dans une rencontre qui « peut » être utilisée (EDOC 107 l.5, EDOC 108 l.7).",
+      "mediasCandidats": [
+        "dialogue",
+        "scene-jouee",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "EDOC 108 l.7"
+      ]
+    },
+    {
+      "id": "b3",
+      "titre": "La confidence : Klaus, l'amoureux emprisonné, à libérer avant la pleine lune",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Si les Personnages tentent de la faire parler au cours du voyage, et si elle décide qu'elle peut leur faire confiance » (EDOC 108 l.7).",
+      "mediasCandidats": [
+        "dialogue",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "EDOC 108 l.7"
+      ]
+    },
+    {
+      "id": "b4",
+      "titre": "Les grands félins interviennent si Emmaretta est menacée",
+      "statut": "optionnel",
+      "preuveDuStatut": "Conditionné à une menace : « attaqueront si elle est menacée de quelque façon que ce soit » (EDOC 108 l.11), dans une rencontre facultative (EDOC 107 l.5).",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "EDOC 108 l.11"
+      ]
+    },
+    {
+      "id": "b5",
+      "titre": "Voyage avec Emmaretta, les félins suivant furtivement dans la forêt",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Si Emmaretta décide de voyager avec les Personnages » (EDOC 108 l.55).",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "EDOC 108 l.55"
+      ]
+    },
+    {
+      "id": "b6",
+      "titre": "Arrivée en ville, paiement de la caution et retour des félins-garous à la forêt",
+      "statut": "optionnel",
+      "preuveDuStatut": "Suite d'une rencontre qui « peut » être utilisée (EDOC 107 l.5, EDOC 108 l.55).",
+      "mediasCandidats": [
+        "interlude",
+        "resume",
+        "scene-jouee",
+        "dialogue",
+        "coupe"
+      ],
+      "ref": [
+        "EDOC 108 l.55"
+      ]
+    },
+    {
+      "id": "b7",
+      "titre": "Enrichissement : un garde corrompu prend l'argent, Emmaretta demande de faire sortir Klaus de prison",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Cette rencontre peut être utilisée pour enrichir l'aventure de plusieurs façons » (EDOC 108 l.57).",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "EDOC 108 l.57"
+      ]
+    },
+    {
+      "id": "b8",
+      "titre": "Enrichissement : attaque de bandits, Emmaretta et ses félins aux côtés du groupe",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Le groupe peut être attaqué par des bandits » (EDOC 108 l.57).",
+      "mediasCandidats": [
+        "scene-jouee",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "EDOC 108 l.57"
+      ]
+    },
+    {
+      "id": "b9",
+      "titre": "Enrichissement : un voyageur PNJ se met à dos les félins",
+      "statut": "optionnel",
+      "preuveDuStatut": "« L'un des autres voyageurs PNJ pourrait se mettre à dos les félins » (EDOC 108 l.57).",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "EDOC 108 l.57"
+      ]
+    },
+    {
+      "id": "b10",
+      "titre": "Départ de nuit de l'auberge malgré les mises en garde",
+      "statut": "optionnel",
+      "preuveDuStatut": "La rencontre fait partie des deux qui « peuvent être utilisées » (EDOC 107 l.5).",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "EDOC 109 l.5"
+      ]
+    },
+    {
+      "id": "b11",
+      "titre": "Marche sous la bruine dans la forêt obscure",
+      "statut": "optionnel",
+      "preuveDuStatut": "Partie d'une rencontre facultative (EDOC 107 l.5).",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "EDOC 109 l.7",
+        "EDOC 109 l.9"
+      ]
+    },
+    {
+      "id": "b12",
+      "titre": "Halte au petit sanctuaire de Taal vers minuit",
+      "statut": "optionnel",
+      "preuveDuStatut": "Partie d'une rencontre facultative (EDOC 107 l.5) ; s'abriter reste au choix des Personnages (EDOC 109 l.13).",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "EDOC 109 l.11",
+        "EDOC 109 l.13"
+      ]
+    },
+    {
+      "id": "b13",
+      "titre": "Apparition du fantôme ensanglanté qui implore de l'aide",
+      "statut": "optionnel",
+      "preuveDuStatut": "Dans la rencontre facultative (EDOC 107 l.5), l'événement « va se produire » que les Personnages s'abritent ou non (EDOC 109 l.13).",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "dialogue",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "EDOC 109 l.13",
+        "EDOC 109 l.15",
+        "EDOC 109 l.17"
+      ]
+    },
+    {
+      "id": "b14",
+      "titre": "Récit de Johann Gespenst et demande de sépulture, lieu du corps",
+      "statut": "optionnel",
+      "preuveDuStatut": "Conditionné à « Si les Personnages ne fuient pas » (EDOC 109 l.31).",
+      "mediasCandidats": [
+        "dialogue",
+        "scene-jouee",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "EDOC 109 l.31"
+      ]
+    },
+    {
+      "id": "b15",
+      "titre": "Ramassage des ossements éparpillés",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Les Personnages peuvent libérer Johann » (EDOC 109 l.31).",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "EDOC 109 l.31"
+      ]
+    },
+    {
+      "id": "b16",
+      "titre": "Enterrement en ville : sépulture avec pierre tombale ou fosse commune",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Les Personnages peuvent libérer Johann de sa condition misérable en ramassant ses ossements et en les amenant en ville pour qu'ils soient enterrés décemment » (EDOC 109 l.31), dans une rencontre qui « peut » être utilisée (EDOC 107 l.5).",
+      "mediasCandidats": [
+        "dialogue",
+        "scene-jouee",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "EDOC 109 l.33"
+      ]
+    },
+    {
+      "id": "b17",
+      "titre": "Seconde apparition de Johann, qui remercie et, pour une vraie sépulture, indique la récompense",
+      "statut": "optionnel",
+      "preuveDuStatut": "Conditionné à l'enterrement, lui-même facultatif : « La nuit suivant l'enterrement » (EDOC 109 l.33) ; la récompense l'est à « S'ils ont payé une sépulture et une pierre tombale » (EDOC 109 l.37). La rencontre entière « peut » être utilisée (EDOC 107 l.5).",
+      "mediasCandidats": [
+        "dialogue",
+        "interlude",
+        "scene-jouee",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "EDOC 109 l.33",
+        "EDOC 109 l.35",
+        "EDOC 109 l.37",
+        "EDOC 109 l.39"
+      ]
+    },
+    {
+      "id": "b18",
+      "titre": "Visite à Greta et remise du paquet aux quatre rubis",
+      "statut": "optionnel",
+      "preuveDuStatut": "« Si les Personnages suivent ses instructions » (EDOC 109 l.41).",
+      "mediasCandidats": [
+        "dialogue",
+        "scene-jouee",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "EDOC 109 l.41"
+      ]
+    },
+    {
+      "id": "b19",
+      "titre": "L'argent de la caution est volé : Emmaretta se bat et use de tous les moyens pour le récupérer",
+      "statut": "optionnel",
+      "preuveDuStatut": "Conditionné au vol : « Elle ne se battra que si l'argent qu'elle transporte est volé » (EDOC 108 l.11), dans une rencontre qui « peut » être utilisée (EDOC 107 l.5).",
+      "mediasCandidats": [
+        "scene-jouee",
+        "dialogue",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "EDOC 108 l.11"
+      ]
+    },
+    {
+      "id": "b20",
+      "titre": "Klaus, encore en prison à la pleine Mannslieb, se transforme à la vue de tous et est presque certainement tué par les gardes",
+      "statut": "optionnel",
+      "preuveDuStatut": "Conditionné à « S'il est encore en prison lorsque Mannslieb sera pleine » (EDOC 108 l.9), dans une rencontre qui « peut » être utilisée (EDOC 107 l.5).",
+      "mediasCandidats": [
+        "scene-jouee",
+        "interlude",
+        "resume",
+        "coupe"
+      ],
+      "ref": [
+        "EDOC 108 l.9"
+      ]
+    }
+  ],
+  "pointsAuMJ": [
+    {
+      "id": "mj1",
+      "texte": "Les deux rencontres de la route peuvent être utilisées ou non pendant un voyage.",
+      "type": "encart-optionnel",
+      "ref": [
+        "EDOC 107 l.5"
+      ]
+    },
+    {
+      "id": "mj2",
+      "texte": "Emmaretta peut être croisée sur n'importe quelle route de l'Empire.",
+      "type": "rythme-deblocage",
+      "ref": [
+        "EDOC 108 l.5"
+      ]
+    },
+    {
+      "id": "mj3",
+      "texte": "Elle ne confie son secret sur Klaus que si elle décide qu'elle peut faire confiance aux Personnages.",
+      "type": "variante-pnj",
+      "ref": [
+        "EDOC 108 l.7"
+      ]
+    },
+    {
+      "id": "mj4",
+      "texte": "Si la situation l'exige, elle prend sa forme de félin et s'enfuit avec ses deux compagnons.",
+      "type": "variante-pnj",
+      "ref": [
+        "EDOC 108 l.11"
+      ]
+    },
+    {
+      "id": "mj5",
+      "texte": "Ceux qui viennent d'acquérir le Trait Métamorphe ont plus de mal à réussir le Test de Force Mentale, à la discrétion du MJ.",
+      "type": "variante-pnj",
+      "ref": [
+        "EDOC 108 l.37"
+      ]
+    },
+    {
+      "id": "mj6",
+      "texte": "Les grands félins ont des Traits optionnels : Grand, Intelligent, Nerveux, Taille (Grande), Territorial.",
+      "type": "variante-pnj",
+      "ref": [
+        "EDOC 108 l.51"
+      ]
+    },
+    {
+      "id": "mj7",
+      "texte": "Enrichissements possibles : garde corrompu, attaque de bandits, voyageur qui harcèle ou vole ; le MJ est invité à user de son imagination.",
+      "type": "encart-optionnel",
+      "ref": [
+        "EDOC 108 l.57"
+      ]
+    },
+    {
+      "id": "mj8",
+      "texte": "Mise à jour au choix : remplacer les félins-garous par des loups-garous, peut-être avec deux grands loups, ou garder les félins comme effet d'une malédiction d'un sorcier.",
+      "type": "variante-pnj",
+      "ref": [
+        "EDOC 108 l.61"
+      ]
+    },
+    {
+      "id": "mj9",
+      "texte": "La rencontre du fantôme se produit sur une route déserte, peut-être celle de Helmgart.",
+      "type": "rythme-deblocage",
+      "ref": [
+        "EDOC 109 l.5"
+      ]
+    },
+    {
+      "id": "mj10",
+      "texte": "La raison qui oblige les Personnages à voyager de nuit est à déterminer (ville à atteindre avant le jour ou patrouilleurs à éviter, suggérés).",
+      "type": "rythme-deblocage",
+      "ref": [
+        "EDOC 109 l.5"
+      ]
+    },
+    {
+      "id": "mj11",
+      "texte": "La vérité des dires sur la route (brigands, hantise) reste ouverte, l'aubergiste intéressé n'étant peut-être pas étranger à ces avertissements.",
+      "type": "veracite-rumeur",
+      "ref": [
+        "EDOC 109 l.5"
+      ]
+    },
+    {
+      "id": "mj12",
+      "texte": "Les rencontres peuvent introduire de courts scénarios ou animer n'importe quel voyage ; les aventures reprises sont à insérer dans L'Ennemi dans l'Ombre ou à jouer seules.",
+      "type": "rythme-deblocage",
+      "ref": [
+        "EDOC 108 l.26",
+        "EDOC 108 l.28"
+      ]
+    },
+    {
+      "id": "mj13",
+      "texte": "Selon sa taille, la ville la plus proche peut aussi avoir une Guilde des Pleureuses, qui s'occupe de tous les arrangements funéraires.",
+      "type": "encart-optionnel",
+      "ref": [
+        "EDOC 109 l.33"
+      ]
+    }
+  ],
+  "indices": [
+    {
+      "id": "ind1",
+      "texte": "Emmaretta voyage seule, ce qui est inhabituel dans des forêts aussi dangereuses.",
+      "ref": [
+        "EDOC 108 l.5"
+      ]
+    },
+    {
+      "id": "ind2",
+      "texte": "Elle explique qu'un ami a des problèmes et qu'elle apporte de l'argent pour le tirer d'affaire ; mise en confiance, qu'il s'agit de Klaus, emprisonné, à libérer avant une certaine date.",
+      "ref": [
+        "EDOC 108 l.7"
+      ]
+    },
+    {
+      "id": "ind3",
+      "texte": "Un Test de Savoir (Astronomie) ou (Astrologie) Accessible (+20) révèle que Mannslieb sera pleine à la date limite.",
+      "ref": [
+        "EDOC 108 l.7"
+      ]
+    },
+    {
+      "id": "ind4",
+      "texte": "Un Test de Perception Difficile (-20) permet de repérer les félins suiveurs, sans percevoir plus qu'un mouvement dans le sous-bois.",
+      "ref": [
+        "EDOC 108 l.55"
+      ]
+    },
+    {
+      "id": "ind5",
+      "texte": "Interrogée sur les grands félins, Emmaretta répond qu'elle a grandi dans la forêt et s'y est fait des amis inhabituels.",
+      "ref": [
+        "EDOC 108 l.57"
+      ]
+    },
+    {
+      "id": "ind6",
+      "texte": "Elle parle de tout sauf de sa condition.",
+      "ref": [
+        "EDOC 108 l.33"
+      ]
+    },
+    {
+      "id": "ind7",
+      "texte": "Le spectre porte des vêtements autrefois luxueux, des dizaines de coupures et une entaille en travers de la gorge.",
+      "ref": [
+        "EDOC 109 l.13"
+      ]
+    },
+    {
+      "id": "ind8",
+      "texte": "Le fantôme raconte qu'il était Johann Gespenst, marchand, assassiné et volé à l'auberge que les Personnages ont quittée, et montre où son corps a été jeté.",
+      "ref": [
+        "EDOC 109 l.31"
+      ]
+    },
+    {
+      "id": "ind9",
+      "texte": "Johann indique le compartiment caché derrière le deuxième tiroir à droite de son bureau et le souvenir du cheval emballé qui convaincra sa sœur Greta.",
+      "ref": [
+        "EDOC 109 l.39"
+      ]
+    },
+    {
+      "id": "ind10",
+      "texte": "Les deux grands félins attaquent quand Emmaretta est menacée et cessent presque immédiatement quand elle les rappelle ; si la situation l'exige, elle prend elle-même sa forme de félin pour fuir.",
+      "ref": [
+        "EDOC 108 l.11"
+      ]
+    },
+    {
+      "id": "ind11",
+      "texte": "Signes de la nature du fantôme : les animaux deviennent nerveux, la silhouette titube mais approche étonnamment vite, avance sans que ses jambes ne bougent, et l'on voit les arbres et la route à travers elle.",
+      "ref": [
+        "EDOC 109 l.13",
+        "EDOC 109 l.15"
+      ]
+    }
+  ],
+  "secrets": [
+    {
+      "id": "sec1",
+      "texte": "Emmaretta et son compagnon Klaus sont tous deux des félins-garous.",
+      "ref": [
+        "EDOC 108 l.9"
+      ]
+    },
+    {
+      "id": "sec2",
+      "texte": "Klaus ne contrôle pas encore sa condition : encore en prison à la pleine lune de Mannslieb, il se transformera et sera presque certainement tué par les gardes.",
+      "ref": [
+        "EDOC 108 l.9"
+      ]
+    },
+    {
+      "id": "sec3",
+      "texte": "Deux grands félins sauvages accompagnent Emmaretta depuis la forêt et la défendent.",
+      "ref": [
+        "EDOC 108 l.11"
+      ]
+    },
+    {
+      "id": "sec4",
+      "texte": "Johann a été assassiné et volé à l'auberge ; son corps, transporté en charrette, gît près du sanctuaire, les ossements éparpillés par les animaux sur une dizaine de mètres.",
+      "ref": [
+        "EDOC 109 l.31"
+      ]
+    },
+    {
+      "id": "sec5",
+      "texte": "Un compartiment caché du bureau de Johann contient une pochette de velours avec quatre rubis de 15 CO chacun.",
+      "ref": [
+        "EDOC 109 l.39",
+        "EDOC 109 l.41"
+      ]
+    },
+    {
+      "id": "sec6",
+      "texte": "Le fantôme de Johann n'est ni maléfique par nature, ni contrôlé par un nécromancien ; il ne tentera pas d'attaquer les Personnages s'ils ne fuient pas.",
+      "ref": [
+        "EDOC 109 l.24",
+        "EDOC 109 l.31"
+      ]
+    }
+  ],
+  "declencheurs": [
+    {
+      "id": "d1",
+      "evenement": "Les deux grands félins attaquent, puis Emmaretta les rappelle presque immédiatement et prévient qu'il vaut mieux la laisser tranquille.",
+      "condition": "« si elle est menacée de quelque façon que ce soit »",
+      "ref": [
+        "EDOC 108 l.11"
+      ]
+    },
+    {
+      "id": "d2",
+      "evenement": "Klaus se transforme à la vue de tous et sera presque certainement tué par les gardes.",
+      "condition": "« S'il est encore en prison lorsque Mannslieb sera pleine »",
+      "ref": [
+        "EDOC 108 l.9"
+      ]
+    },
+    {
+      "id": "d3",
+      "evenement": "Un Métamorphe doit réussir un Test de Force Mentale Accessible (+20) pour ne pas se transformer spontanément.",
+      "condition": "« Lorsque Mannslieb est pleine », « au crépuscule »",
+      "ref": [
+        "EDOC 108 l.37"
+      ]
+    },
+    {
+      "id": "d4",
+      "evenement": "Un garde corrompu prend l'argent d'Emmaretta et nie l'avoir reçu.",
+      "condition": "« Quand Emmaretta arrive en ville » (enrichissement facultatif : « peut »)",
+      "ref": [
+        "EDOC 108 l.57"
+      ]
+    },
+    {
+      "id": "d5",
+      "evenement": "Des bandits attaquent le groupe ; Emmaretta et ses félins combattent aux côtés des Personnages.",
+      "condition": "« Le groupe peut être attaqué par des bandits »",
+      "ref": [
+        "EDOC 108 l.57"
+      ]
+    },
+    {
+      "id": "d6",
+      "evenement": "Un voyageur PNJ se met à dos les félins en harcelant Emmaretta ou en tentant de la voler.",
+      "condition": "« L'un des autres voyageurs PNJ pourrait »",
+      "ref": [
+        "EDOC 108 l.57"
+      ]
+    },
+    {
+      "id": "d7",
+      "evenement": "Une chouette ulule et le grondement d'un grand félin lui répond.",
+      "condition": "Aucune condition ni délai donné : « Quelque part dans l'obscurité », pendant la marche de nuit en forêt",
+      "ref": [
+        "EDOC 109 l.9"
+      ]
+    },
+    {
+      "id": "d8",
+      "evenement": "Une voix humaine chargée de douleur se fait entendre au loin, les montures deviennent nerveuses, puis une silhouette titubante approche.",
+      "condition": "« quelques minutes après leur arrivée » au sanctuaire, qu'ils s'y abritent ou non ; la silhouette est distinguée « au bout de quelques minutes »",
+      "ref": [
+        "EDOC 109 l.13"
+      ]
+    },
+    {
+      "id": "d9",
+      "evenement": "Le fantôme gémit « Aidez-moi » et se révèle sans substance.",
+      "condition": "« Alors qu'il approche »",
+      "ref": [
+        "EDOC 109 l.15"
+      ]
+    },
+    {
+      "id": "d10",
+      "evenement": "Le fantôme de Johann apparaît de nouveau aux Personnages, sans la douleur ni le désespoir de la première fois.",
+      "condition": "« La nuit suivant l'enterrement »",
+      "ref": [
+        "EDOC 109 l.33"
+      ]
+    },
+    {
+      "id": "d11",
+      "evenement": "Emmaretta se bat et utilise tous les moyens à sa disposition pour récupérer l'argent de la caution.",
+      "condition": "« que si l'argent qu'elle transporte est volé »",
+      "ref": [
+        "EDOC 108 l.11"
+      ]
+    },
+    {
+      "id": "d12",
+      "evenement": "Emmaretta prend sa forme de félin et s'enfuit dans la forêt avec ses deux compagnons.",
+      "condition": "« Si la situation l'exige »",
+      "ref": [
+        "EDOC 108 l.11"
+      ]
+    },
+    {
+      "id": "d13",
+      "evenement": "Les félins-garous se dirigent vers la forêt, prennent leur forme animale et retournent chez eux avec leurs deux compagnons.",
+      "condition": "« Une fois qu'elle a payé la caution de Klaus »",
+      "ref": [
+        "EDOC 108 l.55"
+      ]
+    },
+    {
+      "id": "d14",
+      "evenement": "Un groupe de patrouilleurs routiers s'approche de l'auberge, ce qui pousse les Personnages à partir de nuit.",
+      "condition": "« peut-être » : l'une des deux raisons de départ suggérées par le livre",
+      "ref": [
+        "EDOC 109 l.5"
+      ]
+    },
+    {
+      "id": "d15",
+      "evenement": "Le fantôme explique en gémissant qui il était et comment il est mort, puis montre où son corps a été jeté.",
+      "condition": "« Si les Personnages ne fuient pas »",
+      "ref": [
+        "EDOC 109 l.31"
+      ]
+    }
+  ],
+  "pnj": [
+    {
+      "id": "pnj1",
+      "nom": "Emmaretta",
+      "role": "Jeune chasseuse (vingtaine d'années) croisée seule sur une route de l'Empire, profil Chasseur humain Bronze 4 ; en réalité une félin-garou. Elle peut voyager avec les Personnages.",
+      "motivation": "Porter l'argent de la caution à son amoureux Klaus, emprisonné, et le faire libérer avant une certaine date (la nuit où Mannslieb sera pleine) ; elle cache sa condition et évite le combat, sauf si cet argent est volé.",
+      "ref": [
+        "EDOC 108 l.5",
+        "EDOC 108 l.7",
+        "EDOC 108 l.9",
+        "EDOC 108 l.11",
+        "EDOC 108 l.33"
+      ]
+    },
+    {
+      "id": "pnj2",
+      "nom": "Klaus",
+      "role": "Compagnon d'Emmaretta, félin-garou emprisonné ; il n'apparaît que par ce qu'elle en dit et par les suites de la rencontre.",
+      "motivation": "Le livre ne lui donne pas de motivation propre : il ne contrôle pas encore sa condition et, resté en prison à la pleine Mannslieb, il se transformerait et serait presque certainement tué par les gardes.",
+      "ref": [
+        "EDOC 108 l.7",
+        "EDOC 108 l.9",
+        "EDOC 108 l.55"
+      ]
+    },
+    {
+      "id": "pnj3",
+      "nom": "Les deux grands félins d'Emmaretta",
+      "role": "Compagnons sauvages qui la suivent furtivement depuis la forêt, attendent pendant qu'elle va en ville et repartent avec les deux félins-garous.",
+      "motivation": "Ils attaquent si elle est menacée de quelque façon que ce soit, et viennent en aide lors d'une attaque de bandits.",
+      "ref": [
+        "EDOC 108 l.11",
+        "EDOC 108 l.55",
+        "EDOC 108 l.57"
+      ]
+    },
+    {
+      "id": "pnj4",
+      "nom": "Garde corrompu (nom non donné)",
+      "role": "Développement optionnel en ville : il prend l'argent d'Emmaretta et nie l'avoir reçu, ce qui l'amène à demander aux Personnages de faire sortir Klaus.",
+      "motivation": "Corruption : s'approprier l'argent de la caution.",
+      "ref": [
+        "EDOC 108 l.57"
+      ]
+    },
+    {
+      "id": "pnj5",
+      "nom": "Bandits (non nommés)",
+      "role": "Développement optionnel : ils attaquent le groupe, Emmaretta et ses félins se battent aux côtés des Personnages.",
+      "motivation": "Le livre ne donne pas de motivation.",
+      "ref": [
+        "EDOC 108 l.57"
+      ]
+    },
+    {
+      "id": "pnj6",
+      "nom": "Voyageur PNJ importun (non nommé)",
+      "role": "Développement optionnel : un autre voyageur qui se met les félins à dos.",
+      "motivation": "Harceler Emmaretta ou essayer de lui voler son argent.",
+      "ref": [
+        "EDOC 108 l.57"
+      ]
+    },
+    {
+      "id": "pnj7",
+      "nom": "Aubergiste de la dernière auberge (non nommé)",
+      "role": "Déconseille avec ses employés de voyager de nuit ; les avertissements sur la route ne lui sont peut-être pas étrangers.",
+      "motivation": "Il préfère que les Personnages restent, car ils paieront le gîte et le couvert.",
+      "ref": [
+        "EDOC 109 l.5"
+      ]
+    },
+    {
+      "id": "pnj8",
+      "nom": "Patrouilleurs routiers",
+      "role": "Raison possible du départ de nuit : un groupe s'approche de l'auberge et les Personnages veulent l'éviter.",
+      "motivation": "Le livre ne donne pas de motivation.",
+      "ref": [
+        "EDOC 109 l.5"
+      ]
+    },
+    {
+      "id": "pnj9",
+      "nom": "Johann Gespenst (fantôme)",
+      "role": "Marchand de la ville la plus proche, assassiné et volé à l'auberge ; son fantôme apparaît près du sanctuaire de Taal, implore de l'aide, puis peut récompenser les Personnages.",
+      "motivation": "Être libéré de sa condition misérable : que ses ossements soient ramassés et enterrés décemment en ville ; s'il reçoit sépulture et pierre tombale, récompenser ce geste.",
+      "ref": [
+        "EDOC 109 l.13",
+        "EDOC 109 l.31",
+        "EDOC 109 l.33",
+        "EDOC 109 l.37"
+      ]
+    },
+    {
+      "id": "pnj10",
+      "nom": "Greta",
+      "role": "Sœur de Johann en ville ; elle remet le paquet caché dans le bureau, contenant quatre rubis.",
+      "motivation": "Le livre ne donne pas de motivation : la famille a l'air perplexe mais s'exécute ; le souvenir du cheval emballé lui fait savoir que le message vient de Johann.",
+      "ref": [
+        "EDOC 109 l.39",
+        "EDOC 109 l.41"
+      ]
+    },
+    {
+      "id": "pnj11",
+      "nom": "Famille de Johann",
+      "role": "Reçoit les Personnages venus suivre les instructions du fantôme.",
+      "motivation": "Aucune motivation donnée : perplexe, elle s'exécute.",
+      "ref": [
+        "EDOC 109 l.37",
+        "EDOC 109 l.41"
+      ]
+    },
+    {
+      "id": "pnj12",
+      "nom": "Prêtre de Morr (non nommé)",
+      "role": "Entretient le cimetière de la ville la plus proche, où les ossements de Johann peuvent être enterrés.",
+      "motivation": "Le livre ne donne pas de motivation.",
+      "ref": [
+        "EDOC 109 l.33"
+      ]
+    },
+    {
+      "id": "pnj13",
+      "nom": "Gardes de la prison (non nommés)",
+      "role": "Détiennent Klaus en ville ; ils le tueraient presque certainement s'il se transformait en prison.",
+      "motivation": "Le livre ne donne pas de motivation.",
+      "ref": [
+        "EDOC 108 l.9"
+      ]
+    },
+    {
+      "id": "pnj14",
+      "nom": "Meurtrier(s) de Johann (non identifiés)",
+      "role": "Ont assassiné et volé Johann à l'auberge, puis transporté son corps en charrette pour le jeter au bord de la route ; le livre ne dit pas qui ils sont.",
+      "motivation": "Le vol : Johann a été « assassiné et volé » ; rien de plus n'est dit.",
+      "ref": [
+        "EDOC 109 l.31"
+      ]
+    },
+    {
+      "id": "pnj15",
+      "nom": "Guilde des Pleureuses",
+      "role": "Présente ou non selon la taille de la ville ; elle s'occupe de tous les arrangements funéraires.",
+      "motivation": "Le livre ne donne pas de motivation.",
+      "ref": [
+        "EDOC 109 l.33"
+      ]
+    },
+    {
+      "id": "pnj16",
+      "nom": "Sorcier maléfique (variante, non nommé)",
+      "role": "Dans la mise à jour proposée, auteur de la terrible malédiction qui frappe Emmaretta et Klaus.",
+      "motivation": "Le livre ne donne pas de motivation.",
+      "ref": [
+        "EDOC 108 l.61"
+      ]
+    }
+  ],
+  "lieux": [
+    {
+      "id": "lieu1",
+      "texte": "Les routes de l'Empire : cadre des deux rencontres, jouées lorsque les Personnages voyagent par la route.",
+      "ref": [
+        "EDOC 107 l.5"
+      ]
+    },
+    {
+      "id": "lieu2",
+      "texte": "Une route quelconque de l'Empire, traversant des forêts dangereuses, où les Personnages aperçoivent Emmaretta marchant seule dans la même direction.",
+      "ref": [
+        "EDOC 108 l.5"
+      ]
+    },
+    {
+      "id": "lieu3",
+      "texte": "La forêt bordant la route : les deux grands félins y suivent le groupe et y attendent, et Emmaretta peut s'y enfuir sous forme de félin.",
+      "ref": [
+        "EDOC 108 l.11",
+        "EDOC 108 l.55"
+      ]
+    },
+    {
+      "id": "lieu4",
+      "texte": "La ville la plus proche, destination d'Emmaretta, où elle doit payer la caution (scènes possibles avec un garde corrompu).",
+      "ref": [
+        "EDOC 108 l.7",
+        "EDOC 108 l.55",
+        "EDOC 108 l.57"
+      ]
+    },
+    {
+      "id": "lieu5",
+      "texte": "La prison où Klaus est détenu, à faire libérer avant la pleine Mannslieb ; les Personnages peuvent être amenés à l'en faire sortir.",
+      "ref": [
+        "EDOC 108 l.7",
+        "EDOC 108 l.9",
+        "EDOC 108 l.57"
+      ]
+    },
+    {
+      "id": "lieu6",
+      "texte": "La dernière auberge avant la route de nuit, où l'on recommande de ne pas partir et où Johann a été assassiné.",
+      "ref": [
+        "EDOC 109 l.5",
+        "EDOC 109 l.31"
+      ]
+    },
+    {
+      "id": "lieu7",
+      "texte": "Une route déserte et isolée, de nuit, réputée hantée, peut-être celle de Helmgart ; elle s'enfonce sous les frondaisons, sous la bruine, dans une obscurité que seule la Vision nocturne perce.",
+      "ref": [
+        "EDOC 109 l.5",
+        "EDOC 109 l.7",
+        "EDOC 109 l.9"
+      ]
+    },
+    {
+      "id": "lieu8",
+      "texte": "Le sanctuaire de Taal atteint vers minuit : hutte circulaire en pierre d'environ 3 mètres de diamètre, toit de chaume qui fuit, crâne d'élan au-dessus de la porte, statue de bois du dieu ; abri pour cinq personnes, sans feu possible.",
+      "ref": [
+        "EDOC 109 l.11"
+      ]
+    },
+    {
+      "id": "lieu9",
+      "texte": "Le bord de route, non loin du sanctuaire, où le corps de Johann a été jeté : ossements éparpillés sur une zone d'environ 10 mètres de diamètre.",
+      "ref": [
+        "EDOC 109 l.31"
+      ]
+    },
+    {
+      "id": "lieu10",
+      "texte": "Le cimetière de la ville la plus proche, entretenu par un prêtre de Morr (tombe avec pierre tombale ou fosse commune) ; la ville peut aussi avoir une Guilde des Pleureuses.",
+      "ref": [
+        "EDOC 109 l.33",
+        "EDOC 109 l.37"
+      ]
+    },
+    {
+      "id": "lieu11",
+      "texte": "Chez la famille de Johann, en ville, où les Personnages demandent sa sœur Greta. Le livre ne décrit pas les lieux et ne dit pas où se trouve le bureau de Johann, meuble à tiroirs dont le compartiment caché est derrière le deuxième tiroir à droite.",
+      "ref": [
+        "EDOC 109 l.37",
+        "EDOC 109 l.39",
+        "EDOC 109 l.41"
+      ]
+    }
+  ],
+  "textes": [
+    {
+      "id": "txt1",
+      "texte": "Présentation des deux rencontres sur la route, tournées vers l'interprétation, la réflexion et l'observation plutôt que le combat.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDOC 107 l.5"
+      ]
+    },
+    {
+      "id": "txt2",
+      "texte": "Apparition d'Emmaretta sur la route : jeune femme seule, ses possessions visibles.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDOC 108 l.5"
+      ]
+    },
+    {
+      "id": "txt3",
+      "texte": "Réponse d'Emmaretta à qui lui parle : son nom, chasseuse en route vers la ville la plus proche, un ami en difficulté à qui elle porte de l'argent ; elle ne peut pas payer la diligence et accepte volontiers une escorte.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "EDOC 108 l.7"
+      ]
+    },
+    {
+      "id": "txt4",
+      "texte": "Confidence d'Emmaretta, si elle juge les Personnages dignes de confiance : Klaus, son amoureux, est emprisonné et doit être libéré avant une certaine date.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "EDOC 108 l.7"
+      ]
+    },
+    {
+      "id": "txt5",
+      "texte": "Résultat du Test de Savoir (Astronomie ou Astrologie) réussi : Mannslieb sera pleine la nuit de l'échéance.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDOC 108 l.7"
+      ]
+    },
+    {
+      "id": "txt6",
+      "texte": "Intervention des grands félins : Emmaretta les rappelle et prévient les Personnages qu'il vaut mieux la laisser tranquille et poursuivre leur route.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "EDOC 108 l.11"
+      ]
+    },
+    {
+      "id": "txt7",
+      "texte": "Fuite d'Emmaretta sous forme de félin dans la forêt avec ses deux compagnons, si la situation l'exige.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDOC 108 l.11"
+      ]
+    },
+    {
+      "id": "txt8",
+      "texte": "Portrait d'Emmaretta : cheveux bruns courts, mince, taille moyenne, calme et confiante, accent talabeclander rural léger.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDOC 108 l.33"
+      ]
+    },
+    {
+      "id": "txt9",
+      "texte": "Texte du nouveau Trait de créature Métamorphe (Créature).",
+      "nature": "document-verbatim",
+      "ref": [
+        "EDOC 108 l.37"
+      ]
+    },
+    {
+      "id": "txt10",
+      "texte": "Description des grands félins : habitat, taille, fourrure rayée de noir et de brun, proies.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDOC 108 l.41"
+      ]
+    },
+    {
+      "id": "txt11",
+      "texte": "Repérage des félins qui suivent le groupe : au mieux un mouvement dans le sous-bois.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDOC 108 l.55"
+      ]
+    },
+    {
+      "id": "txt12",
+      "texte": "Retour des félins-garous à la forêt une fois la caution payée, sous forme animale, avec leurs deux compagnons.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDOC 108 l.55"
+      ]
+    },
+    {
+      "id": "txt13",
+      "texte": "Demande d'aide d'Emmaretta si un garde corrompu a pris son argent : faire sortir Klaus de prison comme une faveur.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "EDOC 108 l.57"
+      ]
+    },
+    {
+      "id": "txt14",
+      "texte": "Réplique d'Emmaretta interrogée sur les félins : « J'ai grandi dans la forêt. Je suppose que je m'y suis fait des amis inhabituels ».",
+      "nature": "document-verbatim",
+      "ref": [
+        "EDOC 108 l.57"
+      ]
+    },
+    {
+      "id": "txt15",
+      "texte": "Avertissements des employés de l'auberge et de l'aubergiste contre le voyage de nuit : brigands et pire, route dite hantée.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "EDOC 109 l.5"
+      ]
+    },
+    {
+      "id": "txt16",
+      "texte": "Départ dans la nuit : la lumière décline, la forêt se referme, la bruine trempe tout, la torche ne prend pas et la lanterne est difficile à allumer.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDOC 109 l.7"
+      ]
+    },
+    {
+      "id": "txt17",
+      "texte": "Bruits nocturnes : clapotement de la pluie, chouette, grondement d'un grand félin ; la ville est désormais plus proche que l'auberge.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDOC 109 l.9"
+      ]
+    },
+    {
+      "id": "txt18",
+      "texte": "Description du sanctuaire de Taal à l'arrivée vers minuit.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDOC 109 l.11"
+      ]
+    },
+    {
+      "id": "txt19",
+      "texte": "Approche du fantôme : voix lointaine chargée de douleur, animaux nerveux, silhouette titubante aux vêtements luxueux en lambeaux, blessures, gorge tranchée qui s'ouvre, bras implorant.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDOC 109 l.13"
+      ]
+    },
+    {
+      "id": "txt20",
+      "texte": "Appel du fantôme : « Aidez-moi. Aidez-moi. »",
+      "nature": "document-verbatim",
+      "ref": [
+        "EDOC 109 l.15"
+      ]
+    },
+    {
+      "id": "txt21",
+      "texte": "Révélation de la transparence : on voit les arbres et la route à travers son corps.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDOC 109 l.15"
+      ]
+    },
+    {
+      "id": "txt22",
+      "texte": "Récit de Johann : marchand de la ville, assassiné et volé à l'auberge, corps transporté en charrette et jeté près du sanctuaire ; il demande l'enterrement de ses ossements et montre où ils sont.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "EDOC 109 l.31"
+      ]
+    },
+    {
+      "id": "txt23",
+      "texte": "Seconde apparition de Johann, la nuit suivant l'enterrement : toujours effroyable, mais sans douleur ni désespoir.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDOC 109 l.33"
+      ]
+    },
+    {
+      "id": "txt24",
+      "texte": "Remerciement de Johann : « Merci. Puissiez-vous ne jamais souffrir comme j'ai souffert. »",
+      "nature": "document-verbatim",
+      "ref": [
+        "EDOC 109 l.35"
+      ]
+    },
+    {
+      "id": "txt25",
+      "texte": "Disparition sans un mot (fosse commune), ou annonce qu'il peut encore récompenser les Personnages et leur demande de contacter sa famille (sépulture et pierre tombale).",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "EDOC 109 l.37"
+      ]
+    },
+    {
+      "id": "txt26",
+      "texte": "Instructions de Johann : « Dites-leur que vous m'avez aidé », demander Greta, le paquet du compartiment caché et le souvenir du cheval emballé.",
+      "nature": "document-verbatim",
+      "ref": [
+        "EDOC 109 l.39"
+      ]
+    },
+    {
+      "id": "txt27",
+      "texte": "Accueil par la famille, perplexe mais qui s'exécute, et découverte de la pochette de velours aux quatre rubis.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDOC 109 l.41"
+      ]
+    },
+    {
+      "id": "txt28",
+      "texte": "Transformation de Klaus en prison à la pleine Mannslieb, vue de tous, et sa mort presque certaine sous les coups des gardes.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDOC 108 l.9"
+      ]
+    },
+    {
+      "id": "txt29",
+      "texte": "Dénégation du garde corrompu, qui a pris l'argent d'Emmaretta et nie l'avoir reçu.",
+      "nature": "motivation-a-authorer",
+      "ref": [
+        "EDOC 108 l.57"
+      ]
+    },
+    {
+      "id": "txt30",
+      "texte": "Fin du combat contre les bandits : les deux grands félins, venus en aide au groupe, se fondent dans la forêt.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDOC 108 l.57"
+      ]
+    },
+    {
+      "id": "txt31",
+      "texte": "Découverte des ossements de Johann, éparpillés par des animaux sauvages sur une zone d'environ 10 mètres de diamètre au bord de la route.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDOC 109 l.31"
+      ]
+    },
+    {
+      "id": "txt32",
+      "texte": "Offre d'inhumation en ville : tombe individuelle avec pierre tombale pour 2 CO, ou fosse commune non indiquée, gratuite.",
+      "nature": "narration-a-reformuler",
+      "ref": [
+        "EDOC 109 l.33"
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "id": "test1",
+      "texte": "Au cours du voyage avec Emmaretta, un Test réussi révèle que Mannslieb sera pleine la nuit de la date avant laquelle Klaus doit être libéré.",
+      "competence": "Savoir (Astronomie) ou Savoir (Astrologie)",
+      "difficulte": "Accessible (+20)",
+      "ref": [
+        "EDOC 108 l.7"
+      ]
+    },
+    {
+      "id": "test2",
+      "texte": "Trait Métamorphe : quand Mannslieb est pleine, la créature teste au crépuscule pour éviter de se transformer spontanément. Ceux qui viennent d'acquérir le Trait ont plus de mal au début, à la discrétion du MJ.",
+      "competence": "Force Mentale",
+      "difficulte": "Accessible (+20)",
+      "ref": [
+        "EDOC 108 l.37"
+      ]
+    },
+    {
+      "id": "test3",
+      "texte": "Tout Personnage teste pour repérer les deux grands félins qui suivent furtivement dans la forêt. Même réussi, le Test ne laisse percevoir qu'un mouvement dans le sous-bois.",
+      "competence": "Perception",
+      "difficulte": "Difficile (-20)",
+      "ref": [
+        "EDOC 108 l.55"
+      ]
+    },
+    {
+      "id": "test4",
+      "texte": "Sur la route de nuit sous la bruine, allumer une lanterne demande un Test réussi (amadou très humide). Une torche est impossible à allumer.",
+      "competence": "Survie en extérieur ou Dextérité",
+      "difficulte": "non précisée par le livre",
+      "ref": [
+        "EDOC 109 l.7"
+      ]
+    },
+    {
+      "id": "test5",
+      "texte": "À l'apparition du fantôme, les Personnages sont soumis à son Trait Peur 2. Le chapitre ne nomme pas la compétence testée.",
+      "competence": "Peur (Trait du fantôme)",
+      "difficulte": "Peur 2",
+      "ref": [
+        "EDOC 109 l.17",
+        "EDOC 109 l.26"
+      ]
+    }
+  ],
+  "rencontres": [
+    {
+      "id": "renc1",
+      "texte": "Emmaretta, seule (Chasseur humain Bronze 4, félin-garou) : M4 CC31 CT42 F40 E42 I33 Ag35 Dex41 Int29 FM27 Soc32 B14. Traits : À distance (Arc court) +6 (20), Arme (Dagues) +7, Métamorphe (Grand félin), Préjugé (les gens malhonnêtes), Vision nocturne. Talents : Œil du chasseur, Trappeur. Rencontre non hostile : elle évite le combat et ne se bat que si son argent est volé.",
+      "ref": [
+        "EDOC 108 l.5",
+        "EDOC 108 l.11",
+        "EDOC 108 l.14",
+        "EDOC 108 l.16",
+        "EDOC 108 l.20",
+        "EDOC 108 l.22",
+        "EDOC 108 l.33"
+      ]
+    },
+    {
+      "id": "renc2",
+      "texte": "Deux grands félins sauvages accompagnent Emmaretta et attaquent si elle est menacée. Elle les rappelle presque aussitôt ; au besoin elle prend sa forme de félin et fuit avec eux.",
+      "ref": [
+        "EDOC 108 l.11"
+      ]
+    },
+    {
+      "id": "renc3",
+      "texte": "Profil du grand félin : M4 CC45 CT0 F45 E35 I45 Ag45 Dex20 Int25 FM25 Soc5 B12. Traits : Arme (Griffe) +5 (avec Frappe mortelle contre tout adversaire, quelle que soit sa taille), Bestial, Foulée, Furtif, Morsure +5, Pisteur, Rapide, Vision nocturne. Traits optionnels : Grand, Intelligent, Nerveux, Taille (Grande), Territorial.",
+      "ref": [
+        "EDOC 108 l.47",
+        "EDOC 108 l.49",
+        "EDOC 108 l.51",
+        "EDOC 108 l.53"
+      ]
+    },
+    {
+      "id": "renc4",
+      "texte": "Enrichissement optionnel : le groupe est attaqué par des bandits (effectif et profils non donnés). Emmaretta combat aux côtés des Personnages et ses deux grands félins leur viennent en aide, puis se fondent dans la forêt.",
+      "ref": [
+        "EDOC 108 l.57"
+      ]
+    },
+    {
+      "id": "renc5",
+      "texte": "Enrichissement optionnel : un autre voyageur PNJ harcèle Emmaretta ou tente de voler son argent et se met à dos les félins.",
+      "ref": [
+        "EDOC 108 l.57"
+      ]
+    },
+    {
+      "id": "renc6",
+      "texte": "Variante proposée : faire d'Emmaretta et de son partenaire des loups-garous, peut-être accompagnés de deux grands loups (aucun profil donné), ou garder les félins en expliquant leur état par une malédiction de sorcier.",
+      "ref": [
+        "EDOC 108 l.61"
+      ]
+    },
+    {
+      "id": "renc7",
+      "texte": "Johann Gespenst, fantôme seul : M6 CC30 CT- F30 E30 I10 Ag30 Dex20 Int15 FM15 Soc20 B10. Traits : Éthéré, Infravision, Instable (seulement à plus de 100 mètres de ses ossements), Mort-vivant, Peur 2. Il n'attaque pas si les Personnages ne fuient pas.",
+      "ref": [
+        "EDOC 109 l.22",
+        "EDOC 109 l.26",
+        "EDOC 109 l.28",
+        "EDOC 109 l.31"
+      ]
+    },
+    {
+      "id": "renc8",
+      "texte": "Enrichissement optionnel : faire sortir Klaus de prison à la demande d'Emmaretta, après qu'un garde corrompu a pris son argent ; ni effectif ni profil de garde n'est donné.",
+      "ref": [
+        "EDOC 108 l.57"
+      ]
+    }
+  ],
+  "recompenses": [
+    {
+      "id": "rec1",
+      "texte": "Si les Personnages paient à Johann une tombe avec pierre tombale (2 CO) et suivent ses instructions auprès de sa sœur Greta, ils reçoivent une pochette de velours contenant quatre rubis de 15 CO chacun. La fosse commune, gratuite, ne rapporte rien.",
+      "ref": [
+        "EDOC 109 l.33",
+        "EDOC 109 l.37",
+        "EDOC 109 l.39",
+        "EDOC 109 l.41"
+      ]
+    },
+    {
+      "id": "rec2",
+      "texte": "Après l'enterrement, quel qu'il soit, le fantôme apparaît la nuit suivante et remercie les Personnages.",
+      "ref": [
+        "EDOC 109 l.33",
+        "EDOC 109 l.35"
+      ]
+    },
+    {
+      "id": "rec3",
+      "texte": "Relation : Emmaretta est reconnaissante aux Personnages qui lui proposent de l'accompagner. Aucun gain matériel n'est énoncé pour sa rencontre.",
+      "ref": [
+        "EDOC 108 l.7"
+      ]
+    }
+  ],
+  "etats": [
+    {
+      "id": "etat1",
+      "texte": "Le calendrier des phases de Mannslieb (renvoi à L'Ennemi dans l'Ombre) est lu : Mannslieb sera pleine la nuit de l'échéance de Klaus, et la pleine lune commande aussi les Tests de Métamorphe.",
+      "sens": "lu",
+      "portee": "campagne",
+      "ref": [
+        "EDOC 108 l.7",
+        "EDOC 108 l.37"
+      ]
+    },
+    {
+      "id": "etat2",
+      "texte": "Emmaretta voyage ou non avec les Personnages ; si oui, ses deux grands félins continuent de la suivre dans la forêt.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "EDOC 108 l.7",
+        "EDOC 108 l.55"
+      ]
+    },
+    {
+      "id": "etat3",
+      "texte": "Emmaretta décide ou non de faire confiance aux Personnages et, si oui, révèle que son amoureux Klaus est emprisonné et doit être libéré avant une certaine date.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "EDOC 108 l.7"
+      ]
+    },
+    {
+      "id": "etat4",
+      "texte": "Klaus est libéré (caution payée) avant la pleine lune, et les deux félins-garous rentrent chez eux ; sinon on le voit se transformer en prison et il est presque certainement tué par les gardes.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "EDOC 108 l.9",
+        "EDOC 108 l.55"
+      ]
+    },
+    {
+      "id": "etat5",
+      "texte": "L'argent de la caution est volé ou non : s'il l'est, Emmaretta use de tous les moyens pour le récupérer.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "EDOC 108 l.11"
+      ]
+    },
+    {
+      "id": "etat6",
+      "texte": "Enrichissement optionnel : un garde corrompu prend l'argent d'Emmaretta et nie l'avoir reçu, et elle demande aux Personnages de faire sortir Klaus de prison.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "EDOC 108 l.57"
+      ]
+    },
+    {
+      "id": "etat7",
+      "texte": "Les Personnages ramassent ou non les ossements de Johann et les amènent en ville pour un enterrement décent.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "EDOC 109 l.31"
+      ]
+    },
+    {
+      "id": "etat8",
+      "texte": "Fin de Johann : fosse des indigents (il disparaît sans rien ajouter) ou sépulture avec pierre tombale (il demande de contacter sa sœur Greta pour le paquet).",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "EDOC 109 l.33",
+        "EDOC 109 l.37",
+        "EDOC 109 l.39"
+      ]
+    },
+    {
+      "id": "etat9",
+      "texte": "Les Personnages fuient ou non devant le fantôme : s'ils ne fuient pas, il ne tente pas de les attaquer et leur raconte son histoire.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "EDOC 109 l.31"
+      ]
+    },
+    {
+      "id": "etat10",
+      "texte": "Emmaretta est menacée : ses félins attaquent, elle les rappelle et demande qu'on la laisse tranquille, ou s'enfuit avec eux sous forme de félin si la situation l'exige.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "EDOC 108 l.11"
+      ]
+    },
+    {
+      "id": "etat11",
+      "texte": "Les Personnages suivent ou non les instructions de Johann auprès de sa famille ; s'ils les suivent, ils reçoivent les quatre rubis.",
+      "sens": "produit",
+      "portee": "chapitre",
+      "ref": [
+        "EDOC 109 l.41"
+      ]
+    }
+  ],
+  "dureeEtDifficulte": [
+    {
+      "id": "dur1",
+      "texte": "Deux courtes rencontres de voyage sur la route, tournées vers l'interprétation, la réflexion et l'observation plutôt que vers les armes. Le chapitre (ses trois fichiers lus en entier) ne chiffre ni séances ni dangerosité.",
+      "ref": [
+        "EDOC 107 l.5"
+      ]
+    },
+    {
+      "id": "dur2",
+      "texte": "Les deux rencontres peuvent introduire de courts scénarios et animer n'importe quel voyage sur les chemins de l'Empire. Emmaretta peut être croisée sur n'importe quelle route.",
+      "ref": [
+        "EDOC 108 l.28",
+        "EDOC 108 l.5"
+      ]
+    },
+    {
+      "id": "dur3",
+      "texte": "Un ami dans le besoin se joue de nuit sur une route déserte et isolée, réputée infestée de brigands et hantée : départ de l'auberge au déclin du jour, arrivée au sanctuaire de Taal vers minuit, apparition quelques minutes plus tard.",
+      "ref": [
+        "EDOC 109 l.5",
+        "EDOC 109 l.7",
+        "EDOC 109 l.11",
+        "EDOC 109 l.13"
+      ]
+    },
+    {
+      "id": "dur4",
+      "texte": "La rencontre d'Emmaretta court jusqu'à une date limite : Klaus doit être libéré avant la nuit où Mannslieb sera pleine. Le livre ne chiffre pas le nombre de jours et renvoie au calendrier des phases de L'Ennemi dans l'Ombre.",
+      "ref": [
+        "EDOC 108 l.7",
+        "EDOC 108 l.9"
+      ]
+    },
+    {
+      "id": "dur5",
+      "texte": "« Un ami dans le besoin » se prolonge au-delà de la nuit de l'apparition : trajet jusqu'à la ville avec les ossements, enterrement, puis seconde apparition la nuit suivant l'enterrement.",
+      "ref": [
+        "EDOC 109 l.31",
+        "EDOC 109 l.33"
+      ]
+    }
+  ],
+  "matiereCompagnons": []
+}

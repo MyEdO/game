@@ -810,6 +810,7 @@ export const ROUTES: ReadonlyMap<string, Route> = buildRoutes(
     ['utiliserLObjet', PAR_UTILISATEUR_DE_L_OBJET],
     ['poserLObjet', PAR_PORTEUR_DE_L_OBJET],
     ['basculerLaVisiere', PAR_PORTEUR_DE_L_OBJET],
+    ['reglerLaLampe', PAR_PORTEUR_DE_L_OBJET],
     ['reveillerLaRune', PAR_ARG0],
     ['poserLeCombattant', PAR_ARG0],
     // Ce que possède un héros (#5287) : sa progression, son historique, ses faveurs et ses panoplies (le héros, 1ᵉʳ

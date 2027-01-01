@@ -24,7 +24,8 @@
     "psychImmune": true,
     "passive": [
       {
-        "op": "sbBonus",
+        "op": "bonusMod",
+        "characteristic": "force",
         "amount": 1
       },
       {
@@ -1420,6 +1421,7 @@
         "when": {
           "coeur": "5e"
         },
+        "label": "Effrayé",
         "descRef": {
           "book": "core-rulebook-5e",
           "ch": "115",

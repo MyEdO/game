@@ -24,7 +24,7 @@ const COEURS = ['4e', '5e'] as const;
 
 const catalogue = (coeur: (typeof COEURS)[number]): Catalogue => {
   const source = sourceDuCoeur(coeur);
-  const talent = (id: string, max: number, passive: object[]) => ({ id, type: 'talents', label: id, source, max, test: null, passive });
+  const talent = (id: string, max: number, passive: object[]) => ({ id, type: 'talents', label: id, source, max, passive });
   return catalogueAvec({
     'talents.json': [
       talent(FORCE, 3, [{ op: 'charMod', characteristic: 'force', mod: 5 }]),

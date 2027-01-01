@@ -5,15 +5,14 @@ import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { EPOCH_YEAR, fromDate, MINUTES_PER_DAY } from './clock';
 import {
-  currentSeason,
   lignesDeContractionDuTemps,
   stageCount,
   forageYield,
   tempsPenalise,
   type GroupeEnRoute,
-  type Season,
   type Weather,
 } from './travelStages';
+import { currentSeason, type Season } from './saisons';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { deDuCiel, degreTire, lignesDuCiel, rangeesDuCiel, severiteDExposition } from './ciel';
 import { evalCondition, type Condition } from './flowCore';

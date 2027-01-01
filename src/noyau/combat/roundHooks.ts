@@ -21,7 +21,7 @@ import { purposeDeLaCascadeEnCours, pushStep } from '../cascade';
 import { stepInteraction } from '../interactionDEtape';
 import { type BuiltCascadeStep } from '../stepBrand';
 import { ev, journaliser } from '../combatLog';
-import { bonus, effectiveChar } from '../../engine/characteristics';
+import { bonusDe } from '../../engine/characteristics';
 import {
   poserLEtat,
   hasCondition,
@@ -222,7 +222,7 @@ function choixDuFlux(get: Get, porteur: Combatant): BuiltCascadeStep | undefined
 /** Seuil de la règle optionnelle « Se fatiguer » (LDB 16 l.97). Inerte tant que `combat-se-fatiguer` est
  *  inactive (aucun tirage RNG consommé → franchissement de Round iso-comportement). */
 function fatigueThreshold(c: Combatant, catalogue: Catalogue): number {
-  return bonus(effectiveChar(c, 'endurance', catalogue));
+  return bonusDe(c, 'endurance', undefined, catalogue);
 }
 /** Conséquence d'un Test de Résistance « se-fatiguer ». LDB 16 l.97 */
 function fatigueApply(c: Combatant, success: boolean, sl: number, catalogue: Catalogue): Applique {

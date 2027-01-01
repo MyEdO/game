@@ -21,6 +21,18 @@ describe('`espacesDuSchema` — un espace adressable entre au plan et s’y lit'
   });
 });
 
+describe('une suite à pas `[]` : les ids que citent les références de son chemin', () => {
+  const racine = [{ id: 'p', groupes: [{ cites: ['b', 'a'] }, { cites: [{ id: 'c' }, 'a'] }, {}] }, { id: 'q', groupes: [{ cites: ['z'] }] }];
+  const lire = (cle: string) => lectureDeLEspace(cle, () => ({ espaces: [], racine }));
+  it('sans doublon, dans l’ordre de la donnée, sous l’élément nommé seul', () => {
+    expect(lire('f.json#[p].groupes[].cites')).toEqual({ ids: ['b', 'a', 'c'] });
+    expect(lire('f.json#[].groupes[].cites')).toEqual({ ids: ['b', 'a', 'c', 'z'] });
+  });
+  it('ne porte ni filtre ni libellé', () => {
+    expect([lire('f.json#[p].groupes[].cites?champ'), lire('f.json#[p].groupes[].cites!libellés')]).toEqual([undefined, undefined]);
+  });
+});
+
 describe('`espacesDuSchema` — un espace hors de la région adressable lève, en nommant le fichier', () => {
   it.each([
     ['sous la valeur d’un record', z.object({ tables: z.record(z.string(), espace()) })],

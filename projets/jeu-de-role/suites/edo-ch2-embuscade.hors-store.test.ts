@@ -2,71 +2,33 @@
  * Chapitre 2 (EDO 13 à EDO 19) sur le paquet RÉEL, joué du virage aux Sept Rayons : les deux combats, le retour de Hultz, la
  * patrouille et ce que le Doktor en sait. Aucune donnée de fixture : la campagne committée est le sujet. #686
  */
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { hasCondition } from '../../../src/engine/conditions';
 import { campOf } from '../../../src/engine/relations';
-import type { Combatant, Weapon } from '../../../src/engine/types';
-import { garanti } from '../../../src/lib/garanti';
-import { documentDAuteur, ouvrirLeBanc, type Banc } from '../../../src/noyau/banc.testkit';
+import { documentDAuteur } from '../../../src/noyau/banc.testkit';
 import { partyMoneyTotal } from '../../../src/noyau/bourseFlow';
-import { poserLaCampagne } from '../../../src/noyau/campagne.testkit';
-import { campagneDuJeu, paquetDuJeu } from '../../../src/noyau/campagneLivree';
-import { avanceEtapeCascade, draineCascade, naitreDOffice } from '../../../src/noyau/cascade.testkit';
-import { MELEE } from '../../../src/noyau/combatDeTest.testkit';
-import { frapper } from '../../../src/noyau/coupHorsBataille.testkit';
-import { reponsesDuNoeud } from '../../../src/noyau/dialogue';
-import { poserLeGroupe } from '../../../src/noyau/marcheDuGroupe';
-import { createHero, idsDeTest } from '../../../src/noyau/moteur.testkit';
-import { franchirLeRound, lancerLeRoundDu } from '../../../src/noyau/ouvertureDuTour.testkit';
+import { draineCascade, naitreDOffice } from '../../../src/noyau/cascade.testkit';
+import { lancerLeRoundDu } from '../../../src/noyau/ouvertureDuTour.testkit';
+import {
+  abattre, agir, aller, banc, combattant, dialogue, duo, entite, get, jouerLaCampagne, lancer, objectifs, offertes,
+  px, repondre, vaincre,
+} from '../../../src/noyau/campagneJouee.testkit';
 import { diligenceCampaign } from '../campagnes';
 
-const paquet = paquetDuJeu(diligenceCampaign);
+jouerLaCampagne(diligenceCampaign);
+
 const VIRAGE = 'route-principale-virage';
 const RAYONS = 'auberge-des-sept-rayons';
 
-let banc: Banc;
-const get = () => banc.getState();
-const heros = (label: string, seed: number, careerId: string) => ({ ...createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId, label, seed }), id: `h-${seed}` });
 /** Un groupe dont la première carrière est `carriere` ; le voleur et l'éclaireur savent tirer ou non selon elle. */
 function arriver(carriere = 'voleur'): void {
-  banc = ouvrirLeBanc({ desFixes: false });
-  get().fixerLeGroupe([heros('Un', 1, carriere), heros('Deux', 2, 'soldat')]);
-  expect(poserLaCampagne(banc.getState, campagneDuJeu(diligenceCampaign), paquet.scenes[0].id)).toBeNull();
-  get().fenetreValider('ouverture');
-  get().quitterLaScene(VIRAGE);
+  lancer(duo(carriere), VIRAGE);
   aller(9, 20);
 }
 
-const aller = (x: number, y: number) => {
-  expect(poserLeGroupe(banc.getState, banc.setState, { x, y }), `case ${x},${y}`).toBe(true);
-};
-const dialogue = () => get().dialogue?.dialogue.id;
-const offertes = () => reponsesDuNoeud(get()).map((r) => r.id as string);
-/** Choisit la réponse `id`, puis solde ce qu'elle ouvre : un Test, à l'issue voulue par son dé. */
-function repondre(id: string, de = 1): void {
-  expect(offertes(), `« ${dialogue()} »`).toContain(id);
-  get().fenetreChoisir('dialogue', 'reponse', id);
-  for (let i = 0; i < 20 && get().pendingCascade; i++) avanceEtapeCascade(banc.getState, () => de);
-}
 function lireLesDocuments(): void {
   for (let i = 0; i < 3 && get().document; i++) get().fenetreFermer('document');
   expect(get().document).toBeNull();
-}
-const entite = (id: string) => get().scene!.entities.find((e) => e.id === id);
-const combattant = (id: string): Combatant => garanti(get().battle!.combatants.find((c) => c.id === id), id, 'combattant');
-const objectifs = () => get().objectives.map((o) => o.id);
-const agir = (id: string, action: string) => { get().jouerAction(id, action); expect(get().refus, `${id} › ${action}`).toBeFalsy(); };
-const px = () => get().party.map((h) => h.xp ?? 0);
-
-/** Un coup mortel sur chacun de `ids`, puis les Rounds passent jusqu'à la victoire, dont l'écran se ferme. */
-const MASSUE: Weapon = { ...MELEE, damage: { plusBF: false, flat: 60 } };
-function abattre(...ids: string[]): void {
-  naitreDOffice(banc.getState);
-  lancerLeRoundDu(banc);
-  for (const id of ids) { frapper(banc, combattant(get().party[1].id), combattant(id), [1, 99], MASSUE); draineCascade(banc.getState); vi.restoreAllMocks(); }
-  for (let round = 0; round < 15 && !get().battle!.over; round++) { franchirLeRound(banc, []); lancerLeRoundDu(banc); }
-  expect(get().battle!.over?.groupe).toBe('victoire');
-  get().fenetreFermer('victoire');
 }
 
 const MUTANTS = ['terenz', 'mikael', 'johann', 'erik', 'knud-cratinx'];
@@ -194,11 +156,8 @@ describe('le massacre (EDO 16 l.5-11)', () => {
 
   it('Knud abattu rend sa bourse, l’anneau et le médaillon (l.85)', () => {
     repondre('attaquer');
-    naitreDOffice(banc.getState);
-    lancerLeRoundDu(banc);
     const avant = px();
-    for (const id of ['knud-cratinx', 'terenz']) { frapper(banc, combattant(get().party[1].id), combattant(id), [1, 99], MASSUE); draineCascade(banc.getState); vi.restoreAllMocks(); }
-    for (let round = 0; round < 15 && !get().battle!.over; round++) { franchirLeRound(banc, []); lancerLeRoundDu(banc); }
+    vaincre('knud-cratinx', 'terenz');
     const butin = (get().pendingVictory?.gear ?? []).flatMap((g) => g.transfert?.lot.map((i) => i.trappingId) ?? []);
     expect(butin).toEqual(expect.arrayContaining(['arbalete', 'anneau-de-knud', 'medaillon-de-knud']));
     get().fenetreFermer('victoire');

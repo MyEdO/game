@@ -2,7 +2,7 @@ import { type Mesh, PerspectiveCamera, Scene, Vector3, type WebGLRenderer } from
 import { expect, it } from 'vitest';
 import { renduDePapier } from './carte.testkit';
 import { tracerLesCellules } from './cellules';
-import { suivreLesOccultations } from './occultation';
+import { OCCULTATION, suivreLesOccultations } from './occultation';
 
 /** Une cellule à cinquante mètres devant l'œil, dont `parait` dit ce que voit la carte ; `image` en joue une. */
 function rue() {
@@ -47,6 +47,16 @@ it('montre une cellule où l’œil est, ou qu’il n’a plus devant lui', () =
   camera.rotation.y = 0;
   camera.position.z = -50;
   expect(image()).toEqual([false, 0]);
+});
+
+it('remontre tout à l’œil qui saute ailleurs', () => {
+  const { etat, camera, image } = rue();
+  etat.parait = false;
+  image();
+  camera.position.x = OCCULTATION.sautM - 1;
+  expect(image()).toEqual([true, 0]);
+  camera.position.x = 2 * OCCULTATION.sautM;
+  expect(image()).toEqual([false, 1]);
 });
 
 it('démontée, ne cache plus rien', () => {

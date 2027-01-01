@@ -142,6 +142,8 @@ export interface BattleZone {
   passiveDesPris?: OpPassive[];
   /** La plus grande distance (m) où la vue porte à travers elle. Lustria 35 l.127-135 */
   vueMaxM?: number;
+  /** Le combattant que la zone ne touche pas : le souffleur dans la fumée de son Souffle. LDB 85 l.331 ; CRB 115 l.50 */
+  indemne?: string;
   /** Référent des formules de l'effet (« votre BFM » = le lanceur) — résolu à l'application. */
   casterId?: string;
   /** DR obtenu au Test d'Incantation qui a posé la zone, que `perRound` et `onCross` lisent réduit pour chaque visé (`spellSLFor`) ;
@@ -262,9 +264,9 @@ type OpDeZone = Extract<GameOp, { op: 'zone' }>;
 const tientSur = (cond: Condition | undefined, c: Combatant, caster: Combatant | undefined, cat: Catalogue): boolean =>
   !cond || evalCondition(cond, combatConditionCtx(c, { caster, catalogue: cat }), cat);
 
-/** La zone `z`, posée par `caster`, concerne-t-elle `c` (`qui`) ? Tout le monde sans `qui`. SEUL lecteur de la barrière, de
+/** La zone `z`, posée par `caster`, concerne-t-elle `c` (`qui`) ? Tout le monde sans `qui`, hors son `indemne`. SEUL lecteur de la barrière, de
  *  la traversée, du Round et des passifs. LDB 48 l.385-391 ; EDOC 103 l.64 */
-export const zoneTargets = (z: Pick<BattleZone, 'qui'>, c: Combatant, caster: Combatant | undefined, cat: Catalogue): boolean => tientSur(z.qui, c, caster, cat);
+export const zoneTargets = (z: Pick<BattleZone, 'qui' | 'indemne'>, c: Combatant, caster: Combatant | undefined, cat: Catalogue): boolean => z.indemne !== c.id && tientSur(z.qui, c, caster, cat);
 
 /** Le poseur de la zone `z` parmi `combatants`. */
 export const poseurDeLaZone = (z: Pick<BattleZone, 'casterId'>, combatants: readonly Combatant[]): Combatant | undefined =>
@@ -590,10 +592,11 @@ export function sansLesSortis(zones: BattleZone[], presents: readonly Combatant[
 /** Le Flow des ops `ops` d'une zone de scène, sur qui elle prend. */
 const surLOccupant = (ops: GameOp[]): Flow => ({ kind: 'effet', effet: { type: 'ops', on: 'target', ops } });
 
-/** Le Flow de traversée d'une zone de scène : ses ops, à l'échec de son Test quand elle en a un. LDB 48 l.745 */
-const traverseeDeScene = ({ onCross, crossTest }: SceneEffectZone): Flow | undefined => {
-  const effet = onCross && surLOccupant(onCross);
-  return crossTest ? { kind: 'test', test: crossTest, reussite: EMPTY_FLOW, echec: effet ?? EMPTY_FLOW } : effet;
+/** Le Flow d'une prise de zone de scène, à la traversée ou au Round : ses ops, à l'échec de son Test quand elle en a un. LDB 48 l.745 ;
+ *  EDO 32 l.89 */
+const priseDeScene = (ops: GameOp[] | undefined, test: SceneEffectZone['crossTest']): Flow | undefined => {
+  const effet = ops && surLOccupant(ops);
+  return test ? { kind: 'test', test, reussite: EMPTY_FLOW, echec: effet ?? EMPTY_FLOW } : effet;
 };
 
 /** La barrière d'une zone de scène, ses ops de réussite et d'échec en Flows. VDM 27 l.122-129 */
@@ -616,11 +619,12 @@ export function sceneZonesToBattle(zones: SceneEffectZone[] | undefined, dims?: 
     tiles: clampZoneTiles(sceneZoneTiles(z), dims),
     duration: { scale: 'permanent' as const },
     blocksLoS: z.blocksLoS,
-    onCross: traverseeDeScene(z),
+    onCross: priseDeScene(z.onCross, z.crossTest),
     franchit: z.franchit,
-    perRound: z.perRound && surLOccupant(z.perRound),
+    perRound: priseDeScene(z.perRound, z.roundTest),
     barriere: barriereDeLaScene(z),
     qui: z.who,
+    ...(z.etat ? { source: { kind: 'etat' as const, id: z.etat.id } } : {}),
     rendu: z.rendu,
   }));
 }

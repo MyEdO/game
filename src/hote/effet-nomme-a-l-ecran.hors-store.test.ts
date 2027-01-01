@@ -6,6 +6,8 @@
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { describe, it, expect } from 'vitest';
 import { faitsDe, type FaitApplique } from '../engine/faits';
+import { applyOps } from '../engine/ops';
+import { idsDeTest } from '../noyau/moteur.testkit';
 import { MATRICE_DES_OPS_POSEES, jouerLeCas } from '../engine/opsAppliquees.testkit';
 import { revealToStep } from '../noyau/revealStep';
 import { gardeDite, humanizeLevee, humanizeOp, opRow, refLabel, type Jeu } from '../noyau/index';
@@ -52,6 +54,14 @@ describe('l’op posée se rédige par le Codex', () => {
   ] as const)('%s : sa phrase dit la pose, sa durée et ce qu’elle vise', (nom, phrase) => {
     const cas = MATRICE_DES_OPS_POSEES.find((c) => c.nom === nom)!;
     expect(effetsDu(cas).map(redigerLEntree)).toEqual([phrase]);
+  });
+
+  it('une couleur prise se garde à l’apparence, sans toucher les autres, et se dit au journal (#687, EDO 21 l.28)', () => {
+    const { porteur } = jouerLeCas(MATRICE_DES_OPS_POSEES[0]);
+    porteur.appearanceOverride = { couleurs: { yeux: { id: 'yeux-or' } } };
+    const sortie = applyOps(porteur, [{ op: 'teinter', slot: 'cheveux', couleur: { id: 'cheveux-roux' } }], { auteurId: null, idNeuf: idsDeTest });
+    expect(porteur.appearanceOverride.couleurs).toEqual({ yeux: { id: 'yeux-or' }, cheveux: { id: 'cheveux-roux' } });
+    expect(sortie.map(redigerLEntree)).toEqual([`Aldric change de couleur : ${refLabel('materials', { id: 'cheveux-roux' })}.`]);
   });
 
   it('le retrait d’un Trait accordé lève l’octroi : le journal et la puce disent l’Indice levé, pas le Trait natif qui reste', () => {

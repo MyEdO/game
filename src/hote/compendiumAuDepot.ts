@@ -2,6 +2,7 @@
  *  MyEdO/game#5004 */
 import type { Manifeste } from '../data/schemas/source/chapitres';
 import type { PaquetLu } from '../data/schemas/catalogue/atelier';
+import type { Livre, Modifications } from '../data/schemas/catalogue/composition';
 import { hash32 } from '../lib/hash';
 import { transactionDemandee, type GesteDuCompendium, type SessionDuCompendium } from '../noyau/index';
 import { composerLeJeu } from './catalogue';
@@ -15,8 +16,10 @@ import { ErreurDeGeste } from './partie';
 /** Le dépôt où l'atelier écrit : l'index et les chapitres de son `Source/`, et ses fichiers de données. */
 export interface Depot {
   manifeste: Manifeste;
-  /** Ses projets livrés, où une suppression cherche qui désigne l'entrée. */
+  /** Ses projets livrés, où une suppression cherche qui désigne l'entrée ; ceux du projet, sans leur livre, sous sa `composition`. */
   paquets: readonly PaquetLu[];
+  /** La composition du projet dont l'atelier écrit le livre ; absente : l'atelier écrit la base. MyEdO/game#5218 */
+  composition?: { modifications?: Modifications; livre: Livre };
   /** Le texte du chapitre `ch` du livre `book` ; `null` s'il ne se lit pas. */
   chapitre(book: string, ch: string): Promise<string | null>;
   /** Écrit `texte` à la place du fichier de données `fichier`, tant que son empreinte est `avant` ; rend pourquoi il ne
@@ -24,12 +27,12 @@ export interface Depot {
   ecrire(fichier: string, texte: string, avant: number): Promise<string | null>;
 }
 
-const catalogue = () => composerLeJeu({ regles: {} });
-
 /** Le Compendium ouvert, son atelier sur `depot` (`null` : la consultation seule) : `montrer` reçoit ses zones à
  *  l'ouverture, puis après chaque geste joué. Rend le joueur de ses gestes, et si un atelier ouvert tient une saisie. */
 export function compendiumAuDepot(depot: Depot | null, montrer: (zones: ZonesDuCompendium) => void): { jouer: (jeu: Jeu) => void; saisieOuverte: () => boolean } {
   const zones = (s: SessionDuCompendium) => (depot ? zonesDuCompendium(s) : zonesDeConsultation(s));
+  let livre = depot?.composition?.livre;
+  const catalogue = () => composerLeJeu({ regles: {}, modifications: depot?.composition?.modifications, livre });
   let session = compendiumOuvert(depot?.manifeste ?? null, depot?.paquets ?? [], undefined, catalogue(), null);
   // L'écriture en cours : les gestes attendent son issue.
   let ecriture = false;
@@ -51,6 +54,7 @@ export function compendiumAuDepot(depot: Depot | null, montrer: (zones: ZonesDuC
     ecriture = false;
     if (issue.ok && refus === null) {
       confirmerLaTransaction(issue);
+      livre = issue.livre;
       session = { ...session, catalogue: catalogue() };
     }
     suivre({ geste: 'enregistrement', reussi: refus === null, ...(refus === null ? {} : { refus }) });

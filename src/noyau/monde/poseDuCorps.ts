@@ -1,6 +1,7 @@
 /**
  * LE CORPS POSÉ (#5855) : le côté qu'il occupe où il se tient, et le corps d'un combattant posé ailleurs qu'il n'est.
  */
+import { eauxOuvertesA } from '../../engine/nage';
 import { requiredTerrains } from '../../engine/ops/passifs';
 import type { Combatant } from '../../engine/types';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
@@ -24,7 +25,8 @@ export function positionPosee(scene: Scene | null | undefined, p: { x: number; y
 export function serreEn(scene: Scene | null | undefined, p: Pt, c: Combatant, cat: Catalogue): { cote?: number } {
   const foot = coteEntier(c, cat);
   if (!scene || scene.deplacement === 'libre' || foot === 1) return {};
-  const cote = coteEn(scene, p, { foot, footSerre: coteSerre(c, sceneMetresPerTile(scene), cat), swim: new Set(requiredTerrains(c, cat, () => 0)) }, cat);
+  const sols = requiredTerrains(c, cat, () => 0);
+  const cote = coteEn(scene, p, { foot, footSerre: coteSerre(c, sceneMetresPerTile(scene), cat), swim: new Set([...sols, ...eauxOuvertesA(c, sols, cat)?.terrains ?? []]) }, cat);
   return cote < foot ? { cote } : {};
 }
 

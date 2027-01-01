@@ -1,5 +1,5 @@
 // Le relevé du bâti des villes d'une page construite (`src/noyau/monde/bati/releve.ts`), déposé en `releve/bati.bin` à côté de
-// chacune, et ses dessins de loin et de près (`dessinsServis.ts`) sous `releve/dessins/` au nom de leur contenu, tous compressés : la
+// chacune, et les vues de ses morceaux (`dessinsServis.ts`) sous `releve/dessins/` au nom de leur contenu, tous compressés : la
 // page les lit au lieu de calculer la ville. Chaque morceau garde les siens sous `node_modules/.cache/releves-du-bati/`, au nom de
 // ce dont il dépend : l'atelier du bâti et lui-même. MyEdO/game#7374
 // Usage : node scripts/web/releves-du-bati.mjs dist/<page> [projets/<projet>], sans projet pour toutes les villes
@@ -10,6 +10,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 import { gzipSync } from 'node:zlib'
 import { chargerAssets } from '../../hotes/godot/asset/charger.mjs'
 import { tableTotale } from '../../src/lib/tableTotale.ts'
+import { VUES_DU_BATI } from '../../src/noyau/monde/bati/vues.ts'
 import { villesDImmersion } from './construire-une-page.mjs'
 import { repartir } from './fils.mjs'
 import { avecLePaquet, filsDeLaMachine, oublierLesAnciens } from './paquet-du-noyau.mjs'
@@ -18,8 +19,8 @@ const DEPOT = fileURLToPath(new URL('../..', import.meta.url))
 const CACHE = join(DEPOT, 'node_modules/.cache/releves-du-bati')
 const FIL = new URL('./fil-du-releve.mjs', import.meta.url), FILS = filsDeLaMachine({ tasMo: 3000, memoire: 5e9 })
 
-/** Ce que le cache garde d'un morceau : ses dessins, puis son relevé, dont la présence dit le morceau complet. */
-const PARTS = ['ebauche', 'detail', 'releve']
+/** Ce que le cache garde d'un morceau : ses vues, puis son relevé, dont la présence dit le morceau complet. */
+const PARTS = [...VUES_DU_BATI, 'releve']
 
 /** Le fichier de chaque part (`PARTS`) de chacun des `morceaux`, ceux qui manquent au cache calculés. */
 const relever = (morceaux) => avecLePaquet('src/noyau/monde/bati/releve.ts', CACHE, async (paquet, empreinte) => {
@@ -59,7 +60,7 @@ async function deposerLesRelevesDuBati(sortie, villes) {
       writeFileSync(join(dessins, nom), octets)
       return nom
     }
-    const noms = morceaux.map(({ ebauche, detail }) => ({ ebauche: deposer(ebauche), detail: deposer(detail) }))
+    const noms = morceaux.map((parts) => tableTotale(VUES_DU_BATI, (vue) => deposer(parts[vue])))
     writeFileSync(join(releve, 'bati.bin'), gzipSync(`{"empreinte":${empreinteDuBati(scene, decors)},"dessins":${JSON.stringify(noms)},"morceaux":[${morceaux.map((m) => readFileSync(m.releve, 'utf8')).join(',')}]}`, { level: 9 }))
   }
 }

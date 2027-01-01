@@ -58,7 +58,7 @@ export const LIVRE_D_AMBIANCE = {
     { id: 'infravision', type: 'traits', label: 'Infravision', source, capabilities: { seesInDark: true } },
     { id: 'vision-nocturne', type: 'traits', label: 'Vision nocturne', source, passive: [{ op: 'grantTalent', talent: { id: 'vision-nocturne' } }] },
   ],
-  'talents.json': [{ id: 'vision-nocturne', type: 'talents', label: 'Vision nocturne', source, max: { bonusOf: 'initiative' }, test: null, specs: [], passive: [{ op: 'visionNocturne', rangeM: 20, extensionM: 20 }],
+  'talents.json': [{ id: 'vision-nocturne', type: 'talents', label: 'Vision nocturne', source, max: { bonusOf: 'initiative' }, specs: [], passive: [{ op: 'visionNocturne', rangeM: 20, extensionM: 20 }],
     variants: [{ when: { coeur: '5e' }, source, max: 1 }] }],
   'terrains.json': [
     ...LIVRE_DE_SCENE['terrains.json'],

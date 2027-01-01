@@ -317,10 +317,10 @@ describe('les navires', () => {
   });
   it('Malédiction de la mer : 2 Dégâts de plus aux coups que reçoit l’équipage impie, à bord seulement', () => {
     const marin = (id: string, x: number, groupes: string[]) => pion(id, 'ennemis', x, { groups: groupes as never });
-    const b = enMer({}, marin('gob', 9, ['peau-verte']), marin('pie', 9, ['humain']), marin('aterre', 25, ['peau-verte']));
+    const b = enMer({}, marin('gob', 9, ['gobelins-et-snotlings', 'peau-verte']), marin('snot', 9, ['gobelins-et-snotlings', 'snotlings', 'peau-verte']), marin('pie', 9, ['humain']), marin('aterre', 25, ['gobelins-et-snotlings', 'peau-verte']));
     lancer(b, 'malediction-de-la-mer', { sur: ['nef'] });
     const subis = (id: string) => degatsReduits(lu(b, id), 10, { types: [], magique: false, provenance: 'melee' }, cat(b)).degats;
-    expect(['gob', 'pie', 'aterre'].map(subis)).toEqual([12, 10, 10]);
+    expect(['gob', 'snot', 'pie', 'aterre'].map(subis)).toEqual([12, 10, 10, 10]); // MDG 50 l.49
   });
   it('Bénédiction de l’albatros : la coque ne naufrage plus, et l’albatros vole au camp du prêtre', () => {
     const b = enMer();

@@ -65,7 +65,7 @@ export const REPORT_DE_COMBATTANT = {
   conscience: PERSISTE, // AA 74 l.186-206
   tirages: PERSISTE, // GMB 36 l.154-209 ; GMI 01 l.38-64
   species: PERSISTE, career: PERSISTE, faction: PERSISTE, planDeCarriere: PERSISTE, careerHistory: PERSISTE, niveauxPris: PERSISTE, offrandeAuNiveau: PERSISTE, passagesOuverts: PERSISTE,
-  offTerrain: rencontre(POSITION), escalade: rencontre(POSITION), surSesPonts: rencontre(POSITION), size: PERSISTE, footprint: PERSISTE, bodyShape: PERSISTE,
+  offTerrain: rencontre(POSITION), dansLEau: rencontre(POSITION), escalade: rencontre(POSITION), surSesPonts: rencontre(POSITION), size: PERSISTE, footprint: PERSISTE, bodyShape: PERSISTE,
   structureEdge: rencontre(COQUE), conduite: rencontre('allure d’une coque ou d’une monture'), inert: rencontre(COQUE), aTire: rencontre(COQUE), aiControlled: rencontre('pilotage d’un allié PNJ de la rencontre'),
   effondree: rencontre(REGLE), // AA 77 l.35
   zoneTenue: rencontre(REGLE), // VDM 27 l.112
@@ -117,7 +117,7 @@ export const REPORT_DE_COMBATTANT = {
   diseaseExposure: PERSISTE, // LDB 20 l.25 ; LRCC 65 l.59
   corruptionExposure: rencontre(REGLE), // LDB 19 l.40
   corruptionContenue: rencontre(REGLE), // VDM 27 l.254
-  nextActionPenalty: rencontre(REGLE), // LDB 14 l.26
+  malusDeLAction: rencontre(REGLE), // LDB 14 l.26 ; CRB 036 l.88
   loseNextAction: rencontre(REGLE), // LDB 14 l.28
   loseNextMovement: rencontre(REGLE), // LDB 14 l.27
   actLastNextRound: rencontre(REGLE), // LDB 14 l.25
@@ -161,12 +161,13 @@ export const REPORT_DE_COMBATTANT = {
   pos: rencontre(POSITION), altitude: rencontre(POSITION), initiative: rencontre('Initiative de la rencontre'),
   gainedAdvThisRound: rencontre(TOUR), sansGainDElan: rencontre(TOUR), perteDeFinDeRound: rencontre(TOUR), usedShieldReactionRound: rencontre(TOUR), partDeSort: rencontre(TOUR), chefDeGuerreRound: rencontre(TOUR), ripostesThisRound: rencontre(TOUR),
   influencesDeRencontre: rencontre(REGLE, {}), // LDB 09 l.108, l.219
+  neCraintPlus: rencontre(REGLE), // LDB 09 l.287
   defensiveStance: rencontre(TOUR), dualStrikeDefensePenalty: rencontre(TOUR), bouclierAFrappe: rencontre(TOUR), aiming: rencontre(TOUR), pointage: rencontre(TOUR),
   tache: rencontre(REGLE), // MDG 70 l.25
   ciel: rencontre(REGLE), // EDOC 052 l.35 ; MDG 63 l.26
   bloc: rencontre(RELATION), // MyEdO/game#5275
   engagedWith: rencontre(RELATION, []), engagesDuRoundPasse: rencontre(RELATION), meleeThisRound: rencontre(RELATION, []), attackedThisRound: rencontre(RELATION), observation: rencontre(TOUR),
-  contactWith: rencontre(RELATION), grapplingWith: rencontre(RELATION), prisesParMembre: rencontre(RELATION),
+  contactWith: rencontre(RELATION), grapplingWith: rencontre(RELATION), prisesParMembre: rencontre(RELATION), prisesDepuisSonTour: rencontre(TOUR),
   limiteDEncombrement: rencontre('Limite d’une Structure, que porte la rencontre'), // AA 77 l.33
   materielUse: rencontre('usure du matériel d’un véhicule, que garde `CampaignVessel.materielUse`'),
   reparationsEnCours: rencontre('ouvrage entamé sur un véhicule, que garde `CampaignVessel.reparationsEnCours`'),
@@ -191,13 +192,13 @@ function purgerEtatsDeRencontre(c: Combatant, a: Applique, cat: Catalogue): void
 
 /** Couture de RETOUR (fin de combat, `finalizeBattle`) : tout ce qui sort du combattant vers le héros du
  *  groupe, selon `REPORT_DE_COMBATTANT`, lu sur une copie sans élan dont les États de rencontre sont purgés (`purgerLesEtats`),
- *  et les effets bornés à la rencontre (`ActiveEffect.finDeRencontre`, ou comptés en Turns) retirés, leurs sorties
+ *  et les effets bornés à la rencontre (`ActiveEffect.finDeRencontre`, liés à une aire du champ de bataille (`ActiveEffect.aire`), ou comptés en Turns) retirés, leurs sorties
  *  émises dans `a`, sans réaction de combat. Copie défensive. CRB 021 l.63 ; CRB 021 l.199 */
 export function carryOverState(c: Combatant, a: Applique, cat: Catalogue = catalogueDuProcessus()): Partial<Combatant> {
   const copie: Combatant = { ...c, advantage: ELAN_NUL, conditions: structuredClone(c.conditions) };
   sansReactionAuxEtats(() => purgerEtatsDeRencontre(copie, a, cat));
   const portes: Applique = [];
-  const echus = removeActiveEffects(copie, (e) => !!e.finDeRencontre || e.duration.scale === 'tours', portes, cat);
+  const echus = removeActiveEffects(copie, (e) => !!e.finDeRencontre || !!e.aire || e.duration.scale === 'tours', portes, cat);
   a.push(...echus.map((e) => finDEffet(copie, e)), ...portes);
   return champsQuiSortent(copie);
 }

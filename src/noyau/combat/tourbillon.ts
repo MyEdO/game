@@ -10,7 +10,8 @@ import { estNavire } from '../../engine/coque';
 import { casesDansLaPortee } from '../../engine/grid';
 import { METRES_PAR_POINT } from '../../engine/movement';
 import { findWhirlpool, type WhirlpoolDef } from '../../engine/seaPerils';
-import { ECHEC_SANS_JET, estJete, extendedTestStep, isDoubleRoll } from '../../engine/tests';
+import { ECHEC_SANS_JET, estJete, isDoubleRoll } from '../../engine/tests';
+import { extendedTestStep } from '../../engine/testEtendu';
 import { getTestPolicy } from '../../engine/testPolicy';
 import { lignesDeLaBarre } from '../../engine/shipCritical';
 import { refusPersonneNePeutTenter } from '../../engine/skills';
@@ -134,8 +135,8 @@ function denouer(get: Get, set: SetFn, kind: typeof EVASION | typeof MANOEUVRE, 
     const { drCible } = w.evasion;
     const { total, done, echoue } = extendedTestStep(zone.retenus?.[hullId] ?? 0, jet, drCible, getTestPolicy(cat));
     const evasion = { sorte: 'etendu', test: 'evasion', objet: dataLabel(w.label), cible: drCible } as const;
-    journaliser(get, set, [echoue ? { ...evasion, cumul: 0, echoue: true } : { ...evasion, cumul: total }], 'deplacement', { actorId: hullId });
-    retenir(get, set, zoneId, hullId, done ? undefined : echoue ? 0 : total);
+    journaliser(get, set, [{ ...evasion, cumul: total, ...(echoue ? { echoue: true } : {}) }], 'deplacement', { actorId: hullId });
+    retenir(get, set, zoneId, hullId, done ? undefined : total);
     return;
   }
   if (jet.success) return;

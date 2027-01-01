@@ -30,7 +30,9 @@ import { faitsDuLieu } from './faitsDuLieu';
 import { avanceEtapeCascade, draineCascade, poseLeMaximum, tomberLesDes } from './cascade.testkit';
 import { bakeConsumableFlow, dureeDeLUsage } from '../engine/consumables';
 import { runConsumable } from './consumableFlow';
-import { itemFromTrappingById } from '../engine/items/gabarit';
+import { itemFromTrappingRef } from '../engine/items/gabarit';
+import { specPoolOf } from '../data';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { decorHorsCombat, noeudsDeTest, porteDeMaladie, rendreMalade, nuitDuMalade, type Noeud } from './noeudsDeTest.testkit';
 import { miscastRowSource } from '../engine/miscast';
 import { LOCALISATIONS_DE_COUP, type ActiveEffect, type Combatant } from '../engine/types';
@@ -245,6 +247,9 @@ function noeudDeLaPrise(n: Noeud): Noeud {
 }
 /** Le nœud vit-il sous une quantité à choisir, que le seul combat joue (`HoteDeFlow.quantite`) ? */
 const sousUneQuantite = (n: Noeud): boolean => [...descenteVers(n)].some(({ o }) => isFlowNode(o) && o.kind === 'quantite');
+/** Le nœud suit-il l'issue d'un Test que l'objet tient d'ailleurs (`testReussi`, #7360) ? Il se joue à l'acte de soin, après lui
+ *  (`preparer-un-remede.hors-store.test.ts`). CRB 031 l.72-83 */
+const sousLIssueDuSoin = (n: Noeud): boolean => [...descenteVers(n)].some(({ o }) => isFlowNode(o) && o.kind === 'si' && o.condition.kind === 'testReussi');
 /** Le nœud vit-il dans la branche d'un `choix` ? */
 const sousUnChoix = (n: Noeud): boolean => /\.options\[\d+]\.flow\b/.test(n.chemin);
 
@@ -406,7 +411,9 @@ function jouerParSaPorte(n: Noeud, issue: boolean, branchesVides: boolean): Joue
     case 'consommable': {
       // Le Test de soin d'un remède se jette par le soigneur, jamais par le sujet : hors de la classe (`remede.hors-store.test.ts`).
       if (testDeSoinDe(n.node as Parameters<typeof testDeSoinDe>[0])) return { jouee: false, poses };
-      const it = itemFromTrappingById(n.entryId, idsDeTest);
+      const def = entreeDe('trappings', n.entryId, catalogueDuProcessus());
+      const [spec] = def ? specPoolOf(def) : [];
+      const it = itemFromTrappingRef({ id: n.entryId, ...(spec && { spec }) } as Parameters<typeof itemFromTrappingRef>[0], idsDeTest);
       if (!it) return { jouee: false, poses };
       it.uid = 'sonde-1';
       set({ party: get().party.map((c) => (c.id === 'h3' ? { ...c, items: [...(c.items ?? []), it] } : c)) as never });
@@ -507,7 +514,7 @@ function jouerUnSite(n: Noeud, issue: boolean, opts?: { branchesVides?: boolean 
 describe('#1874 C0 — CLASSE : aucun nœud `test` de la donnée ne déborde sur le groupe', () => {
   // Le Test que chaque cavalier passe pour sa bête se joue au marcheur de scène, son Étape ouverte : hors de la classe
   // (`voyage-par-etapes.hors-store.test.ts`).
-  const noeuds = noeudsDeTest().filter((n) => n.node.test.when?.kind !== 'beteAuTrait' && !sousUneQuantite(n));
+  const noeuds = noeudsDeTest().filter((n) => n.node.test.when?.kind !== 'beteAuTrait' && !sousUneQuantite(n) && !sousLIssueDuSoin(n));
   const fichiersPorteurs = [...new Set(noeuds.map((n) => n.fichier))];
 
   const leves: string[] = [];

@@ -109,6 +109,8 @@ export interface PursuitSpec {
   suite?: SuiteDePoursuite;
   /** Les ops que subit chaque héros rejoint, sans rencontre. Salzenmund 65 l.66 */
   rattrapes?: GameOp[];
+  /** Les dialogues qu'ouvre son issue, les poursuivis rejoints ou les poursuivants semés, sans rencontre. EDO 44 l.69 */
+  recit?: { rejoints: string; semes: string };
   /** Politique du camp PNJ pour les trois décisions de l.94 — valeurs maison, éditables par scène. */
   policy?: PursuitPolicy;
 }
@@ -254,7 +256,7 @@ export function startGroundPursuit(get: Get, set: Set, spec: PursuitSpec, heros:
   const [fuyards, poursuivants] = spec.partyRole === 'pursuing' ? [adversaires, groupe] : [groupe, adversaires];
   ouvrirLaPoursuite(get, set, {
     fuyards, poursuivants, fiches, distance: spec.distance, escapeAt: spec.escapeAt, skill: spec.skill, policy: spec.policy,
-    suite: spec.suite ?? (spec.encounter ? { verbe: 'ouvrirLaRencontre', encounter: spec.encounter } : spec.rattrapes ? { verbe: 'subirLeRattrapage', flow: { kind: 'effet', effet: { type: 'ops', on: 'heros', ops: spec.rattrapes } }, label: refLabel('regles', { id: 'poursuite' }, undefined, s.catalogue) } : undefined),
+    suite: spec.suite ?? (spec.encounter ? { verbe: 'ouvrirLaRencontre', encounter: spec.encounter } : spec.recit ? { verbe: 'direLaPoursuite', ...spec.recit } : spec.rattrapes ? { verbe: 'subirLeRattrapage', flow: { kind: 'effet', effet: { type: 'ops', on: 'heros', ops: spec.rattrapes } }, label: refLabel('regles', { id: 'poursuite' }, undefined, s.catalogue) } : undefined),
   });
 }
 
@@ -595,6 +597,7 @@ export const TABLES = {
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
   clotures: {
     subirLeRattrapage: (get, set, { flow, label, verdict }) => jouerLesClotures(get, set, poursuivisRejoints(verdict).map((heroId) => ({ verbe: 'reprendreFlow', flow, label, porteur: { heroId } }))),
+    direLaPoursuite: (get, set, { rejoints, semes, verdict }) => jouerLesClotures(get, set, [{ verbe: 'reprendreFlow', flow: { kind: 'effet', effet: { type: 'startDialogue', dialogue: { id: poursuivisRejoints(verdict).length ? rejoints : semes } } } }]),
     ouvrirLaRencontre: (get, _set, { encounter, verdict }) => { if (poursuivisRejoints(verdict).length) get().lancerLeCombat(encounter, undefined, { poursuite: verdict, ...(verdict.rejoints ? {} : { noSurprise: true }) }); },
   },
   sequences: {

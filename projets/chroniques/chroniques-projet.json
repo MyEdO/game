@@ -99193,11 +99193,32 @@
      "id": "chateau-wittgenstein"
     },
     "km": 33.1,
+    "points": [
+     {
+      "x": 73.7,
+      "y": 61.45
+     },
+     {
+      "x": 74.07,
+      "y": 59.9
+     },
+     {
+      "x": 74.26,
+      "y": 57.7
+     },
+     {
+      "x": 73.69,
+      "y": 57.8
+     }
+    ],
     "modes": [
      "barge-fluviale"
     ],
     "voie": {
      "id": "fluvial"
+    },
+    "aval": {
+     "id": "chateau-wittgenstein"
     },
     "peage": {
      "id": "peage-fluvial"
@@ -99205,6 +99226,9 @@
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
+     },
+     "courant": {
+      "maison": "Le Reik descend de Nuln à Altdorf, puis vers Marienburg et la mer (LDB 52 l.100-102 ; CRB 078 l.125-127) ; sens du cours relevé sur la carte de garde de la 5e, MyEdO/game#6977"
      }
     },
     "ambush": {
@@ -99223,11 +99247,24 @@
      "id": "stirgau"
     },
     "km": 40.2,
+    "points": [
+     {
+      "x": 73.7,
+      "y": 62.45
+     },
+     {
+      "x": 73.72,
+      "y": 67.22
+     }
+    ],
     "modes": [
      "barge-fluviale"
     ],
     "voie": {
      "id": "fluvial"
+    },
+    "aval": {
+     "id": "achern"
     },
     "peage": {
      "id": "peage-fluvial"
@@ -99235,6 +99272,9 @@
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
+     },
+     "courant": {
+      "maison": "Le Reik descend de Nuln à Altdorf, puis vers Marienburg et la mer (LDB 52 l.100-102 ; CRB 078 l.125-127) ; sens du cours relevé sur la carte de garde de la 5e, MyEdO/game#6977"
      }
     },
     "ambush": {
@@ -99253,11 +99293,32 @@
      "id": "fielbach"
     },
     "km": 91,
+    "points": [
+     {
+      "x": 62.11,
+      "y": 22.61
+     },
+     {
+      "x": 63.72,
+      "y": 24.15
+     },
+     {
+      "x": 64.28,
+      "y": 27.25
+     },
+     {
+      "x": 64.28,
+      "y": 31.25
+     }
+    ],
     "modes": [
      "barge-fluviale"
     ],
     "voie": {
      "id": "fluvial"
+    },
+    "aval": {
+     "id": "altdorf"
     },
     "peage": {
      "id": "peage-fluvial"
@@ -99265,6 +99326,9 @@
     "provenances": {
      "km": {
       "maison": "mesure le long du tracé d’un cours d’eau de la carte de garde de la 5e, MyEdO/game#5608"
+     },
+     "courant": {
+      "maison": "Le Reik descend de Nuln à Altdorf, puis vers Marienburg et la mer (LDB 52 l.100-102 ; CRB 078 l.125-127) ; sens du cours relevé sur la carte de garde de la 5e, MyEdO/game#6977"
      }
     },
     "ambush": {
@@ -99283,11 +99347,28 @@
      "id": "walfen"
     },
     "km": 38,
+    "points": [
+     {
+      "x": 61.19,
+      "y": 21.2
+     },
+     {
+      "x": 60.73,
+      "y": 20.3
+     },
+     {
+      "x": 59.5,
+      "y": 19.8
+     }
+    ],
     "modes": [
      "barge-fluviale"
     ],
     "voie": {
      "id": "fluvial"
+    },
+    "aval": {
+     "id": "walfen"
     },
     "peage": {
      "id": "peage-fluvial"
@@ -99295,6 +99376,9 @@
     "provenances": {
      "km": {
       "maison": "mesure le long du tracé d’un cours d’eau de la carte de garde de la 5e, MyEdO/game#5608"
+     },
+     "courant": {
+      "maison": "Le Reik descend de Nuln à Altdorf, puis vers Marienburg et la mer (LDB 52 l.100-102 ; CRB 078 l.125-127) ; sens du cours relevé sur la carte de garde de la 5e, MyEdO/game#6977"
      }
     },
     "ambush": {
@@ -99313,12 +99397,39 @@
      "id": "weissbruck"
     },
     "km": 162,
+    "points": [
+     {
+      "x": 61.21,
+      "y": 21
+     },
+     {
+      "x": 59.17,
+      "y": 22.8
+     },
+     {
+      "x": 53.36,
+      "y": 25.85
+     },
+     {
+      "x": 53.36,
+      "y": 25.25
+     },
+     {
+      "x": 52.2,
+      "y": 26.75
+     },
+     {
+      "x": 50.6,
+      "y": 27.6
+     }
+    ],
     "modes": [
      "barge-fluviale"
     ],
     "voie": {
      "id": "fluvial"
     },
+    "sansCourant": true,
     "peage": {
      "id": "peage-fluvial"
     },
@@ -99326,6 +99437,9 @@
     "provenances": {
      "km": {
       "maison": "mesure le long du tracé d’un cours d’eau de la carte de garde de la 5e, MyEdO/game#5608"
+     },
+     "courant": {
+      "maison": "Le canal de Weissbruck : un canal n’a pas de courant (LDB 53 l.19), MyEdO/game#6977"
      }
     },
     "ambush": {
@@ -99344,11 +99458,28 @@
      "id": "chateau-reikguard"
     },
     "km": 36,
+    "points": [
+     {
+      "x": 68.55,
+      "y": 38.6
+     },
+     {
+      "x": 68.52,
+      "y": 36.1
+     },
+     {
+      "x": 68.05,
+      "y": 35
+     }
+    ],
     "modes": [
      "barge-fluviale"
     ],
     "voie": {
      "id": "fluvial"
+    },
+    "aval": {
+     "id": "chateau-reikguard"
     },
     "peage": {
      "id": "peage-fluvial"
@@ -99356,6 +99487,9 @@
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
+     },
+     "courant": {
+      "maison": "Le Reik descend de Nuln à Altdorf, puis vers Marienburg et la mer (LDB 52 l.100-102 ; CRB 078 l.125-127) ; sens du cours relevé sur la carte de garde de la 5e, MyEdO/game#6977"
      }
     },
     "ambush": {
@@ -99374,11 +99508,48 @@
      "id": "diesdorf"
     },
     "km": 111,
+    "points": [
+     {
+      "x": 68.52,
+      "y": 38.8
+     },
+     {
+      "x": 70.4,
+      "y": 41.75
+     },
+     {
+      "x": 70.75,
+      "y": 41.85
+     },
+     {
+      "x": 71.22,
+      "y": 41.35
+     },
+     {
+      "x": 72.66,
+      "y": 40.85
+     },
+     {
+      "x": 74.42,
+      "y": 39.3
+     },
+     {
+      "x": 75.49,
+      "y": 39.4
+     },
+     {
+      "x": 75.99,
+      "y": 39.75
+     }
+    ],
     "modes": [
      "barge-fluviale"
     ],
     "voie": {
      "id": "fluvial"
+    },
+    "aval": {
+     "id": "badenborn"
     },
     "peage": {
      "id": "peage-fluvial"
@@ -99386,6 +99557,9 @@
     "provenances": {
      "km": {
       "maison": "mesure le long du tracé d’un cours d’eau de la carte de garde de la 5e, MyEdO/game#5608"
+     },
+     "courant": {
+      "maison": "Le Reik descend de Nuln à Altdorf, puis vers Marienburg et la mer (LDB 52 l.100-102 ; CRB 078 l.125-127) ; sens du cours relevé sur la carte de garde de la 5e, MyEdO/game#6977"
      }
     },
     "ambush": {
@@ -99404,11 +99578,20 @@
      "id": "onling"
     },
     "km": 34.1,
+    "points": [
+     {
+      "x": 68.52,
+      "y": 38.8
+     }
+    ],
     "modes": [
      "barge-fluviale"
     ],
     "voie": {
      "id": "fluvial"
+    },
+    "aval": {
+     "id": "badenborn"
     },
     "peage": {
      "id": "peage-fluvial"
@@ -99416,6 +99599,9 @@
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
+     },
+     "courant": {
+      "maison": "Le Reik descend de Nuln à Altdorf, puis vers Marienburg et la mer (LDB 52 l.100-102 ; CRB 078 l.125-127) ; sens du cours relevé sur la carte de garde de la 5e, MyEdO/game#6977"
      }
     },
     "ambush": {
@@ -99434,18 +99620,43 @@
      "id": "chateau-grauenberg"
     },
     "km": 78.5,
+    "points": [
+     {
+      "x": 43.47,
+      "y": 41.3
+     },
+     {
+      "x": 43.47,
+      "y": 40.55
+     },
+     {
+      "x": 44.35,
+      "y": 38.65
+     },
+     {
+      "x": 44.26,
+      "y": 34
+     }
+    ],
     "modes": [
      "barge-fluviale"
     ],
     "voie": {
      "id": "fluvial"
     },
+    "aval": {
+     "id": "chateau-grauenberg"
+    },
+    "courantNegligeable": true,
     "peage": {
      "id": "peage-fluvial"
     },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
+     },
+     "courant": {
+      "maison": "« la Bögen permet facilement au trafic de s'effectuer en amont presque aussi facilement qu'en aval » (LDB 52 l.106 ; CRB 078 l.137) : elle descend vers Weissbruck et le Reik (MSR 07 l.5), et aucun des deux sens n’y change la vitesse, MyEdO/game#6977"
      }
     },
     "ambush": {
@@ -99464,18 +99675,28 @@
      "id": "fielbach"
     },
     "km": 53.1,
+    "points": [
+     {
+      "x": 65.72,
+      "y": 39.29
+     }
+    ],
     "modes": [
      "barge-fluviale"
     ],
     "voie": {
      "id": "fluvial"
     },
+    "sansCourant": true,
     "peage": {
      "id": "peage-fluvial"
     },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
+     },
+     "courant": {
+      "maison": "Le canal de Grünburg : un canal n’a pas de courant (LDB 53 l.5), MyEdO/game#6977"
      }
     },
     "ambush": {
@@ -99494,12 +99715,27 @@
      "id": "grunburg"
     },
     "km": 27,
+    "points": [
+     {
+      "x": 65.85,
+      "y": 39.85
+     },
+     {
+      "x": 66.26,
+      "y": 41.55
+     },
+     {
+      "x": 66.2,
+      "y": 42.25
+     }
+    ],
     "modes": [
      "barge-fluviale"
     ],
     "voie": {
      "id": "fluvial"
     },
+    "sansCourant": true,
     "peage": {
      "id": "peage-fluvial"
     },
@@ -99507,6 +99743,9 @@
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
+     },
+     "courant": {
+      "maison": "Le canal de Grünburg : un canal n’a pas de courant (LDB 53 l.5), MyEdO/game#6977"
      }
     },
     "ambush": {
@@ -99525,11 +99764,44 @@
      "id": "monastere-de-la-parole-sacree"
     },
     "km": 85.9,
+    "points": [
+     {
+      "x": 48.52,
+      "y": 17.2
+     },
+     {
+      "x": 48.68,
+      "y": 17.9
+     },
+     {
+      "x": 49.72,
+      "y": 16.8
+     },
+     {
+      "x": 50.78,
+      "y": 16.7
+     },
+     {
+      "x": 51.26,
+      "y": 16.2
+     },
+     {
+      "x": 52.73,
+      "y": 16.25
+     },
+     {
+      "x": 52.82,
+      "y": 18.2
+     }
+    ],
     "modes": [
      "barge-fluviale"
     ],
     "voie": {
      "id": "fluvial"
+    },
+    "aval": {
+     "id": "carroburg"
     },
     "peage": {
      "id": "peage-fluvial"
@@ -99537,6 +99809,9 @@
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
+     },
+     "courant": {
+      "maison": "Le Reik descend de Nuln à Altdorf, puis vers Marienburg et la mer (LDB 52 l.100-102 ; CRB 078 l.125-127) ; sens du cours relevé sur la carte de garde de la 5e, MyEdO/game#6977"
      }
     },
     "ambush": {
@@ -99555,11 +99830,32 @@
      "id": "prie"
     },
     "km": 78.2,
+    "points": [
+     {
+      "x": 47.65,
+      "y": 18.6
+     },
+     {
+      "x": 46.2,
+      "y": 19
+     },
+     {
+      "x": 45.48,
+      "y": 19.8
+     },
+     {
+      "x": 43.59,
+      "y": 20.95
+     }
+    ],
     "modes": [
      "barge-fluviale"
     ],
     "voie": {
      "id": "fluvial"
+    },
+    "aval": {
+     "id": "prie"
     },
     "peage": {
      "id": "peage-fluvial"
@@ -99567,6 +99863,9 @@
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
+     },
+     "courant": {
+      "maison": "Le Reik descend de Nuln à Altdorf, puis vers Marienburg et la mer (LDB 52 l.100-102 ; CRB 078 l.125-127) ; sens du cours relevé sur la carte de garde de la 5e, MyEdO/game#6977"
      }
     },
     "ambush": {
@@ -99585,18 +99884,35 @@
      "id": "midfurt"
     },
     "km": 43.6,
+    "points": [
+     {
+      "x": 45.45,
+      "y": 31.95
+     },
+     {
+      "x": 47.12,
+      "y": 30.93
+     }
+    ],
     "modes": [
      "barge-fluviale"
     ],
     "voie": {
      "id": "fluvial"
     },
+    "aval": {
+     "id": "midfurt"
+    },
+    "courantNegligeable": true,
     "peage": {
      "id": "peage-fluvial"
     },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
+     },
+     "courant": {
+      "maison": "« la Bögen permet facilement au trafic de s'effectuer en amont presque aussi facilement qu'en aval » (LDB 52 l.106 ; CRB 078 l.137) : elle descend vers Weissbruck et le Reik (MSR 07 l.5), et aucun des deux sens n’y change la vitesse, MyEdO/game#6977"
      }
     },
     "ambush": {
@@ -99615,18 +99931,47 @@
      "id": "weissbruck"
     },
     "km": 98,
+    "points": [
+     {
+      "x": 45.45,
+      "y": 31.95
+     },
+     {
+      "x": 46.86,
+      "y": 31.25
+     },
+     {
+      "x": 48.9,
+      "y": 29
+     },
+     {
+      "x": 49.44,
+      "y": 28.85
+     },
+     {
+      "x": 49.44,
+      "y": 26.9
+     }
+    ],
     "modes": [
      "barge-fluviale"
     ],
     "voie": {
      "id": "fluvial"
     },
+    "aval": {
+     "id": "weissbruck"
+    },
+    "courantNegligeable": true,
     "peage": {
      "id": "peage-fluvial"
     },
     "provenances": {
      "km": {
       "maison": "mesure le long du tracé d’un cours d’eau de la carte de garde de la 5e, MyEdO/game#5608"
+     },
+     "courant": {
+      "maison": "« la Bögen permet facilement au trafic de s'effectuer en amont presque aussi facilement qu'en aval » (LDB 52 l.106 ; CRB 078 l.137) : elle descend vers Weissbruck et le Reik (MSR 07 l.5), et aucun des deux sens n’y change la vitesse, MyEdO/game#6977"
      }
     },
     "ambush": {
@@ -99645,11 +99990,20 @@
      "id": "prieze"
     },
     "km": 31.7,
+    "points": [
+     {
+      "x": 67.14,
+      "y": 34.15
+     }
+    ],
     "modes": [
      "barge-fluviale"
     ],
     "voie": {
      "id": "fluvial"
+    },
+    "aval": {
+     "id": "prieze"
     },
     "peage": {
      "id": "peage-fluvial"
@@ -99657,6 +100011,9 @@
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
+     },
+     "courant": {
+      "maison": "Le Reik descend de Nuln à Altdorf, puis vers Marienburg et la mer (LDB 52 l.100-102 ; CRB 078 l.125-127) ; sens du cours relevé sur la carte de garde de la 5e, MyEdO/game#6977"
      }
     },
     "ambush": {
@@ -99675,11 +100032,28 @@
      "id": "kemperbad"
     },
     "km": 79.5,
+    "points": [
+     {
+      "x": 74.3,
+      "y": 57.05
+     },
+     {
+      "x": 74.45,
+      "y": 54.05
+     },
+     {
+      "x": 76.9,
+      "y": 49.25
+     }
+    ],
     "modes": [
      "barge-fluviale"
     ],
     "voie": {
      "id": "fluvial"
+    },
+    "aval": {
+     "id": "kemperbad"
     },
     "peage": {
      "id": "peage-fluvial"
@@ -99687,6 +100061,9 @@
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
+     },
+     "courant": {
+      "maison": "Le Reik descend de Nuln à Altdorf, puis vers Marienburg et la mer (LDB 52 l.100-102 ; CRB 078 l.125-127) ; sens du cours relevé sur la carte de garde de la 5e, MyEdO/game#6977"
      }
     },
     "ambush": {
@@ -99705,11 +100082,40 @@
      "id": "stirgau"
     },
     "km": 85,
+    "points": [
+     {
+      "x": 73.69,
+      "y": 57.8
+     },
+     {
+      "x": 74.26,
+      "y": 57.7
+     },
+     {
+      "x": 74.07,
+      "y": 59.9
+     },
+     {
+      "x": 73.48,
+      "y": 61.9
+     },
+     {
+      "x": 73.7,
+      "y": 62.45
+     },
+     {
+      "x": 73.72,
+      "y": 67.22
+     }
+    ],
     "modes": [
      "barge-fluviale"
     ],
     "voie": {
      "id": "fluvial"
+    },
+    "aval": {
+     "id": "chateau-wittgenstein"
     },
     "peage": {
      "id": "peage-fluvial"
@@ -99717,6 +100123,9 @@
     "provenances": {
      "km": {
       "maison": "mesure le long du tracé d’un cours d’eau de la carte de garde de la 5e, MyEdO/game#5608"
+     },
+     "courant": {
+      "maison": "Le Reik descend de Nuln à Altdorf, puis vers Marienburg et la mer (LDB 52 l.100-102 ; CRB 078 l.125-127) ; sens du cours relevé sur la carte de garde de la 5e, MyEdO/game#6977"
      }
     },
     "ambush": {
@@ -99735,11 +100144,32 @@
      "id": "kemperbad"
     },
     "km": 74.5,
+    "points": [
+     {
+      "x": 76.37,
+      "y": 40.07
+     },
+     {
+      "x": 76.62,
+      "y": 40.15
+     },
+     {
+      "x": 76.84,
+      "y": 40.85
+     },
+     {
+      "x": 77.46,
+      "y": 41.1
+     }
+    ],
     "modes": [
      "barge-fluviale"
     ],
     "voie": {
      "id": "fluvial"
+    },
+    "aval": {
+     "id": "diesdorf"
     },
     "peage": {
      "id": "peage-fluvial"
@@ -99747,6 +100177,9 @@
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
+     },
+     "courant": {
+      "maison": "Le Reik descend de Nuln à Altdorf, puis vers Marienburg et la mer (LDB 52 l.100-102 ; CRB 078 l.125-127) ; sens du cours relevé sur la carte de garde de la 5e, MyEdO/game#6977"
      }
     },
     "ambush": {
@@ -99765,11 +100198,28 @@
      "id": "lengern"
     },
     "km": 44.9,
+    "points": [
+     {
+      "x": 75.99,
+      "y": 39.75
+     },
+     {
+      "x": 74.89,
+      "y": 39.2
+     },
+     {
+      "x": 73.41,
+      "y": 40
+     }
+    ],
     "modes": [
      "barge-fluviale"
     ],
     "voie": {
      "id": "fluvial"
+    },
+    "aval": {
+     "id": "lengern"
     },
     "peage": {
      "id": "peage-fluvial"
@@ -99777,6 +100227,9 @@
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
+     },
+     "courant": {
+      "maison": "Le Reik descend de Nuln à Altdorf, puis vers Marienburg et la mer (LDB 52 l.100-102 ; CRB 078 l.125-127) ; sens du cours relevé sur la carte de garde de la 5e, MyEdO/game#6977"
      }
     },
     "ambush": {
@@ -99795,18 +100248,36 @@
      "id": "stimmigen"
     },
     "km": 88,
+    "points": [
+     {
+      "x": 67.94,
+      "y": 79.78
+     },
+     {
+      "x": 66.51,
+      "y": 76.5
+     },
+     {
+      "x": 64.56,
+      "y": 74
+     }
+    ],
     "modes": [
      "barge-fluviale"
     ],
     "voie": {
      "id": "fluvial"
     },
+    "sansCourant": true,
     "peage": {
      "id": "peage-fluvial"
     },
     "provenances": {
      "km": {
       "maison": "mesure le long du tracé d’un cours d’eau de la carte de garde de la 5e, MyEdO/game#5608"
+     },
+     "courant": {
+      "maison": "Le canal d’Ober-Stimmigen, le plus long tronçon de la route : un canal n’a pas de courant (LDB 53 l.13), MyEdO/game#6977"
      }
     },
     "ambush": {
@@ -99825,11 +100296,36 @@
      "id": "holthusen"
     },
     "km": 75.4,
+    "points": [
+     {
+      "x": 29.57,
+      "y": 31.05
+     },
+     {
+      "x": 29.97,
+      "y": 28.8
+     },
+     {
+      "x": 30.51,
+      "y": 27.95
+     },
+     {
+      "x": 30.85,
+      "y": 26.7
+     },
+     {
+      "x": 33.05,
+      "y": 23.45
+     }
+    ],
     "modes": [
      "barge-fluviale"
     ],
     "voie": {
      "id": "fluvial"
+    },
+    "aval": {
+     "id": "holthusen"
     },
     "peage": {
      "id": "peage-fluvial"
@@ -99837,6 +100333,9 @@
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
+     },
+     "courant": {
+      "maison": "La Schilder est un affluent du Reik (LDB 52 l.94) ; sens du cours relevé sur la carte de garde de la 5e, MyEdO/game#6977"
      }
     },
     "ambush": {
@@ -99855,11 +100354,28 @@
      "id": "schilderheim"
     },
     "km": 50.8,
+    "points": [
+     {
+      "x": 36.25,
+      "y": 17.05
+     },
+     {
+      "x": 35.72,
+      "y": 16.2
+     },
+     {
+      "x": 35.4,
+      "y": 16.35
+     }
+    ],
     "modes": [
      "barge-fluviale"
     ],
     "voie": {
      "id": "fluvial"
+    },
+    "aval": {
+     "id": "schilderheim"
     },
     "peage": {
      "id": "peage-fluvial"
@@ -99867,6 +100383,9 @@
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
+     },
+     "courant": {
+      "maison": "Le Reik descend de Nuln à Altdorf, puis vers Marienburg et la mer (LDB 52 l.100-102 ; CRB 078 l.125-127) ; sens du cours relevé sur la carte de garde de la 5e, MyEdO/game#6977"
      }
     },
     "ambush": {
@@ -99885,11 +100404,24 @@
      "id": "worlin"
     },
     "km": 15.2,
+    "points": [
+     {
+      "x": 38.76,
+      "y": 17.88
+     },
+     {
+      "x": 39.3,
+      "y": 18.6
+     }
+    ],
     "modes": [
      "barge-fluviale"
     ],
     "voie": {
      "id": "fluvial"
+    },
+    "aval": {
+     "id": "essel"
     },
     "peage": {
      "id": "peage-fluvial"
@@ -99897,6 +100429,9 @@
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
+     },
+     "courant": {
+      "maison": "Le Reik descend de Nuln à Altdorf, puis vers Marienburg et la mer (LDB 52 l.100-102 ; CRB 078 l.125-127) ; sens du cours relevé sur la carte de garde de la 5e, MyEdO/game#6977"
      }
     },
     "ambush": {
@@ -99915,11 +100450,24 @@
      "id": "prieze"
     },
     "km": 21.9,
+    "points": [
+     {
+      "x": 64.19,
+      "y": 32.5
+     },
+     {
+      "x": 65.1,
+      "y": 32.75
+     }
+    ],
     "modes": [
      "barge-fluviale"
     ],
     "voie": {
      "id": "fluvial"
+    },
+    "aval": {
+     "id": "fielbach"
     },
     "peage": {
      "id": "peage-fluvial"
@@ -99928,6 +100476,9 @@
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
+     },
+     "courant": {
+      "maison": "Le Reik descend de Nuln à Altdorf, puis vers Marienburg et la mer (LDB 52 l.100-102 ; CRB 078 l.125-127) ; sens du cours relevé sur la carte de garde de la 5e, MyEdO/game#6977"
      }
     },
     "ambush": {
@@ -99946,11 +100497,40 @@
      "id": "walfen"
     },
     "km": 119.5,
+    "points": [
+     {
+      "x": 64.28,
+      "y": 31.25
+     },
+     {
+      "x": 64.28,
+      "y": 27.25
+     },
+     {
+      "x": 63.72,
+      "y": 24.15
+     },
+     {
+      "x": 61.46,
+      "y": 22
+     },
+     {
+      "x": 60.73,
+      "y": 20.3
+     },
+     {
+      "x": 59.5,
+      "y": 19.8
+     }
+    ],
     "modes": [
      "barge-fluviale"
     ],
     "voie": {
      "id": "fluvial"
+    },
+    "aval": {
+     "id": "walfen"
     },
     "peage": {
      "id": "peage-fluvial"
@@ -99958,6 +100538,9 @@
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
+     },
+     "courant": {
+      "maison": "Le Reik descend de Nuln à Altdorf, puis vers Marienburg et la mer (LDB 52 l.100-102 ; CRB 078 l.125-127) ; sens du cours relevé sur la carte de garde de la 5e, MyEdO/game#6977"
      }
     },
     "ambush": {
@@ -99976,18 +100559,31 @@
      "id": "midfurt"
     },
     "km": 23.1,
+    "points": [
+     {
+      "x": 47.39,
+      "y": 30.61
+     }
+    ],
     "modes": [
      "barge-fluviale"
     ],
     "voie": {
      "id": "fluvial"
     },
+    "aval": {
+     "id": "gramdorf"
+    },
+    "courantNegligeable": true,
     "peage": {
      "id": "peage-fluvial"
     },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
+     },
+     "courant": {
+      "maison": "« la Bögen permet facilement au trafic de s'effectuer en amont presque aussi facilement qu'en aval » (LDB 52 l.106 ; CRB 078 l.137) : elle descend vers Weissbruck et le Reik (MSR 07 l.5), et aucun des deux sens n’y change la vitesse, MyEdO/game#6977"
      }
     },
     "ambush": {
@@ -100006,18 +100602,35 @@
      "id": "weissbruck"
     },
     "km": 27.9,
+    "points": [
+     {
+      "x": 49.44,
+      "y": 28.85
+     },
+     {
+      "x": 49.56,
+      "y": 26.65
+     }
+    ],
     "modes": [
      "barge-fluviale"
     ],
     "voie": {
      "id": "fluvial"
     },
+    "aval": {
+     "id": "weissbruck"
+    },
+    "courantNegligeable": true,
     "peage": {
      "id": "peage-fluvial"
     },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
+     },
+     "courant": {
+      "maison": "« la Bögen permet facilement au trafic de s'effectuer en amont presque aussi facilement qu'en aval » (LDB 52 l.106 ; CRB 078 l.137) : elle descend vers Weissbruck et le Reik (MSR 07 l.5), et aucun des deux sens n’y change la vitesse, MyEdO/game#6977"
      }
     },
     "ambush": {
@@ -100036,11 +100649,52 @@
      "id": "nuln"
     },
     "km": 100.3,
+    "points": [
+     {
+      "x": 75.46,
+      "y": 74.65
+     },
+     {
+      "x": 75.52,
+      "y": 75.4
+     },
+     {
+      "x": 76.43,
+      "y": 76.2
+     },
+     {
+      "x": 76.62,
+      "y": 76.95
+     },
+     {
+      "x": 76.46,
+      "y": 81.15
+     },
+     {
+      "x": 76.84,
+      "y": 82.7
+     },
+     {
+      "x": 76.68,
+      "y": 84.9
+     },
+     {
+      "x": 76.18,
+      "y": 85.55
+     },
+     {
+      "x": 76.18,
+      "y": 86.8
+     }
+    ],
     "modes": [
      "barge-fluviale"
     ],
     "voie": {
      "id": "fluvial"
+    },
+    "aval": {
+     "id": "grissenwald-hameau"
     },
     "peage": {
      "id": "peage-fluvial"
@@ -100048,6 +100702,9 @@
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
+     },
+     "courant": {
+      "maison": "Le Reik descend de Nuln à Altdorf, puis vers Marienburg et la mer (LDB 52 l.100-102 ; CRB 078 l.125-127) ; sens du cours relevé sur la carte de garde de la 5e, MyEdO/game#6977"
      }
     },
     "ambush": {
@@ -100066,11 +100723,32 @@
      "id": "stirgau"
     },
     "km": 60.2,
+    "points": [
+     {
+      "x": 75.52,
+      "y": 74.28
+     },
+     {
+      "x": 75.55,
+      "y": 72.45
+     },
+     {
+      "x": 73.73,
+      "y": 69.6
+     },
+     {
+      "x": 73.72,
+      "y": 67.81
+     }
+    ],
     "modes": [
      "barge-fluviale"
     ],
     "voie": {
      "id": "fluvial"
+    },
+    "aval": {
+     "id": "stirgau"
     },
     "peage": {
      "id": "peage-fluvial"
@@ -100078,6 +100756,9 @@
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
+     },
+     "courant": {
+      "maison": "Le Reik descend de Nuln à Altdorf, puis vers Marienburg et la mer (LDB 52 l.100-102 ; CRB 078 l.125-127) ; sens du cours relevé sur la carte de garde de la 5e, MyEdO/game#6977"
      }
     },
     "ambush": {
@@ -100096,11 +100777,24 @@
      "id": "schilderheim"
     },
     "km": 65.1,
+    "points": [
+     {
+      "x": 35.81,
+      "y": 19.6
+     },
+     {
+      "x": 35.88,
+      "y": 19
+     }
+    ],
     "modes": [
      "barge-fluviale"
     ],
     "voie": {
      "id": "fluvial"
+    },
+    "aval": {
+     "id": "schilderheim"
     },
     "peage": {
      "id": "peage-fluvial"
@@ -100108,6 +100802,9 @@
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
+     },
+     "courant": {
+      "maison": "La Schilder est un affluent du Reik (LDB 52 l.94) ; sens du cours relevé sur la carte de garde de la 5e, MyEdO/game#6977"
      }
     },
     "ambush": {
@@ -100126,18 +100823,47 @@
      "id": "weissbruck"
     },
     "km": 25.1,
+    "points": [
+     {
+      "x": 50.52,
+      "y": 22.88
+     },
+     {
+      "x": 50.75,
+      "y": 23.65
+     },
+     {
+      "x": 50.75,
+      "y": 24.6
+     },
+     {
+      "x": 50.69,
+      "y": 25.15
+     },
+     {
+      "x": 50.03,
+      "y": 25.75
+     }
+    ],
     "modes": [
      "barge-fluviale"
     ],
     "voie": {
      "id": "fluvial"
     },
+    "aval": {
+     "id": "kalegan"
+    },
+    "courantNegligeable": true,
     "peage": {
      "id": "peage-fluvial"
     },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
+     },
+     "courant": {
+      "maison": "« la Bögen permet facilement au trafic de s'effectuer en amont presque aussi facilement qu'en aval » (LDB 52 l.106 ; CRB 078 l.137) : elle descend vers Weissbruck et le Reik (MSR 07 l.5), et aucun des deux sens n’y change la vitesse, MyEdO/game#6977"
      }
     },
     "ambush": {
@@ -100156,11 +100882,24 @@
      "id": "prie"
     },
     "km": 34.5,
+    "points": [
+     {
+      "x": 42.25,
+      "y": 21.85
+     },
+     {
+      "x": 43.28,
+      "y": 21
+     }
+    ],
     "modes": [
      "barge-fluviale"
     ],
     "voie": {
      "id": "fluvial"
+    },
+    "aval": {
+     "id": "lechheim"
     },
     "peage": {
      "id": "peage-fluvial"
@@ -100168,6 +100907,9 @@
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
+     },
+     "courant": {
+      "maison": "Le Reik descend de Nuln à Altdorf, puis vers Marienburg et la mer (LDB 52 l.100-102 ; CRB 078 l.125-127) ; sens du cours relevé sur la carte de garde de la 5e, MyEdO/game#6977"
      }
     },
     "ambush": {
@@ -100186,11 +100928,24 @@
      "id": "worlin"
     },
     "km": 16.6,
+    "points": [
+     {
+      "x": 40.33,
+      "y": 20.1
+     },
+     {
+      "x": 39.8,
+      "y": 19.55
+     }
+    ],
     "modes": [
      "barge-fluviale"
     ],
     "voie": {
      "id": "fluvial"
+    },
+    "aval": {
+     "id": "worlin"
     },
     "peage": {
      "id": "peage-fluvial"
@@ -100198,6 +100953,9 @@
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
+     },
+     "courant": {
+      "maison": "Le Reik descend de Nuln à Altdorf, puis vers Marienburg et la mer (LDB 52 l.100-102 ; CRB 078 l.125-127) ; sens du cours relevé sur la carte de garde de la 5e, MyEdO/game#6977"
      }
     },
     "ambush": {
@@ -100216,11 +100974,28 @@
      "id": "oberonl"
     },
     "km": 68.4,
+    "points": [
+     {
+      "x": 73.2,
+      "y": 42.45
+     },
+     {
+      "x": 72.41,
+      "y": 44.85
+     },
+     {
+      "x": 72.63,
+      "y": 47.4
+     }
+    ],
     "modes": [
      "barge-fluviale"
     ],
     "voie": {
      "id": "fluvial"
+    },
+    "aval": {
+     "id": "lengern"
     },
     "peage": {
      "id": "peage-fluvial"
@@ -100228,6 +101003,9 @@
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
+     },
+     "courant": {
+      "maison": "La rivière qui passe à Oberönl est un affluent du Reik, qu’elle rejoint à Lengern (LDB 52 l.94) ; sens du cours relevé sur la carte de garde de la 5e, MyEdO/game#6977"
      }
     },
     "ambush": {
@@ -100246,11 +101024,20 @@
      "id": "onling"
     },
     "km": 29.6,
+    "points": [
+     {
+      "x": 71.59,
+      "y": 41.25
+     }
+    ],
     "modes": [
      "barge-fluviale"
     ],
     "voie": {
      "id": "fluvial"
+    },
+    "aval": {
+     "id": "onling"
     },
     "peage": {
      "id": "peage-fluvial"
@@ -100258,6 +101045,9 @@
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
+     },
+     "courant": {
+      "maison": "Le Reik descend de Nuln à Altdorf, puis vers Marienburg et la mer (LDB 52 l.100-102 ; CRB 078 l.125-127) ; sens du cours relevé sur la carte de garde de la 5e, MyEdO/game#6977"
      }
     },
     "ambush": {
@@ -100276,11 +101066,32 @@
      "id": "walfen"
     },
     "km": 90.6,
+    "points": [
+     {
+      "x": 54.68,
+      "y": 16.55
+     },
+     {
+      "x": 55.74,
+      "y": 16.5
+     },
+     {
+      "x": 57.25,
+      "y": 18.9
+     },
+     {
+      "x": 58.6,
+      "y": 18.95
+     }
+    ],
     "modes": [
      "barge-fluviale"
     ],
     "voie": {
      "id": "fluvial"
+    },
+    "aval": {
+     "id": "monastere-de-la-parole-sacree"
     },
     "peage": {
      "id": "peage-fluvial"
@@ -100288,6 +101099,9 @@
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
+     },
+     "courant": {
+      "maison": "Le Reik descend de Nuln à Altdorf, puis vers Marienburg et la mer (LDB 52 l.100-102 ; CRB 078 l.125-127) ; sens du cours relevé sur la carte de garde de la 5e, MyEdO/game#6977"
      }
     },
     "ambush": {
@@ -100306,11 +101120,28 @@
      "id": "schadelheim"
     },
     "km": 39.2,
+    "points": [
+     {
+      "x": 30.1,
+      "y": 16.8
+     },
+     {
+      "x": 28.5,
+      "y": 15.5
+     },
+     {
+      "x": 28.12,
+      "y": 15.45
+     }
+    ],
     "modes": [
      "barge-fluviale"
     ],
     "voie": {
      "id": "fluvial"
+    },
+    "aval": {
+     "id": "schadelheim"
     },
     "peage": {
      "id": "peage-fluvial"
@@ -100318,6 +101149,9 @@
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
+     },
+     "courant": {
+      "maison": "Le Reik descend de Nuln à Altdorf, puis vers Marienburg et la mer (LDB 52 l.100-102 ; CRB 078 l.125-127) ; sens du cours relevé sur la carte de garde de la 5e, MyEdO/game#6977"
      }
     },
     "ambush": {
@@ -100336,11 +101170,24 @@
      "id": "schilderheim"
     },
     "km": 49.9,
+    "points": [
+     {
+      "x": 31.51,
+      "y": 16.8
+     },
+     {
+      "x": 33.65,
+      "y": 15.9
+     }
+    ],
     "modes": [
      "barge-fluviale"
     ],
     "voie": {
      "id": "fluvial"
+    },
+    "aval": {
+     "id": "ohlhofen"
     },
     "peage": {
      "id": "peage-fluvial"
@@ -100348,6 +101195,9 @@
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
+     },
+     "courant": {
+      "maison": "Le Reik descend de Nuln à Altdorf, puis vers Marienburg et la mer (LDB 52 l.100-102 ; CRB 078 l.125-127) ; sens du cours relevé sur la carte de garde de la 5e, MyEdO/game#6977"
      }
     },
     "ambush": {
@@ -100366,11 +101216,32 @@
      "id": "worlin"
     },
     "km": 57,
+    "points": [
+     {
+      "x": 43.28,
+      "y": 21
+     },
+     {
+      "x": 42.25,
+      "y": 21.85
+     },
+     {
+      "x": 40.8,
+      "y": 21.1
+     },
+     {
+      "x": 39.8,
+      "y": 19.55
+     }
+    ],
     "modes": [
      "barge-fluviale"
     ],
     "voie": {
      "id": "fluvial"
+    },
+    "aval": {
+     "id": "worlin"
     },
     "peage": {
      "id": "peage-fluvial"
@@ -100378,6 +101249,9 @@
     "provenances": {
      "km": {
       "maison": "mesure le long du tracé d’un cours d’eau de la carte de garde de la 5e, MyEdO/game#5608"
+     },
+     "courant": {
+      "maison": "Le Reik descend de Nuln à Altdorf, puis vers Marienburg et la mer (LDB 52 l.100-102 ; CRB 078 l.125-127) ; sens du cours relevé sur la carte de garde de la 5e, MyEdO/game#6977"
      }
     },
     "ambush": {
@@ -100396,11 +101270,36 @@
      "id": "schilderheim"
     },
     "km": 85,
+    "points": [
+     {
+      "x": 28.12,
+      "y": 15.45
+     },
+     {
+      "x": 28.5,
+      "y": 15.5
+     },
+     {
+      "x": 30.38,
+      "y": 16.9
+     },
+     {
+      "x": 31.51,
+      "y": 16.8
+     },
+     {
+      "x": 33.65,
+      "y": 15.9
+     }
+    ],
     "modes": [
      "barge-fluviale"
     ],
     "voie": {
      "id": "fluvial"
+    },
+    "aval": {
+     "id": "schadelheim"
     },
     "peage": {
      "id": "peage-fluvial"
@@ -100408,6 +101307,9 @@
     "provenances": {
      "km": {
       "maison": "mesure le long du tracé d’un cours d’eau de la carte de garde de la 5e, MyEdO/game#5608"
+     },
+     "courant": {
+      "maison": "Le Reik descend de Nuln à Altdorf, puis vers Marienburg et la mer (LDB 52 l.100-102 ; CRB 078 l.125-127) ; sens du cours relevé sur la carte de garde de la 5e, MyEdO/game#6977"
      }
     },
     "ambush": {
@@ -100426,11 +101328,44 @@
      "id": "uhland"
     },
     "km": 62.1,
+    "points": [
+     {
+      "x": 28.03,
+      "y": 14.95
+     },
+     {
+      "x": 27.24,
+      "y": 13.55
+     },
+     {
+      "x": 26.43,
+      "y": 12.85
+     },
+     {
+      "x": 25.83,
+      "y": 13
+     },
+     {
+      "x": 25.11,
+      "y": 14.45
+     },
+     {
+      "x": 24.58,
+      "y": 14.7
+     },
+     {
+      "x": 24.26,
+      "y": 15.4
+     }
+    ],
     "modes": [
      "barge-fluviale"
     ],
     "voie": {
      "id": "fluvial"
+    },
+    "aval": {
+     "id": "uhland"
     },
     "peage": {
      "id": "peage-fluvial"
@@ -100438,6 +101373,9 @@
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
+     },
+     "courant": {
+      "maison": "Route sur deux eaux : de Schädelheim, le Reik vers la mer (LDB 52 l.102), le plus long tronçon, puis la Westerfluss remontée jusqu’à Uhland (LDB 53 l.52) ; sens du cours relevé sur la carte de garde de la 5e, MyEdO/game#6977"
      }
     },
     "ambush": {
@@ -100456,18 +101394,36 @@
      "id": "ubersreik"
     },
     "km": 99.6,
+    "points": [
+     {
+      "x": 50.31,
+      "y": 57.1
+     },
+     {
+      "x": 57.09,
+      "y": 64.85
+     },
+     {
+      "x": 57.63,
+      "y": 64.35
+     }
+    ],
     "modes": [
      "barge-fluviale"
     ],
     "voie": {
      "id": "fluvial"
     },
+    "sansCourant": true,
     "peage": {
      "id": "peage-fluvial"
     },
     "provenances": {
      "km": {
       "maison": "mesuré le long du cours d’eau relevé sur la carte de garde de la 5e, MyEdO/game#5702"
+     },
+     "courant": {
+      "maison": "Le canal de l’Hagercryb : un canal n’a pas de courant (LDB 53 l.13), MyEdO/game#6977"
      }
     },
     "ambush": {
@@ -100486,18 +101442,40 @@
      "id": "ubersreik"
     },
     "km": 92,
+    "points": [
+     {
+      "x": 63.08,
+      "y": 72.6
+     },
+     {
+      "x": 61.36,
+      "y": 70.6
+     },
+     {
+      "x": 58.95,
+      "y": 67.5
+     },
+     {
+      "x": 58.82,
+      "y": 66.4
+     }
+    ],
     "modes": [
      "barge-fluviale"
     ],
     "voie": {
      "id": "fluvial"
     },
+    "sansCourant": true,
     "peage": {
      "id": "peage-fluvial"
     },
     "provenances": {
      "km": {
       "maison": "mesure le long du tracé d’un cours d’eau de la carte de garde de la 5e, MyEdO/game#5608"
+     },
+     "courant": {
+      "maison": "Le canal de la Dame grise, le plus long tronçon de la route : un canal n’a pas de courant (LDB 53 l.13), MyEdO/game#6977"
      }
     },
     "ambush": {
@@ -100957,6 +101935,16 @@
      "id": "bruckthin"
     },
     "km": 89.5,
+    "points": [
+     {
+      "x": 59.2,
+      "y": 25.35
+     },
+     {
+      "x": 56.37,
+      "y": 26.4
+     }
+    ],
     "modes": [
      "pied",
      "diligence"
@@ -100985,6 +101973,28 @@
      "id": "mackenstein"
     },
     "km": 56.2,
+    "points": [
+     {
+      "x": 68.08,
+      "y": 55.75
+     },
+     {
+      "x": 68.27,
+      "y": 54.65
+     },
+     {
+      "x": 68.61,
+      "y": 54.3
+     },
+     {
+      "x": 68.9,
+      "y": 52.6
+     },
+     {
+      "x": 69.46,
+      "y": 51.5
+     }
+    ],
     "modes": [
      "pied",
      "diligence"
@@ -101013,6 +102023,28 @@
      "id": "bruckthin"
     },
     "km": 76.4,
+    "points": [
+     {
+      "x": 51.13,
+      "y": 32.25
+     },
+     {
+      "x": 52.39,
+      "y": 29.9
+     },
+     {
+      "x": 54.24,
+      "y": 28.6
+     },
+     {
+      "x": 54.55,
+      "y": 28.1
+     },
+     {
+      "x": 55.34,
+      "y": 27.75
+     }
+    ],
     "modes": [
      "pied",
      "diligence"
@@ -101041,6 +102073,24 @@
      "id": "tahme"
     },
     "km": 48.6,
+    "points": [
+     {
+      "x": 50.91,
+      "y": 33.45
+     },
+     {
+      "x": 51.38,
+      "y": 35.35
+     },
+     {
+      "x": 51.35,
+      "y": 36.55
+     },
+     {
+      "x": 51.07,
+      "y": 37.65
+     }
+    ],
     "modes": [
      "pied",
      "diligence"
@@ -101069,6 +102119,40 @@
      "id": "havelfurt"
     },
     "km": 90.2,
+    "points": [
+     {
+      "x": 42.59,
+      "y": 42
+     },
+     {
+      "x": 43.31,
+      "y": 42.05
+     },
+     {
+      "x": 44.82,
+      "y": 41.1
+     },
+     {
+      "x": 45.76,
+      "y": 41
+     },
+     {
+      "x": 46.2,
+      "y": 40.45
+     },
+     {
+      "x": 46.99,
+      "y": 40.3
+     },
+     {
+      "x": 48.43,
+      "y": 39.4
+     },
+     {
+      "x": 49.12,
+      "y": 39.4
+     }
+    ],
     "modes": [
      "pied",
      "diligence"
@@ -101097,6 +102181,32 @@
      "id": "schrabwald"
     },
     "km": 72,
+    "points": [
+     {
+      "x": 42.37,
+      "y": 43.15
+     },
+     {
+      "x": 42.94,
+      "y": 43.25
+     },
+     {
+      "x": 43.22,
+      "y": 44.35
+     },
+     {
+      "x": 43.31,
+      "y": 47.5
+     },
+     {
+      "x": 43.06,
+      "y": 47.95
+     },
+     {
+      "x": 42.94,
+      "y": 49.25
+     }
+    ],
     "modes": [
      "pied",
      "diligence"
@@ -101125,6 +102235,36 @@
      "id": "dabernick"
     },
     "km": 108.3,
+    "points": [
+     {
+      "x": 56.28,
+      "y": 26.25
+     },
+     {
+      "x": 57.09,
+      "y": 27.75
+     },
+     {
+      "x": 57.78,
+      "y": 28.05
+     },
+     {
+      "x": 59.13,
+      "y": 30.75
+     },
+     {
+      "x": 60.7,
+      "y": 31.95
+     },
+     {
+      "x": 61.74,
+      "y": 34.15
+     },
+     {
+      "x": 61.8,
+      "y": 35.6
+     }
+    ],
     "modes": [
      "pied",
      "diligence"
@@ -101153,6 +102293,32 @@
      "id": "grunburg"
     },
     "km": 73.2,
+    "points": [
+     {
+      "x": 62.3,
+      "y": 36.55
+     },
+     {
+      "x": 63.09,
+      "y": 37.65
+     },
+     {
+      "x": 63.25,
+      "y": 38.6
+     },
+     {
+      "x": 63.78,
+      "y": 39.35
+     },
+     {
+      "x": 64.25,
+      "y": 39.55
+     },
+     {
+      "x": 66.1,
+      "y": 42.4
+     }
+    ],
     "modes": [
      "pied",
      "diligence"
@@ -101181,6 +102347,24 @@
      "id": "kemperbad"
     },
     "km": 65.9,
+    "points": [
+     {
+      "x": 76.18,
+      "y": 41.7
+     },
+     {
+      "x": 76.68,
+      "y": 43.95
+     },
+     {
+      "x": 76.68,
+      "y": 45.5
+     },
+     {
+      "x": 76.24,
+      "y": 48.3
+     }
+    ],
     "modes": [
      "pied",
      "diligence"
@@ -101209,6 +102393,16 @@
      "id": "lengern"
     },
     "km": 40,
+    "points": [
+     {
+      "x": 75.74,
+      "y": 40.75
+     },
+     {
+      "x": 74.54,
+      "y": 40.25
+     }
+    ],
     "modes": [
      "pied",
      "diligence"
@@ -101237,6 +102431,28 @@
      "id": "konigsdorf"
     },
     "km": 64,
+    "points": [
+     {
+      "x": 68.55,
+      "y": 82
+     },
+     {
+      "x": 68.39,
+      "y": 82.2
+     },
+     {
+      "x": 68.55,
+      "y": 82.25
+     },
+     {
+      "x": 68.61,
+      "y": 83.4
+     },
+     {
+      "x": 70.65,
+      "y": 85.05
+     }
+    ],
     "modes": [
      "pied",
      "diligence"
@@ -101265,6 +102481,40 @@
      "id": "stimmigen"
     },
     "km": 85.5,
+    "points": [
+     {
+      "x": 68.17,
+      "y": 79.4
+     },
+     {
+      "x": 67.51,
+      "y": 78.35
+     },
+     {
+      "x": 67.23,
+      "y": 77
+     },
+     {
+      "x": 66.07,
+      "y": 75.3
+     },
+     {
+      "x": 65.44,
+      "y": 74.65
+     },
+     {
+      "x": 64.6,
+      "y": 74.5
+     },
+     {
+      "x": 64.53,
+      "y": 73.4
+     },
+     {
+      "x": 64.25,
+      "y": 72.6
+     }
+    ],
     "modes": [
      "pied",
      "diligence"
@@ -101293,6 +102543,40 @@
      "id": "kemperbad"
     },
     "km": 200.9,
+    "points": [
+     {
+      "x": 76.24,
+      "y": 74.25
+     },
+     {
+      "x": 75.99,
+      "y": 72.05
+     },
+     {
+      "x": 75.67,
+      "y": 71.05
+     },
+     {
+      "x": 74.36,
+      "y": 68.8
+     },
+     {
+      "x": 74.29,
+      "y": 61
+     },
+     {
+      "x": 74.86,
+      "y": 58.75
+     },
+     {
+      "x": 74.98,
+      "y": 54.45
+     },
+     {
+      "x": 76.71,
+      "y": 51.15
+     }
+    ],
     "modes": [
      "pied",
      "diligence"
@@ -101321,6 +102605,32 @@
      "id": "nuln"
     },
     "km": 106.5,
+    "points": [
+     {
+      "x": 76.21,
+      "y": 74.3
+     },
+     {
+      "x": 76.8,
+      "y": 76.1
+     },
+     {
+      "x": 76.9,
+      "y": 80.6
+     },
+     {
+      "x": 77.37,
+      "y": 82
+     },
+     {
+      "x": 77.34,
+      "y": 84.6
+     },
+     {
+      "x": 76.46,
+      "y": 86.45
+     }
+    ],
     "modes": [
      "pied",
      "diligence"
@@ -101349,6 +102659,28 @@
      "id": "onling"
     },
     "km": 54.7,
+    "points": [
+     {
+      "x": 67.36,
+      "y": 42.95
+     },
+     {
+      "x": 68.33,
+      "y": 41.35
+     },
+     {
+      "x": 68.93,
+      "y": 41.4
+     },
+     {
+      "x": 69.49,
+      "y": 42.05
+     },
+     {
+      "x": 70.28,
+      "y": 42.35
+     }
+    ],
     "modes": [
      "pied",
      "diligence"
@@ -101377,6 +102709,16 @@
      "id": "tahme"
     },
     "km": 25.7,
+    "points": [
+     {
+      "x": 49.12,
+      "y": 39.4
+     },
+     {
+      "x": 49.91,
+      "y": 39
+     }
+    ],
     "modes": [
      "pied",
      "diligence"
@@ -101405,6 +102747,20 @@
      "id": "oberonl"
     },
     "km": 57,
+    "points": [
+     {
+      "x": 75.27,
+      "y": 48.95
+     },
+     {
+      "x": 73.98,
+      "y": 48.25
+     },
+     {
+      "x": 72.5,
+      "y": 48.4
+     }
+    ],
     "modes": [
      "pied",
      "diligence"
@@ -101433,6 +102789,24 @@
      "id": "nuln"
     },
     "km": 61.4,
+    "points": [
+     {
+      "x": 72.16,
+      "y": 85.35
+     },
+     {
+      "x": 72.88,
+      "y": 86.95
+     },
+     {
+      "x": 73.79,
+      "y": 87
+     },
+     {
+      "x": 74.7,
+      "y": 86.45
+     }
+    ],
     "modes": [
      "pied",
      "diligence"
@@ -101461,6 +102835,24 @@
      "id": "onling"
     },
     "km": 37.9,
+    "points": [
+     {
+      "x": 72.63,
+      "y": 41.7
+     },
+     {
+      "x": 72.22,
+      "y": 41.75
+     },
+     {
+      "x": 71.66,
+      "y": 42.35
+     },
+     {
+      "x": 70.4,
+      "y": 42.35
+     }
+    ],
     "modes": [
      "pied",
      "diligence"
@@ -101489,6 +102881,16 @@
      "id": "oberonl"
     },
     "km": 39.2,
+    "points": [
+     {
+      "x": 69.93,
+      "y": 50.8
+     },
+     {
+      "x": 71.47,
+      "y": 49.15
+     }
+    ],
     "modes": [
      "pied",
      "diligence"
@@ -101517,6 +102919,28 @@
      "id": "siedlung"
     },
     "km": 92.3,
+    "points": [
+     {
+      "x": 44.92,
+      "y": 51.1
+     },
+     {
+      "x": 45.92,
+      "y": 51.4
+     },
+     {
+      "x": 47.24,
+      "y": 52.3
+     },
+     {
+      "x": 48.34,
+      "y": 54.2
+     },
+     {
+      "x": 49.18,
+      "y": 54.45
+     }
+    ],
     "modes": [
      "pied",
      "diligence"
@@ -101545,6 +102969,32 @@
      "id": "ubersreik"
     },
     "km": 114.7,
+    "points": [
+     {
+      "x": 52.39,
+      "y": 57.55
+     },
+     {
+      "x": 53.26,
+      "y": 57.95
+     },
+     {
+      "x": 54.46,
+      "y": 57.95
+     },
+     {
+      "x": 55.81,
+      "y": 60.9
+     },
+     {
+      "x": 56.06,
+      "y": 62.1
+     },
+     {
+      "x": 57.34,
+      "y": 64.15
+     }
+    ],
     "modes": [
      "pied",
      "diligence"
@@ -101573,6 +103023,32 @@
      "id": "ubersreik"
     },
     "km": 91.2,
+    "points": [
+     {
+      "x": 62.71,
+      "y": 71.4
+     },
+     {
+      "x": 60.55,
+      "y": 69.1
+     },
+     {
+      "x": 59.64,
+      "y": 67.4
+     },
+     {
+      "x": 58.95,
+      "y": 67.1
+     },
+     {
+      "x": 58.91,
+      "y": 66.45
+     },
+     {
+      "x": 58.07,
+      "y": 65.75
+     }
+    ],
     "modes": [
      "pied",
      "diligence"
@@ -101601,6 +103077,20 @@
      "id": "schwachhof"
     },
     "km": 63.1,
+    "points": [
+     {
+      "x": 36.88,
+      "y": 49.15
+     },
+     {
+      "x": 38.61,
+      "y": 50.4
+     },
+     {
+      "x": 39.86,
+      "y": 50.65
+     }
+    ],
     "modes": [
      "pied"
     ],
@@ -101625,6 +103115,16 @@
      "id": "holgau"
     },
     "km": 57.7,
+    "points": [
+     {
+      "x": 66.85,
+      "y": 58.75
+     },
+     {
+      "x": 64.72,
+      "y": 61.35
+     }
+    ],
     "modes": [
      "pied"
     ],
@@ -101649,6 +103149,16 @@
      "id": "oberwald"
     },
     "km": 55.9,
+    "points": [
+     {
+      "x": 68.02,
+      "y": 57.4
+     },
+     {
+      "x": 69.99,
+      "y": 56.1
+     }
+    ],
     "modes": [
      "pied"
     ],
@@ -101673,6 +103183,16 @@
      "id": "stromdorf"
     },
     "km": 33.7,
+    "points": [
+     {
+      "x": 66.38,
+      "y": 57.75
+     },
+     {
+      "x": 64.72,
+      "y": 58.1
+     }
+    ],
     "modes": [
      "pied"
     ],
@@ -101697,6 +103217,24 @@
      "id": "cercle-de-pierres-noires"
     },
     "km": 22.3,
+    "points": [
+     {
+      "x": 50.53,
+      "y": 31.9
+     },
+     {
+      "x": 51.1,
+      "y": 31.25
+     },
+     {
+      "x": 51,
+      "y": 30.6
+     },
+     {
+      "x": 50.72,
+      "y": 30.25
+     }
+    ],
     "modes": [
      "pied"
     ],
@@ -101721,6 +103259,12 @@
      "id": "oberwald"
     },
     "km": 29.2,
+    "points": [
+     {
+      "x": 72.19,
+      "y": 56.75
+     }
+    ],
     "modes": [
      "pied"
     ],
@@ -101745,6 +103289,12 @@
      "id": "grosslin"
     },
     "km": 42.9,
+    "points": [
+     {
+      "x": 60.58,
+      "y": 35.75
+     }
+    ],
     "modes": [
      "pied"
     ],
@@ -101769,6 +103319,12 @@
      "id": "wheburg"
     },
     "km": 26.2,
+    "points": [
+     {
+      "x": 36.07,
+      "y": 36.86
+     }
+    ],
     "modes": [
      "pied"
     ],
@@ -101793,6 +103349,20 @@
      "id": "helmgart"
     },
     "km": 87.7,
+    "points": [
+     {
+      "x": 34.9,
+      "y": 42.5
+     },
+     {
+      "x": 34.59,
+      "y": 40
+     },
+     {
+      "x": 30.6,
+      "y": 38.75
+     }
+    ],
     "modes": [
      "pied"
     ],
@@ -101817,6 +103387,20 @@
      "id": "wheburg"
     },
     "km": 63.6,
+    "points": [
+     {
+      "x": 34.9,
+      "y": 42.5
+     },
+     {
+      "x": 34.59,
+      "y": 40.5
+     },
+     {
+      "x": 34.68,
+      "y": 37.5
+     }
+    ],
     "modes": [
      "pied"
     ],
@@ -101841,6 +103425,48 @@
      "id": "holgau"
     },
     "km": 213.7,
+    "points": [
+     {
+      "x": 68.9,
+      "y": 79.25
+     },
+     {
+      "x": 69.21,
+      "y": 77.5
+     },
+     {
+      "x": 69.21,
+      "y": 75
+     },
+     {
+      "x": 69.52,
+      "y": 72.5
+     },
+     {
+      "x": 70.31,
+      "y": 71
+     },
+     {
+      "x": 70.62,
+      "y": 69
+     },
+     {
+      "x": 70.21,
+      "y": 67.35
+     },
+     {
+      "x": 68.42,
+      "y": 67.25
+     },
+     {
+      "x": 66.85,
+      "y": 66.75
+     },
+     {
+      "x": 65.29,
+      "y": 65
+     }
+    ],
     "modes": [
      "pied"
     ],
@@ -101865,6 +103491,64 @@
      "id": "ubersreik"
     },
     "km": 297.5,
+    "points": [
+     {
+      "x": 68.9,
+      "y": 79.25
+     },
+     {
+      "x": 69.21,
+      "y": 77.5
+     },
+     {
+      "x": 69.21,
+      "y": 75
+     },
+     {
+      "x": 69.52,
+      "y": 72.5
+     },
+     {
+      "x": 70.31,
+      "y": 71
+     },
+     {
+      "x": 70.62,
+      "y": 69
+     },
+     {
+      "x": 70.21,
+      "y": 67.35
+     },
+     {
+      "x": 68.42,
+      "y": 67.25
+     },
+     {
+      "x": 66.85,
+      "y": 66.75
+     },
+     {
+      "x": 65.96,
+      "y": 65.75
+     },
+     {
+      "x": 64.34,
+      "y": 66.9
+     },
+     {
+      "x": 63.94,
+      "y": 67.6
+     },
+     {
+      "x": 61.99,
+      "y": 69.35
+     },
+     {
+      "x": 61.21,
+      "y": 69.5
+     }
+    ],
     "modes": [
      "pied"
     ],
@@ -101889,6 +103573,16 @@
      "id": "hallt"
     },
     "km": 39.9,
+    "points": [
+     {
+      "x": 28.25,
+      "y": 32.5
+     },
+     {
+      "x": 26.99,
+      "y": 33.4
+     }
+    ],
     "modes": [
      "pied"
     ],
@@ -101913,6 +103607,12 @@
      "id": "helmgart"
     },
     "km": 52.1,
+    "points": [
+     {
+      "x": 29.46,
+      "y": 34.38
+     }
+    ],
     "modes": [
      "pied"
     ],
@@ -101937,6 +103637,16 @@
      "id": "kotzdam"
     },
     "km": 84.8,
+    "points": [
+     {
+      "x": 24.48,
+      "y": 27.6
+     },
+     {
+      "x": 23.16,
+      "y": 27.5
+     }
+    ],
     "modes": [
      "pied"
     ],
@@ -101961,6 +103671,32 @@
      "id": "lussen"
     },
     "km": 142.6,
+    "points": [
+     {
+      "x": 24.48,
+      "y": 27.6
+     },
+     {
+      "x": 21.56,
+      "y": 27.15
+     },
+     {
+      "x": 20.68,
+      "y": 26.85
+     },
+     {
+      "x": 20.09,
+      "y": 26.1
+     },
+     {
+      "x": 19.52,
+      "y": 26
+     },
+     {
+      "x": 19.96,
+      "y": 28.25
+     }
+    ],
     "modes": [
      "pied"
     ],
@@ -101985,6 +103721,24 @@
      "id": "mellerfelden"
     },
     "km": 88.4,
+    "points": [
+     {
+      "x": 24.48,
+      "y": 27.6
+     },
+     {
+      "x": 23.16,
+      "y": 27.5
+     },
+     {
+      "x": 22.91,
+      "y": 28
+     },
+     {
+      "x": 22.98,
+      "y": 28.75
+     }
+    ],
     "modes": [
      "pied"
     ],
@@ -102009,6 +103763,28 @@
      "id": "pfront"
     },
     "km": 142.5,
+    "points": [
+     {
+      "x": 24.48,
+      "y": 27.6
+     },
+     {
+      "x": 21.56,
+      "y": 27.15
+     },
+     {
+      "x": 20.68,
+      "y": 26.85
+     },
+     {
+      "x": 20.09,
+      "y": 26.1
+     },
+     {
+      "x": 19.52,
+      "y": 26
+     }
+    ],
     "modes": [
      "pied"
     ],
@@ -102033,6 +103809,28 @@
      "id": "konigsdorf"
     },
     "km": 95.8,
+    "points": [
+     {
+      "x": 67.73,
+      "y": 87.5
+     },
+     {
+      "x": 67.86,
+      "y": 89.4
+     },
+     {
+      "x": 69.43,
+      "y": 88.1
+     },
+     {
+      "x": 70.94,
+      "y": 87.6
+     },
+     {
+      "x": 71.31,
+      "y": 86.75
+     }
+    ],
     "modes": [
      "pied"
     ],
@@ -102057,6 +103855,32 @@
      "id": "nuln"
     },
     "km": 107,
+    "points": [
+     {
+      "x": 67.73,
+      "y": 87.5
+     },
+     {
+      "x": 67.86,
+      "y": 89.4
+     },
+     {
+      "x": 69.43,
+      "y": 88.1
+     },
+     {
+      "x": 70.15,
+      "y": 87.85
+     },
+     {
+      "x": 71.88,
+      "y": 87.35
+     },
+     {
+      "x": 73.98,
+      "y": 87.4
+     }
+    ],
     "modes": [
      "pied"
     ],
@@ -102081,6 +103905,12 @@
      "id": "pfront"
     },
     "km": 28.9,
+    "points": [
+     {
+      "x": 17.11,
+      "y": 21.1
+     }
+    ],
     "modes": [
      "pied"
     ],
@@ -102105,6 +103935,20 @@
      "id": "karak-azgaraz"
     },
     "km": 64.9,
+    "points": [
+     {
+      "x": 46.61,
+      "y": 62
+     },
+     {
+      "x": 46.2,
+      "y": 65.25
+     },
+     {
+      "x": 46.3,
+      "y": 66.75
+     }
+    ],
     "modes": [
      "pied"
     ],
@@ -102129,6 +103973,20 @@
      "id": "siedlung"
     },
     "km": 70.2,
+    "points": [
+     {
+      "x": 46.14,
+      "y": 58.5
+     },
+     {
+      "x": 47.08,
+      "y": 57.5
+     },
+     {
+      "x": 49.59,
+      "y": 57.35
+     }
+    ],
     "modes": [
      "pied"
     ],
@@ -102153,6 +104011,24 @@
      "id": "tertre-de-krell"
     },
     "km": 51.8,
+    "points": [
+     {
+      "x": 46.61,
+      "y": 62
+     },
+     {
+      "x": 46.39,
+      "y": 63.75
+     },
+     {
+      "x": 47.39,
+      "y": 63.6
+     },
+     {
+      "x": 48.18,
+      "y": 64.5
+     }
+    ],
     "modes": [
      "pied"
     ],
@@ -102177,6 +104053,12 @@
      "id": "zahnstadt"
     },
     "km": 46.2,
+    "points": [
+     {
+      "x": 25.27,
+      "y": 33.75
+     }
+    ],
     "modes": [
      "pied"
     ],
@@ -102201,6 +104083,16 @@
      "id": "swollen-corpse"
     },
     "km": 28.1,
+    "points": [
+     {
+      "x": 29.5,
+      "y": 38.5
+     },
+     {
+      "x": 29.13,
+      "y": 40
+     }
+    ],
     "modes": [
      "pied"
     ],
@@ -102225,6 +104117,12 @@
      "id": "wheburg"
     },
     "km": 66.9,
+    "points": [
+     {
+      "x": 32.02,
+      "y": 37.75
+     }
+    ],
     "modes": [
      "pied"
     ],
@@ -102249,6 +104147,24 @@
      "id": "swollen-corpse"
     },
     "km": 41.2,
+    "points": [
+     {
+      "x": 28.25,
+      "y": 44.7
+     },
+     {
+      "x": 27.93,
+      "y": 44.2
+     },
+     {
+      "x": 28.19,
+      "y": 43.4
+     },
+     {
+      "x": 28,
+      "y": 42.3
+     }
+    ],
     "modes": [
      "pied"
     ],
@@ -102273,6 +104189,28 @@
      "id": "stimmigen"
     },
     "km": 100,
+    "points": [
+     {
+      "x": 64.41,
+      "y": 66.75
+     },
+     {
+      "x": 63.94,
+      "y": 67.6
+     },
+     {
+      "x": 62.05,
+      "y": 69.4
+     },
+     {
+      "x": 62.59,
+      "y": 70
+     },
+     {
+      "x": 62.68,
+      "y": 70.75
+     }
+    ],
     "modes": [
      "pied"
     ],
@@ -102297,6 +104235,24 @@
      "id": "ubersreik"
     },
     "km": 135,
+    "points": [
+     {
+      "x": 64.41,
+      "y": 66.75
+     },
+     {
+      "x": 63.94,
+      "y": 67.6
+     },
+     {
+      "x": 61.99,
+      "y": 69.35
+     },
+     {
+      "x": 61.21,
+      "y": 69.5
+     }
+    ],
     "modes": [
      "pied"
     ],
@@ -102321,6 +104277,20 @@
      "id": "ubersreik"
     },
     "km": 62.7,
+    "points": [
+     {
+      "x": 56.4,
+      "y": 71.05
+     },
+     {
+      "x": 57.03,
+      "y": 70.1
+     },
+     {
+      "x": 57.41,
+      "y": 68.5
+     }
+    ],
     "modes": [
      "pied"
     ],
@@ -102345,6 +104315,24 @@
      "id": "sanglac-castle"
     },
     "km": 55.5,
+    "points": [
+     {
+      "x": 46.39,
+      "y": 69.8
+     },
+     {
+      "x": 45.86,
+      "y": 69.55
+     },
+     {
+      "x": 44.26,
+      "y": 70
+     },
+     {
+      "x": 43.44,
+      "y": 69.75
+     }
+    ],
     "modes": [
      "pied"
     ],
@@ -102369,6 +104357,28 @@
      "id": "tertre-de-krell"
     },
     "km": 68.5,
+    "points": [
+     {
+      "x": 46.3,
+      "y": 66.75
+     },
+     {
+      "x": 46.2,
+      "y": 65.25
+     },
+     {
+      "x": 46.39,
+      "y": 63.75
+     },
+     {
+      "x": 47.39,
+      "y": 63.6
+     },
+     {
+      "x": 48.18,
+      "y": 64.5
+     }
+    ],
     "modes": [
      "pied"
     ],
@@ -102393,6 +104403,60 @@
      "id": "montfort"
     },
     "km": 142.6,
+    "points": [
+     {
+      "x": 16.73,
+      "y": 46.5
+     },
+     {
+      "x": 14.97,
+      "y": 48.35
+     },
+     {
+      "x": 15.38,
+      "y": 49.1
+     },
+     {
+      "x": 16.01,
+      "y": 49.6
+     },
+     {
+      "x": 15.94,
+      "y": 50.1
+     },
+     {
+      "x": 15.29,
+      "y": 50.5
+     },
+     {
+      "x": 15.47,
+      "y": 51.5
+     },
+     {
+      "x": 14.97,
+      "y": 52.9
+     },
+     {
+      "x": 14.28,
+      "y": 53.5
+     },
+     {
+      "x": 14.34,
+      "y": 53.9
+     },
+     {
+      "x": 14.97,
+      "y": 54.15
+     },
+     {
+      "x": 16.01,
+      "y": 55.15
+     },
+     {
+      "x": 17.58,
+      "y": 54.25
+     }
+    ],
     "modes": [
      "pied"
     ],
@@ -102417,6 +104481,32 @@
      "id": "lussen"
     },
     "km": 85.4,
+    "points": [
+     {
+      "x": 23.04,
+      "y": 27.75
+     },
+     {
+      "x": 23.16,
+      "y": 27.5
+     },
+     {
+      "x": 20.68,
+      "y": 26.85
+     },
+     {
+      "x": 20.09,
+      "y": 26.1
+     },
+     {
+      "x": 19.52,
+      "y": 26
+     },
+     {
+      "x": 19.96,
+      "y": 28.25
+     }
+    ],
     "modes": [
      "pied"
     ],
@@ -102441,6 +104531,16 @@
      "id": "mellerfelden"
     },
     "km": 31.2,
+    "points": [
+     {
+      "x": 22.91,
+      "y": 28
+     },
+     {
+      "x": 22.98,
+      "y": 28.75
+     }
+    ],
     "modes": [
      "pied"
     ],
@@ -102465,6 +104565,24 @@
      "id": "pfront"
     },
     "km": 85.3,
+    "points": [
+     {
+      "x": 23.16,
+      "y": 27.5
+     },
+     {
+      "x": 20.68,
+      "y": 26.85
+     },
+     {
+      "x": 20.09,
+      "y": 26.1
+     },
+     {
+      "x": 19.52,
+      "y": 26
+     }
+    ],
     "modes": [
      "pied"
     ],
@@ -102489,6 +104607,20 @@
      "id": "stimmigen"
     },
     "km": 79.3,
+    "points": [
+     {
+      "x": 59.64,
+      "y": 77.5
+     },
+     {
+      "x": 60.89,
+      "y": 77.25
+     },
+     {
+      "x": 62.46,
+      "y": 75
+     }
+    ],
     "modes": [
      "pied"
     ],
@@ -102513,6 +104645,12 @@
      "id": "mellerfelden"
     },
     "km": 29.8,
+    "points": [
+     {
+      "x": 21.5,
+      "y": 28.55
+     }
+    ],
     "modes": [
      "pied"
     ],
@@ -102537,6 +104675,20 @@
      "id": "penzkirchen"
     },
     "km": 35.8,
+    "points": [
+     {
+      "x": 19.77,
+      "y": 29.4
+     },
+     {
+      "x": 19.21,
+      "y": 31
+     },
+     {
+      "x": 19.62,
+      "y": 31.1
+     }
+    ],
     "modes": [
      "pied"
     ],
@@ -102561,6 +104713,16 @@
      "id": "pfront"
     },
     "km": 50.9,
+    "points": [
+     {
+      "x": 19.96,
+      "y": 28.25
+     },
+     {
+      "x": 19.9,
+      "y": 27.3
+     }
+    ],
     "modes": [
      "pied"
     ],
@@ -102585,6 +104747,36 @@
      "id": "tour-noire"
     },
     "km": 131.9,
+    "points": [
+     {
+      "x": 19.77,
+      "y": 29.4
+     },
+     {
+      "x": 19.21,
+      "y": 31
+     },
+     {
+      "x": 17.73,
+      "y": 30.1
+     },
+     {
+      "x": 16.64,
+      "y": 30.7
+     },
+     {
+      "x": 15.54,
+      "y": 30.7
+     },
+     {
+      "x": 13.84,
+      "y": 30.05
+     },
+     {
+      "x": 11.3,
+      "y": 30.6
+     }
+    ],
     "modes": [
      "pied"
     ],
@@ -102609,6 +104801,12 @@
      "id": "rottfurt"
     },
     "km": 46.5,
+    "points": [
+     {
+      "x": 66.23,
+      "y": 51
+     }
+    ],
     "modes": [
      "pied"
     ],
@@ -102633,6 +104831,28 @@
      "id": "stromdorf"
     },
     "km": 79.8,
+    "points": [
+     {
+      "x": 60.01,
+      "y": 57.6
+     },
+     {
+      "x": 60.73,
+      "y": 59.25
+     },
+     {
+      "x": 60.95,
+      "y": 58.6
+     },
+     {
+      "x": 61.83,
+      "y": 57.6
+     },
+     {
+      "x": 62.93,
+      "y": 57.35
+     }
+    ],
     "modes": [
      "pied"
     ],
@@ -102657,6 +104877,24 @@
      "id": "ubersreik"
     },
     "km": 86,
+    "points": [
+     {
+      "x": 60.01,
+      "y": 57.6
+     },
+     {
+      "x": 60.73,
+      "y": 59.25
+     },
+     {
+      "x": 59.23,
+      "y": 60.85
+     },
+     {
+      "x": 58.13,
+      "y": 62.5
+     }
+    ],
     "modes": [
      "pied"
     ],
@@ -102681,6 +104919,24 @@
      "id": "pfront"
     },
     "km": 88.9,
+    "points": [
+     {
+      "x": 21.5,
+      "y": 28.55
+     },
+     {
+      "x": 20.31,
+      "y": 28.7
+     },
+     {
+      "x": 19.96,
+      "y": 28.25
+     },
+     {
+      "x": 19.9,
+      "y": 27.3
+     }
+    ],
     "modes": [
      "pied"
     ],
@@ -102705,6 +104961,36 @@
      "id": "tour-noire"
     },
     "km": 123.9,
+    "points": [
+     {
+      "x": 19.62,
+      "y": 31.1
+     },
+     {
+      "x": 18.83,
+      "y": 30.95
+     },
+     {
+      "x": 17.73,
+      "y": 30.1
+     },
+     {
+      "x": 16.64,
+      "y": 30.7
+     },
+     {
+      "x": 15.54,
+      "y": 30.7
+     },
+     {
+      "x": 13.84,
+      "y": 30.05
+     },
+     {
+      "x": 11.3,
+      "y": 30.6
+     }
+    ],
     "modes": [
      "pied"
     ],
@@ -102729,6 +105015,20 @@
      "id": "zahnstadt"
     },
     "km": 36.2,
+    "points": [
+     {
+      "x": 20.56,
+      "y": 32
+     },
+     {
+      "x": 20.87,
+      "y": 32.6
+     },
+     {
+      "x": 21.88,
+      "y": 32.3
+     }
+    ],
     "modes": [
      "pied"
     ],
@@ -102753,6 +105053,12 @@
      "id": "schwachhof"
     },
     "km": 35,
+    "points": [
+     {
+      "x": 41.43,
+      "y": 50.75
+     }
+    ],
     "modes": [
      "pied"
     ],
@@ -102777,6 +105083,32 @@
      "id": "ubersreik"
     },
     "km": 101.4,
+    "points": [
+     {
+      "x": 62.93,
+      "y": 57.35
+     },
+     {
+      "x": 61.83,
+      "y": 57.6
+     },
+     {
+      "x": 61.36,
+      "y": 58
+     },
+     {
+      "x": 60.73,
+      "y": 59.25
+     },
+     {
+      "x": 59.23,
+      "y": 60.85
+     },
+     {
+      "x": 58.13,
+      "y": 62.5
+     }
+    ],
     "modes": [
      "pied"
     ],
@@ -102801,6 +105133,40 @@
      "id": "ubersreik"
     },
     "km": 110.3,
+    "points": [
+     {
+      "x": 48.59,
+      "y": 64.75
+     },
+     {
+      "x": 49.03,
+      "y": 64.2
+     },
+     {
+      "x": 51.95,
+      "y": 64.4
+     },
+     {
+      "x": 52.57,
+      "y": 64.2
+     },
+     {
+      "x": 53.58,
+      "y": 63.35
+     },
+     {
+      "x": 54.33,
+      "y": 63.25
+     },
+     {
+      "x": 55.3,
+      "y": 64.2
+     },
+     {
+      "x": 56.97,
+      "y": 64.95
+     }
+    ],
     "modes": [
      "pied"
     ],

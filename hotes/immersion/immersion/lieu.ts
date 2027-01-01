@@ -35,18 +35,11 @@ import { aretesPosees, chargerLaFlotte, decorsPoses, pauvreteDe } from './poses'
 import { suivreLEncaissement } from '../encaissement';
 import type { Abri } from '../lumiere';
 import type { EauDuReleve } from '../eau';
-import { deplier } from '../depliage';
+import { lireAuReleve } from '../releve';
 import { reliefDuSol } from '../relief';
 import { ouvrirLeSol } from '../monde';
+import { PORTEES_LEGERES_M, PORTEES_M } from '../portee';
 import type { VehiculePose } from '../vehicules';
-
-/** Le fichier `adresse` du relevé, déplié s'il est `compresse` ; aucun s'il n'est pas servi. */
-async function lireAuReleve<T>(adresse: string, signal?: AbortSignal, compresse = false): Promise<T | undefined> {
-  const r = await fetch(adresse, { signal, cache: 'no-cache' });
-  if (r.status === 404) return undefined;
-  if (!r.ok) throw new Error(`Relevé inaccessible (${r.status}) : ${adresse}`);
-  return (compresse ? deplier(r) : r).json();
-}
 
 /** Lit la scène de `etat` : son relevé ou son bâti calculé, ses matières, ses kits, ses décors et son relief. */
 export async function lireLeLieu(etat: Jeu & Pick<JeuDuNoyau, 'catalogue'>, servis: Servis, reglages: Reglages, ville: Ville | undefined, image: LireUneImage, respirer: Respirer, avancer: (part: number) => void) {
@@ -127,7 +120,7 @@ export async function lireLeLieu(etat: Jeu & Pick<JeuDuNoyau, 'catalogue'>, serv
   const { lots, cheminees, feux, escaliers, conduits } = batiment, maisonsDOffice = mobilierDOffice(scene3d, batiment, cat);
   return {
     lieu: {
-      scene3d, cat, saison, sceneDuVolume, mpc, plateau, lire, releve, morceaux, sousUnToit, abriDe, encaissement, milieu, matieres, matiere, sourcesPosees, dessins, portes, escaliers, conduits, plans, maisonsDOffice,
+      porteesM: reglages.leger ? PORTEES_LEGERES_M : PORTEES_M, scene3d, cat, saison, sceneDuVolume, mpc, plateau, lire, releve, morceaux, sousUnToit, abriDe, encaissement, milieu, matieres, matiere, sourcesPosees, dessins, portes, escaliers, conduits, plans, maisonsDOffice,
       flotte, panorama, altitude, eau, origine, altitudeA, poserLeSol, enScene, enReleve,
     },
     apports: { lots, cheminees, feux, aretes, decors, decorsServis },

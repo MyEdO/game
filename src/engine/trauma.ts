@@ -15,7 +15,8 @@ import { malusAuPlancher } from './characteristics';
 import { decompterUnCritiqueGueri, solderLesCritiques } from './suiviDesCritiques';
 import { perdreLaBase } from './perteDeBase';
 import { pertesDesPieds } from './jambes';
-import { partieDuBrasInutilisable, partiePerdue, prosthesisCancels } from './bras';
+import { mainsDesContenants } from './items/contenants';
+import { partieDuBrasInutilisable, partiePerdue, prosthesisCancels, prothesesPortees, rachatDeLaProthese } from './bras';
 import { regimeDesBlessures } from './regimeDesBlessures';
 import { poolDeNonCumul, retenirParPool } from './characteristics';
 import { joursParSemaine, MINUTES_PER_DAY } from './clock';
@@ -567,16 +568,13 @@ export function maxFingersLostForWeapon(c: Combatant, weapon: Weapon, cat: Catal
 export function amputationCombatPenalty(c: Combatant, weapon: Weapon, cat: Catalogue = catalogueDuProcessus()): number {
   const traumas = c.traumas ?? [];
   if (traumas.some((t) => t.crb && ['doigts', 'main'].includes(partiePerdue(t, cat) ?? ''))) return 0;
-  const handAmputated = (loc: HitLocation) => traumas.some((t) => t.location === loc && partiePerdue(t, cat) === 'main' && !prosthesisCancels(c, t, 'all')); // LDB 73 l.25
-  // Rachat GRADUÉ par prothèse entraînée (LDB 73 l.19) : chaque tranche acquise se SOUSTRAIT de la
-  // pénalité de main perdue, jusqu'à l'annuler entièrement (400 PX). Déclaré en donnée, jamais ici.
-  const rachat = prosthesisPenaltyBuyback(c);
-  const mainPerdue = Math.max(0, 20 - rachat);
+  const mainPerdue = (loc: HitLocation) => traumas.find((t) => t.location === loc && partiePerdue(t, cat) === 'main');
   let penalty = 0;
   for (const main of MAINS) {
     if (!weaponUsesHand(weapon, main)) continue;
     const bras = brasDeLaMain(main);
-    if (handAmputated(bras)) penalty -= mainPerdue;
+    const perdue = mainPerdue(bras);
+    if (perdue && !prosthesisCancels(c, perdue, 'all')) penalty -= Math.max(0, 20 - rachatDeLaProthese(c, perdue)); // LDB 73 l.19, l.25
     else penalty -= 5 * fingersLost(c, bras, cat);
   }
   return penalty;
@@ -605,6 +603,10 @@ function pertesPermanentes(c: Combatant, log: Applique, cat: Catalogue): void {
     for (const cle of cles) (t.pertesDeBase ??= {})[cle] = (t.pertesDeBase[cle] ?? 0) + perdreLaBase(c, cle, delta, log, cat);
   }
 }
+
+/** Ce qu'une prothèse portée rend, tant qu'elle l'est, des Caractéristiques que la perte `t` a prises à la base. CRB 098 l.28 */
+const pertesCompensees = (c: Combatant, t: Trauma): OpPassive[] => (t.pertesDeBase && prosthesisCancels(c, t, 'perte')
+  ? (Object.entries(t.pertesDeBase) as [CharKey, number][]).map(([characteristic, mod]) => ({ op: 'charMod', characteristic, mod })) : []);
 
 /** Les pertes que réunit la séquelle `t`, chacune à l'occurrence qui la rend. */
 export const partsDe = (t: SequelleNeuve): NonNullable<Trauma['parts']> => t.parts ?? [{ unites: t.count ?? 1, ...(t.regenerable ? { regenerable: t.regenerable } : {}) }];
@@ -935,14 +937,12 @@ export function recoverDisabledLimb(c: Combatant, uid: string): { critiqueId?: s
   return { ...(t.critiqueId && { critiqueId: t.critiqueId }), ...(t.regenerable && { regenerable: t.regenerable }), penalty, log: [entreeDeGuerison(c, t)] };
 }
 
-/** Le personnage ne peut PAS manier d'arme à deux mains (amputation de main/bras, LDB 18 l.261) — sauf
- *  prothèse qui annule tout (Merveille d'ingénierie, LDB 73). Lu par `recomputeLoadout` via `weaponHands`
+/** Le personnage ne peut PAS manier d'arme à deux mains (amputation de main/bras, LDB 18 l.261 ; un sac à la main,
+ *  `mainsDesContenants`) — sauf prothèse qui annule tout (Merveille d'ingénierie, LDB 73). Lu par `recomputeLoadout` via `weaponHands`
  *  — le marqueur « (2M) » de la donnée est UNIFORME mêlée ET distance (Arc/Arbalète/Arquebuse/Tromblon),
  *  donc les armes à distance bimanuelles SONT couvertes. */
 export function cannotWieldTwoHanded(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
-  // Crochet PORTÉ et ENTRAÎNÉ (400 PX, LDB 73) : rachète entièrement la pénalité « deux mains ».
-  if ((c.items ?? []).some((i) => i.trappingId === 'crochet' && i.equipped && i.prosthesisTrained)) return false;
-  if (effetsAgissants(c).some((e) => e.membreInutilisable)) return true;
+  if (effetsAgissants(c).some((e) => e.membreInutilisable) || mainsDesContenants(c, cat) > 0) return true;
   return pmods(c, 'maxWeaponHands', undefined, cat).some((o) => o.hands < 2);
 }
 
@@ -1091,7 +1091,10 @@ export function abregerLaConvalescence(c: Combatant, lesion: LesionEnConvalescen
 /** Palier d'entraînement d'une prothèse, tel que son entrée de catalogue le DÉCLARE (LDB 73). */
 export type ProsthesisTier = NonNullable<import('../data').TrappingData['prosthesisTraining']>[number];
 
-/** Un palier est-il DÉJÀ acquis sur cet objet ? `grants` → son drapeau ; `reduces` seul → la tranche
+/** Ce qu'un palier rachète, dans l'unité de sa prothèse. */
+const trancheDe = (tier: ProsthesisTier): number => tier.reduces ?? tier.reduitDR ?? 0;
+
+/** Un palier est-il DÉJÀ acquis sur cet objet ? `grants` → son drapeau ; une tranche seule → elle
  *  est comptée dans le total racheté (`prosthesisReduced`), `cumul` étant le total attendu jusqu'ici. */
 function tierAcquis(it: ItemInstance, tier: ProsthesisTier, cumul: number): boolean {
   if (tier.grants) return tier.grants === 'movement' ? !!it.prosthesisMoveTrained : !!it.prosthesisTrained;
@@ -1100,7 +1103,7 @@ function tierAcquis(it: ItemInstance, tier: ProsthesisTier, cumul: number): bool
 
 /** PROCHAIN palier d'entraînement ACHETABLE d'une prothèse portée (LDB 73) : le premier palier DÉCLARÉ
  *  (`TrappingData.prosthesisTraining`, dans l'ordre) qui reste à acquérir — un aspect à lever (`grants`)
- *  ou une tranche de pénalité à racheter (`reduces`, l.19). `undefined` si l'objet n'est pas une prothèse
+ *  ou une tranche de pénalité à racheter (`reduces`, l.19 ; `reduitDR`, CRB 098 l.26). `undefined` si l'objet n'est pas une prothèse
  *  entraînable, n'est pas porté, ou est déjà entièrement maîtrisé.
  *  SOURCE UNIQUE partagée par l'écran d'Avancement et `entrainerLaProthese` (noyau/partyFlow.ts). */
 export function nextProsthesisTier(it: ItemInstance): ProsthesisTier | undefined {
@@ -1108,7 +1111,7 @@ export function nextProsthesisTier(it: ItemInstance): ProsthesisTier | undefined
   const tiers = it.prosthesisTraining ?? [];
   let cumul = 0;
   for (const tier of tiers) {
-    cumul += tier.reduces ?? 0;
+    cumul += trancheDe(tier);
     if (!tierAcquis(it, tier, cumul)) return tier;
   }
   return undefined;
@@ -1116,18 +1119,10 @@ export function nextProsthesisTier(it: ItemInstance): ProsthesisTier | undefined
 
 /** Acquiert un palier sur l'objet (mute) — SOURCE UNIQUE de la projection palier → état de l'objet. */
 export function grantProsthesisTier(it: ItemInstance, tier: ProsthesisTier): void {
-  if (tier.reduces) it.prosthesisReduced = (it.prosthesisReduced ?? 0) + tier.reduces;
+  const tranche = trancheDe(tier);
+  if (tranche) it.prosthesisReduced = (it.prosthesisReduced ?? 0) + tranche;
   if (tier.grants === 'movement') it.prosthesisMoveTrained = true;
   else if (tier.grants === 'all') it.prosthesisTrained = true;
-}
-
-/** Points de pénalité de combat RACHETÉS par les prothèses PORTÉES (LDB 73 l.19 — Crochet : « racheter
- *  la pénalité de -20 à tous les Tests impliquant deux mains pour 100 PX pour chaque tranche de 5 »).
- *  Somme les tranches acquises ; lu par `amputationCombatPenalty`, qui la soustrait de la pénalité de
- *  main perdue. ANGLE MORT ASSUMÉ : la prothèse n'a pas de Localisation propre — deux mains perdues et
- *  un seul crochet réduiraient les DEUX pénalités. */
-export function prosthesisPenaltyBuyback(c: Combatant): number {
-  return (c.items ?? []).reduce((s, i) => s + (i.equipped ? (i.prosthesisReduced ?? 0) : 0), 0);
 }
 
 /** Fausse jambe (ou faux pied) PORTÉE mais PAS entraînée au Mouvement (100 PX) : le port de BASE (gratuit)
@@ -1139,7 +1134,7 @@ export function prosthesisMoveRestore(c: Combatant): number {
   for (const t of c.traumas ?? []) {
     if (!t.prosthesis?.length || !traumaOps(t).some((o) => o.op === 'moveScale')) continue;
     if (prosthesisCancels(c, t, 'movement')) continue; // ÷2 déjà levé (100/200 PX) : rien à restaurer en plus
-    const worn = t.prosthesis.some((p) => (c.items ?? []).find((i) => i.trappingId === p.id && i.equipped));
+    const worn = prothesesPortees(c, t).length > 0;
     if (worn) n += 1;
   }
   return n;
@@ -1154,10 +1149,10 @@ function isAmputationTrauma(t: SequelleNeuve, cat: Catalogue): boolean {
 
 /** Quels « annulateurs » neutralisent chaque `kind` d'effet passif — TABLE de la fondation unifiée
  *  (LDB 17 Détermination / 85 Insensible / 73 prothèse). Le `kind` (flag de typage) → ses annulateurs. */
-const PASSIVE_CANCELLERS: Record<PassiveKind, ('determination' | 'painless' | 'prosthesis-all' | 'prosthesis-move')[]> = {
+const PASSIVE_CANCELLERS: Record<PassiveKind, ('determination' | 'painless' | 'prosthesis-all' | 'prosthesis-move' | 'prosthesis-deuxMains')[]> = {
   douleur: ['determination', 'painless', 'prosthesis-all'],
   mobilite: ['determination', 'painless', 'prosthesis-move'],
-  structurel: ['prosthesis-all'],
+  structurel: ['prosthesis-deuxMains'],
   sensoriel: [],
   maladie: [], // LDB 17 l.59-61 n'ouvre la Détermination QUE sur Psychologie / modificateurs de Critique / retrait d'UN État — la fenêtre de conscience de LDB 20 l.164 suspend la SOURCE qui porte l'État (`suspendSource`), pas le canal
   faim: [], // annulé par `noHunger` (flag de sort) — géré à la source Faim (P2), pas par une prothèse de séquelle
@@ -1198,6 +1193,7 @@ function modSurvives(c: Combatant, kind: PassiveKind, cat: Catalogue, sequelle?:
     if (canc === 'determination' && effetsAgissants(c).some((e) => e.ignoreCritMods)) return false;
     if (canc === 'painless' && sequelle && !isAmputationTrauma(sequelle.t, cat) && sequelle.insensible()) return false;
     if (canc === 'prosthesis-all' && sequelle && prosthesisCancels(c, sequelle.t, 'all')) return false;
+    if (canc === 'prosthesis-deuxMains' && sequelle && prosthesisCancels(c, sequelle.t, 'deuxMains')) return false;
     if (canc === 'prosthesis-move' && sequelle && prosthesisCancels(c, sequelle.t, 'movement')) return false;
   }
   return true;
@@ -1223,6 +1219,7 @@ export function traumaPassiveMods(c: Combatant, cat: Catalogue = catalogueDuProc
     // `label` = LA séquelle porteuse (« Fracture à la jambe ») : elle porte son nom sur le Combattant,
     // donc une composante de jet issue d'elle n'a jamais à se replier sur sa famille. Aucun `src` : les
     // séquelles ne sont pas une catégorie du Codex — le NOM tient, le LIEN n'existe pas.
+    for (const o of pertesCompensees(c, t)) out.push({ op: o, kind: 'intrinseque', label: t.label });
     for (const o of traumaOps(t)) { const kind = t.passiveKind ?? traumaOpKind(o); if (modSurvives(c, kind, cat, { t, insensible })) out.push({ op: o, kind, label: t.label }); }
   }
   return out;

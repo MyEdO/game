@@ -70,7 +70,7 @@ import type { OpposedFreeze } from './pendings/gels';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { inanimateCombatant } from '../engine/inanimate';
 import { applyOps } from '../engine/ops';
-import { bonus, effectiveChar, blessuresPosees } from '../engine/characteristics';
+import { bonusDe, blessuresPosees } from '../engine/characteristics';
 import { catalogueDu } from '../engine/catalogueDu';
 import { adverseAuGroupe, campOf, type Equipe } from '../engine/relations';
 import { jouerLeFlowDeLaCompagnie } from './effets/effets';
@@ -917,7 +917,7 @@ function appliquerLeRassemblement(get: Get, set: Set, step: CascadeStep & { resu
   const mb = garanti(get().massBattle, step.id, 'bataille du Rassemblement');
   const hero = garanti(get().party.find((h) => h.id === step.actorId), step.actorId, 'héros du Rassemblement');
   const { success, sl } = step.result;
-  const heal = success ? rallyHealAmount(sl, bonus(effectiveChar(hero, 'endurance', cat))) : 0;
+  const heal = success ? rallyHealAmount(sl, bonusDe(hero, 'endurance', undefined, cat)) : 0;
   const lines: EntreeDuJournal[] = [];
   if (heal > 0) {
     // HÉROS (pas la coque) : `applyOps` sur une copie entière, réveil et États compris.

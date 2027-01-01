@@ -301,7 +301,7 @@ Chaque Item Quality double le prix listé et baisse la Disponibilité d'un cran 
 | Pièce | Où | PA | Enc | Prix |
 |---|---|---|---|---|
 | **Cuir** | | | | |
-| Calotte de cuir | = | = | = | = |
+| Coiffe de cuir | = | = | = | = |
 | Veste de cuir | = | = | = | = |
 | Justaucorps de cuir | = | = | = | = |
 | Jambières de cuir | = | = | = | = |
@@ -717,7 +717,7 @@ Table MAGICAL ITEMS : `CRB 099 l.13-18`.
 | Crochet | = | = | = |
 | Dents en bois | = | = | = |
 | Fausse jambe | = | = | = |
-| Faux pied | 8/– | 2 | Limitée |
+| Faux pied | = | = | = |
 | Nez doré | = | = | = |
 | Œil de verre | = | = | = |
 
@@ -736,6 +736,6 @@ Les bésicles (« Reading Lens ») donnent +2 SL aux Tests de déchiffrage et au
 
 > « Glass lenses with handles provide a +2 SL bonus to any tests made to decipher tiny or unintelligible writing. Perception Tests to search for fine details such as secret doors or compartments also receive a +2 SL bonus. » — `CRB 091 l.21`
 
-La fausse jambe s'entraîne pour 50 PX (dernier point de *Movement*) puis 100 PX (*Dodge*) (`CRB 098 l.22`) ; le crochet rachète la pénalité à deux mains en SL (`CRB 098 l.26`), dont le rachat attend la perte de main du régime CRB (#7293).
+La fausse jambe s'entraîne pour 50 PX (dernier point de *Movement*) puis 100 PX (*Dodge*) (`CRB 098 l.22`) ; le crochet rachète la pénalité à deux mains en SL (`CRB 098 l.26`). Le chapitre des blessures donne là un *Disadvantage*, pas −2 SL (`CRB 038 l.280`) : tant que le crochet est porté, la pénalité de −2 SL tient lieu de *Disadvantage* (lecture maison, #7293).
 
 **Implémente :** [État calculé](../implemente.generated.md#5eequipementreading-lens-et-protheses-regles-d-objet)

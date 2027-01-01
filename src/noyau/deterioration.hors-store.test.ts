@@ -400,7 +400,7 @@ describe('chaque potion du catalogue n’agit qu’après son temps de réaction
     ['nectar-de-vitalite', 1, 5, 'regeneration'],
     ['potion-d-invisibilite', 5, 5, 'invisible'],
     ['potion-de-focalisation', 0, 5, 'focalisation'],
-    ['potion-de-puissance', 5, 5 * H, 'sbBonus'],
+    ['potion-de-puissance', 5, 5 * H, 'bonusMod'],
     ['potion-de-vol', 5, 5, 'vol'],
     ['tonifiant-de-lucidite', H, 5 * H, 'intelligence'],
   ] as const)('%s', (id, delai, duree, mot) => {
@@ -461,10 +461,10 @@ describe('chaque potion du catalogue n’agit qu’après son temps de réaction
   it('la Potion de puissance ajoute 2 aux Bonus de Force et d’Endurance', () => {
     const banc = boire('potion-de-puissance', [100]);
     draineCascade(banc.getState, 50, () => 5);
-    const bf = bonusDe(lui(banc), 'force');
+    const lus = () => (['force', 'endurance'] as const).map((k) => bonusDe(lui(banc), k));
+    const avant = lus();
     passer(banc, 5);
-    const absorbe = attenuationsSubies(lui(banc), 'degats').reduce((n, { op }) => n + resolveFormula(op.amount, lui(banc)), 0);
-    expect([bonusDe(lui(banc), 'force') - bf, absorbe]).toEqual([2, 2]);
+    expect(lus().map((b, i) => b - avant[i])).toEqual([2, 2]);
   });
 
   it('la Panacea soigne au bout de son délai : Blessures, États, fracture et maladie, chacune à son Test', () => {

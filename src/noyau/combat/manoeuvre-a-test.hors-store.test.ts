@@ -70,7 +70,7 @@ poserLeDataset('traits', (livre) => [...livre, ...[
   trait('depit-de-test', [], { effects: [{ trigger: 'onOwnTestFailed', on: 'soi', flow: ops([etat('aveugle')]) }] }),
 ]] as never);
 poserLeDataset('talents', (livre) => [...livre, {
-  id: 'sang-de-test', type: 'talents', label: 'Sang', max: 1, test: null, source: SOURCE,
+  id: 'sang-de-test', type: 'talents', label: 'Sang', max: 1, source: SOURCE,
   effects: [{ trigger: 'onHit', on: 'soi', flow: { kind: 'si', condition: { kind: 'woundsDealt', op: '>', value: 0 }, alors: ops([{ op: 'grantTrait', trait: { id: MARQUE }, durationRounds: 1 }]) } }],
 }] as never);
 

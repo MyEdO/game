@@ -145,7 +145,9 @@ import { fermetureDuReglage } from './rollFlowSpecs';
 import { SEQUENCE_HARD_MAX_ROUNDS } from './sequenceContract';
 import { noterAuProcesVerbal, traverseeCommandee } from './voyageCadence';
 import { faitsDe } from '../engine/faits';
+import { elanDeLEtape } from './combat/elanDeLOppose';
 import { infirmerieDuRound, testDeSortie } from './sortieDeLEtat';
+import { refermer } from './stateFields';
 import { aggregateBatchStep } from './agregatDeBande';
 
 /**
@@ -1663,14 +1665,16 @@ function commitStep(get: Get, set: Set, steps: CascadeStep[], i: number, pilote:
     for (const { entree, porteur } of traces) journaliser(get, set, [entree], 'information', porteur === undefined ? auteur : { actorId: porteur });
     const differesAvant = comptePorteursDeSuite(get());
     const issues = step.committed ? [] : issuesDeLEtape(get, step);
+    const elan = step.committed ? [] : elanDeLEtape(get, step);
     out = applierDe(step.kind)?.(get, set, step, hero, { steps, index: i });
     const signal = pilote.suiteDeLaCloture?.();
     // `applique` (#295 Lot 0, #4574) : rendu en LIGNES STRUCTURÉES (#349, `recapDe`) — seule voie de
     // dénouement. Le journal reçoit les mêmes entrées (`l.entree`), par le routage UNIQUE `journaliser` : combat
     // ouvert → `battle.log`, sinon `journal`.
-    lines = out?.applique ? recapDe(out.applique) : [];
-    if (out?.dejaDites) assertDejaDitesPorteSesLignes(step, lines);
-    else journaliser(get, set, lines.map((l) => l.entree), tablesPosees().tempsForts[step.kind] ?? 'information', auteur);
+    const conclusion = out?.applique ? recapDe(out.applique) : [];
+    if (out?.dejaDites) assertDejaDitesPorteSesLignes(step, conclusion);
+    lines = out?.dejaDites ? [...conclusion, ...recapDe(elan)] : [...recapDe(elan), ...conclusion];
+    journaliser(get, set, out?.dejaDites ? elan : lines.map((l) => l.entree), out?.dejaDites ? 'information' : tablesPosees().tempsForts[step.kind] ?? 'information', auteur);
     const differe = signal === MAIN_RENDUE || comptePorteursDeSuite(get()) > differesAvant ? MAIN_RENDUE : undefined;
     // La CONSÉQUENCE est dite ; la CONTINUATION que l'étape porte (#1508 — le reste du lot/de la pile que
     // son dé a fait attendre) se joue MAINTENANT, jamais avant : c'est ce qui garde l'ordre de l'auteur
@@ -1693,7 +1697,7 @@ function commitStep(get: Get, set: Set, steps: CascadeStep[], i: number, pilote:
   // étape d'AFFICHAGE porte son contenu d'avance (`outcome` pré-rempli) avec un applier muet → on le
   // PRÉSERVE (sinon le journal vide l'effacerait à la validation).
   const shown = lines.length ? lines : (step.outcome ?? []);
-  const faits = faitsDe(out?.applique ?? []);
+  const faits = faitsDe(lines.map((l) => l.entree));
   // Tableau AU SLOT (`liveMerge`) : l'applier d'une conséquence de combat FOLDÉE (déviation) re-déclenche
   // le reste de l'attaque, qui APPEND des étapes au pending (via pushReveal). On repart alors des
   // participants COURANTS (post-applier) pour préserver ces appends — le pending est EN PHASE ici. Le pilote
@@ -1798,7 +1802,7 @@ function reconcileSuspended(get: Get, set: Set, stale: PendingCascade, patch: Pa
 export function suspendActiveCascade(get: Get, set: Set): void {
   const p = get().pendingCascade;
   if (!p) return;
-  set({ pendingCascade: null, suspendedCascades: [...get().suspendedCascades, p] });
+  set({ ...refermer('pendingCascade'), suspendedCascades: [...get().suspendedCascades, p] });
 }
 
 /** RÉSUME la tête de pile (`suspendedCascades`, LIFO) dans le slot `pendingCascade` — SEULEMENT si le
@@ -1866,7 +1870,7 @@ export function conduireLaSequenceSansSiege(get: Get, set: Set): void {
   const p = get().pendingCascade;
   const restantes = p?.participants.slice(p.cursor) ?? [];
   if (!p || !restantes.length || enValidation(p) || surfaceDesEtapes(get, restantes) !== 'I') return;
-  set({ pendingCascade: null });
+  set(refermer('pendingCascade'));
   reprendreLePilote(get, set, { ...p, piloteImmediat: { arret: 'tenues' } });
 }
 
@@ -2020,7 +2024,7 @@ export function dropBattleSequences(get: Get, set: Set): void {
   };
   const pile = s.suspendedCascades.flatMap((c) => (c.purpose === 'combat' ? dues(c.participants) : [c]));
   const auSlot = s.pendingCascade?.purpose === 'combat' ? s.pendingCascade.participants : [];
-  set({ ...(auSlot.length ? { pendingCascade: null } : {}), suspendedCascades: [...pile, ...dues([...auSlot, ...(fenetre?.inseres ?? [])])] });
+  set({ ...(auSlot.length ? refermer('pendingCascade') : {}), suspendedCascades: [...pile, ...dues([...auSlot, ...(fenetre?.inseres ?? [])])] });
   if (fenetre) fenetreInsertion = null;
 }
 
@@ -2423,7 +2427,7 @@ function avanceUnPas(get: Get, set: Set, suiteDeLaCloture: SuiteDeLaCloture | un
   // derrière ce qu'un applier a ouvert (séquence ou combat), elle revient par `resumeSuspendedCascade`.
   const reprise = next < steps.length ? p.piloteImmediat : undefined;
   if (next >= steps.length || reprise) {
-    set({ pendingCascade: null });
+    set(refermer('pendingCascade'));
     if (!reprise) return { ...fondu, participants: steps, seq };
     return piloterDepuisLeCurseur(get, set, { ...fondu, participants: steps, seq, cursor: next }, reprise);
   }
@@ -2561,7 +2565,7 @@ export function toutResoudre(get: Get, set: Set): void {
 export function finalizeCascade(get: Get, set: Set): PendingCascade | null {
   const p = get().pendingCascade;
   if (!p) return null;
-  set({ pendingCascade: null });
+  set(refermer('pendingCascade'));
   return p;
 }
 
@@ -2785,18 +2789,16 @@ function piloteImmediat(
  * L'ÉTAPE D'ATTAQUE OU D'INCANTATION QU'AUCUN HUMAIN NE TIENT, parquée dans le slot (#3892) : elle se joue par les MÊMES verbes qu'un
  * humain sur sa fenêtre (`combatAuto.jouerLeJetDeLEtape`), sur ce slot — `sieges.tenuParUnHumain` : « leur étape se
  * résout d'office et se montre au bilan », les réglages que la décision de l'IA a posés d'abord (#5042). Une paire par manche, tant
- * qu'elle fait bouger la séquence et que le curseur reste sur cette étape non validée ; rien ne bouge : l'étape
+ * qu'elle fait bouger la séquence et que le curseur reste sur une telle étape de cet id, non validée ; rien ne bouge : l'étape
  * reste parquée. Borne : `SEQUENCE_HARD_MAX_ROUNDS` manches.
  */
 function jouerLeJetDOffice(get: Get, st: CascadeStep): void {
-  if (!(st.meta?.coup || st.meta?.incantation) || st.committed || porteursDeLEtape(st).some((id) => tenuParUnHumain(get(), id))) return;
   jouerTantQueCaBouge(() => {
     const avant = get().pendingCascade;
+    const courante = avant?.participants[avant.cursor];
+    if (courante?.id !== st.id || courante.committed || !(courante.meta?.coup || courante.meta?.incantation) || porteursDeLEtape(courante).some((id) => tenuParUnHumain(get(), id))) return false;
     jouerLeJetDeLEtape(get, st.id);
-    const p = get().pendingCascade;
-    if (p === avant) return false;
-    const courante = p?.participants[p.cursor];
-    return courante?.id === st.id && !courante.committed;
+    return get().pendingCascade !== avant;
   });
 }
 

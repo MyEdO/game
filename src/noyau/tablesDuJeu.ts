@@ -37,6 +37,7 @@ import { TABLES as rituelFlow } from './rituelFlow';
 import { TABLES as voyageEnMer } from './voyageEnMer/tables';
 import { TABLES as combatArea } from './combatArea';
 import { TABLES as combatManeuvers } from './combatManeuvers';
+import { TABLES as influenceAuCombat } from './influenceAuCombat';
 import { TABLES as coupsDAvantage } from './combat/coupsDAvantage';
 import { TABLES as testOppose } from './combat/testOppose';
 import { TABLES as encounterPsychFlow } from './encounterPsychFlow';
@@ -128,6 +129,7 @@ import { TABLES as medicFlow } from './medicFlow';
 import { TABLES as etalLotFlow } from './etalLotFlow';
 import { TABLES as consumableFlow } from './consumableFlow';
 import { TABLES as enfants } from './enfants';
+import { TABLES as nage } from './nage';
 import { TABLES as sites } from './sites';
 import { TABLES as summonFlow } from './summonFlow';
 import { TABLES as naissances } from './naissances';
@@ -182,6 +184,7 @@ function assembler() {
     effets.appliers,
     combatFlow.appliers,
     combatManeuvers.appliers,
+    influenceAuCombat.appliers,
     coupsDAvantage.appliers,
     testOppose.appliers,
     bordee.appliers,
@@ -253,6 +256,7 @@ function assembler() {
     voyageEnMer.appliers,
     shipManeuver.appliers,
     shipwreck.appliers,
+    nage.appliers,
     sites.appliers,
     tavernFlow.appliers,
     siegerEnVille.appliers,

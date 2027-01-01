@@ -87,6 +87,8 @@ export const REGLES_DES_FLUX: NonNullable<LivreDeTest['reglesOptionnelles.json']
     group: 'Tests', kind: 'flag', default: false },
   { type: 'reglesOptionnelles', id: 'test-etendu-dr-minimum', label: 'Tests étendus : DR 0 = ±1 minimum', citation: 'LDB 12 l.185',
     group: 'Tests', kind: 'flag', default: false },
+  { type: 'reglesOptionnelles', id: 'test-etendu-rupture', coeur: '5e', label: 'Test étendu rompu', citation: 'CRB 076 l.113',
+    group: 'Tests', kind: 'mode', default: 'perdu', options: ['perdu', 'acquis'] },
   { type: 'reglesOptionnelles', id: 'test-largeur-bandes-auto', label: 'Largeur des bandes automatiques', citation: 'LDB 12 l.32',
     group: 'Tests', kind: 'param', default: 5, min: 0, max: 10 },
   { type: 'reglesOptionnelles', id: 'maladie-mode', label: 'Utilisation des maladies', citation: 'LDB 20 l.35',

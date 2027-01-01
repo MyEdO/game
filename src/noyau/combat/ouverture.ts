@@ -91,7 +91,7 @@ import { chargeDuNavireDeCampagne } from '../carriers';
 import { postesDeLaCoque } from '../../engine/vehicle';
 import { synchroniserLesEtatsNavals, tireLaCoque } from '../../engine/shipCritical';
 import { accepteUnCavalier } from '../../engine/traits/dispatch';
-import { capDuGroupe } from '../monde/combatants';
+import { capDuGroupe, meneurDuMonde } from '../monde/combatants';
 import { harnacher, mountUp } from '../mount';
 import { maxBy } from '../../engine/pick';
 import { distanceEntre } from '../../engine/grid';
@@ -245,7 +245,7 @@ export function ouvrirUnCombat(get: Get, set: Set, encounterId: string, onVictor
   prendreLesPostures(scene, combatants, get().catalogue);
   const battle: BattleState = {
     ...batailleOuverte(ouverture, combatants, surprise?.embusque),
-    onVictory: victoire ?? enc.onVictory, auRound: enc.auRound, ...sortieDePoursuite, amarrages, gensDuBord,
+    onVictory: victoire ?? enc.onVictory, onDefeat: enc.onDefeat, auRound: enc.auRound, ...sortieDePoursuite, amarrages, gensDuBord,
     // Pièges et hasards authorés de la scène : des zones de bataille PERMANENTES.
     zones,
   };
@@ -267,14 +267,14 @@ export function ouvrirUnCombat(get: Get, set: Set, encounterId: string, onVictor
 }
 
 /** Fait entrer en renfort, dans la bataille en cours, les membres de la rencontre `encounterId` qu'elle attend encore (`membresAttendus`) :
- *  enrôlés et posés comme à l'ouverture, inscrits (`prendrePart`), puis accueillis (`accueillirLesRenforts`). Ses `onVictory` et
- *  `auRound` s'ajoutent à ceux de la bataille. MSR 21 l.39 ; MyEdO/game#5211 */
+ *  enrôlés et posés comme à l'ouverture, inscrits (`prendrePart`), puis accueillis (`accueillirLesRenforts`). Ses `onVictory`,
+ *  `onDefeat` et `auRound` s'ajoutent à ceux de la bataille. MSR 21 l.39 ; MyEdO/game#5211 */
 export function faireEntrerLaRencontre(get: Get, set: Set, encounterId: string): void {
   const { scene, catalogue: cat } = get();
   const battle = batailleEnCours(get());
   if (!scene || !battle || refusDEngagerLaRencontre(get(), encounterId)) return;
   if (confierAuxNaissances(get, set, [{ verbe: 'reprendreFlow', flow: { kind: 'effet', effet: { type: 'startCombat', encounter: { id: encounterId } } } }])) return;
-  const { onVictory, auRound = [], camps: declares } = structuredClone(garanti(rencontreDeLaScene(get(), encounterId), encounterId, 'rencontre de la scène')); // #2097
+  const { onVictory, onDefeat, auRound = [], camps: declares } = structuredClone(garanti(rencontreDeLaScene(get(), encounterId), encounterId, 'rencontre de la scène')); // #2097
   if (declares) battle.camps = campsALEntree(declares, battle);
   const o: Enrolement = { get, scene, cat, resolveTrapping: objetDuNarratif(get().campaignNarratif, cat), sortie: [] };
   const { corps } = enrolerLesMembres(o, { id: encounterId, members: membresAttendus(scene, battle, encounterId) });
@@ -291,7 +291,7 @@ export function faireEntrerLaRencontre(get: Get, set: Set, encounterId: string):
     flags: ouverteUneFois(get().flags, garanti(rencontreDeLaScene(get(), encounterId), encounterId, 'rencontre de la scène')),
     battle: {
       ...battle, auRound: [...battle.auRound ?? [], ...auRound],
-      ...(onVictory ? { onVictory: flowALaSuite(battle.onVictory, onVictory) } : {}),
+      ...(onVictory ? { onVictory: flowALaSuite(battle.onVictory, onVictory) } : {}), ...(onDefeat ? { onDefeat: flowALaSuite(battle.onDefeat, onDefeat) } : {}),
       log: prolonger(get(), battle.log, evLines([...corps.map((c) => entreeEnPresence(c, 'renfort')), ...o.sortie, ...loges], 'etat')),
     },
     scene: releaseSeatsOfCombatants(get().scene, corps, get().party),
@@ -378,9 +378,10 @@ function formerLesCamps({ get, scene, cat, party, enc, opts, camps: allies, depa
     return ent?.pos ? footprintTiles(ent.pos, ent.vehicule ? 1 : coteDeLEmpreinte(ent, cat)).map((p) => tileKey(p.x, p.y, ent.z ?? 0)) : [];
   }));
   const entrants = (heros: readonly Combatant[]) => heros.filter((h) => !attend.has(h.id));
+  const engages = enc.seulMeneur ? [garanti(meneurDuMonde(get()), enc.id, 'meneur du groupe')] : party;
   const effectifs = (liste: readonly AdversaireDuCombat[]): Combatant[] => liste.flatMap(({ compagnie }) => effectifDeLaCompagnie(get(), compagnie));
   const machinesDuCamp = (camp: CampDeLaRencontre, effectif: readonly Combatant[]) => (enc.siege && assautDuCamp({ camps: allies }, enc.siege, camp) ? machinesDe(get().possessions, effectif) : []);
-  const { heros, batteries } = formerLesHeros(get(), entrants(camps?.groupe ? membresEngages(get(), camps.groupe) : party), 'groupe', departs?.[0] ?? { depart, cibles: adversaires, embarque: enMer({ get, scene }) && aUnNavireDuGroupe({ scene, enc, cat }) }, prises, sortie,
+  const { heros, batteries } = formerLesHeros(get(), entrants(camps?.groupe ? membresEngages(get(), camps.groupe) : engages), 'groupe', departs?.[0] ?? { depart, cibles: adversaires, embarque: enMer({ get, scene }) && aUnNavireDuGroupe({ scene, enc, cat }) }, prises, sortie,
     machinesDuCamp('groupe', camps?.groupe ? effectifs(camps.groupe) : party));
   if (!camps || !departs) return { heros, adverses: [], batteries };
   const enFace = camps.adverses.map((liste, i) => {
@@ -515,7 +516,7 @@ function installerLesCorps({ get, scene, cat, resolveTrapping, sortie }: Enrolem
   }
   for (const c of entrants) {
     const bord = vehiculeDeBord(combatants, c, cat);
-    if (bord?.pos) c.pos = { ...bord.pos };
+    if (bord?.pos) placeCombatant(c, scene, bord.pos, cat, { combatants });
   }
   // L'altitude de chaque véhicule, à lui et à son équipage : celle du vol pour l'appareil du groupe, sinon celle de son entité.
   for (const v of entrants.filter(isVehicle)) {
@@ -523,7 +524,7 @@ function installerLesCorps({ get, scene, cat, resolveTrapping, sortie }: Enrolem
     poserLAltitude(combatants, v, duVol ?? v.altitude ?? 0);
   }
   // `placeCombatant` stampe `pos.h`, le relief que lisent la distance verticale et le tir en contrebas.
-  for (const c of entrants) if (c.pos) placeCombatant(c, scene, c.pos, cat);
+  for (const c of entrants) if (c.pos) placeCombatant(c, scene, c.pos, cat, { combatants });
   const station = { idNeuf: get().forgerUnId, catalogue: cat };
   for (const c of entrants) sortie.push(...accorderLaStation(combatants, c, station));
 }
@@ -543,7 +544,7 @@ function batailleOuverte({ get, cat, enc, camps, sortie }: OuvertureDuCombat, co
     movementUsed: 0, movedPreAction: false, acted: false, over: null, objetsUtilises: [],
     log: prolonger(get(), [], [ev('round', entreeDeJalon({ flux: 'combat', moment: 'ouverture' })), ...evLines(sortie, 'etat')]),
     victoryCondition: enc.victoryCondition,
-    ...(rixeEnCours(get()) ? { banRanged: true, coupsRetenus: true } : { banRanged: enc.banRanged }),
+    ...(enc.rixe || rixeEnCours(get()) ? { banRanged: true, coupsRetenus: true } : { banRanged: enc.banRanged }),
     camps, siege: enc.siege, dangereuse: enc.dangereuse, butinDesVaincus: enc.butinDesVaincus, deroute: enc.deroute,
     advantagePools: groupAdvantage(cat) ? startAdvantagePools(combatants, embusque, { ...enc, camps }) : undefined,
   };

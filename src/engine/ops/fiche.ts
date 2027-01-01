@@ -30,7 +30,7 @@ export const OPS_DE_LA_FICHE = {
   charMod: (o, { target, ctx, cat, sujets, source, appliquer, absorber, blessuresAuTotal }) => {
     const dur: Duration = o.pourLaProchaineAventure ? { scale: 'adventure' } : durationFromOp(o, ctx, sujets);
     const pertes: Applique = [];
-    const { min, max, ...charge } = sansDuree(o);
+    const { min, max, plus = 0, ...charge } = sansDuree(o);
     const effet: ActiveEffect = {
       label: nomDeSource(ctx), characteristic: o.characteristic, bonus: 0, duration: dur,
       ...(blessuresAuTotal ? { blessuresAuTotal } : {}),
@@ -39,7 +39,7 @@ export const OPS_DE_LA_FICHE = {
       ...(ctx.lancement ? { lancement: ctx.lancement } : {}),
       ...(source ? { source } : {}),
     };
-    const mod = modEntreBornes(formuleDuCtx(o.mod, sujets, ctx), { min, max }, caracHorsDuPool(target, o.characteristic, effectPool(effet, cat), cat));
+    const mod = modEntreBornes(formuleDuCtx(o.mod, sujets, ctx) + formuleDuCtx(plus, sujets, ctx), { min, max }, caracHorsDuPool(target, o.characteristic, effectPool(effet, cat), cat));
     applyActiveEffect(target, { ...effet, bonus: mod }, pertes, cat, o.sansCumul);
     appliquer({ ...charge, mod }, dur);
     absorber(pertes);

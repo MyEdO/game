@@ -65,10 +65,10 @@ function catalogueDesGestes() {
       } }],
     }, { id: MONTURE, type: 'traits', label: 'Monture de la fixture', desc: 'Texte.', source: SOURCE, capabilities: { monture: true } }] as never,
     'talents.json': [...(base['talents.json'] ?? []), {
-      id: TALENT, type: 'talents', label: 'Talent de la fixture', desc: 'Texte.', source: SOURCE, max: null, test: null, specs: [], rendu: null,
+      id: TALENT, type: 'talents', label: 'Talent de la fixture', desc: 'Texte.', source: SOURCE, max: null, specs: [], rendu: null,
       effects: [{ trigger: 'onHit', on: 'soi', flow: { kind: 'effet', effet: { type: 'ops', on: 'caster', ops: [{ op: 'grantFreeAttack', weapon: 'held', when: 'immediate' }] } } }],
     }, {
-      id: DISTRAIRE, type: 'talents', label: 'Distraire de la fixture', desc: 'Texte.', source: SOURCE, max: 1, test: null, specs: [], rendu: null,
+      id: DISTRAIRE, type: 'talents', label: 'Distraire de la fixture', desc: 'Texte.', source: SOURCE, max: 1, specs: [], rendu: null,
       combat: { distraire: { tests: [{ id: 'athletisme' }], contre: { id: 'calme' } } },
       effects: [{ trigger: 'onDistraction', on: 'victime', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'effetDurable', effet: 'distrait', durationRounds: 2 }] } } }],
     }] as never,
@@ -134,7 +134,7 @@ describe('#5876 — la ligne d’un geste nomme son entité et porte son auteur'
     g().jetLancer('cascade', adverse.id);
     g().jetValider('cascade');
     banc.abandonner();
-    expect(gestes(), 'le jet et la libération').toEqual([['e', action(LIBERATION)], ['e', action(LIBERATION)]]);
+    expect(gestes(), 'le jet, l’élan du Test opposé et la libération').toEqual([['e', action(LIBERATION)], ['e', action(LIBERATION)], ['e', action(LIBERATION)]]);
   });
 
   it('au tour de l’IA, la mise en selle nomme son action', () => {

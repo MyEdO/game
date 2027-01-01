@@ -50,7 +50,14 @@ export interface SequenceRoundOps {
   winner?: readonly GameOp[];
   attrition?: readonly GameOp[];
   attritionEvery?: number | { charBonus: CharKey };
+  /** Va à qui rate le Test de la manche de `dr` ou pire. EDO 43 l.156 */
+  echec?: { dr: number; ops: readonly GameOp[] };
+  /** Qui porte plus de `etat` que son Bonus s'effondre, et perd. EDO 43 l.156 */
+  effondrement?: { etat: string; charBonus: CharKey };
 }
+
+/** Ce qui s'ajoute au DR de chaque manche : un Bonus de Caractéristique, ou le Mouvement. EDO 43 l.155 */
+export type BonusDeManche = CharKey | 'mouvement';
 
 /** PHASES d'une séquence (mi-temps, sets) : `count` phases de `rounds` manches chacune. Middenball
  *  NADJ 65 l.9 : « Une partie dure deux mi-temps de trois tours chacune ». */

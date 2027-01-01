@@ -73,7 +73,8 @@ import { tirerALaVapeur } from '../airVoyageFlow';
 import { armeDeChoc } from '../conduiteDeCoque';
 import { regimeDeLImparfaite } from '../../engine/contrecoup';
 import type { ContrecoupEnJeu } from '../../engine/contrecoup';
-import { moveReachFor, pullToward } from '../monde/path';
+import { reachable } from '../monde/path';
+import { pullToward } from '../monde/projection';
 import { distanceEntre } from '../../engine/grid';
 import { expectedDamage } from '../monde/aiSpellValue';
 import { bus, EVT } from '../bus';
@@ -226,7 +227,6 @@ export function fuirDevant(get: Get, set: SetFn, mover: Combatant, foe: Combatan
   const riposte = !fuitSansRiposte(mover, cat);
   if (riposte) {
     campGain(get, foe, 1, 'fuiteAdverse');
-    foe.gainedAdvThisRound = true;
     for (const f of engages) campGain(get, f, 1, 'fuiteAdversesEngages');
   }
   if (!regleDElanJoue('fuiteDuCRB', cat)) return false;
@@ -330,7 +330,7 @@ export function rejoindreAuContact(get: Get, set: SetFn, mover: Combatant, targe
   const { battle, scene, catalogue: cat } = get();
   if (!battle || !scene || !mover.pos || auContact(scene, mover, target, cat)) return;
   const geom = mountOf(battle, mover) ?? mover;
-  const dest = bestAdjacentReachable(moveReachFor(geom, scene, mover.pos, scene.dimensions.w * scene.dimensions.h, moveEnv(scene, battle, geom, cat), cat), scene, geom, target, cat);
+  const dest = bestAdjacentReachable(reachable(scene, mover.pos, scene.dimensions.w * scene.dimensions.h, moveEnv(scene, battle, geom, cat), cat), scene, geom, target, cat);
   if (!dest) return;
   placerLeCouple(battle, scene, mover, dest, cat);
   set({ battle: { ...battle } });
@@ -668,7 +668,6 @@ export function declarerLaCharge(get: Get, set: SetFn, chargeur: Combatant, cibl
   const gain = elan ? campGain(get, chargeur, elan, 'charge') : null;
   if (enGroupe && adv) chargeur.elanDeCharge = true;
   if (adv || duTrait) {
-    chargeur.gainedAdvThisRound = true;
     chargeur.chargeAvecAvantage = true;
   }
   chargeur.chargedThisTurn = true;
