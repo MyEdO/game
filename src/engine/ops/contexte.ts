@@ -576,7 +576,7 @@ export function minutesDHorloge(o: OpDuree, sujets: SujetsDeFormule, ctx: OpsCtx
  *  boucle d'`applyOps`. */
 export function formuleDuCtx(f: Formula, sujets: SujetsDeFormule, ctx: OpsCtx): number {
   const cat = catalogueDu(ctx);
-  return resolveFormula(f, { ...referentDuLancer(sujets.ref, sujets.cible, cat), degatsDuCoup: () => ctx.degatsDuCoup ?? 0, ...(ctx.hull ? { reserve: caracDuCombattant(ctx.hull, cat).reserve } : {}) }, ctx.rolled, ctx.indice, ctx.stacks, ctx.engagedAdvantageGap, ctx.woundsDealt, ctx, cat);
+  return resolveFormula(f, { ...referentDuLancer(sujets.ref, sujets.cible, cat), degatsDuCoup: () => ctx.degatsDuCoup ?? 0, niDuSort: () => entreeDe('spells', ctx.sourceSpellId, cat)?.cn ?? 0, ...(ctx.hull ? { reserve: caracDuCombattant(ctx.hull, cat).reserve } : {}) }, ctx.rolled, ctx.indice, ctx.stacks, ctx.engagedAdvantageGap, ctx.woundsDealt, ctx, cat);
 }
 
 /** Les sujets d'une Formule d'op : son référent (`ref`, le lanceur à défaut la cible) et la cible de l'op (`surLaCible`). */

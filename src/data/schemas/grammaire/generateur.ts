@@ -14,6 +14,7 @@ import { ref, refs, refTypee, type PorteeLocale } from './ref';
 import { desDesEtapesSchema } from './valeurs/difficulte';
 import { enumNomme } from './valeurs/enums';
 import { sexeSchema } from './valeurs/apparence';
+import { fondsDeSortsSchema } from './valeurs/fondsDeSorts';
 
 /** Les étapes du générateur, que désignent ses lectures et sa sortie. */
 export const ETAPES_DU_GENERATEUR = { collection: 'etapes', catalogue: 'étapes du générateur' } as const satisfies PorteeLocale;
@@ -72,17 +73,6 @@ const apportDeRangeeSchema = nommerChamps(z.strictObject({
   remplace: { label: 'Remplace', hint: 'L’offre posée par un apport antérieur, et celle qui prend sa place', texte: { regime: 'technique' } },
   rest: { label: 'Repos' },
   prixPct: { label: 'Prix des offres (%)', hint: 'La variation signée du prix des offres, jamais des couchages' },
-});
-
-/** Les Sorts parmi lesquels se tire un grimoire. VDM 76 l.85-95 */
-const fondsDeSortsSchema = nommerChamps(z.strictObject({
-  domains: z.array(ref('domain')).min(1).optional(),
-  communs: z.literal(true).optional(),
-  mineurs: z.literal(true).optional(),
-}).refine(({ domains, communs, mineurs }) => domains || communs || mineurs, 'un fonds nomme au moins une sorte de Sorts'), {
-  domains: { label: 'Domaines', hint: 'De plusieurs, un dé en désigne un' },
-  communs: { label: 'Sorts d’Arcane communs' },
-  mineurs: { label: 'Sorts mineurs' },
 });
 
 /** Ce qu'une rangée tirée donne au grimoire. VDM 76 l.83-95 */

@@ -158,7 +158,7 @@ const NOMMES = [
   'jours|saisons|annees',
   'dr|desavantage|avantage|cran',
   // `sortEnJeu.est` : ce qu'est le Sort en train de s'appliquer. CRB 071 l.507 ; CRB 074 l.11, l.39
-  'durable|protecteur',
+  'durable|protecteur|piege',
   // `domains.environmentBonus` : ce que donne un lieu, et à quel Test. CRB 070 l.71
   'avantage',
   'incantation|focalisation',

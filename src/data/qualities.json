@@ -15764,7 +15764,13 @@
       "book": "vents-de-la-magie",
       "page": 166,
       "note": "VDM 76 l.86"
-    }
+    },
+    "capabilities": {
+      "sortsFermes": {
+        "serrure": "classique"
+      }
+    },
+    "maison": "Le livre ne dit pas la serrure (VDM 76 l.86) : celle d’une porte classique, Crochetage Intermédiaire (+0), 2 DR (LDB 09 l.173). Ouverte, elle le reste."
   },
   {
     "id": "alarme-magique",
@@ -15791,7 +15797,8 @@
       "book": "vents-de-la-magie",
       "page": 166,
       "note": "VDM 76 l.87"
-    }
+    },
+    "maison": "Le livre ne dit ni ce qui déclenche l’alarme ni ce qu’elle fait (VDM 76 l.87) : elle se lit sur la fiche, sans effet de règle."
   },
   {
     "id": "couverture-decoree",
@@ -15956,7 +15963,28 @@
       "book": "vents-de-la-magie",
       "page": 166,
       "note": "VDM 76 l.93"
-    }
+    },
+    "effects": [
+      {
+        "trigger": "onObjetUtilise",
+        "on": "soi",
+        "flow": {
+          "kind": "effet",
+          "effet": {
+            "type": "ops",
+            "on": "target",
+            "ops": [
+              {
+                "op": "corruptionExposure",
+                "niveau": "mineure",
+                "nature": "physique"
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "maison": "« Une petite quantité de malepierre en poudre […] cousue dans le dos du livre » (VDM 76 l.93) : une Exposition Mineure, « se trouver à proximité d’une malepierre » (LDB 19 l.40), à chaque Sort lu dans le livre."
   },
   {
     "id": "grimoire-piege",
@@ -15983,6 +16011,103 @@
       "book": "vents-de-la-magie",
       "page": 166,
       "note": "VDM 76 l.94"
-    }
+    },
+    "effects": [
+      {
+        "trigger": "onObjetUtilise",
+        "on": "soi",
+        "flow": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "perception"
+            },
+            "difficulty": "tresDifficile"
+          },
+          "reussite": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "poserDesQualites",
+                  "remove": {
+                    "qualities": [
+                      "grimoire-piege"
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          "echec": {
+            "kind": "sequence",
+            "etapes": [
+              {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "target",
+                  "ops": [
+                    {
+                      "op": "poserDesQualites",
+                      "remove": {
+                        "qualities": [
+                          "grimoire-piege"
+                        ]
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "kind": "test",
+                "test": {
+                  "characteristic": "endurance",
+                  "skill": {
+                    "id": "resistance"
+                  },
+                  "difficulty": "complexe",
+                  "when": {
+                    "kind": "not",
+                    "of": {
+                      "kind": "has",
+                      "who": "target",
+                      "what": "immunity",
+                      "ref": {
+                        "id": "poison"
+                      }
+                    }
+                  },
+                  "menace": "poison"
+                },
+                "reussite": {
+                  "kind": "sequence",
+                  "etapes": []
+                },
+                "echec": {
+                  "kind": "effet",
+                  "effet": {
+                    "type": "ops",
+                    "on": "target",
+                    "ops": [
+                      {
+                        "op": "condition",
+                        "id": {
+                          "id": "empoisonne"
+                        },
+                        "value": 2
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "maison": "Le livre ne nomme pas le poison (VDM 76 l.94) : la sève de Lotus noir, qui passe par une blessure comme celle des aiguilles du dos, 2 États Empoisonné, combattue par Résistance Complexe (−10) (LDB 71 l.31). Le piège ne joue qu’une fois : repéré, il est écarté ; déclenché, il est épuisé."
   }
 ]

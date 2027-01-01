@@ -168,9 +168,9 @@ export const qualityCapabilitiesSchema = nommerChamps(z.strictObject({
   }).optional(),
   /** Lu par `pxDuLivre`. VDM 76 l.88, l.90 */
   pxDesSorts: z.int().optional(),
-  /** Lu par `fermetureDuLivre`. VDM 76 l.92, l.94 */
+  /** Lu par `fermetureDuLivre`. VDM 76 l.86-87, l.92, l.94 */
   sortsFermes: sortsFermesSchema.optional(),
-  /** Lu par `ecrireLeGrimoire`. VDM 76 l.93 */
+  /** Lu par `sortsLisibles`. VDM 76 l.93 */
   sansSort: z.literal(true).optional(),
   /** Lu par `avancerLaPiste`. VDM 78 l.35 */
   sansTrace: z.literal(true).optional(),
@@ -294,8 +294,8 @@ export const qualityCapabilitiesSchema = nommerChamps(z.strictObject({
   memoireDeSort: { label: 'Retient un Sort', hint: 'L’objet garde un Sort du Domaine de la Qualité, qui se libère sans Test' },
   niDesSorts: { label: 'NI des Sorts du livre', hint: 'Ce qui s’ajoute au NI d’un Sort lu dans ce grimoire' },
   pxDesSorts: { label: 'PX pour mémoriser', hint: 'Ce qui s’ajoute au prix d’un Sort mémorisé depuis ce grimoire' },
-  sortsFermes: { label: 'Sorts fermés', hint: 'Aucun Sort du livre ne se lance, ne s’apprend ni ne se copie avant ce Test étendu, un par Sort' },
-  sansSort: { label: 'Sans Sort', hint: 'Le grimoire ne contient aucun Sort' },
+  sortsFermes: { label: 'Sorts fermés', hint: 'Aucun Sort du livre ne se lance, ne s’apprend ni ne se copie avant ce Test étendu, un par Sort ou un pour tout le livre' },
+  sansSort: { label: 'Sans Sort', hint: 'Le grimoire a l’air vrai, mais aucun des Sorts qu’il affiche ne se lance, ne s’apprend ni ne se copie' },
   encPorteeUn: { label: 'Encombrement 1 même portée' },
   encTransporteMin: { label: 'Encombrement transporté minimal', hint: 'Encombrement au moins compté quand la pièce n’est pas portée' },
   facteurDePrix: { label: 'Facteur de prix', hint: 'Multiplie le prix de l’objet, en plus de ses Atouts et Défauts de Fabrication' },

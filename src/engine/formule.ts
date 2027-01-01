@@ -37,12 +37,12 @@ export type LectureDeCarac = (k: CharKey) => number;
  *  récompense (`bareme`), sa Corruption (`corruption`), ses mutations (`mutations`), ses doses du jour (`dosesDuJour`), ses PA portés (`paPortes`) et ceux de son bouclier (`paDuBouclier`), son Mouvement (`mouvement`),
  *  ses crans de Taille sous une autre (`cransSousLaTaille`), la valeur de ses Compétences (`competence`), le niveau de ses Talents (`niveauDuTalent`), son Standing (`standing`), ses pions d'un État (`condition`), pour un véhicule sa réserve (`reserve`) ; pour le navire de campagne, sa Taille (`tailleDuNavire`) et
  *  la valeur de sa cargaison (`valeurCargaison`), ou, au groupe aussi, celle de ses seuls lots illicites ; pour une op, les Dégâts du coup
- *  qui la cause (`degatsDuCoup`). `cible` est le référent de la cible de l'op (`surLaCible`). */
+ *  qui la cause (`degatsDuCoup`) et le NI du Sort en jeu (`niDuSort`). `cible` est le référent de la cible de l'op (`surLaCible`). */
 export interface Referent {
   carac: LectureDeCarac; bonusDe: LectureDeCarac; blessuresMax?: () => number; blessuresRestantes?: () => number; misHorsDeCombat?: (victime: string | undefined) => number;
   bareme?: (t: TermeDeBareme) => number; tailleDuNavire?: () => number; valeurCargaison?: (lots: true | 'illicite') => number; corruption?: () => number; mutations?: () => number; dosesDuJour?: (objet: string) => number; paPortes?: () => number; paDuBouclier?: () => number; mouvement?: () => number;
   cransSousLaTaille?: (taille: SizeCategory) => number; competence?: (id: string) => number; niveauDuTalent?: (id: string) => number; standing?: () => number; condition?: (etat: string) => number;
-  degatsDuCoup?: () => number; reserve?: (quoi: 'score' | 'marge') => number;
+  degatsDuCoup?: () => number; niDuSort?: () => number; reserve?: (quoi: 'score' | 'marge') => number;
   cible?: Referent;
 }
 
@@ -109,6 +109,7 @@ export function evaluer<J>(
   if ('engagedAdvantageGap' in f) return gap ?? 0;
   if ('woundsDealt' in f) return woundsDealt ?? 0;
   if ('degatsDuCoup' in f) return ref.degatsDuCoup?.() ?? 0;
+  if ('niDuSort' in f) return ref.niDuSort?.() ?? 0;
   if ('blessuresMax' in f) return ref.blessuresMax?.() ?? 0;
   if ('blessuresRestantes' in f) return ref.blessuresRestantes?.() ?? 0;
   if ('misHorsDeCombat' in f) return ref.misHorsDeCombat?.(f.victime) ?? 0;

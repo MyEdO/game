@@ -1,3 +1,4 @@
+import { verrouSchema } from '../arete';
 import { nommerChamps, metaDesChamps, variante } from '../meta';
 import { z } from 'zod';
 import { listeCle } from '../collection-cle';
@@ -5,6 +6,7 @@ import { outillageSchema } from '../outillage';
 import { cibleEtendueSchema } from '../valeurs/plages';
 import { consumableDurationSchema, periodeDeDoseSchema } from '../valeurs/durees';
 import { difficultySchema } from '../valeurs/difficulte';
+import { fondsDeSortsSchema } from '../valeurs/fondsDeSorts';
 import { sourceRefSchema } from '../valeurs/source';
 import { enumNomme, preparationSchema } from '../valeurs/enums';
 import { formulaSinSchema, formuleSansTirageSchema } from '../valeurs/formules';
@@ -163,10 +165,17 @@ export const ecritureDeSortSchema = nommerChamps(porteurDeTestFixe(z.strictObjec
   ...metaDesChamps(cibleEtendueSchema, { exigees: true }),
   minutesParTest: { label: 'Durée de chaque Test, en minutes' },
 });
-/** Les Sorts d'un grimoire dont le livre dit le Domaine et le nombre. VDM 76 l.21, l.54 */
-export const contenuDuGrimoireSchema = nommerChamps(z.strictObject({ domain: ref('domain'), nombre: z.number().int().positive() }), {
-  domain: { label: 'Domaine' },
+/** Les Sorts d'un grimoire dont le livre dit le fonds et le nombre, et ceux qui y sont des pièges. VDM 76 l.21, l.54, l.76 */
+export const contenuDuGrimoireSchema = nommerChamps(z.strictObject({
+  fonds: fondsDeSortsSchema,
+  nombre: z.number().int().positive(),
+  lesPlusPuissants: z.literal(true).optional(),
+  piegesAuPlus: z.number().int().min(2).optional(),
+}), {
+  fonds: { label: 'Sorts du grimoire' },
   nombre: { label: 'Nombre de Sorts' },
+  lesPlusPuissants: { label: 'Les plus puissants', hint: 'Se tirent parmi les Sorts au NI le plus haut, ex æquo compris' },
+  piegesAuPlus: { label: 'Sorts piégés au plus', hint: 'Un dé à autant de faces dit combien de ses Sorts sont des pièges' },
 });
 /** Ce que demande la copie d'un Sort ou d'un Rituel dans un grimoire. VDM 76 l.30-31 */
 export const copieDeSortSchema = nommerChamps(z.strictObject({
@@ -191,8 +200,8 @@ export const copieDeSortSchema = nommerChamps(z.strictObject({
   profane: { label: 'Copie par un profane', hint: 'Le Test étendu de qui ne lance aucun Sort d’Arcane' },
   source: { label: 'Source' },
 });
-/** Le Test étendu qui ouvre un à un les Sorts fermés d'un grimoire. VDM 76 l.92, l.94 */
-export const sortsFermesSchema = nommerChamps(porteurDeTestFixe(z.strictObject({
+/** Ce qui ferme un grimoire : le Test étendu qui en ouvre un à un les Sorts, ou la serrure qui les tient tous. VDM 76 l.86-87, l.92, l.94 */
+export const sortsFermesSchema = z.union([variante('Sort par Sort', nommerChamps(porteurDeTestFixe(z.strictObject({
   test: testFixeSchema,
   drParSort: z.number().int().positive(),
   minutesParTest: z.number().int().positive(),
@@ -200,7 +209,9 @@ export const sortsFermesSchema = nommerChamps(porteurDeTestFixe(z.strictObject({
   test: { label: 'Test étendu' },
   drParSort: { label: 'DR à atteindre par Sort' },
   minutesParTest: { label: 'Durée de chaque Test, en minutes' },
-});
+})), variante('Sous serrure', nommerChamps(z.strictObject({ serrure: verrouSchema.shape.qualite.unwrap() }), {
+  serrure: { label: 'Qualité de la serrure', hint: 'La règle des serrures en donne le Test, qui ouvre tout le livre' },
+}))]);
 /** L'effet déclenché d'une manœuvre (`effetDeclencheHorsSourcesSchema`), dont l'auteur peut jeter le Test, et dont les ops de
  *  crochet se jouent par le walker de combat. #7491 #7526 */
 export const effetDeclencheDeManoeuvreSchema: ReturnType<typeof effetDeclencheSur<z.ZodType<FlowDeManoeuvreAuteur>>> = mecaniqueDe(REGIMES_DE_MANOEUVRE).triggeredEffect;

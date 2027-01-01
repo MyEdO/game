@@ -525,8 +525,8 @@ export interface ConditionCtx {
   typesDesDegats?: readonly string[];
   /** Les Qualités des objets que vise l'effet, par id — lues par `objetVise`. VDM 11 l.37 */
   qualitesDeLObjetVise?: readonly string[];
-  /** Le Sort dont l'effet se joue : à durée, de protection — lu par `sortEnJeu`. */
-  sortEnJeu?: { durable: boolean; protecteur: boolean };
+  /** Le Sort dont l'effet se joue : à durée, de protection, piège du grimoire où il se lit — lu par `sortEnJeu`. VDM 76 l.76 */
+  sortEnJeu?: { durable: boolean; protecteur: boolean; piege?: boolean };
   /** Les alliés au contact du porteur — lus par `allieAuContact`, dont `tel` s'évalue avec l'allié pour `target`.
    *  Précalculés sur la `battle` par l'appelant. */
   alliesAuContact?: ActorView[];
