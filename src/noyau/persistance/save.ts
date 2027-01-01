@@ -12,6 +12,7 @@
  * qui nomme une règle, un État, la Cible d'un Trait psychologique ou une entrée de dataset hors du catalogue de la
  * partie qui la reprend se charge élaguée de ces ids (`elaguerSave`, #1463 LD.1, MyEdO/game#5081).
  */
+import { GELER_LA_DONNEE, gelerProfond } from '../../lib/gelerProfond';
 import { memoParIdentite } from '../../lib/memoParIdentite';
 import { findArcanePhenomenonById } from '../../data/schemas/catalogue/arcanePhenomena';
 import type { RuleValue } from '../../engine/policy';
@@ -157,17 +158,23 @@ export const nomDeLaScene = (etat: Pick<EtatDeJeu, 'scene'>): string | null => e
 const ouSeTientLaPartie = (etat: Pick<EtatDeJeu, 'scene'> & EtatDuLieuDuGroupe): string =>
   nomDeLaScene(etat) ?? lieuDuGroupe(etat)?.label ?? designeLaCompagnie(etat, etat.compagnieDuGroupe).nom;
 
+/** Le paquet de campagne `paquet`, que la partie et ses sauvegardes partagent : rien ne l'écrit, le gel le prouve. */
+function paquetPartage(paquet: EtatDeJeu['campaignDoc']): EtatDeJeu['campaignDoc'] {
+  if (paquet && GELER_LA_DONNEE) gelerProfond(paquet);
+  return paquet;
+}
+
 /** L'instantané de `etat`, l'état de la partie branchée : ses clés de jeu (`etatInitialDuJeu`) hors `HORS_SAVE`, en copie
- *  JSON, les règles de son catalogue (`CatalogueDeLaPartie`, #5232) et l'état de son tirage (`battleRng`) ; les auras reçues
+ *  JSON, son paquet de campagne partagé (`paquetPartage`), les règles de son catalogue (`CatalogueDeLaPartie`, #5232) et l'état de son tirage (`battleRng`) ; les auras reçues
  *  (`Combatant.passifsProjetes`) se reprojettent à la reprise (`transitionDuJeu`). */
 export function snapshotSave(etat: EtatDeJeu & CatalogueDeLaPartie, savedAt: string): SaveGame {
   const data: Record<string, unknown> = {};
   for (const k of Object.keys(etatInitialDuJeu(etat.gameTime)) as (keyof EtatDeJeu)[]) {
     if (k in HORS_SAVE) continue;
-    const v = etat[k];
+    const v = k === 'campaignDoc' ? null : etat[k];
     data[k] = v === undefined ? null : v;
   }
-  const copie = JSON.parse(JSON.stringify(data)) as DonneesDeSave;
+  const copie = { ...(JSON.parse(JSON.stringify(data)) as DonneesDeSave), campaignDoc: paquetPartage(etat.campaignDoc) };
   purgeFoldMemo(copie.pendingCascade);
   purgeFoldMemo(copie.suspendedCascades);
   const sansAuras = combattantsReecrits(copie, ({ passifsProjetes: _derives, ...c }) => c);
@@ -1149,15 +1156,15 @@ export interface SaveChargee {
 }
 
 /**
- * Charge une copie de `lue` (au `FORMAT_SAVE`, `lireSave`), que la partie ouverte ne partage pas, ses ids jugés sous `cat` : élaguée
+ * Charge une copie de `lue` (au `FORMAT_SAVE`, `lireSave`), que la partie ouverte ne partage pas, hors son paquet de campagne (`paquetPartage`), ses ids jugés sous `cat` : élaguée
  * (#1463 LD.1), posée sur l'état initial du jeu, écran campagne. La session réseau est celle de l'hôte qui charge, jamais celle figée dans la save.
  * L'assise de la scène est élaguée de ce que CE groupe ne porte plus (`pruneSeatAssignments`) ; une scène sans assise
  * n'en gagne pas le champ. Le paquet de campagne re-dérive `HORS_SAVE` (`narratifDuPaquet`) ; ses scènes s'enregistrent
  * à l'ouverture de la partie sur l'état chargé (`ouvrirLeProprietaire`).
  */
 export function chargerLaSave(lue: SaveGame, cat: Catalogue = catalogueDuProcessus()): SaveChargee {
-  const { save, retraits } = elaguerSave(structuredClone(lue), cat);
-  const data = save.data;
+  const { save, retraits } = elaguerSave(structuredClone({ ...lue, data: { ...lue.data, campaignDoc: null } }), cat);
+  const data = { ...save.data, campaignDoc: paquetPartage(lue.data.campaignDoc) };
   const scene = data.scene?.seatAssignments
     ? { ...data.scene, seatAssignments: pruneSeatAssignments(data.scene, (data.party ?? []).length, cat) }
     : data.scene;
