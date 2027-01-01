@@ -6,6 +6,7 @@
 import { afterAll, beforeAll, beforeEach, vi } from 'vitest';
 import { partageSurDisque } from '../../src/hote/partageSurDisque.testkit';
 import { retenirLesMaisons } from './batisDuPlateau';
+import './selecteursDeJsdom.testkit';
 
 type Maisons = Parameters<typeof retenirLesMaisons>[0];
 const partage = partageSurDisque('maisons');
