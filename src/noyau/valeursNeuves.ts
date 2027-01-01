@@ -212,6 +212,7 @@ export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Reco
     case 'bloquerLePort': return { op: 'bloquerLePort' };
     case 'renforcerLeGuet': return { op: 'renforcerLeGuet' };
     case 'lotsIllicites': return { op: 'lotsIllicites', devenir: 'saisis' };
+    case 'cederLaCargaison': return { op: 'cederLaCargaison' };
     case 'jungleQuiAvance': return { op: 'jungleQuiAvance', deforestations: 1 };
     case 'defricher': return { op: 'defricher' };
     case 'deplacerCompagnie': return { op: 'deplacerCompagnie', vers: { lieu: { id: '' } } };

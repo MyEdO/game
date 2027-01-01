@@ -250,6 +250,7 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   embuscadeDeRoute: 'Embuscade de la route ou de la scène',
   perilDuLieu: 'Mise en jeu de l’Intégrité du lieu',
   perilDuBateau: 'Péril du bateau (descente fluviale)',
+  cederLaCargaison: 'Cargaison du groupe abandonnée',
   jourDeRetard: 'Retard du trajet (voyage)',
   montureEnFuite: 'Monture en fuite (voyage)',
   maladieDeBete: 'Bête malade (voyage)',

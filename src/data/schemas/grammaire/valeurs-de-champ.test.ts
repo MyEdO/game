@@ -533,6 +533,7 @@ const NOMMES = [
   'groupe|individu',
   'harness|jolt|wheel|crash',
   'imparfaite|moyenne|totale',
+  'imposteur|sansNautonier|heurte',
   'incantation|focalisation|dissipation',
   'ingestion|immersion',
   'ligne-de-force|pierre-gardienne|vortex|nexus|appui-arcanique|tempete|corruption|site',

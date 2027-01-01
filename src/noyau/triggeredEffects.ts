@@ -42,7 +42,6 @@ import {
   type Weapon,
   type HitLocation,
   type EffectSource,
-  sourceDuCodex,
   type ItemInstance,
   type Main,
   type ActiveEffect,
@@ -54,7 +53,6 @@ import type { Flow } from '../data/schemas/defs-scenes/effets';
 import { auteurDeLEffet, ctxDeLaDuree, type OpsCtx } from '../engine/ops/contexte';
 import { cleDeDe, type DemandeDe } from '../engine/faitsDOp';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
-import type { PassiveMod } from '../engine/ops/passifs';
 import type { PouvoirRechargeable } from '../engine/recharge';
 import { nomDeSource } from '../engine/faits';
 import { garanti } from '../lib/garanti';
@@ -63,8 +61,6 @@ import { onLabel } from './codex/triggerLabels';
 import type { EntreeDuJournal } from '../engine/journal';
 import { magieDeFicheEndormie, resolveQualities, sourceDeLaQualite, type ResolvedQuality } from '../engine/qualities/dispatch';
 import {
-  avecLArgument,
-  type ArgumentDInstance,
   type EffectTrigger,
   flowHasTest,
   flowHasFreeAttack,
@@ -157,7 +153,7 @@ import type { TraitInstance } from '../engine/statEntry';
 import { isFumble } from '../engine/oups';
 import { viseLeTest } from '../engine/talentsPossedes';
 import { tablesPosees } from './tablesPosees';
-import { difficulteDeLArg, type JetDeTest } from '../engine/tests';
+import type { JetDeTest } from '../engine/tests';
 import { combatConditionCtx, runPureFlowLines } from './combat/flowEval';
 import { afflictionsDe, cibleEnVue, isAfflictionActive, type CibleEnVue, type PsychAffliction } from '../engine/psychology';
 import { estCibleType, selonCible } from '../engine/psych/ciblage';
@@ -173,6 +169,7 @@ import { alliesAuContactParmi } from './combat/surnombre';
 import { buildActorView, sortsDesEtatsDe } from '../engine/actorView';
 import { lancerDe } from '../engine/dispel';
 import { prodigesDeclenches } from '../engine/petitsProdiges';
+import { effetsDuPassif, paramettre, withArg, withSource } from './effetsDeLaSource';
 import { crochetsDeCorruption } from './corruptionFlow';
 import { crochetsDeBlessure } from './combat/perteHorsCoup';
 import { invocationsEnScene } from './summonFlow';
@@ -193,29 +190,6 @@ import {
   traitSuspendu,
 } from '../engine/suspension';
 
-
-/** TAGUE des effets authorés de l'ENTITÉ dont ils sont tirés — « les GameOps sont rattachés à quelque
- *  chose » (arbitrage user 2026-07-18). Cette identité voyage jusqu'à l'`OpsCtx` du dispatch, où
- *  `applyOps` la stampe sur les `ActiveEffect` posés : une pastille d'effet ouvre alors la fiche de son
- *  trait/talent/qualité/symptôme/État. Rend une COPIE, jamais authorée en JSON. */
-function withSource(effects: TriggeredEffect[], source: EffectSource | undefined): TriggeredEffect[] {
-  return effects.map((e) => structuredClone(e.source || !source ? e : { ...e, source })); // #2097
-}
-
-/** Les effets déclenchés que porte le passif `m`, au nom de sa source. DPG 34 l.277, l.331, l.355 */
-export function effetsDuPassif({ op, src }: PassiveMod): TriggeredEffect[] {
-  const source = op.op === 'effetsDeclenches' && src && sourceDuCodex(src);
-  return source ? withSource(op.effects, source) : [];
-}
-
-/** PARAMÈTRE un effet de Trait ou de Qualité par l'ARGUMENT d'instance du porteur (`avecLArgument`), la Difficulté de ses Tests et
- *  États `argDifficulty` étant celle que désigne l'arg (`difficulteDeLArg`). Immuable. LDB 85 l.423-425 */
-function withArg(effects: TriggeredEffect[], arg?: string, value?: number): TriggeredEffect[] {
-  return paramettre(effects, { arg, valeur: value, ...(arg ? { difficulty: difficulteDeLArg(arg) } : {}) });
-}
-
-const paramettre = (effects: TriggeredEffect[], instance: ArgumentDInstance): TriggeredEffect[] =>
-  effects.map((eff) => ({ ...eff, flow: avecLArgument(eff.flow, instance) }));
 
 /** Les déclencheurs qui reçoivent leur arme (`TriggerCtx.weapon`) : celle du coup, ou celle qui sort du fourreau. */
 const DECLENCHEURS_D_UNE_ARME: ReadonlySet<EffectTrigger> = new Set(['onHit', 'onCrit', 'onAttackResolved', 'onAttaquePerdue', 'onDegaine', 'onDesarme', 'onTestDArmeGagne']);

@@ -308,6 +308,7 @@ export const step = {
   'step.evitement': 'évitement',
   'step.manoeuvreDEcluse': 'manœuvre',
   'step.detection': 'détection',
+  'step.nautonier': 'nautonier',
   'step.coquePercee': 'coque percée',
   'step.echouage': 'échouage',
   'step.empetrement': 'empêtrement',

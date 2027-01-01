@@ -92428,11 +92428,11 @@
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 50,
-      "note": "MSRC 37 l.9-303"
+      "note": "MSRC 37 l.9-303 ; MSRC 42 l.9-21"
     },
     "die": {
       "n": 1,
-      "sides": 10
+      "sides": 12
     },
     "stake": {
       "key": {
@@ -92465,7 +92465,7 @@
           ]
         },
         "ops": [],
-        "maison": "Le livre donne les rencontres sans table : une face d’un d10 pour chacune."
+        "maison": "Le livre donne les rencontres sans table : une face d’un d12 pour chacune, naufrageurs compris."
       },
       {
         "min": 2,
@@ -93526,6 +93526,82 @@
           ]
         },
         "maison": "La vitesse réduite de moitié coûte quatre heures, une demi-journée de navigation ; le −10 aux Tests de Navigation du remorquage se joue par un Test unique ; la cargaison du navire vaut 1d10 × 500 CO, dont ses propriétaires donnent 1 %."
+      },
+      {
+        "min": 11,
+        "max": 11,
+        "id": "reik-nautonier-empresse",
+        "label": "Un nautonier empressé",
+        "ops": [
+          {
+            "op": "perilDuBateau",
+            "peril": {
+              "id": "rochers"
+            },
+            "abord": "imposteur"
+          }
+        ],
+        "maison": "Le faux nautonier de MSRC 42 l.19 se présente de lui-même devant un tronçon de rochers ; la description le trahirait, elle n’est pas montrée."
+      },
+      {
+        "min": 12,
+        "max": 12,
+        "id": "reik-balises-deplacees",
+        "label": "Des balises sur l’eau",
+        "ops": [],
+        "consequence": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "perception"
+            },
+            "ou": [
+              {
+                "skill": {
+                  "id": "savoir",
+                  "spec": "voies-fluviales"
+                }
+              }
+            ],
+            "difficulty": "intermediaire",
+            "stake": {
+              "key": {
+                "dataset": "voyage",
+                "kind": "etape-rencontre-balises-deplacees",
+                "entryId": "reik-balises-deplacees",
+                "entryCategory": "effectTableRows"
+              }
+            }
+          },
+          "reussite": {
+            "kind": "sequence",
+            "etapes": []
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "groupe",
+              "ops": [
+                {
+                  "op": "perilDuBateau",
+                  "peril": {
+                    "id": "rochers"
+                  },
+                  "abord": "heurte"
+                },
+                {
+                  "op": "rangeeDeTable",
+                  "table": {
+                    "id": "naufrageurs-du-fleuve"
+                  },
+                  "value": 2
+                }
+              ]
+            }
+          }
+        },
+        "maison": "Le livre ne donne aucun Test contre le balisage trompeur de MSRC 42 l.11-13 : la Perception, ou le Savoir (Voies fluviales), Intermédiaire, voit que les drapeaux ont été déplacés ; la description trahirait le piège, elle n’est pas montrée."
       }
     ]
   },
@@ -97028,6 +97104,149 @@
             ]
           }
         }
+      }
+    ]
+  },
+  {
+    "id": "naufrageurs-du-fleuve",
+    "type": "tables",
+    "kind": "parValeur",
+    "label": "Naufrageurs",
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 79,
+      "note": "MSRC 42 l.9-25"
+    },
+    "nature": "rencontre",
+    "lieu": {
+      "id": "riviere"
+    },
+    "entries": [
+      {
+        "min": 1,
+        "max": 1,
+        "id": "faux-nautonier",
+        "label": "Faux nautonier",
+        "ops": [],
+        "consequence": {
+          "kind": "test",
+          "test": {
+            "skill": {
+              "id": "intuition"
+            },
+            "difficulty": "intermediaire",
+            "opposed": {
+              "attacker": "sociabilite",
+              "attackerSkill": {
+                "id": "charme"
+              },
+              "adversaire": {
+                "id": "jeune-naufrageur"
+              }
+            },
+            "stake": {
+              "key": {
+                "dataset": "voyage",
+                "kind": "etape-rencontre-faux-nautonier",
+                "entryId": "faux-nautonier",
+                "entryCategory": "effectTableRows"
+              }
+            }
+          },
+          "reussite": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "groupe",
+              "ops": [
+                {
+                  "op": "perilDuBateau",
+                  "abord": "sansNautonier"
+                }
+              ]
+            }
+          },
+          "echec": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "groupe",
+              "ops": [
+                {
+                  "op": "perilDuBateau",
+                  "abord": "heurte"
+                },
+                {
+                  "op": "rangeeDeTable",
+                  "table": {
+                    "id": "naufrageurs-du-fleuve"
+                  },
+                  "value": 2
+                }
+              ]
+            }
+          }
+        },
+        "maison": "Le naufrageur oppose son Charme ; démasqué, il s’enfuit à la rame sans qu’on l’arrête. Qu’il le soit ou non, il n’est pas payé."
+      },
+      {
+        "min": 2,
+        "max": 2,
+        "id": "naufrageurs-embusques",
+        "label": "Naufrageurs embusqués",
+        "ops": [],
+        "consequence": {
+          "kind": "choix",
+          "invite": "Des naufrageurs sortent de l’ombre et entourent le bateau.",
+          "options": [
+            {
+              "id": "combattre",
+              "label": "Défendre la cargaison",
+              "flow": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "groupe",
+                  "ops": [
+                    {
+                      "op": "embuscadeDeRoute",
+                      "surpris": false,
+                      "bande": [
+                        {
+                          "id": "jeune-naufrageur",
+                          "count": {
+                            "dice": {
+                              "n": 1,
+                              "sides": 3,
+                              "plus": 3
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "ceder",
+              "label": "Abandonner la cargaison",
+              "flow": {
+                "kind": "effet",
+                "effet": {
+                  "type": "ops",
+                  "on": "groupe",
+                  "ops": [
+                    {
+                      "op": "cederLaCargaison"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "maison": "La bande compte 1d3 + 3 naufrageurs ; un équipage qui ne résiste pas y laisse sa cargaison, et rien d’autre."
       }
     ]
   },

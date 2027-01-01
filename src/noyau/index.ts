@@ -470,7 +470,6 @@ export { reservesPropres } from '../engine/talentEffects';
 export { effectiveTalents } from '../engine/talentsPossedes';
 export { fenetreDuJeu, type FenetreDuJeu, CLES_DE_FENETRE, GESTES_DE_LA_CREATION, VERBES_D_INTERACTION, VERBES_DE_LA_DETERMINATION } from './combatAuto';
 export { conversationEnVue, libelleDuTestAnnonce, type ConversationEnVue, type TestAnnonce } from './dialogue';
-export type { Nouvelle } from '../engine/journal';
 export type { IntrigueEnVue } from './intrigueFlow';
 export { carnetEnVue, chapitreEnVue, documentEnVue, type DocumentEnVue } from './campagne';
 export { choixDExploration, intentionDuClicDExploration, porteursEnVue } from './interactionsDExploration';
@@ -623,8 +622,7 @@ export { decorsDuBati, type HorsDuTrajet, passageDeLOeil } from './monde/volume/
 export { battantDePorte, distanceAuDebattement, vantauxDePorte } from './monde/bati/charniere';
 export { buildRoofs } from './monde/volume/toits';
 export { cretesDesFacades } from './monde/volume/creneaux';
-export { montantsDeLaCouche } from './monde/volume/floors';
-export { capsSolid, capsSolidDirect, DECK_THICKNESS_M, hauteurLibreSousLaVoute } from './monde/volume/floors';
+export { capsSolid, capsSolidDirect, DECK_THICKNESS_M, hauteurLibreSousLaVoute, montantsDeLaCouche } from './monde/volume/floors';
 export { ENJAMBEE_M, METRES_PER_LEVEL, RAYON_DE_L_OEIL_M, EYE_H } from './monde/relief';
 export { facesDuDecor } from './monde/volume/propVolumes';
 export { displayHeightAt, dessusDe, facesDuDessus, profilDArete } from './monde/volume/pente';
@@ -871,7 +869,7 @@ export {
   type FormeInapercue,
 } from './visionDuGroupe';
 export { blocDuCamp, blocDuGroupe, blocsDe, campDesigne, campDuGroupe, campsALEntree, campsDuBloc, campsPresents, issueEnVue, pertesEnVue } from './blocs';
-export type { CampDesigne, IssueDUnCamp } from '../engine/journal';
+export type { CampDesigne, IssueDUnCamp, Nouvelle } from '../engine/journal';
 export type { PertesDuMembre } from './pendings/echeances';
 export { sourcesDesSoinsTenus } from './effets/soins';
 export { marquesDuCombattant, type MarqueDEtat } from './marquesDesEtats';
@@ -927,7 +925,15 @@ export { devisDeTrajet } from './travelFlow';
 export { gesteDeDetermination } from './combat/determination';
 export { gesteDIncantation } from './combat/gestes/magie';
 export { offresDesGestesOfferts } from './combat/gestes/offerts';
-export { autresCarrieres, buildAdvancementView, changementVers, niveauxDeLaCarriere, offresDeProdige, offresDeSort, type TalentDesigne } from './monde/advancement';
+export {
+  autresCarrieres,
+  buildAdvancementView,
+  changementVers,
+  niveauxDeLaCarriere,
+  offresDeProdige,
+  offresDeSort,
+  type TalentDesigne,
+} from './monde/advancement';
 export {
   budgetDeDevis,
   butDuPas,
@@ -1098,9 +1104,8 @@ export { ACTIVITE_KIND } from './interlude/activite';
 export { activiteDuChangement } from './verdictsDInterlude/accueil';
 export { seDonneDOffice } from './verdictsDInterlude/cibles';
 export { batailleEnVue, type BatailleEnVue, type EffetDeScene } from './batailleEnVue';
-export { reposEnVue, type ReposEnVue } from './reposEnVue';
 export { LIBELLES_DE_CHAMBRE, TITRE_DE_LA_NUIT, gesteDuRepos, refusDuRepos } from './restFlow';
-export { nuitsDeTroupe, type NuitDeTroupe } from './reposEnVue';
+export { nuitsDeTroupe, reposEnVue, type NuitDeTroupe, type ReposEnVue } from './reposEnVue';
 export { gesteDeLaisserPasserLeTemps } from './horloge';
 export { fenetreDuButin, REGLAGES_DU_BUTIN } from './fenetreDuButin';
 export { fenetreDeDetermination } from './determinationDuJet';

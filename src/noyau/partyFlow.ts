@@ -171,7 +171,7 @@ import {
   domainesPratiques,
   corruptionDuSort,
   oublierLeSort,
-  sortsDuTalent,
+  sortsPerdusAvec,
   vautUnePrise,
   ecrireLesGrimoires,
   eligibleTalent,
@@ -1108,16 +1108,6 @@ export function offresDeTrait(s: Pick<Jeu, 'battle'> & Partial<CatalogueDeLaPart
   }));
 }
 
-/** Les sorts de `heros` que la perte de `talent` emporte, `apres` elle : ceux que ce Talent lui ouvrait (`sortsDuTalent`), et
- *  ceux que plus rien ne lui ouvre. CRB 021 l.35, l.81, l.350, l.470, l.746 */
-function sortsPerdusAvec(heros: Combatant, apres: Combatant, talent: RefDesignee, cat: Catalogue): string[] {
-  const siens = sortsDuTalent(heros, { talentId: talent.id, spec: talent.spec }, cat);
-  return (heros.spells ?? []).filter((id) => {
-    const sp = entreeDe('spells', id, cat);
-    return siens.includes(id) || (sp !== undefined && eligibleTalent(heros, sp, cat) !== undefined && !eligibleTalent(apres, sp, cat));
-  });
-}
-
 /** CRB 021 l.35, l.81, l.171, l.350, l.470, l.746 */
 function resoudreAbandonDeTalent(heros: Combatant, talent: RefDesignee, cat: Catalogue): ResolutionDAchat {
   const offre = talentsAQuitter(heros, cat).find((o) => o.talent.id === talent.id && memeSpecialisation(o.talent.spec, talent.spec));
@@ -1125,7 +1115,7 @@ function resoudreAbandonDeTalent(heros: Combatant, talent: RefDesignee, cat: Cat
   if (offre.refus) return { refus: offre.refus };
   const apres = structuredClone(heros);
   quitterUnePrise(apres, talent.id, talent.spec, offre.cout);
-  const perdus = sortsPerdusAvec(heros, apres, talent, cat);
+  const perdus = sortsPerdusAvec(heros, apres, { talentId: talent.id, spec: talent.spec }, cat);
   for (const id of perdus) {
     const sp = entreeDe('spells', id, cat);
     oublierLeSort(apres, id, sp && eligibleTalent(apres, sp, cat) ? talent.spec : undefined); // HEPG 35 l.27

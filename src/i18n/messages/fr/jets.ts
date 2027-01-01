@@ -606,6 +606,8 @@ export const jets = {
   'opt.jeter': 'Jeter {quoi}',
   'opt.garderPaquetage': 'Garder son paquetage',
   'opt.deblayer': 'Déblayer à la main',
+  'opt.prendreLeNautonier': 'Prendre un nautonier ({prix})',
+  'opt.passerSansNautonier': 'Passer seul',
   'opt.forcerBelier': 'Forcer au bélier',
   'opt.testEquipage': 'Test d’équipage',
   'opt.testNavigation': 'Test de Navigation',

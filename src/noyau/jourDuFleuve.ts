@@ -73,6 +73,8 @@ export interface RiverDayContext {
   allurePct?: number;
   /** Le héros qui a tenu la Navigation du jour. MSRC 31 l.19 */
   timonier?: string;
+  /** L'écueil (`river-perils.json`) où mène le faux nautonier que le groupe a pris. MSRC 42 l.19-21 */
+  ecueil?: string;
   /** Gréement ou avirons brisés sans personne pour les réparer. MSRC 29 l.35-39 */
   sansReparateur?: true;
 }

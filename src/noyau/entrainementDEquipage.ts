@@ -25,7 +25,7 @@ import type { Get, Set } from './flowTypes';
 import { payerLesGages, refusDuMontant } from './bourseFlow';
 import { pushStep } from './cascade';
 import { inscritAuRole, type CascadeStep } from './pendings/cascade';
-import type { FormationDEquipage } from './pendings/etape';
+import type { FormationDEquipage } from './registresDuBord';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { choiceStep, composeRollLabel, idDansLaSequence, monoStep, openSequence, sourceDeLaGraine } from './rollSeam';
 import { augmentationsEn, inscritsParRole, membreDuBord } from './registresDuBord';

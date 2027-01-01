@@ -43,10 +43,13 @@ const EXPECTED_ANCHOR: Partial<Record<GameOp['op'], string>> = {
   ap: 'regles',
 };
 
+/** Ce que l'op neuve laisse à écrire, sans quoi son schéma la refuse. */
+const COMPLEMENTS: Readonly<Record<string, object>> = { narrative: { texte: 'Texte du journal.' }, perilDuBateau: { abord: 'heurte' } };
+
 /** Remplit les références laissées à choisir d'un brouillon depuis les choix de son schéma. */
 function sample(kind: string): GameOp {
   const schema = OP_DEFS[kind];
-  let brouillon = kind === 'narrative' ? { ...newOp(kind), texte: 'Texte du journal.' } : newOp(kind);
+  let brouillon = { ...newOp(kind), ...COMPLEMENTS[kind] };
   coDescendre(schema, brouillon, ({ noeuds, valeur, chemin }) => {
     if (valeur !== '') return;
     const feuille = noeuds.find(estFeuilleDId);

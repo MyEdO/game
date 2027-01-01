@@ -367,8 +367,7 @@ describe('la barre d’une descente', () => {
 
   it('un péril s’évite à la Navigation accompagnée de la Force', () => {
     descendre([marin('a')]);
-    const { id } = get().catalogue['river-perils.json'].perils.find((p) => p.kind === 'navigation' && p.echec)!;
-    subirLePeril(get, set, id);
+    subirLePeril(get, set, { peril: { id: 'collision' } });
     expect(genres(jouer({}, 1)).slice(0, 2)).toEqual(['fleuvePerilNavigation', BARRE]);
   });
 
