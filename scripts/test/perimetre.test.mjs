@@ -529,7 +529,7 @@ test('toolchain touchée (lectures des dépendances comprises) ⇒ toute la suit
   const parties = []
   for (const i of [1, 2, 3]) {
     const trace = join(racine, `include-${i}.json`)
-    const env = { ...envDeDepotForge(), [VARIABLE_PARTIE]: `${i}/3`, TRACE_INCLUDE: trace, WFRP_TEST_COEURS: '4', WFRP_TEST_MEMOIRE_MO: '65536' }
+    const env = { ...envDeDepotForge(), GITHUB_RUN_ATTEMPT: '1', [VARIABLE_PARTIE]: `${i}/3`, TRACE_INCLUDE: trace, WFRP_TEST_COEURS: '4', WFRP_TEST_MEMOIRE_MO: '65536' }
     assert.equal(await lancerTests({ racine, env, argv: [], verrou: { chemin: join(racine, 'geste.verrou'), libelle: 'fixture' } }), 0)
     parties.push(...JSON.parse(readFileSync(trace, 'utf8')).map((f) => f.replace(base, '')))
   }
