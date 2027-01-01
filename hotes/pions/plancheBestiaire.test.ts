@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
 import { expect, it, vi } from 'vitest';
 import * as scenarios from '../../src/hote/partieDeScenario';
-import { combattantEnVue } from '../../src/noyau/index';
+import { coeurDeLaPartie, combattantEnVue, entreeDe } from '../../src/noyau/index';
 import * as immersion from '../immersion/immersion';
-import { ouvrirLaScene } from './immersion';
+import { monterLaPlanche, ouvrirLaScene } from './immersion';
 import { poserLaPageDeLImmersion } from './immersion.testkit';
 
 const page = poserLaPageDeLImmersion();
@@ -34,7 +34,7 @@ it('permet d’examiner un sujet invisible sur la planche seule ou en comparaiso
     try {
       expect(combattantEnVue(etat, chien)).toBe(false);
       const vue = await projection(id, autre);
-      expect(ouvrir).toHaveBeenCalledExactlyOnceWith(id, autre);
+      expect(ouvrir).toHaveBeenCalledExactlyOnceWith(id, autre, undefined);
       expect(vue.battle).toBe(etat.battle);
       expect(combattantEnVue(vue, chien)).toBe(true);
       expect(etat.party.map(c => c.id)).toEqual(groupe);
@@ -42,6 +42,39 @@ it('permet d’examiner un sujet invisible sur la planche seule ou en comparaiso
     } finally {
       ouvrir.mockRestore();
     }
+  }
+});
+
+it('compose le même profil sous le cœur de l’URL, en 4e par défaut', async () => {
+  for (const coeur of ['4e', '5e'] as const) {
+    const partie = scenarios.partieDuBestiaire('hydre', undefined, coeur);
+    try {
+      const etat = partie.etat();
+      expect(coeurDeLaPartie(etat.catalogue)).toBe(coeur);
+      expect(etat.party.length).toBeGreaterThan(0);
+      expect(etat.battle!.combatants.some(c => c.creatureId === 'hydre')).toBe(true);
+    } finally {
+      partie.fermer();
+    }
+  }
+  page.servir({ 'vues/villes.json': '{}', 'vues/bestiaire.json': '[{"nom":"face","case":{"x":18,"y":15.7}}]' });
+  const arret = new Error('Projection reçue');
+  const monter = vi.spyOn(immersion, 'monterLImmersion').mockRejectedValue(arret);
+  const ouvrir = (suffixe: string) => monterLaPlanche(document.createElement('div'),
+    new URLSearchParams('scenario=bestiaire&profil=hydre&vue=face' + suffixe));
+  try {
+    for (const [suffixe, coeur, nombre] of [['', '4e', undefined], ['&coeur=5e', '5e', 5], ['&coeur=4e', '4e', undefined]] as const) {
+      monter.mockClear();
+      await expect(ouvrir(suffixe)).rejects.toBe(arret);
+      const vue = monter.mock.calls[0][1];
+      expect(vue.battle!.combatants.some(c => c.creatureId === 'hydre')).toBe(true);
+      expect(coeurDeLaPartie(vue.catalogue)).toBe(coeur);
+      const fiche = entreeDe('creatures', 'hydre', vue.catalogue)!;
+      expect(fiche.traits.find(t => t.id === 'tetes-multiples')?.value).toBe(nombre);
+    }
+    await expect(ouvrir('&coeur=inconnu')).rejects.toThrow('Cœur de règles inconnu');
+  } finally {
+    monter.mockRestore();
   }
 });
 

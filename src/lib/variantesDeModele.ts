@@ -17,4 +17,5 @@ export function paletteSelon(manifeste: unknown, saison: string | null): Record<
 }
 
 /** Clé du catalogue pour un assemblage de bestiaire propre à une fiche du corps. */
-export const modeleDuProfil = (corps: string, profil: string): string => `${corps}--profil--${profil}`;
+export const modeleDuProfil = (corps: string, profil: string, tetes?: number): string =>
+  `${corps}--profil--${profil}${tetes === undefined ? '' : `--tetes-${tetes}`}`;

@@ -133,6 +133,30 @@ it('un clip annoncé absent du fichier interdit le montage de la rencontre', asy
   expect(ensemble.children).toEqual([]);
 });
 
+it('choisit les têtes de la fiche avant le portrait et le corps, sans suivre les blessures', async () => {
+  const charger = servirLeCorps();
+  const profil = 'petit-profil', cle = 'bete--profil--petit-profil';
+  const sujet = { ...etat.battle!.combatants[0], traits: [{ id: 'tetes-multiples' as const, value: 3 }] };
+  const battle = { ...etat.battle!, combatants: [sujet] };
+  const bases = new Map([
+    ['bete', base], [cle, { ...base, fichier: 'portrait.glb' }],
+    [cle + '--tetes-3', { ...base, fichier: 'trois.glb' }], [cle + '--tetes-5', { ...base, fichier: 'cinq.glb' }],
+  ]);
+  async function chargerAvec(tetes: number | undefined, attendu: string) {
+    const traits = tetes === undefined ? [] : [{ id: 'tetes-multiples', value: tetes }];
+    const catalogue = { ...etat.catalogue, 'creatures.json': [{ id: profil, traits }] } as unknown as typeof etat.catalogue;
+    charger.mockClear();
+    const vie = await poserLeBestiaire({ ...etat, catalogue, battle }, bases, new Group(), () => 0);
+    expect(charger).toHaveBeenCalledExactlyOnceWith(attendu);
+    vie!.demonter();
+  }
+  await chargerAvec(5, 'cinq.glb');
+  await chargerAvec(undefined, 'portrait.glb');
+  await chargerAvec(7, 'portrait.glb');
+  bases.delete(cle);
+  await chargerAvec(7, base.fichier);
+});
+
 it('cadre deux porteurs d’une anatomie en chargeant la version du profil à sa propre échelle', async () => {
   const charger = servirLeCorps(), ensemble = new Group();
   const propre = { ...base, fichier: 'grand.glb', porteur: { taille: 'grande' as const, echelleDArt: 1.2 } };

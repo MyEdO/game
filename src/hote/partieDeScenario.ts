@@ -2,7 +2,7 @@
  * LA PARTIE D'UN SCÉNARIO DE TEST SUR LE CONTENU DU COMMUN (`src/scenes/fixtures/contenuDuCommun.ts`), qu'une page
  * ouvre sans déclarer de jeu. Module à part : seul celui qui le charge porte le catalogue des scénarios et leurs scènes.
  */
-import { entreeDe, type EntreesDeLaPartie } from '../noyau/index';
+import { entreeDe, type Coeur, type EntreesDeLaPartie } from '../noyau/index';
 import { construireBestiaire, scenario as bestiaire } from '../scenes/test-scenarios/bestiaire';
 import { contenu } from '../scenes/fixtures/contenuDuCommun';
 import { catalogueDeLaPartie } from './contenu';
@@ -19,7 +19,7 @@ export const partieDuScenario = (id: string): PartieOuverte['partie'] =>
   ouvrirLaPartieDuCommun(nouvelEntete(catalogueDeLaPartie(contenu.scenarios), id, { graine: 1 }), () => {}).partie;
 
 /** La planche du bestiaire joue le profil demandé sous le catalogue de sa partie. */
-export function partieDuBestiaire(profil: string, comparer?: string): PartieOuverte['partie'] {
+export function partieDuBestiaire(profil: string, comparer?: string, coeur?: Coeur): PartieOuverte['partie'] {
   const catalogue: (typeof bestiaire)[] = [{
     ...bestiaire,
     construire(idNeuf, cat) {
@@ -31,5 +31,5 @@ export function partieDuBestiaire(profil: string, comparer?: string): PartieOuve
       return construireBestiaire(idNeuf, cat, profil, comparer);
     },
   }];
-  return ouvrirLaPartie(catalogue, contenu, nouvelEntete(catalogue, bestiaire.id, { graine: 1 }), () => {}).partie;
+  return ouvrirLaPartie(catalogue, contenu, nouvelEntete(catalogue, bestiaire.id, { graine: 1, coeur }), () => {}).partie;
 }

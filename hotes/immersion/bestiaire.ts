@@ -16,7 +16,7 @@ import { modeleDuProfil } from '../../src/lib/variantesDeModele';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { clone } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import {
-  combattantEnVue, coteDuSol, formeDuCombattant, METRES_PAR_PIED, pointsDuCorps, rayonDuCorps, sceneMetresPerTile,
+  combattantEnVue, coteDuSol, entreeDe, formeDuCombattant, METRES_PAR_PIED, pointsDuCorps, rayonDuCorps, sceneMetresPerTile,
   type Jeu, type JeuDuNoyau, type Palette,
 } from '../../src/noyau/index';
 import { CHAMP_DE_L_OEIL, type BaseServie, type Reglages, type Servis } from './immersion/contrat';
@@ -77,8 +77,11 @@ export async function poserLeBestiaire(
     if (!forme?.corps) return [];
     const { id, palette } = forme.corps;
     // Un assemblage propre au profil garde son porteur de référence et ses clips.
-    const particulier = c.creatureId && bases.get(modeleDuProfil(id, c.creatureId));
-    const base = particulier || bases.get(id);
+    const profil = c.creatureId;
+    const tetes = entreeDe('creatures', profil, catalogue)?.traits.find((t) => t.id === 'tetes-multiples')?.value;
+    const anatomie = profil && typeof tetes === 'number' && Number.isInteger(tetes) && tetes > 0
+      ? bases.get(modeleDuProfil(id, profil, tetes)) : undefined;
+    const base = anatomie ?? (profil ? bases.get(modeleDuProfil(id, profil)) : undefined) ?? bases.get(id);
     if (!base) return [];
     const { fichier, porteur } = base;
     if (!chargements.has(fichier)) chargements.set(fichier, chargeur.loadAsync(fichier));

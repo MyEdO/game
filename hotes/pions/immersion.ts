@@ -5,6 +5,7 @@
  * la courbe de l'écran (`COURBES`), `?controle` la lumière neutre de contrôle. Sans scénario, la liste des scénarios
  * qui ont des vues. Une page sans paramètres dit les siens dans `data-visite`.
  */
+import { COEURS_DE_REGLES } from '../../src/hote/partie';
 import { portesDuVisiteur, preparerVilleDuCommun } from '../../src/hote/partieDuCommun';
 import type { TerrainEnVue } from '../../src/hote/projection';
 import type {
@@ -73,6 +74,7 @@ const selonLAppareil = (): Pick<Reglages, 'finesse' | 'leger'> => ({ finesse: fi
 export interface Visite {
   scenario: string;
   profil?: string;
+  coeur?: (typeof COEURS_DE_REGLES)[number];
   comparer?: string;
   instantDuBestiaire?: Reglages['instantDuBestiaire'];
   vue: string;
@@ -140,7 +142,7 @@ export async function ouvrirLaScene(racine: HTMLElement, visite: Visite, courbe:
   }
   const bestiaire = !donnees && id === BESTIAIRE;
   const partie = donnees ? donnees.ouvrir() : bestiaire && visite.profil !== undefined
-    ? scenarios!.partieDuBestiaire(visite.profil, visite.comparer) : scenarios!.partieDuScenario(id);
+    ? scenarios!.partieDuBestiaire(visite.profil, visite.comparer, visite.coeur) : scenarios!.partieDuScenario(id);
   let immersion: ImmersionMontee | undefined;
   function fermer() {
     immersion?.demonter();
@@ -219,7 +221,7 @@ export function proposerLesVues(liens: HTMLElement, { vues, immersion, ciel, rep
 }
 
 /** Monte dans `racine` la planche demandée par `parametres`. */
-async function monter(racine: HTMLElement, parametres: URLSearchParams): Promise<void> {
+export async function monterLaPlanche(racine: HTMLElement, parametres: URLSearchParams): Promise<void> {
   const id = parametres.get('scenario');
   const vie = new AbortController();
   const villes = await lire<VillesServies>('vues/villes.json', vie.signal);
@@ -237,9 +239,12 @@ async function monter(racine: HTMLElement, parametres: URLSearchParams): Promise
   const controle = parametres.has('controle');
   const profil = id === BESTIAIRE ? parametres.get('profil') ?? undefined : undefined;
   const comparer = profil !== undefined ? parametres.get('comparer') ?? undefined : undefined;
+  const edition = profil !== undefined ? parametres.get('coeur') : null;
+  const coeur = COEURS_DE_REGLES.find((c) => c === edition);
+  if (edition !== null && !coeur) throw new Error('Cœur de règles inconnu : ' + edition);
   const instantDuBestiaire = profil !== undefined && parametres.has('geste')
     ? { role: parametres.get('geste')!, phase: parametres.has('phase') ? Number(parametres.get('phase')) : undefined } : undefined;
-  const visite = { scenario: id, profil, comparer, instantDuBestiaire, ville: base, releve, vue: parametres.get('vue') ?? '', panorama: location.hash.slice(1) };
+  const visite = { scenario: id, profil, comparer, coeur, instantDuBestiaire, ville: base, releve, vue: parametres.get('vue') ?? '', panorama: location.hash.slice(1) };
   const scene = await ouvrirLaScene(racine, visite, courbe, controle, vie.signal, true, undefined, (part) => { document.body.dataset.part = String(part); });
   Object.assign(globalThis, { immersion: scene.immersion });
   document.body.dataset.pret = 'oui';
@@ -252,7 +257,7 @@ async function monter(racine: HTMLElement, parametres: URLSearchParams): Promise
 
 if (import.meta.main) {
   const racine = document.getElementById('immersion')!;
-  monter(racine, new URLSearchParams(location.search || racine.dataset.visite)).catch((erreur: unknown) => {
+  monterLaPlanche(racine, new URLSearchParams(location.search || racine.dataset.visite)).catch((erreur: unknown) => {
     const alerte = document.createElement('section');
     alerte.className = 'erreur-de-planche';
     alerte.setAttribute('role', 'alert');

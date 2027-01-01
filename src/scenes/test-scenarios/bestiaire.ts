@@ -2,12 +2,12 @@ import type { FabriqueDId } from '../../engine/fabriqueDId';
 import { groupeVitrineDeScenario } from './_heros';
 import { mutationAt } from '../../data/schemas/catalogue/mutations';
 import { attacherLaMutation } from '../../engine/items/usure';
-import { makePriest } from './_casters';
+import { lanceuse, makePriest } from './_casters';
 import type { Combatant } from '../../engine/types';
 import { buildScene } from '../../noyau/mapSpec';
 import type { TestScenario } from './_shared';
 import type { Scene } from '../../noyau/monde/scene';
-import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { coeurDeLaPartie, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 
 /**
  * « Bestiaire, traits & états » : une ménagerie qui réunit les anciens tests Traits de créature,
@@ -88,7 +88,12 @@ const construireScene = (cat: Catalogue, profil?: string, comparer?: string): Sc
 
 /** La rencontre entière ou une planche pour un ou deux profils. */
 export const construireBestiaire = (idNeuf: FabriqueDId, cat: Catalogue, profil?: string, comparer?: string) =>
-  ({ party: groupe(idNeuf, cat), scene: construireScene(cat, profil, comparer) });
+  ({
+    party: profil !== undefined && coeurDeLaPartie(cat) === '5e'
+      ? [lanceuse(idNeuf, 'hedda', 'Hedda (Bêtes)', 'bete', [], cat)]
+      : groupe(idNeuf, cat),
+    scene: construireScene(cat, profil, comparer),
+  });
 
 export const scenario: TestScenario = {
   id: 'bestiaire',
