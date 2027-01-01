@@ -12,7 +12,7 @@ import type { Get, Set } from './flowTypes';
 import type { Combatant } from '../engine/types';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { cleDeDe } from '../engine/faitsDOp';
-import { type NomDOpDuTrajet } from '../engine/famillesDOps';
+import type { OpDuTrajet } from '../engine/famillesDOps';
 import { nomDeSource, sourceDuLot } from '../engine/faits';
 import {
   entreeDeDonnee,
@@ -88,7 +88,7 @@ function compagnieEnMarche(s: Jeu, porteurId: string | undefined): IdDeCompagnie
 }
 
 /** Le refus PUR d'une op du trajet sur l'état `s`, portée par le héros `porteurId` (`null` : elle se joue) et son geste, qui se fie au refus. */
-type GesteDuTrajet<N extends NomDOpDuTrajet> = {
+type GesteDuTrajet<N extends OpDuTrajet['op']> = {
   refus: (s: EtatDuRefus, o: Extract<GameOp, { op: N }>, porteurId: string | undefined) => RaisonDuRefus | null;
   jouer: (get: Get, set: Set, o: Extract<GameOp, { op: N }>, ctx: ContexteDuMonde) => EntreeDuJournal[];
 };
@@ -146,7 +146,7 @@ const voyageurVise = (ctx: ContexteDuMonde, o: GameOp): string => garanti(ctx.he
 
 /** Les ops du trajet en cours (`estOpDuTrajet`), chacune refusée hors de lui. EDOC 050 l.9, EDOC 054 l.16, l.48, l.51,
  *  l.54 ; LDB 51 l.215 ; Lustria 83 l.119 ; SYL 09 l.137-139 ; DSLF 118 l.48 */
-const GESTES_DU_TRAJET: { [N in NomDOpDuTrajet]: GesteDuTrajet<N> } = {
+const GESTES_DU_TRAJET: { [N in OpDuTrajet['op']]: GesteDuTrajet<N> } = {
   meteoDuProchainJet: {
     refus: (s) => (trajetTerrestre(s) ? null : { motif: 'horsDuTrajet' }),
     jouer: (get, set, o) => poserLaMeteoDuProchainJet(get, set, o.mod),
@@ -378,7 +378,7 @@ export const appliquerLaBeteCedee: CascadeApplier = (get, set, step) => {
 export const porteurDuTrajet = (ctx: ContexteDuMonde): string | undefined => ctx.porteur ?? ctx.heros()[0];
 
 /** Le geste de l'op du trajet `o` : la table indexée par son nom. */
-export const gesteDuTrajet = <N extends NomDOpDuTrajet>(o: { op: N }): GesteDuTrajet<N> => GESTES_DU_TRAJET[o.op];
+export const gesteDuTrajet = <N extends OpDuTrajet['op']>(o: { op: N }): GesteDuTrajet<N> => GESTES_DU_TRAJET[o.op];
 
 /** Le modificateur `mod` du prochain jet de Météo du trajet terrestre en cours (`TravelPlan.prochaineMeteo`), servi à la
  *  Météo de l'Étape suivante. EDOC 054 l.51 */

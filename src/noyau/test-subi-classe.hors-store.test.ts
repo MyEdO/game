@@ -45,7 +45,7 @@ import { resolveCritique } from '../engine/critical';
 import { valeurAuxDes } from '../engine/formule';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
-import { estOpDeLaBourseDuGroupe, estOpDePretDeTalent, estOpDIntermede } from '../engine/famillesDOps';
+import { estOpDeLaBourseDuGroupe, estOpDIntermede } from '../engine/famillesDOps';
 import { avecLaTestee } from '../engine/brancheDuTest';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { OpsCtx } from '../engine/ops/contexte';
@@ -111,7 +111,7 @@ const slDe = (issue: boolean): number => (issue ? 2 : -14);
 const deDe = (issue: boolean): number => (issue ? 1 : 98);
 
 /** Un Talent se prête au nom de l'Activité qui porte le nœud (`preterUnTalent`). */
-const preteUnTalent = (n: Noeud): boolean => opsDesBranches(n.node).some(estOpDePretDeTalent);
+const preteUnTalent = (n: Noeud): boolean => opsDesBranches(n.node).some((o) => o.op === 'preterUnTalent');
 
 /** Le porteur d'un Flow de scène : le sujet, et l'Activité au nom de laquelle il prête un Talent. */
 const porteurDuNoeud = (n: Noeud): PorteurDuFlow => (preteUnTalent(n) ? { heroId: 'h3', activite: n.entryId as PorteurDuFlow['activite'] } : { heroId: 'h3' });

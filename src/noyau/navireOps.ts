@@ -1,6 +1,6 @@
 /**
  * La cible `navire` d'un EffectOp (#1652) : la COQUE du navire de campagne — sa coque de trajet quand un
- * voyage la porte, sinon sa coque bâtie depuis `vessel` (l'escale). Les ops de NAVIRE (`OPS_DU_NAVIRE`,
+ * voyage la porte, sinon sa coque bâtie depuis `vessel` (l'escale). Les ops de NAVIRE (`FAMILLES_DU_NAVIRE`,
  * `engine/ops.ts`) s'y résolvent ici, les autres passent par `applyLeafOps` sur cette coque, puis ses
  * Blessures sont persistées sur `vessel.wounds`. MDG 79 l.5-46, l.52-181
  */

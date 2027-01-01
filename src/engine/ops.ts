@@ -16,34 +16,16 @@ import { OPS_DE_LA_SCENE } from './ops/monde';
 import type { Combatant } from './types';
 import { type OpsCtx, attribuerLesEffetsPoses } from './ops/contexte';
 import type { Applique } from './faits';
-import { MARQUEURS_DE_COMBAT, OPS_DU_MONDE, OPS_DU_NAVIRE } from './famillesDOps';
+import { FAMILLES_DU_NOYAU, estOpDeFamille, type NomDOpDeFamille } from './famillesDOps';
+import type { FamilleDOp } from '../data/schemas/grammaire/mecanique/constantes/constanteDOp';
 import { opSansObjet } from './ops/sansObjet';
 import { lierLaRetenue } from './items/retenue';
 import { reconcilierLesBlessures, syncDerivedConditions } from './conditions';
 
-/** Les ops que `applyOps` passe, jouées par le noyau à leur seul site. `reparerUnObjet` se joue des deux côtés : sur l'objet en jeu ici, à
- *  l'intermède là-bas. */
-export const OPS_DU_NOYAU = [
-  ...OPS_DU_MONDE.filter((op) => op !== 'reparerUnObjet'), ...OPS_DU_NAVIRE, ...MARQUEURS_DE_COMBAT, 'grantFreeAttack', 'interruptFocus', 'avancerLaCoque',
-  'conduire', 'subirUnProbleme', 'desarconner', 'chain', 'delayed', 'attaquesSubies',
-] as const satisfies readonly GameOp['op'][];
-
-/** Les passifs que rien ne pose : une source les porte, leur collecteur les lit (colonne « Résolveurs » de
- *  `docs/vocabulaire-mecanique.md`). */
-export const OPS_SEULEMENT_LUES = [
-  'weaponRollMod', 'weaponDamageMod', 'armourPierce', 'critOnRoll', 'multiplieLesBlessures', 'confereDesQualites', 'parerLesTirs', 'marcheSousEtat',
-  'esquiveInterdite', 'jetDeTraitDivise', 'issueDeSeance', 'traitSuspendu', 'statutAuxTests', 'difficulteEnversLesFideles', 'statutDouble',
-  'disponibilite', 'decalageDeMeteo', 'determinationAuTestEtendu', 'desertionALaRelache', 'refusDeServir', 'fuiteDeCargaison', 'plafondDeVol',
-  'assistance', 'ralentitLAssaut', 'invisibleJusquAuTir', 'demasquerLeFaux', 'serrureDuGraveur', 'chatieLesProfanateurs', 'echecDuSortHostile', 'briseALaPlaceDeLArmure',
-  'initiativeContre', 'tailleEnForceOpposee', 'sentinelle', 'sonEtouffe', 'facteurDeTemps', 'plafondDActivites', 'remiseEnPx', 'attackKeyword', 'subsisterAvecPeu',
-  'nourriParLeFourrage', 'nourrirLesSiens', 'castingNumberMod', 'multiplieLesSorts', 'imparfaiteMineureIgnoree', 'dissipeParForceMentale',
-  'dissipationSansPortee', 'imposeLeDe', 'maladresseEvitable', 'magieSure', 'ventsSurLesSorts', 'blessuresContreDR', 'incomingSpellDRMod',
-  'grantCareerSkill', 'ouvrirDesTalents', 'incomingAdvantage',
-] as const satisfies readonly GameOp['op'][];
-
-type OpJouee = Exclude<GameOp['op'], (typeof OPS_DU_NOYAU | typeof OPS_SEULEMENT_LUES)[number]>;
-const SANS_JOUEUR: ReadonlySet<GameOp['op']> = new Set([...OPS_DU_NOYAU, ...OPS_SEULEMENT_LUES]);
-const aSonJoueur = (o: GameOp): o is OpDe<OpJouee> => !SANS_JOUEUR.has(o.op);
+/** Les familles sans joueur ici : le noyau joue leurs ops, ou leur collecteur les lit. */
+const FAMILLES_SANS_JOUEUR = [...FAMILLES_DU_NOYAU, 'lue'] as const satisfies readonly FamilleDOp[];
+type OpJouee = Exclude<GameOp['op'], NomDOpDeFamille<(typeof FAMILLES_SANS_JOUEUR)[number]>>;
+const aSonJoueur = (o: GameOp): o is OpDe<OpJouee> => !estOpDeFamille(o, ...FAMILLES_SANS_JOUEUR);
 
 /** Le joueur de chaque op que le moteur joue. */
 export const JOUEURS: { readonly [K in OpJouee]: JoueurDOp<K> } = {

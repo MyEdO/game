@@ -285,8 +285,6 @@ src/data/                   NOTRE base APP-OWNED (JSON commité) + index.ts (acc
                             (#1692) ; deux gardes structurelles le tiennent : `index-vivant-guard.test.ts`
                             (aucun index figé à l'import sur un dataset du seam) et
                             `seam-ecriture-guard.test.ts` (aucun `push`/`splice` hors `overrides.ts`)
-                            VALEURS NEUVES de l'atelier qui ne lisent que schémas et donnée
-                            (`valeursNeuves.ts`) : le défaut d'une union fermée est son premier membre, lu au schéma
   schemas/                    CONTRAT de la donnée. Chaque dataset a UN def (`defs/<domaine>/<nom>.ts`,
                               `defs-scenes/<nom>.ts`) qui DÉCLARE son document par la fabrique
                               `document()` (`grammaire/document.ts`) : enveloppe commune posée par la
@@ -525,8 +523,9 @@ src/noyau/                  ORCHESTRATION du jeu, sans hôte : la fermeture d'im
                             Ses valeurs neuves (péripétie, port, marché) : `peripetieNeuve`, `portNeuf`, `marcheNeuf`.
   valeursNeuves.ts          VALEURS NEUVES de l'atelier qui lisent le moteur ou le monde : `newOp`,
                             `formulaForShape`/`shapeOf`, `newEffect`. Celles qui ne lisent que schémas et
-                            donnée vivent dans `data/valeursNeuves.ts` (`recast`,
-                            les blocs neufs d'un Flow authoré `noeudTestNeuf`/`blocNeuf`, `emptyStatblock`).
+                            donnée vivent dans `data/schemas/catalogue/valeursNeuves.ts` (`recast`,
+                            `emptyStatblock`) ; le Test neuf d'un Flow authoré (`noeudTestNeuf`), dans
+                            `data/schemas/grammaire/mecanique/testNeuf.ts`.
   combat/                     flux de combat tour par tour (IA, attaques, effets, fin de combat), un module
                               par sujet : registre.ts (tables posées au jeu), derouleDuTour.ts, tourPilote.ts,
                               attaque.ts, defense.ts, resolution.ts, coup.ts, critique.ts, deplacement.ts,

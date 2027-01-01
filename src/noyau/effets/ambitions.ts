@@ -1,4 +1,4 @@
-import type { OpDesAmbitions } from '../../engine/famillesDOps';
+import type { OpDeFamille } from '../../engine/famillesDOps';
 import { garanti } from '../../lib/garanti';
 import type { Get, Set as SetFn } from '../flowTypes';
 import { ambitionsDeLaPartie } from '../monde/resolveursDuNarratif';
@@ -19,7 +19,7 @@ export function perdreLAmbition(get: Get, set: SetFn, ambitionId: string, heroId
 }
 
 /** Joue l'op d'Ambition `o` sur les héros `heros` : une place par porteur distinct, la plus ancienne accomplie de chacun, ou celles d'une sorte perdues. */
-export function jouerLOpDesAmbitions(get: Get, set: SetFn, o: OpDesAmbitions, heros: readonly string[]): [] {
+export function jouerLOpDesAmbitions(get: Get, set: SetFn, o: OpDeFamille<'ambitions'>, heros: readonly string[]): [] {
   if (o.op === 'accomplirUneAmbition') heros.forEach((id) => accomplirLaPlusAncienne(get, set, o.sortes, id, !!o.partout));
   else if (o.op === 'abandonnerLAmbition') heros.forEach((id) => abandonnerLaSorte(get, set, o.sorte.id, id));
   else {

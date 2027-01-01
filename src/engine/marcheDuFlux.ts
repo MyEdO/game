@@ -8,7 +8,6 @@ import { metalOuGemmeSchema } from '../data/schemas/grammaire/valeurs/armure';
 import { idDeLieuSchema } from '../data/schemas/grammaire/lieu';
 import { type Difficulty } from './types';
 import { ciblePsy } from './psych/ciblage';
-import { estNomDAttaqueGratuite } from './famillesDOps';
 import { estAuDR} from './formule';
 import { type Id } from '../data/schemas/grammaire/ref';
 import { estObjet } from '../lib/objet.mjs';
@@ -136,7 +135,7 @@ function flowSeRejoue<E>(flow: Flow<E>): boolean {
  *  saute sinon. `horsDeLaBrique` : ne lit que les frappes hors de tout `pourChaque`, contre la cible de l'effet. #7491 */
 export function flowHasFreeAttack<E = EffectOp>(flow: Flow<E>, horsDeLaBrique = false): boolean {
   return !walkFlow(flow, (n) => (horsDeLaBrique && n.kind === 'pourChaque' ? 'ignorer'
-    : n.kind === 'effet' && flowPorteUneOp(n, (o) => estNomDAttaqueGratuite(o.op)) ? 'stop' : undefined));
+    : n.kind === 'effet' && flowPorteUneOp(n, (o) => o.op === 'grantFreeAttack') ? 'stop' : undefined));
 }
 
 /** Genre du porteur d'une racine de Flow de scène — les portées de `Warning` de `validateScene`. */

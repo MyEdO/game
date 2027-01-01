@@ -2,7 +2,7 @@
  * Évaluateur générique de l'IA — PUR et déterministe : le coup d'arme, le Sort, la manœuvre et tout effet à la même
  * échelle, la Blessure-équivalent pour le camp de qui agit (l'unité d'`ai.ts`).
  *
- * La valeur d'un effet n'est PAS lue dans une catégorie : ses `GameOp` se mesurent sur qui les subit (`MESURE_DES_OPS`),
+ * La valeur d'un effet n'est PAS lue dans une catégorie : ses `GameOp` se mesurent sur qui les subit (`mesureDe`),
  * celles que sa fiche montre jouées ENSEMBLE sur un clone (`bienfaitDesOps`), pesées à la chance de chaque issue, × fiabilité
  * d'incantation (`landProb`, fourni par l'appelant) × opposition (Sorts de Contact/résistés, LDB 46 l.106-108).
  *
@@ -91,7 +91,7 @@ import {
   auraPosee,
   effetsDuRound,
   foisParRound,
-  MESURE_DES_OPS,
+  mesureDe,
   nullifieUnType,
   partDesFaces,
   PART_DUNE_GARDE,
@@ -100,7 +100,6 @@ import {
   tireAuRound,
   VALEUR_DUN_TEST,
   voirDansLeNoir,
-  type MesureDOp,
   type Mesurage,
   type PriseSurLeTour,
 } from './mesureDesOps';
@@ -289,7 +288,7 @@ const forceEnCombat = (c: Combatant, adverse: Combatant, ctx: OpEvalCtx, cat: Ca
   actionParRound(c, adverse, ctx, cat) - meilleurCoup(adverse, c, cat, { nu: ctx.coupNu }) + mouvementParRound(c, ctx.lieu, cat);
 
 /** L'op prend-elle sur le Tour de qui la subit ? */
-const prendSurLeTour = (op: GameOp): boolean => estOpDuCombattant(op) && typeof MESURE_DES_OPS[op.op] === 'object';
+const prendSurLeTour = (op: GameOp): boolean => estOpDuCombattant(op) && typeof mesureDe(op) === 'object';
 
 /** Ce que porte une fiche et que son coup ni son Mouvement ne montrent ; `tours` : ses effets qui prennent sur son Tour à chaque Round. */
 interface PortHorsDuCoup { tours: readonly TriggeredEffect[]; sources: readonly TriggerSource[]; auras: ReturnType<typeof aurasDeLActeur>; passifs: readonly GameOp[]; immunites: readonly string[]; voit: boolean }
@@ -304,7 +303,7 @@ function portHorsDuCoup(c: Combatant, cat: Catalogue): PortHorsDuCoup {
       return effects.length ? [{ ...s, effects }] : [];
     }),
     auras: aurasDeLActeur(c, cat),
-    passifs: [...passiveMods(c, cat).map(({ op }) => op), ...(c.weapons ?? []).flatMap((w) => weaponPassiveOps(w, cat))].filter((op) => op.op !== 'aura' && estOpDuCombattant(op) && typeof MESURE_DES_OPS[op.op] !== 'string'),
+    passifs: [...passiveMods(c, cat).map(({ op }) => op), ...(c.weapons ?? []).flatMap((w) => weaponPassiveOps(w, cat))].filter((op) => op.op !== 'aura' && estOpDuCombattant(op) && typeof mesureDe(op) !== 'string'),
     immunites: immunityTypes(c.traits, cat),
     voit: traitSeesInDark(c.traits, cat),
   };
@@ -338,7 +337,7 @@ function priseSurLeTour(auteur: Combatant, sujet: Combatant, prises: readonly Ga
   if (!prises.length && !tours.length) return { ote: 0, inactif: false };
   const resteSous = (ops: readonly GameOp[], de: Combatant): { action: number; immobile: number } => {
     const m = mesurage(de, sujet, 1, ctx);
-    const restes = ops.map((op) => (MESURE_DES_OPS[op.op as NomDOpDuCombattant] as PriseSurLeTour).tour(op, m));
+    const restes = ops.map((op) => (mesureDe(op as Extract<GameOp, { op: NomDOpDuCombattant }>) as PriseSurLeTour).tour(op, m));
     return { action: Math.min(m.action(), ...restes.map((x) => x.action)), immobile: restes.some((x) => x.immobile) ? 1 : 0 };
   };
   const pleine = mesurage(auteur, sujet, 1, ctx).action();
@@ -529,7 +528,7 @@ const malDuTourbillon = (id: string, auteur: Combatant, sujet: Combatant, ctx: O
   PART_DUNE_GARDE * ctx.horizon * (mouvementParRound(sujet, ctx.lieu, cat) - bienfaitDesOps(auteur, sujet, [{ op: 'wounds', amount: garanti(findWhirlpool(id, cat), id, 'tourbillon').ic }], ctx));
 
 /** Le BIENFAIT des `ops` de `auteur` pour qui les subit, en Blessures-équivalent, négatif quand elles le desservent : chacune à
- *  sa mesure (`MESURE_DES_OPS`), celles de la fiche ensemble (`gainDeLaFiche`). Une op sans objet n'y change rien. */
+ *  sa mesure (`mesureDe`), celles de la fiche ensemble (`gainDeLaFiche`). Une op sans objet n'y change rien. */
 export function bienfaitDesOps(auteur: Combatant, sujet: Combatant, ops: readonly GameOp[], ctx: OpEvalCtx): number {
   if (ctx.degatsSeuls) return bienfaitDesOps(auteur, sujet, ops.filter(opIsDamage), toutLEffet(ctx));
   const cat = catalogueDu(ctx);
@@ -550,14 +549,14 @@ export function bienfaitDesOps(auteur: Combatant, sujet: Combatant, ops: readonl
       if (ctx.objet !== undefined && joueLObjetVise(op)) surFiche.push({ op, rounds: ctx.horizon });
       continue;
     }
-    const mesure = MESURE_DES_OPS[op.op] as MesureDOp<NomDOpDuCombattant>;
+    const mesure = mesureDe(op);
     const table = op.op === 'rollTable' ? op.table?.id : undefined;
     // La fin d'un État en cours de mesure se compte dans sa durée (`roundsDeLEtat`).
     if (mesure === 'horsCombat' || (table && ctx.enCours?.includes(table)) || (op.op === 'removeCondition' && op.id && ctx.enCours?.includes(cleDUnPorteur(sujet, `cond:${op.id.id}`)))) continue;
     const rounds = roundsDeLOp(op, auteur, sujet, ctx, cat, liberations);
     // Un modificateur qu'un seul jet consomme sert un Round.
     if (mesure === 'fiche') surFiche.push('usage' in op && op.usage ? { op: { ...op, usage: undefined }, rounds: 1 } : { op, rounds });
-    const reste = typeof mesure === 'object' ? (mesure as PriseSurLeTour).reste : mesure === 'fiche' ? undefined : mesure as (op: GameOp, m: Mesurage) => number | GameOp;
+    const reste = typeof mesure === 'object' ? mesure.reste : mesure === 'fiche' ? undefined : mesure;
     if (typeof mesure === 'object') prises.push({ op, rounds });
     const mesuree = reste?.(op, mesurage(auteur, sujet, rounds, { ...ctx, miracleCompte, ...(auxInvoques.length ? { auxInvoques } : {}), ...(unSeulOrdre ? { unSeulOrdre } : {}), ...(table ? { enCours: [...ctx.enCours ?? [], table] } : {}) }));
     if (op.op === 'wounds' && mesuree) miracleCompte = true;

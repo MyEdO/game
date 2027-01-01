@@ -6,7 +6,7 @@ import { parserSousCatalogue } from './schemas/catalogue/references';
 import { CONDITIONS_RESERVEES } from './schemas/grammaire/mecanique/regimes';
 import { conditionSchema, type Condition } from './schemas/grammaire/mecanique/conditions';
 import { customStatblockSchema } from './schemas/defs-scenes/communs';
-import { noeudTestNeuf } from './valeursNeuves';
+import { noeudTestNeuf } from './schemas/grammaire/mecanique/testNeuf';
 import { CONDITION_TOUJOURS, emptyStatblock, recastSousCatalogue } from './schemas/catalogue/valeursNeuves';
 import { CLASSE_DE_L_ATELIER, CROISSANCE_DE_L_ATELIER, OBJET_DE_L_ATELIER, refusHorsSentinelle } from './schemas/catalogue/valeursNeuves.testkit';
 import { sceneFlowSchema } from './schemas/defs-scenes/effets';

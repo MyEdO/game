@@ -18,16 +18,13 @@ import { conditionSchema } from '../../src/data/schemas/grammaire/mecanique/cond
 import { effetsDeSortSchema } from '../../src/data/schemas/grammaire/sort.ts'
 import { effetDeclencheDeManoeuvreSchema } from '../../src/data/schemas/grammaire/mecanique/usages.ts'
 import {
-  estNomDAttaqueGratuite,
-  estNomDAttaquesSubies,
-  estNomDeMarqueurDeCombat,
-  estNomDeZone,
-  estNomDOpDesHerosVises,
-  estNomDOpDifferee,
-  estNomDOpDuGroupe,
-  estNomDOpDuNavire,
+  FAMILLES_DES_HEROS_VISES,
+  FAMILLES_DU_GROUPE,
+  FAMILLES_DU_NAVIRE,
+  FAMILLES_DU_NOYAU,
+  nomsDOpDeFamille,
 } from '../../src/engine/famillesDOps.ts';
-import { JOUEURS, OPS_DU_NOYAU, OPS_SEULEMENT_LUES } from '../../src/engine/ops.ts'
+import { JOUEURS } from '../../src/engine/ops.ts'
 import { defDe, enfantsDe, ouverts, valeursAdmises } from '../../src/data/schemas/grammaire/descente.ts'
 import { DECLENCHEURS_D_ATTAQUE_GRATUITE } from '../../src/engine/flowCore.ts'
 import { nomDeNoeud } from '../../src/data/schemas/grammaire/meta.ts'
@@ -213,7 +210,7 @@ function rendu() {
   const flows = [...new Map([flowDeManoeuvre, effetsDeSortSchema].flatMap((s) => lireBranches(s, 'kind')).map((b) => [b.name, b])).values()]
   const declencheurs = loadSource(DECLENCHEURS_SRC)
 
-  const RESOLUTION = new Map([...Object.keys(JOUEURS).map((op) => [op, 'jouée']), ...OPS_DU_NOYAU.map((op) => [op, 'au noyau']), ...OPS_SEULEMENT_LUES.map((op) => [op, 'lue'])])
+  const RESOLUTION = new Map([...Object.keys(JOUEURS).map((op) => [op, 'jouée']), ...nomsDOpDeFamille(...FAMILLES_DU_NOYAU).map((op) => [op, 'au noyau']), ...nomsDOpDeFamille('lue').map((op) => [op, 'lue'])])
   const OP_NAMES = opRows.map((r) => r.name)
   const RESOLVERS = measureResolvers(OP_NAMES)
   const DATA_USAGE = measureDataUsage(OP_NAMES)
@@ -343,14 +340,14 @@ function rendu() {
   out += `Les formes ci-dessous sont celles des charges du schéma général. Les porteurs déclarent les champs réservés ou à choix qu’ils admettent.\n\n`
   out += `- Champs réservés : ${CHAMPS_RESERVES.map((n) => `\`${n}\``).join(', ')}.\n`
   out += `- Champs à choix : ${CHAMPS_A_CHOIX.map((n) => `\`${n}\``).join(', ')}.\n`
-  out += `- Ops des héros visés, refusées par toute famille hors du régime \`opsDesHerosVises\` (\`REGIMES_DES_HEROS_VISES\`, seul admis par une liste jouée une fois par héros : conséquence de rangée de table, \`delayed\`, \`tirageDeDivinite.ops\`) : ${Object.keys(OP_DEFS).filter(estNomDOpDesHerosVises).map((n) => `\`${n}\``).join(', ')}.\n`
-  out += `- Ops du groupe, refusées par toute famille hors du régime \`opsDuGroupe\` (\`REGIMES_DU_MONDE\` : ${Object.keys(REGIMES_DU_MONDE).map((n) => `\`${n}\``).join(', ')}) : ${Object.keys(OP_DEFS).filter(estNomDOpDuGroupe).map((n) => `\`${n}\``).join(', ')}.\n`
-  out += `- Ops de navire, refusées par toute famille hors du régime \`opsDuNavire\`, admises dans une feuille de scène à \`on: navire\` (\`REGIMES_DE_SCENE\`) : ${Object.keys(OP_DEFS).filter(estNomDOpDuNavire).map((n) => `\`${n}\``).join(', ')}.\n`
-  out += `- Attaques subies, refusées par toute famille hors du régime \`attaquesSubies\` (\`REGIMES_DE_SCENE\`), seules dans une feuille de scène à cible unique : ${Object.keys(OP_DEFS).filter(estNomDAttaquesSubies).map((n) => `\`${n}\``).join(', ')}.\n`
-  out += `- Ops différées, refusées par toute famille hors du régime \`opsDifferees\` (feuille de scène, sort, consommable), programmées au premier niveau de leur feuille : ${Object.keys(OP_DEFS).filter(estNomDOpDifferee).map((n) => `\`${n}\``).join(', ')}.\n`
-  out += `- Zones, refusées par toute famille hors du régime \`zones\` (sort, effet déclenché d'une source énumérée, \`REGIMES_DES_EFFETS_DECLENCHES\`) : ${Object.keys(OP_DEFS).filter(estNomDeZone).map((n) => `\`${n}\``).join(', ')}.\n`
-  out += `- Attaques gratuites, refusées par toute famille hors du régime \`attaquesGratuites\` (effet déclenché à ${DECLENCHEURS_D_ATTAQUE_GRATUITE.map((d) => `\`${d}\``).join(', ')}, passif de Psychologie) : ${Object.keys(OP_DEFS).filter(estNomDAttaqueGratuite).map((n) => `\`${n}\``).join(', ')}.\n`
-  out += `- Ops internes au combat, admises par aucune famille d'auteur (\`marqueursDeCombat\`) : ${Object.keys(OP_DEFS).filter(estNomDeMarqueurDeCombat).map((n) => `\`${n}\``).join(', ')}.\n\n`
+  out += `- Ops des héros visés, refusées par toute famille hors du régime \`opsDesHerosVises\` (\`REGIMES_DES_HEROS_VISES\`, seul admis par une liste jouée une fois par héros : conséquence de rangée de table, \`delayed\`, \`tirageDeDivinite.ops\`) : ${nomsDOpDeFamille(...FAMILLES_DES_HEROS_VISES).map((n) => `\`${n}\``).join(', ')}.\n`
+  out += `- Ops du groupe, refusées par toute famille hors du régime \`opsDuGroupe\` (\`REGIMES_DU_MONDE\` : ${Object.keys(REGIMES_DU_MONDE).map((n) => `\`${n}\``).join(', ')}) : ${nomsDOpDeFamille(...FAMILLES_DU_GROUPE).map((n) => `\`${n}\``).join(', ')}.\n`
+  out += `- Ops de navire, refusées par toute famille hors du régime \`opsDuNavire\`, admises dans une feuille de scène à \`on: navire\` (\`REGIMES_DE_SCENE\`) : ${nomsDOpDeFamille(...FAMILLES_DU_NAVIRE).map((n) => `\`${n}\``).join(', ')}.\n`
+  out += `- Attaques subies, refusées par toute famille hors du régime \`attaquesSubies\` (\`REGIMES_DE_SCENE\`), seules dans une feuille de scène à cible unique : ${nomsDOpDeFamille('attaqueSubie').map((n) => `\`${n}\``).join(', ')}.\n`
+  out += `- Ops différées, refusées par toute famille hors du régime \`opsDifferees\` (feuille de scène, sort, consommable), programmées au premier niveau de leur feuille : ${nomsDOpDeFamille('differee').map((n) => `\`${n}\``).join(', ')}.\n`
+  out += `- Zones, refusées par toute famille hors du régime \`zones\` (sort, effet déclenché d'une source énumérée, \`REGIMES_DES_EFFETS_DECLENCHES\`) : ${nomsDOpDeFamille('zone').map((n) => `\`${n}\``).join(', ')}.\n`
+  out += `- Attaques gratuites, refusées par toute famille hors du régime \`attaquesGratuites\` (effet déclenché à ${DECLENCHEURS_D_ATTAQUE_GRATUITE.map((d) => `\`${d}\``).join(', ')}, passif de Psychologie) : ${nomsDOpDeFamille('attaqueGratuite').map((n) => `\`${n}\``).join(', ')}.\n`
+  out += `- Ops internes au combat, admises par aucune famille d'auteur (\`marqueursDeCombat\`) : ${nomsDOpDeFamille('marqueur').map((n) => `\`${n}\``).join(', ')}.\n\n`
   out += `| Op | Champs | Résolution | Résolveurs | Donnée | Libellé |\n|---|---|---|---|---|---|\n`
   for (const r of [...opRows].sort((a, b) => parLibelle(a.name, b.name))) {
     const resolution = RESOLUTION.get(r.name)
