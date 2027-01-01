@@ -111,6 +111,7 @@ export {
   formatImperial,
   formatJourImperial,
   heureImperiale,
+  dureeEnJours,
   jourImperial,
   joursParSemaine,
   MINUTES_PER_DAY,

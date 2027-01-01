@@ -21,7 +21,7 @@ import { annonceDEvenementSchema } from '../grammaire/evenementDeRound';
 import { idDeLieuSchema } from '../grammaire/lieu';
 import { sceneFlowSchema, type Flow } from './effets';
 import type { GameOp } from '../grammaire/mecanique/typesDesOps';
-import { gameOpSchema } from '../grammaire/mecanique/declarationsRecursives';
+import { DE_SCENE } from '../grammaire/mecanique/declarationsRecursives';
 
 const oui = z.literal(true);
 /** L'Effet d'un document de scène, sous le type que joue le noyau. */
@@ -123,7 +123,7 @@ export const reglageDesLieutenantsSchema = nommerChamps(z.strictObject({
  *  un membre d'une compagnie de cette faction la forme (`transfuge`). MyEdO/game#5959 ; MyEdO/game#7467 */
 export const leveeDeFactionSchema = nommerChamps(z.strictObject({
   profil: texte, label: texte, rythme: dureeEnJoursSchema, plafond: compte,
-  puis: z.array(gameOpSchema as unknown as z.ZodType<GameOp>).readonly().optional(), cachee: oui.optional(), transfugeDe: idDe('faction').optional(),
+  puis: z.array(DE_SCENE.gameOp as unknown as z.ZodType<GameOp>).readonly().optional(), cachee: oui.optional(), transfugeDe: idDe('faction').optional(),
 }), { profil: { label: 'profil', texte: { regime: 'technique' } }, label: { label: 'libellé', texte: { regime: 'designation' } }, rythme: { label: 'rythme' }, plafond: { label: 'plafond' }, puis: { label: 'ops du premier membre' }, cachee: { label: 'cachée' }, transfugeDe: { label: 'transfuge de' } });
 
 /** La réponse à un grief : le profil (`profil`) et le libellé (`label`) de la compagnie que lève sa puissance lésée.
@@ -273,22 +273,26 @@ const ouvertureSchema = nommerChamps(z.strictObject({
 /** Les films de la campagne, chacun par son dossier de la page construite (`films/`) : celui qu'on montre avant une partie neuve, et celui de chaque faction, une fois choisie. */
 const filmsSchema = nommerChamps(z.strictObject({ ouverture: texte.optional(), factions: z.record(texte, texte) }), { ouverture: { label: 'ouverture', texte: { regime: 'technique' } }, factions: { label: 'factions', texte: { regime: 'technique' } } });
 
+/** Les réglages d'un monde ouvert, sans base à fonder ni semaine 0 : d'où viennent ses valeurs (`maison`) ; combien de héros engage son groupe ; son tour. MyEdO/game#8129 */
+export const reglagesDuMondeOuvertSchema = nommerChamps(z.strictObject({ maison: texte, tailleDuGroupe: compte, tour: reglageDuTourSchema }), {
+  maison: { label: 'arbitrage maison', texte: { regime: 'atelier' } }, tailleDuGroupe: { label: 'taille du groupe' }, tour: { label: 'tour' },
+});
+export type ReglagesDuMondeOuvert = z.output<typeof reglagesDuMondeOuvertSchema>;
+
 /** Les réglages d'une campagne : d'où viennent ses valeurs (`maison`) ; combien de héros engage son groupe ; la Compétence qui désigne le successeur d'un patron mort ; la bourse
  *  de départ d'une compagnie ; son ouverture ; ce que chaque membre fait d'office de sa semaine, dans l'ordre ; son tour ; ses niveaux de difficulté, dans l'ordre où ils s'offrent ;
  *  sa semaine 0, son guide et ses films. */
 export const reglagesDeCampagneSchema = nommerChamps(z.strictObject({
-  maison: texte,
-  tailleDuGroupe: compte,
+  ...reglagesDuMondeOuvertSchema.shape,
   successeur: ref('skill').optional(),
   richesseDeDepart: moneySchema,
   ouverture: ouvertureSchema,
   semaine: refs('activity'),
-  tour: reglageDuTourSchema,
   niveaux: listeCle(niveauDeDifficulteSchema, 'id').readonly(),
   semaineZero: semaineZeroSchema,
   guide: guideSchema,
   films: filmsSchema.optional(),
-}), { maison: { label: 'arbitrage maison', texte: { regime: 'atelier' } }, tailleDuGroupe: { label: 'taille du groupe' }, successeur: { label: 'Compétence du successeur' }, richesseDeDepart: { label: 'richesse de départ' }, ouverture: { label: 'ouverture' }, semaine: { label: 'semaine d’office' }, tour: { label: 'tour' }, niveaux: { label: 'niveaux de difficulté' }, semaineZero: { label: 'semaine 0' }, guide: { label: 'guide' }, films: { label: 'films' } }).superRefine((r, ctx) => {
+}), { ...metaDesChamps(reglagesDuMondeOuvertSchema, { exigees: true }), successeur: { label: 'Compétence du successeur' }, richesseDeDepart: { label: 'richesse de départ' }, ouverture: { label: 'ouverture' }, semaine: { label: 'semaine d’office' }, niveaux: { label: 'niveaux de difficulté' }, semaineZero: { label: 'semaine 0' }, guide: { label: 'guide' }, films: { label: 'films' } }).superRefine((r, ctx) => {
   const niveaux = r.niveaux.map((n) => n.id);
   for (const [issue, { niveau }] of Object.entries(r.guide.conseils)) {
     if (!niveaux.includes(niveau)) ctx.addIssue({ code: 'custom', path: ['guide', 'conseils', issue, 'niveau'], message: `« ${niveau} » n’est pas un niveau de la campagne : ${niveaux.join(', ')}` });
