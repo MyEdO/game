@@ -244,8 +244,8 @@ describe('garde-robe.json — têtes, coiffures, emplacements, pièces, ensemble
   });
 
   it('une clé de charge sur une tête ou une coiffure est refusée', () => {
-    expect(refus(avec('race-de-test', { categorie: 'vetement' }))).toMatch(/« categorie » n’appartient qu’au\(x\) cas kind « piece » — refusée sur « race-de-test » \(kind « tete »\)/);
-    expect(refus(avec('crane-rase-de-test', { emplacement: { id: 'emplacement-de-test' } }))).toMatch(/« emplacement » n’appartient qu’au\(x\) cas kind « piece » — refusée sur « crane-rase-de-test » \(kind « coiffure »\)/);
+    expect(refus(avec('race-de-test', { categorie: 'vetement' }))).toMatch(/« categorie » n’appartient qu’au cas kind « piece » — refusée sur « race-de-test » \(kind « tete »\)/);
+    expect(refus(avec('crane-rase-de-test', { emplacement: { id: 'emplacement-de-test' } }))).toMatch(/« emplacement » n’appartient qu’au cas kind « piece » — refusée sur « crane-rase-de-test » \(kind « coiffure »\)/);
   });
 
   it('un emblème sans dessin est refusé, comme un dessin sur une autre ligne', () => {
@@ -470,7 +470,7 @@ describe('garde-robe.json — têtes, coiffures, emplacements, pièces, ensemble
     });
 
     it('seule une coiffure rase la tête', () => {
-      expect(refus(avec('race-de-test', { rase: true }))).toMatch(/« rase » n’appartient qu’au\(x\) cas kind « coiffure » — refusée sur « race-de-test » \(kind « tete »\)/);
+      expect(refus(avec('race-de-test', { rase: true }))).toMatch(/« rase » n’appartient qu’au cas kind « coiffure » — refusée sur « race-de-test » \(kind « tete »\)/);
     });
   });
 

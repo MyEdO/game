@@ -105,7 +105,7 @@ export function continueRiverDayAfterExposure(get: Get, set: Set, done?: Pending
     return;
   }
 
-  // MDG 15 l.9
+  // MSRC 37 l.91
   const places = { ...placesOfKind(route.inns ? 'auberge' : 'camp'), ...(get().vessel ? { bord: true } : {}) };
   ouvrirLeRepos(get, set, { places, lieu: routeLieu(plan), travelHalt: true, travelDay: jour });
 }
@@ -308,7 +308,7 @@ export function heurterLEcluse(get: Get, set: Set, id: string, dr: number, rang:
   if (aCoule(get())) return { applique, insert };
   if (infligees && blessuresDeLaPorte === undefined) {
     insert.push(garanti(dieStep({
-      id: `${id}-porte`, kind: PORTE_DE_L_ECLUSE, worldOwner: true, icon: 'nautique/coque', label: t('fleuve.porteDeLEcluse'), unite: 'Blessures', spec: { ...peril.ecluse.blessuresDeLaPorte.dice },
+      id: `${id}-porte`, kind: PORTE_DE_L_ECLUSE, worldOwner: true, icon: 'nautique/coque', label: t('fleuve.porteDeLEcluse'), unite: t('jet.unite.blessures'), spec: { ...peril.ecluse.blessuresDeLaPorte.dice },
     }), id, 'dé des Blessures de la porte'));
   }
   if (!entre) return { applique, insert: [...insert, approcheDeLEcluse(get, `${id}-retour`)] };

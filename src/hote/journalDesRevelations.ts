@@ -1,5 +1,5 @@
 /** La phrase de ce qu'un Sort révèle (op `reveler`), que rend le journal. #6255 */
-import { listeEt, pluriel, t } from '../i18n';
+import { listeEt, t } from '../i18n';
 import {
   CHAR_LABELS,
   formatMoney,
@@ -51,7 +51,7 @@ const libellesDe = (category: string, ids: readonly string[]): string => ids.map
 
 /** Un maléfice : son nom, ce qu'il lui reste à courir et ce qui le lève. RM 48 l.51 */
 const texteDuMalefice = ({ sort, reste, levee }: MaleficeRevele): string => `${refLabel('spells', { id: sort })} (${[
-  !reste ? t('journal.revelation.malefice.sansTerme') : 'rounds' in reste ? t('journal.revelation.malefice.rounds', { n: reste.rounds, s: pluriel(reste.rounds) }) : t('journal.revelation.malefice.jusqua', { date: jourImperial(toDate(reste.jusquA)) }),
+  !reste ? t('journal.revelation.malefice.sansTerme') : 'rounds' in reste ? t('journal.revelation.malefice.rounds', { n: reste.rounds }) : t('journal.revelation.malefice.jusqua', { date: jourImperial(toDate(reste.jusquA)) }),
   ...(levee.length ? [t('journal.revelation.malefice.levee', { quand: levee.map((d) => libelleDeValeur(effectTriggerSchema, d)).join(', ') })] : []),
 ].join(' ; ')})`;
 
@@ -64,7 +64,7 @@ function texteDuLieuRevele({ milieu, phenomene, etablissement, pres }: LieuRevel
 /** La phrase de ce que l'op `reveler` dit. */
 export function texteDeLaRevelation(r: FaitRevele): string {
   switch (r.quoi) {
-    case 'corruption': return r.trait && !r.points ? t('journal.revelation.corruption.trait', { nom: r.nom }) : t('journal.revelation.corruption', { nom: r.nom, points: r.points, s: pluriel(r.points) });
+    case 'corruption': return r.trait && !r.points ? t('journal.revelation.corruption.trait', { nom: r.nom }) : t('journal.revelation.corruption', { nom: r.nom, points: r.points });
     case 'ambitions': return r.ambitions.length ? t('journal.revelation.ambitions', { nom: r.nom, ambitions: r.ambitions.map((a) => t('journal.revelation.ambition', { titre: a.titre, sorte: refLabel('sortesDAmbition', { id: a.sorte }) })).join(' ; ') })
       : t('journal.revelation.ambitions.aucune', { nom: r.nom });
     case 'sante': return t('journal.revelation.sante', { nom: r.nom, maux: [
@@ -87,7 +87,7 @@ export function texteDeLaRevelation(r: FaitRevele): string {
     case 'specialisation': return r.domaine ? t('journal.revelation.specialisation', { nom: r.nom, domaine: libellesDe('domains', [r.domaine]) }) : t('journal.revelation.specialisation.aucune', { nom: r.nom });
     case 'magie': return r.vents.length ? t('journal.revelation.magie', { nom: r.nom, vents: libellesDe('domains', r.vents) }) : r.sort ? t('journal.revelation.magie.sort', { nom: r.nom }) : t('journal.revelation.magie.aucune', { nom: r.nom });
     case 'metal': {
-      const objets = [...r.objets.map((o) => t('journal.revelation.metal.objet', { objet: o.nom, matieres: o.matieres.map((m) => libelleDeValeur(metalOuGemmeSchema, m).toLocaleLowerCase('fr')).join(', ') })), ...(r.pistoles ? [t('journal.revelation.metal.pistoles', { n: r.pistoles, s: pluriel(r.pistoles) })] : [])];
+      const objets = [...r.objets.map((o) => t('journal.revelation.metal.objet', { objet: o.nom, matieres: o.matieres.map((m) => libelleDeValeur(metalOuGemmeSchema, m).toLocaleLowerCase('fr')).join(', ') })), ...(r.pistoles ? [t('journal.revelation.metal.pistoles', { n: r.pistoles })] : [])];
       return objets.length ? t('journal.revelation.metal', { nom: r.nom, objets: objets.join(', ') }) : t('journal.revelation.metal.aucun', { nom: r.nom });
     }
     case 'auteur': return r.auteur === undefined ? t('journal.revelation.auteur.inconnu', { nom: r.nom }) : t('journal.revelation.auteur', { nom: r.nom, auteur: r.auteur });

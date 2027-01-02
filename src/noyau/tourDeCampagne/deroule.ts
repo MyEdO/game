@@ -201,6 +201,7 @@ export function cloreApresLesBrasDeFer(get: Get, set: Set): void {
           return [{ test: { skill }, ...(l ? { surLaCible: l.mods, sources: l.sources } : {}) }];
         },
         ligne: { surLeDR: (h) => [...lignesDuNombre(debout[i], Math.max(...debout.filter((_, autre) => autre !== i)), cat), ...(duStatut(h)?.modsDR ?? [])] },
+        ...(face ? { vsStatus: face.vsStatus } : {}),
         meta: { lieu, compagnies: [...camp], differeLaSuite: true, ...(i ? { subi: true } : {}) },
       }, cat), lieu, 'Test du bras de fer');
     });

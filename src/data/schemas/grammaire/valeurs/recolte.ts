@@ -30,6 +30,10 @@ export const statutSchema = nommerChamps(
   { tier: { label: 'échelon' }, standing: { label: 'standing' } },
 ) satisfies z.ZodType<Status>;
 
+/** Ce que mesure un écart de Statut (`ecartDeStatuts`, `engine/social.ts`). LDB 08 l.9-11 */
+export const ecartDeStatutSchema = enumNomme({ echelon: 'l’Échelon seul', statut: 'l’Échelon, puis le Standing' });
+export type EcartDeStatut = z.output<typeof ecartDeStatutSchema>;
+
 /** Le Statut que compte un gain (`StatutDesGains`, `engine/social`), quand il passe celui du héros ou toujours (`impose`).
  *  Lustria 88 l.52 ; LSS 41 l.9 */
 export const statutDesGainsSchema = nommerChamps(

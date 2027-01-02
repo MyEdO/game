@@ -5,6 +5,7 @@
 import { Combatant, CharKey } from './types';
 import {
   CareerSlot,
+  wildcardSpecs,
   acquerirTalent,
   interditALEspece,
   slotCovers,
@@ -55,8 +56,6 @@ export function inCareerChar(careerChars: CharKey[], char: CharKey): boolean {
 /** « vos huit Compétences de départ » (LDB 06 l.219) ; « seules huit doivent être améliorées » d'un
  *  Niveau à dix Compétences (AA 10 l.30 ; VDM 14 l.37). LDB 07 l.124 */
 export const CAREER_SKILLS_ADVANCED = 8;
-/** Combien des `offertes` Compétences d'un Niveau l'achèvent : `CAREER_SKILLS_ADVANCED`, ou toutes celles d'une carrière maison plus courte. MyEdO/game#7875 */
-export const competencesAAmeliorer = (offertes: number): number => Math.min(CAREER_SKILLS_ADVANCED, offertes);
 
 /** Les tables de coût par modèle, telles que `findTableEntryIndex` les lit : la borne OUVERTE d'une dernière bande devient son infini
  *  (`tableOuverte`). Une table fermée n'a aucune bande au-delà de sa dernière. */
@@ -245,7 +244,7 @@ export function slotRef(slot: CareerSlot, designations: Record<string, string>):
 }
 
 /** Le Niveau de Carrière `level` est-il complété : Caractéristiques de carrière disponibles (hors inexistantes,
- *  `caracteristiqueInexistante`), `competencesAAmeliorer`
+ *  `caracteristiqueInexistante`), `competencesExigees`
  *  Compétences disponibles (un emplacement « (Au choix) » par sa spec désignée) et un Talent du Niveau. LDB 07 l.124 */
 export function isCareerLevelComplete(
   hero: Combatant,
@@ -268,9 +267,19 @@ export function isCareerLevelComplete(
   const charKeys = opts.careerChars.filter((k) => !caracteristiqueInexistante(hero, k, cat));
   if (!charKeys.length || !charKeys.every((k) => (hero.charAdvances?.[k] ?? 0) >= req)) return false;
 
-  if (competencesDeCompletionValidees(hero, level, opts, cat) < competencesAAmeliorer(opts.skillSlots.length)) return false;
+  if (competencesDeCompletionValidees(hero, level, opts, cat) < competencesExigees(hero, opts.skillSlots, cat)) return false;
 
   return tientUnTalentDuNiveau(hero, opts.talentSlots, opts.designations, cat);
+}
+
+/** Les Compétences que l'achèvement du Niveau exige de `hero` : `CAREER_SKILLS_ADVANCED`, ou tous les emplacements
+ *  que son espèce lui laisse (`interditALEspece`) quand le Niveau en offre et qu'il en reste moins. LDB 07 l.124 ; Lustria 67 l.113 ; MyEdO/game#7875 */
+export function competencesExigees(hero: Pick<Combatant, 'species' | 'traits'>, slots: readonly CareerSlot[], cat: Catalogue = catalogueDuProcessus()): number {
+  const ouverte = ({ optionId: id, ...o }: CareerSlot['options'][number]): boolean => id === undefined || (o.wildcard
+    ? wildcardSpecs({ optionId: id, ...o }, 'skill', cat).some((spec) => !interditALEspece(hero, 'skill', { id, spec }, cat))
+    : !interditALEspece(hero, 'skill', { id, spec: o.spec }, cat));
+  const ouverts = slots.filter((s) => s.options.some(ouverte)).length;
+  return slots.length ? Math.min(CAREER_SKILLS_ADVANCED, ouverts) : CAREER_SKILLS_ADVANCED;
 }
 
 /** LDB 07 l.124 */

@@ -61,11 +61,14 @@ import type * as corruptionDesRegions from './corruptionDesRegions';
 import type * as jaugesALaPorte from './jaugesALaPorte';
 import type * as maladiesALaPorte from './maladiesALaPorte';
 import type * as noyade from './noyade';
+import type * as testDeBarre from './testDeBarre';
 import type * as medicFlow from './medicFlow';
 import type * as etalLotFlow from './etalLotFlow';
 import type * as combatManeuvers from './combatManeuvers';
 import type * as influenceAuCombat from './influenceAuCombat';
 import type * as coupsDAvantage from './combat/coupsDAvantage';
+import type * as testOppose from './combat/testOppose';
+import type * as protection from './combat/protection';
 import type * as clotureDeLaCascade from './combat/clotureDeLaCascade';
 import type * as combatArea from './combatArea';
 import type * as testsDeScene from './testsDeScene';
@@ -144,6 +147,8 @@ import type * as chargeDeChoc from './combat/chargeDeChoc';
 import type * as contactDuSort from './contactDuSort';
 import type * as creationEnCours from './creation/creationEnCours';
 import type { JetDeTest } from '../engine/tests';
+import type { ActionsDuNoyau } from './actionsDuNoyau';
+import type { GestesDe } from './classesDesActions';
 
 /** La fonction qui JOUE un verbe de clôture (#1508). */
 export type ClotureApplier<K extends Cloture['verbe']> = (get: Get, set: Set, c: Extract<Cloture, { verbe: K }>) => void;
@@ -203,11 +208,14 @@ export type GenreDEtape =
   | (typeof corruptionDesRegions.GENRES_D_ETAPE)[number]
   | (typeof maladiesALaPorte.GENRES_D_ETAPE)[number]
   | (typeof noyade.GENRES_D_ETAPE)[number]
+  | (typeof testDeBarre.GENRES_D_ETAPE)[number]
   | (typeof medicFlow.GENRES_D_ETAPE)[number]
   | (typeof etalLotFlow.GENRES_D_ETAPE)[number]
   | (typeof combatManeuvers.GENRES_D_ETAPE)[number]
   | (typeof influenceAuCombat.GENRES_D_ETAPE)[number]
   | (typeof coupsDAvantage.GENRES_D_ETAPE)[number]
+  | (typeof testOppose.GENRES_D_ETAPE)[number]
+  | (typeof protection.GENRES_D_ETAPE)[number]
   | (typeof combatArea.GENRES_D_ETAPE)[number]
   | (typeof clotureDeLaCascade.GENRES_D_ETAPE)[number]
   | (typeof corruptionFlow.GENRES_D_ETAPE)[number]
@@ -382,6 +390,8 @@ export interface TablesDuJeu {
   /** Protocole de reprise d'un péril d'auteur interrompant, par id. */
   readonly interruptionsDePeril: Readonly<Record<string, PerilInterruptHandler>>;
   readonly generateursDEtal: { readonly [K in CibleDEtal]: EntreeDEtal<K> };
+  /** Chaque action manuscrite : sa classe coop, le siège qui la joue et ce qu'elle touche (`gestes` de son module). */
+  readonly gestes: GestesDe<ActionsDuNoyau>;
 }
 
 /** La part des tables qu'un module déclare. */

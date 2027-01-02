@@ -69,6 +69,8 @@ import {
   jetPose,
   auDRRequis,
   sommeDesDRComptes,
+  type DR,
+  type Verdict,
 } from '../engine/tests';
 import { resolveOpposed, opposedBranchSuccess } from '../engine/testOppose';
 import { deciderLeTest, type IssueDecidee } from '../engine/paliersDeTest';
@@ -131,7 +133,7 @@ export function clampStepAmount(q: NonNullable<CascadeStep['quantity']>, n: numb
 /** La SECONDE LECTURE du jet `result` d'un Test combiné, sous la déclaration `second` de son étape : celle que son dé a
  *  mesurée (`TestResult.secondeLecture`). `undefined` sans déclaration ni jet. LDB 12 l.202-208 */
 export function secondReadOf(second: CascadeSecondRead | undefined, result: CascadeRoll | null | undefined):
-{ label: string; target: number; base?: number; difficulty?: Difficulty; roll: number; sl: number; success: boolean; sansDe?: true } | undefined {
+{ label: string; target: number; base?: number; difficulty?: Difficulty; roll: number; sl: DR; success: Verdict; sansDe?: true } | undefined {
   if (!second || !result) return undefined;
   const b = garanti(result.secondeLecture, second.teste.skill?.id ?? second.teste.characteristic, 'seconde lecture du jet');
   return {

@@ -12,7 +12,7 @@ import { casesDansLaPortee, porteeEnCases } from './grid';
 import type { Echelle } from '../geometry/grid';
 import { isOutOfAction } from './poseDesEtats';
 import { groupesDe, groupMatch } from './groups';
-import { sizeGap } from './size';
+import { sizeGap, tailleCourante } from './size';
 import { direLElan, perdreLElanDePoste } from './elan';
 import type { Applique } from './faits';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -84,7 +84,7 @@ export function isEngagedWith(a: Combatant, b: Combatant, cat: Catalogue = catal
 /** `a` quitte-t-il ses Engagés `engages` sans se Désengager : Nuée, ou plus grand que chacun. LDB 85 l.253,
  *  l.373-374 */
 export function departSansDesengagement(a: Combatant, engages: readonly Combatant[], cat: Catalogue = catalogueDuProcessus()): boolean {
-  return !!a.swarm || engages.every((f) => sizeGap(a.size, f.size, cat) >= 1);
+  return !!a.swarm || engages.every((f) => sizeGap(tailleCourante(a), tailleCourante(f), cat) >= 1);
 }
 
 /** `a` peut-il frapper `cible` au Corps à corps, Allonge à part. LDB 13 l.90, l.114 ; LDB 15 l.47 ; CRB 036 l.5 */
@@ -159,6 +159,7 @@ export function markAttacked(a: Combatant, b: Combatant): void {
   a.attackedThisRound ??= [];
   const premiere = a.id !== b.id && !a.attackedThisRound.includes(b.id);
   if (premiere) a.attackedThisRound.push(b.id);
+  if (a.id !== b.id && b.observation) b.observation = 'interrompue'; // LDB 09 l.306
   for (const { detournement } of a.activeEffects ?? [])
     if (premiere && detournement?.de === b.id && detournement.permises) detournement.permises -= 1; // ADE3 34 l.37
   for (const { detournement, passive } of a.activeEffects ?? [])

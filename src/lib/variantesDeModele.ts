@@ -15,3 +15,6 @@ export function paletteSelon(manifeste: unknown, saison: string | null): Record<
   const { selon } = manifeste as { selon?: Record<string, { palette?: Record<string, string> }> };
   return { ...selon?.[saison]?.palette };
 }
+
+/** Clé du catalogue pour un assemblage de bestiaire propre à une fiche du corps. */
+export const modeleDuProfil = (corps: string, profil: string): string => `${corps}--profil--${profil}`;

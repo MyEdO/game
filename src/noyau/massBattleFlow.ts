@@ -123,6 +123,8 @@ import {
 } from './genresDeLaBataille';
 import { type TableStepDef } from './tableDEtape';
 import { memoParIdentite } from '../lib/memoParIdentite';
+import type { IdDActivite, IdDeHeros } from './designations';
+import type { GestesDe } from './classesDesActions';
 
 /** Construit le Combattant inanimé d'une armée depuis sa Puissance de départ (`wounds.current = wounds.max
  *  = startMight`). `inert:true` : la perte de Blessures ne déclenche AUCUNE conséquence de créature. */
@@ -518,6 +520,17 @@ function appliquerLeRassemblement(get: Get, set: Set, step: CascadeStep & { resu
   set({ massBattle: { ...mb, ralliedHeroes: uniq([...mb.ralliedHeroes, hero.id]) } });
   return lines;
 }
+
+/** Les actions que `creerActionsDeBatailleDeMasse` joue. */
+export interface ActionsDeBatailleDeMasse {
+  /** Ouvre le Test d'une Activité de bataille pré-combat (ADE II 28 l.23-50). */
+  menerLActionDeBataille: (heroId: IdDeHeros, activityId: IdDActivite) => void;
+}
+
+/** La classe coop de chacun, le siège qui le joue et ce qu'il touche. */
+export const gestes = {
+  menerLActionDeBataille: { classe: 'invité', qui: 'arg0' },
+} as const satisfies GestesDe<ActionsDeBatailleDeMasse>;
 
 export function creerActionsDeBatailleDeMasse(get: Get, set: Set) {
   return {

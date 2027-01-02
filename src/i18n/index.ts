@@ -4,13 +4,22 @@
  * dérivé → une clé absente est une ERREUR DE COMPILATION.
  */
 import { fr } from './messages/fr';
-import type { PlayerText, SansMarqueNonAffichable } from './playerText';
+import type { NomDeDonnee, PlayerText, SansMarqueNonAffichable } from './playerText';
 
 export type MsgKey = keyof typeof fr;
 type NomDuTrou<T extends string> = T extends `${infer Nom}:${string}` ? Nom : T;
 type TrousDuTexte<T extends string> = T extends `${string}{${infer Trou}}${infer Suite}` ? NomDuTrou<Trou> | TrousDuTexte<Suite> : never;
 /** Les noms des trous `{nom}` et `{nom:singulier|pluriel}` du texte de la clé `K`. #6853 ; MyEdO/game#7875 */
 export type Trous<K extends MsgKey> = TrousDuTexte<(typeof fr)[K]>;
+
+/** Les noms `N` de `Par` (les valeurs rangées à leur discriminant `D`) que le texte `<Prefixe><N><Suffixe>` dit seul : chaque champ est un
+ *  nom ou un nombre, chaque trou du texte porte le nom d'un champ. #6853 */
+export type DitEnClair<Par, D extends string, Prefixe extends string, Suffixe extends string = ''> = { [N in keyof Par & string]:
+  `${Prefixe}${N}${Suffixe}` extends infer K extends MsgKey
+    ? [Par[N][Exclude<keyof Par[N], D>]] extends [NomDeDonnee | number]
+      ? [Trous<K>] extends [keyof Par[N]] ? N : never
+      : never
+    : never }[keyof Par & string];
 /** Paramètres qui NOMMENT une entrée de donnée : leur valeur est le libellé minté (`psychologyLabel`,
  *  `groupLabel`, `groupesLabel`, `sansPeurLabel`), jamais l'id, qu'un `string` nu laisserait passer. #3045 */
 interface ParamsDeLibelle {
@@ -21,27 +30,23 @@ interface ParamsDeLibelle {
 }
 type Params = Record<string, SansMarqueNonAffichable | number> & ParamsDeLibelle;
 
-/** `valeur` compte-t-elle pour plusieurs : un nombre au-delà de un, ou un nom à l'article « Les » (« Les Peaux-vertes ») ou « Vos ». MyEdO/game#7875 */
-const auPluriel = (valeur: string | number): boolean => (typeof valeur === 'number' ? Math.abs(valeur) > 1 : /^(?:les|vos) /i.test(valeur));
+/** `valeur` compte-t-elle pour plusieurs : un nombre dont la valeur absolue atteint deux, chiffré ou écrit en chiffres ; une
+ *  quantité qui n'est pas un nombre (`NaN`, « 1d10 ») ; un nom à l'article « Les » (« Les Peaux-vertes ») ou « Vos ». MyEdO/game#7875 */
+const auPluriel = (valeur: string | number): boolean =>
+  (typeof valeur === 'number' ? !(Math.abs(valeur) < 2) : /^[+−-]?\d/.test(valeur) ? auPluriel(Number(valeur.replace('−', '-').replace(',', '.'))) : /^(?:les|vos) /i.test(valeur));
+
+/** Ce qui précède le premier mot d'une phrase : rien, la fin d'une autre, ou un guillemet ouvrant. */
+const DEBUT_DE_PHRASE = /(?:^|[.!?…]\s+|[«—]\s*|\n)$/;
 
 /** Interpole `{param}` dans un patron, et accorde `{param:singulier|pluriel}` au nombre de sa valeur (`auPluriel`) ; la préposition qui le précède contractée avec lui (`contracter`) ; laisse `{x}`
  *  intact si `x` est absent, un nombre écrit à la virgule ; le point du patron tombe après une valeur qui finit sa phrase
- *  (« ma pinte ! »). Pur (testable seul). */
+ *  (« ma pinte ! ») ; qui reste hors de vue (`vision.horsDeVue`) prend la minuscule au fil de la phrase. Pur (testable seul). */
 export function interpolate(pattern: string, params?: Record<string, string | number>): string {
-  return params ? pattern.replace(/\{(\w+):([^|}]*)\|([^}]*)\}/g, (trou, k: string, singulier: string, pluriel: string) => (params[k] == null ? trou : auPluriel(params[k]) ? pluriel : singulier)).replace(/(?:(^|[^\p{L}])(à|À|de|De|pour|vers) )?\{(\w+)\}(\.(?!\.))?/gu, (_, avant: string | undefined, preposition: string | undefined, k: string, point = '') => {
+  return params ? pattern.replace(/\{(\w+):([^|}]*)\|([^}]*)\}/g, (trou, k: string, singulier: string, pluriel: string) => (params[k] == null ? trou : auPluriel(params[k]) ? pluriel : singulier)).replace(/(?:(^|[^\p{L}])(à|À|de|De|pour|vers) )?\{(\w+)\}(\.(?!\.))?/gu, (_, avant: string | undefined, preposition: string | undefined, k: string, point: string | undefined, debut: number, phrase: string) => {
     const recu = params[k];
-    const valeur = recu == null ? `{${k}}` : typeof recu === 'number' ? String(recu).replace('.', ',') : recu;
-    return (preposition ? `${avant}${contracter(preposition as Preposition, valeur)}` : valeur) + (/[.!?…]$/.test(valeur) ? '' : point);
+    const valeur = recu == null ? `{${k}}` : typeof recu === 'number' ? String(recu).replace('.', ',') : recu === fr['vision.horsDeVue'] && (preposition || !DEBUT_DE_PHRASE.test(phrase.slice(0, debut))) ? recu.toLowerCase() : recu;
+    return (preposition ? `${avant}${contracter(preposition as Preposition, valeur)}` : valeur) + (/[.!?…]$/.test(valeur) ? '' : point ?? '');
   }) : pattern;
-}
-
-/** Chaque « (s) » d'une phrase accordé au dernier nombre qui le précède ; sans nombre avant lui, il reste. Pur. */
-export function accorder(phrase: string): string {
-  let nombre: number | null = null;
-  return phrase.replace(/\d+(?:,\d+)?|\(s\)/g, (lu) => {
-    if (lu !== '(s)') { nombre = Number(lu.replace(',', '.')); return lu; }
-    return nombre === null ? lu : nombre < 2 ? '' : 's';
-  });
 }
 
 type Preposition = 'à' | 'À' | 'de' | 'De' | 'pour' | 'vers';
@@ -128,10 +133,9 @@ export function enTete(texte: string): string {
   return texte.charAt(0).toUpperCase() + texte.slice(1);
 }
 
-/** Marque du pluriel d'un compte affiché (« 1 point », « 2 points », « -2 points ») : `s` au-delà de 1 en
- *  valeur absolue, rien sinon. */
+/** Marque du pluriel d'un compte affiché (« 1 point », « 2 points », « -2 points ») : `s` au pluriel (`auPluriel`), rien sinon. */
 export function pluriel(n: number): string {
-  return Math.abs(n) > 1 ? 's' : '';
+  return auPluriel(n) ? 's' : '';
 }
 
 /** Le nom de lieu `lieu` se dit-il sans mot devant : « Essen », « Le Roc de Sigmar », « L’Amphithéâtre », jamais « Quartier Pauvre » ? */

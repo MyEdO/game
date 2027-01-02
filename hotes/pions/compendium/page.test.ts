@@ -4,7 +4,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { dossierDesProjetsLivres, lireLeLivre, listerProjetsLivres } from '../../../scripts/guards/lib/projetsLivres.mjs';
+import { dossierDesProjetsLivres, lireLaComposition, listerProjetsLivres } from '../../../scripts/guards/lib/projetsLivres.mjs';
 import { hash32 } from '../../../src/lib/hash';
 import type { Depot } from '../../../src/hote/compendiumAuDepot';
 import { poserLEcranDeJsdom } from '../ecranDeJsdom.testkit';
@@ -15,7 +15,7 @@ const FICHIER = 'doctrines.json';
 /** Les projets livrés tels que le poste les sert (`GET donnees/`). */
 const projetsServis = (): Depot['paquets'] => listerProjetsLivres().map((fichier) => {
   const chemin = join(dossierDesProjetsLivres(), fichier);
-  return { fichier, projet: JSON.parse(readFileSync(chemin, 'utf8')) as unknown, livre: lireLeLivre(chemin) };
+  return { fichier, projet: JSON.parse(readFileSync(chemin, 'utf8')) as unknown, composition: lireLaComposition(chemin) };
 });
 
 /** La page ouverte sur la doctrine « Embuscade », et les écritures que le dépôt a reçues, auxquelles il répond `refus`. */
@@ -47,6 +47,14 @@ describe('la page du Compendium jouée au clic (MyEdO/game#5004)', () => {
     const { page, $ } = ouvrir(false);
     expect(page.textContent).toContain('Frappe l’isolé de dos');
     expect($('[data-id="modifier"]')).toBeNull();
+  }, 60_000);
+
+  it('quitter la page se confirme tant qu’un atelier est ouvert (#2096)', () => {
+    const { $ } = ouvrir(true);
+    const quitter = () => { const ev = new Event('beforeunload', { cancelable: true }); dispatchEvent(ev); return ev.defaultPrevented; };
+    expect(quitter()).toBe(false);
+    $('[data-id="modifier"]')!.click();
+    expect(quitter()).toBe(true);
   }, 60_000);
 
   it('la recherche suit la frappe sans quitter son champ', async () => {

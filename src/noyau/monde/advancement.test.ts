@@ -271,7 +271,7 @@ describe('remise « 5 PX de moins par Augmentation » sur une Compétence ajout�
     expect(metier.nextCost).toBe(5);
   });
 
-  it('Voyageur aguerri (spec EXACTE `region`) : aucune remise sur Savoir (Politique)', () => {
+  it('Voyageur aguerri (une région) : aucune remise sur Savoir (Politique)', () => {
     const v = buildAdvancementView(ETAT, hero({
       skills: [{ id: 'savoir', spec: 'politique', characteristic: 'intelligence', advances: 0 }],
       talents: [{ talentId: 'voyageur-aguerri', times: 1 }],

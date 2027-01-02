@@ -59,7 +59,7 @@ import { refusDeLaValeur } from './tirages';
 import { conditionSchema } from '../../data/schemas/grammaire/mecanique/conditions';
 import { flowTestSchema, menaceSchema } from '../../data/schemas/grammaire/mecanique/tests';
 import { OP_DEFS } from '../../data/schemas/grammaire/mecanique/opsRecursives';
-import { OP_LABEL } from '../../data/schemas/grammaire/mecanique/libellesDesOps';
+import { CONSTANTES_DES_OPS } from '../../data/schemas/grammaire/mecanique/constantes/constantesDesOps';
 import { idDe, refOuSpec, specDe, TYPES, type TypeEntite } from '../../data/schemas/grammaire/ref';
 import { idsDe, idsDeLaSousListe } from '../../data/schemas/catalogue/ids';
 import { entreeOuverte } from '../../data/schemas/catalogue/marqueurs';
@@ -67,7 +67,7 @@ import { CIBLE_D_APPARTENANCE } from '../../data/schemas/grammaire/sousListes';
 import { VOCABULAIRES } from '../../data/schemas/grammaire/vocabulaires';
 import { statblockDeLaCreature } from '../monde/spawn';
 import { DIFFICULTY_NAMES } from '../../engine/types';
-import { estNomDAlteration, estNomDAttaquesSubies, estNomDOpACrochet, estNomDOpDuMonde, estNomDOpDuNavire, estNomDeMeteo } from '../../engine/famillesDOps';
+import { estNomDOpACrochet, FAMILLES_DU_MONDE, FAMILLES_DU_NAVIRE, estNomDOpDeFamille } from '../../engine/famillesDOps';
 import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
 import { seaPerils } from '../../data';
 import { especeDApparenceSchema, tenueFermeeSchema } from '../../data/schemas/grammaire/valeurs/objets';
@@ -113,7 +113,7 @@ it('une condition d’objet combine les choix de la campagne et du catalogue du 
 describe('la description du formulaire d’une zone d’effet', () => {
   it('offre son Test de traversée, ses effets à la traversée et à chaque Round, chacun une liste d’ops, et son rendu ; absent, le Test s’ajoute vide', () => {
     const champs = formulaireDe('zone', zone(), CADRE_VIDE);
-    expect(champs.map((c) => [c.key, c.label, c.nullable])).toEqual([['crossTest', 'Test de traversée', true], ['onCross', 'à la traversée', true], ['perRound', 'par Round', true], ['rendu', 'rendu', true], ['who', 'ne concerne que', true]]);
+    expect(champs.map((c) => [c.key, c.label, c.nullable])).toEqual([['crossTest', 'Test de traversée', true], ['onCross', 'à la traversée', true], ['perRound', 'par Round', true], ['rendu', 'rendu', true], ['who', 'ne concerne que', true], ['auCombat', 'seulement au combat', true]]);
     expect(valeurNeuveDe(champs[0].noeud)).toEqual({});
     for (const liste of champs.slice(1, 3)) expect(unionDuNoeud(elementDuNoeud(liste.noeud))?.discriminant, liste.key).toBe('op');
   });
@@ -121,7 +121,7 @@ describe('la description du formulaire d’une zone d’effet', () => {
   it('barrée, elle offre aussi de retenir qui veut sortir', () => {
     const z = zone({ barriere: {} });
     const champs = formulaireDe('zone', z, CADRE_VIDE);
-    expect(champs.map((c) => c.key)).toEqual(['crossTest', 'onCross', 'perRound', 'rendu', 'who', 'barriere']);
+    expect(champs.map((c) => c.key)).toEqual(['crossTest', 'onCross', 'perRound', 'rendu', 'who', 'auCombat', 'barriere']);
     expect(champ(champs, z, 'barriere', 'deuxSens').nullable).toBe(true);
   });
 
@@ -166,9 +166,9 @@ describe('la description du formulaire d’une zone d’effet', () => {
     const op = champ(champs, z, 'onCross', 0);
     expect(op).toMatchObject({ key: '0', label: 'à la traversée 1', nullable: false });
     const variantes = variantesAChoisir(op.noeud, z.onCross![0])!;
-    expect(variantes.map((v) => v.cle).sort(), 'une zone ne joue ni op du monde, ni op de navire, ni attaques subies, ni météo, ni op à crochet, ni altération d’un objet visé').toEqual(Object.keys(OP_DEFS).filter((o) => !estNomDOpDuMonde(o) && !estNomDeMeteo(o) && !estNomDOpDuNavire(o) && !estNomDAttaquesSubies(o) && !estNomDOpACrochet(o) && !estNomDAlteration(o)).sort());
+    expect(variantes.map((v) => v.cle).sort(), 'une zone ne joue ni op du monde, ni op de navire, ni attaques subies, ni météo, ni op à crochet, ni altération d’un objet visé').toEqual(Object.keys(OP_DEFS).filter((o) => !estNomDOpDeFamille(o, ...FAMILLES_DU_MONDE) && o !== 'meteoImposee' && !estNomDOpDeFamille(o, ...FAMILLES_DU_NAVIRE) && o !== 'attaquesSubies' && !estNomDOpACrochet(o) && !estNomDOpDeFamille(o, 'alteration')).sort());
     expect(unionDuNoeud(op.noeud)?.variantes.every((v) => v.noeud !== undefined)).toBe(true);
-    for (const v of variantes) expect(v.libelle, v.cle).toBe(OP_LABEL[v.cle as GameOp['op']]);
+    for (const v of variantes) expect(v.libelle, v.cle).toBe(CONSTANTES_DES_OPS[v.cle as GameOp['op']].libelle);
     expect(variantes.find((v) => v.cle === 'corruption')!.valeur).toEqual(newOp('corruption'));
     expect(variantes.find((v) => v.courante), 'la courante pose sa valeur').toMatchObject({ cle: 'charMod', valeur: z.onCross![0] });
     expect(formeAuPoint(op.noeud, z.onCross![0])?.tenus).toEqual(['op']);
@@ -237,6 +237,8 @@ describe('la description de la condition d’entrée d’un déclencheur', () =>
     expect(new Set(variantes.map((v) => v.libelle)).size, 'chacune nommée par son schéma, d’un nom propre').toBe(variantes.length);
     expect(['all', 'any', 'not'].map((k) => variantes.find((v) => v.cle === k)?.libelle)).toEqual(['TOUS (ET)', 'AU MOINS UN (OU)', 'NON']);
     expect(variantes.find((v) => v.cle === 'not')!.valeur, 'NON enveloppe la courante (`recastSousCatalogue`)').toEqual({ kind: 'not', of: when });
+    expect(variantes.find((v) => v.cle === 'any')!.valeur, 'OU reprend les conditions de ET').toEqual({ kind: 'any', of: when.of });
+    expect(variantesAChoisir(champ(champs, d, 'when').noeud, { kind: 'any', of: when.of })!.find((v) => v.cle === 'all')!.valeur, 'ET celles de OU').toEqual(when);
     expect(variantes.find((v) => v.courante)?.cle).toBe('all');
     const contenu = champ(champs, d, 'when', 'of');
     expect(valeurNeuveDe(elementDuNoeud(contenu.noeud))).toEqual(CONDITION_TOUJOURS);

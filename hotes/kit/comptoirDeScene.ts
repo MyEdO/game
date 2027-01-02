@@ -68,9 +68,9 @@ const donner = ({ nom, valeurs }: ChoixAuComptoir): string => `<h3>${esc(nom)}</
 
 /** Le comptoir : son rayon, la chose choisie et le geste qui la prend. */
 export function comptoirDeScene({ comptoir: c, sortie, refus }: VueDuComptoirDeScene, d: DessinsDeLHote): string {
-  const { choisi, lignes } = c, rayon = c.rayons.liste.find((r) => r.tuiles.some((x) => x.tenue)), dessin = rayon?.tuiles.find((x) => x.tenue)?.icone;
-  const corps = (choisi ? `${mesuresDUneChose(choisi.mesures, d)}${choisi.texte ? prose([choisi.texte], 'texte du livre', { table: d.table }) : ''}${choisi.contrat ? contrat(choisi.contrat) : ''}${choisi.membres ? essais(choisi.membres, !!lignes, d) : ''}${
-    choisi.gestes.map((g) => ligneDeScene({ ...geste(g), precision: g.precision, tenue: g.tenu })).join('')}` : '')
+  const { choisi, lignes } = c, preneurs = lignes ? [] : (choisi?.membres?.liste ?? []).filter((m) => m.tenu), rayon = c.rayons.liste.find((r) => r.tuiles.some((x) => x.tenue)), dessin = rayon?.tuiles.find((x) => x.tenue)?.icone;
+  const corps = (choisi ? `${mesuresDUneChose(choisi.mesures, d)}${choisi.contrat ? contrat(choisi.contrat) : ''}${choisi.membres ? essais(choisi.membres, !!lignes, d) : ''}${
+    choisi.gestes.map((g) => ligneDeScene({ ...geste(g), precision: g.precision, tenue: g.tenu })).join('')}${choisi.texte ? prose([choisi.texte], 'texte du livre', { table: d.table }) : ''}` : '')
     + (lignes ? `<section class="gs-panier"><h3>${esc(lignes.titre)}</h3>${lignes.liste.length ? `<ul>${lignes.liste.map((l) => ligne(l, d)).join('')}</ul>${lignes.choix.map(choisir).join('')}` : lignes.choix.map(donner).join('')}${
       lignes.vider ? ligneDeScene({ nom: MOTS.vider, attrs: joue(lignes.vider) }) : ''}</section>` : '')
     + (c.commandes.length ? `<section class="gs-panier"><h3>${MOTS.commandes}</h3><ul>${c.commandes.map((x) => `<li><span>${esc(x)}</span></li>`).join('')}</ul></section>` : '');
@@ -83,6 +83,6 @@ export function comptoirDeScene({ comptoir: c, sortie, refus }: VueDuComptoirDeS
       c.vide ? `<p>${esc(c.vide)}</p>` : `<div class="gs-travees">${c.rayons.liste.map((r) => `<section${r.nom === null ? ' class="voulus"' : ''}>${r.nom === null ? '' : `<h3>${esc(r.nom)}</h3>`}${auRayon(r.tuiles, d)}</section>`).join('')}</div>`}</div>${
       c.gestes.length ? `<nav class="gs-cartes">${c.gestes.map((g) => carteDeScene(geste(g), d)).join('')}</nav>` : ''}</div>
     <div class="gs-vis-a-vis">${choisi || lignes ? panneauDeScene({ regardee: choisi ? { dessin, nom: choisi.nom, sous: rayon?.nom ?? undefined } : undefined, sousTitre: choisi?.faits, corps, cle: choisi?.cle }, d) : ''}${
-      c.suite ? `<div class="gs-conclure">${c.annonce ? `<p>${esc(c.annonce)}</p>` : ''}${appelDeScene({ ...geste(c.suite), dessine: prixDeScene(c.suite, d) })}</div>` : ''}</div>`,
+      c.suite ? `<div class="gs-conclure">${preneurs.length || c.annonce ? `<div class="gs-solde">${preneurs.length ? visagesDeScene(preneurs.map((m) => m.id), d) : ''}${preneurs.length === 1 ? `<b>${esc(preneurs[0].nom)}</b>` : ''}<span>${esc(c.annonce ?? '')}</span></div>` : ''}${appelDeScene({ ...geste(c.suite), dessine: prixDeScene(c.suite, d) })}</div>` : ''}</div>`,
   });
 }

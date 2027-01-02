@@ -14,6 +14,7 @@ import { chefDeBande, ecrireLesLieutenants, horsDesRangs, lieutenantsDe, peutCom
 import type { CatalogueDeLaPartie, FabriqueDuNoyau } from './machinerieDuNoyau';
 import { refuserGeste } from './refusVisible';
 import { affecterAuPatron, refusDAffecterAuPatron } from './affectationAuPatron';
+import type { GestesDe } from './classesDesActions';
 
 type EnJeu = Jeu & Partial<CatalogueDeLaPartie>;
 
@@ -51,6 +52,20 @@ function nommer(get: Get, set: SetFn, heros: string): void {
   ecrireLesLieutenants(set, id, [...lieutenantsDe(get(), id).map((h) => h.id), heros]);
   if (place.heros.patron !== undefined) affecterAuPatron(get, set, heros, null);
 }
+
+/** Les actions que `creerActionsDesLieutenants` joue. */
+export interface ActionsDesLieutenants {
+  /** Nomme un membre lieutenant de sa compagnie, ou l'en révoque ; refusé et dit par `refusDeNommer`, `refusDeRevoquer`
+   *  (`noyau/lieutenantsFlow.ts`). MyEdO/game#7875 */
+  designerLeLieutenant: (herosPlaceId: IdDeHerosPlace) => void;
+  retirerLeLieutenant: (herosPlaceId: IdDeHerosPlace) => void;
+}
+
+/** La classe coop de chacun, le siège qui le joue et ce qu'il touche. */
+export const gestes = {
+  designerLeLieutenant: { classe: 'invité', qui: 'arg0' },
+  retirerLeLieutenant: { classe: 'invité', qui: 'arg0' },
+} as const satisfies GestesDe<ActionsDesLieutenants>;
 
 export function creerActionsDesLieutenants(get: Get, set: SetFn) {
   return {

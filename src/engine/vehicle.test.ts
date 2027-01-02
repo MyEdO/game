@@ -9,6 +9,7 @@ import {
   blessuresDeLaBete,
   epreuveDeLaBete,
 } from './vehicle';
+import { isPsychImmune } from './psychology';
 import { ligneDeRegle, refDeRegle } from './reglesChiffrees';
 import { montantDe } from './types';
 import { adresseDeTest, catalogueDeTest, REGLES_DES_FLUX, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -37,7 +38,7 @@ describe('véhicule-à-coque (Combatant à PV)', () => {
     expect(c.bodyShape).toBe('vehicule');
     expect(c.characteristics.endurance).toBe(45);
     expect(c.wounds).toMatchObject({ current: 50, max: 50 });
-    expect(c.psychImmune).toBe(true);
+    expect(isPsychImmune(c)).toBe(true);
   });
 
   it('sans facette hull → pas de coque (transport sans entité à PV)', () => {

@@ -24,7 +24,7 @@ import { type TrappingResolver } from '../data/schemas/trappings.types';
 import { itemLabel } from '../engine/items/don';
 import { cleDuTravail, degatsSubis, isRepairable, itemRepairCostBrass, remettreEnEtat, defautARabais, reparerARabais } from '../engine/repair';
 import { facteurDePrixDeLObjet } from '../engine/size';
-import { issueDuMarchandage, variationDuMarchandage, type BargainOutcome } from '../engine/bargain';
+import { issueDuMarchandage, variationDuMarchandage, type BargainOutcome, MARCHANDAGE } from '../engine/bargain';
 import { estJete } from '../engine/tests';
 import { getTestPolicy } from '../engine/testPolicy';
 import {
@@ -86,7 +86,7 @@ import type { FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { SortiesDeFenetre } from './sortieDeFenetre';
 import type { ValidationsDeFenetre } from './validationDeFenetre';
 import type { CorpsDesChoix } from './choixDesFenetres';
-import type { IdDeLigneDeButin, IdDeTravail, IdDObjet } from './designations';
+import type { IdDeLigneDeButin, IdDeTravail, IdDObjet, IdDEchoppeDuLieu, IdDeCompagnie } from './designations';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { refusDInventaire, refuseSi } from './verrousDeFiche';
 import { ventesAvec } from './coursDesBiens';
@@ -155,6 +155,8 @@ import {
   MERCHANT_GUILD_QUANTITY,
 } from './genresDuMarchand';
 import { demandeDuTroc, devisDeTroc, troquerLesObjets, unitesCedees } from './troc';
+import type { GestesDe } from './classesDesActions';
+import { seatOwns } from './sieges';
 
 /** L'inspection que le marchand de la visite fait d'un objet au prix feint (`prixFeint.reperage`) que le `geste` lui cède : la
  *  première, s'il a le Talent requis. ISS 13 l.39 */
@@ -334,7 +336,7 @@ function genererLeMarchandage(s: EtatDeLEtal, { contrepartie, opposant, negociat
 
 /** Le refus d'un Marchandage qu'aucun des `membres` ne peut tenter ; `null` sinon. LDB 59 l.43 */
 export const refusSansNegociateur = (membres: readonly Combatant[], cat: Catalogue): RaisonDuRefus | null =>
-  (membres.some((h) => peutTenter(h, { skill: { id: 'marchandage' }, characteristic: 'sociabilite' }, cat)) ? null : { motif: 'sansNegociateur' });
+  (membres.some((h) => peutTenter(h, MARCHANDAGE, cat)) ? null : { motif: 'sansNegociateur' });
 
 /**
  * Raison du refus de Marchandage pour le `mode` demandé, ou `null` si le Test peut être lancé.
@@ -597,6 +599,31 @@ function acquitterLEvaluation(get: Get, set: Set, step: CascadeStep & { result: 
   return apprend({ issue: 'evaluee', valeur: 1, estimation: appraiseEstimate((fiche?.availability ?? null) as Parameters<typeof appraiseEstimate>[0], truePriceBrass) });
 
 }
+
+/** Les actions que `creerActionsDuMarchand` joue. */
+export interface ActionsDuMarchand {
+  /** Marchand de LIEU (#369) — l'échoppe `echoppeId` du lieu où se tient la compagnie `compagnie`, par défaut celle du
+   *  groupe (forgeron du hub de ville…) : même système marchand, keyé sur `placeServiceMerchantId` (`worldMap.ts`).
+   *  MyEdO/game#5214 */
+  ouvrirLaBoutique: (echoppeId: IdDEchoppeDuLieu, compagnie?: IdDeCompagnie) => void;
+  /** Évaluation (LDB 59 l.41) : Test d'Évaluation (Int) ; un succès révèle l'objet + estime son prix.
+   *  `mode:'detection'` = Détection d'artefact (LDB 10 l.334) : Intuition au toucher, une tentative par détecteur.
+   *  L'objet est porté (`IdDObjet`) ou une ligne d'un butin encore en fenêtre (`IdDeLigneDeButin`) ; chaque refus est
+   *  dit (`refusDEvaluation`, `inspectionDeLEtal.ts`). */
+  evaluerLObjet: (aEvaluer: IdDObjet | IdDeLigneDeButin, mode?: ModeDEvaluation) => void;
+}
+
+/** La classe coop de chacun, le siège qui le joue et ce qu'il touche. */
+export const gestes = {
+  ouvrirLaBoutique: { classe: 'monde', sujets: [1] },
+  evaluerLObjet: {
+    classe: 'invité', qui: (s, siege, [uid]) => {
+      const porteur = typeof uid === 'string' ? porteurDeLObjet(s, uid) : undefined;
+      return porteur === undefined || seatOwns(s, siege, porteur);
+    },
+    sujets: (s, [uid]) => [typeof uid === 'string' ? porteurDeLObjet(s, uid) : undefined],
+  },
+} as const satisfies GestesDe<ActionsDuMarchand>;
 
 export function creerActionsDuMarchand(get: Get, set: Set) {
   return {

@@ -37,6 +37,7 @@ import { testScene } from '../scenes/scene.testkit';
 import type { Combatant } from '../engine/types';
 import type { TriggeredEffect } from '../engine/flowCore';
 import { COND } from '../engine/etatsNommes';
+import { avanceEtapeCascade } from './cascade.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -81,8 +82,10 @@ beforeEach(() => { seedBattleRng(4); });
 
 describe('#1262 lot 3 — une BANDE nomme son porteur (sinon sa fenêtre échoit à l’hôte seul)', () => {
   it('Surprise d’embuscade (LDB 13 l.67) : bande à UN guetteur du siège MJ → l’étape porte SON `actorId`', () => {
-    const { E } = setupCoop({ gmSeat: 1 });
+    const { H, E } = setupCoop({ gmSeat: 1 });
     applySurprise(g, banc.setState, 'ennemis'); // les héros embusquent : les guetteurs sont les ennemis
+    expect([etapes().map((s) => s.kind), modalOwnerOf(g()), seatOwns(g(), 0, H.id), seatOwns(g(), 1, H.id)], 'l’embusqueur jette d’abord, à son siège').toEqual([['discretionDeLEmbuscade'], H.id, true, false]);
+    avanceEtapeCascade(g);
 
     const step = bande();
     expect(step, 'les guetteurs conduits par le MJ forment bien une bande').toBeTruthy();
@@ -99,6 +102,7 @@ describe('#1262 lot 3 — une BANDE nomme son porteur (sinon sa fenêtre échoit
   it('Surprise d’embuscade : bande à DEUX guetteurs → `groupOwner` (chaque siège tient SA rangée)', () => {
     setupCoop({ gmSeat: 1, vivants: 2 });
     applySurprise(g, banc.setState, 'ennemis');
+    avanceEtapeCascade(g);
 
     const step = bande();
     expect(step!.participants).toHaveLength(2);

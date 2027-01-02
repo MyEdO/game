@@ -63,7 +63,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDeLaCollection, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { bulkCarriers, faitsDeCargaison, lotDeCargaison, persistCarriersCargo, planDuTransfertDemande, vueDuMarche } from './carriers';
-import type { IdDeCargaison, IdDeCompagnie, IdDePorteurDeCargaison } from './designations';
+import type { IdDeCargaison, IdDeCompagnie, IdDePorteurDeCargaison, IdDOffreDeCargaison } from './designations';
 
 import { refuserGeste } from './refusVisible';
 import { entendreUneRumeurDePrix } from './rumeursDeCommerce';
@@ -107,6 +107,7 @@ import {
   issueDAchatALaHalle,
   marchandageDAchatALaHalle,
 } from './marcheTerrestre/achat';
+import type { GestesDe } from './classesDesActions';
 
 /** Le lieu de commerce terrestre où se tient la compagnie `compagnie`, celle du groupe par défaut (`lieuDuGroupe`), son profil à la
  *  Taille et à la Richesse en jeu du lieu (`marcheDuLieu`). */
@@ -138,13 +139,17 @@ export function refusDuMarche(s: Jeu & Partial<CatalogueDeLaPartie>, compagnie: 
   return commerceDuLieu(ici, conditionCtxDe(s)) ? null : { motif: 'sansCommerce', qui: dataLabel(ici.label) };
 }
 
+/** L'offre `id` de `enc` Enc de la cargaison `cargo`, à son prix de base. MSRC 40 l.78-102 */
+function offreAuPrix(id: string, cargo: CargoDef, enc: number, season: Season, market: LandMarketProfile, tirer: TirerAuLot, cat: Catalogue): LandOffer {
+  const prix = landCargoBasePrice(cargo, season, market, (spec) => tirer({ id: `prix-${id}`, label: t('lm.de.prix', { cargaison: cargo.label }), spec, ...(cargo.wine ? { auMJ: true } : {}) }), cat);
+  return { id, cargoId: cargo.id, label: cargo.label, enc, ...prix, wine: !!prix.qualiteSecreteDuVin };
+}
+
 /** L'offre `id` de la cargaison `cargo` : sa quantité puis son prix de base, dont le dé, pour un vin, est celui de sa qualité
  *  secrète et n'est lu que du MJ ; `null` sans quantité. MSRC 40 l.33-39, l.76-100 */
 function tirerLOffre(id: string, cargo: CargoDef, season: Season, market: LandMarketProfile, tirer: TirerAuLot, cat: Catalogue): LandOffer | null {
   const { enc } = rollCargoQuantity(market, (spec) => tirer({ id: `quantite-${id}`, label: t('lm.de.quantite', { cargaison: cargo.label }), spec }));
-  if (enc <= 0) return null;
-  const prix = landCargoBasePrice(cargo, season, market, (spec) => tirer({ id: `prix-${id}`, label: t('lm.de.prix', { cargaison: cargo.label }), spec, ...(cargo.wine ? { auMJ: true } : {}) }), cat);
-  return { id, cargoId: cargo.id, label: cargo.label, enc, ...prix, wine: !!prix.qualiteSecreteDuVin };
+  return enc <= 0 ? null : offreAuPrix(id, cargo, enc, season, market, tirer, cat);
 }
 
 /** Le GÉNÉRATEUR de la halle. MSRC 40 l.19-39 */
@@ -158,12 +163,20 @@ function genererHalle(s: EtatDeLEtal, { compagnie }: ContextesDeLot['land'], tir
   const local = tirer({ id: 'marchand', label: t('lm.de.marchand', { seuil }), spec: DE_CENT }) <= seuil;
   const dePassage = hasCommerce(market, cat) && tirer({ id: 'marchand-de-commerce', label: t('lm.de.marchandDeCommerce', { seuil }), spec: DE_CENT }) <= seuil;
   // Un marqueur de l'Index (`echangeable: false`) n'est pas résolu par `findCargoById`, donc il n'ouvre aucune offre.
-  const cargaisons = new Map((local ? market.produits : []).flatMap((id) => { const cargo = findCargoById(id, cat); return cargo ? [[id, cargo] as const] : []; }));
+  const marchandises = (ids: readonly string[]) => ids.flatMap((id) => findCargoById(id, cat) ?? []);
+  const cargaisons = new Map(marchandises(local ? market.produits : []).map((cargo) => [cargo.id, cargo] as const));
   if (dePassage) {
     const cargo = rollRandomLandCargo(season, (spec) => tirer({ id: 'commerce', label: t('lm.de.commerce'), spec }), cat);
     cargaisons.set(cargo.id, cargo);
   }
-  const offers = [...cargaisons.values()].flatMap((cargo) => tirerLOffre(cargo.id, cargo, season, market, tirer, cat) ?? []);
+  const offers = [...cargaisons.values()].flatMap((cargo) => {
+    const offre = tirerLOffre(cargo.id, cargo, season, market, tirer, cat);
+    if (!offre) return [];
+    // AA 22 l.88
+    return [offre, ...marchandises(cargo.remplacants ?? []).filter((r) => !cargaisons.has(r.id)).map((r) => ({
+      ...offreAuPrix(r.id, r, offre.enc, season, market, tirer, cat), stockDe: offre.id, label: t('lm.remplacant', { cargaison: r.label, remplacee: cargo.label }),
+    }))];
+  });
   // Identité de HALLE (#371) : hôte + décor. Défaut partagé au catalogue `marche` (`lieux-services.json`),
   // surchargé PAR LIEU par le profil de marché — la halle a un visage et une voix comme le marchand.
   const marcheDef = entreeDeLaCollection(cat['lieux-services.json'] ?? [], 'marche', cat);
@@ -334,6 +347,29 @@ export function deplacerLaCargaison(get: Get, set: Set, lotId: IdDeCargaison, to
 export function sortiesDuMarcheTerrestre(get: Get, set: Set) {
   return { marcheDeTerre: () => { const { landMarket } = get(); set({ landMarket: null, ...(landMarket && { etalsDuJour: rangerLEtal(get(), { cible: 'land', etal: { ...landMarket, achat: undefined } }) }) }); } } satisfies Partial<SortiesDeFenetre>;
 }
+
+/** Les actions que `creerActionsDuMarcheTerrestre` joue. */
+export interface ActionsDuMarcheTerrestre {
+  /** Ouvre l'écran Marché si le groupe est à un Lieu de commerce terrestre de la carte (`MapPlace.market`) ; ses
+   *  achats, ventes et bradages sont ses choix (`fenetreChoisir('marcheDeTerre', …)`, comme au port, `cargaison.ts`). */
+  ouvrirLeMarche: (compagnie?: IdDeCompagnie) => void;
+  /** Cherche une cargaison de contrebande à la halle ouverte (Test de Ragot, Salzenmund 71 l.13), une fois par lieu et par
+   *  jour ; le refus est dit (`refusDeChercherLaContrebande`, `landMarketFlow.ts`). */
+  chercherLaContrebande: () => void;
+  /** Transfère `enc` du lot `lotId` vers le porteur CO-LOCALISÉ `toId` (bête/véhicule/navire, #327). */
+  deplacerLaCargaison: (lotId: IdDeCargaison, toId: IdDePorteurDeCargaison, enc: number) => void;
+  /** Évalue la qualité secrète d'un lot de Vin proposé (Test d'Évaluation, MSRC 40 l.91) ; chaque refus est dit
+   *  (`refusDEvaluerLeVin`, `landMarketFlow.ts`). */
+  evaluerLeVin: (offreId: IdDOffreDeCargaison) => void;
+}
+
+/** La classe coop de chacun, le siège qui le joue et ce qu'il touche. */
+export const gestes = {
+  ouvrirLeMarche: { classe: 'monde', sujets: [] },
+  chercherLaContrebande: { classe: 'monde', sujets: [] },
+  deplacerLaCargaison: { classe: 'monde', sujets: [1] },
+  evaluerLeVin: { classe: 'monde', sujets: [] },
+} as const satisfies GestesDe<ActionsDuMarcheTerrestre>;
 
 export function creerActionsDuMarcheTerrestre(get: Get, set: Set) {
   return {

@@ -3,7 +3,7 @@
  * règle, famille après famille ; à droite la règle choisie, son texte entier, et ses valeurs quand sa tuile ne les offre pas. Une
  * recherche ne laisse que les règles dont le nom ou le texte la porte. Chaînes HTML que dessinent `piecesDeScene.css` et `pauseDeScene.css`.
  */
-import type { Choix } from '../../src/hote/elements';
+import type { Bouton, Choix } from '../../src/hote/elements';
 import type { PreferenceEnScene, ReglagesEnScene, RegleEnScene } from '../../src/hote/reglages';
 import { enLettres } from './enLettres';
 import { designe, joue, type DessinsDeLHote } from './elements';
@@ -11,7 +11,7 @@ import { curseurDe } from './elementsDeScene';
 import { esc } from './kit';
 import { pourLeFiltre, type ReglageDePage } from './saisies';
 import {
-  appelDeScene, demandeDeScene, ligneDeScene, modesDeScene, outilsDeScene, pageDeScene, panneauDeScene, rechercheDeScene, reglageDeScene,
+  appelDeScene, basculeDeScene, demandeDeScene, ligneDeScene, modesDeScene, outilsDeScene, pageDeScene, panneauDeScene, rechercheDeScene, reglageDeScene,
   type OutilDeScene,
 } from './piecesDeScene';
 
@@ -33,7 +33,7 @@ export interface VueDesOptionsDeScene {
 
 const MOTS = {
   titre: 'Options', sous: 'La partie attend', chercher: 'Chercher une règle', confort: 'Confort', regles: 'Règles de la partie', son: 'Son', affichage: 'Affichage et thème', combat: 'Combat et dés',
-  livre: 'Ce que dit le livre', depart: 'Le réglage de départ', selonLeLivre: 'selon le livre', commeAuDepart: 'comme au départ', valeurs: 'Dans cette partie', revenir: 'Revenir à', remettre: 'Remettre les règles de départ',
+  livre: 'Ce que dit le livre', depart: 'Le réglage de départ', selonLeLivre: 'selon le livre', commeAuDepart: 'réglages de départ', valeurs: 'Dans cette partie', revenir: 'Revenir à', remettre: 'Remettre les règles de départ',
 };
 /** Ce que des valeurs côte à côte comptent de lettres au plus dans une tuile. */
 const LETTRES_EN_SEGMENTS = 26;
@@ -41,9 +41,13 @@ const LETTRES_EN_SEGMENTS = 26;
 /** L'id de la section des règles de la famille `nom`. */
 export const sectionDesRegles = (nom: string): string => `regles/${nom}`;
 
-/** Les valeurs du choix `c` côte à côte ; fermé, la seule qui vaut. */
-const segments = (c: Choix): string => (c.refus !== null ? valeurDite(c)
-  : modesDeScene(c.valeurs.map((v) => ({ nom: v.libelle, attrs: `${designe('bouton', v.id)} ${joue(v.jeu)}`, tenue: v.presse }))));
+/** Le choix `c` : un loquet entre oui et non, ses valeurs côte à côte sinon ; fermé, la seule qui vaut. */
+function segments(c: Choix): string {
+  if (c.refus !== null) return valeurDite(c);
+  const attrs = (v: Bouton) => `${designe('bouton', v.id)} ${joue(v.jeu)}`, oui = c.valeurs.find((v) => v.id === c.bascule);
+  return oui ? basculeDeScene({ nom: c.libelle, allumee: oui.presse, attrs: attrs(c.valeurs.find((v) => !v.presse)!), seule: true })
+    : modesDeScene(c.valeurs.map((v) => ({ nom: v.libelle, attrs: attrs(v), tenue: v.presse })));
+}
 const valeurDite = (c: Choix): string => `<em>${esc(c.valeurs.find((v) => v.presse)?.libelle ?? '')}</em>`;
 
 /** Une préférence : son réglage, puis ce que fait sa valeur. */
@@ -65,7 +69,7 @@ const section = (id: string, nom: string, dit: string, corps: string): string =>
 /** Ce que les règles `regles` disent d'elles : le livre, le départ du jeu, ou combien le joueur en a changé. */
 function changees(regles: readonly RegleEnScene[]): string {
   const n = regles.filter((r) => r.changee).length;
-  return n === 0 ? (regles.every((r) => r.depart.duLivre) ? MOTS.selonLeLivre : MOTS.commeAuDepart) : n === 1 ? 'une changée' : `${enLettres(n)} changées`;
+  return n === 0 ? (regles.every((r) => r.depart.duLivre && !r.maison) ? MOTS.selonLeLivre : MOTS.commeAuDepart) : n === 1 ? 'une changée' : `${enLettres(n)} changées`;
 }
 
 /** Ce que le panneau règle de la règle `r` : le retour au départ si sa tuile offre le reste, sinon ses valeurs, celle du départ marquée. */
@@ -107,7 +111,7 @@ export function optionsDeScene(v: VueDesOptionsDeScene, d: DessinsDeLHote): stri
   ];
   const versSection = (id: string, nom: string, marques = '') => ligneDeScene({ nom, marques, tenue: id === v.section, attrs: `data-geste="section/${esc(id)}" data-vers-section="${esc(id)}"` });
   return pageDeScene({
-    classe: 'gs-options', titre: MOTS.titre, refus: null, outils: [v.revenir],
+    classe: `gs-options${v.regle === null ? ' sans-regle' : ''}`, titre: MOTS.titre, refus: null, outils: [v.revenir],
     sous: `${v.enPartie ? `<p>${MOTS.sous}</p>` : ''}${familles.length ? rechercheDeScene({ nom: MOTS.chercher, valeur: v.cherche, attrs: 'data-champ="cherche"', touche: 'F' }) : ''}`,
     corps: panneauDeScene({ cle: 'sections', corps: (confort.length ? `<h3>${MOTS.confort}</h3>${confort.map((s) => versSection(s.id, s.nom)).join('')}` : '')
       + (familles.length ? `<h3>${MOTS.regles}</h3>${trouvees.map((f) => versSection(sectionDesRegles(f.nom), f.nom, `${f.regles.some((r) => r.changee) ? '<i class="gs-changee"></i>' : ''}<em>${f.regles.length}</em>`)).join('')}` : '') }, d)

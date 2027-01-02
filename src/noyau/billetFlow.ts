@@ -14,11 +14,11 @@ import type { IdDeLieu } from '../lib/idDeLieu';
 import { nomDe } from '../engine/nom';
 import type { Get, Set } from './flowTypes';
 import type { Compagnie, Jeu } from './etat';
-import type { IdDeCompagnie } from './designations';
+import type { IdDeCompagnie, IdDeRoute, IdDeModeDeVoyage } from './designations';
 import { cleDeBillet, lieuDuGroupe, type MapRoute, type RouteBillet, type WorldMap } from './worldMap';
 import { otherEnd } from './routesDuPlan';
 import { billetImplicite, type TarifDePassage, type TravelMode } from '../engine/travel';
-import type { BargainOutcome } from '../engine/bargain';
+import { MARCHANDAGE, type BargainOutcome } from '../engine/bargain';
 import { t } from '../i18n';
 import { skillBaseValue } from '../engine/skills';
 import { entreeDeGeste, entreeDeRefus } from '../engine/journal';
@@ -29,6 +29,7 @@ import { sansLesHais } from './accueil';
 import { ouvrirMarchandage, refusSansNegociateur } from './inspectionDeLEtal';
 import { vendeurAuPreset } from './monde/sceneNpc';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau';
+import type { GestesDe } from './classesDesActions';
 
 /** Le billet payé qu'une compagnie tient en main : ses routes restantes, dans l'ordre du trajet. */
 export interface BilletEnMain {
@@ -167,9 +168,20 @@ export function marchanderLeBillet(get: Get, set: Set, routeId: string, vehicule
   if (refus) return void s.ecrireAuJournal(entreeDeRefus(refus));
   ouvrirMarchandage(
     get, set, { kind: 'billet', compagnie, routeId, vehicule, depuis: offre.depuis, vendeur: offre.vendeurPresetId, titre: t('out.bargainTitreBillet') },
-    { label: nomDe(vendeur), valeur: skillBaseValue(vendeur, { skill: { id: 'marchandage' } }) }, negociateurs,
+    { label: nomDe(vendeur), valeur: skillBaseValue(vendeur, MARCHANDAGE) }, negociateurs,
   );
 }
+
+/** Les actions que `creerActionsDuBillet` joue. */
+export interface ActionsDuBillet {
+  /** « Marchander » le billet de `routeId` en `modeDeVoyage` depuis le lieu courant (`billetFlow`). */
+  marchanderLeBillet: (routeId: IdDeRoute, modeDeVoyage: IdDeModeDeVoyage, compagnie?: IdDeCompagnie) => void;
+}
+
+/** La classe coop de chacun, le siège qui le joue et ce qu'il touche. */
+export const gestes = {
+  marchanderLeBillet: { classe: 'monde', sujets: [2] },
+} as const satisfies GestesDe<ActionsDuBillet>;
 
 export function creerActionsDuBillet(get: Get, set: Set) {
   return {

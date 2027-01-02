@@ -9,7 +9,6 @@ import { refLabel } from '../data/schemas/catalogue/libelles';
 import { EMPTY_FLOW, flowFromEffects } from '../engine/flowCore';
 import { evalCondition } from '../engine/conditionsDuFlux';
 import { ouiOuNon } from './noeudDeChoix';
-import { estOpDePx } from '../engine/famillesDOps';
 import { catalogueDu } from '../engine/catalogueDu';
 import { finDEffet, removeActiveEffects } from '../engine/conditions';
 import { entreeDeFait, type Applique } from '../engine/faits';
@@ -25,7 +24,7 @@ import { coeurDeLaPartie, collectionDuCatalogue, entreeDe, regle, type Catalogue
 import { dataLabel } from '../data/schemas/dataLabel';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import type { Ambition } from '../data/schemas/defs-scenes/narratif';
-import { pluriel, t } from '../i18n';
+import { t } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
 import { garanti } from '../lib/garanti';
 import { purposeDeLaCascadeEnCours } from './sequenceOuverte';
@@ -53,14 +52,14 @@ import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 export type GainDAmbition = { px: number } | { destin: number };
 
 /** Le texte du gain `g`. */
-export const texteDuGain = (g: GainDAmbition): PlayerText => ('px' in g ? t('carnet.gain.px', { n: g.px }) : t('carnet.gain.destin', { n: g.destin, s: pluriel(g.destin) }));
+export const texteDuGain = (g: GainDAmbition): PlayerText => ('px' in g ? t('carnet.gain.px', { n: g.px }) : t('carnet.gain.destin', { n: g.destin }));
 
 /** Ce que rapporte une Ambition de la sorte `sorte` à un héros de l'édition de `h` : à la séance où elle avance
  *  (`progres`), puis accomplie (`accomplissement`). CRB 017 l.23, l.25, l.70 ; LDB 06 l.477-481, l.519-523 */
 export function recompensesDeLAmbition(h: Pick<Combatant, 'progression'>, sorte: EntreeDuDataset<'sortesDAmbition'>, cat: Catalogue) {
   const gains = (ops: readonly GameOp[] = []): GainDAmbition[] => ops.flatMap((o): GainDAmbition[] => {
-    if (estOpDePx(o) && typeof o.amount === 'number') return [{ px: o.amount }];
-    if (estOpDePx(o) && typeof o.amount === 'object' && 'bareme' in o.amount) return [{ px: pxDuBareme(h, o.amount) }];
+    if (o.op === 'px' && typeof o.amount === 'number') return [{ px: o.amount }];
+    if (o.op === 'px' && typeof o.amount === 'object' && 'bareme' in o.amount) return [{ px: pxDuBareme(h, o.amount) }];
     return o.op === 'gainResource' && o.resource === 'fate' ? [{ destin: o.amount }] : [];
   });
   const { auProgres, auSolde } = sousLeCoeurDe(sorte, h, cat) ?? {};

@@ -29,7 +29,7 @@ describe('les dieux que sert chaque race', () => {
   it('aucune race n’arrive, à la création, à un Talent de Prière sans dieu à servir', () => {
     const muets = collectionDuCatalogue('species', cat).filter((sp) => !sp.horsDeLaCreation).flatMap((sp) => {
       const d = withSpecies(newDraft(1, cat), sp.id, cat);
-      return carrieresDeLEspece(d, cat).flatMap((c) => careerTalentOptions(withCareer(d, c.id), cat).filter((o) => o.choices?.length === 0).map((o) => `${sp.id}/${c.id}/${o.ref.id}`));
+      return carrieresDeLEspece(d, cat).flatMap((c) => careerTalentOptions(withCareer(d, c.id), cat).filter((o) => ['beni', 'invocation'].includes(o.ref.id) && o.choices?.length === 0).map((o) => `${sp.id}/${c.id}/${o.ref.id}`));
     });
     expect(muets).toEqual([]);
   });

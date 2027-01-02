@@ -4,6 +4,7 @@
  * (graine, dés fixés). Le duel est celui de `combatDeTest.testkit.ts`, dans la scène de fixture.
  */
 import { previewAttack } from './combat/apercu';
+import { tablesDuJeu } from './tablesDuJeu';
 import { beforeEach, describe, it, expect, onTestFinished, vi } from 'vitest';
 import {
   creerPartie,
@@ -19,7 +20,6 @@ import {
 import { auContact, heroDuDuel } from './combatDeTest.testkit';
 import { BRUNA, etatAttable, rangsAssis, horsJournal } from './taverneAttablee.testkit';
 import { testScene } from '../scenes/scene.testkit';
-import { CLASSE_DES_ACTIONS_DU_NOYAU } from './classesDesActions';
 import { portesDuMobile } from './marcheDuGroupe';
 import { entreeDeNarration } from '../engine/journal';
 import { bus, EVT } from './bus';
@@ -150,8 +150,8 @@ describe('creerPartie — une attaque jouée par la seule surface du noyau', () 
       const confirmation = partie.envoyer({ type: 'jetValider', args: ['cascade'] });
       expect(confirmation.issue).toBe('appliquee');
       expect(emis(confirmation)).toContain('anim_attack');
-      expect(confirmation.journal.flatMap((l) => (l.de === 'combat' ? [l.evenement] : [])), 'l’appel ne rend pas les lignes de combat qu’il a écrites').toEqual(partie.etat().battle!.log.slice(-5));
-      expect(partie.etat().battle!.log.slice(-5).map((l) => l.kind)).toEqual(['attaque', 'critique', 'critique', 'information', 'information']);
+      expect(confirmation.journal.flatMap((l) => (l.de === 'combat' ? [l.evenement] : [])), 'l’appel ne rend pas les lignes de combat qu’il a écrites').toEqual(partie.etat().battle!.log.slice(-6));
+      expect(partie.etat().battle!.log.slice(-6).map((l) => l.kind)).toEqual(['attaque', 'critique', 'critique', 'critique', 'information', 'information']);
       expect(combattant(partie, E.id).conditions).toEqual(expect.arrayContaining([expect.objectContaining({ id: 'inconscient' })]));
       expect(confirmation.evenements, 'l’État gagné par l’appel se rend, une fois').toEqual(expect.arrayContaining([{ type: 'marqueGagnee', porteur: E.id, marque: { kind: 'etat', id: 'inconscient' }, perte: null }]));
       expect(partie.envoyer({ type: 'jetValider', args: ['cascade'] }).evenements.filter((e) => e.type === 'marqueGagnee' && e.marque.id === 'inconscient'), 'un État déjà porté ne se regagne pas').toEqual([]);
@@ -245,14 +245,15 @@ describe('creerPartie — l’intention sans siège joue l’action de l’état
     }
   });
 
-  /** Les verbes de classe `hôte`, lus à la table. */
-  const VERBES_D_HOTE = Object.entries(CLASSE_DES_ACTIONS_DU_NOYAU).flatMap(([verbe, classe]) => (classe === 'hôte' ? [verbe as keyof typeof CLASSE_DES_ACTIONS_DU_NOYAU] : []));
+  /** Les verbes de classe `hôte`, tels que leurs modules les déclarent. */
+  const { gestes } = tablesDuJeu();
+  const VERBES_D_HOTE = (Object.keys(gestes) as (keyof typeof gestes)[]).filter((verbe) => gestes[verbe].classe === 'hôte');
   /** L'intention d'un verbe envoyée sans argument : la garde passe avant toute lecture des arguments. */
   const sansArgument = (verbe: string): Intention => ({ type: verbe, args: [] }) as unknown as Intention;
 
   it('chez un invité, hors combat, chaque verbe `hôte` se refuse à l’écran sans rien jouer, écrire ni envoyer', () => {
     expect(VERBES_D_HOTE, 'la classe `hôte` est l’administration de la partie : ses sièges (#5287, MyEdO/game#5221) et le contenu de son projet (MyEdO/game#5300), rien d’autre')
-      .toEqual(['affecterLeHerosAuSiege', 'affecterLEmplacementAuSiege', 'affecterLeSiegeMJ', 'affecterLeParticipantAuSiege', 'affecterLaCompagnieAuSiege', 'poserLeContenuDuProjet']);
+      .toEqual(['affecterLeHerosAuSiege', 'affecterLeParticipantAuSiege', 'affecterLEmplacementAuSiege', 'affecterLeSiegeMJ', 'affecterLaCompagnieAuSiege', 'poserLeContenuDuProjet']);
     const partie = creerPartie(chezLInvite(etatAttable()), ENTREES);
     try {
       const envoi = vi.fn();

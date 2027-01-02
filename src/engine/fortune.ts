@@ -69,7 +69,7 @@ export function restoreFortune(h: Combatant, cat: Catalogue = catalogueDuProcess
   };
   if (!estUnHeros(h) || h.fate == null) return { heros, fait: null };
   const manque = fortuneMax(h, cat) - (h.fortune ?? 0);
-  const plafonds = manque <= 0 ? [] : effetsAgissants(h).flatMap((e) => (e.regainDeFortune?.jusqua === 'prochainRegain' ? [e.regainDeFortune.plafond] : []));
+  const plafonds = manque <= 0 ? [] : effetsAgissants(h).flatMap((e) => (e.regainDeFortune?.jusqua === 'prochainRegain' ? e.regainDeFortune.plafond ?? [] : []));
   if (plafonds.length) heros.activeEffects = h.activeEffects!.filter((e) => e.regainDeFortune?.jusqua !== 'prochainRegain');
   return { heros, fait: varierLaReserve(heros, 'fortune', Math.min(manque, ...plafonds)) };
 }
@@ -125,6 +125,11 @@ export function peutEtreRanime(c: Combatant, minutes: number, now: number | unde
 /** Les minutes de jeu pendant lesquelles le corps de `c` reste perdu (`corpsPerdu`), `Infinity` à jamais, 0 quand il ne l'est pas. */
 export const minutesDuCorpsPerdu = (c: Pick<Combatant, 'corpsPerdu'>, now: number): number =>
   (c.corpsPerdu ? Math.max(0, (c.corpsPerdu.jusqua ?? Infinity) - now) : 0);
+
+/** Le corps de `c` échappe-t-il à la minute `now` à un Sort du Domaine `domaine` : perdu, ou consacré contre ce Domaine ? LDB 42 l.110 ; CRB 067 l.93 ;
+ *  HEPG 42 l.151 */
+export const corpsInterditAuSort = (c: Pick<Combatant, 'corpsPerdu' | 'corpsConsacre'>, domaine: string | undefined, now: number): boolean =>
+  minutesDuCorpsPerdu(c, now) > 0 || (domaine !== undefined && !!c.corpsConsacre?.includes(domaine));
 
 /** Défait ce que `constaterDeces` a constaté : `c` rentre dans la rencontre, ses États gardés, et sa prochaine mort se notifiera. VDM 57 l.264 */
 export function defaireLeDeces(c: Combatant): void {

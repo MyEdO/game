@@ -70,7 +70,7 @@ const NODE_TYPES = new Set(['FlowTest', 'FlowTestNode', 'CritTestNode', 'ShipCre
 const FLOWTEST_FIELDS = new Set([
   'skill', 'characteristic', 'difficulty', 'difficultyBy', 'requireSL', 'sense', 'stake', 'when',
   'opposed', 'menace', 'noSupport', 'tool', 'argDifficulty', 'argGroup', 'onlyGroups',
-  'exceptGroups', 'vsGroups', 'vsStatus', 'contexte', 'vsCapricieux', 'easierIf',
+  'exceptGroups', 'vsGroups', 'vsStatus', 'contexte', 'easierIf',
 ]);
 
 /** Motifs de roulage BRUT. @type {Set<string>} */

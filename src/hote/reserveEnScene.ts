@@ -55,7 +55,7 @@ export function reserveEnScene(jeu: Jeu & { readonly catalogue?: Catalogue }, ge
 }
 
 /** Les exemplaires que l'enchaînement `flow` tire du coffre. */
-function coutDe(flow: ReturnType<typeof usagesDuCoffre>[number]['flow']): number {
+export function coutDe(flow: ReturnType<typeof usagesDuCoffre>[number]['flow']): number {
   if (flow?.kind === 'sequence') return flow.etapes.reduce((n, f) => n + coutDe(f), 0);
   return flow?.kind === 'effet' && flow.effet.type === 'changerLeCoffre' ? Math.max(0, -flow.effet.count) : 0;
 }

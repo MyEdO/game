@@ -1,7 +1,7 @@
 /**
  * LE CHOIX D'UNE FENÊTRE (#3369) : `fenetreChoisir(fenetre, axe, valeur)` joue le corps que `CorpsDesChoix` donne à
  * l'axe, parmi les valeurs que l'état lui ouvre (`OUVERTS_DU_CHOIX`), et refuse le reste en le disant ; en coop, il suit
- * le siège que sa déclaration nomme (`CHOIX_DES_FENETRES`, `netOwnership.ROUTES`) : le siège du monde, ou le propriétaire
+ * le siège que sa déclaration nomme (`CHOIX_DES_FENETRES`, `netOwnership.routeDe`) : le siège du monde, ou le propriétaire
  * de la fenêtre nommée, jamais celui de la modale qui tient la main.
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';

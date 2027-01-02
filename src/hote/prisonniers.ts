@@ -16,7 +16,7 @@ import {
 } from '../noyau/index';
 import { texteDesIssues } from '../data/schemas/catalogue/enjeux';
 import { dataLabel } from '../data/schemas/dataLabel';
-import { compteEnLettres, enTete, pluriel, t } from '../i18n';
+import { compteEnLettres, enTete, t } from '../i18n';
 import type { TenueAuCommerce } from './commerce';
 import { auServiceOuvert, voiesDuNoyau, type DomaineEnScene, type FigureDuDomaine, type ServiceDuDomaine, type Voie } from './domaineEnScene';
 import { ligne, puce, type Choix, type Puce } from './elements';
@@ -30,7 +30,7 @@ type Siens = NonNullable<EnVue['siens']>;
 type Vu = Gardes['vu'];
 
 const argent = (sous: number) => argentEnMots(fromBrass(sous));
-const compte = (cle: 'nombre' | 'gardes' | 'nombreDesSiens' | 'hommes' | 'jours', n: number) => t(`ecran.prisonniers.${cle}`, { n: n.toLocaleString('fr'), s: pluriel(n) });
+const compte = (cle: 'nombre' | 'gardes' | 'nombreDesSiens' | 'hommes' | 'jours', n: number) => t(`ecran.prisonniers.${cle}`, { n: n.toLocaleString('fr') });
 const nomDit = (c: Vu): string => c.nom ?? t('ecran.prisonniers.garnison');
 const seul = (c: Vu): boolean => c.nom !== null;
 const suite = (...x: (string | null)[]): string => x.filter((y) => y !== null).join(t('ecran.separateur'));
@@ -44,7 +44,7 @@ const debout = (c: Vu, sous: string | null, tenu: boolean): FigureDuDomaine => (
 /** Une durée de `jours` jours, en semaines du calendrier dès la première. */
 const duree = (jours: number, cat: Catalogue): string => {
   const n = Math.ceil(jours / joursParSemaine(cat));
-  return jours < joursParSemaine(cat) ? compte('jours', jours) : t('ecran.prisonniers.semaines', { n, s: pluriel(n) });
+  return jours < joursParSemaine(cat) ? compte('jours', jours) : t('ecran.prisonniers.semaines', { n });
 };
 /** Depuis quand. */
 const depuis = (c: Vu, cat: Catalogue): Puce => puce('depuis', t('ecran.prisonniers.pris'), c.jours ? duree(c.jours, cat) : t('ecran.prisonniers.aujourdhui'));
@@ -92,7 +92,7 @@ function lesPrisonniers({ tous, vu, sorts, nombre, deGarde, garde }: Gardes, voi
         ...sorts.voies.map(({ voie, ...geste }) => ({ id: `voie/${voie.id}`, nom: dataLabel(voie.label), dessin: iconeDeLaVoie(voie), geste, aide: voie.stake ? texteDesIssues(voie.stake) : t('ecran.prisonniers.voieAide') })),
         ...(enrolement ? [{
           id: 'enrolement', nom: t(un ? 'ecran.prisonniers.lEnroler' : 'ecran.prisonniers.lesEnroler'), dessin: 'action/commander' as const, geste: enrolement, aide: t('ecran.prisonniers.enrolerAide'),
-          exige: enrolement.hommes === null ? t('ecran.prisonniers.enrolerExige') : t('ecran.prisonniers.enrolerDesHommes', { n: enrolement.hommes, s: pluriel(enrolement.hommes) }),
+          exige: enrolement.hommes === null ? t('ecran.prisonniers.enrolerExige') : t('ecran.prisonniers.enrolerDesHommes', { n: enrolement.hommes }),
           prix: enrolement.chance === null ? '' : t('ecran.prisonniers.chance', { n: enrolement.chance }),
         }] : []),
         ...(justice ? [{ id: 'justice', nom: t('ecran.prisonniers.livrer'), dessin: 'interface/balance' as const, geste: justice, prix: vu.prime === null ? '' : argent(vu.prime), aide: t('ecran.prisonniers.livrerAide') }] : []),

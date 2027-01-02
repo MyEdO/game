@@ -586,6 +586,7 @@ describe('les levées (MyEdO/game#5959)', () => {
     expect(() => ouvrir({ [LIGUE]: { ...levee, profil: 'inconnu' } })).toThrow(t('refus.leveeProfilInconnu', { faction: LIGUE, profil: 'inconnu' }));
     expect(() => ouvrir({ [LIGUE]: { ...levee, rythme: 0 } })).toThrow(t('refus.leveeRythmeNonEntier', { faction: LIGUE, rythme: 0 }));
     expect(() => ouvrir({ [LIGUE]: { ...levee, plafond: 1.5 } })).toThrow(t('refus.leveePlafondNonEntier', { faction: LIGUE, plafond: 1.5 }));
+    expect(() => ouvrir({ [LIGUE]: { ...levee, when: { kind: 'membresVivants', faction: { id: 'personne' }, min: 1 } as never } })).toThrow(t('refus.leveeCondition', { faction: LIGUE }));
     const lancer = () => ouvrirLeLancement(ENTREES, jeu({ ...REGLAGE, levees: { [LIGUE]: { ...levee, rythme: -7 } } }), () => lancementDuProjet({ scenes, worldMap: carte(), narratif: emptyNarratif() }, [], scenes[0].id, null), () => {});
     expect(lancer, 'jugé au lancement du projet').toThrow(t('refus.leveeRythmeNonEntier', { faction: LIGUE, rythme: -7 }));
     expect(jeuBranche()).toBeNull();

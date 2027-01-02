@@ -697,6 +697,12 @@
     "couleurs": {
       "peau": {
         "id": "ecailles-turquoise"
+      },
+      "cheveux": {
+        "id": "cheveux-cuivre"
+      },
+      "yeux": {
+        "id": "yeux-or"
       }
     },
     "corps": {

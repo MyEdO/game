@@ -552,7 +552,7 @@ export function ouvrirLesEcheances(get: Get, set: SetFn, cible: Combatant, depui
       label: t(`eff.deDEcheance.${joursDus.echeance}`),
       icon: 'journal/critique',
       spec: joursDus.de,
-      unite: 'jours',
+      unite: t('jet.unite.jours'),
       actorId: cible.id,
       meta: { differeLaSuite: true, sequelleUid: uid },
     }, revealPurpose('sequence', false));

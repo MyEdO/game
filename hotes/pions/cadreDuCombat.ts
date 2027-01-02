@@ -289,6 +289,8 @@ export function flecherLesReperes() {
 
 /** Dit au sol ce que le champ en montre (`SolDuCombat.montrer`), et au joueur où sont les repères qu'il ne voit pas. */
 export function montrerLeChamp() {
+  // Un défilement se dit à l'image suivante : la scène a pu finir entre les deux.
+  if (!scene) return;
   flecherLesReperes();
   const [champ, cadre, k] = [$('.champ-de-bataille'), $('.plateau-cadre'), echelleDuCadre()];
   const { x, y } = plateau!.cadrage;

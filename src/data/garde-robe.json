@@ -9127,9 +9127,6 @@
         "id": "chemise-retroussee"
       }
     },
-    "coiffure": {
-      "id": "crane-rase"
-    },
     "masque": [
       "plastron",
       "epaulieres",
@@ -21336,8 +21333,7 @@
       "trousseau-de-clefs",
       "sac-en-main",
       "carquois",
-      "lunettes",
-      "voile-de-visage"
+      "lunettes"
     ]
   },
   {

@@ -52,6 +52,7 @@ import { ligneDeLaPeriode } from './periode';
 import { dataLabel } from '../../data/schemas/dataLabel';
 import { joue, prendLesRevenus, testAComposer } from '../../engine/effetsDActivite';
 import { attackTestOf } from '../../engine/modeDeCombat';
+import { voiesDuTestDeFlux } from '../../engine/voiesDuTest';
 
 /** L'Activité `def` lit-elle une cible (objet, sort, Trait psychologique, Source de revenu sans Compétence de gain de carrière) absente d'`opts` ? */
 export function cibleAChoisir(s: EtatDInterlude, h: Combatant, def: ActivityDef, opts: CiblesChoisies): boolean {
@@ -262,7 +263,7 @@ export function voiesDuTest(s: EtatDInterlude, h: Combatant, def: ActivityDef, c
       return {
         voies: savoirs.length
           ? savoirs.map((k) => ({ test: { skill: { id: k.id, ...(k.spec ? { spec: k.spec } : {}) } } }))
-          : [{ test: { characteristic: 'intelligence' }, difficulty: 'complexe' }],
+          : voiesDuTestDeFlux(test).flatMap(({ characteristic, difficulty }) => (characteristic ? [{ test: { characteristic }, difficulty }] : [])),
       };
     }
   }

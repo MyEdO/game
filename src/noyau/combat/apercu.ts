@@ -57,8 +57,7 @@ import { porteeDuTir } from '../../engine/toucheResolue';
 export interface AttackPreview extends Pick<CibleMesuree, 'sources'> {
   weapon: Weapon; kind: 'melee' | 'distance'; inRange: boolean; blocked: AttackEnv['blocked']; target: number; mods: ModLine[];
   modsDR?: LigneDeDR[];
-  /** Difficulté du jet d'attaque, POSÉE À LA SOURCE — LDB 13 l.118 : « Lors d'un Combat, les Difficultés
-   *  sont supposées être au niveau Intermédiaire (+0). » L'affichage la rend, il ne la devine pas.
+  /** Difficulté du jet d'attaque, POSÉE À LA SOURCE (LDB 13 l.118) : l'affichage la rend, il ne la devine pas.
    *  Quand des circonstances en composent un autre palier (`LDB 14 l.89-94`), c'est le monteur —
    *  jamais l'affichage — qui la DÉRIVE, et `difficultyParts` en porte la composition. */
   difficulty: Difficulty;

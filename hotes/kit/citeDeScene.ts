@@ -41,6 +41,9 @@ export interface VueDeLaCite {
   refus: string | null;
 }
 
+/** Plier la fiche du lieu choisi laisse la carte à l'écran, au téléphone. */
+const MOT_DU_PLI = 'Plier ou déplier la fiche';
+
 /** Les lieux de la cité et le portrait du chef, `chef` : son id. */
 export interface VueDesLieuxDeLaCite { cite: Pick<CiteEnScene, 'lieux' | 'choisi'>; chef: string | undefined }
 
@@ -77,9 +80,11 @@ function quartier({ choisi, revenir }: CiteEnScene, remede: GesteDeScene | null,
   const principal = !remede && premier && (premier.semaine || premier === revenir) ? premier : undefined, autres = gestes.filter((g) => g !== principal);
   const appel = remede ? { ...remede, designe: 'data-entree' } : principal && { nom: principal.nom, precision: principal.precision ?? undefined, attrs: jouerLeGeste(principal), designe: `${designe('geste', principal.id)} data-entree` };
   const dangers = [...choisi.lignes].sort((a, b) => Number(!!b.mal) - Number(!!a.mal));
+  // Ce qui attend la bande, en une ligne : la fiche pliée le garde en vue.
+  const enjeu = [...new Set([choisi.bataille?.nom, ...choisi.menaces.map((m) => m.nom), choisi.tenant, ...dangers.filter((x) => x.mal).map((x) => x.nom)].filter((x) => x !== undefined))];
   return panneauDeScene({
     titre: choisi.titre, sousTitre: choisi.sousTitre, cle: choisi.id, corps: choisi.menaces.map((m) => menaceDeScene(m, d)).join('') + listeDeScene({ lignes: dangers }, d),
-    pied: (choisi.bataille ? listeDeScene({ lignes: [choisi.bataille] }, d) : '') + autres.map((g, k) => gesteDeLaCite(g, k, autres[k - 1]?.refus)).join('') + (appel ? appelDeScene({ ...appel, touche: 'Entrée' }) : ''),
+    pied: (choisi.bataille ? listeDeScene({ lignes: [choisi.bataille] }, d) : '') + autres.map((g, k) => gesteDeLaCite(g, k, autres[k - 1]?.refus)).join('') + (enjeu.length ? `<p class="gs-enjeu">${enjeu.map(esc).join(' · ')}</p>` : '') + (appel ? appelDeScene({ ...appel, touche: 'Entrée' }) : ''),
   }, d);
 }
 
@@ -94,6 +99,7 @@ export function citeDeScene({ cite, fil, bourse, equipe, semaine, pied, remede, 
   return `<div class="gs-chrome gs-cite">
     ${filDeLHistoire(fil)}
     ${bourseDeScene(bourse, d)}
+    ${attente === null && cite.choisi.lignes.length ? `<button type="button" class="gs-pli" data-plier aria-label="${MOT_DU_PLI}">${picto(d.icone('interface/chevron-droit'), 24)}</button>` : ''}
     ${attente === null ? quartier(cite, remede, d) : attenteDeScene(attente, d)}
     <div class="gs-au-pied">
       <div class="gs-nouvelles" role="status">${refus ? `<p class="gs-refus" role="alert">${esc(refus)}</p>` : ''}</div>

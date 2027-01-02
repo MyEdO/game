@@ -24,7 +24,7 @@ import { reverseGroups } from './relations';
 import { noeudDeLEntree, noeudsDesEntrees } from '../../data/schemas/validate';
 import { enregistrerEntree } from '../../data/atelierDuCodex';
 import { champsDeclares, champsOfferts, choixDuNoeud, elementDuNoeud } from './editFields';
-import { cleDuChapitre } from '../edition/adresseDeProse';
+import { PHRASE_REFUS, cleDuChapitre } from '../edition/adresseDeProse';
 import { valeurNeuveDe } from '../valeursNeuves';
 import { findTrappingById } from '../../data/apparencesObjets';
 import { armesDEntite } from '../equipementDessine';
@@ -32,6 +32,7 @@ import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { BIBLIOTHEQUE } from '../../data/_racines-vivantes.generated';
 import { composer, entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { OPTIONAL_RULES } from '../../engine/policy';
+import { datasetArray } from '../../data/overrides';
 
 /** La session `s` après chacun des gestes `gestes`, dans l'ordre. */
 const jouer = (s: SessionDuCompendium, ...gestes: GesteDuCompendium[]): SessionDuCompendium => gestes.reduce(compendium, s);
@@ -123,7 +124,7 @@ describe('atelier', () => {
   it('refuse une catégorie en lecture, une modification sans entrée montrée, une configuration à créer', () => {
     const action = categoryByKey('actions')!.items[0].id;
     expect(jouer(ouvert('actions', action), { geste: 'modifier' }).refus).toBe('La catégorie « actions » se lit, elle ne s’édite pas.');
-    expect(jouer(ouvert(), { geste: 'categorie', categorie: 'talents' }, { geste: 'modifier' }).refus).toBe('Montrez d’abord l’entrée à modifier.');
+    expect(jouer(ouvert(), { geste: 'categorie', categorie: 'talents' }, { geste: 'modifier' }).refus).toBe('Montrez d’abord une entrée.');
     expect(jouer(ouvert(), { geste: 'categorie', categorie: 'details' }, { geste: 'creer' }).refus).toBe('Cette catégorie est une configuration unique : modifiez-la, elle ne reçoit pas d’entrée neuve.');
     expect(jouer(ouvert(), { geste: 'valeur', chemin: ['label'], valeur: 'x' }).refus).toBe('Aucune entrée n’est ouverte à l’atelier.');
   });
@@ -205,6 +206,14 @@ describe('atelier', () => {
     expect([neuf.refus, neuf.atelier!.entree.id]).toEqual([null, 'talent-neuf']);
   });
 
+  it('dupliquer ouvre un projet neuf sur la copie de l’entrée montrée, son identifiant libre ; refusé sans entrée et pour une configuration', () => {
+    const talent = ouvert('talents', TALENT_CITE);
+    const copie = jouer(talent, { geste: 'dupliquer' }).atelier!;
+    expect([copie.index, copie.idDOrigine, copie.entree]).toEqual([-1, null, { ...datasetArray('talents').find((x) => x.id === TALENT_CITE), id: `${TALENT_CITE}-2` }]);
+    expect(jouer(ouvert(), { geste: 'categorie', categorie: 'talents' }, { geste: 'dupliquer' }).refus).toBe('Montrez d’abord une entrée.');
+    expect(jouer(ouvert(), { geste: 'categorie', categorie: 'seaPerils' }, { geste: 'dupliquer' }).refus).toBe('Cette catégorie est une configuration unique : modifiez-la, elle ne reçoit pas d’entrée neuve.');
+  });
+
   it('identifier un élément de liste à clé : refusé vide, pris par un autre élément, désigné hors de lui, figé par le code ; accepté sinon, au seul brouillon', () => {
     const perils = jouer(ouvert(), { geste: 'categorie', categorie: 'seaPerils' }, { geste: 'modifier' });
     const { hazards, detroits } = catalogueDuProcessus()['sea-perils.json'];
@@ -282,6 +291,12 @@ describe('le chapitre que l’atelier demande', () => {
     expect([introuvable.source.chapitreEnAttente, introuvable.source.chapitres[cleDuChapitre('livre-de-base', ch)]]).toEqual([null, null]);
     expect(compendium(introuvable, { geste: 'valeur', chemin: ['label'], valeur: 'x' }).source.chapitreEnAttente).toBeNull();
     expect(jouer(ouvert('psychologies', adressee.id, cat), { geste: 'modifier' }).source.chapitreEnAttente, 'sans Source servi, rien ne se demande').toBeNull();
+  });
+
+  it('une adresse que son chapitre ne résout pas refuse l’enregistrement, sa raison d’auteur dite (#2320)', () => {
+    const s = jouer(ouvrirLeCompendium(MANIFESTE, [], { categorie: 'psychologies', id: adressee.id }, cat, null), { geste: 'modifier' }, { geste: 'chapitre', book: 'livre-de-base', ch, texte: '# Autre section\n\nUn paragraphe.\n' });
+    const refusee = compendium(s, { geste: 'enregistrer' });
+    expect([refusee.refus, refusee.atelier?.enCours]).toEqual([PHRASE_REFUS['section-inconnue'], null]);
   });
 });
 

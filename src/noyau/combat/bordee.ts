@@ -2,7 +2,6 @@
  * LA BORDÉE D'UN NAVIRE en étape de la cascade : le Test d'équipage de ses Artilleurs, dont le DR partagé vaut le jet de chaque
  * pièce du bord qui porte. MDG 72 l.34, MDG 73 l.73
  */
-import { entreeDe } from '../../data/schemas/catalogue/catalogue';
 import { voileDuLieu } from '../meteoDuLieu';
 import { stakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
 import { refLabel } from '../../data/schemas/catalogue/libelles';
@@ -26,14 +25,13 @@ import { inBattleId } from '../monde/combatants';
 import { targetArc } from '../monde/fireArc';
 import { corpsDe, directionDesCorps } from '../monde/footprint';
 import { distanceDeCombat } from '../monde/lineOfSight';
-import { isMerScene } from '../monde/scene';
 import { piecesDuBord } from '../monde/shipBattery';
 import { piloteIAAgit } from '../netOwnership';
 import type { CascadeStep } from '../pendings/cascade';
 import { capEnCombat } from '../planDeNavire';
 import { refuserGeste } from '../refusVisible';
 import { idDansLaSequence, openBand } from '../rollSeam';
-import { navigationDuNavire, shipCrewAssignments, titulairesDuTestDEquipage, withCrewActed } from '../shipCrew';
+import { equipageAbstrait, titulaireEssentiel, titulairesDuTestDEquipage, withCrewActed } from '../shipCrew';
 import type { FragmentDeTables, PartDeTable } from '../tablesPosees';
 import { batteryBlock } from '../apercusDuCiblage';
 import { gacherLaVisee } from '../visee';
@@ -55,18 +53,15 @@ function circonstancesDeLaBordee(get: Get, ship: Combatant, target: Combatant): 
 
 /** Le membre du groupe qui tient le rôle essentiel de la batterie de `ship` et la dirige. MDG 72 l.5, l.34 */
 function chefDeBatterie(get: Get, ship: Combatant, battle: BattleState): Combatant | undefined {
-  const { party, catalogue } = get();
-  const duGroupe = new Set(party.map((h) => h.id));
-  const dirige = entreeDe('crewTestTypes', 'batterie', catalogue)?.essential.id;
-  return shipCrewAssignments(ship, battle.combatants, 'batterie', navigationDuNavire(get, ship), catalogue)
-    .find((a) => a.roleId === dirige && duGroupe.has(a.crew.id))?.crew;
+  const chef = titulaireEssentiel(get, ship, battle.combatants, 'batterie');
+  return get().party.some((h) => h.id === chef?.id) ? chef : undefined;
 }
 
 /** Le laissez-passer de la bordée de `ship` sur `target` : `franchir` juge chaque servant qui tire une pièce du bord `side`
  *  sur ceux que son coup atteint et sur les pièces qu'il prend en main (`changerDePiece`) ; `null` dès qu'un seul est retenu, ou sans pièce servie. LDB 40 l.25-31 ; MDG 72 l.34, MDG 73 l.73 */
 function franchirLaBordee(get: Get, ship: Combatant, target: Combatant, side: FireArc, franchir: (tireur: Combatant, faits: FaitAccompli[]) => LaissezPasser | null): LaissezPasser | null {
   const visee = batteryBlock(get, ship, target, side);
-  const pieces = 'refus' in visee ? [] : piecesDuBord(get().scene, get().battle, ship, visee.postes, get().catalogue);
+  const pieces = 'refus' in visee ? [] : piecesDuBord(get().battle, ship, visee.postes, equipageAbstrait(get, ship), get().catalogue);
   let passe: LaissezPasser | null = null;
   for (const tireur of new Set(pieces.map((p) => p.tireur))) {
     const siennes = pieces.filter((p) => p.tireur === tireur);
@@ -86,7 +81,7 @@ function lacherLaBordee(get: Get, set: SetFn, ship: Combatant, target: Combatant
   if (!battle) return false;
   const crew = (ship.crewIds ?? []).map((id) => inBattleId(battle, id)).filter((c): c is Combatant => !!c);
   const visee = batteryBlock(get, ship, target, side);
-  const shots = resolveVolley(ship, 'postes' in visee ? visee.postes : [], dr, success, crew, { merScale: isMerScene(get().scene) }, get().catalogue);
+  const shots = resolveVolley(ship, 'postes' in visee ? visee.postes : [], dr, success, crew, equipageAbstrait(get, ship), get().catalogue);
   const chef = chefDeBatterie(get, ship, battle);
   journaliser(get, set, [], 'tir', { extra: [evDuGeste('tir', { id: ship.id, nom: nomDe(ship) }, {
     verbe: 'lacherLaBordee', bord: side, cible: { id: target.id, nom: nomDe(target) }, pieces: shots.length,

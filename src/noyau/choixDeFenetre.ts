@@ -41,7 +41,7 @@ import { fenetreDuRegistre, soinEnCours, type GesteDuJeu } from './modalArbiter'
 import { plaiesNommees } from './medicFlow';
 import { conversationRepond, reponsesDuNoeud } from './dialogue';
 import { refuserGesteDuSiege } from './refusVisible';
-import type { Reglage, ValeurDuReglage } from './reglages';
+import type { Reglage, ReglageAJuger, ValeurDuReglage } from './reglages';
 import { type ActivityDef } from '../engine/equipageDEtape';
 import { describeQuality } from '../engine/qualities/describe';
 import { matieresDeLObjet, qualitesDArtisanat } from '../data/schemas/catalogue/objets';
@@ -95,7 +95,7 @@ import {
   texteDeLOption,
   runesApprises,
 } from '../engine/ouvrages';
-import { decidingSeat, refusDeDecisionDeGroupe } from './netOwnership';
+import { decidingSeat, refusDeDecisionDeGroupe, siegeDuChoix } from './netOwnership';
 import { seatOwns } from './sieges';
 import type { IdDeGroupe, IdDeHeros, IdDeRangee } from './designations';
 import { devisDeVente, refusDeRecherche, refusDeRefusDuMarche, sellRefusal } from './merchantFlow';
@@ -123,7 +123,7 @@ import { battleSceneById, refusDAlea, refusDeMelee } from './chocDeBataille';
 import { herosQuiSePostent, postesDeBataille, refusDeRassemblement, refusDeSceneDeBataille } from './massBattleFlow';
 import { formatDice } from '../engine/dice';
 import { deDAleaDeBataille } from '../engine/massBattle';
-import { actFirstIds } from './turnEconomy';
+import { actAfterIds, actFirstIds, precedentDuPlace } from './turnEconomy';
 import { preemptShooterIds } from './targeting';
 import { libelleDeDifficulte, type Combatant, type OuvrageEnCours } from '../engine/types';
 import { cleDuNoeud } from '../data/schemas/grammaire/lieu';
@@ -202,6 +202,8 @@ import {
   reglage,
   rituelCompose,
   sousPlafond,
+  aJuger,
+  jugee,
   valeursDeLaCible,
   vider,
   financee,
@@ -224,6 +226,8 @@ import { BAISSES_DE_PRIX_MAX, demandeDuTroc, devisDeTroc, exemplaireCede, option
 import { effetDeLActivite, joue } from '../engine/effetsDActivite';
 import type { SpecsSource } from '../data/schemas/grammaire/valeurs/sources';
 import { niveauQuiSuit } from './worldMap';
+import type { VerbeDeChoix } from './choixDesFenetres';
+import type { GestesDe } from './classesDesActions';
 
 /** Le héros `pid` de la semaine en mer : un héros du groupe qui tient encore une Activité (MDG 80 l.5). */
 const herosDeLaSemaine = (s: Jeu, pid: IdDeHeros) => (s.pendingSeaActivities && !activitesDuNavireEnResolution(s.pendingSeaActivities)
@@ -343,7 +347,7 @@ const qualitesDeLOuvrage = (axe: 'ajouterLaQualite' | 'retirerLaQualite', lire: 
     }
     return [];
   });
-  return (s: Jeu, pid: IdDeHeros | undefined, cat: Catalogue): Reglage =>
+  return (s: Jeu, pid: IdDeHeros | undefined, cat: Catalogue): ReglageAJuger =>
     (composee(s, pid, aGraver, cat) ? { ...lue(s, pid, cat), libelle: t(`verbe.interlude.${axe}.rune`) } : lue(s, pid, cat));
 };
 /** Un ouvrage en cours, nommé, à ses DR. */
@@ -352,7 +356,7 @@ const nomDuChantier = (o: OuvrageEnCours, cat: Catalogue): string =>
 /** Les options (`lire`) de l'ouvrage à DR fixe, ou du brassage, que commence la composition du héros, chacune à ce qu'elle demande, sous le total
  *  à réunir. LSS 42 l.17-41, l.50-73 ; VDM 21 l.62-84 */
 const optionsDeLOuvrage = (axe: 'ajouterLOption' | 'retirerLOption', lire: (o: ReturnType<typeof optionsOffertes>) => readonly OptionOfferte[]) =>
-  (s: Jeu, pid: IdDeHeros | undefined, cat: Catalogue): Reglage => {
+  (s: Jeu, pid: IdDeHeros | undefined, cat: Catalogue): ReglageAJuger => {
     const lu = composee(s, pid, (d, h, _cat, c) => travailAOptions(d, cat) !== undefined && !chantierDe(s, d, h, cat, c), cat);
     const o = lu && travailAOptions(lu.def, cat);
     const etat = { ...s, catalogue: cat };
@@ -567,6 +571,7 @@ export const OUVERTS_DU_CHOIX = {
   // LDB 17 l.25, LDB 11 l.97-103
   debutDuRound: {
     promouvoir: reglage('debutDuRound', 'promouvoir', (s) => actFirstIds(s).map((id) => combattant(s, id))),
+    agirApres: reglage('debutDuRound', 'agirApres', (s) => actAfterIds(s).map((id) => combattant(s, id)), precedentDuPlace),
     viser: reglage('debutDuRound', 'viser', (s, _pid, cat) => {
       if (s.preemptAiming) return [ouverte(null, t('valeur.viser.aucun', { nom: nomDuPorteur(s, s.preemptAiming) }))];
       const declares = s.battle?.tirsRapides ?? [];
@@ -577,7 +582,7 @@ export const OUVERTS_DU_CHOIX = {
   interlude: {
     activite: reglage('interlude', 'activite', (s, pid, cat) => {
       const h = pid === undefined || !s.interlude?.perHero[pid] ? undefined : porteurParId({ ...s, catalogue: cat }, pid);
-      return h && !h.dead ? activitesComposables(s, h, cat).map((def) => ouverte(def.id, def.label, refusDeLaComposition({ ...s, catalogue: cat }, h.id, brouillonDe(undefined, def.id), false))) : [];
+      return h && !h.dead ? activitesComposables(s, h, cat).map((def) => aJuger(def.id, def.label, () => refusDeLaComposition({ ...s, catalogue: cat }, h.id, brouillonDe(undefined, def.id), false))) : [];
     }, (s, pid) => (pid === undefined ? null : s.interlude?.perHero[pid]?.composition?.activite ?? null)),
     // LDB 23 l.64-70
     talent: reglage('interlude', 'talent', valeursDeLaCible('talent', TALENT), (s, pid, cat) => composee(s, pid, TALENT.lue, cat)?.c.cibles.talentId ?? null),
@@ -603,7 +608,7 @@ export const OUVERTS_DU_CHOIX = {
       const occupe = lu && ouvrageFixeDe(lu.def)?.surPlace && ouverts.some(({ proprietaire }) => proprietaire.id === lu.h.id);
       return lu && ouverts.length
         ? [...ouverts.map(({ ouvrage }) => ({ valeur: ouvrage.uid, libelle: nomDuChantier(ouvrage, cat) })), ...(occupe ? [] : [{ valeur: NOUVEAU_CHANTIER, libelle: t('valeur.chantier.nouveau') }])]
-          .map(({ valeur, libelle }) => ouverte(valeur, libelle, refusDeLaValeur(etat, lu.h.id, lu.c, 'chantier', valeur)))
+          .map(({ valeur, libelle }) => aJuger(valeur, libelle, () => refusDeLaValeur(etat, lu.h.id, lu.c, 'chantier', valeur)))
         : [];
     }, (s, pid, cat) => {
       const lu = composee(s, pid, (d) => d.ouvrage !== undefined, cat);
@@ -632,7 +637,7 @@ export const OUVERTS_DU_CHOIX = {
       libelle: ({ id, rune }, cat, s) => (rune && !ciblePsyLue(id, cat) ? specLabel('qualities', rune, id, cat) : libelleDuGroupe(id, cat, s)),
     }), (s, pid, cat) => composee(s, pid, aViser, cat)?.c.cibles.groupId ?? null),
     // DPG 34 l.271
-    phrase: (s, pid, cat): Reglage => {
+    phrase: (s, pid, cat): ReglageAJuger => {
       const base = reglage('interlude', 'phrase', () => [])(s, pid, cat);
       const lu = composee(s, pid, aDicter, cat);
       return lu ? { ...base, courant: lu.c.phrase ?? null, valeurs: null, texteLibre: true } : base;
@@ -681,8 +686,8 @@ export const OUVERTS_DU_CHOIX = {
       const etat = { ...s, catalogue: cat };
       const { identite: _, ...cibles } = lu.c.cibles;
       return [
-        ouverte(null, t('valeur.identite.sienne'), refusDeLaComposition(etat, lu.h.id, { ...lu.c, cibles }, false)),
-        ...lu.niveaux.map((n) => ouverte(n.id, nomDeLIdentite(n, cat), refusDeLaValeur(etat, lu.h.id, lu.c, 'identite', n.id))),
+        aJuger(null, t('valeur.identite.sienne'), () => refusDeLaComposition(etat, lu.h.id, { ...lu.c, cibles }, false)),
+        ...lu.niveaux.map((n) => aJuger(n.id, nomDeLIdentite(n, cat), () => refusDeLaValeur(etat, lu.h.id, lu.c, 'identite', n.id))),
       ];
     }, (s, pid, cat) => composee(s, pid, () => true, cat)?.c.cibles.identite ?? null),
     // CRB 021 l.149, l.236, l.576
@@ -693,8 +698,8 @@ export const OUVERTS_DU_CHOIX = {
       if (!lu || !talents.length) return [];
       const { parTalent: _, ...cibles } = lu.c.cibles;
       return [
-        ouverte(null, t('valeur.parTalent.aucun'), refusDeLaComposition(etat, lu.h.id, { ...lu.c, cibles }, false)),
-        ...talents.map((id) => ouverte(id, refLabel('talents', { id }, undefined, cat), refusDeLaValeur(etat, lu.h.id, lu.c, 'parTalent', id))),
+        aJuger(null, t('valeur.parTalent.aucun'), () => refusDeLaComposition(etat, lu.h.id, { ...lu.c, cibles }, false)),
+        ...talents.map((id) => aJuger(id, refLabel('talents', { id }, undefined, cat), () => refusDeLaValeur(etat, lu.h.id, lu.c, 'parTalent', id))),
       ];
     }, (s, pid, cat) => composee(s, pid, () => true, cat)?.c.cibles.parTalent ?? null),
     // #6733
@@ -712,7 +717,7 @@ export const OUVERTS_DU_CHOIX = {
     associe: reglage('interlude', 'associe', (s, pid, cat) => {
       const lu = financee(s, pid, cat) ?? composee(s, pid, enCreation, cat);
       const etat = { ...s, catalogue: cat };
-      return lu ? s.party.filter((h) => !h.dead && s.interlude?.perHero[h.id]).map((h) => ouverte(h.id, nomDuPorteur(s, h.id), refusDeLaValeur(etat, lu.h.id, lu.c, 'associe', h.id))) : [];
+      return lu ? s.party.filter((h) => !h.dead && s.interlude?.perHero[h.id]).map((h) => aJuger(h.id, nomDuPorteur(s, h.id), () => refusDeLaValeur(etat, lu.h.id, lu.c, 'associe', h.id))) : [];
     }, (s, pid, cat) => { const lu = financee(s, pid, cat) ?? composee(s, pid, enCreation, cat); return lu && pid !== undefined ? associeDe(lu.c, pid) : null; }),
     // ADE II 21 l.98 ; ZI 41-50
     ingredient: reglage('interlude', 'ingredient', (s, pid, cat) => {
@@ -722,15 +727,15 @@ export const OUVERTS_DU_CHOIX = {
       const { ingredient: _, ...sansIngredient } = lu.c;
       const offerts = ingredientsDeLaSeance(lu.h, cat);
       return offerts.length || lu.c.ingredient !== undefined ? [
-        ouverte(null, t('valeur.ingredient.aucun'), refusDeLaComposition(etat, lu.h.id, sansIngredient, false)),
-        ...offerts.map((piece) => ouverte(piece.uid, t('valeur.ingredient', { piece: itemLabel(piece, cat), unites: unitesDeLObjet(piece), difficulte: libelleDeDifficulte(difficulteDuSavoir(lu.h, piece.uid, cat), coeurDeLaPartie(cat)) }), refusDeLaValeur(etat, lu.h.id, lu.c, 'ingredient', piece.uid))),
+        aJuger(null, t('valeur.ingredient.aucun'), () => refusDeLaComposition(etat, lu.h.id, sansIngredient, false)),
+        ...offerts.map((piece) => aJuger(piece.uid, t('valeur.ingredient', { piece: itemLabel(piece, cat), unites: unitesDeLObjet(piece), difficulte: libelleDeDifficulte(difficulteDuSavoir(lu.h, piece.uid, cat), coeurDeLaPartie(cat)) }), () => refusDeLaValeur(etat, lu.h.id, lu.c, 'ingredient', piece.uid))),
       ] : [];
     }, (s, pid, cat) => composee(s, pid, poursuitUnArtefact, cat)?.c.ingredient ?? null),
     apport: quantite('interlude', 'apport', bornesDeLApport, (s, pid, cat) => { const lu = financee(s, pid, cat); return lu?.c.apports?.[associeDe(lu.c, pid)] ?? 0; }),
     creancier: reglage('interlude', 'creancier', (s, pid, cat) => {
       const lu = financee(s, pid, cat);
       const etat = { ...s, catalogue: cat };
-      return lu ? lu.niveau.creanciers.map(({ nom, qualite }) => ouverte(nom, t('valeur.creancier', { nom, qualite }), refusDeLaValeur(etat, lu.h.id, lu.c, 'creancier', nom))) : [];
+      return lu ? lu.niveau.creanciers.map(({ nom, qualite }) => aJuger(nom, t('valeur.creancier', { nom, qualite }), () => refusDeLaValeur(etat, lu.h.id, lu.c, 'creancier', nom))) : [];
     }, (s, pid, cat) => financee(s, pid, cat)?.c.creancier ?? null),
     // ADE3 11 l.19
     competence: reglage('interlude', 'competence', (s, pid, cat) => {
@@ -738,7 +743,7 @@ export const OUVERTS_DU_CHOIX = {
       const etat = { ...s, catalogue: cat };
       return lu ? competencesDeLAtelier(lu.niveau.atelier, cat).map((x) => {
         const cle = refKey(x.id, x.spec);
-        return ouverte(cle, refLabel('skills', x, undefined, cat), refusDeLaValeur(etat, lu.h.id, lu.c, 'competence', cle));
+        return aJuger(cle, refLabel('skills', x, undefined, cat), () => refusDeLaValeur(etat, lu.h.id, lu.c, 'competence', cle));
       }) : [];
     }, (s, pid, cat) => financee(s, pid, cat)?.c.competence ?? null),
     // ADE3 07 l.23, l.29
@@ -751,13 +756,13 @@ export const OUVERTS_DU_CHOIX = {
       const etat = { ...s, catalogue: cat };
       const { sourceId: _, ...cibles } = lu.c.cibles;
       return [
-        ...(lu.carriere ? [ouverte(null, t('valeur.source.carriere'), refusDeLaComposition(etat, lu.h.id, { ...lu.c, cibles }, false))] : []),
-        ...lu.sources.map((x) => ouverte(x.id, x.label, refusDeLaValeur(etat, lu.h.id, lu.c, 'source', x.id))),
+        ...(lu.carriere ? [aJuger(null, t('valeur.source.carriere'), () => refusDeLaComposition(etat, lu.h.id, { ...lu.c, cibles }, false))] : []),
+        ...lu.sources.map((x) => aJuger(x.id, x.label, () => refusDeLaValeur(etat, lu.h.id, lu.c, 'source', x.id))),
       ];
     }, (s, pid, cat) => sourcesDeLaComposition(s, pid, cat)?.c.cibles.sourceId ?? null),
     pratiquer: reglage('interlude', 'pratiquer', (s, pid, cat) => {
       const lu = composee(s, pid, () => true, cat);
-      return lu ? [ouverte(true, libelleDuChoix('interlude', 'pratiquer'), refusDeLaComposition({ ...s, catalogue: cat }, lu.h.id, lu.c))] : [];
+      return lu ? [aJuger(true, libelleDuChoix('interlude', 'pratiquer'), () => refusDeLaComposition({ ...s, catalogue: cat }, lu.h.id, lu.c))] : [];
     }),
   },
   // ADE II 28 l.25, ADE II 29 l.7-15, l.200 : la Scène et le Test spectaculaire au Round ; les postes en préparation aussi.
@@ -859,22 +864,29 @@ export const COUTS_DE_L_INTERLUDE: Partial<Record<AxeDe<'interlude'>, (s: Jeu, p
   activite: coutsDesActivites, batiment: coutsDe(BATIMENT), talent: coutsDe(TALENT), entrainement: coutsDe(ENTRAINEMENT), ouvrage: (s, pid) => new Map([...coutsDe(OUVRAGE)(s, pid), ...coutsDe(COMMANDE)(s, pid), ...coutsDe(OBJET_COMPOSE)(s, pid), ...coutsDe(OBJET_AU_NOIR)(s, pid), ...coutsDe(POTION)(s, pid)]), contact: coutsDe(CONTACT), identite: coutsDe(IDENTITE), sort: coutsDe(SORT), pratiquer: coutDeLaPratique,
 };
 
-/** Le réglage du choix `axe` de la fenêtre `fenetre` dans l'état `s`, sur le héros `pid` d'un choix de rangée
+/** Le réglage à juger du choix `axe` de la fenêtre `fenetre` dans l'état `s`, sur le héros `pid` d'un choix de rangée
  *  (`OUVERTS_DU_CHOIX`). */
+const choixAJuger = (s: Jeu, fenetre: FenetreAChoix, axe: AxeDuChoix, pid: IdDeRangee | undefined, cat: Catalogue): ReglageAJuger =>
+  (OUVERTS_DU_CHOIX[fenetre] as Readonly<Record<string, (s: Jeu, pid: IdDeRangee | undefined, cat: Catalogue) => ReglageAJuger>>)[axe](s, pid, cat);
+
+/** Ce réglage, chacune de ses valeurs jugée. */
 export const reglageDuChoixDeFenetre = (
   s: Jeu & Partial<CatalogueDeLaPartie>, fenetre: FenetreAChoix, axe: AxeDuChoix, pid?: IdDeRangee, cat: Catalogue = catalogueDu(s),
 ): Reglage =>
-  surFichesFigees(s.party, () => (OUVERTS_DU_CHOIX[fenetre] as Readonly<Record<string, (s: Jeu, pid: IdDeRangee | undefined, cat: Catalogue) => Reglage>>)[axe](s, pid, cat));
+  surFichesFigees(s.party, () => {
+    const lu = choixAJuger(s, fenetre, axe, pid, cat);
+    return { ...lu, valeurs: lu.valeurs && lu.valeurs.map(jugee) };
+  });
 
 /** Un réglage ouvre-t-il une valeur ? */
-const ouvreUneValeur = (r: Reglage): boolean => !!r.bornes || !!r.texteLibre || !!r.valeurs?.length;
+const ouvreUneValeur = (r: ReglageAJuger): boolean => !!r.bornes || !!r.texteLibre || !!r.valeurs?.length;
 
 /** Le réglage de la rangée (`pid`) du choix de rangée `axe` de la fenêtre `fenetre` : chaque héros du groupe auquel il
  *  ouvre une valeur, posé d'avance quand il est seul. */
 const reglageDeLaRangee = (s: Jeu, fenetre: FenetreAChoix, axe: AxeDuChoix, cat: Catalogue): Reglage => {
   const marchandDeLaRepartition = fenetre === 'marchand' && axe === 'repartition' && s.merchant;
   const heros = marchandDeLaRepartition ? contexteDAchat(s, marchandDeLaRepartition, cat).receveurs : s.party;
-  const ouverts = heros.filter((h) => ouvreUneValeur(reglageDuChoixDeFenetre(s, fenetre, axe, h.id, cat)));
+  const ouverts = surFichesFigees(s.party, () => heros.filter((h) => ouvreUneValeur(choixAJuger(s, fenetre, axe, h.id, cat))));
   return {
     geste: { verbe: VERBE_DE_CHOIX, fenetre, axe },
     parametre: PARAMETRE_DE_RANGEE,
@@ -936,12 +948,19 @@ export function refusDuChoixNomme(
   const duMonde = declaration.qui === 'monde' ? refusDeDecisionDeGroupe(s) : null;
   if (duMonde) return duMonde;
   if (declaration.portee === 'rangee' && declaration.qui === 'proprietaire' && !seatOwns(s, decidingSeat(s), pid as IdDeHeros)) return { motif: 'heroOfAnotherSeat' };
-  const lu = reglageDuChoixDeFenetre(s, fenetre, axe, pid, cat);
-  if (lu.texteLibre) return typeof valeur === 'string' && valeur.trim() ? null : { motif: 'choixFerme' };
-  if (lu.bornes) return dansLesBornes(valeur, lu.bornes) ? null : { motif: 'choixHorsBornes' };
-  const lue = lu.valeurs?.find((v) => v.valeur === valeur);
-  return lue ? lue.refus : { motif: 'choixFerme' };
+  return surFichesFigees(s.party, () => {
+    const lu = choixAJuger(s, fenetre, axe, pid, cat);
+    if (lu.texteLibre) return typeof valeur === 'string' && valeur.trim() ? null : { motif: 'choixFerme' };
+    if (lu.bornes) return dansLesBornes(valeur, lu.bornes) ? null : { motif: 'choixHorsBornes' };
+    const lue = lu.valeurs?.find((v) => v.valeur === valeur);
+    return lue ? jugee(lue).refus : { motif: 'choixFerme' };
+  });
 }
+
+/** La classe coop du choix d'une fenêtre, et le siège qui le joue. */
+export const gestes = {
+  fenetreChoisir: { classe: 'invité', qui: (s, siege, args) => siegeDuChoix(s, siege, args) },
+} as const satisfies GestesDe<VerbeDeChoix>;
 
 /** Le verbe de choix du noyau sur `get`/`set` : il refuse, et le dit, le choix que `refusDuChoix` refuse, sinon joue le
  *  corps de son axe (`corps`). */

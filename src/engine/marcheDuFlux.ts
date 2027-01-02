@@ -8,7 +8,6 @@ import { metalOuGemmeSchema } from '../data/schemas/grammaire/valeurs/armure';
 import { idDeLieuSchema } from '../data/schemas/grammaire/lieu';
 import { type Difficulty } from './types';
 import { ciblePsy } from './psych/ciblage';
-import { estNomDAttaqueGratuite } from './famillesDOps';
 import { estAuDR} from './formule';
 import { type Id } from '../data/schemas/grammaire/ref';
 import { estObjet } from '../lib/objet.mjs';
@@ -30,6 +29,7 @@ import {
   spellOpsVisees,
   walkConditionLeaves,
   walkFlow,
+  branchesDuTest,
 } from './flowCore';
 import { designeLArgument } from './conditionsDuFlux';
 
@@ -136,7 +136,7 @@ function flowSeRejoue<E>(flow: Flow<E>): boolean {
  *  saute sinon. `horsDeLaBrique` : ne lit que les frappes hors de tout `pourChaque`, contre la cible de l'effet. #7491 */
 export function flowHasFreeAttack<E = EffectOp>(flow: Flow<E>, horsDeLaBrique = false): boolean {
   return !walkFlow(flow, (n) => (horsDeLaBrique && n.kind === 'pourChaque' ? 'ignorer'
-    : n.kind === 'effet' && flowPorteUneOp(n, (o) => estNomDAttaqueGratuite(o.op)) ? 'stop' : undefined));
+    : n.kind === 'effet' && flowPorteUneOp(n, (o) => o.op === 'grantFreeAttack') ? 'stop' : undefined));
 }
 
 /** Genre du porteur d'une racine de Flow de scène — les portées de `Warning` de `validateScene`. */
@@ -205,7 +205,7 @@ export function participantsHorsDeLeurTest<E, T extends { crewTestType?: unknown
     case 'quantite': return dans(flow.puis, 'puis');
     case 'test': {
       const unique = flow.test.crewTestType === undefined && !flow.test.chacun;
-      return [...dans(flow.reussite, 'reussite', unique), ...dans(flow.echec, 'echec', unique)];
+      return branchesDuTest(flow).flatMap(([cle, branche]) => dans(branche, cle, unique));
     }
     case 'effet': return !sousSonTest && isEffectOp(flow.effet) && flow.effet.on === 'participants' ? [chemin] : [];
   }
@@ -225,7 +225,7 @@ export function reecrireFlow<E, T, C, D>(
   switch (flow.kind) {
     case 'sequence': return f({ ...flow, etapes: flow.etapes.map((s) => reecrireFlow(s, f)) });
     case 'si': return f({ ...flow, alors: reecrireFlow(flow.alors, f), ...(flow.sinon ? { sinon: reecrireFlow(flow.sinon, f) } : {}) });
-    case 'test': return f({ ...flow, reussite: reecrireFlow(flow.reussite, f), echec: reecrireFlow(flow.echec, f) });
+    case 'test': return f({ ...flow, ...Object.fromEntries(branchesDuTest(flow).map(([cle, branche]) => [cle, reecrireFlow(branche, f)])) });
     case 'choix': return f(parOption(flow, (n) => reecrireFlow(n, f)));
     case 'repartition': return f(flow.effects ? { ...flow, effects: reecrireFlow(flow.effects, f) } : flow);
     case 'pourChaque':

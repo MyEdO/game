@@ -1254,7 +1254,7 @@ EDOC 054 l.26-37, l.44-54) ; EDOC 054 l.56-58 (usage facultatif, nombre par Éta
 | 51–70 | **Très mauvais temps** | EDOC 054 l.51 | +40 au prochain jet de Météo (op du groupe `meteoDuProchainJet`, servie une fois à la Météo de l'Étape suivante, perdue avec le trajet) ; à la dernière Étape, les intempéries frappent la destination (narratif, aucun effet chiffré). |
 | 71–80 | **Équipement essentiel endommagé** | EDOC 054 l.52 | Un équipement de voyage crucial perdu ou détruit (exemples : ciré, tente, roue) ; réparations, ou Test d'Exposition (WFJDR p.181). Objet non désigné — au MJ. |
 | 81–90 | **Conditions répugnantes !** | EDOC 054 l.53 | Tous les Personnages exposés à la Vérole du Tanneur (contraction : LDB 20 l.103-108). |
-| 91–00 | **Monture en fuite** | EDOC 054 l.54 | Une monture s'enfuit ; chaque Personnage qui le souhaite part la récupérer, prend un État *Exténué* et fait un Test d'Exposition s'il cherche de nuit, sous la pluie, la neige ou le blizzard. Jouée : une bête en selle d'un héros vivant tirée au dé du monde (op du trajet `montureEnFuite`) ; chaque volontaire prend un Exténué et fait le Test d'Exposition (`testDExposition`, Difficulté sans tente, EDOC 052 l.41 ; aucun sous une Météo clémente ni après un Plein air réussi, EDOC 053 l.15) et retrouve la bête (`montureRetrouvee`) ; sans volontaire, elle est perdue (`monturePerdue`) ; sans monture, la rangée est sans effet. |
+| 91–00 | **Monture en fuite** | EDOC 054 l.54 | Une monture s'enfuit ; chaque Personnage qui le souhaite part la récupérer, prend un État *Exténué* et fait un Test d'Exposition s'il cherche de nuit, sous la pluie, la neige ou le blizzard. Jouée : une bête en selle d'un héros vivant tirée au dé du monde (op du trajet `montureEnFuite`) ; chaque volontaire prend un Exténué et fait le Test d'Exposition (`testDExposition`, Difficulté sans tente, EDOC 052 l.41 ; aucun sous une Météo clémente ni après un Plein air réussi, EDOC 053 l.15) et retrouve la bête (`finDeLaFuite`) ; sans volontaire, elle est perdue ; sans monture, la rangée est sans effet. |
 
 Ce que le livre laisse au MJ dans ces trois tables **[au MJ]** a son arbitrage : la suite de chaque rangée, valeur `maison`
 de `src/data/tables.json › rencontres-positives`, `rencontres-fortuites` et `rencontres-dangereuses`.
@@ -2611,6 +2611,8 @@ Un trajet de *L'Ennemi Intérieur*, dont le livre laisse les rencontres facultat
 
 **Un contrôle.** Contrebande confisquée, et 5 à 10 CO d'amende. Le MJ peut y ajouter une taxe de 1 % de la valeur de la cargaison. (MSRC 25 l.41)
 
+**À Marienburg**, aucun péage. Un bateau qui entre ou qui sort paie un pilote agréé : 1 pistole par mètre de longueur. Une cargaison se vend à la Bourse, contre une taxe de 2 %. (MDG 10 l.21)
+
 #### Écluses et péages › Entrer dans une écluse
 
 **Avec une Augmentation en Ramer ou en Voile**, selon le bateau, pas de Test. Sinon, Test d'Agilité (+20). (MSRC 24 l.23)
@@ -2647,6 +2649,10 @@ Un trajet de *L'Ennemi Intérieur*, dont le livre laisse les rencontres facultat
 > « Les Personnages qui n'arrivent pas à entrer dans une écluse avec leur bateau subissent un malus à tous les Tests de **Sociabilité** réalisés pour parler à l'éclusier ou aux voyageurs qu'ils retardent. Selon les dégâts infligés aux portes, ce malus va de –10 à –30. » — `MSRC 24 l.27`
 
 > « Dans tous les cas, les bateaux font la queue de part et d'autre de l'écluse, et les aventuriers doivent attendre leur tour pendant Les éventuels objets de contrebande sont immédiatement confisqués, et une amende de 5 à 10 CO doit être payée, selon l'importance de la marchandise. Si le MJ le désire, les Personnages peuvent être taxés sur leur cargaison restante, à raison de 1 % de la valeur de revente totale. C'est une bonne façon de gérer un groupe qui a accumulé trop d'argent, mais pour les aventuriers plus pauvres, faites preuve de clémence. » — `MSRC 25 l.39`
+
+> « Si un bateau veut entrer à Marienburg ou en sortir, il doit accepter les services d'un pilote agréé par la cité pour 1 pistole par mètre de longueur du navire. » — `MDG 10 l.21`
+
+> « Tous ceux qui veulent acheter ou vendre une cargaison en ville doivent réaliser l'opération à la Bourse, via des courtiers accrédités et en payant une taxe de 2 % sur toutes les ventes. » — `MDG 10 l.21`
 
 Tableau des échecs : `MSRC 24 l.31-36`.
 

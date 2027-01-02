@@ -3,6 +3,7 @@ import { enScene } from '../../../src/hote/enScene';
 import { garanti } from '../../../src/lib/garanti';
 import { bourseDeLaCompagnie, idDeLieuSchema, toBrass } from '../../../src/noyau';
 import { partie } from '../skeggi';
+import { seulsAuPays } from '../../../src/noyau/bandesDeJoueurs.testkit';
 import { avec, conteur, type JoueurDeSkeggi } from './conteur.testkit';
 import { poserLesBlessures } from '../../../src/engine/characteristics';
 
@@ -11,12 +12,13 @@ export const PLACE = 'la-concession-place', RUINES = 'la-concession-rasee-place'
 type Ops = Extract<Parameters<ReturnType<typeof conteur>['flow']>[number], { type: 'ops' }>['ops'];
 export type Raconte = ReturnType<typeof conteur> & { j: JoueurDeSkeggi; s: JoueurDeSkeggi['o']['partie']['etat']; ops: (...ops: Ops) => void; allerA: (lieu: string) => void; menacer: () => void };
 
-/** La partie d'un héros prêt à Swamp Town, de quoi fonder deux fois en bourse. */
-export const aSwampTown = (jouer: (r: Raconte) => void): void => avec(partie.prets[0].id, (j, s) => {
+/** La partie d'un héros prêt à Swamp Town, de quoi fonder deux fois en bourse, seul au pays ; `peuple` : avec toutes ses bandes. */
+export const aSwampTown = (jouer: (r: Raconte) => void, peuple = false): void => avec(partie.prets[0].id, (j, s) => {
+  if (!peuple) seulsAuPays(j.o.partie);
   const c = conteur(j, s, 'envie_riche');
   const ops = (...liste: Ops) => c.flow({ type: 'ops', on: 'groupe', ops: liste });
   const allerA = (lieu: string) => ops({ op: 'deplacerCompagnie', vers: { lieu: { id: lieu as never } } });
-  const menacer = () => { allerA(ICI); ops({ op: 'annoncerLaRuine' }); };
+  const menacer = () => { allerA(ICI); ops({ op: 'peserSurLeLieu', etatDuLieu: 'ruinesAnnoncees' }); };
   ops({ op: 'money', montant: { brass: 2 * PRIX } });
   allerA('swamp-town');
   jouer({ ...c, j, s, ops, allerA, menacer });

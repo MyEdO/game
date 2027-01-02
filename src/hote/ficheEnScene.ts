@@ -21,11 +21,9 @@ import {
   type Renvoyable,
   iconeDuRenvoi,
 } from '../noyau/index';
-import { testSkillLabel } from '../data/index';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { enPhrase, enTete, t } from '../i18n';
 import { avecSigne } from '../lib/avecSigne';
-import { valeurOuTiret } from '../lib/valeurOuTiret';
 import { garanti } from '../lib/garanti';
 import { chargeDuMembre, type ChargeDuMembre } from './charge';
 import { bandeEnScene, type MembreDeLaBande } from './enScene';
@@ -39,8 +37,8 @@ import { achatsEnScene, progressionEnScene, suitUnPlan, type AchatsEnScene, type
 
 /** Un texte du livre, verbatim (Markdown), et ce qu'il décrit quand ce n'est pas la chose ouverte. */
 export interface TexteDuLivre { nom: string | null; texte: string }
-/** Une part d'un calcul : ce qu'elle est, ce qu'elle vaut. */
-export interface PartDuCalcul { nom: string; valeur: string }
+/** Un score : ce qu'il mesure, ce qu'il vaut. */
+export interface Score { nom: string; valeur: string }
 
 /** Les onglets de la fiche. */
 export type OngletDeFiche = 'combat' | 'possessions' | 'sorts' | 'progression';
@@ -56,8 +54,6 @@ export interface FicheEnScene {
   arme: Entite | null;
   /** Ce que le livre dit de la chose ouverte, quand sa page ne le porte pas. */
   textes: TexteDuLivre[];
-  /** Le Test de l'arme ouverte, part après part, son score au bout. */
-  test: PartDuCalcul[];
   /** Les Traits que disent déjà ses armes, et ceux que dit une armure qu'il porte, à leur puce. */
   dits: Record<'armes' | 'armure', string[]>;
   /** Ce que son plan lui conseille, de qui en suit un : l'onglet ouvert seul se lit. */
@@ -69,19 +65,6 @@ type Arme = FicheDuPorteur['armes'][number];
 
 /** L'id au volet de l'arme de rang `i`. */
 const ARME = /^arme\/(\d+)$/;
-
-/** Le Test qui emploie l'arme `a` : sa Caractéristique, les Augmentations de sa Compétence, ce qui le change encore, son score ; rien quand la
- *  Caractéristique seule fait le score. */
-function testDeLArme(f: FicheDuPorteur, a: Arme): PartDuCalcul[] {
-  if (!a.avances && !a.modificateurs.length) return [];
-  const carac = garanti(f.caracteristiques.find((c) => c.cle === a.caracteristique), a.caracteristique, 'Caractéristique de la fiche');
-  return [
-    { nom: carac.libelle, valeur: valeurOuTiret(carac.valeur) },
-    ...(a.avances ? [{ nom: testSkillLabel(a.teste), valeur: avecSigne(a.avances) }] : []),
-    ...a.modificateurs.map((m) => ({ nom: m.libelle, valeur: avecSigne(m.valeur) })),
-    { nom: t('ecran.statbloc.test'), valeur: String(a.valeur) },
-  ];
-}
 
 /** Ce que la fiche `ouverte` montre en scène, à côté de ses zones, son plan à l'`onglet` ouvert, tu sans lui ; `null` sans son porteur, ou hors de vue. */
 export function ficheEnScene(etat: Partie, ouverte: FicheOuverte, onglet?: OngletDeFiche): FicheEnScene | null {
@@ -101,7 +84,7 @@ export function ficheEnScene(etat: Partie, ouverte: FicheOuverte, onglet?: Ongle
   const textes = [...(possession ? texteDe(possession, null) : []), ...(tenue?.qualites ?? []).flatMap((q) => texteDe(q, q.libelle))];
   // Une arme que rien d'autre ne décrit est celle que dit son Trait.
   const dite = arme && !arme.renvoi && f.traits.find((x) => x.renvoi?.id === (arme.profil.portee === null ? 'arme' : 'a-distance'));
-  const volet = !arme ? null : (possession && objetDeLaFiche(etat, f, { porteur: f.id, objet: possession.uid }, new Map())[0]) ?? voletDuTerme(`arme/${rang}`, arme, arme.icone, cat, { faits: faitsDeLArme(arme) });
+  const volet = !arme ? null : (possession && objetDeLaFiche(etat, f, { porteur: f.id, objet: possession.uid }, new Map())[0]) ?? voletDuTerme(`arme/${rang}`, arme, arme.icone, cat, { faits: faitsDeLArme(f, arme, cat) });
   return {
     bande: bandeEnScene(etat),
     charge: membre ? chargeDuMembre(membre, cat) : null,
@@ -112,7 +95,6 @@ export function ficheEnScene(etat: Partie, ouverte: FicheOuverte, onglet?: Ongle
     }),
     arme: volet,
     textes: textes.length || !dite ? textes : texteDe(dite, null),
-    test: arme ? testDeLArme(f, arme) : [],
     dits: { armes: traitsDits(f, D_ARMES), armure: traitsDits(f, D_ARMURE) },
     plan: onglet === 'progression' && suitUnPlan(etat, f.id) ? { progression: progressionEnScene(etat, f.id), achats: achatsEnScene(etat, f.id, ouverte.objet) } : null,
   };
@@ -137,7 +119,7 @@ export function ficheSansPartie(c: Combatant, cat: Catalogue, objet?: string): {
 }
 
 /** Ce qu'un membre montre de lui à la page de la bande, ou ce que plusieurs ont en commun : ses scores, ce qu'il porte, ce qu'il a dans son sac, ses Talents et ses Traits ; `apercu` : ce qu'en dit le livre. */
-export interface CommunDesMembres { scores: PartDuCalcul[]; porte: Pastille[]; sac: string[]; distingue: { nom: string; icone?: string; apercu?: Apercu }[] }
+export interface CommunDesMembres { scores: Score[]; porte: Pastille[]; sac: Pastille[]; distingue: { nom: string; icone?: string; apercu?: Apercu }[] }
 
 const ESQUIVE_ET_CALME = ['esquive', 'calme'];
 /** Les Traits que disent déjà les armes d'un membre, puis son armure. */
@@ -147,9 +129,9 @@ const traitsDits = (f: FicheDuPorteur, ids: readonly string[]): string[] => f.tr
 
 function ceQueMontre(f: FicheDuPorteur, cat: Catalogue): CommunDesMembres {
   const lu = (x: Renvoyable) => ({ apercu: apercuDuRenvoyable(x, cat) });
-  const meilleure = (nom: string, armes: readonly Arme[]): PartDuCalcul[] => (armes.length ? [{ nom, valeur: String(Math.max(...armes.map((a) => a.valeur))) }] : []);
+  const meilleure = (nom: string, armes: readonly Arme[]): Score[] => (armes.length ? [{ nom, valeur: String(Math.max(...armes.map((a) => a.valeur))) }] : []);
   const pa = f.armure.map((l) => l.pa), partout = f.armure.length === LOCALISATIONS_DE_COUP.length, [moins, plus] = [partout ? Math.min(...pa) : 0, Math.max(...pa)];
-  const nombre = (p: FicheDuPorteur['possessions'][number]) => (p.nombre > 1 ? `${p.libelle} ×${p.nombre}` : p.libelle);
+  const possede = (p: FicheDuPorteur['possessions'][number]): Pastille => ({ ...lu(p), icone: p.icone, nom: p.libelle, ...(p.nombre > 1 && { valeur: `×${p.nombre}` }) });
   return {
     scores: [
       ...meilleure(t('ecran.bande.melee'), f.armes.filter((a) => a.profil.portee === null)),
@@ -162,16 +144,16 @@ function ceQueMontre(f: FicheDuPorteur, cat: Catalogue): CommunDesMembres {
     ],
     porte: [
       ...f.armes.flatMap((a): Pastille[] => {
-        const siens = faitsDeLArme(a);
+        const siens = faitsDeLArme(f, a, cat);
         return [{
           icone: a.icone, nom: a.libelle, ...(a.profil.degats ? { valeur: t('ecran.bande.degats', { n: avecSigne(a.profil.degats.total) }) } : {}),
           apercu: apercuDuRenvoyable(a, cat, null, siens) ?? { nom: a.libelle, lignes: siens.map(({ cle, nom, valeur }) => ({ nom, valeur: valeur ?? '', icone: dessinDuFait(cle) })) },
         }, ...(a.munitionManquante ? [{ icone: 'interface/attention', nom: enTete(t('ecran.arme.sansMunition', { munition: enPhrase(a.munitionManquante) })), mal: true }] : [])];
       }),
-      ...f.possessions.filter((p) => p.etat?.sorte === 'portee').map((p): Pastille => ({ ...lu(p), icone: p.icone, nom: p.libelle })),
+      ...f.possessions.filter((p) => p.etat?.sorte === 'portee').map(possede),
       ...(plus > 0 ? [{ icone: 'objet/bouclier', nom: t('ecran.bande.armure'), valeur: moins === plus ? String(plus) : t('ecran.bande.armureDe', { moins, plus }), apercu: { nom: t('ecran.bande.armure'), lignes: f.armure.map((l) => ({ nom: l.localisation.nom, valeur: paDeLaFiche(l) })) } }] : []),
     ],
-    sac: f.possessions.filter((p) => p.etat === null || !['enMain', 'portee', 'autrePanoplie'].includes(p.etat.sorte)).map(nombre),
+    sac: f.possessions.filter((p) => p.etat === null || !['enMain', 'portee', 'autrePanoplie'].includes(p.etat.sorte)).map(possede),
     distingue: [...f.talents.map((x) => ({ ...lu(x), icone: iconeDuRenvoi(x.renvoi, cat), nom: x.fois > 1 ? `${x.libelle} ${x.fois}` : x.libelle })), ...f.traits.filter((x) => !D_EQUIPEMENT.includes(x.renvoi?.id ?? '')).map((x) => ({ ...lu(x), icone: iconeDuRenvoi(x.renvoi, cat), nom: x.libelle }))],
   };
 }

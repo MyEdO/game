@@ -223,6 +223,19 @@ describe('le Test de contact', () => {
     expect([dr(12, 1) - dr(12, 0), dr(90, 1) - dr(90, 0)]).toEqual([1, 0]);
   });
 
+  it.each([['la défense de la cible', 'h', 99, 1], ['la défense de la cible', 'h', 3, 0], ['le contact du lanceur', 'e', 99, 1], ['le contact du lanceur', 'e', 3, 0]] as const)(
+    '%s, jet figé face à « %s » tenu par un joueur et tombé à %i, joue son issue propre, une fois (LDB 12 l.160)', (_quoi, joueur, de, attendu) => {
+      const depit = { activeEffects: [{ label: 'Dépit de fixture', bonus: 0, duration: { scale: 'permanent' }, effects: [{ trigger: 'onOwnTestFailed', on: 'soi', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'aveugle' } }] } } }] } as never] };
+      if (joueur === 'h') mise({ e: depit });
+      else mise({ h: { camp: 'ennemis', ...depit }, e: { camp: 'groupe' }, a: { camp: 'ennemis' } });
+      lancer(TOUCHER, 'e', { defense: de });
+      const fige = joueur === 'h' ? 'e' : 'h';
+      const aveugle = () => vif(fige).conditions.find((c) => c.id === 'aveugle')?.value ?? 0;
+      expect(aveugle(), 'rien avant la clôture').toBe(0);
+      jouer(50);
+      expect(aveugle()).toBe(attendu);
+    });
+
   it('l’adversaire tenu par un joueur défend lui-même contre le contact figé d’un lanceur que l’IA conduit', () => {
     mise({ h: { camp: 'ennemis' }, e: { camp: 'groupe' }, a: { camp: 'ennemis' } });
     lancer(TOUCHER, 'e', { defense: 12 });

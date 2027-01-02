@@ -1,7 +1,8 @@
 /** L'écart de Statut entre deux acteurs, et entre le testeur et l'interlocuteur d'un Test. LDB 08 l.9-11, l.57-83 */
 import { describe, expect, it } from 'vitest';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
-import { conditionSchema, conditionSurLaVue, type EcartDeStatut } from '../data/schemas/grammaire/mecanique/conditions';
+import { conditionSchema, conditionSurLaVue } from '../data/schemas/grammaire/mecanique/conditions';
+import type { EcartDeStatut } from '../data/schemas/grammaire/valeurs/recolte';
 import { flowTestDeSceneSchema } from '../data/schemas/grammaire/mecanique/tests';
 import { buildActorView } from './actorView';
 import { auStatut, testeur } from './auStatut.testkit';
@@ -21,7 +22,9 @@ import { actorStatus } from './social';
 const S = (tier: Status['tier'], standing: number): Status => ({ tier, standing });
 const BARBE = idDeFixture('talent', 'longue-barbe-du-banc');
 const DEVANT_LES_NAINS = { op: 'statusMod', amount: 1, plancher: S('or', 1), groupes: ['nain'] } as const;
-const cat = catalogueAvec({ 'talents.json': [{ id: BARBE, type: 'talents', label: 'Longue Barbe du banc', source: { book: 'guide-des-nains', page: 50 }, passive: [DEVANT_LES_NAINS] } as never] });
+const NOBLESSES = { statut: idDeFixture('talent', 'noblesse-de-statut'), echelon: idDeFixture('talent', 'noblesse-d-echelon') } as const;
+const noblesses = (['statut', 'echelon'] as const).map((mesure) => ({ id: NOBLESSES[mesure], type: 'talents', label: mesure, source: { book: 'guide-des-nains', page: 50 }, combat: { auDessusDesAutres: { mesure, sauf: ['noble'] } } }));
+const cat = catalogueAvec({ 'talents.json': [...noblesses as never[], { id: BARBE, type: 'talents', label: 'Longue Barbe du banc', source: { book: 'guide-des-nains', page: 50 }, passive: [DEVANT_LES_NAINS] } as never] });
 /** Les valeurs de −2 à 2 qu'égale l'écart lu par la Condition que bâtit `cond`. */
 const ecartLu = (tient: (value: number) => boolean): number[] => [-2, -1, 0, 1, 2].filter(tient);
 const entreActeurs = (de: Combatant, avec: Combatant, ecart: EcartDeStatut, op: CompareOp = '=='): number[] => ecartLu((value) =>
@@ -70,6 +73,27 @@ describe('l’écart de Statut', () => {
     expect(joue(c, test(noble, { vsGroups: ['nain'] }))).toBe(false);
     expect(joue(testeur(), test(noble, { vsGroups: ['noble', 'nain'] }))).toBe(true);
     expect(testValueParts(testeur(), test(noble, { vsGroups: ['noble'] }), undefined, cat)).toMatchObject([{ label: 'sonde', value: 10 }]);
+  });
+});
+
+describe('un Talent qui tient son porteur au-dessus de qui n’est pas des siens (LDB 10 l.824 ; CRB 021 l.440)', () => {
+  const noble = (mesure: EcartDeStatut, tier: StatusTier): Combatant => ({ ...auStatut(S(tier, 1), cat), groups: ['noble'], talents: [{ talentId: NOBLESSES[mesure], times: 1 }] });
+  const gueuxDOr = () => auStatut(S('or', 5), cat);
+
+  it.each([['statut', 'bronze', [1], [-1]], ['echelon', 'or', [1], [-1]]] as const)('en %s, entre deux acteurs, dans les deux sens', (mesure, tier, dessus, dessous) => {
+    expect(entreActeurs(noble(mesure, tier), gueuxDOr(), mesure)).toEqual(dessus);
+    expect(entreActeurs(gueuxDOr(), noble(mesure, tier), mesure)).toEqual(dessous);
+  });
+
+  it('face à l’interlocuteur d’un Test, et pas s’il est noble', () => {
+    expect(faceA(noble('statut', 'bronze'), S('or', 5), 'statut')).toEqual([1]);
+    const faceAUnNoble = ecartLu((value) => joue(noble('statut', 'bronze'), test({ kind: 'ecartAvecLInterlocuteur', ecart: 'statut', op: '==', value }, { vsStatus: S('or', 5), vsGroups: ['noble'] })));
+    expect(faceAUnNoble).toEqual([-1]);
+  });
+
+  it('entre nobles, les Statuts se comparent normalement', () => {
+    const grand = { ...noble('statut', 'or') };
+    expect([entreActeurs(noble('statut', 'bronze'), grand, 'statut'), entreActeurs(grand, noble('statut', 'bronze'), 'statut')]).toEqual([[-1], [1]]);
   });
 });
 

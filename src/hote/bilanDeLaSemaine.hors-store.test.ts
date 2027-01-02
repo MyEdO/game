@@ -129,7 +129,7 @@ describe('le bilan de la semaine', () => {
       { genre: 'prise', lieu: { id: 'le-puits', nom: 'Le puits' }, tenant: adverse },
     ]);
     expect(bande).toEqual([
-      expect.objectContaining({ nom: 'La tour de l’Horloge', valeur: 'perdu', dit: 'Nouveau tenant : Guilde des marchands', mal: true }),
+      expect.objectContaining({ nom: 'La tour de l’Horloge', valeur: 'perdu, pris par Guilde des marchands', mal: true }),
       expect.objectContaining({ nom: 'Le pont Neuf', valeur: 'à vous, repris à Guilde des marchands' }),
     ]);
     expect(ailleurs).toEqual([expect.not.objectContaining({ mal: true })]);

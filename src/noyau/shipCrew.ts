@@ -101,6 +101,11 @@ import {
   propulsionEnJeu,
 } from './conseilDeBord';
 import { refermer } from './stateFields';
+import type { IdDObjet, IdDeCombattant, IdDePorteur, IdDePoste, IdDeRoleABord, IdDeStation } from './designations';
+import type { GestesDe, RegleDeSiege } from './classesDesActions';
+import { idArg, seatOwns, worldSeat } from './sieges';
+import type { EquipageAbstrait } from '../engine/volley';
+import { isMerScene } from './monde/scene';
 
 /** Marqueur « au repos » : valeur de `shipRole` qui dit « ce marin ne tient AUCUN rôle ». Épinglée comme un
  *  poste (ligne « Repos » du roster, `noyau/poste.reposAsPoste`), elle est respectée telle quelle par
@@ -243,6 +248,22 @@ export function titulairesDuTestDEquipage(get: Get, ship: Combatant, combatants:
   const { party, catalogue } = get();
   const titulaires = crewTestContributors(ship, combatants, testTypeId, new Set(party.map((h) => h.id)), navigationDuNavire(get, ship), sense, catalogue);
   return [...titulaires, ...inscritsAuxRolesLibres(get, ship, testTypeId, titulaires, sense)];
+}
+
+/** Qui, parmi `combatants`, tient pour le Test d'équipage `testTypeId` de `ship` le rôle qui lui est essentiel. MDG 72 l.5, l.34 */
+export function titulaireEssentiel(get: Get, ship: Combatant, combatants: Combatant[], testTypeId: string): Combatant | undefined {
+  const { party, catalogue } = get();
+  const essentiel = entreeDe('crewTestTypes', testTypeId, catalogue)?.essential.id;
+  return crewTestContributors(ship, combatants, testTypeId, new Set(party.map((h) => h.id)), navigationDuNavire(get, ship), undefined, catalogue).find((a) => a.roleId === essentiel)?.crew;
+}
+
+/** L'équipage qui sert les pièces sans servant de `ship` (`occupantsExposes`), le titulaire de sa batterie en tête. MDG 72 l.32, l.34 */
+export function equipageAbstrait(get: Get, ship: Combatant): EquipageAbstrait {
+  const { battle, scene, catalogue } = get();
+  if (!isMerScene(scene)) return undefined;
+  const servants = occupantsExposes((ship.crewIds ?? []).flatMap((id) => inBattleId(battle, id) ?? []), catalogue);
+  const tireur = titulaireEssentiel(get, ship, servants, 'batterie');
+  return tireur ? [tireur, ...servants.filter((c) => c !== tireur)] : servants;
 }
 
 /** Ajoute des marins à la liste « ayant agi ce Round » d'un navire (Manque de bras / cumul, MDG 72 l.48). PUR
@@ -668,6 +689,34 @@ export function choixDeLEquipage(get: Get, set: SetFn) {
 export function sortiesDeLEquipage(_get: Get, set: SetFn) {
   return { conseil: () => set(refermer('pendingCouncil')) } satisfies Partial<SortiesDeFenetre>;
 }
+
+/** Les actions que `creerActionsDeLEquipage` joue. */
+export interface ActionsDeLEquipage {
+  /** MDG 72 l.7. Épingle (`roleId`) ou détache (`null`) le rôle d'ÉQUIPAGE naval d'un marin (`shipRole`) —
+   *  interface de gestion du navire. Patche `party` ET `battle.combatants` (l'équipage vit dans la bataille en mer). */
+  affecterAuRoleABord: (crewId: IdDeCombattant, roleId: IdDeRoleABord | null) => void;
+  /** Épingle (`station`) ou détache (`null`) la STATION à bord d'un marin ou d'une bête possédée (`station`, id de
+   *  `stations.json`) — où il se TROUVE quand un Critique frappe une présence (`MDG 70 l.29`,
+   *  `MSRC 29 l.35/l.39/l.51`). Aucun défaut : détaché, il n'est visé par aucune présence. Même patron
+   *  qu'`affecterAuRoleABord`. */
+  affecterALaStation: (tenantId: IdDeCombattant | IdDePorteur, station: IdDeStation | null) => void;
+  /** Sélectionne la munition PERSISTANTE du poste `posteUid` (`ShipPoste.ammoUid`, MDG 57 l.45-59), sur le porteur
+   *  qui le tient dans la bataille. `null` → retour au défaut (1re compatible). */
+  approvisionnerLaPiece: (posteUid: IdDePoste, ammoUid: IdDObjet | null) => void;
+}
+
+/** Le poste à bord du marin du 1ᵉʳ argument : à qui le mène, en bataille ; au siège du monde, hors d'elle. */
+const posteABord: RegleDeSiege = (s, siege, [marin]) => {
+  const id = idArg(marin);
+  return inBattleId(s.battle, id) ? seatOwns(s, siege, id) : siege === worldSeat(s);
+};
+
+/** La classe coop de chacun, le siège qui le joue et ce qu'il touche. */
+export const gestes = {
+  affecterAuRoleABord: { classe: 'monde', qui: posteABord, sujets: [0] },
+  affecterALaStation: { classe: 'monde', qui: posteABord, sujets: [0] },
+  approvisionnerLaPiece: { classe: 'invité', qui: 'main' },
+} as const satisfies GestesDe<ActionsDeLEquipage>;
 
 export function creerActionsDeLEquipage(get: Get, set: SetFn) {
   return {

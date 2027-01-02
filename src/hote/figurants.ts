@@ -3,7 +3,22 @@
  * une voix du conseil, un captif. Chacun a l'id de sa créature ou de sa carrière et son rang parmi les siens : le même id rend toujours
  * la même personne, deux rangs en rendent deux. PUR.
  */
-import { catalogueDu, ficheDEntite, niveauxProlonges, premierNiveau, sourceDeLaGraine, type Catalogue, type Combatant, type SceneEntity } from '../noyau';
+import {
+  catalogueDu,
+  creatureMontree,
+  ficheDEntite,
+  metierDeLaRecrue,
+  niveauxProlonges,
+  premierNiveau,
+  sourceDeLaGraine,
+  type Catalogue,
+  type Combatant,
+  type Jeu,
+  type SceneEntity,
+} from '../noyau';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
+import { carriereSousLEdition } from '../data/schemas/catalogue/carrieresAleatoires';
+import { tableTotale } from '../lib/tableTotale';
 
 const FIGURANT = 'figurant';
 type Modele = 'creature' | 'carriere';
@@ -31,4 +46,25 @@ export function figurantDId(cle: string, etat: Parameters<typeof catalogueDu>[0]
   const cat = catalogueDu(etat);
   const fiche = ficheDEntite({ id: cle, kind: 'personnage', pos: { x: 0, y: 0 }, ...(modele === 'carriere' ? enCarriere(id, cat) : { creature: { id } }) }, () => undefined, sourceDeLaGraine, undefined, cat);
   return modele === 'creature' && Number(rang) % 2 === 1 ? teteNue(fiche) : fiche;
+}
+
+const RECRUE = 'recrue-montree/';
+/** L'id sous lequel un écran montre, aux couleurs de la faction `faction`, la recrue du métier `metier` du profil de compagnie `profil`. */
+export const idDeRecrueMontree = (faction: string, profil: string, metier: string): string => `${RECRUE}${faction}/${profil}/${metier}`;
+
+/** La recrue d'id `id` (`idDeRecrueMontree`) que lèverait la partie `etat` : la créature de son métier, sinon sa carrière au premier Niveau, sous sa faction, la tenue et les armes que dit son
+ *  profil ; `undefined` : cet id n'en désigne aucune. MyEdO/game#5215 */
+export function recrueMontree(id: string, etat: Pick<Jeu, 'profilsDeCompagnie'> & Parameters<typeof catalogueDu>[0]): Combatant | undefined {
+  if (!id.startsWith(RECRUE)) return undefined;
+  const [faction, profil, metier] = id.slice(RECRUE.length).split('/'), cat = catalogueDu(etat);
+  const r = etat.profilsDeCompagnie[profil]?.recrues.find((x) => metierDeLaRecrue(x, cat) === metier);
+  if (!r) return undefined;
+  if (entreeDe('creatures', metier, cat)) return creatureMontree(metier, id, cat);
+  if ('fiche' in r) return undefined;
+  const couleurs = entreeDe('factions', faction, cat), { sex, tenue, apparencesObjets } = r.apparence ?? {};
+  return ficheDEntite({
+    id, kind: 'personnage', pos: { x: 0, y: 0 }, ...enCarriere(carriereSousLEdition(r.carriere, cat) ?? r.carriere, cat), ...(couleurs ? { faction: { id: couleurs.id } } : {}),
+    appearance: { ...(sex ? { sex } : {}), ...(tenue ? { habit: { id: tenue } } : {}), ...(apparencesObjets ? { apparencesObjets } : {}) },
+    inventaire: tableTotale(Object.keys(apparencesObjets ?? {}), () => true),
+  }, () => undefined, sourceDeLaGraine, undefined, cat);
 }

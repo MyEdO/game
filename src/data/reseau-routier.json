@@ -365,6 +365,33 @@
     "maison": "MyEdO/game#7624 : le livre ne dit pas le tarif : celui du poste de péage (EDOC 059 l.9), par jambe. Qui n’a pas de quoi le payer y laisse ce qu’il a. Les compagnies de la faction qui tient la ville n’en doivent rien : elles y résident (EDOC 027 l.7)."
   },
   {
+    "id": "pilote-de-marienburg",
+    "type": "reseau-routier",
+    "label": "Pilote de Marienburg",
+    "kind": "peage",
+    "tarifBrassParMetre": 12,
+    "source": {
+      "book": "mer-des-griffes",
+      "page": 12,
+      "note": "MDG 10 l.21"
+    },
+    "descRef": {
+      "book": "mer-des-griffes",
+      "ch": "10",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "commerce",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "b826f8d5426cbd06"
+        }
+      ]
+    },
+    "maison": "Le pilote se paie au départ du trajet, avec ses péages ; qui n’a pas de quoi le payer y laisse ce qu’il a, comme au droit d’entrée. Le navire qui vend le passage paie le sien."
+  },
+  {
     "id": "patrouille-routiere",
     "type": "reseau-routier",
     "label": "Patrouille routière",

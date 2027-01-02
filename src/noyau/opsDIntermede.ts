@@ -4,7 +4,7 @@
  */
 import type { Get, Set } from './flowTypes';
 import type { Jeu } from './etat';
-import { estOpDePeriodeDeLEntreprise, type OpDIntermede } from '../engine/famillesDOps';
+import { type OpDIntermede, estOpDeFamille } from '../engine/famillesDOps';
 import { gelerOpsCtx, type OpsCtx } from '../engine/ops/contexte';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import { activityById, objetDeLOuvrage } from '../engine/activities';
@@ -113,8 +113,8 @@ function viseeDe(s: EtatDesEntreprises, ref: RefDeLieu | undefined, m: Modificat
 }
 
 /** L'op `o` se pose-t-elle sur l'Entreprise du héros plutôt que sur lui : un effet de la période de l'Entreprise
- *  (`estOpDePeriodeDeLEntreprise`), ou une op étendue à tous ses investisseurs (`investisseurs`). ADE3 09 l.15, l.35 */
-const surLEntreprise = (o: OpModulante): boolean => estOpDePeriodeDeLEntreprise(o) || ('investisseurs' in o && o.investisseurs === true);
+ *  (`estOpDeFamille(o, 'periodeDeLEntreprise')`), ou une op étendue à tous ses investisseurs (`investisseurs`). ADE3 09 l.15, l.35 */
+const surLEntreprise = (o: OpModulante): boolean => estOpDeFamille(o, 'periodeDeLEntreprise') || ('investisseurs' in o && o.investisseurs === true);
 
 /** Pose le modificateur `m` de l'op `o` sur l'Entreprise de chacun des héros `heroIds`, une fois par Entreprise et par
  *  rangée `source`, jusqu'à la clôture de l'interlude, ou jusqu'à l'ouverture du suivant sous `pourLaProchaineAventure`

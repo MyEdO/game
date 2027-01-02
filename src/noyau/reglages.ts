@@ -63,6 +63,12 @@ export interface Reglage {
   note: string | null;
 }
 
+/** Une valeur offerte dont le refus se juge à sa lecture (`jugee`, `src/noyau/vocabulaireDesChoix.ts`). */
+export type ValeurAJuger = Omit<ValeurDuReglage, 'refus'> & { refus: ValeurDuReglage['refus'] | (() => ValeurDuReglage['refus']) };
+
+/** Un réglage dont les valeurs restent à juger. */
+export type ReglageAJuger = Omit<Reglage, 'valeurs'> & { valeurs: readonly ValeurAJuger[] | null };
+
 /** L'effet du geste `g` qui choisit, réglage de jet (`jetRegler`) ou choix de fenêtre (`fenetreChoisir`), tel que sa
  *  déclaration le dit (`REGLAGES_DU_JET`, `CHOIX_DES_FENETRES`) ; `null` : le geste ne choisit pas. */
 export const effetDuGeste = (g: GesteDuJeu): EffetDuChoix | null =>

@@ -28,7 +28,7 @@ export interface ChapitreParse { sections: Section[] }
  *  canonique, `fragmentBlocs`) —, empreinte comprise. */
 export type FragmentBlocs = z.infer<typeof fragmentBlocsSchema>;
 
-/** Fragment de CELLULE : case d'une table, adressée par clé de ligne × en-tête de colonne. `table`
+/** Fragment de CELLULE : case d'une table, adressée par clé de ligne × nom de colonne (`colonnesDe`). `table`
  *  (`TableDeSection.cle`) n'est posé que si la clé de ligne est ambiguë entre les tables de la section. */
 export type FragmentCellule = z.infer<typeof fragmentCelluleSchema>;
 

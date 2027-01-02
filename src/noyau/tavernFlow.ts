@@ -178,6 +178,8 @@ import {
   politiqueDEcartage,
 } from './taverne/volee';
 import { sideRound, sidesClose } from './taverne/camps';
+import type * as tavernFlow from './tavernFlow';
+import type { GestesDe } from './classesDesActions';
 import { buildActorView } from '../engine/actorView';
 import { isOutOfAction } from '../engine/poseDesEtats';
 import { evalCondition } from '../engine/conditionsDuFlux';
@@ -208,8 +210,7 @@ export interface TavernGamesState {
 
 /** NADJ 54 l.9-11 */
 export function tavernGameValue(hero: Combatant, game: TavernGame, cat: Catalogue = catalogueDuProcessus()): number {
-  if (game.skill || game.characteristic) return testValue(hero, game, undefined, cat);
-  return testValue(hero, { skill: { id: 'pari' } }, undefined, cat);
+  return testValue(hero, tavernTestSpec(game), undefined, cat);
 }
 
 /**
@@ -441,8 +442,7 @@ export function jouerALaTaverne(get: Get, set: Set, heroId: string, opts: Reglag
 }
 
 /**
- * DÉCLARATION de la SECONDE LECTURE d'un jeu à Test COMBINÉ (`NADJ 61 l.9` : « un Test combiné
- * d'**Initiative** et de **Pari Accessible (+20)** ») — ce que la RANGÉE dit d'elle-même : la
+ * DÉCLARATION de la SECONDE LECTURE d'un jeu à Test COMBINÉ (`NADJ 61 l.9`) — ce que la RANGÉE dit d'elle-même : la
  * Compétence/Caractéristique que le MÊME dé tranche aussi, sa valeur et sa cible. C'est la SEULE
  * source de la seconde ligne affichée ; le compte des échecs, lui, reste au réducteur de clôture
  * (`combinedClose`), qui lit la même lecture (`TestResult.secondeLecture`). Absente quand le jeu ne
@@ -787,6 +787,20 @@ export function taverneEnVue(s: Jeu, cat: Catalogue = catalogueDuProcessus()) {
   return { tables, bilan: salle.result ? entreeDeJalon(salle.result) : null };
 
 }
+
+/** Les actions que `creerActionsDeTaverne` joue. */
+export interface ActionsDeTaverne {
+  /** Jeux de taverne (option `jeux-de-taverne`, NADJ 54) : ouvrir la modale / jouer une partie
+   *  (choisir un jeu + un adversaire, résolution par le moteur générique). */
+  ouvrirLesJeux: (entityId?: IdDEntiteDeScene) => void;
+  jouerALaTaverne: (heroId: IdDeHeros, partie: tavernFlow.ReglageDePartie) => void;
+}
+
+/** La classe coop de chacun, le siège qui le joue et ce qu'il touche. */
+export const gestes = {
+  ouvrirLesJeux: { classe: 'monde', sujets: [] },
+  jouerALaTaverne: { classe: 'invité', qui: 'arg0' },
+} as const satisfies GestesDe<ActionsDeTaverne>;
 
 export function creerActionsDeTaverne(get: Get, set: Set) {
   return {

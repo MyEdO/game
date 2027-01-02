@@ -31,6 +31,7 @@ import { rapportDeLaRencontre } from './tourDeCampagne/rencontre';
 import { refusDOrdonner } from './tourDeCampagne/ordres';
 import { rencontresDuMonde } from './tourDeCampagne/croisements';
 import type { ReglageDuTour } from './tourDeCampagne/etat';
+import { refusDeResoudreLeTour } from './tourDeCampagne/sieges';
 import {
   A,
   B,
@@ -215,6 +216,9 @@ describe('le tour de campagne à zéro siège (MyEdO/game#5753, #5695)', () => {
     try {
       const sansMembreDebout = { motif: 'ordreRefuse', compagnie: 'Errants', raison: { motif: 'sansMembreDebout' } };
       expect(refusAuSiege(r, 'resoudreLeTour'), 'son seul membre inconscient').toEqual(sansMembreDebout);
+      const e = r.partie.etat();
+      const pilotee = { ...e, compagnies: e.compagnies.map((c) => (c.id === h ? { ...c, pilotage: { profil: 'explorateurs' as never, dernierTour: 0 } } : c)) };
+      expect(refusDeResoudreLeTour(pilotee), 'une compagnie que le noyau pilote n’arrête pas le tour (MyEdO/game#8124)').toBeNull();
       r.partie.etat().renvoyerLeHeros('h1');
       expect(refusAuSiege(r, 'resoudreLeTour'), 'son seul membre renvoyé').toEqual(sansMembreDebout);
     } finally {

@@ -35,12 +35,52 @@ import { hasCommandTeam } from '../../../engine/combatFeatures/dispatch';
 import { teamCommandTargets } from '../../monde/commandTeam';
 import type { Flow } from '../../../data/schemas/defs-scenes/effets';
 import { markActed } from '../tourPilote';
-import { openSkillTest } from '../../effets/testDuFlux';
+import { ouvrirLeTestDuFlow } from '../../effets/branches';
 import { combatStakeRef } from '../../../data/schemas/catalogue/enjeuDeCascade';
 import { combatConditionCtx } from '../flowEval';
 import { faitsDuLieu } from '../../faitsDuLieu';
-import { EMPTY_FLOW } from '../../../engine/flowCore';
+import { EMPTY_FLOW, testFlow } from '../../../engine/flowCore';
 import { ouvrirLeDesamorcage } from '../../pieceCoincee';
+import type { IdDeCombattant, IdDePoste } from '../../designations';
+import type { GestesDe } from '../../classesDesActions';
+
+/** Les verbes de la barre que `gestesDEquipage` joue. */
+export interface VerbesDeLaBarreDEquipage {
+  /** « Servir cette pièce » (MDG 54-58) : le héros actif sert le poste servable `posteUid` (chef s'il est libre, renfort
+   *  sinon) ; omis, le 1ᵉʳ servable. Action gratuite (LDB 13 l.106, #3595). KIND-AGNOSTIQUE. */
+  servirLePoste: (posteUid?: IdDePoste) => void;
+  /** « Quitter la pièce » (release) : libère le poste servi pour un autre — coûte l'Action. */
+  quitterLePoste: () => void;
+  /** « Pousser » un engin de siège CREWÉ à roues (ADE II 29 l.149, #156) : ouvre le mode de
+   *  ciblage-CASE 'poussee' (le clic-sol suivant commet la translation de formation, `targetingModes.ts`).
+   *  Chef d'un poste d'engin MOBILE, Action dispo, Équipe ≥ moitié requise (sinon no-op, comme un tir
+   *  sous-effectif refusé). Mouvement SIMPLE, aucun jet ; plafonné à `rule('engin-de-siege-vitesse-de-poussee')`. */
+  pousserLEngin: () => void;
+  /** « Diriger l'équipe » (Commandant d'équipe, AA) : Test de Commandement (+0) pour aider une équipe d'Arme
+   *  d'équipe à portée de voix — sur réussite, elle tire au score de Projectiles du commandant. Coûte l'Action. */
+  aiderLEquipe: () => void;
+  /** Manœuvre navale (MDG 59-70) : ouvre la modale du Test de Navigation pour le navire que sert `crewId`. */
+  manoeuvrerLeNavire: (crewId: IdDeCombattant) => void;
+  /** L'actif choisit un foyer de la coque qui le porte et de quoi l'éteindre, puis joue son Test (`etapeDExtinction`). EER 014 l.79, l.105 */
+  eteindreLaCoque: () => void;
+  /** Un servant du Tour (`pieceADesamorcer`) tente de désamorcer le coup coincé dans la pièce `posteUid`, à défaut la première : son Test, puis
+   *  éjecter le coup ou arrêter sa minuterie. DPG 30 l.167 */
+  desarmerLaPiece: (posteUid?: IdDePoste) => void;
+  /** Chanson de marin (Talent, MDG 39 l.32-40) : ouvre la modale du chanteur (choix de chanson + Test de Chant). */
+  chanterLaChanson: (shipId: IdDeCombattant) => void;
+}
+
+/** La classe coop de chacun, le siège qui le joue et ce qu'il touche. */
+export const gestes = {
+  servirLePoste: { classe: 'invité', qui: 'main' },
+  quitterLePoste: { classe: 'invité', qui: 'main' },
+  pousserLEngin: { classe: 'invité', qui: 'main' },
+  aiderLEquipe: { classe: 'invité', qui: 'main' },
+  manoeuvrerLeNavire: { classe: 'invité', qui: 'main' },
+  eteindreLaCoque: { classe: 'invité', qui: 'main' },
+  desarmerLaPiece: { classe: 'invité', qui: 'main' },
+  chanterLaChanson: { classe: 'invité', qui: 'main' },
+} as const satisfies GestesDe<VerbesDeLaBarreDEquipage>;
 
 /** Les gestes de l'équipage : le navire, ses postes et ses pièces. */
 export function gestesDEquipage(get: Get, set: Set) {
@@ -136,7 +176,7 @@ export function gestesDEquipage(get: Get, set: Set) {
       bus.emit(EVT.SCENE_DIRTY);
     },
     // « Diriger l'équipe » (Commandant d'équipe, AA 86 l.29-35) : le Personnage doté du Talent aide une équipe
-    // servant une Arme d'équipe à portée de voix — Test de Commandement Intermédiaire (+0) RÉUTILISÉ (openSkillTest,
+    // servant une Arme d'équipe à portée de voix — Test de Commandement RÉUTILISÉ (ouvrirLeTestDuFlow,
     // LANCEUR restreint à l'acteur actif ; Soutien laissé au régime général du § Soutien,
     // LDB 12 l.187-198). Sur réussite, chaque chef dirigé qui l'entend (`ceuxQuiEntendent`, VDM 43 l.23) est lié au commandant (op
     // `teamCommander`) → son équipe tire ensuite au score de Projectiles du commandant (substitution `attackEnv`).
@@ -150,9 +190,9 @@ export function gestesDEquipage(get: Get, set: Set) {
       const onSuccess: Flow = { kind: 'sequence', etapes: ceuxQuiEntendent(get, active, chiefs).map((c) => lierAuChef(c, active)) };
       const b = markActed(get, set);
       set({ battle: { ...b, action: null, log: prolonger(get(), b.log, [evDuGeste('information', { id: active.id, nom: nomDe(active) }, { verbe: 'joue', entite: { kind: 'action', id: 'direction-equipe' } })]) } }); // le Test EST l'Action (réussite ou non)
-      openSkillTest(get, set,
-        { skill: { id: 'commandement' }, ...contexteDeBord(battle.combatants, active.id, chiefs[0].id, 'equipage'), difficulty: 'intermediaire', label: t('cs.teamCommandTest'), stake: combatStakeRef('equipe-direction', undefined, get().catalogue) },
-        combatConditionCtx(active, {}, faitsDuLieu(get)), onSuccess, EMPTY_FLOW, { actorId: active.id });
+      ouvrirLeTestDuFlow(get, set,
+        testFlow({ skill: { id: 'commandement' }, autrePartie: chiefs[0].id, ...contexteDeBord(battle.combatants, active.id, chiefs[0].id, 'equipage'), difficulty: 'intermediaire', label: t('cs.teamCommandTest'), stake: combatStakeRef('equipe-direction', undefined, get().catalogue) }, onSuccess, EMPTY_FLOW),
+        combatConditionCtx(active, {}, faitsDuLieu(get)), { actorId: active.id }, undefined, undefined);
       bus.emit(EVT.SCENE_DIRTY);
     },
     // DPG 30 l.167

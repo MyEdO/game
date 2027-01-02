@@ -22,6 +22,8 @@ import { combattantDeTest, blessuresDeBase, blessuresSurLeProfil } from '../engi
 import { PASSE } from './laissezPasser.testkit';
 import { bordeeEnCours, rangeeDe, rangeeDuRole, bordeeDeLIA } from './equipageEnCombat.testkit';
 import { etatInitialDuJeu } from './etatInitial';
+import { emptyScene } from './monde/sceneNeuve';
+import { motsDuCombattant } from '../hote/motsDuCombattant';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -69,6 +71,15 @@ describe('bordée — la portée se juge aux BANDES, jamais à la Portée moyenn
     banc.getState().ouvrirLaBordee('ship', 'target');
     expect(bordeeEnCours(banc.getState()), 'un tir à portée Longue doit ouvrir son Test d’équipage').toBeDefined();
     expect(banc.getState().refus).toBeNull();
+  });
+
+  it.each([[10, 'Courte portée'], [30, 'Moyenne']] as const)('la cible visée à %i cases dit le bord, la distance et la bande (%s) ; hors d’une bordée, rien', (cases, bande) => {
+    monter(enemyHull({ x: 5 + cases, y: 5 }));
+    banc.setState({ mode: 'battle', scene: { ...emptyScene('mer', 100, 20), metresPerTile: 2 } });
+    const { battle } = banc.getState();
+    const dit = (action: 'bordee' | null) => { banc.setState({ battle: { ...battle!, action } }); return motsDuCombattant(banc.getState(), 'target', true); };
+    expect(dit('bordee')).toContain(`Bordée tribord : ${cases} cases, ${bande}`);
+    expect(dit(null)).not.toContain('Bordée');
   });
 
   it('230 m (au-delà d’Extrême = 225 m) : refus DIT, aucun Test ouvert', () => {

@@ -59,6 +59,7 @@ import {
 } from './actionRegistry';
 import { ACTION_PORTEURS, type ActionPorteur } from './porteursDAction';
 import { cleDeLaMeilleureDefense } from './combat/choixDeDefense';
+import type { GestesDe } from './classesDesActions';
 
 /** `acte`, dit avec les Tests et la chute que coûte le bord ou la monture en marche que son geste rejoint ou quitte. EDOC 047 l.17-21 ; EW 19 l.13 */
 function ditAvecSonSaut(acte: string, ctx: ActionCtx, def: ActionDef): string {
@@ -246,17 +247,8 @@ function entreeDesignee(lecture: LectureDuVerbe, def: ActionDef, args: readonly 
   return (lecture.args ?? []).every((a, i) => !('entree' in a) || a.entree(def) === args[i]);
 }
 
-/** L'ENTRÉE d'une offre (#3610) : le geste qui la joue (`null` : sa case attend son paramètre), et sa place. `barre` :
- *  l'offre est un geste du tour de l'actif, refusée hors de la barre ouverte (`etatDeLaBarre`) ; hors de la barre, elle se
- *  joue hors du tour de son siège (pause de Round, levée de main, sortie d'interlude), au verdict de ses gates, et le verbe
- *  qu'elle déclare juge avec sa propre route. */
-interface EntreeDOffre {
-  barre: boolean;
-  geste: (o: OffreAJouer) => GesteDuNoyau | null;
-}
-
-const duTour = (g: EntreeDOffre['geste']): EntreeDOffre => ({ barre: true, geste: g });
-const horsDuTour = (g: EntreeDOffre['geste']): EntreeDOffre => ({ barre: false, geste: g });
+/** L'ENTRÉE d'une offre (#3610) : le geste qui la joue (`null` : sa case attend son paramètre). */
+type EntreeDOffre = (o: OffreAJouer) => GesteDuNoyau | null;
 
 /** Le geste que joue le paramètre `valeur` de la case, `null` sans lui. */
 const avec = <T>(valeur: T | undefined, jouer: (v: T) => GesteDuNoyau): GesteDuNoyau | null => (valeur === undefined ? null : jouer(valeur));
@@ -264,42 +256,42 @@ const avec = <T>(valeur: T | undefined, jouer: (v: T) => GesteDuNoyau): GesteDuN
 /** Les entrées des offres qui déclarent un verbe hors de `VerbesDeLaBarre`, par leur `run` : un verbe que d'autres gestes
  *  jouent aussi, son porteur l'actif, ou la sortie d'une phase. */
 const ENTREES_HORS_DES_VERBES_DE_LA_BARRE: Readonly<Record<Exclude<RunDAction, keyof VerbesDeLaBarre>, EntreeDOffre>> = {
-  utiliserLObjet: duTour((o) => avec(o.args.itemUid, (uid) => geste('utiliserLObjet', uid, o.args.usage))),
-  poserLObjet: duTour((o) => avec(o.args.itemUid, (uid) => geste('poserLObjet', uid))),
-  ramasserLObjet: duTour((o) => (o.args.entityId && o.args.pickKey ? geste('ramasserLObjet', o.args.entityId, o.args.pickKey) : null)),
+  utiliserLObjet: (o) => avec(o.args.itemUid, (uid) => geste('utiliserLObjet', uid, o.args.usage)),
+  poserLObjet: (o) => avec(o.args.itemUid, (uid) => geste('poserLObjet', uid)),
+  ramasserLObjet: (o) => (o.args.entityId && o.args.pickKey ? geste('ramasserLObjet', o.args.entityId, o.args.pickKey) : null),
   /** L'alvéole d'un sort ARME le mode d'incantation sur CE sort (`armed`, son `mode`) : le re-clic le désarme (`desarmerLeMode`),
    *  comme toute case à mode armé — annulation gratuite, rien n'est engagé avant le clic-cible. */
-  incanterLeSort: duTour((o) => avec(o.args.spellId, (sort) => (o.args.itemUid === undefined
+  incanterLeSort: (o) => avec(o.args.spellId, (sort) => (o.args.itemUid === undefined
     ? geste('incanterLeSort', idDeLActif(o), sort)
-    : geste('incanterLeSort', idDeLActif(o), sort, idDeLActif(o), o.args.itemUid)))),
-  incanterEnActionGratuite: duTour((o) => avec(o.args.spellId, (sort) => geste('incanterEnActionGratuite', idDeLActif(o), sort))),
-  focaliserLeSort: duTour((o) => avec(o.args.spellId, (sort) => geste('focaliserLeSort', idDeLActif(o), sort))),
-  quitterLaFocalisation: duTour((o) => geste('quitterLaFocalisation', idDeLActif(o))),
+    : geste('incanterLeSort', idDeLActif(o), sort, idDeLActif(o), o.args.itemUid))),
+  incanterEnActionGratuite: (o) => avec(o.args.spellId, (sort) => geste('incanterEnActionGratuite', idDeLActif(o), sort)),
+  focaliserLeSort: (o) => avec(o.args.spellId, (sort) => geste('focaliserLeSort', idDeLActif(o), sort)),
+  quitterLaFocalisation: (o) => geste('quitterLaFocalisation', idDeLActif(o)),
   /** L'affliction est l'État que l'ENTRÉE déclare, ou celui du véhicule `shipId` que combat `crewId` (`candidates`). */
-  seRemettre: duTour((o) => avec(o.def.candidates ? o.args.afflictionId : etatDeclare(o.def), (a) => (o.args.shipId && o.args.crewId
-    ? geste('seRemettre', o.args.crewId, a, o.args.shipId) : o.def.autrement ? geste('seRemettre', idDeLActif(o), a, null, true) : geste('seRemettre', idDeLActif(o), a)))),
-  jouerLeGesteOffert: duTour((o) => avec(o.args.gesteOffertId, (id) => geste('jouerLeGesteOffert', idDeLActif(o), id, o.args.targetId))),
-  dissiperLeSort: duTour((o) => (o.args.spellId && o.args.casterId ? geste('dissiperLeSort', idDeLActif(o), o.args.spellId, o.args.casterId) : null)),
-  prendreLaPanoplie: duTour((o) => avec(o.args.loadoutId, (id) => geste('prendreLaPanoplie', idDeLActif(o), id))),
-  basculerLaVisiere: duTour((o) => avec(o.active && casqueAVisiere(o.active, catalogueDu(o.etat))?.uid, (uid) => geste('basculerLaVisiere', uid))),
-  reveillerLaRune: duTour((o) => (o.args.itemUid && o.args.qualityId ? geste('reveillerLaRune', idDeLActif(o), o.args.itemUid, o.args.qualityId) : null)),
-  immuniserALaPsychologie: duTour((o) => geste('depenserLaDetermination', idDeLActif(o), 'immuniserALaPsychologie')),
-  ignorerLesCritiques: duTour((o) => geste('depenserLaDetermination', idDeLActif(o), 'ignorerLesCritiques')),
-  ignorerLIvresse: duTour((o) => geste('depenserLaDetermination', idDeLActif(o), 'ignorerLIvresse')),
-  retirerUnEtat: duTour((o) => avec(o.args.conditionId, (etat) => geste('depenserLaDetermination', idDeLActif(o), 'retirerUnEtat', etat))),
+  seRemettre: (o) => avec(o.def.candidates ? o.args.afflictionId : etatDeclare(o.def), (a) => (o.args.shipId && o.args.crewId
+    ? geste('seRemettre', o.args.crewId, a, o.args.shipId) : o.def.autrement ? geste('seRemettre', idDeLActif(o), a, null, true) : geste('seRemettre', idDeLActif(o), a))),
+  jouerLeGesteOffert: (o) => avec(o.args.gesteOffertId, (id) => geste('jouerLeGesteOffert', idDeLActif(o), id, o.args.targetId)),
+  dissiperLeSort: (o) => (o.args.spellId && o.args.casterId ? geste('dissiperLeSort', idDeLActif(o), o.args.spellId, o.args.casterId) : null),
+  prendreLaPanoplie: (o) => avec(o.args.loadoutId, (id) => geste('prendreLaPanoplie', idDeLActif(o), id)),
+  basculerLaVisiere: (o) => avec(o.active && casqueAVisiere(o.active, catalogueDu(o.etat))?.uid, (uid) => geste('basculerLaVisiere', uid)),
+  reveillerLaRune: (o) => (o.args.itemUid && o.args.qualityId ? geste('reveillerLaRune', idDeLActif(o), o.args.itemUid, o.args.qualityId) : null),
+  immuniserALaPsychologie: (o) => geste('depenserLaDetermination', idDeLActif(o), 'immuniserALaPsychologie'),
+  ignorerLesCritiques: (o) => geste('depenserLaDetermination', idDeLActif(o), 'ignorerLesCritiques'),
+  ignorerLIvresse: (o) => geste('depenserLaDetermination', idDeLActif(o), 'ignorerLIvresse'),
+  retirerUnEtat: (o) => avec(o.args.conditionId, (etat) => geste('depenserLaDetermination', idDeLActif(o), 'retirerUnEtat', etat)),
   /** PORTE UNIQUE de la pause d'initiative (LDB 17 l.25) : la validation de la pause, qui marque le siège PRÊT — c'est le
    *  quorum (sièges requis) qui lance, jamais un client ; en solo, le quorum est ce siège. */
-  lancerLeRound: horsDuTour(() => geste('fenetreValider', 'debutDuRound')),
+  lancerLeRound: () => geste('fenetreValider', 'debutDuRound'),
   /** Demande de pause au prochain Round — INTERRUPTEUR, lu dans l'état de l'émetteur : son siège l'a déjà posée, elle se
    *  retire (annulation gratuite), sinon elle se pose. */
-  leverLaMain: horsDuTour(({ etat }) => geste('leverLaMain', !(etat.battle?.handRaisedBy ?? []).includes(decidingSeat(etat)))),
+  leverLaMain: ({ etat }) => geste('leverLaMain', !(etat.battle?.handRaisedBy ?? []).includes(decidingSeat(etat))),
   // ── SORTIES D'INTERLUDE (`surface: 'interlude'`) : une entrée NOMMÉE par interlude, chacune la sortie de sa fenêtre.
-  fermerLeBalayage: horsDuTour(() => geste('fenetreFermer', 'frappeMortelle')),
-  renoncerALaSecondeFrappe: horsDuTour(() => geste('fenetreFermer', 'secondeFrappe')),
-  renoncerALaCarte: horsDuTour(({ etat }) => geste('jetRegler', 'cascade', 'carte', null, etapeDIncantationCourante(etat)?.id)),
+  fermerLeBalayage: () => geste('fenetreFermer', 'frappeMortelle'),
+  renoncerALaSecondeFrappe: () => geste('fenetreFermer', 'secondeFrappe'),
+  renoncerALaCarte: ({ etat }) => geste('jetRegler', 'cascade', 'carte', null, etapeDIncantationCourante(etat)?.id),
   /** Sortie du placeur de zone, ROUTÉE PAR LA SOURCE que mesure `placingZoneOf` — symétrique de `commitPlacedZone` (même
    *  aiguilleur pour poser et pour renoncer) : un sort revient à sa modale, un pilonnage referme son placeur. */
-  renoncerALaZone: horsDuTour(({ etat }) => {
+  renoncerALaZone: ({ etat }) => {
     const pz = placingZoneOf(etat, catalogueDu(etat));
     if (!pz) return null;
     switch (pz.source) {
@@ -308,24 +300,24 @@ const ENTREES_HORS_DES_VERBES_DE_LA_BARRE: Readonly<Record<Exclude<RunDAction, k
       case 'deplacement': return geste('fenetreFermer', 'zoneADeplacer');
       default: return pz.source satisfies never;
     }
-  }),
+  },
   /** Le sort jeté dont la zone est en pose se résout sans cible ; le pilonnage n'en a pas. LDB 47 l.28 */
-  renoncerAuSortJete: horsDuTour(({ etat }) => (placingZoneOf(etat, catalogueDu(etat))?.source === 'incantation' ? geste('jetAnnuler', 'cascade') : null)),
+  renoncerAuSortJete: ({ etat }) => (placingZoneOf(etat, catalogueDu(etat))?.source === 'incantation' ? geste('jetAnnuler', 'cascade') : null),
   /** L'adversaire désigné sur la carte, validé dans la fenêtre de son étape. */
-  validerLaDesignation: horsDuTour(() => geste('jetValider', 'cascade')),
-  desarmerLaBatterie: horsDuTour(() => geste('desarmerLeMode')),
+  validerLaDesignation: () => geste('jetValider', 'cascade'),
+  desarmerLaBatterie: () => geste('desarmerLeMode'),
   /** Téléportation (`crochetDeTeleportation` : `reachable` = `flyReachable` depuis la case du téléporté, qui contient donc
    *  SA case au coût 0) : la sortie de l'interlude est un ARRIVAGE sur place — le même clic que le clic-sol. */
-  resterSurPlace: horsDuTour(({ etat }) => {
+  resterSurPlace: ({ etat }) => {
     const depart = teleporteDe(etat)?.pos;
     return depart ? geste('cliquerLaCase', { ...depart }) : null;
-  }),
+  },
 };
 
 /** Les entrées des offres, par `run` : celle de chaque verbe de la barre, et les autres. */
 const ENTREES_PAR_RUN: Readonly<Record<RunDAction, EntreeDOffre>> = {
   ...ENTREES_HORS_DES_VERBES_DE_LA_BARRE,
-  ...tableTotale(Object.keys(ARGUMENTS_DE_LA_BARRE) as (keyof VerbesDeLaBarre)[], (verbe) => duTour((o) => gesteDuVerbeDeLaBarre(verbe, o))),
+  ...tableTotale(Object.keys(ARGUMENTS_DE_LA_BARRE) as (keyof VerbesDeLaBarre)[], (verbe) => (o: OffreAJouer) => gesteDuVerbeDeLaBarre(verbe, o)),
 };
 
 /** L'entrée du registre d'id `id`, ou `undefined`. */
@@ -348,7 +340,7 @@ export function gesteDeLOffre(etat: Jeu & Partial<CatalogueDeLaPartie>, def: Act
 function gesteSurLActif(etat: Jeu & Partial<CatalogueDeLaPartie>, active: Combatant | undefined, def: ActionDef, args: ContexteDOffre): GesteDuNoyau | null {
   if (offreArmee(etat, def, args)) return geste('desarmerLeMode');
   const run = offreDeId(def.id, catalogueDu(etat))?.run;
-  return run ? ENTREES_PAR_RUN[run].geste({ def, args, etat, active }) : null;
+  return run ? ENTREES_PAR_RUN[run]({ def, args, etat, active }) : null;
 }
 
 /**
@@ -484,10 +476,23 @@ export function armerLOffre(get: Get<JeuDuNoyau>, def: ActionDef): void {
  *  geste, que son verdict joue (`armerLOffre`) ; le mode du combat se désarme par `null`. */
 type CorpsDeLaBarre = Omit<VerbesDeLaBarre, 'armerLIntention' | 'armerLeMode'> & { armerLeMode: (mode: BattleActionMode | null) => void };
 
+/** Les actions que `creerVerbesDeLaBarre` joue. */
+export interface SortieDeLaBarre {
+  /** Désarme le mode du combat (`battle.action`) et l'intention armée de l'émetteur : Échap, le re-clic d'une case armée,
+   *  la sortie de la bordée. L'annulation est gratuite, rien n'étant engagé avant le clic-cible. */
+  desarmerLeMode: () => void;
+}
+
+/** La classe coop de chacun, le siège qui le joue et ce qu'il touche. */
+export const gestes = {
+  armerLIntention: { classe: 'local' },
+  desarmerLeMode: { classe: 'invité', qui: 'main' },
+} as const satisfies GestesDe<SortieDeLaBarre & Pick<VerbesDeLaBarre, 'armerLIntention'>>;
+
 /** Les verbes de la barre (#3610), chacun jugé par le refus de son geste (`refusDuGeste`) : refusé, et dit, hors de
  *  l'entrée qui l'admet, l'intention qu'elle arme armée, puis son corps joué ; et `desarmerLeMode`, la sortie gratuite de ce
  *  qu'une offre arme. */
-export function creerVerbesDeLaBarre(get: Get<JeuDuNoyau>, set: Set, corps: CorpsDeLaBarre): VerbesDeLaBarre & Pick<ActionsDuNoyau, 'desarmerLeMode'> {
+export function creerVerbesDeLaBarre(get: Get<JeuDuNoyau>, set: Set, corps: CorpsDeLaBarre): VerbesDeLaBarre & SortieDeLaBarre {
   const corpsDe = (verbe: keyof VerbesDeLaBarre): ((...args: unknown[]) => void) | undefined =>
     (verbe === 'armerLIntention' ? undefined : corps[verbe] as (...args: unknown[]) => void);
   const verbes = tableTotale(Object.keys(ARGUMENTS_DE_LA_BARRE) as (keyof VerbesDeLaBarre)[], (verbe) => (...args: unknown[]) => {

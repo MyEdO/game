@@ -48,7 +48,7 @@ function pasForce(
   const edges = wallEdges(scene), cases = footprintTiles(p, foot).map((c): Pt => ({ ...c, z: p.z })), pied = heightAt(scene, p.x, p.y, pz(p));
   const apres = ({ x, y }: Pt, pas: number): Pt => ({ x: x + pas * gx, y: y + pas * gy, z: pz(p) });
   const libre = (sur: readonly Pt[], tenues: Set<string>) => sur.every((c) => !tenues.has(key(c.x, c.y, pz(c))));
-  const flancsPleins = (c: Pt, n: Pt): Pt[] => (!gx || !gy ? [] : [{ x: n.x, y: c.y }, { x: c.x, y: n.y }].filter((f) => !flancRelie(scene, c, f, n, cat, edges)));
+  const flancsPleins = (c: Pt, n: Pt): Pt[] => (!gx || !gy ? [] : [{ x: n.x, y: c.y }, { x: c.x, y: n.y }].filter((f) => !flancRelie(scene, c, f, n, cat)));
   const falaiseAuCoin = (c: Pt, n: Pt): boolean => flancsPleins(c, n).some((f) => heurteLaColonne(scene, c, f, cat)
     && !scene.layers.some(({ z }) => plancherPresent(scene, f.x, f.y, z, cat) && gradeBetween(heightAt(scene, c.x, c.y, pz(c)), heightAt(scene, f.x, f.y, z)) !== 'cliff'));
   const passe = (c: Pt, z: number): boolean => {

@@ -1,7 +1,7 @@
 /** Les phrases des ops : le monde, ses lieux, ses gens et sa justice. */
 import { t } from '../../../../i18n';
 import { careerLabelFor, refLabel } from '../../../../data/schemas/catalogue/libelles';
-import { humanizeFormula, montantEnSous, palierDuScore, plural } from '../nombres';
+import { humanizeFormula, montantEnSous, palierDuScore } from '../nombres';
 import { libelleDeValeur } from '../../../../data/schemas/grammaire/meta';
 import { graviteSchema } from '../../../../data/schemas/grammaire/justice';
 import { avecSigne } from '../../../../lib/avecSigne';
@@ -16,38 +16,29 @@ export const MOTS_DU_MONDE = {
     const lot = { enc: humanizeFormula(o.enc, cat), cargo: refLabel('cargoes', o.cargo, undefined, cat) };
     return o.lieu ? t('codex.op.cargaisonAuLieu.nomme', { ...lot, lieu: lieuEcrit({ lieu: o.lieu }) }) : t('codex.op.cargaisonAuLieu', lot);
   },
-  echangerDuRavitaillement: (o) => t(o.n > 0 ? 'codex.op.ravitaillementImporte' : 'codex.op.ravitaillementVendu', { n: Math.abs(o.n), s: plural(o.n, '', 's') }),
+  echangerDuRavitaillement: (o) => t(o.n > 0 ? 'codex.op.ravitaillementImporte' : 'codex.op.ravitaillementVendu', { n: Math.abs(o.n) }),
   detruireDesStructures: (o, cat) => t(o.substitution === 'unique' ? 'codex.op.destructions.unique' : o.substitution === 'aucune' ? 'codex.op.destructions.aucune' : 'codex.op.destructions', {
-    n: o.n, s: plural(o.n, '', 's'), sortes: o.sortes.map((id) => refLabel('lieuxServices', { id }, undefined, cat)).join(t('codex.ou')),
+    n: o.n, sortes: o.sortes.map((id) => refLabel('lieuxServices', { id }, undefined, cat)).join(t('codex.ou')),
   }),
   ravitaillementEnPlus: (o, cat) => t('codex.op.ravitaillementEnPlus', { sortes: o.sortes.map((id) => refLabel('lieuxServices', { id }, undefined, cat)).join(t('codex.ou')) }),
-  sinistreDesCoques: (o) => t('codex.op.sinistreDesCoques', { chance: o.chance }),
-  annoncerLaRuine: () => t('codex.op.annoncerLaRuine'),
-  bloquerLePort: () => t('codex.op.bloquerLePort'),
-  renforcerLeGuet: () => t('codex.op.renforcerLeGuet'),
+  peserSurLeLieu: (o) => t(`codex.op.peserSurLeLieu.${o.etatDuLieu}`),
   lotsIllicites: (o) => t(`codex.op.lotsIllicites.${o.devenir}`),
-  jungleQuiAvance: (o) => t('codex.op.jungleQuiAvance', { n: o.deforestations, s: plural(o.deforestations, '', 's') }),
-  defricher: () => t('codex.op.defricher'),
   tirageCommun: (o, cat) => (o.chance === undefined ? '' : t('codex.op.parChance', { chance: o.chance, ops: '' })) + t(o.target === undefined ? 'codex.op.tirageCommun' : `codex.op.tirageCommun.${o.target}`, { table: o.table ? t('codex.op.tirageCommun.table', { table: refLabel('effectTables', o.table, undefined, cat) }) : t('codex.op.tirageCommun.evenements') })
     + (o.mod ? t('codex.op.tirageCommun.mod', { n: o.mod }) : '') + (o.drAjoute ? t('codex.op.tirageCommun.negatif') : ''),
   delit: (o) => !o.gravite ? t('codex.op.delit.prison') : t(`codex.op.delit${o.contrebande ? '.contrebande' : ''}${o.flagrant ? '.flagrant' : ''}`, { gravite: libelleDeValeur(graviteSchema, o.gravite).toLowerCase() }),
   delitSolde: (o) => t(`codex.op.delitSolde.${o.issue}`),
-  horsLaLoi: () => t('codex.op.horsLaLoi'),
   etablirUnContact: (o, cat) => t('codex.op.etablirUnContact', { sortes: o.sortes.map((id) => refLabel('contacts', { id }, undefined, cat)).join(t('codex.ou')) }),
   accorderUneAmbition: (o, cat) => t('codex.op.accorderUneAmbition', { sortes: o.sortes.map((id) => refLabel('sortesDAmbition', { id }, undefined, cat)).join(t('codex.ou')) }),
   accomplirUneAmbition: (o, cat) => t(o.partout ? 'codex.op.accomplirUneAmbition.partout' : 'codex.op.accomplirUneAmbition', { sortes: o.sortes.map((id) => refLabel('sortesDAmbition', { id }, undefined, cat)).join(t('codex.ou')) }),
   contactEvolue: (o, cat) => t(o.auHasard ? 'codex.op.contactEvolue.auHasard' : 'codex.op.contactEvolue', { lus: [
     ...(o.service === undefined ? [] : [t('codex.op.contactEvolue.service', { crans: avecSigne(o.service) })]),
     ...(o.relation === undefined ? [] : [t('codex.op.contactEvolue.relation', { crans: avecSigne(o.relation) })]),
-    ...(o.absence === undefined ? [] : [t('codex.op.contactEvolue.absence', { jours: humanizeFormula(o.absence, cat) })]),
+    ...(o.absence === undefined ? [] : [t('codex.op.contactEvolue.absence', { jours: humanizeFormula(o.absence, cat), compte: Number(o.absence) })]),
     ...(o.depart === undefined ? [] : [t(`codex.op.contactEvolue.${o.depart}`)]),
   ].join(', ') }),
   liberer: (o) => t(o.auTerme ? 'codex.op.liberer.auTerme' : 'codex.op.liberer'),
   mandat: (o, cat) => t(o.mort ? 'codex.op.mandat.mortOuVif' : 'codex.op.mandat', { vivant: montantEnSous(o.vivant.brass, cat), mort: o.mort ? montantEnSous(o.mort.brass, cat) : '' }) + (o.placarde ? t('codex.op.mandat.placarde') : ''),
-  pister: () => t('codex.op.pister'),
-  alliePerdu: () => t('codex.op.alliePerdu'),
-  rumeur: () => t('codex.op.rumeur'),
-  leverDesCompagnies: (o, cat) => t(o.countParDR ? 'codex.op.leverDesCompagnies.parDR' : 'codex.op.leverDesCompagnies', { n: o.count, s: plural(o.count, '', 's'), faction: refLabel('factions', o.faction, undefined, cat) }),
+  leverDesCompagnies: (o, cat) => t(o.countParDR ? 'codex.op.leverDesCompagnies.parDR' : 'codex.op.leverDesCompagnies', { n: o.count, faction: refLabel('factions', o.faction, undefined, cat) }),
   jaugeDeCampagne: (o, cat) => {
     const jauge = refLabel('jauges', o.jauge, undefined, cat);
     return o.facteur ? t('codex.op.jauge.facteur', { jauge, nom: libelleDuFacteur(o.jauge.id, o.facteur.id, cat) })
@@ -56,7 +47,7 @@ export const MOTS_DU_MONDE = {
   },
   rangeeDeTable: (o, cat) => t('codex.op.rangeeDeTable', { valeur: o.value, table: refLabel('effectTables', o.table, undefined, cat) }),
   emprisonner: (o, cat) => t(`codex.op.emprisonner.${o.geole}`) + (o.terme === undefined ? '' : 'jours' in o.terme
-    ? t('codex.op.emprisonner.jours', { jours: humanizeFormula(o.terme.jours, cat), s: plural(o.terme.jours, '', 's'), ops: o.terme.puis.map((op) => humanizeOp(op, cat)).join(' ; ') })
+    ? t('codex.op.emprisonner.jours', { jours: humanizeFormula(o.terme.jours, cat), compte: Number(o.terme.jours), ops: o.terme.puis.map((op) => humanizeOp(op, cat)).join(' ; ') })
     : t('codex.op.emprisonner.amende', { montant: montantEnSous(o.terme.amende.brass, cat) })),
   changerDeTenant: (o, cat) => {
     const lieu = lieuEcrit(o.lieu), sorte = o.sorte ? refLabel('lieuxServices', o.sorte, undefined, cat) : '';
@@ -85,5 +76,5 @@ export const MOTS_DU_MONDE = {
     ? t(o.colonnes === 'penurie' ? 'codex.op.marcheDuPort.penurie' : 'codex.op.marcheDuPort.saturation')
     : o.offre !== undefined
       ? t('codex.op.marcheDuPort.offre', { enc: humanizeFormula(o.offre.enc, cat), pct: o.offre.remisePct })
-      : t('codex.op.marcheDuPort.demande', { delta: avecSigne(o.demande), n: humanizeFormula(o.jours, cat) }),
+      : t('codex.op.marcheDuPort.demande', { delta: avecSigne(o.demande), n: humanizeFormula(o.jours, cat), compte: Number(o.jours) }),
 } satisfies Partial<MotsDesOps>;

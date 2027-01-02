@@ -8,7 +8,7 @@ import type { Combatant, ModificateursDuTest } from '../../engine/types';
 import type { OpsCtx } from '../../engine/ops/contexte';
 import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
 import { tablesDepliees, cleDeDe, type DemandeDe } from '../../engine/faitsDOp';
-import { estOpDAttaquesSubies, seJoueSurLesHerosVises } from '../../engine/famillesDOps';
+import { seJoueSurLesHerosVises } from '../../engine/famillesDOps';
 import { valeurAuxDes } from '../../engine/formule';
 import { nomDeSource } from '../../engine/faits';
 import { modificateursDeStatut, seMesureAuStatut, augmentationsDe } from '../../engine/skills';
@@ -108,13 +108,13 @@ export function jouerLaFeuille(env: EffectEnv, e: EffectOp, des: ReadonlyMap<str
   let manque: DemandeDe | undefined;
   const jours = e.pendantJours === undefined ? undefined : valeurAuxDes(e.pendantJours, targets[0], (spec, rang) => {
     const cle = cleDeDe(rang, 'pendantJours');
-    if (!des.has(cle)) manque ??= { cle, spec, libelle: t('op.differe.deDuree'), unite: 'jours' };
+    if (!des.has(cle)) manque ??= { cle, spec, libelle: t('op.differe.deDuree'), unite: t('jet.unite.jours') };
     return des.get(cle) ?? 0;
   }, catalogue);
   if (manque) { ouvrir(manque); return; }
   const feuille = jours === undefined ? e : avecSaDuree(env, e, jours);
   jouerSurLesCibles(env, targets, feuille, e.portee);
-  const serie = feuille.ops.find(estOpDAttaquesSubies);
+  const serie = feuille.ops.find((o) => o.op === 'attaquesSubies');
   if (serie) ouvrirLeNombreDAttaquesSubies(env.set, serie, { heros: targets[0] });
 }
 
@@ -122,10 +122,10 @@ export function jouerLaFeuille(env: EffectEnv, e: EffectOp, des: ReadonlyMap<str
  *  à sa fiche (`jouerSurUnMembreDuBord`), puis la série d'attaques qu'il subit. MDG 79 l.65, l.69 */
 function jouerSurLeMembre(env: EffectEnv, membre: MembreEmbarque, e: EffectOp, ops: readonly GameOp[]): void {
   const { get, set } = env;
-  const maladies = ops.filter(estOpDeMaladie), siennes = ops.filter((o) => !estOpDeMaladie(o) && !estOpDAttaquesSubies(o));
+  const maladies = ops.filter(estOpDeMaladie), siennes = ops.filter((o) => !estOpDeMaladie(o) && o.op !== 'attaquesSubies');
   if (maladies.length) rapporterLesMaladies(env, equipageABord(get, set), maladies);
   if (siennes.length) get().ecrireAuJournal(jouerSurUnMembreDuBord(get, set, membre, (c) => { jouerSurLesCibles(env, [c], { ...e, ops: siennes }); return []; }), env.porteurId);
-  const serie = ops.find(estOpDAttaquesSubies);
+  const serie = ops.find((o) => o.op === 'attaquesSubies');
   if (serie) ouvrirLeNombreDAttaquesSubies(set, serie, { membre });
 }
 

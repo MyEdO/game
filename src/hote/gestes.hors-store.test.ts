@@ -8,15 +8,19 @@
  * valeurs littérales par le nom de l'axe. `fenetreADessiner` dessine ainsi, sans id à
  * l'écran, toute fenêtre ouverte.
  */
-import { describe, it, expect } from 'vitest';
+import { beforeEach, describe, it, expect } from 'vitest';
 import { DESIGNATIONS, VERBE_DE_CHOIX, VERBE_DE_REGLAGE, libelleDuChoix, libelleDuLitteral, libelleDuParametre, libelleDuReglage } from '../noyau/index';
 import { VERBES_DES_FENETRES } from '../noyau/fenetres.testkit';
 import type { Forme } from './formes';
 import { CHOIX, FORMES, REGLAGES, VERBES } from './verbes.generated';
-import { GUEST_INTENTS } from '../noyau/intentionsDeSiege';
+import { verbesDInvite } from '../noyau/intentionsDeSiege';
 import type { FlowKey, GesteDuJeu } from '../noyau/index';
 import { parametresDuGeste } from './gestes';
 import { catalogueDuBanc, catalogueDuJeu5e } from '../noyau/banc.testkit';
+import { poserLesTables } from '../noyau/tablesPosees';
+import { tablesDuJeu } from '../noyau/tablesDuJeu';
+
+beforeEach(() => poserLesTables(tablesDuJeu()));
 
 const CATALOGUE_4E = catalogueDuBanc();
 const CATALOGUE_5E = catalogueDuJeu5e();
@@ -118,6 +122,7 @@ describe('un argument qui désigne un élément de l’état se choisit parmi se
     ['infirmerie', 'patient', 'IdDePatient'],
     ['victoire', 'depecer', 'IdDeCreatureADepecer'],
     ['debutDuRound', 'promouvoir', 'IdDeCombattantPromouvable'],
+    ['debutDuRound', 'agirApres', 'IdDuPredecesseur'],
     ['debutDuRound', 'viser', 'IdDeTireurRapide'],
   ])('choix %s.%s désigne %s', (fenetre, axe, cle) => {
     const f = CHOIX[fenetre][axe];
@@ -139,8 +144,8 @@ describe('la rangée (`pid`) d’un choix ou d’un réglage est requise quand i
 });
 
 describe('aucun intent invité ne prend de siège en argument : le siège vient du transport (`decidingSeat`, #2439)', () => {
-  it('chaque verbe de `GUEST_INTENTS` a sa signature, sans paramètre de siège', () => {
-    const intents = [...GUEST_INTENTS];
+  it('chaque verbe de `verbesDInvite` a sa signature, sans paramètre de siège', () => {
+    const intents = [...verbesDInvite()];
     expect(intents.filter((v) => !(v in VERBES)), 'un intent invité sans signature échappe à la garde').toEqual([]);
     expect(intents.flatMap((v) => VERBES[v].filter((p) => /seat|si[eè]ge/i.test(p.nom)).map((p) => `${v}.${p.nom}`))).toEqual([]);
   });

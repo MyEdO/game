@@ -116,12 +116,14 @@ import {
   jouerLaMancheDeTourbillon,
   seaDecider,
   startSeaPursuit,
+  ANCRE_OU_DERIVE,
 } from './poursuite';
 import { ETATS_DU_JOUR, etapesDeLaCrise, phaseDeProgressionDuJour, resteDuJour, etatsDuJour, faitRoute, buildPostProgressionSteps } from './jour';
 import { CREW_TEST_SUCCESS_RULE, SEA_PERIL_INTERRUPT } from './etat';
 import { cloreLesTravaux, compterLUsure, resolveBoardEvent, subirLePeril, passerLesTravaux } from './perils';
 import { ECHOUE, EMPETRE_NAVIRE } from './etatDePeril';
 import { jouerLeReperage, jouerLEvitement } from './gestionDesPerils';
+import { accompagneALaBarre } from '../testDeBarre';
 import { jouerLEvenementDePort } from './escale';
 import {
   acheverLeVoyageRapide,
@@ -137,6 +139,7 @@ import {
   construireLaProgressionDuJour,
 } from './journee';
 import { patchSea, noteSeaLine } from './journal';
+import { poserLaDeriveSousLeVent } from './detroit';
 import { meteoTiree, feuilleDuFacteur, baseDuFacteur, tablesDuVoyageEnMer } from './meteo';
 import { finalizeFastVoyage, moralDuTestDEquipage } from './traversee';
 import { touchParty, damageVesselHull, persistHullWounds, healVesselHull } from './coque';
@@ -157,7 +160,7 @@ export const GENRES_D_ETAPE = [
   TEST_DE_REPARATION_PERMANENTE, DEGATS_DE_REPARATION_PERMANENTE, DUREE_DE_REPARATION_PERMANENTE,
   'mer-tonneau-expose', 'mer-tonneau-contamine', 'mer-epuisement', 'equipage-progression', 'mer-survitesse',
   'mer-salissures', REPARATION_AU_PORT, BLESSURES_REPAREES_AU_PORT, DUREE_DE_LA_REPARATION_AU_PORT, 'mer-reparation-du-groupe', 'mer-reparation-du-groupe-blessures', 'mer-reparation-du-groupe-duree', 'mer-reparation-temporaire', 'reparation-temporaire-degats', 'equipage-affaler', 'testDEquipage', 'equipage-orientation', TEST_DE_LA_ZONE, PREALABLE_DE_LA_ZONE, ATTENTE_DANS_LA_ZONE, ECART_DE_LA_ZONE, 'equipage-phare', 'equipage-embuscade',
-  'merProgressionChoix', 'merProgressionNavigation', 'equipage-poursuite', VOILE_ADVERSE, 'equipage-tourbillon', 'equipage-extermination',
+  ANCRE_OU_DERIVE, 'merProgressionChoix', 'merProgressionNavigation', 'equipage-poursuite', VOILE_ADVERSE, 'equipage-tourbillon', 'equipage-extermination',
   'mer-degagement', 'equipage-voyage-rapide', 'equipage-entretien', 'merPiratesSommation',
   'merPiratesTribut', 'merPiratesMarin', 'merDesertion', ETATS_DU_JOUR,
 ] as const;
@@ -271,7 +274,7 @@ export const TABLES = {
       set({ scheduledEffects: [...scheduledEffects.filter((e) => !e.evenementDePort), { executeAt: gameTime + step.de.result.total * 60, evenementDePort }] });
     },
     [REPERAGE_DU_PERIL]: jouerLeReperage,
-    [EVITEMENT_DU_PERIL]: jouerLEvitement,
+    [EVITEMENT_DU_PERIL]: accompagneALaBarre(jouerLEvitement),
     [CHANCE_D_EMPETREMENT]: (get, set, step) => subirLePeril(get, set, step, EMPETRE_NAVIRE),
     [CHANCE_D_ECHOUAGE]: (get, set, step) => subirLePeril(get, set, step, ECHOUE),
     /** Forcer le rythme (MDG 61 l.58-68) : pose `paceToday`, le +M du jour se lit ensuite par
@@ -466,12 +469,12 @@ export const TABLES = {
     'equipage-affaler': entrepris(affalerConsequence),
     /** Test d'équipage d'un nœud `test` de Flow (`navireOps.ouvrirLeTestDEquipage`) : cascade AUTONOME
      *  (`purpose:'test'`), dont la branche du verdict se joue ici ; la suite du Flow est celle confiée à l'étape. MDG 72 l.9 */
-    testDEquipage: (get, set, step) => {
+    testDEquipage: accompagneALaBarre((get, set, step) => {
       if (!step.result) return;
       moralDuTestDEquipage(get, set, step);
       jouerLaBranche(get, set, step.meta, issueDeLEtape(step, step.result, get().catalogue));
       return { applique: rompreEnMer(get, set, step) };
-    },
+    }),
     /** Orientation quotidienne (« un Test par jour de voyage », MDG 64 l.7) → Repères / Changement de cap. */
     'equipage-orientation': entrepris((get, set, step) => {
       if (!step.result) return;
@@ -606,6 +609,11 @@ export const TABLES = {
       const next = nav ? buildNavProgressionStep(get) : buildVoyageCrewStep(get, 'progression', 'equipage-progression');
       return next ? { insert: [next] } : undefined;
     },
+    /** L'Ancre jetée ou la dérive, puis le reste du jour. MDG 63 l.130 */
+    [ANCRE_OU_DERIVE]: (get, set, step) => {
+      poserLaDeriveSousLeVent(get, set, step.chosen !== 'derive');
+      return { insert: buildPostProgressionSteps(get) };
+    },
     /** Voie NAVIGATION de la Progression (MDG 61 l.30) : le DR se lit au MÊME tableau que la voie
      *  d'équipage — même `applySeaProgress`, même suite de journée. */
     'merProgressionNavigation': entrepris((get, set, step) => {
@@ -622,7 +630,7 @@ export const TABLES = {
     [VOILE_ADVERSE]: (get, set, step) => (step.result
       ? { applique: jouerLaMancheDePoursuite(get, set, { equipage: { dr: garanti(step.meta?.drDeLEquipage, step.id, 'DR de l’équipage'), rate: step.meta?.equipageRate === true }, poursuivant: { dr: step.result.sl, rate: !step.result.success } }), insert: etapesDeLaCrise(get) } : undefined),
     /** Manche d'Évasion du Tourbillon (MDG 67 l.57-71) : chaque manche coûte des Dégâts de collision. */
-    'equipage-tourbillon': (get, set, step) => ({ applique: [...rompreEnMer(get, set, step), ...jouerLaMancheDeTourbillon(get, set, issueDeCrise(step))] }),
+    'equipage-tourbillon': accompagneALaBarre((get, set, step) => ({ applique: [...rompreEnMer(get, set, step), ...jouerLaMancheDeTourbillon(get, set, issueDeCrise(step))] })),
     /** Extermination des nuisibles : MDG 73 l.43-49 ; MDG 79 l.65, l.69 */
     'equipage-extermination': entrepris((get, set, step) => {
       if (!step.result) return;
@@ -673,7 +681,7 @@ export const TABLES = {
       if (wounds.current >= wounds.max) return { applique: j };
       return { applique: j, insert: [garanti(dieStep({
         id: `${step.id}-blessures`, kind: BLESSURES_DE_L_ENTRETIEN, worldOwner: true, icon: 'voyage/reparer', label: t('sv.juryRepairsSource'),
-        spec: { ...reparationMaritime(get().catalogue).temporaire.woundsPerRepair.dice }, unite: 'Blessure(s)',
+        spec: { ...reparationMaritime(get().catalogue).temporaire.woundsPerRepair.dice }, unite: t('jet.unite.blessures'),
       }), step.id, 'dé des Blessures réparées à bord')] };
     }),
     [BLESSURES_DE_L_ENTRETIEN]: (get, set, step) => {

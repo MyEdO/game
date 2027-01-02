@@ -590,7 +590,7 @@ describe('murs de couche — la table `COUCHES`, mesurée sur la config RÉSOLUE
     expect(Object.fromEntries(cas.map(([f], i) => [f, obtenus[i]]))).toEqual(Object.fromEntries(cas.map(([f, v]) => [f, v])));
   });
 
-  it('QUARANTAINE : chaque fichier en quarantaine refuse, sous chaque forme d’arc, chaque module de l’arbre que ses `cibles` visent ; un autre module, et le même code hors quarantaine, passent', { timeout: 60_000 }, () => {
+  it('QUARANTAINE : chaque fichier en quarantaine refuse, sous chaque forme d’arc, chaque module de l’arbre que ses `cibles` visent ; un autre module, et le même code hors quarantaine, passent', { timeout: 60_000 }, async () => {
     const QUAR = 'murs/quarantaine';
     const blocs = blocsDeRegle(QUAR);
     expect(blocs.length, 'aucune quarantaine déclarée : le banc ne mesure rien').toBeGreaterThan(0);
@@ -601,25 +601,24 @@ describe('murs de couche — la table `COUCHES`, mesurée sur la config RÉSOLUE
         `createRequire(import.meta.url)('${p}');`, `export * from '${p}';`, `export type T${i} = typeof import('${p}');`,
         `import type * as N${i} from '${p}';`, `void import.meta.glob('${p}.ts');`];
     });
-    for (const bloc of blocs) {
+    await Promise.all(blocs.flatMap((bloc) => {
       const exclus = bloc.excludeFiles.filter((rel) => arbre.includes(rel));
       const pris = bloc.files.map((motif) => arbre.filter((rel) => correspondGlob(rel, motif) && !bloc.excludeFiles.some((g) => correspondGlob(rel, g))));
       expect(bloc.files.filter((_, i) => pris[i].length === 0), 'motif en quarantaine sans fichier dans l’arbre').toEqual([]);
       const cibles = (bloc.options as { cibles: string[] }[]).flatMap((o) => o.cibles);
       const visees = arbre.filter((rel) => cibles.some((g) => correspondGlob(rel, g)));
       expect(visees.length, `${cibles.join(', ')} : aucun module de l’arbre visé`).toBeGreaterThan(0);
-      for (const rel of pris.flatMap((fichiers) => [...new Set([fichiers[0], fichiers[fichiers.length - 1]])])) {
+      return pris.flatMap((fichiers) => [...new Set([fichiers[0], fichiers[fichiers.length - 1]])]).map(async (rel) => {
         const refus = lignes(rel, visees);
         const neutres = lignes(rel, [`${posix.dirname(rel)}/zz-neutre.ts`]);
-        const [dedans] = lintFixtures([{ filePath: rel, code: refus.join('\n') + '\n' }]);
-        expect(selectionnerMessages(dedans, (m) => m.ruleId === QUAR).map((m) => m.line).sort((x, y) => x - y), rel).toEqual(refus.map((_, i) => i + 1));
-        const [libre] = lintFixtures([{ filePath: rel, code: neutres.join('\n') + '\n' }]);
-        expect(selectionnerMessages(libre, (m) => m.ruleId === QUAR), `${rel} : module neutre`).toEqual([]);
         const hors = exclus[0] ?? rel.replace(/^src\/\w+\/.*$/, 'src/hote/zz-hors-quarantaine.ts');
-        const [ailleurs] = lintFixtures([{ filePath: hors, code: lignes(hors, visees).join('\n') + '\n' }]);
+        const juger = (filePath: string, texte: string[]) => eslint.lintText(texte.join('\n') + '\n', { filePath });
+        const [[dedans], [libre], [ailleurs]] = await Promise.all([juger(rel, refus), juger(rel, neutres), juger(hors, lignes(hors, visees))]);
+        expect(selectionnerMessages(dedans, (m) => m.ruleId === QUAR).map((m) => m.line).sort((x, y) => x - y), rel).toEqual(refus.map((_, i) => i + 1));
+        expect(selectionnerMessages(libre, (m) => m.ruleId === QUAR), `${rel} : module neutre`).toEqual([]);
         expect(selectionnerMessages(ailleurs, (m) => m.ruleId === QUAR), hors).toEqual([]);
-      }
-    }
+      });
+    }));
   });
 
   it('FERMETURE : un fichier d\'une zone non déclarée est refusé, tests compris ; une zone déclarée et la racine passent', () => {

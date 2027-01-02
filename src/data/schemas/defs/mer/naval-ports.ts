@@ -31,6 +31,8 @@ const doc = document(
     /** Grand port cosmopolite (Marienburg/Lothern, MDG 81 l.37-43). */
     cosmopolite: z.boolean().optional(),
     signal: signalDuPortSchema.optional(),
+    /** Part du prix, en pourcent, que la ville prend au vendeur d’une cargaison. MDG 10 l.21 */
+    taxeDesVentesPct: z.number().int().min(1).max(100).optional(),
     /** Colonne Dirigeant de l'Index. MDG 81 l.132-195 ; Lustria 86 l.56-62 */
     dirigeant: z.string().optional(),
     /** Valeur d'ADAPTATION : présent, le port a un chantier où le Blindage se pose ; cite son passage. MDG 56 l.37 */
@@ -60,6 +62,7 @@ const doc = document(
       label: 'Signal du port',
       hint: 'Phare ou clocher guidant les navires : repérage à l’atterrage et bonus d’Orientation (MDG 64 l.29-47)',
     },
+    taxeDesVentesPct: { label: 'Taxe des ventes (%)', hint: 'Part du prix de toute vente de cargaison en ville, au port comme à la halle, que le vendeur laisse à la ville (MDG 10 l.21)' },
     dirigeant: { label: 'Dirigeant', hint: 'Colonne Dirigeant de l’Index : telle quelle d’un livre français, traduite d’un livre qui n’existe qu’en anglais' },
     chantierNavalSpecialise: {
       label: 'Chantier naval spécialisé',

@@ -36,24 +36,28 @@ function groupe(idNeuf: FabriqueDId, cat: Catalogue): Combatant[] {
   return [...heroes, shallya];
 }
 
-const construireScene = (cat: Catalogue): Scene => buildScene({
+// En revue, dégager la caméra des bords du sol et espacer les deux empreintes.
+const placeDuProfil = { x: 24, y: 24 };
+const construireScene = (cat: Catalogue, profil?: string, comparer?: string): Scene => buildScene({
   id: 'test-bestiaire',
   label: 'Bestiaire, traits & états',
   desc: 'Arène de test.',
-  size: [26, 20],
+  size: profil === undefined ? [26, 20] : [52, 52],
   heroStart: [3, 10],
-  startMessage:
+  startMessage: profil === undefined ?
     { texte: 'Grande ménagerie. Le groupe porte à lui seul les 19 mutations physiques (vérifiez les calques/morpho sur ' +
     'les pions et les portraits du HUD) ; Sœur Greta de Shallya peut purger les états. Le Fantôme est Éthéré ' +
     '(frappez-le avec un sort !) et Instable ; la Démonette sauvegarde (Démoniaque), riposte (Champion), perturbe ' +
     '(−20 à 4 m) et expose à la Corruption en fin de combat ; le Troll régénère (Stupide) ; l’Araignée emmaillote ' +
     '(Toile→Empêtré, Venin) ; la Cockatrice pétrifie du regard (Redoutable) ; le Griffon est Énorme (Piétinement) ; ' +
     'la Pieuvre frappe de ses 8 tentacules (gratuites, Empêtré) ; le Sorcier mutant lance Fléchette ; le Squelette ' +
-    'est un facultatif « Élite » aux Caractéristiques aléatoires ; Babrakkos lance ses sorts et cause Terreur 3.' },
+    'est un facultatif « Élite » aux Caractéristiques aléatoires ; Babrakkos lance ses sorts et cause Terreur 3.' } : undefined,
   encounters: [
     {
       id: 'enc-bestiaire',
-      enemies: [
+      enemies: profil !== undefined ? [profil, ...(comparer === undefined ? [] : [comparer])].map((id, i) => ({
+        creature: { id }, pos: { ...placeDuProfil, x: placeDuProfil.x + 5 * i },
+      })) : [
         // Traits de créature (LDB 85).
         { creature: { id: 'fantome' }, pos: { x: 14, y: 4 } }, // Éthéré + Instable + Peur
         { creature: { id: 'demonette-de-slaanesh' }, pos: { x: 16, y: 7 } }, // Démoniaque/Champion/Perturbant/Corruption
@@ -82,6 +86,10 @@ const construireScene = (cat: Catalogue): Scene => buildScene({
   ],
 }, cat);
 
+/** La rencontre entière ou une planche pour un ou deux profils. */
+export const construireBestiaire = (idNeuf: FabriqueDId, cat: Catalogue, profil?: string, comparer?: string) =>
+  ({ party: groupe(idNeuf, cat), scene: construireScene(cat, profil, comparer) });
+
 export const scenario: TestScenario = {
   id: 'bestiaire',
   order: 5,
@@ -94,6 +102,6 @@ export const scenario: TestScenario = {
     '(Griffon), statblocs d’auteur (Pieuvre 8-tentacules, Sorcier mutant lanceur, Squelette facultatif Élite + ' +
     'Caractéristiques aléatoires), 19 mutations physiques sur les héros (calques/morpho/portraits), Psychologie.',
   partyNote: '4 pré-tirés MUTÉS (19 mutations) + Sœur Greta, Prêtresse de Shallya (purge)',
-  construire: (idNeuf, cat) => ({ party: groupe(idNeuf, cat), scene: construireScene(cat) }),
+  construire: construireBestiaire,
   autoCombat: 'enc-bestiaire',
 };

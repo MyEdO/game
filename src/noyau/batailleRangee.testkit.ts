@@ -1,5 +1,5 @@
 /** Le banc d’une bataille rangée : son groupe, ses Rounds et ses gestes. */
-import { entreeDe } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { expect } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { seedBattleRng } from './battleRng';
@@ -16,7 +16,7 @@ import { garanti } from '../lib/garanti';
 import { catalogueDeBataille } from './batailleDeMasse.testkit';
 
 export let banc: Banc;
-export const rouvrirLeBanc = (): void => { banc = ouvrirLeBanc({ catalogue: catalogueDeBataille }); };
+export const rouvrirLeBanc = (catalogue: Catalogue = catalogueDeBataille): void => { banc = ouvrirLeBanc({ catalogue }); };
 
 export const groupeDeBataille = () => [
   combattantDeTest({

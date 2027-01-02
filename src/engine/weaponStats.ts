@@ -83,7 +83,7 @@ export const noteDesConditionnels = (conditions: readonly DegatsConditionnels[],
         case 'aLaTouche': return t('ws.conditionnels');
         case 'contre': {
           const { onlyGroups, qualities: qualites, damageBonus } = c.clause;
-          const gains = [...(qualites ?? []).map((q) => qualityRefLabel(q, cat)), ...(damageBonus ? [`${avecSigne(damageBonus)} ${t('codex.fiche.degats')}`] : [])];
+          const gains = [...(qualites ?? []).map((q) => qualityRefLabel(q, cat)), ...(damageBonus ? [t('codex.fiche.degatsEnPlus', { n: avecSigne(damageBonus) })] : [])];
           return `${gains.join(', ')}${t('codex.op.modificateurDeTest.contre', { traits: onlyGroups.map((id) => refLabel('groups', { id }, undefined, cat)).join(t('codex.ou')) })}`;
         }
       }

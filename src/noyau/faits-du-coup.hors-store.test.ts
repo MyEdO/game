@@ -29,7 +29,7 @@ import type { Combatant, HitLocation, Weapon } from '../engine/types';
 import { MANQUE_DE_TEST, TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import { PASSE } from './laissezPasser.testkit';
 import { defenseEnCours } from './combat/oppositionDuCoup';
-import { idDeLaDefense } from './defenseReactive.testkit';
+import { defensePosee, idDeLaDefense } from './defenseReactive.testkit';
 import { attaquePosee, lancerLAttaque } from './attaque.testkit';
 import { fixtureText } from '../i18n/fixtureText';
 import { naitreLaTouche } from '../engine/modeDeCombat';
@@ -248,6 +248,43 @@ describe('la touche se prévoit sur le plan des Blessures critiques que l’appl
     const { faits, applique } = preverPuisValider();
     expect(faits).toEqual([LOC('corps'), { genre: 'blessures', ...sur('e1', 'ennemis'), valeur: -12 }]);
     expect(applique).toEqual(annonces(faits, false));
+  });
+});
+
+describe('l’issue annoncée au jet est celle que l’application suivra (LDB 63 l.30, l.32)', () => {
+  const PA_AU_CORPS = { tete: 0, brasG: 0, brasD: 0, corps: 2, jambeG: 0, jambeD: 0 };
+  const annoncee = (issue: { genre: string; coup: { sorte: string } } | null | undefined) => {
+    const { chiffres } = issue!.coup as unknown as { chiffres: { critique: boolean; blessures: number } };
+    return [issue!.genre, chiffres.critique, chiffres.blessures];
+  };
+
+  it('le Critique que l’automate dévie n’est pas annoncé, ses Blessures le sont recomptées, à l’attaque', () => {
+    poserLAttaque(hardi(), brute(), { ...AU_DOUBLE, woundsLost: 1 });
+    const dite = annoncee(fenetreDAttaque(g())!.issue);
+    const { applique } = preverPuisValider();
+    expect(dite).toEqual(['degats', false, 2]);
+    expect(applique.blessures).toEqual({ e1: -2 });
+  });
+
+  it('tenue par un humain, la cible choisira : le Critique reste annoncé', () => {
+    poserLAttaque(brute({ weapons: [HACHE] }), hardi({ armour: PA_AU_CORPS }), { ...AU_DOUBLE, woundsLost: 1 });
+    expect(annoncee(fenetreDAttaque(g())!.issue)).toEqual(['critique', true, 1]);
+  });
+
+  it.each([['tenue, elle choisira', undefined, 'critique'], ['que nul ne tient, elle dévie', true, 'degats']] as const)('à la fenêtre de Défense, une cible %s', (_nom, aiControlled, genre) => {
+    const atk = { roll: 22, target: 90, sl: 7, success: true, isDouble: true } as never;
+    poserLAttaque(brute({ weapons: [HACHE] }), hardi({ armour: PA_AU_CORPS, ...(aiControlled ? { aiControlled } : {}) }), TOUCHE);
+    banc.setState(defensePosee({
+      attackerId: 'e1', defenderId: 'h1', weapon: HACHE, location: 'corps', atk, critLocation: 'corps', mode: 'parade',
+      suite: { mode: 'pilotee', pa: { passe: PASSE, attackerId: 'e1', targetId: 'h1', location: 'corps', result: TOUCHE, defenseEnv: { parade: [], esquive: [] } } },
+    }, { roll: 75, target: 45, sl: -3, success: false } as never));
+    const { issue } = fenetreDeDefense(g())!;
+    expect([issue!.genre, annoncee(issue)[1]]).toEqual([genre, genre === 'critique']);
+  });
+
+  it('sans armure à sacrifier, le Critique reste annoncé', () => {
+    poserLAttaque(hardi(), brute({ armour: { ...PA_AU_CORPS, corps: 0 } }), { ...AU_DOUBLE, woundsLost: 3 });
+    expect(annoncee(fenetreDAttaque(g())!.issue)).toEqual(['critique', true, 3]);
   });
 });
 

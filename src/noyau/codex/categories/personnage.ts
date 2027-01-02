@@ -23,7 +23,7 @@ import {
   trappingRefRows,
   valeurFR,
 } from '../fiche';
-import { pluriel, t as tr } from '../../../i18n';
+import { t as tr } from '../../../i18n';
 import { humanizeCondition } from '../mots/conditions';
 import { humanizeDonneDuTest } from '../mots/flux';
 import { charAbr, libelleOuAbsence, refLabel as refLabelAuCatalogue, specLabel } from '../../../data/schemas/catalogue/libelles';
@@ -332,7 +332,7 @@ export const CATEGORIES_PERSONNAGE = {
           fact('codex.fiche.ambition.porteur', c?.when && humanizeCondition(c.when, ETATS_DU_CODEX, false, cat)),
           fact('codex.fiche.ambition.auDepart', c?.places?.auDepart),
           fact('codex.fiche.ambition.parSeance', c?.places?.parSeance),
-          fact('codex.fiche.ambition.auDela', c?.places?.auDela === undefined ? undefined : tr('carnet.cout.chance', { n: c.places.auDela, s: pluriel(c.places.auDela) })),
+          fact('codex.fiche.ambition.auDela', c?.places?.auDela === undefined ? undefined : tr('carnet.cout.chance', { n: c.places.auDela })),
           fact('codex.fiche.ambition.tenace', c?.tenace && tr('codex.fiche.ambition.tenace.valeur')),
           fact('codex.fiche.ambition.retraite', c?.retraite && tr('codex.fiche.ambition.retraite.valeur')),
           fact('codex.fiche.ambition.retenueAuDeces', c?.retenueAuDeces === undefined ? undefined : tr('codex.fiche.ambition.retenueAuDeces.valeur', { px: c.retenueAuDeces })),

@@ -23,7 +23,7 @@ import { dotationsDeLaClasse, resolveTrappingChoices } from '../engine/trappingC
 import type { Get, Set } from './flowTypes';
 import { betesAdmises, betesAttelees, resteSurPlace, vehiculesDeRoute, type VehiculePossede } from './attelage';
 import { coquesAQuai, faitsDeCargaison, nomDuNavire, partyLandPossessions } from './carriers';
-import type { IdDeCompagnie } from './designations';
+import type { IdDeCompagnie, IdDePossession } from './designations';
 import { lieuDuFret } from './etatsDesLieux';
 import { catalogueDu } from '../engine/catalogueDu';
 import { cleDeDe, type DemandeDe } from '../engine/faitsDOp';
@@ -33,6 +33,8 @@ import { entreeDeFait, faitDePossession, type Applique } from '../engine/faits';
 import { hydratePoste } from '../engine/items/postes';
 import { garanti } from '../lib/garanti';
 import { actorIn, ecrireActeur, ecrireLePorteur, rencontreEngagee } from './monde/combatants';
+import { estDotationDObjet } from '../data/schemas/catalogue/objets';
+import { lotDeLObjet, patchDuTransfert } from './monde/carrier';
 import { tireLaCoque } from '../engine/shipCritical';
 import { cocherLaDotation } from '../engine/casesDeCarriere';
 import { payerLePrixDuJour } from './journeeEnSelle';
@@ -44,6 +46,8 @@ import { nomDe } from '../engine/nom';
 import { ouvrirLeLot, type ContextesDeLot, type EtatDeLEtal, type RenduDuLot, type TirerAuLot } from './etalLotFlow';
 import type { FragmentDeTables } from './tablesPosees';
 import type { CatalogueDeLaPartie, FabriqueDuNoyau } from './machinerieDuNoyau';
+import type { TexteLibre } from '../data/schemas/grammaire/ref';
+import type { GestesDe } from './classesDesActions';
 
 /** Sème les Possessions de dotation (`{id, type}` des dotations de Classe et de Carrière, ou de la fiche dont il est né) des héros `heros` : la recrue à son entrée (`recruterLeHeros`, MyEdO/game#6407), le
  *  groupe à la scène lancée (`entreeEnScene.lancerLaScene`) ; celui qui en a déjà une au registre n'en reçoit pas. #617, #618 */
@@ -61,15 +65,30 @@ function dotationsDeCarriere(hero: Combatant, cat: Catalogue): TrappingRef[] {
 /** Le GÉNÉRATEUR des Possessions de dotation : un dé par dotation dont la Carrière tire le nombre. #663 */
 function genererLesDotations(s: EtatDeLEtal, lot: ContextesDeLot['dotations'], tirer: TirerAuLot): RenduDuLot {
   const { possessions, gameTime, catalogue } = s;
-  const dotees = lot.heros.flatMap((id) => {
+  const dotes = lot.heros.flatMap((id) => {
     const hero = membreParId(s, id);
     if (!hero || possessions.some((p) => p.ownerId === hero.id)) return [];
     const refs = hero.porteurDeFiche ? profilDuPorteur(hero.porteurDeFiche, catalogue)?.trappings ?? [] : dotationsDeCarriere(hero, catalogue);
-    return possessionGrantsFromRefs(refs, hero.id, (spec, dotee) => tirer({
+    return [{ id, refs, possessions: possessionGrantsFromRefs(refs, hero.id, (spec, dotee) => tirer({
       id: `${hero.id}:${idDuCatalogue(dotee)}`, label: t('possession.deDeDotation', { dotation: possessionLabel(dotee, catalogue), name: nomDe(hero) }), spec,
-    }), gameTime, catalogue);
+    }), gameTime, catalogue) }];
   });
-  return { poser: (get, set) => { for (const p of dotees) ajouterLaPossession(get, set, p); } };
+  return { poser: (get, set) => {
+    for (const d of dotes) chargerSesBetes(get, set, d.id, d.refs, d.possessions.map((p) => ajouterLaPossession(get, set, p)));
+  } };
+}
+
+/** Passe du sac du héros `heroId` à la bête que nomme sa `place`, l'une des possessions neuves `uids`, chaque objet des dotations
+ *  `refs` rangé sur une bête : la première de ce nom sans objet de dotation. LDB 08 l.1099 */
+function chargerSesBetes(get: Get, set: Set, heroId: string, refs: readonly TrappingRef[], uids: readonly string[]): void {
+  for (const { id, spec, place } of refs.filter(estDotationDObjet)) {
+    if (!place || !('type' in place)) continue;
+    const { possessions, catalogue } = get();
+    const bete = possessions.find((p) => uids.includes(p.uid) && p.nature === 'bete' && idDuCatalogue(p) === place.id && !p.items.some((i) => i.trappingId === id));
+    const sac = membreParId(get(), heroId)?.items ?? [];
+    const objet = sac.find((i) => i.trappingId === id && i.spec === spec);
+    if (bete && objet) set(patchDuTransfert(get(), [{ de: heroId, vers: bete.uid, lot: lotDeLObjet(sac, objet.uid) }], catalogue, undefined).patch);
+  }
 }
 
 /** La possession `p` née sous `uid` : un engin y reçoit son exemplaire (`hydratePoste`). MyEdO/game#7464 */
@@ -481,6 +500,50 @@ export function desapprendreLeTrait(get: Get, set: Set, uid: string, traitId: st
 /** Possessions d'un propriétaire — inclut les détruites (l'appelant filtre s'il veut un journal). */
 export const ownedPossessions = (possessions: Possession[], ownerId: string): Possession[] =>
   possessions.filter((p) => p.ownerId === ownerId);
+
+/** Les actions que `creerActionsDesPossessions` joue. */
+export interface ActionsDesPossessions {
+  /** Renomme l'instance (`label`). */
+  renommerLaPossession: (possessionUid: IdDePossession, label: TexteLibre) => void;
+  /** Dépose la possession au lieu courant du groupe. */
+  remiserLaPossession: (possessionUid: IdDePossession) => void;
+  /** Reprend une possession déposée. */
+  recupererLaPossession: (possessionUid: IdDePossession) => void;
+  /** Embarque la possession sur un hôte (véhicule/navire). */
+  embarquer: (possessionUid: IdDePossession, hostUid: IdDePossession) => void;
+  /** Débarque une possession embarquée. */
+  debarquer: (possessionUid: IdDePossession) => void;
+  /** Monte la bête hors combat : elle devient la monture de son propriétaire (#4804). */
+  monterLaBete: (possessionUid: IdDePossession) => void;
+  /** Descend de la monture hors combat : elle reste sans cavalier (#4804). */
+  quitterLaSelle: (possessionUid: IdDePossession) => void;
+  /** Met la bête à l'attelage d'un véhicule possédé du groupe (#6875). */
+  attelerLaBete: (possessionUid: IdDePossession, vehiculeUid: IdDePossession) => void;
+  /** Retire la bête de l'attelage de son véhicule (#6875). */
+  detelerLaBete: (possessionUid: IdDePossession) => void;
+  /** Force la bête malgré ses séquelles : elle se monte, porte et suit l'allure du groupe, à leur prix. EDOC 043 l.24, l.32 */
+  forcerLaBete: (possessionUid: IdDePossession) => void;
+  /** Cesse de forcer la bête. EDOC 043 l.24, l.32 */
+  menagerLaBete: (possessionUid: IdDePossession) => void;
+  /** Abandon (§6, décision №4) — pose `destroyed`, confirmation côté appelant. */
+  cederLaPossession: (possessionUid: IdDePossession) => void;
+}
+
+/** La classe coop de chacun, le siège qui le joue et ce qu'il touche. */
+export const gestes = {
+  renommerLaPossession: { classe: 'invité', qui: 'arg0' },
+  remiserLaPossession: { classe: 'invité', qui: 'arg0' },
+  recupererLaPossession: { classe: 'invité', qui: 'arg0' },
+  embarquer: { classe: 'invité', qui: 'arg0', sujets: [0, 1] },
+  debarquer: { classe: 'invité', qui: 'arg0' },
+  monterLaBete: { classe: 'invité', qui: 'arg0' },
+  quitterLaSelle: { classe: 'invité', qui: 'arg0' },
+  attelerLaBete: { classe: 'invité', qui: 'arg0', sujets: [0, 1] },
+  detelerLaBete: { classe: 'invité', qui: 'arg0' },
+  forcerLaBete: { classe: 'invité', qui: 'arg0' },
+  menagerLaBete: { classe: 'invité', qui: 'arg0' },
+  cederLaPossession: { classe: 'invité', qui: 'arg0' },
+} as const satisfies GestesDe<ActionsDesPossessions>;
 
 export function creerActionsDesPossessions(get: Get, set: Set) {
   return {

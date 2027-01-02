@@ -1,6 +1,6 @@
 /**
  * LA JUSTICE ET SES GEÔLES (MyEdO/game#7420, plan `docs/plans/2026-12-22-guet-justice-prisons-contacts.md`) : les ops de la
- * justice (`OPS_DE_LA_JUSTICE`, `engine/famillesDOps.ts`) sur le casier (`engine/justice.ts`) et la détention
+ * justice (famille `justice`) sur le casier (`engine/justice.ts`) et la détention
  * (`EtatDeJeu.detenus`) des héros. La procédure (patrouille, arrestation, procès, peines) est écrite dans les tables que ces
  * ops enchaînent. DSLF 084 ; DSLF 085 ; DSLF 088 ; DSLF 090
  */
@@ -13,7 +13,7 @@ import type { ScheduledEffect } from './pendings/echeances';
 import type { IdDeCompagnie } from './designations';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import { rangeeDeLaSource, type Combatant } from '../engine/types';
-import type { OpDeLaJustice } from '../engine/famillesDOps';
+import type { OpDeFamille } from '../engine/famillesDOps';
 import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
 import type { Geole } from '../data/schemas/grammaire/justice';
 import type { ContexteDuMonde } from './opsDuMonde';
@@ -176,7 +176,7 @@ const aVie = (d: Detenu): boolean => d.terme === undefined && d.amende === undef
 
 /** Le héros de la place `place` gardé par l'op `o` (`detenir`) ; détenu dont la détention court encore, il purge cette peine
  *  à la suite, avant toute détention à vie ; captif de guerre livré, il commence sa première peine. Rien hors de la carte, ni pour le dernier héros vivant du groupe d'une partie sans tour de campagne. DSLF 085 l.11 ; DSLF 090 */
-function emprisonner(get: Get, set: SetFn, o: Extract<OpDeLaJustice, { op: 'emprisonner' }>, place: PlaceDuHeros): EntreeDuJournal[] {
+function emprisonner(get: Get, set: SetFn, o: Extract<OpDeFamille<'justice'>, { op: 'emprisonner' }>, place: PlaceDuHeros): EntreeDuJournal[] {
   const s = get();
   const { heros } = place;
   const ici = lieuDeLaPlace(s, place);
@@ -228,7 +228,7 @@ export function remettreALaCompagnie(get: Get, set: SetFn, id: string, compagnie
 /** L'op `mandat` `o` contre le héros de la place `place` : sous un `poseur`, ou pour le délit dont il répond, un mandat de
  *  plus à son casier (`avecLeMandat`), au tableau d'annonces le plus proche (`tableauLePlusProche`). DSLF 102 ;
  *  DSLF 104 l.67-90 ; MyEdO/game#7467 */
-function rechercher(get: Get, set: SetFn, o: Extract<OpDeLaJustice, { op: 'mandat' }>, place: PlaceDuHeros): EntreeDuJournal[] {
+function rechercher(get: Get, set: SetFn, o: Extract<OpDeFamille<'justice'>, { op: 'mandat' }>, place: PlaceDuHeros): EntreeDuJournal[] {
   const s = get();
   const { heros } = place;
   const ici = lieuDeLaPlace(s, place);
@@ -258,7 +258,7 @@ function acteDuDelit(s: Jeu & CatalogueDeLaPartie, { source, activite }: Context
 /** Le délit de l'op `o`, dont répond le héros de la place `place` ; sans gravité, celui qui le tient en geôle
  *  (`Detenu.gravite`), déjà commis. Au tour de campagne, un fait du tour, qui ne nomme sa
  *  compagnie que commis au grand jour ; aucun pour une compagnie cachée (`Compagnie.cachee`). DSLF 084 l.37-41 */
-function commettre(get: Get, set: SetFn, o: Extract<OpDeLaJustice, { op: 'delit' }>, place: PlaceDuHeros, ctx: ContexteDuMonde): EntreeDuJournal[] {
+function commettre(get: Get, set: SetFn, o: Extract<OpDeFamille<'justice'>, { op: 'delit' }>, place: PlaceDuHeros, ctx: ContexteDuMonde): EntreeDuJournal[] {
   const s = get();
   const gravite = o.gravite ?? detentionDe(s, place.heros.id)?.gravite;
   if (!gravite) return [];
@@ -276,7 +276,7 @@ function commettre(get: Get, set: SetFn, o: Extract<OpDeLaJustice, { op: 'delit'
 }
 
 /** Joue l'op de la justice `o` sur le héros placé `heroId`, et rend ses entrées du journal ; aucune pour un mort. */
-export function jouerLOpDeLaJustice(get: Get, set: SetFn, o: OpDeLaJustice, heroId: string, ctx: ContexteDuMonde): EntreeDuJournal[] {
+export function jouerLOpDeLaJustice(get: Get, set: SetFn, o: OpDeFamille<'justice'>, heroId: string, ctx: ContexteDuMonde): EntreeDuJournal[] {
   const s = get();
   const place = placeDuHeros(s, heroId);
   const detenu = detentionDe(s, heroId);

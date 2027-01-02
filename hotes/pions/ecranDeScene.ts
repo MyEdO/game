@@ -72,6 +72,8 @@ export function monterLEcranDeScene(racine: HTMLElement, dessins: DessinsDeLHote
     cacher: () => { racine.hidden = true; },
     /** Montre la cité vue du camp, sur le plan `plan`. MyEdO/game#7875 */
     montrerLaCite(plan: MondeAMontrer, vue: VueDeLaCite): void {
+      // La carte s'ouvre entière, la fiche de son lieu pliée à son pied (`gs-pli`, au téléphone).
+      if (!racine.matches('.en-cite')) racine.classList.add('fiche-pliee');
       poserDevant(s, monterLeGabarit('citeDeScene', vue, dessins), { moment: momentTenu(), au: 'cite' });
       s.fondDeLaCite.montrer(plan, { cite: vue.cite, chef: (vue.equipe.find((m) => m.rang === 'chef') ?? vue.equipe[0])?.id });
       s.fondDeLaCite.mesurer();
@@ -81,7 +83,7 @@ export function monterLEcranDeScene(racine: HTMLElement, dessins: DessinsDeLHote
     enFond(ecran: EnFond, arrivee: { decor: Decor; catalogue: Etat['catalogue'] } | null = null): void {
       if (arrivee) poserUnDecor(s, arrivee.decor, arrivee.catalogue);
       if (s.sol || ecran) poserDevant(s, pageEnFond(ecran, dessins), { moment: momentTenu(), au: 'fond' });
-      for (const tenu of racine.querySelectorAll('.gs-domaine [aria-pressed=true], .gs-semaine .gs-corps .gs-ligne.tenu')) amenerEnVue(tenu);
+      for (const tenu of racine.querySelectorAll('.gs-domaine [aria-pressed=true], .gs-semaine .gs-corps .gs-ligne.tenu, .gs-a-completer')) amenerEnVue(tenu);
       if (!arrivee) return;
       recadrer(s);
       void peindreLeSol(s, arrivee.decor.id);
@@ -99,6 +101,7 @@ export function monterLEcranDeScene(racine: HTMLElement, dessins: DessinsDeLHote
       poserUnDecor(s, garanti(etat.campaignDoc?.scenes.find((x) => x.id === scene), scene, 'scène d’une origine'), etat.catalogue);
       const [page, au] = 'niveau' in ecran ? [monterLeGabarit('niveauDeScene', ecran.niveau, dessins), 'fond'] as const : 'fondation' in ecran || 'creation' in ecran ? [pageDeFondation(ecran, dessins), 'fond'] as const : [pageDuDepart(ecran, dessins), 'depart'] as const;
       poserDevant(s, page, { moment: 'soir', au });
+      for (const manque of racine.querySelectorAll('.gs-a-completer')) amenerEnVue(manque);
       recadrer(s);
       void peindreLeSol(s, scene);
     },

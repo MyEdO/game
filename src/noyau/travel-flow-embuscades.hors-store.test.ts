@@ -153,6 +153,7 @@ describe('Rester aux aguets, de l’Étape au combat (#4154)', () => {
     draineEtJoueLeTest(poser(21), 92);
     get().fenetreFermer('recitDeVoyage');
     expect(get().battle).not.toBeNull();
+    expect(draineCascade(get, 40)).toContain('discretionDeLEmbuscade');
     expect(get().battle!.log.map((e) => e.entree)).toContainEqual(expect.objectContaining({
       sorte: 'opposition',
       attaquant: expect.objectContaining({ nom: 'Hilda', sujet: { libelle: 'Discrétion' } }),
@@ -455,8 +456,8 @@ describe('Rencontre « Monture en fuite » : chaque volontaire part chercher la 
   const QUESTION = 'Chercher la bête';
   const fuite: Consequence = { kind: 'sequence', etapes: [
     { kind: 'effet', effet: { type: 'ops', on: 'groupe', ops: [{ op: 'montureEnFuite' }] } },
-    { kind: 'effet', effet: { type: 'ops', on: { volontaires: QUESTION }, ops: [{ op: 'condition', id: { id: 'extenue' }, value: 1 }, { op: 'testDExposition' }, { op: 'montureRetrouvee' }] } },
-    { kind: 'effet', effet: { type: 'ops', on: 'groupe', ops: [{ op: 'monturePerdue' }] } },
+    { kind: 'effet', effet: { type: 'ops', on: { volontaires: QUESTION }, ops: [{ op: 'condition', id: { id: 'extenue' }, value: 1 }, { op: 'testDExposition' }, { op: 'finDeLaFuite', issue: 'retrouvee' }] } },
+    { kind: 'effet', effet: { type: 'ops', on: 'groupe', ops: [{ op: 'finDeLaFuite', issue: 'perdue' }] } },
   ] };
   /** Chaque saison tire la Météo `meteo` ; chaque table de Rencontre au d6 ne porte qu'une rangée, la fuite ; la bête de
    *  fixture est au bestiaire. */

@@ -68,16 +68,17 @@ const demandeeParSonSeulNom = (def: (typeof DEFS)[number], spec: string): boolea
 /** Toutes les refs `(defId, spec)` d'une porte joueur. La clé de def se lit d'ABORD sur les champs
  *  QUALIFIÉS (`skillId`/`talentId`/`skill`), PUIS sur l'`id` du nœud lui-même : depuis la référence
  *  emboîtée du lot 3b (L2 #1548), une réf de Compétence s'écrit `skill: { id, spec }` — la spéc est
- *  posée À CÔTÉ de l'id du nœud, donc ce repli est le chemin NORMAL de cette composition plate. */
-function refsDePorte(): { where: string; defId: string; spec: string }[] {
-  const out: { where: string; defId: string; spec: string }[] = [];
-  const walk = (node: unknown, where: string): void => {
-    if (Array.isArray(node)) { node.forEach((x) => walk(x, where)); return; }
+ *  posée À CÔTÉ de l'id du nœud, donc ce repli est le chemin NORMAL de cette composition plate.
+ *  `interdite` : lue sous `interdits` (`SpeciesDef`), qui ferme une spéc au lieu de l'offrir. MyEdO/game#8116 */
+function refsDePorte(): { where: string; defId: string; spec: string; interdite: boolean }[] {
+  const out: { where: string; defId: string; spec: string; interdite: boolean }[] = [];
+  const walk = (node: unknown, where: string, interdite = false): void => {
+    if (Array.isArray(node)) { node.forEach((x) => walk(x, where, interdite)); return; }
     if (!node || typeof node !== 'object') return;
     const n = node as Record<string, unknown>;
     const defId = (n.skillId ?? n.talentId ?? n.skill ?? n.id) as string | undefined;
-    if (typeof defId === 'string' && typeof n.spec === 'string') out.push({ where, defId, spec: n.spec });
-    for (const v of Object.values(n)) walk(v, where);
+    if (typeof defId === 'string' && typeof n.spec === 'string') out.push({ where, defId, spec: n.spec, interdite });
+    for (const [champ, v] of Object.entries(n)) walk(v, where, interdite || champ === 'interdits');
   };
   for (const [where, data] of PORTES_JOUEUR) walk(data, where);
   return out;
@@ -93,13 +94,13 @@ describe('#1342 L3 — contrat `pool` des spécialisations', () => {
 
   it('toute spec demandée par une PORTE JOUEUR résout et est DANS le pool', () => {
     const fautes: string[] = [];
-    for (const { where, defId, spec } of refsDePorte()) {
+    for (const { where, defId, spec, interdite } of refsDePorte()) {
       const def = DEF_BY_ID.get(defId);
       if (!def) continue; // le defId n'est pas une Compétence/Talent (son existence se juge au parse)
       const cle = `${where}|${defId}|${spec}`;
       if (!auCatalogue(def, spec)) {
         fautes.push(`${cle} : absente du catalogue`);
-      } else if (!specPoolOf(def).includes(spec) && !demandeeParSonSeulNom(def, spec)) {
+      } else if (!interdite && !specPoolOf(def).includes(spec) && !demandeeParSonSeulNom(def, spec)) {
         fautes.push(`${cle} : hors pool (l'écran ne peut pas l'offrir)`);
       }
     }

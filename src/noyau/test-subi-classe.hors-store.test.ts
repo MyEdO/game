@@ -29,7 +29,7 @@ import { pushCombatStep } from './effets/journal';
 import { runFlow } from './effets/effets';
 import { releveDeRound } from './triggeredEffects';
 import { faitsDuLieu } from './faitsDuLieu';
-import { draineCascade, poseLeMaximum, tomberLesDes } from './cascade.testkit';
+import { avanceEtapeCascade, draineCascade, poseLeMaximum, tomberLesDes } from './cascade.testkit';
 import { bakeConsumableFlow, dureeDeLUsage } from '../engine/consumables';
 import { runConsumable } from './consumableFlow';
 import { itemFromTrappingRef } from '../engine/items/gabarit';
@@ -45,7 +45,7 @@ import { resolveCritique } from '../engine/critical';
 import { valeurAuxDes } from '../engine/formule';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
-import { estOpDeLaBourseDuGroupe, estOpDePretDeTalent, estOpDIntermede } from '../engine/famillesDOps';
+import { estOpDeLaBourseDuGroupe, estOpDIntermede } from '../engine/famillesDOps';
 import { avecLaTestee } from '../engine/brancheDuTest';
 import type { GameOp } from '../data/schemas/grammaire/mecanique/typesDesOps';
 import type { OpsCtx } from '../engine/ops/contexte';
@@ -112,7 +112,7 @@ const slDe = (issue: boolean): number => (issue ? 2 : -14);
 const deDe = (issue: boolean): number => (issue ? 1 : 98);
 
 /** Un Talent se prête au nom de l'Activité qui porte le nœud (`preterUnTalent`). */
-const preteUnTalent = (n: Noeud): boolean => opsDesBranches(n.node).some(estOpDePretDeTalent);
+const preteUnTalent = (n: Noeud): boolean => opsDesBranches(n.node).some((o) => o.op === 'preterUnTalent');
 
 /** Le porteur d'un Flow de scène : le sujet, et l'Activité au nom de laquelle il prête un Talent. */
 const porteurDuNoeud = (n: Noeud): PorteurDuFlow => (preteUnTalent(n) ? { heroId: 'h3', activite: n.entryId as PorteurDuFlow['activite'] } : { heroId: 'h3' });
@@ -328,6 +328,9 @@ function preparerPorte(n: Noeud): { opsCtx: OpsCtx; poses: readonly string[] } {
 
 /** La porte REND son étape de cascade (`testDeclenche`) : résultat injecté, comme pour une bande, puis joué. */
 function imposerLIssue(issue: boolean): void {
+  // L'adversaire que son siège tient jette d'abord, à sa fenêtre.
+  const enTete = get().pendingCascade;
+  if (enTete?.participants[enTete.cursor]?.kind === 'adverseDuTestOppose') avanceEtapeCascade(get);
   const p = get().pendingCascade;
   const etape = p?.participants.find((s) => s.kind === 'testDeclenche' && s.actorId === 'h3' && !s.result);
   if (!p || !etape) throw new Error(`porte sans étape \`testDeclenche\` : l’issue n’a pas pu être imposée (Test de scène : ${testOuvert(get()) ? 'ouvert' : 'aucun'})`);

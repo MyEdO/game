@@ -66,7 +66,13 @@ import {
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import { metierDAcheteurSchema } from '../data/schemas/grammaire/offreDuMarchand';
-import { accorder, enTete, listeEt, nomEtNombre, t, type MsgKey } from '../i18n';
+import {
+  enTete,
+  listeEt,
+  nomEtNombre,
+  t,
+  type MsgKey,
+} from '../i18n';
 import { avecSigne } from '../lib/avecSigne';
 import { garanti } from '../lib/garanti';
 import { chargeDuMembre, type ChargeDuMembre } from './charge';
@@ -151,9 +157,7 @@ const zoneDe = ({ locs = [] }: Objet): (typeof ZONES)[number] => (locs.includes(
 const partiesDe = ({ locs = [] }: Objet): string => listeEt((['tete', 'corps', 'brasD', 'jambeD'] as const).filter((l) => locs.includes(l)).map((l) => t(`ecran.comptoir.partie.${l}`)));
 
 /** Les Dégâts de `it` ; aucun pour ce qui n'en fait pas. */
-const degatsDe = (it: Objet): string | null => (it.damage && !('aucun' in it.damage) ? damageString(it.damage).replace(/^\+(?=BF)/, '') : null);
-/** Les Dégâts de `it` dits en toutes lettres : ce que la Force y met, puis ce que l'arme ajoute. */
-const degatsEnMots = (it: Objet): string => (it.damage && 'plusBF' in it.damage && it.damage.plusBF ? t('ecran.comptoir.degatsDeForce', { plat: it.damage.flat ? ` ${avecSigne(it.damage.flat)}` : '' }) : degatsDe(it)!);
+const degatsDe = (it: Objet): string | null => (it.damage && !('aucun' in it.damage) ? damageString(it.damage) : null);
 const auLivre = (collection: 'qualities' | 'spells', id: string, nom: string, cat: Catalogue): { apercu: Apercu | undefined } => ({ apercu: apercuDuRenvoyable(renvoyable(collection, id, nom, cat), cat) });
 const qualitesDe = (it: Objet, cat: Catalogue): MesureDUneChose[] => qualitesSues(it).map((q) => {
   const nom = refLabelSousCatalogue('qualities', q, undefined, cat), mal = entreeDe('qualities', q.id, cat)?.polarite === 'defaut';
@@ -178,8 +182,8 @@ export function enDetail({ objet: it, sorte, groupe }: Pick<ObjetAuComptoir, 'ob
   return [
     ...passifsDeLaFiche(it).map((op) => ({ icone: 'interface/etoile', nom: enTete(humanizeOp(op, cat)), dit: t(isWearable(it, cat) ? 'ecran.comptoir.effetPorte' : 'ecran.comptoir.effetPossede') })),
     ...(sorte === 'armure' ? [{ icone: dessinDuFait('codex.fiche.pa'), nom: t('ecran.comptoir.protege', { ou: partiesDe(it) }), valeur: String(it.pa ?? 0), ...(groupe && { dit: groupe.nom }) }] : []),
-    ...(degatsDe(it) && sorte !== 'bouclier' ? [mesureDe('ecran.comptoir.nomDesDegats', degatsEnMots(it))] : []),
-    ...(typeof it.range === 'number' ? portee(rangeSpecLabel(it.range)!) : it.range ? portee(t('ecran.comptoir.porteeDuBras', { n: it.range.bf })) : it.reach ? [mesureDe('ecran.comptoir.allonge', enTete(it.reach))] : []),
+    ...(degatsDe(it) && sorte !== 'bouclier' ? [mesureDe('ecran.comptoir.nomDesDegats', degatsDe(it)!)] : []),
+    ...(it.range ? portee(rangeSpecLabel(it.range)!) : it.reach ? [mesureDe('ecran.comptoir.allonge', enTete(it.reach))] : []),
     ...(it.hands === 2 ? [{ icone: 'objet/main', nom: enTete(t('ecran.comptoir.deuxMains')) }] : []),
     ...(itemCapability(it, 'armureDeMonture') ? [{ icone: dessinDuFait('codex.fiche.pa'), nom: t('ecran.comptoir.protegeLaMonture'), valeur: String(it.pa ?? 0) }] : []),
     encombrementDe(it), ...qualitesDe(it, cat),
@@ -440,7 +444,7 @@ function vendre(s: Partie, m: Marchand, regard: RegardAuComptoir, cat: Catalogue
   const choisi = cotes.find((b) => b.p.uid === regard.choisi) ?? cotes.find((b) => b.deTrop) ?? cotes.find((b) => !b.p.refus) ?? cotes[0];
   const rayons = enRayons(cotes, ({ porteur }) => ({ cle: porteur.id, nom: nomDuMembre(s, porteur) }), ({ p, objet, deTrop }) => ({
       id: p.uid, ...(objet ? { icone: iconeDeLObjet(objet, cat) } : {}), nom: nomEtNombre({ nom: p.nom, nombre: p.uids.length }), prix: p.refus ? null : p.gain, tenue: p === choisi?.p, pale: !!p.refus,
-      precision: p.refus ? humanizeRefus(p.refus, cat) : objet?.identified === false ? t('ecran.comptoir.valeurInconnue') : deTrop ? t('ecran.comptoir.deTrop') : null,
+      precision: p.refus ? p.refus.motif === 'outOfTrade' ? t('ecran.comptoir.invendable') : humanizeRefus(p.refus, cat) : objet?.identified === false ? t('ecran.comptoir.valeurInconnue') : deTrop ? t('ecran.comptoir.deTrop') : null,
       mention: p.auLot ? t('ecran.comptoir.auLot') : objet?.identified === false ? t('ecran.comptoir.aEvaluer') : null,
   }));
   const lot = biens.filter((b) => b.p.auLot || m.sellCart?.some((c) => c.uid === b.p.uid));
@@ -491,7 +495,7 @@ function vendre(s: Partie, m: Marchand, regard: RegardAuComptoir, cat: Catalogue
       ...(plein ? [marchander(s, m, 'vente', [], null, cat)] : choisi ? [marchander(s, m, 'vente', [choix('ajouterALaVente', choisi.p.uid)], humanizeRefus(choisi.p.refus, cat), cat)] : []),
       { touche: 'T', nom: t('ecran.comptoir.troquer'), precision: t('ecran.comptoir.sansArgent'), regard: { mode: 'troquer', onglet: null, choisi: null }, refus: null },
       { touche: 'L', nom: t('ecran.comptoir.toutAuLot'), refus: libres.length ? null : t('ecran.comptoir.rienDeTrop'),
-        precision: accorder(t('ecran.comptoir.combienAuLot', { n: libres.reduce((n, b) => n + b.p.uids.length, 0), prix: argentEnMots(fromBrass(libres.reduce((n, b) => n + toBrass(b.p.gain) * b.p.uids.length, 0))) })),
+        precision: t('ecran.comptoir.combienAuLot', { n: libres.reduce((n, b) => n + b.p.uids.length, 0), prix: argentEnMots(fromBrass(libres.reduce((n, b) => n + toBrass(b.p.gain) * b.p.uids.length, 0))) }),
         jeu: { suite: libres.flatMap((b) => b.p.uids.map((uid) => choix('ajouterALaVente', uid))) } },
     ],
     annonce: apres && [prixConvenu(m, 'vente') ?? t('ecran.comptoir.partDuNeuf', { part: partDuNeuf }), apres].join(' '),

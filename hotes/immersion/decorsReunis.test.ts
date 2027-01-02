@@ -1,11 +1,12 @@
-import { BoxGeometry, BufferGeometry, type Camera, Group, Matrix4, type Mesh, MeshBasicMaterial, Vector3 } from 'three';
+import { BoxGeometry, BufferGeometry, type Camera, Group, Matrix4, type Mesh, MeshBasicMaterial, MeshStandardMaterial, ShaderLib, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { oeilAuDessusDe, renduDePapier } from './carte.testkit';
 import { tracerLesCellules } from './cellules';
 import { DECORS, type DessinDuDecor, reunirLesDecors } from './decorsReunis';
+import { reglerLaPartDuCiel } from './matieres';
 
 const poses = (...xs: number[]) => xs.flatMap((x) => new Matrix4().makeTranslation(x, 0, 0).toArray());
-const dessin = (deM = 0, aM = Infinity, matiere = new MeshBasicMaterial()): DessinDuDecor => ({ geometrie: new BoxGeometry(1, 1, 1), matiere, peint: true, ombre: true, deM, aM });
+const dessin = (deM = 0, aM = Infinity, matiere: DessinDuDecor['matiere'] = new MeshBasicMaterial()): DessinDuDecor => ({ geometrie: new BoxGeometry(1, 1, 1), matiere, peint: true, ombre: true, deM, aM });
 interface Multiple extends Mesh { _multiDrawCount: number; _multiDrawCounts: Int32Array; _matricesTexture: { image: { data: Float32Array } }; _indirectTexture: { image: { data: Uint32Array } } }
 function decors() {
   const groupe = new Group(), cellules = tracerLesCellules(), reunis = reunirLesDecors(renduDePapier().rendu, cellules, groupe), suivre = (x: number, dedansM?: number) => reunis.suivre(new Vector3(x, 0, 0), dedansM);
@@ -57,6 +58,26 @@ describe('reunirLesDecors', () => {
     for (const [i, couleur] of [0xff0000, 0xff0000, 0x00ff00].entries()) reunis.decor([dessin(0, Infinity, new MeshBasicMaterial({ color: couleur }))], false).placer(poses(i));
     suivre(0);
     expect([vus(), ombres()]).toEqual([[[0, 1], [2]], [[[0, 1, 2], []]]]);
+  });
+
+  it('partage le programme du ciel sans réunir la lumière de la rue et celle des intérieurs', () => {
+    const { reunis, suivre, vus, ombres } = decors(), auDedans = { value: 1 };
+    const programmes = [true, true, false].map((abrite, i) => {
+      const m = new MeshStandardMaterial();
+      reglerLaPartDuCiel(m, { auDedans }, abrite);
+      reunis.decor([dessin(0, Infinity, m)], false).placer(poses(i));
+      const s = { uniforms: {} as Record<string, { value: number }>, fragmentShader: ShaderLib.standard.fragmentShader };
+      m.onBeforeCompile(s as never, undefined as never);
+      return { cle: m.customProgramCacheKey(), code: s.fragmentShader, part: s.uniforms.auDedans };
+    });
+    suivre(0);
+    expect([vus(), ombres()]).toEqual([[[0, 1], [2]], [[[0, 1, 2], []]]]);
+    expect(new Set(programmes.map((p) => p.cle)).size).toBe(1);
+    expect(new Set(programmes.map((p) => p.code)).size).toBe(1);
+    expect(programmes[0].code).toContain('reflectedLight.indirectDiffuse*=auDedans');
+    expect(programmes[0].code).toContain('reflectedLight.indirectSpecular*=auDedans');
+    auDedans.value = 0.4;
+    expect(programmes.map((p) => p.part.value)).toEqual([0.4, 0.4, 1]);
   });
 
   it('laisse au reflet de l’eau ce que ses rides ne brouillent pas', () => {

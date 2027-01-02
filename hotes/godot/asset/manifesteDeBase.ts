@@ -1,5 +1,5 @@
 /**
- * LE MANIFESTE D'UNE BASE, c'est-à-dire d'un CORPS (#2972, #2991, #2992, schéma 6) : son squelette, ses bornes
+ * LE MANIFESTE D'UNE BASE, c'est-à-dire d'un CORPS (#2972, #2991, #2992, schéma 7) : son squelette, ses bornes
  * articulaires, ses chaînes d'appendice, ses zones, ses emplacements, ses prises s'il en a, ses shape keys, la table du gabarit du seul corps qui en porte (la base
  * humanoïde), son porteur de référence, sa table rôle → clip, ses appuis et ses os à position animée, et ses surfaces
  * (`surfaces.ts`), validés contre le GLB livré (`lireGlb`, `glb.ts`). Les rôles et les clips de la table se jugent dans le
@@ -25,6 +25,15 @@ import type { TableDeClips, TablesDeuxMains } from './clips.ts';
  *   `appuis.vitesseAuSol` est sa vitesse au sol, en m/s, mesurée sur le corps neutre ; au gabarit, la foulée des
  *   clips plantés suit `sl` seul (`poserLeGabarit`), et cette vitesse multipliée par `echelleDeVitesse` garde les
  *   pieds plantés.
+ * - Avec `appuis.chaineDeNage` (#2982), le rôle `marche` est le cycle de nage. La vitesse horizontale
+ *   provient de la translation de la racine. L’évaluateur mesure la course de la caudale et son bouclage.
+ *   La liste des pieds est alors vide.
+ * - Avec `appuis.chaineDeReptation` (#2979), la marche sans pieds porte sur la peau de l’Abdomen.
+ *   La chaîne axiale suit les vertèbres dans l’ordre de parenté. La racine avance à vitesse constante.
+ * - Avec `appuis.chaineDeSuspension`, le corps se déplace au-dessus du sol. L’extrémité de
+ *   la chaîne bouge par rapport à la racine, la vitesse suit le trajet horizontal de celle-ci.
+ * - Avec `appuis.chaineFixe`, la base sans pieds reste ancrée au sol. Le rôle `marche` anime
+ *   l’extrémité libre sans déplacer l’ancrage, à vitesse de translation nulle.
  * - `clipsDeuxMains` du manifeste de base (#3319), optionnel : par maniement (`MANIEMENTS`, `src/noyau/animation.ts`
  *   ; un autre donne `forme` en `clipsDeuxMains.<maniement>`), le clip de chaque rôle que la base joue en tenant des
  *   deux mains un objet de ce maniement, mêmes rôles et mêmes écarts que `clips` (`ou` en
@@ -92,6 +101,11 @@ export interface PorteurDeReference {
 /** Les os des pieds, et la vitesse au sol en m/s du clip du rôle `marche` à la taille de construction. */
 export interface Appuis {
   readonly pieds: readonly string[];
+  /** #2982. Pour une base sans pied, chaîne qui porte la propulsion de la nage. */
+  readonly chaineDeNage?: string;
+  readonly chaineDeSuspension?: string;
+  readonly chaineDeReptation?: string;
+  readonly chaineFixe?: string;
   readonly plusBas: readonly CandidatDAppui[];
   readonly vitesseAuSol: number;
 }
@@ -302,7 +316,7 @@ function reduire(brut: unknown): { manifeste?: ManifesteDeBase; ecarts: EcartDeB
     }));
   if (prisesOccupees && prisesBrutes === undefined) forme('prisesOccupees', 'une base sans prises n’en occupe aucune');
   const a = objet(brut.appuis, 'appuis');
-  for (const cle of Object.keys(a)) if (!['pieds', 'plusBas', 'vitesseAuSol'].includes(cle)) forme(`appuis.${cle}`, 'champ inconnu');
+  for (const cle of Object.keys(a)) if (!['pieds', 'plusBas', 'vitesseAuSol', 'chaineDeNage', 'chaineDeReptation', 'chaineFixe', 'chaineDeSuspension'].includes(cle)) forme(`appuis.${cle}`, 'champ inconnu');
   if (!Array.isArray(a.plusBas) || !a.plusBas.length) forme('appuis.plusBas', 'liste non vide de candidats attendue');
   const plusBas: CandidatDAppui[] = (Array.isArray(a.plusBas) ? a.plusBas : []).map((v: unknown, i: number) => {
     const ou = `appuis.plusBas.${i}`, c = objet(v, ou);
@@ -320,10 +334,33 @@ function reduire(brut: unknown): { manifeste?: ManifesteDeBase; ecarts: EcartDeB
   });
   const appuis: Appuis = {
     pieds: liste(a.pieds, 'appuis.pieds'),
+    ...(a.chaineDeSuspension === undefined ? {} : { chaineDeSuspension: id(a.chaineDeSuspension, 'appuis.chaineDeSuspension') }),
+    ...(a.chaineDeNage === undefined ? {} : { chaineDeNage: id(a.chaineDeNage, 'appuis.chaineDeNage') }),
+    ...(a.chaineDeReptation === undefined ? {} : { chaineDeReptation: id(a.chaineDeReptation, 'appuis.chaineDeReptation') }),
+    ...(a.chaineFixe === undefined ? {} : { chaineFixe: id(a.chaineFixe, 'appuis.chaineFixe') }),
     plusBas,
-    vitesseAuSol: positif(a.vitesseAuSol, 'appuis.vitesseAuSol'),
+    vitesseAuSol: a.chaineFixe !== undefined ? nombre(a.vitesseAuSol, 'appuis.vitesseAuSol') : positif(a.vitesseAuSol, 'appuis.vitesseAuSol'),
   };
-  if (estObjet(brut.appuis) && estListeDeChaines(a.pieds) && !appuis.pieds.length) forme('appuis.pieds', 'au moins un pied attendu');
+  const propulsions = [appuis.chaineFixe, appuis.chaineDeReptation, appuis.chaineDeNage, appuis.chaineDeSuspension]
+    .filter(n => n !== undefined);
+  const propulsion = propulsions[0];
+  if (propulsion !== undefined) {
+    const chaine = Object.prototype.hasOwnProperty.call(chaines, propulsion) ? chaines[propulsion] : [];
+    const invalide = propulsions.length > 1 || gabarit || appuis.pieds.length || zones.includes('Pieds') || new Set(chaine).size !== chaine.length;
+    if (appuis.chaineDeSuspension !== undefined) {
+      if (invalide || chaine.length < 2) forme('appuis.chaineDeSuspension', 'chaîne articulée sans autre locomotion, pieds ni gabarit');
+    } else if (appuis.chaineFixe !== undefined) {
+      if (invalide || chaine.length < 2 || appuis.vitesseAuSol !== 0 || !(zones.includes('Abdomen') || zones.includes('Ancrage'))) {
+        forme('appuis.chaineFixe', 'souche ancrée et extrémité libre, vitesse nulle, sans autre locomotion');
+      }
+    } else if (appuis.chaineDeReptation !== undefined) {
+      if (invalide || !zones.includes('Abdomen') || chaine.length < 5) {
+        forme('appuis.chaineDeReptation', 'chaîne axiale avec trois vertèbres intérieures et abdomen, sans nage, pieds ni gabarit');
+      }
+    } else if (invalide || !(zones.includes('Nageoires') || zones.includes('Flancs')) || chaine.length < 2) {
+      forme('appuis.chaineDeNage', 'chaîne de nage articulée attendue sur un corps à nageoires ou flancs propulseurs sans pieds ni gabarit');
+    }
+  } else if (estObjet(brut.appuis) && estListeDeChaines(a.pieds) && !appuis.pieds.length) forme('appuis.pieds', 'au moins un pied attendu');
   const osAPositionAnimee = liste(brut.osAPositionAnimee, 'osAPositionAnimee');
   const lues = brut.surfaces === undefined ? undefined : lireSurfaces(brut.surfaces, 'base');
   ecarts.push(...(lues?.ecarts ?? []));

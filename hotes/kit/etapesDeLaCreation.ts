@@ -20,6 +20,8 @@ export interface EtapeDeLaCreation {
   dEmblee?: string;
   /** Les choix qui ont leur page à eux, sans qu'aucune de leurs valeurs ait son écran, chacun son dessin. */
   aPart?: Readonly<Record<string, string>>;
+  /** Ses choix se complètent l'un après l'autre : le premier qui manque s'amène en vue. */
+  aCompleter?: true;
   /** Son icône parmi les étapes. */
   icone: string;
 }
@@ -60,16 +62,16 @@ export const ETAPES_DE_LA_CREATION: Readonly<Record<NonNullable<CreationOuverte[
       { ids: ['carriereVecue/'], rubrique: 'Carrières vécues' },
       { ids: ['vecue/', 'specialiteVecue/'], rubrique: 'Augmentations vécues' },
     ],
-    regarde: ['optionEnVue/'],
+    regarde: ['optionEnVue/'], aCompleter: true,
   },
   chars: {
     icone: 'objet/marteau',
     places: [
-      { ids: ['methode'], rubrique: 'Méthode' },
-      { ids: ['tirage', 'carac/'], rubrique: 'Les dix 2d10' },
       { ids: ['augmentation/'], rubrique: 'Augmentations de carrière', apresLeDe: true },
-      { ids: ['important'] },
       { ids: ['destin', 'resilience'], rubrique: 'Destin et Résilience', apresLeDe: true },
+      { ids: ['tirage', 'carac/'], rubrique: 'Les dix 2d10' },
+      { ids: ['methode'], rubrique: 'Méthode' },
+      { ids: ['important'] },
     ],
     regarde: ['carac/capacite-de-combat'],
   },
@@ -93,10 +95,10 @@ export const ETAPES_DE_LA_CREATION: Readonly<Record<NonNullable<CreationOuverte[
     places: [
       { ids: ['acquis/'], rubrique: 'Talents de race' },
       { ids: ['option/'], rubrique: 'Au choix' },
-      { ids: ['tirage', 'tire/', 'relance/', 'utilisation/'], rubrique: 'Tirés au dé' },
+      { ids: ['tirage', 'tire/', 'echange/', 'relance/', 'utilisation/'], rubrique: 'Tirés au dé' },
       { ids: ['talentDeCarriere'], rubrique: 'Talent de carrière' },
     ],
-    regarde: ['talentDeCarriere', 'tire/', 'echange/'], avec: { talentDeCarriere: ['sorts'], 'tire/': ['utilisation/', 'echange/'] },
+    regarde: ['talentDeCarriere', 'tire/', 'echange/'], avec: { talentDeCarriere: ['sorts'], 'tire/': ['utilisation/', 'echange/'], 'echange/': ['utilisation/'] }, aCompleter: true,
   },
   trappings: {
     icone: 'objet/sac',

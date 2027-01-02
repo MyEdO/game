@@ -19,7 +19,7 @@ import { refuserGeste } from './refusVisible';
 import { cargoTotalEnc, removeCargo } from '../engine/cargo';
 import { blessuresPayeesParLesPieces, piecesDeLaReparation } from '../engine/shipBuild';
 import { reparationMaritime } from '../engine/seaNavigation';
-import { ligneDeRegle } from '../engine/reglesChiffrees';
+import { ligneDeRegle, testDeRegle } from '../engine/reglesChiffrees';
 import { shipHasNavalTrait, vesselNavalTraits } from '../engine/navalTraits';
 import { bourseOf } from '../engine/bourse';
 import { commerceDOpportunite, opportunityTradePct } from '../engine/seaVoyage';
@@ -62,6 +62,7 @@ import { type RaisonDuRefus } from '../engine/raisonsDuRefus';
 import { recapDe } from './recapLine';
 import { encLibreNominale, type CarrierStateSlice } from './carriers';
 import { entrepris } from './gardesDuTest';
+import type { GestesDe } from './classesDesActions';
 
 /** Choix d'un héros pour la semaine : une Activité du catalogue 'mer' (+ mise du Commerce d'opportunité). */
 export interface SeaActivityPick {
@@ -266,6 +267,17 @@ export function seaActivitiesCatalog(escale: string | undefined, cat: Catalogue)
   const catalogue = activitiesFor('mer', cat);
   return escale === undefined ? catalogue : catalogue.filter((def) => travailDeMer(def)?.type === 'entretenirLeNavire');
 }
+
+/** Les actions que `creerActionsDesActivitesEnMer` joue. */
+export interface ActionsDesActivitesEnMer {
+  /** MDG 80 l.39-43 */
+  ouvrirEntretienDuNavire: () => void;
+}
+
+/** La classe coop de chacun, le siège qui le joue et ce qu'il touche. */
+export const gestes = {
+  ouvrirEntretienDuNavire: { classe: 'monde', sujets: [] },
+} as const satisfies GestesDe<ActionsDesActivitesEnMer>;
 
 export function creerActionsDesActivitesEnMer(get: Get, set: Set) {
   return {
@@ -475,7 +487,7 @@ function testDEntretien(
     ? t('sact.entretienUsure') : t('sact.entretienCritique', { critique: nomDuCritique(get, garanti(meta?.cibleCritique, hero.id, 'Critique visé')) });
   return monoStep({
     id: idDansLaSequence(get, kind, 'seaActivities'), kind, icon: ICONE_ENTRETIEN, contexte: 'reparation', label: composeRollLabel(hero, label, {}, get().catalogue),
-    groupe: groupeDUnSeul(hero), test: voiesDeLActivite(specs, kind === 'merEntretienCritique' ? 'difficile' : undefined), difficulty: DIFFICULTE_PAR_DEFAUT,
+    groupe: groupeDUnSeul(hero), test: voiesDeLActivite(specs, kind === 'merEntretienCritique' ? testDeRegle('lieu-de-l-entretien-du-navire', 'reparer-un-critique', get().catalogue).difficulty : undefined), difficulty: DIFFICULTE_PAR_DEFAUT,
     stake: stakeRef('activite', def.id, undefined, get().catalogue),
     meta: { ...meta, ...(modificateurDR ? { modificateurDR } : {}) },
   }, get().catalogue);

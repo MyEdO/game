@@ -121,20 +121,20 @@ export interface SceneEntity {
   veilleLesMalades?: true;
   /** PERSONNAGE : la faction dont il est membre (`factions.json`), recopiée sur son combattant (`Combatant.faction`). */
   faction?: { id: Id<'faction'> };
-  /** PERSONNAGE : la station qu'il tient à bord du véhicule qui l'a dans son `equipage`, posée sur son combattant
-   *  (`Combatant.station`). #7491 */
+  /** PERSONNAGE : la station qu'il tient à bord du véhicule qui l'a dans son `equipage`, posée sur son combattant (`Combatant.station`). #7491 */
   station?: { id: Id<'station'> };
   /** PERSONNAGE : la hauteur de vol de son véhicule, en pieds, recopiée sur son combattant (`Combatant.altitude`) et portée à
    *  son équipage (`poserLAltitude`) ; absente ou 0 = au sol. #7421 */
   altitude?: number;
   /** PERSONNAGE : PNJ important, recopié sur son combattant (`Combatant.important`). LDB 18 l.46 */
   important?: true;
+  /** PERSONNAGE : la Mort subite le tue, recopié sur son combattant (`Combatant.meurtSubitement`). LDB 18 l.46 */
+  meurtSubitement?: true;
   /** PERSONNAGE : némésis du groupe, donc PNJ important, recopiée sur son combattant (`Combatant.nemesis`). LDB 14 l.205 */
   nemesis?: true;
   /** Profil personnalisé (sinon on utilise le corps). */
   statblock?: CustomStatblock;
-  /** PERSONNAGE créé façon PJ : sa fiche de héros (`ficheDeHerosSchema`), exclusive du corps, du statbloc et du preset ;
-   *  son parcours de carrière y vit (`heros.carrieres`). #5704 */
+  /** PERSONNAGE créé façon PJ : sa fiche de héros (`ficheDeHerosSchema`), exclusive du corps, du statbloc et du preset ; son parcours de carrière y vit (`heros.carrieres`). #5704 */
   heros?: FicheDeHerosEcrite;
   /** PERSONNAGE : les mutations que l'auteur lui choisit (`mutations.json`), posées au spawn après celles de son
    *  statbloc (`spawnEnemy`). #5704 */
@@ -338,6 +338,8 @@ export interface SceneEffectZone {
   etat?: z.output<typeof sceneEffectZoneSchema.shape.etat>;
   /** Les seuls que la zone concerne (cf. `BattleZone.qui`). */
   who?: z.output<typeof sceneEffectZoneSchema.shape.who>;
+  /** Elle n'existe que le temps d'un combat (`zonesEnJeu`). */
+  auCombat?: true;
   /** Étage de la zone — défaut 0 (plan de combat). Les zones DESCRIPTIVES de pièce portent le z de leur
    *  étage pour l'affichage/atteignabilité par niveau ; le combat (2D) l'ignore. */
   z?: number;

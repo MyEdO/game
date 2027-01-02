@@ -35,6 +35,7 @@ import type {
   IdDeSort,
   IdDeSortAApprendre,
   IdDeTireurRapide,
+  IdDuPredecesseur,
   IdDeTraitPsyPorte,
   IdDeTravail,
   IdDObjet,
@@ -77,7 +78,7 @@ import type { RefusDeLaDette } from '../engine/dettes';
 import type { FlowKey } from './flowVerbs';
 import type { CleDeRegistre } from './modalArbiter';
 import type { EffetDuChoix, PorteeDuReglage } from './reglagesDuJet';
-import type { Reglage } from './reglages';
+import type { ReglageAJuger } from './reglages';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Jeu } from './etat';
 import type { TexteLibre } from '../data/schemas/grammaire/ref';
@@ -193,6 +194,8 @@ export interface ChoixDesFenetres {
   debutDuRound: {
     /** LDB 17 l.25, LDB 62 l.296-298 : le combattant qui agit en premier ce Round. */
     promouvoir: IdDeCombattantPromouvable;
+    /** LDB 17 l.25, LDB 62 l.298 : le combattant après qui joue le dernier héros placé. */
+    agirApres: IdDuPredecesseur;
     /** LDB 11 l.97-103 : le tireur dont le Tir rapide est armé ; `null` : aucun. */
     viser: IdDeTireurRapide | null;
   };
@@ -370,7 +373,7 @@ export interface DeclarationDuChoix {
   effet: EffetDuChoix;
   portee: PorteeDuReglage;
   qui: 'monde' | 'proprietaire';
-  porteurDeLaValeur?: (s: Pick<Jeu, 'preemptAiming'>, valeur: unknown) => string | undefined;
+  porteurDeLaValeur?: (s: Pick<Jeu, 'preemptAiming' | 'pendingRoundStart'>, valeur: unknown) => string | undefined;
 }
 
 const clot = { effet: 'clot', portee: 'fenetre', qui: 'proprietaire' } as const;
@@ -410,6 +413,7 @@ export const CHOIX_DES_FENETRES = {
   // La Chance dépensée et la déclaration sont celles du combattant que la valeur nomme ; renoncer, celle du tireur armé.
   debutDuRound: {
     promouvoir: { ...fige, porteurDeLaValeur: (_s, valeur) => (typeof valeur === 'string' ? valeur : undefined) },
+    agirApres: { ...reprenable, porteurDeLaValeur: (s) => s.pendingRoundStart?.places?.slice(-1)[0] },
     viser: { ...reprenable, porteurDeLaValeur: (s, valeur) => (typeof valeur === 'string' ? valeur : s.preemptAiming ?? undefined) },
   },
   // Chaque héros compose son Activité et la pratique, à son siège.
@@ -470,4 +474,4 @@ export type CorpsDesChoix = { readonly [F in FenetreAChoix]: { readonly [A in Ax
  *  `valeur` (son libellé, sa valeur courante, chaque valeur avec la raison qui la ferme, ou ses bornes), sur le héros
  *  `pid` d'un choix de rangée, que lisent le refus du verbe et les hôtes du noyau. Aucune valeur hors de ce réglage ne se
  *  joue. */
-export type OuvertsDuChoix = { readonly [F in FenetreAChoix]: { readonly [A in AxeDe<F>]: (s: Jeu, pid: IdDeRangee | undefined, cat: Catalogue) => Reglage } };
+export type OuvertsDuChoix = { readonly [F in FenetreAChoix]: { readonly [A in AxeDe<F>]: (s: Jeu, pid: IdDeRangee | undefined, cat: Catalogue) => ReglageAJuger } };

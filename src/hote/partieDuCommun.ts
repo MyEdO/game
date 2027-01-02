@@ -3,11 +3,17 @@
  * déclarer de jeu, sur le document qu'elle a lu. Module à part de `partieDeTest.ts` : seul celui qui l'importe porte le
  * paquet de test.
  */
+import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { basculerLaPorteBatie, gesteDeLaPorte, humanizeRefus, type PorteDuBati, type Pt, type Scene } from '../noyau/index';
+import { bibliothequeAuSeed } from '../data/versionDataset';
+import {
+  basculerLaPorteBatie, gesteDeLaPorte, humanizeRefus, registerScene, sceneAuteurDuRegistre, snapshotSave,
+  type PorteDuBati, type Pt, type Scene,
+} from '../noyau/index';
 import { contenu } from '../scenes/fixtures/contenuDuCommun';
 import { lireVille, scenarioDeVille } from '../scenes/villes/ville';
-import type { PartieOuverte } from './partie';
+import { bibliothequeDeLHote } from './catalogue';
+import { nouvellesEntrees, ouvrirAuGroupe, type PartieOuverte } from './partie';
 import { nouvelEntete, ouvrirLaPartie } from './partieDeTest';
 
 export function preparerVilleDuCommun(brut: unknown) {
@@ -26,6 +32,37 @@ export function preparerVilleDuCommun(brut: unknown) {
       return ouvrirLaPartie(catalogue, contenu, entete, () => {}).partie;
     },
   };
+}
+
+/** Le fil de travail lit la bibliothèque livrée, sans partie branchée ni surcharge locale. */
+export function visiteTransportable(): boolean {
+  const catalogue = catalogueDuProcessus();
+  return bibliothequeDeLHote() === BIBLIOTHEQUE && bibliothequeAuSeed()
+    && catalogue === catalogueDuProcessus('bibliotheque') && Object.keys(catalogue.composition.regles).length === 0;
+}
+
+export function transporterLaVisite(brut: unknown, portes?: Scene['flags']) {
+  const { ville, depart, ouvrir } = preparerVilleDuCommun(brut);
+  const partie = ouvrir(portes);
+  try {
+    const auteur = sceneAuteurDuRegistre(ville.scene.id)!;
+    return { label: ville.label, depart, auteur, save: snapshotSave(partie.etat(), '') };
+  } finally {
+    partie.fermer();
+  }
+}
+
+/** Rebranche la copie structurée d'une visite neuve et sa scène auteur sous le catalogue local. */
+export function reprendreLaVisite({ auteur, save }: Pick<ReturnType<typeof transporterLaVisite>, 'auteur' | 'save'>) {
+  const entrees = nouvellesEntrees({ graine: save.tirage, regles: save.rules, coeur: save.coeur, livresEcartes: save.livresEcartes });
+  const { partie } = ouvrirAuGroupe(entrees, contenu, () => {}, 0, save.data);
+  try {
+    registerScene(auteur, partie.etat().catalogue);
+    return partie;
+  } catch (erreur) {
+    partie.fermer();
+    throw erreur;
+  }
 }
 
 /** Ce que joue sur une porte le visiteur debout en `pied` : le geste du groupe dans sa `partie`, ou la seule porte du tracé

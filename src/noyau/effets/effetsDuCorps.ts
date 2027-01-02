@@ -7,7 +7,6 @@ import type { Jeu } from '../etat';
 import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
 import { emporterHorsDuBord } from '../stationABord';
 import { applyOps } from '../../engine/ops';
-import { estOpDAttaquesSubies } from '../../engine/famillesDOps';
 import { entreeDeFait } from '../../engine/faits';
 import { catalogueDu } from '../../engine/catalogueDu';
 import { corruptionTarget } from '../corruptionFlow';
@@ -73,7 +72,7 @@ export const EFFETS_DU_CORPS: Pick<EffectHandlerMap, 'ops' | 'zoneBlast' | 'fall
       if (horsCible) throw new Error(horsCible);
       cibleJouable(feuilleAuthoree);
       // Refusée AVANT tout `set` (aucune op de la feuille, aucun dé posé) : la série s'ouvre hors bataille, une à la fois.
-      if (feuilleAuthoree.ops.some(estOpDAttaquesSubies) && rencontreEngagee(env.get())) throw new Error(t('eff.attaquesSubiesSerieEngagee'));
+      if (feuilleAuthoree.ops.some((o) => o.op === 'attaquesSubies') && rencontreEngagee(env.get())) throw new Error(t('eff.attaquesSubiesSerieEngagee'));
       const e = resoudreLesOpsDuMonde(env, feuilleAuthoree);
       if (!e) return;
       jouerLaFeuille(env, e);

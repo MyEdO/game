@@ -12,6 +12,7 @@ import type { Dir8 } from '../geometry/dir8';
 import { PASSE } from './laissezPasser.testkit';
 import { jeterLeD100 } from './battleRng.testkit';
 import { emptyScene } from './monde/sceneNeuve';
+import { poserLEtat } from '../engine/poseDesEtats';
 
 const EPEE = { label: 'Épée', type: 'melee', subType: 'base', qualities: [], damage: { flat: 4 } } as unknown as Weapon;
 
@@ -47,5 +48,16 @@ describe('une créature de deux cases de côté', () => {
     const { res, weapon } = resolveAttack(banc.getState, homme, ogre, EPEE, jeterLeD100)!;
     applyAttackResult(banc.getState, banc.setState, homme, ogre, weapon, res, { suite: { passe: PASSE } });
     expect(banc.getState().facing).toMatchObject({ homme: 'S', ogre: 'N' });
+  });
+
+  /* LDB 14 l.62 ; LDB 16 l.29 ; MyEdO/game#1001 */
+  it.each([['N', ['Assourdi', 'Flanc/dos']], ['S', []]] as const)('Assourdie, tournée vers %s : le jet porte chaque ligne qu’il applique, et rien d’autre', (cap, lignes) => {
+    const { banc, ogre, homme } = contact(cap, { x: 5, y: 7 });
+    poserLEtat(ogre, 'assourdi', 1, banc.getState().catalogue);
+    const { res } = resolveAttack(banc.getState, homme, ogre, EPEE, jeterLeD100)!;
+    const { base, target, mods = [], difficultyParts = [] } = res.attackerDetail!;
+    const portees = [...mods, ...difficultyParts];
+    expect(portees.map((l) => l.label)).toEqual([...lignes.slice(0, 1), 'Taille (plus petit)', ...lignes.slice(1)]);
+    expect(portees.reduce((n, l) => n + l.value, base)).toBe(target);
   });
 });

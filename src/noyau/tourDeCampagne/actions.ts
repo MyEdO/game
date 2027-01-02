@@ -75,6 +75,9 @@ import { OCCUPER_LE_TOUR } from './reglage';
 import { suivreLaPiste, finirLeTrajet } from './pistes';
 import { forcesHostiles } from './forces';
 import { entrepris } from '../gardesDuTest';
+import type { OrdreDeCampagne } from './etat';
+import type { GesteEnversUneFranche } from '../compagniesFranches';
+import type { GestesDe } from '../classesDesActions';
 
 /** Le tour part : les candidats renvoyés, les bandes de l'IA rangées (`rangerLesBandes`), le camp de chacune établi où elle se tient si elle n'en a pas (`Compagnie.camp`), celles qui sont passées chez elles rentrées à lui, les ordres de l'IA donnés, chacun en route, jusqu'à sa première attente. */
 function lancerLeTour(get: Get, set: Set): void {
@@ -85,6 +88,34 @@ function lancerLeTour(get: Get, set: Set): void {
   for (const c of get().compagnies) if (c.position && campDe(get(), c) !== undefined && campDe(get(), c) !== c.position.lieu) gagner(get, set, c.id, campDe(get(), c)!);
   parReprise(get, donnerLesOrdresDeLIA(get, set), () => parReprise(get, revelerEtPartir(get, set), () => reprendreLeTour(get, set)));
 }
+
+/** Les actions que `creerActionsDuTourDeCampagne` joue. */
+export interface ActionsDuTourDeCampagne {
+  /** Donne à la compagnie `compagnie` son ordre du tour de campagne (noyau/tourDeCampagne) ; il se change jusqu'à la
+   *  révélation. Une marche dans sa ville se fait sur-le-champ, sans prendre le tour (MyEdO/game#7024). Le siège qui la tient le donne (`siegeDeLaCompagnie`). Refus DIT (`refusDOrdonner`). MyEdO/game#5753 ;
+   *  MyEdO/game#5221 */
+  ordonner: (compagnie: IdDeCompagnie, ordre: OrdreDeCampagne) => void;
+  /** Passe sans prendre le tour la compagnie `compagnie` à son camp ou à un lieu qu'elle tient (`lieuxChezSoi`, `noyau/camps.ts`), refusé
+   *  par `refusDePasserChezSoi`. MyEdO/game#7875 */
+  passerChezSoi: (compagnie: IdDeCompagnie, lieu: IdDeLieu) => void;
+  /** Le meilleur éclaireur de la compagnie `compagnie` part au lieu `lieu`, qu'elle ne voit pas, jusqu'à la fin du tour (`noyau/eclaireurs.ts`), refusé
+   *  par `refusDEnvoyerUnEclaireur`. MyEdO/game#7875 */
+  envoyerUnEclaireur: (compagnie: IdDeCompagnie, lieu: IdDeLieu) => void;
+  /** La compagnie `compagnie` engage la compagnie franche `franche`, ou, le groupe à son service, en prend la tête (noyau/compagniesFranches). Refus DIT (`refusEnversUneFranche`). AA 21 l.5 ; MyEdO/game#7860 */
+  traiterAvecUneFranche: (compagnie: IdDeCompagnie, franche: IdDeCompagnie, geste: GesteEnversUneFranche) => void;
+  /** Révèle et résout le tour de campagne (noyau/tourDeCampagne) : ordres de l'IA, départs, temps du tour, arrivées,
+   *  rencontres, clôture. Refus DIT (`refusDeResoudreLeTour`) ; l'offre : `gesteDeResoudreLeTour`. MyEdO/game#5753 */
+  resoudreLeTour: () => void;
+}
+
+/** La classe coop de chacun, le siège qui le joue et ce qu'il touche. */
+export const gestes = {
+  ordonner: { classe: 'invité', qui: 'compagnieArg0' },
+  passerChezSoi: { classe: 'invité', qui: 'compagnieArg0' },
+  envoyerUnEclaireur: { classe: 'invité', qui: 'compagnieArg0' },
+  traiterAvecUneFranche: { classe: 'invité', qui: 'compagnieArg0' },
+  resoudreLeTour: { classe: 'monde', sujets: [] },
+} as const satisfies GestesDe<ActionsDuTourDeCampagne>;
 
 export function creerActionsDuTourDeCampagne(get: Get, set: Set) {
   return {

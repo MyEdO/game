@@ -17,7 +17,7 @@ import {
   type CalqueDEffets,
 } from '../kit/effets';
 import { CORPS, type Dessin, type Point, passageDuCri } from '../kit/encre';
-import { placeDuPion, type SolDuCombat, JAUGE_AU_DESSUS, cleDuPlateau } from './plateau';
+import { placeDuPion, placesDesPions, type SolDuCombat, JAUGE_AU_DESSUS, cleDuPlateau } from './plateau';
 import { ECHELLE_DES_FIGURINES } from './piecesDuPlateau';
 import {
   type Effet,
@@ -209,7 +209,7 @@ export function poserLePas(conteneur: HTMLElement, pas: PlateauDuPas, { dessine 
   const calque = conteneur.querySelector<HTMLElement>(':scope > .pions')!;
   const pions = pionsDu(pas);
   plateau.suivre?.(pions.map((c) => c.pos!), pions.find((c) => c.id === pas.actif)?.pos ?? null);
-  const figures = figuresDuCalque(calque);
+  const figures = figuresDuCalque(calque), places = placesDesPions(plateau, pions);
   for (const [id, el] of figures) if (!pions.some((c) => c.id === id)) {
     retirerCeQuiCache(el);
     el.remove();
@@ -224,16 +224,14 @@ export function poserLePas(conteneur: HTMLElement, pas: PlateauDuPas, { dessine 
     }
     poserLeCamp(el, c);
     if (!retenus.has(c.id) || !el.firstChild) poserLaFigurine(el, c, pas.terrain.parLeMonde.includes(c.id), enJeu);
-    const [x, y, z] = c.pos!;
-    const place = placeDuPion(plateau, x, y, c.empreinte, z, c.rayonM, c.avance);
+    const z = c.pos![2], place = places.get(c.id)!;
     el.style.transition = '';
     poserALaPlace(el, place, z);
     poserAuPlan(plateau, el);
     const echelle = c.vue ? ECHELLE_DES_FIGURINES : place.echelle;
     el.style.setProperty('--s', String(echelle));
     if (dessine && !pas.terrain.parLeMonde.includes(c.id)) poserCeQuiCache(calque, plateau, el, c, echelle, cleDuPlateau(conteneur), c.id === pas.actif);
-    const tenue = pions.find((l) => l.id === c.lanceur);
-    const mains = tenue && placeDuPion(plateau, tenue.pos![0], tenue.pos![1], tenue.empreinte, tenue.pos![2], tenue.rayonM, tenue.avance);
+    const mains = c.lanceur && places.get(c.lanceur);
     el.querySelector(':scope > svg.corde')?.remove();
     if (mains) el.insertAdjacentHTML('afterbegin', dessinDeLaCorde(c, [(mains.px - place.px) / place.echelle, (mains.py - place.py) / place.echelle]));
     el.classList.toggle('inapercu', c.inapercu !== null);

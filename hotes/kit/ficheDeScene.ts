@@ -52,7 +52,7 @@ export interface VueDeLaFiche {
 const MOTS = {
   px: 'PX', qualites: 'Talents et traits', moment: 'En ce moment', rapides: 'Sous la main en bataille',
   libre: 'Libre', armure: 'Armure portée', biens: 'Ses biens', vide: 'Rien', sorts: 'Sorts', caracs: 'Caractéristiques', competences: 'Compétences', talents: 'Talents', traits: 'Traits',
-  notes: 'Notes', manque: (px: number) => `Il manque ${px} PX`, test: 'Au Test', garder: 'Garder', ferme: 'Impossible pour le moment', fermer: 'Fermer',
+  notes: 'Notes', manque: (px: number) => `Il manque ${px} PX`, reste: (px: number) => `Il vous restera ${px} PX`, garder: 'Garder', ferme: 'Impossible pour le moment', fermer: 'Fermer',
 };
 /** Le score à partir duquel une Compétence se lit en vert. */
 const BON_SCORE = 70;
@@ -246,9 +246,9 @@ function chargeDuReceveur({ jeu }: Bouton, bande: FicheEnScene['bande']): string
   return membre ? `<em${membre.charge.porte > membre.charge.limite ? ' class="mal"' : ''}>${membre.charge.porte} / ${membre.charge.limite}</em>` : '';
 }
 
-/** Les gestes `gestes` d'une chose : le `principal` en grand bouton, les ouverts en outils, celui qui a un choix l'ouvrant en tête du
+/** Les gestes `gestes` d'une chose : le `principal` en grand bouton, son prix au bout et sur lui ce qui en restera quand il coûte des PX (`achat`), les ouverts en outils, celui qui a un choix l'ouvrant en tête du
  *  corps ; les fermés au corps, sous la raison qu'ils partagent. */
-function gestesDeLaChose(gestes: readonly (Bouton | Choix)[], principal: Bouton | undefined, touchePrincipale: string, deroule: string, bande: FicheEnScene['bande'] = []): { enTete: string; fermes: string; pied: string } {
+function gestesDeLaChose(gestes: readonly (Bouton | Choix)[], principal: Bouton | undefined, touchePrincipale: string, deroule: string, { bande = [], achat }: { bande?: FicheEnScene['bande']; achat?: { px: number; xp: number } } = {}): { enTete: string; fermes: string; pied: string } {
   const prises = new Set([touchePrincipale]);
   const touche = (id: string): string | undefined => {
     const t = TOUCHES[id];
@@ -264,7 +264,8 @@ function gestesDeLaChose(gestes: readonly (Bouton | Choix)[], principal: Bouton 
     enTete: choisi ? h3(choisi.libelle) + choisi.valeurs.map((v) => ligneDuBouton(v, choisi.id === 'donner' ? chargeDuReceveur(v, bande) : undefined)).join('') : '',
     fermes: raisons.size ? h3(MOTS.ferme) + [...raisons].map(([raison, noms]) => ligneDeScene({ nom: noms.join(', '), precision: raison })).join('') : '',
     pied: outilsDeScene(ouverts.map((g) => (g.type === 'bouton' ? gesteDe(g, touche(g.id)) : { nom: g.libelle, touche: touche(g.id), attrs: presse(g, g === choisi) })))
-      + (principal ? appelDeScene(gesteDe(principal, touchePrincipale)) : ''),
+      + (achat ? `<div class="gs-solde"><b>${achat.xp} ${MOTS.px}</b><span${achat.px > achat.xp ? ` class="mal">${MOTS.manque(achat.px - achat.xp)}` : `>${MOTS.reste(achat.xp - achat.px)}`}</span></div>` : '')
+      + (principal ? appelDeScene({ ...gesteDe(principal, touchePrincipale), prix: achat && `${achat.px} ${MOTS.px}` }) : ''),
   };
 }
 
@@ -282,15 +283,14 @@ function chose(v: Entite, { scene, objet, deroule, onglet }: Omit<VueDeLaFiche, 
   const gestes = v.elements.filter((e): e is Bouton | Choix => e.type === 'bouton' || e.type === 'liste');
   const offert = PRINCIPAUX.flatMap((id) => gestes.find((g): g is Bouton => g.type === 'bouton' && g.id === id && g.refus === null && !g.presse && !(id === 'porter' && v.ton === 'reussite')) ?? [])[0];
   const etape = onglet === 'progression' && deroule !== TOUT ? [...scene.plan?.progression?.etapes ?? [], scene.plan?.progression?.passage, ...scene.plan?.progression?.ensuite ?? []].find((e) => e?.cle === objet) : undefined;
-  const manque = etape ? etape.px - scene.plan!.progression!.xp : 0;
+  const achat = etape ? { px: etape.px, xp: scene.plan!.progression!.xp } : undefined;
   const visee = etape && gestes.find((g): g is Bouton => g.type === 'bouton' && PRINCIPAUX.includes(g.id));
-  const principal = visee ? { ...visee, libelle: etape.appel, refus: manque > 0 ? MOTS.manque(manque) : visee.refus } : onglet === 'progression' && plan ? plan : offert ?? (plan?.refus === null ? plan : undefined);
+  const principal = visee ? { ...visee, libelle: etape.appel, refus: achat!.px > achat!.xp ? '' : visee.refus } : onglet === 'progression' && plan ? plan : offert ?? (plan?.refus === null ? plan : undefined);
   const combien = elementDe(v.elements, 'choix', 'combien');
-  const { enTete, fermes, pied } = gestesDeLaChose(gestes.filter((g) => g !== visee), principal, principal === plan ? TOUCHE_DU_PLAN : 'Entrée', deroule, scene.bande);
+  const { enTete, fermes, pied } = gestesDeLaChose(gestes.filter((g) => g !== visee), principal, principal === plan ? TOUCHE_DU_PLAN : 'Entrée', deroule, { bande: scene.bande, achat: visee ? achat : undefined });
   const corps = [
     combien ? aLaSuite([combien], d) : '',
     enTete,
-    scene.test.length ? h3(MOTS.test) + scoresDeScene(scene.test, scene.test.length) : '',
     lectureDeScene(desFaits, d),
     ...[...(texte ? [{ nom: null, texte }] : []), ...scene.textes].map((x) => prose([x.nom === null || x.texte.replace(/^\*+/, '').startsWith(x.nom) ? x.texte : `**${x.nom}.** ${x.texte}`], 'texte du livre', { table: d.table })),
     aLaSuite(lignes.filter((l) => !['sous', 'texte', 'source'].includes(l.id)), d),

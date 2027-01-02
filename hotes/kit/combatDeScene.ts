@@ -20,7 +20,9 @@ import {
   faitsDeScene,
   outilsDeScene,
   type GesteDeScene,
+  auSurvol,
 } from './piecesDeScene';
+import { pluriel } from './textes';
 
 type Zones = Partial<ZonesDeLEcran & ZonesDeLaSuite>;
 type Offre = Bouton | Choix;
@@ -28,7 +30,7 @@ type Offre = Bouton | Choix;
 /** Les mots du combat. */
 export const MOTS_DU_COMBAT = {
   round: (n: number) => `Round ${n}`,
-  cases: (n: number) => `${n} case${n > 1 ? 's' : ''}`,
+  cases: (n: number) => pluriel(n, 'case'),
   gestes: 'Gestes',
   changer: 'Appui long ou clic droit : changer',
   garnir: 'Choisir ce que porte cette case',
@@ -54,9 +56,10 @@ const vieDe = (e: Entite) => e.elements.find((x) => x.type === 'jauge');
 /** Ce que dessine une offre : son sort, sinon son action ; rien sans l'un ni l'autre. */
 const dessinDe = (o: Offre, d: DessinsDeLHote): string => ('dessin' in o && o.dessin && d.objet?.(o.dessin)) || (o.icone ? peinture(o.icone, d) : '');
 
+const motLePlusLong = (nom: string): number => Math.max(...nom.split(/[\s-]+/).map((m) => m.length));
 /** Un geste en médaillon : son objet peint, son nom dessous ; ce que `dit` sa bulle au survol ou à l'appui long. */
 const geste = (dessin: string, nom: string, attrs: string, { tenu = false, dit = null, cout }: { tenu?: boolean; dit?: string | null; cout?: string } = {}): string =>
-  `<button type="button" class="gs-geste${tenu ? ' tenu' : ''}" aria-label="${esc(nom)}" aria-pressed="${tenu}"${dit === null ? '' : ` data-bulle="${esc(dit)}"`} ${attrs}><i class="gs-medaillon">${dessin}</i><span>${esc(nom)}</span>${cout ? `<small>${esc(cout)}</small>` : ''}</button>`;
+  `<button type="button" class="gs-geste${tenu ? ' tenu' : ''}" aria-label="${esc(nom)}" aria-pressed="${tenu}"${dit === null ? '' : ` data-bulle="${esc(dit)}"`} ${attrs}><i class="gs-medaillon">${dessin}</i><span style="--lettres:${motLePlusLong(nom)}">${esc(nom)}</span>${cout ? `<small>${esc(cout)}</small>` : ''}</button>`;
 
 const comptee = ({ courant, max }: Jauge): string => `${courant} / ${max}`;
 
@@ -100,7 +103,7 @@ function feuilleDeRoute(deLaBataille: readonly Ligne[], d: DessinsDeLHote): stri
   const de = (id: string) => deLaBataille.find((l) => l.id === id);
   const objectif = de('objectif'), evenement = de('evenement'), comptes = deLaBataille.filter((l) => l.jetons || l.reste !== undefined);
   if (!objectif && !evenement && !comptes.length) return '';
-  return `<div class="gs-objectif" data-piece="objectif">${objectif ? `<h3>${esc(objectif.texte)}</h3>${objectif.detail ? `<p>${esc(objectif.detail)}</p>` : ''}` : ''}${
+  return `<div class="gs-objectif" data-piece="objectif">${objectif ? `<h3${auSurvol(objectif.detail)}>${esc(objectif.texte)}</h3>${objectif.detail ? `<p>${esc(objectif.detail)}</p>` : ''}` : ''}${
     comptes.length ? `<ul class="gs-compteurs">${comptes.map((l) => compteDeBataille(l, d)).join('')}</ul>` : ''}${
     evenement ? `<p class="evenement${evenement.ton === 'alerte' ? ' neuf' : ''}"${evenement.detail ? ` data-bulle="${esc(evenement.detail)}"` : ''}>${evenement.icone ? peinture(evenement.icone, d) : ''}${esc(evenement.texte)}</p>` : ''}</div>`;
 }

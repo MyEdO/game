@@ -97,6 +97,13 @@ describe('l’étape des options', () => {
     expect(prisesDuBrouillon(withSpecies(autre, PEUPLE, cat), cat)).toEqual([]);
   });
 
+  it('la vue dit ce que donne chaque rangée : l’entrée octroyée s’ouvre de son nom, sa description suit la rangée', () => {
+    const rubriques = rubriquesDeLaPage(withOption(brouillon(), SCEAU, RECENT, cat), 'options', undefined, cat);
+    const donnee = (id: string) => rubriques.find((r) => r.id === id);
+    expect(donnee(`option/${SCEAU}`)).toMatchObject({ options: [{ renvoi: null }, { choisie: true, renvoi: { id: SCEAU } }] });
+    expect(donnee(`optionEnVue/${SCEAU}`)).toMatchObject({ donnee: { rangees: [{ choisie: true, desc: 'Trait de test.' }] } });
+  });
+
   it('la vue offre le geste de chaque rangée, et le geste joué la prend', () => {
     const d = brouillon();
     const offert = gestesOfferts(d, cat).find((o) => o.geste.geste === 'option' && o.geste.args[0] === AGES && o.geste.args[1] === MOYEN)!;

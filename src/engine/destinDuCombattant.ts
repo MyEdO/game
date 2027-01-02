@@ -6,24 +6,6 @@ import type { IdsParEspace } from '../data/schemas/_ids.generated';
 import type { DrsDuCtx } from './formule';
 import type { EffectSource } from './lignesDeModificateur';
 
-/** UNE exposition à une maladie (op `exposeDisease`) — consommée par le bilan de fin de combat
- *  (Test de Contraction, LDB 20 l.25/51). Les modulateurs viennent de la SOURCE de l'exposition :
- *  Contagieux (Type), EDO 82 l.59-61 → `difficultyShift: -2` (« 2 niveaux plus difficile »,
- *  sens `easeDifficulty` : négatif = plus difficile) + `instant` (« incubation “Instantanée” »). */
-export interface DiseaseExposure {
-  /** id de la maladie (`maladies.json`). */
-  disease: string;
-  /** Crans de difficulté du Test de Contraction (sens `easeDifficulty` : négatif = plus difficile). */
-  difficultyShift?: number;
-  /** Si contractée, l'incubation devient « Instantanée » (symptômes immédiats). */
-  instant?: boolean;
-  /** La créature qui expose. MSRC 10 l.127 */
-  transmetteur?: TransmetteurDeMaladie;
-}
-
-/** Ce qu'une maladie garde de la créature qui l'a transmise : ses Groupes et ses Traits (ids). MSRC 10 l.127 */
-export interface TransmetteurDeMaladie { groupes: string[]; traits: string[] }
-
 /** Une Terreur subie (ADE II 31 l.5) : les États Brisé qu'elle a infligés, et les Groupes perçus de sa cause
  *  (`groupesPercus`), vides pour une cause sans Groupe. */
 export interface TerreurSubie {

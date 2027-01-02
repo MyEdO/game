@@ -8,7 +8,11 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { empreinte } from './asset/empreinte.ts';
 import { ecrireGlb } from './asset/glb.ts';
 import { baseDeTest, deposerModeleDeTest, elementSchema3, GLB_D_ELEMENT, GLB_DE_BASE } from './asset/modeles.testkit.ts';
+import { fichiersDuModele } from './asset/modeles.ts';
+import { verdictsDuDossier } from './asset/release.ts';
 import { listage } from './listage.mjs';
+
+const assets = async () => ({ fichiersDuModele, verdictsDuDossier });
 
 const modeles = mkdtempSync(join(tmpdir(), 'listage-2987-'));
 const sansCategorie: Record<string, unknown> = { ...elementSchema3('humanoide'), cle: { apparence: 'hache' } };
@@ -48,7 +52,7 @@ describe('listage', () => {
   });
 
   it('rend exactement les manifestes validés contre leur GLB, et les erreurs des autres', async () => {
-    const { manifestes, erreurs } = await listage(modeles);
+    const { manifestes, erreurs } = await listage(modeles, assets);
     expect(Object.keys(manifestes).sort()).toEqual(['epee', 'humanoide', 'masse']);
     expect(manifestes.epee).toEqual(elementSchema3('humanoide'));
     expect(erreurs).toEqual([
@@ -59,12 +63,12 @@ describe('listage', () => {
   });
 
   it('rend, de chaque manifeste validé, les os qui portent ses meshes rigides', async () => {
-    expect((await listage(modeles)).osDesRigides).toEqual({ humanoide: [], epee: ['root'], masse: ['root'] });
+    expect((await listage(modeles, assets)).osDesRigides).toEqual({ humanoide: [], epee: ['root'], masse: ['root'] });
   });
 
   it('un dossier des modèles qui n’est pas un dossier passe dans `erreurs`', async () => {
     const fichier = join(modeles, 'fichier.txt');
     writeFileSync(fichier, '');
-    expect(await listage(fichier)).toEqual({ manifestes: {}, osDesRigides: {}, erreurs: [expect.stringMatching(/ : ENOTDIR$/)] });
+    expect(await listage(fichier, assets)).toEqual({ manifestes: {}, osDesRigides: {}, erreurs: [expect.stringMatching(/ : ENOTDIR$/)] });
   });
 });

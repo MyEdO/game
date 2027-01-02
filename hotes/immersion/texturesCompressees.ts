@@ -12,7 +12,7 @@ import {
   type WebGLRenderer,
 } from 'three';
 import { KTX2Loader } from 'three/examples/jsm/loaders/KTX2Loader.js';
-import { filsDeFront } from './filDeTravail';
+import { filsDeFront } from '../kit/filDeTravail';
 
 /** Les fils qui déplient les textures, au plus, chacun une instance du transcodeur. */
 const FILS = 4;

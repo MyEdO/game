@@ -16,7 +16,7 @@ import { versDisque } from '../grammaire/prose';
 import { ecartsDeLaRegle } from '../defs/regles/reglesOptionnelles';
 import { jugerSousCatalogue } from './references';
 import { bibliothequeDe, collectionDuCatalogue, documentsDe, type Catalogue } from './catalogue';
-import { composerSansJuger, type Livre } from './composition';
+import { composerSansJuger, type CompositionDuProjet } from './composition';
 import { entryKey } from './libelles';
 import { auChemin, estObjet } from '../../../lib/objet.mjs';
 import { memoParIdentite } from '../../../lib/memoParIdentite';
@@ -160,8 +160,8 @@ export function validateEntry(categoryKey: string, entry: Entry, selfIndex: numb
 export interface PaquetLu {
   readonly fichier: string;
   readonly projet: unknown;
-  /** Le livre de son projet (`composition.json`) ; absent : son jeu est la base. MyEdO/game#5215 */
-  readonly livre?: Livre;
+  /** La composition de son projet (`composition.json`) ; absente : son jeu est la base. MyEdO/game#5215 */
+  readonly composition?: CompositionDuProjet;
 }
 
 /** Une occurrence d'un id dans un document : le document qui la porte, son schéma et son chemin. */
@@ -212,16 +212,16 @@ interface DocumentLu {
   readonly cat: Catalogue;
 }
 
-/** Le catalogue de la composition de `cat` sous le livre d'un projet : celui sous lequel son paquet se juge. MyEdO/game#5215 */
-const avecLeLivreDuProjet = memoParIdentite((cat: Catalogue) => memoParIdentite((livre: Livre): Catalogue =>
-  composerSansJuger(bibliothequeDe(cat), { ...cat.composition, livre })));
+/** Le catalogue de la composition de `cat` sous celle d'un projet : celui sous lequel son paquet se juge. MyEdO/game#5215 */
+const sousLaCompositionDuProjet = memoParIdentite((cat: Catalogue) => memoParIdentite((composition: CompositionDuProjet): Catalogue =>
+  composerSansJuger(bibliothequeDe(cat), { ...cat.composition, ...composition })));
 
 /** Chaque document de `cat` (`documentsDe`) qui porte une clé de dataset, et chaque paquet `paquets`. */
 const documentsLus = (paquets: readonly PaquetLu[], cat: Catalogue): readonly DocumentLu[] => {
   const bib = documentsDe(cat);
   return [
     ...FICHIERS_DES_DATASETS.map((fichier) => ({ fichier, schema: schemaForFile(fichier), document: bib[fichier] as object, cat })),
-    ...paquets.map(({ fichier, projet, livre }) => ({ fichier, schema: projetSchema, document: projet as object, cat: livre ? avecLeLivreDuProjet(cat)(livre) : cat })),
+    ...paquets.map(({ fichier, projet, composition }) => ({ fichier, schema: projetSchema, document: projet as object, cat: composition ? sousLaCompositionDuProjet(cat)(composition) : cat })),
   ];
 };
 

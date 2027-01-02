@@ -5,7 +5,7 @@ export const edition = {
   'gabarits.refus.competence': 'Gabarit « {gabarit} », Compétence : {faute}',
   'gabarits.refus.talent': 'Gabarit « {gabarit} », Talent : {faute}',
   'gabarits.refus.dotation': 'Gabarit « {gabarit} » : la dotation « {adresse} » attend son choix.',
-  'gabarits.refus.parmi': '{n} à retenir parmi {options} ; {retenus} retenu(s), distincts.',
+  'gabarits.refus.parmi': '{n} à retenir parmi {options} ; {retenus} {retenus:retenu|retenus}, distincts.',
   'gabarits.refus.specialisation': '{id} : spécialisation à retenir parmi {specs}.',
   'gabarits.refus.seulement': 'Le gabarit « {gabarit} » ne s’applique qu’à {creatures}.',
   'gabarits.refus.admet': 'Le gabarit « {gabarit} » demande l’un des Traits {traits} et une Taille d’au plus « {taille} », que « {creature} » n’a pas.',
@@ -39,7 +39,7 @@ export const edition = {
   'bati.signalement.local-sans-piece': 'Le local « {local} » n’a aucune pièce.',
   'bati.signalement.local-traverse': 'Le local « {local} » ne s’atteint qu’en traversant celui d’un autre : {pieces}.',
   'bati.signalement.niveau-sans-piece': 'Le niveau {niveau} de l’emprise « {emprise} » n’a aucune pièce.',
-  'bati.signalement.sol-sans-piece': 'Au niveau {niveau}, {aire} mètres carrés de sol ne sont à aucune pièce.',
+  'bati.signalement.sol-sans-piece': 'Au niveau {niveau}, {aire} {aire:mètre carré de sol n’est|mètres carrés de sol ne sont} à aucune pièce.',
   'bati.signalement.comble-sans-escalier': 'Aucun escalier n’atteint le comble : tracez une volée.',
   'bati.signalement.ajouts-chez-le-voisin': 'Dans « {voisin} », où personne ne les voit : {rangs}. Retirez-les ou changez-les de côté.',
   'bati.signalement.meuble-chez-le-voisin': '« {meuble} », posé dehors, loge dans « {voisin} » : retirez-le ou déplacez-le.',
@@ -54,7 +54,7 @@ export const edition = {
   // `trv.*`, LDB 51 l.195 / LDB 61 l.35-48). La Compétence vient de `skills.json` (jamais bakée).
 
   // Refus de la porte du projet (`noyau/persistance/refusDeLaPorte.ts`) : les fautes après la première, COMPTÉES.
-  'projet.refus.autresFautes': '(et {n} autre{s} à corriger)',
+  'projet.refus.autresFautes': '(et {n} {n:autre|autres} à corriger)',
   // Ce que décide un dé de la fiche d'un PNJ (`SourceDeDes`, `engine/dice.ts`).
   'pnj.de.argent': 'Argent de la bourse',
   'pnj.de.competence': 'Compétence de carrière : {carriere}',

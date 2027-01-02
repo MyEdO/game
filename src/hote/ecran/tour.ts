@@ -106,7 +106,7 @@ function reserveDeLActif(combattants: readonly Combatant[], porteur: Combatant, 
 /** Les coups coincés dans les pièces de la coque qu'est `porteur`, ou qui le porte, et les Rounds qu'ils y restent (`ShipPoste.minuterie`). DPG 30 l.165-167 */
 const minuteriesDeLActif = (combattants: readonly Combatant[], porteur: Combatant): Puce[] =>
   ((shipOfCrew(combattants, porteur.id) ?? porteur).postes ?? []).flatMap(({ item, minuterie: m }) => (m
-    ? [puce(`minuterie/${item.uid}`, item.label, t(m.explosion ? 'ecran.piece.vaEclater' : 'ecran.piece.coincee', { n: m.rounds, s: m.rounds > 1 ? 's' : '' }), null, 'alerte')] : []));
+    ? [puce(`minuterie/${item.uid}`, item.label, t(m.explosion ? 'ecran.piece.vaEclater' : 'ecran.piece.coincee', { n: m.rounds }), null, 'alerte')] : []));
 
 /** Les coups qui restent, par munition, à la pièce que sert `porteur`, ou à toutes celles de la coque qu'il est. */
 function munitionsDeLActif(porteur: Combatant): Puce[] {
@@ -131,7 +131,7 @@ function vehiculeDeLActif(combatants: Combatant[], c: Combatant, cat: Catalogue)
       const etat = coque.conditions[i];
       if (!etat) return p;
       const { id, roundsLeft: n } = etat;
-      const dits = [n && t('ecran.vehicule.etat.rounds', { n, s: n > 1 ? 's' : '' }), entreeDe('etats', id, cat)?.recover?.stake].filter(Boolean);
+      const dits = [n && t('ecran.vehicule.etat.rounds', { n }), entreeDe('etats', id, cat)?.recover?.stake].filter(Boolean);
       return { ...p, id: `vehicule/${p.id}`, detail: dits.length ? dits.join(' ') : null };
     }),
     ...(fiche?.bords ?? []).map((b) => puce(`bord/${b.id}`, t(b.closed ? 'ecran.bord.ferme' : 'ecran.bord.ouvert'), t('ecran.jauge', { courant: tenues(b.id), max: b.places }))),
@@ -399,6 +399,12 @@ function nomSousLaCase(id: string, nom: string): string {
   return findSpellById(id)?.famille === 'beni' && nom.startsWith(genre) ? nom.slice(genre.length) : nom;
 }
 
+/** Le nom `nom` d'un geste sous sa case, sans ce que ses parenthèses précisent, sauf si une autre des cases `noms` se lirait pareil. */
+function nomAbrege(nom: string, noms: readonly string[]): string {
+  const abrege = (x: string) => x.replace(/ \(.*\)$/, '');
+  return noms.filter((x) => abrege(x) === abrege(nom)).length > 1 ? nom : abrege(nom);
+}
+
 /** L'id du choix des candidats de l'action `id`, dans la zone des offres. */
 const idDuChoix = (id: string): string => `offre/${id}`;
 
@@ -410,9 +416,10 @@ export function rapidesDuCombat(etat: Jeu & { readonly catalogue?: Catalogue }):
   const barre = etatDeLaBarre(etat);
   if (barre.forme !== 'ouverte') return [];
   const cat = catalogueDu(etat);
-  return emplacementsRapides(etat, barre.active).map((r, i): Bouton | Ligne => (r
+  const cases = emplacementsRapides(etat, barre.active), noms = cases.flatMap((r) => (r ? [r.label] : []));
+  return cases.map((r, i): Bouton | Ligne => (r
     ? {
-      type: 'bouton', id: `rapide/${i}`, libelle: r.sort ? nomSousLaCase(r.sort, r.label) : r.label, jeu: r.geste ? { type: r.geste.verbe, args: r.geste.args } : { suite: [] }, presse: r.armee, focus: false, touche: toucheDuRang(i), refus: humanizeRefus(r.refus, cat), icone: r.icon, ...coutDe(r.economie), ...(r.aChoisir ? { ouvre: idDuChoix(r.entree.actionId) } : {}),
+      type: 'bouton', id: `rapide/${i}`, libelle: r.sort ? nomSousLaCase(r.sort, r.label) : nomAbrege(r.label, noms), jeu: r.geste ? { type: r.geste.verbe, args: r.geste.args } : { suite: [] }, presse: r.armee, focus: false, touche: toucheDuRang(i), refus: humanizeRefus(r.refus, cat), icone: r.icon, ...coutDe(r.economie), ...(r.aChoisir ? { ouvre: idDuChoix(r.entree.actionId) } : {}),
       ...(r.sort ? ficheDuSort(etat, barre.active, r.sort, actionDeLOffre(r.entree.actionId).coutAction, cat) : { detail: r.label }),
     }
     : { ...ligne(`rapide/${i}`, t('ecran.rapide.libre')), touche: toucheDuRang(i) }));
@@ -496,13 +503,13 @@ const DEPENSE_DE_L_INFLUENCE: Readonly<Partial<Record<RollVerb, readonly ['chanc
   forcerLaReussite: ['resilience', 'je-ne-faillirai-pas', (c) => modeleDe(c).reserves.resilience],
 };
 
-/** L'influence `verbe` et les chances qu'elle donne, de l'emporter si le jeu les dit, de réussir le jet sinon (`chancesEnVue`) ; `null` quand ses
- *  chances ne se comptent pas. CRB 025 l.9-10 */
+/** L'influence `verbe` et les chances qu'elle donne, de l'emporter si le jeu les dit, de réussir le jet sinon (`chancesEnVue`) ; la relance, sans
+ *  elles quand elles ne se comptent pas, l'Avantage `null`. CRB 025 l.9-10 */
 function ceQueDonneLInfluence(verbe: RollVerb, c: ChancesEnVue | null): string[] | null {
   const dites = (x: ChancesDuJet | null): number | null => x && pourcentDit(x);
   const [de, vers, relance] = [dites(c?.jet ?? null), dites(c?.avantage ?? null), dites(c?.relance ?? null)];
   if (verbe === 'gagnerUnAvantage' && de !== null && vers !== null) return [t('ecran.jet.influence.avantage'), t('ecran.jet.influence.avantage.chances', { de, vers })];
-  return verbe === 'relancer' && relance !== null ? [t('verbe.relancer'), t('ecran.jet.influence.relance.chances', { chances: relance })] : null;
+  return verbe === 'relancer' ? [t('verbe.relancer'), ...(relance === null ? [] : [t('ecran.jet.influence.relance.chances', { chances: relance })])] : null;
 }
 
 /** Ce qu'une influence du jet fait et ce qu'elle coûte, au survol de son bouton : la dépense de réserve qu'elle joue
@@ -523,6 +530,6 @@ export function influenceExpliquee<E extends Element>(e: E, g: GesteDeLaFenetre 
   const texte = depense.desc ? { texte: depense.desc } : {};
   const donne = e.type === 'bouton' ? ceQueDonneLInfluence(verbe, chances(g.rangee)) : null;
   // Son libellé dit alors son prix : son survol ne le répète pas.
-  if (donne) return { ...e, icone: verbe === 'relancer' ? 'interface/refaire' : 'ressource/chance', libelle: [...donne, ...(sansPrix ? [] : [t('ecran.jet.influence.prix', { reserve: nomDeLaReserve })])].join(t('ecran.separateur')), apercu: { nom: depense.label, ...texte } };
+  if (donne) return { ...e, icone: verbe === 'relancer' ? 'interface/refaire' : 'ressource/chance', libelle: [...donne, ...(sansPrix ? [] : [t('ecran.jet.influence.prix', { reserve: nomDeLaReserve })])].join(t('ecran.separateur')), ...(verbe === 'relancer' ? { detail: t('ecran.jet.influence.relance.garde') } : {}), apercu: { nom: depense.label, ...texte } };
   return { ...e, apercu: { nom: depense.label, ...prix, ...texte } };
 }

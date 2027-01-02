@@ -110,6 +110,6 @@ export function lireIndexImprime(md: string, langue: string): EntreeDIndexImprim
     });
   });
   const orphelins = [...replis.values()].map((r) => `l.${r.ligne} « ${r.texte} »`);
-  if (orphelins.length) throw new Error(`index imprimé : terme(s) replié(s) sans page — ${orphelins.join(' ; ')}`);
+  if (orphelins.length) throw new Error(`index imprimé : termes repliés sans page — ${orphelins.join(' ; ')}`);
   return out;
 }

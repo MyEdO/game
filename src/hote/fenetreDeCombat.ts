@@ -36,7 +36,7 @@ import {
   type PiegeurEnVue,
 } from '../noyau/index';
 import { avecSigne } from '../lib/avecSigne';
-import { listeEt, t } from '../i18n';
+import { elision, enPhrase, listeEt, t } from '../i18n';
 import { drNetVuDe, faitsDuJet } from './ecran/fenetreDeJet';
 import { puceDuFait, rangeeDuCritique, type FaitVisible } from './ecran/etape';
 import { visage } from './ecran/ensemble';
@@ -80,11 +80,14 @@ const capitale = (texte: string): string => texte.charAt(0).toLocaleUpperCase('f
 const jetsDe = (corps: readonly Element[]): Jet[] => corps.filter((e): e is Jet => e.type === 'jet');
 const sous = (prefixe: string) => (e: Element): boolean => e.id === prefixe || e.id.startsWith(`${prefixe}/`);
 
-/** La puce `x` du fait `fait` au dessin de son genre, ce que le dessin tait en détail : son nom, qui le subit. */
+/** La puce `x` du fait `fait` au dessin de son genre, ce que le dessin tait en détail : son nom, qui le subit. Un Élan gagné
+ *  ou perdu dit le sien en clair : les deux adversaires en changent du même coup. */
 function dessinee(etat: Partie, fait: FaitVisible, x: Puce): Puce {
   const icone = fait.genre === 'etat' ? entreeDe('etats', fait.id, catalogueDu(etat))?.icon : ICONE_DU_FAIT[fait.genre];
   const prix = fait.genre === 'prix' && fait.prix ? { prix: { de: formatMoney(fait.prix.de), vers: formatMoney(fait.prix.vers) } } : {};
-  return { ...x, ...prix, detail: [nomEnVue(etat, fait.cible), x.libelle, x.detail].filter(Boolean).join(t('ecran.separateur')), ...(icone ? { icone } : {}) };
+  const nom = nomEnVue(etat, fait.cible);
+  const libelle = fait.genre === 'avantage' && nom ? t('ecran.jet.elanDe', { elan: x.libelle, de: elision('de', nom), nom }) : x.libelle;
+  return { ...x, libelle, ...prix, detail: [nom, x.libelle, x.detail].filter(Boolean).join(t('ecran.separateur')), ...(icone ? { icone } : {}) };
 }
 
 /** Les conséquences des jets tombés, en puces. Conclure dit l'argent et le lot : un Marchandage ne pose que son prix. */
@@ -313,15 +316,15 @@ function destin(etat: Partie, corps: readonly Element[], choix: Choix): { corps:
 const axeDuChoix = ({ id }: Pick<Element, 'id'>): string | undefined => id.split('#')[1];
 
 /** Un choix du début du round, `choix` : chaque combattant qu'il nomme en carte, son portrait, sa carrière ou l'arme qu'il
- *  arme, ce que son choix coûte ; la Chance du héros qui peut agir en premier en réserve, ou, à plusieurs, sur la carte de
+ *  arme, ce que son choix coûte ; ceux après qui le dernier placé, que le titre nomme, peut agir, leur carrière seule ; la Chance du héros qui peut agir en premier en réserve, ou, à plusieurs, sur la carte de
  *  chacun. LDB 17 l.25, LDB 11 l.97-103 */
 function duDebutDuRound(etat: Partie, choix: Choix): Choix {
-  const premier = axeDuChoix(choix) === 'promouvoir';
+  const axe = axeDuChoix(choix), premier = axe === 'promouvoir', vise = axe === 'viser';
   const nomme = (b: Bouton) => {
     const id = 'args' in b.jeu ? b.jeu.args[2] : null;
     return typeof id === 'string' ? porteurParId(etat, id) : undefined;
   };
-  const payeurs = choix.valeurs.filter((b) => { const c = nomme(b); return premier && !!c && !freeActFirst(c); });
+  const payeurs = choix.valeurs.filter((b) => { const c = nomme(b); return premier && !!c && !freeActFirst(c, etat.pendingRoundStart); });
   const reserves: Puce[] = [];
   const valeurs = choix.valeurs.map((b): Bouton => {
     const c = nomme(b);
@@ -330,13 +333,15 @@ function duDebutDuRound(etat: Partie, choix: Choix): Choix {
     const fortune = paie && places(reservesDuPorteur(c, 'test')).get('reserve/fortune');
     const enReserve = fortune && payeurs.length === 1;
     if (enReserve) reserves.push({ ...fortune, detail: t('ecran.debut.reserve', { reserve: fortune.libelle, nom: b.libelle }) });
-    const sousLeNom = premier ? enTeteDuPorteur(etat, c.id)?.carriere?.libelle : armesDuCombattant(c, catalogueDu(etat)).tenues.map(({ arme }) => arme.label).join(', ');
+    const sousLeNom = !vise ? enTeteDuPorteur(etat, c.id)?.carriere?.libelle : armesDuCombattant(c, catalogueDu(etat)).tenues.map(({ arme }) => arme.label).join(', ');
     return { ...b, page: entite(c.id, b.libelle, [
       ...visage(etat, c.id), ...(sousLeNom ? [ligne('sous', sousLeNom)] : []),
-      ...(paie ? [puce('marque', fortune && !enReserve ? t('ecran.debut.chanceSur', { n: fortune.valeur ?? '' }) : t('ecran.fiche.chance'), '1')] : premier ? [] : [puce('marque', t('ecran.debut.viser.cout'), null)]),
+      ...(paie ? [puce('marque', fortune && !enReserve ? t('ecran.debut.chanceSur', { n: fortune.valeur ?? '' }) : t('ecran.fiche.chance'), '1')] : vise ? [puce('marque', t('ecran.debut.viser.cout'), null)] : []),
     ]) };
   });
-  return { ...choix, valeurs, ...(reserves.length ? { page: entite('reserves', choix.libelle, reserves) } : {}) };
+  const place = axe === 'agirApres' ? etat.pendingRoundStart?.places?.slice(-1)[0] : undefined;
+  const libelle = place === undefined ? choix.libelle : t('ecran.debut.agirApres', { nom: nomEnVue(etat, place) ?? '' });
+  return { ...choix, libelle, valeurs, ...(reserves.length ? { page: entite('reserves', choix.libelle, reserves) } : {}) };
 }
 
 /** Les choix que la fenêtre `z` joue au clic, sans geste qui les valide : un premier clic retient une valeur, le second ou
@@ -374,7 +379,7 @@ function contreQui(etat: Partie): Ligne[] {
   const rencontre = etat.tourDeCampagne?.rencontres[0];
   if (!rencontre || !('camps' in rencontre)) return [];
   const enFace = rencontre.camps.filter((camp) => !camp.includes(etat.compagnieDuGroupe)).flat();
-  return [ligne('ou', t('ecran.deploiement.ou', { lieu: nomDuLieuDe(etat, rencontre), bandes: listeEt(enFace.flatMap((id) => compagnieParId(etat, id)?.label ?? [])) })), ligne('consigne', t('ecran.deploiement.consigne'))];
+  return [ligne('ou', t('ecran.deploiement.ou', { lieu: nomDuLieuDe(etat, rencontre), bandes: listeEt(enFace.flatMap((id) => compagnieParId(etat, id)?.label ?? []).map(enPhrase)) })), ligne('consigne', t('ecran.deploiement.consigne'))];
 }
 
 /** Les sortes de pièges que le groupe peut encore poser, chacune au piégeur qui y a le plus de chances. MyEdO/game#8113 */

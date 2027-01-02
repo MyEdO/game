@@ -66,7 +66,7 @@ describe('Surprise — établissement & comportement (LDB 13 l.52-81 / LDB 16 l.
     expect(banc.getState().battle!.combatants[0].resolve).toBe(0);
   });
 
-  it('trois guetteurs tenus : une seule Discrétion, figée pour toute la bande, et une issue par guetteur (LDB 13 l.77)', () => {
+  it('trois guetteurs tenus : une seule Discrétion, figée pour toute la bande, et une issue par guetteur (LDB 13 l.67)', () => {
     const PERCEPTION = { initiative: 40, agilite: 40 } as never;
     const guetteurs = ['h1', 'h2', 'h3'].map((id) => C({ id, characteristics: PERCEPTION }));
     const embusqueurs = [C({ id: 'e1', camp: 'ennemis', characteristics: PERCEPTION }), C({ id: 'e2', camp: 'ennemis', characteristics: PERCEPTION })];

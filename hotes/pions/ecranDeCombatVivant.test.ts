@@ -28,7 +28,7 @@ import {
 import { entreeDe } from '../../src/data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../../src/data/catalogueDuProcessus';
 import { t } from '../../src/i18n';
-import { motsDuCombattant } from '../../src/hote/projection';
+import { motsDuCombattant } from '../../src/hote/motsDuCombattant';
 import { installerLaPage } from './page';
 import { TETE } from './plateau';
 import { partieDuScenario } from './partie.testkit';
@@ -392,11 +392,11 @@ describe('la rencontre ouverte de « La salle et le réduit » jouée dans l’�
       expect(liste(), 'le même clic la referme').toBeNull();
       cliquer(libre()!);
       ranger('Défensive (Esquive)');
-      expect(noms(), 'Défensive au rang ouvert').toEqual(depart.map((nom, k) => (k === vide ? 'Défensive (Esquive)' : nom)));
+      expect(noms(), 'Défensive au rang ouvert').toEqual(depart.map((nom, k) => (k === vide ? 'Défensive' : nom)));
       expect(liste(), 'la garniture se referme').toBeNull();
       clicDroit(0);
       ranger('Défensive (Esquive)');
-      expect(noms()[0], 'Défensive prend la première case').toBe('Défensive (Esquive)');
+      expect(noms()[0], 'Défensive prend la première case').toBe('Défensive');
       const echange = noms()[vide];
       clicDroit(0);
       ranger('Vider la case');

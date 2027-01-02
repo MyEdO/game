@@ -263,6 +263,8 @@ describe('Conditions de campagne — `evalCondition` sur la vue du monde (`Condi
     const rivales = { kind: 'membresVivants', rivales: true, min: 1 } as const;
     expect([lu(false, rivales), lu(true, rivales)]).toEqual([true, false]);
     expect([GUILDE, LIGUE].map((id) => lu(true, { kind: 'factionDuGroupe', faction: { id } }))).toEqual([true, false]);
+    const sansFaction = (faction?: typeof GUILDE) => evalCondition({ kind: 'factionDuGroupe', faction: null }, { flags: {}, gameTime: 0, monde: { ...MONDE, compagnies: [{ id: 'a', position: null, faction }], compagnieDuGroupe: 'a' } });
+    expect([sansFaction(), sansFaction(GUILDE)], '`faction` nulle : elle n’en a aucune (MyEdO/game#8124)').toEqual([true, false]);
     expect(evalCondition({ kind: 'factionDuGroupe', faction: { id: GUILDE } }, { flags: {}, gameTime: 0 }, MONDE.cat)).toBe(false);
   });
 

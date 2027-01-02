@@ -41,6 +41,8 @@ import { garanti } from '../../../lib/garanti';
 import { finishPlayerAction } from '../finDeCombat';
 import { dataLabel } from '../../../data/schemas/dataLabel';
 import { ouvertureDeLaDissipation } from '../contreSort';
+import type { IdDObjet, IdDeCibleDeSort, IdDeCombattant, IdDeSort } from '../../designations';
+import type { GestesDe } from '../../classesDesActions';
 
 type SpellData = EntreeDuDataset<'spells'>;
 
@@ -111,11 +113,44 @@ function refusDuSortIndisponible(lanceur: Combatant, sort: SpellData, cat: Catal
   return sort.famille === 'arcane' || sortDeDomaineAccessibleParTrait(sort, cat) ? { motif: 'grimoireRefuse', qui: nomDe(lanceur), sort: { id: sort.id } } : null;
 }
 
+/** `sort` ne peut-il viser que son lanceur ? LDB 47 l.15, l.27 */
+const neViseQueSonLanceur = (sort: SpellData): boolean => sort.target?.kind === 'self' || (sort.range?.kind === 'self' && sort.target?.kind !== 'navire');
+/** Les actions que `gestesDeMagie` joue. */
+export interface GestesDeMagie {
+  /** Élit (ou oublie, `null`) le porteur `porteurId` du Sort à dissiper (`dispelCarrierId`). */
+  designerLeSupport: (porteurId: IdDeCombattant | null) => void;
+  /** Incante le sort `spellId` de `lanceurId` (LDB 46) : en combat, il arme le mode d'incantation, la cible se
+   *  désignant au clic ; hors combat, sur `cibleDuSortId` (le lanceur par défaut), un sort non offensif, ou un
+   *  Rituel, qui peut viser une bête du lanceur (ADE3 70 l.15). Un sort qu'il n'a pas mémorisé se lit au grimoire qu'il
+   *  porte (LDB 47 l.21) ; `supportUid` : le parchemin du lanceur où il le lit (ADE II 21 l.418). */
+  incanterLeSort: (lanceurId: IdDeCombattant, spellId: IdDeSort, cibleDuSortId?: IdDeCibleDeSort, supportUid?: IdDObjet) => void;
+  /** Arme en combat, pour l'actif `lanceurId`, l'incantation du Sort `spellId` en Action gratuite, contre 1 Momentum
+   *  (`refusDIncantationLibre`) ; la cible se désigne au clic. CRB 021 l.728 */
+  incanterEnActionGratuite: (lanceurId: IdDeCombattant, spellId: IdDeSort) => void;
+  /** Focalise le sort d'Arcane ou de Domaine `spellId` de `lanceurId` : ouvre la modale du Test étendu (LDB 46). */
+  focaliserLeSort: (lanceurId: IdDeCombattant, spellId: IdDeSort) => void;
+  /** Évacue la réserve de Focalisation de `lanceurId`, pour son Action, sans Test ni Incantation Imparfaite (VDM 10 l.141). */
+  quitterLaFocalisation: (lanceurId: IdDeCombattant) => void;
+  /** Dissipe le Sort permanent `spellId` que porte `porteurId`, pour l'Action de `lanceurId` (LDB 46 l.161-165). */
+  dissiperLeSort: (lanceurId: IdDeCombattant, spellId: IdDeSort, porteurId: IdDeCombattant) => void;
+}
+
+/** La classe coop de chacun, le siège qui le joue et ce qu'il touche. */
+export const gestes = {
+  designerLeSupport: { classe: 'local' },
+  incanterLeSort: { classe: 'invité', qui: 'arg0' },
+  incanterEnActionGratuite: { classe: 'invité', qui: 'arg0' },
+  focaliserLeSort: { classe: 'invité', qui: 'arg0' },
+  quitterLaFocalisation: { classe: 'invité', qui: 'arg0' },
+  dissiperLeSort: { classe: 'invité', qui: 'arg0' },
+} as const satisfies GestesDe<GestesDeMagie>;
+
 /** Les gestes de magie : incantation, focalisation, support, dissipation. */
 export function gestesDeMagie(get: Get, set: Set) {
   return {
     /** Incante le sort `spellId` de `lanceurId` (LDB 46). En combat, la cible se désigne au clic : le sort ARME le mode
-     *  d'incantation de l'actif, et un sort de ZONE ouvre sa modale DIRECTEMENT (flux « jet puis pose », LDB 47 l.15).
+     *  d'incantation de l'actif ; un sort de ZONE (flux « jet puis pose », LDB 47 l.15) et un sort qui ne vise que son lanceur
+     *  (Portée ou Cible « Vous », LDB 47 l.15) ouvrent leur fenêtre DIRECTEMENT.
      *  Hors combat, le lanceur du groupe cible `cibleId` (lui-même par défaut), un sort NON offensif : les Projectiles
      *  magiques exigent une cible ennemie ; un Rituel vise la cible qu'il déclare (`cibleDuRituel`). */
     incanterLeSort: (lanceurId: string, spellId: string, cibleId?: string, supportUid?: string) => {
@@ -129,7 +164,7 @@ export function gestesDeMagie(get: Get, set: Set) {
       const geste = (viseeId: string): GesteRetenu => ({ verbe: 'incanterLeSort', args: [lanceurId, spellId, viseeId, ...(supportUid === undefined ? [] : [supportUid])] });
       if (battle) {
         set({ battle: { ...battle, action: 'incantation', selectedSpellId: spellId, selectedSupportUid: supportUid, sortLibre: undefined, reachable: new Map() } });
-        castZoneSpell(get, set, lanceur, spellId, geste(lanceurId), supportUid); // no-op si le sort n'est pas une ZdE chiffrable
+        if (!castZoneSpell(get, set, lanceur, spellId, geste(lanceurId), supportUid) && neViseQueSonLanceur(spell)) castSpell(get, set, lanceur, lanceur, spellId, geste(lanceurId), supportUid);
         bus.emit(EVT.SCENE_DIRTY);
         return;
       }
@@ -155,7 +190,8 @@ export function gestesDeMagie(get: Get, set: Set) {
       const indisponible = refusDuSortIndisponible(lanceur, spell, s.catalogue);
       if (indisponible) return void refuserGesteDuSiege(get, set, indisponible);
       set({ battle: { ...battle, action: 'incantation', selectedSpellId: spellId, selectedSupportUid: undefined, sortLibre: true, reachable: new Map() } });
-      castZoneSpell(get, set, lanceur, spellId, { verbe: 'incanterEnActionGratuite', args: [lanceurId, spellId] }, undefined, true);
+      const geste: GesteRetenu = { verbe: 'incanterEnActionGratuite', args: [lanceurId, spellId] };
+      if (!castZoneSpell(get, set, lanceur, spellId, geste, undefined, true) && neViseQueSonLanceur(spell)) castSpell(get, set, lanceur, lanceur, spellId, geste, undefined, undefined, true);
       bus.emit(EVT.SCENE_DIRTY);
     },
     focaliserLeSort: (lanceurId: string, spellId: string) => {

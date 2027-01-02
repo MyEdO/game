@@ -170,7 +170,7 @@ describe('les fiches des francs-tireurs', () => {
 });
 
 describe('la recherche d’un personnage célèbre', () => {
-  const seule = (c: Condition, id: Bande) => c.kind === 'factionDuGroupe' && c.faction.id === id;
+  const seule = (c: Condition, id: Bande) => c.kind === 'factionDuGroupe' && c.faction?.id === id;
   sousLaCadence('auto');
 
   it('chaque recherche dure un jour, sous un Test de Ragot Intermédiaire, Difficile pour Johann, Nicodemus et la comtesse ; Luthor se présente à qui tient une porte', () => {

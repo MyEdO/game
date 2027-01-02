@@ -18,8 +18,14 @@ import { libelleDeValeur } from '../../data/schemas/grammaire/meta';
 import { reserveVarieeSchema } from '../../data/schemas/grammaire/mecanique/valeursDOp';
 import { acteDeDeverrouillageSchema } from '../../data/schemas/grammaire/valeurs/difficulte';
 import { availabilitySchema, porteeDAssautSchema, preparationSchema } from '../../data/schemas/grammaire/valeurs/enums';
-import { deElide, listeEt, pluriel, t, type MsgKey, type Trous } from '../../i18n';
-import type { NomDeDonnee, PlayerText } from '../../i18n/playerText';
+import {
+  deElide,
+  listeEt,
+  t,
+  type DitEnClair,
+  type MsgKey,
+} from '../../i18n';
+import type { PlayerText } from '../../i18n/playerText';
 import { distanceEnMots, humanizeCondition } from './mots/conditions';
 import { humanizeSansObjet } from './mots/sansObjet';
 import { libelleDeLEvenement } from './mots/noms';
@@ -29,14 +35,8 @@ type RefusParMotif = { [R in RaisonDuRefus as R['motif']]: R };
 /** Le refus du motif `M`. */
 export type RefusDuMotif<M extends keyof RefusParMotif> = RefusParMotif[M];
 
-/** Les motifs que leur texte `refus.<motif>` dit seul : chaque champ est un nom ou un nombre, chaque trou du texte porte
- *  le nom d'un champ. */
-type MotifEnClair = { [M in keyof RefusParMotif]:
-  `refus.${M}` extends infer K extends MsgKey
-    ? [RefusParMotif[M][Exclude<keyof RefusParMotif[M], 'motif'>]] extends [NomDeDonnee | number]
-      ? [Trous<K>] extends [keyof RefusParMotif[M]] ? M : never
-      : never
-    : never }[keyof RefusParMotif];
+/** Les motifs que leur texte `refus.<motif>` dit seul. */
+type MotifEnClair = DitEnClair<RefusParMotif, 'motif', 'refus.'>;
 
 /** Les motifs dont `trousDuRefus` rédige les trous par un `case` : une référence à résoudre, un montant, une raison
  *  emboîtée, un identifiant adressé à l'auteur. @internal */
@@ -107,7 +107,9 @@ function cleDuRefus(r: RaisonDuRefus, cat: Catalogue): MsgKey {
     case 'cibleInattaquable': return r.sort ? 'refus.cibleInattaquable.sort' : 'refus.cibleInattaquable';
     case 'creationInachevee': return `refus.creationInachevee.${r.reste}`;
     case 'magieEndormie': return r.raison === null ? 'refus.magieEndormie' : 'refus.magieEndormie.raison';
+    case 'verrouParActe': return r.acte === 'toilette' ? 'refus.verrouParActe.toilette' : 'refus.verrouParActe';
     case 'competencesDEspece': return r.plus3 ? 'refus.competencesDEspece' : 'refus.competencesDEspece.a5';
+    case 'augmentationsDeCarriere': case 'augmentationsDeCaracteristiques': case 'destinEtResilience': return r.actuel > r.n ? `refus.${r.motif}.trop` : `refus.${r.motif}`;
     default: return `refus.${r.motif}`;
   }
 }
@@ -127,7 +129,7 @@ function trousDuRefus(r: RaisonDuRefus, cat: Catalogue): Parameters<typeof t>[1]
     case 'conditionDOptionNonTenue': return { condition: humanizeCondition(r.condition, [], false, cat) };
     case 'binomeAuBouclier': return { bouclier: r.bouclier };
     case 'elanInsuffisant': return { cout: r.cout, qui: r.qui, avantage: r.avantage };
-    case 'bordeeNoArc': return { navire: r.navire, cote: t(`bord.${r.cote}`) };
+    case 'bordeeNoArc': case 'bordeeDechargee': return { navire: r.navire, cote: t(`bord.${r.cote}`) };
     case 'tirHorsArc': return { arme: r.arme, cote: t(`bord.${r.cote}`) };
     case 'gesteOffertFerme': return { quand: formatImperial(r.rouvre, cat) };
     case 'bourseInsuffisante': return { cout: argentEnMots(r.cout) };
@@ -160,8 +162,7 @@ function trousDuRefus(r: RaisonDuRefus, cat: Catalogue): Parameters<typeof t>[1]
     case 'composantTropCher': return { sort: refLabel('spells', r.sort, undefined, cat), cout: argentEnMots(r.cout) };
     case 'ecartDeTailleImpayable': case 'ecartDeTailleIrremboursable': return { objet: r.objet, cout: argentEnMots(r.cout) };
     case 'contrepartieInsolvable': return { compagnie: r.compagnie, montant: argentEnMots(r.montant) };
-    case 'sortsDuMaitreAtteints': return { qui: r.qui, n: r.n, s: pluriel(r.n) };
-    case 'dotationsDuNiveauSuivant': return { n: r.n, s: pluriel(r.n), actuel: r.actuel };
+    case 'augmentationsDeCarriere': case 'augmentationsDeCaracteristiques': case 'destinEtResilience': return { reste: Math.abs(r.n - r.actuel) };
     case 'competencePrise': return { competence: refLabel('skills', r.competence, undefined, cat), raison: humanizeRefus(r.raison, cat) };
     case 'refuseDInteragir': return { qui: r.qui, psychologie: r.source ?? libelleDePsy(r.psychologie!.id, undefined, undefined, cat) };
     case 'ordreRefuse': return { compagnie: r.compagnie, raison: humanizeRefus(r.raison, cat) };
@@ -176,7 +177,7 @@ function trousDuRefus(r: RaisonDuRefus, cat: Catalogue): Parameters<typeof t>[1]
     case 'matiereManquante': return { objet: refLabel('trappings', r.objet, undefined, cat), matiere: refLabel('trappings', r.matiere, undefined, cat), qui: r.qui };
     case 'objetManquant': return { qui: r.qui, objet: refLabel('trappings', r.objet, undefined, cat) };
     case 'composantManquant': return {
-      qui: r.qui, objet: refLabel('trappings', r.objet, undefined, cat), n: r.unites, s: pluriel(r.unites),
+      qui: r.qui, objet: refLabel('trappings', r.objet, undefined, cat), n: r.unites,
       creatures: r.creatures.map((c) => refLabel('creatures', { id: c }, undefined, cat)).join(t('refus.composantManquant.ou')),
     };
     case 'preparationPerimee': return { objet: r.objet, preparation: libelleDeValeur(preparationSchema, r.preparation) };
@@ -282,7 +283,7 @@ function trousDuRefus(r: RaisonDuRefus, cat: Catalogue): Parameters<typeof t>[1]
     case 'rangeeInconnue': case 'indiceInconnu': case 'jeuInconnu':
     case 'carriereInconnue': case 'especeInconnue': case 'enginInconnu': case 'vehiculeInconnu':
       return { id: r.id };
-    case 'equipeSansPoste': case 'leveeFactionInconnue': case 'leveeProfilInconnu': case 'politiqueInconnue': case 'politiqueSansRepli': case 'politiqueCondition': case 'leveeRythmeNonEntier': case 'leveePlafondNonEntier': case 'scenarioPoidsNonEntier':
+    case 'equipeSansPoste': case 'leveeFactionInconnue': case 'leveeProfilInconnu': case 'politiqueInconnue': case 'politiqueSansRepli': case 'politiqueCondition': case 'politiqueConduite': case 'leveeCondition': case 'leveeRythmeNonEntier': case 'leveePlafondNonEntier': case 'scenarioPoidsNonEntier':
     case 'reponseActiviteInconnue': case 'reponseProfilInconnu': case 'routeSansPlateau':
     case 'plateauDeRouteAbsent': case 'routeSansRencontre': case 'sceneDeLieuAbsente': case 'sceneSansRencontre': case 'enceinteSansAssaut':
     case 'departProfilInconnu': case 'ambitionInconnue': case 'ambitionPersonnelle': case 'ambitionSansOrdres':
