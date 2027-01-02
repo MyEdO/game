@@ -81,7 +81,7 @@ export type Effet =
    * du rendu, à défaut son impact. L'hôte reçoit le lieu de chaque case sous la clé `x,y,z`.
    * Ses `cases` sont celles que le groupe voit ; `de`, `depart` et `trajet` valent `null` quand l'auteur est hors de vue.
    */
-  | { quoi: 'zone'; de: string | null; centre: CaseDEffet; cases: CaseDEffet[]; couleur: string; depart: PhaseRendue | null; trajet: TrajetRendu | null; nappe: PhaseRendue | null }
+  | { quoi: 'zone'; de: string | null; sort?: string; centre: CaseDEffet; cases: CaseDEffet[]; couleur: string; depart: PhaseRendue | null; trajet: TrajetRendu | null; nappe: PhaseRendue | null }
   /**
    * Les `flottants` d'un coup ou d'une incantation montent de la cible à son arrivée, l'un après l'autre : les Blessures
    * perdues (`-N`, à la teinte du critique sur un critique), « Encaissé » sans Blessure, « Paré », « Esquivé » ou « Raté »
@@ -233,16 +233,14 @@ const flottant = (genre: GenreDeFlottant, texte: string, critique = false): Flot
 /** Ce qu'une touche rend lisible : touchée, ses Blessures (ou encaissée sans Blessure), hors de combat ; manquée, paré
  *  ou esquivé quand la cible s'est défendue, raté sinon. */
 interface BilanDeTouche {
-  hit?: boolean;
   woundsLost?: number;
   defenderDefeated?: boolean;
 }
 
-/** Les flottants de la touche `r` : `critique` d'un Coup Critique ; la `defense` dont la cible l'a emporté, `aucune` sinon. */
-function flottantsDeLaTouche(r: BilanDeTouche, critique: boolean, defense: ChargeDAttaque['defense']): Flottant[] {
-  if (!r.hit) return [defense === 'aucune' ? flottant('rate', tr('fx.rate')) : flottant('defense', tr(`fx.${defense}`))];
+function flottantsDeLaTouche(r: BilanDeTouche, issue: IssueDuCoup, defense: ChargeDAttaque['defense']): Flottant[] {
+  if (issue === 'manque' || issue === 'pare') return [defense === 'aucune' ? flottant('rate', tr('fx.rate')) : flottant('defense', tr(`fx.${defense}`))];
   return [
-    (r.woundsLost ?? 0) > 0 ? flottant('blessures', tr('fx.blessures', { n: r.woundsLost! }), critique) : flottant('encaisse', tr('fx.encaisse')),
+    (r.woundsLost ?? 0) > 0 ? flottant('blessures', tr('fx.blessures', { n: r.woundsLost! }), issue === 'critique') : flottant('encaisse', tr('fx.encaisse')),
     ...(r.defenderDefeated ? [flottant('horsDeCombat', tr('fx.horsDeCombat'))] : []),
   ];
 }
@@ -371,7 +369,7 @@ const incantationRatee = (sort: string, couleur: string, de: string, cat: Catalo
  *  la phase de zone du rendu, à défaut celle de son impact. */
 function zone(rendu: RenduDef, couleur: string, z: ChargeDeZone, distanceM: number): EffetEmis {
   return {
-    quoi: 'zone', de: z.de, centre: z.centre, cases: z.tiles, couleur, depart: depart(rendu),
+    quoi: 'zone', de: z.de, ...(z.sort ? { sort: z.sort } : {}), centre: z.centre, cases: z.tiles, couleur, depart: depart(rendu),
     trajet: distanceM > 0 ? trajet(rendu, distanceM) : null,
     nappe: phase(rendu.zoneVisuel ?? rendu.impactVisuel, rendu.zoneSon ?? rendu.impactSon),
   };
@@ -464,6 +462,9 @@ function zonesQuiDurent(zones: readonly BattleZone[], montree: (c: PoseDeZone['c
   });
 }
 
+/** CRB 025 l.25 */
+export const toucheDeLArme = (a: Extract<ChargeDAttaque, { weapon: Weapon }>): boolean => a.result.hit && a.coup.issue.genre !== 'manque';
+
 /** L'effet de l'attaque `a`, entre deux combattants posés à `distanceM` mètres l'un de l'autre : l'attaque spéciale d'une
  *  créature sur sa cible, le coup du rendu de sa manœuvre, touché quand ses effets s'appliquent, manqué sinon ; un sort,
  *  au rendu du Domaine où le lance `auteur`. */
@@ -476,13 +477,13 @@ function effetDeLAttaque(a: ChargeDAttaque, auteur: Combatant | undefined, dista
     const { rendu, couleur } = renduDuSort(a.spell, auteur, cat, a.domaine);
     if (!a.projectile) return incantation(a.spell, rendu, couleur, a.from, a.to);
     const issue: IssueDuCoup = !a.result.hit ? 'manque' : (a.result.critiques ?? 0) > 0 ? 'critique' : 'touche';
-    return coup(rendu, couleur, issue, a.from, a.to, distanceM, null, flottantsDeLaTouche(a.result, issue === 'critique', 'aucune'));
+    return coup(rendu, couleur, issue, a.from, a.to, distanceM, null, flottantsDeLaTouche(a.result, issue, 'aucune'));
   }
   const rendu = renduDeLArme(a.weapon, cat);
-  const gagnee = a.result.advantageTo === 'defenseur'; // ni statu quo, ni Localisation absente : LDB 12 l.160 ; EERC 030 l.39
+  const gagnee = a.result.advantageTo === 'defenseur'; // LDB 12 l.160 ; EERC 030 l.39
   const pare = gagnee && a.parryWeapon !== undefined;
-  const issue: IssueDuCoup = a.result.hit ? (a.result.critical ? 'critique' : 'touche') : pare ? 'pare' : 'manque';
-  const flottants = flottantsDeLaTouche(a.result, issue === 'critique', gagnee ? a.defense : 'aucune');
+  const issue: IssueDuCoup = toucheDeLArme(a) ? (a.result.critical ? 'critique' : 'touche') : pare ? 'pare' : 'manque';
+  const flottants = flottantsDeLaTouche(a.result, issue, gagnee ? a.defense : 'aucune');
   return coup(rendu, rendu.couleur, issue, a.from, a.to, distanceM, pare ? renduDeLArme(a.parryWeapon!, cat) : null, flottants);
 }
 
@@ -581,8 +582,9 @@ function aLaVueDuGroupe(etat: Jeu, e: EffetEmis): Effet[] {
     case 'zone': {
       const cases = e.cases.filter(caseDeZoneEnVue(etat));
       if (!cases.length) return [];
-      const auteur = enVue(e.de) ? {} : { de: null, depart: null, trajet: null };
-      return [{ ...e, ...auteur, cases: cases.flatMap(semisDeLaPart) }];
+      const { sort: _sort, ...sansSort } = e;
+      const visible = enVue(e.de) ? e : { ...sansSort, de: null, depart: null, trajet: null };
+      return [{ ...visible, cases: cases.flatMap(semisDeLaPart) }];
     }
     case 'flottant':
       if (e.sur !== null) return enVue(e.sur) ? [e] : [];

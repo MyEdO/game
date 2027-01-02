@@ -492,7 +492,7 @@ export {
 export { avecLaLisiere, sceneEnJeu, type Lisiere } from './lisiere';
 export { ambientScalar, solEnVue, type PartVue } from './monde/vision';
 export { entreesDeLaVue, regardsDuGroupe } from './visionState';
-export { effetsDeLAppel, nappesEnVue, type Effet } from './effetsDeLAppel';
+export { effetsDeLAppel, nappesEnVue, toucheDeLArme, type Effet } from './effetsDeLAppel';
 export {
   combattantEnVue,
   formeInapercue,

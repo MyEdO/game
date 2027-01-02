@@ -13,6 +13,7 @@ import {
   avecRencontres,
   campOf,
   effetsDeLAppel,
+  toucheDeLArme,
   EVT,
   isOutOfAction,
   porteurEnVue,
@@ -102,8 +103,7 @@ function faitsDuResultat(r: ResultatDeLAppel): FaitDuCombat[] {
   });
 }
 
-/** Le coup d'une `ChargeDAttaque` : une arme touche (`AttackResult.hit`) ; un sort à projectile touche
- *  (`MissileResult.hit`) ; un autre sort porte s'il est lancé et non dissipé (`CastResult.cast`). */
+/** Le relevé du coup après résolution de l'attaque. */
 function coupDe(a: ChargeDAttaque, battle: Jeu['battle']): Coup {
   const [de, vers] = [a.from, a.to].map((id) => battle?.combatants.find((c) => c.id === id));
   const base = { de: a.from, vers: a.to, genre: a.kind, allie: !!de && !!vers && campOf(de) === campOf(vers) };
@@ -113,7 +113,7 @@ function coupDe(a: ChargeDAttaque, battle: Jeu['battle']): Coup {
     return { ...base, touche, blessures: a.projectile ? a.result.woundsLost ?? 0 : 0, sort: a.spell };
   }
   if (a.kind === 'creature') return { ...base, touche: a.result.hit, blessures: 0 };
-  return { ...base, touche: a.result.hit, blessures: a.result.woundsLost ?? 0, coup: a.coup };
+  return { ...base, touche: toucheDeLArme(a), blessures: a.result.woundsLost ?? 0, coup: a.coup };
 }
 
 /** Un adversaire de la rencontre : un ennemi authoré (créature, statbloc, PNJ prédéfini ou de carrière, son camp et son

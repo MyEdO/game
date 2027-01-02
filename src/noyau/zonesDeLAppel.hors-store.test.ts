@@ -105,7 +105,7 @@ describe('les zones d’effet de l’appel (#3783)', () => {
     expect(zones[0]).toMatchObject({ de: 'lanceur', centre: { x: 9, y: 5 }, sort: COMETE.id });
     expect(zones[0].tiles).toHaveLength(9);
     const domaine = entreeDe('domains', COMETE.domain?.id, catalogueDuProcessus())!;
-    expect(laZone()).toMatchObject({ couleur: domaine.couleur, trajet: { projectile: 'eclair' } });
+    expect(laZone()).toMatchObject({ sort: COMETE.id, couleur: domaine.couleur, trajet: { projectile: 'eclair' } });
   });
 
   it('la zone persistante d’un sort (Mur de feu) : le sort la nomme, sa nappe est celle de son Domaine', () => {

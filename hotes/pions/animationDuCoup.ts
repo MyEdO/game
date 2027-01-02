@@ -42,6 +42,7 @@ import {
   sansElan,
   volDe,
   prepareDe,
+  arriveeDuSort,
   type DuGeste,
   LE_CRI_PART_MS,
   type ReponseAuCri,
@@ -56,6 +57,7 @@ import {
   prisEnsemble,
   approcheDe,
   zoneDuCoup,
+  zoneDeLIncantation,
   reponseAuCri,
   ensemble,
   peurDuCri,
@@ -438,17 +440,22 @@ function jouerLeCoup(e: DuCoup, rang: number, t0: number, graine: number) {
 }
 
 /** Une incantation : la canalisation du lanceur, puis, réussie, son arrivée sur la cible ; ses flottants. */
-function jouerLIncantation(e: Extract<Effet, { quoi: 'incantation' }>, t0: number, graine: number) {
+function jouerLIncantation(e: Extract<Effet, { quoi: 'incantation' }>, t: number, graine: number, blesse: boolean) {
+  const t0 = e.rangZone === undefined ? t + prepareDe(e, JOUES) : t, arrivee = t + arriveeDuSort(e, JOUES);
   const vers = figureDe(e.vers);
   if (!vers) return;
   const de = e.de === null ? null : figureDe(e.de), k = aLaMesure(echelleDe(vers));
-  const main = de ? envoyer(de, e, piedDe(vers), 0, t0, graine) : undefined;
-  if (de) {
+  const main = de && e.rangZone === undefined ? envoyer(de, e, piedDe(vers), 0, t0, graine) : undefined;
+  if (de && e.rangZone === undefined) {
     if (e.depart?.visuel) visuel(e.depart.visuel, piedDe(de), e.couleur, aLaMesure(echelleDe(de)), e.reussie ? t0 - prepareDe(e, JOUES) : t0, e.reussie ? graine : hash32('sceau', e.sort), 1, undefined, main);
     sonner(e.depart?.son, t0);
   }
-  const arrivee = t0 + CRENEAU_MS / 2;
-  if (e.reussie && e.arrivee?.visuel && de !== vers) plusTard(t0, () => {
+  if (blesse && de !== vers) {
+    const pas = enCours!.vus.dessin!;
+    recevoir(vers, 'touche', de ? ecartDe(vers, de)[0] : 0, arrivee, vitesseDuCombat(), pas.plateau.some((c) => c.id === e.vers && seCouche(c, pas.marques[c.id])));
+    plusTard(arrivee, () => { auChoc(vers); animer(vers, 'frappe'); });
+  }
+  if (e.rangZone === undefined && e.reussie && e.arrivee?.visuel && de !== vers) plusTard(t0, () => {
     const ms = (CRENEAU_MS + CRENEAU_MS / 2) / vitesseDuCombat(), pions = $('.pions');
     tenirLaScene(pions, [vers], ms, differer);
     seRetirer(devant(pions, vers, null), ms, differer);
@@ -508,7 +515,7 @@ function jouerLeGeste(e: DuGeste, t: number, graine: number, tous: readonly stri
 }
 
 /** Une zone : le départ de son auteur, le vol jusqu'à son centre, puis sa nappe sur chacune de ses `cases` où aucun de ses coups ne la peint déjà. */
-function jouerLaZone(e: Extract<Effet, { quoi: 'zone' }>, t0: number, graine: number) {
+function jouerLaZone(e: Extract<Effet, { quoi: 'zone' }>, rang: number, t0: number, graine: number) {
   const de = e.de === null ? null : figureDe(e.de), k = aLaMesure(de ? echelleDe(de) : ECHELLE_DES_FIGURINES), centre = plateau!.centre(e.centre.x, e.centre.y, 1, e.centre.z ?? 0);
   let arrivee = t0;
   if (de) {
@@ -517,7 +524,7 @@ function jouerLaZone(e: Extract<Effet, { quoi: 'zone' }>, t0: number, graine: nu
     sonner(e.depart?.son, t0);
     if (e.trajet) arrivee += dureeDuVol(e.trajet, e.nappe?.visuel);
   }
-  const nappe = e.nappe?.visuel, pas = enCours!.pas[enCours!.i], pris = pas.plateau.filter((p) => pas.effets.some((c) => (c.quoi === 'coup' || c.quoi === 'incantation') && c.de === e.de && c.vers === p.id && c.arrivee?.visuel === nappe));
+  const nappe = e.nappe?.visuel, pas = enCours!.pas[enCours!.i], pris = pas.plateau.filter((p) => pas.effets.some((c, i) => (c.quoi === 'coup' || (c.quoi === 'incantation' && zoneDeLIncantation(pas.effets, i) === rang)) && c.de === e.de && c.vers === p.id && c.arrivee?.visuel === nappe));
   if (nappe) e.cases.filter((c) => !pris.some((p) => p.pos?.[0] === c.x && p.pos[1] === c.y)).forEach((c, i) => visuel(nappe, plateau!.centre(c.x, c.y, 1, c.z ?? 0), e.couleur, k * 0.8, arrivee + (i % 5) * 40, graine + 2 + i));
   sonner(e.nappe?.son, arrivee);
 }
@@ -623,7 +630,7 @@ function seRuer(el: HTMLElement, { x, y, z = 0 }: CaseDEffet, sur: HTMLElement, 
 
 /** Joue les effets d'un pas, chacun dans son créneau, à la suite ; rend quand chacun commence. */
 export function jouerLesEffets(effets: readonly Effet[]): readonly number[] {
-  const libre = !!plateau!.terrain.libre, { debuts, duree } = fileDesEffets(effets, libre, JOUES), partis = new Set<string>(); let frappe = false;
+  const libre = !!plateau!.terrain.libre, { debuts, duree, sortsQuiBlessent } = fileDesEffets(effets, libre, JOUES), partis = new Set<string>(); let frappe = false;
   if (effets.some((e) => impactAuPlateau(e))) { tenirLaVue(duree + SUITE_DES_EFFETS_MS); dire($('.pions'), duree / vitesseDuCombat() + 900, differer); }
   const annonces = new Map<string, Set<string>>();
   for (const e of effets) if (e.quoi === 'flottant' && e.etat && e.sur && figureDe(e.sur)) {
@@ -636,7 +643,7 @@ export function jouerLesEffets(effets: readonly Effet[]): readonly number[] {
     if (groupe && effet.quoi === 'flottant' && effet.sur !== porteurs.values().next().value) return;
     const e = groupe && effet.quoi === 'flottant' ? { ...effet, flottant: { ...effet.flottant, texte: `${effet.flottant.texte} × ${porteurs.size}` } } : effet;
     const t = debuts[i], graine = (enCours!.i + 1) * 101 + i * 7;
-    const pris = prisEnsemble(effets, i), approche = approcheDe(effets, i), cadre = cadreDe(effets, i), deZone = zoneDuCoup(effets, i) >= 0;
+    const pris = prisEnsemble(effets, i), approche = approcheDe(effets, i), cadre = cadreDe(effets, i), deZone = zoneDuCoup(effets, i) >= 0 || (e.quoi === 'incantation' && e.rangZone !== undefined);
     if (deZone && e.quoi === 'coup') plusTard(t, () => { const vers = figureDe(e.vers); $('.pions').querySelectorAll('.cible').forEach((q) => q.classList.remove('cible')); vers?.classList.add('cible'); });
     /** Un cri qui vise au-delà de la vue l'y mène, le temps d'y voir son effet. */
     const reponse = reponseAuCri(effets, i), lui = reponse && figureDe(reponse.qui);
@@ -673,8 +680,8 @@ export function jouerLesEffets(effets: readonly Effet[]): readonly number[] {
     if ((deZone || e.quoi === 'zone') && pris.length) { const premier = deZone ? i : effets.findIndex((c) => c.quoi === 'coup' && c.vers === pris[0]); rebondir(effets, premier, pris, debuts, graine); }
     /** Ce qui suit la marche de l'un des siens part d'où elle l'a mené ; ce qui suit un coup, à l'heure des horloges que son choc a retenues. */
     const de = 'de' in e ? e.de : null, vers = 'vers' in e ? e.vers : null;
-    if (frappe || (e.quoi !== 'geste' && [de, vers].some((id) => id !== null && partis.has(id)))) plusTard(t, () => jouerLEffet(e, i, 0, graine, pris));
-    else jouerLEffet(e, i, t, graine, pris);
+    if (frappe || (e.quoi !== 'geste' && [de, vers].some((id) => id !== null && partis.has(id)))) plusTard(t, () => jouerLEffet(e, i, 0, graine, pris, sortsQuiBlessent.has(i)));
+    else jouerLEffet(e, i, t, graine, pris, sortsQuiBlessent.has(i));
     frappe ||= e.quoi === 'coup';
   });
   return debuts;
@@ -709,13 +716,13 @@ function rebondir(effets: readonly Effet[], i: number, pris: readonly string[], 
 }
 
 /** Joue à partir de `t` l'effet `e` de rang `rang` d'un pas, hors un déplacement. */
-function jouerLEffet(e: Exclude<Effet, DuDeplacement>, rang: number, t: number, graine: number, tous: readonly string[]) {
+function jouerLEffet(e: Exclude<Effet, DuDeplacement>, rang: number, t: number, graine: number, tous: readonly string[], sortQuiBlesse: boolean) {
   /** Un sort dit son nom dès qu'il s'incante, une Psychologie le sien dès qu'elle emporte l'un des siens contre un autre. */
-  const sort = 'depart' in e && e.depart && e.de !== null ? e.quoi === 'incantation' ? e.sort : enCours!.pas[enCours!.i].coups.find((c) => c.de === e.de && c.sort)?.sort : undefined;
+  const sort = 'depart' in e && e.depart && e.de !== null ? e.quoi === 'incantation' || e.quoi === 'zone' ? e.sort : enCours!.pas[enCours!.i].coups.find((c) => c.de === e.de && c.sort)?.sort : undefined;
   const dit: DuGeste | null = sort && 'depart' in e && e.de !== null ? { quoi: 'geste', de: e.de, entite: { kind: 'sort', id: sort }, couleur: e.couleur, rendu: null, cause: null, vers: null } : e.quoi === 'coup' && !e.trajet && e.de !== null ? emporteContreLesSiens(e.de, e.vers, enCours!.pas[enCours!.i]) : null;
   if (dit) jouerLeGeste(dit, t, graine + 3, []);
-  if (e.quoi === 'coup') jouerLeCoup(e, rang, t + prepareDe(e, JOUES), graine); else if (e.quoi === 'incantation') jouerLIncantation(e, t + prepareDe(e, JOUES), graine);
-  else if (e.quoi === 'zone') jouerLaZone(e, t + prepareDe(e, JOUES), graine);
+  if (e.quoi === 'coup') jouerLeCoup(e, rang, t + prepareDe(e, JOUES), graine); else if (e.quoi === 'incantation') jouerLIncantation(e, t, graine, sortQuiBlesse);
+  else if (e.quoi === 'zone') jouerLaZone(e, rang, t + prepareDe(e, JOUES), graine);
   else if (e.quoi === 'geste') jouerLeGeste(e, t + prepareDe(e, JOUES), graine, tous, reponseAuCri(enCours!.pas[enCours!.i].effets, rang));
   else if (e.quoi === 'flottant') {
     const figure = e.sur === null ? null : figureDe(e.sur);

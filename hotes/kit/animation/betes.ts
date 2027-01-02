@@ -78,7 +78,7 @@ export function poseDeLaBete(corps: Corps, allure: Allure) {
   const racine = incliner(penche);
   const hanches = corps.jambes && allure.marche ? incliner(allure.penche ?? 0) : racine;
   const pattes = nommee.has('tete') ? racine : incliner(penche * adoucie(((allure.plie ?? 0) - 0.45) / 0.55));
-  const pivot = corps.jambes ? Math.abs(allure.torse ?? 0) : 0;
+  const pivot = Math.abs(allure.torse ?? 0);
   const appui = nommee.get('pied-droite'), libre = nommee.get('pied-gauche'), cuisse = nommee.get('jambe-gauche');
   let rassemble = 0;
   if (pivot && appui && libre && cuisse) {
@@ -93,11 +93,7 @@ export function poseDeLaBete(corps: Corps, allure: Allure) {
     const porteuse = q.parent === undefined ? undefined : nommee.get(q.parent);
     const base = porteuse ? poser(porteuse) : q.nom.startsWith('patte-') ? pattes : q.nom.startsWith('jambe-') || q.nom === 'queue' ? hanches : racine;
     const pas = q === cuisse ? rassemble : q === libre ? -rassemble : 0;
-    let m = composee(base, articulation(q.pivot, angle(q.nom) + pas));
-    if (pivot && (q.nom === 'tete' || q.nom === 'queue' || q.nom.startsWith('bras-'))) {
-      const recentre = q.nom === 'tete' ? 1 : q.nom === 'queue' ? 0.7 : 0.28;
-      m = composee([1, 0, 0, 1, -q.pivot[0] * pivot * recentre, 0], m);
-    }
+    const m = composee(base, articulation(q.pivot, angle(q.nom) + pas));
     poses.set(q, m);
     return m;
   };
@@ -128,7 +124,40 @@ export function poseDeLaBete(corps: Corps, allure: Allure) {
   const flanc = !corps.jambes && nommee.has('tete') ? adoucie(((allure.plie ?? 0) - 0.58) / 0.42) : 0;
   const hauteur = 1 - 0.36 * flanc;
   const sol: Matrice = [1, 0, 0.3 * flanc, hauteur, -0.3 * flanc * bas, y - hauteur * bas];
-  return (q: PieceDuCorps) => composee(sol, poser(q));
+  if (!pivot) return (q: PieceDuCorps) => composee(sol, poser(q));
+
+  /** Chaque chaîne conserve sa largeur propre quand les épaules et les hanches se superposent. */
+  const tronc = nommee.get('corps') ?? nommee.get('buste'), tete = nommee.get('tete');
+  const largeur = tronc?.boite[2] ?? corps.largeur;
+  const deFace = new Map<string, Matrice>();
+  const projeter = (q: PieceDuCorps): Matrice => {
+    const deja = deFace.get(q.nom);
+    if (deja) return deja;
+    const parent = q.parent && nommee.get(q.parent);
+    const patte = /^patte-(avant|arriere)(-loin)?$/.test(q.nom);
+    const yeux = !tete && (q.nom === 'yeux' || q.nom === 'sourcils');
+    const gueule = !tete && (q.nom === 'machoire' || q.nom === 'crocs-du-haut');
+    const piece = (yeux && nommee.get('yeux')) || (gueule && nommee.get('machoire')) || q;
+    const [u, v, l, h] = piece.boite;
+    const centre = parLaMatrice(poser(piece), u + l / 2, v + h / 2)[0];
+    let cible = 0, facteur = 1;
+    if (patte) {
+      const loin = q.nom.endsWith('-loin');
+      const cote = nommee.has('patte-avant-loin') ? (loin ? 1 : -1) : Math.sign(q.pivot[0]);
+      cible = cote * largeur * (q.nom.startsWith('patte-avant') ? 0.17 : 0.13);
+      facteur = 0.81;
+    } else if (q.nom === 'queue') facteur = 0.32;
+    else if (q.nom === 'tete' || q.nom === 'cou') facteur = 0.76;
+    else if (q.nom === 'corps' || q.nom === 'buste') facteur = tete ? 0.58 : 0.91;
+    else if (gueule) facteur = 0.9;
+    else if (!yeux && parent) return projeter(parent);
+    else if (!yeux) cible = q.nom.startsWith('bras-') ? centre * 0.72 : centre;
+    const echelle = 1 + pivot * (facteur - 1);
+    const projection: Matrice = [echelle, 0, 0, 1, pivot * (cible - facteur * centre), 0];
+    deFace.set(q.nom, projection);
+    return projection;
+  };
+  return (q: PieceDuCorps) => composee(sol, composee(projeter(q), poser(q)));
 }
 
 /** La pointe des griffes du premier plan, sur la patte ou son dernier segment. */

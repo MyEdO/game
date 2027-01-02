@@ -313,6 +313,12 @@ describe('effetsDeLAppel — le rendu de chaque coup, incantation et son de l’
     expect(effetsDeLAppel(avec(), evenements)).toMatchObject([{ quoi: 'geste', de: effraye.id, cause: null, vers: null }]);
   });
 
+  it('le coup nié par le Destin joue un manque même si le jet touchait (CRB 025 l.25)', () => {
+    const result = { ...coup({ hit: true, woundsLost: 0, sansPrise: 'destin', advantageTo: null }), issue: issueDuCoupDeTest(false) };
+    const e = unSeul(emis({ kind: 'melee', from: 'a', to: 'b', defense: 'parade', result, weapon: arme({ subType: 'base' }) }));
+    expect(e).toMatchObject({ quoi: 'coup', issue: 'manque', flottants: [{ genre: 'rate' }] });
+  });
+
   it('les flottants d’un coup à son arrivée : ses Blessures, critiques à leur teinte, encaissé, hors de combat ; paré ou esquivé, raté', () => {
     const epee = arme({ subType: 'base' });
     const flottants = (defense: 'parade' | 'esquive' | 'aucune', r: Partial<AttackResult>) => {

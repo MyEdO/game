@@ -299,7 +299,6 @@ function jouerLeGeste(f: Figurant, ms: number): ReturnType<typeof enScene> {
   const court = courses.find(({ de, a }) => ms >= de && ms < a), tourne = apres !== avant;
   if (!corps.bras) {
     const versLaGauche = (ms >= volte ? apres : avant) < 0, pivot = tourne ? adoucie(1 - Math.abs(ms - volte) / VOLTE_MS) : 0;
-    const mince = corps.jambes ? 1 : 1 - 0.14 * pivot;
     const allure: Allure = court ? { vue: 'profil', marche: trajet(ms, court.etapes, 1).marche, visage: { ouvre: court.charge ? 0.8 : 0.15 } } : allureDeLaBete(corps, ms, tous(f), f.assaut === 'cornes' ? null : f.mord);
     const quadrupede = estQuadrupede(corps);
     if (court && quadrupede && allure.marche) {
@@ -409,20 +408,20 @@ function jouerLeGeste(f: Figurant, ms: number): ReturnType<typeof enScene> {
       allure.queue = 0.19 * poussee;
       allure.bassin = [(allure.bassin?.[0] ?? 0) - 0.1 * pasDeLaBete(corps) * poussee, 0];
     }
-    if (!corps.jambes && pivot && !f.couche && court) {
-      const plante = (ms < volte ? 1 : -1) * pivot;
-      allure.plie = (allure.plie ?? 0) + 0.26 * pivot;
-      allure.hoche = (allure.hoche ?? 0) + 0.22 * plante;
-      allure.queue = (allure.queue ?? 0) - 0.37 * plante;
-      if (allure.marche) allure.marche.ampleur *= 1 - 0.68 * pivot;
-    }
-    if (corps.jambes && pivot && !f.couche) {
+    if (pivot && !f.couche) {
       allure.torse = ms < volte ? pivot : -pivot;
       if (allure.marche) allure.marche.ampleur *= 1 - pivot;
-      allure.hoche = (allure.hoche ?? 0) + 0.18 * pivot;
-      allure.queue = -0.32 * pivot;
+      if (corps.jambes) {
+        allure.hoche = (allure.hoche ?? 0) + 0.18 * pivot;
+        allure.queue = -0.32 * pivot;
+      } else {
+        const plante = allure.torse * (1 - pivot);
+        if (court) allure.plie = (allure.plie ?? 0) + 0.16 * pivot;
+        allure.hoche = (allure.hoche ?? 0) + 0.22 * plante;
+        allure.queue = (allure.queue ?? 0) - 0.37 * plante;
+      }
     }
-    return { place, allure: { ...allure, versLaGauche, mince } };
+    return { place, allure: { ...allure, versLaGauche } };
   }
   if (court) {
     const { marche } = trajet(ms, court.etapes, 1), versLaGauche = (ms >= volte ? apres : avant) < 0, ecart = Math.abs(ms - volte);

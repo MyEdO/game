@@ -12,7 +12,9 @@ import { changeDArmes, pionsDuPlateau } from './mesuresDesPions';
 import { type Dessin, passageDuCri } from '../kit/encre';
 
 /** Ce qu'un pas donne à voir (`effetsDeLAppel`). */
-export type Effet = Pas['effets'][number];
+type EffetDuPas = Pas['effets'][number];
+type Incantation = Extract<EffetDuPas, { quoi: 'incantation' }> & { rangZone?: number };
+export type Effet = Exclude<EffetDuPas, { quoi: 'incantation' }> | Incantation;
 export type DuCoup = Extract<Effet, { quoi: 'coup' }>;
 /** La case d'un effet. */
 export type CaseDEffet = NonNullable<Extract<Effet, { quoi: 'flottant' }>['case']>;
@@ -72,13 +74,14 @@ export const rugitSurEux = (e: Effet): e is DuGeste => e.quoi === 'geste' && e.e
 export const soigne = (e: Effet): boolean => e.quoi === 'geste' && actionDeLEntite(e.entite)?.mode === 'soins';
 export const roule = (e: Effet): boolean => e.quoi === 'geste' && e.entite.kind === 'action' && e.entite.id === 'roulade';
 export const rompt = (e: Effet): boolean => e.quoi === 'geste' && actionDeLEntite(e.entite)?.run === 'rompreLEngagement';
-/** Le geste ou le coup que suit le flottant de rang `i`, sur qui il porte, et son rang parmi ceux qui s'y disent déjà ; `null` pour un flottant seul. */
-export function resultatDe(effets: readonly Effet[], i: number): { cause: DuGeste | DuCoup; rang: number; n: number } | null {
+/** Le geste, le coup ou l’incantation que suit le flottant de rang `i`, sur qui il porte, et son rang parmi ceux qui s'y disent déjà ; `null` pour un flottant seul. */
+export function resultatDe(effets: readonly Effet[], i: number): { cause: DuGeste | DuCoup | Incantation; rang: number; n: number } | null {
   const e = effets[i];
   if (e.quoi !== 'flottant' || e.sur === null) return null;
   let j = i - 1, n = 0;
   for (; j >= 0 && (effets[j].quoi === 'flottant' || effets[j].quoi === 'son'); j--) { const a = effets[j]; if (a.quoi === 'flottant' && a.sur === e.sur) n++; }
   const cause = effets[j];
+  if (cause?.quoi === 'incantation' && cause.reussie && cause.vers === e.sur && (e.flottant.genre === 'blessures' || e.flottant.genre === 'etat')) return { cause, rang: j, n };
   return (cause?.quoi === 'geste' && (cause.de === e.sur || (soigne(cause) && cause.vers === e.sur) || (rugitSurEux(cause) && e.flottant.genre === 'defense'))) || (cause?.quoi === 'coup' && cause.vers === e.sur && e.flottant.genre === 'etat') ? { cause, rang: j, n } : null;
 }
 /** Le rang de la peur que gagnent ceux que prend le cri de l'effet de rang `i` ; -1 sans elle. */
@@ -98,6 +101,8 @@ export const LE_CRI_PART_MS = RUGIT_MS[0];
 export const LE_CRI_ARRIVE_MS = LE_CRI_PART_MS + 160;
 /** Le temps que prend, avant que cela parte, un tir ou un sort dont le studio joue l'auteur, ou le champ qui vient montrer ce qui les prend. */
 export const prepareDe = (e: Effet, { avantLeTir }: Joues): number => (prendQuelquUn(e) ? LE_CHAMP_SE_POSE_MS + (e.cause ? LE_CRI_PART_MS : 0) : rugitSurEux(e) ? LE_CHAMP_SE_POSE_MS : (e.quoi === 'coup' && e.trajet || e.quoi === 'incantation' || e.quoi === 'zone') && e.de !== null ? avantLeTir(e.de) : 0);
+
+export const arriveeDuSort = (e: Incantation, joues: Joues): number => e.rangZone === undefined ? prepareDe(e, joues) + CRENEAU_MS / 2 : 0;
 
 /** Se déplace-t-il de lui-même ? */
 export const deLuiMeme = (e: DuDeplacement): boolean => e.allure !== 'repousse';
@@ -204,15 +209,33 @@ export function zoneDuCoup(effets: readonly Effet[], i: number): number {
 }
 /** Le coup de rang `i` touche-t-il l'un de ceux que la zone de rang `z` prend ailleurs, plus loin que son éclat ? */
 export const ailleurs = (effets: readonly Effet[], i: number, z: number): boolean => Math.abs((effets[i] as DuCoup).trajet!.dureeS - (effets[z] as DuCoup).trajet!.dureeS) >= MEME_ECLAT_S;
+export function zoneDeLIncantation(effets: readonly Effet[], i: number): number {
+  const e = effets[i];
+  if (e.quoi !== 'incantation' || !e.reussie || e.de === null) return -1;
+  for (let j = i - 1; j >= 0; j--) {
+    const a = effets[j];
+    if (a.quoi === 'zone') return a.de === e.de && a.sort === e.sort ? j : -1;
+    if (a.quoi === 'son' || a.quoi === 'flottant') continue;
+    if (a.quoi !== 'incantation' || !a.reussie || a.sort !== e.sort || a.de !== e.de) return -1;
+  }
+  return -1;
+}
 /** Les `effets`, où ceux que prend une zone n'attendent que son arrivée : elle seule est incantée, vole et porte jusqu'à eux. */
-export const dUnSeulJet = (effets: readonly Effet[]): Effet[] => effets.map((e, i) => (e.quoi === 'coup' && zoneDuCoup(effets, i) >= 0 ? { ...e, de: null, depart: null, trajet: null } : e));
+export const dUnSeulJet = (effets: readonly Effet[]): Effet[] => effets.map((e, i) => {
+  if (e.quoi === 'coup' && zoneDuCoup(effets, i) >= 0) return { ...e, de: null, depart: null, trajet: null };
+  if (e.quoi !== 'incantation') return e;
+  const rangZone = zoneDeLIncantation(effets, i), zone = effets[rangZone];
+  if (zone?.quoi !== 'zone') return e;
+  const arrivee = e.arrivee?.son && e.arrivee.son.id === zone.nappe?.son?.id ? { ...e.arrivee, son: null } : e.arrivee;
+  return { ...e, rangZone, depart: null, arrivee };
+});
 
 /** Le temps de lire ce qu'annonce qui s'en va aussitôt : son mot le suit. */
 const SE_DIT_MS = 300;
 /** Quand commence chacun des `effets`, l'un après l'autre, et ce qu'ils durent : ceux d'un même mal ensemble, l'un à peine après l'autre (`passagesDe`), avant la marche de qui les fait céder ;
  *  ceux que prend une zone, quand elle arrive, puis ceux qu'elle prend ailleurs, le temps que la vue y aille ; le geste de qui vient de se déplacer, sa Charge ou sa Course, se dit à son départ et le suit, sans créneau à lui, comme le chiffre que donne un geste. */
-export function fileDesEffets(effets: readonly Effet[], libre: boolean, joues: Joues): { debuts: number[]; duree: number } {
-  const debuts: number[] = [], departs = new Map<string, number>();
+export function fileDesEffets(effets: readonly Effet[], libre: boolean, joues: Joues): { debuts: number[]; duree: number; sortsQuiBlessent: ReadonlySet<number> } {
+  const jouables = dUnSeulJet(effets), sortsQuiBlessent = new Set<number>(), debuts: number[] = [], departs = new Map<string, number>();
   /** Qui tombe hors de combat ne dit plus ses États. */
   const gisants = new Set(effets.flatMap((e) => (e.quoi === 'coup' && e.flottants.some(({ genre }) => genre === 'horsDeCombat') ? [e.vers] : [])));
   let t = 0;
@@ -228,9 +251,24 @@ export function fileDesEffets(effets: readonly Effet[], libre: boolean, joues: J
     if (parti !== undefined) { debuts[i] = parti; return; }
     if (peurDuCri(effets, i) > 0) { const j = peurDuCri(effets, i); gagner(i, null); t = Math.max(t + creneauDe(e, libre, joues), gagner(j, null) + creneauDe(effets[j], libre, joues)); return; }
     if (e.quoi === 'geste') { t = gagner(i, null) + (effets.slice(i + 1).some((a) => a.quoi === 'deplacement' && a.qui === e.de && court(a, joues)) ? prepareDe(e, joues) + SE_DIT_MS : creneauDe(e, libre, joues) + (reponseAuCri(effets, i)?.brave === false ? SURSAUTE_MS : 0)); return; }
-    const dit = resultatDe(effets, i);
+    const joue = jouables[i];
+    if (joue.quoi === 'incantation' && joue.rangZone !== undefined) {
+      const zone = effets[joue.rangZone];
+      if (zone.quoi === 'zone') {
+        debuts[i] = debuts[joue.rangZone] + prepareDe(zone, joues) + (zone.trajet ? dureeDuVol(zone.trajet, zone.nappe?.visuel) : 0);
+        return;
+      }
+    }
+    const dit = resultatDe(jouables, i);
     if (e.quoi === 'flottant' && dit) {
-      const { cause, rang, n } = dit, rate = e.flottant.genre === 'rate', brave = rugitSurEux(cause), soin = soigne(cause), mime = cause.quoi === 'geste' && !!cause.rendu?.visuel;
+      const { cause, rang, n } = dit;
+      if (cause.quoi === 'incantation') {
+        if (e.flottant.genre === 'blessures') sortsQuiBlessent.add(rang);
+        debuts[i] = debuts[rang] + arriveeDuSort(cause, joues) + n * ECART_DES_FLOTTANTS_MS;
+        t = Math.max(t, debuts[i] + RESULTAT_SE_LIT_MS);
+        return;
+      }
+      const rate = e.flottant.genre === 'rate', brave = rugitSurEux(cause), soin = soigne(cause), mime = cause.quoi === 'geste' && !!cause.rendu?.visuel;
       debuts[i] = debuts[rang] + n * ECART_DES_FLOTTANTS_MS + (cause.quoi === 'coup' ? prepareDe(cause, joues) + volDe(cause, sansElan(effets, rang, joues)) + ARRET_MS[cause.issue] + TOUCHE_LE_SOL_MS : soin ? SOIGNE_MS : brave ? prepareDe(cause, joues) + RUGIT_MS[1] : rate ? prepareDe(cause, joues) + (mime ? RATE_MS : RATE_TOUT_DE_SUITE_MS) : CHIFFRE_MS);
       if (rate || brave || soin || (cause.quoi === 'coup' && !cause.flottants.some(({ genre }) => genre === 'horsDeCombat'))) t = Math.max(t, debuts[i] + (brave ? BRAVE_SE_LIT_MS : rate ? RATE_SE_LIT_MS : soin ? RESULTAT_SE_LIT_MS : ETAT_SE_LIT_MS));
       return;
@@ -250,7 +288,7 @@ export function fileDesEffets(effets: readonly Effet[], libre: boolean, joues: J
     if (e.quoi === 'flottant' && e.flottant.genre === 'etat' && e.sur !== null && gisants.has(e.sur)) return;
     t += creneauDe(e, libre, sansElan(effets, i, joues));
   });
-  return { debuts, duree: t };
+  return { debuts, duree: t, sortsQuiBlessent };
 }
 
 /** Le temps que met qui a frappé à se reprendre avant de faire un pas, et celui où l'on voit d'abord tomber qui il abat. */
@@ -268,7 +306,7 @@ export function impactsDe(effets: readonly Effet[], libre: boolean, joues: Joues
   const retenir = (id: string, ms: number) => impacts.set(id, Math.max(impacts.get(id) ?? 0, ms));
   dUnSeulJet(effets).forEach((e, i) => {
     if (e.quoi === 'coup' || e.quoi === 'incantation') {
-      const ms = debuts[i] + prepareDe(e, joues) + (e.quoi === 'coup' ? volDe(e, sansElan(effets, i, joues)) : CRENEAU_MS / 2);
+      const ms = debuts[i] + (e.quoi === 'coup' ? prepareDe(e, joues) + volDe(e, sansElan(effets, i, joues)) : arriveeDuSort(e, joues));
       retenir(e.vers, ms);
       if (e.quoi === 'coup' && !e.trajet && e.de !== null && perdSonArme?.(e.de)) retenir(e.de, ms);
     } else if (e.quoi === 'flottant' && e.sur !== null && e.flottant.genre !== 'rate' && resultatDe(effets, i)?.cause.quoi === 'geste') retenir(e.sur, debuts[i]);
