@@ -35,7 +35,7 @@ const SORTS: SortDeTest[] = [
 ];
 const CAT = catalogueDeTest({
   ...LIVRE_D_AMBIANCE,
-  'actions.json': [{ id: 'charge', type: 'actions', label: 'Charge du témoin', icon: 'journal/charge', surface: 'action', gate: [], run: 'armerLIntention', intent: PORTEE_CHARGE, coutAction: 'mouvement', source: SOURCE }],
+  'actions.json': [{ id: 'charge', type: 'actions', label: 'Charge du témoin', icon: 'journal/charge', surface: 'action', gate: [], run: 'armerLIntention', intent: PORTEE_CHARGE, coutAction: 'mouvement', rendu: { id: 'charge' }, source: SOURCE }],
   'encumbranceTiers.json': LIVRE_DU_PERSONNAGE['encumbranceTiers.json'],
   'etats.json': ETATS_DU_COMBAT,
   'reglesOptionnelles.json': [...REGLES_DU_COMBAT,
