@@ -4,7 +4,7 @@ import { tousLesGensDuBord } from '../registresDuBord';
 import type { PorteeDeCotisation } from '../../data/schemas/grammaire/mecanique/valeursDOp';
 import type { Jeu } from '../etat';
 import type { Combatant } from '../../engine/types';
-import { estOpDeLaBourseDuGroupe, estOpDuMonde, estOpDuPaiementEnObjets } from '../../engine/famillesDOps';
+import { estOpDeLaBourseDuGroupe, estOpDuMonde } from '../../engine/famillesDOps';
 import type { GameOp } from '../../data/schemas/grammaire/mecanique/typesDesOps';
 import { MINUTES_PER_DAY } from '../../engine/clock';
 import { membresDeLaCotisation } from '../bourseFlow';
@@ -17,7 +17,7 @@ import type { EffectEnv } from './environnement';
 
 /** La cotisation que l'op du monde `o` sollicite. MyEdO/game#5251 */
 export const porteeDeLOpDuMonde = (o: GameOp): PorteeDeCotisation | undefined =>
-  (estOpDeLaBourseDuGroupe(o) && o.groupe === 'compagnie') || (estOpDuPaiementEnObjets(o) && o.portee === 'compagnie') ? 'compagnie' : undefined;
+  (estOpDeLaBourseDuGroupe(o) && o.groupe === 'compagnie') || (o.op === 'payerEnObjets' && o.portee === 'compagnie') ? 'compagnie' : undefined;
 
 /** MDG 79 l.164-166 ; LDB 22 l.64 ; CRB 046 l.5, l.89 */
 export function resoudreLesOpsDuMonde(env: EffectEnv, e: EffectOp): EffectOp | null {

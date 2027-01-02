@@ -178,6 +178,8 @@ import {
   politiqueDEcartage,
 } from './taverne/volee';
 import { sideRound, sidesClose } from './taverne/camps';
+import type * as tavernFlow from './tavernFlow';
+import type { GestesDe } from './classesDesActions';
 import { buildActorView } from '../engine/actorView';
 import { isOutOfAction } from '../engine/poseDesEtats';
 import { evalCondition } from '../engine/conditionsDuFlux';
@@ -785,6 +787,20 @@ export function taverneEnVue(s: Jeu, cat: Catalogue = catalogueDuProcessus()) {
   return { tables, bilan: salle.result ? entreeDeJalon(salle.result) : null };
 
 }
+
+/** Les actions que `creerActionsDeTaverne` joue. */
+export interface ActionsDeTaverne {
+  /** Jeux de taverne (option `jeux-de-taverne`, NADJ 54) : ouvrir la modale / jouer une partie
+   *  (choisir un jeu + un adversaire, résolution par le moteur générique). */
+  ouvrirLesJeux: (entityId?: IdDEntiteDeScene) => void;
+  jouerALaTaverne: (heroId: IdDeHeros, partie: tavernFlow.ReglageDePartie) => void;
+}
+
+/** La classe coop de chacun, le siège qui le joue et ce qu'il touche. */
+export const gestes = {
+  ouvrirLesJeux: { classe: 'monde', sujets: [] },
+  jouerALaTaverne: { classe: 'invité', qui: 'arg0' },
+} as const satisfies GestesDe<ActionsDeTaverne>;
 
 export function creerActionsDeTaverne(get: Get, set: Set) {
   return {

@@ -88,6 +88,7 @@ import {
 import { noterLEntente, partiesDe } from './ententes';
 import { designeLeLieu, placeById } from './worldMap';
 import { t } from '../i18n';
+import type { GestesDe } from './classesDesActions';
 
 type EnJeu = Jeu & CatalogueDeLaPartie;
 
@@ -371,6 +372,16 @@ function relever(get: Get, set: Set, ref: ChefDuLieu): void {
   } else changerDeCamp(get, set, ref, campDAccueil(s, ref), false);
   for (const autre of chefsDuLieu(get(), lieu)) constater(get, set, autre, 'camaradeReleve');
 }
+
+/** Les actions que `creerActionsDesChefs` joue. */
+export interface ActionsDesChefs {
+  traiterAvecLeChef: (compagnie: IdDeCompagnie, chef: IdDeChef, geste: GesteEnversUnChef) => void;
+}
+
+/** La classe coop de chacun, le siège qui le joue et ce qu'il touche. */
+export const gestes = {
+  traiterAvecLeChef: { classe: 'invité', qui: 'compagnieArg0' },
+} as const satisfies GestesDe<ActionsDesChefs>;
 
 /** Le verbe des chefs. */
 export function creerActionsDesChefs(get: Get, set: Set) {

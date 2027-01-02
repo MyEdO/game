@@ -679,7 +679,7 @@ export const suspensionDeTalentsExecuteeSchema = z.union([
  *  la place de celui que la même source a posé. VDM 69 l.138 */
 export const modDeMouvementExecuteSchema = nommerChamps(
   z.strictObject({ op: z.literal('moveMod'), mod: formuleSansTirageSchema, parDR: perSLSchema.optional(), max: z.number().int().positive().optional(), sansCumul: z.literal(true).optional() }),
-  { ...metaDuModDeMouvement, mod: { label: 'Mouvement (±)', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } }, parDR: { label: 'par DR' }, max: { label: 'Mouvement au plus' }, sansCumul: { label: 'remplace celui de la même source' } },
+  { ...metaDuModDeMouvement, mod: { label: 'Mouvement (±)', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' }, neuve: -1 }, parDR: { label: 'par DR' }, max: { label: 'Mouvement au plus' }, sansCumul: { label: 'remplace celui de la même source' } },
 );
 
 /** Ce que l'op `reveler` dit d'une personne, d'un mort et d'un objet. AA 40 l.23 ; ADE II 13 l.73 ; VDM 27 l.278 ; VDM 33 l.120 ; VDM 57 l.228 ; LDB 47 l.53 ; RM 48 l.51 ; LDB 43 l.289, l.299 ; HEPG 47 l.125 */

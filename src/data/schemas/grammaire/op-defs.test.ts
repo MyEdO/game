@@ -9,21 +9,12 @@ import type { z } from 'zod';
 import { conditionSchema } from './mecanique/conditions';
 import { gameOpSchema, mecaniqueDe } from './mecanique/declarationsRecursives';
 import { OP_DEFS } from './mecanique/opsRecursives';
-import { OPS_A_CHEMIN_RESTREINT, REGIMES_DE_SCENE, REGIMES_DU_MONDE } from './mecanique/regimes';
+import { REGIMES_DE_SCENE, REGIMES_DU_MONDE } from './mecanique/regimes';
 import { defDe, enfantsDe, ouverts, valeursAdmises } from './descente';
 import { TOUTES_LES_OPS } from './toutesLesOps.testkit';
 import { unionDuNoeud } from '../../../noyau/codex/editFields';
 import { applyOps } from '../../../engine/ops';
-import {
-  estNomDAttaquesSubies,
-  estNomDAlteration,
-  estNomDOpACrochet,
-  estNomDOpDifferee,
-  estNomDOpDuMonde,
-  estNomDOpDuNavire,
-  estNomDOpDuWalkerDeCombat,
-  estNomDeMeteo,
-} from '../../../engine/famillesDOps';
+import { estNomDOpACrochet, FAMILLES_DU_MONDE, FAMILLES_DU_NAVIRE, FAMILLES_DU_WALKER_DE_COMBAT, estNomDOpDeFamille } from '../../../engine/famillesDOps';
 import { messageRecurrenceHorloge } from '../../../engine/ops/contexte';
 import type { GameOp } from './mecanique/typesDesOps';
 import { SELF_REF } from '../../../engine/flowCore';
@@ -42,7 +33,7 @@ import { qualityRefSchema, traitInstanceSchema } from './reference';
 import { resoudreTrait } from '../../../engine/statEntry';
 
 /** Une op que seule la famille de scène admet (#5663). */
-const deScene = (op: string): boolean => estNomDOpDuNavire(op) || estNomDAttaquesSubies(op) || estNomDeMeteo(op);
+const deScene = (op: string): boolean => estNomDOpDeFamille(op, ...FAMILLES_DU_NAVIRE) || op === 'attaquesSubies' || op === 'meteoImposee';
 /** Une op que seul un Sort admet, sur l’objet qu’il vise (régime `alterations`). #6255 */
 const surLObjetVise = (op: string): boolean => op === 'prixFeint' || op === 'horsDuMonde';
 
@@ -362,9 +353,9 @@ describe('OP_DEFS — payload strict par op, refus au site', () => {
   });
 
   it.each([
-    { famille: 'fermée', regimes: {}, offertes: (op: string) => !estNomDAlteration(op) && !estNomDOpACrochet(op) && !estNomDOpDuMonde(op) && !deScene(op) && !surLObjetVise(op) },
-    { famille: 'du monde', regimes: REGIMES_DU_MONDE, offertes: (op: string) => !estNomDAlteration(op) && !estNomDOpACrochet(op) && !deScene(op) && !surLObjetVise(op) },
-    { famille: 'de scène', regimes: REGIMES_DE_SCENE, offertes: (op: string) => estNomDOpDifferee(op) || (estNomDOpDuWalkerDeCombat(op) && !OPS_A_CHEMIN_RESTREINT.opsDeConduite.estNom(op)) || (!estNomDAlteration(op) && !estNomDOpACrochet(op) && !surLObjetVise(op)) },
+    { famille: 'fermée', regimes: {}, offertes: (op: string) => !estNomDOpDeFamille(op, 'alteration') && !estNomDOpACrochet(op) && !estNomDOpDeFamille(op, ...FAMILLES_DU_MONDE) && !deScene(op) && !surLObjetVise(op) },
+    { famille: 'du monde', regimes: REGIMES_DU_MONDE, offertes: (op: string) => !estNomDOpDeFamille(op, 'alteration') && !estNomDOpACrochet(op) && !deScene(op) && !surLObjetVise(op) },
+    { famille: 'de scène', regimes: REGIMES_DE_SCENE, offertes: (op: string) => op === 'delayed' || (estNomDOpDeFamille(op, ...FAMILLES_DU_WALKER_DE_COMBAT) && !estNomDOpDeFamille(op, 'conduite')) || (!estNomDOpDeFamille(op, 'alteration') && !estNomDOpACrochet(op) && !surLObjetVise(op)) },
   ])('le parse de la famille $famille expose chaque charge stricte qu’elle admet sous son discriminant', ({ regimes, offertes }) => {
     const { gameOp, opDefs } = mecaniqueDe(regimes);
     const catalogue = unionDuNoeud(gameOp);

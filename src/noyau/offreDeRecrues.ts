@@ -16,10 +16,10 @@ import type { Id } from '../data/schemas/grammaire/ref';
 import type { Combatant } from '../engine/types';
 import { graineDuTirage, seedBattleRng } from './battleRng';
 import { metierDeLaRecrue, recruesDeRenfort, recruesManquantes, vivantsDe } from './besoinsDeCompagnie';
-import { changerLaCompagnie, compagnieParId, herosPlaces, nommesPlaces, placeDuHeros, positionDuGroupe } from './compagnies';
+import { changerLaCompagnie, compagnieParId, herosPlaces, nommesPlaces, placeDuHeros, positionDuGroupe, sujetsDuTransfert } from './compagnies';
 import { mutationFranchitLesLimites } from './corruptionFlow';
 import { candidatsOfferts, type HerosEngage } from './creation/engagement';
-import type { IdDeProfil } from './designations';
+import type { IdDeProfil, IdDeHerosPlace, IdDeCompagnie } from './designations';
 import type { Jeu } from './etat';
 import type { Get, Set as Poser } from './flowTypes';
 import type { CatalogueDeLaPartie, FabriqueDuNoyau } from './machinerieDuNoyau';
@@ -39,6 +39,9 @@ import {
   refusDeComposerLeHeros,
   renvoyerLeHeros,
 } from './compositionDuGroupe';
+import type { OptionsDeRecrutement } from './compositionDuGroupe';
+import type { GestesDe } from './classesDesActions';
+import { idArg } from './sieges';
 
 type EtatDesPlacesPrises = Pick<Jeu, 'party' | 'compagnies' | 'compagnieDuGroupe' | 'detenus'> & Partial<CatalogueDeLaPartie>;
 type Profil = ProfilDeCompagnie<Livre>;
@@ -205,6 +208,25 @@ function changerLaMutation(get: Get, set: Poser, herosId: string, id: string): v
     return h;
   }));
 }
+
+/** Les actions que `creerActionsDeLOffre` joue. */
+export interface ActionsDeLOffre {
+  /** Renvoie un héros du groupe ou de la réserve d'une compagnie (propriétaire seul). */
+  renvoyerLeHeros: (herosPlaceId: IdDeHerosPlace) => void;
+  /** Donne à la recrue offerte au groupe une mutation que propose son plan, ou la lui reprend (`refusDeLaMutation`). MyEdO/game#5215 */
+  changerLaMutation: (herosPlaceId: IdDeHerosPlace, mutation: Id<'mutation'>) => void;
+  changerDeCompagnie: (herosPlaceId: IdDeHerosPlace, compagnie: IdDeCompagnie, options?: OptionsDeRecrutement) => void;
+}
+
+/** La classe coop de chacun, le siège qui le joue et ce qu'il touche. */
+export const gestes = {
+  renvoyerLeHeros: { classe: 'invité', qui: 'toujours', sujets: [0] },
+  changerLaMutation: { classe: 'invité', qui: 'toujours' },
+  changerDeCompagnie: {
+    classe: 'monde',
+    sujets: (s, [membre, vers, opts]) => sujetsDuTransfert(s, idArg(membre), idArg(vers), (opts ?? {}) as { aGages?: true }),
+  },
+} as const satisfies GestesDe<ActionsDeLOffre>;
 
 /** Les gestes qui font ou défont une place dans la bande du groupe, l'offre complétée derrière eux. MyEdO/game#5215 */
 export function creerActionsDeLOffre(get: Get, set: Poser) {

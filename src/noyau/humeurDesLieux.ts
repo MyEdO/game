@@ -41,6 +41,7 @@ import { openSequence } from './rollSeam';
 import { stepPrecision } from './libellesDeJet';
 import type { BuiltCascadeStep } from './stepBrand';
 import { designeLeLieu, placeById } from './worldMap';
+import type { GestesDe } from './classesDesActions';
 
 /** Écrit l'état `etat` de la jauge `jauge` du lieu `lieu` ; `undefined` l'oublie. */
 export const ecrireLaJauge = (get: Get, set: Set, lieu: IdDeLieu, jauge: Jauge, etat: EtatDeJauge | undefined): void =>
@@ -173,6 +174,18 @@ export function refusDIndemniser(s: Jeu & Partial<CatalogueDeLaPartie>, id: IdDe
   if (tenues.every((j) => estNote(j, portees[j.id], 'indemnise'))) return { motif: 'dejaIndemnises' };
   return refusDuMontant(s, indemniteDuLieu(s, lieu), { compagnie: id });
 }
+
+/** Les actions que `creerActionsDeLHumeur` joue. */
+export interface ActionsDeLHumeur {
+  /** La compagnie `compagnie` indemnise les habitants mécontents du lieu où elle se tient et qu'elle commande, à ses frais (`indemniteDuLieu`,
+   *  noyau/humeurDesLieux). Refus DIT (`refusDIndemniser`). EERC 108 l.13 */
+  indemniserLesHabitants: (compagnie: IdDeCompagnie) => void;
+}
+
+/** La classe coop de chacun, le siège qui le joue et ce qu'il touche. */
+export const gestes = {
+  indemniserLesHabitants: { classe: 'invité', qui: 'compagnieArg0' },
+} as const satisfies GestesDe<ActionsDeLHumeur>;
 
 /** Le verbe de l'humeur des lieux. */
 export function creerActionsDeLHumeur(get: Get, set: Set) {

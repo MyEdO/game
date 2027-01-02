@@ -12,6 +12,8 @@ import { trancherLaRelache } from './journee';
 import { reparerPourDeBon } from './reparationPermanente';
 import { reparerAuPort } from './reparationAuPort';
 import { reparerParLeGroupe, reparerAvecLEquipage, portCareenVessel, installerLAmelioration } from './chantier';
+import type { IdDePossession, IdDeTraitNaval, IdDeVehicule } from '../designations';
+import type { GestesDe } from '../classesDesActions';
 
 /** Les choix du port (`CorpsDesChoix`, MDG 79 l.164) : la relâche à terre. */
 export function choixDuVoyageEnMer(get: Get, set: Set) {
@@ -19,6 +21,32 @@ export function choixDuVoyageEnMer(get: Get, set: Set) {
     relacheATerre: { accorder: (accorder) => trancherLaRelache(get, set, accorder) },
   } satisfies Partial<CorpsDesChoix>;
 }
+
+/** Les actions que `creerActionsDuVoyageEnMer` joue. */
+export interface ActionsDuVoyageEnMer {
+  /** Confie la coque du navire de campagne, ou du véhicule possédé `vehiculeUid`, au chantier du lieu. MDG 69 l.7 ; MSRC 30 l.7 ; EDOC 047 l.42-46 */
+  reparerLeNavire: (vehiculeUid?: IdDePossession) => void;
+  /** Le groupe répare lui-même la coque du navire de campagne, ou du véhicule possédé `vehiculeUid`, au chantier du lieu, par un Test de Métier. MDG 69 l.5-7 ; MSRC 30 l.5-7 ; EDOC 047 l.42-46 */
+  reparerParLeGroupe: (vehiculeUid?: IdDePossession) => void;
+  /** L'équipage répare la coque du navire de campagne au chantier du port, par un Test d'équipage d'Entretien. MDG 73 l.61-67 */
+  reparerAvecLEquipage: () => void;
+  /** Le groupe répare son appareil avec les moyens du bord, ou les avaries du véhicule possédé `vehiculeUid`. EER 014 l.115 ; DPG 28 l.25 ; EDOC 044 l.72-105, EDOC 047 l.46 */
+  reparerEnRoute: (vehiculeUid?: IdDePossession) => void;
+  /** Carène en cale sèche (Salissures, MDG 62 l.40-49). */
+  carenerLeNavire: () => void;
+  /** Installe une Amélioration au navire de campagne, ou au véhicule possédé `vehicule`, par l'artisan ou (`parLeGroupe`) au Test étendu du groupe. MDG 56 l.3-170 ; EW 20 */
+  installerLAmelioration: (traitId: IdDeTraitNaval, units?: number, modele?: IdDeVehicule, vehicule?: IdDePossession, parLeGroupe?: boolean) => void;
+}
+
+/** La classe coop de chacun, le siège qui le joue et ce qu'il touche. */
+export const gestes = {
+  reparerLeNavire: { classe: 'monde', sujets: [] },
+  reparerParLeGroupe: { classe: 'monde', sujets: [] },
+  reparerAvecLEquipage: { classe: 'monde', sujets: [] },
+  reparerEnRoute: { classe: 'monde', sujets: [] },
+  carenerLeNavire: { classe: 'monde', sujets: [] },
+  installerLAmelioration: { classe: 'monde', sujets: [] },
+} as const satisfies GestesDe<ActionsDuVoyageEnMer>;
 
 export function creerActionsDuVoyageEnMer(get: Get, set: Set) {
   return {

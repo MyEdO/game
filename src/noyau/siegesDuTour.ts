@@ -72,6 +72,7 @@ import { jetSansPorteur } from './testSansFenetre';
 import { gouvernementEnPlace, villeDe } from './villes';
 import { designeLeLieu, placeById } from './worldMap';
 import { entrepris } from './gardesDuTest';
+import type { GestesDe } from './classesDesActions';
 
 type EnJeu = Jeu & Partial<CatalogueDeLaPartie>;
 
@@ -357,6 +358,20 @@ function jugerLaSommation(get: Get, set: Set, step: CascadeStep): void {
   if (gagne && consenties(s, p, vainqueur, menace).includes(condition)) return livrerLaPlace(get, set, p, condition);
   dire(get, lieu, { suite: 'refus', condition, par: designeLaCompagnie(s, vainqueur.meneur.id) });
 }
+
+/** Les actions que `creerActionsDuSiege` joue. */
+export interface ActionsDuSiege {
+  /** La compagnie `compagnie`, qui mène le siège de la place où elle campe, la somme de se rendre à `condition`. Refus DIT (`refusDeSommer`). EERC 102 l.45 ; MyEdO/game#7708 */
+  sommerLaPlace: (compagnie: IdDeCompagnie, condition: ConditionDeReddition) => void;
+  /** Elle rend à `condition` la place assiégée où elle est et dont elle commande la garnison. Refus DIT (`refusDeRendre`). EER 071 l.33 ; MyEdO/game#7708 */
+  rendreLaPlace: (compagnie: IdDeCompagnie, condition: ConditionDeReddition) => void;
+}
+
+/** La classe coop de chacun, le siège qui le joue et ce qu'il touche. */
+export const gestes = {
+  sommerLaPlace: { classe: 'invité', qui: 'compagnieArg0' },
+  rendreLaPlace: { classe: 'invité', qui: 'compagnieArg0' },
+} as const satisfies GestesDe<ActionsDuSiege>;
 
 /** Les verbes d'une reddition. */
 export function creerActionsDuSiege(get: Get, set: Set) {

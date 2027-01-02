@@ -95,7 +95,7 @@ import {
   texteDeLOption,
   runesApprises,
 } from '../engine/ouvrages';
-import { decidingSeat, refusDeDecisionDeGroupe } from './netOwnership';
+import { decidingSeat, refusDeDecisionDeGroupe, siegeDuChoix } from './netOwnership';
 import { seatOwns } from './sieges';
 import type { IdDeGroupe, IdDeHeros, IdDeRangee } from './designations';
 import { devisDeVente, refusDeRecherche, refusDeRefusDuMarche, sellRefusal } from './merchantFlow';
@@ -226,6 +226,8 @@ import { BAISSES_DE_PRIX_MAX, demandeDuTroc, devisDeTroc, exemplaireCede, option
 import { effetDeLActivite, joue } from '../engine/effetsDActivite';
 import type { SpecsSource } from '../data/schemas/grammaire/valeurs/sources';
 import { niveauQuiSuit } from './worldMap';
+import type { VerbeDeChoix } from './choixDesFenetres';
+import type { GestesDe } from './classesDesActions';
 
 /** Le héros `pid` de la semaine en mer : un héros du groupe qui tient encore une Activité (MDG 80 l.5). */
 const herosDeLaSemaine = (s: Jeu, pid: IdDeHeros) => (s.pendingSeaActivities && !activitesDuNavireEnResolution(s.pendingSeaActivities)
@@ -954,6 +956,11 @@ export function refusDuChoixNomme(
     return lue ? jugee(lue).refus : { motif: 'choixFerme' };
   });
 }
+
+/** La classe coop du choix d'une fenêtre, et le siège qui le joue. */
+export const gestes = {
+  fenetreChoisir: { classe: 'invité', qui: (s, siege, args) => siegeDuChoix(s, siege, args) },
+} as const satisfies GestesDe<VerbeDeChoix>;
 
 /** Le verbe de choix du noyau sur `get`/`set` : il refuse, et le dit, le choix que `refusDuChoix` refuse, sinon joue le
  *  corps de son axe (`corps`). */

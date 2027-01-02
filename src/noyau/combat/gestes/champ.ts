@@ -72,6 +72,8 @@ import { COND } from '../../../engine/etatsNommes';
 import { placeCombatant } from '../../monde/spawn';
 import { changerDeVol, refusDeChangerDeVol } from '../vol';
 import { tilesBetween } from '../../monde/path';
+import type { IdDeCombattant, IdDeStation } from '../../designations';
+import type { GestesDe } from '../../classesDesActions';
 
 /** Un segment du Mouvement de l'actif `c`, de `cout` cases (`menerLeCouple`). Mouvement décomposable : le joueur peut
  *  re-cliquer une case OU enchaîner une Action. Le PREMIER segment du Tour capture l'état positionnel d'avant, que
@@ -132,6 +134,46 @@ function viseurDeLaCarte(s: Jeu, battle: BattleState): Combatant | undefined {
   const pc = incantationEnCours(s);
   return pc && ciblageALaCarte(pc) ? inBattleId(battle, pc.casterId) : activeCombatant(battle);
 }
+
+/** Les verbes de la barre que `gestesDuChamp` joue. */
+export interface VerbesDeLaBarreDuChamp {
+  /** Désengagement (LDB 15 l.43-68) : menu Sacrifier l'Avantage / Esquiver / Fuir / Renoncer. */
+  rompreLEngagement: () => void;
+  /** L'actif, libre de tout Engagement, sort de la rencontre par une issue du plateau (`refusDeQuitterLeCombat`), sa
+   *  monture ou son cavalier avec lui. MyEdO/game#7448 */
+  quitterLeCombat: () => void;
+  /** Se relever d'À Terre (LDB 16 l.37) : consomme le Mouvement (pas l'Action) ; impossible à 0 PB (LDB 18 l.15). */
+  seRelever: () => void;
+  /** L'actif se met À Terre au bord du passage où il ne tient pas debout. LSS 38 l.15, l.25 */
+  seMettreATerre: () => void;
+  /** Finir son Mouvement en l'air, ou se poser. LDB 85 l.433 ; CRB 115 l.108 */
+  basculerLeVol: () => void;
+  /** L'actif, à bord ou au contact du véhicule `vehiculeId`, y prend la station `station` (`stationsAPrendre`) ;
+   *  en changer est le même geste. Refusée quand elle est pleine (`vehicles.json › stations[].count`). Même coût que
+   *  `monterEnSelle` : le Mouvement, sans jet ni Action. */
+  prendreLaStation: (vehiculeId: IdDeCombattant, station: IdDeStation) => void;
+  /** Annule TOUT le déplacement décomposé du Tour (R6) tant qu'aucune Action n'a été prise :
+   *  restaure positions/orientation depuis `battle.moveSnapshot`. No-op après l'Action. */
+  annulerLeDeplacement: () => void;
+}
+
+/** Les actions que `gestesDuChamp` joue. */
+export interface GestesDuChamp {
+  /** Retire l'aperçu armé par un premier clic (`battle.preview`). */
+  effacerLApercu: () => void;
+}
+
+/** La classe coop de chacun, le siège qui le joue et ce qu'il touche. */
+export const gestes = {
+  rompreLEngagement: { classe: 'invité', qui: 'main' },
+  quitterLeCombat: { classe: 'invité', qui: 'main' },
+  seRelever: { classe: 'invité', qui: 'main' },
+  seMettreATerre: { classe: 'invité', qui: 'main' },
+  basculerLeVol: { classe: 'invité', qui: 'main' },
+  prendreLaStation: { classe: 'invité', qui: 'main' },
+  annulerLeDeplacement: { classe: 'invité', qui: 'main' },
+  effacerLApercu: { classe: 'invité', qui: 'main' },
+} as const satisfies GestesDe<VerbesDeLaBarreDuChamp & GestesDuChamp>;
 
 /** Les gestes de la carte : clic d'une case ou d'un combattant, déplacement, désengagement, posture au sol. */
 export function gestesDuChamp(get: Get, set: Set) {

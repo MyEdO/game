@@ -285,8 +285,6 @@ src/data/                   NOTRE base APP-OWNED (JSON commité) + index.ts (acc
                             (#1692) ; deux gardes structurelles le tiennent : `index-vivant-guard.test.ts`
                             (aucun index figé à l'import sur un dataset du seam) et
                             `seam-ecriture-guard.test.ts` (aucun `push`/`splice` hors `overrides.ts`)
-                            VALEURS NEUVES de l'atelier qui ne lisent que schémas et donnée
-                            (`valeursNeuves.ts`) : le défaut d'une union fermée est son premier membre, lu au schéma
   schemas/                    CONTRAT de la donnée. Chaque dataset a UN def (`defs/<domaine>/<nom>.ts`,
                               `defs-scenes/<nom>.ts`) qui DÉCLARE son document par la fabrique
                               `document()` (`grammaire/document.ts`) : enveloppe commune posée par la
@@ -524,9 +522,10 @@ src/noyau/                  ORCHESTRATION du jeu, sans hôte : la fermeture d'im
                             départ de la carte ; région détachée de ses lieux et routes, sous-régions rattachées).
                             Ses valeurs neuves (péripétie, port, marché) : `peripetieNeuve`, `portNeuf`, `marcheNeuf`.
   valeursNeuves.ts          VALEURS NEUVES de l'atelier qui lisent le moteur ou le monde : `newOp`,
-                            `formulaForShape`/`shapeOf`, `newEffect`. Celles qui ne lisent que schémas et
-                            donnée vivent dans `data/valeursNeuves.ts` (`recast`,
-                            les blocs neufs d'un Flow authoré `noeudTestNeuf`/`blocNeuf`, `emptyStatblock`).
+                            `formulaForShape`/`shapeOf`. Celles qui ne lisent que schémas et
+                            donnée vivent dans `data/schemas/catalogue/valeursNeuves.ts` (`recast`,
+                            `emptyStatblock`) ; le Test neuf d'un Flow authoré (`noeudTestNeuf`), dans
+                            `data/schemas/grammaire/mecanique/testNeuf.ts`.
   combat/                     flux de combat tour par tour (IA, attaques, effets, fin de combat), un module
                               par sujet : registre.ts (tables posées au jeu), derouleDuTour.ts, tourPilote.ts,
                               attaque.ts, defense.ts, resolution.ts, coup.ts, critique.ts, deplacement.ts,
@@ -831,9 +830,11 @@ src/scenes/                 Scénarios de test et fixtures du commun (`fixtures/
 projets/jeu-de-role/        Le jeu de rôle (`.claude/rules/jeu-de-role.md`, #4936) : `contenu.ts` (son `ContenuDUnJeu`),
                             `campagnes/<x>/<x>-projet.json` (les paquets, manuscrits), `scenarios/`, `dossiers/<ABBR>/<NN>.json`
                             (fiches de dossier de chapitre), `cadrages/`, `suites/`.
-src/noyau/classesDesActions.ts  La classe coop de chaque action manuscrite du noyau (invité, monde, hôte,
-                            local), module feuille dont `netOwnership` dérive la route de la classe `monde`.
-src/noyau/intentionsDeSiege.ts  Allowlist coop : `GUEST_INTENTS` que `reseau.ts` enrobe chez l'invité,
+src/noyau/classesDesActions.ts  Les types de la déclaration d'une action manuscrite du noyau : sa classe coop (invité,
+                            monde, hôte, local), le siège qui la joue, ce qu'elle touche. Chaque module d'actions déclare les
+                            siennes à `gestes`, avec leur signature (`Actions…`) et leur corps ; `tablesDuJeu.ts` les réunit
+                            (`tablesPosees().gestes`), une action sans déclaration ne compile pas.
+src/noyau/intentionsDeSiege.ts  Allowlist coop : `verbesDInvite` que `reseau.ts` enrobe chez l'invité,
                             `refusDuSiege`, le refus du siège local par la route du verbe, que l'écran
                             (`hote/ecran/`) pose sur chaque geste du noyau, `refusDeLIntention` que
                             `Partie.envoyer` lit avant tout effet ou envoi (ce refus, pour un verbe `monde`, et

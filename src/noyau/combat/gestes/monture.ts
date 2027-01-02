@@ -50,6 +50,8 @@ import { agressionDe, franchirLaPorte } from '../../infraction';
 import type { Effect } from '../../../data/schemas/defs-scenes/effets';
 import { runCombatFlow } from '../triggeredTest';
 import { refLabel } from '../../../data/schemas/catalogue/libelles';
+import type { IdDeCombattant, IdDeCondition } from '../../designations';
+import type { GestesDe } from '../../classesDesActions';
 
 /** Où chaque geste d'altitude mène l'appareil, en pieds, 0 au sol. EER 014 l.11 ; DPG 28 l.19 ; DPG 29 l.21 */
 const ALTITUDES_DES_GESTES = {
@@ -114,6 +116,49 @@ function sauterSurLaMonture(get: Get, set: Set, active: Combatant, monture: Comb
   sauterEnSelle(get, set, active, monture, cle);
   journaliser(get, set, [], 'deplacement', { extra: drainPendingLog(get, set) });
 }
+
+/** Les verbes de la barre que `gestesDeMonture` joue. */
+export interface VerbesDeLaBarreDeMonture {
+  /** Combat monté (cadre : LDB 14 l.173-185) : enfourcher une monture libre adjacente / en descendre.
+   *  Coût = MOUVEMENT sans jet ni Action — MAISON [entériné 2026-07-17] (« Met les en Maison pour le
+   *  moment », #526 ; aucune clause de coût citable, LDB 14/15/09 + AA 65-74 fouillés en entier) ;
+   *  Chevaucher sans Test : LDB 09 l.112. `mountId` = la monture DÉSIGNÉE (sa pastille sur le champ) ; absent = la
+   *  plus proche. */
+  monterEnSelle: (mountId?: IdDeCombattant) => void;
+  /** Descend de sa monture, ou du véhicule sans ponts où l'on tient une station : on quitte alors l'équipage, la pièce
+   *  servie et l'effet de la station. */
+  mettrePiedATerre: () => void;
+  /** Tente de retirer l'État `etat` (`rule` de l'entrée) à sa monture. AA 67 l.48 */
+  calmerLaMonture: (etat: IdDeCondition) => void;
+  /** Le cavalier actif fait attaquer sa monture. AA 67 l.13-15 */
+  dirigerLaMonture: (cibleId: IdDeCombattant) => void;
+  /** Le pilote actif fait prendre l'air à son aéronef, de son Mouvement (`changerDAltitude`). DPG 29 l.21, l.58 */
+  decoller: () => void;
+  /** Il le pose. DPG 29 l.21, l.58 */
+  sePoser: () => void;
+  /** L'actif ordonne à la coque qu'il mène de plonger d'un cran, en fin de Round (`ordonnerLaProfondeur`). DPG 30 l.107-115 */
+  plonger: () => void;
+  /** Il lui ordonne de remonter à la surface. DPG 30 l.107-115 */
+  remonter: () => void;
+  /** Il le fait monter de son Mouvement, sans Test (`altitudeDuMouvement`). DPG 28 l.19 */
+  prendreDeLAltitude: () => void;
+  /** Il le fait descendre. DPG 28 l.19 */
+  perdreDeLAltitude: () => void;
+}
+
+/** La classe coop de chacun, le siège qui le joue et ce qu'il touche. */
+export const gestes = {
+  monterEnSelle: { classe: 'invité', qui: 'main' },
+  mettrePiedATerre: { classe: 'invité', qui: 'main' },
+  calmerLaMonture: { classe: 'invité', qui: 'main' },
+  dirigerLaMonture: { classe: 'invité', qui: 'main' },
+  decoller: { classe: 'invité', qui: 'main' },
+  sePoser: { classe: 'invité', qui: 'main' },
+  plonger: { classe: 'invité', qui: 'main' },
+  remonter: { classe: 'invité', qui: 'main' },
+  prendreDeLAltitude: { classe: 'invité', qui: 'main' },
+  perdreDeLAltitude: { classe: 'invité', qui: 'main' },
+} as const satisfies GestesDe<VerbesDeLaBarreDeMonture>;
 
 /** Les gestes de la monture et de l'appareil : selle, altitude, ordres de la barre. */
 export function gestesDeMonture(get: Get, set: Set) {

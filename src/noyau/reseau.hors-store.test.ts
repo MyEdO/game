@@ -1,6 +1,6 @@
 /**
  * LE RÉSEAU DE L'INVITÉ (#3009) : `transmettreLesIntentions` enrobe dans l'état les actions de l'allowlist
- * (`GUEST_INTENTS`) ; un appel par l'état part en intention (`emettreIntentInvite`, `sanitizeIntentArgs`), sauf l'élection
+ * (`verbesDInvite`) ; un appel par l'état part en intention (`emettreIntentInvite`, `sanitizeIntentArgs`), sauf l'élection
  * locale ; `restaurerLesIntentions` rend les actions d'origine. Le sort d'une action (`emettreIntentInvite`) : l'élection
  * locale, le carnet, les clics du champ, le verbe d'une offre. L'attribution des sièges (`affecterLeHerosAuSiege`,
  * `affecterLEmplacementAuSiege`, `affecterLeSiegeMJ`) et ses refus.
@@ -12,7 +12,7 @@ import { draineCascade } from './cascade.testkit';
 import { ditParLeGeste, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { emettreIntentInvite, sanitizeIntentArgs } from './reseau';
 import { emplacementsDuGroupe } from './sieges';
-import { GUEST_INTENTS } from './intentionsDeSiege';
+import { verbesDInvite } from './intentionsDeSiege';
 import { tableDeDissipation } from './tableDeDissipation.testkit';
 import { applyEffects } from './effets/effets';
 import { affichés, narratif, hero as heroDesIndices, fixtureScene } from './monde/clues.fixture';
@@ -42,7 +42,7 @@ function compterLesEcritures(banc: Banc): () => number {
   banc.subscribe(() => { n++; });
   return () => n;
 }
-const actionsDe = (banc: Banc) => new Map([...GUEST_INTENTS].map((nom) => [nom, (banc.getState() as unknown as Record<string, unknown>)[nom]]));
+const actionsDe = (banc: Banc) => new Map([...verbesDInvite()].map((nom) => [nom, (banc.getState() as unknown as Record<string, unknown>)[nom]]));
 /** Les actions de l'allowlist qui ne sont plus celles d'`origine`. */
 const enrobesRestants = (banc: Banc, origine: Map<string, unknown>) =>
   [...origine].filter(([nom, fn]) => (banc.getState() as unknown as Record<string, unknown>)[nom] !== fn).map(([nom]) => nom);
@@ -83,7 +83,7 @@ describe('transmettreLesIntentions — l’invité demande, l’hôte joue', () 
 
   it('c. un verbe hors allowlist joue chez l’invité', () => {
     const { banc, espion } = invite({ e1: 2 });
-    expect(GUEST_INTENTS.has('designerLeSupport')).toBe(false);
+    expect(verbesDInvite().has('designerLeSupport')).toBe(false);
     banc.getState().designerLeSupport('e1');
     expect(banc.getState().dispelCarrierId).toBe('e1');
     expect(espion).not.toHaveBeenCalled();
@@ -91,7 +91,7 @@ describe('transmettreLesIntentions — l’invité demande, l’hôte joue', () 
 
   it('d. restaurerLesIntentions rend les actions d’origine ; un second appel, ou sans enrobage, ne fait rien', () => {
     const banc = ouvrirLeBanc();
-    const actions = () => [...GUEST_INTENTS].map((nom) => [nom, (banc.getState() as unknown as Record<string, unknown>)[nom]] as const);
+    const actions = () => [...verbesDInvite()].map((nom) => [nom, (banc.getState() as unknown as Record<string, unknown>)[nom]] as const);
     const memes = (attendu: ReturnType<typeof actions>) => actions().forEach(([nom, fn], i) => expect(fn, nom).toBe(attendu[i][1]));
     const origine = actions();
     const ecritures = compterLesEcritures(banc);

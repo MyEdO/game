@@ -59,6 +59,7 @@ import {
 } from './actionRegistry';
 import { ACTION_PORTEURS, type ActionPorteur } from './porteursDAction';
 import { cleDeLaMeilleureDefense } from './combat/choixDeDefense';
+import type { GestesDe } from './classesDesActions';
 
 /** `acte`, dit avec les Tests et la chute que coûte le bord ou la monture en marche que son geste rejoint ou quitte. EDOC 047 l.17-21 ; EW 19 l.13 */
 function ditAvecSonSaut(acte: string, ctx: ActionCtx, def: ActionDef): string {
@@ -475,10 +476,23 @@ export function armerLOffre(get: Get<JeuDuNoyau>, def: ActionDef): void {
  *  geste, que son verdict joue (`armerLOffre`) ; le mode du combat se désarme par `null`. */
 type CorpsDeLaBarre = Omit<VerbesDeLaBarre, 'armerLIntention' | 'armerLeMode'> & { armerLeMode: (mode: BattleActionMode | null) => void };
 
+/** Les actions que `creerVerbesDeLaBarre` joue. */
+export interface SortieDeLaBarre {
+  /** Désarme le mode du combat (`battle.action`) et l'intention armée de l'émetteur : Échap, le re-clic d'une case armée,
+   *  la sortie de la bordée. L'annulation est gratuite, rien n'étant engagé avant le clic-cible. */
+  desarmerLeMode: () => void;
+}
+
+/** La classe coop de chacun, le siège qui le joue et ce qu'il touche. */
+export const gestes = {
+  armerLIntention: { classe: 'local' },
+  desarmerLeMode: { classe: 'invité', qui: 'main' },
+} as const satisfies GestesDe<SortieDeLaBarre & Pick<VerbesDeLaBarre, 'armerLIntention'>>;
+
 /** Les verbes de la barre (#3610), chacun jugé par le refus de son geste (`refusDuGeste`) : refusé, et dit, hors de
  *  l'entrée qui l'admet, l'intention qu'elle arme armée, puis son corps joué ; et `desarmerLeMode`, la sortie gratuite de ce
  *  qu'une offre arme. */
-export function creerVerbesDeLaBarre(get: Get<JeuDuNoyau>, set: Set, corps: CorpsDeLaBarre): VerbesDeLaBarre & Pick<ActionsDuNoyau, 'desarmerLeMode'> {
+export function creerVerbesDeLaBarre(get: Get<JeuDuNoyau>, set: Set, corps: CorpsDeLaBarre): VerbesDeLaBarre & SortieDeLaBarre {
   const corpsDe = (verbe: keyof VerbesDeLaBarre): ((...args: unknown[]) => void) | undefined =>
     (verbe === 'armerLIntention' ? undefined : corps[verbe] as (...args: unknown[]) => void);
   const verbes = tableTotale(Object.keys(ARGUMENTS_DE_LA_BARRE) as (keyof VerbesDeLaBarre)[], (verbe) => (...args: unknown[]) => {

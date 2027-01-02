@@ -6,26 +6,20 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { Jeu } from './etat';
-import { GUEST_INTENTS } from './intentionsDeSiege';
-import type { ActionManuscrite, ClasseCoop, TableDesClasses } from './classesDesActions';
+import { verbesDInvite } from './intentionsDeSiege';
+import type { ActionManuscrite, ClasseCoop, GestesDe } from './classesDesActions';
+import type { ActionsDuNoyau } from './actionsDuNoyau';
+import { creerPartie } from './partie';
+import { etatInitialDuJeu } from './etatInitial';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
-describe('#2724 — table TOTALE des classes coop : une action non classée ne compile pas', () => {
+describe('#2724 — seules les actions manuscrites se déclarent', () => {
   type EtatAvecActionNeuve = Jeu & { actionNeuve: (id: string) => void; champNeuf: number };
 
-  it('la table réelle, privée de l’action neuve, ne satisfait plus le type total', () => {
-    const sansClasse = (t: TableDesClasses): TableDesClasses<EtatAvecActionNeuve> =>
-      // @ts-expect-error — `actionNeuve` n'a pas de classe
-      t;
-    const classee = (t: TableDesClasses): TableDesClasses<EtatAvecActionNeuve> => ({ ...t, actionNeuve: 'hôte' });
-    const table = { terminerLeTour: 'invité' } as TableDesClasses;
-    expect(sansClasse(table)).toBe(table);
-    expect(classee(table).actionNeuve).toBe('hôte');
-  });
-
-  it('seules les actions MANUSCRITES s’écrivent : ni champ d’état, ni verbe de jet', () => {
+  it('ni champ d’état, ni verbe de jet, et quatre classes', () => {
     const neuve: ActionManuscrite<EtatAvecActionNeuve> = 'actionNeuve';
     // @ts-expect-error — un champ d'état n'est pas une action
     const champ: ActionManuscrite<EtatAvecActionNeuve> = 'champNeuf';
@@ -37,23 +31,39 @@ describe('#2724 — table TOTALE des classes coop : une action non classée ne c
   });
 
   it('une élection locale reste `local`', () => {
-    const t = { terminerLeTour: 'invité' } as TableDesClasses;
-    // @ts-expect-error — `designerLeSupport` n'écrit qu'un champ hors snapshot
-    const election: TableDesClasses = { ...t, designerLeSupport: 'invité' };
-    expect(election.designerLeSupport).toBe('invité');
+    // @ts-expect-error — `designerLeSupport` n'écrit qu'un champ hors instantané
+    const election: GestesDe<Pick<ActionsDuNoyau, 'designerLeSupport'>> = { designerLeSupport: { classe: 'invité', qui: 'toujours' } };
+    expect(election.designerLeSupport.classe).toBe('invité');
+  });
+});
+
+describe('la liste des verbes d’invité se lit aux tables posées', () => {
+  it('une autre partie fermée, celle qui reprend la main repose les siennes', () => {
+    const entrees = { graine: 1, cadence: 'manuel' as const, desFixes: false, persisterLeHeros: () => {}, catalogue: catalogueDuProcessus() };
+    const monde = creerPartie(etatInitialDuJeu(), entrees);
+    try {
+      const bataille = creerPartie(etatInitialDuJeu(), entrees);
+      bataille.etat();
+      bataille.fermer();
+      expect(() => verbesDInvite()).toThrow(/non posées/);
+      monde.etat();
+      expect(verbesDInvite().has('ordonner')).toBe(true);
+    } finally {
+      monde.fermer();
+    }
   });
 });
 
 describe('allowlist coop', () => {
   it('chaque intent correspond à une action existante du store', () => {
     const state = banc.getState() as unknown as Record<string, unknown>;
-    const missing = [...GUEST_INTENTS].filter((name) => typeof state[name] !== 'function');
+    const missing = [...verbesDInvite()].filter((name) => typeof state[name] !== 'function');
     expect(missing).toEqual([]);
   });
 
   it('la composition du groupe est allowlistée (chaque joueur remplit SES emplacements)', () => {
     for (const name of ['recruterLeHeros', 'renvoyerLeHeros', 'remplacerLeHeros']) {
-      expect(GUEST_INTENTS.has(name), name).toBe(true);
+      expect(verbesDInvite().has(name), name).toBe(true);
     }
   });
 
@@ -62,7 +72,7 @@ describe('allowlist coop', () => {
       'deplacerLeGroupe', 'ouvrirLInterlude', 'chargerLeProjet',
       'lancerLaScene', 'fixerLeGroupe', 'ensemencerLeTirage',
       'affecterLEmplacementAuSiege', 'affecterLeHerosAuSiege', 'affecterLeSiegeMJ', 'affecterLeParticipantAuSiege']) {
-      expect(GUEST_INTENTS.has(forbidden), forbidden).toBe(false);
+      expect(verbesDInvite().has(forbidden), forbidden).toBe(false);
     }
   });
 });
@@ -70,9 +80,9 @@ describe('allowlist coop', () => {
 describe('Activités d’interlude allowlistées (audit M7) — la clôture au siège du monde', () => {
   it('les activités par héros et le flux de jet sont permis à l’invité', () => {
     for (const name of ['commanderLObjet', 'deposerALaBanque', 'retirerDeLaBanque', 'solderLaFaveur', 'menerLActionDeBataille']) {
-      expect(GUEST_INTENTS.has(name), name).toBe(true);
+      expect(verbesDInvite().has(name), name).toBe(true);
     }
-    expect(GUEST_INTENTS.has('fenetreChoisir'), 'composer et pratiquer une Activité').toBe(true);
-    expect(GUEST_INTENTS.has('jetValider'), 'la clôture du jet d’Activité').toBe(true);
+    expect(verbesDInvite().has('fenetreChoisir'), 'composer et pratiquer une Activité').toBe(true);
+    expect(verbesDInvite().has('jetValider'), 'la clôture du jet d’Activité').toBe(true);
   });
 });

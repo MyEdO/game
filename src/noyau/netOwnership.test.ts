@@ -2,7 +2,7 @@
  * Possession réseau (Jalon 7, P3) : l'hôte ne rejoue un intent que si le siège émetteur possède
  * le combattant concerné — modale ouverte → son concerné seul ('*' = tous) ; sinon le tour actif.
  */
-import { describe, it, expect } from 'vitest';
+import { beforeEach, describe, it, expect } from 'vitest';
 import {
   intentAllowedFor,
   seatSlotsRemaining,
@@ -20,11 +20,15 @@ import { setCadence, resetCadence } from '../engine/cadence';
 import { initialNet, type Jeu } from './etat';
 import { cascadeDeTest, TESTE_DE_TEST } from './cascade.testkit';
 import { ACTIVITE_KIND } from './interlude/activite';
-import { GUEST_INTENTS } from './intentionsDeSiege';
+import { verbesDInvite } from './intentionsDeSiege';
 import { TAILLE_DU_GROUPE_DE_TEST } from './banc.testkit';
 import { etapeDIncantation } from './incantation.testkit';
 import { fixtureText } from '../i18n/fixtureText';
 import { etatInitialDuJeu } from './etatInitial';
+import { poserLesTables } from './tablesPosees';
+import { tablesDuJeu } from './tablesDuJeu';
+
+beforeEach(() => poserLesTables(tablesDuJeu()));
 
 const { compagnies, compagnieDuGroupe, detenus } = etatInitialDuJeu();
 
@@ -248,7 +252,7 @@ describe('les verbes de la barre (#3610) : la route du combattant actif', () => 
     expect(intentAllowedFor(s, 0, 'terminerLeTour'), 'le siège de l’actif').toBe(true);
     expect(intentAllowedFor(s, 1, 'terminerLeTour'), 'un autre siège').toBe(false);
     expect(intentAllowedFor(s, 1, 'prendreLaVisee'), 'un autre siège').toBe(false);
-    expect(GUEST_INTENTS.has('armerLIntention'), 'l’armement d’une intention, local à l’émetteur, n’est pas une intention de siège').toBe(false);
+    expect(verbesDInvite().has('armerLIntention'), 'l’armement d’une intention, local à l’émetteur, n’est pas une intention de siège').toBe(false);
   });
 
   it('le relais de la levée de main émet `leverLaMain`, admis hors de son tour dans les deux sens', () => {
