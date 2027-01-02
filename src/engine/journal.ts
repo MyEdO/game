@@ -54,6 +54,8 @@ import type { RelationDuContact, ServiceDuContact } from '../data/schemas/gramma
 import type { EtenduMene, FaitDuGrappin, RaisonDuRefus, SortDesPrisonniers } from './raisonsDuRefus';
 import { type BattleOutcome, type BattleOutcomeTarget, type BattleTestModPool } from './resolutionDActivite';
 import type { ButDeCampagne } from './butsDeCampagne';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
 /** Le TON d'une ligne (#349) : le trio de `NightEntry.tone` (noyau/restFlow.ts) et des tons d'un hôte (`Ton`,
  *  src/hote/elements.ts), jamais un second vocabulaire. */
@@ -341,12 +343,12 @@ type DeDuTest = { roll: number; target: number; drComptes?: number; success: boo
 
 /** Le camp `nom` d'un jet de `sujet` tombé `jet`, son palier Stupéfiant posé de son DR et de son dé (`palierDuJet`).
  *  LDB 12 l.104-114, l.127 */
-export function campDuJet<N extends PlayerText | null>(nom: N, sujet: SujetDuCamp, jet: DeDuTest & { sl: number }): CampDuJet & { nom: N; dr: number };
-export function campDuJet(nom: PlayerText | null, sujet: SujetDuCamp, jet: DeDuTest | DeDuCamp): CampDuJet;
-export function campDuJet(nom: PlayerText | null, sujet: SujetDuCamp, { roll, target, drComptes, success, sl, sansDe }: DeDuTest | DeDuCamp): CampDuJet {
-  const palier = sl == null ? {} : { dr: sl, ...(palierDuJet(sl, roll) === 'stupefiant' ? { stupefiant: success ? 'reussite' as const : 'echec' as const } : {}) };
+export function campDuJet<N extends PlayerText | null>(nom: N, sujet: SujetDuCamp, jet: DeDuTest & { sl: number }, cat?: Catalogue): CampDuJet & { nom: N; dr: number };
+export function campDuJet(nom: PlayerText | null, sujet: SujetDuCamp, jet: DeDuTest | DeDuCamp, cat?: Catalogue): CampDuJet;
+export function campDuJet(nom: PlayerText | null, sujet: SujetDuCamp, { roll, target, drComptes, success, sl, sansDe }: DeDuTest | DeDuCamp, cat: Catalogue = catalogueDuProcessus()): CampDuJet {
+  const palier = sl == null ? {} : { dr: sl, ...(palierDuJet(sl, roll, cat) === 'stupefiant' ? { stupefiant: success ? 'reussite' as const : 'echec' as const } : {}) };
   // eslint-disable-next-line murs/marques -- #5791 : l'unique cast de la marque, forger le camp EST le corps de métier de `campDuJet`.
-  return { nom, sujet, roll, cible: seuilDeReussite({ target, drComptes }), ...palier, ...(sansDe ? { sansDe } : {}) } as CampDuJet;
+  return { nom, sujet, roll, cible: seuilDeReussite({ target, drComptes }, undefined, cat), ...palier, ...(sansDe ? { sansDe } : {}) } as CampDuJet;
 }
 
 /** La situation d'un jet de domaine : id fermé, charge typée. L'hôte en dérive libellé et issue selon `reussi`. */

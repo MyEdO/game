@@ -53,7 +53,7 @@ function retraiteCouverte({ active, battle }: CtxDeDesengagement, foe: Combatant
  *  un allié couvre sa retraite de ceux qui restent (`retraiteCouverte`), fermée à l'acteur Encerclé (`estEncerclee`) ;
  *  `null` sans départ libre. LDB 85 l.373-374 ; Nuée : LDB 85 l.253 ; CRB 021 l.228 ; CRB 035 l.49 ; CRB 115 l.238, l.308 */
 export function voieDeDepartLibre(ctx: CtxDeFuite, cat: Catalogue): 'sans-desengagement' | 'retraite-couverte' | null {
-  const foes = adversairesEngages(ctx);
+  const foes = adversairesEngages(ctx, cat);
   if (!foes.length) return null;
   if (departSansDesengagement(ctx.active, foes, cat)) return 'sans-desengagement';
   if (estEncerclee(ctx.scene, ctx.battle.combatants, ctx.active, cat)) return null;
@@ -64,7 +64,7 @@ export function voieDeDepartLibre(ctx: CtxDeFuite, cat: Catalogue): 'sans-deseng
  *  et ne se Désengage que des autres ; aucun pour l'acteur Encerclé (`estEncerclee`). CRB 021 l.228 ; CRB 035 l.47, l.49 */
 export function adversairesCouverts(ctx: CtxDeFuite, cat: Catalogue): Combatant[] {
   if (estEncerclee(ctx.scene, ctx.battle.combatants, ctx.active, cat)) return [];
-  return adversairesEngages(ctx).filter((f) => retraiteCouverte(ctx, f, cat));
+  return adversairesEngages(ctx, cat).filter((f) => retraiteCouverte(ctx, f, cat));
 }
 
 /** L'acteur a-t-il un départ libre (`voieDeDepartLibre`). */
@@ -77,11 +77,11 @@ export function departLibre(ctx: CtxDeFuite, cat: Catalogue): boolean {
  *  (`estEncerclee`), CRB 035 l.49. `null` = option fermée. */
 export type VoieDAvantage = 'retraite-strategique' | 'impitoyable' | 'avantage-superieur' | 'momentum';
 export function voieDAvantage(ctx: CtxDeFuite, cat: Catalogue): VoieDAvantage | null {
-  const foes = adversairesEngages(ctx);
+  const foes = adversairesEngages(ctx, cat);
   if (!foes.length || estEncerclee(ctx.scene, ctx.battle.combatants, ctx.active, cat)) return null;
   const { active, battle } = ctx;
-  if (groupAdvantage()) return spendableAdvantage(battle, active) >= retreatAdvantageCost(active) ? 'retraite-strategique' : null;
-  if (canDisengageWithLessAdvantage(active)) return elanDe(active) > 0 ? 'impitoyable' : null;
+  if (groupAdvantage(cat)) return spendableAdvantage(battle, active, cat) >= retreatAdvantageCost(active, cat) ? 'retraite-strategique' : null;
+  if (canDisengageWithLessAdvantage(active, cat)) return elanDe(active) > 0 ? 'impitoyable' : null;
   if (regleDElanJoue('desengagementParMomentum', cat) && elanDe(active) > 0) return 'momentum';
   return regleDElanJoue('desengagementParAvantageSuperieur', cat) && elanDe(active) > Math.max(...foes.map((f) => elanDe(f))) ? 'avantage-superieur' : null;
 }

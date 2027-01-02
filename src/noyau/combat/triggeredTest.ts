@@ -241,7 +241,7 @@ export function applyTriggeredTestBranch(
   // le walker passe par `applyLeafOps`, qui les ANNONCE et défère. C'est ici, et nulle part ailleurs,
   // que la branche d'un Test déclenché choisit son chemin : les quatre appelants (bande d'équipage,
   // mono déclenché, traversée de zone, fin de Round) y convergent déjà.
-  if (brancheDuWalkerDeCombat(branch)) {
+  if (brancheDuWalkerDeCombat(branch, cat)) {
     // L'ENTITÉ PORTEUSE (`source`) voyage dans la branche : un SECOND Test qui y est enfoui dérive son
     // enjeu de la même entité que le premier (#1262 V2 L6d).
     // Piège-lame sans opposition : la brisure est l'issue de CE Test, que le freeze recueille. CRB 086 l.272
@@ -636,7 +636,7 @@ function jouerLeTestDecide(ctx: ExecCtx, node: Extract<Flow, { kind: 'test' }>, 
   const enFenetre = aJeter && !parquee && surfaceOf(ctx.get, aJeter.jeteur.id) ? aJeter : undefined;
   const aT: TestResult | undefined = !opp || !adversaire || enFenetre ? undefined
     : aJeter ? rollFrozenOpposedAttacker(aJeter.jeteur, aJeter.sujet, decision.declaree, whenHolds, cat, aJeter.ligne)
-    : ctx.opposedFreeze ?? (garde && duJetGarde.length ? bumpSL(garde, sommeDesModificateursDR(duJetGarde), getTestPolicy(cat)) : garde);
+    : ctx.opposedFreeze ?? (garde && duJetGarde.length ? bumpSL(garde, sommeDesModificateursDR(duJetGarde), getTestPolicy(cat), cat) : garde);
   const deImpose = ft.deImpose && evalCondition(ft.deImpose.when, cc, cat) ? ft.deImpose.de : undefined;
   const selonLaTaille = opp?.attacker === 'force' && ft.characteristic === 'force' && adversaire ? issuesSelonLaTaille(adversaire, c, cat) : undefined;
   if (surface || enFenetre) {
@@ -685,7 +685,7 @@ function jouerLeTestDecide(ctx: ExecCtx, node: Extract<Flow, { kind: 'test' }>, 
   const duTesteur = lignesDuTesteur(c, face, difficulty, cat);
   const jet: JetDeTest = { porteur: c.id, teste, ...contexteDuSujet({ ...decision.sujet, adversaire }, cat) };
   const cibleDuJet = cibleDuTest(base, difficulty, penalty + apports.value + duTesteur.mods.reduce((n, l) => n + l.value, 0), getTestPolicy(cat), apports.dr + sommeDesModificateursDR([...duTesteur.modsDR, ...contreLePorteur.surLeDR]));
-  const t = jetAuxDesDeSesLignes(deImpose === undefined ? jeterLeTest(jet, cibleDuJet, battleRng(), undefined, getTestPolicy(cat), cat) : jeterLeDe(jet, deImpose, cibleDuJet, undefined, getTestPolicy(cat), cat), apports.surLeDR);
+  const t = jetAuxDesDeSesLignes(deImpose === undefined ? jeterLeTest(jet, cibleDuJet, battleRng(), undefined, getTestPolicy(cat), cat) : jeterLeDe(jet, deImpose, cibleDuJet, undefined, getTestPolicy(cat), cat), apports.surLeDR, cat);
   const [peche, pecheEnFace] = [c.sinPoints ?? 0, adversaire?.sinPoints ?? 0]; // LDB 40 l.36, l.46
   const enfiler = (entrees: EntreeDuJournal[]): void => enfilerAuJournal(ctx.get, ctx.set, lignesDUnDeTire(ctx.get(), entrees), c.id);
   if (opp && aT && adversaire) {
@@ -696,7 +696,7 @@ function jouerLeTestDecide(ctx: ExecCtx, node: Extract<Flow, { kind: 'test' }>, 
     const accordes = drAccordesALOpposition(ft, cc, cat);
     // Départage à DR égal (LDB 12 l.160) : les DEUX camps portent leur valeur NUE — l'attaquant depuis
     // son pré-jet (`rollFrozenOpposedAttacker`), le défenseur posée ICI (`t` n'en a pas).
-    const o = resoudreOppositionDeCascade(t, { aT, ...accordes, defenderMustWin: opp.defenderMustWin, ...(selonLaTaille ? { selonLaTaille } : {}) }, skillBaseValue(c, sujetEmploye(c, ft, cat), cat));
+    const o = resoudreOppositionDeCascade(t, { aT, ...accordes, defenderMustWin: opp.defenderMustWin, ...(selonLaTaille ? { selonLaTaille } : {}) }, skillBaseValue(c, sujetEmploye(c, ft, cat), cat), cat);
     const round = opp.drCible ? roundOppose(cumuls, opp.drCible, o, cat) : undefined;
     const branchSuccess = round?.clos?.gagne ?? opposedBranchSuccess(o, opp.defenderMustWin);
     // Chemin INLINE (défenseur non piloté par un humain) : ni l'attaquant ni le défenseur
@@ -704,7 +704,7 @@ function jouerLeTestDecide(ctx: ExecCtx, node: Extract<Flow, { kind: 'test' }>, 
     // jets de ce Test opposé, il les PORTE sur une entrée d'opposition (`entreeDOppositionFigee`), le côté
     // attaquant nommé par la MÊME source que la fenêtre (`opposedAttackerFreeze`).
     const gel = { aT, attackerName: nomDe(adversaire), ...opposedAttackerFreeze(opp), ...accordes };
-    const defenseur = campDuJet(nomDe(c), sujetDuTestDeclenche(teste, ft, difficulty, oc.source), t);
+    const defenseur = campDuJet(nomDe(c), sujetDuTestDeclenche(teste, ft, difficulty, oc.source), t, cat);
     enfiler([entreeDOppositionFigee(gel, defenseur, o.winner, cat)]);
     enfilerAuJournal(ctx.get, ctx.set, departagerLElan(ctx.get, { c, teste }, { c: adversaire, teste: gel.test }, { success: o.winner === 'defenseur', ...(o.winner === 'egalite' ? { statuQuo: true as const } : {}) }, { defenderMustWin: opp.defenderMustWin, sansElan: frappeSansElan(ctx.freeAttack) }), c.id);
     const main = releverLaMain(ctx.get);
@@ -720,7 +720,7 @@ function jouerLeTestDecide(ctx: ExecCtx, node: Extract<Flow, { kind: 'test' }>, 
     else playAfter(ctx.get, ctx.set, cible, after, ctx.label, { ...oc, issue }, ctx.freeAttack, rendue);
     return;
   }
-  enfiler([entreeDuTestDeclenche(c, teste, ft, difficulty, t, oc.source)]);
+  enfiler([entreeDuTestDeclenche(c, teste, ft, difficulty, t, oc.source, cat)]);
   const issue = issueDeTest(t, { requis: ft.drRequis ?? 0 }, cat);
   const main = releverLaMain(ctx.get);
   const lines = applyTriggeredTestBranch(cible, issue, { onSuccess: node.reussite, onFail: node.echec },
@@ -793,7 +793,7 @@ export function resolveFlowChoice(ctx: ExecCtx, choix: NoeudDeChoix, after: Flow
     const payables = ouvertes.filter(({ option }) => {
       const chiffre = coutChiffre(option.cout);
       if (decider && (refusDuCout(ctx.get, decider, chiffre) || refusDeLaBranche(option.flow, decider, alliesDuHeros(ctx.get(), decider.id), cat) || enfreint(decider, faitsDeLaGratuite(ctx, option.flow), ctx.get().gameTime, cat))) return false;
-      return chiffre?.en !== 'fortune' || (!!decider && vautSaChance(option as Parameters<typeof vautSaChance>[0], derniere as Parameters<typeof vautSaChance>[1], chiffre.points, decider, ctx.target ?? decider, spendableAdvantage(battle, decider), { combatants: battle?.combatants, scene, lieu: faitsDuLieu(ctx.get) }, cat));
+      return chiffre?.en !== 'fortune' || (!!decider && vautSaChance(option as Parameters<typeof vautSaChance>[0], derniere as Parameters<typeof vautSaChance>[1], chiffre.points, decider, ctx.target ?? decider, spendableAdvantage(battle, decider, cat), { combatants: battle?.combatants, scene, lieu: faitsDuLieu(ctx.get) }, cat));
     });
     const genre = ctx.opsCtx?.source?.kind;
     return decider && ctx.target && payables.length && (genre === 'sort' || genre === 'priere')

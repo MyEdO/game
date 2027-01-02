@@ -10,6 +10,8 @@ import type { Combatant } from '../../engine/types';
 import type { TestScenario } from './_shared';
 import type { Scene } from '../../noyau/monde/scene';
 import { poserLInventaire } from '../../engine/items/pose';
+import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 
 /**
  * TEINTE ET ARMURE AU COMBAT (#3456) — le corps d'un combattant porte, posées au combat, la teinte de son arme et les
@@ -40,23 +42,23 @@ const LAME_AETHYRIQUE: FicheDeHeros = {
 };
 
 /** La Lame aethyrique : l'épée teinte tenue, les brassards portés. */
-function lameAethyrique(idNeuf: FabriqueDId): Combatant {
-  const h = heroDeFiche(LAME_AETHYRIQUE, idNeuf);
+function lameAethyrique(idNeuf: FabriqueDId, cat: Catalogue = catalogueDuProcessus()): Combatant {
+  const h = heroDeFiche(LAME_AETHYRIQUE, idNeuf, cat);
   const porte = (id: string) => {
-    const it = itemFromTrappingById(id, idNeuf)!;
+    const it = itemFromTrappingById(id, idNeuf, undefined, undefined, cat)!;
     it.equipped = true;
     return it;
   };
-  poserLInventaire(h, [{ ...itemFromTrappingById('arme-simple', idNeuf)!, teinte: TEINTE }, porte('brassards')]);
+  poserLInventaire(h, [{ ...itemFromTrappingById('arme-simple', idNeuf, undefined, undefined, cat)!, teinte: TEINTE }, porte('brassards')]);
   h.loadouts = undefined;
   h.activeLoadoutId = undefined;
-  recomputeLoadout(h);
+  recomputeLoadout(h, cat);
   h.appearance = { species: especeDApparence('humains-reiklander'), sex: 'M' };
   return h;
 }
 
-function construireScene(): Scene {
-  let scene = arena({ id: 'test-teinte-au-combat', label: 'Teinte au combat', w: 12, h: 8, heroStart: HERO_START });
+function construireScene(cat: Catalogue = catalogueDuProcessus()): Scene {
+  let scene = arena({ id: 'test-teinte-au-combat', label: 'Teinte au combat', w: 12, h: 8, heroStart: HERO_START }, cat);
   scene = avecRencontres(scene, [{ id: 'enc-teinte', enemies: [{ creature: { id: 'orc' }, pos: { x: 7, y: 4 }, facing: 'O' }] }]);
   return scene;
 }
@@ -72,6 +74,6 @@ export const scenario: TestScenario = {
     + '« Aethyrique », dont la palette colore l’élément qui la monte, et porte des brassards, revêtus de la pièce qui couvre '
     + 'leurs localisations ; l’orc, son armure de statbloc déclarée portée, revêt les pièces de ses localisations à PA.',
   partyNote: 'Lame aethyrique (épée teinte, brassards) · Chasseur',
-  construire: (idNeuf) => ({ party: [lameAethyrique(idNeuf), herosDeScenario(idNeuf, 'chasseur')], scene: construireScene() }),
+  construire: (idNeuf, cat) => ({ party: [lameAethyrique(idNeuf, cat), herosDeScenario(idNeuf, 'chasseur', cat)], scene: construireScene(cat) }),
   autoCombat: 'enc-teinte',
 };

@@ -31,6 +31,8 @@ import { voileDuLieu } from './meteoDuLieu';
 import { aiDriven, controlsCombatant } from './netOwnership';
 import { refuserGeste } from './refusVisible';
 import type { GestesDe } from './classesDesActions';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
 type EnJeu = Jeu & Partial<CatalogueDeLaPartie>;
 
@@ -41,12 +43,12 @@ export const PROFONDEUR = 4;
 export const estOuvert = (s: Jeu): boolean => !!s.battle?.scenario && s.battle.round === 1 && !!s.pendingRoundStart && !s.preemptAiming && !s.battle.combatants.some((c) => c.loseNextAction?.cause === 'prise');
 
 /** `c` se place-t-il lui-même : debout sur le plateau, ni en selle, ni monté, ni à son poste sur une pièce ou un véhicule. */
-export const sePlace = (c: Combatant, tous: readonly Combatant[]): boolean =>
-  !!c.pos && c.camp !== 'neutre' && !isOutOfAction(c) && !isVehicle(c) && !c.mountId && !c.riderId && !tous.some((x) => x.crewIds?.includes(c.id));
+export const sePlace = (c: Combatant, tous: readonly Combatant[], cat: Catalogue = catalogueDuProcessus()): boolean =>
+  !!c.pos && c.camp !== 'neutre' && !isOutOfAction(c, cat) && !isVehicle(c) && !c.mountId && !c.riderId && !tous.some((x) => x.crewIds?.includes(c.id));
 
 /** Ceux que le siège qui décide place encore à leur bord ; aucun hors du déploiement. PUR. */
-export function combattantsAPlacer(s: Jeu): string[] {
-  return estOuvert(s) ? s.battle!.combatants.filter((c) => sePlace(c, s.battle!.combatants) && controlsCombatant(s, c)).map((c) => c.id) : [];
+export function combattantsAPlacer(s: Jeu, cat: Catalogue = catalogueDuProcessus()): string[] {
+  return estOuvert(s) ? s.battle!.combatants.filter((c) => sePlace(c, s.battle!.combatants, cat) && controlsCombatant(s, c)).map((c) => c.id) : [];
 }
 
 /** Les cases libres du plateau où `c`, qui s'infiltre, tient hors de vue de tout adversaire et à plus de sa distance (`distanceDInfiltration`), avec leur écart au plus proche ; aucune
@@ -54,7 +56,7 @@ export function combattantsAPlacer(s: Jeu): string[] {
 function casesDInfiltration(s: EnJeu, c: Combatant): { p: Pt; ecart: number }[] {
   const { battle, scene } = s, cat = catalogueDu(s), distanceM = distanceDInfiltration(c, cat);
   if (!battle || !scene || !c.pos || distanceM === undefined) return [];
-  const z = c.pos.z ?? 0, n = coteEntier(c), debout = tientDebout(scene, c.pos, occupied(scene, battle, c, cat), cat), echelle = echelleDe(scene);
+  const z = c.pos.z ?? 0, n = coteEntier(c, cat), debout = tientDebout(scene, c.pos, occupied(scene, battle, c, cat), cat), echelle = echelleDe(scene);
   const adversaires = battle.combatants.filter((x) => x.pos && campOf(x) !== campOf(c) && !isOutOfAction(x, cat));
   if (!adversaires.length) return [];
   return casesDuRect(rectJouable(scene)).flatMap((q) => {
@@ -67,8 +69,8 @@ function casesDInfiltration(s: EnJeu, c: Combatant): { p: Pt; ecart: number }[] 
 export function casesDuDeploiement(s: EnJeu, id: string): Pt[] {
   const { battle, scene } = s;
   const c = inBattleId(battle, id);
-  if (!battle || !scene || !c?.pos || !combattantsAPlacer(s).includes(id)) return [];
-  const cat = catalogueDu(s), n = coteEntier(c), z = c.pos.z ?? 0;
+  if (!battle || !scene || !c?.pos || !combattantsAPlacer(s, catalogueDu(s)).includes(id)) return [];
+  const cat = catalogueDu(s), n = coteEntier(c, cat), z = c.pos.z ?? 0;
   const enc = garanti(scene.encounters.find((e) => e.adversaire && e.siege === battle.siege), scene.id, 'rencontre à camps');
   const bandes = placesDuCamp(scene, enc, garanti(CAMPS_ADVERSES.find((camp) => camp === c.camp), id, 'camp du combattant'), campsPresents(battle).length, battle.scenario?.encercle, PROFONDEUR);
   const debout = tientDebout(scene, c.pos, occupied(scene, battle, c, cat), cat);
@@ -91,7 +93,7 @@ function poserEn(get: Get, set: SetFn, id: string, vers: Pt): void {
 /** À l'ouverture d'une bataille à scénario, les combattants que le jeu mène et qui s'infiltrent se placent ensemble (`casesDInfiltration`) : le premier de chaque camp au plus près d'un adversaire, les autres au plus près de lui. MyEdO/game#5215 */
 export function infiltrerSansSiege(get: Get, set: SetFn): void {
   const tetes = new Map<Camp, Pt>();
-  for (const { id } of get().battle?.combatants.filter((c) => sePlace(c, get().battle!.combatants) && aiDriven(get(), c)) ?? []) {
+  for (const { id } of get().battle?.combatants.filter((c) => sePlace(c, get().battle!.combatants, get().catalogue) && aiDriven(get(), c)) ?? []) {
     const c = garanti(inBattleId(get().battle, id), id, 'combattant'), tete = tetes.get(campOf(c)), echelle = echelleDe(garanti(get().scene, id, 'scène'));
     const place = maxBy(casesDInfiltration(get(), c), ({ p, ecart }) => -(tete ? distanceEntre(echelle, p, tete) : ecart))?.item.p;
     if (!place) continue;
@@ -103,7 +105,7 @@ export function infiltrerSansSiege(get: Get, set: SetFn): void {
 /** Ce qui empêche de placer `id` en `vers` ; `null` : il s'y place. PUR. */
 export function refusDePlacer(s: EnJeu, id: string, vers: Pt): RaisonDuRefus | null {
   const c = inBattleId(s.battle, id);
-  if (!c || !combattantsAPlacer(s).includes(id)) return { motif: 'deploiementClos' };
+  if (!c || !combattantsAPlacer(s, catalogueDu(s)).includes(id)) return { motif: 'deploiementClos' };
   return casesDuDeploiement(s, id).some((p) => p.x === vers.x && p.y === vers.y && p.z === (vers.z ?? 0)) ? null : { motif: 'horsDuDeploiement', qui: nomDe(c) };
 }
 

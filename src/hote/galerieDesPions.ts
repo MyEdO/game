@@ -4,12 +4,13 @@
  * dessinés et omissions, au moyen d'une créature de l'espèce. Chaque pion naît d'une entité de scène (`ficheDEntite`) et se lit par l'apparence
  * que l'hôte projette (`apparenceDuCombattant`). Montée par `hotes/pions/galerie.ts`.
  */
-import { catalogueDu, ficheDEntite, sourceDeLaGraine, type Catalogue, type SceneEntity } from '../noyau';
+import { ficheDEntite, sourceDeLaGraine, type Catalogue, type SceneEntity } from '../noyau';
 import { tenueDeLaCarriere } from '../data/schemas/catalogue/garde-robe';
 import { collectionDuCatalogue, entreeDe, type EntreeDuDataset, libelleDe } from '../data/schemas/catalogue/catalogue';
 import { enCarriere } from './figurants';
 import { carriereOuverteA } from '../data/schemas/catalogue/carrieresAleatoires';
 import { apparenceDuCombattant } from './figurinesEnVue';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
 /** Un pion de la galerie : l'id de ce qu'il montre, son libellé et son apparence ; `null` : une espèce sans créature. */
 export interface PionDeLaGalerie {
@@ -39,7 +40,7 @@ const pion = (id: string, libelle: string, ent: Omit<SceneEntity, 'id' | 'kind' 
   ({ id, libelle, apparence: apparenceDuCombattant(ficheDEntite({ id: `galerie-${id}`, kind: 'personnage', pos: { x: 0, y: 0 }, ...ent }, () => undefined, sourceDeLaGraine, undefined, cat), cat, auPoing) });
 
 /** L'apparence d'un personnage que rien ne pose en jeu, tel que le décrit `ent` : la troupe d'une scène animée. */
-export const figurineDe = (id: string, ent: Pick<Parameters<typeof pion>[2], 'creature' | 'appearance' | 'carrieres' | 'inventaire'>) => pion(id, id, ent, catalogueDu({})).apparence!;
+export const figurineDe = (id: string, ent: Pick<Parameters<typeof pion>[2], 'creature' | 'appearance' | 'carrieres' | 'inventaire'>, cat: Catalogue = catalogueDuProcessus()) => pion(id, id, ent, cat).apparence!;
 
 /** `entrees` groupées par la clé que `cle` leur donne, dans l'ordre de leur première apparition. */
 function grouper<T>(entrees: readonly T[], cle: (e: T) => string): [string, T[]][] {
@@ -83,7 +84,7 @@ function peupleDe(id: string, cat: Catalogue): string {
 /** Même modèle de carrière pour la galerie et les figurants anonymes des décors : son premier Niveau, après chaque carrière
  *  qu'elle prolonge (`niveauxProlonges`), sous le peuple, le sexe et les couleurs du `porteur` de sa tenue, sinon sous son peuple
  *  (`peupleDe`) ; l'arme de son métier au poing, ou ses armes rangées sans elle. */
-export function pionDeCarriere(id: string, cat: Catalogue = catalogueDu({})) {
+export function pionDeCarriere(id: string, cat: Catalogue = catalogueDuProcessus()) {
   const tenue = tenueDeLaCarriere(id, undefined, cat);
   return pion(id, libelleDe('careers', id, cat), {
     ...enCarriere(id, cat), appearance: { species: peupleDe(id, cat), ...tenue?.porteur }, ...(tenue?.arme ? { inventaire: ARME_DU_METIER } : {}),
@@ -117,4 +118,4 @@ function especes(cat: Catalogue): SectionDeLaGalerie {
 }
 
 /** Les sections de la galerie. */
-export const sectionsDeLaGalerie = (cat: Catalogue = catalogueDu({})): SectionDeLaGalerie[] => [races(cat), carrieres(cat), especes(cat)];
+export const sectionsDeLaGalerie = (cat: Catalogue = catalogueDuProcessus()): SectionDeLaGalerie[] => [races(cat), carrieres(cat), especes(cat)];

@@ -35,7 +35,7 @@ export function soigneurDuSoinPayant(s: Jeu & Partial<CatalogueDeLaPartie>, e: E
   const cat = catalogueDu(s);
   const evites = refusDesEvites(s.party, nomDe(npc), cat);
   if (evites) return { refus: evites };
-  if (!peutTenter(npc, {}, cat)) return { refus: refusNePeutTenter(npc, { skill: { id: HEAL_SKILL } }) };
+  if (!peutTenter(npc, {}, cat)) return { refus: refusNePeutTenter(npc, { skill: { id: HEAL_SKILL } }, cat) };
   if (!possesses(npc, { id: HEAL_SKILL }, cat)) return { refus: { motif: 'sansCompetenceDeSoin', qui: nomDe(npc) } };
   const acts = (e.acts ?? []).filter((a) => pratiqueLActe(npc, a.act, cat))
     .map(({ act, montant }) => ({ act, ...(montant ? { montant: prixHorsChoix(s, { montant, payeur: e.portee ?? 'groupe' }).montant } : {}) }));

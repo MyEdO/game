@@ -602,7 +602,7 @@ const EFFET_IMMUNITE_PSY = 'determination-psych';
  *  `ActiveEffect` à durée 2 Rounds (système de Durée unifié : décrémenté/expiré au passage de Round). Rend le fait du
  *  point dépensé, `null` sans point à dépenser. */
 export function spendResolveForPsychImmunity(c: Combatant, a: Applique, cat: Catalogue = catalogueDuProcessus()): FaitDeReserve | null {
-  const depense = varierLaReserve(c, 'determination', -1);
+  const depense = varierLaReserve(c, 'determination', -1, cat);
   if (!depense) return null;
   removeActiveEffects(c, (e) => estLEffet(e, EFFET_IMMUNITE_PSY), a, cat);
   const rounds = 2;

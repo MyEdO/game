@@ -181,7 +181,7 @@ function emprisonner(get: Get, set: SetFn, o: Extract<OpDeFamille<'justice'>, { 
   const { heros } = place;
   const ici = lieuDeLaPlace(s, place);
   if (!ici || (place.ou === 'groupe' && !s.tourDeCampagne && !s.party.some((h) => h.id !== heros.id && !h.dead))) return [];
-  const quantite = (f: Parameters<typeof resolveFormula>[0]) => Math.max(1, Math.round(resolveFormula(f, heros)));
+  const quantite = (f: Parameters<typeof resolveFormula>[0]) => Math.max(1, Math.round(resolveFormula(f, heros, undefined, undefined, undefined, undefined, undefined, undefined, s.catalogue)));
   const peine: Peine = {
     geole: o.geole,
     ...(o.terme === undefined ? {} : 'jours' in o.terme

@@ -111,6 +111,7 @@ import { battleSceneById } from './chocDeBataille';
 import { postesDeBataille } from './massBattleFlow';
 import { runesDormantesDe } from './defautsDeRune';
 import { critiquesReparables, entreeDuCritiqueDeNavire } from '../engine/critiquesAuRegistre';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
 /** Un combattant : la file de combat et le groupe (`porteurParId`, `monde/combatants.ts`). */
 export type IdDeCombattant = string;
@@ -502,8 +503,8 @@ const lesEntites = (s: Jeu) => s.scene?.entities ?? [];
 /** Les établissements des lieux de la carte de l'état (`MapPlace.services`). MyEdO/game#5474 */
 const lesEtablissements = (s: Jeu) => (s.worldMap?.places ?? []).flatMap((p) => p.services ?? []);
 const lesNoeudsDEtablissement = (s: Jeu) => (s.worldMap?.places ?? []).flatMap((p) => (p.services ?? []).map((sv) => ({ ...sv, id: cleDuNoeud({ lieu: p.id, etablissement: sv.id }) })));
-const lesActionsDEntite = (s: Jeu) => (s.scene ? lesEntites(s).flatMap((e) => actionsDe(s.scene!, e, s)) : []);
-const lesModesDeVoyage = () => Object.entries(travelModeLabels()).map(([id, label]) => ({ id, label }));
+const lesActionsDEntite = (s: Jeu, cat: Catalogue = catalogueDuProcessus()) => (s.scene ? lesEntites(s).flatMap((e) => actionsDe(s.scene!, e, s, cat)) : []);
+const lesModesDeVoyage = (cat: Catalogue = catalogueDuProcessus()) => Object.entries(travelModeLabels(cat)).map(([id, label]) => ({ id, label }));
 const lesEntrainements = (s: JeuDesDesignations) => {
   const cat = catalogueDu(s);
   return porteursDAvancement(s).flatMap((h) => entrainementOptions(h, cat));
@@ -551,9 +552,9 @@ const lesRamassables = (s: JeuDesDesignations) => {
   const objetDe = objetDuNarratif(s.campaignNarratif, cat);
   return (s.scene?.entities ?? []).flatMap((e) => entityPickables(s.scene, e, s.flags, objetDe, s.objetsAuSol, cat));
 };
-const nomDArticle = (id: string): string | null => catalogEntryOf(id)?.label ?? null;
+const nomDArticle = (id: string, cat: Catalogue = catalogueDuProcessus()): string | null => catalogEntryOf(id, cat)?.label ?? null;
 const lesTraitsPsyPortes = (s: Jeu) => s.party.flatMap(traitsPsyChoisissables);
-const lesClassesDePassage = (): string[] => sansDoublon(travelVehicles().flatMap((v) => (vehicleTravel(v.id)?.classes ?? []).map((c) => c.id)));
+const lesClassesDePassage = (cat: Catalogue = catalogueDuProcessus()): string[] => sansDoublon(travelVehicles(cat).flatMap((v) => (vehicleTravel(v.id, cat)?.classes ?? []).map((c) => c.id)));
 const lesOptionsDEtape = (s: Jeu) => (s.pendingCascade?.participants ?? []).flatMap((st) => st.options ?? []);
 /** Les gestes offerts du brouillon de la création en cours (`gestesOfferts`). #6048 */
 const lesGestesDeCreation = (s: JeuDesDesignations) => (s.creation ? gestesOfferts(s.creation.brouillon, catalogueDu(s)) : []);
@@ -602,8 +603,8 @@ export const DESIGNATIONS = {
     lire: (s) => { const objetDe = objetDuNarratif(s.campaignNarratif, catalogueDu(s)); return sansDoublon(lesObjets(s).flatMap((i) => usagesAuChoix(i, objetDe, catalogueDu(s)))); },
     nom: (s) => { const cat = catalogueDu(s); return (id) => libelleDeLUsage(id, cat); },
   },
-  IdDObjet: { mot: 'id d’objet', lire: (s) => lesObjets(s).map((i) => i.uid), nom: (s) => indexe(lesObjets(s), (i) => i.uid, itemLabel) },
-  IdDArme: { mot: 'id d’arme', lire: (s) => sansDoublon([...lesObjets(s).map((i) => i.uid), ...lesArmes(s).flatMap((w) => w.uid ?? [])]), nom: (s) => { const objet = indexe(lesObjets(s), (i) => i.uid, itemLabel), arme = new Map(lesArmes(s).map((w) => [w.uid, w.label])); return (id) => objet(id) ?? arme.get(id) ?? null; } },
+  IdDObjet: { mot: 'id d’objet', lire: (s) => lesObjets(s).map((i) => i.uid), nom: (s) => indexe(lesObjets(s), (i) => i.uid, (i) => itemLabel(i, catalogueDu(s))) },
+  IdDArme: { mot: 'id d’arme', lire: (s) => sansDoublon([...lesObjets(s).map((i) => i.uid), ...lesArmes(s).flatMap((w) => w.uid ?? [])]), nom: (s) => { const objet = indexe(lesObjets(s), (i) => i.uid, (i) => itemLabel(i, catalogueDu(s))), arme = new Map(lesArmes(s).map((w) => [w.uid, w.label])); return (id) => objet(id) ?? arme.get(id) ?? null; } },
   IdDEntiteDeScene: { mot: 'id d’entité de scène', lire: (s) => ids(s.scene?.entities ?? []), nom: (s) => parLabel(s.scene?.entities ?? []) },
   IdDuClic: {
     mot: 'id de combattant ou d’entité de scène',
@@ -611,7 +612,7 @@ export const DESIGNATIONS = {
     nom: (s) => (s.battle ? nomDeCombattant(s) : parLabel(s.scene?.entities ?? [])),
   },
   IdDeCombattantPromouvable: { mot: 'id de combattant promouvable', lire: actFirstIds, nom: nomDeCombattant },
-  IdDeCombattantAPlacer: { mot: 'id de combattant à placer', lire: combattantsAPlacer, nom: nomDeCombattant },
+  IdDeCombattantAPlacer: { mot: 'id de combattant à placer', lire: (s) => combattantsAPlacer(s, catalogueDu(s)), nom: nomDeCombattant },
   IdDuPredecesseur: { mot: 'id de combattant qui joue avant', lire: actAfterIds, nom: nomDeCombattant },
   IdDeSorteDePiege: { mot: 'id de sorte de piège', lire: (s) => ids(sortesAPoser(s)), nom: (s) => parLabel(sortesAPoser(s)) },
   IdDeTireurRapide: { mot: 'id de tireur rapide', lire: (s) => preemptShooterIds(() => s), nom: nomDeCombattant },
@@ -647,7 +648,7 @@ export const DESIGNATIONS = {
     nom: (s) => indexe(optionsDeSurincantationEnAttente(s).flatMap((g) => g.options), (o) => o.cle, (o) => o.label),
   },
   IdDeChoixDePaie: { mot: 'id de choix de paie', lire: choixDePaieOuverts, nom: (s) => parLabel(jaugeDuMoral(catalogueDu(s)).facteurs) },
-  IdDeCreatureADepecer: { mot: 'id de créature à dépecer', lire: creaturesADepecer, nom: nomDuVaincu },
+  IdDeCreatureADepecer: { mot: 'id de créature à dépecer', lire: (s) => creaturesADepecer(s, catalogueDu(s)), nom: nomDuVaincu },
   IdDuCoupleMonte: { mot: 'id du couple monté', lire: idsDuCoupleMonte, nom: nomDeCombattant },
   IdDActiviteEnMer: { mot: 'id d’Activité en mer', lire: (s) => ids(seaActivitiesCatalog(undefined, catalogueDu(s))), nom: (s) => parLabel(seaActivitiesCatalog(undefined, catalogueDu(s))) },
   IdDeReponseDeDialogue: { mot: 'id de réponse de dialogue', lire: (s) => ids(reponsesDuNoeud(s)), nom: (s) => parLabel(reponsesDuNoeud(s)) },
@@ -674,25 +675,25 @@ export const DESIGNATIONS = {
     lire: (s) => ids((catalogueDu(s)[fichierActions] ?? []).filter((a) => a.run === 'tenterUnCoup')),
     nom: (s) => parLabel(catalogueDu(s)[fichierActions] ?? []),
   },
-  IdDArticle: { mot: 'id d’article', lire: (s) => [...ids(s.merchant?.stock ?? []), ...(s.interlude ? herosDeLInterlude(s).flatMap((h) => ids(articlesACommander(h, catalogueDu(s)))) : []), ...s.party.flatMap((h) => ids(objetsPrevus(h, catalogueDu(s))))], nom: (_s) => nomDArticle },
+  IdDArticle: { mot: 'id d’article', lire: (s) => [...ids(s.merchant?.stock ?? []), ...(s.interlude ? herosDeLInterlude(s).flatMap((h) => ids(articlesACommander(h, catalogueDu(s)))) : []), ...s.party.flatMap((h) => ids(objetsPrevus(h, catalogueDu(s))))], nom: (s) => (id) => nomDArticle(id, catalogueDu(s)) },
   IdDArticleAAcheter: {
     mot: 'id d’article à acheter',
-    lire: (s) => s.merchant ? ids(lignesDAchat(s, s.merchant)) : [],
-    nom: (_s) => nomDArticle,
+    lire: (s) => s.merchant ? ids(lignesDAchat(s, s.merchant, catalogueDu(s))) : [],
+    nom: (s) => (id) => nomDArticle(id, catalogueDu(s)),
   },
   IdDeLigneDeButin: { mot: 'id de ligne de butin', lire: (s) => lignesDuButin(s).map((g) => g.uid), nom: (s) => indexe(lignesDuButin(s), (g) => g.uid, (g) => g.label) },
   IdDeLigneDeRepartition: {
     mot: 'id de ligne de répartition',
     lire: (s) => (s.merchant?.pendingDistribution ?? []).map((d) => d.uid),
-    nom: (s) => indexe(s.merchant?.pendingDistribution ?? [], (d) => d.uid, libelleDeLaRepartition),
+    nom: (s) => indexe(s.merchant?.pendingDistribution ?? [], (d) => d.uid, (d) => libelleDeLaRepartition(d, catalogueDu(s))),
   },
-  IdDePorteurDeCargaison: { mot: 'id de porteur de cargaison', lire: (s) => ids(bulkCarriers(s)), nom: (s) => parLabel(bulkCarriers(s)) },
+  IdDePorteurDeCargaison: { mot: 'id de porteur de cargaison', lire: (s) => ids(bulkCarriers(s, catalogueDu(s))), nom: (s) => parLabel(bulkCarriers(s, catalogueDu(s))) },
   IdDeCargaison: {
     mot: 'id de cargaison',
-    lire: (s) => bulkCarriers(s).flatMap((c) => c.cargo.map((l) => l.uid)),
+    lire: (s) => bulkCarriers(s, catalogueDu(s)).flatMap((c) => c.cargo.map((l) => l.uid)),
     nom: (s) => {
       const cat = catalogueDu(s);
-      return indexe(bulkCarriers(s).flatMap((c) => c.cargo), (l) => l.uid, (l) => findCargoById(l.cargoId, cat)?.label ?? null);
+      return indexe(bulkCarriers(s, cat).flatMap((c) => c.cargo), (l) => l.uid, (l) => findCargoById(l.cargoId, cat)?.label ?? null);
     },
   },
   IdDOffreDeCargaison: {
@@ -882,7 +883,7 @@ export const DESIGNATIONS = {
     mot: 'id de travail',
     lire: (s) => lesObjets(s).flatMap((i) => [cleDuTravail(i.uid, false), ...(i.kind === 'armor' ? [cleDuTravail(i.uid, true)] : [])]),
     nom: (s) => {
-      const objet = indexe(lesObjets(s), (i) => i.uid, itemLabel);
+      const objet = indexe(lesObjets(s), (i) => i.uid, (i) => itemLabel(i, catalogueDu(s)));
       return (cle) => {
         const { id, spec } = parseRefKey(cle);
         const nom = objet(id);
@@ -901,7 +902,7 @@ export const DESIGNATIONS = {
       return nomDuTeste(cat);
     },
   },
-  IdDActionDEntite: { mot: 'id d’offre d’entité', lire: (s) => sansDoublon(ids(lesActionsDEntite(s))), nom: (s) => parLabel(lesActionsDEntite(s)) },
+  IdDActionDEntite: { mot: 'id d’offre d’entité', lire: (s) => sansDoublon(ids(lesActionsDEntite(s, catalogueDu(s)))), nom: (s) => parLabel(lesActionsDEntite(s, catalogueDu(s))) },
   IdDEchoppeDuLieu: { mot: 'id d’échoppe du lieu', lire: (s) => sansDoublon(ids(echoppesDesCompagnies(s))), nom: (s) => parLabel(echoppesDesCompagnies(s)) },
   IdDHebergementDuLieu: { mot: 'id d’hébergement du lieu', lire: (s) => ids(hebergementsDuLieu(s)), nom: (s) => parLabel(hebergementsDuLieu(s)) },
   IdDeServiceDuLieu: { mot: 'id de service du lieu', lire: (s) => ids(servicesDuLieu(s)), nom: (s) => parLabel(servicesDuLieu(s)) },
@@ -940,15 +941,15 @@ export const DESIGNATIONS = {
     nom: nomDeLEntree('creatures'),
   },
   IdDeRoute: { mot: 'id de route', lire: (s) => ids(s.worldMap?.routes ?? []), nom: (s) => parLabel(s.worldMap?.routes ?? []) },
-  IdDeModeDeVoyage: { mot: 'id de mode de voyage', lire: () => ids(lesModesDeVoyage()), nom: (_s) => parLabel(lesModesDeVoyage()) },
+  IdDeModeDeVoyage: { mot: 'id de mode de voyage', lire: (s) => ids(lesModesDeVoyage(catalogueDu(s))), nom: (s) => parLabel(lesModesDeVoyage(catalogueDu(s))) },
   IdDeRoleABord: {
     mot: 'id de rôle à bord',
     lire: (s) => [...ids(collectionDuCatalogue('crewRoles', catalogueDu(s))), BENCHED],
     nom: (s) => parLabel(collectionDuCatalogue('crewRoles', catalogueDu(s))),
   },
   IdDeStation: { mot: 'id de station', ...designationDeCollection('stations') },
-  IdDePoste: { mot: 'id de poste', lire: (s) => lesPostes(s).map((p) => p.item.uid), nom: (s) => indexe(lesPostes(s), (p) => p.item.uid, (p) => itemLabel(p.item)) },
-  IdDePosteAArmer: { mot: 'id de poste à armer', lire: (s) => postesAArmer(s, catalogueDu(s)).map((p) => p.piece.item.uid), nom: (s) => indexe(postesAArmer(s, catalogueDu(s)), (p) => p.piece.item.uid, (p) => itemLabel(p.piece.item)) },
+  IdDePoste: { mot: 'id de poste', lire: (s) => lesPostes(s).map((p) => p.item.uid), nom: (s) => indexe(lesPostes(s), (p) => p.item.uid, (p) => itemLabel(p.item, catalogueDu(s))) },
+  IdDePosteAArmer: { mot: 'id de poste à armer', lire: (s) => postesAArmer(s, catalogueDu(s)).map((p) => p.piece.item.uid), nom: (s) => indexe(postesAArmer(s, catalogueDu(s)), (p) => p.piece.item.uid, (p) => itemLabel(p.piece.item, catalogueDu(s))) },
   IdDeTraitNaval: { mot: 'id de trait naval', ...designationDeCollection('navalTraits') },
   IdDeVehicule: { mot: 'id de véhicule', ...designationDeCollection('vehicles') },
   IdDeRangee: { mot: 'id de rangée', lire: (s) => sansDoublon([...FLUX_A_RANGEES.flatMap((flux) => FLOWS[flux].rangees(() => s)), ...ids(herosDeLInterlude(s))]), nom: (s) => parLabel([...lesCombattants(s), ...herosDeLInterlude(s)]) },
@@ -978,7 +979,7 @@ export const DESIGNATIONS = {
       return indexe(lesTraitsPsyPortes(s), (x) => x.cle, (x) => libelleDePsy(x.trait.type, x.trait.cible, undefined, cat));
     },
   },
-  IdDeClasseDePassage: { mot: 'id de classe de passage', lire: lesClassesDePassage, nom: (_s) => sansNom },
+  IdDeClasseDePassage: { mot: 'id de classe de passage', lire: (s) => lesClassesDePassage(catalogueDu(s)), nom: (_s) => sansNom },
   IdDOptionDEtape: {
     mot: 'id d’option d’étape',
     lire: (s) => sansDoublon(lesOptionsDEtape(s).map((o) => o.key)),

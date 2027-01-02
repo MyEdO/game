@@ -77,12 +77,12 @@ export function placingZoneOf(s: Pick<Jeu, 'pendingCascade' | 'suspendedCascades
   }
 }
 /** Celles que `deplacee` déplace : toutes, ou celle qui attend sa place. */
-const zonesADeplacer = (battle: BattleState | null, deplacee: PendingZoneADeplacer): BattleZone[] =>
-  zonesDuLancer(battle, deplacee).filter((z) => deplacee.zoneId === undefined || z.id === deplacee.zoneId);
+const zonesADeplacer = (battle: BattleState | null, deplacee: PendingZoneADeplacer, cat: Catalogue = catalogueDuProcessus()): BattleZone[] =>
+  zonesDuLancer(battle, deplacee, cat).filter((z) => deplacee.zoneId === undefined || z.id === deplacee.zoneId);
 
 /** Le gabarit des zones que déplace un geste offert, à la portée de leur Sort. LDB 48 l.100 ; LRCC 23 l.269 */
 function zoneADeplacerEnPose(s: Pick<Jeu, 'battle' | 'scene'>, deplacee: PendingZoneADeplacer, cat: Catalogue): PlacingZone | null {
-  const [zone] = zonesADeplacer(s.battle, deplacee);
+  const [zone] = zonesADeplacer(s.battle, deplacee, cat);
   const caster = inBattleId(s.battle, deplacee.casterId);
   const sort = resolveSpell(deplacee.spellId, cat);
   if (!zone?.forme || !caster || !sort) return null;
@@ -98,7 +98,7 @@ export function deplacerLesZones(get: Get, set: SetFn, deplacee: PendingZoneADep
   const { battle, scene } = get();
   const origine = inBattleId(battle, deplacee.casterId)?.pos;
   if (!battle || !origine) return [];
-  const siennes = zonesADeplacer(battle, deplacee), ancre = siennes[0] && milieuDeLaZone(siennes[0]);
+  const siennes = zonesADeplacer(battle, deplacee, get().catalogue), ancre = siennes[0] && milieuDeLaZone(siennes[0]);
   const mues = siennes.flatMap((z) => {
     const milieu = milieuDeLaZone(z);
     if (!z.forme || !milieu || !ancre) return [];
@@ -134,7 +134,7 @@ export function meilleureZone(get: Get, deplacee: PendingZoneADeplacer): { pt: P
     const couverts = dedans.filter((c) => effectivelyHostile(caster, c));
     return { couverts, valeur: 2 * couverts.length - dedans.length };
   };
-  const tenue = juger(zonesDuLancer(battle, deplacee)[0].tiles).valeur;
+  const tenue = juger(zonesDuLancer(battle, deplacee, cat)[0].tiles).valeur;
   const [meilleure] = actifs.filter((c) => effectivelyHostile(caster, c)).flatMap(({ pos }) => (pos && placedZoneValidAt(get, pz, pos)
     ? [{ pt: { ...pos }, ...juger(casesDeLaZdE(forme, origine, pos, pos.z, scene)) }] : []))
     .filter((v) => v.valeur > tenue).sort((a, b) => b.valeur - a.valeur || a.pt.x - b.pt.x || a.pt.y - b.pt.y);
@@ -151,7 +151,7 @@ export function crochetDeZoneDeplacee(get: Get, set: SetFn): Required<Pick<OpsCt
       if (!deplacee || !zoneADeplacerEnPose(get(), deplacee, get().catalogue)) return [entreeDeSansObjet(dataLabel(nomDeSource(ctx)), { motif: 'zoneSansPlace' })];
       const battle = get().battle;
       if (battle && entendueAM !== undefined) {
-        const siennes = zonesADeplacer(battle, deplacee);
+        const siennes = zonesADeplacer(battle, deplacee, get().catalogue);
         set({ battle: { ...battle, zones: battle.zones?.map((z) => (z.quiLEntend && siennes.includes(z) ? { ...z, entendueAM } : z)) } });
         return [];
       }

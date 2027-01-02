@@ -421,7 +421,7 @@ export function applyCriticalToTarget(
   const { ctx, prerolled, suppressReveal, get, origine } = opts;
   const { catalogue: cat } = get();
   // Aiguillage par porteur : `porteurDeCritique` (AA 77 l.22 ; MDG 70 l.5 ; EDOC 047 l.25).
-  const porteur = porteurDeCritique(target);
+  const porteur = porteurDeCritique(target, cat);
   if (porteur === 'structure') {
     ouvrirLeCritiqueDeStructure(get, set, target, overkill, {
       ...(ctx?.attackerId === undefined ? {} : { auteurId: ctx.attackerId }),
@@ -734,7 +734,7 @@ export function jouerLAvantageDuCoup(
   get: Get, set: SetFn, phase: 'touche' | 'apresCoup', attacker: Combatant, target: Combatant, weapon: Weapon, res: AttackResult, differe: boolean, avantLeCoup: Combatant, frappeEnRetour = false,
 ): AvantageDuCoup {
   const opposant = opposantDuCoup(get(), target, res);
-  const gain = avantageDuCoup(phase, res, weapon, attacker, opposant, etatDAvantage(get().battle, attacker, opposant), differe, get().catalogue, frappeEnRetour);
+  const gain = avantageDuCoup(phase, res, weapon, attacker, opposant, etatDAvantage(get().battle, attacker, opposant, get().catalogue), differe, get().catalogue, frappeEnRetour);
   appliquerLAvantage(get, gain.faits, [attacker, opposant]);
   confierLAvantage(get, set, avantLeCoup, gain.faits, res.hit, gain.aGagne ? (phase === 'touche' ? attacker : opposant) : null);
   return gain;
@@ -779,7 +779,7 @@ export function relierDAvantLeCoup(get: Get, porteur: Combatant, avantLeCoup: Co
   for (const [cle, lier] of [['engagedWith', setEngaged], ['contactWith', setContact], ['grapplingWith', setGrapple]] as const) {
     const vivants = (avantLeCoup[cle] ?? []).map((id) => porteurParId(get(), id)).filter((o): o is Combatant => !!o && !isOutOfAction(o, get().catalogue));
     if (avantLeCoup[cle]) porteur[cle] = vivants.map((o) => o.id);
-    for (const o of vivants) lier(porteur, o);
+    for (const o of vivants) lier(porteur, o, get().catalogue);
   }
 }
 

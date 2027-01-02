@@ -68,6 +68,8 @@ import { jouerDesOps } from './effets/ops';
 import { effectiveMovement } from '../engine/encumbrance';
 import { refermer } from './stateFields';
 import { extendedTestStep } from '../engine/testEtendu';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
 /** La définition de la séquence `seq`, déclarée par son module de DOMAINE (`TablesDuJeu.sequences`) sous son
  *  `definition`, ou `undefined` (état restauré d'une save dont l'id n'est plus une famille du jeu, famille de
@@ -249,10 +251,10 @@ export function sequenceTableRow(params: SequenceParams, sl: number): SequenceTa
  *  sont compris — un bras de fer se joue avec la Force qu'on a ce soir-là, pas celle de la fiche
  *  (`LDB 16`). Un camp ABSTRAIT n'a pas de Combatant : son Bonus se lit sur la valeur nue que la
  *  table lui donne (chiffre des dizaines, `engine/characteristics.bonus`). */
-export function sequenceDrBonus(params: SequenceParams, actor: Combatant | undefined, valeurNue?: number): number {
+export function sequenceDrBonus(params: SequenceParams, actor: Combatant | undefined, valeurNue?: number, cat: Catalogue = catalogueDuProcessus()): number {
   if (!params.drBonus) return 0;
-  if (params.drBonus === 'mouvement') return actor ? effectiveMovement(actor) : 0;
-  return actor ? bonusDe(actor, params.drBonus) : bonus(valeurNue ?? 0);
+  if (params.drBonus === 'mouvement') return actor ? effectiveMovement(actor, cat) : 0;
+  return actor ? bonusDe(actor, params.drBonus, undefined, cat) : bonus(valeurNue ?? 0);
 }
 
 /* ── FAMILLE (4) : EFFETS PAR MANCHE ─────────────────────────────────────────────────────────────
@@ -261,11 +263,11 @@ export function sequenceDrBonus(params: SequenceParams, actor: Combatant | undef
 
 /** Intervalle d'attrition EFFECTIF pour un porteur (nombre fixe, ou son Bonus de Caractéristique) —
  *  0 (ou moins) = aucune attrition possible pour lui. */
-export function sequenceAttritionEvery(params: SequenceParams, actor: Combatant | undefined): number {
+export function sequenceAttritionEvery(params: SequenceParams, actor: Combatant | undefined, cat: Catalogue = catalogueDuProcessus()): number {
   const every = params.rounds?.attritionEvery;
   if (every == null) return 0;
   if (typeof every === 'number') return every;
-  return actor ? bonusDe(actor, every.charBonus) : 0;
+  return actor ? bonusDe(actor, every.charBonus, undefined, cat) : 0;
 }
 
 /**
@@ -302,7 +304,7 @@ export function sequenceRoundOps<P>(
     }
   };
   appliquer(decl.winner, targets.vainqueurs);
-  if (seq.parametres.avantage && !groupAdvantage()) {
+  if (seq.parametres.avantage && !groupAdvantage(get().catalogue)) {
     const pertes = [...new Set([...(targets.perdants ?? []), ...(targets.corpsACorpsRates ?? [])])].flatMap((id) => {
       const c = porteur(id);
       return c ? [{ c, regles: [...(targets.perdants?.includes(id) ? ['opposeDeMeleePerdu' as const] : []), ...(targets.corpsACorpsRates?.includes(id) ? ['meleeRate' as const] : [])] }] : [];
@@ -322,7 +324,7 @@ export function sequenceRoundOps<P>(
   };
   for (const id of decl.echec ? targets.enEchec ?? [] : []) user(id, decl.echec!.ops, () => true);
   for (const id of decl.attrition?.length && !conclut ? targets.tous ?? [] : []) {
-    user(id, decl.attrition!, (c) => { const every = sequenceAttritionEvery(seq.parametres, c); return every > 0 && round % every === 0; });
+    user(id, decl.attrition!, (c) => { const every = sequenceAttritionEvery(seq.parametres, c, get().catalogue); return every > 0 && round % every === 0; });
   }
   return lines;
 }

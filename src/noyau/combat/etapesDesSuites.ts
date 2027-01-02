@@ -161,7 +161,7 @@ export const APPLIERS_DES_SUITES = {
     const attaquant = porteurParId(get(), dz.attaquantId);
     const porteur = porteurParId(get(), dz.porteurId);
     if (!attaquant || !porteur) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'cible')] };
-    const saisit = step.chosen === 'saisir' && spendableAdvantage(get().battle, attaquant) > 0;
+    const saisit = step.chosen === 'saisir' && spendableAdvantage(get().battle, attaquant, get().catalogue) > 0;
     return { applique: saisit ? saisirEnLAir(get, set, attaquant, porteur, dz.arme) : desarmer(get, set, attaquant, porteur, dz.arme, 'chute') };
   },
   // VDM 51 l.165

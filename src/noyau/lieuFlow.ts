@@ -134,7 +134,7 @@ export function arriverAuLieu(get: Get, set: Set, to: MapPlace): void {
   set({ ...apresLeDeplacement({ op: 'deplacerCompagnie', vers: { lieu: { id: to.id } } }, get()), lieuOuvert: true, enSceneDepuis: null });
   eprouverLaRegion(get, set, get().compagnieDuGroupe);
   set((s: Jeu) => ({ rumeurs: avecLeSiteVu(s, s.compagnieDuGroupe, to.id) }));
-  const meneur = meneurDuMonde(get());
+  const meneur = meneurDuMonde(get(), get().catalogue);
   if (meneur) emettreLeDeplacement(get, set, meneur);
   controlerALEntree(get, set);
 }
@@ -632,7 +632,7 @@ function marchandageDeLOffre(s: Jeu & Partial<CatalogueDeLaPartie>, sens: SensDu
   const id = identiteDuMeta(meta);
   const issue = sansMarchander(porteur);
   const decision = decisionDeLaPrise(s, id, sens, issue);
-  const annulable = sens === 'achat' ? {} : { remplacement: [etapeDeConclusion(s, OFFRE_VENTE_CHOIX, { ...id }, issue, garanti(decision.refus ? undefined : decision, id.offre, 'prise au prix écrit'))] };
+  const annulable = sens === 'achat' ? {} : { remplacement: [etapeDeConclusion(s, OFFRE_VENTE_CHOIX, { ...id }, issue, garanti(decision.refus ? undefined : decision, id.offre, 'prise au prix écrit'), undefined, undefined, cat)] };
   return etapeDeMarchandage(s, marchandeursDe(s, id), genre, dataLabel(priseDuService(s, id).libelle), combatStakeRef(genre, undefined, cat), meta, annulable, cat);
 }
 
@@ -686,7 +686,7 @@ function ouvrirLeNegoceDeLaPrise(get: Get, set: Set, id: IdentiteDeLaPrise, sens
   const plein = garanti(decision.refus ? undefined : decision, id.offre, 'prise au prix écrit ou consigné');
   ouvrirLeChoixDeNegoce(get, set, sens === 'achat'
     ? etapeDAchat(OFFRE_ACHAT_CHOIX, marchandeur, { ...id, pct: issue.pct, ...opposition }, plein, !opposition)
-    : etapeDeConclusion(get(), OFFRE_VENTE_CHOIX, { ...id }, issue, plein, opposition), dataLabel(prise.libelle));
+    : etapeDeConclusion(get(), OFFRE_VENTE_CHOIX, { ...id }, issue, plein, opposition, undefined, get().catalogue), dataLabel(prise.libelle));
 }
 
 /** Les actions que `creerActionsDuLieu` joue. */

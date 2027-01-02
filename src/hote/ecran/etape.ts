@@ -27,6 +27,7 @@ import { sansRenvoiDePage } from '../../lib/sansRenvoiDePage';
 import { ligne, puce, puceDElan, puceDeStatut, entite } from '../elements';
 import type { Element, Puce, Ton } from '../elements';
 import { LIBELLE_DE_PRIVATION } from './finDuCombat';
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 
 /** Ce qui expose à la Corruption et ce que coûte chaque issue du Test, le dé à jeter. LDB 19 l.29-58 */
 export function corruptionEnJeu(etat: Jeu & { readonly catalogue?: Catalogue }, cle: string): Element[] {
@@ -82,7 +83,7 @@ const texteDeLEtape = (e: EtapeDeConvalescence): string =>
 
 /** La puce d'un fait que révèle l'étape courante, sous l'espace `cle`, au ton de son fait (`tonDuFait`). */
 export type FaitVisible<F = FaitApplique> = F extends FaitApplique ? Omit<F, 'camp'> : never;
-export function puceDuFait(etat: Jeu, cle: string, f: FaitVisible, i: number, ton: Ton): Puce {
+export function puceDuFait(etat: Jeu, cle: string, f: FaitVisible, i: number, ton: Ton, cat: Catalogue = catalogueDuProcessus()): Puce {
   switch (f.genre) {
     case 'localisation': return puce(`${cle}/localisation`, t('ecran.critique.localisation'), locationLabel(f.valeur, porteurParId(etat, f.cible)?.bodyShape), null, ton);
     case 'blessures': return puce(`${cle}/blessures/${i}`, t('ecran.jauge.blessures'), avecSigne(f.valeur), null, ton);
@@ -98,9 +99,9 @@ export function puceDuFait(etat: Jeu, cle: string, f: FaitVisible, i: number, to
         : avecSigne(f.valeur), null, ton);
     case 'sequelle': {
       const localisation = locationLabel(f.localisation, f.forme);
-      const libelle = listeEt(f.fiches.map(libelleDuTraumatisme));
+      const libelle = listeEt(f.fiches.map((x) => libelleDuTraumatisme(x, cat)));
       if ('convalescence' in f) return puce(`${cle}/sequelle/${i}`, t('tra.locSuffix', { label: libelle, loc: localisation }), texteDeLEtape(f.convalescence), null, ton);
-      const detail = f.valeur > 0 ? f.fiches.flatMap((x) => ('fiche' in x ? traumaFicheById(x.fiche).desc ?? [] : [])).join('\n\n') : '';
+      const detail = f.valeur > 0 ? f.fiches.flatMap((x) => ('fiche' in x ? traumaFicheById(x.fiche, cat).desc ?? [] : [])).join('\n\n') : '';
       return puce(`${cle}/sequelle/${i}`, libelle, localisation, detail || null, ton);
     }
     case 'maladie': return puce(`${cle}/maladie/${f.id}/${i}`, refLabel('maladies', { id: f.id }),
@@ -131,14 +132,14 @@ export function puceDuFait(etat: Jeu, cle: string, f: FaitVisible, i: number, to
     case 'peche': return puce(`${cle}/peche/${i}`, t('ecran.fiche.pointsDePeche'), avecSigne(f.valeur), null, ton);
     case 'px': return puce(`${cle}/px/${i}`, t('ecran.experience'), avecSigne(f.valeur), null, ton);
     case 'activites': return puce(`${cle}/activites/${i}`, t('ecran.activites'), avecSigne(f.valeur), null, ton);
-    case 'ouvrage': return puce(`${cle}/ouvrage/${f.etape}/${i}`, 'ouvrage' in f ? nomDeLObjetOuvre(f.ouvrage) : refLabel('activities', f.activite),
+    case 'ouvrage': return puce(`${cle}/ouvrage/${f.etape}/${i}`, 'ouvrage' in f ? nomDeLObjetOuvre(f.ouvrage, cat) : refLabel('activities', f.activite),
       f.etape === 'abandonne' ? t('ecran.ouvrage.abandonne') : f.etape === 'engage' || f.etape === 'commence' ? t('ecran.ouvrage.engage', { dr: f.dr }) : f.valeur === 1 ? avecSigne(f.bonus) : t('ecran.jet.echec'), null, ton);
     case 'depot': return puce(`${cle}/depot/${f.depot}/${i}`, t(`interlude.genre.${f.depot}`),
       f.valeur === 0 ? t('ecran.depot.solde') : avecSigne(f.valeur * f.montant, (v) => formatMoney(fromBrass(v))), null, ton);
     case 'effet': {
-      if ('effetActif' in f) return puce(`${cle}/effet/actif/${i}`, libelleDeLaSource(f.effetActif), f.duree ? texteDeDuree(f.duree) : avecSigne(f.valeur), null, ton);
-      const rangee = opRow(f.op);
-      if (f.valeur === -1) return puce(`${cle}/effet/${f.op.op}/${i}`, rangee.t === 'ref' ? rangee.show : humanizeLevee(f.op), avecSigne(f.valeur), null, ton);
+      if ('effetActif' in f) return puce(`${cle}/effet/actif/${i}`, libelleDeLaSource(f.effetActif, cat), f.duree ? texteDeDuree(f.duree) : avecSigne(f.valeur), null, ton);
+      const rangee = opRow(f.op, undefined, cat);
+      if (f.valeur === -1) return puce(`${cle}/effet/${f.op.op}/${i}`, rangee.t === 'ref' ? rangee.show : humanizeLevee(f.op, cat), avecSigne(f.valeur), null, ton);
       const arme = f.arme?.nom ?? null;
       return rangee.t === 'ref' ? puce(`${cle}/effet/${f.op.op}/${i}`, rangee.show, f.envers?.nom ?? rangee.badge ?? null, arme, ton) : puce(`${cle}/effet/${f.op.op}/${i}`, rangee.text, null, arme, ton);
     }
@@ -155,7 +156,7 @@ export function puceDuFait(etat: Jeu, cle: string, f: FaitVisible, i: number, to
     case 'acquis': return puceDAcquis(f.acquis, `${cle}/acquis/${f.acquis.quoi}/${i}`, ton);
     case 'objet': return puce(`${cle}/objet/${i}`, 'armure' in f.objet ? t('ecran.objet.armure', { lieu: locationLabel(f.objet.armure, 'forme' in f ? f.forme : undefined) }) : f.objet.nom,
       t(f.issue === 'identifiee' && f.magie ? 'ecran.objet.identifiee.magie' : f.issue === 'evaluee' && f.inconnu ? 'ecran.objet.evaluee.inconnu' : f.issue === 'ajustee' && f.reste !== undefined ? 'ecran.objet.ajustement' : `ecran.objet.${f.issue}`),
-      f.issue === 'evaluee' && f.estimation ? texteDeLEstimation(f.estimation) : f.issue === 'meprise' && f.soupcons ? texteDesQualites(f.soupcons) : 'apprises' in f && f.apprises ? texteDesQualites(f.apprises)
+      f.issue === 'evaluee' && f.estimation ? texteDeLEstimation(f.estimation) : f.issue === 'meprise' && f.soupcons ? texteDesQualites(f.soupcons, cat) : 'apprises' in f && f.apprises ? texteDesQualites(f.apprises, cat)
         : f.issue === 'dressageJuge' ? f.dressages.map((d) => refLabel('traits', d)).join(', ') || t('ecran.echoppe.dressage.aucun') : null, ton);
   }
 }
@@ -163,17 +164,17 @@ export function puceDuFait(etat: Jeu, cle: string, f: FaitVisible, i: number, to
 /** Ce que l'étape courante de la cascade révèle (fin de round, entrée de scène, mutation, Coup Critique…) : chacun de
  *  ses faits en puce (`faitsDeLEtape` : appliqués, ou prévus par sa fenêtre), puis ses lignes, qu'aucun fait ne lit. Un
  *  Critique désigné dit la prose de sa rangée, lue au Codex, sa rédaction au détail (AGENTS.md règle 5). */
-export function revelationDeLEtape(etat: Jeu): Element[] {
+export function revelationDeLEtape(etat: Jeu, cat: Catalogue = catalogueDuProcessus()): Element[] {
   const pc = etat.pendingCascade;
   const etape = pc?.participants[pc.cursor];
   const r = etape?.reveal;
   if (!etape || !r) return [];
   return [
-    ...faitsDeLEtape(etat, etape).map((f, i) => puceDuFait(etat, r.kind, f, i, tonDuFait(f))),
+    ...faitsDeLEtape(etat, etape).map((f, i) => puceDuFait(etat, r.kind, f, i, tonDuFait(f), cat)),
     ...r.lines.flatMap((l, i) => {
       const rangee = rangeeDuCritique(l);
-      if (rangee) return [ligne(`${r.kind}/effet/${i}`, garanti(proseDeLaRangee(l), rangee.id, 'prose de la rangée de Critique au Codex'), 'neutre', redigerSansRattache(l))];
-      const texte = seLitAuSiege(l, etat) ? redigerSansRattache(l) : null;
+      if (rangee) return [ligne(`${r.kind}/effet/${i}`, garanti(proseDeLaRangee(l), rangee.id, 'prose de la rangée de Critique au Codex'), 'neutre', redigerSansRattache(l, cat))];
+      const texte = seLitAuSiege(l, etat) ? redigerSansRattache(l, cat) : null;
       return texte === null ? [] : [ligne(`revelation/${i}`, texte, tonDeLEntree(l))];
     }),
   ];
@@ -197,9 +198,9 @@ export function rangeeDuCritique(l: EntreeDuJournal) {
 
 /** Ce que l'étape courante de la cascade dit sans le révéler (`outcome` posé par son monteur : un affichage, le contexte
  *  d'un choix), chaque ligne à son ton ; une révélation le dit déjà (`revelationDeLEtape`). */
-export function issueDeLEtape(etat: Jeu): Element[] {
+export function issueDeLEtape(etat: Jeu, cat: Catalogue = catalogueDuProcessus()): Element[] {
   const pc = etat.pendingCascade;
   const etape = pc?.participants[pc.cursor];
   if (!etape || etape.reveal) return [];
-  return (etape.outcome ?? []).flatMap((l, i) => { const texte = texteAuSiege(l.entree, etat); return texte === null ? [] : [ligne(`issue/${i}`, texte, tonDeLEntree(l.entree))]; });
+  return (etape.outcome ?? []).flatMap((l, i) => { const texte = texteAuSiege(l.entree, etat, cat); return texte === null ? [] : [ligne(`issue/${i}`, texte, tonDeLEntree(l.entree))]; });
 }

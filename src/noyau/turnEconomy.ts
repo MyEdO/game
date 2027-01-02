@@ -20,10 +20,10 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
  * `declencherLeTirPreventif`. Pur. LDB 17 l.25 ; LDB 62 l.296-298 ; LDB 11 l.97-103 ; Lustria 83 l.126 ; #1816
  */
 export function canActFirst(c: Combatant, battle: BattleState, cat: Catalogue = catalogueDuProcessus(), pause: Jeu['pendingRoundStart'] = null): boolean {
-  if (isOutOfAction(c)) return false;
+  if (isOutOfAction(c, cat)) return false;
   if (battle.order[0] === c.id) return false;
   const chance = !!depenseOfferteDe('chance', 'promouvoir', cat) && !chanceInterdite(c, undefined, cat);
-  return (chance && chanceDisponible(c, battle.combatants) > 0) || freeActFirst(c, pause);
+  return (chance && chanceDisponible(c, battle.combatants) > 0) || freeActFirst(c, pause, cat);
 }
 
 /** Les héros que le choix `debutDuRound.promouvoir` accepte pendant la pause de début de Round : ceux que le siège qui décide
@@ -58,6 +58,6 @@ export function actAfterIds(s: Jeu & Partial<CatalogueDeLaPartie>): string[] {
 }
 
 /** Le RÉORDONNANCEMENT d'initiative est-il gratuit pour `c`, son arme Rapide, ou son point de Chance déjà dépensé ce Round ? LDB 62 l.296-298 ; LDB 17 l.25 */
-export function freeActFirst(c: Combatant, pause: Jeu['pendingRoundStart']): boolean {
-  return canStrikeFirst(c.weapons) || !!pause?.places?.includes(c.id);
+export function freeActFirst(c: Combatant, pause: Jeu['pendingRoundStart'], cat: Catalogue = catalogueDuProcessus()): boolean {
+  return canStrikeFirst(c.weapons, cat) || !!pause?.places?.includes(c.id);
 }

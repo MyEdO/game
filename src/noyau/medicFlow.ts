@@ -322,7 +322,7 @@ function poserLaPeineDeReeducation(get: Get, set: Set, { heroId, ops, critiqueId
   const patient = garanti(porteurParId(get(), heroId), heroId, 'membre rééduqué');
   const { gameTime: now, forgerUnId: idNeuf, catalogue } = get();
   const log = applyOps(patient, ops, {
-    idNeuf, auteurId: null, critiqueId, regenerable, now, defaultUntilTime: now + valeurLiee(duree, patient), catalogue,
+    idNeuf, auteurId: null, critiqueId, regenerable, now, defaultUntilTime: now + valeurLiee(duree, patient, catalogue), catalogue,
     effectId: MARQUE_DE_CONVALESCENCE.luxation, source: { kind: 'regle', id: 'blessures-critiques' }, ...crochetsDeBlessure(get, set),
   });
   log.push(...solderLesCritiques(patient, catalogue));

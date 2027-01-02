@@ -316,9 +316,9 @@ function jetDansLeTas(detail: RollBreakdown, nombre: number, cat: Catalogue): { 
   const policy = getTestPolicy(cat);
   const cm = crowdMod(nombre, cat);
   const tir = hydrateAttackTR(detail, cat);
-  if (!cm || 'sens' in cm || tir.forcee || rejeuSansLaLigne(detail, cm, policy).success) return { atk: tir, reussiteDueAuBonus: false };
-  const seuil = { ...tir, clamped: undefined, ...rejeuSansLaLigne(tir, { ...cm, value: tir.target - (tir.clamped ?? 0) - tir.roll } as typeof cm, policy), base: tir.base };
-  return { atk: bumpSL(seuil, tir.sl - evaluateTest(tir.roll, cibleBrute(tir), tir.base, policy, cat).sl - seuil.sl, policy), reussiteDueAuBonus: true };
+  if (!cm || 'sens' in cm || tir.forcee || rejeuSansLaLigne(detail, cm, policy, cat).success) return { atk: tir, reussiteDueAuBonus: false };
+  const seuil = { ...tir, clamped: undefined, ...rejeuSansLaLigne(tir, { ...cm, value: tir.target - (tir.clamped ?? 0) - tir.roll } as typeof cm, policy, cat), base: tir.base };
+  return { atk: bumpSL(seuil, tir.sl - evaluateTest(tir.roll, cibleBrute(tir), tir.base, policy, cat).sl - seuil.sl, policy, cat), reussiteDueAuBonus: true };
 }
 
 /** Qui encaisse le coup en attente `pa` au jet final `jet`, et la touche qu'il subit : la cible, ou celui que le tir frappe
@@ -547,8 +547,8 @@ export function attackPlan(get: Get<JeuAvecCatalogue>, active: Combatant, target
   // Géométrie de COMBAT (LDB 14) : un cavalier mesure reach/adjacence depuis l'empreinte de sa MONTURE
   // (le couple partage position+empreinte, souvent 2×2) ; idem si la CIBLE est montée. Un chef de pièce
   // de MÊLÉE servie (bélier, #210) mesure depuis l'empreinte de la COQUE — `combatGeomOf` (SOURCE UNIQUE).
-  const geom = combatGeomOf(battle, active);
-  const tgtGeom = combatGeomOf(battle, target);
+  const geom = combatGeomOf(battle, active, cat);
+  const tgtGeom = combatGeomOf(battle, target, cat);
   // `opts` (attaque CHOISIE : arme tenue vs attaque naturelle gratuite) : `reach` impose l'Allonge (gratuites
   // de mêlée = 1, géométrie PERSONNELLE — soi, ou le corps qui le porte — jamais la coque d'une pièce que cette attaque
   // naturelle ne concerne pas) ; sans `reach`, chaque arme de mêlée TENUE est évaluée avec SA PROPRE
@@ -556,8 +556,8 @@ export function attackPlan(get: Get<JeuAvecCatalogue>, active: Combatant, target
   // coque servie, et réciproquement la pièce (bélier) reste disponible même chef loin. `forceMelee` ignore
   // la branche distance même avec une arme à distance tenue.
   const inMeleeRange = opts?.reach != null
-    ? distanceDeContact(get().scene, corpsQuiPorte(battle.combatants, active), tgtGeom, cat) <= opts.reach
-    : !!meleeWeaponInRange(get().scene, battle, active, target);
+    ? distanceDeContact(get().scene, corpsQuiPorte(battle.combatants, active, cat), tgtGeom, cat) <= opts.reach
+    : !!meleeWeaponInRange(get().scene, battle, active, target, cat);
   if (inMeleeRange) return { kind: 'attaque' };
   // L'arme du SET ACTIF décide : quand l'option ÉPINGLE une arme (`weaponUid` → pièce de poste servie, canon
   // OU bélier), on tranche par SON type ; sinon repli sur l'arme par défaut du set (`assertAttackWeapon` sur
@@ -592,7 +592,7 @@ export function attackPlan(get: Get<JeuAvecCatalogue>, active: Combatant, target
     const reach = reachable(scene, active.pos!, budget, env, cat);
     const dest = bestAdjacentReachable(reach, scene, geom, tgtGeom, cat);
     if (!dest) return { kind: 'bloque', reason: refusDeHauteur(scene, geom, tgtGeom, cat) ?? { motif: 'chargeHorsPortee' } };
-    return { kind: 'charge', dest, path: pathTo(scene, active.pos!, dest, env, cat) ?? [], adv: chargeAdvantage(mouvementDeMarche(battle, active, get().catalogue), distanceAuSol(scene, { ...geom, pos: active.pos! }, { ...target, pos: target.pos! }, cat), budget, echelle) };
+    return { kind: 'charge', dest, path: pathTo(scene, active.pos!, dest, env, cat) ?? [], adv: chargeAdvantage(mouvementDeMarche(battle, active, catalogueDu(get())), distanceAuSol(scene, { ...geom, pos: active.pos! }, { ...target, pos: target.pos! }, cat), budget, echelle) };
   }
   // Mouvement entamé, À Terre, ou Engagé avec la cible (LDB 15 l.43-49 ; CRB 035 l.41, l.45) : rejoindre dans la Marche restante.
   const reach = engages.length ? casesDuMouvement(scene, battle, active, cat) : displayedReach(get);

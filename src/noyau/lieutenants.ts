@@ -146,7 +146,7 @@ type EtatDesBiens = EtatDesRangs & Partial<Pick<Jeu, 'campaignNarratif'>>;
 /** L'objet `i` est-il le bien de `h` : ce que porte un homme de main (`estHommeDeMain`), hors des prises à revendre (`valeurDeRevente`), des objets à
  *  grief, des Rations et des Bandages. PUR. CRB 101 l.17 ; MyEdO/game#7875 */
 export const estLeBienDeLHomme = (s: EtatDesBiens, h: Combatant, i: ItemInstance): boolean =>
-  !i.grief && !isRation(i) && i.trappingId !== BANDAGES && !ficheDObjetPorte(i, objetDuNarratif(s.campaignNarratif ?? null, catalogueDu(s)))?.valeurDeRevente && estHommeDeMain(s, h);
+  !i.grief && !isRation(i, catalogueDu(s)) && i.trappingId !== BANDAGES && !ficheDObjetPorte(i, objetDuNarratif(s.campaignNarratif ?? null, catalogueDu(s)))?.valeurDeRevente && estHommeDeMain(s, h);
 
 /** Ce qui empêche de prendre le lot `lot` à `h`, ou de le faire travailler à ses frais : un bien de l'homme (`estLeBienDeLHomme`), hors d'un geste du
  *  pilote (`piloteIAAgit`) ; `null` : rien. PUR. MyEdO/game#7875 */

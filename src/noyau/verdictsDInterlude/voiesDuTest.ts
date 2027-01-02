@@ -206,7 +206,7 @@ export function voiesDuTest(s: EtatDInterlude, h: Combatant, def: ActivityDef, c
   switch (test?.aComposer) {
     case undefined: return undefined;
     case 'dressage': {
-      const animal = ciblesDeDressage(s, h, def).find((x) => x.bete.uid === cibles.animalUid);
+      const animal = ciblesDeDressage(s, h, def, cat).find((x) => x.bete.uid === cibles.animalUid);
       if (!animal) return undefined;
       const { bete, spec } = animal;
       // ADE3 70 l.5

@@ -56,7 +56,7 @@ import { COND } from '../engine/etatsNommes';
  *  les Distances de départ : valeur maison, #511. LDB 15 l.18-31, l.90 */
 function ecartDuPlateau(scene: Scene, battle: BattleState, proies: Combatant[], poursuivants: Combatant[], cat: Catalogue): number {
   const metres = sceneMetresPerTile(scene);
-  const marches = poursuivants.flatMap((p) => proies.map((h) => (distanceDeCombat(scene, p, h, cat) * metres) / (2 * mouvementDeMarche(battle, p))));
+  const marches = poursuivants.flatMap((p) => proies.map((h) => (distanceDeCombat(scene, p, h, cat) * metres) / (2 * mouvementDeMarche(battle, p, cat))));
   return Math.max(DISTANCES_DE_DEPART.min, Math.min(DISTANCES_DE_DEPART.max, Math.ceil(Math.min(...marches))));
 }
 
@@ -78,7 +78,7 @@ function coureursDuCombat(s: ReturnType<Get>, cote: CoteQuiFuit): { battle: Batt
   if (!battle || s.massBattle || s.sequence || !plateauAQuitter(scene)) return null; // `Jeu.sequence` : une situation en manches attend déjà. #4123
   const proies = battle.combatants.filter((c) => (campOf(c) === 'groupe' ? cote === 'groupe' : cote !== 'groupe' && adverseAuGroupe(campOf(c))) && c.exitReason === 'fuite' && !c.dead && !isMount(c) && !battle.semes?.includes(c.id));
   const poursuivants = battle.combatants.filter((c) => (cote === 'groupe' ? adverseAuGroupe(campOf(c)) && tientSonCamp(s, c, campOf(c), cat) : tientSonCamp(s, c, 'groupe', cat))
-    && !isMount(c) && mouvementDeMarche(battle, c) > 0 && !isActionLocked(c, cat));
+    && !isMount(c) && mouvementDeMarche(battle, c, cat) > 0 && !isActionLocked(c, cat));
   return proies.length && poursuivants.length && tenuParUnSiege(s, {}, [...proies, ...poursuivants]) ? { battle, scene, proies, poursuivants } : null;
 }
 
@@ -134,7 +134,7 @@ export function peutQuitterLePlateau(s: ReturnType<Get>, mover: Combatant, foe: 
   if (!battle || s.massBattle || s.sequence || !plateauAQuitter(scene) || tableDesObstacles(cat)
     || battle.combatants.some((c) => c.id !== mover.id && tientSonCamp(s, c, campOf(mover), cat))) return false;
   const corps = mountOf(battle, mover) ?? mover;
-  const reste = movementRemaining(battle, mover, echelleDe(scene));
+  const reste = movementRemaining(battle, mover, echelleDe(scene), cat);
   return [...casesDeLaFuite(scene, battle, mover, foe, cat)].some(([k, cout]) => cout < reste && surUneIssue(scene, poseEn(scene, corps, tileFromKey(k), cat), cat));
 }
 

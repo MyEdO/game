@@ -121,7 +121,7 @@ export function dissoutLObstacle(actor: Combatant, arme: Weapon | undefined): bo
 /** Les Blessures qu'inflige `actor` à un objet noté BE et B (une porte, une corde) au DR `sl`, au plancher 0 : le Bonus de
  *  Force à mains nues, la moitié des Dégâts de l'arme `arme` sinon. EDO 80 l.13-17 ; décision de l'orchestrateur
  *  (2026-11-03, #3059) : avec une arme, ⌊dégâts de l'arme ÷ 2⌋ au lieu du Bonus de Force. */
-export function degatsDEnfoncement(actor: Combatant, arme: Weapon | undefined, sl: number, be: number, reste: number): number {
+export function degatsDEnfoncement(actor: Combatant, arme: Weapon | undefined, sl: number, be: number, reste: number, cat: Catalogue = catalogueDuProcessus()): number {
   if (dissoutLObstacle(actor, arme)) return reste;
-  return Math.max(0, sl + (arme ? Math.floor(effectiveWeaponDamage(arme, forceDuPorteur(actor)) / 2) : bonusDeForce(actor)) - be);
+  return Math.max(0, sl + (arme ? Math.floor(effectiveWeaponDamage(arme, forceDuPorteur(actor, cat), cat) / 2) : bonusDeForce(actor, cat)) - be);
 }

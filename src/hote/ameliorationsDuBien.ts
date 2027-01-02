@@ -15,7 +15,7 @@ export const ameliorationsDuBien = (b: Bien, navire: boolean, posees: Element[],
     puce('prix', t('ecran.escale.cout'), formatMoney(x.prix)), puce('jours', t('ecran.bien.jours'), x.jours),
     boutonDeGeste('poser/' + x.id, t('ecran.escale.poser', { nom: x.nom }), x.geste, humanizeRefus(x.refus, cat)),
     ...(x.parLeGroupe ? [
-      ligne('test', t('ecran.bien.poseParLeGroupe', { competence: refLabel('skills', x.parLeGroupe.competence, undefined, cat), difficulte: difficultyText(x.parLeGroupe.difficulty), dr: x.parLeGroupe.dr })),
+      ligne('test', t('ecran.bien.poseParLeGroupe', { competence: refLabel('skills', x.parLeGroupe.competence, undefined, cat), difficulte: difficultyText(x.parLeGroupe.difficulty, undefined, cat), dr: x.parLeGroupe.dr })),
       puce('pieces', t('ecran.bien.pieces'), formatMoney(x.parLeGroupe.prix)),
       boutonDeGeste('poserSoiMeme/' + x.id, t('ecran.bien.poserSoiMeme', { nom: x.nom }), x.parLeGroupe.geste, humanizeRefus(x.parLeGroupe.refus, cat)),
     ] : []),

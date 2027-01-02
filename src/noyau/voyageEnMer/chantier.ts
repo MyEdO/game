@@ -74,14 +74,14 @@ export function devisDeChantier(
   const carenagePct = foulingEffects(foulLevel, cat).repairPctOfBase;
   const carenageGold = prixDuCarenage(vessel.vehicleId, foulLevel, cat);
   // MDG 69 l.5 ; MDG 80 l.43
-  const refusSansConstructeur = (sansReparateur: RaisonDuRefus | null): RaisonDuRefus | null => refusDuQuai ?? (missing <= 0 && !reparationTemporaireTient(vessel) ? { motif: 'aucuneBlessureARestaurer' }
+  const refusSansConstructeur = (sansReparateur: RaisonDuRefus | null): RaisonDuRefus | null => refusDuQuai ?? (missing <= 0 && !reparationTemporaireTient(vessel, cat) ? { motif: 'aucuneBlessureARestaurer' }
     : sansReparateur ?? (missing > 0 && plafondDeLaReparationDuGroupe(vessel, party, cat) <= 0 ? { motif: 'sansPiecesDetachees', enc: piecesDeLaReparation(1, lissage, cat) } : null));
   return {
     max, current, missing, lissage, critiques, reparationGold, foulLevel, carenagePct, carenageGold,
-    refusReparation: refusDuQuai ?? (missing <= 0 && !critiques.length && !reparationTemporaireTient(vessel) ? { motif: 'hullIntact' }
+    refusReparation: refusDuQuai ?? (missing <= 0 && !critiques.length && !reparationTemporaireTient(vessel, cat) ? { motif: 'hullIntact' }
       : refusDesPorteurs(porteurs, toMoney({ gold: reparationGold }))),
     refusReparationParLeGroupe: refusSansConstructeur(reparateurDuGroupe(party, cat) ? null : { motif: 'sansReparateurEnMer' }),
-    refusReparationParLEquipage: refusSansConstructeur(equipageApte(party).length ? null : { motif: 'entretienSansEquipage' }),
+    refusReparationParLEquipage: refusSansConstructeur(equipageApte(party, cat).length ? null : { motif: 'entretienSansEquipage' }),
     refusCarenage: refusDuQuai ?? (foulLevel <= 0 && !modificateursAuCarenage(vessel.modificateurs).length ? { motif: 'hullClean' }
       : refusDesPorteurs(porteurs, toMoney({ gold: carenageGold }))),
   };

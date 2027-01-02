@@ -302,7 +302,7 @@ export function terminerLaSeance(get: Get, set: Set): void {
     const heros = porteur && chance ? membreParId(get(), porteur.heros) : undefined;
     if (!heros) return [];
     const paye = structuredClone(heros);
-    const fait = varierLaReserve(paye, 'fortune', -chance);
+    const fait = varierLaReserve(paye, 'fortune', -chance, get().catalogue);
     set((s) => ecrireActeur(s, heros.id, (h) => ({ ...h, fortune: paye.fortune })));
     return fait ? [entreeDeFait(paye, fait)] : [];
   });

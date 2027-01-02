@@ -196,7 +196,7 @@ describe('une pièce fraîche se prend telle quelle (ZI 47 l.28-31)', () => {
 describe('le sort Conservation (ZI 46 l.140 ; LDB 47 l.89-97)', () => {
   /** Les lots de la cible après `lancers` incantations réussies : [uid d'origine ou neuf, unités, maintenue]. */
   function lancer(items: ItemInstance[], lancers = 1) {
-    const [mage] = groupeDeScenario(idsDeTest, 'sorcier');
+    const [mage] = groupeDeScenario(idsDeTest, ['sorcier']);
     mage.spells = [...(mage.spells ?? []), 'conservation'];
     const banc = ouvrirLeBanc({ graine: 7, etat: { party: [{ ...mage, items: [...(mage.items ?? []), ...items] }], gameTime: 1000 } });
     for (let n = 0; n < lancers; n++) {

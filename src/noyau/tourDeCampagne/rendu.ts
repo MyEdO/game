@@ -75,7 +75,7 @@ export function rendreLaRencontre(get: Get, set: Set, rendu: RapportDeRencontre)
     retirerLesAbsents(get, set, effectifDeLaCompagnie(get(), rencontre.visite), rapport);
     const joueurs = new Set([...rendus.keys(), ...gardes(rapport).map((h) => h.id)]);
     set((s: Jeu) => ({
-      ...rendreLaBandeDeLAffaire(s, monde, { party: s.party, compagnies: avecLaReserve(s.compagnies, rencontre.visite, (reserve) => reserve.map((m) => ({ ...m, heros: rendus.get(m.heros.id) ?? m.heros }))) }, rapport, (id) => joueurs.has(id)),
+      ...rendreLaBandeDeLAffaire(s, monde, { party: s.party, compagnies: avecLaReserve(s.compagnies, rencontre.visite, (reserve) => reserve.map((m) => ({ ...m, heros: rendus.get(m.heros.id) ?? m.heros }))) }, rapport, (id) => joueurs.has(id), monde.catalogue),
       possessions: [...s.possessions.filter((p) => !joueurs.has(p.ownerId)), ...rapport.possessions],
     }));
     get().marquerLesIdsPortes(rapport);
@@ -83,7 +83,7 @@ export function rendreLaRencontre(get: Get, set: Set, rendu: RapportDeRencontre)
     direLesRevelations(get, faits);
     journaliserLesMorts(get, morts);
     ecrireLeSite(set, rencontre.lieu.lieu, site);
-    finirLaVisite(set, rencontre.visite, rencontre.lieu.lieu);
+    finirLaVisite(set, rencontre.visite, rencontre.lieu.lieu, monde.catalogue);
     avecLeTour(set, (tour) => ({ ...tour, rencontres: tour.rencontres.slice(1) }));
     if (get().tourDeCampagne!.rencontres.length) resumerLaRencontre(get, set);
     else reprendreLeTour(get, set);
@@ -102,7 +102,7 @@ export function rendreLaRencontre(get: Get, set: Set, rendu: RapportDeRencontre)
         const { reserve = c.reserve, flags } = rendues.get(c.id) ?? {};
         return { ...c, reserve, ...(flags ? { flags: { ...c.flags, ...flags } } : {}) };
       }),
-    }, rapport, (id) => membres.has(id)),
+    }, rapport, (id) => membres.has(id), monde.catalogue),
     possessions: [...s.possessions.filter((p) => !membres.has(p.ownerId)), ...rapport.possessions],
   }));
   get().marquerLesIdsPortes(rapport);

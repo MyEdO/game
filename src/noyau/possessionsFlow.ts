@@ -48,6 +48,7 @@ import type { FragmentDeTables } from './tablesPosees';
 import type { CatalogueDeLaPartie, FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { TexteLibre } from '../data/schemas/grammaire/ref';
 import type { GestesDe } from './classesDesActions';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
 /** Sème les Possessions de dotation (`{id, type}` des dotations de Classe et de Carrière, ou de la fiche dont il est né) des héros `heros` : la recrue à son entrée (`recruterLeHeros`, MyEdO/game#6407), le
  *  groupe à la scène lancée (`entreeEnScene.lancerLaScene`) ; celui qui en a déjà une au registre n'en reçoit pas. #617, #618 */
@@ -188,7 +189,7 @@ const REGLES: { [K in GesteDePossession['kind']]: RegleDeGeste<Extract<GesteDePo
       if (p.location.kind !== 'avec-son-proprietaire') return { motif: 'pasAvecLeGroupe', geste: 'embarquer' };
       const host = s.possessions.find((h) => h.uid === hostUid && !h.destroyed);
       if (!host) return { motif: 'possessionIntrouvable' };
-      return refusDEmbarquer(p, host, s.possessions);
+      return refusDEmbarquer(p, host, s.possessions, catalogueDu(s));
     },
     autreBout: (_p, s, { hostUid }) => s.possessions.find((h) => h.uid === hostUid && !h.destroyed),
   },
@@ -196,15 +197,15 @@ const REGLES: { [K in GesteDePossession['kind']]: RegleDeGeste<Extract<GesteDePo
     condition: (p, s) => {
       if (rencontreEngagee(s)) return { motif: 'batailleEnCours' };
       if (p.location.kind !== 'avec-son-proprietaire') return { motif: 'pasAvecLeGroupe' };
-      if (p.nature !== 'bete' || !possessionRideable(p)) return { motif: 'pasMontable' };
+      if (p.nature !== 'bete' || !possessionRideable(p, catalogueDu(s))) return { motif: 'pasMontable' };
       if (p.atteleeA !== undefined) return { motif: 'dejaAttelee' };
-      return accepteUnCavalier(profilDeLaBete(p), proprietaire(p, s)) ? null : { motif: 'refuseLeCavalier' };
+      return accepteUnCavalier(profilDeLaBete(p, catalogueDu(s)), proprietaire(p, s), catalogueDu(s)) ? null : { motif: 'refuseLeCavalier' };
     },
   },
   descendre: {
     condition: (p, s) => {
       if (rencontreEngagee(s)) return { motif: 'batailleEnCours' };
-      return heroCombatMount(proprietaire(p, s), s.possessions)?.uid === p.uid ? null : { motif: 'pasMontee' };
+      return heroCombatMount(proprietaire(p, s), s.possessions, catalogueDu(s))?.uid === p.uid ? null : { motif: 'pasMontee' };
     },
   },
   // EDOC 043 l.24, EDOC 044 l.50-68 ; SWC 05 l.161
@@ -261,14 +262,14 @@ const proprietaire = (p: Possession, s: EtatDesPossessions): Combatant => s.part
 /** La possession `chose` est-elle là où est le groupe (`possessionLaOuEstLeGroupe`) ? `null` = oui ; sinon la raison,
  *  dite au bout de sa chaîne d'hôtes. Condition PARTAGÉE de tout geste qui déplace une possession entre le groupe et un
  *  autre endroit. */
-export function refusDAcces(s: EtatDAcces, chose: Possession | undefined, vus: ReadonlySet<string> = new Set()): RaisonDuRefus | null {
+export function refusDAcces(s: EtatDAcces, chose: Possession | undefined, vus: ReadonlySet<string> = new Set(), cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
   if (!chose) return { motif: 'possessionIntrouvable' };
   if (possessionLaOuEstLeGroupe(s, chose)) return null;
   if (chose.location.kind === 'embarquee' && !vus.has(chose.uid)) {
     const hote = hoteDe(chose, s);
-    return hote ? refusDAcces(s, hote, new Set([...vus, chose.uid])) : { motif: 'possessionIntrouvable' };
+    return hote ? refusDAcces(s, hote, new Set([...vus, chose.uid]), cat) : { motif: 'possessionIntrouvable' };
   }
-  return { motif: 'possessionAilleurs', chose: dataLabel(possessionLabel(chose)) };
+  return { motif: 'possessionAilleurs', chose: dataLabel(possessionLabel(chose, cat)) };
 }
 
 /** Refus d'un geste de localisation sur la possession `uid` : la raison affichée, ou `null`. Verdict
@@ -278,7 +279,7 @@ export function refusGestePossession(s: EtatDesPossessions, uid: string, geste: 
   const regle = REGLES[geste.kind] as RegleDeGeste<GesteDePossession>;
   return refusDeDetention(s, p)
     ?? regle.condition(p!, s, geste)
-    ?? (regle.autreBout ? refusDAcces(s, regle.autreBout(p!, s, geste)) : null);
+    ?? (regle.autreBout ? refusDAcces(s, regle.autreBout(p!, s, geste), undefined, catalogueDu(s)) : null);
 }
 
 /** Refus commun à tout geste : la possession existe, n'est pas abandonnée, et appartient au groupe. */
@@ -291,7 +292,7 @@ export function refusDeDetention(s: EtatDesPossessions, p: Possession | undefine
 /** Navires qui accueillent `uid` MAINTENANT (le joueur CHOISIT sa cale), et la raison quand il n'y en a
  *  aucun. */
 export function ciblesDEmbarquement(s: EtatDesPossessions, uid: string): { cibles: Possession[]; refus: RaisonDuRefus | null } {
-  const navires = s.possessions.filter((h) => h.nature === 'navire' && !h.destroyed && refusDAcces(s, h) == null);
+  const navires = s.possessions.filter((h) => h.nature === 'navire' && !h.destroyed && refusDAcces(s, h, undefined, catalogueDu(s)) == null);
   const cibles = navires.filter((h) => refusGestePossession(s, uid, { kind: 'embarquer', hostUid: h.uid }) == null);
   if (cibles.length) return { cibles, refus: null };
   const p = s.possessions.find((x) => x.uid === uid);
@@ -378,7 +379,7 @@ export function debarquer(get: Get, set: Set, uid: string): void {
 export function monterLaBete(get: Get, set: Set, uid: string): void {
   gesteDePossession(get, set, uid, { kind: 'monter' }, (s) => {
     const p = s.possessions.find((x) => x.uid === uid)!;
-    const autres = new Set(betesQuiPeuventLePorter(proprietaire(p, s), s.possessions).map((b) => b.uid));
+    const autres = new Set(betesQuiPeuventLePorter(proprietaire(p, s), s.possessions, get().catalogue).map((b) => b.uid));
     return (b) => {
       if (b.nature !== 'bete') return b;
       if (b.uid === uid) return sansLeDrapeau(b);
@@ -463,12 +464,12 @@ export function perdreLeNavireDeCampagne(get: Get, set: Set, vessel: CampaignVes
 }
 
 /** Ajoute un trait appris (`learnedTraits`, nature `bete` uniquement — LDB 23 → LDB 85, dresse-*). */
-export function apprendreLeTrait(_get: Get, set: Set, uid: string, traitId: string, valeur?: number): void {
+export function apprendreLeTrait(_get: Get, set: Set, uid: string, traitId: string, valeur?: number, cat: Catalogue = catalogueDuProcessus()): void {
   const tire = findTraitById(traitId)?.bonusDeCaracteristiqueAppris !== undefined;
   if (tire && valeur === undefined) return;
   set((s) => ({
     possessions: s.possessions.map((p) => {
-      if (p.uid !== uid || p.nature !== 'bete' || p.destroyed || profilDeLaBete(p).traits.some((t) => t.id === traitId)) return p;
+      if (p.uid !== uid || p.nature !== 'bete' || p.destroyed || profilDeLaBete(p, cat).traits.some((t) => t.id === traitId)) return p;
       return {
         ...p,
         learnedTraits: [...(p.learnedTraits ?? []), traitId],
@@ -560,7 +561,7 @@ export function creerActionsDesPossessions(get: Get, set: Set) {
     forcerLaBete: (possessionUid) => forcerLaBete(get, set, possessionUid),
     menagerLaBete: (possessionUid) => menagerLaBete(get, set, possessionUid),
     cederLaPossession: (possessionUid) => cederLaPossession(get, set, possessionUid),
-    apprendreLeTrait: (uid, traitId, valeur) => apprendreLeTrait(get, set, uid, traitId, valeur),
+    apprendreLeTrait: (uid, traitId, valeur) => apprendreLeTrait(get, set, uid, traitId, valeur, get().catalogue),
   } satisfies FabriqueDuNoyau;
 }
 

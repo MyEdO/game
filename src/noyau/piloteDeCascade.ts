@@ -470,7 +470,7 @@ export function resolveRemainingCascade(get: Get, set: Set): PendingCascade | nu
       }
     }
     if (st.target != null && !st.result) {
-      const result = etapeJetee(st);
+      const result = etapeJetee(st, get().catalogue);
       steps = steps.map((x, k) => (k === i ? { ...x, result } : x));
     }
     // SÉQUENTIELS, jamais exclusifs : une étape porte une table ET un choix (la sévérité d'un Critique
@@ -491,7 +491,7 @@ export function resolveRemainingCascade(get: Get, set: Set): PendingCascade | nu
     }
     if (stepInteraction(steps[i]) === 'batch') {
       const attendues = steps[i].participants!;
-      const jetees = rollBatchParticipants(steps[i], false, (id) => resoutLaRangeeIci(get(), id));
+      const jetees = rollBatchParticipants(steps[i], false, (id) => resoutLaRangeeIci(get(), id), get().catalogue);
       if (jetees.some((r, k) => r !== attendues[k])) steps = steps.map((x, k) => (k === i ? { ...x, participants: jetees } : x));
     }
     if (!stepReady(steps[i], get())) {
@@ -539,7 +539,7 @@ export function toutResoudre(get: Get, set: Set): void {
   const bandes = cadenceEssentielle() ? bandesDeLaFinAJeter(get()) : [];
   if (bandes.length) {
     const p = get().pendingCascade!;
-    set({ pendingCascade: { ...p, participants: p.participants.map((st) => (bandes.includes(st) ? { ...st, participants: rollBatchParticipants(st, false, (id) => resoutLaRangeeIci(get(), id)) } : st)) } });
+    set({ pendingCascade: { ...p, participants: p.participants.map((st) => (bandes.includes(st) ? { ...st, participants: rollBatchParticipants(st, false, (id) => resoutLaRangeeIci(get(), id), get().catalogue) } : st)) } });
     return;
   }
   const done = resolveRemainingCascade(get, set);
@@ -706,7 +706,7 @@ function piloteImmediat(
     // nées roulées (`surfaceRow`) n'ont que la fenêtre de leur bande, et un dé posé d'office n'en a eu aucune.
     let unwitnessed = !!st.participants || revientDeSesDes(st) || deTombeSansTemoin(get, cur, st);
     if (st.target != null && !st.result) {
-      const result = etapeJetee(st);
+      const result = etapeJetee(st, get().catalogue);
       cur = cur.map((x, k) => (k === i ? { ...x, result } : x));
       unwitnessed = true;
     }
@@ -726,7 +726,7 @@ function piloteImmediat(
       unwitnessed = true;
     }
     if (stepInteraction(cur[i]) === 'batch') {
-      cur = cur.map((x, k) => (k === i ? { ...x, participants: rollBatchParticipants(cur[i], true) } : x)); // résolue d'office → étampe de trace (#1281)
+      cur = cur.map((x, k) => (k === i ? { ...x, participants: rollBatchParticipants(cur[i], true, undefined, get().catalogue) } : x)); // résolue d'office → étampe de trace (#1281)
     }
     if (!st.result && ctx && perteDeFond(get, parquee(i, ctx.title))) {
       parquer(parquee(i, ctx.title));

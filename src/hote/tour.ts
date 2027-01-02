@@ -25,6 +25,8 @@ import { jusquAuBout } from '../lib/jusquAuBout';
 import { ErreurDeGeste, rouvrirLaSauvegarde, valider, type JeuOuvert, type PartieAuGroupe, type PartieOuverte } from './partie';
 import { choisirSansJoueur, jouerLesGestesAttendus, rencontreParReprise, type EcouteDeLaRencontre } from './rencontre';
 import { intentionDuGeste } from './geste';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
 /** Une rencontre du tour jouée dans sa partie dérivée : où elle se tient, ses deux camps, le combat tel que
  *  `combatParReprise` l'a rendu (son issue au camp du groupe, ses pas, que l'écran de combat des `pions` revoit) et le
@@ -75,8 +77,8 @@ export function ouvrirLaRencontre(o: PartieAuGroupe, jeu: JeuOuvert<Livre>, part
   const monde = o.partie.etat();
   const refus = refusDeLaRencontreDistante(monde);
   if (refus) throw new ErreurDeGeste('regle', humanizeRefus(refus, monde.catalogue));
-  return rencontreAuxDesDuMonde(monde) ? entrerDansLAffaire(jeu, batailleAuLoin(monde), o.jetons.suivant(), { cadence: 'auto', desFixes: desFixes() })
-    : entrerDansLAffaire(jeu, { partie: partie ?? partieDeLAffaire(monde), net: monde.net }, o.jetons.suivant());
+  return rencontreAuxDesDuMonde(monde) ? entrerDansLAffaire(jeu, batailleAuLoin(monde), o.jetons.suivant(), { cadence: 'auto', desFixes: desFixes() }, monde.catalogue)
+    : entrerDansLAffaire(jeu, { partie: partie ?? partieDeLAffaire(monde), net: monde.net }, o.jetons.suivant(), undefined, monde.catalogue);
 }
 
 /** Une rencontre aux dés du monde, prête à se jouer hors de lui : sa partie dérivée et le réseau où elle se joue. Tout ce dont son
@@ -93,8 +95,8 @@ export const bataillesAuLoin = (monde: Monde): BatailleAuLoin[] => (monde.tourDe
 
 /** Joue la bataille `bataille` du jeu `jeu` sans joueur, ses pas non relevés, et en rend le rapport ; cède à chaque reprise de
  *  l'horloge. MyEdO/game#7989 */
-export function* jouerAuLoin(jeu: JeuOuvert<Livre>, bataille: BatailleAuLoin): Generator<void, RencontreJouee['rapport']> {
-  const derivee = entrerDansLAffaire(jeu, bataille, 0, { cadence: 'auto', desFixes: desFixes() });
+export function* jouerAuLoin(jeu: JeuOuvert<Livre>, bataille: BatailleAuLoin, cat: Catalogue = catalogueDuProcessus()): Generator<void, RencontreJouee['rapport']> {
+  const derivee = entrerDansLAffaire(jeu, bataille, 0, { cadence: 'auto', desFixes: desFixes() }, cat);
   try {
     const { issue } = yield* rencontreParReprise(derivee, [derivee.lancement], { choisir: choisirSansJoueur });
     return rapportDeLaRencontre(derivee.partie.etat(), issue);
@@ -104,8 +106,8 @@ export function* jouerAuLoin(jeu: JeuOuvert<Livre>, bataille: BatailleAuLoin): G
 }
 
 /** Ouvre la partie dérivée `partie` sous le réseau `net`, ses jetons à partir de `premierJeton`, et la fait entrer dans son affaire. */
-function entrerDansLAffaire(jeu: JeuOuvert<Livre>, { partie, net }: BatailleAuLoin, premierJeton: number, pilotage?: Parameters<typeof rouvrirLaSauvegarde>[4]): PartieOuverte {
-  const derivee = rouvrirLaSauvegarde(partie, jeu, () => {}, premierJeton, pilotage);
+function entrerDansLAffaire(jeu: JeuOuvert<Livre>, { partie, net }: BatailleAuLoin, premierJeton: number, pilotage?: Parameters<typeof rouvrirLaSauvegarde>[4], cat: Catalogue = catalogueDuProcessus()): PartieOuverte {
+  const derivee = rouvrirLaSauvegarde(partie, jeu, () => {}, premierJeton, pilotage, cat);
   try {
     derivee.partie.etat().poserLeReseau(net);
     const s = derivee.partie.etat();
@@ -113,7 +115,7 @@ function entrerDansLAffaire(jeu: JeuOuvert<Livre>, { partie, net }: BatailleAuLo
     const plateau = plateauDeLaRencontre(s, rencontre);
     const scene = sceneAuteurDuRegistre(plateau.scene);
     valider(scene, `aucune scène ${plateau.scene}`);
-    const tire = 'visite' in rencontre ? null : scenarioDeLaRencontre(s, rencontre, scene!);
+    const tire = 'visite' in rencontre ? null : scenarioDeLaRencontre(s, rencontre, scene!, cat);
     const jouee = tire ? sceneDuScenario(scene!, plateau.rencontre!, tire) : scene!;
     const surprise = 'surpris' in rencontre && { encounters: jouee.encounters.map((e) => (e.id === plateau.rencontre ? { ...e, surprise: 'groupe' as const } : e)) };
     const lancement = derivee.partie.entrer('visite' in rencontre ? { scene: scene! } : {

@@ -263,7 +263,7 @@ export function terrainDeLaScene(scene: Scene, cat: Catalogue = catalogueDuProce
     .map((e): EntiteProjetee => ({ id: e.id, genre: e.kind, nom: e.label ?? null, pos: [e.pos.x, e.pos.y, e.z ?? 0] }));
   const vue = new Uint8Array(2 * scene.layers.length * w * h).fill(255);
   if (couche !== undefined) vue.fill(0, scene.layers.length * w * h);
-  return terrainConnu(scene, (_x, _y, z) => couche !== undefined && z !== couche, new Set(), vue, decors, ambientScalar(scene, campaignStart(), null, cat), { buts: [], nappes: [] }, cat);
+  return terrainConnu(scene, (_x, _y, z) => couche !== undefined && z !== couche, new Set(), vue, decors, ambientScalar(scene, campaignStart(cat), null, cat), { buts: [], nappes: [] }, cat);
 }
 
 /** Le terrain de `scene` (`TerrainEnVue`) hors des cases `retiree`,
@@ -325,7 +325,7 @@ function terrainConnu(scene: Scene, retiree: (x: number, y: number, z: number) =
 }
 
 /** Par id de chacun de `combattants`, ses marques durables (`marquesDuCombattant`). */
-export const marquesEnVue = (etat: Jeu, combattants: readonly Pick<CombattantProjete, 'id'>[], catalogue?: Catalogue): Record<string, MarqueDEtat[]> =>
+export const marquesEnVue = (etat: Jeu, combattants: readonly Pick<CombattantProjete, 'id'>[], catalogue: Catalogue = catalogueDuProcessus()): Record<string, MarqueDEtat[]> =>
   Object.fromEntries(combattants.map((c) => [c.id, marquesDuCombattant(garanti(porteurParId(etat, c.id), c.id, 'porteur des marques'), etat.battle, (id) => porteurParId(etat, id), catalogue, sourcesDesSoinsTenus(etat, c.id))]));
 
 /** L'ordre du tour (`battle.order`) réduit aux combattants en vue (`porteurEnVue`). */
@@ -393,8 +393,8 @@ function offresEnVue(etat: Jeu, offres: readonly Offre[]): OffreEnVue[] {
 }
 
 /** Les héros du groupe, le meneur (`meneurDuMonde`) d'abord, les autres dans l'ordre du groupe. */
-const herosMeneurDAbord = (etat: Jeu): Combatant[] => {
-  const meneur = meneurDuMonde(etat);
+const herosMeneurDAbord = (etat: Jeu, cat: Catalogue = catalogueDuProcessus()): Combatant[] => {
+  const meneur = meneurDuMonde(etat, cat);
   return meneur ? [meneur, ...etat.party.filter((h) => h !== meneur)] : etat.party;
 };
 
@@ -406,7 +406,7 @@ function casesDuTrajet(etat: EtatPourLaProjection, b: NonNullable<Jeu['battle']>
   const a = b.preview, actif = activeCombatant(b);
   if (!a || !actif || !('path' in a)) return [];
   const cat = catalogueDu(etat);
-  const fin = 'dest' in a ? a.dest : a.tile, corps = corpsQuiPorte(b.combatants, actif);
+  const fin = 'dest' in a ? a.dest : a.tile, corps = corpsQuiPorte(b.combatants, actif, cat);
   const arrivee = a.path.findIndex((p) => p.x === fin.x && p.y === fin.y && (p.z ?? 0) === (fin.z ?? 0));
   const cases = a.path.slice(0, arrivee < 0 ? undefined : arrivee + 1).flatMap((p) => pointsDuCorps(etat.scene, corps, p, cat));
   return [...new Map(cases.map(({ x, y, z = 0 }) => [cleDeLaCase(x, y, z), [x, y, z] as Apercu['chemin'][number]])).values()];
@@ -487,7 +487,7 @@ export function consigneDeLaCarte(etat: EtatPourLaProjection): string | null {
 export function consigneDuGesteArme(etat: EtatPourLaProjection, arme: { libelle: string } | undefined, vises: boolean): string | null {
   if (!arme || (etat.localIntent === null && !etat.battle?.action) || etatDeLaBarre(etat).forme === 'spectatrice') return null;
   const portee = armedIntentPortee(() => etat), auSol = portee === 'portee-mouvement' || portee === 'portee-course' || portee === 'portee-saut';
-  const actif = actifEnVue(etat), retenu = !auSol && !vises && portee === 'portee-arme' && actif ? humanizeRefus(refusDeSesTirs(() => etat, actif), etat.catalogue) : null;
+  const actif = actifEnVue(etat), retenu = !auSol && !vises && portee === 'portee-arme' && actif ? humanizeRefus(refusDeSesTirs(() => etat, actif), catalogueDu(etat)) : null;
   return t('consigne.phase', { phase: arme.libelle, consigne: retenu ?? t(auSol ? 'consigne.endroit' : vises ? 'consigne.cible' : 'consigne.sansCible') });
 }
 
@@ -512,7 +512,7 @@ export interface DeploiementEnVue { siens: readonly string[]; tenu: string; pieg
 
 /** Le déploiement à l'écran, `tenu` celui des siens que le joueur a pris, à défaut le premier, `piege` celui qu'il lui fait poser, s'il le peut encore ; `null` : rien ne s'y place. */
 export function deploiementEnVue(etat: EtatPourLaProjection, tenu: string | null, piege: string | null): DeploiementEnVue | null {
-  const siens = combattantsAPlacer(etat);
+  const siens = combattantsAPlacer(etat, catalogueDu(etat));
   if (!siens.length) return null;
   const pris = siens.find((id) => id === tenu) ?? siens[0];
   const sorte = piege && casesDuPiege(etat, pris, piege).length ? piege : null;
@@ -535,7 +535,7 @@ export function occupantsEnVue(etat: EtatPourLaProjection, projection: Pick<Proj
       .map((e) => [e.pos.join(','), e.id]));
   }
   const choixDunePersonne = projection.fenetre?.etape?.genre === 'personneChoisie';
-  const debout = (c: Combatant) => Number(!isOutOfAction(c, etat.catalogue));
+  const debout = (c: Combatant) => Number(!isOutOfAction(c, catalogueDu(etat)));
   return Object.fromEntries([...etat.battle.combatants].sort((a, b) => debout(a) - debout(b)).flatMap((c) => {
     if (!c.pos || horsCombat(c) || (choixDunePersonne && !combattantEnVue(etat, c))) return [];
     return [[`${c.pos.x},${c.pos.y},${c.pos.z ?? 0}`, c.id]];
@@ -586,10 +586,10 @@ export function projeter(etat: EtatPourLaProjection, pas: number, journal: numbe
   const tous = combattantsTries(etat);
   const engages = tous.filter((c) => c.id === actif?.id || c.engage);
   const autres = tous.filter((c) => c.id !== actif?.id && !c.engage);
-  const mvt = b && actif ? mouvementDuTour(b, actif, echelleDe(etat.scene), etat.catalogue) : null;
+  const mvt = b && actif ? mouvementDuTour(b, actif, echelleDe(etat.scene), catalogueDu(etat)) : null;
   const jets = jetsEnVue(etat);
   const incantationMasquee = !!fenetre?.etape?.meta?.incantation && jets.some((j) => j.lignes.some((l) => l.etat === 'masque'));
-  const moment = dayPhase(etat.gameTime);
+  const moment = dayPhase(etat.gameTime, catalogueDu(etat));
   const fermesDuJet = fenetre && incantationMasquee ? fermeturesDeLaFenetre(etat, fenetre) : null;
   const fenetreProjetee = fenetre && {
     ...fenetre,
@@ -602,7 +602,7 @@ export function projeter(etat: EtatPourLaProjection, pas: number, journal: numbe
     pas,
     ecran: etat.screen,
     scene: etat.scene ? { id: etat.scene.id, nom: etat.scene.label } : null,
-    temps: { date: toDate(etat.gameTime), moment: { id: moment.id, nom: moment.label } },
+    temps: { date: toDate(etat.gameTime, cat), moment: { id: moment.id, nom: moment.label } },
     voyage: voyageEnVue(etat, cat),
     carte: carteEnVue(etat),
     monde: mondeEnVue(etat),
@@ -625,21 +625,21 @@ export function projeter(etat: EtatPourLaProjection, pas: number, journal: numbe
           barre: { forme: barre.forme, raison: barre.forme === 'ouverte' ? null : barre.raison },
           intention: etat.localIntent?.actionId ?? null,
           finDeTourArmee: endTurnArmed(b),
-          cibles: tranche(barre.forme === 'ouverte' ? validTargets(() => etat).map((c) => c.id) : [], bornes.cibles),
+          cibles: tranche(barre.forme === 'ouverte' ? validTargets(() => etat, cat).map((c) => c.id) : [], bornes.cibles),
           offres: offres ? tranche(offresEnVue(etat, offres), bornes.offres) : null,
           gestes: tranche(gestesDuMobileDuTour(etat), bornes.gestes),
           voisins: { liste: [...engages, ...autres.slice(0, bornes.autres)], enPlus: Math.max(0, autres.length - bornes.autres) },
         }
       : null,
     gestes: b ? null : tranche(gestesDExploration(etat), bornes.gestes),
-    presences: presencesRevelees({ ...etat, catalogue: cat }).map(({ faits, ...p }) => (faits ? { ...p, nom: dataLabel(faits.map(texteDeLaRevelation).join(' ')) } : p)),
+    presences: presencesRevelees({ ...etat, catalogue: cat }).map(({ faits, ...p }) => (faits ? { ...p, nom: dataLabel(faits.map((f) => texteDeLaRevelation(f, cat)).join(' ')) } : p)),
     exploration: b || !etat.scene
       ? null
       : {
           groupe: [etat.partyPos.x, etat.partyPos.y],
           etage: etat.scene.layers.length > 1 ? (etat.partyPos.z ?? 0) : null,
           cap: capDuGroupe(etat),
-          heros: herosMeneurDAbord(etat).map((h) => ({ ...combattant(etat, h, undefined), pos: [etat.partyPos.x, etat.partyPos.y, etat.partyPos.z ?? 0] })),
+          heros: herosMeneurDAbord(etat, cat).map((h) => ({ ...combattant(etat, h, undefined), pos: [etat.partyPos.x, etat.partyPos.y, etat.partyPos.z ?? 0] })),
           entites: tranche(entitesConnues(etat), bornes.entites),
         },
     refus: etat.refus,

@@ -128,7 +128,7 @@ export function travelActivitySpecs(actor: Combatant, def: ActivityDef, opts: Op
   const voies: readonly VoieDActivite[] = opts.voies
     ?? (testLibre(def) ? [{ test: { skill: opts.freeSkill! } }] : voiesDeclarees(def));
   // Activité SANS Test (Récupérer) : pas d'étape-jet. DSLF 119 l.55
-  if (!voies.length || (def.testSiEtat && !stacks(actor, def.testSiEtat.id))) return [{ activityId: def.id, actorId: actor.id, value: 0, target: null, skillMod, drTarget }];
+  if (!voies.length || (def.testSiEtat && !stacks(actor, def.testSiEtat.id, cat))) return [{ activityId: def.id, actorId: actor.id, value: 0, target: null, skillMod, drTarget }];
   const policy = getTestPolicy(cat);
   const lire = (voie: VoieDActivite, refus?: RefusNonTentable) => {
     const { test } = voie;
@@ -143,7 +143,7 @@ export function travelActivitySpecs(actor: Combatant, def: ActivityDef, opts: Op
   };
   const lues = voies.filter(({ test }) => peutTenter(actor, { ...test, contexte: opts.contexte }, cat)).map((voie) => lire(voie));
   const meilleure = voieLaPlusSure(lues, ({ chance, spec }) => ({ acteur: actor, chance, cible: cibleDe(spec), jet: { teste: spec.test, contexte: opts.contexte } }), cat);
-  if (!meilleure) return [lire(voies[0], refusNePeutTenter(actor, voies[0].test)).spec];
+  if (!meilleure) return [lire(voies[0], refusNePeutTenter(actor, voies[0].test, cat)).spec];
   return [meilleure, ...lues.filter((l) => l !== meilleure)].map(({ spec }) => spec);
 }
 
@@ -186,7 +186,7 @@ export function competencesAPratiquer(actor: Combatant, def: Pick<ActivityDef, '
       return specs.filter((spec) => !surFiche(sd.id, spec)).map((spec) => ({ id: sd.id, spec }));
     }),
   ];
-  return refs.filter((ref) => competenceOfferte(def, ref)).map((ref) => (peutTenter(actor, { skill: ref }, cat) ? { ref } : { ref, refus: refusNePeutTenter(actor, { skill: ref }) }));
+  return refs.filter((ref) => competenceOfferte(def, ref)).map((ref) => (peutTenter(actor, { skill: ref }, cat) ? { ref } : { ref, refus: refusNePeutTenter(actor, { skill: ref }, cat) }));
 }
 
 /** Refus d'un candidat à une Activité de voyage, au PREMIER niveau du choix : l'accès réservé (`when`) que le héros ne
@@ -196,5 +196,5 @@ export function refusCandidatActivite(actor: Combatant, def: ActivityDef, cat: C
   const ferme = refusDAcces(def, { flags: {}, gameTime: 0, party: [actor], compagnie: { porteurs: compagnons, bourse: {}, lieuxDits: [] } }, cat);
   if (ferme) return ferme;
   if (!testLibre(def)) return travelActivitySpec(actor, def, {}, cat)?.refus;
-  return competencesAPratiquer(actor, def, cat).some((c) => !c.refus) ? undefined : refusNePeutTenter(actor, { action: dataLabel(def.label) });
+  return competencesAPratiquer(actor, def, cat).some((c) => !c.refus) ? undefined : refusNePeutTenter(actor, { action: dataLabel(def.label) }, cat);
 }

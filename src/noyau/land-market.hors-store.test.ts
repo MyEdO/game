@@ -328,7 +328,7 @@ describe('#58 — commerce de cargaison terrestre (MSRC 40)', () => {
       [{ sorte: 'qualiteJugee', evaluateur: 'Sorcier', lot: 'Vin/Eau-de-vie', qualite: 'Bon' }],
       [{ sorte: 'qualiteJugee', evaluateur: 'Sorcier', lot: 'Vin/Eau-de-vie', qualite: 'Médiocre' }],
     ]);
-    expect([...bon, ...mediocre].map(redigerLEntree)).toEqual([
+    expect([...bon, ...mediocre].map((e) => redigerLEntree(e))).toEqual([
       'Sorcier — Évaluation du Vin/Eau-de-vie : qualité jugée « Bon ».',
       'Sorcier — Évaluation du Vin/Eau-de-vie : qualité jugée « Médiocre ».',
     ]);

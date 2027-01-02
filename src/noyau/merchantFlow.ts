@@ -228,7 +228,7 @@ export function genererLeReassort(s: EtatDeLEtal, r: ReassortATirer, tirer: Tire
   const { entityId, compagnie, archetype, settlement, resaleRate, buyMarkup, backdrop, now } = r;
   const offre = offreDuMarchand(marchandDeLaScene(s, entityId), garanti(entreeDe('merchants', archetype, s.catalogue), archetype, 'archétype du marchand'));
   return { poser: (get, set) => {
-    if (tested.length && get().net.gmSeat == null && !desDuMJMontres(get())) get().ecrireAuJournal(tested.map(entreeDeDisponibilite));
+    if (tested.length && get().net.gmSeat == null && !desDuMJMontres(get())) get().ecrireAuJournal(tested.map((l) => entreeDeDisponibilite(l, get().catalogue)));
     set(({ merchant, merchantStocks }) => ({
       merchantStocks: { ...merchantStocks, [entityId]: {
         stock, rolledAt: now, echecs, bargainLocked: false, recherche: merchantStocks[entityId]?.recherche,

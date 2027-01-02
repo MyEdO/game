@@ -351,7 +351,7 @@ export function fenetreDAttaque(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreD
   const tourbillon = !res && heros ? tourbillonOffert(s) : undefined;
   const manoeuvre = !res && heros ? manoeuvreOfferte(s) : undefined;
   const annonce = res || pa.sansOpposition ? undefined : defenseAttendueDe(s, attaquant, cible, arme, feinteImposee(s, pa, attaquant, cible));
-  const defenseAnnoncee: DefenseAnnoncee | undefined = annonce && { ...annonce, difficulte: difficultyText(annonce.difficulty) };
+  const defenseAnnoncee: DefenseAnnoncee | undefined = annonce && { ...annonce, difficulte: difficultyText(annonce.difficulty, undefined, cat) };
   // VDM 57 l.125
   const plancher = apercu && pa.grapple
     ? issuesDuTest(attaquant, { ...jetDAttaque(attaquant, apercu.weapon, apercu.kind, cat), attaque: { contre: cible.id, mode: apercu.kind } }, cat, 'empoignade') : [];
@@ -447,7 +447,7 @@ export function fenetreDAttaque(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreD
               ...(apercu.modsDR ? { modsDR: apercu.modsDR } : {}),
               ...(apercu.sources || plancher.length ? { sources: [...(apercu.sources ?? []), ...plancher] } : {}),
               difficulty: apercu.difficulty, // LDB 13 l.118 ; palier composé LDB 14 l.89-94
-              difficulte: difficultyText(apercu.difficulty, apercu.difficultyCombined ?? undefined),
+              difficulte: difficultyText(apercu.difficulty, apercu.difficultyCombined ?? undefined, cat),
               ...(apercu.difficultyCombined != null ? { difficultyCombined: apercu.difficultyCombined } : {}),
               ...(apercu.difficultyParts ? { difficultyParts: apercu.difficultyParts } : {}),
               ...(apercu.clamped ? { clamped: apercu.clamped } : {}),

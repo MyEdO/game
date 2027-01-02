@@ -188,7 +188,7 @@ export const lancerVideLaReserve = (c: Combatant, spell: SpellLike, env: MagicEn
  *  (LDB 46 l.135) ; DR sous le NI réduit compris, dissipation exclue (VDM 10 l.48, l.135, l.178) ; jamais (CRB 070 l.59). */
 export function incantationFocaliseeEchouee(res: CastResult, cat: Catalogue = catalogueDuProcessus()): boolean {
   switch (politiqueDIncantation('reserve', cat)) {
-    case 'parSort': return !evaluateTest(res.roll, cibleBrute(res), undefined, getTestPolicy(cat)).success;
+    case 'parSort': return !evaluateTest(res.roll, cibleBrute(res), undefined, getTestPolicy(cat), cat).success;
     case 'parVentAuNi': return !res.cast && !res.dispelled;
     case 'parVentAuDr': return false;
   }
@@ -215,7 +215,7 @@ export function domainesDeFocalisation(c: Combatant, spell: SpellLike, cat: Cata
  *  Vents ouverts (`canauxOuverts`) dont il a la Focalisation. EDOC 104 l.25 */
 export function canauxDeFocalisation(c: Combatant, spell: SpellLike, cat: Catalogue = catalogueDuProcessus()): string[] {
   const domaines = domainesDeFocalisation(c, spell, cat);
-  const ouverts = canauxOuverts(c, spell).filter((v) => focalisationDuDomaine(c, v, cat));
+  const ouverts = canauxOuverts(c, spell, cat).filter((v) => focalisationDuDomaine(c, v, cat));
   const duSort = !domaines.length && ouverts.length ? domaineDuLancement(c, spell, cat) : undefined;
   return [...new Set([...domaines, ...(duSort !== undefined && focalisationDuDomaine(c, duSort, cat) ? [duSort] : []), ...ouverts])];
 }

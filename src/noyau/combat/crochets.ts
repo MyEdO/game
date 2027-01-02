@@ -231,7 +231,7 @@ export function crochetDuCavalier(get: Get, set: SetFn): Required<Pick<OpsCtx, '
         return [];
       }
       const a: Applique = [];
-      if (mountOf(battle, cible)) dismount(battle, scene, cible, a);
+      if (mountOf(battle, cible)) dismount(battle, scene, cible, a, get().catalogue);
       return a;
     },
   };
@@ -254,7 +254,7 @@ export function crochetDeLaFrayeur(get: Get, set: SetFn): Required<Pick<OpsCtx, 
     onFrayeur: (cible, frayeur, auteurId, ctx) => {
       const { battle, catalogue: cat } = get();
       const source = battle && sourceDeLaFrayeur(battle, cible, auteurId, ctx.source, frayeur.source === 'caster', cat);
-      if (!battle || !source || isOutOfAction(cible, cat) || isPsychImmune(cible, avantageDesEngages(battle, cible), cat)) return [];
+      if (!battle || !source || isOutOfAction(cible, cat) || isPsychImmune(cible, avantageDesEngages(battle, cible, cat), cat)) return [];
       const subi = canalSubi(cible, source, frayeur, cat);
       if (!subi || epargneParAlliance(cible, source, subi.kind, cat)) return [];
       const id = idDeSource(source);
@@ -540,7 +540,7 @@ function eprouverAuxBouts(get: Get, set: SetFn, t: Teleportation, centre: Pt): v
   if (!battle || !scene || !auxDeuxBouts || !caster) return;
   const rayon = porteeEnCases(valeurSansTirage(auxDeuxBouts.radiusM, caster, cat), echelleDe(scene));
   const flow: Flow = { kind: 'test', test: auxDeuxBouts.test, reussite: EMPTY_FLOW, echec: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: auxDeuxBouts.echec } } };
-  for (const target of combatantsWithinRadius(scene, centre, caster.altitude, rayon, battle.combatants, (c) => c.id !== t.id && !c.dead && !isInanimate(c)))
+  for (const target of combatantsWithinRadius(scene, centre, caster.altitude, rayon, battle.combatants, (c) => c.id !== t.id && !c.dead && !isInanimate(c), undefined, cat))
     runCombatFlow({ get, set, target, caster, label: t.label, opsCtx: { caster, source: t.source } }, flow);
 }
 type OpEtats = NonNullable<OpDeTeleportation['surLesEngages']>['etats'];
@@ -791,7 +791,7 @@ export function menerLeCouple(get: Get, set: SetFn, c: Combatant, chemin: Pt[], 
   const corps = corpsEntraines(battle, c);
   placerLeCouple(battle, get().scene, c, chemin[chemin.length - 1], cat);
   if (respirait && !fuiteForcee) {
-    const passifsProjetes = passifsDesZones(get().scene, battle.combatants, zonesEnJeu({ battle }), cat).get(c.id);
+    const passifsProjetes = passifsDesZones(get().scene, battle.combatants, zonesEnJeu({ battle }, cat), cat).get(c.id);
     if (manqueDAir({ ...c, passifsProjetes }, cat)) prepareBreathHold(c, cat);
   }
   displaceSmaller(get, set, mountOf(battle, c) ?? c); // un grand « dégage » les plus petits sous son empreinte (LDB 85 l.374)

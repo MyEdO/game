@@ -123,7 +123,7 @@ export function delierLeHorsDeCombat(get: Get, cible: Combatant): Applique {
   if (!battle || !isOutOfAction(cible, get().catalogue)) return [];
   clearEngagementOf(battle.combatants, cible.id);
   const sorties = clearPsychOf(battle.combatants, cible.id, get().catalogue);
-  refreshAllDefendedPsych(battle.combatants);
+  refreshAllDefendedPsych(battle.combatants, get().catalogue);
   return sorties;
 }
 
@@ -309,14 +309,14 @@ export function ouvrirLaRecuperationDeMunition(get: Get, set: SetFn, tireur: Com
  *  Structures avec (`structuresDesZones`). VDM 27 l.78 ; VDM 51 l.154 */
 export function accorderLesSols(get: Get, set: SetFn, finies?: readonly BattleZone[], neuves: readonly SolPose[] = []): void {
   const { scene, battle, catalogue: cat } = get();
-  if (battle) battle.combatants = structuresDesZones(battle.combatants, zonesEnJeu({ battle }), scene, cat);
+  if (battle) battle.combatants = structuresDesZones(battle.combatants, zonesEnJeu({ battle }, cat), scene, cat);
   if (!scene) return;
   for (const z of finies ?? []) if (battle && z.sol && z.qui) {
     const caster = poseurDeLaZone(z, battle.combatants);
     const portes = battle.combatants.filter((c) => !isStructure(c) && !c.dead && zoneCovers(z, c, scene, cat) && zoneTargets(z, c, caster, cat));
     subirLaPerteDuSol(get, set, poserLesSols(scene, [...(scene.solsPoses?.poses ?? []), solPose(z.sol, z.tiles)]), portes.map((c) => ({ c, pos: { ...c.pos! } })));
   }
-  const accordee = solsDesZones(scene, zonesEnJeu({ battle, scene }));
+  const accordee = solsDesZones(scene, zonesEnJeu({ battle, scene }, cat));
   const apres = neuves.length ? poserLesSols(accordee, [...(accordee.solsPoses?.poses ?? []), ...neuves]) : accordee;
   if (apres === scene) return;
   set({ scene: apres });
@@ -340,7 +340,7 @@ export function reveillerAuContact(get: Get, set: SetFn, c: Combatant): void {
 export function poserLeRecul(get: Get, set: SetFn, c: Combatant, recul: { dest: Pt; chemin: Pt[]; chute?: number }, allure?: 'repousse'): { bouge: boolean; attend: boolean } {
   reveillerAuContact(get, set, c);
   const { battle, scene, catalogue: cat } = get();
-  const corps = battle && corpsQuiRecule(battle.combatants, c);
+  const corps = battle && corpsQuiRecule(battle.combatants, c, cat);
   if (!battle || !scene || !corps?.pos) return { bouge: false, attend: false };
   const porteurs = comptePorteursDeSuite(get()), depart = { ...corps.pos };
   if (!placerLeCouple(battle, scene, c, recul.dest, cat)) return { bouge: false, attend: false };
@@ -467,8 +467,8 @@ export function placeZoneFromOp(get: Get, set: SetFn, caster: Combatant, pose: P
   const zone: BattleZone = { ...zoneDeLOp(get, caster, pz, label, { tiles, altitude: centre.altitude }, centre, duration, drs, source, domaineLance, location), forme, ...(vortex ? { id: get().forgerUnId('zone'), vortex } : {}) };
   if (pz.expulse) expulserDeLaZone(get, set, zone, centre);
   const posees = pz.jumelle ? portesJumelles(zone, centre, ici, () => get().forgerUnId('zone'), battle?.combatants ?? [], get().scene, get().catalogue) : [zone];
-  if (battle) battle.zones = sansLesVapeursChassees([...zonesEnJeu({ battle }), ...posees]);
-  else ecrireLesZones(get, set, sansLesVapeursChassees([...zonesEnJeu(get()), ...posees.flatMap((z) => zoneHorsCombat(z, get().gameTime))]));
+  if (battle) battle.zones = sansLesVapeursChassees([...zonesEnJeu({ battle }, get().catalogue), ...posees], get().catalogue);
+  else ecrireLesZones(get, set, sansLesVapeursChassees([...zonesEnJeu(get(), get().catalogue), ...posees.flatMap((z) => zoneHorsCombat(z, get().gameTime))], get().catalogue));
   accorderLesSols(get, set, undefined, pz.sol?.permanent && pz.sol.apresRounds === undefined ? [solPose(solDeLOp(pz.sol, caster, drs, get().catalogue), tiles)] : []);
   logLines.push(entreeDeZone(zone, 'posee', get().gameTime));
   for (const z of posees) bus.emit(EVT.ANIM_AOE, { de: caster.id, centre: { ...(z.porte?.centre ?? centre) }, tiles: z.tiles, ...(source?.kind === 'sort' ? { sort: source.id, ...(zone.domain ? { domaine: zone.domain.id } : {}) } : {}), ...(pz.rendu ? { rendu: pz.rendu.id } : {}) });

@@ -24,11 +24,11 @@ export interface MetierEnScene {
 }
 
 /** Les passages ouverts au meneur, chacun par sa clé, dans l'ordre où on les lui a ouverts. */
-export const passagesDuMeneur = (s: Partie): string[] => Object.entries(meneurDuMonde(s)?.passagesOuverts ?? {}).map(([career, niveau]) => `${career}/${niveau}`);
+export const passagesDuMeneur = (s: Partie): string[] => Object.entries(meneurDuMonde(s, catalogueDu(s))?.passagesOuverts ?? {}).map(([career, niveau]) => `${career}/${niveau}`);
 
 /** Le métier que le passage `cle` ouvre au meneur ; `null` : rien à y prendre. */
 export function metierEnScene(s: Partie, cle: string): MetierEnScene | null {
-  const meneur = meneurDuMonde(s), achats = meneur && achatsDuHeros(s, meneur.id);
+  const meneur = meneurDuMonde(s, catalogueDu(s)), achats = meneur && achatsDuHeros(s, meneur.id);
   const [career, rang] = cle.split('/');
   const cat = catalogueDu(s);
   const niveau = meneur && niveauxDeLaCarriere(meneur, career, cat).find((n) => String(n.level) === rang && !n.alternatif);

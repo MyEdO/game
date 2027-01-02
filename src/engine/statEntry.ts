@@ -217,8 +217,8 @@ function poserPour(poses: readonly (TraitPose & Pick<TraitInstance, 'talentsIncl
  * `fourchette` pour le porteur, chaque Indice formulé lu sur son référent, puis la pose est résolue. `dejaPortes` = les Traits
  * que le porteur a déjà : le rang d'un homonyme part d'eux.
  */
-export function traitsDuPorteur(poses: readonly TraitPose[], porteur: PorteurDeTraits, fourchette: Fourchette, dejaPortes: TraitsDesignes = []): TraitInstance[] {
-  return poserPour(poses, porteur, fourchette, porteur.id, dejaPortes).map((pose) => resoudreTrait(pose));
+export function traitsDuPorteur(poses: readonly TraitPose[], porteur: PorteurDeTraits, fourchette: Fourchette, dejaPortes: TraitsDesignes = [], cat: Catalogue = catalogueDuProcessus()): TraitInstance[] {
+  return poserPour(poses, porteur, fourchette, porteur.id, dejaPortes).map((pose) => resoudreTrait(pose, undefined, cat));
 }
 
 /** Les Traits posés `poses` tels que `porteur`, qui a déjà `dejaPortes`, les reçoit sans dé de la provenance `src` : une

@@ -73,7 +73,7 @@ beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDesMarques() }); })
 const g = () => banc.getState();
 
 /** Les textes des marques de `id`, telles que la projection les donne et qu'un hôte les nomme. */
-const textes = (id: string) => (marquesEnVue(g(), [{ id }])[id] ?? []).map(texteDeLaMarque);
+const textes = (id: string) => (marquesEnVue(g(), [{ id }])[id] ?? []).map((m) => texteDeLaMarque(m));
 /** Les entités des marques de `id`, chacune avec sa perte. */
 const entites = (id: string) => (marquesEnVue(g(), [{ id }])[id] ?? []).map((m) => [m.id, m.perte]);
 

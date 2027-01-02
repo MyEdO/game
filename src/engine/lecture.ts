@@ -120,7 +120,7 @@ export function lectureDe(
   if (!hasTalent(c, talent.id, cat)) return { refus: { motif: 'talentManquant', qui: nomDe(c), talent } };
   const langue = item.langue ?? magique;
   const skill = { id: 'langue', spec: langue };
-  if (!possesses(c, skill, cat)) return { refus: refusNePeutTenter(c, { skill }) };
+  if (!possesses(c, skill, cat)) return { refus: refusNePeutTenter(c, { skill }, cat) };
   return { lecture: { uid: item.uid, langue, difficulty: langue === magique ? difficulte : difficulteDesAutresLangues } };
 }
 
@@ -137,7 +137,7 @@ export function frappeDe(c: Combatant, objet: ItemInstance, pos: Position, sort:
   if (!lecture || !('famille' in lecture) || entreeDe('spells', sort, cat)?.famille !== lecture.famille) return { refus: { motif: 'supportSansCeSort', qui: nomDe(c), sort: { id: sort } } };
   const { talent, skill, difficulty: difficulte, outillage: { role, metiers } } = lecture;
   if (!hasTalent(c, talent.id, cat)) return { refus: { motif: 'talentManquant', qui: nomDe(c), talent } };
-  if (!possesses(c, skill, cat)) return { refus: refusNePeutTenter(c, { skill }) };
+  if (!possesses(c, skill, cat)) return { refus: refusNePeutTenter(c, { skill }, cat) };
   const metier = metiers?.find((spec) => !(c.items ?? []).some((i) => !i.destroyed && sertLeMetier({ id: i.trappingId, spec: i.spec }, role, { id: 'metier', spec }, cat)));
   return metier === undefined ? { lecture: { uid: objet.uid, skill: { ...skill }, difficulty: difficulte, pos: { ...pos } } } : { refus: { motif: 'sansOutils', qui: nomDe(c), metier: { id: 'metier', spec: metier } } };
 }
@@ -173,7 +173,7 @@ export function ecritureSur(item: Pick<ItemInstance, 'trappingId' | 'destroyed'>
 export function refusDEcrire(c: Combatant, { talent, outil, test: { skill } }: NonNullable<TrappingData['ecriture']>, sort: string | undefined, cat: Catalogue): RaisonDuRefus | null {
   if (!hasTalent(c, talent.id, cat)) return { motif: 'talentManquant', qui: nomDe(c), talent };
   if (!c.items?.some((i) => i.trappingId === outil.id && !i.destroyed)) return { motif: 'outilManquant', qui: nomDe(c), objet: outil };
-  if (!peutTenter(c, { skill }, cat)) return refusNePeutTenter(c, { skill });
+  if (!peutTenter(c, { skill }, cat)) return refusNePeutTenter(c, { skill }, cat);
   return sort === undefined ? null : refusDeLier(c, sort, cat);
 }
 

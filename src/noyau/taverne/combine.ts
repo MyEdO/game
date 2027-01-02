@@ -172,7 +172,7 @@ export function combinedClose(ctx: SequenceCloseCtx<TavernPayload>, game: Tavern
     return combinedVerdict(get, p, regles, { ...etat, effacements, efface: true, echeances }, marques, log);
   }
 
-  const sides = tavernSides(ctx);
+  const sides = tavernSides(ctx, get().catalogue);
   if (!sides) return { suite: 'fin', issue: 'egalite' };
   const echecs = { ...etat.echecs };
   const drMien = sides.joueur.sl;

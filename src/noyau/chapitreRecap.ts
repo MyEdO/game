@@ -29,6 +29,7 @@ import { nomDe } from '../engine/nom';
 import type { PlayerText } from '../i18n/playerText';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { refermer } from './stateFields';
+import { catalogueDu } from '../engine/catalogueDu';
 
 /** Borne d'ouverture du chapitre courant (#717) — instantané pris quand le joueur prend la route :
  *  le récap DÉRIVE de la différence, il n'écrit aucun événement au fil du jeu. */
@@ -101,9 +102,9 @@ const bandesEnJeu = (s: Jeu): BandeDUnJoueur[] => bandesDesJoueurs(s).filter((b)
 function finsRelues(s: Jeu & Partial<CatalogueDeLaPartie>, bande: BandeDUnJoueur): { fin: ClotureBlock; depuis?: number; atteinte: boolean }[] {
   const clotures = s.campaignNarratif?.clotures ?? [];
   if (!clotures.length) return [];
-  const contexte = conditionCtxDe(vuDeLaBande(s, bande.compagnie));
+  const contexte = conditionCtxDe(vuDeLaBande(s, bande.compagnie, catalogueDu(s)));
   return clotures.map((fin) => ({
-    fin, ...relireLaTenue(evalCondition(fin.when, contexte, s.catalogue), { minutes: (fin.pendantJours ?? 0) * MINUTES_PER_DAY, depuis: s.finsTenues[bande.participant]?.[fin.id] }, s.gameTime),
+    fin, ...relireLaTenue(evalCondition(fin.when, contexte, catalogueDu(s)), { minutes: (fin.pendantJours ?? 0) * MINUTES_PER_DAY, depuis: s.finsTenues[bande.participant]?.[fin.id] }, s.gameTime),
   }));
 }
 

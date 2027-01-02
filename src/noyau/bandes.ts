@@ -40,6 +40,7 @@ import {
 } from './jetDeGroupe';
 import { surfaceRow } from './surfaceDesJets';
 import { type CascadeStepMeta } from './pendings/metaDEtape';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
 /** Qui a déclaré une bande annulable (`CascadeStep.annulable`). */
 export type BandeAnnulable = NonNullable<CascadeStep['annulable']> & { par: string };
@@ -194,8 +195,8 @@ export function bandRowOfStep(step: CascadeStep): BatchParticipant {
 
 /** Le Test PROPRE d'une rangée jetée : le verdict du d100 (`evaluateTest`, LDB 12 l.25-28), jamais
  *  l'issue d'opposition déjà portée par la rangée (`CascadeRoll.success`). */
-export function asTest(r: Pick<JetPose, 'roll' | 'sl'> & CibleMesuree, base?: number): TestResult {
-  return { roll: r.roll, ...cibleMesuree(r), ...(base != null ? { base } : {}), success: evaluateTest(r.roll, cibleBrute(r)).success, sl: r.sl, isDouble: isDoubleRoll(r.roll) };
+export function asTest(r: Pick<JetPose, 'roll' | 'sl'> & CibleMesuree, base?: number, cat: Catalogue = catalogueDuProcessus()): TestResult {
+  return { roll: r.roll, ...cibleMesuree(r), ...(base != null ? { base } : {}), success: evaluateTest(r.roll, cibleBrute(r), undefined, undefined, cat).success, sl: r.sl, isDouble: isDoubleRoll(r.roll) };
 }
 
 /** DÉCLARATION d'une FABRIQUE DE BANDES (#1262) — ce qu'une famille sait de son regroupement. */
@@ -318,7 +319,7 @@ function ligneAVoies({ actor, voies, ligne = {}, groupe = { sansSoutien: true } 
     const teste = designeGaranti(premiere.test, actor.id);
     return {
       teste, difficulty: propre, ...contexteDuSujet(ligne, cat),
-      ...rollStep({ actor, test: { ...premiere.test, contexte: ligne.contexte }, difficulty: propre, refus: refusNePeutTenter(actor, teste) }, cat),
+      ...rollStep({ actor, test: { ...premiere.test, contexte: ligne.contexte }, difficulty: propre, refus: refusNePeutTenter(actor, teste, cat) }, cat),
     };
   }
   const jeu = garanti(candidatsDuTest({ ...groupe, membres: [actor], impose: actor }, voies, { ...ligne, difficulty }, cat), actor.id, 'jet de la rangée');

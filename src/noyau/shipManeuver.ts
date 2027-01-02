@@ -112,7 +112,7 @@ import type { BuiltCascadeStep } from './stepBrand';
 export function deriveManeuverFromCrew(ship: Combatant, crewTotal: number, voie: string | undefined, cat: Catalogue = catalogueDuProcessus(), retenue?: string, vent?: WindEffectCell,
 ): ManeuverResult {
   const params = shipManeuverParams(ship, voie, cat, retenue, vent);
-  const out = progressionDeLaManoeuvre(params, crewTotal);
+  const out = progressionDeLaManoeuvre(params, crewTotal, undefined, cat);
   return { ...out, success: crewTestSuccess(out.dr, cat) && !auGreDuCourant(params.propulsionBloquee, voie, cat) };
 }
 
@@ -197,8 +197,8 @@ const auGreDuCourant = (bloquee: boolean, voie: string | undefined, cat: Catalog
   bloquee && procedureDeLaVoie(voie, cat) === 'fleuve';
 
 /** MDG 61 l.32-39, MDG 70 l.63-66 ; MSRC 28 l.22 */
-function progressionDeLaManoeuvre(params: ManeuverParams, navDR: number, extraDR = params.extraDR): ShipManeuverOutcome {
-  const out = resolveShipManeuver(navDR, params.baseM, params.manoeuvre, extraDR);
+function progressionDeLaManoeuvre(params: ManeuverParams, navDR: number, extraDR = params.extraDR, cat: Catalogue = catalogueDuProcessus()): ShipManeuverOutcome {
+  const out = resolveShipManeuver(navDR, params.baseM, params.manoeuvre, extraDR, cat);
   return { ...out, movement: params.propulsionBloquee ? params.baseM : out.movement * params.facteurDeVitesse };
 }
 
@@ -206,14 +206,14 @@ function progressionDeLaManoeuvre(params: ManeuverParams, navDR: number, extraDR
  *  la Progression. PUR. LDB 12 l.11 ; MDG 61 l.32-39, MDG 62 l.9 ; MDG 54 l.51 */
 export function deriveManeuver(ship: Combatant, jet: { sl: number; success: boolean }, voie: string | undefined, cat: Catalogue = catalogueDuProcessus(), retenue?: string, vent?: WindEffectCell): ManeuverResult {
   const params = shipManeuverParams(ship, voie, cat, retenue, vent);
-  const out = progressionDeLaManoeuvre(params, jet.sl, params.extraDR + navalTestTypeDR(ship, 'manoeuvre', cat));
+  const out = progressionDeLaManoeuvre(params, jet.sl, params.extraDR + navalTestTypeDR(ship, 'manoeuvre', cat), cat);
   return { ...out, success: jet.success && !auGreDuCourant(params.propulsionBloquee, voie, cat) };
 }
 
 /** Manœuvre d'un navire que personne ne peut barrer : la Progression au DR d'`ECHEC_SANS_JET`, sans aucun modificateur de
  *  Test. PUR. MDG 54 l.51 ; MDG 61 l.32-39, MDG 62 l.9 ; LDB 09 l.30 ; #2588 Q1 */
 export function maneuverSansJet(ship: Combatant, voie: string | undefined, cat: Catalogue = catalogueDuProcessus(), retenue?: string, vent?: WindEffectCell): ManeuverResult {
-  const out = progressionDeLaManoeuvre({ ...shipManeuverParams(ship, voie, cat, retenue, vent), manoeuvre: 0 }, ECHEC_SANS_JET.sl, 0);
+  const out = progressionDeLaManoeuvre({ ...shipManeuverParams(ship, voie, cat, retenue, vent), manoeuvre: 0 }, ECHEC_SANS_JET.sl, 0, cat);
   return { ...out, success: ECHEC_SANS_JET.success };
 }
 
@@ -408,7 +408,7 @@ function repousserLesNageurs(combatants: Combatant[], scene: Scene, id: string, 
   for (const c of combatants) {
     const { pos } = c, z = pos?.z ?? 0;
     if (!pos || !c.dansLEau || !footprintTiles(pos, footprintN(c, cat)).some((p) => flottaison.get(`${p.x},${p.y},${z}`) === id)) continue;
-    const tenues = casesTenues(combatants, c.altitude, (o) => o.id !== c.id);
+    const tenues = casesTenues(combatants, c.altitude, (o) => o.id !== c.id, cat);
     const libres = (scene.layers.find((l) => l.z === z)?.tiles ?? []).flatMap((t, i) => (eaux?.has(t) ? [{ x: i % w, y: Math.floor(i / w) }] : []))
       .filter((p) => !tenues.has(tileKey(p.x, p.y, z)));
     const vers = maxBy(libres, (p) => -chebyshev(p, pos))?.item;
@@ -432,7 +432,7 @@ export function porterLeNavire(get: Get, set: Set, id: string, vers: PoseDemande
   const hull = inBattleId(battle, id);
   const combatants = (battle?.combatants ?? []).filter((c) => !tireLeNavire(hull, c, cat));
   const aBord = combatants.filter((c) => c.id !== id && c.pos && d.bord.has(`${c.pos.x},${c.pos.y},${c.pos.z ?? 0}`)).map((c) => c.id);
-  const deplaces = translaterFormation(combatants, arrivee, aBord, d.carte);
+  const deplaces = translaterFormation(combatants, arrivee, aBord, d.carte, cat);
   if (!deplaces) return false;
   const { partyPos } = get();
   const groupeABord = d.bord.has(`${partyPos.x},${partyPos.y},${partyPos.z ?? 0}`);
@@ -476,7 +476,7 @@ export function laCoqueTient(scene: Scene, battle: Pick<BattleState, 'combatants
     const marche = espaceDeLaScene(libre, cat).pour(rayonDuCorps(hull, sceneMetresPerTile(scene), cat));
     return marche.glisser({ ...de, z }, vers, corpsEnPlace(libre, battle.combatants, hull.altitude, autre, cat)).heurte === null;
   }
-  const prises = casesTenues(battle.combatants, hull.altitude, autre), pas = chebyshev(de, vers);
+  const prises = casesTenues(battle.combatants, hull.altitude, autre, cat), pas = chebyshev(de, vers);
   const [dx, dy] = [(vers.x - de.x) / pas, (vers.y - de.y) / pas];
   return Array.from({ length: pas }, (_, i) => footprintTiles({ x: de.x + i * dx, y: de.y + i * dy }, footprintN(hull, cat))).flat().every(({ x, y }) =>
     !prises.has(tileKey(x + dx, y + dy, z)) && walkNeighbors(libre, z ? { x, y, z } : { x, y }, cat).some((v) => v.x === x + dx && v.y === y + dy && (v.z ?? 0) === z));
@@ -493,7 +493,7 @@ export function porterLaCoque(get: Get, set: Set, id: string, vers: PoseDemandee
   const hull = garanti(inBattleId(battle, id), id, 'coque portée');
   const depart = { ...garanti(hull.pos, id, 'case de la coque') };
   const gens = gensDeLaCoque(battle.combatants, id, cat);
-  const deplaces = translaterFormation(battle.combatants.filter((c) => !traverses.includes(corpsQuiPorte(battle.combatants, c))), sansLaCoque(scene, id), gens.map((c) => c.id), decalage(vers.pos.x - depart.x, vers.pos.y - depart.y));
+  const deplaces = translaterFormation(battle.combatants.filter((c) => !traverses.includes(corpsQuiPorte(battle.combatants, c, cat))), sansLaCoque(scene, id), gens.map((c) => c.id), decalage(vers.pos.x - depart.x, vers.pos.y - depart.y), cat);
   if (!deplaces) return false;
   const arrivee: Scene = { ...scene, entities: scene.entities.map((e) => (e.id === id ? { ...e, pos: { x: vers.pos.x, y: vers.pos.y }, facing: vers.facing } : e)) };
   set({ scene: arrivee });
@@ -522,7 +522,7 @@ function etapesDuChoc(get: Get, set: Set, choc: ChocDeNavires): BuiltCascadeStep
   const barre = (['causeur', 'victime'] as const).find((b) => choc.drs[b] === undefined);
   if (!barre) {
     const [causeur, victime] = [choc.causeur, choc.victime].map((id) => garanti(inBattleId(battle, id), id, 'navire du choc'));
-    const { lines } = applyShipCollision(causeur, victime, voieEnVigueur(causeur, travelPlan, cat), { ramProue: true, ...choc }, get().forgerUnId);
+    const { lines } = applyShipCollision(causeur, victime, voieEnVigueur(causeur, travelPlan, cat), { ramProue: true, ...choc }, get().forgerUnId, cat);
     journaliser(get, set, lines, 'deplacement', { actorId: causeur.id, targetId: victime.id });
     return [];
   }
@@ -625,15 +625,15 @@ export function creerActionsDeManoeuvre(get: Get, set: Set) {
         // Pas à pas le long du cap : au dernier pas où la coque tient (`laCoqueTient`), au contact de ce qui l'arrête.
         const depart = { x: hull.pos.x, y: hull.pos.y }, pas = scene.deplacement === 'libre' ? 1 / Math.hypot(d.gx, d.gy) : 1;
         const a = (n: number): Pt => ({ x: depart.x + d.gx * pas * n, y: depart.y + d.gy * pas * n });
-        const corps = [...new Set(battle.combatants.filter((c) => traverses.includes(c.id)).map((c) => corpsQuiPorte(battle.combatants, c)))];
-        const obstacles = { combatants: battle.combatants.filter((c) => !corps.includes(corpsQuiPorte(battle.combatants, c))) };
+        const corps = [...new Set(battle.combatants.filter((c) => traverses.includes(c.id)).map((c) => corpsQuiPorte(battle.combatants, c, cat)))];
+        const obstacles = { combatants: battle.combatants.filter((c) => !corps.includes(corpsQuiPorte(battle.combatants, c, cat))) };
         while (moved < cases && laCoqueTient(scene, obstacles, hull, a(moved), a(Math.min(cases, moved + 1)), cat)) moved = Math.min(cases, moved + 1);
         if (moved > 0 && !porterLaCoque(get, set, shipId, { pos: a(moved), facing: cap }, corps)) {
           moved = 0;
           refuserGeste(get, set, { motif: 'formationBloquee' });
         }
       } else {
-        if (porteParLaScene(hull)) {
+        if (porteParLaScene(hull, cat)) {
           refuserGeste(get, set, { motif: 'corpsImmobile', qui: nomDe(hull) });
           return 0;
         }
@@ -654,7 +654,7 @@ export function creerActionsDeManoeuvre(get: Get, set: Set) {
         // le mouvement de combat (combat/gestes/champ.ts : ANIM_MOVE).
         const voulu = moved, sansAttelage = battle.combatants.filter((c) => !tireLeNavire(hull, c, cat));
         let deplaces: ReturnType<typeof translaterFormation> = null;
-        while (moved > 0 && !(deplaces = translaterFormation(sansAttelage, scene, [hull.id, ...hull.crewIds ?? []], decalage(d.gx * moved, d.gy * moved)))) {
+        while (moved > 0 && !(deplaces = translaterFormation(sansAttelage, scene, [hull.id, ...hull.crewIds ?? []], decalage(d.gx * moved, d.gy * moved), cat))) {
           moved--;
           victim = undefined;
         }

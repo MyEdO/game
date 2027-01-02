@@ -273,7 +273,7 @@ export function appareilAuxCommandes(battle: Pick<BattleState, 'combatants'>, ac
   if (!coque || campOf(coque) !== campOf(active)) return undefined;
   const membres = coque === active ? battle.combatants.filter((c) => coque.crewIds?.includes(c.id) && campOf(c) === campOf(coque)) : [active];
   const competence = competenceDePilotage({ ...coque, vehicleId: coque.creatureId }, cat);
-  const pilotes = equipageApte(membres).filter((c) => possesses(c, competence, cat));
+  const pilotes = equipageApte(membres, cat).filter((c) => possesses(c, competence, cat));
   return pilotes.length ? { coque, pilotes } : undefined;
 }
 

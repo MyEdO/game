@@ -33,6 +33,7 @@ import { castInfoIsPrayer } from '../../../engine/canauxDeMagie';
 import { type FormeDeZdE } from '../../../engine/magic';
 import { abordsDeLaPorte, casesDeLaZdE, type BattleZone, type PorteMagique, type PoseDeZone } from '../zones';
 import type { Approche, EnemyTurnInput, EnemyAction, CastableSpell } from './contrat';
+import { catalogueDu } from '../../../engine/catalogueDu';
 
 /**
  * MENACE d'un héros pour l'ennemi (Lot 3 — REMPLACE le « PV le plus bas » comme critère de cible) :
@@ -46,7 +47,7 @@ import type { Approche, EnemyTurnInput, EnemyAction, CastableSpell } from './con
  *   sécurise l'élimination, LDB tactique). PUR. NaN-garde sur les dégâts (Caractéristiques absentes).
  */
 export function targetThreat(resolveTrapping: TrappingResolver, enemy: Combatant, hero: Combatant, scene: Scene, combattants: readonly Combatant[], cat: Catalogue): number {
-  const monture = sourcesDeMonture(combattants, hero);
+  const monture = sourcesDeMonture(combattants, hero, cat);
   const mpt = sceneMetresPerTile(scene), dist = distanceDesCorps(scene, combattants, enemy, hero, cat);
   const reachability = 1 / (1 + 0.15 * dist); // 1 au contact, décroissance douce
   const maxW = Math.max(1, hero.wounds.max);
@@ -62,7 +63,7 @@ export function targetThreat(resolveTrapping: TrappingResolver, enemy: Combatant
 }
 /** La distance de combat (`distanceDeCombat`) de `acteur`, où il est posé, à `cible`, entre les corps qui les portent, sous `voile`. LDB 14 l.173-185 */
 const distanceDesCorps = (scene: Scene, combattants: readonly Combatant[], acteur: Combatant, cible: Combatant, cat: Catalogue, voile?: VoileDeVue): number =>
-  distanceDeCombat(scene, { ...corpsQuiPorte(combattants, acteur), pos: acteur.pos }, combatGeomOfList([...combattants], cible), cat, voile);
+  distanceDeCombat(scene, { ...corpsQuiPorte(combattants, acteur, cat), pos: acteur.pos }, combatGeomOfList([...combattants], cible, cat), cat, voile);
 /** Le centre d'une ZdE visée sur le corps `c`, à son altitude. LDB 85 l.437 */
 export const centreSur = (c: Combatant): PoseDeZone['centre'] => ({ ...c.pos!, ...(c.altitude ? { altitude: c.altitude } : {}) });
 /** Ceux de `pool` que couvre la ZdE `forme` visée en `centre` par un lanceur en `origine` (`occupants`, comme `castCommitZone`). */
@@ -83,7 +84,7 @@ export const autourDesPortes = (scene: Scene, env: MoveEnv, portes: readonly Por
 /** Distances de marche aux `buts` (`distancesDeMarcheVers`) d'un combattant qui franchit aussi une arête par son geste
  *  (`franchissementsDeLaScene`) ou un gouffre d'un saut (`sauts`), chacun compté du Mouvement qu'il coûte, et passe des
  *  `portes` magiques, autant que sa route en demande ; `auSortir` : ce qui lui reste, une porte traversée. */
-export function routeAvecFranchissements(scene: Scene, buts: readonly Pt[], env: MoveEnv, sauts: readonly SautDeLaScene[], portes: readonly PorteMagique[], cat?: Catalogue, echelle?: Echelle): DistancesDeMarche & Required<Pick<Approche, 'auSortir'>> {
+export function routeAvecFranchissements(scene: Scene, buts: readonly Pt[], env: MoveEnv, sauts: readonly SautDeLaScene[], portes: readonly PorteMagique[], cat: Catalogue = catalogueDuProcessus(), echelle?: Echelle): DistancesDeMarche & Required<Pick<Approche, 'auSortir'>> {
   const abords = new Map(portes.map(({ entree }) => [entree, abordsDeLaPorte(scene, entree, env.rayonM)]));
   let restes = new Map<BattleZone, number>();
   /** La marche de qui se tient dans les portes `dedans` : elles ne l'emportent qu'une fois quittées ; `relais` : les départs de franchissements déjà mesurés. */
@@ -115,7 +116,7 @@ export function routeAvecFranchissements(scene: Scene, buts: readonly Pt[], env:
  *  d'une cible de l'IA part de là. #3045 ; LDB 09 l.219 ; RM 48 l.257-259 ; VDM 57 l.199 */
 export function adversairesDe(input: Pick<EnemyTurnInput, 'enemy' | 'heroes' | 'ciblesDePulsion' | 'combatants' | 'catalogue'>): Combatant[] {
   return [...input.heroes, ...(input.ciblesDePulsion ?? []).filter((c) => c.pos && !input.heroes.some((h) => h.id === c.id))]
-    .filter((c) => !detourneDe(input.enemy, c, input.combatants ?? input.heroes, input.catalogue) && !inattaquable(c, input.enemy, input.catalogue) && apercoit(input.enemy, c, input.catalogue, 'adversaire'));
+    .filter((c) => !detourneDe(input.enemy, c, input.combatants ?? input.heroes, catalogueDu(input)) && !inattaquable(c, input.enemy, catalogueDu(input)) && apercoit(input.enemy, c, catalogueDu(input), 'adversaire'));
 }
 /** Les combattants que lit le Surnombre d'une décision (LDB 14 l.108) : ceux de la bataille, à défaut l'escouade et
  *  les adversaires. */
@@ -147,7 +148,7 @@ export function optionsDeLaFrappe(ctx: ContexteDeLaFrappe, attaquant: Combatant,
   return optionsSous(ctx, ctx.environ?.(attaquant, cible, arme), attaquant, cible, arme, tir, cat);
 }
 function optionsSous(ctx: ContexteDeLaFrappe, environ: AttackEnv | undefined, attaquant: Combatant, cible: Combatant, arme: Weapon, tir: { dist: number } | undefined, cat: Catalogue): OptionsDeLaFrappe {
-  const monture = sourcesDeMonture(ctx.combattants, attaquant);
+  const monture = sourcesDeMonture(ctx.combattants, attaquant, cat);
   const porte = environ ? [] : mountedAttackMods({ combatants: [...ctx.combattants] }, attaquant, cible, arme, cat);
   if (tir) return { kind: 'distance', monture, env: environ?.env ?? porte, distanceTiles: tir.dist, metresPerTile: sceneMetresPerTile(ctx.scene), resolveTrapping: ctx.resolveTrapping };
   if (environ) return { kind: 'melee', monture, env: environ.env, flankRear: environ.flankRear };
@@ -211,7 +212,7 @@ export function pousseeVersStructure(scene: Scene, chef: Combatant, cible: Comba
   let meilleure: { to: Pt; reste: number; cout: number; ecart: number } | null = null;
   for (const [cle, cout] of poussee.arrivees) {
     const to = tileFromKey(cle);
-    const pos = positionPosee(scene, { x: origin.x + to.x - chef.pos.x, y: origin.y + to.y - chef.pos.y, z: origin.z });
+    const pos = positionPosee(scene, { x: origin.x + to.x - chef.pos.x, y: origin.y + to.y - chef.pos.y, z: origin.z }, cat);
     const apres = distanceDeContact(scene, { ...coque, pos }, cible, cat);
     if (apres >= distance) continue;
     const reste = Math.max(0, apres - allonge);

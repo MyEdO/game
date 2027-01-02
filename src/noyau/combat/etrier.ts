@@ -95,7 +95,7 @@ export function apresLaMarche(get: Get, c: Combatant, chemin: readonly Pt[]): vo
   const corps = mountOf(battle, c) ?? c;
   noterLAllure(battle, scene, corps, chemin);
   for (const traine of trainesPar(battle, corps, cat)) {
-    const depart = traine.pos && { ...traine.pos }, libre = nearestFreeFoot(battle, scene, corps, traine);
+    const depart = traine.pos && { ...traine.pos }, libre = nearestFreeFoot(battle, scene, corps, traine, cat);
     if (!depart || !libre) continue;
     placeCombatant(traine, scene, libre, cat, battle);
     bus.emit(EVT.ANIM_MOVE, { id: traine.id, path: [depart, libre] });

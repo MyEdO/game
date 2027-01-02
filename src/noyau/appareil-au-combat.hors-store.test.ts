@@ -77,7 +77,7 @@ function lancer({ vehicule = 'dirigeable-moyen', altitude, camp = 'ennemis', x =
       marin([], { x: 58, y: 18 }, { camp: 'ennemis' }),
     ] as never,
   }]);
-  banc.setState({ party: groupeDeScenario(idsDeTest, 'soldat') });
+  banc.setState({ party: groupeDeScenario(idsDeTest, ['soldat']) });
   recomputeLoadout(g().party[0]);
   g().lancerLaScene(scene);
   g().lancerLeCombat('e');
@@ -221,7 +221,7 @@ function pilote(vehicule = 'gyrocoptere'): string {
   const chasseur = abattreLeDirigeable.construire(idsDeTest, catalogueDuBanc()).party[2];
   chasseur.skills.push({ id: 'voile', spec: 'aeronef', characteristic: 'agilite', advances: 20 }, { id: 'voile', spec: 'cogue', characteristic: 'agilite', advances: 20 }, { id: 'savoir', spec: 'ingenierie', characteristic: 'intelligence', advances: 10 });
   const champ = arena({ id: 'champ', label: 'Champ', w: 60, h: 20, heroStart: { x: 20, y: 8 } });
-  banc.setState({ party: [chasseur, ...groupeDeScenario(idsDeTest, 'soldat')] });
+  banc.setState({ party: [chasseur, ...groupeDeScenario(idsDeTest, ['soldat'])] });
   g().lancerLaScene(avecRencontres(champ, [{ id: 'e', enemies: [
     { vehicule: { id: vehicule }, label: 'Appareil', pos: { x: 22, y: 8 }, facing: 'E', camp: 'groupe' },
     { creature: { id: 'soldat' }, pos: { x: 45, y: 8 }, camp: 'ennemis' },
@@ -472,7 +472,7 @@ describe('les distances d’une grande coque se prennent de bord à bord', () =>
     const coque = (x: number, camp: AuthoredEnemy['camp']) => ({ vehicule: { id: 'dirigeable-grand' }, label: 'Coque', pos: { x, y: 8 }, facing: 'N', camp });
     const scene = avecRencontres(arena({ id: 'mer', label: 'Mer', w: 60, h: 20, heroStart: { x: 50, y: 18 } }), [{ id: 'e', surprise: 'groupe', enemies: [coque(40, 'ennemis'), coque(5, 'groupe')] as never }]);
     scene.metresPerTile = 10;
-    banc.setState({ party: groupeDeScenario(idsDeTest, 'soldat') });
+    banc.setState({ party: groupeDeScenario(idsDeTest, ['soldat']) });
     recomputeLoadout(g().party[0]);
     g().lancerLaScene(scene);
     g().lancerLeCombat('e');
@@ -485,7 +485,7 @@ describe('les distances d’une grande coque se prennent de bord à bord', () =>
     const marin = { statblock: { type: 'statblock', label: 'Marin', char: { initiative: 30 } }, pos: { x: 41, y: 9 }, camp: 'ennemis' };
     const scene = avecRencontres(arena({ id: 'mer', label: 'Mer', w: 60, h: 20, heroStart: { x: 50, y: 18 } }), [{ id: 'e', surprise: 'groupe', enemies: [coque(40, 'ennemis', { equipage: personnagesDeScene(PILOTE) }), marin, coque(5, 'groupe')] as never }]);
     scene.metresPerTile = 10;
-    banc.setState({ party: groupeDeScenario(idsDeTest, 'soldat') });
+    banc.setState({ party: groupeDeScenario(idsDeTest, ['soldat']) });
     recomputeLoadout(g().party[0]);
     g().lancerLaScene(scene);
     g().lancerLeCombat('e');

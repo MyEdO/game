@@ -2,16 +2,18 @@ import { REFERENCES_NARRATIVES, type CleDeRegistreNarratif } from '../../data/sc
 import { etatDeclare, valeurDEtat, type EtatDeclare } from '../../data/schemas/defs-scenes/formes-d-etat';
 import type { NarratifBlock } from '../../data/schemas/defs-scenes/narratif';
 import { nomDePreset } from '../monde/resolveursDuNarratif';
+import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 
 /** Clé d'une référence narrative (`REFERENCES_NARRATIVES`). */
 export type CleDeReferenceNarrative = keyof typeof REFERENCES_NARRATIVES;
 
 /** Libellé d'AFFICHAGE d'une entrée de chaque registre du narratif ; l'id reste la valeur manipulée.
  *  Un registre sans libellé ne compile pas. */
-export const LIBELLE_NARRATIF: { readonly [R in CleDeRegistreNarratif]: (e: NarratifBlock[R][number]) => string } = {
+export const LIBELLE_NARRATIF: { readonly [R in CleDeRegistreNarratif]: (e: NarratifBlock[R][number], cat: Catalogue) => string } = {
   affaires: (a) => a.titre,
   indices: (i) => i.titre,
-  presetsPnj: (p) => nomDePreset(p) ?? p.id,
+  presetsPnj: (p, cat) => nomDePreset(p, cat) ?? p.id,
   objets: (o) => o.label,
   documents: (d) => d.titre,
   etats: (e) => e.label,
@@ -32,9 +34,9 @@ export const libelleDEtat = (etats: readonly EtatDeclare[] | undefined, id: stri
   valeur === undefined ? etatDeclare(etats, id)?.label ?? id : valeurDEtat(etats, id, valeur)?.label ?? valeur;
 
 /** Les entrées (id + libellé) du registre que désigne `cle`, lu à `REFERENCES_NARRATIVES`. */
-export function entreesNarratives(narratif: NarratifBlock, cle: CleDeReferenceNarrative): { id: string; label: string }[] {
+export function entreesNarratives(narratif: NarratifBlock, cle: CleDeReferenceNarrative, cat: Catalogue = catalogueDuProcessus()): { id: string; label: string }[] {
   const registre = REFERENCES_NARRATIVES[cle];
-  const libelle = LIBELLE_NARRATIF[registre] as (e: { id: string }) => string;
-  return (narratif[registre] as readonly { id: string }[]).map((e) => ({ id: e.id, label: libelle(e) }));
+  const libelle = LIBELLE_NARRATIF[registre] as (e: { id: string }, cat: Catalogue) => string;
+  return (narratif[registre] as readonly { id: string }[]).map((e) => ({ id: e.id, label: libelle(e, cat) }));
 }
 

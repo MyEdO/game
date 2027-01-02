@@ -49,9 +49,9 @@ export function voiceCommandRangeM(): number {
 
 /** La voix de `a` parvient-elle à `b` : à portée, que l'op `porteeDeVoix` multiplie, et qu'aucune aura n'étouffe (`sonParvient`), sauf
  *  sous cette op dès 1 ? (géométrie d'aura : `distanceEntre` × `sceneMetresPerTile`). HEPG 37 l.115 ; VDM 43 l.23 */
-export function withinVoice(scene: Scene | null, a: Combatant, b: Combatant): boolean {
+export function withinVoice(scene: Scene | null, a: Combatant, b: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
   if (!a.pos || !b.pos) return false;
-  const facteurs = opsDuPorteur(a, 'porteeDeVoix', catalogueDuProcessus()).map((o) => o.facteur);
+  const facteurs = opsDuPorteur(a, 'porteeDeVoix', cat).map((o) => o.facteur);
   return distanceEntre(echelleDe(scene), a.pos, b.pos) * sceneMetresPerTile(scene) <= voiceCommandRangeM() * Math.max(1, ...facteurs) * Math.min(1, ...facteurs) && (facteurs.some((f) => f >= 1) || sonParvient(a, b));
 }
 
@@ -64,12 +64,12 @@ export function servesTeamWeapon(c: Combatant, cat: Catalogue): boolean {
 /** Les alliés que `chef` commande MAINTENANT : un autre combattant de SON camp, pas un objet inanimé (`isInanimate`), encore en
  *  action, À PORTÉE de voix, ou en Ligne de Vue sous l'effet `ordre-a-vue`. SOURCE UNIQUE de l'éligibilité d'un commandement en combat. AA 86 l.29-35 ; CRB 037 l.29 ;
  *  LDB 09 l.124-126 ; AA 40 l.15 ; #6163 (Q5). PURE. */
-export function alliesAPorteeDeVoix(scene: Scene | null, chef: Combatant, combatants: readonly Combatant[]): Combatant[] {
+export function alliesAPorteeDeVoix(scene: Scene | null, chef: Combatant, combatants: readonly Combatant[], cat: Catalogue = catalogueDuProcessus()): Combatant[] {
   if (!chef.pos) return [];
-  const { voit, oeil } = scene && effetActif(chef, 'ordre-a-vue') ? { voit: makeLosMemo(scene).clear, oeil: pointDeVueDe(chef, chef.pos) } : {};
-  if (!voit && sansVoix(chef, catalogueDuProcessus())) return []; // ZI 49 l.43
-  const atteint = (c: Combatant): boolean => (scene && voit && oeil ? !!c.pos && cibleDegagee(scene, oeil, c, voit) : withinVoice(scene, chef, c));
-  return combatants.filter((c) => c.id !== chef.id && campOf(c) === campOf(chef) && !isInanimate(c) && !isOutOfAction(c) && atteint(c));
+  const { voit, oeil } = scene && effetActif(chef, 'ordre-a-vue') ? { voit: makeLosMemo(scene, undefined, cat).clear, oeil: pointDeVueDe(chef, chef.pos) } : {};
+  if (!voit && sansVoix(chef, cat)) return []; // ZI 49 l.43
+  const atteint = (c: Combatant): boolean => (scene && voit && oeil ? !!c.pos && cibleDegagee(scene, oeil, c, voit, cat) : withinVoice(scene, chef, c, cat));
+  return combatants.filter((c) => c.id !== chef.id && campOf(c) === campOf(chef) && !isInanimate(c) && !isOutOfAction(c, cat) && atteint(c));
 }
 
 /** Le bonus de l'encouragement aux Tests de Psychologie. LDB 09 l.124 */
@@ -86,13 +86,13 @@ export function gainAuCalme(c: Combatant, cat: Catalogue): number {
 export function alliesAEncourager(scene: Scene | null, chef: Combatant, combatants: readonly Combatant[], etat: string, cat: Catalogue): Combatant[] {
   if (!chef.pos || stacks(chef, etat, cat)) return [];
   const depuis = chef.pos;
-  return alliesAPorteeDeVoix(scene, chef, combatants).filter((c) => !opSansObjet(c, { op: 'removeCondition', id: { id: etat } }, { catalogue: cat })).sort((a, b) => distanceEntre(echelleDe(scene), depuis, a.pos!) - distanceEntre(echelleDe(scene), depuis, b.pos!));
+  return alliesAPorteeDeVoix(scene, chef, combatants, cat).filter((c) => !opSansObjet(c, { op: 'removeCondition', id: { id: etat } }, { catalogue: cat })).sort((a, b) => distanceEntre(echelleDe(scene), depuis, a.pos!) - distanceEntre(echelleDe(scene), depuis, b.pos!));
 }
 
 /** Chefs de pièce QUE `commander` peut diriger MAINTENANT : un allié à portée de voix (`alliesAPorteeDeVoix`) servant une
  *  Arme d'équipe. SOURCE UNIQUE de l'éligibilité de l'affordance du joueur. PURE. */
 export function teamCommandTargets(scene: Scene | null, commander: Combatant, combatants: Combatant[], cat: Catalogue = catalogueDuProcessus()): Combatant[] {
-  return alliesAPorteeDeVoix(scene, commander, combatants).filter((c) => servesTeamWeapon(c, cat));
+  return alliesAPorteeDeVoix(scene, commander, combatants, cat).filter((c) => servesTeamWeapon(c, cat));
 }
 
 /** `commander` peut-il lancer l'action « Diriger l'équipe » ? (porte le Talent ET ≥ 1 chef dirigeable à portée). */
@@ -109,7 +109,7 @@ interface CapaciteDeChef {
 /** Le Commandant d'équipe se tient à portée de voix de la pièce. AA 86 l.29-35 */
 const COMMANDANT_D_EQUIPE: CapaciteDeChef = {
   porte: (c, cat) => hasCommandTeam(c, cat),
-  tient: (chef, commande, scene) => withinVoice(scene, chef, commande),
+  tient: (chef, commande, scene, cat) => withinVoice(scene, chef, commande, cat),
 };
 
 type ChefDeGuerre = NonNullable<EntreeDuDataset<'talents'>['chefDeGuerre']>;
@@ -180,12 +180,12 @@ export function valeurDuChefDeGuerre(
  *  commandant. `null` si le chef ne tire pas la pièce servie, n'a pas de commandant lié, ou que le commandant
  *  a lapsé (mort / hors portée). Substitution de SCORE : `famille: 'jet'` — hors du plafond « Combiner
  *  les Difficultés » (`LDB 14 l.48/93`). PURE — couvre l'aperçu ET la résolution (même `env`). */
-export function teamCommandMod(scene: Scene | null, chief: Combatant, weapon: Weapon, combatants: Combatant[]): ModLine | null {
+export function teamCommandMod(scene: Scene | null, chief: Combatant, weapon: Weapon, combatants: Combatant[], cat: Catalogue = catalogueDuProcessus()): ModLine | null {
   // Seulement quand le chef tire l'ARME D'ÉQUIPE servie (« quand ils tirent avec l'arme », AA 86 l.35).
   if (!chief.mannedPoste || weapon.uid !== chief.mannedPoste.item.uid) return null;
-  const cmd = effectiveCommander(scene, chief, combatants, COMMANDANT_D_EQUIPE);
+  const cmd = effectiveCommander(scene, chief, combatants, COMMANDANT_D_EQUIPE, cat);
   if (!cmd) return null;
-  const delta = combatValue(cmd, 'distance', weapon) - combatValue(chief, 'distance', weapon);
+  const delta = combatValue(cmd, 'distance', weapon, cat) - combatValue(chief, 'distance', weapon, cat);
   if (delta === 0) return null; // aucune substitution à montrer
   return { label: 'Commandant d’équipe', value: delta, famille: 'jet', ref: RULE_REF['commandant-d-equipe'] };
 }

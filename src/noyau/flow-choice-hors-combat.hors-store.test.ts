@@ -34,7 +34,7 @@ poserLeDataset('spells', (livre) => [...livre, SORT_A_CHOIX]);
 
 describe('choix d’un Sort lancé hors combat', () => {
   it('le lanceur tranche, chaque étape une seule fois', () => {
-    const [w, s] = groupeDeScenario(idsDeTest, 'sorcier', 'soldat');
+    const [w, s] = groupeDeScenario(idsDeTest, ['sorcier', 'soldat']);
     w.spells = [SORT_A_CHOIX.id];
     const banc = ouvrirLeBanc({ graine: 7, etat: { party: [w, s] } });
     banc.getState().incanterLeSort(w.id, SORT_A_CHOIX.id, s.id);
@@ -58,7 +58,7 @@ describe('choix à coût d’Avantage hors combat (LDB 14 l.217)', () => {
   ] };
 
   it('n’est pas offert : la branche « non » puis la suite se jouent', () => {
-    const banc = ouvrirLeBanc({ graine: 7, etat: { party: groupeDeScenario(idsDeTest, 'soldat') } });
+    const banc = ouvrirLeBanc({ graine: 7, etat: { party: groupeDeScenario(idsDeTest, ['soldat']) } });
     const H = banc.getState().party[0];
     const avantages = H.advantage;
     runCombatFlow({ get: banc.getState, set: banc.setState, target: H, caster: H, label: 'Fixture' }, flux);
@@ -73,7 +73,7 @@ describe('choix dû : une branche se paie, sans renoncer (VDM 12 l.252, l.145)',
   const perdre = (resource: 'fortune' | 'determination' | 'fate', on: 'caster' | 'heros'): Flow => ({ kind: 'effet', effet: { type: 'ops', on, ops: [{ op: 'gainResource', resource, amount: -1 }] } });
   const du = (on: 'caster' | 'heros'): Flow => ({ kind: 'choix', invite: 'Sacrifice', options: (['fortune', 'determination', 'fate'] as const).map((id) => ({ id, label: id, flow: perdre(id, on) })) });
   const ouvrir = (reserves: { fortune: number; resolve: number; fate: number }, scene: boolean) => {
-    const [h] = groupeDeScenario(idsDeTest, 'soldat');
+    const [h] = groupeDeScenario(idsDeTest, ['soldat']);
     const banc = ouvrirLeBanc({ graine: 7, etat: { party: [Object.assign(h, reserves)] } });
     const H = banc.getState().party[0];
     if (scene) runFlow(banc.getState, banc.setState, du('heros'), 'Fixture', { heroId: H.id });
@@ -107,7 +107,7 @@ describe('choix dû : une branche se paie, sans renoncer (VDM 12 l.252, l.145)',
   });
 
   it.each([false, true])('après le « non » d’un choix ordinaire, un choix dû s’ouvre à son tour (Flow de scène : %s)', (scene) => {
-    const [h] = groupeDeScenario(idsDeTest, 'soldat');
+    const [h] = groupeDeScenario(idsDeTest, ['soldat']);
     const banc = ouvrirLeBanc({ graine: 7, etat: { party: [Object.assign(h, { fortune: 1, resolve: 1, fate: 1 })] } });
     const H = banc.getState().party[0];
     const flux: Flow = { kind: 'choix', invite: 'Prendre', options: [{ id: 'oui', label: 'Oui', flow: poser('sonne') }, { id: 'non', label: 'Non', flow: du(scene ? 'heros' : 'caster') }] };
@@ -145,7 +145,7 @@ describe('le choix de scène que personne ne tranche', () => {
   const perdre: Flow = { kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'objetPerdu', tirage: 'plusPrecieux' }] } };
   /** L'option que prend d'office un héros à cinq Blessures, `avecUnBien` de prix ou sans, devant `oui` ou `non`. */
   const prise = (oui: Flow, non: Flow, avecUnBien = true) => {
-    const [h] = groupeDeScenario(idsDeTest, 'soldat');
+    const [h] = groupeDeScenario(idsDeTest, ['soldat']);
     const banc = ouvrirLeBanc({ graine: 7, etat: { party: [{ ...h, wounds: { ...h.wounds, current: 5 }, ...(avecUnBien ? {} : { items: [], weapons: [] }) }] } });
     runFlow(banc.getState, banc.setState, { kind: 'choix', invite: 'Choisir', options: [{ id: 'oui', label: 'Oui', flow: oui }, { id: 'non', label: 'Non', flow: non }] }, 'Fixture', { heroId: h.id });
     const c = banc.getState().pendingCascade!;
@@ -167,7 +167,7 @@ describe('le choix qu’un Sort impose n’offre pas « Renoncer »', () => {
     : f.kind === 'sequence' ? f.etapes.map(premierChoix).find(Boolean) : f.kind === 'si' ? premierChoix(f.alors) : undefined);
   /** Les options de chaque fenêtre de choix du Sort `sort`, la dernière voie prise à chacune. */
   const fenetres = (sort: string) => {
-    const banc = ouvrirLeBanc({ graine: 7, etat: { party: groupeDeScenario(idsDeTest, 'sorcier') } });
+    const banc = ouvrirLeBanc({ graine: 7, etat: { party: groupeDeScenario(idsDeTest, ['sorcier']) } });
     const H = banc.getState().party[0];
     runCombatFlow({ get: banc.getState, set: banc.setState, target: H, caster: H, label: 'Fixture' }, premierChoix(findSpellById(sort)!.effects!)!);
     return draineEtapes(banc.getState, 5, undefined, (e) => e.options!.slice(-1)[0].key).filter((v) => v.kind === 'choixDeclenche').map((v) => v.options!);

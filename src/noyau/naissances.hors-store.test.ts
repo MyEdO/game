@@ -47,7 +47,7 @@ const aDesFixes = <T>(corps: () => T): T => {
   try { return corps(); } finally { setDesFixes(avant); }
 };
 const entrer = (scene = sceneDesPnj()): void => {
-  banc.setState({ party: groupeDeScenario(idsDeTest, 'soldat') });
+  banc.setState({ party: groupeDeScenario(idsDeTest, ['soldat']) });
   s().lancerLaScene(scene);
 };
 const fiche = (id: string): Combatant => ficheDuPnjDeScene(s(), id, null)!;
@@ -222,7 +222,7 @@ describe('dés fixés allumés, le siège du monde', () => {
 
   it('la Psychologie de la rencontre vient après eux, la carte d’entrée devant elle', () => aDesFixes(() => {
     const revenant = { id: 'revenant', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 14, y: 10 }, combat: { randomChars: true, optionals: [{ id: 'mort-vivant' }] } } as unknown as SceneEntity;
-    banc.setState({ party: groupeDeScenario(idsDeTest, 'soldat').map((h) => ({ ...h, psychTraits: [{ type: 'haine', cible: ciblePsy.groupe('mort-vivant') }] })) });
+    banc.setState({ party: groupeDeScenario(idsDeTest, ['soldat']).map((h) => ({ ...h, psychTraits: [{ type: 'haine', cible: ciblePsy.groupe('mort-vivant') }] })) });
     s().lancerLaScene(sceneDesPnj('crypte', [revenant]));
     expect(s().suspendedCascades).toEqual([]);
     const genres = draineEtapes(banc.getState, 400).map((x) => x.kind).filter((k, i, l) => k !== l[i - 1]);
@@ -232,7 +232,7 @@ describe('dés fixés allumés, le siège du monde', () => {
 
 describe('une scène construite', () => {
   it('au second abordage, sa scène de même id ne garde ni les morts ni les blessés du premier', () => {
-    banc.setState({ party: groupeDeScenario(idsDeTest, 'soldat') });
+    banc.setState({ party: groupeDeScenario(idsDeTest, ['soldat']) });
     s().lancerLaScene(AILLEURS);
     const abordage = () => s().entrerDansLaScene(sceneDesPnj('abordage'));
     abordage();
@@ -247,7 +247,7 @@ describe('une scène construite', () => {
   });
 
   it('une scène du projet de la partie garde son état quand l’hôte y ramène le groupe', () => {
-    banc.setState({ party: groupeDeScenario(idsDeTest, 'soldat') });
+    banc.setState({ party: groupeDeScenario(idsDeTest, ['soldat']) });
     s().chargerLeProjet({ scenes: [sceneDesPnj()], entryId: 'poste-de-garde', projet: null });
     garderLesFichesDesPnj(banc.getState, banc.setState, [{ ...fiche(GARDE), dead: true }]);
     s().entrerDansLaScene(sceneDesPnj());

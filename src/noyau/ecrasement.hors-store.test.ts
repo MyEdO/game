@@ -119,7 +119,7 @@ describe('ceux qu’il porte (EER 014 l.109)', () => {
     const apres = lu(h.id);
     const perche = choix === 'oui';
     expect([apres.fate, apres.exitReason, perdues(apres) === 0]).toEqual(perche ? [1, 'perche', true] : [2, undefined, false]);
-    expect(dit().map(redigerLEntree).filter((l) => l?.includes('à 7 mètres du sol'))).toHaveLength(perche ? 1 : 0);
+    expect(dit().map((e) => redigerLEntree(e)).filter((l) => l?.includes('à 7 mètres du sol'))).toHaveLength(perche ? 1 : 0);
   });
 });
 

@@ -155,9 +155,9 @@ function vecuDuMembre(s: Partie, entrees: readonly EntreeDuJournal[], { id, item
     if (fait.genre !== 'possession') continue;
     const nom = libelleDeLObjetPossede(fait.objet);
     biens.set(nom, (biens.get(nom) ?? 0) + fait.valeur);
-    if (fait.valeur < 0) parQuoi.set(nom, (source && libelleDeLaSource(source)) ?? '');
+    if (fait.valeur < 0) parQuoi.set(nom, (source && libelleDeLaSource(source, s.catalogue)) ?? '');
   }
-  const portes = (nom: string): number => (items ?? []).reduce((n, i) => n + (libelleDeLObjetPossede(objetPossede(i)) === nom ? unitesDeLObjet(i) : 0), 0);
+  const portes = (nom: string): number => (items ?? []).reduce((n, i) => n + (libelleDeLObjetPossede(objetPossede(i, s.catalogue)) === nom ? unitesDeLObjet(i) : 0), 0);
   for (const [nom, n] of biens) biens.set(nom, Math.min(n, portes(nom)));
   const recus = comptes([...biens].flatMap(([nom, n]) => (n > 0 ? fois(nom, n) : [])));
   const partis = [...biens].filter(([, n]) => n < 0);
@@ -171,7 +171,7 @@ function vecuDuMembre(s: Partie, entrees: readonly EntreeDuJournal[], { id, item
     ...occupations, ...new Set(effets), ...appris,
     ...(acquis.length ? [t('ecran.bilan.progres', { quoi: comptes(acquis.map(nomDeLAcquis)) })] : []),
     ...(recus ? [t('ecran.bilan.recu', { quoi: recus })] : []), ...perdus,
-    ...new Set(siens.flatMap((e) => (DURABLES.has(e.fait.genre) || (e.fait.genre === 'gages' && (e.fait.depart || e.fait.valeur === 0)) ? [redigerSansRattache(e)].flatMap((texte) => (texte ? [sansLeNom(texte, e.nom)] : [])) : []))),
+    ...new Set(siens.flatMap((e) => (DURABLES.has(e.fait.genre) || (e.fait.genre === 'gages' && (e.fait.depart || e.fait.valeur === 0)) ? [redigerSansRattache(e, s.catalogue)].flatMap((texte) => (texte ? [sansLeNom(texte, e.nom)] : [])) : []))),
   ] };
 }
 
@@ -259,7 +259,7 @@ function mouvementsDe(entrees: readonly EntreeDuJournal[], s: Partie): { de: str
     const gages = e.fait.genre === 'argent' && e.source?.entite?.id === REGLE_DES_GAGES, n = payes(estAvance(i));
     const de = e.fait.genre === 'logement' ? t('rf.nightInn')
       : gages ? t(estAvance(i) ? (n === 1 ? 'ecran.bilan.recrue' : 'ecran.bilan.recrues') : n === 1 ? 'ecran.bilan.gagesDUn' : 'ecran.bilan.gages', { n })
-        : (e.source && libelleDeLaSource(e.source)) ?? e.nom;
+        : (e.source && libelleDeLaSource(e.source, s.catalogue)) ?? e.nom;
     if (pot.has(e.fait.cible)) duPot.set(de, (duPot.get(de) ?? 0) + e.fait.valeur);
     else if (!gages && membres.has(e.fait.cible)) desAutres.set(de, (desAutres.get(de) ?? 0) + e.fait.valeur);
   }
@@ -312,7 +312,7 @@ function nouvelleEnPastille(s: Partie, e: Extract<EntreeDuJournal, { sorte: 'tou
     case 'prisonniers': if (f.nom === undefined) return { icone: 'objet/menottes', nom: f.lieu.nom, valeur: sortDesPrisonniers(f) }; break;
     case 'contrat-offert': return { icone: 'marchand/marche-conclu', nom: f.contrat.nom, valeur: t('ecran.bilan.contrat', { lieu: f.lieu.nom }) };
   }
-  const phrase = redigerLEntree(nousY(e, nous))!;
+  const phrase = redigerLEntree(nousY(e, nous), cat)!;
   if (!f || !('compagnie' in f) || !f.compagnie) return { nom: phrase };
   const icone = ecuDe(compagnieParId(s, f.compagnie.id)?.faction ?? null, cat);
   return f.genre === 'fouille' ? { icone, nom: t('ecran.bilan.fouilleDAutrui', { lieu: f.lieu.nom }), dit: phrase } : { icone, nom: phrase };
@@ -365,7 +365,7 @@ export const tempsDuTour = (s: Pick<Partie, 'reglageDuTour' | 'tourDeCampagne'>)
 
 /** La semaine, ou la journée, que le monde de `s` joue. PUR. */
 export const semaineQuiPasse = (s: Partie): SemaineQuiPasse => ({
-  titre: t('ecran.cite.passe', { temps: s.interlude ? SEMAINE : tempsDuTour(s) }), jour: jourDit(s.gameTime),
+  titre: t('ecran.cite.passe', { temps: s.interlude ? SEMAINE : tempsDuTour(s) }), jour: jourDit(s.gameTime, s.catalogue),
   nouvelles: nouvellesDe(s, semaineAuJournal(s, false).entrees.filter((e) => !e.ailleurs && seLitAuSiege(e, s)))(false).slice(-NOUVELLES_QUI_PASSENT),
 });
 
@@ -381,9 +381,9 @@ export function bilanDeLaSemaine(s: Partie, { entrees, depart }: SemaineVecue, a
   const ditAilleurs = new Set([...lues.flatMap((e) => (estRapport(e, s) ? [e.fait.lieu.nom] : [])), ...lignes.map((l) => l.de)]);
   const auxMembres = lues.filter((e) => !(e.sorte === 'fait' && e.fait.genre === 'possession' && ((e.source?.libelle && ditAilleurs.has(e.source.libelle)) || (arrivee && e.fait.valeur < 0 && e.source?.entite?.kind === 'regle'))));
   return {
-    sous: [lieuDuGroupe(s)?.label, t('ecran.bilan.jour', { jour: jourDit(s.gameTime), an: toDate(s.gameTime).annee })].filter(Boolean).join(', '),
+    sous: [lieuDuGroupe(s)?.label, t('ecran.bilan.jour', { jour: jourDit(s.gameTime, s.catalogue), an: toDate(s.gameTime, s.catalogue).annee })].filter(Boolean).join(', '),
     meneurs: cartesDe(s, meneurs, auxMembres, heros, arrivee), hommes: cartesDe(s, hommes, auxMembres, heros, arrivee),
-    bande: [...lues.flatMap((e) => (e.sorte === 'fait' && e.fait.genre === 'gages' && e.fait.depart && !heros.has(e.fait.cible) ? [{ nom: redigerLEntree(e)!, mal: true }] : [])), ...nouvelles(true), ...lues.flatMap((e) => portesFermees(s, e, nous))], ailleurs: nouvelles(false), quartiers: [...quartiersDe(lues, s), ...coloniesDe(lues)],
+    bande: [...lues.flatMap((e) => (e.sorte === 'fait' && e.fait.genre === 'gages' && e.fait.depart && !heros.has(e.fait.cible) ? [{ nom: redigerLEntree(e, s.catalogue)!, mal: true }] : [])), ...nouvelles(true), ...lues.flatMap((e) => portesFermees(s, e, nous))], ailleurs: nouvelles(false), quartiers: [...quartiersDe(lues, s), ...coloniesDe(lues)],
     comptes: { depart: depart === null ? null : fromBrass(depart), reste: argent, lignes: lignes.map(({ nom, sous }) => ({ nom: enTete(nom), signe: avecSigne(sous, () => ''), depense: sous < 0, montant: fromBrass(Math.abs(sous)) })) },
     prets, membres: bande.length,
   };

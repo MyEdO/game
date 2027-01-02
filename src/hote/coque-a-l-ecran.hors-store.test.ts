@@ -38,7 +38,7 @@ function lancer(vehicule: string, { altitude, critiques = [] }: { altitude?: num
       { statblock: { type: 'statblock', label: 'Marin', char: { initiative: 30, endurance: 30, force: 30, agilite: 30, 'capacite-de-tir': 40, 'capacite-de-combat': 40 } }, pos: { x: 20, y: 8 } },
     ] as never,
   }]);
-  banc.setState({ party: groupeDeScenario(idsDeTest, 'chasseur') });
+  banc.setState({ party: groupeDeScenario(idsDeTest, ['chasseur']) });
   const [heros] = g().party;
   heros.loadouts = [{ id: 'fronde', main: heros.items!.find((i) => i.trappingId === 'fronde')!.uid }];
   heros.activeLoadoutId = 'fronde';

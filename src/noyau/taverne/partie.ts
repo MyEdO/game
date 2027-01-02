@@ -43,6 +43,7 @@ import type { PlayerText, SansMarqueNonAffichable } from '../../i18n/playerText'
 import { entreeDeJalon, type Designe, type JalonDeFlux } from '../../engine/journal';
 import { TAVERN_ROUND_KIND } from './genres';
 import { remettreLeDon } from '../effets/butin';
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 
 /** Id de la fiche d'un habitué au profil standard (`pnjAuProfil`) : il n'a aucune entité de scène. */
 export const HABITUE = 'habitue';
@@ -222,7 +223,7 @@ export function equipiers(get: Get): Combatant[] {
 
 /** Les DEUX jets d'une manche close, une rangée par camp, un jet relancé (`TavernPayload.relances`) à la place du premier,
  *  sauf où une garde l'a fait manquer : SOURCE UNIQUE de lecture du réducteur. VDM 75 l.211 */
-export function jetsDesCamps(get: Get<Jeu>, p: TavernPayload, step: CascadeStep): {
+export function jetsDesCamps(get: Get<Jeu>, p: TavernPayload, step: CascadeStep, cat: Catalogue = catalogueDuProcessus()): {
   joueur: TestResult; adversaire: TestResult; acteurDuJoueur?: Combatant; acteurDeLAdversaire?: Combatant;
 } | undefined {
   const relances = p.relances?.manche === step.meta?.round ? p.relances?.jets : undefined;
@@ -230,21 +231,21 @@ export function jetsDesCamps(get: Get<Jeu>, p: TavernPayload, step: CascadeStep)
   const sien = step.participants?.find((r) => r.id === idAdverse(p));
   if (!mien || !sien || !estJete(mien.result) || !estJete(sien.result)) return undefined;
   return {
-    joueur: (mien.decidee?.issue !== 'echec' && relances?.joueur) || asTest(mien.result, mien.base), adversaire: (sien.decidee?.issue !== 'echec' && relances?.adversaire) || asTest(sien.result, sien.base),
+    joueur: (mien.decidee?.issue !== 'echec' && relances?.joueur) || asTest(mien.result, mien.base, cat), adversaire: (sien.decidee?.issue !== 'echec' && relances?.adversaire) || asTest(sien.result, sien.base, cat),
     acteurDuJoueur: tavernActor(get, p.challengerId),
     acteurDeLAdversaire: p.ficheAdverseDeLaPartie ?? tavernActor(get, p.opponentId),
   };
 }
 
-export function tavernSides(ctx: SequenceCloseCtx<TavernPayload>) {
+export function tavernSides(ctx: SequenceCloseCtx<TavernPayload>, cat: Catalogue = catalogueDuProcessus()) {
   const step = ctx.mancheClose.participants.find((s) => s.kind === TAVERN_ROUND_KIND);
-  return step && jetsDesCamps(ctx.get, ctx.seq.chargeUtile, step);
+  return step && jetsDesCamps(ctx.get, ctx.seq.chargeUtile, step, cat);
 }
 
-export function issueDeLaManche(game: TavernGame, seq: SequenceState<TavernPayload>, sides: NonNullable<ReturnType<typeof jetsDesCamps>>) {
-  const bonusPlayer = sequenceDrBonus(seq.parametres, sides.acteurDuJoueur);
-  const bonusOpponent = sequenceDrBonus(seq.parametres, sides.acteurDeLAdversaire, seq.chargeUtile.opponentValue);
-  const { winner, dr } = resolveTavernRound(game, sides.joueur, sides.adversaire, { joueur: bonusPlayer, adversaire: bonusOpponent });
+export function issueDeLaManche(game: TavernGame, seq: SequenceState<TavernPayload>, sides: NonNullable<ReturnType<typeof jetsDesCamps>>, cat: Catalogue = catalogueDuProcessus()) {
+  const bonusPlayer = sequenceDrBonus(seq.parametres, sides.acteurDuJoueur, undefined, cat);
+  const bonusOpponent = sequenceDrBonus(seq.parametres, sides.acteurDeLAdversaire, seq.chargeUtile.opponentValue, cat);
+  const { winner, dr } = resolveTavernRound(game, sides.joueur, sides.adversaire, { joueur: bonusPlayer, adversaire: bonusOpponent }, cat);
   const drNet = Math.abs(dr.joueur - dr.adversaire);
   if (winner !== 'egalite') return { gagnant: winner, dr, drNet, departage: null, seRemise: false };
   const joueur = { roll: sides.joueur.roll, sl: dr.joueur };
@@ -314,13 +315,13 @@ export function campsSansFiche(ctx: SequenceCloseCtx<TavernPayload>, manche: Tav
   const cat = ctx.get().catalogue;
   const game = findTavernGameById(p.gameId, cat);
   const auCorpsACorps = !!game && estAuCorpsACorps(optionOf(game, game.roundShape === 'team' ? undefined : p.choices?.[p.challengerId]));
-  const sides = tavernSides(ctx);
+  const sides = tavernSides(ctx, cat);
   const rate = (camp: CampDeTaverne): boolean => auCorpsACorps && (sides
     ? testDeCorpsACorpsRate(sides[camp].success, issueDuCamp(manche, camp))
     : rates.some((id) => campDuPorteur(p, id) === camp));
   const lire = (camp: CampDeTaverne, fiche: Combatant | undefined): Elan => {
     const avant = p.advantage?.[camp] ?? ELAN_NUL;
-    if (manche !== camp && groupAdvantage()) return avant;
+    if (manche !== camp && groupAdvantage(cat)) return avant;
     const apres = manche === camp
       ? avantageDeCampSansFiche(avant, seq.parametres.rounds?.winner ?? [], plafondDElan(fiche, cat), fiche, cat)
       : manche === 'egalite' ? elanApresPerte(avant, 1, 'finDeRound', fiche, cat) : elanApresPerte(avant, 'tout', 'opposeDeMeleePerdu', fiche, cat);

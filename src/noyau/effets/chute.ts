@@ -37,7 +37,7 @@ export const CHUTE_RATTRAPEE = 'chuteRattrapee';
  *  CRB 021 l.109 ; CRB 032 l.43 */
 export function rattraperLaChute(get: Get, set: SetFn, cible: Combatant, metres: number): boolean {
   const { catalogue: cat } = get();
-  if (metres <= 0 || !estDebout(cible) || !chuteToujoursDeliberee(cible, cat)) return false;
+  if (metres <= 0 || !estDebout(cible, cat) || !chuteToujoursDeliberee(cible, cat)) return false;
   const test = testDeRegle('chute', 'tenter', cat);
   ouvrirAuSlotLibre(get, set, () => pushStep(set, (index) => buildBand(get, {
     id: `${CHUTE_RATTRAPEE}-${cible.id}-${index}`, kind: CHUTE_RATTRAPEE, label: dataLabel(test.label), difficulty: test.difficulty,

@@ -9,6 +9,8 @@ import { jetAvecDR, stepOpposedFreeze } from './jetDeLEtape';
 import { DES_DE_LIGNE } from './etapesATable';
 import { dieStep } from './etapesSansTest';
 import { stepDetail } from './libellesDeJet';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
 /** La ligne de DR d'une étape ou d'une rangée `p` dont le dé fait lancer les dés (`ligneQuiDoitSesDes`) : son rang et le d100 ;
  *  `null` sans elle, sans jet, ou d'une issue décidée. EDO 21 l.25 */
@@ -36,12 +38,12 @@ export function devancerDesDes(steps: readonly CascadeStep[], i: number, seq: nu
 }
 
 /** Le Test retenu par l'étape de dés, sa ligne au total `dr` et son jet relu. EDO 21 l.25 */
-export function testAuxDesTombes({ etape, ligne, rangee }: PendingTestRetenu, dr: number): CascadeStep {
+export function testAuxDesTombes({ etape, ligne, rangee }: PendingTestRetenu, dr: number, cat: Catalogue = catalogueDuProcessus()): CascadeStep {
   const opposed = stepOpposedFreeze(etape);
   const relu = <P extends Pick<CascadeStep, 'modsDR' | 'result' | 'drSiRate' | 'requireSL' | 'base' | 'target'>>(p: P): P => {
     const t = garanti(estJete(p.result) ? p.result : undefined, etape.id, 'Test jeté');
     const modsDR = garanti(p.modsDR, etape.id, 'lignes de DR').map((l, k) => (k === ligne && l.auDe ? { ...l, auDe: { ...l.auDe, tombe: { roll: t.roll, dr } } } : l));
-    return { ...p, modsDR, result: jetAvecDR({ ...p, target: garanti(p.target, etape.id, 'cible') }, t, opposed, drAuDe(t, modsDR) - drAuDe(t, p.modsDR)) };
+    return { ...p, modsDR, result: jetAvecDR({ ...p, target: garanti(p.target, etape.id, 'cible') }, t, opposed, drAuDe(t, modsDR) - drAuDe(t, p.modsDR), cat) };
   };
   return rangee === undefined ? relu(etape) : { ...etape, participants: etape.participants?.map((r) => (r.id === rangee ? relu(r) : r)) };
 }

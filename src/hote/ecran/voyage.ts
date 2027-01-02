@@ -167,7 +167,7 @@ export function incidentDeNavigation(etat: Jeu & { readonly catalogue?: Catalogu
     return [
       ...(before === undefined ? [] : [ligne('conseil/moral', t('crew.moraleDelta', { delta: avecSigne(after - before), before: enScore(before), after: enScore(after) }))]),
       ...(conseil.results ?? []).map((r, i) => ligne(`conseil/facteur/${i}`,
-        (r.issue ?? []).map((l) => (l.sorte === 'fait' && l.fait.genre === 'jauge' ? t('crew.moraleFacteur', { facteur: r.label, delta: avecSigne(l.fait.valeur), total: enScore(l.fait.total) }) : redigerSansRattache(l))).join(t('ecran.separateur')) || r.label, r.tone)),
+        (r.issue ?? []).map((l) => (l.sorte === 'fait' && l.fait.genre === 'jauge' ? t('crew.moraleFacteur', { facteur: r.label, delta: avecSigne(l.fait.valeur), total: enScore(l.fait.total) }) : redigerSansRattache(l, catalogueDu(etat)))).join(t('ecran.separateur')) || r.label, r.tone)),
     ];
   }
   return [];
@@ -218,7 +218,7 @@ export function voyage(p: Projection, navire: Plan['navire'], cat: Catalogue): E
     ligne('voyage/titre', t('ecran.voyage.titre', { arrivee: v.vers })),
     carteDuVoyage(v),
     ...evenementsDeRoute(v.evenements),
-    ...(dernier ? navigationDuJour(dernier, true) : []),
+    ...(dernier ? navigationDuJour(dernier, true, cat) : []),
     puce('voyage/reste', t(`distance.${v.unite}`), String(Math.round(v.km - v.fait))),
     ...(v.cadences.length ? [{
       type: 'choix', id: 'voyage/cadence', ton: 'neutre', libelle: t('ecran.voyage.cadence'), focus: false, refus: null,

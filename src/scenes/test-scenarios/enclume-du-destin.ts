@@ -36,7 +36,7 @@ const construireLaForge = (cat: Catalogue): Scene => buildScene({
 }, cat);
 
 function construireLeGroupe(idNeuf: FabriqueDId, cat: Catalogue): Combatant[] {
-  const [graveur, allie, humain] = groupeDeScenario(idNeuf, 'tueur', 'tueur', 'soldat');
+  const [graveur, allie, humain] = groupeDeScenario(idNeuf, ['tueur', 'tueur', 'soldat'], cat);
   graveur.id = 'graveur-de-test';
   graveur.label = 'Graveur de runes';
   graveur.talents.push({ id: 'magie-des-runes-maitresses', spec: 'rune-maitresse-de-gromril', times: 1 });

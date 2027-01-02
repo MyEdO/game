@@ -36,7 +36,7 @@ export const GENRES_D_ETAPE = ['calmeDuNoye', 'sauvetageDuNoye'] as const;
 
 /** Les alliés au contact de `actif` qui se noient (`seNoie`), sous une règle de nage qui a son sauvetage. CRB 032 l.49 */
 export const noyesASecourir = (scene: Scene | null, battle: BattleState, actif: Combatant, cat: Catalogue): Combatant[] =>
-  (regleDeNage(cat)?.sauvetage ? campAuContact(scene, battle, actif).filter((c) => c.id !== actif.id && !c.dead && seNoie(c, cat)) : []);
+  (regleDeNage(cat)?.sauvetage ? campAuContact(scene, battle, actif, cat).filter((c) => c.id !== actif.id && !c.dead && seNoie(c, cat)) : []);
 
 /** La place hors de l'eau au contact de `sauveteur` où `noye` tient. CRB 032 l.49 */
 function riveAuContact(scene: Scene, battle: BattleState, sauveteur: Combatant, noye: Combatant, cat: Catalogue): Pt | undefined {

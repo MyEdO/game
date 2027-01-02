@@ -118,7 +118,7 @@ function makeMagicParty(idNeuf: FabriqueDId, cat: Catalogue): Combatant[] {
   const flagellant = makeFlagellant(idNeuf, 'pr-flagellant', 'Konrad le Flagellant', 'ulric', { sociabilite: 60, 'force-mentale': 56, 'capacite-de-combat': 60, force: 52, endurance: 50 }, { x: 6, y: 11 }, cat);
   poserLesBlessures(flagellant, { ...flagellant.wounds, current: Math.max(1, flagellant.wounds.max - 6) }); // un blessé au contact du Tueur, à soigner dès le premier Round
 
-  const grunni = herosDeScenario(idNeuf, 'tueur');
+  const grunni = herosDeScenario(idNeuf, 'tueur', cat);
   grunni.pos = { x: 6, y: 12 };
 
   return [sorc, ...priests, flagellant, grunni];

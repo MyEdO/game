@@ -417,7 +417,7 @@ export const CATEGORIES_EFFETS = {
               title: tr('codex.fiche.cycleQuotidien'), layout: 'list',
               rows: [
                 { t: 'kv', ...intitule('codex.fiche.difficulte'), v: s.onTick.test?.test.difficulty ? libelleDeDifficulte(s.onTick.test.test.difficulty, coeurDeLaPartie(cat)) : tr('codex.fiche.inconditionnel') } as CodexRow,
-                s.onTick.afterDays ? ({ t: 'kv', ...intitule('codex.fiche.declenchement'), v: tr('codex.fiche.jourDePhaseActive', { v: s.onTick.once ? tr('codex.fiche.uneFoisAu') : tr('codex.fiche.aPartirDu'), afterDays: dureeEnJours(s.onTick.afterDays) }) } as CodexRow) : null,
+                s.onTick.afterDays ? ({ t: 'kv', ...intitule('codex.fiche.declenchement'), v: tr('codex.fiche.jourDePhaseActive', { v: s.onTick.once ? tr('codex.fiche.uneFoisAu') : tr('codex.fiche.aPartirDu'), afterDays: dureeEnJours(s.onTick.afterDays, cat) }) } as CodexRow) : null,
                 ...opRows(s.onTick.test ? spellOps(s.onTick.test.echec, 'target') : (s.onTick.ops ?? []), undefined, cat),
               ].filter((r): r is CodexRow => r != null),
             }

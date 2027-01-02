@@ -7,6 +7,8 @@ import { auMillieme } from '../lib/auMillieme';
 import type { CaseEnVue, FaceEnVue } from './formesDeLaProjection';
 import { dehorsDuBati, emptyScene, heightAt, porteeDe, sceneMetresPerTile, trianglesDeLaFace, vantauxDePorte, type Scene } from '../noyau/index';
 import { boiteDe } from '../geometry/indexDeBoites';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
 type Emprise = NonNullable<Scene['emprises']>[number];
 
@@ -59,8 +61,8 @@ export function batisConnus(maisons: readonly BatiEnVue[], w: number, cases: rea
 
 /** Les faces de la maison `emprise` (`BatiEnVue`) d'une scène à `metresParCase`, sans son dedans ni ce qui ne se voit que
  *  de près, hors les planches qui la rapiècent. */
-export function facesDuBati(emprise: Emprise, metresParCase: number): FaceDeBatiEnVue[] {
-  const scene: Scene = { ...emptyScene('maison', COTE, COTE), metresPerTile: metresParCase, origineDuReleve: { x: 0, z: 0 }, emprises: [emprise] };
+export function facesDuBati(emprise: Emprise, metresParCase: number, cat: Catalogue = catalogueDuProcessus()): FaceDeBatiEnVue[] {
+  const scene: Scene = { ...emptyScene('maison', COTE, COTE, cat), metresPerTile: metresParCase, origineDuReleve: { x: 0, z: 0 }, emprises: [emprise] };
   const poser = ([x, h, z]: readonly [number, number, number]): [number, number, number] => [x / metresParCase - COTE / 2, z / metresParCase - COTE / 2, h];
   const { pieces, portes } = dehorsDuBati(scene, { auSol: [], foyers: [] });
   const faces = pieces.flatMap((p): FaceDeBatiEnVue[] => (porteeDe(p) !== 'loin' && p.prim !== 'panel' && !(p.role === 'habillage' && p.faces[0]?.mat === 'worn') ? []

@@ -220,7 +220,7 @@ export function acheverLesEffetsSansEtat(get: Get, set: SetFn): void {
   if (get().net.mode === 'invite') return;
   for (const c of acteursEnJeu(get())) {
     const entrees: Applique = [];
-    const echus = removeActiveEffects(c, (e) => (e.tantQueEtat !== undefined && !stacks(c, e.tantQueEtat)) || (e.tantQuePsych !== undefined && !c.psychState?.some((p) => p.type === e.tantQuePsych)), entrees, get().catalogue);
+    const echus = removeActiveEffects(c, (e) => (e.tantQueEtat !== undefined && !stacks(c, e.tantQueEtat, get().catalogue)) || (e.tantQuePsych !== undefined && !c.psychState?.some((p) => p.type === e.tantQuePsych)), entrees, get().catalogue);
     if (!echus.length) continue;
     journaliser(get, set, [...entrees, ...jouerLesFinsDEffet(get, set, c, echus)], 'sort', { actorId: c.id });
     set(touchActors(get()));
@@ -420,7 +420,7 @@ export const TABLES = {
       if (!cible || (cible !== hero && cible.dead)) return { applique: [entreeDeConsequencePerdue({ libelle: dataLabel(step.label) }, 'cible')] };
       const defenseOuverte = coupEnCours(get());
       const fige = step.meta?.opposed;
-      const opposition = fige?.etendu && estJete(step.result) ? oppositionDeLEtape(step, step.result) : undefined;
+      const opposition = fige?.etendu && estJete(step.result) ? oppositionDeLEtape(step, step.result, get().catalogue) : undefined;
       const round = fige?.etendu && opposition ? roundOppose(fige.etendu.cumuls, garanti(fige.etendu.noeud.test.opposed?.drCible, step.id, 'DR à atteindre'), opposition, get().catalogue) : undefined;
       if (round && !round.clos) {
         const { noeud } = garanti(fige?.etendu, step.id, 'Test opposé étendu');
@@ -430,7 +430,7 @@ export const TABLES = {
       const issue = round?.clos ? issueDeTest(garanti(opposition, step.id, 'opposition').defender, round.clos, get().catalogue) : issueDeLEtape(step, step.result, get().catalogue);
       const main = releverLaMain(get);
       const garde = jetDeLAuteurOppose(repris, step.meta?.opposed?.test);
-      const oppose = garde && estJete(step.result) ? oppositionDeLEtape(step, step.result) : undefined;
+      const oppose = garde && estJete(step.result) ? oppositionDeLEtape(step, step.result, get().catalogue) : undefined;
       const relais = garde && oppose ? jetAuDRNet(oppose, garde)
         : cibleId !== undefined && estJete(step.result) ? { jetDeLAuteur: { ...hydrateTR({ ...step.result, success: issue.reussi, base: step.base }, get().catalogue), teste: garanti(step.teste, step.id, 'Test de l’auteur') } } : undefined;
       const journal = applyTriggeredTestBranch(cible, issue, { onSuccess, onFail }, relais ? { ...exec, opsCtx: { ...repris, ...relais } } : exec);

@@ -61,7 +61,7 @@ export const scenario: TestScenario = {
     "auto-transformation de l'IA (self-buff valorisé data-driven).",
   partyNote: 'Groupe standard (Soldat · Sorcière · Tueur nain · Répurgateur) face à deux lycanthropes.',
   construire: (idNeuf, cat) => ({
-    party: [herosDeScenario(idNeuf, 'soldat'), herosDeScenario(idNeuf, 'sorcier'), herosDeScenario(idNeuf, 'tueur'), herosDeScenario(idNeuf, 'repurgateur')],
+    party: [herosDeScenario(idNeuf, 'soldat', cat), herosDeScenario(idNeuf, 'sorcier', cat), herosDeScenario(idNeuf, 'tueur', cat), herosDeScenario(idNeuf, 'repurgateur', cat)],
     scene: construireScene(cat),
   }),
 };

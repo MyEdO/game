@@ -160,7 +160,7 @@ export function creerPartie(etatInitial: EtatDeJeu, entrees: EntreesDeLaPartie):
     },
     reprojeterLEquipement: () => {
       brancheePour(appels, 'reprojeterLEquipement');
-      const patch = patchDeLEquipement(get());
+      const patch = patchDeLEquipement(get(), entrees.catalogue);
       if (patch) set(patch);
     },
     tirerUnBrouillon: () => {

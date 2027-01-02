@@ -28,7 +28,7 @@ export function scenarioDuJeu<const R extends readonly RoleDeScenario[]>({ heros
   return {
     ...fiche,
     construire: (idNeuf, cat) => {
-      const party = groupeDeScenario(idNeuf, ...heros);
+      const party = groupeDeScenario(idNeuf, heros, cat);
       return { party, ...construire(party as { [K in keyof R]: Combatant }, cat, idNeuf) };
     },
   };

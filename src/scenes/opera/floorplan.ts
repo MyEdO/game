@@ -18,6 +18,7 @@ import { parseWalledAscii, walledRowsOf, zonesFromSeeds, type ZoneSeed } from '.
 import { terrainWalkable } from '../../noyau/monde/terrain';
 import { REZ_ASCII, ETAGE_ASCII } from './floorplan.ascii';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 
 const W = 44, H = 60;
 const AX = (W - 1) / 2;        // axe de symétrie (21.5)
@@ -108,7 +109,7 @@ const VOISINES: readonly (readonly [Cap, number, number])[] = [['N', 0, -1], ['S
  *  FOULABLE 4-adjacente à cette composante (la maçonnerie du mur de fond de scène n'en est donc pas) ; son cap
  *  vise, parmi ses voisines vides, celle du côté du CENTRE de l'ovale — ce qui tranche les cases d'angle,
  *  que l'ovale borde en marches d'escalier sur deux côtés. */
-export function puitsRim(): { x: number; y: number; facing: Cap }[] {
+export function puitsRim(cat: Catalogue = catalogueDuProcessus()): { x: number; y: number; facing: Cap }[] {
   const { w, h, tiles } = parseWalledAscii(walledRowsOf(ETAGE_ASCII, W), OPERA_BASE, OPERA_LEGEND, { wallLegend: OPERA_WALL_LEGEND });
   const dedans = (x: number, y: number) => x >= 0 && y >= 0 && x < w && y < h;
   const vu = new Uint8Array(w * h);
@@ -139,7 +140,7 @@ export function puitsRim(): { x: number; y: number; facing: Cap }[] {
   const rive: { x: number; y: number; facing: Cap }[] = [];
   for (let y = 0; y < h; y++)
     for (let x = 0; x < w; x++) {
-      if (!terrainWalkable(tiles[y * w + x])) continue;
+      if (!terrainWalkable(tiles[y * w + x], cat)) continue;
       const caps = VOISINES.filter(([, dx, dy]) => dedans(x + dx, y + dy) && vide.has((y + dy) * w + x + dx));
       if (!caps.length) continue;
       const [facing] = caps.reduce((a, b) => (b[1] * (cx - x) + b[2] * (cy - y) > a[1] * (cx - x) + a[2] * (cy - y) ? b : a));
@@ -251,10 +252,10 @@ export const OPERA_ZONE_SEEDS: Record<string, readonly ZoneSeed[]> = { z0: seeds
  *  interroge pour dire dans quelle pièce tombe un défaut : une seule dérivation, faite ici, où vivent la
  *  grille, la `base` et la `legend`. La redériver côté outil rouvrirait deux lectures à tenir d'accord.
  *  Dérivé à l'appel : la dérivation lit `terrains` (#1692). */
-export function operaZoneLayers(): Record<string, string> {
+export function operaZoneLayers(cat: Catalogue = catalogueDuProcessus()): Record<string, string> {
   return {
-    z0: zonesFromSeeds(walledRowsOf(REZ_ASCII, W), OPERA_BASE, OPERA_LEGEND, OPERA_ZONE_SEEDS.z0, { wallLegend: OPERA_WALL_LEGEND }),
-    z1: zonesFromSeeds(walledRowsOf(ETAGE_ASCII, W), OPERA_BASE, OPERA_LEGEND, OPERA_ZONE_SEEDS.z1, { wallLegend: OPERA_WALL_LEGEND }),
+    z0: zonesFromSeeds(walledRowsOf(REZ_ASCII, W), OPERA_BASE, OPERA_LEGEND, OPERA_ZONE_SEEDS.z0, { wallLegend: OPERA_WALL_LEGEND }, cat),
+    z1: zonesFromSeeds(walledRowsOf(ETAGE_ASCII, W), OPERA_BASE, OPERA_LEGEND, OPERA_ZONE_SEEDS.z1, { wallLegend: OPERA_WALL_LEGEND }, cat),
   };
 }
 
@@ -291,7 +292,7 @@ export function buildOperaFloorplan(cat: Catalogue): Scene {
     walled: { z0: REZ_ASCII, z1: ETAGE_ASCII },
     wallLegend: OPERA_WALL_LEGEND,
     architecture: [OPERA_BODY],
-    zoneMap: operaZoneLayers(),
+    zoneMap: operaZoneLayers(cat),
     zoneLegend: { ...ZONES_REZ, ...ZONES_ETAGE },
     relief: operaRelief(),
     entryPoints: { 'entree-principale': [Math.round(AX), FACY], 'entree-artistes': [BX1, 0] },

@@ -44,9 +44,9 @@ export function sentinelleQuiAlerte(
     if (op.op !== 'sentinelle' || !op.skill || op.value === undefined || SIZE_ORDER[tailleCourante(rodeur)] < SIZE_ORDER[op.tailleMin]) continue;
     const teste = { skill: { id: op.skill.id } };
     const jet = jetSansPorteur(get, teste, op.value, difficulty);
-    const o = resoudreOppositionDeCascade(jet, { aT: discretion.aT }, op.value);
+    const o = resoudreOppositionDeCascade(jet, { aT: discretion.aT }, op.value, cat);
     const objet = dataLabel(passivePartLine(m, op.value, cat).label);
-    entrees.push(entreeDOppositionFigee({ aT: discretion.aT, attackerName: nomDe(rodeur), test: discretion.test }, campDuJet(objet, { teste, difficulte: difficulty }, jet), o.winner, cat));
+    entrees.push(entreeDOppositionFigee({ aT: discretion.aT, attackerName: nomDe(rodeur), test: discretion.test }, campDuJet(objet, { teste, difficulte: difficulty }, jet, cat), o.winner, cat));
     if (!opposedBranchSuccess(o)) continue;
     entrees.push(entreeDeSansObjet(nomDe(garde), { motif: 'surpriseDejouee', objet }));
     return { alerte: true, entrees };

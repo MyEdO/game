@@ -249,7 +249,7 @@ function choixDActiviteSupplementaire(s: Jeu & { catalogue: Catalogue }, moment:
   const offertes = activitesEnPlus(s, voyageurs, moment, plan, stage, choix.map(activiteDuChoix));
   const compagnons = voyageursEnRoute(s, voyageurs);
   const options: { key: string; label: PlayerText; detail?: string; refus?: RaisonDuRefus }[] = postesOfferts(hero, gibierDeLaRoute(s, plan), offertes, compagnons, cat)
-    .filter(({ poste }) => !etatQuiFerme(hero, activityById(poste.activityId, cat)!, stage))
+    .filter(({ poste }) => !etatQuiFerme(hero, activityById(poste.activityId, cat)!, stage, cat))
     .map(({ poste, label, refus }) => {
       const detail = effetDuRole(activityById(poste.activityId, cat));
       return { key: cleDuPoste(poste), label, ...(detail === null ? {} : { detail }), ...(refus === null ? {} : { refus }) };

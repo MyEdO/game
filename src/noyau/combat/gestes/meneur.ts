@@ -78,7 +78,7 @@ export function gestesDuMeneur(get: Get, set: Set) {
       if (!active || refusDeTransmettreLElan(battle, active, get().catalogue)) return;
       const duLDB = regleDElanJoue('commandementDuLDB', cat);
       if (duLDB && (battle.acted || !canTakeAction(active, cat))) return;
-      const allie = alliesAPorteeDeVoix(get().scene, active, battle.combatants).find((c) => c.id === allieId);
+      const allie = alliesAPorteeDeVoix(get().scene, active, battle.combatants, cat).find((c) => c.id === allieId);
       if (!allie) return;
       const onSuccess: Flow = !ceuxQuiEntendent(get, active, [allie]).length ? EMPTY_FLOW : duLDB ? cederLeMomentum(get, set, active, [allie], 'transmettre-le-momentum', true) : { kind: 'sequence', etapes: [cederLeMomentum(get, set, active, [allie], 'transmettre-le-momentum'), lierAuChef(allie, active)] };
       if (duLDB) set({ battle: { ...markActed(get, set), action: null } }); // le Test EST l'Action
@@ -97,7 +97,7 @@ export function gestesDuMeneur(get: Get, set: Set) {
       let onSuccess: Flow;
       if (regleDElanJoue('commandementDuLDB', cat)) {
         if (battle.acted || !canTakeAction(active, cat)) return;
-        const voix = alliesAPorteeDeVoix(get().scene, active, battle.combatants);
+        const voix = alliesAPorteeDeVoix(get().scene, active, battle.combatants, cat);
         const allie = voix.find((c) => c.id === allieId);
         if (!allie) return;
         const depuis = active.pos;
@@ -162,7 +162,7 @@ export function gestesDuMeneur(get: Get, set: Set) {
       if (!battle || battle.over) return;
       const active = activeCombatant(battle);
       const cat = get().catalogue;
-      const cout = active && prixDeLaReaction(spendableAdvantage(battle, active), active, bouclierUtilisable(active, cat), 'porteBouclierPreteSesPa', cat);
+      const cout = active && prixDeLaReaction(spendableAdvantage(battle, active, cat), active, bouclierUtilisable(active, cat), 'porteBouclierPreteSesPa', cat);
       const allie = active && alliesSansBouclier(get().scene, battle, active, cat).find((c) => c.id === allieId);
       if (!active || cout == null || !allie) return;
       payerLaReaction(get, set, active, cout, { kind: 'action', id: 'protection-du-bouclier' });

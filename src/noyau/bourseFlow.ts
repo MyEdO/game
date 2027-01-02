@@ -247,7 +247,7 @@ export function resoudreLePrix(s: Jeu & Partial<CatalogueDeLaPartie>, prix: Prix
   };
   const brass = !referent || !prix.montant ? 0
     : 'deLEntreprise' in prix.montant ? montantLu(prix.montant.deLEntreprise)
-      : valeurLiee(prix.montant.brass, referent);
+      : valeurLiee(prix.montant.brass, referent, catalogueDu(s));
   const cat = catalogueDu(s);
   const fois = typeof prix.potDeVin === 'object' ? foisLeRevenu(prix.potDeVin.rangee, (payeurId === undefined ? undefined : placeDuHeros(s, payeurId)?.heros.casier?.gravite) ?? 'mineur', cat) : 1;
   const du = Math.max(0, Math.round(brass)) * fois;
@@ -263,7 +263,7 @@ export function resoudreLePrix(s: Jeu & Partial<CatalogueDeLaPartie>, prix: Prix
 
 /** Un prix hors d'un nœud `choix` (action, réponse, flow de scène) : le héros qui paie un prix `heros` est son preneur
  *  `preneurId` quand il est donné, sinon le meneur du monde (`meneurDuMonde`). MyEdO/game#5468 */
-export const prixHorsChoix = (s: Jeu & Partial<CatalogueDeLaPartie>, prix: Prix, preneurId?: string): PrixResolu => resoudreLePrix(s, prix, preneurId ?? meneurDuMonde(s)?.id);
+export const prixHorsChoix = (s: Jeu & Partial<CatalogueDeLaPartie>, prix: Prix, preneurId?: string): PrixResolu => resoudreLePrix(s, prix, preneurId ?? meneurDuMonde(s, catalogueDu(s))?.id);
 
 /** La compagnie qui paie la cotisation `cotisation`, celle du premier héros qu'elle nomme (`porteurDuFlow`) ; absente, celle du groupe. */
 const compagnieQuiPaie = (s: EtatDesCompagniesEtPlaces, cotisation: Cotisation | undefined): IdDeCompagnie | undefined =>
@@ -454,7 +454,7 @@ function ecrireBourses(
   if (compte && MOTIFS_DE_DEPENSE[compte.motif]) {
     for (const [id, part] of Object.entries(compte.beneficiaires)) {
       const lu = membreParId(s, id);
-      if (lu && trainDeVieCompte(lu)) trains[id] = compterLaDepense(compteOuvert(lu, s.lastUpkeepDay), toBrass(part));
+      if (lu && trainDeVieCompte(lu, cat)) trains[id] = compterLaDepense(compteOuvert(lu, s.lastUpkeepDay, cat), toBrass(part));
     }
   }
   return ecrireActeur(s, [...new Set([...Object.keys(bourses), ...Object.keys(trains)])], (h) => {

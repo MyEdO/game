@@ -54,7 +54,7 @@ const caseDeLObjet = (uid: string, combatants: readonly Combatant[], poses: read
   (combatants.find((c) => c.items?.some((it) => it.uid === uid)) ?? poses.find(({ objet }) => objet.uid === uid))?.pos;
 
 const PORTEE_D_UN_ACTEUR = (c: Combatant, { rangeChar, rangeM }: AuraPortee, cat: Catalogue): number =>
-  (rangeM !== undefined ? valeurSansTirage(rangeM, c) : rangeChar ? bonusDe(c, rangeChar, undefined, cat) : 0);
+  (rangeM !== undefined ? valeurSansTirage(rangeM, c, cat) : rangeChar ? bonusDe(c, rangeChar, undefined, cat) : 0);
 
 /** Un passif d'aura au Niveau `n` de son Talent : son montant multiplié. DPG 21 l.117 */
 const auNiveau = (op: OpPassive, n: number): OpPassive =>

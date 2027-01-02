@@ -56,7 +56,7 @@ const g = () => banc.getState();
 
 function ouvrir(ennemis: number, coeur?: '5e'): void {
   banc = ouvrirLeBanc({ catalogue: coeur ? composer(BIBLIOTHEQUE, { regles: SANS_DEROUTE, coeur }) : catalogueDuBanc(SANS_DEROUTE) });
-  ({ H, E } = combatReduit(banc, testScene(), groupeDeScenario(idsDeTest, 'soldat', 'chasseur'), ennemis));
+  ({ H, E } = combatReduit(banc, testScene(), groupeDeScenario(idsDeTest, ['soldat', 'chasseur']), ennemis));
   for (const c of [...H, ...E]) {
     c.traits = []; c.talents = []; c.skills = [];
     c.characteristics = { ...c.characteristics, 'capacite-de-combat': 50, 'capacite-de-tir': 50, agilite: 30, endurance: 30 };

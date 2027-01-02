@@ -25,6 +25,7 @@ import {
 } from './lecture';
 import type { Approche, DecisionDeLIA, EnemyAction } from './contrat';
 import { argmax } from './candidats';
+import { catalogueDu } from '../../../engine/catalogueDu';
 
 // === GARDES : ce qui décide avant tout scoring.
 
@@ -111,7 +112,7 @@ export function resoudreLaPrise(ia: Moyens): DecisionDeLIA | null {
   const { input, enemy, cat } = ia;
   const foe = ia.heroes.find((h) => areGrappling(enemy, h) && membreDeLaPrise(enemy, h) !== 'tentacules');
   if (!foe) return null;
-  const resolution: 'briser' | 'test' = voieDEmpoignade(enemy, foe, !!input.sansAction && canTakeAction(enemy, cat), ia.isShooterOrCaster, input.catalogue) === 'briser' ? 'briser' : 'test';
+  const resolution: 'briser' | 'test' = voieDEmpoignade(enemy, foe, !!input.sansAction && canTakeAction(enemy, cat), ia.isShooterOrCaster, catalogueDu(input)) === 'briser' ? 'briser' : 'test';
   if (resolution === 'test' && conditionGating(enemy, cat).interdit.has('melee')) return null;
   return imposer(ia, 'empoignade', { kind: 'empoignade', targetId: foe.id, resolution });
 }

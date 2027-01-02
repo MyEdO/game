@@ -52,6 +52,7 @@ import { coqueDuVehicule, type VehiculePossede } from './attelage';
 import { vivantsABord } from './triggeredEffects';
 import { possessionLaOuEstLeGroupe } from './compagnies';
 import type { GestesDe } from './classesDesActions';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
 export const GENRES_D_ETAPE = ['limiteALaBarre', 'limiteALaMachine', 'choixDeRemonter', 'plongeeEnMer'] as const;
@@ -83,9 +84,9 @@ export function refusDePlonger(s: Etat, coque: Combatant): RaisonDuRefus | null 
   const { battle, scene } = s, cat = catalogueDu(s);
   const { pos, altitude = 0 } = coque;
   if (!battle || !pos) return null;
-  if (estAmarree(battle, coque.id)) return { motif: 'navireAmarre', navire: nomDe(coque) };
+  if (estAmarree(battle, coque.id, cat)) return { motif: 'navireAmarre', navire: nomDe(coque) };
   const cases = footprintTiles(pos, footprintN(coque, cat)), eaux = eauxDeLaPlongee(coque.creatureId, cat);
-  if (coque.surSesPonts || (scene && !cases.every(({ x, y }) => eaux.has(tileAt(scene, x, y, 0))))) return { motif: 'sansEauSousLaCoque', qui: nomDe(coque) };
+  if (coque.surSesPonts || (scene && !cases.every(({ x, y }) => eaux.has(tileAt(scene, x, y, 0, cat))))) return { motif: 'sansEauSousLaCoque', qui: nomDe(coque) };
   const dehors = altitude === 0 ? battle.combatants.find((c) => c.pos && !c.dead && !isVehicle(c) && !c.altitude && (coque.crewIds?.includes(c.id) ? effectivelyHostile(c, coque) : footprintsOverlap(c.pos, footprintN(c, cat), pos, footprintN(coque, cat)))) : undefined;
   return dehors ? { motif: 'pontOccupe', qui: nomDe(dehors) } : null;
 }
@@ -93,11 +94,11 @@ export function refusDePlonger(s: Etat, coque: Combatant): RaisonDuRefus | null 
 const poserLesOrdres = (set: SetFn, battle: BattleState, profondeurs: BattleState['profondeurs']): void => set({ battle: { ...battle, profondeurs } });
 
 /** Pose la formation de `coque` à la première place libre autour d'elle, la sienne d'abord. */
-function seFairePlace({ combatants }: BattleState, scene: Scene, coque: Combatant): void {
-  const bord = [coque.id, ...(coque.crewIds ?? [])], n = footprintN(coque);
+function seFairePlace({ combatants }: BattleState, scene: Scene, coque: Combatant, cat: Catalogue = catalogueDuProcessus()): void {
+  const bord = [coque.id, ...(coque.crewIds ?? [])], n = footprintN(coque, cat);
   for (let r = 0; r <= Math.max(scene.dimensions.w, scene.dimensions.h); r += 1) {
     for (const d of r ? DIR8_ORDER : DIR8_ORDER.slice(0, 1)) {
-      if (translaterFormation(combatants, scene, bord, ({ x, y, ...reste }) => ({ ...reste, x: x + DIR8_DELTA[d].gx * r, y: y + DIR8_DELTA[d].gy * r }))) return;
+      if (translaterFormation(combatants, scene, bord, ({ x, y, ...reste }) => ({ ...reste, x: x + DIR8_DELTA[d].gx * r, y: y + DIR8_DELTA[d].gy * r }), cat)) return;
     }
     if (r > n + combatants.length * n) return;
   }
@@ -111,7 +112,7 @@ export function changerDeProfondeur(get: Get, set: SetFn, coque: Combatant, pied
   const pressee = excesDeProfondeur(coque, catalogue) > 0;
   if (inBattleId(battle, coque.id)) {
     poserLAltitude(battle!.combatants, coque, pieds);
-    if (scene) seFairePlace(battle!, scene, coque);
+    if (scene) seFairePlace(battle!, scene, coque, catalogue);
   } else {
     poserLAltitude([], coque, pieds);
     persistHullWounds(get, set, coque);
@@ -163,7 +164,7 @@ export function veutPlonger(s: Jeu & Partial<CatalogueDeLaPartie>, coque: Combat
 
 /** L'équipage apte de `coque` : ses gens (`vivantsABord`), de son camp. */
 const quiSentLaLimite = (get: Get, coque: Combatant): Combatant[] => {
-  return equipageApte(vivantsABord(get(), coque, get().catalogue).filter((c) => campOf(c) === campOf(coque)));
+  return equipageApte(vivantsABord(get(), coque, get().catalogue).filter((c) => campOf(c) === campOf(coque)), get().catalogue);
 };
 
 /** Le Test de la barre, puis celui de la machine, avant que la coque n'ait le sien à jouer. DPG 30 l.119 */
@@ -228,7 +229,7 @@ export function refusDePlongerEnMer(s: EtatDePlongee & Pick<Jeu, 'battle' | 'pen
 /** Met à l'eau le véhicule embarqué `p` : ceux du groupe qui sont en état y montent, à ses places. MDG 21 l.31-39 */
 function mettreALEau(get: Get, set: SetFn, p: VehiculePossede): Combatant {
   const { catalogue, party } = get(), plan = garanti(get().travelPlan, p.uid, 'traversée de la plongée');
-  const aLEau: Combatant = { ...garanti(coqueDuVehicule(p, catalogue), p.uid, 'coque à mettre à l’eau'), camp: 'groupe', crewIds: equipageApte(party).slice(0, placesDe(p.vehicleId, catalogue)).map((h) => h.id) };
+  const aLEau: Combatant = { ...garanti(coqueDuVehicule(p, catalogue), p.uid, 'coque à mettre à l’eau'), camp: 'groupe', crewIds: equipageApte(party, catalogue).slice(0, placesDe(p.vehicleId, catalogue)).map((h) => h.id) };
   set({ travelPlan: { ...plan, aLEau } });
   return aLEau;
 }
@@ -246,7 +247,7 @@ function hisserABord(get: Get, set: SetFn, coque: Combatant): void {
 function embarquements(get: Get, coque: Combatant): { key: string; label: PlayerText }[] {
   const { travelPlan, party, catalogue } = get(), abord = coque.crewIds ?? [];
   if (coque !== travelPlan?.aLEau || coque.altitude) return [];
-  return equipageApte(party).flatMap((h) => (abord.includes(h.id) || abord.length < placesDe(coque.creatureId, catalogue)
+  return equipageApte(party, catalogue).flatMap((h) => (abord.includes(h.id) || abord.length < placesDe(coque.creatureId, catalogue)
     ? [{ key: CLE_DE_MEMBRE + h.id, label: t(abord.includes(h.id) ? 'plongee.descendDeBord' : 'plongee.monteABord', { qui: nomDe(h), coque: nomDe(coque) }) }] : []));
 }
 
@@ -256,7 +257,7 @@ const CLE_DE_MEMBRE = 'membre/';
 function etapeDePlongee(get: Get, coque: Combatant): BuiltCascadeStep | undefined {
   const { catalogue, party } = get();
   const altitude = coque.altitude ?? 0, minutes = PAS_DE_PLONGEE;
-  const qui = (equipageApte(party)[0] ?? party[0]).id, mise = coque === get().travelPlan?.aLEau;
+  const qui = (equipageApte(party, catalogue)[0] ?? party[0]).id, mise = coque === get().travelPlan?.aLEau;
   return choiceStep({
     id: idDansLaSequence(get, 'plongeeEnMer'), kind: 'plongeeEnMer', icon: 'action/tenir-la-barre', actorId: qui, meta: { hullId: coque.id },
     label: altitude < 0 ? t('plongee.profondeur', { pieds: -altitude }) : t('plongee.enSurface'),

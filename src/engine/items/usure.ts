@@ -483,7 +483,7 @@ export function objetsVisables(c: Combatant, vise: FiltreDObjet, cat: Catalogue,
   }).map((w): ObjetVise => ({ uid: w.uid!, label: dataLabel(w.label), lieu: 'tenu' }));
   const vus = new Set(tenus.map((o) => o.uid));
   const dOu = (lieu: 'surLui' | 'sac') => (it: ItemInstance): ObjetVise => ({ uid: it.uid, label: dataLabel(it.label), lieu });
-  const portees = LOCALISATIONS_DE_COUP.flatMap((loc) => piecesPorteesA(c, loc));
+  const portees = LOCALISATIONS_DE_COUP.flatMap((loc) => piecesPorteesA(c, loc, cat));
   const portes = [...new Set([...portees, ...(brises ? (c.items ?? []).filter((it) => it.kind === 'armor' && it.equipped) : [])])].filter((it) => admis(it) && !vus.has(it.uid));
   for (const it of portes) vus.add(it.uid);
   const autres = vise.dans === 'tenus' ? [] : (c.items ?? []).filter((it) => admis(it) && !vus.has(it.uid)).sort((a, b) => valeurDeLObjet(b, cat) - valeurDeLObjet(a, cat));

@@ -36,10 +36,11 @@ import { INTERLUDE_PURPOSE } from './budget';
 import { jouerLEvenement } from './evenement';
 import { EXPLOITATION } from './tables';
 import { dieStep } from '../etapesSansTest';
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 
 /** Étape à TABLE de l'Événement d'UN héros (dé à poser), sur la table `tableId`. Le dé NATUREL est celui du lookup : c'est
  *  ce que `perHero.evenement` persiste, avec la table. */
-export function eventStep(hero: Combatant, tableId: string, cat: Catalogue | undefined): CascadeStep {
+export function eventStep(hero: Combatant, tableId: string, cat: Catalogue = catalogueDuProcessus()): CascadeStep {
   return {
     id: `interlude-event-${hero.id}`,
     kind: 'evenementDInterlude', actorId: hero.id, icon: 'navigation/des',
@@ -59,7 +60,7 @@ export function etapeDeLEvenement(hero: Combatant, s: Jeu & Partial<CatalogueDeL
     options: [sienne, ...autres].map((tableId) => ({ key: tableId, label: dataLabel(tableDIntermede(tableId, catalogueDu(s)).label) })),
     defaultChoice: sienne,
   }) : undefined;
-  return choix ?? eventStep(hero, sienne, s.catalogue);
+  return choix ?? eventStep(hero, sienne, catalogueDu(s));
 }
 
 /** Étape à TABLE du groupe après les Événements (`tablesDuGroupe`), sans acteur. LSS 48 l.39-48 */

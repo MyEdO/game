@@ -86,7 +86,7 @@ export function refusDeConfier(s: Jeu & Partial<CatalogueDeLaPartie>, heroId: st
   if (acces) return acces;
   const executant = executantDe(e.executant, def.id, sourceDeLaGraine, cat, savoirsDuLieu(s));
   const { skill } = confie.test;
-  return skill && !peutTenter(executant, { skill }, cat) ? refusNePeutTenter(executant, { skill }) : null;
+  return skill && !peutTenter(executant, { skill }, cat) ? refusNePeutTenter(executant, { skill }, cat) : null;
 }
 
 /** Le travail qu'un héros paie à un employé : mener une Activité à sa place, ou l'y aider. HOW 02 l.17 */

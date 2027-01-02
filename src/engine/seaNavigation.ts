@@ -234,7 +234,7 @@ export function pursuitLowMPenalty(m: number, cat: Catalogue = catalogueDuProces
  *  négatif, il perd du terrain. PUR. MDG 61 l.11-24, MDG 65 l.27-46 */
 export function pursuitDistanceGain(baseM: number, dr: number, metresParPoint: number, cat: Catalogue = catalogueDuProcessus()): number {
   const seaNavigation = navigationMaritime(cat);
-  const metres = progressionMovement(baseM, dr) * metresParPoint;
+  const metres = progressionMovement(baseM, dr, cat) * metresParPoint;
   const base = Math.max(1, Math.floor(metres / seaNavigation.poursuite.distanceUnitM));
   return base + findTableEntry(tables(seaNavigation).drDeltas, dr).delta;
 }

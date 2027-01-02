@@ -162,7 +162,7 @@ export function volleyTurnOf(get: Get, seq: SequenceState<TavernPayload>, step: 
   const acteur = actorIn(get(), jet.id);
   const tr: TestResult = {
     roll: jet.result.roll, target: jet.result.target, sl: jet.result.sl,
-    success: evaluateTest(jet.result.roll, cibleBrute(jet.result)).success, isDouble: isDoubleRoll(jet.result.roll),
+    success: evaluateTest(jet.result.roll, cibleBrute(jet.result), undefined, undefined, get().catalogue).success, isDouble: isDoubleRoll(jet.result.roll),
     ...(jet.base != null ? { base: jet.base } : {}),
   };
   const turn: SequenceThrowTurn = {
@@ -170,7 +170,7 @@ export function volleyTurnOf(get: Get, seq: SequenceState<TavernPayload>, step: 
     roll: jet.decidee?.issue === 'echec' ? 0 : tr.roll,
     // Le DR du lancer, plafond de manche et Bonus de Caractéristique compris (NADJ 58 l.9 : « ajoutez votre
     // Bonus de Capacité de Tir au nombre de DR obtenus ») — l'effet ne voit que ce total.
-    sl: roundSL(tr, seq.parametres.drCap) + sequenceDrBonus(seq.parametres, acteur, p.opponentValue),
+    sl: roundSL(tr, seq.parametres.drCap) + sequenceDrBonus(seq.parametres, acteur, p.opponentValue, get().catalogue),
     success: tr.success,
     critique: tr.success && tr.isDouble,
     maladresse: !tr.success && tr.isDouble,

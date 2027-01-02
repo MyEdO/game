@@ -396,7 +396,7 @@ export function appliquerLaFocalisation(get: Get, set: SetFn, step: CascadeStep 
   const avant = caster.focus;
   const contrecoups = contrecoupsDuSort(caster, spell, 'focalisation', cat);
   const testee = focalisationTestee(caster, spell, cat)?.spec;
-  const canal = canauxOuverts(caster, spell).find((v) => v === testee);
+  const canal = canauxOuverts(caster, spell, cat).find((v) => v === testee);
   const lignes: EntreeDuJournal[] = [entreeDeFocalisation(caster, spell, res, cat)];
   const composant = step.meta?.rituel ? !!spell.ritual?.composants?.length // VDM 12 l.27
     : (avant?.spell === spell.id && !!avant.composant) || useSpellComponent(caster, spell.id, lignes, cat, get()); // LDB 46 l.112-116
@@ -494,7 +494,7 @@ export function runEnemyAI(get: Get, set: SetFn, enemyId: string) {
     promenerLaPersonne(get, set, enemy);
     return combatAdvanceBlocked(get()) || get().battle?.over ? undefined : endShipTurn(get, set, enemy);
   }
-  if (tientSaLigne(battle, enemy.id)) { // MSRC 43 l.68
+  if (tientSaLigne(battle, enemy.id, s.catalogue)) { // MSRC 43 l.68
     get().ecrireAuJournal({ sorte: 'grappin', fait: { genre: 'tient', nom: nomDe(enemy) } });
     return advanceTurn(get, set);
   }
@@ -542,8 +542,8 @@ export function runEnemyAI(get: Get, set: SetFn, enemyId: string) {
   // Combat monté (LDB 14 l.173-185) : un PNJ à pied, non Engagé, au Mouvement encore entier, adjacent à une monture
   // libre de son camp, l'enfourche par le geste du joueur (`monterEnSelle`), qui consomme son Mouvement. Le groupe
   // choisit sa monture hors combat (#4804).
-  if (!enemy.mountId && get().battle!.movementUsed === 0 && !isEngaged(enemy, battle.combatants) && canTakeAction(enemy, get().catalogue) && !choisitSaMontureHorsCombat(get(), enemy)) {
-    const freeMount = mountableNear(get(), battle, scene, enemy);
+  if (!enemy.mountId && get().battle!.movementUsed === 0 && !isEngaged(enemy, battle.combatants, s.catalogue) && canTakeAction(enemy, get().catalogue) && !choisitSaMontureHorsCombat(get(), enemy)) {
+    const freeMount = mountableNear(get(), battle, scene, enemy, s.catalogue);
     if (freeMount && !isActionLocked(freeMount, get().catalogue)) jouerSousLePiloteIA(get, enemy, (a) => a.monterEnSelle(freeMount.id));
   }
   prendreUnePlaceUtile(get, enemy);

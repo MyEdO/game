@@ -45,6 +45,7 @@ import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { durcir } from '../engine/types';
 import { garanti } from '../lib/garanti';
 import { estDUneMenace } from './compagnies';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
 const DEROUTE = 'deroute';
 
@@ -91,21 +92,21 @@ const etapeEnAttente = (s: Jeu, camp: Camp): boolean =>
 /** Le chef de la bande parmi ses membres debout, un franc-tireur seulement s'ils le sont tous (`francTireur`) : le meneur pour
  *  le groupe, sinon le premier au meilleur Commandement, ou au meilleur `test`. MyEdO/game#5215 */
 export function chefDe(s: Jeu & Partial<CatalogueDeLaPartie>, camp: Camp, aptes: Combatant[], test: RollRequest['test'] = COMMANDEMENT): Combatant | undefined {
-  const meneur = camp === 'groupe' ? meneurDuMonde(s) : undefined;
+  const meneur = camp === 'groupe' ? meneurDuMonde(s, catalogueDu(s)) : undefined;
   const siens = aptes.filter((c) => !francTireur(c, catalogueDu(s)));
   const membres = siens.length ? siens : aptes;
-  const enTete = meneur && membres.some((c) => c.id === meneur.id) ? meneur.id : testeurPrevu({ membres, sansSoutien: true }, test)?.id;
+  const enTete = meneur && membres.some((c) => c.id === meneur.id) ? meneur.id : testeurPrevu({ membres, sansSoutien: true }, test, catalogueDu(s))?.id;
   return membres.find((c) => c.id === enTete);
 }
 
 /** Le combattant `c` ne fuit pas avec sa bande : immunisé à la Psychologie, ou d'une menace (`estDUneMenace`). LDB 85 l.179 ; MyEdO/game#5215 */
-const neFuitPas = (s: Jeu, c: Combatant): boolean => isPsychImmune(c) || estDUneMenace(s, c.id);
+const neFuitPas = (s: Jeu, c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean => isPsychImmune(c, undefined, cat) || estDUneMenace(s, c.id);
 
 /** Chaque membre encore debout et de son camp la quitte en fuyant, sauf qui ne fuit pas (`neFuitPas`) ; rend les faits du journal.
  *  LDB 13 l.19 */
 function fuir(s: Jeu, membres: Combatant[], camp: Camp, cat: Catalogue): Applique {
   const a: Applique = [];
-  for (const c of membres.filter((m) => !isOutOfAction(m, cat) && bandeDe(m) === camp && !neFuitPas(s, m))) sortirDeLaRencontre(c, 'fuite', null, a, cat);
+  for (const c of membres.filter((m) => !isOutOfAction(m, cat) && bandeDe(m) === camp && !neFuitPas(s, m, cat))) sortirDeLaRencontre(c, 'fuite', null, a, cat);
   return a;
 }
 
@@ -119,7 +120,7 @@ function testerLeChef(get: Get, set: Set, battle: BattleState, chef: Combatant, 
     id: `${DEROUTE}-${index}`, kind: DEROUTE, actor: chef, ligne: { test: { ...test, ...contexteDeBord(battle.combatants, chef.id, (debout.find((c) => c.id !== chef.id) ?? chef).id, 'equipage') }, whenHolds: conditionsTenues(get()) }, difficulty,
     label: t('deroute.test'), meta, stake: meta.etatDeLEchec === undefined ? flowStakeRef('deroute-test')
       : flowStakeRef('deroute-blessure', { values: { etat: garanti(entreeDe('etats', meta.etatDeLEchec, get().catalogue), meta.etatDeLEchec, 'État de la bande').label } }),
-  }));
+  }), get().catalogue);
 }
 
 /** À la première Blessure d'un homme de la bande `camp`, son chef debout teste son Commandement (`aLaBlessure`), une seule étape à la fois.
@@ -149,7 +150,7 @@ function peserLaBande(get: Get, set: Set, battle: BattleState, camp: Camp): Entr
   const cat = get().catalogue;
   const debout = deboutDeLaBande(battle, camp, cat);
   const peses = membres.map((c) => membrePese(get(), c));
-  if (debout.every((c) => neFuitPas(get(), c))) return [];
+  if (debout.every((c) => neFuitPas(get(), c, cat))) return [];
   const morale = moraleDe(battle, camp);
   const abordage = bande.aLAbordage ? morale.abordage : undefined;
   const abordeurs = enBataille(battle, bande.abordeurs);

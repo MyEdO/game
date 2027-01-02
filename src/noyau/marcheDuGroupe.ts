@@ -76,7 +76,7 @@ export const pasDuGroupe = (s: Pick<Jeu, 'scene' | 'partyPos' | 'party'> & Parti
 
 /** Une barrière sans Test arrête-t-elle l'un du groupe entre sa place et `pt` (`barrierePassee`) ? */
 export const barreAuGroupe = (s: Jeu & CatalogueDeLaPartie, pt: Pt): boolean =>
-  s.party.some((h) => !h.dead && barrierePassee(zonesEnJeu(s), { ...h, pos: s.partyPos }, pt, s.party, s.scene, s.catalogue));
+  s.party.some((h) => !h.dead && barrierePassee(zonesEnJeu(s, s.catalogue), { ...h, pos: s.partyPos }, pt, s.party, s.scene, s.catalogue));
 
 /** POSE le groupe sur `pt`, sans garde de contiguïté : le pas validé (`deplacerLeGroupe`), le saut, l'escalade, la chute et
  *  les téléports d'outil ; il traverse les zones de son trajet (`applyZoneCrossings`). `marche` : il y va droit depuis sa place. `false` : la case ne reçoit pas le groupe (`groupePosable`), ou une barrière l'en sépare (`barreAuGroupe`). */
@@ -95,7 +95,7 @@ export function poserLeGroupe(get: Get, set: Set, pt: Pt, marche = false): boole
   // touche pas au regard ; `facingToward` y rendrait son défaut sud et claquerait la vue.
   if (from.x !== pt.x || from.y !== pt.y) set((s) => ({ facing: poserCapDuGroupe(s.facing, facingToward(from, pt, echelleDe(scene))) }));
   bus.emit(EVT.SCENE_DIRTY);
-  const meneur = meneurDuMonde(get());
+  const meneur = meneurDuMonde(get(), catalogue);
   if (meneur && !memeCase(from, pt)) applyZoneCrossings(get, set, meneur, from, [pt]);
   if (get().partyPos !== pt) return true; // le Test d'une barrière l'a ramené, ou l'y tient. VDM 27 l.122-129
   if (meneur && !memeCase(from, pt)) emettreLeDeplacement(get, set, meneur);
@@ -153,7 +153,7 @@ export function marcherLeChemin(get: Get, chemin: readonly Pt[]): void {
   const depart = get();
   if (!depart.scene) return;
   const sceneId = depart.scene.id;
-  const meneur = meneurDuMonde(depart);
+  const meneur = meneurDuMonde(depart, depart.catalogue);
   const parcouru: Pt[] = [depart.partyPos];
   for (let i = 1; ; i++) {
     const pas = pasDeLaMarche(get(), sceneId, chemin, i);
@@ -234,7 +234,7 @@ export function refusDesVolets(s: Jeu & Partial<CatalogueDeLaPartie>): RaisonDuR
 export function corpsDuMonde(s: Jeu, scene: Scene, cat: Catalogue): CorpsEnPlace[] {
   const mpt = sceneMetresPerTile(scene);
   return [
-    ...(s.battle ? corpsEnPlace(scene, s.battle.combatants, undefined, () => true, cat) : [{ p: s.partyPos, rayonM: rayonDuCorps(meneurDuMonde(s) ?? {}, mpt, cat) }]),
+    ...(s.battle ? corpsEnPlace(scene, s.battle.combatants, undefined, () => true, cat) : [{ p: s.partyPos, rayonM: rayonDuCorps(meneurDuMonde(s, cat) ?? {}, mpt, cat) }]),
     ...scene.entities.filter((e) => e.kind === 'personnage' && !inBattleId(s.battle, e.id))
       .map((e) => ({ p: { ...e.pos, z: e.z ?? 0 }, rayonM: rayonDeLEntite(e, mpt, cat) })),
   ];
@@ -271,11 +271,11 @@ export function gesteDuPortail(s: Pick<Jeu, 'mode' | 'dialogue' | 'scene'>, port
 }
 
 /** Refus du verbe `designerLeMeneur` pour le héros `heroId`. PUR. #4530 */
-export function refusDeDesignerLeMeneur({ battle, party }: Pick<Jeu, 'battle' | 'party'>, heroId: string): RaisonDuRefus | null {
+export function refusDeDesignerLeMeneur({ battle, party }: Pick<Jeu, 'battle' | 'party'>, heroId: string, cat: Catalogue = catalogueDuProcessus()): RaisonDuRefus | null {
   if (battle) return { motif: 'meneurEnCombat' };
   const heros = party.find((h) => h.id === heroId);
   if (!heros) return { motif: 'herosAbsentDuGroupe' };
-  return estDebout(heros) ? null : { motif: 'meneurPasDebout', qui: nomDe(heros) };
+  return estDebout(heros, cat) ? null : { motif: 'meneurPasDebout', qui: nomDe(heros) };
 }
 
 /** Les actions que `creerActionsDeMarche` joue. */
@@ -318,7 +318,7 @@ export function creerActionsDeMarche(get: Get, set: Set) {
       set((s) => ecrireActeur(s, membreId, (h) => ({ ...h, rangDeCombat: rang ?? undefined })));
     },
     designerLeMeneur: (heroId) => {
-      const refus = refusDeDesignerLeMeneur(get(), heroId);
+      const refus = refusDeDesignerLeMeneur(get(), heroId, get().catalogue);
       if (refus) return void refuserGeste(get, set, refus);
       if (get().meneurChoisi !== heroId) set({ meneurChoisi: heroId });
     },
@@ -343,7 +343,7 @@ export function creerActionsDeMarche(get: Get, set: Set) {
         if (Math.sign(a.x - b.x) === jdx && Math.sign(a.y - b.y) === jdy && Math.abs(a.x - b.x) + Math.abs(a.y - b.y) === 1) runUp++;
         else break;
       }
-      const plan = planJump(scene, partyPos, cur, mouvementDuGroupe(party, catalogue), runUp, catalogue, undefined, rattrapeurDuSaut(party.filter((c) => niMortNiATerre(c) && c !== meneurDeboutDuMonde(get())), catalogue));
+      const plan = planJump(scene, partyPos, cur, mouvementDuGroupe(party, catalogue), runUp, catalogue, undefined, rattrapeurDuSaut(party.filter((c) => niMortNiATerre(c) && c !== meneurDeboutDuMonde(get(), catalogue)), catalogue));
       if (plan.kind === 'none') {
         refuserGeste(get, set, { motif: 'sansReceptionDuSaut' });
         return false;

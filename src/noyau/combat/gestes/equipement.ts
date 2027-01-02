@@ -342,7 +342,7 @@ export function gestesDEquipement(get: Get, set: Set) {
       if (battle.action !== 'soins') return void refuserGesteDuSiege(get, set, { motif: 'soinNonArme' }); // le commit du mode armé (`HEAL_MODE`)
       const target = inBattleId(battle, targetId);
       if (!target) return void refuserGesteDuSiege(get, set, { motif: 'patientIntrouvable' });
-      if (!campAuContact(get().scene, battle, healer).some((c) => c.id === target.id)) return void refuserGesteDuSiege(get, set, { motif: 'patientHorsDeContact', qui: nomDe(target) });
+      if (!campAuContact(get().scene, battle, healer, get().catalogue).some((c) => c.id === target.id)) return void refuserGesteDuSiege(get, set, { motif: 'patientHorsDeContact', qui: nomDe(target) });
       // Le soin `voulu` de l'IA (`gestesDeLIA.soigner`), sinon l'acte d'ouverture : le premier que le soigneur ouvre sur la cible ; il se change par `jetRegler('cascade', 'acte')`.
       const ouverture = ouvertureDuSoin(get(), healer, target);
       if (!estUneOuverture(ouverture)) return void refuserGesteDuSiege(get, set, ouverture);
@@ -387,7 +387,7 @@ export function gestesDEquipement(get: Get, set: Set) {
      *  Test « au boire » devient en combat une étape de cascade influençable, hors combat il ouvre sa modale), et le Mouvement du Tour pris quand il s'en paie (`usagePayeDuMouvement`). En combat,
      *  l'actif à sa barre ; hors combat, un héros du groupe depuis sa fiche. */
     utiliserLObjet: (uid: string, vise?: UsageVise) => {
-      const porteurId = utilisateurDeLObjet(get(), uid);
+      const porteurId = utilisateurDeLObjet(get(), uid, get().catalogue);
       if (!porteurId) return void refuserGesteDuSiege(get, set, { motif: 'objetSansPorteur' });
       const s = get();
       const battle = s.battle;
@@ -407,7 +407,7 @@ export function gestesDEquipement(get: Get, set: Set) {
       const entite = entiteDAction('usage-objet')!;
       const { perdu, suites } = payerLUsage(get, set, porteur, it, vu.vise);
       gacherLaVisee(battle, porteur, 'action', s.catalogue); // LDB 14 l.61
-      if (battle && usagePayeDuMouvement(it, resolveTrapping)) set({ battle: { ...battle, movementUsed: mountMovement(battle, porteur, echelleDe(s.scene)), reachable: new Map() } });
+      if (battle && usagePayeDuMouvement(it, resolveTrapping)) set({ battle: { ...battle, movementUsed: mountMovement(battle, porteur, echelleDe(s.scene), s.catalogue), reachable: new Map() } });
       set(touchActors(get()));
       journaliser(get, set, [...(perdu.length ? perdu : [entreeDeGeste({ id: porteur.id, nom: nomDe(porteur) }, { verbe: 'utiliser', objet: objetTenu(it) })]), ...suites], 'objet', { actorId: porteur.id, entite });
       const avant = comptePorteursDeSuite(get());

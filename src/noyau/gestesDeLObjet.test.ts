@@ -17,7 +17,7 @@ import type { Jeu } from './etat';
 
 /** Deux pré-tirés hors combat, au jour 3 ; `rosa`, la seconde, porte un objet non identifié (`inconnu`). */
 function partie(inconnu: { appraiseTriedDay?: number; detectTriedBy?: string[] } = {}) {
-  const party = groupeDeScenario(idsDeTest, 'soldat', 'apothicaire');
+  const party = groupeDeScenario(idsDeTest, ['soldat', 'apothicaire']);
   const rosa = party[1];
   const pilon = rosa.items!.find((i) => i.label === 'Pilon et Mortier')!;
   Object.assign(pilon, { identified: false, ...inconnu });

@@ -231,7 +231,7 @@ export function referentDuNavire(s: Jeu & Partial<CatalogueDeLaPartie>): Referen
  *  sinon le meneur du groupe, sinon, à la cotisation de la compagnie, son premier membre vivant ; `undefined` sans
  *  personne. MDG 79 l.165-166 ; MyEdO/game#5251 ; PUR. */
 export function referentDeScene(s: Jeu & Partial<CatalogueDeLaPartie>, portee?: PorteeDeCotisation): Referent | undefined {
-  const porteur = meneurDuMonde(s) ?? (portee === 'compagnie' ? membresDeLaCotisation(s, portee).find((h) => !h.dead) : undefined);
+  const porteur = meneurDuMonde(s, catalogueDu(s)) ?? (portee === 'compagnie' ? membresDeLaCotisation(s, portee).find((h) => !h.dead) : undefined);
   return porteur && (referentDuNavire(s) ?? referentDuHeros(s, porteur));
 }
 

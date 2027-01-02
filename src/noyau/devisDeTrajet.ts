@@ -280,7 +280,7 @@ export const joursParEtapeDe = (map: WorldMap | null, route: MapRoute, cat: Cata
     ?? (route.etapes !== undefined && regle('voyage-etapes-duree', cat) ? dureeEnJours({ semaines: regle('voyage-etapes-duree-semaines', cat) }, cat) : undefined);
 
 /** La vitesse à pied (km/h) des `voyageurs` (`marcheursDe`, `partyWalkSpeed`). PUR. */
-export const vitesseAPied = (s: Jeu & Partial<CatalogueDeLaPartie>, voyageurs: VoyageursDuTrajet): number => partyWalkSpeed(marcheursDe(enPartance(s, voyageurs), voyageurs));
+export const vitesseAPied = (s: Jeu & Partial<CatalogueDeLaPartie>, voyageurs: VoyageursDuTrajet): number => partyWalkSpeed(marcheursDe(enPartance(s, voyageurs), voyageurs), catalogueDu(s));
 
 /** La route `route` prise à travers champs. */
 const aTraversChamps = (route: MapRoute): MapRoute => ({ ...route, horsPiste: true });
@@ -486,7 +486,7 @@ export function devisDeTrajet(etat: Jeu & Partial<CatalogueDeLaPartie>, voyageur
     voyageurs: passagers, coque: coqueFluviale ?? (navire && { creatureId: navire.vehicleId }),
     passage: passagePayant, faction: compagnie?.faction,
   });
-  const offre = passagePayant ? offreDePassage(map, route, mode, fromId, compagnie) : undefined;
+  const offre = passagePayant ? offreDePassage(map, route, mode, fromId, compagnie, cat) : undefined;
   const achat = offre && !offre.couvert ? offre : null;
   const classeId = achat ? classeRetenue(achat.tarif, opts.classeId ?? '') : '';
   const cost = achat ? transportCost(achat.tarif, classeId, partsDuPassage(passagers, mode, cat), achat.issue) : null;

@@ -72,7 +72,7 @@ function piloterLAppareil(get: Get, set: Set, geste: keyof typeof ALTITUDES_DES_
   if (geste === 'decollage' && !pieds) return void refuserGesteDuSiege(get, set, { motif: 'plafondNul' });
   const aBord = new Set([coque.id, ...(coque.crewIds ?? [])]);
   const arrives = battle.combatants.map((c) => (aBord.has(c.id) ? { ...c, altitude: pieds || undefined } : c));
-  if (!(pieds && porteParLaScene(coque, cat)) && !planifierTranslationFormation(arrives, scene, aBord)((p) => p)) return void refuserGesteDuSiege(get, set, { motif: 'pose', pose: 'occupee', navire: nomDe(coque) });
+  if (!(pieds && porteParLaScene(coque, cat)) && !planifierTranslationFormation(arrives, scene, aBord, cat)((p) => p)) return void refuserGesteDuSiege(get, set, { motif: 'pose', pose: 'occupee', navire: nomDe(coque) });
   set({ battle: { ...battle, ...prendreLeMouvementDuPilote(battle, active, echelleDe(scene), cat) } });
   if (geste === 'decollage' || geste === 'atterrissage') return changerDAltitude(get, set, coque, pilotes, pieds);
   journaliser(get, set, atteindreLAltitude(get, set, coque.id, pieds), 'deplacement', { actorId: coque.id, extra: [evDuGeste('deplacement', { id: active.id, nom: nomDe(active) }, { verbe: 'joue', entite: { kind: 'action', id: geste } })] });
@@ -103,7 +103,7 @@ function sauterSurLaMonture(get: Get, set: Set, active: Combatant, monture: Comb
   const battle = garanti(get().battle, active.id, 'combat du saut en selle'), scene = garanti(get().scene, active.id, 'scène du saut en selle'), { catalogue, forgerUnId } = get();
   const quittee = mountOf(battle, active), faits: Applique = [];
   if (quittee) {
-    dismount(battle, scene, active, faits);
+    dismount(battle, scene, active, faits, catalogue);
     rentrerDansLOrdre(battle, quittee.id, get().catalogue);
   } else if (vehiculeDeBord(battle.combatants, active, catalogue)) {
     const bord = descendreDuBord(battle, scene, active, { idNeuf: forgerUnId, catalogue });
@@ -174,7 +174,7 @@ export function gestesDeMonture(get: Get, set: Set) {
       if (!battle || !scene || battle.over || battle.movementUsed > 0) return;
       const active = activeCombatant(battle);
       if (!active) return;
-      const montures = mountablesNear(get(), battle, scene, active);
+      const montures = mountablesNear(get(), battle, scene, active, get().catalogue);
       // Monture EXPLICITE (pastille de CETTE monture) → elle, et seulement si elle est enfourchable ;
       // sinon (touche du registre) → la plus proche. Même patron que `servirLePoste`.
       const mount = mountId ? montures.find((m) => m.id === mountId) : montures[0];
@@ -204,7 +204,7 @@ export function gestesDeMonture(get: Get, set: Set) {
       if (!active.mountId) return;
       const mount = mountOf(battle, active);
       const lien: Applique = [];
-      dismount(battle, scene, active, lien);
+      dismount(battle, scene, active, lien, get().catalogue);
       if (mount) rentrerDansLOrdre(battle, mount.id, get().catalogue);
       set({ battle: { ...battle, ...prendreToutLeMouvement(battle, active, echelleDe(get().scene), get().catalogue), action: null, reachable: new Map(), log: prolonger(get(), battle.log, lien.map((e) => evDAction('deplacement', 'pied-a-terre', e, active.id))) } });
       bus.emit(EVT.SCENE_DIRTY);

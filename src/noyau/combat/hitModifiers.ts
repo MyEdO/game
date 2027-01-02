@@ -101,6 +101,7 @@ import { critiqueASubir } from './effetsDuCoup';
 import { reveiller } from './reveil';
 import { effetsAgissants, traitsAgissants } from '../../engine/suspension';
 import type { EffectSource } from '../../engine/lignesDeModificateur';
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 
 // ── Helpers propres aux sauvegardes ──
 
@@ -110,7 +111,7 @@ export function martyrGuardOf(etat: Jeu, target: Combatant, cat: Catalogue): { p
   const garde = effetsAgissants(target).find((e) => e.martyrGuard)?.martyrGuard;
   if (!garde || garde.pretre === target.id) return null;
   const pretre = actorIn(etat, garde.pretre);
-  if (!pretre || isOutOfAction(pretre) || pretre.dead) return null;
+  if (!pretre || isOutOfAction(pretre, cat) || pretre.dead) return null;
   return { pretre, ajoutAuBE: resolveFormula(garde.ajoutAuBE, pretre, undefined, undefined, undefined, undefined, undefined, {}, cat) };
 }
 
@@ -123,16 +124,16 @@ function aurasCouvrant<T extends { radiusM: number }>(
   attacker: Combatant,
   target: Combatant,
   scene: Scene | null,
-  lire: (e: NonNullable<Combatant['activeEffects']>[number]) => T | undefined,
+  lire: (e: NonNullable<Combatant['activeEffects']>[number]) => T | undefined, cat: Catalogue = catalogueDuProcessus()
 ): T[] {
   const out: T[] = [];
   for (const w of combatants) {
-    if (isOutOfAction(w) || !w.pos) continue;
+    if (isOutOfAction(w, cat) || !w.pos) continue;
     for (const e of effetsAgissants(w)) {
       const aura = lire(e);
       if (!aura) continue;
       const r = porteeEnCases(aura.radiusM, echelleDe(scene));
-      const couverts = combatantsWithinRadius(scene, w.pos, w.altitude, r, [target, attacker], undefined, (_centre, c) => distanceDeCombat(scene, w, c));
+      const couverts = combatantsWithinRadius(scene, w.pos, w.altitude, r, [target, attacker], undefined, (_centre, c) => distanceDeCombat(scene, w, c, cat), cat);
       if (couverts.includes(target) && !couverts.includes(attacker)) out.push(aura);
     }
   }
@@ -149,7 +150,7 @@ export function wardedAgainst(
   scene: Scene | null,
   cat: Catalogue,
 ): boolean {
-  const gardes = [...aurasCouvrant(combatants, attacker, target, scene, (e) => e.arrowWard).map((a) => a.saufGroupes), ...opsDuPorteur(target, 'arrowWard', cat).map((o) => o.saufGroupes)];
+  const gardes = [...aurasCouvrant(combatants, attacker, target, scene, (e) => e.arrowWard, cat).map((a) => a.saufGroupes), ...opsDuPorteur(target, 'arrowWard', cat).map((o) => o.saufGroupes)];
   return gardes.some((sauf) => (sauf ? !sauf.some((g) => g === weapon.subType) : organicProjectile(weapon)));
 }
 
@@ -160,9 +161,9 @@ export function domeWardTraits(
   combatants: Combatant[],
   attacker: Combatant,
   target: Combatant,
-  scene: Scene | null,
+  scene: Scene | null, cat: Catalogue = catalogueDuProcessus()
 ): TraitList {
-  return aurasCouvrant(combatants, attacker, target, scene, (e) => e.domeWard).map((a) => a.ward);
+  return aurasCouvrant(combatants, attacker, target, scene, (e) => e.domeWard, cat).map((a) => a.ward);
 }
 
 /** `target` perd-elle les sauvegardes de ses propres Traits : l'un d'eux nomme (`wardSaveLostToEngaged`) un Trait que porte
@@ -195,7 +196,7 @@ export function seuilsDeSauvegarde(
   cat: Catalogue,
 ): SeuilDeSauvegarde[] {
   const coup = { projectileMagique: attaque === 'magique', magique: source.magique };
-  const octroyes = attaque === 'melee' && !source.magique ? [] : domeWardTraits(combatants, attacker, target, scene);
+  const octroyes = attaque === 'melee' && !source.magique ? [] : domeWardTraits(combatants, attacker, target, scene, cat);
   // CHOIX D'IMPLÉMENTATION non sourcé — le RAW (LDB 47 l.408) OCTROIE le Trait et reste MUET sur le
   // cumul : ici un Trait ne se possède qu'UNE fois, donc deux dômes couvrants (ou un dôme sur un porteur
   // qui a déjà le Trait) n'offrent pas deux dés : UN seul par id de Trait, au meilleur Indice, la
@@ -367,13 +368,12 @@ type EffetDuMode = () => { issue: AttackResult['issue']; ecrire: (ctx: Pick<HitM
 /** L'effet du mode de touche armé de l'attaquant `l.attacker` quand cette attaque le porte (elle le consomme alors),
  *  `null` sinon, comme pour une frappe passive. LDB 62 l.270-272 ; CRB 021 l.63 ; CRB 021 l.191 ; CRB 021 l.592 ; CRB 037 l.11 ; LDB 10 l.1008, l.1033 */
 function modeDeLaTouche(l: LectureDeTouche): EffetDuMode | null {
-  const { attacker, weapon, attaque } = l;
+  const { attacker, weapon, attaque } = l, cat = catalogueDu(l.etat);
   if (!attacker.modeDeTouche || attaque !== 'melee' || !weapon || l.res.frappePassive) return null;
   if (attacker.modeDeTouche === 'battement') return () => battement(l);
   if (attacker.modeDeTouche === 'desarmement') return () => desarmement(l);
-  if (attacker.modeDeTouche === 'coupBas') return isUnarmed(weapon) ? () => coupBas(l) : null;
+  if (attacker.modeDeTouche === 'coupBas') return isUnarmed(weapon) ? () => coupBas(l, cat) : null;
   if (attacker.modeDeTouche === 'renversement') return l.differe ? null : () => renversement(l);
-  const cat = catalogueDu(l.etat);
   if (canPushback(weapon, cat)) return () => repoussePerturbante(l);
   return pousseeAuBouclierPayable(l.etat.battle, attacker, l.target, weapon, l.res, l.differe, cat) ? () => repousseAuBouclier(l) : null;
 }
@@ -417,8 +417,8 @@ function desarmement({ etat, attacker, target, res }: LectureDeTouche): ReturnTy
 /** Dirty Fighting : la frappe à mains nues au corps qui inflige une Blessure renonce à ses Dégâts, et son après-coup
  *  inflige la Blessure critique du mode ; une cible sans tableau de Critiques de Personnage garde les Dégâts.
  *  CRB 021 l.191 */
-function coupBas({ attacker, target, res }: LectureDeTouche): ReturnType<EffetDuMode> {
-  if (res.location !== 'corps' || !(res.woundsLost ?? 0) || porteurDeCritique(target) !== 'personnage') return null;
+function coupBas({ attacker, target, res }: LectureDeTouche, cat: Catalogue = catalogueDuProcessus()): ReturnType<EffetDuMode> {
+  if (res.location !== 'corps' || !(res.woundsLost ?? 0) || porteurDeCritique(target, cat) !== 'personnage') return null;
   return { issue: { genre: 'coupBas', attaquant: nomDe(attacker), cible: nomDe(target) }, ecrire: () => [], suite: 'coupBas' };
 }
 
@@ -605,9 +605,9 @@ export const TABLES = {
       // LDB 47 l.275 ; LDB 16 l.113 ; MSRC 10 l.157 ; la seule morsure de qui a la capacité `wakelessBite`, MSRC 52 l.45
       id: 'wake-sleeper',
       order: 5,
-      toucher: ({ attacker, target, weapon, res }) => {
+      toucher: ({ attacker, target, weapon, res, etat }) => {
         if (!res.hit || !isMagicallyAsleep(target)) return { res };
-        const salive = weapon?.attackKind === 'morsure' ? traitALaCapacite(attacker, 'wakelessBite') : undefined;
+        const salive = weapon?.attackKind === 'morsure' ? traitALaCapacite(attacker, 'wakelessBite', catalogueDu(etat)) : undefined;
         if (salive) return { res, ecrire: ({ get }) => mordreSansReveiller(attacker, target, salive, get().catalogue) };
         return {
           res: { ...res, autoKill: false, incidents: [...(res.incidents ?? []), { genre: 'reveil' }] },

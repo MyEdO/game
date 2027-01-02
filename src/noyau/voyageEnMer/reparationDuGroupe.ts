@@ -104,12 +104,12 @@ export const repare = (c: Combatant, test: Pick<TestDesigne, 'skill' | 'characte
 
 /** Les membres du groupe `party` qui portent les outils du Métier de `test` et peuvent le tenter. EER 014 l.115 ; DPG 28 l.25 ; EW 19 l.135 */
 export const reparateurs = (party: readonly Combatant[], test: Pick<TestDesigne, 'skill' | 'characteristic'>, cat: Catalogue): Combatant[] =>
-  equipageApte(party).filter((h) => repare(h, test, cat));
+  equipageApte(party, cat).filter((h) => repare(h, test, cat));
 
 /** Pourquoi nul du groupe `party` ne répare par `test` : ses outils manquent, ou nul ne le sait. EER 014 l.115 */
 export function refusDuReparateur(party: readonly Combatant[], test: Pick<TestDesigne, 'skill' | 'characteristic'>, cat: Catalogue): RaisonDuRefus | undefined {
   if (reparateurs(party, test, cat).length) return undefined;
-  const savant = equipageApte(party).find((h) => peutTenter(h, test, cat));
+  const savant = equipageApte(party, cat).find((h) => peutTenter(h, test, cat));
   return savant && test.skill ? { motif: 'sansOutils', qui: nomDe(savant), metier: { ...test.skill } } : refusPersonneNePeutTenter(designeGaranti(test, 'refusDuReparateur'));
 }
 

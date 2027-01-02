@@ -54,7 +54,7 @@ afterEach(() => resetDesFixes());
 
 /** Un prêtre de Sigmar (`beni` spécialisé) et un allié blessé. */
 function pretreEtAllie(peche: number) {
-  const [pretre, allie] = groupeDeScenario(idsDeTest, 'pretre', 'soldat');
+  const [pretre, allie] = groupeDeScenario(idsDeTest, ['pretre', 'soldat']);
   pretre.sinPoints = peche;
   poserLesBlessures(allie, { ...allie.wounds, current: allie.wounds.max - 5 });
   return { pretre, allie };
@@ -127,7 +127,7 @@ describe('Colère des dieux — 41-45 sous la divinité de la Prière (#4574, #6
   /** Le bannissement de `allie` après la Colère 41 de `caster`, prié au Monument de Shallya : son dieu et son échéance en
    *  jours, dans 1d10 + 3 Points de Péché. */
   function banniAuMonument(caster: Combatant) {
-    const allie = groupeDeScenario(idsDeTest, 'soldat')[0];
+    const allie = groupeDeScenario(idsDeTest, ['soldat'])[0];
     poserLesBlessures(allie, { ...allie.wounds, current: allie.wounds.max - 5 });
     ouvrirAuMonument(banc, caster, GUERISON, 'shallya');
     colere41(caster, allie);
@@ -139,7 +139,7 @@ describe('Colère des dieux — 41-45 sous la divinité de la Prière (#4574, #6
   /** MUTATION : `deityBan` ignore `ctx.divinite` (`applyOps`, `engine/ops/esprit.ts`) ; `avecLaBenediction` ne pose pas `dieu`
    *  (`engine/croissances.ts`). */
   it('S3d : la Bénédiction du Monument priée sans culte, Colère 41 : la cible tombe À Terre, bannie par la divinité du Monument (Lustria 86 l.82)', () => {
-    const [soldat] = groupeDeScenario(idsDeTest, 'soldat');
+    const [soldat] = groupeDeScenario(idsDeTest, ['soldat']);
     const { aTerre, dieu, jours } = banniAuMonument(soldat);
     expect([aTerre, dieu]).toEqual([true, 'shallya']);
     expect(jours).toBeGreaterThanOrEqual(1 + 3);
@@ -167,7 +167,7 @@ describe('Colère des dieux — 41-45 sous la divinité de la Prière (#4574, #6
 describe('Colère des dieux — 76-80 « Vous avez péché contre moi » (LDB 40 l.71)', () => {
   /** Le prêtre en combat, au contact d'un ennemi, son tour ; la rangée 76-80 subie (1d10 = `de`). */
   function penitent(de: number) {
-    const [pretre] = groupeDeScenario(idsDeTest, 'pretre');
+    const [pretre] = groupeDeScenario(idsDeTest, ['pretre']);
     pretre.sinPoints = 2;
     banc.setState({ party: [pretre] });
     banc.getState().lancerLaScene(testScene());

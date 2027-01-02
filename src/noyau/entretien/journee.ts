@@ -108,7 +108,7 @@ export const vivresDuVoyageur = (get: Get, h: Combatant, table: readonly { autre
   return (besoin, a) => {
     const repas = rationsDuSac(h, cat, undefined, auCru)(besoin, a);
     if (repas !== null) return repas;
-    const garni = table.find(({ autre, due }) => rationCount(autre) - due >= besoin);
+    const garni = table.find(({ autre, due }) => rationCount(autre, cat) - due >= besoin);
     return garni ? rationsDuSac(garni.autre, cat, undefined, auCru)(besoin, a) : null;
   };
 };

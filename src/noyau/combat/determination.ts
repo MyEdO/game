@@ -99,17 +99,17 @@ export function depenseDeDetermination(c: Combatant, option: OptionDeDeterminati
   switch (option) {
     case 'immuniserALaPsychologie': {
       const sortie: Applique = [];
-      const depense = spendResolveForPsychImmunity(c, sortie);
+      const depense = spendResolveForPsychImmunity(c, sortie, cat);
       return depense && [dite(depense), ...sortie];
     }
     case 'ignorerLesCritiques': {
-      const depense = garanti(varierLaReserve(c, 'determination', -1), c.id, 'Point de Détermination dépensé');
+      const depense = garanti(varierLaReserve(c, 'determination', -1, cat), c.id, 'Point de Détermination dépensé');
       const sortie: Applique = [];
       if (!auTestEtendu) poseDeterminationCanceller(c, sortie, cat);
       return [dite(depense), ...sortie];
     }
     case 'ignorerLIvresse': {
-      const depense = garanti(varierLaReserve(c, 'determination', -1), c.id, 'Point de Détermination dépensé');
+      const depense = garanti(varierLaReserve(c, 'determination', -1, cat), c.id, 'Point de Détermination dépensé');
       const sortie: Applique = [];
       ignorerLIvresse(c, sortie);
       return [dite(depense), ...sortie];
@@ -118,7 +118,7 @@ export function depenseDeDetermination(c: Combatant, option: OptionDeDeterminati
       const sortie: Applique = [];
       const retire = retireEtatParDetermination(c, garanti(etat, c.id, 'État retiré par Détermination'), now, sortie, cat);
       if (!retire) return null;
-      const depense = garanti(varierLaReserve(c, 'determination', -1), c.id, 'Point de Détermination dépensé');
+      const depense = garanti(varierLaReserve(c, 'determination', -1, cat), c.id, 'Point de Détermination dépensé');
       return [dite(depense), ...sortie];
     }
     default: return option satisfies never;

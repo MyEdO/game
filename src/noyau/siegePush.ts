@@ -94,7 +94,7 @@ export function pushReachable(battle: BattleState, scene: Scene, active: Combata
   if (!active.pos || !hull.pos) return new Map();
   const origin = active.pos;
   const crewIds = new Set([...hull.crewIds ?? [], ...active.mannedPoste?.crewIds ?? []]);
-  const planifier = planifierTranslationFormation(battle.combatants, scene, [hull.id, ...crewIds]);
+  const planifier = planifierTranslationFormation(battle.combatants, scene, [hull.id, ...crewIds], cat);
   if (scene.deplacement === 'libre') {
     const corps = corpsEnPlace(scene, battle.combatants, active.altitude, (c) => c.id !== active.id && c.id !== hull.id && !crewIds.has(c.id), cat);
     return porteeFiltree(reachable(scene, origin, pushMovement(cat), { blocked: new Set(), corps }, cat), (k) => {
@@ -105,14 +105,14 @@ export function pushReachable(battle: BattleState, scene: Scene, active: Combata
   const blocked = new Set(moveEnv(scene, battle, active, cat).blocked);
   for (const c of battle.combatants) {
     if ((c.id !== hull.id && !crewIds.has(c.id)) || !c.pos) continue;
-    for (const t of footprintTiles(c.pos, footprintN(c))) blocked.delete(tileKey(t.x, t.y, c.pos.z ?? 0));
+    for (const t of footprintTiles(c.pos, footprintN(c, cat))) blocked.delete(tileKey(t.x, t.y, c.pos.z ?? 0));
   }
   const delta = { x: hull.pos.x - active.pos.x, y: hull.pos.y - active.pos.y };
   const raw = reachable(scene, active.pos, pushMovement(cat), { blocked, foot: 1 }, cat);
   const out = new Map<string, number>();
   for (const [k, d] of raw) {
     const { x, y } = tileFromKey(k);
-    if (d > 0 && footFits(scene, x + delta.x, y + delta.y, 0, { blocked, foot: footprintN(hull) }, cat)
+    if (d > 0 && footFits(scene, x + delta.x, y + delta.y, 0, { blocked, foot: footprintN(hull, cat) }, cat)
       && planifier(decalage(x - origin.x, y - origin.y))) out.set(k, d);
   }
   return out;

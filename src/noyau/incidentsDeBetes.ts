@@ -22,6 +22,7 @@ import type { Get, Set } from './flowTypes';
 import { detruireLaPossession, sansLOrdre } from './possessionsFlow';
 import { choiceStep, idDansLaSequence, monoStep } from './rollSeam';
 import { stepDetail } from './libellesDeJet';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
 type IncidentDeBete = Extract<OpDeFamille<'bete'>, { op: 'incidentDeBete' }>;
 type SequelleDeMonte = Extract<OpDeFamille<'bete'>, { op: 'sequelleDeMonte' }>;
@@ -29,11 +30,11 @@ type Bete = Extract<Possession, { nature: 'bete' }>;
 
 /** Les bêtes du héros que vise l'incident, restreintes à la bête liée `bete` quand la liste en porte une. LDB 22 l.24,
  *  l.103 ; LDB 09 l.200-204 */
-function betesVisees(s: EtatDesBetes, heros: Combatant, incident: IncidentDeBete, bete: string | undefined): Bete[] {
+function betesVisees(s: EtatDesBetes, heros: Combatant, incident: IncidentDeBete, bete: string | undefined, cat: Catalogue = catalogueDuProcessus()): Bete[] {
   const betes = animauxDuHeros(s, heros).filter((b) => bete === undefined || b.uid === bete);
   if (incident.target === 'animal') return betes;
-  return betesQuiPeuventLePorter(heros, betes).filter((b) =>
-    refCouvre(incident.skill, { id: incident.skill.id, spec: specialisationDeLaBete(b) }),
+  return betesQuiPeuventLePorter(heros, betes, cat).filter((b) =>
+    refCouvre(incident.skill, { id: incident.skill.id, spec: specialisationDeLaBete(b, cat) }),
   );
 }
 
@@ -46,19 +47,19 @@ function testDeLaBete(get: Get, heros: Combatant, incident: IncidentDeBete, rang
   return monoStep({
     id: idDansLaSequence(get, 'test-de-bete', purposeDeLaCascadeEnCours(get())),
     kind: 'testDeBete',
-    label: stepDetail(dataLabel(refLabel('effectTableRows', { id: rangee }, undefined, cat)), dataLabel(possessionLabel(bete))),
+    label: stepDetail(dataLabel(refLabel('effectTableRows', { id: rangee }, undefined, cat)), dataLabel(possessionLabel(bete, cat))),
     actor: heros,
     difficulty: incident.difficulty,
-    ligne: { test, ...(peutTenter(heros, test) ? {} : { refus: refusNePeutTenter(heros, test) }) },
+    ligne: { test, ...(peutTenter(heros, test, cat) ? {} : { refus: refusNePeutTenter(heros, test, cat) }) },
     stake: combatStakeRef('rangee-test', { entryId: rangee }),
     meta: { incidentDeBete: [incident], rangeeDeLIncident: rangee, beteLiee: bete.uid },
-  });
+  }, cat);
 }
 
 /** LDB 22 l.24, l.103. L'op de la rangée vise une bête réellement possédée et présente, la bête liée s'il en est une ;
  *  ses étapes rejoignent la séquence en cours. */
 function ouvrirLIncidentDeBete(get: Get, set: Set, heros: Combatant, incident: IncidentDeBete, rangee: string, bete: string | undefined): void {
-  const betes = betesVisees(get(), heros, incident, bete);
+  const betes = betesVisees(get(), heros, incident, bete, get().catalogue);
   const [premiere] = betes;
   if (!premiere) return;
   if (betes.length === 1) {
@@ -70,7 +71,7 @@ function ouvrirLIncidentDeBete(get: Get, set: Set, heros: Combatant, incident: I
     kind: 'choixDeBete',
     actorId: heros.id,
     label: t('step.choisirUneBete'),
-    options: betes.map((b) => ({ key: b.uid, label: dataLabel(possessionLabel(b)) })),
+    options: betes.map((b) => ({ key: b.uid, label: dataLabel(possessionLabel(b, get().catalogue)) })),
     defaultChoice: premiere.uid,
     stakeRule: { category: 'effectTableRows', id: rangee },
     meta: { incidentDeBete: [incident], rangeeDeLIncident: rangee },
@@ -134,7 +135,7 @@ export const appliquerLeChoixDeBete: CascadeApplier = (get, _set, step, heros) =
   const incident = step.meta?.incidentDeBete?.[0];
   const rangee = step.meta?.rangeeDeLIncident;
   if (!heros || !incident || !rangee) return;
-  const bete = betesVisees(get(), heros, incident, undefined).find((b) => b.uid === step.chosen);
+  const bete = betesVisees(get(), heros, incident, undefined, get().catalogue).find((b) => b.uid === step.chosen);
   const test = bete && testDeLaBete(get, heros, incident, rangee, bete);
   if (test) return { insert: [test] };
 };
@@ -143,7 +144,7 @@ export const appliquerLeTestDeBete: CascadeApplier = (get, set, step, heros) => 
   const incident = step.meta?.incidentDeBete?.[0];
   const rangee = step.meta?.rangeeDeLIncident;
   if (!heros || !incident || !rangee || !step.result) return;
-  const bete = betesVisees(get(), heros, incident, step.meta?.beteLiee)[0];
+  const bete = betesVisees(get(), heros, incident, step.meta?.beteLiee, get().catalogue)[0];
   if (!bete) return;
   if (step.result.success) return incident.convalescence && { applique: garderLaBeteMalade(get, set, bete, rangee) };
   // LDB 22 l.24 ; EDOC 054 l.54

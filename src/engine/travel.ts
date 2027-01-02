@@ -41,6 +41,7 @@ import { optionsDuNoeud } from '../data/schemas/grammaire/meta';
 import { modesDeVoyageReservesSchema, type travelModeSchema } from '../data/schemas/grammaire/route';
 import type { z } from 'zod';
 import { t } from '../i18n';
+import { effectiveMovement } from './encumbrance';
 
 /** Transports payants RAW (LDB 51 l.180-189) = véhicules dotés d'une facette `travel` (passage payant). */
 const transportsPayants = memoParIdentite((cat: Catalogue): VehicleData[] =>
@@ -110,8 +111,8 @@ export const TRAVEL_DEFAULTS = {
 
 /** Vitesse du groupe à pied (km/h) : `slowestMovement` (LDB 51 l.193) appliqué aux membres qui
  *  MARCHENT pour le voyage — les vivants. */
-export function partyWalkSpeed(party: Combatant[]): number {
-  return slowestMovement(party.filter((c) => !c.dead));
+export function partyWalkSpeed(party: Combatant[], cat: Catalogue = catalogueDuProcessus()): number {
+  return slowestMovement(party.filter((c) => !c.dead), (c) => effectiveMovement(c, cat));
 }
 
 /** Vitesse de voyage (km/h) selon le mode. `movementOverride` : le modèle rapide ou lent (LDB 51 l.178). `allure` (règle
@@ -125,7 +126,7 @@ export function travelSpeed(
   // résolue par `voyageEnMer/`, pas en km/h terrestre. 0 = « pas de km/h » (l'UI affiche l'estimation navale).
   if (mode === 'mer') return 0;
   if (mode === 'pied') {
-    const walk = movementOverride ?? partyWalkSpeed(party);
+    const walk = movementOverride ?? partyWalkSpeed(party, cat);
     const cap = regle('voyage-allures', cat) ? lameLedCapKmh(party, possessions, cat) : null;
     return cap == null ? walk : Math.min(walk, cap);
   }

@@ -300,11 +300,11 @@ export const EFFETS_DU_CORPS: Pick<EffectHandlerMap, 'ops' | 'zoneBlast' | 'fall
       type: 'confierUneActivite', activite: { id: '' },
       executant: personneSemee(cat),
     }),
-    refusDOuverture: (e, s, porteurId) => (s.interlude ? refusDeConfier(s, porteurId ?? meneurDuMonde(s)?.id, e) : { motif: 'horsDInterlude' }),
+    refusDOuverture: (e, s, porteurId) => (s.interlude ? refusDeConfier(s, porteurId ?? meneurDuMonde(s, catalogueDu(s))?.id, e) : { motif: 'horsDInterlude' }),
     apply: (e, env) => {
       const refus = EFFETS_DU_CORPS.confierUneActivite.refusDOuverture(e, env.get(), env.porteurId);
       if (refus) return void env.get().ecrireAuJournal(entreeDeRefus(refus));
-      const employeur = env.porteurId ?? garanti(meneurDuMonde(env.get()), e.type, 'meneur du groupe').id;
+      const employeur = env.porteurId ?? garanti(meneurDuMonde(env.get(), env.get().catalogue), e.type, 'meneur du groupe').id;
       ouvrirLeTravailPaye(env.get, env.set, e, employeur, dataLabel(env.label, t('eff.titreDeFlux')));
     },
     refs: (e, { catalogue = catalogueDuProcessus() }) =>
@@ -317,7 +317,7 @@ export const EFFETS_DU_CORPS: Pick<EffectHandlerMap, 'ops' | 'zoneBlast' | 'fall
     apply: (e, env) => {
       const refus = EFFETS_DU_CORPS.seFaireAider.refusDOuverture(e, env.get(), env.porteurId);
       if (refus) return void env.get().ecrireAuJournal(entreeDeRefus(refus));
-      const employeur = env.porteurId ?? garanti(meneurDuMonde(env.get()), e.type, 'meneur du groupe').id;
+      const employeur = env.porteurId ?? garanti(meneurDuMonde(env.get(), env.get().catalogue), e.type, 'meneur du groupe').id;
       ouvrirLeTravailPaye(env.get, env.set, e, employeur, dataLabel(env.label, t('eff.titreDeFlux')));
     },
   },
@@ -339,10 +339,10 @@ export const EFFETS_DU_CORPS: Pick<EffectHandlerMap, 'ops' | 'zoneBlast' | 'fall
   delayedEffect: {
     group: 'Temps & repos', label: libelleEffet('delayedEffect'), icon: 'interface/attendre',
     make: () => ({ type: 'delayedEffect', afterMinutes: 60, flow: EMPTY_FLOW, cancelFlag: '' }),
-    refusDOuverture: (e, s, porteurId) => (e.auProchainInterlude ? refusDeDifferer(s, porteurId ?? meneurDuMonde(s)?.id, e.flow) : null),
+    refusDOuverture: (e, s, porteurId) => (e.auProchainInterlude ? refusDeDifferer(s, porteurId ?? meneurDuMonde(s, catalogueDu(s))?.id, e.flow) : null),
     apply: (e, env) => {
       if (e.auProchainInterlude) {
-        const heroId = env.porteurId ?? garanti(meneurDuMonde(env.get()), e.type, 'meneur du groupe').id;
+        const heroId = env.porteurId ?? garanti(meneurDuMonde(env.get(), env.get().catalogue), e.type, 'meneur du groupe').id;
         mettreEnAttente(env.set, { genre: 'differe', heroId, flow: e.flow, label: dataLabel(env.label, t('eff.titreDeFlux')), ...(e.cancelFlag ? { cancelFlag: e.cancelFlag } : {}) });
         return;
       }

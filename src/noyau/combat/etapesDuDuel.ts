@@ -179,7 +179,7 @@ export const APPLIERS_DU_DUEL = {
     const mover = garanti(inBattleId(battle, step.actorId ?? ''), step.id, 'meneur du Désarmer');
     const foe = garanti(inBattleId(battle, step.meta?.opposed?.attackerId ?? ''), step.id, 'adversaire du Désarmer');
     const arme = step.result.success ? armeADesarmer(foe, objetDuNarratif(get().campaignNarratif, get().catalogue), get().catalogue) : undefined;
-    const marge = garanti(oppositionDeLEtape(step, step.result), step.id, 'opposition du Désarmer').netSL;
+    const marge = garanti(oppositionDeLEtape(step, step.result, get().catalogue), step.id, 'opposition du Désarmer').netSL;
     const issue = arme ? jouerLeDesarmer(get, set, mover, foe, arme, marge) : { applique: [] };
       return { applique: [...issue.applique, ...payerLesActions(get, set, [mover.id, ...participantsDuJet(step)], step.meta?.source)], ...(issue.insert ? { insert: issue.insert } : {}) };
   },
@@ -227,7 +227,7 @@ export const APPLIERS_DU_DUEL = {
     const battle = garanti(get().battle, step.id, 'combat d’Intimider');
     const mover = garanti(inBattleId(battle, step.actorId ?? ''), step.id, 'meneur d’Intimider');
     const cat = get().catalogue;
-    const net = garanti(oppositionDeLEtape(step, step.result), step.id, 'opposition d’Intimider').netSL;
+    const net = garanti(oppositionDeLEtape(step, step.result, cat), step.id, 'opposition d’Intimider').netSL;
     const action = garanti(entreeDe('actions', garanti(step.meta?.source, step.id, 'action d’Intimider').id, cat), step.id, 'action d’Intimider');
     const regle = garanti(entreeDe('regles', garanti(action.rule, action.id, 'règle de l’action').id, cat), step.id, 'règle d’Intimider');
     const visees = garanti(step.meta?.cibles, step.id, 'cibles d’Intimider').flatMap((id) => inBattleId(battle, id) ?? []);
@@ -498,7 +498,7 @@ export const APPLIERS_DU_DUEL = {
     const retires = issue.reussi ? resolveFormula(op.amount, porteur, undefined, undefined, undefined, undefined, undefined, { issue }, cat) : 0;
     const amorti = amortirLeCoup(res, retires, weapon, assaillant, porteur, cat);
     if (!op.renvoi || amorti.damage) return { applique: reprendreApresSauvegarde(get, set, avecLaTouche(suite, amorti), {}) };
-    const corps = corpsDuRenvoi(get(), porteur, assaillant, weapon);
+    const corps = corpsDuRenvoi(get(), porteur, assaillant, weapon, cat);
     if (corps.length < 2) return { applique: renvoyerLeCoup(get, set, { suite, amorti }, assaillant, corps[0]) };
     pushDie(set, {
       id: `cibleDuRenvoi-${porteur.id}`, kind: 'cibleDuRenvoi', icon: 'journal/critique', label: tr('step.cibleDuRenvoi'), spec: { n: 1, sides: corps.length }, actorId: porteur.id,

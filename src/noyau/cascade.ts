@@ -270,12 +270,12 @@ function issuesDeLEtape(get: Get, step: CascadeStep): Cloture[] {
       ...(tue ? { tue } : {}), ...(step.meta?.contrecoupJoue ? { contrecoupJoue: true as const } : {}), ...(estJete(result) && result.statuQuo ? { statuQuo: true as const } : step.meta?.opposed ? { oppose: result.success ? 'gagne' as const : 'perdu' as const } : {}),
     }, ...(coqueId !== undefined && jet.teste.skill && !tue && estJete(result) && !result.statuQuo
       ? [{ verbe: 'eprouverLeMoteur' as const, coqueId, teste: structuredClone(jet.teste.skill), reussi: result.success, sl: result.sl, roll: result.roll }] : [])]);
-  if (stepInteraction(step) === 'batch') return (step.participants ?? []).flatMap((p) => issueDe(p.id, issueEntiere(p), jetDeLaRangee(p), (step.meta?.issueTue ?? p.meta?.issueTue) === true));
+  if (stepInteraction(step) === 'batch') return (step.participants ?? []).flatMap((p) => issueDe(p.id, issueEntiere(p), jetDeLaRangee(p, catalogue), (step.meta?.issueTue ?? p.meta?.issueTue) === true));
   if (step.target == null || step.evaluation === 'seuil' || !step.actorId || step.meta?.opposeEnAttente) return [];
   const { result, meta } = step;
   const { attackerId, test, aT } = (estJete(result) && meta?.opposed?.issueDuFige && meta.opposed) || {};
   return [
-    ...issueDe(step.actorId, issueEntiere(step), jetDeLEtape(step), meta?.issueTue === true),
+    ...issueDe(step.actorId, issueEntiere(step), jetDeLEtape(step, catalogue), meta?.issueTue === true),
     ...(attackerId && test && aT && result ? [{
       verbe: 'issueDuTest' as const, actorId: attackerId, issue: issueDeTest(aT, { gagne: !result.success, net: aT.sl }, catalogue), de: aT.roll, jet: { porteur: attackerId, teste: test }, peche: pecheDe(attackerId),
       ...(meta?.issueTue === true ? { tue: true as const } : {}), ...(estJete(result) && result.statuQuo ? { statuQuo: true as const } : { oppose: result.success ? 'perdu' as const : 'gagne' as const }),
@@ -771,7 +771,7 @@ export function poserLeCurseur(get: Get, p: PendingCascade, arrivee = true): Pen
     const de = st.de!;
     resolue = deStepResolved(st, de, deNuJete(de));
   } else if (st.target != null) {
-    resolue = { ...st, result: etapeJetee(st) };
+    resolue = { ...st, result: etapeJetee(st, get().catalogue) };
   } else return pose;
   return remplacee(resolue);
 }

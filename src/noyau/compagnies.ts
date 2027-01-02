@@ -37,6 +37,7 @@ import { marquesDuMonde } from './monde/usable';
 import { caracDuCombattant, nombreDeMisHorsDeCombat, type Referent } from '../engine/formule';
 import { dataLabel } from '../data/schemas/dataLabel';
 import { memoParIdentiteEtDeps } from '../lib/memoParIdentite';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
 /** L'id de la compagnie du groupe, née avec l'état (`etatInitialDuJeu`) ; hors de la forme des ids forgés
  *  (`forgerUnId`). MyEdO/game#5474 */
@@ -659,7 +660,7 @@ export const membreParId = (s: Jeu, id: string): Combatant | undefined => actorI
 
 /** Le référent de `membre` pour un crédit de PX (`caracDuCombattant`), son terme `misHorsDeCombat` compté sur le groupe
  *  engagé (`party`), chacun lu en jeu (`actorIn`). CRB 076 l.127 ; MyEdO/game#5204 */
-export const referentAuGroupe = (s: Jeu, membre: Combatant): Referent => ({
-  ...caracDuCombattant(membre),
+export const referentAuGroupe = (s: Jeu, membre: Combatant, cat: Catalogue = catalogueDuProcessus()): Referent => ({
+  ...caracDuCombattant(membre, cat),
   misHorsDeCombat: (victime) => nombreDeMisHorsDeCombat(s.party.map((h) => actorIn(s, h.id) ?? h), victime),
 });

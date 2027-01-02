@@ -200,7 +200,7 @@ export function jouerLaManoeuvre(get: Get, set: SetFn, passe: LaissezPasser, att
 export function jouerLaManoeuvreSansTest(get: Get, set: SetFn, passe: LaissezPasser, attacker: Combatant, cle: string, cible?: Combatant): void {
   const cat = get().catalogue;
   const a = attaqueDeCle(traitsPortes(attacker, cat), cle, cat, attacker);
-  const debit = a && avantageDebite(get().battle!, attacker, a.def);
+  const debit = a && avantageDebite(get().battle!, attacker, a.def, cat);
   if (!attacker.pos || !a || debit == null) return;
   jouerLaManoeuvre(get, set, passe, attacker, a, null, debit, cible);
 }

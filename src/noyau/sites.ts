@@ -104,6 +104,7 @@ import { evalCondition } from '../engine/conditionsDuFlux';
 import { routesDuLieu } from './routesDuPlan';
 import { fouilleAuJournal } from './fouilleAuJournal';
 import type { GestesDe } from './classesDesActions';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
 /** Ce qu'un site garde de toute visite, celle du groupe comme celle d'une compagnie : sa rangée d'une table de sites, la piste
  *  d'une autre expédition déclarée à l'entrée (Lustria 84 l.44) et les fouilles non répétables déjà soldées. MyEdO/game#7203 */
@@ -522,7 +523,7 @@ function finirLaFouille(get: Get, set: Set, { heros, activite, reussie, tentee, 
   journaliser(get, set, dit, 'information', { actorId: heros });
   const px = trouvaille && !def.defense ? get().reglageDuTour?.fouille?.trouvaille : undefined;
   if (px) recompenserLaCompagnie(get, set, voyageurs.compagnie, px);
-  if (!jete) finirLaVisite(set, voyageurs.compagnie, site.lieu);
+  if (!jete) finirLaVisite(set, voyageurs.compagnie, site.lieu, get().catalogue);
   else if (def.defense && reussie) tenterAuSite(get, set, voyageurs.compagnie, fouillesOffertes(site, rangee, get().catalogue), site);
   else jourDeVisite(get, set, voyageurs.compagnie, site, rangee);
   return dit.length ? { applique: dit, dejaDites: true } : { applique: dit };
@@ -656,7 +657,7 @@ export function visiterLeSite(get: Get, set: Set, compagnie: IdDeCompagnie, main
  *  du tour jouée (`joursParSemaine`), la fin de la visite. Lustria 84 l.50 ; MyEdO/game#7014 ; MyEdO/game#7129 */
 function jourDeVisite(get: Get, set: Set, compagnie: IdDeCompagnie, etat: EtatDuSite, rangee: RangeeDeSite): void {
   const jour = (etat.jour ?? 0) + 1;
-  if (jour > joursParSemaine(get().catalogue)) return finirLaVisite(set, compagnie, etat.lieu);
+  if (jour > joursParSemaine(get().catalogue)) return finirLaVisite(set, compagnie, etat.lieu, get().catalogue);
   const cat = get().catalogue;
   const offertes = fouillesOffertes(etat, rangee, cat);
   const gardes = offertes.length ? defenses(etat, rangee, cat) : [];
@@ -730,7 +731,7 @@ function tenterAuSite(get: Get, set: Set, compagnie: IdDeCompagnie, offertes: re
   }));
   const meilleure = maxBy(tentatives, ({ cible }) => cible)?.item;
   if (meilleure) tenterLaFouille(get, set, meilleure.hero, meilleure.def, etat);
-  else finirLaVisite(set, compagnie, etat.lieu);
+  else finirLaVisite(set, compagnie, etat.lieu, catalogue);
 }
 
 
@@ -739,8 +740,8 @@ export const sansLeSite = (lieu: IdDeLieu, { [lieu]: _passee, ...restent }: Jeu[
 
 /** La mémoire de la compagnie `compagnie`, que son joueur mène hors du groupe, sa fouille ajoutée à son journal (`fouilleAuJournal`) : son
  *  fait, et les biens que les siens y ont pris, à son point de vue (`vueParLaCompagnie`). PUR. MyEdO/game#7875 */
-function avecSaFouille(s: Jeu, compagnie: IdDeCompagnie): MemoireDeCompagnie {
-  const memoire = memoireDeLaCompagnie(s, compagnie);
+function avecSaFouille(s: Jeu, compagnie: IdDeCompagnie, cat: Catalogue = catalogueDuProcessus()): MemoireDeCompagnie {
+  const memoire = memoireDeLaCompagnie(s, compagnie, cat);
   const fouille = fouilleAuJournal(s.journal, compagnie, s.tourDeCampagne?.numero);
   if (!fouille) return memoire;
   const siens = new Set(effectifDeLaCompagnie(s, compagnie).map((h) => h.id));
@@ -751,12 +752,12 @@ function avecSaFouille(s: Jeu, compagnie: IdDeCompagnie): MemoireDeCompagnie {
 /** La fin de la visite de la compagnie `compagnie` au site du lieu `lieu` : le lieu oublié quand chaque camp a sa fouille neuve
  *  (`ReglageDuTour.fouille`), et son expédition partie pour ce site visitée (`Compagnie.pilotage.expedition`), sa fouille à la mémoire de celle d'un joueur (`avecSaFouille`) ; hors scène, et au rendu de la
  *  visite jouée en scène (`rendreLaRencontre`). MyEdO/game#7014 ; MyEdO/game#7015 */
-export function finirLaVisite(set: Set, compagnie: IdDeCompagnie, lieu: IdDeLieu | undefined): void {
+export function finirLaVisite(set: Set, compagnie: IdDeCompagnie, lieu: IdDeLieu | undefined, cat: Catalogue = catalogueDuProcessus()): void {
   const ici = garanti(lieu, compagnie, 'lieu du site visité');
   set((s: Jeu) => ({
     ...(s.reglageDuTour?.fouille ? { sitesVisites: sansLeSite(ici, s.sitesVisites) } : {}),
     compagnies: avecLaCompagnie(s.compagnies, compagnie, (c) => (c.pilotage?.expedition?.site === ici ? { ...c, pilotage: { ...c.pilotage, expedition: { ...c.pilotage.expedition, visitee: true } } }
-      : estDUnJoueur(c) && compagnie !== s.compagnieDuGroupe ? { ...c, memoire: avecSaFouille(s, compagnie) } : c)),
+      : estDUnJoueur(c) && compagnie !== s.compagnieDuGroupe ? { ...c, memoire: avecSaFouille(s, compagnie, cat) } : c)),
   }));
 }
 

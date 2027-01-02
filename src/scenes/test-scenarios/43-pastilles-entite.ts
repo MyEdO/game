@@ -34,10 +34,12 @@ const RAM_CREW = [...emplacementsDuGroupe(1), ...personnagesDeScene(...[2, 3, 4,
 // Formation rigide autour de l'affût (jamais l'avant, où l'engin frappe) — on écarte la colonne du
 // Soldat et les deux cases que la recette réserve à la monture et au coffre.
 const RESERVE = [SOLDAT_POS, { x: 5, y: 5 }, { x: 5, y: 7 }];
-const SERVANT_SLOTS = crewFormationSlots({ pos: RAM_POS, footprint: 2 }, {}, { heading: RAM_HEADING })
+/** Les cases des servants autour de l'engin. */
+const placesDesServants = (cat: Catalogue) => crewFormationSlots({ pos: RAM_POS, footprint: 2 }, {}, { heading: RAM_HEADING }, cat)
   .filter((p) => !RESERVE.some((r) => r.x === p.x && r.y === p.y));
 
 function construireScene(cat: Catalogue): Scene {
+  const servants = placesDesServants(cat);
   return buildScene({
     id: 'pastilles-entite',
     label: 'Pastilles d’entité — les gestes vivent sur ce qui les offre',
@@ -74,11 +76,11 @@ function construireScene(cat: Catalogue): Scene {
             postes: [{ engin: { id: 'belier-ade2' }, servants: RAM_CREW }],
           },
           { creature: { id: 'cheval-de-monte' }, pos: { x: 4, y: 4 }, mount: true, camp: 'groupe', label: 'Cheval de manœuvre' },
-          { creature: { id: 'brute' }, pos: SERVANT_SLOTS[0], facing: 'N', camp: 'groupe', ai: true, label: 'Servant du bélier' },
-          { creature: { id: 'brute' }, pos: SERVANT_SLOTS[1], facing: 'N', camp: 'groupe', ai: true, label: 'Servant du bélier' },
-          { creature: { id: 'brute' }, pos: SERVANT_SLOTS[2], facing: 'N', camp: 'groupe', ai: true, label: 'Servant du bélier' },
-          { creature: { id: 'brute' }, pos: SERVANT_SLOTS[3], facing: 'N', camp: 'groupe', ai: true, label: 'Servant du bélier' },
-          { creature: { id: 'brute' }, pos: SERVANT_SLOTS[4], facing: 'N', camp: 'groupe', ai: true, label: 'Servant du bélier' },
+          { creature: { id: 'brute' }, pos: servants[0], facing: 'N', camp: 'groupe', ai: true, label: 'Servant du bélier' },
+          { creature: { id: 'brute' }, pos: servants[1], facing: 'N', camp: 'groupe', ai: true, label: 'Servant du bélier' },
+          { creature: { id: 'brute' }, pos: servants[2], facing: 'N', camp: 'groupe', ai: true, label: 'Servant du bélier' },
+          { creature: { id: 'brute' }, pos: servants[3], facing: 'N', camp: 'groupe', ai: true, label: 'Servant du bélier' },
+          { creature: { id: 'brute' }, pos: servants[4], facing: 'N', camp: 'groupe', ai: true, label: 'Servant du bélier' },
         ],
       },
     ],
@@ -100,6 +102,6 @@ export const scenario: TestScenario = {
     'avec sa raison (`equipage-suffisant` si l’Équipe du bélier fond), l’annulation gratuite (Échap, ' +
     're-clic sur « Pousser »), et le picking : cliquer la pastille ne vaut jamais un clic-monde.',
   partyNote: 'Soldat solo, chef de pièce du bélier — cheval et coffre à une case.',
-  construire: (idNeuf, cat) => ({ party: [herosDeScenario(idNeuf, 'soldat')], scene: construireScene(cat) }),
+  construire: (idNeuf, cat) => ({ party: [herosDeScenario(idNeuf, 'soldat', cat)], scene: construireScene(cat) }),
   autoCombat: 'enc-pastilles',
 };

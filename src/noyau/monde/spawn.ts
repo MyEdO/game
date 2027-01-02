@@ -175,7 +175,7 @@ export function placeCombatant(c: Combatant, scene: Scene & Pick<SceneDeLaPartie
   // l'équipage. LDB 09 l.372 ; CRB 032 l.47
   const coque = scene && shipOfCrew(battle?.combatants ?? [], c.id), aBord = !!coque && !estPoseParSesPonts(scene, coque.id, cat);
   if (scene && !porte && !aBord && estEauProfonde(c, terrainSousLeCorps(scene, pose, cat), cat)
-    && !casesOuvertesA(c, scene, zonesEnJeu({ battle, scene }), battle?.combatants ?? [], cat).includes(tileKey(pose.x, pose.y, z))) c.dansLEau = true;
+    && !casesOuvertesA(c, scene, zonesEnJeu({ battle, scene }, cat), battle?.combatants ?? [], cat).includes(tileKey(pose.x, pose.y, z))) c.dansLEau = true;
   else if (c.dansLEau) delete c.dansLEau;
   // Drapeau POSITIONNEL « navire sur ses ponts » (#3686) : re-dérivé au même chokepoint.
   if (scene && estPoseParSesPonts(scene, c.id, cat)) c.surSesPonts = true;
@@ -544,7 +544,7 @@ function ficheDuCorps(porteur: Extract<PorteurDeFiche, { ref: string } | { vehic
     // sans `inert` : elle garde son tour ; objet inanimé, elle ne tient pas son camp (`checkBattleOver`). `camp: 'ennemis'`, que
     // remplace le `camp: 'groupe'` du membre (`combat/ouverture.ts`).
     const coque = fichePossedee({ vehicleId: porteur.vehicule, upgrades: opts?.upgrades }, cat);
-    const c = coque && vehicleCombatant(coque, id);
+    const c = coque && vehicleCombatant(coque, id, undefined, cat);
     if (!c) throw new RefIrresoluble(porteur.vehicule, id);
     return { ...c, camp: 'ennemis', ...(pos ? { pos: { ...pos } } : {}) };
   }
@@ -827,7 +827,7 @@ export function projeterLaBete(p: PossessionVivante, pos: { x: number; y: number
   c.camp = 'groupe';
   const { activeEffects, psychTraits: acquis, loadouts: _sets, activeLoadoutId: _actif, ...corps } = structuredClone(p.corps ?? {});
   const tirees = c.mutations;
-  if (tirees && corps.mutations) rapprocherDesMutations(c, () => { for (const m of tirees) detachMutation(c, m); }, null, cat);
+  if (tirees && corps.mutations) rapprocherDesMutations(c, () => { for (const m of tirees) detachMutation(c, m, cat); }, null, cat);
   const b: Combatant = { ...c, ...corps };
   if (acquis) b.psychTraits = [...(b.psychTraits ?? []), ...acquis];
   poserLeCorps(b, corps.mutations, estNeeEnPersonnage(p), cat);

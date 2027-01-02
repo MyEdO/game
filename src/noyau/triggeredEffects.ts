@@ -521,7 +521,7 @@ function ceuxDeLAire(get: Get, actor: Combatant, on: Extract<EffectTargeting, { 
     (c) => (c.id === inclus || (c.id !== center.id && c.id !== actor.id)) && !isOutOfAction(c, cat) && !bordQuiSepare(presents, center.id !== actor.id && isVehicle(center) ? undefined : center, c, cat)
       && (inner === undefined || dist(c) > inner)
       && (!parmi || evalCondition(parmi, combatConditionCtx(c, { caster: actor, centreDeZone: center.pos, catalogue: cat }, faitsDuLieu(get)), cat)),
-    (_ctr, c) => dist(c));
+    (_ctr, c) => dist(c), cat);
   if (!on.auHasard || candidats.length < 2) return { cibles: acteurs(candidats) };
   return {
     demande: { cle: cleDeLaCible, spec: { n: 1, sides: candidats.length }, libelle: tr('eff.ciblage.cible', { label, candidats: candidats.map((c, i) => `${i + 1} ${nomDe(c)}`).join(', ') }) },

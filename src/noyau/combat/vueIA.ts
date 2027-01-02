@@ -235,7 +235,7 @@ function abordageVoulu({ combatants }: BattleState, c: Combatant, vehicule: Comb
 
 /** Le prix que les pièces prêtes et servies de `coque` prendront à sa réserve `jauge` en tirant ce Round. EW 16 l.17-31 */
 export const prixDesPiecesPretes = ({ combatants }: BattleState, coque: Combatant, jauge: string, cat: Catalogue): number =>
-  (coque.postes ?? []).filter((p) => p.cout?.en.id === jauge && p.loaded !== false && isPosteManned(p, combatants) && !refusDeLaPiece(combatants, p.item.uid, cat))
+  (coque.postes ?? []).filter((p) => p.cout?.en.id === jauge && p.loaded !== false && isPosteManned(p, combatants, cat) && !refusDeLaPiece(combatants, p.item.uid, cat))
     .reduce((n, p) => n + p.cout!.points, 0);
 
 /** Le geste `def` de `c` laisse-t-il à la réserve de son véhicule de quoi tirer ses pièces prêtes et servies ? EW 16 l.17-31 */
@@ -409,8 +409,8 @@ function entreeDeLIA(enemy: Combatant, get: Get): EntreeDeLIA {
   const env = moveEnv(scene, battle, geom, get().catalogue);
   return {
     lieu: faitsDuLieu(get), echelleDeMarche: echelleDeMarche(battle, enemy, echelleDe(scene), get().catalogue), enemy, heroes, resolveTrapping, catalogue: get().catalogue, but: butDeLIA(get(), battle, scene, enemy, get().catalogue), ...(doitFuir(battle, enemy, get().catalogue) ? { doitFuir: true as const } : {}), ...(paire ? { paireDesDeuxArmes: paire } : {}), ...(pulsion.length ? { ciblesDePulsion: pulsion } : {}), scene, env, movement, spells,
-    ...(mouvementDeVol(geom) == null ? { sauts: sautsDeLaScene(scene, mouvementDeSaut(geom, get().catalogue), { ...env, traverse: traverseeDuSaut(geom, get().catalogue) }, get().catalogue), sautOuvert: (arrivee: Pt) => !prudent && !('refus' in sautVersLaCase(get, enemy, arrivee)) } : {}),
-    zones: zonesEnJeu(get()), prieresTenues: prieresTenues(get(), enemy.id),
+    ...(mouvementDeVol(geom, get().catalogue) == null ? { sauts: sautsDeLaScene(scene, mouvementDeSaut(geom, get().catalogue), { ...env, traverse: traverseeDuSaut(geom, get().catalogue) }, get().catalogue), sautOuvert: (arrivee: Pt) => !prudent && !('refus' in sautVersLaCase(get, enemy, arrivee)) } : {}),
+    zones: zonesEnJeu(get(), get().catalogue), prieresTenues: prieresTenues(get(), enemy.id),
     portes: portesMagiquesPour(battle.zones ?? [], enemy).map((p) => ({ ...p, arrivee: placeDArrivee(scene, battle, enemy, p.arrivee, get().catalogue) })),
     ...(battle.action === null && battle.reachable.size > 0 ? { zonePosee: battle.reachable } : auContact && movement > 0 ? zoneDuDesengagementAVenir(scene, battle, enemy, get().catalogue) : {}),
     // La case que le geste a refusée à une décision de ce tour, qui n'approche pas de la cible imposée, ou qui
@@ -431,7 +431,7 @@ function entreeDeLIA(enemy: Combatant, get: Get): EntreeDeLIA {
     },
     cibleImposee: imposee,
     sansAction: !!refusActionIndisponible(battle, enemy, get().catalogue),
-    voile, flying: mouvementDeVol(geom) != null, perceived, facing: get().facing, squad,
+    voile, flying: mouvementDeVol(geom, get().catalogue) != null, perceived, facing: get().facing, squad,
     combatants: battle.combatants,
     // Mémo de Ligne de Vue de CETTE décision : posé ici parce que c'est ici que la scène et le voile de
     // la décision sont fixées, et repassé tel quel aux ré-énumérations d'`aiApproachPlan`.
@@ -452,7 +452,7 @@ function entreeDeLIA(enemy: Combatant, get: Get): EntreeDeLIA {
       const geste = gesteOffertId && gestes.find((g) => g.id === gesteOffertId);
       if (!geste) return [];
       const lancer = flowPorteUneOp(geste.effet.gesteOffert.flow, (o) => o.op === 'deplacerLaZone') ? lancerDe(geste.effet) : undefined;
-      const zone = lancer && { couverts: meilleureZone(get, lancer)?.couverts.map((c) => c.id) ?? [], flow: zonesDuLancer(battle, lancer)[0]?.perRound };
+      const zone = lancer && { couverts: meilleureZone(get, lancer)?.couverts.map((c) => c.id) ?? [], flow: zonesDuLancer(battle, lancer, get().catalogue)[0]?.perRound };
       return [{ gesteId: geste.id, geste: geste.effet.gesteOffert, ...(targetId ? { cibleId: targetId } : {}), ...(zone ? { zone } : {}) }];
     }),
     // Une attaque `surLeTrajet` que seul le trajet lui ferme se juge aussi d'où un Mouvement la mènerait. SWC 06 l.83
@@ -475,7 +475,7 @@ function entreeDeLIA(enemy: Combatant, get: Get): EntreeDeLIA {
     } : {}),
     // Tenue de FORMATION (#196) : crew d'un poste d'engin ACTIF (bélier, batterie de siège) → il ne charge
     // pas seul, c'est le poste qui le déplace (naval : le passager suit `shipOfCrew`, cas déjà distinct).
-    holdsFormation: !!crewPosteOf(enemy.id, battle.combatants),
+    holdsFormation: !!crewPosteOf(enemy.id, battle.combatants, get().catalogue),
     // Restriction d'armes à distance de la rencontre (#537) — MÊME résolution que le gate joueur (`firedAttackBlock`),
     // aucune 2ᵉ source : `banRangedActive` reste l'unique point de vérité.
     banRanged: banRangedActive(battle),

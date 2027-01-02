@@ -125,7 +125,7 @@ export function castSightBlocked(get: Get<JeuAvecCatalogue>, from: Combatant, to
   const { scene, battle } = get();
   if (!scene || !from.pos) return false;
   const cat = catalogueDu(get());
-  return !zonesVues(get(), from, true).some((z) => casesContiennent(z.tiles, to, scene, cat)) && yeuxDe({ battle, scene }, from, cat).every((x) => !losClear(scene, pointDeVueDe(x, x.pos!), to, voileDuLieu(get(), x), cat));
+  return !zonesVues(get(), from, true, cat).some((z) => casesContiennent(z.tiles, to, scene, cat)) && yeuxDe({ battle, scene }, from, cat).every((x) => !losClear(scene, pointDeVueDe(x, x.pos!), to, voileDuLieu(get(), x), cat));
 }
 
 /** Rien de `cible` n'est-il dans la Ligne de Vue du corps de `from` (`pointVise`) ? */
@@ -137,7 +137,7 @@ function cibleMasquee(get: Get<JeuAvecCatalogue>, from: Combatant, cible: Combat
 
 /** `cible` est-elle dans une zone où les Sorts de `from` visent sans Ligne de Vue (`zonesVues`) ? HEPG 45 l.155 */
 const viseParUneZone = (s: JeuAvecCatalogue, from: Combatant, cible: Combatant): boolean =>
-  zonesVues(s, from, true).some((z) => casesCouvrent(z.tiles, cible, s.scene, catalogueDu(s)));
+  zonesVues(s, from, true, catalogueDu(s)).some((z) => casesCouvrent(z.tiles, cible, s.scene, catalogueDu(s)));
 
 /** `castSightBlocked` vers le point que `from` vise sur `cible`, par tous ses yeux (`yeuxDe`), bord fermé compris (`bordQuiSepare`), l'arme
  *  `arme` en main, ou vers une pièce que sa rune cache à ses ennemis (`pieceInvisible`). LDB 46 l.124 ; DPG 34 l.425 */
@@ -297,7 +297,7 @@ function resoudreLaCase(get: Get, pt: Pt): MovementResolution {
  *  « Avantage de groupe » (AA 84 l.36 ; AA 86 l.71), sinon l'Avantage ramené à 0, ou gardé par Impitoyable (LDB 10 l.589).
  *  LDB 15 l.47 ; CRB 035 l.47 */
 export function sacrifierLAvantagePourPartir(get: Get, mover: Combatant): FaitDAvantage | null {
-  const foes = adversairesEngages({ active: mover, battle: get().battle! });
+  const foes = adversairesEngages({ active: mover, battle: get().battle! }, get().catalogue);
   const fait = campSpend(get, mover, groupAdvantage(get().catalogue) ? retreatAdvantageCost(mover, get().catalogue) : Math.max(0, elanDe(mover) - keptAdvantageOnDisengage(mover, get().catalogue)));
   seDesengagerDe(get().battle!, mover, foes);
   return fait;
@@ -394,8 +394,8 @@ export function tenantDeLObjetDuSort({ combatants }: Pick<BattleState, 'combatan
 }
 
 /** Le milieu de la zone qu'a posée le lancer de `impose`, point qui se rejoint comme un corps ; `undefined` sans zone. PDTC 27 l.267 */
-export function milieuDuSort(battle: BattleState, { lanceurId, sort }: NonNullable<ReturnType<typeof mouvementImpose>>): { pos: Pt } | undefined {
-  const zone = zonesEnJeu({ battle }).find((z) => z.casterId === lanceurId && z.source?.kind === 'sort' && z.source.id === sort);
+export function milieuDuSort(battle: BattleState, { lanceurId, sort }: NonNullable<ReturnType<typeof mouvementImpose>>, cat: Catalogue = catalogueDuProcessus()): { pos: Pt } | undefined {
+  const zone = zonesEnJeu({ battle }, cat).find((z) => z.casterId === lanceurId && z.source?.kind === 'sort' && z.source.id === sort);
   const pos = zone && milieuDeLaZone(zone);
   return pos && { pos };
 }
@@ -728,7 +728,7 @@ export function refusDuPrudent(get: Get<JeuAvecCatalogue>, c: Combatant, ordre: 
   const s = get(), cat = catalogueDu(s);
   const blesse = (z: BattleZone): boolean => [z.onCross, z.perRound].some((flow) => flow && flowPorteUneOp(flow, opIsDamage));
   const perilleux = 'saut' in ordre || ('cible' in ordre ? effetAgissant(c, 'allegeance')?.allegeance?.prudent === 'danger' && sizeGap(tailleCourante(ordre.cible), tailleCourante(c), cat) >= 2
-    : zonesEnJeu(s).some((z) => !z.piege && blesse(z) && zoneTraversee(z, c, ordre.chemin, s.scene, cat)));
+    : zonesEnJeu(s, cat).some((z) => !z.piege && blesse(z) && zoneTraversee(z, c, ordre.chemin, s.scene, cat)));
   return perilleux ? { motif: 'ordreTropDangereux', qui: nomDe(c) } : null;
 }
 
@@ -777,6 +777,6 @@ export function ciblesDeLaVolee(get: Get, attacker: Combatant, principale: Comba
     scene, principale.pos, principale.altitude, porteeEnCases(radiusM, echelleDe(scene)), battle.combatants,
     (c) => (c === principale ? !isOutOfAction(c, cat) : peutPrendrePourCible(attacker, c, cat)) && !refusDuDetourne(get, attacker, c) && !cibleMasquee(get, attacker, c)
       && !motifDeSeparation(get().battle?.combatants ?? [], attacker, c, cat, attacker.mannedPoste?.item.uid),
-    (_centre, c) => distanceDeCombat(scene, principale, c, cat),
+    (_centre, c) => distanceDeCombat(scene, principale, c, cat), cat,
   );
 }

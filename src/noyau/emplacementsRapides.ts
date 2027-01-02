@@ -178,7 +178,7 @@ export function garnituresDe(etat: Jeu & Partial<CatalogueDeLaPartie>, heros: Co
     const m = modeleDeLAction(a);
     return m?.horsCombat ? m.horsCombat(heros, cat).map((modele) => ({ actionId: a.id, cle: `${m.prefixe}${modele}` })) : [];
   });
-  return [...entreesPossedees(heros, objetDuNarratif(etat.campaignNarratif, cat)), ...communes].map((entree) => {
+  return [...entreesPossedees(heros, objetDuNarratif(etat.campaignNarratif, cat), cat), ...communes].map((entree) => {
     const def = garanti(offreDeId(entree.actionId, cat), entree.actionId, 'action qui se range');
     return { id: cleEntree(entree), entree, def, label: nomDeLEntree(etat, heros, def, entree, undefined), icon: iconeDeLEntree(def, entree, cat), sort: sortDeLEntree(def, entree), refus: null };
   });
@@ -215,7 +215,7 @@ export function emplacementsRapides(etat: Jeu & Partial<CatalogueDeLaPartie>, he
   const catalogue = catalogueDu(etat);
   const { barre } = aSaBarre(etat, heros);
   const offres = etat.battle ? offresRangees(etat, heros) : null;
-  const possedees = offres ? null : new Set(entreesPossedees(heros, objetDuNarratif(etat.campaignNarratif, catalogue)).map(cleEntree));
+  const possedees = offres ? null : new Set(entreesPossedees(heros, objetDuNarratif(etat.campaignNarratif, catalogue), catalogue).map(cleEntree));
   return RANGS_RAPIDES.map((rang): EmplacementRapide | null => {
     const e = barre?.rangs[rang];
     if (!e) return null;

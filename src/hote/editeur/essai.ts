@@ -15,7 +15,7 @@ export function partieDeLEssai(s: SessionDEdition, jeu: JeuOuvert<Livre>, graine
   const essai = essaiDeLaScene(s);
   if (!essai.ok) return essai;
   const editee = campagneDuPaquet(projetEdite(s), 'essai', s.catalogue);
-  const campagne = partieDeCampagne(editee, { ...jeu, id: 'essai', campagnes: [editee], scenarios: [] });
+  const campagne = partieDeCampagne(editee, { ...jeu, id: 'essai', campagnes: [editee], scenarios: [] }, undefined, s.catalogue);
   let o: PartieAuGroupe;
   try {
     o = campagne.ouvrir(graine);

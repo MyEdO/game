@@ -45,7 +45,7 @@ export function ecraser(get: Get, set: Set, coque: Combatant): Applique {
   const { difficulty, chute, sousLEpave } = regleDe(get);
   const aBord = presents(get()).filter((c) => !battle || coque.crewIds?.includes(c.id));
   const dessous = battle ? presents(get()).filter((c) =>
-    c !== coque && !aBord.includes(c) && !c.altitude && c.pos && coque.pos && footprintsOverlap(c.pos, footprintN(c), coque.pos, footprintN(coque))) : [];
+    c !== coque && !aBord.includes(c) && !c.altitude && c.pos && coque.pos && footprintsOverlap(c.pos, footprintN(c, catalogue), coque.pos, footprintN(coque, catalogue))) : [];
   const source = { entite: ECRASE, libelle: refLabel('etats', ECRASE, undefined, catalogue) };
   const applique = poserLEtat(coque, ECRASE.id, 1, catalogue, { auteur: null, source });
   const duTrajet = coqueDuNavireDeCampagne(travelPlan, vessel);

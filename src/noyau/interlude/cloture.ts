@@ -426,8 +426,8 @@ export const TABLES = {
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
   annonces: {
     /** Ce que les bourses vont perdre. */
-    bourseDInterlude: (s) => {
-      const entrees = entreesDesPertes(s, denouementDuTirage(s));
+    bourseDInterlude: (s: Jeu & Partial<CatalogueDeLaPartie>) => {
+      const entrees = entreesDesPertes(s, denouementDuTirage(s), catalogueDu(s));
       return entrees.length ? entrees : [entreeDeSansObjet(msg('step.bourseDInterlude'), { motif: 'bourseIntacte' })];
     },
   } satisfies PartDeTable<'annonces', readonly ['bourseDInterlude']>,

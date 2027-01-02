@@ -32,6 +32,8 @@ import { type RencontreDuTour } from './tourDeCampagne/etat';
 import { placeById } from './worldMap';
 import { tableTotale } from '../lib/tableTotale';
 import type { PersonneEnBataille } from './etatDeBataille';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
 /** Un scénario de bataille du jeu (`scenarioDeBatailleSchema`), ses objets et ses situations. */
 export type ScenarioDeBataille = z.output<typeof scenarioDeBatailleSchema>;
@@ -78,14 +80,14 @@ export const lieuxDuPlateau = (scene: Scene): SceneEffectZone[] =>
 
 /** Les cases du plateau `scene` entre les deux bords de `enc`, à la moitié centrale de l'axe qui les sépare, où l'on tient
  *  debout depuis le départ du groupe (`tientDebout`). */
-function casesEntreLesBords(scene: Scene, enc: EncounterDef): Pt[] {
+function casesEntreLesBords(scene: Scene, enc: EncounterDef, cat: Catalogue = catalogueDuProcessus()): Pt[] {
   const depart = garanti(startOf(scene), scene.id, 'départ du groupe');
   const zone = rectJouable(scene);
   const [{ bord }] = bordsDuDeploiement(scene, enc, 1);
   const milieu = bord.w < zone.w
     ? { ...zone, x: zone.x + Math.floor(zone.w / 4), w: Math.ceil(zone.w / 2) }
     : { ...zone, y: zone.y + Math.floor(zone.h / 4), h: Math.ceil(zone.h / 2) };
-  const debout = tientDebout(scene, depart, new Set());
+  const debout = tientDebout(scene, depart, new Set(), cat);
   return casesDuRect(milieu).filter((p) => debout(p.x, p.y));
 }
 
@@ -107,19 +109,19 @@ const sansPersonne = (scene: Scene, cases: readonly Pt[]): Pt[] =>
   cases.filter((p) => !scene.entities.some((e) => e.kind === 'personnage' && e.pos.x === p.x && e.pos.y === p.y && !e.z));
 
 /** Les cases du milieu du plateau `scene` (`milieuDuPlateau`) où l'on tient debout. */
-const casesDuMilieu = (scene: Scene, enc: EncounterDef): Pt[] =>
-  sansPersonne(scene, casesEntreLesBords(scene, enc)).filter((p) => inRect(p, milieuDuPlateau(scene)));
+const casesDuMilieu = (scene: Scene, enc: EncounterDef, cat: Catalogue = catalogueDuProcessus()): Pt[] =>
+  sansPersonne(scene, casesEntreLesBords(scene, enc, cat)).filter((p) => inRect(p, milieuDuPlateau(scene)));
 
 /** Une case du milieu du plateau `scene`, sinon entre les deux bords, par un nombre du flux. */
-function caseAuMilieu(scene: Scene, enc: EncounterDef, tirage: () => number): Pt {
-  const milieu = casesDuMilieu(scene, enc);
-  const [p] = tirerDistincts(milieu.length ? milieu : casesEntreLesBords(scene, enc), 1, tirage);
+function caseAuMilieu(scene: Scene, enc: EncounterDef, tirage: () => number, cat: Catalogue = catalogueDuProcessus()): Pt {
+  const milieu = casesDuMilieu(scene, enc, cat);
+  const [p] = tirerDistincts(milieu.length ? milieu : casesEntreLesBords(scene, enc, cat), 1, tirage);
   return garanti(p, scene.id, 'case au milieu du plateau');
 }
 
 /** Les cases du milieu du plateau `scene` où dresser un autel : on en fait le tour, et l'on se tient à son pied. */
-function placesDAutel(scene: Scene, enc: EncounterDef): Pt[] {
-  const cases = casesDuMilieu(scene, enc), libre = new Set(cases.map((p) => tileKey(p.x, p.y)));
+function placesDAutel(scene: Scene, enc: EncounterDef, cat: Catalogue = catalogueDuProcessus()): Pt[] {
+  const cases = casesDuMilieu(scene, enc, cat), libre = new Set(cases.map((p) => tileKey(p.x, p.y)));
   return cases.filter((p) => !scene.entities.some((e) => e.kind === 'prop' && e.pos.x === p.x && e.pos.y === p.y)
     && [-1, 0, 1].every((dx) => [-1, 0, 1].every((dy) => libre.has(tileKey(p.x + dx, p.y + dy)))));
 }
@@ -152,39 +154,39 @@ function situationDe(s: Jeu, r: Extract<RencontreDuTour, { camps: unknown }>): {
 }
 
 /** Le plateau `scene` a-t-il ce que veut le scénario `x` : des lieux à disputer, à fouiller ou à parcourir, de l'eau où puiser, la place d'un autel ? */
-function plateauLePermet({ fin, objets, personne }: ScenarioDeBataille, scene: Scene): boolean {
+function plateauLePermet({ fin, objets, personne }: ScenarioDeBataille, scene: Scene, cat: Catalogue = catalogueDuProcessus()): boolean {
   const lieux = lieuxDuPlateau(scene);
   if ((fin?.genre === 'lieux' || objets?.ou === 'cache' || (personne && !personne.liee)) && !lieux.length) return false;
   if (objets?.lieux && !lieux.some(({ id }) => objets.lieux!.includes(id))) return false;
   const enc = scene.encounters.find((e) => e.adversaire);
-  return !personne?.liee || (!!enc && placesDAutel(scene, enc).length > 0);
+  return !personne?.liee || (!!enc && placesDAutel(scene, enc, cat).length > 0);
 }
 
 /** Les scénarios du réglage que la situation `situation` admet, que le plateau `scene` peut jouer et où défend l'une des factions `defense`. */
-const scenariosJouables = (s: Jeu, situation: SituationDeBataille, scene: Scene, defense: readonly (Id<'faction'> | undefined)[]): ScenarioDeBataille[] => (s.reglageDuTour?.scenarios ?? [])
-  .filter((x) => x.situations.includes(situation) && (!x.defenseurs || x.defenseurs.some((f) => defense.includes(f))) && plateauLePermet(x, scene));
+const scenariosJouables = (s: Jeu, situation: SituationDeBataille, scene: Scene, defense: readonly (Id<'faction'> | undefined)[], cat: Catalogue = catalogueDuProcessus()): ScenarioDeBataille[] => (s.reglageDuTour?.scenarios ?? [])
+  .filter((x) => x.situations.includes(situation) && (!x.defenseurs || x.defenseurs.some((f) => defense.includes(f))) && plateauLePermet(x, scene, cat));
 
 /** Le scénario de toute bataille du tour au lieu `lieu`, de plateau `scene`, si nulle bande n'y rentre : tiré d'avance au poids, chacun à clé propre, et gardé
  *  tant que le lieu l'admet, même s'il change de tenant dans le tour ; `undefined` sans aucun. PUR. */
-export function scenarioDuLieu(s: Jeu, lieu: IdDeLieu, scene: Scene): ScenarioDeBataille | undefined {
+export function scenarioDuLieu(s: Jeu, lieu: IdDeLieu, scene: Scene, cat: Catalogue = catalogueDuProcessus()): ScenarioDeBataille | undefined {
   const { graine, numero } = garanti(s.tourDeCampagne, 'tourDeCampagne', 'tour du lieu');
-  const jouables = scenariosJouables(s, situationDuLieu(s, lieu), scene, [factionQuiTient(s, lieu)]);
+  const jouables = scenariosJouables(s, situationDuLieu(s, lieu), scene, [factionQuiTient(s, lieu)], cat);
   return maxBy(jouables, ({ id, poids }) => Math.log(seedStream(hash32('scenario-du-lieu', graine, numero, lieu, id))()) / poids)?.item;
 }
 
 /** Ce que la bande `c` sait d'avance d'une bataille au lieu `lieu` (`scenarioDuLieu`) : son nom, sa phrase au rôle qu'elle y aurait, et le nom de
  *  celle qu'ouvre une bande qui rentre le défendre ; `null` sans scénario. PUR. */
 export interface BatailleDuLieu { label: string; annonce: string; siOnRentre: string | null }
-export function batailleDuLieu(s: Jeu, lieu: IdDeLieu, c: Compagnie): BatailleDuLieu | null {
+export function batailleDuLieu(s: Jeu, lieu: IdDeLieu, c: Compagnie, cat: Catalogue = catalogueDuProcessus()): BatailleDuLieu | null {
   const scene = sceneAuteurDuRegistre(garanti(s.worldMap && placeById(s.worldMap, lieu), lieu, 'lieu de la bataille').scene.id);
-  const scenario = scene && s.tourDeCampagne && scenarioDuLieu(s, lieu, scene);
+  const scenario = scene && s.tourDeCampagne && scenarioDuLieu(s, lieu, scene, cat);
   if (!scenario) return null;
   const tenant = tenantDe(s, { lieu });
   const { annonce, fin } = scenario;
   return {
     label: scenario.label,
     annonce: interpolate(tenantDeLaCompagnie(s, tenant, c) ? annonce.defense : annonce.attaque, fin?.genre === 'bords' ? { nombre: fin.count } : undefined),
-    siOnRentre: (s.reglageDuTour?.defense && tenant && situationDuLieu(s, lieu) !== 'gardee' && scenariosJouables(s, 'rentre', scene, [factionQuiTient(s, lieu)])[0]?.label) || null,
+    siOnRentre: (s.reglageDuTour?.defense && tenant && situationDuLieu(s, lieu) !== 'gardee' && scenariosJouables(s, 'rentre', scene, [factionQuiTient(s, lieu)], cat)[0]?.label) || null,
   };
 }
 
@@ -215,7 +217,7 @@ function campsPiegeurs(s: Jeu, r: Extract<RencontreDuTour, { camps: unknown }>, 
  *  ceux que sa situation et son plateau admettent (`scenariosJouables`) ; `null` sans aucun. La suite (`seedStream`) est dérivée du tour à clé propre : le défenseur
  *  que rien ne départage, puis le scénario, puis son lieu, ses objets, sa réserve et sa personne. Les lieux à fouiller sont ceux du
  *  plateau, ses objets au sol se posent sur le plateau de sa rencontre (`plateauDeLaRencontre`) ; et ce qui y surviendra (`evenementDeLaRencontre`). PUR. */
-export function scenarioDeLaRencontre(s: Jeu, r: Extract<RencontreDuTour, { camps: unknown }>, scene: Scene): ScenarioTire | null {
+export function scenarioDeLaRencontre(s: Jeu, r: Extract<RencontreDuTour, { camps: unknown }>, scene: Scene, cat: Catalogue = catalogueDuProcessus()): ScenarioTire | null {
   const { graine, numero } = garanti(s.tourDeCampagne, 'tourDeCampagne', 'tour de la rencontre');
   const tirage = seedStream(hash32('scenario', graine, numero, ...clesDeLaRencontre(r)));
   const auSort = Math.floor(tirage() * r.camps.length);
@@ -223,9 +225,9 @@ export function scenarioDeLaRencontre(s: Jeu, r: Extract<RencontreDuTour, { camp
   const defend = defenseur ?? auSort;
   const membres = (camp: number): string[] => r.camps[camp].flatMap((id) => membresDebout(s, id).map((h) => h.id));
   const lieux = lieuxDuPlateau(scene);
-  const jouables = scenariosJouables(s, situation, scene, r.camps[defend].map((id) => compagnieParId(s, id)?.faction)).filter((x) => (!x.reserve || membres(defend).length > 1));
+  const jouables = scenariosJouables(s, situation, scene, r.camps[defend].map((id) => compagnieParId(s, id)?.faction), cat).filter((x) => (!x.reserve || membres(defend).length > 1));
   if (!jouables.length) return null;
-  const duLieu = 'lieu' in r && situation !== 'rentre' ? scenarioDuLieu(s, r.lieu.lieu, scene) : undefined;
+  const duLieu = 'lieu' in r && situation !== 'rentre' ? scenarioDuLieu(s, r.lieu.lieu, scene, cat) : undefined;
   const scenario = duLieu && jouables.includes(duLieu) ? duLieu : tirerAuPoids(jouables, tirage);
   const { fin, objets, reserve, personne } = scenario;
   const evenement = evenementDeLaRencontre(s, r);
@@ -246,11 +248,11 @@ export function scenarioDeLaRencontre(s: Jeu, r: Extract<RencontreDuTour, { camp
       const [{ id: fond }] = tirerDistincts(lieux.filter(({ id }) => o.lieux!.includes(id)), 1, tirage);
       return Array.from({ length: nombreTire(o.count, tirage) }, () => ({ fond }));
     }
-    return tirerDistincts(casesEntreLesBords(scene, encounter()), nombreTire(o.count, tirage), tirage).map((p) => ({ case: p }));
+    return tirerDistincts(casesEntreLesBords(scene, encounter(), cat), nombreTire(o.count, tirage), tirage).map((p) => ({ case: p }));
   };
   const laPersonne = ({ preset, prime, liee }: NonNullable<ScenarioDeBataille['personne']>): PersonneTiree => {
-    if (!liee) return { preset, prime: lotsTires(prime, tirage), pos: caseAuMilieu(scene, encounter(), tirage), itineraire: tirerDistincts(lieux, Infinity, tirage).map(({ id }) => id) };
-    const [autel] = tirerDistincts(placesDAutel(scene, encounter()), 1, tirage);
+    if (!liee) return { preset, prime: lotsTires(prime, tirage), pos: caseAuMilieu(scene, encounter(), tirage, cat), itineraire: tirerDistincts(lieux, Infinity, tirage).map(({ id }) => id) };
+    const [autel] = tirerDistincts(placesDAutel(scene, encounter(), cat), 1, tirage);
     return { preset, prime: lotsTires(prime, tirage), pos: { x: autel.x, y: autel.y + 1 }, autel: { decor: liee.decor, ...(liee.aSesPieds ? { aSesPieds: liee.aSesPieds } : {}), pos: autel }, itineraire: [] };
   };
   return {

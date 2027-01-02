@@ -354,7 +354,7 @@ function jugerLaSommation(get: Get, set: Set, step: CascadeStep): void {
   if (!vainqueur) return;
   const jet = garanti(step.result, step.id, 'jet de la sommation');
   const gagne = jet.success && !(estJete(jet) && jet.statuQuo);
-  const menace = gagne ? (estJete(jet) ? oppositionDeLEtape(step, jet)?.netSL : undefined) ?? jet.sl : 0;
+  const menace = gagne ? (estJete(jet) ? oppositionDeLEtape(step, jet, s.catalogue)?.netSL : undefined) ?? jet.sl : 0;
   if (gagne && consenties(s, p, vainqueur, menace).includes(condition)) return livrerLaPlace(get, set, p, condition);
   dire(get, lieu, { suite: 'refus', condition, par: designeLaCompagnie(s, vainqueur.meneur.id) });
 }

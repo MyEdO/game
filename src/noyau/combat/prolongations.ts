@@ -65,7 +65,7 @@ function sortsAProlonger(get: Get, set: SetFn, minute: number): SortAProlonger[]
   for (const c of porteursDesFins(get, set, minute)) for (const offre of pendingPlusExtensions(c)) {
     if (prolongationDue(offre, minute)) duSort(offre.sourceSpellId, offre.casterId, offre.label, c).porteurs.push({ c, offre });
   }
-  for (const z of zonesEnJeu(get())) {
+  for (const z of zonesEnJeu(get(), get().catalogue)) {
     const lancer = aProlonger(z, minute, get().catalogue) ? lancerDe(z) : undefined;
     if (lancer) duSort(lancer.spellId, lancer.casterId, z.label).zones.push(z);
   }
@@ -127,7 +127,7 @@ function trancher(get: Get, set: SetFn, sort: SortAProlonger, minute: number, te
   if (sort.zones.length) {
     const duree: BattleZone['duration'] = battle ? { scale: 'rounds', left: 1 } : { scale: 'clock', until: minute + TIME_COST.combatRound };
     const apres = new Map(sort.zones.map((z) => [z, { ...z, duration: duree }]));
-    lignes.push(...changerLesZones(get, set, zonesEnJeu(get()).flatMap((z) => (!apres.has(z) ? [z] : tenu ? [apres.get(z)!] : []))));
+    lignes.push(...changerLesZones(get, set, zonesEnJeu(get(), catalogue).flatMap((z) => (!apres.has(z) ? [z] : tenu ? [apres.get(z)!] : []))));
     if (!tenu) accorderLesSols(get, set, [...apres.keys()]);
     lignes.push(...[...apres.values()].map((z) => (tenu ? entreeDeZone(z, 'posee', minute) : entreeDeZone(z, 'dissipee'))));
   }
@@ -151,7 +151,7 @@ export function etapesDesProlongations(get: Get, set: SetFn, minute: number): { 
 }
 
 /** Une zone d'un Sort « + » s'épuise-t-elle d'ici la minute `fin` dans la scène du groupe ? LDB 47 l.309 */
-export const zoneAProlongerDIci = (get: Get, fin: number): boolean => zonesEnJeu(get()).some((z) => aProlonger(z, fin, get().catalogue));
+export const zoneAProlongerDIci = (get: Get, fin: number): boolean => zonesEnJeu(get(), get().catalogue).some((z) => aProlonger(z, fin, get().catalogue));
 
 /** Le Sort visé par `step`, par les ids stables de son sort et de son lanceur, et la minute de sa fin. */
 function sortDeLEtape(get: Get, set: SetFn, lanceur: Combatant, { meta }: CascadeStep): { sort: SortAProlonger; minute: number } | undefined {

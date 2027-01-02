@@ -139,5 +139,5 @@ export const scenario: TestScenario = {
   title: 'Le Caveau piégé',
   tests: 'Vitrine Flow+Condition : interactions (levier → drapeau, clé → inventaire), condition composée (clé OU levier) ET NON alarme pour la herse, dalle piégée = Test d’Athlétisme à branches (esquive / piques + À Terre + alarme).',
   partyNote: 'Pré-tirés',
-  construire: (idNeuf, cat) => ({ party: tousLesHerosDeScenario(idNeuf), scene: construireScene(cat), narratif: construireNarratif() }),
+  construire: (idNeuf, cat) => ({ party: tousLesHerosDeScenario(idNeuf, cat), scene: construireScene(cat), narratif: construireNarratif() }),
 };

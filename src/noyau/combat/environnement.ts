@@ -106,7 +106,7 @@ export function firedAttackBlock(get: Get, active: Combatant, target: Combatant,
   // Arme effectivement testée + distance PAR CETTE ARME (#BUG-A, poule-et-œuf) : choix EXPLICITE (poste
   // servi → `weaponUid`) sinon chaque candidate de mêlée évaluée avec SA PROPRE géométrie (`pickAttackWeapon`,
   // MÊME arbitrage que `firedWeapon`) — le gate ne doit pas mentir sur une AUTRE arme que celle qui tirera.
-  const w = pickAttackWeaponList(get().scene, b?.combatants, active, target, weaponUid);
+  const w = pickAttackWeaponList(get().scene, b?.combatants, active, target, weaponUid, get().catalogue);
   const separation = b && motifDeSeparation(b.combatants, active, target, get().catalogue, w.uid);
   if (separation) return { motif: separation };
   if (b && tropCourteDuBord(b.combatants, active, target, w, get().catalogue)) return { motif: 'allongeDuBord', arme: dataLabel(w.label) };
@@ -134,7 +134,7 @@ export function firedAttackBlock(get: Get, active: Combatant, target: Combatant,
     const battle = get().battle;
     const ship = battle ? shipOfCrew(battle.combatants, active.id) : undefined;
     const heading = capEnCombat(get(), ship?.id ?? active.id);
-    const support = corpsDe(ship?.pos ? ship : active), vise = corpsDe(battle ? corpsQuiPorte(battle.combatants, target) : target);
+    const support = corpsDe(ship?.pos ? ship : active), vise = corpsDe(battle ? corpsQuiPorte(battle.combatants, target, get().catalogue) : target);
     if (!mountedWeaponBears(w, heading, support && vise && directionDesCorps(get().scene, support, vise, get().catalogue)))
       return { motif: 'tirHorsArc', arme: dataLabel(w.label), cote: w.mountSide };
   }
@@ -222,8 +222,8 @@ export function attackEnv(
   const viseeDe = (from: PointDeVue) => pointVise(scene, from, target, voit, cat);
   // Corps du couvert d'arête : l'attaquant par sa géométrie d'attaque (`attackGeomOf`) ; la cible avec le corps qui
   // la porte (`corpsQuiPorte`), ou son point visé quand sa `pos` n'est qu'une ancre de la scène (`ancreDeLaScene`).
-  const corpsA = corpsDe(enBataille ? attackGeomOf(enBataille, attacker, weapon) : attacker);
-  const corpsVise = corpsDe(enBataille ? corpsQuiPorte(enBataille.combatants, target) : target);
+  const corpsA = corpsDe(enBataille ? attackGeomOf(enBataille, attacker, weapon, cat) : attacker);
+  const corpsVise = corpsDe(enBataille ? corpsQuiPorte(enBataille.combatants, target, cat) : target);
   const corpsC = ancreDeLaScene(target) ? corpsA && { pos: viseeDe(pointDeVueDe({ ...corpsA, altitude: attacker.altitude }, corpsA.pos)) } : corpsVise;
   if (weapon.type === 'distance') {
     const battle = garanti(enBataille, attacker.id, 'combat du tir');
@@ -243,7 +243,7 @@ export function attackEnv(
     if (subi) poser(ligneDAttaqueDuCiel(subi, canal, cat));
     // Commandant d'équipe (AA 86 l.29-35) : un chef de pièce dirigé tire au score de Projectiles de son
     // commandant — re-validé ICI (vivant + à portée de voix) → un delta sur la base du chef (aperçu ET résolution).
-    poser(teamCommandMod(scene, attacker, weapon, battle.combatants));
+    poser(teamCommandMod(scene, attacker, weapon, battle.combatants, cat));
     couvrir(couvertContreLeTir(scene, (sansStructure) => (sansStructure ? regard(true) : los), attacker, corpsA!, corpsC!, target, battle.combatants, cat));
     obscurite.forEach(poser); // sommée sous le plafond de `combineMods` (LDB 14 l.93)
     // Tir en bougeant (LDB 14 l.70 ; CRB 036 l.161) : sous `avantLeTir`, le seul déplacement déjà parcouru avant l'Action de
@@ -280,7 +280,7 @@ export function attackEnv(
   // Flanc/dos (LDB 14 l.62) : attaquer un adversaire ENGAGÉ dans le dos ou sur les côtés —
   // orientation du défenseur AVANT cette attaque (il se retourne vers l'attaquant ENSUITE, applyAttackResult) ; DPG 26 l.34.
   const tFacing = capEnCombat(get(), target.id);
-  const flankRear = !!(tFacing && isEngaged(target, get().battle?.combatants ?? []) && corpsA && corpsVise && isFlankOrRear(tFacing, directionDesCorps(scene, corpsVise, corpsA, cat)));
+  const flankRear = !!(tFacing && isEngaged(target, get().battle?.combatants ?? [], cat) && corpsA && corpsVise && isFlankOrRear(tFacing, directionDesCorps(scene, corpsVise, corpsA, cat)));
   if (flankRear && !assiseFerme(target, cat)) poser(ligneDeRegle('attaque-de-flanc-ou-de-dos', 'flanc-ou-dos', undefined, cat));
   if (denivele > STEP_MAX_M && !reglesIgnorees(attacker, weapon, cat).has('cible-en-contrebas')) poser(ligneDeRegle('cible-en-contrebas', 'en-contrebas', undefined, cat));
   if (-denivele > STEP_MAX_M) poser(ligneDeRegle('cible-en-contrebas', 'en-hauteur', undefined, cat));
@@ -334,7 +334,7 @@ export function distanceDeLAttaque(
 ): number {
   const { scene, battle } = s;
   if (seLargue(weapon, cat)) return hauteurDeLargage(attacker) / sceneMetresPerTile(scene);
-  const [frappeur, vise] = battle ? [attackGeomOf(battle, attacker, weapon), combatGeomOf(battle, target)] : [attacker, target];
+  const [frappeur, vise] = battle ? [attackGeomOf(battle, attacker, weapon, cat), combatGeomOf(battle, target, cat)] : [attacker, target];
   return weapon.type === 'distance' ? distanceDeCombat(scene, frappeur, vise, cat, voileDuLieu(s, attacker)) : distanceDeContact(scene, frappeur, vise, cat);
 }
 

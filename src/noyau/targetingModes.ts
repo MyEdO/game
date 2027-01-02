@@ -107,6 +107,7 @@ import {
   type HoverTargeting,
   type RefusDAttaque,
 } from './apercusDuCiblage';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
 /** Aperçu d'un mode à ciblage TUILE (#198) — au survol souris/curseur clavier d'une case VALIDE
  *  (`tileValidAt` déjà vrai). `target` ancre le réticule (case d'arrivée / centre de zone) ; `path`
@@ -139,7 +140,7 @@ export interface TargetingMode {
   /** CONSIGNE de la phase : ce que la carte attend du joueur (clé du catalogue `src/i18n`). Absente = mode ordinaire. */
   consigne?: MsgKey;
   affordance?(get: Get<Jeu>, active: Combatant, target: Combatant): HoverTargeting;
-  candidates?(get: Get<Jeu>, active: Combatant): Combatant[];
+  candidates?(get: Get<Jeu & Partial<CatalogueDeLaPartie>>, active: Combatant): Combatant[];
   commitCombatant?(get: Get, set: Set, active: Combatant, id: string, opts?: BattleClickOpts): void;
   /** Ce clic-token, sur CETTE cible, n'ouvre-t-il qu'un CHOIX D'ÉCRAN — le paramètre borné qui reste
    *  à demander — sans rien commettre au jeu ? PUR. Vrai = le geste se joue ENTIER chez l'ÉMETTEUR :
@@ -148,7 +149,7 @@ export interface TargetingMode {
   electionLocale?(get: Get, id: string): boolean;
   tileValidAt?(get: Get<Jeu & Partial<CatalogueDeLaPartie>>, active: Combatant, pt: Pt): boolean;
   commitTile?(get: Get, set: Set, active: Combatant, pt: Pt): void;
-  tilePreview?(get: Get<Jeu>, active: Combatant, pt: Pt): TilePreview | null;
+  tilePreview?(get: Get<Jeu & Partial<CatalogueDeLaPartie>>, active: Combatant, pt: Pt): TilePreview | null;
 }
 
 /** Mode-CASE COMPLET : `tileValidAt`/`commitTile`/`tilePreview` tous requis — un mode qui cible des
@@ -264,7 +265,7 @@ function attackAffordance(get: Get, active: Combatant, target: Combatant): Hover
   const cat = catalogueDu(s);
   const piece = pieceQueLeClicSert(get, active, target);
   if (piece) {
-    const join = isPosteManned(piece, battle.combatants);
+    const join = isPosteManned(piece, battle.combatants, cat);
     return { kind: 'ok', line: 'solid', title: t(join ? 'consigne.titre.renfort' : 'consigne.titre.servir', { piece: dataLabel(piece.item.label) }), skill: t(join ? 'consigne.poste.renfort' : 'consigne.poste.chef'), base: 0, mod: 0, dmg: null };
   }
   const option = selectedAttackOption(s.scene, active, battle, cat);
@@ -315,8 +316,8 @@ function attackAffordance(get: Get, active: Combatant, target: Combatant): Hover
 }
 
 /** Alliés soignables à portée de `active` (soi et son camp au contact). */
-const soignablesAPortee = (s: Jeu, active: Combatant): Combatant[] =>
-  (s.battle ? campAuContact(s.scene, s.battle, active).filter((c) => estSoignable(s, active, c)) : []);
+const soignablesAPortee = (s: Jeu, active: Combatant, cat: Catalogue = catalogueDuProcessus()): Combatant[] =>
+  (s.battle ? campAuContact(s.scene, s.battle, active, cat).filter((c) => estSoignable(s, active, c)) : []);
 
 /** Mode SOIN (Guérison, LDB 09 ; Dextérité sous Bandages, LDB 74 l.41) : réticule « Soigner » sur soi + alliés
  *  adjacents qu'un soin de combat ouvert par `active` atteint (`ouvertureDuSoin`) ; à portée sans soin de combat, la
@@ -324,7 +325,7 @@ const soignablesAPortee = (s: Jeu, active: Combatant): Combatant[] =>
 function healAffordance(get: Get, active: Combatant, target: Combatant): HoverTargeting {
   const s = get();
   const cat = catalogueDu(s);
-  if (!soignablesAPortee(s, active).some((c) => c.id === target.id)) return { kind: 'none' };
+  if (!soignablesAPortee(s, active, cat).some((c) => c.id === target.id)) return { kind: 'none' };
   const ouverture = ouvertureDuSoin(s, active, target);
   if (!estUneOuverture(ouverture)) return { kind: 'invalid', reason: 'sans-soin-de-combat' };
   return { kind: 'ok', line: 'solid', title: t('consigne.titre.soin'), skill: libelleDuSoin(ouverture.test, cat, ouverture.mode), base: 0, mod: 0, dmg: null };
@@ -402,7 +403,7 @@ export function lancerLaManoeuvre(get: Get, set: Set, passe: LaissezPasser, acti
   const battle = get().battle!;
   set({ battle: { ...battle, action: null, selectedAttack: undefined, preview: null } });
   if (!option.def?.stat) return jouerLaManoeuvreSansTest(get, set, passe, active, option.id, cible);
-  const etape = etapeDeManoeuvre(get, active, { attaque: option.id, cible: cible?.id, avantage: option.modeDAvantage === 'variable' ? spendableAdvantage(battle, active) : option.cost.advantage, passe });
+  const etape = etapeDeManoeuvre(get, active, { attaque: option.id, cible: cible?.id, avantage: option.modeDAvantage === 'variable' ? spendableAdvantage(battle, active, get().catalogue) : option.cost.advantage, passe });
   if (etape) ouvrirLEtape(get, set, etape, t('fenetre.manoeuvre'));
 }
 
@@ -474,8 +475,8 @@ function attackClickCommit(get: Get, set: Set, active: Combatant, id: string, op
   // Tap 2 : COMMIT. Choix parmi les corps de la case qu'aucun bord fermé ne cache (LDB 14 l.179 ; EW 16 l.11) AVANT toute résolution — on n'ouvre la
   // modale qu'une fois (skipMountChoice évite la ré-entrée après le choix).
   if (!opts?.skipMountChoice) {
-    const porteur = corpsQuiPorte(battle.combatants, target);
-    const ids = [...battle.combatants.filter((c) => c !== porteur && corpsQuiPorte(battle.combatants, c) === porteur), porteur]
+    const porteur = corpsQuiPorte(battle.combatants, target, cat);
+    const ids = [...battle.combatants.filter((c) => c !== porteur && corpsQuiPorte(battle.combatants, c, cat) === porteur), porteur]
       .filter((c) => campOf(c) !== 'groupe' && !isOutOfAction(c, cat) && !bordQuiSepare(battle.combatants, active, c, cat)).map((c) => c.id);
     if (ids.length > 1) {
       set({ pendingMountTarget: { ids, intentionId: opts?.intentionId } });
@@ -528,9 +529,9 @@ function attackClickCommit(get: Get, set: Set, active: Combatant, id: string, op
     const definitif = emettreLeDeplacement(get, set, active) || mene.definitif;
     noteApproachMove(active, chargeFrom); // LDB 21 l.27 — événement EN ATTENTE : purgé si la charge est annulée avant le jet
     set({ battle: { ...get().battle!, ...prendreToutLeMouvement(battle, active, echelleDe(get().scene), cat), action: null, preview: null } });
-    const elanAvantCharge = spendableAdvantage(get().battle, active);
+    const elanAvantCharge = spendableAdvantage(get().battle, active, cat);
     const repondu = declarerLaCharge(get, set, active, target, plan.adv); // LDB 10 l.498
-    const advGained = spendableAdvantage(get().battle, active) - elanAvantCharge;
+    const advGained = spendableAdvantage(get().battle, active, cat) - elanAvantCharge;
     pa = { attackerId: active.id, targetId: target.id, location: null, result: null, fromCharge: true, ...(repondu || definitif ? {} : { chargeUndo: { ...chargeUndo, advGained } }), ...(option.freeManeuverId ? { freeManeuverId: option.freeManeuverId } : {}), ...(option.weaponUid ? { weaponUid: option.weaponUid } : {}) };
   } else {
     if (plan.kind === 'deplacementEtAttaque') {
@@ -557,8 +558,8 @@ function attackClickCommit(get: Get, set: Set, active: Combatant, id: string, op
       // #BUG-A : une arme personnelle n'hérite jamais de l'allonge de la coque servie) — PAS weapons[0],
       // sinon un héros mixte mêlée+distance ne pourrait jamais tirer une cible éloignée (LDB 62 l.282).
       const battleNow = get().battle!;
-      const w = pickAttackWeapon(get().scene, battleNow, active, target, option.weaponUid);
-      if (w.type === 'melee' && distanceDeContact(get().scene, attackGeomOf(battleNow, active, w), combatGeomOf(battleNow, target), cat) > reachTiles(w, echelleDe(get().scene))) {
+      const w = pickAttackWeapon(get().scene, battleNow, active, target, option.weaponUid, cat);
+      if (w.type === 'melee' && distanceDeContact(get().scene, attackGeomOf(battleNow, active, w, cat), combatGeomOf(battleNow, target, cat), cat) > reachTiles(w, echelleDe(get().scene))) {
         refuserGesteDuSiege(get, set, { motif: 'meleeOutOfRange' }); // aucune arme à distance dispo → mêlée hors de portée
         return;
       }
@@ -603,9 +604,9 @@ function castClickCommit(get: Get, set: Set, active: Combatant, id: string): voi
 // ───────────────────────────────────────────────────────────────────────────
 
 /** Le combattant que le mode `teleportation` déplace (`crochetDeTeleportation`). */
-export const teleporteDe = (s: Pick<Jeu, 'battle' | 'scene'>): Combatant | undefined => {
+export const teleporteDe = (s: Pick<Jeu, 'battle' | 'scene'>, cat: Catalogue = catalogueDuProcessus()): Combatant | undefined => {
   const id = s.battle?.teleportes?.[0]?.id;
-  return id === undefined ? undefined : inBattleId(s.battle, id) ?? decorVise(s.scene, id);
+  return id === undefined ? undefined : inBattleId(s.battle, id) ?? decorVise(s.scene, id, cat);
 };
 
 function pushCommitTile(get: Get, set: Set, active: Combatant, pt: Pt): void {
@@ -658,7 +659,7 @@ const HEAL_MODE = {
   id: 'soins', affordance: healAffordance,
   candidates: (get, active) => {
     const s = get();
-    return soignablesAPortee(s, active).filter((c) => estUneOuverture(ouvertureDuSoin(s, active, c)));
+    return soignablesAPortee(s, active, catalogueDu(s)).filter((c) => estUneOuverture(ouvertureDuSoin(s, active, c)));
   },
   // L'acte d'ouverture et son refus vivent dans `ouvrirLaGuerison` ; la fenêtre bascule l'acte (`jetRegler('cascade', 'acte')`).
   commitCombatant: (get, _set, _active, id) => get().ouvrirLaGuerison(id),
@@ -737,7 +738,7 @@ const TELEPORT_MODE = {
   tileValidAt: (get, _active, pt) => !!get().battle?.reachable.has(tileKey(pt.x, pt.y, pt.z)),
   commitTile: (get, set, _active, pt) => poserLeTeleporte(get, set, pt),
   tilePreview: (get, _active, pt) => {
-    const depart = teleporteDe(get())?.pos;
+    const s = get(), depart = teleporteDe(s, catalogueDu(s))?.pos;
     return depart ? { target: pt, path: [depart, pt], label: t('consigne.titre.teleportation') } : null;
   },
 } satisfies TileTargetingMode;

@@ -207,9 +207,9 @@ function rendreLInversion(get: Get, set: SetFn, renoncent: readonly string[], im
   const policy = getTestPolicy(cat);
   // `jetDIncantationReecrit` y remet les modificateurs propres au Test.
   const nu = { roll: res.roll, ...cibleDuLancement(res) };
-  const { sl, success } = evaluateTest(res.roll, cibleBrute(nu), undefined, policy);
+  const { sl, success } = evaluateTest(res.roll, cibleBrute(nu), undefined, policy, cat);
   const pose = { ...nu, sl, success };
-  const rejoue = rejeuSansLaLigne(pose, imposee, policy);
+  const rejoue = rejeuSansLaLigne(pose, imposee, policy, cat);
   const patch = jetDIncantationReecrit(s, pc, caster, { ...rejoue, ...(res.drDeSequelle ? { drDeSequelle: res.drDeSequelle } : {}) });
   if (patch) reglerLIncantation(set, patch);
 }
@@ -337,7 +337,7 @@ export function appliquerLeContreSort(get: Get, set: SetFn, step: CascadeStep): 
     if (!estJete(r)) return [];
     const jeteur = garanti(porteurParId(s, p.id), p.id, 'jeteur du Contre-sort');
     const propre = p.forcee ? { ...r, forcee: true as const } : r;
-    const counterT = hydrateTR({ ...propre, success: verdictNaturel(propre, policy), base: p.base }, cat);
+    const counterT = hydrateTR({ ...propre, success: verdictNaturel(propre, policy, cat), base: p.base }, cat);
     return [{ jeteur, teste: p.teste, out: counterspellOutcomeFrom(jeteur, counterT, aT, cat, p.teste) }];
   });
   const retenue = issues.find((i) => i.out.dispelled) ?? maxBy(issues, (i) => i.out.counter.sl)?.item;

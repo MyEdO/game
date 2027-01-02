@@ -34,6 +34,7 @@ import { apresLeReport, ecrireActeur, fichesDeLaCourse, possessionsDesBetesTouch
 import { combatantsWithinRadius } from './monde/combatGeometry';
 import { distanceDeCombat } from './monde/lineOfSight';
 import { estLeNavireDeCampagne } from './monde/coqueDeCampagne';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
 /** L'action d'un combattant `id` qui manque son Test se voit comme son coup manqué. */
 export function montrerLEchec(etat: Jeu, id: string): void {
@@ -93,7 +94,7 @@ export function ventsDuLancement(s: Pick<Jeu, 'battle'>, pc: Pick<IncantationEnC
 export function exposeAuxVents(s: Jeu, lanceur: Combatant, cat: Catalogue): boolean {
   return acteursEnJeu(s).some((w) => passifsDesObjetsPortes(w, cat).some(({ ops }) => ops.some((op) => op.op === 'ventsSurLesSorts'
     && (!s.battle || w.id === lanceur.id
-      || (!!w.pos && combatantsWithinRadius(s.scene, w.pos, w.altitude, porteeEnCases(op.radiusM, sceneMetresPerTile(s.scene)), [lanceur], undefined, (_centre, c) => distanceDeCombat(s.scene, w, c, cat)).length > 0)))));
+      || (!!w.pos && combatantsWithinRadius(s.scene, w.pos, w.altitude, porteeEnCases(op.radiusM, sceneMetresPerTile(s.scene)), [lanceur], undefined, (_centre, c) => distanceDeCombat(s.scene, w, c, cat), cat).length > 0)))));
 }
 
 /** Les Vents que subit le Test de `lanceur` pour `sort` : aucun pour une Prière, ni défavorables pour qui les ignore.
@@ -106,7 +107,7 @@ export function ventsSubis(vents: Vents, lanceur: Combatant, sort: SpellLike) {
 
 /** La ligne de `vents` qu'annonce un jet d'Incantation ou de Focalisation : avant le dé, seulement connus de son camp
  *  (Seconde vue) ; une fois le dé tombé, toujours. `null` sans Vents actifs. LDB 46 l.182-192 */
-export function ventsAnnonces(vents: Vents, lanceur: Combatant, sort: SpellLike, jete: boolean): ModLine | null {
+export function ventsAnnonces(vents: Vents, lanceur: Combatant, sort: SpellLike, jete: boolean, cat: Catalogue = catalogueDuProcessus()): ModLine | null {
   const subis = ventsSubis(vents, lanceur, sort);
-  return subis && (jete || subis.connusDe.includes(campOf(lanceur))) ? windsModLine(subis) : null;
+  return subis && (jete || subis.connusDe.includes(campOf(lanceur))) ? windsModLine(subis, cat) : null;
 }

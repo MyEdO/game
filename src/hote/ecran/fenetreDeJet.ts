@@ -91,6 +91,7 @@ import { tablesDeJeu } from './taverne';
 import { destinEnJeu, victoire, texteDuDocument } from './finDuCombat';
 import { TON_DE_L_ISSUE } from './zones';
 import { categorieDeLEntreeDeLEnjeu, interpolerLEnjeu, texteDeLEnjeu } from '../../data/schemas/catalogue/enjeux';
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 
 export type Combat = NonNullable<Projection['combat']>;
 
@@ -110,14 +111,14 @@ const puces = (id: string, cat: Catalogue, mods: readonly ModLine[] | undefined,
 
 type LigneDeTest = Extract<LigneDeJet, { genre: 'test' }>;
 
-const difficulteDuJet = (c: LigneDeTest['composition']): string | null =>
-  c?.difficulty ? difficultyText(c.difficulty, c.difficultyCombined) : null;
+const difficulteDuJet = (c: LigneDeTest['composition'], cat: Catalogue = catalogueDuProcessus()): string | null =>
+  c?.difficulty ? difficultyText(c.difficulty, c.difficultyCombined, cat) : null;
 
 /** Le détail d'un jet : la composition de sa cible, puis `enPlus` ; `null` sans rien à dire. */
-function detailDuJet(l: LigneDeTest, enPlus: readonly string[]): string | null {
+function detailDuJet(l: LigneDeTest, enPlus: readonly string[], cat: Catalogue = catalogueDuProcessus()): string | null {
   const { composition: c, cible } = l;
   if (cible === null || !c) return null;
-  const difficulte = difficulteDuJet(c);
+  const difficulte = difficulteDuJet(c, cat);
   const lignes = [
     ...(c.base === null ? [] : [t('ecran.jet.base', { base: c.base })]),
     ...(difficulte === null ? [] : [difficulte]),
@@ -141,12 +142,12 @@ const jeteur = (etat: Jeu, id: string | null): Pick<Jet, 'qui' | 'combattant'> =
 const verdictDuTest = (reussi: boolean) => ({ verdict: t(reussi ? 'ecran.jet.reussite' : 'ecran.jet.echec'), ton: reussi ? 'reussite' as const : 'echec' as const });
 
 /** Une rangée du duel, avec le détail de la cible quand elle est publiée. */
-export function jetDuDuel(etat: Jeu, id: string, l: LigneDeTest, enPlus: readonly string[] = []): Jet {
+export function jetDuDuel(etat: Jeu, id: string, l: LigneDeTest, enPlus: readonly string[] = [], cat: Catalogue = catalogueDuProcessus()): Jet {
   const element = jetDeLaLigne(etat, id, l);
   if (l.etat === 'masque' || l.porteurHorsDeVue) return element;
   return {
     ...element,
-    detail: detailDuJet(l, enPlus),
+    detail: detailDuJet(l, enPlus, cat),
   };
 }
 
@@ -164,20 +165,20 @@ export const drNetVuDe = (id: string, { gagnante, drNet }: NonNullable<JetEnVue[
 
 /** Une posture de tir, en lecture seule (son contrôle vit à la console) : son état, ce qu'elle change à la demande, ou
  *  ce que dit une posture armée que ce tir ne prend pas. */
-const posture = (id: string, p: FenetreDAttaque['tirDansLeTas'], sansObjet: 'attaque.tas.noteSansObjet' | 'attaque.immobile.noteSansObjet'): Puce | null =>
-  p && puce(id, p.etat, null, p.sansObjet ? t(sansObjet, { raison: humanizeRefus(p.sansObjet) }) : p.note, p.sansObjet ? 'alerte' : 'neutre');
+const posture = (id: string, p: FenetreDAttaque['tirDansLeTas'], sansObjet: 'attaque.tas.noteSansObjet' | 'attaque.immobile.noteSansObjet', cat: Catalogue = catalogueDuProcessus()): Puce | null =>
+  p && puce(id, p.etat, null, p.sansObjet ? t(sansObjet, { raison: humanizeRefus(p.sansObjet, cat) }) : p.note, p.sansObjet ? 'alerte' : 'neutre');
 
 /** Le corps de la fenêtre d'attaque : l'arme, la cible, les Dégâts, les postures de tir, la ligne de l'attaquant et
  *  celle de la défense (à jeter ou tombées ; au détail de l'attaquant, l'enjeu de sa manœuvre et l'issue que l'inversion du dé donnerait), le DR
  *  net, l'issue ou l'attente d'une Défense. */
-function corpsDeLAttaque(etat: Jeu, a: FenetreDAttaque, lecture: JetEnVue | undefined): Element[] {
+function corpsDeLAttaque(etat: Jeu, a: FenetreDAttaque, lecture: JetEnVue | undefined, cat: Catalogue = catalogueDuProcessus()): Element[] {
   const cible = jeteur(etat, a.cibleId);
   const inversion = a.influences.inversion?.apercu ?? null;
   const rangees = places(lecture?.lignes ?? []);
   const [jetDAttaque, jetDeDefense] = [rangees.get('attaquant'), rangees.get('defenseur')];
-  const defense = jetDeDefense?.genre === 'test' ? jetDuDuel(etat, 'defense', jetDeDefense) : null;
+  const defense = jetDeDefense?.genre === 'test' ? jetDuDuel(etat, 'defense', jetDeDefense, undefined, cat) : null;
   const defenseAnnoncee = defense && jetDeDefense?.genre === 'test' && jetDeDefense.etat === 'aJouer'
-    ? { ...defense, detail: difficulteDuJet(jetDeDefense.composition) } : defense;
+    ? { ...defense, detail: difficulteDuJet(jetDeDefense.composition, cat) } : defense;
   const enPlus = [...enjeuDeLaManoeuvre(etat), ...(inversion ? [t('ecran.attaque.inversion', { d100: inversion.roll, dr: avecSigne(inversion.sl), verdict: verdictDuTest(inversion.success).verdict })] : [])];
   const issueVisible = lecture?.lignes.every((l) => l.etat === 'revele');
   const elements: (Element | null)[] = [
@@ -187,28 +188,28 @@ function corpsDeLAttaque(etat: Jeu, a: FenetreDAttaque, lecture: JetEnVue | unde
     a.toucheDOffice === null ? null : ligne('toucheDOffice', a.toucheDOffice),
     a.sansEquipe === null ? null : ligne('sansEquipe', a.sansEquipe, 'alerte'),
     a.sansEffet === null ? null : ligne('sansEffet', a.sansEffet, 'alerte'),
-    posture('tirDansLeTas', a.tirDansLeTas, 'attaque.tas.noteSansObjet'),
-    posture('tirImmobile', a.tirImmobile, 'attaque.immobile.noteSansObjet'),
-    a.bloque === null ? null : ligne('bloque', humanizeRefus(a.bloque), 'alerte'),
-    jetDAttaque?.genre === 'test' ? jetDuDuel(etat, 'jet', jetDAttaque, enPlus) : null,
+    posture('tirDansLeTas', a.tirDansLeTas, 'attaque.tas.noteSansObjet', cat),
+    posture('tirImmobile', a.tirImmobile, 'attaque.immobile.noteSansObjet', cat),
+    a.bloque === null ? null : ligne('bloque', humanizeRefus(a.bloque, cat), 'alerte'),
+    jetDAttaque?.genre === 'test' ? jetDuDuel(etat, 'jet', jetDAttaque, enPlus, cat) : null,
     defenseAnnoncee,
     lecture?.oppose && jetDAttaque ? drNetVuDe('drNet', lecture.oppose, lecture.lignes.indexOf(jetDAttaque)) : null,
-    issueVisible && a.issue ? ligne('issue', texteDuCoup(a.issue.coup)) : null,
+    issueVisible && a.issue ? ligne('issue', texteDuCoup(a.issue.coup, cat)) : null,
     a.attente === null ? null : ligne('attente', a.attente),
   ];
   return elements.filter((e): e is Element => e !== null);
 }
 
 /** La ligne d'un coup, rédigée comme au journal. */
-const texteDuCoup = (coup: EntreeDuCoup): string => garanti(redigerLEntree(coup), 'coup', 'ligne du coup');
+const texteDuCoup = (coup: EntreeDuCoup, cat: Catalogue = catalogueDuProcessus()): string => garanti(redigerLEntree(coup, cat), 'coup', 'ligne du coup');
 
 const ISSUE_DU_LANCER = {
   lance: 'incantation.issue.lance', lanceCritique: 'incantation.issue.lanceCritique', maladresse: 'incantation.issue.maladresse', echec: 'incantation.issue.echec',
 } as const;
 
 /** L'issue d'une incantation : la touche d'un Projectile se rédige comme au journal. LDB 46 l.22-32 */
-function texteDuLancer(i: IssueDuLancer): string {
-  if (i.genre === 'touche') return texteDuCoup(i.coup);
+function texteDuLancer(i: IssueDuLancer, cat: Catalogue = catalogueDuProcessus()): string {
+  if (i.genre === 'touche') return texteDuCoup(i.coup, cat);
   if (i.genre === 'tropFaible') return t('incantation.issue.tropFaible', { dr: i.dr, ni: i.ni });
   if (i.genre === 'nonMaitrisee') return t('incantation.issue.nonMaitrisee', { competence: testSkillLabel(i.competence) });
   return t(ISSUE_DU_LANCER[i.genre]);
@@ -249,7 +250,7 @@ function corpsDeLIncantation(etat: Jeu & { readonly catalogue?: Catalogue }, f: 
     s && (s.option || s.budget > 0) ? puce('surincantation', t('ecran.incantation.surincantation'), s.option ? t('ecran.incantation.dr', s.option) : t('ecran.incantation.pas', { restant: s.restant, budget: s.budget })) : null,
     s && s.surmenage !== null ? puce('surmenage', t('ecran.incantation.surmenage'), t('ecran.incantation.risque', { chance: s.surmenage }), null, s.surmenage > 0 ? 'alerte' : 'neutre') : null,
     s?.cibles?.surLaCarte ? ligne('cibles', t('ecran.incantation.cibles', { designees: s.cibles.designees, capacite: s.cibles.capacite })) : null,
-    issue ? ligne('issue', retenu ? t('incantation.issue.retenue') : texteDuLancer(issue)) : null,
+    issue ? ligne('issue', retenu ? t('incantation.issue.retenue') : texteDuLancer(issue, catalogueDu(etat))) : null,
   ];
   return elements.filter((e): e is Element => e !== null);
 }
@@ -340,13 +341,13 @@ function termesDuJet(id: string, j: JetEnVue): Ligne[] {
 
 /** Les conséquences en vue des jets tombés de `j`, dans l'ordre de ses rangées : leur rang (après la méfiance du marchand), leur
  *  rangée, le fait et sa puce sous l'espace `cle`. */
-export function faitsDuJet(etat: Jeu, cle: string, j: JetEnVue): { rang: number; rangee: number; fait: FaitVisible; puce: Puce }[] {
+export function faitsDuJet(etat: Jeu, cle: string, j: JetEnVue, cat: Catalogue = catalogueDuProcessus()): { rang: number; rangee: number; fait: FaitVisible; puce: Puce }[] {
   const depuis = j.marchandage?.mefiance ? 1 : 0;
   return j.lignes.flatMap((l, rangee) => (l.etat !== 'revele' || l.porteurHorsDeVue ? [] : (l.consequences ?? []).flatMap((c) => {
     // Inverse de consequenceEnVue : le détail porte toutes les données du fait sauf le
     // camp privé, déjà traduit en ton. Jamais de relecture de l'état caché du jet.
     return c.qui && !c.porteurHorsDeVue ? [{ fait: { ...c.detail, genre: c.genre, valeur: c.valeur, cible: c.qui } as FaitVisible, ton: c.ton, rangee }] : [];
-  }))).map(({ fait, ton, rangee }, i) => ({ rang: depuis + i, rangee, fait, puce: puceDuFait(etat, cle, fait, depuis + i, ton) }));
+  }))).map(({ fait, ton, rangee }, i) => ({ rang: depuis + i, rangee, fait, puce: puceDuFait(etat, cle, fait, depuis + i, ton, cat) }));
 }
 
 /** Le porteur `id` est-il du camp du groupe de `etat` (`campDuGroupe`) ? */
@@ -357,12 +358,12 @@ export const estDuGroupe = (etat: Jeu, id: string): boolean => {
 
 /** Ce que la fenêtre dit de la manœuvre d'un aéronef : sans Test, ou le Test d'une pointe de vitesse, ce qu'elle donne et ce que
  *  coûte un échec. DPG 28 l.19-21 ; DPG 29 l.58 */
-function manoeuvreAnnoncee(etat: Jeu): Ligne[] {
+function manoeuvreAnnoncee(etat: Jeu, cat: Catalogue = catalogueDuProcessus()): Ligne[] {
   const fenetre = fenetreDeManoeuvre(etat);
   if (!fenetre?.distance) return [];
   if (!fenetre.pointe) return [ligne('manoeuvre/sansTest', t('ecran.manoeuvre.sansTest', { metres: fenetre.distance.courante }))];
   const { difficulte, metres, auPlus, drDEchec, altitude } = fenetre.pointe;
-  return [ligne('manoeuvre/pointe', t('ecran.manoeuvre.pointe', { difficulte: difficultyText(difficulte), metres, auPlus, dr: avecSigne(-drDEchec), des: formatDice(altitude) }))];
+  return [ligne('manoeuvre/pointe', t('ecran.manoeuvre.pointe', { difficulte: difficultyText(difficulte, undefined, cat), metres, auPlus, dr: avecSigne(-drDEchec), des: formatDice(altitude) }))];
 }
 
 /** L'étape courante oppose-t-elle une défense à un coup ? */
@@ -377,7 +378,7 @@ function elementsDuJet(etat: Jeu & { readonly catalogue?: Catalogue }, j: JetEnV
   const duGroupe = (l: LigneDeJet) => l.qui !== null && estDuGroupe(etat, l.qui);
   const gauche = duel && duGroupe(j.lignes[0]) && !duGroupe(j.lignes[1]) ? 0 : 1;
   const jets = j.lignes.map((l, k) => defend && l.genre === 'test' && l.etat === 'aJouer'
-    ? jetDuDuel(etat, 'defense/jet', l, enjeuDeLaManoeuvre(etat)) : jetDeLaLigne(etat, `${id}/${duel ? k === 0 ? 'fige' : 'reponse' : k}`, l));
+    ? jetDuDuel(etat, 'defense/jet', l, enjeuDeLaManoeuvre(etat), catalogueDu(etat)) : jetDeLaLigne(etat, `${id}/${duel ? k === 0 ? 'fige' : 'reponse' : k}`, l));
   if (duel && gauche === 1) jets.reverse();
   if (j.marchandage) jets[0].marchandage = true;
   const elements: Element[] = [...puces(id, catalogueDu(etat), undefined, j.modsDR), ...jets, ...termesDuJet(id, j)];
@@ -393,7 +394,7 @@ function elementsDuJet(etat: Jeu & { readonly catalogue?: Catalogue }, j: JetEnV
   // Une révélation porte déjà ses faits en puces dans revelationDeLEtape.
   const pc = etat.pendingCascade;
   if ((j.flux === 'cascade' || j.flux === 'cascadeEnBande') && pc?.participants[pc.cursor]?.reveal) return elements;
-  const faits = faitsDuJet(etat, id, j);
+  const faits = faitsDuJet(etat, id, j, catalogueDu(etat));
   if (jets.length > 1 && !duel) jets.forEach((x, k) => {
     const suites = faits.filter((f) => f.rangee === k).map(({ fait, puce: p }) => (fait.cible === x.combattant ? p : { ...p, libelle: [nomEnVue(etat, fait.cible), p.libelle].filter(Boolean).join(t('ecran.separateur')) }));
     if (suites.length) x.suites = suites;
@@ -495,7 +496,7 @@ export function corpsDeLaFenetre(etat: Jeu & { readonly catalogue?: Catalogue },
   const { cle } = garanti(fenetreDuJeu(etat), 'fenetre', 'fenêtre qui tient la main');
   const { jets } = p;
   const attaque = fenetreDAttaque(etat);
-  if (attaque) return corpsDeLAttaque(etat, attaque, jets.find((j) => j.flux === 'cascade'));
+  if (attaque) return corpsDeLAttaque(etat, attaque, jets.find((j) => j.flux === 'cascade'), cat);
   const incantation = fenetreDIncantation(etat);
   if (incantation) return corpsDeLIncantation(etat, incantation, jets.find((j) => j.flux === 'cascade')?.lignes[0]);
   const defense = defenseCourante(etat) ? fenetreDeDefense(etat) : null;
@@ -516,21 +517,21 @@ export function corpsDeLaFenetre(etat: Jeu & { readonly catalogue?: Catalogue },
     ...incidentDeNavigation(etat, cle),
     ...annoncesDeLEtape(etat, cle, jets),
     ...ecartDePoursuite(etat, cle),
-    ...recitDuVoyage(etat, p),
+    ...recitDuVoyage(etat, p, cat),
     ...herosDeLInterlude(etat, p),
     ...champDeBataille(etat),
     ...nuitDuRepos(p, cle, etat.vessel?.vehicleId, cat),
     ...(cle === 'jeuxDeTaverne' ? tablesDeJeu(etat) : []),
     ...jetsRestants,
-    ...manoeuvreAnnoncee(etat),
+    ...manoeuvreAnnoncee(etat, cat),
     ...arrivage(etat),
-    ...(defenseVisible && defense.issue ? [ligne('defense/issue', texteDuCoup(defense.issue.coup))] : []),
-    ...revelationDeLEtape(etat),
-    ...issueDeLEtape(etat),
+    ...(defenseVisible && defense.issue ? [ligne('defense/issue', texteDuCoup(defense.issue.coup, cat))] : []),
+    ...revelationDeLEtape(etat, cat),
+    ...issueDeLEtape(etat, cat),
     ...corruptionEnJeu(etat, cle),
     ...destinEnJeu(etat, cle),
-    ...victoire(etat),
-    ...texteDuDocument(etat),
+    ...victoire(etat, cat),
+    ...texteDuDocument(etat, cat),
   ];
 }
 
@@ -618,10 +619,10 @@ function champDeBataille(etat: Jeu & { readonly catalogue?: Catalogue }): Elemen
 
 /** Ce que les lignes `journal` donnent au groupe (`gainsSommes`) : chaque héros qui reçoit, ses biens et son argent en
  *  puces. MyEdO/game#7459 */
-export function gainsDuGroupe(etat: Jeu, journal: readonly LigneDuJournal[]): Entite[] {
+export function gainsDuGroupe(etat: Jeu, journal: readonly LigneDuJournal[], cat: Catalogue = catalogueDuProcessus()): Entite[] {
   const gains = gainsSommes(faitsDe(journal.map((l) => (l.de === 'journal' ? l.entree : l.evenement.entree))));
   return etat.party.flatMap((h): Entite[] => {
-    const puces = gains.filter((f) => f.cible === h.id).map((f, i) => puceDuFait(etat, 'gains', f, i, tonDuFait(f)));
+    const puces = gains.filter((f) => f.cible === h.id).map((f, i) => puceDuFait(etat, 'gains', f, i, tonDuFait(f), cat));
     return puces.length ? [{ type: 'entite', id: `gains/${h.id}`, nom: garanti(nomEnVue(etat, h.id), h.id, 'héros qui reçoit'), ton: 'neutre', elements: puces }] : [];
   });
 }

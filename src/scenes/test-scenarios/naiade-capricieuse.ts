@@ -64,7 +64,7 @@ export const scenario: TestScenario = {
     'un dé pour un Test simple, un dé par héros quand chacun fait le sien, un dé avant un Test opposé.',
   partyNote: 'Soldat · Voleur',
   construire: (idNeuf, cat) => ({
-    party: groupeDeScenario(idNeuf, 'soldat', 'voleur'),
+    party: groupeDeScenario(idNeuf, ['soldat', 'voleur'], cat),
     scene: construireRive(cat),
   }),
 };

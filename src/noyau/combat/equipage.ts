@@ -91,7 +91,7 @@ export function mancheDeLEquipage(get: Get, set: SetFn, coque: Combatant, meta: 
   }
   const { catalogue, party, gameTime, travelPlan } = get();
   if (isOutOfAction(coque, catalogue)) return { stopSequence: true };
-  const equipage = { membres: equipageApte(party), ciel: (h: Combatant) => cielSubiPar(get(), h.id) };
+  const equipage = { membres: equipageApte(party, catalogue), ciel: (h: Combatant) => cielSubiPar(get(), h.id) };
   // LDB 12 l.174
   const epuises = (travelPlan?.arretDuJour?.essais ?? 0) >= regle('voyage-tests-contre-un-etat-par-jour', catalogue);
   const etapeDUnTest = (id: string) => etapeDeRecuperation(get, coque, id, {

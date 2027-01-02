@@ -818,7 +818,7 @@ export function jouerLaCompagnie(get: Get, set: Set, compagnie: IdDeCompagnie): 
   const mise = patchDeLaMiseEnReserve(s, s.party.map((h) => h.id));
   mise.compagnies = avecLaReserve(mise.compagnies, s.compagnieDuGroupe, (r) => r.slice(-s.party.length).concat(r.slice(0, -s.party.length)));
   const drapeaux = drapeauxALaBascule({ ...s, ...mise }, compagnie);
-  set({ ...mise, ...drapeaux, ...jaugesALaBascule({ ...s, ...drapeaux }, compagnie), compagnieDuGroupe: compagnie, enSceneDepuis: null });
+  set({ ...mise, ...drapeaux, ...jaugesALaBascule({ ...s, ...drapeaux }, compagnie, s.catalogue), compagnieDuGroupe: compagnie, enSceneDepuis: null });
   for (const { heros, lieu } of garanti(compagnieParId(get(), compagnie), compagnie, 'compagnie jouée').reserve) {
     if (lieu === null) withActingSeat(siegeDuHeros(get().net, heros), () => { if (refusDEngager(get(), heros.id) === null) engagerLeHeros(get, set, heros.id); });
   }

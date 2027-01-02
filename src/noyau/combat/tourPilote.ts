@@ -191,7 +191,7 @@ export function etatDuGeste(get: Get, acteur: Combatant): { armements: number; a
   const moi = inBattleId(battle, acteur.id) ?? acteur;
   return {
     armements: tourEnCoursDe(battle, acteur.id)?.armements ?? 0, acted: battle.acted, mouvement: casesParcourues(battle), pos: moi.pos ? tileKey(moi.pos.x, moi.pos.y, moi.pos.z ?? 0) : '',
-    avantage: spendableAdvantage(battle, moi), psy: JSON.stringify(moi.psychState ?? []), objets: JSON.stringify(moi.items ?? []), gratuites: JSON.stringify(moi.freeAttacksThisTurn ?? {}), gestes: JSON.stringify(gestesDesEffets(moi)),
+    avantage: spendableAdvantage(battle, moi, get().catalogue), psy: JSON.stringify(moi.psychState ?? []), objets: JSON.stringify(moi.items ?? []), gratuites: JSON.stringify(moi.freeAttacksThisTurn ?? {}), gestes: JSON.stringify(gestesDesEffets(moi, get().catalogue)),
   };
 }
 

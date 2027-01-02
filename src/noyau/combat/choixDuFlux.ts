@@ -155,7 +155,7 @@ export function refusDuCout(get: Get, decideur: Combatant, cout: CoutChiffre | u
     return stock < cout.points ? { motif: 'reserveInsuffisante', qui: nomDe(decideur), reserve: 'fate', n: cout.points, stock } : null;
   }
   if (deSaReserve(cout)) return refusDeDetermination(decideur, undefined, get().catalogue) ?? (determinationDe(decideur) < cout.points ? { motif: 'sansDetermination' } : null);
-  const avantage = spendableAdvantage(get().battle, decideur);
+  const avantage = spendableAdvantage(get().battle, decideur, get().catalogue);
   return avantage < cout.points ? { motif: 'elanInsuffisant', qui: nomDe(decideur), cout: cout.points, avantage } : null;
 }
 

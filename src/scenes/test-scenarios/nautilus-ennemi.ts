@@ -12,7 +12,7 @@ export const scenario: TestScenario = {
   tests: 'Le Nautilus ennemi plonge, torpille la cogue du groupe depuis le fond, recharge ses tubes et refait surface avant de manquer d’air.',
   partyNote: 'Groupe d’arène à bord de la cogue ; l’équipage sert ses canons',
   construire: (idNeuf, cat) => ({
-    party: groupeVitrineDeScenario(idNeuf),
+    party: groupeVitrineDeScenario(idNeuf, cat),
     scene: chasseAuNautilus('test-nautilus-ennemi', 'Traqué par un Nautilus', 'Une cogue chassée par un Nautilus en eau profonde (échelle MER 10 m/case).',
       'Un Nautilus fait surface à 150 mètres. Tire avant qu’il ne plonge : sous l’eau, tes canons ne l’atteignent plus et ses torpilles, si.', 'ennemis')(cat),
   }),

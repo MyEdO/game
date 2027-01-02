@@ -24,7 +24,7 @@ const CATALOGUE = catalogueDeLaPartie([]);
 describe('Colérique à l’hôte texte (#4017)', () => {
   it('pagine les choix connus et joue le nom déjà vu après avoir restauré la partie', () => {
     const { suspendue, choix, etapeId, lanceurId, cibleId, connueId } = surUnBancHorsTest((banc) => {
-      const [lanceur, cible] = groupeDeScenario(idsDeTest, 'sorcier', 'soldat');
+      const [lanceur, cible] = groupeDeScenario(idsDeTest, ['sorcier', 'soldat']);
       lanceur.spells = [...(lanceur.spells ?? []), 'colerique'];
       banc.setState({ party: [lanceur, cible] });
       const scene = emptyScene('texte-colerique', 60, 16);

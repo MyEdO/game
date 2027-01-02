@@ -125,7 +125,7 @@ function runSceneConsumableFlow(get: Get, set: SetFn, buveur: Combatant, flow: F
       // Le BUVEUR encaisse seul ce que le produit lui fait (LDB 12 l.197).
       // Enjeu DÉRIVÉ du PRODUIT bu quand la donnée n'en déclare pas (#1262 V2 L6d) : « ce qui se joue »
       // EST le consommable, et sa fiche Codex porte déjà sa règle verbatim.
-      const ft = { ...withDerivedStake(node.test, source), noSupport: true };
+      const ft = { ...withDerivedStake(node.test, source, get().catalogue), noSupport: true };
       // Modale RESTREINTE au buveur. Elle tient la main : le reste de la pile est sa suite ; impossible (mort) ou
       // résolue aussitôt → continuation directe.
       if (!ouvrirEtConfier(get, set, () => openSkillTest(get, set, ft, cc, node.reussite, node.echec, { actorId: hero.id, porteur }), after, label, porteur, issue)) {
@@ -143,7 +143,7 @@ function runSceneConsumableFlow(get: Get, set: SetFn, buveur: Combatant, flow: F
     },
     repartition: repartitionHorsDuLancer,
     fin: () => undefined,
-  });
+  }, get().catalogue);
 }
 
 /** Consigne sur `hero` la dose de `item` qu'il prend dans son usage `vise`, quand cet usage en porte une, et compte l'usage
@@ -241,7 +241,7 @@ const DUREE_DE_L_USAGE = 'duree-de-l-usage';
 function jouerLUsage(get: Get, set: SetFn, { heroId, flow, duree, label, source, issue, suites }: Extract<Cloture, { verbe: 'jouerLUsage' }>): void {
   const porteur = garanti(porteurParId(get(), heroId), heroId, 'porteur de l’usage');
   const avant = comptePorteursDeSuite(get());
-  jouerSurSonPorteur(get, set, porteur, flow, { untilTime: duree === undefined ? undefined : get().gameTime + valeurLiee(duree, porteur), label, source, ...(issue ? { issue } : {}) });
+  jouerSurSonPorteur(get, set, porteur, flow, { untilTime: duree === undefined ? undefined : get().gameTime + valeurLiee(duree, porteur, get().catalogue), label, source, ...(issue ? { issue } : {}) });
   jouerLesSuites(get, set, { heroId, ...(suites ? { suites } : {}), ...(source ? { source } : {}) }, avant);
 }
 

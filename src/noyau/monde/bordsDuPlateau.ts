@@ -6,6 +6,8 @@ import { garanti } from '../../lib/garanti';
 import { premiereCaseEnAnneaux, tientDebout } from './combatGeometry';
 import type { Pt } from './path';
 import { rectJouable, startOf, type EncounterDef, type Scene } from './scene';
+import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 
 /** Profondeur en cases du bord d'un camp. Valeur d'adaptation MyEdO/game#5215 */
 const PROFONDEUR_DU_BORD = 2;
@@ -81,9 +83,9 @@ const ECART_DES_DEPARTS = 6;
  *  premier adverse de son point d'entrée, face à face, les suivants serrés au plus près du milieu de leur bord (`bordsDuDeploiement`)
  *  où l'on tient debout (`tientDebout`), à l'écart des autres s'il se peut (`ECART_DES_DEPARTS`), face au bord d'en face, et à un siège (`EncounterDef.siege`) du côté de l'assaillant ; le camp `encercle`, serré au milieu du
  *  plateau, l'attaquant seul pour moitié à chaque bord (`placesDuCamp`). MyEdO/game#5210 ; MyEdO/game#5215 */
-export function departsDesCamps(scene: Scene, enc: EncounterDef, depart: Pt, nombre: number, encercle?: CampDeLaRencontre): DepartDeCamp[] {
+export function departsDesCamps(scene: Scene, enc: EncounterDef, depart: Pt, nombre: number, encercle?: CampDeLaRencontre, cat: Catalogue = catalogueDuProcessus()): DepartDeCamp[] {
   const adverse = garanti(enc.adversaire && scene.entryPoints?.[enc.adversaire.id], enc.id, 'ancre de l’adversaire');
-  const debout = tientDebout(scene, enc.siege === 'ennemis' ? adverse : depart, new Set());
+  const debout = tientDebout(scene, enc.siege === 'ennemis' ? adverse : depart, new Set(), cat);
   const portee = Math.max(scene.dimensions.w, scene.dimensions.h);
   const bords = bordsDuDeploiement(scene, enc, nombre);
   const departs: DepartDeCamp[] = [{ depart, cibles: [adverse] }, { depart: adverse, cibles: [depart] }];

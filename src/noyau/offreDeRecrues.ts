@@ -203,7 +203,7 @@ function changerLaMutation(get: Get, set: Poser, herosId: string, id: string): v
   const { catalogue: cat } = get();
   set((s) => ecrireActeur(s, [herosId], (avant) => {
     const h = structuredClone(avant), portee = h.mutations?.find((m) => m.id === id);
-    if (portee) rapprocherDesMutations(h, () => detachMutation(h, portee), null, cat);
+    if (portee) rapprocherDesMutations(h, () => detachMutation(h, portee, cat), null, cat);
     else attacherLaMutation(h, garanti(mutationById(id, cat), id, 'mutation du plan'), [], null, cat);
     return h;
   }));

@@ -141,6 +141,6 @@ export function carteEnScene(s: Partie, monde: PlanMisEnPage, choisi: string | n
         dessous: l.ici ? t('ecran.voyage.ici') : depart && !depart.surLeChamp ? joursDits(depart.jours) : null,
       };
     }),
-    choisi: lieuChoisi(s, monde, ouvert, eclaireur, cat), revenir: null, semaine: { titre: '', dates: quandDuMonde(s.gameTime) },
+    choisi: lieuChoisi(s, monde, ouvert, eclaireur, cat), revenir: null, semaine: { titre: '', dates: quandDuMonde(s.gameTime, cat) },
   };
 }

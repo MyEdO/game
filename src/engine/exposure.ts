@@ -52,8 +52,8 @@ export type ExposureSeverity = 'clement' | 'difficile' | 'extreme';
 /** Le personnage PORTE-t-il une protection contre les intempéries (Manteau/Cape, LDB 65 l.44) ? Capacité
  *  `weatherProtection` AGRÉGÉE et GATÉE sur le port (`engine/capabilities`) — une cape doit être PORTÉE
  *  pour protéger du froid ; lue PAR ID (≠ nom de l'objet). */
-export function hasCoat(c: Combatant): boolean {
-  return hasCapability(c, 'weatherProtection');
+export function hasCoat(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return hasCapability(c, 'weatherProtection', cat);
 }
 
 /** Les places d'abri du paquetage de `party` (`placesDAbri`, NON gaté sur le port). LDB 74 l.62 ; CRB 100 l.62 */
@@ -175,7 +175,7 @@ export function exposureFirstFailChars(kind: ExposureKind = 'froid'): string {
 /** La pénalité sans manteau ni cape d'un Test d'Exposition de volet `kind`, en ligne nommée sur la cible (#1112) ;
  *  `exposition-sans-manteau`. LDB 18 l.332 ; LDB 65 l.44 */
 export function exposureCoatMods(c: Combatant, kind: ExposureKind, cat: Catalogue = catalogueDuProcessus()): ModLine[] {
-  if (kind !== 'froid' || hasCoat(c) || malVetuSansMalus(c, kind, cat)) return [];
+  if (kind !== 'froid' || hasCoat(c, cat) || malVetuSansMalus(c, kind, cat)) return [];
   const pen = Number(regle('exposition-sans-manteau', cat));
   return pen ? [{ label: t('exp.noCoatMod'), value: -pen, famille: 'jet', ref: refDeRegle('exposition') }] : [];
 }

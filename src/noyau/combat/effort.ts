@@ -53,7 +53,7 @@ function effortOuvert(s: Jeu & Partial<CatalogueDeLaPartie>): { etape: CascadeSt
   const etape = pc?.participants[pc.cursor];
   const actif = battle && !battle.over ? activeCombatant(battle) : undefined;
   if (!etape || !actif || etape.result || etape.actorId !== actif.id || stepInteraction(etape) !== 'jet' || !groupAdvantage(catalogueDu(s))) return null;
-  const avantage = spendableAdvantage(battle, actif);
+  const avantage = spendableAdvantage(battle, actif, catalogueDu(s));
   return avantage >= PRIX_DE_L_EFFORT ? { etape, avantage } : null;
 }
 

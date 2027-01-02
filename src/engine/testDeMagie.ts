@@ -197,10 +197,10 @@ export function modulateurDuTestDeMagie(caster: Combatant, kind: CastTestKind, c
   let surReussite: number | undefined;
   return (t) => {
     const toujours = sommeDesModificateursDR(lignesAuDe(lignes, t.roll, estime)); // EDO 21 l.25
-    const m = toujours ? bumpSL(t, drCompte(t, toujours), policy) : t;
+    const m = toujours ? bumpSL(t, drCompte(t, toujours), policy, cat) : t;
     if (!m.success) return m;
     surReussite ??= castTestDRModsSurReussite(caster, kind, ctx, cat);
-    return surReussite ? bumpSL(m, surReussite, policy) : m;
+    return surReussite ? bumpSL(m, surReussite, policy, cat) : m;
   };
 }
 
@@ -252,7 +252,7 @@ export function resolveCasting(
   // l'écriture de la réserve (`consumeMalepierre`) vit au site de résolution (state layer), sur
   // `malepierreConsumed` figé sur le résultat.
   const malepierreConsumed = adj.success && !estUneRune(spell) ? malepierreDR(Math.max(0, adj.sl), malepierreReserveOf(caster, cat)) : 0;
-  const res = evaluateCasting(caster, spell, malepierreConsumed ? bumpSL(adj, malepierreConsumed, getTestPolicy(cat)) : adj, !!sea.atSea, env, niMods, cat);
+  const res = evaluateCasting(caster, spell, malepierreConsumed ? bumpSL(adj, malepierreConsumed, getTestPolicy(cat), cat) : adj, !!sea.atSea, env, niMods, cat);
   const { dr } = cibleDe(jet);
   return { ...res, ...(dr ? { drDeLaCible: dr } : {}), ...(malepierreConsumed ? { malepierreConsumed } : {}) };
 }
@@ -300,7 +300,7 @@ export function castLandProbability(
   for (let r = 1; r <= 100; r++) {
     const t = moduler(issueModulee(r, cible, modulation, undefined, policy, cat));
     const double = t.success ? malepierreDR(Math.max(0, t.sl), reserve) : 0;
-    const incante = juger(double ? bumpSL(t, double, policy) : t);
+    const incante = juger(double ? bumpSL(t, double, policy, cat) : t);
     if (incante.cast) lands += ctx.passeLeContreSort?.(incante) ?? 1;
   }
   return lands / 100;
@@ -309,7 +309,7 @@ export function castLandProbability(
 /** Le Test d'incantation `jet`, les DR `focalises` de la réserve ajoutés après son jugement nu ; une Maladresse n'en reçoit
  *  aucun. CRB 070 l.23, l.59 */
 const avecLaReserve = (jet: TestResult, maladresse: boolean, focalises: number, cat: Catalogue): TestResult =>
-  (focalises > 0 && !maladresse ? bumpSL(jet, focalises, getTestPolicy(cat)) : jet);
+  (focalises > 0 && !maladresse ? bumpSL(jet, focalises, getTestPolicy(cat), cat) : jet);
 
 /**
  * Évalue un résultat d'incantation à partir d'un jet DÉJÀ obtenu (rejouable pour la Chance « +1 DR »).
@@ -573,7 +573,7 @@ export const DIFFICULTE_DU_CONTRE_SORT: Difficulty = 'intermediaire';
  *  Contre-sort (LDB 46 l.159). Source unique. La valeur NUE (`base`) traverse : c'est elle que le
  *  départage à DR égal compare (LDB 12 l.160). */
 export function castTestOf(res: Pick<CastResult, 'roll' | 'sl' | 'base' | 'sansTest' | 'cast'> & CibleMesuree, cat: Catalogue = catalogueDuProcessus()): TestResult {
-  const { success } = res.sansTest ? issueAgregee(res.sl, res.cast) : evaluateTest(res.roll, cibleBrute(res), undefined, getTestPolicy(cat));
+  const { success } = res.sansTest ? issueAgregee(res.sl, res.cast) : evaluateTest(res.roll, cibleBrute(res), undefined, getTestPolicy(cat), cat);
   return { roll: res.roll, ...cibleMesuree(res), success, sl: res.sl, isDouble: isDoubleRoll(res.roll), ...(res.base != null ? { base: res.base } : {}) };
 }
 
@@ -602,7 +602,7 @@ export function counterspellOutcomeFrom(
     drDuSort: politiqueDIncantation('drApresContreSort', cat) === 'incantation' ? castT.sl : net,
     log: {
       sorte: 'jet',
-      camp: campDuJet(nomDe(counter), { teste, difficulte: DIFFICULTE_DU_CONTRE_SORT }, counterT),
+      camp: campDuJet(nomDe(counter), { teste, difficulte: DIFFICULTE_DU_CONTRE_SORT }, counterT, cat),
       reussi: dispelled,
       contexte: { id: 'contreSort', net },
     },
@@ -856,9 +856,9 @@ export function rederiveCastSL(
   if (current.target <= 0) return current;
   const policy = getTestPolicy(cat);
   const fige = castTestOf(current, cat);
-  const bonifie = bumpSL(fige, bonusSL - (current.drDeReserve ?? 0), policy);
+  const bonifie = bumpSL(fige, bonusSL - (current.drDeReserve ?? 0), policy, cat);
   const surReussite = bonifie.success === fige.success ? 0 : castTestDRModsSurReussite(caster, 'incantation', { spell, sea, env }, cat);
-  const t = surReussite ? bumpSL(bonifie, bonifie.success ? surReussite : -surReussite, policy) : bonifie;
+  const t = surReussite ? bumpSL(bonifie, bonifie.success ? surReussite : -surReussite, policy, cat) : bonifie;
   const cr = evaluateCasting(caster, spell, t, !!sea.atSea, env, niMods, cat);
   const res = missile ? evaluateMissile(caster, target, spell, cr, undefined, undefined, cat) : cr;
   const { malepierreConsumed, drDeLaCible } = current;
@@ -922,7 +922,7 @@ export const entreeDIncantation = (lanceur: Combatant, sort: SortNomme, issue: I
 export function issueDuJetDIncantation(sort: SpellLike, res: CastResult, critique?: CritChoice, cat: Catalogue = catalogueDuProcessus()): Exclude<IssueDeLIncantation, { genre: 'puissanceTotale' | 'rituelEchoue' }> {
   if (res.sansTest) return res.cast ? { genre: 'lance', dr: res.sl } : { genre: 'echec' };
   if (res.target <= 0) return { genre: 'nonMaitrisee', competence: { skill: castInfo(sort).skill } };
-  if (!evaluateTest(res.roll, cibleBrute(res), undefined, getTestPolicy(cat)).success) return { genre: 'echec' };
+  if (!evaluateTest(res.roll, cibleBrute(res), undefined, getTestPolicy(cat), cat).success) return { genre: 'echec' };
   if (!res.cast) return res.niRequired === undefined ? { genre: 'echec' } : { genre: 'sousLeNi', dr: res.sl, ni: res.niRequired };
   return { genre: 'lance', dr: res.sl, ...(critique ? { critique } : {}) };
 }

@@ -75,5 +75,5 @@ export const scenario: TestScenario = {
     'de la Réserve (disparaît) + ouvrir sa porte, transiter par le Couloir, revenir en Réserve — le coffre ' +
     'reste absent et la porte reste ouverte (sans capture/apply, `quitterLaScene` re-clonait la scène authored).',
   partyNote: 'Pré-tirés',
-  construire: (idNeuf, cat) => ({ party: tousLesHerosDeScenario(idNeuf), scene: construireReserve(cat), extraScenes: [construireCouloir(cat)] }),
+  construire: (idNeuf, cat) => ({ party: tousLesHerosDeScenario(idNeuf, cat), scene: construireReserve(cat), extraScenes: [construireCouloir(cat)] }),
 };

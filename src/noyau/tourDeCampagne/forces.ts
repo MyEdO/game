@@ -122,7 +122,7 @@ export function forcesHostiles(s: Jeu & CatalogueDeLaPartie, c: Compagnie): Forc
 function convoiTenable(s: Jeu & CatalogueDeLaPartie, lieu: IdDeLieu, id: IdDeCompagnie, offre: OffreDEtablissement): boolean {
   const donnes: { objet: string; qty: number }[] = [];
   walkFlow(offre.flow, (n) => { if (n.kind === 'effet' && n.effet.type === 'giveTrapping' && n.effet.objet) donnes.push({ objet: n.effet.objet.id, qty: n.effet.count ?? 1 }); });
-  const enc = donnes.reduce((n, { objet, qty }) => n + qty * (gabaritDObjet(objet, trappingDuCatalogue(s.catalogue))?.enc ?? 0), 0);
+  const enc = donnes.reduce((n, { objet, qty }) => n + qty * (gabaritDObjet(objet, trappingDuCatalogue(s.catalogue), undefined, s.catalogue)?.enc ?? 0), 0);
   return enc <= placeDansLesSacs(s, id) || lieuDeRecrutement(s, lieu) !== undefined;
 }
 
@@ -304,7 +304,7 @@ function choisirLOrdre(monde: Jeu & CatalogueDeLaPartie, id: IdDeCompagnie, quit
   const politique = choixDePolitiqueDe(s, c!)?.conduite;
   const conduites = [...(politique ? [lue(politique)] : []), ...objectifsEnCours(s, { compagnie: id }).flatMap(({ objectif, conduite }) => {
     const cible = lieuxDeLaCible(s, objectif);
-    const d = conduite ? lue(conduite) : cible ? { but: 'chasser' as const, lieux: cible } : conduiteDuQuand(s, id, objectif.when);
+    const d = conduite ? lue(conduite) : cible ? { but: 'chasser' as const, lieux: cible } : conduiteDuQuand(s, id, objectif.when, s.catalogue);
     return d ? [d] : [];
   })];
   const butsDesObjectifs = tableTotale(conduites.map(({ but }) => but), () => 1);

@@ -46,7 +46,7 @@ export function etapeDEquipage(get: Get, testTypeId: string, kind: GenreDEtape, 
 /** L'étape du Test d'équipage `testTypeId` à bord de la coque `ship`, en route ou à quai. MDG 72 l.34 */
 export function etapeDeLEquipageDe(get: Get, ship: Combatant, testTypeId: string, kind: GenreDEtape, stake: StakeRef, opts: CrewStepOpts = {}): BuiltCascadeStep | undefined {
   const { travelPlan: plan, party: membres, vessel, gameTime, catalogue } = get();
-  const party = equipageApte(membres);
+  const party = equipageApte(membres, catalogue);
   if (!party.length) return undefined;
   ship.crewIds = party.map((h) => h.id); // MDG 72 l.34
   const titulaires = titulairesDuTestDEquipage(get, ship, party, testTypeId, opts.sense);
@@ -87,7 +87,7 @@ export const lignesDeLEntretien = (cat: Catalogue): LigneDeDR[] =>
 /** Qui tient les rôles du Test d'équipage `testTypeId` à bord du navire du trajet. MDG 72 l.5, l.34-38 */
 export function titulairesDuTest(get: Get, testTypeId: string, sense?: PairedSense) {
   const { travelPlan: plan, party: membres } = get();
-  const party = equipageApte(membres);
+  const party = equipageApte(membres, get().catalogue);
   if (!plan?.vehicle || !party.length) return [];
   return titulairesDuTestDEquipage(get, plan.vehicle, party, testTypeId, sense);
 }

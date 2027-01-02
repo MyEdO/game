@@ -63,7 +63,7 @@ async function chez(siege: number): Promise<EtatDeJeu> {
 }
 const auCarnet = (s: EtatDeJeu): [string, string | undefined, string][] =>
   carnetEnVue({ ...s, catalogue: banc.getState().catalogue } as never).objectifs.flatMap((o) => (o.nature === 'objectif' ? [[o.objectif.nom, o.porteur?.id, o.etat] as [string, string | undefined, string]] : []));
-const lignes = (s: Pick<Jeu, 'journal'>): string => s.journal.map(redigerLEntree).join('\n');
+const lignes = (s: Pick<Jeu, 'journal'>): string => s.journal.map((e) => redigerLEntree(e)).join('\n');
 /** L'étape au curseur, choisie `cle` puis validée par le siège `siege` de son héros. */
 async function choisir(siege: number, cle: string): Promise<void> {
   const pc = etat().pendingCascade!;

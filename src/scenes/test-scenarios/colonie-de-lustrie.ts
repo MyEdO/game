@@ -36,7 +36,7 @@ export const scenario: TestScenario = {
   money: { gold: 30, silver: 0, brass: 0 },
   interludeWeeks: 1,
   construire: (idNeuf, cat) => ({
-    party: groupeDeScenario(idNeuf, 'soldat', 'pretre'),
+    party: groupeDeScenario(idNeuf, ['soldat', 'pretre'], cat),
     scene: construireScene(cat),
     worldMap: carteEcrite({
       id: 'test-colonie-carte',

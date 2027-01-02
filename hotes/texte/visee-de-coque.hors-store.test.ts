@@ -21,7 +21,7 @@ const COQUE = 'enemy-enc-0';
 const OCCUPANT = 'enemy-enc-1';
 /** Le chasseur de scénario, sa fronde en main. */
 function frondeur(idNeuf: FabriqueDId): Combatant {
-  const [h] = groupeDeScenario(idNeuf, 'chasseur');
+  const [h] = groupeDeScenario(idNeuf, ['chasseur']);
   const { uid } = h.items!.find((i) => i.trappingId === 'fronde')!;
   h.loadouts = [{ id: 'fronde', main: uid }];
   h.activeLoadoutId = 'fronde';

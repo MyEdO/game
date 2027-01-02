@@ -61,7 +61,7 @@ describe('Rechargement — l’entrée `etendu` dit le cumul vers l’Indice (LD
       { sorte: 'etendu', test: 'recharge', porteur: H.label, objet: 'Arbalète lourde', cumul: 2, cible: 3 },
       { sorte: 'etendu', test: 'recharge', porteur: H.label, objet: 'Arbalète lourde', cumul: 4, cible: 3 },
     ]);
-    expect(entrees.map(redigerLEntree)).toEqual([
+    expect(entrees.map((e) => redigerLEntree(e))).toEqual([
       `${H.label} recharge Arbalète lourde (2/3 DR).`,
       `${H.label} a rechargé Arbalète lourde.`,
     ]);

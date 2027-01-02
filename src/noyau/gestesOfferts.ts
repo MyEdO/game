@@ -278,9 +278,10 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
   'action-libre': actionLibre,
   'avantage-de-groupe': (ctx) => (groupAdvantage(catalogueDu(ctx)) ? ok : no({ motif: 'avantageIndividuel' })),
   /** La réserve du camp de l'actif paie `coutEnAvantage`. AA 84 l.29 */
-  'avantage-suffisant': ({ battle, active, def }) => {
+  'avantage-suffisant': (ctx) => {
+    const { battle, active, def } = ctx;
     const cout = def?.coutEnAvantage ?? 0;
-    const avantage = spendableAdvantage(battle, active);
+    const avantage = spendableAdvantage(battle, active, catalogueDu(ctx));
     return avantage >= cout ? ok : no({ motif: 'elanInsuffisant', qui: nomDe(active), cout, avantage });
   },
   /** Un adversaire au contact peut s'opposer au coup de l'offre (`adversairesDuCoup`), celui de la case s'il est nommé. AA 84 l.33-34 */
@@ -428,8 +429,9 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
     return refus ? no(refus) : ok;
   },
   /** Le consommable et son usage viennent des ARGS de l'alvéole ; verdict de `refusDeConsommer`. LDB 72 l.22-30 ; MSRC 09 l.7-23 */
-  'consommable-prenable': ({ active, battle, state, args }) => {
-    const objet = objetsUtilisables(active, battle.combatants).find((i) => i.uid === args?.itemUid);
+  'consommable-prenable': (ctx) => {
+    const { active, battle, state, args } = ctx;
+    const objet = objetsUtilisables(active, battle.combatants, catalogueDu(ctx)).find((i) => i.uid === args?.itemUid);
     if (!state || !objet) return ok;
     const resoudre = objetDuNarratif(state.campaignNarratif, catalogueDu(state));
     const vu = usageDeLObjet(objet, resoudre, catalogueDu(state), args?.usage);
@@ -492,7 +494,7 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
     return chanteurDuNavire(ctx.active, ctx.battle, catalogueDu(ctx)) ? ok : no({ motif: 'noShantySinger' });
   },
   /** Une pièce du navire est prête à faire feu (`postesPretsAFaireFeu`, lu par `ouvrirLaBordee` via `batteryBlock`). */
-  'pieces-au-navire': ({ active }) => (postesPretsAFaireFeu(active).length > 0 ? ok : no({ motif: 'noLoadedPostes' })),
+  'pieces-au-navire': (ctx) => (postesPretsAFaireFeu(ctx.active, catalogueDu(ctx)).length > 0 ? ok : no({ motif: 'noLoadedPostes' })),
   // ── PERTINENCE (#2911) : l'entrée a-t-elle lieu d'être offerte à CE porteur (`GATES_DE_PERTINENCE`) ?
   fantassin,
   /** Déjà en joue : Viser n'a pas lieu d'être offert, sauf vers une autre cible (`ciblesDeLaVisee`). LDB 14 l.61 ; CRB 036 l.175 */
@@ -577,7 +579,7 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
   'frenesie-possible': (ctx) => (aLeSavoir('frenesie-possible', ctx.active, catalogueDu(ctx)) && !isFrenzied(ctx.active) ? ok : no({ motif: 'noFrenzy' })),
   'equipe-a-aider': (ctx) => (canAidTeam(ctx.scene, ctx.active, ctx.battle.combatants, catalogueDu(ctx)) ? ok : no({ motif: 'noTeamToAid' })),
   /** À descendre : en selle, ou à bord d'un véhicule sans ponts (`corpsQuiPorte`), hors d'une station `posee`. */
-  monte: (ctx) => (corpsQuiPorte(ctx.battle.combatants, ctx.active) !== ctx.active && !stationTenue(ctx.battle.combatants, ctx.active, catalogueDu(ctx))?.posee ? ok : no({ motif: 'notMounted' })),
+  monte: (ctx) => (corpsQuiPorte(ctx.battle.combatants, ctx.active, catalogueDu(ctx)) !== ctx.active && !stationTenue(ctx.battle.combatants, ctx.active, catalogueDu(ctx))?.posee ? ok : no({ motif: 'notMounted' })),
   /** La monture du porteur a l'État que l'entrée déclare. AA 67 l.48 */
   'monture-dans-l-etat': ({ active, battle, def }) => (mountOf(battle, active)?.conditions.some((c) => c.id === etatDeclare(def)) ? ok : no({ motif: 'etatNonPorte' })),
   /** L'entrée est celle de ce cavalier, libre (`coutAction` gratuit) ou payée de son Action (`dirigeLibrement`), et sa monture attend
@@ -659,7 +661,7 @@ export const ACTION_GATES: Record<GateDAction, (ctx: ActionCtx) => ActionGate> =
   /** La réaction de ce Round libre et payable. CRB 021 l.592 */
   'reaction-de-bouclier-disponible': (ctx) => {
     if (ctx.active.usedShieldReactionRound) return no({ motif: 'bouclierUtilise' });
-    return prixDeLaReaction(spendableAdvantage(ctx.battle, ctx.active), ctx.active, bouclierUtilisable(ctx.active, catalogueDu(ctx)), 'porteBouclierPreteSesPa', catalogueDu(ctx)) !== null ? ok : no({ motif: 'noMomentum' });
+    return prixDeLaReaction(spendableAdvantage(ctx.battle, ctx.active, catalogueDu(ctx)), ctx.active, bouclierUtilisable(ctx.active, catalogueDu(ctx)), 'porteBouclierPreteSesPa', catalogueDu(ctx)) !== null ? ok : no({ motif: 'noMomentum' });
   },
 };
 

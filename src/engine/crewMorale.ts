@@ -251,7 +251,7 @@ export function crewRoleValue(
     const sk = skills[0];
     return {
       ...(sk ? { used: { id: sk.id, ...(sk.spec ? { spec: sk.spec } : {}) } } : {}),
-      refus: refusNePeutTenter(crew, sk ? { skill: sk } : { action: dataLabel(role.label) }),
+      refus: refusNePeutTenter(crew, sk ? { skill: sk } : { action: dataLabel(role.label) }, cat),
     };
   }
   return { value: b.value + crewTestModOf(crew), used: b.test.skill };

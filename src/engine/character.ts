@@ -859,12 +859,12 @@ export function assemblerLeHeros(r: HerosResolu, cat: Catalogue = catalogueDuPro
   // que le spawn de créature bestiaire, #513).
   const porteurDeTraits = { id: r.id, indice: indiceSurLeProfil((k) => caracDeProfil({ characteristics: r.characteristics, talents: r.talents }, k, cat), cat) };
   const refusDuDe = (): never => { throw new Error(`Héros « ${r.id} » : une fourchette ou une Cible de mutation resterait à tirer.`); };
-  const speciesTraits = traitsDuPorteur(sp.traits ?? [], porteurDeTraits, refusDuDe);
+  const speciesTraits = traitsDuPorteur(sp.traits ?? [], porteurDeTraits, refusDuDe, undefined, cat);
 
   // La variante d'espèce : une Taille devient son Talent, tout autre Facultatif un Trait porté en direct, comme les
   // ajoutés du spawn (`liveTraits`). #6003
   const taille = r.variante && talentDeLaTaille(r.variante, cat);
-  const variante = r.variante && !taille ? traitsDuPorteur([r.variante], porteurDeTraits, refusDuDe, speciesTraits) : [];
+  const variante = r.variante && !taille ? traitsDuPorteur([r.variante], porteurDeTraits, refusDuDe, speciesTraits, cat) : [];
   const acquis: PorteurDeTalents = { characteristics: r.characteristics, species: sp.id, talents: r.talents };
   if (taille && !acquerirTalent(acquis, { id: taille }, cat)) throw new Error(`Variante « ${taille} » : Talent au-delà de son Maxi (LDB 10 l.18).`);
   const talents = acquis.talents ?? [];

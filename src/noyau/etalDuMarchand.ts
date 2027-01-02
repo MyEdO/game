@@ -660,8 +660,8 @@ export function partyAvailabilityBonus(party: Combatant[], gossipDay = false): n
 
 /** L'entrée d'un tirage de Disponibilité réussi (LDB 59 l.50) — à une table sans MJ dont les dés tombent en silence
  *  (`desDuMJMontres`), le journal est sa seule surface. Le tirage n'est pas un Test de Compétence : c'est l'ARTICLE qui nomme la ligne. */
-export function entreeDeDisponibilite(l: StockLine): EntreeDuJournal {
-  return { sorte: 'jet', camp: campDuJet(null, { libelle: dataLabel(l.label) }, l.test!), reussi: true, contexte: { id: 'disponibilite', quantite: l.qty } };
+export function entreeDeDisponibilite(l: StockLine, cat: Catalogue = catalogueDuProcessus()): EntreeDuJournal {
+  return { sorte: 'jet', camp: campDuJet(null, { libelle: dataLabel(l.label) }, l.test!, cat), reussi: true, contexte: { id: 'disponibilite', quantite: l.qty } };
 }
 /** Un étal d'archétype `arch` vend-il le trapping `t` : ceux de son `rayon`, sinon ceux de ses catégories, jamais un `exclus`. */
 export const vendLeTrapping = (arch: MerchantArchetypeDef, { rayon, exclus }: { rayon?: readonly string[]; exclus?: readonly string[] }, t: TrappingData): boolean =>

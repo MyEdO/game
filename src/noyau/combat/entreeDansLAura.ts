@@ -103,7 +103,7 @@ export function franchirLesAuras(get: Get, set: SetFn, mover: Combatant, depart:
   if (!battle) return;
   const cat = catalogueDu(get());
   const poses = objetsPoses(scene, objetsAuSol, cat);
-  const zones = zonesEnJeu({ battle });
+  const zones = zonesEnJeu({ battle }, cat);
   const recues = (pos: Pt): Map<string, Map<string, PassiveMod[]>> => {
     const corps = battle.combatants.map((c) => (c.id === mover.id ? { ...c, pos } : c));
     const desZones = passifsDesZones(scene, corps, zones, cat), desAuras = aurasDuCombat(scene, corps, possessions, poses, cat);

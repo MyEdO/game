@@ -94,7 +94,7 @@ describe('Rechargement au cœur 5e : autant d’Actions que la Recharge, sans Te
       { sorte: 'etendu', test: 'rechargeEnActions', porteur: 'h', objet: 'Arbalète', cumul: 1, cible: 2 },
       { sorte: 'etendu', test: 'rechargeEnActions', porteur: 'h', objet: 'Arbalète', cumul: 2, cible: 2 },
     ]);
-    expect(recharges(banc).map(redigerLEntree)).toEqual(['h recharge Arbalète (1/2 Actions).', 'h a rechargé Arbalète.']);
+    expect(recharges(banc).map((e) => redigerLEntree(e))).toEqual(['h recharge Arbalète (1/2 Actions).', 'h a rechargé Arbalète.']);
   });
 
   it('Rapid Reload (`reduitLaRecharge`) : Recharge 2 en un geste (CRB 021 l.498)', () => {

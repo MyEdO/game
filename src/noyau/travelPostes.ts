@@ -144,6 +144,7 @@ import { lieuDeLaRoute } from '../engine/modeleDeProgression';
 import { entrepris } from './gardesDuTest';
 import { extendedTestSteps } from '../engine/testEtendu';
 import { type StageOutcome } from '../engine/resolutionDActivite';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
 /** L'Étape en cours (posée par `buildStageSteps`, lue par les appliers et par chaque jour de l'Étape, remplacée par
  *  l'Étape suivante). Résultats de poste ACCUMULÉS (agrégés par le pas `etapeBilan`) + drapeaux. */
@@ -176,9 +177,9 @@ export interface StageContext {
 }
 
 /** EDOC 053 l.50 */
-export function etatQuiFerme(hero: Combatant, def: ActivityDef, stage: StageContext): ActivityDef['fermeeParLEtat'] {
+export function etatQuiFerme(hero: Combatant, def: ActivityDef, stage: StageContext, cat: Catalogue = catalogueDuProcessus()): ActivityDef['fermeeParLEtat'] {
   const etat = def.fermeeParLEtat;
-  return etat && (stacks(hero, etat.id) > 0 || stage.relevesDuCamp.includes(hero.id)) ? { id: etat.id } : undefined;
+  return etat && (stacks(hero, etat.id, cat) > 0 || stage.relevesDuCamp.includes(hero.id)) ? { id: etat.id } : undefined;
 }
 
 /** Un Plein air ou un camp réussi à l'Étape `stage`, ou un camp reposant, dispense le groupe de tout Test d'Exposition dû au mauvais temps.
@@ -459,7 +460,7 @@ function applyPoste(
     teste, freeSkill: posting.freeSkill, voies: voiesDuGibier(def, posting.gibier, get().catalogue), stages: plan ? etapesDuPlan(plan) : undefined,
   }, get().catalogue);
   if (!spec) return [];
-  const etat = plan?.stage && etatQuiFerme(hero, def, plan.stage);
+  const etat = plan?.stage && etatQuiFerme(hero, def, plan.stage, get().catalogue);
   if (etat) return [entreeDeSansObjet(nomDe(hero), { motif: 'etatPendantLEtape', etat, activite: dataLabel(def.label) })];
   const issue = roll ? issueDeTest(roll, { requis: 0 }, get().catalogue) : undefined;
   const { result, applique } = appliquerIssueActivite(get, set, hero, def, spec, roll);
@@ -619,14 +620,14 @@ export function acheverLesOuvrages(get: Get, set: Set, voyageurs: VoyageursDuTra
 }
 
 /** Les rations que porte `h`, par `uid`. */
-const rationsDe = (h: Combatant): string[] => (h.items ?? []).filter((i) => isRation(i)).map((i) => i.uid);
+const rationsDe = (h: Combatant, cat: Catalogue = catalogueDuProcessus()): string[] => (h.items ?? []).filter((i) => isRation(i, cat)).map((i) => i.uid);
 
 /** Les `ravitailles` de l'Étape, augmentés de ceux de `vivants` que le fourrage vient de nourrir : ses rations reçues, hors
  *  de celles d'`avant`, ou le repas qu'il en tire (`estNourriParLeFourrage`). Lustria 83 l.76, l.119 */
 const ravitaillesApres = (ravitailles: StageContext['ravitailles'], vivants: readonly Combatant[], avant: ReadonlySet<string>, cat: Catalogue): StageContext['ravitailles'] => ({
   ...ravitailles,
   ...Object.fromEntries(vivants.flatMap((h) => {
-    const recues = rationsDe(h).filter((uid) => !avant.has(uid));
+    const recues = rationsDe(h, cat).filter((uid) => !avant.has(uid));
     return recues.length || estNourriParLeFourrage(h, cat) ? [[h.id, [...(ravitailles[h.id] ?? []), ...recues]]] : [];
   })),
 });
@@ -678,7 +679,7 @@ export function solderLeBilan(get: Get, set: Set, voyageurs: VoyageursDuTrajet, 
   if (!bilan) return undefined;
   const vivants = voyageursEnRoute(get(), voyageurs);
   const { forgerUnId, catalogue } = get();
-  const avant = new Set(vivants.flatMap(rationsDe));
+  const avant = new Set(vivants.flatMap((h) => rationsDe(h, catalogue)));
   const rations = bilan.fourrages.flatMap(([id, n]) => donnerLesRations(vivants, n, forgerUnId, catalogue, { entite: { kind: 'activite', id } }));
   const nourris = bilan.fourrages.length ? nourrirParLeFourrage(vivants, catalogue) : [];
   if (bilan.fourrages.length) {

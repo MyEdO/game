@@ -103,9 +103,9 @@ const coverRank = (ia: Marche, from: Pt): number =>
 export const positionValue = (ia: Choix, to: Pt, target: Combatant): number => {
   let v = 0;
   // Flanc/dos : le coup au contact d'une cible Engagée, dont l'orientation est connue (`capEnCombat`). LDB 14 l.62
-  const tFacing = !ia.isShooterOrCaster && withinMelee(ia, to, target) && isEngaged(target, ia.combattants) ? capEnCombat({ scene: ia.scene, facing: ia.facing }, target.id) : undefined;
+  const tFacing = !ia.isShooterOrCaster && withinMelee(ia, to, target) && isEngaged(target, ia.combattants, ia.cat) ? capEnCombat({ scene: ia.scene, facing: ia.facing }, target.id) : undefined;
   if (tFacing) {
-    const versSoi = directionDesCorps(ia.scene, corpsDe(corpsQuiPorte(ia.combattants, target))!, poseEn(ia.scene, ia.corps, to, ia.cat, ia.corps.altitude), ia.cat);
+    const versSoi = directionDesCorps(ia.scene, corpsDe(corpsQuiPorte(ia.combattants, target, ia.cat))!, poseEn(ia.scene, ia.corps, to, ia.cat, ia.corps.altitude), ia.cat);
     if (isFlankOrRear(tFacing, versSoi)) v += ia.Weff.flankRear;
   }
   // LDB 14 l.52-86 ; CRB 036 l.169, l.171

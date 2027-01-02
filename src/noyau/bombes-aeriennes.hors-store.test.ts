@@ -64,7 +64,7 @@ function lancer({ vehicule = 'gyrocoptere', altitude = 60, camp = 'groupe', post
       ...cibles.map((p) => corps(p, autre)), ...siens.map((p) => corps(p, camp)),
     ] as never,
   }]);
-  banc.setState({ party: groupeDeScenario(idsDeTest, 'soldat') });
+  banc.setState({ party: groupeDeScenario(idsDeTest, ['soldat']) });
   g().lancerLaScene(scene);
   g().lancerLeCombat('e');
   lancerLeRoundDu(banc);

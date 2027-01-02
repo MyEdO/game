@@ -186,7 +186,7 @@ const GESTES_DU_TRAJET: { [N in OpDuTrajet['op']]: GesteDuTrajet<N> } = {
     refus: (s, o, porteurId) => (journeeDuGroupe(s) || compagnieEnMarche(s, porteurId) || (o.bande && s.scene && entreeDeLaBande(s.scene, s.partyPos)) ? null : { motif: 'horsDeLaJournee' }),
     jouer: (get, set, o, ctx) => {
       const referent = () => garanti(ctx.referent(o), o.op, 'référent de la bande');
-      const bande = o.bande?.map(({ id, count, gabarits }) => ({ profil: id, effectif: Math.round(resolveFormula(count, referent())), ...(gabarits && { gabarits: structuredClone(gabarits) }) })); // #2097
+      const bande = o.bande?.map(({ id, count, gabarits }) => ({ profil: id, effectif: Math.round(resolveFormula(count, referent(), undefined, undefined, undefined, undefined, undefined, undefined, get().catalogue)), ...(gabarits && { gabarits: structuredClone(gabarits) }) })); // #2097
       const compagnie = compagnieEnMarche(get(), ctx.heros()[0]);
       if (compagnie !== undefined) return attaquerLaCompagnie(get, set, compagnie, bande, o.surpris);
       if (!journeeDuGroupe(get())) {

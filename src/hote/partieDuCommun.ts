@@ -15,8 +15,9 @@ import { lireVille, scenarioDeVille } from '../scenes/villes/ville';
 import { bibliothequeDeLHote } from './catalogue';
 import { nouvellesEntrees, ouvrirAuGroupe, type PartieOuverte } from './partie';
 import { nouvelEntete, ouvrirLaPartie } from './partieDeTest';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 
-export function preparerVilleDuCommun(brut: unknown) {
+export function preparerVilleDuCommun(brut: unknown, cat: Catalogue = catalogueDuProcessus()) {
   const ville = lireVille(brut, catalogueDuProcessus());
   const scenario = scenarioDeVille(ville);
   return {
@@ -28,7 +29,7 @@ export function preparerVilleDuCommun(brut: unknown) {
         const { scene, ...reste } = scenario.construire(...entrees);
         return { ...reste, scene: { ...scene, flags: { ...scene.flags, ...portes } } };
       } }];
-      const entete = nouvelEntete(catalogue, scenario.id, { graine: 1 });
+      const entete = nouvelEntete(catalogue, scenario.id, { graine: 1 }, cat);
       return ouvrirLaPartie(catalogue, contenu, entete, () => {}).partie;
     },
   };
@@ -41,8 +42,8 @@ export function visiteTransportable(): boolean {
     && catalogue === catalogueDuProcessus('bibliotheque') && Object.keys(catalogue.composition.regles).length === 0;
 }
 
-export function transporterLaVisite(brut: unknown, portes?: Scene['flags']) {
-  const { ville, depart, ouvrir } = preparerVilleDuCommun(brut);
+export function transporterLaVisite(brut: unknown, portes?: Scene['flags'], cat: Catalogue = catalogueDuProcessus()) {
+  const { ville, depart, ouvrir } = preparerVilleDuCommun(brut, cat);
   const partie = ouvrir(portes);
   try {
     const auteur = sceneAuteurDuRegistre(ville.scene.id)!;
@@ -53,8 +54,8 @@ export function transporterLaVisite(brut: unknown, portes?: Scene['flags']) {
 }
 
 /** Rebranche la copie structurée d'une visite neuve et sa scène auteur sous le catalogue local. */
-export function reprendreLaVisite({ auteur, save }: Pick<ReturnType<typeof transporterLaVisite>, 'auteur' | 'save'>) {
-  const entrees = nouvellesEntrees({ graine: save.tirage, regles: save.rules, coeur: save.coeur, livresEcartes: save.livresEcartes });
+export function reprendreLaVisite({ auteur, save }: Pick<ReturnType<typeof transporterLaVisite>, 'auteur' | 'save'>, cat: Catalogue = catalogueDuProcessus()) {
+  const entrees = nouvellesEntrees({ graine: save.tirage, regles: save.rules, coeur: save.coeur, livresEcartes: save.livresEcartes }, cat);
   const { partie } = ouvrirAuGroupe(entrees, contenu, () => {}, 0, save.data);
   try {
     registerScene(auteur, partie.etat().catalogue);

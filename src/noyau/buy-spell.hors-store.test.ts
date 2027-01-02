@@ -113,7 +113,7 @@ describe('acheterLeSort', () => {
 
 describe('Effet learnSpell (trouvaille de campagne)', () => {
   it('apprend SANS PX au héros au Talent éligible', () => {
-    const [w, other] = groupeDeScenario(idsDeTest, 'sorcier', 'soldat');
+    const [w, other] = groupeDeScenario(idsDeTest, ['sorcier', 'soldat']);
     w.talents.push({ id: 'magie-des-arcanes', spec: 'feu', times: 1 }); // spec = id de Domaine (domains.json:3) ; rend le sort d'Arcane apprenable
     w.xp = 0;
     banc.setState({ party: [other, w] as Combatant[] });

@@ -77,7 +77,7 @@ const accordes = (c: Combatant) => ({
 
 describe('Colérique hors combat — le lanceur du groupe tranche tout (VDM 63 l.75-81)', () => {
   function auCamp() {
-    const [w, s, p] = groupeDeScenario(idsDeTest, 'sorcier', 'soldat', 'pretre');
+    const [w, s, p] = groupeDeScenario(idsDeTest, ['sorcier', 'soldat', 'pretre']);
     w.spells = [...(w.spells ?? []), SOURCE.id];
     const banc = ouvrirLeBanc({ graine: 7, etat: { party: [w, s, p] } });
     banc.getState().incanterLeSort(w.id, 'colerique', s.id);
@@ -153,7 +153,7 @@ describe('Colérique hors combat — le lanceur du groupe tranche tout (VDM 63 l
 
 describe('Colérique en combat', () => {
   function enCombat(lanceur: RoleDeScenario) {
-    const [a, s, p] = groupeDeScenario(idsDeTest, lanceur, 'soldat', 'pretre');
+    const [a, s, p] = groupeDeScenario(idsDeTest, [lanceur, 'soldat', 'pretre']);
     const banc = ouvrirLeBanc({ graine: 7, etat: { party: [a, s, p] } });
     banc.getState().lancerLaScene(testScene());
     banc.getState().lancerLeCombat('enc-mutants');
@@ -194,7 +194,7 @@ describe('Colérique en combat', () => {
   });
 
   it('un lanceur PNJ sans allié de la cible à désigner : le Trait reste sans effet', () => {
-    const [s] = groupeDeScenario(idsDeTest, 'soldat');
+    const [s] = groupeDeScenario(idsDeTest, ['soldat']);
     const banc = ouvrirLeBanc({ graine: 7, etat: { party: [s] } });
     banc.getState().lancerLaScene(testScene());
     banc.getState().lancerLeCombat('enc-mutants');
@@ -216,7 +216,7 @@ describe('Colérique en combat', () => {
 
 describe('Colérique — la personne désignée par le groupe (#4017)', () => {
   it('conserve en exploration le nom découvert pendant le combat d’une ancienne embusquée', () => {
-    const [lanceur, cible] = groupeDeScenario(idsDeTest, 'sorcier', 'soldat');
+    const [lanceur, cible] = groupeDeScenario(idsDeTest, ['sorcier', 'soldat']);
     lanceur.spells = [...(lanceur.spells ?? []), 'colerique'];
     const banc = ouvrirLeBanc({ etat: { party: [lanceur, cible] } });
     const decor = { ...emptyScene('ancienne-embuscade-colerique', 60, 16), entities: [testScene().entities[0]] };

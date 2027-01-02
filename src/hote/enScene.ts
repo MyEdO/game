@@ -405,7 +405,7 @@ const sortiesEnScene = (s: Partie): SortieEnScene[] => (dehorsMene(s) ? sortiesD
 /** Les cases que le meneur a parcourues pendant les appels de `resultats`, de la première à la dernière ; vide s'il n'a
  *  pas marché, ou hors de la scène de `s`. */
 export function marcheEnScene(s: Partie, resultats: CoupJoue['resultats']): { x: number; y: number; z: number }[] {
-  const meneur = meneurDuMonde(s)?.id;
+  const meneur = meneurDuMonde(s, catalogueDu(s))?.id;
   return resultats.flatMap((r) => effetsDeLAppel(s, r.evenements))
     .flatMap((e) => (e.quoi === 'deplacement' && e.qui === meneur ? e.cases.map(({ x, y, z = 0 }) => ({ x, y, z })) : []))
     .filter((c, i, toutes) => i === 0 || c.x !== toutes[i - 1].x || c.y !== toutes[i - 1].y || c.z !== toutes[i - 1].z);
@@ -588,7 +588,7 @@ const MISES = [1, 5, 20];
  *  `null` sans elle. MyEdO/game#7967 */
 function tableEnScene(s: Partie, cat: Catalogue): EnScene['conversation'] {
   const tables = fenetreDuJeu(s)?.cle === 'jeuxDeTaverne' ? taverneEnVue(s, cat)?.tables ?? [] : [];
-  const joueur = tables.length === 1 && (tables[0].joueurs.find((h) => h.id === meneurDuMonde(s)?.id) ?? tables[0].joueurs[0]);
+  const joueur = tables.length === 1 && (tables[0].joueurs.find((h) => h.id === meneurDuMonde(s, cat)?.id) ?? tables[0].joueurs[0]);
   if (!joueur || joueur.options.length !== 1) return null;
   const [table] = tables, [{ nom, valeur, refus }] = joueur.options, bilan = s.tavernGames?.result;
   return {
@@ -687,7 +687,7 @@ export function enScene(s: Partie, aborde: string | null = null): EnScene | null
   if (!s.scene || s.battle) return null;
   const cat = catalogueDu(s);
   const ici = lieuDuGroupe(s);
-  const meneur = meneurDuMonde(s);
+  const meneur = meneurDuMonde(s, cat);
   const tenues = [...(meneur ? ambitionsDuPorteur(s, { heros: meneur.id }) : []), ...ambitionsDuPorteur(s, undefined)].filter((a) => a.enPile.length);
   const etapes = new Set(tenues.flatMap((a) => a.enPile.map((e) => e.id)));
   const enVue = objectifsEnVue(s, s.net.mySeat, s.objectives);
@@ -719,7 +719,7 @@ export function enScene(s: Partie, aborde: string | null = null): EnScene | null
     lieu: ici ? (aLInterieur(s) ? s.scene.label : ici.label) : null,
     etage: s.scene.layers.length > 1 ? etageEnVue(s.partyPos.z ?? 0) : null,
     enVille: !!ici && enVille(s.worldMap, { lieu: ici.id }, cat),
-    quand: quandDuMonde(s.gameTime),
+    quand: quandDuMonde(s.gameTime, cat),
     moment: moment.id, sommeil: moment.isNight || libres.some((h) => h.wounds.current < h.wounds.max),
     ambition: tenues[0]?.ambition.titre ?? null,
     chapitre: tenues[0] && !but?.vers ? chapitreClos(tenues[0]) : null,

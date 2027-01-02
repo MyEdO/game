@@ -54,7 +54,7 @@ export function prixDeLaReaction(disponible: number, c: Combatant, bouclier: Wea
 export function pousseeAuBouclierPayable(
   battle: BattleState | null, attaquant: Combatant, cible: Combatant, arme: Weapon, res: Parameters<typeof avantageDuCoup>[1], differe: boolean, cat: Catalogue,
 ): boolean {
-  const apres = avantageDuCoup('touche', res, arme, attaquant, cible, etatDAvantage(battle, attaquant, cible), differe, cat).etat;
+  const apres = avantageDuCoup('touche', res, arme, attaquant, cible, etatDAvantage(battle, attaquant, cible, cat), differe, cat).etat;
   return prixDeLaReaction(apres.attaquant, attaquant, bouclierPorte(attaquant, cat), 'porteBouclierApresOpposeGagne', cat) !== null;
 }
 

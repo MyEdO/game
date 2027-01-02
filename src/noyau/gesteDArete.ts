@@ -79,6 +79,7 @@ import { nomDe } from '../engine/nom';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { ontDeQuoiAccrocher } from '../engine/capabilities';
 import type { GestesDe } from './classesDesActions';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
 /** Le geste d'un dénivelé : `franchirLArete`, de la case du mobile (l'ancrage) à la case d'en face, par le geste
  *  déplaçant que l'arête offre. */
@@ -118,10 +119,10 @@ const REFUS_FRANCHISSEMENT = {
 
 /** Exploration : le meneur DEBOUT, sur `partyPos`, hors dialogue, aucune fenêtre ne tenant la main (`surfaceTientLaMain`, #4123) — porteur de tout geste d'exploration
  *  du groupe (gestes d'arête, `fouillerLaPiece`). */
-export function porteurDExploration(s: Jeu): VerdictGeste {
+export function porteurDExploration(s: Jeu, cat: Catalogue = catalogueDuProcessus()): VerdictGeste {
   if (s.dialogue) return { refus: { motif: 'dialogueEnCours' } };
   if (surfaceTientLaMain(s)) return { refus: { motif: 'mainTenue' } };
-  const meneur = meneurDeboutDuMonde(s);
+  const meneur = meneurDeboutDuMonde(s, cat);
   if (!meneur) return { refus: { motif: 'personneNePeutAgir' } };
   return { mobile: meneur, case: s.partyPos };
 }
@@ -141,7 +142,7 @@ export function gesteDArete(s: Jeu & Partial<CatalogueDeLaPartie>, geste?: Geste
   if (!scene) return { refus: { motif: 'sansScene' } };
   const battle = s.mode === 'battle' ? s.battle : null;
   const v: VerdictGeste = s.mode === 'exploration'
-    ? porteurDExploration(s)
+    ? porteurDExploration(s, catalogueDu(s))
     : battle ? porteurDeCombat(s, battle, geste === 'escalade') : { refus: { motif: 'niExplorationNiCombat' } };
   if ('refus' in v) return v;
   // LDB 14 l.177 ; CRB 032 l.53 ; #2205
@@ -310,7 +311,7 @@ function tombantsDe(get: Get, battle: BattleState | null, initiateur: Combatant)
  *  l'exige (`requiertGrimpeur`). LDB 15 l.57 ; MyEdO/game#2217 */
 function ouvrirLEscaladeDuGroupe(get: Get, set: Set, meneur: Combatant, test: FlowTest, escalade: EscaladeEnAttente, requiertGrimpeur: boolean): void {
   const { catalogue: cat } = get();
-  const grimpeurs = tombantsDe(get, null, meneur).filter((c) => estDebout(c) && (!requiertGrimpeur || aDeQuoiGravir(c, get().party, cat)));
+  const grimpeurs = tombantsDe(get, null, meneur).filter((c) => estDebout(c, cat) && (!requiertGrimpeur || aDeQuoiGravir(c, get().party, cat)));
   const label = dataLabel(garanti(test.label, meneur.id, 'libellé de l’escalade'));
   const difficulteDe = (c: Combatant) => resoudreFlowTest(test, { cc: combatConditionCtx(c, {}, faitsDuLieu(get)), sujet: c, catalogue: cat }).difficulty;
   const etape = buildBand(get, {
@@ -382,7 +383,7 @@ const CORPS_DU_FRANCHISSEMENT: Readonly<Record<GesteDeplacant, CorpsDuFranchisse
     }, cat);
     if (!plan) throw new Error('franchirLArete : l’arête d’escalade ne porte pas de grimpe');
     if (plan.kind === 'impossible') return void refuserGeste(get, set, { motif: 'paroiTropDifficile', qui: nomDe(mover) });
-    if (!isWalkable(scene, to.x, to.y, to.z ?? 0)) return void refuserGeste(get, set, { motif: 'sommetInaccessible', qui: nomDe(mover) });
+    if (!isWalkable(scene, to.x, to.y, to.z ?? 0, undefined, cat)) return void refuserGeste(get, set, { motif: 'sommetInaccessible', qui: nomDe(mover) });
     if (battle) {
       const enPartie = surEchelle && !autoClimb && plan.kind === 'free' && reste < cost;
       if (plan.kind === 'free' && !enPartie && reste < cost) return void refuserGeste(get, set, { motif: 'mouvementInsuffisant', qui: nomDe(mover), cout: cost, ...echelleDuFait(scene), geste: 'grimper' });
@@ -428,7 +429,7 @@ const CORPS_DU_FRANCHISSEMENT: Readonly<Record<GesteDeplacant, CorpsDuFranchisse
     if (battle && movementRemaining(battle, mover, echelle, cat, fuitSonAdversaire(battle, mover, plan.to, echelle)) < cout) return void refuserGeste(get, set, { motif: 'mouvementInsuffisant', qui: nomDe(mover), cout, ...echelleDuFait(scene), geste: 'sauter' });
     const tombants = tombantsDe(get, battle, mover);
     // Membre VIVANT non debout : maison `chute-tombant-non-debout` (EDO 09 l.151, LDB 15 l.82).
-    const nonDebout = tombants.find((c) => !estDebout(c));
+    const nonDebout = tombants.find((c) => !estDebout(c, cat));
     if (nonDebout && regle('chute-tombant-non-debout', cat) !== 'chute-pleine') return void refuserGeste(get, set, { motif: 'sauteurPasDebout', qui: nomDe(nonDebout) });
     if (battle) set({ battle: { ...battle, action: null, preview: null } });
     const s = get();
@@ -441,7 +442,7 @@ const CORPS_DU_FRANCHISSEMENT: Readonly<Record<GesteDeplacant, CorpsDuFranchisse
     const chute: ChuteVolontaire = {
       ...saut,
       tombants: tombants.map((c) => {
-        if (!estDebout(c)) return { id: c.id, tenter: false, suspendre: false };
+        if (!estDebout(c, cat)) return { id: c.id, tenter: false, suspendre: false };
         if (tenuParUnHumain(s, c.id)) return { id: c.id };
         const { tenter, suspendre } = voieDominante(voiesDuTombant(s, saut, c.id));
         return { id: c.id, tenter, suspendre };

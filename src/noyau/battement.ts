@@ -68,7 +68,7 @@ export function testDeCombatBrut(c: Combatant, kind: 'melee' | 'distance', weapo
 export function battementEligible(attacker: Combatant, foe: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
   if (campOf(foe) === campOf(attacker) || isOutOfAction(foe, cat)) return false;
   const foeArmed = (foe.weapons ?? []).some((w) => w.type === 'melee' || w.type === 'distance');
-  return foeArmed && sizeGap(tailleCourante(foe), tailleCourante(attacker), cat) < 1 && isEngagedWith(attacker, foe);
+  return foeArmed && sizeGap(tailleCourante(foe), tailleCourante(attacker), cat) < 1 && isEngagedWith(attacker, foe, cat);
 }
 
 /** Avantage retiré à l'adversaire par un Battement RÉUSSI de `dr` DR : LDB (l.103) « −1 et −1 par DR » ;

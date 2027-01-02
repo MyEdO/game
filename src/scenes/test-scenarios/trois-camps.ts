@@ -50,6 +50,6 @@ export const scenario: TestScenario = {
     'Un combat à trois camps : les hommes du péage, alliés du groupe, ne se laissent pas viser ; au premier Round qui s’ouvre quand ils ' +
     'ont perdu la moitié des leurs, ils rompent l’alliance, le journal le dit, et chacun se bat contre les deux autres.',
   partyNote: 'Soldat · Répurgateur',
-  construire: (idNeuf, cat) => ({ party: groupeDeScenario(idNeuf, 'soldat', 'repurgateur'), scene: construireScene(cat) }),
+  construire: (idNeuf, cat) => ({ party: groupeDeScenario(idNeuf, ['soldat', 'repurgateur'], cat), scene: construireScene(cat) }),
   autoCombat: 'enc-peage',
 };

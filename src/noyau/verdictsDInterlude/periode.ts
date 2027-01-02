@@ -44,7 +44,7 @@ export const activiteALaPeriode = (s: EtatDInterlude, heroId: string, def: Activ
 /** Les DR nommés de la période sur les Tests de l'Activité `activiteId` du héros. */
 const drDeLaPeriode = (s: EtatDInterlude, heroId: string, activiteId: string): LigneDeDR[] =>
   modificateursDeLActivite(s, heroId, activiteId).filter((m) => m.dr !== undefined)
-    .map((m): LigneDeDR => ({ label: libelleDuModificateur(m), dr: m.dr ?? 0, famille: 'circonstance', ref: rangeeDuModificateur(m, catalogueDu(s)) }));
+    .map((m): LigneDeDR => ({ label: libelleDuModificateur(m, catalogueDu(s)), dr: m.dr ?? 0, famille: 'circonstance', ref: rangeeDuModificateur(m, catalogueDu(s)) }));
 
 /** Ce que la période pose sur la ligne d'un Test de l'Activité `activiteId` du héros. */
 export const ligneDeLaPeriode = (s: EtatDInterlude, heroId: string, activiteId: string): { surLaCible: ModLine[]; surLeDR: LigneDeDR[] } =>
@@ -53,7 +53,7 @@ export const ligneDeLaPeriode = (s: EtatDInterlude, heroId: string, activiteId: 
 /** Les modificateurs nommés de la période sur les Tests de l'Activité `activiteId` du héros. */
 export const modsDeLaPeriode = (s: EtatDInterlude, heroId: string, activiteId: string): ModLine[] =>
   modificateursDeLActivite(s, heroId, activiteId).filter((m) => m.mod !== undefined)
-    .map((m): ModLine => ({ label: libelleDuModificateur(m), value: m.mod ?? 0, famille: 'circonstance', ref: rangeeDuModificateur(m, catalogueDu(s)) }));
+    .map((m): ModLine => ({ label: libelleDuModificateur(m, catalogueDu(s)), value: m.mod ?? 0, famille: 'circonstance', ref: rangeeDuModificateur(m, catalogueDu(s)) }));
 
 /** Ce que la période fait des Tests du Flow de l'Activité `activiteId` du héros (`ChoixDuFlow.periode`) : ses
  *  modificateurs nommés et ses DR. */

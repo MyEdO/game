@@ -18,7 +18,7 @@ import { jeterLIncantation } from './incantation.testkit';
 const SORT = 'contact-dore';
 
 function auCamp() {
-  const [w, s] = groupeDeScenario(idsDeTest, 'sorcier', 'soldat');
+  const [w, s] = groupeDeScenario(idsDeTest, ['sorcier', 'soldat']);
   w.spells = [...(w.spells ?? []), SORT];
   const banc = ouvrirLeBanc({ graine: 7, etat: { party: [w, s] } });
   return { banc, w, s, maintenant: banc.getState().gameTime };

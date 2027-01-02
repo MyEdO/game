@@ -22,26 +22,28 @@ import type { BuiltCascadeStep } from './stepBrand';
 import type { Get, Set } from './flowTypes';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { dataLabel } from '../data/schemas/dataLabel';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
 const REGLEMENT = 'reglementDuTrainDeVie';
 
 /** Les effets actifs de `h` après une semaine tenue ou manquée, dont le fait de Standing perçu s'émet dans `a` ;
  *  `null` sans changement. LDB 08 l.97-101 */
-function apresLaSemaine(h: Combatant, tenue: boolean, a: Applique): ActiveEffect[] | null {
-  const activeEffects = effetsApresLaSemaine(h, tenue);
+function apresLaSemaine(h: Combatant, tenue: boolean, a: Applique, cat: Catalogue = catalogueDuProcessus()): ActiveEffect[] | null {
+  const activeEffects = effetsApresLaSemaine(h, tenue, cat);
   if (!activeEffects) return null;
-  a.push(entreeDeFait(h, { genre: 'standing', cible: h.id, camp: campOf(h), valeur: tenue ? 1 : -1, statut: actorStatus({ ...h, activeEffects }) }));
+  a.push(entreeDeFait(h, { genre: 'standing', cible: h.id, camp: campOf(h), valeur: tenue ? 1 : -1, statut: actorStatus({ ...h, activeEffects }, cat) }));
   return activeEffects;
 }
 
 /** Applique au Standing de `h` la tête de ses semaines jugées tant qu'elle est tenue (un Point rendu, dans la limite
  *  des Points perdus), dans l'ordre ; une semaine à régler arrête la file jusqu'à son règlement. Rend les effets et la
  *  file restante, et émet les faits dans `a`. LDB 08 l.97-99 */
-function appliquerLesTenues(h: Combatant, jugees: readonly SemaineJugee[], a: Applique): { activeEffects?: ActiveEffect[]; jugees: SemaineJugee[] } {
+function appliquerLesTenues(h: Combatant, jugees: readonly SemaineJugee[], a: Applique, cat: Catalogue = catalogueDuProcessus()): { activeEffects?: ActiveEffect[]; jugees: SemaineJugee[] } {
   let activeEffects = h.activeEffects;
   let i = 0;
   for (; i < jugees.length && jugees[i]!.manque === undefined; i++) {
-    activeEffects = apresLaSemaine({ ...h, activeEffects }, true, a) ?? activeEffects;
+    activeEffects = apresLaSemaine({ ...h, activeEffects }, true, a, cat) ?? activeEffects;
   }
   return { ...(activeEffects ? { activeEffects } : {}), jugees: jugees.slice(i) };
 }
@@ -61,14 +63,14 @@ export function jugerLesTrainsDeVie(
   for (const { id, dernierJour, nourri } of heros) {
     const h = membreParId(get(), id);
     const datees = depenses.get(id);
-    if (!h || h.dead || !trainDeVieCompte(h) || (jour <= dernierJour && !datees)) continue;
-    const avant = compteOuvert(h, dernierJour);
-    const compte = avancerLeCompte(avant, dernierJour, jour, nourri, coutDUnJour(h), datees ?? new Map());
+    if (!h || h.dead || !trainDeVieCompte(h, get().catalogue) || (jour <= dernierJour && !datees)) continue;
+    const avant = compteOuvert(h, dernierJour, get().catalogue);
+    const compte = avancerLeCompte(avant, dernierJour, jour, nourri, coutDUnJour(h, get().catalogue), datees ?? new Map(), get().catalogue);
     const a: Applique = [];
     for (const jugee of compte.jugees?.slice(avant.jugees?.length ?? 0) ?? []) {
       if (jugee.manque !== undefined) a.push(entreeDeFait(h, { genre: 'trainDeVie', cible: h.id, camp: campOf(h), valeur: -jugee.manque }));
     }
-    const { activeEffects, jugees } = appliquerLesTenues(h, compte.jugees ?? [], a);
+    const { activeEffects, jugees } = appliquerLesTenues(h, compte.jugees ?? [], a, get().catalogue);
     lignes.push(...a.map((entree) => ({ entree, actorId: h.id })));
     ecrits[h.id] = { trainDeVie: avecLesJugees(compte, jugees), ...(activeEffects ? { activeEffects } : {}) };
   }
@@ -80,9 +82,9 @@ export function jugerLesTrainsDeVie(
 /** L'étape de choix qui offre à `h`, à son siège, de régler la semaine en tête de sa file si elle est restée sous le
  *  seuil : compléter ce qui manque, refusé si sa bourse ne le couvre pas, ou renoncer, sans choix par défaut.
  *  LDB 08 l.97-99 */
-function etapeDuTrainDeVie(h: Combatant): BuiltCascadeStep | undefined {
+function etapeDuTrainDeVie(h: Combatant, cat: Catalogue = catalogueDuProcessus()): BuiltCascadeStep | undefined {
   const tete = h.trainDeVie?.jugees?.[0];
-  if (h.dead || !trainDeVieCompte(h) || tete?.manque === undefined) return undefined;
+  if (h.dead || !trainDeVieCompte(h, cat) || tete?.manque === undefined) return undefined;
   const cout = fromBrass(tete.manque);
   const refus = refusDeBourse(h, cout, (qui, prix) => ({ motif: 'bourseDuHerosInsuffisante', qui, cout: prix }));
   return choiceStep({
@@ -102,7 +104,7 @@ export function etapesDuTrainDeVie(get: Get): BuiltCascadeStep[] {
   const s = get();
   const offertes = new Set([s.pendingCascade, ...s.suspendedCascades].flatMap((c) => c?.participants.map((x) => x.id) ?? []));
   return membresDeLaCompagnieDuGroupe(s).flatMap((h) => {
-    const etape = etapeDuTrainDeVie(h);
+    const etape = etapeDuTrainDeVie(h, s.catalogue);
     return etape && !offertes.has(etape.id) ? [etape] : [];
   });
 }
@@ -130,11 +132,11 @@ export const TABLES = {
       const h = garanti(membreParId(get(), heroId), heroId, 'héros du règlement');
       const compte = garanti(h.trainDeVie, heroId, 'train de vie du règlement');
       const applique: Applique = [...paye ?? []];
-      const apres = apresLaSemaine(h, paye !== null, applique);
-      const suite = appliquerLesTenues({ ...h, ...(apres ? { activeEffects: apres } : {}) }, compte.jugees?.slice(1) ?? [], applique);
+      const apres = apresLaSemaine(h, paye !== null, applique, get().catalogue);
+      const suite = appliquerLesTenues({ ...h, ...(apres ? { activeEffects: apres } : {}) }, compte.jugees?.slice(1) ?? [], applique, get().catalogue);
       const ecrit = { trainDeVie: avecLesJugees(compte, suite.jugees), ...(suite.activeEffects ? { activeEffects: suite.activeEffects } : {}) };
       set((s) => ecrireActeur(s, heroId, (c) => ({ ...c, ...structuredClone(ecrit) })));
-      const prochaine = etapeDuTrainDeVie(garanti(membreParId(get(), heroId), heroId, 'héros du règlement'));
+      const prochaine = etapeDuTrainDeVie(garanti(membreParId(get(), heroId), heroId, 'héros du règlement'), get().catalogue);
       return { applique, ...(prochaine ? { insert: [prochaine] } : {}) };
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,

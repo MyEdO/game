@@ -168,7 +168,7 @@ export function issueDuNegoce(
   termes?: TermesDuNegoce,
 ): IssueDuNegoce {
   const jet = garanti(estJete(step.result) ? step.result : undefined, step.id, 'jet du Marchandage');
-  const opp = garanti(oppositionDeLEtape(step, jet), step.id, 'opposition figée du Marchandage');
+  const opp = garanti(oppositionDeLEtape(step, jet, cat), step.id, 'opposition figée du Marchandage');
   const acteur = garanti(step.actorId ? porteurParId(s, step.actorId) : undefined, step.actorId, 'marchandeur du groupe');
   const pct = variationDuNegoce({ winner: VAINQUEUR_DU_GROUPE[opp.winner], netSL: opp.netSL }, sens, {
     joueur: hasBargainBonus(acteur, cat), marchand: marchandNegociateur,
@@ -222,9 +222,9 @@ const optionMarchander = () => ({ key: 'marchander', label: t('cargo.marchander'
  *  l'opposition, et l'`opposition`. Son porteur : le marchandeur, à défaut le meneur. MSRC 40 l.152 ; MDG 81 l.78 */
 export function etapeDeConclusion(
   s: Jeu, kind: GenreDEtape, transaction: CascadeStepMeta, issue: IssueDuNegoce, decision: DecisionDuNegoce<{ prix: Money }>,
-  opposition?: CascadeStepMeta, charme = false,
+  opposition?: CascadeStepMeta, charme = false, cat: Catalogue = catalogueDuProcessus()
 ): BuiltCascadeStep {
-  const porteur = issue.negociateur ?? garanti(meneurDuMonde(s), kind, 'meneur qui conclut la vente');
+  const porteur = issue.negociateur ?? garanti(meneurDuMonde(s, cat), kind, 'meneur qui conclut la vente');
   const vente = garanti(decision.refus && !decision.applique.length ? undefined : decision, kind, 'lot de la vente à conclure');
   const renoncer = { key: 'renoncer', label: t('cargo.refuserLeMarche') };
   if (vente.refus) return garanti(choiceStep({
@@ -266,8 +266,8 @@ export function etapeDAchat(kind: GenreDEtape, porteur: Combatant, transaction: 
 
 /** L'étape de choix du genre `kind` qui suit un acheteur introuvable pour le lot `lotId` : « Proposer la moitié »,
  *  `enc` Enc, son défaut, ou « Renoncer ». Son porteur : le meneur. MSRC 40 l.140 ; MDG 81 l.55 */
-export function etapeDeLaMoitie(s: Jeu, kind: GenreDEtape, lotId: string, enc: number): BuiltCascadeStep {
-  const meneur = garanti(meneurDuMonde(s), kind, 'meneur qui propose la moitié du lot');
+export function etapeDeLaMoitie(s: Jeu, kind: GenreDEtape, lotId: string, enc: number, cat: Catalogue = catalogueDuProcessus()): BuiltCascadeStep {
+  const meneur = garanti(meneurDuMonde(s, cat), kind, 'meneur qui propose la moitié du lot');
   return garanti(choiceStep({
     id: kind,
     kind,
