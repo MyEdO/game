@@ -425,8 +425,9 @@ function jouerLeCoup(e: DuCoup, rang: number, t0: number, graine: number) {
   if (!resteAuSol(vers, aTerre) && (lourd || (touche && vers.matches('.couche')) || (de && e.issue === 'critique'))) plusTard(impact + ECLAIR_MS + ARRET_MS[e.issue] + ((lourd || !de) && vers.matches('.couche') ? 100 : 0), () => soulever(vers, 420 / vitesseDuCombat(), vers.matches('.couche') ? (lourd ? 26 : 17) : lourd ? 14 : elance ? 4 : 2, Math.sign(sens[0]) * (vers.matches('.couche') ? (e.trajet ? 13 : 3) : lourd ? 52 : elance ? 30 : e.trajet ? 9 : 17)));
   if (e.arrivee?.visuel && !sillageDuFer) {
     const deTete = (mord || e.arrivee.visuel === 'encorne') && de && estJoue(de);
-    const taille = e.trajet?.projectile === 'trait-magique' && e.arrivee.visuel === 'eclat-magique' ? k * 0.27 : sillageDeGriffe && de ? 0.36 * aLaMesure(echelleDe(de)) : deTete ? force * Math.min(k, aLaMesure(echelleDe(de))) : auFer && de ? Math.min(k * force, 0.55 * aLaMesure(echelleDe(de))) : k * force;
-    visuel(deTete ? 'entaille' : e.arrivee.visuel, [contact[0], contact[1] + (sillageDeGriffe ? 2 * CORPS * taille : auFer || deTete || e.arrivee.visuel === 'eclat-magique' ? CORPS * taille : COEUR * s * force)], e.couleur, taille, impact, graine + 1, sens[0] < 0 ? -1 : 1, cible[1], undefined, vers, lourd || deTete ? BREF : 1);
+    const eclatDuTrait = e.trajet?.projectile === 'trait-magique' && e.arrivee.visuel === 'eclat-magique';
+    const taille = eclatDuTrait ? Math.min(k * 0.18, coeur * s / 115) : sillageDeGriffe && de ? 0.36 * aLaMesure(echelleDe(de)) : deTete ? force * Math.min(k, aLaMesure(echelleDe(de))) : auFer && de ? Math.min(k * force, 0.55 * aLaMesure(echelleDe(de))) : k * force;
+    visuel(deTete ? 'entaille' : e.arrivee.visuel, [contact[0], contact[1] + (sillageDeGriffe ? 2 * CORPS * taille : auFer || deTete || e.arrivee.visuel === 'eclat-magique' ? CORPS * taille : COEUR * s * force)], e.couleur, taille, impact, graine + 1, sens[0] < 0 ? -1 : 1, cible[1], undefined, vers, lourd || deTete || eclatDuTrait ? BREF : 1);
   }
   sonner(e.arrivee?.son, impact);
   plusTard(impact, () => {

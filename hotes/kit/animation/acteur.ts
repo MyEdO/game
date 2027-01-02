@@ -310,6 +310,13 @@ export function peindreActeur(ctx: Toile, donne: Corps, { x, y, echelle }: Place
   });
   /** Une pièce du tronc, tournée avec lui ; de dos, ses seuls aplats. */
   const duTronc = (q: PieceDuCorps, pinceau = clair) => auBuste(() => {
+    if (q.range && allure.marche?.pivote && donne.deCote) {
+      const range = donne.deCote.pieces.find((piece) => piece.range === q.range || (q.range === 'carquois' && piece.nom === 'carquois')) ?? q;
+      /** Pendant la volte, le dessin de face regarde à l'inverse de celui de trois quarts. */
+      ctx.scale(-allure.marche.pivote.profil, 1);
+      for (const t of range.traces) pinceau.trace(t);
+      return;
+    }
     for (const t of q.traces) {
       if (dos && q.nom !== 'dos' && !(t.large > 0.5 && t.haut > 0.4)) continue;
       pinceau.trace(t, cheminTourne(t, demi, tour));
@@ -425,11 +432,18 @@ export function peindreActeur(ctx: Toile, donne: Corps, { x, y, echelle }: Place
     for (const t of q.traces) clair.trace(t);
   })); };
 
-  /** Une jambe vue de face ou de dos, qui balance d'un bloc ; de qui pivote, le pied qui ne se lève pas reste à plat. */
+  /** Dans une volte, le genou s'ouvre vers le dehors entre la hanche et la botte. */
   const laJambe = (q: PieceDuCorps) => dans(ctx, () => {
     const i = coteDe(q.nom), pas = p + (i ? Math.PI : 0), [hx, hy] = corps.jambes ? corps.jambes[i].hanche : q.pivot;
-    ctx.scale(1 + plie * 0.1, tasse); ctx.translate(hx, hy); ctx.rotate(allure.marche?.pivote && Math.cos(pas) <= 0 ? 0 : -Math.sin(pas) * m * 0.16 * (i ? 1 : -1)); ctx.translate(-hx, -hy - Math.max(0, Math.cos(pas)) * 3.8 * m);
-    for (const t of q.traces) if (!dos || t.large >= 0.3 || t.haut >= 0.15) clair.trace(t);
+    const leve = 3.8 + (allure.marche?.pivote ? -corps.hanche * 0.32 * plie : 0);
+    ctx.scale(1 + plie * 0.1, tasse); ctx.translate(hx, hy); ctx.rotate(allure.marche?.pivote && Math.cos(pas) <= 0 ? 0 : -Math.sin(pas) * m * 0.16 * (i ? 1 : -1)); ctx.translate(-hx, -hy - Math.max(0, Math.cos(pas)) * leve * m);
+    const jambe = allure.marche?.pivote && plie ? corps.jambes?.[i] : undefined;
+    const pli = jambe && (([x, y]: Point): Point => {
+      const genou = jambe.genou[1], cheville = jambe.cheville[1];
+      const part = borne(y < genou ? (y - hy) / (genou - hy) : (cheville - y) / (cheville - genou));
+      return [x + (i ? 1 : -1) * -corps.hanche * 0.48 * plie * part, y];
+    });
+    for (const t of q.traces) if (!dos || t.large >= 0.3 || t.haut >= 0.15) clair.trace(t, pli ? cheminPlie(t, pli) : undefined);
   });
   const laRobe = (q: PieceDuCorps) => dans(ctx, () => {
     const balance = Math.sin(p) * 0.07 * m;
@@ -631,7 +645,7 @@ export function peindreActeur(ctx: Toile, donne: Corps, { x, y, echelle }: Place
     for (const q of la('dos')) auBuste(() => {
       const [px, py] = q.pivot, libre = Math.cos(penche);
       /** Ce qui tient au dos, sac ou pancarte, suit le buste ; une cape, qui descend sous les hanches, pend. */
-      if (q.boite[1] + q.boite[3] < 0.5 * corps.hanche) { for (const t of q.traces) clair.trace(t); return; }
+      if (q.range || q.boite[1] + q.boite[3] < 0.5 * corps.hanche) { for (const t of q.traces) clair.trace(t); return; }
       ctx.translate(px, py); ctx.rotate(-0.8 * penche * libre + 0.6 * Math.max(-0.4, traine)); ctx.scale(1, Math.min(1, Math.max(0.2, (-py * Math.cos(penche) - Math.abs(Math.sin(penche)) * 9 - bassin[1] - 2) / Math.max(1, q.boite[1] + q.boite[3] - py)))); ctx.translate(-px, -py);
       for (const t of q.traces) clair.trace(t);
     });

@@ -200,10 +200,24 @@ export const BRAVE = [[0, 0, 'garde'], [110, 0, 'garde', 'jete', FACE_AU_CRI], [
 export const SOUBRESAUT = [[0, 0, 'surLeDos'], [70, 0, 'surLeDos', 'jete', { bassin: [-0.2, 0.7], penche: -64, hoche: -16, fond: [0.74, 0.16, -44], pres: [0.42, 0.12], arme: [150, 1, 150], libre: [160, 0.96] }], [230, 0, 'surLeDos', 'tombe'], [310, 0, 'surLeDos', 'jete', { bassin: [-0.2, 0.79], penche: -80 }], [440, 0, 'surLeDos', 'tombe'], [900, 0, 'surLeDos']] as const satisfies readonly Pas[];
 /** Ce que devient sa garde tant que dure cet émoi : sa peur prise, il se bat ; brisé, il ne se relève pas. */
 export const GARDE_DE: Record<keyof typeof EMOIS, NomDePosture> = { effroi: 'garde', deroute: 'prostre' };
-/** Il range à sa ceinture l'arme qu'il tient, et en sort une autre : l'instant où l'une prend la place de l'autre. */
+/** L'instant où l'arme qu'il sort prend la place de celle qu'il range. */
 export const CHANGE_MS = 290;
 const A_LA_CEINTURE = { arme: [186, 0.6, 204], libre: [152, 0.56], hoche: 14, penche: 14, torse: -0.5 } as const;
-export const CHANGER = [[0, 0, 'garde'], [230, 0, 'garde', 'doux', A_LA_CEINTURE], [CHANGE_MS + 50, 0, 'garde', 'doux', A_LA_CEINTURE], [520, 0, 'garde', 'jete', { arme: [84, 0.98, 22], penche: 4 }], [760, 0, 'garde']] as const satisfies readonly Pas[];
+const CHANGER = [[0, 0, 'garde'], [230, 0, 'garde', 'doux', A_LA_CEINTURE], [CHANGE_MS + 50, 0, 'garde', 'doux', A_LA_CEINTURE], [520, 0, 'garde', 'jete', { arme: [84, 0.98, 22], penche: 4 }], [760, 0, 'garde']] as const satisfies readonly Pas[];
+const AU_DOS = { arme: [202, 0.18, -30], libre: [152, 0.56], quitte: 1, barre: 1, hoche: 10, penche: 7, torse: -0.5 } as const;
+const HAMPE_LEVEE = { ...AU_DOS, arme: [108, 0.32, -24], penche: 2, hoche: 4, torse: 0.4 } as const;
+const PRES_DE_LA_TAILLE = { ...A_LA_CEINTURE, arme: [186, 0.6, 48] } as const;
+/** La main retrouve le manche derrière l'épaule, l'autre le rejoint devant lui. */
+export function changerArme(rangeUneHampe: boolean, sortUneHampe: boolean): readonly Temps[] {
+  if (!rangeUneHampe && !sortUneHampe) return CHANGER;
+  return [
+    CHANGER[0],
+    [150, 0, 'garde', 'doux', rangeUneHampe ? HAMPE_LEVEE : PRES_DE_LA_TAILLE],
+    [CHANGE_MS, 0, 'garde', 'doux', AU_DOS],
+    [490, 0, 'garde', 'doux', sortUneHampe ? HAMPE_LEVEE : PRES_DE_LA_TAILLE],
+    CHANGER[4],
+  ];
+}
 export const CHUTE = [[0, 0, 'garde'], [60, 0, 'garde', 'vole', { fond: [0.54, 0.002, -3], pres: [-0.5, 0, 14], bassin: [0.05, 0.17], penche: 7, hoche: 0 }], [130, 0, 'garde', 'vole', { fond: [0.66, 0.004, -8], pres: [-0.5, 0, 38], bassin: [-0.01, 0.23], penche: 0, hoche: 8, libre: [124, 0.8] }], [200, -2, 'recule', 'vole', { fond: [0.6, 0.24, -26], pres: [-0.452, 0, 36], bassin: [-0.13, 0.25], penche: -13, hoche: 5 }], [270, -4.5, 'recule', 'vole', { fond: [0.48, 0.42, -36], pres: [-0.392, 0, 24], bassin: [-0.27, 0.27], penche: -25, hoche: 5, libre: [80, 1] }], [340, -7, 'recule', 'vole', { fond: [0.44, 0.49, -42], pres: [-0.333, 0, -2], bassin: [-0.39, 0.3], penche: -34, libre: [66, 1.04] }], [405, -10.5, 'cede', 'vole', { fond: [0.45, 0.46, -42], pres: [-0.18, 0, -6], bassin: [-0.45, 0.48], penche: -40, hoche: 14, libre: [72, 1.04] }], [460, -15, 'cede', 'vole', { fond: [0.46, 0.4, -42], pres: [0, 0, -4], bassin: [-0.4, 0.77], penche: -46, hoche: 26, arme: [96, 1, 56], libre: [96, 1.02] }], [530, -26, 'surLeDos', 'vole', { bassin: [-0.2, 0.83], penche: -82, hoche: 26, fond: [0.72, 0.26, -46], pres: [0.24, 0.03], arme: [120, 1, 110], libre: [130, 1] }], [590, -26, 'surLeDos', 'vole', { hoche: 2, fond: [0.74, 0.28, -46], pres: [0.3, 0.05], arme: [148, 1, 141] }], [690, -26, 'surLeDos', 'jete', { bassin: [-0.2, 0.75], penche: -72, hoche: -18, fond: [0.76, 0.2, -46], pres: [0.4, 0.1], libre: [168, 0.98] }], [810, -26, 'surLeDos', 'tombe', { hoche: 12 }], [890, -26, 'surLeDos', 'jete', { hoche: 4, pres: [0.42, 0.03] }], [990, -26, 'surLeDos', 'tombe']] as const satisfies readonly Pas[];
 export const RELEVE = [[0, -26, 'surLeDos'], [160, -26, 'surLeDos', 'doux', { hoche: 36, penche: -80, libre: [214, 0.76] }], [370, -12, 'assis', 'doux', SUR_UN_COUDE], [610, -12, 'assis', 'doux', ADOSSE], [830, -12, 'assis', 'doux', SE_POUSSE], [930, -12, 'assis', 'doux', S_ELANCE], [1120, -12, 'assis', 'tombe', PENCHE], [1290, -12, 'assis', 'vole', BASCULE], [1450, -12, 'accroupi', 'vole', DECOLLE], [1620, -12, 'genou', 'jete', UN_GENOU], [1720, -12, 'genou', 'doux', { ...UN_GENOU, penche: 33, hoche: 20 }], [1900, -11.5, 'accroupi', 'tombe', SE_DRESSE], [2140, -6, 'garde', 'jete', PIEDS_SERRES], [2250, -6, 'garde', 'doux', { ...PIEDS_SERRES, bassin: [-0.08, 0.13], penche: 10 }], [2420, -2, 'garde', 'tombe', { fond: [0.488], pres: [-0.339, 0, 14], bassin: [0.03, 0.11], penche: 12 }], [2560, 0, 'garde', 'vole', { pres: [-0.486, 0, 6], bassin: [0.02, 0.1] }], [2740, 0, 'garde', 'jete']] as const satisfies readonly Pas[];
 /** Assis à terre, il ramène ses talons, puis pousse dessus et glisse sur son séant, dos en avant, sa main libre plantée derrière lui. */

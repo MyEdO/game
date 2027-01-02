@@ -52,7 +52,7 @@ export interface Allure {
   tete?: number;
   /** Sa marche : le `chemin` fait depuis le départ, aux unités de la figurine, l'`ampleur` de ses pas, de 0 à 1, et sa
    *  `vitesse`, en unités de la figurine par milliseconde : vif, il court. */
-  marche?: { chemin: number; ampleur: number; vitesse?: number; pivote?: boolean; depart?: Pick<Allure, 'appuis' | 'bassin'> };
+  marche?: { chemin: number; ampleur: number; vitesse?: number; pivote?: { profil: number }; depart?: Pick<Allure, 'appuis' | 'bassin'> };
   /** L'inclinaison du buste et celle de la tête, en radians, vers son côté. */
   penche?: number;
   hoche?: number;

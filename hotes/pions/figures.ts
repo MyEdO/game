@@ -84,7 +84,7 @@ interface Gabarit {
   bouclier?: BouclierDessine;
   /** Le bouclier qu'il a rangé au dos. */
   bouclierAuDos?: BouclierDessine;
-  rangees: (ArmeDessinee & { rangement: NonNullable<ReturnType<typeof rangementDeLArme>> })[];
+  rangees: (ArmeDessinee & { rangement: NonNullable<ReturnType<typeof rangementDeLArme>>; cle: string })[];
   corps: TeteDessinee['allure'];
   /** En selle : sur la monture qu'il chevauche, ou sur celle que dessine une pièce portée. */
   enSelle: boolean;
@@ -226,7 +226,7 @@ function gabaritDe({ portee: commune, forme, id, deFace: vuDeFace, mainsDeCote, 
     /** Un arc en main, aucun autre ne se range au dos. */
     rangees: armes.flatMap((p) => {
       const rangement = rangementDeLArme(p), dessinee = rangement && armeDe(p);
-      return dessinee && !(dessinee.port === 'arc' && arme?.port === 'arc') ? [{ ...dessinee, rangement }] : [];
+      return dessinee && !(dessinee.port === 'arc' && arme?.port === 'arc') ? [{ ...dessinee, rangement, cle: cleDeLArme(portees, p) }] : [];
     }),
   };
 }
@@ -529,12 +529,20 @@ const accroche = (g: Gabarit, accroche: { x: number; y: number }, s: string) => 
   return s === '' || (dx === 0 && dy === 0) ? s : `<g transform="translate(${dx},${dy})">${s}</g>`;
 };
 
-/** Le bouclier et les armes rangés au dos, accrochées au dos du corps de `g` (`accroche`) : à l'arrière de son torse, à mi-hauteur. */
+/** Le rang d'un exemplaire parmi les mêmes apparences, quelle que soit sa place sur le corps. */
+export function cleDeLArme(portees: readonly Portee[], arme: Portee): string {
+  const rang = portees.slice(0, portees.indexOf(arme)).filter(({ cle }) => cle.champ === 'apparence' && cle.id === arme.cle.id).length;
+  return `arme:${encodeURIComponent(arme.cle.id)}:${rang}`;
+}
+
+/** Le bouclier et les armes rangés au dos, à mi-hauteur du torse. */
 function auDos(g: Gabarit): string {
   const rangees = g.rangees.filter(({ rangement }) => rangement === 'dos');
   const tir = !g.carquois && [g.arme, ...rangees].some((a) => a?.port === 'arc' || a?.port === 'arbalete');
-  return accroche(g, { x: ETALON.flancs.torse.min, y: (ETALON.epaule[1] + ETALON.hanche) / 2 }, (g.bouclierAuDos ? `<g transform="rotate(-24 -13 -50)" data-rigide="">${bouclier(g, g.bouclierAuDos, -13, -50)}</g>` : '') + rangees.map((a, rang) =>
-    `<g transform="translate(${a.port === 'arc' ? -1 : -2 - rang * 4},-44) rotate(${a.port === 'arc' ? 208 : -30}) scale(${a.port === 'arc' ? 1 : 0.86})">${dessinDroit(a.rangee)}</g>`).join('') + (tir ? CARQUOIS : ''));
+  const objet = (cle: string, svg: string) => g.deFace ? `<g data-rangement="${cle}">${svg}</g>` : svg;
+  const objets = (g.bouclierAuDos ? objet('bouclier', `<g transform="rotate(-24 -13 -50)" data-rigide="">${bouclier(g, g.bouclierAuDos, -13, -50)}</g>`) : '') + rangees.map((a, rang) =>
+    objet(a.cle, `<g transform="translate(${a.port === 'arc' ? -1 : -2 - rang * 4},-44) rotate(${a.port === 'arc' ? 208 : -30}) scale(${a.port === 'arc' ? 1 : 0.86})">${dessinDroit(a.rangee)}</g>`)).join('') + (tir ? objet('carquois', CARQUOIS) : '');
+  return accroche(g, { x: ETALON.flancs.torse.min, y: (ETALON.epaule[1] + ETALON.hanche) / 2 }, objets);
 }
 
 /** L'échelle d'une arme rangée à la ceinture, où elle pend plus petite que dans la main. */

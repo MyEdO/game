@@ -334,6 +334,50 @@ describe('les pions d’un combat joués par le studio (#7981)', () => {
     expect(peint(el)).toEqual(libre);
   });
 
+  it.each(['orc', 'squelette', 'humain'])('garde la main et le fer en mouvement continu pendant une volte entre deux courses (%s)', (id) => {
+    const el = poser(apparence(id, id), 1);
+    courir(el, [[520, 4, 125]], 0, 1);
+    courir(el, [[520, 4, -125]], 630, 1);
+    const points = (ms: number) => {
+      horloges[horloges.length - 1].currentTime = ms;
+      return [mainLibre(el)!, leLongDeLArme(el)[4]];
+    };
+    for (const ms of [506, 630]) {
+      const avant = points(ms - 1);
+      points(ms).forEach(([x, y], i) => expect(Math.hypot(x - avant[i][0], y - avant[i][1])).toBeLessThan(3));
+    }
+  });
+
+  it('la lame qui manque un rat géant passe à distance de son museau', () => {
+    const el = poser(apparence('squelette-essai', 'squelette'), -1), rat = poser(apparence('rat-geant-essai', 'rat-geant'), 1);
+    frapper(el, rat, [-46, -23], 12.71, AVANT_LE_CHOC_MS, 6464, 1, { manque: true });
+    recevoir(rat, 'manque', 46, AVANT_LE_CHOC_MS, 1, false);
+    for (const ms of [AVANT_LE_CHOC_MS - 20, AVANT_LE_CHOC_MS]) {
+      for (const h of horloges) h.currentTime = ms;
+      a(rat, ms);
+      const [x, y] = gueuleDe(rat)!;
+      const distances = leLongDeLArme(el).map(([X, Y]) => Math.hypot(X - (x - 46), Y - (y - 23)));
+      expect(Math.min(...distances)).toBeGreaterThan(12);
+    }
+  });
+
+  it.each([
+    { id: 'marteau_de_sigmar', racine: 'marteau_guerre', mains: 1, label: 'Marteau de Sigmar' },
+    { id: 'baton_au_crane', racine: 'baton', mains: 2, label: 'Bâton au crâne' },
+  ] as const)('au retour du coup, $label reste hors de la ligne des regards', ({ id, racine, mains, label }) => {
+    const humain = apparence('porteur', 'humain');
+    const el = poser({ ...humain, portee: { ...humain.portee!, portees: [
+      ...humain.portee!.portees.filter((p) => p.point !== 'main'),
+      { cle: { champ: 'apparence', id, racine }, point: 'main', mains, label },
+    ] } }, 1);
+    const vers = poser(ORC, -1);
+    frapper(el, vers, [60, 0], 40, AVANT_LE_CHOC_MS, 0, 1);
+    a(el, horloges[0].duree);
+    const [[x, y], , , , [X, Y]] = leLongDeLArme(el);
+    if (racine === 'baton') expect(Math.abs(X - x)).toBeLessThan((y - Y) / 4);
+    else expect(y - Y).toBeLessThan((X - x) / 2);
+  });
+
   it('tant que la peur le tient, il en garde la posture ; elle passée, il reprend sa garde', () => {
     const [el, autre] = [poser(ORC, -1), poser(ORC, -1)], peint = (q: HTMLElement) => { const n = appels.length; immobiliser(q); return appels.slice(n); };
     images.length = 0;

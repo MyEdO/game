@@ -4,11 +4,21 @@
  * les bêtes articulées de la gueule aux pattes jouent sur les mêmes temps. Tout se joue sur l'horloge d'une animation de la page, que l'arrêt sur image suspend avec
  * les autres. MyEdO/game#7981
  */
-import { armeEnMain, boucheEnScene, bouclierEnScene, bouleEnScene, mainEnScene, peindreActeur, peindreSonArme, surLArme } from '../kit/animation/acteur';
+import {
+  armeEnMain,
+  boucheEnScene,
+  bouclierEnScene,
+  bouleEnScene,
+  mainAuPoint,
+  mainEnScene,
+  peindreActeur,
+  peindreSonArme,
+  surLArme,
+} from '../kit/animation/acteur';
 import {
   assaut,
   CHANGE_MS,
-  CHANGER,
+  changerArme,
   CHUTE,
   DE_HAUT,
   DEPIT,
@@ -34,9 +44,9 @@ import {
 } from '../kit/animation/assauts';
 import { aUneGueule, allureDeLaBete, estQuadrupede, griffeDeLaBete, poseDeLaBete } from '../kit/animation/betes';
 import type { Corps } from '../kit/animation/corps';
-import { aUneHampe, estVoute, gardeDe, poidsDe, tenueDe, type Situation } from '../kit/animation/gardes';
+import { aUneHampe, aUneTeteLourde, estVoute, gardeDe, poidsDe, tenueDe, type Situation } from '../kit/animation/gardes';
 import { enMarche, porter } from '../kit/animation/gestes';
-import { bassinPose, course, hauteurDuCorps, pasDe, pasDeLaBete, vuA, type Allure, type Main, type Mimique } from '../kit/animation/pose';
+import { appuisDe, bassinPose, course, hauteurDuCorps, pasDe, pasDeLaBete, vuA, type Allure, type Main, type Mimique } from '../kit/animation/pose';
 import { jouer, peindreLeSillage, POSTURES, saisir, type Posture, type Temps } from '../kit/animation/postures';
 import { suivre, trajet } from '../kit/animation/temps';
 import { apresLeTir, AVANT_LE_TIR_MS, enMainAuTir, pointerLeCanon, tir, viser, type NomDeTir } from '../kit/animation/tirs';
@@ -46,7 +56,7 @@ import { adoucie, borne, cloche, fenetre } from '../kit/peinture';
 import { vitesseDuCombat } from '../../src/hote/preferences';
 import { hash32 } from '../../src/lib/hash';
 import { acteurDe } from './acteurs';
-import type { figurine } from './figures';
+import { cleDeLArme, type figurine } from './figures';
 import { type Dessin } from '../kit/encre';
 
 type ApparenceDePion = Parameters<typeof figurine>[0];
@@ -66,7 +76,7 @@ type Entourage = Omit<Situation, 'peur'>;
 interface Figurant {
   corps: Corps; toile: HTMLCanvasElement; graine: number; finesse: number;
   /** Il tient une arme, de ses deux mains. */
-  arme: boolean; deux: boolean;
+  arme: boolean; deux: boolean; cleArme?: string;
   /** Le côté où il regarde au départ de son horloge, puis chaque instant où il se tourne. */
   sens: Sens; voltes: (readonly [ms: number, sens: Sens])[];
   jeu: Temps[]; courses: Course[];
@@ -112,7 +122,7 @@ interface Figurant {
   /** L'arme qui lui est tombée des mains : d'où, dans quel sens, et depuis quand. */
   tombee: { corps: Corps; ou: Point; angle: number; sens: Sens; depuis: number; duree: number } | null;
   /** Ce qu'il tenait avant l'arme qu'il sort, et l'instant où l'une prend la place de l'autre. */
-  range: { de: Pick<Figurant, 'corps' | 'arme' | 'deux'>; a: number } | null;
+  range: { de: Pick<Figurant, 'corps' | 'arme' | 'deux'>; a: number; fin: number; jeu: Temps[]; poseAvant?: Main; poseApres?: Main } | null;
   horloge: Animation | null;
 }
 const figurants = new WeakMap<HTMLElement, Figurant>();
@@ -128,13 +138,33 @@ export function perdSonArme(el: HTMLElement | null, apres: ApparenceDePion): boo
  *  dans ce repère (`PIED_DU_PION`). */
 const TOILE = { x: -100, y: -60, largeur: 300, hauteur: 230 } as const, PIED = [50, 130] as const;
 
+/** Le même trait du manche dans les deux dessins donne la place du poing et le raccourci de la hampe au dos. */
+function priseAuDos(enMain: Corps, auDos: Corps, cleArme: string | undefined): Main | undefined {
+  if (!cleArme || !aUneHampe(enMain)) return;
+  const bras = enMain.deCote, arme = bras?.arme, tenue = bras?.pieces.find((q) => q.nom === 'arme-droite'), rangee = auDos.deCote?.pieces.find((q) => q.range === cleArme);
+  if (!arme || !tenue || !rangee) return;
+  const [x, y] = tenue.pivot;
+  let long = 0, prise: Main | undefined;
+  for (const [i, t] of tenue.traces.entries()) {
+    const a = t.lignes[0], b = rangee.traces[i]?.lignes[0];
+    if (!a || !b || a.close || b.close) continue;
+    const [u, v] = a.points[0], [U, V] = a.points[a.points.length - 1], [p, q] = b.points[0], [P, Q] = b.points[b.points.length - 1];
+    const l = Math.hypot(U - u, V - v), r = Math.hypot(P - p, Q - q);
+    if (l <= long || !r) continue;
+    const tour = Math.atan2(Q - q, P - p) - Math.atan2(V - v, U - u), court = r / l, c = court * Math.cos(tour), s = court * Math.sin(tour);
+    prise = { ou: parLaMatrice([c, s, -s, c, p, q], x - u, y - v), angle: arme.angle + tour, court, tient: 'arme' };
+    long = l;
+  }
+  return prise;
+}
+
 /** Confie le pion `el` au studio, tourné vers `sens`, ou lui rend son dessin (`null`). */
 export function confier(el: HTMLElement, apparence: ApparenceDePion | null, sens: Sens): void {
   const avant = figurants.get(el), corps = apparence && corpsAJouer(apparence), toile = avant?.toile ?? document.createElement('canvas');
   const joue = !!corps && !!toile.getContext('2d');
   el.classList.toggle('en-jeu', joue);
   if (!joue) { avant?.horloge?.cancel(); el.classList.remove('en-bond'); toile.remove(); figurants.delete(el); return; }
-  const main = apparence!.portee?.portees.find(({ cle, point }) => cle.champ === 'apparence' && point === 'main'), tient = { corps: corps!, arme: !!corps!.arme, deux: (main?.mains === 2 && !corps!.arme?.corde) || aUneHampe(corps!), finesse: 0 };
+  const portees = apparence!.portee?.portees ?? [], main = portees.find(({ cle, point }) => cle.champ === 'apparence' && point === 'main'), tient = { corps: corps!, arme: !!corps!.arme, cleArme: main && cleDeLArme(portees, main), deux: (main?.mains === 2 && !corps!.arme?.corde) || aUneHampe(corps!), finesse: 0 };
   if (avant) {
     if (avant.arme && !tient.arme && avant.finesse) {
       const { place, allure } = enScene(avant, instant(avant) ?? 0), { angle = 0 } = allure.mains![1];
@@ -145,7 +175,11 @@ export function confier(el: HTMLElement, apparence: ApparenceDePion | null, sens
     if (tient.arme) avant.tombee = null;
     const { arme, deux } = avant, change = !!avant.corps.bras && tient.arme && !avant.couche && !!avant.finesse && !mouvementReduit() && JSON.stringify(avant.corps.arme) !== JSON.stringify(corps!.arme), de = { corps: avant.corps, arme, deux };
     if (!avant.corps.bras && tient.corps.bras) { toile.style.translate = ''; el.classList.remove('en-bond'); }
-    if (change) { const fin = CHANGER[CHANGER.length - 1][0], t0 = depart(avant, fin, vitesseDuCombat()); avant.range = { de, a: t0 + CHANGE_MS }; ajouter(avant, CHANGER, fin, vitesseDuCombat()); }
+    if (change) {
+      const jeu = changerArme(aUneHampe(de.corps), aUneHampe(tient.corps)), fin = jeu[jeu.length - 1][0], vitesse = vitesseDuCombat(), t0 = depart(avant, fin, vitesse);
+      ajouter(avant, jeu, fin, vitesse);
+      avant.range = { de, a: t0 + CHANGE_MS, fin: t0 + fin, jeu: avant.jeu, poseAvant: priseAuDos(de.corps, tient.corps, avant.cleArme), poseApres: priseAuDos(tient.corps, de.corps, tient.cleArme) };
+    }
     Object.assign(avant, tient);
     return;
   }
@@ -261,8 +295,17 @@ const SE_JETTE = 0.24;
 /** La main `b`, à la part `k` de son chemin depuis `a` ; ce qu'elle tient tourne par le plus court. */
 const entreDeux = ({ ou: [x, y], angle: d }: Main, b: Main, k: number): Main => { const angle = d ?? b.angle; return { ...b, ou: [x + (b.ou[0] - x) * k, y + (b.ou[1] - y) * k], ...(b.angle === undefined ? {} : { angle: angle! + Math.atan2(Math.sin(b.angle - angle!), Math.cos(b.angle - angle!)) * k }) }; };
 /** Une arme redressée contre soi, le fer en l'air : penché en avant, un voûté la ramène d'autant. */
-function redressee({ corps, graine, deux }: Figurant): Partial<Posture> {
+function redressee({ corps, graine, deux }: Figurant, tenue?: Partial<Posture>): Partial<Posture> {
   const biais = deux || aUneHampe(corps) || corps.arme?.corde || corps.arme?.crosse ? 0 : (graine % 5) / 2 - 1;
+  if (tenue && corps.arme) {
+    if (estVoute(corps)) return { arme: [198 - 4 * biais, 0.8, -32 + 6 * biais] };
+    if (corps.arme.baton && aUneHampe(corps)) {
+      const [direction, loin] = gardeDe(corps).deux;
+      return { arme: [direction, loin, -(tenue.penche ?? POSTURES.garde.penche)] };
+    }
+    if (aUneTeteLourde(corps)) return { arme: [154 - 6 * biais, 0.8, 76 + 5 * biais] };
+    if (deux && tenue.arme) return {};
+  }
   return { arme: estVoute(corps) ? [192 - 8 * biais, 0.72, -44 + 19 * biais] : [172 - 14 * biais, 0.62 + 0.08 * biais, -6 + 23 * biais] };
 }
 /** Son contact une fois son jeu fini : il dure jusqu'à ce qu'il s'en aille. */
@@ -283,10 +326,18 @@ function campe({ fond = [0], pres = [0], bassin = [0, 0], ...q }: Partial<Postur
   return { ...q, fond: [fond[0] + 0.07 * e, fond[1] ?? 0, fond[2] ?? 0], pres: [pres[0] - 0.07 * e, pres[1] ?? 0, pres[2] ?? 0], bassin: [bassin[0], Math.max(0, bassin[1] + 0.05 * e)] };
 }
 /** Le jeu entier d'un figurant, sa garde celle de son émoi, de sa situation ou du contact. */
-const jeuDe = (f: Figurant): Temps[] => { const tenue = campe(tenueDe(f.corps, f.deux, { ...f.situation, peur: f.emoi === 'effroi' }), f); return tous(f).map(([t, x, posture, rythme, q]): Temps => (posture !== 'garde' ? [t, x, posture, rythme, q] : f.emoi && GARDE_DE[f.emoi] !== 'garde' ? [t, x, GARDE_DE[f.emoi], rythme, q] : [t, x, posture, rythme, { ...tenue, ...(f.contact && t >= f.contact[0] && t < f.contact[1] ? redressee(f) : {}), ...q }])); };
+const jeuDe = (f: Figurant): Temps[] => {
+  const tenue = campe(tenueDe(f.corps, f.deux, { ...f.situation, peur: f.emoi === 'effroi' }), f);
+  return tous(f).map(([t, x, posture, rythme, q]): Temps => {
+    if (posture !== 'garde') return [t, x, posture, rythme, q];
+    if (f.emoi && GARDE_DE[f.emoi] !== 'garde') return [t, x, GARDE_DE[f.emoi], rythme, q];
+    const contact = f.contact && t >= f.contact[0] && t < f.contact[1];
+    return [t, x, posture, rythme, { ...tenue, ...(contact ? redressee(f, tenue) : {}), ...q }];
+  });
+};
 /** La place et l'allure de `f` à `ms`. */
-function enScene(f: Figurant, ms: number): { place: { x: number; y: number; echelle: 1 }; allure: Allure } {
-  const pose = jouerLeGeste(f, ms);
+function enScene(f: Figurant, ms: number, deProfil = false): { place: { x: number; y: number; echelle: 1 }; allure: Allure } {
+  const pose = jouerLeGeste(f, ms, deProfil);
   if (f.retour && ms >= f.retour.de && ms < f.retour.a) {
     const { de, a, ecart } = f.retour, k = 1 - adoucie(fenetre(ms, de, a));
     pose.place.x += k * ecart[0];
@@ -294,7 +345,7 @@ function enScene(f: Figurant, ms: number): { place: { x: number; y: number; eche
   }
   return pose;
 }
-function jouerLeGeste(f: Figurant, ms: number): ReturnType<typeof enScene> {
+function jouerLeGeste(f: Figurant, ms: number, deProfil: boolean): ReturnType<typeof enScene> {
   const { corps, voltes, courses } = f, i = voltes.reduce((n, [t], k) => (t <= ms + VOLTE_MS ? k : n), -1), avant = i > 0 ? voltes[i - 1][1] : f.sens, [volte, apres] = voltes[i] ?? [Infinity, avant];
   const court = courses.find(({ de, a }) => ms >= de && ms < a), tourne = apres !== avant;
   if (!corps.bras) {
@@ -341,23 +392,24 @@ function jouerLeGeste(f: Figurant, ms: number): ReturnType<typeof enScene> {
         [305, 0.22, -0.11, 0.08, -0.39], [398, 0, 0.12, 0.46, -0.12],
         [482, 0.32, 0.26, 0.08, 0.21], [551, 0.2, 0.17, -0.08, 0.14], [710, 0, 0, 0, 0],
       ]);
-      allure.penche = (allure.penche ?? 0) + 0.64 * pente * plonge - 0.17 * detente;
-      allure.hoche = (allure.hoche ?? 0) + tete - 0.39 * pente * plonge;
+      const cabre = quadrupede ? Math.min(0, pente) * 0.85 : 0;
+      allure.penche = (allure.penche ?? 0) + (0.64 * pente + cabre) * plonge - 0.17 * detente;
+      allure.hoche = (allure.hoche ?? 0) + tete - (0.39 * pente + 0.55 * cabre) * plonge;
       allure.plie = (allure.plie ?? 0) + pli;
       allure.detente = detente;
       allure.queue = queue;
       if (griffe) allure.griffe = patte;
-      if (quadrupede && t > 65 && t < 760) {
+      if (quadrupede && t > 35 && t < 760) {
         const [pli, inclinaison, tete, pousse, queue] = suivre(t, [
-          [65, 0.22, 0.14, 0.02, 0, 0.3], [145, 0.29, 0.21, -0.23, -0.19, 0.17],
+          [35, 0.22, 0.14, 0.02, 0, 0.3], [145, 0.29, 0.21, -0.23, -0.19, 0.17],
           [205, 0.04, -0.12, -0.27, 0.57, -0.16], [282, 0.2, -0.2, 0.02, -0.22, -0.29],
           [365, 0, -0.11, 0.1, 0.08, -0.08], [440, 0.24, 0.09, 0.23, -0.12, 0.2],
           [535, 0.08, -0.02, 0.06, 0, 0.09], [650, 0, 0, 0, 0, 0],
         ]);
-        const prise = adoucie(fenetre(t, 65, 145)) * (1 - adoucie(fenetre(t, 535, 760))), vol = fenetre(t, 145, 365);
+        const prise = adoucie(fenetre(t, 35, 145)) * (1 - adoucie(fenetre(t, 535, 760))), vol = fenetre(t, 115, 365);
         const garde = (v = 0, cible = 0) => v + (cible - v) * prise;
         allure.bassin = [garde(allure.bassin?.[0]), garde(allure.bassin?.[1])];
-        allure.penche = garde(allure.penche, inclinaison);
+        allure.penche = garde(allure.penche, inclinaison + cabre * (1 - adoucie(vol)));
         allure.hoche = garde(allure.hoche, tete);
         allure.plie = garde(allure.plie, pli);
         allure.detente = garde(detente, pousse);
@@ -387,12 +439,12 @@ function jouerLeGeste(f: Figurant, ms: number): ReturnType<typeof enScene> {
     }
     if (!court && f.esquive) {
       const [retrait, rotation, leve, pli] = suivre(ms - f.choc, [
-        [-235, 0, 0, 0, 0], [-170, 0.04, 0.08, 0, 0.17], [-68, 0.81, -0.17, 1, 0],
+        [-235, 0, 0, 0, 0], [-170, 0.04, 0.08, 0, 0.17], [-68, 0.92, -0.17, 1, 0],
         [0, 1, -0.08, 0.22, 0.02], [65, 1.08, 0.07, 0, 0.17], [155, 1.08, 0, 0, 0], [280, 1.08, 0.04, 0, 0.08],
         [438, 0.65, -0.12, 0.72, 0], [590, 0.12, 0.08, 0, 0.18], [740, 0, 0, 0, 0],
       ]);
       const pas = pasDeLaBete(corps);
-      place.x -= f.esquive * Math.min(54, pas * 1.58) * retrait;
+      place.x -= f.esquive * 54 * retrait;
       place.y -= Math.min(13, pas * 0.44) * leve;
       allure.penche = (allure.penche ?? 0) + rotation;
       allure.hoche = (allure.hoche ?? 0) - 0.75 * rotation;
@@ -423,49 +475,66 @@ function jouerLeGeste(f: Figurant, ms: number): ReturnType<typeof enScene> {
     }
     return { place, allure: { ...allure, versLaGauche } };
   }
-  if (court) {
-    const { marche } = trajet(ms, court.etapes, 1), versLaGauche = (ms >= volte ? apres : avant) < 0, ecart = Math.abs(ms - volte);
-    const origine = court.origine!, longueur = court.etapes[court.etapes.length - 1][1];
-    const k = adoucie(fenetre(ms, court.de, Math.min(court.a, court.de + ELAN_MS))), x = origine.x * (1 - k);
+  const ecart = Math.abs(ms - volte);
+  const suite = tourne && ecart <= VOLTE_MS ? courses.findIndex(({ de }) => de >= volte) : -1;
+  const precedente = courses[suite - 1];
+  const reprise = suite >= 0 && courses[suite].de - volte <= SE_RETOURNE_MS && (!precedente || precedente.a <= volte && courses[suite].de - precedente.a <= SE_RETOURNE_MS) ? courses[suite] : null;
+  const allureDuPas = ({ de, a, etapes }: Course) => etapes[etapes.length - 1][1] / (a - de);
+  const trajetDuTour = reprise ?? court;
+  const vitesse = trajetDuTour ? course(corps, { chemin: 0, ampleur: 1, vitesse: allureDuPas(trajetDuTour) }) : 0;
+  const duree = reprise ? Math.max(precedente ? volte - precedente.a : 0, reprise.de - volte, VOLTE_MS * 0.8) : VOLTE_MS * (0.7 - 0.2 * vitesse);
+  const elan = court ?? reprise;
+  if (elan) {
+    const { marche } = trajet(ms, elan.etapes, 1), versLaGauche = (ms >= volte ? apres : avant) < 0;
+    const origine = elan.origine!;
+    const k = adoucie(fenetre(ms, elan.de, Math.min(elan.a, elan.de + ELAN_MS))), x = origine.x * (1 - k);
     /** La longueur du pas reste la même aux changements de vitesse. */
-    marche.vitesse = longueur / (court.a - court.de);
-    const vitesse = course(corps, marche), duree = VOLTE_MS * (0.7 - 0.2 * vitesse);
-    const freine = tourne && corps.deCote ? 1 - adoucie(fenetre(ecart, duree, VOLTE_MS)) : 0;
+    marche.vitesse = allureDuPas(elan);
+    const freine = tourne && corps.deCote && ecart < VOLTE_MS ? 1 - adoucie(fenetre(ecart, duree, VOLTE_MS)) : 0;
     marche.ampleur = 1 - 0.8 * freine;
     marche.depart = origine.allure;
     marche.chemin = Math.max(0, marche.chemin + (origine.allure.versLaGauche ? -1 : 1) * (x - origine.x));
     const a = enMarche(corps, marche, versLaGauche);
-    if (freine && ecart >= duree) a.plie = 0.32 * vitesse * freine;
+    if (freine) a.plie = 0.32 * vitesse * freine;
     /** Au bout d'une charge, l'arme se lève pour s'abattre ; ce qui se tient à deux mains passe derrière la tête. */
-    const arme = court.charge && f.arme && f.deux ? adoucie(fenetre(ms, court.a - 480, court.a - 60)) : 0;
+    const arme = elan.charge && f.arme && f.deux ? adoucie(fenetre(ms, elan.a - 480, elan.a - 60)) : 0;
     const haute = arme ? jouer(corps, 0, [[0, 0, 'elanHaut', 'doux', estVoute(corps) ? { arme: LEVEE_DE_HAUT } : {}]], { echelle: 1, versLaGauche, objet: 'arme', aDeux: 1 }).allure.mains : null;
-    const basse = porter(corps, a, f.emoi === 'deroute' ? [['couvre'], f.arme ? ['garde', 'arme'] : ['couvre']] : corps.arme?.corde ? [['garde', 'arme'], null] : [f.deux ? 'hampe' : null, f.arme ? [f.deux || !court.charge ? 'garde' : 'charge', 'arme'] : null]);
+    const basse = porter(corps, a, f.emoi === 'deroute' ? [['couvre'], f.arme ? ['garde', 'arme'] : ['couvre']] : corps.arme?.corde ? [['garde', 'arme'], null] : [f.deux ? 'hampe' : null, f.arme ? [f.deux || !elan.charge ? 'garde' : 'charge', 'arme'] : null]);
     const mains = haute && basse ? ([0, 1] as const).map((i) => entreDeux(basse[i], haute[i], arme)) as [Main, Main] : basse;
     /** Il part de ce qu'il faisait, le corps comme les mains. */
     const avantLui = k < 1 ? origine.allure : null;
     const de = (m: Main, i: 0 | 1): Main => (avantLui ? entreDeux(avantLui.mains![i], m, k) : m), reste = (p = 0, q = 0) => p * (1 - k) + q * k;
     /** Un voûté qui charge baisse la tête et se jette en avant. */
-    const jete = court.charge && estVoute(corps) ? SE_JETTE * (1 - arme) : 0;
+    const jete = elan.charge && estVoute(corps) ? SE_JETTE * (1 - arme) : 0;
     const buste = (avantLui || jete) && { penche: reste(avantLui?.penche, (a.penche ?? 0) + jete), hoche: reste(avantLui?.hoche, (a.hoche ?? 0) - 0.4 * jete), torse: reste(avantLui?.torse, a.torse) };
     const place = { x: PIED[0] + x, y: PIED[1] as number, echelle: 1 as const };
-    const allure: Allure = { ...a, ...buste, visage: court.charge ? { colere: 1, ouvre: 0.5 } : humeurDe(f), mains: mains && [de(mains[0], 0), de(mains[1], 1)] };
-    if (!tourne || ecart >= duree) return { place, allure };
+    const allure: Allure = { ...a, ...buste, visage: elan.charge ? { colere: 1, ouvre: 0.5 } : humeurDe(f), mains: mains && [de(mains[0], 0), de(mains[1], 1)] };
+    if (deProfil || !tourne || ecart >= duree) return { place, allure };
     const pivot = jouer(corps, volte + (ms - volte) * VOLTE_MS / duree, [[0, 0, 'garde', 'doux', saisir(corps, allure)]], {
       echelle: 1, versLaGauche: avant < 0, demiTour: volte, visage: allure.visage, objet: f.arme ? 'arme' : undefined, aDeux: f.deux ? 1 : 0, traineDe: false,
     });
-    const pied = pivot.allure.marche;
-    if (pied?.pivote) {
+    const face = pivot.allure;
+    if (face.marche?.pivote) {
       /** Le dessin change de côté, le pied qui porte reste du même côté à l'écran. */
-      if (ms >= volte) pied.chemin += pasDe(corps, 0);
-      const appui = 1 - ecart / duree;
-      pivot.allure.plie = vitesse * (0.25 + 0.24 * adoucie(appui));
-      if (volte - duree >= court.de && volte + duree <= court.a) place.x -= avant * 0.5 * Math.min(-corps.hanche * 0.6, marche.vitesse * duree) * appui ** 2;
+      const phase = (ms - volte) / duree, appui = 1 - Math.abs(phase);
+      face.marche.chemin = pasDe(corps, 0) * (0.32 * phase + (ms >= volte ? 1 : 0));
+      face.plie = vitesse * (0.25 + 0.24 * adoucie(appui));
+      /** Les deux mains rejoignent la prise de face depuis leurs positions à l'écran. */
+      const rejoint = adoucie(appui / 0.65);
+      face.quart = (face.quart ?? 0) * rejoint;
+      const raccorder = (i: 0 | 1) => {
+        const main = allure.mains![i], angle = ((main.angle ?? 0) + (allure.penche ?? 0)) * (versLaGauche ? -1 : 1);
+        const profil = mainAuPoint(corps, place, face, mainEnScene(corps, place, allure, i), angle);
+        return entreDeux(profil, face.mains![i], rejoint);
+      };
+      face.mains = [raccorder(0), raccorder(1)];
+      if (volte - duree >= elan.de && volte + duree <= elan.a) place.x -= avant * 0.5 * Math.min(-corps.hanche * 0.6, marche.vitesse * duree) * appui ** 2;
     }
-    return { place, allure: pivot.allure };
+    return { place, allure: face };
   }
   const jeu = jeuDe(f);
   const { x, allure } = jouer(corps, ms, jeu, {
-    echelle: 1, versLaGauche: (tourne ? avant : apres) < 0, demiTour: tourne ? volte : undefined, graine: f.graine, humeur: humeurDe(f), ...((f.rage !== null && ms > f.rage + RUGIT_MS[0] && ms < f.rage + RUGIT_MS[1]) || (f.mord !== null && ms > f.mord - 280 && ms < f.mord + 60) ? { visage: { colere: 1, ouvre: 1 } } : {}), ...(f.arme ? f.tir ? enMainAuTir(f.tir[0], ms - f.tir[1]) : { objet: 'arme' as const } : {}),
+    echelle: 1, versLaGauche: (tourne ? avant : apres) < 0, demiTour: tourne && !deProfil ? volte : undefined, graine: f.graine, humeur: humeurDe(f), ...((f.rage !== null && ms > f.rage + RUGIT_MS[0] && ms < f.rage + RUGIT_MS[1]) || (f.mord !== null && ms > f.mord - 280 && ms < f.mord + 60) ? { visage: { colere: 1, ouvre: 1 } } : {}), ...(f.arme ? f.tir ? enMainAuTir(f.tir[0], ms - f.tir[1]) : { objet: 'arme' as const } : {}),
     plusBas: -f.prise[0] * adoucie(fenetre(ms, f.prise[2], f.prise[1] - 160)) * (1 - adoucie(fenetre(ms, f.prise[1] + 60, f.prise[1] + 340))), aDeux: f.deux && !f.couche ? 1 : f.deux ? 1 - borne(f.tombe === null ? 1 : fenetre(ms, f.tombe, f.tombe + 200)) : 0,
   });
   const place = { x: PIED[0] + x, y: PIED[1] as number, echelle: 1 as const };
@@ -506,6 +575,14 @@ function peindre(lui: Figurant, ms: number): void {
   ctx.clearRect(0, 0, toile.width, toile.height);
   ctx.setTransform(f.finesse, 0, 0, f.finesse, -TOILE.x * f.finesse, -TOILE.y * f.finesse);
   const { place, allure } = enScene(f, ms);
+  const change = lui.range;
+  if (change && change.jeu === f.jeu && ms < change.fin && allure.vue === 'profil' && allure.mains) {
+    const avant = ms < change.a, prise = avant ? change.poseAvant : change.poseApres;
+    if (prise) {
+      const k = adoucie(avant ? fenetre(ms, change.a - CHANGE_MS, change.a) : 1 - fenetre(ms, change.a, change.fin)), main = allure.mains[1];
+      Object.assign(main, entreDeux(main, prise, k), { court: 1 + (prise.court! - 1) * k });
+    }
+  }
   if (!corps.bras || f.bond || (f.retour && ms < f.retour.a)) {
     const dx = place.x - PIED[0], dy = place.y - PIED[1];
     toile.style.translate = dx || dy ? `${dx}px ${dy}px` : '';
@@ -1079,11 +1156,16 @@ export function courir(el: HTMLElement, pas: readonly (readonly [ms: number, met
   const ramasse = f.deux ? [RAMASSE[0], RAMASSE[1], { ...RAMASSE[2], ...redressee(f) }] as const : RAMASSE;
   const prend: Temps[] = charge ? [[Math.max(0, de - ELAN_DE_CHARGE_MS), 0, 'garde'], [Math.max(1, de - 130), 0, ...ramasse], [Math.max(2, de), 0, ...ramasse]] : [], fini = avant.length ? avant[avant.length - 1][0] : -1;
   if (charge) f.jeu = [...avant, ...prend.filter(([t]) => t > fini)];
-  const pose = f.corps.bras ? enScene(f, de) : null, origine = pose && { x: pose.place.x - PIED[0], allure: pose.allure };
+  const pose = f.corps.bras ? enScene(f, de, true) : null, origine = pose && { x: pose.place.x - PIED[0], allure: pose.allure };
   const course = { de, a: de + duree, etapes, charge, origine };
-  if (!charge) f.jeu = [...avant, [de, origine?.x ?? 0, 'garde', 'doux', origine && origine.allure.vue === 'profil' ? saisir(f.corps, origine.allure) : undefined]];
   f.courses.push(course);
+  const precedente = f.courses[f.courses.length - 2];
+  if (origine && precedente && de - precedente.a <= SE_RETOURNE_MS && f.voltes.some(([t]) => t >= precedente.a && t <= de)) {
+    const fin = enScene(f, precedente.a - 1, true).allure;
+    origine.allure = { ...fin, marche: undefined, appuis: appuisDe(f.corps, fin) ?? undefined, bassin: bassinPose(f.corps, fin) };
+  }
+  if (!charge) f.jeu = [...avant, [de, origine?.x ?? 0, 'garde', 'doux', origine ? saisir(f.corps, origine.allure) : undefined]];
   if (f.contact) f.contact = [f.contact[0], course.de + 1];
-  const arrivee = origine ? saisir(f.corps, enScene(f, course.a - 1).allure) : undefined;
+  const arrivee = origine ? saisir(f.corps, enScene(f, course.a - 1, true).allure) : undefined;
   f.jeu = [...f.jeu, [course.a, 0, 'garde', 'doux', arrivee], ...(charge ? [[course.a + ATTEND_SON_COUP_MS, 0, 'garde', 'doux', arrivee] as Temps] : []), [course.a + (charge ? ATTEND_SON_COUP_MS : 0) + 280, 0, 'garde']];
 }
