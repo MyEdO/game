@@ -33,6 +33,10 @@ describe('une valeur contre la forme d’un type', () => {
     expect([{ total: 'x', or: 3 }, { total: 'x', or: 'x' }].map(lit)).toEqual([true, false]);
   });
 
+  it('une collection se relit de l’objet vide que JSON en écrit', () => {
+    expect([JSON.parse(JSON.stringify(new Map([['a', 1]]))) as unknown, 'x'].map(lecteur(['O{__@toStringTag;size}', 1, 2], ['prim:string'], ['prim:number']))).toEqual([true, false]);
+  });
+
   it('une marque de type ne dit rien de la valeur ; un gabarit lit son texte', () => {
     expect([0, 'x'].map(lecteur(['O{__@MARQUE}', 1], ['prim:true']))).toEqual([true, true]);
     expect(['lieu/3', 'lieu/x', 3].map(lecteur(['tpl:["lieu/",""]', 1], ['prim:number']))).toEqual([true, false, false]);
