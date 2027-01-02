@@ -50,6 +50,7 @@ import { drainerLesGratuites, openAttackCascade } from './attaque';
 import { castSpell, castZoneSpell, domaineDe } from './incantation';
 import type { ArgumentsDuReglage } from '../reglagesDuJet';
 import { estNavire, isVehicle } from '../../engine/coque';
+import { surFichesFigees } from '../../engine/fichesFigees';
 import { tenirLaReserve } from '../endTurnGuard';
 import { mountableNear, refusDuMouvement } from '../mount';
 import { buildAiInput, ciblesDeStructureIA, prendreUnePlaceUtile } from './vueIA';
@@ -304,8 +305,10 @@ function poursuivreLeTour(get: Get, set: SetFn, acteur: Combatant): void {
   else if (acheteUneAction(get, acteur)) jouerSousLePiloteIA(get, acteur, (a) => a.acheterUneAction());
   const battle = get().battle!;
   if (battle.acted && refusDuMouvement(battle, acteur, echelleDe(get().scene), get().catalogue)) {
-    const input = buildAiInput(acteur, get);
-    const geste = gesteVoulu({ get, moi: acteur, input, decision: decisionNotee(input) });
+    const geste = surFichesFigees([acteur, ...battle.combatants], () => {
+      const input = buildAiInput(acteur, get);
+      return gesteVoulu({ get, moi: acteur, input, decision: decisionNotee(input) });
+    });
     if (!geste) return advanceTurn(get, set);
     jouerLeGesteVoulu(get, acteur, geste);
     return poursuivreApresLaFrappe(get, set, acteur);

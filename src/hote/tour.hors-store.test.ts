@@ -45,7 +45,8 @@ import { newDraft, withCareer, withSpecies } from '../noyau/creation/tiragesDuBr
 import { brouillonAuxJets } from '../noyau/creation/remplir.testkit';
 import { emptyNarratif } from '../noyau/monde/campaignNarratif';
 import { lireSave, snapshotSave } from '../noyau/persistance/save';
-import { compagnieParId, placeDuHeros } from '../noyau/compagnies';
+import { auxDesDeLaCompagnie, compagnieParId, placeDuHeros } from '../noyau/compagnies';
+import { battleRng, graineDuTirage } from '../noyau/battleRng';
 import { draineCascade } from '../noyau/cascade.testkit';
 import { heros } from '../noyau/herosDeRencontre.testkit';
 import { BETE_DE_FIXTURE, LIVRE_DE_LA_BETE } from '../noyau/betesDeFixture.testkit';
@@ -501,7 +502,7 @@ describe('les batailles que personne ne voit, jouées en fond (MyEdO/game#7989)'
     expect(seule.file, 'prémisse : deux rencontres au même tour').toBe(2);
     const demandes: DemandeEnFond[] = [];
     const fond = bataillesEnFond(() => filDuTest(demandes), 2);
-    fond.devancer(structuredClone(save));
+    fond.devancer(structuredClone(save), false);
     const enFond = await tourDe(fond);
     expect(enFond.fin).toEqual(seule.fin);
     expect(demandes.map((d) => ('bataille' in d ? d.bataille.partie.sceneLabel : 'devancer')), 'la première, annoncée, sert ; elle change l’entente des deux factions, et la seconde se rejoue').toEqual(['devancer', 'Lieu 2', 'Lieu 3', 'Lieu 3']);
@@ -540,6 +541,51 @@ describe('les batailles que personne ne voit, jouées en fond (MyEdO/game#7989)'
     expect(ouverts.map((f) => [f.cle, f.coupe]), 'le même fil prend la suivante').toEqual([['autre', false]]);
     ouverts[0].finir();
     expect(await fond.rapportDe(autre)).toBe('autre');
+  });
+
+  it('au camp, la sortie et la semaine passée au camp se devancent, et leurs batailles s’attendent ensemble ; un engagement les annonce de nouveau (MyEdO/game#8184)', async () => {
+    const recues: string[] = [];
+    const fond = bataillesEnFond(() => ({
+      demander: async (demande) => {
+        if ('bataille' in demande) return recues.push(demande.bataille.partie.sceneLabel), { rapport: demande.bataille.partie.sceneLabel } as never;
+        const lieu = `${demande.auCamp ? 'camp' : 'sortie'} à ${demande.devancer.data.party.length}`;
+        recues.push(lieu);
+        return { batailles: [bataille(`bataille, ${lieu}`, 3)] };
+      },
+      couper: () => {},
+    }), 1);
+    const save = deuxBatailles(1);
+    const attendre = () => new Promise((fini) => setTimeout(fini));
+    fond.devancer(save, true);
+    fond.devancer(save, true);
+    await attendre();
+    expect(recues).toEqual(['sortie à 0', 'camp à 0', 'bataille, sortie à 0', 'bataille, camp à 0']);
+    expect(await fond.rapportDe(bataille('bataille, sortie à 0', 3)), 'l’annonce du camp garde celle de la sortie').toBe('bataille, sortie à 0');
+    fond.devancer({ ...save, data: { ...save.data, party: [{} as never] } }, true);
+    await attendre();
+    expect(recues.slice(4)).toEqual(['sortie à 1', 'camp à 1', 'bataille, sortie à 1', 'bataille, camp à 1']);
+  });
+
+  it('sous un tour de campagne, l’affaire d’une compagnie pilotée se joue à ses dés, que ceux du monde ne décalent pas ; celle d’une autre, à ceux du monde (MyEdO/game#8184)', () => {
+    const { o } = partieDuTour();
+    try {
+      const s = o.partie.etat(), pilotee = s.compagnies.find((c) => c.pilotage)!.id;
+      const tirer = (id: string, affaire = 'camp', date = 3) => {
+        const avant = graineDuTirage();
+        let de = 0;
+        auxDesDeLaCompagnie(s, id as typeof pilotee, affaire, date, () => { de = battleRng().int(1, 1_000_000); });
+        return { de, duMonde: graineDuTirage() !== avant };
+      };
+      const premier = tirer(pilotee);
+      battleRng().int(1, 100);
+      expect(tirer(pilotee)).toEqual(premier);
+      expect(premier.duMonde).toBe(false);
+      expect(tirer(pilotee, 'camp', 4).de).not.toBe(premier.de);
+      expect(tirer(pilotee, 'exposition').de).not.toBe(premier.de);
+      expect(tirer('personne').duMonde).toBe(true);
+    } finally {
+      o.partie.fermer();
+    }
   });
 
   it('préparés, les fils s’ouvrent sans travail, puis servent', () => {

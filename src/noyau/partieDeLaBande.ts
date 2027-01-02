@@ -47,12 +47,13 @@ import { introductionDuScenario } from './objectifDeBataille';
 import { JET_FIGE, jetFigeRevele } from './netOwnership';
 import type { CatalogueDeLaPartie, MachinerieDuNoyau } from './machinerieDuNoyau';
 import { modaleActive, surfaceTientLaMain } from './modalArbiter';
-import { avecLaBande, avecLeursOrigines, bandeRendue, clesFiltrees, compagnieDuPorteur, partDeLaCle, participantEchange, PART_DES_CLES } from './partDesCles';
+import { avecLaBande, avecLeursOrigines, bandeRendue, clesFiltrees, compagnieDuPorteur, partDeLaCle, participantEchange, PART_DES_CLES, memoireDuGroupe } from './partDesCles';
 import { releaseHeroSeats } from './compositionDuGroupe';
 import { chargerLaSave, lireSave, snapshotSave } from './persistance/save';
 import { type DonneesDeSave, type SaveGame } from './persistance/formeDeLaSave';
 import { PARTICIPANT_LOCAL, type IdParticipantDeCampagne } from './participantsDeCampagne';
 import { inBattleId } from './monde/combatants';
+import { marquesDuMonde } from './monde/usable';
 import { bandesDeLaRencontre, bandesDesJoueurs, siegeDe } from './sieges';
 import { caseDeZoneEnVue, caseEnVue, combattantEnVue, nomDejaVu, pourLeLecteur, sansLesNoms } from './visionDuGroupe';
 import { lumieresDe } from './visionState';
@@ -281,9 +282,9 @@ export function partieDeLaBande(monde: Monde, compagnie: IdDeCompagnie, ids: num
 
 /** La partie `partie` d'une rencontre aux dés du monde où le groupe n'est pas, sans rien de ce que le monde fait ailleurs pendant ce tour : la même,
  *  que ses autres affaires se jouent avant ou après elle. De la compagnie du groupe, vide, son nom et sa faction
- *  (`compagnieAuLoin`) ; aucun étal ; les tenants de son lieu ; les ententes entre les factions de ses camps ; ses seuls faits (sa révélation, les
+ *  (`compagnieAuLoin`), sans coffre, mémoire ni drapeau hors des marques du monde (`marquesDuMonde`) ; les tenants de son lieu ; les ententes entre les factions de ses camps ; ses seuls faits (sa révélation, les
  *  départs, les expéditions et les arrivées de ses camps, et leurs origines), renumérotés ; aucun étal ; ses ids neufs au-delà de ceux du monde
- *  (`RANG_HORS_DU_MONDE`). PUR. MyEdO/game#7989 */
+ *  (`RANG_HORS_DU_MONDE`). PUR. MyEdO/game#7989 ; MyEdO/game#8184 */
 function auxSeulsCamps(partie: SaveGame): SaveGame {
   const { data } = partie;
   const tour = garanti(data.tourDeCampagne, 'tourDeCampagne', 'tour de la partie dérivée');
@@ -304,10 +305,11 @@ function auxSeulsCamps(partie: SaveGame): SaveGame {
     data: {
       ...data,
       prochainId: RANG_HORS_DU_MONDE,
+      ...memoireDuGroupe(etatInitialDuJeu(partie.gameTime)), lieuOuvert: false, flags: marquesDuMonde(data.flags),
       merchantStocks: {}, etalsDuJour: [], recherchesDuMilieu: {},
       compagnies: data.compagnies.map((c) => {
-        if (c.id === data.compagnieDuGroupe) return compagnieAuLoin(c);
-        const { pilotage } = c;
+        const { pilotage, coffre: _coffre, ...vide } = c;
+        if (c.id === data.compagnieDuGroupe) return compagnieAuLoin(vide);
         return pilotage?.expedition ? { ...c, pilotage: { ...pilotage, expedition: { ...pilotage.expedition, fait: au(pilotage.expedition.fait) } } } : c;
       }),
       tenants: Object.fromEntries(Object.entries(data.tenants).filter(([cle]) => cle.split('/')[0] === lieu)),

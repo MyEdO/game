@@ -30,6 +30,7 @@ import { ficheEnBref } from '../../../src/hote/pagesDeLaFiche';
 import { combattantDeLEcran } from '../../../src/hote/figurinesEnVue';
 import { zonesDeLaPartie } from '../../../src/hote/groupe';
 import { jouerLeJeu } from '../../../src/hote/jouerLeJeu';
+import { passerLaSemaine } from '../../../src/hote/semaine';
 import { bataillesEnFond, repondreEnFond } from '../../../src/hote/bataillesEnFond';
 import { ouvrirLaPartieJoueur } from '../../../src/hote/joueurDeCampagne';
 import { bataillesAuLoin, type BatailleAuLoin } from '../../../src/hote/tour';
@@ -207,25 +208,31 @@ describe('la fondation d’une bande (MyEdO/game#5215)', () => {
     }
   };
 
-  it('sa bande fondée, le fond annonce une seule fois les batailles que jouera sa première semaine (MyEdO/game#7989)', async () => {
+  it('sa bande fondée, le fond annonce une seule fois les batailles que jouera sa première semaine, passée au camp, même si elle engage un homme entre-temps (MyEdO/game#7989, MyEdO/game#8184)', async () => {
     const annoncees: BatailleAuLoin[] = [];
-    let devancees = 0;
+    const devancees: boolean[] = [];
     const fond = bataillesEnFond(() => ({
       demander: async (demande) => {
-        if ('devancer' in demande) return ++devancees, repondreEnFond(partie, structuredClone(demande));
+        if ('devancer' in demande) {
+          devancees.push(demande.auCamp);
+          return demande.auCamp ? repondreEnFond(partie, structuredClone(demande)) : { batailles: [] };
+        }
         annoncees.push(demande.bataille);
         return { rapport: annoncees.length } as never;
       },
       couper: () => {},
     }), 1);
     const f = fonder('bande-de-mordheim', 2);
-    const devancer = () => fond.devancer(partie.sauver(f.joueur.o, '2026-12-30T00:00:00.000Z'));
+    const devancer = () => fond.devancer(partie.sauver(f.joueur.o, '2026-12-30T00:00:00.000Z'), true);
     f.chef();
     f.jouer(candidatsOfferts(f.etat())[0]!.engagement);
     f.joueur.commencer(() => {});
     devancer();
     f.joueur.ouvrirLeLieu(null);
     devancer();
+    f.jouer(candidatsOfferts(f.etat()).find((c) => c.refus === null)!.engagement);
+    passerLaSemaine(f.joueur.o);
+    f.joueur.ouvrirLeLieu(null);
     f.joueur.tenirLesAutres(null);
     jusquAuBout(f.joueur.tourSuivant(null));
     f.joueur.sansJoueur(null);
@@ -233,7 +240,7 @@ describe('la fondation d’une bande (MyEdO/game#5215)', () => {
     expect(vraies.length, 'prémisse : des batailles la première semaine').toBeGreaterThan(0);
     await vi.waitFor(() => expect(annoncees).toHaveLength(vraies.length));
     const rapports = await Promise.all(vraies.map((b) => fond.rapportDe(b)));
-    expect([[...rapports].sort(), devancees], 'chacune déjà jouée').toEqual([vraies.map((_, i) => i + 1), 1]);
+    expect([[...rapports].sort(), devancees], 'chacune déjà jouée').toEqual([vraies.map((_, i) => i + 1), [false, true]]);
   });
 
   it('chaque recrue dit ce qu’elle demande, une seule fois, à sa carte et sur son bouton ; engagée, la bourse de la bande perd ce qu’elle demandait (MyEdO/game#7875)', () => {

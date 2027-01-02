@@ -52,6 +52,7 @@ import { degatsDeLaFrappe, optionsDeLaFrappe, tirRetenu } from './frappe';
  *  offre ouvertes et qui prennent l'Action concourent (`manoeuvresSurSoiOffertes`) ; l'argmax décide vs frapper. Une
  *  gratuite ne remplace aucune Action : la boucle de dépense de `deciderLeTour` la joue. */
 export function proposerSesCapacites(ia: Choix): void {
+  if (ia.input.sansAction) return;
   for (const { action, valeur } of capacitesSurSoi(ia, ia.refEnemy)) {
     ia.candidates.push({ action, kind: 'manoeuvreSurSoi', utility: ia.Weff.damageDealt * valeur, appui: 1, targetId: ia.enemy.id, coord: ia.pos });
   }
@@ -120,17 +121,18 @@ export function proposerSaPriere(ia: Choix): void {
   }, 0);
   if (valeur > 0) ia.candidates.push(aLaPart({ action: { kind: 'prier' }, kind: 'prier', utility: ia.Weff.damageDealt * valeur, appui: 1, targetId: '', coord: null }, survieSurPlace(ia)));
 }
-/** Les meilleurs lancers de chaque sort, une prière de plusieurs Rounds hors du contact seulement, et sa Focalisation (LDB 46 l.131-135) :
+/** Les meilleurs lancers de chaque sort, l'Action prise les seuls offensifs, dont la portée règle encore où se placer (`canCast`, `ciblesDUnSort`), une prière de plusieurs Rounds hors du contact seulement, et sa Focalisation (LDB 46 l.131-135) :
  *  l'utilité de son meilleur lancer au NI 0, répartie sur ses Rounds et celui de l'incantation. L'une et l'autre s'escomptent par la
  *  survie du lanceur (`survieSurPlace`). */
 export function proposerLesSorts(ia: Choix): void {
   if (ia.frenzied) return;
   for (const sp of ia.spells) {
+    const offensif = spellIsOffensive(sp.data, ia.cat);
+    if (ia.input.sansAction && !offensif) continue;
     const enPriere = spellOps(sp.data.effects, 'target').some((o) => o.op === 'delayed' && o.interruptible === 'priere');
     if (enPriere && ia.adjacentFoes.length) continue;
     const placements = placementsDe(ia, sp);
     const lancers = meilleursLancers(placements, sp.landProb).map((c) => (enPriere ? aLaPart(c, survieSurPlace(ia)) : c));
-    const offensif = spellIsOffensive(sp.data, ia.cat);
     ia.candidates.push(...lancers);
     if (lancers.length && offensif && !sp.pose) {
       ia.canCast = true;
@@ -153,6 +155,7 @@ export function proposerLaRecharge(ia: Choix): void {
 }
 /** Un candidat par arme prête et par cible de `cibles` à sa portée, hors des tirs retenus (`tirRetenu`) : l'argmax départage les mains (LDB 14 l.78). */
 export function proposerLesTirs(ia: Choix, cibles: readonly Combatant[]): void {
+  if (ia.input.sansAction) return;
   for (const w of ia.armesTirables) for (const t of cibles) {
     if (structureImmune(w, t, ia.cat) || !aPorteeDe(ia, w, t) || ia.input.attaqueRefusee?.(w, t) || tirRetenu(contexteDuCoup(ia, ia.pos), ia.enemy, t, w, fpDist(ia, t), ia.cat)) continue;
     ia.candidates.push({ action: { kind: 'tir', targetId: t.id, ...(w.uid ? { weaponUid: w.uid } : {}) }, kind: 'tir', utility: attackUtility(ia, t, { kind: 'distance', weapon: w, dist: fpDist(ia, t), place: ia.pos }), targetId: t.id, coord: t.pos ?? null });
@@ -172,7 +175,7 @@ export function proposerLaMelee(ia: Choix): void {
   for (const t of vivier) {
     if (ia.hasMeleeWeapon && ia.meleeWeapon && frappableAuContact(ia, t) && meleeLibreContre(ia, t)) {
       // Cible déjà au contact → frappe (position déjà acquise, pas de bonus de déplacement).
-      ia.candidates.push({ action: { kind: 'melee', targetId: t.id }, kind: 'melee', utility: attackUtility(ia, t, { kind: 'melee', weapon: ia.meleeWeapon, place: ia.pos }), targetId: t.id, coord: t.pos ?? null });
+      if (!ia.input.sansAction) ia.candidates.push({ action: { kind: 'melee', targetId: t.id }, kind: 'melee', utility: attackUtility(ia, t, { kind: 'melee', weapon: ia.meleeWeapon, place: ia.pos }), targetId: t.id, coord: t.pos ?? null });
     } else if (!ia.committingPrep && !attackableNow(ia, t) && !approcheVaine(ia, t)) {
       ia.candidates.push(...approcheDe(ia, t, (place) => targetUtility(ia, t, place)));
     }
@@ -183,7 +186,7 @@ export function proposerLesAssauts(ia: Choix): void {
   for (const { cible, attaque, approche, poussee } of ia.attaquesDeStructure) {
     const targetId = cible.id;
     if (attaque) {
-      ia.candidates.push({
+      if (!ia.input.sansAction) ia.candidates.push({
         action: { kind: 'melee', targetId, ...(attaque.uid ? { weaponUid: attaque.uid } : {}) },
         kind: 'melee', utility: attackUtility(ia, cible, { kind: 'melee', weapon: attaque, place: ia.pos }), targetId, coord: cible.pos!,
       });
@@ -202,7 +205,7 @@ export function proposerLesAssauts(ia: Choix): void {
  *  −10 aux défenses, poids d'ingénierie. */
 export function proposerLesDeuxArmes(ia: Choix): void {
   const paire = ia.input.paireDesDeuxArmes;
-  if (!paire) return;
+  if (!paire || ia.input.sansAction) return;
   const { principale, secondaire } = paire;
   const ciblesSecondaire = secondaire.type === 'distance'
     ? ia.shootPool.filter((t) => aPorteeDe(ia, secondaire, t))

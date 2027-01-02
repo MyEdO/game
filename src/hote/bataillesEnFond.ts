@@ -1,7 +1,7 @@
 /**
  * LES BATAILLES QUE PERSONNE NE VOIT, JOUÉES EN FOND (MyEdO/game#7989) : une rencontre aux dés du monde (`BatailleAuLoin`) ne dépend que
  * d'elle-même. Son rapport se calcule donc hors du fil de la page, en même temps que les autres, et dès que le joueur prépare sa
- * semaine : le tour que le monde jouerait s'il tenait sa position (`bataillesAVenir`) annonce celles qui viennent. Une bataille annoncée
+ * semaine : le tour que le monde jouerait s'il tenait sa position (`bataillesAVenir`) annonce celles qui viennent, qu'il sorte ou qu'il reste à son camp. Une bataille annoncée
  * que le vrai tour ne révèle pas à l'identique ne sert pas ; un fil qui casse laisse la page jouer les siennes elle-même.
  */
 import { auxIds, sansLeCompteurDesIds, type SaveGame } from '../noyau/index';
@@ -9,15 +9,17 @@ import { jsonCanonique } from '../lib/jsonCanonique.mjs';
 import { jusquAuBout } from '../lib/jusquAuBout';
 import { ouvrirLaPartieJoueur } from './joueurDeCampagne';
 import type { PartieDeCampagne } from './partieDeCampagne';
-import { bataillesAuLoin, jouerAuLoin, type BatailleAuLoin, type RencontreJouee } from './tour';
+import { choisirSansJoueur, jouerLesGestesAttendus } from './rencontre';
+import { passerLaSemaine } from './semaine';
+import { affaireEnAttente, bataillesAuLoin, jouerAuLoin, type BatailleAuLoin, type RencontreJouee } from './tour';
 
 type Rapport = RencontreJouee['rapport'];
 
 /** Ce que cède un travail long : rien, il reprend au prochain à-coup, ou ce qu'il attend. */
 export type TravailCede = void | Promise<void>;
 
-/** Ce que la page demande à un fil de fond : la bataille `bataille`, ou celles du tour que va jouer la sauvegarde `devancer`. */
-export type DemandeEnFond = { bataille: BatailleAuLoin } | { devancer: SaveGame };
+/** Ce que la page demande à un fil de fond : la bataille `bataille`, ou celles du tour que va jouer la sauvegarde `devancer`, sa bande d'abord une semaine à son camp si `auCamp`. */
+export type DemandeEnFond = { bataille: BatailleAuLoin } | { devancer: SaveGame; auCamp: boolean };
 /** Ce qu'il en rend. */
 export type ReponseDuFond = { rapport: Rapport } | { batailles: BatailleAuLoin[] };
 
@@ -28,17 +30,19 @@ export interface FilDeFond {
 }
 
 /** Les batailles que jouerait le tour de la sauvegarde `save` de `campagne`, les bandes du joueur tenant leur position, celle qui se fonde entrée
- *  dans la campagne telle quelle ; aucune si le tour ne se résout pas. */
-function bataillesAVenir(campagne: PartieDeCampagne, save: SaveGame): BatailleAuLoin[] {
+ *  dans la campagne telle quelle, ses Tests joués d'office ; aucune si le tour ne se résout pas. */
+function bataillesAVenir(campagne: PartieDeCampagne, { devancer: save, auCamp }: Extract<DemandeEnFond, { devancer: unknown }>): BatailleAuLoin[] {
   const joueur = ouvrirLaPartieJoueur(campagne, { reprise: save });
   try {
     if (joueur.avancement() !== 'enCampagne') joueur.commencer(() => {});
+    const { o } = joueur;
+    if (auCamp) passerLaSemaine(o);
     joueur.ouvrirLeLieu(null);
     joueur.tenirLesAutres(null);
     if (joueur.refusDOrdonner() !== null) return [];
     jusquAuBout(joueur.tourSuivant(null));
-    joueur.sansJoueur(null);
-    return bataillesAuLoin(joueur.o.partie.etat());
+    jouerLesGestesAttendus(o, [], { choisir: choisirSansJoueur }, (s) => (affaireEnAttente(s) ? true : null));
+    return bataillesAuLoin(o.partie.etat());
   } finally {
     joueur.o.partie.fermer();
   }
@@ -46,7 +50,7 @@ function bataillesAVenir(campagne: PartieDeCampagne, save: SaveGame): BatailleAu
 
 /** Répond à la demande `demande` de la campagne `campagne`, dans un fil de fond. */
 export const repondreEnFond = (campagne: PartieDeCampagne, demande: DemandeEnFond): ReponseDuFond => ('bataille' in demande
-  ? { rapport: jusquAuBout(jouerAuLoin(campagne.contenu, demande.bataille)) } : { batailles: bataillesAVenir(campagne, demande.devancer) });
+  ? { rapport: jusquAuBout(jouerAuLoin(campagne.contenu, demande.bataille)) } : { batailles: bataillesAVenir(campagne, demande) });
 
 /** Une demande, qui l'attend, et le nombre de ses combattants : la plus longue part la première. */
 interface Travail { cle: string; demande: DemandeEnFond; taille: number; finir(reponse: ReponseDuFond | null): void }
@@ -62,8 +66,8 @@ export function bataillesEnFond(ouvrir: () => FilDeFond, nombre: number) {
   let fils: { fil: FilDeFond; travail: Travail | null }[] = [];
   let casse = false;
   let devance: string | null = null;
-  /** Le rang de la dernière annonce de batailles : celles d'une annonce dépassée ne se jouent pas. */
-  let annonce = 0;
+  /** Les batailles annoncées du tour à venir ; `null` : il se joue. */
+  let annoncees: BatailleAuLoin[] | null = null;
 
   const casser = (): void => {
     casse = true;
@@ -106,12 +110,12 @@ export function bataillesEnFond(ouvrir: () => FilDeFond, nombre: number) {
     }) });
     attente.sort((a, b) => b.taille - a.taille);
   };
-  const jouer = (batailles: readonly BatailleAuLoin[]): void => {
-    if (casse) return;
-    annonce++;
+  /** N'attend plus que les batailles `batailles` et, si `annonces`, celles du tour à venir. */
+  const attendre = (batailles: readonly BatailleAuLoin[], annonces: boolean): void => {
     const cles = new Set(batailles.map((b) => identiteDe(b).json));
-    const abandonnes = attente.filter((t) => !cles.has(t.cle));
-    attente = attente.filter((t) => cles.has(t.cle));
+    const attendu = (t: Travail) => ('bataille' in t.demande ? cles.has(t.cle) : annonces);
+    const abandonnes = attente.filter((t) => !attendu(t));
+    attente = attente.filter(attendu);
     for (const cle of rapports.keys()) if (!cles.has(cle)) rapports.delete(cle);
     abandonnes.forEach((t) => t.finir(null));
     batailles.forEach(placer);
@@ -122,22 +126,32 @@ export function bataillesEnFond(ouvrir: () => FilDeFond, nombre: number) {
     preparer(): void { while (!casse && fils.length < nombre) ouvrirUnFil(); },
     /** Joue les batailles `batailles`, et n'en commence plus aucune autre ; celles déjà jouées ou en cours ne recommencent pas. Un fil occupé à une
      *  autre la finit : en ouvrir un neuf coûte plus que ce qu'il lui reste. */
-    jouer,
+    jouer(batailles: readonly BatailleAuLoin[]): void {
+      if (casse) return;
+      annoncees = null;
+      attendre(batailles, false);
+    },
     /** Le rapport de la bataille `bataille`, dès que son fil l'a jouée ; `null` : à la page de la jouer. */
     async rapportDe(bataille: BatailleAuLoin): Promise<Rapport | null> {
       const { json, ids } = identiteDe(bataille);
       const joue = rapports.get(json), rapport = await joue?.rendu;
       return joue && rapport ? auxIds(rapport, joue.ids, ids) : null;
     },
-    /** Joue d'avance les batailles du tour que va jouer la sauvegarde `save`, une fois par instant du monde et par faction du groupe, et de nouveau
-     *  quand sa bande fondée entre en campagne. */
-    devancer(save: SaveGame): void {
-      const { tourDeCampagne, compagnies, compagnieDuGroupe, pendingCampaign } = save.data;
-      const instant = `${tourDeCampagne?.numero}/${save.gameTime}/${compagnies.find((c) => c.id === compagnieDuGroupe)?.faction}/${pendingCampaign ? 'fondation' : 'campagne'}`;
+    /** Joue d'avance les batailles du tour que va jouer la sauvegarde `save`, une fois par instant du monde, par faction et par effectif du groupe, que
+     *  voient les autres bandes, et de nouveau quand sa bande fondée entre en campagne ; `duCamp` : elle peut sortir ou passer la semaine à son camp, et les deux se préparent. */
+    devancer(save: SaveGame, duCamp: boolean): void {
+      const { tourDeCampagne, compagnies, compagnieDuGroupe, pendingCampaign, party } = save.data;
+      const groupe = compagnies.find((c) => c.id === compagnieDuGroupe);
+      const instant = [tourDeCampagne?.numero, save.gameTime, groupe?.faction, party.length + (groupe?.reserve.length ?? 0), pendingCampaign ? 'fondation' : 'campagne'].join('/');
       if (casse || instant === devance) return;
       devance = instant;
-      const sienne = ++annonce;
-      attente.unshift({ cle: instant, demande: { devancer: save }, taille: Infinity, finir: (r) => { if (sienne === annonce && r && 'batailles' in r) jouer(r.batailles); } });
+      const siennes: BatailleAuLoin[] = annoncees = [];
+      const annoncer = (auCamp: boolean): Travail => ({ cle: instant, demande: { devancer: save, auCamp }, taille: Infinity, finir: (r) => {
+        if (siennes !== annoncees || !r || !('batailles' in r)) return;
+        siennes.push(...r.batailles);
+        attendre(siennes, true);
+      } });
+      attente = [...(duCamp ? [false, true] : [false]).map(annoncer), ...attente.filter((t) => 'bataille' in t.demande)];
       lancer();
     },
   };

@@ -58,6 +58,7 @@ import { quandDuMonde } from '../../src/hote/formesDeLaProjection';
 import type { IssueDuCombat } from '../../src/hote/combat';
 import { motifsDesPlans, type Appel, type EntreeDeLAccueil, type Paysage } from '../../src/hote/elements';
 import { jeuDuClic } from '../kit/elements';
+import { filsDeFront } from '../kit/filDeTravail';
 import { jouerLAppel } from '../../src/hote/geste';
 
 export type { Visite } from './immersion';
@@ -425,7 +426,7 @@ function demarrerLaPageDeCampagne(page: HTMLElement, { partie, titre, adresse, j
     destination: (lieu) => visites.get(lieu),
     ouvrir: visiter,
   } : undefined, roster && stockage ? { stockage, jeu: roster } : undefined,
-  typeof Worker === 'undefined' ? undefined : bataillesEnFond(() => filDeFond(adresse), Math.max(1, Math.min(FILS_DE_FOND, navigator.hardwareConcurrency - 1))));
+  typeof Worker === 'undefined' ? undefined : bataillesEnFond(() => filDeFond(adresse), filsDeFront(FILS_DE_FOND)));
   const misesAuFormat = [joueur, duGroupe.jeu, enLigneDe(duGroupe.jeu)].flatMap((jeu) => mettreAuFormatCourant(stockage, jeu) ?? []);
   if (misesAuFormat.length) void Promise.allSettled(misesAuFormat).then(titrer);
   else titrer();
@@ -567,7 +568,7 @@ function filDeFond(adresse: string): FilDeFond {
   };
 }
 /** Au plus autant de fils des batailles en fond, un cœur laissé à la page. */
-const FILS_DE_FOND = 2;
+const FILS_DE_FOND = 3;
 
 /** La partie du jeu de campagne `partie` jouée dans un fil de fond, lancé depuis le module `adresse` : chaque demande
  *  lui part, et `rendre` reçoit chaque rendu, dans l'ordre ; sans `Worker` (jsdom), servie sur-le-champ. */

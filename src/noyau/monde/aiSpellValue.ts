@@ -106,7 +106,7 @@ import {
 } from './mesureDesOps';
 import { aurasDeLActeur } from './auras';
 import { chefDeGuerreDe, COMMANDEMENT } from './commandTeam';
-import { mesureDesFiches, surFichesFigees } from '../../engine/fichesFigees';
+import { collecteDeLaFiche, mesureDesFiches, surFichesFigees } from '../../engine/fichesFigees';
 import { passiveMods } from '../../engine/trauma';
 import {
   AVG_DR,
@@ -203,8 +203,9 @@ export function tirEgareAttendu(attacker: Combatant, target: Combatant, weapon: 
 /** Le mal attendu des effets à la touche de l'arme et de la fiche de `attacker` sur `target` qui perd `blessures`, mesurés au coup
  *  nu : aucun effet à la touche n'en appelle un autre. Une attaque gratuite accordée se joue à part. */
 function malALaTouche(attacker: Combatant, target: Combatant, weapon: Weapon, blessures: number, opts: OptionsDeLaFrappe, cat: Catalogue): number {
-  const effets = effectSourcesOf(attacker, ('resolveTrapping' in opts ? opts.resolveTrapping : undefined) ?? ((id) => entreeDe('trappings', id, cat)), weapon, cat).flatMap((s) => s.effects)
-    .filter((e) => e.trigger === 'onHit' && (e.attackType ?? weapon.type) === weapon.type && !flowHasFreeAttack(e.flow));
+  const fiche = 'resolveTrapping' in opts ? opts.resolveTrapping : undefined;
+  const effets = collecteDeLaFiche(attacker, `touche ${!fiche} ${JSON.stringify(weapon)}`, cat, () => effectSourcesOf(attacker, fiche ?? ((id) => entreeDe('trappings', id, cat)), weapon, cat, 'onHit')
+    .flatMap((s) => s.effects.filter((e) => (e.attackType ?? weapon.type) === weapon.type && !flowHasFreeAttack(e.flow))));
   if (!effets.length) return 0;
   const recues = Math.max(0, Math.round(finite(blessures, 0)));
   const ctx: OpEvalCtx = { refEnemy: target, horizon: HORIZON_DE_BENEFICE, catalogue: cat, coupNu: true, touche: { woundsDealt: recues, blessuresRecues: recues, location: 'corps', issue: issueDeMarge(AVG_DR) } };

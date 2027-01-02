@@ -16,7 +16,8 @@ import { estLeNavireDeCampagne } from './monde/coqueDeCampagne';
 import { navireVise } from './navireOps';
 import { eprouverLesSansFiche } from './effets/equipage';
 import { attendSonDestin } from './combat/hitModifiers';
-import { reserveSoumiseALEntretien } from './compagnies';
+import { auxDesDeLaCompagnie, reserveSoumiseALEntretien } from './compagnies';
+import { compagnieDuPorteur } from './partDesCles';
 import { flowPorteUneOp, type TriggeredEffect } from '../engine/flowCore';
 import { echeancesFranchies, estPeriodeDHorloge } from '../engine/clock';
 import { TIME_COST } from '../engine/timeCost';
@@ -247,13 +248,18 @@ export function jouerLEcheance(get: Get, set: SetFn, h: Combatant, { minute, cle
   return ops.length ? [...lignes, ...eprouverLesSansFiche(get, set, ops, effet.source)] : lignes; // DPG 30 l.117
 }
 
-/** Un Test d'Exposition par cible des Influences `retenues`, tous en une fenêtre. ADE II 21 l.166, l.181 */
+/** Un Test d'Exposition par cible des Influences `retenues`, tous en une fenêtre, ceux d'une compagnie pilotée à ses dés (`auxDesDeLaCompagnie`). ADE II 21 l.166, l.181 */
 export function jouerLesExpositions(get: Get, set: SetFn, retenues: readonly ExpositionRetenue[]): EntreeDuJournal[] {
   const { onCorruptionExposure } = crochetsDeCorruption(get, set);
   const sortie: Applique = [];
-  for (const { cible, source, nature, difficulty } of retenues) {
-    const c = porteurParId(get(), cible);
-    if (c && !c.dead && !attendSonDestin(get(), c)) onCorruptionExposure(c, source, nature, difficulty, sortie);
+  const compagnies = retenues.map(({ cible }) => compagnieDuPorteur(get(), { heros: cible }));
+  for (const compagnie of new Set(compagnies)) {
+    auxDesDeLaCompagnie(get(), compagnie, 'exposition', get().gameTime, () => {
+      for (const { cible, source, nature, difficulty } of retenues.filter((_, i) => compagnies[i] === compagnie)) {
+        const c = porteurParId(get(), cible);
+        if (c && !c.dead && !attendSonDestin(get(), c)) onCorruptionExposure(c, source, nature, difficulty, sortie);
+      }
+    });
   }
   return sortie;
 }

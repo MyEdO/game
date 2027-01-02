@@ -20,11 +20,12 @@ import type { Livre } from '../data/schemas/catalogue/composition';
 import { auxDesDuPlan, niveauDeLEngagement, nomDeLaRecrue, sousUnNomLibre, type HerosEngage, type RemplacantEngage } from './creation/engagement';
 import { tirerLaBourse } from './creation/vueDeLaCreation';
 import { repartitionDeCarriere } from '../engine/character';
-import { graineDerivee, hashSeed } from '../engine/dice';
+import { hashSeed } from '../engine/dice';
 import { fromBrass, toBrass } from '../engine/money';
 import { francTireur } from '../engine/gages';
 import { carriereDeLaRecrue, effectifComplet, leveUneRecrue, recruesDeRenfort, recruesManquantes, vivantsDe } from './besoinsDeCompagnie';
 import {
+  auxDesDeLaCompagnie,
   avecLaCompagnie,
   compagnieParId,
   effectifDeLaCompagnie,
@@ -35,7 +36,7 @@ import {
 import { jouerPourLIA } from './piloteDeCascade';
 import { jouerLesOpsDuMonde } from './opsDuMonde';
 import { surfaceTientLaMain } from './modalArbiter';
-import { auxDesDe, graineDuTirage } from './battleRng';
+import { graineDuTirage } from './battleRng';
 import { WORLD_STEP_OWNER } from './pendings/cascade';
 import {
   careerTalentOptions,
@@ -165,7 +166,7 @@ export function engagementDeLaRecrue({ leverLeBrouillon, leverLeTirage }: Machin
   const { catalogue: cat } = etat;
   if ('fiche' in visee) {
     const nom = nomDeLaRecrue(visee.fiche, graine, herosPlaces(etat), cat);
-    return { fiche: { ...visee.fiche, ...(nom === null ? {} : { nom }) } };
+    return { fiche: { ...visee.fiche, individu: `recrue/${graine}`, ...(nom === null ? {} : { nom }) } };
   }
   const r = { ...visee, ...archetypeTire(visee, graine, cat) };
   const { apparence, ...neuf } = withFaction(newDraft(graine, cat), faction, cat);
@@ -251,8 +252,8 @@ export function recompenserLaCompagnie(get: Get, set: Set, compagnie: IdDeCompag
  *  (`mobiliser`), puis le plan suivi par chaque membre vivant, à son siège, par les seuls verbes du joueur, ou, le tour passé au camp (`passeLeTourAuCamp`), le soin qu'il y reçoit (`soinAuCamp`, MyEdO/game#5215) ; chaque
  *  recrue que le tour engage loge au lieu de sa compagnie (`logerLaCompagnieASonLieu`). Le tour ne
  *  se joue que s'il est jouable (`tourJouable`), relu avant chaque tour : sinon ce tour et les suivants, de toutes les
- *  compagnies, attendent l'entretien suivant, leur date gardée. Sous un tour de campagne, chacun se joue aux dés de sa compagnie et de sa date (`graineDerivee`), que rien
- *  d'autre ne décale (MyEdO/game#7989), et cède ensuite.
+ *  compagnies, attendent l'entretien suivant, leur date gardée. Chacun se joue aux dés de sa compagnie
+ *  (`auxDesDeLaCompagnie`), et cède ensuite.
  *  MyEdO/game#5982 */
 export function* toursDesCompagnies(get: Get, set: Set): Generator<void, void> {
   for (const { id } of get().compagnies) {
@@ -284,8 +285,7 @@ export function* toursDesCompagnies(get: Get, set: Set): Generator<void, void> {
         const recrues = membres().filter((m) => !avant.has(m));
         logerLaCompagnieASonLieu(get, set, id, recrues);
       };
-      if (s.tourDeCampagne) auxDesDe(graineDerivee(s.tourDeCampagne.graine, 'tour-de-compagnie', id, dernierTour), jouerLeTour);
-      else jouerLeTour();
+      auxDesDeLaCompagnie(s, id, 'tour-de-compagnie', dernierTour, jouerLeTour);
       yield;
     }
   }

@@ -82,7 +82,7 @@ import { soignerLesCompagnies } from './medicFlow';
 import { compteOuvert, compterLaDepense, trainDeVieCompte } from '../engine/trainDeVie';
 import { eprouverLaRegion } from './maladiesDeRegion';
 import { EVT, bus } from './bus';
-import { compagnieParId } from './compagnies';
+import { auxDesDeLaCompagnie, compagnieParId } from './compagnies';
 import { etapesDuCampDe } from './nuitAuCamp';
 import { estEnMer } from './worldMap';
 import { seLaverAuRepos } from './toiletteDuRepos';
@@ -140,8 +140,8 @@ const camper = (ent: Entretien, d: number, aube: number): void => {
       if (ent.derniereNuitDuGroupe === d && d > ent.nuitDuGroupe && !aLInterieur(ent.get())) campeurs.unshift(...ent.party.filter((h) => !absent(ent, h) && !auGite(h, d)));
       if (campeurs.length) ent.opts.onCamp(campeurs, d);
     } else if (campeurs.length) {
-      openSequence(ent.get, ent.set, { title: t('step.campement'), icon: 'repos/campement', purpose: 'upkeep',
-        steps: nightBands(etapesDuCampDe(ent.get, compagnie, campeurs, d)) });
+      auxDesDeLaCompagnie(ent.get(), compagnie, 'camp', d, () => openSequence(ent.get, ent.set, { title: t('step.campement'), icon: 'repos/campement', purpose: 'upkeep',
+        steps: nightBands(etapesDuCampDe(ent.get, compagnie, campeurs, d)) }));
     }
   }
 };
